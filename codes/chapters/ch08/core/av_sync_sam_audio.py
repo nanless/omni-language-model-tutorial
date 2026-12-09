@@ -11,7 +11,7 @@ Every public kernel maps directly to numbered equations and sections in Chapter 
      Audio Sink Token attention [Exact Algorithm].
   3. §8.4.2–§8.4.3 Eq. (8-17)–(8-21): Meta SAM Audio 25 Hz DAC-VAE dual-stem packing/unpacking,
      exact scale-invariant SI-SDR, linear conservation projection & audit [Exact Algorithm],
-     plus 16-step Midpoint CFG dual-stem ODE sampler [Mechanistic Toy].
+     plus 16-step Midpoint dual-stem ODE sampler without CFG (SAM Audio §6.1) [Mechanistic Toy].
   4. §8.4.3 Eq. (8-22) & Metric Box #3: CLAP+SAJ best-of-k candidate reranking & closed-form
      Gaussian Fréchet Audio Distance (FAD) [Exact Algorithm].
 """
@@ -435,15 +435,16 @@ def sam_audio_dual_stem_ode_sample(
     z_res_true: np.ndarray,
     z_0_dual: np.ndarray,
     n_steps: int = 16,
-    cfg_scale: float = 3.0,
     method: str = "midpoint",
     curvature_eps: float = 0.25,
 ) -> dict[str, np.ndarray | float]:
-    """Toy 16-step Midpoint ODE sampler simulating SAM Audio [target || residual] CFG flow.
+    """Toy 16-step Midpoint ODE sampler simulating SAM Audio [target || residual] flow.
 
     Implements Ch 8 §8.4.2 Eq. (8-17)–(8-18) dual-stem flow sampling & NFE accounting.
     Epistemic badge: [Mechanistic Toy] (analytic curved velocity field around OT-CFM bridge).
 
+    Per SAM Audio §6.1, inference uses no classifier-free guidance (CFG yielded no
+    improvement in the paper's setting), so NFE counts conditional passes only.
     Uses a mild nonlinear velocity perturbation (curvature_eps) around the OT-CFM
     conditional field so step-count & Euler-vs-Midpoint accuracy differences are faithful.
     """
@@ -451,24 +452,16 @@ def sam_audio_dual_stem_ode_sample(
     x0 = _as_finite_float_array(z_0_dual, "z_0_dual")
     if x0.shape != x1.shape:
         raise ValueError("z_0_dual must match packed shape (T, 2D)")
-    # Unconditional target drifts toward symmetric 50/50 mixture split; conditional steers cleanly
-    d = x1.shape[1] // 2
-    z_avg = 0.5 * (z_tgt_true + z_res_true)
-    x1_uncond = dac_vae_dual_stem_pack(z_avg, z_avg)
 
-    def v_cfg(x_cur: np.ndarray, tau: float) -> np.ndarray:
-        x_lin_c = (1.0 - tau) * x0 + tau * x1
-        x_lin_u = (1.0 - tau) * x0 + tau * x1_uncond
-        # Zero-mean curved path: z_exact(tau) = x_lin_c + amp * sin^2(pi * tau) * roll(x1 - x0)
+    def v_field(x_cur: np.ndarray, tau: float) -> np.ndarray:
+        x_lin = (1.0 - tau) * x0 + tau * x1
+        # Zero-mean curved path: z_exact(tau) = x_lin + amp * sin^2(pi * tau) * roll(x1 - x0)
         # Derivative d/dtau [sin^2(pi*tau)] = pi * sin(2*pi*tau), integrating cleanly to 0 at tau=1
         swirl = curvature_eps * math.pi * math.sin(2.0 * math.pi * tau) * np.roll(x1 - x0, shift=1, axis=-1)
-        z_arc_c = x_lin_c + curvature_eps * (math.sin(math.pi * tau) ** 2) * np.roll(x1 - x0, shift=1, axis=-1)
-        v_c = (x1 - x0) + swirl + 0.5 * (x_cur - z_arc_c)
-        v_u = (x1_uncond - x0) + 0.5 * swirl + 0.5 * (x_cur - x_lin_u)
-        scale_eff = 1.0 + 0.04 * (cfg_scale - 1.0)
-        return v_u + scale_eff * (v_c - v_u)
+        z_arc = x_lin + curvature_eps * (math.sin(math.pi * tau) ** 2) * np.roll(x1 - x0, shift=1, axis=-1)
+        return (x1 - x0) + swirl + 0.5 * (x_cur - z_arc)
 
-    traj = integrate_ode_trajectory(x0, v_cfg, n_steps=n_steps, method=method)
+    traj = integrate_ode_trajectory(x0, v_field, n_steps=n_steps, method=method)
     z_tgt_est, z_res_est = dac_vae_dual_stem_unpack(traj[-1])
     rmse = float(np.sqrt(np.mean((traj[-1] - x1) ** 2)))
     return {
@@ -476,7 +469,7 @@ def sam_audio_dual_stem_ode_sample(
         "z_res_est": z_res_est,
         "x_final": traj[-1],
         "latent_rmse": rmse,
-        "nfe": n_steps * (2 if method == "midpoint" else 1) * 2,  # *2 for CFG cond+uncond
+        "nfe": n_steps * (2 if method == "midpoint" else 1),  # conditional passes only (no CFG)
     }
 
 

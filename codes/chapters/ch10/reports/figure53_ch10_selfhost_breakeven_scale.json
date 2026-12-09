@@ -7,7 +7,7 @@
   "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+    "reports/snapshots/2026-12.json": "f9cd516c210ea63363bfb84c81bc956c6f869a094e1e543cf776b8c2a0f535b9",
     "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
     "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
   },

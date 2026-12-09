@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 13 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1048,9 +1048,9 @@ $$</p>
 <tr>
 <td><strong>CosyVoice 3（RL, 1.5B）</strong></td>
 <td>LLM+CFM+DiffRO</td>
-<td style="text-align: right;"><code>1.45</code> / <code>0.720</code></td>
-<td style="text-align: right;"><strong><code>0.71</code></strong> / <code>0.781</code></td>
-<td><strong><code>5.83</code></strong>；<strong>Apache-2.0</strong>（<code>2505.17589</code>）</td>
+<td style="text-align: right;"><code>1.45</code> / <code>0.695</code></td>
+<td style="text-align: right;"><strong><code>0.71</code></strong> / <code>0.775</code></td>
+<td><strong><code>5.66</code></strong>；<strong>Apache-2.0</strong>（<code>2505.17589</code>）</td>
 </tr>
 <tr>
 <td><strong>F5-TTS / Voxtral-4B-TTS</strong></td>
@@ -1163,7 +1163,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
-<td><code>2604.25719</code>；MMSU <strong><code>98.3</code></strong></td>
+<td><code>2604.25719</code>；MMSU <strong><code>79.03</code></strong>；Big Bench Audio <strong><code>98.30</code></strong></td>
 </tr>
 <tr>
 <td><strong>Fun-Audio-Chat-30B-A3B</strong>（开源 MoE）</td>
@@ -1176,10 +1176,10 @@ $$</p>
 <tr>
 <td><strong>Qwen3-Omni-30B-A3B-Thinking</strong>（开源）</td>
 <td style="text-align: right;"><code>77.6</code>（<code>v05</code>）</td>
-<td style="text-align: right;"><code>62.9</code></td>
+<td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><strong><code>66.4</code></strong></td>
 <td style="text-align: right;"><strong><code>89.5</code></strong></td>
-<td><strong>Apache-2.0</strong> 全模态开源标杆</td>
+<td><strong>Apache-2.0</strong> 全模态开源标杆（MMAU-Pro 仅 Instruct 口径，Thinking 未报告）</td>
 </tr>
 <tr>
 <td><strong>Qwen2.5-Omni-7B</strong>（开源基线）</td>
@@ -1454,7 +1454,7 @@ $$</p>
 <p>按“左查 10 栈逐层红绿灯 → 右看全生态 247 仓底数 → 联动 CI 自动化闸门”三步读 <strong><a class="fig-ref" href="#fig-68">图 68</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 十大典型开源音频栈四层矩阵</strong>：顶部色块图例一目了然——<code>绿 PASS = 商用放行</code>，<code>红 BLOCK = 任一层阻断即整栈禁商</code>。前 4 行（<code>Qwen3-Omni</code>、<code>Gemma 4</code>、<code>PersonaPlex-7B</code> 与 <code>Pipecat</code>）四格全绿放行；后 6 行清晰示范 L1–L4 一票否决：例如 <code>F5-TTS</code> 命中 L2+L3 <code>Emilia</code>，<code>LiveKit Turn-Det</code> 脱离框架命中 L2「限LK用」，<code>LivePortrait</code> 命中 L4 <code>InsightFace</code>，<code>LTX-2</code> 超 <code>$10M</code> 命中 L2 营收限。</li>
-<li><strong>再看右图 <code>(b)</code> 247 个锁定开源音频仓库审计分布</strong>：宽松商用占 <code>181 (73.3%)</code>，弱传染占 <code>4 (1.6%)</code>，而<strong>非商用/研究阻断高达 <code>60 (24.3%)</code></strong>、强传染 GPL 占 <code>2 (0.8%)</code>——即全生态约四分之一（<code>25.1%</code>）仓库默认不可商用，且逾半数 NC 仓表面挂着 MIT/Apache 代码徽章（注：第 5 级闭源 API 元数据不计入此 247 开源仓）。</li>
+<li><strong>再看右图 <code>(b)</code> 247 个锁定开源音频仓库审计分布</strong>：宽松商用占 <code>181 (73.3%)</code>，弱传染占 <code>4 (1.6%)</code>，而<strong>非商用/研究阻断高达 <code>60 (24.3%)</code></strong>，强传染 GPL 占 <code>2 (0.8%)</code>——即 <code>24.3%</code> 非商用阻断加 <code>0.8%</code> 强传染（GPL 允许商用，但闭源商用须按开源合规处理），且逾半数 NC 仓表面挂着 MIT/Apache 代码徽章（注：第 5 级闭源 API 元数据不计入此 247 开源仓）。</li>
 <li><strong>对照自动化验证（<code>E13-10</code> 与 <code>E13-11</code>）</strong>：在商用 Pipecat 测试中 8 组常见搭配有 5 组被精确拦截（注：<code>E13-10</code> 拦截的是旧离线 <code>Sortformer v1</code>，升级 <code>v2/v2.1</code> 即放行）；策略扫参则证实 <code>LTX-2</code> 从 300 万美元（<code>WARN</code>）跨过 1,000 万美元（<code>BLOCK</code>）的动态翻转——把规则写进 CI 远比人工翻邮件可靠。</li>
 </ol>
 <hr />
@@ -1581,7 +1581,7 @@ $$</p>
 <td><strong>C. 商用多语配音 TTS</strong>（<code>E13-13</code> S3）</td>
 <td>商用洁净（零 Emilia NC）、EN $\le 2.20\%$、ZH $\le 1.30\%$</td>
 <td>淘汰 NC <code>F5-TTS</code>/<code>Voxtral-4B-TTS</code>、<code>CosyVoice 2</code>；48 kHz 连续候选三维被支配</td>
-<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong>（97 ms）/ <strong><code>CosyVoice 3</code></strong>（ZH 0.71%, Hard 5.83%）</td>
+<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong>（97 ms）/ <strong><code>CosyVoice 3</code></strong>（ZH 0.71%, Hard 5.66%）</td>
 <td>同面板 CMOS + <code>SIM-o</code> + 末端挂 MIT <strong><code>AudioSeal</code></strong> 水印</td>
 </tr>
 <tr>
@@ -2131,7 +2131,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="12_streaming-serving-edge.html">← 第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

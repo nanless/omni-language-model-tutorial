@@ -119,10 +119,10 @@
       "source_script_digest": "f9259b8aa69e18fd",
       "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
       "numerical_report": "codes/chapters/ch09/reports/figure49_ch09_fullduplex_bench_frontier.json",
-      "numerical_report_digest": "63f4ea2cbc805b5f6c1b96cf05eb4300cfe965f99c7b858a76f35f111c55d390",
+      "numerical_report_digest": "60bdb65d09dd2c1441d31aab4db9c98bdb0f63ce5d12818eee44976450d56fe5",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+        "reports/snapshots/2026-12.json": "f9cd516c210ea63363bfb84c81bc956c6f869a094e1e543cf776b8c2a0f535b9",
         "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
         "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
       },
@@ -233,10 +233,10 @@
       "source_script_digest": "f9259b8aa69e18fd",
       "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
       "numerical_report": "codes/chapters/ch10/reports/figure52_ch10_quadratic_billing_curves.json",
-      "numerical_report_digest": "2a65544bfd9356eb5ad64e08cbf7f10c422f56a167e290c4e37e9917ea84a467",
+      "numerical_report_digest": "d9cd7ec5376ace8dbb727e640c2401351fe99f5f1a7ee233cdae7d73741e6995",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+        "reports/snapshots/2026-12.json": "f9cd516c210ea63363bfb84c81bc956c6f869a094e1e543cf776b8c2a0f535b9",
         "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
         "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
       },
@@ -268,10 +268,10 @@
       "source_script_digest": "f9259b8aa69e18fd",
       "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
       "numerical_report": "codes/chapters/ch10/reports/figure53_ch10_selfhost_breakeven_scale.json",
-      "numerical_report_digest": "6585f256c31e4f570cd0c336af3d0baebb06f945c782c53e23632b0b7a3e0f2f",
+      "numerical_report_digest": "549135477eaa31e9c4203429c0e467e9dcfae629eb5b42c1c3393f7a4dff8ea7",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+        "reports/snapshots/2026-12.json": "f9cd516c210ea63363bfb84c81bc956c6f869a094e1e543cf776b8c2a0f535b9",
         "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
         "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
       },
@@ -713,10 +713,10 @@
       "source_script_digest": "f9259b8aa69e18fd",
       "source_script_sha256": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
       "numerical_report": "codes/chapters/ch13/reports/figure67_ch13_sota_pareto_2026_12.json",
-      "numerical_report_digest": "d9998b09008c5027c063e8775f33c0eb3efe9337b6aa5b420087ea177a765942",
+      "numerical_report_digest": "694b1a003127db59bfdcd28454c85c74a8244664536419c38b6f0f4b0887a282",
       "generator_inputs": {
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-        "reports/snapshots/2026-12.json": "eb04174a217737abedfd01ae5921fbf059071bdc59c82b1e9d180cb494420918",
+        "reports/snapshots/2026-12.json": "f9cd516c210ea63363bfb84c81bc956c6f869a094e1e543cf776b8c2a0f535b9",
         "scripts/make_quant_part2.py": "f9259b8aa69e18fd6e504d660d1a4a4062a593a68f22d8127eb7d74b74c37603",
         "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
       },

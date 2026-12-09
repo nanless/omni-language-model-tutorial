@@ -108,11 +108,18 @@ def compute_min_tdcf(
 ) -> dict[str, float]:
     """[Exact Algorithm] ASVspoof normalized minimum tandem Detection Cost Function (min-tDCF).
 
-    Textbook anchor: Ch 16 §16.2.2, Eq. (16-7) & Eq. (16-8) (Kinnunen et al., TASLP 2020):
-        C1 = P_tar * C_miss * (1 - P_miss_asv) - P_non * C_fa * P_fa_asv
+    Textbook anchor: Ch 16 §16.2.2, Eq. (16-7) & Eq. (16-8); ASVspoof 2021 evaluation plan
+    Eqs. (1)-(5) and the official eval_metrics.py `compute_tDCF`:
+        C0 = P_tar * C_miss * P_miss_asv + P_non * C_fa * P_fa_asv
+        C1 = P_tar * C_miss - (P_tar * C_miss * P_miss_asv + P_non * C_fa * P_fa_asv)
         C2 = P_spoof * C_fa_spoof * P_fa_spoof_asv
-        tDCF_norm(theta) = (C1 * P_miss_cm(theta) + C2 * P_fa_cm(theta)) / min(C1, C2)
-    Guarantees min_tdcf == 0.0 for a separable CM and <= 1.0 always (default CM = 1.0).
+        tDCF(theta) = C0 + C1 * P_miss_cm(theta) + C2 * P_fa_cm(theta)
+        tDCF_norm(theta) = tDCF(theta) / (C0 + min(C1, C2))
+
+    Why C0 is retained: ASVspoof 2021 explicitly says "we retain the term C0 in the metric (it was
+    discarded in 2019)". The denominator is the cost of the best non-informative CM, so
+    tDCF_norm ranges over [ASV floor, 1] with ASV floor = C0 / (C0 + min(C1, C2)) for an error-free
+    CM; normalizing by min(C1, C2) alone would wrongly report a perfect CM as 0.0.
     """
     if not (0.0 < p_spoof < 1.0):
         raise ValueError("p_spoof must lie in (0, 1)")
@@ -121,7 +128,8 @@ def compute_min_tdcf(
     p_tar = (1.0 - p_spoof) * pi_tar
     p_non = (1.0 - p_spoof) * (1.0 - pi_tar)
 
-    # Eq. (16-7): fixed ASV-coupled tandem risk weights C1 (missing bonafide) and C2 (passing spoof).
+    # Eq. (16-7): fixed ASV-coupled tandem risk weights. C0 is the ASV floor shared by all thresholds.
+    c0 = p_tar * c_miss * p_miss_asv + p_non * c_fa * p_fa_asv
     c1 = p_tar * c_miss * (1.0 - p_miss_asv) - p_non * c_fa * p_fa_asv
     c2 = p_spoof * c_fa_spoof * p_fa_spoof_asv
     if c1 <= 0.0 or c2 <= 0.0:
@@ -130,16 +138,19 @@ def compute_min_tdcf(
     roc = compute_roc_eer(cm_scores, cm_labels)
     p_miss_cm = roc["fnr"]  # (U+2,)
     p_fa_cm = roc["fpr"]  # (U+2,)
-    # Eq. (16-8): normalize by min(C1, C2) = best trivial always-accept / always-reject CM.
-    tdcf_norm = (c1 * p_miss_cm + c2 * p_fa_cm) / min(c1, c2)  # (U+2,)
+    # Eq. (16-8): normalize by C0 + min(C1, C2) = cost of the best always-accept / always-reject CM.
+    tdcf_default = c0 + min(c1, c2)
+    tdcf_norm = (c0 + c1 * p_miss_cm + c2 * p_fa_cm) / tdcf_default  # (U+2,)
     best_idx = int(np.argmin(tdcf_norm))
     return {
         "min_tdcf": float(tdcf_norm[best_idx]),
         "opt_threshold": float(roc["thresholds"][best_idx]),
         "opt_p_miss_cm": float(p_miss_cm[best_idx]),
         "opt_p_fa_cm": float(p_fa_cm[best_idx]),
+        "c0": float(c0),
         "c1": float(c1),
         "c2": float(c2),
+        "asv_floor": float(c0 / tdcf_default),
         "eer": float(roc["eer"]),
         "auc": float(roc["auc"]),
     }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1091,7 +1091,7 @@ $$</p>
 </table></div>
 <p>This lineage bifurcates into two distinct 2026 successors that must not be conflated. <strong>Step-Audio-R1.1</strong> (Jan 2026) targets real-time streaming interaction via a <strong>Dual-Brain Architecture</strong> (<em>Formulation Brain</em> + <em>Articulation Brain</em>) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 9).</p>
 <p>By contrast, <strong>Step-Audio-R1.5</strong> (<code>arXiv:2604.25719</code>, 32B <strong>closed weights</strong>; Apache-2.0 applies only to repo code and evals) diagnoses the <strong>"Verifiable Reward Trap"</strong>: pure RLVR compresses rich continuous speech into brittle discrete answer labels, producing robotic "answering machines" that lose prosodic warmth and conversational immersion.</p>
-<p>To escape this trap, Step-Audio-R1.5 shifts to rubric-based <strong>Generative-RM Audio RLHF</strong> (Chapter 11 §11.5), achieving a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>98.30</code></strong> on <strong><code>MMSU</code></strong>, <strong><code>77.90</code></strong> on <strong><code>MMAU</code></strong>, and <strong><code>41.15%</code></strong> on <strong><code>Audio MultiChallenge</code></strong> (<code>arXiv:2512.14865</code>).</p>
+<p>To escape this trap, Step-Audio-R1.5 shifts to rubric-based <strong>Generative-RM Audio RLHF</strong> (Chapter 11 §11.5), achieving a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code></strong> on <strong><code>MMSU</code></strong>, <strong><code>98.30</code></strong> on <strong><code>Big Bench Audio</code></strong>, <strong><code>77.90</code></strong> on <strong><code>MMAU</code></strong>, and <strong><code>41.15%</code></strong> on <strong><code>Audio MultiChallenge</code></strong> (<code>arXiv:2512.14865</code>). Note that <code>77.97</code> is an 8-benchmark average, whereas Step-Audio-R1's <code>83.6</code> above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.</p>
 <ol start="2">
 <li><strong>Audio-DeepThinker (<code>arXiv:2604.18187</code>) — Progressive emergence without CoT cold start</strong>. Avoiding expensive synthetic CoT SFT cold starts, Audio-DeepThinker uses a two-stage progressive verifiable-reward curriculum (black-box RL interface in Chapter 11) to elicit acoustic thinking from <strong>zero synthetic CoT SFT</strong>. Internal circuit analysis further reveals that alignment preserves lower acoustic perception while reshaping upper-layer MoE expert routing.</li>
 <li><strong>Audio-R1 (<code>arXiv:2610.34609</code>) — Self-supervised acoustics as free verifiable rewards</strong>. Because labeled acoustic reasoning data is scarce, Audio-R1 turns three classic self-supervised acoustic tasks—<strong>Identity Detection</strong>, <strong>Masked Region Inpainting</strong>, and <strong>Temporal Ordering</strong>—into zero-annotation, zero-judge verifiable QA rewards. Forced to inspect raw physical signals to solve these hard tasks, the model transfers acoustic reasoning zero-shot to unseen AQA benchmarks.</li>
@@ -1161,7 +1161,7 @@ Step 4 [Answer]  There are 5 rapid door knocks between 1.0 s and 1.5 s in the cl
 <td><strong>Generative-RM Audio RLHF</strong></td>
 <td><strong>Step-Audio-R1.5</strong> (<code>2604.25719</code>, 32B closed weights)</td>
 <td>Rubric-based Generative-RM Audio RLHF (Chapter 11 §11.5)</td>
-<td>Unifies deep reasoning (<code>MMSU 98.30</code>, 8-bench <code>77.97</code>) with natural prosodic dialogue</td>
+<td>Unifies deep reasoning (<code>MMSU 79.03</code>, <code>Big Bench Audio 98.30</code>, 8-bench <code>77.97</code>) with natural prosodic dialogue</td>
 </tr>
 <tr>
 <td><strong>Low-Latency Streaming Thinking</strong></td>
@@ -2052,7 +2052,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

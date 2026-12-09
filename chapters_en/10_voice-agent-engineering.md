@@ -96,24 +96,24 @@ The previous subsections highlighted why pure cascades lack full-duplex fluency 
 `Gander` follows one guiding principle: **"keep the user experience unified, but split fast and slow compute cleanly."** The user speaks, shares a screen, interrupts, or revises goals inside one live audiovisual stream, while the backend separates three loosely coupled subsystems:
 
 1. **Streaming Cerebellum**: Adapted from MiniCPM-o 4.5 (`arXiv:2604.27393`), directly consuming raw audio and timestamped camera/screen frames to drive all millisecond-scale behavior (listening, speaking, interrupting, backchannels, quick QA) and issue minimal task commands to the runtime.
-2. **Agent Orchestration Runtime**: Acts as the isolation wall between cerebellum and back-brain, maintaining trusted-turn bindings, a multimodal timeline, a task state ledger (`TaskLedger`), a permission approval proxy (`InteractionBroker`), and delivery policies.
+2. **Agent Orchestration Runtime**: Acts as the isolation wall between cerebellum and back-brain, maintaining trusted-turn bindings, a multimodal timeline, a task state ledger (called `TaskLedger` in this book), a permission approval proxy (`InteractionBroker`), and delivery policies.
 3. **Pluggable Back Brain**: Connects strong long-horizon agent workflows via a standard provider interface (defaulting to a Codex provider, swappable for any tool-capable reasoning agent) with full file, terminal, search, and external app access running asynchronously in the background.
 
-Every live request flows along one causal timeline. The client streams source-timestamped audio and sampled video frames; the cerebellum acts directly on raw audio, while a parallel managed high-accuracy ASR channel (`faster-whisper-large-v3`) transcribes finalized user speech into a **Trusted-Turn Binding** for the back-brain—preventing colloquial compression errors in the cerebellum from corrupting code or ticket arguments.
+Every live request flows along one causal timeline. The client streams source-timestamped audio and sampled video frames; the cerebellum acts directly on raw audio, while a parallel managed high-accuracy ASR channel transcribes finalized user speech into a **Trusted-Turn Binding** for the back-brain—preventing colloquial compression errors in the cerebellum from corrupting code or ticket arguments.
 
-#### 2. The Streaming Cerebellum's 1-Second Causal Unit & `8 : 50` Decoupled Speech
+#### 2. The Streaming Cerebellum's 1-Second Causal Unit & Three-Segment Chunk Decoding
 
 To guarantee deterministic scheduling over continuous audiovisual input, Gander's cerebellum flattens input streams into strict **1-second causal units**:
 
-$$\underbrace{[\mathrm{video}_t]\;[\mathrm{audio}_t]\;[\mathrm{task\_slate}_t]}_{\text{1 s causal observation + active slate}} \longrightarrow \underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt},\,\mathrm{tool}\}}\;[\mathrm{content}_t] \tag{10-1}$$
+$$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{10-1}$$
 
-Make Eq. `(10-1)` concrete on our flight-rebooking call: at second $t$, the input slice is `[Screen: booking page][Audio: "Check Tuesday flights"][task_slate: empty]`. The cerebellum first emits `[speak]` plus `8` text tokens (`"Sure, checking flights for you now"`), the detached speech head expands those `8` words into exactly `50` S3 speech tokens, and in parallel the cerebellum fires `task_start` so the back-brain queries the airline API asynchronously.
+Make Eq. `(10-1)` concrete on our flight-rebooking call: at second $t$, the input slice is `[Audio: "Check Tuesday flights"][Screen: booking page]`. The cerebellum emits `[speak]` followed by $N_t$ text tokens (for example $N_t=8$, `"Sure, checking flights for you now"`), which are passed to the speech-token decoder and streaming vocoder. In parallel it wraps `task_start` in dedicated special tokens and sends it to the orchestration runtime over a bypass; tool invocation is not a fourth control value.
 
 Equation `(10-1)` enforces three crisp engineering invariants:
 
-- **Control-First Decoding**: Each 1-second unit predicts a discrete control token first, separating *whether to act* from *what to say or invoke*. `listen` stays silent and observes; `speak` emits bounded text chunks to speech synthesis; `interrupt` aborts stale playback immediately (including user barge-in); `tool` emits a structured front-brain task directive to the runtime. Training applies `1.5×` cross-entropy weighting to control tokens so turn discipline overrides verbose text continuation.
-- **Two-Stage Decoupled Thinker–Talker with Exact `8 : 50` Alignment**: Stage 1 trains only the Thinker backbone and audio projector, outputting **8 text tokens** per `speak` unit. Stage 2 freezes the Thinker and trains a Detached Talker projection and decoder that converts Thinker hidden states plus aligned text into **50 discrete S3 speech tokens**. This exact `8 : 50` ratio (`6.25` speech tokens/text token—e.g., `80` text tokens to `500` S3 tokens over 10 seconds in `E10-11`) feeds a causal Flow Matching vocoder. Production places Thinker, Detached Talker, and managed ASR on 3 dedicated GPUs so speech synthesis never stalls the 1-second perception heartbeat.
-- **Active Long-Session Slate (`context_slate`)**: The cerebellum retains a sliding window of the latest `128` causal units plus `1,500` prior context tokens (`16,384`-token hard filter cap). Its default `context_slate` serving mode injects compact summaries of active background tasks at every step, preserving multi-task coreference without a separate memory LLM.
+- **Control-First Decoding**: Each 1-second chunk first predicts a discrete control token, decoupling *whether to speak* from *what to say*. The control token takes exactly three values: `listen` stays silent with $N_t=0$ and keeps observing; `speak` emits $N_t$ text tokens for speech synthesis; `interrupt` halts stale playback immediately (including user barge-in). Tool calls are not control values; they are enclosed in dedicated special tokens and routed to the runtime over a bypass.
+- **Decoupled Thinker–Talker with Interleaved Text and Speech Tokens**: The Thinker backbone predicts text tokens only; its final-layer hidden state and the text token are projected into a small autoregressive speech-token decoder, which emits discrete semantic speech tokens, and a streaming Flow Matching decoder renders waveform chunks causally. Text and speech tokens are interleaved along the shared timeline; $N_t$ is chosen per chunk, so there is no fixed text-to-speech expansion ratio.
+- **128-Chunk Sliding Context**: The cerebellum keeps a fixed budget of `128` chunks—roughly the latest two minutes of interaction—and evicts the oldest chunk once full, bounding per-step inference cost over arbitrarily long sessions.
 
 #### 3. Minimal Three-Primitive Contract & Five-Step Derivation of `TaskLedger` Generation Fencing
 
@@ -1118,7 +1118,9 @@ Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentenc
 
 #### E10-11: `[Challenge ★ · Hand Walkthrough]` Gander Cerebellum–Brain Primitives & `TaskLedger` Generation Fencing
 
-In Gander's dual-brain architecture, the cerebellum launches a background `flight_search` task via `task_start` (initial generation $g = 1$). The caller then asks a side question about baggage (`task_send(mode=fork)`), followed by switching to Wednesday nonstops (`task_send(mode=main)`). Afterwards, a stale worker ($r = 1$) replies before the fresh worker ($r = 2$). Using Eqs. `(10-1)` and `(10-2)`, trace the generation counter, adjudicate both deliveries, and compute the 10-second cerebellum text and S3 speech token budget.
+In Gander's dual-brain architecture, the cerebellum launches a background `flight_search` task via `task_start` (initial generation $g = 1$). The caller then asks a side question about baggage (`task_send(mode=fork)`), followed by switching to Wednesday nonstops (`task_send(mode=main)`). Afterwards, a stale worker ($r = 1$) replies before the fresh worker ($r = 2$). Using Eq. `(10-2)`, trace the generation counter and adjudicate both deliveries; then use Eq. `(10-1)` to count control values and the total text-token budget $N_{\mathrm{tot}} = \sum_t N_t$ over the 10-second trace below.
+
+10-second trace (one chunk per second; the number after the colon is $N_t$ for that chunk): `listen:0`, `speak:8`, `speak:4`, `listen:0`, `interrupt:0`, `speak:12`, `listen:0`, `speak:6`, `listen:0`, `speak:9`. At second 2 the cerebellum also sends one `task_start` over the dedicated special-token bypass.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1134,7 +1136,11 @@ Check Eq. `(10-2)`: `fork` never bumps $g$ and passes via $b_{\mathrm{fork}} = 1
    - `task_send(fork)`: read-only side branch leaves primary generation at $g = 1$;
    - `task_send(main)`: redirecting to Wednesday nonstops bumps authoritative generation to $g = 2$;
    - Callback verdicts: stale main reply $r = 1 \ne g = 2 \implies \mathcal{A} = \mathbf{0}$ (fenced and dropped); fresh reply $r = 2 = g = 2 \implies \mathcal{A} = \mathbf{1}$ (admitted to cerebellum for playback).
-2. **`8 : 50` token budget (Eq. `(10-1)`)**: Each 1-second causal unit emits 8 text tokens and 50 S3 speech tokens, so 10 seconds totals **`80` text tokens** and **`500` S3 speech tokens**—an exact alignment ratio of $500 / 80 = \mathbf{6.25\times}$.
+2. **Chunk-structure accounting (Eq. `(10-1)`)**:
+   - 10 chunks in total: `listen` 4, `speak` 5, `interrupt` 1;
+   - $N_{\mathrm{tot}} = 0 + 8 + 4 + 0 + 0 + 12 + 0 + 6 + 0 + 9 = \mathbf{39}$ text tokens, with $N_t = 0$ in 5 chunks;
+   - mean $N_t$ over `speak` chunks $= 39 / 5 = \mathbf{7.8}$;
+   - $N_t$ is chosen by the model per chunk, so there is no fixed text-to-speech expansion ratio; `task_start` is not a control value and travels on the special-token bypass.
 3. **Common pitfall**: Assuming generation fencing rolls back already-committed external API writes (such as card charges)—mutating writes still require permission gates and idempotency keys.
 
 </details>

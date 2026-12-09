@@ -55,7 +55,9 @@
 
 # 3. 构建静态课程站（33 页/站）与离线 MathJax 标签化 A4 PDF
 .venv/bin/python scripts/build_site.py
-.venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
+# 中英并行（推荐，墙钟约省一半）；--fast 为草稿模式：跳过 UA 标记/深度校验/无损压缩
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-08
+.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-08
 
 # 4. 执行文风审计、图/报告核验、双语发布质量门禁与全量便携 CI
 .venv/bin/python scripts/style_lint.py --strict

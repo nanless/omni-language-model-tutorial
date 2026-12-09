@@ -22,6 +22,7 @@ from codes.chapters.ch10.core.latency_simulator import (
 )
 from codes.chapters.ch10.core.turn_rollback_memory import (
     ActiveTask,
+    GanderChunk,
     GanderTaskLedger,
     NonBlockingToolScheduler,
     PlaybackSyncTracker,
@@ -29,6 +30,7 @@ from codes.chapters.ch10.core.turn_rollback_memory import (
     SpeculativeMemoryPrefetcher,
     WordTimestamp,
     analyze_dual_channel_stereo,
+    chunk_structure,
     evaluate_backchannel_bargein_confusion,
     evaluate_qa_pyramid_coverage,
     resolve_task_target,
@@ -57,6 +59,7 @@ __all__ = [
     "simulate_webrtc_vs_tcp_hol",
     "sqnr_db",
     "ActiveTask",
+    "GanderChunk",
     "GanderTaskLedger",
     "NonBlockingToolScheduler",
     "PlaybackSyncTracker",
@@ -64,6 +67,7 @@ __all__ = [
     "SpeculativeMemoryPrefetcher",
     "WordTimestamp",
     "analyze_dual_channel_stereo",
+    "chunk_structure",
     "evaluate_backchannel_bargein_confusion",
     "evaluate_qa_pyramid_coverage",
     "resolve_task_target",

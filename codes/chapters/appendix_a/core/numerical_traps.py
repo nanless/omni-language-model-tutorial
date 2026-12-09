@@ -27,6 +27,8 @@ from typing import Any
 
 import numpy as np
 
+from codes.chapters.ch13.core.text_normalization import whisper_style_normalize
+
 
 # ---------------------------------------------------------------------------
 # E19-01: Softmax overflow (float16 / float64 naive exp vs max-shifted LSE)
@@ -788,9 +790,14 @@ def _norm_basic(text: str) -> list[str]:
     return cleaned.split()
 
 
-def _norm_whisper_english(text: str) -> list[str]:
+def _norm_custom_seven_rules(text: str) -> list[str]:
+    """Seven hand-written rules tailored to the E19-15 sentence pair.
+
+    Why: this is deliberately not Whisper's official EnglishTextNormalizer and
+    not the generic ``whisper_style_normalize`` of §13.3.2. It exists only to
+    show that a per-example rule set can drive WER down to 0.00%.
+    """
     s = text.lower()
-    # Subset of Whisper EnglishTextNormalizer rules: contractions, spelling, digits
     replacements = [
         (r"\bgonna\b", "going to"),
         (r"\bwanna\b", "want to"),
@@ -807,7 +814,7 @@ def _norm_whisper_english(text: str) -> list[str]:
 
 
 def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
-    """[Exact Algorithm] Quantify phantom WER swing across Raw, Basic, and Whisper-English normalizers.
+    """[Exact Algorithm] Quantify phantom WER swings across Raw, Basic, custom-7-rule, and generic §13.3.2 normalizers.
 
     Textbook anchor: Appendix A §19.4.4 Eq. (19-18), §19.5.3 (E19-15).
     """
@@ -822,18 +829,26 @@ def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
     s_b, d_b, i_b = _levenshtein(b_ref, b_hyp)
     wer_basic = (s_b + d_b + i_b) / len(b_ref)
 
-    w_ref, w_hyp = _norm_whisper_english(ref), _norm_whisper_english(hyp)
-    s_w, d_w, i_w = _levenshtein(w_ref, w_hyp)
-    wer_whisper = (s_w + d_w + i_w) / len(w_ref)
+    c_ref, c_hyp = _norm_custom_seven_rules(ref), _norm_custom_seven_rules(hyp)
+    s_c, d_c, i_c = _levenshtein(c_ref, c_hyp)
+    wer_custom = (s_c + d_c + i_c) / len(c_ref)
+
+    g_ref = whisper_style_normalize(ref).split()
+    g_hyp = whisper_style_normalize(hyp).split()
+    s_g, d_g, i_g = _levenshtein(g_ref, g_hyp)
+    wer_generic = (s_g + d_g + i_g) / len(g_ref)
 
     return {
         "id": "E19-15",
         "wer_raw_pct": round(wer_raw * 100.0, 2),
         "wer_basic_pct": round(wer_basic * 100.0, 2),
-        "wer_whisper_en_pct": round(wer_whisper * 100.0, 2),
-        "phantom_swing_pp": round((wer_raw - wer_whisper) * 100.0, 2),
+        "wer_custom_rules_pct": round(wer_custom * 100.0, 2),
+        "wer_generic_rules_pct": round(wer_generic * 100.0, 2),
+        "custom_swing_pp": round((wer_raw - wer_custom) * 100.0, 2),
+        "generic_swing_pp": round((wer_raw - wer_generic) * 100.0, 2),
         "raw_edits": {"S": s_raw, "D": d_raw, "I": i_raw, "N": len(raw_ref)},
-        "whisper_edits": {"S": s_w, "D": d_w, "I": i_w, "N": len(w_ref)},
+        "custom_edits": {"S": s_c, "D": d_c, "I": i_c, "N": len(c_ref)},
+        "generic_edits": {"S": s_g, "D": d_g, "I": i_g, "N": len(g_ref)},
     }
 
 

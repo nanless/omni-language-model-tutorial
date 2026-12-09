@@ -334,15 +334,12 @@ class TaskRecord:
 
 
 class GanderTaskLedger:
-    """[Exact Algorithm] Execution-generation fenced ledger for Gander's Cerebellum-Brain architecture (Ch. 10 §10.1.3, Eq. 10-1–10-2).
+    """[Exact Algorithm] Execution-generation fenced ledger for Gander's Cerebellum-Brain architecture (Ch. 10 §10.1.3, Eq. 10-2).
 
     Enforces the 3 front-brain operations (`task_start`, `task_send` main/fork, `task_resolve`)
     and strictly fences stale async Brain results whose `run_generation != current_generation`
     or whose task was cancelled — preventing late tool completions from corrupting steered state.
     """
-
-    TEXT_TOKENS_PER_1S_UNIT = 8
-    S3_SPEECH_TOKENS_PER_1S_UNIT = 50
 
     def __init__(self) -> None:
         self.tasks: dict[str, TaskRecord] = {}
@@ -506,16 +503,56 @@ class GanderTaskLedger:
             self._record_terminal(ActiveTask(rec.task_id, rec.name))
         return {"accepted": True, "reason": "delivered", "task_status": rec.status}
 
-    @classmethod
-    def cerebellum_unit_alignment(cls, n_units: int) -> dict[str, float]:
-        """Accounting for Gander's 1 s causal unit (8 text tokens : 50 S3 speech tokens)."""
-        return {
-            "n_units": float(n_units),
-            "duration_s": float(n_units),
-            "text_tokens": float(n_units * cls.TEXT_TOKENS_PER_1S_UNIT),
-            "s3_speech_tokens": float(n_units * cls.S3_SPEECH_TOKENS_PER_1S_UNIT),
-            "s3_per_text_ratio": cls.S3_SPEECH_TOKENS_PER_1S_UNIT / cls.TEXT_TOKENS_PER_1S_UNIT,
-        }
+
+GANDER_CONTROL_VALUES: tuple[str, ...] = ("listen", "speak", "interrupt")
+
+
+@dataclass(frozen=True)
+class GanderChunk:
+    """One 1-second Gander chunk: control token plus the model-chosen $N_t$ text tokens.
+
+    Paper anchor: Gander (arXiv:2609.08977v3, §3.3.2). Each chunk is the flattened
+    concatenation of three time-aligned segments: visual/audio tokens observed in the
+    window, a predicted control token, and $N_t$ text tokens where $N_t$ is chosen by
+    the model and may be zero. Tool calls use dedicated special tokens on a bypass and
+    are not a fourth control value.
+    """
+
+    control: Literal["listen", "speak", "interrupt"]
+    n_text_tokens: int = 0
+
+    def __post_init__(self) -> None:
+        if self.control not in GANDER_CONTROL_VALUES:
+            raise ValueError(f"control must be one of {GANDER_CONTROL_VALUES}, got {self.control!r}")
+        if self.n_text_tokens < 0:
+            raise ValueError("n_text_tokens must be non-negative")
+        if self.control != "speak" and self.n_text_tokens != 0:
+            raise ValueError("listen/interrupt chunks carry no text tokens")
+
+
+def chunk_structure(chunks: Sequence[GanderChunk]) -> dict[str, float]:
+    """[Exact Accounting] Count Gander control values and $N_t$ over a chunk trace (Eq. 10-1).
+
+    There is no fixed text-to-speech expansion ratio: $N_t$ is model-chosen per chunk
+    (and may be zero), so only the trace's own counts are meaningful. Tool calls are
+    excluded because they travel on a dedicated special-token bypass.
+    """
+    if not chunks:
+        raise ValueError("chunk trace must contain at least one 1-second chunk")
+    listen_chunks = sum(1 for c in chunks if c.control == "listen")
+    speak_chunks = sum(1 for c in chunks if c.control == "speak")
+    interrupt_chunks = sum(1 for c in chunks if c.control == "interrupt")
+    text_total = sum(c.n_text_tokens for c in chunks)
+    return {
+        "n_chunks": float(len(chunks)),
+        "duration_s": float(len(chunks)),
+        "listen_chunks": float(listen_chunks),
+        "speak_chunks": float(speak_chunks),
+        "interrupt_chunks": float(interrupt_chunks),
+        "text_tokens_total": float(text_total),
+        "zero_text_chunks": float(sum(1 for c in chunks if c.n_text_tokens == 0)),
+        "mean_text_tokens_per_speak_chunk": float(text_total / speak_chunks) if speak_chunks else 0.0,
+    }
 
 
 # ---------------------------------------------------------------------------

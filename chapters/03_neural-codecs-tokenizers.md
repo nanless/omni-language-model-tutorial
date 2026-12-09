@@ -30,7 +30,7 @@
 > - **`STOI ↑`**：短时客观可懂度（$[0, 1]$），衡量重建与参考语音时频包络相关性。
 > - **`UTMOS ↑`**：神经网络免参考自然度预测分（$1\sim 5$）；仅作代理指标，**不等同于真人盲听 MOS**。
 > - **`dWER ↓`**：解码词错误率（%），将重建波形送入冻结 ASR 转写并与真值比对，衡量内容保真。
-> - **`WavLM SIM ↑`**：说话人验证微调后的 WavLM 嵌入余弦相似度（$[0, 1]$ 或百分比），衡量音色保留。
+> - **`WavLM SIM-o / SIM-r ↑`**：说话人验证微调后的 WavLM 嵌入余弦相似度（$[0, 1]$ 或百分比）。`SIM-o` 对照原始参考音，`SIM-r` 对照同一编解码器重建后的参考音；后者会把编解码染色误算成音色相似，跨系统比较只采纳 `SIM-o`（定义与染色偏置推导见第 13 章 §13.3.3）。
 
 阅读本章评测数据时请牢记两条工程底线：代理分高可能掩盖局部电子伪影，须结合试听与域外探针核查；分块流式（`streaming`）不等于严格因果（`strictly causal`），首包延迟必须拆清缓冲、前瞻与计算耗时。
 
@@ -411,7 +411,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 围绕“如何同时让大模型好预测、让解码器高保真”，2024～2026 年的工业 Tokenizer 分化出四条清晰流派：
 
 1. **流派一：并行多码本因果流式（Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer）**。
-    - **Qwen-TTS-Tokenizer-12Hz**（`arXiv:2601.15621`，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 `PESQ-WB` **$3.21$**、`UTMOS` **$4.16$**、`SIM` **$0.95$**。推理期主干只预测 `CB0`，再由轻量 5 层 **MTP（多 token 预测子网，本质上与第 4 章 Moshi 深度解码器同源）**在单帧内补齐 `CB1..15` 并送入因果 Code2Wav（§3.5.2）。
+    - **Qwen-TTS-Tokenizer-12Hz**（`arXiv:2601.15621`，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 `PESQ-WB` **$3.21$**、`UTMOS` **$4.16$**、`SIM-o` **$0.95$**。原论文只标 `SIM`、未区分 `SIM-o` / `SIM-r`；此处按重建音对原始参考的评测协议归为 `SIM-o`（§13.3.3）。推理期主干只预测 `CB0`，再由轻量 5 层 **MTP（多 token 预测子网，本质上与第 4 章 Moshi 深度解码器同源）**在单帧内补齐 `CB1..15` 并送入因果 Code2Wav（§3.5.2）。
     - **MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）进一步抛弃 CNN，采用纯因果同构 Transformer（CAT）缩放到 1.6B 参数（$12.5\ \mathrm{Hz}$），在 $2.00\ \mathrm{kbps}$（16-cb）将 `PESQ-WB` 刷新至 **$3.41$**。同路线还包括 $16.67\ \mathrm{Hz}$ 的 **LongCat-Audio-Codec**（`2510.15227`，MIT）、$25\ \mathrm{Hz}$ 统一语音/音乐/音效的 **Higgs Audio v2 Tokenizer**（社区许可，$2.00\ \mathrm{kbps}$ `PESQ` $3.11$），以及 **XY-Tokenizer** 与 **FireRedTTS-2**。
 2. **流派二：有监督 ASR 瓶颈纯语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）**。把离散瓶颈直接插进多语种 ASR 编码器内部：**S3Tokenizer**（CosyVoice 1/2/3，`2412.10117`、`2505.17589`）插在 SenseVoice-Large 内，v2/v3 换用 8 维 FSQ（$3^8 = 6{,}561$）输出 $25\ \mathrm{Hz}$ 单流（**$316.99\ \mathrm{bps}$**）；**GLM-4-Voice**（`2412.02612`）与 **Kimi-Audio**（`2504.18425`）插在 Whisper 内，输出 $12.5\ \mathrm{Hz}, V = 16{,}384$（**$175.0\ \mathrm{bps}$**）。纯语义流极利于大语言模型学习，但剥离了音色，需后接流匹配 Detokenizer 克隆声音（第 6 章）。
 3. **流派三：单码本语义-声学融合（X-Codec 2.0 & DualCodec）**。**X-Codec 2.0**（Llasa，`2502.04128`）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 `xcodec2-25TPS-24k` 25 Hz 变体，`2601.20185`）。**DualCodec**（`2505.13000`）以 $12.5\ \mathrm{Hz}$ 双流 RVQ 在 $0.93\ \mathrm{kbps}$ 取得 `MUSHRA` $88.2$ 与更低的下游 TTS 词错率。
@@ -473,20 +473,22 @@ $$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C
 
 聚焦两对最清晰的代表锚点：
 
-- **流式超低率攻坚（FocalCodec-Stream & ZipCodec）**：**FocalCodec**（`2502.04465`、`2509.16195`）用局部注意力焦点调制与 $d = 13$ **BSQ**（$V = 8{,}192$）蒸馏 WavLM，离线 $12.5\ \mathrm{Hz}$ 低至 **$162.5\ \mathrm{bps}$**，因果流式版在 $0.80\ \mathrm{kbps}$ 实现 $80\ \mathrm{ms}$ 延迟与 $97.0\%$ 音色相似度。**ZipCodec**（`2609.11642`）进一步在 **$6.25\ \mathrm{Hz}$**（$0.80\ \mathrm{kbps}$、$160\ \mathrm{ms}$ 因果延迟）取得 `UTMOS` **$3.89$** 与 `dWER` **$2.83\%$**，并可在消费级 CPU 单路实时流式运行。
+- **流式超低率攻坚（FocalCodec-Stream & ZipCodec）**：**FocalCodec**（`2502.04465`、`2509.16195`）用局部注意力焦点调制与 $d = 13$ **BSQ**（$V = 8{,}192$）蒸馏 WavLM，离线 $12.5\ \mathrm{Hz}$ 低至 **$162.5\ \mathrm{bps}$**，因果流式版在 $0.80\ \mathrm{kbps}$ 实现 $80\ \mathrm{ms}$ 延迟与 `SIM-o` **$97.0\%$** 的音色相似度（原论文只标 `Sim`）。**ZipCodec**（`2609.11642`）进一步在 **$6.25\ \mathrm{Hz}$**（$0.80\ \mathrm{kbps}$、$160\ \mathrm{ms}$ 因果延迟）取得 `UTMOS` **$3.89$** 与 `dWER` **$2.83\%$**，并可在消费级 CPU 单路实时流式运行。
 - **离线极限压缩（TaDiCodec & U-Codec）**：**TaDiCodec**（`2508.16790`）用文本感知扩散解码与 $d = 14$ BSQ 在 $6.25\ \mathrm{Hz}$ 做到 **$87.5\ \mathrm{bps}$**；**U-Codec**（`2510.16718`）以因子化残差量化将定帧率压至 $5.0\ \mathrm{Hz}$。
 
-因极低码率生成式解码器主动放宽逐样本相位对齐以换取自然度，原作者改用 `UTMOS`、`dWER` 与 `WavLM SIM` 评估（LibriSpeech `test-clean` 同口径）：
+因极低码率生成式解码器主动放宽逐样本相位对齐以换取自然度，原作者改用 `UTMOS`、`dWER` 与 `WavLM SIM-o` 评估（LibriSpeech `test-clean` 同口径）：
 
 **表 3-2：LibriSpeech `test-clean` 超低码率与流式生成式编解码器精简对照**
 
-| 编解码器变体 | 流式 / 延迟 | 帧率 / 码率 | 量化器配置 | UTMOS $\uparrow$ | dWER / SIM |
+| 编解码器变体 | 流式 / 延迟 | 帧率 / 码率 | 量化器配置 | UTMOS $\uparrow$ | dWER / SIM-o |
 |---|---|---|---|---:|---|
 | **Ground Truth（真值）** | — | — | — | $4.07\sim 4.09$ | $0.00\%$ / $100.0\%$ |
 | **TaDiCodec**（`2508.16790`） | 离线扩散 | **$6.25\ \mathrm{Hz}$ / $0.0875\ \mathrm{kbps}$** | $1\times 16384$ BSQ | 另表口径 | 另表口径 |
 | **FocalCodec @12.5**（`2502.04465`） | 离线极低率 | $12.5\ \mathrm{Hz}$ / $0.16\ \mathrm{kbps}$ | $1\times 8192$ BSQ | **$4.22$** | $7.94\%$ / $93.9\%$ |
 | **FocalCodec-S @50-65k**（`2509.16195`） | **因果 / 80 ms** | $50.0\ \mathrm{Hz}$ / $0.80\ \mathrm{kbps}$ | $1\times 65536$ BSQ | $3.85$ | $3.68\%$ / **$97.0\%$** |
 | **ZipCodec**（`2609.11642`） | **因果 / 160 ms** | **$6.25\ \mathrm{Hz}$ / $0.80\ \mathrm{kbps}$** | 标量球面 + WavLM | **$3.89$** | **$2.83\%$** / 未公开 |
+
+> 注：本表 `SIM-o` 列均以原始参考音为参照；所引原论文只标 `SIM`/`Sim`，未区分 `SIM-o` 与 `SIM-r`。
 
 <a name="sec-3-4-3"></a>
 
@@ -635,8 +637,8 @@ $$L_{\mathrm{total}} = \underbrace{\frac{B_{\mathrm{blk}}}{f_r}}_{L_{\mathrm{chu
 
 **三步读懂图 19**（对照 `E03-16` 核算口径）：
 
-1. **先看左图 (a) 的 `200 ms` 蓝色竖虚线（人类自然对话阈值）**：`Qwen3-TTS-12Hz Code2Wav`（80 ms 缓冲 + 17 ms 计算 = **`97 ms`**）、`CosyVoice 2 Chunk OT-CFM`（`≈150 ms`；3 token 前瞻为 $160\ \mathrm{ms}$）与 `Mimi + Moshi`（$160\ \mathrm{ms}$ 理论 / $200\ \mathrm{ms}$ 实测）均守住或逼近 200 ms 红线。
-2. **厘清 Qwen2.5-Omni 滑窗 DiT 的两种时钟口径**：Qwen2.5-Omni 首块需等 `24` 帧当前块 + `24` 帧前瞻块（共 48 窗）。图 19(a) 按 DiT 内部 **$50\ \mathrm{Hz}$** 声学帧时钟算得 $48 \times 20 = 960\ \mathrm{ms}$ 缓冲加约 $80\ \mathrm{ms}$ ODE 计算，合计约 **`1,040 ms`**；若按上游 Talker **$25\ \mathrm{Hz}$** 粗 token 时钟（`E03-16`）核算，48 token 窗更达 **`1,920 ms`**。无论哪种口径，大窗滑窗前瞻都会把首包推至秒级。
+1. **先看左图 (a) 的 `200 ms` 蓝色竖虚线（人类自然对话阈值）**：`Qwen3-TTS-12Hz Code2Wav` 的 **`97 ms`** 首包由 LM TTFP `93 ms` 与解码 `4 ms` 组成（0.6B 实测，1.7B 为 `101 ms`）；`CosyVoice 2 Chunk OT-CFM`（`≈150 ms`；3 token 前瞻为 $160\ \mathrm{ms}$）与 `Mimi + Moshi`（$160\ \mathrm{ms}$ 理论 / $200\ \mathrm{ms}$ 实测）均守住或逼近 200 ms 红线。延迟拆解的单一权威见第 12 章，本节只给该模型的实测值。
+2. **核对 Qwen2.5-Omni 滑窗 DiT 的时钟**：首块需等 `24` 帧当前块 + `24` 帧前瞻块（共 48 帧）。HF DiT 实现中 `repeats=2` 把上游 $25\ \mathrm{Hz}$ 的 Talker token 展开为 **$50\ \mathrm{Hz}$** 梅尔帧（每 token 2 帧），`block_size` 取配置默认 24，按这 48 帧计窗。按 $50\ \mathrm{Hz}$ 声学帧时钟，$48 \times 20 = 960\ \mathrm{ms}$ 缓冲加约 $80\ \mathrm{ms}$ ODE 计算，合计约 **`1,040 ms`**；不存在 $25\ \mathrm{Hz}$ 的第二口径。大窗滑窗前瞻仍会把首包推至秒级。
 3. **再看右图 (b) 的算力斜率对比**：底部绿色点划线（单步因果卷积 Code2Wav / Mimi）无视 ODE 步数，算力恒定为 **`1×`**；而带 CFG 的滑窗 DiT（红实线）随 NFE 线性攀升，在默认 10 步 Euler 竖虚线处算力放大约 **`17×`**（单路无 CFG 亦达约 $9\times$）。
 
 ---
@@ -1048,17 +1050,17 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 
 #### E03-16：流式声码器上采样链与四类旗舰系统首包延迟预算
 
-**题目**（纯手算 + 核验）：按式 (3-29) 完成两组核算：（1）核对 Qwen3-Omni Code2Wav 上采样链 `(8,5,4,3)` 叠 `(2,2)` 与 Mimi `(2,8,6,5,4)` 的总倍率，验证均将 $12.5\ \mathrm{Hz}$ 恢复至 $24\ \mathrm{kHz}$。
+**题目**（纯手算 + 核验）：按式 (3-29) 与 Qwen3-TTS 官方实测完成两组核算：（1）核对 Qwen3-Omni Code2Wav 上采样链 `(8,5,4,3)` 叠 `(2,2)` 与 Mimi `(2,8,6,5,4)` 的总倍率，验证均将 $12.5\ \mathrm{Hz}$ 恢复至 $24\ \mathrm{kHz}$。
 
-（2）求四套系统首包或算法延迟：Mimi+Moshi 取 $12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$；Code2Wav 取 $12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, L_{\mathrm{compute}}=17\ \mathrm{ms}$；
+（2）求四套系统首包或算法延迟：Mimi+Moshi 取 $12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$；Code2Wav 取 0.6B 官方实测 $97\ \mathrm{ms}$：LM TTFP $93\ \mathrm{ms}$ 加解码 $4\ \mathrm{ms}$，1.7B 为 $101\ \mathrm{ms}$；
 
-另两套为 CosyVoice 2（$25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$）与 Qwen2.5-Omni 滑窗 DiT（$25\ \mathrm{Hz}, B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24$）。
+另两套为 CosyVoice 2（$25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$）与 Qwen2.5-Omni 滑窗 DiT：$50\ \mathrm{Hz}$ 梅尔帧, $B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24, L_{\mathrm{compute}}\approx 80\ \mathrm{ms}$。
 
 <details>
 <summary>💡 思路提示与易错点</summary>
 
-1. 先把各自帧率换算成单帧时长：$12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$，$25\ \mathrm{Hz} \to 40\ \mathrm{ms}$。
-2. **易错点**：留意本题对 Qwen2.5-Omni 使用的是 $25\ \mathrm{Hz}$ 粗 token 时钟（$48 \times 40 = 1920\ \mathrm{ms}$），而图 19(a) 展示的是 DiT 内部 $50\ \mathrm{Hz}$ 声学帧时钟（$48 \times 20 + 80 \approx 1040\ \mathrm{ms}$），两种口径都指向秒级延迟。
+1. 先把各自帧率换算成单帧时长：$12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$，$25\ \mathrm{Hz} \to 40\ \mathrm{ms}$，$50\ \mathrm{Hz} \to 20\ \mathrm{ms}$。
+2. **易错点**：Qwen2.5-Omni 的 DiT 按内部 $50\ \mathrm{Hz}$ 梅尔帧计时（$48 \times 20 + 80 \approx 1040\ \mathrm{ms}$），`repeats=2` 已把 $25\ \mathrm{Hz}$ Talker token 展开为 2 帧；不存在 $25\ \mathrm{Hz}$ 的“第二口径”。
 
 </details>
 
@@ -1066,7 +1068,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 <summary>✅ 参考答案与物理启示</summary>
 
 - **（1）上采样乘积**：Code2Wav $480 \times 4 = \mathbf{1{,}920}$，Mimi $2\times 8\times 6\times 5\times 4 = \mathbf{1{,}920}$，乘以 $12.5\ \mathrm{Hz}$ 均得 $24\ \mathrm{kHz}$。
-- **（2）首包延迟账本**：Code2Wav **`97.0 ms`**；Mimi+Moshi 算法延迟 **`160.0 ms`**；CosyVoice 2 算法延迟 **`160.0 ms`**；Qwen2.5-Omni 滑窗 DiT（25 Hz 口径）高达 **`1,920.0 ms`**。
+- **（2）首包延迟账本**：Code2Wav（0.6B 实测）**`97.0 ms`**（LM TTFP `93.0 ms` + 解码 `4.0 ms`；1.7B 为 `101.0 ms`）；Mimi+Moshi 算法延迟 **`160.0 ms`**；CosyVoice 2 算法延迟 **`160.0 ms`**；Qwen2.5-Omni 滑窗 DiT（50 Hz 梅尔帧，含 80 ms ODE）**`1,040.0 ms`**。
 - **物理启示**：用单步因果卷积替代大窗口滑窗扩散，可将流式声码首包延迟压缩一个数量级以上。
 
 </details>

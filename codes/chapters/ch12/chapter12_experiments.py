@@ -372,7 +372,7 @@ def _run_e12_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 (
                     f"FP16 lex={res['fp16_lex_pct']:.1f}%, emo={res['fp16_emo_pct']:.1f}% | "
                     f"6-bit drop: lex={res['b6_lex_drop_pp']:+.2f} pp, emo={res['b6_emo_drop_pp']:+.2f} pp | "
-                    f"4-bit drop: lex={res['b4_lex_drop_pp']:+.2f} pp, emo={res['b4_emo_drop_pp']:+.2f} pp"
+                    f"4-bit (extrapolation): lex={res['b4_lex_drop_pp']:+.2f} pp, emo={res['b4_emo_drop_pp']:+.2f} pp"
                 ),
             )
         )

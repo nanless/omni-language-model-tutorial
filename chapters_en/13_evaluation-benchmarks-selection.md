@@ -359,7 +359,7 @@ The five-column table below summarizes **Seed-TTS-Eval** (`2406.02430`) using `W
 | **Human (Ground Truth)** | Real speech | `2.14` / `0.734` | `1.26` / `0.755` | N/A; includes natural reading slips |
 | **Seed-TTS / MiniMax-Speech** | Closed ref | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A; closed commercial baselines |
 | **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, `97 ms` TTFA |
-| **CosyVoice 3 (RL, 1.5B)** | LLM+CFM+DiffRO | `1.45` / `0.720` | **`0.71`** / `0.781` | **`5.83`**; **Apache-2.0** (`2505.17589`) |
+| **CosyVoice 3 (RL, 1.5B)** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**; **Apache-2.0** (`2505.17589`) |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A; **blocked by `L05/L03` NC** |
 
 Because clean read TTS now beats human WER and nears saturation, pair sign-off with four stress benchmarks: **`CV3-Eval`** (9+ languages and dialects), **`EmergentTTS-Eval`** (1,645 expressive/syntax stress prompts), **`InstructTTSEval`** (instruction control), plus distributional **`TTSDS2`** (5-factor $\rho = 0.67$) and **`Meta Audiobox-Aesthetics`** (4-axis CE/CU/PC/PQ).
@@ -391,9 +391,9 @@ Focused on **MMAU** (original vs. `v05.15.25` shifts `5–6 pp`), **MMAU-Pro** (
 |---|---:|---:|---:|---:|---|
 | **Qwen3.5-Omni-Plus** (Closed API) | **`82.2`** | N/A | `80.0` | **`93.1`** | 3:1 GDN MoE; MMSU `82.8` |
 | **Gemini 3.1 Pro** (Closed API) | `81.1` | **`72.2`** | **`83.7`** | `88.9` | Closed deep-reasoning leader |
-| **Step-Audio-R1.5** (Closed 32B) | `77.9` | N/A | N/A | N/A | `2604.25719`; MMSU **`98.3`** |
+| **Step-Audio-R1.5** (Closed 32B) | `77.9` | N/A | N/A | N/A | `2604.25719`; MMSU **`79.03`**; Big Bench Audio **`98.30`** |
 | **Fun-Audio-Chat-30B-A3B** (Open MoE) | **`77.9`** | `59.9` | N/A | `85.6` | **Apache-2.0** (`2512.20156`) |
-| **Qwen3-Omni-30B-A3B-Thinking** (Open) | `77.6` (`v05`) | `62.9` | **`66.4`** | **`89.5`** | **Apache-2.0** open omni anchor |
+| **Qwen3-Omni-30B-A3B-Thinking** (Open) | `77.6` (`v05`) | N/A | **`66.4`** | **`89.5`** | **Apache-2.0** open omni anchor (MMAU-Pro reported for Instruct only; Thinking not reported) |
 | **Qwen2.5-Omni-7B** (Open Baseline) | `65.6` (`v05` `71+`) | `52.2` | `56.7` | `74.1` | **Apache-2.0** (3B is `L01` NC) |
 
 <a name="sec-13-4-5"></a>
@@ -513,7 +513,7 @@ Rather than memorizing 25 dense legal rows, master the **four license-risk arche
 Read **Figure 68** in three steps—per-layer traffic lights on the left, ecosystem base rate on the right, then automated CI gates:
 
 1. **Panel `(a)` 4-layer blocking matrix across 10 open stacks**: As the top legend states, `Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack`. The top 4 stacks (`Qwen3-Omni / Qwen2.5-7B`, `Gemma 4`, `PersonaPlex-7B`, `Pipecat + Smart-Turn v3`) pass all four layers. The bottom 6 show exact single-layer vetoes: `F5-TTS` fails L2+L3 (`Emilia`), `LiveKit Turn-Det (External)` fails **L2 (`LK Only`)**, `TEN-VAD (Commercial Edge)` fails L1 (`Non-OSI`) and L2 (`No Compete`), `LivePortrait` fails L4 (`InsFace`), and `LTX-2 (>$10M Annual Rev)` fails **L2 (`Rev Cap`)**.
-2. **Panel `(b)` 247 pinned open-source audio repos**: `Permissive` accounts for `181 (73.3%)` and `Weak Copyleft` `4 (1.6%)`, while **`Non-Commercial / NC` reaches `60 (24.3%)`** and `Strong Copyleft` `2 (0.8%)`—meaning roughly one quarter (`25.1%`) of pinned repos are blocked by default, and over half of NC repos carry MIT/Apache surface code (Tier 5 closed APIs are excluded from the 247 count).
+2. **Panel `(b)` 247 pinned open-source audio repos**: `Permissive` accounts for `181 (73.3%)` and `Weak Copyleft` `4 (1.6%)`, while **`Non-Commercial / NC` reaches `60 (24.3%)`** and `Strong Copyleft` `2 (0.8%)`—i.e. `24.3%` NC blocking plus `0.8%` strong copyleft (GPL permits commercial use, but closed-source commercial deployment must comply with open-source terms), and over half of NC repos carry MIT/Apache surface code (Tier 5 closed APIs are excluded from the 247 count).
 3. **CI gate validation (`E13-10`, `E13-11`)**: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline `Sortformer v1`, cleared upon upgrading to `v2/v2.1`); policy sweeps confirm `LTX-2` flips dynamically from `WARN` (USD 3M ARR) to `BLOCK` (>USD 10M ARR).
 
 ---
@@ -574,7 +574,7 @@ Combining Figure 129 with our hard-constraint Pareto solver (`E13-12`, `E13-13`)
 |---|---|---|---|---|
 | **A. Low-Latency Support Agent** (`E13-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70\%$ | Prunes busted `gpt-realtime-2.1`, PSTN cascade, NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **Self-hosted FP8 `vLLM-Omni`** (high vol) | FDB v3 + $\tau^3$-Voice + JSON schema + dual-channel judge |
 | **B. Offline Smartphone Edge** (`E13-12` S2) | Commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Prunes cloud APIs, 6.5 GiB `MiniCPM-o 4.5`, NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal-throttle soak test + `T-Mimi` tail-FP32 check |
-| **C. Commercial Multilingual Dubbing TTS** (`E13-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`97 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.83%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
+| **C. Commercial Multilingual Dubbing TTS** (`E13-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`97 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
 | **D. Private Enterprise Meeting ASR** (`E13-13` S4) | On-prem, commercial-clean, Open ASR WER $\le 7.50\%$ | Prunes cloud `GPT-4o`, legacy `Sortformer v1`; dominates `Whisper-v3` | **`Qwen3-ASR-1.7B`** / **`Canary-Qwen-2.5B`** / **`Parakeet-TDT v2`** + `Sortformer v2/v2.1` or `pyannote` | MeetEval **`cpWER`** + ZH-EN **`MER`** + voiceprint consent |
 
 > Note: In Scenario C, a 48 kHz continuous flow-matching candidate enters the frontier only when a fourth explicit objective—"native 48 kHz broadcast bandwidth"—is added (Chapter 15); EU/CN commercial distribution must append pure-MIT **`AudioSeal`** watermarking for EU AI Act Article 50 and GB 45438-2025 (Chapter 16). In Scenario D, shipping `pyannote-audio` (`3.1` MIT / `community-1` CC-BY-4.0) requires CI `HF_TOKEN` management and BIPA / GDPR Article 9 compliance.

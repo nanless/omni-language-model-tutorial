@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 11 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1509,7 +1509,7 @@ $$</p>
 <p>当强化学习过度围绕封闭客观题（单选字母、离散标签或单一 WER）施压时，策略被迫将连续丰富、饱含副语言与情绪细微变化的人类声音强行坍缩为僵硬的离散文本判定。结果是模型虽在客观选择题上逼近天花板，却在开放式多轮语音对话中沦为机械生硬、丧失韵律自然度与情感共鸣的<strong>“答题机”</strong>。</p>
 <p>为跳出这一陷阱，2026 年的前沿系统完成了从“唯 RLVR 论”向<strong>后 RLVR 音频 RLHF 与三元混合后训练</strong>的战略转向：</p>
 <ol>
-<li><strong>Rubric 生成式奖励模型音频 RLHF（<code>Step-Audio-R1.5</code>）</strong>：引入面向语音交互细则（Rubric）的多维生成式奖励模型（Generative RM），联合评估分析正确性、口语流畅度、韵律贴合度与多轮语境共情。依托这一范式，<code>Step-Audio-R1.5</code> 在 8 项权威音频基准上取得 <strong><code>77.97</code></strong> 综合均分——其中 <strong><code>MMSU</code> 达 <code>98.30</code></strong>、<strong><code>MMAU</code> 达 <code>77.90</code></strong>，并在多轮真实口语记忆基准 <strong>Audio MultiChallenge</strong>（<code>arXiv:2512.14865</code>）上拿到 <strong><code>41.15</code></strong>。</li>
+<li><strong>Rubric 生成式奖励模型音频 RLHF（<code>Step-Audio-R1.5</code>）</strong>：引入面向语音交互细则（Rubric）的多维生成式奖励模型（Generative RM），联合评估分析正确性、口语流畅度、韵律贴合度与多轮语境共情。依托这一范式，<code>Step-Audio-R1.5</code> 在 8 项权威音频基准上取得 <strong><code>77.97</code></strong> 综合均分——其中 <strong><code>MMSU</code> 达 <code>79.03</code></strong>、<strong><code>Big Bench Audio</code> 达 <code>98.30</code></strong>、<strong><code>MMAU</code> 达 <code>77.90</code></strong>，并在多轮真实口语记忆基准 <strong>Audio MultiChallenge</strong>（<code>arXiv:2512.14865</code>）上拿到 <strong><code>41.15</code></strong>。</li>
 <li><strong>任务定制 RLHF 与可验证多 token 预测协同（<code>StepAudio 2.5</code>）</strong>：<strong>StepAudio 2.5</strong>（Lin et al., <code>arXiv:2605.23463</code>）进一步在统一 ASR、TTS 与实时口语对话模型中，按任务动态切换奖励通道——客观转写与精准槽位继续保留可验证奖励与多 token 预测约束，而开放式口语表达则交由定制音频 RLHF 塑造自然停顿与人设质感。</li>
 <li><strong>2026 音频后训练三元协同架构</strong>：工业界最终收敛为三支柱分工——<strong>RLVR（DAPO / GSPO / MGRD）</strong>守住声学定位、逻辑计算与工具调用的客观下限；<strong>Rubric 生成式音频 RLHF</strong>塑造开放对话的韵律、共情与多轮连贯度；<strong>DiffRO / Flow-GRPO / DMOSpeech 2</strong>直接对齐神经编解码器与流匹配语音合成的微观波形质感。</li>
 </ol>
@@ -2516,7 +2516,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10a_data-engineering-and-multimodal-pretraining.html">← 第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

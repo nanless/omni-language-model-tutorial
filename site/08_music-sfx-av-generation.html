@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -635,7 +635,7 @@ window.MathJax = {
 <p>读<strong><a class="fig-ref" href="#fig-40">图 40</a></strong> 时，把前文推完的 OT-CFM 直线流与 REPA 加速两项核心机制合在一处对照：</p>
 <ol>
 <li><strong>左图 (a) 看推理提速（OT-CFM 消除少步漂移）</strong>：从左下角高斯先验 $\mathbf{x}_0 = (-2, -1.5)$ 走向右上角目标潜态 $\mathbf{x}_1 = (2, 1.5)$，绿色 <strong>OT-CFM 直线流</strong>沿恒定速度向量走 4 步一阶 Euler 即严丝合缝命中星标；反观深蓝虚线的弯曲扩散轨迹，仅走 4 步 Euler 就会沿切线外飘至 $z_2 \approx 2.5$（红叉虚线），严重偏离目标流形。</li>
-<li><strong>右图 (b) 看训练提速（REPA 加速 4.8 倍）</strong>：达到同样的目标质量阈值 <code>CLAP-FAD = 2.5</code>，纯流匹配 DiT（红虚线）需苦训 <strong><code>288k</code></strong> 步，而挂接冻结 MERT/ATST 教师的 <strong>DiT + REPA（绿实线）</strong>仅需 <strong><code>60k</code></strong> 步即达标（提速 <strong><code>4.8×</code></strong>），并最终收敛到远更低的分布距离（左下越优）。</li>
+<li><strong>右图 (b) 看训练提速（REPA 示意性加速）</strong>：图 (b) 是<strong>教学示意曲线（本书参数化假设，非实测）</strong>——两条指数衰减曲线由绘图脚本按本书选定参数手写设定，轴线原文也标注“示意收敛曲线”。按该示意设定，达到目标质量阈值 <code>CLAP-FAD = 2.5</code> 时，纯流匹配 DiT（红虚线）约需 <strong><code>288k</code></strong> 步，挂接冻结 MERT/ATST 教师的 <strong>DiT + REPA（绿实线）</strong>约需 <strong><code>60k</code></strong> 步，对应 <strong><code>4.8×</code></strong> 的示意性提速，并最终收敛到更低的分布距离（左下越优）。这些步数与倍率只说明 REPA 加速的相对趋势，<strong>不代表任何真实训练实测</strong>。</li>
 <li><strong>双轮协同结论</strong>：OT-CFM 负责把<strong>推理采样步数</strong>砍下来，REPA 负责把<strong>预训练优化步数</strong>砍下来，二者共同构成当代 1D 音频 DiT 的黄金训练与推理配方。</li>
 </ol>
 <h3 id="sec-8-1-4">8.1.4 音效生成演进三代谱系（AudioGen 至 ThinkSound）</h3>
@@ -1241,8 +1241,8 @@ $$</p>
 <p>SAM Audio 开源了三个规模的流匹配 DiT 主干（参数量仅计 DiT，不含冻结 T5-base、PE-AV 与 DAC-VAE）：<strong><code>sam-audio-small</code></strong>（约 500M，12 层，第 2 块注入辅助对齐）、<strong><code>sam-audio-base</code></strong>（约 1B，16 层，第 4 块注入）与 <strong><code>sam-audio-large</code></strong>（约 3B，22 层，第 6 块注入）。按一手资料边界说明：原论文未公开三档变体的精确隐藏维度、注意力头数、辅助损失权重 $\lambda_{\mathrm{aux}}$ 及外部声音事件检测教师 checkpoint 标识符。</p>
 <p>架构细节上，DiT 使用共享 MLP 将流时间 $\tau \in [0, 1]$ 映射为全局调制向量，再叠加每层独立学习的深度偏置调制 AdaLN 与残差门控。训练损失将 OT-CFM 速度回归与早期中间层的冻结<strong>声音事件检测（AED / SED）教师表征对齐损失</strong>相加（与 §8.1.3 的 REPA 思想同源）：</p>
 <p id="eq-8-18" class="equation-anchor">$$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1,\mathbf{c}}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_\ell(\mathbf{h}^{(\ell)}),\; \mathbf{f}_{\mathrm{AED}}\bigr) \tag{8-18}$$</p>
-<h4 id="sec-4">4. 推理管线：16 步中点 ODE、CFG 与 $k=8$ 感知重排（SAJ）</h4>
-<p>推理阶段，SAM Audio 并行采样 $k = 8$ 条高斯起点 $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，每条轨迹执行 <strong>$N = 16$ 步二阶中点 ODE 积分</strong>并叠加 CFG。在 $w_{\mathrm{cfg}} = 3.0$ 时每条候选耗费 $64$ 次 DiT 前向（见实验 <code>E08-13</code>），再拆分为 $\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)}$ 解码为 $48\ \mathrm{kHz}$ 双轨波形。</p>
+<h4 id="sec-4">4. 推理管线：无 CFG 的 16 步中点 ODE 与 $k=8$ 感知重排（SAJ）</h4>
+<p>推理阶段，SAM Audio 并行采样 $k = 8$ 条高斯起点 $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，每条轨迹执行 <strong>$N = 16$ 步二阶中点 ODE 积分</strong>；按一手论文 §6.1，<strong>不启用无分类器引导（CFG）</strong>——作者报告 CFG 在其设定下未带来增益。因此每条候选只需 $16 \times 2 = 32$ 次 DiT 前向（见实验 <code>E08-13</code>），再拆分为 $\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)}$ 解码为 $48\ \mathrm{kHz}$ 双轨波形。</p>
 <p>随后，系统引入<strong>测试时计算扩展（Test-Time Reranking）</strong>：利用冻结 <strong>CLAP</strong>（或视觉任务下的 ImageBind）与专用无参考感知裁判模型 <strong>SAM-Audio-Judge（SAJ）</strong> 对 $k = 8$ 组候选打分，择优输出最终分离结果。</p>
 <h3 id="sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</h3>
 <h4 id="sec-1-7">1. SI-SDR 精确推导与正尺度不变性证明</h4>
@@ -1266,7 +1266,7 @@ $$</p>
 <figure id="fig-44" class="book-figure"><a class="figure-original" href="../figures/fig44_ch08_sam_audio_stem_snr.png" title="点击查看原尺寸图"><img alt="图44 Meta SAM Audio 双轨联合流匹配保真与守恒权衡及测试期 Best-of-k 重排边际递减曲线" src="../figures/fig44_ch08_sam_audio_stem_snr.png" /></a><figcaption>图44 Meta SAM Audio 双轨联合流匹配保真与守恒权衡及测试期 Best-of-k 重排边际递减曲线</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-44">图 44</a></strong> 时，按以下三步把“为何必须双轨生成”、“为何默认 Best-of-8”与紧随其后的 4 轨试听实验直接连成一线：</p>
 <ol>
-<li><strong>左图 (a) 双纵轴对照三类分离范式</strong>：绿色柱看左轴目标轨 SI-SDR（越高越好），橙色斜纹柱看右轴混音能量守恒残差（越低越好）。判别式时频掩码（<code>AudioSep 基线</code>）虽严守 <code>0.0%</code> 能量守恒，但在密集重叠混音下 SI-SDR 仅 <strong><code>4.1 dB</code></strong>；单轨生成式流匹配虽把 SI-SDR 拉到 <strong><code>17.0 dB</code></strong>，却因不管残余轨导致混音守恒误差飙至 <strong><code>24.4%</code></strong>（凭空编造能量）；<strong>双轨联合流匹配（<code>SAM Audio [tgt||res]</code>）</strong>一举兼得 <strong><code>25.0 dB</code></strong> 高分离保真与 <strong><code>5.0%</code></strong> 低能量残差（叠加式 8-21 硬投影可进一步归零）。</li>
+<li><strong>左图 (a) 双纵轴对照三类分离范式（合成混音上的玩具对比，非论文 SI-SDR）</strong>：绿色柱看左轴目标轨 SI-SDR（越高越好），橙色斜纹柱看右轴混音能量守恒残差（越低越好）。图中数值均为<strong>本书实验值</strong>，来自合成混音（440/880 Hz 目标和弦 + 620 Hz 残余）上的玩具实验，不是论文报告分数；SAM Audio 论文亦援引并采纳了“SDR/SI-SDR/SAR 等参考型指标与人类感知脱节”的结论，转而使用无参考裁判，因此这类 SI-SDR 对比不能当作论文级证据。玩具设定下：判别式时频掩码（<code>AudioSep 基线</code>的代用实现）虽严守 <code>0.0%</code> 能量守恒，但目标轨 SI-SDR 仅 <strong><code>4.1 dB</code></strong>（本书实验值）；单轨生成式流匹配虽把 SI-SDR 拉到 <strong><code>17.0 dB</code></strong>（本书实验值），却因不管残余轨导致混音守恒误差飙至 <strong><code>24.4%</code></strong>（凭空编造能量）；<strong>双轨联合流匹配（<code>SAM Audio [tgt||res]</code>）</strong>兼得 <strong><code>25.0 dB</code></strong>（本书实验值）与 <strong><code>5.0%</code></strong> 低能量残差（叠加式 8-21 硬投影可进一步归零）。</li>
 <li><strong>右图 (b) 定位 <code>Best-of-8</code> 性价比拐点</strong>：在 16 步中点 ODE 上翻倍采样候选数 $k = 1 \to 2 \to 4 \to 8 \to 16$，蓝色期望曲线呈现<a class="eq-ref" href="#eq-8-22">式 (8-22)</a> 预言的对数边际递减——从 $k=1$ 增至 <strong><code>k = 8</code></strong> 净赚 <strong><code>+2.52 dB</code></strong>（与实验 <code>E08-16</code> 在高方差设定下算出的 <code>+2.90 dB</code> 呈现完全一致的次线性规律），再把算力翻倍到 $k = 16$ 却仅多赚 <strong><code>+0.61 dB</code></strong>，这正是 SAM Audio 默认取 <code>k = 8</code> 的工程由来。</li>
 <li><strong>亲耳验收下方四轨试听对照</strong>：接下来依次点播下方 4 段共享增益 WAV——先听清纯净和弦目标与密集军鼓残余，再听它们线性混叠后和弦尾音如何被淹没（<code>+3.47 dB</code>），最后点开盲双轨分离结果，直观听见 <code>SI-SDRi +12.33 dB</code>、残余串音仅 <code>0.36%</code> 且守恒误差 <code>0.0</code> 的剥离质感！</li>
 </ol>
@@ -1321,7 +1321,7 @@ $$</p>
 </blockquote>
 <h3 id="sec-8-4-4">8.4.4 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：基于 16 步中点 ODE + CFG + $k=8$ 候选重排的生成式双轨分离方案（如 Meta SAM Audio，受控 SAM 许可 <code>L13</code>）单次推理需要 $8 \times 64 = 512$ 次 DiT 前向，属于<strong>离线高精度后制架构</strong>，不适用于要求低于 $50\ \mathrm{ms}$ 延迟的实时通话降噪（实时与多退化语音增强归口<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a>）；同时，若无参考裁判模型（CLAP / SAJ）面对冷门乐器或复杂混响失准（$\rho \to 0$），增大 $k$ 值会放大偏置并选出听感失真的候选。</p>
+<p><strong>本节失效边界</strong>：基于无 CFG 的 16 步中点 ODE + $k=8$ 候选重排的生成式双轨分离方案（如 Meta SAM Audio，受控 SAM 许可 <code>L13</code>）单次推理需要 $8 \times 32 = 256$ 次 DiT 前向，属于<strong>离线高精度后制架构</strong>，不适用于要求低于 $50\ \mathrm{ms}$ 延迟的实时通话降噪（实时与多退化语音增强归口<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a>）；同时，若无参考裁判模型（CLAP / SAJ）面对冷门乐器或复杂混响失准（$\rho \to 0$），增大 $k$ 值会放大偏置并选出听感失真的候选。</p>
 </blockquote>
 <hr />
 <h2 id="sec-8-5">8.5 失效边界与 16 道练习（E08-01 ～ E08-16）</h2>
@@ -1358,7 +1358,7 @@ $$</p>
 <tr>
 <td><strong>生成式双轨流匹配分离（SAM Audio）</strong></td>
 <td>离线多模态高精度声源分离与后期编辑</td>
-<td>$k=8$ 候选配 16 步中点 ODE 达 512 NFE 无法实时流式；生成相移令原始 SI-SDR 失效且 $\rho\approx 0$ 时重排坍塌</td>
+<td>$k=8$ 候选配无 CFG 的 16 步中点 ODE 达 256 NFE 无法实时流式；生成相移令原始 SI-SDR 失效且 $\rho\approx 0$ 时重排坍塌</td>
 <td>实时通话降噪改用<a href="14_spatial-array-enhancement-bridge.html#sec-14-2">第 14 章 §14.2</a> 因果/生成式语音增强；后制叠加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 硬守恒投影并配 SAJ 评测</td>
 </tr>
 </tbody>
@@ -1389,7 +1389,7 @@ $$</p>
 <td><strong>第 2 阶：核心推导与手算</strong></td>
 <td><code>E08-04</code>, <code>E08-08</code>, <code>E08-10</code>, <code>E08-13</code></td>
 <td><code>[核心 · 纸笔推导]</code></td>
-<td>时长条件消歧（§8.1）、全曲帧预算与节拍漂移（§8.2）、ITU-R 音画互相关（§8.3）、DAC-VAE 与 64 NFE（§8.4）</td>
+<td>时长条件消歧（§8.1）、全曲帧预算与节拍漂移（§8.2）、ITU-R 音画互相关（§8.3）、DAC-VAE 与 32 NFE（§8.4）</td>
 </tr>
 <tr>
 <td><strong>第 3 阶：零 GPU 实验探究</strong></td>
@@ -1623,7 +1623,7 @@ $$</p>
 <p><strong>Step 2 · 零 GPU 梯度与优化核验</strong>（运行脚本 <code>E08-07</code>）：<code>(2, 5)</code> 分量的解析梯度与中心有限差分绝对误差低至 <strong><code>1.14×10^-11</code></strong>；经过 $60$ 步梯度下降，24 帧平均余弦对齐度从随机初始的 <strong><code>0.0420</code></strong> 单调攀升至 <strong><code>0.5843</code></strong>。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③ 与<a class="fig-ref" href="#fig-40">图 40</a>(b) 均从中间层引出）。</li>
-<li><strong>工程启示</strong>：REPA 用极低成本把冻结 MERT/ATST 教师的声学语义注入中间层，实现<a class="fig-ref" href="#fig-40">图 40</a>(b) 所示的 <code>4.8×</code> 收敛提速。</li>
+<li><strong>工程启示</strong>：REPA 以低成本把冻结 MERT/ATST 教师的声学语义注入中间层，体现<a class="fig-ref" href="#fig-40">图 40</a>(b) 示意曲线所示的收敛加速趋势（该图为教学示意，非实测）。</li>
 </ul>
 </details>
 <p><a id="e08-08"></a></p>
@@ -1765,12 +1765,12 @@ $$</p>
 <h4 id="e08-13-heading">E08-13 <code>[核心 · 推导]</code>：★ Meta SAM Audio DAC-VAE 双轨打包与 16 步中点 ODE 精度</h4>
 <p>核验 Meta SAM Audio 的声学潜空间规格：原始采样率 $48\ \mathrm{kHz}$、潜帧率 $25\ \mathrm{Hz}$、目标与残余双轨各 $128$ 通道。</p>
 <ol>
-<li><strong>纸笔核算</strong>：求 DAC-VAE 时间压缩比、单帧物理时长（ms）、$1.0\ \mathrm{s}$ 双轨拼接潜张量形状，以及启用 CFG（每子步 2 次前向）时 $16$ 步二阶中点 ODE（每步 2 个子步）的总前向评估次数（NFE）；若叠默认 <code>Best-of-8</code> 重排，总 NFE 是多少？</li>
-<li><strong>零 GPU 核验</strong>：运行脚本比较 $4$ 步 Euler（无 CFG）与 $16$ 步中点法（无 CFG）的潜空间 RMSE 差距。</li>
+<li><strong>纸笔核算</strong>：求 DAC-VAE 时间压缩比、单帧物理时长（ms）、$1.0\ \mathrm{s}$ 双轨拼接潜张量形状，以及不启用 CFG 时 $16$ 步二阶中点 ODE（每步 2 个子步）的总前向评估次数（NFE）；若叠默认 <code>Best-of-8</code> 重排，总 NFE 是多少？</li>
+<li><strong>零 GPU 核验</strong>：运行脚本比较 $4$ 步 Euler 与 $16$ 步中点法（均无 CFG）的潜空间 RMSE 差距。</li>
 </ol>
 <details class="tutorial-disclosure">
 <summary>思考提示与关键直觉（卡壳时展开）</summary>
-<p>时间压缩比 = 采样率 / 潜帧率；中点 ODE 每步要算起点斜率和中点斜率共 2 次评估，叠加 CFG 再乘 2（条件 + 无条件），所以单条候选总 NFE = <code>步数 × 2 × 2</code>。</p>
+<p>时间压缩比 = 采样率 / 潜帧率；中点 ODE 每步要算起点斜率和中点斜率共 2 次评估，而 SAM Audio 推理不启用 CFG，所以单条候选总 NFE = <code>步数 × 2</code>。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>分步参考解答与常见错误陷阱</summary>
@@ -1778,12 +1778,12 @@ $$</p>
 <ul>
 <li>时间压缩比：$48{,}000 / 25 = \mathbf{1{,}920\times}$，单帧时长 $1{,}000 / 25 = \mathbf{40.0\ \mathrm{ms}}$；</li>
 <li>$1.0\ \mathrm{s}$ 共 25 帧，双轨 <code>[25, 128]</code> 沿通道维拼接得形状 <strong><code>(25, 256)</code></strong>（解包误差严格 <code>0.0</code>）；</li>
-<li>单条 16 步中点 + CFG 候选耗费 $16 \times 2 \times 2 = \mathbf{64\ \mathrm{NFE}}$；叠加默认 <code>k = 8</code> 并行候选重排，总算力达 $8 \times 64 = \mathbf{512\ \mathrm{NFE}}$。</li>
+<li>单条 16 步中点候选耗费 $16 \times 2 = \mathbf{32\ \mathrm{NFE}}$（无 CFG）；叠加默认 <code>k = 8</code> 并行候选重排，总算力达 $8 \times 32 = \mathbf{256\ \mathrm{NFE}}$。</li>
 </ul>
 <p><strong>Step 2 · 零 GPU 采样精度对照</strong>（运行脚本 <code>E08-13</code>）：4 步 Euler 潜空间 RMSE 为 <strong><code>0.021608</code></strong>，而 16 步中点法压低至 <strong><code>0.000571</code></strong>（精度提升 <strong><code>37.8×</code></strong>）。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：误把 16 步中点 + CFG 算成 <code>16 × 2 = 32 NFE</code>，漏掉了二阶中点法每步内部需要 2 次速度场评估的因子。</li>
-<li><strong>工程启示</strong>：512 NFE 决定了 SAM Audio 定位为离线高精度后期工具，超低延迟实时降噪应转交第 14 章 §14.2 因果增强架构。</li>
+<li><strong>常见错误陷阱</strong>：误把 16 步中点法算成 <code>16 NFE</code>，漏掉二阶中点法每步内部需要 2 次速度场评估的因子；也不要沿用旧稿把 CFG 的 <code>× 2</code> 再算进去。</li>
+<li><strong>工程启示</strong>：256 NFE 决定了 SAM Audio 定位为离线高精度后期工具，超低延迟实时降噪应转交第 14 章 §14.2 因果增强架构。</li>
 </ul>
 </details>
 <p><a id="e08-14"></a></p>
@@ -1878,9 +1878,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>而无关随机裁判（$\rho = 0$）在 $k = 8$、耗费 <code>512 NFE</code> 后平均收益坍缩至仅 <strong><code>+0.291 dB</code></strong> 的噪声涨落。</p>
+<p>而无关随机裁判（$\rho = 0$）在 $k = 8$、耗费 <code>256 NFE</code> 后平均收益坍缩至仅 <strong><code>+0.291 dB</code></strong> 的噪声涨落。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：误以为只要不断加倍采样数 $k$ 就能线性拉高分离质量——极值分布的期望仅呈次线性 $\sim\sqrt{2\ln k}$ 增长，在 <code>k = 8</code> 之后算力翻倍（<code>512 → 1024 NFE</code>）换来的增益往往不足 <code>0.6 dB</code>。</li>
+<li><strong>常见错误陷阱</strong>：误以为只要不断加倍采样数 $k$ 就能线性拉高分离质量——极值分布的期望仅呈次线性 $\sim\sqrt{2\ln k}$ 增长，在 <code>k = 8</code> 之后算力翻倍（<code>256 → 512 NFE</code>）换来的增益往往不足 <code>0.6 dB</code>。</li>
 <li><strong>改参探究</strong>：在代码中把 <code>saj_s</code> 的噪声标准差从 <code>0.06</code> 增大到 <code>0.80</code>（模拟分布外弱裁判），观察 <code>Best-of-8</code> 增益如何迅速缩水。</li>
 </ul>
 </details>
@@ -1943,7 +1943,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

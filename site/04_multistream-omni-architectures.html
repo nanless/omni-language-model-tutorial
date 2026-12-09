@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -796,7 +796,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <li><strong>盯紧底部紫色指针</strong>：文本与语音始终共用<strong>同一条因果注意力链与统一 KV Cache 顺序指针</strong>，架构改动极小，却一举兼顾了低首包延迟与强语言推理准确度。</li>
 </ol>
 <h3 id="sec-4-2-2">4.2.2 Step-Audio：16.7 Hz 与 25 Hz 双码本的 2:3 节拍对齐</h3>
-<p><strong>撞上的第 1 堵墙</strong>：$175\ \mathrm{bps}$ 单码本虽省事，但在唱歌、说唱与复杂方言韵律上力不从心。<strong>Step-Audio</strong>（<code>arXiv:2502.11946</code>，130B 主干 + 3B TTS）保留单流框架，改为<strong>异频双码本 <code>2:3</code> 交错</strong>：语义码本 $50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与声学码本 $25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。为什么正好锁死 <strong><code>2:3</code></strong>？核对两路周期（<code>E04-07</code>）：</p>
+<p><strong>撞上的第 1 堵墙</strong>：$175\ \mathrm{bps}$ 单码本虽省事，但在唱歌、说唱与复杂方言韵律上力不从心。<strong>Step-Audio</strong>（<code>arXiv:2502.11946</code>，130B 主干 + 3B TTS）保留单流框架，改为<strong>异频双码本 <code>2:3</code> 交错</strong>：语言学码本（源论文称 linguistic）$50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与语义码本（源论文称 semantic）$25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。为什么正好锁死 <strong><code>2:3</code></strong>？核对两路周期（<code>E04-07</code>）：</p>
 <p id="eq-4-14" class="equation-anchor">$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$</p>
 <p>每 $120\ \mathrm{ms}$ 恰好齐平 2 语义 + 3 声学，长期零漂移，总码率约 $467\ \mathrm{bps}$。但代价是合并速率高达 $41.7\ \mathrm{tok/s}$（文本的 $14\times$），迅速吃满上下文。此后 Step 家族持续演进：经 <strong>Step-Audio-AQAA</strong>（<code>2506.08967</code>）与转向 8B 潜在编码+工具调用的 <strong>Step-Audio 2</strong>（<code>2507.16632</code>），一路升级至支持并行“边说边想”全双工的 <strong>StepAudio 3 Realtime</strong>（<code>2609.14005</code>；声学推理 Step-Audio-R1 见第 7、11 章）。</p>
 <h3 id="sec-4-2-3">4.2.3 Kimi-Audio：输入端“连续+离散”混合融合与输出端双并行头</h3>
@@ -1624,7 +1624,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </details>
 <p><a id="e04-07"></a></p>
 <h4 id="e04-07-heading">E04-07：Step-Audio <code>2:3</code> 双码本谐频对齐与总码率核算</h4>
-<p><strong>题目</strong> <code>[纯手算 + 核验]</code>：Step-Audio 将语义码本（$V_{\mathrm{sem}} = 1{,}024$）与声学码本（$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 <code>2:3</code> 交错。依据<a class="eq-ref" href="#eq-4-14">式 (4-14)</a>：</p>
+<p><strong>题目</strong> <code>[纯手算 + 核验]</code>：Step-Audio 将语言学码本（源论文 linguistic，$V_{\mathrm{sem}} = 1{,}024$）与语义码本（源论文 semantic，$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 <code>2:3</code> 交错。依据<a class="eq-ref" href="#eq-4-14">式 (4-14)</a>：</p>
 <ol>
 <li>以精确谐频 $50/3\ \mathrm{Hz}$ 代入，验证单块周期与两流时间错位；</li>
 <li>以论文标称四舍五入值 $16.7\ \mathrm{Hz}$ 计算合并 token 速率；</li>
@@ -1980,7 +1980,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

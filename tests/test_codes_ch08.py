@@ -274,9 +274,12 @@ class TestChapter08AVSyncAndSAMAudioCore(unittest.TestCase):
 
         # Dual-stem ODE midpoint beats euler
         z0 = rng.standard_normal((10, 256))
-        eu = sam_audio_dual_stem_ode_sample(zt, zr, z0, n_steps=4, cfg_scale=1.0, method="euler")
-        mp = sam_audio_dual_stem_ode_sample(zt, zr, z0, n_steps=16, cfg_scale=1.0, method="midpoint")
+        eu = sam_audio_dual_stem_ode_sample(zt, zr, z0, n_steps=4, method="euler")
+        mp = sam_audio_dual_stem_ode_sample(zt, zr, z0, n_steps=16, method="midpoint")
         self.assertLess(mp["latent_rmse"], eu["latent_rmse"] * 0.1)
+        # SAM Audio §6.1: 16-step Midpoint without CFG costs 16*2 = 32 conditional passes.
+        self.assertEqual(eu["nfe"], 4)
+        self.assertEqual(mp["nfe"], 32)
 
     def test_frechet_distance_and_reranking(self):
         # 1D closed form: (mu1 - mu2)^2 + (sigma1 - sigma2)^2

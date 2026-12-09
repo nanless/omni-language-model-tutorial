@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1086,7 +1086,7 @@ $$</p>
 </table></div>
 <p>这一演进脉络在 2026 年分化为两个必须严格区分的后继版本：<strong>Step-Audio-R1.1</strong>（2026 年 1 月）聚焦实时流式交互，提出<strong>双脑架构</strong>（<em>Formulation Brain</em> 后台推理 + <em>Articulation Brain</em> 实时发声），支撑第 9 章的“边听边想边说”异步全双工。</p>
 <p>与之不同，<strong>Step-Audio-R1.5</strong>（<code>arXiv:2604.25719</code>，32B 闭源权重；仅代码与评测集采用 Apache-2.0）直击纯 RLVR 的<strong>“可验证奖励陷阱”</strong>：当奖励函数只考核客观标准答案时，模型会把连续丰富的声学语境压扁为僵硬文本标签，退化为缺乏韵律温度与多轮沉浸感的“机械答题器”。</p>
-<p>为此，Step-Audio-R1.5 转向基于评分细则的<strong>生成式奖励模型音频 RLHF</strong>（算法归口第 11 章 §11.5），在 8 项推理与感知套件上取得 <strong><code>77.97</code></strong> 综合均分，其中 <strong><code>MMSU</code></strong> 达 <strong><code>98.30</code></strong>、<strong><code>MMAU</code></strong> 达 <strong><code>77.90</code></strong>、<strong><code>Audio MultiChallenge</code></strong>（<code>arXiv:2512.14865</code>）达 <strong><code>41.15%</code></strong>。</p>
+<p>为此，Step-Audio-R1.5 转向基于评分细则的<strong>生成式奖励模型音频 RLHF</strong>（算法归口第 11 章 §11.5），在 8 项推理与感知套件上取得 <strong><code>77.97</code></strong> 综合均分，其中 <strong><code>MMSU</code></strong> 达 <strong><code>79.03</code></strong>、<strong><code>Big Bench Audio</code></strong> 达 <strong><code>98.30</code></strong>、<strong><code>MMAU</code></strong> 达 <strong><code>77.90</code></strong>、<strong><code>Audio MultiChallenge</code></strong>（<code>arXiv:2512.14865</code>）达 <strong><code>41.15%</code></strong>。需要说明，<code>77.97</code> 是 8 榜均分，与前文 Step-Audio-R1 在 5 项语音到文本推理套件上的 <code>83.6</code> 属于不同口径，二者不可相减。</p>
 <ol start="2">
 <li><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）——免推理冷启动的渐进涌现</strong>。传统音频推理模型往往先依赖昂贵的合成思维链做监督冷启动。Audio-DeepThinker 设计了两阶段渐进可验证奖励课程（外接混合推理相似度与答案判别信号，优化算法归口第 11 章），在<strong>零人工或合成思维链 SFT 数据</strong>的前提下诱导出高质量声学思考过程；更值得注意的是，其内部机理分析发现，这种对齐并非改写底层声学感知，而是精准重塑了高层稀疏专家（MoE）的门控路由。</li>
 <li><strong>Audio-R1（<code>arXiv:2610.34609</code>）——把自监督声学任务转化为免费可验证奖励</strong>。高质量音频推理标注稀缺且昂贵，而 Audio-R1 提出了一个巧妙的闭环：直接把三项经典自监督声学构造任务——<strong>声音身份辨别（Identity Detection）</strong>、<strong>掩码声学区域修复（Region Inpainting）</strong>与<strong>片段时序重排（Temporal Ordering）</strong>——改造成零人工标注、零裁判大模型成本的自动可验证问答奖励。模型在攻克这些纯声学硬任务的过程中被迫紧盯物理信号本身，所习得的声学推理能力直接零样本泛化至未见过的下游音频问答榜单。</li>
@@ -1156,7 +1156,7 @@ Step 4 [Answer]  录音中 1.0–1.5 s 区间共出现 5 次快速敲门声。
 <td><strong>生成式裁判音频 RLHF</strong></td>
 <td><strong>Step-Audio-R1.5</strong>（<code>2604.25719</code>，32B 闭源权重）</td>
 <td>评分细则驱动的 Generative-RM Audio RLHF（详见第 11 章 §11.5）</td>
-<td>兼顾深度分析（<code>MMSU 98.30</code>、8 榜均 <code>77.97</code>）与自然情感对话，避免机械答题腔</td>
+<td>兼顾深度分析（<code>MMSU 79.03</code>、<code>Big Bench Audio 98.30</code>、8 榜均 <code>77.97</code>）与自然情感对话，避免机械答题腔</td>
 </tr>
 <tr>
 <td><strong>低延迟流式边想边说</strong></td>
@@ -2038,7 +2038,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

@@ -34,6 +34,7 @@ from scripts.build_pdf import (
 from scripts.manifest_utils import authored_chapters, load_manifest
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
+    html_input_identity,
     require_unchanged_pdf_input,
     verify_canonical_html_input,
 )
@@ -120,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
+    parser.add_argument("--fast", action="store_true",
+                        help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
+    parser.add_argument("--skip-if-unchanged", action="store_true",
+                        help="Skip when the source digest matches dist/.build-cache-en.json and the target exists")
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
@@ -136,16 +141,42 @@ def main(argv: list[str] | None = None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     html_text, outline = build_combined_html_en(build_date, manifest)
     html_bytes = html_text.encode("utf-8")
-    identity = verify_canonical_html_input(
-        html_bytes,
-        lambda d: build_combined_html_en(d, manifest),
-        lambda: pdf_en_source_digest(manifest),
-    )
+    if args.fast:
+        identity = html_input_identity(html_bytes)
+    else:
+        identity = verify_canonical_html_input(
+            html_bytes,
+            lambda d: build_combined_html_en(d, manifest),
+            lambda: pdf_en_source_digest(manifest),
+        )
 
     combined_html = OUT / "combined_en.html"
     combined_html.write_bytes(html_bytes)
     if args.html_only:
         print(f"Wrote {combined_html.relative_to(ROOT)} (digest={identity.source_digest}, date={build_date})")
+        return 0
+
+    if args.fast:
+        import json as _json
+        draft_pdf = OUT / "draft-en.pdf"
+        cache = OUT / ".build-cache-en.json"
+        if args.skip_if_unchanged and draft_pdf.exists() and cache.exists():
+            try:
+                if _json.loads(cache.read_text()).get("source_digest") == identity.source_digest:
+                    print(f"Skip (unchanged): {draft_pdf.relative_to(ROOT)} digest={identity.source_digest}")
+                    return 0
+            except Exception:
+                pass
+        tmp = OUT / f"printed-en-{os.getpid()}.pdf"
+        t0 = datetime.datetime.now()
+        try:
+            print_pdf_with_chrome(combined_html, tmp)
+            os.replace(tmp, draft_pdf)
+        finally:
+            tmp.unlink(missing_ok=True)
+        cache.write_text(_json.dumps({"source_digest": identity.source_digest, "build_date": build_date}))
+        secs = (datetime.datetime.now() - t0).total_seconds()
+        print(f"Draft {draft_pdf.relative_to(ROOT)}: {draft_pdf.stat().st_size / 1024:.1f} KiB in {secs:.1f}s (no UA tagging)")
         return 0
 
     tmp_pdf = OUT / f"printed-en-{os.getpid()}.pdf"

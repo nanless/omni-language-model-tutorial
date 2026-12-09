@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -924,7 +924,7 @@ window.MathJax = {
 <td>External superconducting shield</td>
 <td>Non-invasive</td>
 <td>Moderate–high (no skull attenuation)</td>
-<td>Open-vocab sentence mean CER <code>32%</code></td>
+<td>Typing-task open-vocab MEG CER <code>32%</code> (best <code>19%</code>)</td>
 </tr>
 <tr>
 <td><strong>Scalp EEG</strong></td>
@@ -946,7 +946,7 @@ window.MathJax = {
 <p>This single physical insight links invasive/non-invasive neural interfaces directly to ultra-low-bitrate articulatory speech codecs:</p>
 <ul>
 <li><strong>Invasive Neuroprostheses Breaking the Streaming Latency Wall</strong>: Card et al. (<em>NEJM</em>, 2024) decoded speech from intracortical microelectrode arrays in a participant with severe ALS after ~30 min of calibration, achieving a <strong>125,000-word vocabulary at ~32 WPM</strong>. Early brain-to-voice synthesizers, however, buffered entire utterances for several seconds before speaking. In 2025, Littlejohn, Anumanchipalli, Chang et al. (<em>Nature Neuroscience</em>, 2025) introduced a <strong>Recurrent Neural Transducer</strong> over high-density ECoG streaming personalized open-vocabulary voice in <strong>$80\ \mathrm{ms}$ causal increments</strong>, bringing brain-to-voice latency <strong>under 1 second</strong> for natural conversation.</li>
-<li><strong>Non-Invasive MEG/EEG Scaling and Shared Causal Subspaces</strong>: Meta researchers d'Ascoli et al. (<code>arXiv:2412.17829</code>) established log-linear cross-subject scaling over <strong>723 participants and &gt;5M words</strong>, showing MEG carries far higher information density than scalp EEG. Follow-up typing-based decoding by Lévy et al. (<code>2502.17480</code>) and natural-sentence decoding by Zhang et al. (<code>2608.18114</code>) reached open-vocabulary MEG mean CER $32\%$ (best $19\%$, vs. EEG $67\%$). Notably, 2026 mechanistic interpretability studies (<code>2602.01247</code>, <code>2609.31992</code>) used cross-mode activation patching to prove <strong>overt, mimed, and imagined speech share one compact continuous causal manifold</strong>.</li>
+<li><strong>Non-Invasive MEG/EEG Scaling and Shared Causal Subspaces</strong>: Meta researchers d'Ascoli et al. (<code>arXiv:2412.17829</code>) established log-linear cross-subject scaling over <strong>723 participants and &gt;5M words</strong>, showing MEG carries far higher information density than scalp EEG. The follow-up typing-based Brain2Qwerty v1 by Lévy et al. (<code>2502.17480</code>) reached MEG mean CER $32\%$ (best $19\%$), vs. EEG $67\%$; natural-sentence decoding by Zhang et al. (<code>2608.18114</code>, Brain2Qwerty v2, MEG only, nine participants) reports mean WER $39\%$ (best $22\%$), a different metric from v1's CER. Notably, 2026 mechanistic interpretability studies (<code>2602.01247</code>, <code>2609.31992</code>) used cross-mode activation patching to prove <strong>overt, mimed, and imagined speech share one compact continuous causal manifold</strong>.</li>
 <li><strong>Surface EMG (sEMG) Silent Speech Interfaces</strong>: Placed on face and neck muscles without surgery, sEMG captures silent articulation at far higher SNR than scalp EEG. <strong><code>emg2speech</code></strong> (Gowda et al., <code>2510.23969</code>) maps sEMG directly into self-supervised S3 speech units (validated on ALS participants); <strong><code>EMG-to-Speech with Fewer Channels</code></strong> (<code>2602.06460</code>) applies random channel dropout during pre-training for minimal wearables; and <code>arXiv:2603.11877</code> surveys how LLMs compensate for sparse EMG via latent semantic alignment.</li>
 <li><strong>Articulatory Kinematic Speech Coding (<code>SPARC</code> &amp; <code>Sylber 2.0</code>)</strong>: UC Berkeley's <strong>SPARC</strong> (Cho et al., <code>arXiv:2406.12998</code>, <em>IEEE JSTSP</em> 2024) inverts raw speech into <strong>12 EMA-like physical vocal-tract trajectories</strong> ($50\ \mathrm{Hz}$) plus <strong>2 primary source tracks</strong> (pitch and loudness, forming 14 canonical channels alongside auxiliary periodicity) and a disentangled speaker embedding for zero-shot cross-speaker and cross-lingual resynthesis. Follow-up <strong>Sylber</strong> (<code>2410.07168</code>) and <strong>Sylber 2.0</strong> (<code>2601.22306</code>) push articulatory smoothness down to <strong>~4–5 Hz syllabic units</strong>, cutting speech sequence length by an order of magnitude without sacrificing coherence.</li>
 </ul>
@@ -1013,7 +1013,7 @@ window.MathJax = {
 <td><strong>Non-Invasive MEG / EEG Decoding</strong></td>
 <td>d'Ascoli et al. (<code>2412.17829</code>); Lévy et al. (<code>2502.17480</code>); Zhang et al. (<code>2608.18114</code>)</td>
 <td>Non-invasive MEG/EEG aligned to speech, typing &amp; sentence spaces</td>
-<td>Log-linear scaling over <strong>723 participants</strong>; typing &amp; sentence decoding reach MEG mean CER $32\%$ (best $19\%$) vs. EEG $67\%$</td>
+<td>Log-linear scaling over <strong>723 participants</strong>; v1 typing MEG mean CER $32\%$ (best $19\%$) vs. EEG $67\%$; v2 natural-sentence (MEG) mean WER $39\%$ (best $22\%$)</td>
 </tr>
 <tr>
 <td><strong>Surface EMG (sEMG) Silent Speech</strong></td>
@@ -1829,7 +1829,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_embodied-av-avatars-gui-agents.html">← Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

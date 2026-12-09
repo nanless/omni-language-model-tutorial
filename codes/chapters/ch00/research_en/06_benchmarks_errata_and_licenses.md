@@ -331,7 +331,7 @@ Commercial model revisions, safety protocols, and leaderboard standings drift ra
 
 ### 2.2 Seven Live-Verified 2026 Frontier Quantitative Dossiers
 
-1. **`Step-Audio-R1.5` (`arXiv:2604.25719`)**: 32B parameters with **closed model weights** (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR degrades prosody and multi-turn immersion, shifting post-training to rubric-based generative-RM **Audio RLHF**. Scores **`77.97`** across 8 audio benchmarks (`MMSU` **`98.30`**, `MMAU` **`77.90`**, `Audio MultiChallenge` **`41.15`**); keep distinct from `Step-Audio-R1.1`'s Dual-Brain streaming architecture.
+1. **`Step-Audio-R1.5` (`arXiv:2604.25719`)**: 32B parameters with **closed model weights** (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR degrades prosody and multi-turn immersion, shifting post-training to rubric-based generative-RM **Audio RLHF**. Scores **`77.97`** across 8 audio benchmarks (Big Bench Audio S2T **`98.30`**, `MMSU` **`79.03`**, `MMAU` **`77.90`**, `Audio MultiChallenge` **`41.15`**); keep distinct from `Step-Audio-R1.1`'s Dual-Brain streaming architecture.
 2. **`Qwen3.5-Omni` (`arXiv:2604.15804`)**: Closed-API family (`Plus`/`Flash`/`Light`; exact total parameters undisclosed). Both Thinker and Talker interleave **3:1 Gated DeltaNet + Full Attention MoE** layers (supporting **256K** AV context) with **ARIA** adaptive rate-interleaving alignment. Table 5 reports `Plus` at `MMAU` **`82.2%`**, `MMAR` **`80.0%`**, `MMSU` **`82.8%`**, `VoiceBench` **`93.1`**, `Daily-Omni` **`84.68%`**, and `Video-MME (w/ audio)` **`83.7%`**.
 3. **`DuplexSLA` (`arXiv:2605.20755`)**: Single ~7B LLM backbone running a **160 ms shared-clock 3-channel formulation** (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case `DuplexSLA-Bench`, achieves **`85.56%`** live tool accuracy at **`0.64 s`** latency (**4.3x faster** than cascaded `2.77 s`) and **`98.33%`** backchannel accuracy.
 4. **`AdaptDuplex` (`arXiv:2609.29217`)**: Adds explicit duplex protocol tokens to open-weight `Qwen3-Omni`, enabling **training-free runtime logit-bias control** along the latency-interruption frontier. Reaches **`0.985` TOR @ `0.131 s`** on FDB v1 interruption and **`69.6–72.9`** Final score on bilingual human `HumDial-FDBench`.
@@ -366,7 +366,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 | :--- | :---: | :---: | :---: | :--- |
 | **Human (Ground Truth)** (—) | 2.14 / 0.734 | 1.26 / 0.755 | — | Human read-speech reference floor |
 | **Qwen3-TTS-12Hz-1.7B-Base** (1.7B / Yes) | **1.24** / — | 0.77 / — | — | Apache-2.0 (`2601.15621`); 10-lang SIM in paper Tab. 6 |
-| **CosyVoice 3 (RL / Tab. 5)** (0.5B–1.5B / Yes) | 1.45 / 0.720 | **0.71** / 0.781 | **5.83** | Apache-2.0 (`2505.17589`); `hard` SIM-o 0.758 |
+| **CosyVoice 3-1.5B RL (Tab. 4)** (1.5B / Yes) | 1.45 / 0.695 | **0.71** / 0.775 | **5.66** | Apache-2.0 (`2505.17589`); `test-hard` SIM-o 0.750 (WavLM scale; ERes2Net 0.810) |
 | **VoxCPM2 (48 kHz Tokenizer-Free)** (2.0B / Yes) | 1.84 / **0.753** | 0.97 / **0.795** | 8.13 | Apache-2.0 (`2606.06928`); verified Seed-TTS-Eval only |
 | **F5-TTS** (0.3B / Yes, NC weights) | 1.83 / 0.647 | 1.56 / 0.741 | 8.67 | MIT code; weights tainted by original Emilia NC (`L05`) |
 | **IndexTTS 2** (1.5B / Yes) | 2.23 / 0.706 | 1.03 / 0.765 | 7.12 | Bilibili scale and non-compete clauses (`L10`) |
@@ -389,7 +389,7 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Qwen3.5-Omni-Plus** (Closed) | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 | 83.7 (w/ audio); MMSU 82.8 |
 | **Gemini 3.1 Pro (Preview)** (Closed) | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
-| **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; MMSU **98.3** |
+| **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; Big Bench Audio **98.30**; MMSU **79.03** |
 | **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
 | **Qwen3-Omni-30B-A3B-Thinking** (Open) | 77.6 (v05.15.25) / 66.4 | 89.5 / — | 54.1 | 73.60 | Instruct: 70.5 (w/o sub); Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | 83.22 (Short w/ audio); edge full-duplex anchor |

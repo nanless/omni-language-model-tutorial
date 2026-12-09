@@ -96,24 +96,24 @@
 `Gander` 的核心洞见是 **“把对话体验留在一起，把快慢算力彻底拆开”**：用户在同一个实时音视频会话里说话、展示屏幕、打断或改口，底层却严格划分为三个松耦合子系统：
 
 1. **流式小脑（Streaming Cerebellum）**：基于 MiniCPM-o 4.5（`arXiv:2604.27393`）改造，直接消费原始音频与带时间戳的摄像头/屏幕帧，负责一切毫秒级实时交互（倾听、发声、打断、回馈词与轻量问答），以及向运行时发出极简任务指令。
-2. **智能体编排运行时（Agent Orchestration Runtime）**：维护可信轮次绑定、多模态时间线、任务状态账本（`TaskLedger`）、权限审批代理（`InteractionBroker`）与消息投递策略，是小脑与大脑之间的“隔离墙”。
+2. **智能体编排运行时（Agent Orchestration Runtime）**：维护可信轮次绑定、多模态时间线、任务状态账本（本书简称 `TaskLedger`）、权限审批代理（`InteractionBroker`）与消息投递策略，是小脑与大脑之间的“隔离墙”。
 3. **可插拔后置大脑（Pluggable Back Brain）**：通过标准注册接口接入强推理长程工作流（官方默认提供 Codex 提供商，可无痛替换为任意支持标准工具协议的推理代理），拥有完整的文件、终端、检索与外部应用工具面，全程在后台异步执行。
 
-一条真实请求沿单一因果时间线流动：客户端将麦克风音频与采样画面按源时间戳对齐上传；小脑直接听原始波形决策，同时一条独立的托管高精 ASR 旁路（`faster-whisper-large-v3`）把最终确认的用户话语转写为 **可信文本指令（Trusted-Turn Binding）** 交给后置大脑，防止小脑口语压缩引入的听写误差污染复杂代码或工单参数。
+一条真实请求沿单一因果时间线流动：客户端将麦克风音频与采样画面按源时间戳对齐上传；小脑直接听原始波形决策，同时一条独立的托管高精 ASR 旁路把最终确认的用户话语转写为 **可信文本指令（Trusted-Turn Binding）** 交给后置大脑，防止小脑口语压缩引入的听写误差污染复杂代码或工单参数。
 
-#### 2. 流式小脑的 1 秒因果单元与 `8 : 50` 解耦发声
+#### 2. 流式小脑的 1 秒因果单元与三段式 chunk 解码
 
 为了在连续多模态流上做到确定性低延迟调度，Gander 小脑将连续输入拍平为严格的 **1 秒因果单元（1-second causal unit）**：
 
-$$\underbrace{[\mathrm{video}_t]\;[\mathrm{audio}_t]\;[\mathrm{task\_slate}_t]}_{\text{1 s causal observation + active slate}} \longrightarrow \underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt},\,\mathrm{tool}\}}\;[\mathrm{content}_t] \tag{10-1}$$
+$$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{10-1}$$
 
-拿“改签航班”的一瞬间把式 `(10-1)` 具象化：第 $t$ 秒的输入切片是 `[画面: 订票页截图][音频: "帮我查周二航班"][task_slate: 空]`；小脑先吐出控制符 `[speak]` 紧接 `8` 个文本 token（`"好的，我这就帮您查"`），后端解耦发声头随即把这 `8` 词精准展开成 `50` 个 S3 语音 token 渲染出声——同时小脑并行发出 `task_start` 启动后台大脑查单！
+拿“改签航班”的一瞬间把式 `(10-1)` 具象化：第 $t$ 秒的输入切片是 `[音频: "帮我查周二航班"][画面: 订票页截图]`；小脑先吐出控制符 `[speak]`，紧接 $N_t$ 个文本 token（示例取 $N_t=8$，文本为“好的，我这就帮您查”），交给语音 token 解码器与流式声码器渲染出声；与此同时，小脑用专用 special token 包裹 `task_start`，经旁路交给编排运行时启动后台查单。控制符只取 listen、speak、interrupt 三值，工具调用不在其中。
 
 式 `(10-1)` 的设计包含三项精巧的工程约束：
 
-- **控制先行解码（Control-First Decoding）**：每个 1 秒单元先预测离散控制 token，把“要不要行动”与“具体说或做什么”解耦。`listen` 保持静默继续观察；`speak` 生成受限长度的文本片断交由发声模块；`interrupt` 立即中止不再合时宜的播报（含用户抢话）；`tool` 吐出结构化前脑任务指令交运行时执行。训练时对交互控制 token 施加 `1.5×` 交叉熵加权，确保轮次纪律压倒冗长续写惯性。
-- **两阶段解耦 Thinker–Talker 与 `8 : 50` 精确对齐**：Stage 1 仅训练 Thinker 主干与音频投影器，每个 `speak` 单元输出 **8 个文本 token**；Stage 2 冻结 Thinker，训练独立的 Detached Talker 投影与解码器，从 Thinker 隐状态与对齐文本 token 生成 **50 个 S3 离散语音 token**。该精确 `8 : 50` 对齐意味着每文本 token 对应 `6.25` 个语音 token，例如实验 `E10-11` 中 10 秒对话对应 `80` 文本 token 与 `500` S3 token，随后再由因果流匹配声码器逐块渲染波形。生产部署将 Thinker、Detached Talker 与托管 ASR 分别置于 3 张独立物理卡上，确保语音渲染绝不阻塞小脑的 1 秒实时感知节拍。
-- **长会话活跃任务板（`context_slate`）**：小脑滑动保留最近 `128` 个因果单元与 `1,500` 个前序上下文 token（总过滤上限 `16,384` token）。默认服务模式采用 `context_slate`，直接将当前活跃后台任务摘要注入每步输入，无需额外部署记忆语言模型即可在长对话中稳住多任务指代。
+- **控制先行解码（Control-First Decoding）**：每个 1 秒 chunk 先预测一个离散控制 token，把“要不要说”与“具体说什么”解耦。`listen` 保持静默并令 $N_t=0$，继续观察；`speak` 生成 $N_t$ 个文本 token 交发声模块；`interrupt` 立即中止不再合时宜的播报（含用户抢话）。工具调用不占控制符，而由专用 special token 包裹后经旁路交给编排运行时。
+- **Thinker–Talker 解耦与文本–语音 token 交错**：Thinker 主干只预测文本 token；其末层隐状态与文本 token 一起送入小型自回归语音 token 解码器，逐 token 生成离散语义语音 token，再由流式 flow matching 解码器按 chunk 因果渲染波形。文本与语音 token 沿共享时间线交错，$N_t$ 由模型逐 chunk 决定，不存在固定文本–语音展开比。
+- **128 chunk 滑动上下文**：小脑以固定 `128` 个 chunk 为上下文预算，约覆盖最近两分钟交互；预算满后逐出最旧 chunk，使每步推理成本不随会话时长增长。
 
 #### 3. 极简三原语契约与 `TaskLedger` 代际围栏五步推导
 
@@ -1115,7 +1115,9 @@ $$
 
 #### E10-11：`[挑战 ★ · 纸笔推演]` Gander 小脑-大脑三原语与 `TaskLedger` 代际围栏
 
-在 Gander 双脑架构中，小脑通过 `task_start` 创建查机票任务 `flight_search`（初始代际 $g = 1$）；随后用户顺口查行李额，小脑发起 `task_send(mode=fork)`；接着用户改主意要周三直飞，小脑发起 `task_send(mode=main)`。此后旧工人 $r = 1$ 结果迟到抵达，新工人 $r = 2$ 结果随后到达。请按式 `(10-1)` 与 `(10-2)` 追踪代际变化、裁决两条结果准入，并核算 10 秒小脑流对应的文本与 S3 语音 token 数。
+在 Gander 双脑架构中，小脑通过 `task_start` 创建查机票任务 `flight_search`（初始代际 $g = 1$）；随后用户顺口查行李额，小脑发起 `task_send(mode=fork)`；接着用户改主意要周三直飞，小脑发起 `task_send(mode=main)`。此后旧工人 $r = 1$ 结果迟到抵达，新工人 $r = 2$ 结果随后到达。请按式 `(10-2)` 追踪代际变化并裁决两条结果准入；再按式 `(10-1)` 复算下面 10 秒小脑轨迹的控制符计数与文本 token 总数 $N_{\mathrm{tot}} = \sum_t N_t$。
+
+10 秒轨迹（每秒一个 chunk，冒号后为该 chunk 的 $N_t$）：`listen:0`、`speak:8`、`speak:4`、`listen:0`、`interrupt:0`、`speak:12`、`listen:0`、`speak:6`、`listen:0`、`speak:9`。其中第 2 秒小脑还用专用 special token 旁路发出一次 `task_start`。
 
 <details>
 <summary>💡 思考提示与破题直觉（先思考再展开）</summary>
@@ -1131,7 +1133,7 @@ $$
    - `task_send(fork)`：只读旁路不改主目标，主代际仍为 $g = 1$；
    - `task_send(main)`：主目标改向周三直飞，权威代际升至 $g = 2$；
    - 回调裁决：迟到主路 $r = 1 \ne g = 2 \implies \mathcal{A} = \mathbf{0}$（静默拦截）；新结果 $r = 2 = g = 2 \implies \mathcal{A} = \mathbf{1}$（放行交小脑播报）。
-2. **`8 : 50` token 预算（式 `(10-1)`）**：每 1 秒因果单元产出 8 文本 token 与 50 S3 语音 token，10 秒累计 **`80` 文本 token** 与 **`500` S3 语音 token**，对齐比 $500 / 80 = \mathbf{6.25\times}$。
+2. **chunk 结构复算（式 `(10-1)`）**：共 10 个 chunk；控制符 `listen` 4 次、`speak` 5 次、`interrupt` 1 次；$N_{\mathrm{tot}} = 0 + 8 + 4 + 0 + 0 + 12 + 0 + 6 + 0 + 9 = \mathbf{39}$ 个文本 token，5 个 chunk 的 $N_t = 0$，`speak` chunk 的平均 $N_t = 39 / 5 = \mathbf{7.8}$。$N_t$ 由模型逐 chunk 决定，不存在固定文本–语音展开比；`task_start` 不占控制符，走 special token 旁路。
 3. **常见误区**：以为代际围栏也能自动撤销已经扣款的外部 API 写操作——不可逆写操作必须叠加权限确认与幂等键。
 
 </details>

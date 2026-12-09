@@ -115,19 +115,26 @@ class TestChapter16SafetyAttacksAndGuardrails(unittest.TestCase):
 class TestChapter16AntiSpoofingAndPartialSpoofTFL(unittest.TestCase):
     def test_roc_eer_and_min_tdcf_analytical_limits(self):
         labels = np.array([1, 1, 1, 1, 0, 0, 0, 0])
-        # Perfectly separable scores -> EER == 0, AUC == 1, min-tDCF == 0
+        # Perfectly separable scores -> EER == 0, AUC == 1, min-tDCF == normalized ASV floor.
+        # ASVspoof 2021 eval plan Eq. (5) keeps C0 in the denominator, so an error-free CM
+        # cannot score 0.0; it lands on C0 / (C0 + min(C1, C2)).
         perf = compute_min_tdcf(np.array([4, 3, 2, 1, -1, -2, -3, -4]), labels)
         self.assertAlmostEqual(perf["eer"], 0.0, places=12)
         self.assertAlmostEqual(perf["auc"], 1.0, places=12)
-        self.assertAlmostEqual(perf["min_tdcf"], 0.0, places=12)
 
-        # Independent C1, C2 arithmetic check (default p_spoof=0.05, pi_tar=0.99)
+        # Independent C0, C1, C2 arithmetic check (default p_spoof=0.05, pi_tar=0.99)
         p_tar = 0.95 * 0.99
         p_non = 0.95 * 0.01
+        exp_c0 = p_tar * 1.0 * 0.05 + p_non * 10.0 * 0.01
         exp_c1 = p_tar * 1.0 * (1.0 - 0.05) - p_non * 10.0 * 0.01
         exp_c2 = 0.05 * 10.0 * 0.20
+        self.assertAlmostEqual(perf["c0"], exp_c0, places=12)
         self.assertAlmostEqual(perf["c1"], exp_c1, places=12)
         self.assertAlmostEqual(perf["c2"], exp_c2, places=12)
+        exp_floor = exp_c0 / (exp_c0 + min(exp_c1, exp_c2))
+        self.assertAlmostEqual(perf["asv_floor"], exp_floor, places=12)
+        self.assertAlmostEqual(perf["min_tdcf"], exp_floor, places=12)
+        self.assertAlmostEqual(perf["min_tdcf"], 0.32421, places=5)
 
         # Constant (uninformative) scores -> EER == 0.5, AUC == 0.5, min-tDCF == 1.0
         const = compute_min_tdcf(np.zeros(8), labels)

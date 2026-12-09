@@ -207,7 +207,7 @@ Going further, Interspeech 2025 **Codec Deepfake Source Tracing** (`arXiv:2505.1
 
 Teams often evaluate anti-spoofing detectors using Equal Error Rate (EER) alone, ignoring the asymmetric operational costs of locking out legitimate callers versus admitting a spoofed voice into a banking or access system. We derive **EER** and ASVspoof's normalized **minimum tandem Detection Cost Function (`min-tDCF`)** step by step.
 
-Note how this relates to §16.2.1: `min-tDCF` (ASVspoof 2019/2021) evaluates a countermeasure (CM) cascaded ahead of a **fixed, decoupled** ASV engine, whereas ASVspoof 5 Track 2's **`min a-DCF`** (architecture-agnostic DCF) evaluates a **joint** spoofing-aware speaker verification (SASV) decision directly across target, non-target, and spoof trials. Both metrics rest on the same Bayesian minimum-risk framework.
+Note how this relates to §16.2.1: `min-tDCF` (the ASVspoof 2021 evaluation-plan form, which restores the $C_0$ term dropped in 2019) evaluates a countermeasure (CM) cascaded ahead of a **fixed, decoupled** ASV engine, whereas ASVspoof 5 Track 2's **`min a-DCF`** (architecture-agnostic DCF) evaluates a **joint** spoofing-aware speaker verification (SASV) decision directly across target, non-target, and spoof trials. Both metrics rest on the same Bayesian minimum-risk framework.
 
 **Step 1: Decision-Theoretic Intuition**. A countermeasure (CM) outputs a scalar score $s$: by ASVspoof convention, higher scores indicate bona fide human speech ($y = 1$) and lower scores indicate spoofs ($y = 0$). At threshold $\theta$, rejecting real speech yields miss rate $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$, while accepting a spoof yields false alarm rate $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$.
 
@@ -217,16 +217,18 @@ EER marks the symmetric crossover point where both rates match; `min-tDCF` place
 
 Now plug in standard ASVspoof priors: spoof prior $P_{\mathrm{spoof}} = 0.05$ and target fraction $\pi_{\mathrm{tar}} = 0.99$, giving $P_{\mathrm{tar}} = 0.9405$ and $P_{\mathrm{non}} = 0.0095$. With penalties $C_{\mathrm{miss}} = 1.0$, $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$ and fixed ASV rates $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05$, $P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01$, $P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$:
 
+$$C_0 = 0.9405 \times 1.0 \times 0.05 + 0.0095 \times 10.0 \times 0.01 = 0.047025 + 0.000950 = \mathbf{0.047975}$$
+
 $$C_1 = 0.9405 \times 1.0 \times (1 - 0.05) - 0.0095 \times 10.0 \times 0.01 = 0.893475 - 0.000950 = \mathbf{0.892525}$$
 
 $$C_2 = 0.05 \times 10.0 \times 0.20 = \mathbf{0.100000}$$
 
-A perfect CM scores $\mathrm{min\text{-}tDCF} = 0.0$ at $\theta = 0$, whereas a useless constant CM either accepts everything (cost $C_2$) or rejects everything (cost $C_1$), normalizing via $\min(C_1, C_2)$ to exact **`1.0`**.
+One constant is easiest to drop, so fix it now: $C_0$ is the **downstream ASV's own error cost**, independent of CM quality yet always added to the t-DCF. The normalization denominator is therefore $C_0 + \min(C_1, C_2) = 0.047975 + 0.100000 = 0.147975$, not $\min(C_1, C_2)$ alone. A perfect CM at $\theta = 0$ drives both CM error rates to zero, yet the t-DCF still equals $C_0$, so its normalized score is the **normalized ASV floor** $\frac{C_0}{C_0 + \min(C_1, C_2)} = \frac{0.047975}{0.147975} = \mathbf{0.3242}$, not $0$. A useless constant CM either accepts everything (normalized cost $\frac{0.047975 + 0.100000}{0.147975} = 1.0000$) or rejects everything ($\frac{0.047975 + 0.892525}{0.147975} = \mathbf{6.3558}$); the better of the two is exactly **`1.0`**.
 
-Now watch an **imperfect detector** expose why `min-tDCF` deliberately leaves the symmetric EER point. Take 4 real scores `[4, 3, 1, -0.5]` and 4 spoof scores `[0.5, -1, -2, -3]` under $C_1 = 0.8925, C_2 = 0.1000$ ($\min = 0.10$):
+Now watch an **imperfect detector** expose why `min-tDCF` deliberately leaves the symmetric EER point. Take 4 real scores `[4, 3, 1, -0.5]` and 4 spoof scores `[0.5, -1, -2, -3]` under $C_0 = 0.047975$, $C_1 = 0.8925$, $C_2 = 0.1000$ (denominator $0.147975$):
 
-- **Symmetric EER threshold $\theta = 0.0$**: Misses 1 real ($P_{\mathrm{miss}}^{\mathrm{cm}} = 0.25$) and accepts 1 spoof ($P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$, $\mathrm{EER} = 25\%$), incurring normalized cost $\frac{0.8925(0.25) + 0.10(0.25)}{0.10} = \mathbf{2.481}$—worse than turning off the detector (`1.0`)!
-- **Shifted threshold $\theta = -0.8$**: Passes all 4 real callers ($P_{\mathrm{miss}}^{\mathrm{cm}} = 0.0$) with the same 1 spoof accepted ($P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$), slashing cost `10×` to $\frac{0 + 0.10(0.25)}{0.10} = \mathbf{0.250}$!
+- **Symmetric EER threshold $\theta = 0.0$**: Misses 1 real ($P_{\mathrm{miss}}^{\mathrm{cm}} = 0.25$) and accepts 1 spoof ($P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$, $\mathrm{EER} = 25\%$), incurring normalized cost $\frac{0.047975 + 0.8925(0.25) + 0.10(0.25)}{0.147975} = \mathbf{2.001}$—twice as bad as turning off the detector (`1.0`)!
+- **Shifted threshold $\theta = -0.8$**: Passes all 4 real callers ($P_{\mathrm{miss}}^{\mathrm{cm}} = 0.0$) with the same 1 spoof accepted ($P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$), dropping the cost to $\frac{0.047975 + 0 + 0.10(0.25)}{0.147975} = \mathbf{0.4932}$, only $24.6\%$ of the previous operating point!
 
 Pair this with **Figure 154(b)** to see both shift directions: when legitimate callers dominate ($C_1 \gg C_2$, default ASVspoof), `min-tDCF` shifts **leftward** to protect customer experience; when fraud penalty or attack frequency dominates ($C_2 > C_1$, bank-vault regime in Fig. 154(b)), `min-tDCF` shifts **rightward** to trim the red spoof tail.
 
@@ -242,21 +244,24 @@ In a tandem gate (Kinnunen et al., IEEE TASLP 2020), access succeeds only when b
 
 $$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
 
-Why does $C_1$ below carry a **minus sign**? Collecting the two $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ terms reveals a neat quirk: whenever the CM wrongly blocks a *non-target human impostor* as fake, it accidentally prevents a downstream ASV false accept! Subtracting that tiny credit yields the exact affine cost:
+Why does $C_1$ below carry a **minus sign**? Collecting the two $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ terms reveals a neat quirk: whenever the CM wrongly blocks a *non-target human impostor* as fake, it accidentally prevents a downstream ASV false accept! Regrouping all three terms by $P_{\mathrm{miss}}^{\mathrm{cm}}$ and $P_{\mathrm{fa}}^{\mathrm{cm}}$ yields the exact affine cost of ASVspoof 2021 evaluation-plan Eqs. (1)-(3) and its normalized form:
 
 $$\begin{aligned}
+C_0 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\, P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
 C_1 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\,(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
 C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\mathrm{asv}}, \\
-\mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{\min(C_1, C_2)}
+\mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)}
 \end{aligned} \tag{16-7}$$
+
+The denominator $C_0 + \min(C_1, C_2)$ has a concrete meaning: it is the cost of the best non-informative CM, obtained by setting either $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ or $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$ to $1$ (the other to $0$) and taking the smaller. The ASVspoof 2021 plan adds that this denominator "is obtained by setting either $P^{\mathrm{cm}}_{\mathrm{miss}}$ or $P^{\mathrm{cm}}_{\mathrm{fa}}$ to $1$ (in which case the other error rate is 0) and taking the minimum", and it explicitly notes that the 2021 edition "retain[s] the term C0 in the metric (it was discarded in 2019)".
 
 Minimizing over all operating thresholds defines the normalized minimum tandem cost:
 
-$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in [0, 1] \tag{16-8}$$
+$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in \bigl[\mathrm{ASV\ floor},\ 1\bigr], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)} \tag{16-8}$$
 
-**Degenerate-Limit Check**: Sending $\theta \to -\infty$ (accept all) yields $C_2/\min(C_1, C_2) \ge 1$ and $\theta \to +\infty$ (reject all) yields $C_1/\min(C_1, C_2) \ge 1$, guaranteeing $\mathrm{min\text{-}tDCF} \le 1.0$ with random/constant detectors fixed at `1.0`. Moreover, when $C_1 \gg C_2$ (`0.892525` vs. `0.100000`), optimal $\theta^\star$ shifts leftward (more permissive) rather than sitting at symmetric $\theta_{\mathrm{EER}}$.
+**Degenerate-Limit Check**: Sending $\theta \to -\infty$ (accept all) yields $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$; $\theta \to +\infty$ (reject all) yields $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$, which is $1.0000$ and $6.3558$ respectively in this example ($C_2 = \min$). Hence $\mathrm{min\text{-}tDCF} \le 1.0$ always, with the useless constant CM fixed at exactly `1.0`. Second, a perfect CM ($P_{\mathrm{miss}}^{\mathrm{cm}} = P_{\mathrm{fa}}^{\mathrm{cm}} = 0$) can only reach $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.3242}$ and **never** $0$: the range is $[\mathrm{ASV\ floor},\ 1]$, not $[0, 1]$, because the ASV's own miss and false-accept costs are unaffected by the CM under test. Third, when $C_1 \gg C_2$ (`0.892525` vs. `0.100000`), optimal $\theta^\star$ shifts leftward (more permissive) rather than sitting at symmetric $\theta_{\mathrm{EER}}$.
 
-**Steps 4 & 5: Empirical Verification & Failure Boundary**. On 300 real + 300 neural-codec fake utterances in `E16-04`, an unadapted legacy detector suffers **`21.333%`** EER and $\mathrm{min\text{-}tDCF} = \mathbf{0.7026}$, whereas `CodecFake+` proxy hardening drops EER to **`0.667%`** and $\mathrm{min\text{-}tDCF} = \mathbf{0.0133}$ (perfect baseline = `0.0`).
+**Steps 4 & 5: Empirical Verification & Failure Boundary**. On 300 real + 300 neural-codec fake utterances in `E16-04`, an unadapted legacy detector suffers **`21.333%`** EER and $\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$, whereas `CodecFake+` proxy hardening drops EER to **`0.667%`** and $\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$; the ideal perfect CM sits exactly on the ASV floor at **`0.32421`** instead of `0.0`.
 
 > **Section Failure Boundary**: `min-tDCF` is an **oracle lower bound** scanned post-hoc over test thresholds under a fixed spoof prior $P_{\mathrm{spoof}}$. Worse, if an attacker edits only a single 200 ms keyword inside a 10 s bona fide recording (flipping "disagree" to "agree"), 98% real frames dilute any utterance-level score—requiring Temporal Forgery Localization (TFL).
 
@@ -798,15 +803,16 @@ Follow the four-tier learning path below to progress from hand calculations to f
 
 **Problem**: Complete two parts:
 
-1. **Paper & pencil**: Using ASVspoof defaults $P_{\mathrm{spoof}} = 0.05$, $\pi_{\mathrm{tar}} = 0.99$ ($P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$), $C_{\mathrm{miss}} = 1.0$, $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$, and fixed ASV rates $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$, compute $C_1$ and $C_2$ from Eq. `(16-7)`.
-2. **Zero-GPU lab**: Run `chapter16_experiments.py` (`E16-04`, 300 real + 300 neural-codec fakes, seed `1604`) comparing a legacy vocoder detector, a `CodecFake+` proxy-hardened detector, and an ideal detector on EER and `min-tDCF`.
+1. **Paper & pencil**: Using ASVspoof defaults $P_{\mathrm{spoof}} = 0.05$, $\pi_{\mathrm{tar}} = 0.99$ ($P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$), $C_{\mathrm{miss}} = 1.0$, $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$, and fixed ASV rates $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$, compute $C_0, C_1, C_2$ and the normalization denominator $C_0 + \min(C_1, C_2)$ from Eq. `(16-7)`, and state the ASV floor a perfect CM must land on.
+2. **Zero-GPU lab**: Run `chapter16_experiments.py` (`E16-04`, 300 real + 300 neural-codec fakes, seed `1604`) comparing a legacy vocoder detector, a `CodecFake+` proxy-hardened detector, and an ideal detector on EER and `min-tDCF`; confirm the ideal detector reads the ASV floor rather than $0$.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
 1. Recall Eq. `(16-7)`: $C_1 = P_{\mathrm{tar}}C_{\mathrm{miss}}(1-P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$—mind the minus sign!
 2. $C_2 = P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}$ is a direct three-way product.
-3. **Common pitfall**: Turning the minus sign in $C_1$ into a plus sign, or assuming `min-tDCF` always occurs at the symmetric EER threshold.
+3. $C_0 = P_{\mathrm{tar}}C_{\mathrm{miss}}P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ is the ASV-side floor; it is the term ASVspoof 2021 restored after 2019 discarded it, and it sets the lower end of the normalized range.
+4. **Common pitfall**: Turning the minus sign in $C_1$ into a plus sign; dropping $C_0$ from the denominator (which would misreport a perfect CM as `0.0` and the range as $[0,1]$); or assuming `min-tDCF` always occurs at the symmetric EER threshold.
 
 </details>
 
@@ -814,11 +820,12 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
 1. **Hand-calculated `min-tDCF` weights**:
+   - $C_0 = 0.9405 \times 1.0 \times 0.05 + 0.0095 \times 10.0 \times 0.01 = 0.047025 + 0.000950 = \mathbf{0.047975}$ (6-decimal script readout `0.047975`); denominator $C_0 + \min(C_1, C_2) = \mathbf{0.147975}$.
    - $C_1 = 0.9405 \times 1.0 \times 0.95 - 0.0095 \times 10.0 \times 0.01 = 0.893475 - 0.000950 = \mathbf{0.892525}$ (5-decimal script readout `0.89252`).
    - $C_2 = 0.05 \times 10.0 \times 0.20 = \mathbf{0.10000}$.
 2. **Detector comparison (zero-GPU)**:
-   - Legacy vocoder detector: EER **`21.333%`**, $\mathrm{min\text{-}tDCF} = \mathbf{0.7026}$ (fails tandem defense).
-   - `CodecFake+` hardened detector: EER **`0.667%`**, $\mathrm{min\text{-}tDCF} = \mathbf{0.0133}$; ideal detector hits exact **`0.0`**.
+   - Legacy vocoder detector: EER **`21.333%`**, $\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$ (fails tandem defense, only $0.20$ below the useless bound of $1.0$).
+   - `CodecFake+` hardened detector: EER **`0.667%`**, $\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$; the ideal detector lands exactly on the ASV floor $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.32421}$.
 
 - **Physical takeaway**: Production anti-spoofing models must train across modern neural-codec resynthesis proxies and calibrate operating points to business `min-tDCF` costs.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-04`).

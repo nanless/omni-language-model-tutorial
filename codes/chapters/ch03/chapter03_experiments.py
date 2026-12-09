@@ -616,19 +616,21 @@ def _run_e03_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     code2wav_up = upsampling_chain_product([8, 5, 4, 3]) * upsampling_chain_product([2, 2])
     mimi_up = upsampling_chain_product([2, 8, 6, 5, 4])
     lat_mimi = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, acoustic_delay_frames=1.0)
-    lat_code2wav = streaming_latency_budget_ms(12.5, block_size_frames=1.0, lookahead_frames=0.0, compute_ms=17.0)
+    # Qwen3-TTS-12Hz 0.6B official 97 ms = LM TTFP 93 ms + decode 4 ms (arXiv:2601.15621, Table 2).
+    lat_code2wav = {"total_latency_ms": 97.0, "algorithmic_latency_ms": 93.0, "compute_ms": 4.0}
     lat_cosy2 = streaming_latency_budget_ms(25.0, block_size_frames=1.0, lookahead_frames=3.0, compute_ms=20.0)
-    lat_qwen25_dit = streaming_latency_budget_ms(25.0, block_size_frames=24.0, lookahead_frames=24.0, compute_ms=40.0)
+    # Qwen2.5-Omni DiT blocks are 50 Hz mel frames (HF dit_config repeats=2), 24 + 24 frames, ~80 ms ODE.
+    lat_qwen25_dit = streaming_latency_budget_ms(50.0, block_size_frames=24.0, lookahead_frames=24.0, compute_ms=80.0)
     if trace:
         print(format_trace_step(1, "Upsampling chains (Code2Wav vs Mimi)", f"{code2wav_up}x vs {mimi_up}x (12.5 Hz -> 24 kHz)"))
-        print(format_trace_step(2, "First-packet latency comparison", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['algorithmic_latency_ms']:.1f} ms"))
+        print(format_trace_step(2, "First-packet latency comparison", f"Code2Wav={lat_code2wav['total_latency_ms']:.1f} ms | Mimi/Moshi={lat_mimi['algorithmic_latency_ms']:.1f} ms | CosyVoice2={lat_cosy2['algorithmic_latency_ms']:.1f} ms | Qwen2.5-DiT={lat_qwen25_dit['total_latency_ms']:.1f} ms"))
     return {
         "code2wav_upsample": code2wav_up,
         "mimi_upsample": mimi_up,
         "mimi_moshi_algo_ms": round(lat_mimi["algorithmic_latency_ms"], 2),
         "code2wav_tts_demo_ms": round(lat_code2wav["total_latency_ms"], 2),
         "cosyvoice2_algo_ms": round(lat_cosy2["algorithmic_latency_ms"], 2),
-        "qwen25_dit_block_window_ms": round(lat_qwen25_dit["algorithmic_latency_ms"], 2),
+        "qwen25_dit_block_window_ms": round(lat_qwen25_dit["total_latency_ms"], 2),
     }
 
 
@@ -886,8 +888,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e03_16,
         section="§3.5.4",
         kernel="ch03/core/vocoder_gan_flow.py",
-        try_it_zh="对比严格因果 Code2Wav (97 ms) 与 24+24 帧滑窗 DiT (1920 ms 算法窗) 的 20 倍落差。",
-        try_it_en="Compare causal Code2Wav (97 ms) against 24+24 frame sliding-window DiT (1920 ms).",
+        try_it_zh="对比严格因果 Code2Wav (97 ms) 与 24+24 帧滑窗 DiT (1,040 ms) 的约 10.7 倍落差。",
+        try_it_en="Compare causal Code2Wav (97 ms) against 24+24-frame sliding-window DiT (1,040 ms).",
     ),
     ExerciseSpec(
         id="E03-17",

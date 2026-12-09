@@ -144,7 +144,7 @@ In `E08-07`, analytic gradients of Eq. (8-9) match central finite differences to
 Read **Figure 40** in three steps to pair OT-CFM inference speed with REPA training speed:
 
 1. **Left panel (a) — inference speedup via straight paths**: Traveling from prior noise $\mathbf{x}_0 = (-2, -1.5)$ to target acoustic latent $\mathbf{x}_1 = (2, 1.5)$, green **OT-CFM** follows constant velocity and hits the star exactly in 4 Euler steps; by contrast, curved diffusion (navy dashed) drifts wildly off-manifold up to $z_2 \approx 2.5$ under 4-step Euler (red-cross dotted line).
-2. **Right panel (b) — `4.8×` training speedup via REPA**: Reaching target quality `CLAP-FAD = 2.5` requires **`288k`** steps for a pure flow-matching DiT (red dashed), whereas **DiT + REPA** aligned to frozen MERT/ATST teachers (solid green) hits the same threshold in **`60k`** steps (**`4.8×`** faster) and settles at a much lower final distance (lower-left is better).
+2. **Right panel (b) — illustrative REPA training speedup**: Panel (b) is a **pedagogical schematic (parameterized assumptions of this book, not measured)**—both exponential-decay curves are hand-set in the plotting script, and the axis itself is labeled *"Illustrative Convergence"*. Under that schematic, reaching target quality `CLAP-FAD = 2.5` takes **`288k`** steps for a pure flow-matching DiT (red dashed) versus **`60k`** steps for **DiT + REPA** aligned to frozen MERT/ATST teachers (solid green)—a schematic **`4.8×`** speedup—and settles at a lower final distance (lower-left is better). These step counts and the multiplier illustrate a relative trend only; **they are not empirical training measurements**.
 3. **Dual-engine takeaway**: OT-CFM slashes **inference sampling steps**, while REPA slashes **pretraining optimization steps**—together defining the modern 1D audio DiT recipe.
 
 <a name="sec-8-1-4"></a>
@@ -567,9 +567,9 @@ A shared MLP maps flow time $\tau \in [0, 1]$ to global modulation parameters co
 
 $$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1,\mathbf{c}}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_\ell(\mathbf{h}^{(\ell)}),\; \mathbf{f}_{\mathrm{AED}}\bigr) \tag{8-18}$$
 
-#### 4. Inference Pipeline: 16-Step Midpoint ODE, CFG, and $k=8$ Perceptual Reranking (SAJ)
+#### 4. Inference Pipeline: CFG-Free 16-Step Midpoint ODE and $k=8$ Perceptual Reranking (SAJ)
 
-At inference, SAM Audio samples $k = 8$ Gaussian seeds $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ in parallel, integrating each with **$N = 16$ Midpoint ODE steps** plus CFG ($64$ DiT passes per candidate at $w_{\mathrm{cfg}} = 3.0$; `E08-13`), splitting $(\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)})$ and decoding to $48\ \mathrm{kHz}$ dual waveforms.
+At inference, SAM Audio samples $k = 8$ Gaussian seeds $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ in parallel, integrating each with **$N = 16$ Midpoint ODE steps** and, per §6.1 of the primary paper, **no classifier-free guidance**—the authors report that CFG yielded no improvement in their setting. Each candidate therefore costs only $16 \times 2 = 32$ DiT passes (`E08-13`), splitting $(\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)})$ and decoding to $48\ \mathrm{kHz}$ dual waveforms.
 
 It then applies **test-time compute scaling (Best-of-$k$ reranking)**: frozen **CLAP** (or ImageBind for visual prompts) paired with reference-free **SAM-Audio-Judge (SAJ)** scores all $k = 8$ candidates and outputs the highest-ranked separation.
 
@@ -613,7 +613,7 @@ In `E08-16`, well-calibrated CLAP + SAJ grows real separation gain monotonically
 
 Read **Figure 44** in three steps to connect dual-stem conservation, the `Best-of-8` default, and the 4-track audition table right below:
 
-1. **Left panel (a) — dual-axis comparison across three separation paradigms**: Green bars read target SI-SDR (left axis, higher is better), while hatched orange bars read mixture energy-conservation residual (right axis, lower is better). Discriminative T-F masking (`AudioSep baseline`) holds `0.0%` residual yet stalls at **`4.1 dB`** SI-SDR under dense overlap; 1-Track Flow lifts SI-SDR to **`17.0 dB`** but balloons conservation error to **`24.4%`** (hallucinating energy); **2-Track Flow (`SAM Audio [tgt||res]`)** delivers **`25.0 dB`** SI-SDR alongside a low **`5.0%`** residual (zeroed by Eq. 8-21).
+1. **Left panel (a) — dual-axis comparison across three separation paradigms (toy comparison on synthetic mixtures, not paper SI-SDR)**: Green bars read target-stem SI-SDR (left axis, higher is better), while hatched orange bars read mixture energy-conservation residual (right axis, lower is better). Every number here is a **value from this book's toy experiment** on a synthetic mixture (440/880 Hz target chord + 620 Hz residual), not a paper-reported score; the SAM Audio paper likewise adopts the finding that reference-based metrics such as SDR/SI-SDR/SAR are disconnected from human perception and switches to a reference-free judge, so this SI-SDR comparison is not paper-level evidence. Under this toy setting, discriminative T-F masking (a stand-in for the `AudioSep baseline`) holds `0.0%` residual yet reaches only **`4.1 dB`** SI-SDR (this book's value); single-stem flow matching lifts SI-SDR to **`17.0 dB`** (this book's value) but balloons conservation error to **`24.4%`** (hallucinating energy); **dual-stem joint flow matching (`SAM Audio [tgt||res]`)** attains **`25.0 dB`** (this book's value) alongside a low **`5.0%`** residual (zeroed by Eq. 8-21).
 2. **Right panel (b) — pinpoint the `Best-of-8` cost-efficiency knee**: Scaling 16-step Midpoint ODE draws $k = 1 \to 2 \to 4 \to 8 \to 16$ exhibits Eq. (8-22)'s logarithmic diminishing returns—moving from $k=1$ to **`k = 8`** gains **`+2.52 dB`** (mirroring `E08-16`'s `+2.90 dB` sub-linear curve), whereas doubling compute again to $k = 16$ adds only **`+0.61 dB`**, explaining SAM Audio's default `k = 8`.
 3. **Verify by ear on the four tracks below**: Audition the clean chord target and crisp snare residual, hear how linear mixing masks sustained tails (`+3.47 dB`), then play the blind dual-stem separation (`SI-SDRi +12.33 dB`, `0.36%` bleed, `0.0` conservation error).
 
@@ -635,7 +635,7 @@ Read **Figure 44** in three steps to connect dual-stem conservation, the `Best-o
 
 ### 8.4.4 Failure Boundary
 
-> **Failure Boundary**: Generative dual-stem separation combining 16-step Midpoint ODE, CFG, and $k=8$ reranking (Meta SAM Audio, gated SAM License `L13`) consumes $8 \times 64 = 512$ DiT passes—an **offline studio post-production architecture**, unsuitable for $<50\ \mathrm{ms}$ live call denoising (covered in [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2)). Furthermore, when reference-free judges (CLAP / SAJ) lose calibration on niche instruments or dense reverb ($\rho \to 0$), scaling $k$ wastes compute and amplifies biased picks.
+> **Failure Boundary**: Generative dual-stem separation combining a CFG-free 16-step Midpoint ODE and $k=8$ reranking (Meta SAM Audio, gated SAM License `L13`) consumes $8 \times 32 = 256$ DiT passes—an **offline studio post-production architecture**, unsuitable for $<50\ \mathrm{ms}$ live call denoising (covered in [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2)). Furthermore, when reference-free judges (CLAP / SAJ) lose calibration on niche instruments or dense reverb ($\rho \to 0$), scaling $k$ wastes compute and amplifies biased picks.
 
 ---
 
@@ -654,7 +654,7 @@ Review this quick-reference ledger of falsifiable failure boundaries across Chap
 | **OT-CFM + AdaLN-Zero + Dual-CFG** | $10\text{–}25$ step NAR full-band SFX & music generation | Pushing $w_{\mathrm{cfg}} > 7$ drives latents off manifold into VAE clipping; $>3$ precisely timed overlapping events trigger omissions or swaps | Lock $w_{\mathrm{cfg}} \in [2.5, 5.0]$ sweet spot; add ThinkSound CoT scripts or explicit timestamps, and audit `L17/L19` licenses |
 | **Open-Loop AR Full-Song LM** | Short-to-medium clips needing sharp lyric articulation | Without periodic anchors, timing drift diverges via Eq. (8-11), causing tempo wander and tonal drift past 3 minutes | Switch to symbolic-planned MoT or hybrid LM+DiT (YuE2 / ACE-Step 1.5 / DiffRhythm 2 / StepAudio 3 Music); watch `L20` SongBloom relicense |
 | **Low-Rate Music MLLMs & V2A/JAVG** | Moderate-tempo music QA & clean single-shot AV sync | $12.5\ \mathrm{Hz}$ encoders suffer $\ge 37\%$ collision collapse on fast 32nd notes; anti-physics prompts yield to visual priors | Pair symbolic scores or higher-rate front-ends; combine 25 FPS Synchformer + REPA + Scaled RoPE + Audio Sink, and audit `L10/L18` |
-| **Generative Dual-Stem Separation (SAM Audio)** | Offline studio multimodal separation & editing | $k=8$ with 16-step Midpoint costs 512 NFE (non-streaming); generative phase shifts invalidate raw SI-SDR and uncalibrated judges ($\rho\approx 0$) collapse reranking | Use [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2) causal/generative SE for live calls; add Eq. (8-21) hard conservation & SAJ panels |
+| **Generative Dual-Stem Separation (SAM Audio)** | Offline studio multimodal separation & editing | $k=8$ with a CFG-free 16-step Midpoint solver costs 256 NFE (non-streaming); generative phase shifts invalidate raw SI-SDR and uncalibrated judges ($\rho\approx 0$) collapse reranking | Use [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2) causal/generative SE for live calls; add Eq. (8-21) hard conservation & SAJ panels |
 
 <a name="sec-8-5-2"></a>
 
@@ -672,7 +672,7 @@ All 16 exercises keep stable IDs (preserving cross-chapter anchors) and follow a
 | Progressive Tier | Recommended IDs | Format & Effort | Core Learning Goals & Linked Sections |
 |---|---|---|---|
 | **Tier 1: Warm-Up & Intuition** | `E08-02`, `E08-05`, `E08-09`, `E08-12`, `E08-15` | `[Warm-up · 5 min Pencil]` | Low-SNR $v$-prediction & Dual-CFG (§8.1), note frame collapse (§8.2), closed-form FAD/CLAP (§8.3), SAM Audio 464d puzzle (§8.4) |
-| **Tier 2: Core Derivations** | `E08-04`, `E08-08`, `E08-10`, `E08-13` | `[Core · Derivation]` | Timing conditioning (§8.1), song budgets & beat drift (§8.2), ITU-R AV cross-correlation (§8.3), DAC-VAE & 64 NFE (§8.4) |
+| **Tier 2: Core Derivations** | `E08-04`, `E08-08`, `E08-10`, `E08-13` | `[Core · Derivation]` | Timing conditioning (§8.1), song budgets & beat drift (§8.2), ITU-R AV cross-correlation (§8.3), DAC-VAE & 32 NFE (§8.4) |
 | **Tier 3: Zero-GPU Lab Exploration** | `E08-01`, `E08-03`, `E08-06`, `E08-07` | `[Lab · Zero-GPU]` | AdaLN-Zero identity Jacobian, OT-CFM curvature & Midpoint ODE, masked ODE repainting, REPA spherical gradients (§8.1) |
 | **Tier 4 ★: Frontier AV & Separation** | `E08-11`, `E08-14`, `E08-16` | `[Challenge ★ · Lab]` | Cross-rate Scaled RoPE & Audio Sink (§8.3), SI-SDR invariance & conservation projection, Best-of-$k$ reranking (§8.4) |
 
@@ -900,7 +900,7 @@ Negative cosine loss depends only on the angle between $\mathbf{p}_t$ and $\math
 
 **Step 2 · Zero-GPU Check** (verified via `E08-07`): Entry `(2, 5)` analytic gradient matches central finite differences to **`1.14×10^-11`**, and 60 optimization steps lift 24-frame mean cosine alignment monotonically from **`0.0420`** to **`0.5843`**.
 
-- **Engineering takeaway**: Injecting frozen MERT/ATST semantics into intermediate layers yields Figure 40(b)'s **`4.8×`** convergence speedup at negligible training cost.
+- **Engineering takeaway**: Injecting frozen MERT/ATST semantics into intermediate layers produces the convergence-acceleration trend sketched in Figure 40(b)'s schematic (that figure is a pedagogical illustration, not a measurement).
 
 </details>
 
@@ -1080,15 +1080,15 @@ All eight variances are exact squares: $\sqrt{(1.0, 0.64, 0.25, 0.16)} = (1.0, 0
 
 Audit Meta SAM Audio's acoustic latent specs: $48\ \mathrm{kHz}$ audio, $25\ \mathrm{Hz}$ latent rate, and $128$ channels per stem (target + residual).
 
-1. **Pencil audit**: Compute DAC-VAE compression ratio, frame duration (ms), $1.0\ \mathrm{s}$ dual-stem tensor shape, single-candidate NFE for 16-step Midpoint ODE with CFG (2 evaluations per substep), and total NFE with default `Best-of-8` reranking.
-2. **Zero-GPU verification**: Run the script to compare 4-step Euler (no CFG) vs. 16-step Midpoint (no CFG) latent RMSE.
+1. **Pencil audit**: Compute DAC-VAE compression ratio, frame duration (ms), $1.0\ \mathrm{s}$ dual-stem tensor shape, single-candidate NFE for a CFG-free 16-step Midpoint ODE (2 evaluations per substep), and total NFE with default `Best-of-8` reranking.
+2. **Zero-GPU verification**: Run the script to compare 4-step Euler vs. 16-step Midpoint (both without CFG) latent RMSE.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
-Compression ratio equals sample rate divided by latent rate; Midpoint ODE evaluates both start and midpoint slopes (2 substeps/step), and CFG doubles each substep (conditional + unconditional), giving single-candidate NFE $= \text{steps} \times 2 \times 2$.
+Compression ratio equals sample rate divided by latent rate; Midpoint ODE evaluates both start and midpoint slopes (2 substeps/step), and SAM Audio inference uses no CFG, so single-candidate NFE $= \text{steps} \times 2$.
 
-**Common pitfall**: Computing `16 × 2 = 32 NFE` for 16-step CFG Midpoint by forgetting the 2× substep factor of 2nd-order Midpoint integration.
+**Common pitfall**: Computing `16 NFE` for a 16-step Midpoint solver by forgetting the 2× substep factor of second-order Midpoint integration—or re-adding the obsolete CFG `×2`.
 
 </details>
 
@@ -1099,11 +1099,11 @@ Compression ratio equals sample rate divided by latent rate; Midpoint ODE evalua
 
 - Compression ratio: $48{,}000 / 25 = \mathbf{1{,}920\times}$; frame duration: $1{,}000 / 25 = \mathbf{40.0\ \mathrm{ms}}$;
 - $1.0\ \mathrm{s}$ covers 25 frames, stacking two `[25, 128]` stems into shape **`(25, 256)`** (`0.0` unpack error);
-- One 16-step Midpoint + CFG draw takes $16 \times 2 \times 2 = \mathbf{64\ \mathrm{NFE}}$; default `k = 8` reranking totals $8 \times 64 = \mathbf{512\ \mathrm{NFE}}$.
+- One 16-step Midpoint draw takes $16 \times 2 = \mathbf{32\ \mathrm{NFE}}$ (no CFG); default `k = 8` reranking totals $8 \times 32 = \mathbf{256\ \mathrm{NFE}}$.
 
 **Step 2 · Zero-GPU Accuracy Check** (verified via `E08-13`): 4-step Euler yields latent RMSE **`0.021608`**, whereas 16-step Midpoint slashes RMSE **`37.8×`** down to **`0.000571`**.
 
-- **Engineering takeaway**: A 512-NFE budget positions SAM Audio for offline studio mastering; real-time call denoising belongs to Chapter 14 §14.2's causal architectures.
+- **Engineering takeaway**: A 256-NFE budget positions SAM Audio for offline studio mastering; real-time call denoising belongs to Chapter 14 §14.2's causal architectures.
 
 </details>
 
@@ -1185,7 +1185,7 @@ Across $60$ Monte Carlo trials (seed `816`), candidate quality follows $Q \sim \
 
 Plugging $\rho = 0$ into Eq. (8-22) $\Delta Q_{\mathrm{Bo}k} \approx \rho\,\sigma_Q\,\mathbb{E}[\max_{1\le j \le k} Z_j]$ zeroes expected gain immediately. Meanwhile, Gaussian order statistics scale only as $\sqrt{2\ln k}$ while inference compute doubles linearly with $k$!
 
-**Common pitfall**: Expecting linear quality gains from doubling $k$ indefinitely—past `k = 8`, doubling compute (`512 → 1024 NFE`) typically returns under `0.6 dB`.
+**Common pitfall**: Expecting linear quality gains from doubling $k$ indefinitely—past `k = 8`, doubling compute (`256 → 512 NFE`) typically returns under `0.6 dB`.
 
 </details>
 
@@ -1203,7 +1203,7 @@ Plugging $\rho = 0$ into Eq. (8-22) $\Delta Q_{\mathrm{Bo}k} \approx \rho\,\sigm
 | $4$ | $+2.064\ \mathrm{dB}$ | Slower marginal increment (`+0.605 dB`) |
 | $8$ | $+2.902\ \mathrm{dB}$ | Approaching logarithmic knee (echoes Figure 44(b) `Best-of-8`) |
 
-At $k = 8$ (`512 NFE`), the uncorrelated judge ($\rho = 0$) collapses to **`+0.291 dB`** of random fluctuation.
+At $k = 8$ (`256 NFE`), the uncorrelated judge ($\rho = 0$) collapses to **`+0.291 dB`** of random fluctuation.
 
 - **Parameter exploration**: Raise `saj_s` noise std in code from `0.06` to `0.80` to simulate an out-of-domain judge and watch `Best-of-8` gains evaporate.
 

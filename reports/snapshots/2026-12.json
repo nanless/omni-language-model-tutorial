@@ -668,12 +668,12 @@
           "open": true,
           "params": "0.5B-1.5B",
           "en_wer_pct": 1.45,
-          "en_sim_o": 0.72,
+          "en_sim_o": 0.695,
           "zh_cer_pct": 0.71,
-          "zh_sim_o": 0.781,
-          "hard_cer_pct": 5.83,
-          "hard_sim_o": 0.758,
-          "note": "Apache-2.0; VoxCPM repo 1.5B harness: EN 2.22% / ZH 1.12%"
+          "zh_sim_o": 0.775,
+          "hard_cer_pct": 5.66,
+          "hard_sim_o": 0.75,
+          "note": "Apache-2.0; arXiv:2505.17589 Tab. 4 (1.5B RL; hard SIM-o 0.750); VoxCPM 1.5B harness re-eval is a separate scope"
         },
         {
           "model": "CosyVoice 2",
@@ -927,7 +927,7 @@
           "overall_pct": 65.17,
           "emotions_pct": 88.84,
           "paralinguistics_pct": 82.14,
-          "questions_pct": 47.85,
+          "questions_pct": 56.96,
           "syntactic_pct": null
         },
         {
@@ -957,11 +957,11 @@
         },
         {
           "model": "ElevenLabs Multilingual v2 (Brian/Bella)",
-          "overall_pct": 35.53,
+          "overall_pct": 33.89,
           "emotions_pct": 30.35,
-          "paralinguistics_pct": 35.53,
+          "paralinguistics_pct": 45.53,
           "questions_pct": 39.46,
-          "syntactic_pct": 14.48
+          "syntactic_pct": 35.53
         },
         {
           "model": "Sesame CSM-1B",
@@ -1476,10 +1476,10 @@
           "mmau_split": "Step-R1.5 Tab.1",
           "mmau_pro_pct": null,
           "mmar_pct": null,
-          "mmsu_pct": 98.3,
+          "mmsu_pct": 79.03,
           "voicebench": null,
-          "bba_s2t_pct": null,
-          "note": "arXiv:2604.25719; 8-bench avg 77.97, Audio MultiChallenge 41.15%; Audio RLHF escaping RLVR trap; weights closed"
+          "bba_s2t_pct": 98.3,
+          "note": "arXiv:2604.25719 Tab. 1; 8-bench avg 77.97, Big Bench Audio (S2T) 98.30, MMSU 79.03, Audio MultiChallenge 41.15%; Audio RLHF escaping RLVR trap; weights closed"
         },
         {
           "model": "Fun-Audio-Chat-30B-A3B",

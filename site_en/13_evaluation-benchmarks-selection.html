@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1057,9 +1057,9 @@ $$</p>
 <tr>
 <td><strong>CosyVoice 3 (RL, 1.5B)</strong></td>
 <td>LLM+CFM+DiffRO</td>
-<td style="text-align: right;"><code>1.45</code> / <code>0.720</code></td>
-<td style="text-align: right;"><strong><code>0.71</code></strong> / <code>0.781</code></td>
-<td><strong><code>5.83</code></strong>; <strong>Apache-2.0</strong> (<code>2505.17589</code>)</td>
+<td style="text-align: right;"><code>1.45</code> / <code>0.695</code></td>
+<td style="text-align: right;"><strong><code>0.71</code></strong> / <code>0.775</code></td>
+<td><strong><code>5.66</code></strong>; <strong>Apache-2.0</strong> (<code>2505.17589</code>)</td>
 </tr>
 <tr>
 <td><strong>F5-TTS / Voxtral-4B-TTS</strong></td>
@@ -1172,7 +1172,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
-<td><code>2604.25719</code>; MMSU <strong><code>98.3</code></strong></td>
+<td><code>2604.25719</code>; MMSU <strong><code>79.03</code></strong>; Big Bench Audio <strong><code>98.30</code></strong></td>
 </tr>
 <tr>
 <td><strong>Fun-Audio-Chat-30B-A3B</strong> (Open MoE)</td>
@@ -1185,10 +1185,10 @@ $$</p>
 <tr>
 <td><strong>Qwen3-Omni-30B-A3B-Thinking</strong> (Open)</td>
 <td style="text-align: right;"><code>77.6</code> (<code>v05</code>)</td>
-<td style="text-align: right;"><code>62.9</code></td>
+<td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><strong><code>66.4</code></strong></td>
 <td style="text-align: right;"><strong><code>89.5</code></strong></td>
-<td><strong>Apache-2.0</strong> open omni anchor</td>
+<td><strong>Apache-2.0</strong> open omni anchor (MMAU-Pro reported for Instruct only; Thinking not reported)</td>
 </tr>
 <tr>
 <td><strong>Qwen2.5-Omni-7B</strong> (Open Baseline)</td>
@@ -1463,7 +1463,7 @@ $$</p>
 <p>Read <strong><a class="fig-ref" href="#fig-68">Figure 68</a></strong> in three steps—per-layer traffic lights on the left, ecosystem base rate on the right, then automated CI gates:</p>
 <ol>
 <li><strong>Panel <code>(a)</code> 4-layer blocking matrix across 10 open stacks</strong>: As the top legend states, <code>Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack</code>. The top 4 stacks (<code>Qwen3-Omni / Qwen2.5-7B</code>, <code>Gemma 4</code>, <code>PersonaPlex-7B</code>, <code>Pipecat + Smart-Turn v3</code>) pass all four layers. The bottom 6 show exact single-layer vetoes: <code>F5-TTS</code> fails L2+L3 (<code>Emilia</code>), <code>LiveKit Turn-Det (External)</code> fails <strong>L2 (<code>LK Only</code>)</strong>, <code>TEN-VAD (Commercial Edge)</code> fails L1 (<code>Non-OSI</code>) and L2 (<code>No Compete</code>), <code>LivePortrait</code> fails L4 (<code>InsFace</code>), and <code>LTX-2 (&gt;$10M Annual Rev)</code> fails <strong>L2 (<code>Rev Cap</code>)</strong>.</li>
-<li><strong>Panel <code>(b)</code> 247 pinned open-source audio repos</strong>: <code>Permissive</code> accounts for <code>181 (73.3%)</code> and <code>Weak Copyleft</code> <code>4 (1.6%)</code>, while <strong><code>Non-Commercial / NC</code> reaches <code>60 (24.3%)</code></strong> and <code>Strong Copyleft</code> <code>2 (0.8%)</code>—meaning roughly one quarter (<code>25.1%</code>) of pinned repos are blocked by default, and over half of NC repos carry MIT/Apache surface code (Tier 5 closed APIs are excluded from the 247 count).</li>
+<li><strong>Panel <code>(b)</code> 247 pinned open-source audio repos</strong>: <code>Permissive</code> accounts for <code>181 (73.3%)</code> and <code>Weak Copyleft</code> <code>4 (1.6%)</code>, while <strong><code>Non-Commercial / NC</code> reaches <code>60 (24.3%)</code></strong> and <code>Strong Copyleft</code> <code>2 (0.8%)</code>—i.e. <code>24.3%</code> NC blocking plus <code>0.8%</code> strong copyleft (GPL permits commercial use, but closed-source commercial deployment must comply with open-source terms), and over half of NC repos carry MIT/Apache surface code (Tier 5 closed APIs are excluded from the 247 count).</li>
 <li><strong>CI gate validation (<code>E13-10</code>, <code>E13-11</code>)</strong>: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline <code>Sortformer v1</code>, cleared upon upgrading to <code>v2/v2.1</code>); policy sweeps confirm <code>LTX-2</code> flips dynamically from <code>WARN</code> (USD 3M ARR) to <code>BLOCK</code> (&gt;USD 10M ARR).</li>
 </ol>
 <hr />
@@ -1590,7 +1590,7 @@ $$</p>
 <td><strong>C. Commercial Multilingual Dubbing TTS</strong> (<code>E13-13</code> S3)</td>
 <td>Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$</td>
 <td>Prunes NC <code>F5-TTS</code>/<code>Voxtral-4B-TTS</code>, <code>CosyVoice 2</code>; 48 kHz continuous candidate dominated in 3D</td>
-<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong> (<code>97 ms</code>) / <strong><code>CosyVoice 3</code></strong> (ZH <code>0.71%</code>, Hard <code>5.83%</code>)</td>
+<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong> (<code>97 ms</code>) / <strong><code>CosyVoice 3</code></strong> (ZH <code>0.71%</code>, Hard <code>5.66%</code>)</td>
 <td>Same-panel CMOS + <code>SIM-o</code> + exit MIT <strong><code>AudioSeal</code></strong> watermark</td>
 </tr>
 <tr>
@@ -2170,7 +2170,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_streaming-serving-edge.html">← Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

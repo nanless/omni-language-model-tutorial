@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -547,7 +547,7 @@ window.MathJax = {
 <li><strong><code>STOI ↑</code></strong>: Short-Time Objective Intelligibility ($[0, 1]$), measuring time-frequency envelope correlation against reference speech.</li>
 <li><strong><code>UTMOS ↑</code></strong>: Reference-free neural naturalness predictor ($1\sim 5$); a proxy metric only—<strong>never equivalent to human blind-listening MOS</strong>.</li>
 <li><strong><code>dWER ↓</code></strong>: Decoded Word Error Rate (%), measured by transcribing reconstructed audio with a frozen ASR model against ground truth.</li>
-<li><strong><code>WavLM SIM ↑</code></strong>: Cosine similarity ($[0, 1]$ or %) between reconstructed and reference speaker embeddings from speaker-verification WavLM.</li>
+<li><strong><code>WavLM SIM-o / SIM-r ↑</code></strong>: Cosine similarity ($[0, 1]$ or %) between speaker-verification WavLM embeddings. <code>SIM-o</code> compares against the original reference; <code>SIM-r</code> compares against the reference after re-synthesis by the same codec, which can turn codec coloration into apparent speaker similarity—use only <code>SIM-o</code> for cross-system comparisons (definitions and coloration-bias derivation in Chapter 13 §13.3.3).</li>
 </ul>
 </blockquote>
 <p>Keep two practical guardrails in mind throughout this chapter. High proxy scores can conceal localized electronic artifacts and must be verified with listening checks and out-of-domain probes. Likewise, chunked <code>streaming</code> is not synonymous with <code>strictly causal</code>, so first-packet latency must always split buffering, lookahead, and compute cleanly.</p>
@@ -872,7 +872,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>Production tokenizers from 2024–2026 split into four clear architectural schools:</p>
 <ol>
 <li><strong>School 1: Parallel Multi-Codebook Causal Streaming (Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer)</strong>.<ul>
-<li><strong>Qwen-TTS-Tokenizer-12Hz</strong> (<code>arXiv:2601.15621</code>, shared with Qwen3-Omni) expands Mimi to $12.5\ \mathrm{Hz} \times 16$-layer RVQ ($2.20\ \mathrm{kbps}$, 1 semantic + 15 acoustic), hitting LibriSpeech <code>PESQ-WB</code> <strong>$3.21$</strong>, <code>UTMOS</code> <strong>$4.16$</strong>, and <code>SIM</code> <strong>$0.95$</strong>. The backbone predicts <code>CB0</code>, a lightweight 5-layer <strong>MTP (Multi-Token Prediction sub-net, conceptually akin to Chapter 4's Moshi Depth Transformer)</strong> completes <code>CB1..15</code> within the frame, and causal Code2Wav decodes immediately (§3.5.2).</li>
+<li><strong>Qwen-TTS-Tokenizer-12Hz</strong> (<code>arXiv:2601.15621</code>, shared with Qwen3-Omni) expands Mimi to $12.5\ \mathrm{Hz} \times 16$-layer RVQ ($2.20\ \mathrm{kbps}$, 1 semantic + 15 acoustic), hitting LibriSpeech <code>PESQ-WB</code> <strong>$3.21$</strong>, <code>UTMOS</code> <strong>$4.16$</strong>, and <code>SIM-o</code> <strong>$0.95$</strong>. The original paper labels it only <code>SIM</code> without distinguishing <code>SIM-o</code>/<code>SIM-r</code>; we classify it as <code>SIM-o</code> because the reconstruction is compared against the original reference (§13.3.3). The backbone predicts <code>CB0</code>, a lightweight 5-layer <strong>MTP (Multi-Token Prediction sub-net, conceptually akin to Chapter 4's Moshi Depth Transformer)</strong> completes <code>CB1..15</code> within the frame, and causal Code2Wav decodes immediately (§3.5.2).</li>
 <li><strong>MOSS-Audio-Tokenizer</strong> (<code>arXiv:2602.10934</code>, Apache-2.0) drops CNNs completely for a 1.6B strictly causal homogeneous Transformer (CAT) at $12.5\ \mathrm{Hz}$, pushing $2.00\ \mathrm{kbps}$ (16-cb) <code>PESQ-WB</code> to <strong>$3.41$</strong>. Related multi-codebook designs include $16.67\ \mathrm{Hz}$ <strong>LongCat-Audio-Codec</strong> (<code>2510.15227</code>, MIT), $25\ \mathrm{Hz}$ unified speech/music/SFX <strong>Higgs Audio v2 Tokenizer</strong> (Community License, $2.00\ \mathrm{kbps}$, <code>PESQ</code> $3.11$), <strong>XY-Tokenizer</strong>, and <strong>FireRedTTS-2</strong>.</li>
 </ul>
 </li>
@@ -988,10 +988,10 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <h3 id="sec-3-4-2-2">3.4.2 Ultra-Low Fixed Rates and Streaming Designs: FocalCodec, ZipCodec, TaDiCodec, and U-Codec</h3>
 <p>Focus on two crisp pairs of anchors:</p>
 <ul>
-<li><strong>Ultra-low-rate streaming (FocalCodec-Stream &amp; ZipCodec)</strong>: <strong>FocalCodec</strong> (<code>2502.04465</code>, <code>2509.16195</code>) pairs focal modulation with $d = 13$ <strong>BSQ</strong> ($V = 8{,}192$) distilled from WavLM—hitting <strong>$162.5\ \mathrm{bps}$</strong> offline at $12.5\ \mathrm{Hz}$, while its causal streaming variant delivers $80\ \mathrm{ms}$ latency and $97.0\%$ speaker similarity at $0.80\ \mathrm{kbps}$. <strong>ZipCodec</strong> (<code>2609.11642</code>) reaches <strong>$6.25\ \mathrm{Hz}$</strong> ($0.80\ \mathrm{kbps}$, $160\ \mathrm{ms}$ causal latency) with <code>UTMOS</code> <strong>$3.89$</strong> and <code>dWER</code> <strong>$2.83\%$</strong>, running real-time single-stream on a consumer CPU.</li>
+<li><strong>Ultra-low-rate streaming (FocalCodec-Stream &amp; ZipCodec)</strong>: <strong>FocalCodec</strong> (<code>2502.04465</code>, <code>2509.16195</code>) pairs focal modulation with $d = 13$ <strong>BSQ</strong> ($V = 8{,}192$) distilled from WavLM—hitting <strong>$162.5\ \mathrm{bps}$</strong> offline at $12.5\ \mathrm{Hz}$, while its causal streaming variant delivers $80\ \mathrm{ms}$ latency and <code>SIM-o</code> <strong>$97.0\%$</strong> speaker similarity at $0.80\ \mathrm{kbps}$ (the original paper labels it only <code>Sim</code>). <strong>ZipCodec</strong> (<code>2609.11642</code>) reaches <strong>$6.25\ \mathrm{Hz}$</strong> ($0.80\ \mathrm{kbps}$, $160\ \mathrm{ms}$ causal latency) with <code>UTMOS</code> <strong>$3.89$</strong> and <code>dWER</code> <strong>$2.83\%$</strong>, running real-time single-stream on a consumer CPU.</li>
 <li><strong>Offline compression extremes (TaDiCodec &amp; U-Codec)</strong>: <strong>TaDiCodec</strong> (<code>2508.16790</code>) pairs text-aware diffusion with $d = 14$ BSQ at $6.25\ \mathrm{Hz}$ for <strong>$87.5\ \mathrm{bps}$</strong>; <strong>U-Codec</strong> (<code>2510.16718</code>) pushes fixed rates down to $5.0\ \mathrm{Hz}$ via factorized residual quantization.</li>
 </ul>
-<p>Because ultra-low-rate generative decoders intentionally relax sample-exact phase alignment to maximize naturalness, authors report <code>UTMOS</code>, <code>dWER</code>, and <code>WavLM SIM</code> on LibriSpeech <code>test-clean</code>:</p>
+<p>Because ultra-low-rate generative decoders intentionally relax sample-exact phase alignment to maximize naturalness, authors report <code>UTMOS</code>, <code>dWER</code>, and <code>WavLM SIM-o</code> on LibriSpeech <code>test-clean</code>:</p>
 <p><strong>Table 3-2: Slimmed Comparison of Ultra-Low-Bitrate and Streaming Generative Codecs on LibriSpeech <code>test-clean</code></strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec Variant / Streaming / Latency)"><table>
 <thead>
@@ -1001,7 +1001,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <th scope="col">Rate / Bitrate</th>
 <th scope="col">Quantizer Setup</th>
 <th scope="col" style="text-align: right;">UTMOS $\uparrow$</th>
-<th scope="col">dWER / SIM</th>
+<th scope="col">dWER / SIM-o</th>
 </tr>
 </thead>
 <tbody>
@@ -1047,6 +1047,9 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p>Note: The <code>SIM-o</code> column is measured against the original reference audio; the cited papers report only <code>SIM</code>/<code>Sim</code> without distinguishing <code>SIM-o</code> from <code>SIM-r</code>.</p>
+</blockquote>
 <h3 id="sec-3-4-3">3.4.3 Variable Frame Rate (VFR), the RDPP Quadrilemma, and Acoustic BPE</h3>
 <p><strong>An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE</strong>: Take 8 consecutive acoustic tokens <code>[a, a, a, a, b, c, c, d]</code>. A fixed grid consumes 8 slots. <strong>Variable Frame Rate (VFR)</strong> merges steady runs into <code>[a×4, b×1, c×2, d×1]</code> (4 units, $2\times$ shorter), while <strong>Acoustic BPE</strong> merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the encoder emits the first <code>a</code>, <strong>it must wait until frame 5 (<code>b</code>) arrives to know whether the run was four <code>a</code>s or five <code>a</code>s</strong>—injecting variable lookahead jitter proportional to vowel length!</p>
 <p>Non-uniform compression therefore shines mostly in offline long-context audio and high-throughput synthesis:</p>
@@ -1162,8 +1165,8 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures_en/fig19_ch03_causal_vs_dit_latency.png" title="Open full-size figure"><img alt="Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification" src="../figures_en/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>Figure 19: First-packet latency breakdown comparing causal direct decoding vs. sliding-window DiT, plus NFE and CFG compute amplification</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-19">Figure 19</a></strong> (paired with <code>E03-16</code>):</p>
 <ol>
-<li><strong>Check the <code>200 ms</code> blue conversational threshold in panel (a)</strong>: <code>Qwen3-TTS-12Hz Code2Wav</code> (80 ms buffer + 17 ms compute = <strong><code>97 ms</code></strong>), <code>CosyVoice 2 Chunk OT-CFM</code> (<code>≈150 ms</code>; $160\ \mathrm{ms}$ with 3-token lookahead), and <code>Mimi + Moshi</code> ($160\ \mathrm{ms}$ algorithmic / $200\ \mathrm{ms}$ measured) all meet or sit right at the 200 ms line.</li>
-<li><strong>Distinguish Qwen2.5-Omni sliding-window DiT's two clocks</strong>: Its first window waits for <code>24</code> current frames + <code>24</code> lookahead frames (48 total). Panel (a) uses the DiT's internal <strong>$50\ \mathrm{Hz}$</strong> acoustic clock ($48 \times 20 = 960\ \mathrm{ms}$ + ~$80\ \mathrm{ms}$ ODE $\approx \mathbf{1{,}040\ \mathrm{ms}}$); on the Talker's <strong>$25\ \mathrm{Hz}$</strong> coarse token clock (<code>E03-16</code>), 48 tokens reach <strong><code>1,920 ms</code></strong>. Either way, large lookahead blocks push onset into the second range.</li>
+<li><strong>Check the <code>200 ms</code> blue conversational threshold in panel (a)</strong>: <code>Qwen3-TTS-12Hz Code2Wav</code> reaches <strong><code>97 ms</code></strong> as LM TTFP <code>93 ms</code> plus decode <code>4 ms</code> (0.6B measured; <code>101 ms</code> for 1.7B); <code>CosyVoice 2 Chunk OT-CFM</code> (<code>≈150 ms</code>; $160\ \mathrm{ms}$ with 3-token lookahead) and <code>Mimi + Moshi</code> ($160\ \mathrm{ms}$ algorithmic / $200\ \mathrm{ms}$ measured) all meet or sit right at the 200 ms line. The sole authority for latency decomposition is Chapter 12; this section reports only this model's measured value.</li>
+<li><strong>Check Qwen2.5-Omni sliding-window DiT's clock</strong>: Its first window waits for <code>24</code> current frames + <code>24</code> lookahead frames (48 frames total). In the HF DiT implementation, <code>repeats=2</code> expands the upstream $25\ \mathrm{Hz}$ Talker tokens into <strong>$50\ \mathrm{Hz}$</strong> mel frames (two frames per token), while <code>block_size</code> uses the config default of 24 and counts this 48-frame window. On the $50\ \mathrm{Hz}$ acoustic clock, $48 \times 20 = 960\ \mathrm{ms}$ of buffering plus ~$80\ \mathrm{ms}$ of ODE compute gives <strong><code>1,040 ms</code></strong>; there is no second $25\ \mathrm{Hz}$ clock. Large lookahead blocks still push onset into the second range.</li>
 <li><strong>Compare compute slopes in panel (b)</strong>: Bottom green dash-dot single-step causal conv (Code2Wav / Mimi) stays constant at <strong><code>1×</code></strong> regardless of NFE, whereas CFG sliding DiT (red solid) climbs linearly—reaching roughly <strong><code>17×</code></strong> compute at the default 10-step Euler line (~$9\times$ even without CFG).</li>
 </ol>
 <hr />
@@ -1590,21 +1593,21 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 </details>
 <p><a id="e03-16"></a></p>
 <h4 id="e03-16-heading">E03-16: Streaming Vocoder Upsampling Chains and First-Packet Latency Budgets</h4>
-<p><strong>Problem</strong> (hand math + check): Using <a class="eq-ref" href="#eq-3-29">Eq. (3-29)</a>: (1) verify that Code2Wav's chain <code>(8,5,4,3)</code> $\times$ <code>(2,2)</code> and Mimi's <code>(2,8,6,5,4)</code> both map $12.5\ \mathrm{Hz}$ to $24\ \mathrm{kHz}$.</p>
-<p>(2) Compute algorithmic or total first-packet latencies for Mimi+Moshi ($12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$), Code2Wav ($12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, L_{\mathrm{compute}}=17\ \mathrm{ms}$),</p>
-<p>CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen2.5-Omni sliding-window DiT ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24$).</p>
+<p><strong>Problem</strong> (hand math + check): Using <a class="eq-ref" href="#eq-3-29">Eq. (3-29)</a> and Qwen3-TTS's official measurements: (1) verify that Code2Wav's chain <code>(8,5,4,3)</code> $\times$ <code>(2,2)</code> and Mimi's <code>(2,8,6,5,4)</code> both map $12.5\ \mathrm{Hz}$ to $24\ \mathrm{kHz}$.</p>
+<p>(2) Compute algorithmic or total first-packet latencies for Mimi+Moshi ($12.5\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=0, \Delta_{\mathrm{ac}}=1$); for Code2Wav use the official 0.6B measurement of $97\ \mathrm{ms}$ (LM TTFP $93\ \mathrm{ms}$ + decode $4\ \mathrm{ms}$; $101\ \mathrm{ms}$ for 1.7B);</p>
+<p>CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen2.5-Omni sliding-window DiT ($50\ \mathrm{Hz}$ mel frames, $B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24, L_{\mathrm{compute}}\approx 80\ \mathrm{ms}$).</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 <ol>
-<li>Convert rates to frame periods first: $12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$, $25\ \mathrm{Hz} \to 40\ \mathrm{ms}$.</li>
-<li><strong>Common pitfall</strong>: This exercise uses the $25\ \mathrm{Hz}$ coarse token clock for Qwen2.5-Omni ($48 \times 40 = 1920\ \mathrm{ms}$), whereas <a class="fig-ref" href="#fig-19">Figure 19</a>(a) plots the DiT's internal $50\ \mathrm{Hz}$ clock ($48 \times 20 + 80 \approx 1040\ \mathrm{ms}$); both land in the second range.</li>
+<li>Convert rates to frame periods first: $12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$, $25\ \mathrm{Hz} \to 40\ \mathrm{ms}$, $50\ \mathrm{Hz} \to 20\ \mathrm{ms}$.</li>
+<li><strong>Common pitfall</strong>: Qwen2.5-Omni's DiT is clocked by internal $50\ \mathrm{Hz}$ mel frames ($48 \times 20 + 80 \approx 1040\ \mathrm{ms}$); <code>repeats=2</code> already expands each $25\ \mathrm{Hz}$ Talker token into two frames, so there is no second $25\ \mathrm{Hz}$ clock.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ul>
 <li><strong>(1) Upsampling product</strong>: Code2Wav $480 \times 4 = \mathbf{1{,}920}$ and Mimi $2\times 8\times 6\times 5\times 4 = \mathbf{1{,}920}$; both yield $12.5 \times 1{,}920 = 24\ \mathrm{kHz}$.</li>
-<li><strong>(2) Latency ledger</strong>: Code2Wav <strong><code>97.0 ms</code></strong>; Mimi+Moshi algorithmic <strong><code>160.0 ms</code></strong>; CosyVoice 2 algorithmic <strong><code>160.0 ms</code></strong>; Qwen2.5-Omni sliding DiT (25 Hz clock) <strong><code>1,920.0 ms</code></strong>.</li>
+<li><strong>(2) Latency ledger</strong>: Code2Wav (0.6B measured) <strong><code>97.0 ms</code></strong> (LM TTFP <code>93.0 ms</code> + decode <code>4.0 ms</code>; <code>101.0 ms</code> for 1.7B); Mimi+Moshi algorithmic <strong><code>160.0 ms</code></strong>; CosyVoice 2 algorithmic <strong><code>160.0 ms</code></strong>; Qwen2.5-Omni sliding DiT (50 Hz mel frames, including 80 ms ODE) <strong><code>1,040.0 ms</code></strong>.</li>
 <li><strong>Physical takeaway</strong>: Replacing block-windowed diffusion with single-step causal convolutions cuts streaming onset latency by over an order of magnitude.</li>
 </ul>
 </details>
@@ -1657,7 +1660,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

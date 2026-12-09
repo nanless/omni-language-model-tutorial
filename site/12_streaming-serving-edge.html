@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -655,7 +655,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 <a href="04_multistream-omni-architectures.html#sec-4-4-3">第 4 章 §4.4.3 的图 152</a> 形成完美闭环：以 <strong>3:1 混合注意力骨干</strong>（每 4 层用 3 层固定尺寸 $O(1)$ 状态的 Gated DeltaNet 替代全注意力，仅留 1 层标准 GQA）为例，60 分钟 12.5 Hz 语音流（45k token）的 KV 显存直接从 <code>5.76 GB</code> 砍至 <code>1.45 GB</code>（<strong>-75%</strong>），直接让单卡长对话的显存并发上限 $C_{\max}^{\mathrm{VRAM}}$ 翻 4 倍。</p>
+<p>如果对话长达 30～60 分钟，如何从架构根源打破上述 $O(B \cdot S_{\mathrm{think}})$ 的线性 KV 显存墙？这里与 <a href="04_multistream-omni-architectures.html#sec-4-4-3">第 4 章 §4.4.3 的图 152</a> 形成完美闭环：以 <strong>3:1 混合注意力骨干</strong>（每 4 层用 3 层固定尺寸 $O(1)$ 状态的 Gated DeltaNet 替代全注意力，仅留 1 层标准 GQA）为例，60 分钟 12.5 Hz 语音流（45k token）的 KV 显存直接从 <code>5.49 GiB</code> 砍至 <code>1.38 GiB</code>（<strong>-75%</strong>），直接让单卡长对话的显存并发上限 $C_{\max}^{\mathrm{VRAM}}$ 翻 4 倍。</p>
 <p>按照全局符号 <code>N4</code>（双系统上标 $^{\mathrm{think}}, ^{\mathrm{talk}}$）与 <code>N7</code>（严格二进制 <code>MiB</code>/<code>GiB</code>），服务 $B$ 路并发会话的总显存需求可精确展开为六项之和：</p>
 <p id="eq-12-4" class="equation-anchor">$$\begin{aligned}
 M_{\mathrm{total}} &= M_{\mathrm{weights}} + M_{\mathrm{KV}}^{\mathrm{think}} + M_{\mathrm{KV}}^{\mathrm{talk}} + M_{\mathrm{enc}} + M_{\mathrm{voc}} + M_{\mathrm{ovh}}, \\
@@ -921,7 +921,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>在分别进入三大子系统前，先按“顶栏看精度梯度 → 纵扫三条绿/红分界虚线 → 盯住底部红线 #4 放行法则”三步读 <strong><a class="fig-ref" href="#fig-126">图 126</a></strong>：</p>
 <ol>
 <li><strong>先看顶部精度梯度条</strong>：自左向右位宽从 <code>FP32 基准 → BF16/FP16 → FP8/INT8 → W4A8/6-bit → 全 W4A4/INT4</code> 依次压缩，越靠右省显存越多、量化台阶越粗。</li>
-<li><strong>再纵向对比三条红色警戒虚线的位置</strong>：子系统 1（Thinker LLM）在 <code>FP8/INT8/W4A16</code> 文本基本无损，但越过 <code>6-bit/4-bit</code> 会触发<strong>情感骤跌</strong>的词义盲点；子系统 2（音频编码器）只要把激活守在 8-bit（<code>BF16/W4A8/Dyn INT8</code>）即可保住高峰度 $\kappa$（即偶发极大能量尖峰）的声学动态范围，滑入 <code>W4A4</code> 则噪声 WER 飙升；子系统 3（Codec/声码器）悬崖最靠左，全 4-bit QAT 直接把 PESQ 从 <code>3.21</code> 砸到 <code>2.32</code>，必须把末两层与波形头锁死在 <code>FP32</code>（生产默认建议整块声码器保持 <code>FP16/FP32</code>）。</li>
+<li><strong>再纵向对比三条红色警戒虚线的位置</strong>：子系统 1（Thinker LLM）在 <code>FP8/INT8/W4A16</code> 文本基本无损，但降到 <code>6-bit</code> 就会触发<strong>情感显著下降</strong>的词义盲点；子系统 2（音频编码器）只要把激活守在 8-bit（<code>BF16/W4A8/Dyn INT8</code>）即可保住高峰度 $\kappa$（即偶发极大能量尖峰）的声学动态范围，滑入 <code>W4A4</code> 则噪声 WER 飙升；子系统 3（Codec/声码器）悬崖最靠左，全 4-bit QAT 直接把 PESQ 从 <code>3.21</code> 砸到 <code>2.32</code>，必须把末两层与波形头锁死在 <code>FP32</code>（生产默认建议整块声码器保持 <code>FP16/FP32</code>）。</li>
 <li><strong>记住底部放行准则</strong>：量化验收除了核查文本 WER，必须加测副语言情感、声调 $f_0$ 与 4–8 kHz 擦音三类探针。</li>
 </ol>
 <h3 id="sec-12-3-2">12.3.2 子系统一：LLM 骨干与词义盲点现象（<code>arXiv:2609.26823</code>）</h3>
@@ -939,35 +939,36 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </thead>
 <tbody>
 <tr>
-<td><strong>7-bit 精选分配</strong></td>
-<td><strong>+3.28</strong> <code>[2.08, 4.59]</code></td>
-<td>68.95%</td>
-<td><strong>-1.17 pp</strong> <code>[-2.73, 0.20]</code>（$p=0.2656$）</td>
-<td>优于均匀 7-bit（65.62%）</td>
+<td><strong>FP16 基线</strong></td>
+<td>0（参照）</td>
+<td>70.12%</td>
+<td>—</td>
+<td>全精度参照</td>
 </tr>
 <tr>
 <td><strong>6-bit 精选分配</strong></td>
-<td><strong>+2.36</strong> <code>[1.04, 3.62]</code></td>
+<td><strong>-0.13</strong> <code>[-0.41, 0.10]</code></td>
 <td>66.41%</td>
-<td><strong>-3.91 pp</strong> <code>[-6.05, -1.95]</code>（<strong>$p=0.0148$，显著</strong>）</td>
-<td>文本反升而情感已显著坍塌</td>
+<td><strong>-3.71 pp</strong> <code>[-6.05, -1.37]</code>（<strong>$p=0.0148$，显著</strong>）</td>
+<td>精选 66.41% 低于均匀 68.36% 与前块对照 68.16%，但两项同预算差区间均含 0</td>
 </tr>
 <tr>
-<td><strong>~4.08-bit 匹配预算</strong></td>
-<td>文本转写与翻译仍基本稳定</td>
-<td>严重退化</td>
-<td><strong>约 -10.0 pp</strong>（全部受测 4-bit 均出现）</td>
-<td>副语言与韵律连续子空间崩溃</td>
+<td><strong>7-bit 精选分配</strong></td>
+<td><strong>-0.05</strong> <code>[-0.33, 0.19]</code></td>
+<td>68.95%</td>
+<td><strong>-1.17 pp</strong> <code>[-2.73, 0.20]</code>（$p=0.2656$）</td>
+<td>精选 68.95% 低于前块对照 73.44% 与均匀 70.31%；只有与前块差 <code>[-6.45, -2.54]</code> 不含 0</td>
 </tr>
 </tbody>
 </table></div>
-<p>初学者往往对 6-bit 翻译反而上涨 <code>+2.36 chrF</code> 感到困惑：轻微量化噪声在离散词表解码上偶尔起到类似平滑正则化的效果，反而让文本指标略微好看，却把隐藏的声学塌方掩盖得严严实实。</p>
+<p>表中的“前块对照”指论文把 8-bit 优先分配给靠前模块的同预算控制组，“均匀”指按深度递归分配 8-bit 的 stratified-uniform 控制组；两者与精选分配的平均比特数差都小于 <code>0.0018 bit</code>。</p>
+<p>这里要特别避免把“6-bit 翻译区间含 0”误读成“量化让翻译变好”：6-bit 与 7-bit 的 FLEURS $\Delta\mathrm{chrF}$ 区间都跨过 0，单看文本分数既不能证明量化无损，也解释不了 RAVDESS 上 6-bit 的显著下降。论文的同一比特预算对照进一步显示，精选分配在 6-bit 与 7-bit 都不是观测准确率最高的一档；控制组的结果不能证明“精选模块位置最优”。</p>
 <p><strong>用二维坐标玩具例看懂词义盲点的几何本质</strong>：想象隐空间中每个语音样本由两个正交坐标组成——粗壮的横轴代表离散词义（$x_{\text{词义}} = \pm 2.40$），微弱的纵轴代表情绪语调（$x_{\text{情感}} = \pm 0.36$）。当低比特量化把步长放粗到 $\Delta = 0.50$（半步死区为 $[-0.25, +0.25]$）并叠加权重噪声后：</p>
 <ul>
 <li>横轴 $\pm 2.40$ 距分类超平面 $x=0$ 足有将近 5 个步长，符号 <strong>100% 不会翻转</strong>（词义准确率零跌落）；</li>
 <li>纵轴 $\pm 0.36$ 紧贴量化死区边缘，稍遇扰动就被拍扁到 <code>0</code> 甚至反号，情绪判别立刻崩塌。</li>
 </ul>
-<p>实验 <code>E12-08</code> 在 32 维隐空间完整复现了这一分叉：词义准确率在 6-bit 与 4-bit 下均维持 <code>100.0%</code>（降幅 <code>0.0 pp</code>），但情感准确率在 6-bit 下跌 <strong><code>-3.6 pp</code></strong>，到 4-bit 更是骤跌 <strong><code>-34.0 pp</code></strong>。因此按本书<strong>音频评测红线 #4</strong>，验收量化后的语音/全模态 LLM 时，除了核查 ASR WER 与翻译 chrF，必须加跑情感、讽刺语调与声调辨别探针。</p>
+<p>实验 <code>E12-08</code> 在 32 维隐空间复现了这一分叉：6-bit 下词义准确率维持 <code>100.0%</code>（降幅 <code>0.0 pp</code>），情感准确率下跌 <strong><code>-3.6 pp</code></strong>；把玩具步长继续推到 4-bit（超出论文 6/7-bit 的实验范围，仅作敏感性外推），情感降幅扩大到 <strong><code>-34.0 pp</code></strong>。因此按本书<strong>音频评测红线 #4</strong>，验收量化后的语音/全模态 LLM 时，除了核查 ASR WER 与翻译 chrF，必须加跑情感、讽刺语调与声调辨别探针。</p>
 <h3 id="sec-12-3-3">12.3.3 子系统二：音频编码器的激活量化边界（Conformer 与 Whisper 实证）</h3>
 <p>音频编码器（如 Conformer、Whisper Encoder、Qwen3-Omni AuT）直接接收连续对数梅尔谱，其内部激活值在元音强能量与辅音弱擦音（/s/、/sh/、/f/ 等 4～7 kHz 高频瞬态）之间横跨数十 dB 动态范围，且伴随极高的分布峰度 $\kappa$（偶发极大脉冲尖峰）。两项一手系统消融精确划定了编码器的量化安全红线：</p>
 <ol>
@@ -1081,7 +1082,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures/fig63_ch12_hetero_quant_tmimi.png" title="点击查看原尺寸图"><img alt="图63 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照" src="../figures/fig63_ch12_hetero_quant_tmimi.png" /></a><figcaption>图63 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照</figcaption></figure>
 <p>按“左看 LLM 盲点 → 中看编码器激活红线 → 右看声码器双指标悬崖”三步读 <strong><a class="fig-ref" href="#fig-63">图 63</a></strong>：</p>
 <ol>
-<li><strong>先看左图 <code>(a)</code> LLM 词义盲点</strong>：蓝色柱（FLEURS 翻译 $\Delta\mathrm{chrF}$）在 6-bit 甚至反升 <code>+2.36</code>、4-bit 仅微降 <code>-0.65</code>，看似平安无事；红色柱（RAVDESS 情感 $\Delta\mathrm{pp}$）却在 6-bit 已跌 <code>-3.91 pp</code>，到 4-bit 断崖暴跌 <strong><code>-10.20 pp</code></strong>。</li>
+<li><strong>先看左图 <code>(a)</code> LLM 词义盲点</strong>：按本节表格口径，6-bit 精选分配的 FLEURS $\Delta\mathrm{chrF}$ 为 <code>-0.13</code>、7-bit 为 <code>-0.05</code>，两者 95% 区间都跨过 0；而 RAVDESS 情感在 6-bit 为 <strong><code>-3.71 pp</code></strong>（区间不含 0），7-bit 为 <code>-1.17 pp</code>（区间含 0）。可见文本分数无法替代情感探针。</li>
 <li><strong>再看中图 <code>(b)</code> 音频编码器激活悬崖</strong>：绿色安全带内（<code>FP16 → Dyn INT8 → W4A8</code>），无论干净语音（绿实线）还是噪声域（红虚线），WER 曲线都近乎水平；一旦进入右侧 <code>粗糙 NF4</code> 与 <code>W4A4</code>，噪声域 WER 沿陡坡飙升（与 Conformer-L/S 及 <code>E12-09</code> 高频擦音退化走势一致）。</li>
 <li><strong>最后看右图 <code>(c)</code> 声码器 <code>T-Mimi</code> 与 <code>E12-10</code> 对齐双轴</strong>：左轴蓝/绿柱为 <code>LibriSpeech PESQ-WB</code>（<code>3.21 → 3.16 → 2.86 → 2.32</code>），其中绿柱标出 <code>T-Mimi</code> 混合精度在 Galaxy S22 CPU 仅 <code>4.4 ms</code>（快 <code>9.6×</code>）；右轴金菱形虚线精准对齐每根柱心，标注 <code>E12-10</code> 玩具声码器 SI-SDR（<strong><code>44.2 → 41.5 → 37.3 → 12.4 dB</code></strong>）。两套独立测量在最右一列 <code>全层 4-bit</code> 同步砸穿悬崖（<code>2.32 PESQ</code>、<code>12.4 dB SI-SDR</code>，高频杂散飙至 <code>+6.37 dB</code>）。</li>
 </ol>
@@ -1419,7 +1420,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <tr>
 <td><strong>全模型均匀 INT4 量化与纯文本验收</strong></td>
 <td>仅限纯文本问答 LLM 且不输出波形</td>
-<td>LLM 骨干在 6-bit 即出现文本升分但情感跌 <code>-3.91 pp</code> 的词义盲点；音频编码器 <code>W4A4</code> 擦音失真飙升；声码器全 INT4 令 PESQ 从 <code>3.21</code> 崩至 <code>2.32</code> 并爆发金属蜂鸣</td>
+<td>LLM 骨干在 6-bit 即出现文本差异区间含 0、情感跌 <code>-3.71 pp</code> 的词义盲点；音频编码器 <code>W4A4</code> 擦音失真飙升；声码器全 INT4 令 PESQ 从 <code>3.21</code> 崩至 <code>2.32</code> 并爆发金属蜂鸣</td>
 <td>严格遵循三子系统异构量化律：LLM 配副语言探针量化，编码器用 FP16/INT8/<code>W4A8</code>，声码器守 FP16/FP32 或 <code>T-Mimi</code> 末两层+线性头 FP32</td>
 </tr>
 <tr>
@@ -1720,7 +1721,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <p><a id="e12-08"></a></p>
 <h4 id="e12-08-heading">E12-08 <code>[零 GPU 实验]</code>：子系统一——LLM 主干“词义盲点”模拟器</h4>
-<p>运行 <code>chapter12_experiments.py</code> 复现 <code>E12-08</code>（种子 <code>1208</code>，<code>simulate_llm_lexical_blindspot</code>）：构造 32 维隐状态与 500 条样本，词义信号位于强幅值方向（$\pm 2.40$），副语言情感线索位于正交低能量子空间（$\pm 0.36$），骨干权重含两个大离群词义列。对比 FP16 基线与 6-bit、4-bit 粗粒度量化下的词义准确率及情感准确率降幅（复现 <code>arXiv:2609.26823</code> 现象）。</p>
+<p>运行 <code>chapter12_experiments.py</code> 复现 <code>E12-08</code>（种子 <code>1208</code>，<code>simulate_llm_lexical_blindspot</code>）：构造 32 维隐状态与 500 条样本，词义信号位于强幅值方向（$\pm 2.40$），副语言情感线索位于正交低能量子空间（$\pm 0.36$），骨干权重含两个大离群词义列。对比 FP16 基线与 6-bit、4-bit 粗粒度量化下的词义准确率及情感准确率降幅。其中 6-bit 对应论文实验；4-bit 超出论文 6/7-bit 范围，仅作玩具敏感性外推。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 思考提示与关键直觉</summary>
 <p>把样本幅值与量化步长 $\Delta$ 相比：词义方向信噪比宽达 <code>2.40 / 0.36 ≈ 6.7×</code>（功率相差约 <code>44×</code>），量化噪声首先跨过的是情感分类边界而非词义边界。</p>
@@ -2125,7 +2126,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="章节翻页"><a href="11_sft-preference-and-audio-rl.html">← 第 11 章 · 多模态微调、偏好优化与音频强化学习</a><a href="13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

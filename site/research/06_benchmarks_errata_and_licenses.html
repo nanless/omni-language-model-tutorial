@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -2531,7 +2531,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-2-2">2.2 2026 前沿七项定量实证档案（一手论文实时核验）</h3>
 <ol>
-<li><strong><code>Step-Audio-R1.5</code>（<code>arXiv:2604.25719</code>）</strong>：32B 参数、<strong>权重闭源</strong>（仅评测与代码 Apache-2.0）。诊断“可验证奖励陷阱”——纯 RLVR 强迫丰富语音坍缩为僵硬文本答案而丧失韵律与多轮沉浸感，遂转向基于细粒度准则生成式奖励模型的 <strong>Audio RLHF</strong>；在 8 项基准均值达 <strong><code>77.97</code></strong>，其中 <code>MMSU</code> <strong><code>98.30</code></strong>、<code>MMAU</code> <strong><code>77.90</code></strong>、<code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>。注意须与 <code>Step-Audio-R1.1</code> 双脑流式架构严格区分。</li>
+<li><strong><code>Step-Audio-R1.5</code>（<code>arXiv:2604.25719</code>）</strong>：32B 参数、<strong>权重闭源</strong>（仅评测与代码 Apache-2.0）。诊断“可验证奖励陷阱”——纯 RLVR 强迫丰富语音坍缩为僵硬文本答案而丧失韵律与多轮沉浸感，遂转向基于细粒度准则生成式奖励模型的 <strong>Audio RLHF</strong>；在 8 项基准均值达 <strong><code>77.97</code></strong>，其中 <code>Big Bench Audio</code>（S2T）<strong><code>98.30</code></strong>、<code>MMSU</code> <strong><code>79.03</code></strong>、<code>MMAU</code> <strong><code>77.90</code></strong>、<code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>。注意须与 <code>Step-Audio-R1.1</code> 双脑流式架构严格区分。</li>
 <li><strong><code>Qwen3.5-Omni</code>（<code>arXiv:2604.15804</code>）</strong>：闭源 API 系列（Plus/Flash/Light，总参未公开），Thinker 与 Talker 均采用 <strong>3:1 混合注意力 MoE</strong>（每 3 层线性 <strong>Gated DeltaNet</strong> 配 1 层全注意力，支撑 <strong>256K</strong> 上下文）与 <strong>ARIA</strong> 自适应速率交错对齐；Table 5 实测 Plus 达 <code>MMAU</code> <strong><code>82.2%</code></strong>、<code>MMAR</code> <strong><code>80.0%</code></strong>、<code>MMSU</code> <strong><code>82.8%</code></strong>、<code>VoiceBench</code> <strong><code>93.1</code></strong>、<code>Daily-Omni</code> <strong><code>84.68%</code></strong>、<code>Video-MME (w/ audio)</code> <strong><code>83.7%</code></strong>。</li>
 <li><strong><code>DuplexSLA</code>（<code>arXiv:2605.20755</code>）</strong>：基于约 7B 主干运行 <strong>160 ms 共享时钟三通道架构</strong>（连续用户音频 + 离散助手音频 + 每块 $\le 10$ token 文本动作通道，无外部 VAD）；在 2,100 例 <code>DuplexSLA-Bench</code> 中，对话中工具调用准确率 <strong><code>85.56%</code></strong> 且延迟仅 <strong><code>0.64 s</code></strong>（较级联 <code>2.77 s</code> 快 <strong>4.3×</strong>），回馈词准确率达 <strong><code>98.33%</code></strong>。</li>
 <li><strong><code>AdaptDuplex</code>（<code>arXiv:2609.29217</code>）</strong>：为开源 <code>Qwen3-Omni</code> 显式引入双工协议 token，通过<strong>免重训的运行时 logit 偏置</strong>动态调节打断与延迟工作点；在 FDB v1 打断达 <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong>，在双语真人 <code>HumDial-FDBench</code> 取得 <strong><code>69.6–72.9</code></strong> 综合分。</li>
@@ -2649,11 +2649,11 @@ window.MathJax = {
 <td style="text-align: left;">Apache-2.0（<code>2601.15621</code>）；10 语 SIM 见原论文 Tab. 6</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>CosyVoice 3 (RL / Tab. 5)</strong>（0.5B–1.5B / 是）</td>
-<td style="text-align: center;">1.45 / 0.720</td>
-<td style="text-align: center;"><strong>0.71</strong> / 0.781</td>
-<td style="text-align: center;"><strong>5.83</strong></td>
-<td style="text-align: left;">Apache-2.0（<code>2505.17589</code>）；<code>hard</code> SIM-o 0.758</td>
+<td style="text-align: left;"><strong>CosyVoice 3-1.5B RL (Tab. 4)</strong>（1.5B / 是）</td>
+<td style="text-align: center;">1.45 / 0.695</td>
+<td style="text-align: center;"><strong>0.71</strong> / 0.775</td>
+<td style="text-align: center;"><strong>5.66</strong></td>
+<td style="text-align: left;">Apache-2.0（<code>2505.17589</code>）；<code>test-hard</code> SIM-o 0.750（WavLM 口径，ERes2Net 0.810）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>VoxCPM2 (48 kHz 无码本)</strong>（2.0B / 是）</td>
@@ -2783,7 +2783,7 @@ window.MathJax = {
 <td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;">8 集均 77.97；Audio MC 41.15；MMSU <strong>98.3</strong></td>
+<td style="text-align: left;">8 集均 77.97；Audio MC 41.15；Big Bench Audio <strong>98.30</strong>；MMSU <strong>79.03</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1</strong>（开源）</td>
@@ -3541,7 +3541,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

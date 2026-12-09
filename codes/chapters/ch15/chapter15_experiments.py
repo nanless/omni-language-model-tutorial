@@ -101,7 +101,7 @@ def _run_e15_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e15_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-02: Diagonal vs. isotropic Gaussian AR NLL & MELLE Spectrogram Flux Loss."""
+    """E15-02: Diagonal vs. isotropic Gaussian AR NLL, MELLE KL prior centre & Spectrogram Flux Loss."""
     rng2 = np.random.default_rng(1502)
     t_mel, d_mel = 24, 16
     grid = np.linspace(0.0, 2.0 * math.pi, t_mel)[:, None]
@@ -112,11 +112,19 @@ def _run_e15_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     mu_frame = np.array([[1.0, -0.5, 0.6, -0.3]], dtype=np.float64)
     sigma_iso = 0.5
     lv_iso = np.full_like(z_frame, math.log(sigma_iso ** 2))
+    # NLL does not involve the prior; keep the zero-centred call to show the reduction is prior-free.
     g_diag = gaussian_ar_nll_and_kl(z_frame, mu_frame, lv_iso, prior_std=1.0)
     nll_iso_closed = 0.5 * z_frame.shape[1] * math.log(2.0 * math.pi * sigma_iso ** 2) + (
         float(np.sum((z_frame - mu_frame) ** 2)) / (2.0 * sigma_iso ** 2)
     )
 
+    # KL zero point under MELLE's p(z_t) = N(y_t, I): mu == y_gt and sigma == 1.
+    lv_unit = np.zeros_like(y_gt)
+    kl_at_gt = float(gaussian_ar_nll_and_kl(y_gt, y_gt, lv_unit, prior_std=1.0, prior_mean=y_gt)["mean_kl"])
+    kl_at_zero = float(gaussian_ar_nll_and_kl(y_gt, np.zeros_like(y_gt), lv_unit, prior_std=1.0, prior_mean=y_gt)["mean_kl"])
+
+    # Toy limitation (documented in the chapter): mu, y' and y'' share one tensor here, i.e. the
+    # post-net residual is assumed zero, so the two L_reg branches are exercised only degenerately.
     y_stagnant = np.vstack([y_gt[0:1], y_gt[:-1]])
     y_dynamic = y_gt + 0.08 * rng2.standard_normal(y_gt.shape)
     lv_zero = np.full_like(y_gt, math.log(0.25))
@@ -126,11 +134,14 @@ def _run_e15_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         print(format_trace_step(1, "Diagonal->Isotropic NLL error", f"{iso_err:.3e}"))
-        print(format_trace_step(2, "Stagnant copy y[t]=y_gt[t-1]", f"L_flux={loss_stag['l_flux']:.6f}, total={loss_stag['total_loss']:.4f}"))
-        print(format_trace_step(3, "Dynamic trajectory prediction", f"L_flux={loss_dyn['l_flux']:.6f}, total={loss_dyn['total_loss']:.4f}"))
+        print(format_trace_step(2, "KL prior N(y_t,I): mu=y_gt vs mu=0 (sigma=1)", f"{kl_at_gt:.6f} vs {kl_at_zero:.4f}"))
+        print(format_trace_step(3, "Stagnant copy mu[t]=y_gt[t-1]", f"L_flux={loss_stag['l_flux']:.6f}, total={loss_stag['total_loss']:.4f}"))
+        print(format_trace_step(4, "Dynamic trajectory prediction", f"L_flux={loss_dyn['l_flux']:.6f}, total={loss_dyn['total_loss']:.4f}"))
 
     return {
         "iso_reduction_err": iso_err,
+        "kl_mu_equals_gt_var1": round(kl_at_gt, 6),
+        "kl_mu_zero_var1": round(kl_at_zero, 4),
         "stagnant_l_flux": round(loss_stag["l_flux"], 6),
         "dynamic_l_flux": round(loss_dyn["l_flux"], 6),
         "stagnant_total_loss": round(loss_stag["total_loss"], 4),
@@ -500,8 +511,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E15-02",
         "tier": 2,
-        "title_zh": "对角高斯 NLL 退化校验与 MELLE 频谱通量防停滞",
-        "title_en": "Diagonal-to-Isotropic Gaussian NLL Reduction and MELLE Spectrogram Flux",
+        "title_zh": "对角高斯 NLL 退化、KL 先验中心与 MELLE 频谱通量防停滞",
+        "title_en": "Diagonal Gaussian NLL Reduction, KL Prior Centre and MELLE Spectrogram Flux",
         "equations": ("Eq. 15-2", "Eq. 15-3", "Eq. 15-4"),
         "epistemic": "exact",
         "section": "§15.1.2",

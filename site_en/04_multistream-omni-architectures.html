@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -802,7 +802,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <li><strong>Notice the purple unified KV pointer at the bottom</strong>: Text and speech share <strong>one causal attention chain and unified KV cache append pointer</strong>, achieving low latency and sharp reasoning with minimal architectural changes.</li>
 </ol>
 <h3 id="sec-4-2-2">4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks</h3>
-<p><strong>Wall 1</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ semantic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ acoustic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to <strong><code>2:3</code></strong>? Check block durations (<code>E04-07</code>):</p>
+<p><strong>Wall 1</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to <strong><code>2:3</code></strong>? Check block durations (<code>E04-07</code>):</p>
 <p id="eq-4-14" class="equation-anchor">$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$</p>
 <p>Every $120\ \mathrm{ms}$ aligns $2$ semantic + $3$ acoustic tokens with zero long-term drift (~$467\ \mathrm{bps}$), though combined rate climbs to $41.7\ \mathrm{tok/s}$ ($14\times$ text). Later generations evolved through <strong>Step-Audio-AQAA</strong> (<code>2506.08967</code>) and 8B latent-encoder <strong>Step-Audio 2</strong> (<code>2507.16632</code>) up to full-duplex Think-While-Speaking <strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>; reasoning Step-Audio-R1 in Chapters 7 and 11).</p>
 <h3 id="sec-4-2-3">4.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads</h3>
@@ -1986,7 +1986,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

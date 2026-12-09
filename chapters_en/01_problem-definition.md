@@ -165,7 +165,7 @@ Applying Eqs. (1-4) and (1-5) verifies six representative tokenizers (detailed i
 - **NeuCodec** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ gives $R = \mathbf{800.0\ \mathrm{bps}}$.
 - **Mimi** (`arXiv:2410.00037`): $12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$ gives $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$—a **$349.09\times$** compression against 24 kHz 16-bit PCM ($384{,}000\ \mathrm{bps}$).
 - **EnCodec 24 kHz** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a **$64.0\times$** compression against 24 kHz PCM.
-- **Step-Audio dual stream** (`arXiv:2502.11946`): 16.7 Hz semantic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz acoustic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.
+- **Step-Audio dual stream** (`arXiv:2502.11946`): a 16.7 Hz linguistic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz semantic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.
 
 Across 1-minute, 10-minute, and 1-hour clips, multi-codebook flattening quickly overflows a standard $128\mathrm{k} = 131{,}072$-token context window (Exercise `E01-03`):
 
@@ -295,7 +295,7 @@ Paradigm E has become the dominant industrial omni-modal design, represented by 
 
 **Paradigm F: Tokenizer-Free Continuous Latent & Non-AR / Discrete Diffusion Models**
 
-Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches autoregressively or via local flow matching predict Mel spectrograms or continuous autoencoder patches (MELLE, SALAD, DiTAR, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (F5-TTS, MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 15).
+Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 15).
 
 - **Contract & strengths**: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.
 - **Failure boundary**: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.

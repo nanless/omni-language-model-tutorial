@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -926,7 +926,7 @@ swift rlhf \
 <ul>
 <li><strong>连续流匹配在线 RL——<code>Flow-GRPO</code>（<code>arXiv:2505.05470</code>）与 <code>DanceGRPO</code>（<code>arXiv:2505.07818</code>）</strong>：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 <code>F5R-TTS</code> <code>arXiv:2504.02407</code> 底层机理）。</li>
 <li><strong>少步分布匹配蒸馏 + 直接指标 RL——<code>DMOSpeech</code>（<code>arXiv:2410.11097</code>）与 <code>DMOSpeech 2</code>（<code>arXiv:2507.14988</code>）</strong>：先以 <code>DMD2</code> 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。</li>
-<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>（8 项音频基准均分 <code>77.97</code>，<code>MMSU 98.30</code>、<code>MMAU 77.90</code>、<code>Audio MC 41.15</code>）。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
+<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>（8 项均分 <code>77.97</code>；<code>MMSU 79.03</code>、<code>MMAU 77.90</code>）。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
 </ul>
 <hr />
 <h2 id="sec-3">3. 分布式多模态 RL：<code>verl</code> 与 <code>verl-omni</code> 配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
@@ -1414,7 +1414,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

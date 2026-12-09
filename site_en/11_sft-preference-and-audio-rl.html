@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1513,7 +1513,7 @@ $$</p>
 <p>Optimizing aggressively against closed-form verifiers (MCQ letters, discrete labels, or bare WER) compresses rich, continuous human speech into rigid text outputs. Models top objective leaderboards yet degrade into stiff <strong>"answering machines"</strong> lacking prosodic flow, emotional continuity, and multi-turn conversational immersion.</p>
 <p>Frontier 2026 pipelines escaped this trap by pivoting toward <strong>Post-RLVR Rubric Audio RLHF and a three-pillar post-training stack</strong>:</p>
 <ol>
-<li><strong>Rubric-Based Generative-RM Audio RLHF (<code>Step-Audio-R1.5</code>)</strong>: Introduces a rubric-guided generative reward model scoring analytical correctness, spoken fluency, prosodic naturalness, and multi-turn empathy jointly. <code>Step-Audio-R1.5</code> attains a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>98.30</code> on <code>MMSU</code></strong>, <strong><code>77.90</code> on <code>MMAU</code></strong>, and <strong><code>41.15</code></strong> on the natural multi-turn spoken memory benchmark <strong>Audio MultiChallenge</strong> (<code>arXiv:2512.14865</code>).</li>
+<li><strong>Rubric-Based Generative-RM Audio RLHF (<code>Step-Audio-R1.5</code>)</strong>: Introduces a rubric-guided generative reward model scoring analytical correctness, spoken fluency, prosodic naturalness, and multi-turn empathy jointly. <code>Step-Audio-R1.5</code> attains a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code> on <code>MMSU</code></strong>, <strong><code>98.30</code> on <code>Big Bench Audio</code></strong>, <strong><code>77.90</code> on <code>MMAU</code></strong>, and <strong><code>41.15</code></strong> on the natural multi-turn spoken memory benchmark <strong>Audio MultiChallenge</strong> (<code>arXiv:2512.14865</code>).</li>
 <li><strong>Task-Tailored RLHF + Verifiable Multi-Token Prediction (<code>StepAudio 2.5</code>)</strong>: <strong>StepAudio 2.5</strong> (Lin et al., <code>arXiv:2605.23463</code>) routes objectives dynamically inside one unified ASR, TTS, and live-dialogue backbone—preserving verifiable accuracy and multi-token constraints on transcription while letting Audio RLHF sculpt natural conversational cadence.</li>
 <li><strong>The 2026 Audio Post-Training Triad</strong>: Production stacks now combine three specialized engines—<strong>RLVR (<code>DAPO</code> / <code>GSPO</code> / <code>MGRD</code>)</strong> for objective localization, reasoning, and tool accuracy; <strong>Rubric Generative-RM Audio RLHF</strong> for prosody, empathy, and multi-turn naturalness; and <strong><code>DiffRO</code> / <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></strong> for direct acoustic token and flow fidelity.</li>
 </ol>
@@ -2520,7 +2520,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10a_data-engineering-and-multimodal-pretraining.html">← Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

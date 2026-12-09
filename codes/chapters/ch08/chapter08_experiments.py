@@ -453,19 +453,18 @@ def _run_e08_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     packed = dac_vae_dual_stem_pack(zt_true, zr_true)
     zt_u, zr_u = dac_vae_dual_stem_unpack(packed)
     z0_dual = rng13.standard_normal((25, 256))
-    ode_eu4 = sam_audio_dual_stem_ode_sample(zt_true, zr_true, z0_dual, n_steps=4, cfg_scale=1.0, method="euler")
-    ode_mp16 = sam_audio_dual_stem_ode_sample(zt_true, zr_true, z0_dual, n_steps=16, cfg_scale=1.0, method="midpoint")
-    ode_mp16_cfg = sam_audio_dual_stem_ode_sample(zt_true, zr_true, z0_dual, n_steps=16, cfg_scale=3.0, method="midpoint")
+    ode_eu4 = sam_audio_dual_stem_ode_sample(zt_true, zr_true, z0_dual, n_steps=4, method="euler")
+    ode_mp16 = sam_audio_dual_stem_ode_sample(zt_true, zr_true, z0_dual, n_steps=16, method="midpoint")
 
     unpack_err = float(np.max(np.abs(zt_u - zt_true)) + np.max(np.abs(zr_u - zr_true)))
 
     if trace:
         if lang == "en":
             print(format_trace_step(1, "48 kHz / 25 Hz DAC-VAE dual-stem pack", f"stride={compression_sam}x, frame={1000.0/fps_sam:.1f} ms, packed={packed.shape}, unpack_err={unpack_err:.1f}"))
-            print(format_trace_step(2, "4-step Euler vs 16-step Midpoint ODE", f"Euler4 RMSE={ode_eu4['latent_rmse']:.6f}, Midpoint16 RMSE={ode_mp16['latent_rmse']:.6f}, Midpoint16+CFG NFE={ode_mp16_cfg['nfe']}"))
+            print(format_trace_step(2, "4-step Euler vs 16-step Midpoint ODE", f"Euler4 RMSE={ode_eu4['latent_rmse']:.6f}, Midpoint16 RMSE={ode_mp16['latent_rmse']:.6f}, Midpoint16 NFE={ode_mp16['nfe']}"))
         else:
             print(format_trace_step(1, "48 kHz / 25 Hz DAC-VAE 双轨打包", f"压缩比={compression_sam}x, 帧长={1000.0/fps_sam:.1f} ms, 打包形状={packed.shape}, 解包误差={unpack_err:.1f}"))
-            print(format_trace_step(2, "4 步 Euler 对比 16 步中点 ODE", f"Euler4 RMSE={ode_eu4['latent_rmse']:.6f}, 中点16 RMSE={ode_mp16['latent_rmse']:.6f}, 16步中点+CFG NFE={ode_mp16_cfg['nfe']}"))
+            print(format_trace_step(2, "4 步 Euler 对比 16 步中点 ODE", f"Euler4 RMSE={ode_eu4['latent_rmse']:.6f}, 中点16 RMSE={ode_mp16['latent_rmse']:.6f}, 16步中点 NFE={ode_mp16['nfe']}"))
 
     return {
         "compression_ratio": compression_sam,
@@ -474,7 +473,7 @@ def _run_e08_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "unpack_err": unpack_err,
         "euler4_latent_rmse": round(float(ode_eu4["latent_rmse"]), 6),
         "midpoint16_latent_rmse": round(float(ode_mp16["latent_rmse"]), 6),
-        "midpoint16_cfg3_nfe": int(ode_mp16_cfg["nfe"]),
+        "midpoint16_nfe": int(ode_mp16["nfe"]),
     }
 
 
@@ -747,8 +746,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="mechanistic_toy",
         section="§8.4.2",
         kernel="ch08/core/av_sync_sam_audio.py",
-        try_it_zh="对比 16 步中点法（NFE=64）与 4 步 Euler 法（NFE=8）的潜空间 RMSE 差距。",
-        try_it_en="Contrast 16-step Midpoint (NFE=64) vs 4-step Euler (NFE=8) latent RMSE.",
+        try_it_zh="对比 16 步中点法（NFE=32）与 4 步 Euler 法（NFE=4）的潜空间 RMSE 差距。",
+        try_it_en="Contrast 16-step Midpoint (NFE=32) vs 4-step Euler (NFE=4) latent RMSE.",
         fn=_run_e08_13,
     ),
     ExerciseSpec(

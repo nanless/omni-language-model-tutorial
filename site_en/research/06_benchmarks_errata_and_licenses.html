@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -2537,7 +2537,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-2-2">2.2 Seven Live-Verified 2026 Frontier Quantitative Dossiers</h3>
 <ol>
-<li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B parameters with <strong>closed model weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR degrades prosody and multi-turn immersion, shifting post-training to rubric-based generative-RM <strong>Audio RLHF</strong>. Scores <strong><code>77.97</code></strong> across 8 audio benchmarks (<code>MMSU</code> <strong><code>98.30</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
+<li><strong><code>Step-Audio-R1.5</code> (<code>arXiv:2604.25719</code>)</strong>: 32B parameters with <strong>closed model weights</strong> (Apache-2.0 covers code and evals only). Diagnoses the "Verifiable Reward Trap" where pure RLVR degrades prosody and multi-turn immersion, shifting post-training to rubric-based generative-RM <strong>Audio RLHF</strong>. Scores <strong><code>77.97</code></strong> across 8 audio benchmarks (Big Bench Audio S2T <strong><code>98.30</code></strong>, <code>MMSU</code> <strong><code>79.03</code></strong>, <code>MMAU</code> <strong><code>77.90</code></strong>, <code>Audio MultiChallenge</code> <strong><code>41.15</code></strong>); keep distinct from <code>Step-Audio-R1.1</code>'s Dual-Brain streaming architecture.</li>
 <li><strong><code>Qwen3.5-Omni</code> (<code>arXiv:2604.15804</code>)</strong>: Closed-API family (<code>Plus</code>/<code>Flash</code>/<code>Light</code>; exact total parameters undisclosed). Both Thinker and Talker interleave <strong>3:1 Gated DeltaNet + Full Attention MoE</strong> layers (supporting <strong>256K</strong> AV context) with <strong>ARIA</strong> adaptive rate-interleaving alignment. Table 5 reports <code>Plus</code> at <code>MMAU</code> <strong><code>82.2%</code></strong>, <code>MMAR</code> <strong><code>80.0%</code></strong>, <code>MMSU</code> <strong><code>82.8%</code></strong>, <code>VoiceBench</code> <strong><code>93.1</code></strong>, <code>Daily-Omni</code> <strong><code>84.68%</code></strong>, and <code>Video-MME (w/ audio)</code> <strong><code>83.7%</code></strong>.</li>
 <li><strong><code>DuplexSLA</code> (<code>arXiv:2605.20755</code>)</strong>: Single ~7B LLM backbone running a <strong>160 ms shared-clock 3-channel formulation</strong> (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case <code>DuplexSLA-Bench</code>, achieves <strong><code>85.56%</code></strong> live tool accuracy at <strong><code>0.64 s</code></strong> latency (<strong>4.3x faster</strong> than cascaded <code>2.77 s</code>) and <strong><code>98.33%</code></strong> backchannel accuracy.</li>
 <li><strong><code>AdaptDuplex</code> (<code>arXiv:2609.29217</code>)</strong>: Adds explicit duplex protocol tokens to open-weight <code>Qwen3-Omni</code>, enabling <strong>training-free runtime logit-bias control</strong> along the latency-interruption frontier. Reaches <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong> on FDB v1 interruption and <strong><code>69.6–72.9</code></strong> Final score on bilingual human <code>HumDial-FDBench</code>.</li>
@@ -2655,11 +2655,11 @@ window.MathJax = {
 <td style="text-align: left;">Apache-2.0 (<code>2601.15621</code>); 10-lang SIM in paper Tab. 6</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>CosyVoice 3 (RL / Tab. 5)</strong> (0.5B–1.5B / Yes)</td>
-<td style="text-align: center;">1.45 / 0.720</td>
-<td style="text-align: center;"><strong>0.71</strong> / 0.781</td>
-<td style="text-align: center;"><strong>5.83</strong></td>
-<td style="text-align: left;">Apache-2.0 (<code>2505.17589</code>); <code>hard</code> SIM-o 0.758</td>
+<td style="text-align: left;"><strong>CosyVoice 3-1.5B RL (Tab. 4)</strong> (1.5B / Yes)</td>
+<td style="text-align: center;">1.45 / 0.695</td>
+<td style="text-align: center;"><strong>0.71</strong> / 0.775</td>
+<td style="text-align: center;"><strong>5.66</strong></td>
+<td style="text-align: left;">Apache-2.0 (<code>2505.17589</code>); <code>test-hard</code> SIM-o 0.750 (WavLM scale; ERes2Net 0.810)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>VoxCPM2 (48 kHz Tokenizer-Free)</strong> (2.0B / Yes)</td>
@@ -2789,7 +2789,7 @@ window.MathJax = {
 <td style="text-align: center;">— / —</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;">8-bench avg 77.97; Audio MC 41.15; MMSU <strong>98.3</strong></td>
+<td style="text-align: left;">8-bench avg 77.97; Audio MC 41.15; Big Bench Audio <strong>98.30</strong>; MMSU <strong>79.03</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1</strong> (Open)</td>
@@ -3550,7 +3550,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

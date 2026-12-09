@@ -81,8 +81,15 @@ def gaussian_ar_nll_and_kl(
     mu: np.ndarray,
     log_var: np.ndarray,
     prior_std: float = 1.0,
+    prior_mean: float | np.ndarray = 0.0,
 ) -> dict[str, float | np.ndarray]:
-    """[Exact Algorithm] Diagonal Gaussian AR NLL & prior KL on (..., D) tensors (§15.1.2, Eq. 15-2–3)."""
+    """[Exact Algorithm] Diagonal Gaussian AR NLL & prior KL on (..., D) tensors (§15.1.2, Eq. 15-2–3).
+
+    Why: MELLE (arXiv:2407.08551, §3.3) does *not* use the Kingma-Welling standard-normal prior;
+    it sets p(z_t) = N(y_t, I), i.e. a per-frame prior mean equal to the current ground-truth Mel
+    frame. `prior_mean=None`-style zero centering would make the KL nonzero for perfectly matched
+    means, so the prior centre must stay explicit here.
+    """
     z_t = np.asarray(z_target, dtype=np.float64)  # (..., D)
     m = np.asarray(mu, dtype=np.float64)          # (..., D)
     lv = np.asarray(log_var, dtype=np.float64)    # (..., D)
@@ -95,9 +102,14 @@ def gaussian_ar_nll_and_kl(
     nll_elem = 0.5 * (math.log(2.0 * math.pi) + lv + ((z_t - m) ** 2) / var)
     nll_per_frame = np.sum(nll_elem, axis=-1)  # (...,)
 
+    p_mean = np.asarray(prior_mean, dtype=np.float64)
+    if p_mean.ndim > 0 and p_mean.shape != z_t.shape:
+        raise ValueError("prior_mean must be scalar or share the (..., D) shape of z_target")
+
     prior_var = prior_std * prior_std
     log_prior_var = math.log(prior_var)
-    kl_elem = 0.5 * (log_prior_var - lv + (var + m * m) / prior_var - 1.0)
+    # Eq. (15-3): KL(N(mu, diag(var)) || N(p_mean, prior_var * I)); MELLE takes p_mean = y_t, prior_var = 1.
+    kl_elem = 0.5 * (log_prior_var - lv + (var + (m - p_mean) ** 2) / prior_var - 1.0)
     kl_per_frame = np.sum(kl_elem, axis=-1)  # (...,)
 
     return {
@@ -123,7 +135,17 @@ def melle_composite_loss(
 ) -> dict[str, float]:
     """[Exact Algorithm] MELLE (2407.08551) composite loss with Spectrogram Flux (§15.1.2, Eq. 15-4).
 
-    All Mel/latent tensors have shape (T, D). Summing L1/L2 over D matches KL and L_flux scaling.
+    All Mel/latent tensors have shape (T, D). `y_pre` is the pre-refinement prediction y' (gamma),
+    `y_post` the post-net output y'', `mu`/`log_var` the diagonal Gaussian head on the latent side.
+
+    Three paper-faithful points (arXiv:2407.08551 §3.3, Eqs. (5)-(9)):
+      1. L_reg covers BOTH branches y' and y'' (Eq. 6), not only the refined frame.
+      2. L_flux acts on the Gaussian mean mu, not on the Mel prediction y' (Eq. 8).
+      3. The KL prior is N(y_t, I) (Eq. 7), so `mu == y_gt` with unit variance is the zero point.
+
+    Normalization: the paper writes raw sums over t; here every per-frame term is averaged over
+    time (sum_t -> mean_t) so the three terms share one scale, i.e. lam_kl/lam_flux are effectively
+    scaled by T / (T-1). Reported numbers are therefore "per-frame mean" quantities.
     """
     gt = np.asarray(y_gt, dtype=np.float64)      # (T, D)
     pre = np.asarray(y_pre, dtype=np.float64)    # (T, D)
@@ -133,15 +155,23 @@ def melle_composite_loss(
     if gt.shape[0] < 2:
         raise ValueError("sequence length T must be >= 2 for spectrogram flux loss")
 
-    l1_reg = float(np.mean(np.sum(np.abs(post - gt), axis=-1)))
-    l2_reg = float(np.mean(np.sum((post - gt) ** 2, axis=-1)))
-    l_reg = l1_reg + l2_reg
+    # Eq. (6): L1 + L2 on the pre-refinement prediction AND on the post-net output.
+    l1_reg = float(np.mean(np.sum(np.abs(pre - gt), axis=-1)))
+    l2_reg = float(np.mean(np.sum((pre - gt) ** 2, axis=-1)))
+    l1_reg_post = float(np.mean(np.sum(np.abs(post - gt), axis=-1)))
+    l2_reg_post = float(np.mean(np.sum((post - gt) ** 2, axis=-1)))
+    l_reg = l1_reg + l2_reg + l1_reg_post + l2_reg_post
 
-    gauss = gaussian_ar_nll_and_kl(gt, mu, log_var, prior_std=1.0)
+    # Eq. (7): prior p(z_t) = N(y_t, I) — centre the KL on the current ground-truth Mel frame.
+    gauss = gaussian_ar_nll_and_kl(gt, mu, log_var, prior_std=1.0, prior_mean=gt)
     l_kl = float(gauss["mean_kl"])
 
-    # Why: negative L1 change vs. previous gt frame rewards dynamic motion & punishes frame copying.
-    flux_diffs = np.sum(np.abs(pre[1:] - gt[:-1]), axis=-1)  # (T-1,)
+    # Eq. (8): flux acts on the Gaussian MEAN mu_t vs. the previous ground-truth frame y_{t-1};
+    # negative L1 change rewards dynamic motion and punishes frame copying.
+    mu_arr = np.asarray(mu, dtype=np.float64)
+    if mu_arr.shape != gt.shape:
+        raise ValueError("mu must share the (T, D) shape of y_gt for the spectrogram flux loss")
+    flux_diffs = np.sum(np.abs(mu_arr[1:] - gt[:-1]), axis=-1)  # (T-1,)
     l_flux = -float(np.mean(flux_diffs))
     if l_flux == 0.0:
         l_flux = 0.0
@@ -159,6 +189,8 @@ def melle_composite_loss(
         "l_reg": l_reg,
         "l1_reg": l1_reg,
         "l2_reg": l2_reg,
+        "l1_reg_post": l1_reg_post,
+        "l2_reg_post": l2_reg_post,
         "l_kl": l_kl,
         "l_flux": l_flux,
         "l_stop": l_stop,

@@ -17,3 +17,9 @@ dist/validated-*.pdf
 # 第三方源码只按需获取到本地，不纳入本仓库
 codes/chapters/ch00/upstream/_downloads/
 codes/vendor/
+
+# PDF draft / incremental-build artifacts (not release outputs)
+dist/draft-*.pdf
+dist/printed-*.pdf
+dist/validated-*.pdf
+dist/.build-cache-*.json

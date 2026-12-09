@@ -201,7 +201,7 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 工程团队验收反欺骗模型时，经常只盯一个等错误率（EER），却忽略了真实声纹门禁系统中“误拒合法客户”与“放行欺骗攻击”的代价悬殊。下面按五步法严格推导 **EER** 与 ASVspoof 标准的**归一化最小串联检测代价函数（min-tDCF）**。
 
-需要区分的是，本节推导的 `min-tDCF`（ASVspoof 2019/2021）将反欺骗检测器（CM）串联在**独立且固定**的下游说话人验证（ASV）之前；而 §16.2.1 提及的 ASVspoof 5 赛道 2 **`min a-DCF`**（架构无关检测代价函数）则面向端到端联合抗欺骗验证（SASV），直接对目标、非目标与欺骗三类试次统一计价。两者共享同一贝叶斯最小风险决策骨架。
+需要区分的是，本节推导的 `min-tDCF`（ASVspoof 2021 评测计划口径，该版收回了 2019 版丢弃的 $C_0$）将反欺骗检测器（CM）串联在**独立且固定**的下游说话人验证（ASV）之前；而 §16.2.1 提及的 ASVspoof 5 赛道 2 **`min a-DCF`**（架构无关检测代价函数）则面向端到端联合抗欺骗验证（SASV），直接对目标、非目标与欺骗三类试次统一计价。两者共享同一贝叶斯最小风险决策骨架。
 
 **第一步：决策论直觉**。反欺骗检测器（CM）为每段语音输出实值分数 $s$——按照 ASVspoof 惯例，分数越高越像真人语音（正类 $y=1$），分数越低越像伪造语音（负类 $y=0$）。选定判别阈值 $\theta$ 后，把真声判假计为**误拒率** $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$，把假声判真计为**误受率** $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$。
 
@@ -213,16 +213,22 @@ EER 是两条错误率曲线相交的对称点；而 min-tDCF 则把 CM 串联�
 
 取误拒代价 $C_{\mathrm{miss}} = 1.0$、误受代价 $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$，下游固定 ASV 误差率为 $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05$、$P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01$、$P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$，代入权重系数可得：
 
+$$C_0 = 0.9405 \times 1.0 \times 0.05 + 0.0095 \times 10.0 \times 0.01 = 0.047025 + 0.000950 = \mathbf{0.047975}$$
+
 $$C_1 = 0.9405 \times 1.0 \times (1 - 0.05) - 0.0095 \times 10.0 \times 0.01 = 0.893475 - 0.000950 = \mathbf{0.892525}$$
 
 $$C_2 = 0.05 \times 10.0 \times 0.20 = \mathbf{0.100000}$$
 
-完美检测器在 $\theta=0$ 处两类错误均为零，故 $\mathrm{min\text{-}tDCF} = 0.0$；毫无分辨力的常值检测器只能全放行或全拒绝，归一化代价精确等于 **`1.0`**。
+这里必须点明一个最容易被漏掉的常数：$C_0$ 是**下游 ASV 自己的错误代价**，与 CM 好坏无关，却始终加在 t-DCF 上。
+
+因此归一化分母是 $C_0 + \min(C_1, C_2) = 0.047975 + 0.100000 = 0.147975$，而不是只看 $\min(C_1, C_2)$。完美检测器在 $\theta=0$ 处两类 CM 错误均为零，但 t-DCF 仍等于 $C_0$，故归一化下界是**归一化 ASV 下限（ASV floor）**$\frac{C_0}{C_0 + \min(C_1, C_2)} = \frac{0.047975}{0.147975} = \mathbf{0.3242}$，而不是 $0$。
+
+毫无分辨力的常值检测器只能全放行或全拒绝：全放行恰为 $\frac{0.047975 + 0.100000}{0.147975} = 1.0000$，全拒绝则是 $\frac{0.047975 + 0.892525}{0.147975} = \mathbf{6.3558}$，取较优者后归一化代价精确等于 **`1.0`**。
 
 但真正体现 `min-tDCF` 威力的，是**不完美检测器如何主动偏离对称 EER 阈值**！设 4 条真声得分为 `[4, 3, 1, -0.5]`、4 条假声得分为 `[0.5, -1, -2, -3]`，仍用上面算出的 $C_1 = 0.8925, C_2 = 0.1000$（$\min(C_1, C_2) = 0.10$）：
 
-- **停在对称 EER 阈值 $\theta = 0.0$**：真声误拒 1 条（$P_{\mathrm{miss}}^{\mathrm{cm}} = 0.25$）、假声误放 1 条（$P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$，$\mathrm{EER} = 25\%$），此时归一化代价高达 $\frac{0.8925(0.25) + 0.10(0.25)}{0.10} = \mathbf{2.481}$——比直接关掉检测器（`1.0`）还惨！
-- **向左移动阈值至 $\theta = -0.8$**：全部真声顺利放行（$P_{\mathrm{miss}}^{\mathrm{cm}} = 0.0$，零客户投诉！）、假声仍仅误放 1 条（$P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$），归一化代价瞬间暴跌 $10\times$ 至 $\frac{0 + 0.10(0.25)}{0.10} = \mathbf{0.250}$！
+- **停在对称 EER 阈值 $\theta = 0.0$**：真声误拒 1 条（$P_{\mathrm{miss}}^{\mathrm{cm}} = 0.25$）、假声误放 1 条（$P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$，$\mathrm{EER} = 25\%$），此时归一化代价高达 $\frac{0.047975 + 0.8925(0.25) + 0.10(0.25)}{0.147975} = \mathbf{2.001}$——比直接关掉检测器（`1.0`）还惨一倍！
+- **向左移动阈值至 $\theta = -0.8$**：全部真声顺利放行（$P_{\mathrm{miss}}^{\mathrm{cm}} = 0.0$，零客户投诉！）、假声仍仅误放 1 条（$P_{\mathrm{fa}}^{\mathrm{cm}} = 0.25$），归一化代价瞬间跌到 $\frac{0.047975 + 0 + 0.10(0.25)}{0.147975} = \mathbf{0.4932}$，只剩前一个工作点的 $24.6\%$！
 
 对比**图 154(b)** 就能融会贯通双向偏移规律：当 $C_1 \gg C_2$（合法客户体量占绝对主流，如默认 ASVspoof）时，`min-tDCF` 把阈值从 EER **左移**以保客户体验；而当攻击频率或单次欺诈罚金极高导致 $C_2 > C_1$（如图 154(b) 所示的高风险银行金库场景）时，`min-tDCF` 会把阈值从 EER **右移**，宁可多验证一次也要死死切掉红色伪造长尾。
 
@@ -238,23 +244,30 @@ $$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\ma
 
 $$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
 
-初学者常疑惑下式 $C_1$ 里为什么多了一个**减号**：合并上式里两项含 $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ 的因子即可明白——当 CM 把一名“非本人真人冒充者”误判成假声挡在门外时，反而顺手帮下游 ASV 省掉了一次错误放行！扣除这份微弱红利后，便得到精确仿射代价函数：
+初学者常疑惑下式 $C_1$ 里为什么多了一个**减号**：合并上式里两项含 $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ 的因子即可明白——当 CM 把一名“非本人真人冒充者”误判成假声挡在门外时，反而顺手帮下游 ASV 省掉了一次错误放行！把三项按 $P_{\mathrm{miss}}^{\mathrm{cm}}$、$P_{\mathrm{fa}}^{\mathrm{cm}}$ 重新归并后，便得到 ASVspoof 2021 评测计划式 (1)(2)(3) 的精确仿射代价函数与它的归一化版本：
 
 $$\begin{aligned}
+C_0 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\, P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
 C_1 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\,(1 - P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
 C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\mathrm{asv}}, \\
-\mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{\min(C_1, C_2)}
+\mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)}
 \end{aligned} \tag{16-7}$$
+
+分母 $C_0 + \min(C_1, C_2)$ 有明确物理含义，它就是“最优常值检测器”的代价：把 $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ 或 $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$ 之一置 $1$、另一个置 $0$，再取两者较小值。
+
+ASVspoof 2021 评测计划在式 (3) 后括号注明，该分母“is obtained by setting either $P^{\mathrm{cm}}_{\mathrm{miss}}$ or $P^{\mathrm{cm}}_{\mathrm{fa}}$ to $1$ (in which case the other error rate is 0) and taking the minimum”，并在附录专门强调 2021 版重新收回了 2019 版丢弃的 $C_0$。
 
 遍历全部候选阈值取下确界，即可给出最终归一化最小串联检测代价：
 
-$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in [0, 1] \tag{16-8}$$
+$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in \bigl[\mathrm{ASV\ floor},\ 1\bigr], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)} \tag{16-8}$$
 
-**退化极限自检**：第一，由式 `(16-7)` 可知，$\theta \to -\infty$（全放行）对应代价 $C_2/\min(C_1, C_2) \ge 1$，$\theta \to +\infty$（全拒绝）对应代价 $C_1/\min(C_1, C_2) \ge 1$，因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 `1.0`。
+**退化极限自检**：第一，由式 `(16-7)` 可知，$\theta \to -\infty$ 全放行对应代价 $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$，$\theta \to +\infty$ 全拒绝对应代价 $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$；本例中二者分别为 $1.0000$ 与 $6.3558$。因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 `1.0`。
 
-第二，当 $C_1 \gg C_2$（例如本例 $0.892525$ 远大于 $0.100000$，说明合法用户体量远大于低先验攻击）时，最优阈值 $\theta^\star$ 会明显向左移动而偏宽松，并不会停留在对称点 $\theta_{\mathrm{EER}}$。
+第二，完美检测器让两类 CM 错误同时为零，但它只能触到 $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.3242}$，**永远不可能取到 $0$**。归一化区间是 $[\mathrm{ASV\ floor},\ 1]$ 而不是 $[0, 1]$，因为下游 ASV 自身的误拒与误受代价与被测 CM 的努力无关。
 
-**第四步与第五步：实验验证与失效边界**。在实验 `E16-04`（300 条真声 + 300 条神经编解码假声）中，未针对 Codec 训练的旧检测器 EER 高达 **`21.333%`**、$\mathrm{min\text{-}tDCF} = \mathbf{0.7026}$；而经 `CodecFake+` 代理训练加固后的检测器将 EER 压低至 **`0.667%`**、$\mathrm{min\text{-}tDCF} = \mathbf{0.0133}$，完美基线精确录得 `0.0`。
+第三，当 $C_1 \gg C_2$（例如本例 $0.892525$ 远大于 $0.100000$，说明合法用户体量远大于低先验攻击）时，最优阈值 $\theta^\star$ 会明显向左移动而偏宽松，并不会停留在对称点 $\theta_{\mathrm{EER}}$。
+
+**第四步与第五步：实验验证与失效边界**。在实验 `E16-04`（300 条真声 + 300 条神经编解码假声）中，未针对 Codec 训练的旧检测器 EER 高达 **`21.333%`**、$\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$；而经 `CodecFake+` 代理训练加固后的检测器将 EER 压低至 **`0.667%`**、$\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$，理想完美检测器严格落在 ASV floor 上、录得 **`0.32421`** 而不再是 `0.0`。
 
 > **本节失效边界**：`min-tDCF` 是在事后扫描测试集全部阈值求得的**神谕下界**，且依赖预设的固定先验 $P_{\mathrm{spoof}}$；如果攻击者只在一段 10 秒真声录音中偷偷篡改了一个 200 毫秒的关键词（如把“不同意”剪辑替换成“同意”），整句级评分会被 98% 的真实语音帧彻底稀释，此时必须转向局部时间定位（TFL）。
 
@@ -805,8 +818,8 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：本练习分两步完成：
 
-1. **纸笔手算**：取 ASVspoof 默认先验 $P_{\mathrm{spoof}} = 0.05$、本人占比 $\pi_{\mathrm{tar}} = 0.99$（$P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$），误拒代价 $C_{\mathrm{miss}} = 1.0$、误受代价 $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$，下游 ASV 误差率 $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$，按式 `(16-7)` 手算 $C_1, C_2$。
-2. **零 GPU 实验**：运行 `chapter16_experiments.py` 的 `E16-04` 模块（300 真 + 300 神经编解码假声、种子 `1604`），比较旧检测器、`CodecFake+` 加固检测器与完美检测器的 EER 与 `min-tDCF`。
+1. **纸笔手算**：取 ASVspoof 默认先验 $P_{\mathrm{spoof}} = 0.05$、本人占比 $\pi_{\mathrm{tar}} = 0.99$（$P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$），误拒代价 $C_{\mathrm{miss}} = 1.0$、误受代价 $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$，下游 ASV 误差率 $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$，按式 `(16-7)` 手算 $C_0, C_1, C_2$ 与归一化分母 $C_0 + \min(C_1, C_2)$，并写出完美检测器应落在的 ASV floor。
+2. **零 GPU 实验**：运行 `chapter16_experiments.py` 的 `E16-04` 模块（300 真 + 300 神经编解码假声、种子 `1604`），比较旧检测器、`CodecFake+` 加固检测器与完美检测器的 EER 与 `min-tDCF`，核对完美检测器读数为 ASV floor 而非 $0$。
 
 <details>
 <summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
@@ -820,13 +833,14 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 <summary>📖 分步参考解答与常见错误陷阱</summary>
 
 1. **权重系数手算**：
+   - $C_0 = 0.9405 \times 1.0 \times 0.05 + 0.0095 \times 10.0 \times 0.01 = 0.047025 + 0.000950 = \mathbf{0.047975}$（脚本 6 位舍入 `0.047975`），归一化分母 $C_0 + \min(C_1, C_2) = \mathbf{0.147975}$。
    - $C_1 = 0.9405 \times 1.0 \times 0.95 - 0.0095 \times 10.0 \times 0.01 = 0.893475 - 0.000950 = \mathbf{0.892525}$（脚本 5 位舍入 `0.89252`）。
    - $C_2 = 0.05 \times 10.0 \times 0.20 = \mathbf{0.10000}$。
 2. **零 GPU 检测器实测**：
-   - 传统声码器旧检测器：EER 高达 **`21.333%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.7026}$，几近丧失串联防护力。
-   - `CodecFake+` 代理训练加固检测器：EER 压低至 **`0.667%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.0133}$；理想完美检测器严格为 **`0.0`**。
+   - 传统声码器旧检测器：EER 高达 **`21.333%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$，几近丧失串联防护力（距 $1.0$ 的无用上界只差 $0.20$）。
+   - `CodecFake+` 代理训练加固检测器：EER 压低至 **`0.667%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$；理想完美检测器严格落在 ASV floor $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.32421}$。
 
-- **⚠️ 常见错误陷阱**：把 $C_1$ 中间减号误写成加号，或者以为 `min-tDCF` 永远在 EER 阈值处取得最小。
+- **⚠️ 常见错误陷阱**：把 $C_1$ 中间减号误写成加号；或者把归一化分母写成 $\min(C_1, C_2)$ 丢掉 $C_0$——那会把完美检测器错报成 `0.0`，也会把"归一化区间是 $[\mathrm{ASV\ floor}, 1]$"错写成 $[0, 1]$；再或者以为 `min-tDCF` 永远在 EER 阈值处取得最小。
 - **物理启示**：反欺骗检测器上线前必须覆盖目标业务生态的主流神经编解码器，并按业务风险权重标定 `min-tDCF` 阈值。
 - **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch16.chapter16_experiments`（核对输出键 `E16-04`）。
 

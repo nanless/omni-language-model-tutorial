@@ -118,7 +118,7 @@ $$\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 =
 
 $$-\ln \mathcal{N}(\mathbf{z}_t; \boldsymbol{\mu}_t, 0.25\,\mathbf{I}_4) = \frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 \approx 0.9032 + 0.36 = 1.2632\ \mathrm{nats}$$
 
-再看停滞抄写与动态推进的通量差：若相邻两帧真实梅尔谱差了 $\Delta = 3.456$（$L_1$ 范数），偷懒模型直接令前置预测 $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，则通量损失 $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$；而忠实跟踪动态演化的模型取得通量损失 $-3.456$，在总损失中立刻获得明确梯度优势（实验 `E15-02` 精确核验了这两项数值）。
+再看停滞抄写与动态推进的通量差：按论文式 (8)，通量项的作用对象是**高斯均值** $\boldsymbol{\mu}_t$ 而非梅尔帧预测 $\boldsymbol{\gamma}_t$。若相邻两帧真实梅尔谱的 $L_1$ 距离平均为 $\Delta = 3.456$，偷懒模型直接令 $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，则逐帧通量 $\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$；而忠实跟踪动态演化的模型逐帧通量约 $3.456$，求和后取负号便在总损失中立刻获得明确梯度优势（实验 `E15-02` 精确核验了这两项数值）。
 
 #### 3. 零跳步数学推导：对角高斯变分头、KL 正则与 MELLE 复合损失
 
@@ -128,24 +128,49 @@ $$\bigl[\boldsymbol{\mu}_t,\; \ln\boldsymbol{\sigma}_t^2\bigr] = \mathbf{W}_G \m
 
 采样后的潜向量 $\mathbf{z}_t$ 经轻量线性映射得到预细化梅尔帧 $\boldsymbol{\gamma}_t$，再经残差后处理网络（PostNet）输出最终预测 $\hat{\mathbf{y}}_t$。
 
-对于任意对角高斯预测分布 $q_\theta(\mathbf{z}_t \mid \mathbf{e}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ 与先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{0}, \sigma_p^2\mathbf{I})$，逐帧负对数似然与解析 KL 散度逐步展开如下：
+MELLE 与标准 VAE（Kingma 与 Welling，2014）最关键的一处分歧就在**先验的选法**：标准 VAE 令 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{0}, \mathbf{I})$，把潜变量拉向原点；MELLE 则把先验中心直接架在当前帧真实梅尔谱 $\mathbf{y}_t^{\mathrm{gt}}$ 上。MELLE 论文 §3.3 的原话是：
+
+> Unlike Kingma and Welling (2014), which selects $p(\mathbf{z}_t)$ as a standard normal distribution, we define $p(\mathbf{z}_t)$ as $\mathcal{N}(\mathbf{y}_t, \mathbf{I})$.
+
+也就是说 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$，且潜维度取成与梅尔谱相同的 $D$。KL 项的语义因此从“把潜变量拉向原点”变成“把潜变量拉向目标帧本身”，这正是论文称之为 optimization shortcut 的那层含义。
+
+对任意对角高斯预测分布 $q_\theta(\mathbf{z}_t \mid \mathbf{e}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ 与先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{m}_p, \sigma_p^2\mathbf{I})$，逐帧负对数似然与解析 KL 散度展开如下：
 
 $$\begin{aligned}
 \mathcal{L}_{\mathrm{NLL}}(\mathbf{z}_t) &= -\ln \prod_{d=1}^{D} \frac{1}{\sqrt{2\pi\sigma_{t,d}^2}}\exp\!\left(-\frac{(z_{t,d} - \mu_{t,d})^2}{2\sigma_{t,d}^2}\right) = \frac{1}{2}\sum_{d=1}^{D}\left(\ln(2\pi) + \ln\sigma_{t,d}^2 + \frac{(z_{t,d} - \mu_{t,d})^2}{\sigma_{t,d}^2}\right), \\
-D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + \mu_{t,d}^2}{\sigma_p^2} - 1\right)
+D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + (\mu_{t,d} - m_{p,d})^2}{\sigma_p^2} - 1\right)
 \end{aligned} \tag{15-3}$$
+
+把 $\mathbf{m}_p = \mathbf{y}_t^{\mathrm{gt}}$、$\sigma_p = 1$ 代入第二式，第二式就化为论文式 (7) 与附录式 (9) 给出的 KL：$D_{\mathrm{KL}} = \frac{1}{2}\sum_{d}\bigl(\sigma_{t,d}^2 + (\mu_{t,d} - y_{t,d}^{\mathrm{gt}})^2 - 1 - \ln\sigma_{t,d}^2\bigr)$。注意论文里的 $d$ 是特征维数 $D$，常数项被写成 $-d$。
 
 **退化极限自检**：当对角方差退化为常数 $\sigma_{t,d} \equiv \sigma$ 时，式 `(15-3)` 首项合并为 $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$，精确退化为各向同性高斯 NLL，即加权 MSE 回归。
 
-当 $\boldsymbol{\mu}_t = \mathbf{0}$ 且 $\boldsymbol{\sigma}_t = \sigma_p \mathbf{1}$ 时，KL 散度严格归零。实验 `E15-02` 验证了对角公式与各向同性闭式解之间的数值偏差精确为 $0.0$。
+KL 项的归零点必须重新认准：在 $\sigma_p = 1$ 的 MELLE 先验下，只有当 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ 且 $\boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 才严格归零；**“$\boldsymbol{\mu}_t = \mathbf{0}$ 时 KL 归零”这条标准 VAE 直觉在 MELLE 中不再成立**。
 
-这里顺便解答初学者常见的衔接疑问：为什么式 `(15-3)` 推导了高斯 NLL，而下面 MELLE 的实际训练总损失式 `(15-4)` 却改用 $L_1 + L_2$ 回归？因为在声学梅尔谱重建中，若直接最小化自适应方差 NLL，模型容易把难预测的帧方差 $\sigma_{t,d}^2$ 拉得很大来逃避惩罚；MELLE 因此把随机采样与 KL 正则放在潜变量 $\mathbf{z}_t$ 一侧，而在输出梅尔帧 $\hat{\mathbf{y}}_t$ 上采用稳健的 $L_1 + L_2$ 损失（相当于固定各向同性方差的 NLL 再叠加防模糊的 $L_1$ 项），再配**频谱通量损失**与停止预测损失组合成完整目标：
+若取 $\boldsymbol{\mu}_t = \mathbf{0}$、$\boldsymbol{\sigma}_t = \mathbf{1}$，则 $D_{\mathrm{KL}} = \frac{1}{2}\sum_d\bigl(1 + (y_{t,d}^{\mathrm{gt}})^2 - 1 - 0\bigr) = \frac{1}{2}\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2 > 0$——把均值锁死在原点反而要一直交罚金。
 
-$$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_1 + \|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_2^2\Big)}_{\mathcal{L}_{\mathrm{reg}}} + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \underbrace{-\frac{\lambda_{\mathrm{flux}}}{T-1}\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1}_{\lambda_{\mathrm{flux}}\mathcal{L}_{\mathrm{flux}}} + \mathcal{L}_{\mathrm{stop}} \tag{15-4}$$
+实验 `E15-02` 同时核验了两件事：对角 NLL 与各向同性闭式解的数值偏差精确为 $0.0$；以及 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 为 `0.0`，而 $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 为 `4.4604`，即 $24\times 16$ 玩具谱场的逐帧平均值。
 
-注意式 `(15-4)` 中逐帧向量范数 $\|\cdot\|_1$ 与 $\|\cdot\|_2^2$ 均沿特征维 $D$ **求和**——即代码 `melle_composite_loss` 的 `sum(axis=-1)` 再对时间步 $T$ 取均值，而非对通道取均值——从而与 $\mathcal{L}_{\mathrm{KL}}$ 及 $\mathcal{L}_{\mathrm{flux}}$ 保持同一量纲。
+这里顺便解答初学者常见的衔接疑问：为什么式 `(15-3)` 推导了高斯 NLL，而下面 MELLE 的实际训练总损失式 `(15-4)` 却改用 $L_1 + L_2$ 回归？因为在声学梅尔谱重建中，若直接最小化自适应方差 NLL，模型容易把难预测的帧方差 $\sigma_{t,d}^2$ 拉得很大来逃避惩罚。
 
-实验 `E15-02` 在 $24\times 16$ 正弦演化频谱上实测：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 **`4.2101`**，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（精确 `-3.456075`）、总损失骤降至 **`-0.4836`**，强力驱动自回归步向前演进。
+MELLE 因此把随机采样与 KL 正则放在潜变量 $\mathbf{z}_t$ 一侧，而在梅尔帧上用稳健的 $L_1 + L_2$ 损失，等价于固定各向同性方差的 NLL 再叠加防模糊的 $L_1$ 项。关键在于它**同时对预细化预测 $\boldsymbol{\gamma}_t$ 与后处理网输出 $\hat{\mathbf{y}}_t$ 两支各算一遍**，再配**频谱通量损失**与停止预测损失，组合成论文式 (5) 的完整目标：
+
+$$\begin{aligned}
+\mathcal{L}_{\mathrm{MELLE}} &= \mathcal{L}_{\mathrm{reg}} + \lambda_{\mathrm{KL}}\,\mathcal{L}_{\mathrm{KL}} + \lambda_{\mathrm{flux}}\,\mathcal{L}_{\mathrm{flux}} + \lambda_{\mathrm{stop}}\,\mathcal{L}_{\mathrm{stop}}, \\
+\mathcal{L}_{\mathrm{reg}} &= \sum_{t=0}^{T-1}\Big[\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_1 + \bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_2^2 + \bigl\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_1 + \bigl\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_2^2\Big], \\
+\mathcal{L}_{\mathrm{KL}} &= \frac{1}{2}\sum_{t=0}^{T-1}\sum_{d=1}^{D}\Big(\sigma_{t,d}^2 + \bigl(\mu_{t,d} - y_{t,d}^{\mathrm{gt}}\bigr)^2 - 1 - \ln\sigma_{t,d}^2\Big), \\
+\mathcal{L}_{\mathrm{flux}} &= -\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1
+\end{aligned} \tag{15-4}$$
+
+三处细节值得逐字核对：
+
+- **回归项覆盖两支**：论文式 (6) 写的是 $\|\mathbf{y} - \mathbf{y}'\|_1 + \|\mathbf{y} - \mathbf{y}'\|_2^2 + \|\mathbf{y} - \mathbf{y}''\|_1 + \|\mathbf{y} - \mathbf{y}''\|_2^2$，预细化预测与后处理输出各自受罚，并非只罚最终帧。
+- **通量项的对象是高斯均值**：论文式 (8) 给出 $-\sum_{t=1}^{T-1}\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}\|_1$，作用在 $\boldsymbol{\mu}_t$ 上而非梅尔帧 $\boldsymbol{\gamma}_t$ 上，且不带 $\frac{1}{T-1}$ 的时间归一化。
+- **三系数取值**：论文训练配置取 $\lambda_{\mathrm{KL}} = 0.1$（前 1 万步置 0）、$\lambda_{\mathrm{flux}} = 0.5$、$\lambda_{\mathrm{stop}} = 1.0$。
+
+式 `(15-4)` 的范数沿特征维 $D$ **求和**，时间维按论文写原始求和。本书代码 `melle_composite_loss` 为便于跨序列长度比较，把三类逐帧项统一换成时间均值：$\sum_t$ 换成 $\frac{1}{T}\sum_t$，$\sum_{t=1}^{T-1}$ 换成 $\frac{1}{T-1}\sum_{t=1}^{T-1}$，等价于把 $\lambda_{\mathrm{KL}}$ 与 $\lambda_{\mathrm{flux}}$ 同比放大 $T$ 倍或 $T-1$ 倍。因此 `E15-02` 报告的数值均为“每帧平均”口径，与论文原式只差一个常数因子。
+
+实验 `E15-02` 在 $24\times 16$ 正弦演化频谱上实测（$T = 24$，逐帧平均口径）：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 **`8.2835`**，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（逐帧平均，精确 `-3.456075`；乘 $T-1 = 23$ 即论文原始量级的 `-79.4897`）、总损失降至 **`0.6200`**（精确 `0.620042`），强力驱动自回归步向前演进。
 
 尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以拟合复杂多峰声学后验。随后的演化沿两条桥梁迅速通向现代连续大模型：
 
@@ -333,7 +358,7 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 | **VoxCPM2**（开源 2.0B · 48 kHz 连续非对称 VAE + LocDiT） | $1.84$ / **$0.753$** | $0.97$ / **$0.795$** | $8.13$ | OpenBMB 官方报告 |
 | **VibeVoice-1.5B**（开源 1.5B · 7.5 Hz $\sigma$-VAE + NTD） | $3.04$ / $0.689$ | $1.16$ / $0.744$ | — | VibeVoice 报告（`2508.19205`） |
 | **Qwen3-TTS-12Hz-1.7B**（开源 1.7B · 12.5 Hz 双轨多码本） | **$1.24$** / 另见跨语表 | $0.77$ / 另见跨语表 | — | `arXiv:2601.15621` 表 5 |
-| **CosyVoice 3**（开源 1.5B · 离散 FSQ + 流匹配 RL） | $1.45$ / $2.22^*$（`SIM-o` $0.720^*$） | **$0.71$** / $1.12^*$（`SIM-o` $0.781^*$） | **$5.83^*$** | `2601.15621` 表 5 / 开源复测$^*$ |
+| **CosyVoice 3-1.5B RL**（开源 1.5B · 离散 FSQ + 流匹配 RL） | **$1.45$** / $0.695$ | **$0.71$** / $0.775$ | **$5.66$** | `2505.17589` 表 4（1.5B RL）；`2601.15621` 表 5 复列 WER |
 | **F5-TTS**（开源 0.3B · 非自回归 OT-CFM DiT） | $1.83$ / $0.647$ | $1.56$ / $0.741$ | $8.67$ | `2601.15621` 表 5 / ModelScope |
 
 > **跨报告归一化口径说明**：表中带 `*` 项为不同开源仓库在略有差异的 ASR 文本归一化脚本下的同测口径（详见第 13 章 §13.3 文本归一化陷阱）；此外，表内客观 `WER/SIM-o` 属于代理指标，不能直接等同于真人盲听自然度，且 VibeVoice 的核心优势在于长达 **90 分钟多人对话连贯性**而非单短句打榜。从中仍可清晰看出：无 Tokenizer 连续方案 **VoxCPM2** 在中英 `SIM-o`（$0.795 / 0.753$）上全面追平乃至反超真人参考基准，同时原生输出 $48\ \mathrm{kHz}$ 音频，验证了取消离散 VQ 后音色保真度的结构红利。
@@ -741,7 +766,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 | 练习阶梯 | 推荐题号 | 核心训练目标与能力跃迁 |
 |---|---|---|
 | **第一阶：入门热身与直觉计算** | [E15-01](#e15-01)、[E15-04](#e15-04)、[E15-07](#e15-07) | 纸笔算清离散 vs 连续容量账本、VibeVoice 90 分钟步幅链、VoxCPM2 非对称超分 |
-| **第二阶：核心机制与手算推导** | [E15-02](#e15-02)、[E15-06](#e15-06)、[E15-08](#e15-08)、[E15-11](#e15-11) | 对角高斯 NLL 退化、Pocket-TTS CPU 实时率、吸收态调度权重、块扩散 KV 加速 |
+| **第二阶：核心机制与手算推导** | [E15-02](#e15-02)、[E15-06](#e15-06)、[E15-08](#e15-08)、[E15-11](#e15-11) | 对角高斯 NLL 退化与 KL 先验中心、Pocket-TTS CPU 实时率、吸收态调度权重、块扩散 KV 加速 |
 | **第三阶：零 GPU 代码仿真与反例** | [E15-03](#e15-03)、[E15-05](#e15-05)、[E15-09](#e15-09)、[E15-10](#e15-10) | $\sigma$-VAE 暴露偏差稳态走廊、LSD vs 多步欧拉曲率误差、迭代解蔽相变与零样本编辑 |
 | **第四阶：★ 前沿对齐与理论闭式校验** | [E15-12](#e15-12)、[E15-13](#e15-13)、[E15-14](#e15-14) | VRPO DPO-ELBO 有限差分梯度、对偶配对方差与琴生消偏、连续时间 ELBO 零间隙定理 |
 
@@ -778,18 +803,24 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 <a id="e15-02"></a>
 
-#### E15-02：`[核心 · 推导与实验]` 对角高斯 NLL 退化校验与 MELLE 频谱通量防停滞
+#### E15-02：`[核心 · 推导与实验]` 对角高斯 NLL 退化、KL 先验中心与 MELLE 频谱通量防停滞
 
-**题目**：本练习分两步完成。
+**题目**：本练习分三步完成。
 
 - **（1）纸笔手算**：取 4 维玩具帧 $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$、预测均值 $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$，对角标准差均为 $\sigma = 0.5$，分别用式 `(15-3)` 逐维求和与各向同性闭式解计算 NLL 并核验差值。
-- **（2）零 GPU 实验**：在 `chapter15_experiments.py` 的 $24 \times 16$ 正弦演化梅尔谱上取 $\lambda_{\mathrm{KL}} = 0.01$ 与 $\lambda_{\mathrm{flux}} = 0.5$，按式 `(15-4)` 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹（含 $0.08$ 标准差微噪）”的通量损失与总损失。
+- **（2）先验归零点核对**：在 MELLE 先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 下，分别令 $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ 与 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ 代入式 `(15-3)` 的 KL 支，说明哪一组才使 KL 归零，并用 $24 \times 16$ 玩具谱场的实测值核对。
+- **（3）零 GPU 实验**：在 `chapter15_experiments.py` 的 $24 \times 16$ 正弦演化梅尔谱上取 $\lambda_{\mathrm{KL}} = 0.01$ 与 $\lambda_{\mathrm{flux}} = 0.5$，按式 `(15-4)` 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹（含 $0.08$ 标准差微噪）”的通量损失与总损失。
+
+> **本玩具的检验边界**：为把三项逐帧损失摊在同一张 $24\times 16$ 数值表上，实验令高斯均值、预细化预测与后处理输出取同一张张量，即 $\boldsymbol{\mu}_t = \boldsymbol{\gamma}_t = \hat{\mathbf{y}}_t$，等价于假设后处理网残差为零。
+>
+> 因此它只能检验“通量项取均值 $\boldsymbol{\mu}_t$ 而非 $\boldsymbol{\gamma}_t$”“时间归一化口径”与“KL 先验中心”这三条更正是否落地，不能用来评估后处理网本身的收益。要单独检验式 `(15-4)` 中 $\boldsymbol{\gamma}_t$ 与 $\hat{\mathbf{y}}_t$ 两支的差异，需另传两张不同张量。
 
 <details>
 <summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
 
 1. 先逐维求平方差之和 $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$，再除以 $2\sigma^2 = 0.5$。
-2. 抄写上一帧时 $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，因此通量项 $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ 恒等于 $0$。
+2. 抄写上一帧时 $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，因此通量项 $-\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ 恒等于 $0$；把对象误写成 $\boldsymbol{\gamma}_t$ 会算出同一数值，从而掩盖“通量作用在均值上”这一设计。
+3. KL 的归零点由先验中心决定：先验是 $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 而非 $\mathcal{N}(\mathbf{0}, \mathbf{I})$，所以要到 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ 才归零。
 
 </details>
 
@@ -799,12 +830,15 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 1. **4 维 NLL 退化校验**：
    - 逐维平方误差和 $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.04 + 0.01 + 0.04 + 0.09 = 0.18$。
    - 代入各向同性式：$\frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 = 0.9032 + 0.36 = \mathbf{1.2632\,\mathrm{nats}}$。
-   - 与式 `(15-3)` 逐维求和结果之差精确为 **`0.0`**。
-2. **MELLE 频谱通量防停滞（零 GPU 实测）**：
-   - 沿 16 个梅尔通道求和再对时间步取均值：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$，总损失高达 **`4.2101`**。
-   - 紧跟动态演化预测把 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（精确 `-3.456075`），总损失骤降至 **`-0.4836`**。
+   - 与式 `(15-3)` 逐维求和结果之差精确为 **`0.0`**。注意 NLL 支与先验无关，改先验不影响这一步。
+2. **KL 先验归零点**：
+   - $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$：每维 $\sigma^2 + (\mu - y)^2 - 1 - \ln\sigma^2 = 1 + 0 - 1 - 0 = 0$，KL 精确为 **`0.0`**。
+   - $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$：每维 $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$，$24\times 16$ 谱场逐帧平均后实测为 **`4.4604`**，并不归零。
+3. **MELLE 频谱通量防停滞（零 GPU 实测，逐帧平均口径）**：
+   - 沿 16 个梅尔通道求和再对时间步取均值：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$，总损失高达 **`8.2835`**；其中 $\mathcal{L}_{\mathrm{reg}}$ 因两支各算一遍而恰为单支的两倍。
+   - 紧跟动态演化预测把 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（逐帧平均，精确 `-3.456075`；乘 $T-1 = 23$ 即论文原始求和量级 `-79.4897`），总损失降至 **`0.6200`**（精确 `0.620042`）。
 
-- **⚠️ 常见错误陷阱**：写代码时对特征维误用 `mean(axis=-1)` 而非 `sum(axis=-1)`，会把回归与通量项相对 $\mathcal{L}_{\mathrm{KL}}$ 凭空缩水 $16\times$。
+- **⚠️ 常见错误陷阱**：写代码时对特征维误用 `mean(axis=-1)` 而非 `sum(axis=-1)`，会把回归与通量项相对 $\mathcal{L}_{\mathrm{KL}}$ 凭空缩水 $16\times$；另一类错误是把通量项的被减数写成 $\boldsymbol{\gamma}_t$，或在归一化时保留 $\frac{1}{T-1}$ 却仍按论文原式报告量级，两种写法会让正文数字与代码输出对不上。
 - **物理启示**：显式负通量项为帧间变化提供梯度推力，直接瓦解连续自回归的“偷懒抄写”局部最优。
 - **💻 零 GPU 复现**：`.venv/bin/python -m codes.chapters.ch15.chapter15_experiments`（核对输出键 `E15-02`）。
 

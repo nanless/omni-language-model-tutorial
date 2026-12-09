@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -773,7 +773,7 @@ window.MathJax = {
 <li><strong>NeuCodec</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ gives $R = \mathbf{800.0\ \mathrm{bps}}$.</li>
 <li><strong>Mimi</strong> (<code>arXiv:2410.00037</code>): $12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$ gives $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$—a <strong>$349.09\times$</strong> compression against 24 kHz 16-bit PCM ($384{,}000\ \mathrm{bps}$).</li>
 <li><strong>EnCodec 24 kHz</strong> (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a>): $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a <strong>$64.0\times$</strong> compression against 24 kHz PCM.</li>
-<li><strong>Step-Audio dual stream</strong> (<code>arXiv:2502.11946</code>): 16.7 Hz semantic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz acoustic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.</li>
+<li><strong>Step-Audio dual stream</strong> (<code>arXiv:2502.11946</code>): a 16.7 Hz linguistic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz semantic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.</li>
 </ul>
 <p>Across 1-minute, 10-minute, and 1-hour clips, multi-codebook flattening quickly overflows a standard $128\mathrm{k} = 131{,}072$-token context window (Exercise <code>E01-03</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec &amp; Scheduling Layout / 1 min (60 s))"><table>
@@ -945,7 +945,7 @@ window.MathJax = {
 <li><strong>Failure boundary</strong>: Serving must manage dual KV caches and cross-module scheduling, complicating memory and batching; if interrupted speech progress from Talker is not written back to Thinker, dialogue state drifts.</li>
 </ul>
 <p><strong>Paradigm F: Tokenizer-Free Continuous Latent &amp; Non-AR / Discrete Diffusion Models</strong></p>
-<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches autoregressively or via local flow matching predict Mel spectrograms or continuous autoencoder patches (MELLE, SALAD, DiTAR, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 &amp; 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (F5-TTS, MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 15).</p>
+<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 &amp; 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 15).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.</li>
 <li><strong>Failure boundary</strong>: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.</li>
@@ -1493,7 +1493,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

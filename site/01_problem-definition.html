@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -765,7 +765,7 @@ window.MathJax = {
 <li><strong>NeuCodec</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$，得 $R = \mathbf{800.0\ \mathrm{bps}}$。</li>
 <li><strong>Mimi</strong>（<code>arXiv:2410.00037</code>）：$12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$，得 $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$，相对 24 kHz 16-bit PCM（$384{,}000\ \mathrm{bps}$）压缩 <strong>$349.09\times$</strong>。</li>
 <li><strong>EnCodec 24 kHz</strong>（详见<a href="03_neural-codecs-tokenizers.html">第 3 章</a>）：$75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$，得 $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$，相对 24 kHz PCM 压缩 <strong>$64.0\times$</strong>。</li>
-<li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：16.7 Hz 语义流（$V = 1{,}024$，10 bit）与 25 Hz 声学流（$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。</li>
+<li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：16.7 Hz 语言学流（linguistic，$V = 1{,}024$，10 bit）与 25 Hz 语义流（semantic，$V = 4{,}096$，12 bit）按 2:3 交错，总速率 $41.7\ \mathrm{tok/s}$，总码率 $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$。</li>
 </ul>
 <p>当音频拉长到 1 分钟、10 分钟与 1 小时，多码本展平会迅速冲破常见 $128\mathrm{k} = 131{,}072$ token 上下文上限（对应 <code>E01-03</code>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编解码与排布方式 / 1 分钟（60 s））"><table>
@@ -937,7 +937,7 @@ window.MathJax = {
 <li><strong>失效边界</strong>：推理端需维护双主干 KV 缓存与跨模块调度，显存与批处理更复杂；若 Thinker 上下文不回写 Talker 实际发出的声学进度，中途打断时易出现状态错位。</li>
 </ul>
 <p><strong>范式 F：无 Tokenizer 连续潜空间与非自回归 / 离散扩散模型</strong></p>
-<p>范式 F 打破“必须离散量化”或“必须从左到右逐帧自回归”两条常规。连续路线直接在梅尔谱或音频自编码潜块上做自回归或局部流匹配预测，代表为 MELLE、SALAD、DiTAR、Kyutai CALM、VibeVoice 与 VoxCPM2（详见第 6 章与第 15 章）；离散扩散路线则用双向扩散语言模型经少量并行去噪步恢复音频或文本，代表为 F5-TTS、MaskGCT、DIFFA-2、Whisper-LLaDA 与 LLaDA-TTS（详见第 15 章）。</p>
+<p>范式 F 打破“必须离散量化”或“必须从左到右逐帧自回归”两条常规。连续路线直接在梅尔谱或音频自编码潜块上做自回归、整句流匹配或局部流匹配预测，代表为 MELLE、SALAD、DiTAR、F5-TTS、Kyutai CALM、VibeVoice 与 VoxCPM2（详见第 6 章与第 15 章）；离散扩散路线则用双向扩散语言模型经少量并行去噪步恢复音频或文本，代表为 MaskGCT、DIFFA-2、Whisper-LLaDA 与 LLaDA-TTS（详见第 15 章）。</p>
 <ul>
 <li><strong>契约与优势</strong>：连续路线免除量化失真并通过成块预测压缩步数；双向扩散天生具备左右双侧上下文视野，天然胜任语音局部无缝编辑与并行推理。</li>
 <li><strong>失效边界</strong>：整句非自回归与全局扩散往往需要预设总时长，开放式流式对话难度高于因果自回归，需借助分块流匹配或块扩散折中；多步去噪迭代也会抬高单块算力延迟。</li>
@@ -1489,7 +1489,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

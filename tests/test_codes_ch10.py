@@ -381,6 +381,13 @@ class TestChapter10ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertEqual(results["E10-09"]["rollback_phantom_words"], 0)
         self.assertFalse(results["E10-11"]["stale_gen1_accepted"])
         self.assertTrue(results["E10-11"]["fresh_gen2_accepted"])
+        # Eq. 10-1 accounting: N_t is model-chosen; no fixed text-to-speech ratio.
+        self.assertEqual(results["E10-11"]["chunk_count"], 10)
+        self.assertEqual(results["E10-11"]["chunk_listen_count"], 4)
+        self.assertEqual(results["E10-11"]["chunk_speak_count"], 5)
+        self.assertEqual(results["E10-11"]["chunk_interrupt_count"], 1)
+        self.assertEqual(results["E10-11"]["chunk_text_tokens_total"], 39)
+        self.assertEqual(results["E10-11"]["chunk_zero_text_count"], 5)
         self.assertGreater(results["E10-13"]["surge_10t_multiplier"], 3.4)
         self.assertGreater(results["E10-14"]["compression_savings_40t_pct"], 25.0)
         self.assertLess(results["E10-16"]["eff_wait_hit85_ms"], 50.0)

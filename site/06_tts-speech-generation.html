@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -684,7 +684,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>商业云端 TTS 2026-12 锚点（详见 <code>2026-12.json</code>）</strong>：<strong>MiniMax Speech 2.5 / 2.6</strong> 按 <code>$60/$100</code> 每百万字计费，且需澄清论文 <code>2505.07916</code> 中的“免转写”仅指参考音频免文本标注而非输入文本免写。<strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> 覆盖 130 / 101 语种，2026 年底前定价 <code>$9</code> / <code>$6</code> 每百万输出音频 token，全面取代旧版 2.5 Flash Preview TTS；<strong>ElevenLabs Eleven v4 / v4 Turbo</strong> 支持 90+ 语种与 10,000 字上下文，<code>v4 Turbo</code> 约 $100\ \mathrm{ms}$ TTFA，定价 <code>$0.04</code> / <code>$0.08</code> 每千字。</p>
+<p><strong>商业云端 TTS 2026-12 锚点（详见 <code>2026-12.json</code>）</strong>：<strong>MiniMax Speech 2.5 / 2.6</strong> 按 <code>$60/$100</code> 每百万字计费，且需澄清论文 <code>2505.07916</code> 中的“免转写”仅指参考音频免文本标注而非输入文本免写。<strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> 覆盖 130 / 101 语种，2026 年底前定价 <code>$9</code> / <code>$6</code> 每百万输出音频 token，全面取代旧版 2.5 Flash Preview TTS；<strong>ElevenLabs Eleven v4 / v4 Turbo</strong> 支持 90+ 语种与 10,000 字上下文，<code>v4 Turbo</code> 约 $100\ \mathrm{ms}$ TTFA；API 定价 <code>v4</code> <code>$0.08</code>、<code>v4 Turbo</code> <code>$0.04</code> 每千字（ElevenLabs API Pricing，2026-12 核验）。</p>
 </blockquote>
 <h3 id="sec-6-1-3">6.1.3 零跳步数学推导：提示拼接开销、熵坍缩与熵峰检测、及流式 TTFA 预算</h3>
 <p>我们从数学上定量刻画自回归 TTS 的三项核心工程机制，并在退化极限下自检，所有数值均与实验 <code>E06-01</code>～<code>E06-04</code> 严格一致。</p>
@@ -731,14 +731,14 @@ window.MathJax = {
 <p>其中首段文本等待 $L_{\mathrm{txt\_wait}}$ 取决于起播文本 token 数 $N_{\mathrm{txt}}^{\mathrm{wait}}$ 与上游速率 $R_{\mathrm{txt}}$；自回归生成耗时 $L_{\mathrm{LM\_gen}}$ 取决于首块帧数 $N_{\mathrm{chunk}}$、前瞻帧数 $N_{\mathrm{la}}$ 与单帧耗时 $t_{\mathrm{LM}}$；$t_{\mathrm{dec}}$ 为因果声学/声码耗时，$t_{\mathrm{ola}}$ 为重叠相加缓冲。</p>
 <p>对应稳态流式实时率须按<strong>单块新增音频时长</strong> $D_{\mathrm{chunk}} = N_{\mathrm{chunk}} / f_r$ 归一化（呼应音频评测红线 3）：</p>
 <p id="eq-6-8" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} \lt  1 \tag{6-8}$$</p>
-<p>在实验 <code>E06-04</code> 的参数化瀑布对比中，四类代表管线的首包延迟差距清晰可见：</p>
+<p>在实验 <code>E06-04</code> 的参数化瀑布对比中，四类代表管线的首包延迟差距清晰可见（Qwen3-TTS 行以官方实测分解为锚点，其余为教学参数）：</p>
 <ul>
-<li><strong>Qwen3-TTS-12Hz</strong>：$12.5\ \mathrm{Hz}$、$N_{\mathrm{chunk}}=1$、零前瞻与因果卷积解码器，$25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$；</li>
+<li><strong>Qwen3-TTS-12Hz</strong>：官方 0.6B 首包 $\mathbf{97\ \mathrm{ms}}$ = LM TTFP $93\ \mathrm{ms}$ + 解码 $4\ \mathrm{ms}$，1.7B 为 $\mathbf{101\ \mathrm{ms}}$（<code>2601.15621</code> 表 2）；四段参数化预算与线上 TTFA 口径见<a href="12_streaming-serving-edge.html#sec-12-1-4">第 12 章 §12.1.4</a>；</li>
 <li><strong>FireRedTTS-2</strong>：$12.5\ \mathrm{Hz}$ 双 Transformer 交错流，首包为 $\mathbf{140.0\ \mathrm{ms}}$；</li>
 <li><strong>CosyVoice 2/3</strong>：$25\ \mathrm{Hz}$ 语义流配块感知因果流匹配（$N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$），首包约 $\mathbf{150.0\ \mathrm{ms}}$；</li>
 <li><strong>离线全句 NAR 模型</strong>：须等完 $24$ token 整句文本加全句 DiT 积分，$800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 <strong>$\mathbf{10.93\times}$</strong>。</li>
 </ul>
-<pre><code class="language-text">Qwen3-TTS (97 ms)  : [等字 25][LM 48][解码 24]▶ 发声!
+<pre><code class="language-text">Qwen3-TTS (97 ms)  : [LM TTFP 93][解码 4]▶ 发声!（0.6B 官方；1.7B 101 ms）
 CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 离线 NAR (1060 ms) : [================ 等整句 800 ms ================][=== DiT 260 ms ===]▶ 发声
 </code></pre>
@@ -1044,12 +1044,20 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td><code>2601.15621</code>（<strong>Apache-2.0</strong>）</td>
 </tr>
 <tr>
-<td><strong>CosyVoice 3</strong>（0.5–1.5B）</td>
+<td><strong>CosyVoice 3</strong>（1.5B）</td>
 <td>AR + 因果 CFM</td>
-<td><code>1.45%</code> / <code>0.720</code></td>
-<td><strong><code>0.71%</code></strong> / <code>0.781</code></td>
-<td><strong><code>5.83%</code></strong></td>
-<td><code>2505.17589</code>（<strong>Apache-2.0</strong>）</td>
+<td><code>2.21%</code> / <code>0.720</code></td>
+<td><code>1.12%</code> / <code>0.781</code></td>
+<td><code>5.83%</code></td>
+<td><code>2505.17589</code>（表 4；<strong>Apache-2.0</strong>）；另见 <code>2601.15621</code> 表 5</td>
+</tr>
+<tr>
+<td><strong>CosyVoice 3</strong>（1.5B，RL）</td>
+<td>AR + 因果 CFM + RL</td>
+<td><strong><code>1.45%</code></strong> / <code>0.695</code></td>
+<td><strong><code>0.71%</code></strong> / <code>0.775</code></td>
+<td><strong><code>5.66%</code></strong></td>
+<td><code>2505.17589</code>（表 4；<strong>Apache-2.0</strong>）</td>
 </tr>
 <tr>
 <td><strong>IndexTTS 2</strong>（1.5B）</td>
@@ -1094,16 +1102,19 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 </tbody>
 </table></div>
 <blockquote>
-<p>注：<code>CosyVoice 3</code> 表中 WER/CER 取自 <code>2601.15621</code> Tab. 5（其 1.5B 同口径为 EN <code>2.22%</code> / ZH <code>1.12%</code>）；<code>Chatterbox-Flash</code> 流式模式 EN WER 达 <code>1.73%</code>。</p>
+<p>注：<code>CosyVoice 3</code> 两行同取自 <code>2505.17589</code> 表 4（SEED test-zh / test-en / test-hard，<code>SIM-o</code> 为 WavLM 口径），未标 RL 者为 1.5B 原始 checkpoint；<code>2601.15621</code> 表 5 的 <code>CosyVoice 3</code> 列（ZH <code>0.71%</code> / EN <code>1.45%</code>）与本表 RL 行一致。<code>Chatterbox-Flash</code> 流式模式 EN WER 达 <code>1.73%</code>。</p>
 </blockquote>
 <h4 id="h4-定量表-6b-复杂表现力-emergenttts-eval-与分布保真-">定量表 6B：复杂表现力（EmergentTTS-Eval）与分布保真（TTSDS2）补充锚点</h4>
 <p>仅看朗读式 <code>Seed-TTS-Eval</code> 会掩盖情感起伏、疑问句升调与副语言短板。以下两项互补评测分别检验高难表现力与跨域真人相关性：</p>
+<blockquote>
+<p><strong>列序提醒</strong>：<code>EmergentTTS-Eval</code> 表 1 的列序为 Emotions → Foreign Words → Paralinguistics → Complex Pronunciation → Questions → Syntactic Complexity → Overall；官方仓库榜把 Overall 放在最前，引用时勿混。</p>
+</blockquote>
 <ol>
 <li><strong>EmergentTTS-Eval</strong>（<code>arXiv:2505.23009</code>）：以 LALM 为裁判，相对 <code>gpt-4o-mini-tts</code> 基线（Alloy $= 50.00\%$）计算胜率（$\uparrow$）：<ul>
-<li><strong>GPT-4o-audio-preview</strong>（强提示 Ballad）：总胜率 <strong>$65.17\%$</strong>，情感 <strong>$88.84\%$</strong>，副语言 <strong>$82.14\%$</strong>，疑问句 $47.85\%$；</li>
+<li><strong>GPT-4o-audio-preview</strong>（强提示 Ballad）：情感 <strong>$88.84\%$</strong>、外语词 $60.17\%$、副语言 <strong>$82.14\%$</strong>、复杂发音 $40.40\%$、疑问句 <strong>$56.96\%$</strong>、句法 $59.53\%$、总胜率 <strong>$65.17\%$</strong>；</li>
 <li><strong>Qwen2.5-Omni</strong>（强提示 Chelsie）：情感 $41.60\%$，疑问句 <strong>$51.78\%$</strong>；</li>
 <li><strong>MiniMax <code>speech-02-hd</code></strong>：情感 $40.86\%$，疑问句 $47.32\%$；</li>
-<li><strong>ElevenLabs Multilingual v2</strong>：总胜率 $35.53\%$，情感 $30.35\%$，副语言 $35.53\%$，复杂句法 $14.48\%$；</li>
+<li><strong>ElevenLabs Multilingual v2</strong>：情感 $30.35\%$、外语词 $35.53\%$、副语言 $45.53\%$、复杂发音 $14.48\%$、疑问句 $39.46\%$、句法 $35.53\%$、总胜率 $33.89\%$；</li>
 <li><strong>Sesame CSM-1B</strong>：情感 $15.96\%$，疑问句 $31.78\%$，说明缺显式强情感指令的会话小模型在极端情绪上仍弱于大型全模态模型。</li>
 </ul>
 </li>
@@ -1124,7 +1135,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <li><strong>上游原生口语对齐——<code>Ready to Speak</code>（Thonet et al., EMNLP 2026，<code>arXiv:2609.01246</code>）</strong>：与其让 LLM 先写出满屏 Markdown 再由后处理硬砍（经常破坏语义连贯性），不如在对齐阶段直接教会 LLM 生成“天生适合朗读”的口语回答。NAVER LABS Europe 提出 <strong>CORA</strong>（点单）与 <strong>Recipe</strong>（菜谱）口语偏好数据集，并通过<strong>特征感知采样与微调（FaST）</strong>联合优化回答有用性与可解释口语特征（缩写密度、数字口语化、句式流畅度），从源头压低非口语文本比例。</li>
 <li><strong>中游解码期硬门禁——<code>forbidden_tokens</code> Logits 屏蔽</strong>：即使做了口语提示或微调，长尾采样下 LLM 仍可能偶发吐出 <code>*</code>、<code>#</code>、<code>`</code>、<code>|</code>、<code>[</code>、<code>]</code> 等排版符号。在开源与自托管语音助手推理栈（如 <strong>MiniCPM-o 4.5</strong> <code>arXiv:2604.27393</code>、vLLM 与自定义 logits 处理器）中，工程标配是在每步 Softmax 之前维护一张禁用 token 表 $\mathcal{F}$，把全部不可发声排版 token 的 logits 强制置为 $-\infty$，在数学上实现<strong>零泄漏硬保证</strong>。</li>
 <li><strong>下游非标准词规整（TN）与流式切句</strong>：面对合法数字与实体——如日期 <code>2026-12-07</code>、货币 <code>$1,250.50</code> / <code>¥98.5</code>、百分比 <code>15.5%</code>、版本号 <code>v2.5</code> 与代码段——系统按延迟预算选择两条规整路线：<ul>
-<li><strong>确定性加权有限状态机（WFST）</strong>：把 <code>$1.5k → 一千五百美元</code> 这类展开规则编译成状态转移图，输入字符逐格查表输出，如开源 <strong>WeTextProcessing</strong>（基准见 <code>arXiv:2309.07413</code>），微秒级延迟且完全可审计，但歧义缩写维护成本高；</li>
+<li><strong>确定性加权有限状态机（WFST）</strong>：把 <code>$1.5k → 一千五百美元</code> 这类展开规则编译成状态转移图，输入字符逐格查表输出，如开源 <strong>WeTextProcessing</strong>（工具包见 GitHub；同类神经化路线见 CPPF <code>arXiv:2309.07413</code>），微秒级延迟且完全可审计，但歧义缩写维护成本高；</li>
 <li><strong>少样本神经/LLM 文本规整</strong>：延续 NVIDIA GPT-TN（<code>arXiv:2309.13426</code>）思路，<strong><code>PolyNorm</code></strong>（EMNLP Industry 2025，<code>arXiv:2511.03080</code>）利用少样本 LLM 统一多语种非标准词口语展开，在复杂上下文歧义（如 <code>"1/2"</code> 读“二分之一”还是“一月二日”）上显著优于静态规则图。</li>
 </ul>
 </li>
@@ -1520,6 +1531,9 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p><a id="e06-04"></a></p>
 <h4 id="e06-04-heading">E06-04：<code>[纸笔热身]</code> 流式 TTS 首包延迟（TTFA）瀑布对比</h4>
 <p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-6-7">式 (6-7)</a> 的四段加法模型 $\mathrm{TTFA} = N_{\mathrm{txt}}^{\mathrm{wait}}/R_{\mathrm{txt}} + (N_{\mathrm{chunk}}+N_{\mathrm{la}})t_{\mathrm{LM}} + t_{\mathrm{dec}} + t_{\mathrm{ola}}$，手算并对比下列四类架构的端到端首包延迟及最快方案相对离线模型的倍率：</p>
+<blockquote>
+<p><strong>口径说明</strong>：本题为参数化演练，下列逐项取值是为演示加法结构而设的教学参数，不代表对应系统的官方实测拆解。Qwen3-TTS 的官方口径为 0.6B $93 + 4 = 97\ \mathrm{ms}$、1.7B $97 + 4 = 101\ \mathrm{ms}$（<code>2601.15621</code> 表 2）；通用部署预算与线上 TTFA 口径见第 12 章。</p>
+</blockquote>
 <ul>
 <li><strong>Qwen3-TTS-12Hz</strong>：等 $1$ 词（$40\ \mathrm{tps}$）、$1$ 帧 $\times 48\ \mathrm{ms}$ LM、$24\ \mathrm{ms}$ 解码、$0\ \mathrm{ms}$ OLA；</li>
 <li><strong>FireRedTTS-2</strong>：等 $2$ 词（$40\ \mathrm{tps}$）、$2\times 30\ \mathrm{ms}$ LM、$22\ \mathrm{ms}$ 解码、$8\ \mathrm{ms}$ OLA；</li>
@@ -1537,13 +1551,13 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <summary>✅ 分步参考解答（点击展开）</summary>
 <ul>
 <li><strong>Step 1（三款流式架构 TTFA）</strong>：<ul>
-<li>Qwen3-TTS-12Hz：$25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$；</li>
+<li>Qwen3-TTS-12Hz：$25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$（教学参数；官方 0.6B 为 $93 + 4 = 97\ \mathrm{ms}$）；</li>
 <li>FireRedTTS-2：$50 + 2\times 30 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$；</li>
 <li>CosyVoice 2/3：$50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$。</li>
 </ul>
 </li>
 <li><strong>Step 2（离线 NAR 对比）</strong>：$24/30\times 1000 + 260 = 800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$，Qwen3-TTS-12Hz 首包响应快了 $1060 / 97 = \mathbf{10.93\times}$。</li>
-<li><strong>工程启示</strong>：实测 TTFA 中最大的隐形杀手往往不是声码器算力，而是必须等齐整句文本或前瞻帧的算法缓冲墙。</li>
+<li><strong>工程启示</strong>：线上 TTFA 中最大的隐形杀手往往不是声码器算力，而是必须等齐整句文本或前瞻帧的算法缓冲墙。</li>
 </ul>
 </details>
 <p><a id="e06-05"></a></p>
@@ -1917,7 +1931,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

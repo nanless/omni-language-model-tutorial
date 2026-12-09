@@ -286,11 +286,12 @@ def simulate_llm_lexical_blindspot(
     n_samples: int = 400,
     seed: int = 1208,
 ) -> list[dict[str, float]]:
-    """[Mechanistic Toy] Replicate the LLM Lexical Blindspot (arXiv:2609.26823; Ch. 12 §12.3.2).
+    """[Mechanistic Toy] Illustrate the 6/7-bit LLM Lexical Blindspot (arXiv:2609.26823v2; Ch. 12 §12.3.2).
 
     Discrete semantic/lexical classification sits on wide-margin directions that stay
-    intact down to 6-bit (and survive well at 4-bit), whereas fine continuous prosody /
-    emotion cues live in low-energy orthogonal subspaces that degrade rapidly at <=6-bit.
+    intact at 6 bits, whereas fine continuous prosody / emotion cues live in low-energy
+    orthogonal subspaces that degrade rapidly. The 4-bit sweep is a book-level
+    extrapolation beyond the paper's 6/7-bit experimental scope.
     """
     rng = np.random.default_rng(seed)
     d = 32

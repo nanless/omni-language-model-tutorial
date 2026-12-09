@@ -221,7 +221,7 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
 
 ### 4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks
 
-**Wall 1**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ semantic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ acoustic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to **`2:3`**? Check block durations (`E04-07`):
+**Wall 1**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to **`2:3`**? Check block durations (`E04-07`):
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 

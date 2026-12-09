@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -935,7 +935,7 @@ swift rlhf \
 <ul>
 <li><strong>Continuous Flow-Matching Online RL (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code>)</strong>: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying <code>F5R-TTS</code> <code>arXiv:2504.02407</code>).</li>
 <li><strong>Few-Step Distillation + Metric RL (<code>DMOSpeech</code> <code>arXiv:2410.11097</code> / <code>DMOSpeech 2</code> <code>arXiv:2507.14988</code>)</strong>: Combines <code>DMD2</code> distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.</li>
-<li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>MMSU 98.30</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> adaptive-rate interleaved alignment for streaming speech generation.</li>
+<li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>Big Bench Audio 98.30</code>, <code>MMSU 79.03</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> adaptive-rate interleaved alignment for streaming speech generation.</li>
 </ul>
 <hr />
 <h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> &amp; <code>verl-omni</code> Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
@@ -1423,7 +1423,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

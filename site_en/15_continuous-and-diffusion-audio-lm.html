@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -679,21 +679,31 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p>$$\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.04 + 0.01 + 0.04 + 0.09 = 0.18$$</p>
 <p>Plugging into the 4-dim diagonal Gaussian negative log-likelihood yields:</p>
 <p>$$-\ln \mathcal{N}(\mathbf{z}_t; \boldsymbol{\mu}_t, 0.25\,\mathbf{I}_4) = \frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 \approx 0.9032 + 0.36 = 1.2632\ \mathrm{nats}$$</p>
-<p>Now check stagnation vs. motion: when adjacent true Mel frames differ by $\Delta = 3.456$ in $L_1$ norm, a stagnant copy $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$ receives flux loss $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$, whereas a dynamic predictor earns <code>-3.456</code>, creating an immediate gradient reward for forward motion (verified identically in <code>E15-02</code>).</p>
+<p>Now check stagnation vs. motion: per Eq. (8) of the paper the flux term acts on the <strong>Gaussian mean</strong> $\boldsymbol{\mu}_t$, not on the Mel prediction $\boldsymbol{\gamma}_t$. When adjacent true Mel frames sit at an average $L_1$ distance $\Delta = 3.456$, a stagnant copy $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$ gives per-frame flux $\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$, whereas a dynamic predictor earns about <code>3.456</code> per frame; summing with the negative sign then creates an immediate gradient reward for forward motion (verified identically in <code>E15-02</code>).</p>
 <h4 id="sec-3">3. Zero-Skip Derivation: Diagonal Gaussian Head, KL Regularization, and MELLE Loss</h4>
 <p>At discrete frame step $t \in \{0, \dots, T-1\}$, the causal Transformer emits hidden state $\mathbf{e}_t \in \mathbb{R}^d$, projected to diagonal-Gaussian mean and log-variance and sampled via reparameterization:</p>
 <p id="eq-15-2" class="equation-anchor">$$\bigl[\boldsymbol{\mu}_t,\; \ln\boldsymbol{\sigma}_t^2\bigr] = \mathbf{W}_G \mathbf{e}_t + \mathbf{b}_G, \qquad \mathbf{z}_t = \boldsymbol{\mu}_t + \boldsymbol{\sigma}_t \odot \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \tag{15-2}$$</p>
 <p>A lightweight linear layer maps $\mathbf{z}_t$ to pre-refinement Mel frame $\boldsymbol{\gamma}_t$, followed by a residual PostNet producing final output $\hat{\mathbf{y}}_t$.</p>
-<p>For diagonal posterior $q_\theta(\mathbf{z}_t \mid \mathbf{e}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ and prior $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{0}, \sigma_p^2\mathbf{I})$, the per-frame NLL and exact analytical KL divergence expand as:</p>
+<p>The single most important divergence from a standard VAE (Kingma and Welling, 2014) is the <strong>choice of prior</strong>. A standard VAE sets $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{0}, \mathbf{I})$; MELLE §3.3 states verbatim: "Unlike Kingma and Welling (2014), which selects $p(\mathbf{z}_t)$ as a standard normal distribution, we define $p(\mathbf{z}_t)$ as $\mathcal{N}(\mathbf{y}_t, \mathbf{I})$."</p>
+<p>The prior is thus centred on the current ground-truth Mel frame $\mathbf{y}_t^{\mathrm{gt}}$, with the latent dimension set equal to the Mel dimension $D$. That rewrites the KL term from "pull the latent toward the origin" into "pull the latent toward the target frame itself"—the paper's "shortcut on the optimization path".</p>
+<p>For diagonal posterior $q_\theta(\mathbf{z}_t \mid \mathbf{e}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ and prior $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{m}_p, \sigma_p^2\mathbf{I})$, the per-frame NLL and exact analytical KL divergence expand as:</p>
 <p id="eq-15-3" class="equation-anchor">$$\begin{aligned}
 \mathcal{L}_{\mathrm{NLL}}(\mathbf{z}_t) &= -\ln \prod_{d=1}^{D} \frac{1}{\sqrt{2\pi\sigma_{t,d}^2}}\exp\!\left(-\frac{(z_{t,d} - \mu_{t,d})^2}{2\sigma_{t,d}^2}\right) = \frac{1}{2}\sum_{d=1}^{D}\left(\ln(2\pi) + \ln\sigma_{t,d}^2 + \frac{(z_{t,d} - \mu_{t,d})^2}{\sigma_{t,d}^2}\right), \\
-D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + \mu_{t,d}^2}{\sigma_p^2} - 1\right)
+D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + (\mu_{t,d} - m_{p,d})^2}{\sigma_p^2} - 1\right)
 \end{aligned} \tag{15-3}$$</p>
-<p><strong>Degenerate-Limit Check</strong>: Setting $\sigma_{t,d} \equiv \sigma$ collapses <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>'s NLL to $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$—exact weighted MSE regression. Setting $\boldsymbol{\mu}_t = \mathbf{0}$ and $\boldsymbol{\sigma}_t = \sigma_p \mathbf{1}$ sets KL identically to zero (<code>E15-02</code> verifies <code>0.0</code> discrepancy between diagonal and isotropic closed forms).</p>
-<p>Beginners often ask why <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> derives Gaussian NLL while MELLE's training loss <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> uses $L_1 + L_2$ regression on Mel outputs. Under adaptive-variance NLL directly on spectrograms, models inflate $\sigma_{t,d}^2$ on hard frames to dodge penalties. MELLE therefore keeps stochastic sampling and KL regularization on latent $\mathbf{z}_t$, applies robust $L_1 + L_2$ regression on $\hat{\mathbf{y}}_t$, and adds <strong>Spectrogram Flux Loss</strong> plus stop-token loss:</p>
-<p id="eq-15-4" class="equation-anchor">$$\mathcal{L}_{\mathrm{MELLE}} = \underbrace{\frac{1}{T}\sum_{t=0}^{T-1}\Big(\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_1 + \|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\|_2^2\Big)}_{\mathcal{L}_{\mathrm{reg}}} + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \underbrace{-\frac{\lambda_{\mathrm{flux}}}{T-1}\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1}_{\lambda_{\mathrm{flux}}\mathcal{L}_{\mathrm{flux}}} + \mathcal{L}_{\mathrm{stop}} \tag{15-4}$$</p>
-<p>Note that the per-frame norms $\|\cdot\|_1$ and $\|\cdot\|_2^2$ in <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> <strong>sum</strong> across all $D$ Mel channels (<code>sum(axis=-1)</code> in <code>melle_composite_loss</code>, then averaged over $T$ frames rather than channels) so $\mathcal{L}_{\mathrm{reg}}$ stays scale-consistent with $\mathcal{L}_{\mathrm{KL}}$ and $\mathcal{L}_{\mathrm{flux}}$.</p>
-<p>On a $24 \times 16$ evolving spectrogram in <code>E15-02</code>, stagnant frame copying gives $\mathcal{L}_{\mathrm{flux}} = 0.0$ and total loss <strong><code>4.2101</code></strong>, whereas dynamic tracking drives $\mathcal{L}_{\mathrm{flux}}$ down to <strong><code>-3.4561</code></strong> (exact <code>-3.456075</code>) and total loss to <strong><code>-0.4836</code></strong>, strongly propelling autoregressive progression.</p>
+<p>Substituting $\mathbf{m}_p = \mathbf{y}_t^{\mathrm{gt}}$ and $\sigma_p = 1$ recovers the paper's Eq. (7)/(9): $D_{\mathrm{KL}} = \frac{1}{2}\sum_{d}\bigl(\sigma_{t,d}^2 + (\mu_{t,d} - y_{t,d}^{\mathrm{gt}})^2 - 1 - \ln\sigma_{t,d}^2\bigr)$, where the paper writes the constant term as $-d$ with $d$ the feature dimension.</p>
+<p><strong>Degenerate-Limit Check</strong>: Setting $\sigma_{t,d} \equiv \sigma$ collapses <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>'s NLL to $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$—exact weighted MSE regression.</p>
+<p>The KL zero point must be re-identified: under MELLE's prior with $\sigma_p = 1$, KL vanishes <strong>iff</strong> $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ and $\boldsymbol{\sigma}_t = \mathbf{1}$. The standard-VAE intuition "$\boldsymbol{\mu}_t = \mathbf{0}$ makes KL zero" no longer holds—there $D_{\mathrm{KL}} = \frac{1}{2}\sum_d\bigl(1 + (y_{t,d}^{\mathrm{gt}})^2 - 1 - 0\bigr) = \frac{1}{2}\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2 > 0$, so pinning the mean at the origin pays a permanent penalty. <code>E15-02</code> verifies both facts: the diagonal-versus-isotropic NLL discrepancy is exactly <code>0.0</code>, while on the $24\times 16$ toy spectrogram the KL is <code>0.0</code> at $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ but <code>4.4604</code> at $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ (per-frame means).</p>
+<p>Beginners often ask why <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> derives Gaussian NLL while MELLE's training loss <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> uses $L_1 + L_2$ regression on Mel outputs. Under adaptive-variance NLL directly on spectrograms, models inflate $\sigma_{t,d}^2$ on hard frames to dodge penalties. MELLE therefore keeps stochastic sampling and KL regularization on latent $\mathbf{z}_t$, applies robust $L_1 + L_2$ regression to <strong>both</strong> the pre-refinement prediction $\boldsymbol{\gamma}_t$ and the PostNet output $\hat{\mathbf{y}}_t$ (paper Eq. (6)), and adds <strong>Spectrogram Flux Loss</strong> plus stop-token loss, giving paper Eq. (5):</p>
+<p id="eq-15-4" class="equation-anchor">$$\begin{aligned}
+\mathcal{L}_{\mathrm{MELLE}} &= \mathcal{L}_{\mathrm{reg}} + \lambda_{\mathrm{KL}}\,\mathcal{L}_{\mathrm{KL}} + \lambda_{\mathrm{flux}}\,\mathcal{L}_{\mathrm{flux}} + \lambda_{\mathrm{stop}}\,\mathcal{L}_{\mathrm{stop}}, \\
+\mathcal{L}_{\mathrm{reg}} &= \sum_{t=0}^{T-1}\Big[\bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_1 + \bigl\|\boldsymbol{\gamma}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_2^2 + \bigl\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_1 + \bigl\|\hat{\mathbf{y}}_t - \mathbf{y}_t^{\mathrm{gt}}\bigr\|_2^2\Big], \\
+\mathcal{L}_{\mathrm{KL}} &= \frac{1}{2}\sum_{t=0}^{T-1}\sum_{d=1}^{D}\Big(\sigma_{t,d}^2 + \bigl(\mu_{t,d} - y_{t,d}^{\mathrm{gt}}\bigr)^2 - 1 - \ln\sigma_{t,d}^2\Big), \\
+\mathcal{L}_{\mathrm{flux}} &= -\sum_{t=1}^{T-1}\bigl\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\bigr\|_1
+\end{aligned} \tag{15-4}$$</p>
+<p>Three details deserve a word-by-word check. First, $\mathcal{L}_{\mathrm{reg}}$ covers <strong>two</strong> branches—paper Eq. (6) writes $\|\mathbf{y} - \mathbf{y}'\|_1 + \|\mathbf{y} - \mathbf{y}'\|_2^2 + \|\mathbf{y} - \mathbf{y}''\|_1 + \|\mathbf{y} - \mathbf{y}''\|_2^2$, so the coarse frame and the refined frame are each penalized. Second, $\mathcal{L}_{\mathrm{flux}}$ acts on the Gaussian mean $\boldsymbol{\mu}_t$ (paper Eq. (8): $-\sum_{t=1}^{T-1}\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}\|_1$), not on the Mel frame $\boldsymbol{\gamma}_t$, and carries <strong>no</strong> $\frac{1}{T-1}$ time normalization. Third, the paper's training configuration uses $\lambda_{\mathrm{KL}} = 0.1$ (held at 0 for the first 10K steps), $\lambda_{\mathrm{flux}} = 0.5$, and $\lambda_{\mathrm{stop}} = 1.0$.</p>
+<p>The norms in <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> <strong>sum</strong> across the $D$ feature channels, and the paper keeps the raw sums over time; the book's code <code>melle_composite_loss</code> instead converts all three per-frame terms to time averages ($\sum_t \to \frac{1}{T}\sum_t$ and $\sum_{t=1}^{T-1} \to \frac{1}{T-1}\sum_{t=1}^{T-1}$, equivalent to scaling $\lambda_{\mathrm{KL}}$ and $\lambda_{\mathrm{flux}}$ by $T$ or $T-1$) so that the terms stay comparable across sequence lengths. Numbers reported by <code>E15-02</code> are therefore "per-frame mean" quantities, a constant factor away from the paper's raw sums.</p>
+<p>On a $24 \times 16$ evolving spectrogram in <code>E15-02</code> ($T = 24$, per-frame means), stagnant frame copying gives $\mathcal{L}_{\mathrm{flux}} = 0.0$ and total loss <strong><code>8.2835</code></strong>, whereas dynamic tracking drives $\mathcal{L}_{\mathrm{flux}}$ down to <strong><code>-3.4561</code></strong> (per-frame mean, exact <code>-3.456075</code>; times $T-1 = 23$ this is the paper-scale <code>-79.4897</code>) and total loss to <strong><code>0.6200</code></strong> (exact <code>0.620042</code>), strongly propelling autoregressive progression.</p>
 <p>While MELLE proved VQ-free synthesis works, unimodal diagonal Gaussians still struggle to fit complex multimodal acoustic posteriors. Two rapid architectural bridges soon connected MELLE to modern continuous speech LMs:</p>
 <ul>
 <li><strong>Per-token flow matching</strong>: MELLE's direct successor <strong>FELLE</strong> (<code>arXiv:2502.11128</code>) replaces the Gaussian head with token-wise coarse-to-fine flow matching; in parallel, latent diffusion matured via <strong>DiffVoice</strong> (<code>arXiv:2304.11750</code>) and alignment-free <strong>DiTTo-TTS</strong> (<code>arXiv:2406.11427</code>, ICLR 2025).</li>
@@ -902,11 +912,11 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <td><code>arXiv:2601.15621</code> Table 5</td>
 </tr>
 <tr>
-<td><strong>CosyVoice 3</strong> (Open 1.5B · discrete FSQ + RL FM)</td>
-<td>$1.45$ / $2.22^*$ (<code>SIM-o</code> $0.720^*$)</td>
-<td><strong>$0.71$</strong> / $1.12^*$ (<code>SIM-o</code> $0.781^*$)</td>
-<td><strong>$5.83^*$</strong></td>
-<td><code>2601.15621</code> Table 5 / open re-eval$^*$</td>
+<td><strong>CosyVoice 3-1.5B RL</strong> (Open 1.5B · discrete FSQ + RL FM)</td>
+<td><strong>$1.45$</strong> / $0.695$</td>
+<td><strong>$0.71$</strong> / $0.775$</td>
+<td><strong>$5.66$</strong></td>
+<td><code>2505.17589</code> Table 4 (1.5B RL); <code>2601.15621</code> Table 5 re-lists WER</td>
 </tr>
 <tr>
 <td><strong>F5-TTS</strong> (Open 0.3B · non-AR OT-CFM DiT)</td>
@@ -1437,7 +1447,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <tr>
 <td><strong>Tier 2: Core Mechanisms &amp; Hand Derivations</strong></td>
 <td><a href="#e15-02">E15-02</a>, <a href="#e15-06">E15-06</a>, <a href="#e15-08">E15-08</a>, <a href="#e15-11">E15-11</a></td>
-<td>Diagonal Gaussian NLL reduction, Pocket-TTS CPU RTF, absorbing schedule weights, and Block Diffusion KV speedup</td>
+<td>Diagonal Gaussian NLL reduction and KL prior centre, Pocket-TTS CPU RTF, absorbing schedule weights, and Block Diffusion KV speedup</td>
 </tr>
 <tr>
 <td><strong>Tier 3: Zero-GPU Simulation &amp; Counterexamples</strong></td>
@@ -1483,17 +1493,22 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </ul>
 </details>
 <p><a id="e15-02"></a></p>
-<h4 id="e15-02-heading">E15-02: <code>[Core · Derivation &amp; Lab]</code> Diagonal Gaussian NLL Reduction and MELLE Spectrogram Flux</h4>
-<p><strong>Problem</strong>: Complete two verification steps:</p>
+<h4 id="e15-02-heading">E15-02: <code>[Core · Derivation &amp; Lab]</code> Diagonal Gaussian NLL Reduction, KL Prior Centre and MELLE Spectrogram Flux</h4>
+<p><strong>Problem</strong>: Complete three verification steps:</p>
 <ul>
 <li><strong>(1) Paper &amp; pencil</strong>: For 4-dim target $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$, predicted mean $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$, and constant diagonal std $\sigma = 0.5$, compute NLL using both <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>'s per-dimension sum and the isotropic closed form and verify their difference.</li>
-<li><strong>(2) Zero-GPU lab</strong>: On <code>chapter15_experiments.py</code>'s $24 \times 16$ sinusoidal evolving Mel spectrogram ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$), evaluate <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking (<code>0.08</code> noise std).</li>
+<li><strong>(2) KL zero point</strong>: Under MELLE's prior $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$, substitute $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ and $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ into the KL branch of <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>, state which one vanishes, and confirm it against the measured value on the $24 \times 16$ toy spectrogram.</li>
+<li><strong>(3) Zero-GPU lab</strong>: On <code>chapter15_experiments.py</code>'s $24 \times 16$ sinusoidal evolving Mel spectrogram ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$), evaluate <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking (<code>0.08</code> noise std).</li>
 </ul>
+<blockquote>
+<p><strong>What this toy cannot test</strong>: to keep all three per-frame terms on one $24\times 16$ table, the lab feeds the same tensor as Gaussian mean, pre-refinement prediction, and PostNet output ($\boldsymbol{\mu}_t = \boldsymbol{\gamma}_t = \hat{\mathbf{y}}_t$, i.e. it assumes a zero PostNet residual). It therefore checks the three corrections—flux acting on $\boldsymbol{\mu}_t$ rather than $\boldsymbol{\gamma}_t$, the time-normalization convention, and the KL prior centre—but says nothing about the PostNet's own benefit; separating the $\boldsymbol{\gamma}_t$ and $\hat{\mathbf{y}}_t$ branches of <a class="eq-ref" href="#eq-15-4">Eq. (15-4)</a> requires passing two distinct tensors.</p>
+</blockquote>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 <ol>
 <li>Sum squared residuals first: $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$, then divide by $2\sigma^2 = 0.5$.</li>
-<li>Copying the previous frame sets $\boldsymbol{\gamma}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$, forcing the flux term $-\|\boldsymbol{\gamma}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ identically to $0$.</li>
+<li>Copying the previous frame sets $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$, forcing the flux term $-\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ identically to $0$; accidentally writing $\boldsymbol{\gamma}_t$ instead yields the same number here and hides the "flux acts on the mean" design.</li>
+<li>The KL zero point is set by the prior centre: the prior is $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ rather than $\mathcal{N}(\mathbf{0}, \mathbf{I})$, so only $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ vanishes.</li>
 <li><strong>Common pitfall</strong>: Calling <code>mean(axis=-1)</code> instead of <code>sum(axis=-1)</code> over the 16 Mel channels shrinks regression and flux terms by $16\times$ relative to $\mathcal{L}_{\mathrm{KL}}$.</li>
 </ol>
 </details>
@@ -1503,12 +1518,17 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>4-dim NLL reduction check</strong>:<ul>
 <li>Squared error sum $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.04 + 0.01 + 0.04 + 0.09 = 0.18$.</li>
 <li>Isotropic closed form: $\frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 = 0.9032 + 0.36 = \mathbf{1.2632\,\mathrm{nats}}$.</li>
-<li>Discrepancy against <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> per-dimension sum is exact <strong><code>0.0</code></strong>.</li>
+<li>Discrepancy against <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a> per-dimension sum is exact <strong><code>0.0</code></strong>. The NLL branch is prior-free, so changing the prior leaves this step untouched.</li>
 </ul>
 </li>
-<li><strong>MELLE spectrogram flux (zero-GPU measurement)</strong>:<ul>
-<li>Summing across 16 channels and averaging over time: stagnant copying gives $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$ and total loss <strong><code>4.2101</code></strong>.</li>
-<li>Dynamic tracking drops $\mathcal{L}_{\mathrm{flux}}$ to <strong><code>-3.4561</code></strong> (exact <code>-3.456075</code>) and total loss to <strong><code>-0.4836</code></strong>.</li>
+<li><strong>KL prior zero point</strong>:<ul>
+<li>$\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$: per dimension $\sigma^2 + (\mu - y)^2 - 1 - \ln\sigma^2 = 1 + 0 - 1 - 0 = 0$, so KL is exactly <strong><code>0.0</code></strong>.</li>
+<li>$\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$: per dimension $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$, and the $24\times 16$ spectrogram averages to <strong><code>4.4604</code></strong>, not zero.</li>
+</ul>
+</li>
+<li><strong>MELLE spectrogram flux (zero-GPU measurement, per-frame means)</strong>:<ul>
+<li>Summing across 16 channels and averaging over time: stagnant copying gives $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$ and total loss <strong><code>8.2835</code></strong> (the two $\mathcal{L}_{\mathrm{reg}}$ branches are identical here, so it is exactly twice a single branch).</li>
+<li>Dynamic tracking drops $\mathcal{L}_{\mathrm{flux}}$ to <strong><code>-3.4561</code></strong> (per-frame mean, exact <code>-3.456075</code>; times $T-1 = 23$ this is the paper-scale sum <code>-79.4897</code>) and total loss to <strong><code>0.6200</code></strong> (exact <code>0.620042</code>).</li>
 </ul>
 </li>
 </ol>
@@ -1934,7 +1954,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_spatial-array-enhancement-bridge.html">← Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

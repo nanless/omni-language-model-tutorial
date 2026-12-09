@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -2627,24 +2627,24 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </code></pre>
 </details>
 <p><a id="e19-15"></a></p>
-<h4 id="e19-15-heading">E19-15：<code>[T1 热身]</code> Whisper 文本归一化器制造高达 100 pp 的幽灵 WER 波动</h4>
-<p><strong>题目</strong>：考察语义与读音完全等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code>（$N = 13$ 词）与转写结果 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code>。本题承接第 5 章 <code>E05-01</code> 与第 13 章 <code>E13-01</code>，将归一化漂移推至 $100\ \mathrm{pp}$ 极端边界。</p>
-<p>对比原始逐词比对、基础去标点小写与 Whisper 英文规则归一化三种流水线的编辑操作与词错率（WER），说明跨论文评测的规范要求。</p>
+<h4 id="e19-15-heading">E19-15：<code>[T1 热身]</code> 自定义正则与通用规则：高达 100 pp 的幽灵 WER 波动</h4>
+<p><strong>题目</strong>：考察语义与读音完全等价的英文参考句 <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code>（原始 $N = 13$ 词）与转写结果 <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code>。</p>
+<p>本题承接第 5 章 <code>E05-01</code> 与第 13 章 <code>E13-01</code>，对比原始逐词比对、基础去标点小写、为该句对临时定制的 7 条正则与第 13 章 §13.3.2 的通用 <code>whisper_style_normalize</code> 四种流水线的编辑操作与词错率（WER），说明归一化口径不同为何会让同一句对在 $100.00\%$、$0.00\%$ 与 $28.57\%$ 之间切换。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 思路提示与常见误区</summary>
 <ul>
-<li><strong>解题抓手</strong>：逐词列出两句话里的每一处表面差异——大小写、逗号句号、阿拉伯数字 <code>2026</code>、称谓缩写 <code>Dr.</code>、口语连读 <code>going to / gonna</code>、犹豫填充词 <code>uh</code>、英美拼写 <code>color / colour</code> 以及货币 <code>$20</code>。</li>
-<li><strong>常见误区</strong>：把不同论文公布的 WER 直接放进同一张对比表，却没有核对各自是否启用了 <code>Whisper EnglishTextNormalizer</code>——仅靠脚本切换就能凭空差出数十甚至上百个百分点。</li>
+<li><strong>解题抓手</strong>：逐词列出两句话里的每一处表面差异——大小写、逗号句号、阿拉伯数字 <code>2026</code>、称谓缩写 <code>Dr.</code>、口语连读 <code>going to / gonna</code>、犹豫填充词 <code>uh</code>、英美拼写 <code>color / colour</code> 以及货币 <code>$20</code>；再逐条对照两套归一化实现的行为。</li>
+<li><strong>常见误区</strong>：把不同论文公布的 WER 直接放进同一张对比表，却没有核对各自启用了哪一版归一化脚本；更隐蔽的是为单个句对临时写死正则直至 WER 归零，再把它当作 <code>Whisper EnglishTextNormalizer</code> 的实测结果。仅靠脚本切换就能凭空差出数十甚至上百个百分点。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 参考答案（点击展开）</summary>
-<p>同一对参考与转写文本在三套文本预处理下的实测 WER 差异悬殊：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（文本归一化流水线 / 替换 / 删除 / 插入）"><table>
+<p>同一对参考与转写文本在四套文本预处理下的实测 WER 差异悬殊：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（文本归一化流水线 / 替换 / 删除 / 插入（））"><table>
 <thead>
 <tr>
 <th scope="col">文本归一化流水线</th>
-<th scope="col">替换 / 删除 / 插入</th>
+<th scope="col">替换 / 删除 / 插入（$N$）</th>
 <th scope="col">实测 WER</th>
 <th scope="col">误差根源</th>
 </tr>
@@ -2652,25 +2652,31 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <tbody>
 <tr>
 <td>原始逐词比对</td>
-<td>$S=9,\ D=0,\ I=4$</td>
+<td>$S=9,\ D=0,\ I=4$（$N=13$）</td>
 <td>$100.00\%$</td>
 <td>大小写、标点、数字、货币、缩写与英美拼写全判错</td>
 </tr>
 <tr>
 <td>基础去标点小写</td>
-<td>—</td>
+<td>$S=5,\ D=1,\ I=5$（$N=13$）</td>
 <td>$84.62\%$</td>
 <td>仍将 <code>2026</code>、<code>Dr.</code>、<code>$20</code>、<code>colour</code>、<code>gonna</code> 与 <code>uh</code> 计为错词</td>
 </tr>
 <tr>
-<td>Whisper 英文规则归一化</td>
-<td>$S=0,\ D=0,\ I=0$</td>
+<td>定制 7 条正则（本题专用）</td>
+<td>$S=0,\ D=0,\ I=0$（$N=13$）</td>
 <td>$0.00\%$</td>
-<td>同步标准化数字、货币、称谓、连读、拼写与语气词</td>
+<td>逐条删除 <code>uh</code>、展开 <code>gonna</code>、把 <code>Dr.</code> 改写为 <code>doctor</code>；规则为该句对量身定制，不可跨题复用</td>
+</tr>
+<tr>
+<td>第 13 章通用 <code>whisper_style_normalize</code></td>
+<td>$S=2,\ D=1,\ I=1$（$N=14$）</td>
+<td>$28.57\%$</td>
+<td>通用规则完成年份、货币与英美拼写归一，但仍保留 <code>uh</code>、<code>gonna</code> 与 <code>Dr.</code> 的差异；ITN 把 <code>$20</code> 展开为两词，故 $N=14$</td>
 </tr>
 </tbody>
 </table></div>
-<p>未锁定归一化规则就在原始打分与 Whisper 规则间凭空拉出 $100.00\ \mathrm{pp}$ 的幽灵 WER 波动。跨模型与跨论文对比 ASR 精度时，必须固定并披露同一版本的文本归一化脚本。</p>
+<p>$0.00\%$ 只来自为该句对逐条设计的 7 条正则，并不是 Whisper 官方归一化规则，也不等同于本书第 13 章的通用规则；换用后者仍剩 4 处编辑，WER 为 $4/14 = 28.57\%$。相对原始逐词比对的 $100.00\%$，定制口径制造了 $100.00\ \mathrm{pp}$ 的幽灵波动，通用口径也仍有 $71.43\ \mathrm{pp}$。跨模型与跨论文对比 ASR 精度时，必须固定并披露同一版本的归一化脚本，禁止为个别句对临时定制规则。</p>
 </details>
 <p>下表汇总全部 15 道复算题的核验指标与快速复现方式，读者可运行 <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> 逐行复查：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（练习编号 / 陷阱类别）"><table>
@@ -2786,7 +2792,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>E19-15</code></td>
 <td>WER 归一化陷阱</td>
 <td>原始 <code>100.0%</code> vs. 基本 <code>84.62%</code></td>
-<td>Whisper 英文规则 <code>0.0%</code>（波动 <code>100 pp</code>）</td>
+<td>通用规则 <code>28.57%</code>；定制 7 条正则 <code>0.0%</code>（仅作反例，波动 <code>100 pp</code>）</td>
 <td>Ch 5, Ch 13</td>
 </tr>
 </tbody>
@@ -2836,7 +2842,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="18_multilingual-clinical-bioacoustics.html">← 第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a><a href="20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

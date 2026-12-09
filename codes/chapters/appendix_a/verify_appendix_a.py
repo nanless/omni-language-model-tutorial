@@ -110,8 +110,9 @@ def _assert_e19_14(r: dict[str, Any]) -> None:
 
 
 def _assert_e19_15(r: dict[str, Any]) -> None:
-    assert r["wer_whisper_en_pct"] == 0.0
-    assert r["phantom_swing_pp"] > 50.0
+    assert r["wer_custom_rules_pct"] == 0.0
+    assert abs(r["wer_generic_rules_pct"] - 28.57) < 1e-9
+    assert r["custom_swing_pp"] > 50.0
 
 
 _ASSERTIONS: dict[str, Callable[[dict[str, Any]], None]] = {
@@ -266,8 +267,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E19-15", tier=1,
-        title_zh="Whisper 文本归一化器制造高达 100 pp 的幽灵 WER 波动",
-        title_en="100 pp Phantom WER Swings from Whisper Text Normalization",
+        title_zh="文本归一化口径切换制造高达 100 pp 的幽灵 WER 波动",
+        title_en="Up to 100 pp Phantom WER Swings from Text-Normalization Regime Switching",
         equations=("Eq. 19-18",), epistemic="exact", section="§19.3",
         kernel="appendix_a/core/numerical_traps.py",
         fn=_make_trap_runner("E19-15", trap_15_whisper_normalizer_wer, _assert_e19_15),

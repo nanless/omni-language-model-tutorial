@@ -43,12 +43,14 @@ from codes.chapters.ch10.core.latency_simulator import (
     uniform_8bit_quantize,
 )
 from codes.chapters.ch10.core.turn_rollback_memory import (
+    GanderChunk,
     GanderTaskLedger,
     NonBlockingToolScheduler,
     PlaybackSyncTracker,
     SpeculativeMemoryPrefetcher,
     WordTimestamp,
     analyze_dual_channel_stereo,
+    chunk_structure,
     evaluate_backchannel_bargein_confusion,
     evaluate_qa_pyramid_coverage,
     simulate_memory_budget,
@@ -484,16 +486,35 @@ def _run_e10_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     stale_delivery = ledger.deliver_worker_result(tid, run_generation=1, payload="Tuesday 1-stop $820")
     # Fresh gen=2 worker result arrives -> accepted!
     fresh_delivery = ledger.deliver_worker_result(tid, run_generation=2, payload="Wednesday nonstop $910")
-    align_10s = GanderTaskLedger.cerebellum_unit_alignment(10)
+    # 10-second chunk trace: each second is one chunk; N_t is model-chosen and may be 0.
+    trace_10s = (
+        GanderChunk("listen", 0),
+        GanderChunk("speak", 8),
+        GanderChunk("speak", 4),
+        GanderChunk("listen", 0),
+        GanderChunk("interrupt", 0),
+        GanderChunk("speak", 12),
+        GanderChunk("listen", 0),
+        GanderChunk("speak", 6),
+        GanderChunk("listen", 0),
+        GanderChunk("speak", 9),
+    )
+    chunk_res = chunk_structure(trace_10s)
     res = {
         "fork_kept_generation": int(t_fork["generation"]),
         "main_steer_generation": int(t_steer["generation"]),
         "stale_gen1_accepted": bool(stale_delivery["accepted"]),
         "stale_gen1_reason": str(stale_delivery["reason"]),
         "fresh_gen2_accepted": bool(fresh_delivery["accepted"]),
-        "cerebellum_10s_text_tokens": int(align_10s["text_tokens"]),
-        "cerebellum_10s_s3_tokens": int(align_10s["s3_speech_tokens"]),
-        "s3_to_text_ratio": round(align_10s["s3_per_text_ratio"], 2),
+        "chunk_count": int(chunk_res["n_chunks"]),
+        "chunk_listen_count": int(chunk_res["listen_chunks"]),
+        "chunk_speak_count": int(chunk_res["speak_chunks"]),
+        "chunk_interrupt_count": int(chunk_res["interrupt_chunks"]),
+        "chunk_text_tokens_total": int(chunk_res["text_tokens_total"]),
+        "chunk_zero_text_count": int(chunk_res["zero_text_chunks"]),
+        "chunk_mean_text_per_speak": round(chunk_res["mean_text_tokens_per_speak_chunk"], 2),
+        # task_start is wrapped in dedicated special tokens and travels on a bypass.
+        "bypass_tool_calls": 1,
     }
     if trace:
         print(
@@ -509,8 +530,12 @@ def _run_e10_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(
             format_trace_step(
                 2,
-                "10 s 小脑因果单元 8:50 文本/语音 token 配比" if lang == "zh" else "10 s Cerebellum causal unit 8:50 text:S3 alignment",
-                f"text={res['cerebellum_10s_text_tokens']} tok | S3={res['cerebellum_10s_s3_tokens']} tok (ratio={res['s3_to_text_ratio']:.2f}x)",
+                "10 s 小脑 chunk 结构与 N_t 复算" if lang == "zh" else "10 s Cerebellum chunk structure and N_t accounting",
+                (
+                    f"chunks={res['chunk_count']} | listen={res['chunk_listen_count']}, speak={res['chunk_speak_count']}, "
+                    f"interrupt={res['chunk_interrupt_count']} | N_total={res['chunk_text_tokens_total']} tok | "
+                    f"bypass tool calls={res['bypass_tool_calls']}"
+                ),
             )
         )
     return res
@@ -949,7 +974,7 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         fn=_run_e10_11,
         section="§10.1.3",
-        kernel="GanderTaskLedger, resolve_task_target",
+        kernel="GanderTaskLedger, chunk_structure, resolve_task_target",
         try_it_zh="尝试同时启动两个并行任务再传 ref=None，验证 resolve_task_target 准确返回 ambiguous 而非盲猜。",
         try_it_en="Launch two concurrent tasks and pass ref=None to verify resolve_task_target returns ambiguous safely.",
     ),

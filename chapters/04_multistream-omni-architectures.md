@@ -221,7 +221,7 @@ Zhipu AI（`zai-org/GLM-4-Voice`）的 **GLM-4-Voice**（`arXiv:2412.02612`）�
 
 ### 4.2.2 Step-Audio：16.7 Hz 与 25 Hz 双码本的 2:3 节拍对齐
 
-**撞上的第 1 堵墙**：$175\ \mathrm{bps}$ 单码本虽省事，但在唱歌、说唱与复杂方言韵律上力不从心。**Step-Audio**（`arXiv:2502.11946`，130B 主干 + 3B TTS）保留单流框架，改为**异频双码本 `2:3` 交错**：语义码本 $50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与声学码本 $25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。为什么正好锁死 **`2:3`**？核对两路周期（`E04-07`）：
+**撞上的第 1 堵墙**：$175\ \mathrm{bps}$ 单码本虽省事，但在唱歌、说唱与复杂方言韵律上力不从心。**Step-Audio**（`arXiv:2502.11946`，130B 主干 + 3B TTS）保留单流框架，改为**异频双码本 `2:3` 交错**：语言学码本（源论文称 linguistic）$50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与语义码本（源论文称 semantic）$25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。为什么正好锁死 **`2:3`**？核对两路周期（`E04-07`）：
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 
@@ -892,7 +892,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 
 #### E04-07：Step-Audio `2:3` 双码本谐频对齐与总码率核算
 
-**题目** `[纯手算 + 核验]`：Step-Audio 将语义码本（$V_{\mathrm{sem}} = 1{,}024$）与声学码本（$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。依据式 (4-14)：
+**题目** `[纯手算 + 核验]`：Step-Audio 将语言学码本（源论文 linguistic，$V_{\mathrm{sem}} = 1{,}024$）与语义码本（源论文 semantic，$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。依据式 (4-14)：
 
 1. 以精确谐频 $50/3\ \mathrm{Hz}$ 代入，验证单块周期与两流时间错位；
 2. 以论文标称四舍五入值 $16.7\ \mathrm{Hz}$ 计算合并 token 速率；

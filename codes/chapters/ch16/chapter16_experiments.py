@@ -214,13 +214,14 @@ def _run_e16_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     m_perf = compute_min_tdcf(perf_scores, labels_ut)
     if trace:
         print(format_trace_step(1, "Legacy detector (untrained on codecs)" if lang == "en" else "旧检测器 (未含编解码假声)", f"EER={m_leg['eer']*100:.3f}%, min-tDCF={m_leg['min_tdcf']:.4f}"))
-        print(format_trace_step(2, "CodecFake+ trained detector" if lang == "en" else "CodecFake+ 强化检测器", f"EER={m_cf['eer']*100:.3f}%, min-tDCF={m_cf['min_tdcf']:.4f} (C1={m_cf['c1']:.5f}, C2={m_cf['c2']:.5f})"))
+        print(format_trace_step(2, "CodecFake+ trained detector" if lang == "en" else "CodecFake+ 强化检测器", f"EER={m_cf['eer']*100:.3f}%, min-tDCF={m_cf['min_tdcf']:.4f} (C0={m_cf['c0']:.6f}, C1={m_cf['c1']:.5f}, C2={m_cf['c2']:.5f}, ASV floor={m_cf['asv_floor']:.6f})"))
     return {
         "legacy_eer_pct": round(m_leg["eer"] * 100.0, 3),
         "legacy_min_tdcf": round(m_leg["min_tdcf"], 4),
         "codecfake_eer_pct": round(m_cf["eer"] * 100.0, 3),
         "codecfake_min_tdcf": round(m_cf["min_tdcf"], 4),
         "perfect_min_tdcf": round(m_perf["min_tdcf"], 6),
+        "c0": round(m_cf["c0"], 6),
         "c1": round(m_cf["c1"], 5),
         "c2": round(m_cf["c2"], 5),
     }

@@ -126,7 +126,8 @@ class TestAppendixANumericalTraps(unittest.TestCase):
         self.assertEqual(r14["max_abs_err"], 4.0)
 
         r15 = trap_15_whisper_normalizer_wer()
-        self.assertEqual(r15["wer_whisper_en_pct"], 0.0)
+        self.assertEqual(r15["wer_custom_rules_pct"], 0.0)
+        self.assertAlmostEqual(r15["wer_generic_rules_pct"], 28.57, places=2)
         self.assertEqual(r15["wer_raw_pct"], 100.0)
         self.assertGreater(r15["wer_basic_pct"], 70.0)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -410,7 +410,7 @@ window.MathJax = {
 <li><a href="02_acoustic-frontends-ssl.html" class="active">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
 <ul class="toc-sub">
 <li><a href="#sec-2-1">2.1 From Waveforms to Log-Mel Spectrograms: HTK/Slaney Scales, MFCCs, and Physical Information Preservation</a></li>
-<li><a href="#sec-2-1-1">2.1.1 Complex STFT Spectra, Time-Frequency Uncertainty, and the COLA Reconstruction Baseline</a></li>
+<li><a href="#sec-2-1-1">2.1.1 Complex STFT Spectra, Time-Frequency Uncertainty, and the WOLA Reconstruction Baseline</a></li>
 <li><a href="#sec-2-1-2">2.1.2 HTK vs. Slaney Scales: Frequency Mapping and White-Noise Spectral Tilt</a></li>
 <li><a href="#sec-2-1-3">2.1.3 Orthonormal DCT-II, 39-Dimensional MFCC Decorrelation, and the Shift to Raw Log-Mel in Deep Encoders</a></li>
 <li><a href="#sec-2-1-4">2.1.4 Physical Information Probes: Frame Energy, Autocorrelation $f_0$, and Mel Pseudoinverse Reconstruction</a></li>
@@ -537,7 +537,7 @@ window.MathJax = {
 <li><strong>Watch the white shape boxes for the silent axis transpose</strong>: Boxes 2 and 3—STFT <code>(B, 201, 1000)</code> and Log-Mel <code>(B, 80, 1000)</code>—use the audio-DSP layout <code>(B, Frequency F, Time T)</code>. Entering Box 4's audio encoder <code>(B, 500, d_a)</code>, <strong>frequency and time quietly swap to the Transformer layout <code>(B, Time T, Channel D)</code></strong>. Missing this transpose is the most frequent beginner shape bug.</li>
 <li><strong>Separate lossless reorganization from lossy compression</strong>: Moving from Box 1 to Box 2 preserves complete complex magnitude and phase with near-zero loss; irreversible compression only begins between Box 2 and Box 3 when phase is discarded and frequency bins merge into Mel bands.</li>
 </ol>
-<h3 id="sec-2-1-1">2.1.1 Complex STFT Spectra, Time-Frequency Uncertainty, and the COLA Reconstruction Baseline</h3>
+<h3 id="sec-2-1-1">2.1.1 Complex STFT Spectra, Time-Frequency Uncertainty, and the WOLA Reconstruction Baseline</h3>
 <p><strong>Building intuition from 2 concrete frames</strong>. Before writing a summation, picture how human speech behaves: the vocal tract stays roughly stationary for $20\text{–}30\ \mathrm{ms}$, then glides into the next phoneme. The short-time Fourier transform (STFT) takes a straightforward approach—slide a $25\ \mathrm{ms}$ window ($N_{\mathrm{win}} = 400$ samples at $16\ \mathrm{kHz}$) across the waveform in $10\ \mathrm{ms}$ steps (hop $H = 160$ samples):</p>
 <ul>
 <li>Frame $0$ slices <code>x[0:400]</code> and frame $1$ slices <code>x[160:560]</code>, sharing $400 - 160 = 240$ interior samples ($60\%$ overlap) so frame boundaries transition smoothly without clicks.</li>
@@ -550,7 +550,8 @@ X[k, \ell] = \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w[n]\, \exp\!\left(
 \tag{2-1}
 $$</p>
 <p>The number of non-negative bins is $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 + 1$ with bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$. At $f_s = 16{,}000\ \mathrm{Hz}$, larger $N_{\mathrm{fft}}$ sharpens frequency resolution: $256$ points give $\Delta f = 62.50\ \mathrm{Hz}$, $512$ give $31.25\ \mathrm{Hz}$, and $1024$ give $15.62\ \mathrm{Hz}$. Wider windows, however, smear brief plosive bursts (<code>/p/</code>, <code>/t/</code>, <code>/k/</code> last ~10 ms) across time—the <strong>time-frequency uncertainty trade-off</strong>.</p>
-<p>Under the classic $N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and $H = 160$ ($10\ \mathrm{ms}$), calling Chapter 0's <code>stft_1d</code> and squared-window inverse <code>istft_1d</code> on $16\ \mathrm{kHz}$ speech satisfies the constant overlap-add (COLA) condition across the interior. In <code>E02-02</code>, maximum interior reconstruction error is just $3.33 \times 10^{-16}$ (double-precision machine zero), proving <strong>the complex STFT itself is lossless</strong>; irreversible loss starts only when phase is dropped and Mel bands merge.</p>
+<p>Under the classic $N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and $H = 160$ ($10\ \mathrm{ms}$), calling Chapter 0's <code>stft_1d</code> and squared-window inverse <code>istft_1d</code> on $16\ \mathrm{kHz}$ speech reconstructs the interior via <strong>weighted overlap-add (WOLA)</strong> with pointwise normalization. In <code>E02-02</code>, maximum interior reconstruction error is just $3.33 \times 10^{-16}$ (double-precision machine zero), proving <strong>the complex STFT itself is lossless</strong>; irreversible loss starts only when phase is dropped and Mel bands merge.</p>
+<p>A periodic Hann window satisfies strict linear COLA at $50\%$ overlap ($H = N_{\mathrm{win}}/2$), where $\sum_\ell w[n - \ell H] \equiv 1$. This repository uses $H = 160 = 0.4 N_{\mathrm{win}}$ ($60\%$ overlap), for which neither $\sum_\ell w[n - \ell H]$ nor $\sum_\ell w^2[n - \ell H]$ is constant, so COLA does not hold. <code>istft_1d</code> still reconstructs exactly because it divides pointwise by the actual $\sum_\ell w^2[n - \ell H]$: that is WOLA normalization, not COLA.</p>
 <h3 id="sec-2-1-2">2.1.2 HTK vs. Slaney Scales: Frequency Mapping and White-Noise Spectral Tilt</h3>
 <p><strong>Building intuition from the cochlea and a 2-triangle hand check</strong>. The human basilar membrane perceives pitch logarithmically: you easily distinguish $200\ \mathrm{Hz}$ from $300\ \mathrm{Hz}$, yet barely tell $6{,}000\ \mathrm{Hz}$ from $6{,}100\ \mathrm{Hz}$. A Mel filterbank mirrors this biology by packing narrow triangular filters at low frequencies and wide filters at high frequencies, compressing $201$ linear bins into $80$ or $128$ Mel bands.</p>
 <p>A tiny hand check explains why mixing the two industry conventions—<strong>HTK / Kaldi</strong> and <strong>Slaney / librosa</strong>—causes silent inference failures. Suppose the input is flat white noise with power $1.0$ in every bin, and compare one low-frequency filter with one high-frequency filter:</p>
@@ -698,7 +699,7 @@ $$</p>
 \tag{2-11}
 $$</p>
 <blockquote>
-<p><strong>Numerical Boundary Tip</strong>: At the unpadded edges of a finite waveform, the sum of squared periodic Hann windows approaches zero; naive overlap-add normalization can blow up the first or last $1\text{–}2$ samples by orders of magnitude. <code>griffin_lim</code> in <code>stft_mel.py</code> pads $\lceil N_{\mathrm{win}}/H \rceil$ silent frames onto both ends so all valid samples sit strictly inside the constant COLA interior, then crops back to the exact original length.</p>
+<p><strong>Numerical Boundary Tip</strong>: At the unpadded edges of a finite waveform, the sum of squared periodic Hann windows approaches zero; naive overlap-add normalization can blow up the first or last $1\text{–}2$ samples by orders of magnitude. <code>griffin_lim</code> in <code>stft_mel.py</code> pads $\lceil N_{\mathrm{win}}/H \rceil$ silent frames onto both ends so all valid samples sit strictly inside the WOLA-normalized interior, then crops back to the exact original length.</p>
 </blockquote>
 <p>In <code>E02-04</code>, inverting a 40-band Mel spectrogram yields an LSD of $26.428\ \mathrm{dB}$ with crisp formant trajectories. Compressing down to 8 bands degrades LSD to $47.777\ \mathrm{dB}$ (a $+21.35\ \mathrm{dB}$ penalty), smearing harmonics and formants together.</p>
 <h3 id="sec-2-1-5">2.1.5 Companion Listening Comparison (6 Shared-Gain Synthesized WAVs)</h3>
@@ -723,7 +724,7 @@ $$</p>
 <td><a href="../codes/chapters/ch02/audio/ch02_stft_cola_recon.wav">ch02_stft_cola_recon.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_stft_cola_recon.wav" src="../codes/chapters/ch02/audio/ch02_stft_cola_recon.wav">Use the WAV link above to download.</audio></td>
 <td>$-14.54$ / $-4.44$</td>
 <td>Full clip vs. reference</td>
-<td>Lossless Hann STFT-to-iSTFT COLA reconstruction; indistinguishable from reference</td>
+<td>Lossless Hann STFT-to-iSTFT WOLA reconstruction; indistinguishable from reference</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch02/audio/ch02_mel_40bin_inv.wav">ch02_mel_40bin_inv.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_mel_40bin_inv.wav" src="../codes/chapters/ch02/audio/ch02_mel_40bin_inv.wav">Use the WAV link above to download.</audio></td>
@@ -1372,7 +1373,7 @@ $$</p>
 <tr>
 <td><strong>Tier 1 · Time-Frequency Front-End Basics</strong></td>
 <td><a href="#e02-01">E02-01</a>–<a href="#e02-04">E02-04</a></td>
-<td>HTK/Slaney tilt, STFT COLA, DCT-II decorrelation &amp; physical probes</td>
+<td>HTK/Slaney tilt, STFT WOLA, DCT-II decorrelation &amp; physical probes</td>
 <td>Hand math + CPU verification</td>
 </tr>
 <tr>
@@ -1415,19 +1416,19 @@ $$</p>
 </ul>
 </details>
 <p><a id="e02-02"></a></p>
-<h4 id="e02-02-heading">E02-02: STFT Hann COLA Perfect Reconstruction and Frequency Resolution Grid</h4>
+<h4 id="e02-02-heading">E02-02: STFT Hann WOLA Perfect Reconstruction and Frequency Resolution Grid</h4>
 <p><strong>Problem</strong> (hand math + zero-GPU check): Generate an $80$-frame voiced vowel trajectory at $f_s = 16\ \mathrm{kHz}$ of length $N = 400 + 79 \times 160 = 13{,}040$ samples (~$0.815\ \mathrm{s}$), and apply real STFT ($N_{\mathrm{fft}} = 400$, hop $H = 160$, periodic Hann window) plus weighted overlap-add inversion. Find the complex spectrogram shape, maximum absolute error inside $[400, N-400)$, and frequency bin spacing $\Delta f$ for $N_{\mathrm{fft}} \in \{256, 512, 1024\}$.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 <ol>
 <li>A real signal's DFT is conjugate-symmetric, keeping $N_{\mathrm{fft}}/2 + 1$ non-negative frequency bins spaced by $\Delta f = f_s / N_{\mathrm{fft}}$.</li>
-<li><strong>Common pitfall</strong>: Do not write $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 = 200$—that drops either $0\ \mathrm{Hz}$ DC or Nyquist. Also inspect only the interior COLA steady-state interval, excluding the $400$-sample edges.</li>
+<li><strong>Common pitfall</strong>: Do not write $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 = 200$—that drops either $0\ \mathrm{Hz}$ DC or Nyquist. Also inspect only the interior WOLA-normalized steady-state interval, excluding the $400$-sample edges.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ul>
-<li><strong>Shape and COLA precision</strong>: Non-negative bins equal $400/2 + 1 = 201$ across $80$ frames, giving shape <strong>$201 \times 80$</strong>; inside the COLA interior, maximum absolute reconstruction error is <strong>$3.33 \times 10^{-16}$</strong> (double-precision machine zero).</li>
+<li><strong>Shape and WOLA precision</strong>: Non-negative bins equal $400/2 + 1 = 201$ across $80$ frames, giving shape <strong>$201 \times 80$</strong>; inside the WOLA-normalized interior, maximum absolute reconstruction error is <strong>$3.33 \times 10^{-16}$</strong> (double-precision machine zero).</li>
 <li><strong>Frequency grid</strong>: $\Delta f$ equals <strong>$62.50\ \mathrm{Hz}$</strong> ($256$), <strong>$31.25\ \mathrm{Hz}$</strong> ($512$), and <strong>$15.625\ \mathrm{Hz}$</strong> ($1024$, printed as $15.62\ \mathrm{Hz}$).</li>
 <li><strong>Physical takeaway</strong>: The complex STFT is strictly lossless; short windows sharpen plosive transients while long windows resolve closely spaced harmonics.</li>
 </ul>
@@ -1700,7 +1701,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

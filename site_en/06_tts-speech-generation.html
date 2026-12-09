@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d6cdeecb8595">
+<meta name="tutorial-source-digest" content="34faf89ed01b">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -690,7 +690,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>December 2026 Commercial Cloud TTS Anchors (full pricing in <code>2026-12.json</code>)</strong>: <strong>MiniMax Speech 2.5 / 2.6</strong> (<code>$60/$100</code> per 1M chars; note that "transcript-free" in <code>2505.07916</code> refers strictly to the reference audio prompt, not target input text) runs alongside <strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> (130 / 101 langs, <code>$9</code> / <code>$6</code> per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and <strong>ElevenLabs Eleven v4 / v4 Turbo</strong> (90+ langs, 10,000-char context, ~100 ms <code>v4 Turbo</code> TTFA, <code>$0.04</code> / <code>$0.08</code> per 1k chars).</p>
+<p><strong>December 2026 Commercial Cloud TTS Anchors (full pricing in <code>2026-12.json</code>)</strong>: <strong>MiniMax Speech 2.5 / 2.6</strong> (<code>$60/$100</code> per 1M chars; note that "transcript-free" in <code>2505.07916</code> refers strictly to the reference audio prompt, not target input text) runs alongside <strong>Google Gemini 3.8 Flash / Flash-Lite TTS</strong> (130 / 101 langs, <code>$9</code> / <code>$6</code> per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and <strong>ElevenLabs Eleven v4 / v4 Turbo</strong> (90+ langs, 10,000-char context, ~100 ms <code>v4 Turbo</code> TTFA; API pricing <code>v4</code> <code>$0.08</code> / <code>v4 Turbo</code> <code>$0.04</code> per 1k chars, ElevenLabs API Pricing, checked 2026-12).</p>
 </blockquote>
 <h3 id="sec-6-1-3">6.1.3 Zero-Skip Derivations: Prompt Overhead, Entropy Collapse/Spike Probes, and Streaming TTFA Budget</h3>
 <p>We now quantify three core autoregressive TTS mechanisms mathematically and verify each at degenerate limits; every number matches <code>E06-01</code> through <code>E06-04</code>.</p>
@@ -737,14 +737,14 @@ Repetition stall: t0[* . . .] t1[. * . .] t2[. * . .] t3[. * . .]  → Δμ ≈ 
 <p>Here $L_{\mathrm{txt\_wait}}$ depends on the minimum buffered text tokens $N_{\mathrm{txt}}^{\mathrm{wait}}$ and LLM token rate $R_{\mathrm{txt}}$; $L_{\mathrm{LM\_gen}}$ depends on chunk frames $N_{\mathrm{chunk}}$, lookahead frames $N_{\mathrm{la}}$, and per-frame LM time $t_{\mathrm{LM}}$; $t_{\mathrm{dec}}$ is causal acoustic/vocoder decode time; and $t_{\mathrm{ola}}$ is overlap-add buffering.</p>
 <p>Steady-state streaming real-time factor must normalize by <strong>newly generated chunk duration</strong> $D_{\mathrm{chunk}} = N_{\mathrm{chunk}} / f_r$ (Audio Evaluation Red Line 3):</p>
 <p id="eq-6-8" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} \lt  1 \tag{6-8}$$</p>
-<p>In <code>E06-04</code>, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines:</p>
+<p>In <code>E06-04</code>, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines (the Qwen3-TTS row is anchored to the official measured decomposition; the others are teaching parameters):</p>
 <ul>
-<li><strong>Qwen3-TTS-12Hz</strong>: $12.5\ \mathrm{Hz}$, $N_{\mathrm{chunk}}=1$, zero lookahead, and causal ConvNet decoder: $25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$.</li>
+<li><strong>Qwen3-TTS-12Hz</strong>: official 0.6B first-packet latency is <strong>$97\ \mathrm{ms}$</strong> = LM TTFP $93\ \mathrm{ms}$ + decode $4\ \mathrm{ms}$; the 1.7B variant is <strong>$101\ \mathrm{ms}$</strong> (<code>2601.15621</code> Tab. 2). The generic four-stage parametric budget and online TTFA definitions appear in <a href="12_streaming-serving-edge.html#sec-12-1-4">Chapter 12 §12.1.4</a>.</li>
 <li><strong>FireRedTTS-2</strong>: $12.5\ \mathrm{Hz}$ interleaved Dual-Transformer: <strong>$\mathbf{140.0\ \mathrm{ms}}$</strong>.</li>
 <li><strong>CosyVoice 2/3</strong>: $25\ \mathrm{Hz}$ semantic stream + chunk-causal CFM ($N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$): <strong>$\mathbf{150.0\ \mathrm{ms}}$</strong>.</li>
 <li><strong>Offline full-sentence NAR</strong>: waits for all $24$ text tokens plus full-sentence DiT integration: $800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$—Qwen3-TTS-12Hz responds <strong>$\mathbf{10.93\times}$</strong> faster.</li>
 </ul>
-<pre><code class="language-text">Qwen3-TTS (97 ms)   : [Wait 25][LM 48][Dec 24]▶ Audio!
+<pre><code class="language-text">Qwen3-TTS (97 ms)   : [LM TTFP 93][Dec 4]▶ Audio!  (0.6B; 1.7B 101 ms)
 CosyVoice (150 ms)  : [Wait 50][LM 60][CFM 30][OLA 10]▶ Audio!
 Offline NAR (1060ms): [================ Wait full text 800 ms ================][=== DiT 260 ms ===]▶ Audio
 </code></pre>
@@ -1049,12 +1049,20 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <td><code>2601.15621</code> (<strong>Apache-2.0</strong>)</td>
 </tr>
 <tr>
-<td><strong>CosyVoice 3</strong> (0.5–1.5B)</td>
+<td><strong>CosyVoice 3</strong> (1.5B)</td>
 <td>AR + Causal CFM</td>
-<td><code>1.45%</code> / <code>0.720</code></td>
-<td><strong><code>0.71%</code></strong> / <code>0.781</code></td>
-<td><strong><code>5.83%</code></strong></td>
-<td><code>2505.17589</code> (<strong>Apache-2.0</strong>)</td>
+<td><code>2.21%</code> / <code>0.720</code></td>
+<td><code>1.12%</code> / <code>0.781</code></td>
+<td><code>5.83%</code></td>
+<td><code>2505.17589</code> (Table 4; <strong>Apache-2.0</strong>); cf. <code>2601.15621</code> Table 5</td>
+</tr>
+<tr>
+<td><strong>CosyVoice 3</strong> (1.5B, RL)</td>
+<td>AR + Causal CFM + RL</td>
+<td><strong><code>1.45%</code></strong> / <code>0.695</code></td>
+<td><strong><code>0.71%</code></strong> / <code>0.775</code></td>
+<td><strong><code>5.66%</code></strong></td>
+<td><code>2505.17589</code> (Table 4; <strong>Apache-2.0</strong>)</td>
 </tr>
 <tr>
 <td><strong>IndexTTS 2</strong> (1.5B)</td>
@@ -1099,16 +1107,19 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 </tbody>
 </table></div>
 <blockquote>
-<p>Note: <code>CosyVoice 3</code> WER/CER entries follow <code>2601.15621</code> Tab. 5 (its 1.5B matched-protocol split scores EN <code>2.22%</code> / ZH <code>1.12%</code>); <code>Chatterbox-Flash</code> streaming mode achieves <code>1.73%</code> EN WER.</p>
+<p>Note: Both <code>CosyVoice 3</code> rows come from <code>2505.17589</code> Table 4 (SEED test-zh / test-en / test-hard; <code>SIM-o</code> uses the WavLM protocol); the row without RL is the original 1.5B checkpoint. <code>2601.15621</code> Table 5 lists <code>CosyVoice 3</code> at ZH <code>0.71%</code> / EN <code>1.45%</code>, matching the RL row here. <code>Chatterbox-Flash</code> streaming mode achieves <code>1.73%</code> EN WER.</p>
 </blockquote>
 <h4 id="h4-quantitative-table-6b-complex-expres">Quantitative Table 6B: Complex Expressivity (EmergentTTS-Eval) and Distributional Fidelity (TTSDS2)</h4>
 <p>Read-speech benchmarks like <code>Seed-TTS-Eval</code> hide weaknesses on dramatic emotion, interrogative pitch rises, and paralinguistics. Two complementary suites fill that gap:</p>
+<blockquote>
+<p><strong>Column-order warning</strong>: <code>EmergentTTS-Eval</code> Table 1 orders columns as Emotions → Foreign Words → Paralinguistics → Complex Pronunciation → Questions → Syntactic Complexity → Overall; the official repository leaderboard puts Overall first, so do not mix them up when citing.</p>
+</blockquote>
 <ol>
 <li><strong>EmergentTTS-Eval</strong> (<code>arXiv:2505.23009</code>): LALM-as-a-judge win rates ($\uparrow$) against <code>gpt-4o-mini-tts</code> baseline (Alloy $= 50.00\%$):<ul>
-<li><strong>GPT-4o-audio-preview</strong> (strong-prompt Ballad): overall <strong>$65.17\%$</strong>, emotions <strong>$88.84\%$</strong>, paralinguistics <strong>$82.14\%$</strong>, questions $47.85\%$.</li>
+<li><strong>GPT-4o-audio-preview</strong> (strong-prompt Ballad): emotions <strong>$88.84\%$</strong>, foreign words $60.17\%$, paralinguistics <strong>$82.14\%$</strong>, complex pronunciation $40.40\%$, questions <strong>$56.96\%$</strong>, syntax $59.53\%$, overall <strong>$65.17\%$</strong>.</li>
 <li><strong>Qwen2.5-Omni</strong> (strong-prompt Chelsie): emotions $41.60\%$, questions <strong>$51.78\%$</strong>.</li>
 <li><strong>MiniMax <code>speech-02-hd</code></strong>: emotions $40.86\%$, questions $47.32\%$.</li>
-<li><strong>ElevenLabs Multilingual v2</strong>: overall $35.53\%$, emotions $30.35\%$, paralinguistics $35.53\%$, complex syntax $14.48\%$.</li>
+<li><strong>ElevenLabs Multilingual v2</strong>: emotions $30.35\%$, foreign words $35.53\%$, paralinguistics $45.53\%$, complex pronunciation $14.48\%$, questions $39.46\%$, syntax $35.53\%$, overall $33.89\%$.</li>
 <li><strong>Sesame CSM-1B</strong>: emotions $15.96\%$, questions $31.78\%$, confirming that compact conversational models without explicit emotion conditioning still trail large omni models on extreme affect.</li>
 </ul>
 </li>
@@ -1129,7 +1140,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <li><strong>Upstream native spoken alignment — <code>Ready to Speak</code> (Thonet et al., EMNLP 2026, <code>arXiv:2609.01246</code>)</strong>: Rather than letting an LLM generate Markdown-heavy prose and stripping symbols afterward (often breaking fluency), align the LLM upfront to speak naturally. NAVER LABS Europe built the <strong>CORA</strong> (ordering) and <strong>Recipe</strong> spoken preference datasets and introduced <strong>Feature-Aware Sampling and Tuning (FaST)</strong> to jointly optimize helpfulness and interpretable spoken metrics (abbreviation density, spoken numbers, syntactic smoothness), curbing unpronounceable markup at the source.</li>
 <li><strong>Midstream hard decoding gate — <code>forbidden_tokens</code> logits masking</strong>: Even after spoken fine-tuning, tail sampling occasionally emits <code>*</code>, <code>#</code>, <code>`</code>, <code>|</code>, <code>[</code>, or <code>]</code>. Self-hosted voice stacks (such as <strong>MiniCPM-o 4.5</strong> <code>arXiv:2604.27393</code>, vLLM, and custom logits processors) maintain a forbidden set $\mathcal{F}$ and force logits of all unpronounceable layout tokens to $-\infty$ before every Softmax, delivering a <strong>mathematical zero-leakage guarantee</strong>.</li>
 <li><strong>Downstream Non-Standard Word (NSW) normalization and streaming sentence splitting</strong>: Valid entities—dates <code>2026-12-07</code>, currencies <code>$1.5k</code> / <code>$1,250.50</code>, percentages <code>15.5%</code>, versions <code>v2.5</code>, and ambiguous abbreviations like <code>"Dr. St. Claire drove 10 mi on St. Patrick's St."</code>—follow two normalization tracks by latency budget:<ul>
-<li><strong>Deterministic WFSTs</strong>: Compile expansion rules like <code>"$1.5k" → "fifteen hundred dollars"</code> and <code>"10 mi" → "ten miles"</code> into finite-state transducers (e.g., <strong>WeTextProcessing</strong>, benchmarked in <code>arXiv:2309.07413</code>), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.</li>
+<li><strong>Deterministic WFSTs</strong>: Compile expansion rules like <code>"$1.5k" → "fifteen hundred dollars"</code> and <code>"10 mi" → "ten miles"</code> into finite-state transducers (e.g., <strong>WeTextProcessing</strong>, toolkit on GitHub; see CPPF <code>arXiv:2309.07413</code> for a neural post-processing route), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.</li>
 <li><strong>Few-shot neural / LLM text normalization</strong>: Extending NVIDIA GPT-TN (<code>arXiv:2309.13426</code>), <strong><code>PolyNorm</code></strong> (EMNLP Industry 2025, <code>arXiv:2511.03080</code>) uses few-shot LLMs for unified multilingual NSW verbalization, cleanly disambiguating <code>"1/2"</code> ("one half" vs. "January second") and <code>"Dr. St. Claire ... St. Patrick's St."</code> (<em>Doctor Saint Claire ... Saint Patrick's Street</em>).</li>
 </ul>
 </li>
@@ -1523,6 +1534,9 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p><a id="e06-04"></a></p>
 <h4 id="e06-04-heading">E06-04: <code>[Warm-Up]</code> Streaming TTS Time-to-First-Audio (TTFA) Waterfall</h4>
 <p><strong>Problem</strong>: Apply <a class="eq-ref" href="#eq-6-7">Eq. (6-7)</a> ($\mathrm{TTFA} = N_{\mathrm{txt}}^{\mathrm{wait}}/R_{\mathrm{txt}} + (N_{\mathrm{chunk}}+N_{\mathrm{la}})t_{\mathrm{LM}} + t_{\mathrm{dec}} + t_{\mathrm{ola}}$) by hand to compare four architectures and compute the fastest-vs.-offline speedup:</p>
+<blockquote>
+<p><strong>Parameter note</strong>: This is a parameterized drill; the per-stage inputs below are teaching parameters for exercising the additive structure, not official measured decompositions. Qwen3-TTS's official figures are 0.6B $93 + 4 = 97\ \mathrm{ms}$ and 1.7B $97 + 4 = 101\ \mathrm{ms}$ (<code>2601.15621</code> Tab. 2); see Ch. 12 for the generic deployment budget and online TTFA definitions.</p>
+</blockquote>
 <ul>
 <li><strong>Qwen3-TTS-12Hz</strong>: wait $1$ token ($40\ \mathrm{tps}$), $1\times 48\ \mathrm{ms}$ LM, $24\ \mathrm{ms}$ decode, $0\ \mathrm{ms}$ OLA;</li>
 <li><strong>FireRedTTS-2</strong>: wait $2$ tokens ($40\ \mathrm{tps}$), $2\times 30\ \mathrm{ms}$ LM, $22\ \mathrm{ms}$ decode, $8\ \mathrm{ms}$ OLA;</li>
@@ -1540,7 +1554,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <summary>✅ Reference Answer (Click to Expand)</summary>
 <ul>
 <li><strong>Step 1 (Three streaming pipelines)</strong>:<ul>
-<li>Qwen3-TTS-12Hz: $25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$;</li>
+<li>Qwen3-TTS-12Hz: $25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$ (teaching parameters; official 0.6B is $93 + 4 = 97\ \mathrm{ms}$);</li>
 <li>FireRedTTS-2: $50 + 2\times 30 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$;</li>
 <li>CosyVoice 2/3: $50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$.</li>
 </ul>
@@ -1914,7 +1928,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d6cdeecb8595</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>34faf89ed01b</code></div>
     </footer>
   </main>
 </div>

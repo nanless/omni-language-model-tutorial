@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="b0b6fc59d32e">
+<meta name="tutorial-source-digest" content="d2006fe02f1b">
 <title>第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -916,7 +916,7 @@ window.MathJax = {
 <td>头部外部超导磁屏蔽罩</td>
 <td>无创</td>
 <td>中高（不受颅骨电导衰减）</td>
-<td>开放词表自然句均 CER <code>32%</code></td>
+<td>打字式开放词表 MEG 平均 CER <code>32%</code>（最优 <code>19%</code>）</td>
 </tr>
 <tr>
 <td><strong>头皮脑电（EEG）</strong></td>
@@ -938,7 +938,7 @@ window.MathJax = {
 <p>这一物理事实直接连接了神经语音接口与下一代超低码率语音编码器两条前沿支线：</p>
 <ul>
 <li><strong>有创神经假体突破流式延迟墙</strong>：Card 等（<em>NEJM</em>, 2024）在重度 ALS 患者运动皮层植入微电极阵列，仅需约 $30\ \mathrm{min}$ 校准即支持 <strong>125,000 词大词表、约 $32\ \mathrm{WPM}$</strong> 的高精度文本解码。然而，早期脑机语音合成往往需要等待整句说完才能输出声音，带来长达数秒的交互停滞。2025 年，Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）在高密度皮层脑电（ECoG）上引入<strong>循环神经换能器（Recurrent Neural Transducer）</strong>，以 <strong>$80\ \mathrm{ms}$ 因果增量</strong>把意图言语实时流式解码为连续、大词表、个性化的合成语音，首次将脑机发声延迟压入 <strong>1 秒以内</strong>，彻底打通了实时自然对话的可能。</li>
-<li><strong>无创脑磁/脑电与共享因果子空间</strong>：Meta 团队 d'Ascoli 等（<code>arXiv:2412.17829</code>）在 <strong>723 名受试者、逾 500 万词</strong>的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（<code>2502.17480</code>）的打字式脑转文模型与 Zhang 等（<code>2608.18114</code>）的自然句无创解码将开放词表性能推进到 MEG 平均 CER $32\%$（最优 $19\%$，EEG 为 $67\%$）。2026 年的机理可解释性研究（<code>2602.01247</code>、<code>2609.31992</code>）进一步借跨模式激活修补证明，<strong>有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形</strong>。</li>
+<li><strong>无创脑磁/脑电与共享因果子空间</strong>：Meta 团队 d'Ascoli 等（<code>arXiv:2412.17829</code>）在 <strong>723 名受试者、逾 500 万词</strong>的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（<code>2502.17480</code>）的 Brain2Qwerty v1 打字式脑转文模型在 MEG 上取得平均 CER $32\%$（最优 $19\%$），EEG 为 $67\%$；Zhang 等（<code>2608.18114</code>）的 Brain2Qwerty v2 自然句解码（仅 MEG，9 名受试者）报告平均 WER $39\%$（最优 $22\%$），与 v1 的 CER 口径不同。2026 年的机理可解释性研究（<code>2602.01247</code>、<code>2609.31992</code>）进一步借跨模式激活修补证明，<strong>有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形</strong>。</li>
 <li><strong>表面肌电（sEMG）无声语音接口</strong>：相比头皮 EEG，贴附于面部和颈部的 sEMG 传感器无需开颅，却能以高得多的信噪比捕捉无声口型运动时的肌肉电势。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）直接把 sEMG 映射到自监督语音表征（S3）实现端到端无声语音合成（已在 ALS 受试者上验证）；<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）通过预训练期随机通道丢弃让极简穿戴阵列保持清晰可懂度；<code>arXiv:2603.11877</code> 则系统梳理了大语言模型如何借潜语义对齐弥补肌电信号稀疏性。</li>
 <li><strong>从构音物理出发的语音编码（SPARC 与 Sylber 2.0）</strong>：UC Berkeley 团队提出的 <strong>SPARC</strong>（Cho 等，<code>arXiv:2406.12998</code>，<em>IEEE JSTSP</em> 2024）直接从原始语音反演 <strong>12 路类似电磁构音仪（EMA）的物理声道运动轨迹</strong>（$50\ \mathrm{Hz}$）外加 <strong>2 路主声源特征</strong>（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 <strong>Sylber</strong>（<code>2410.07168</code>）与 <strong>Sylber 2.0</strong>（<code>2601.22306</code>）进一步将构音平滑归纳偏置推进至<strong>约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率</strong>，在不牺牲发音连贯性的前提下把语音 token 序列压缩了一个数量级。</li>
 </ul>
@@ -1007,7 +1007,7 @@ window.MathJax = {
 <td><strong>无创 MEG / EEG 跨人群解码</strong></td>
 <td>d'Ascoli 等（<code>2412.17829</code>）；Lévy 等（<code>2502.17480</code>）；Zhang 等（<code>2608.18114</code>）</td>
 <td>非侵入式脑磁/脑电对比对齐至语音、打字与自然句空间</td>
-<td>跨 <strong>723 名受试者</strong>验证对数线性缩放；打字与自然句解码中 MEG 均 CER $32\%$（最优 $19\%$）远胜 EEG（$67\%$）</td>
+<td>跨 <strong>723 名受试者</strong>验证对数线性缩放；v1 打字 MEG 平均 CER $32\%$（最优 $19\%$）、EEG $67\%$；v2 自然句（MEG）平均 WER $39\%$（最优 $22\%$）</td>
 </tr>
 <tr>
 <td><strong>表面肌电（sEMG）无声语音</strong></td>
@@ -1835,7 +1835,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_embodied-av-avatars-gui-agents.html">← 第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b0b6fc59d32e</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d2006fe02f1b</code></div>
     </footer>
   </main>
 </div>

@@ -1015,30 +1015,31 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 
 <a id="e19-15"></a>
 
-#### E19-15: `[T1 Warmup]` 100 pp Phantom WER Swings from Whisper Text Normalization
+#### E19-15: `[T1 Warmup]` Custom Regexes vs. Generic Rules: Up to 100 pp Phantom WER Swings
 
-**Problem**: Score the acoustically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` ($N = 13$ words) against hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` under three pipelines: raw word matching, basic punctuation/case stripping, and Whisper's English text normalizer (extending Chapter 5 `E05-01` and Chapter 13 `E13-01` to the extreme $100\ \mathrm{pp}$ boundary). Compare edit counts and WER, stating the benchmarking rule.
+**Problem**: Score the acoustically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` ($N = 13$ words as written) against hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` under four pipelines: raw word matching, basic punctuation/case stripping, seven regexes tailored to this exact sentence pair, and the generic `whisper_style_normalize` from Chapter 13 §13.3.2. Compare edit counts and WER, and explain why the same pair switches among $100.00\%$, $0.00\%$, and $28.57\%$ depending on the normalization definition.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
-- **Key Hook**: List every surface divergence between the two strings—capitalization, punctuation, digits `2026`, title `Dr.`, contraction `going to / gonna`, filler `uh`, UK/US spelling `color / colour`, and currency `$20`.
-- **Common Pitfall**: Copying headline WER numbers from separate papers into one comparison table without verifying whether each ran `Whisper EnglishTextNormalizer`—switching normalizers alone can swing scores by tens or even 100 percentage points.
+- **Key Hook**: List every surface divergence between the two strings—capitalization, punctuation, digits `2026`, title `Dr.`, contraction `going to / gonna`, filler `uh`, UK/US spelling `color / colour`, and currency `$20`—then compare the two normalizers rule by rule.
+- **Common Pitfall**: Copying headline WER numbers from separate papers into one comparison table without verifying which normalizer version each ran. More insidiously, hard-coding regexes for a single sentence pair until WER hits zero and then reporting that as the measured result of `Whisper EnglishTextNormalizer`; switching the script alone can swing scores by tens or even 100 percentage points.
 
 </details>
 
 <details>
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
-Three normalization settings produce wildly divergent headline WERs on the exact same transcript pair:
+Four normalization settings produce wildly divergent headline WERs on the exact same transcript pair:
 
-| Normalization Pipeline | Edits ($S / D / I$) | Measured WER | Error Source |
+| Normalization Pipeline | Edits ($S / D / I$, $N$) | Measured WER | Error Source |
 |---|---|---|---|
-| Raw exact matching | $S=9,\ D=0,\ I=4$ | $100.00\%$ | Case, punctuation, digits, currency, titles, and spelling mismatch |
-| Basic lowercase + strip | — | $84.62\%$ | Still penalizes `2026`, `Dr.`, `$20`, `colour`, `gonna`, and `uh` |
-| Whisper English normalizer | $S=0,\ D=0,\ I=0$ | $0.00\%$ | Standardizes numbers, currency, titles, contractions, spelling, and fillers |
+| Raw exact matching | $S=9,\ D=0,\ I=4$ ($N=13$) | $100.00\%$ | Case, punctuation, digits, currency, titles, and spelling mismatch |
+| Basic lowercase + strip | $S=5,\ D=1,\ I=5$ ($N=13$) | $84.62\%$ | Still penalizes `2026`, `Dr.`, `$20`, `colour`, `gonna`, and `uh` |
+| Seven hand-written regexes (pair-specific) | $S=0,\ D=0,\ I=0$ ($N=13$) | $0.00\%$ | Deletes `uh`, expands `gonna`, rewrites `Dr.` to `doctor`; the rules are tailored to this pair and are not reusable |
+| Chapter 13 generic `whisper_style_normalize` | $S=2,\ D=1,\ I=1$ ($N=14$) | $28.57\%$ | Generic rules normalize the year, currency, and UK/US spelling but still leave `uh`, `gonna`, and `Dr.` vs. `doctor`; ITN expands `$20` into two tokens, hence $N=14$ |
 
-Changing only the text normalizer creates a $100.00\ \mathrm{pp}$ phantom WER swing without altering a single acoustic weight. Cross-paper ASR benchmarks must pin and publish the exact normalizer version.
+The $0.00\%$ figure comes solely from seven rules written line by line for this pair; it is neither Whisper's official normalization rule set nor the book's generic Chapter 13 rule set. Under the latter, four residual edits remain, WER $= 4/14 = 28.57\%$. Relative to the raw $100.00\%$, the tailored pipeline manufactures a $100.00\ \mathrm{pp}$ phantom swing, while the generic pipeline still shows $71.43\ \mathrm{pp}$. Cross-paper ASR comparisons must pin and disclose one normalizer version and must never tune rules per sentence pair.
 
 </details>
 
@@ -1060,7 +1061,7 @@ The summary table below gathers all 15 verification benchmarks; run `.venv/bin/p
 | `E19-12` | Causal vs. same conv | Symmetric leaks 7 future steps, mag `1.4107` | Strict left padding, future leak `0.0` | Ch 0 §0.2, Ch 2–3 |
 | `E19-13` | RoPE base mismatch | Lag 3000 flips to `-0.1646`, breaks invariance | Shared $\theta_{\mathrm{base}}=10^6$, error `0.0` | Ch 0 §0.2, Ch 4, 12 |
 | `E19-14` | GQA `tile` vs. `repeat` | Corrupts 4/8 query heads, error `4.0` | `np.repeat` exact group pairing | Ch 0 §0.2, Ch 4, 12 |
-| `E19-15` | WER normalization | Raw `100.0%` vs. basic `84.62%` | Whisper EN rules `0.0%` (`100 pp` swing) | Ch 5, Ch 13 |
+| `E19-15` | WER normalization | Raw `100.0%` vs. basic `84.62%` | Generic rules `28.57%`; custom 7 regexes `0.0%` (anti-pattern only, `100 pp` swing) | Ch 5, Ch 13 |
 
 <a name="sec-19-5-4"></a>
 

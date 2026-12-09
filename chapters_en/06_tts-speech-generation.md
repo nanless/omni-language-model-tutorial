@@ -85,7 +85,7 @@ The two compact tables below split representative systems by route—Pure Discre
 | **Voxtral-4B-TTS** (**CC-BY-NC `L03`**) | AR semantic stream + flow acoustics | EN WER `1.23%`, UTMOS `4.11` (commercial via API) | Commercial API 35 langs ~90 ms |
 | **MiniMax Speech 2.5 / 2.6** (API) | Learnable speaker encoder + Flow-VAE | Reference-transcript-free cloning, 40+ langs Fluent LoRA | Streaming API **$< 250\ \mathrm{ms}$** |
 
-> **December 2026 Commercial Cloud TTS Anchors (full pricing in `2026-12.json`)**: **MiniMax Speech 2.5 / 2.6** (`$60/$100` per 1M chars; note that "transcript-free" in `2505.07916` refers strictly to the reference audio prompt, not target input text) runs alongside **Google Gemini 3.8 Flash / Flash-Lite TTS** (130 / 101 langs, `$9` / `$6` per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and **ElevenLabs Eleven v4 / v4 Turbo** (90+ langs, 10,000-char context, ~100 ms `v4 Turbo` TTFA, `$0.04` / `$0.08` per 1k chars).
+> **December 2026 Commercial Cloud TTS Anchors (full pricing in `2026-12.json`)**: **MiniMax Speech 2.5 / 2.6** (`$60/$100` per 1M chars; note that "transcript-free" in `2505.07916` refers strictly to the reference audio prompt, not target input text) runs alongside **Google Gemini 3.8 Flash / Flash-Lite TTS** (130 / 101 langs, `$9` / `$6` per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and **ElevenLabs Eleven v4 / v4 Turbo** (90+ langs, 10,000-char context, ~100 ms `v4 Turbo` TTFA; API pricing `v4` `$0.08` / `v4 Turbo` `$0.04` per 1k chars, ElevenLabs API Pricing, checked 2026-12).
 
 <a name="sec-6-1-3"></a>
 
@@ -165,15 +165,15 @@ Steady-state streaming real-time factor must normalize by **newly generated chun
 
 $$\mathrm{RTF}_{\mathrm{steady}} = \frac{N_{\mathrm{chunk}}\cdot t_{\mathrm{LM}} + t_{\mathrm{dec}}}{N_{\mathrm{chunk}} / f_r} < 1 \tag{6-8}$$
 
-In `E06-04`, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines:
+In `E06-04`, the parameterized waterfall reveals stark TTFA gaps across four representative pipelines (the Qwen3-TTS row is anchored to the official measured decomposition; the others are teaching parameters):
 
-- **Qwen3-TTS-12Hz**: $12.5\ \mathrm{Hz}$, $N_{\mathrm{chunk}}=1$, zero lookahead, and causal ConvNet decoder: $25 + 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$.
+- **Qwen3-TTS-12Hz**: official 0.6B first-packet latency is **$97\ \mathrm{ms}$** = LM TTFP $93\ \mathrm{ms}$ + decode $4\ \mathrm{ms}$; the 1.7B variant is **$101\ \mathrm{ms}$** (`2601.15621` Tab. 2). The generic four-stage parametric budget and online TTFA definitions appear in [Chapter 12 §12.1.4](12_streaming-serving-edge.md#sec-12-1-4).
 - **FireRedTTS-2**: $12.5\ \mathrm{Hz}$ interleaved Dual-Transformer: **$\mathbf{140.0\ \mathrm{ms}}$**.
 - **CosyVoice 2/3**: $25\ \mathrm{Hz}$ semantic stream + chunk-causal CFM ($N_{\mathrm{chunk}}=5,\ N_{\mathrm{la}}=3$): **$\mathbf{150.0\ \mathrm{ms}}$**.
 - **Offline full-sentence NAR**: waits for all $24$ text tokens plus full-sentence DiT integration: $800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$—Qwen3-TTS-12Hz responds **$\mathbf{10.93\times}$** faster.
 
 ```text
-Qwen3-TTS (97 ms)   : [Wait 25][LM 48][Dec 24]▶ Audio!
+Qwen3-TTS (97 ms)   : [LM TTFP 93][Dec 4]▶ Audio!  (0.6B; 1.7B 101 ms)
 CosyVoice (150 ms)  : [Wait 50][LM 60][CFM 30][OLA 10]▶ Audio!
 Offline NAR (1060ms): [================ Wait full text 800 ms ================][=== DiT 260 ms ===]▶ Audio
 ```
@@ -426,24 +426,27 @@ Following our **eight-element reporting standard**, Table 6A streamlines the ful
 | **MiniMax-Speech** (closed) | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` |
 | **Voxtral-4B-TTS** (4.0B) | AR sem + Flow | **`1.23%`** / `0.628` | `N/A` | `N/A` | `2603.25551` (**NC `L03`**) |
 | **Qwen3-TTS-12Hz** (1.7B) | 12.5 Hz Dual AR | `1.24%` / `N/A` | `0.77%` / `N/A` | `N/A` | `2601.15621` (**Apache-2.0**) |
-| **CosyVoice 3** (0.5–1.5B) | AR + Causal CFM | `1.45%` / `0.720` | **`0.71%`** / `0.781` | **`5.83%`** | `2505.17589` (**Apache-2.0**) |
+| **CosyVoice 3** (1.5B) | AR + Causal CFM | `2.21%` / `0.720` | `1.12%` / `0.781` | `5.83%` | `2505.17589` (Table 4; **Apache-2.0**); cf. `2601.15621` Table 5 |
+| **CosyVoice 3** (1.5B, RL) | AR + Causal CFM + RL | **`1.45%`** / `0.695` | **`0.71%`** / `0.775` | **`5.66%`** | `2505.17589` (Table 4; **Apache-2.0**) |
 | **IndexTTS 2** (1.5B) | AR T2S + NAR S2M | `2.23%` / `0.706` | `1.03%` / `0.765` | `7.12%` | `2506.21619` (`L10`) |
 | **F5-TTS** (0.3B) | NAR DiT + OT-CFM | `1.83%` / `0.647` | `1.56%` / `0.741` | `8.67%` | `2410.06885` (**NC `L05`**) |
 | **Chatterbox-Flash** (0.5B) | 8-step Block Diff. | `1.96%` / `0.704` | `N/A` | `N/A` | `2605.30748` (MIT lineage) |
 | **MaskGCT** (~1.0B) | 2-stage Masked Gen | `2.62%` / `0.714` | `2.27%` / `0.774` | `N/A` | `2409.00750` |
 | **VoxCPM2** (2.0B, Ch. 15) | Tokenizer-free 48k | `1.84%` / `0.753` | `0.97%` / `0.795` | `8.13%` | `2606.06928` (**Apache-2.0**) |
 
-> Note: `CosyVoice 3` WER/CER entries follow `2601.15621` Tab. 5 (its 1.5B matched-protocol split scores EN `2.22%` / ZH `1.12%`); `Chatterbox-Flash` streaming mode achieves `1.73%` EN WER.
+> Note: Both `CosyVoice 3` rows come from `2505.17589` Table 4 (SEED test-zh / test-en / test-hard; `SIM-o` uses the WavLM protocol); the row without RL is the original 1.5B checkpoint. `2601.15621` Table 5 lists `CosyVoice 3` at ZH `0.71%` / EN `1.45%`, matching the RL row here. `Chatterbox-Flash` streaming mode achieves `1.73%` EN WER.
 
 #### Quantitative Table 6B: Complex Expressivity (EmergentTTS-Eval) and Distributional Fidelity (TTSDS2)
 
 Read-speech benchmarks like `Seed-TTS-Eval` hide weaknesses on dramatic emotion, interrogative pitch rises, and paralinguistics. Two complementary suites fill that gap:
 
+> **Column-order warning**: `EmergentTTS-Eval` Table 1 orders columns as Emotions → Foreign Words → Paralinguistics → Complex Pronunciation → Questions → Syntactic Complexity → Overall; the official repository leaderboard puts Overall first, so do not mix them up when citing.
+
 1. **EmergentTTS-Eval** (`arXiv:2505.23009`): LALM-as-a-judge win rates ($\uparrow$) against `gpt-4o-mini-tts` baseline (Alloy $= 50.00\%$):
-   - **GPT-4o-audio-preview** (strong-prompt Ballad): overall **$65.17\%$**, emotions **$88.84\%$**, paralinguistics **$82.14\%$**, questions $47.85\%$.
+   - **GPT-4o-audio-preview** (strong-prompt Ballad): emotions **$88.84\%$**, foreign words $60.17\%$, paralinguistics **$82.14\%$**, complex pronunciation $40.40\%$, questions **$56.96\%$**, syntax $59.53\%$, overall **$65.17\%$**.
    - **Qwen2.5-Omni** (strong-prompt Chelsie): emotions $41.60\%$, questions **$51.78\%$**.
    - **MiniMax `speech-02-hd`**: emotions $40.86\%$, questions $47.32\%$.
-   - **ElevenLabs Multilingual v2**: overall $35.53\%$, emotions $30.35\%$, paralinguistics $35.53\%$, complex syntax $14.48\%$.
+   - **ElevenLabs Multilingual v2**: emotions $30.35\%$, foreign words $35.53\%$, paralinguistics $45.53\%$, complex pronunciation $14.48\%$, questions $39.46\%$, syntax $35.53\%$, overall $33.89\%$.
    - **Sesame CSM-1B**: emotions $15.96\%$, questions $31.78\%$, confirming that compact conversational models without explicit emotion conditioning still trail large omni models on extreme affect.
 2. **TTSDS2 Cross-Domain Listening Benchmark** (`arXiv:2506.19441`): Aggregates over $11{,}000$ ratings from 200 listeners across clean, noisy, in-the-wild, and child speech. Out of 16 objective metrics, only **TTSDS2** achieves Spearman $\rho > 0.50$ across all four domains on MOS, CMOS, and SMOS (mean $\rho = \mathbf{0.67}$). On the same human panel with $95\%$ CIs, **F5-TTS** scores $\mathrm{MOS} = 3.33 \pm 0.14$ ($\mathrm{CMOS} = -0.34 \pm 0.18$), **MaskGCT** scores $\mathrm{MOS} = 3.28 \pm 0.14$ ($\mathrm{CMOS} = -0.17 \pm 0.17$), and **Fish Speech** scores $\mathrm{MOS} = 3.24 \pm 0.15$ ($\mathrm{CMOS} = -0.43 \pm 0.21$)—heavily overlapping CIs that confirm cross-panel absolute MOS comparisons are statistically meaningless (Audio Evaluation Red Line 1).
 
@@ -476,7 +479,7 @@ Production Voice Agents replace brittle ad-hoc regexes with a three-layer defens
 1. **Upstream native spoken alignment — `Ready to Speak` (Thonet et al., EMNLP 2026, `arXiv:2609.01246`)**: Rather than letting an LLM generate Markdown-heavy prose and stripping symbols afterward (often breaking fluency), align the LLM upfront to speak naturally. NAVER LABS Europe built the **CORA** (ordering) and **Recipe** spoken preference datasets and introduced **Feature-Aware Sampling and Tuning (FaST)** to jointly optimize helpfulness and interpretable spoken metrics (abbreviation density, spoken numbers, syntactic smoothness), curbing unpronounceable markup at the source.
 2. **Midstream hard decoding gate — `forbidden_tokens` logits masking**: Even after spoken fine-tuning, tail sampling occasionally emits `*`, `#`, `` ` ``, `|`, `[`, or `]`. Self-hosted voice stacks (such as **MiniCPM-o 4.5** `arXiv:2604.27393`, vLLM, and custom logits processors) maintain a forbidden set $\mathcal{F}$ and force logits of all unpronounceable layout tokens to $-\infty$ before every Softmax, delivering a **mathematical zero-leakage guarantee**.
 3. **Downstream Non-Standard Word (NSW) normalization and streaming sentence splitting**: Valid entities—dates `2026-12-07`, currencies `$1.5k` / `$1,250.50`, percentages `15.5%`, versions `v2.5`, and ambiguous abbreviations like `"Dr. St. Claire drove 10 mi on St. Patrick's St."`—follow two normalization tracks by latency budget:
-   - **Deterministic WFSTs**: Compile expansion rules like `"$1.5k" → "fifteen hundred dollars"` and `"10 mi" → "ten miles"` into finite-state transducers (e.g., **WeTextProcessing**, benchmarked in `arXiv:2309.07413`), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.
+   - **Deterministic WFSTs**: Compile expansion rules like `"$1.5k" → "fifteen hundred dollars"` and `"10 mi" → "ten miles"` into finite-state transducers (e.g., **WeTextProcessing**, toolkit on GitHub; see CPPF `arXiv:2309.07413` for a neural post-processing route), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.
    - **Few-shot neural / LLM text normalization**: Extending NVIDIA GPT-TN (`arXiv:2309.13426`), **`PolyNorm`** (EMNLP Industry 2025, `arXiv:2511.03080`) uses few-shot LLMs for unified multilingual NSW verbalization, cleanly disambiguating `"1/2"` ("one half" vs. "January second") and `"Dr. St. Claire ... St. Patrick's St."` (*Doctor Saint Claire ... Saint Patrick's Street*).
 
 <a name="sec-6-3-3"></a>
@@ -854,6 +857,8 @@ Using Eq. (6-5), compute diagonal focus, skipped text indices, jump steps, and s
 
 **Problem**: Apply Eq. (6-7) ($\mathrm{TTFA} = N_{\mathrm{txt}}^{\mathrm{wait}}/R_{\mathrm{txt}} + (N_{\mathrm{chunk}}+N_{\mathrm{la}})t_{\mathrm{LM}} + t_{\mathrm{dec}} + t_{\mathrm{ola}}$) by hand to compare four architectures and compute the fastest-vs.-offline speedup:
 
+> **Parameter note**: This is a parameterized drill; the per-stage inputs below are teaching parameters for exercising the additive structure, not official measured decompositions. Qwen3-TTS's official figures are 0.6B $93 + 4 = 97\ \mathrm{ms}$ and 1.7B $97 + 4 = 101\ \mathrm{ms}$ (`2601.15621` Tab. 2); see Ch. 12 for the generic deployment budget and online TTFA definitions.
+
 - **Qwen3-TTS-12Hz**: wait $1$ token ($40\ \mathrm{tps}$), $1\times 48\ \mathrm{ms}$ LM, $24\ \mathrm{ms}$ decode, $0\ \mathrm{ms}$ OLA;
 - **FireRedTTS-2**: wait $2$ tokens ($40\ \mathrm{tps}$), $2\times 30\ \mathrm{ms}$ LM, $22\ \mathrm{ms}$ decode, $8\ \mathrm{ms}$ OLA;
 - **CosyVoice 2/3**: wait $2$ tokens ($40\ \mathrm{tps}$), $(5+3)\times 7.5\ \mathrm{ms}$ LM, $30\ \mathrm{ms}$ decode, $10\ \mathrm{ms}$ OLA;
@@ -871,7 +876,7 @@ Using Eq. (6-5), compute diagonal focus, skipped text indices, jump steps, and s
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
 - **Step 1 (Three streaming pipelines)**:
-  - Qwen3-TTS-12Hz: $25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$;
+  - Qwen3-TTS-12Hz: $25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$ (teaching parameters; official 0.6B is $93 + 4 = 97\ \mathrm{ms}$);
   - FireRedTTS-2: $50 + 2\times 30 + 22 + 8 = \mathbf{140.0\ \mathrm{ms}}$;
   - CosyVoice 2/3: $50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$.
 - **Step 2 (Offline NAR comparison)**: $24/30 \times 1000 + 260 = 800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$, making Qwen3-TTS-12Hz **$10.93\times$** faster to first audio.

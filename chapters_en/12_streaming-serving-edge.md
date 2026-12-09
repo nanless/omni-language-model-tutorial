@@ -134,7 +134,7 @@ Production omni systems (such as Qwen2.5-Omni `arXiv:2503.20215`, Qwen3-Omni, an
 
 How can an architecture break this linear $O(B \cdot S_{\mathrm{think}})$ KV memory wall during 30–60 minute conversations? This closes the loop with [Figure 152 in Chapter 4 §4.4.3](04_multistream-omni-architectures.md#sec-4-4-3): a **3:1 hybrid attention backbone** replaces three of every four full-attention layers with constant-size $O(1)$ Gated DeltaNet states, leaving one GQA layer.
 
-Over 60 minutes of 12.5 Hz speech (45k tokens), KV memory drops from `5.76 GB` to `1.45 GB` (**-75%**), directly quadrupling the single-GPU long-conversation capacity limit $C_{\max}^{\mathrm{VRAM}}$.
+Over 60 minutes of 12.5 Hz speech (45k tokens), KV memory drops from `5.49 GiB` to `1.38 GiB` (**-75%**), directly quadrupling the single-GPU long-conversation capacity limit $C_{\max}^{\mathrm{VRAM}}$.
 
 Following global notation `N4` (dual-system superscripts $^{\mathrm{think}}, ^{\mathrm{talk}}$) and `N7` (strict binary `MiB`/`GiB`), total VRAM for $B$ concurrent sessions expands into six exact terms:
 
@@ -361,7 +361,7 @@ In `E12-11`, exact dynamic programming over four layers with curvatures `[1, 2, 
 Before diving into each subsystem, read **Figure 126** in three steps—precision gradient on top, three dashed red cliffs down the middle, and the Red Line #4 sign-off rule below:
 
 1. **Top precision gradient**: Moving left to right compresses precision from `FP32 Baseline → BF16/FP16 → FP8/INT8 → W4A8/6-bit → Full W4A4/INT4`, trading memory savings for coarser quantization steps.
-2. **Three vertical red thresholds**: Subsystem 1 (`LLM Backbone`) stays nearly lossless through `FP8/INT8/W4A16`, yet crossing `6-bit/4-bit` triggers the **semantic/lexical blind spot** where emotion drops (`-3.91 pp` to `-10 pp`). Subsystem 2 (`Audio Encoder`) stays safe under `BF16/W4A8/Dynamic INT8` to preserve high-kurtosis $\kappa$ (occasional high-energy spikes), whereas `Full W4A4` spikes noisy WER. Subsystem 3 (`Codec/Vocoder`) hits its cliff farthest left (`PESQ 3.21 → 2.32` under all-4-bit QAT), requiring FP32 on the final two layers and wave head (or FP16/FP32 across the whole vocoder in production).
+2. **Three vertical red thresholds**: Subsystem 1 (`LLM Backbone`) stays nearly lossless through `FP8/INT8/W4A16`, yet dropping to `6-bit` triggers the **semantic/lexical blind spot**, where emotion accuracy falls significantly while text-score differences remain unresolved. Subsystem 2 (`Audio Encoder`) stays safe under `BF16/W4A8/Dynamic INT8` to preserve high-kurtosis $\kappa$ (occasional high-energy spikes), whereas `Full W4A4` spikes noisy WER. Subsystem 3 (`Codec/Vocoder`) hits its cliff farthest left (`PESQ 3.21 → 2.32` under all-4-bit QAT), requiring FP32 on the final two layers and wave head (or FP16/FP32 across the whole vocoder in production).
 3. **Bottom release law**: Quantization sign-off must verify emotion (`SER`), lexical tone $f_0$, and 4–8 kHz fricatives—never ASR WER alone.
 
 <a name="sec-12-3-2"></a>
@@ -374,18 +374,20 @@ In *Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech 
 
 | Qwen2-Audio Mixed-Precision Setting | FLEURS Translation $\Delta\mathrm{chrF}$ vs. FP16 (95% CI) | RAVDESS Emotion Accuracy ($\uparrow$) | $\Delta\mathrm{SER}$ vs. FP16 (Speaker-Clustered CI / $p$-value) | Matched-Bit-Budget Takeaway |
 |---|---|---|---|---|
-| **7-bit curated allocation** | **+3.28** `[2.08, 4.59]` | 68.95% | **-1.17 pp** `[-2.73, 0.20]` ($p=0.2656$, n.s.) | Outperforms uniform 7-bit (65.62%) |
-| **6-bit curated allocation** | **+2.36** `[1.04, 3.62]` | 66.41% | **-3.91 pp** `[-6.05, -1.95]` (**$p=0.0148$, significant**) | Text score rises while emotion already collapses |
-| **~4.08-bit matched budget (all schemes)** | Transcription & translation remain stable | Severe degradation | **~ -10.0 pp** (observed across all tested 4-bit schemes) | Paralinguistic & prosodic subspace breaks down |
+| **FP16 baseline** | 0 (reference) | 70.12% | — | Full-precision reference |
+| **6-bit curated allocation** | **-0.13** `[-0.41, 0.10]` | 66.41% | **-3.71 pp** `[-6.05, -1.37]` (**$p=0.0148$, significant**) | Curated 66.41% trails uniform 68.36% and front-block 68.16%, but both same-budget intervals include zero |
+| **7-bit curated allocation** | **-0.05** `[-0.33, 0.19]` | 68.95% | **-1.17 pp** `[-2.73, 0.20]` ($p=0.2656$) | Curated 68.95% trails front-block 73.44% and uniform 70.31%; only the front-block contrast `[-6.45, -2.54]` excludes zero |
 
-Beginners are often puzzled that 6-bit translation actually *rises* by `+2.36 chrF`: mild quantization noise occasionally acts like smoothing regularization during discrete vocabulary decoding, nudging text scores slightly higher while masking severe acoustic decay underneath.
+Here "front-block" is the same-budget control that assigns 8-bit precision to modules in model order, and "uniform" is the stratified-uniform control that assigns 8-bit by visiting block midpoints recursively across depth; both stay within `0.0018 bit` of the curated allocation's average precision.
+
+Do not misread a 6-bit interval that includes zero as evidence that quantization *improves* translation: both the 6-bit and 7-bit FLEURS $\Delta\mathrm{chrF}$ intervals straddle zero, so text scores neither prove lossless quantization nor explain the significant RAVDESS drop at 6 bits. The paper's same-budget controls further show that the curated allocation is not the highest-observed-accuracy configuration at either budget; the controls therefore cannot establish that the selected module placement is optimal.
 
 **Grasp the lexical blindspot geometrically in 2D**: Picture each speech representation as two orthogonal coordinates—a wide horizontal axis encoding lexical identity ($x_{\mathrm{lex}} = \pm 2.40$) and a faint vertical axis encoding emotion ($x_{\mathrm{emo}} = \pm 0.36$). When coarse quantization widens step size to $\Delta = 0.50$ (deadzone $[-0.25, +0.25]$) alongside weight noise:
 
 - Horizontal $\pm 2.40$ sits nearly five steps from the $x = 0$ decision boundary, so its sign **never flips** (`0.0 pp` lexical drop).
 - Vertical $\pm 0.36$ sits right beside the deadzone edge, getting crushed to `0` or sign-flipped so emotion classification collapses immediately.
 
-Experiment `E12-08` reproduces this split in a 32-dim space: lexical accuracy stays at `100.0%` (`0.0 pp` drop) at both 6-bit and 4-bit, while emotion accuracy drops **`-3.6 pp`** at 6-bit and plummets **`-34.0 pp`** at 4-bit. Per **Audio Evaluation Red Line #4**, signing off any quantized speech or omni LLM requires mandatory paralinguistic probes (emotion, sarcasm, lexical tone) alongside ASR WER and translation chrF.
+Experiment `E12-08` reproduces this split in a 32-dim space: at 6 bits lexical accuracy stays at `100.0%` (`0.0 pp` drop) while emotion accuracy drops **`-3.6 pp`**; pushing the toy step size to 4 bits—an extrapolation beyond the paper's 6/7-bit scope—widens the emotion drop to **`-34.0 pp`**. Per **Audio Evaluation Red Line #4**, signing off any quantized speech or omni LLM requires mandatory paralinguistic probes (emotion, sarcasm, lexical tone) alongside ASR WER and translation chrF.
 
 <a name="sec-12-3-3"></a>
 
@@ -453,7 +455,7 @@ Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary
 
 Read **Figure 63** left to right across the three subsystems—LLM blind spot, encoder activation wall, and dual-axis vocoder cliff:
 
-1. **Panel `(a)` LLM lexical blind spot**: Blue bars (`Text Translation ΔchrF`) actually rise `+2.36` at 6-bit and dip only `-0.65` at 4-bit, while red bars (`RAVDESS Emotion Δpp`) fall `-3.91 pp` at 6-bit and plunge **`-10.20 pp`** at 4-bit.
+1. **Panel `(a)` LLM lexical blind spot**: Read the bars against the table above: the 6-bit curated allocation has FLEURS $\Delta\mathrm{chrF}$ `-0.13` and the 7-bit allocation `-0.05`, with both 95% intervals crossing zero, while RAVDESS emotion falls **`-3.71 pp`** at 6 bits (interval excludes zero) and `-1.17 pp` at 7 bits (interval includes zero). Text scores cannot substitute for an emotion probe.
 2. **Panel `(b)` Audio encoder activation cliff**: Inside the green safe band (`FP16 → Dyn INT8 → W4A8`), both clean (green solid) and noisy (red dashed) WER stay nearly flat; stepping rightward into `Coarse NF4` and `W4A4` drives noisy WER steeply upward, matching Conformer-L/S and `E12-09`.
 3. **Panel `(c)` `T-Mimi` dual-axis cliff**: Left-axis bars track `LibriSpeech PESQ-WB` (`3.21 → 3.16 → 2.86 → 2.32`), highlighting `T-Mimi Mixed Precision: S22 CPU 4.4 ms (9.6× faster)` in green. Right-axis gold diamonds align each bar with `E12-10` toy vocoder SI-SDR (**`44.2 → 41.5 → 37.3 → 12.4 dB`**). Both independent metrics crash simultaneously under `All Layers 4-bit QAT` (`2.32 PESQ`, `12.4 dB SI-SDR`, HF spurs `+6.37 dB`).
 
@@ -697,7 +699,7 @@ The table below condenses each engineering module in this chapter into a one-sen
 |---|---|---|---|
 | **Roofline BW Cap & Mean $\overline{\mathrm{RTF}}$ Gate** | Steady-state load with CUDA Graphs enabled and headroom in VRAM | Average $\mathrm{RTF} < 1$ (e.g., `0.91`) still triggers consecutive playback stalls on a single scheduling spike; tracking $\mathrm{TTFB}$ alone is fooled by 44-byte WAV headers by hundreds of ms | Enforce p95/p99 $\mathrm{TTFA}$, $\mathrm{ICL}$ jitter, and zero-stall $\mathrm{Goodput}_{\mathrm{SLO}}$ gates, sizing to $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ |
 | **Serial Single-GPU Co-Location or Imbalanced SM Split** | Ultra-low concurrency ($C = 1\text{–}2$) lab tests | Serial LM + vocoder sharing halves p99 goodput under HoL blocking at high concurrency; starving the Codec partition (e.g., `116/16 SM`) triggers vocoder starvation | Use `vLLM-Omni` / `SGLang-Omni` cross-GPU disaggregation for large clusters; use `VoxServe` balanced SM splits (e.g., `100/32 SM`) + full-GPU urgent preemption on single GPUs |
-| **Uniform Full-Model INT4 & Text-Only Acceptance** | Text-only QA LLMs with no waveform synthesis | The LLM hits the lexical blindspot at 6-bit (text rises while emotion drops `-3.91 pp`); encoder `W4A4` destroys fricatives; full-INT4 vocoders drop PESQ from `3.21` to `2.32` with metallic buzz | Enforce the three-subsystem law: LLM quantized with paralinguistic probes; encoder in FP16/INT8/`W4A8`; vocoder in FP16/FP32 or `T-Mimi` (last 2 layers + head FP32) |
+| **Uniform Full-Model INT4 & Text-Only Acceptance** | Text-only QA LLMs with no waveform synthesis | The LLM hits the lexical blindspot at 6-bit (text-score interval includes zero while emotion drops `-3.71 pp`); encoder `W4A4` destroys fricatives; full-INT4 vocoders drop PESQ from `3.21` to `2.32` with metallic buzz | Enforce the three-subsystem law: LLM quantized with paralinguistic probes; encoder in FP16/INT8/`W4A8`; vocoder in FP16/FP32 or `T-Mimi` (last 2 layers + head FP32) |
 | **Aggressive 1-Step Distillation & Naive Early Exit** | Straight flows and short steady-state utterances | Undistilled 2-step Euler flies off curved flows; unrefreshed text-style early exit snowballs autoregressive speech KV drift | Target the 2–4 NFE sweet spot with MeanFlow / `IntMeanFlow` / Shortcut / LSD; pair early exit with `SPAR-K` periodic full refresh and `Triage` / `AudioTETRIS` pruning |
 | **Unshifted Sliding KV & Blind ANE 4-bit Offload** | Very short single-turn prompts or pure CPU/Metal runs | Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; Apple ANE silently falls back to GPU on INT4 weights | Use `4000/3500` hysteresis eviction + synchronized RoPE suffix left-shift; keep ANE offloads in FP16/INT8 and explicitly partition STFT/Mel off Qualcomm NPU |
 
@@ -984,7 +986,7 @@ Run `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments` to reproduce
 
 #### E12-08 `[Zero-GPU Lab]`: Subsystem I — The LLM Backbone Lexical Blindspot Simulator
 
-Run `chapter12_experiments.py` to reproduce `E12-08` (seed `1208`, `simulate_llm_lexical_blindspot`): construct 500 samples in a 32-dim space where lexical signals lie along high-amplitude axes ($\pm 2.40$), paralinguistic emotion lies in an orthogonal low-energy subspace ($\pm 0.36$), and weights contain two outlier lexical columns (`arXiv:2609.26823`). Compare FP16, 6-bit, and 4-bit coarse quantization on lexical accuracy and emotion accuracy drop.
+Run `chapter12_experiments.py` to reproduce `E12-08` (seed `1208`, `simulate_llm_lexical_blindspot`): construct 500 samples in a 32-dim space where lexical signals lie along high-amplitude axes ($\pm 2.40$), paralinguistic emotion lies in an orthogonal low-energy subspace ($\pm 0.36$), and weights contain two outlier lexical columns (`arXiv:2609.26823`). Compare FP16, 6-bit, and 4-bit coarse quantization on lexical accuracy and emotion accuracy drop. The 6-bit case matches the paper's experiment; the 4-bit case is a toy extrapolation beyond the paper's 6/7-bit scope.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
