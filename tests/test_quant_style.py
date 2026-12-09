@@ -647,7 +647,7 @@ class TestAuditFigureTypography(unittest.TestCase):
             ax_r.set_ylabel("Metric B")
             ax_l.legend(fontsize=6.5)
             qs.style_dual_axis(ax_l, ax_r, qs.PALETTE["blue"], qs.PALETTE["rust"])
-            qs.add_better_corner(ax_l, "up-left")
+            qs.add_better_corner(ax_l, "up-left", label="Better (upper-left)")
 
             ax_p = fig.add_subplot(1, 2, 2, projection="polar")
             ax_p.plot([0, np.pi / 2, np.pi], [0.3, 0.9, 0.6], color=qs.PALETTE["teal"])

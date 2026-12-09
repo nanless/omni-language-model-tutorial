@@ -26,7 +26,7 @@ import inspect
 import io
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePath
 import sys
 from typing import Any, Literal, TextIO
 import unicodedata
@@ -155,8 +155,8 @@ def to_jsonable(obj: Any) -> Any:
         return obj
     if isinstance(obj, complex):
         return {"real": float(obj.real), "imag": float(obj.imag)}
-    if isinstance(obj, Path):
-        return str(obj)
+    if isinstance(obj, PurePath):
+        return obj.as_posix()
     if is_dataclass(obj) and not isinstance(obj, type):
         return {f.name: to_jsonable(getattr(obj, f.name)) for f in fields(obj)}
     if isinstance(obj, Mapping):
@@ -186,8 +186,8 @@ class ExerciseJSONEncoder(json.JSONEncoder):
             return {"real": float(obj.real), "imag": float(obj.imag)}
         if isinstance(obj, Enum):
             return obj.value
-        if isinstance(obj, Path):
-            return str(obj)
+        if isinstance(obj, PurePath):
+            return obj.as_posix()
         if is_dataclass(obj) and not isinstance(obj, type):
             return {f.name: getattr(obj, f.name) for f in fields(obj)}
         if isinstance(obj, (set, frozenset)):
@@ -247,8 +247,8 @@ def _format_scalar(val: Any) -> str:
     if isinstance(val, complex):
         sign = "+" if val.imag >= 0 else "-"
         return f"({_format_float(val.real)}{sign}{_format_float(abs(val.imag))}j)"
-    if isinstance(val, Path):
-        return str(val)
+    if isinstance(val, PurePath):
+        return val.as_posix()
     if isinstance(val, Enum):
         return _format_scalar(val.value)
     return str(val)
@@ -297,7 +297,7 @@ def _format_value(val: Any, *, max_seq_items: int = 8) -> str:
         return _format_array_value(val)
     if val is None:
         return "None"
-    if isinstance(val, (bool, int, float, complex, Path, Enum)):
+    if isinstance(val, (bool, int, float, complex, PurePath, Enum)):
         return _format_scalar(val)
     if isinstance(val, str):
         return val
