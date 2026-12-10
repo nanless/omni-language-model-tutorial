@@ -671,6 +671,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="print exact blobless sparse-checkout commands without touching network or disk",
     )
     mode.add_argument(
+        "--pin-heads",
+        action="store_true",
+        help="resolve live 40-hex HEAD commit SHAs via git ls-remote and update SOURCES.lock.json atomically",
+    )
+    mode.add_argument(
         "--all",
         action="store_true",
         help="fetch every default-enabled pinned repository (or all allowed entries in --tier)",
@@ -719,8 +724,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="download root (default: codes/chapters/ch00/upstream/_downloads)",
     )
     args = parser.parse_args(argv)
-    if not (args.list or args.verify or args.dry_run or args.all or args.project or args.ids):
-        parser.error("specify one of --list, --verify, --dry-run, --all, --project, or --ids")
+    if not (args.list or args.verify or args.dry_run or args.pin_heads or args.all or args.project or args.ids):
+        parser.error("specify one of --list, --verify, --dry-run, --pin-heads, --all, --project, or --ids")
     return args
 
 
@@ -747,6 +752,92 @@ def main(argv: list[str] | None = None) -> int:
             print(f"unknown repository id(s): {', '.join(unknown)}", file=sys.stderr)
             return 2
         print(format_list_table(selected))
+        return 0
+
+    # 1b. --pin-heads mode (live git ls-remote HEAD resolution + atomic lockfile update)
+    if args.pin_heads:
+        if lock_errors:
+            for err in lock_errors:
+                print(f"LOCKFILE ERROR: {err}", file=sys.stderr)
+            return 1
+        if args.ids or args.project or args.tier:
+            selected, unknown = select_entries(
+                by_id,
+                ids_arg=args.ids,
+                project_arg=args.project,
+                tier_arg=args.tier,
+                default_only_enabled=False,
+            )
+            if unknown:
+                print(f"unknown repository id(s): {', '.join(unknown)}", file=sys.stderr)
+                return 2
+        else:
+            selected = [e for e in by_id.values() if e.get("fetch_status") == "unverified_upstream"]
+
+        for entry in selected:
+            if entry.get("license_tier") == "closed_api_metadata_only":
+                print(
+                    f"REFUSED: {entry.get('id')} is closed_api_metadata_only and has no public Git HEAD",
+                    file=sys.stderr,
+                )
+                return 2
+
+        verified_date = str(lock_data.get("commit_verified_date") or "2026-12-08")
+        updated_records: list[dict[str, object]] = []
+        for entry in selected:
+            url = str(entry["url"])
+            try:
+                ls_out = run_git(["ls-remote", url, "HEAD"])
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"{entry['id']}: git ls-remote failed for {url}: {exc}", file=sys.stderr)
+                return 1
+            first_token = ls_out.split()[0].strip().lower() if ls_out.split() else ""
+            if not FULL_GIT_SHA_RE.fullmatch(first_token):
+                print(
+                    f"{entry['id']}: invalid HEAD SHA from git ls-remote for {url}: {ls_out!r}",
+                    file=sys.stderr,
+                )
+                return 1
+            tier = str(entry["license_tier"])
+            entry["commit_sha"] = first_token
+            entry["fetch_status"] = "pinned"
+            entry["fetch_enabled"] = tier in ("permissive", "weak_copyleft")
+            entry["commit_verified_date"] = verified_date
+            entry.pop("unverified_reason", None)
+            entry_errors = validate_entry(entry)
+            if entry_errors:
+                for err in entry_errors:
+                    print(f"VALIDATION ERROR: {err}", file=sys.stderr)
+                return 1
+            updated_records.append(
+                {
+                    "id": entry["id"],
+                    "name": entry["name"],
+                    "license_tier": tier,
+                    "fetch_enabled": entry["fetch_enabled"],
+                    "commit_sha": first_token,
+                }
+            )
+
+        repos_list = lock_data.get("repositories")
+        if isinstance(repos_list, list):
+            lock_data["total_repositories"] = len(repos_list)
+        write_json_report(LOCK_FILE, lock_data, forbidden_roots=())
+        _, _, post_errors = load_lockfile(LOCK_FILE)
+        if post_errors:
+            for err in post_errors:
+                print(f"POST-WRITE LOCKFILE ERROR: {err}", file=sys.stderr)
+            return 1
+        print(
+            json.dumps(
+                {
+                    "pinned_updated": len(updated_records),
+                    "total_repositories": lock_data.get("total_repositories"),
+                    "entries": updated_records,
+                },
+                ensure_ascii=False,
+            )
+        )
         return 0
 
     protected = (

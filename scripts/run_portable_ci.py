@@ -14,12 +14,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
+from scripts.manifest_utils import load_manifest, quality_floors
 
 EXPECTED_EXPERIMENT_SCRIPTS = 19
 EXPECTED_APPENDIX_SCRIPTS = 3
 EXPECTED_AUDIO_GENERATORS = 18
-EXPECTED_LOCKFILE_TOTAL = 247
-EXPECTED_LOCKFILE_MIN_PINNED = 247
 
 STYLE_LINT_ZH_TARGETS = [
     "chapters",
@@ -78,10 +77,17 @@ def run_lockfile_verify(py: str) -> None:
     pinned = int(summary.get("pinned", 0))
     enabled = int(summary.get("fetch_enabled", 0))
     unverified = int(summary.get("unverified_upstream", 0))
-    if not payload.get("lockfile_valid") or total != EXPECTED_LOCKFILE_TOTAL or pinned < EXPECTED_LOCKFILE_MIN_PINNED:
+    min_pinned = quality_floors(load_manifest())["min_lockfile_pinned"]
+    if (
+        not payload.get("lockfile_valid")
+        or unverified != 0
+        or total <= 0
+        or pinned != total
+        or pinned < min_pinned
+    ):
         raise SystemExit(
             f"CI step failed: {label} (valid={payload.get('lockfile_valid')}, "
-            f"total={total}/{EXPECTED_LOCKFILE_TOTAL}, pinned={pinned}/{EXPECTED_LOCKFILE_MIN_PINNED})"
+            f"total={total}, pinned={pinned}, min_pinned={min_pinned}, unverified={unverified})"
         )
     print(
         f"    lockfile_valid=True, total={total}, pinned={pinned}, "

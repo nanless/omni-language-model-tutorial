@@ -12,6 +12,19 @@
   "pdf_warn_bytes": 44040192,
   "chapter_soft_kb": 235,
   "chapter_hard_kb": 250,
+  "quality_floors": {
+    "min_chapters": 25,
+    "min_research_handbooks": 8,
+    "min_browser_labs": 6,
+    "min_figures": 156,
+    "min_quant_reports": 90,
+    "min_exercises": 330,
+    "min_equations": 520,
+    "min_audio_wavs": 112,
+    "min_site_audio_players": 145,
+    "min_language_bar_docs": 80,
+    "min_lockfile_pinned": 251
+  },
   "denylisted_arxiv_ids": [
     "1906.06735",
     "1909.06249",

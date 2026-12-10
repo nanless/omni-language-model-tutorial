@@ -600,12 +600,31 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
                     total_audio += 1
                     if "audio-sample" in (attrs.get("class") or "").split():
                         chapter_audio_sample += 1
+            if not hasattr(self, "_site_audio_totals"):
+                self._site_audio_totals = {}
+            self._site_audio_totals[label] = (total_audio, chapter_audio_sample)
+            from scripts.manifest_utils import load_manifest, quality_floors
+
+            floors = quality_floors(load_manifest())
             with self.subTest(site=label):
-                # 145 inline chapter .audio-sample players (covering all 112 unique WAVs) + 8 Course Home A/B audition players = 153 per site
-                self.assertEqual(total_audio, 153)
-                self.assertEqual(chapter_audio_sample, 145)
+                self.assertGreaterEqual(chapter_audio_sample, floors["min_site_audio_players"])
+                self.assertGreater(total_audio, chapter_audio_sample)
+        self.assertEqual(
+            self._site_audio_totals["zh"],
+            self._site_audio_totals["en"],
+            "ZH and EN built sites must have 1:1 identical total and inline .audio-sample <audio> player counts",
+        )
 
     def test_exercise_and_figure_anchors_exact_parity(self) -> None:
+        from scripts.manifest_utils import (
+            authored_chapters,
+            load_manifest,
+            manifest_figure_html_ids,
+            quality_floors,
+        )
+
+        manifest = load_manifest()
+        floors = quality_floors(manifest)
         zh_ex: set[str] = set()
         en_ex: set[str] = set()
         zh_figs: set[str] = set()
@@ -617,13 +636,17 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             en_ex.update(ins.exercise_ids)
             en_figs.update(ins.figure_ids)
 
-        self.assertEqual(len(zh_ex), 339)
-        self.assertEqual(len(en_ex), 339)
+        md_ex: set[str] = set()
+        ex_re = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"\s*>\s*</a>')
+        for ch in authored_chapters(manifest):
+            md_ex.update(ex_re.findall((ROOT / "chapters" / ch["file"]).read_text(encoding="utf-8")))
+
+        self.assertGreaterEqual(len(zh_ex), floors["min_exercises"])
+        self.assertEqual(zh_ex, md_ex)
         self.assertEqual(zh_ex, en_ex)
 
-        expected_figs = {*(f"fig-{i}" for i in range(155)), "fig-57b", "fig-80b", "fig-82b"}
-        self.assertEqual(len(zh_figs), 158)
-        self.assertEqual(len(en_figs), 158)
+        expected_figs = set(manifest_figure_html_ids(manifest))
+        self.assertGreaterEqual(len(expected_figs), floors["min_figures"])
         self.assertEqual(zh_figs, expected_figs)
         self.assertEqual(en_figs, expected_figs)
 

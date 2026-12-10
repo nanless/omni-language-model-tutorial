@@ -2,7 +2,7 @@
   "schema_version": "2.1",
   "verified_date": "2026-12-08",
   "commit_verified_date": "2026-12-08",
-  "total_repositories": 247,
+  "total_repositories": 251,
   "notes": "Fixed source revisions for independent local Layer-2 research checkouts across Categories 1–9 (100% pinned to live-verified 40-char Git commit SHAs; zero unverified_upstream or HTTP 404 entries). Acquisition does not imply runtime validation, compilation, or redistribution permission. LFS objects, submodules, and common model/audio/video/archive binaries are omitted in sparse working trees; code, weights, training corpora, and embedded dependencies retain their respective four-layer license terms (including explicit strong_copyleft isolation for GPL-3.0/AGPL-3.0 repos).",
   "denylisted_arxiv_ids": [
     "1906.06735",
@@ -1957,6 +1957,97 @@
         "conf",
         "resources",
         "run_grpo.sh"
+      ]
+    },
+    {
+      "id": "C2-44",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "name": "NKU-HLT/DIFFA",
+      "org": "NKU HLT Lab / Tencent",
+      "url": "https://github.com/NKU-HLT/DIFFA",
+      "language": "Python",
+      "code_license": "No root LICENSE file",
+      "weight_license": "Research / Unspecified (`L14`)",
+      "data_or_dep_notes": "No root LICENSE file in upstream repository (`L14`); treat as non-commercial research until explicit license grant",
+      "capabilities": "**DIFFA**: discrete diffusion audio-language model introduced in Chapter 15 (`arXiv:2507.18107`) pairing dual semantic/acoustic speech adapters with masked discrete diffusion decoding.",
+      "verified_date": "2026-12-08",
+      "status": "indexed_verified",
+      "license_tier": "non_commercial_research",
+      "fetch_status": "pinned",
+      "fetch_enabled": false,
+      "commit_sha": "0a87594e110984fbaf00ebf5bfe5840c212e4438",
+      "commit_verified_date": "2026-12-09",
+      "entrypoints": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "C2-45",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "name": "ML-GSAI/LLaDA",
+      "org": "Renmin Univ. GSAI",
+      "url": "https://github.com/ML-GSAI/LLaDA",
+      "language": "Python",
+      "code_license": "MIT",
+      "weight_license": "MIT",
+      "data_or_dep_notes": "Commercial OK (MIT code and weights)",
+      "capabilities": "**LLaDA**: 8B Large Language Diffusion with Masking backbone referenced in Chapter 15 (`arXiv:2502.09992`) demonstrating competitive bidirectional masked discrete diffusion pretraining and SFT.",
+      "verified_date": "2026-12-08",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "9182493720ed723ef8031210d85959364e51cbe0",
+      "commit_verified_date": "2026-12-09",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C2-46",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "name": "kuleshov-group/mdlm",
+      "org": "Cornell Univ. (Kuleshov Group)",
+      "url": "https://github.com/kuleshov-group/mdlm",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0)",
+      "capabilities": "**MDLM**: Masked Diffusion Language Modeling reference implementation for Chapter 15 (`arXiv:2406.07524`) deriving the continuous-time absorbing-state NELBO and Rao-Blackwellized objective.",
+      "verified_date": "2026-12-08",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "22cd7e54c2f27c21971297ca6186c26896de8bb8",
+      "commit_verified_date": "2026-12-09",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
+      ]
+    },
+    {
+      "id": "C2-47",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
+      "name": "kuleshov-group/bd3lms",
+      "org": "Cornell Univ. (Kuleshov Group)",
+      "url": "https://github.com/kuleshov-group/bd3lms",
+      "language": "Python",
+      "code_license": "Apache-2.0",
+      "weight_license": "Apache-2.0",
+      "data_or_dep_notes": "Commercial OK (Apache-2.0)",
+      "capabilities": "**BD3-LMs**: Block Discrete Denoising Diffusion Language Models for Chapter 15 (`arXiv:2503.09573`) combining autoregressive block KV caching with intra-block bidirectional masked diffusion.",
+      "verified_date": "2026-12-08",
+      "status": "indexed_verified",
+      "license_tier": "permissive",
+      "fetch_status": "pinned",
+      "fetch_enabled": true,
+      "commit_sha": "1c3e8f43d88dfbcee5ff2aa6932a9e74b31ae1d7",
+      "commit_verified_date": "2026-12-09",
+      "entrypoints": [
+        "LICENSE",
+        "README.md"
       ]
     },
     {

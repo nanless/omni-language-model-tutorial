@@ -1,8 +1,8 @@
 """Adversarial quality-gate regression tests (positive invariants + negative mutation tests).
 
 Covers:
-1. `scripts/portable_figure_report_checks.py` positive baseline (158 ZH, 158 EN, 91 reports,
-   41 oracles, 600 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+1. `scripts/portable_figure_report_checks.py` positive baseline (manifest-driven ZH/EN figures,
+   strict reports, 41 oracles, 600 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -67,14 +67,25 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(summary["error_count"], 0)
         self.assertEqual(summary["errors"], [])
 
+        from scripts.manifest_utils import authored_figures, load_manifest, quality_floors
+
+        manifest = load_manifest()
+        floors = quality_floors(manifest)
+        expected_total_figs = len(authored_figures(manifest))
+        expected_quant_figs = len(pfrc.QUANT_CONTRACTS)
+        expected_concept_figs = len(pfrc.CONCEPT_CONTRACTS)
+        self.assertGreaterEqual(expected_total_figs, floors["min_figures"])
+        self.assertGreaterEqual(expected_quant_figs, floors["min_quant_reports"])
+        self.assertEqual(expected_total_figs, expected_quant_figs + expected_concept_figs)
+
         verified = summary["verified"]
-        self.assertEqual(verified["zh_figures"], 158)
-        self.assertEqual(verified["zh_quant_figures"], 91)
-        self.assertEqual(verified["zh_concept_figures"], 67)
-        self.assertEqual(verified["en_figures"], 158)
-        self.assertEqual(verified["en_quant_figures"], 91)
-        self.assertEqual(verified["en_concept_figures"], 67)
-        self.assertEqual(verified["reports"], 91)
+        self.assertEqual(verified["zh_figures"], expected_total_figs)
+        self.assertEqual(verified["zh_quant_figures"], expected_quant_figs)
+        self.assertEqual(verified["zh_concept_figures"], expected_concept_figs)
+        self.assertEqual(verified["en_figures"], expected_total_figs)
+        self.assertEqual(verified["en_quant_figures"], expected_quant_figs)
+        self.assertEqual(verified["en_concept_figures"], expected_concept_figs)
+        self.assertEqual(verified["reports"], expected_quant_figs)
         self.assertEqual(verified["report_oracles"], 41)
         self.assertEqual(verified["numeric_schema_paths"], 600)
         self.assertGreaterEqual(verified["live_digests_checked"], 2000)
@@ -191,12 +202,7 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="omni-en-cjk-neg-") as tmp:
             tmp_root = Path(tmp)
-            # Control: unmodified EN copy passes against real ROOT
-            control_png = tmp_root / "control_en.png"
-            _copy_png_with_text(real_en_png, control_png)
-            pfrc.verify_png_provenance(control_png, real_contract, is_en=True, root=ROOT)
-
-            # Synthetic self-consistent temp root with a CJK filename in FigureFilename tEXt
+            # Self-contained temp root so control & negative mutation are independent of live rebuild order
             src_script = tmp_root / "scripts" / "concept_mock.py"
             trans_script = tmp_root / pfrc.EN_TRANSLATION_SCRIPT
             trans_table = tmp_root / pfrc.EN_TRANSLATION_TABLE
@@ -211,7 +217,39 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
             src_sha = hashlib.sha256(src_script.read_bytes()).hexdigest()
             trans_sha = hashlib.sha256(trans_script.read_bytes()).hexdigest()
             table_sha = hashlib.sha256(trans_table.read_bytes()).hexdigest()
+            base_overrides = {
+                "SourceScript": "scripts/concept_mock.py",
+                "SourceScriptDigest": src_sha[:16],
+                "SourceScriptSHA256": src_sha,
+                "GeneratorInputs": json.dumps({"scripts/concept_mock.py": src_sha}),
+                "TranslationScript": pfrc.EN_TRANSLATION_SCRIPT,
+                "TranslationScriptDigest": trans_sha[:16],
+                "TranslationScriptSHA256": trans_sha,
+                "TranslationTableDigest": table_sha[:16],
+                "TranslationTableSHA256": table_sha,
+            }
 
+            # Control: clean ASCII EN metadata passes against self-consistent tmp_root
+            clean_filename = "fig88_clean_en.png"
+            clean_contract = pfrc.FigureContract(
+                number=88,
+                filename=clean_filename,
+                kind="concept",
+                source_script="scripts/concept_mock.py",
+                chapter=None,
+                report_path=None,
+                expected_seed=None,
+                expected_inputs=("scripts/concept_mock.py",),
+            )
+            control_png = tmp_root / clean_filename
+            _copy_png_with_text(
+                real_en_png,
+                control_png,
+                overrides={**base_overrides, "FigureFilename": clean_filename},
+            )
+            pfrc.verify_png_provenance(control_png, clean_contract, is_en=True, root=tmp_root)
+
+            # Negative mutation: CJK filename in FigureFilename tEXt MUST be rejected
             cjk_filename = "fig88_中文泄漏.png"
             cjk_contract = pfrc.FigureContract(
                 number=88,
@@ -227,18 +265,7 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
             _copy_png_with_text(
                 real_en_png,
                 leaked_png,
-                overrides={
-                    "FigureFilename": cjk_filename,
-                    "SourceScript": "scripts/concept_mock.py",
-                    "SourceScriptDigest": src_sha[:16],
-                    "SourceScriptSHA256": src_sha,
-                    "GeneratorInputs": json.dumps({"scripts/concept_mock.py": src_sha}),
-                    "TranslationScript": pfrc.EN_TRANSLATION_SCRIPT,
-                    "TranslationScriptDigest": trans_sha[:16],
-                    "TranslationScriptSHA256": trans_sha,
-                    "TranslationTableDigest": table_sha[:16],
-                    "TranslationTableSHA256": table_sha,
-                },
+                overrides={**base_overrides, "FigureFilename": cjk_filename},
             )
             with self.assertRaisesRegex(ValueError, r"CJK|fullwidth"):
                 pfrc.verify_png_provenance(leaked_png, cjk_contract, is_en=True, root=tmp_root)
@@ -275,9 +302,13 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
         proc = self._run_fetcher("--verify", "--report")
         self.assertEqual(proc.returncode, 0, msg=proc.stderr)
         payload = strict_json_loads(proc.stdout)
+        from scripts.manifest_utils import load_manifest, quality_floors
+
+        min_pinned = quality_floors(load_manifest())["min_lockfile_pinned"]
         self.assertTrue(payload["lockfile_valid"])
         self.assertEqual(payload["lockfile_errors"], [])
-        self.assertGreaterEqual(payload["summary"]["pinned"], 247)
+        self.assertEqual(payload["summary"]["pinned"], payload["summary"]["total_repositories"])
+        self.assertGreaterEqual(payload["summary"]["pinned"], min_pinned)
         self.assertEqual(payload["summary"]["unverified_upstream"], 0)
 
         sha_re = re.compile(r"^[0-9a-f]{40}$")
@@ -409,10 +440,14 @@ class TestUpstreamLockfileAndFetcherAdversarial(unittest.TestCase):
                 fetch_upstreams.fetch_entry(closed_entry, Path(tmp), allow_non_commercial=True)
 
     def test_refuses_unverified_upstream_entries_cleanly(self) -> None:
-        # Live lockfile must be 100% pinned (247/247) with zero unverified_upstream entries
-        _data, by_id, errors = fetch_upstreams.load_lockfile(LOCK_FILE)
+        # Live lockfile must be 100% pinned (>= min_lockfile_pinned) with zero unverified_upstream entries
+        from scripts.manifest_utils import load_manifest, quality_floors
+
+        min_pinned = quality_floors(load_manifest())["min_lockfile_pinned"]
+        lock_data, by_id, errors = fetch_upstreams.load_lockfile(LOCK_FILE)
         self.assertEqual(errors, [])
-        self.assertEqual(len(by_id), 247)
+        self.assertEqual(len(by_id), lock_data["total_repositories"])
+        self.assertGreaterEqual(len(by_id), min_pinned)
         unverified = [e for e in by_id.values() if e["fetch_status"] == "unverified_upstream"]
         self.assertEqual(unverified, [], f"Expected 0 unverified_upstream entries in live lockfile, got {unverified}")
 
@@ -531,19 +566,121 @@ class TestPortablePublicationCheckGates(unittest.TestCase):
     def test_generate_readme_svgs_check(self) -> None:
         self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "generate_readme_svgs.py"), "--check"])
 
-    def test_language_bars_check_82_docs(self) -> None:
+    def test_language_bars_check_docs_floor_and_pair_count(self) -> None:
+        from scripts import language_bars
+        from scripts.manifest_utils import load_manifest, quality_floors
+
+        floors = quality_floors(load_manifest())
+        expected_docs = len(language_bars.pairs()) * 2
+        self.assertGreaterEqual(expected_docs, floors["min_language_bar_docs"])
         proc = self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "language_bars.py"), "--check"])
-        self.assertIn("82", proc.stdout)
+        self.assertIn(f"{expected_docs} documents", proc.stdout)
 
     def test_chapter_anchors_check(self) -> None:
         self._assert_check_passes([sys.executable, str(ROOT / "scripts" / "chapter_anchors.py"), "--check"])
 
     @unittest.skipIf(shutil.which("node") is None, "node runtime not available in PATH")
     def test_browser_labs_export_check(self) -> None:
+        from scripts.manifest_utils import authored_labs, load_manifest, quality_floors
+
+        manifest = load_manifest()
+        floors = quality_floors(manifest)
+        lab_count = len(authored_labs(manifest))
+        self.assertGreaterEqual(lab_count, floors["min_browser_labs"])
         node_bin = shutil.which("node")
         assert node_bin is not None
         proc = self._assert_check_passes([node_bin, str(ROOT / "assets" / "readme" / "lab" / "export-labs.mjs"), "--check"])
-        self.assertIn("All 6 interactive browser labs passed", proc.stdout)
+        self.assertIn(f"All {lab_count} interactive browser labs passed", proc.stdout)
+
+
+class TestDynamicQualityGatesCatchRegressions(unittest.TestCase):
+    """Prove manifest-driven gates catch unregistered files, broken anchors, ZH/EN drift, and floor violations."""
+
+    def _make_minimal_workspace(self, tmp: Path) -> tuple[dict, Path, Path]:
+        (tmp / "chapters").mkdir()
+        (tmp / "chapters_en").mkdir()
+        (tmp / "figures").mkdir()
+        (tmp / "figures_en").mkdir()
+        (tmp / "figures" / "fig01_demo.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (tmp / "figures_en" / "fig01_demo.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (tmp / "codes" / "chapters" / "ch00" / "research").mkdir(parents=True)
+        (tmp / "codes" / "chapters" / "ch00" / "research_en").mkdir(parents=True)
+        manifest = {
+            "quality_floors": {
+                "min_chapters": 1,
+                "min_research_handbooks": 1,
+                "min_browser_labs": 1,
+                "min_figures": 1,
+                "min_quant_reports": 1,
+                "min_exercises": 2,
+                "min_equations": 2,
+                "min_audio_wavs": 1,
+                "min_site_audio_players": 1,
+                "min_language_bar_docs": 2,
+                "min_lockfile_pinned": 1,
+            },
+            "denylisted_arxiv_ids": [],
+            "retired_acronyms": [],
+            "chapters": [{"id": "ch01", "file": "01_intro.md", "html": "01_intro.html", "authored": True}],
+            "research_handbooks": [{"id": "hb01", "file": "01_hb.md", "html": "01_hb.html", "authored": True}],
+            "browser_labs": [],
+            "figures": [{"id": "fig01", "file": "figures/fig01_demo.png", "script": "scripts/make_quant_part1.py", "authored": True}],
+        }
+        zh_ch = tmp / "chapters" / "01_intro.md"
+        en_ch = tmp / "chapters_en" / "01_intro.md"
+        zh_ch.write_text(
+            "# 第一章\n\n$$x=1 \\tag{1-1}$$\n\n$$y=2 \\tag{1-2}$$\n\n"
+            "![图](../figures/fig01_demo.png)\n\n"
+            '<a id="e01-01"></a>\n<a id="e01-02"></a>\n',
+            encoding="utf-8",
+        )
+        en_ch.write_text(
+            "# Chapter 1\n\n$$x=1 \\tag{1-1}$$\n\n$$y=2 \\tag{1-2}$$\n\n"
+            "![Fig](../figures_en/fig01_demo.png)\n\n"
+            '<a id="e01-01"></a>\n<a id="e01-02"></a>\n',
+            encoding="utf-8",
+        )
+        (tmp / "codes" / "chapters" / "ch00" / "research" / "01_hb.md").write_text("# 手册\n", encoding="utf-8")
+        (tmp / "codes" / "chapters" / "ch00" / "research_en" / "01_hb.md").write_text("# Handbook\n", encoding="utf-8")
+        return manifest, zh_ch, en_ch
+
+    def test_catches_unregistered_chapter_and_broken_exercise_or_equation_anchors(self) -> None:
+        from scripts import quality_check, quality_check_en
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            manifest, zh_ch, en_ch = self._make_minimal_workspace(tmp)
+
+            errs_ok: list[str] = []
+            quality_check.check_chapters(manifest, errs_ok, root=tmp)
+            quality_check_en.check_chapters_en(manifest, errs_ok, root=tmp)
+            self.assertEqual(errs_ok, [])
+
+            # 1) Unregistered extra chapter on disk
+            extra = tmp / "chapters" / "99_unregistered.md"
+            extra.write_text("# Extra\n", encoding="utf-8")
+            errs_extra: list[str] = []
+            quality_check.check_chapters(manifest, errs_extra, root=tmp)
+            self.assertTrue(any("differs from scripts/book_manifest.json" in e for e in errs_extra), errs_extra)
+            extra.unlink()
+
+            # 2) Broken / skipped exercise anchor numbering (e01-01 -> e01-03)
+            zh_ch.write_text(zh_ch.read_text(encoding="utf-8").replace("e01-02", "e01-03"), encoding="utf-8")
+            errs_gap: list[str] = []
+            quality_check.check_chapters(manifest, errs_gap, root=tmp)
+            self.assertTrue(any("Non-monotonic exercise anchor" in e for e in errs_gap), errs_gap)
+
+            # 3) ZH vs EN bilingual mismatch (EN still has e01-02)
+            errs_parity: list[str] = []
+            quality_check_en.check_chapters_en(manifest, errs_parity, root=tmp)
+            self.assertTrue(any("Exercise anchor mismatch vs ZH" in e for e in errs_parity), errs_parity)
+
+            # 4) Quality floor violation
+            manifest_high_floor = copy.deepcopy(manifest)
+            manifest_high_floor["quality_floors"]["min_exercises"] = 50
+            errs_floor: list[str] = []
+            quality_check_en.check_chapters_en(manifest_high_floor, errs_floor, root=tmp)
+            self.assertTrue(any("unique exercise anchors" in e for e in errs_floor), errs_floor)
 
 
 if __name__ == "__main__":

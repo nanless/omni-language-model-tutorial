@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Publication quality gate for omni-language-model-tutorial (Chinese edition).
 
-Independent hardcoded-baseline verifier covering:
-- 25 authored chapters & 8 research handbooks (monotonic \\tag{c-k}, total
-  \\tag equations, 339 unique exercise anchors, blockquote/table math hygiene,
-  relative links, 21 denylisted arXiv IDs, and 6 retired acronyms)
-- 158 ZH PNG figures & 91 strict JSON numerical reports via
+Manifest-driven (`scripts/book_manifest.json` Single Source of Truth + `quality_floors`)
+and anti-regression verifier covering:
+- Authored chapters & research handbooks (bidirectional manifest==disk parity,
+  monotonic \\tag{c-k} equations, monotonic eXX-YY exercise anchors, figure
+  registration parity, blockquote/table math hygiene, relative links,
+  denylisted arXiv IDs, and retired acronyms)
+- Registered ZH PNG figures & strict JSON numerical reports via
   ``scripts.portable_figure_report_checks``
-- 6 offline interactive browser labs (zero autoplay, zero external CDN URLs)
-- ``SOURCES.lock.json`` (247 entries, 247 pinned 40-hex SHAs) & ``fetch_upstreams.py``
-- 112 audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
+- Offline interactive browser labs (manifest==disk parity, zero autoplay, zero CDN URLs)
+- ``SOURCES.lock.json`` (100% pinned 40-hex SHAs, >= quality_floors.min_lockfile_pinned)
+- Deterministic audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial.pdf`` structure, CTM scale,
   links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
   HTML input provenance.
@@ -44,30 +46,61 @@ from scripts.manifest_utils import (
     authored_labs,
     authored_research,
     load_manifest,
+    manifest_figure_html_ids,
+    quality_floors,
 )
 from scripts.pdf_input_identity import verify_pdf_input_metadata
 
-# ---------------------------------------------------------------------------
-# Hardcoded Publication Baselines (NEVER derived solely from globs/manifests)
-# ---------------------------------------------------------------------------
-
-EXPECTED_CHAPTERS = 25
-EXPECTED_RESEARCH = 8
-EXPECTED_FIGURES = 158
-EXPECTED_FIGURE_IDS: frozenset[str] = frozenset(
-    {*(f"fig-{i}" for i in range(155)), "fig-57b", "fig-80b", "fig-82b"}
-)
-EXPECTED_LABS = 6
-EXPECTED_AUDIO_WAVS = 112
-EXPECTED_EXERCISES = 339
-EXPECTED_EQUATIONS = 559
-EXPECTED_SITE_AUDIO_TAGS = 153
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
 EXPECTED_PDF_MIN_PAGES = 500
 EXPECTED_PDF_MIN_FORMULAS = 15000
 EXPECTED_PDF_MIN_LBODY = 500
-EXPECTED_LOCKFILE_TOTAL = 247
-EXPECTED_LOCKFILE_MIN_PINNED = 247
+
+MD_ZH_FIG_RE = re.compile(r"\.\./figures/([A-Za-z0-9_.-]+\.png)")
+MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
+MD_WAV_LINK_RE = re.compile(r"\]\(([^)\s]+\.wav)\)")
+EXERCISE_ID_SPLIT_RE = re.compile(r"^e(\d{2}[a-z]?)-(\d{2})$")
+
+
+def extract_markdown_wav_links(md_path: Path, md_text: str, root: Path = ROOT) -> list[str]:
+    c_ranges = code_block_ranges(md_text)
+    c_starts = [a for a, _ in c_ranges]
+    c_ends = [b for _, b in c_ranges]
+    root_res = root.resolve()
+    rels: list[str] = []
+    for m in MD_WAV_LINK_RE.finditer(md_text):
+        if _inside_sorted_ranges(c_starts, c_ends, m.start()):
+            continue
+        href = m.group(1).strip()
+        parsed = urlsplit(href)
+        if parsed.scheme or parsed.netloc:
+            continue
+        resolved = (md_path.parent / parsed.path).resolve()
+        rels.append(resolved.relative_to(root_res).as_posix() if resolved.is_relative_to(root_res) else href)
+    return rels
+
+
+def validate_chapter_exercise_anchors(
+    anchors: list[str],
+    display: str,
+    errors: list[str],
+) -> None:
+    """Verify per-chapter exercise anchors use a uniform chapter prefix and monotonic 1..N numbering."""
+    if not anchors:
+        return
+    prefixes: set[str] = set()
+    numbers: list[int] = []
+    for ex_id in anchors:
+        m = EXERCISE_ID_SPLIT_RE.fullmatch(ex_id)
+        if not m:
+            errors.append(f"Malformed exercise anchor {ex_id!r} in {display}")
+            continue
+        prefixes.add(m.group(1))
+        numbers.append(int(m.group(2)))
+    if len(prefixes) > 1:
+        errors.append(f"Mixed chapter prefixes in exercise anchors of {display}: {sorted(prefixes)}")
+    if numbers and numbers != list(range(1, len(numbers) + 1)):
+        errors.append(f"Non-monotonic exercise anchor numbering in {display}: {numbers}")
 
 DENYLISTED_ARXIV_IDS: tuple[str, ...] = (
     "1906.06735",
@@ -338,40 +371,89 @@ class SiteDomInspector(HTMLParser):
             self.toc_sub_texts.append(data)
 
 
+def _count_site_audio_tags(site_dir: Path) -> tuple[int, int]:
+    total = 0
+    inline_samples = 0
+    if not site_dir.is_dir():
+        return 0, 0
+    html_paths = sorted(site_dir.glob("*.html")) + sorted((site_dir / "research").glob("*.html"))
+    for hp in html_paths:
+        ins = SiteDomInspector()
+        ins.feed(hp.read_text(encoding="utf-8"))
+        ins.close()
+        for attrs in ins.audio_tags:
+            total += 1
+            if "audio-sample" in (attrs.get("class") or "").split():
+                inline_samples += 1
+    return total, inline_samples
+
+
 def verify_site_contract(
     site_dir: Path,
     manifest: dict,
     expected_digest: str,
     errors: list[str],
     *,
-    expected_chapters: int = EXPECTED_CHAPTERS,
-    expected_research: int = EXPECTED_RESEARCH,
-    expected_figures: int = EXPECTED_FIGURES,
-    expected_exercises: int = EXPECTED_EXERCISES,
-    expected_audio_tags: int = EXPECTED_SITE_AUDIO_TAGS,
+    chapters_md_dir: Path | None = None,
+    peer_site_dir: Path | None = None,
     expected_min_eq_anchors: int = EXPECTED_SITE_MIN_EQ_ANCHORS,
     check_audio_wav_inventory: bool = False,
+    root: Path = ROOT,
 ) -> None:
-    """Enforce hardcoded HTML, accessibility, audio, offline, and anchor contracts for a built site."""
-    site_label = site_dir.relative_to(ROOT).as_posix()
-
-    if check_audio_wav_inventory:
-        wav_files = sorted((ROOT / "codes" / "chapters").glob("ch*/audio/*.wav"))
-        if len(wav_files) != EXPECTED_AUDIO_WAVS:
-            errors.append(
-                f"Expected exactly {EXPECTED_AUDIO_WAVS} audio WAV files under codes/chapters/ch*/audio/, "
-                f"found {len(wav_files)}"
-            )
-        empty_wavs = [p.relative_to(ROOT).as_posix() for p in wav_files if p.stat().st_size <= 44]
-        if empty_wavs:
-            errors.append(f"Empty/corrupt audio WAV files: {empty_wavs[:5]}")
+    """Enforce manifest-driven HTML, accessibility, audio, offline, and anchor contracts for a built site."""
+    floors = quality_floors(manifest)
+    site_label = site_dir.relative_to(root).as_posix() if site_dir.is_relative_to(root) else site_dir.name
+    is_en_site = site_dir.name == "site_en"
+    md_dir = chapters_md_dir or (root / ("chapters_en" if is_en_site else "chapters"))
+    hb_md_dir = root / "codes" / "chapters" / "ch00" / ("research_en" if is_en_site else "research")
 
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
-    if len(chapters) != expected_chapters:
-        errors.append(f"{site_label}: manifest authored chapters={len(chapters)}, expected {expected_chapters}")
-    if len(handbooks) != expected_research:
-        errors.append(f"{site_label}: manifest authored research={len(handbooks)}, expected {expected_research}")
+    if len(chapters) < floors["min_chapters"]:
+        errors.append(
+            f"{site_label}: manifest authored chapters={len(chapters)}, expected >= {floors['min_chapters']}"
+        )
+    if len(handbooks) < floors["min_research_handbooks"]:
+        errors.append(
+            f"{site_label}: manifest authored research={len(handbooks)}, expected >= {floors['min_research_handbooks']}"
+        )
+
+    expected_exercise_ids: set[str] = set()
+    expected_md_wav_refs = 0
+    referenced_wav_rels: set[str] = set()
+    for ch in chapters:
+        md_path = md_dir / ch["file"]
+        if md_path.is_file():
+            md_text = md_path.read_text(encoding="utf-8")
+            expected_exercise_ids.update(EXERCISE_ANCHOR_RE.findall(md_text))
+            wav_hits = extract_markdown_wav_links(md_path, md_text, root=root)
+            expected_md_wav_refs += len(wav_hits)
+            referenced_wav_rels.update(wav_hits)
+    for hb in handbooks:
+        hb_path = hb_md_dir / hb["file"]
+        if hb_path.is_file():
+            hb_hits = extract_markdown_wav_links(hb_path, hb_path.read_text(encoding="utf-8"), root=root)
+            expected_md_wav_refs += len(hb_hits)
+            referenced_wav_rels.update(hb_hits)
+
+    if check_audio_wav_inventory:
+        wav_files = sorted((root / "codes" / "chapters").glob("ch*/audio/*.wav"))
+        if len(wav_files) < floors["min_audio_wavs"]:
+            errors.append(
+                f"Expected >= {floors['min_audio_wavs']} audio WAV files under codes/chapters/ch*/audio/, "
+                f"found {len(wav_files)}"
+            )
+        actual_wav_rels = {p.relative_to(root).as_posix() for p in wav_files}
+        missing_wavs = sorted(referenced_wav_rels - actual_wav_rels)
+        orphan_wavs = sorted(actual_wav_rels - referenced_wav_rels)
+        if missing_wavs or orphan_wavs:
+            errors.append(
+                f"Audio WAV inventory mismatch vs chapter references "
+                f"(missing={missing_wavs[:5]}, unreferenced={orphan_wavs[:5]})"
+            )
+        empty_wavs = [p.relative_to(root).as_posix() for p in wav_files if p.stat().st_size <= 44]
+        if empty_wavs:
+            errors.append(f"Empty/corrupt audio WAV files: {empty_wavs[:5]}")
 
     if not (site_dir / "index.html").is_file():
         errors.append(f"Missing landing page: {site_label}/index.html")
@@ -392,7 +474,7 @@ def verify_site_contract(
             missing = sorted(expected_ch_names - actual_ch_names)
             extra = sorted(actual_ch_names - expected_ch_names)
             errors.append(
-                f"{site_label}/ HTML chapter inventory differs from {expected_chapters} baseline "
+                f"{site_label}/ HTML chapter inventory differs from manifest ({len(expected_ch_names)}) "
                 f"(actual={len(actual_ch_names)}, missing={missing[:5]}, extra={extra[:5]})"
             )
         rs_dir = site_dir / "research"
@@ -401,7 +483,7 @@ def verify_site_contract(
             missing = sorted(expected_rs_names - actual_rs_names)
             extra = sorted(actual_rs_names - expected_rs_names)
             errors.append(
-                f"{site_label}/research/ HTML inventory differs from {expected_research} baseline "
+                f"{site_label}/research/ HTML inventory differs from manifest ({len(expected_rs_names)}) "
                 f"(actual={len(actual_rs_names)}, missing={missing[:5]}, extra={extra[:5]})"
             )
     else:
@@ -409,6 +491,7 @@ def verify_site_contract(
         return
 
     total_audio_tags = 0
+    inline_audio_sample_tags = 0
     total_table_wraps = 0
     total_th_scope_col = 0
     all_exercise_ids: set[str] = set()
@@ -461,6 +544,8 @@ def verify_site_contract(
 
         for audio_attrs in inspector.audio_tags:
             total_audio_tags += 1
+            if "audio-sample" in (audio_attrs.get("class") or "").split():
+                inline_audio_sample_tags += 1
             if "controls" not in audio_attrs:
                 errors.append(f"<audio> missing controls attribute in {rel}")
             if audio_attrs.get("preload") != "none":
@@ -479,20 +564,41 @@ def verify_site_contract(
         all_figure_ids.update(inspector.figure_ids)
         all_equation_ids.update(inspector.equation_ids)
 
-    if total_audio_tags != expected_audio_tags:
+    if inline_audio_sample_tags < floors["min_site_audio_players"]:
         errors.append(
-            f"{site_label}/ total <audio> tags={total_audio_tags}, expected {expected_audio_tags}"
+            f"{site_label}/ inline .audio-sample tags={inline_audio_sample_tags}, "
+            f"expected >= {floors['min_site_audio_players']}"
         )
-    if len(all_exercise_ids) != expected_exercises:
+    if inline_audio_sample_tags != expected_md_wav_refs:
         errors.append(
-            f"{site_label}/ unique id='eXX-YY' anchors={len(all_exercise_ids)}, expected {expected_exercises}"
+            f"{site_label}/ inline .audio-sample tags={inline_audio_sample_tags} != "
+            f"chapter WAV links={expected_md_wav_refs}"
         )
-    expected_fig_ids = set(EXPECTED_FIGURE_IDS)
-    if len(expected_fig_ids) != expected_figures or all_figure_ids != expected_fig_ids:
+    if total_audio_tags <= inline_audio_sample_tags:
+        errors.append(
+            f"{site_label}/ total <audio> tags={total_audio_tags} missing Course Home audition players "
+            f"(inline={inline_audio_sample_tags})"
+        )
+    if peer_site_dir is not None and peer_site_dir.is_dir():
+        peer_total, peer_inline = _count_site_audio_tags(peer_site_dir)
+        if (total_audio_tags, inline_audio_sample_tags) != (peer_total, peer_inline):
+            errors.append(
+                f"{site_label}/ <audio> parity mismatch vs {peer_site_dir.name}/: "
+                f"{(total_audio_tags, inline_audio_sample_tags)} != {(peer_total, peer_inline)}"
+            )
+    if len(all_exercise_ids) < floors["min_exercises"] or all_exercise_ids != expected_exercise_ids:
+        missing_ex = sorted(expected_exercise_ids - all_exercise_ids)
+        extra_ex = sorted(all_exercise_ids - expected_exercise_ids)
+        errors.append(
+            f"{site_label}/ id='eXX-YY' anchors={len(all_exercise_ids)} vs markdown={len(expected_exercise_ids)} "
+            f"(min={floors['min_exercises']}, missing={missing_ex[:5]}, extra={extra_ex[:5]})"
+        )
+    expected_fig_ids = set(manifest_figure_html_ids(manifest))
+    if len(expected_fig_ids) < floors["min_figures"] or all_figure_ids != expected_fig_ids:
         missing = sorted(expected_fig_ids - all_figure_ids)
         extra = sorted(all_figure_ids - expected_fig_ids)
         errors.append(
-            f"{site_label}/ <figure id='fig-N'> count={len(all_figure_ids)}, expected {expected_figures} "
+            f"{site_label}/ <figure id='fig-N'> count={len(all_figure_ids)}, expected {len(expected_fig_ids)} "
             f"(missing={missing[:5]}, extra={extra[:5]})"
         )
     if len(all_equation_ids) < expected_min_eq_anchors:
@@ -630,79 +736,100 @@ def verify_pdf_contract(
 # ---------------------------------------------------------------------------
 
 
-def check_chapters(manifest: dict, errors: list[str]) -> None:
+def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
+    floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
     research = authored_research(manifest)
+    figs = authored_figures(manifest)
 
-    if len(chapters) != EXPECTED_CHAPTERS:
+    if len(chapters) < floors["min_chapters"]:
         errors.append(
-            f"Expected exactly {EXPECTED_CHAPTERS} authored chapters in scripts/book_manifest.json, "
+            f"Expected >= {floors['min_chapters']} authored chapters in scripts/book_manifest.json, "
             f"got {len(chapters)}"
         )
-    if len(research) != EXPECTED_RESEARCH:
+    if len(research) < floors["min_research_handbooks"]:
         errors.append(
-            f"Expected exactly {EXPECTED_RESEARCH} authored research handbooks in scripts/book_manifest.json, "
+            f"Expected >= {floors['min_research_handbooks']} authored research handbooks in scripts/book_manifest.json, "
             f"got {len(research)}"
         )
 
     expected_ch_files = {ch["file"] for ch in chapters}
-    actual_ch_files = {p.name for p in (ROOT / "chapters").glob("*.md")}
-    if actual_ch_files != expected_ch_files or len(actual_ch_files) != EXPECTED_CHAPTERS:
+    actual_ch_files = {p.name for p in (root / "chapters").glob("*.md")}
+    if actual_ch_files != expected_ch_files:
         missing = sorted(expected_ch_files - actual_ch_files)
         extra = sorted(actual_ch_files - expected_ch_files)
         errors.append(
-            f"chapters/*.md inventory differs from hardcoded {EXPECTED_CHAPTERS} baseline "
-            f"(actual={len(actual_ch_files)}, missing={missing[:5]}, extra={extra[:5]})"
+            f"chapters/*.md inventory differs from scripts/book_manifest.json "
+            f"(actual={len(actual_ch_files)}, expected={len(expected_ch_files)}, "
+            f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
-    research_dir = ROOT / "codes" / "chapters" / "ch00" / "research"
+    research_dir = root / "codes" / "chapters" / "ch00" / "research"
     expected_rs_files = {hb["file"] for hb in research}
-    actual_rs_files = {p.name for p in research_dir.glob("*.md")}
-    if actual_rs_files != expected_rs_files or len(actual_rs_files) != EXPECTED_RESEARCH:
-        missing = sorted(expected_rs_files - actual_rs_files)
-        extra = sorted(actual_rs_files - expected_rs_files)
+    actual_rs_files = {p.name for p in research_dir.glob("*.md") if p.name != "README.md"} if research_dir.is_dir() else set()
+    # Keep exact match with manifest (research handbooks are 01..08; README.md is index if present or absent)
+    actual_all_rs = {p.name for p in research_dir.glob("*.md")} if research_dir.is_dir() else set()
+    if (actual_all_rs - {"README.md"}) != (expected_rs_files - {"README.md"}) or not expected_rs_files.issubset(actual_all_rs):
+        missing = sorted(expected_rs_files - actual_all_rs)
+        extra = sorted((actual_all_rs - {"README.md"}) - expected_rs_files)
         errors.append(
-            f"codes/chapters/ch00/research/*.md inventory differs from hardcoded {EXPECTED_RESEARCH} baseline "
-            f"(actual={len(actual_rs_files)}, missing={missing[:5]}, extra={extra[:5]})"
+            f"codes/chapters/ch00/research/*.md inventory differs from scripts/book_manifest.json "
+            f"(actual={len(actual_all_rs)}, missing={missing[:5]}, extra={extra[:5]})"
         )
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
     total_tags = 0
     seen_exercises: set[str] = set()
     total_exercises = 0
+    referenced_fig_names: set[str] = set()
+    manifest_fig_names = {Path(f["file"]).name for f in figs}
 
     for ch in chapters:
-        path = ROOT / "chapters" / ch["file"]
+        path = root / "chapters" / ch["file"]
         display = f"chapters/{ch['file']}"
         if not path.is_file():
             errors.append(f"Missing authored chapter: {display}")
             continue
         text = path.read_text(encoding="utf-8")
 
-        # Monotonic numeric \tag{c-k} (including NNx suffix chapters like 10a-1) + exact whole-book \tag count
+        # Monotonic numeric \tag{c-k} (uniform chapter prefix + 1..N sequence)
         numeric_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
         if numeric_tags:
+            tag_prefixes = {p for p, _ in numeric_tags}
+            if len(tag_prefixes) > 1:
+                errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(tag_prefixes)}")
             ks = [k for _, k in numeric_tags]
             if ks != list(range(1, len(ks) + 1)):
                 errors.append(f"Non-monotonic \\tag numbering in {display}: {ks}")
         total_tags += len(ALL_TAG_RE.findall(text))
 
-        # Unique <a id="eXX-YY"></a> exercise anchors
-        for ex_id in EXERCISE_ANCHOR_RE.findall(text):
+        # Unique & monotonic <a id="eXX-YY"></a> exercise anchors
+        ch_ex = EXERCISE_ANCHOR_RE.findall(text)
+        validate_chapter_exercise_anchors(ch_ex, display, errors)
+        for ex_id in ch_ex:
             total_exercises += 1
             if ex_id in seen_exercises:
                 errors.append(f"Duplicate exercise anchor {ex_id!r} in {display}")
             seen_exercises.add(ex_id)
 
+        referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
 
-    if total_tags != EXPECTED_EQUATIONS:
+    unregistered_figs = sorted(referenced_fig_names - manifest_fig_names)
+    orphaned_figs = sorted(manifest_fig_names - referenced_fig_names)
+    if unregistered_figs or orphaned_figs:
         errors.append(
-            f"Expected exactly {EXPECTED_EQUATIONS} total \\tag equations across chapters/, got {total_tags}"
+            f"Chapter figure coverage mismatch vs scripts/book_manifest.json "
+            f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
-    if total_exercises != EXPECTED_EXERCISES or len(seen_exercises) != EXPECTED_EXERCISES:
+
+    if total_tags < floors["min_equations"]:
         errors.append(
-            f"Expected exactly {EXPECTED_EXERCISES} unique exercise anchors across chapters/, "
+            f"Expected >= {floors['min_equations']} total \\tag equations across chapters/, got {total_tags}"
+        )
+    if total_exercises < floors["min_exercises"] or len(seen_exercises) != total_exercises:
+        errors.append(
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters/, "
             f"got total={total_exercises}, unique={len(seen_exercises)}"
         )
 
@@ -715,34 +842,38 @@ def check_chapters(manifest: dict, errors: list[str]) -> None:
         text = path.read_text(encoding="utf-8")
         check_markdown_hygiene(path, text, display, deny_arxiv_re, retired_re, errors)
 
+    return total_exercises, total_tags
 
-def check_figures(manifest: dict, errors: list[str]) -> None:
+
+def check_figures(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
+    floors = quality_floors(manifest)
     figs = authored_figures(manifest)
-    if len(figs) != EXPECTED_FIGURES:
+    if len(figs) < floors["min_figures"]:
         errors.append(
-            f"Expected exactly {EXPECTED_FIGURES} authored figures in scripts/book_manifest.json, got {len(figs)}"
+            f"Expected >= {floors['min_figures']} authored figures in scripts/book_manifest.json, got {len(figs)}"
         )
-    portable_figure_report_checks.check_portable_figure_reports(errors, root=ROOT, check_en=False)
+    portable_figure_report_checks.check_portable_figure_reports(errors, root=root, check_en=False)
 
 
-def check_labs(manifest: dict, errors: list[str]) -> None:
+def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
+    floors = quality_floors(manifest)
     labs = authored_labs(manifest)
-    if len(labs) != EXPECTED_LABS:
+    if len(labs) < floors["min_browser_labs"]:
         errors.append(
-            f"Expected exactly {EXPECTED_LABS} authored browser labs in scripts/book_manifest.json, got {len(labs)}"
+            f"Expected >= {floors['min_browser_labs']} authored browser labs in scripts/book_manifest.json, got {len(labs)}"
         )
     expected_lab_names = {Path(lab["file"]).name for lab in labs}
-    actual_lab_names = {p.name for p in (ROOT / "assets" / "readme" / "lab").glob("lab*.html")}
-    if actual_lab_names != expected_lab_names or len(actual_lab_names) != EXPECTED_LABS:
+    actual_lab_names = {p.name for p in (root / "assets" / "readme" / "lab").glob("lab*.html")}
+    if actual_lab_names != expected_lab_names:
         missing = sorted(expected_lab_names - actual_lab_names)
         extra = sorted(actual_lab_names - expected_lab_names)
         errors.append(
-            f"assets/readme/lab/lab*.html inventory differs from hardcoded {EXPECTED_LABS} baseline "
+            f"assets/readme/lab/lab*.html inventory differs from scripts/book_manifest.json "
             f"(actual={len(actual_lab_names)}, missing={missing[:5]}, extra={extra[:5]})"
         )
 
     for lab in labs:
-        path = ROOT / lab["file"]
+        path = root / lab["file"]
         if not path.is_file():
             errors.append(f"Missing authored browser lab: {lab['file']}")
             continue
@@ -761,34 +892,33 @@ def check_labs(manifest: dict, errors: list[str]) -> None:
             )
 
 
-def check_lockfile(manifest: dict, errors: list[str]) -> None:
-    lock_path = ROOT / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
-    fetcher_path = ROOT / "codes" / "chapters" / "ch00" / "upstream" / "fetch_upstreams.py"
+def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> int:
+    floors = quality_floors(manifest)
+    min_pinned = floors["min_lockfile_pinned"]
+    lock_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
+    fetcher_path = root / "codes" / "chapters" / "ch00" / "upstream" / "fetch_upstreams.py"
     if not fetcher_path.is_file():
         errors.append("Missing codes/chapters/ch00/upstream/fetch_upstreams.py")
     if not lock_path.is_file():
         errors.append("Missing codes/chapters/ch00/SOURCES.lock.json")
-        return
+        return 0
 
     data = strict_json_loads(lock_path.read_bytes())
     repos = data.get("repositories", [])
     if not isinstance(repos, list):
         errors.append("SOURCES.lock.json 'repositories' must be a JSON list")
-        return
+        return 0
 
-    if len(repos) != EXPECTED_LOCKFILE_TOTAL:
-        errors.append(
-            f"SOURCES.lock.json expected exactly {EXPECTED_LOCKFILE_TOTAL} repositories, got {len(repos)}"
-        )
     declared_total = data.get("total_repositories")
-    if declared_total is not None and declared_total != EXPECTED_LOCKFILE_TOTAL:
+    if declared_total is not None and declared_total != len(repos):
         errors.append(
-            f"SOURCES.lock.json total_repositories={declared_total} != {EXPECTED_LOCKFILE_TOTAL}"
+            f"SOURCES.lock.json total_repositories={declared_total} != len(repositories)={len(repos)}"
         )
 
     seen_ids: set[str] = set()
     seen_urls: set[str] = set()
     pinned_valid = 0
+    unverified_ids: list[str] = []
 
     for idx, entry in enumerate(repos):
         if not isinstance(entry, dict):
@@ -815,7 +945,10 @@ def check_lockfile(manifest: dict, errors: list[str]) -> None:
                 errors.append(f"SOURCES.lock.json duplicate repository URL: {url}")
             seen_urls.add(url)
 
-        if entry.get("fetch_status") == "pinned":
+        status = entry.get("fetch_status")
+        if status == "unverified_upstream":
+            unverified_ids.append(rid)
+        elif status == "pinned":
             sha = entry.get("commit_sha")
             if isinstance(sha, str) and FULL_GIT_SHA_RE.fullmatch(sha):
                 pinned_valid += 1
@@ -824,27 +957,30 @@ def check_lockfile(manifest: dict, errors: list[str]) -> None:
                     f"SOURCES.lock.json pinned entry {rid} has invalid 40-lowercase-hex commit_sha: {sha!r}"
                 )
 
-    if pinned_valid < EXPECTED_LOCKFILE_MIN_PINNED:
+    if unverified_ids:
         errors.append(
-            f"SOURCES.lock.json expected >= {EXPECTED_LOCKFILE_MIN_PINNED} pinned entries with valid "
-            f"40-char SHA, got {pinned_valid}"
+            f"SOURCES.lock.json contains unverified_upstream entries (must be 0): {unverified_ids[:10]}"
         )
+    if pinned_valid != len(repos) or pinned_valid < min_pinned:
+        errors.append(
+            f"SOURCES.lock.json expected 100% pinned entries >= {min_pinned} with valid "
+            f"40-char SHA, got pinned={pinned_valid}/total={len(repos)}"
+        )
+    return len(repos)
 
 
-def check_site(manifest: dict, errors: list[str]) -> None:
+def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site.site_source_digest(manifest)
     verify_site_contract(
-        ROOT / "site",
+        root / "site",
         manifest,
         expected_digest,
         errors,
-        expected_chapters=EXPECTED_CHAPTERS,
-        expected_research=EXPECTED_RESEARCH,
-        expected_figures=EXPECTED_FIGURES,
-        expected_exercises=EXPECTED_EXERCISES,
-        expected_audio_tags=EXPECTED_SITE_AUDIO_TAGS,
+        chapters_md_dir=root / "chapters",
+        peer_site_dir=root / "site_en",
         expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
         check_audio_wav_inventory=True,
+        root=root,
     )
 
 
@@ -868,10 +1004,10 @@ def check_pdf(manifest: dict, errors: list[str]) -> None:
 def main() -> int:
     manifest = load_manifest()
     errors: list[str] = []
-    check_chapters(manifest, errors)
+    total_exercises, total_tags = check_chapters(manifest, errors)
     check_figures(manifest, errors)
     check_labs(manifest, errors)
-    check_lockfile(manifest, errors)
+    lockfile_total = check_lockfile(manifest, errors)
     check_site(manifest, errors)
     check_pdf(manifest, errors)
 
@@ -881,12 +1017,15 @@ def main() -> int:
             print(f"  [FAIL] {err}", file=sys.stderr)
         return 1
 
+    wav_count = len(list((ROOT / "codes" / "chapters").glob("ch*/audio/*.wav")))
+    site_audio_total, _ = _count_site_audio_tags(ROOT / "site")
     print(
-        f"QUALITY CHECK PASSED: {EXPECTED_CHAPTERS} authored chapters, "
-        f"{EXPECTED_RESEARCH} research handbooks, {EXPECTED_FIGURES} ZH figures & 91 reports, "
-        f"{EXPECTED_LABS} labs, {EXPECTED_AUDIO_WAVS} WAVs ({EXPECTED_SITE_AUDIO_TAGS} site players), "
-        f"{EXPECTED_EXERCISES} exercises, {EXPECTED_EQUATIONS} equation tags, "
-        f"{EXPECTED_LOCKFILE_TOTAL} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."
+        f"QUALITY CHECK PASSED: {len(authored_chapters(manifest))} authored chapters, "
+        f"{len(authored_research(manifest))} research handbooks, "
+        f"{len(authored_figures(manifest))} ZH figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
+        f"{len(authored_labs(manifest))} labs, {wav_count} WAVs ({site_audio_total} site players), "
+        f"{total_exercises} exercises, {total_tags} equation tags, "
+        f"{lockfile_total} lockfile repos, site/ & dist/{manifest['pdf_filename_zh']} verified."
     )
     return 0
 

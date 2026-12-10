@@ -173,7 +173,7 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 
 ## 3. `llama.cpp-omni`：15k 行 C++ 端侧全模态运行时剖析（`[A-一手源码核验]`）
 
-本地 `llama.cpp-omni/tools/omni/` 将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。
+本地 `llama.cpp-omni/tools/omni/`（锁定提交 `OpenBMB/llama.cpp-omni @ a64932ec61`，`C5-09`）将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。
 
 ### 3.1 五路 GGUF 权重切分与纯 C++ Token2Wav 管线（`[A-一手源码核验]`）
 
@@ -186,11 +186,11 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 | **#3 LLM（主干）** | `convert_hf_to_gguf.py` + `llama-quantize` | Qwen3-8B<br>F16 / **Q8_0** / **Q4_K_M** | 承担多模态理解、全双工决策与语义隐态输出，是显存压缩主战场 |
 | **#4 TTS（声学 LM）** | `convert_hf_to_gguf.py --outtype f16` | 20 层 768 维 TTS LM<br>F16（`emb_code` 与 `head_code` 为 6562×768） | 自回归预测 25 Hz 离散声学码本，并带 RAS 重复循环检测 |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2 层 ggml MLP（`4096 → 768 → 768`，ReLU） | 在 `omni.cpp` 中通过 `projector_forward` 将 LLM 隐态映射至 TTS 嵌入空间 |
-| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,188 行） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
+| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,322 行，`init_from_prompt_cache_gguf` / `feed_window @ a64932ec61`） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
 
 ### 3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（`[A-一手源码核验]`）
 
-为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：
+为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（`LLMThreadInfo` / `TTSThreadInfo` / `T2WThreadInfo @ a64932ec61` (L73–L105)）构建了三条显式解耦的异步工作线程与同步原语：
 
 - **`llm_thread`（`LLMThreadInfo`）**：消费由音视频编码器产出的 `omni_embeds*` 队列（含二维 `vision_embed` 与 `audio_embed`），在 `llama_mtx` 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 `text_queue`（配 `std::mutex text_mtx` 与条件变量），并通过原子标志 `break_event`、`ended_with_listen` 与 `llm_generation_done` 响应即时打断。
 - **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个 token** 向声码器队列刷新一块 `tts_token_buffer`。
@@ -207,10 +207,10 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
   [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
 ```
 
-下面精简对照 `omni.cpp` 中 L805–L818 按轮次滑窗与 L3222–L3385 全双工迟滞滑窗 `sliding_window_enforce` 的核心 C++ 逻辑：
+下面精简对照 `omni.cpp` 中 `llama_memory_seq_rm` / `llama_memory_seq_add` 与全双工迟滞滑窗 `sliding_window_enforce @ a64932ec61` (L3525–L3806) 的核心 C++ 逻辑：
 
 ```cpp
-// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp (L805-L818 & L3222-L3385)
+// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp — sliding_window_enforce @ a64932ec61 (L3525-L3806)
 void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, int n_discard) {
     const int delete_end_pos = n_keep + n_discard;
 

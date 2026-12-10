@@ -6,15 +6,15 @@
   "source_script": "scripts/make_quant_part2.py",
   "source_script_sha256": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
   "generator_inputs": {
-    "codes/chapters/ch00/SOURCES.lock.json": "8d6727c5e98dcf1e098d34ba9033cf68ea89eac9028d9f7d6eb6ceb8357158fc",
+    "codes/chapters/ch00/SOURCES.lock.json": "a42b0edd62c2a6ab3efabbf74380252b4e0dc344d0d47c41d58ec53a8d678df8",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "scripts/make_quant_part2.py": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
     "scripts/quant_style.py": "8ba510ba317a51e05777e4b6a3aba308ea5bef043b41abd06f5c5c9e600048c8"
   },
   "metrics": {
-    "total_repos_audited": 247,
-    "clean_pass_repos": 181,
+    "total_repos_audited": 251,
+    "clean_pass_repos": 184,
     "conditional_warn_repos": 4,
-    "blocked_repos": 62
+    "blocked_repos": 63
   }
 }

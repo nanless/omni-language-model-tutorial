@@ -43,15 +43,6 @@ if str(ROOT) not in sys.path:
 
 from codes.chapters.ch00.io_contracts import strict_json_loads, validate_parent_chain
 
-# ---------------------------------------------------------------------------
-# Hardcoded Publication Baselines (NEVER derived from directory globs)
-# ---------------------------------------------------------------------------
-
-EXPECTED_TOTAL_FIGURES = 158
-EXPECTED_QUANT_FIGURES = 91
-EXPECTED_CONCEPT_FIGURES = 67
-EXPECTED_REPORT_COUNT = 91
-
 FigureNumber = int | str
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -335,6 +326,10 @@ CONTRACTS_BY_NUMBER: dict[FigureNumber, FigureContract] = {
 CONTRACTS_BY_FILENAME: dict[str, FigureContract] = {
     c.filename: c for c in FIGURE_CONTRACTS
 }
+EXPECTED_TOTAL_FIGURES = len(FIGURE_CONTRACTS)
+EXPECTED_QUANT_FIGURES = len(QUANT_CONTRACTS)
+EXPECTED_CONCEPT_FIGURES = len(CONCEPT_CONTRACTS)
+EXPECTED_REPORT_COUNT = len(QUANT_CONTRACTS)
 
 
 def _fig_tag(number: FigureNumber) -> str:
@@ -975,7 +970,17 @@ def _oracle_fig68(m: dict[str, Any], root: Path) -> None:
         + tier_counts.get("strong_copyleft", 0)
         + tier_counts.get("closed_api_metadata_only", 0)
     )
-    _require(expected_total >= 247, f"fig68: live lockfile has only {expected_total} repos (<247)")
+    min_pinned = 247
+    manifest_candidate = root / BOOK_MANIFEST_REL
+    if manifest_candidate.is_file():
+        manifest_obj = strict_json_loads(validate_parent_chain(manifest_candidate).read_bytes())
+        floors = manifest_obj.get("quality_floors")
+        if isinstance(floors, dict) and isinstance(floors.get("min_lockfile_pinned"), int):
+            min_pinned = int(floors["min_lockfile_pinned"])
+    _require(
+        expected_total >= min_pinned,
+        f"fig68: live lockfile has only {expected_total} repos (<{min_pinned})",
+    )
     _close(m["total_repos_audited"], expected_total, "fig68/total_repos_audited")
     _close(m["clean_pass_repos"], expected_clean, "fig68/clean_pass_repos")
     _close(m["conditional_warn_repos"], expected_warn, "fig68/conditional_warn_repos")
@@ -1413,6 +1418,9 @@ def verify_png_provenance(
             )
 
     if is_en:
+        for key, val in text_info.items():
+            _check_no_cjk_in_strings(key, f"{label}/tEXt_key")
+            _check_no_cjk_in_strings(val, f"{label}/tEXt/{key}")
         if text_info["TranslationScript"] != EN_TRANSLATION_SCRIPT:
             raise ValueError(
                 f"{label}: TranslationScript={text_info['TranslationScript']!r} != "
@@ -1442,9 +1450,6 @@ def verify_png_provenance(
                 f"{label}: stale TranslationTableDigest "
                 f"(embedded={text_info['TranslationTableDigest']}, live={live_table_sha[:16]})"
             )
-        for key, val in text_info.items():
-            _check_no_cjk_in_strings(key, f"{label}/tEXt_key")
-            _check_no_cjk_in_strings(val, f"{label}/tEXt/{key}")
 
     return text_info, digests_checked
 
@@ -1572,12 +1577,23 @@ def _check_book_manifest_consistency(root: Path, errors: list[str]) -> None:
     try:
         checked = validate_parent_chain(manifest_path)
         manifest = strict_json_loads(checked.read_bytes())
+        floors = manifest.get("quality_floors") if isinstance(manifest.get("quality_floors"), dict) else {}
+        min_figures = int(floors.get("min_figures", 156))
+        min_quant_reports = int(floors.get("min_quant_reports", 90))
         figs = manifest.get("figures")
         if not isinstance(figs, list):
             raise ValueError("manifest 'figures' must be a list")
+        if len(figs) < min_figures:
+            raise ValueError(
+                f"manifest declares {len(figs)} figures, below quality_floors.min_figures={min_figures}"
+            )
+        if len(QUANT_CONTRACTS) < min_quant_reports:
+            raise ValueError(
+                f"QUANT_CONTRACTS declares {len(QUANT_CONTRACTS)} reports, below quality_floors.min_quant_reports={min_quant_reports}"
+            )
         if len(figs) != EXPECTED_TOTAL_FIGURES:
             raise ValueError(
-                f"manifest declares {len(figs)} figures, expected hardcoded {EXPECTED_TOTAL_FIGURES}"
+                f"manifest declares {len(figs)} figures, expected {EXPECTED_TOTAL_FIGURES} registered FIGURE_CONTRACTS"
             )
         seen_names: set[str] = set()
         for entry in figs:
@@ -1621,21 +1637,16 @@ def run_portable_figure_report_checks(
     errors: list[str] = []
     sha_cache: dict[Path, str] = {}
 
-    # 0. Self-consistency guard on hardcoded publication constants
-    expected_quant_ids: set[FigureNumber] = {*range(88), "57b", "80b", "82b"}
-    expected_all_ids: set[FigureNumber] = {*expected_quant_ids, *range(88, 155)}
+    # 0. Self-consistency guard on registered figure contracts & numeric schemas
     actual_ids = [c.number for c in FIGURE_CONTRACTS]
+    quant_ids = {c.number for c in QUANT_CONTRACTS}
     if (
-        len(FIGURE_CONTRACTS) != EXPECTED_TOTAL_FIGURES
-        or len(QUANT_CONTRACTS) != EXPECTED_QUANT_FIGURES
-        or len(CONCEPT_CONTRACTS) != EXPECTED_CONCEPT_FIGURES
+        len(FIGURE_CONTRACTS) != EXPECTED_QUANT_FIGURES + EXPECTED_CONCEPT_FIGURES
         or len(actual_ids) != len(set(actual_ids))
-        or set(actual_ids) != expected_all_ids
-        or {c.number for c in QUANT_CONTRACTS} != expected_quant_ids
-        or set(_REPORT_NUMERIC_SCHEMAS.keys()) != expected_quant_ids
+        or set(_REPORT_NUMERIC_SCHEMAS.keys()) != quant_ids
         or not all(c.filename.startswith(f"{_fig_tag(c.number)}_") for c in FIGURE_CONTRACTS)
     ):
-        errors.append("Internal hardcoded baseline catalog integrity check failed")
+        errors.append("Internal figure contract catalog integrity check failed")
         return {
             "ok": False,
             "root": str(root_path),

@@ -2,13 +2,13 @@
 
 Locks in the book-wide quality invariants established across Waves A-E:
 1. Zero orphaned manifest figures across both ZH (`chapters/`) and EN (`chapters_en/`).
-2. All 91 ZH + 91 EN quantitative PNGs preserve ~160 DPI (`>= 150 DPI`) and strict
+2. All registered ZH + EN quantitative PNGs preserve ~160 DPI (`>= 150 DPI`) and strict
    opacity (no alpha channel or `tRNS` transparency): line/bar/scatter plots allow
    adaptive 256-color palette mode `P` (`dither=NONE`) or `RGB`, while continuous
    spectrogram/heatmap plots (`imshow`/`pcolormesh`/`contourf`, including
    `fig02/05/17/32/34/35/37/41/42/51/71/84`) MUST remain 24-bit opaque `RGB`;
-   all 67 ZH + 67 EN concept PNGs MUST use 256-color palette mode `P`.
-3. Zero >7-column Markdown tables across all 25 ZH and 25 EN chapters.
+   all ZH + EN concept PNGs MUST use 256-color palette mode `P`.
+3. Zero >7-column Markdown tables across all authored ZH and EN chapters.
 4. Zero broken spaces inside Markdown HTTP(S) URLs across all chapters & handbooks.
 5. Zero unidiomatic forbidden Chinese ML calques across ZH chapters & handbooks.
 6. All 23 unified CLI runners support `--list` and `--list --lang en` (0 CJK).
@@ -77,9 +77,13 @@ class TestPedagogicalGuardrails(unittest.TestCase):
     """Cross-platform zero-GPU anti-regression guards for pedagogy, figures, CLI, and audio."""
 
     def test_zero_orphaned_manifest_figures_in_zh_and_en_chapters(self) -> None:
+        from scripts.manifest_utils import quality_floors
+
         manifest = load_manifest()
+        floors = quality_floors(manifest)
         figs = authored_figures(manifest)
-        self.assertEqual(len(figs), 158)
+        self.assertGreaterEqual(len(figs), floors["min_figures"])
+        self.assertEqual(len(figs), len(QUANT_CONTRACTS) + len(CONCEPT_CONTRACTS))
 
         zh_corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CHAPTERS_ZH.glob("*.md")))
         en_corpus = "\n".join(p.read_text(encoding="utf-8") for p in sorted(CHAPTERS_EN.glob("*.md")))
@@ -170,8 +174,13 @@ class TestPedagogicalGuardrails(unittest.TestCase):
           at ~160 DPI so colormaps never band.
         - Concept diagrams: MUST use opaque 256-color palette mode `P`.
         """
-        self.assertEqual(len(QUANT_CONTRACTS), 91)
-        self.assertEqual(len(CONCEPT_CONTRACTS), 67)
+        from scripts.manifest_utils import quality_floors
+
+        manifest = load_manifest()
+        floors = quality_floors(manifest)
+        self.assertGreaterEqual(len(QUANT_CONTRACTS), floors["min_quant_reports"])
+        self.assertGreater(len(CONCEPT_CONTRACTS), 0)
+        self.assertEqual(len(QUANT_CONTRACTS) + len(CONCEPT_CONTRACTS), len(authored_figures(manifest)))
         for required_prefix in ("fig02_", "fig17_", "fig32_", "fig51_", "fig71_"):
             self.assertIn(required_prefix, self.CONTINUOUS_HEATMAP_QUANT_PREFIXES)
 

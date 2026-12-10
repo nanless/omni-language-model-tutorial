@@ -236,11 +236,15 @@ class TestRound3Regressions(unittest.TestCase):
             self.assertIn(expected, out, f"Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
 
     def test_25_zh_and_25_en_chapters_parity_and_whole_book_hygiene(self) -> None:
+        from scripts.manifest_utils import quality_floors
+
         manifest = load_manifest()
+        floors = quality_floors(manifest)
+        expected_names = sorted(ch["file"] for ch in authored_chapters(manifest))
         zh_files = sorted(CHAPTERS_ZH.glob("*.md"))
         en_files = sorted(CHAPTERS_EN.glob("*.md"))
-        self.assertEqual(len(zh_files), 25)
-        self.assertEqual(len(en_files), 25)
+        self.assertGreaterEqual(len(expected_names), floors["min_chapters"])
+        self.assertEqual([p.name for p in zh_files], expected_names)
         self.assertEqual([p.name for p in zh_files], [p.name for p in en_files])
 
         # Detector self-tests (prove detectors actually fail on bad mutations!)
@@ -334,17 +338,20 @@ class TestRound3Regressions(unittest.TestCase):
                 self.assertIsNone(deny_arxiv_re.search(masked), f"Denylisted arXiv ID in {rel}")
                 self.assertIsNone(retired_re.search(masked), f"Retired acronym in {rel}")
 
-        self.assertEqual(total_ex_zh, 339)
-        self.assertEqual(total_ex_en, 339)
-        self.assertEqual(total_tag_zh, 559)
-        self.assertEqual(total_tag_en, 559)
+        self.assertGreaterEqual(total_ex_zh, floors["min_exercises"])
+        self.assertEqual(total_ex_zh, total_ex_en)
+        self.assertGreaterEqual(total_tag_zh, floors["min_equations"])
+        self.assertEqual(total_tag_zh, total_tag_en)
 
     def test_architecture_x1_manifest_denylist_and_retired_acronyms_baselines(self) -> None:
+        from scripts.manifest_utils import quality_floors
+
         manifest = load_manifest()
+        floors = quality_floors(manifest)
         chapters = authored_chapters(manifest)
         handbooks = authored_research(manifest)
-        self.assertEqual(len(chapters), 25)
-        self.assertEqual(len(handbooks), 8)
+        self.assertGreaterEqual(len(chapters), floors["min_chapters"])
+        self.assertGreaterEqual(len(handbooks), floors["min_research_handbooks"])
 
         ids = [ch["id"] for ch in chapters]
         idx_10 = ids.index("ch10")

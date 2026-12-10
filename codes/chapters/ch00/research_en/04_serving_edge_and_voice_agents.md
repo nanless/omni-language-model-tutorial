@@ -173,7 +173,7 @@ For single-GPU deployment, `MiniCPMO` in `modeling_minicpmo_unified.py` composes
 
 ## 3. `llama.cpp-omni`: 15k-Line C++ Edge Omni Runtime Analysis (`[A-Source Verified]`)
 
-Local `llama.cpp-omni/tools/omni/` reimplements the full real-time AV full-duplex MiniCPM-o 4.5 stack in ~15,000 lines of Python-free C++/ggml code, delivering sub-second interaction on Apple Silicon laptops with 16 GiB+ unified memory or a single RTX 4090.
+Local `llama.cpp-omni/tools/omni/` (pinned commit `OpenBMB/llama.cpp-omni @ a64932ec61`, `C5-09`) reimplements the full real-time AV full-duplex MiniCPM-o 4.5 stack in ~15,000 lines of Python-free C++/ggml code, delivering sub-second interaction on Apple Silicon laptops with 16 GiB+ unified memory or a single RTX 4090.
 
 ### 3.1 Five-GGUF Weight Split & Pure-C++ Token2Wav Pipeline (`[A-Source Verified]`)
 
@@ -186,11 +186,11 @@ Verified in `tools/omni/convert/run_convert.sh`, `surgery.py` partitions the Hug
 | **#3 LLM (Backbone)** | `convert_hf_to_gguf.py` + `llama-quantize` | Qwen3-8B<br>F16 / **Q8_0** / **Q4_K_M** | Multimodal reasoning, duplex decisions, and semantic hidden states; main VRAM compression target |
 | **#4 TTS (Acoustic LM)** | `convert_hf_to_gguf.py --outtype f16` | 20-layer 768D TTS LM<br>F16 (`emb_code` & `head_code`: 6562×768) | Autoregressively emits 25 Hz discrete acoustic tokens with RAS repetition-loop detection |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2-layer ggml MLP (`4096 → 768 → 768`, ReLU) | Runs `projector_forward` in `omni.cpp` to bridge LLM hidden states into TTS embedding space |
-| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>(header 2,188 lines) | Pure C++/ggml CosyVoice2 causal CFM DiT + UpsampleConformerV2 + HiFT | Fast path `init_from_prompt_cache_gguf()` + `feed_window()`: **28-token sliding window** (**25 main + 3 lookahead**, seeded with 3 silence tokens `4218`, stride 25); optional GPU fallback `pyt2w/token2wav_service.py` (~3.3 GiB VRAM) |
+| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>(header 2,322 lines, `init_from_prompt_cache_gguf` / `feed_window @ a64932ec61`) | Pure C++/ggml CosyVoice2 causal CFM DiT + UpsampleConformerV2 + HiFT | Fast path `init_from_prompt_cache_gguf()` + `feed_window()`: **28-token sliding window** (**25 main + 3 lookahead**, seeded with 3 silence tokens `4218`, stride 25); optional GPU fallback `pyt2w/token2wav_service.py` (~3.3 GiB VRAM) |
 
 ### 3.2 Three-Thread Async Queues, Hysteresis Sliding KV & RoPE Shift Anatomy (`[A-Source Verified]`)
 
-To keep vocoding or vision encoding from blocking LLM decoding, `tools/omni/omni.h` (L38–L75, L193–L200) decouples three worker threads with explicit synchronization primitives:
+To keep vocoding or vision encoding from blocking LLM decoding, `tools/omni/omni.h` (`LLMThreadInfo` / `TTSThreadInfo` / `T2WThreadInfo @ a64932ec61` (L73–L105)) decouples three worker threads with explicit synchronization primitives:
 
 - **`llm_thread` (`LLMThreadInfo`)**: Consumes `omni_embeds*` queues (2D `vision_embed` and `audio_embed`) under `llama_mtx`, writes text deltas to `text_queue` (`std::mutex text_mtx` + condition variable), and handles instant barge-in through atomics `break_event`, `ended_with_listen`, and `llm_generation_done`.
 - **`tts_thread` (`TTSThreadInfo`)**: Projects LLM hidden states through `projector.gguf`, autoregressively samples acoustic tokens with `tts_all_generated_tokens` RAS suppression, and flushes `tts_token_buffer` to the vocoder every **25 tokens**.
@@ -207,10 +207,10 @@ After eviction (trimmed back to 3,500-token low watermark):
   [0 .. n_keep-1: System Prompt] [n_keep .. 3500: Recent Context shifted continuously via llama_memory_seq_add(-500)]
 ```
 
-The condensed C++ anatomy below captures both turn-level sliding (`omni.cpp` L805–L818) and unit-granular hysteresis eviction (`sliding_window_enforce`, L3222–L3385):
+The condensed C++ anatomy below captures `llama_memory_seq_rm` / `llama_memory_seq_add` and unit-granular hysteresis eviction (`sliding_window_enforce @ a64932ec61`, L3525–L3806) in `omni.cpp`:
 
 ```cpp
-// Source anatomy: llama.cpp-omni/tools/omni/omni.cpp (L805-L818 & L3222-L3385)
+// Source anatomy: llama.cpp-omni/tools/omni/omni.cpp — sliding_window_enforce @ a64932ec61 (L3525-L3806)
 void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, int n_discard) {
     const int delete_end_pos = n_keep + n_discard;
 

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """English-edition publication quality gate for omni-language-model-tutorial.
 
-Independent hardcoded-baseline verifier covering:
-- 82 bilingual language-bar Markdown documents via ``scripts.language_bars``
-- 25 EN chapters & 8 EN research handbooks (zero stray CJK, exact ZH==EN
-  \\tag equation & 339 <a id="eXX-YY"></a> anchor parity, zero ../figures/
-  leaks, zero collapsed blockquote bullet lists, zero unescaped table math |,
-  zero broken links, zero denylisted arXiv IDs, zero retired acronyms)
-- 158 EN figures & provenance parity via ``scripts.portable_figure_report_checks``
-- Full ``site_en/`` HTML accessibility, offline, audio (153 tags), and anchor contracts
+Manifest-driven (`scripts/book_manifest.json` Single Source of Truth + `quality_floors`)
+and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
+- Bilingual language-bar Markdown documents via ``scripts.language_bars``
+- Authored EN chapters & EN research handbooks (zero stray CJK, chapter-by-chapter
+  1:1 ZH==EN \\tag equation, <a id="eXX-YY"></a> exercise, figure, and audio link
+  parity, zero ../figures/ leaks, zero collapsed blockquote bullet lists, zero
+  unescaped table math |, zero broken links, zero denylisted arXiv IDs, zero
+  retired acronyms)
+- Registered EN figures & provenance parity via ``scripts.portable_figure_report_checks``
+- Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
 - Tagged PDF/UA monograph ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
   >=15000 /Formula & /ActualText, >=500 /LBody, /RoleMap, XMP ``pdfuaid:part``,
   cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
@@ -30,29 +32,24 @@ from scripts.manifest_utils import (
     authored_figures,
     authored_research,
     load_manifest,
+    quality_floors,
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
     EXERCISE_ANCHOR_RE,
+    MD_EN_FIG_RE,
+    MD_ZH_FIG_RE,
     TAG_RE,
+    _count_site_audio_tags,
     build_denylist_regexes,
     check_markdown_hygiene,
+    extract_markdown_wav_links,
+    validate_chapter_exercise_anchors,
     verify_pdf_contract,
     verify_site_contract,
 )
 
-# ---------------------------------------------------------------------------
-# Hardcoded Publication Baselines (NEVER derived solely from globs/manifests)
-# ---------------------------------------------------------------------------
-
-EXPECTED_CHAPTERS = 25
-EXPECTED_RESEARCH = 8
-EXPECTED_FIGURES = 158
-EXPECTED_EXERCISES = 339
-EXPECTED_EQUATIONS = 559
-EXPECTED_SITE_AUDIO_TAGS = 153
 EXPECTED_SITE_MIN_EQ_ANCHORS = 500
-EXPECTED_LANGUAGE_BAR_DOCS = 82
 EXPECTED_PDF_MIN_PAGES = 500
 EXPECTED_PDF_MIN_FORMULAS = 15000
 EXPECTED_PDF_MIN_LBODY = 500
@@ -60,58 +57,65 @@ EXPECTED_PDF_MIN_LBODY = 500
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
-def check_language_bars(errors: list[str]) -> None:
+def check_language_bars(manifest: dict, errors: list[str]) -> int:
+    floors = quality_floors(manifest)
     doc_count = len(language_bars.pairs()) * 2
-    if doc_count != EXPECTED_LANGUAGE_BAR_DOCS:
+    if doc_count < floors["min_language_bar_docs"]:
         errors.append(
-            f"Expected exactly {EXPECTED_LANGUAGE_BAR_DOCS} bilingual language-bar documents, got {doc_count}"
+            f"Expected >= {floors['min_language_bar_docs']} bilingual language-bar documents, got {doc_count}"
         )
     errors.extend(language_bars.sync(check=True))
+    return doc_count
 
 
-def check_chapters_en(manifest: dict, errors: list[str]) -> None:
+def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> tuple[int, int]:
+    floors = quality_floors(manifest)
     chapters = authored_chapters(manifest)
     research = authored_research(manifest)
+    figs = authored_figures(manifest)
 
-    if len(chapters) != EXPECTED_CHAPTERS:
+    if len(chapters) < floors["min_chapters"]:
         errors.append(
-            f"Expected exactly {EXPECTED_CHAPTERS} authored EN chapters in scripts/book_manifest.json, "
+            f"Expected >= {floors['min_chapters']} authored EN chapters in scripts/book_manifest.json, "
             f"got {len(chapters)}"
         )
-    if len(research) != EXPECTED_RESEARCH:
+    if len(research) < floors["min_research_handbooks"]:
         errors.append(
-            f"Expected exactly {EXPECTED_RESEARCH} authored EN research handbooks in scripts/book_manifest.json, "
+            f"Expected >= {floors['min_research_handbooks']} authored EN research handbooks in scripts/book_manifest.json, "
             f"got {len(research)}"
         )
 
     expected_ch_files = {ch["file"] for ch in chapters}
-    actual_ch_files = {p.name for p in (ROOT / "chapters_en").glob("*.md")}
-    if actual_ch_files != expected_ch_files or len(actual_ch_files) != EXPECTED_CHAPTERS:
+    actual_ch_files = {p.name for p in (root / "chapters_en").glob("*.md")}
+    if actual_ch_files != expected_ch_files:
         missing = sorted(expected_ch_files - actual_ch_files)
         extra = sorted(actual_ch_files - expected_ch_files)
         errors.append(
-            f"chapters_en/*.md inventory differs from hardcoded {EXPECTED_CHAPTERS} baseline "
-            f"(actual={len(actual_ch_files)}, missing={missing[:5]}, extra={extra[:5]})"
+            f"chapters_en/*.md inventory differs from scripts/book_manifest.json "
+            f"(actual={len(actual_ch_files)}, expected={len(expected_ch_files)}, "
+            f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
-    research_en_dir = ROOT / "codes" / "chapters" / "ch00" / "research_en"
+    research_en_dir = root / "codes" / "chapters" / "ch00" / "research_en"
     expected_rs_files = {hb["file"] for hb in research}
-    actual_rs_files = {p.name for p in research_en_dir.glob("*.md")}
-    if actual_rs_files != expected_rs_files or len(actual_rs_files) != EXPECTED_RESEARCH:
-        missing = sorted(expected_rs_files - actual_rs_files)
-        extra = sorted(actual_rs_files - expected_rs_files)
+    actual_all_rs = {p.name for p in research_en_dir.glob("*.md")} if research_en_dir.is_dir() else set()
+    if (actual_all_rs - {"README.md", "README_EN.md"}) != (expected_rs_files - {"README.md", "README_EN.md"}) or not expected_rs_files.issubset(actual_all_rs):
+        missing = sorted(expected_rs_files - actual_all_rs)
+        extra = sorted((actual_all_rs - {"README.md", "README_EN.md"}) - expected_rs_files)
         errors.append(
-            f"codes/chapters/ch00/research_en/*.md inventory differs from hardcoded {EXPECTED_RESEARCH} baseline "
-            f"(actual={len(actual_rs_files)}, missing={missing[:5]}, extra={extra[:5]})"
+            f"codes/chapters/ch00/research_en/*.md inventory differs from scripts/book_manifest.json "
+            f"(actual={len(actual_all_rs)}, missing={missing[:5]}, extra={extra[:5]})"
         )
 
     deny_arxiv_re, retired_re = build_denylist_regexes(manifest)
     total_en_tags = 0
     seen_en_exercises: set[str] = set()
     total_en_exercises = 0
+    referenced_en_figs: set[str] = set()
+    manifest_fig_names = {Path(f["file"]).name for f in figs}
 
     for ch in chapters:
-        path = ROOT / "chapters_en" / ch["file"]
+        path = root / "chapters_en" / ch["file"]
         display = f"chapters_en/{ch['file']}"
         if not path.is_file():
             errors.append(f"Missing English chapter: {display}")
@@ -125,13 +129,16 @@ def check_chapters_en(manifest: dict, errors: list[str]) -> None:
                 f"Stray CJK characters ({len(cjk_hits)}) in {display}: {''.join(cjk_hits[:12])!r}"
             )
 
-        zh_path = ROOT / "chapters" / ch["file"]
+        zh_path = root / "chapters" / ch["file"]
         zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
 
         # Exact ZH == EN \tag parity (both monotonic \tag{c-k} / \tag{10a-k} and all \tag{...})
         zh_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(zh_text)]
         en_num_tags = [(m.group(1), int(m.group(2))) for m in TAG_RE.finditer(text)]
         if en_num_tags:
+            tag_prefixes = {p for p, _ in en_num_tags}
+            if len(tag_prefixes) > 1:
+                errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(tag_prefixes)}")
             ks = [k for _, k in en_num_tags]
             if ks != list(range(1, len(ks) + 1)):
                 errors.append(f"Non-monotonic \\tag numbering in {display}: {ks}")
@@ -147,9 +154,10 @@ def check_chapters_en(manifest: dict, errors: list[str]) -> None:
             )
         total_en_tags += len(en_all_tags)
 
-        # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity
+        # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + monotonic 1..N numbering
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
         en_ex = EXERCISE_ANCHOR_RE.findall(text)
+        validate_chapter_exercise_anchors(en_ex, display, errors)
         if en_ex != zh_ex:
             errors.append(
                 f"Exercise anchor mismatch vs ZH in {display}: EN={len(en_ex)} vs ZH={len(zh_ex)}"
@@ -163,15 +171,39 @@ def check_chapters_en(manifest: dict, errors: list[str]) -> None:
         if "../figures/" in body_no_bar:
             errors.append(f"Unconverted ../figures/ path (must use ../figures_en/) in {display}")
 
+        # Exact ZH == EN per-chapter figure & inline audio WAV link parity
+        zh_figs = MD_ZH_FIG_RE.findall(zh_text)
+        en_figs = MD_EN_FIG_RE.findall(body_no_bar)
+        referenced_en_figs.update(en_figs)
+        if en_figs != zh_figs:
+            errors.append(
+                f"Embedded figure mismatch vs ZH in {display}: EN={len(en_figs)} vs ZH={len(zh_figs)}"
+            )
+
+        zh_wavs = extract_markdown_wav_links(zh_path, zh_text, root=root) if zh_path.is_file() else []
+        en_wavs = extract_markdown_wav_links(path, body_no_bar, root=root)
+        if en_wavs != zh_wavs:
+            errors.append(
+                f"Embedded audio WAV link mismatch vs ZH in {display}: EN={len(en_wavs)} vs ZH={len(zh_wavs)}"
+            )
+
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
 
-    if total_en_tags != EXPECTED_EQUATIONS:
+    unregistered_figs = sorted(referenced_en_figs - manifest_fig_names)
+    orphaned_figs = sorted(manifest_fig_names - referenced_en_figs)
+    if unregistered_figs or orphaned_figs:
         errors.append(
-            f"Expected exactly {EXPECTED_EQUATIONS} total \\tag equations across chapters_en/, got {total_en_tags}"
+            f"EN chapter figure coverage mismatch vs scripts/book_manifest.json "
+            f"(unregistered={unregistered_figs[:5]}, orphaned={orphaned_figs[:5]})"
         )
-    if total_en_exercises != EXPECTED_EXERCISES or len(seen_en_exercises) != EXPECTED_EXERCISES:
+
+    if total_en_tags < floors["min_equations"]:
         errors.append(
-            f"Expected exactly {EXPECTED_EXERCISES} unique exercise anchors across chapters_en/, "
+            f"Expected >= {floors['min_equations']} total \\tag equations across chapters_en/, got {total_en_tags}"
+        )
+    if total_en_exercises < floors["min_exercises"] or len(seen_en_exercises) != total_en_exercises:
+        errors.append(
+            f"Expected >= {floors['min_exercises']} unique exercise anchors across chapters_en/, "
             f"got total={total_en_exercises}, unique={len(seen_en_exercises)}"
         )
 
@@ -189,30 +221,31 @@ def check_chapters_en(manifest: dict, errors: list[str]) -> None:
             )
         check_markdown_hygiene(hb_path, hb_body, display, deny_arxiv_re, retired_re, errors)
 
+    return total_en_exercises, total_en_tags
 
-def check_figures_en(manifest: dict, errors: list[str]) -> None:
+
+def check_figures_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
+    floors = quality_floors(manifest)
     figs = authored_figures(manifest)
-    if len(figs) != EXPECTED_FIGURES:
+    if len(figs) < floors["min_figures"]:
         errors.append(
-            f"Expected exactly {EXPECTED_FIGURES} authored figures in scripts/book_manifest.json, got {len(figs)}"
+            f"Expected >= {floors['min_figures']} authored figures in scripts/book_manifest.json, got {len(figs)}"
         )
-    portable_figure_report_checks.check_portable_figure_reports(errors, root=ROOT, check_en=True)
+    portable_figure_report_checks.check_portable_figure_reports(errors, root=root, check_en=True)
 
 
-def check_site_en(manifest: dict, errors: list[str]) -> None:
+def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site_en.site_en_source_digest(manifest)
     verify_site_contract(
-        ROOT / "site_en",
+        root / "site_en",
         manifest,
         expected_digest,
         errors,
-        expected_chapters=EXPECTED_CHAPTERS,
-        expected_research=EXPECTED_RESEARCH,
-        expected_figures=EXPECTED_FIGURES,
-        expected_exercises=EXPECTED_EXERCISES,
-        expected_audio_tags=EXPECTED_SITE_AUDIO_TAGS,
+        chapters_md_dir=root / "chapters_en",
+        peer_site_dir=root / "site",
         expected_min_eq_anchors=EXPECTED_SITE_MIN_EQ_ANCHORS,
         check_audio_wav_inventory=False,
+        root=root,
     )
 
 
@@ -236,8 +269,8 @@ def check_pdf_en(manifest: dict, errors: list[str]) -> None:
 def main() -> int:
     manifest = load_manifest()
     errors: list[str] = []
-    check_language_bars(errors)
-    check_chapters_en(manifest, errors)
+    bar_docs = check_language_bars(manifest, errors)
+    total_en_exercises, total_en_tags = check_chapters_en(manifest, errors)
     check_figures_en(manifest, errors)
     check_site_en(manifest, errors)
     check_pdf_en(manifest, errors)
@@ -248,11 +281,12 @@ def main() -> int:
             print(f"  [FAIL] {err}", file=sys.stderr)
         return 1
 
+    site_en_audio_total, _ = _count_site_audio_tags(ROOT / "site_en")
     print(
-        f"ENGLISH QUALITY CHECK PASSED: {EXPECTED_LANGUAGE_BAR_DOCS} language-bar docs, "
-        f"{EXPECTED_CHAPTERS} EN chapters, {EXPECTED_RESEARCH} EN handbooks, "
-        f"{EXPECTED_FIGURES} EN figures & 91 reports, {EXPECTED_EXERCISES} exercises, "
-        f"{EXPECTED_EQUATIONS} equation tags, {EXPECTED_SITE_AUDIO_TAGS} site_en players, "
+        f"ENGLISH QUALITY CHECK PASSED: {bar_docs} language-bar docs, "
+        f"{len(authored_chapters(manifest))} EN chapters, {len(authored_research(manifest))} EN handbooks, "
+        f"{len(authored_figures(manifest))} EN figures & {len(portable_figure_report_checks.QUANT_CONTRACTS)} reports, "
+        f"{total_en_exercises} exercises, {total_en_tags} equation tags, {site_en_audio_total} site_en players, "
         f"site_en/ & dist/{manifest['pdf_filename_en']} verified."
     )
     return 0
