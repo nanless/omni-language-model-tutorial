@@ -178,7 +178,15 @@ def save_with_provenance(
         "NumericalReport": report_rel,
         "NumericalReportDigest": report_sha,
     }
-    save_figure_png(fig, dest, dpi=160, metadata=png_metadata, tight=True, close=True)
+    save_figure_png(
+        fig,
+        dest,
+        dpi=160,
+        metadata=png_metadata,
+        tight=True,
+        close=True,
+        palette_quantize="auto",
+    )
     os.chmod(dest, 0o644)
 
     return dest, {

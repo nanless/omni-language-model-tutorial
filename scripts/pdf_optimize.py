@@ -1,7 +1,9 @@
 """Lossless PDF size optimization helpers (ported from sister book build pipeline).
 
 Applies:
-1. Lossless PNG Up predictor (/Predictor 12) + zlib level 9 on raw 8-bit Flate images.
+1. Lossless /Indexed 8-bit palette conversion (for <=256 unique RGB colors) and
+   optimal raw vs PNG Up (/Predictor 12) + zlib level-9 recompression on 8-bit
+   /DeviceRGB, /DeviceGray, and [/ICCBased ...] raster images.
 2. Vector glyph Form XObject deduplication (/FmM*) for repeated MathJax SVG paths.
 3. Flate level-9 page content stream compression.
 4. ISO 32000-1 lossless compressed /ObjStm and /XRef streams.
@@ -20,6 +22,7 @@ import zlib
 from pypdf.generic import (
     ArrayObject,
     BooleanObject,
+    ByteStringObject,
     ContentStream,
     DictionaryObject,
     EncodedStreamObject,
@@ -131,8 +134,39 @@ def preserve_pdf_float_values(writer) -> None:
 
 
 def recompress_pdf_images_losslessly(writer) -> tuple[int, int]:
-    """Apply lossless PNG Up predictor (/Predictor 12) + zlib level 9 to raw 8-bit Flate images."""
+    """Losslessly recompress 8-bit raster /Image XObjects (including <=256-color /Indexed conversion).
+
+    - Supports ``/DeviceRGB``, ``/DeviceGray``, and ``[/ICCBased <profile_ref>]`` (``/N`` in ``{1, 3}``).
+    - When a 3-channel RGB image has ``<= 256`` unique RGB triples (and default ``/Decode`` without
+      array ``/Mask``), converts it losslessly (bit-identical pixels, unchanged dimensions/DPI,
+      unchanged base color space) into ``[/Indexed base_cs (N-1) <palette>]`` 8-bit indexed color.
+    - Selects the smaller of raw ``zlib(..., 9)`` vs PNG Up ``/Predictor 12`` + ``zlib(..., 9)``.
+    """
     import numpy as np
+
+    def _compress_flate_best(
+        arr_2d: "np.ndarray",
+        img_width: int,
+        n_colors: int,
+    ) -> tuple[bytes, DictionaryObject | None]:
+        raw_comp = zlib.compress(arr_2d.tobytes(), 9)
+        row_stride = img_width * n_colors
+        img_height = int(arr_2d.shape[0])
+        up = np.empty((img_height, row_stride + 1), dtype=np.uint8)
+        up[:, 0] = 2
+        up[0, 1:] = arr_2d[0]
+        if img_height > 1:
+            np.subtract(arr_2d[1:], arr_2d[:-1], out=up[1:, 1:], casting="unsafe")
+        up_comp = zlib.compress(up.tobytes(), 9)
+        if len(up_comp) + 88 < len(raw_comp):
+            parms = DictionaryObject({
+                NameObject("/Predictor"): NumberObject(12),
+                NameObject("/Colors"): NumberObject(n_colors),
+                NameObject("/BitsPerComponent"): NumberObject(8),
+                NameObject("/Columns"): NumberObject(img_width),
+            })
+            return up_comp, parms
+        return raw_comp, None
 
     saved_bytes = 0
     updated_count = 0
@@ -149,13 +183,34 @@ def recompress_pdf_images_losslessly(writer) -> tuple[int, int]:
         height = obj.get("/Height")
         if bpc != 8 or not isinstance(width, int) or not isinstance(height, int) or width <= 0 or height <= 0:
             continue
+        if "/ColorSpace" not in obj:
+            continue
+        raw_cs = obj.raw_get("/ColorSpace")
         cs = obj.get("/ColorSpace")
+        base_cs_for_indexed = None
         if cs == "/DeviceRGB":
             colors = 3
+            base_cs_for_indexed = NameObject("/DeviceRGB")
         elif cs == "/DeviceGray":
             colors = 1
+        elif isinstance(cs, (list, ArrayObject)) and len(cs) == 2 and cs[0] == "/ICCBased":
+            icc_ref = cs[1]
+            icc_obj = icc_ref.get_object() if hasattr(icc_ref, "get_object") else icc_ref
+            icc_n = icc_obj.get("/N") if isinstance(icc_obj, DictionaryObject) else None
+            if icc_n == 3:
+                colors = 3
+                base_cs_for_indexed = (
+                    raw_cs
+                    if isinstance(raw_cs, IndirectObject)
+                    else ArrayObject([NameObject("/ICCBased"), icc_ref])
+                )
+            elif icc_n == 1:
+                colors = 1
+            else:
+                continue
         else:
             continue
+
         raw_pixels = obj.get_data()
         stride = width * colors
         if len(raw_pixels) != stride * height:
@@ -167,29 +222,71 @@ def recompress_pdf_images_losslessly(writer) -> tuple[int, int]:
             else len(zlib.compress(raw_pixels, 6))
         )
         arr = np.frombuffer(raw_pixels, dtype=np.uint8).reshape(height, stride)
-        up = np.empty((height, stride + 1), dtype=np.uint8)
-        up[:, 0] = 2
-        up[0, 1:] = arr[0]
-        if height > 1:
-            np.subtract(arr[1:], arr[:-1], out=up[1:, 1:], casting="unsafe")
-        compressed = zlib.compress(up.tobytes(), 9)
-        if len(compressed) + 96 < old_len:
+
+        new_cs: ArrayObject | None = None
+        compressed, decode_parms = _compress_flate_best(arr, width, colors)
+        wire_cost = len(compressed) + (88 if decode_parms is not None else 0)
+
+        if (
+            colors == 3
+            and base_cs_for_indexed is not None
+            and obj.get("/Decode") is None
+            and not isinstance(obj.get("/Mask"), (list, ArrayObject))
+        ):
+            rgb = arr.reshape(-1, 3)
+            n_pixels = int(rgb.shape[0])
+            may_fit_palette = True
+            if n_pixels > 8192:
+                sample_step = max(1, n_pixels // 4096)
+                sub = rgb[::sample_step].astype(np.uint32)
+                sub_packed = (sub[:, 0] << 16) | (sub[:, 1] << 8) | sub[:, 2]
+                if int(np.unique(sub_packed).size) > 256:
+                    may_fit_palette = False
+            if may_fit_palette:
+                rgb32 = rgb.astype(np.uint32)
+                packed = (rgb32[:, 0] << 16) | (rgb32[:, 1] << 8) | rgb32[:, 2]
+                uniq, inv = np.unique(packed, return_inverse=True)
+                n_uniq = int(uniq.size)
+                if 1 <= n_uniq <= 256:
+                    pal = np.empty((n_uniq, 3), dtype=np.uint8)
+                    pal[:, 0] = (uniq >> 16) & 0xFF
+                    pal[:, 1] = (uniq >> 8) & 0xFF
+                    pal[:, 2] = uniq & 0xFF
+                    palette_bytes = pal.tobytes()
+                    indices = inv.astype(np.uint8).reshape(height, width)
+                    idx_comp, idx_parms = _compress_flate_best(indices, width, 1)
+                    idx_wire = (
+                        len(idx_comp)
+                        + 2 * len(palette_bytes)
+                        + 32
+                        + (88 if idx_parms is not None else 0)
+                    )
+                    if idx_wire < wire_cost:
+                        new_cs = ArrayObject([
+                            NameObject("/Indexed"),
+                            base_cs_for_indexed,
+                            NumberObject(n_uniq - 1),
+                            ByteStringObject(palette_bytes),
+                        ])
+                        compressed = idx_comp
+                        decode_parms = idx_parms
+                        wire_cost = idx_wire
+
+        if wire_cost < old_len:
             encoded = EncodedStreamObject()
             for k, v in obj.items():
                 if k not in ("/Length", "/Filter", "/DecodeParms"):
                     encoded[NameObject(k)] = v
+            if new_cs is not None:
+                encoded[NameObject("/ColorSpace")] = new_cs
             encoded._data = compressed
             encoded[NameObject("/Filter")] = NameObject("/FlateDecode")
-            encoded[NameObject("/DecodeParms")] = DictionaryObject({
-                NameObject("/Predictor"): NumberObject(12),
-                NameObject("/Colors"): NumberObject(colors),
-                NameObject("/BitsPerComponent"): NumberObject(8),
-                NameObject("/Columns"): NumberObject(width),
-            })
+            if decode_parms is not None:
+                encoded[NameObject("/DecodeParms")] = decode_parms
             encoded[NameObject("/Length")] = NumberObject(len(compressed))
             encoded.indirect_reference = obj.indirect_reference or IndirectObject(idx + 1, 0, writer)
             writer._objects[idx] = encoded
-            saved_bytes += old_len - len(compressed)
+            saved_bytes += old_len - wire_cost
             updated_count += 1
     return updated_count, saved_bytes
 

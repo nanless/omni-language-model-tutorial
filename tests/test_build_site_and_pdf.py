@@ -853,6 +853,167 @@ class TestPdfBuilderPureFunctions(unittest.TestCase):
         self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Details"), "/Sect")
         self.assertEqual(build_pdf._ROLE_FALLBACK_MAP.get("/Summary"), "/P")
 
+    def test_pdf_optimize_indexed_and_iccbased_lossless_recompression(self) -> None:
+        import io
+        import zlib
+        import numpy as np
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import (
+            ArrayObject,
+            DictionaryObject,
+            EncodedStreamObject,
+            NameObject,
+            NumberObject,
+        )
+        from scripts import pdf_optimize
+
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=200, height=200)
+
+        # Create a 3-channel /ICCBased profile stream (matching Chrome Headless output)
+        icc_stream = EncodedStreamObject()
+        icc_stream._data = zlib.compress(b"fake-srgb-icc-profile-payload" * 8, 6)
+        icc_stream[NameObject("/N")] = NumberObject(3)
+        icc_stream[NameObject("/Alternate")] = NameObject("/DeviceRGB")
+        icc_stream[NameObject("/Filter")] = NameObject("/FlateDecode")
+        icc_stream[NameObject("/Length")] = NumberObject(len(icc_stream._data))
+        icc_ref = writer._add_object(icc_stream)
+
+        # Image 1: 240x160 [/ICCBased ref] non-periodic chart with 32 unique RGB colors -> /Indexed 8-bit
+        rng = np.random.default_rng(20261209)
+        palette32 = rng.integers(0, 256, size=(32, 3), dtype=np.uint8)
+        idx_grid = np.zeros((160, 240), dtype=np.uint8)
+        idx_grid[0, :32] = np.arange(32, dtype=np.uint8)
+        for _ in range(500):
+            x0 = int(rng.integers(0, 232))
+            y0 = int(rng.integers(1, 156))
+            bw = int(rng.integers(2, 9))
+            bh = int(rng.integers(1, 5))
+            idx_grid[y0:y0 + bh, x0:x0 + bw] = np.uint8(rng.integers(1, 32))
+        rgb_indexed_orig = palette32[idx_grid]
+        raw_bytes_1 = rgb_indexed_orig.tobytes()
+        comp_1 = zlib.compress(raw_bytes_1, 6)
+
+        img1 = EncodedStreamObject()
+        img1._data = comp_1
+        img1.update({
+            NameObject("/Type"): NameObject("/XObject"),
+            NameObject("/Subtype"): NameObject("/Image"),
+            NameObject("/Width"): NumberObject(240),
+            NameObject("/Height"): NumberObject(160),
+            NameObject("/BitsPerComponent"): NumberObject(8),
+            NameObject("/ColorSpace"): ArrayObject([NameObject("/ICCBased"), icc_ref]),
+            NameObject("/Filter"): NameObject("/FlateDecode"),
+            NameObject("/Length"): NumberObject(len(comp_1)),
+        })
+        img1_ref = writer._add_object(img1)
+
+        # Image 2: 96x64 [/ICCBased ref] continuous gradient (>256 unique colors) -> stays 24-bit [/ICCBased ref]
+        yy = np.linspace(0, 255, 64, dtype=np.uint8)[:, None]
+        xx = np.linspace(0, 255, 96, dtype=np.uint8)[None, :]
+        rgb_cont_orig = np.stack(
+            [
+                np.broadcast_to(xx, (64, 96)),
+                np.broadcast_to(yy, (64, 96)),
+                ((xx.astype(int) + yy.astype(int)) // 2).astype(np.uint8),
+            ],
+            axis=-1,
+        )
+        raw_bytes_2 = rgb_cont_orig.tobytes()
+        comp_2 = zlib.compress(raw_bytes_2, 1)
+
+        img2 = EncodedStreamObject()
+        img2._data = comp_2
+        img2.update({
+            NameObject("/Type"): NameObject("/XObject"),
+            NameObject("/Subtype"): NameObject("/Image"),
+            NameObject("/Width"): NumberObject(96),
+            NameObject("/Height"): NumberObject(64),
+            NameObject("/BitsPerComponent"): NumberObject(8),
+            NameObject("/ColorSpace"): ArrayObject([NameObject("/ICCBased"), icc_ref]),
+            NameObject("/Filter"): NameObject("/FlateDecode"),
+            NameObject("/Length"): NumberObject(len(comp_2)),
+        })
+        img2_ref = writer._add_object(img2)
+
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/XObject"): DictionaryObject({
+                NameObject("/Im1"): img1_ref,
+                NameObject("/Im2"): img2_ref,
+            })
+        })
+
+        buf = io.BytesIO()
+        stats = pdf_optimize.write_pdf_with_object_streams(writer, buf)
+        self.assertEqual(stats["images_recompressed"], 2)
+        self.assertGreater(stats["image_bytes_saved"], 0)
+
+        buf.seek(0)
+        reader = PdfReader(buf)
+        xobjs = reader.pages[0]["/Resources"]["/XObject"]
+        out_im1 = xobjs["/Im1"].get_object()
+        out_im2 = xobjs["/Im2"].get_object()
+
+        # Image 1 became [/Indexed [/ICCBased ref] 31 <palette>] with bit-identical pixels
+        cs1 = out_im1["/ColorSpace"]
+        self.assertIsInstance(cs1, ArrayObject)
+        self.assertEqual(cs1[0], "/Indexed")
+        self.assertEqual(cs1[1][0], "/ICCBased")
+        self.assertEqual(int(cs1[2]), 31)
+        self.assertEqual(int(out_im1["/Width"]), 240)
+        self.assertEqual(int(out_im1["/Height"]), 160)
+        self.assertEqual(int(out_im1["/BitsPerComponent"]), 8)
+        decoded_pil_1 = out_im1.decode_as_image()
+        self.assertTrue(np.array_equal(np.asarray(decoded_pil_1.convert("RGB")), rgb_indexed_orig))
+
+        # Image 2 stayed 24-bit [/ICCBased ref] with bit-identical pixels
+        cs2 = out_im2["/ColorSpace"]
+        self.assertIsInstance(cs2, ArrayObject)
+        self.assertEqual(cs2[0], "/ICCBased")
+        self.assertEqual(out_im2.get_data(), raw_bytes_2)
+
+    def test_build_pdf_both_cleanup_dist_temp_files(self) -> None:
+        import tempfile
+        from scripts import build_pdf_both
+
+        with tempfile.TemporaryDirectory() as tmpd:
+            dist = Path(tmpd)
+            keep_names = ("omni-lm-tutorial.pdf", "omni-lm-tutorial-en.pdf", ".build-cache-zh.json")
+            temp_names = (
+                "draft-zh.pdf",
+                "draft-en.pdf",
+                "printed-12345.pdf",
+                "printed-en-12345.pdf",
+                "validated-12345.pdf",
+                "validated-en-12345.pdf",
+                "combined.html",
+                "combined_en.html",
+            )
+            for name in (*keep_names, *temp_names):
+                (dist / name).write_bytes(b"stub")
+
+            # Fast mode keeps draft-*.pdf while cleaning printed/validated/combined
+            removed_fast = build_pdf_both.cleanup_dist_temp_files(dist, keep_drafts=True)
+            self.assertEqual(
+                {p.name for p in removed_fast},
+                {
+                    "printed-12345.pdf",
+                    "printed-en-12345.pdf",
+                    "validated-12345.pdf",
+                    "validated-en-12345.pdf",
+                    "combined.html",
+                    "combined_en.html",
+                },
+            )
+            self.assertTrue((dist / "draft-zh.pdf").is_file())
+            self.assertTrue((dist / "draft-en.pdf").is_file())
+
+            # Release mode cleans draft-*.pdf too while preserving final PDFs
+            removed_release = build_pdf_both.cleanup_dist_temp_files(dist, keep_drafts=False)
+            self.assertEqual({p.name for p in removed_release}, {"draft-zh.pdf", "draft-en.pdf"})
+            for keep in keep_names:
+                self.assertTrue((dist / keep).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,11 +4,11 @@
   "chapter": "ch15",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "c2e186e6961bd4197a1e41ce7f40c412d9fc21d94379d6f1863a85dc0b0079d9",
+  "source_script_sha256": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "c2e186e6961bd4197a1e41ce7f40c412d9fc21d94379d6f1863a85dc0b0079d9",
-    "scripts/quant_style.py": "636e33ab807e9e6a33019e7851ff47160f194ee3227d0f5923bb8373f51a3f7b"
+    "scripts/make_quant_part2.py": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
+    "scripts/quant_style.py": "8ba510ba317a51e05777e4b6a3aba308ea5bef043b41abd06f5c5c9e600048c8"
   },
   "metrics": {
     "vrpo_variance_reduction_x": 5.94,

@@ -49,12 +49,14 @@ __all__ = [
     "PALETTE",
     "PANEL_BG",
     "PAPER_BG",
+    "RGB_EXEMPT_QUANT_PREFIXES",
     "SPINE_COLOR",
     "VALID_DIRECTIONS",
     "add_better_corner",
     "add_takeaway_suptitle",
     "audit_figure_typography",
     "configure_quant_rcparams",
+    "figure_has_continuous_raster",
     "finalize_figure",
     "save_figure_png",
     "style_dual_axis",
@@ -866,6 +868,56 @@ def style_dual_axis(
     return ax_left, ax_right
 
 
+# Explicit 24-bit RGB exemptions for continuous spectrogram / heatmap figures
+# (unioned with automatic artist inspection in figure_has_continuous_raster).
+RGB_EXEMPT_QUANT_PREFIXES: frozenset[str] = frozenset({
+    "fig02_",
+    "fig17_",
+    "fig32_",
+    "fig51_",
+    "fig71_",
+})
+
+_CONTINUOUS_RASTER_ARTIST_TYPES: frozenset[str] = frozenset({
+    "AxesImage",
+    "BboxImage",
+    "FigureImage",
+    "NonUniformImage",
+    "PcolorImage",
+    "QuadMesh",
+    "PolyQuadMesh",
+    "TriMesh",
+    "QuadContourSet",
+    "TriContourSet",
+})
+
+
+def figure_has_continuous_raster(
+    fig: plt.Figure,
+    filename: str | Path | None = None,
+) -> bool:
+    """Return ``True`` if ``fig`` should stay 24-bit ``RGB`` rather than 256-color ``P``.
+
+    Exempts any figure matching ``RGB_EXEMPT_QUANT_PREFIXES`` (``fig02``, ``fig17``,
+    ``fig32``, ``fig51``, ``fig71``) as well as any figure containing ``imshow``,
+    ``pcolormesh``, ``contourf``, ``tripcolor``, or ``colorbar`` artists so smooth
+    spectrograms and continuous heatmaps never exhibit palette banding.
+    """
+    if filename is not None:
+        base = Path(filename).name
+        if any(base.startswith(prefix) for prefix in RGB_EXEMPT_QUANT_PREFIXES):
+            return True
+
+    for ax in _iter_all_axes(fig):
+        if _is_colorbar_axes(ax) or len(ax.images) > 0:
+            return True
+        if any(c.__class__.__name__ in _CONTINUOUS_RASTER_ARTIST_TYPES for c in ax.collections):
+            return True
+        if any(ch.__class__.__name__ in _CONTINUOUS_RASTER_ARTIST_TYPES for ch in ax.get_children()):
+            return True
+    return False
+
+
 def save_figure_png(
     fig: plt.Figure,
     path: str | Path,
@@ -875,10 +927,11 @@ def save_figure_png(
     tight: bool = True,
     facecolor: str | None = None,
     close: bool = False,
+    palette_quantize: bool | str = False,
 ) -> Path:
-    """Save a matplotlib figure as compact RGB PNG with guaranteed DPI and exact ``tEXt`` metadata.
+    """Save a matplotlib figure as compact RGB/P PNG with guaranteed DPI and exact ``tEXt`` metadata.
 
-    Guarantees three properties required by ``scripts/portable_figure_report_checks.py``,
+    Guarantees properties required by ``scripts/portable_figure_report_checks.py``,
     ``scripts/make_figures_en.py``, and the PDF size budget:
     1. PNG ``pHYs`` resolution is ALWAYS preserved at ``dpi=(dpi, dpi)`` — even
        after Pillow post-processing (fixing the Part-1 bug where ``img.save``
@@ -890,7 +943,11 @@ def save_figure_png(
        standard entrypoints so ``scripts/make_figures_en.py`` hooks intercept them.
     3. ``RGBA`` renders are converted to compact ``RGB`` (compositing onto the
        opaque paper background if any pixel has ``alpha < 255``, otherwise direct
-       ``.convert("RGB")``) and written with ``optimize=True, compress_level=9``.
+       ``.convert("RGB")``), optionally quantized to an adaptive 256-color palette
+       (``dither=Image.Dither.NONE``) for line/bar/scatter plots when
+       ``palette_quantize="auto"`` or ``True`` (exempting continuous spectrogram
+       and heatmap figures in ``"auto"`` mode), and written with
+       ``optimize=True, compress_level=9``.
 
     Parameters
     ----------
@@ -910,6 +967,12 @@ def save_figure_png(
         Figure background fill color (defaults to ``PAPER_BG``).
     close:
         If ``True``, closes ``fig`` after ``fig.savefig`` finishes.
+    palette_quantize:
+        ``False`` (default) keeps 24-bit ``RGB``; ``True`` forces 256-color
+        adaptive palette quantization (``dither=NONE``); ``"auto"`` enables
+        256-color quantization on line/bar/scatter plots while keeping
+        ``imshow`` / ``pcolormesh`` / ``contourf`` and ``RGB_EXEMPT_QUANT_PREFIXES``
+        figures in 24-bit ``RGB``.
 
     Returns
     -------
@@ -918,6 +981,16 @@ def save_figure_png(
     """
     if dpi <= 0:
         raise ValueError(f"dpi must be positive, got {dpi}")
+
+    dest = Path(path)
+    if isinstance(palette_quantize, bool):
+        should_quantize = palette_quantize
+    elif palette_quantize == "auto":
+        should_quantize = not figure_has_continuous_raster(fig, dest.name)
+    else:
+        raise ValueError(
+            f"palette_quantize must be bool or 'auto', got {palette_quantize!r}"
+        )
 
     pnginfo: PngImagePlugin.PngInfo | None = None
     if metadata is not None:
@@ -930,7 +1003,6 @@ def save_figure_png(
                 )
             pnginfo.add_text(key, value)
 
-    dest = Path(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     effective_fc = PAPER_BG if facecolor is None else facecolor
@@ -968,6 +1040,16 @@ def save_figure_png(
             else:
                 backdrop = Image.new("RGBA", rgba.size, bg_rgba)
                 out_img = Image.alpha_composite(backdrop, rgba).convert("RGB")
+
+        if should_quantize:
+            rgb_img = out_img if out_img.mode == "RGB" else out_img.convert("RGB")
+            quantize_method = getattr(getattr(Image, "Quantize", Image), "MEDIANCUT")
+            dither_none = getattr(getattr(Image, "Dither", Image), "NONE")
+            out_img = rgb_img.quantize(
+                colors=256,
+                method=quantize_method,
+                dither=dither_none,
+            )
 
         pil_save_kwargs: dict[str, Any] = {
             "dpi": (dpi, dpi),

@@ -41,6 +41,44 @@ def run(script: str, argv: list[str], label: str) -> tuple[str, int, float, str]
     return label, proc.returncode, elapsed, out
 
 
+DIST_DIR = ROOT / "dist"
+
+
+def cleanup_dist_temp_files(
+    dist_dir: Path | None = None,
+    *,
+    keep_drafts: bool = False,
+) -> list[Path]:
+    """Remove intermediate HTML and scratch/draft PDF artifacts from ``dist/``.
+
+    Cleans ``printed-*.pdf``, ``validated-*.pdf``, ``combined*.html``, and
+    (unless ``keep_drafts=True`` for explicit ``--fast`` draft builds)
+    ``draft-*.pdf``.
+    """
+    target_dir = DIST_DIR if dist_dir is None else Path(dist_dir)
+    if not target_dir.is_dir():
+        return []
+
+    patterns: list[str] = [
+        "printed-*.pdf",
+        "validated-*.pdf",
+        "combined*.html",
+    ]
+    if not keep_drafts:
+        patterns.insert(0, "draft-*.pdf")
+
+    removed: list[Path] = []
+    seen: set[Path] = set()
+    for pattern in patterns:
+        for candidate in sorted(target_dir.glob(pattern)):
+            if candidate in seen or not candidate.is_file():
+                continue
+            seen.add(candidate)
+            candidate.unlink(missing_ok=True)
+            removed.append(candidate)
+    return removed
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-date", default=None)
@@ -60,12 +98,20 @@ def main(argv: list[str] | None = None) -> int:
         passthrough.append("--skip-if-unchanged")
 
     started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = [
-            pool.submit(run, "build_pdf.py", passthrough, "zh"),
-            pool.submit(run, "build_pdf_en.py", passthrough, "en"),
-        ]
-        results = [f.result() for f in futures]
+    removed: list[Path] = []
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [
+                pool.submit(run, "build_pdf.py", passthrough, "zh"),
+                pool.submit(run, "build_pdf_en.py", passthrough, "en"),
+            ]
+            results = [f.result() for f in futures]
+    finally:
+        removed = cleanup_dist_temp_files(DIST_DIR, keep_drafts=args.fast)
+
+    if removed:
+        names = ", ".join(p.name for p in removed)
+        print(f"[cleanup] removed {len(removed)} temporary dist artifact(s): {names}", flush=True)
 
     total = time.monotonic() - started
     failed = [r[0] for r in results if r[1] != 0]

@@ -211,6 +211,7 @@ def save_with_provenance(
         tight=True,
         facecolor=PAPER_BG,
         close=True,
+        palette_quantize="auto",
     )
 
     _COLLECTED_REPORTS.append({

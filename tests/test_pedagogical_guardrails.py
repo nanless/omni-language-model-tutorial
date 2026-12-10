@@ -2,8 +2,12 @@
 
 Locks in the book-wide quality invariants established across Waves A-E:
 1. Zero orphaned manifest figures across both ZH (`chapters/`) and EN (`chapters_en/`).
-2. All 91 ZH + 91 EN quantitative PNGs are compact opaque RGB at >= 150 DPI,
-   and all 67 ZH + 67 EN concept PNGs use <= 256-color palette mode `P`.
+2. All 91 ZH + 91 EN quantitative PNGs preserve ~160 DPI (`>= 150 DPI`) and strict
+   opacity (no alpha channel or `tRNS` transparency): line/bar/scatter plots allow
+   adaptive 256-color palette mode `P` (`dither=NONE`) or `RGB`, while continuous
+   spectrogram/heatmap plots (`imshow`/`pcolormesh`/`contourf`, including
+   `fig02/05/17/32/34/35/37/41/42/51/71/84`) MUST remain 24-bit opaque `RGB`;
+   all 67 ZH + 67 EN concept PNGs MUST use 256-color palette mode `P`.
 3. Zero >7-column Markdown tables across all 25 ZH and 25 EN chapters.
 4. Zero broken spaces inside Markdown HTTP(S) URLs across all chapters & handbooks.
 5. Zero unidiomatic forbidden Chinese ML calques across ZH chapters & handbooks.
@@ -18,6 +22,7 @@ import io
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -26,6 +31,7 @@ from PIL import Image
 from scripts.manifest_utils import authored_figures, load_manifest
 from scripts.portable_figure_report_checks import CONCEPT_CONTRACTS, QUANT_CONTRACTS
 from scripts.quality_check import mask_fenced_code
+from scripts.quant_style import RGB_EXEMPT_QUANT_PREFIXES
 
 ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS_ZH = ROOT / "chapters"
@@ -87,35 +93,167 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         self.assertEqual(orphan_zh, [], f"Orphaned ZH figures not embedded in chapters/: {orphan_zh}")
         self.assertEqual(orphan_en, [], f"Orphaned EN figures not embedded in chapters_en/: {orphan_en}")
 
+    # Continuous spectrogram / heatmap quantitative figures (explicitly exempted
+    # prefixes in quant_style.RGB_EXEMPT_QUANT_PREFIXES unioned with all imshow /
+    # pcolormesh / contourf quantitative figures) that MUST stay 24-bit opaque RGB.
+    CONTINUOUS_HEATMAP_QUANT_PREFIXES: frozenset[str] = RGB_EXEMPT_QUANT_PREFIXES | frozenset({
+        "fig05_",
+        "fig34_",
+        "fig35_",
+        "fig37_",
+        "fig41_",
+        "fig42_",
+        "fig84_",
+    })
+
+    def _validate_png_color_and_dpi_contract(
+        self,
+        path: Path,
+        *,
+        label: str,
+        kind: str,
+    ) -> str:
+        """Validate PNG color mode, strict opacity, and DPI for ``kind`` in {'quant_plot', 'quant_heatmap', 'concept'}."""
+        with Image.open(path) as img:
+            mode = img.mode
+            # Strict opacity across all textbook PNGs: no alpha channel and no tRNS chunk.
+            self.assertNotIn(
+                mode,
+                {"RGBA", "LA", "PA"},
+                f"{label} must be strictly opaque without alpha channel (got mode={mode})",
+            )
+            self.assertNotIn(
+                "transparency",
+                img.info,
+                f"{label} must be strictly opaque without PNG tRNS transparency metadata",
+            )
+
+            if kind == "concept":
+                self.assertEqual(
+                    mode,
+                    "P",
+                    f"Concept figure {label} must use 256-color palette mode P (got {mode})",
+                )
+                return mode
+
+            dpi = img.info.get("dpi", (0.0, 0.0))
+            min_dpi = min(float(dpi[0]), float(dpi[1]))
+            max_dpi = max(float(dpi[0]), float(dpi[1]))
+            self.assertTrue(
+                150.0 <= min_dpi and max_dpi <= 170.0,
+                f"Quant figure {label} must preserve ~160 DPI metadata (got {dpi})",
+            )
+            if kind == "quant_heatmap":
+                self.assertEqual(
+                    mode,
+                    "RGB",
+                    f"Continuous spectrogram/heatmap figure {label} must remain 24-bit opaque RGB to avoid banding (got {mode})",
+                )
+            elif kind == "quant_plot":
+                self.assertIn(
+                    mode,
+                    {"P", "RGB"},
+                    f"Line/bar/scatter quant figure {label} must be opaque P or RGB (got {mode})",
+                )
+            else:
+                raise ValueError(f"Unknown figure contract kind: {kind!r}")
+            return mode
+
     def test_quant_pngs_opaque_rgb_high_dpi_and_concept_pngs_palette_mode(self) -> None:
+        """Enforce figure PNG color-mode, 160-DPI, and opacity rules (plus reverse violation checks).
+
+        Contract:
+        - Line/bar/scatter quantitative figures: opaque `P` (adaptive 256-color, `dither=NONE`)
+          or `RGB`, preserving ~160 DPI (`150 <= dpi <= 170`) and zero alpha/`tRNS` transparency.
+        - Continuous spectrogram/heatmap quantitative figures (`imshow`/`pcolormesh`/`contourf`,
+          including `fig02/05/17/32/34/35/37/41/42/51/71/84`): MUST stay 24-bit opaque `RGB`
+          at ~160 DPI so colormaps never band.
+        - Concept diagrams: MUST use opaque 256-color palette mode `P`.
+        """
         self.assertEqual(len(QUANT_CONTRACTS), 91)
         self.assertEqual(len(CONCEPT_CONTRACTS), 67)
+        for required_prefix in ("fig02_", "fig17_", "fig32_", "fig51_", "fig71_"):
+            self.assertIn(required_prefix, self.CONTINUOUS_HEATMAP_QUANT_PREFIXES)
+
+        heatmap_prefixes = tuple(sorted(self.CONTINUOUS_HEATMAP_QUANT_PREFIXES))
+        heatmap_count = 0
+        quant_palette_count = 0
 
         for contract in QUANT_CONTRACTS:
+            is_heatmap = contract.filename.startswith(heatmap_prefixes)
+            if is_heatmap:
+                heatmap_count += 1
+            kind = "quant_heatmap" if is_heatmap else "quant_plot"
+            modes_by_edition: dict[str, str] = {}
             for folder in ("figures", "figures_en"):
                 path = ROOT / folder / contract.filename
-                with Image.open(path) as img:
-                    dpi = img.info.get("dpi", (0.0, 0.0))
-                    self.assertEqual(
-                        img.mode,
-                        "RGB",
-                        f"Quant figure {folder}/{contract.filename} must be opaque RGB (got {img.mode})",
-                    )
-                    self.assertGreaterEqual(
-                        min(float(dpi[0]), float(dpi[1])),
-                        150.0,
-                        f"Quant figure {folder}/{contract.filename} DPI too low: {dpi}",
-                    )
+                modes_by_edition[folder] = self._validate_png_color_and_dpi_contract(
+                    path,
+                    label=f"{folder}/{contract.filename}",
+                    kind=kind,
+                )
+            self.assertEqual(
+                modes_by_edition["figures"],
+                modes_by_edition["figures_en"],
+                f"ZH/EN color mode mismatch on {contract.filename}: {modes_by_edition}",
+            )
+            if not is_heatmap and modes_by_edition["figures"] == "P":
+                quant_palette_count += 1
+
+        self.assertGreaterEqual(
+            heatmap_count,
+            12,
+            f"Expected >=12 exempted 24-bit RGB continuous heatmap figures, got {heatmap_count}",
+        )
+        self.assertGreaterEqual(
+            quant_palette_count,
+            75,
+            f"Expected >=75 line/bar/scatter quant figures in 256-color P mode for PDF budget, got {quant_palette_count}",
+        )
 
         for contract in CONCEPT_CONTRACTS:
             for folder in ("figures", "figures_en"):
                 path = ROOT / folder / contract.filename
-                with Image.open(path) as img:
-                    self.assertEqual(
-                        img.mode,
-                        "P",
-                        f"Concept figure {folder}/{contract.filename} must use 256-color palette mode P (got {img.mode})",
-                    )
+                self._validate_png_color_and_dpi_contract(
+                    path,
+                    label=f"{folder}/{contract.filename}",
+                    kind="concept",
+                )
+
+        # Reverse / negative assertions: verify every violation class is caught immediately.
+        with tempfile.TemporaryDirectory() as tmpd:
+            tmp = Path(tmpd)
+
+            # Violation 1: Continuous spectrogram/heatmap quantized to palette mode P -> must fail.
+            bad_heatmap_p = tmp / "fig02_bad_palette.png"
+            Image.new("RGB", (16, 16), (30, 80, 140)).quantize(colors=16).save(bad_heatmap_p, dpi=(160, 160))
+            with self.assertRaises(AssertionError):
+                self._validate_png_color_and_dpi_contract(bad_heatmap_p, label="fig02_bad", kind="quant_heatmap")
+
+            # Violation 2: Quant plot saved as RGBA or P-with-tRNS transparency -> must fail.
+            bad_rgba = tmp / "fig01_bad_rgba.png"
+            Image.new("RGBA", (16, 16), (255, 255, 255, 200)).save(bad_rgba, dpi=(160, 160))
+            with self.assertRaises(AssertionError):
+                self._validate_png_color_and_dpi_contract(bad_rgba, label="fig01_rgba", kind="quant_plot")
+
+            bad_trns_p = tmp / "fig01_bad_trns.png"
+            pal_img = Image.new("P", (16, 16), 0)
+            pal_img.putpalette([255, 255, 255] * 256)
+            pal_img.save(bad_trns_p, dpi=(160, 160), transparency=0)
+            with self.assertRaises(AssertionError):
+                self._validate_png_color_and_dpi_contract(bad_trns_p, label="fig01_trns", kind="quant_plot")
+
+            # Violation 3: Quant plot missing 160 DPI metadata (e.g. 72 DPI or dropped pHYs) -> must fail.
+            bad_low_dpi = tmp / "fig01_bad_dpi.png"
+            Image.new("RGB", (16, 16), (255, 255, 255)).quantize(colors=8).save(bad_low_dpi, dpi=(72, 72))
+            with self.assertRaises(AssertionError):
+                self._validate_png_color_and_dpi_contract(bad_low_dpi, label="fig01_dpi", kind="quant_plot")
+
+            # Violation 4: Concept figure saved as 24-bit RGB instead of 256-color P -> must fail.
+            bad_concept_rgb = tmp / "fig88_bad_rgb.png"
+            Image.new("RGB", (16, 16), (250, 248, 243)).save(bad_concept_rgb, dpi=(160, 160))
+            with self.assertRaises(AssertionError):
+                self._validate_png_color_and_dpi_contract(bad_concept_rgb, label="fig88_rgb", kind="concept")
 
     def test_zero_overly_wide_tables_across_all_50_chapters(self) -> None:
         wide_hits: list[tuple[str, int]] = []

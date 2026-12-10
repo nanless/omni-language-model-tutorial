@@ -538,6 +538,70 @@ class TestSaveFigurePng(unittest.TestCase):
                 # Top-left corner pixel should be composited onto PAPER_BG (#FFFFFF)
                 self.assertEqual(img.getpixel((0, 0)), (255, 255, 255))
 
+    def test_auto_palette_quantization_and_continuous_raster_exemptions(self) -> None:
+        provenance = {
+            "FigureFilename": "fig10_line.png",
+            "SourceScript": "scripts/make_quant_part1.py",
+            "SourceScriptDigest": "0123456789abcdef",
+            "SourceScriptSHA256": "a" * 64,
+            "GeneratorInputs": json.dumps({"scripts/make_quant_part1.py": "a" * 64}, sort_keys=True),
+            "NumericalReport": "codes/chapters/ch01/reports/figure10_line.json",
+            "NumericalReportDigest": "b" * 64,
+        }
+        standard_keys = {"dpi", "gamma", "transparency", "icc_profile", "chromaticity", "aspect", "srgb", "interlace"}
+
+        with tempfile.TemporaryDirectory() as tmpd:
+            # 1. Line/bar/scatter figure with palette_quantize="auto" -> 8-bit "P" (<=256 colors, dither=NONE)
+            fig_line, ax_line = plt.subplots(figsize=(6.4, 3.6))
+            xs = np.linspace(0.0, 4.0, 50)
+            ax_line.plot(xs, np.sin(xs), color=qs.PALETTE["blue"], lw=2.0, label="sin")
+            ax_line.scatter(xs[::5], np.cos(xs[::5]), color=qs.PALETTE["rust"], s=24, label="cos")
+            ax_line.legend()
+            qs.add_takeaway_suptitle(fig_line, "Line and scatter plot quantizes cleanly to 256-color palette")
+            qs.finalize_figure(fig_line)
+            self.assertFalse(qs.figure_has_continuous_raster(fig_line, "fig10_line.png"))
+
+            p_rgb = Path(tmpd) / "fig10_rgb.png"
+            qs.save_figure_png(fig_line, p_rgb, dpi=160, metadata=provenance, palette_quantize=False)
+            p_pal = Path(tmpd) / "fig10_line.png"
+            qs.save_figure_png(fig_line, p_pal, dpi=160, metadata=provenance, close=True, palette_quantize="auto")
+
+            with Image.open(p_pal) as img:
+                self.assertEqual(img.mode, "P")
+                dpi_x, dpi_y = img.info["dpi"]
+                self.assertAlmostEqual(dpi_x, 160.0, delta=0.1)
+                self.assertAlmostEqual(dpi_y, 160.0, delta=0.1)
+                text_chunks = {k: v for k, v in img.info.items() if k not in standard_keys}
+                self.assertEqual(text_chunks, provenance)
+                self.assertNotIn("Software", img.info)
+                rgb_arr = np.asarray(img.convert("RGB"))
+                # dither=NONE keeps flat corner margin pixels uniform (zero Floyd-Steinberg speckle)
+                self.assertEqual(int(np.unique(rgb_arr[:4, :4].reshape(-1, 3), axis=0).shape[0]), 1)
+            self.assertLess(p_pal.stat().st_size, p_rgb.stat().st_size)
+
+            # 2. Continuous imshow / pcolormesh figure -> exempted as 24-bit "RGB"
+            fig_hm, ax_hm = plt.subplots(figsize=(5.4, 3.6))
+            grid = np.outer(np.linspace(0.0, 1.0, 64), np.linspace(0.0, 1.0, 64))
+            im = ax_hm.imshow(grid, cmap="magma")
+            fig_hm.colorbar(im, ax=ax_hm)
+            qs.finalize_figure(fig_hm)
+            self.assertTrue(qs.figure_has_continuous_raster(fig_hm, "fig99_heatmap.png"))
+
+            p_hm = Path(tmpd) / "fig99_heatmap.png"
+            qs.save_figure_png(fig_hm, p_hm, dpi=160, metadata=provenance, close=True, palette_quantize="auto")
+            with Image.open(p_hm) as img_hm:
+                self.assertEqual(img_hm.mode, "RGB")
+
+            # 3. Explicit exempted prefixes (fig02/17/32/51/71) stay 24-bit "RGB" even on line plots
+            for prefix in ("fig02_", "fig17_", "fig32_", "fig51_", "fig71_"):
+                fig_ex, ax_ex = plt.subplots(figsize=(4.2, 2.8))
+                ax_ex.plot([0, 1, 2], [0, 1, 0], color=qs.PALETTE["teal"])
+                self.assertTrue(qs.figure_has_continuous_raster(fig_ex, f"{prefix}exempt.png"))
+                p_ex = Path(tmpd) / f"{prefix}exempt.png"
+                qs.save_figure_png(fig_ex, p_ex, dpi=160, close=True, palette_quantize="auto")
+                with Image.open(p_ex) as img_ex:
+                    self.assertEqual(img_ex.mode, "RGB")
+
     def test_invalid_metadata_or_dpi_raises(self) -> None:
         fig, ax = plt.subplots()
         ax.plot([0, 1], [0, 1])
@@ -545,6 +609,8 @@ class TestSaveFigurePng(unittest.TestCase):
             out = Path(tmpd) / "bad.png"
             with self.assertRaises(ValueError):
                 qs.save_figure_png(fig, out, dpi=0)
+            with self.assertRaises(ValueError):
+                qs.save_figure_png(fig, out, dpi=160, palette_quantize="bogus")
             with self.assertRaises(TypeError):
                 qs.save_figure_png(fig, out, dpi=160, metadata={"bad": 123})  # type: ignore[dict-item]
 
