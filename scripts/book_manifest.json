@@ -665,14 +665,14 @@
     },
     {
       "id": "fig26",
-      "file": "figures/fig26_ch05_rnnt_streaming_latency.png",
+      "file": "figures/fig26_ch05_open_asr_frontier.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "05_asr-translation-speaker.md",
       "authored": true
     },
     {
       "id": "fig27",
-      "file": "figures/fig27_ch05_open_asr_frontier.png",
+      "file": "figures/fig27_ch05_rnnt_streaming_latency.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "05_asr-translation-speaker.md",
       "authored": true

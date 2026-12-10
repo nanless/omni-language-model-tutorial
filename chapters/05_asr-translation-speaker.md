@@ -20,8 +20,8 @@
 
 | 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
 |---|---|---|---|
-| CTC 前向格点、RNN-T、TDT 跨帧跳跃与 LLM-ASR 范式（[§5.1](#sec-5-1)） | 式 (5-1) ～ 式 (5-9) | 图 144、图 25、图 104、图 27 | [`E05-01`](#e05-01) ～ [`E05-05`](#e05-05) |
-| 流式块编码、热词偏置、幻觉门禁与中英混说语码转换（[§5.2](#sec-5-2)） | 式 (5-10) ～ 式 (5-17) | 图 26、图 28、图 105、图 80b | [`E05-06`](#e05-06) ～ [`E05-11`](#e05-11)、[`E05-19`](#e05-19)、[`E05-20`](#e05-20) |
+| CTC 前向格点、RNN-T、TDT 跨帧跳跃与 LLM-ASR 范式（[§5.1](#sec-5-1)） | 式 (5-1) ～ 式 (5-9) | 图 144、图 25、图 104、图 26 | [`E05-01`](#e05-01) ～ [`E05-05`](#e05-05) |
+| 流式块编码、热词偏置、幻觉门禁与中英混说语码转换（[§5.2](#sec-5-2)） | 式 (5-10) ～ 式 (5-17) | 图 27、图 28、图 105、图 80b | [`E05-06`](#e05-06) ～ [`E05-11`](#e05-11)、[`E05-19`](#e05-19)、[`E05-20`](#e05-20) |
 | 同声传译读写策略（Wait-$k$/AlignAtt）与等时视频配音（[§5.3](#sec-5-3)） | 式 (5-18) ～ 式 (5-20) | 图 29 | [`E05-12`](#e05-12) ～ [`E05-14`](#e05-14) |
 | 声纹大间隔度量、说话人日志 DER 与重叠语音 PIT/SOT（[§5.4](#sec-5-4)） | 式 (5-21) ～ 式 (5-25) | 图 106 | [`E05-15`](#e05-15) ～ [`E05-18`](#e05-18) |
 
@@ -233,7 +233,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 ### 5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）
 
-在选型之前，先确立一条核心认知：**不存在“一个模型通吃所有 ASR 场景”**。2026 年 12 月 Open ASR Leaderboard 存在两套不可跨口径混比的评测协议：传统 **Legacy 8-Set**（含 LibriSpeech，对应图 27 与 `E05-05`）以及 **2026 9-Set（v1.18.0）**——后者退役 LibriSpeech 并引入强噪远场 **URGENT24** 与 2 个私有集，常令同一模型 WER 抬高 $+0.5\sim 1.8$ 个百分点（如 `Qwen3-ASR-1.7B` 由 `5.59%` 升至 `6.15%`）。完整多榜单拆解归口 [手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
+在选型之前，先确立一条核心认知：**不存在“一个模型通吃所有 ASR 场景”**。2026 年 12 月 Open ASR Leaderboard 存在两套不可跨口径混比的评测协议：传统 **Legacy 8-Set**（含 LibriSpeech，对应图 26 与 `E05-05`）以及 **2026 9-Set（v1.18.0）**——后者退役 LibriSpeech 并引入强噪远场 **URGENT24** 与 2 个私有集，常令同一模型 WER 抬高 $+0.5\sim 1.8$ 个百分点（如 `Qwen3-ASR-1.7B` 由 `5.59%` 升至 `6.15%`）。完整多榜单拆解归口 [手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
 
 下表按“每模型只报 1 项同口径主 WER + 主力 RTFx + 简短商用许可”原则，浓缩四大架构路线的帕累托锚点：
 
@@ -256,9 +256,9 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 - **端侧低延迟与小时级会议**：**Moonshine v1/v2**（`2410.15608` / `2602.12241`，MIT，RoPE 变长免补零 + 遍历流式）、**X-ASR Zipformer**（纯 CPU `sherpa-onnx` 支持 `160～1920 ms` 动态切块）、**Voxtral / Voxtral Realtime**（`2507.13264` / `2602.11298`，Apache-2.0，40 分钟上下文与亚秒延迟流）以及 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 单次小时级长会议，详见第 16 章）。
 - **商业云端锚点**：**ElevenLabs Scribe v3**（90+ 语种，含临床专版 `Live Medical`，见第 19 章）与 **Google Chirp 3**（多语转写与日志）。
 
-![图27 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比](../figures/fig27_ch05_open_asr_frontier.png)
+![图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比](../figures/fig26_ch05_open_asr_frontier.png)
 
-**三步读懂图 27**（严格同口径对应 `E05-05`）：
+**三步读懂图 26**（严格同口径对应 `E05-05`）：
 
 1. **先看左栏 `(a)` Open ASR Legacy 8-Set 精度排名**：条越短越准（`← WER 越低越准`）。`Qwen3-ASR-1.7B`（`5.59%`）领跑，`Canary-Qwen-2.5B`（`5.63%`）、`Granite-Speech-3.3-8B`（`5.85%`）、`Parakeet-TDT-0.6B v2`（`6.05%`）与 `Phi-4-Multimodal`（`6.14%`）构成第一梯队，整体领先经典 `Whisper-large-v3`（`7.44%`）近 $2$ 个百分点。
 2. **再看右栏 `(b)` 对数刻度帕累托前沿**：注意纵轴反转向上更准、横轴 $\mathrm{RTFx}$ 取对数向右更快（`↗ 右上更优`）。`Granite-Speech-3.3-8B` 虽然精度不俗（`5.85%`），却落在最左侧 `31×` 位置；绿色虚线前沿由 `Canary-Qwen-2.5B`（`418×`）与 `Parakeet-TDT v2`（`3,386×`，较 Whisper-v3 快 **$23.27\times$**）联手定义，直观呈现轻量 TDT 相对 8B 大模型逾百倍的吞吐代差。
@@ -305,9 +305,9 @@ $$\mathrm{End}(s_{\mathrm{trail}}, h_{\mathrm{sp}}, d_{\mathrm{utt}}) =
 | 说完短句后停顿 | 是 | $0.50\ \mathrm{s}$ | $2.60\ \mathrm{s}$ | **触发规则二**：低延迟提交 `[final]` |
 | 连续 12 秒长独白 | 是 | $0.05\ \mathrm{s}$ | $12.10\ \mathrm{s}$ | **触发规则三**：强制落盘防缓存溢出 |
 
-![图26 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比](../figures/fig26_ch05_rnnt_streaming_latency.png)
+![图27 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比](../figures/fig27_ch05_rnnt_streaming_latency.png)
 
-**三步读懂图 26**：
+**三步读懂图 27**：
 
 1. **先看左栏 `(a)` 分块前瞻与错误率权衡**：在统一多块训练的 `X-ASR-zh-en`（160M Zipformer）上，灰绿阴影标出 `160～480 ms` 低延迟交互区。当分块窗口从 `160 ms` 放宽至 `Offline`，洁净 `LibriSpeech clean`（绿线）从 `3.49%` 缓降至 `2.56%`，而复杂会议 `WenetSpeech meeting`（砖红线）从 `10.47%` 大幅降至 `7.06%`，可见远场噪声更依赖右上下文。
 2. **再看右栏 `(b)` RNN-T vs. TDT 解码步数随音频时长增长**：以 `25 Hz` 帧率加 `3.5 tok/s` 计，标准 RNN-T（砖红实线）在 30 秒语音上需超过 `850` 次 Joiner 评估；开启 TDT 跳帧后，$d_{\max}=2$（蓝虚线）近乎腰斩，$d_{\max}=4$（`Parakeet-TDT` 型，绿点划线）跳过冗余静音与稳态帧，**把 Joiner 解码步数直接砍掉约 `59%`**。
@@ -861,7 +861,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details>
 <summary>💡 提示</summary>
 
-- **破题直觉**：帕累托支配指“存在另一款模型同时做到 WER 更低（或相等）且 RTFx 更高（或相等），且至少一项严格占优”。画在图 27(b) 里就是右上边界上的点。
+- **破题直觉**：帕累托支配指“存在另一款模型同时做到 WER 更低（或相等）且 RTFx 更高（或相等），且至少一项严格占优”。画在图 26(b) 里就是右上边界上的点。
 - **常见误区**：`Granite-Speech-3.3-8B`（5.85%, 31×）虽比 Parakeet 更准，但被 `Canary-Qwen-2.5B`（5.63%, 418.28×）在精度和速度两项上**同时支配**，因此不在前沿上！
 
 </details>

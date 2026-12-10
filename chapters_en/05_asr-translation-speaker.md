@@ -235,7 +235,7 @@ Beyond 30-second windows, however, AED and LLM-ASR still face boundary word slic
 
 ### 5.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split & Anchors)
 
-Start with one core engineering principle: **no single ASR model dominates every operating point**. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: **Legacy 8-Set** (including LibriSpeech, matching Figure 27 and `E05-05`) and **2026 9-Set (`v1.18.0`)**—which retires LibriSpeech and adds noisy far-field **URGENT24** plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., `Qwen3-ASR-1.7B` moves from `5.59%` to `6.15%`). Full multi-suite tables live in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
+Start with one core engineering principle: **no single ASR model dominates every operating point**. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: **Legacy 8-Set** (including LibriSpeech, matching Figure 26 and `E05-05`) and **2026 9-Set (`v1.18.0`)**—which retires LibriSpeech and adds noisy far-field **URGENT24** plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., `Qwen3-ASR-1.7B` moves from `5.59%` to `6.15%`). Full multi-suite tables live in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
 
 Following a strict one-headline-metric rule (matched-protocol WER + primary $\mathrm{RTFx}$ + commercial license), the table below distills Pareto anchors across all four paradigms:
 
@@ -258,9 +258,9 @@ Rather than memorizing dozens of checkpoints, beginners can organize the broader
 - **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, MIT, RoPE variable-length + ergodic streaming), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings; see Chapter 16).
 - **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 19) and **Google Chirp 3** (multilingual transcription and diarization).
 
-![Figure 27: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier](../figures_en/fig27_ch05_open_asr_frontier.png)
+![Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier](../figures_en/fig26_ch05_open_asr_frontier.png)
 
-**Three-Step Guide to Figure 27** (matched protocol with `E05-05`):
+**Three-Step Guide to Figure 26** (matched protocol with `E05-05`):
 
 1. **Read panel `(a)` Open ASR Legacy 8-Set accuracy rank**: Shorter bars are better (`← Lower WER is better`). `Qwen3-ASR-1.7B` (`5.59%`) leads, closely followed by `Canary-Qwen-2.5B` (`5.63%`), `Granite-Speech-3.3-8B` (`5.85%`), `Parakeet-TDT-0.6B v2` (`6.05%`), and `Phi-4-Multimodal` (`6.14%`)—all nearly $2$ percentage points ahead of `Whisper-large-v3` (`7.44%`).
 2. **Trace panel `(b)` log-scale Pareto frontier**: Note the inverted y-axis (higher is better) and log-scale $\mathrm{RTFx}$ x-axis (`↗ Upper-right`). `Granite-Speech-3.3-8B` sits far left at `31×` despite strong accuracy (`5.85%`); the green dashed Pareto frontier joins `Canary-Qwen-2.5B` (`418×`) and `Parakeet-TDT v2` (`3,386×`, **$23.27\times$** faster than Whisper-v3), exposing an over $100\times$ throughput gap between lightweight TDT and 8B LLM decoders.
@@ -307,9 +307,9 @@ Using typical conversational thresholds $D_{\mathrm{ep},1} = 1.8\ \mathrm{s}$, $
 | Pause after short utterance | Yes | $0.50\ \mathrm{s}$ | $2.60\ \mathrm{s}$ | **Triggers Rule 2**: commits `[final]` with low latency |
 | Continuous 12 s monologue | Yes | $0.05\ \mathrm{s}$ | $12.10\ \mathrm{s}$ | **Triggers Rule 3**: flushes buffer before overflow |
 
-![Figure 26: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts](../figures_en/fig26_ch05_rnnt_streaming_latency.png)
+![Figure 27: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts](../figures_en/fig27_ch05_rnnt_streaming_latency.png)
 
-**Three-Step Guide to Figure 26**:
+**Three-Step Guide to Figure 27**:
 
 1. **Inspect panel `(a)` chunk lookahead vs. error rate**: On multi-chunk `X-ASR-zh-en` (160M Zipformer), the shaded region marks the `160–480 ms` low-latency live zone. Widening lookahead from `160 ms` to `Offline` gently improves clean `LibriSpeech clean` (green, `3.49% → 2.56%`) but cuts reverberant `WenetSpeech meeting` (rust, `10.47% → 7.06%`) dramatically—showing far-field noise relies heavily on right context.
 2. **Compare panel `(b)` RNN-T vs. TDT decoder evaluations**: At `25 Hz` encoder rate plus `3.5 tok/s`, standard RNN-T (solid rust) exceeds `850` Joiner evaluations on a 30-second clip. TDT frame-skipping nearly halves steps at $d_{\max}=2$ (dashed blue), and $d_{\max}=4$ (`Parakeet-TDT` style, green dash-dot) **cuts Joiner steps by `≈ 59%`** by jumping across silence and steady vowels.
@@ -863,7 +863,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 <details>
 <summary>💡 Hint</summary>
 
-- **Intuition**: Model A Pareto-dominates model B when A achieves both lower-or-equal WER and higher-or-equal $\mathrm{RTFx}$ with at least one strict advantage—visually, the upper-right boundary of Figure 27(b).
+- **Intuition**: Model A Pareto-dominates model B when A achieves both lower-or-equal WER and higher-or-equal $\mathrm{RTFx}$ with at least one strict advantage—visually, the upper-right boundary of Figure 26(b).
 - **Common Pitfall**: `Granite-Speech-3.3-8B` (`5.85%`, `31×`) is more accurate than Parakeet v2, yet `Canary-Qwen-2.5B` (`5.63%`, `418.28×`) beats it on **both** accuracy and speed, removing Granite from the frontier.
 
 </details>

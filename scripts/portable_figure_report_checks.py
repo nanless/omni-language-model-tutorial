@@ -180,8 +180,8 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(23, 'fig23_ch04_moe_active_params.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure23_ch04_moe_active_params.json', None, PART1_INPUTS),
     FigureContract(24, 'fig24_ch04_omni_model_landscape.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure24_ch04_omni_model_landscape.json', None, PART1_INPUTS),
     FigureContract(25, 'fig25_ch05_ctc_vs_aed_wer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure25_ch05_ctc_vs_aed_wer.json', None, PART1_INPUTS),
-    FigureContract(26, 'fig26_ch05_rnnt_streaming_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure26_ch05_rnnt_streaming_latency.json', None, PART1_INPUTS),
-    FigureContract(27, 'fig27_ch05_open_asr_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure27_ch05_open_asr_frontier.json', None, PART1_INPUTS),
+    FigureContract(27, 'fig27_ch05_rnnt_streaming_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json', None, PART1_INPUTS),
+    FigureContract(26, 'fig26_ch05_open_asr_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json', None, PART1_INPUTS),
     FigureContract(28, 'fig28_ch05_post_asr_stabilizer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure28_ch05_post_asr_stabilizer.json', 2026, PART1_INPUTS),
     FigureContract(29, 'fig29_ch05_s2st_waitk_lagging.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure29_ch05_s2st_waitk_lagging.json', None, PART1_INPUTS),
     FigureContract(30, 'fig30_ch06_ar_tts_entropy_loop.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure30_ch06_ar_tts_entropy_loop.json', 2026, PART1_INPUTS),
@@ -692,17 +692,17 @@ def _oracle_fig22(m: dict[str, Any], _root: Path) -> None:
     )
 
 
-def _oracle_fig26(m: dict[str, Any], _root: Path) -> None:
+def _oracle_fig27(m: dict[str, Any], _root: Path) -> None:
     rows = m["x_asr_chunk_eval"]
-    _require(len(rows) == 5, "fig26: expected 5 chunk sizes")
+    _require(len(rows) == 5, "fig27: expected 5 chunk sizes")
     for metric_key in ("ls_clean_wer", "ls_other_wer", "ws_net_cer", "ws_meeting_cer"):
         vals = [r[metric_key] for r in rows]
-        _require(all(a > b for a, b in zip(vals, vals[1:])), f"fig26/{metric_key}: not monotonically improving")
+        _require(all(a > b for a, b in zip(vals, vals[1:])), f"fig27/{metric_key}: not monotonically improving")
     js = m["joiner_steps_at_30s"]
     _close(
         js["tdt_d4_reduction_pct"],
         100.0 * (1.0 - js["tdt_d4"] / js["rnnt"]),
-        "fig26/tdt_d4_reduction_pct",
+        "fig27/tdt_d4_reduction_pct",
         rtol=1e-5,
         atol=1e-5,
     )
@@ -1247,7 +1247,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     18: _oracle_fig18,
     20: _oracle_fig20,
     22: _oracle_fig22,
-    26: _oracle_fig26,
+    27: _oracle_fig27,
     31: _oracle_fig31,
     37: _oracle_fig37,
     40: _oracle_fig40,
@@ -2112,6 +2112,11 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/silence_hallucination_prob_pct/at_25s/vad_gated_llm
     """,
     26: """
+        f:/open_asr_ranking/*/macro_wer_pct
+        f:/rtfx_pareto/*/macro_wer_pct
+        f:/rtfx_pareto/*/rtfx
+    """,
+    27: """
         f:/joiner_steps_at_30s/rnnt
         f:/joiner_steps_at_30s/tdt_d2
         f:/joiner_steps_at_30s/tdt_d4
@@ -2120,11 +2125,6 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/x_asr_chunk_eval/*/ls_other_wer
         f:/x_asr_chunk_eval/*/ws_meeting_cer
         f:/x_asr_chunk_eval/*/ws_net_cer
-    """,
-    27: """
-        f:/open_asr_ranking/*/macro_wer_pct
-        f:/rtfx_pareto/*/macro_wer_pct
-        f:/rtfx_pareto/*/rtfx
     """,
     28: """
         f:/accuracy_calibrated/*

@@ -2496,7 +2496,7 @@ def make_fig25_ch05_ctc_vs_aed_wer() -> Path:
     return save_with_provenance(fig, FIG_DIR / "fig25_ch05_ctc_vs_aed_wer.png", metrics)
 
 
-def make_fig26_ch05_rnnt_streaming_latency() -> Path:
+def make_fig27_ch05_rnnt_streaming_latency() -> Path:
     """Verified X-ASR-zh-en unified Zipformer chunk-size latency vs WER/CER curve + TDT step reduction."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.30, top=0.81)
@@ -2567,10 +2567,10 @@ def make_fig26_ch05_rnnt_streaming_latency() -> Path:
             "tdt_d4_reduction_pct": float(reduction_pct),
         },
     }
-    return save_with_provenance(fig, FIG_DIR / "fig26_ch05_rnnt_streaming_latency.png", metrics)
+    return save_with_provenance(fig, FIG_DIR / "fig27_ch05_rnnt_streaming_latency.png", metrics)
 
 
-def make_fig27_ch05_open_asr_frontier() -> Path:
+def make_fig26_ch05_open_asr_frontier() -> Path:
     """Verified Hugging Face Open ASR Leaderboard Legacy 8-Set macro-avg WER & RTFx Pareto."""
     fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.25))
     fig.subplots_adjust(wspace=0.32, top=0.81, bottom=0.14)
@@ -2639,7 +2639,7 @@ def make_fig27_ch05_open_asr_frontier() -> Path:
         "open_asr_ranking": [{"model": e[0], "macro_wer_pct": e[1]} for e in entries],
         "rtfx_pareto": [{"model": p[0], "rtfx": p[1], "macro_wer_pct": p[2]} for p in pareto_pts],
     }
-    return save_with_provenance(fig, FIG_DIR / "fig27_ch05_open_asr_frontier.png", metrics)
+    return save_with_provenance(fig, FIG_DIR / "fig26_ch05_open_asr_frontier.png", metrics)
 
 
 def make_fig28_ch05_post_asr_stabilizer() -> Path:
@@ -4187,8 +4187,8 @@ GENERATORS = [
     make_fig23_ch04_moe_active_params,
     make_fig24_ch04_omni_model_landscape,
     make_fig25_ch05_ctc_vs_aed_wer,
-    make_fig26_ch05_rnnt_streaming_latency,
-    make_fig27_ch05_open_asr_frontier,
+    make_fig27_ch05_rnnt_streaming_latency,
+    make_fig26_ch05_open_asr_frontier,
     make_fig28_ch05_post_asr_stabilizer,
     make_fig29_ch05_s2st_waitk_lagging,
     make_fig30_ch06_ar_tts_entropy_loop,
