@@ -3739,7 +3739,7 @@ def make_fig39_ch07_mech_interp_probing_sae() -> Path:
 # Chapter 8: fig40 .. fig44
 # ---------------------------------------------------------------------------
 
-def make_fig40_ch08_otcfm_vs_curved_dit() -> Path:
+def make_fig41_ch08_otcfm_vs_curved_dit() -> Path:
     """2D phase portrait of OT-CFM straight trajectories vs Curved Diffusion + REPA DiT convergence."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.30, top=0.81)
@@ -3819,10 +3819,10 @@ def make_fig40_ch08_otcfm_vs_curved_dit() -> Path:
         "ksteps_to_fad_2p5_repa": step_repa_2p5,
         "repa_speedup_x": speedup_repa,
     }
-    return save_with_provenance(fig, FIG_DIR / "fig40_ch08_otcfm_vs_curved_dit.png", metrics)
+    return save_with_provenance(fig, FIG_DIR / "fig41_ch08_otcfm_vs_curved_dit.png", metrics)
 
 
-def make_fig41_ch08_dual_cfg_pareto() -> Path:
+def make_fig40_ch08_dual_cfg_pareto() -> Path:
     """Decomposed Dual-CFG (w_v, w_t) Pareto surface & orthogonal velocity vector geometry."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.95))
     fig.subplots_adjust(wspace=0.34, top=0.81)
@@ -3916,7 +3916,7 @@ def make_fig41_ch08_dual_cfg_pareto() -> Path:
         "v_single": v_single.tolist(),
         "v_dual": v_dual.tolist(),
     }
-    return save_with_provenance(fig, FIG_DIR / "fig41_ch08_dual_cfg_pareto.png", metrics)
+    return save_with_provenance(fig, FIG_DIR / "fig40_ch08_dual_cfg_pareto.png", metrics)
 
 
 def make_fig42_ch08_music_longform_drift() -> Path:
@@ -4201,8 +4201,8 @@ GENERATORS = [
     make_fig37_ch07_ser_prosody_confusion,
     make_fig38_ch07_audio_cot_inverted_scaling,
     make_fig39_ch07_mech_interp_probing_sae,
-    make_fig40_ch08_otcfm_vs_curved_dit,
-    make_fig41_ch08_dual_cfg_pareto,
+    make_fig41_ch08_otcfm_vs_curved_dit,
+    make_fig40_ch08_dual_cfg_pareto,
     make_fig42_ch08_music_longform_drift,
     make_fig43_ch08_av_sync_offset_curve,
     make_fig44_ch08_sam_audio_stem_snr,

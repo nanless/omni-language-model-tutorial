@@ -105,7 +105,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         "fig34_",
         "fig35_",
         "fig37_",
-        "fig41_",
+        "fig40_",
         "fig42_",
         "fig84_",
     })

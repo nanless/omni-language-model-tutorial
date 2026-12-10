@@ -180,8 +180,8 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(23, 'fig23_ch04_moe_active_params.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure23_ch04_moe_active_params.json', None, PART1_INPUTS),
     FigureContract(24, 'fig24_ch04_omni_model_landscape.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure24_ch04_omni_model_landscape.json', None, PART1_INPUTS),
     FigureContract(25, 'fig25_ch05_ctc_vs_aed_wer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure25_ch05_ctc_vs_aed_wer.json', None, PART1_INPUTS),
-    FigureContract(27, 'fig27_ch05_rnnt_streaming_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json', None, PART1_INPUTS),
     FigureContract(26, 'fig26_ch05_open_asr_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json', None, PART1_INPUTS),
+    FigureContract(27, 'fig27_ch05_rnnt_streaming_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json', None, PART1_INPUTS),
     FigureContract(28, 'fig28_ch05_post_asr_stabilizer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure28_ch05_post_asr_stabilizer.json', 2026, PART1_INPUTS),
     FigureContract(29, 'fig29_ch05_s2st_waitk_lagging.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure29_ch05_s2st_waitk_lagging.json', None, PART1_INPUTS),
     FigureContract(30, 'fig30_ch06_ar_tts_entropy_loop.png', 'quant', 'scripts/make_quant_part1.py', 'ch06', 'codes/chapters/ch06/reports/figure30_ch06_ar_tts_entropy_loop.json', 2026, PART1_INPUTS),
@@ -194,8 +194,8 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(37, 'fig37_ch07_ser_prosody_confusion.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure37_ch07_ser_prosody_confusion.json', 2026, PART1_INPUTS),
     FigureContract(38, 'fig38_ch07_audio_cot_inverted_scaling.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure38_ch07_audio_cot_inverted_scaling.json', None, PART1_INPUTS),
     FigureContract(39, 'fig39_ch07_mech_interp_probing_sae.png', 'quant', 'scripts/make_quant_part1.py', 'ch07', 'codes/chapters/ch07/reports/figure39_ch07_mech_interp_probing_sae.json', None, PART1_INPUTS),
-    FigureContract(40, 'fig40_ch08_otcfm_vs_curved_dit.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure40_ch08_otcfm_vs_curved_dit.json', None, PART1_INPUTS),
-    FigureContract(41, 'fig41_ch08_dual_cfg_pareto.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure41_ch08_dual_cfg_pareto.json', None, PART1_INPUTS),
+    FigureContract(41, 'fig41_ch08_otcfm_vs_curved_dit.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure41_ch08_otcfm_vs_curved_dit.json', None, PART1_INPUTS),
+    FigureContract(40, 'fig40_ch08_dual_cfg_pareto.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure40_ch08_dual_cfg_pareto.json', None, PART1_INPUTS),
     FigureContract(42, 'fig42_ch08_music_longform_drift.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure42_ch08_music_longform_drift.json', 2026, PART1_INPUTS),
     FigureContract(43, 'fig43_ch08_av_sync_offset_curve.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure43_ch08_av_sync_offset_curve.json', None, PART1_INPUTS),
     FigureContract(44, 'fig44_ch08_sam_audio_stem_snr.png', 'quant', 'scripts/make_quant_part1.py', 'ch08', 'codes/chapters/ch08/reports/figure44_ch08_sam_audio_stem_snr.json', 2026, PART1_INPUTS),
@@ -747,15 +747,15 @@ def _oracle_fig37(m: dict[str, Any], _root: Path) -> None:
     _close(m["macro_recall_audio_pct"], 85.5, "fig37/macro_recall_audio_pct")
 
 
-def _oracle_fig40(m: dict[str, Any], _root: Path) -> None:
-    _close(m["ot_4step_endpoint"], m["x1"], "fig40/ot_4step_endpoint")
+def _oracle_fig41(m: dict[str, Any], _root: Path) -> None:
+    _close(m["ot_4step_endpoint"], m["x1"], "fig41/ot_4step_endpoint")
     dx = m["curved_4step_euler_endpoint"][0] - m["x1"][0]
     dy = m["curved_4step_euler_endpoint"][1] - m["x1"][1]
-    _close(m["curved_4step_drift_l2"], math.hypot(dx, dy), "fig40/curved_4step_drift_l2", rtol=1e-6)
+    _close(m["curved_4step_drift_l2"], math.hypot(dx, dy), "fig41/curved_4step_drift_l2", rtol=1e-6)
     _close(
         m["repa_speedup_x"],
         m["ksteps_to_fad_2p5_plain"] / m["ksteps_to_fad_2p5_repa"],
-        "fig40/repa_speedup_x",
+        "fig41/repa_speedup_x",
         rtol=1e-6,
     )
 
@@ -1250,7 +1250,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     27: _oracle_fig27,
     31: _oracle_fig31,
     37: _oracle_fig37,
-    40: _oracle_fig40,
+    41: _oracle_fig41,
     43: _oracle_fig43,
     44: _oracle_fig44,
     47: _oracle_fig47,
@@ -2248,6 +2248,15 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/sae_operating_point/halluc_remaining_pct
     """,
     40: """
+        f:/best_single_cfg_utility
+        f:/optimal_dual_cfg/utility
+        f:/optimal_dual_cfg/w_t
+        f:/optimal_dual_cfg/w_v
+        f:/v_00/*
+        f:/v_dual/*
+        f:/v_single/*
+    """,
+    41: """
         f:/curved_4step_drift_l2
         f:/curved_4step_euler_endpoint/*
         f:/ksteps_to_fad_2p5_plain
@@ -2256,15 +2265,6 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/repa_speedup_x
         f:/x0/*
         f:/x1/*
-    """,
-    41: """
-        f:/best_single_cfg_utility
-        f:/optimal_dual_cfg/utility
-        f:/optimal_dual_cfg/w_t
-        f:/optimal_dual_cfg/w_v
-        f:/v_00/*
-        f:/v_dual/*
-        f:/v_single/*
     """,
     42: """
         f:/coherence_at_60s_120s_240s/ar_sliding/*

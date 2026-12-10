@@ -762,15 +762,15 @@
       "authored": true
     },
     {
-      "id": "fig40",
-      "file": "figures/fig40_ch08_otcfm_vs_curved_dit.png",
+      "id": "fig41",
+      "file": "figures/fig41_ch08_otcfm_vs_curved_dit.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "08_music-sfx-av-generation.md",
       "authored": true
     },
     {
-      "id": "fig41",
-      "file": "figures/fig41_ch08_dual_cfg_pareto.png",
+      "id": "fig40",
+      "file": "figures/fig40_ch08_dual_cfg_pareto.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "08_music-sfx-av-generation.md",
       "authored": true

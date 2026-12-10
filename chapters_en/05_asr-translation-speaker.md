@@ -20,8 +20,8 @@ Turning waveforms into production-ready text demands far more than acoustic mode
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
-| CTC Lattice, RNN-T, TDT Frame-Skipping & LLM-ASR ([§5.1](#sec-5-1)) | Eq. (5-1)–Eq. (5-9) | Fig. 144, Fig. 25, Fig. 104, Fig. 27 | [`E05-01`](#e05-01)–[`E05-05`](#e05-05) |
-| Chunked Streaming, Hotwords, Hallucination & Code-Switching ([§5.2](#sec-5-2)) | Eq. (5-10)–Eq. (5-17) | Fig. 26, Fig. 28, Fig. 105, Fig. 80b | [`E05-06`](#e05-06)–[`E05-11`](#e05-11), [`E05-19`](#e05-19), [`E05-20`](#e05-20) |
+| CTC Lattice, RNN-T, TDT Frame-Skipping & LLM-ASR ([§5.1](#sec-5-1)) | Eq. (5-1)–Eq. (5-9) | Fig. 144, Fig. 25, Fig. 104, Fig. 26 | [`E05-01`](#e05-01)–[`E05-05`](#e05-05) |
+| Chunked Streaming, Hotwords, Hallucination & Code-Switching ([§5.2](#sec-5-2)) | Eq. (5-10)–Eq. (5-17) | Fig. 27, Fig. 28, Fig. 105, Fig. 80b | [`E05-06`](#e05-06)–[`E05-11`](#e05-11), [`E05-19`](#e05-19), [`E05-20`](#e05-20) |
 | Simultaneous Translation Policies & Isochronous Dubbing ([§5.3](#sec-5-3)) | Eq. (5-18)–Eq. (5-20) | Fig. 29 | [`E05-12`](#e05-12)–[`E05-14`](#e05-14) |
 | Speaker Verification Margin, Diarization DER & PIT/SOT ([§5.4](#sec-5-4)) | Eq. (5-21)–Eq. (5-25) | Fig. 106 | [`E05-15`](#e05-15)–[`E05-18`](#e05-18) |
 
