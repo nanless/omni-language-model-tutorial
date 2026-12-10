@@ -330,6 +330,8 @@ $d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上�
 
 本组 $6$ 段 $16\ \mathrm{kHz}$、$2.56\ \mathrm{s}$ 确定性音频由 [`generate_ch03_audio.py`](../codes/chapters/ch03/examples/generate_ch03_audio.py) 生成（共享唯一导出增益 `0.585951`，完整元数据见 [MANIFEST.json](../codes/chapters/ch03/audio/MANIFEST.json)；试听前请调低音量）。基准信号包含 `0.00–2.56 s` 连续四元音 `/a/→/i/→/u/→/e/` 滑音，以及位于 **`t = 1.25 s`** 附近的高频清擦音爆发。
 
+> **真实人声对照（公有领域）**：合成共振峰在演示量化台阶时过于"干净"，因此仓库另附 9 条 2.4 秒真人语音切片（LibriVox 公有领域录音，16 kHz 单声道，合计约 0.68 MB），用于对比**真实人声的共振峰抖动、气声与浊音起始**。文件与逐条出处（来源文件、偏移、SHA-256）见 [`assets/audio/real_voice/MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json)，许可边界见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)。
+
 | 试听文件（2.56 s, 共享增益 `0.585951`） | RMS / Peak（dBFS） | MR-STFT 损失 | 重点聆听坐标 | 听感特征与物理机制 |
 |---|---:|---:|---|---|
 | [`ch03_ref_clean.wav`](../codes/chapters/ch03/audio/ch03_ref_clean.wav) | $-18.29$ / $-6.58$ | $0.0000$ | `t = 1.25 s` | 洁净四元音共振峰滑移与清擦音高频基准 |

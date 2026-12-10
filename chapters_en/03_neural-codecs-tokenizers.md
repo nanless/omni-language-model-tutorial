@@ -329,6 +329,8 @@ In Figure 91, **RVQ** (left) peels away residuals stage by stage across learned 
 
 These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [`generate_ch03_audio.py`](../codes/chapters/ch03/examples/generate_ch03_audio.py) with one shared gain `0.585951` (full metadata in [MANIFEST.json](../codes/chapters/ch03/audio/MANIFEST.json); lower volume before playback). The reference glides across four vowels `/a/→/i/→/u/→/e/` (`0.00–2.56 s`) with a high-frequency voiceless fricative burst near **`t = 1.25 s`**.
 
+> **Real-human reference (public domain)**: synthetic formants are too "clean" to expose what quantisation does to jitter, breathiness and glottal onsets, so the repository adds 9 real-speech clips of 2.4 s each (LibriVox public-domain recordings, 16 kHz mono, 0.68 MB total). Per-clip provenance (source file, offset, SHA-256) is in [`assets/audio/real_voice/MANIFEST.json`](../assets/audio/real_voice/MANIFEST.json); licensing is recorded in [`THIRD_PARTY.md`](../THIRD_PARTY.md).
+
 | Audio Clip (2.56 s, shared gain `0.585951`) | RMS / Peak (dBFS) | MR-STFT Loss | Key Listening Cue | Perceptual Impression & Mechanism |
 |---|---:|---:|---|---|
 | [`ch03_ref_clean.wav`](../codes/chapters/ch03/audio/ch03_ref_clean.wav) | $-18.29$ / $-6.58$ | $0.0000$ | `t = 1.25 s` | Clean four-vowel formant glide and crisp high-frequency fricative |

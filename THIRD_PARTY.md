@@ -15,6 +15,14 @@
 | `scripts/vendor/mathjax-3.2.2/` | MathJax 3.2.2（SVG + WOFF 字体） | **Apache-2.0** | 离线站点与 PDF 数学公式排版；由 `scripts/build_pdf.py` 逐字节校验 SHA-256 并保留原始 `LICENSE` |
 | `scripts/vendor/mathjax-3.2.2/a11y/sre.js`、`sre/mathmaps/` | Speech Rule Engine (SRE) 4.0.6 | **Apache-2.0** | PDF/UA-1 公式无障碍英文朗读语义树；保留原始 `SRE-LICENSE` |
 
+## 1.1 随仓打包的公有领域真人语音切片（`assets/audio/real_voice/`）
+
+本仓库附带 **9 条 2.4 秒的真人语音切片**（16 kHz 单声道，合计约 0.68 MB），来源为 **LibriVox** 公有领域录音 `sestinas_1808_librivox`（Sestinas 诗集朗读），许可为 **Public Domain Mark 1.0**。
+
+- 每条的原始文件、偏移秒数、SHA-256 与字节数见 [`assets/audio/real_voice/MANIFEST.json`](assets/audio/real_voice/MANIFEST.json)。
+- 用途：为第 3/5/6/11/19 章提供**真实人声对照锚点**（合成共振峰在演示码率、VAD 与音色克隆时会过于干净）。
+- 处理：仅做截取与响度归一化（`loudnorm I=-20`），未做任何内容修改；原始录音本身无版权限制，署名非强制但在此保留出处。
+
 ## 2. 上游开源参考仓库锁表（`SOURCES.lock.json`，不随仓打包源码或权重）
 
 [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json)（`schema_version: 2.1`）跨九大技术分类（Cat 1–Cat 9）登记并锁定 **251 个**上游开源项目（含第 16 章离散扩散模型 `NKU-HLT/DIFFA`、`ML-GSAI/LLaDA`、`kuleshov-group/mdlm` 与 `kuleshov-group/bd3lms`）：
