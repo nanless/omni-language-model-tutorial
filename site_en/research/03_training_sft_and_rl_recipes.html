@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="65f1a604e54e">
+<meta name="tutorial-source-digest" content="8264cfbad3b5">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -424,38 +424,38 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
+<li><a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li><a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
-<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li><a href="../11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="../11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="../12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li><a href="../13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="../13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="../14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
 </ul>
 <div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="../14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li><a href="../15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li><a href="../17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-<li><a href="../17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li><a href="../18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="../18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
 </ul>
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="../19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<li><a href="../20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 </li>
-<li><a href="../20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="../21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 </li>
-<li><a href="../21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="../22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -491,7 +491,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Companion to <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C <code>§21.1</code>. Structured in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data-engineering recipes → postponed reference catalog &amp; troubleshooting matrix</strong>—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.</p>
+<p><strong>Handbook Scope</strong>: Companion to <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> (audio data engineering and multimodal pre-training), Chapter 10 (alignment and audio RL), and Appendix C <code>§22.1</code>. Structured in four progressive steps—<strong>20-line Hello-World &amp; flag red lines → core <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data-engineering recipes → postponed reference catalog &amp; troubleshooting matrix</strong>—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>; all upstream repository URLs and four-layer licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</p>
 </blockquote>
 <hr />
@@ -532,7 +532,7 @@ with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
     --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
 </code></pre>
 <blockquote>
-<p><strong>Zero-GPU Reader Alternative <code>[Tier 0 CPU]</code></strong>: On a CPU-only laptop, run the self-contained <code>audio_temporal_rlvr_reward</code> fixture at the bottom of §3.2, or run <code>.venv/bin/python -m codes.chapters.ch11.chapter11_experiments</code> to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.</p>
+<p><strong>Zero-GPU Reader Alternative <code>[Tier 0 CPU]</code></strong>: On a CPU-only laptop, run the self-contained <code>audio_temporal_rlvr_reward</code> fixture at the bottom of §3.2, or run <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments</code> to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.</p>
 </blockquote>
 <h3 id="sec-1-2">1.2 Isolated GPU Training Environments &amp; Hardware VRAM Baselines (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>The root <code>.venv</code> locks six zero-GPU packages so all 339 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting <code>transformers</code> versions: modern <code>Qwen3-ASR</code>, <code>Qwen2.5-Omni</code>, and <code>Qwen3-Omni</code> need <code>transformers&gt;=4.50</code>, whereas legacy <code>Qwen2-Audio-7B</code> pins <code>transformers==4.48.*</code>. Split environments by model family with <code>uv</code>:</p>
@@ -690,9 +690,9 @@ uv pip install -e ~/src/verl-omni --no-deps
 <h2 id="sec-2">2. Core Upstream Source Anatomy &amp; Training Recipes for <code>modelscope/ms-swift</code> (<code>[A-Source Verified]</code>)</h2>
 <p>Every file path, class name, environment variable, and CLI flag below is verified line by line against upstream <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a> (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under <code>swift/model/models/</code> and <code>swift/template/templates/</code> for <code>swift sft</code>, <code>megatron sft</code>, and <code>swift rlhf</code> (the full 8-family registry is postponed to §5.1 as a lookup table).</p>
 <h3 id="sec-2-1">2.1 Reward Routing &amp; Group Advantage Anatomy in <code>grpo_algorithm.py</code> (<code>[A-Source Verified]</code>)</h3>
-<p>Alongside <code>swift/model/models/qwen.py</code> (dissected in §2.4), the most important upstream file for audio RL is <code>swift/rl_core/grpo_algorithm.py</code>. It dispatches each batch of online <code>GRPOSample</code> completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the <code>[N, n_funcs]</code> matrix, and computes group-relative advantages (matching Layer-1 <a href="../../codes/chapters/ch11/core/grpo_dpo_diffro_toy.py"><code>ch11/core/grpo_dpo_diffro_toy.py</code></a>):</p>
+<p>Alongside <code>swift/model/models/qwen.py</code> (dissected in §2.4), the most important upstream file for audio RL is <code>swift/rl_core/grpo_algorithm.py</code>. It dispatches each batch of online <code>GRPOSample</code> completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the <code>[N, n_funcs]</code> matrix, and computes group-relative advantages (matching Layer-1 <a href="../../codes/chapters/ch10/core/grpo_dpo_diffro_toy.py"><code>ch10/core/grpo_dpo_diffro_toy.py</code></a>):</p>
 <pre><code class="language-python"># Source anatomy: ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func &amp; group advantage)
-# Layer-1 pure-NumPy twin: ch11/core/grpo_dpo_diffro_toy.py
+# Layer-1 pure-NumPy twin: ch10/core/grpo_dpo_diffro_toy.py
 def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
     # 1) Assemble reward matrix: N = B * G candidate completions, each func returns length-N vector
     n_samples = len(samples)
@@ -887,7 +887,7 @@ swift rlhf \
   └─ Symptom 3: Length/std divisor biases dilute hard items / hard clips kill rare tokens
                 ──► Dr. GRPO (remove length &amp; std biases) / CISPO (clip IS weights directly)
 </code></pre>
-<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (full derivations live in Chapter 11 <code>§11.4</code> and Appendix C <code>§21.1</code>):</p>
+<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (full derivations live in Chapter 10 <code>§10.4</code> and Appendix C <code>§22.1</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Algorithm &amp; Reference / Core Algorithmic Fix)"><table>
 <thead>
 <tr>
@@ -931,7 +931,7 @@ swift rlhf \
 </tbody>
 </table></div>
 <h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
-<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 11 <code>§11.4–11.5</code>):</p>
+<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 <code>§10.4–11.5</code>):</p>
 <ul>
 <li><strong>Continuous Flow-Matching Online RL (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code>)</strong>: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying <code>F5R-TTS</code> <code>arXiv:2504.02407</code>).</li>
 <li><strong>Few-Step Distillation + Metric RL (<code>DMOSpeech</code> <code>arXiv:2410.11097</code> / <code>DMOSpeech 2</code> <code>arXiv:2507.14988</code>)</strong>: Combines <code>DMD2</code> distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.</li>
@@ -1038,7 +1038,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <hr />
 <h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code> &amp; <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.</p>
+<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.</p>
 <h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe &amp; Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>, 24 kHz cleaning) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h, dropping <code>&lt;24 kHz</code> sources and standardizing on <strong>44.1 kHz mono float32</strong>) define wild-audio curation. Enforce the license boundary strictly: original <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
 <pre><code class="language-bash"># Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
@@ -1313,7 +1313,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
 <h3 id="sec-5-3">5.3 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a</a> and Chapter 11 <code>§11.1–11.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
+<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> and Chapter 10 <code>§10.1–11.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Engineering Goal / Mechanism &amp; Reference)"><table>
 <thead>
 <tr>
@@ -1413,17 +1413,17 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see <a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering &amp; Multimodal Pre-Training</a>.</li>
-<li>Alignment math, post-RLVR Audio RLHF, and derivations: see Chapter 11 and Appendix C <code>§21.1</code>.</li>
+<li>Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering &amp; Multimodal Pre-Training</a>.</li>
+<li>Alignment math, post-RLVR Audio RLHF, and derivations: see Chapter 10 and Appendix C <code>§22.1</code>.</li>
 <li>End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: Workshop 2</a>.</li>
-<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html">Handbook 05</a> exercises <code>E11-01</code>–<code>E11-18</code> and Lab 5.</li>
+<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html">Handbook 05</a> exercises <code>E10-01</code>–<code>E10-18</code> and Lab 5.</li>
 <li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html">Handbook 06</a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
     </footer>
   </main>
 </div>

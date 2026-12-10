@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/01_problem-definition.md)
 
-> **前置关卡**：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章严格守住关卡 1A 门槛，不展开量化器、注意力矩阵或强化学习的内部推导；少量涉及延迟排布、KV 缓存与信息论边界的算式均以 **`[前瞻预览]`** 直觉框给出，完整证明留待第 0 章后续关卡、第 3～4 章、第 12 章与附录 C。
+> **前置关卡**：第 0 章关卡 1A（基础实数运算、对数与分贝、离散概率与信息熵）。本章严格守住关卡 1A 门槛，不展开量化器、注意力矩阵或强化学习的内部推导；少量涉及延迟排布、KV 缓存与信息论边界的算式均以 **`[前瞻预览]`** 直觉框给出，完整证明留待第 0 章后续关卡、第 3～4 章、第 13 章与附录 C。
 
 当你对着手机说“帮我把明早去上海的航班往后改两小时”，麦克风收到的不是十几个汉字，而是一串每秒起伏数万次的连续气压波动。现代语音与全模态大模型的核心命题很直接：如何让原本只处理离散文字的语言模型，直接听懂声波里的语义、语气与环境声，并在几百毫秒内自然开口回应？
 
@@ -48,9 +48,9 @@ $$\begin{aligned}
 
 1. **音频语言模型（ALM / LALM）**：面向广义声学域 $\mathcal{A}$ 的理解或生成模型。理解型 LALM 签名为 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，代表如 SALMONN、Qwen2-Audio 与 Audio Flamingo 3；通用生成型 ALM 签名为 $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM 与 MusicGen。其声学范围严格宽于纯语音模型，多数理解型 LALM 以离线回合制运行。
 2. **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 Spirit-LM、GLM-4-Voice 与 MiMo-Audio）。
-3. **口语对话模型（SDM）**：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。**半双工 SDM** 轮流听说（如 LLaMA-Omni）；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（如 dGSLM、Moshi、Freeze-Omni 与 PersonaPlex，详见第 9 章）。
+3. **口语对话模型（SDM）**：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。**半双工 SDM** 轮流听说（如 LLaMA-Omni）；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（如 dGSLM、Moshi、Freeze-Omni 与 PersonaPlex，详见第 11 章）。
 4. **全模态语言模型（OLM / Omni-MLLM）**：单一统一架构原生接收至少三种异构模态，如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$，并原生输出至少两种模态（典型为同步流式文本与语音）。代表体系包括 GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni 与 MiniCPM-o 4.5，其核心增量在于视觉感知与音画时间同步（详见第 4 章）。
-5. **语音智能体（Voice Agent）**：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（`arXiv:2609.30798`），无论是外部编排的流式级联框架（LiveKit、Pipecat），还是原生语音接口（OpenAI / Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 10 章）。
+5. **语音智能体（Voice Agent）**：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（`arXiv:2609.30798`），无论是外部编排的流式级联框架（LiveKit、Pipecat），还是原生语音接口（OpenAI / Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 12 章）。
 
 下表给出五类概念的形式化输入输出契约总览：
 
@@ -102,7 +102,7 @@ $$\begin{aligned}
 
 $$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$
 
-> **`[前瞻预览]` 多流延迟排布直觉**：若把每帧 $Q$ 路并行码本首尾拼成一条长队，序列会暴涨 $Q$ 倍；**延迟模式**改让相邻码本像轮唱乐谱一样各错开 1 步并行前进，仅在开头多耗 $Q - 1$ 个预热步。完整排布矩阵与流式首包推导见[第 0 章 §0.4](00_math-foundations.md#sec-0-4) 与[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)。
+> **`[前瞻预览]` 多流延迟排布直觉**：若把每帧 $Q$ 路并行码本首尾拼成一条长队，序列会暴涨 $Q$ 倍；**延迟模式**改让相邻码本像轮唱乐谱一样各错开 1 步并行前进，仅在开头多耗 $Q - 1$ 个预热步。完整排布矩阵与流式首包推导见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)。
 
 据此，对角延迟模式或时间步并行架构的主干序列步数分别缩减为：
 
@@ -178,7 +178,7 @@ $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
 ### 1.2.3 二次注意力计算量与 KV 缓存显存缩放
 
-> **`[前瞻预览]` 仅凭关卡 1A 乘法即可看懂的两条缩放律**：第一，全局自注意力让 $N$ 个位置两两比对——先算 $N \times N$ 对长度 $d_{\mathrm{model}}$ 的点积（每对 $d$ 次乘加 $= 2 N^2 d$ FLOPs），再用权重把 $N$ 个长度 $d_{\mathrm{model}}$ 的值向量加权求和（又是 $2 N^2 d$ FLOPs），两步相加恰好得 **$4 N^2 d_{\mathrm{model}}$ FLOPs**，所以帧率减半计算量立缩 $4\times$。第二，流式生成时模型像做笔记一样，为每个历史步在每层显存里各贴**两张定长便签纸**（一张“键”向量、一张“值”向量），总容量就是“$2 \times$ 层数 $\times$ 并发路数 $\times$ 头数 $\times$ 步数 $\times$ 单头维 $\times$ 单数精度字节”的线性连乘！完整推导见[第 0 章 §0.2](00_math-foundations.md#sec-0-2)与[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1)。
+> **`[前瞻预览]` 仅凭关卡 1A 乘法即可看懂的两条缩放律**：第一，全局自注意力让 $N$ 个位置两两比对——先算 $N \times N$ 对长度 $d_{\mathrm{model}}$ 的点积（每对 $d$ 次乘加 $= 2 N^2 d$ FLOPs），再用权重把 $N$ 个长度 $d_{\mathrm{model}}$ 的值向量加权求和（又是 $2 N^2 d$ FLOPs），两步相加恰好得 **$4 N^2 d_{\mathrm{model}}$ FLOPs**，所以帧率减半计算量立缩 $4\times$。第二，流式生成时模型像做笔记一样，为每个历史步在每层显存里各贴**两张定长便签纸**（一张“键”向量、一张“值”向量），总容量就是“$2 \times$ 层数 $\times$ 并发路数 $\times$ 头数 $\times$ 步数 $\times$ 单头维 $\times$ 单数精度字节”的线性连乘！完整推导见[第 0 章 §0.2](00_math-foundations.md#sec-0-2)与[第 13 章 §13.1](13_streaming-serving-edge.md#sec-13-1)。
 
 按上述黑盒缩放关系，单层核心浮点运算量（FLOPs，对应 $2 N^2 d_{\mathrm{model}}$ 次乘加 MACs）正比于 $4 N^2 d_{\mathrm{model}}$。将帧率从 $f_{r,1}$ 降至 $f_{r,2}$ 时，注意力计算量呈平方缩减：
 
@@ -233,7 +233,7 @@ $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm
 | **时代 3：原生端到端与全双工拐点** | 2024.05～2025 初 | OpenAI GPT-4o（`2410.21276`）、SyncLLM（`2409.15594`）、Moshi（`2410.00037`）、GLM-4-Voice（`2412.02612`）；以及 LLaMA-Omni、Freeze-Omni 等 | 闭源与开源同步突破亚 300 ms 原生语音对话与 L1/L2 全双工；12.5 Hz Tokenizer 与内心独白成熟 | 全双工重叠语料稀缺；同步时钟下复杂推理显著下滑 |
 | **时代 4：MoE 全模态、闭源推理与扩散前沿** | 2025～2026 末 | Step-Audio（`2502.11946`）、Google Gemini 2.5（`2507.06261`）、Qwen3/3.5-Omni（`2509.17765` / `2604.15804`）、MiniCPM-o 4.5（`2604.27393`） | Thinker–Talker MoE 解耦防遗忘；前沿闭源原生音频推理与开源音频 RL 兴起；连续与离散扩散涌现 | 双主干显存与批调度复杂；非自回归扩散与流式仍存张力 |
 
-闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、Tokenizer 层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于[第 3～4 章](03_neural-codecs-tokenizers.md)、[第 13 章](13_evaluation-benchmarks-selection.md)与 Layer-2 手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+闭源前沿（GPT-4o、Gemini 1.5 / 2.5）与开源标杆（AudioLM、AudioPaLM、Moshi、Qwen3/3.5-Omni、MiniCPM-o 4.5）共同勾勒出“从级联到原生双工、从纯语音到四模态统一”的演进主轴。各模型完整参数规格、Tokenizer 层深差异（如 Qwen3-Omni 与 MiMo-Audio）及 2026-12 定量榜单统一归口于[第 3～4 章](03_neural-codecs-tokenizers.md)、[第 14 章](14_evaluation-benchmarks-selection.md)与 Layer-2 手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 <a name="sec-1-3-2"></a>
 
@@ -259,7 +259,7 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 \mathbf{y}_{\mathrm{aud}} \sim P_{\mathrm{TTS}}(\cdot \mid \hat{\mathbf{w}}_{\mathrm{out}}). \tag{1-8}$$
 
 - **契约与优势**：入模速率最低（约 4 tok/s），文本主干零权重污染，热替换前沿模型最容易，且保留完整文本审计日志。半级联变体额外透传情感标签或韵律向量以缓解失真。
-- **失效边界**：当意图依赖反讽语气、迟疑或声学环境时，纯文本窄门会触发不可逆信息坍塌；五段串行等待令首包延迟常达 700～1,500 ms（详见第 10 章）。
+- **失效边界**：当意图依赖反讽语气、迟疑或声学环境时，纯文本窄门会触发不可逆信息坍塌；五段串行等待令首包延迟常达 700～1,500 ms（详见第 12 章）。
 
 **范式 B：连续音频编码器 + 跨模态适配器 → 文本 LLM**
 
@@ -277,21 +277,21 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 
 **范式 D：多流、层级化与时间-深度分层自回归模型**
 
-当高保真语音、音乐或全双工需要每帧 $Q \in \{4, 8, 16\}$ 层并行码本时，范式 D 拒绝展平，改用多阶段级联（AudioLM、VALL-E）、对角延迟模式（MusicGen、Mini-Omni，仅增 $Q-1$ 步），或时间-深度分层主干。例如 Moshi 的时间主干每 80 ms 汇聚用户 8 码本、系统 8 码本与 1 个内心独白文本 token 共 17 路输入，再由轻量深度子网步内逐层解码（详见第 4 章与第 9 章）。
+当高保真语音、音乐或全双工需要每帧 $Q \in \{4, 8, 16\}$ 层并行码本时，范式 D 拒绝展平，改用多阶段级联（AudioLM、VALL-E）、对角延迟模式（MusicGen、Mini-Omni，仅增 $Q-1$ 步），或时间-深度分层主干。例如 Moshi 的时间主干每 80 ms 汇聚用户 8 码本、系统 8 码本与 1 个内心独白文本 token 共 17 路输入，再由轻量深度子网步内逐层解码（详见第 4 章与第 11 章）。
 
 - **契约与优势**：主干序列长度锁定在 12.5 Hz，同时保有多码本音质，原生支持 L2 同步全双工与 160～250 ms 低延迟。
 - **失效边界**：刚性帧同步时钟在静默期也持续前向推理并消耗 KV 缓存；锁步发声节奏限制了模型停顿执行长链条逻辑思考的能力。
 
 **范式 E：解耦 Thinker–Talker（思考者-发声者）双系统架构**
 
-范式 E 是 2025～2026 年工业级全模态模型的主流范式，代表包括 Qwen2.5/3/3.5-Omni、Freeze-Omni、LLaMA-Omni 2、MinMo 与端侧 9B 全双工模型 MiniCPM-o 4.5。它把多模态推理主干 **Thinker** 与流式声学主干 **Talker** 拆开，两者通过连续隐状态桥接实时传递语义与韵律上下文（详见第 4 章、第 9 章与第 12 章）。
+范式 E 是 2025～2026 年工业级全模态模型的主流范式，代表包括 Qwen2.5/3/3.5-Omni、Freeze-Omni、LLaMA-Omni 2、MinMo 与端侧 9B 全双工模型 MiniCPM-o 4.5。它把多模态推理主干 **Thinker** 与流式声学主干 **Talker** 拆开，两者通过连续隐状态桥接实时传递语义与韵律上下文（详见第 4 章、第 11 章与第 13 章）。
 
 - **契约与优势**：解耦乃至完全冻结文本主干（如 Freeze-Omni）可几乎消除语音税；配合因果声码器（如 Qwen3-Omni 的 Code2Wav）实现 210～250 ms 冷启动流式输出，并支持 L1 旁路或 L2 时分复用全双工。
 - **失效边界**：推理端需维护双主干 KV 缓存与跨模块调度，显存与批处理更复杂；若 Thinker 上下文不回写 Talker 实际发出的声学进度，中途打断时易出现状态错位。
 
 **范式 F：无 Tokenizer 连续潜空间与非自回归 / 离散扩散模型**
 
-范式 F 打破“必须离散量化”或“必须从左到右逐帧自回归”两条常规。连续路线直接在梅尔谱或音频自编码潜块上做自回归、整句流匹配或局部流匹配预测，代表为 MELLE、SALAD、DiTAR、F5-TTS、Kyutai CALM、VibeVoice 与 VoxCPM2（详见第 6 章与第 15 章）；离散扩散路线则用双向扩散语言模型经少量并行去噪步恢复音频或文本，代表为 MaskGCT、DIFFA-2、Whisper-LLaDA 与 LLaDA-TTS（详见第 15 章）。
+范式 F 打破“必须离散量化”或“必须从左到右逐帧自回归”两条常规。连续路线直接在梅尔谱或音频自编码潜块上做自回归、整句流匹配或局部流匹配预测，代表为 MELLE、SALAD、DiTAR、F5-TTS、Kyutai CALM、VibeVoice 与 VoxCPM2（详见第 6 章与第 16 章）；离散扩散路线则用双向扩散语言模型经少量并行去噪步恢复音频或文本，代表为 MaskGCT、DIFFA-2、Whisper-LLaDA 与 LLaDA-TTS（详见第 16 章）。
 
 - **契约与优势**：连续路线免除量化失真并通过成块预测压缩步数；双向扩散天生具备左右双侧上下文视野，天然胜任语音局部无缝编辑与并行推理。
 - **失效边界**：整句非自回归与全局扩散往往需要预设总时长，开放式流式对话难度高于因果自回归，需借助分块流匹配或块扩散折中；多步去噪迭代也会抬高单块算力延迟。
@@ -371,17 +371,17 @@ Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对�
 
 $$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$
 
-代入全书统一三档 V2V 延迟基线（与[全书导读](00_overview.md)、`E01-10` 及第 10 章 `E10-01` 逐位对齐）：
+代入全书统一三档 V2V 延迟基线（与[全书导读](00_overview.md)、`E01-10` 及第 12 章 `E12-01` 逐位对齐）：
 
-- **场景 1 · 传统未优化级联（Legacy Cascade，`1,150 ms`）**：教学 5 段口径为 $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍 **$950\ \mathrm{ms}$**；噪声环境将静音端点拉长至 $650\ \mathrm{ms}$ 时升至 **$1{,}500\ \mathrm{ms}$**（端点独占 $43.33\%$）。对应生产 8 跳级联中位和为 `785.0 ms`（P95 达 `927.6 ms`，见第 10 章 `E10-01/02`）。
-- **场景 2 · 深度优化投机级联（Optimized Speculative，`370–410 ms`）**：融合对话语音识别语义端点、投机预生成 LLM 与快速子句流式 TTS 后，第 10 章 `E10-01` 给出 7 跳中位和 **`370.0 ms`**（生产典型落点 **`370–410 ms`**，`E10-02` P95 `421.4 ms`）。
-- **场景 3 · 原生全双工 S2S（Native S2S，`240–295 ms`）**：纯因果双流内核仅 `240 ms`（$80 + 100 + 60\ \mathrm{ms}$），第 10 章 `E10-01` 含采集与渲染的 4 跳中位和为 **`295.0 ms`**（P95 `343.9 ms`）；按 `E01-10` 含 $80\ \mathrm{ms}$ 网络缓冲计为 **`320 ms`**（较传统级联提速 **$3.59\times$**），逼近人类 200 ms 停顿。读者可在离线 [浏览器实验室 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 直观试听差距。
+- **场景 1 · 传统未优化级联（Legacy Cascade，`1,150 ms`）**：教学 5 段口径为 $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$，超出人类 200 ms 节拍 **$950\ \mathrm{ms}$**；噪声环境将静音端点拉长至 $650\ \mathrm{ms}$ 时升至 **$1{,}500\ \mathrm{ms}$**（端点独占 $43.33\%$）。对应生产 8 跳级联中位和为 `785.0 ms`（P95 达 `927.6 ms`，见第 12 章 `E12-01/02`）。
+- **场景 2 · 深度优化投机级联（Optimized Speculative，`370–410 ms`）**：融合对话语音识别语义端点、投机预生成 LLM 与快速子句流式 TTS 后，第 12 章 `E12-01` 给出 7 跳中位和 **`370.0 ms`**（生产典型落点 **`370–410 ms`**，`E12-02` P95 `421.4 ms`）。
+- **场景 3 · 原生全双工 S2S（Native S2S，`240–295 ms`）**：纯因果双流内核仅 `240 ms`（$80 + 100 + 60\ \mathrm{ms}$），第 12 章 `E12-01` 含采集与渲染的 4 跳中位和为 **`295.0 ms`**（P95 `343.9 ms`）；按 `E01-10` 含 $80\ \mathrm{ms}$ 网络缓冲计为 **`320 ms`**（较传统级联提速 **$3.59\times$**），逼近人类 200 ms 停顿。读者可在离线 [浏览器实验室 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 直观试听差距。
 
 <a name="sec-1-4-3"></a>
 
 ### 1.4.3 数据处理不等式玩具证明：为何 0% 词错率仍会丢掉语气？
 
-> **`[前瞻预览]` 仅凭关卡 1A 二元熵即可理解的信息守恒**：**数据处理不等式（DPI）**讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见[附录 C §21.3](21_appendix-advanced-math.md#sec-21-3)。
+> **`[前瞻预览]` 仅凭关卡 1A 二元熵即可理解的信息守恒**：**数据处理不等式（DPI）**讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见[附录 C §22.3](22_appendix-advanced-math.md#sec-22-3)。
 
 构造极小二元玩具例（`E01-11`）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。把抽象异或放进四句日常对话真值表，立刻秒懂：
 
@@ -439,9 +439,9 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 2. **右图（b）剥离第二层“开口发声税”（S2T → S2S）**：在同评测框架的 Big-Bench Audio 上，同一模型只把输出从文字（绿柱）切换为语音（棕斜纹柱），`MiMo-Audio 7B` 从 `72.9%` 掉至 `60.2%`（`-12.7 pp`），`Kimi-Audio 7B` 掉 `-8.4 pp`，`Step-Audio 2-mini-7B` 掉 `-3.4 pp`，`Gemini 2.5 Flash` 掉 `-3.0 pp`，而采用 Thinker–Talker 解耦架构的 `Qwen2.5 Omni-7B`（`54.2% → 53.6%`）仅微跌 **`-0.6 pp`**！
 3. **对照 §1.4.3 与图 8 把握全书张力**：纯文本级联会因 DPI 在反讽副语言上蒸发 $81.13\%$ 信息，而原生端到端发声又会在深层推理上付出 $26\text{–}69\ \mathrm{pp}$ 语音税——化解这一两难正是第 4、7、10a、11 章的核心主线。
 
-工程界据此演化出四条核心缓解路线：Thinker–Talker 解耦或冻结主干（Qwen3-Omni、Freeze-Omni），内心独白与文本交错脚手架（Moshi、GLM-4-Voice），表征与行为联合强化学习——如 TARS（`arXiv:2601.05543`）、R1-AQA 与 Audio-Reasoner（见第 7、11 章），以及快慢双速异步思考（快通道先自然应答、慢通道后台推理，见第 10 章）。
+工程界据此演化出四条核心缓解路线：Thinker–Talker 解耦或冻结主干（Qwen3-Omni、Freeze-Omni），内心独白与文本交错脚手架（Moshi、GLM-4-Voice），表征与行为联合强化学习——如 TARS（`arXiv:2601.05543`）、R1-AQA 与 Audio-Reasoner（见第 7、11 章），以及快慢双速异步思考（快通道先自然应答、慢通道后台推理，见第 12 章）。
 
-> **失效边界**：语音税主要暴露于多步符号计算与严格约束推理；在情感共鸣、声学环境感知与日常口语闲聊场景中，原生语音模型在自然度与副语言理解上反而显著优于纯文本级联。基准分完整八要素口径与四条音频评测红线统一归口第 13 章。
+> **失效边界**：语音税主要暴露于多步符号计算与严格约束推理；在情感共鸣、声学环境感知与日常口语闲聊场景中，原生语音模型在自然度与副语言理解上反而显著优于纯文本级联。基准分完整八要素口径与四条音频评测红线统一归口第 14 章。
 
 ---
 
@@ -455,7 +455,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 全章凝练为四个可检验的定量锚点：第一，以式 (1-1) 的模态域与 L0～L3 控制层级划清 ALM、SLM、SDM、OLM 与 Voice Agent；第二，24 kHz PCM 相对 4 tok/s 口语高出 6,000 倍，压低帧率至 12.5 Hz 且避免多码本展平是遏制 $O(N^2)$ 算力与 KV 缓存爆炸的关键；第三，范式 A～F 各有不可兼得的延迟、保真与智力边界；第四，`RTF` 必按帧移 $T_{\mathrm{hop}}$ 归一化并区分前瞻帧数，且架构设计须直面数据处理不等式与语音税的双重夹击。
 
-在进入第 13 章完整选型树前，可先按下表建立直觉映射：
+在进入第 14 章完整选型树前，可先按下表建立直觉映射：
 
 | 典型业务场景 | 首选架构范式 | 核心工程依据 | 可证伪上线门槛 |
 |---|---|---|---|
@@ -465,7 +465,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 | **端侧实时看图听音多模态助手** | 范式 E（端侧 Thinker–Talker TDM） | 音画文同步，解耦保智力，内存预算可控 | 帧移口径 $\mathrm{RTF} \le 0.8$，音画双工不掉帧 |
 | **播客级高保真合成与局部音频编辑** | 范式 F（连续潜块 / 离散扩散） | 免除低码率失真，双向视野支持无缝改词 | 接缝无咔哒伪影，原说话人音色韵律一致 |
 
-> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 10a 章（数据工程、去重防污染与四模态预训练）](10a_data-engineering-and-multimodal-pretraining.md)**、[第 11 章（多模态 SFT、偏好优化与音频 RL）](11_sft-preference-and-audio-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
+> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 9 章（数据工程、去重防污染与四模态预训练）](09_data-engineering-and-multimodal-pretraining.md)**、[第 10 章（多模态 SFT、偏好优化与音频 RL）](10_sft-preference-and-audio-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
 
 <a name="sec-1-5-2"></a>
 
@@ -790,7 +790,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 <details>
 <summary>💡 思路提示与常见误区</summary>
 
-分清三个指标的分母：绝对跌幅直接相减（单位“百分点 pp”，不要写成 `%` 引发歧义）；智力保留率是 $A_{\mathrm{voice}} / A_{\mathrm{text}}$；相对语音税是 $1 - \text{保留率}$。做选型时，先盯死每个场景“绝对不能失守的唯一底线”（合规零语音税 vs. 200 ms 拟人节拍 vs. 端侧音画双工内存）。
+分清三个指标的分母：绝对跌幅直接相减（单位“百分点 pp”，不要写成 `%` 引发歧义）；智力保留率是 $A_{\mathrm{voice}} / A_{\mathrm{text}}$；相对语音税等于 $1 - R_{\mathrm{ret}}$（即 1 减去保留率）。做选型时，先盯死每个场景“绝对不能失守的唯一底线”（合规零语音税 vs. 200 ms 拟人节拍 vs. 端侧音画双工内存）。
 
 </details>
 

@@ -1,4 +1,4 @@
-"""Core six-layer fault triage simulator and E20-01..E20-12 capstone diagnostics."""
+"""Core six-layer fault triage simulator and E21-01..E21-12 capstone diagnostics."""
 from codes.chapters.appendix_b.core.cascade_triage import (
     LAYERS,
     diagnose_voice_fault,

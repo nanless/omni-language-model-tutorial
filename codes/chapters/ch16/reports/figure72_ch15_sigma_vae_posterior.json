@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "figure": "fig72_ch15_sigma_vae_posterior.png",
+  "chapter": "ch16",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "sigma_min_exact": 0.1414,
+    "rms_120_no_noise": 12.6183,
+    "rms_120_sigma035": 0.0944,
+    "lambda_cl_sigma035": 0.8353
+  }
+}

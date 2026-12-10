@@ -1,1 +1,1 @@
-"""Chapter 18 zero-GPU code package: tonal/multilingual, clinical, neuro & bioacoustics."""
+"""Chapter 18 pure-NumPy zero-GPU code: talking avatars, Voice-to-GUI, and embodied Audio-VLA."""

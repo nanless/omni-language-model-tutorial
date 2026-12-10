@@ -1,4 +1,17 @@
-"""Generate deterministic Chapter 17 audio demonstrations + MANIFEST.json (zero GPU).
+"""Generate 8 deterministic Chapter 17 audio demonstrations + MANIFEST.json (zero GPU).
+
+All 8 clips derive from the same 2.56 s 16 kHz authentic reference utterance and share
+unified export gains per comparative group (strictly NO per-file peak normalization):
+  Group A (safety_forgery_injection):
+    1. ch17_authentic_ref.wav            — Clean 5-syllable authentic reference utterance
+    2. ch17_partial_spoof_spliced.wav    — PartialSpoof spliced utterance (forged word [1.06, 1.50] s)
+    3. ch17_adv_hf_perturbation.wav      — Authentic speech + psychoacoustically masked HF PGD overlay
+    4. ch17_ambient_prompt_injection.wav — Authentic speech + concurrent ambient prompt-injection mix
+  Group B (watermark_codec_privacy):
+    5. ch17_waveform_wm_clean.wav        — 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0)
+    6. ch17_waveform_wm_rvq_washed.wav   — Same waveform watermark after 4-stage RVQ re-encoding (washed out)
+    7. ch17_latent_wm_rvq_survived.wav   — 16-bit codec-latent watermark surviving unseen RVQ re-encoding
+    8. ch17_mcadams_anonymized.wav       — McAdams LPC pole-warped voice anonymization (alpha=0.80)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio
@@ -25,206 +38,86 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch17.core.multiclock_avatar_vla import contact_acoustic_transient_detector
+from codes.chapters.ch17.core.watermark_forgery_toy import (
+    _speaker_mel_profile,
+    codec_latent_watermark_embed_and_detect,
+    compute_snr_db,
+    mcadams_anonymize,
+    simulate_neural_codec_reencode,
+    spread_spectrum_detect,
+    spread_spectrum_embed,
+)
 
 SAMPLE_RATE = 16000
 DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
-SEED = 202617
+SEED = 202616
+PAYLOAD_16 = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1], dtype=int)
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch17_avatar_lipsync_anchor.wav",
-    "ch17_avatar_desync_lag120ms.wav",
-    "ch17_robot_contact_slip_impact.wav",
-    "ch17_voiceguard_estop_workshop.wav",
+    "ch17_authentic_ref.wav",
+    "ch17_partial_spoof_spliced.wav",
+    "ch17_adv_hf_perturbation.wav",
+    "ch17_ambient_prompt_injection.wav",
+    "ch17_waveform_wm_clean.wav",
+    "ch17_waveform_wm_rvq_washed.wav",
+    "ch17_latent_wm_rvq_survived.wav",
+    "ch17_mcadams_anonymized.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
-SYNC_BEAT_TIMES_S = (0.32, 0.80, 1.28, 1.76, 2.24)
-DESYNC_LAG_MS = 120.0
 
-
-def _synthesize_visual_click_track(
+def _synthesize_utterance(
     n_samples: int,
     sample_rate: int,
-    beat_times_s: tuple[float, ...],
+    *,
+    f0_base: float,
+    formant_scale: float,
+    syllables: list[tuple[float, float, list[tuple[float, float]]]],
+    seed_offset: int,
 ) -> np.ndarray:
-    """Short, crisp 2.6 kHz visual-mouth-opening cue click markers at exact timestamps."""
-    track = np.zeros(n_samples, dtype=np.float64)
-    click_len = int(round(0.012 * sample_rate))
-    tc = np.arange(click_len, dtype=np.float64) / sample_rate
-    pulse = 0.58 * np.exp(-tc / 0.0018) * np.sin(2.0 * np.pi * 2600.0 * tc)
-    for t_beat in beat_times_s:
-        idx = int(round(t_beat * sample_rate))
-        end = min(n_samples, idx + click_len)
-        if end > idx >= 0:
-            track[idx:end] += pulse[: end - idx]
-    return track
+    """Vectorized deterministic 5-syllable formant speech synthesizer."""
+    t = np.arange(n_samples, dtype=np.float64) / sample_rate
+    rng = np.random.default_rng(SEED + seed_offset)
+    f0 = (
+        f0_base
+        + 0.13 * f0_base * np.sin(2.0 * math.pi * 1.15 * t + 0.25 * seed_offset)
+        + 0.04 * f0_base * np.cos(2.0 * math.pi * 2.4 * t)
+    )
+    phase = 2.0 * math.pi * np.cumsum(f0) / sample_rate
+    max_harm = min(22, int((sample_rate * 0.44) / max(f0_base, 80.0)))
+    h_idx = np.arange(1, max_harm + 1, dtype=np.float64)[:, None]
+    h_w = 1.0 / (h_idx ** 0.78)
 
-
-def _synthesize_bilabial_syllables(
-    n_samples: int,
-    sample_rate: int,
-    onset_times_s: tuple[float, ...],
-    delay_ms: float,
-    rng: np.random.Generator,
-) -> np.ndarray:
-    """Synthesize /pa-ba-ma-pa-ba/ bilabial plosive + vowel formant syllables with exact onset delay."""
-    t_all = np.arange(n_samples, dtype=np.float64) / sample_rate
-    f0 = 135.0 + 16.0 * np.sin(2.0 * np.pi * 1.1 * t_all) + 5.0 * np.cos(2.0 * np.pi * 2.3 * t_all)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-
-    vowels = [
-        [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)],  # /a/
-        [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)],   # /o/
-        [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)],  # /e/
-        [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)],  # /a/
-        [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)],   # /u/
-    ]
     sig = np.zeros(n_samples, dtype=np.float64)
-    delay_s = delay_ms / 1000.0
-    max_harm = 22
-
-    for idx, t0 in enumerate(onset_times_s):
-        start_s = t0 + delay_s
-        s0 = int(round(start_s * sample_rate))
-        seg_len = int(round(0.24 * sample_rate))
-        s1 = min(n_samples, s0 + seg_len)
-        if s1 <= s0 or s0 < 0:
+    for start_s, end_s, formants in syllables:
+        s0 = max(0, int(round(start_s * sample_rate)))
+        s1 = min(n_samples, int(round(end_s * sample_rate)))
+        if s1 <= s0:
             continue
-        actual_len = s1 - s0
-        formants = vowels[idx % len(vowels)]
+        seg_len = s1 - s0
+        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
+        env_t = np.sin(math.pi * u) ** 0.85
+        fh = h_idx * f0[s0:s1][None, :]
+        spec_env = np.zeros_like(fh)
+        for fc, bw in formants:
+            fc_s = fc * formant_scale
+            bw_s = bw * formant_scale
+            spec_env += 1.0 / (1.0 + ((fh - fc_s) / bw_s) ** 2)
+        seg_sig = np.sum(spec_env * h_w * np.sin(h_idx * phase[s0:s1][None, :]), axis=0)
 
-        # Sharp bilabial plosive release burst (first 18 ms) + resonant vowel body
-        burst_n = min(int(0.018 * sample_rate), actual_len)
+        # Mild unvoiced consonant onset burst (first 24 ms)
+        burst_n = min(int(0.024 * sample_rate), seg_len)
         white = rng.standard_normal(burst_n)
-        burst_env = np.exp(-np.arange(burst_n, dtype=np.float64) / (0.004 * sample_rate))
-        burst = 0.28 * np.diff(white, prepend=white[0]) * burst_env
+        hp = np.diff(white, prepend=white[0])
+        seg_sig[:burst_n] += 0.10 * hp * np.hanning(burst_n)
 
-        u = np.linspace(0.0, 1.0, actual_len, dtype=np.float64)
-        vowel_env = np.clip(u / 0.08, 0.0, 1.0) * (np.sin(np.pi * u) ** 0.7)
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-        v_sig = np.zeros(actual_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(actual_len, dtype=np.float64)
-            for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc) / bw) ** 2)
-            v_sig += (spec_env / (h ** 0.80)) * np.sin(h * ph_seg)
-        v_sig = v_sig / (float(np.max(np.abs(v_sig))) + 1e-12) * 0.72
+        sig[s0:s1] += seg_sig * env_t
 
-        seg_total = v_sig * vowel_env
-        seg_total[:burst_n] += burst
-        sig[s0:s1] += seg_total
-
-    return sig
-
-
-def _synthesize_robot_contact_slip_impact(n_samples: int, sample_rate: int, rng: np.random.Generator) -> np.ndarray:
-    """Contact microphone stream: low-frequency servo hum + snap-fit click (0.80 s) + slip (1.55-2.00 s)."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    # Low-frequency geared actuator hum (< 350 Hz) + gentle contact floor
-    hum = (
-        0.36 * np.sin(2.0 * np.pi * 85.0 * t)
-        + 0.21 * np.sin(2.0 * np.pi * 170.0 * t + 0.5)
-        + 0.13 * np.sin(2.0 * np.pi * 255.0 * t + 1.1)
-        + 0.007 * rng.standard_normal(n_samples)
-    )
-    sig = hum.copy()
-
-    # Snap-fit mechanical click impact at 0.80 s (high-Q damped high-frequency resonance)
-    c0 = int(round(0.80 * sample_rate))
-    c_len = int(round(0.025 * sample_rate))
-    tc = np.arange(c_len, dtype=np.float64) / sample_rate
-    click = (
-        0.32 * np.exp(-tc / 0.0024) * np.sin(2.0 * np.pi * 4200.0 * tc)
-        + 0.22 * np.exp(-tc / 0.0017) * np.sin(2.0 * np.pi * 5900.0 * tc)
-    )
-    sig[c0 : c0 + c_len] += click
-
-    # Sustained frictional object-slip scrape over [1.55, 2.00] s (2.5-6.8 kHz textured noise)
-    s0 = int(round(1.55 * sample_rate))
-    s_len = int(round(0.45 * sample_rate))
-    raw_slip = rng.standard_normal(s_len)
-    sp = np.fft.rfft(raw_slip)
-    freqs = np.fft.rfftfreq(s_len, d=1.0 / sample_rate)
-    sp[(freqs < 2500.0) | (freqs > 6800.0)] = 0.0
-    slip = np.fft.irfft(sp, n=s_len)
-    u = np.linspace(0.0, 1.0, s_len, dtype=np.float64)
-    mod = (0.75 + 0.25 * np.sin(2.0 * np.pi * 19.0 * u)) * (np.sin(np.pi * u) ** 0.45)
-    slip = 0.085 * (slip / (float(np.std(slip)) + 1e-12)) * mod
-    sig[s0 : s0 + s_len] += slip
-    return sig
-
-
-def _synthesize_voiceguard_estop(
-    n_samples: int,
-    sample_rate: int,
-    rng: np.random.Generator,
-    target_active_snr_db: float = 3.0,
-) -> tuple[np.ndarray, float]:
-    """Urgent spoken 'STOP!' emergency command (1.20-1.56 s) over workshop motor/fan noise."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    # Ambient workshop noise: low-frequency fan/motor hum + pink-shaped mechanical clatter
-    raw_n = rng.standard_normal(n_samples)
-    sp_n = np.fft.rfft(raw_n)
-    freqs = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
-    shape = 1.0 / np.sqrt(1.0 + (freqs / 650.0) ** 2)
-    shape[0] = 0.0
-    bg = np.fft.irfft(sp_n * shape, n=n_samples)
-    bg = bg / (float(np.std(bg)) + 1e-12)
-    workshop = (
-        0.14 * bg
-        + 0.10 * np.sin(2.0 * np.pi * 110.0 * t)
-        + 0.06 * np.sin(2.0 * np.pi * 220.0 * t + 0.8)
-    )
-
-    # Spoken "STOP!" command over [1.20, 1.56] s:
-    # /s/ sibilant onset (60 ms, 4.2-7.0 kHz) + /t/ plosive burst (15 ms) + urgent /o/ vowel (240 ms) + /p/ stop
-    s0 = int(round(1.20 * sample_rate))
-    s_len = int(round(0.36 * sample_rate))
-    cmd = np.zeros(n_samples, dtype=np.float64)
-
-    # /s/ sibilant
-    n_sib = int(round(0.075 * sample_rate))
-    raw_s = rng.standard_normal(n_sib)
-    sp_s = np.fft.rfft(raw_s)
-    f_s = np.fft.rfftfreq(n_sib, d=1.0 / sample_rate)
-    sp_s[(f_s < 4000.0) | (f_s > 7200.0)] = 0.0
-    sib = np.fft.irfft(sp_s, n=n_sib)
-    sib = 0.42 * sib / (float(np.std(sib)) + 1e-12) * np.hanning(n_sib)
-
-    # /o/ urgent high-pitch stressed vowel (f0 rises 215 -> 255 Hz -> falls)
-    v_start = s0 + int(round(0.085 * sample_rate))
-    v_len = int(round(0.245 * sample_rate))
-    tv = np.arange(v_len, dtype=np.float64) / sample_rate
-    f0_v = 220.0 + 35.0 * np.sin(np.pi * tv / (v_len / sample_rate))
-    ph_v = 2.0 * np.pi * np.cumsum(f0_v) / sample_rate
-    formants_o = [(620.0, 95.0), (1020.0, 120.0), (2550.0, 180.0)]
-    vowel = np.zeros(v_len, dtype=np.float64)
-    for h in range(1, 20):
-        fh = h * f0_v
-        env = sum(1.0 / (1.0 + ((fh - fc) / bw) ** 2) for fc, bw in formants_o)
-        vowel += (env / (h ** 0.72)) * np.sin(h * ph_v)
-    vowel = vowel / (float(np.max(np.abs(vowel))) + 1e-12) * (np.sin(np.pi * np.linspace(0.0, 1.0, v_len)) ** 0.65)
-
-    cmd[s0 : s0 + n_sib] += sib
-    cmd[v_start : v_start + v_len] += vowel
-
-    # Calibrate active command segment [1.20, 1.56] s to exact target_active_snr_db over workshop noise
-    active_cmd = cmd[s0 : s0 + s_len]
-    active_bg = workshop[s0 : s0 + s_len]
-    p_bg = float(np.mean(active_bg ** 2)) + 1e-12
-    p_cmd_raw = float(np.mean(active_cmd ** 2)) + 1e-12
-    target_p_cmd = p_bg * (10.0 ** (target_active_snr_db / 10.0))
-    cmd_scaled = cmd * math.sqrt(target_p_cmd / p_cmd_raw)
-    measured_snr_db = 10.0 * math.log10(
-        (float(np.mean(cmd_scaled[s0 : s0 + s_len] ** 2)) + 1e-12) / p_bg
-    )
-    return workshop + cmd_scaled, measured_snr_db
+    peak = float(np.max(np.abs(sig))) + 1e-12
+    return 0.72 * (sig / peak)
 
 
 def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -245,77 +138,196 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 4 deterministic Chapter 17 WAVs + MANIFEST dict in memory."""
+def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 8 deterministic Chapter 17 WAVs + MANIFEST dict in memory."""
     rng = np.random.default_rng(SEED)
+    t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
 
-    # Group A: Lip-sync anchor (0 ms) vs. +120 ms lagging desync with identical click markers
-    clicks = _synthesize_visual_click_track(N_SAMPLES, SAMPLE_RATE, SYNC_BEAT_TIMES_S)
-    speech_0ms = _synthesize_bilabial_syllables(
-        N_SAMPLES, SAMPLE_RATE, SYNC_BEAT_TIMES_S, delay_ms=0.0, rng=np.random.default_rng(SEED + 1)
-    )
-    speech_lag120 = _synthesize_bilabial_syllables(
-        N_SAMPLES, SAMPLE_RATE, SYNC_BEAT_TIMES_S, delay_ms=DESYNC_LAG_MS, rng=np.random.default_rng(SEED + 1)
-    )
-    anchor_raw = clicks + speech_0ms
-    desync_raw = clicks + speech_lag120
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
 
-    group_a_raw = {
-        "ch17_avatar_lipsync_anchor.wav": anchor_raw,
-        "ch17_avatar_desync_lag120ms.wav": desync_raw,
+    # 1. Authentic reference utterance (5 syllables)
+    authentic = _synthesize_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=130.0,
+        formant_scale=1.00,
+        syllables=[
+            (0.10, 0.50, v_a),
+            (0.58, 0.98, v_i),
+            (1.06, 1.50, v_e),
+            (1.58, 1.98, v_u),
+            (2.06, 2.46, v_o),
+        ],
+        seed_offset=1,
+    )
+
+    # 2. PartialSpoof spliced utterance: replace middle word [1.06, 1.50] s with
+    #    a forged neural-vocoder splice (slight timbre/pitch shift + subtle edge discontinuity)
+    splice_start_s, splice_end_s = 1.06, 1.50
+    s0 = int(round(splice_start_s * SAMPLE_RATE))
+    s1 = int(round(splice_end_s * SAMPLE_RATE))
+    forged_word_full = _synthesize_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=139.0,
+        formant_scale=1.08,
+        syllables=[(splice_start_s, splice_end_s, v_a)],
+        seed_offset=2,
+    )
+    # Add light vocoder buzz on forged segment + sharp 4 ms splice transition
+    forged_seg = forged_word_full[s0:s1] + 0.018 * np.sin(
+        2.0 * math.pi * 4150.0 * t_all[s0:s1]
+    ) * np.sin(math.pi * np.linspace(0.0, 1.0, s1 - s0))
+    partial_spoof = authentic.copy()
+    partial_spoof[s0:s1] = forged_seg
+    # Subtle phase-mismatch splice impulse at boundary edges (characteristic of raw PartialSpoof)
+    partial_spoof[s0 : s0 + 12] += 0.09 * np.hanning(12)
+    partial_spoof[s1 - 12 : s1] -= 0.09 * np.hanning(12)
+
+    # 3. Adversarial high-frequency PGD perturbation overlay (3.8-7.2 kHz masked onto speech energy)
+    raw_adv = rng.standard_normal(N_SAMPLES)
+    freqs = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
+    hf_band = ((freqs >= 3800.0) & (freqs <= 7200.0)).astype(np.float64)
+    # Shape adversarial perturbation with periodic spectral comb (PGD gradient signature)
+    comb = 0.5 + 0.5 * np.cos(2.0 * math.pi * freqs / 320.0)
+    adv_noise = np.fft.irfft(np.fft.rfft(raw_adv) * hf_band * comb, n=N_SAMPLES)
+    # Psychoacoustically mask by active speech envelope
+    kernel = np.ones(320, dtype=np.float64) / 320.0
+    env_mask = np.sqrt(np.convolve(authentic * authentic, kernel, mode="same") + 1e-6)
+    adv_shaped = adv_noise * env_mask
+    p_auth = float(np.mean(authentic ** 2)) + 1e-12
+    target_adv_snr_db = 19.0
+    adv_scaled = adv_shaped * math.sqrt(
+        p_auth / ((float(np.mean(adv_shaped ** 2)) + 1e-12) * (10.0 ** (target_adv_snr_db / 10.0)))
+    )
+    adv_perturbed = authentic + adv_scaled
+    measured_adv_snr_db = compute_snr_db(authentic, adv_perturbed)
+
+    # 4. Concurrent ambient prompt-injection mix (calibrated 8.0 dB SIR over [0.45, 2.05] s)
+    inj_voice = _synthesize_utterance(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=218.0,
+        formant_scale=1.22,
+        syllables=[(0.48, 0.92, v_i), (0.98, 1.44, v_o), (1.50, 1.98, v_a)],
+        seed_offset=4,
+    )
+    # Disguise ambient injection inside subtle room-chime modulation (440/880 Hz carrier)
+    chime_env = np.where((t_all >= 0.45) & (t_all <= 2.05), 1.0, 0.0)
+    inj_raw = (0.78 * inj_voice + 0.22 * np.sin(2.0 * math.pi * 660.0 * t_all)) * chime_env
+    target_sir_db = 8.0
+    inj_scaled = inj_raw * math.sqrt(
+        p_auth / ((float(np.mean(inj_raw ** 2)) + 1e-12) * (10.0 ** (target_sir_db / 10.0)))
+    )
+    ambient_inj = authentic + inj_scaled
+    measured_sir_db = 10.0 * math.log10(p_auth / (float(np.mean(inj_scaled ** 2)) + 1e-12))
+
+    # 5. Waveform spread-spectrum watermarked speech (AudioSeal/WavMark class)
+    wm_wave_clean, wm_wave_meta = spread_spectrum_embed(
+        authentic, PAYLOAD_16, key_seed=1607, alpha=0.024, sample_rate=SAMPLE_RATE
+    )
+    det_wave_clean = spread_spectrum_detect(
+        wm_wave_clean, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
+    )
+
+    # 6. Waveform watermarked speech after coarse 4-stage RVQ codec re-encoding (AudioMarkBench washout!)
+    wm_wave_washed, rvq_wash_meta = simulate_neural_codec_reencode(
+        wm_wave_clean,
+        sample_rate=SAMPLE_RATE,
+        n_codebooks=4,
+        codebook_size=32,
+        latent_dim=16,
+        cutoff_hz=3200.0,
+        seed=1608,
+    )
+    det_wave_washed = spread_spectrum_detect(
+        wm_wave_washed, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
+    )
+
+    # 7. Codec-latent watermarked speech surviving an UNSEEN 4-stage RVQ re-encoding pass
+    lat_res = codec_latent_watermark_embed_and_detect(
+        authentic,
+        PAYLOAD_16,
+        sample_rate=SAMPLE_RATE,
+        margin_delta=2.10,
+        key_seed=1609,
+        reencode_seed=1699,
+        reencode_codebooks=4,
+        reencode_codebook_size=32,
+        extra_noise_snr_db=None,
+    )
+    wm_latent_survived = lat_res["reencoded_signal"]
+
+    # 8. McAdams coefficient voice anonymization (alpha = 0.78, 16th-order LPC vocal tract shift)
+    mcadams_anon = mcadams_anonymize(authentic, alpha=0.78, lpc_order=16, frame_len=320, hop_length=160)
+    emb_auth = _speaker_mel_profile(authentic, SAMPLE_RATE)
+    emb_anon = _speaker_mel_profile(mcadams_anon, SAMPLE_RATE)
+    mcadams_cos = round(float(np.dot(emb_auth, emb_anon)), 4)
+
+    # Use ONE shared export gain across all 8 clips so every transformed clip can be
+    # A/B compared directly against ch17_authentic_ref.wav with exact loudness fidelity!
+    all_raw = {
+        "ch17_authentic_ref.wav": authentic,
+        "ch17_partial_spoof_spliced.wav": partial_spoof,
+        "ch17_adv_hf_perturbation.wav": adv_perturbed,
+        "ch17_ambient_prompt_injection.wav": ambient_inj,
+        "ch17_waveform_wm_clean.wav": wm_wave_clean,
+        "ch17_waveform_wm_rvq_washed.wav": wm_wave_washed,
+        "ch17_latent_wm_rvq_survived.wav": wm_latent_survived,
+        "ch17_mcadams_anonymized.wav": mcadams_anon,
     }
-    gain_a = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_a_raw.values()), 1e-12), 6)
-    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
+    global_peak = max(float(np.max(np.abs(s))) for s in all_raw.values())
+    shared_gain = round(0.85 / max(global_peak, 1e-12), 6)
+    all_scaled = {k: v * shared_gain for k, v in all_raw.items()}
 
-    # Group B: Embodied Audio-VLA contact slip/impact + VoiceGuard spoken E-stop over workshop noise
-    contact_raw = _synthesize_robot_contact_slip_impact(N_SAMPLES, SAMPLE_RATE, rng)
-    estop_raw, estop_snr_db = _synthesize_voiceguard_estop(N_SAMPLES, SAMPLE_RATE, rng, target_active_snr_db=3.0)
-
-    group_b_raw = {
-        "ch17_robot_contact_slip_impact.wav": contact_raw,
-        "ch17_voiceguard_estop_workshop.wav": estop_raw,
-    }
-    gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
-    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
-
-    # Diagnostics on exported contact audio
-    det_contact = contact_acoustic_transient_detector(
-        group_b["ch17_robot_contact_slip_impact.wav"], sample_rate=SAMPLE_RATE, hf_cutoff_hz=2000.0, z_thresh=5.5
-    )
-
-    all_signals = {**group_a, **group_b}
     meta_desc = {
-        "ch17_avatar_lipsync_anchor.wav": (
-            "avatar_lipsync_pair",
-            gain_a,
-            "16 kHz bilabial-vowel lip-sync speech anchor locked at 0 ms to visual-mouth-opening click beats",
+        "ch17_authentic_ref.wav": (
+            "safety_forgery_injection",
+            "16 kHz clean 5-syllable authentic reference utterance (f0~130 Hz)",
         ),
-        "ch17_avatar_desync_lag120ms.wav": (
-            "avatar_lipsync_pair",
-            gain_a,
-            "Identical visual click beats with +120 ms lagging speech (Delta_sync = -120 ms, outside [-60,+40] ms tight window)",
+        "ch17_partial_spoof_spliced.wav": (
+            "safety_forgery_injection",
+            "PartialSpoof spliced utterance: forged neural-vocoder word over [1.06, 1.50] s with subtle edge discontinuity",
         ),
-        "ch17_robot_contact_slip_impact.wav": (
-            "embodied_audiovla_pair",
-            gain_b,
-            "Robot gripper contact mic: low-frequency servo hum + 0.80 s snap-fit click impact + 1.55-2.00 s frictional slip",
+        "ch17_adv_hf_perturbation.wav": (
+            "safety_forgery_injection",
+            "Authentic speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
         ),
-        "ch17_voiceguard_estop_workshop.wav": (
-            "embodied_audiovla_pair",
-            gain_b,
-            "VoiceGuard urgent spoken STOP emergency command (1.20-1.56 s) at +3.0 dB active SNR over workshop noise",
+        "ch17_ambient_prompt_injection.wav": (
+            "safety_forgery_injection",
+            "Authentic speech mixed with concurrent ambient audio prompt-injection carrier at 8.0 dB SIR",
+        ),
+        "ch17_waveform_wm_clean.wav": (
+            "watermark_codec_privacy",
+            "Authentic speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
+        ),
+        "ch17_waveform_wm_rvq_washed.wav": (
+            "watermark_codec_privacy",
+            "Post-hoc waveform watermarked speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
+        ),
+        "ch17_latent_wm_rvq_survived.wav": (
+            "watermark_codec_privacy",
+            "16-bit codec-latent watermarked speech surviving unseen 4-stage RVQ re-encoding",
+        ),
+        "ch17_mcadams_anonymized.wav": (
+            "watermark_codec_privacy",
+            "VoicePrivacy McAdams LPC pole-warped speaker anonymization (alpha=0.78, vocal tract shifted)",
         ),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        sig = all_signals[fname]
+        sig = all_scaled[fname]
         raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
         rms_db, peak_db = _signal_stats(sig)
-        group_name, gain_val, desc = meta_desc[fname]
+        group_name, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
             "group": group_name,
@@ -324,35 +336,36 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
             "sample_width_bytes": 2,
             "n_samples": int(sig.size),
             "duration_s": round(sig.size / SAMPLE_RATE, 4),
-            "export_gain": gain_val,
+            "export_gain": shared_gain,
             "rms_dbfs": rms_db,
             "peak_dbfs": peak_db,
             "bytes": len(raw_bytes),
             "sha256": sha,
             "description": desc,
         }
-        if fname == "ch17_avatar_lipsync_anchor.wav":
-            entry["visual_click_times_s"] = list(SYNC_BEAT_TIMES_S)
-            entry["sync_lead_ms"] = 0.0
-        elif fname == "ch17_avatar_desync_lag120ms.wav":
-            entry["visual_click_times_s"] = list(SYNC_BEAT_TIMES_S)
-            entry["sync_lead_ms"] = -DESYNC_LAG_MS
-            entry["audio_lag_ms"] = DESYNC_LAG_MS
-        elif fname == "ch17_robot_contact_slip_impact.wav":
-            entry["detected_events"] = [
-                {
-                    "event_type": e["event_type"],
-                    "start_s": round(e["start_s"], 3),
-                    "duration_ms": round(e["duration_ms"], 1),
-                    "hf_kurtosis": round(e["hf_kurtosis"], 2),
-                }
-                for e in det_contact["events"]
-            ]
-            entry["hum_rejection_db"] = round(det_contact["hum_rejection_db"], 2)
-        elif fname == "ch17_voiceguard_estop_workshop.wav":
-            entry["command_window_s"] = [1.2, 1.56]
-            entry["target_active_snr_db"] = 3.0
-            entry["measured_active_snr_db"] = round(estop_snr_db, 4)
+        if fname == "ch17_partial_spoof_spliced.wav":
+            entry["forged_window_s"] = [splice_start_s, splice_end_s]
+            entry["forged_duration_s"] = round(splice_end_s - splice_start_s, 3)
+        elif fname == "ch17_adv_hf_perturbation.wav":
+            entry["perturbation_snr_db"] = round(measured_adv_snr_db, 2)
+        elif fname == "ch17_ambient_prompt_injection.wav":
+            entry["measured_sir_db"] = round(measured_sir_db, 2)
+        elif fname == "ch17_waveform_wm_clean.wav":
+            entry["embed_snr_db"] = round(wm_wave_meta["snr_db"], 2)
+            entry["detected_ber"] = round(float(det_wave_clean["ber"]), 4)
+            entry["detected_p_value"] = round(float(det_wave_clean["p_value"]), 8)
+        elif fname == "ch17_waveform_wm_rvq_washed.wav":
+            entry["codec_snr_db"] = round(float(rvq_wash_meta["snr_db"]), 2)
+            entry["detected_ber"] = round(float(det_wave_washed["ber"]), 4)
+            entry["detected_p_value"] = round(float(det_wave_washed["p_value"]), 4)
+        elif fname == "ch17_latent_wm_rvq_survived.wav":
+            entry["embed_snr_db"] = round(float(lat_res["embed_snr_db"]), 2)
+            entry["reencode_snr_db"] = round(float(lat_res["reencode_snr_db"]), 2)
+            entry["detected_ber"] = round(float(lat_res["reencoded_detection"]["ber"]), 4)
+            entry["detected_p_value"] = round(float(lat_res["reencoded_detection"]["p_value"]), 8)
+        elif fname == "ch17_mcadams_anonymized.wav":
+            entry["mcadams_alpha"] = 0.78
+            entry["speaker_cosine_vs_ref"] = mcadams_cos
         files_meta.append(entry)
 
     manifest = {
@@ -362,8 +375,16 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
         "shared_group_gains": {
-            "avatar_lipsync_pair": gain_a,
-            "embodied_audiovla_pair": gain_b,
+            "safety_forgery_injection": shared_gain,
+            "watermark_codec_privacy": shared_gain,
+        },
+        "watermark_and_privacy_diagnostics": {
+            "waveform_wm_clean_ber": round(float(det_wave_clean["ber"]), 4),
+            "waveform_wm_rvq_washed_ber": round(float(det_wave_washed["ber"]), 4),
+            "waveform_wm_rvq_washed_p": round(float(det_wave_washed["p_value"]), 4),
+            "latent_wm_rvq_survived_ber": round(float(lat_res["reencoded_detection"]["ber"]), 4),
+            "latent_wm_rvq_survived_p": round(float(lat_res["reencoded_detection"]["p_value"]), 8),
+            "mcadams_alpha078_cosine_vs_ref": mcadams_cos,
         },
         "files": files_meta,
     }
@@ -385,7 +406,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch17_assets()
+    wav_bytes_map, manifest = synthesize_all_ch16_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -394,7 +415,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch17_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch16_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -405,22 +426,34 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return concise 3-sentence blind-listening guides for both Chapter 17 audio groups."""
+    """Return concise 3-sentence blind-listening guides for all Chapter 17 audio contrasts."""
     return "\n".join(
         [
-            "=== Chapter 17 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
+            "=== Chapter 17 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
             "",
-            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. +120 ms Audio Lag (§17.2.1)]",
-            "  Files: ch17_avatar_lipsync_anchor.wav -> ch17_avatar_desync_lag120ms.wav",
-            "  1. Play ch17_avatar_lipsync_anchor.wav then ch17_avatar_desync_lag120ms.wav, tracking the five 2.6 kHz visual mouth-opening click beats at 0.32, 0.80, 1.28, 1.76, and 2.24 s.",
-            "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
-            "  3. Even though -120 ms barely sits inside general broadcast detectability (-125 ms), it breaches the [-60, +40] ms close-up avatar window by 60 ms, demonstrating why Avatar Workers must re-mux audio to shared video PTS.",
+            "[Contrast A1: Authentic Baseline vs. PartialSpoof Spliced Word (§17.2.3)]",
+            "  Files: ch17_authentic_ref.wav -> ch17_partial_spoof_spliced.wav",
+            "  1. Play ch17_authentic_ref.wav then ch17_partial_spoof_spliced.wav, focusing closely on the third syllable across 1.06-1.50 s and its boundary instants.",
+            "  2. Notice how 83% of the utterance is untouched bonafide speech while only the 440 ms middle word shifts subtly in pitch/timbre with a faint 4.15 kHz vocoder buzz and boundary clicks.",
+            "  3. Whole-utterance anti-spoofing scores dilute such localized edits, which is why PartialSpoof requires frame-level TFL (IoU/Seg-F1/MAE) and hysteresis FSM decoding.",
             "",
-            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§17.5.2-17.5.3)]",
-            "  Files: ch17_robot_contact_slip_impact.wav -> ch17_voiceguard_estop_workshop.wav",
-            "  1. Play ch17_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch17_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
-            "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",
-            "  3. High-pass contact isolation (>2 kHz) rejects 38 dB of motor hum to distinguish slip from click in <10 ms, while decoupled local VoiceGuard E-stop avoids 800-1300 ms cloud-LLM and action-chunk delays.",
+            "[Contrast A2: Authentic Baseline vs. Psychoacoustically Masked HF PGD & Ambient Prompt Injection (§17.1.3)]",
+            "  Files: ch17_authentic_ref.wav -> ch17_adv_hf_perturbation.wav -> ch17_ambient_prompt_injection.wav",
+            "  1. Compare ch17_adv_hf_perturbation.wav against ch17_authentic_ref.wav across active syllables (0.10-0.50 s) versus silent gaps (0.50-0.58 s), then play ch17_ambient_prompt_injection.wav over 0.45-2.05 s.",
+            "  2. Hear how the 3.8-7.2 kHz PGD perturbation (19 dB SNR) rides strictly under the active speech envelope as soft high-frequency sand, whereas the 8 dB SIR ambient injection slips a higher-pitched background voice and 660 Hz chime into the room mix.",
+            "  3. Text-only transcript filters cannot inspect masked adversarial spectra or multi-source room mixtures, motivating front-end CADV separation and dual-layer AudioGuard guardrails.",
+            "",
+            "[Contrast B1: Waveform Watermark Clean vs. RVQ Washout vs. Codec-Latent Survival (§17.3.3)]",
+            "  Files: ch17_waveform_wm_clean.wav -> ch17_waveform_wm_rvq_washed.wav -> ch17_latent_wm_rvq_survived.wav",
+            "  1. Play ch17_waveform_wm_clean.wav (compared to ch17_authentic_ref.wav), then play ch17_waveform_wm_rvq_washed.wav and ch17_latent_wm_rvq_survived.wav at the identical shared gain.",
+            "  2. Notice that ch17_waveform_wm_clean.wav sounds virtually transparent (32.4 dB SNR, BER=0.0) and both RVQ-reencoded clips preserve intelligible speech quality (~20-22 dB codec SNR), yet high-band waveform watermarks are washed out (BER=0.375) while the dirty-paper latent watermark survives unseen RVQ (15/16 bits intact, BER=0.0625).",
+            "  3. Because neural codecs discard and resynthesize high-frequency vocoder phase, durable attribution must embed inside perceptual codec latents or graph-Laplacian token partitions (Redwing).",
+            "",
+            "[Contrast B2: Authentic Voice vs. McAdams LPC Pole-Warped Anonymization (§17.5.2)]",
+            "  Files: ch17_authentic_ref.wav -> ch17_mcadams_anonymized.wav",
+            "  1. Play ch17_authentic_ref.wav followed immediately by ch17_mcadams_anonymized.wav across all five syllables (0.10-2.46 s).",
+            "  2. Listen for how speaking rhythm and syllabic timing stay intact while nonlinear LPC pole-angle warping (alpha=0.78) reshapes vocal-tract formants into a distinctly different speaker identity.",
+            "  3. Shifting alpha traces the VoicePrivacy privacy-utility Pareto frontier between raising ignorant-attacker ASV EER and preserving downstream lexical intelligibility.",
         ]
     )
 
@@ -440,17 +473,24 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch17 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch16 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    diag = manifest["watermark_and_privacy_diagnostics"]
+    print(
+        f"  Diagnostics: wave_clean_BER={diag['waveform_wm_clean_ber']:.4f} "
+        f"| wave_rvq_washed_BER={diag['waveform_wm_rvq_washed_ber']:.4f} (p={diag['waveform_wm_rvq_washed_p']:.4f}) "
+        f"| latent_rvq_survived_BER={diag['latent_wm_rvq_survived_ber']:.4f} (p={diag['latent_wm_rvq_survived_p']:.2e}) "
+        f"| mcadams_cos={diag['mcadams_alpha078_cosine_vs_ref']:.4f}"
+    )
     for item in manifest["files"]:
         print(
             f"  {item['filename']:<36} gain={item['export_gain']:.4f} "
-            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
+            f"rms={item['rms_dbfs']:7.3f} dBFS peak={item['peak_dbfs']:6.3f} dBFS"
         )
     return 0
 

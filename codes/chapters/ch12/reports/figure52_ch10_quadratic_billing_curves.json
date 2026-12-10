@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "figure": "fig52_ch10_quadratic_billing_curves.png",
+  "chapter": "ch12",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "reports/snapshots/2026-12.json": "ecafbc47a6965eec5be99709c96f4048c8ccd5415e511e089b2bfe8e5afb3bce",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "oai_10turn_cached_usd_min": 0.0431,
+    "oai_10turn_busted_usd_min": 0.152,
+    "gemini_comp_10turn_usd_min": 0.0423,
+    "gemini_10turn_tight_comp_note": "$0.0290-$0.0423/min (Gemini 3.8 / 4 Live aligned 10-turn context-compression range; uncached 10-turn $0.0887/min)",
+    "gpt_live_11_two_tier_note": "frontend $0.0500/min + backend LLM -> cached $0.0570/min, uncached $0.0700/min",
+    "snapshot_reference": {
+      "duration_min": 5.0,
+      "turns": 10,
+      "active_split_pct": {
+        "user": 40,
+        "agent": 40,
+        "silence": 20
+      },
+      "barge_in_tts_waste_pct": 20,
+      "agent_chars_synthesized": 2040,
+      "system_prompt_text_tokens": 1000
+    }
+  }
+}

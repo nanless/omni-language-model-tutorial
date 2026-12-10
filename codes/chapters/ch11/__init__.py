@@ -1,1 +1,1 @@
-"""Chapter 11: Pre-Training, Data Engineering, Multi-Stage Alignment & Audio RL."""
+"""Chapter 11: Full-Duplex Dialogue, Turn-Taking & Interruption (Zero-GPU Pure NumPy)."""

@@ -1,331 +1,315 @@
-"""Independent unit tests for Chapter 14 zero-GPU spatial-array & generative-SE bridge core,
-E14-01..E14-14 experiments, and 8 deterministic stereo/binaural WAV + MANIFEST assets.
-"""
+"""Independent unit tests for Chapter 14 zero-GPU kernels and E14-01..E14-16."""
 from __future__ import annotations
 
 import math
 import time
 import unittest
-import wave
 
 import numpy as np
 
-from codes.chapters.ch00.io_contracts import strict_json_loads
 from codes.chapters.ch14.chapter14_experiments import run_all_experiments
-from codes.chapters.ch14.core.spatial_foa_bridge import (
-    _beamformer_sinr_db,
-    ab_sdr_db,
-    angular_error_deg,
-    check_so3_foa_equivariance,
-    comb_filter_metrics,
-    comb_filter_response,
-    compare_generative_se_hallucination,
-    compute_miipher2_corpus_budget,
-    decode_foa_to_binaural,
-    encode_foa_ambix,
-    evaluate_foa_mono_and_phase_collapse,
-    evaluate_oa_sweep,
-    evaluate_semantic_hearing_binaural_cues,
-    evaluate_sing_monaural_microstructure,
-    foa_active_intensity_doa,
-    foa_ambix_rotation_matrix,
-    foa_diffuseness,
-    iwamoto_opd_decompose,
-    observation_adding_mix,
-    rotate_foa_ambix,
-    select_frontend_omni_stack,
-    simulate_ula_beamforming_vs_codec_phase,
-    sing_microstructure_magnitude,
-    so3_rotation_matrix,
-    ula_delay_and_sum_weights,
-    ula_mvdr_weights,
-    ula_steering_vector,
-    unit_direction_vector,
-    woodworth_itd_seconds,
-)
-from codes.chapters.ch14.examples.generate_ch14_audio import (
-    AUDIO_DIR,
-    EXPECTED_WAVS,
-    MANIFEST_NAME,
-    SAMPLE_RATE,
-    check_audio,
+from codes.chapters.ch14.core.wer_normalizer_traps import (
+    bradley_terry_bootstrap_ci,
+    bradley_terry_elo,
+    bradley_terry_loglik_and_grad,
+    build_selection_scenarios,
+    compute_cer,
+    compute_cpwer,
+    compute_fad_psd_safe,
+    compute_mer,
+    compute_wer,
+    deaf_and_order_bias_audit,
+    evaluate_four_layer_license,
+    evaluate_normalizer_bias_suite,
+    fad_inf_extrapolation,
+    fit_bradley_terry_mle,
+    kendall_tau_a,
+    levenshtein_align,
+    pareto_frontier_select,
+    pass_power_k,
+    proxy_calibration_and_ceiling_audit,
+    simulate_cross_panel_mos_shift,
+    simulate_sim_o_vs_sim_r,
+    spearman_rank_corr,
+    streaming_rtf_and_latency_audit,
+    whisper_style_normalize,
 )
 
 
-class TestChapter14BeamformingAndOpdCore(unittest.TestCase):
-    def test_ula_dsb_and_mvdr_exact_distortionless_and_codec_phase_collapse(self):
-        # Independent closed-form check: steering vector unit modulus & exact w^H a_s == 1
-        a_s = ula_steering_vector(freq_hz=2000.0, azimuth_deg=0.0, n_mics=4, spacing_m=0.04)
-        self.assertTrue(np.allclose(a_s, np.ones(4, dtype=np.complex128), atol=1e-14))
+class TestCh13EditDistanceAndNormalizers(unittest.TestCase):
+    def test_levenshtein_invariants_and_metric_axioms(self):
+        # Strictly unique optimal alignment: N_C=6, N_S=1, N_D=1, N_I=1 -> WER = 3/8
+        ref = ["we", "test", "clean", "speech", "models", "on", "real", "data"]
+        hyp = ["we", "build", "clean", "speech", "on", "real", "audio", "data"]
+        r = levenshtein_align(ref, hyp)
+        self.assertEqual(r["n_ref"], 8)
+        self.assertEqual(r["n_hyp"], 8)
+        self.assertEqual(r["n_correct"], 6)
+        self.assertEqual(r["n_sub"], 1)
+        self.assertEqual(r["n_del"], 1)
+        self.assertEqual(r["n_ins"], 1)
+        self.assertEqual(r["n_correct"] + r["n_sub"] + r["n_del"], r["n_ref"])
+        self.assertEqual(r["n_correct"] + r["n_sub"] + r["n_ins"], r["n_hyp"])
+        self.assertAlmostEqual(r["error_rate"], 3.0 / 8.0, places=12)
 
-        a_i = ula_steering_vector(freq_hz=2000.0, azimuth_deg=45.0, n_mics=4, spacing_m=0.04)
-        self.assertTrue(np.allclose(np.abs(a_i), 1.0, atol=1e-14))
+        # Metric axioms: symmetry & triangle inequality
+        a = ["alpha", "beta", "gamma", "delta"]
+        b = ["alpha", "theta", "delta"]
+        c = ["theta", "delta", "omega", "psi"]
+        dab = levenshtein_align(a, b)["edit_distance"]
+        dba = levenshtein_align(b, a)["edit_distance"]
+        dbc = levenshtein_align(b, c)["edit_distance"]
+        dac = levenshtein_align(a, c)["edit_distance"]
+        self.assertEqual(dab, dba)
+        self.assertLessEqual(dac, dab + dbc)
 
-        w_dsb = ula_delay_and_sum_weights(a_s)
-        self.assertAlmostEqual(complex(np.vdot(w_dsb, a_s)).real, 1.0, places=12)
-        self.assertAlmostEqual(complex(np.vdot(w_dsb, a_s)).imag, 0.0, places=12)
+        # Edge cases: empty reference & silence-loop unbounded WER > 1.0
+        self.assertEqual(levenshtein_align([], [])["error_rate"], 0.0)
+        self.assertTrue(math.isinf(levenshtein_align([], ["loop"])["error_rate"]))
+        loop = levenshtein_align(["hi"], ["hi", "um", "um", "um"])
+        self.assertEqual(loop["n_ins"], 3)
+        self.assertAlmostEqual(loop["error_rate"], 3.0, places=12)
 
-        r_n = 1.0 * np.outer(a_i, a_i.conj()) + 0.01 * np.eye(4, dtype=np.complex128)
-        w_mvdr = ula_mvdr_weights(a_s, r_n, diag_load=0.0)
-        self.assertAlmostEqual(complex(np.vdot(w_mvdr, a_s)).real, 1.0, places=12)
-        self.assertAlmostEqual(complex(np.vdot(w_mvdr, a_s)).imag, 0.0, places=12)
-        # MVDR must suppress single directional interferer far deeper than DSB
-        self.assertLess(abs(np.vdot(w_mvdr, a_i)), abs(np.vdot(w_dsb, a_i)) * 0.05)
-
-        sim = simulate_ula_beamforming_vs_codec_phase(n_trials=200, seed=1402)
-        self.assertGreater(sim["mvdr"]["sinr_db"], sim["dsb"]["sinr_db"] + 12.0)
-        # Increasing independent codec phase jitter must monotonically collapse MVDR SINR
-        sinrs = [row["mean_sinr_db"] for row in sim["codec_phase_jitter_sweep"]]
-        for i in range(len(sinrs) - 1):
-            self.assertGreater(sinrs[i], sinrs[i + 1])
-
-        # P1-19: _beamformer_sinr_db must stay finite when w is orthogonal to a_s (zero target_gain)
-        w_orth = np.array([1.0, -1.0, 1.0, -1.0], dtype=np.complex128)
-        m_orth = _beamformer_sinr_db(w_orth, a_s, a_i, 1.0, 1.0, 0.01)
-        self.assertTrue(math.isfinite(m_orth["sinr_db"]))
-        self.assertTrue(math.isfinite(m_orth["white_noise_gain_db"]))
-        self.assertEqual(m_orth["target_response_mag"], 0.0)
-
-    def test_iwamoto_opd_exact_orthogonality_and_oa_monotonic_sar(self):
-        # Independent 3D hand-calculable toy example (even with non-orthogonal s and n!)
-        s = np.array([1.0, 0.0, 0.0], dtype=np.float64)
-        n = np.array([0.2, 1.0, 0.0], dtype=np.float64)  # non-orthogonal to s
-        # Known enhanced vector: s_hat = 0.8*s + 0.25*n + 0.4*[0, 0, 1]
-        s_hat = 0.8 * s + 0.25 * n + np.array([0.0, 0.0, 0.4], dtype=np.float64)
-        opd = iwamoto_opd_decompose(s_hat, s, n)
-
-        # Exact orthogonal projections:
-        # s_target = (s^T s_hat) s = (0.8 + 0.25*0.2) s = 0.85 * [1, 0, 0]
-        # e_noise = [0, 0.25, 0], e_art = [0, 0, 0.4]
-        self.assertTrue(np.allclose(opd["s_target"], [0.85, 0.0, 0.0], atol=1e-13))
-        self.assertTrue(np.allclose(opd["e_noise"], [0.0, 0.25, 0.0], atol=1e-13))
-        self.assertTrue(np.allclose(opd["e_art"], [0.0, 0.0, 0.4], atol=1e-13))
-        self.assertLess(opd["pythagorean_err"], 1e-14)
-        self.assertLess(opd["max_ortho_err"], 1e-14)
-
-        # Closed-form AB-SDR check for lambda_art = 10
-        expected_ab_sdr = 10.0 * math.log10((0.85 ** 2) / (0.25 ** 2 + 10.0 * (0.4 ** 2)))
-        self.assertAlmostEqual(ab_sdr_db(opd, lambda_art=10.0), expected_ab_sdr, places=4)
-
-        # Observation Adding: y_hat(alpha) = alpha*s_hat + (1-alpha)*(s+n)
-        # Artifact vector must scale EXACTLY by alpha: e_art(alpha) == alpha * e_art(1)
-        y_obs = s + n
-        for alpha in (0.0, 0.3, 0.6, 1.0):
-            y_oa = observation_adding_mix(s_hat, y_obs, alpha)
-            opd_oa = iwamoto_opd_decompose(y_oa, s, n)
-            self.assertTrue(np.allclose(opd_oa["e_art"], alpha * opd["e_art"], atol=1e-13))
-
-        # Verify strict SAR monotonicity across OA sweep
-        sweep = evaluate_oa_sweep(s_hat, s, n, lambda_art=10.0)
-        self.assertTrue(sweep["sar_strictly_monotonic_in_1_minus_alpha"])
-        self.assertLess(sweep["max_art_scale_err"], 1e-14)
-
-    def test_generative_se_hallucination_and_miipher2_budget(self):
-        res = compare_generative_se_hallucination(snr_db_list=(-10.0, -5.0, 5.0), n_utterances=40, seed=1405)
-        rows = res["snr_sweep"]
-        # Continuous hybrid (LLaSE-G1/UniPASE) must exhibit substantially lower hallucination than hard discrete SELM
-        self.assertLess(rows[0]["hybrid_halluc_rate_pct"], rows[0]["selm_halluc_rate_pct"] - 15.0)
-        self.assertLess(rows[1]["hybrid_halluc_rate_pct"], rows[1]["selm_halluc_rate_pct"] - 15.0)
-        # Generative outputs lie strictly on clean token manifold (0.0 MSE) while discriminative MSE > 0
-        self.assertEqual(rows[1]["gen_on_manifold_mse"], 0.0)
-        self.assertGreater(rows[1]["disc_off_manifold_mse"], 0.1)
-        self.assertGreater(rows[1]["disc_recon_mse"], rows[1]["disc_off_manifold_mse"])
-
-        # P1-19: seq_len=1 must not raise ZeroDivisionError
-        res_len1 = compare_generative_se_hallucination(snr_db_list=(0.0,), n_utterances=10, seq_len=1, seed=1405)
-        self.assertEqual(res_len1["snr_sweep"][0]["selm_halluc_rate_pct"], 0.0)
-        self.assertEqual(res_len1["snr_sweep"][0]["hybrid_halluc_rate_pct"], 0.0)
-
-        # Closed-form Miipher-2 accelerator-hour identity: H * RTF
-        b = compute_miipher2_corpus_budget(corpus_hours=1_000_000.0, miipher2_rtf=0.0078, ar_selm_rtf=0.15, n_accelerators=64)
-        self.assertAlmostEqual(b["miipher2_accelerator_hours"], 7800.0, places=6)
-        self.assertAlmostEqual(b["ar_selm_accelerator_hours"], 150000.0, places=6)
-        self.assertAlmostEqual(b["speedup_x"], round(0.15 / 0.0078, 2), places=6)
-
-
-class TestChapter14FoaSo3SingAndHearingAidCore(unittest.TestCase):
-    def test_foa_ambix_encoding_active_intensity_and_mono_collapse(self):
-        # Closed-form AmbiX ACN/SN3D weights at az=+90 deg, el=0 deg -> u = [0, 1, 0], ACN [W, Y, Z, X] = [1, 1, 0, 0]
-        s = np.array([1.0, -0.5, 0.25], dtype=np.float64)
-        foa_left = encode_foa_ambix(s, azimuth_deg=90.0, elevation_deg=0.0)
-        self.assertTrue(np.allclose(foa_left[0], s, atol=1e-14))
-        self.assertTrue(np.allclose(foa_left[1], s, atol=1e-14))
-        self.assertTrue(np.allclose(foa_left[2], 0.0, atol=1e-14))
-        self.assertTrue(np.allclose(foa_left[3], 0.0, atol=1e-14))
-
-        # 3D DOA recovery in free field must be exact (< 0.01 deg) with diffuseness == 0.0
-        rng = np.random.default_rng(77)
-        sig = rng.standard_normal(2048)
-        for az, el in ((30.0, 25.0), (-120.0, -15.0), (0.0, 60.0)):
-            est = foa_active_intensity_doa(encode_foa_ambix(sig, az, el))
-            err = angular_error_deg(unit_direction_vector(az, el), est["unit_doa"])
-            self.assertLess(err, 0.01)
-            self.assertAlmostEqual(est["diffuseness"], 0.0, places=5)
-
-        # Mono W_FOA collapse & independent-channel 90 deg phase jitter matches theory 1 - (2/pi)^2
-        col = evaluate_foa_mono_and_phase_collapse(azimuth_deg=45.0, elevation_deg=20.0, seed=1408)
-        self.assertEqual(col["mono_w_only_diff_l2"], 0.0)
-        self.assertEqual(col["scalar_avg_30_vs_60_diff_l2"], 0.0)
-        theory_90 = 1.0 - (2.0 / math.pi) ** 2
-        self.assertAlmostEqual(col["independent_codec_phase_sweep"][-1]["theory_diffuseness"], round(theory_90, 4), places=4)
-        self.assertAlmostEqual(col["independent_codec_phase_sweep"][-1]["measured_diffuseness"], theory_90, delta=0.03)
-
-    def test_so3_rotation_equivariance_and_binaural_symmetry(self):
-        # Independent check: pure +90 deg yaw rotates front [W=1, Y=0, Z=0, X=1] -> left [W=1, Y=1, Z=0, X=0]
-        r_yaw90 = so3_rotation_matrix(90.0, 0.0, 0.0)
-        d_yaw90 = foa_ambix_rotation_matrix(r_yaw90)
-        b_front = np.array([[1.0], [0.0], [0.0], [1.0]], dtype=np.float64)
-        b_rot = d_yaw90 @ b_front
-        self.assertTrue(np.allclose(b_rot.ravel(), [1.0, 1.0, 0.0, 0.0], atol=1e-14))
-
-        # Full 3D Euler rotation equivariance check
-        eq = check_so3_foa_equivariance(seed=1411)
-        self.assertLess(eq["ortho_err"], 1e-14)
-        self.assertAlmostEqual(eq["det_d1"], 1.0, places=12)
-        self.assertLess(eq["homomorphism_err"], 1e-14)
-        self.assertLess(eq["intensity_rel_equivariance_err"], 1e-14)
-        self.assertLess(eq["energy_rel_err"], 1e-14)
-        self.assertLess(eq["diffuseness_err"], 1e-14)
-
-        # Binaural decoder invariants: mono -> exact L == R; +45 vs -45 exact mirror swap!
-        rng = np.random.default_rng(1409)
-        sig = rng.standard_normal(2048)
-        l_mono, r_mono = decode_foa_to_binaural(np.vstack([sig, np.zeros((3, 2048))]), sample_rate=16000)
-        self.assertTrue(np.allclose(l_mono, r_mono, atol=1e-14))
-        l_p45, r_p45 = decode_foa_to_binaural(encode_foa_ambix(sig, 45.0, 0.0), sample_rate=16000)
-        l_m45, r_m45 = decode_foa_to_binaural(encode_foa_ambix(sig, -45.0, 0.0), sample_rate=16000)
-        self.assertTrue(np.allclose(l_p45, r_m45, atol=1e-13))
-        self.assertTrue(np.allclose(r_p45, l_m45, atol=1e-13))
-
-        # Woodworth cone of confusion: +45 deg and +135 deg share exact identical ITD
-        self.assertAlmostEqual(woodworth_itd_seconds(45.0), woodworth_itd_seconds(135.0), places=14)
-        self.assertAlmostEqual(woodworth_itd_seconds(45.0), -woodworth_itd_seconds(-45.0), places=14)
-
-    def test_sing_microstructure_hearing_aid_comb_and_semantic_hearing(self):
-        # SING single-mic microstructure transfer function bounded in (0, 1] and direction-dependent
-        freqs = np.linspace(100.0, 7800.0, 200)
-        h0 = sing_microstructure_magnitude(freqs, 0.0)
-        h90 = sing_microstructure_magnitude(freqs, 90.0)
-        self.assertTrue(np.all((h0 > 0.0) & (h0 <= 1.0)))
-        self.assertGreater(float(np.linalg.norm(h0 - h90)), 1.0)
-
-        sing = evaluate_sing_monaural_microstructure(n_sectors=8, n_trials_per_sector=20, seed=1410)
-        self.assertEqual(sing["n_microphones"], 1)
-        self.assertGreater(sing["broadband_16khz"]["accuracy_pct"], 90.0)
-        # Narrowband 1 kHz tone collapses toward random 1/8 = 12.5%
-        self.assertLess(sing["narrowband_1khz_tone"]["accuracy_pct"], 25.0)
-        self.assertLess(sing["phone_8khz_cutoff"]["accuracy_pct"], sing["broadband_16khz"]["accuracy_pct"] - 20.0)
-
-        # Open-fit hearing-aid comb filter closed-form notch identities
-        m12 = comb_filter_metrics(delay_ms=12.0, direct_gain=1.0, processed_gain=0.85)
-        m2 = comb_filter_metrics(delay_ms=2.0, direct_gain=1.0, processed_gain=0.85)
-        self.assertAlmostEqual(m12["first_notch_hz"], 1000.0 / 24.0, places=2)
-        self.assertAlmostEqual(m12["notch_spacing_hz"], 1000.0 / 12.0, places=2)
-        self.assertFalse(m12["within_5ms_wall"])
-        self.assertTrue(m2["within_5ms_wall"])
-        self.assertGreater(m12["speech_band_notches"], m2["speech_band_notches"] * 5)
-
-        # Verify exact destructive cancellation at f = 1/(2*tau_p)
-        resp = comb_filter_response(np.array([250.0, 500.0]), delay_ms=2.0, direct_gain=1.0, processed_gain=0.85)
-        self.assertAlmostEqual(float(resp["mag"][0]), 0.15, places=12)  # destructive notch: 1 - 0.85
-        self.assertAlmostEqual(float(resp["mag"][1]), 1.85, places=12)  # constructive peak: 1 + 0.85
-
-        # Semantic Hearing shared binaural mask preserves TF-bin ILD to near machine precision
-        sh = evaluate_semantic_hearing_binaural_cues(seed=1413)
-        self.assertLess(sh["shared_mask_tf_ild_err_db"], 1e-6)
-        self.assertGreater(sh["independent_mask_tf_ild_err_db"], 2.0)
-        self.assertGreater(sh["shared_mask_sinr_db"], sh["input_sinr_db"] + 6.0)
-
-        # Hard-constraint selector checks
-        self.assertEqual(
-            select_frontend_omni_stack(2.0, 2, True, True)["stack_id"],
-            "ULTRA_LOW_LATENCY_HEARABLE",
-        )
-        self.assertEqual(
-            select_frontend_omni_stack(40.0, 1, True, False)["stack_id"],
-            "SING_MONAURAL_MICROSTRUCTURE",
-        )
-
-
-class TestChapter14ExperimentsAndBinauralAudio(unittest.TestCase):
-    def test_all_14_experiments_complete_fast_and_verify_invariants(self):
-        t0 = time.perf_counter()
-        res = run_all_experiments()
-        elapsed = time.perf_counter() - t0
-        self.assertEqual(len(res), 14)
-        for idx in range(1, 15):
-            self.assertIn(f"E14-{idx:02d}", res)
-        self.assertLess(elapsed, 0.5, f"Ch14 experiments took {elapsed:.3f} s (must stay <= 0.5 s)")
-
-        # Key cross-experiment physics & mathematical assertions
-        self.assertAlmostEqual(res["E14-01"]["mvdr_target_mag"], 1.0, places=6)
-        self.assertGreater(res["E14-02"]["sinr_drop_at_60deg_db"], 10.0)
-        self.assertGreater(res["E14-03"]["nonlin_sdr_db"], res["E14-03"]["raw_sdr_db"] + 5.0)
-        self.assertLess(res["E14-03"]["nonlin_ab_sdr_db"], res["E14-03"]["raw_ab_sdr_db"])
-        self.assertLess(res["E14-04"]["best_oa_wer_pct"], res["E14-04"]["raw_wer_pct"])
-        self.assertLess(res["E14-04"]["best_oa_wer_pct"], res["E14-04"]["pure_se_wer_pct"])
-        self.assertTrue(res["E14-04"]["sar_strictly_monotonic"])
-        self.assertEqual(res["E14-07"]["max_free_field_err_deg"], 0.0)
-        self.assertGreater(res["E14-07"]["isotropic_diffuse_psi"], 0.90)
-        self.assertEqual(res["E14-10"]["n_microphones"], 1)
-        self.assertLess(res["E14-11"]["intensity_rel_equivariance_err"], 1e-14)
-        self.assertFalse(res["E14-12"]["12ms"]["within_5ms_wall"])
-        self.assertTrue(res["E14-12"]["2ms"]["within_5ms_wall"])
-
-    def test_8_binaural_wav_assets_manifest_and_physical_readback(self):
-        # Exact deterministic SHA-256 + metadata verification via io_contracts
-        check_audio(AUDIO_DIR)
-
-        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
-        self.assertEqual(manifest["chapter"], "ch14")
-        self.assertEqual(manifest["channels"], 2)
-        self.assertEqual(len(manifest["files"]), 8)
-        self.assertGreater(manifest["diagnostics"]["se_opd_oa"]["oa_sar_gain_db"], 3.0)
-
-        # Verify shared export gains per group (no per-file peak normalization)
-        group_gains: dict[str, set[float]] = {}
-        for item in manifest["files"]:
-            group_gains.setdefault(item["group"], set()).add(item["export_gain"])
-            wav_path = AUDIO_DIR / item["filename"]
-            with wave.open(str(wav_path), "rb") as wf:
-                self.assertEqual(wf.getnchannels(), 2)
-                self.assertEqual(wf.getsampwidth(), 2)
-                self.assertEqual(wf.getframerate(), SAMPLE_RATE)
-                raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2)
-                self.assertGreater(raw.shape[0], 0)
-                self.assertLess(int(np.max(np.abs(raw))), 32700)
-        for grp, gains in group_gains.items():
-            self.assertEqual(len(gains), 1, f"Group {grp} must share one export gain")
-
-        def _load_stereo(fname: str) -> np.ndarray:
-            with wave.open(str(AUDIO_DIR / fname), "rb") as wf:
-                return np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float64) / 32768.0
-
-        # Physical binaural check: left-45deg has Left > Right, right-45deg exact opposite, mono-collapse L == R
-        arr_l45 = _load_stereo("ch14_05_binaural_left_45deg_foa.wav")
-        arr_r45 = _load_stereo("ch14_06_binaural_right_45deg_foa.wav")
-        arr_mono = _load_stereo("ch14_07_mono_downmix_spatial_collapse.wav")
-
-        ild_l45 = 10.0 * math.log10(float(np.mean(arr_l45[:, 0] ** 2)) / float(np.mean(arr_l45[:, 1] ** 2)))
-        ild_r45 = 10.0 * math.log10(float(np.mean(arr_r45[:, 0] ** 2)) / float(np.mean(arr_r45[:, 1] ** 2)))
-        self.assertGreater(ild_l45, 2.5)
-        self.assertAlmostEqual(ild_l45, -ild_r45, places=3)
-        # Mono collapse must have exact identical Left & Right PCM channels
-        self.assertTrue(np.array_equal(arr_mono[:, 0], arr_mono[:, 1]))
-
-        # Cross-correlation lag check: in ch14_05 (+45 deg Left), Left ear leads Right ear (~6 samples @ 16 kHz)
-        x_l = arr_l45[:, 0]
-        x_r = arr_l45[:, 1]
-        n = x_l.size
-        max_lag = 20
-        corrs = [
-            float(np.dot(x_l[max_lag : n - max_lag], x_r[max_lag + d : n - max_lag + d]))
-            for d in range(-max_lag, max_lag + 1)
+    def test_whisper_normalizer_idempotence_and_traps(self):
+        samples = [
+            "Please transfer $500 before twenty twenty six.",
+            "We don't have thirty-five tickets left!",
+            "The colour of the centre was recognised at 15%.",
         ]
-        best_lag = int(np.argmax(corrs)) - max_lag
-        # Right signal delayed relative to Left -> x_r[n + d] aligns with x_l[n] for positive d > 0
-        self.assertGreater(best_lag, 0)
-        self.assertLessEqual(best_lag, 12)
+        for s in samples:
+            n1 = whisper_style_normalize(s)
+            n2 = whisper_style_normalize(n1)
+            self.assertEqual(n1, n2)  # strict idempotence
+
+        self.assertEqual(
+            whisper_style_normalize("$500 in twenty twenty six"),
+            whisper_style_normalize("five hundred dollars in 2026"),
+        )
+        self.assertEqual(
+            whisper_style_normalize("We don't like thirty-five."),
+            whisper_style_normalize("we do not like 35"),
+        )
+        # Asymmetric normalization inflates WER on identical semantic text
+        r_sym = compute_wer("We don't pay $500.", "we do not pay five hundred dollars", normalizer="whisper_en")
+        r_asym = compute_wer("We don't pay $500.", "we do not pay five hundred dollars", normalizer="asymmetric_hyp_only")
+        self.assertEqual(r_sym["wer"], 0.0)
+        self.assertGreater(r_asym["wer"], 0.5)
+
+        # Code-switching MER vs CER on single English word substitution
+        # "请打开 Whisper 模型" -> 6 MER tokens (请,打,开,whisper,模,型), 12 CER chars
+        # "请打开 WavLM 模型"  -> 1 MER sub (1/6), 6 CER edits (W=W, hisper->avLM = 4 sub + 2 del = 6/12)
+        mer_res = compute_mer("请打开 Whisper 模型", "请打开 WavLM 模型")
+        cer_res = compute_cer("请打开 Whisper 模型", "请打开 WavLM 模型")
+        self.assertAlmostEqual(mer_res["mer"], 1.0 / 6.0, places=12)
+        self.assertAlmostEqual(cer_res["cer"], 6.0 / 12.0, places=12)
+
+    def test_cpwer_permutation_invariance(self):
+        ref = {"A": "one two three", "B": "four five six", "C": "seven eight"}
+        hyp_aligned = {"0": "one two three", "1": "four nine six", "2": "seven eight"}
+        hyp_permuted = {"0": "seven eight", "1": "one two three", "2": "four nine six"}
+        r1 = compute_cpwer(ref, hyp_aligned)
+        r2 = compute_cpwer(ref, hyp_permuted)
+        # cpWER must be strictly invariant to arbitrary speaker-ID permutation
+        self.assertAlmostEqual(r1["cpwer"], 1.0 / 8.0, places=12)
+        self.assertAlmostEqual(r2["cpwer"], 1.0 / 8.0, places=12)
+        self.assertGreater(r2["unpermuted_wer"], 0.8)
+
+        # P1-18: empty ref with hallucinated hypothesis must return inf, not 0.0
+        r_hall = compute_cpwer({"A": ""}, {"0": "hallucinated"})
+        self.assertTrue(math.isinf(r_hall["cpwer"]))
+        self.assertTrue(math.isinf(r_hall["unpermuted_wer"]))
+        r_empty = compute_cpwer({"A": ""}, {"0": ""})
+        self.assertEqual(r_empty["cpwer"], 0.0)
+
+
+class TestCh13RedLinesAndStatisticalModels(unittest.TestCase):
+    def test_sim_o_vs_sim_r_closed_form_and_rank_inversion(self):
+        # Exact zero-noise analytical verification
+        rng = np.random.default_rng(13)
+        alpha, gamma, eta, beta = 0.72, 0.66, 0.55, 0.68
+        res = simulate_sim_o_vs_sim_r(
+            rng, n_utterances=40, dim=32,
+            alpha_resyn=alpha, gamma_gen=gamma, eta_content=eta, beta_coloration=beta, noise_std=0.0,
+        )
+        expected_o = gamma / math.sqrt(gamma**2 + eta**2 + beta**2)
+        expected_r = (alpha * gamma + beta**2) / (
+            math.sqrt(alpha**2 + beta**2) * math.sqrt(gamma**2 + eta**2 + beta**2)
+        )
+        self.assertAlmostEqual(res["mean_sim_o"], expected_o, places=12)
+        self.assertAlmostEqual(res["mean_sim_r"], expected_r, places=12)
+        self.assertGreater(res["mean_sim_r"] - res["mean_sim_o"], 0.25)
+
+        # Compare clean codec A vs coloration-heavy lossy codec B -> rank inversion under SIM-r
+        res_a = simulate_sim_o_vs_sim_r(
+            rng, n_utterances=40, dim=32,
+            alpha_resyn=0.95, gamma_gen=0.78, eta_content=0.60, beta_coloration=0.10, noise_std=0.0,
+        )
+        self.assertGreater(res_a["mean_sim_o"], res["mean_sim_o"])
+        self.assertGreater(res["mean_sim_r"], res_a["mean_sim_r"])
+
+    def test_cross_panel_mos_deaf_and_streaming_rtf(self):
+        rng = np.random.default_rng(101)
+        mos = simulate_cross_panel_mos_shift([1.5, 2.5, 3.5, 4.2, 4.8], [0, 1, 2], [2, 3, 4], rng, n_raters=40)
+        self.assertGreater(mos["cross_panel_shifts"][2], 0.4)
+        self.assertGreater(mos["paired_cmos"]["cmos_mean"], 0.5)
+
+        # DEAF & AudioJudge: zero primacy bias collapses order_flip_rate close to noise floor
+        unbiased = deaf_and_order_bias_audit(rng, n_pairs=300, text_dominance_weight=0.2, position_primacy_bias=0.0)
+        biased = deaf_and_order_bias_audit(rng, n_pairs=300, text_dominance_weight=0.8, position_primacy_bias=0.5)
+        self.assertGreater(unbiased["acoustic_faithfulness"], 0.85)
+        self.assertLess(biased["acoustic_faithfulness"], 0.15)
+        self.assertGreater(biased["order_flip_rate"], unbiased["order_flip_rate"] + 0.30)
+
+        # Streaming RTF hop vs window under-reporting
+        audit = streaming_rtf_and_latency_audit(60.0, hop_ms=50.0, window_ms=200.0, lookahead_frames=1, concurrency=1)
+        self.assertAlmostEqual(audit["rtf_hop"], 1.2, places=12)
+        self.assertAlmostEqual(audit["rtf_window_deceptive"], 0.3, places=12)
+        self.assertAlmostEqual(audit["underreport_factor"], 4.0, places=12)
+        self.assertFalse(audit["strictly_causal"])
+        self.assertTrue(audit["deceptive_realtime_false_pass"])
+        self.assertAlmostEqual(pass_power_k(0.8, 3), 0.512, places=12)
+
+    def test_bradley_terry_closed_form_finite_diff_and_bootstrap(self):
+        # 1. Exact 2-model closed form: W_01 = 30, W_10 = 10 -> beta_0 - beta_1 = ln(3)
+        w2 = np.array([[0.0, 30.0], [10.0, 0.0]], dtype=np.float64)
+        fit2 = fit_bradley_terry_mle(w2, l2_reg=0.0)
+        self.assertTrue(fit2["converged"])
+        self.assertAlmostEqual(float(fit2["beta"][0] - fit2["beta"][1]), math.log(3.0), places=11)
+        self.assertAlmostEqual(float(np.sum(fit2["beta"])), 0.0, places=12)
+        self.assertLess(fit2["grad_inf_norm"], 1e-11)
+
+        # Elo conversion identity: 1/(1 + 10^((R_1 - R_0)/400)) == 30 / 40 = 0.75
+        elo2 = bradley_terry_elo(fit2["beta"])
+        p_from_elo = 1.0 / (1.0 + 10.0 ** ((elo2[1] - elo2[0]) / 400.0))
+        self.assertAlmostEqual(p_from_elo, 0.75, places=12)
+
+        # 2. Analytical gradient & Hessian vs central finite differences on 4-model matrix
+        rng = np.random.default_rng(42)
+        w4 = rng.integers(5, 25, size=(4, 4)).astype(np.float64)
+        np.fill_diagonal(w4, 0.0)
+        beta = rng.normal(0.0, 0.5, size=4)
+        ll0, grad_an, hess_an = bradley_terry_loglik_and_grad(beta, w4, l2_reg=0.05)
+        eps = 1e-6
+        for i in range(4):
+            bp, bm = beta.copy(), beta.copy()
+            bp[i] += eps
+            bm[i] -= eps
+            llp, gp, _ = bradley_terry_loglik_and_grad(bp, w4, l2_reg=0.05)
+            llm, gm, _ = bradley_terry_loglik_and_grad(bm, w4, l2_reg=0.05)
+            self.assertAlmostEqual(float(grad_an[i]), (llp - llm) / (2.0 * eps), places=7)
+            num_h_col = (gp - gm) / (2.0 * eps)
+            self.assertTrue(np.allclose(hess_an[:, i], num_h_col, atol=1e-6))
+
+        # 3. Exact KKT optimality on 4-model MLE: predicted wins == observed wins
+        fit4 = fit_bradley_terry_mle(w4, l2_reg=0.0)
+        self.assertTrue(fit4["converged"])
+        self.assertLess(fit4["grad_inf_norm"], 1e-11)
+
+        # 4. Bootstrap CI narrows when match count increases 4x
+        comp_small = np.array([(0, 1)] * 18 + [(1, 0)] * 6 + [(1, 2)] * 16 + [(2, 1)] * 8 + [(0, 2)] * 20 + [(2, 0)] * 4)
+        comp_large = np.tile(comp_small, (4, 1))
+        ci_s = bradley_terry_bootstrap_ci(comp_small, 3, n_boot=80, seed=7)
+        ci_l = bradley_terry_bootstrap_ci(comp_large, 3, n_boot=80, seed=7)
+        self.assertLess(float(np.mean(ci_l["ci_width"])), float(np.mean(ci_s["ci_width"])))
+
+    def test_rank_correlations_and_psd_safe_fad(self):
+        # Exact hand-checked Spearman & Kendall values
+        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [10, 20, 30, 40]), 1.0, places=12)
+        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [40, 30, 20, 10]), -1.0, places=12)
+        self.assertAlmostEqual(kendall_tau_a([1, 2, 3, 4], [1, 3, 2, 4]), (5 - 1) / 6.0, places=12)
+
+        cal = proxy_calibration_and_ceiling_audit()
+        self.assertLess(cal["top4_utmos_spearman"], 0.0)
+        self.assertGreater(cal["top4_ttsds2_spearman"], 0.9)
+
+        # FAD zero identity & exact analytical Gaussian check
+        rng = np.random.default_rng(99)
+        x = rng.standard_normal((200, 6))
+        self.assertAlmostEqual(float(compute_fad_psd_safe(x, x)), 0.0, places=10)
+
+        # Exact diagonal Gaussian FAD: shift=[1,0,0,0], std_g=[2,1,1,1] => 1^2 + (2-1)^2 = 2.0
+        # Use large sample for empirical verification + rank-deficient check
+        xr = rng.standard_normal((2000, 4))
+        xg = rng.standard_normal((2000, 4)) * np.array([2.0, 1.0, 1.0, 1.0]) + np.array([1.0, 0.0, 0.0, 0.0])
+        fad_emp = float(compute_fad_psd_safe(xr, xg))
+        self.assertAlmostEqual(fad_emp, 2.0, delta=0.25)
+
+        # Rank-deficient n=5 < d=12 must remain strictly finite & non-negative
+        xr_small = rng.standard_normal((5, 12))
+        xg_small = rng.standard_normal((5, 12)) + 0.5
+        diag = compute_fad_psd_safe(xr_small, xg_small, return_diagnostics=True)
+        self.assertTrue(math.isfinite(diag["fad"]))
+        self.assertGreaterEqual(diag["fad"], 0.0)
+
+        # P1-18: n=1 and d=1 boundary guards must stay finite and match exact 1D/point Wasserstein-2^2
+        fad_n1 = float(compute_fad_psd_safe(np.array([[1.0, 2.0, 3.0]]), np.array([[4.0, 6.0, 3.0]])))
+        self.assertAlmostEqual(fad_n1, 25.0, places=10)
+        fad_d1 = float(compute_fad_psd_safe(np.array([[0.0], [2.0], [4.0]]), np.array([[1.0], [3.0], [5.0]])))
+        self.assertAlmostEqual(fad_d1, 1.0, places=10)
+
+        # FAD_inf extrapolation strictly reduces small-sample bias
+        xr12 = rng.standard_normal((1000, 8))
+        xg12 = rng.standard_normal((1000, 8)) + np.array([0.5, 0.5, 0, 0, 0, 0, 0, 0])  # true FAD = 0.5
+        ex = fad_inf_extrapolation(xr12, xg12, [60, 120, 240, 480], rng, n_repeats=6)
+        self.assertLess(abs(ex["fad_inf"] - 0.5), abs(ex["fad_by_n"][0] - 0.5))
+
+
+class TestCh13LicenseAndParetoSelector(unittest.TestCase):
+    def test_four_layer_strictest_propagation_and_boundaries(self):
+        # Single BLOCK layer overrides 3 PASS layers
+        pol = {"commercial": True, "on_device_edge": False, "framework": "pipecat", "revenue_arr_usd": 5_000_000}
+        res_f5 = evaluate_four_layer_license([{"name": "F5-TTS"}], pol)
+        self.assertEqual(res_f5["overall_verdict"], "BLOCK")
+        self.assertFalse(res_f5["shippable"])
+
+        # Exact $10M ARR threshold on LTX-2
+        r_below = evaluate_four_layer_license([{"name": "LTX-2"}], {"commercial": True, "revenue_arr_usd": 9_999_999})
+        r_at = evaluate_four_layer_license([{"name": "LTX-2"}], {"commercial": True, "revenue_arr_usd": 10_000_000})
+        self.assertEqual(r_below["overall_verdict"], "WARN")
+        self.assertEqual(r_at["overall_verdict"], "BLOCK")
+
+        # LiveKit framework boundary
+        r_lk = evaluate_four_layer_license([{"name": "livekit-turn-detector"}], {"commercial": True, "framework": "livekit"})
+        r_pc = evaluate_four_layer_license([{"name": "livekit-turn-detector"}], {"commercial": True, "framework": "pipecat"})
+        self.assertTrue(r_lk["shippable"])
+        self.assertFalse(r_pc["shippable"])
+
+        # P1-18: fail CLOSED on unknown models under commercial policy, and allow OSI-approved NCSA
+        r_unk = evaluate_four_layer_license([{"name": "Unlisted-Mystery-Model"}], {"commercial": True})
+        self.assertEqual(r_unk["overall_verdict"], "BLOCK")
+        self.assertFalse(r_unk["shippable"])
+        r_ncsa = evaluate_four_layer_license(
+            [{"name": "LLVM-NCSA-Tool", "code": "NCSA", "weight": "Apache-2.0", "data": "Clean-Commercial", "dep": "None"}],
+            {"commercial": True},
+        )
+        self.assertEqual(r_ncsa["overall_verdict"], "PASS")
+        self.assertTrue(r_ncsa["shippable"])
+
+    def test_pareto_frontier_dominance_invariants(self):
+        scenarios = build_selection_scenarios()
+        for name, sc in scenarios.items():
+            res = pareto_frontier_select(sc["candidates"], sc["constraints"], sc["objectives"])
+            self.assertEqual(res["n_feasible"] + res["n_rejected"], res["n_total"], msg=name)
+            self.assertGreaterEqual(res["n_pareto"], 1, msg=name)
+            # No Pareto candidate may appear in dominated_by
+            for p_name in res["pareto_names"]:
+                self.assertNotIn(p_name, res["dominated_by"], msg=name)
+            # Every dominated candidate must have at least one dominator
+            for dom_name, doms in res["dominated_by"].items():
+                self.assertGreaterEqual(len(doms), 1, msg=f"{name}:{dom_name}")
+            # Every rejected candidate must have >= 1 reason
+            for rej in res["rejected"]:
+                self.assertGreaterEqual(len(rej["reasons"]), 1, msg=name)
+
+    def test_e13_experiments_determinism_and_runtime_budget(self):
+        t0 = time.perf_counter()
+        r1 = run_all_experiments()
+        elapsed = time.perf_counter() - t0
+        r2 = run_all_experiments()
+        self.assertEqual(r1, r2)
+        expected_keys = {f"E14-{i:02d}" for i in range(1, 17)}
+        self.assertEqual(set(r1.keys()), expected_keys)
+        self.assertLess(elapsed, 2.0, msg=f"Ch13 experiments took {elapsed:.3f}s > 2.0s budget")
 
 
 if __name__ == "__main__":

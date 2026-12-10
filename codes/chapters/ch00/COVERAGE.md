@@ -15,18 +15,18 @@
 | 语音合成、编辑变声与发声 | VALL-E、CosyVoice 2/3、Qwen3-TTS、Pocket TTS、Higgs Audio、F5-TTS、Step-Audio-EditX、Seed-VC、前 TTS 文本卫生、CAPT 发音评测 | 第 6 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch06/core/` + Lab 3 + HB-02 + Cat 9 |
 | 通用音频理解、SER 与推理 | CLAP、SALMONN、Qwen2-Audio、Audio Flamingo 3/Next、MiDashengLM、Emotion2Vec、Step-Audio-R1/R1.5、音频机理可解释性（AudioSAE） | 第 7 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch07/core/` + HB-02 |
 | 音乐、音效、原生 AV 与分离 | AudioLDM 2、MusicGen、YuE/YuE2、ACE-Step 1.5、DiffRhythm 2、MMAudio、HunyuanVideo-Foley、LTX-2、Meta SAM Audio | 第 8 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch08/core/` + Lab 3 + HB-02 |
-| 全双工对话与轮次控制 | L0–L3 分级、五态机、Moshi、PersonaPlex、MiniCPM-o 4.5、DuplexSLA/AdaptDuplex/Self-Listening、Smart-Turn v3/Deepgram Flux、回馈词分辨 | 第 9 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch09/core/` + Lab 4 + HB-04 |
-| Voice Agent 系统工程 | WebRTC/SIP、V2V 延迟分解、异步工具与 MCP 协议、打断回滚、Gander 小脑-大脑、亚百毫秒记忆、客户端/蓝牙 HFP 陷阱、`$/min` 经济学 | 第 10 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 4 + HB-04 + HB-07 |
-| 音频数据工程与多模态预训练 | Emilia-Pipe/Emilia-YODAS/YODAS v3、去重与基准防污染、四模态联合预训练课程、Lhotse/WebDataset 打包、遗忘抑制 | 第 10a 章 | `本仓库可运行基线` + `外部参考实现` | 复用 `ch11/core/` 数据管线核 + HB-03 + HB-07 + Cat 4 |
-| 多模态微调、偏好与音频 RL | 阶段化多模态 SFT、DPO/SimPO/KTO、GRPO/GSPO/DAPO、DiffRO、MGRD、Audio RLHF（Step-R1.5）、DuplexPO | 第 11 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch11/core/` + Lab 5 + HB-03 + HB-07 |
-| 流式推理、蒸馏与端侧 | vLLM-Omni/SGLang-Omni/VoxServe、Speculative Listening、少步 MeanFlow/LSD、动态剪枝、异构量化（T-Mimi）、llama.cpp-omni | 第 12 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch12/core/` + Lab 6 + HB-04 + HB-07 |
-| 评测、榜单与选型 | 7 组同口径 SOTA 矩阵、88 语料与 88 基准、四条评测红线、Audio-LLM 裁判陷阱、L01–L25 四层许可与帕累托选型树 | 第 13 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch13/core/` + HB-06 + `2026-12.json` |
-| 空间音频与阵列前端衔接 | 麦克风阵列前端-Codec 相位耦合、SE-ASR 失配、MossFormer2/AnyEnhance/LLaSE-G1/UniPASE、FOA 空间 LLM、助听器延迟墙 | 第 14 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch14/core/` + Lab 6 + Cat 9 + 姊妹书联动 |
-| 连续潜空间与离散扩散 LM | MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、MingTok-Audio、DIFFA-2、LLaDA-TTS、Omni-Diffusion + VRPO | 第 15 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch15/core/` + 附录 C `§21.2` |
-| 安全、局部伪造、水印与合规 | VoiceJailbreak/AdvWave、ASVspoof 5/PartialSpoof、AudioSeal/Redwing 内生水印、PeakNetFP、EU AI Act/GB 45438 | 第 16 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch16/core/` + HB-06 + Cat 8 |
-| 数字人、GUI 与 Audio-VLA | LivePortrait/Ditto/Audio2Face-3D/Avatar Forcing 口型同步、Voice-to-GUI、VITA-E/Audio-VLA/ListenVLA/VoiceGuard | 第 17 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch17/core/` + Cat 8 |
-| 多语声调、临床、神经与生物 | 声调 $f_0$ 坍塌、语码转换、无障碍口吃、HeAR/OPERA、ECoG/sEMG/SPARC、Perch 2.0/BirdNET/NatureLM-audio | 第 18 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch18/core/` + Lab 1 声调预设 + Cat 9 |
-| 全局符号、跨仓轴序与数值陷阱 | `N1`–`N9` 符号铁律、跨仓张量轴序桥接、15 项高频数值陷阱复算（`E19-01`～`E19-15`） | 附录 A | `本仓库可运行基线` + `原理与选型` | 已实现 `appendix_a/core/` + HB-05 |
-| 学习路线、排障树与综合实战 | 分角色阅读路线、六级 Voice Agent 故障归因树、端到端验收打分（`E20-01`～`E20-12`）与双轨综合实战 | 附录 B + HB-07 | `本仓库可运行基线` + `外部参考实现` | 已实现 `appendix_b/core/` + HB-05 + HB-07 |
+| 全双工对话与轮次控制 | L0–L3 分级、五态机、Moshi、PersonaPlex、MiniCPM-o 4.5、DuplexSLA/AdaptDuplex/Self-Listening、Smart-Turn v3/Deepgram Flux、回馈词分辨 | 第 11 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch11/core/` + Lab 4 + HB-04 |
+| Voice Agent 系统工程 | WebRTC/SIP、V2V 延迟分解、异步工具与 MCP 协议、打断回滚、Gander 小脑-大脑、亚百毫秒记忆、客户端/蓝牙 HFP 陷阱、`$/min` 经济学 | 第 12 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch12/core/` + Lab 4 + HB-04 + HB-07 |
+| 音频数据工程与多模态预训练 | Emilia-Pipe/Emilia-YODAS/YODAS v3、去重与基准防污染、四模态联合预训练课程、Lhotse/WebDataset 打包、遗忘抑制 | 第 9 章 | `本仓库可运行基线` + `外部参考实现` | 复用 `ch10/core/` 数据管线核 + HB-03 + HB-07 + Cat 4 |
+| 多模态微调、偏好与音频 RL | 阶段化多模态 SFT、DPO/SimPO/KTO、GRPO/GSPO/DAPO、DiffRO、MGRD、Audio RLHF（Step-R1.5）、DuplexPO | 第 10 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 5 + HB-03 + HB-07 |
+| 流式推理、蒸馏与端侧 | vLLM-Omni/SGLang-Omni/VoxServe、Speculative Listening、少步 MeanFlow/LSD、动态剪枝、异构量化（T-Mimi）、llama.cpp-omni | 第 13 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch13/core/` + Lab 6 + HB-04 + HB-07 |
+| 评测、榜单与选型 | 7 组同口径 SOTA 矩阵、88 语料与 88 基准、四条评测红线、Audio-LLM 裁判陷阱、L01–L25 四层许可与帕累托选型树 | 第 14 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch14/core/` + HB-06 + `2026-12.json` |
+| 空间音频与阵列前端衔接 | 麦克风阵列前端-Codec 相位耦合、SE-ASR 失配、MossFormer2/AnyEnhance/LLaSE-G1/UniPASE、FOA 空间 LLM、助听器延迟墙 | 第 15 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch15/core/` + Lab 6 + Cat 9 + 姊妹书联动 |
+| 连续潜空间与离散扩散 LM | MELLE、CALM/Pocket-TTS、VibeVoice、VoxCPM2、MingTok-Audio、DIFFA-2、LLaDA-TTS、Omni-Diffusion + VRPO | 第 16 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch16/core/` + 附录 C `§22.2` |
+| 安全、局部伪造、水印与合规 | VoiceJailbreak/AdvWave、ASVspoof 5/PartialSpoof、AudioSeal/Redwing 内生水印、PeakNetFP、EU AI Act/GB 45438 | 第 17 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch17/core/` + HB-06 + Cat 8 |
+| 数字人、GUI 与 Audio-VLA | LivePortrait/Ditto/Audio2Face-3D/Avatar Forcing 口型同步、Voice-to-GUI、VITA-E/Audio-VLA/ListenVLA/VoiceGuard | 第 18 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch18/core/` + Cat 8 |
+| 多语声调、临床、神经与生物 | 声调 $f_0$ 坍塌、语码转换、无障碍口吃、HeAR/OPERA、ECoG/sEMG/SPARC、Perch 2.0/BirdNET/NatureLM-audio | 第 19 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch19/core/` + Lab 1 声调预设 + Cat 9 |
+| 全局符号、跨仓轴序与数值陷阱 | `N1`–`N9` 符号铁律、跨仓张量轴序桥接、15 项高频数值陷阱复算（`E20-01`～`E20-15`） | 附录 A | `本仓库可运行基线` + `原理与选型` | 已实现 `appendix_a/core/` + HB-05 |
+| 学习路线、排障树与综合实战 | 分角色阅读路线、六级 Voice Agent 故障归因树、端到端验收打分（`E21-01`～`E21-12`）与双轨综合实战 | 附录 B + HB-07 | `本仓库可运行基线` + `外部参考实现` | 已实现 `appendix_b/core/` + HB-05 + HB-07 |
 | 经典多麦阵列底层 DSP 推导 | MVDR/GSC/WPE/NLMS/MUSIC 完整数学推导 | — | `明确排除` | 详见姊妹书 `microphone-array-signal-processing` |
 | 纯文本 CUDA 算子与 3DGS 光栅化 | FlashAttention PTX、3DGS 光栅化内核、射频雷达声呐、侵入式神经外科手术 | — | `明确排除` | 超出音频/全模态语言模型范围 |

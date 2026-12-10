@@ -188,7 +188,7 @@ def _synthesize_visual_click_track(
 ) -> np.ndarray:
     """Crisp 2.6 kHz visual-beat cue click track marking exact video impact timestamps.
 
-    Modeled on Chapter 17's visual anchor click: narrowband around 2.6 kHz so human ears
+    Modeled on Chapter 18's visual anchor click: narrowband around 2.6 kHz so human ears
     instantly perceive 0 ms lock vs. +120 ms double-tap lag, while broadband Foley cracks
     still dominate full-band log-spectral-flux onset detection.
     """

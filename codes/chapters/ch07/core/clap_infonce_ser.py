@@ -14,7 +14,7 @@ Every public kernel maps directly to numbered equations and sections in Chapter 
      [Mechanistic Toy], and lexical-shortcut sarcasm conflict threshold [Exact Algorithm].
   4. §7.4.2–§7.4.3 Eq. (7-11)–(7-12): Audio-CoT acoustic-attention mass decay & Inverted
      Scaling phenomenological curves [Stylized Model], plus conceptual MGRD acoustic-grounding
-     trace filtering [Exact Algorithm] (online RL optimization is deferred to Chapter 11).
+     trace filtering [Exact Algorithm] (online RL optimization is deferred to Chapter 10).
 """
 from __future__ import annotations
 
@@ -802,7 +802,7 @@ def mgrd_acoustic_grounding_filter(
 ) -> dict[str, object]:
     """Conceptual MGRD trace filter (black-box verifiable-answer + acoustic grounding).
 
-    Implements Ch 7 §7.4.3 MGRD dual-gate rejection filter (see Ch 11 Eq. 11-23 for full RL).
+    Implements Ch 7 §7.4.3 MGRD dual-gate rejection filter (see Ch 10 Eq. 10-23 for full RL).
     Epistemic badge: [Exact Algorithm].
 
     Separates candidate reasoning traces into:

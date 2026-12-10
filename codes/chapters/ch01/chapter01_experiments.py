@@ -161,40 +161,30 @@ def _run_e01_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e01_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E01-05: Exact bitrate formula R = f_r * sum_q log2(V_q) and PCM compression ratios."""
-    r_glm = codec_bitrate_bps(12.5, [16384])
-    r_single = codec_bitrate_bps(23.4375, [8192])
-    r_neu = codec_bitrate_bps(50.0, [65536])
-    r_mimi = codec_bitrate_bps(12.5, [2048] * 8)
-    r_enc = codec_bitrate_bps(75.0, [1024] * 8)
-    r_step = codec_bitrate_bps(16.7, [1024]) + codec_bitrate_bps(25.0, [4096])
-    mimi_comp = compression_ratio_vs_pcm(r_mimi, sample_rate_hz=24000.0)
-    neu_comp = compression_ratio_vs_pcm(r_neu, sample_rate_hz=16000.0)
-    glm_comp = compression_ratio_vs_pcm(r_glm, sample_rate_hz=16000.0)
+    """E01-05: 2025-2026 discrete audio tokenizer bitrates & 24 kHz 16-bit PCM compression ratios."""
+    r_moss = codec_bitrate_bps(12.5, [1024] * 16)
+    r_wavtok = codec_bitrate_bps(40.0, [4096])
+    r_dual = codec_bitrate_bps(12.5, [16384] + [1024] * 5)
+    moss_comp = compression_ratio_vs_pcm(r_moss, sample_rate_hz=24000.0, bits_per_sample=16)
+    wavtok_comp = compression_ratio_vs_pcm(r_wavtok, sample_rate_hz=24000.0, bits_per_sample=16)
+    dual_comp = compression_ratio_vs_pcm(r_dual, sample_rate_hz=24000.0, bits_per_sample=16)
     if trace:
-        for idx, (name, bps) in enumerate(
+        for idx, (name, bps, comp) in enumerate(
             [
-                ("GLM-4-Voice (12.5 Hz, V=16384)", r_glm),
-                ("Single-Codec (23.4375 Hz, V=8192)", r_single),
-                ("NeuCodec (16k in->24k out, 50 Hz, 4^8=65536)", r_neu),
-                ("Mimi 8-cb (12.5 Hz, 8x2048)", r_mimi),
-                ("EnCodec 8-cb (75 Hz, 8x1024)", r_enc),
-                ("Step-Audio dual (16.7+25 Hz)", r_step),
+                ("MOSS-Audio-Tokenizer 16-cb (12.5 Hz, 16x1024)", r_moss, moss_comp),
+                ("WavTokenizer single-cb (40 Hz, V=4096)", r_wavtok, wavtok_comp),
+                ("DualCodec 6-cb (12.5 Hz, 16384 + 5x1024)", r_dual, dual_comp),
             ],
             start=1,
         ):
-            print(format_trace_step(idx, name, round(bps, 4), unit="bps"))
-        print(format_trace_step(7, "Compression vs raw PCM", f"Mimi={mimi_comp:.2f}x (24k), NeuCodec={neu_comp:.1f}x (16k), GLM={glm_comp:.2f}x (16k)"))
+            print(format_trace_step(idx, name, f"{bps:.1f} bps ({comp:.1f}x vs 24k 16-bit PCM)"))
     return {
-        "glm4voice_bps": round(r_glm, 4),
-        "single_codec_bps": round(r_single, 4),
-        "neucodec_bps": round(r_neu, 4),
-        "mimi_bps": round(r_mimi, 4),
-        "encodec_bps": round(r_enc, 4),
-        "step_audio_dual_bps": round(r_step, 4),
-        "mimi_vs_24k_pcm_ratio": round(mimi_comp, 2),
-        "neucodec_vs_16k_pcm_ratio": round(neu_comp, 2),
-        "glm_vs_16k_pcm_ratio": round(glm_comp, 2),
+        "moss_16cb_bps": round(r_moss, 4),
+        "wavtokenizer_bps": round(r_wavtok, 4),
+        "dualcodec_6cb_bps": round(r_dual, 4),
+        "moss_vs_24k_pcm_ratio": round(moss_comp, 2),
+        "wavtokenizer_vs_24k_pcm_ratio": round(wavtok_comp, 2),
+        "dualcodec_vs_24k_pcm_ratio": round(dual_comp, 2),
     }
 
 

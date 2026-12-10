@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/03_training_sft_and_rl_recipes.md) ｜ **English**
 
-> **Handbook Scope**: Companion to [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) (audio data engineering and multimodal pre-training), Chapter 11 (alignment and audio RL), and Appendix C `§21.1`. Structured in four progressive steps—**20-line Hello-World & flag red lines → core `ms-swift` source anatomy → production SFT, `verl-omni` RL & data-engineering recipes → postponed reference catalog & troubleshooting matrix**—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.
+> **Handbook Scope**: Companion to [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) (audio data engineering and multimodal pre-training), Chapter 10 (alignment and audio RL), and Appendix C `§22.1`. Structured in four progressive steps—**20-line Hello-World & flag red lines → core `ms-swift` source anatomy → production SFT, `verl-omni` RL & data-engineering recipes → postponed reference catalog & troubleshooting matrix**—so beginners validate the full pipeline on three clips before scaling to multi-GPU MoE and RL.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repository URLs and four-layer licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end bilingual LoRA capstone, see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
 
@@ -53,7 +53,7 @@ CUDA_VISIBLE_DEVICES=0 swift sft \
     --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
 ```
 
-> **Zero-GPU Reader Alternative `[Tier 0 CPU]`**: On a CPU-only laptop, run the self-contained `audio_temporal_rlvr_reward` fixture at the bottom of §3.2, or run `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.
+> **Zero-GPU Reader Alternative `[Tier 0 CPU]`**: On a CPU-only laptop, run the self-contained `audio_temporal_rlvr_reward` fixture at the bottom of §3.2, or run `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments` to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.
 
 ### 1.2 Isolated GPU Training Environments & Hardware VRAM Baselines (`[C-Isolated GPU Recipe]`)
 
@@ -118,11 +118,11 @@ Every file path, class name, environment variable, and CLI flag below is verifie
 
 ### 2.1 Reward Routing & Group Advantage Anatomy in `grpo_algorithm.py` (`[A-Source Verified]`)
 
-Alongside `swift/model/models/qwen.py` (dissected in §2.4), the most important upstream file for audio RL is `swift/rl_core/grpo_algorithm.py`. It dispatches each batch of online `GRPOSample` completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the `[N, n_funcs]` matrix, and computes group-relative advantages (matching Layer-1 [`ch11/core/grpo_dpo_diffro_toy.py`](../../ch11/core/grpo_dpo_diffro_toy.py)):
+Alongside `swift/model/models/qwen.py` (dissected in §2.4), the most important upstream file for audio RL is `swift/rl_core/grpo_algorithm.py`. It dispatches each batch of online `GRPOSample` completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the `[N, n_funcs]` matrix, and computes group-relative advantages (matching Layer-1 [`ch10/core/grpo_dpo_diffro_toy.py`](../../ch10/core/grpo_dpo_diffro_toy.py)):
 
 ```python
 # Source anatomy: ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func & group advantage)
-# Layer-1 pure-NumPy twin: ch11/core/grpo_dpo_diffro_toy.py
+# Layer-1 pure-NumPy twin: ch10/core/grpo_dpo_diffro_toy.py
 def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
     # 1) Assemble reward matrix: N = B * G candidate completions, each func returns length-N vector
     n_samples = len(samples)
@@ -347,7 +347,7 @@ Three Failure Modes of Standard GRPO on Speech MoE Models:
                 ──► Dr. GRPO (remove length & std biases) / CISPO (clip IS weights directly)
 ```
 
-The table below maps each variant to its exact flags across `ms-swift`, `verl`, and `TRL` (full derivations live in Chapter 11 `§11.4` and Appendix C `§21.1`):
+The table below maps each variant to its exact flags across `ms-swift`, `verl`, and `TRL` (full derivations live in Chapter 10 `§10.4` and Appendix C `§22.1`):
 
 | Algorithm & Reference | Core Algorithmic Fix | Key Flags (`ms-swift` / `verl` / `TRL`) | Best Audio / Omni Use Case |
 | :--- | :--- | :--- | :--- |
@@ -359,7 +359,7 @@ The table below maps each variant to its exact flags across `ms-swift`, `verl`, 
 
 #### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation & 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
 
-Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 11 `§11.4–11.5`):
+Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 `§10.4–11.5`):
 
 - **Continuous Flow-Matching Online RL (`Flow-GRPO` `arXiv:2505.05470` / `DanceGRPO` `arXiv:2505.07818`)**: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying `F5R-TTS` `arXiv:2504.02407`).
 - **Few-Step Distillation + Metric RL (`DMOSpeech` `arXiv:2410.11097` / `DMOSpeech 2` `arXiv:2507.14988`)**: Combines `DMD2` distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.
@@ -446,7 +446,7 @@ if __name__ == "__main__":
 
 ## 4. Large-Scale Audio Data Engineering: `Emilia-Pipe`, `Lhotse` & `varlen` Packing (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`). See [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.
+Speech LM scaling laws (`arXiv:2404.00685`, Cuervo & Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (`TWIST` `2305.13009`, `AudioPaLM` `2306.12925`). See [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) for curation theory, MinHash dedup, and four-modal mixing; this section gives runnable CLI and loader recipes.
 
 ### 4.1 `Emilia-Pipe` CLI Recipe & Commercial-Clean `Emilia-YODAS` Isolation (`[C-Isolated GPU Recipe]`)
 
@@ -585,7 +585,7 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ### 5.3 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
 
-Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 10a](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md) and Chapter 11 `§11.1–11.2`. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
+Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) and Chapter 10 `§10.1–11.2`. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
 
 | Engineering Goal | Mechanism & Reference | Direct Config Diff (`ms-swift` / `TRL` / `OpenRLHF`) |
 | :--- | :--- | :--- |
@@ -610,8 +610,8 @@ Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Act
 
 ## Further Navigation
 
-- Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see [Chapter 10a: Audio Data Engineering & Multimodal Pre-Training](../../../../chapters_en/10a_data-engineering-and-multimodal-pretraining.md).
-- Alignment math, post-RLVR Audio RLHF, and derivations: see Chapter 11 and Appendix C `§21.1`.
+- Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see [Chapter 9: Audio Data Engineering & Multimodal Pre-Training](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md).
+- Alignment math, post-RLVR Audio RLHF, and derivations: see Chapter 10 and Appendix C `§22.1`.
 - End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see [Handbook 07: Workshop 2](07_capstone_voice_agent_and_omni_sft.md).
-- Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see [Handbook 05](05_exercises_audio_and_labs.md) exercises `E11-01`–`E11-18` and Lab 5.
+- Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see [Handbook 05](05_exercises_audio_and_labs.md) exercises `E10-01`–`E10-18` and Lab 5.
 - Upstream training framework and license ledger: see [`SOURCES.lock.json`](../SOURCES.lock.json) and [Handbook 06](06_benchmarks_errata_and_licenses.md).

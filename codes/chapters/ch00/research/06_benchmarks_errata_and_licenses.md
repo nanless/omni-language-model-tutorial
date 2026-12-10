@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/06_benchmarks_errata_and_licenses.md)
 
-> **手册定位与信息截止日（`2026-12-08`）**：本手册对应正文第 13 章、第 16 章与全书数据/选型体系，采用 **`2026-12-08`** 核验截止口径，集中托管五项全书唯一权威查阅资产：**§0 初学者 60 秒速查入口**、严格单行单实体拆包的 **§1A 88 项权威语料**与 **§1B 88 项评测基准**、**§2 十大闭源技术报告与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
+> **手册定位与信息截止日（`2026-12-08`）**：本手册对应正文第 14 章、第 17 章与全书数据/选型体系，采用 **`2026-12-08`** 核验截止口径，集中托管五项全书唯一权威查阅资产：**§0 初学者 60 秒速查入口**、严格单行单实体拆包的 **§1A 88 项权威语料**与 **§1B 88 项评测基准**、**§2 十大闭源技术报告与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[B-官方文档与论文]`**；全部编号经 `2026-12-08` 官方 arXiv/DOI/模型卡一手核验，未公开商业参数标注“未公开”，跨文献未覆盖格统一留 `—`。
 
@@ -10,7 +10,7 @@
 
 ## 0. 初学者 60 秒速查入口：Top-10 SOTA、必识基准与商用安全选型卡（`2026-12-08`）
 
-从正文第 13 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
+从正文第 14 章跳转而来的读者，不必先从头翻阅 176 行长表。先用下面三张速查卡在 60 秒内锁定**六大赛道首选基准、商用洁净开源标杆、Top-10 必识资产与许可红绿灯**，再按编号直达后文完整明细。
 
 ### 0.1 六大赛道 60 秒选型速查卡（同步 `2026-12.json`）
 
@@ -152,7 +152,7 @@
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D80** | **Speech Accessibility Project (SAP)** | `arXiv:2507.22047`（SAP-240430，UIUC；一作 X. Zheng） | **~415 h**，**524** 位受试者；EN 构音障碍语音 | **5 类病因**：帕金森（~73.4%）、唐氏综合征、渐冻症、脑瘫、脑卒中 | **严格 UIUC / 行业伦理 DUA**（不可再分发与声纹滥用） | 无障碍临床 ASR 黄金语料；须守临床伦理合规 |
 | **D81** | **Bridge2AI-Voice v2.0** | NIH Bridge2AI-Voice；评测见 MARVEL `2508.20717` | 多任务临床声学生物标志物库；EN 临床语音 | 覆盖神经退行（帕金森）、抑郁、喉部与呼吸病理筛查 | **严格 NIH / PhysioNet 临床伦理 DUA** | 涉及医疗器械法规边界（见正文第 16、18 章），不可越权诊断 |
-| **D82** | **BirdSet** | `arXiv:2403.10380`；HF `DBD-research-group/BirdSet` | **>6,800 h** 训练（>520k 聚焦录音）+ **>400 h** 声景评估；**~10,000** 鸟类物种 | 大规模生物声学分类，显式评测聚焦录音→野外声景协变量偏移 | 数据 **CC-BY-NC-4.0**（已滤除 `CC-ND`）；代码 **BSD-3-Clause** | 与 `BEANS-Next` 构成第 18 章生物声学域偏移双柱 |
+| **D82** | **BirdSet** | `arXiv:2403.10380`；HF `DBD-research-group/BirdSet` | **>6,800 h** 训练（>520k 聚焦录音）+ **>400 h** 声景评估；**~10,000** 鸟类物种 | 大规模生物声学分类，显式评测聚焦录音→野外声景协变量偏移 | 数据 **CC-BY-NC-4.0**（已滤除 `CC-ND`）；代码 **BSD-3-Clause** | 与 `BEANS-Next` 构成第 19 章生物声学域偏移双柱 |
 | **D83** | **SwitchLingua** | `arXiv:2506.00087` | 大规模多语语码转换语音库；多语种 | 跨语种句内/句间自然语码转换 ASR 与理解 | 开放研究（核验发布页许可） | 评估多语模型避免强语言吞并弱语言的必测语料 |
 | **D84** | **CS-Dialogue** | `arXiv:2502.18913` | **104 h** 中英自发语码转换对话；ZH-EN | 真实中英混说对话转写与声调/语码切换分析 | 开放研究（核验发布页许可） | 聚焦中英混合口语，避免纯朗读式人工拼接失真 |
 | **D85** | **AfriSpeech-Dialog** | `arXiv:2502.03945` | 非洲口音自发英语对话集；EN（多非洲口音） | 医疗与日常场景非洲口音自发对话 ASR 与理解 | 开放研究（核验 CC/研究条款） | 独立于 `AfriSpeech-MultiBench` 拆行，专测自发对话口音鲁棒性 |
@@ -181,7 +181,7 @@
 | **B09** | **AudioMarathon** | `arXiv:2510.07293` | 长上下文声学理解与时序检索套件；EN / 通用音频 | 长程事件检索、跨片段聚合与流式语境保持；准确率 / 检索 F1 | 开放研究 | 与 `BLAB`、`VoiceGiraffe` 共同构成小时级长音频三基准 |
 | **B10** | **Audio MultiChallenge** | `arXiv:2512.14865`（Scale AI）；GH `ScaleAI/audiomc` | **452** 自然多轮口语对话（47 位真人），**1,712** 细粒度准则；EN | **多轮口语对话记忆**四轴：推理记忆、指令保持、自洽性、语音编辑；通过率 | 开源发布（Scale AI GH） | 多轮口语记忆唯一权威基准，难度极高（`Step-Audio-R1.5` 41.15%，`StepAudio 3` 49.3%） |
 | **B11** | **ParaPairAudioBench** | `arXiv:2606.24648`（Jeon 等，NAVER Cloud） | **5,175** 组音频对；EN | 面向 **LALM-as-a-Judge** 的成对副语言诊断（风格/语速/重音/年龄/性别）；成对准确率 | 开放研究 | 揭露音频裁判位置偏置与校准失真；须核对编号末五位为 `24648` |
-| **B12** | **LALM-as-a-Judge** | `arXiv:2602.04796` | **24,000** 组多轮口语对话；EN | 社交安全、毒性与策略合规自动裁判一致性与偏置诊断 | 开放研究 | 独立拆行自 AudioJudge，支撑第 13 章红线 2 裁判失校准论证 |
+| **B12** | **LALM-as-a-Judge** | `arXiv:2602.04796` | **24,000** 组多轮口语对话；EN | 社交安全、毒性与策略合规自动裁判一致性与偏置诊断 | 开放研究 | 独立拆行自 AudioJudge，支撑第 14 章红线 2 裁判失校准论证 |
 | **B13** | **AudioJudge** | `arXiv:2507.12705` | 多维语音裁判基准套件；EN | 发音、语速、说话人身份与综合质量成对裁判一致性及冗长偏置 | 开放研究 | 与 `ParaPairAudioBench` 联用验证音频裁判双盲位置交换 |
 | **B14** | **AIR-Bench** | `arXiv:2402.07729`（ACL 2024）；GH `OFA-Sys/AIR-Bench` | Foundation 19 任务（~19k 题）+ Chat 2k 开放题；EN 语/音/乐 | 早期统一音频 LLM 理解与开放对话；准确率 + GPT-4 打分 | 代码 **Apache-2.0**；数据 **CC-BY-NC-SA-4.0** | GPT-4 纯文本裁判忽略输出声学质量，仅作历史横向参照 |
 | **B15** | **AudioBench** | `arXiv:2406.16020`；GH `AudioLLMs/AudioBench` | **8** 类任务覆盖 **26** 套公开集（含指令遵循）；EN / 多语 | 统一测试语音理解、声学场景、副语言与指令遵循；WER / Acc / 裁判 | 框架 **Apache-2.0**；混合上游数据 | 标准化评测支架，商用部署前须逐子集复核数据许可 |
@@ -194,7 +194,7 @@
 | **B22** | **VoxEval** | `arXiv:2501.04962`（ACL 2025） | **13,938** 组语音问答（MMLU + 口语数学公式）；EN 多音色/口音 | 纯音频进/出 S2S 知识、声学鲁棒与口语数学推理；S2S 准确率 | **CC-BY-4.0** | 测验口语数学公式“语音税”；须对照纯文本 MMLU 记忆基线 |
 | **B23** | **S2S-Arena** | `arXiv:2503.05085` | **1,243** 组样本；EN、ZH | 端到端语音对语音音频原生人工成对偏好；Audio Elo | 学术研究 | 独立拆行；专注直接听感偏好而非纯转写文本对比 |
 | **B24** | **IFEval-Audio** | `arXiv:2505.16774` | **280** 组结构化约束三元组；EN | 可程序化验证的语音指令格式与约束遵循；规则通过率（%） | **Apache-2.0** | 与 `Speech-IFEval` 共同替代不存在的社区拼接基准名 |
-| **B25** | **Speech-IFEval** | `arXiv:2505.19037` | 文本-语音配对指令遵循评测集；EN | 量化语音微调前后文本指令能力衰减的**遗忘差值**；通过率差 | 开放研究 | 第 11 章防灾难性遗忘对齐实验的标准标尺 |
+| **B25** | **Speech-IFEval** | `arXiv:2505.19037` | 文本-语音配对指令遵循评测集；EN | 量化语音微调前后文本指令能力衰减的**遗忘差值**；通过率差 | 开放研究 | 第 10 章防灾难性遗忘对齐实验的标准标尺 |
 | **B26** | **Dynamic-SUPERB v1** | `arXiv:2309.09510`（ICASSP 2024） | 55 项协同式语音指令任务；EN / 多语 | 早期开放式语音指令微调动态协同基准；分任务准确率 | **无根目录 LICENSE（见 `L14`）** | 权威编号为 `2309.09510`；迭代主力已迁移至 Phase-2 |
 | **B27** | **Dynamic-SUPERB Phase-2** | `arXiv:2411.05361`（ICLR 2025）；GH `dynamic-superb/dynamic-superb` | **180 项**多模态音频与语音开放任务；多语种 | 面向通用音频大模型的广泛开放任务泛化评估；分任务指标 | **无根目录 LICENSE（混合多源，`L14`）** | 仅限内部学术评估，不可直接打包进商业发行物 |
 
@@ -226,7 +226,7 @@
 | **B44** | **$\tau$-Voice / $\tau^3$-Voice** | `arXiv:2603.13686`（Sierra AI / Princeton；谱系 `2406.12045`/`2506.07982`）；`taubench.com` | Retail / Airline / 双控 Telecom 仿真环境（含 6 语多语集）；EN + 6 语 | 严格合规政策下的多轮客服语音工具智能体；**$\mathrm{pass}^k$**、数据库哈希精匹配 | 代码 **MIT** | 明确谱系：`2603.13686` 为 $\tau$-Voice；`taubench.com` 榜单为 $\tau^3$-Voice（`Ava Zero` 91.0% EN / 86.0% 6 语）；Google `gemini-4-live` 报 Tau Voice v2 79.6% |
 | **B45** | **Audio2Tool** | `arXiv:2604.22821`（Interspeech）；HF `RVtech/Audio2Tool` | **~30,000** 条口语工具查询（8 级复杂度）；EN 端侧场景 | 智能座舱、智能家居与穿戴设备噪声/重叠下的音频原生函数调用；槽位/端到端 | **CC-BY-4.0** | 填补端侧 IoT 工具调用空白，但含合成克隆语音 |
 | **B46** | **Real-Time Audio Tool Bench** | Mao, Sun, Liu, & Gonzalez（UC Berkeley，ICLR 2026 OpenReview） | **1,040** 实时流式任务（**7 域 / 44 工具**）；EN | 实测商业实时 API 在被动、主动与打断三套场景的确定性工具/时机通过率 | 开放研究 | 无 LLM 裁判；最强实时 API 综合仅 **38.7%**，改纯文本后被动任务跳升 **+30–65 pp** |
-| **B47** | **Talking Turns** | `arXiv:2503.01174` | 轮次转换韵律动态基准；EN | 流畅接话、重叠、尴尬静默与回馈词时机；有监督流畅度裁判 | 开放研究 | 补充第 9 章韵律节奏精细化诊断 |
+| **B47** | **Talking Turns** | `arXiv:2503.01174` | 轮次转换韵律动态基准；EN | 流畅接话、重叠、尴尬静默与回馈词时机；有监督流畅度裁判 | 开放研究 | 补充第 11 章韵律节奏精细化诊断 |
 | **B48** | **Talk Arena（*Mind the Gap!*）** | `arXiv:2502.15919`（ACL 2025，一作 M. Li）；`talkarena.org` | 在线真人语音助手对战平台与静动差距分析；EN | 真实人机语音交互盲测 Elo 及静态基准与在线交互排名偏移分析 | 开放学术 | 与 `CAVA` 严格拆行：`2502.15919` 为 ACL 论文 *Mind the Gap!* |
 | **B49** | **CAVA** | GH `SALT-NLP/CAVA`（非 arXiv） | 六维语音助手综合评测套件；EN | 轮次转换、指令遵循、安全、语气、事实性与工具使用六维打分 | 开放学术（GH） | 同团队独立发布的非 arXiv 评测套件，勿与 `2502.15919` 混为一篇 |
 
@@ -271,7 +271,7 @@
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **B71** | **ASVspoof 5** | 总览 `2408.08739`；赛后分析 `2601.03944` | 众包 MLS（~2,000 人 + 30k 辅集），**32 种攻击算法**，**53 支参赛队**；EN | 赛道 1 独立反欺骗；赛道 2 **SASV**（首纳对抗攻击与编解码）；minDCF / **a-DCF** / EER | **非商用研究条款（缺根 LICENSE，`L14`）** | 精确口径为 **32 类攻击 / 53 队**，全面取代棚录偏置严重的 `ASVspoof 2019` |
-| **B72** | **PartialSpoof** | `2104.02518` / `2204.05177`；GH `nii-yamagishilab/PartialSpoof` | 整句与细粒度局部拼接篡改集；EN | 词级与亚秒级**局部伪造定位**；段级 EER（%）/ F1 / 点定位 | **CC-BY-4.0** | 第 16 章局部篡改定位必测基准，此前长期缺位 |
+| **B72** | **PartialSpoof** | `2104.02518` / `2204.05177`；GH `nii-yamagishilab/PartialSpoof` | 整句与细粒度局部拼接篡改集；EN | 词级与亚秒级**局部伪造定位**；段级 EER（%）/ F1 / 点定位 | **CC-BY-4.0** | 第 17 章局部篡改定位必测基准，此前长期缺位 |
 | **B73** | **SpoofCeleb** | `arXiv:2409.17285` | **>2.5M 句**，1,251 说话人，23 种 TTS 攻击；EN | 野外非受控真实录音与大规模克隆声反欺骗；EER / minDCF | **CC-BY-4.0（门控）** | 独立拆行，破解早期棚录静音捷径问题 |
 | **B74** | **In-The-Wild** | `arXiv:2203.16263` | **31,800** 片段，58 位公众人物真实与网络深伪；EN | 跨分布真实野外音频深伪泛化检测；EER（%） | **CC-BY-NC-4.0** | 极严苛的域外泛化试金石，众多 ASVspoof 高分模型在此失效 |
 | **B75** | **CodecFake+** | `arXiv:2501.08238` | 覆盖 **31 类神经音频编解码器**重建与伪造；EN | 跨神经编解码器伪造检测与溯源（CoRS）；EER / 溯源准确率 | 学术研究 | 独立拆行；区别于 CASIA `2405.04880`/`2406.08112` 与 Wu 等 `2406.07237` |
@@ -283,7 +283,7 @@
 | **B81** | **JALMBench** | `arXiv:2505.17568` | 面向大音频语言模型的越狱攻击基准；EN | 跨声学变换（语速/音高/噪声/口音）越狱脆弱性；ASR / 拒答率 | 开放研究 | 验证文本安全对齐在声学变换下易被绕过 |
 | **B82** | **AJailBench** | `arXiv:2505.15406` | 对抗音频扰动越狱评测集；EN | 梯度优化与黑盒声学扰动诱导有害输出；越狱成功率 | 开放研究 | 与 `JALMBench` 互补，聚焦波形级对抗攻击 |
 | **B83** | **Omni-SafetyBench** | `arXiv:2508.07173` | 音视频文本全模态跨模态安全基准；多模态 | 测验有害意图分散至音频+图像+文本多模态组合时的安全失效 | 开放研究 | 揭露单模态护栏在跨模态拆分攻击下的防御漏洞 |
-| **B84** | **VoicePrivacy Challenge (2020–2026)** | 奠基 `2005.01387`；**第 3 届（2026）** `2601.11846` | 多攻击者声纹匿名化基准（LibriSpeech/VCTK/IEMOCAP）；EN | 隐私 **EER ↑**、可用性 **WER ↓** 与 **2026 新增情绪保持 UAR ↑** | 开放挑战赛（含门控 IEMOCAP） | 第 16 章 §16.4 语音隐私-效用帕累托边界标准基准 |
+| **B84** | **VoicePrivacy Challenge (2020–2026)** | 奠基 `2005.01387`；**第 3 届（2026）** `2601.11846` | 多攻击者声纹匿名化基准（LibriSpeech/VCTK/IEMOCAP）；EN | 隐私 **EER ↑**、可用性 **WER ↓** 与 **2026 新增情绪保持 UAR ↑** | 开放挑战赛（含门控 IEMOCAP） | 第 17 章 §17.4 语音隐私-效用帕累托边界标准基准 |
 
 ### 1B.8 临床、生物声学与工业边缘基准（4 项）
 
@@ -312,14 +312,14 @@
 
 ## 2. 闭源技术报告、系统卡、2026 前沿实证与定量榜单快照（`[B-官方文档与论文]`）
 
-商业模型版本、系统卡机制与公开榜单随时间快速演进。本节汇总**十大闭源体系（17 套生产系统）**的架构、安全护栏与协议细节，并将全部时间敏感定量数字与定价锁定在 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)（核验基准日 **`2026-12-08`**），严格遵守正文第 13 章八要素披露标准与四条音频评测红线。
+商业模型版本、系统卡机制与公开榜单随时间快速演进。本节汇总**十大闭源体系（17 套生产系统）**的架构、安全护栏与协议细节，并将全部时间敏感定量数字与定价锁定在 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)（核验基准日 **`2026-12-08`**），严格遵守正文第 14 章八要素披露标准与四条音频评测红线。
 
 ### 2.1 十大闭源语音与全模态技术报告及系统卡总账（10 家族 / 17 系统）
 
 | 家族 | 代表系统 / 报告编号 | 核心架构、流式协议与安全护栏 | 核验定价、关键实测与生命周期边界 |
 | :--- | :--- | :--- | :--- |
 | **1. OpenAI** | **GPT-4o System Card**（`arXiv:2410.21276`）；**`gpt-realtime-2.1`**（2026-07-06）；**`gpt-live-1.1` & `Quip`**（2026-11-19） | **GPT-4o** 奠定原生端到端音视文范式及四重音频安全：防未授权克隆（限预设音色 + 输出声纹检查器）、拒绝声纹身份识别（历史名篇除外）、拒绝无根据敏感属性推断、拦截版权音乐翻唱与 Preparedness 四维评估。2026 年底分岔为双路线：**路线 1** 为单体 128K S2S `gpt-realtime-2.1`，含 Remote MCP 与 `reasoning.effort`；**路线 2** 为解耦全双工前端 `gpt-live-1.1` 配 `GPT-6 Astra` 后端，支持 WebRTC 待机 `session.idle_timeout_s` 5–60 s 与分层安全 | `gpt-realtime-2.1` 按 token 计费，音频 `$32` 入 / **`$0.40` 缓存入** / `$64` 出每百万 token，`-mini` 为 `$10/$0.30/$20`；`gpt-live-1.1` 双层计费：前端语音层活跃 **`$0.05/min`**（仅暂停推理态 **`$0.02/min`** 待机）+ **后端委派 LLM 另按 token 计费**（10 轮带缓存全栈约 **`$0.058/min`**）；`gpt-live-1` 在 $\tau^3$-Voice 达 **81.7%**，`GPT-Realtime` 在 FDB v3 达 **0.600** Pass@1 |
-| **2. Google DeepMind** | **Gemini 1.5**（`2403.05530`）；**Gemini 2.5**（`2507.06261`）；**`gemini-3.8-live`**（2026-09-15）；**`gemini-4-live`**（2026-12-02）；Vertex 套件 | **1.5** 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH >99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。**2.5** 确立 LLM 原生音频 token 输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。**3.8 Live** 标准模式（及 **4 Live** 默认/`MINIMAL` 档）同时支持 `BLOCKING` 与 `NON_BLOCKING` 工具调用及 `INTERRUPT / WHEN_IDLE / SILENT` 三档返回调度，而**扩展思考模式**（`3.8-live-extended-thinking` 及 **4 Live** `LOW/MEDIUM/HIGH` 档）仅允许 **`behavior: NON_BLOCKING`**（禁用三档返回调度）并以 `server_content.interaction_status` 追踪 `IN_PROGRESS`/`IDLE`；两模式均常开 `proactive_audio` 并移除 2.5 遗留 `enable_affective_dialog`。**4 Live** 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 `thinking_level` 并首发 **Proactive Video**；Vertex 配套 `Chirp 3` / `Lyria 2` / `Veo 3.1` | **`gemini-4-live`** 首包延迟 **`0.39 s`**，官方 Tau Voice v2 达 **`79.6%`**（3.8 Live 为 65.1%），音频综合 **`~$0.023/min`**（Live API 不支持上下文缓存，须配 `contextWindowCompression`）。`3.8-flash-tts` `$9/1M`（2027 起 `$18`）、`-lite-tts` `$6/1M`（2027 起 `$12`）。生命周期：`gemini-2.5-flash` 已于 2026-12-01 自动路由至 `3.5-flash-lite` |
+| **2. Google DeepMind** | **Gemini 1.5**（`2403.05530`）；**Gemini 2.5**（`2507.06261`）；**`gemini-3.8-live`**（2026-09-15）；**`gemini-4-live`**（2026-12-02）；Vertex 套件 | **1.5** 首创 1M–2M 稀疏 MoE 音频长窗（11–19 h 音频 NIAH >99%，通用模型在 FLEURS/CoVoST-2 匹敌专精 ASR）。**2.5** 确立 LLM 原生音频 token 输出，以自然语言提示取代僵硬 SSML（80+ 语种，~4.7 MOS）。**3.8 Live** 标准模式（及 **4 Live** 默认/`MINIMAL` 档）同时支持 `BLOCKING` 与 `NON_BLOCKING` 工具调用及 `INTERRUPT / WHEN_IDLE / SILENT` 三档返回调度，而**扩展思考模式**——含 `3.8-live-extended-thinking` 与 **4 Live** `LOW/MEDIUM/HIGH` 档——仅允许 **`behavior: NON_BLOCKING`**（禁用三档返回调度）并以 `server_content.interaction_status` 追踪 `IN_PROGRESS`/`IDLE`；两模式均常开 `proactive_audio` 并移除 2.5 遗留 `enable_affective_dialog`。**4 Live** 融合 Gemini 3 Pro 与 4 Hydrogen，128K 入 / 64K 出，恢复四档 `thinking_level` 并首发 **Proactive Video**；Vertex 配套 `Chirp 3` / `Lyria 2` / `Veo 3.1` | **`gemini-4-live`** 首包延迟 **`0.39 s`**，官方 Tau Voice v2 达 **`79.6%`**（3.8 Live 为 65.1%），音频综合 **`~$0.023/min`**（Live API 不支持上下文缓存，须配 `contextWindowCompression`）。`3.8-flash-tts` `$9/1M`（2027 起 `$18`）、`-lite-tts` `$6/1M`（2027 起 `$12`）。生命周期：`gemini-2.5-flash` 已于 2026-12-01 自动路由至 `3.5-flash-lite` |
 | **3. Amazon** | **Nova Sonic v1** → **Nova 2 Sonic** → **Nova 2.5 Sonic**（2026-10-05） | AWS Bedrock 统一语音编码器 + 多模态 LLM + 渲染器，经单条双向 RPC `InvokeModelWithBidirectionalStream` 支持原生打断、韵律自适应、可调停顿灵敏度（`low`/`medium`/`high`）及 Strands Bidi 异步非阻塞工具调用；**2.5 Sonic** 扩展至 **256K 上下文** / 64K 输出并覆盖 7 语种多语音色 | 音频 `$3/1M` 入 / `$12/1M` 出，文本 `$0.33/$2.75`（标准 10 轮约 **`$0.025–$0.042/min`**，2 与 2.5 同价）；在 MLS 与含噪 AMI 表现稳健 |
 | **4. Apple** | **AFM 2025**（`arXiv:2507.13575`）+ **SpeLangy**（`2510.20860`）/ **SALAD**（`2510.13632`）/ **DDSD** | **真值边界声明**：`arXiv:2507.13575` 仅涵盖**文本 + 视觉**架构，端侧 ~3B 采用跨层 KV 共享、2-bit QAT 与动态 LoRA，Private Cloud Compute 服务端采用并行轨稀疏混合专家 PT-MoE，**未公开原生端到端语音编解码器**。Apple 公开语音语言模型研究独立发布于 **`SpeLangy`**（3.8B 靠数据清洗在 Spoken QA 超越大 3× 模型 +10.2%）、**`SALAD`**（主动采样蒸馏，数据省 >10× 缓解遗忘）与 **`DDSD`**（设备定向语音检测） | 端侧 Swift Foundation Models 零 API 费；写作与架构引用须严格区分 `2507.13575` 视觉文本边界与 `SpeLangy`/`SALAD` 语音研究 |
 | **5. xAI** | **Grok Voice 3.0**（`grok-voice-think-fast-1.0`） | 原生双向全双工 S2S，暴露 OpenAI Realtime 兼容 WebSocket（`wss://api.x.ai/v1/realtime`），支持服务端 VAD、打断、电话 DTMF 按键识别、实时 Web/X 搜索与 Remote MCP，20–25+ 语种与 5 组表现力音色，支持企业零数据留存（ZDR） | 直连 API **`$0.08/min`**（特定美国区加收 10%）；$\tau^3$-Voice 达 **`67.3%`**（Retail 62.3 / Airline 66.0 / Telecom 73.7）；FDB v3 Pass@1 **`0.430`** |
@@ -377,7 +377,8 @@
 | **MOSS-Audio-Tokenizer**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 3.21 | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
 | **Mimi (16 / 8 / 6-cb 三口径)**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / —（CC-BY-4.0） |
-| **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.44 | 0.92 | 4.13 / 0.82 | 2.47（HuBERT-L；权重 NC `L05`） |
+| **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | 2.47（HuBERT-L；权重 NC `L05`） |
+| **XY-Tokenizer (8-RVQ)**（非因果） | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | Seed-EN/ZH `PESQ-WB 2.14/2.24`（MiMo-Audio） |
 | **FocalCodec-S@50-65k**（因果 80 ms） | 50.0 Hz / 0.80 kbps | —（作者省略） | — | 3.85 / **0.970** | 3.68（Whisper-s） |
 | **ZipCodec**（因果 160 ms） | **6.25 Hz** / 0.80 kbps | —（作者省略） | — | **3.89** / — | **2.83**（Whisper-s） |
 
@@ -608,6 +609,6 @@
 
 ## 延伸与关联导航
 
-- 评测数学原理、四条音频红线、Pareto 选型锚点与决策树：详见正文第 13 章 [`13_evaluation-benchmarks-selection.md`](../../../../chapters/13_evaluation-benchmarks-selection.md)。
-- 安全攻防、局部篡改定位、潜空间水印与 2026 年底法规实况：详见正文第 16 章 [`16_safety-watermarking-privacy.md`](../../../../chapters/16_safety-watermarking-privacy.md)。
+- 评测数学原理、四条音频红线、Pareto 选型锚点与决策树：详见正文第 14 章 [`14_evaluation-benchmarks-selection.md`](../../../../chapters/14_evaluation-benchmarks-selection.md)。
+- 安全攻防、局部篡改定位、潜空间水印与 2026 年底法规实况：详见正文第 17 章 [`17_safety-watermarking-privacy.md`](../../../../chapters/17_safety-watermarking-privacy.md)。
 - 机器可读原始快照与锁表：[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)、[`codes/chapters/ch00/SOURCES.lock.json`](../SOURCES.lock.json) 与 [`codes/chapters/ch00/THIRD_PARTY.md`](../THIRD_PARTY.md)。

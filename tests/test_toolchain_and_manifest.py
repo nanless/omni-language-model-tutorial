@@ -38,5 +38,68 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(len(m["browser_labs"]), 6)
 
 
+
+    def test_appendix_a_notation_rules_n1_n5_n6_n7_n8_enforced(self):
+        # N1: \ell misused as network layer index
+        r_n1 = lint_text("# T\n\n设第 $\\ell$ 层隐状态为 $\\mathbf{H}^{(\\ell)}$。\n", "n1.md")
+        self.assertIn("n1_layer_ell_collision", {f.rule for f in r_n1.hard_fails})
+        # Valid STFT frame \ell must pass
+        r_n1_ok = lint_text("# T\n\n短时谱帧 $X[k, \\ell]$ 与层号 $l \\in \\{1,\\dots,L_{\\mathrm{lyr}}\\}$。\n", "n1_ok.md")
+        self.assertNotIn("n1_layer_ell_collision", {f.rule for f in r_n1_ok.hard_fails})
+
+        # N5: bare temperature T or bare CFG w
+        r_n5 = lint_text("# T\n\n采样（温度 $T=1.0$）且当 $w_1 = w_2 = w$ 时退化。\n", "n5.md")
+        self.assertIn("n5_bare_temp_or_cfg", {f.rule for f in r_n5.hard_fails})
+
+        # N6: bare [W, Y, Z, X] FOA channel or uppercase $F_0$
+        r_n6 = lint_text("# T\n\n四通道 $[W, Y, Z, X]$ 与基频 $F_0$。\n", "n6.md")
+        self.assertIn("n6_bare_foa_w_or_upper_f0", {f.rule for f in r_n6.hard_fails})
+
+        # N7: unannotated decimal GB/MB memory vs valid GiB/bandwidth/GB 45438
+        r_n7_bad = lint_text("# T\n\n模型显存 `<4 GB` 且权重 `8 MB`。\n", "n7_bad.md")
+        self.assertIn("n7_decimal_memory_unit", {f.rule for f in r_n7_bad.hard_fails})
+        r_n7_ok = lint_text("# T\n\n显存 `3.7 GiB`（论文 `4 GB`），带宽 `1,200 MB/s`，符合 `GB 45438-2025`。\n", "n7_ok.md")
+        self.assertNotIn("n7_decimal_memory_unit", {f.rule for f in r_n7_ok.hard_fails})
+        r_n6_prose_f0_ok = lint_text("# T\n\n术语 F0 轨迹与界面指标 `F0=26.9%` 及 $[W_{\\mathrm{FOA}}, Y, Z, X]$。\n", "n6_ok.md")
+        self.assertNotIn("n6_bare_foa_w_or_upper_f0", {f.rule for f in r_n6_prose_f0_ok.hard_fails})
+        r_n7_deploy_ok = lint_text("# T\n\n| 组件 | `vision.cpp`（87.7 KB） | `Smart-Turn v3`（8 MB ONNX） |\n", "n7_deploy_ok.md")
+        self.assertNotIn("n7_decimal_memory_unit", {f.rule for f in r_n7_deploy_ok.hard_fails})
+
+        # N8: CJK inside math mode or obsolete \rm
+        r_n8_cjk = lint_text("# T\n\n相对税率 $1 - \\text{保留率}$。\n", "n8_cjk.md")
+        self.assertIn("n8_cjk_in_math", {f.rule for f in r_n8_cjk.hard_fails})
+        r_n8_rm = lint_text("# T\n\n旧写法 $x_{\\rm mel} = 1$。\n", "n8_rm.md")
+        self.assertIn("n8_obsolete_tex_rm", {f.rule for f in r_n8_rm.hard_fails})
+
+    def test_appendix_exercise_modes_and_cli_aliases(self):
+        from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec
+
+        m = load_manifest()
+        by_id = {ch["id"]: ch for ch in m["chapters"]}
+        self.assertEqual(by_id["appendix_a"]["exercise_mode"], "reference_lookup")
+        self.assertEqual(by_id["appendix_b"]["exercise_mode"], "reference_triage")
+        self.assertEqual(by_id["appendix_c"]["exercise_mode"], "proof_verification")
+
+        cli = ChapterCLI(
+            chapter_id="appendix_c",
+            title_zh="附录 C",
+            title_en="Appendix C",
+            specs=(
+                ExerciseSpec(
+                    id="21.1",
+                    aliases=("P21-01", "E22-01"),
+                    tier=2,
+                    title_zh="定理 1",
+                    title_en="Theorem 1",
+                    equations=("Eq. 22-1",),
+                    epistemic="exact",
+                    fn=lambda: {"ok": True},
+                ),
+            ),
+        )
+        self.assertEqual(cli.main(["--exercise", "P21-01", "--quiet"]), 0)
+        self.assertEqual(cli.main(["--exercise", "E22-01", "--quiet"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

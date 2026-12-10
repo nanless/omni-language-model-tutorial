@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "figure": "fig62_ch12_dynamic_token_pruning.png",
+  "chapter": "ch13",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "audiotetris_75pct_acc": 74.8,
+    "naive_early_exit_peak_drift": 0.9994,
+    "spark_peak_drift": 0.1815,
+    "spark_drift_reduction_x": 5.51,
+    "spark_compute_saving_pct": 37.5
+  }
+}

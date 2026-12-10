@@ -56,8 +56,14 @@ from codes.chapters.ch04.core.rope_tmrope import (
 
 
 def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E04-01: Step counts, attention pairs, and first-frame lag across 4 AR patterns."""
-    pats = compare_ar_patterns(n_frames=100, n_codebooks=8, frame_rate_hz=12.5, acoustic_delay=1, patch_size=4)
+    """E04-01: 12 s @ 25 Hz (T_a=300), Q=16 AR schedule step counts, stride-2 delay & 1+15 RQ/MTP lag."""
+    pats = compare_ar_patterns(n_frames=300, n_codebooks=16, frame_rate_hz=25.0, acoustic_delay=1, patch_size=4)
+    frame_ms = 1000.0 / 25.0
+    stride2_delays = 2 * np.arange(16, dtype=int)
+    stride2_grid = generalized_delay_schedule(n_frames=300, delays=stride2_delays)
+    stride2_steps = int(stride2_grid.shape[0])
+    stride2_first_frame_ms = (int(np.max(stride2_delays)) + 1) * frame_ms
+    rq_zero_delay_ms = 1 * frame_ms
     if trace:
         for idx, name in enumerate(("flatten", "parallel", "delay", "rq_transformer"), start=1):
             p = pats[name]
@@ -65,16 +71,21 @@ def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 format_trace_step(
                     idx,
                     f"{name:<14}",
-                    f"S={p['global_steps']:3d}, attn_ratio={p['attn_ratio_vs_flatten']:.5f}, lag={p['first_complete_frame_lag_ms']:.1f} ms, exact_coupling={p['exact_intraframe_coupling']}",
+                    f"S={p['global_steps']:4d}, attn_ratio={p['attn_ratio_vs_flatten']:.6f}, lag={p['first_complete_frame_lag_ms']:.1f} ms, exact_coupling={p['exact_intraframe_coupling']}",
                 )
             )
+        print(format_trace_step(5, "stride2_delay ", f"S={stride2_steps:4d} (+{(stride2_steps-300)*frame_ms:.0f} ms tail), first_frame_lag={stride2_first_frame_ms:.1f} ms, RQ_tau0={rq_zero_delay_ms:.1f} ms"))
     return {
         "flatten_steps": pats["flatten"]["global_steps"],
         "parallel_steps": pats["parallel"]["global_steps"],
         "delay_steps": pats["delay"]["global_steps"],
+        "stride2_delay_steps": stride2_steps,
         "rq_global_steps": pats["rq_transformer"]["global_steps"],
         "delay_attn_ratio_vs_flatten": round(float(pats["delay"]["attn_ratio_vs_flatten"]), 6),
+        "parallel_first_frame_ms": round(float(pats["parallel"]["first_complete_frame_lag_ms"]), 1),
         "delay_first_frame_ms": round(float(pats["delay"]["first_complete_frame_lag_ms"]), 1),
+        "stride2_first_frame_ms": round(stride2_first_frame_ms, 1),
+        "rq_tau0_first_frame_ms": round(rq_zero_delay_ms, 1),
         "rq_first_frame_ms": round(float(pats["rq_transformer"]["first_complete_frame_lag_ms"]), 1),
     }
 
@@ -212,18 +223,19 @@ def _run_e04_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e04_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E04-08: Unified vocabulary softmax competition vs separate parallel heads."""
-    lt = np.array([2.5, 1.0, 0.2, -0.5])
-    la = np.array([1.2, 0.8, 0.5, 0.1, -0.2, -0.6])
+    """E04-08: Hand-calculable unified-vocabulary softmax partition competition z_T=[3,1.5,0], z_A=[3,2.5,2,1.5]."""
+    lt = np.array([3.0, 1.5, 0.0], dtype=np.float64)
+    la = np.array([3.0, 2.5, 2.0, 1.5], dtype=np.float64)
     uni_base = unified_vs_parallel_softmax_competition(lt, la, target_text_idx=0, audio_shift=0.0)
     uni_drift = unified_vs_parallel_softmax_competition(lt, la, target_text_idx=0, audio_shift=2.0)
     sep_err = abs(uni_base["nll_separate_nats"] - uni_drift["nll_separate_nats"])
     if trace:
-        print(format_trace_step(1, "Separate text head NLL (strictly audio-invariant)", f"{uni_base['nll_separate_nats']:.6f} nats (drift_err={sep_err:.1e})"))
-        print(format_trace_step(2, "Unified softmax NLL & audio prob leak (shift=0 -> +2)", f"{uni_base['nll_unified_nats']:.6f} ({uni_base['unified_audio_leak_prob']*100:.1f}% leak) -> {uni_drift['nll_unified_nats']:.6f} ({uni_drift['unified_audio_leak_prob']*100:.1f}% leak)"))
+        print(format_trace_step(1, "Separate text head NLL (z_T=[3.0, 1.5, 0.0])", f"{uni_base['nll_separate_nats']:.6f} nats (drift_err={sep_err:.1e})"))
+        print(format_trace_step(2, "Unified softmax NLL & audio prob leak (shift=0 -> +2)", f"{uni_base['nll_unified_nats']:.6f} (penalty=+{uni_base['excess_nll_nats']:.6f}, {uni_base['unified_audio_leak_prob']*100:.2f}% leak) -> {uni_drift['nll_unified_nats']:.6f} ({uni_drift['unified_audio_leak_prob']*100:.2f}% leak)"))
     return {
         "nll_sep_nats": round(uni_base["nll_separate_nats"], 6),
         "nll_uni_base_nats": round(uni_base["nll_unified_nats"], 6),
+        "excess_nll_base_nats": round(uni_base["excess_nll_nats"], 6),
         "nll_uni_drift2_nats": round(uni_drift["nll_unified_nats"], 6),
         "audio_leak_base": round(uni_base["unified_audio_leak_prob"], 6),
         "audio_leak_drift2": round(uni_drift["unified_audio_leak_prob"], 6),

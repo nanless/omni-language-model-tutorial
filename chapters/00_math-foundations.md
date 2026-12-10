@@ -2,62 +2,51 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/00_math-foundations.md)
 
-阅读语音、通用音频与全模态语言模型教材时，读者常常不是被系统架构本身难住，而是被横跨多个学科的数学记号打断节奏。传统声学信号处理讲采样定理、分贝与短时傅里叶变换，深度学习讲步长卷积、缩放点积注意力与旋转位置编码，神经音频编解码器讲残差向量量化与直通估计，流式生成与对齐又涉及连接主义时序分类和最优传输流匹配。
+语音、通用音频与全模态语言模型之所以常常让初学者望而生畏，并非架构图本身复杂，而是横跨声学信号处理、信息论与序列深度学习的三套记号交替出现。本章聚焦**读懂第 1～2 章及全书工程账本真正必需的最小数学与信号底座**，按严格线性、零前向依赖的顺序分为两关推进：**关卡 1A（实数采样、量化信噪比、分贝与离散概率）→ 关卡 1B（时频分析、1D 因果卷积感受野、最小缩放点积注意力与 1D 旋转位置编码）**。
 
-本章把全书核心主线所需的全部数学与深度学习前置知识，按**从头到尾严格线性推进、零前向依赖**的顺序拆成四道闯关模块：**关卡 1A → 关卡 1B → 关卡 2a → 关卡 2b**。在引入复相量之前不使用任何复指数，在引入注意力与位置编码之前不提前调用多流建模，在介绍量化之后才展开多码本自回归。全书假定的起点仅为大学微积分、基础实线性代数、初等概率与基础 Python/NumPy。
+为避免在尚未接触具体模型前一次性堆砌过多专用推导，离散向量量化、跨模态时钟 `TMRoPE`、连接主义时序分类 `CTC` 与流匹配 `OT-CFM` 等下游专题数学，全部遵循“**用时即推、单一主讲**”原则归口至第 3～6 章主线，映射见 [§0.3.1](#sec-0-3-1)；强化学习对齐、离散扩散与海森量化等高阶定理统一收录于附录 C（[第 21 章](22_appendix-advanced-math.md)，关卡 3）。读完本章前两节，即可无障碍进入第 1 章。
 
-所有面向强化学习对齐、离散扩散马尔可夫链、对比学习与弗雷歇音频距离、空间声学以及二阶海森量化的高阶推导，均归入**关卡 3**并独立收录在附录 C（`21_appendix-advanced-math.md`）。初学首遍阅读第 0～10a 章时完全可以跳过关卡 3，待进入第 11～18 章或高阶选读小节时再按需查阅；全书全局符号规范与跨仓张量轴序对照汇总于附录 A（`19_appendix-symbols-math.md`）。
-
-> **适用范围与复现提示**：本章正文提供 5 组可纸笔复算的**锚点手算**（`锚点手算 0-1` ～ `0-5`）、12 张定量与机理配图以及 4 段固定增益合成试听 WAV。本章所有数值算例与 16 道零 GPU 练习（`E00-01` ～ `E00-16`）均由纯 NumPy 数学核 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 与练习入口 [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py) 确定性复现；试听音频由 [`generate_ch00_audio.py`](../codes/chapters/ch00/examples/generate_ch00_audio.py) 生成并支持只读 `--check` 核验。
+> **适用范围与复现提示**：本章包含 2 组可纸笔复算的**锚点手算**（`锚点手算 0-1` ～ `0-2`）、8 张定量与概念配图、4 段固定增益合成试听 WAV 以及 8 道零 GPU 练习（`E00-01` ～ `E00-08`），全部由纯 NumPy 数学核 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 与练习入口 [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py) 确定性复现；试听音频由 [`generate_ch00_audio.py`](../codes/chapters/ch00/examples/generate_ch00_audio.py) 生成并支持 `--check` 校验。
 
 > **全书公式速读约定盒（首次阅读记住这三条就够用）**
 >
-> - **字体区分维度**：普通斜体如 $x, f_s, \tau$ 表示单个实数（标量）；加粗小写如 $\mathbf{z}, \mathbf{q}$ 表示一维列向量；加粗大写如 $\mathbf{X}, \mathbf{W}$ 表示二维矩阵；虚数单位统一用正体 $\mathrm{j} = \sqrt{-1}$，绝不与下标 $i, j$ 混淆。
-> - **四类时间索引各司其职**：$n$ 表示原始声波采样点索引（如每秒 $16{,}000$ 点）；$\ell$ 表示 STFT 短时窗帧索引（如每秒 $100$ 帧）；$t$ 表示大模型离散 token 步（如每秒 $12.5$ 步）；$\tau \in [0, 1]$ 专指流匹配连续插值时间。
-> - **容量与码率单位分清**：通信码率（音频有多“省流量”）采用十进制 `bps / kbps`；显存与内存占用采用二进制 `KiB / MiB / GiB`（底数 $1{,}024$）；遇到不熟悉的记号随时翻查[附录 A](19_appendix-symbols-math.md)。
+> - **字体区分维度**：普通斜体如 $x, f_s, \tau$ 表示实标量；加粗小写如 $\mathbf{z}, \mathbf{q}$ 表示列向量；加粗大写如 $\mathbf{X}, \mathbf{W}$ 表示矩阵；虚数单位统一写正体 $\mathrm{j} = \sqrt{-1}$，绝不与下标 $i, j$ 混淆。
+> - **四类时间索引各司其职**：$n$ 表示原始波形采样点（如 $16{,}000\ \mathrm{Hz}$）；$\ell$ 表示 STFT 短时分析帧（如 $100\ \mathrm{Hz}$），网络层号统一用 $l \in \{1, \dots, L_{\mathrm{lyr}}\}$；$t$ 表示大模型离散 token 步（如 $12.5\ \mathrm{Hz}$）；$\tau \in [0, 1]$ 专指流匹配连续时间。
+> - **容量与码率单位分清**：通信码率采用十进制 `bps / kbps`（底数 $1{,}000$）；显存与内存占用采用二进制 `KiB / MiB / GiB`（底数 $1{,}024$）；完整全局符号基准见[附录 A](20_appendix-symbols-math.md)。
 
-### 本章四关卡进度总览
+### 本章关卡与全书按需数学路线总览
 
-| 关卡与定位 | 章节范围 | 掌握的核心数学与深度学习工具 | 通关后直接解锁 |
+| 关卡与定位 | 章节归口 | 核心数学与信号工具 | 直接解锁范围 |
 |---|---|---|---|
-| **关卡 1A**（零门槛基石） | [§0.1](#sec-0-1) | 采样定理与混叠、PCM 量化信噪比、码率算术、分贝、点积余弦、稳定 Softmax、交叉熵、KL 与困惑度 | 第 1 章、第 10 章工程预算、第 13 章指标基础 |
-| **关卡 1B**（时频与序列） | [§0.2](#sec-0-2) | 复相量与 DFT/STFT、Hann COLA、HTK/Slaney 梅尔谱、1D 步长因果卷积感受野、注意力/GQA/KV 显存、RoPE 与 TMRoPE | 第 2 章、第 3 章声学前端、第 12 章显存建模 |
-| **关卡 2a**（离散化与量化） | [§0.3](#sec-0-3) | VQ-VAE、直通估计器（STE）、EMA 与死码重启、残差向量量化（RVQ）、FSQ 与 LFQ | 第 3 章神经音频编解码与 Tokenizer |
-| **关卡 2b**（对齐与生成） | [§0.4](#sec-0-4)–[§0.5](#sec-0-5) | CTC 空白折叠与前向-后向动态规划、多流自回归与延迟模式、OT-CFM 流匹配、Euler/中点积分与 CFG | 第 4～10、10a 章全书核心主干 |
-| **关卡 3**（按需进阶） | 附录 C（`21_appendix-advanced-math.md`） | 音频 RL、离散扩散、InfoNCE/FAD、FOA 空间声学、排队尾延迟、量化海森分析 | 第 11～18 章高阶推导（首遍可跳过） |
+| **关卡 1A**（零门槛基石） | 本章 [§0.1](#sec-0-1) | 采样定理与混叠、均匀 PCM 信噪比、码率算术、分贝标度、点积余弦、稳定 Softmax、交叉熵与 KL 散度 | 第 1 章速率鸿沟、全书延迟/成本与指标账本 |
+| **关卡 1B**（时频与序列底座） | 本章 [§0.2](#sec-0-2) | 复相量与 STFT、Hann 窗 NOLA/COLA 重建、三角梅尔滤波聚合、1D 因果卷积感受野递推、缩放点积注意力与 1D RoPE | 第 2 章听觉前端、第 3～4 章卷积与注意力底座 |
+| **关卡 2a / 2b**（专用主干即时推导） | 第 3～6 章主讲节（索引见 [§0.3.1](#sec-0-3-1)） | VQ-VAE / STE / RVQ / FSQ（第 3 章）、Delay Pattern / 3D TMRoPE / GQA 显存（第 4 章）、CTC 动态规划（第 5 章）、OT-CFM 流匹配与 CFG（第 6 章） | 第 3～13 章核心架构、训练与实时工程主线 |
+| **关卡 3**（按需高阶证明） | [附录 C](22_appendix-advanced-math.md) | 序列级 RL 方差比、吸收态离散扩散 ELBO、InfoNCE/FAD、FOA 球谐旋转、Kingman 排队尾延迟、海森迹量化位宽分配 | 前沿扩展专题与高阶选读节（首遍阅读可跳过） |
 
 ### DSP 与纯文本大模型双背景自检跳读表
 
-不同技术背景的读者不必把已经滚瓜烂熟的小节逐行重读。先对照下表做一次快速自检，确认能口头答出自检问题后即可跳到未掌握的小节；零基础读者建议按顺序通读全部小节。
-
 | 读者背景 | 可快速扫读的小节 | 重点精读的小节 | 跳过前的三秒自检标准 |
 |---|---|---|---|
-| **零基础初学者** | 无（建议顺序通读） | §0.1 ～ §0.6 全部内容 | 动手运行 `E00-01` ～ `E00-16` 并核对 5 组锚点手算 |
-| **传统语音与 DSP 工程师** | §0.1.1、§0.1.2、§0.2.1 | §0.1.3–§0.1.4、§0.2.3–§0.2.5、§0.3–§0.5 | 能写出 HTK 与 Slaney 梅尔差异，以及分贝均值陷阱 |
-| **纯文本 LLM 工程师** | §0.1.3–§0.1.4、§0.2.4 | §0.1.1–§0.1.2、§0.2.1–§0.2.3、§0.2.5、§0.3–§0.5 | 能直接手算 GQA 的 KV 缓存字节数与 RoPE 相对位移不变性 |
-| **架构与产品决策者** | §0.2 全部、§0.3–§0.5 推导 | §0.1 全节、§0.2.4 显存表、§0.4.2 延迟模式表 | 能区分 $100\ \mathrm{Hz}$ 梅尔与 $12.5\ \mathrm{Hz}$ token 的码率及显存差距 |
-
----
+| **零基础初学者** | 无（建议顺序通读） | §0.1 ～ §0.3 全部内容 | 跑通 `E00-01` ～ `E00-08` 并核对 2 组锚点手算 |
+| **传统语音与 DSP 工程师** | §0.1.1–§0.1.2、§0.2.1 | §0.1.3–§0.1.4、§0.2.3–§0.2.5 | 能解释分贝均值陷阱，并写出 Softmax 平移不变性与因果注意力掩码 |
+| **纯文本 LLM 工程师** | §0.1.3–§0.1.4、§0.2.4 | §0.1.1–§0.1.2、§0.2.1–§0.2.3、§0.2.5 | 能区分 NOLA 与 COLA 重建条件，并递推多层步长卷积感受野 |
+| **架构与产品决策者** | §0.2 细节推导 | §0.1 全节、§0.2.4 注意力复杂度、§0.3.1 索引表 | 能口算 $16\ \mathrm{kHz}$ PCM 与 $12.5\ \mathrm{Hz}$ 离散 token 的码率与序列长度比 |
 
 <a name="sec-0-1"></a>
 
 ## 0.1 关卡 1A：采样定理、量化信噪比、分贝与信息论概率
 
-这一关是全书的最低数学起点，全程只使用实数代数、微积分和离散概率，不引入任何复数或神经网络反向传播概念。通过本节后，读者即可无障碍阅读[导读](00_overview.md)、[入门前哨](00a_quickstart.md)与第 1 章的全部内容。先看图 88，建立本章四关卡与全书章节之间的依赖地图。
+本节只使用实数代数、单变量积分与离散概率，不引入任何复数或反向传播梯度。读完本节即可进入[第 1 章](01_problem-definition.md)。先看图 88，建立全书数学关卡与章节依赖的全局坐标。
 
 ![图88 四关卡数学进阶路线与全书章节依赖地图](../figures/fig88_concept_gate_roadmap.png)
 
-读图 88 时，按从左到右的三步把握全书数学依赖地图：
-
-1. **左端两关筑牢底座（关卡 1A → 1B）**：关卡 1A 只用实数采样、PCM 分贝与离散熵，即可支撑第 1、10、13 章的基础账本；关卡 1B 进一步引入 STFT/梅尔、1D 因果卷积、GQA/KV 显存与 1D RoPE，支撑第 2、3、12 章。
-2. **中段两关打通生成主干（关卡 2a → 2b）**：关卡 2a 聚焦 VQ-VAE、RVQ 与隐式格点 FSQ（含二值化变体 LFQ/BSQ），专门解锁第 3 章神经编解码；关卡 2b 串联多码本延迟调度、CTC 动态规划与 OT-CFM 直线流，并将 §0.2.5 先行铺垫的 3D TMRoPE 时钟投入第 4 章全模态主干，支撑第 4～10a 及 17～18 章主线。
-3. **右端虚线按需展开（关卡 3）**：最右侧紫色虚线框指向[附录 C](21_appendix-advanced-math.md)，集中收录第 11～16 章的强化学习、离散扩散、空间球谐与海森量化等高阶推导；需注意第 10a 章数据与预训练主线仅需关卡 2b 即可通读，图 88 右栏将其与前沿专题并列仅为阶段归类，首遍阅读关卡 3 可安心跳过。
+读图 88 时按从左到右把握三层递进关系：左端**关卡 1A → 1B** 构成本章最小信号与注意力底座；中段**关卡 2a → 2b** 在第 3～6 章遇到具体模块时就地推导离散量化、多流延迟、CTC 与流匹配；右端紫色虚线**关卡 3** 收录于[附录 C](22_appendix-advanced-math.md) 供高阶章节按需查阅。
 
 <a name="sec-0-1-1"></a>
 
 ### 0.1.1 采样定理与奈奎斯特混叠折叠
 
-麦克风捕捉到的声压随连续时间 $t_{\mathrm{c}}$ 连续起伏，记为连续实信号 $x_{\mathrm{c}}(t_{\mathrm{c}})$。开始写公式之前，先用一张“人声频率地图”给后面的数字安上物理坐标——真实语音的能量并不均匀分布，不同频段各自负责不同的听感线索：
+麦克风捕捉的连续声压记为实函数 $x_{\mathrm{c}}(t_{\mathrm{c}})$。真实人声与音乐的能量按频段分工明确：
 
 | 声学频段 | 典型频率范围 | 承载的听觉信息 | 对应的工程采样率（$f_s$） |
 |---|---|---|---|
@@ -66,1517 +55,374 @@
 | **清擦音与气音** | $4000\text{–}8000\ \mathrm{Hz}$ | `s / sh / f / x` 齿音锐度与自然度 | **$16\ \mathrm{kHz}$ 语音 AI 标准**（上限 $8\ \mathrm{kHz}$） |
 | **泛音与音乐空气感** | $8000\text{–}20000\ \mathrm{Hz}$ | 乐器金属泛音、录音室临场感 | **$24 / 48\ \mathrm{kHz}$ 编解码与音乐标准** |
 
-数字计算机无法存储无限稠密的实数时刻，只能按固定时间间隔 $T_s = 1 / f_s$ 等间距读取样本值，得到离散序列 $x[n] = x_{\mathrm{c}}(n / f_s)$，其中整数 $n$ 为采样点索引，$f_s$ 为**采样率**，单位为赫兹（$\mathrm{Hz}$）。
+计算机按固定周期 $T_s = 1 / f_s$ 等距读取离散序列 $x[n] = x_{\mathrm{c}}(n / f_s)$（$n \in \mathbb{Z}$，$f_s$ 单位 $\mathrm{Hz}$）。若采样过疏，高频正弦波在采样点上的取值会与某条低频正弦波完全重合，产生不可逆的**频谱混叠（Aliasing）**。设实余弦波频率 $f > 0$，对任意整数 $k \in \mathbb{Z}$ 与折叠频率 $f' = k f_s \pm f$，在 $t_{\mathrm{c}} = n / f_s$ 处由余弦函数的 $2\pi$ 周期性与偶对称性可得：
 
-直观来看，要想不失真地描出一条正弦波的波峰和波谷，每个完整周期内至少需要采集多于两个点。如果采样间隔太大，高频正弦波在采样时刻上的取值会与另一条频率低得多的正弦波完全重合——就像电影里高速旋转的车轮偶尔看起来在“倒转”一样，这种无法从采样值中区分真实高频与假低频的现象称为**频谱混叠**。
+$$x'[n] = \cos\!\left(2\pi(k f_s \pm f)\frac{n}{f_s}\right) = \cos\!\left(2\pi k n \pm \frac{2\pi f n}{f_s}\right) = \cos\!\left(\frac{2\pi f n}{f_s}\right) = x[n].$$
 
-先看一个极小的手算玩具例。取采样率 $f_s = 4\ \mathrm{Hz}$，分别采样一条 $1\ \mathrm{Hz}$ 余弦波 $\cos(2\pi \cdot 1 \cdot n/4)$ 与一条 $3\ \mathrm{Hz}$ 余弦波 $\cos(2\pi \cdot 3 \cdot n/4)$。
-
-逐点代入 $n = 0, 1, 2, 3$：前者依次取值 $1, 0, -1, 0$；后者对应相位为 $0, \frac{3\pi}{2}, 3\pi, \frac{9\pi}{2}$，余弦值同样为 $1, 0, -1, 0$。两者在离散序列上逐点相等，事后任何算法都无法把 $3\ \mathrm{Hz}$ 还原出来。
-
-下面给出实数域内的零跳步证明。设连续信号为频率 $f > 0$ 的实余弦波 $x_{\mathrm{c}}(t_{\mathrm{c}}) = \cos(2\pi f t_{\mathrm{c}})$，记任意整数 $k \in \mathbb{Z}$。考虑两个频率满足 $f' = k f_s \pm f$ 的余弦波，在采样点 $t_{\mathrm{c}} = n / f_s$ 处展开相位：
-
-$$\begin{aligned}
-x'[n] &= \cos\!\left(2\pi (k f_s \pm f)\frac{n}{f_s}\right) \\
-&= \cos\!\left(2\pi k n \pm \frac{2\pi f n}{f_s}\right) \\
-&= \cos\!\left(\pm \frac{2\pi f n}{f_s}\right) \\
-&= \cos\!\left(\frac{2\pi f n}{f_s}\right) = x[n].
-\end{aligned}$$
-
-第二行到第三行利用了余弦函数周期为 $2\pi$ 且 $kn$ 为整数，第三行到第四行利用了余弦函数的偶对称性 $\cos(-\phi) = \cos(\phi)$。由此可知，凡是与 $f$ 相差 $f_s$ 整数倍或关于 $k f_s / 2$ 对称的频率，在采样后都会折叠到主频率区间 $[0, f_s / 2]$ 内。我们把 $f_{\mathrm{Nyq}} = f_s / 2$ 称为**奈奎斯特频率**，混叠后的视在频率可写成闭式公式：
+因此任何超出**奈奎斯特频率** $f_{\mathrm{Nyq}} = f_s / 2$ 的分量都会折叠回主频带 $[0, f_s / 2]$：
 
 $$\begin{aligned}
 f_{\max} &< \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$
 
-对式(0-1)做两个边界退化检查：当 $0 \le f \le f_s / 2$ 时，$k = 0$，于是 $f_{\mathrm{alias}} = f$，零混叠；当 $f = f_s$ 时，$k = 1$，于是 $f_{\mathrm{alias}} = 0\ \mathrm{Hz}$，整条高频正弦波退化成了恒定直流。再亲手算三组工程常见数值，其中第一组直接对应下方图 1(a)：
+当 $0 \le f \le f_s/2$ 时 $k=0$，$f_{\mathrm{alias}}=f$ 零混叠；当 $f=f_s$ 时 $k=1$，高频波退化为 $0\ \mathrm{Hz}$ 直流。对照图 1(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。
 
-- **电话 $8\ \mathrm{kHz}$ 欠采样折返（直接对照图 1(a)）**：采样率 $f_s = 8\ \mathrm{kHz}$ 时，奈奎斯特上限 $f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$。若输入一条 $f = 6.5\ \mathrm{kHz}$ 的高频正弦波 $\sin(2\pi \cdot 6500\,t_{\mathrm{c}})$，则 $k = \operatorname{round}(6.5 / 8) = 1$，视在频率折返为 $f_{\mathrm{alias}} = \lvert 6.5 - 8.0 \rvert = \mathbf{1.5\ \mathrm{kHz}}$。检验前四个采样时刻 $n = 0, 1, 2, 3$（步进 $0.125\ \mathrm{ms}$）：$6.5\ \mathrm{kHz}$ 的相位依次为 $0, 1.625\pi, 3.25\pi, 4.875\pi$，其正弦值恰为 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波 $-\sin(2\pi \cdot 1500\,t_{\mathrm{c}})$ 逐点严格重合！
-- **语音 $16\ \mathrm{kHz}$ 场景**：奈奎斯特频率为 $8\ \mathrm{kHz}$。若输入中混入 $f = 10\ \mathrm{kHz}$ 的高频啸叫且未做抗混叠低通滤波，则 $k = \operatorname{round}(10/16) = 1$，它会在语谱图上折叠为 $f_{\mathrm{alias}} = \lvert 10 - 16 \rvert = 6\ \mathrm{kHz}$ 的虚假尖峰。
-- **粗糙 $4\times$ 抽样场景**：对 $16\ \mathrm{kHz}$ 音频直接每 $4$ 点取 $1$ 点降采样到 $f_s' = 4\ \mathrm{kHz}$，新奈奎斯特频率为 $2\ \mathrm{kHz}$。原信号中 $2800\ \mathrm{Hz}$ 与 $3600\ \mathrm{Hz}$ 成分分别以 $k = 1$ 折叠为 $\lvert 2800 - 4000 \rvert = 1200\ \mathrm{Hz}$ 与 $\lvert 3600 - 4000 \rvert = 400\ \mathrm{Hz}$。
-
-初学者常疑惑：**既然混叠是高频捣乱，为什么不先采样、事后再用低通滤波器把假频率滤掉？**回头看上面那四个点就明白了：一旦完成欠采样，留在数组里的只有那串绿点 $[0, -0.9239, -0.7071, +0.3827, \dots]$，它和真实 $1.5\ \mathrm{kHz}$ 语音采样出来的数组逐位相同。真音与假音已经彻底融为一体，事后任何滤波器都无从分辨——因此抗混叠低通滤波必须施加在**采样或降采样之前**。
+前 4 个采样点 $n=0,1,2,3$ 取值 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波逐点重合。一旦欠采样完成，真假频率在数组内无法区分，故**抗混叠低通滤波必须在采样或降采样之前施加**。
 
 ![图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比](../figures/fig01_ch00_sampling_aliasing.png)
 
-读图 1 时，按三步把左右子图与公式对上号：
-
-1. **先盯住左图（a）里的深绿色采样点**：在 $f_s = 8\ \mathrm{kHz}$（每 $0.125\ \mathrm{ms}$ 采 $1$ 点）下，蓝色实线代表高频真音 $6.5\ \mathrm{kHz}$，红棕色虚线代表低频伪影 $1.5\ \mathrm{kHz}$；所有绿点严丝合缝地同时落在两条曲线上，直观印证“欠采样后机器无法区分真高频与假低频”。
-2. **再看右图（b）的直线斜率**：横轴是 PCM 位深 $B$，蓝实线是下一小节即将推导的理论直线 $6.02B + 1.76\ \mathrm{dB}$，红棕色方块是均匀量化实测值——从 $8$-bit 电话（$49.9\ \mathrm{dB}$）、$16$-bit 标准（$98.1\ \mathrm{dB}$）到 $24$-bit 母带（$146.3\ \mathrm{dB}$），每加 $1$ 比特稳步抬升 $+6.02\ \mathrm{dB}$。
-3. **特别留意右图最左端的 $B = 4$ 比特红方块**：它肉眼可见地略微掉到了蓝色理论直线下方！这正是下一小节“低位深均匀误差假设开始失效”的第一手视觉证据。
-
-**失效边界**：在音频重采样或神经编解码器预处理中，只要直接丢弃采样点而未预先施加截止频率低于目标 $f_s'/2$ 的抗混叠低通滤波器，折叠进通带的混叠分量就会与真实语音永久混叠，后续任何去噪网络都无法将其完全剥离。本节配套的混叠对照音频与下一小节的量化对比音频汇总在 §0.1.2 末尾的试听表中，建议一并试听。
+读图 1 时重点核对三处细节：（1）左图（a）深绿色采样点同时落在 $6.5\ \mathrm{kHz}$ 蓝实线与 $1.5\ \mathrm{kHz}$ 红虚线上，直观展示欠采样不可逆混叠；（2）右图（b）均匀 PCM 实测信噪比沿 $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ 理论蓝线每比特抬升 $+6.02\ \mathrm{dB}$；（3）最左端 $B_{\mathrm{bit}}=4$ 红方块略低于理论直线，预示低位深下均匀白噪声假设开始失效。
 
 <a name="sec-0-1-2"></a>
 
 ### 0.1.2 均匀 PCM 量化信噪比、码率算术与分贝标度
 
-采样只完成了**时间离散化**，每个采样点的振幅仍是连续实数。脉冲编码调制（PCM）进一步把连续振幅四舍五入到有限个离散台阶上，完成**幅度离散化**。若有效幅度范围为 $[-A_{\max}, +A_{\max}]$，用 $B_{\mathrm{bit}}$ 比特（与 batch size $B$ 区分）无偏均匀表示 $2^{B_{\mathrm{bit}}}$ 个台阶，则相邻台阶间距为量化步长 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}} = A_{\max} \cdot 2^{1-B_{\mathrm{bit}}}$。
+脉冲编码调制（PCM）将连续幅值 $[-A_{\max}, +A_{\max}]$ 均匀划分为 $2^{B_{\mathrm{bit}}}$ 个离散台阶，步长 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$。在不削波的高分辨率假设下，舍入误差 $e \sim \mathcal{U}[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ 的量化噪声功率为 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$。
 
-当信号不发生削波截幅时，任意样本的量化误差 $e = \hat{x} - x$ 落在区间 $[-\Delta_{\mathrm{pcm}} / 2, +\Delta_{\mathrm{pcm}} / 2]$ 内。在 $B_{\mathrm{bit}}$ 足够大且信号起伏跨越多个台阶的**高分辨率假设**下，误差 $e$ 可近似建模为在 $[-\Delta_{\mathrm{pcm}} / 2, +\Delta_{\mathrm{pcm}} / 2]$ 上均匀分布的零均值随机变量，概率密度为 $p(e) = 1 / \Delta_{\mathrm{pcm}}$。逐行积分求出量化噪声功率 $\sigma_e^2$：
-
-$$\begin{aligned}
-\sigma_e^2 &= \mathbb{E}[e^2] = \int_{-\Delta_{\mathrm{pcm}} / 2}^{+\Delta_{\mathrm{pcm}} / 2} e^2 \cdot \frac{1}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e \\
-&= \frac{1}{\Delta_{\mathrm{pcm}}}\left[\frac{e^3}{3}\right]_{-\Delta_{\mathrm{pcm}} / 2}^{+\Delta_{\mathrm{pcm}} / 2}
-= \frac{1}{\Delta_{\mathrm{pcm}}} \cdot \frac{2(\Delta_{\mathrm{pcm}} / 2)^3}{3} = \frac{\Delta_{\mathrm{pcm}}^2}{12}.
-\end{aligned}$$
-
-为了得到行业通用的基准标尺，代入一条满量程正弦波 $x_{\mathrm{c}}(t_{\mathrm{c}}) = A_{\max}\sin(2\pi f t_{\mathrm{c}})$。借助三角降幂恒等式 $\sin^2\theta = (1 - \cos 2\theta)/2$，它在一个完整周期 $T_0 = 1 / f$ 内的平均功率可以零跳步算清（因为 $\cos(4\pi f t_{\mathrm{c}})$ 走完两整圈，积分为零）：
-
-$$P_s = \frac{1}{T_0}\int_0^{T_0} A_{\max}^2 \frac{1 - \cos(4\pi f t_{\mathrm{c}})}{2}\,\mathrm{d}t_{\mathrm{c}} = \frac{A_{\max}^2}{2}.$$
-
-把 $P_s$ 与 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12 = A_{\max}^2 / (3 \cdot 2^{2B_{\mathrm{bit}}})$ 相除，再取以 $10$ 为底的对数乘以 $10$，得到**满量程正弦波量化信噪比（SQNR）**：
+满量程正弦波 $A_{\max}\sin(2\pi f t_{\mathrm{c}})$ 的周期平均功率为 $P_s = A_{\max}^2 / 2$，两者相除并取对数便得到**满量程正弦波量化信噪比（SQNR）**：
 
 $$\begin{aligned}
-\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2}
-= \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3 \cdot 2^{2B_{\mathrm{bit}}})}
-= \frac{3}{2} \cdot 2^{2B_{\mathrm{bit}}},\\
-\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B_{\mathrm{bit}} \log_{10} 2 \\
-&\approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}.
+\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2} = \frac{A_{\max}^2 / 2}{\Delta_{\mathrm{pcm}}^2 / 12} = \frac{3}{2}\cdot 2^{2B_{\mathrm{bit}}},\\
+\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B_{\mathrm{bit}}\log_{10} 2 \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}.
 \end{aligned}\tag{0-2}$$
 
-式(0-2)揭示了一个简洁而关键的规律：**每增加 $1$ 比特位深，线性量化台阶缩小一半，量化噪声功率降至四分之一，信噪比精确提升 $20\log_{10} 2 \approx 6.02\ \mathrm{dB}$**。代入常见位深可得：$B_{\mathrm{bit}} = 4$ 比特为 $25.84\ \mathrm{dB}$，$B_{\mathrm{bit}} = 8$ 比特为 $49.93\ \mathrm{dB}$，$B_{\mathrm{bit}} = 16$ 比特（CD 与语音语料默认标准）为 $98.09\ \mathrm{dB}$（对应练习 `E00-01`）。
+每增加 $1$ 比特，台阶减半、噪声方差降至 $1/4$，SQNR 提升 $+6.02\ \mathrm{dB}$：$8$-bit 为 $49.93\ \mathrm{dB}$，标准 $16$-bit 为 $98.09\ \mathrm{dB}$。若一般语音的峰均比为 $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max}/x_{\mathrm{rms}})$（真实语音常达 $10\text{–}15\ \mathrm{dB}$，满幅正弦为 $3.01\ \mathrm{dB}$），则实测信噪比修正为 $6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$。
 
-不过，真实语音远非恒定满幅正弦波，它存在大量轻声与停顿。峰值振幅与均方根振幅（RMS）之比称为**峰均比**，记作 $\mathrm{CF}_{\mathrm{lin}} = A_{\max} / x_{\mathrm{rms}}$，分贝形式为 $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CF}_{\mathrm{lin}})$。把信号功率 $P_s = x_{\mathrm{rms}}^2 = A_{\max}^2 / \mathrm{CF}_{\mathrm{lin}}^2$ 代回信噪比定义，就能把常数 $4.77$ 的来历一步步拆明白：
-
-$$\begin{aligned}
-\mathrm{SQNR}_{\mathrm{lin}} &= \frac{A_{\max}^2 / \mathrm{CF}_{\mathrm{lin}}^2}{A_{\max}^2 / (3 \cdot 2^{2B_{\mathrm{bit}}})}
-= \frac{3 \cdot 2^{2B_{\mathrm{bit}}}}{\mathrm{CF}_{\mathrm{lin}}^2},\\
-\mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10} 3 + 20 B_{\mathrm{bit}}\log_{10} 2 - \mathrm{CF}_{\mathrm{dB}}
-\approx 6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}.
-\end{aligned}$$
-
-检验边界：满幅正弦波的均方根为 $A_{\max}/\sqrt{2}$，峰均比 $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}\sqrt{2} \approx 3.0103\ \mathrm{dB}$，代入上式得 $4.7712 - 3.0103 = 1.7609\ \mathrm{dB}$，严丝合缝回到式(0-2)！而真实语音峰均比常在 $10\text{–}15\ \mathrm{dB}$，因此实测 SQNR 会比满幅正弦标尺低 $7\text{–}12\ \mathrm{dB}$。
-
-掌握采样率与位深后，就能立刻算清原始波形与离散音频 token 之间的**码率鸿沟**。对于 $C$ 声道原始 PCM 音频，以及每秒输出 $f_r$ 帧、每帧包含 $Q$ 层码本（第 $q$ 层词表大小为 $V_q$）的离散神经音频编解码器，两者比特率（通信码率统一用十进制 `bps/kbps`）分别为：
+由此可并排对比 $C$ 声道原始 PCM、离散神经编解码器（帧率 $f_r$、$Q$ 层码本词表 $V_q$）的十进制通信码率，以及功率比与等阻抗幅值比（$P \propto \lvert A\rvert^2$）的**分贝（$\mathrm{dB}$）换算律**：
 
 $$\begin{aligned}
-R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps},\\
-R_{\mathrm{tok}} &= f_r \sum_{q=1}^{Q} \log_2 V_q\ \mathrm{bps}.
+R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps}, \qquad R_{\mathrm{tok}} = f_r \sum_{q=1}^{Q}\log_2 V_q\ \mathrm{bps},\\
+G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right).
 \end{aligned}\tag{0-3}$$
 
-代入常见音频格式与神经编解码器，码率悬殊一目了然：
-
-| 音频表示格式 | 采样率/帧率与位深/码本 | 精确码率 | 相对 16 kHz PCM 压缩比 |
+| 音频表示形态 | 速率与位宽/码本规格 | 精确十进制码率 | 相对 16 kHz PCM 压缩比 |
 |---|---|---:|---:|
-| **8 kHz 电话窄带 PCM** | $8000\ \mathrm{Hz},\ 8\text{-bit}$ 单声道 | $64.0\ \mathrm{kbps}$ | $4.0\times$ |
-| **16 kHz 语音 AI 标准 PCM** | $16000\ \mathrm{Hz},\ 16\text{-bit}$ 单声道 | $256.0\ \mathrm{kbps}$ | $1.0\times$（基准） |
-| **24 kHz 编解码输入 PCM** | $24000\ \mathrm{Hz},\ 16\text{-bit}$ 单声道 | $384.0\ \mathrm{kbps}$ | $0.67\times$ |
-| **48 kHz 立体声音乐 PCM** | $48000\ \mathrm{Hz},\ 16\text{-bit}$ 双声道 | $1536.0\ \mathrm{kbps}$ | $0.17\times$ |
-| **Mimi 神经编解码（第 3 章）** | $12.5\ \mathrm{Hz},\ Q = 8,\ V_q = 2048$（$11\ \mathrm{bit}$） | **$1.10\ \mathrm{kbps}$** | **$232.7\times$** |
-| **GLM-4-Voice 单码本（第 3 章）** | $12.5\ \mathrm{Hz},\ Q = 1,\ V_1 = 16384$（$14\ \mathrm{bit}$） | **$0.175\ \mathrm{kbps}$** | **$1462.9\times$** |
+| **16 kHz 语音 AI 标准 PCM** | $16000\ \mathrm{Hz},\ 16\text{-bit}$ 单声道 | $256.00\ \mathrm{kbps}$ | $1.0\times$（基准） |
+| **24 kHz 编解码输入 PCM** | $24000\ \mathrm{Hz},\ 16\text{-bit}$ 单声道 | $384.00\ \mathrm{kbps}$ | $0.67\times$ |
+| **Mimi 实时 8 码本（第 3 章）** | $12.5\ \mathrm{Hz},\ Q=8,\ V_q=2048$（$11\ \mathrm{bit}$） | **$1.10\ \mathrm{kbps}$** | **$232.7\times$** |
+| **GLM-4-Voice 单码本（第 3 章）** | $12.5\ \mathrm{Hz},\ Q=1,\ V_1=16384$（$14\ \mathrm{bit}$） | **$0.175\ \mathrm{kbps}$** | **$1462.9\times$** |
 
-**分贝（dB）标度与多帧均值陷阱**
+注意**分贝多帧平均陷阱**：由于 $\log_{10}$ 严格凹，Jensen 不等式保证先取分贝再算术平均恒低估真实平均功率，例如 $0\ \mathrm{dB}$（$P_1=1$）与 $20\ \mathrm{dB}$（$P_2=100$）两帧的真实平均能量为 $10\log_{10}(50.5) = \mathbf{17.03\ \mathrm{dB}}$，直接均分分贝却误得 $10.0\ \mathrm{dB}$（低估逾 $7\ \mathrm{dB}$）。聚合多帧能量指标时务必**先在线性功率域求均值，最后一步再转分贝**。
 
-声学能量常跨越六到十个数量级，工程上使用以 $10$ 为底的对数标度**分贝（$\mathrm{dB}$）**把乘除变成加减。分贝的根本定义始终作用于**功率（能量或方差）之比**；只有当两个物理量处于相同负载阻抗下、满足功率与幅值平方成正比（$P \propto \lvert A\rvert^2$）时，把平方指数 $2$ 提到对数前，系数 $10$ 才变为 $20$。
+**本章 4 段确定性试听对照（点播前请先调低音量）**
 
-先记住最常用的六档分贝标尺：幅值翻倍（功率 $4\times$）为 **$+6.02\ \mathrm{dB}$**，功率翻倍为 **$+3.01\ \mathrm{dB}$**，相等为 **$0\ \mathrm{dB}$**，功率减半为 **$-3.01\ \mathrm{dB}$**，幅值减半为 **$-6.02\ \mathrm{dB}$**，幅值缩至 $1/10$（功率 $1/100$）为 **$-20.00\ \mathrm{dB}$**。
-
-再通过两帧完全平方不等式建立多帧平均直觉：对任意正功率 $P_1, P_2 > 0$，由 $(\sqrt{P_1} - \sqrt{P_2})^2 \ge 0$ 展开可得 $P_1 + P_2 \ge 2\sqrt{P_1 P_2}$，即 $\sqrt{P_1 P_2} \le (P_1 + P_2)/2$。推广到 $N$ 帧并取 $10\log_{10}$，便导出完整分贝公式与均值不等式：
-
-$$\begin{aligned}
-\Delta L_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right)
-= 10\log_{10}\!\left(\frac{\lvert A_2\rvert^2}{\lvert A_1\rvert^2}\right)
-= 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right),\\
-\frac{1}{N}\sum_{i=1}^{N} 10\log_{10} P_i
-&= 10\log_{10}\!\left(\prod_{i=1}^{N} P_i\right)^{1/N}
-\le 10\log_{10}\!\left(\frac{1}{N}\sum_{i=1}^{N} P_i\right).
-\end{aligned}\tag{0-4}$$
-
-式(0-4)第二行源自算术-几何均值不等式（AM–GM 不等式）：**先对各帧取分贝再求算术平均，等价于对功率求几何平均，恒小于等于先平均功率再取分贝**。
-
-拿两帧功率 $P_1 = 1$（$0\ \mathrm{dB}$）与 $P_2 = 100$（$20\ \mathrm{dB}$）手算校验：先取分贝再平均得 $(0 + 20)/2 = 10.00\ \mathrm{dB}$，而真实平均功率为 $(1 + 100)/2 = 50.5$，对应 $10\log_{10}(50.5) \approx 17.03\ \mathrm{dB}$，两者相差整整 $7.03\ \mathrm{dB}$。因此统计全句物理能量比（整体 SNR）时须在线性功率域求和后再转分贝；仅在专门定义分段信噪比（SegSNR）时才对各帧分贝取平均。
-
-**本章 4 段确定性试听对照（先调低设备音量再点播）**
-
-为了亲耳验证 §0.1.1 的混叠折返与本节的 PCM 位深噪声，下表汇集本章全部 4 段共享增益固定种子合成音频。特别说明：`ch00_alias_folded_4k.wav` 先对 $16\ \mathrm{kHz}$ 扫频做无滤波 $4\times$ 抽样至 $4\ \mathrm{kHz}$（奈奎斯特 $2\ \mathrm{kHz}$），再经理想 $2\ \mathrm{kHz}$ sinc 低通重建回**通用 $16\ \mathrm{kHz}$ WAV 容器**，既杜绝了粗劣阶梯高频伪影，又确保所有电脑与手机播放器都能准确回放折返音调：
-
-| 音频文件 | 组别与关键参数 | 时间戳听音线索 | 听完带走什么 |
-|---|---|---|---|
-| [`ch00_alias_clean_16k.wav`](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav) | 混叠组 · $16\ \mathrm{kHz}$ 洁净对照（增益 `0.50`） | `0.0–2.0 s` 音调从 $400\ \mathrm{Hz}$ 单调平滑爬升至 $3600\ \mathrm{Hz}$ | 全程低于 $8\ \mathrm{kHz}$ 奈奎斯特上限，无任何折返伪影 |
-| [`ch00_alias_folded_4k.wav`](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav) | 混叠组 · 无滤波 $4\times$ 抽样（$16\ \mathrm{kHz}$ 通用容器） | `0.0–1.0 s` 升至 $2000\ \mathrm{Hz}$；**`1.0 s` 触顶折返后突然掉头下滑**至 $400\ \mathrm{Hz}$ | 亲耳确认欠采样会令高频倒折成低频假音，且事后不可逆 |
-| [`ch00_pcm_16bit.wav`](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav) | 量化组 · $16$-bit PCM（实测 SQNR `90.78 dB`） | `0.0–2.0 s` 三元音谐波短句（$\mathrm{CF}=10.3\ \mathrm{dB}$），首尾轻声处背景漆黑洁净 | 16 比特虽比满幅正弦少 $7.31\ \mathrm{dB}$ 峰均比，仍远超人耳听阈 |
-| [`ch00_pcm_4bit_quant.wav`](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav) | 量化组 · $4$-bit 16 台阶（实测 SQNR `18.36 dB`） | `0.0–0.3 s` 与 `1.6–2.0 s` **轻声起落处冒出明显沙哑嘶声与颗粒杂音** | 低位深台阶过粗时，量化误差不再像轻柔白噪而呈刺耳失真 |
-
-**失效边界**：式(0-2)依赖“无截幅”与“均匀误差分布”两大前提。当位深很低（如 $B_{\mathrm{bit}} \le 4$）或信号振幅极小仅在零附近跳动一两个台阶时，量化误差与信号本身高度相关，会退化为刺耳的谐波失真而非平稳白噪声，这正对应图 1(b) 最左端红方块与 `ch00_pcm_4bit_quant.wav` 的实测表现。
+| 试听音频文件 | 信号配置与物理现象 | 时长与听感核对重点 |
+|---|---|---|
+| [`ch00_alias_clean_16k.wav`](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav) | 混叠组 · $16\ \mathrm{kHz}$ 洁净上行扫频 | `0.80 s`：音高随时间单调平滑上升 |
+| [`ch00_alias_folded_4k.wav`](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav) | 混叠组 · 无抗混叠滤波 $4\times$ 抽样至 $4\ \mathrm{kHz}$ | `0.80 s`：越过 $2\ \mathrm{kHz}$ 后音高诡异“折返下滑”再弹起 |
+| [`ch00_pcm_16bit.wav`](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav) | 量化组 · $16$-bit 均匀 PCM（实测 SQNR `90.78 dB`） | `0.80 s`：底噪完全不可闻，和弦纯净顺滑 |
+| [`ch00_pcm_4bit_quant.wav`](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav) | 量化组 · $4$-bit 16 台阶量化（实测 SQNR `18.36 dB`） | `0.80 s`：叠加强烈颗粒沙沙声与低位深相关谐波毛刺 |
 
 <a name="sec-0-1-3"></a>
 
 ### 0.1.3 实向量点积、余弦相似度与数值稳定 Softmax
 
-在音频与语言模型中，一帧频谱、一段说话人音色或一个文本 token 都会表示成 $D$ 维实列向量 $\mathbf{a}, \mathbf{b} \in \mathbb{R}^D$。衡量两个向量方向是否一致，最基础的运算是**欧氏点积**、**欧氏二范数**与**余弦相似度**：
+音频编码器与语言模型把每一帧声音或每一个 token 表示为向量 $\mathbf{a}, \mathbf{b} \in \mathbb{R}^d$。衡量两个非零向量方向一致性的标准工具是剔除模长干扰的**余弦相似度**：
+
+$$\langle \mathbf{a}, \mathbf{b}\rangle = \mathbf{a}^\top \mathbf{b} = \sum_{i=1}^{d} a_i b_i, \qquad \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\lVert\mathbf{a}\rVert_2\,\lVert\mathbf{b}\rVert_2} \in [-1, 1], \qquad \lVert\mathbf{a}\rVert_2 = \sqrt{\sum_{i=1}^{d} a_i^2}.\tag{0-4}$$
+
+模型输出层给出未归一化的实数打分向量 $\mathbf{z} \in \mathbb{R}^V$，经温度 $T_{\mathrm{temp}} > 0$（区分序列长度 $T$）的 **Softmax** 映射为概率分布。
+
+在半精度 `float16`（上限 $65504$，$\exp(12)$ 已上溢）下，直接求指数会产出 `inf / inf = NaN`。令分子分母同乘 $\exp(-m / T_{\mathrm{temp}})$（$m = \max_k z_k$），可推出等价且防上溢的**平移不变稳定 Softmax** 与 **LogSumExp**：
 
 $$\begin{aligned}
-\mathbf{a}^\top \mathbf{b} &= \sum_{d=1}^{D} a_d b_d = \|\mathbf{a}\|_2 \|\mathbf{b}\|_2 \cos\gamma,\\
-\|\mathbf{a}\|_2 &= \sqrt{\mathbf{a}^\top \mathbf{a}}, \qquad
-\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\|\mathbf{a}\|_2 \|\mathbf{b}\|_2} \in [-1, 1].
+p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bigl((z_i - m)/T_{\mathrm{temp}}\bigr)}{\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr)}, \qquad m = \max_{1 \le k \le V} z_k,\\
+\operatorname{LSE}(\mathbf{z}; T_{\mathrm{temp}}) &= m + T_{\mathrm{temp}}\ln\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr).
 \end{aligned}\tag{0-5}$$
 
-点积同时受向量长度与夹角 $\gamma$ 影响，而余弦相似度先将两向量各自除以长度归一化到单位球面上，对任意正标量缩放 $\alpha > 0$ 恒有 $\cos(\alpha \mathbf{a}, \mathbf{b}) = \cos(\mathbf{a}, \mathbf{b})$。
-
-用一组极简二维数字亲眼看清区别：取说话人特征 $\mathbf{a} = [3, 4]^\top$（长度 $5$）与参考声纹 $\mathbf{b} = [3, 4]^\top$，点积为 $3 \times 3 + 4 \times 4 = 25$，余弦相似度为 $25 / (5 \times 5) = \mathbf{1.00}$。若麦克风音量调大 $10$ 倍令特征变为 $10\mathbf{a} = [30, 40]^\top$，点积暴增 $10$ 倍到 $250$，而余弦相似度仍稳守 $250 / (50 \times 5) = \mathbf{1.00}$——这正是第 5～7 章说话人音色核验（`SIM-o`）采用余弦而非点积的原因。
-
-当语言模型面对大小为 $V$ 的离散词表，输出未归一化的实数打分向量（称为 **logits**）$\mathbf{z} = [z_1, \dots, z_V]^\top \in \mathbb{R}^V$ 时，我们需要把它映射成合法的概率分布（每项非负且总和为 $1$）。引入正标量**温度参数** $T_{\mathrm{temp}} > 0$，标准 Softmax 定义为 $p_k = \exp(z_k / T_{\mathrm{temp}}) / \sum_{j=1}^V \exp(z_j / T_{\mathrm{temp}})$。
-
-但在半精度浮点（`float16` 上限约 $65504$，$\ln 65504 \approx 11.09$）中，只要某个 $z_k / T_{\mathrm{temp}} > 12$，直接计算 $\exp(z_k / T_{\mathrm{temp}})$ 就会上溢为 `inf`，导致 `inf / inf = NaN`。利用指数函数的乘除律，把最大值 $z_{\max} = \max_j z_j$ 提出分子与分母并约去，即可证明 Softmax 具有精确的**平移不变性**：
-
-$$\begin{aligned}
-p_k &= \frac{\exp(z_k / T_{\mathrm{temp}})}{\sum_{j=1}^{V} \exp(z_j / T_{\mathrm{temp}})}
-= \frac{\exp(z_{\max} / T_{\mathrm{temp}}) \cdot \exp\bigl((z_k - z_{\max}) / T_{\mathrm{temp}}\bigr)}{\exp(z_{\max} / T_{\mathrm{temp}}) \cdot \sum_{j=1}^{V} \exp\bigl((z_j - z_{\max}) / T_{\mathrm{temp}}\bigr)} \\
-&= \frac{\exp\bigl((z_k - z_{\max}) / T_{\mathrm{temp}}\bigr)}{\sum_{j=1}^{V} \exp\bigl((z_j - z_{\max}) / T_{\mathrm{temp}}\bigr)},\\
-\operatorname{LSE}(\mathbf{z}) &= \ln \sum_{j=1}^{V} e^{z_j} = z_{\max} + \ln \sum_{j=1}^{V} e^{z_j - z_{\max}}.
-\end{aligned}\tag{0-6}$$
-
-在式(0-6)中，所有指数自变量 $(z_k - z_{\max}) / T_{\mathrm{temp}} \le 0$，因此指数值严格落在 $(0, 1]$ 内，且至少有一项等于 $e^0 = 1$，分母恒大于等于 $1$，从根本上消除了上溢与除零风险。再检验温度 $T_{\mathrm{temp}}$ 的两个退化极限：
-
-- 当 $T_{\mathrm{temp}} \to 0^+$ 时，最大分量与其他分量的差值 $(z_k - z_{\max}) / T_{\mathrm{temp}} \to -\infty$，概率全部坍缩到最大值处，退化为确定性 `argmax`（独热分布）；
-- 当 $T_{\mathrm{temp}} \to +\infty$ 时，所有指数自变量趋于 $0$，分子分母均趋于 $1$，分布退化为等概率均匀分布 $p_k = 1 / V$。
-
-为后面 §0.4.1 的 CTC 梯度推导提前备好一把钥匙：当 $T_{\mathrm{temp}} = 1$ 时，对 $p_j = e^{z_j} / Z$（其中 $Z = \sum_m e^{z_m}$）用商的求导法则逐项求偏导。引入克罗内克符号 $\delta_{jk}$（$j = k$ 时为 $1$，$j \ne k$ 时为 $0$），分别处理对角与非对角两种情形：
-
-$$\begin{aligned}
-\frac{\partial p_j}{\partial z_k}
-&= \frac{\delta_{jk} e^{z_j} \cdot Z - e^{z_j} \cdot e^{z_k}}{Z^2}
-= \frac{e^{z_j}}{Z}\!\left(\delta_{jk} - \frac{e^{z_k}}{Z}\right)
-= p_j(\delta_{jk} - p_k).
-\end{aligned}$$
-
-若真实标签为独热向量 $y_k = \delta_{k, y^*}$，对交叉熵 $\mathcal{L}_{\mathrm{CE}} = -\ln p_{y^*}$ 套用链式法则，可得极其优雅的梯度：
-
-$$\frac{\partial \mathcal{L}_{\mathrm{CE}}}{\partial z_k}
-= -\frac{1}{p_{y^*}} \cdot \frac{\partial p_{y^*}}{\partial z_k}
-= -\frac{1}{p_{y^*}} \cdot p_{y^*}(\delta_{y^*, k} - p_k)
-= p_k - y_k.$$
-
-结果直白得像常识：预测概率 $p_k$ 比真实标签 $y_k$ 高多少，梯度就往回推多少；等到 §0.4.1 推导 CTC 梯度时，你会看到完全相同的结构。
+减去最大值 $m$ 后，所有指数参数满足 $(z_j - m)/T_{\mathrm{temp}} \le 0$，各项值域被锁死在 $(0, 1]$，且最大项恒为 $\exp(0) = 1$，分母不低于 $1$，从根源上同时杜绝上溢与除零下溢。$T_{\mathrm{temp}} \to 0^+$ 时分布退化为独热 $\arg\max$；$T_{\mathrm{temp}} \to +\infty$ 时退化为 $1/V$ 均匀分布。
 
 <a name="sec-0-1-4"></a>
 
 ### 0.1.4 信息熵、交叉熵、KL 散度、困惑度与锚点手算 0-1
 
-有了离散概率分布，就可以用信息论定量衡量“模型预测得有多准”以及“两个分布相差多远”。先从日常猜谜建立**自信息（惊讶度）**直觉：掷一枚公平硬币，猜中正反面只需问 $1$ 个是非题，对应 $-\log_2(1/2) = 1\ \mathrm{bit}$；从 $8$ 个等概率音素里用二分查找猜出目标，需要问 $3$ 次，对应 $-\log_2(1/8) = 3\ \mathrm{bits}$。概率越小的事件发生时越令人惊讶，编码它所需的比特也越多。
-
-设真实离散分布为 $p = (p_1, \dots, p_V)$，模型预测分布为 $q = (q_1, \dots, q_V)$，本节默认采用自然对数 $\ln$（信息单位为奈特 $\mathrm{nat}$；除以 $\ln 2$ 即换算为比特 $\mathrm{bit}$）。
-
-定义**香农熵** $H(p)$ 为分布自身平均惊讶度（平均不确定度），**交叉熵** $H(p, q)$ 为用模型 $q$ 编码真实分布 $p$ 所需的平均代价，**KL 散度** $D_{\mathrm{KL}}(p \| q)$ 为两者之差（额外付出的编码冗余），**困惑度（Perplexity）** $\mathrm{PPL}$ 为平均负对数似然的指数：
+给定真实分布 $\mathbf{p}$ 与模型预测分布 $\mathbf{q}$，取自然对数底，单位为 $\mathrm{nats}$（$1\ \mathrm{nat} \approx 1.4427\ \mathrm{bits}$），**香农熵** $H(\mathbf{p})$、**交叉熵** $H(\mathbf{p}, \mathbf{q})$、**KL 散度** $D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q})$ 与**困惑度（Perplexity）**定义为：
 
 $$\begin{aligned}
-H(p) &= -\sum_{k=1}^{V} p_k \ln p_k, \qquad
-H(p, q) = -\sum_{k=1}^{V} p_k \ln q_k,\\
-D_{\mathrm{KL}}(p \| q) &= \sum_{k=1}^{V} p_k \ln \frac{p_k}{q_k} = H(p, q) - H(p) \ge 0,\\
-\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y^*) &= -\ln q_{y^*} = \operatorname{LSE}(\mathbf{z}) - z_{y^*}, \qquad
-\mathrm{PPL} = \exp\!\left(\bar{\mathcal{L}}_{\mathrm{CE}}\right).
-\end{aligned}\tag{0-7}$$
+H(\mathbf{p}) &= -\sum_{i=1}^{V} p_i \ln p_i, \qquad H(\mathbf{p}, \mathbf{q}) = -\sum_{i=1}^{V} p_i \ln q_i = H(\mathbf{p}) + D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}),\\
+D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}) &= \sum_{i=1}^{V} p_i \ln\!\left(\frac{p_i}{q_i}\right) \ge 0, \qquad \mathrm{PPL} = \exp\!\bigl(\mathcal{L}_{\mathrm{CE}}\bigr).
+\end{aligned}\tag{0-6}$$
 
-下面用初等微积分零跳步证明 **Gibbs 不等式** $D_{\mathrm{KL}}(p \| q) \ge 0$。构造辅助函数 $g(u) = u - 1 - \ln u$（$u > 0$），求导得 $g'(u) = 1 - 1/u$。
+当真实标签为独热类别 $y \in \{0, \dots, V-1\}$ 时，交叉熵配合式(0-5)化简为无下溢闭式 $\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y) = -\ln q_y = \operatorname{LSE}(\mathbf{z}; 1) - z_y$。
 
-在 $(0, 1)$ 上 $g'(u) < 0$ 单调递减，在 $(1, +\infty)$ 上 $g'(u) > 0$ 单调递增，因此在 $u = 1$ 处取得唯一全局最小值 $g(1) = 0$。从而对一切 $u > 0$ 恒有 $\ln u \le u - 1$，等号仅在 $u = 1$ 时成立。将 $u = q_k / p_k$ 代入（仅对 $p_k > 0$ 项求和，并要求 $q_k > 0$）：
+同时注意 **KL 散度的方向不对称性**：前向 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 呈均值覆盖特性，凡 $p_i > 0$ 处若 $q_i \to 0$ 则代价发散；蒸馏与强化学习常用的反向 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ 呈模态锁定特性，允许 $\mathbf{q}$ 聚焦主峰。
 
-$$\begin{aligned}
--D_{\mathrm{KL}}(p \| q) &= \sum_{k:\,p_k > 0} p_k \ln \frac{q_k}{p_k}
-\le \sum_{k:\,p_k > 0} p_k \left(\frac{q_k}{p_k} - 1\right) \\
-&= \sum_{k:\,p_k > 0} q_k - \sum_{k:\,p_k > 0} p_k \le 1 - 1 = 0.
-\end{aligned}$$
-
-两边同乘 $-1$ 即证明 $D_{\mathrm{KL}}(p \| q) \ge 0$，且等号成立当且仅当对所有 $k$ 有 $q_k = p_k$。这说明在真实标签 $p$ 固定时，最小化交叉熵 $H(p, q)$ 与最小化 $D_{\mathrm{KL}}(p \| q)$ 拥有完全一致的最优解。
-
-需要特别注意，KL 散度**不满足对称性**，即一般有 $D_{\mathrm{KL}}(p \| q) \ne D_{\mathrm{KL}}(q \| p)$。用练习 `E00-03` 的二元分布 $p = [0.8, 0.2]^\top$ 与 $q = [0.5, 0.5]^\top$ 直接手算检验：
-
-- **前向 KL**：$D_{\mathrm{KL}}(p \| q) = 0.8 \ln(0.8 / 0.5) + 0.2 \ln(0.2 / 0.5) = 0.8 \ln 1.6 + 0.2 \ln 0.4 \approx 0.376003 - 0.183258 = 0.192745\ \mathrm{nats}$。
-- **反向 KL**：$D_{\mathrm{KL}}(q \| p) = 0.5 \ln(0.5 / 0.8) + 0.5 \ln(0.5 / 0.2) = 0.5 \ln(0.625 \times 2.5) = 0.5 \ln(1.5625) \approx 0.223144\ \mathrm{nats}$。
-
-把方向差异放进语音合成场景就豁然开朗：假设同一句“好的”既可以**开心**说，也可以**平静**说（真实分布 $p$ 有两个峰）。最小化前向 KL $D_{\mathrm{KL}}(p \| q)$ 时，只要 $p$ 有概率的地方 $q$ 就不敢给零，模型被迫把两个峰全包进去，折中出的声音容易平淡发糊；最小化反向 KL $D_{\mathrm{KL}}(q \| p)$ 时，模型宁可只死盯“平静”这一个峰把音质做脆，却牺牲了情绪多样性——这正是第 11 章蒸馏与强化学习正则必须写明 KL 方向的根源。
-
-困惑度 $\mathrm{PPL}$ 赋予交叉熵直观的组合意义：若模型每步在 $K$ 个等概率 token 中随机猜测，则 $\mathcal{L}_{\mathrm{CE}} = -\ln(1/K) = \ln K$，此时 $\mathrm{PPL} = e^{\ln K} = K$。因此 $\mathrm{PPL}$ 可以直接理解为模型在每一步预测时的**等效分支因子**。
-
-> **锚点手算 0-1：3 token 数值稳定 Softmax、温度缩放与困惑度（对应 `E00-02`）**
+> **锚点手算 0-1：三分类稳定 Softmax、交叉熵与困惑度（$T_{\mathrm{temp}}=1$）**
 >
-> 给定词表大小 $V = 3$，某一步输出 logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$，真实目标 token 索引为第 $0$ 项（$z_0 = 2.0$）。
+> 设词表 $V = 3$，logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$，真实类别 $y = 0$（$z_0 = 2.0$）：
 >
-> 1. **标准温度 $T_{\mathrm{temp}} = 1.0$**：先减去 $z_{\max} = 2.0$ 得平移向量 $[0.0, -1.0, -2.0]^\top$；逐项取指数得 $[1.000000,\ 0.367879,\ 0.135335]^\top$，分母之和 $Z = 1.503215$。归一化后概率分布为 $\mathbf{p} = [0.665241,\ 0.244728,\ 0.090031]^\top$。交叉熵损失 $\mathcal{L}_{\mathrm{CE}} = -\ln(0.665241) = \ln(1.503215) = 0.407606\ \mathrm{nats}$，困惑度 $\mathrm{PPL} = e^{0.407606} = 1.503215$（正好等于平移后的配分和 $Z$），信息熵 $H(p) = 0.832396\ \mathrm{nats}$。若把 $\mathbf{z}$ 整体加 $1000.0$，按式(0-6)减去 $z_{\max} = 1002.0$ 后所得概率误差严格为 $0.0$。
-> 2. **低温锐化 $T_{\mathrm{temp}} = 0.5$**：缩放并平移得 $[0.0, -2.0, -4.0]^\top$，指数为 $[1.000000,\ 0.135335,\ 0.018316]^\top$，和为 $1.153651$，故 $\mathbf{p} = [0.866813,\ 0.117310,\ 0.015876]^\top$，$\mathcal{L}_{\mathrm{CE}} = 0.142932\ \mathrm{nats}$，$\mathrm{PPL} = 1.153651$，$H(p) = 0.441057\ \mathrm{nats}$。
-> 3. **高温平坦 $T_{\mathrm{temp}} = 2.0$**：缩放并平移得 $[0.0, -0.5, -1.0]^\top$，指数为 $[1.000000,\ 0.606531,\ 0.367879]^\top$，和为 $1.974410$，故 $\mathbf{p} = [0.506480,\ 0.307196,\ 0.186324]^\top$，$\mathcal{L}_{\mathrm{CE}} = 0.680270\ \mathrm{nats}$，$\mathrm{PPL} = 1.974410$，$H(p) = 1.020191\ \mathrm{nats}$。
-
-**失效边界**：在语言模型训练或知识蒸馏中，若对 `float16` logits 省略减最大值步骤，单个大幅度异常值即触发指数上溢与 `NaN` 梯度；而在计算 $D_{\mathrm{KL}}(p \| q)$ 时，只要在 $p_k > 0$ 处出现 $q_k = 0$，散度便发散至 $+\infty$，工程实现通常对概率加平滑截断或直接基于 log-softmax 计算。
-
-> **关卡 1A 通关提示**：读到这里，你已经攒齐了阅读[第 1 章（问题定义与六大范式）](01_problem-definition.md)所需的全部数学基石！如果你是初学者或走 Track A，建议现在合上第 0 章，直接翻到第 1 章建立宏观直觉；等准备攻克第 2 章听觉前端时，再回到下方 §0.2 关卡 1B 顺畅往下读。
-
----
+> 1. **平移稳定化**：$m = 2.0$，平移向量 $\mathbf{z} - m = [0.0, -1.0, -2.0]^\top$；若给 $\mathbf{z}$ 整体加 $+1000$，平移结果分毫不差。
+> 2. **配分函数与概率**：$e^0 = 1.000000$，$e^{-1} \approx 0.367879$，$e^{-2} \approx 0.135335$，和 $Z = 1.503215$；归一化得 $\mathbf{q} \approx [\mathbf{0.665241},\ 0.244728,\ 0.090031]^\top$。
+> 3. **交叉熵与困惑度**：$\mathcal{L}_{\mathrm{CE}} = \ln(1.503215) - 0 = \mathbf{0.407606\ \mathrm{nats}}$（折合 $0.588051\ \mathrm{bits}$），困惑度 $\mathrm{PPL} = e^{0.407606} = \mathbf{1.503215}$（介于确定无疑的 $1$ 与三选一纯盲猜的 $3$ 之间）。
 
 <a name="sec-0-2"></a>
 
-## 0.2 关卡 1B：时频分析、卷积感受野、注意力机制与时间对齐位置编码
+## 0.2 关卡 1B：时频分析、因果卷积感受野、注意力与 1D 旋转位置编码
 
-通过关卡 1A 后，我们已经看懂了一维波形的数字化和离散概率分布。然而，音频语言模型并不直接把每秒上万个波形点塞进 Transformer，而是先通过时频变换或一维步长卷积将波形压成短序列，再送入带旋转位置编码的注意力主干。本节按线性顺序逐一拆解这四件核心构件。
+语音的共振峰随时间快速演化，全局傅里叶变换无法定位“哪一毫秒发出了哪个音素”，而纯局部卷积又难以关联跨秒级的语义上下文。本节补齐连接波形前端与序列主干的四块基石：短时傅里叶变换与完美重建、三角梅尔滤波聚合、一维因果步长/空洞卷积感受野递推，以及缩放点积注意力与 1D RoPE。
 
 <a name="sec-0-2-1"></a>
 
-### 0.2.1 复相量、DFT、STFT 与 Hann 窗 COLA 完美重建
+### 0.2.1 复相量、DFT、STFT 与 Hann 窗 NOLA/COLA 重建
 
-要同时描述某一频率正弦波的振幅与初始相位，仅用实数三角恒等式会十分繁琐。引入虚数单位 $\mathrm{j} = \sqrt{-1}$（正体 $\mathrm{j}$ 专指虚数单位，不与索引 $i, j$ 混用），先记住四条最朴素的几何规则，复数运算就能变成平面画箭头：
-
-- **乘以 $\mathrm{j}$ 就是逆时针转 $90^\circ$**：$1 \xrightarrow{\times \mathrm{j}} \mathrm{j} \xrightarrow{\times \mathrm{j}} -1 \xrightarrow{\times \mathrm{j}} -\mathrm{j} \xrightarrow{\times \mathrm{j}} 1$，连乘四次转回原点。
-- **复共轭就是沿实轴翻折**：复数 $z = a + \mathrm{j}b$ 的共轭记作 $z^* = a - \mathrm{j}b$，它把箭头关于横轴镜像翻转。
-- **模平方等于自身乘共轭**：$\lvert z\rvert^2 = z\,z^* = (a + \mathrm{j}b)(a - \mathrm{j}b) = a^2 + b^2$，天然对应实信号能量。
-- **欧拉公式打包旋转指针**：$e^{\mathrm{j}\phi} = \cos\phi + \mathrm{j}\sin\phi$ 表示单位圆上转到角度 $\phi$ 的指针。初学者常疑惑自然界哪有“负频率”——其实把逆时针旋转的 $e^{+\mathrm{j}\phi}$ 与顺时针旋转的 $e^{-\mathrm{j}\phi}$ 相加，虚部精确抵消，正好得到真实余弦波 $\cos\phi = \frac{1}{2}(e^{+\mathrm{j}\phi} + e^{-\mathrm{j}\phi})$！一对正负频率旋转指针，只是实振动最省力的数学拆法。
-
-对于长度为 $N$ 的有限离散信号 $x[0], \dots, x[N-1]$，**离散傅里叶变换（DFT）**把信号分别与 $N$ 根不同转速的复正弦指针做内积，测出每个频点上的振幅与相位；逆变换（IDFT）则把各频率分量重新叠加回时域：
+由欧拉公式 $e^{\mathrm{j}\theta} = \cos\theta + \mathrm{j}\sin\theta$（$\mathrm{j}^2 = -1$），复相量在单位圆上旋转即可同时记录特定频率的**幅度**与**相位**。对非平稳波形 $x[n]$ 施加长度为 $N_{\mathrm{win}}$ 的窗函数 $w[m]$，每次滑动**帧移（Hop Size）** $H$ 个采样点截取第 $\ell$ 帧并做 $N_{\mathrm{fft}}$ 点离散傅里叶变换，便得到**短时傅里叶变换（STFT）**：
 
 $$\begin{aligned}
-X[k] &= \sum_{n=0}^{N-1} x[n]\, e^{-\mathrm{j} 2\pi k n / N}, \qquad
-x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k]\, e^{+\mathrm{j} 2\pi k n / N},\\
-\sum_{n=0}^{N-1} \lvert x[n]\rvert^2 &= \frac{1}{N} \sum_{k=0}^{N-1} \lvert X[k]\rvert^2 \quad \text{(Parseval identity)},\\
-X[N - k] &= X^*[k] \quad (\text{for real } x[n],\ k = 1, \dots, N-1).
-\end{aligned}\tag{0-8}$$
+X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}}-1} x[\ell H + m]\,w[m]\,e^{-\mathrm{j}2\pi k m / N_{\mathrm{fft}}}, \qquad k \in \left\{0, \dots, \frac{N_{\mathrm{fft}}}{2}\right\},\\
+\lvert X[k, \ell]\rvert &= \sqrt{(\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2}, \qquad \angle X[k, \ell] = \operatorname{atan2}\!\bigl(\operatorname{Im} X[k,\ell],\ \operatorname{Re} X[k,\ell]\bigr).
+\end{aligned}\tag{0-7}$$
 
-先用一个 **$4$ 点微型玩具信号**亲手把式(0-8)算通。取 $N = 4$ 的交错余弦序列 $x = [1, 0, -1, 0]$，此时基本旋转因子 $e^{-\mathrm{j}2\pi / 4} = -\mathrm{j}$。逐个频点 $k = 0, 1, 2, 3$ 代入求和：
-
-- $k = 0$（直流）：$X[0] = 1 + 0 + (-1) + 0 = \mathbf{0}$；
-- $k = 1$（正频率基波）：$X[1] = 1\cdot 1 + 0\cdot(-\mathrm{j}) + (-1)\cdot(-1) + 0\cdot\mathrm{j} = \mathbf{2}$；
-- $k = 2$（奈奎斯特）：$X[2] = 1\cdot 1 + 0\cdot(-1) + (-1)\cdot 1 + 0\cdot(-1) = \mathbf{0}$；
-- $k = 3$（负频率镜像）：$X[3] = 1\cdot 1 + 0\cdot\mathrm{j} + (-1)\cdot(-1) + 0\cdot(-\mathrm{j}) = \mathbf{2} = X^*[1]$。
-
-立刻核验能量守恒：时域能量 $1^2 + 0^2 + (-1)^2 + 0^2 = \mathbf{2}$，频域归一化能量 $\frac{1}{4}(0^2 + 2^2 + 0^2 + 2^2) = \mathbf{2}$，分毫不差！下面再给出任意长度 $N$ 下帕塞瓦尔（Parseval）定理的零跳步证明。先验证单位根的正交求和性质：对任意整数 $m$，若 $m$ 是 $N$ 的整数倍，则 $\sum_{k=0}^{N-1} e^{\mathrm{j}2\pi k m / N} = N$。
-
-若 $m$ 不是 $N$ 的整数倍，则该级数是公比 $r = e^{\mathrm{j}2\pi m / N} \ne 1$ 的等比数列，求和为 $(1 - r^N)/(1 - r) = (1 - e^{\mathrm{j}2\pi m})/(1 - r) = 0$。把 $\lvert X[k]\rvert^2 = X[k] X^*[k]$ 代入并交换求和次序：
-
-$$\begin{aligned}
-\frac{1}{N}\sum_{k=0}^{N-1} \lvert X[k]\rvert^2
-&= \frac{1}{N}\sum_{k=0}^{N-1} \left(\sum_{n=0}^{N-1} x[n] e^{-\mathrm{j}2\pi kn / N}\right) \left(\sum_{m=0}^{N-1} x^*[m] e^{+\mathrm{j}2\pi km / N}\right) \\
-&= \sum_{n=0}^{N-1}\sum_{m=0}^{N-1} x[n] x^*[m] \left(\frac{1}{N}\sum_{k=0}^{N-1} e^{\mathrm{j}2\pi k(m-n)/N}\right)
-= \sum_{n=0}^{N-1} \lvert x[n]\rvert^2.
-\end{aligned}$$
-
-再看实信号的共轭对称性：当 $x[n]$ 为实数时，$X[N-k] = \sum_n x[n] e^{-\mathrm{j}2\pi(N-k)n/N} = \sum_n x[n] e^{+\mathrm{j}2\pi kn/N} = X^*[k]$。这意味着后半段频率系数完全由前半段共轭决定，没有任何新信息。因此实数快速傅里叶变换（`rfft`）只需保留前 $N_{\mathrm{fft}} / 2 + 1$ 个非负频点（例如 $N_{\mathrm{fft}} = 400$ 时保留 $201$ 个频点，对应练习 `E00-04`）。
-
-语音是典型的**非平稳信号**：声带发声、元音共振峰与清擦音每隔十几毫秒就在剧烈变化，对整段录音做一次全局 DFT 会彻底抹平“哪个音在什么时刻发生”。解决办法是**短时傅里叶变换（STFT）**：用长度为 $N_{\mathrm{win}}$ 的局部窗函数 $w[m]$ 截取一小段信号，每次向右滑动帧移 $H$ 个采样点，逐帧做 $N_{\mathrm{fft}}$ 点 DFT。
-
-为什么不能拿矩形剪刀直接截一帧，而要乘上两头归零的钟形 **Hann 窗**？因为 DFT 隐含假设截取的这一小段会在时间轴上首尾相接、无限循环。矩形硬切会在帧首与帧尾制造出剧烈的阶跃断崖，把本该集中在一根谱线上的能量泼洒到四周频点，称为**频谱泄漏**；Hann 窗把两端平滑压到零，把旁瓣泄漏大幅按住。记帧索引为 $\ell$、频点索引为 $k$，使用周期型（DFT-even）Hann 窗：
-
-$$\begin{aligned}
-w[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m = 0, 1, \dots, N_{\mathrm{win}} - 1,\\
-X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}} - 1} x[\ell H + m]\, w[m]\, e^{-\mathrm{j} 2\pi k m / N_{\mathrm{fft}}},\\
-\hat{x}[n] &= \frac{\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]}{\sum_{\ell} w^2[n - \ell H]}, \qquad
-\tilde{x}_\ell[m] = \frac{1}{N_{\mathrm{fft}}} \sum_{k=0}^{N_{\mathrm{fft}}-1} X[k, \ell]\, e^{+\mathrm{j} 2\pi k m / N_{\mathrm{fft}}}.
-\end{aligned}\tag{0-9}$$
-
-为什么窗长 $N_{\mathrm{win}}$ 不能既极短又极长？这受制于 **Gabor 时频测不准原理**：窗长越短，时间定位越锐利（时间标准差 $\Delta t$ 小），但频率格距越粗（频率标准差 $\Delta f$ 大）；窗长越长则相反，两者乘积存在恒定下界 $\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$。
-
-拿 $16\ \mathrm{kHz}$ 男声（基频 $f_0 = 120\ \mathrm{Hz}$，相邻谐波间隔 $120\ \mathrm{Hz}$）算两笔账，立刻体会窗长取舍：若取短窗 $N_{\mathrm{win}} = 128$（$8\ \mathrm{ms}$），频率格距高达 $16000 / 128 = \mathbf{125\ \mathrm{Hz}}$，已经粗于 $120\ \mathrm{Hz}$ 谐波间距，相邻谐波直接糊成一团。
-
-若改取语音经典标准窗 $N_{\mathrm{win}} = 400$（$25\ \mathrm{ms}$、帧移 $H = 160 = 10\ \mathrm{ms}$），频率格距细至 $16000 / 400 = \mathbf{40\ \mathrm{Hz}}$，每个谐波间距占 $3$ 个频点，同时时间上又能跟住 $25\ \mathrm{ms}$ 音素切换。
+由于实信号的傅里叶谱满足共轭对称 $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$，工程上只需保留前 $N_{\mathrm{fft}}/2 + 1$ 个非负频点（`rfft`）。时间分辨率 $\Delta t = N_{\mathrm{win}}/f_s$ 与频率间隔 $\Delta f = f_s/N_{\mathrm{fft}}$ 受 **Gabor 时频不确定性原理**制约，无法同时无限加细（图 89）。
 
 ![图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机](../figures/fig89_concept_stft_uncertainty.png)
 
-读图 89 时，按从左到右再到底部的三步把握时频取舍：
+读图 89 可见：左栏 `5 ms` 极短窗精确定位爆破音瞬态却在频域糊成宽带；中栏 `25 ms / 10 ms` 在 $16\ \mathrm{kHz}$ 下取 $N_{\mathrm{win}}=400, H=160$（$100\ \mathrm{Hz}$ 帧流），兼顾清辅音瞬态与共振峰包络，成为语音识别与大模型前端的黄金默认配置；右栏 `64 ms` 长窗看清密集谐波却模糊了时间边界——这正是第 3、6 章声码器采用**多分辨率 STFT 损失**同时架设三把标尺的原因。
 
-1. **左图（a）短窗 $N = 128$（$8\ \mathrm{ms}$）**：竖条格子极窄、横条极粗，能精准锁住爆破音 `/p/` 的瞬态起音（竖虚线），但基频谐波完全混叠难以分辨音高。
-2. **中图（b）标准窗 $N = 400$（$25\ \mathrm{ms}$）与右图（c）长窗 $N = 2048$（$128\ \mathrm{ms}$）**：中图是 Whisper / HuBERT / Log-Mel 通用的黄金折中，兼顾音素转移与共振峰；右图把 $200\ \mathrm{Hz}$ 谐波切分成清晰横虚线，却把瞬态起音在时间轴严重拖尾。
-3. **底部多分辨率 STFT（MR-STFT）横幅**：既然单个窗长永远“顾此失彼”，现代神经声码器（第 3 章）干脆在损失函数里同时叠加 $N \in \{128, 256, 512, 1024, 2048\}$ 五把尺子，一把盯瞬态、一把盯谐波。
-
-下面严格证明式(0-9)第三行带分母归一化的加权重叠相加（WOLA）实现完美重建的充要条件是**非零重叠相加（NOLA，$W_2[n] > 0$）**，并阐明它与**恒定重叠相加（COLA，$W_2[n] \equiv C$）**的精确边界。若复数谱 $X[k, \ell]$ 未经改动，逆 DFT 精确还原出加窗帧 $\tilde{x}_\ell[m] = x[\ell H + m]\, w[m]$（$0 \le m < N_{\mathrm{win}}$）。代入 $\hat{x}[n]$ 的分子：
-
-$$\sum_{\ell} w[n - \ell H]\, \tilde{x}_\ell[n - \ell H]
-= \sum_{\ell} w[n - \ell H] \cdot \bigl(x[n]\, w[n - \ell H]\bigr)
-= x[n] \sum_{\ell} w^2[n - \ell H].$$
-
-只要在内部采样点 $n$ 处满足 **NOLA 条件** $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$（对应 `scipy.signal.check_NOLA`），分子分母中的 $W_2[n]$ 就精确相消，恒有 $\hat{x}[n] = x[n]$；只有省略逐点除法时，才额外要求平方窗满足严格常数 **COLA 条件** $W_2[n] \equiv C$。
-
-记相位角 $\phi = 2\pi m / N_{\mathrm{win}}$，在 $50\%$ 重叠（$H = N_{\mathrm{win}} / 2$）下利用 $\cos(\phi + \pi) = -\cos\phi$ 与 $\cos^2\phi = (1 + \cos 2\phi)/2$ 逐项展开：
+要把复数谱 $X[k, \ell]$ 无损还原为时域波形（如语音增强掩码或 ISTFTNet 声码器），需采用与 FFT 周期匹配的**周期型（DFT-even）Hann 窗**，先对每帧做逆 DFT，再乘一次合成窗并除以平方窗重叠包络 $W_2[n]$ 完成**加权重叠相加（WOLA）**：
 
 $$\begin{aligned}
-w[m] + w\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
-&= (0.5 - 0.5\cos\phi) + (0.5 + 0.5\cos\phi) = 1,\\
-w^2[m] + w^2\!\left[m + \frac{N_{\mathrm{win}}}{2}\right]
-&= (0.25 - 0.5\cos\phi + 0.25\cos^2\phi) + (0.25 + 0.5\cos\phi + 0.25\cos^2\phi) \\
-&= 0.5 + 0.5\cos^2\phi = 0.5 + 0.25(1 + \cos 2\phi) = 0.75 + 0.25\cos(2\phi) \in [0.5, 1.0].
-\end{aligned}$$
+w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m \in \{0, \dots, N_{\mathrm{win}}-1\},\\
+\hat{x}[n] &= \frac{\sum_{\ell} \tilde{x}_\ell[n - \ell H]\,w[n - \ell H]}{W_2[n]}, \qquad W_2[n] = \sum_{\ell} w^2[n - \ell H] > 0.
+\end{aligned}\tag{0-8}$$
 
-由此可见，$50\%$ 重叠仅对**一次 Hann 窗**满足常数 COLA（和恒为 $1$），其**平方窗叠加和**在 $[0.5, 1.0]$ 间周期波动，但处处满足 NOLA $W_2[n] > 0$，故式(0-9)除以 $W_2[n]$ 后照样无损重建。
+需严格区分两条重建条件：**带平方和除法的式(0-8) WOLA 只需满足非零重叠相加（NOLA，$W_2[n] > 0$），内部区间重建误差即低于 $10^{-13}$**；例如标准 $60\%$ 重叠（$N_{\mathrm{win}}=400, H=160$）下 $W_2[n] \in [0.85, 1.02] > 0$ 完全无损。
 
-再看 $75\%$ 重叠（$H = N_{\mathrm{win}} / 4$）：任意内部点同时被四帧覆盖，相位依次为 $\phi,\ \phi + \frac{\pi}{2},\ \phi + \pi,\ \phi + \frac{3\pi}{2}$。前两帧与后两帧各自配对，把 $\phi$ 换成 $\phi + \frac{\pi}{2}$ 后得到另一对平方和 $0.75 + 0.25\cos(2\phi + \pi) = 0.75 - 0.25\cos(2\phi)$，两组相加余弦项精确抵消，退化为免逐点除法的**平方窗常数 COLA 特例** $W_2[n] \equiv \mathbf{1.50}$（仅需统一乘常数 $2/3$）！
-
-在练习 `E00-04`（$N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$）中，标准语音帧移 $H = 160$（$60\%$ 重叠，$W_2[n] \in [0.85, 1.02]$）甚至 $H = 250$ 均满足 NOLA $W_2[n] > 0$，经除以 $W_2[n]$ 归一化后内部最大误差仅 $6.66 \times 10^{-16}$（双精度机器零）；直至 $H = 400$（零重叠）每帧首点 $w[0] = 0$ 令 $W_2[400\ell] = 0$ 违背 NOLA，该点信号才会彻底丢失。
-
-**失效边界**：式(0-9)的完美重建仅在**同时保留复数谱的幅值与相位**且首尾留出完整重叠边界时成立；若对幅度谱做非线性修改后直接复用原相位，相邻帧在时域重叠处会产生相位冲突，使逆 STFT 结果与目标幅度谱不再一致。
+而**恒定重叠相加（COLA）**是令 $W_2[n]$ 恒为常数以免除法的特例，如周期 Hann 平方窗在 $75\%$ 重叠（$H = 100$）时恒等于 $1.5$。若取零重叠 $H = 400$，接缝处 $w_{\mathrm{Hann}}[0] = 0$ 令 $W_2[n]$ 触零，NOLA 失效并丢失边界采样。
 
 <a name="sec-0-2-2"></a>
 
-### 0.2.2 梅尔标度（HTK 与 Slaney）、三角滤波器组与相位抹除
+### 0.2.2 梅尔三角滤波器组聚合与不可逆相位抹除
 
-人类耳蜗基底膜对频率的分辨力并非线性分布：我们能轻易分辨 $200\ \mathrm{Hz}$ 与 $300\ \mathrm{Hz}$ 的音高差异，却很难听出 $5200\ \mathrm{Hz}$ 与 $5300\ \mathrm{Hz}$ 的区别。**梅尔（Mel）标度**将物理频率 $f$ 映射到近似符合人耳感知的非线性刻度，但工程生态中长期并存两套互不相同的转换公式，混用它们是音频模型迁移中最常见的隐蔽错误之一：
+人耳耳蜗对低频音高极其敏锐、对高频则呈对数钝化。通过非线性**梅尔频率映射** $m(f) = 2595\log_{10}(1 + f/700)$（`HTK` 与 `Slaney` 跨库差异见[第 2 章 §2.1](02_acoustic-frontends-ssl.md#sec-2-1)），在梅尔轴等距布设 $B_{\mathrm{mel}}$ 个三角形构成矩阵 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2+1)}$，左乘功率谱并取对数便得到**对数梅尔谱**：
 
-- **HTK 公式**（纯对数曲线，对应本仓库 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 及 `torchaudio` 默认选项）：全程使用一条光滑对数曲线。
-- **Slaney 公式**（分段线性+对数曲线，对应 `librosa` 与 Whisper 前端默认选项）：$1000\ \mathrm{Hz}$ 以下呈线性映射，$1000\ \mathrm{Hz}$ 以上呈对数映射，且常配合按三角带宽倒数归一化的等面积滤波权重。
+$$\mathbf{M}_{\mathrm{mel}} = \ln\!\Bigl(\max\!\bigl(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\bigr)\Bigr) \in \mathbb{R}^{B_{\mathrm{mel}} \times L_{\mathrm{frm}}}, \qquad \varepsilon > 0.\tag{0-9}$$
 
-两套映射以及从复数 STFT 构造对数梅尔谱矩阵 $\mathbf{M}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times L}$ 的完整算式如下：
+用 `5` 个线性频点 $[0,1,2,3,4]\ \mathrm{kHz}$（功率 $\mathbf{p}=[0,4,10,6,2]^\top$）压成 `2` 个梅尔带即可看透式(0-9)：第 1 行权重 $[0,1,0,0,0]$ 提取 $e_1 = 4$，第 2 行权重 $[0,0,1,0.5,0]$ 聚合 $e_2 = 10 + 3 = 13$，取对数得 $[\ln 4, \ln 13]^\top \approx [1.386, 2.565]^\top$。取对数既契合人耳对数响度律，又把发声源—声道频域乘积 $E(f)H(f)$ 拆成线性可加的 $\ln\lvert E\rvert + \ln\lvert H\rvert$。
 
-$$\begin{aligned}
-m_{\mathrm{HTK}}(f) &= 2595\log_{10}\!\left(1 + \frac{f}{700}\right), \qquad
-f_{\mathrm{HTK}}(m) = 700\left(10^{m / 2595} - 1\right),\\
-m_{\mathrm{Slaney}}(f) &= \begin{cases}
-\dfrac{3f}{200}, & f < 1000\ \mathrm{Hz}, \\[6pt]
-15 + \dfrac{27}{\ln(6.4)}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz},
-\end{cases}\\
-\mathbf{M}_{\mathrm{mel}} &= \ln\!\left(\max\!\left(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\right)\right),
-\qquad \mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2 + 1)}.
-\end{aligned}\tag{0-10}$$
-
-具体来说，如何把梅尔刻度变成矩阵 $\mathbf{W}_{\mathrm{mel}}$ 里的每一行三角形？先在梅尔轴 $[m(0), m(f_s/2)]$ 上等距取出 $B_{\mathrm{mel}} + 2$ 个锚点，再反算回赫兹频率 $f_0 < f_1 < \dots < f_{B_{\mathrm{mel}}+1}$。第 $m$ 个三角滤波器在左边界 $f_{m-1}$ 处为 $0$，线性爬坡到中心 $f_m$ 处达顶点 $1$，再线性下坡到右边界 $f_{m+1}$ 处归 $0$：
-
-$$W_{\mathrm{mel}}[m, k] = \max\!\left(0,\ \min\!\left(\frac{f_k - f_{m-1}}{f_m - f_{m-1}},\ \frac{f_{m+1} - f_k}{f_{m+1} - f_m}\right)\right).$$
-
-用 **5 个 FFT 频点压成 2 个梅尔带**的极简手算例把矩阵乘法看透：设 5 个频点频率为 $[0, 1, 2, 3, 4]\ \mathrm{kHz}$，某帧功率谱向量为 $\mathbf{p} = [0, 4, 10, 6, 2]^\top$。滤波器 1 顶点在 $1\ \mathrm{kHz}$（覆盖 $[0, 2]$），权重行 $[0, 1, 0, 0, 0]$；滤波器 2 顶点在 $2\ \mathrm{kHz}$（覆盖 $[1, 4]$），权重行 $[0, 0, 1, 0.5, 0]$。
-
-矩阵相乘得两个梅尔带能量：$e_1 = 1 \times 4 = 4$，$e_2 = 1 \times 10 + 0.5 \times 6 = 13$，最后逐项取自然对数得 $[\ln 4, \ln 13]^\top \approx [1.386, 2.565]^\top$！
-
-为什么最后一定要取对数 $\ln$？背后有两条直观的物理红利：第一，人耳响度本身遵循对数律，能量差 $100$ 倍听起来只响了一档，取对数把跨越数个数量级的能量压进神经网络友好的动态范围；第二，发声物理中声带激励 $E(f)$ 与口腔共振峰 $H(f)$ 在频域相乘（$X(f) = E(f)\cdot H(f)$），取对数后乘法变成加法 $\ln\lvert E\rvert + \ln\lvert H\rvert$，让后续线性层轻松解耦音高与元音字形。
-
-代入四个频率点即可直观看到两套标度的数值差异：在 $500\ \mathrm{Hz}$、$1000\ \mathrm{Hz}$、$4000\ \mathrm{Hz}$ 与 $8000\ \mathrm{Hz}$ 处，HTK 值依次为 $607.45$、$999.99$、$2146.06$ 与 $2840.02$；Slaney 值依次为 $7.50$、$15.00$、$35.16$ 与 $45.25$。由于分界拐点与弯曲度不同，等间隔切分 $80$ 个三角滤波器时，两者的中心频率排布与高频权重截然不同。
-
-观察式(0-10)末行的矩阵运算 $\mathbf{W}_{\mathrm{mel}} \lvert \mathbf{X}\rvert^2$，这里存在两次不可逆的信息压缩。第一，取功率谱 $\lvert X[k, \ell]\rvert^2 = (\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2$ 彻底**抹除了复数相位 $\angle X[k, \ell]$**。
-
-第二，非负三角权重矩阵 $\mathbf{W}_{\mathrm{mel}}$ 把 $201$ 个线性频点（$N_{\mathrm{fft}} = 400$）降维压缩成 $80$ 个梅尔频带（练习 `E00-05`），属于欠定投影。因此对数梅尔谱虽适合作为识别与理解编码器的输入，却**无法通过线性逆运算直接变回波形**，这也正是第 3 章和第 6 章引入神经声码器的数学根源。
+但式(0-9)发生了**两次不可逆信息丢失**：一是 $\lvert X[k,\ell]\rvert^2$ 彻底抹除了复相位 $\angle X[k,\ell]$；二是 $\mathbf{W}_{\mathrm{mel}}$ 将 $201$ 个频点（$N_{\mathrm{fft}}=400$）欠定压缩为 $80$ 或 $128$ 维（仅压缩频率维，**时间帧率 $f_s/H$ 毫厘不变**）。因此对数梅尔谱无法通过线性逆变换还原波形，这正是合成端必须引入神经声码器的物理根源。
 
 ![图2 周期 Hann 平方窗 NOLA 与 75% 常数 COLA 对照、40 通道 HTK 梅尔滤波器组与对数梅尔谱](../figures/fig02_ch00_stft_cola_mel.png)
 
-读图 2 时，按左、中、右三步核对每一处细节：
-
-1. **左图（a）Hann 平方窗 NOLA 与 75% 常数 COLA 对照**：绿实线（$75\%$ 重叠，$H = 100$）保持严格常数 $1.50$（免除法的平方窗 COLA 特例）；蓝虚线（$60\%$ 重叠，$H = 160$）在 $0.85\text{–}1.02$ 间轻微起伏，红点线（$50\%$ 重叠，$H = 200$）在 $[0.5, 1.0]$ 间摆动——两者虽非常数，但均严格满足 NOLA $W_2[n] > 0$，故式(0-9) WOLA 归一化后在 $H = 160$ 下内部重建 RMS 误差仅 `5.3e-17`。顺便解惑：绿线在约 `90 ms` 处提前跌回零，只是演示代码**仅绘了 12 帧**、步长更短故更早抵达右边界。
-2. **中图（b）40 通道 HTK 梅尔滤波器组**：为避免 $40$ 个三角形挤成一团，图中按“隔 3 抽 1”稀疏绘制，清晰呈现低频三角形尖窄密集（高分辨捕捉共振峰）、高频宽阔稀疏（对数压缩）的形态。
-3. **右图（c）四元音轨迹对数梅尔谱（$100\ \mathrm{Hz}$）**：纵轴为 $0\text{–}39$ 号梅尔频带，明亮的黄色水平蜿蜒带正是元音 `/a/ → /i/ → /u/ → /e/` 的 $F_1 / F_2$ 共振峰轨迹。
-
-**失效边界**：跨开源代码库复用预训练音频编码器权重时，若训练端采用 Slaney 等面积滤波且取 $\log_{10}$ 裁剪，而推理端误用 HTK 未归一化滤波与自然对数 $\ln$，高频通道幅值偏移可达数个标准差，会直接导致语音识别词错误率大幅恶化。
+读图 2 三栏对照：（a）$75\%$ 重叠绿实线恒为 $1.50$（常数 COLA），$60\%$ 重叠蓝虚线虽微幅起伏但严格大于零（满足 NOLA，WOLA 归一化误差 `5.3e-17`）；（b）梅尔三角滤波器低频窄密、高频宽疏；（c）四元音 `/a/ → /i/ → /u/ → /e/` 的 $100\ \mathrm{Hz}$ 对数梅尔谱清晰呈现水平蜿蜒的共振峰能量轨迹。
 
 <a name="sec-0-2-3"></a>
 
 ### 0.2.3 一维步长卷积、空洞扩张、因果填充与感受野递推
 
-除了手工设计的 STFT/Mel 前端，现代自监督语音编码器（如 wav2vec 2.0）与神经音频编解码器（如 Mimi）常用多层**一维步长卷积（1D Strided Convolution）**直接从原始波形提取低帧率潜特征。
-
-设第 $l$ 层卷积核宽度为 $k_l$、步长为 $s_l$、空洞扩张率为 $d_l$，输入序列为 $\mathbf{u}^{(l-1)}$。对于需要实时推流的系统，当前输出步不能偷看未来采样点，因此采用**纯左侧因果填充**：只在序列左端补 $p_{\mathrm{left}} = (k_l - 1) d_l$ 个零（越界负下标一律视为 $0$），右端补零数为 $0$。此时第 $l$ 层单个输出步所覆盖的原始波形采样点跨度称为**感受野（Receptive Field）** $R_l$，而相邻两个输出步对应的原始波形时间间隔称为**累积步长** $S_l$。
-
-先拿一条 **$6$ 点微型波形**亲手走一遍因果步长卷积，彻底告别抽象下标。设输入 $u = [1, 2, 3, 4, 5, 6]$，卷积核权重 $w = [0.5, 1.0, 0.5]$（核宽 $k = 3$、步长 $s = 2$、扩张 $d = 1$）。因为 $p_{\mathrm{left}} = (3 - 1) \times 1 = 2$，先在序列左端补两个零得 $[0, 0, 1, 2, 3, 4, 5, 6]$，然后每次右移 $s = 2$ 格做加权内积（最右侧对应当前时刻，永不越向右边的未来点）：
-
-- 输出 $y_0$（对齐 $u_0 = 1$）：读窗口 $[0, 0, 1] \implies 0.5\times 0 + 1.0\times 0 + 0.5\times 1 = \mathbf{0.5}$；
-- 输出 $y_1$（对齐 $u_2 = 3$）：读窗口 $[1, 2, 3] \implies 0.5\times 1 + 1.0\times 2 + 0.5\times 3 = \mathbf{4.0}$；
-- 输出 $y_2$（对齐 $u_4 = 5$）：读窗口 $[3, 4, 5] \implies 0.5\times 3 + 1.0\times 4 + 0.5\times 5 = \mathbf{8.0}$。
-
-你看，短短三行就同时完成了“严格因果（绝不偷看未来）”和“序列长度减半下采样”。下面零跳步推导多层堆叠的 $(S_l, R_l)$ 递推关系。第 $0$ 层（原始波形）单个点仅看到自己，故初值为 $R_0 = 1$、$S_0 = 1$。经过前 $l - 1$ 层后，第 $l - 1$ 层输出序列上相邻两点在原始波形上相距 $S_{l-1}$ 个采样点，每个点各自覆盖 $R_{l-1}$ 个原始点。
-
-现在第 $l$ 层卷积核在 $\mathbf{u}^{(l-1)}$ 上一共采样 $k_l$ 个位置，相邻核点间隔为 $d_l$，首尾两个核点跨越了 $(k_l - 1) d_l$ 个上层步距，折合原始波形上的额外跨度为 $(k_l - 1) d_l S_{l-1}$。把首尾两点自身的原始覆盖区间合并，便可写出严格递推式：
+自监督编码器（wav2vec 2.0）与神经音频编解码器（DAC、Mimi）常直接用 $L_{\mathrm{lyr}}$ 层**一维步长/空洞卷积**把高频波形下采样为低帧率潜序列。设第 $l$ 层核宽 $k_l$、步长 $s_l$、扩张率 $d_l$。在实时流式推理中，当前步不能读取未来采样点，须采用**纯左侧因果填充** $p_l^{\mathrm{left}} = (k_l - 1)d_l$（右侧补零为 $0$）。记初始 $S_0 = 1, R_0 = 1$，则第 $l$ 层输出帧之间的原始采样点间隔（**累积步长** $S_l$）与单个输出帧覆盖的原始波形跨度（**感受野** $R_l$）满足通用闭式递推：
 
 $$\begin{aligned}
-y_t^{(l)} &= \sum_{m=0}^{k_l - 1} w_m^{(l)}\, u^{(l-1)}_{\,s_l t - d_l m} \quad (\text{causal 1D convolution}),\\
-S_0 &= 1, \qquad R_0 = 1,\\
-R_l &= R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad S_l = S_{l-1} \cdot s_l = \prod_{j=1}^{l} s_j.
-\end{aligned}\tag{0-11}$$
+y^{(l)}[t] &= \sum_{m=0}^{k_l - 1} w^{(l)}[m]\,u^{(l-1)}\!\bigl[t\cdot s_l - (k_l - 1)d_l + m\cdot d_l\bigr],\\
+S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\,d_l\,S_{l-1}.
+\end{aligned}\tag{0-10}$$
 
-检验两个退化情形：若所有层都是逐点卷积 $k_l = 1$，则 $(k_l - 1) = 0$，感受野恒为 $R_l = 1$，无论堆叠多少层都无法跨时间聚合上下文；若仅有单层 $k_1 = 10, d_1 = 1$，则 $R_1 = 1 + 9 \times 1 \times 1 = 10$，恰好等于核宽。
-
-在代入真实大型编码器前，再亲手算一组**三层空洞卷积（Dilated Conv）**小例：取 $k_l = 3$、步长 $s_l = 1$（不降采样），令扩张率按 $2$ 的幂指数翻倍 $d = (1, 2, 4)$。代入式(0-11)逐层累加：第 1 层 $R_1 = 1 + 2\times 1 = 3$；第 2 层 $R_2 = 3 + 2\times 2 = 7$；第 3 层 $R_3 = 7 + 2\times 4 = \mathbf{15}$ 帧！
-
-同样是 $15$ 帧感受野，如果改用常规深度学习默认的对称 `same` 填充，输出 $y[t_0]$ 会向右侧偷看足足 $+7$ 帧未来数据；而严格因果左填充把全部 $15$ 帧铺在 $[t_0 - 14,\; t_0]$，实现**零前瞻泄漏**。对照下方图 145 一目了然：
+为何第 $l$ 层新增跨度要乘以前置累积步长 $S_{l-1}$？因为第 $l$ 层看到的每 $1$ 格输入，在原始波形上已经相距 $S_{l-1}$ 个采样点，其核首尾跨越 $(k_l-1)d_l$ 格，折算回底层自然伸展 $(k_l-1)d_l S_{l-1}$ 点（两端闭区间端点已含在 $R_{l-1}$ 内，故不重复加 $1$）。图 145 直观对比了对称填充的未来泄漏与纯左因果填充的严格边界。
 
 ![图145 3 层空洞 1D 卷积感受野对比：对称 Same 填充未来泄漏与严格因果左填充](../figures/fig145_concept_conv1d_causal_padding.png)
 
-读图 145 时，按三步锁死流式 1D 卷积的因果红线：
+读图 145 可见：3 层 `k=3, s=1, d=[1,2,4]` 空洞链总感受野同为 $R_3 = \mathbf{15}$ 点，但左栏对称填充跨越未来 $+7$ 点，右栏严格左补 $2, 4, 8$ 个零，将全部 $15$ 点限制在历史与当下 $[t-14, t]$。
 
-1. **先看左图（a）红色虚线右侧的粉红禁区**：在 $k = 3,\ d = 1, 2, 4$ 的对称 `same` 填充下，为了算出当前时刻 $y[t_0]$，卷积连线一路向右穿透到 $t_0 + 7$，产生 **$+7$ 帧未来前瞻泄漏**——实时语音助手被迫原地干等未来 7 帧到达。
-2. **再看右图（b）绿色虚线右侧的空白未来区**：改用严格因果左填充后，所有连线严格收束在 $t \le t_0$ 的历史锥体 $[t_0 - 14,\; t_0]$ 内，总感受野同样保持 $15$ 帧，但右侧连线严格为零（前瞻 $= 0$）。
-3. **记住底部因果补零铁律**：每层只在左侧补 $p_{\mathrm{left}} = (k - 1) d$ 个零、右侧补 $p_{\mathrm{right}} = 0$，总感受野 $R = 1 + \sum (k - 1) d$ 丝毫不减，却天然满足流式即刻输出。
-
-下面把式(0-11)逐层代入全书最重要的两套真实音频架构（与练习 `E00-06` 和 `E00-07` 逐项核对）：
-
-**实例 A：wav2vec 2.0 七层卷积前端（$f_s = 16\ \mathrm{kHz}$，扩张率全为 $d_l = 1$）**
-
-| 层号 $l$ | $(k_l, s_l, d_l)$ | 递推算式 $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$ | 累积步长 $S_l$（ms） | 感受野 $R_l$（ms） |
-|---|---|---|---|---|
-| $1$ | $(10, 5, 1)$ | $1 + 9 \times 1 \times 1 = 10$ | $5$（$0.31$） | $10$（$0.62$） |
-| $2$ | $(3, 2, 1)$ | $10 + 2 \times 1 \times 5 = 20$ | $10$（$0.62$） | $20$（$1.25$） |
-| $3$ | $(3, 2, 1)$ | $20 + 2 \times 1 \times 10 = 40$ | $20$（$1.25$） | $40$（$2.50$） |
-| $4$ | $(3, 2, 1)$ | $40 + 2 \times 1 \times 20 = 80$ | $40$（$2.50$） | $80$（$5.00$） |
-| $5$ | $(3, 2, 1)$ | $80 + 2 \times 1 \times 40 = 160$ | $80$（$5.00$） | $160$（$10.00$） |
-| $6$ | $(2, 2, 1)$ | $160 + 1 \times 1 \times 80 = 240$ | $160$（$10.00$） | $240$（$15.00$） |
-| $7$ | $(2, 2, 1)$ | $240 + 1 \times 1 \times 160 = \mathbf{400}$ | $\mathbf{320}$（$\mathbf{20.00}$） | $\mathbf{400}$（$\mathbf{25.00}$） |
-
-值得注意，这套纯卷积前端最终给出 $20\ \mathrm{ms}$ 帧移（$f_r = 16000 / 320 = 50\ \mathrm{Hz}$）与 $25\ \mathrm{ms}$ 感受野，在时间尺度上精准对齐了传统短时语音分析窗。
-
-**实例 B：Mimi 进入注意力前的 25 Hz 10 层因果 SEANet 主干（$f_s = 24\ \mathrm{kHz}$，$d_l = 1$）**
-
-按官方源码 `kyutai-labs/moshi`（`loaders.py`），Mimi 在 8 层因果 Transformer **之前**的 25 Hz SEANet 含首层 `(7,1,1)`、四组 `残差(3,1,1) + 下采样(2s, s, 1)`（步长依次 `4, 5, 6, 8`；每组残差末层 $1\times 1$ 卷积不扩感受野）与尾层 `(3,1,1)` 共 10 层有效空间卷积：
-
-| 阶段（层号） | $(k_l, s_l, d_l)$ | 递推算式 $R_l = R_{l-1} + (k_l - 1) d_l S_{l-1}$ | 累积步长 $S_l$（ms） | 局部感受野 $R_l$（ms） |
-|---|---|---|---|---|
-| 首层 (`L1`) | $(7, 1, 1)$ | $1 + 6 \times 1 = 7$ | $1$（$0.04$） | $7$（$0.29$） |
-| 第 1 级 (`L2–L3`) | $(3,1,1)\to(8,4,1)$ | $7 + 2\cdot 1 + 7\cdot 1 = 16$ | $4$（$0.17$） | $16$（$0.67$） |
-| 第 2 级 (`L4–L5`) | $(3,1,1)\to(10,5,1)$ | $16 + 2\cdot 4 + 9\cdot 4 = 60$ | $20$（$0.83$） | $60$（$2.50$） |
-| 第 3 级 (`L6–L7`) | $(3,1,1)\to(12,6,1)$ | $60 + 2\cdot 20 + 11\cdot 20 = 320$ | $120$（$5.00$） | $320$（$13.33$） |
-| 第 4 级 (`L8–L9`) | $(3,1,1)\to(16,8,1)$ | $320 + 2\cdot 120 + 15\cdot 120 = 2360$ | $960$（$40.00$） | $2360$（$98.33$） |
-| 尾层 (`L10`) | $(3, 1, 1)$ | $2360 + 2 \times 960 = \mathbf{4280}$ | $\mathbf{960}$（$\mathbf{40.00}$） | $\mathbf{4280}$（$\mathbf{178.33}$） |
-
-进入注意力前的四级步长连乘为 $4 \times 5 \times 6 \times 8 = 960$（$25\ \mathrm{Hz}$，$40.0\ \mathrm{ms}$/帧），纯卷积局部感受野精确为 **$4280$ 采样点（$178.33\ \mathrm{ms}$）**。
-
-其后先过 8 层 `250` 帧（$10.0\ \mathrm{s}$）因果滑窗 Transformer，再经末端因果卷积 `(4, 2, 1)` 下采样至总步长 $S = 960 \times 2 = \mathbf{1920}$（$12.5\ \mathrm{Hz}$，$80.0\ \mathrm{ms}$/帧）；不可跳过中间 $10\ \mathrm{s}$ 注意力层把 `(4,2,1)` 硬拼入纯卷积链。
+代入 `wav2vec 2.0` 七层前端 `[(10,5,1), (3,2,1)×4, (2,2,1)×2]`（$16\ \mathrm{kHz}$）：总步长 $S_7 = 5 \times 2^6 = \mathbf{320}$（$50\ \mathrm{Hz}$、帧移 $20\ \mathrm{ms}$），感受野依次递推为 $10 \to 20 \to 40 \to 80 \to 160 \to 240 \to \mathbf{400}$ 点（$25.0\ \mathrm{ms}$）。
 
 ![图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比](../figures/fig03_ch00_conv_rf_scaling.png)
 
-读图 3 时，按三步把左图演化曲线与右图七大前端贯通起来：
-
-1. **左图（a）看两条扩张路径**：蓝色实线（HuBERT 7-CNN 感受野）与绿色虚线（累积步长）靠步长连乘在深层骤然上扬，第 7 层精准收束在 $R_7 = 400$ 样本（$25.0\ \mathrm{ms}$）与 $S_7 = 320$ 样本（$20.0\ \mathrm{ms} = 50\ \mathrm{Hz}$）；红棕色点划线则是空洞卷积（$d = 1, 2, 4, 8, 16, 32$、步长仅 $S = 2$），在保持 $0.125\ \mathrm{ms}$ 极细步长不降频的前提下，照样把感受野撑到 $16.2\ \mathrm{ms}$——这正是 WaveNet 与 HiFi-GAN 等声码器的核心手法。
-2. **右图（b）对比七大主流前端的蓝柱与棕柱**：蓝色实心柱是该卷积前端的累积步长 $\Delta t$，斜纹棕柱是进入注意力/循环层之前的纯卷积局部感受野——从 `Log-Mel (10.0 ms / 25.0 ms)`、`EnCodec-24k 10L SEANet (13.3 ms / 59.9 ms，1438 点)`、`HuBERT/WavLM (20.0 ms / 25.0 ms)`、`Qwen2.5-Omni (40.0 ms / 85.0 ms)`、`Mimi 25Hz SEANet (40.0 ms / 178.3 ms，4280 点)` 一路到 `AuT (80.0 ms / 165.0 ms)` 与超低帧率 `ZipCodec (6.25 Hz, 160.0 ms / 240.0 ms)`。
-3. **结合图 145 看懂延迟边界**：像 Mimi SEANet 这类进入注意力前局部感受野达 $178.3\ \mathrm{ms}$（后接 $10\ \mathrm{s}$ 因果滑窗与 $s=2$ 下采样至 $80.0\ \mathrm{ms}$ 帧移）的流式前端，正是靠严格因果左填充将感受野全部落在历史左侧，才彻底归零了未来前瞻等待。
-
-**失效边界**：在流式编解码器实现中，若把某层残差支路的对称填充误当作因果填充，哪怕只有 $1$ 个未来帧泄露，整条编码器也会退化为非因果系统，流式逐块推理输出将与离线整句推理出现系统性漂移。
+读图 3 左右对照：（a）步长下采样链与指数空洞链均能令感受野快速扩张，而步长链同时把序列帧率压低 $S_L$ 倍；（b）对比主流音频前端可见，纯卷积局部感受野通常不足两百毫秒。例如 Mimi 前置 10 层 `25 Hz` SEANet 的卷积感受野为 $4{,}280$ 点（$178.33\ \mathrm{ms}$），经 8 层因果注意力与末端 `s=2` 卷积后达 $12.5\ \mathrm{Hz}$（总步长 $1{,}920$）；跨秒级依赖均交由注意力层建模。
 
 <a name="sec-0-2-4"></a>
 
-### 0.2.4 缩放点积自注意力、交叉注意力、GQA、因果掩码与 KV 缓存显存
+### 0.2.4 最小缩放点积注意力、因果掩码与增量 KV 复用直觉
 
-一维卷积只看局部固定窗口，而一句话中第 $1$ 秒提到的专有名词可能决定第 $8$ 秒的语义或韵律重音。**缩放点积注意力**允许序列中任意两帧直接交换信息。
+一维卷积只看固定局部窗口，而**缩放点积注意力（Scaled Dot-Product Attention）**允许序列任意位置直接检索历史上下文。给定查询 $\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$、键 $\mathbf{K} \in \mathbb{R}^{T_k \times d_k}$、值 $\mathbf{V} \in \mathbb{R}^{T_k \times d_v}$ 与掩码矩阵 $\mathbf{M} \in \mathbb{R}^{T_q \times T_k}$：
 
-对传统信号处理读者而言，最直观的类比是**可微软词典查询（Soft Dictionary Lookup）**：输入特征矩阵 $\mathbf{X} \in \mathbb{R}^{T \times d_{\mathrm{model}}}$ 经三组可学习线性投影矩阵生成 $\mathbf{Q} = \mathbf{X}\mathbf{W}_Q$、$\mathbf{K} = \mathbf{X}\mathbf{W}_K$、$\mathbf{V} = \mathbf{X}\mathbf{W}_V$。
+$$\operatorname{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right)\mathbf{V}, \qquad M_{t, s}^{\mathrm{causal}} = \begin{cases}0, & s \le t,\\ -\infty, & s > t.\end{cases}\tag{0-11}$$
 
-其中 **Query（查询）**代表“当前这一帧想找什么线索”，**Key（键）**代表“历史每一帧挂着什么检索标签”，**Value（值）**代表“历史每一帧实际装的内容”；当前帧拿自己的查询向量与所有键向量做点积打分，经**逐行（row-wise）** Softmax 变成非负权重，再把所有值向量加权汇总。
+除以 $\sqrt{d_k}$ 的统计原因在于：若 $\mathbf{q}, \mathbf{k}$ 分量独立且均值 $0$、方差 $1$，点积方差为 $d_k$；乘以 $1/\sqrt{d_k}$ 可把方差拉回 $1$，避免 Softmax 饱和。
 
-设查询矩阵 $\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$、键矩阵 $\mathbf{K} \in \mathbb{R}^{T_k \times d_k}$、值矩阵 $\mathbf{V} \in \mathbb{R}^{T_k \times d_v}$，掩码矩阵 $\mathbf{M} \in \mathbb{R}^{T_q \times T_k}$。注意力输出定义为：
-
-$$\begin{aligned}
-\mathbf{A} &= \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right) \in \mathbb{R}^{T_q \times T_k},\\
-\operatorname{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) &= \mathbf{A}\,\mathbf{V} \in \mathbb{R}^{T_q \times d_v},\\
-M_{t, s}^{\mathrm{causal}} &= \begin{cases}
-0, & s \le t, \\
--\infty, & s > t.
-\end{cases}
-\end{aligned}\tag{0-12}$$
-
-先解释式(0-12)中至关重要的缩放因子 $1 / \sqrt{d_k}$。假设 $\mathbf{q}, \mathbf{k} \in \mathbb{R}^{d_k}$ 的各分量彼此独立，均值为 $0$、方差为 $1$。
-
-逐分量计算点积 $\mathbf{q}^\top \mathbf{k} = \sum_{j=1}^{d_k} q_j k_j$ 的统计量：每项期望 $\mathbb{E}[q_j k_j] = \mathbb{E}[q_j]\mathbb{E}[k_j] = 0$，而方差由独立性逐行展开得：
-
-$$\operatorname{Var}(q_j k_j) = \mathbb{E}[q_j^2 k_j^2] - (\mathbb{E}[q_j k_j])^2 = \mathbb{E}[q_j^2]\mathbb{E}[k_j^2] - 0 = 1 \times 1 = 1.$$
-
-由于各项独立，总方差相加为 $\operatorname{Var}(\mathbf{q}^\top \mathbf{k}) = d_k$，标准差为 $\sqrt{d_k}$。
-
-若不除以 $\sqrt{d_k}$，当头维度 $d_k = 128$ 时，点积幅值动辄达到 $\pm 20$，送入 Softmax 后概率几乎全部集中到单个最大元素上，梯度趋近于零，训练陷入停滞。除以 $\sqrt{d_k}$ 后，打分方差精确恢复为 $\operatorname{Var}(\mathbf{q}^\top \mathbf{k} / \sqrt{d_k}) = d_k / d_k = 1$，使 Softmax 维持在梯度灵敏区。
-
-式(0-12)同时涵盖了音频大模型里的两种核心连接形态：
-
-- **自注意力（Self-Attention）**：$\mathbf{Q}, \mathbf{K}, \mathbf{V}$ 由同一长度为 $T$ 的序列经线性投影得到（$T_q = T_k = T$）。在自回归生成任务中叠加**因果掩码** $M_{t,s}^{\mathrm{causal}}$，令所有未来位置 $s > t$ 经指数运算后权重 $e^{-\infty} = 0$，严格阻断未来信息泄露；在流式语音编码器中则常采用分块因果掩码，只允许块内双向关注、块间单向因果。
-- **交叉注意力（Cross-Attention）**：$\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$ 来自解码器序列（例如长度为 $T_q$ 的文本 token），而 $\mathbf{K} \in \mathbb{R}^{T_k \times d_k}$ 与 $\mathbf{V} \in \mathbb{R}^{T_k \times d_v}$ 来自编码器序列（例如长度为 $T_k$ 的声学帧）。两者长度不必相等（$T_q \ne T_k$），正是编码器-解码器型语音识别（如 Whisper）与语音合成对齐声学和文本的数学桥梁。
-
-用练习 `E00-08` 的 $2 \times 2$ 因果自注意力做一次纸笔验证。取 $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$（$d_k = 2$）、$\mathbf{V} = \begin{bmatrix}10 & 0\\ 0 & 20\end{bmatrix}$。缩放打分矩阵为 $\mathbf{Q}\mathbf{K}^\top / \sqrt{2} = \begin{bmatrix}0.7071 & 0\\ 0 & 0.7071\end{bmatrix}$。施加因果掩码后右上角变为 $-\infty$：
-
-- 第 $0$ 行仅看到自身：$a_{0,0} = 1.0$、$a_{0,1} = 0.0$，输出第 $0$ 行为 $1.0 \times [10, 0] = [10.0, 0.0]$；
-- 第 $1$ 行看到位置 $0$ 与 $1$：logits 为 $[0, 1/\sqrt{2}] \approx [0, 0.707107]$，Softmax 得 $a_{1,0} = \frac{1}{1 + e^{0.707107}} = 0.330238$、$a_{1,1} = 0.669762$，加权值向量输出为 $[3.302385,\ 13.395231]$。
-
-**多头注意力（MHA）、分组查询注意力（GQA）与增量 KV 缓存**
-
-只用一组单头注意力很难同时关注“上一句的主语”、“当前字的重音”和“背景里的门铃声”。**多头注意力（MHA）**把隐藏维 $d_{\mathrm{model}}$ 均匀切成 $H_q$ 个并行子空间（单头维 $d_h = d_{\mathrm{model}} / H_q$），每个头各自算一套独立的注意力再拼接回 $d_{\mathrm{model}}$ 维，在标准 MHA 中每个查询头都配有一份独立的键头与值头（$H_{\mathrm{kv}} = H_q$）。
-
-自回归推理逐帧吐出第 $t$ 步新 token 时，若每次都从第 $1$ 帧重头算全矩阵注意力，单步就要耗 $O(t^2)$ 算力；把历史 $1 \dots t-1$ 步的键与值向量存在显存里形成 **KV 缓存（KV Cache）**后，第 $t$ 步只需为新 token 算出 $(\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t)$，把 $(\mathbf{k}_t, \mathbf{v}_t)$ 追加到缓存末尾，再用一条向量 $\mathbf{q}_t$ 与缓存矩阵 $\mathbf{K}_{1:t}^\top$ 相乘，单步开销立刻从 $O(t^2)$ 降到 $O(t)$！
-
-然而音频序列极长，标准 MHA 的 KV 缓存很快会撑爆显存带宽。**分组查询注意力（GQA）**把 $H_q$ 个查询头均匀分成 $H_{\mathrm{kv}}$ 组，要求 $H_q$ 整除 $H_{\mathrm{kv}}$，每组包含 $g = H_q / H_{\mathrm{kv}}$ 个查询头，共享同一份键头和值头。
-
-当 $H_{\mathrm{kv}} = H_q$ 时 GQA 退化为标准 MHA；当 $H_{\mathrm{kv}} = 1$ 时退化为多查询注意力（MQA）。对应的头映射与 $L$ 层主干在 batch size $B$、序列长度 $S$、单头维度 $d_h$、单元素字节数 $b_{\mathrm{elem}}$ 下的精确 KV 显存占用为：
-
-$$\begin{aligned}
-\operatorname{head}_h &= \operatorname{Attn}\!\left(\mathbf{Q}_h,\ \mathbf{K}_{\lfloor h / g \rfloor},\ \mathbf{V}_{\lfloor h / g \rfloor}\right),
-\qquad h \in \{0, \dots, H_q - 1\},\ g = \frac{H_q}{H_{\mathrm{kv}}},\\
-\mathrm{Mem}_{\mathrm{KV}} &= 2 \cdot L \cdot B \cdot H_{\mathrm{kv}} \cdot S \cdot d_h \cdot b_{\mathrm{elem}}\ \mathrm{bytes}.
-\end{aligned}\tag{0-13}$$
-
-公式中的因子 $2$ 对应同时存储键（K）与值（V）两张张量。先核对练习 `E00-09`：当 $H_q = 4, H_{\mathrm{kv}} = 2$ 时，每组 $g = 2$，查询头 $0, 1$ 共享 KV 头 $0$（输出 $1.0$），查询头 $2, 3$ 共享 KV 头 $1$（输出 $5.0$）。
-
-再代入 $L = 32, B = 1, H_{\mathrm{kv}} = 8, S = 4096, d_h = 128, b_{\mathrm{elem}} = 2$（BF16/FP16），算得 $\mathrm{Mem}_{\mathrm{KV}} = 2 \times 32 \times 1 \times 8 \times 4096 \times 128 \times 2 = 536{,}870{,}912\ \mathrm{bytes} = 512.00\ \mathrm{MiB}$。
-
-再算一笔直击全模态系统痛点的显存账：对一台典型的 7B 级 GQA 模型，设 $L = 28, H_{\mathrm{kv}} = 4, d_h = 128, b_{\mathrm{elem}} = 2$，每新增 $1$ 步上下文占用 $2 \times 28 \times 4 \times 128 \times 2 = 57{,}344\ \mathrm{bytes} = 56.0\ \mathrm{KiB}$。输入一段 $5$ 分钟（$300\ \mathrm{s}$）音频时：
-
-| 表征形态 | 序列帧率 | 5 分钟总步数 $S$ | 单路 KV 缓存显存（$\mathrm{MiB}$） | 相对纯文本倍数 |
-|---|---|---|---|---|
-| 对数梅尔谱 | $100\ \mathrm{Hz}$ | $30{,}000$ | $1640.62\ \mathrm{MiB}$ | $33.3\times$ |
-| $25\ \mathrm{Hz}$ 音频 token | $25\ \mathrm{Hz}$ | $7{,}500$ | $410.16\ \mathrm{MiB}$ | $8.3\times$ |
-| $12.5\ \mathrm{Hz}$ 低帧率 Codec | $12.5\ \mathrm{Hz}$ | $3{,}750$ | $205.08\ \mathrm{MiB}$ | $4.2\times$ |
-| 纯文本口语转写 | 约 $3\ \mathrm{Hz}$ | $900$ | $49.22\ \mathrm{MiB}$ | $1.0\times$ |
-
-这张表直观地把第 1 章的“速率鸿沟”、第 3 章的“$12.5\ \mathrm{Hz}$ 低帧率编解码器”与第 12 章的“显存瓶颈”连成了一条清晰的因果线。
+当 $\mathbf{Q},\mathbf{K},\mathbf{V}$ 同源并叠加上三角 $-\infty$ 掩码 $M_{t,s}^{\mathrm{causal}}$ 时，未来权重归零（因果自注意力）；当 $\mathbf{Q}$ 来自文本而 $\mathbf{K},\mathbf{V}$ 来自声学帧（$T_q \ne T_k$）时即为交叉注意力。
 
 ![图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理](../figures/fig90_concept_causal_gqa.png)
 
-读图 90 时，从左到右顺着三幅并排子图看清现代音频 Transformer 解码的三件法宝：
-
-1. **左图（a）因果掩码矩阵 $M_{\mathrm{causal}}$**：绿色下三角填 $0$（允许时间步 $t$ 查看历史 $1 \dots t$），灰色上三角填 $-\infty$（经 Softmax 权重严格归零，阻断一切未来位置 $j > t$）。
-2. **中图（b）GQA 分组共享（$H_q = 8,\ H_{\mathrm{kv}} = 2$）**：查询头 $Q_1\text{–}Q_4$ 共享第 1 组 $(K_1, V_1)$，$Q_5\text{–}Q_8$ 共享第 2 组 $(K_2, V_2)$，直接把 KV 显存压缩 $H_q / H_{\mathrm{kv}} = 4\times$。
-3. **右图（c）增量 KV Cache 复用**：新到达的第 $t$ 步只投影出一条 $(\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t)$，将 $(\mathbf{k}_t, \mathbf{v}_t)$ 追加到历史缓存尾部，用 $\mathbf{q}_t \mathbf{K}_{1:t}^\top$ 的单步 $O(t)$ 计算取代全量 $O(t^2)$ 重算。
-
-**失效边界**：标准注意力计算量随序列长度呈 $O(S^2)$ 增长，KV 缓存随 $S$ 与并发路数 $B$ 线性增长。若未压缩音频帧率直接把长达数十分钟的 $100\ \mathrm{Hz}$ 梅尔帧输入全局自注意力，显存与首字延迟都会迅速突破单卡实时上限。
+读图 90 把握两条关乎全书推理成本的工程铁律：（1）训练或首包并行阶段（Prefill）需计算 $T \times T$ 下三角矩阵，算力随序列长度呈 **$O(T^2)$ 二次方暴涨**——把 $100\ \mathrm{Hz}$ 梅尔帧压到 $12.5\ \mathrm{Hz}$ token（长度缩 $8\times$），注意力开销立降 $64\times$；（2）逐帧自回归解码时将历史键值存入 **KV 缓存**，单步计算降至 $O(T)$，而**分组查询注意力（GQA）**让每组查询头共享同一套 KV 头以成倍削减显存带宽（双流 GQA 精确字节账本在[第 4 章 §4.4](04_multistream-omni-architectures.md#sec-4-4) 展开）。
 
 <a name="sec-0-2-5"></a>
 
-### 0.2.5 一维旋转位置编码（RoPE）、三维时间对齐 TMRoPE 与锚点手算 0-2
+### 0.2.5 一维旋转位置编码（1D RoPE）与锚点手算 0-2
 
-观察式(0-12)可以发现：如果把输入序列中所有 token 的顺序任意打乱，注意力输出的对应行也只是随之置换，内部打分毫不受顺序影响。这种性质称为**置换等变性**。对于时间顺序决定一切的语音与视频，模型必须知道每帧所处的精确位置。
+不带位置信息的注意力对词序置换不敏感，而音频与对话流式推理要求模型只关心两帧之间的**相对时间间隔 $n - m$**，不依赖绝对起点。**一维旋转位置编码（1D RoPE）**把偶数维特征两两配对为 $d_k/2$ 个二维子平面（等价于复平面），按逆频率 $\theta_i = B_{\mathrm{rope}}^{-2i/d_k}$（基频 $10^4\text{–}10^6$）在第 $i$ 个子平面将位置 $m$ 逆时针旋转 $m\theta_i$：
 
-**一维旋转位置编码（RoPE）**不把位置向量粗暴地加到特征上，而是将偶数维向量 $\mathbf{x} \in \mathbb{R}^d$ 按相邻两维切分成 $d / 2$ 个二维子平面，在每个子平面 $j \in \{0, 1, \dots, d/2 - 1\}$ 内按角速度 $\theta_j = \mathrm{base}^{-2j/d}$（默认 $\mathrm{base} = 10000$）旋转角度 $m \theta_j$，其中 $m$ 是离散位置索引。
+$$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(m\theta_i) & \cos(m\theta_i)\end{bmatrix}, \qquad \bigl(\mathbf{R}_m\mathbf{q}\bigr)^\top\bigl(\mathbf{R}_n\mathbf{k}\bigr) = \mathbf{q}^\top\bigl(\mathbf{R}_m^\top\mathbf{R}_n\bigr)\mathbf{k} = \mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}.\tag{0-12}$$
 
-你可以把它想象成一块拥有 **$d/2$ 根指针的多速时钟**：低维子平面（$j$ 小）像**秒针**，每走一步转动角度大，对相邻音素边界极其敏感；高维子平面（$j$ 大）像**时针**，转得极慢，负责记录跨越几十秒的句段主题。当我们要把上下文拉长到几十分钟长音频时，只要把基数 $\mathrm{base}$ 从 $10{,}000$ 抬高到 $100{,}000$ 甚至 $10^6$，就能让中高频指针整体放慢转速、减缓长距离相位衰减（见下方图 4(a)）。写出精确旋转定义：
+由于正交旋转矩阵满足转置即逆 $\mathbf{R}_m^\top = \mathbf{R}_{-m}$，且先转 $n$ 角再倒转 $m$ 角等于净转 $(n-m)$ 角，**旋转后的点积严格只依赖相对位移 $n - m$**！面向音视频多模态共享物理毫秒轴的三维扩展 `TMRoPE` 将在[第 4 章 §4.3.2](04_multistream-omni-architectures.md#sec-4-3-2) 就地推导。
 
-$$\begin{aligned}
-\mathbf{R}(\phi) &= \begin{bmatrix} \cos\phi & -\sin\phi \\ \sin\phi & \cos\phi \end{bmatrix},
-\qquad \theta_j = \mathrm{base}^{-2j / d},\\
-\bigl(\mathbf{R}_m \mathbf{x}\bigr)_{2j : 2j+1} &= \mathbf{R}(m \theta_j) \begin{bmatrix} x_{2j} \\ x_{2j+1} \end{bmatrix}
-= \begin{bmatrix} x_{2j}\cos(m\theta_j) - x_{2j+1}\sin(m\theta_j) \\ x_{2j}\sin(m\theta_j) + x_{2j+1}\cos(m\theta_j) \end{bmatrix}.
-\end{aligned}$$
-
-RoPE 最核心的数学优雅在于：**对查询施加位置 $m$ 的旋转、对键施加位置 $n$ 的旋转，两者的内积只依赖于相对位移 $(n - m)$，与绝对位置 $m, n$ 无关**。下面通过直接展开 $2 \times 2$ 矩阵乘法给出零跳步证明。在单个子平面内记 $\alpha = m\theta_j$、$\beta = n\theta_j$：
-
-$$\begin{aligned}
-\mathbf{R}(\alpha)^\top \mathbf{R}(\beta)
-&= \begin{bmatrix} \cos\alpha & \sin\alpha \\ -\sin\alpha & \cos\alpha \end{bmatrix}
-   \begin{bmatrix} \cos\beta & -\sin\beta \\ \sin\beta & \cos\beta \end{bmatrix} \\
-&= \begin{bmatrix}
-\cos\alpha\cos\beta + \sin\alpha\sin\beta & -\cos\alpha\sin\beta + \sin\alpha\cos\beta \\
--\sin\alpha\cos\beta + \cos\alpha\sin\beta & \sin\alpha\sin\beta + \cos\alpha\cos\beta
-\end{bmatrix} \\
-&= \begin{bmatrix} \cos(\beta - \alpha) & -\sin(\beta - \alpha) \\ \sin(\beta - \alpha) & \cos(\beta - \alpha) \end{bmatrix}
-= \mathbf{R}\bigl((n - m)\theta_j\bigr).
-\end{aligned}\tag{0-14}$$
-
-第二行到第三行逐项使用了两角差余弦公式 $\cos(\beta - \alpha) = \cos\alpha\cos\beta + \sin\alpha\sin\beta$ 与两角差正弦公式 $\sin(\beta - \alpha) = \sin\beta\cos\alpha - \cos\beta\sin\alpha$。
-
-将全部 $d / 2$ 个子平面求和，便可得出 $\langle \mathbf{R}_m \mathbf{q}, \mathbf{R}_n \mathbf{k} \rangle = \sum_{j=0}^{d/2 - 1} \mathbf{q}^{(j)\top} \mathbf{R}\bigl((n - m)\theta_j\bigr) \mathbf{k}^{(j)}$，严格仅取决于相对滞后 $n - m$。
-
-此外，由于 $\mathbf{R}(\phi)$ 是正交矩阵，旋转前后向量范数保持不变，即 $\|\mathbf{R}_m \mathbf{x}\|_2 = \|\mathbf{x}\|_2$。
-
-**三维时间对齐多模态旋转编码（TMRoPE）与抽象物理时钟**
-
-进入原生全模态模型（如第 4 章剖析的 Qwen-Omni 系列）后，单条 1D 位置序列遇到棘手矛盾：音频流按 $25\ \mathrm{Hz}$ 推进，视频流按 $2\ \mathrm{fps}$ 推进（每帧还包含空间高 $H$ 和宽 $W$ 二维网格），文本 token 则没有固定物理节拍。如果把它们简单拼成一条 1D 位置序号，画面中嘴唇张合的时刻与对应音频帧的相对距离就会随分辨率和语速剧烈漂移。
-
-**3D 时间对齐旋转位置编码（TMRoPE）**把注意力头的 $d/2$ 对旋转通道拆分为时间（$T$）、高度（$H$）与宽度（$W$）三组独立子空间，并把时间轴 $T$ 绑定到统一的**抽象物理挂钟滴答** $\Delta_{\mathrm{tick}}$（例如每滴答 $40\ \mathrm{ms}$）：
-
-$$\begin{aligned}
-t_{\mathrm{stream}}[m] &= \operatorname{round}\!\left(\frac{m}{f_{\mathrm{stream}}} \cdot \frac{1000}{\Delta_{\mathrm{tick}}}\right),\\
-\mathbf{p}_{\mathrm{text}}(i) &= (i,\, i,\, i), \qquad
-\mathbf{p}_{\mathrm{aud}}(m) = \bigl(t_{\mathrm{aud}}[m],\, t_{\mathrm{aud}}[m],\, t_{\mathrm{aud}}[m]\bigr),\\
-\mathbf{p}_{\mathrm{vid}}(m, r, c) &= \bigl(t_{\mathrm{vid}}[m],\, r,\, c\bigr).
-\end{aligned}\tag{0-15}$$
-
-检查式(0-15)的退化一致性：对纯文本输入，$(T, H, W)$ 三轴被赋予相同坐标 $(i, i, i)$，三组子空间的旋转角度退化为同一位置 $i$，因此 3D TMRoPE **无缝退化为标准 1D RoPE**，完整保留纯文本语言模型的原有能力。
-
-再看音视频同步流：音频（$f_{\mathrm{aud}} = 25\ \mathrm{Hz}$）每步推进 $1$ 滴答（$40\ \mathrm{ms}$），视频（$f_{\mathrm{vid}} = 2\ \mathrm{fps}$）每帧前进 $500\ \mathrm{ms} = 12.5$ 滴答，两者在同一物理时刻的 $T$ 轴坐标差趋近于零，注意力头可直接靠相对时间差锁定唇音同步。下表以一段包含 $25\ \mathrm{Hz}$ 音频、$2\ \mathrm{fps}$ 简化 $2 \times 2$ 视觉网格与 $2$ 个文本提示的 **$1.0\ \mathrm{s}$ 片段**为例，列出 $(T, H, W)$ 三元组排布：
-
-| 模态与物理时刻 | 示例 token | 3D 坐标 $(T, H, W)$ | 通道分配与同步直觉 |
-|---|---|---|---|
-| **文本提示**（无挂钟） | `tok_0, tok_1` | $(0, 0, 0),\ (1, 1, 1)$ | 三轴同号，严格退化为标准 1D RoPE |
-| **音频流**（$t = 0.00\text{–}0.96\ \mathrm{s}$） | `aud_0 .. aud_24` | $(0,0,0) \dots (24,24,24)$ | 每 $40\ \mathrm{ms}$ 跳 $1$ 滴答，紧跟物理时间轴 |
-| **视频第 0 帧**（$t = 0.0\ \mathrm{s}$） | $2\times 2$ 画面块 | $(0,0,0), (0,0,1), (0,1,0), (0,1,1)$ | $T = 0$ 与 `aud_0` 对齐，$H, W$ 编码空间方位 |
-| **视频第 1 帧**（$t = 0.5\ \mathrm{s}$） | $2\times 2$ 画面块 | $(12,0,0), (12,0,1), (12,1,0), (12,1,1)$ | $T = 12$ 紧贴 `aud_12`（$480\ \mathrm{ms}$），锁住唇音同步 |
-
-> **锚点手算 0-2：4D RoPE 相对位移不变性与 3D TMRoPE 统一时钟校验（对应 `E00-10`）**
+> **锚点手算 0-2：二维平面 RoPE 相对位移不变性一步验证**
 >
-> 1. **解析双平面手算**：取 $d = 4$，$\mathbf{q} = [1, 0, 1, 0]^\top$、$\mathbf{k} = [0, 1, 1, 0]^\top$，设两组角速度为 $\theta_0 = 1.0$、$\theta_1 = 0.1\ \mathrm{rad/step}$。先算相对位移 $n - m = 2$ 的解析内积：第 $0$ 平面 $[1, 0]\,\mathbf{R}(2.0)\,[0, 1]^\top = -\sin(2.0) = -0.909297$；第 $1$ 平面 $[1, 0]\,\mathbf{R}(0.2)\,[1, 0]^\top = \cos(0.2) = 0.980067$；两者相加得 $\mathbf{0.070769}$。无论取 $(m, n) = (1, 3)$ 还是平移至 $(5, 7)$，直接旋转后求点积均精确等于 $0.070769$。
-> 2. **标准 `base=10000` 数值与 3D 时钟校验（`E00-10`）**：取 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top$、$\mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$，按 $\theta_0 = 1.0$、$\theta_1 = 10000^{-2/4} = 0.01$ 分别计算 $(m,n)=(0,3)$ 与 $(7,10)$ 的旋转内积，两者均为 $1.388447$，绝对偏差 $4.44 \times 10^{-16}$。再代入 $2.0\ \mathrm{s}$ 音视频流（$\Delta_{\mathrm{tick}} = 40\ \mathrm{ms}$）：$25\ \mathrm{Hz}$ 音频产生 $50$ 个滴答（$0, 1, \dots, 49$）；$2\ \mathrm{fps}$ 视频对应原始时刻 $0, 0.5, 1.0, 1.5\ \mathrm{s}$，换算为 $0, 12.5, 25.0, 37.5$ 滴答，经 IEEE 奇偶舍入（`np.round`）落于 `[0, 12, 25, 38]`。
+> 取单平面 $d_k = 2$、角速度 $\theta_0 = \frac{\pi}{2}$（每步旋转 $90^\circ$），设 $\mathbf{q} = [2, 0]^\top$、$\mathbf{k} = [0, 3]^\top$：
+>
+> - **位置对 $(m=0, n=1)$（相对间隔 $+1$）**：$\mathbf{R}_0\mathbf{q} = [2, 0]^\top$；$\mathbf{R}_1\mathbf{k}$ 将 $[0,3]^\top$ 逆时针转 $90^\circ$ 得 $[-3, 0]^\top$，点积为 $2\times(-3) + 0 = \mathbf{-6}$。
+> - **整体平移至 $(m=2, n=3)$（相对间隔仍为 $+1$）**：$\mathbf{R}_2\mathbf{q}$ 转 $180^\circ$ 得 $[-2, 0]^\top$；$\mathbf{R}_3\mathbf{k}$ 转 $270^\circ$ 得 $[3, 0]^\top$，点积同样为 $(-2)\times 3 + 0 = \mathbf{-6}$，严格平移不变。
 
 ![图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存](../figures/fig04_ch00_rope_kv_growth.png)
 
-读图 4 时，按三步把左图旋转基数与右图显存红线一次看透：
-
-1. **左图（a）看三条基数衰减曲线**：横轴为相对距离 $\Delta m \in [0, 250]$ 步（在 $12.5\ \mathrm{Hz}$ 下约 $20\ \mathrm{s}$ 语音）。经典红线（$\theta = 10{,}000$）衰减最快，到 $250$ 步时归一化旋转内积已落到 $0.3$ 附近；把基数抬升到金虚线（$100{,}000$）和蓝点划线（$10^6$）后，长距衰减显著放缓，这正是长音频上下文扩展的数学抓手。
-2. **右图（b）盯住中间“完全重合的两条线”与 $24\ \mathrm{GiB}$ 红线**：在 32 层 BF16 主干（$B = 1$）下，红实线（`50 Hz + MHA`）仅跑到 **约 $17$ 分钟** 就一头撞穿单卡 $24\ \mathrm{GiB}$ 显存红线；而黄虚线（`50 Hz + GQA-4`）与紫点划线（`12.5 Hz + MHA`）**严丝合缝重合为同一条直线**——因为由式(0-13)，把帧率压缩 $4\times$ 与把键值头做 $4\times$ 分组在显存上严格等价！
-3. **再看最底部的深绿实线（`12.5 Hz + GQA-4`）**：两者强强联合，把 $1$ 小时连续音频的 KV 显存足足压低 **$16\times$**（跌至不足 $6\ \mathrm{GiB}$），让长对话轻松跑进消费级单卡。
-
-**失效边界**：当推理音频总时长远超预训练上下文窗口时，高频旋转分量绕圈数过大且未见过长距离组合相位，注意力权重会出现周期性幻觉与长程遗忘，需借助 YaRN/NTK 频率缩放或滑动窗口缓存（第 12 章）加以缓解。
-
-> **关卡 1B 通关提示**：恭喜！你已掌握 STFT/梅尔谱、因果 1D 卷积、注意力/GQA/KV 显存与 RoPE/TMRoPE。此时可以直接跳去精读[第 2 章（听觉前端、自监督编码器与跨模态投影）](02_acoustic-frontends-ssl.md)；待准备揭秘神经音频编解码器内部如何把连续向量离散成 token 时，再回来攻克下方 §0.3 关卡 2a。
-
----
+读图 4 左右联动：（a）增大旋转基频 $B_{\mathrm{rope}}$（从 $10^4$ 提至 $10^5\text{–}10^6$）可显著放缓长距离注意力上限衰减，支撑分钟级长音频上下文；（b）将特征帧率从 $100\ \mathrm{Hz}$ 压至 $12.5\ \mathrm{Hz}$ 并配合 GQA，可把小时级对话的 KV 显存从数十 GiB 压回消费级显卡容量之内。
 
 <a name="sec-0-3"></a>
 
-## 0.3 关卡 2a：离散化与量化数学（VQ-VAE、STE、RVQ 与 FSQ/LFQ）
+## 0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）
 
-通过关卡 1B 之后，我们已经能用卷积编码器把原始波形压缩成低帧率连续向量序列 $\mathbf{z}_{e,1}, \dots, \mathbf{z}_{e,T} \in \mathbb{R}^D$。但是，标准自回归语言模型输出的是有限词表上的离散符号概率，如果希望让语言模型像预测汉字或英文子词一样直接“预测并生成声音”，就必须把连续向量离散化为整数索引。本节构建第 3 章神经音频编解码器与语音 Tokenizer 的全部数学基础。
+恭喜读完第 0 章！你已经掌握了进入第 1～2 章所需的全部数学与信号底座。为了彻底消除跨章重复推导，下表列出本章 12 条核心公式及迁入下游主讲章节的专用数学工具位置，遇到时再按需翻阅即可。
 
 <a name="sec-0-3-1"></a>
 
-### 0.3.1 向量量化（VQ-VAE）、直通估计器（STE）与 EMA 码本更新
+### 0.3.1 本章公式与后续章节专用数学归口检索表
 
-**向量量化（Vector Quantization, VQ）**的核心想法十分朴素：预先维护一张包含 $K$ 个可学习原型向量的**码本（Codebook）** $\mathcal{E} = \{\mathbf{e}_1, \dots, \mathbf{e}_K\} \subset \mathbb{R}^D$。
-
-每来一个编码器连续输出向量 $\mathbf{z}_e \in \mathbb{R}^D$，就在码本里寻找欧氏距离最近的原型向量 $\mathbf{e}_{k^*}$ 替换它，同时记录整数编号 $k^*$。在几何上，这等价于把高维空间划分成 $K$ 个沃罗诺伊（Voronoi）凸多面体单元，落入同一单元内的所有连续向量全部映射到同一个中心点。
-
-这一操作在反向传播时立刻面临不可微障碍：最近邻索引 $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ 是一个分段常数阶梯函数。只要 $\mathbf{z}_e$ 没有恰好踩在两个单元的分界超平面上，对 $\mathbf{z}_e$ 做微小扰动不会改变最近邻编号 $k^*$，从而 $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ 几乎处处成立，解码器的重建误差梯度完全传不回编码器。
-
-为了跨越不可微障碍，VQ-VAE 引入**直通估计器（Straight-Through Estimator, STE）**。定义“停止梯度”算子 $\operatorname{sg}[\cdot]$：在前向计算时它等于恒等映射 $\operatorname{sg}[\mathbf{u}] = \mathbf{u}$，在反向求导时其雅可比强制为零 $\partial \operatorname{sg}[\mathbf{u}] / \partial \mathbf{u} = \mathbf{0}$。借助这一技巧，量化输出与完整训练目标写作：
-
-$$\begin{aligned}
-k^* &= \arg\min_{k \in \{1, \dots, K\}} \|\mathbf{z}_e - \mathbf{e}_k\|_2^2,\\
-\mathbf{z}_q &= \mathbf{z}_e + \operatorname{sg}\!\left[\mathbf{e}_{k^*} - \mathbf{z}_e\right],
-\qquad \frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{I},\\
-\mathcal{L}_{\mathrm{VQ}} &= \mathcal{L}_{\mathrm{rec}}\!\left(x, \hat{x}(\mathbf{z}_q)\right)
-+ \bigl\|\operatorname{sg}[\mathbf{z}_e] - \mathbf{e}_{k^*}\bigr\|_2^2
-+ \beta_{\mathrm{cmt}}\,\bigl\|\mathbf{z}_e - \operatorname{sg}[\mathbf{e}_{k^*}]\bigr\|_2^2.
-\end{aligned}\tag{0-16}$$
-
-逐项验证式(0-16)的前向与反向行为：
-
-1. **前向传播**：$\mathbf{z}_q = \mathbf{z}_e + (\mathbf{e}_{k^*} - \mathbf{z}_e) = \mathbf{e}_{k^*}$，解码器收到的依然是严格离散的码本向量。
-2. **反向传播（解码器到编码器）**：对 $\mathbf{z}_e$ 求导时 $\operatorname{sg}[\cdot]$ 项导数为零，只剩下 $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{I}$，于是链式法则把 $\frac{\partial \mathcal{L}_{\mathrm{rec}}}{\partial \mathbf{z}_q}$ 原封不动地复制给编码器输出 $\mathbf{z}_e$。
-3. **码本项与承诺项**：第二项 $\|\operatorname{sg}[\mathbf{z}_e] - \mathbf{e}_{k^*}\|_2^2$ 只对码本 $\mathbf{e}_{k^*}$ 产生梯度，把选中的码本中心拉向编码器输出；第三项 $\beta_{\mathrm{cmt}}\|\mathbf{z}_e - \operatorname{sg}[\mathbf{e}_{k^*}]\|_2^2$ 只对编码器产生梯度，约束编码器输出靠近对应码本而不至于无限发散（典型权重 $\beta_{\mathrm{cmt}} \approx 0.25$）。
-
-拿一个**一维三码字手算例**看清前向和反向到底怎么分工：设一维码本为 $\{e_0, e_1, e_2\} = \{0.0, 1.0, 2.0\}$，编码器输出 $z_e = 1.3$，最近邻直接命中 $e_1 = 1.0$（前向 $z_q = 1.0$）。假设解码器传回的重建梯度为 $\frac{\partial \mathcal{L}_{\mathrm{rec}}}{\partial z_q} = -0.4$、承诺权重 $\beta_{\mathrm{cmt}} = 0.25$。分别对 $z_e$ 与 $e_1$ 求偏导：
-
-$$\begin{aligned}
-\frac{\partial \mathcal{L}_{\mathrm{VQ}}}{\partial z_e}
-&= \underbrace{-0.4}_{\text{STE 复制重建梯度}} + 2 \times 0.25 \times (1.3 - 1.0)
-= -0.4 + 0.15 = \mathbf{-0.25},\\
-\frac{\partial \mathcal{L}_{\mathrm{VQ}}}{\partial e_1}
-&= -2(1.3 - 1.0) = \mathbf{-0.60}.
-\end{aligned}$$
-
-观察符号方向（梯度下降往负梯度走）：$e_1$ 的梯度为 $-0.60$，更新时向正方向靠近 $1.3$；而 $z_e$ 同时受重建项（拉大）与承诺项（往 $1.0$ 拉回 $+0.15$）两股力量牵引，既听解码器指挥又不至于跑飞！检查退化极限：若编码器输出与码本中心完全重合（$\mathbf{z}_e = \mathbf{e}_{k^*}$），则后两项辅助损失同时归零，STE 梯度近似误差也随之消失。
-
-**指数移动平均（EMA）更新与死码重启**
-
-实践表明，直接用梯度下降更新码本项容易在批量较小或学习率不当时出现抖动，甚至导致大量码本向量长期无人选中而彻底失效，称为**码本坍缩（Codebook Collapse）**。神经音频编解码器普遍改用**指数移动平均（EMA）**按在线 $k$-均值方式更新码本。设衰减系数 $\gamma \in (0, 1)$（常见 $0.99$），当前小批量中落入第 $k$ 个码本的样本集合为 $S_k$、样本数为 $n_k = \lvert S_k\rvert$，拉普拉斯平滑常数为 $\varepsilon_{\mathrm{lap}}$：
-
-$$\begin{aligned}
-N_k^{(\mathrm{new})} &= \gamma N_k + (1 - \gamma)\, n_k, \qquad
-\mathbf{m}_k^{(\mathrm{new})} = \gamma \mathbf{m}_k + (1 - \gamma) \sum_{i \in S_k} \mathbf{z}_{e, i},\\
-\tilde{N}_k &= \frac{N_k^{(\mathrm{new})} + \varepsilon_{\mathrm{lap}}}{N_{\mathrm{tot}} + K \varepsilon_{\mathrm{lap}}} \cdot N_{\mathrm{tot}}, \qquad
-\mathbf{e}_k^{(\mathrm{new})} = \frac{\mathbf{m}_k^{(\mathrm{new})}}{\tilde{N}_k},
-\end{aligned}\tag{0-17}$$
-
-其中 $N_{\mathrm{tot}} = \sum_{j=1}^K N_j^{(\mathrm{new})}$。核对一下平滑分母的总质量守恒：把所有 $k = 1, \dots, K$ 的 $\tilde{N}_k$ 相加，分子恰好拼出 $N_{\mathrm{tot}} + K\varepsilon_{\mathrm{lap}}$，与分母精确约去后 $\sum_{k=1}^K \tilde{N}_k = N_{\mathrm{tot}}$！
-
-举例来说，设 $\gamma = 0.9$、某码字旧计数 $N_k = 10$、旧累积和 $m_k = 10.0$（原中心 $1.0$），新一批落入 $n_k = 2$ 个样本、和为 $2.8$，则 $N_k^{(\mathrm{new})} = 9.0 + 0.2 = 9.2$、$m_k^{(\mathrm{new})} = 9.0 + 0.28 = 9.28$，新码字平滑滑向 $9.28 / 9.2 \approx 1.0087$，稳健不抖动。
-
-进一步配合**死码重启（Dead-Code Reset）**机制：每当监控到某条码本的 EMA 使用计数 $N_k$ 低于阈值（如 $1.0$ 或 $2.0$）时，直接从当前训练批次的编码器特征中随机抽取一个活跃向量，叠加微小高斯扰动后覆写该死码，令其重新参与竞争。
+| 知识模块 | 核心公式或定理 | 唯一主讲归口位置 | 主要服务章节 |
+|---|---|---|---|
+| 采样与混叠折叠 | 式 (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ | 本章 [§0.1.1](#sec-0-1-1) | 第 1、2、3、10、14 章 |
+| 均匀 PCM 信噪比、码率与分贝 | 式 (0-2)–(0-3) $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ | 本章 [§0.1.2](#sec-0-1-2) | 第 1、3、12、13 章 |
+| 余弦相似度、稳定 Softmax 与交叉熵/KL | 式 (0-4)–(0-6) $\operatorname{LSE}$ 与 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ | 本章 [§0.1.3](#sec-0-1-3)–[§0.1.4](#sec-0-1-4) | 全书分类、蒸馏与 RL 对齐 |
+| STFT、Hann 窗 NOLA/COLA 与对数梅尔投影 | 式 (0-7)–(0-9) WOLA 与 $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$ | 本章 [§0.2.1](#sec-0-2-1)–[§0.2.2](#sec-0-2-2)，HTK/Slaney 见[第 2 章 §2.1](02_acoustic-frontends-ssl.md#sec-2-1) | 第 2、3、5、6、8 章 |
+| 1D 因果步长/空洞卷积感受野递推 | 式 (0-10) $R_l = R_{l-1} + (k_l-1)d_l S_{l-1}$ | 本章 [§0.2.3](#sec-0-2-3) | 第 2、3 章编码器与声码器 |
+| 缩放点积注意力与 1D RoPE 相对旋转 | 式 (0-11)–(0-12) $\mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}$ | 本章 [§0.2.4](#sec-0-2-4)–[§0.2.5](#sec-0-2-5) | 全书 Transformer 主干 |
+| VQ-VAE、直通估计 STE、EMA 死码重启与 RVQ | 承诺损失、旋转技巧、多级残差逼近 | **迁入[第 3 章 §3.1–§3.2](03_neural-codecs-tokenizers.md#sec-3-1)** | 第 3、4、6、8 章离散编解码 |
+| 有限标量量化 FSQ / LFQ / BSQ 隐式格点 | 偶数级预平移、混合进制双射与双项熵 | **迁入[第 3 章 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)**（含图 91） | 第 3、5、6 章单流 Tokenizer |
+| 多码本 Delay Pattern、3D TMRoPE 与 GQA 显存账本 | 阶梯延迟步数 $T_a + Q - 1$、音画毫秒时钟、双流 KV | **迁入[第 4 章 §4.1、§4.3.2、§4.4](04_multistream-omni-architectures.md#sec-4-1)** | 第 4、9、12、17 章全模态主干 |
+| 连接主义时序分类（CTC）空白折叠与前后向梯度 | $\mathcal{B}$ 折叠算子、前向—后向动态规划与前缀束搜索 | **迁入[第 5 章 §5.1](05_asr-translation-speaker.md#sec-5-1)**（含图 144） | 第 2、5 章语音识别与翻译 |
+| 最优传输条件流匹配（OT-CFM）、ODE 积分与 CFG | 直线条件速度场、Euler/Midpoint 阶数、Sway 与 $w_{\mathrm{cfg}}$ | **迁入[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2)**（含图 92、图 5） | 第 6、8、12、15 章连续生成 |
+| 关卡 3 高阶定理与边界证明 | GSPO 方差界、CTMC ELBO、FOA 球谐、Kingman 排队与海森量化 | **按需查阅[附录 C](22_appendix-advanced-math.md)** | 高阶对齐、扩散、阵列与量化 |
 
 <a name="sec-0-3-2"></a>
 
-### 0.3.2 残差向量量化（RVQ）与残差能量单调收敛
+### 0.3.2 本章练习（E00-01 ～ E00-08）
 
-单级向量量化面临严重的组合爆炸困境：若想用单张码本达到每帧 $40\ \mathrm{bit}$ 的高保真声学精度，码本大小需要达到 $K = 2^{40} \approx 1.1 \times 10^{12}$，在内存与搜索算力上完全不可行。
-
-**残差向量量化（Residual Vector Quantization, RVQ）**采用“先粗画轮廓、再逐层补细节”的级联思想：串联 $Q$ 张规模适中（如 $V = 1024$，每级 $10\ \mathrm{bit}$）的独立码本。第 $1$ 级直接量化原始潜向量 $\mathbf{z}_e$；随后计算量化后残留的误差向量，交给第 $2$ 级专门量化；如此往复至第 $Q$ 级，最终把各级选出的码本向量相加作为总重建结果（第 $q$ 层第 $k$ 个码本记为 $\mathbf{e}_{q, k}$）：
-
-$$\begin{aligned}
-\mathbf{r}_0 &= \mathbf{z}_e, \qquad
-k_q = \arg\min_{k \in \{1, \dots, V_q\}} \bigl\|\mathbf{r}_{q-1} - \mathbf{e}_{q, k}\bigr\|_2^2,\\
-\mathbf{r}_q &= \mathbf{r}_{q-1} - \mathbf{e}_{q, k_q}, \qquad
-\hat{\mathbf{z}} = \sum_{q=1}^{Q} \mathbf{e}_{q, k_q} = \mathbf{z}_e - \mathbf{r}_Q.
-\end{aligned}\tag{0-18}$$
-
-将式(0-18)的每一级残差递推从 $q = 1$ 加到 $Q$，中间项 $\mathbf{r}_1, \dots, \mathbf{r}_{Q-1}$ 首尾相消，可得精确恒等式 $\mathbf{z}_e - \hat{\mathbf{z}} = \mathbf{r}_Q$。也就是说，总重建均方误差恰好等于末级残差向量的能量 $\|\mathbf{r}_Q\|_2^2$。
-
-为什么级数 $Q$ 增加时重建信噪比能够稳定提高？我们来零跳步证明**最优质心下的残差能量单调递减定理**。假设第 $q$ 级码本中心按当前划分 $S_k$ 取精确均值质心 $\mathbf{e}_{q, k} = \frac{1}{\lvert S_k\rvert} \sum_{i \in S_k} \mathbf{r}_{q-1, i}$。在任意一个簇 $S_k$ 内展开残差能量和：
-
-$$\begin{aligned}
-\sum_{i \in S_k} \bigl\|\mathbf{r}_{q-1, i} - \mathbf{e}_{q, k}\bigr\|_2^2
-&= \sum_{i \in S_k} \left(\|\mathbf{r}_{q-1, i}\|_2^2 - 2\,\mathbf{r}_{q-1, i}^\top \mathbf{e}_{q, k} + \|\mathbf{e}_{q, k}\|_2^2\right) \\
-&= \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2 - 2\left(\lvert S_k\rvert\,\mathbf{e}_{q, k}\right)^\top \mathbf{e}_{q, k} + \lvert S_k\rvert\,\|\mathbf{e}_{q, k}\|_2^2 \\
-&= \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2 - \lvert S_k\rvert\,\|\mathbf{e}_{q, k}\|_2^2
-\le \sum_{i \in S_k} \|\mathbf{r}_{q-1, i}\|_2^2.
-\end{aligned}$$
-
-对全部 $k = 1, \dots, V_q$ 求和可见：只要至少存在一个非零质心 $\mathbf{e}_{q, k} \ne \mathbf{0}$，第 $q$ 级总残差能量就严格小于第 $q - 1$ 级，且每级带来的能量净减少量正好等于 $\sum_k \lvert S_k\rvert \|\mathbf{e}_{q, k}\|_2^2$。与此同时，由于大能量主成分已由前几级吸收，后续深层码本的边际信噪比收益呈自然递减，这也呼应了[入门前哨](00a_quickstart.md)实测的曲线规律。
-
-工程上还常在训练时施加**量化器随机丢弃（Quantizer Dropout）**：对每个样本随机抽取截断深度 $Q_{\mathrm{drop}} \sim \operatorname{Uniform}\{1, \dots, Q\}$，只用前 $Q_{\mathrm{drop}}$ 层之和送入解码器计算重建损失。这一简单机制强迫第 $1$ 层独立承担最核心的语音语义与基频结构，既方便同一模型推理时按网络带宽动态切换码率，也为第 3 章的语义-声学分层蒸馏奠定了基础。
-
-<a name="sec-0-3-3"></a>
-
-### 0.3.3 有限标量量化（FSQ）、无查表量化（LFQ）与锚点手算 0-3
-
-无论是 VQ 还是 RVQ，都必须维护显式码本权重矩阵，并调参平衡承诺损失、EMA 衰减与死码重启。能否彻底抛弃显式码本查找表，从几何上杜绝码本坍缩？**有限标量量化（Finite Scalar Quantization, FSQ）**给出了极其简洁的答案。
-
-FSQ 先用线性层把高维潜特征投影到很低的维度 $d_{\mathrm{fsq}}$（通常仅 $5\text{–}8$ 维），然后对第 $j$ 个标量坐标单独设定离散刻度数 $L_j \ge 2$。记半宽 $h_j = (L_j - 1) / 2$，先用双曲正切 $\tanh$ 把坐标压入有界区间 $(-h_j, +h_j)$，**先加半宽 $h_j$ 平移至 $(0, L_j - 1)$ 再四舍五入**得到非负整数档位 $d_j$（反向传播仍借用 STE 保持梯度为 $1$），最后还原居中格点 $\tilde{u}_j = d_j - h_j$ 并利用**混合进制编码**压成单一 token 编号 $I$：
-
-$$\begin{aligned}
-h_j &= \frac{L_j - 1}{2}, \qquad
-u_j = h_j \tanh(z_j),\\
-d_j &= \operatorname{clip}\!\left(\operatorname{round}(u_j + h_j),\ 0,\ L_j - 1\right), \qquad
-\tilde{u}_j = d_j - h_j,\\
-\hat{u}_j &= u_j + \operatorname{sg}[\tilde{u}_j - u_j], \qquad
-\hat{z}_j = \frac{\hat{u}_j}{h_j} \in [-1, 1],\\
-I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \qquad
-V_{\mathrm{FSQ}} = \prod_{j=1}^{d_{\mathrm{fsq}}} L_j.
-\end{aligned}\tag{0-19}$$
-
-注意式(0-19)必须**先平移 $+h_j$ 再取整**。拿 $L_j = 2$（半宽 $h_j = 0.5$）与输入 $z_j = 0.3$ 亲手算一遍就彻底明白：先算 $u_j = 0.5\tanh(0.3) \approx 0.1456$。如果错误地直接取整，所有落在 $(-0.5, 0.5)$ 里的数都会被 `round(0.1456)` 压成唯一的值 $0$，整个档位坍缩！而按式(0-19)先加 $h_j = 0.5$ 得 $0.6456$，再取整得 $d_j = 1$，还原 $\tilde{u}_j = 1 - 0.5 = +0.5$，归一化后正好落在 $+1$ 档位。
-
-先平移再取整后，所有奇偶级数 $L_j \ge 2$ 均对称铺满 $L_j$ 个格点；当每维取 $L_j = 2$ 时，式(0-19)给出 $\hat{z}_j \in \{-1, +1\}$，严格退化为**无查表量化（Lookup-Free Quantization, LFQ）**，其 $d_{\mathrm{lfq}}$ 维隐式词表规模为 $V_{\mathrm{LFQ}} = 2^{d_{\mathrm{lfq}}}$，与 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 中的 `fsq_quantize` 及第 3 章式(3-15)完全一致。
-
-FSQ 带来的工程优势非常突出：不需要存储庞大的码本嵌入矩阵，不需要承诺损失和 EMA 调参，而且隐式词表规模呈指数级膨胀。对照练习 `E00-12` 中的两个真实语音 Tokenizer 配置即可验证：
-
-- **S3 Tokenizer 风格配置**：$d_{\mathrm{fsq}} = 8$，每维 $L_j = 3$ 档（$\{-1, 0, +1\}$），隐式词表 $V = 3^8 = 6561$。
-- **NeuCodec 官方配置**：固定 $16\ \mathrm{kHz}$ 输入（$24\ \mathrm{kHz}$ 解码），$d_{\mathrm{fsq}} = 8$、刻度 $[4]^8$，隐式词表 $V = 4^8 = 65{,}536$，$50\ \mathrm{Hz}$ 下码率 $800.0\ \mathrm{bps}$（相对 $16\ \mathrm{kHz}$ 16-bit PCM 压缩 $320\times$），两端极值索引恒为 `neucodec_boundary_ids: [0, 65535]`。注意式(0-19)采用教材直观的大端序基 $\prod_{r=j+1}^d L_r$，而 `neuphonic/neucodec` 底层的 `vector-quantize-pytorch` 采用偶数级预平移与**小端序基** $\sum_{j=1}^d d_j \prod_{r=1}^{j-1} L_r$，跨仓对齐中间 token ID 时须统一端序。
-
-![图91 离散音频量化的两种几何哲学：多级 RVQ 残差逼近与 FSQ 隐式整数格点](../figures/fig91_concept_rvq_fsq_geometry.png)
-
-读图 91 时，左右对照两幅几何示意即可建立清晰的直觉：
-
-1. **左图（a）多级残差向量量化（RVQ）**：背景虚线划出第 1 级显式码本的 Voronoi 边界，蓝色大箭头 $q_1 = e_1$ 先跨大步锁住粗语义，随后绿箭头 $q_2$、红箭头 $q_3$ 在逐级缩小的虚线误差圆内接力逼近红点 $z_e \approx q_1 + q_2 + q_3$，支持变码率截断但须维护 EMA 与死码重启。
-2. **右图（b）有限标量量化（FSQ）**：用 $\operatorname{round}(2\tanh(z_j)) \in \{-2, \dots, 2\}$ 在二维平面铺出规则的 $5 \times 5 = 25$ 个绿色隐式格点，任意连续点经红箭头直接四舍五入吸附到最近格点——零显式码本权重、零 EMA 超参。
-3. **对照底部结论盒看选型分水岭**：需要单帧分层截断与语义-声学拆分（如 Mimi）时选 RVQ；追求高码本利用率与极简训练（如 NeuCodec、S3 风格）时选 FSQ/LFQ。
-
-> **锚点手算 0-3：2D 两级 RVQ 残差衰减与 3D FSQ 混合进制编码（对应 `E00-11` 与 `E00-12`）**
->
-> **第一部分（精确零残差验证，`E00-11`）**：给定两帧二维特征 $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ 与 $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$，初始平均每维能量 $\mathrm{MSE}_0 = (1.44 + 0.64 + 0.81 + 1.21)/4 = 1.025$。第 $1$ 级码本 $\mathcal{C}_1 = \{[1.0, -1.0]^\top, [-1.0, 1.0]^\top\}$，第 $2$ 级码本 $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$。
->
-> - **第 $1$ 级查找**：$\mathbf{z}^{(0)}$ 距 $\mathbf{e}_{1,0}$ 平方距离为 $0.2^2 + 0.2^2 = 0.08$（远小于距 $\mathbf{e}_{1,1}$ 的 $8.08$），故 $k_1^{(0)} = 0$，残差 $\mathbf{r}_1^{(0)} = [0.2, 0.2]^\top$；同理 $\mathbf{z}^{(1)}$ 选中 $k_1^{(1)} = 1$，残差 $\mathbf{r}_1^{(1)} = [0.1, 0.1]^\top$。第 $1$ 级后平均均方误差骤降至 $\mathrm{MSE}_1 = (0.08 + 0.02)/4 = 0.025$。
-> - **第 $2$ 级查找**：$\mathbf{r}_1^{(0)}$ 精确命中 $\mathbf{e}_{2,0}$，$k_2^{(0)} = 0$；$\mathbf{r}_1^{(1)}$ 精确命中 $\mathbf{e}_{2,1}$，$k_2^{(1)} = 1$。两帧索引分别为 $(0, 0)$ 与 $(1, 1)$，末级 $\mathrm{MSE}_2 = 0.0$。
->
-> **第二部分（非零残差 SNR 增幅核对）**：把目标换成 $\mathbf{z} = [1.3, -0.7]^\top$（$\|\mathbf{z}\|_2^2 = 2.18$），第 $2$ 级码本取 $\mathcal{C}_2' = \{[0.25, 0.25]^\top, [-0.25, -0.25]^\top\}$。第 $1$ 级残差 $\mathbf{r}_1 = [0.3, 0.3]^\top$，能量 $0.18$，信噪比 $\mathrm{SNR}_1 = 10\log_{10}(2.18 / 0.18) = 10.83\ \mathrm{dB}$；第 $2$ 级后残差 $\mathbf{r}_2 = [0.05, 0.05]^\top$，能量仅 $0.005$，信噪比跃升至 $\mathrm{SNR}_2 = 10\log_{10}(2.18 / 0.005) = 26.39\ \mathrm{dB}$（仅增 $1$ 比特即获 $+15.56\ \mathrm{dB}$ 增益）。
->
-> **第三部分（3D FSQ 混合进制索引，`E00-12`）**：设 $L = [3, 3, 3]$，半宽全为 $h_j = 1$，总词表 $V = 27$，混合进制步长向量为 $[3 \times 3,\ 3,\ 1] = [9, 3, 1]$。
->
-> - 输入 $[0.0, 0.0, 0.0]^\top$：经 $u_j = \tanh(0) = 0$，先平移 $+1$ 再取整得数码 $(1, 1, 1)$（对应 $\tilde{\mathbf{u}} = [0, 0, 0]^\top$），token 编号 $I = 1 \times 9 + 1 \times 3 + 1 \times 1 = \mathbf{13}$。
-> - 输入 $[5.0, 5.0, 5.0]^\top$：经 $u_j = \tanh(5) \approx 0.9999$，先平移 $+1$ 得 $1.9999$ 再取整得数码 $(2, 2, 2)$（对应 $\tilde{\mathbf{u}} = [1, 1, 1]^\top$），token 编号 $I = 2 \times 9 + 2 \times 3 + 2 \times 1 = \mathbf{26}$。
-
-**失效边界**：当采用高维单层 VQ 且批量特征分布极度偏斜时，若不配置死码重启或改用 FSQ，超过半数码本会在前数千步训练中彻底死去；反过来，FSQ 若将隐式维度 $d_{\mathrm{fsq}}$ 设得过高而下游语言模型词表无法容纳全部 $V_{\mathrm{FSQ}}$ 个组合，则仍需拆分成多流并行输出。
-
-> **关卡 2a 通关提示**：至此，神经音频编解码器与离散 Tokenizer 的全部量化数学（VQ/STE/EMA/RVQ/FSQ/LFQ）已经打通！现在完全可以先翻到[第 3 章（神经音频编解码器、离散 Tokenizer 与流式声码器）](03_neural-codecs-tokenizers.md)把刚学的工具用热；等进入第 4～8 章多流主干、语音识别与流匹配合成前，再回来通关 §0.4～§0.5 关卡 2b。
-
----
-
-<a name="sec-0-4"></a>
-
-## 0.4 关卡 2b（上）：序列对齐与多流自回归因子分解（CTC 与 Delay Pattern）
-
-有了离散符号序列之后，音频语言模型面临两类核心序列建模难题：第一类是**跨长度单调对齐**——声学编码器每秒吐出 $50$ 帧，而对应文本只有 $4$ 个词，我们并不知道每个字精确始于哪一帧、终于哪一帧；第二类是**二维多流展开**——RVQ 每帧同时产出 $Q$ 层码本，如何把这张 $(T, Q)$ 二维网格放进一维自回归主干中兼顾音质与延迟？本节逐一拆解这两套核心数学工具。
-
-<a name="sec-0-4-1"></a>
-
-### 0.4.1 连接主义时序分类（CTC）：空白折叠、前向-后向动态规划与前缀束搜索
-
-在没有逐帧人工切分时间戳的语音识别语料上训练声学模型时，输入序列长度为 $T$ 帧，目标文本序列 $\mathbf{y} = (y_1, \dots, y_U)$ 长度满足 $U \le T$。**连接主义时序分类（Connectionist Temporal Classification, CTC）**在原始字符表 $\mathcal{V}$ 中额外引入一个特殊的**空白符号（blank）** $\varnothing$，扩充词表为 $\mathcal{V}' = \mathcal{V} \cup \{\varnothing\}$。
-
-模型在每个时间步 $t \in \{1, \dots, T\}$ 独立输出 $\mathcal{V}'$ 上的概率分布 $p_{t, k}$。一条长度为 $T$ 的逐帧符号路径 $\boldsymbol{\pi} = (\pi_1, \dots, \pi_T) \in (\mathcal{V}')^T$ 通过**折叠映射（Collapsing Map）** $\mathcal{B}$ 规约为文本标签，规则严格分两步执行：
-
-1. **第一步（合并连续重复符号）**：把路径中紧邻的相同符号压成一个；
-2. **第二步（删除全部空白符 $\varnothing$）**：去掉所有 $\varnothing$，剩下即为最终文本。
-
-为什么要专门设置 $\varnothing$（代码与图表中也常记作 `_`），而不是只做“合并重复”？因为人类语言里存在连续相同的字母或音节（如英文 `"book"` 中的 `"oo"` 或 `"apple"` 中的 `"pp"`）。拿 5 帧路径 `(b, o, _, o, k)` 检验两步顺序的威力：先合并相邻重复时，第 3 帧的空白符 `_` 像一堵防撞墙隔开两个 `"o"`，所以无重复可并；再删除空白符，稳稳得到 **`"book"`**！如果反过来先删空白再合并重复，两个 `"o"` 撞在一起被吞掉一个，就会错成 **`"bok"`**。
-
-- $\mathcal{B}(\mathrm{a}, \mathrm{a}, \varnothing) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing) = \text{``a''}$；
-- $\mathcal{B}(\mathrm{a}, \varnothing, \mathrm{a}) = \mathcal{B}_{\text{del}}(\mathrm{a}, \varnothing, \mathrm{a}) = \text{``aa''}$；
-- $\mathcal{B}(\mathrm{b}, \mathrm{o}, \varnothing, \mathrm{o}, \mathrm{k}) = \text{``book''}$，而缺少空白分隔的 $\mathcal{B}(\mathrm{b}, \mathrm{o}, \mathrm{o}, \mathrm{k}) = \text{``bok''}$。
-
-![图144 CTC 空白符折叠法则与 5 帧格点路径追踪（"book" vs. "bok"）](../figures/fig144_concept_ctc_trellis_collapse.png)
-
-读图 144 时，按三步把 CTC 空白符的真实身份牢牢记住（图中 `_` 即正文里的空白符 $\varnothing$）：
-
-1. **先看左图（a）绿色实线 vs. 红色虚线**：绿色路径在第 $t = 3$ 帧刻意绕道金色节点 `_`，把 $t = 2$ 和 $t = 4$ 的两个 `"o"` 隔开，最终拼出 `"book"`；若偷懒走红色虚线跳过 `_`，就会塌缩成 `"bok"`。
-2. **再看右图（b）上下两框的顺序对照**：对同一条 5 帧路径 `["b","o","_","o","k"]`，绿框按**① 去重 → ② 删空白**守住双写得到 `"book"`；红框若反序**① 先删空白 → ② 再去重**，两个 `"o"` 当场相撞被吞并成 `"bok"`。
-3. **带走底部核心铁律**：CTC 里的空白符 `_` / $\varnothing$ 绝不只是“背景静音”，它更是区分“一个长元音拖尾”与“两个相邻相同字符”的唯一数学边界。
-
-由于多条不同对齐路径都可能折叠成同一目标 $\mathbf{y}$，CTC 定义目标序列的边缘似然为**所有合法路径概率之和**（在给定声学特征 $\mathbf{X}$ 条件下假设各帧条件独立）：
-
-$$\begin{aligned}
-P(\boldsymbol{\pi} \mid \mathbf{X}) &= \prod_{t=1}^{T} p_{t, \pi_t}, \qquad
-P(\mathbf{y} \mid \mathbf{X}) = \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} P(\boldsymbol{\pi} \mid \mathbf{X}),\\
-\mathcal{L}_{\mathrm{CTC}}(\mathbf{X}, \mathbf{y}) &= -\ln P(\mathbf{y} \mid \mathbf{X}).
-\end{aligned}\tag{0-20}$$
-
-直接枚举 $\mathcal{B}^{-1}(\mathbf{y})$ 的路径数随 $T$ 呈指数爆炸，必须改用**前向-后向动态规划（Forward-Backward DP）**在 $O(T U)$ 时间内精确求和。先把目标序列 $\mathbf{y}$ 的首尾与每两个字符之间都插入空白符，构成长度为 $S' = 2U + 1$ 的**扩展标签序列** $\mathbf{y}' = (\varnothing, y_1, \varnothing, y_2, \dots, y_U, \varnothing)$，下标 $s \in \{1, \dots, S'\}$。
-
-定义**前向变量** $\alpha_t(s)$ 为前 $t$ 帧所有前缀路径中、恰好停在扩展状态 $s$ 的概率总和；定义**后向变量** $\beta_t(s)$ 为从状态 $s$ 出发、走完剩余 $t + 1 \dots T$ 帧并合法结束的概率总和（不含 $t$ 时刻自身发射概率 $p_{t, y'_s}$）。仔细检查转移规则：在 $t$ 时刻要到达状态 $s$，上一时刻 $t - 1$ 必然来自以下三种前驱之一：
-
-1. 停留在原状态 $s$（重复发射相同字符或连续空白）；
-2. 前进一步，从 $s - 1$ 转移至 $s$（例如从空白进入字符，或从字符进入空白）；
-3. **跨过空白符跳两步**，从 $s - 2$ 直接跳至 $s$——但此跳转**仅在 $y'_s \ne \varnothing$ 且 $y'_s \ne y'_{s-2}$ 时允许**。若 $y'_s = \varnothing$ 则不可跳过真实字符；若 $y'_s = y'_{s-2}$（叠字母如 `"aa"`），则两字符之间必须至少留一帧 $\varnothing$ 隔开，因此也不允许跳过。
-
-写齐边界初始化、前后向递推以及精确的 logits 梯度：
-
-$$\begin{aligned}
-\alpha_1(1) &= p_{1, \varnothing}, \qquad \alpha_1(2) = p_{1, y_1}, \qquad \alpha_1(s) = 0 \ \ (s > 2),\\
-\alpha_t(s) &= \begin{cases}
-\bigl(\alpha_{t-1}(s) + \alpha_{t-1}(s-1)\bigr)\, p_{t, y'_s}, & \text{if } y'_s = \varnothing \text{ or } y'_s = y'_{s-2}, \\[4pt]
-\bigl(\alpha_{t-1}(s) + \alpha_{t-1}(s-1) + \alpha_{t-1}(s-2)\bigr)\, p_{t, y'_s}, & \text{otherwise},
-\end{cases}\\
-P(\mathbf{y} \mid \mathbf{X}) &= \alpha_T(S') + \alpha_T(S' - 1),\\
-\beta_T(S') &= 1, \qquad \beta_T(S' - 1) = 1, \qquad \beta_T(s) = 0 \ \ (s < S' - 1),\\
-\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t, k}} &= p_{t, k} - \frac{1}{P(\mathbf{y} \mid \mathbf{X})} \sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s).
-\end{aligned}\tag{0-21}$$
-
-对式(0-21)补齐后向递推并给出梯度零跳步推导。与前向镜像对称，从 $t = T - 1$ 倒推回 $t = 1$ 的后向变量递推式为（乘的是**下一帧 $t + 1$** 的发射概率）：
-
-$$\beta_t(s) = \begin{cases}
-\beta_{t+1}(s)\, p_{t+1, y'_s} + \beta_{t+1}(s+1)\, p_{t+1, y'_{s+1}}, & \text{if } y'_s = \varnothing \text{ or } y'_s = y'_{s+2}, \\[4pt]
-\beta_{t+1}(s)\, p_{t+1, y'_s} + \beta_{t+1}(s+1)\, p_{t+1, y'_{s+1}} + \beta_{t+1}(s+2)\, p_{t+1, y'_{s+2}}, & \text{otherwise}.
-\end{cases}$$
-
-由于经过时刻 $t$ 状态 $s$ 的所有合法完整路径总概率恰为 $\alpha_t(s)\,\beta_t(s)$，于是对任意帧 $t$ 恒有总概率守恒 $P(\mathbf{y} \mid \mathbf{X}) = \sum_{s=1}^{S'} \alpha_t(s)\,\beta_t(s)$。其中仅当 $y'_s = k$ 时该项包含因子 $p_{t, k}$ 的一次幂，因此对概率求偏导得 $\frac{\partial P}{\partial p_{t, k}} = \frac{1}{p_{t, k}} \sum_{s: y'_s = k} \alpha_t(s)\,\beta_t(s)$。
-
-调用我们在 §0.1.3 零跳步证明过的 Softmax 雅可比矩阵 $\frac{\partial p_{t, j}}{\partial z_{t, k}} = p_{t, j}(\delta_{j k} - p_{t, k})$，套用链式法则对 $\mathcal{L}_{\mathrm{CTC}} = -\ln P$ 求偏导并把括号里的两项拆开逐项消元：
-
-$$\begin{aligned}
-\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t, k}}
-&= -\frac{1}{P} \sum_{j} \frac{\partial P}{\partial p_{t, j}}\, p_{t, j}(\delta_{j k} - p_{t, k}) \\
-&= -\frac{1}{P}\!\left(\sum_{j} \frac{\partial P}{\partial p_{t, j}} p_{t, j}\delta_{jk} - p_{t, k} \sum_{j} \frac{\partial P}{\partial p_{t, j}} p_{t, j}\right) \\
-&= -\frac{1}{P} \left(\sum_{s:\, y'_s = k} \alpha_t(s)\beta_t(s) - p_{t, k} \sum_{s=1}^{S'} \alpha_t(s)\beta_t(s)\right)
-= p_{t, k} - \frac{1}{P} \sum_{s:\, y'_s = k} \alpha_t(s)\beta_t(s).
-\end{aligned}$$
-
-第二行到第三行利用了两条清晰化简：左项因 $\delta_{jk}$ 只保留 $j = k$，且 $\frac{\partial P}{\partial p_{t,k}} p_{t,k}$ 约去分母后正好等于 $\sum_{s: y'_s=k}\alpha_t(s)\beta_t(s)$；右项把所有字符 $j$ 合并求和正好还原全部状态之和 $\sum_{s=1}^{S'}\alpha_t(s)\beta_t(s) = P$，于是与前置的 $-\frac{1}{P}$ 精确消去留下 $+p_{t,k}$！
-
-这一结果与 §0.1.3 的交叉熵梯度 $p_{t, k} - y_{t, k}$ 形式完全呼应：第二项正是给定整句标签时、第 $t$ 帧处于字符 $k$ 的**后验软对齐概率**。工程实现中，所有乘法与加法均在对数空间借助式(0-6)的 $\operatorname{LSE}$ 完成（如 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 中的 `ctc_forward_logprob`），防止长语音连乘导致浮点下溢为零。
-
-**贪心解码为何会出错与前缀束搜索手算直觉**
-
-推理阶段最省事的做法是**贪心解码**：每帧取 $\hat{\pi}_t = \arg\max_k p_{t, k}$ 后再折叠。但它找的是“单条最大概率路径 $\arg\max_{\boldsymbol{\pi}} P(\boldsymbol{\pi} \mid \mathbf{X})$”，而不是“边缘总概率最大的文本 $\arg\max_{\mathbf{y}} \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} P(\boldsymbol{\pi} \mid \mathbf{X})$”。
-
-举一个极简反例：设两帧模型对词表 $\{\varnothing, \mathrm{a}\}$ 的输出均为 $[0.55, 0.45]$。单条概率最高的路径是 $(\varnothing, \varnothing)$，概率为 $0.55^2 = 0.3025$，贪心解码输出空串。
-
-然而，折叠为 `"a"` 的三条路径 $(\varnothing, \mathrm{a})$、$(\mathrm{a}, \varnothing)$ 与 $(\mathrm{a}, \mathrm{a})$ 概率之和高达 $0.2475 + 0.2475 + 0.2025 = \mathbf{0.6975}$，超过空串的两倍。
-
-**前缀束搜索（Prefix Beam Search）**正是为解决这一失配而设计：在每一步为每个候选文本前缀 $\ell$ 分别维护以空白结尾的概率 $P_{\mathrm{blank}}(\ell, t)$ 与以非空白结尾的概率 $P_{\mathrm{nonblank}}(\ell, t)$。顺着上面 `[0.55, 0.45]` 两帧反例填完下面这张表，就能亲眼看见 `"a"` 如何靠路径合并反超空串：
-
-| 帧步与前缀 $\ell$ | 以空白结尾 $P_{\mathrm{blank}}(\ell, t)$ | 以非空白结尾 $P_{\mathrm{nonblank}}(\ell, t)$ | 合并总概率 $P(\ell, t)$ |
-|---|---|---|---|
-| $t = 1$：空串 `""` | $0.5500$ | $0.0000$ | $0.5500$（暂时领先） |
-| $t = 1$：前缀 `"a"` | $0.0000$ | $0.4500$ | $0.4500$ |
-| $t = 2$：空串 `""` | $0.55 \times 0.55 = 0.3025$ | $0.0000$ | $0.3025$ |
-| $t = 2$：前缀 `"a"` | $0.45 \times 0.55 = 0.2475$ | $(0.55 + 0.45) \times 0.45 = 0.4500$ | **$0.6975$（成功反超！）** |
-
-> **锚点手算 0-4：3 帧 CTC 精确前后向 DP、梯度验算与暴力枚举（对应 `E00-13`，精确等于 `0.8`）**
->
-> 取词表 $\{\varnothing, \mathrm{a}\}$（索引 $0 = \varnothing$、$1 = \mathrm{a}$），目标文本 $\mathbf{y} = (\mathrm{a})$，扩展状态 $\mathbf{y}' = (\varnothing, \mathrm{a}, \varnothing)$（长度 $S' = 3$）。三帧概率矩阵与练习 `E00-13` 完全一致：$P_1 = [0.5, 0.5]$、$P_2 = [0.4, 0.6]$、$P_3 = [0.7, 0.3]$。
->
-> **方法一（穷举全部 $2^3 = 8$ 条路径）**：
->
-> - 折叠为**空串**的路径（$1$ 条）：$(\varnothing, \varnothing, \varnothing) = 0.5 \times 0.4 \times 0.7 = 0.140$；
-> - 折叠为 **`"aa"`** 的路径（$1$ 条，必须剔除）：$(\mathrm{a}, \varnothing, \mathrm{a}) = 0.5 \times 0.4 \times 0.3 = 0.060$；
-> - 折叠为 **`"a"`** 的合法路径（$6$ 条）：$(\mathrm{a}, \varnothing, \varnothing) = 0.140$、$(\varnothing, \mathrm{a}, \varnothing) = 0.210$、$(\varnothing, \varnothing, \mathrm{a}) = 0.060$、$(\mathrm{a}, \mathrm{a}, \varnothing) = 0.210$、$(\varnothing, \mathrm{a}, \mathrm{a}) = 0.090$、$(\mathrm{a}, \mathrm{a}, \mathrm{a}) = 0.090$。
-> - 精确求和：$0.140 + 0.210 + 0.060 + 0.210 + 0.090 + 0.090 = \mathbf{0.800}$（也可由补集直接核验 $1 - 0.140 - 0.060 = \mathbf{0.800}$）。
->
-> **方法二（按式(0-21)逐帧填前向 $\alpha$ 与后向 $\beta$ 全表）**：
->
-> | 时间帧 $t$ | $\alpha_t(1),\ \alpha_t(2),\ \alpha_t(3)$ | $\beta_t(1),\ \beta_t(2),\ \beta_t(3)$ | 逐帧守恒校验 $\sum_{s=1}^3 \alpha_t(s)\beta_t(s)$ |
-> |---|---|---|---|
-> | $t = 1$ | $0.500,\ 0.500,\ 0.000$ | $0.720,\ 0.880,\ 0.280$ | $0.360 + 0.440 + 0 = \mathbf{0.800}$ |
-> | $t = 2$ | $0.200,\ 0.600,\ 0.200$ | $0.300,\ 1.000,\ 0.700$ | $0.060 + 0.600 + 0.140 = \mathbf{0.800}$ |
-> | $t = 3$ | $0.140,\ 0.240,\ 0.560$ | $0.000,\ 1.000,\ 1.000$ | $0 + 0.240 + 0.560 = \mathbf{0.800}$ |
->
-> 核对两条细节：① 终止求和 $P(\mathrm{a} \mid \mathbf{X}) = \alpha_3(2) + \alpha_3(3) = 0.240 + 0.560 = \mathbf{0.800}$，对应损失 $\mathcal{L}_{\mathrm{CTC}} = -\ln 0.8 \approx 0.223144\ \mathrm{nats}$，且 $t = 1, 2, 3$ 每一帧的 $\sum_s \alpha_t(s)\beta_t(s)$ 严格守恒于 `0.800`；② 代入第 $2$ 帧字符 `"a"`（仅 $s = 2$）即可算出精确 logits 梯度：$\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{2, \mathrm{a}}} = p_{2,\mathrm{a}} - \frac{\alpha_2(2)\beta_2(2)}{P} = 0.600 - \frac{0.600 \times 1.000}{0.800} = 0.600 - 0.750 = \mathbf{-0.150}$，负梯度会鼓励网络继续调高第 2 帧发出 `"a"` 的置信度！请特别留意 $s = 3$ 状态对应 $\varnothing$，禁止从 $s = 1$ 跳过 $s = 2$，否则全空路径 $(\varnothing, \varnothing, \varnothing)$ 会混入结果。
-
-**失效边界**：CTC 假设输出与输入之间严格单调对齐且 $U \le T$，同时假设帧间条件独立。因此它天然适用于语音识别，但无法直接处理词序大幅重排的同声传译（需交叉注意力或解码器自回归，第 5 章），也难以单独建模强语言上下文约束。
-
-<a name="sec-0-4-2"></a>
-
-### 0.4.2 多流自回归因子分解与延迟模式（Delay Pattern）
-
-现在转向语音与通用音频的**多码本自回归生成**。先不急着看连乘记号，想象手里有一段只有 $T = 4$ 帧、每帧 $Q = 4$ 级 RVQ 码本的音频——它本质上是一张 $4 \times 4 = 16$ 个整数格子的二维矩阵 $\mathbf{A} = \{a_{t, q}\}_{t=0..3,\, q=1..4}$。怎么把这张二维表格放进原本只会一维从左向右吐 token 的语言模型里？历史上演化出的四种排布，正好是一条“踩中瓶颈 → 逼出新解”的清晰演化链：
-
-1. **展平（Flattened）**：最直觉，把 $4 \times 4$ 按帧排成一列 $a_{0,1}, a_{0,2}, a_{0,3}, a_{0,4}, a_{1,1}, \dots$——依赖全保留，但步数暴涨到 $Q T = 16$ 步，注意力算力膨胀 $Q^2 = 16\times$！
-2. **全并行（Parallel）**：为了把步数压回 $T = 4$ 步，同一帧的 $4$ 个码本一起猜——速度极快，但第 $2$ 层残差根本没看到第 $1$ 层刚抽中了什么，同帧粗细码本打架导致金属杂音。
-3. **延迟模式（Delay Pattern）**：把第 $q$ 层向右错开 $\Delta_q = q - 1$ 格，像合唱团轮唱一样斜着前进——只需 $T + Q - 1 = 7$ 步就让每层都能看见同帧更粗的码本！
-4. **分层时序-深度（RQ / Depth Transformer）**：如果 $12.5\ \mathrm{Hz}$ 下 $Q = 8$，错开 $7$ 步要干等 $560\ \mathrm{ms}$ 首包；于是让大主干只跑 $T = 4$ 步，每步交给一个极小的深度头垂直展开 $Q$ 层，零错位等待！
-
-有了这幅二维网格演进画面，再看四种多流因子分解的统一数学表达（第 4 章将剖析其对应旗舰架构）：
-
-$$\begin{aligned}
-P_{\mathrm{flat}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P\!\left(a_{t, q} \mid \mathbf{a}_{<t, :},\, a_{t, <q}\right),\\
-P_{\mathrm{par}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P\!\left(a_{t, q} \mid \mathbf{a}_{<t, :}\right),\\
-P_{\mathrm{delay}}(\mathbf{A}) &= \prod_{s=0}^{T + Q - 2} \prod_{q=1}^{Q} P\!\left(a_{s - \Delta_q,\, q} \mid \bigl\{a_{s' - \Delta_{q'},\, q'} : s' < s\bigr\}\right), \qquad \Delta_q = q - 1,\\
-P_{\mathrm{RQ}}(\mathbf{A}) &= \prod_{t=0}^{T-1} \prod_{q=1}^{Q} P_{\mathrm{depth}}\!\left(a_{t, q} \mid \mathbf{h}_t(\mathbf{a}_{<t, :}),\, a_{t, <q}\right).
-\end{aligned}\tag{0-22}$$
-
-式(0-22)的四行公式看似相近，工程后果却截然不同，对照下表一眼看清四者的取舍：
-
-| 因子分解范式 | 主干前向步数 | 注意力复杂度 | 帧内粗到细依赖 $a_{t, q} \mid a_{t, <q}$ | 额外流式延迟 | 典型痛点或优势 |
-|---|---|---|---|---|---|
-| **展平（Flattened）** | $Q T$ | $O(Q^2 T^2)$ | 完整保留 | $0$ | 序列拉长 $Q$ 倍，KV 缓存与延迟激增 |
-| **全并行（Parallel）** | $T$ | $O(T^2)$ | **丢失**（同帧假设独立） | $0$ | 速度快，但同帧残差码本冲突导致金属杂音 |
-| **延迟模式（Delay Pattern）** | $T + Q - 1$ | $O\bigl((T+Q)^2\bigr)$ | **完整保留**（借时间错位） | $(Q - 1) / f_r$ | 仅多走 $Q - 1$ 步就恢复帧内粗到细条件链 |
-| **分层时序-深度（RQ / Depth）** | 主干 $T$ + 轻量深度 $Q T$ | 主干 $O(T^2)$ | **完整保留**（靠轻量深度头） | $0$ | 主干短且零额外错位延迟，需独立深度模块 |
-
-重点审视第三行**延迟模式（Delay Pattern）**的完整 $7 \times 4$ 调度网格（对应 MusicGen 与练习 `E00-14`）：这里取 $T = 4$ 帧、$Q = 4$ 层，用 `-1` 表示尚未开始或已结束的填充槽。请沿斜对角线追踪**加粗的第 `0` 帧**：
-
-| 宏观步 $s$ | 码本 $q = 1$（$\Delta = 0$） | 码本 $q = 2$（$\Delta = 1$） | 码本 $q = 3$（$\Delta = 2$） | 码本 $q = 4$（$\Delta = 3$） | 流式状态解读 |
-|---|---|---|---|---|---|
-| $s = 0$ | **`0`** | `-1` | `-1` | `-1` | 仅最粗第 1 级启动 |
-| $s = 1$ | `1` | **`0`** | `-1` | `-1` | 第 2 级已看见 $a_{0,1}$ |
-| $s = 2$ | `2` | `1` | **`0`** | `-1` | 第 3 级已看见 $a_{0,1}, a_{0,2}$ |
-| $s = 3$ | `3` | `2` | `1` | **`0`** | **满流稳态：第 0 帧 4 层齐备，首次可播！** |
-| $s = 4$ | `-1` | `3` | `2` | `1` | 第 1 帧齐备输出 |
-| $s = 5$ | `-1` | `-1` | `3` | `2` | 第 2 帧齐备输出 |
-| $s = 6$ | `-1` | `-1` | `-1` | `3` | 收尾：第 3 帧齐备输出 |
-
-看着这张表，延迟模式的优雅与代价同时一目了然：当主干在步 $s = t + q - 1$ 预测 $a_{t, q}$ 时，同帧更粗码本 $a_{t, 1}, \dots, a_{t, q-1}$ 早已写进历史上下文；而退化到 $Q = 1$ 或 $\Delta_q = 0$ 时，总步数回落到 $T$ 并退化为全并行模式。代价则是必须多等 $Q - 1$ 个步长才能凑齐第 $0$ 帧，即 $\Delta L_{\mathrm{delay}} = (Q - 1) / f_r$。
-
-在 $12.5\ \mathrm{Hz}$（每帧 $80\ \mathrm{ms}$）且 $Q = 8$ 时，如果全部做阶梯延迟会增加 $7 \times 80 = 560\ \mathrm{ms}$ 等待。因此第 4 章和第 9 章的实时全双工模型常把语义-声学延迟压到 $\Delta = 1$，或改用零延迟的 Depth Transformer。
-
-**失效边界**：若在未启用延迟模式也未启用深度 Transformer 的纯并行解码器上，直接增大残差级数 $Q$ 并独立采样各层，同帧多级码本会各自抽中互不兼容的分支，重建语音迅速出现颤抖与高频爆音。
-
----
-
-<a name="sec-0-5"></a>
-
-## 0.5 关卡 2b（下）：连续生成基础（OT-CFM 流匹配、Euler 积分与 CFG）
-
-离散自回归擅长建模语义结构与粗粒度韵律，但要把粗 token、文本音素或提示词还原成高保真连续梅尔谱与波形潜变量（第 3 章声码器、第 6 章流匹配语音合成、第 8 章音乐与音效生成），现代音频系统广泛采用**条件流匹配（Conditional Flow Matching, CFM）**。本节用大一常微分方程和初等期望讲透最优传输流匹配（OT-CFM）、数值积分与无分类器引导，不提前引入任何随机微分方程或关卡 3 扩散理论。
-
-<a name="sec-0-5-1"></a>
-
-### 0.5.1 概率流、连续性方程与最优传输条件流匹配（OT-CFM）
-
-设想我们手头有一团简单的标准高斯噪声粒子 $\mathbf{x}_0 \sim p_0 = \mathcal{N}(\mathbf{0}, \mathbf{I})$，希望把这团粒子在连续**流时间** $\tau \in [0, 1]$（与离散 token 步 $t$ 严格区分）内平滑地搬运到目标声学数据分布 $\mathbf{x}_1 \sim p_1 = p_{\mathrm{data}}$。
-
-如果为空间中的每个位置 $\mathbf{x}$ 和时刻 $\tau$ 指定一个确定性速度向量 $\mathbf{v}_\tau(\mathbf{x})$，粒子就会沿着常微分方程（ODE）轨迹流动。先用**一维水管流量守恒**看懂紧随其后的连续性方程与散度符号 $\nabla_{\mathbf{x}}\cdot$：设水管某小段水密度为 $\rho(x, \tau)$、流速为 $v(x, \tau)$。
-
-只要左边流进的水量比右边流出的多（即空间通量导数 $\frac{\partial(\rho v)}{\partial x} < 0$），这一段的水位就会上涨，满足 $\frac{\partial \rho}{\partial \tau} = -\frac{\partial(\rho v)}{\partial x} > 0$。把一维导数推广到 $D$ 维空间各坐标轴之和，就是散度 $\nabla_{\mathbf{x}} \cdot \mathbf{f} = \sum_{d=1}^D \frac{\partial f_d}{\partial x_d}$，由此写下高维概率守恒方程。
-
-然而，给定复杂语音数据分布 $p_1$ 时，全局边缘速度场 $\mathbf{v}_\tau(\mathbf{x})$ 并没有显式闭式解。**最优传输条件流匹配（OT-CFM）**的核心思路在于：如果我们**先固定一对起点噪声 $\mathbf{x}_0$ 与终点真实样本 $\mathbf{x}_1$**，两点之间最直、最省功的路径就是一条匀速直线。写出概率流 ODE、连续性方程与 OT 直线条件路径：
-
-$$\begin{aligned}
-\frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} &= \mathbf{v}_\tau(\mathbf{x}_\tau), \qquad
-\frac{\partial p_\tau(\mathbf{x})}{\partial \tau} + \nabla_{\mathbf{x}} \cdot \bigl(p_\tau(\mathbf{x})\,\mathbf{v}_\tau(\mathbf{x})\bigr) = 0,\\
-\mathbf{x}_\tau &= (1 - \tau)\,\mathbf{x}_0 + \tau\,\mathbf{x}_1, \qquad
-\mathbf{u}_\tau(\mathbf{x}_\tau \mid \mathbf{x}_0, \mathbf{x}_1) = \frac{\mathrm{d}\mathbf{x}_\tau}{\mathrm{d}\tau} = \mathbf{x}_1 - \mathbf{x}_0.
-\end{aligned}\tag{0-23}$$
-
-检验式(0-23)的两端退化边界：在 $\tau = 0$ 时 $\mathbf{x}_0 = 1\cdot\mathbf{x}_0 + 0\cdot\mathbf{x}_1 = \mathbf{x}_0$（纯噪声）；在 $\tau = 1$ 时 $\mathbf{x}_1 = 0\cdot\mathbf{x}_0 + 1\cdot\mathbf{x}_1 = \mathbf{x}_1$（真实声学样本）；在整个区间 $\tau \in [0, 1]$ 上条件速度恒为常向量 $\mathbf{x}_1 - \mathbf{x}_0$，加速度为零。
-
-初学者这里常卡在一个绝妙的困惑上：**随机配对出来的两条直线明明会在半路交叉，网络在交叉点该学哪条速度？**用一维两粒子玩具例 10 秒顿悟：设路径 A 从 $-1$ 匀速奔向 $+1$（速度 $+2$），路径 B 从 $+1$ 匀速奔向 $-1$（速度 $-2$），两条直线在 $\tau = 0.5$ 时同时撞在 $x = 0$。用均方误差回归两者时，最优网络输出它们的条件平均速度 $\frac{(+2) + (-2)}{2} = \mathbf{0}$！于是推理阶段粒子走到 $x = 0$ 时不会硬穿而过，而是像两股迎面水流一样各自减速折返、平滑避让，把交叉直线自动“捋直”为不相交的合法概率流！
-
-下面再给出严格零跳步的**梯度等价定理证明**。定义理想的边缘流匹配损失 $\mathcal{L}_{\mathrm{FM}}(\theta) = \mathbb{E}_{\tau, \mathbf{x}_\tau}[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \mathbf{v}_\tau(\mathbf{x}_\tau)\|_2^2]$。
-
-同时定义可计算的条件流匹配损失 $\mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \mathbf{u}_\tau\|_2^2]$。
-
-在流匹配构造下，边缘速度正是给定当前点 $\mathbf{x}_\tau = \mathbf{x}$ 时所有穿过该点的条件速度之条件期望，即 $\mathbf{v}_\tau(\mathbf{x}) = \mathbb{E}[\mathbf{u}_\tau \mid \mathbf{x}_\tau = \mathbf{x}]$。将两个二次范数逐项展开：
-
-$$\begin{aligned}
-\mathcal{L}_{\mathrm{FM}}(\theta)
-&= \mathbb{E}_{\tau, \mathbf{x}_\tau}\!\left[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\|_2^2\right]
-- 2\,\mathbb{E}_{\tau, \mathbf{x}_\tau}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{v}_\tau(\mathbf{x}_\tau)\right] + C_1,\\
-\mathcal{L}_{\mathrm{CFM}}(\theta)
-&= \mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}\!\left[\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)\|_2^2\right]
-- 2\,\mathbb{E}_{\tau, \mathbf{x}_0, \mathbf{x}_1}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{u}_\tau\right] + C_2,
-\end{aligned}$$
-
-其中 $C_1 = \mathbb{E}[\|\mathbf{v}_\tau\|_2^2]$ 与 $C_2 = \mathbb{E}[\|\mathbf{u}_\tau\|_2^2]$ 均不依赖网络参数 $\theta$。对 $\mathcal{L}_{\mathrm{CFM}}$ 的交叉项套用**重期望公式**（先按 $\mathbf{x}_\tau$ 分层取条件期望，再对 $\mathbf{x}_\tau$ 取期望）：
-
-$$\begin{aligned}
-\mathbb{E}_{\mathbf{x}_0, \mathbf{x}_1}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{u}_\tau\right]
-&= \mathbb{E}_{\mathbf{x}_\tau}\!\Bigl[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \,\mathbb{E}\!\left[\mathbf{u}_\tau \mid \mathbf{x}_\tau\right]\Bigr]
-= \mathbb{E}_{\mathbf{x}_\tau}\!\left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau)^\top \mathbf{v}_\tau(\mathbf{x}_\tau)\right].
-\end{aligned}$$
-
-两式相减可见 $\mathcal{L}_{\mathrm{CFM}}(\theta) - \mathcal{L}_{\mathrm{FM}}(\theta) = C_2 - C_1$ 是一个与 $\theta$ 无关的常数，因此对参数 $\theta$ 求梯度严格相等：
-
-$$\begin{aligned}
-\nabla_\theta \mathcal{L}_{\mathrm{FM}}(\theta)
-&= \nabla_\theta \mathcal{L}_{\mathrm{CFM}}(\theta)
-= \nabla_\theta\, \mathbb{E}_{\tau \sim \mathcal{U}(0,1),\,\mathbf{x}_0 \sim p_0,\,\mathbf{x}_1 \sim p_1}\!\Bigl[\bigl\|\mathbf{v}_\theta\bigl((1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1,\ \tau\bigr) - (\mathbf{x}_1 - \mathbf{x}_0)\bigr\|_2^2\Bigr].
-\end{aligned}\tag{0-24}$$
-
-这一证明解释了为什么 OT-CFM 训练代码简洁到只有三行：随机采 $\tau \in [0, 1]$，线性插值出 $\mathbf{x}_\tau$，用均方误差拟合目标向量 $\mathbf{x}_1 - \mathbf{x}_0$ 即可。
-
-<a name="sec-0-5-2"></a>
-
-### 0.5.2 Euler 与中点（Midpoint）ODE 积分器与无分类器引导（CFG）
-
-推理生成时，我们先采一个初始高斯噪声 $\mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，再把区间 $[0, 1]$ 均分为 $N$ 步（步长 $\Delta\tau = 1 / N$），用常微分方程数值积分器把 $\mathbf{x}_0$ 推进到 $\mathbf{x}_1$。音频流匹配最常用的两类显式求解器是**前向欧拉法（Euler）**与**中点法（Midpoint / RK2）**：
-
-$$\begin{aligned}
-\text{Euler:}\quad \mathbf{x}_{\tau + \Delta\tau} &= \mathbf{x}_\tau + \Delta\tau\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau),\\
-\text{Midpoint:}\quad \mathbf{x}_{\tau + \Delta\tau / 2} &= \mathbf{x}_\tau + \frac{\Delta\tau}{2}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau), \qquad
-\mathbf{x}_{\tau + \Delta\tau} = \mathbf{x}_\tau + \Delta\tau\,\mathbf{v}_\theta\!\left(\mathbf{x}_{\tau + \Delta\tau / 2},\ \tau + \frac{\Delta\tau}{2}\right).
-\end{aligned}\tag{0-25}$$
-
-按泰勒展开评估精度与计算开销：Euler 法每步仅需 $1$ 次网络前向评估（$1\ \mathrm{NFE}$），全局截断误差为 $O(\Delta\tau)$；若轨迹是精确常速直线（二阶导数为零），Euler 法即使只走 $N = 1$ 步也是严格精确的。Midpoint 法先试探半步并在中点重新测速，全局截断误差降至 $O(\Delta\tau^2)$，能显著抑制弯曲边缘流的拐弯漂移，代价是每步消耗 $2\ \mathrm{NFE}$。
-
-拿一条**极简弯曲轨道** $x(\tau) = \tau^2$（速度 $v(\tau) = 2\tau$，从 $x(0)=0$ 到真值 $x(1)=\mathbf{1.00}$）手算对比 $N = 2$ 步（$\Delta\tau = 0.5$）Euler 与 Midpoint，优劣立刻见分晓：
-
-- **2 步 Euler**：第 1 步用起点速度 $v(0) = 0$ 推进得 $x_{0.5} = 0 + 0.5 \times 0 = 0$；第 2 步用 $v(0.5) = 1.0$ 得 $x_1 = 0 + 0.5 \times 1.0 = \mathbf{0.50}$，误差高达 **$0.50$**！
-- **2 步 Midpoint**：第 1 步在中点 $\tau = 0.25$ 测速 $v(0.25) = 0.5$，推进 $x_{0.5} = 0 + 0.5 \times 0.5 = 0.25$；第 2 步在中点 $\tau = 0.75$ 测速 $v(0.75) = 1.5$，推进 $x_1 = 0.25 + 0.5 \times 1.5 = \mathbf{1.00}$，**精确命中真值（零误差）**！
-
-在语音合成或文本生成音效任务中，我们希望生成的梅尔谱紧紧贴合输入文本、音色参考或提示词条件 $\mathbf{c}$。如果仅按普通条件速度 $\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})$ 积分，生成结果往往偏柔和模糊。
-
-训练时只需以一定概率（如 $10\%$）把条件 $\mathbf{c}$ 替换为空条件 $\varnothing$，让同一网络同时学会条件速度 $\mathbf{v}_c = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})$ 与无条件速度 $\mathbf{v}_u = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)$。推理时施加**无分类器引导（CFG）**，设引导权重为 $w_{\mathrm{cfg}}$：
-
-$$\begin{aligned}
-\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c})
-&= (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)
-+ w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) \\
-&= \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)
-+ w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr).
-\end{aligned}\tag{0-26}$$
-
-逐一核对式(0-26)的退化边界与跨仓库符号换算：
-
-- **退化点 $w_{\mathrm{cfg}} = 0$**：条件项消去，退化为纯无条件生成 $\tilde{\mathbf{v}}_\theta = \mathbf{v}_u$；
-- **退化点 $w_{\mathrm{cfg}} = 1$**：无条件项精确抵消，退化为标准无引导条件生成 $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c$（练习 `E00-15`）；
-- **外推引导 $w_{\mathrm{cfg}} > 1$**：沿着条件差异方向 $(\mathbf{v}_c - \mathbf{v}_u)$ 放大推力，使生成结果更贴近条件 $\mathbf{c}$；
-- **跨代码库符号警示**：部分开源实现采用等价写法 $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c + \alpha_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u)$，两套参数满足线性换算 $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$。例如本书 $w_{\mathrm{cfg}} = 3.0$ 对应另一套记法中的 $\alpha_{\mathrm{cfg}} = 2.0$，移植超参前应先核对定义。
-
-把 §0.5.1 的直线传输与本节的 CFG 向量外推合在一张图里看（图 92）：
-
-![图92 最优传输条件流匹配（OT-CFM）直线路径与弯曲扩散路径对比及 CFG 引导几何](../figures/fig92_concept_otcfm_vs_diffusion.png)
-
-读图 92 时，按三步把左图轨迹与右图向量合成合二为一：
-
-1. **左图（a）对比绿实线与红棕虚线**：从先验高斯噪声 $x_0 = (-2, 1)$ 出发奔向条件目标分布 $x_1 = (3, 4)$，传统弯曲扩散路径（图中标为 VP-SDE，即传统方差保持随机扩散，须绕弯需 $20\text{–}50$ 步求解）反复拐弯；而 OT-CFM 构造恒速直线 $u_\tau = x_1 - x_0 = (5, 3)$，只需 $2\text{–}10$ 步即可稳稳抵达。
-2. **右图（b）看三支速度箭头的几何外推**：从无条件箭头 $\mathbf{v}_{\mathrm{uncond}}$ 指向条件箭头 $\mathbf{v}_{\mathrm{cond}}$ 的虚线方向就是“文本+音色条件差” $\mathbf{v}_c - \mathbf{v}_u$；当 $w > 1$ 时，CFG 沿着这条虚线继续向外拉长到红棕色箭头 $\mathbf{v}_{\mathrm{cfg}}$。
-3. **盯住底部过冲提醒**：拉得越远虽然条件越贴合，但 $w$ 过大就会把样本冲出有效声学流形，引发梅尔谱过饱和失真——下面锚点手算 0-5 会亲手算出这个过冲量。
-
-<a name="sec-0-5-3"></a>
-
-### 0.5.3 锚点手算 0-5（OT-CFM 1D 高斯传输、Euler 精确性与 CFG 过冲）
-
-进入锚点手算 0-5 第二部分前，先用四步初等代数零跳步推出**一维高斯单调最优传输的精确边缘速度场**（把 $\mathcal{N}(0, 1)$ 搬运到 $\mathcal{N}(\mu, \sigma_1^2)$）：
-
-1. 保序线性映射 $x_1 = \mu + \sigma_1 x_0$ 恰好把标准正态 $x_0 \sim \mathcal{N}(0, 1)$ 精确映为 $\mathcal{N}(\mu, \sigma_1^2)$；
-2. 代入直线插值路径：$x_\tau = (1 - \tau) x_0 + \tau(\mu + \sigma_1 x_0) = \tau\mu + \bigl(1 - (1 - \sigma_1)\tau\bigr) x_0$；
-3. 从当前位置反解唯一对应的起点噪声：$x_0 = \dfrac{x_\tau - \tau\mu}{1 - (1 - \sigma_1)\tau}$；
-4. 代入匀速条件速度 $u = x_1 - x_0 = \mu - (1 - \sigma_1) x_0$，便得到精确边缘速度场：
-
-$$v(x, \tau; \mu) = \mu - \frac{1 - \sigma_1}{1 - (1 - \sigma_1)\tau}(x - \tau\mu).$$
-
-> **锚点手算 0-5：OT-CFM 直线积分精确性与 CFG 过冲现象（对应 `E00-15`）**
->
-> **第一部分（常速条件路径与 CFG 边界核验，`E00-15`）**：取一维起点 $x_0 = -1.0$、终点 $x_1 = 3.0$，常条件速度 $u = x_1 - x_0 = 4.0$。按 $N = 4$ 步 Euler 法（$\Delta\tau = 0.25$）推进，每步增量 $\Delta\tau \cdot u = 0.25 \times 4.0 = 1.0$，轨线依次经过 $-1.0 \to 0.0 \to 1.0 \to 2.0 \to \mathbf{3.0}$，终点精确命中目标，误差为零。再取单步速度 $v_c = 2.0$、$v_u = 0.5$ 代入式(0-26)：$w_{\mathrm{cfg}} = 1.0$ 时 $\tilde{v} = 0.5 + 1.0 \times (2.0 - 0.5) = \mathbf{2.0}$（严格还原 $v_c$）；$w_{\mathrm{cfg}} = 3.0$ 时 $\tilde{v} = 0.5 + 3.0 \times 1.5 = \mathbf{5.0}$。
->
-> **第二部分（一维高斯边缘 OT 传输与 CFG 过冲推导）**：取 $\sigma_1 = 0.5$、无条件中心 $\mu_u = 0.0$、条件中心 $\mu_c = 2.0$，代入上面刚推出的解析边缘 OT 速度场 $v(x, \tau; \mu) = \mu - \frac{0.5}{1 - 0.5\tau}(x - \tau \mu)$。从 $x_0 = -1.0$ 出发，取 $N = 2$ 步 Euler（$\Delta\tau = 0.5$）：
->
-> - **无引导（$w_{\mathrm{cfg}} = 1.0$）**：第 $1$ 步（$\tau = 0.0$）算得 $v_c = 2.0 - 0.5(-1.0) = 2.5000$，$x_{0.5} = -1.0 + 0.5 \times 2.5000 = \mathbf{0.2500}$；第 $2$ 步（$\tau = 0.5$）算得 $v_c = 2.0 - \frac{0.5}{0.75}(0.25 - 1.0) = 2.0 - (-0.5) = 2.5000$（恒速直线），$x_1 = 0.25 + 0.5 \times 2.5000 = \mathbf{1.5000}$。对比解析最优传输终点 $\mu_c + \sigma_1 x_0 = 2.0 + 0.5(-1.0) = 1.5000$，**离散误差严格为零**。
->
-> - **强引导（$w_{\mathrm{cfg}} = 2.0$）**：第 $1$ 步（$\tau = 0.0$）算得 $v_u = 0 - 0.5(-1.0) = 0.5000$、$v_c = 2.5000$，外推速度 $\tilde{v} = 0.5 + 2.0(2.5 - 0.5) = 4.5000$，$x_{0.5} = -1.0 + 0.5 \times 4.5000 = \mathbf{1.2500}$；第 $2$ 步（$\tau = 0.5$）算得 $v_u = 0 - \frac{0.5}{0.75}(1.25) = -0.8333$、$v_c = 2.0 - \frac{0.5}{0.75}(1.25 - 1.0) = 1.8333$，外推速度 $\tilde{v} = -0.8333 + 2.0(1.8333 + 0.8333) = 4.5000$，$x_1 = 1.25 + 0.5 \times 4.5000 = \mathbf{3.5000}$。
-
-对比两个终点数值极具启发性：$w_{\mathrm{cfg}} = 1.0$ 精准落在目标分布 $\mathcal{N}(2.0, 0.5^2)$ 的 $1\sigma$ 区间内（$1.50$），而 $w_{\mathrm{cfg}} = 2.0$ 把样本猛推到了 $3.50$（偏离目标均值足足 $+3\sigma_1$）。在声学梅尔谱生成中，这种越界过冲会令高频能量过饱和，经神经声码器还原后立刻表现为尖锐的金属振铃与过曝嘶声。
-
-![图5 6 帧 CTC 尖峰后验全路径求和与 OT-CFM 直线流及弯曲轨道步长误差对比](../figures/fig05_ch00_ctc_otcfm_toy.png)
-
-读图 5 时，按三步把关卡 2b 上下两半的定量仿真看清：
-
-1. **左图（a）6 帧 CTC 尖峰后验与全路径求和**：纵轴为词表符号 `ε (blank / ∅)`、`a`、`b`，横轴为 6 帧序列 $t = 0 \dots 5$（目标 `y = [a, b]`）。沿着红色虚线逐帧选最大概率，只能拿到单条贪心路径 $P_{\mathrm{greedy}} = 0.72\times 0.81\times 0.65\times 0.78\times 0.82\times 0.74 \approx \mathbf{0.179}$；而经式(0-21)前向动态规划汇总全部合法对齐路径后，真实边缘概率跃升至 $P_{\mathrm{exact}} = \mathbf{0.598}$（超过贪心单路径 $3.3\times$）！
-2. **右图（b）直线 OT-CFM vs. 弯曲轨道的 Euler 步长误差**：从 $x(0) = -1.2$ 奔向目标 $x(1) = 2.0$，绿色/橙色直线 OT-CFM 无论取 $1$ 步、$2$ 步还是 $4$ 步 Euler，终点都精准钉在 **`2.00`**；而深灰点划线代表的弯曲扩散轨道一旦只走 $2$ 步 Euler（紫色虚线），就会因斜率拐弯滞后产生 **`+1.49`** 截断漂移、直接冲偏到 **`3.49`**！
-3. **再看右图底部蓝框的 CFG 外推算例**：给定 $v_u = 0.8,\ v_c = 3.2$，取 $w = 2.0$ 得 $v_{\mathrm{cfg}} = 0.8 + 2.0(3.2 - 0.8) = 5.6$，呼应上方锚点手算 0-5——高引导强度能推开条件差异，但也必须防备冲出声学支撑集。
-
-**失效边界**：CFG 每步须同时评估条件与无条件两路前向网络（推理计算量翻倍），且当引导强度 $w_{\mathrm{cfg}}$ 过大时，轨迹会被推离训练数据流形导致梅尔谱能量截顶与音色机械化；实践中通常把音频流匹配的 $w_{\mathrm{cfg}}$ 约束在 $1.5\text{–}3.0$ 之间，或在蒸馏阶段将 CFG 融合进单次前向网络（第 12 章）。
-
----
-
-<a name="sec-0-6"></a>
-
-## 0.6 全书数学检索表与 16 道零 GPU 基础练习（E00-01 ～ E00-16）
-
-恭喜通过第 0 章的全部四道基础关卡。在进入第 1 章之前，本节提供一张跨章公式检索表供随时回查，随后逐题展开与本仓库零 GPU 脚本一一对应的 16 道基础练习。
-
-<a name="sec-0-6-1"></a>
-
-### 0.6.1 全书核心公式与章节依赖检索表
-
-下表将本章 26 组编号公式映射到全书主干与扩展章节；需要高阶工具时，请按最末行指引直达附录 C（`21_appendix-advanced-math.md`）。
-
-| 所属关卡 | 本章公式编号 | 核心数学工具 | 直接调用的后续章节 |
-|---|---|---|---|
-| **关卡 1A** | `(0-1)` ～ `(0-4)` | 奈奎斯特混叠、PCM SQNR、码率算术、分贝与均值陷阱 | 第 1、2、3、10、13 章 |
-| **关卡 1A** | `(0-5)` ～ `(0-7)` | 点积与余弦、数值稳定 Softmax、交叉熵、KL 与困惑度 | 第 1、5、6、7、11、13 章 |
-| **关卡 1B** | `(0-8)` ～ `(0-10)` | DFT/Parseval、STFT/Hann COLA、HTK/Slaney 梅尔谱 | 第 2、3、5、6、14 章 |
-| **关卡 1B** | `(0-11)` | 一维步长/扩张/因果卷积与感受野递推（wav2vec 2.0、Mimi） | 第 2、3、9、12 章 |
-| **关卡 1B** | `(0-12)` ～ `(0-15)` | 自注意力/交叉注意力、GQA、KV 显存、1D RoPE 与 3D TMRoPE | 第 2、4、5、7、9、12、17 章 |
-| **关卡 2a** | `(0-16)` ～ `(0-19)` | VQ-VAE、STE、EMA 死码重启、RVQ 能量收敛与 FSQ/LFQ | 第 3、4、6、8、15 章 |
-| **关卡 2b** | `(0-20)` ～ `(0-22)` | CTC 折叠与前后向 DP、多流自回归、Delay Pattern 与 RQ 分解 | 第 4、5、6、9 章 |
-| **关卡 2b** | `(0-23)` ～ `(0-26)` | 连续性方程、OT-CFM 梯度等价、Euler/Midpoint 与 CFG | 第 3、6、8、12、15 章 |
-| **关卡 3（按需）** | 附录 C（`21_appendix-advanced-math.md`） | 音频 RL（DPO/GRPO/GSPO/DiffRO）、离散扩散、InfoNCE/FAD、FOA 空间声学、排队延迟与海森量化 | 第 11～18 章（首遍无需预先推导） |
-
-除本章四道主线关卡外，若干局部专有工具将在首次登场的章节中以自包含微桥接框直接给出，无需提前跨章查阅：如[第 2 章 §2.3](02_acoustic-frontends-ssl.md#sec-2-3) 的 InfoNCE 与 Gumbel-Softmax、[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1) 与[第 6 章](06_tts-speech-generation.md)的对抗判别器与音频 DiT、[第 4 章 §4.4](04_multistream-omni-architectures.md#sec-4-4) 的稀疏 MoE 与 Gated DeltaNet，以及[第 10 章 §10.4](10_voice-agent-engineering.md#sec-10-4) 衔接[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1) 的 HBM 显存带宽 Roofline 直觉。
-
-<a name="sec-0-6-2"></a>
-
-### 0.6.2 本章练习（E00-01 ～ E00-16）
-
-本节保留 `E00-01` ～ `E00-16` 全部 16 道零 GPU 可复算练习的原有编号与锚点，并按学习坡度整理为 **4 阶（T1–T4）渐进导览表**。每道题的思路提示与参考答案默认折叠防剧透，建议先动笔手算再展开核对：
-
-| 阶梯 | 推荐题号 | 难度与训练目标 | 覆盖核心主题 |
-|---|---|---|---|
-| **T1 · 概念热身与量纲直觉** | `E00-01`、`E00-02`、`E00-03`、`E00-05` | 夯实关卡 1A 标尺与矩阵形状直觉 | PCM SQNR 与分贝、稳定 Softmax/PPL、KL 非对称性、对数梅尔维数与帧率 |
-| **T2 · 经典信号与主干手算** | `E00-04`、`E00-06`、`E00-07`、`E00-08`、`E00-09` | 完整推演关卡 1B 时频与注意力算术 | Hann STFT WOLA/NOLA 重建、wav2vec 2.0 与 Mimi 感受野、因果掩码、GQA 与 KV 显存 |
-| **T3 · 量化、对齐与生成核心** | `E00-11`、`E00-12`、`E00-13`、`E00-14`、`E00-15` | 贯通关卡 2a/2b 离散与连续双引擎 | 两级 RVQ 误差衰减、FSQ 混合进制、CTC 前向 DP、Delay 网格、OT-CFM Euler 与 CFG |
-| **T4 · 跨模块综合与前沿桥接** | `E00-10`、`E00-16` | 打通全模态时钟与端到端闭环预算 | 1D RoPE 不变性与 3D TMRoPE 音画时钟、前端→延迟网格→因果 KV 端到端串联 |
-
-> **适用范围与复现提示**：全部 16 道练习均由纯 NumPy 数学核 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 与练习入口 [`chapter00_exercises.py`](../codes/chapters/ch00/chapter00_exercises.py) 确定性复算，通用试听与环境口径见[15 分钟入门前哨](00a_quickstart.md)。在仓库根目录运行下方命令即可在半秒内无 GPU 逐题核验：
+以下 8 道零 GPU 练习覆盖关卡 1A 与 1B 的全部计算主干，且**严格采用与正文锚点手算不同的全新工程参数**以检验真实迁移能力。在仓库根目录运行：
 
 ```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --list
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --exercise E00-06 --trace
 ```
 
 <a id="e00-01"></a>
 
-#### E00-01：PCM 量化位深每增 1 比特，信噪比和分贝换算为何不同？
+#### E00-01：宽动态语音下 12-bit 与 24-bit PCM 的有效信噪比及功率/幅值分贝换算
 
-依据式(0-2)与式(0-4)，分别计算 $8$-bit 与 $16$-bit 均匀线性 PCM 在满量程正弦波激励下的理论量化信噪比（SQNR，单位 $\mathrm{dB}$），再计算 $2\times$ 功率比与 $2\times$ 同阻抗幅值比各自对应的分贝数，说明为何两者的系数差一倍。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-先套满量程正弦标尺 $6.0206\,B_{\mathrm{bit}} + 1.7609$，再回到分贝定义 $10\log_{10}(P_2 / P_1)$。常见误区是把“幅值翻倍”误代成 $10\log_{10}(2) \approx 3.01\ \mathrm{dB}$，忽略了同阻抗下功率与幅值平方成正比（幅值 $2\times \implies$ 功率 $4\times$）。
-
-</details>
+1. **输入与目标**：设某段带轻声停顿的真实语音峰均比为 $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$。求 `12-bit` 与 `24-bit` 均匀 PCM 在满幅正弦标尺下的理论 SQNR 及该语音下的有效 SQNR，并对比功率放大 $4\times$ 与幅值放大 $4\times$ 的分贝增益。
+2. **独立心算提示**：满幅正弦套式(0-2)，真实语音用 $6.0206 B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$；功率用 $10\log_{10}$，幅值用 $20\log_{10}$。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-将 $B_{\mathrm{bit}} = 8$ 与 $16$ 代入满量程公式 $\mathrm{SQNR}_{\mathrm{dB}} = 6.0206\,B_{\mathrm{bit}} + 1.7609$，得 $8$-bit 量化信噪比约 $\mathbf{49.9257\ \mathrm{dB}}$，$16$-bit 约 $\mathbf{98.0905\ \mathrm{dB}}$；位深每增 $1\ \mathrm{bit}$ 固定提升 $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$，$8\ \mathrm{bit}$ 差值恰好贡献 $+48.1648\ \mathrm{dB}$。
-
-分贝定义始终以功率比为基准：功率翻倍对应 $10\log_{10} 2 \approx \mathbf{3.0103\ \mathrm{dB}}$；在同阻抗下功率与幅值平方成正比，幅值翻倍即功率变为 $4$ 倍，对应 $20\log_{10} 2 \approx \mathbf{6.0206\ \mathrm{dB}}$。物理边界上，上述 SQNR 公式仅在信号满幅且量化误差近似均匀白噪声时成立；若输入语音长期低于满量程 $20\ \mathrm{dB}$，有效信噪比也会等量下降 $20\ \mathrm{dB}$。
+1. **满幅正弦与真实语音 SQNR**：`12-bit` 满幅正弦为 $6.0206\times 12 + 1.7609 = \mathbf{74.0081\ \mathrm{dB}}$，扣除高于正弦 $8.9897\ \mathrm{dB}$ 的峰均比后有效 SQNR 为 **$65.0184\ \mathrm{dB}$**；`24-bit` 满幅正弦为 **$146.2553\ \mathrm{dB}$**，有效 SQNR 为 **$137.2656\ \mathrm{dB}$**（精确相差 $12 \times 6.0206 = \mathbf{72.2472\ \mathrm{dB}}$）。
+2. **功率 vs. 幅值分贝**：功率 $4\times$ 对应 $10\log_{10} 4 = \mathbf{+6.0206\ \mathrm{dB}}$；幅值 $4\times$（功率 $16\times$）对应 $20\log_{10} 4 = \mathbf{+12.0412\ \mathrm{dB}}$。
 
 </details>
 
 <a id="e00-02"></a>
 
-#### E00-02：数值稳定 Softmax 为何满足平移不变性？
+#### E00-02：高温蒸馏 vs. 常温下的稳定 Softmax、`fp16` 防溢出平移与交叉熵重算
 
-给定三类 logits 向量 $\mathbf{z} = [2.0, 1.0, 0.0]^\top$ 且真实类别为索引 $0$，按式(0-6)与式(0-7)手算标准温度（$T_{\mathrm{temp}} = 1.0$）下 Softmax 的首项概率 $p_0$、交叉熵损失 $\mathcal{L}_{\mathrm{CE}}$（单位 $\mathrm{nats}$）与困惑度 $\mathrm{PPL}$；再将 $\mathbf{z}$ 整体平移 $+1000.0$，检验减最大值稳定化后的最大绝对误差。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-第一步先减去最大值 $z_{\max} = 2.0$，把最大指数压到 $e^0 = 1$ 再求和。容易忽略的一点是：因为目标项恰为最大值（平移后为 $0$），交叉熵 $-\ln(1/Z) = \ln Z$，于是困惑度 $\mathrm{PPL} = e^{\ln Z}$ 恰好等于平移后的分母配分和 $Z$。
-
-</details>
+1. **输入与目标**：区别于锚点手算 0-1，设大边距三分类 logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$，真实类别 $y = 0$。分别在常温 $T_{\mathrm{temp}} = 1.0$ 与知识蒸馏高温 $T_{\mathrm{temp}} = 2.0$ 下求预测概率 $\mathbf{p}$、交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 与困惑度 $\mathrm{PPL}$，并验证整体平移 $+80.0$（直接取指数在 `float16` 下必溢出）后最大绝对误差为 `0.0`。
+2. **独立心算提示**：先减最大值 $m = 4.0$ 得 $[0, -3, -4]^\top$，再除以 $T_{\mathrm{temp}}$ 求指数归一化。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-减去最大值 $m = 2.0$ 后平移向量为 $[0.0, -1.0, -2.0]^\top$，配分和 $Z = 1 + e^{-1} + e^{-2} \approx 1.503215$。由此求得首项概率 $p_0 = 1 / Z \approx \mathbf{0.665241}$（其余两项为 $0.244728$ 与 $0.090031$），交叉熵 $\mathcal{L}_{\mathrm{CE}} = \ln Z \approx \mathbf{0.407606\ \mathrm{nats}}$，困惑度 $\mathrm{PPL} = Z \approx \mathbf{1.503215}$。
-
-对每个分量统一加常数 $c = 1000.0$ 后，最大值同步变为 $m + c$，差值 $(z_k + c) - (m + c) = z_k - m$ 逐位不变，故平移前后概率分布的最大绝对误差严格为 $\mathbf{0.0}$。若不做最大值平移，直接计算 $e^{1002}$ 在 IEEE 754 双精度下会立即上溢为 `inf`，导致 `inf / inf = NaN`。
+1. **常温 $T_{\mathrm{temp}} = 1.0$**：平移缩放向量 $[0, -3, -4]^\top$，$Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$，概率 $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$，$\mathrm{PPL} = \mathbf{1.068103}$。
+2. **高温 $T_{\mathrm{temp}} = 2.0$**：平移缩放向量 $[0, -1.5, -2.0]^\top$，$Z_2 = 1 + e^{-1.5} + e^{-2} \approx 1.358465$，概率软化为 $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$，$-\ln p_{2,0} = \mathbf{0.306356\ \mathrm{nats}}$；加 $+80.0$ 后 `stable_softmax` 平移误差严格为 **`0.0`**。
 
 </details>
 
 <a id="e00-03"></a>
 
-#### E00-03：为什么 KL 散度交换方向后会得到不同数值？
+#### E00-03：尖锐分布下前向与反向 KL 散度的不对称性量化
 
-取两个离散二元概率分布 $p = [0.8, 0.2]^\top$ 与 $q = [0.5, 0.5]^\top$，依据式(0-7)分别计算前向散度 $D_{\mathrm{KL}}(p \| q)$ 与反向散度 $D_{\mathrm{KL}}(q \| p)$（单位 $\mathrm{nats}$），并说明两者差异在语音模型蒸馏与强化学习正则中的工程含义。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-牢记“谁在竖线左边，谁当求和权重且放在对数分子上”：$D_{\mathrm{KL}}(p \| q)$ 以 $p$ 加权，惩罚 $p > 0$ 而 $q$ 很小的区域；$D_{\mathrm{KL}}(q \| p)$ 以 $q$ 加权，惩罚 $q > 0$ 而 $p$ 很小的区域。常见误区是把 KL 散度当成对称欧氏距离。
-
-</details>
+1. **输入与目标**：设高置信真实分布 $\mathbf{p} = [0.90, 0.10]^\top$ 与平坦近似分布 $\mathbf{q} = [0.50, 0.50]^\top$，分别计算前向散度 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 与反向散度 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$（单位 $\mathrm{nats}$）。
+2. **独立心算提示**：按式(0-6) 逐项累加 $p_i\ln(p_i/q_i)$，注意对调 $\mathbf{p}, \mathbf{q}$ 后权重与对数比同步翻转。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-按离散 KL 定义逐项代入，前向散度以 $p$ 为权重：
-
-$$
-D_{\mathrm{KL}}(p \| q) = 0.8\ln\!\left(\frac{0.8}{0.5}\right) + 0.2\ln\!\left(\frac{0.2}{0.5}\right) = 0.8\ln 1.6 + 0.2\ln 0.4 \approx \mathbf{0.192745\ \mathrm{nats}}.
-$$
-
-反向散度改以 $q$ 为权重：
-
-$$
-D_{\mathrm{KL}}(q \| p) = 0.5\ln\!\left(\frac{0.5}{0.8}\right) + 0.5\ln\!\left(\frac{0.5}{0.2}\right) = 0.5\ln(0.625 \times 2.5) \approx \mathbf{0.223144\ \mathrm{nats}}.
-$$
-
-两者相差 $0.030399\ \mathrm{nats}$，清晰验证 KL 散度不满足对称性，并非严格数学距离。工程上，最小化前向 KL 倾向于“覆盖所有高概率模态”而避免漏失真分布支撑，最小化反向 KL 则倾向于“锁定单一主峰”，在知识蒸馏与音频 RL 策略约束中须按任务目标明确指定方向。
+1. **前向 KL**：$D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(1.8) + 0.1\ln(0.2) \approx 0.529008 - 0.160944 = \mathbf{0.368064\ \mathrm{nats}}$。
+2. **反向 KL**：$D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = 0.5\ln(5/9) + 0.5\ln(5.0) = 0.5\ln(25/9) \approx \mathbf{0.510826\ \mathrm{nats}} \ne 0.368064\ \mathrm{nats}$，反向 KL 因重罚 $\mathbf{q}$ 在低概率尾部的质量残留而明显更大。
 
 </details>
 
 <a id="e00-04"></a>
 
-#### E00-04：Hann 窗 STFT 与逆 STFT 如何实现双精度完美重建？
+#### E00-04：周期 Hann 窗 WOLA 在 60% 重叠（NOLA）与零重叠破裂下的重建对比
 
-在采样率 $f_s = 16\ \mathrm{kHz}$ 下生成长度 $N = 1680 = 400 + 8 \times 160$ 采样点的双频测试信号 $x[n] = \sin(2\pi \cdot 440\,n / f_s) + 0.5\cos(2\pi \cdot 1000\,n / f_s)$。采用周期 Hann 窗、窗长 $N_{\mathrm{fft}} = 400$（$25\ \mathrm{ms}$）与帧移 $H = 160$（$10\ \mathrm{ms}$）执行单边实数 STFT，再按式(0-9)的加权叠加法（WOLA）还原，求复数谱矩阵形状及内部稳态区间 $[400, 1280)$ 内的最大绝对重建误差。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-实数单边谱频点数是 $N_{\mathrm{fft}}/2 + 1$（包含直流与奈奎斯特两个端点）；无补零帧数是 $1 + (N - N_{\mathrm{win}})/H$。$H = 160$（$60\%$ 重叠）虽非平方窗常数 COLA（$75\%$ 重叠才有 $W_2 \equiv 1.50$），但严格满足 **NOLA 条件** $W_2[n] = \sum_\ell w^2[n - \ell H] > 0$，经分母逐点除以 $W_2[n]$ 即可实现机器零重建。
-
-</details>
+1. **输入与目标**：对 $16\ \mathrm{kHz}$ 下 $1{,}680$ 点双频测试信号（$N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$），对比标准 `hop_length = 160`（$60\%$ 重叠）与零重叠 `hop_length = 400` 下的平方窗包络下界 $\min W_2[n]$ 及内部区 $[400:-400]$ 最大重建绝对误差。
+2. **独立心算提示**：核验 $H=160$ 是否处处满足式(0-8) $W_2[n] > 0$，以及 $H=400$ 在帧端点 $m=0$ 处为何发生零除退化。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-实数信号的非负频点数为 $N_{\mathrm{fft}} / 2 + 1 = 400 / 2 + 1 = 201$，完整不补零时间帧数为 $1 + (1680 - 400) / 160 = 9$，因此单边复数谱矩阵形状为 $\mathbf{201 \times 9}$。在帧移 $H = 160$（$60\%$ 重叠）下，周期 Hann 窗的平方和 $W_2[n] = \sum_\ell w^2[n - \ell H]$ 在内部区间处处满足 NOLA 条件 $W_2[n] > 0$。
-
-经逐点除以 $W_2[n]$ 的 WOLA 逆变换还原后，内部区间 $[400, 1280)$ 的最大绝对重建误差仅为 $\mathbf{6.66 \times 10^{-16}}$（脚本实测 $6.661338 \times 10^{-16}$），触及双精度机器零。若将帧移改为零重叠 $H = 400$，窗首点 $w[0] = 0$ 使 $W_2[400\ell] = 0$ 违背 NOLA，内部重建误差立刻跳变失真；若不除以 $W_2[n]$ 则必须退回 $H = 100$（$75\%$ 重叠，$W_2 \equiv 1.50$）才无幅值涟漪。
+1. **`H = 160`（满足 NOLA）**：内部区间 $\min W_2[n] \approx \mathbf{0.9045} > 0$，虽非 $75\%$ 重叠的常数 COLA，经式(0-8) $W_2[n]$ 逐点归一化后最大绝对重建误差达双精度机器零 **`< 1e-13`**（实测约 `4.44e-16`）。
+2. **`H = 400`（违背 NOLA）**：帧交界点处仅单帧覆盖且 $w_{\mathrm{Hann}}[0] = 0$，导致 $W_2[400k] = 0$，该采样点信息被窗函数彻底乘零抹除，内部最大重建误差跃升至 **`> 0.5`**。
 
 </details>
 
 <a id="e00-05"></a>
 
-#### E00-05：从 STFT 功率谱映射到 80 维对数梅尔谱会改变帧率吗？
+#### E00-05：128 维对数梅尔投影的频率维压缩比与时间帧率守恒检验
 
-已知一段 $f_s = 16\ \mathrm{kHz}$、总长 $N = 1680$ 采样点的单声道语音，经窗长 $N_{\mathrm{fft}} = 400$（$25\ \mathrm{ms}$）、帧移 $H = 160$（$10\ \mathrm{ms}$）的单边实数 STFT 得到 $201 \times 9$ 复数谱矩阵。按式(0-10)取功率谱并通过 $B_{\mathrm{mel}} = 80$ 频带 HTK 三角梅尔滤波器组后取自然对数（下限截断 $10^{-10}$），求输出对数梅尔谱矩阵的维度以及时间帧率。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-先写出矩阵乘法维度：$(80 \times 201) \times (201 \times 9)$，观察梅尔滤波器组究竟压缩了频率轴还是时间轴。常见误区是把窗长 $25\ \mathrm{ms}$ 误当作帧率分母算出 $40\ \mathrm{Hz}$——决定帧率的始终是**帧移 $H$**，而非窗长 $N_{\mathrm{fft}}$！
-
-</details>
+1. **输入与目标**：将上述 $16\ \mathrm{kHz}$ 波形经 $N_{\mathrm{fft}}=400, H=160$ 的功率 STFT 投影至现代大模型常用的 $B_{\mathrm{mel}} = 128$ 通道对数梅尔谱（如 Whisper-v3 / Qwen3-ASR 频带数），求单帧频点压缩比、输出矩阵形状与输出时间帧率。
+2. **独立心算提示**：矩阵左乘 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{128 \times 201}$ 只变换行维度，不改变列数 $L_{\mathrm{frm}}$。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-梅尔滤波器组矩阵形状为 $80 \times 201$，左乘 $201 \times 9$ 的 STFT 功率谱后，仅在频率轴将 $201$ 个线性频点压缩为 $80$ 个对数感知频带，时间轴帧数保持 $9$ 帧不变，因此输出对数梅尔谱矩阵形状为 $\mathbf{80 \times 9}$。
-
-时间帧率完全由采样率与帧移决定，为 $f_{\mathrm{stft}} = f_s / H = 16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$（每帧步进 $10\ \mathrm{ms}$）。需注意对数梅尔变换丢弃了全部复数相位并合并了高频线性频点，属于不可逆的特征降维，因此语音生成链路必须依赖神经声码器（第 3、6 章）才能从梅尔谱恢复波形。
+1. **维度与压缩比**：`rfft` 非负频点数为 $400/2 + 1 = 201$，左乘 $128 \times 201$ 梅尔矩阵后输出形状为 **`(128, 9)`**（单帧频域压缩 $201 / 128 \approx \mathbf{1.5703\times}$）。
+2. **时间帧率守恒**：帧移仍为 $H = 160$ 点（$10.0\ \mathrm{ms}$），时间帧率严格保持 $16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$。
 
 </details>
 
 <a id="e00-06"></a>
 
-#### E00-06：递推核验 wav2vec 2.0 七层卷积的步长与感受野
+#### E00-06：递推音乐编解码器 DAC（44.1 kHz）五级步长骨架的帧率与感受野
 
-已知 wav2vec 2.0 波形特征提取器在 $16\ \mathrm{kHz}$ 输入下包含七层一维卷积，各层核宽与步长依次为 $(10, 5)$、$(3, 2)$、$(3, 2)$、$(3, 2)$、$(3, 2)$、$(2, 2)$、$(2, 2)$（膨胀率均为 $1$）。依据式(0-11)逐层递推，计算总累积步长、感受野采样点数（及对应毫秒时长）与输出帧率。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-严格按顺序更新：计算第 $l$ 层感受野 $R_l = R_{l-1} + (k_l - 1) S_{l-1}$ 时，必须乘的是**上一层**的累积步长 $S_{l-1}$，算完 $R_l$ 再更新 $S_l = S_{l-1} s_l$！常见误区是错乘当层步长 $S_l$ 导致感受野翻倍。
-
-</details>
+1. **输入与目标**：区别于正文 wav2vec 2.0 算例，给定高保真音频编解码器 **DAC `44.1 kHz`** 的五级一维因果下采样主干 `[(7, 1), (4, 2), (8, 4), (16, 8), (16, 8)]`（扩张率 $d_l = 1$）。用式(0-10) 逐步递推总累积步长 $S_5$、潜空间帧率（$\mathrm{Hz}$）及主干卷积感受野 $R_5$（采样点数与毫秒数）。
+2. **独立心算提示**：从 $S_0=1, R_0=1$ 出发，每层先用旧 $S_{l-1}$ 累加 $(k_l-1)S_{l-1}$ 更新 $R_l$，再更新 $S_l = S_{l-1}s_l$。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-从初始状态累积步长 $S_0 = 1$、感受野 $R_0 = 1$ 出发，按 $R_\ell = R_{\ell-1} + (k_\ell - 1) S_{\ell-1}$ 与 $S_\ell = S_{\ell-1} s_\ell$ 逐层递推：第 $1$ 层后 $R_1 = 10, S_1 = 5$；随后四层核宽 $3$、步长 $2$ 依次给出 $R = 20, 40, 80, 160$ 与 $S = 10, 20, 40, 80$；最后两层核宽 $2$、步长 $2$ 给出 $R_6 = 240, S_6 = 160$ 及终值 $R_7 = \mathbf{400}$、$S_7 = \mathbf{320}$。
-
-换算至 $16\ \mathrm{kHz}$ 物理时间：总步长 $320$ 点对应 $\mathbf{20.0\ \mathrm{ms}}$（输出帧率 $16000 / 320 = \mathbf{50.0\ \mathrm{Hz}}$），感受野 $400$ 点恰好对应 $\mathbf{25.0\ \mathrm{ms}}$。这意味着 wav2vec 2.0 的七层卷积前端在时域尺度上刻意对齐了经典 $25\ \mathrm{ms}$ 窗长、$20\ \mathrm{ms}$ 步进的短时语音分析窗口。
+1. **逐层递推**：
+   - $l=1\ (7,1)$：$R_1 = 1 + 6\times 1 = 7$，$S_1 = 1$；
+   - $l=2\ (4,2)$：$R_2 = 7 + 3\times 1 = 10$，$S_2 = 2$；
+   - $l=3\ (8,4)$：$R_3 = 10 + 7\times 2 = 24$，$S_3 = 8$；
+   - $l=4\ (16,8)$：$R_4 = 24 + 15\times 8 = 144$，$S_4 = 64$；
+   - $l=5\ (16,8)$：$R_5 = 144 + 15\times 64 = \mathbf{1{,}104}$ 点，$S_5 = 64\times 8 = \mathbf{512}$。
+2. **物理帧率与时间跨度**：潜空间帧率 $44100 / 512 = \mathbf{86.1328\ \mathrm{Hz}}$（帧移 $11.61\ \mathrm{ms}$），五级主干感受野为 $1104 / 44.1 = \mathbf{25.0340\ \mathrm{ms}}$。
 
 </details>
 
 <a id="e00-07"></a>
 
-#### E00-07：Mimi 编解码器的 25 Hz SEANet 感受野与 12.5 Hz 总下采样链
+#### E00-07：Mimi 编解码器进入注意力前的 25 Hz 十层 SEANet 真实感受野与 12.5 Hz 总步长
 
-Mimi 编解码器在 $24\ \mathrm{kHz}$ 下分两段下采样：进入注意力前的 10 层因果 SEANet 串联首层 $(7,1,1)$、四组残差与下采样 `[(3,1,1),(8,4,1), (3,1,1),(10,5,1), (3,1,1),(12,6,1), (3,1,1),(16,8,1)]` 及尾层 $(3,1,1)$；经 8 层 $10\ \mathrm{s}$ 因果滑窗 Transformer 后，再过一层 $(4,2,1)$ 因果卷积输出最终 token。按式(0-11)求进入注意力前的纯卷积步长与局部感受野，以及最终输出帧率。（螺旋回链：第 3 章 `E03-10` 将继续剖析 Split-RVQ 与语义蒸馏。）
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-进入注意力前的四级步长 $4 \times 5 \times 6 \times 8 = 960$（$25\ \mathrm{Hz}$），须把首尾 `k=7, 3` 与四个 `k=3` 残差卷积一并纳入式(0-11)；注意力之后的 `(4, 2, 1)` 只把总步长翻倍至 $1920$（$12.5\ \mathrm{Hz}$），不能越过 $10\ \mathrm{s}$ 滑窗注意力硬拼进纯卷积感受野。
-
-</details>
+1. **输入与目标**：Mimi（$f_s = 24\ \mathrm{kHz}$）在进入 8 层因果 Transformer 前包含完整的 **10 层因果 SEANet 卷积链** `[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]`（$d_l=1$），经注意力后再过一层 `(4, 2)` 因果下采样至 $12.5\ \mathrm{Hz}$。求进入注意力前的累积步长 $S_{\mathrm{pre}}$、纯卷积感受野 $R_{\mathrm{pre}}$（点数与毫秒）及全链路总步长 $S_{\mathrm{tot}}$。
+2. **独立心算提示**：计入中间 4 个核宽 `k=3, s=1` 的残差卷积层，并将注意力之后的 `(4,2)` 层与前置纯卷积链分开统计。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-进入注意力前的 10 层因果 SEANet 累积步长 $S_{\mathrm{SEANet}} = 4 \times 5 \times 6 \times 8 = \mathbf{960}$（$25\ \mathrm{Hz}$，$40.0\ \mathrm{ms}$/帧），纯卷积局部感受野按式(0-11)依次增至 $7 \to 16 \to 60 \to 320 \to 2360 \to \mathbf{4280}$ 采样点，对应 $4280 / 24000 = \mathbf{178.33\ \mathrm{ms}}$。
-
-通过 8 层 $10.0\ \mathrm{s}$ 因果滑窗注意力后，末端 $(4,2,1)$ 卷积将总步长推至 $S_{\mathrm{total}} = 960 \times 2 = \mathbf{1920}$ 采样点（$80.0\ \mathrm{ms}$/帧），最终输出 token 帧率为 $24000 / 1920 = \mathbf{12.5\ \mathrm{Hz}}$。相比 E00-06 的 $50\ \mathrm{Hz}$，$12.5\ \mathrm{Hz}$ 将主干序列压缩 $4\times$、平方注意力计算压缩 $16\times$，同时靠全因果左填充守住 $80.0\ \mathrm{ms}$ 单帧缓冲底线。
+1. **10 层 SEANet 前置链**：累积步长依次为 $1 \to 1 \to 4 \to 4 \to 20 \to 20 \to 120 \to 120 \to 960 \to \mathbf{960}$，对应前置帧率 $\mathbf{25.0\ \mathrm{Hz}}$（帧移 $40.0\ \mathrm{ms}$）；感受野依次为 $7 \to 9 \to 16 \to 24 \to 60 \to 100 \to 320 \to 560 \to 2360 \to \mathbf{4{,}280}$ 点，折合 $4280 / 24 = \mathbf{178.3333\ \mathrm{ms}}$。
+2. **末端总步长**：经 8 层 `250` 帧（$10.0\ \mathrm{s}$）因果滑窗注意力后再乘末端 `s=2`，全链路总下采样步长为 $S_{\mathrm{tot}} = 960 \times 2 = \mathbf{1{,}920}$（输出帧率 **$12.5\ \mathrm{Hz}$**，帧移 $80.0\ \mathrm{ms}$）。
 
 </details>
 
 <a id="e00-08"></a>
 
-#### E00-08：手算 $2 \times 2$ 因果缩放点积注意力，检验未来信息屏蔽
+#### E00-08：非对称 $2\times 2$ 因果缩放点积注意力手算与 1D RoPE 相对位移不变性检验
 
-设单头注意力的查询与键矩阵均为单位阵 $\mathbf{Q} = \mathbf{K} = \mathbf{I}_2$（头维度 $d_k = 2$），值矩阵为 $\mathbf{V} = \operatorname{diag}(10, 20)$。依据式(0-12)施加严格上三角因果掩码（屏蔽未来位置），求第 $0$ 行的注意力权重 $w_{0,0}, w_{0,1}$ 与输出首分量，并给出第 $1$ 行的完整权重与输出向量。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-记住三步顺序：先算 $\mathbf{Q}\mathbf{K}^\top / \sqrt{2}$，再把严格上三角位置 $(0, 1)$ **加上 $-\infty$**，最后才按行做 Softmax。常见误区是把屏蔽位设成数值 $0$——因为 $e^0 = 1 \ne 0$，填零会让未来位置照样分走权重！
-
-</details>
+1. **输入与目标**：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵；再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。
+2. **独立心算提示**：第 $0$ 行未来列掩为 $-\infty$ 故权重必为 $[1, 0]$；第 $1$ 行打分为 $[0, 1/\sqrt{2}]$，用式(0-11) Softmax 求权重。
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>展开核对思路与标准答案</summary>
 
-未掩码缩放相似度矩阵为 $\mathbf{Q}\mathbf{K}^\top / \sqrt{2} = \operatorname{diag}(1/\sqrt{2}, 1/\sqrt{2})$。施加因果掩码后，第 $0$ 行仅允许关注位置 $0$，未来位置 $(0, 1)$ 被置为 $-\infty$，经 Softmax 后权重严格为 $w_{0,0} = \mathbf{1.0}$、$w_{0,1} = \mathbf{0.0}$，乘以 $\mathbf{V}$ 得第 $0$ 行输出 $[10.0, 0.0]$，其首分量为 $\mathbf{10.0}$。
-
-第 $1$ 行可同时关注过去位置 $0$ 与当前位置 $1$，缩放得分为 $[0, 1/\sqrt{2}] \approx [0, 0.707107]$，经 Softmax 归一化为权重 $[0.330238, 0.669762]$，加权求和得输出 $[3.302385, 13.395231]$。若误将掩码置零而非 $-\infty$，$e^0 = 1$ 会把未来位置 $1$ 的值信息直接泄露给时刻 $0$，彻底破坏自回归因果性。
-
-</details>
-
-<a id="e00-09"></a>
-
-#### E00-09：分组查询注意力（GQA）如何映射查询头并缩减 KV 缓存显存？
-
-设分组查询注意力共有 $H_q = 4$ 个查询头、$H_{\mathrm{kv}} = 2$ 个键值头（序列长度 $T = 3$、头维度 $d_h = 2$），所有查询与键张量分量均为 $1.0$，第 $0$ 组值张量全为 $1.0$、第 $1$ 组全为 $5.0$，求因果注意力下查询头 $0$ 与查询头 $2$ 的输出值；随后按式(0-13)计算层数 $L = 32$、键值头 $H_{\mathrm{kv}} = 8$、头维度 $d_h = 128$、上下文长度 $S = 4096$、batch size $B = 1$、半精度元素字节数 $b_{\mathrm{elem}} = 2$ 时的 KV 缓存显存（单位二进制 $\mathrm{MiB}$）。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-先算组大小 $g = H_q / H_{\mathrm{kv}}$，按整数除法 $\lfloor h / g \rfloor$ 把查询头映射到 KV 组；算显存时别漏掉式(0-13)最前面的因子 $2$（同时存 K 和 V），也别把二进制 $\mathrm{MiB} = 1024^2$ 与十进制 $10^6$ 混用。
+1. **因果注意力**：第 $0$ 行权重 $[1.0, 0.0]$，输出 $[\mathbf{4.0000},\ \mathbf{0.0000}]$；第 $1$ 行缩放打分 $[0,\ 0.707107]$，权重为 $[1/(1+e^{1/\sqrt{2}}),\ e^{1/\sqrt{2}}/(1+e^{1/\sqrt{2}})] \approx [\mathbf{0.330238},\ \mathbf{0.669762}]$，加权输出为 $[0.330238\times 4,\ 0.669762\times 8] = [\mathbf{1.3210},\ \mathbf{5.3581}]$。
+2. **1D RoPE 平移不变性**：在 $B_{\mathrm{rope}}=10000$ 下，位置对 $(0, 3)$ 与整体平移 $+7$ 步后的 $(7, 10)$ 旋转内积均为 **`-1.454791009911`**，绝对误差 **`< 1e-15`**。
 
 </details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-每组共享同一个键值头的查询头数为 $g = H_q / H_{\mathrm{kv}} = 4 / 2 = 2$。因此查询头 $0$ 与头 $1$ 映射到键值头 $0$，其值向量恒为 $1.0$，任意权重凸组合后输出均为 $\mathbf{1.0}$；查询头 $2$ 与头 $3$ 映射到键值头 $1$，输出恒为 $\mathbf{5.0}$。
-
-代入式(0-13)可得总字节数 $2 \times 32 \times 1 \times 8 \times 4096 \times 128 \times 2 = 536{,}870{,}912\ \mathrm{bytes}$，除以 $2^{20}$ 恰好等于 $\mathbf{512.0\ \mathrm{MiB}}$。相比标准多头注意力（$H_{\mathrm{kv}} = 32$ 时需 $2048\ \mathrm{MiB}$），$4:1$ 分组节省 $75\%$ 长对话缓存显存，且显存随 $S$ 线性增长。
-
-</details>
-
-<a id="e00-10"></a>
-
-#### E00-10：验证 1D RoPE 相对位移不变性与 3D TMRoPE 音视频时钟对齐
-
-取四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top$ 与 $\mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$，在旋转基准 $\theta_0 = 10000$ 下依据式(0-14)分别计算绝对位置对 $(0, 3)$ 与 $(7, 10)$ 的 1D RoPE 旋转内积及其绝对偏差。再依据式(0-15)考察一段 $2.0\ \mathrm{s}$ 的音视频流，设音频 token 率 $25\ \mathrm{Hz}$、视频帧率 $2\ \mathrm{fps}$、公共时钟刻度 $40\ \mathrm{ms}$，求音频刻度总数与视频刻度序列。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-$d = 4$ 对应两个二维平面：角速度 $\theta_0 = 10000^0 = 1.0$ 与 $\theta_1 = 10000^{-2/4} = 0.01$，因为 $3 - 0 = 10 - 7 = 3$，两处只需算一次相对角 $3\theta_j$。算视频刻度时留意 `np.round` 采用 IEEE 奇偶舍入（`12.5 -> 12`、`37.5 -> 38`）。
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-因为 $(0, 3)$ 与 $(7, 10)$ 共享相同相对位移 $\Delta m = 3$，而正交旋转矩阵满足 $\mathbf{R}_{m_1}^\top \mathbf{R}_{m_2} = \mathbf{R}_{m_2 - m_1}$，按锚点手算 0-2 展开两对二维子空间旋转后，两处内积均等于 $\mathbf{1.388447}$，双精度计算绝对偏差仅为 $\mathbf{4.44 \times 10^{-16}}$（脚本实测 $4.440892 \times 10^{-16}$），严格验证相对位置不变性。
-
-在 $40\ \mathrm{ms}$ 统一时钟刻度下，音频每帧间隔 $1000 / 25 = 40\ \mathrm{ms}$ 恰好对应 $1$ 刻度，$2.0\ \mathrm{s}$ 音频共产生 $\mathbf{50}$ 个连续时间刻度（$0, 1, \dots, 49$）；视频每帧间隔 $500\ \mathrm{ms}$ 对应 $12.5$ 刻度，四帧时间戳 $0, 0.5, 1.0, 1.5\ \mathrm{s}$ 经就近取偶（IEEE 舍入规则）映射至刻度序列 $\mathbf{0, 12, 25, 38}$。物理意义在于：即使帧率相差 $12.5\times$，音视频 token 仍在同一物理时间轴上锁定同步。
-
-</details>
-
-<a id="e00-11"></a>
-
-#### E00-11：两级残差向量量化（RVQ）如何逐级压低重建误差？
-
-给定两帧二维特征向量 $\mathbf{z}^{(0)} = [1.2, -0.8]^\top$ 与 $\mathbf{z}^{(1)} = [-0.9, 1.1]^\top$，采用两级码本 $\mathcal{C}_1 = \{[1.0, -1.0]^\top, [-1.0, 1.0]^\top\}$ 与 $\mathcal{C}_2 = \{[0.2, 0.2]^\top, [0.1, 0.1]^\top\}$。依据式(0-18)按欧氏最近邻依次执行第 $1$ 级与第 $2$ 级残差量化，写出两帧选中的码字索引对，并对比第 $1$ 级后与第 $2$ 级后的逐坐标均方误差（MSE）。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-第 $2$ 级查找的输入是**第 $1$ 级减完码字后剩下的残差 $\mathbf{r}_1 = \mathbf{z} - \mathbf{e}_{1, k_1}$**，不是原始向量 $\mathbf{z}$！算逐坐标 MSE 时，两帧二维共有 $2 \times 2 = 4$ 个标量坐标，分母除以 $4$。
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-第 $1$ 级在 $\mathcal{C}_1$ 中查找最近码字：$\mathbf{z}^{(0)}$ 距 $\mathbf{e}_{1,0} = [1.0, -1.0]^\top$ 最近，选中索引 $0$ 并留下残差 $\mathbf{r}_1^{(0)} = [0.2, 0.2]^\top$；$\mathbf{z}^{(1)}$ 距 $\mathbf{e}_{1,1} = [-1.0, 1.0]^\top$ 最近，选中索引 $1$ 并留下残差 $\mathbf{r}_1^{(1)} = [0.1, 0.1]^\top$。此时仅用第 $1$ 级重建的逐坐标均方误差为 $(0.2^2 + 0.2^2 + 0.1^2 + 0.1^2) / 4 = 0.025$。
-
-第 $2$ 级对两帧残差在 $\mathcal{C}_2$ 中查找：$\mathbf{r}_1^{(0)}$ 精确命中索引 $0$，$\mathbf{r}_1^{(1)}$ 精确命中索引 $1$，两帧完整索引对依次为 $\mathbf{(0, 0)}$ 与 $\mathbf{(1, 1)}$。两级码字相加后精确还原原特征，末级均方误差归零为 $\mathbf{0.0}$。这直观展示了 RVQ 的核心机制：前级捕获大尺度轮廓，后级专注吸收逐级缩小的残差细节，且在码本训练充分时残差能量单调非增。
-
-</details>
-
-<a id="e00-12"></a>
-
-#### E00-12：有限标量量化（FSQ）的隐式词表规模与混合进制无碰撞编码
-
-依据式(0-19)计算两种主流音频 Tokenizer 的 FSQ 隐式词表规模与码率：S3 Tokenizer 风格配置的八维三档级数 $[3]^8$，以及 NeuCodec 官方八维四档级数 $[4, 4, 4, 4, 4, 4, 4, 4]$（$[4]^8$，帧率 $50\ \mathrm{Hz}$），并核对饱和输入 $[-5.0]^8$ 与 $[5.0]^8$ 在 NeuCodec 下的边界索引。再取三维玩具级数 $L = [3, 3, 3]$，求输入 $[0.0, 0.0, 0.0]^\top$ 与 $[5.0, 5.0, 5.0]^\top$ 对应的单一 token 编号。（进阶螺旋回链：第 3 章练习 `E03-09` 将在完整编解码器对比中回访这两组 FSQ 配置。）
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-记住式(0-19)的关键次序：**先用 $h_j = (L_j - 1)/2$ 缩放 $\tanh(z_j)$，再平移 $+h_j$，最后才四舍五入**。对于偶数档位 $L_j = 4$（$h_j = 1.5$），忘记先平移再取整会导致偶数格点错位或坍缩！
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-隐式词表大小为各维级数乘积 $|\mathcal{V}| = \prod_d L_d$。S3 Tokenizer 风格 $[3]^8$ 的词表规模为 $3^8 = \mathbf{6561}$；NeuCodec 官方 $[4, 4, 4, 4, 4, 4, 4, 4]$ 的词表规模为 $4^8 = \mathbf{65{,}536}$，每帧恰好 $16\ \mathrm{bits}$，$50\ \mathrm{Hz}$ 下码率为 $50 \times 16 = \mathbf{800.0\ \mathrm{bps}}$。
-
-在 NeuCodec 的 $[4]^8$ 网格中，每维半宽 $h_j = 1.5$、合法档位为 $\{0, 1, 2, 3\}$：输入 $[-5.0]^8$ 经 $+1.5$ 平移取整落入全 $0$ 档位，输入 $[5.0]^8$ 落入全 $3$ 档位，对应边界编号 `neucodec_boundary_ids: [0, 65535]`。在三维 $L = [3, 3, 3]$ 中，每维半宽为 $1$、混合进制步长 $(9, 3, 1)$，输入 $[0.0, 0.0, 0.0]^\top$ 映射为档位 $(1, 1, 1)$ 得编号 $\mathbf{13}$，饱和输入 $[5.0, 5.0, 5.0]^\top$ 映射为 $(2, 2, 2)$ 得编号 $\mathbf{26}$。
-
-工程上，FSQ 无需显式码本查表与 EMA 重启即可天然消除死码坍塌，但每个隐维度必须保持适度方差，才能充分利用隐式网格的全部离散档位。
-
-</details>
-
-<a id="e00-13"></a>
-
-#### E00-13：3 帧 CTC 精确前向动态规划与路径补集核对
-
-设词表仅含空白符与字符 `"a"`，即 $\{\varnothing, \mathrm{a}\}$（索引 $0$ 与 $1$），目标转录文本为 $\mathbf{y} = (\mathrm{a})$，三帧模型输出的概率分布依次为 $[0.5, 0.5]$、$[0.4, 0.6]$、$[0.7, 0.3]$。分别用式(0-21)的对数空间前向动态规划与穷举补集法计算边缘总概率 $P(\mathrm{a} \mid \mathbf{X})$，并检验两者偏差与对应的 CTC 负对数似然损失。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-扩展序列 $\mathbf{y}' = (\varnothing, \mathrm{a}, \varnothing)$ 共有 $3$ 个状态。填表时最常见的错误是把 $s = 3$ 误允许从 $s = 1$ 跳两步直达——$y'_3 = \varnothing$，空白状态禁止跨越真实字符！用补集法验算只需从 $1$ 中减掉 $(\varnothing, \varnothing, \varnothing)$ 与 $(\mathrm{a}, \varnothing, \mathrm{a})$ 两条非法路径。
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-扩展状态序列为 $\mathbf{y}' = (\varnothing, \mathrm{a}, \varnothing)$。按式(0-21)逐帧填表（详表见锚点手算 0-4）：第 $1$ 帧 $\alpha_1 = (0.50, 0.50, 0.00)$；第 $2$ 帧 $\alpha_2 = (0.20, 0.60, 0.20)$；第 $3$ 帧 $\alpha_3 = (0.14, 0.24, 0.56)$。终止求和得前向 DP 概率 $P(\mathrm{a} \mid \mathbf{X}) = \alpha_3(2) + \alpha_3(3) = 0.24 + 0.56 = \mathbf{0.8}$。
-
-用补集法核验全部 $2^3 = 8$ 条路径：仅有两条不折叠为 `"a"`，即全空路径 $(\varnothing, \varnothing, \varnothing)$（概率 $0.14$）与双字符路径 $(\mathrm{a}, \varnothing, \mathrm{a})$（概率 $0.06$）。由此得 $1.0 - 0.14 - 0.06 = \mathbf{0.8}$，与前向 DP 偏差严格为 $\mathbf{0.0}$，对应负对数似然 $\mathcal{L}_{\mathrm{CTC}} = -\ln 0.8 \approx 0.223144\ \mathrm{nats}$。
-
-边界提醒：空白符状态 $s = 3$ 禁止从 $s = 1$ 跨越转移，否则全空路径 $(\varnothing, \varnothing, \varnothing)$ 会非法混入目标概率求和。
-
-</details>
-
-<a id="e00-14"></a>
-
-#### E00-14：构造 MusicGen 延迟模式调度网格并追踪首包齐备时刻
-
-针对时长 $T = 4$ 帧、残差码本层数 $Q = 4$ 的音频序列，依据式(0-22)第三行构造延迟偏移 $\Delta_q = q - 1$（$q = 1, \dots, 4$）的二维调度网格（用 $-1$ 表示未激活的填充槽）。计算主干前向总步数与矩阵维度，并写出启动步（第 $0$ 步）与首次满流步（第 $3$ 步）各码本对应的源帧编号。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-第 $s$ 步第 $q$ 层（$q = 1 \dots Q$）读取的源帧号就是 $t = s - (q - 1)$，只要 $t < 0$ 或 $t \ge T$ 就填 $-1$。常见误区是把总步数算成 $T + Q = 8$，忘记了第 $1$ 层本身偏移为 $0$，所以总步数只多出 $Q - 1$ 步。
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-总宏观步数为 $S = T + Q - 1 = 4 + 4 - 1 = 7$，加上 $Q = 4$ 个码本列，调度矩阵维度为 $\mathbf{7 \times 4}$。在第 $s$ 步中，第 $q$ 层码本（$0$-起始索引为 $0, 1, 2, 3$）读取源帧号 $t = s - (q - 1)$，超出 $[0, T - 1]$ 范围则填 $-1$。
-
-由此读出两个关键时刻：第 $0$ 步源帧索引为 $\mathbf{(0, -1, -1, -1)}$，仅最粗的第 $1$ 级语义/基频码本启动；第 $3$ 步源帧索引为 $\mathbf{(3, 2, 1, 0)}$，此时四层全部活跃，且第 $0$ 帧的四级码本首次全部齐备、可送入因果声码器输出首包音频。工程权衡上，阶梯延迟仅多耗 $Q - 1$ 步就恢复了同帧粗到细条件依赖，但流式首包需额外等待 $(Q - 1) / f_r$ 秒；当 $f_r = 12.5\ \mathrm{Hz}$ 且 $Q = 8$ 时该等待高达 $560\ \mathrm{ms}$。
-
-</details>
-
-<a id="e00-15"></a>
-
-#### E00-15：验证 OT-CFM 一维常速直线 Euler 精确性与 CFG 缩放边界
-
-设一维最优传输条件流匹配（OT-CFM）路径的起点为噪声样本 $x_0 = -1.0$、终点为真实目标 $x_1 = 3.0$，常条件速度 $u = x_1 - x_0 = 4.0$。按式(0-25)执行 $N = 4$ 步显式前向 Euler 积分（步长 $\Delta\tau = 0.25$），求终止点位置与离散误差；再给定条件速度 $v_c = 2.0$ 与无条件速度 $v_u = 0.5$，按式(0-26)计算引导尺度 $w_{\mathrm{cfg}} = 1.0$ 与 $w_{\mathrm{cfg}} = 3.0$ 时的无分类器引导（CFG）合成速度。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-每步更新直接加 $\Delta\tau \cdot u$；算 CFG 时注意核对本书约定式(0-26) $\tilde{v} = v_u + w_{\mathrm{cfg}}(v_c - v_u)$，常见误区是混用另一套记法 $v_c + \alpha_{\mathrm{cfg}}(v_c - v_u)$ 导致结果多出一个 $(v_c - v_u)$！
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-每步 Euler 增量为 $\Delta\tau \cdot u = 0.25 \times 4.0 = 1.0$，轨线依次经过 $-1.0 \to 0.0 \to 1.0 \to 2.0 \to \mathbf{3.0}$，终点精确命中目标 $x_1 = 3.0$，全局截断误差严格为零。这是因为直线的二阶及高阶导数恒为零，一阶 Euler 展开本身已是精确解。
-
-代入 CFG 公式 $\tilde{v} = v_u + w_{\mathrm{cfg}}(v_c - v_u)$：当 $w_{\mathrm{cfg}} = 1.0$ 时，$\tilde{v} = 0.5 + 1.0 \times (2.0 - 0.5) = \mathbf{2.0}$，精确退化为标准无引导条件速度 $v_c$；当 $w_{\mathrm{cfg}} = 3.0$ 时，$\tilde{v} = 0.5 + 3.0 \times 1.5 = \mathbf{5.0}$。实践边界在于：真实边缘流场往往带有一定曲率，过大 $w_{\mathrm{cfg}}$ 会把轨迹推离梅尔谱有效支撑集（锚点手算 0-5 第二部分），引发神经声码器高频过曝与金属振铃。
-
-</details>
-
-<a id="e00-16"></a>
-
-#### E00-16：关卡 2 综合端到端串联（对数梅尔 → 延迟网格 → 因果 KV 显存）
-
-已知一段 $f_s = 16\ \mathrm{kHz}$、总长 $N = 1680$ 采样点的单声道语音，先经 $16$ 频带 HTK 对数梅尔前端（窗长 $N_{\mathrm{fft}} = 400$、帧移 $H = 160$，无补零分帧），再施加 $Q = 4$ 级阶梯延迟模式调度（式(0-22)）。随后将延迟后的宏观步数 $S$ 代入轻量化因果解码器：层数 $L = 12$、键值头 $H_{\mathrm{kv}} = 4$、头维度 $d_h = 64$、batch size $B = 1$、半精度 $b_{\mathrm{elem}} = 2\ \mathrm{bytes}$，依次求对数梅尔帧数 $T$、延迟总步数 $S$ 与因果 KV 缓存字节数。
-
-<details>
-<summary>💡 思路提示与常见误区</summary>
-
-把全章三把尺子首尾串起来即可：先由 $1 + (N - N_{\mathrm{fft}})/H$ 得时间帧数 $T$（梅尔通道数 $16$ 不影响时间长度），再由 $S = T + Q - 1$ 得主干步数，最后把 $S$（而非 $T$！）代入式(0-13)乘上因子 $2$ 算 KV 字节数。
-
-</details>
-
-<details>
-<summary>✅ 参考答案（点击展开）</summary>
-
-第一步，按无补零分帧公式，长度 $1680$ 点经窗长 $400$、帧移 $160$ 切片得对数梅尔时间帧数 $T = 1 + (1680 - 400) / 160 = \mathbf{9}$ 帧（频带数 $16$ 不影响时间长度）。
-
-第二步，套用 $Q = 4$ 级阶梯延迟模式（式(0-22)），总前向步数扩展为 $S = T + Q - 1 = 9 + 4 - 1 = \mathbf{12}$ 步。第三步，将 $S = 12$ 代入式(0-13)计算因果 KV 缓存显存：
-
-$$
-M_{\mathrm{KV}} = 2 \times 12 \times 1 \times 4 \times 12 \times 64 \times 2 = \mathbf{147{,}456\ \mathrm{bytes}} = 144.0\ \mathrm{KiB}.
-$$
-
-这道端到端串联把前端步长、多码本调度与解码器显存连成了一条闭环算式：只要给定原始录音时长、声学帧率、码本深度与 GQA 架构参数，便能在启动训练或部署前精确反推出实时推理所需的显存与首包延迟下界。
-
-</details>
-
----
-
-如果读者希望把本节的离散量化与梅尔频谱直觉进一步变成可交互的听觉体验，可以随时打开免安装的[浏览器实验室 1（Mel 与 RVQ 量化）](../assets/readme/lab/lab01_mel_rvq_codec.html)，或继续进入[第 1 章](01_problem-definition.md)，正式展开从原始声波到全模态语言模型的六大系统范式。

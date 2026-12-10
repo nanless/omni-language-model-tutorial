@@ -246,10 +246,10 @@ Picking up directly from the `ch02_stride_12hz.wav` counterexample: to compress 
 - **Symmetric centered padding (Same)**: The window centers on $x_2$ and reads $[x_1, x_2, x_3]$—peeking $1$ frame into the future at $x_3$! Stacking $3$ symmetric layers with dilations $d = 1, 2, 4$ leaks a full $+7$ future frames (see [Chapter 0 Figure 145](00_math-foundations.md#sec-0-2-3), left panel), forcing a streaming pipeline to stall until future audio arrives.
 - **Strictly causal left padding (Causal)**: Shift the window left by padding $p_{\mathrm{left}} = (k - 1)d$ zeros solely on the left, so $y[2]$ reads only $[x_0, x_1, x_2]$. Right-side connections vanish identically, keeping full receptive-field width while achieving **zero future lookahead** (compare [Chapter 0 Figure 145](00_math-foundations.md#sec-0-2-3), right panel).
 
-With single-layer causality clear, cascade $L$ 1D convolutions like a conveyor belt, each with kernel width $k_\ell$, stride $s_\ell$, and dilation $d_\ell$ ($d_\ell > 1$ inserts $d_\ell - 1$ gaps between kernel taps to widen span). For input rate $f_{\mathrm{in}}$, the cumulative stride $S_L$, output frame rate $f_r$, and frame hop duration $\Delta t_{\mathrm{frame}}$ are:
+With single-layer causality clear, cascade $L$ 1D convolutions like a conveyor belt, each with kernel width $k_l$, stride $s_l$, and dilation $d_l$ ($d_l > 1$ inserts $d_l - 1$ gaps between kernel taps to widen span). For input rate $f_{\mathrm{in}}$, the cumulative stride $S_L$, output frame rate $f_r$, and frame hop duration $\Delta t_{\mathrm{frame}}$ are:
 
 $$
-S_0 = 1, \qquad S_\ell = S_{\ell-1} s_\ell = \prod_{j=1}^{\ell} s_j, \qquad
+S_0 = 1, \qquad S_l = S_{l-1} s_l = \prod_{j=1}^{l} s_j, \qquad
 f_r = \frac{f_{\mathrm{in}}}{S_L}, \qquad \Delta t_{\mathrm{frame}} = \frac{S_L}{f_{\mathrm{in}}} = \frac{1}{f_r}
 \tag{2-12}
 $$
@@ -257,16 +257,16 @@ $$
 The receptive field width $R_L$—the number of input steps influencing a single output frame—unrolls via Chapter 0's recurrence:
 
 $$
-R_0 = 1, \qquad R_\ell = R_{\ell-1} + (k_\ell - 1)\, d_\ell\, S_{\ell-1} = 1 + \sum_{j=1}^{\ell} (k_j - 1)\, d_j\, S_{j-1}
+R_0 = 1, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1} = 1 + \sum_{j=1}^{l} (k_j - 1)\, d_j\, S_{j-1}
 \tag{2-13}
 $$
 
-$R_L$ alone cannot tell causal from bidirectional convolutions apart; each layer's left padding $p_\ell^{\mathrm{left}}$ must enter the recurrence. When layer $\ell$ computes output index $v$, it reads the closed interval $[u_{\min}, u_{\max}] = [s_\ell v - p_\ell^{\mathrm{left}},\; s_\ell v - p_\ell^{\mathrm{left}} + (k_\ell - 1)d_\ell]$ from layer $\ell - 1$.
+$R_L$ alone cannot tell causal from bidirectional convolutions apart; each layer's left padding $p_l^{\mathrm{left}}$ must enter the recurrence. When layer $l$ computes output index $v$, it reads the closed interval $[u_{\min}, u_{\max}] = [s_l v - p_l^{\mathrm{left}},\; s_l v - p_l^{\mathrm{left}} + (k_l - 1)d_l]$ from layer $l - 1$.
 
-By induction back to layer $0$, if layer $\ell - 1$ index $u$ covers raw inputs $[S_{\ell-1} u - P_{\ell-1},\; S_{\ell-1} u - P_{\ell-1} + R_{\ell-1} - 1]$, substituting $u_{\min}$ at the left edge and $u_{\max}$ at the right edge—and defining $P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}$—gives the **exact closed raw-input interval** for layer-$L$ output $t$:
+By induction back to layer $0$, if layer $l - 1$ index $u$ covers raw inputs $[S_{l-1} u - P_{l-1},\; S_{l-1} u - P_{l-1} + R_{l-1} - 1]$, substituting $u_{\min}$ at the left edge and $u_{\max}$ at the right edge—and defining $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$—gives the **exact closed raw-input interval** for layer-$L$ output $t$:
 
 $$
-P_0 = 0, \qquad P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}, \qquad
+P_0 = 0, \qquad P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}, \qquad
 n(t) \in \left[S_L t - P_L,\; S_L t - P_L + R_L - 1\right]
 \tag{2-14}
 $$
@@ -280,9 +280,9 @@ $$
 
 Under Eq. (2-15), the three padding modes show crisp physical limits:
 
-1. **Strictly causal padding (Causal)**: Pad $p_\ell^{\mathrm{left}} = (k_\ell - 1)d_\ell$ zeros on the left and $0$ on the right. Then $P_L = R_L - 1$, the input interval stays strictly within $[S_L t - (R_L - 1),\; S_L t]$, and **lookahead $L_{\mathrm{la}} \equiv 0$**—never peeking at any future frame (matching [Chapter 0 Figure 145](00_math-foundations.md#sec-0-2-3), right panel).
-2. **Symmetric centered padding (Centered)**: Set $p_\ell^{\mathrm{left}} = \lfloor (k_\ell - 1)d_\ell / 2 \rfloor$, splitting context evenly between past and future with lookahead $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$.
-3. **Unpadded valid convolution (Valid)**: Set $p_\ell^{\mathrm{left}} = 0$, giving $P_L = 0$ and interval $[S_L t,\; S_L t + R_L - 1]$—an overlapping lookahead of $R_L - S_L$ elements relative to hop $S_L$.
+1. **Strictly causal padding (Causal)**: Pad $p_l^{\mathrm{left}} = (k_l - 1)d_l$ zeros on the left and $0$ on the right. Then $P_L = R_L - 1$, the input interval stays strictly within $[S_L t - (R_L - 1),\; S_L t]$, and **lookahead $L_{\mathrm{la}} \equiv 0$**—never peeking at any future frame (matching [Chapter 0 Figure 145](00_math-foundations.md#sec-0-2-3), right panel).
+2. **Symmetric centered padding (Centered)**: Set $p_l^{\mathrm{left}} = \lfloor (k_l - 1)d_l / 2 \rfloor$, splitting context evenly between past and future with lookahead $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$.
+3. **Unpadded valid convolution (Valid)**: Set $p_l^{\mathrm{left}} = 0$, giving $P_L = 0$ and interval $[S_L t,\; S_L t + R_L - 1]$—an overlapping lookahead of $R_L - S_L$ elements relative to hop $S_L$.
 
 **Tiny hand-worked example**. Take three identical stride-2 convolutions $(k, s, d) = (3, 2, 1)$, downsampling a $100\ \mathrm{Hz}$ Mel spectrogram $8\times$ to $12.5\ \mathrm{Hz}$:
 
@@ -290,9 +290,9 @@ Under Eq. (2-15), the three padding modes show crisp physical limits:
 - Layer 2: $S_2 = 4$, $R_2 = 3 + 2 \times 2 = 7$;
 - Layer 3: $S_3 = 8$, $R_3 = 7 + 2 \times 4 = 15$ frames.
 
-Now evaluate output index $t = 2$ (nominal position $S_3 t = 16$). Under **strictly causal padding**, $p_\ell^{\mathrm{left}} = 2$, giving $P_3 = 2 + 4 + 8 = 14$, interval $[2, 16]$, and $0$ lookahead frames. Under **symmetric centered padding**, $p_\ell^{\mathrm{left}} = 1$, giving $P_3 = 1 + 2 + 4 = 7$, interval $[9, 23]$, and lookahead $L_{\mathrm{la}} = 7$ frames ($70\ \mathrm{ms}$)—matching `E02-08`'s `[2, 16]` and `[9, 23]` identically.
+Now evaluate output index $t = 2$ (nominal position $S_3 t = 16$). Under **strictly causal padding**, $p_l^{\mathrm{left}} = 2$, giving $P_3 = 2 + 4 + 8 = 14$, interval $[2, 16]$, and $0$ lookahead frames. Under **symmetric centered padding**, $p_l^{\mathrm{left}} = 1$, giving $P_3 = 1 + 2 + 4 = 7$, interval $[9, 23]$, and lookahead $L_{\mathrm{la}} = 7$ frames ($70\ \mathrm{ms}$)—matching `E02-08`'s `[2, 16]` and `[9, 23]` identically.
 
-For 2D spectrogram convolutions (such as Qwen3-Omni AuT and FastConformer), time and frequency kernels $(k_{\ell,t}, k_{\ell,f})$, strides $(s_{\ell,t}, s_{\ell,f})$, and dilations $(d_{\ell,t}, d_{\ell,f})$ are independent, so Eq. (2-13) applies separately on each axis:
+For 2D spectrogram convolutions (such as Qwen3-Omni AuT and FastConformer), time and frequency kernels $(k_{l,t}, k_{l,f})$, strides $(s_{l,t}, s_{l,f})$, and dilations $(d_{l,t}, d_{l,f})$ are independent, so Eq. (2-13) applies separately on each axis:
 
 $$
 R_L^{(t)} = 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
@@ -498,7 +498,7 @@ A **two-way information bottleneck** explains why the final layer underperforms 
 Accordingly, tap mid-to-upper layers for semantic distillation or ASR, and use SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:
 
 $$
-\tilde{\mathbf{h}}_t = \sum_{\ell=1}^{L} w_\ell\, \mathbf{h}_t^{(\ell)}, \qquad w_\ell = \frac{\exp(\lambda_\ell)}{\sum_{j=1}^{L}\exp(\lambda_j)}
+\tilde{\mathbf{h}}_t = \sum_{l=1}^{L} w_l\, \mathbf{h}_t^{(l)}, \qquad w_l = \frac{\exp(\lambda_l)}{\sum_{j=1}^{L}\exp(\lambda_j)}
 \tag{2-24}
 $$
 
@@ -659,14 +659,14 @@ Conservation check: total weight $2.75 = 2 \times 1.0 + 0.75$, error exact $0.0$
 
 **Escaping quadratic prefix blow-up**. All four preceding adapters prepend audio into the LLM's self-attention sequence. For multi-minute recordings, can we **keep audio out of backbone self-attention altogether**?
 
-Audio Flamingo 1 (`arXiv:2402.01831`) and Audio Flamingo 2 (`arXiv:2503.03983`) follow Flamingo by holding audio features $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ outside self-attention and injecting them into text hidden states $\mathbf{X}_{\mathrm{txt}}^{(\ell)}$ at interleaved layers via $\tanh(\gamma_\ell)$-gated cross-attention:
+Audio Flamingo 1 (`arXiv:2402.01831`) and Audio Flamingo 2 (`arXiv:2503.03983`) follow Flamingo by holding audio features $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ outside self-attention and injecting them into text hidden states $\mathbf{X}_{\mathrm{txt}}^{(l)}$ at interleaved layers via $\tanh(\gamma_l)$-gated cross-attention:
 
 $$
-\mathbf{Y}_{\mathrm{txt}}^{(\ell)} = \mathbf{X}_{\mathrm{txt}}^{(\ell)} + \tanh(\gamma_\ell)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(\ell)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
+\mathbf{Y}_{\mathrm{txt}}^{(l)} = \mathbf{X}_{\mathrm{txt}}^{(l)} + \tanh(\gamma_l)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(l)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
 \tag{2-32}
 $$
 
-**Zero-initialization safeguard**: Setting $\gamma_\ell = 0$ at step $0$ yields $\tanh(0) = 0$, so Eq. (2-32) collapses to the exact identity $\mathbf{Y}_{\mathrm{txt}}^{(\ell)} \equiv \mathbf{X}_{\mathrm{txt}}^{(\ell)}$ (`E02-15` measures exact $0.0$ drift), preventing random audio gradients from disrupting a frozen LLM at cold start.
+**Zero-initialization safeguard**: Setting $\gamma_l = 0$ at step $0$ yields $\tanh(0) = 0$, so Eq. (2-32) collapses to the exact identity $\mathbf{Y}_{\mathrm{txt}}^{(l)} \equiv \mathbf{X}_{\mathrm{txt}}^{(l)}$ (`E02-15` measures exact $0.0$ drift), preventing random audio gradients from disrupting a frozen LLM at cold start.
 
 Compare total attention pairs for prefix concatenation versus gated cross-attention:
 
@@ -712,7 +712,7 @@ Under gated cross-attention, backbone self-attention KV cache is **completely in
 2. **Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"**: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ causal attention trunk plus $4\times$ frame-stacking MLP (Voxtral Realtime), blue interface bars converge cleanly on **`12.5 Hz` ($80\ \mathrm{ms}$/frame)**.
 3. **Note the extremes**: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to `6.25 Hz` (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.
 
-> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and **SigLIP 2** (`SigLIP2-So400m` ~`543M`, `arXiv:2502.14786`) across **Qwen3-Omni** (`arXiv:2509.17765`; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 10a §10a.4 covers multimodal gradient balancing.
+> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and **SigLIP 2** (`SigLIP2-So400m` ~`543M`, `arXiv:2502.14786`) across **Qwen3-Omni** (`arXiv:2509.17765`; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
 
 ---
 
@@ -738,14 +738,14 @@ Before promoting any front-end or adapter from this chapter to production, audit
 
 ### 2.5.2 Engineering Selection Matrix: Pairing Encoders and Adapters Across Scenarios
 
-Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 13):
+Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 14):
 
 | Target Application | Recommended Front-End & Encoder | Recommended Adapter | Target Rate | Key Trade-Offs & Cross-Chapter Links |
 |---|---|---|---|---|
 | **High-accuracy multilingual ASR & LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ or $r=5$) or LFR | 10–16.7 Hz | Frame-aligned, simple and stable training; decoding & post-ASR in Chapter 5 |
 | **General audio understanding (speech + music + SFX)** | Qwen3-Omni AuT or Whisper + BEATs / EAT dual-path | Lightweight MLP / Strided Conv (or Window Q-Former for long clips) | 3–12.5 Hz | 2D spectrogram patches close polyphonic ambient blind spots; reasoning in Chapter 7 |
 | **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Zero future lookahead holds strict causal streaming floor; full-duplex in Chapters 9–10 |
-| **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 12 |
+| **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13 |
 | **Semantic teacher for discrete audio codecs** | Frozen WavLM (mid-upper layers) or w2v-BERT 2.0 / SenseVoice | Layer-weighted fusion or direct mid-layer tap | 25–50 Hz | Tap the 60%–80% phoneme-purity peak; codec distillation in Chapter 3 |
 
 <a name="sec-2-5-3"></a>
@@ -867,13 +867,13 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 
 #### E02-05: Seven-Layer Raw-Waveform CNN Stride and Receptive Field in wav2vec 2.0
 
-**Problem** (hand math + check): wav2vec 2.0, HuBERT, and WavLM share a seven-layer unpadded 1D waveform CNN on $16\ \mathrm{kHz}$ PCM with $(k_\ell, s_\ell, d_\ell)$ equal to $(10, 5, 1)$, four layers of $(3, 2, 1)$, and two layers of $(2, 2, 1)$. Using Eqs. (2-12) and (2-13), compute cumulative stride $S_7$, receptive field $R_7$, output frame rate, and inter-frame overlap duration.
+**Problem** (hand math + check): wav2vec 2.0, HuBERT, and WavLM share a seven-layer unpadded 1D waveform CNN on $16\ \mathrm{kHz}$ PCM with $(k_l, s_l, d_l)$ equal to $(10, 5, 1)$, four layers of $(3, 2, 1)$, and two layers of $(2, 2, 1)$. Using Eqs. (2-12) and (2-13), compute cumulative stride $S_7$, receptive field $R_7$, output frame rate, and inter-frame overlap duration.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
 1. Write out the prefix cumulative strides $S_0 \dots S_6$ first: `1, 5, 10, 20, 40, 80, 160`.
-2. **Common pitfall**: The recurrence $R_\ell = R_{\ell-1} + (k_\ell - 1)d_\ell S_{\ell-1}$ multiplies by the **previous** cumulative stride $S_{\ell-1}$, not the current $S_\ell$!
+2. **Common pitfall**: The recurrence $R_l = R_{l-1} + (k_l - 1)d_l S_{l-1}$ multiplies by the **previous** cumulative stride $S_{l-1}$, not the current $S_l$!
 
 </details>
 

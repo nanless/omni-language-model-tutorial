@@ -17,7 +17,7 @@
 
 ## 2. 上游开源参考仓库锁表（`SOURCES.lock.json`，不随仓打包源码或权重）
 
-[`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json)（`schema_version: 2.1`）跨九大技术分类（Cat 1–Cat 9）登记并锁定 **251 个**上游开源项目（含第 15 章离散扩散模型 `NKU-HLT/DIFFA`、`ML-GSAI/LLaDA`、`kuleshov-group/mdlm` 与 `kuleshov-group/bd3lms`）：
+[`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json)（`schema_version: 2.1`）跨九大技术分类（Cat 1–Cat 9）登记并锁定 **251 个**上游开源项目（含第 16 章离散扩散模型 `NKU-HLT/DIFFA`、`ML-GSAI/LLaDA`、`kuleshov-group/mdlm` 与 `kuleshov-group/bd3lms`）：
 
 - **100% 提交锚定与零随仓分发**：全部 251 个条目均锁定实测 40 位 Git 提交 SHA（0 仓 `unverified_upstream`），本仓库不随 Git 树打包任何第三方上游源码、预训练权重或训练语料。
 - **四层合规审计与五级门禁**：按“代码许可 × 权重许可 × 训练语料遗传条款 × 内嵌第三方依赖”四层记录，由 [`codes/chapters/ch00/upstream/fetch_upstreams.py`](codes/chapters/ch00/upstream/fetch_upstreams.py) 执行五级门禁：默认仅允许稀疏拉取 `permissive`（184 仓）与 `weak_copyleft`（4 仓，合计 188 仓），默认拒绝 `strong_copyleft`（2 仓，须显式传 `--allow-copyleft`）与 `non_commercial_research`（61 仓，须显式传 `--allow-non-commercial`），并自动注入 `GIT_LFS_SKIP_SMUDGE=1` 与 42 条二进制排除规则。

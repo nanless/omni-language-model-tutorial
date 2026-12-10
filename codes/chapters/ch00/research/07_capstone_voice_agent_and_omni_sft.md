@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
-> **手册定位**：本手册串联全书 25 章（`Ch 00–21` 含 `Ch 10a`），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
+> **手册定位**：本手册串联全书 25 章（`Ch 00–21` 含 `Ch 9`），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
 >
 > **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)。
 
@@ -16,11 +16,11 @@
 
 | 实战环节 | 串联章节与手册 | 验证核心原理 |
 | :--- | :--- | :--- |
-| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 05–06`、`Ch 09–10`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
-| **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 09–10`、`Ch 13`、`Ch 16–17`、`Ch 20` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
-| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 02`、`Ch 05`、`Ch 10a`、`Ch 13`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
-| **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 03–04`、`Ch 10a`、`Ch 11`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
-| **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 07–08`、`Ch 12–13`、`Ch 16`、`Ch 18 §18.1`、`Ch 19–21` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
+| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 05–06`、`Ch 11–10`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
+| **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 11–10`、`Ch 14`、`Ch 17–17`、`Ch 20` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
+| **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 02`、`Ch 05`、`Ch 9`、`Ch 14`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
+| **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 03–04`、`Ch 9`、`Ch 10`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
+| **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 07–08`、`Ch 13–13`、`Ch 17`、`Ch 19 §19.1`、`Ch 19–21` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
 
 ### 1.2 三档硬件分级与四条红线门禁
 
@@ -264,7 +264,7 @@ if __name__ == "__main__":
 
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 10 章 §10.3.2、`E20-09`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
+流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -762,7 +762,7 @@ if __name__ == "__main__":
 
 ### 3.1 500 条双语清洗、声学 MinHash 去重与四层许可门禁（`[C-隔离环境复现配方]`）
 
-参照 `Ch 10a`（`10a_data-engineering-and-multimodal-pretraining.md`）与第 11 章 `E11-04`/`E11-05`，入库执行五道过滤：
+参照 `Ch 9`（`09_data-engineering-and-multimodal-pretraining.md`）与第 10 章 `E10-04`/`E10-05`，入库执行五道过滤：
 
 - **切片**：统一 16/24 kHz WAV，以 `silero-vad`（MIT）配 `pyannote/speaker-diarization-3.1`（MIT）或 `Streaming Sortformer v2`（CC-BY-4.0，`arXiv:2507.18446`）切 3～30 s 单人段。
 - **对齐**：用 `Qwen3-ASR-1.7B`（Apache-2.0，`arXiv:2601.21337`）或 `faster-whisper`（MIT）转写并滤掉复读。
@@ -921,7 +921,7 @@ if __name__ == "__main__":
 
 ### 3.2 `ms-swift` 多阶段 LoRA SFT 与文本回放防遗忘（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
-纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E11-02` 语音税滑坡。依据 `Ch 10a`/`Ch 11` 的 `ρ_txt` 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
+纯音频微调（$\rho_{\mathrm{txt}}=0$）会诱发 `E10-02` 语音税滑坡。依据 `Ch 9`/`Ch 10` 的 `ρ_txt` 帕累托膝点（0.45～0.55），将 500 条音频与 500 条商用文本指令按 `1:1`（$\rho_{\mathrm{txt}}=0.50$）混合，在 Apache-2.0 的 **`Qwen/Qwen2.5-Omni-7B`**（`arXiv:2503.20215`）上分两阶段微调：Stage 1 先 warmup 音频投影器并输出至 `output/stage1_aligner`，Stage 2 直接加载该 checkpoint 进行联合 LoRA 微调。
 
 若偏向 ASR 或纯语音对话，可换为 Apache-2.0 的 `Qwen/Qwen3-ASR-1.7B` 或 `FunAudioLLM/Fun-Audio-Chat-8B`（`arXiv:2512.20156`）。单卡 24 GiB 或 ZeRO-3 须按 [HB-03](03_training_sft_and_rl_recipes.md) §2.4 设 `ENABLE_AUDIO_OUTPUT=0` 跳过 Talker 防死锁。
 
@@ -1040,7 +1040,7 @@ if __name__ == "__main__":
 
 ### 3.3 上线前“四条评测红线”与第五合规门禁自动化审计（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-合并与量化后的 checkpoint 须严格按全书 `AGENTS.md §3`、第 13 章 `§13.1` 与第 20 章 `§20.4.3` 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 `CMOS >= -0.10` / `SIM-o >= 0.70` 进一步收紧至 `-0.05` / `0.75`：
+合并与量化后的 checkpoint 须严格按全书 `AGENTS.md §3`、第 14 章 `§14.1` 与第 20 章 `§21.4.3` 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 `CMOS >= -0.10` / `SIM-o >= 0.70` 进一步收紧至 `-0.05` / `0.75`：
 
 | 门禁编号（对齐全书四红线） | 核心验收指标 | 生产 CI 放行阈值 |
 | :--- | :--- | :--- |
@@ -1157,7 +1157,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 ### 4.1 实战高频故障 → 附录 B 六级排障层映射
 
-下表将零基排障层 `L0–L5` 一一映射至附录 B（`20_appendix-guide.md` §20.3.2）`Layer 1–6` 故障码，严格按“上游物理优先”归因：
+下表将零基排障层 `L0–L5` 一一映射至附录 B（`21_appendix-guide.md` §21.3.2）`Layer 1–6` 故障码，严格按“上游物理优先”归因：
 
 | 排障层（`L0–L5` ↔ 附录 B） | 实战症状 | 附录 B 故障码 | 探针与修复 |
 | :--- | :--- | :--- | :--- |
@@ -1172,7 +1172,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 1. **双系统升级**：升级实战一为 `Gander`（`arXiv:2609.08977`）式 1 s 小脑 + `faster-whisper` + 三原语 MCP（`context_fetch`/`memory_search`/`share`）。
 2. **音频偏好对齐**：按 [HB-03](03_training_sft_and_rl_recipes.md) 用 `verl-omni`/`ms-swift` 对实战二权重跑 `DAPO`/`DiffRO`/`DuplexPO`，验证难度过滤与韵律奖励。
-3. **音视频口型同步**：接摄像头与数字人（第 17 章），按所用基座对齐物理时钟（Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`），按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
+3. **音视频口型同步**：接摄像头与数字人（第 18 章），按所用基座对齐物理时钟：Qwen2.5-Omni 用 `round(t_ms / 40)`，Qwen3-Omni 用 `round(t_ms / 80)` 交错 `[24,20,20]`；按音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ 守住 ITU-R BT.1359 广播窗 `[-125, +45] ms` 与 EBU R37 紧口型窗 `[-60, +40] ms`。
 4. **反伪造与水印压测**：嵌入 `WavMark`/`SilentCipher`（MIT），经 24 kbps Opus 重编码测 BER，上行串联 `AASIST` 反伪造门禁。
 
 ---
@@ -1180,4 +1180,4 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 ## 延伸与关联导航
 
 - 训练与 RL 源码见 [HB-03](03_training_sft_and_rl_recipes.md)；Serving、端侧与 AEC 修复见 [HB-04](04_serving_edge_and_voice_agents.md)；零 GPU 练习与 Lab 1～6 见 [HB-05](05_exercises_audio_and_labs.md)；榜单与许可总账见 [HB-06](06_benchmarks_errata_and_licenses.md) 及 [HB-00](README.md)。
-- 对应正文：`10_voice-agent-engineering.md`、`10a_data-engineering-and-multimodal-pretraining.md`、`11_sft-preference-and-audio-rl.md`、`12_streaming-serving-edge.md`、`13_evaluation-benchmarks-selection.md`、`20_appendix-guide.md`。
+- 对应正文：`12_voice-agent-engineering.md`、`09_data-engineering-and-multimodal-pretraining.md`、`10_sft-preference-and-audio-rl.md`、`13_streaming-serving-edge.md`、`14_evaluation-benchmarks-selection.md`、`21_appendix-guide.md`。

@@ -1,1 +1,1 @@
-"""Deterministic audio demonstration generators for Chapter 12."""
+"""Deterministic audio demonstrations for Chapter 12."""

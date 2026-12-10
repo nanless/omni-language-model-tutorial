@@ -31,8 +31,8 @@
 | :--- | :--- | :--- | :--- |
 | 梅尔谱、因果感受野与神经编解码（第 2～3 章） | `ch02/core/stft_mel.py`、`ch03/core/vq_rvq_fsq.py`、`ch03/core/vocoder_gan_flow.py` | `kyutai-labs/moshi`（Mimi Split-RVQ）、`neuphonic/neucodec`（8D FSQ）、`QwenLM/Qwen3-TTS` | [`HB-01`](01_codecs_and_tokenizers.md) |
 | 流式 ASR、流匹配 TTS 与音频理解推理（第 5～8 章） | `ch05/core/ctc_rnnt_beam.py`、`ch06/core/tts_flow_g2p.py`、`ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`、`SWivid/F5-TTS`、`kyutai-labs/pocket-tts`、`QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
-| 数据清洗去重、抗遗忘微调与音频 RL（第 10a、11 章） | `ch10a/core/data_pretraining.py`、`ch11/core/data_curriculum_mixer.py`、`ch11/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`、`verl-project/verl-omni`、`open-mmlab/Amphion`、`huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
-| 全双工状态机、Serving 与异构量化（第 9、10、12 章） | `ch09/core/duplex_state_machine.py`、`ch10/core/turn_rollback_memory.py`、`ch12/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`、`OpenBMB/llama.cpp-omni`、`vllm-project/vllm-omni`、`pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
+| 数据清洗去重、抗遗忘微调与音频 RL（第 10a、11 章） | `ch09/core/data_pretraining.py`、`ch10/core/data_curriculum_mixer.py`、`ch10/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`、`verl-project/verl-omni`、`open-mmlab/Amphion`、`huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
+| 全双工状态机、Serving 与异构量化（第 9、10、12 章） | `ch11/core/duplex_state_machine.py`、`ch12/core/turn_rollback_memory.py`、`ch13/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`、`OpenBMB/llama.cpp-omni`、`vllm-project/vllm-omni`、`pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
 
 ---
 
@@ -46,7 +46,7 @@
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 10a、11 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9、10、12 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
 | **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～21 章 | 339 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南 | 已发布 |
-| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 13 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
+| **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 14 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 10、10a、11、12、20 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
 
 ---

@@ -247,7 +247,7 @@ def setup_canvas(
 
 
 # ---------------------------------------------------------------------------
-# Chapter 9 Concept Diagrams: fig116 .. fig118
+# Chapter 11 Concept Diagrams: fig116 .. fig118
 # ---------------------------------------------------------------------------
 
 def make_fig116_concept_l0_l3_duplex_levels() -> Path:
@@ -571,7 +571,7 @@ def make_fig118_concept_backchannel_vs_bargein() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Chapter 10 Concept Diagrams: fig119 .. fig121
+# Chapter 12 Concept Diagrams: fig119 .. fig121
 # ---------------------------------------------------------------------------
 
 def make_fig119_concept_gander_dual_brain() -> Path:
@@ -609,7 +609,7 @@ def make_fig119_concept_gander_dual_brain() -> Path:
              r"围栏准入 (式 10-2)：$\sigma_j \neq \mathrm{cancelled}\ \wedge\ (b_{\mathrm{fork}}=1\ \vee\ r = g_j)$",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=1.1, fontsize=7.9, fontweight=600)
 
-    # Enlarged concrete timeline (Ch10 E10-11: Tuesday -> Wednesday flight change)
+    # Enlarged concrete timeline (Ch10 E12-11: Tuesday -> Wednesday flight change)
     draw_box(ax, 3.96, 1.36, 4.88, 2.22, "", fc="#FFFFFF", ec=PALETTE["line"], lw=1.0, rounding=0.07)
     ax.text(6.40, 3.38, "端到端时序案例：用户中途改口航班（围栏拦截迟到旧回调）",
             ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["ink"])
@@ -1118,7 +1118,7 @@ def make_fig124_concept_duplexpo_mgrd_windows() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Chapter 12 Concept Diagrams: fig125 .. fig127
+# Chapter 13 Concept Diagrams: fig125 .. fig127
 # ---------------------------------------------------------------------------
 
 def make_fig125_concept_disaggregated_serving() -> Path:
@@ -1138,7 +1138,7 @@ def make_fig125_concept_disaggregated_serving() -> Path:
     draw_box(ax, 2.02, 5.54, 3.20, 0.34, "长 Prefill 独占 GPU (400 ms)", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=7.6, fontweight=600, rounding=0.04)
     draw_box(ax, 5.36, 5.54, 2.50, 0.34, "80 ms 音频帧被迫排队卡顿！", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.9, ls="--", fontsize=7.6, text_color=PALETTE["rust"], rounding=0.04)
     draw_arrow(ax, (7.96, 5.71), (8.36, 5.71), color=PALETTE["teal"], lw=1.5)
-    draw_box(ax, 8.42, 5.54, 3.86, 0.34, "解耦后：TTFA 426 s → 1.16 s（TTS 64 ms）", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, text_color=PALETTE["teal"], fontweight=600, rounding=0.04)
+    draw_box(ax, 8.42, 5.54, 3.86, 0.34, "异步流式后：426 s → 1.16 s（TTS 64 ms）", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, text_color=PALETTE["teal"], fontweight=600, rounding=0.04)
 
     # Disaggregated 3-Stage boxes
     draw_box(ax, 0.38, 4.18, 2.18, 1.08, "前置编码 & 前缀缓存\nAuT / ViT 流式编码\nRadix 复用提示 KV",
@@ -1365,7 +1365,7 @@ def make_fig127_concept_llamacpp_omni_sliding_kv() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Chapter 13 Concept Diagrams: fig128 .. fig129
+# Chapter 14 Concept Diagrams: fig128 .. fig129
 # ---------------------------------------------------------------------------
 
 def make_fig128_concept_four_eval_redlines() -> Path:
@@ -1388,7 +1388,7 @@ def make_fig128_concept_four_eval_redlines() -> Path:
         draw_box(ax, cx + 0.12, cy + ch - 0.44, cw - 0.24, 0.34, ctitle,
                  fc=cec, ec=cec, lw=0.7, fontsize=8.2, text_color="#FFFFFF", rounding=0.05, fontweight=600, zorder=3)
 
-    # ---- Schematic 1 (Top-Left, Redline 1): Cross-panel +0.83 MOS bias (E13-05) vs Blind CMOS ----
+    # ---- Schematic 1 (Top-Left, Redline 1): Cross-panel +0.83 MOS bias (E14-05) vs Blind CMOS ----
     draw_box(ax, 0.34, 3.76, 2.94, 1.72, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, rounding=0.06, zorder=3)
     ax.text(1.81, 5.30, "× 跨面板绝对 MOS 偏置", ha="center", va="center", fontsize=7.8, fontweight=600, color=PALETTE["rust"], zorder=5)
     # Visible ruler tracks above white box (zorder=4!)
@@ -1430,7 +1430,7 @@ def make_fig128_concept_four_eval_redlines() -> Path:
              "裁判换序翻转 52%\n规范：双序互换\n+ 100–200 条\n真人锚点校准",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.95, fontsize=7.5, linespacing=1.36, zorder=5)
 
-    # ---- Schematic 3 (Bottom-Left, Redline 3): D_win vs D_hop Framing Schematic (E13-09 exact!) ----
+    # ---- Schematic 3 (Bottom-Left, Redline 3): D_win vs D_hop Framing Schematic (E14-09 exact!) ----
     draw_box(ax, 0.34, 1.12, 5.76, 1.72, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.95, rounding=0.06, zorder=3)
     wx0 = 0.56
     ax.add_patch(Rectangle((wx0, 2.34), 2.36, 0.26, facecolor=TINTS["blue"], edgecolor=PALETTE["blue"], lw=1.1, zorder=5))

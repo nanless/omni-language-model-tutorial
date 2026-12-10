@@ -60,10 +60,25 @@ def _cached_tracks() -> dict[str, np.ndarray]:
 
 
 def _run_e07_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E07-01 [T1]: Symmetric CLAP InfoNCE 2x2 hand-calculable toy & 4x4 orthogonal limit ln(B)."""
-    a2 = np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float64)
-    t2 = np.array([[0.8, 0.6], [0.6, 0.8]], dtype=np.float64)
-    res2 = clap_infonce_loss_and_grad(a2, t2, temperature=0.5)
+    """E07-01 [T1]: Symmetric CLAP InfoNCE B=3 hard-negative batch (S_ii=0.85, S_ij=0.55, T=0.10) & 4x4 orthogonal limit."""
+    # Exact unit vectors in R^4 realizing equicorrelated S_ii = 0.85 and S_{i!=j} = 0.55:
+    # Let u_i in R^3 be orthonormal; set a_i = [alpha * e_i, sqrt(1 - alpha^2)] and
+    # t_i = [beta * e_i + gamma * (1_3 - e_i), delta] with exact inner products 0.85 and 0.55.
+    # Simpler exact construction: Gram-factor a_i = I_3 padded with 0, and t_i in R^4 with
+    # t_i[j] = 0.85 if i==j else 0.55, impossible if norm>1; instead split symmetric positive-definite:
+    # Base 3x3 equicorrelated Gram G with G_ii=1, G_{i!=j}=rho; choose audio = G^{1/2} padded, text = cos(phi)*audio + sin(phi)*orth!
+    # With rho = 0.55 / 0.85 = 11/17 in ( -1/2, 1 ), G is strictly PD! Then <a_i, t_i> = 0.85*1 = 0.85,
+    # and <a_i, t_j> = 0.85 * (11/17) = 0.55 identically!
+    rho = 0.55 / 0.85
+    g3 = (1.0 - rho) * np.eye(3, dtype=np.float64) + rho * np.ones((3, 3), dtype=np.float64)
+    eigvals, eigvecs = np.linalg.eigh(g3)
+    x3 = eigvecs @ np.diag(np.sqrt(eigvals)) @ eigvecs.T  # unit rows with <x_i, x_j> = rho
+    a3 = np.hstack([x3, np.zeros((3, 3), dtype=np.float64)])
+    sin_phi = math.sqrt(1.0 - 0.85 ** 2)
+    t3 = np.hstack([0.85 * x3, sin_phi * np.eye(3, dtype=np.float64)])
+    res3 = clap_infonce_loss_and_grad(a3, t3, temperature=0.10)
+    p_pos = 1.0 / (1.0 + 2.0 * math.exp(-3.0))
+
     # Orthogonal 4x4 batch: S = 0 -> exact loss = ln(4)
     a4 = np.hstack([np.eye(4), np.zeros((4, 4))])
     t4 = np.hstack([np.zeros((4, 4)), np.eye(4)])
@@ -71,18 +86,19 @@ def _run_e07_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "2x2 cosine similarity S (T=0.5)", res2["similarity"]))
-            print(format_trace_step(2, "2x2 symmetric InfoNCE loss & MI LB", f"loss={res2['loss']:.6f}, sym_diff={abs(res2['loss_a2t']-res2['loss_t2a']):.2e}, MI_lb={res2['mi_lower_bound_nats']:.6f} nats"))
+            print(format_trace_step(1, "3x3 hard-negative cosine similarity S (T=0.10)", np.round(res3["similarity"], 4)))
+            print(format_trace_step(2, "3x3 symmetric InfoNCE & MI LB", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, sym_diff={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, MI_lb={res3['mi_lower_bound_nats']:.6f} nats"))
             print(format_trace_step(3, "4x4 orthogonal limit S=0 vs ln(4)", f"loss={res4_orth['loss']:.6f}, exact ln(4)={math.log(4.0):.6f}, err={abs(res4_orth['loss']-math.log(4.0)):.2e}"))
         else:
-            print(format_trace_step(1, "2x2 余弦相似度矩阵 S (T=0.5)", res2["similarity"]))
-            print(format_trace_step(2, "2x2 对称 InfoNCE 损失与互信息下界", f"loss={res2['loss']:.6f}, 对称差={abs(res2['loss_a2t']-res2['loss_t2a']):.2e}, MI下界={res2['mi_lower_bound_nats']:.6f} nats"))
+            print(format_trace_step(1, "3x3 难负例余弦相似度矩阵 S (T=0.10)", np.round(res3["similarity"], 4)))
+            print(format_trace_step(2, "3x3 对称 InfoNCE 损失与互信息下界", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, 对称差={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, MI下界={res3['mi_lower_bound_nats']:.6f} nats"))
             print(format_trace_step(3, "4x4 正交退化极限 S=0 对比 ln(4)", f"loss={res4_orth['loss']:.6f}, 精确 ln(4)={math.log(4.0):.6f}, 误差={abs(res4_orth['loss']-math.log(4.0)):.2e}"))
 
     return {
-        "toy2_loss": round(float(res2["loss"]), 6),
-        "toy2_symmetry_diff": abs(float(res2["loss_a2t"]) - float(res2["loss_t2a"])),
-        "toy2_mi_lb_nats": round(float(res2["mi_lower_bound_nats"]), 6),
+        "batch3_p_pos": round(p_pos, 6),
+        "batch3_loss": round(float(res3["loss"]), 6),
+        "batch3_symmetry_diff": abs(float(res3["loss_a2t"]) - float(res3["loss_t2a"])),
+        "batch3_mi_lb_nats": round(float(res3["mi_lower_bound_nats"]), 6),
         "orth4_loss": round(float(res4_orth["loss"]), 6),
         "exact_ln4": round(math.log(4.0), 6),
         "orth4_limit_err": abs(float(res4_orth["loss"]) - math.log(4.0)),

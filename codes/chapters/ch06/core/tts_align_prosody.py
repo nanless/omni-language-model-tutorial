@@ -822,7 +822,7 @@ def ctc_gop_segmentation_free(
 
 
 # ---------------------------------------------------------------------------
-# 5. TTS Multi-Objective Reward Signal Interface (ZERO RL derivations -> Ch 11)
+# 5. TTS Multi-Objective Reward Signal Interface (ZERO RL derivations -> Ch 10)
 # ---------------------------------------------------------------------------
 
 def tts_reward_signal_bundle(
@@ -834,7 +834,7 @@ def tts_reward_signal_bundle(
     weights: tuple[float, float, float, float] = (0.45, 0.30, 0.15, 0.10),
 ) -> dict:
     """[Stylized Model] Compute scalar TTS evaluation / reward signal bundle fed to post-training
-    optimizers (RL math & DiffRO/GRPO derivations live exclusively in Ch 11 §11.4).
+    optimizers (RL math & DiffRO/GRPO derivations live exclusively in Ch 10 §10.4).
 
     Textbook anchor: Ch 06 §6.5.3 (E06-18).
     Components normalized to [0, 1] before weighted aggregation:

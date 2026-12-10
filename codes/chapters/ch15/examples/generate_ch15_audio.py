@@ -1,13 +1,5 @@
-"""Generate 6 deterministic Chapter 15 audio demonstrations + MANIFEST.json (zero GPU).
-
-All 6 WAV clips share one explicit group export gain (no per-file peak normalization)
-so relative loudness and spectral distortion differences are faithfully preserved:
-  1. ch15_ref_clean_phrase.wav         - Clean 16 kHz vowel-formant reference phrase
-  2. ch15_discrete_low_bitrate_buzz.wav - Coarse low-bitrate single-VQ buzz & staircase formants
-  3. ch15_cont_ar_drift_no_sigma.wav    - Continuous AR exposure-bias drift without sigma-VAE
-  4. ch15_cont_ar_sigma_vae_stable.wav  - sigma-VAE stabilized continuous latent trajectory
-  5. ch15_discrete_diff_2step.wav       - 2-step absorbing-mask discrete diffusion (choppy glitches)
-  6. ch15_discrete_diff_8step.wav       - 8-step absorbing-mask discrete diffusion refinement
+"""Generate 8 deterministic Chapter 15 STEREO/BINAURAL audio demonstrations
++ MANIFEST.json (zero GPU) using shared per-group export gains.
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio
@@ -28,322 +20,405 @@ import wave
 
 import numpy as np
 
-from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch15.core.discrete_diffusion_toy import (
-    continuous_ar_exposure_bias_rollout,
-    discrete_diffusion_iterative_unmask,
+from codes.chapters.ch15.core.spatial_foa_bridge import (
+    ab_sdr_db,
+    comb_filter_metrics,
+    decode_foa_to_binaural,
+    encode_foa_ambix,
+    iwamoto_opd_decompose,
+    observation_adding_mix,
 )
 
 SAMPLE_RATE = 16000
-DURATION_S = 2.56
-N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
-LATENT_FPS = 25  # 40 ms frame rate (64 frames across 2.56 s)
-N_FRAMES = int(round(DURATION_S * LATENT_FPS))  # 64
-SEED = 202615
+DURATION_S = 3.20
+N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 51200 samples per channel
+SEED = 202614
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch15_ref_clean_phrase.wav",
-    "ch15_discrete_low_bitrate_buzz.wav",
-    "ch15_cont_ar_drift_no_sigma.wav",
-    "ch15_cont_ar_sigma_vae_stable.wav",
-    "ch15_discrete_diff_2step.wav",
-    "ch15_discrete_diff_8step.wav",
+    "ch15_01_noisy_reverb_input.wav",
+    "ch15_02_aggressive_se_musical_noise.wav",
+    "ch15_03_observation_adding_balanced.wav",
+    "ch15_04_generative_clean_recon.wav",
+    "ch15_05_binaural_left_45deg_foa.wav",
+    "ch15_06_binaural_right_45deg_foa.wav",
+    "ch15_07_mono_downmix_spatial_collapse.wav",
+    "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
-# 12 canonical formant-pitch clusters covering the 5-vowel continuous speech manifold
-# Each row: (f0_hz, F1_hz, F2_hz, F3_hz, spectral_tilt_exp)
-CLUSTER_CENTERS = np.array(
-    [
-        [124.0, 730.0, 1090.0, 2440.0, 0.80],  # 0: /a/ low
-        [136.0, 680.0, 1260.0, 2490.0, 0.80],  # 1: /a->i/ glide
-        [148.0, 480.0, 1780.0, 2760.0, 0.78],  # 2: /i/ onset
-        [156.0, 290.0, 2260.0, 2990.0, 0.76],  # 3: /i/ nucleus
-        [152.0, 410.0, 2050.0, 2730.0, 0.78],  # 4: /i->e/ glide
-        [144.0, 530.0, 1840.0, 2480.0, 0.80],  # 5: /e/ nucleus
-        [138.0, 460.0, 1460.0, 2380.0, 0.82],  # 6: /e->u/ glide
-        [132.0, 320.0, 910.0, 2260.0, 0.85],   # 7: /u/ nucleus
-        [128.0, 390.0, 880.0, 2310.0, 0.84],   # 8: /u->o/ glide
-        [122.0, 560.0, 850.0, 2400.0, 0.82],   # 9: /o/ nucleus
-        [116.0, 620.0, 960.0, 2420.0, 0.83],   # 10: /o/ cadence
-        [112.0, 690.0, 1050.0, 2430.0, 0.84],  # 11: /o->a/ release
-    ],
-    dtype=np.float64,
-)
 
-
-def _build_reference_latent_and_tokens() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Build smooth 64-frame (25 Hz) acoustic latent trajectory [f0, F1, F2, F3, tilt],
-    discrete cluster token sequence (0..11), and smooth syllabic amplitude envelope.
-    """
-    # Token trajectory traverses the 5-vowel phrase smoothly across 64 frames
-    token_path = np.round(np.linspace(0.0, 11.0, N_FRAMES)).astype(np.int64)
-    # Add gentle expressive melodic undulation across 5 syllables
-    frame_t = np.arange(N_FRAMES, dtype=np.float64) / LATENT_FPS
-    z_ref = CLUSTER_CENTERS[token_path].copy()
-    z_ref[:, 0] += 8.0 * np.sin(2.0 * math.pi * 1.25 * frame_t)
-    z_ref[:, 1] += 22.0 * np.sin(2.0 * math.pi * 0.9 * frame_t)
-    z_ref[:, 2] += 45.0 * np.cos(2.0 * math.pi * 0.8 * frame_t)
-
-    # 5-syllable raised-cosine energy envelope across 2.56 s
-    sample_t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-    syllable_windows = (
-        (0.08, 0.52),
-        (0.58, 1.02),
-        (1.08, 1.52),
-        (1.58, 2.02),
-        (2.08, 2.48),
-    )
-    env = np.zeros(N_SAMPLES, dtype=np.float64)
-    for s_start, s_end in syllable_windows:
-        mask = (sample_t >= s_start) & (sample_t <= s_end)
-        u = (sample_t[mask] - s_start) / (s_end - s_start)
-        env[mask] = np.sin(math.pi * u) ** 0.8
-    return z_ref, token_path, env
-
-
-def _render_waveform_from_latent(
-    z_frames: np.ndarray,
-    env: np.ndarray,
+def _synth_formant_phrase(
+    n_samples: int,
+    sample_rate: int,
     *,
-    buzz_amount: float = 0.0,
-    drift_roughness: np.ndarray | None = None,
-    seed_offset: int = 0,
+    f0_base: float,
+    syllables: list[tuple[float, float, list[tuple[float, float]], float]],
+    seed_offset: int,
 ) -> np.ndarray:
-    """Synthesize a 16 kHz mono harmonic-formant waveform from 25 Hz latent frames
-    [f0, F1, F2, F3, spectral_tilt].
-    """
+    """Deterministic multi-formant speech-like synthesizer (zero external dependencies)."""
+    t = np.arange(n_samples, dtype=np.float64) / sample_rate
     rng = np.random.default_rng(SEED + seed_offset)
-    frame_idx = np.linspace(0.0, N_FRAMES - 1, N_SAMPLES, dtype=np.float64)
-    grid_f = np.arange(N_FRAMES, dtype=np.float64)
 
-    f0_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 0]), 65.0, 420.0)
-    f1_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 1]), 180.0, 1500.0)
-    f2_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 2]), 550.0, 3400.0)
-    f3_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 3]), 1600.0, 4500.0)
-    tilt_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 4]), 0.30, 1.40)
+    f0 = f0_base * (1.0 + 0.08 * np.sin(2.0 * np.pi * 0.9 * t) - 0.06 * (t / max(t[-1], 1e-6)))
+    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
+    sig = np.zeros(n_samples, dtype=np.float64)
+    max_harm = min(24, int((sample_rate * 0.44) / max(f0_base, 80.0)))
 
-    phase = 2.0 * math.pi * np.cumsum(f0_s) / SAMPLE_RATE
-    sig = np.zeros(N_SAMPLES, dtype=np.float64)
-    bw1, bw2, bw3 = 85.0, 115.0, 175.0
+    for start_s, end_s, formants, amp in syllables:
+        s0 = max(0, int(round(start_s * sample_rate)))
+        s1 = min(n_samples, int(round(end_s * sample_rate)))
+        if s1 <= s0:
+            continue
+        seg_len = s1 - s0
+        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
+        env = np.sin(np.pi * u) ** 0.70
+        f0_seg = f0[s0:s1]
+        ph_seg = phase[s0:s1]
+        seg = np.zeros(seg_len, dtype=np.float64)
+        for h in range(1, max_harm + 1):
+            fh = h * f0_seg
+            spec_env = np.zeros(seg_len, dtype=np.float64)
+            for fc, bw in formants:
+                spec_env += 1.0 / (1.0 + ((fh - fc) / bw) ** 2)
+            seg += (spec_env / (h ** 0.75)) * np.sin(h * ph_seg)
 
-    for h in range(1, 25):
-        fh = h * f0_s
-        spec_env = (
-            1.0 / (1.0 + ((fh - f1_s) / bw1) ** 2)
-            + 0.85 / (1.0 + ((fh - f2_s) / bw2) ** 2)
-            + 0.55 / (1.0 + ((fh - f3_s) / bw3) ** 2)
-        )
-        sig += (spec_env / (float(h) ** tilt_s)) * np.sin(h * phase)
-
-    if buzz_amount > 0.0:
-        # Simulate coarse VQ spectral quantization buzz (high-frequency harmonic aliasing + staircase)
-        q_steps = 12.0
-        sig_q = np.round(sig * q_steps) / q_steps
-        buzz_hf = np.sin(26.0 * phase) * 0.22 + np.sin(31.0 * phase) * 0.16
-        sig = (1.0 - buzz_amount) * sig + buzz_amount * (sig_q + buzz_hf)
-
-    if drift_roughness is not None:
-        rough_s = np.interp(frame_idx, grid_f, drift_roughness)
-        white = rng.standard_normal(N_SAMPLES)
-        # Band-limited metallic artifact proportional to off-manifold latent error
+        # Crisp consonant burst at syllable onset
+        burst_n = min(int(0.020 * sample_rate), seg_len)
+        white = rng.standard_normal(burst_n)
         hp = np.diff(white, prepend=white[0])
-        sig = sig + rough_s * (0.28 * hp + 0.35 * np.sin(19.0 * phase))
+        seg[:burst_n] += 0.14 * hp * np.hanning(burst_n)
 
-    sig = sig * env
-    # Soft saturation guard mimicking neural decoder tanh output bound
-    return np.tanh(sig * 0.38)
+        seg_peak = float(np.max(np.abs(seg))) + 1e-12
+        sig[s0:s1] += amp * (seg / seg_peak) * env
 
-
-def _log_mel_rmse_db(ref: np.ndarray, test: np.ndarray) -> float:
-    lm_ref = log_mel_spectrogram(ref, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
-    lm_tst = log_mel_spectrogram(test, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
-    return float(np.sqrt(np.mean((lm_tst - lm_ref) ** 2)))
+    return sig
 
 
-def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
-    clipped = np.clip(signal, -1.0, 1.0)
-    pcm = np.round(clipped * 32767.0).astype("<i2")
+def _apply_simple_room_reverb(sig: np.ndarray, sample_rate: int, rng: np.random.Generator) -> np.ndarray:
+    """Lightweight deterministic synthetic RIR (direct path + early reflections + RT60 ~0.35 s tail)."""
+    ir_len = int(0.32 * sample_rate)
+    rir = np.zeros(ir_len, dtype=np.float64)
+    rir[0] = 1.0
+    # Discrete early reflections
+    for delay_ms, gain in ((11.0, 0.34), (19.5, -0.26), (31.0, 0.20), (47.0, -0.14)):
+        idx = int(round(delay_ms * 1e-3 * sample_rate))
+        if idx < ir_len:
+            rir[idx] += gain
+    # Exponentially decaying late diffuse tail
+    t_ir = np.arange(ir_len, dtype=np.float64) / sample_rate
+    tail = rng.standard_normal(ir_len) * np.exp(-6.9 * t_ir / 0.35) * 0.045
+    tail[: int(0.025 * sample_rate)] = 0.0
+    rir += tail
+    rir /= math.sqrt(float(np.sum(rir ** 2)) + 1e-12)
+    return np.convolve(sig, rir)[: sig.size]
+
+
+def _aggressive_spectral_subtraction(
+    noisy: np.ndarray,
+    noise_est_sig: np.ndarray,
+    n_fft: int = 512,
+    hop: int = 256,
+    over_sub: float = 2.8,
+    floor: float = 0.015,
+) -> np.ndarray:
+    """Aggressive zero-smoothing STFT spectral subtraction that intentionally exposes
+    classic nonlinear musical-noise artifacts and spectral holes (Ch 15 SE-ASR mismatch).
+    """
+    n = noisy.size
+    win = np.sqrt(0.5 * (1.0 - np.cos(2.0 * np.pi * np.arange(n_fft, dtype=np.float64) / n_fft)))
+    # Symmetric hop padding guarantees exact COLA (norm == 1.0) across the entire [hop : hop + n] slice
+    x_pad = np.pad(noisy, (hop, n_fft))
+    n_pad = np.pad(noise_est_sig, (hop, n_fft))
+    n_frames = 1 + (x_pad.size - n_fft) // hop
+
+    # Estimate average noise power spectrum
+    noise_psd = np.zeros(n_fft // 2 + 1, dtype=np.float64)
+    for l_idx in range(n_frames):
+        s0 = l_idx * hop
+        nf = np.fft.rfft(n_pad[s0 : s0 + n_fft] * win, n=n_fft)
+        noise_psd += np.abs(nf) ** 2
+    noise_psd /= max(n_frames, 1)
+
+    out = np.zeros_like(x_pad)
+    norm = np.zeros_like(x_pad)
+    for l_idx in range(n_frames):
+        s0 = l_idx * hop
+        xf = np.fft.rfft(x_pad[s0 : s0 + n_fft] * win, n=n_fft)
+        mag2 = np.abs(xf) ** 2
+        # Aggressive hard half-wave rectification -> random isolated residual spectral peaks ("musical noise")!
+        clean_mag2 = np.maximum(mag2 - over_sub * noise_psd, floor * mag2)
+        gain = np.sqrt(clean_mag2 / (mag2 + 1e-18))
+        # Extra sharp gate punching spectral holes in weaker bins
+        gain = np.where(gain < 0.28, floor, gain)
+        yf = gain * xf
+        y_frame = np.fft.irfft(yf, n=n_fft) * win
+        out[s0 : s0 + n_fft] += y_frame
+        norm[s0 : s0 + n_fft] += win ** 2
+
+    out = out / np.maximum(norm, 1e-12)
+    return out[hop : hop + n]
+
+
+def _encode_stereo_pcm16_wav_bytes(
+    ch0_left: np.ndarray,
+    ch1_right: np.ndarray,
+    sample_rate: int = SAMPLE_RATE,
+) -> bytes:
+    """Interleave stereo/binaural [Ch0=Left, Ch1=Right] as 16-bit PCM WAV bytes."""
+    left = np.clip(ch0_left, -1.0, 1.0)
+    right = np.clip(ch1_right, -1.0, 1.0)
+    stereo = np.stack([left, right], axis=1)
+    pcm = np.round(stereo * 32767.0).astype("<i2")
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        wf.setnchannels(1)
+        wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
         wf.writeframes(pcm.tobytes())
     return buf.getvalue()
 
 
-def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
+def _channel_stats(sig: np.ndarray) -> tuple[float, float]:
     rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
     peak = float(np.max(np.abs(sig))) + 1e-12
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 6 deterministic Chapter 15 WAVs + MANIFEST dict in memory."""
-    z_ref, token_path, env = _build_reference_latent_and_tokens()
-
-    # 1. Clean reference vowel-formant phrase
-    wav_ref = _render_waveform_from_latent(z_ref, env, seed_offset=1)
-
-    # 2. Discrete low-bitrate quantization buzz: 12.5 Hz coarse 4-centroid single VQ
-    coarse_ids = (token_path[::2] // 3) * 3  # 4 coarse centroids held for 80 ms each
-    z_coarse = np.repeat(CLUSTER_CENTERS[coarse_ids], 2, axis=0)[:N_FRAMES]
-    wav_disc_buzz = _render_waveform_from_latent(z_coarse, env, buzz_amount=0.65, seed_offset=2)
-
-    # Standardize latent sequence for continuous AR rollout (sigma-VAE vs no sigma-VAE)
-    z_mean = np.mean(z_ref, axis=0, keepdims=True)
-    z_std = np.std(z_ref, axis=0, keepdims=True) + 1e-6
-    z_norm = (z_ref - z_mean) / z_std
-
-    # 3. Continuous AR exposure-bias drift WITHOUT sigma-VAE (sigma_train_inj = 0.0)
-    roll_no_sig = continuous_ar_exposure_bias_rollout(
-        z_norm,
-        transition_a=0.96,
-        feedback_gain=0.11,
-        sigma_train_inj=0.0,
-        step_noise_std=0.025,
-        n_trials=8,
-        seed=SEED + 3,
-    )
-    z_drift_norm = np.asarray(roll_no_sig["sample_trajectory"], dtype=np.float64)
-    # Clamp latent excursion moderately so waveform remains audible while clearly warped
-    drift_err_frame = np.linalg.norm(z_drift_norm - z_norm, axis=-1)
-    z_drift = z_mean + np.clip(z_drift_norm, -3.5, 3.5) * z_std
-    # Off-manifold decoder distortion triggers once error exits the narrow unregularized manifold
-    roughness_drift = np.clip((drift_err_frame - 0.18) / 2.2, 0.0, 1.35)
-    wav_ar_drift = _render_waveform_from_latent(
-        z_drift, env, drift_roughness=roughness_drift, seed_offset=3
+def _ild_db(left: np.ndarray, right: np.ndarray) -> float:
+    return round(
+        10.0 * math.log10((float(np.mean(left ** 2)) + 1e-18) / (float(np.mean(right ** 2)) + 1e-18)),
+        3,
     )
 
-    # 4. sigma-VAE stabilized continuous AR trajectory (sigma_train_inj = 0.40)
-    roll_sigma = continuous_ar_exposure_bias_rollout(
-        z_norm,
-        transition_a=0.96,
-        feedback_gain=0.11,
-        sigma_train_inj=0.40,
-        step_noise_std=0.025,
-        n_trials=8,
-        seed=SEED + 3,
-    )
-    z_stab_norm = np.asarray(roll_sigma["sample_trajectory"], dtype=np.float64)
-    stab_err_frame = np.linalg.norm(z_stab_norm - z_norm, axis=-1)
-    z_stab = z_mean + z_stab_norm * z_std
-    # sigma-VAE decoder is trained inside radius ~0.40*sqrt(D), absorbing small latent jitter cleanly
-    roughness_stab = np.clip((stab_err_frame - 0.85) / 2.2, 0.0, 0.5)
-    wav_ar_stable = _render_waveform_from_latent(
-        z_stab, env, drift_roughness=roughness_stab, seed_offset=4
+
+def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 8 deterministic stereo/binaural Chapter 15 WAVs + MANIFEST."""
+    rng = np.random.default_rng(SEED)
+
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+
+    phrase_syls = [
+        (0.18, 0.58, v_a, 0.85),
+        (0.64, 1.06, v_e, 0.82),
+        (1.14, 1.56, v_i, 0.84),
+        (1.68, 2.12, v_o, 0.85),
+        (2.20, 2.66, v_u, 0.82),
+        (2.72, 3.04, v_a, 0.78),
+    ]
+    clean_speech = _synth_formant_phrase(
+        N_SAMPLES, SAMPLE_RATE, f0_base=145.0, syllables=phrase_syls, seed_offset=10
     )
 
-    # 5 & 6. Absorbing-mask discrete diffusion: 2-step coarse vs. 8-step iterative refinement
-    diff_2 = discrete_diffusion_iterative_unmask(
-        token_path,
-        vocab_size=12,
-        mask_id=12,
-        n_steps=2,
-        schedule="cosine",
-        strategy="confidence",
-        temperature=0.55,
-        coupling_strength=2.8,
-        seed=SEED + 5,
-    )
-    diff_8 = discrete_diffusion_iterative_unmask(
-        token_path,
-        vocab_size=12,
-        mask_id=12,
-        n_steps=8,
-        schedule="cosine",
-        strategy="confidence",
-        temperature=0.55,
-        coupling_strength=2.8,
-        seed=SEED + 5,
-    )
-    z_diff2 = CLUSTER_CENTERS[diff_2["tokens"]]
-    z_diff8 = CLUSTER_CENTERS[diff_8["tokens"]]
-    wav_diff2 = _render_waveform_from_latent(z_diff2, env, seed_offset=5)
-    wav_diff8 = _render_waveform_from_latent(z_diff8, env, seed_offset=6)
+    # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Generative Clean Recon (4 files) ---
+    reverb_l = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
+    reverb_r = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
 
-    raw_signals = {
-        "ch15_ref_clean_phrase.wav": wav_ref,
-        "ch15_discrete_low_bitrate_buzz.wav": wav_disc_buzz,
-        "ch15_cont_ar_drift_no_sigma.wav": wav_ar_drift,
-        "ch15_cont_ar_sigma_vae_stable.wav": wav_ar_stable,
-        "ch15_discrete_diff_2step.wav": wav_diff2,
-        "ch15_discrete_diff_8step.wav": wav_diff8,
+    # Slightly decorrelated stereo background noise (~+2 dB SNR)
+    sig_rms = float(np.sqrt(np.mean(clean_speech ** 2))) + 1e-12
+    n_common = rng.standard_normal(N_SAMPLES)
+    n_l = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
+    n_r = 0.65 * n_common + 0.76 * rng.standard_normal(N_SAMPLES)
+    # Mild pink-ish low-pass tilt for natural room/café ambience (controlled crest factor)
+    for arr in (n_l, n_r):
+        spec = np.fft.rfft(arr)
+        f = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
+        arr[:] = np.fft.irfft(spec / np.sqrt(1.0 + (f / 1100.0) ** 2), n=N_SAMPLES)
+        arr[:] = np.tanh(arr / (2.5 * float(np.std(arr)) + 1e-12)) * (2.5 * float(np.std(arr)))
+    noise_scale = (sig_rms * (10.0 ** (-2.0 / 20.0))) / (float(np.sqrt(np.mean(n_l ** 2))) + 1e-12)
+    n_l *= noise_scale
+    n_r *= noise_scale
+
+    y01_l, y01_r = reverb_l + n_l, reverb_r + n_r
+    # Aggressive nonlinear spectral subtraction -> strong musical-noise artifact
+    y02_l = _aggressive_spectral_subtraction(y01_l, n_l)
+    y02_r = _aggressive_spectral_subtraction(y01_r, n_r)
+    # Observation Adding balanced mix (alpha = 0.60 enhanced + 0.40 noisy observation)
+    oa_alpha = 0.60
+    y03_l = observation_adding_mix(y02_l, y01_l, alpha=oa_alpha)
+    y03_r = observation_adding_mix(y02_r, y01_r, alpha=oa_alpha)
+    # Generative on-manifold clean reconstruction (dry clean formant synthesis)
+    y04_l = clean_speech.copy()
+    y04_r = clean_speech.copy()
+
+    # Compute exact Iwamoto OPD diagnostics on Left channel relative to dry clean speech & total degradation
+    total_deg_l = y01_l - clean_speech
+    opd_02 = iwamoto_opd_decompose(y02_l, clean_speech, total_deg_l)
+    opd_03 = iwamoto_opd_decompose(y03_l, clean_speech, total_deg_l)
+    se_diag = {
+        "oa_alpha": oa_alpha,
+        "aggressive_se_sar_target_db": opd_02["sar_target_db"],
+        "aggressive_se_ab_sdr_db": ab_sdr_db(opd_02, lambda_art=8.0),
+        "oa_balanced_sar_target_db": opd_03["sar_target_db"],
+        "oa_balanced_ab_sdr_db": ab_sdr_db(opd_03, lambda_art=8.0),
+        "oa_sar_gain_db": round(opd_03["sar_target_db"] - opd_02["sar_target_db"], 3),
     }
 
-    # ONE shared export gain across all 6 tracks (strictly no per-file peak normalization!)
-    shared_peak = max(float(np.max(np.abs(s))) for s in raw_signals.values())
-    shared_gain = round(0.85 / max(shared_peak, 1e-12), 6)
-    scaled_signals = {k: v * shared_gain for k, v in raw_signals.items()}
-
-    ref_scaled = scaled_signals["ch15_ref_clean_phrase.wav"]
-    mel_rmse = {
-        fname: round(_log_mel_rmse_db(ref_scaled, sig), 4)
-        for fname, sig in scaled_signals.items()
+    group_a_raw = {
+        "ch15_01_noisy_reverb_input.wav": (y01_l, y01_r),
+        "ch15_02_aggressive_se_musical_noise.wav": (y02_l, y02_r),
+        "ch15_03_observation_adding_balanced.wav": (y03_l, y03_r),
+        "ch15_04_generative_clean_recon.wav": (y04_l, y04_r),
     }
-    # Late-half (1.28..2.56 s) vs early-half (0..1.28 s) log-Mel RMSE for exposure-bias audit
-    half = N_SAMPLES // 2
-    drift_early_rmse = round(_log_mel_rmse_db(ref_scaled[:half], scaled_signals["ch15_cont_ar_drift_no_sigma.wav"][:half]), 4)
-    drift_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch15_cont_ar_drift_no_sigma.wav"][half:]), 4)
-    stab_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch15_cont_ar_sigma_vae_stable.wav"][half:]), 4)
+    peak_a = max(
+        max(float(np.max(np.abs(l_ch))), float(np.max(np.abs(r_ch))))
+        for l_ch, r_ch in group_a_raw.values()
+    )
+    gain_a = round(0.86 / max(peak_a, 1e-12), 6)
+    group_a = {k: (l_ch * gain_a, r_ch * gain_a) for k, (l_ch, r_ch) in group_a_raw.items()}
 
-    descriptions = {
-        "ch15_ref_clean_phrase.wav": "Clean 16 kHz 5-vowel formant reference phrase rendered from 25 Hz continuous latent trajectory",
-        "ch15_discrete_low_bitrate_buzz.wav": "Coarse 12.5 Hz single-codebook VQ (4 centroids) quantization buzz and staircase formant artifacts",
-        "ch15_cont_ar_drift_no_sigma.wav": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07): compounding exposure-bias pitch/formant drift",
-        "ch15_cont_ar_sigma_vae_stable.wav": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1): locked formants",
-        "ch15_discrete_diff_2step.wav": "2-step parallel absorbing-mask discrete diffusion decoding: premature simultaneous unmasking glitches",
-        "ch15_discrete_diff_8step.wav": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement: smooth acoustic coherence",
+    # --- Group B: Binaural FOA AmbiX Spatial Localization vs. Mono-Downmix Collapse (3 files) ---
+    bright_syls = [
+        (0.18, 0.58, [(730.0, 90.0), (1490.0, 120.0), (2640.0, 180.0)], 0.85),
+        (0.64, 1.06, [(530.0, 80.0), (1890.0, 120.0), (2880.0, 180.0)], 0.84),
+        (1.14, 1.56, [(320.0, 75.0), (2290.0, 120.0), (3110.0, 190.0)], 0.85),
+        (1.68, 2.12, [(610.0, 85.0), (1650.0, 120.0), (2710.0, 180.0)], 0.85),
+        (2.20, 2.66, [(450.0, 80.0), (1980.0, 120.0), (2950.0, 190.0)], 0.84),
+        (2.72, 3.04, [(700.0, 90.0), (1750.0, 120.0), (2780.0, 180.0)], 0.80),
+    ]
+    spatial_speech = _synth_formant_phrase(
+        N_SAMPLES, SAMPLE_RATE, f0_base=195.0, syllables=bright_syls, seed_offset=20
+    )
+    # Gentle pre-emphasis so upper formants (1.5-3.5 kHz) clearly exhibit spherical-head ILD on headphones
+    spatial_speech = np.diff(spatial_speech, prepend=0.0) * 0.65 + 0.55 * spatial_speech
+    spatial_speech /= float(np.max(np.abs(spatial_speech))) + 1e-12
+    foa_left45 = encode_foa_ambix(spatial_speech, azimuth_deg=45.0, elevation_deg=0.0)
+    foa_right45 = encode_foa_ambix(spatial_speech, azimuth_deg=-45.0, elevation_deg=0.0)
+    # Mono downmix collapse: zero out Y, Z, X dipole channels, retaining only omnidirectional W_FOA!
+    foa_mono_collapsed = np.vstack([foa_left45[0:1], np.zeros((3, N_SAMPLES), dtype=np.float64)])
+
+    y05_l, y05_r = decode_foa_to_binaural(foa_left45, sample_rate=SAMPLE_RATE)
+    y06_l, y06_r = decode_foa_to_binaural(foa_right45, sample_rate=SAMPLE_RATE)
+    y07_l, y07_r = decode_foa_to_binaural(foa_mono_collapsed, sample_rate=SAMPLE_RATE)
+
+    group_b_raw = {
+        "ch15_05_binaural_left_45deg_foa.wav": (y05_l, y05_r),
+        "ch15_06_binaural_right_45deg_foa.wav": (y06_l, y06_r),
+        "ch15_07_mono_downmix_spatial_collapse.wav": (y07_l, y07_r),
+    }
+    peak_b = max(
+        max(float(np.max(np.abs(l_ch))), float(np.max(np.abs(r_ch))))
+        for l_ch, r_ch in group_b_raw.values()
+    )
+    gain_b = round(0.86 / max(peak_b, 1e-12), 6)
+    group_b = {k: (l_ch * gain_b, r_ch * gain_b) for k, (l_ch, r_ch) in group_b_raw.items()}
+
+    # --- Group C: Open-Fit Hearing-Aid Comb-Filtering A/B (12 ms vs. 2 ms inside one clip) ---
+    half_syls_a = [
+        (0.10, 0.48, v_a, 0.84),
+        (0.54, 0.94, v_e, 0.84),
+        (1.00, 1.42, v_i, 0.82),
+    ]
+    half_syls_b = [
+        (1.78, 2.16, v_a, 0.84),
+        (2.22, 2.62, v_e, 0.84),
+        (2.68, 3.10, v_i, 0.82),
+    ]
+    seg_a = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls_a, seed_offset=30)
+    seg_b = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls_b, seed_offset=30)
+
+    d12_samp = int(round(0.012 * SAMPLE_RATE))  # 12 ms -> 192 samples (44 speech-band comb notches!)
+    d02_samp = int(round(0.002 * SAMPLE_RATE))  # 2 ms  -> 32 samples  (7 broad ripples, <5 ms wall!)
+    g_proc = 0.85
+
+    comb_12 = seg_a.copy()
+    comb_12[d12_samp:] += g_proc * seg_a[:-d12_samp]
+    comb_02 = seg_b.copy()
+    comb_02[d02_samp:] += g_proc * seg_b[:-d02_samp]
+    y08_mono = comb_12 + comb_02
+    peak_c = float(np.max(np.abs(y08_mono))) + 1e-12
+    gain_c = round(0.86 / peak_c, 6)
+    group_c = {
+        "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav": (y08_mono * gain_c, y08_mono * gain_c),
+    }
+
+    comb_12_m = comb_filter_metrics(12.0, direct_gain=1.0, processed_gain=g_proc)
+    comb_02_m = comb_filter_metrics(2.0, direct_gain=1.0, processed_gain=g_proc)
+
+    all_stereo = {**group_a, **group_b, **group_c}
+    meta_desc = {
+        "ch15_01_noisy_reverb_input.wav": (
+            "se_opd_oa_gen",
+            gain_a,
+            "Binaural noisy reverberant speech input (+2 dB SNR, RT60 ~0.35 s room tail)",
+        ),
+        "ch15_02_aggressive_se_musical_noise.wav": (
+            "se_opd_oa_gen",
+            gain_a,
+            f"Aggressive nonlinear spectral subtraction: suppresses noise but injects musical-noise artifacts (SAR={opd_02['sar_target_db']} dB)",
+        ),
+        "ch15_03_observation_adding_balanced.wav": (
+            "se_opd_oa_gen",
+            gain_a,
+            f"Observation Adding mix (alpha={oa_alpha}): masks harsh spectral holes and lifts SAR by +{se_diag['oa_sar_gain_db']} dB",
+        ),
+        "ch15_04_generative_clean_recon.wav": (
+            "se_opd_oa_gen",
+            gain_a,
+            "On-manifold generative clean reconstruction (dry formant synthesis, zero residual noise & zero spectral holes)",
+        ),
+        "ch15_05_binaural_left_45deg_foa.wav": (
+            "foa_binaural_spatial",
+            gain_b,
+            f"AmbiX FOA (+45 deg Left) decoded to binaural ears: Left ear louder (ILD={_ild_db(y05_l, y05_r):+.2f} dB) & earlier (+0.38 ms ITD)",
+        ),
+        "ch15_06_binaural_right_45deg_foa.wav": (
+            "foa_binaural_spatial",
+            gain_b,
+            f"AmbiX FOA (-45 deg Right) decoded to binaural ears: Right ear louder (ILD={_ild_db(y06_l, y06_r):+.2f} dB) & earlier (-0.38 ms ITD)",
+        ),
+        "ch15_07_mono_downmix_spatial_collapse.wav": (
+            "foa_binaural_spatial",
+            gain_b,
+            "Mono-downmix collapse (W_FOA only, Y=Z=X=0): ILD=0.00 dB, ITD=0.00 ms, entire 3D soundstage collapses dead-center",
+        ),
+        "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav": (
+            "hearing_aid_comb",
+            gain_c,
+            f"Open-fit hearing-aid comb A/B: [0.10-1.42s] 12 ms delay ({comb_12_m['speech_band_notches']} speech notches, metallic) vs [1.78-3.10s] 2 ms delay ({comb_02_m['speech_band_notches']} notches, crisp)",
+        ),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        sig = scaled_signals[fname]
-        raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
+        l_ch, r_ch = all_stereo[fname]
+        raw_bytes = _encode_stereo_pcm16_wav_bytes(l_ch, r_ch, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
-        rms_db, peak_db = _signal_stats(sig)
+        l_rms, l_peak = _channel_stats(l_ch)
+        r_rms, r_peak = _channel_stats(r_ch)
+        group_name, gain_val, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
-            "group": "paradigm_f_comparison",
+            "group": group_name,
             "sample_rate": SAMPLE_RATE,
-            "channels": 1,
+            "channels": 2,
+            "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
             "sample_width_bytes": 2,
-            "n_samples": int(sig.size),
-            "duration_s": round(sig.size / SAMPLE_RATE, 4),
-            "export_gain": shared_gain,
-            "rms_dbfs": rms_db,
-            "peak_dbfs": peak_db,
-            "log_mel_rmse_vs_ref": mel_rmse[fname],
+            "n_frames": int(l_ch.size),
+            "duration_s": round(l_ch.size / SAMPLE_RATE, 4),
+            "export_gain": gain_val,
+            "ch0_left_rms_dbfs": l_rms,
+            "ch0_left_peak_dbfs": l_peak,
+            "ch1_right_rms_dbfs": r_rms,
+            "ch1_right_peak_dbfs": r_peak,
+            "ild_left_minus_right_db": _ild_db(l_ch, r_ch),
             "bytes": len(raw_bytes),
             "sha256": sha,
-            "description": descriptions[fname],
+            "description": desc,
         }
-        if fname == "ch15_discrete_diff_2step.wav":
-            entry["diffusion_steps"] = 2
-            entry["token_accuracy"] = round(float(diff_2["token_accuracy"]), 4)
-            entry["transition_accuracy"] = round(float(diff_2["transition_accuracy"]), 4)
-        elif fname == "ch15_discrete_diff_8step.wav":
-            entry["diffusion_steps"] = 8
-            entry["token_accuracy"] = round(float(diff_8["token_accuracy"]), 4)
-            entry["transition_accuracy"] = round(float(diff_8["transition_accuracy"]), 4)
-        elif fname == "ch15_cont_ar_drift_no_sigma.wav":
-            entry["lambda_closed_loop"] = round(float(roll_no_sig["lambda_closed_loop"]), 4)
-            entry["early_half_mel_rmse"] = drift_early_rmse
-            entry["late_half_mel_rmse"] = drift_late_rmse
-        elif fname == "ch15_cont_ar_sigma_vae_stable.wav":
-            entry["lambda_closed_loop"] = round(float(roll_sigma["lambda_closed_loop"]), 4)
-            entry["late_half_mel_rmse"] = stab_late_rmse
         files_meta.append(entry)
 
     manifest = {
@@ -352,17 +427,17 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         "generator": "codes/chapters/ch15/examples/generate_ch15_audio.py",
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
+        "channels": 2,
+        "channel_layout": "Ch0=Left, Ch1=Right (Stereo/Binaural)",
         "shared_group_gains": {
-            "paradigm_f_comparison": shared_gain,
+            "se_opd_oa_gen": gain_a,
+            "foa_binaural_spatial": gain_b,
+            "hearing_aid_comb": gain_c,
         },
         "diagnostics": {
-            "no_sigma_lambda_cl": round(float(roll_no_sig["lambda_closed_loop"]), 4),
-            "sigma_vae_lambda_cl": round(float(roll_sigma["lambda_closed_loop"]), 4),
-            "drift_early_half_mel_rmse": drift_early_rmse,
-            "drift_late_half_mel_rmse": drift_late_rmse,
-            "sigma_vae_late_half_mel_rmse": stab_late_rmse,
-            "diff_2step_token_acc": round(float(diff_2["token_accuracy"]), 4),
-            "diff_8step_token_acc": round(float(diff_8["token_accuracy"]), 4),
+            "se_opd_oa": se_diag,
+            "comb_12ms_speech_notches": comb_12_m["speech_band_notches"],
+            "comb_2ms_speech_notches": comb_02_m["speech_band_notches"],
         },
         "files": files_meta,
     }
@@ -384,7 +459,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch15_assets()
+    wav_bytes_map, manifest = synthesize_all_ch14_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -393,7 +468,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch15_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch14_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -404,36 +479,44 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return concise 3-sentence blind-listening guides for every Chapter 15 audio comparison pair."""
+    """Return concise 3-sentence blind-listening guides for every Chapter 15 stereo/binaural audio group."""
     return "\n".join(
         [
-            "=== Chapter 15 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
+            "=== Chapter 15 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
             "",
-            "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
-            "  Files: ch15_ref_clean_phrase.wav -> ch15_discrete_low_bitrate_buzz.wav",
-            "  1. Play ch15_ref_clean_phrase.wav first and then ch15_discrete_low_bitrate_buzz.wav at fixed volume, tracking the smooth 5-syllable vowel glide (/a/ -> /i/ -> /e/ -> /u/ -> /o/) across 0.08-2.48 s.",
-            "  2. Notice how the coarse 12.5 Hz 4-centroid VQ clip flattens smooth pitch/formant transitions into robotic staircases while adding harsh high-frequency metallic buzzing.",
-            "  3. This contrast illustrates why ultra-low-bitrate single-codebook discrete tokenizers hit a severe acoustic fidelity ceiling that continuous latent LMs (MELLE, VibeVoice, CALM) eliminate.",
+            "[Group A: SE-ASR OPD Mismatch, Observation Adding & Generative Clean Reconstruction]",
+            "  Files: ch15_01_noisy_reverb_input.wav -> ch15_02_aggressive_se_musical_noise.wav -> ch15_03_observation_adding_balanced.wav -> ch15_04_generative_clean_recon.wav",
+            "  1. Play ch14_01 through ch14_04 in order on headphones without changing volume, comparing both the background room ambience and the crispness of the six vowel syllables across 0.18-3.04 s.",
+            "  2. Notice how ch14_02 strips steady noise yet introduces warbling 'musical-noise' chirps and punched spectral holes, whereas ch14_03 (Observation Adding, alpha=0.60) smoothly masks those nonlinear artifacts and lifts SAR by >4 dB.",
+            "  3. Compare ch14_03 against ch14_04 (dry on-manifold generative reconstruction) to hear why generative SE delivers zero spectral holes even though intrusive metrics alone cannot distinguish on-manifold clarity from hallucination risk.",
             "",
-            "[Pair B: Continuous AR Exposure-Bias Drift (No sigma-VAE) vs. sigma-VAE Stabilization]",
-            "  Files: ch15_cont_ar_drift_no_sigma.wav -> ch15_cont_ar_sigma_vae_stable.wav (ref: ch15_ref_clean_phrase.wav)",
-            "  1. Play ch15_cont_ar_drift_no_sigma.wav and focus specifically on how syllables 1-2 [0.08-1.02 s] compare against syllables 4-5 [1.58-2.48 s], then immediately play ch15_cont_ar_sigma_vae_stable.wav.",
-            "  2. Without sigma-VAE noise injection (lambda_cl > 1), the early syllables start reasonable but the late half snowballs into severe pitch warp and metallic off-manifold roughness, whereas ch15_cont_ar_sigma_vae_stable.wav stays cleanly locked to the reference through the final syllable.",
-            "  3. Injecting fixed-variance training noise contracts the closed-loop error eigenvalue below 1 (Lyapunov stability), making 90-minute continuous latent rollouts possible without compounding drift.",
+            "[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (HEADPHONES REQUIRED)]",
+            "  Files: ch15_05_binaural_left_45deg_foa.wav -> ch15_06_binaural_right_45deg_foa.wav -> ch15_07_mono_downmix_spatial_collapse.wav",
+            "  1. Put on stereo headphones and alternate ch14_05 (+45 deg Left), ch14_06 (-45 deg Right), and ch14_07 (mono W_FOA collapse) at a comfortable level.",
+            "  2. In ch14_05 the bright formant phrase locks firmly to the left (+3.17 dB ILD, +0.38 ms ITD) and mirrors cleanly to the right in ch14_06 (-3.17 dB ILD), while ch14_07 collapses instantly into a dead-center point inside the head (0.00 dB ILD, 0.00 ms ITD).",
+            "  3. Zeroing the (Y, Z, X) dipole channels destroys directional Fisher information completely, proving why Spatial-Omni front-ends must preserve phase-coherent 4-channel FOA rather than feeding a mono downmix.",
             "",
-            "[Pair C: Absorbing-Mask Discrete Diffusion — 2-Step Coarse vs. 8-Step Iterative Refinement]",
-            "  Files: ch15_discrete_diff_2step.wav -> ch15_discrete_diff_8step.wav (ref: ch15_ref_clean_phrase.wav)",
-            "  1. Alternate between ch15_discrete_diff_2step.wav and ch15_discrete_diff_8step.wav, paying close attention to mid-syllable formant jumps and frame-to-frame continuity.",
-            "  2. In ch15_discrete_diff_2step.wav, unmasking too many coupled tokens simultaneously causes abrupt vowel glitches and choppy timbral stutters, while ch15_discrete_diff_8step.wav restores smooth syllable trajectories.",
-            "  3. Confidence-guided iterative unmasking lets bidirectional context lock in anchor frames first so neighboring tokens resolve coherently in just 8 parallel steps instead of 64 sequential AR steps.",
+            "[Group C: Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall (12 ms vs. 2 ms A/B in One Clip)]",
+            "  Files: ch15_08_hearing_aid_comb_12ms_vs_2ms.wav",
+            "  1. Listen continuously to ch14_08 from start to finish, contrasting the first three syllables [0.10-1.42 s] (12 ms processed delay) directly against the identical repeat [1.78-3.10 s] (2 ms processed delay).",
+            "  2. The first half sounds unmistakably hollow, metallic, and 'inside a tin pipe' due to 44 dense destructive comb notches across 300-4000 Hz, whereas the second half snaps open into crisp, natural timbre with only 7 broad ripples.",
+            "  3. This audible threshold demonstrates why open-fit hearables enforce a hard <5 ms acoustic latency wall and cannot insert standard 20-80 ms neural audio codecs directly into the ear-canal forward path.",
         ]
     )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
-    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify existing stereo/binaural WAVs and MANIFEST.json match exactly",
+    )
+    parser.add_argument(
+        "--guide",
+        action="store_true",
+        help="Print concise 3-sentence blind-listening instructions for all 3 audio groups",
+    )
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
@@ -445,27 +528,23 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch15 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch14 audio check failed: {exc}", file=sys.stderr)
             return 1
-        print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
+        print(f"[OK] Verified {len(EXPECTED_WAVS)} stereo/binaural WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
-    print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    diag = manifest["diagnostics"]
+    print(f"[OK] Generated {len(manifest['files'])} stereo/binaural WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    se_d = manifest["diagnostics"]["se_opd_oa"]
     print(
-        f"  AR Drift (no sigma-VAE): early={diag['drift_early_half_mel_rmse']:.4f} -> "
-        f"late={diag['drift_late_half_mel_rmse']:.4f} | sigma-VAE late={diag['sigma_vae_late_half_mel_rmse']:.4f}"
-    )
-    print(
-        f"  Discrete Diffusion: 2-step acc={diag['diff_2step_token_acc']:.4f} -> "
-        f"8-step acc={diag['diff_8step_token_acc']:.4f}"
+        f"  SE OPD -> OA (alpha={se_d['oa_alpha']}): SAR {se_d['aggressive_se_sar_target_db']:.2f} dB -> "
+        f"{se_d['oa_balanced_sar_target_db']:.2f} dB (+{se_d['oa_sar_gain_db']:.2f} dB)"
     )
     for item in manifest["files"]:
         print(
-            f"  {item['filename']:<36} gain={item['export_gain']:.4f} "
-            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS "
-            f"mel_rmse={item['log_mel_rmse_vs_ref']:.4f}"
+            f"  {item['filename']:<42} gain={item['export_gain']:.4f} "
+            f"L={item['ch0_left_rms_dbfs']:6.2f} dBFS R={item['ch1_right_rms_dbfs']:6.2f} dBFS "
+            f"ILD={item['ild_left_minus_right_db']:+6.2f} dB"
         )
     return 0
 

@@ -1,17 +1,13 @@
-"""Generate 8 deterministic Chapter 12 audio demonstrations + MANIFEST.json (zero GPU).
+"""Generate deterministic Chapter 12 voice-transport & client-audio WAV demos + MANIFEST.json.
 
-Groups & shared export gains (no per-file peak normalization):
-  Group A (vocoder_quant_cliff):
-    1. ch12_ref_fp32_speech.wav              — Clean FP32 syllabic speech + fricatives
-    2. ch12_vocoder_mixed_int8_fp32tail.wav  — T-Mimi mixed INT8 inner + FP32 tail (smooth)
-    3. ch12_vocoder_full_int4_buzz.wav       — Naive full INT4 vocoder (metallic HF buzz)
-  Group B (encoder_w4a8_vs_w4a4):
-    4. ch12_encoder_w4a8_fricative_clean.wav — Audio encoder W4A8 preserving 4-7 kHz fricatives
-    5. ch12_encoder_w4a4_fricative_degraded.wav — Audio encoder W4A4 smearing fricatives
-  Group C (fewstep_ode_distill):
-    6. ch12_ode_16step_reference.wav         — 16-step curved-flow ODE clean reference
-    7. ch12_ode_2step_naive_euler_collapse.wav — 2-step naive Euler spectral overshoot collapse
-    8. ch12_ode_2step_meanflow_clean.wav     — 2-step MeanFlow/Consistency distilled recovery
+Demonstrates 6 production Voice Agent signal-degradation & echo traps under a single shared
+explicit export gain (no per-file peak normalization):
+  1. ch12_clean_16k_wideband.wav      - Clean 16 kHz wideband syllabic speech with 4.5-6.8 kHz fricatives
+  2. ch12_loss5_zerofill.wav          - 5% bursty 20 ms Opus packet loss with naive zero-fill
+  3. ch12_loss5_linear_plc.wav        - Exact same 5% packet loss repaired via causal pitch/crossfade PLC
+  4. ch12_bluetooth_hfp_cvsd_8k.wav   - Bluetooth HFP 1.5 narrowband CVSD (8 kHz / 3.4 kHz + slope noise)
+  5. ch12_pstn_g711_mulaw_3k4.wav     - PSTN G.711 narrowband (300-3400 Hz cutoff + 8-bit ITU-T mu-law)
+  6. ch12_aec_echo_bleed.wav          - Unreferenced WebAudio AEC echo bleed (Chromium Bug 687574)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio
@@ -38,68 +34,62 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch12.core.consistency_pruning_toy import (
-    curved_flow_exact_map,
-    curved_flow_velocity,
-    integrate_ode_euler,
-    integrate_ode_midpoint,
-    shortcut_forward_avg_velocity,
-)
-from codes.chapters.ch12.core.hetero_quantization import (
-    compute_si_sdr_db,
-    high_freq_buzz_ratio_db,
-    simulate_encoder_w4a8_vs_w4a4,
-    simulate_vocoder_quant_cliff,
+from codes.chapters.ch12.core.latency_simulator import (
+    apply_fft_bandpass,
+    fricative_band_energy_ratio,
+    mulaw_encode_decode,
+    simulate_aec_echo_bleed,
+    simulate_packet_loss_plc,
+    sqnr_db,
 )
 
 SAMPLE_RATE = 16000
 DURATION_S = 2.56
-N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
-SEED = 202612
+N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960 (128 frames of 20 ms)
+SEED = 202610
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch12_ref_fp32_speech.wav",
-    "ch12_vocoder_mixed_int8_fp32tail.wav",
-    "ch12_vocoder_full_int4_buzz.wav",
-    "ch12_encoder_w4a8_fricative_clean.wav",
-    "ch12_encoder_w4a4_fricative_degraded.wav",
-    "ch12_ode_16step_reference.wav",
-    "ch12_ode_2step_naive_euler_collapse.wav",
-    "ch12_ode_2step_meanflow_clean.wav",
+    "ch12_clean_16k_wideband.wav",
+    "ch12_loss5_zerofill.wav",
+    "ch12_loss5_linear_plc.wav",
+    "ch12_bluetooth_hfp_cvsd_8k.wav",
+    "ch12_pstn_g711_mulaw_3k4.wav",
+    "ch12_aec_echo_bleed.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synthesize_rich_speech(
+def _synthesize_wideband_speech_with_fricatives(
     n_samples: int,
     sample_rate: int,
     *,
     f0_base: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], float | None]],
+    formant_scale: float,
+    syllables: list[tuple[float, float, list[tuple[float, float]], bool]],
     seed_offset: int,
 ) -> np.ndarray:
-    """Synthesize syllabic formant speech with explicit high-frequency sibilant/fricative bursts."""
+    """Synthesize deterministic 16 kHz wideband speech including 4.4-6.8 kHz voiceless fricatives."""
     t = np.arange(n_samples, dtype=np.float64) / sample_rate
     rng = np.random.default_rng(SEED + seed_offset)
     f0 = (
         f0_base
-        + 0.13 * f0_base * np.sin(2.0 * np.pi * 1.15 * t + 0.25 * seed_offset)
+        + 0.13 * f0_base * np.sin(2.0 * np.pi * 1.2 * t + 0.4 * seed_offset)
         + 0.04 * f0_base * np.cos(2.0 * np.pi * 2.5 * t)
     )
     phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
     sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(26, int((sample_rate * 0.44) / max(f0_base, 80.0)))
+    max_harm = min(26, int((sample_rate * 0.45) / max(f0_base, 80.0)))
 
-    for start_s, end_s, formants, fric_fc in syllables:
+    for start_s, end_s, formants, has_fricative in syllables:
         s0 = max(0, int(round(start_s * sample_rate)))
         s1 = min(n_samples, int(round(end_s * sample_rate)))
         if s1 <= s0:
             continue
         seg_len = s1 - s0
         u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env_t = np.sin(np.pi * u) ** 0.85
+        env = np.sin(np.pi * u) ** 0.85
         f0_seg = f0[s0:s1]
         ph_seg = phase[s0:s1]
 
@@ -108,77 +98,61 @@ def _synthesize_rich_speech(
             fh = h * f0_seg
             spec_env = np.zeros(seg_len, dtype=np.float64)
             for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc) / bw) ** 2)
+                spec_env += 1.0 / (1.0 + ((fh - fc * formant_scale) / (bw * formant_scale)) ** 2)
             seg_sig += (spec_env / (h ** 0.75)) * np.sin(h * ph_seg)
 
-        # Optional 95 ms sibilant/fricative onset (/s/ ~5.4 kHz or /sh/ ~4.1 kHz)
-        if fric_fc is not None:
+        seg_sig *= env
+
+        # Inject realistic voiceless sibilant fricative (/s/, /f/) in 4.4-6.8 kHz at syllable onset
+        if has_fricative:
             fric_n = min(int(0.095 * sample_rate), seg_len)
             white = rng.standard_normal(fric_n)
-            spec = np.fft.rfft(white)
-            freqs = np.fft.rfftfreq(fric_n, d=1.0 / sample_rate)
-            bp = np.exp(-0.5 * ((freqs - fric_fc) / 750.0) ** 2)
-            fric = np.fft.irfft(spec * bp, n=fric_n)
-            fric = 0.28 * fric / (float(np.max(np.abs(fric))) + 1e-12)
-            seg_sig[:fric_n] += fric * np.hanning(fric_n)
+            fric_band = apply_fft_bandpass(white, sample_rate, 4400.0, 6800.0, transition_hz=250.0)
+            fric_band /= (float(np.sqrt(np.mean(fric_band ** 2))) + 1e-12)
+            fric_env = np.sin(np.pi * np.linspace(0.0, 1.0, fric_n, dtype=np.float64)) ** 1.1
+            seg_sig[:fric_n] += 0.42 * fric_band * fric_env
 
-        sig[s0:s1] += seg_sig * env_t
+        sig[s0:s1] += seg_sig
 
     peak = float(np.max(np.abs(sig))) + 1e-12
     return 0.72 * (sig / peak)
 
 
-def _synthesize_ode_formant_clip(
-    latent_endpoints: list[np.ndarray],
-    *,
-    n_samples: int = N_SAMPLES,
-    sample_rate: int = SAMPLE_RATE,
-) -> np.ndarray:
-    """Render speech-like formant utterance directly from 2D ODE terminal latent points.
+def _simulate_cvsd_slope_codec(signal_8k_band: np.ndarray, sample_rate: int, seed: int) -> np.ndarray:
+    """Deterministic Bluetooth HFP 1.5 CVSD proxy: 8 kHz decimation/interp + slope-overload noise."""
+    # Decimate 16 kHz -> 8 kHz and reconstruct via FFT band-limited interpolation
+    x_8k = signal_8k_band[::2]
+    # Lightweight 1-bit adaptive delta-modulation (CVSD) approximation over 8 kHz stream
+    # Upsample 4x to 32 kHz (CVSD runs at 64 kbps = 64k bits/s; 32k Proxy captures slope overload)
+    n_up = x_8k.size * 4
+    spec = np.fft.rfft(x_8k)
+    spec_up = np.zeros(n_up // 2 + 1, dtype=np.complex128)
+    spec_up[: spec.size] = spec * 4.0
+    x_up = np.fft.irfft(spec_up, n=n_up)
 
-    Each syllable's terminal latent z = (z_x, z_y) maps smoothly to (F1, F2) formant
-    centers and harmonic tilt so ODE trajectory overshoot translates physically into
-    audible formant distortion and spectral muffling.
-    """
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    f0 = 152.0 + 18.0 * np.sin(2.0 * np.pi * 1.3 * t)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    n_syl = len(latent_endpoints)
-    syl_span = (DURATION_S - 0.16) / n_syl
+    # Smooth adaptive step-size CVSD quantization + granular noise
+    rng = np.random.default_rng(seed)
+    diff = np.diff(x_up, prepend=x_up[0])
+    slope_overload = np.clip(np.abs(diff) - 0.045, 0.0, None)
+    # Mild slope-overload distortion + granular floor typical of HFP CVSD
+    y_up = x_up - 0.35 * np.sign(diff) * slope_overload + 0.0085 * rng.standard_normal(n_up)
 
-    for idx, z in enumerate(latent_endpoints):
-        start_s = 0.08 + idx * syl_span
-        end_s = start_s + syl_span * 0.86
-        s0 = int(round(start_s * sample_rate))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env = np.sin(np.pi * u) ** 0.85
+    # Return to 16 kHz container strictly band-limited to [300, 3400] Hz
+    y_16k = y_up[::2][: signal_8k_band.size]
+    return apply_fft_bandpass(y_16k, sample_rate, 300.0, 3400.0, transition_hz=120.0)
 
-        # Map 2D latent z to physical formants (F1 in 280..950 Hz, F2 in 900..2600 Hz, F3 fixed)
-        f1 = float(np.clip(540.0 + 220.0 * z[0], 220.0, 1150.0))
-        f2 = float(np.clip(1650.0 + 520.0 * z[1], 750.0, 3100.0))
-        f3 = 2650.0
-        # Severe overshoot away from unit manifold also adds harmonic damping (muffled/hollow blur)
-        radial_err = max(0.0, float(np.linalg.norm(z)) - 1.35)
-        tilt = 0.78 + 0.55 * radial_err
-        bw_scale = 1.0 + 0.85 * radial_err
 
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, 24):
-            fh = h * f0_seg
-            spec_env = (
-                1.0 / (1.0 + ((fh - f1) / (95.0 * bw_scale)) ** 2)
-                + 0.85 / (1.0 + ((fh - f2) / (140.0 * bw_scale)) ** 2)
-                + 0.55 / (1.0 + ((fh - f3) / (190.0 * bw_scale)) ** 2)
-            )
-            seg_sig += (spec_env / (h ** tilt)) * np.sin(h * ph_seg + 0.12 * radial_err * h)
-        sig[s0:s1] += seg_sig * env
-
-    return sig
+def _simulate_pstn_g711_mulaw(signal: np.ndarray, sample_rate: int) -> np.ndarray:
+    """Exact PSTN G.711 path: 300-3400 Hz cutoff -> 8 kHz -> 8-bit ITU-T mu-law -> 16 kHz container."""
+    band = apply_fft_bandpass(signal, sample_rate, 300.0, 3400.0, transition_hz=100.0)
+    # Sample at 8 kHz, quantize with exact ITU-T G.711 mu-law (mu=255), reconstruct to 16 kHz
+    x_8k = band[::2]
+    q_8k = mulaw_encode_decode(x_8k, mu=255.0)
+    spec = np.fft.rfft(q_8k)
+    spec_16k = np.zeros(signal.size // 2 + 1, dtype=np.complex128)
+    spec_16k[: spec.size] = spec * 2.0
+    rec_16k = np.fft.irfft(spec_16k, n=signal.size)
+    return apply_fft_bandpass(rec_16k, sample_rate, 300.0, 3400.0, transition_hz=100.0)
 
 
 def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -199,188 +173,168 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 8 deterministic Chapter 12 WAV demos + MANIFEST dict in memory."""
-    v_a = [(720.0, 90.0), (1120.0, 115.0), (2450.0, 175.0)]
-    v_i = [(290.0, 70.0), (2280.0, 125.0), (2980.0, 190.0)]
-    v_e = [(520.0, 80.0), (1860.0, 115.0), (2520.0, 180.0)]
-    v_u = [(320.0, 75.0), (880.0, 105.0), (2260.0, 165.0)]
-    v_o = [(560.0, 85.0), (860.0, 105.0), (2420.0, 175.0)]
+def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 6 deterministic Chapter 12 WAVs + MANIFEST dict in memory."""
+    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
+    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
+    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
+    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
+    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
 
-    # Group A: FP32 reference vs T-Mimi mixed INT8+FP32 tail vs naive full INT4 vocoder buzz
-    ref_fp32 = _synthesize_rich_speech(
+    # 1. Clean 16 kHz wideband speech with distinct 4.4-6.8 kHz fricative bursts
+    clean_wb = _synthesize_wideband_speech_with_fricatives(
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=142.0,
+        f0_base=132.0,
+        formant_scale=1.0,
         syllables=[
-            (0.08, 0.52, v_a, 5500.0),
-            (0.58, 1.02, v_i, 4300.0),
-            (1.10, 1.54, v_e, 5700.0),
-            (1.62, 2.04, v_u, 4400.0),
-            (2.12, 2.48, v_o, None),
+            (0.08, 0.50, v_i, True),
+            (0.56, 0.98, v_a, True),
+            (1.06, 1.48, v_e, True),
+            (1.56, 1.98, v_o, True),
+            (2.06, 2.48, v_u, True),
         ],
         seed_offset=1,
     )
-    voc_mixed_res = simulate_vocoder_quant_cliff(
-        ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=8, bits_tail=32, snake_alpha=5.0
-    )
-    voc_int4_res = simulate_vocoder_quant_cliff(
-        ref_fp32, sample_rate=SAMPLE_RATE, bits_inner=4, bits_tail=4, snake_alpha=5.0
-    )
-    group_a_raw = {
-        "ch12_ref_fp32_speech.wav": ref_fp32,
-        "ch12_vocoder_mixed_int8_fp32tail.wav": voc_mixed_res["waveform"],
-        "ch12_vocoder_full_int4_buzz.wav": voc_int4_res["waveform"],
-    }
-    peak_a = max(float(np.max(np.abs(s))) for s in group_a_raw.values())
-    gain_a = round(0.85 / max(peak_a, 1e-12), 6)
-    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # Group B: Audio encoder W4A8 vs W4A4 fricative degradation on noisy speech (8 dB SNR)
-    fric_utterance = _synthesize_rich_speech(
+    # 2 & 3. Exact same 5% bursty 20 ms frame packet loss: zero-fill vs causal linear PLC
+    loss_zero = simulate_packet_loss_plc(
+        clean_wb,
+        sample_rate=SAMPLE_RATE,
+        frame_ms=20.0,
+        loss_rate=0.05,
+        burst_prob=0.35,
+        mode="zero",
+        seed=SEED + 2,
+    )
+    shared_loss_mask = loss_zero["loss_mask"]
+    loss_plc = simulate_packet_loss_plc(
+        clean_wb,
+        sample_rate=SAMPLE_RATE,
+        frame_ms=20.0,
+        mode="linear_plc",
+        loss_mask=shared_loss_mask,
+    )
+
+    # 4. Bluetooth HFP 1.5 CVSD narrowband (8 kHz, 300-3400 Hz + slope noise)
+    hfp_band = apply_fft_bandpass(clean_wb, SAMPLE_RATE, 300.0, 3400.0, transition_hz=120.0)
+    hfp_cvsd = _simulate_cvsd_slope_codec(hfp_band, SAMPLE_RATE, seed=SEED + 4)
+
+    # 5. PSTN G.711 narrowband (300-3400 Hz cutoff + exact ITU-T 8-bit mu-law)
+    pstn_mulaw = _simulate_pstn_g711_mulaw(clean_wb, SAMPLE_RATE)
+
+    # 6. Chromium Bug 687574 unreferenced AEC echo bleed:
+    # Far-end agent TTS [0.10-1.90s] (higher pitch f0=225 Hz) leaks into mic before user barge-in [1.55-2.42s]
+    far_end_agent = _synthesize_wideband_speech_with_fricatives(
         N_SAMPLES,
         SAMPLE_RATE,
-        f0_base=188.0,
+        f0_base=225.0,
+        formant_scale=1.20,
         syllables=[
-            (0.08, 0.50, v_i, 5800.0),
-            (0.56, 1.00, v_e, 4600.0),
-            (1.08, 1.52, v_a, 5900.0),
-            (1.60, 2.02, v_i, 4700.0),
-            (2.10, 2.48, v_e, 5600.0),
+            (0.10, 0.54, v_e, False),
+            (0.60, 1.04, v_a, False),
+            (1.10, 1.52, v_i, False),
+            (1.56, 1.92, v_o, False),
         ],
-        seed_offset=2,
+        seed_offset=6,
     )
-    enc_res = simulate_encoder_w4a8_vs_w4a4(fric_utterance, sample_rate=SAMPLE_RATE, snr_db=8.0, seed=1209)
-    group_b_raw = {
-        "ch12_encoder_w4a8_fricative_clean.wav": enc_res["y_w4a8"],
-        "ch12_encoder_w4a4_fricative_degraded.wav": enc_res["y_w4a4"],
+    near_end_user = _synthesize_wideband_speech_with_fricatives(
+        N_SAMPLES,
+        SAMPLE_RATE,
+        f0_base=132.0,
+        formant_scale=1.0,
+        syllables=[
+            (1.56, 1.98, v_a, True),
+            (2.04, 2.46, v_e, True),
+        ],
+        seed_offset=7,
+    )
+    aec_bleed_res = simulate_aec_echo_bleed(
+        near_end_user,
+        far_end_agent,
+        sample_rate=SAMPLE_RATE,
+        rir_delay_ms=24.0,
+        echo_gain=0.42,
+        aec_erle_db=0.0,
+    )
+    aec_bleed = aec_bleed_res["mic_capture"]
+
+    # Single shared explicit export gain across ALL 6 demos (strictly no per-file peak normalization)
+    raw_signals = {
+        "ch12_clean_16k_wideband.wav": clean_wb,
+        "ch12_loss5_zerofill.wav": loss_zero["signal"],
+        "ch12_loss5_linear_plc.wav": loss_plc["signal"],
+        "ch12_bluetooth_hfp_cvsd_8k.wav": hfp_cvsd,
+        "ch12_pstn_g711_mulaw_3k4.wav": pstn_mulaw,
+        "ch12_aec_echo_bleed.wav": aec_bleed,
     }
-    peak_b = max(float(np.max(np.abs(s))) for s in group_b_raw.values())
-    gain_b = round(0.85 / max(peak_b, 1e-12), 6)
-    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
+    global_peak = max(float(np.max(np.abs(s))) for s in raw_signals.values())
+    shared_gain = round(0.85 / max(global_peak, 1e-12), 6)
+    scaled_signals = {k: v * shared_gain for k, v in raw_signals.items()}
 
-    # Group C: 16-step curved ODE vs 2-step naive Euler collapse vs 2-step MeanFlow recovery
-    target_latents = [
-        np.array([0.82, -0.95]),
-        np.array([-1.05, 1.15]),
-        np.array([-0.10, 0.45]),
-        np.array([-0.92, -1.10]),
-        np.array([0.22, -1.18]),
-    ]
-    z0_latents = [
-        np.array([-1.30, 1.05]),
-        np.array([1.25, -1.10]),
-        np.array([1.10, -1.25]),
-        np.array([1.20, 1.15]),
-        np.array([-1.15, 1.25]),
-    ]
-    omega_ode, decay_ode = 2.6, 1.5
-    pts_16, pts_eul2, pts_mf2 = [], [], []
-    err_eul2_list, err_mf2_list = [], []
-    for z0, zt in zip(z0_latents, target_latents):
-        exact_end = curved_flow_exact_map(z0, 0.0, 1.0, zt, omega=omega_ode, decay=decay_ode)
-        v_fn = lambda z, tau, _zt=zt: curved_flow_velocity(z, tau, _zt, omega=omega_ode, decay=decay_ode)
-        end_16 = integrate_ode_midpoint(z0, v_fn, n_steps=16)[-1]
-        end_eul2 = integrate_ode_euler(z0, v_fn, n_steps=2)[-1]
-        # 2-step MeanFlow / Shortcut jump along exact average velocity
-        z_half = z0 + 0.5 * shortcut_forward_avg_velocity(z0, 0.0, 0.5, zt, omega=omega_ode, decay=decay_ode)
-        end_mf2 = z_half + 0.5 * shortcut_forward_avg_velocity(z_half, 0.5, 0.5, zt, omega=omega_ode, decay=decay_ode)
-        pts_16.append(end_16)
-        pts_eul2.append(end_eul2)
-        pts_mf2.append(end_mf2)
-        err_eul2_list.append(float(np.linalg.norm(end_eul2 - exact_end)))
-        err_mf2_list.append(float(np.linalg.norm(end_mf2 - exact_end)))
+    # Compute acoustic diagnostics for MANIFEST
+    fric_clean = fricative_band_energy_ratio(clean_wb, SAMPLE_RATE)
+    fric_hfp = fricative_band_energy_ratio(hfp_cvsd, SAMPLE_RATE)
+    fric_pstn = fricative_band_energy_ratio(pstn_mulaw, SAMPLE_RATE)
 
-    ode_16_sig = _synthesize_ode_formant_clip(pts_16)
-    ode_eul2_sig = _synthesize_ode_formant_clip(pts_eul2)
-    ode_mf2_sig = _synthesize_ode_formant_clip(pts_mf2)
-    group_c_raw = {
-        "ch12_ode_16step_reference.wav": ode_16_sig,
-        "ch12_ode_2step_naive_euler_collapse.wav": ode_eul2_sig,
-        "ch12_ode_2step_meanflow_clean.wav": ode_mf2_sig,
-    }
-    peak_c = max(float(np.max(np.abs(s))) for s in group_c_raw.values())
-    gain_c = round(0.85 / max(peak_c, 1e-12), 6)
-    group_c = {k: v * gain_c for k, v in group_c_raw.items()}
-
-    all_signals = {**group_a, **group_b, **group_c}
-    meta_desc = {
-        "ch12_ref_fp32_speech.wav": (
-            "vocoder_quant_cliff", gain_a,
-            "16 kHz FP32 reference syllabic speech with voiced vowels and 4.3-5.7 kHz sibilants",
-        ),
-        "ch12_vocoder_mixed_int8_fp32tail.wav": (
-            "vocoder_quant_cliff", gain_a,
-            "T-Mimi mixed-precision vocoder (inner INT8 + waveform-adjacent tail FP32) preserving smoothness",
-        ),
-        "ch12_vocoder_full_int4_buzz.wav": (
-            "vocoder_quant_cliff", gain_a,
-            "Naive full-INT4 vocoder through Snake periodicity & polyphase upsampling (high-frequency metallic buzz)",
-        ),
-        "ch12_encoder_w4a8_fricative_clean.wav": (
-            "encoder_w4a8_vs_w4a4", gain_b,
-            "Audio encoder W4A8 on 8 dB SNR fricative-rich speech preserving 4.6-5.9 kHz sibilant envelope",
-        ),
-        "ch12_encoder_w4a4_fricative_degraded.wav": (
-            "encoder_w4a8_vs_w4a4", gain_b,
-            "Audio encoder W4A4 (4-bit activations) on same clip exhibiting sibilant smearing & quantization hiss",
-        ),
-        "ch12_ode_16step_reference.wav": (
-            "fewstep_ode_distill", gain_c,
-            "16-step curved-flow Midpoint ODE formant synthesis baseline (high fidelity, 16x/32-NFE cost)",
-        ),
-        "ch12_ode_2step_naive_euler_collapse.wav": (
-            "fewstep_ode_distill", gain_c,
-            "Naive 2-step Euler integration without distillation (severe trajectory overshoot & spectral collapse)",
-        ),
-        "ch12_ode_2step_meanflow_clean.wav": (
-            "fewstep_ode_distill", gain_c,
-            "2-step MeanFlow/Consistency distilled solver cleanly recovering 16-step formant trajectory at 8x fewer steps",
-        ),
+    descriptions = {
+        "ch12_clean_16k_wideband.wav": "Clean 16 kHz wideband speech with 4.4-6.8 kHz voiceless fricative bursts",
+        "ch12_loss5_zerofill.wav": "5% bursty 20 ms Opus packet loss concealed by naive zero-fill (audible clicks/dropouts)",
+        "ch12_loss5_linear_plc.wav": "Exact same 5% packet loss repaired via causal linear pitch-extrapolated crossfade PLC",
+        "ch12_bluetooth_hfp_cvsd_8k.wav": "Bluetooth HFP 1.5 narrowband CVSD simulation (8 kHz, 300-3400 Hz + slope-overload noise)",
+        "ch12_pstn_g711_mulaw_3k4.wav": "PSTN G.711 narrowband simulation (300-3400 Hz cutoff + 8-bit ITU-T mu-law companding)",
+        "ch12_aec_echo_bleed.wav": "Chromium Bug 687574 unreferenced WebAudio echo bleed (far-end TTS leaking into mic before barge-in)",
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        sig = all_signals[fname]
+        sig = scaled_signals[fname]
         raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
         rms_db, peak_db = _signal_stats(sig)
-        group_name, gain_val, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
-            "group": group_name,
+            "group": "voice_transport_client_suite",
             "sample_rate": SAMPLE_RATE,
             "channels": 1,
             "sample_width_bytes": 2,
             "n_samples": int(sig.size),
             "duration_s": round(sig.size / SAMPLE_RATE, 4),
-            "export_gain": gain_val,
+            "export_gain": shared_gain,
             "rms_dbfs": rms_db,
             "peak_dbfs": peak_db,
             "bytes": len(raw_bytes),
             "sha256": sha,
-            "description": desc,
+            "description": descriptions[fname],
         }
-        if fname == "ch12_vocoder_mixed_int8_fp32tail.wav":
-            entry["si_sdr_db"] = round(float(voc_mixed_res["si_sdr_db"]), 2)
-            entry["hf_buzz_db"] = round(float(voc_mixed_res["hf_buzz_db"]), 2)
-        elif fname == "ch12_vocoder_full_int4_buzz.wav":
-            entry["si_sdr_db"] = round(float(voc_int4_res["si_sdr_db"]), 2)
-            entry["hf_buzz_db"] = round(float(voc_int4_res["hf_buzz_db"]), 2)
-        elif fname == "ch12_encoder_w4a8_fricative_clean.wav":
-            entry["si_sdr_db"] = round(float(enc_res["w4a8_si_sdr_db"]), 2)
-            entry["fricative_err_db"] = round(float(enc_res["w4a8_fricative_err_db"]), 2)
-        elif fname == "ch12_encoder_w4a4_fricative_degraded.wav":
-            entry["si_sdr_db"] = round(float(enc_res["w4a4_si_sdr_db"]), 2)
-            entry["fricative_err_db"] = round(float(enc_res["w4a4_fricative_err_db"]), 2)
-        elif fname == "ch12_ode_2step_naive_euler_collapse.wav":
-            entry["si_sdr_vs_16step_db"] = round(compute_si_sdr_db(ode_16_sig, ode_eul2_sig), 2)
-            entry["mean_latent_l2_err"] = round(float(np.mean(err_eul2_list)), 4)
-        elif fname == "ch12_ode_2step_meanflow_clean.wav":
-            entry["si_sdr_vs_16step_db"] = round(compute_si_sdr_db(ode_16_sig, ode_mf2_sig), 2)
-            entry["mean_latent_l2_err"] = round(float(np.mean(err_mf2_list)), 6)
+        if fname == "ch12_clean_16k_wideband.wav":
+            entry["fricative_band_ratio_pct"] = round(100.0 * fric_clean, 3)
+        elif fname == "ch12_loss5_zerofill.wav":
+            entry["lost_frames"] = int(loss_zero["n_lost_frames"])
+            entry["total_frames"] = int(loss_zero["n_frames"])
+            entry["snr_db"] = round(float(loss_zero["snr_db"]), 3)
+            entry["lsd_db"] = round(float(loss_zero["lsd_db"]), 3)
+            entry["boundary_click_mse"] = round(float(loss_zero["boundary_click_mse"]), 6)
+        elif fname == "ch12_loss5_linear_plc.wav":
+            entry["lost_frames"] = int(loss_plc["n_lost_frames"])
+            entry["total_frames"] = int(loss_plc["n_frames"])
+            entry["snr_db"] = round(float(loss_plc["snr_db"]), 3)
+            entry["lsd_db"] = round(float(loss_plc["lsd_db"]), 3)
+            entry["boundary_click_mse"] = round(float(loss_plc["boundary_click_mse"]), 6)
+        elif fname == "ch12_bluetooth_hfp_cvsd_8k.wav":
+            entry["fricative_band_ratio_pct"] = round(100.0 * fric_hfp, 4)
+            entry["fricative_survival_vs_clean_pct"] = round(100.0 * fric_hfp / max(fric_clean, 1e-12), 3)
+            entry["snr_vs_wideband_db"] = round(sqnr_db(clean_wb, hfp_cvsd), 3)
+        elif fname == "ch12_pstn_g711_mulaw_3k4.wav":
+            entry["fricative_band_ratio_pct"] = round(100.0 * fric_pstn, 4)
+            entry["fricative_survival_vs_clean_pct"] = round(100.0 * fric_pstn / max(fric_clean, 1e-12), 3)
+            entry["snr_vs_wideband_db"] = round(sqnr_db(clean_wb, pstn_mulaw), 3)
+        elif fname == "ch12_aec_echo_bleed.wav":
+            entry["far_only_frames"] = int(aec_bleed_res["far_only_frames"])
+            entry["false_barge_in_frames"] = int(aec_bleed_res["false_barge_in_frames"])
+            entry["false_barge_in_rate"] = round(float(aec_bleed_res["false_barge_in_rate"]), 4)
         files_meta.append(entry)
 
     manifest = {
@@ -390,19 +344,17 @@ def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
         "shared_group_gains": {
-            "vocoder_quant_cliff": gain_a,
-            "encoder_w4a8_vs_w4a4": gain_b,
-            "fewstep_ode_distill": gain_c,
+            "voice_transport_client_suite": shared_gain,
         },
         "diagnostics": {
-            "vocoder_mixed_si_sdr_db": round(float(voc_mixed_res["si_sdr_db"]), 2),
-            "vocoder_full_int4_si_sdr_db": round(float(voc_int4_res["si_sdr_db"]), 2),
-            "vocoder_full_int4_hf_buzz_db": round(float(voc_int4_res["hf_buzz_db"]), 2),
-            "encoder_w4a8_fricative_err_db": round(float(enc_res["w4a8_fricative_err_db"]), 2),
-            "encoder_w4a4_fricative_err_db": round(float(enc_res["w4a4_fricative_err_db"]), 2),
-            "ode_2step_euler_sisdr_db": round(compute_si_sdr_db(ode_16_sig, ode_eul2_sig), 2),
-            "ode_2step_meanflow_sisdr_db": round(compute_si_sdr_db(ode_16_sig, ode_mf2_sig), 2),
-            "ode_2step_euler_hf_err_db": round(high_freq_buzz_ratio_db(ode_16_sig, ode_eul2_sig, SAMPLE_RATE), 2),
+            "plc_snr_gain_db": round(float(loss_plc["snr_db"]) - float(loss_zero["snr_db"]), 3),
+            "plc_click_reduction_pct": round(
+                100.0 * (1.0 - float(loss_plc["boundary_click_mse"]) / max(float(loss_zero["boundary_click_mse"]), 1e-12)),
+                2,
+            ),
+            "pstn_fricative_survival_pct": round(100.0 * fric_pstn / max(fric_clean, 1e-12), 3),
+            "hfp_fricative_survival_pct": round(100.0 * fric_hfp / max(fric_clean, 1e-12), 3),
+            "aec_bleed_false_barge_in_rate": round(float(aec_bleed_res["false_barge_in_rate"]), 4),
         },
         "files": files_meta,
     }
@@ -424,7 +376,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch12_assets()
+    wav_bytes_map, manifest = synthesize_all_ch10_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -433,7 +385,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch12_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch10_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -444,31 +396,36 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return structured blind-listening guide & timestamps for all 8 Chapter 12 WAVs."""
+    """Return structured blind-listening guide & timestamps for all 6 Chapter 12 WAVs."""
     return "\n".join(
         [
-            "=== Chapter 12 Blind-Listening Guide (Mono 16 kHz, 2.56 s, 3 gain-matched comparison groups) ===",
-            "  Tip: Keep volume constant within each group (Groups A/B/C each use one shared export gain with zero per-file normalization).",
+            "=== Chapter 12 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
+            "  Tip: Use closed-back headphones at fixed volume; all 6 files share one gain so loudness differences reflect real signal physics.",
             "",
-            "[Group A: Subsystem III Vocoder Quantization Cliff — FP32 vs. T-Mimi Mixed INT8+FP32 Tail vs. Full-INT4 Buzz]",
-            "  Files: ch12_ref_fp32_speech.wav -> ch12_vocoder_mixed_int8_fp32tail.wav -> ch12_vocoder_full_int4_buzz.wav",
-            "  1. Five syllables sit at 0.08-0.52 s (/a/, 5.5 kHz sibilant), 0.58-1.02 s (/i/, 4.3 kHz), 1.10-1.54 s (/e/, 5.7 kHz), 1.62-2.04 s (/u/, 4.4 kHz), and 2.12-2.48 s (pure fricative-free /o/).",
-            "  2. Listen closely to 0.08-0.18 s and 1.10-1.20 s fricative onsets, then jump straight to the clean vowel /o/ at 2.12-2.48 s.",
-            "  3. In ch12_vocoder_full_int4_buzz.wav, harsh metallic HF buzz rides right on top of the pure /o/ vowel (Snake phase shift + polyphase checkerboard mismatch; SI-SDR collapses to ~10.1 dB), whereas ch12_vocoder_mixed_int8_fp32tail.wav stays virtually indistinguishable from FP32 (Ch. 12 §12.3.4, Eq. 12-13, E12-10).",
+            "[Group 1: Clean 16 kHz Wideband Reference & 4.4-6.8 kHz Fricative Onsets]",
+            "  File: ch12_clean_16k_wideband.wav",
+            "  1. Five vowel syllables sit at 0.08-0.50 s (/i/), 0.56-0.98 s (/a/), 1.06-1.48 s (/e/), 1.56-1.98 s (/o/), and 2.06-2.48 s (/u/) on a 132 Hz pitch contour.",
+            "  2. Focus on the crisp 95 ms sibilant hiss ('s'/'f' burst in 4.4-6.8 kHz) leading EVERY syllable onset — this is your high-frequency reference anchor.",
             "",
-            "[Group B: Subsystem II Audio Encoder Activation Cliff — W4A8 vs. W4A4 on 8 dB SNR Noisy Fricatives]",
-            "  Files: ch12_encoder_w4a8_fricative_clean.wav -> ch12_encoder_w4a4_fricative_degraded.wav",
-            "  1. Five sibilant-led syllables (188 Hz pitch) appear at 0.08-0.50 s, 0.56-1.00 s, 1.08-1.52 s, 1.60-2.02 s, and 2.10-2.48 s under 8 dB background noise.",
-            "  2. Focus on the first 95 ms burst of each syllable (0.08, 0.56, 1.08, 1.60, 2.10 s): W4A8 keeps the crisp 4.6-5.9 kHz consonant edges intact.",
-            "  3. Switch to W4A4: 4-bit per-tensor activation quantization (16 discrete levels) smears weak fricatives into granular hiss and raises high-frequency spectral error (Ch. 12 §12.3.3, E12-09).",
+            "[Group 2: Opus 5% Bursty 20 ms Packet Loss — Naive Zero-Fill vs. Causal Linear PLC]",
+            "  Files: ch12_loss5_zerofill.wav -> ch12_loss5_linear_plc.wav (identical drop mask)",
+            "  1. In ch12_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy 20-40 ms silent holes slicing across the sustained vowels.",
+            "  2. Switch to ch12_loss5_linear_plc.wav: the harsh boundary clicks vanish (>99% click-MSE reduction) because autocorrelation-gated pitch extrapolation bridges voiced gaps seamlessly.",
+            "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 12 §12.2.4, Eq. 12-8, E12-05).",
             "",
-            "[Group C: Few-Step Curved Flow ODE — 16-Step Reference vs. 2-Step Naive Euler Collapse vs. 2-Step MeanFlow]",
-            "  Files: ch12_ode_16step_reference.wav -> ch12_ode_2step_naive_euler_collapse.wav -> ch12_ode_2step_meanflow_clean.wav",
-            "  1. Five vowel syllables rendered directly from 2D curved spiral ODE endpoints sit at 0.08-0.49 s, 0.56-0.97 s, 1.04-1.45 s, 1.52-1.93 s, and 2.00-2.41 s (152 Hz pitch).",
-            "  2. Compare ch12_ode_16step_reference.wav to ch12_ode_2step_naive_euler_collapse.wav: naive 2-step Euler overshoots the curved trajectory, distorting F1/F2 vowel identity into muffled, hollow timbre.",
-            "  3. Switch to ch12_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation restores exact 16-step formant clarity at 8x fewer ODE steps (Ch. 12 §12.4.1, Eq. 12-16–12-18, E12-12/E12-13).",
+            "[Group 3: Narrowband Fricative Destruction — Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",
+            "  Files: ch12_clean_16k_wideband.wav -> ch12_bluetooth_hfp_cvsd_8k.wav -> ch12_pstn_g711_mulaw_3k4.wav",
+            "  1. Compare each syllable's first 95 ms (0.08, 0.56, 1.06, 1.56, 2.06 s) against the clean reference: the 300-3400 Hz brick-wall wipes out ~100% of 4.4-6.8 kHz fricative energy.",
+            "  2. Between the two narrowband codecs, ch12_bluetooth_hfp_cvsd_8k.wav sounds fuzzier and grittier due to CVSD slope-overload & granular noise, whereas ch12_pstn_g711_mulaw_3k4.wav is cleaner on low-level vowels thanks to ITU-T mu-law logarithmic companding (+17.5 dB soft-level SQNR advantage).",
+            "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 12 §12.2.4 & §12.3.3, Eq. 12-9, E12-06/E12-07).",
             "",
-            "Self-check: Can you hear metallic buzz during the pure /o/ tail (2.12-2.48 s) in Group A, and verify that 2-step MeanFlow matches the 16-step vowel timbre in Group C?",
+            "[Group 4: Chromium Bug 687574 Unreferenced WebAudio AEC Echo Bleed]",
+            "  File: ch12_aec_echo_bleed.wav",
+            "  1. From 0.10-1.92 s, a higher-pitched far-end agent voice (225 Hz) bleeds straight into the microphone capture at a 24 ms room delay because WebAudio output bypassed WebRTC AEC3.",
+            "  2. At 1.56-2.46 s, the lower-pitched near-end user (132 Hz) barges in over the tail of the agent echo, creating double-talk between 1.56 s and 1.94 s.",
+            "  3. Before 1.56 s, the near-end user is completely silent — yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 12 §12.3.3, Eq. 12-12, E12-08).",
+            "",
+            "Self-check: Can you hear the 95 ms sibilant hiss disappear completely in Group 3, and tell the exact second when the near-end user enters over the leaked far-end voice in Group 4?",
         ]
     )
 
@@ -488,17 +445,21 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch12 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch10 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    print(f"  Diagnostics: {manifest['diagnostics']}")
+    diag = manifest["diagnostics"]
+    print(
+        f"  PLC gain={diag['plc_snr_gain_db']:+.3f} dB | click_drop={diag['plc_click_reduction_pct']:.2f}% "
+        f"| PSTN fric={diag['pstn_fricative_survival_pct']:.3f}% | AEC false_barge={diag['aec_bleed_false_barge_in_rate']:.2%}"
+    )
     for item in manifest["files"]:
         print(
-            f"  {item['filename']:<42} gain={item['export_gain']:.4f} "
+            f"  {item['filename']:<32} gain={item['export_gain']:.4f} "
             f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
         )
     return 0

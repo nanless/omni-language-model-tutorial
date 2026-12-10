@@ -60,10 +60,10 @@ def _log_softmax(z: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# §21.1: Policy Gradient, DPO, SimPO, k3 KL, GRPO/GSPO, DiffRO Gumbel-Softmax
+# §22.1: Policy Gradient, DPO, SimPO, k3 KL, GRPO/GSPO, DiffRO Gumbel-Softmax
 # ---------------------------------------------------------------------------
 def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
-    """Verify exact gradient, partition cancellation, and variance identities in §21.1."""
+    """Verify exact gradient, partition cancellation, and variance identities in §22.1."""
     # 1. REINFORCE zero-mean baseline & optimal baseline variance reduction
     logits = np.array([0.6, -0.2, 0.1, -0.5], dtype=np.float64)
     rewards = np.array([1.2, 0.2, 0.8, -0.3], dtype=np.float64)
@@ -210,7 +210,7 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# §21.2: Absorbing-Mask Continuous-Time Discrete Diffusion ELBO & VRPO
+# §22.2: Absorbing-Mask Continuous-Time Discrete Diffusion ELBO & VRPO
 # ---------------------------------------------------------------------------
 def verify_sec_21_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
     """Verify absorbing-mask CTMC closed-form marginal, continuous-time ELBO, and VRPO."""
@@ -301,7 +301,7 @@ def verify_sec_21_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# §21.3: InfoNCE Mutual-Information Lower Bound & PSD-Safe FAD
+# §22.3: InfoNCE Mutual-Information Lower Bound & PSD-Safe FAD
 # ---------------------------------------------------------------------------
 def _psd_fad(mu_r: np.ndarray, cov_r: np.ndarray, mu_g: np.ndarray, cov_g: np.ndarray) -> tuple[float, float]:
     """Compute PSD-safe FAD via symmetrized eigendecomposition; return (fad, min_raw_eig)."""
@@ -402,7 +402,7 @@ def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# §21.4: FOA Active Intensity Vector & SO(3) Wigner-D Equivariance
+# §22.4: FOA Active Intensity Vector & SO(3) Wigner-D Equivariance
 # ---------------------------------------------------------------------------
 def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
     """Verify FOA AmbiX intensity DOA, diffuseness, and SO(3) rotational equivariance."""
@@ -489,7 +489,7 @@ def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# §21.5: G/G/1 Kingman Tail Latency & CTMC Turn-Taking Kolmogorov Equation
+# §22.5: G/G/1 Kingman Tail Latency & CTMC Turn-Taking Kolmogorov Equation
 # ---------------------------------------------------------------------------
 def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
     """Verify Kingman G/G/1 exact limits, Lindley sim, and CTMC Kolmogorov forward equation."""
@@ -583,10 +583,10 @@ def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# §21.6: Second-Order Taylor Hessian Trace Quantization Bound & KKT Allocation
+# §22.6: Second-Order Taylor Hessian Trace Quantization Bound & KKT Allocation
 # ---------------------------------------------------------------------------
 def sym_quant_sqnr_db(x: np.ndarray, bits: int = 4) -> float:
-    """Full 2^B-level two's-complement uniform quantization SQNR (dB) with exact zero (Eq. 21-56)."""
+    """Full 2^B-level two's-complement uniform quantization SQNR (dB) with exact zero (Eq. 22-56)."""
     qmin = -(1 << (bits - 1))
     qmax = (1 << (bits - 1)) - 1
     amax = float(np.max(np.abs(x)))
@@ -789,50 +789,50 @@ def _make_section_runner(
 
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
-        id="21.1", tier=2,
+        id="22.1", tier=2, aliases=("E22-01", "P22-01", "21.1", "P21-01", "E21-01"),
         title_zh="音频强化学习、DPO/SimPO、k3 KL、GRPO/GSPO 与 DiffRO 雅可比核验",
         title_en="Audio RL, DPO/SimPO Partition Cancel, k3 KL, GRPO/GSPO & DiffRO Jacobian",
-        equations=("Eq. 21-1..21-14",), epistemic="exact", section="§21.1",
+        equations=("Eq. 22-1..21-14",), epistemic="exact", section="§22.1",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.1", verify_sec_21_1_rl_preference_diffro, _assert_21_1),
     ),
     ExerciseSpec(
-        id="21.2", tier=3,
+        id="22.2", tier=3, aliases=("E22-02", "P22-02", "21.2", "P21-02", "E21-02"),
         title_zh="吸收态掩码连续时间离散扩散 ELBO 与 VRPO 对偶采样方差缩减",
         title_en="Absorbing-Mask CTMC Discrete Diffusion ELBO and VRPO Antithetic Variance Reduction",
-        equations=("Eq. 21-15..21-23",), epistemic="exact", section="§21.2",
+        equations=("Eq. 22-15..21-23",), epistemic="exact", section="§22.2",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.2", verify_sec_21_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
     ),
     ExerciseSpec(
-        id="21.3", tier=2,
+        id="22.3", tier=2, aliases=("E22-03", "P22-03", "21.3", "P21-03", "E21-03"),
         title_zh="InfoNCE 互信息下界与秩亏 PSD 安全 Fréchet 音频距离（FAD）",
         title_en="InfoNCE Mutual-Information Lower Bound and PSD-Safe Rank-Deficient FAD",
-        equations=("Eq. 21-24..21-34",), epistemic="exact", section="§21.3",
+        equations=("Eq. 22-24..21-34",), epistemic="exact", section="§22.3",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.3", verify_sec_21_3_infonce_mi_and_psd_fad, _assert_21_3),
     ),
     ExerciseSpec(
-        id="21.4", tier=3,
+        id="22.4", tier=3, aliases=("E22-04", "P22-04", "21.4", "P21-04", "E21-04"),
         title_zh="一阶全景声（FOA）有功声强 DOA、扩散度与 SO(3) Wigner-D 等变性",
         title_en="FOA Active Intensity DOA, Diffuseness and SO(3) Wigner-D Equivariance",
-        equations=("Eq. 21-35..21-44",), epistemic="exact", section="§21.4",
+        equations=("Eq. 22-35..21-44",), epistemic="exact", section="§22.4",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.4", verify_sec_21_4_foa_intensity_and_so3, _assert_21_4),
     ),
     ExerciseSpec(
-        id="21.5", tier=4,
+        id="22.5", tier=4, aliases=("E22-05", "P22-05", "21.5", "P21-05", "E21-05"),
         title_zh="G/G/1 Kingman 排队尾延迟与 CTMC 轮次交替 Kolmogorov 方程",
         title_en="G/G/1 Kingman Tail Latency and CTMC Turn-Taking Kolmogorov Equation",
-        equations=("Eq. 21-45..21-52",), epistemic="exact", section="§21.5",
+        equations=("Eq. 22-45..21-52",), epistemic="exact", section="§22.5",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.5", verify_sec_21_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
     ),
     ExerciseSpec(
-        id="21.6", tier=4,
+        id="22.6", tier=4, aliases=("E22-06", "P22-06", "21.6", "P21-06", "E21-06"),
         title_zh="二阶泰勒海森迹量化扰动界、离群峰度坍塌与 KKT 最优位宽分配",
         title_en="Second-Order Taylor Hessian Trace Quantization Bound and KKT Bit Allocation",
-        equations=("Eq. 21-53..21-60",), epistemic="exact", section="§21.6",
+        equations=("Eq. 22-53..21-60",), epistemic="exact", section="§22.6",
         kernel="appendix_c/verify_gate3.py",
         fn=_make_section_runner("21.6", verify_sec_21_6_hessian_quant_bound, _assert_21_6),
     ),
@@ -842,14 +842,14 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="appendix_c",
-        title_zh="附录 C · 关卡 3 进阶数学定理零 GPU 高精度核验套件（§21.1–§21.6）",
-        title_en="Appendix C: Gate-3 Advanced Mathematics Proof Verifiers (§21.1–§21.6)",
+        title_zh="附录 C · 关卡 3 进阶数学定理零 GPU 高精度核验套件（§22.1–§22.6）",
+        title_en="Appendix C: Gate-3 Advanced Mathematics Proof Verifiers (§22.1–§22.6)",
         specs=EXERCISE_SPECS,
     )
 
 
 def verify_all() -> dict[str, Any]:
-    """Run and assert all 6 Gate-3 proof verifiers (§21.1-§21.6)."""
+    """Run and assert all 6 Gate-3 proof verifiers (§22.1-§22.6)."""
     t0 = time.perf_counter()
     s1 = verify_sec_21_1_rl_preference_diffro()
     s2 = verify_sec_21_2_discrete_diffusion_elbo_vrpo()
@@ -869,12 +869,12 @@ def verify_all() -> dict[str, Any]:
     return {
         "elapsed_s": round(elapsed, 4),
         "sections": {
-            "21.1": s1,
-            "21.2": s2,
-            "21.3": s3,
-            "21.4": s4,
-            "21.5": s5,
-            "21.6": s6,
+            "22.1": s1,
+            "22.2": s2,
+            "22.3": s3,
+            "22.4": s4,
+            "22.5": s5,
+            "22.6": s6,
         },
     }
 

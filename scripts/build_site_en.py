@@ -24,6 +24,8 @@ from scripts.build_markdown_helpers import (
     validate_url_schemes,
 )
 from scripts.build_site import (
+    LEGACY_HTML_REDIRECTS,
+    render_legacy_redirect_html,
     COURSE_HOME_FILES,
     INLINE_LAYOUT_PATH,
     SITE_CSS,
@@ -55,7 +57,8 @@ PART_EN_MAP = {
     "导读与预备": "Overview & Foundations",
     "第一部分 · 底层原理与核心架构": "Part I · Core Principles & Architectures",
     "第二部分 · 核心任务体系": "Part II · Core Speech & Audio Tasks",
-    "第三部分 · 实时对话、训练与生产工程": "Part III · Full-Duplex Dialogue, Training & Production",
+    "第三部分 · 训练、实时对话与生产工程": "Part III · Training, Full-Duplex Dialogue & Production",
+    "第三部分 · 训练、实时对话与生产工程": "Part III · Full-Duplex Dialogue, Training & Production",
     "第四部分 · 前沿扩展专题": "Part IV · Frontier Extension Topics",
     "第五部分 · 附录工具箱": "Part V · Appendix Toolbox",
 }
@@ -371,6 +374,9 @@ def build() -> int:
                 site_title=manifest["short_title_en"],
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        for old_html, new_html in LEGACY_HTML_REDIRECTS.items():
+            (tmp_dir / old_html).write_text(render_legacy_redirect_html(new_html, english=True), encoding="utf-8")
 
         backup = None
         if OUT_EN.exists():

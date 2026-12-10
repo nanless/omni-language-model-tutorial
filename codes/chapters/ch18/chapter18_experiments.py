@@ -1,331 +1,363 @@
-"""Chapter 18 runnable zero-GPU experiments E18-01 through E18-14 (< 0.5 s CPU).
+"""Chapter 18 runnable zero-GPU experiments E18-01 through E18-12.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch18.chapter18_experiments
     .venv/bin/python -m codes.chapters.ch18.chapter18_experiments --list
     .venv/bin/python -m codes.chapters.ch18.chapter18_experiments --exercise E18-01 --trace
-    .venv/bin/python -m codes.chapters.ch18.chapter18_experiments --tier 3 --lang en
+    .venv/bin/python -m codes.chapters.ch18.chapter18_experiments --tier 2 --lang en
     .venv/bin/python -m codes.chapters.ch18.chapter18_experiments --json
 """
 from __future__ import annotations
 
 from collections.abc import Sequence
-import math
 from typing import Any
 
 import numpy as np
 
 from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec, format_trace_step
-from codes.chapters.ch18.core.clinical_stutter_respiratory import (
-    analytical_vad_cutoff_prob,
-    clinical_confounding_shortcut_sim,
-    respiratory_acoustic_features,
-    stuttering_vad_cutoff_simulator,
-    vowel_space_area_and_fcr,
-    whisper_chunk_truncation_audit,
+from codes.chapters.ch18.core.avatar_rendering import (
+    av_asd_fusion_score,
+    av_asr_noise_resilience,
+    barge_in_motion_crossfade,
+    dual_anchor_drift_simulation,
+    dyadic_listener_backchannel_response,
 )
-from codes.chapters.ch18.core.neuro_bio_industrial import (
-    articulatory_inverse_mapping,
-    articulatory_rate_comparison,
-    bearing_bpfo_hz,
-    dcase_domain_shift_anomaly_eval,
-    ecog_streaming_latency_budget,
-    envelope_spectrum_bpfo_probe,
-    mel_local_bandwidth_hz,
-    nyquist_foldover_hz,
-    perch_prototype_transfer_sim,
-    synthesize_bearing_signal,
+from codes.chapters.ch18.core.gui_and_audiovla import (
+    adaptive_vision_token_budget,
+    contact_acoustic_transient_detector,
+    smart_glasses_edge_cloud_energy_budget,
+    social_vla_failure_gateway,
+    voice_gui_dispatch_and_rollback,
+    voiceguard_brake_distance_budget,
 )
-from codes.chapters.ch18.core.tonal_codeswitch import (
-    code_switching_fertility_and_lid_drift,
-    hz_to_semitones,
-    mandarin_four_tone_f0_contours,
-    simulate_tonal_quantization_collapse,
-)
-from codes.chapters.ch18.examples.generate_ch18_audio import (
-    N_SAMPLES,
-    SAMPLE_RATE,
-    synthesize_respiratory_cough_and_wheeze,
+from codes.chapters.ch18.core.multiclock_sync import (
+    audio_visual_mux_pts_plan,
+    causal_linear_clock_resample,
+    evaluate_lipsync_window,
+    multiclock_schedule_timeline,
+    syncnet_lse_metrics,
 )
 
 
 # ---------------------------------------------------------------------------
-# Individual exercise runners (E18-01 .. E18-14)
+# Individual exercise runners (E18-01 .. E18-12)
 # ---------------------------------------------------------------------------
 
-def _run_e18_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    c_male = mandarin_four_tone_f0_contours(n_frames=40, f_ref_hz=130.0)
-    c_female = mandarin_four_tone_f0_contours(n_frames=40, f_ref_hz=230.0)
-    max_invariance_err = max(
-        float(np.max(np.abs(hz_to_semitones(c_male[t]["f0_hz"], 130.0) - hz_to_semitones(c_female[t]["f0_hz"], 230.0))))
-        for t in ("T1_55", "T2_35", "T3_214", "T4_51")
+def _run_e17_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    probes_ms = [-150.0, -120.0, -60.0, 0.0, +40.0, +60.0]
+    probe_eval = {f"{int(d):+d}ms": evaluate_lipsync_window(d)["status"] for d in probes_ms}
+    mux_plan = audio_visual_mux_pts_plan(
+        tts_first_chunk_ms=140.0, avatar_render_ms=130.0,
+        lookahead_frames=3, video_fps=25.0, transport_jitter_ms=15.0,
     )
     if trace:
-        print(format_trace_step(1, "4-tone descriptors (st)", f"T1_mean={c_male['T1_55']['mean_st']:.2f}, T2_slope={c_male['T2_35']['slope_st']:+.2f}, T3_curv={c_male['T3_214']['curv_st']:+.2f}, T4_slope={c_male['T4_51']['slope_st']:+.2f}"))
-        print(format_trace_step(2, "Speaker transposition (130 vs 230 Hz)", f"male T1={c_male['T1_55']['f0_hz'][0]:.1f} Hz vs female={c_female['T1_55']['f0_hz'][0]:.1f} Hz -> max semitone err={max_invariance_err:.2e}"))
+        print(format_trace_step(1, "EBU R37 [-60, +40] ms / ITU-R BT.1359-1 probes" if lang == "en" else "EBU R37 [-60, +40] ms / ITU-R BT.1359-1 探针", probe_eval))
+        print(format_trace_step(2, "Avatar Worker PTS audio hold" if lang == "en" else "Avatar Worker 共享 PTS 音频缓存", f"unmuxed lead=+{mux_plan['unmuxed_sync_lead_ms']:.1f} ms -> hold={mux_plan['muxed_audio_hold_ms']:.1f} ms (max skew={mux_plan['muxed_max_quant_skew_ms']:.1f} ms, AV TTFA={mux_plan['muxed_av_ttfa_ms']:.1f} ms)"))
     return {
-        "t1_mean_st": round(float(c_male["T1_55"]["mean_st"]), 4),
-        "t2_slope_st": round(float(c_male["T2_35"]["slope_st"]), 4),
-        "t3_curv_st": round(float(c_male["T3_214"]["curv_st"]), 4),
-        "t4_slope_st": round(float(c_male["T4_51"]["slope_st"]), 4),
-        "male_t1_hz": round(float(c_male["T1_55"]["f0_hz"][0]), 2),
-        "female_t1_hz": round(float(c_female["T1_55"]["f0_hz"][0]), 2),
-        "speaker_transposition_err_st": max_invariance_err,
+        "probes": probe_eval,
+        "tight_pass_neg60": evaluate_lipsync_window(-60.0)["in_tight_window"],
+        "tight_pass_pos40": evaluate_lipsync_window(+40.0)["in_tight_window"],
+        "tight_pass_neg120": evaluate_lipsync_window(-120.0)["in_tight_window"],
+        "bt1359_detect_neg120": evaluate_lipsync_window(-120.0)["in_bt1359_detectability"],
+        "unmuxed_sync_lead_ms": mux_plan["unmuxed_sync_lead_ms"],
+        "unmuxed_in_tight": mux_plan["unmuxed_in_tight_window"],
+        "muxed_audio_hold_ms": mux_plan["muxed_audio_hold_ms"],
+        "muxed_max_quant_skew_ms": mux_plan["muxed_max_quant_skew_ms"],
+        "muxed_av_ttfa_ms": mux_plan["muxed_av_ttfa_ms"],
     }
 
 
-def _run_e18_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    tonal_res = simulate_tonal_quantization_collapse(
-        n_per_tone=30, f_ref_hz=160.0, n_semantic_clusters=4,
-        pitch_weight_semantic=0.05, fsq_levels=(5, 5, 5), n_residual_codes=16, seed=1802,
+def _run_e17_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    rng02 = np.random.default_rng(1702)
+    t_frames, dim = 120, 16
+    raw = rng02.standard_normal((t_frames + 10, dim))
+    kernel = np.array([0.2, 0.6, 0.2], dtype=np.float64)
+    v_emb = np.vstack([np.convolve(raw[:, d], kernel, mode="valid") for d in range(dim)]).T[:t_frames]
+    v_emb = v_emb / (np.linalg.norm(v_emb, axis=-1, keepdims=True) + 1e-12)
+
+    a_sync = v_emb.copy()
+    a_lag3 = np.roll(v_emb, shift=3, axis=0) + 0.08 * rng02.standard_normal((t_frames, dim))
+    a_lag3[:3] = rng02.standard_normal((3, dim)) * 0.25
+    a_lag3 = a_lag3 / (np.linalg.norm(a_lag3, axis=-1, keepdims=True) + 1e-12)
+    a_rand = rng02.standard_normal((t_frames, dim))
+    a_rand = a_rand / (np.linalg.norm(a_rand, axis=-1, keepdims=True) + 1e-12)
+
+    m_sync = syncnet_lse_metrics(a_sync, v_emb, fps=25.0, max_shift_frames=10)
+    m_lag3 = syncnet_lse_metrics(a_lag3, v_emb, fps=25.0, max_shift_frames=10)
+    m_rand = syncnet_lse_metrics(a_rand, v_emb, fps=25.0, max_shift_frames=10)
+    if trace:
+        print(format_trace_step(1, "Aligned (0 ms) vs +120 ms lag (3 frames)", f"sync LSE-D={m_sync['lse_d']:.4f}/C={m_sync['lse_c']:.3f} | lag3 shift={m_lag3['best_shift_frames']} ({m_lag3['estimated_sync_lead_ms']:.1f} ms)"))
+        print(format_trace_step(2, "Uncorrelated random mouth", f"LSE-D={m_rand['lse_d']:.4f}, LSE-C={m_rand['lse_c']:.4f} (flat distance valley)"))
+    return {
+        "sync_lse_d": round(m_sync["lse_d"], 6),
+        "sync_lse_c": round(m_sync["lse_c"], 4),
+        "sync_shift_frames": m_sync["best_shift_frames"],
+        "lag120_shift_frames": m_lag3["best_shift_frames"],
+        "lag120_est_lead_ms": round(m_lag3["estimated_sync_lead_ms"], 2),
+        "lag120_lse_d": round(m_lag3["lse_d"], 4),
+        "lag120_lse_c": round(m_lag3["lse_c"], 4),
+        "rand_lse_d": round(m_rand["lse_d"], 4),
+        "rand_lse_c": round(m_rand["lse_c"], 4),
+    }
+
+
+def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    mc = multiclock_schedule_timeline(
+        duration_s=3600.0,
+        clock_rates_hz={
+            "audio_pcm": 16000.0, "audio_codec": 12.5, "lip_motion": 25.0,
+            "render_3dgs": 90.0, "robot_vla": 50.0, "robot_servo": 1000.0,
+        },
+        clock_ppm_drift={"audio_pcm": 0.0, "lip_motion": 100.0, "render_3dgs": -50.0},
+        reference_clock="audio_pcm",
+    )
+    t_src = np.arange(0, 50, dtype=np.float64) / 25.0
+    f_syll = 2.5
+    src_mouth = 0.5 * (1.0 - np.cos(2.0 * np.pi * f_syll * t_src))
+    t_dst = np.arange(0, 176, dtype=np.float64) / 90.0
+    gt_dst = 0.5 * (1.0 - np.cos(2.0 * np.pi * f_syll * t_dst))
+    res_zoh = causal_linear_clock_resample(src_mouth, 25.0, t_dst, mode="causal_zoh")
+    res_foh = causal_linear_clock_resample(src_mouth, 25.0, t_dst, mode="causal_foh")
+    res_lin = causal_linear_clock_resample(src_mouth, 25.0, t_dst, mode="lookahead_linear")
+    rmse_zoh = float(np.sqrt(np.mean((res_zoh["values"] - gt_dst) ** 2)))
+    rmse_foh = float(np.sqrt(np.mean((res_foh["values"] - gt_dst) ** 2)))
+    rmse_lin = float(np.sqrt(np.mean((res_lin["values"] - gt_dst) ** 2)))
+    if trace:
+        print(format_trace_step(1, "60 min @ 100 ppm SRO drift", f"{mc['clocks']['lip_motion']['cumulative_drift_ms']:.1f} ms (ZOH RMS stale={mc['clocks']['lip_motion']['zoh_rms_staleness_ms']:.3f} ms)"))
+        print(format_trace_step(2, "25 Hz -> 90 Hz resample RMSE", f"ZOH={rmse_zoh:.5f}, FOH={rmse_foh:.5f}, linear(+{res_lin['lookahead_ms']:.0f}ms)={rmse_lin:.5f}"))
+    return {
+        "ratio_3dgs_to_lip": round(mc["clocks"]["render_3dgs"]["rate_hz"] / mc["clocks"]["lip_motion"]["rate_hz"], 2),
+        "lip_60min_100ppm_drift_ms": round(mc["clocks"]["lip_motion"]["cumulative_drift_ms"], 2),
+        "lip_zoh_rms_stale_ms": round(mc["clocks"]["lip_motion"]["zoh_rms_staleness_ms"], 3),
+        "zoh_rmse": round(rmse_zoh, 5),
+        "foh_rmse": round(rmse_foh, 5),
+        "linear_lookahead_rmse": round(rmse_lin, 5),
+        "linear_lookahead_ms": res_lin["lookahead_ms"],
+        "zoh_max_jump": round(res_zoh["max_step_jump"], 4),
+        "linear_max_jump": round(res_lin["max_step_jump"], 4),
+    }
+
+
+def _run_e17_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    drift = dual_anchor_drift_simulation(
+        n_frames=1500, step_sigma=0.025, anchor_alpha=0.18, dim=8, n_trials=64, seed=1704
     )
     if trace:
-        print(format_trace_step(1, "Coarse semantic K-means collapse", f"tone_acc={tonal_res['semantic_tone_acc']*100:.1f}%, RMSE={tonal_res['semantic_f0_rmse_st']:.2f} st, var_retained={tonal_res['semantic_f0_var_retained']*100:.2f}%"))
-        print(format_trace_step(2, "ToneUnit FSQ & Residual Pitch VQ", f"FSQ acc={tonal_res['toneunit_fsq_tone_acc']*100:.1f}% (RMSE {tonal_res['toneunit_fsq_f0_rmse_st']:.2f} st) | RVQ acc={tonal_res['residual_vq_tone_acc']*100:.1f}% (RMSE {tonal_res['residual_vq_f0_rmse_st']:.2f} st)"))
+        print(format_trace_step(1, "Open-loop AR 60 s (1500 frames)", f"empirical={drift['ar_final_rms']:.4f}, theory={drift['theory_ar_final_rms']:.4f}"))
+        print(format_trace_step(2, "Dual-Anchor Temporal Forcing (alpha=0.18)", f"empirical={drift['dual_anchor_final_rms']:.4f}, asymp={drift['theory_da_asymp_rms']:.4f} ({drift['drift_reduction_ratio']:.2f}x reduction)"))
     return {
-        "semantic_f0_rmse_st": round(float(tonal_res["semantic_f0_rmse_st"]), 4),
-        "semantic_tone_acc": round(float(tonal_res["semantic_tone_acc"]), 4),
-        "semantic_f0_var_retained": round(float(tonal_res["semantic_f0_var_retained"]), 4),
-        "toneunit_fsq_f0_rmse_st": round(float(tonal_res["toneunit_fsq_f0_rmse_st"]), 4),
-        "toneunit_fsq_tone_acc": round(float(tonal_res["toneunit_fsq_tone_acc"]), 4),
-        "residual_vq_f0_rmse_st": round(float(tonal_res["residual_vq_f0_rmse_st"]), 4),
-        "residual_vq_tone_acc": round(float(tonal_res["residual_vq_tone_acc"]), 4),
+        "n_frames": drift["n_frames"],
+        "ar_final_rms": round(drift["ar_final_rms"], 4),
+        "theory_ar_final_rms": round(drift["theory_ar_final_rms"], 4),
+        "dual_anchor_final_rms": round(drift["dual_anchor_final_rms"], 4),
+        "theory_da_asymp_rms": round(drift["theory_da_asymp_rms"], 4),
+        "drift_reduction_x": round(drift["drift_reduction_ratio"], 2),
     }
 
 
-def _run_e18_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    cs_res = code_switching_fertility_and_lid_drift()
+def _run_e17_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    t_barge = 80
+    t_sec = np.arange(t_barge, dtype=np.float64) / 25.0
+    spk_traj = np.column_stack([
+        0.55 + 0.35 * np.sin(2.0 * np.pi * 3.0 * t_sec),
+        0.40 + 0.25 * np.cos(2.0 * np.pi * 2.2 * t_sec),
+        0.15 * np.ones_like(t_sec),
+        0.10 * np.sin(2.0 * np.pi * 0.8 * t_sec),
+    ])
+    lst_traj = np.column_stack([
+        0.04 * np.ones_like(t_sec),
+        0.05 * np.ones_like(t_sec),
+        0.22 + 0.04 * np.sin(2.0 * np.pi * 0.4 * t_sec),
+        0.08 * np.sin(2.0 * np.pi * 0.6 * t_sec),
+    ])
+    int_f = 30
+    b_hard = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, mode="hard_drop")
+    b_drain = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, lookahead_frames=8, mode="drain_queue")
+    b_damp = barge_in_motion_crossfade(spk_traj, lst_traj, interrupt_frame=int_f, fps=25.0, fade_ms=120.0, mode="damped_cosine")
+
+    n_dyad = 250
+    t_d = np.arange(n_dyad, dtype=np.float64) / 25.0
+    user_rms = 0.5 * (1.0 + np.sin(2.0 * np.pi * 0.45 * t_d))
+    phrase_bounds = np.zeros(n_dyad, dtype=np.float64)
+    cue_shape = np.array([0.35, 0.85, 1.0, 0.55], dtype=np.float64)
+    for pf in (38, 92, 148, 205):
+        phrase_bounds[pf : pf + cue_shape.size] = cue_shape
+    dyad = dyadic_listener_backchannel_response(user_rms, phrase_bounds, fps=25.0, reaction_lag_ms=200.0)
     if trace:
-        print(format_trace_step(1, "BPE fertility & CMI", f"Yoruba/EN={cs_res['fertility_ratio_yoruba_vs_en']:.2f}x, ZH-EN CMI={cs_res['cmi_zh_en_percent']:.1f}%"))
-        print(format_trace_step(2, "Monolingual LID vs LAL", f"mono margin={cs_res['mono_lid_margin_en_minus_zh']:+.2f} (ok={cs_res['mono_lid_correct']}) -> LAL margin={cs_res['lal_margin_en_minus_zh']:+.2f} (ok={cs_res['lal_correct']})"))
+        print(format_trace_step(1, "Barge-in peak velocity / silent mouthing", f"hard={b_hard['peak_transition_velocity']:.3f}, drain={b_drain['silent_mouthing_ms']:.0f}ms silent, damped={b_damp['peak_transition_velocity']:.3f}"))
+        print(format_trace_step(2, "Dyadic listener vs static idle loop", f"dyadic corr={dyad['dyadic_peak_corr']:.4f} vs static loop={dyad['static_loop_peak_corr']:.4f}"))
     return {
-        "fertility_yoruba_vs_en": round(float(cs_res["fertility_ratio_yoruba_vs_en"]), 3),
-        "audio_to_text_en": cs_res["audio_to_text_token_ratio_12p5hz"]["english_mono"],
-        "audio_to_text_zh_en": cs_res["audio_to_text_token_ratio_12p5hz"]["zh_en_codeswitch"],
-        "audio_to_text_yoruba": cs_res["audio_to_text_token_ratio_12p5hz"]["low_resource_yoruba"],
-        "cmi_zh_en_percent": round(float(cs_res["cmi_zh_en_percent"]), 2),
-        "mono_lid_margin": round(float(cs_res["mono_lid_margin_en_minus_zh"]), 4),
-        "mono_lid_correct": bool(cs_res["mono_lid_correct"]),
-        "lal_margin": round(float(cs_res["lal_margin_en_minus_zh"]), 4),
-        "lal_correct": bool(cs_res["lal_correct"]),
+        "hard_drop_peak_vel": round(b_hard["peak_transition_velocity"], 4),
+        "hard_drop_peak_acc": round(b_hard["peak_transition_acceleration"], 4),
+        "drain_queue_silent_mouth_ms": b_drain["silent_mouthing_ms"],
+        "damped_peak_vel": round(b_damp["peak_transition_velocity"], 4),
+        "damped_peak_acc": round(b_damp["peak_transition_acceleration"], 4),
+        "vel_reduction_vs_hard_x": round(b_hard["peak_transition_velocity"] / b_damp["peak_transition_velocity"], 2),
+        "dyadic_peak_corr": round(dyad["dyadic_peak_corr"], 4),
+        "static_loop_peak_corr": round(dyad["static_loop_peak_corr"], 4),
     }
 
 
-def _run_e18_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    rng4 = np.random.default_rng(1804)
-    n_stut = 200
-    blocks_ms = rng4.lognormal(mean=6.75, sigma=0.45, size=n_stut)
-    p_cont = rng4.uniform(0.68, 0.96, size=n_stut)
-    s_disf = rng4.uniform(0.55, 0.95, size=n_stut)
-    vad_res = stuttering_vad_cutoff_simulator(
-        blocks_ms, p_cont, s_disf, default_hangover_ms=600.0, adaptive_base_ms=600.0, adaptive_max_extra_ms=1400.0
+def _run_e17_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    asd = av_asd_fusion_score(audio_vad_prob=0.92, face_lip_corrs=np.array([0.08, 0.78, 0.14]), temperature=0.18)
+    av_asr = av_asr_noise_resilience([-15.0, -5.0, 0.0, +5.0, +20.0], viseme_homophene_floor=0.36)
+    if trace:
+        print(format_trace_step(1, "3-face ASD fusion", f"face {asd['selected_face']} conf={asd['selected_confidence']:.4f} (info gain={asd['attribution_info_gain_bits']:.3f} bits)"))
+        print(format_trace_step(2, "AV-ASR @ -5 dB & -15 dB", f"WER audio={av_asr['wer_audio_only'][1]:.3f} -> AV={av_asr['wer_av_fusion'][1]:.3f} (SNR gain@20%={av_asr['effective_snr_gain_20pct_db']:.2f} dB)"))
+    return {
+        "asd_audio_only_max_p": round(float(np.max(asd["audio_only_posterior"])), 4),
+        "asd_av_selected_face": asd["selected_face"],
+        "asd_av_confidence": round(asd["selected_confidence"], 4),
+        "asd_info_gain_bits": round(asd["attribution_info_gain_bits"], 4),
+        "wer_audio_neg5db": round(float(av_asr["wer_audio_only"][1]), 4),
+        "wer_av_neg5db": round(float(av_asr["wer_av_fusion"][1]), 4),
+        "wer_av_neg15db_homophene": round(float(av_asr["wer_av_fusion"][0]), 4),
+        "effective_snr_gain_20pct_db": round(av_asr["effective_snr_gain_20pct_db"], 2),
+    }
+
+
+def _run_e17_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    b_vs_1fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    b_idle_only = adaptive_vision_token_budget(3600.0, active_ratio=0.0, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    b_vs_5fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=5.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
+    if trace:
+        print(format_trace_step(1, "Adaptive 1.0/0.3 FPS (25% active)", f"eff_fps={b_vs_1fps['effective_fps']:.3f}, 1h tokens={int(round(b_vs_1fps['adaptive_tokens']))} (-{b_vs_1fps['token_reduction_pct']:.1f}% vs 1fps, -{b_vs_5fps['token_reduction_pct']:.1f}% vs 5fps)"))
+    return {
+        "effective_fps_25pct_active": round(b_vs_1fps["effective_fps"], 3),
+        "tokens_1hr_adaptive": int(round(b_vs_1fps["adaptive_tokens"])),
+        "tokens_1hr_fixed1fps": int(round(b_vs_1fps["naive_tokens"])),
+        "reduction_vs_1fps_pct": round(b_vs_1fps["token_reduction_pct"], 2),
+        "idle_reduction_vs_1fps_pct": round(b_idle_only["token_reduction_pct"], 2),
+        "reduction_vs_5fps_pct": round(b_vs_5fps["token_reduction_pct"], 2),
+        "cost_1hr_adaptive_usd": round(b_vs_1fps["adaptive_cost_usd"], 4),
+        "cost_1hr_fixed5fps_usd": round(b_vs_5fps["naive_cost_usd"], 4),
+    }
+
+
+def _run_e17_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    gui_steps = [
+        {"name": "open_invoice_dashboard", "grounding": "dom", "latency_s": 0.45, "irreversible": False},
+        {"name": "filter_q3_invoices", "grounding": "dom", "latency_s": 0.35, "irreversible": False},
+        {"name": "locate_canvas_export_btn", "grounding": "pixel", "latency_s": 1.40, "irreversible": False},
+        {"name": "submit_wire_transfer", "grounding": "dom", "latency_s": 0.40, "irreversible": True},
+    ]
+    run_unconfirmed = voice_gui_dispatch_and_rollback(gui_steps, confirmation_granted=False)
+    run_confirmed = voice_gui_dispatch_and_rollback(gui_steps, confirmation_granted=True)
+    run_bargein = voice_gui_dispatch_and_rollback(gui_steps, barge_in_time_s=1.10, confirmation_granted=True)
+    if trace:
+        print(format_trace_step(1, "Unconfirmed irreversible wire transfer", f"state={run_unconfirmed['final_state']}, blocked={run_unconfirmed['blocked_confirmation_steps']}"))
+        print(format_trace_step(2, "Barge-in at t=1.10 s", f"state={run_bargein['final_state']}, rolled_back={run_bargein['rolled_back_steps']}, cancelled={run_bargein['cancelled_steps']}"))
+    return {
+        "unconfirmed_state": run_unconfirmed["final_state"],
+        "unconfirmed_blocked": run_unconfirmed["blocked_confirmation_steps"],
+        "confirmed_state": run_confirmed["final_state"],
+        "confirmed_total_s": round(run_confirmed["elapsed_s"], 2),
+        "confirmed_dom_s": round(run_confirmed["dom_latency_s"], 2),
+        "confirmed_pixel_s": round(run_confirmed["pixel_latency_s"], 2),
+        "bargein_state": run_bargein["final_state"],
+        "bargein_rolled_back": run_bargein["rolled_back_steps"],
+        "bargein_cancelled": run_bargein["cancelled_steps"],
+    }
+
+
+def _run_e17_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    sr09 = 16000
+    n09 = int(2.56 * sr09)
+    t09 = np.arange(n09, dtype=np.float64) / sr09
+    rng09 = np.random.default_rng(1709)
+    hum = (
+        0.38 * np.sin(2.0 * np.pi * 85.0 * t09)
+        + 0.22 * np.sin(2.0 * np.pi * 170.0 * t09 + 0.5)
+        + 0.14 * np.sin(2.0 * np.pi * 255.0 * t09 + 1.1)
+        + 0.008 * rng09.standard_normal(n09)
     )
-    theory_p_cut_600 = analytical_vad_cutoff_prob(600.0, mu_log=6.75, sigma_log=0.45)
-    theory_p_cut_1800 = analytical_vad_cutoff_prob(1800.0, mu_log=6.75, sigma_log=0.45)
+    sig09 = hum.copy()
+    c0, c_len = int(0.80 * sr09), int(0.025 * sr09)
+    tc = np.arange(c_len, dtype=np.float64) / sr09
+    sig09[c0 : c0 + c_len] += (
+        0.26 * np.exp(-tc / 0.0025) * np.sin(2.0 * np.pi * 4200.0 * tc)
+        + 0.18 * np.exp(-tc / 0.0018) * np.sin(2.0 * np.pi * 5800.0 * tc)
+    )
+    s0, s_len = int(1.55 * sr09), int(0.45 * sr09)
+    raw_slip = rng09.standard_normal(s_len)
+    sp_slip = np.fft.rfft(raw_slip)
+    f_slip = np.fft.rfftfreq(s_len, d=1.0 / sr09)
+    sp_slip[(f_slip < 2500.0) | (f_slip > 6800.0)] = 0.0
+    slip_hf = np.fft.irfft(sp_slip, n=s_len)
+    slip_env = np.sin(np.pi * np.linspace(0.0, 1.0, s_len)) ** 0.5
+    sig09[s0 : s0 + s_len] += 0.075 * slip_hf / (np.std(slip_hf) + 1e-12) * slip_env
+
+    det09 = contact_acoustic_transient_detector(sig09, sample_rate=sr09, hf_cutoff_hz=2000.0, z_thresh=5.5)
+    ev_summary = [
+        {"type": e["event_type"], "start_s": round(e["start_s"], 3), "dur_ms": round(e["duration_ms"], 1), "kurt": round(e["hf_kurtosis"], 2)}
+        for e in det09["events"]
+    ]
     if trace:
-        print(format_trace_step(1, "Analytic log-normal tail P(T>hang)", f"600 ms={theory_p_cut_600*100:.1f}% -> 1800 ms={theory_p_cut_1800*100:.1f}%"))
-        print(format_trace_step(2, "Adaptive patient-hangover rescue", f"cutoff {vad_res['default_cutoff_rate']*100:.1f}% -> {vad_res['adaptive_cutoff_rate']*100:.1f}% (rescued {vad_res['rescued_fraction_of_cutoffs']*100:.1f}%, fluent end={vad_res['fluent_turn_end_hangover_ms']:.0f} ms)"))
+        print(format_trace_step(1, "Motor hum rejection (>2 kHz)", f"{det09['hum_rejection_db']:.2f} dB"))
+        print(format_trace_step(2, "Detected contact events", ev_summary))
     return {
-        "theory_cutoff_prob_600ms": round(theory_p_cut_600, 4),
-        "theory_cutoff_prob_1800ms": round(theory_p_cut_1800, 4),
-        "default_600ms_cutoff_rate": round(float(vad_res["default_cutoff_rate"]), 4),
-        "adaptive_cutoff_rate": round(float(vad_res["adaptive_cutoff_rate"]), 4),
-        "rescued_fraction": round(float(vad_res["rescued_fraction_of_cutoffs"]), 4),
-        "fluent_turn_end_hangover_ms": round(float(vad_res["fluent_turn_end_hangover_ms"]), 1),
+        "hum_rejection_db": round(det09["hum_rejection_db"], 2),
+        "n_events": len(det09["events"]),
+        "events": ev_summary,
+        "impact_onset_err_ms": round(abs(det09["events"][0]["start_s"] - 0.80) * 1000.0, 2) if det09["events"] else None,
     }
 
 
-def _run_e18_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    healthy_v = vowel_space_area_and_fcr(730.0, 1090.0, 270.0, 2290.0, 300.0, 870.0)
-    dys_v = vowel_space_area_and_fcr(580.0, 1260.0, 380.0, 1790.0, 400.0, 1140.0)
-    vsa_retention = dys_v["vsa_hz2"] / healthy_v["vsa_hz2"]
-    w_healthy = whisper_chunk_truncation_audit(n_words=35, speaking_rate_wpm=140.0, chunk_sec=30.0)
-    w_dys = whisper_chunk_truncation_audit(n_words=35, speaking_rate_wpm=48.0, chunk_sec=30.0)
+def _run_e17_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    vg_local = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=0.0, t_action_chunk_residual_ms=0.0, safety_clearance_m=0.15)
+    vla_chunk_avg = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=500.0, safety_clearance_m=0.15)
+    vla_chunk_worst = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=1000.0, safety_clearance_m=0.15)
     if trace:
-        print(format_trace_step(1, "VSA collapse & FCR elevation", f"VSA {healthy_v['vsa_hz2']:.0f} -> {dys_v['vsa_hz2']:.0f} Hz^2 (-{100*(1-vsa_retention):.1f}%), FCR {healthy_v['fcr']:.3f} -> {dys_v['fcr']:.3f}"))
-        print(format_trace_step(2, "Whisper 30 s window (35 words)", f"healthy {w_healthy['utterance_sec']:.1f} s vs dysarthric {w_dys['utterance_sec']:.1f} s (truncated {w_dys['truncated_fraction']*100:.1f}%)"))
+        print(format_trace_step(1, "Decoupled local VoiceGuard", f"t_react={vg_local['t_react_ms']:.0f} ms, d_stop={vg_local['d_stop_m']*100:.2f} cm <= 15 cm (safe={vg_local['safe']}, v_max={vg_local['v_max_safe_mps']:.3f} m/s)"))
+        print(format_trace_step(2, "Cloud LLM + 1.0 s action-chunk VLA", f"avg d_stop={vla_chunk_avg['d_stop_m']*100:.2f} cm (safe={vla_chunk_avg['safe']}), worst={vla_chunk_worst['d_stop_m']*100:.2f} cm"))
     return {
-        "healthy_vsa_hz2": round(healthy_v["vsa_hz2"], 1),
-        "dysarthric_vsa_hz2": round(dys_v["vsa_hz2"], 1),
-        "vsa_collapse_percent": round(100.0 * (1.0 - vsa_retention), 2),
-        "healthy_fcr": round(healthy_v["fcr"], 4),
-        "dysarthric_fcr": round(dys_v["fcr"], 4),
-        "healthy_35w_sec": round(float(w_healthy["utterance_sec"]), 2),
-        "dysarthric_35w_sec": round(float(w_dys["utterance_sec"]), 2),
-        "dysarthric_truncated_frac": round(float(w_dys["truncated_fraction"]), 4),
+        "local_t_react_ms": vg_local["t_react_ms"],
+        "local_d_stop_cm": round(vg_local["d_stop_m"] * 100.0, 2),
+        "local_safe": vg_local["safe"],
+        "local_v_max_mps": round(vg_local["v_max_safe_mps"], 3),
+        "chunk_avg_t_react_ms": vla_chunk_avg["t_react_ms"],
+        "chunk_avg_d_stop_cm": round(vla_chunk_avg["d_stop_m"] * 100.0, 2),
+        "chunk_avg_safe": vla_chunk_avg["safe"],
+        "chunk_worst_d_stop_cm": round(vla_chunk_worst["d_stop_m"] * 100.0, 2),
+        "chunk_worst_v_max_mps": round(vla_chunk_worst["v_max_safe_mps"], 3),
     }
 
 
-def _run_e18_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    conf_res = clinical_confounding_shortcut_sim(
-        n_train=400, n_test=400, bio_effect=0.55, confound_prob=0.90, device_shift=3.2, seed=1806
+def _run_e17_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    n_sv = 30
+    p_gasp = np.full(n_sv, 0.05)
+    p_recoil = np.full(n_sv, 0.05)
+    p_verbal = np.full(n_sv, 0.05)
+    p_gasp[5:12] = [0.42, 0.68, 0.75, 0.60, 0.45, 0.30, 0.15]
+    p_recoil[6:15] = [0.35, 0.65, 0.80, 0.82, 0.78, 0.70, 0.60, 0.50, 0.40]
+    p_verbal[12:18] = [0.22, 0.48, 0.88, 0.94, 0.92, 0.85]
+    sv = social_vla_failure_gateway(p_gasp, p_recoil, p_verbal, frame_ms=40.0, llr_threshold=3.5)
+    if trace:
+        print(format_trace_step(1, "SocialVLA fused vs verbal-only trigger", f"fused={sv['fused_trigger_ms']:.0f} ms vs verbal={sv['verbal_only_trigger_ms']:.0f} ms (saved {sv['latency_saved_ms']:.0f} ms)"))
+    return {
+        "fused_trigger_ms": sv["fused_trigger_ms"],
+        "verbal_only_trigger_ms": sv["verbal_only_trigger_ms"],
+        "latency_saved_ms": sv["latency_saved_ms"],
+        "extra_arm_travel_prevented_cm_at_0p35mps": round(0.35 * (sv["latency_saved_ms"] / 1000.0) * 100.0, 2),
+    }
+
+
+def _run_e17_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    sg = smart_glasses_edge_cloud_energy_budget(
+        battery_mah=200.0, voltage_v=3.85, base_system_mw=160.0,
+        edge_front_end_mw=45.0, cloud_av_radio_mw=1450.0, cloud_duty_cycle=0.08, thermal_cap_mw=800.0,
     )
     if trace:
-        print(format_trace_step(1, "Naive classifier under device confounding", f"random={conf_res['naive_spurious_auc_random_split']:.4f}, balanced={conf_res['naive_auc_balanced_deconfounded']:.4f}, inverted={conf_res['naive_auc_device_inverted_site']:.4f} (device leak={conf_res['naive_device_leakage_auc']:.4f})"))
-        print(format_trace_step(2, "Orthogonal de-confounded projection", f"balanced={conf_res['deconfounded_auc_balanced']:.4f}, inverted={conf_res['deconfounded_auc_device_inverted']:.4f}"))
+        print(format_trace_step(1, "Always-on vs edge-gated (8% duty)", f"{sg['always_on_power_mw']:.0f} mW ({sg['always_on_runtime_min']:.1f} min, thermal_ok={sg['always_on_within_thermal']}) -> {sg['gated_power_mw']:.0f} mW ({sg['gated_runtime_min']:.1f} min, {sg['runtime_multiplier_x']:.2f}x)"))
     return {
-        "naive_spurious_auc_random": round(conf_res["naive_spurious_auc_random_split"], 4),
-        "naive_auc_balanced_deconf": round(conf_res["naive_auc_balanced_deconfounded"], 4),
-        "naive_auc_device_inverted": round(conf_res["naive_auc_device_inverted_site"], 4),
-        "naive_device_leakage_auc": round(conf_res["naive_device_leakage_auc"], 4),
-        "deconf_proj_auc_balanced": round(conf_res["deconfounded_auc_balanced"], 4),
-        "deconf_proj_auc_inverted": round(conf_res["deconfounded_auc_device_inverted"], 4),
-    }
-
-
-def _run_e18_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    cough_wav, wheeze_wav = synthesize_respiratory_cough_and_wheeze(N_SAMPLES, SAMPLE_RATE)
-    fc = respiratory_acoustic_features(cough_wav, SAMPLE_RATE)
-    fw = respiratory_acoustic_features(wheeze_wav, SAMPLE_RATE)
-    if trace:
-        print(format_trace_step(1, "Dry cough impulsive broadband", f"kurtosis={fc['excess_kurtosis']:.2f}, flatness={fc['spectral_flatness']:.4f}, tonal_peak={fc['tonal_peak_to_median_db']:.2f} dB"))
-        print(format_trace_step(2, "Expiratory wheeze narrowband", f"kurtosis={fw['excess_kurtosis']:.2f}, flatness={fw['spectral_flatness']:.4f}, tonal_peak={fw['tonal_peak_to_median_db']:.2f} dB"))
-    return {
-        "cough_excess_kurtosis": round(fc["excess_kurtosis"], 3),
-        "wheeze_excess_kurtosis": round(fw["excess_kurtosis"], 3),
-        "cough_crest_factor": round(fc["crest_factor"], 3),
-        "wheeze_crest_factor": round(fw["crest_factor"], 3),
-        "cough_spectral_flatness": round(fc["spectral_flatness"], 4),
-        "wheeze_spectral_flatness": round(fw["spectral_flatness"], 4),
-        "cough_tonal_peak_db": round(fc["tonal_peak_to_median_db"], 3),
-        "wheeze_tonal_peak_db": round(fw["tonal_peak_to_median_db"], 3),
-    }
-
-
-def _run_e18_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    ecog = ecog_streaming_latency_budget(
-        increment_ms=80.0, encoder_ms=28.0, transducer_ms=22.0,
-        vocoder_ms=45.0, playback_buf_ms=35.0, utterance_dur_ms=3500.0, hearing_aid_wall_ms=5.0,
-    )
-    if trace:
-        print(format_trace_step(1, "80 ms causal streaming vs 3.5 s batch", f"{ecog['streaming_onset_ms']:.1f} ms vs {ecog['utterance_batch_ms']:.1f} ms ({ecog['latency_reduction_ratio']:.2f}x faster, {ecog['exceeds_hearing_aid_wall_ratio']:.1f}x hearing-aid 5 ms wall)"))
-    return {
-        "streaming_onset_ms": round(float(ecog["streaming_onset_ms"]), 1),
-        "utterance_batch_ms": round(float(ecog["utterance_batch_ms"]), 1),
-        "latency_reduction_x": round(float(ecog["latency_reduction_ratio"]), 2),
-        "sub_1s_streaming": bool(ecog["sub_1s_streaming"]),
-        "vs_hearing_aid_5ms_ratio": round(float(ecog["exceeds_hearing_aid_wall_ratio"]), 1),
-    }
-
-
-def _run_e18_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    rng9 = np.random.default_rng(1809)
-    t_aai = 50
-    tt_aai = np.linspace(0.0, 1.0, t_aai, dtype=np.float64)
-    u_true = np.stack([
-        np.sin(2.0 * math.pi * 2.0 * tt_aai),
-        np.cos(2.0 * math.pi * 3.0 * tt_aai + 0.4),
-        0.8 * np.sin(2.0 * math.pi * 4.5 * tt_aai - 0.3),
-        0.7 * np.cos(2.0 * math.pi * 2.5 * tt_aai + 1.1),
-    ], axis=1)
-    u_svd, _, vt_svd = np.linalg.svd(rng9.standard_normal((6, 4)), full_matrices=False)
-    s_vals = np.array([1.5, 0.9, 0.35, 0.06], dtype=np.float64)
-    a_fwd = u_svd @ np.diag(s_vals) @ vt_svd
-    y_noisy = u_true @ a_fwd.T + rng9.normal(0.0, 0.08, size=(t_aai, 6))
-
-    inv_unreg = articulatory_inverse_mapping(y_noisy, a_fwd, lambda_kin=0.0)
-    inv_smooth = articulatory_inverse_mapping(y_noisy, a_fwd, lambda_kin=0.35)
-    rmse_unreg = float(np.sqrt(np.mean((inv_unreg["u_hat"] - u_true) ** 2)))
-    rmse_smooth = float(np.sqrt(np.mean((inv_smooth["u_hat"] - u_true) ** 2)))
-    if trace:
-        print(format_trace_step(1, "Ill-conditioned A (cond=25) AAI", f"unreg RMSE={rmse_unreg:.4f} -> smooth RMSE={rmse_smooth:.4f} ({rmse_unreg/rmse_smooth:.2f}x drop), KKT grad={inv_smooth['kkt_grad_norm']:.2e}"))
-    return {
-        "forward_cond_number": round(float(s_vals[0] / s_vals[-1]), 2),
-        "unreg_aai_rmse": round(rmse_unreg, 4),
-        "smooth_aai_rmse": round(rmse_smooth, 4),
-        "rmse_reduction_x": round(rmse_unreg / rmse_smooth, 2),
-        "kkt_grad_norm": float(inv_smooth["kkt_grad_norm"]),
-    }
-
-
-def _run_e18_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    rates = articulatory_rate_comparison(duration_s=60.0)
-    comp_x = rates["ssl_hubert_50hz"]["tokens_or_frames"] / rates["sylber2_4p5hz_syllabic"]["tokens_or_frames"]
-    if trace:
-        print(format_trace_step(1, "60 s sequence count ladder", f"50 Hz SSL={int(rates['ssl_hubert_50hz']['tokens_or_frames'])} -> Mimi 12.5 Hz={int(rates['mimi_12p5hz_8cb']['tokens_or_frames'])} -> Sylber 2.0 4.5 Hz={int(rates['sylber2_4p5hz_syllabic']['tokens_or_frames'])} ({comp_x:.2f}x)"))
-    return {
-        "ssl_50hz_frames_60s": int(rates["ssl_hubert_50hz"]["tokens_or_frames"]),
-        "sparc_50hz_frames_60s": int(rates["sparc_50hz_14ch"]["tokens_or_frames"]),
-        "mimi_12p5hz_frames_60s": int(rates["mimi_12p5hz_8cb"]["tokens_or_frames"]),
-        "sylber2_4p5hz_units_60s": int(rates["sylber2_4p5hz_syllabic"]["tokens_or_frames"]),
-        "compression_vs_50hz_x": round(comp_x, 2),
-        "sylber2_est_bps": round(rates["sylber2_4p5hz_syllabic"]["bps"], 1),
-    }
-
-
-def _run_e18_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    bw_300 = float(mel_local_bandwidth_hz(300.0, n_mels=80, f_min=0.0, f_max=8000.0))
-    bw_6000 = float(mel_local_bandwidth_hz(6000.0, n_mels=80, f_min=0.0, f_max=8000.0))
-    bw_7500 = float(mel_local_bandwidth_hz(7500.0, n_mels=80, f_min=0.0, f_max=8000.0))
-    bw_perch_256 = float(mel_local_bandwidth_hz(6000.0, n_mels=256, f_min=0.0, f_max=16000.0))
-    alias_bird = nyquist_foldover_hz(6200.0, 8000.0)
-    alias_bat = nyquist_foldover_hz(45000.0, 16000.0)
-    if trace:
-        print(format_trace_step(1, "80-bin HTK Mel bin width", f"300 Hz={bw_300:.2f} Hz -> 6000 Hz={bw_6000:.2f} Hz ({bw_6000/bw_300:.3f}x coarser); 256-bin={bw_perch_256:.2f} Hz"))
-        print(format_trace_step(2, "Nyquist aliasing foldover", f"bird 6.2 kHz @ 8 kHz -> {alias_bird:.0f} Hz; bat 45 kHz @ 16 kHz -> {alias_bat:.0f} Hz"))
-    return {
-        "mel80_bw_300hz": round(bw_300, 2),
-        "mel80_bw_6000hz": round(bw_6000, 2),
-        "mel80_bw_7500hz": round(bw_7500, 2),
-        "coarsening_ratio_6k_vs_300": round(bw_6000 / bw_300, 3),
-        "fine256_bw_6000hz": round(bw_perch_256, 2),
-        "bird_6p2khz_at_8khz_alias_hz": round(alias_bird, 1),
-        "bat_45khz_at_16khz_alias_hz": round(alias_bat, 1),
-    }
-
-
-def _run_e18_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    perch = perch_prototype_transfer_sim(
-        n_seen_species=48, n_unseen_taxa=6, embed_dim=16, coarse_rank=2,
-        shots_per_class=5, n_query_per_class=25, seed=1812,
-    )
-    if trace:
-        print(format_trace_step(1, "Effective rank & unseen marine 5-shot acc", f"fine rank={perch['fine_grained_effective_rank']:.1f} (acc {perch['fine_grained_unseen_acc']*100:.1f}%) vs coarse rank={perch['coarse_effective_rank']:.1f} (acc {perch['coarse_unseen_acc']*100:.1f}%, gain=+{perch['transfer_gain_pp']:.1f} pp)"))
-    return {
-        "fine_effective_rank": round(float(perch["fine_grained_effective_rank"]), 2),
-        "coarse_effective_rank": round(float(perch["coarse_effective_rank"]), 2),
-        "fine_unseen_marine_acc": round(float(perch["fine_grained_unseen_acc"]), 4),
-        "coarse_unseen_marine_acc": round(float(perch["coarse_unseen_acc"]), 4),
-        "transfer_gain_pp": round(float(perch["transfer_gain_pp"]), 2),
-    }
-
-
-def _run_e18_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    bpfo = bearing_bpfo_hz(n_balls=9, shaft_hz=30.0, ball_diam_mm=8.2, pitch_diam_mm=40.0, contact_angle_deg=0.0)
-    sig_h = synthesize_bearing_signal(N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, fault_severity=0.0, seed=1813)
-    sig_f = synthesize_bearing_signal(N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, fault_severity=0.72, seed=1813)
-    pr_h = envelope_spectrum_bpfo_probe(sig_h, SAMPLE_RATE, bpfo)
-    pr_f = envelope_spectrum_bpfo_probe(sig_f, SAMPLE_RATE, bpfo)
-    if trace:
-        print(format_trace_step(1, "Analytic vs detected BPFO", f"{bpfo:.3f} Hz vs {pr_f['detected_bpfo_hz']:.3f} Hz"))
-        print(format_trace_step(2, "Envelope 1x BPFO SNR", f"healthy={pr_h['bpfo_1x_snr_db']:.2f} dB -> fault={pr_f['bpfo_1x_snr_db']:.2f} dB (2x={pr_f['bpfo_2x_snr_db']:.2f} dB)"))
-    return {
-        "analytic_bpfo_hz": round(bpfo, 3),
-        "detected_fault_bpfo_hz": round(pr_f["detected_bpfo_hz"], 3),
-        "healthy_bpfo_1x_snr_db": round(pr_h["bpfo_1x_snr_db"], 2),
-        "fault_bpfo_1x_snr_db": round(pr_f["bpfo_1x_snr_db"], 2),
-        "fault_bpfo_2x_snr_db": round(pr_f["bpfo_2x_snr_db"], 2),
-        "healthy_kurtosis": round(pr_h["waveform_excess_kurtosis"], 3),
-        "fault_kurtosis": round(pr_f["waveform_excess_kurtosis"], 3),
-    }
-
-
-def _run_e18_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    dc = dcase_domain_shift_anomaly_eval(seed=1814)
-    if trace:
-        print(format_trace_step(1, "Mahalanobis domain-shift collapse & adapt", f"src pAUC={dc['src_mahal_pauc01']:.4f} -> unadapt={dc['mixed_unadapt_mahal_pauc01']:.4f} -> adapt={dc['mixed_adapt_mahal_pauc01']:.4f} (inflation {dc['empirical_mahal_shift_inflation']:.1f} vs theory {dc['analytic_mahal_shift_inflation']:.1f})"))
-        print(format_trace_step(2, "DCASE 2026 dual-mic ambient cancellation", f"single-mic pAUC={dc['dcase26_single_mic_noisy_pauc01']:.4f} -> dual-mic={dc['dcase26_dual_mic_clean_pauc01']:.4f}"))
-    return {
-        "src_mahal_auc": round(dc["src_mahal_auc"], 4),
-        "src_mahal_pauc01": round(dc["src_mahal_pauc01"], 4),
-        "mixed_unadapt_mahal_pauc01": round(dc["mixed_unadapt_mahal_pauc01"], 4),
-        "mixed_adapt_mahal_pauc01": round(dc["mixed_adapt_mahal_pauc01"], 4),
-        "mixed_unadapt_ae_auc": round(dc["mixed_unadapt_ae_auc"], 4),
-        "mixed_adapt_ae_auc": round(dc["mixed_adapt_ae_auc"], 4),
-        "analytic_shift_inflation": round(dc["analytic_mahal_shift_inflation"], 2),
-        "empirical_shift_inflation": round(dc["empirical_mahal_shift_inflation"], 2),
-        "dcase26_single_mic_pauc01": round(dc["dcase26_single_mic_noisy_pauc01"], 4),
-        "dcase26_dual_mic_pauc01": round(dc["dcase26_dual_mic_clean_pauc01"], 4),
+        "battery_mwh": round(sg["battery_mwh"], 1),
+        "always_on_mw": round(sg["always_on_power_mw"], 1),
+        "always_on_min": round(sg["always_on_runtime_min"], 1),
+        "always_on_thermal_ok": sg["always_on_within_thermal"],
+        "gated_mw": round(sg["gated_power_mw"], 1),
+        "gated_min": round(sg["gated_runtime_min"], 1),
+        "gated_thermal_ok": sg["gated_within_thermal"],
+        "runtime_gain_x": round(sg["runtime_multiplier_x"], 2),
     }
 
 
@@ -336,129 +368,111 @@ def _run_e18_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E18-01", tier=1,
-        title_zh="普通话四声基频轮廓与说话人归一化半音不变性",
-        title_en="Mandarin Four-Tone f0 Contours and Speaker-Normalized Semitone Invariance",
-        equations=("Eq. 18-1", "Eq. 18-2"), epistemic="exact",
-        section="§18.1.3", kernel="ch18/core/tonal_codeswitch.py", fn=_run_e18_01,
-        try_it_zh="将 f_ref_hz 换成童声 290 Hz，验证半音描述符误差仍严格为 0。",
-        try_it_en="Change f_ref_hz to a child voice (290 Hz) and verify zero semitone error.",
+        title_zh="ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用",
+        title_en="ITU-R BT.1359 Asymmetric Windows and Avatar Worker PTS Muxing",
+        equations=("Eq. 18-3", "Eq. 18-4"), epistemic="exact",
+        section="§18.1.1 & §18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_01,
+        try_it_zh="将 lookahead_frames 减为 1 帧，观察 muxed_av_ttfa_ms 缩短多少毫秒。",
+        try_it_en="Reduce lookahead_frames to 1 to see how many ms muxed_av_ttfa_ms drops.",
     ),
     ExerciseSpec(
         id="E18-02", tier=3,
-        title_zh="低码率语义量化声调坍塌 vs. ToneUnit FSQ 与残差基频恢复",
-        title_en="Low-Bitrate Semantic Tone Collapse vs. ToneUnit FSQ and Residual Pitch Recovery",
-        equations=("Eq. 18-3", "Eq. 18-4"), epistemic="mechanistic_toy",
-        section="§18.1.3", kernel="ch18/core/tonal_codeswitch.py", fn=_run_e18_02,
-        try_it_zh="提高 pitch_weight_semantic 至 1.0，观察语义聚类如何重新兼顾声调。",
-        try_it_en="Raise pitch_weight_semantic to 1.0 to see semantic clustering regain tonal contrast.",
+        title_zh="SyncNet 口型误差指标、偏移恢复与评测盲点",
+        title_en="SyncNet Lip-Sync Error Metrics, Offset Recovery, and Blind Spots",
+        equations=("Eq. 18-5", "Eq. 18-6", "Eq. 18-7"), epistemic="exact",
+        section="§18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_02,
+        try_it_zh="把 shift 改为 -2 帧（音频提前 80 ms），确认 estimated_sync_lead_ms 翻正。",
+        try_it_en="Change shift to -2 frames (audio leads 80 ms) and confirm positive sync_lead.",
     ),
     ExerciseSpec(
         id="E18-03", tier=2,
-        title_zh="语码转换（ZH–EN）BPE token 膨胀、CMI 与单语 LID 先验漂移",
-        title_en="Code-Switching (ZH-EN) BPE Fertility, CMI, and Monolingual LID Prior Drift",
-        equations=("Eq. 18-5",), epistemic="mechanistic_toy",
-        section="§18.1.3", kernel="ch18/core/tonal_codeswitch.py", fn=_run_e18_03,
-        try_it_zh="调小 lm_weight 至 0.25，观察声学似然何时压过单语 LID 先验偏置。",
-        try_it_en="Lower lm_weight to 0.25 to see when acoustic likelihood beats monolingual LID bias.",
+        title_zh="异构多时钟漂移与 25 Hz 至 90 Hz 重采样权衡",
+        title_en="Heterogeneous Clock Drift and 25 Hz to 90 Hz Resampling Trade-Offs",
+        equations=("Eq. 18-1", "Eq. 18-2"), epistemic="exact",
+        section="§18.1.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_03,
+        try_it_zh="把晶振频偏调到 20 ppm，计算需要多长时间漂移才会触碰 40 ms 边界。",
+        try_it_en="Set clock drift to 20 ppm and compute how long before skew hits 40 ms.",
     ),
     ExerciseSpec(
         id="E18-04", tier=2,
-        title_zh="口吃静默阻塞默认 VAD 误截 vs. 自适应宽容挂起救援",
-        title_en="Stuttering Silent-Block Default VAD Cutoffs vs. Adaptive Hangover Rescue",
-        equations=("Eq. 18-6", "Eq. 18-7"), epistemic="mechanistic_toy",
-        section="§18.2.3", kernel="ch18/core/clinical_stutter_respiratory.py", fn=_run_e18_04,
-        try_it_zh="将 default_hangover_ms 提高到 1000 ms，比较固定延迟代价与自适应救援收益。",
-        try_it_en="Raise default_hangover_ms to 1000 ms to compare fixed lag cost vs. adaptive rescue.",
+        title_zh="长时自回归随机游走漂移 vs. 双锚点平稳收敛",
+        title_en="Minute-Scale Open-Loop AR Drift vs. Dual-Anchor Stationary Convergence",
+        equations=("Eq. 18-8", "Eq. 18-9", "Eq. 18-10"), epistemic="mechanistic_toy",
+        section="§18.2.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_04,
+        try_it_zh="将 anchor_alpha 降至 0.05，验证平稳渐近底噪随 1/sqrt(2*alpha) 抬升。",
+        try_it_en="Lower anchor_alpha to 0.05 to observe the 1/sqrt(2*alpha) stationary floor rise.",
     ),
     ExerciseSpec(
-        id="E18-05", tier=1,
-        title_zh="构音障碍元音空间面积塌缩、FCR 抬升与 30 秒截断审计",
-        title_en="Dysarthric Vowel Space Area Collapse, FCR Elevation, and 30 s Truncation",
-        equations=("Eq. 18-8",), epistemic="exact",
-        section="§18.2.2–18.2.3", kernel="ch18/core/clinical_stutter_respiratory.py", fn=_run_e18_05,
-        try_it_zh="将三元音共振峰全部收拢到中性央元音 (500, 1500) Hz，检验 VSA=0、FCR=2.0。",
-        try_it_en="Collapse all three corner vowels to schwa (500, 1500) Hz to verify VSA=0, FCR=2.0.",
+        id="E18-05", tier=3,
+        title_zh="全双工打断三策略运动学对比与双轨倾听相关性",
+        title_en="Three-Policy Full-Duplex Barge-In and Dyadic Listener Correlation",
+        equations=("Eq. 18-11",), epistemic="mechanistic_toy",
+        section="§18.2.4", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_05,
+        try_it_zh="把 fade_ms 从 120 ms 延长到 240 ms，比较峰值加速度下降与口型尾影时长。",
+        try_it_en="Extend fade_ms from 120 ms to 240 ms to compare peak jerk drop vs. fade tail.",
     ),
     ExerciseSpec(
-        id="E18-06", tier=3,
-        title_zh="Coppock（2024）临床设备混杂捷径复现与正交去混杂",
-        title_en="Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding",
-        equations=("Eq. 18-9", "Eq. 18-10"), epistemic="mechanistic_toy",
-        section="§18.2.3", kernel="ch18/core/clinical_stutter_respiratory.py", fn=_run_e18_06,
-        try_it_zh="将 confound_prob 降到 0.50（无混杂），确认随机拆分与平衡集 AUC 重合。",
-        try_it_en="Set confound_prob=0.50 (unconfounded) to confirm random and balanced AUCs agree.",
+        id="E18-06", tier=4,
+        title_zh="三人脸主动说话人检测（ASD）与 AV-ASR 同口型天花板",
+        title_en="Three-Face Active Speaker Detection (ASD) and AV-ASR Homophene Ceiling",
+        equations=("Eq. 18-12", "Eq. 18-13", "Eq. 18-14"), epistemic="stylized_model",
+        section="§18.3.1–17.3.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_06,
+        try_it_zh="将 viseme_homophene_floor 设为 0.25，观察 20% WER 下的有效 SNR 增益变化。",
+        try_it_en="Lower viseme_homophene_floor to 0.25 and check effective SNR gain at 20% WER.",
     ),
     ExerciseSpec(
-        id="E18-07", tier=3,
-        title_zh="干咳冲击与呼气哮鸣音窄带谐波声学特征探针",
-        title_en="Synthetic Dry-Cough Impulses vs. Expiratory Wheeze Narrowband Harmonics",
-        equations=("§18.2.2",), epistemic="exact",
-        section="§18.2.2", kernel="ch18/core/clinical_stutter_respiratory.py", fn=_run_e18_07,
-        try_it_zh="对比两段音频的超额峰度与谱平坦度，量化冲击宽带与窄带哨音分离度。",
-        try_it_en="Compare excess kurtosis and spectral flatness between impulsive cough and wheeze.",
+        id="E18-07", tier=1,
+        title_zh="实时看屏自适应抽帧 token 与费用账本",
+        title_en="Live Screen Adaptive Frame-Throttling Token and Cost Ledger",
+        equations=("Eq. 18-15",), epistemic="exact",
+        section="§18.4.1", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_07,
+        try_it_zh="将 active_ratio 改为 0.50，核算 1 小时视频 token 压缩比与费用。",
+        try_it_en="Raise active_ratio to 0.50 to recompute 1-hour vision token savings and cost.",
     ),
     ExerciseSpec(
-        id="E18-08", tier=1,
-        title_zh="80 ms 因果流式 ECoG 脑机语音 vs. 整句缓存端到端延迟预算",
-        title_en="80 ms Causal Streaming ECoG vs. Utterance-Buffered Latency Budget",
-        equations=("Eq. 18-11", "Eq. 18-12"), epistemic="exact",
-        section="§18.3.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_08,
-        try_it_zh="将 increment_ms 缩至 40 ms，核验 causal_step_rtf 何时跨过实时红线 1.0。",
-        try_it_en="Shrink increment_ms to 40 ms to see when causal_step_rtf crosses the 1.0 wall.",
+        id="E18-08", tier=3,
+        title_zh="Voice-to-GUI 混合定位、打断回滚与不可逆确认门控",
+        title_en="Voice-to-GUI Hybrid Grounding, Barge-In Rollback, and Confirmation Gate",
+        equations=("§18.4.2",), epistemic="mechanistic_toy",
+        section="§18.4.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_08,
+        try_it_zh="把 barge_in_time_s 移至 0.60 s，观察仅第 1 步被回滚而第 2–4 步被取消。",
+        try_it_en="Move barge_in_time_s to 0.60 s to see step 1 rolled back and steps 2-4 cancelled.",
     ),
     ExerciseSpec(
         id="E18-09", tier=4,
-        title_zh="SPARC 病态声学—构音反演（AAI）与二阶差分运动学平滑解",
-        title_en="SPARC Ill-Posed Acoustic-to-Articulatory Inversion and Kinematic Smoothing",
-        equations=("Eq. 18-13", "Eq. 18-14", "Eq. 18-15"), epistemic="exact",
-        section="§18.3.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_09,
-        try_it_zh="扫描 lambda_kin in [0.05, 0.35, 2.0]，观察欠平滑噪声放大与过平滑偏差权衡。",
-        try_it_en="Sweep lambda_kin in [0.05, 0.35, 2.0] to trace noise amplification vs. oversmoothing.",
+        title_zh="Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别",
+        title_en="Audio-VLA Contact-Acoustic High-Pass Isolation and Impact vs. Slip Kurtosis",
+        equations=("Eq. 18-16", "Eq. 18-17", "Eq. 18-18"), epistemic="exact",
+        section="§18.5.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_09,
+        try_it_zh="将 hf_cutoff_hz 降到 200 Hz，验证伺服电机低频嗡鸣如何淹没接触瞬态。",
+        try_it_en="Drop hf_cutoff_hz to 200 Hz to see servo hum swamp high-frequency contact cues.",
     ),
     ExerciseSpec(
         id="E18-10", tier=2,
-        title_zh="SPARC（50 Hz）vs. Sylber 2.0（4.5 Hz）60 秒序列长度与信息率账本",
-        title_en="SPARC (50 Hz) vs. Sylber 2.0 (4.5 Hz) 60-Second Sequence and Bitrate Ledger",
-        equations=("§18.3.2",), epistemic="exact",
-        section="§18.3.2", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_10,
-        try_it_zh="将时长设为 600 s（10 分钟播客），核算音节级压缩对上下文窗口的节省。",
-        try_it_en="Set duration_s=600 (10 min podcast) to see syllabic context-window compression.",
+        title_zh="VoiceGuard 本地急停运动学包络 vs. 动作块延迟墙",
+        title_en="VoiceGuard Local E-Stop Kinematics vs. Action-Chunk Latency Wall",
+        equations=("Eq. 18-19", "Eq. 18-20"), epistemic="exact",
+        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_10,
+        try_it_zh="把机械臂速度 v0_mps 升至 0.80 m/s，检验本地 65 ms 急停的安全上限。",
+        try_it_en="Raise arm speed v0_mps to 0.80 m/s to test the 65 ms local E-stop safety limit.",
     ),
     ExerciseSpec(
-        id="E18-11", tier=2,
-        title_zh="高频鸟鸣/超声奈奎斯特折叠与 80 维梅尔带宽高频展宽定理",
-        title_en="High-Frequency Birdsong/Ultrasound Aliasing and 80-Bin Mel Broadening Law",
-        equations=("Eq. 18-16",), epistemic="exact",
-        section="§18.4.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_11,
-        try_it_zh="把 n_mels 提高到 256 并扩展 f_max=16 kHz，对比 6 kHz 处局部分辨率改善。",
-        try_it_en="Raise n_mels=256 with f_max=16 kHz to compare local resolution at 6 kHz.",
+        id="E18-11", tier=4,
+        title_zh="SocialVLA 副语言惊呼与视觉退缩多模态提前干预",
+        title_en="SocialVLA Paralinguistic Gasp and Visual Recoil Early Intervention",
+        equations=("Eq. 18-21",), epistemic="exact",
+        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_11,
+        try_it_zh="调高 llr_threshold 至 4.5，权衡提前触发毫秒数与误停概率。",
+        try_it_en="Raise llr_threshold to 4.5 to trade off saved latency against false holds.",
     ),
     ExerciseSpec(
-        id="E18-12", tier=3,
-        title_zh="Perch 2.0“麻鳽教训”细粒度多物种原型嵌入跨类群迁移仿真",
-        title_en="Perch 2.0 'Bittern Lesson' Cross-Taxa Prototype Transfer Simulation",
-        equations=("§18.4.2",), epistemic="mechanistic_toy",
-        section="§18.4.2–18.4.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_12,
-        try_it_zh="将 coarse_rank 设为 6，观察有效秩抬升如何逐步缩小跨类群迁移差距。",
-        try_it_en="Raise coarse_rank to 6 to see higher effective rank narrow the transfer gap.",
-    ),
-    ExerciseSpec(
-        id="E18-13", tier=3,
-        title_zh="滚动轴承外圈故障频率（BPFO）解析计算与希尔伯特包络谱检出",
-        title_en="Rolling-Bearing BPFO Analytical Calculation and Hilbert Envelope Detection",
-        equations=("Eq. 18-17",), epistemic="exact",
-        section="§18.4.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_13,
-        try_it_zh="把 fault_severity 降至 0.25，验证高频包络解调在早期微弱剥落时的灵敏度。",
-        try_it_en="Lower fault_severity to 0.25 to test envelope demodulation on early micro-spalls.",
-    ),
-    ExerciseSpec(
-        id="E18-14", tier=4,
-        title_zh="DCASE Task 2 域偏移异常检测与双麦噪声抵消",
-        title_en="DCASE Task 2 Domain-Shift Anomaly Detection and Dual-Mic Noise Cancellation",
-        equations=("Eq. 18-18", "Eq. 18-19", "Eq. 18-20"), epistemic="mechanistic_toy",
-        section="§18.4.3", kernel="ch18/core/neuro_bio_industrial.py", fn=_run_e18_14,
-        try_it_zh="将 n_tgt_adapt 减至 4 条目标域正常样本，检验少样本双中心适配下界。",
-        try_it_en="Reduce n_tgt_adapt to 4 normal clips to test the few-shot dual-center limit.",
+        id="E18-12", tier=1,
+        title_zh="智能眼镜 770 mWh 端云协同功耗与温控续航核算",
+        title_en="Smart-Glasses 770 mWh Edge-Cloud Power, Thermal, and Runtime Ledger",
+        equations=("Eq. 18-22",), epistemic="exact",
+        section="§18.5.4", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_12,
+        try_it_zh="把 cloud_duty_cycle 推高到 0.50，定位何时突破 800 mW 镜腿温控红线。",
+        try_it_en="Raise cloud_duty_cycle to 0.50 to locate where temple power breaches 800 mW.",
     ),
 )
 
@@ -466,14 +480,14 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch18",
-        title_zh="第 18 章 · 声调与语码转换、无障碍临床、脑机语音与非人声声学",
-        title_en="Chapter 18: Tonal, Clinical, Neural BCI, Bioacoustics & Industrial Audio",
+        title_zh="第 18 章 · 多时钟数字人、Voice-to-GUI 与具身 Audio-VLA",
+        title_en="Chapter 18: Multi-Clock Avatars, Voice-to-GUI & Embodied Audio-VLA",
         specs=EXERCISE_SPECS,
     )
 
 
 def run_all_experiments() -> dict[str, dict[str, Any]]:
-    """Run E18-01..E18-14 deterministically on CPU and return verified summaries."""
+    """Run E18-01..E18-12 deterministically on CPU (< 0.25 s) and return verified summaries."""
     return _build_cli().run_all()
 
 

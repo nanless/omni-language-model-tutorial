@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/01_problem-definition.md) ｜ **English**
 
-> **Prerequisite Gate**: Chapter 0, Gate 1A (basic real arithmetic, logarithms and decibels, discrete probability, and information entropy). This chapter strictly respects Gate 1A and omits internal derivations of quantizers, attention matrices, or RL; a few scaling laws for delay patterns, KV caches, and information bottlenecks are framed as **`[Forward Preview]`** intuition boxes with full proofs deferred to later gates, Chapters 3–4, Chapter 12, and Appendix C.
+> **Prerequisite Gate**: Chapter 0, Gate 1A (basic real arithmetic, logarithms and decibels, discrete probability, and information entropy). This chapter strictly respects Gate 1A and omits internal derivations of quantizers, attention matrices, or RL; a few scaling laws for delay patterns, KV caches, and information bottlenecks are framed as **`[Forward Preview]`** intuition boxes with full proofs deferred to later gates, Chapters 3–4, Chapter 13, and Appendix C.
 
 When you say to your phone, "Push my flight to Shanghai tomorrow morning back by two hours," the microphone does not receive a dozen words. It captures a continuous air-pressure wave fluctuating tens of thousands of times per second.
 
@@ -52,9 +52,9 @@ These six spaces cleanly separate five distinct system families (internal archit
 
 1. **Audio Language Model (ALM / LALM)**: Operates over the general acoustic domain $\mathcal{A}$ for understanding or generation. Understanding LALMs follow $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$ (SALMONN, Qwen2-Audio, Audio Flamingo 3), whereas generative ALMs follow $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$ (AudioLM, MusicGen). Their acoustic scope is strictly wider than speech-only models, and most understanding LALMs run offline in turn-based mode.
 2. **Speech Language Model (SLM / SpeechLM)**: Focuses on spoken language $\mathcal{S}$ while bypassing an explicit transcribe-then-synthesize text bottleneck. Following Arora et al. (`arXiv:2504.08528`) and Cui et al. (`arXiv:2410.03751`), SLMs include textless speech-only models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).
-3. **Spoken Dialogue Model (SDM)**: A real-time, multi-turn conversational branch of SLMs or omni models that explicitly handles turn-taking, pauses, backchannels, and interruptions. **Half-duplex SDMs** alternate listening and speaking (e.g., LLaMA-Omni), whereas **full-duplex SDMs** simultaneously process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see Chapter 9).
+3. **Spoken Dialogue Model (SDM)**: A real-time, multi-turn conversational branch of SLMs or omni models that explicitly handles turn-taking, pauses, backchannels, and interruptions. **Half-duplex SDMs** alternate listening and speaking (e.g., LLaMA-Omni), whereas **full-duplex SDMs** simultaneously process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see Chapter 11).
 4. **Omni-Modal Language Model (OLM / Omni-MLLM)**: A single unified architecture natively ingesting at least three heterogeneous modalities—such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$—and natively outputting at least two (typically synchronized streaming text and speech). Representatives include GPT-4o, Gemini Live, Qwen2.5/3/3.5-Omni, and MiniCPM-o 4.5, adding visual perception and audiovisual time alignment (see Chapter 4).
-5. **Voice Agent**: A system-level software and model loop rather than a standalone checkpoint. Following Negi et al. (`arXiv:2609.30798`), whether built from streaming cascaded orchestration (LiveKit, Pipecat) or native speech APIs (OpenAI / Gemini Live API), a complete Voice Agent requires real-time transport, acoustic echo cancellation (AEC), interruption state management, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 10).
+5. **Voice Agent**: A system-level software and model loop rather than a standalone checkpoint. Following Negi et al. (`arXiv:2609.30798`), whether built from streaming cascaded orchestration (LiveKit, Pipecat) or native speech APIs (OpenAI / Gemini Live API), a complete Voice Agent requires real-time transport, acoustic echo cancellation (AEC), interruption state management, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).
 
 The table below summarizes the formal I/O contracts of all five families:
 
@@ -106,7 +106,7 @@ Let mono audio have duration $D$ seconds, frame rate $f_r\ \mathrm{Hz}$, and $Q$
 
 $$T_{\mathrm{aud}} = \lfloor f_r D \rfloor, \qquad N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q. \tag{1-2}$$
 
-> **`[Forward Preview]` Delay-Pattern Intuition**: Concatenating $Q$ parallel streams end to end multiplies sequence length by $Q$. A **delay pattern** staggers adjacent codebooks by one step—like voices entering a musical canon—so all $Q$ streams advance concurrently at the cost of only $Q - 1$ warm-up steps; see [Ch. 0 §0.4](00_math-foundations.md#sec-0-4) and [Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1) for full scheduling mechanics.
+> **`[Forward Preview]` Delay-Pattern Intuition**: Concatenating $Q$ parallel streams end to end multiplies sequence length by $Q$. A **delay pattern** staggers adjacent codebooks by one step—like voices entering a musical canon—so all $Q$ streams advance concurrently at the cost of only $Q - 1$ warm-up steps; see [Ch. 4 §4.1](04_multistream-omni-architectures.md#sec-4-1) for full scheduling mechanics.
 
 Accordingly, diagonal delay patterns or parallel temporal steps reduce backbone step counts to:
 
@@ -182,7 +182,7 @@ Switching from flattened 75 Hz streams to parallel 12.5 Hz temporal steps boosts
 
 ### 1.2.3 Quadratic Attention Compute and KV-Cache Memory Scaling
 
-> **`[Forward Preview]` Two Scaling Laws Accessible with Gate 1A Arithmetic**: First, dense global self-attention compares all $N \times N$ pairs via length-$d_{\mathrm{model}}$ dot products ($2 N^2 d_{\mathrm{model}}$ FLOPs) and then sums $N$ weighted length-$d_{\mathrm{model}}$ value vectors (another $2 N^2 d_{\mathrm{model}}$ FLOPs), totaling **$4 N^2 d_{\mathrm{model}}$ FLOPs**—so halving frame rate cuts compute $4\times$. Second, streaming decoding saves **two fixed-size sticky notes** (Key and Value vectors) per past step per layer, making total VRAM a linear product of $2 \times$ layers $\times$ batch $\times$ heads $\times$ steps $\times$ head dim $\times$ precision bytes; full proofs appear in [Ch. 0 §0.2](00_math-foundations.md#sec-0-2) and [Ch. 12 §12.1](12_streaming-serving-edge.md#sec-12-1).
+> **`[Forward Preview]` Two Scaling Laws Accessible with Gate 1A Arithmetic**: First, dense global self-attention compares all $N \times N$ pairs via length-$d_{\mathrm{model}}$ dot products ($2 N^2 d_{\mathrm{model}}$ FLOPs) and then sums $N$ weighted length-$d_{\mathrm{model}}$ value vectors (another $2 N^2 d_{\mathrm{model}}$ FLOPs), totaling **$4 N^2 d_{\mathrm{model}}$ FLOPs**—so halving frame rate cuts compute $4\times$. Second, streaming decoding saves **two fixed-size sticky notes** (Key and Value vectors) per past step per layer, making total VRAM a linear product of $2 \times$ layers $\times$ batch $\times$ heads $\times$ steps $\times$ head dim $\times$ precision bytes; full proofs appear in [Ch. 0 §0.2](00_math-foundations.md#sec-0-2) and [Ch. 13 §13.1](13_streaming-serving-edge.md#sec-13-1).
 
 Under this black-box scaling law, per-layer attention floating-point operations (FLOPs, corresponding to $2 N^2 d_{\mathrm{model}}$ multiply-accumulates, MACs) scale as $4 N^2 d_{\mathrm{model}}$, so cutting frame rate from $f_{r,1}$ to $f_{r,2}$ reduces compute quadratically:
 
@@ -237,7 +237,7 @@ The table below organizes milestone models chronologically by core architectural
 | **Era 3: Native End-to-End & Full-Duplex Inflection** | May 2024–early 2025 | OpenAI GPT-4o (`2410.21276`), SyncLLM (`2409.15594`), Moshi (`2410.00037`), GLM-4-Voice (`2412.02612`); plus LLaMA-Omni, Freeze-Omni | Closed and open systems crossed sub-300 ms native speech dialogue and L1/L2 full-duplex; 12.5 Hz tokenizers and Inner Monologue matured | Overlapping full-duplex data scarce; complex reasoning drops sharply under lockstep clocks |
 | **Era 4: MoE Omni, Frontier Reasoning & Diffusion** | 2025–late 2026 | Step-Audio (`2502.11946`), Google Gemini 2.5 (`2507.06261`), Qwen3/3.5-Omni (`2509.17765` / `2604.15804`), MiniCPM-o 4.5 (`2604.27393`) | Thinker–Talker MoE decoupling curbing forgetting; frontier closed-source native audio reasoning, open Audio RL, and continuous/discrete diffusion | Dual-backbone KV memory and batch scheduling complexity; tension between non-AR diffusion and streaming |
 
-Closed-source milestones (GPT-4o, Gemini 1.5 and 2.5) alongside open landmarks (AudioLM, AudioPaLM, Moshi, Qwen3/3.5-Omni, MiniCPM-o 4.5) trace one clear arc from cascades to native four-modality duplex interaction. Detailed model parameters, tokenizer-depth splits (e.g., Qwen3-Omni and MiMo-Audio), and late-2026 quantitative tables live in [Chapters 3–4](03_neural-codecs-tokenizers.md), [Chapter 13](13_evaluation-benchmarks-selection.md), and Layer-2 Handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+Closed-source milestones (GPT-4o, Gemini 1.5 and 2.5) alongside open landmarks (AudioLM, AudioPaLM, Moshi, Qwen3/3.5-Omni, MiniCPM-o 4.5) trace one clear arc from cascades to native four-modality duplex interaction. Detailed model parameters, tokenizer-depth splits (e.g., Qwen3-Omni and MiMo-Audio), and late-2026 quantitative tables live in [Chapters 3–4](03_neural-codecs-tokenizers.md), [Chapter 14](14_evaluation-benchmarks-selection.md), and Layer-2 Handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 <a name="sec-1-3-2"></a>
 
@@ -263,7 +263,7 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 \mathbf{y}_{\mathrm{aud}} \sim P_{\mathrm{TTS}}(\cdot \mid \hat{\mathbf{w}}_{\mathrm{out}}). \tag{1-8}$$
 
 - **Contract & strengths**: Lowest LLM token rate ($\approx 4\ \mathrm{tok/s}$), zero weight contamination of the text backbone, easiest hot-swapping of frontier LLMs, and complete text audit trails. Semi-cascaded variants pass side-channel emotion tags or prosody vectors to soften information loss.
-- **Failure boundary**: Whenever intent hinges on sarcasm, hesitation, or ambient acoustics, the text bottleneck causes irreversible information collapse; five serial waits typically yield 700–1,500 ms TTFA (see Chapter 10).
+- **Failure boundary**: Whenever intent hinges on sarcasm, hesitation, or ambient acoustics, the text bottleneck causes irreversible information collapse; five serial waits typically yield 700–1,500 ms TTFA (see Chapter 12).
 
 **Paradigm B: Continuous Audio Encoder + Cross-Modal Adapter → Text LLM**
 
@@ -295,7 +295,7 @@ Paradigm E has become the dominant industrial omni-modal design, represented by 
 
 **Paradigm F: Tokenizer-Free Continuous Latent & Non-AR / Discrete Diffusion Models**
 
-Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 15).
+Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).
 
 - **Contract & strengths**: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.
 - **Failure boundary**: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.
@@ -375,17 +375,17 @@ A Paradigm A cascade waits serially across five stages—Voice Activity / End-of
 
 $$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$
 
-Evaluating the book's unified three-scenario V2V latency baseline (reconciled across [Overview](00_overview.md), `E01-10`, and Chapter 10 `E10-01`):
+Evaluating the book's unified three-scenario V2V latency baseline (reconciled across [Overview](00_overview.md), `E01-10`, and Chapter 12 `E12-01`):
 
-- **Scenario 1 — Legacy Unoptimized Cascade (`1,150 ms`)**: The didactic 5-stage budget totals $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$, overshooting human pacing by **$950\ \mathrm{ms}$** (rising to **$1{,}500\ \mathrm{ms}$** with $650\ \mathrm{ms}$ noisy-room VAD hangover, where endpointing takes $43.33\%$). A typical 8-hop production cascade sums to `785.0 ms` in stage medians (`P95 = 927.6 ms`, Ch. 10 `E10-01/02`).
-- **Scenario 2 — Optimized Speculative Cascade (`370–410 ms`)**: Merging conversational semantic EOT with preemptive LLM generation and fast clause-streamed TTS drops the 7-hop sum of medians to **`370.0 ms`** in Ch. 10 `E10-01` (typical production window **`370–410 ms`**, `P95 = 421.4 ms` in `E10-02`).
-- **Scenario 3 — Native Full-Duplex S2S (`240–295 ms`)**: The pure causal neural loop runs in `240 ms` ($80 + 100 + 60\ \mathrm{ms}$), giving a 4-hop median sum of **`295.0 ms`** (`P95 = 343.9 ms` in `E10-01/02`) or **`320 ms`** under `E01-10`'s $80\ \mathrm{ms}$ network buffer (**$3.59\times$** faster than the legacy cascade). Hear this gap in [Browser Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
+- **Scenario 1 — Legacy Unoptimized Cascade (`1,150 ms`)**: The didactic 5-stage budget totals $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$, overshooting human pacing by **$950\ \mathrm{ms}$** (rising to **$1{,}500\ \mathrm{ms}$** with $650\ \mathrm{ms}$ noisy-room VAD hangover, where endpointing takes $43.33\%$). A typical 8-hop production cascade sums to `785.0 ms` in stage medians (`P95 = 927.6 ms`, Ch. 12 `E12-01/02`).
+- **Scenario 2 — Optimized Speculative Cascade (`370–410 ms`)**: Merging conversational semantic EOT with preemptive LLM generation and fast clause-streamed TTS drops the 7-hop sum of medians to **`370.0 ms`** in Ch. 12 `E12-01` (typical production window **`370–410 ms`**, `P95 = 421.4 ms` in `E12-02`).
+- **Scenario 3 — Native Full-Duplex S2S (`240–295 ms`)**: The pure causal neural loop runs in `240 ms` ($80 + 100 + 60\ \mathrm{ms}$), giving a 4-hop median sum of **`295.0 ms`** (`P95 = 343.9 ms` in `E12-01/02`) or **`320 ms`** under `E01-10`'s $80\ \mathrm{ms}$ network buffer (**$3.59\times$** faster than the legacy cascade). Hear this gap in [Browser Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
 <a name="sec-1-4-3"></a>
 
 ### 1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone
 
-> **`[Forward Preview]` Information Conservation Using Only Gate 1A Entropy**: The **Data Processing Inequality (DPI)** states a simple rule—no downstream model can invent acoustic cues already discarded by an upstream text bottleneck. This subsection uses only Gate 1A binary entropy $H(Y)$ and conditional uncertainty $H(Y \mid \hat{W})$ to compute exact bit loss; the general KL-divergence proof lives in [Appendix C §21.3](21_appendix-advanced-math.md#sec-21-3).
+> **`[Forward Preview]` Information Conservation Using Only Gate 1A Entropy**: The **Data Processing Inequality (DPI)** states a simple rule—no downstream model can invent acoustic cues already discarded by an upstream text bottleneck. This subsection uses only Gate 1A binary entropy $H(Y)$ and conditional uncertainty $H(Y \mid \hat{W})$ to compute exact bit loss; the general KL-divergence proof lives in [Appendix C §22.3](22_appendix-advanced-math.md#sec-22-3).
 
 Construct a minimal binary model (Exercise `E01-11`): true intent $Y \in \{0, 1\}$ is the XOR of literal word polarity $W \in \{0, 1\}$ and independent sarcastic prosody $S \in \{0, 1\}$, i.e., $Y = W \oplus S$, with $P(W = 1) = 0.5$ and sarcasm rate $P(S = 1) = p_{\mathrm{irony}} = 0.25$. Four everyday replies turn that XOR into plain intuition:
 
@@ -441,9 +441,9 @@ Read Figure 8 in three steps to see how both layers compound on hard reasoning:
 2. **Panel (b) isolating the second "speaking tax" (S2T → S2S)**: Switching only the output from text (green) to speech (hatched tan) on Big-Bench Audio drops `MiMo-Audio 7B` from `72.9%` to `60.2%` (`-12.7 pp`), `Kimi-Audio 7B` by `-8.4 pp`, `Step-Audio 2-mini-7B` by `-3.4 pp`, and `Gemini 2.5 Flash` by `-3.0 pp`, whereas decoupled Thinker–Talker `Qwen2.5 Omni-7B` (`54.2% → 53.6%`) loses only **`-0.6 pp`**!
 3. **Connect §1.4.3 and Figure 8**: Plain text cascades lose $81.13\%$ of sarcastic intent via DPI, while naive end-to-end voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 10a, and 11.
 
-Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 11)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 10).
+Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 11)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).
 
-> **Failure Boundary**: Voice Tax surfaces mainly in multi-step symbolic reasoning and strict-constraint tasks. In empathetic dialogue, ambient sound recognition, and casual spoken chat, native speech models outperform text cascades in naturalness and paralinguistic understanding. Full eight-element benchmark reporting and the four audio evaluation red lines are detailed in Chapter 13.
+> **Failure Boundary**: Voice Tax surfaces mainly in multi-step symbolic reasoning and strict-constraint tasks. In empathetic dialogue, ambient sound recognition, and casual spoken chat, native speech models outperform text cascades in naturalness and paralinguistic understanding. Full eight-element benchmark reporting and the four audio evaluation red lines are detailed in Chapter 14.
 
 ---
 
@@ -459,7 +459,7 @@ This chapter rests on four testable anchors. First, modality domains in Eq. (1-1
 
 Second, 24 kHz PCM is $6{,}000\times$ denser than 4 tok/s speech; lowering frame rate to 12.5 Hz without flattening codebooks controls $O(N^2)$ compute and KV-cache growth. Third, Paradigms A–F trade off latency, fidelity, and reasoning retention along distinct Pareto frontiers. Fourth, `RTF` must normalize by hop $T_{\mathrm{hop}}$ while separating lookahead $N_{\mathrm{look}}$, and architectures must balance DPI loss against Voice Tax.
 
-Before Chapter 13's full selection decision tree, build preliminary intuition with the mapping below:
+Before Chapter 14's full selection decision tree, build preliminary intuition with the mapping below:
 
 | Target Workload | Preferred Paradigm | Core Engineering Rationale | Falsifiable Launch Gate |
 |---|---|---|---|
@@ -469,7 +469,7 @@ Before Chapter 13's full selection decision tree, build preliminary intuition wi
 | **On-device real-time audiovisual assistant** | Paradigm E (edge Thinker–Talker TDM) | Audio–video–text sync, decoupled reasoning retention, bounded memory | Hop-normalized $\mathrm{RTF} \le 0.8$; zero dropped AV duplex frames |
 | **Podcast-grade synthesis & seamless local audio editing** | Paradigm F (continuous patches / discrete diffusion) | Avoids low-bitrate codec artifacts; bidirectional context edits cleanly | Click-free boundaries; consistent speaker timbre and prosody |
 
-> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 9–10), **[Chapter 10a (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](10a_data-engineering-and-multimodal-pretraining.md)**, [Chapter 11 (Multimodal SFT, Preference Optimization & Audio RL)](11_sft-preference-and-audio-rl.md), and serving/evaluation (Chapters 12–13). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
+> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 9–10), **[Chapter 9 (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](09_data-engineering-and-multimodal-pretraining.md)**, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md), and serving/evaluation (Chapters 12–13). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
 
 <a name="sec-1-5-2"></a>
 

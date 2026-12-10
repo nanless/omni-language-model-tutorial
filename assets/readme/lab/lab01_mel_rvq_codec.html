@@ -784,8 +784,8 @@ const Lab1 = (function () {
     if (state.tonal && state.q === 1) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? "关键反例触发：在 Q=1（75 bps，3,413× 压缩）极低码率下，普通话上扬（二声 35）与全降（四声 51）的连续基频被压缩成 2 档粗糙阶梯，梅尔谱谐波显著涂抹——这解释了为何声调语言对低码率语义 Tokenizer 格外敏感（详见第 3 章与第 18 章）。"
-        : "Counterexample triggered: At Q=1 (75 bps, 3,413x compression), Mandarin rising (Tone 2: 35) and falling (Tone 4: 51) pitch contours collapse into a 2-level staircase while Mel harmonics smear—explaining why tonal languages stress low-bitrate tokenizers (see Ch 3 & Ch 18).";
+        ? "关键反例触发：在 Q=1（75 bps，3,413× 压缩）极低码率下，普通话上扬（二声 35）与全降（四声 51）的连续基频被压缩成 2 档粗糙阶梯，梅尔谱谐波显著涂抹——这解释了为何声调语言对低码率语义 Tokenizer 格外敏感（详见第 3 章与第 19 章）。"
+        : "Counterexample triggered: At Q=1 (75 bps, 3,413x compression), Mandarin rising (Tone 2: 35) and falling (Tone 4: 51) pitch contours collapse into a 2-level staircase while Mel harmonics smear—explaining why tonal languages stress low-bitrate tokenizers (see Ch 3 & Ch 19).";
     } else if (state.q === 0) {
       box.className = "note-box";
       box.textContent = zh

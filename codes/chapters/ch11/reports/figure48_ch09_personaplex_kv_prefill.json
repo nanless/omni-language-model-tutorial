@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "figure": "fig48_ch09_personaplex_kv_prefill.png",
+  "chapter": "ch11",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "fifo_eviction_cliff": "139.84 s (W=2048 @ 12.5 Hz, Sp=300)",
+    "personaplex_variant_note": "pure synthetic 70 ms (TOR 0.992) vs open Fisher-mixed 170 ms (TOR 0.908)",
+    "personaplex_smooth_lat_ms": 70.0,
+    "personaplex_smooth_tor": 0.992,
+    "voice_sim_600s_pinned": 0.929,
+    "voice_sim_600s_fifo": 0.53
+  }
+}

@@ -76,7 +76,7 @@ These seven flags account for the most common production outages across serving,
 | Flag / Contract | Why Set It | What Breaks When Misconfigured |
 | :--- | :--- | :--- |
 | **`--max-model-len` (`vLLM` / `vLLM-Omni`)** | Bounds per-session AV context window and upfront KV-cache VRAM reservation | Too small truncates dialogue history; leaving huge defaults (32k/128k) reserves all VRAM at startup and OOMs single GPUs |
-| **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | Enforces the `T-Mimi` heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32 | Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 12 failure WAVs) |
+| **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | Enforces the `T-Mimi` heterogeneous quantization rule keeping final two vocoder layers and waveform head in FP32 | Quantizing straight to the waveform projection head in INT4/INT8 injects harsh metallic hiss (hear Ch. 13 failure WAVs) |
 | **`llama_memory_seq_add(..., -n_discard)`** | Shifts surviving suffix RoPE positions left after `llama.cpp-omni` evicts stale KV history | Omitting this call leaves a position gap in KV space; after ~40 s of dialogue, broken relative offsets produce garbled output |
 | **`VADParams(stop_secs=0.2)` + `Smart-Turn v3`** | Lets Pipecat's Silero VAD cut short pause candidates fast, delegating true turn-end to the semantic analyzer | Keeping a legacy 0.8 s VAD tail adds 600 ms of dead air before semantic turn detection even runs |
 | **`listen_prob_scale` / `force_listen_count`** | Tunes how conservatively `MiniCPM-o 4.5` samples `<\|listen\|>` vs `<\|speak\|>` on step 1 of each 1 s slice | Setting too low triggers constant premature interruptions; setting too high creates awkward silent stalls after user speech |
@@ -311,7 +311,7 @@ Responsibilities across the 26 Python runtime modules split cleanly as follows:
 | `asr_process.py`<br>`media_timeline.py`<br>`screen.py` | `AudioCaptureTimeline`<br>`LatestScreenFrameBuffer`<br>`ScreenFrameRateGate` | **Dual-track trusted binding**: cerebellum listens to raw waveforms for pauses and barge-in while managed `faster-whisper-large-v3` feeds accurate transcripts to the cerebrum, timestamp-binding the latest camera/screen frames to each turn |
 | `providers/codex.py`<br>`worker_tool_router.py`<br>`worker_tools_mcp.py` | Pluggable cerebrum + dependency-free Stdio MCP tool server | Background cerebrum (e.g., `codex app-server --stdio`) invokes three vendor-neutral pull tools through an authenticated router: `context_fetch` (turns/artifacts/frames on demand), `memory_search`, and `share` (pushes verified milestones back to live speech) |
 
-Full benchmark scores for `Gander` on **Full-Duplex-Bench v2/v3** (`arXiv:2510.07838` / `arXiv:2604.04847`), Daily-Omni, and WorldSense are maintained in Chapter 10 `§10.1.3` and [Handbook 06](06_benchmarks_errata_and_licenses.md). Below is the recommended 3-GPU isolated launch topology:
+Full benchmark scores for `Gander` on **Full-Duplex-Bench v2/v3** (`arXiv:2510.07838` / `arXiv:2604.04847`), Daily-Omni, and WorldSense are maintained in Chapter 12 `§12.1.3` and [Handbook 06](06_benchmarks_errata_and_licenses.md). Below is the recommended 3-GPU isolated launch topology:
 
 ```bash
 # Isolated skeleton: Gander 3-GPU deployment (GPU 0 Thinker / GPU 1 detached Talker / GPU 2 ASR)
@@ -341,14 +341,14 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 
 ## 5. Cloud Serving Engines, Flow Distillation & Heterogeneous Quantization CLI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Roofline bandwidth modeling and SQNR theory live in Chapter 12 `§12.1–12.4` and [Handbook 06](06_benchmarks_errata_and_licenses.md). This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.
+Roofline bandwidth modeling and SQNR theory live in Chapter 13 `§13.1–12.4` and [Handbook 06](06_benchmarks_errata_and_licenses.md). This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.
 
 ### 5.1 Five Production Cloud Serving Engines & Launch Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-| Engine & Official Repo | Core Architecture & Multimodal Support | Latency / Concurrency Profile (see Ch. 12 & HB-06) | Best Fit |
+| Engine & Official Repo | Core Architecture & Multimodal Support | Latency / Concurrency Profile (see Ch. 13 & HB-06) | Best Fit |
 | :--- | :--- | :--- | :--- |
 | **[vllm-project/vllm](https://github.com/vllm-project/vllm)** (Apache-2.0) | Core high-throughput engine with native multimodal audio inputs and `/v1/audio/transcriptions` | Natively serves `Whisper`, `Qwen2-Audio`, `Voxtral-Mini-4B-Realtime`, `Ultravox`, and `Gemma` audio-language models | Single-stage audio understanding, streaming ASR, and standard OpenAI audio APIs |
-| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)** (Apache-2.0) | Disaggregated multi-stage pipeline (`OmniRouter` + async `OmniConnector`), elastic pools, per-stage CUDA Graphs | Separates Thinker, Talker, and vocoder stages to cut Qwen3-Omni and Qwen3-TTS TTFA dramatically | Large-scale open omni and streaming TTS cloud serving |
+| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)** (Apache-2.0) | Disaggregated multi-stage pipeline (`OmniRouter` + async `OmniConnector`), elastic pools, per-stage CUDA Graph | Decouples Thinker / Talker / vocoder; on 1×A100 Qwen3-Omni cuts its own unoptimized non-streaming baseline `426,078 ms → 1,164 ms` (`-99.73%`, vs. HF offline `336.10 s → 934 ms`), and on 1×H200 Qwen3-TTS cuts HF `15,513 ms → 64 ms` (`242.39×`) |
 | **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)** (Apache-2.0) | Decoupled control/data relay planes (SHM/NCCL/NIXL/Mooncake), RadixAttention prefix reuse, `/v1/realtime` | Zero recomputation on shared multi-turn AV prefixes; CUDA-Graph streaming CFM Talker throughput | Long-context multi-turn AV dialogue with aggressive prefix sharing |
 | **[vox-serve/vox-serve](https://github.com/vox-serve/vox-serve)**<br>`arXiv:2602.00269` | Spatial GPU **SM partitioning** + **three-urgency async lanes** protecting first packets and playback deadlines | High-density single-H100 serving under strict 200 ms TTFA SLO and zero playback stalls | Single-GPU or small-cluster SpeechLM serving with tight TTFA SLOs |
 | **[NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) + Triton** | Compiled C++/CUDA kernel fusion + Triton Decoupled gRPC and BLS zero-copy GPU handoffs | Ultra-high Whisper-v3-turbo batch RTFx; low first-packet latency on CosyVoice 2 with `use_spk2info_cache` | Latency-critical private enterprise deployments of fixed ASR/TTS models |
@@ -370,9 +370,9 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 
 ### 5.2 Heterogeneous Quantization Rules, CLI Recipes & Few-Step Flow Distillation Anchors (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 12 `§12.3`):
+Enforce three precision boundaries across audio subsystems (detailed ablations in Chapter 13 `§13.3`):
 
-1. **Thinker backbone—audit non-lexical speech tasks**: Geng et al., ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*** (`arXiv:2609.26823v2`), exposed a lexical blindspot on `Qwen2-Audio`: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (`-0.13` and `-0.05 chrF`), yet 6-bit RAVDESS emotion accuracy drops significantly by **`-3.71 pp`** ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep `FP8`/`INT8` as the lossless default and run paralinguistic regressions before adopting lower bit-widths (`E12-08`).
+1. **Thinker backbone—audit non-lexical speech tasks**: Geng et al., ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks*** (`arXiv:2609.26823v2`), exposed a lexical blindspot on `Qwen2-Audio`: 6-bit and 7-bit FLEURS translation differences have 95% CIs including zero (`-0.13` and `-0.05 chrF`), yet 6-bit RAVDESS emotion accuracy drops significantly by **`-3.71 pp`** ($p = 0.0148$), and same-budget controls do not identify the selected allocation as best. Keep `FP8`/`INT8` as the lossless default and run paralinguistic regressions before adopting lower bit-widths (`E13-08`).
 2. **Audio encoder—hold `W4A8` / dynamic `INT8`**: Avoid `W4A4` or aggressive static PTQ on Conformer/Whisper encoders (`arXiv:2203.15952`, `arXiv:2511.08093`).
 3. **Codec decoder & vocoder—keep final layers FP32**: Per `T-Mimi` (`arXiv:2601.20094`), quantize early blocks to INT8 while keeping the last two transformer layers and waveform output head in FP32 to prevent all-INT4 metallic buzz.
 
@@ -483,7 +483,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**Few-Step Flow Distillation Pointers (Chapter 12 `§12.4.1`)**: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:
+**Few-Step Flow Distillation Pointers (Chapter 13 `§13.4.1`)**: Distilling 10–32 step CFM/diffusion vocoders or TTS down to 1–4 steps follows three anchors:
 
 - **`Consistency Flow Matching`** (`arXiv:2407.02398`): velocity self-consistency on straight flow trajectories;
 - **`Align Your Flow`** (`arXiv:2506.14603`): NVIDIA continuous-time flow-map distillation;
@@ -527,7 +527,7 @@ mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-v
 
 ## 7. Voice Agent Blueprints, MCP, Voice RAG & Automated QA (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (`AudioWorklet`, Bluetooth HFP, iOS `VoiceProcessingIO`, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 10 `§10.3.3` and `§10.5`; below are runnable blueprints.
+Half of Voice Agent reliability sits outside the neural model—in transport, semantic endpointing, MCP tools, voice RAG, and client acoustics. Client acoustic traps (`AudioWorklet`, Bluetooth HFP, iOS `VoiceProcessingIO`, PSTN G.711), the 4-tier QA pyramid, and memory latency-hiding patterns live in Chapter 12 `§12.3.3` and `§12.5`; below are runnable blueprints.
 
 ### 7.1 `LiveKit Agents`, `Pipecat + Smart-Turn v3` & `Kyutai Unmute` Blueprints (`[C-Isolated GPU Recipe]`)
 
@@ -698,7 +698,7 @@ if __name__ == "__main__":
 
 ### 7.3 Client AEC Fix, Voice/Audio RAG & Automated QA Harness (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 10 `§10.3.3`. Below is the browser fix for Bug 687574 (pair edge CPUs with `DTLN-aec` and `DeepFilterNet 3` from `§4.3`):
+Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 `§12.3.3`. Below is the browser fix for Bug 687574 (pair edge CPUs with `DTLN-aec` and `DeepFilterNet 3` from `§4.3`):
 
 ```javascript
 // Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path
@@ -721,12 +721,12 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 }
 ```
 
-**Voice & Native Audio RAG Recipes (Chapter 10 `§10.5.1`)**: Keeping synchronous V2V retrieval under `< 50–100 ms` pairs ring-time `Mem0` / `Zep/Graphiti` (`arXiv:2501.13956`) pre-warming with two 2025–2026 retrieval paradigms:
+**Voice & Native Audio RAG Recipes (Chapter 12 `§12.5.1`)**: Keeping synchronous V2V retrieval under `< 50–100 ms` pairs ring-time `Mem0` / `Zep/Graphiti` (`arXiv:2501.13956`) pre-warming with two 2025–2026 retrieval paradigms:
 
 - **Dual-Agent Speculative Voice RAG (`VoiceAgentRAG`, `arXiv:2603.02206`)**: A background *Slow Thinker* continuously listens and prefetches candidate chunks into a sub-millisecond semantic cache read exclusively by the foreground *Fast Talker*, removing retrieval stalls from the live turn loop.
 - **ASR-Free Native Audio RAG (`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`)**: `SpeechRAG` aligns speech embeddings directly to a frozen LLM retriever, while `WavRAG` introduces `WavRetriever` to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (`Step-Audio 2` `arXiv:2507.16632` likewise integrates native audio RAG and timbre search).
 
-**Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid & Stereo Forensics in Chapter 10 `§10.5.2`)**: Save the script below as `test_duplex_qa.py` and run `pytest -q test_duplex_qa.py` to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:
+**Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid & Stereo Forensics in Chapter 12 `§12.5.2`)**: Save the script below as `test_duplex_qa.py` and run `pytest -q test_duplex_qa.py` to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:
 
 ```python
 # Isolated QA fixture: explicit state-machine check for backchannel, barge-in truncation & generation fencing
@@ -773,8 +773,8 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## Further Navigation
 
-- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 9 (`09_full-duplex-dialogue.md`).
-- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 10 (`10_voice-agent-engineering.md`) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
-- Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 12 (`12_streaming-serving-edge.md`).
+- Full-duplex five-state machine, backchannel dynamics, and 2026 neural duplex equations: see Chapter 11 (`11_full-duplex-dialogue.md`).
+- Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 (`12_voice-agent-engineering.md`) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
+- Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 (`13_streaming-serving-edge.md`).
 - End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 - Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E09`, `E10`, `E12`).

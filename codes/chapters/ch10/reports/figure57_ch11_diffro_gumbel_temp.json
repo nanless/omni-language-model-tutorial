@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "figure": "fig57_ch11_diffro_gumbel_temp.png",
+  "chapter": "ch10",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "reinforce_baseline_var": 0.51733,
+    "diffro_soft_var_T0p1": 5.70041,
+    "diffro_soft_var_T1p0": 0.10128,
+    "diffro_st_var_T1p0": 0.39613,
+    "diffro_soft_var_T4p0": 0.00089,
+    "soft_var_red_T1p0_x": 5.11,
+    "st_var_red_T1p0_x": 1.31
+  }
+}

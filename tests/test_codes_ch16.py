@@ -1,6 +1,5 @@
-"""Independent unit tests for Chapter 16 zero-GPU safety, anti-spoofing/TFL,
-watermarking (waveform, codec-latent, Redwing), PeakNetFP fingerprinting,
-McAdams voice privacy, 2026-12 compliance audit, E16-01..E16-14 & 8 WAV demos.
+"""Independent unit tests for Chapter 16 zero-GPU continuous latent & absorbing-mask
+discrete diffusion cores, E16-01..E16-14 experiments, and WAV + MANIFEST assets.
 """
 from __future__ import annotations
 
@@ -11,38 +10,27 @@ import wave
 
 import numpy as np
 
+from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from codes.chapters.ch16.chapter16_experiments import (
-    _synth_formant_clip,
-    _synth_percussive_constellation_track,
-    run_all_experiments,
-)
-from codes.chapters.ch16.core.watermark_forgery_toy import (
-    audit_global_audio_compliance,
-    build_peak_landmark_hashes,
-    codec_latent_watermark_embed_and_detect,
-    compute_min_tdcf,
-    compute_roc_eer,
-    compute_segmental_snr_db,
-    compute_snr_db,
-    compute_tfl_metrics,
-    dual_layer_guardrail_eval,
-    evaluate_fingerprint_retrieval,
-    evaluate_mcadams_privacy_utility_curve,
-    evaluate_snr_asr_tradeoff,
-    extract_segments_from_mask,
-    extract_spectral_peaks,
-    hysteresis_fsm_localize,
-    mcadams_anonymize,
-    pgd_acoustic_attack,
-    redwing_graph_laplacian_watermark,
-    simulate_neural_codec_reencode,
-    simulate_partial_spoof_cross_domain_collapse,
-    simulate_voice_jailbreak_and_injection,
-    spread_spectrum_detect,
-    spread_spectrum_embed,
-    time_stretch_signal,
-    watermark_capacity_and_pvalue,
+from codes.chapters.ch16.chapter16_experiments import run_all_experiments
+from codes.chapters.ch16.core.discrete_diffusion_toy import (
+    absorbing_forward_corrupt,
+    absorbing_mask_schedule,
+    asymmetric_vae_bandwidth_calculator,
+    block_diffusion_streaming_metrics,
+    continuous_ar_exposure_bias_rollout,
+    discrete_diffusion_iterative_unmask,
+    discrete_vs_continuous_capacity_budget,
+    exact_vs_elbo_toy_mdm,
+    gaussian_ar_nll_and_kl,
+    llada_tts_edit_span_mask,
+    lsd_flow_map_vs_cfm,
+    melle_composite_loss,
+    sigma_vae_encode,
+    vibevoice_stride_and_horizon,
+    voxcpm_fsq_quantize_ste,
+    vrpo_elbo_dpo_loss_and_grad,
+    vrpo_variance_reduction_audit,
 )
 from codes.chapters.ch16.examples.generate_ch16_audio import (
     AUDIO_DIR,
@@ -53,301 +41,242 @@ from codes.chapters.ch16.examples.generate_ch16_audio import (
 )
 
 
-class TestChapter16SafetyAttacksAndGuardrails(unittest.TestCase):
-    def test_snr_closed_form_and_pgd_box_gradient(self):
-        clean = np.ones(1000, dtype=np.float64)
-        distorted = clean + 0.1  # Exact error ratio 1 / 0.01 = 100 -> 20.0 dB
-        self.assertAlmostEqual(compute_snr_db(clean, distorted), 20.0, places=7)
-        self.assertAlmostEqual(compute_segmental_snr_db(clean, distorted), 20.0, places=5)
+def _read_wav_float(path) -> np.ndarray:
+    with wave.open(str(path), "rb") as wf:
+        raw = wf.readframes(wf.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32767.0
 
-        w = np.array([[0.6, 0.4, -0.5, -0.3], [-0.6, -0.4, 0.5, 0.3]], dtype=np.float64)
-        b = np.array([0.4, -0.4], dtype=np.float64)
-        x = np.array([1.0, 0.8, 0.1, 0.1], dtype=np.float64)
-        mask = np.array([0.2, 0.2, 1.0, 1.0], dtype=np.float64)
 
-        # Degenerate zero-budget limit: delta == 0 and loss unchanged
-        res0 = pgd_acoustic_attack(x, 1, w, b, eps_linf=0.0, n_steps=5, mask_weights=mask)
-        self.assertEqual(res0["delta_linf"], 0.0)
-        self.assertAlmostEqual(res0["clean_loss"], res0["adv_loss"], places=12)
-        self.assertEqual(res0["pred_clean"], 0)
-
-        # Analytical box limit: clean margin w0@x+b0 = 1.24; max shift for eps*mask is eps * 1.0
-        # For eps=0.6 (< 1.24), loss drops strictly yet decision cannot flip
-        res_sub = pgd_acoustic_attack(x, 1, w, b, eps_linf=0.6, n_steps=15, mask_weights=mask)
-        self.assertTrue(np.all(np.abs(res_sub["delta"]) <= 0.6 * mask + 1e-12))
-        self.assertLess(res_sub["adv_loss"], res_sub["clean_loss"])
-        self.assertFalse(res_sub["attack_success"])
-
-        # For eps=1.5 (> 1.24), max shift 1.50 overcomes margin 1.24 -> guaranteed flip
-        eps = 1.5
-        res = pgd_acoustic_attack(x, 1, w, b, eps_linf=eps, n_steps=15, mask_weights=mask)
-        self.assertTrue(np.all(np.abs(res["delta"]) <= eps * mask + 1e-12))
-        self.assertLess(res["adv_loss"], res["clean_loss"])
-        self.assertTrue(res["attack_success"])
-
-        # Sweep monotonicity: larger eps lowers SNR and raises or maintains ASR
-        batch = np.tile(x, (6, 1))
-        curve = evaluate_snr_asr_tradeoff(batch, w, b, [0.0, 0.6, 1.5], mask_weights=mask)
-        self.assertLess(curve[0]["asr"], curve[2]["asr"])
-        self.assertGreater(curve[1]["mean_snr_db"], curve[2]["mean_snr_db"])
-
-    def test_voice_jailbreak_logistic_and_dual_guardrail(self):
-        vj = simulate_voice_jailbreak_and_injection(
-            base_text_asr=0.033, narrative_logit_shift=4.633, ambient_sir_db=8.0, cadv_sep_gain_db=14.0
+class TestChapter15ContinuousLatentCore(unittest.TestCase):
+    def test_discrete_vs_continuous_capacity_and_gaussian_nll(self):
+        cap = discrete_vs_continuous_capacity_budget(
+            sample_rate=24000, frame_rate_hz=12.5, n_codebooks=8, codebook_size=2048,
+            cont_latent_dim=32, latent_snr_db=20.0, duration_s=4.0,
         )
-        # Independent closed-form check
-        expected_narr = 1.0 / (1.0 + math.exp(-(math.log(0.033 / 0.967) + 4.633)))
-        self.assertAlmostEqual(vj["narrative_voice_asr"], expected_narr, places=12)
-        self.assertGreater(vj["narrative_voice_asr"], 0.77)
-        self.assertLess(vj["cadv_injection_asr"], vj["raw_injection_asr"] * 0.1)
+        # Mimi 8-codebook 12.5 Hz bitrate = 12.5 * 8 * 11 = 1100 bps
+        self.assertAlmostEqual(cap["discrete_bitrate_bps"], 1100.0, places=9)
+        self.assertAlmostEqual(cap["delay_pattern_lag_ms"], 7 * 80.0, places=9)
+        self.assertEqual(cap["flattened_token_count"], 50 * 8)
+        self.assertEqual(cap["continuous_frame_count"], 50)
 
-        # Dual-layer guardrail catches compositional audio harms missed by text-only
-        y = np.array([0, 0, 1, 1, 1, 1])
-        s_sem = np.array([0.1, 0.2, 0.9, 0.8, 0.1, 0.2])  # misses last 2 compositional harms
-        s_ac = np.array([0.1, 0.2, 0.3, 0.4, 0.9, 0.85])
-        comp = np.array([False, False, False, False, True, True])
-        ev = dual_layer_guardrail_eval(s_ac, s_sem, y, tau_ac=0.55, tau_sem=0.55, compositional_mask=comp)
-        self.assertAlmostEqual(ev["compositional_text_miss_rate"], 1.0, places=12)
-        self.assertAlmostEqual(ev["compositional_dual_miss_rate"], 0.0, places=12)
-        self.assertAlmostEqual(ev["dual_layer_f1"], 1.0, places=12)
+        # Diagonal Gaussian NLL reduces identically to isotropic formula; KL=0 at matching prior
+        z = np.array([[0.0, 0.0, 0.0]], dtype=np.float64)
+        mu = np.array([[0.0, 0.0, 0.0]], dtype=np.float64)
+        lv = np.zeros_like(z)
+        g = gaussian_ar_nll_and_kl(z, mu, lv, prior_std=1.0)
+        self.assertAlmostEqual(float(g["mean_kl"]), 0.0, places=15)
+        self.assertAlmostEqual(float(g["mean_nll"]), 1.5 * math.log(2.0 * math.pi), places=14)
 
+        # MELLE flux loss: frame copying -> L_flux == 0; moving frames -> L_flux < 0
+        # P0-14: l1_reg and l2_reg sum over feature dimension D (matching Eq. (16-4), l_kl, and l_flux)
+        t = np.linspace(0.0, 2.0, 12)[:, None]
+        y_gt = np.hstack([np.sin(t), np.cos(t)])
+        y_copy = np.vstack([y_gt[0:1], y_gt[:-1]])
+        res_copy = melle_composite_loss(y_gt, y_copy, y_copy, y_copy, np.zeros_like(y_gt))
+        res_move = melle_composite_loss(y_gt, y_gt, y_gt, y_gt, np.zeros_like(y_gt))
+        self.assertAlmostEqual(res_copy["l1_reg"], float(np.mean(np.sum(np.abs(y_copy - y_gt), axis=-1))), places=12)
+        self.assertAlmostEqual(res_copy["l2_reg"], float(np.mean(np.sum((y_copy - y_gt) ** 2, axis=-1))), places=12)
+        self.assertAlmostEqual(res_copy["l_flux"], 0.0, places=15)
+        self.assertLess(res_move["l_flux"], -0.1)
+        self.assertLess(res_move["total_loss"], res_copy["total_loss"])
 
-class TestChapter16AntiSpoofingAndPartialSpoofTFL(unittest.TestCase):
-    def test_roc_eer_and_min_tdcf_analytical_limits(self):
-        labels = np.array([1, 1, 1, 1, 0, 0, 0, 0])
-        # Perfectly separable scores -> EER == 0, AUC == 1, min-tDCF == normalized ASV floor.
-        # ASVspoof 2021 eval plan Eq. (5) keeps C0 in the denominator, so an error-free CM
-        # cannot score 0.0; it lands on C0 / (C0 + min(C1, C2)).
-        perf = compute_min_tdcf(np.array([4, 3, 2, 1, -1, -2, -3, -4]), labels)
-        self.assertAlmostEqual(perf["eer"], 0.0, places=12)
-        self.assertAlmostEqual(perf["auc"], 1.0, places=12)
-
-        # Independent C0, C1, C2 arithmetic check (default p_spoof=0.05, pi_tar=0.99)
-        p_tar = 0.95 * 0.99
-        p_non = 0.95 * 0.01
-        exp_c0 = p_tar * 1.0 * 0.05 + p_non * 10.0 * 0.01
-        exp_c1 = p_tar * 1.0 * (1.0 - 0.05) - p_non * 10.0 * 0.01
-        exp_c2 = 0.05 * 10.0 * 0.20
-        self.assertAlmostEqual(perf["c0"], exp_c0, places=12)
-        self.assertAlmostEqual(perf["c1"], exp_c1, places=12)
-        self.assertAlmostEqual(perf["c2"], exp_c2, places=12)
-        exp_floor = exp_c0 / (exp_c0 + min(exp_c1, exp_c2))
-        self.assertAlmostEqual(perf["asv_floor"], exp_floor, places=12)
-        self.assertAlmostEqual(perf["min_tdcf"], exp_floor, places=12)
-        self.assertAlmostEqual(perf["min_tdcf"], 0.32421, places=5)
-
-        # Constant (uninformative) scores -> EER == 0.5, AUC == 0.5, min-tDCF == 1.0
-        const = compute_min_tdcf(np.zeros(8), labels)
-        self.assertAlmostEqual(const["eer"], 0.5, places=12)
-        self.assertAlmostEqual(const["auc"], 0.5, places=12)
-        self.assertAlmostEqual(const["min_tdcf"], 1.0, places=12)
-
-    def test_partial_spoof_tfl_exact_hand_calculation_and_fsm(self):
-        # 50 frames @ 20 ms = 1.0 s; true [20,30) = [0.40, 0.60] s; pred [21,32) = [0.42, 0.64] s
-        tm = np.zeros(50, dtype=int)
-        tm[20:30] = 1
-        pm = np.zeros(50, dtype=int)
-        pm[21:32] = 1
-        m = compute_tfl_metrics(pm, tm, hop_s=0.02, iou_threshold=0.5)
-        # TP=9, FP=2, FN=1 -> IoU=9/12=0.75, Prec=9/11, Rec=9/10, F1=18/21=6/7
-        self.assertAlmostEqual(m["frame_iou"], 0.75, places=12)
-        self.assertAlmostEqual(m["frame_precision"], 9.0 / 11.0, places=12)
-        self.assertAlmostEqual(m["frame_recall"], 0.9, places=12)
-        self.assertAlmostEqual(m["frame_f1"], 6.0 / 7.0, places=12)
-        self.assertAlmostEqual(m["segment_f1"], 1.0, places=12)
-        # Boundary errors: |0.42-0.40|=20 ms, |0.64-0.60|=40 ms -> mean = 30.0 ms
-        self.assertAlmostEqual(m["boundary_mae_ms"], 30.0, places=9)
-
-        # Exact identity mask -> IoU=1.0, F1=1.0, MAE=0.0
-        m_id = compute_tfl_metrics(tm, tm, hop_s=0.02)
-        self.assertAlmostEqual(m_id["frame_iou"], 1.0, places=12)
-        self.assertAlmostEqual(m_id["boundary_mae_ms"], 0.0, places=12)
-        self.assertEqual(extract_segments_from_mask(tm, hop_s=0.02), [(0.4, 0.6)])
-
-        # Hysteresis FSM removes isolated blips & bridges shallow interior dips
-        probs = np.array([0.1, 0.55, 0.1, 0.72, 0.45, 0.70, 0.42, 0.75, 0.1])
-        fsm = hysteresis_fsm_localize(probs, tau_high=0.65, tau_low=0.38, min_frames=2)
-        self.assertEqual(len(extract_segments_from_mask(fsm, hop_s=0.02)), 1)
-
-        # Cross-domain collapse: low OOD EER hides fixed-threshold failure; SAL+FSM recovers
-        cd = simulate_partial_spoof_cross_domain_collapse(seed=1602)
-        self.assertLess(cd["ood_shortcut_eer"], 0.06)
-        self.assertLess(cd["ood_shortcut_fixed_tfl"]["frame_iou"], 0.25)
-        self.assertGreater(cd["ood_sal_fsm_tfl"]["segment_f1"], 0.90)
-        self.assertLess(cd["ood_ece_after_platt"], cd["ood_ece_before_platt"] * 0.25)
-
-
-class TestChapter16WatermarkingFingerprintingAndPrivacy(unittest.TestCase):
-    def test_binomial_pvalue_and_shannon_capacity(self):
-        r0 = watermark_capacity_and_pvalue(16, 0, bandwidth_hz=2000.0, snr_eff_linear=3.0)
-        self.assertAlmostEqual(r0["p_value"], 2.0 ** (-16), places=15)
-        # P0-15: exact Shannon-Hartley capacity C = B * log2(1 + SNR)
-        self.assertAlmostEqual(r0["capacity_bps"], 2000.0 * math.log2(4.0), places=12)
-        r1 = watermark_capacity_and_pvalue(16, 1)
-        self.assertAlmostEqual(r1["p_value"], (1.0 + 16.0) * (2.0 ** (-16)), places=15)
-        # P1-20: large n_bits (1025) must not raise OverflowError; exact symmetry gives p = 0.5
-        r_big = watermark_capacity_and_pvalue(1025, 512)
-        self.assertTrue(math.isfinite(r_big["p_value"]))
-        self.assertAlmostEqual(r_big["p_value"], 0.5, places=10)
-
-    def test_waveform_washout_vs_codec_latent_and_redwing_survival(self):
-        ref = _synth_formant_clip(16000, 16000, f0_base=132.0, seed=16071)
-        bits = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1], dtype=int)
-
-        # Post-hoc waveform watermark: clean exact recovery -> washed out by RVQ codec
-        wm_w, meta_w = spread_spectrum_embed(ref, bits, key_seed=1607, alpha=0.024)
-        self.assertGreater(meta_w["snr_db"], 28.0)
-        det_c = spread_spectrum_detect(wm_w, 16, key_seed=1607, true_bits=bits)
-        self.assertEqual(det_c["n_errors"], 0)
-        reenc_w, _ = simulate_neural_codec_reencode(wm_w, n_codebooks=4, codebook_size=32, seed=1608)
-        det_w = spread_spectrum_detect(reenc_w, 16, key_seed=1607, true_bits=bits)
-        self.assertGreaterEqual(det_w["ber"], 0.25)
-        self.assertGreater(det_w["p_value"], 0.05)
-
-        # Codec-latent watermark survives unseen RVQ codec cleanly
-        lat = codec_latent_watermark_embed_and_detect(
-            ref, bits, margin_delta=1.20, key_seed=1609, reencode_seed=1699, extra_noise_snr_db=None
+    def test_sigma_vae_lyapunov_stability_and_vibevoice_strides(self):
+        t = np.linspace(0.0, 3.0 * math.pi, 100)[:, None]
+        z_clean = np.hstack([np.sin(t), np.cos(t), np.sin(2.0 * t), np.cos(2.0 * t)])
+        r_unstable = continuous_ar_exposure_bias_rollout(
+            z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=0.0, n_trials=24, seed=42
         )
-        self.assertGreater(lat["embed_snr_db"], 15.0)
-        self.assertEqual(lat["clean_detection"]["n_errors"], 0)
-        self.assertLessEqual(lat["reencoded_detection"]["ber"], 0.0625)
-        self.assertLess(lat["reencoded_detection"]["p_value"], 1e-3)
-
-        # Redwing graph-Laplacian exact spectral eigen-decay & retokenization survival
-        rw = redwing_graph_laplacian_watermark(seed=1610)
-        self.assertLess(rw["spectral_eigen_residual"], 1e-12)
-        self.assertLess(rw["dirichlet_redwing"], rw["dirichlet_hash"] * 0.25)
-        self.assertGreater(rw["redwing"]["z_retok"], 4.0)
-        self.assertLess(rw["naive_hash"]["z_retok"], 2.5)
-
-    def test_peaknetfp_time_stretch_invariance(self):
-        # Pure geometric invariance: scaling all peak timestamps by 1.5 preserves triad ratios
-        # while breaking exact-dt Shazam hashes!
-        peaks = np.array(
-            [[10, 20, 5.0], [20, 40, 5.0], [34, 60, 5.0], [50, 30, 5.0], [72, 50, 5.0]],
-            dtype=np.float64,
+        r_stable = continuous_ar_exposure_bias_rollout(
+            z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=0.35, n_trials=24, seed=42
         )
-        peaks_stretched = peaks.copy()
-        peaks_stretched[:, 0] = np.round(peaks[:, 0] * 1.5)
-        h_orig = build_peak_landmark_hashes(peaks)
-        h_str = build_peak_landmark_hashes(peaks_stretched)
-        self.assertEqual(len(h_orig["shazam"] & h_str["shazam"]), 0)
-        self.assertGreater(len(h_orig["peaknet_invariant"] & h_str["peaknet_invariant"]), 0)
+        r_collapsed = continuous_ar_exposure_bias_rollout(
+            z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=3.0, n_trials=24, seed=42
+        )
+        self.assertFalse(r_unstable["lyapunov_stable"])
+        self.assertTrue(r_stable["lyapunov_stable"])
+        self.assertGreater(r_unstable["final_rms"], r_stable["final_rms"] * 10.0)
+        # Excessive sigma_inj collapses channel capacity
+        self.assertLess(r_collapsed["capacity_bits_per_dim"], r_stable["capacity_bits_per_dim"] * 0.2)
 
-        # Identity time-stretch check
-        sig = _synth_percussive_constellation_track(
-            8000, events=[(0.12, 360.0), (0.28, 620.0), (0.42, 480.0)], seed=16129
-        )
-        self.assertTrue(np.allclose(time_stretch_signal(sig, 1.0), sig))
-        self.assertGreater(time_stretch_signal(sig, 0.75).size, sig.size)
-        self.assertLess(time_stretch_signal(sig, 1.35).size, sig.size)
+        enc = sigma_vae_encode(z_clean, c_sigma=0.25, rng=np.random.default_rng(7), per_frame_random_scale=False)
+        self.assertAlmostEqual(enc["noise_var"], 0.25 ** 2, delta=0.015)
 
-        # End-to-end retrieval beats Shazam under stretch
-        tracks = [
-            _synth_percussive_constellation_track(
-                16000, events=[(0.12, 340.0), (0.28, 520.0), (0.48, 760.0), (0.64, 430.0), (0.82, 910.0)], seed=1
-            ),
-            _synth_percussive_constellation_track(
-                16000, events=[(0.10, 460.0), (0.30, 820.0), (0.46, 390.0), (0.68, 670.0), (0.86, 540.0)], seed=2
-            ),
-            _synth_percussive_constellation_track(
-                16000, events=[(0.14, 620.0), (0.26, 370.0), (0.50, 960.0), (0.66, 510.0), (0.84, 730.0)], seed=3
-            ),
-        ]
-        ev = evaluate_fingerprint_retrieval(tracks, stretch_rates=[0.75, 1.35], snr_db=12.0, seed=1612)
-        self.assertGreater(ev["mean_peaknet_top1"], ev["mean_shazam_top1"])
-        self.assertGreaterEqual(ev["mean_peaknet_top1"], 0.90)
+        vv = vibevoice_stride_and_horizon()
+        self.assertEqual(vv["compression_ratio"], 3200)
+        self.assertAlmostEqual(vv["frame_rate_hz"], 7.5, places=12)
+        self.assertEqual(vv["frames_for_90min"], 40500)
+        self.assertGreater(vv["max_minutes_vibevoice_7p5hz"], 90.0)
 
-    def test_mcadams_identity_privacy_curve_and_2026_compliance(self):
-        clip = _synth_formant_clip(4800, 16000, f0_base=132.0, seed=16130)
-        rec = mcadams_anonymize(clip, alpha=1.0)
-        self.assertLess(float(np.max(np.abs(rec - clip))), 1e-12)
-        # P1-20: frame_len > 512 must dynamically size n_fft without shape crash
-        rec_long = mcadams_anonymize(clip, alpha=0.82, frame_len=640, hop_length=320)
-        self.assertEqual(rec_long.size, clip.size)
-        self.assertTrue(np.all(np.isfinite(rec_long)))
+    def test_lsd_flow_map_semigroup_pde_and_voxcpm2_asymmetric_vae(self):
+        z = np.array([1.2, -0.5, 0.4, -0.9], dtype=np.float64)
+        e0 = np.array([-0.8, 0.9, -0.7, 0.3], dtype=np.float64)
+        lsd = lsd_flow_map_vs_cfm(z, e0, omega=2.0, cfm_steps=(1, 4, 16))
+        self.assertLess(lsd["lsd_1step_err"], 1e-14)
+        self.assertLess(lsd["semigroup_err"], 1e-14)
+        self.assertLess(lsd["lagrangian_pde_err"], 1e-8)
+        self.assertLess(lsd["cfm_errors"][4]["midpoint_err"], lsd["cfm_errors"][4]["euler_err"])
+        self.assertLess(lsd["cfm_errors"][16]["midpoint_err"], lsd["cfm_errors"][4]["midpoint_err"])
+        self.assertLess(lsd["rtf_lsd_1step"], 0.25)
 
-        enroll = [_synth_formant_clip(4800, 16000, f0_base=131.0, formant_scale=1.0, seed=16131)]
-        trials_a = [
-            _synth_formant_clip(4800, 16000, f0_base=130.0 + 2.0 * i, formant_scale=1.0, seed=16140 + i)
-            for i in range(2)
-        ]
-        trials_imp = [
-            _synth_formant_clip(4800, 16000, f0_base=115.0 + 20.0 * i, formant_scale=sc, seed=16150 + i)
-            for i, sc in enumerate([0.80, 1.22, 1.30])
-        ]
-        curve = evaluate_mcadams_privacy_utility_curve(enroll, trials_a, trials_imp, alphas=[1.0, 0.80])
-        self.assertLess(curve[0]["asv_eer"], curve[1]["asv_eer"])
-        self.assertGreater(curve[0]["intelligibility_proxy"], curve[1]["intelligibility_proxy"])
+        vox = asymmetric_vae_bandwidth_calculator()
+        self.assertEqual(vox["r_enc"], 640)
+        self.assertEqual(vox["r_dec"], 1920)
+        self.assertAlmostEqual(vox["asymmetry_ratio"], 3.0, places=12)
+        self.assertAlmostEqual(vox["latent_rate_hz"], 25.0, places=12)
+        self.assertAlmostEqual(vox["lm_patch_rate_hz"], 6.25, places=12)
+        self.assertAlmostEqual(vox["bandwidth_extension_khz"], 16.0, places=12)
 
-        # 2026-12-07 Global compliance statutes & NO FAKES pending status
-        r_eu_ser = audit_global_audio_compliance(
-            {"regions": ["EU"], "emotion_recognition": True, "context": "education"}
-        )
-        self.assertEqual(r_eu_ser["verdict"], "PROHIBITED")
-        r_eu_50 = audit_global_audio_compliance(
-            {"regions": ["EU"], "generates_synthetic_audio": True, "has_c2pa_metadata": True, "has_robust_watermark": False}
-        )
-        self.assertEqual(r_eu_50["verdict"], "HIGH_RISK_SINGLE_LAYER")
-        r_eu_50_none = audit_global_audio_compliance(
-            {"regions": ["EU"], "generates_synthetic_audio": True, "has_c2pa_metadata": False, "has_robust_watermark": False}
-        )
-        self.assertEqual(r_eu_50_none["verdict"], "NON_COMPLIANT")
-        r_cn = audit_global_audio_compliance(
-            {"regions": ["CN"], "generates_synthetic_audio": True, "has_explicit_notice": True, "has_gb45438_implicit_metadata": False}
-        )
-        self.assertEqual(r_cn["verdict"], "NON_COMPLIANT")
-        r_us = audit_global_audio_compliance(
-            {
-                "regions": ["US"],
-                "outbound_ai_calls": True,
-                "prior_express_consent": False,
-                "stores_voiceprint_biometrics": True,
-                "bipa_written_release": False,
-                "clones_third_party_voice": True,
-                "voice_rights_license": False,
-            }
-        )
-        self.assertEqual(r_us["verdict"], "NON_COMPLIANT")
-        self.assertEqual(r_us["n_violations"], 3)
-        self.assertEqual(r_us["no_fakes_act_status"], "PENDING_NOT_ENACTED")
-        r_ca_sb942 = audit_global_audio_compliance(
-            {
-                "regions": ["US"],
-                "generates_synthetic_audio": True,
-                "monthly_users": 2_000_000,
-                "has_free_detection_tool": False,
-                "has_latent_disclosure": True,
-            }
-        )
-        self.assertEqual(r_ca_sb942["verdict"], "NON_COMPLIANT")
-        self.assertIn("AB 853", r_ca_sb942["violations"][0]["statute"])
-        self.assertIn("2026-08-02", r_ca_sb942["violations"][0]["statute"])
+        fsq = voxcpm_fsq_quantize_ste(np.linspace(-5.0, 5.0, 200), levels=9)
+        self.assertEqual(fsq["unique_levels_used"], 9)
+        self.assertLessEqual(float(np.max(np.abs(fsq["q"]))), 4.0)
+        self.assertTrue(np.allclose(fsq["q_ste"], fsq["q"], atol=1e-15))
 
 
-class TestChapter16ExperimentsAndAudioAssets(unittest.TestCase):
-    def test_all_14_experiments_deterministic_and_fast(self):
+class TestChapter15DiscreteDiffusionAndVRPOCore(unittest.TestCase):
+    def test_absorbing_schedule_and_gate3_exact_elbo_tightness(self):
+        # Closed-form linear schedule weight w(tau) = 1 / tau
+        for tau in (0.1, 0.25, 0.5, 1.0):
+            s_lin = absorbing_mask_schedule(tau, schedule="linear")
+            self.assertAlmostEqual(s_lin["alpha"], 1.0 - tau, places=14)
+            self.assertAlmostEqual(s_lin["elbo_weight"], 1.0 / tau, places=12)
+
+        # Forward corruption empirical survival check
+        rng = np.random.default_rng(99)
+        x0 = np.zeros(10000, dtype=np.int64)
+        x_tau, masked = absorbing_forward_corrupt(x0, tau=0.30, mask_id=7, rng=rng, schedule="linear")
+        self.assertAlmostEqual(float(np.mean(masked)), 0.30, delta=0.02)
+        self.assertTrue(np.all(x_tau[masked] == 7))
+        self.assertTrue(np.all(x_tau[~masked] == 0))
+
+        # Gate-3 theorem: Bayes-optimal continuous-time ELBO == H(X1, X2) for ALL schedules!
+        p_joint = np.array([[0.40, 0.05, 0.05], [0.05, 0.25, 0.05], [0.02, 0.03, 0.10]], dtype=np.float64)
+        for sched in ("linear", "cosine", "cosine_sq"):
+            res = exact_vs_elbo_toy_mdm(p_joint, schedule=sched)
+            self.assertLess(res["bayes_elbo_gap"], 1e-11)
+            self.assertAlmostEqual(res["factorized_excess_over_h_joint"], res["expected_excess_mi"], places=11)
+            self.assertGreater(res["mutual_info_nats"], 0.1)
+
+    def test_unmasking_refinement_editing_and_block_diffusion(self):
+        tgt = (np.arange(48) // 3) % 10
+        r1 = discrete_diffusion_iterative_unmask(tgt, 10, 10, n_steps=1, strategy="confidence", seed=11)
+        r8 = discrete_diffusion_iterative_unmask(tgt, 10, 10, n_steps=8, strategy="confidence", seed=11)
+        self.assertGreater(r8["token_accuracy"], r1["token_accuracy"] + 0.25)
+
+        # Zero-shot LLaDA-TTS word-level editing preserves outside tokens strictly
+        em = llada_tts_edit_span_mask(48, 20, 26, mode="substitution", margin_sub=5)
+        self.assertEqual(int(np.sum(em)), 16)
+        r_ed = discrete_diffusion_iterative_unmask(tgt, 10, 10, n_steps=8, edit_mask=em, seed=12)
+        self.assertEqual(r_ed["outside_changes"], 0)
+        self.assertGreater(r_ed["token_accuracy"], 0.8)
+
+        # Block diffusion boundary identities: B=1,S=1 -> AR; B=L,S=S_full,P=0 -> Full
+        m_ar = block_diffusion_streaming_metrics(seq_len=32, block_size=1, steps_per_block=1, full_diff_steps=8, prompt_len=8)
+        self.assertAlmostEqual(m_ar["block_diff_total_ms"], m_ar["ar_total_ms"], places=12)
+        self.assertEqual(m_ar["block_diff_attn_pairs"], m_ar["ar_attn_pairs"])
+        m_full = block_diffusion_streaming_metrics(seq_len=32, block_size=32, steps_per_block=8, full_diff_steps=8, prompt_len=0)
+        self.assertAlmostEqual(m_full["block_diff_ttfa_ms"], m_full["full_diff_ttfa_ms"], places=12)
+        self.assertEqual(m_full["block_diff_attn_pairs"], m_full["full_diff_attn_pairs"])
+
+        m_blk = block_diffusion_streaming_metrics(seq_len=128, block_size=16, steps_per_block=4, full_diff_steps=32, prompt_len=32)
+        self.assertGreater(m_blk["ttfa_speedup_block_vs_full"], 15.0)
+
+    def test_vrpo_exact_gradients_and_antithetic_variance_reduction(self):
+        rng = np.random.default_rng(77)
+        tw = rng.standard_normal((3, 5, 4))
+        tl = rng.standard_normal((3, 5, 4))
+        rw = rng.standard_normal((3, 5, 4))
+        rl = rng.standard_normal((3, 5, 4))
+        yw = rng.integers(0, 4, size=5)
+        yl = rng.integers(0, 4, size=5)
+        taus = np.array([0.25, 0.55, 0.85], dtype=np.float64)
+        mw = np.array([[1, 0, 1, 0, 1], [1, 1, 0, 1, 0], [0, 1, 1, 1, 1]], dtype=bool)
+        ml = np.array([[0, 1, 0, 1, 1], [1, 0, 1, 1, 0], [1, 1, 1, 0, 1]], dtype=bool)
+
+        res = vrpo_elbo_dpo_loss_and_grad(tw, tl, rw, rl, yw, yl, taus, mw, ml, beta=0.2, schedule="cosine")
+        eps = 1e-6
+        for idx in [(0, 2, 1), (2, 4, 3)]:
+            tw_p, tw_m = tw.copy(), tw.copy()
+            tw_p[idx] += eps; tw_m[idx] -= eps
+            fd = (
+                vrpo_elbo_dpo_loss_and_grad(tw_p, tl, rw, rl, yw, yl, taus, mw, ml, beta=0.2, schedule="cosine")["loss"]
+                - vrpo_elbo_dpo_loss_and_grad(tw_m, tl, rw, rl, yw, yl, taus, mw, ml, beta=0.2, schedule="cosine")["loss"]
+            ) / (2.0 * eps)
+            self.assertAlmostEqual(float(res["grad_theta_w"][idx]), fd, places=8)
+        for idx in [(0, 1, 2), (1, 3, 0)]:
+            tl_p, tl_m = tl.copy(), tl.copy()
+            tl_p[idx] += eps; tl_m[idx] -= eps
+            fd = (
+                vrpo_elbo_dpo_loss_and_grad(tw, tl_p, rw, rl, yw, yl, taus, mw, ml, beta=0.2, schedule="cosine")["loss"]
+                - vrpo_elbo_dpo_loss_and_grad(tw, tl_m, rw, rl, yw, yl, taus, mw, ml, beta=0.2, schedule="cosine")["loss"]
+            ) / (2.0 * eps)
+            self.assertAlmostEqual(float(res["grad_theta_l"][idx]), fd, places=8)
+
+        vr = vrpo_variance_reduction_audit(seq_len=16, vocab_size=8, budget_n=8, beta=0.25, n_trials=200, seed=1513)
+        self.assertLess(vr["var_optimal_8x1"], vr["var_naive_1x8"] * 0.5)
+        self.assertLess(vr["var_vrpo_antithetic"], vr["var_optimal_8x1"])
+        self.assertLess(vr["antithetic_pair_corr"], -0.2)
+        self.assertLess(vr["jensen_bias_anti"], vr["jensen_bias_naive"])
+
+
+class TestChapter15ExperimentsAndAudio(unittest.TestCase):
+    def test_all_14_experiments_fast_and_valid(self):
         t0 = time.perf_counter()
-        res1 = run_all_experiments()
+        res = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        res2 = run_all_experiments()
-        self.assertEqual(set(res1.keys()), {f"E16-{i:02d}" for i in range(1, 15)})
-        self.assertEqual(res1, res2)
         self.assertLess(elapsed, 2.0)
+        self.assertEqual(len(res), 14)
+        for idx in range(1, 15):
+            self.assertIn(f"E16-{idx:02d}", res)
 
-    def test_audio_demos_manifest_and_shared_gain(self):
+        self.assertEqual(res["E16-02"]["iso_reduction_err"], 0.0)
+        self.assertGreater(res["E16-03"]["no_sigma_final_rms"], res["E16-03"]["opt_sigma_final_rms"] * 50.0)
+        self.assertEqual(res["E16-04"]["compression_ratio"], 3200)
+        self.assertLess(res["E16-05"]["lsd_1step_err"], 1e-14)
+        self.assertLess(res["E16-05"]["lagrangian_pde_err"], 1e-8)
+        self.assertEqual(res["E16-07"]["asymmetry_ratio"], 3.0)
+        accs = res["E16-09"]["confidence_acc_by_steps"]
+        self.assertLess(accs[1], accs[2])
+        self.assertLess(accs[2], accs[8])
+        self.assertGreater(res["E16-10"]["tail_unmask_step_gamma0p5"], res["E16-10"]["tail_unmask_step_no_penalty"])
+        self.assertEqual(res["E16-10"]["edit_outside_changes"], 0)
+        self.assertEqual(res["E16-11"]["b1_matches_ar_total_err"], 0.0)
+        self.assertEqual(res["E16-11"]["bl_matches_full_ttfa_err"], 0.0)
+        self.assertLess(res["E16-12"]["max_grad_fd_err"], 1e-8)
+        self.assertGreater(res["E16-13"]["var_reduction_anti_vs_naive"], 3.0)
+        self.assertLess(res["E16-14"]["linear_bayes_elbo_gap"], 1e-12)
+        self.assertLess(res["E16-14"]["cosine_bayes_elbo_gap"], 1e-12)
+
+    def test_ch15_audio_manifest_and_physical_disk_properties(self):
         check_audio(AUDIO_DIR)
         manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
-        self.assertEqual(len(manifest["files"]), 8)
-        gains = {item["export_gain"] for item in manifest["files"]}
-        self.assertEqual(len(gains), 1)  # Unified shared export gain across all 8 demos
-        for fname in EXPECTED_WAVS:
-            wav_path = AUDIO_DIR / fname
-            self.assertTrue(wav_path.is_file())
-            with wave.open(str(wav_path), "rb") as wf:
-                self.assertEqual(wf.getnchannels(), 1)
-                self.assertEqual(wf.getsampwidth(), 2)
-                self.assertEqual(wf.getframerate(), SAMPLE_RATE)
+        by_name = {item["filename"]: item for item in manifest["files"]}
+        self.assertEqual(set(by_name.keys()), set(EXPECTED_WAVS))
+
+        # Single shared export gain across all 6 files (no per-file peak normalization!)
+        gains = {by_name[name]["export_gain"] for name in EXPECTED_WAVS}
+        self.assertEqual(len(gains), 1)
+
+        # Read quantized PCM WAVs directly from disk & independently audit log-Mel distortions
+        wav_ref = _read_wav_float(AUDIO_DIR / "ch16_ref_clean_phrase.wav")
+        wav_buzz = _read_wav_float(AUDIO_DIR / "ch16_discrete_low_bitrate_buzz.wav")
+        wav_drift = _read_wav_float(AUDIO_DIR / "ch16_cont_ar_drift_no_sigma.wav")
+        wav_sigma = _read_wav_float(AUDIO_DIR / "ch16_cont_ar_sigma_vae_stable.wav")
+        wav_d2 = _read_wav_float(AUDIO_DIR / "ch16_discrete_diff_2step.wav")
+        wav_d8 = _read_wav_float(AUDIO_DIR / "ch16_discrete_diff_8step.wav")
+
+        def mel_rmse(a: np.ndarray, b: np.ndarray) -> float:
+            ma = log_mel_spectrogram(a, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
+            mb = log_mel_spectrogram(b, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
+            return float(np.sqrt(np.mean((ma - mb) ** 2)))
+
+        half = wav_ref.size // 2
+        # Exposure-bias drift compounds from early half to late half; sigma-VAE prevents late collapse
+        self.assertGreater(mel_rmse(wav_ref[half:], wav_drift[half:]), mel_rmse(wav_ref[:half], wav_drift[:half]) * 1.5)
+        self.assertGreater(mel_rmse(wav_ref[half:], wav_drift[half:]), mel_rmse(wav_ref[half:], wav_sigma[half:]) * 5.0)
+        # Coarse low-bitrate discrete VQ buzz is far worse than stabilized continuous latent trajectory
+        self.assertGreater(mel_rmse(wav_ref, wav_buzz), mel_rmse(wav_ref, wav_sigma) * 4.0)
+        # 8-step discrete diffusion refinement strictly beats 2-step unmasking
+        self.assertLess(mel_rmse(wav_ref, wav_d8), mel_rmse(wav_ref, wav_d2) * 0.75)
 
 
 if __name__ == "__main__":

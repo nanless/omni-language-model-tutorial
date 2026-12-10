@@ -10,9 +10,9 @@ Turning waveforms into production-ready text demands far more than acoustic mode
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with 1D CTC from Chapter 0 (`§0.4.1`) and Chapters 1–4. On a first pass, read the core track and skip subsections marked `[★★ Advanced]`. All pure-NumPy, zero-GPU kernels live in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), with 18 runnable exercises in [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py).
 
-> **Minimal Operational Metric Box #2 (Quick Lookup; Full Tables & Pitfalls in Chapter 13)**
+> **Minimal Operational Metric Box #2 (Quick Lookup; Full Tables & Pitfalls in Chapter 14)**
 >
-> - **Word / Character Error Rate (used immediately in §§5.1–5.2)**: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (`→ Chapter 13`).
+> - **Word / Character Error Rate (used immediately in §§5.1–5.2)**: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (`→ Chapter 14`).
 > - **Translation Quality & Simultaneous Lag (expanded in §5.3)**: $\mathrm{BLEU}\ (\uparrow)$ / $\mathrm{ASR\text{-}BLEU}\ (\uparrow)$ measure $n$-gram overlap; $\mathrm{AL}/\mathrm{LAAL}\ (\downarrow)$ measure lagging relative to a constant-rate oracle, with `LAAL` closing the negative-lagging loophole.
 > - **Multi-Talker Diarization & Transcription (expanded in §5.4)**: $\mathrm{DER} = (D_{\mathrm{miss}} + D_{\mathrm{fa}} + D_{\mathrm{conf}})/D_{\mathrm{ref}}\ (\downarrow)$ splits missed speech, false alarm, and speaker confusion durations; $\mathrm{cpWER}\ (\downarrow)$ minimizes edit distance over speaker permutations, while time-constrained $\mathrm{tcpWER}\ (\downarrow)$ adds a temporal collar $\Delta$ to block cross-time coincidences.
 
@@ -28,14 +28,16 @@ A clear way to separate these four families is along two axes: strict temporal m
 
 <a name="sec-5-1-1"></a>
 
-### 5.1.1 CTC Greedy Mismatch and Prefix Beam Search (Building on Chapter 0)
+### 5.1.1 CTC Blank Collapsing, Greedy Mismatch, and Prefix Beam Search
 
-Before writing equations, revisit the golden rule of the CTC collapse operator $\mathcal{B}$ on the 5-frame word `"book"` (illustrated in **Figure 144** of [Chapter 0 §0.4.1](00_math-foundations.md#sec-0-4-1)): blank $\varnothing$ (drawn as `"_"` in Figure 144) is not ordinary silence, but a separator distinguishing held vowels from genuine doubled letters.
+Before writing alignment equations, inspect Figure 144 on the 5-frame word `"book"` to lock in the golden rule of the **Connectionist Temporal Classification (CTC)** collapse operator $\mathcal{B}$: blank $\varnothing$ (drawn as `"_"` in Figure 144) is not ordinary silence, but a mandatory separator distinguishing a held vowel from genuine doubled letters.
 
-- **Correct collapse order (merge adjacent repeats $\to$ drop blank $\varnothing$)**: the 5-frame path `["b","o","∅","o","k"]` has no adjacent duplicates, so dropping `∅` cleanly yields **`"book"`**. Without a blank separator, `["b","o","o","k"]` merges the two adjacent `"o"`s and collapses to **`"bok"`**.
-- **Fatal order trap (drop blank $\to$ merge repeats)**: removing `∅` first makes the two `"o"`s collide and merge, corrupting `["b","o","∅","o","k"]` into `"bok"`.
+![Figure 144: CTC blank-collapsing rule and 5-frame trellis path tracing ("book" vs. "bok")](../figures_en/fig144_concept_ctc_trellis_collapse.png)
 
-Recall the core conditional-independence assumption from Chapter 0 (`§0.4.1`): given encoder states $\mathbf{H} = \mathrm{Enc}(\mathbf{X})$, CTC treats frame emissions as conditionally independent and sums over all alignments collapsing to $\mathbf{y}$:
+- **Correct collapse order (merge adjacent repeats $\to$ drop blank $\varnothing$)**: the green path `["b","o","∅","o","k"]` in Figure 144 has no adjacent duplicates, so dropping `∅` cleanly yields **`"book"`**; without a separating blank, `["b","o","o","k"]` merges adjacent `"o"`s into **`"bok"`**.
+- **Fatal order trap (drop blank $\to$ merge repeats)**: deleting `∅` first makes the two `"o"`s collide and collapse into `"bok"`, destroying every doubled letter or repeated syllable.
+
+Given $T$ encoder states $\mathbf{H} = \mathrm{Enc}(\mathbf{X})$, CTC assumes conditionally independent frame emissions and uses forward–backward dynamic programming over the blank-interleaved sequence $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$ (length $2U+1$) to sum all valid paths collapsing to $\mathbf{y}$ in $O(T\cdot U)$ time:
 
 $$P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{h}_t) \tag{5-1}$$
 
@@ -224,7 +226,7 @@ Beyond 30-second windows, however, AED and LLM-ASR still face boundary word slic
 
 ### 5.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split & Anchors)
 
-Start with one core engineering principle: **no single ASR model dominates every operating point**. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: **Legacy 8-Set** (including LibriSpeech, matching Figure 27 and `E05-05`) and **2026 9-Set (`v1.18.0`)**—which retires LibriSpeech and adds noisy far-field **URGENT24** plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., `Qwen3-ASR-1.7B` moves from `5.59%` to `6.15%`). Full multi-suite tables live in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 13 §13.4](13_evaluation-benchmarks-selection.md#sec-13-4).
+Start with one core engineering principle: **no single ASR model dominates every operating point**. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: **Legacy 8-Set** (including LibriSpeech, matching Figure 27 and `E05-05`) and **2026 9-Set (`v1.18.0`)**—which retires LibriSpeech and adds noisy far-field **URGENT24** plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., `Qwen3-ASR-1.7B` moves from `5.59%` to `6.15%`). Full multi-suite tables live in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
 
 Following a strict one-headline-metric rule (matched-protocol WER + primary $\mathrm{RTFx}$ + commercial license), the table below distills Pareto anchors across all four paradigms:
 
@@ -244,8 +246,8 @@ Rather than memorizing dozens of checkpoints, beginners can organize the broader
 
 - **Chinese & Eastern dialect specialists**: **FireRedASR2S** (`arXiv:2603.10420`, Apache-2.0, full stack with `FireRedVAD/LID/Punc`) achieves `2.89%` average CER across four Mandarin suites; **SenseVoice / Fun-ASR** (`2407.04051` / `2509.12508`, LFR `16.67 Hz` with joint emotion and event tags), **Dolphin** (`2503.20212`, 40 Eastern languages), and **GLM-ASR-Nano-2512** (low-volume whispered speech) round out the tier.
 - **Massively multilingual coverage**: **Meta Omnilingual ASR** (`arXiv:2511.09690`, Apache-2.0) scales wav2vec 2.0 pretraining to 7B parameters across **1,600+ languages** with in-context few-shot onboarding.
-- **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, MIT, RoPE variable-length + ergodic streaming), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings; see Chapter 15).
-- **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 18) and **Google Chirp 3** (multilingual transcription and diarization).
+- **Edge low-latency & hour-scale meetings**: **Moonshine v1/v2** (`2410.15608` / `2602.12241`, MIT, RoPE variable-length + ergodic streaming), **X-ASR Zipformer** (CPU `sherpa-onnx` dynamic `160–1920 ms` chunks), **Voxtral / Voxtral Realtime** (`2507.13264` / `2602.11298`, Apache-2.0, 40-min context and sub-second streaming), and **VibeVoice-ASR** (`2601.18184`, MIT, 7.5 Hz single-pass hour-scale meetings; see Chapter 16).
+- **Commercial cloud anchors**: **ElevenLabs Scribe v3** (90+ languages, including clinical `Live Medical`; see Chapter 19) and **Google Chirp 3** (multilingual transcription and diarization).
 
 ![Figure 27: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier](../figures_en/fig27_ch05_open_asr_frontier.png)
 
@@ -329,7 +331,7 @@ Experiment `E05-07` exposes the double-edged weight trade-off on a 3-frame toy c
 - **Moderate bias $\beta_{\mathrm{hw}}=0.5$**: rescues hotword `"par"` (tokens `[1, 2, 3]`) under ambiguous acoustics while preserving zero false triggers on clearly spoken non-hotword `"bar"` (tokens `[4, 2, 3]`).
 - **Excessive bias $\beta_{\mathrm{hw}}=2.0$**: the cumulative $3 \times 2.0 = 6.0$ bonus overwhelms the acoustic log-likelihood gap $\ln(0.89/0.04) \approx 3.10$, overwriting a clear `"bar"` with false positive `"par"`.
 
-3. **Large-catalog cross-modal retrieval + RL calibration**: For enterprise lexicons exceeding ten thousand entries, **Hotword Retrieval + GRPO** (Kong et al., `arXiv:2512.21828`) first retrieves Top-$K$ audio-relevant candidates via a cross-modal retriever (GLCLAP) before prompting, then uses RL to reward true hits and penalize false alarms (GRPO details live in Chapter 11 and Appendix C `§21.1`). A complementary approach uses an auxiliary **CTC acoustic spotting head** (`arXiv:2605.18222`, Fun-ASR) to filter acoustically supported hotwords at frame level before invoking the LLM.
+3. **Large-catalog cross-modal retrieval + RL calibration**: For enterprise lexicons exceeding ten thousand entries, **Hotword Retrieval + GRPO** (Kong et al., `arXiv:2512.21828`) first retrieves Top-$K$ audio-relevant candidates via a cross-modal retriever (GLCLAP) before prompting, then uses RL to reward true hits and penalize false alarms (GRPO details live in Chapter 10 and Appendix C `§22.1`). A complementary approach uses an auxiliary **CTC acoustic spotting head** (`arXiv:2605.18222`, Fun-ASR) to filter acoustically supported hotwords at frame level before invoking the LLM.
 
 <a name="sec-5-2-3"></a>
 
@@ -414,11 +416,37 @@ In `E05-09`, running the $W=4, m_{\mathrm{vote}}=2$ stabilizer on an 11-step jit
 
 ---
 
+<a name="sec-5-2-5"></a>
+
+### 5.2.5 Intra-Sentential Code-Switching, BPE Fertility, and Mixed-Error Alignment
+
+In bilingual Mandarin–English conversation and global multilingual deployment, ASR and post-ASR pipelines face two coupled failure modes: **BPE token fertility imbalance** and **monolingual LM prior hijacking**. Let language $L$ average $\Phi_L$ subwords per content word at natural speaking rate $r_w$ (words/s) under audio token frame rate $f_r$ ($\mathrm{Hz}$), and let a clause of $N_{\mathrm{tot}}$ tokens ($u_{\mathrm{ind}}$ language-neutral digits/punctuation, $w_l$ words in language $l$) be scored by its **audio-to-text token ratio** $\rho_{\mathrm{a/t}}(L)$ and **Code-Mixing Index (CMI)**:
+
+$$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \times \left(1 - \frac{\max_{l} w_l}{N_{\mathrm{tot}} - u_{\mathrm{ind}}}\right) \tag{5-16}$$
+
+At $f_r = 12.5\ \mathrm{Hz}$ and $r_w = 3.0\ \mathrm{words/s}$ (Exercise `E05-19`), English ($\Phi = 1.25$) gives $\rho_{\mathrm{a/t}} = 3.3333$; an 8-word ZH–EN clause with 5 Mandarin and 3 English words ($\mathrm{CMI} = 37.5\%$, $\Phi = 1.95$) drops to $2.1368$; and diacritic-heavy Yorùbá ($\Phi = 3.80$, $3.04\times$ English fertility) plunges to $1.0965$, breaking fixed English interleaving schedules.
+
+During autoregressive decoding, when a speaker embeds the English word `sync` ($\ln P_{\mathrm{ac}} = -1.20$ vs. Mandarin homophone $-2.60$), locking a sentence-wide monolingual Mandarin LID prior ($\ln P_{\mathrm{LM}} = -5.40$ for English vs. $-1.40$ for Mandarin at $\gamma = 0.65$) flips the total score ($-4.71 < -3.51$) and overwrites clean English with a nonsensical homophone. **Language Alignment Loss (LAL)** attaches a lightweight frame-level language head $\hat{l}_{t(u)}$ to relax monolingual priors at switch boundaries, paired at evaluation time with character-plus-word **Mixed Error Rate (MER)** and **Semantics-Aware Error Rate (SAER, `arXiv:2506.00087`)**:
+
+$$s_{\mathrm{LAL}}(y_u) = \ln P_{\mathrm{ac}}(y_u \mid \mathbf{X}) + \gamma \ln P_{\mathrm{LM}}\!\bigl(y_u \mid \mathbf{y}_{<u},\ \hat{l}_{t(u)}\bigr), \qquad \mathrm{MER} = \frac{S_{\mathrm{zh+en}} + D_{\mathrm{zh+en}} + I_{\mathrm{zh+en}}}{N_{\mathrm{char,zh}} + N_{\mathrm{word,en}}} \tag{5-17}$$
+
+![Figure 80b: 12.5 Hz audio-to-BPE token length ratios across three languages and LAL code-switching acoustic alignment margin flip](../figures_en/fig80b_ch18_codeswitch_bpe_lal.png)
+
+In Figure 80b, panel `(a)` shows Yorùbá's $3.04\times$ BPE fragmentation compressing the audio-to-text ratio threefold and tripling text decode steps, while panel `(b)` shows frame-level LAL flipping the English-over-homophone margin from $-1.20$ (pink error zone) to **$+1.595$** ($+2.795$ net gain) without altering the static BPE vocabulary. Key 2023–2026 multilingual, dialect, and code-switching anchors are summarized below:
+
+| Model or Benchmark Suite | Source & Year | Language & CS Coverage | Core Mechanism & Engineering Role |
+|---|---|---|---|
+| **Meta MMS / Omnilingual ASR** | `2305.13516` / `2511.09690` | **1,100+ → 1,600+ languages** | SSL backbone + lightweight adapters; `omniASR` scales open-weight ASR past 1,600 languages |
+| **SenseVoice / Qwen3-ASR** | `2407.04051` / `2601.21337` | 50+ languages & major Chinese dialects | Non-autoregressive joint ASR+SER+AED; Qwen3-ASR covers Cantonese, Sichuanese, Wu & Min |
+| **ASCEND / CS-Dialogue / SwitchLingua** | `2112.06223` / `2502.18913` / `2506.00087` | Spontaneous ZH–EN & 12-lang CS | 104 h bilingual dialogue & `SAER` semantic scoring avoiding false penalties on valid switches |
+| **FLEURS / AfriSpeech / IndicVoices / MERaLiON** | `2205.12446` / `2511.14255` / `2409.05356` / `2412.09818` | Pan-African, South & Southeast Asian | Breaks Western monolingual evaluation bias across accented clinical and Singlish CS speech |
+
+
 <a name="sec-5-3"></a>
 
 ## 5.3 Speech Translation, Simultaneous Interpretation & Isochronic Dubbing: SeamlessM4T, AlignAtt, Hibiki & Seed-LiveInterpret 2.0
 
-Cross-lingual real-time communication translates source speech into target text (**S2TT**) or directly synthesizes target speech (**S2ST**) while the speaker is still mid-sentence (**simultaneous interpretation**). This section develops simultaneous read/write policies, flagship S2ST systems, isochronic dubbing, and cross-lingual timbre fidelity, bridging directly to Chapter 18 §18.1 on tonal collapse and code-switching.
+Cross-lingual real-time communication translates source speech into target text (**S2TT**) or directly synthesizes target speech (**S2ST**) while the speaker is still mid-sentence (**simultaneous interpretation**). This section develops simultaneous read/write policies, flagship S2ST systems, isochronic dubbing, and cross-lingual timbre fidelity, bridging directly to Chapter 19 §19.1 on tonal collapse and code-switching.
 
 <a name="sec-5-3-1"></a>
 
@@ -467,14 +495,14 @@ Next verify the `AL` loophole by hand (`E05-13`). Let source duration be $|\math
 
 **Wait-$k$ / STACL** (Ma et al., `arXiv:1810.08398`), extended to multi-$k$ streaming (`arXiv:2005.08595`) and speech-token alignment (`arXiv:2310.14853`), encodes the causal read-write schedule directly into conditional probabilities:
 
-$$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{<t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-16}$$
+$$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{<t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-18}$$
 
 For any simultaneous policy, let $d(t)$ be the cumulative source audio duration (or chunks) read when emitting target token $t$, and define the cutoff step $t_{\mathrm{cut}}(|\mathbf{X}|) = \min\{t \in \{1,\dots,|\mathbf{y}|\} : d(t) \ge |\mathbf{X}|\}$ (or $|\mathbf{y}|$ if never reached). **Length-Adaptive Average Lagging (LAAL)** (Papi et al., `arXiv:2206.05807`) compares $d(t)$ against the ideal zero-lag diagonal $(t-1)/\gamma^*$ anchored to the larger of hypothesis and reference lengths:
 
 $$\begin{aligned}
 \gamma^* &= \frac{\max\!\left(|\mathbf{y}|,\, |\mathbf{y}^*|\right)}{|\mathbf{X}|}, \\
 \mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
-\end{aligned} \tag{5-17}$$
+\end{aligned} \tag{5-19}$$
 
 **Degenerate-limit check**: When hypothesis and reference lengths match ($|\mathbf{y}| = |\mathbf{y}^*|$), $\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$ and all three metrics coincide.
 
@@ -502,7 +530,7 @@ Expected alignment weights $\alpha_{i,j}$ obey a monotonic Markov recursion. Her
 $$\begin{aligned}
 q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j-1} + \alpha_{i-1, j} \quad (j \ge 2), \\
 \alpha_{i,j} &= p_{i,j}\, q_{i,j}, \qquad \sum_{j=1}^{|\mathbf{X}|} \alpha_{i,j} \le 1.
-\end{aligned} \tag{5-18}$$
+\end{aligned} \tag{5-20}$$
 
 Tracing Row 1 of `E05-14` ($p_{1,:}=[0,\, 0.8,\, 0.5,\, 0.9]$) left to right verifies zero-entry stability: $q_{1,1}=1 \Rightarrow \alpha_{1,1}=0$ (skipped cleanly without dividing by zero), $q_{1,2}=(1-0)\cdot 1=1 \Rightarrow \alpha_{1,2}=0.8$, the remaining $0.2$ slides to $\alpha_{1,3}=0.1$, and $0.1$ slides to $\alpha_{1,4}=0.09$ (row sum $0.99$). **EMMA (Efficient Monotonic Multihead Attention)** (Ma et al., `arXiv:2312.04515`) supplies an unbiased, low-variance estimator that smoothly fine-tunes offline models into Meta SeamlessStreaming.
 
@@ -518,7 +546,7 @@ Tracing Row 1 of `E05-14` ($p_{1,:}=[0,\, 0.8,\, 0.5,\, 0.9]$) left to right ver
 **Three-Step Guide to Figure 29**:
 
 1. **Inspect panel `(a)` for the `AL` length loophole**: The x-axis sweeps fixed Wait-$k$ lookahead (`0.32 s` per chunk), and the y-axis plots mean lag (seconds). When output is truncated ($|Y|=0.7|X|$), dashed red `AL_hyp` plunges below `0 s` at $k=1,2$ (`AL loophole: Short hyp < 0 s!`), whereas verbose output ($|Y|=1.3|X|$, dotted gold) inflates lag systematically.
-2. **Verify how green-diamond `LAAL` closes the exploit**: Replacing the reference slope with $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ (Eq. (5-17)) snaps the short-hypothesis `LAAL` curve straight onto the equal-length `AL = LAAL` line (blue circles), eliminating negative-lag gaming.
+2. **Verify how green-diamond `LAAL` closes the exploit**: Replacing the reference slope with $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ (Eq. (5-19)) snaps the short-hypothesis `LAAL` curve straight onto the equal-length `AL = LAAL` line (blue circles), eliminating negative-lag gaming.
 3. **Read panel `(b)` quality–latency Pareto frontier**: Notice **`↖ Upper-left (low delay + high quality)`**. At equal `≈ 1.5 s` LAAL lag, adaptive monotonic attention (`EMMA / SeamlessStreaming`, solid green) decisively outperforms fixed Wait-$k$ (dashed amber) in BLEU and approaches the dotted offline full-sentence ceiling much faster.
 
 <a name="sec-5-3-4"></a>
@@ -535,7 +563,7 @@ Alongside encoder–decoder transducers, **Chain-of-Thought Speech Translation (
 | **Canary-1B-v2** | NVIDIA, `arXiv:2509.14128` | 25 European languages ASR + AST | 1B FastConformer + Transformer trained on 1M-hour **Granary** (`2505.13404`); **CC-BY-4.0** commercial-OK |
 | **StreamSpeech** | ICT CAS, `arXiv:2406.03049` | Streaming ASR + simultaneous S2TT & S2ST | Multi-task two-stage joint learning of translation content and read/write policies, synchronously emitting source text, target text, and target units |
 | **Kyutai Hibiki** | Kyutai, `arXiv:2502.03382` | Real-time voice-preserving S2ST | **Delayed Streams Modeling (DSM)**: a single Transformer steps source audio, target-text CoT, and target audio at $80\ \mathrm{ms}$ Mimi frames on edge hardware |
-| **Hibiki-Zero** | Kyutai, `arXiv:2602.11072` | Alignment-free real-time S2ST | **Eliminates brittle word-level forced alignment**: trains on utterance-level offline S2ST, then uses GRPO RL so optimal quality–lag–timbre policies emerge (RL in Ch. 11) |
+| **Hibiki-Zero** | Kyutai, `arXiv:2602.11072` | Alignment-free real-time S2ST | **Eliminates brittle word-level forced alignment**: trains on utterance-level offline S2ST, then uses GRPO RL so optimal quality–lag–timbre policies emerge (RL in Ch. 10) |
 | **Seed-LiveInterpret 2.0** | ByteDance, `arXiv:2507.17527` | ZH↔EN full-duplex voice-cloned SI | End-to-end full-duplex MLLM with **two-stage process + outcome RL** (chunk-latency process rewards + global translation rewards); cuts lag ~70% from ~10 s cascades to **~3 s** (RealSI FLAL ~2.37 s) at >70–74% human-validated accuracy |
 
 One naming distinction warrants care: **SimPOTrans** (Tan et al., `arXiv:2610.35042`) adapts offline models to simultaneous speech translation through a **two-stage RL policy-optimization framework** (`Sim` = Simultaneous, `PO` = Policy Optimization); it is distinct from the text preference method SimPO.
@@ -552,17 +580,13 @@ $$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delt
 
 Take English-to-German dubbing as a concrete case: `"No smoking"` takes just 3 syllables ($D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$), whereas literal German `"Rauchen verboten"` expands to 5 syllables ($D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$), blowing the ratio up to $\rho_{\mathrm{iso}}=1.71$.
 
-Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on **verbosity control tokens** so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 6 `§6.1.2` and lip-sync pipelines in Chapter 17), keeping residual tempo warping natural without pitch distortion.
+Hitting the $\pm 10\%$ window coordinates three stages. First, translation models condition on **verbosity control tokens** so expansive languages pick tighter phrasing. Second, pause projection aligns phrasing to internal visual pauses exceeding $300\ \mathrm{ms}$. Third, synthesis invokes explicit duration-controlled TTS (such as IndexTTS 2 in Chapter 6 `§6.1.2` and lip-sync pipelines in Chapter 18), keeping residual tempo warping natural without pitch distortion.
 
 **2. Cross-Lingual Zero-Shot Cloning and Accent Leakage**. Conditioning an English S2ST or TTS model on a Mandarin reference clip creates an inherent tug-of-war. Strong acoustic prompt conditioning leaks source-language syllable timing and lexical-tone pitch contours into English (**accent leakage**). Conversely, suppressing source prosody too aggressively erodes vocal-tract resonance cues, causing **cross-lingual timbre drift** where the output sounds like a different speaker.
 
 Production S2ST and dubbing pipelines resolve this tension through **content–prosody–timbre factorization** (Meta `PRETSSEL` alongside Chapter 6 `§6.4.1` `FACodec` and `Vevo`, `arXiv:2502.07243`). Stripping language-bound prosodic contours in latent space and injecting only language-agnostic speaker timbre into a native target-language prosody decoder—reinforced by cross-lingual speaker contrastive losses—preserves both authentic target accent and recognizable speaker identity.
 
-> **[Track B Mandatory Core Bridge] Tonal $f_0$ Collapse & Code-Switching → [Chapter 18 §18.1](18_multilingual-clinical-bioacoustics.md#sec-18-1)**
->
-> Tonal languages—including Mandarin, Cantonese, Vietnamese, Thai, and Yoruba—encode lexical meaning directly inside millisecond-scale $f_0$ pitch contours rather than prosody alone. Aggressive ASR downsampling adapters, ultra-low-bitrate codecs, and cross-lingual S2ST models routinely trigger **tonal collapse**, while **intrasentential code-switching** compounds errors via monolingual priors and imbalanced subword tokenization.
->
-> To preserve stable asset anchors across the book, exact tonal distortion derivations, code-switching boundary audits, and zero-GPU listening labs `E18-01`–`E18-04` remain anchored in [Chapter 18 §18.1](18_multilingual-clinical-bioacoustics.md#sec-18-1), now **promoted into Track B mandatory core reading**. Readers on the multilingual production track should jump there directly after finishing this section.
+> **Tonal & Code-Switching Core Closure**: Low-bitrate lexical-tone $f_0$ collapse is resolved in [Chapter 3 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4), while intra-sentential code-switching BPE fertility and frame-level LAL alignment are derived in [§5.2.5](#sec-5-2-5) above (Exercises `E03-19..20` and `E05-19..20`).
 
 ---
 
@@ -586,7 +610,7 @@ Why does ordinary Softmax fail open-set speaker verification? Standard cross-ent
 
 To enforce this margin, **Additive Angular Margin Softmax (AAM-Softmax / ArcFace)** (Deng et al., `arXiv:1801.07698`) $L_2$-normalizes embeddings $\mathbf{e}_i$ and class weights $\mathbf{w}_j$ onto the unit hypersphere; defining $\theta_{i,j} = \arccos(\hat{\mathbf{w}}_j^\top \hat{\mathbf{e}}_i)$, the loss adds an explicit angular penalty $m > 0$ (radians) to the true class $y_i$ with radius scale $s > 0$:
 
-$$\mathcal{L}_{\mathrm{AAM}} = -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right)}{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right) + \sum_{j \ne y_i} \exp\!\left(s\cos\theta_{i, j}\right)} \tag{5-19}$$
+$$\mathcal{L}_{\mathrm{AAM}} = -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right)}{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right) + \sum_{j \ne y_i} \exp\!\left(s\cos\theta_{i, j}\right)} \tag{5-21}$$
 
 **Geometric intuition and degenerate-limit check**: Because $\cos(\cdot)$ decreases strictly on $[0, \pi]$, $\theta_{i,y_i} + m \le \pi$ guarantees $\cos(\theta_{i,y_i} + m) < \cos\theta_{i,y_i}$. On the unit hypersphere, every sample must sit at least $m$ radians closer to its true speaker prototype than to any impostor, compacting intra-speaker clusters; setting $m = 0$ recovers scaled cosine Softmax exactly.
 
@@ -594,7 +618,7 @@ In `E05-15`, placing the true prototype at $0^\circ$, sample at $35^\circ$, and 
 
 Offline verification is governed by **Equal Error Rate (EER)** and **Minimum Detection Cost Function (minDCF)**. For decision threshold $\theta$, let $\mathcal{P}_{\mathrm{fa}}(\theta)$ be the false-acceptance rate on impostors (score $\ge \theta$) and $\mathcal{P}_{\mathrm{fr}}(\theta)$ the false-rejection rate on genuine trials (score $< \theta$):
 
-$$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}(\theta^*), \qquad \mathrm{minDCF} = \min_{\theta}\Big[ C_{\mathrm{miss}}\, P_{\mathrm{tgt}}\, \mathcal{P}_{\mathrm{fr}}(\theta) + C_{\mathrm{fa}}\,(1 - P_{\mathrm{tgt}})\,\mathcal{P}_{\mathrm{fa}}(\theta) \Big] \tag{5-20}$$
+$$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}(\theta^*), \qquad \mathrm{minDCF} = \min_{\theta}\Big[ C_{\mathrm{miss}}\, P_{\mathrm{tgt}}\, \mathcal{P}_{\mathrm{fr}}(\theta) + C_{\mathrm{fa}}\,(1 - P_{\mathrm{tgt}})\,\mathcal{P}_{\mathrm{fa}}(\theta) \Big] \tag{5-22}$$
 
 In high-security banking voice authentication, the genuine prior $P_{\mathrm{tgt}}$ is often set to $0.01$, and accepting an impostor ($C_{\mathrm{fa}}$) is far costlier than prompting a retry ($C_{\mathrm{miss}}$). Consequently, `minDCF` characterizes low-false-alarm operating points far more faithfully than `EER`.
 
@@ -606,7 +630,7 @@ Speaker diarization answers "who spoke when." Before tracing four architectural 
 
 1. **Generation 1: End-to-End Neural Diarization & PIT (EEND / SA-EEND, `1909.05952`, `1909.06247`)**: Models diarization as $T \times S$ framewise binary classification, handling overlaps natively and adding attractors (EDA) for variable speaker counts. Because tracks A and B have no canonical order—swapping outputs is equally valid—fixed-order cross-entropy feeds destructive gradients to an accurate model. **Permutation-Invariant Training (PIT)** minimizes loss over all $S!$ permutations $\pi \in \mathfrak{S}_S$ (just 2 pairings for $S=2$):
 
-$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-21}$$
+$$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$
 
 In `E05-16`, swapping two accurate channels inflates fixed-order BCE to **$1.915142$**, whereas PIT locks onto permutation `[1, 0]` and restores **$0.083382$**. Pure EEND still struggles with $O(S!)$ scaling and cross-window speaker ID swaps on long meetings.
 
@@ -624,7 +648,7 @@ Roughly $10\%\text{–}20\%$ of meeting and telephone conversation time involves
 
 On our 4-second meeting clip, dual-track crosstalk flattens cleanly into `A: Meeting tomorrow at 10 AM... <sc> B: Yeah, bring the budget <sc> A: Sure, no problem <eos>`, written generally as:
 
-$$\mathbf{y}_{\mathrm{SOT}} = \Big( y_1^{(1)}, \dots, y_{L_1}^{(1)},\; \langle\mathrm{sc}\rangle,\; y_1^{(2)}, \dots, y_{L_2}^{(2)},\; \langle\mathrm{sc}\rangle, \dots,\; y_{L_M}^{(M)},\; \langle\mathrm{eos}\rangle \Big) \tag{5-22}$$
+$$\mathbf{y}_{\mathrm{SOT}} = \Big( y_1^{(1)}, \dots, y_{L_1}^{(1)},\; \langle\mathrm{sc}\rangle,\; y_1^{(2)}, \dots, y_{L_2}^{(2)},\; \langle\mathrm{sc}\rangle, \dots,\; y_{L_M}^{(M)},\; \langle\mathrm{eos}\rangle \Big) \tag{5-24}$$
 
 Trained with standard cross-entropy, the decoder attends directly to Speaker 1's transcript while transcribing overlapped Speaker 2. This paradigm integrates naturally with speech LLMs: **LLM-SOT** (`arXiv:2408.17431`) leverages LLM dialogue coherence on AMI and LibriMix; **SA-SOT** (`arXiv:2403.02010`) adds token-level speaker similarity matrices for rapid turn exchanges; **SOP** (`arXiv:2509.04488`) extracts serialized prompts for dense 3+ talker overlaps; and role-labeled SOT (`arXiv:2506.10349`) upgrades anonymous $\langle\mathrm{sc}\rangle$ to explicit tags like `[Doctor]` and `[Patient]`.
 
@@ -645,7 +669,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 \mathbb{I}[w_i \ne \hat{w}_j], & |t_i - \hat{t}_j| \le \Delta, \\
 \infty, & |t_i - \hat{t}_j| > \Delta.
 \end{cases}
-\end{aligned} \tag{5-23}$$
+\end{aligned} \tag{5-25}$$
 
 1. **Unbreakable overlap DER floor for single-speaker clustering (`E05-17`)**: In a $100$-frame meeting where Speaker A talks for the first $60$ frames and Speaker B for the last $60$ frames, $20$ central frames overlap (total reference speech $120$ frames). Even with zero confusion outside overlap, assigning at most one speaker per frame misses all $20$ overlap frames, locking in an unavoidable $\mathrm{DER} = 20 / 120 = \mathbf{16.67\%}$ floor; overlap-capable Powerset EEND reaches `0.0%` DER even under permuted tracks.
 2. **Cross-time coincidence loophole in `cpWER`, fixed by `tcpWER` (`E05-18`)**: Because `cpWER` concatenates all words of a speaker across an entire meeting without timestamps, missing `"yes"` at $1.0\ \mathrm{s}$ while hallucinating `"yes"` at $24.5\ \mathrm{s}$ accidentally matches both words for a deceptive **`0.0%`** error rate. **Time-constrained `tcpWER`** imposes a temporal collar $\Delta$ (commonly $5.0\ \mathrm{s}$) forbidding matches beyond $\Delta$, immediately exposing the true **`50.0%`** error on the exact same transcript.
@@ -664,7 +688,7 @@ Three deterministic listening clips (shared export gain `1.1333`; lower playback
 
 <a name="sec-5-5"></a>
 
-## 5.5 Failure Boundaries and 18 Exercises (E05-01 to E05-18)
+## 5.5 Failure Boundaries and 20 Exercises (E05-01 to E05-20)
 
 <a name="sec-5-5-1"></a>
 
@@ -684,7 +708,7 @@ The table below distills falsifiable one-sentence failure boundaries and enginee
 
 <a name="sec-5-5-2"></a>
 
-### 5.5.2 18 Zero-GPU Exercises (E05-01 to E05-18)
+### 5.5.2 20 Zero-GPU Exercises (E05-01 to E05-20)
 
 All 18 exercises run as deterministic, pure-NumPy, zero-GPU scripts. Core kernels reside in [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) and [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py), the unified runner is [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py), and all 6 listening clips are generated by [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py). Run the following from the repository root to verify all 18 numerical results and 6 audio assets in under $0.5\ \mathrm{s}$:
 
@@ -712,7 +736,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
 - **Intuition**: With normalization off, split strictly on whitespace and keep casing plus attached punctuation—`"Hello,"` and `"hello"` count as different words.
-- **Common Pitfall**: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 13 `E13-01`.
+- **Common Pitfall**: Do not include the sentence-final period in the 8-character CER denominator $N$; compare with the multi-normalizer traps in Chapter 14 `E14-01`.
 
 </details>
 
@@ -995,7 +1019,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 #### E05-12: `[Advanced Synthesis]` ★ Wait-$k$ Schedule and SOV-to-SVO Verb Blind-Spot Arithmetic
 
-**Problem**: Translate a 6-chunk romanized Japanese SOV source—`1:Watashi-wa / 2:kinou / 3:kouen-de / 4:tomodachi-to / 5:eiga-o / 6:mimashita` (main verb at chunk $6$, $320.0\ \mathrm{ms}$ per chunk)—into a 6-word English SVO target (main verb at target step $2$). Using Eq. (5-16) ($g(t) = \min(t + k - 1, |\mathbf{X}|)$), compute visible source prefix length at $t = 2$, verb visibility for $k \in \{1, 3, 5\}$, and first-word latency at $k = 5$.
+**Problem**: Translate a 6-chunk romanized Japanese SOV source—`1:Watashi-wa / 2:kinou / 3:kouen-de / 4:tomodachi-to / 5:eiga-o / 6:mimashita` (main verb at chunk $6$, $320.0\ \mathrm{ms}$ per chunk)—into a 6-word English SVO target (main verb at target step $2$). Using Eq. (5-18) ($g(t) = \min(t + k - 1, |\mathbf{X}|)$), compute visible source prefix length at $t = 2$, verb visibility for $k \in \{1, 3, 5\}$, and first-word latency at $k = 5$.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1021,7 +1045,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 #### E05-13: `[Advanced Synthesis]` ★ `AL_hyp` and `AL_ref` Negative-Lagging Loopholes Versus `LAAL`
 
-**Problem**: Let source duration be $|\mathbf{X}| = 10.0\ \mathrm{s}$ and reference translation length $|\mathbf{y}^*| = 10$. Evaluate $\mathrm{AL}_{\mathrm{hyp}}$, $\mathrm{AL}_{\mathrm{ref}}$, and $\mathrm{LAAL}$ (Eq. (5-17)) by hand for: (1) over-generation ($|\mathbf{y}| = 20$, $d(t) = 0.5 t$); (2) under-generation ($|\mathbf{y}| = 5$, $d(t) = t$); (3) matched-length Wait-3 ($|\mathbf{y}| = 10$, $d(t) = \min(t + 2, 10)$).
+**Problem**: Let source duration be $|\mathbf{X}| = 10.0\ \mathrm{s}$ and reference translation length $|\mathbf{y}^*| = 10$. Evaluate $\mathrm{AL}_{\mathrm{hyp}}$, $\mathrm{AL}_{\mathrm{ref}}$, and $\mathrm{LAAL}$ (Eq. (5-19)) by hand for: (1) over-generation ($|\mathbf{y}| = 20$, $d(t) = 0.5 t$); (2) under-generation ($|\mathbf{y}| = 5$, $d(t) = t$); (3) matched-length Wait-3 ($|\mathbf{y}| = 10$, $d(t) = \min(t + 2, 10)$).
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1049,7 +1073,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 #### E05-14: `[Advanced Synthesis]` ★ Singularity-Free EMMA Monotonic Attention and Hibiki Delayed Streams
 
-**Problem**: (1) Given a $3 \times 4$ Bernoulli stop-probability matrix $\mathbf{p}$ with exact zeros—rows $[0, 0.8, 0.5, 0.9]$, $[0, 0.2, 0.7, 0.9]$, and $[0, 0, 0.3, 0.95]$ (initialized at $\alpha_{0,:}=[1, 0, 0, 0]$)—run singularity-free Eq. (5-18) to find each row's total stop probability $Z_i$ and conditional expected source position $\mathbb{E}[j \mid \text{stopped}]$ (1-based). (2) Compute the Mimi frame duration at $12.5\ \mathrm{Hz}$ and Hibiki's structural shift for $\Delta_{\mathrm{ac}} = 2$ frames.
+**Problem**: (1) Given a $3 \times 4$ Bernoulli stop-probability matrix $\mathbf{p}$ with exact zeros—rows $[0, 0.8, 0.5, 0.9]$, $[0, 0.2, 0.7, 0.9]$, and $[0, 0, 0.3, 0.95]$ (initialized at $\alpha_{0,:}=[1, 0, 0, 0]$)—run singularity-free Eq. (5-20) to find each row's total stop probability $Z_i$ and conditional expected source position $\mathbb{E}[j \mid \text{stopped}]$ (1-based). (2) Compute the Mimi frame duration at $12.5\ \mathrm{Hz}$ and Hibiki's structural shift for $\Delta_{\mathrm{ac}} = 2$ frames.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1077,8 +1101,8 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 **Problem**: Place three speaker prototypes on the unit circle at $0^\circ, 75^\circ, 180^\circ$, with a class-$0$ embedding at $35^\circ$ and scale $s = 16.0$:
 
-- (1) Using Eq. (5-19), calculate self-cosine similarity and AAM-Softmax loss at $m = 0$ versus $m = 0.2\ \mathrm{rad}$ (~$11.459^\circ$) plus the net loss jump;
-- (2) `[Zero-GPU Lab]` On the seed-`515` scores in `chapter05_experiments` ($200$ target draws from clipped $\mathcal{N}(0.72, 0.10^2)$, $400$ impostor draws from clipped $\mathcal{N}(0.28, 0.12^2)$, $P_{\mathrm{tgt}} = 0.01, C_{\mathrm{miss}}=C_{\mathrm{fa}}=1$), find exact EER, threshold, and normalized $\mathrm{minDCF}$ via Eq. (5-20).
+- (1) Using Eq. (5-21), calculate self-cosine similarity and AAM-Softmax loss at $m = 0$ versus $m = 0.2\ \mathrm{rad}$ (~$11.459^\circ$) plus the net loss jump;
+- (2) `[Zero-GPU Lab]` On the seed-`515` scores in `chapter05_experiments` ($200$ target draws from clipped $\mathcal{N}(0.72, 0.10^2)$, $400$ impostor draws from clipped $\mathcal{N}(0.28, 0.12^2)$, $P_{\mathrm{tgt}} = 0.01, C_{\mathrm{miss}}=C_{\mathrm{fa}}=1$), find exact EER, threshold, and normalized $\mathrm{minDCF}$ via Eq. (5-22).
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1102,7 +1126,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 #### E05-16: `[Advanced Synthesis]` ★ Two-Speaker PIT Loss Versus Fixed-Order Channel Collapse
 
-**Problem**: On an 8-frame two-speaker clip (Speaker 0 active on frames $0\text{–}4$, Speaker 1 on frames $3\text{–}7$, overlapping on frames $3\text{–}4$), a separator predicts exact frame activities ($0.92$ active, $0.08$ silent) but swaps channels $0$ and $1$. Using Eq. (5-21), compute fixed-order BCE, PIT minimum-permutation BCE, optimal permutation, and their loss difference by hand.
+**Problem**: On an 8-frame two-speaker clip (Speaker 0 active on frames $0\text{–}4$, Speaker 1 on frames $3\text{–}7$, overlapping on frames $3\text{–}4$), a separator predicts exact frame activities ($0.92$ active, $0.08$ silent) but swaps channels $0$ and $1$. Using Eq. (5-23), compute fixed-order BCE, PIT minimum-permutation BCE, optimal permutation, and their loss difference by hand.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
@@ -1132,7 +1156,7 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
 - **Intuition**: The DER denominator $D_{\mathrm{ref}}$ is the **sum of individual speaker durations** ($60 + 60 = 120$ frames), not the $100$-frame clip duration.
-- **Common Pitfall**: Dividing $20$ missed overlap frames by $100$ gives an incorrect `20.0%`; Eq. (5-23) strictly gives $20/120 = 16.67\%$.
+- **Common Pitfall**: Dividing $20$ missed overlap frames by $100$ gives an incorrect `20.0%`; Eq. (5-25) strictly gives $20/120 = 16.67\%$.
 
 </details>
 
@@ -1152,14 +1176,14 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 
 **Problem**: Complete two multi-talker sequence and evaluation audits:
 
-- (1) Serialize unsorted turns `(2.1 s, B, "sure okay")`, `(0.5 s, A, "hello please start")`, and `(4.0 s, A, "thanks")` via Eq. (5-22);
-- (2) In reference transcripts, A says `"yes"` at $1.0\ \mathrm{s}$ and `"done"` at $25.0\ \mathrm{s}$, while B says `"start now"` at $10.0\ \mathrm{s}$ and $11.0\ \mathrm{s}$. A hypothesis outputs S1 `"yes"` at $24.5\ \mathrm{s}$ and `"done"` at $25.5\ \mathrm{s}$, plus S2 `"start now"` at $10.1\ \mathrm{s}$ and $11.2\ \mathrm{s}$. Compare `cpWER` and $\Delta = 5.0\ \mathrm{s}$ `tcpWER` (Eq. (5-23)).
+- (1) Serialize unsorted turns `(2.1 s, B, "sure okay")`, `(0.5 s, A, "hello please start")`, and `(4.0 s, A, "thanks")` via Eq. (5-24);
+- (2) In reference transcripts, A says `"yes"` at $1.0\ \mathrm{s}$ and `"done"` at $25.0\ \mathrm{s}$, while B says `"start now"` at $10.0\ \mathrm{s}$ and $11.0\ \mathrm{s}$. A hypothesis outputs S1 `"yes"` at $24.5\ \mathrm{s}$ and `"done"` at $25.5\ \mathrm{s}$, plus S2 `"start now"` at $10.1\ \mathrm{s}$ and $11.2\ \mathrm{s}$. Compare `cpWER` and $\Delta = 5.0\ \mathrm{s}$ `tcpWER` (Eq. (5-25)).
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
 - **Intuition**: Check A's `"yes"` timestamp gap: $|24.5 - 1.0| = 23.5\ \mathrm{s} > 5.0\ \mathrm{s}$, so `tcpWER` forbids matching or substituting it and charges **1 deletion + 1 insertion**.
-- **Common Pitfall**: Do not count an out-of-collar word as 1 substitution—Eq. (5-23) sets $c_{\mathrm{tcp}} = \infty$ past $\Delta$, forcing **2** edit operations (delete + insert).
+- **Common Pitfall**: Do not count an out-of-collar word as 1 substitution—Eq. (5-25) sets $c_{\mathrm{tcp}} = \infty$ past $\Delta$, forcing **2** edit operations (delete + insert).
 
 </details>
 
@@ -1170,6 +1194,50 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 - **Step 2 (`cpWER` loophole)**: Mapping `S1 → A, S2 → B` matches timeless streams `A: ["yes", "done"]` and `B: ["start", "now"]` identically, reporting a deceptive **`cpWER = 0.0%`**.
 - **Step 3 (`tcpWER` collar audit)**: Across $4$ reference words, `"done"` ($0.5 \le 5$), `"start"` ($0.1 \le 5$), and `"now"` ($0.2 \le 5$) pass, while `"yes"` ($23.5\ \mathrm{s} > 5.0\ \mathrm{s}$) is blocked—incurring $1$ deletion $+ 1$ insertion = **`2` edits** and exposing **`tcpWER = 2/4 = 50.0%`**.
 - **Engineering Takeaway**: Timeless `cpWER` hides extreme timestamp drift and cross-turn hallucinations as zero error; multi-talker ASR evaluation must enforce time-constrained `tcpWER`.
+
+</details>
+
+<a id="e05-19"></a>
+
+#### E05-19: Code-Switching (ZH–EN) BPE Fertility Inflation, CMI, and Frame-Level LAL Margin Flip
+
+**Problem** (zero-GPU hand calculation & coding lab): A $4.0\ \mathrm{s}$ utterance of $12$ content words is encoded at $12.5\ \mathrm{Hz}$ ($50$ audio tokens) under BPE fertilities $\Phi = 1.25$ (English), $1.95$ (ZH–EN), and $3.80$ (Yorùbá). (1) Using Eq. (5-16), compute Yorùbá's fertility multiplier vs. English, all three audio-to-text ratios, and the $\mathrm{CMI}$ of an 8-word ZH–EN clause (5 ZH, 3 EN). (2) For an embedded English word `sync` ($\ln P_{\mathrm{ac}} = -1.2$ vs. Mandarin homophone $-2.6$, $\gamma = 0.65$), compare monolingual Mandarin priors ($-5.4$ vs. $-1.4$) against frame-level LAL ($-2.1$ vs. $-2.4$).
+
+<details>
+<summary>💡 Intuition & Common Pitfalls</summary>
+
+1. Divide $50$ audio frames by $12\Phi_L$; evaluate $s(\text{EN}) - s(\text{ZH})$ under Eq. (5-17).
+2. **Pitfall**: Frame-level LAL rebalances decoding priors dynamically without altering the static BPE vocabulary.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer & Engineering Takeaway</summary>
+
+- **Fertility & CMI**: Yorùbá inflates subwords **$3.04\times$**, dropping $\rho_{\mathrm{a/t}}$ from **`3.3333`** (EN) to **`2.1368`** (ZH–EN) and **`1.0965`** (Yorùbá); 5-ZH / 3-EN gives $\mathrm{CMI} = \mathbf{37.5\%}$.
+- **LAL margin flip**: monolingual priors yield **`-1.200`** (homophone overwrite), whereas frame-level LAL flips the margin to **`+1.595`** (**`+2.795`** net gain, preserving clean code-switching).
+
+</details>
+
+<a id="e05-20"></a>
+
+#### E05-20: Auditing Mixed Error Rate (MER) vs. Whitespace WER Distortion on ZH–EN Code-Switching
+
+**Problem** (zero-GPU hand calculation & coding lab): Consider a ZH–EN utterance whose reference text contains $7$ unspaced Mandarin characters (written in romanized single-character notation `C1..C7` = `qing·bang·wo` / `zhe·fen` / `bao·gao`) and $2$ English words: `"qing·bang·wo review zhe·fen latency bao·gao"` ($7$ CJK characters $+$ $2$ English words $= 9$ MER units, with spaces appearing only around Latin words). An unaligned recognizer overwrites `review` with two Mandarin homophone characters `rui·wei` without spaces, outputting `"qing·bang·wo·rui·wei·zhe·fen latency bao·gao"`. Compare (1) standard **MER** under Eq. (5-17) (tokenizing CJK per character and English per word) against (2) naive whitespace **WER** (which treats `"qing·bang·wo review zhe·fen latency bao·gao"` as $5$ space-delimited chunks and `"qing·bang·wo·rui·wei·zhe·fen latency bao·gao"` as $3$ chunks).
+
+<details>
+<summary>💡 Intuition & Common Pitfalls</summary>
+
+1. Under MER, the $9$-unit reference `["qing","bang","wo","review","zhe","fen","latency","bao","gao"]` vs. $10$-unit hypothesis `["qing","bang","wo","rui","wei","zhe","fen","latency","bao","gao"]` incurs $1$ substitution (`review → rui`) and $1$ insertion (`wei`).
+2. Naive whitespace splitting glues unspaced Mandarin characters onto the overwritten span, corrupting adjacent correctly recognized characters.
+
+</details>
+
+<details>
+<summary>✅ Reference Answer & Engineering Takeaway</summary>
+
+- **Standard Mixed Error Rate (MER)**: edit distance $2$ over $9$ units gives $\mathrm{MER} = 2 / 9 = \mathbf{22.22\%}$, proportional to missing one embedded English term.
+- **Naive whitespace WER inflation**: $3$ space-delimited chunks `"qing·bang·wo"`, `"review"`, `"zhe·fen"` collapse into one unspaced string `"qing·bang·wo·rui·wei·zhe·fen"` ($1$ substitution $+$ $2$ deletions $= 3$ errors over $5$ chunks), inflating error to $\mathrm{WER} = 3 / 5 = \mathbf{60.00\%}$ ($2.7\times$ distortion). Bilingual benchmarks must always tokenize CJK per character and Latin script per word via **MER**.
 
 </details>
 
@@ -1237,3 +1305,4 @@ Compare guarded versus naive converters on `REQUIRE-ITN` accuracy, `FORBID-ITN` 
 58. Xu, A., Feng, T., & Narayanan, S. (2025). *Joint ASR and Speaker Role Tagging with Serialized Output Training*. `arXiv:2506.10349`.
 59. Shi, H., Fujita, Y., Mizumoto, T., et al. (2025). *Serialized Output Prompting for Large Language Model-based Multi-Talker Speech Recognition*. `arXiv:2509.04488`.
 60. von Neumann, T., Boeddeker, C., Delcroix, M., & Haeb-Umbach, R. (2025). *Word Error Rate Definitions and Algorithms for Long-Form Multi-talker Speech Recognition*. `arXiv:2508.02112`.
+- **Code-Switching & Massively Multilingual ASR**: Lovenia, H. et al. (2021), *ASCEND* (`arXiv:2112.06223`); Pratap, V. et al. (2023), *Meta MMS* (`arXiv:2305.13516`); Zhou, J. et al. (2025), *CS-Dialogue* (`arXiv:2502.18913`); Xie, P. et al. (2025), *SwitchLingua* (`arXiv:2506.00087`); Meta Omnilingual ASR Team (2025), *Omnilingual ASR* (`arXiv:2511.09690`).

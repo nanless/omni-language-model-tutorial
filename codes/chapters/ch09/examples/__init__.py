@@ -1,1 +1,1 @@
-"""Examples package for Chapter 9 stereo full-duplex audio demonstrations."""
+"""Chapter 9 audio generation examples package."""

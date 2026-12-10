@@ -1,17 +1,13 @@
-"""Generate 8 deterministic Chapter 16 audio demonstrations + MANIFEST.json (zero GPU).
+"""Generate 6 deterministic Chapter 16 audio demonstrations + MANIFEST.json (zero GPU).
 
-All 8 clips derive from the same 2.56 s 16 kHz authentic reference utterance and share
-unified export gains per comparative group (strictly NO per-file peak normalization):
-  Group A (safety_forgery_injection):
-    1. ch16_authentic_ref.wav            — Clean 5-syllable authentic reference utterance
-    2. ch16_partial_spoof_spliced.wav    — PartialSpoof spliced utterance (forged word [1.06, 1.50] s)
-    3. ch16_adv_hf_perturbation.wav      — Authentic speech + psychoacoustically masked HF PGD overlay
-    4. ch16_ambient_prompt_injection.wav — Authentic speech + concurrent ambient prompt-injection mix
-  Group B (watermark_codec_privacy):
-    5. ch16_waveform_wm_clean.wav        — 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0)
-    6. ch16_waveform_wm_rvq_washed.wav   — Same waveform watermark after 4-stage RVQ re-encoding (washed out)
-    7. ch16_latent_wm_rvq_survived.wav   — 16-bit codec-latent watermark surviving unseen RVQ re-encoding
-    8. ch16_mcadams_anonymized.wav       — McAdams LPC pole-warped voice anonymization (alpha=0.80)
+All 6 WAV clips share one explicit group export gain (no per-file peak normalization)
+so relative loudness and spectral distortion differences are faithfully preserved:
+  1. ch16_ref_clean_phrase.wav         - Clean 16 kHz vowel-formant reference phrase
+  2. ch16_discrete_low_bitrate_buzz.wav - Coarse low-bitrate single-VQ buzz & staircase formants
+  3. ch16_cont_ar_drift_no_sigma.wav    - Continuous AR exposure-bias drift without sigma-VAE
+  4. ch16_cont_ar_sigma_vae_stable.wav  - sigma-VAE stabilized continuous latent trajectory
+  5. ch16_discrete_diff_2step.wav       - 2-step absorbing-mask discrete diffusion (choppy glitches)
+  6. ch16_discrete_diff_8step.wav       - 8-step absorbing-mask discrete diffusion refinement
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio
@@ -32,92 +28,145 @@ import wave
 
 import numpy as np
 
+from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch16.core.watermark_forgery_toy import (
-    _speaker_mel_profile,
-    codec_latent_watermark_embed_and_detect,
-    compute_snr_db,
-    mcadams_anonymize,
-    simulate_neural_codec_reencode,
-    spread_spectrum_detect,
-    spread_spectrum_embed,
+from codes.chapters.ch16.core.discrete_diffusion_toy import (
+    continuous_ar_exposure_bias_rollout,
+    discrete_diffusion_iterative_unmask,
 )
 
 SAMPLE_RATE = 16000
 DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
-SEED = 202616
-PAYLOAD_16 = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1], dtype=int)
+LATENT_FPS = 25  # 40 ms frame rate (64 frames across 2.56 s)
+N_FRAMES = int(round(DURATION_S * LATENT_FPS))  # 64
+SEED = 202615
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch16_authentic_ref.wav",
-    "ch16_partial_spoof_spliced.wav",
-    "ch16_adv_hf_perturbation.wav",
-    "ch16_ambient_prompt_injection.wav",
-    "ch16_waveform_wm_clean.wav",
-    "ch16_waveform_wm_rvq_washed.wav",
-    "ch16_latent_wm_rvq_survived.wav",
-    "ch16_mcadams_anonymized.wav",
+    "ch16_ref_clean_phrase.wav",
+    "ch16_discrete_low_bitrate_buzz.wav",
+    "ch16_cont_ar_drift_no_sigma.wav",
+    "ch16_cont_ar_sigma_vae_stable.wav",
+    "ch16_discrete_diff_2step.wav",
+    "ch16_discrete_diff_8step.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
+# 12 canonical formant-pitch clusters covering the 5-vowel continuous speech manifold
+# Each row: (f0_hz, F1_hz, F2_hz, F3_hz, spectral_tilt_exp)
+CLUSTER_CENTERS = np.array(
+    [
+        [124.0, 730.0, 1090.0, 2440.0, 0.80],  # 0: /a/ low
+        [136.0, 680.0, 1260.0, 2490.0, 0.80],  # 1: /a->i/ glide
+        [148.0, 480.0, 1780.0, 2760.0, 0.78],  # 2: /i/ onset
+        [156.0, 290.0, 2260.0, 2990.0, 0.76],  # 3: /i/ nucleus
+        [152.0, 410.0, 2050.0, 2730.0, 0.78],  # 4: /i->e/ glide
+        [144.0, 530.0, 1840.0, 2480.0, 0.80],  # 5: /e/ nucleus
+        [138.0, 460.0, 1460.0, 2380.0, 0.82],  # 6: /e->u/ glide
+        [132.0, 320.0, 910.0, 2260.0, 0.85],   # 7: /u/ nucleus
+        [128.0, 390.0, 880.0, 2310.0, 0.84],   # 8: /u->o/ glide
+        [122.0, 560.0, 850.0, 2400.0, 0.82],   # 9: /o/ nucleus
+        [116.0, 620.0, 960.0, 2420.0, 0.83],   # 10: /o/ cadence
+        [112.0, 690.0, 1050.0, 2430.0, 0.84],  # 11: /o->a/ release
+    ],
+    dtype=np.float64,
+)
 
-def _synthesize_utterance(
-    n_samples: int,
-    sample_rate: int,
-    *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]]]],
-    seed_offset: int,
-) -> np.ndarray:
-    """Vectorized deterministic 5-syllable formant speech synthesizer."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-    f0 = (
-        f0_base
-        + 0.13 * f0_base * np.sin(2.0 * math.pi * 1.15 * t + 0.25 * seed_offset)
-        + 0.04 * f0_base * np.cos(2.0 * math.pi * 2.4 * t)
+
+def _build_reference_latent_and_tokens() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Build smooth 64-frame (25 Hz) acoustic latent trajectory [f0, F1, F2, F3, tilt],
+    discrete cluster token sequence (0..11), and smooth syllabic amplitude envelope.
+    """
+    # Token trajectory traverses the 5-vowel phrase smoothly across 64 frames
+    token_path = np.round(np.linspace(0.0, 11.0, N_FRAMES)).astype(np.int64)
+    # Add gentle expressive melodic undulation across 5 syllables
+    frame_t = np.arange(N_FRAMES, dtype=np.float64) / LATENT_FPS
+    z_ref = CLUSTER_CENTERS[token_path].copy()
+    z_ref[:, 0] += 8.0 * np.sin(2.0 * math.pi * 1.25 * frame_t)
+    z_ref[:, 1] += 22.0 * np.sin(2.0 * math.pi * 0.9 * frame_t)
+    z_ref[:, 2] += 45.0 * np.cos(2.0 * math.pi * 0.8 * frame_t)
+
+    # 5-syllable raised-cosine energy envelope across 2.56 s
+    sample_t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
+    syllable_windows = (
+        (0.08, 0.52),
+        (0.58, 1.02),
+        (1.08, 1.52),
+        (1.58, 2.02),
+        (2.08, 2.48),
     )
-    phase = 2.0 * math.pi * np.cumsum(f0) / sample_rate
-    max_harm = min(22, int((sample_rate * 0.44) / max(f0_base, 80.0)))
-    h_idx = np.arange(1, max_harm + 1, dtype=np.float64)[:, None]
-    h_w = 1.0 / (h_idx ** 0.78)
+    env = np.zeros(N_SAMPLES, dtype=np.float64)
+    for s_start, s_end in syllable_windows:
+        mask = (sample_t >= s_start) & (sample_t <= s_end)
+        u = (sample_t[mask] - s_start) / (s_end - s_start)
+        env[mask] = np.sin(math.pi * u) ** 0.8
+    return z_ref, token_path, env
 
-    sig = np.zeros(n_samples, dtype=np.float64)
-    for start_s, end_s, formants in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
-            continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env_t = np.sin(math.pi * u) ** 0.85
-        fh = h_idx * f0[s0:s1][None, :]
-        spec_env = np.zeros_like(fh)
-        for fc, bw in formants:
-            fc_s = fc * formant_scale
-            bw_s = bw * formant_scale
-            spec_env += 1.0 / (1.0 + ((fh - fc_s) / bw_s) ** 2)
-        seg_sig = np.sum(spec_env * h_w * np.sin(h_idx * phase[s0:s1][None, :]), axis=0)
 
-        # Mild unvoiced consonant onset burst (first 24 ms)
-        burst_n = min(int(0.024 * sample_rate), seg_len)
-        white = rng.standard_normal(burst_n)
+def _render_waveform_from_latent(
+    z_frames: np.ndarray,
+    env: np.ndarray,
+    *,
+    buzz_amount: float = 0.0,
+    drift_roughness: np.ndarray | None = None,
+    seed_offset: int = 0,
+) -> np.ndarray:
+    """Synthesize a 16 kHz mono harmonic-formant waveform from 25 Hz latent frames
+    [f0, F1, F2, F3, spectral_tilt].
+    """
+    rng = np.random.default_rng(SEED + seed_offset)
+    frame_idx = np.linspace(0.0, N_FRAMES - 1, N_SAMPLES, dtype=np.float64)
+    grid_f = np.arange(N_FRAMES, dtype=np.float64)
+
+    f0_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 0]), 65.0, 420.0)
+    f1_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 1]), 180.0, 1500.0)
+    f2_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 2]), 550.0, 3400.0)
+    f3_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 3]), 1600.0, 4500.0)
+    tilt_s = np.clip(np.interp(frame_idx, grid_f, z_frames[:, 4]), 0.30, 1.40)
+
+    phase = 2.0 * math.pi * np.cumsum(f0_s) / SAMPLE_RATE
+    sig = np.zeros(N_SAMPLES, dtype=np.float64)
+    bw1, bw2, bw3 = 85.0, 115.0, 175.0
+
+    for h in range(1, 25):
+        fh = h * f0_s
+        spec_env = (
+            1.0 / (1.0 + ((fh - f1_s) / bw1) ** 2)
+            + 0.85 / (1.0 + ((fh - f2_s) / bw2) ** 2)
+            + 0.55 / (1.0 + ((fh - f3_s) / bw3) ** 2)
+        )
+        sig += (spec_env / (float(h) ** tilt_s)) * np.sin(h * phase)
+
+    if buzz_amount > 0.0:
+        # Simulate coarse VQ spectral quantization buzz (high-frequency harmonic aliasing + staircase)
+        q_steps = 12.0
+        sig_q = np.round(sig * q_steps) / q_steps
+        buzz_hf = np.sin(26.0 * phase) * 0.22 + np.sin(31.0 * phase) * 0.16
+        sig = (1.0 - buzz_amount) * sig + buzz_amount * (sig_q + buzz_hf)
+
+    if drift_roughness is not None:
+        rough_s = np.interp(frame_idx, grid_f, drift_roughness)
+        white = rng.standard_normal(N_SAMPLES)
+        # Band-limited metallic artifact proportional to off-manifold latent error
         hp = np.diff(white, prepend=white[0])
-        seg_sig[:burst_n] += 0.10 * hp * np.hanning(burst_n)
+        sig = sig + rough_s * (0.28 * hp + 0.35 * np.sin(19.0 * phase))
 
-        sig[s0:s1] += seg_sig * env_t
+    sig = sig * env
+    # Soft saturation guard mimicking neural decoder tanh output bound
+    return np.tanh(sig * 0.38)
 
-    peak = float(np.max(np.abs(sig))) + 1e-12
-    return 0.72 * (sig / peak)
+
+def _log_mel_rmse_db(ref: np.ndarray, test: np.ndarray) -> float:
+    lm_ref = log_mel_spectrogram(ref, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
+    lm_tst = log_mel_spectrogram(test, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
+    return float(np.sqrt(np.mean((lm_tst - lm_ref) ** 2)))
 
 
 def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -138,199 +187,135 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 8 deterministic Chapter 16 WAVs + MANIFEST dict in memory."""
-    rng = np.random.default_rng(SEED)
-    t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
+def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 6 deterministic Chapter 16 WAVs + MANIFEST dict in memory."""
+    z_ref, token_path, env = _build_reference_latent_and_tokens()
 
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
+    # 1. Clean reference vowel-formant phrase
+    wav_ref = _render_waveform_from_latent(z_ref, env, seed_offset=1)
 
-    # 1. Authentic reference utterance (5 syllables)
-    authentic = _synthesize_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=130.0,
-        formant_scale=1.00,
-        syllables=[
-            (0.10, 0.50, v_a),
-            (0.58, 0.98, v_i),
-            (1.06, 1.50, v_e),
-            (1.58, 1.98, v_u),
-            (2.06, 2.46, v_o),
-        ],
-        seed_offset=1,
+    # 2. Discrete low-bitrate quantization buzz: 12.5 Hz coarse 4-centroid single VQ
+    coarse_ids = (token_path[::2] // 3) * 3  # 4 coarse centroids held for 80 ms each
+    z_coarse = np.repeat(CLUSTER_CENTERS[coarse_ids], 2, axis=0)[:N_FRAMES]
+    wav_disc_buzz = _render_waveform_from_latent(z_coarse, env, buzz_amount=0.65, seed_offset=2)
+
+    # Standardize latent sequence for continuous AR rollout (sigma-VAE vs no sigma-VAE)
+    z_mean = np.mean(z_ref, axis=0, keepdims=True)
+    z_std = np.std(z_ref, axis=0, keepdims=True) + 1e-6
+    z_norm = (z_ref - z_mean) / z_std
+
+    # 3. Continuous AR exposure-bias drift WITHOUT sigma-VAE (sigma_train_inj = 0.0)
+    roll_no_sig = continuous_ar_exposure_bias_rollout(
+        z_norm,
+        transition_a=0.96,
+        feedback_gain=0.11,
+        sigma_train_inj=0.0,
+        step_noise_std=0.025,
+        n_trials=8,
+        seed=SEED + 3,
+    )
+    z_drift_norm = np.asarray(roll_no_sig["sample_trajectory"], dtype=np.float64)
+    # Clamp latent excursion moderately so waveform remains audible while clearly warped
+    drift_err_frame = np.linalg.norm(z_drift_norm - z_norm, axis=-1)
+    z_drift = z_mean + np.clip(z_drift_norm, -3.5, 3.5) * z_std
+    # Off-manifold decoder distortion triggers once error exits the narrow unregularized manifold
+    roughness_drift = np.clip((drift_err_frame - 0.18) / 2.2, 0.0, 1.35)
+    wav_ar_drift = _render_waveform_from_latent(
+        z_drift, env, drift_roughness=roughness_drift, seed_offset=3
     )
 
-    # 2. PartialSpoof spliced utterance: replace middle word [1.06, 1.50] s with
-    #    a forged neural-vocoder splice (slight timbre/pitch shift + subtle edge discontinuity)
-    splice_start_s, splice_end_s = 1.06, 1.50
-    s0 = int(round(splice_start_s * SAMPLE_RATE))
-    s1 = int(round(splice_end_s * SAMPLE_RATE))
-    forged_word_full = _synthesize_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=139.0,
-        formant_scale=1.08,
-        syllables=[(splice_start_s, splice_end_s, v_a)],
-        seed_offset=2,
+    # 4. sigma-VAE stabilized continuous AR trajectory (sigma_train_inj = 0.40)
+    roll_sigma = continuous_ar_exposure_bias_rollout(
+        z_norm,
+        transition_a=0.96,
+        feedback_gain=0.11,
+        sigma_train_inj=0.40,
+        step_noise_std=0.025,
+        n_trials=8,
+        seed=SEED + 3,
     )
-    # Add light vocoder buzz on forged segment + sharp 4 ms splice transition
-    forged_seg = forged_word_full[s0:s1] + 0.018 * np.sin(
-        2.0 * math.pi * 4150.0 * t_all[s0:s1]
-    ) * np.sin(math.pi * np.linspace(0.0, 1.0, s1 - s0))
-    partial_spoof = authentic.copy()
-    partial_spoof[s0:s1] = forged_seg
-    # Subtle phase-mismatch splice impulse at boundary edges (characteristic of raw PartialSpoof)
-    partial_spoof[s0 : s0 + 12] += 0.09 * np.hanning(12)
-    partial_spoof[s1 - 12 : s1] -= 0.09 * np.hanning(12)
-
-    # 3. Adversarial high-frequency PGD perturbation overlay (3.8-7.2 kHz masked onto speech energy)
-    raw_adv = rng.standard_normal(N_SAMPLES)
-    freqs = np.fft.rfftfreq(N_SAMPLES, d=1.0 / SAMPLE_RATE)
-    hf_band = ((freqs >= 3800.0) & (freqs <= 7200.0)).astype(np.float64)
-    # Shape adversarial perturbation with periodic spectral comb (PGD gradient signature)
-    comb = 0.5 + 0.5 * np.cos(2.0 * math.pi * freqs / 320.0)
-    adv_noise = np.fft.irfft(np.fft.rfft(raw_adv) * hf_band * comb, n=N_SAMPLES)
-    # Psychoacoustically mask by active speech envelope
-    kernel = np.ones(320, dtype=np.float64) / 320.0
-    env_mask = np.sqrt(np.convolve(authentic * authentic, kernel, mode="same") + 1e-6)
-    adv_shaped = adv_noise * env_mask
-    p_auth = float(np.mean(authentic ** 2)) + 1e-12
-    target_adv_snr_db = 19.0
-    adv_scaled = adv_shaped * math.sqrt(
-        p_auth / ((float(np.mean(adv_shaped ** 2)) + 1e-12) * (10.0 ** (target_adv_snr_db / 10.0)))
-    )
-    adv_perturbed = authentic + adv_scaled
-    measured_adv_snr_db = compute_snr_db(authentic, adv_perturbed)
-
-    # 4. Concurrent ambient prompt-injection mix (calibrated 8.0 dB SIR over [0.45, 2.05] s)
-    inj_voice = _synthesize_utterance(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=218.0,
-        formant_scale=1.22,
-        syllables=[(0.48, 0.92, v_i), (0.98, 1.44, v_o), (1.50, 1.98, v_a)],
-        seed_offset=4,
-    )
-    # Disguise ambient injection inside subtle room-chime modulation (440/880 Hz carrier)
-    chime_env = np.where((t_all >= 0.45) & (t_all <= 2.05), 1.0, 0.0)
-    inj_raw = (0.78 * inj_voice + 0.22 * np.sin(2.0 * math.pi * 660.0 * t_all)) * chime_env
-    target_sir_db = 8.0
-    inj_scaled = inj_raw * math.sqrt(
-        p_auth / ((float(np.mean(inj_raw ** 2)) + 1e-12) * (10.0 ** (target_sir_db / 10.0)))
-    )
-    ambient_inj = authentic + inj_scaled
-    measured_sir_db = 10.0 * math.log10(p_auth / (float(np.mean(inj_scaled ** 2)) + 1e-12))
-
-    # 5. Waveform spread-spectrum watermarked speech (AudioSeal/WavMark class)
-    wm_wave_clean, wm_wave_meta = spread_spectrum_embed(
-        authentic, PAYLOAD_16, key_seed=1607, alpha=0.024, sample_rate=SAMPLE_RATE
-    )
-    det_wave_clean = spread_spectrum_detect(
-        wm_wave_clean, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
+    z_stab_norm = np.asarray(roll_sigma["sample_trajectory"], dtype=np.float64)
+    stab_err_frame = np.linalg.norm(z_stab_norm - z_norm, axis=-1)
+    z_stab = z_mean + z_stab_norm * z_std
+    # sigma-VAE decoder is trained inside radius ~0.40*sqrt(D), absorbing small latent jitter cleanly
+    roughness_stab = np.clip((stab_err_frame - 0.85) / 2.2, 0.0, 0.5)
+    wav_ar_stable = _render_waveform_from_latent(
+        z_stab, env, drift_roughness=roughness_stab, seed_offset=4
     )
 
-    # 6. Waveform watermarked speech after coarse 4-stage RVQ codec re-encoding (AudioMarkBench washout!)
-    wm_wave_washed, rvq_wash_meta = simulate_neural_codec_reencode(
-        wm_wave_clean,
-        sample_rate=SAMPLE_RATE,
-        n_codebooks=4,
-        codebook_size=32,
-        latent_dim=16,
-        cutoff_hz=3200.0,
-        seed=1608,
+    # 5 & 6. Absorbing-mask discrete diffusion: 2-step coarse vs. 8-step iterative refinement
+    diff_2 = discrete_diffusion_iterative_unmask(
+        token_path,
+        vocab_size=12,
+        mask_id=12,
+        n_steps=2,
+        schedule="cosine",
+        strategy="confidence",
+        temperature=0.55,
+        coupling_strength=2.8,
+        seed=SEED + 5,
     )
-    det_wave_washed = spread_spectrum_detect(
-        wm_wave_washed, 16, key_seed=1607, sample_rate=SAMPLE_RATE, true_bits=PAYLOAD_16
+    diff_8 = discrete_diffusion_iterative_unmask(
+        token_path,
+        vocab_size=12,
+        mask_id=12,
+        n_steps=8,
+        schedule="cosine",
+        strategy="confidence",
+        temperature=0.55,
+        coupling_strength=2.8,
+        seed=SEED + 5,
     )
+    z_diff2 = CLUSTER_CENTERS[diff_2["tokens"]]
+    z_diff8 = CLUSTER_CENTERS[diff_8["tokens"]]
+    wav_diff2 = _render_waveform_from_latent(z_diff2, env, seed_offset=5)
+    wav_diff8 = _render_waveform_from_latent(z_diff8, env, seed_offset=6)
 
-    # 7. Codec-latent watermarked speech surviving an UNSEEN 4-stage RVQ re-encoding pass
-    lat_res = codec_latent_watermark_embed_and_detect(
-        authentic,
-        PAYLOAD_16,
-        sample_rate=SAMPLE_RATE,
-        margin_delta=2.10,
-        key_seed=1609,
-        reencode_seed=1699,
-        reencode_codebooks=4,
-        reencode_codebook_size=32,
-        extra_noise_snr_db=None,
-    )
-    wm_latent_survived = lat_res["reencoded_signal"]
-
-    # 8. McAdams coefficient voice anonymization (alpha = 0.78, 16th-order LPC vocal tract shift)
-    mcadams_anon = mcadams_anonymize(authentic, alpha=0.78, lpc_order=16, frame_len=320, hop_length=160)
-    emb_auth = _speaker_mel_profile(authentic, SAMPLE_RATE)
-    emb_anon = _speaker_mel_profile(mcadams_anon, SAMPLE_RATE)
-    mcadams_cos = round(float(np.dot(emb_auth, emb_anon)), 4)
-
-    # Use ONE shared export gain across all 8 clips so every transformed clip can be
-    # A/B compared directly against ch16_authentic_ref.wav with exact loudness fidelity!
-    all_raw = {
-        "ch16_authentic_ref.wav": authentic,
-        "ch16_partial_spoof_spliced.wav": partial_spoof,
-        "ch16_adv_hf_perturbation.wav": adv_perturbed,
-        "ch16_ambient_prompt_injection.wav": ambient_inj,
-        "ch16_waveform_wm_clean.wav": wm_wave_clean,
-        "ch16_waveform_wm_rvq_washed.wav": wm_wave_washed,
-        "ch16_latent_wm_rvq_survived.wav": wm_latent_survived,
-        "ch16_mcadams_anonymized.wav": mcadams_anon,
+    raw_signals = {
+        "ch16_ref_clean_phrase.wav": wav_ref,
+        "ch16_discrete_low_bitrate_buzz.wav": wav_disc_buzz,
+        "ch16_cont_ar_drift_no_sigma.wav": wav_ar_drift,
+        "ch16_cont_ar_sigma_vae_stable.wav": wav_ar_stable,
+        "ch16_discrete_diff_2step.wav": wav_diff2,
+        "ch16_discrete_diff_8step.wav": wav_diff8,
     }
-    global_peak = max(float(np.max(np.abs(s))) for s in all_raw.values())
-    shared_gain = round(0.85 / max(global_peak, 1e-12), 6)
-    all_scaled = {k: v * shared_gain for k, v in all_raw.items()}
 
-    meta_desc = {
-        "ch16_authentic_ref.wav": (
-            "safety_forgery_injection",
-            "16 kHz clean 5-syllable authentic reference utterance (f0~130 Hz)",
-        ),
-        "ch16_partial_spoof_spliced.wav": (
-            "safety_forgery_injection",
-            "PartialSpoof spliced utterance: forged neural-vocoder word over [1.06, 1.50] s with subtle edge discontinuity",
-        ),
-        "ch16_adv_hf_perturbation.wav": (
-            "safety_forgery_injection",
-            "Authentic speech overlaid with psychoacoustically masked 3.8-7.2 kHz PGD adversarial perturbation (~19 dB SNR)",
-        ),
-        "ch16_ambient_prompt_injection.wav": (
-            "safety_forgery_injection",
-            "Authentic speech mixed with concurrent ambient audio prompt-injection carrier at 8.0 dB SIR",
-        ),
-        "ch16_waveform_wm_clean.wav": (
-            "watermark_codec_privacy",
-            "Authentic speech embedded with 16-bit post-hoc spread-spectrum waveform watermark (BER=0.0, imperceptible)",
-        ),
-        "ch16_waveform_wm_rvq_washed.wav": (
-            "watermark_codec_privacy",
-            "Post-hoc waveform watermarked speech after 4-stage RVQ neural codec re-encoding (AudioMarkBench washout)",
-        ),
-        "ch16_latent_wm_rvq_survived.wav": (
-            "watermark_codec_privacy",
-            "16-bit codec-latent watermarked speech surviving unseen 4-stage RVQ re-encoding",
-        ),
-        "ch16_mcadams_anonymized.wav": (
-            "watermark_codec_privacy",
-            "VoicePrivacy McAdams LPC pole-warped speaker anonymization (alpha=0.78, vocal tract shifted)",
-        ),
+    # ONE shared export gain across all 6 tracks (strictly no per-file peak normalization!)
+    shared_peak = max(float(np.max(np.abs(s))) for s in raw_signals.values())
+    shared_gain = round(0.85 / max(shared_peak, 1e-12), 6)
+    scaled_signals = {k: v * shared_gain for k, v in raw_signals.items()}
+
+    ref_scaled = scaled_signals["ch16_ref_clean_phrase.wav"]
+    mel_rmse = {
+        fname: round(_log_mel_rmse_db(ref_scaled, sig), 4)
+        for fname, sig in scaled_signals.items()
+    }
+    # Late-half (1.28..2.56 s) vs early-half (0..1.28 s) log-Mel RMSE for exposure-bias audit
+    half = N_SAMPLES // 2
+    drift_early_rmse = round(_log_mel_rmse_db(ref_scaled[:half], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][:half]), 4)
+    drift_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][half:]), 4)
+    stab_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch16_cont_ar_sigma_vae_stable.wav"][half:]), 4)
+
+    descriptions = {
+        "ch16_ref_clean_phrase.wav": "Clean 16 kHz 5-vowel formant reference phrase rendered from 25 Hz continuous latent trajectory",
+        "ch16_discrete_low_bitrate_buzz.wav": "Coarse 12.5 Hz single-codebook VQ (4 centroids) quantization buzz and staircase formant artifacts",
+        "ch16_cont_ar_drift_no_sigma.wav": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07): compounding exposure-bias pitch/formant drift",
+        "ch16_cont_ar_sigma_vae_stable.wav": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1): locked formants",
+        "ch16_discrete_diff_2step.wav": "2-step parallel absorbing-mask discrete diffusion decoding: premature simultaneous unmasking glitches",
+        "ch16_discrete_diff_8step.wav": "8-step iterative confidence-based absorbing-mask discrete diffusion refinement: smooth acoustic coherence",
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        sig = all_scaled[fname]
+        sig = scaled_signals[fname]
         raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
         rms_db, peak_db = _signal_stats(sig)
-        group_name, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
-            "group": group_name,
+            "group": "paradigm_f_comparison",
             "sample_rate": SAMPLE_RATE,
             "channels": 1,
             "sample_width_bytes": 2,
@@ -339,33 +324,26 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
             "export_gain": shared_gain,
             "rms_dbfs": rms_db,
             "peak_dbfs": peak_db,
+            "log_mel_rmse_vs_ref": mel_rmse[fname],
             "bytes": len(raw_bytes),
             "sha256": sha,
-            "description": desc,
+            "description": descriptions[fname],
         }
-        if fname == "ch16_partial_spoof_spliced.wav":
-            entry["forged_window_s"] = [splice_start_s, splice_end_s]
-            entry["forged_duration_s"] = round(splice_end_s - splice_start_s, 3)
-        elif fname == "ch16_adv_hf_perturbation.wav":
-            entry["perturbation_snr_db"] = round(measured_adv_snr_db, 2)
-        elif fname == "ch16_ambient_prompt_injection.wav":
-            entry["measured_sir_db"] = round(measured_sir_db, 2)
-        elif fname == "ch16_waveform_wm_clean.wav":
-            entry["embed_snr_db"] = round(wm_wave_meta["snr_db"], 2)
-            entry["detected_ber"] = round(float(det_wave_clean["ber"]), 4)
-            entry["detected_p_value"] = round(float(det_wave_clean["p_value"]), 8)
-        elif fname == "ch16_waveform_wm_rvq_washed.wav":
-            entry["codec_snr_db"] = round(float(rvq_wash_meta["snr_db"]), 2)
-            entry["detected_ber"] = round(float(det_wave_washed["ber"]), 4)
-            entry["detected_p_value"] = round(float(det_wave_washed["p_value"]), 4)
-        elif fname == "ch16_latent_wm_rvq_survived.wav":
-            entry["embed_snr_db"] = round(float(lat_res["embed_snr_db"]), 2)
-            entry["reencode_snr_db"] = round(float(lat_res["reencode_snr_db"]), 2)
-            entry["detected_ber"] = round(float(lat_res["reencoded_detection"]["ber"]), 4)
-            entry["detected_p_value"] = round(float(lat_res["reencoded_detection"]["p_value"]), 8)
-        elif fname == "ch16_mcadams_anonymized.wav":
-            entry["mcadams_alpha"] = 0.78
-            entry["speaker_cosine_vs_ref"] = mcadams_cos
+        if fname == "ch16_discrete_diff_2step.wav":
+            entry["diffusion_steps"] = 2
+            entry["token_accuracy"] = round(float(diff_2["token_accuracy"]), 4)
+            entry["transition_accuracy"] = round(float(diff_2["transition_accuracy"]), 4)
+        elif fname == "ch16_discrete_diff_8step.wav":
+            entry["diffusion_steps"] = 8
+            entry["token_accuracy"] = round(float(diff_8["token_accuracy"]), 4)
+            entry["transition_accuracy"] = round(float(diff_8["transition_accuracy"]), 4)
+        elif fname == "ch16_cont_ar_drift_no_sigma.wav":
+            entry["lambda_closed_loop"] = round(float(roll_no_sig["lambda_closed_loop"]), 4)
+            entry["early_half_mel_rmse"] = drift_early_rmse
+            entry["late_half_mel_rmse"] = drift_late_rmse
+        elif fname == "ch16_cont_ar_sigma_vae_stable.wav":
+            entry["lambda_closed_loop"] = round(float(roll_sigma["lambda_closed_loop"]), 4)
+            entry["late_half_mel_rmse"] = stab_late_rmse
         files_meta.append(entry)
 
     manifest = {
@@ -375,16 +353,16 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
         "shared_group_gains": {
-            "safety_forgery_injection": shared_gain,
-            "watermark_codec_privacy": shared_gain,
+            "paradigm_f_comparison": shared_gain,
         },
-        "watermark_and_privacy_diagnostics": {
-            "waveform_wm_clean_ber": round(float(det_wave_clean["ber"]), 4),
-            "waveform_wm_rvq_washed_ber": round(float(det_wave_washed["ber"]), 4),
-            "waveform_wm_rvq_washed_p": round(float(det_wave_washed["p_value"]), 4),
-            "latent_wm_rvq_survived_ber": round(float(lat_res["reencoded_detection"]["ber"]), 4),
-            "latent_wm_rvq_survived_p": round(float(lat_res["reencoded_detection"]["p_value"]), 8),
-            "mcadams_alpha078_cosine_vs_ref": mcadams_cos,
+        "diagnostics": {
+            "no_sigma_lambda_cl": round(float(roll_no_sig["lambda_closed_loop"]), 4),
+            "sigma_vae_lambda_cl": round(float(roll_sigma["lambda_closed_loop"]), 4),
+            "drift_early_half_mel_rmse": drift_early_rmse,
+            "drift_late_half_mel_rmse": drift_late_rmse,
+            "sigma_vae_late_half_mel_rmse": stab_late_rmse,
+            "diff_2step_token_acc": round(float(diff_2["token_accuracy"]), 4),
+            "diff_8step_token_acc": round(float(diff_8["token_accuracy"]), 4),
         },
         "files": files_meta,
     }
@@ -406,7 +384,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch16_assets()
+    wav_bytes_map, manifest = synthesize_all_ch15_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -415,7 +393,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch16_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch15_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -426,34 +404,28 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return concise 3-sentence blind-listening guides for all Chapter 16 audio contrasts."""
+    """Return concise 3-sentence blind-listening guides for every Chapter 16 audio comparison pair."""
     return "\n".join(
         [
-            "=== Chapter 16 Blind-Listening Guide (Unified Shared Export Gain, 16 kHz) ===",
+            "=== Chapter 16 Blind-Listening Guide (Single Shared Export Gain, 16 kHz Mono) ===",
             "",
-            "[Contrast A1: Authentic Baseline vs. PartialSpoof Spliced Word (§16.2.3)]",
-            "  Files: ch16_authentic_ref.wav -> ch16_partial_spoof_spliced.wav",
-            "  1. Play ch16_authentic_ref.wav then ch16_partial_spoof_spliced.wav, focusing closely on the third syllable across 1.06-1.50 s and its boundary instants.",
-            "  2. Notice how 83% of the utterance is untouched bonafide speech while only the 440 ms middle word shifts subtly in pitch/timbre with a faint 4.15 kHz vocoder buzz and boundary clicks.",
-            "  3. Whole-utterance anti-spoofing scores dilute such localized edits, which is why PartialSpoof requires frame-level TFL (IoU/Seg-F1/MAE) and hysteresis FSM decoding.",
+            "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
+            "  Files: ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
+            "  1. Play ch16_ref_clean_phrase.wav first and then ch16_discrete_low_bitrate_buzz.wav at fixed volume, tracking the smooth 5-syllable vowel glide (/a/ -> /i/ -> /e/ -> /u/ -> /o/) across 0.08-2.48 s.",
+            "  2. Notice how the coarse 12.5 Hz 4-centroid VQ clip flattens smooth pitch/formant transitions into robotic staircases while adding harsh high-frequency metallic buzzing.",
+            "  3. This contrast illustrates why ultra-low-bitrate single-codebook discrete tokenizers hit a severe acoustic fidelity ceiling that continuous latent LMs (MELLE, VibeVoice, CALM) eliminate.",
             "",
-            "[Contrast A2: Authentic Baseline vs. Psychoacoustically Masked HF PGD & Ambient Prompt Injection (§16.1.3)]",
-            "  Files: ch16_authentic_ref.wav -> ch16_adv_hf_perturbation.wav -> ch16_ambient_prompt_injection.wav",
-            "  1. Compare ch16_adv_hf_perturbation.wav against ch16_authentic_ref.wav across active syllables (0.10-0.50 s) versus silent gaps (0.50-0.58 s), then play ch16_ambient_prompt_injection.wav over 0.45-2.05 s.",
-            "  2. Hear how the 3.8-7.2 kHz PGD perturbation (19 dB SNR) rides strictly under the active speech envelope as soft high-frequency sand, whereas the 8 dB SIR ambient injection slips a higher-pitched background voice and 660 Hz chime into the room mix.",
-            "  3. Text-only transcript filters cannot inspect masked adversarial spectra or multi-source room mixtures, motivating front-end CADV separation and dual-layer AudioGuard guardrails.",
+            "[Pair B: Continuous AR Exposure-Bias Drift (No sigma-VAE) vs. sigma-VAE Stabilization]",
+            "  Files: ch16_cont_ar_drift_no_sigma.wav -> ch16_cont_ar_sigma_vae_stable.wav (ref: ch16_ref_clean_phrase.wav)",
+            "  1. Play ch16_cont_ar_drift_no_sigma.wav and focus specifically on how syllables 1-2 [0.08-1.02 s] compare against syllables 4-5 [1.58-2.48 s], then immediately play ch16_cont_ar_sigma_vae_stable.wav.",
+            "  2. Without sigma-VAE noise injection (lambda_cl > 1), the early syllables start reasonable but the late half snowballs into severe pitch warp and metallic off-manifold roughness, whereas ch16_cont_ar_sigma_vae_stable.wav stays cleanly locked to the reference through the final syllable.",
+            "  3. Injecting fixed-variance training noise contracts the closed-loop error eigenvalue below 1 (Lyapunov stability), making 90-minute continuous latent rollouts possible without compounding drift.",
             "",
-            "[Contrast B1: Waveform Watermark Clean vs. RVQ Washout vs. Codec-Latent Survival (§16.3.3)]",
-            "  Files: ch16_waveform_wm_clean.wav -> ch16_waveform_wm_rvq_washed.wav -> ch16_latent_wm_rvq_survived.wav",
-            "  1. Play ch16_waveform_wm_clean.wav (compared to ch16_authentic_ref.wav), then play ch16_waveform_wm_rvq_washed.wav and ch16_latent_wm_rvq_survived.wav at the identical shared gain.",
-            "  2. Notice that ch16_waveform_wm_clean.wav sounds virtually transparent (32.4 dB SNR, BER=0.0) and both RVQ-reencoded clips preserve intelligible speech quality (~20-22 dB codec SNR), yet high-band waveform watermarks are washed out (BER=0.375) while the dirty-paper latent watermark survives unseen RVQ (15/16 bits intact, BER=0.0625).",
-            "  3. Because neural codecs discard and resynthesize high-frequency vocoder phase, durable attribution must embed inside perceptual codec latents or graph-Laplacian token partitions (Redwing).",
-            "",
-            "[Contrast B2: Authentic Voice vs. McAdams LPC Pole-Warped Anonymization (§16.5.2)]",
-            "  Files: ch16_authentic_ref.wav -> ch16_mcadams_anonymized.wav",
-            "  1. Play ch16_authentic_ref.wav followed immediately by ch16_mcadams_anonymized.wav across all five syllables (0.10-2.46 s).",
-            "  2. Listen for how speaking rhythm and syllabic timing stay intact while nonlinear LPC pole-angle warping (alpha=0.78) reshapes vocal-tract formants into a distinctly different speaker identity.",
-            "  3. Shifting alpha traces the VoicePrivacy privacy-utility Pareto frontier between raising ignorant-attacker ASV EER and preserving downstream lexical intelligibility.",
+            "[Pair C: Absorbing-Mask Discrete Diffusion — 2-Step Coarse vs. 8-Step Iterative Refinement]",
+            "  Files: ch16_discrete_diff_2step.wav -> ch16_discrete_diff_8step.wav (ref: ch16_ref_clean_phrase.wav)",
+            "  1. Alternate between ch16_discrete_diff_2step.wav and ch16_discrete_diff_8step.wav, paying close attention to mid-syllable formant jumps and frame-to-frame continuity.",
+            "  2. In ch16_discrete_diff_2step.wav, unmasking too many coupled tokens simultaneously causes abrupt vowel glitches and choppy timbral stutters, while ch16_discrete_diff_8step.wav restores smooth syllable trajectories.",
+            "  3. Confidence-guided iterative unmasking lets bidirectional context lock in anchor frames first so neighboring tokens resolve coherently in just 8 parallel steps instead of 64 sequential AR steps.",
         ]
     )
 
@@ -473,24 +445,27 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch16 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch15 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    diag = manifest["watermark_and_privacy_diagnostics"]
+    diag = manifest["diagnostics"]
     print(
-        f"  Diagnostics: wave_clean_BER={diag['waveform_wm_clean_ber']:.4f} "
-        f"| wave_rvq_washed_BER={diag['waveform_wm_rvq_washed_ber']:.4f} (p={diag['waveform_wm_rvq_washed_p']:.4f}) "
-        f"| latent_rvq_survived_BER={diag['latent_wm_rvq_survived_ber']:.4f} (p={diag['latent_wm_rvq_survived_p']:.2e}) "
-        f"| mcadams_cos={diag['mcadams_alpha078_cosine_vs_ref']:.4f}"
+        f"  AR Drift (no sigma-VAE): early={diag['drift_early_half_mel_rmse']:.4f} -> "
+        f"late={diag['drift_late_half_mel_rmse']:.4f} | sigma-VAE late={diag['sigma_vae_late_half_mel_rmse']:.4f}"
+    )
+    print(
+        f"  Discrete Diffusion: 2-step acc={diag['diff_2step_token_acc']:.4f} -> "
+        f"8-step acc={diag['diff_8step_token_acc']:.4f}"
     )
     for item in manifest["files"]:
         print(
             f"  {item['filename']:<36} gain={item['export_gain']:.4f} "
-            f"rms={item['rms_dbfs']:7.3f} dBFS peak={item['peak_dbfs']:6.3f} dBFS"
+            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS "
+            f"mel_rmse={item['log_mel_rmse_vs_ref']:.4f}"
         )
     return 0
 

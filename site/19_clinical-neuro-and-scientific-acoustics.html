@@ -1,0 +1,2396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="9ff3aaa8e629">
+<title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --panel: #FFFFFF;
+  --panel-soft: #FAF8F3;
+  --ink: #1C1E21;
+  --muted: #5A554D;
+  --accent: #1F5A92;
+  --accent-warm: #B84A2E;
+  --ok: #237263;
+  --line: #DDD7CB;
+  --code-bg: #F3EFE6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.72 system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed; left: 12px; top: 10px; width: auto; height: auto; overflow: visible;
+  z-index: 1000; padding: .48rem .9rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .88rem;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  outline: 2.5px solid var(--accent-warm); outline-offset: 2px;
+}
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.sidebar, .main { min-width: 0; max-width: 100%; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--panel-soft); border-right: 1px solid var(--line);
+  padding: 1.2rem 1rem 2rem; font-size: .9rem;
+}
+.sidebar-drawer { display: block; }
+.sidebar-toggle { display: none; }
+.sidebar-toggle:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+.content { min-width: 0; max-width: 100%; }
+.brand { display: block; font-weight: 780; font-size: 1.02rem; color: var(--ink); text-decoration: none; margin-bottom: .35rem; }
+.brand-sub { color: var(--muted); font-size: .8rem; margin: 0 0 .9rem; }
+.nav-part { font-size: .76rem; font-weight: 700; letter-spacing: .05em; color: var(--accent-warm); margin: 1rem 0 .35rem; text-transform: uppercase; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list li { margin: .18rem 0; }
+.nav-list a {
+  display: block; padding: .28rem .48rem; border-radius: .34rem;
+  color: var(--ink); text-decoration: none; line-height: 1.38;
+}
+.nav-list a:hover { background: #EDE8DD; color: var(--accent); }
+.nav-list a.active { background: var(--accent); color: #fff; font-weight: 650; }
+.brand:focus-visible,
+.nav-list a:focus-visible,
+.lang-pill a:focus-visible,
+.breadcrumb a:focus-visible,
+.main a:focus-visible { outline: 2.5px solid #B24C2A; outline-offset: 2px; border-radius: 3px; }
+.nav-planned { display: block; padding: .22rem .48rem; color: #8A8378; font-size: .84rem; }
+.toc-sub { list-style: none; padding-left: .8rem; margin: .2rem 0 .45rem; border-left: 2px solid var(--line); }
+.toc-sub a { font-size: .82rem; color: var(--muted); padding: .16rem .4rem; }
+.main { max-width: 900px; width: 100%; margin: 0 auto; padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 3.6rem; background: var(--panel); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+body.course-page .main { max-width: none; padding: 0; background: var(--bg); border-left: none; border-right: none; }
+body.course-page #main-content {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 2rem auto 0;
+  padding: 1.8rem clamp(1.2rem, 3.2vw, 2.8rem) 2.4rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+body.course-page .footer-meta {
+  max-width: 900px; width: min(100% - 32px, 900px); margin: 1.4rem auto 2.6rem;
+  padding: .85rem .25rem 0;
+}
+.breadcrumb { font-size: .86rem; color: var(--muted); padding-bottom: .8rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.lang-pill { display: inline-flex; gap: .38rem; align-items: center; }
+.lang-pill a { padding: .12rem .48rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: .82rem; }
+.lang-pill a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+h1, h2, h3, h4, .equation-anchor, .book-figure, #main-content, a[id^="e"] { scroll-margin-top: 24px; }
+#main-content:focus { outline: none; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.15rem); line-height: 1.22; margin: 0 0 1rem; color: #121518; }
+h2 { font-size: 1.38rem; margin: 2.1rem 0 .75rem; padding-bottom: .32rem; border-bottom: 1.5px solid var(--line); color: #16191D; }
+h3 { font-size: 1.14rem; margin: 1.55rem 0 .55rem; color: #1E2329; }
+h4 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; color: #2D333B; }
+p { margin: .78rem 0; }
+p, li, blockquote { overflow-wrap: break-word; min-width: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a.eq-ref, a.fig-ref { text-decoration: none; border-bottom: 1px dashed rgba(31, 90, 146, .48); white-space: nowrap; }
+a.eq-ref:hover, a.fig-ref:hover { border-bottom-style: solid; color: var(--accent-warm); }
+a[href^="#e"], a[href*="-eq-"], a[href^="#eq-"] { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+span.equation-anchor { display: block; }
+.equation-anchor { max-width: 100%; min-width: 0; }
+.equation-anchor:target, .book-figure:target { background: #FDF7EC; border-radius: 6px; outline: 2px solid #D9B78E; outline-offset: 4px; }
+blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #F5F7F5; border-left: 3.5px solid var(--ok); border-radius: .32rem; color: #262A30; }
+blockquote p { margin: .35rem 0; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: .42rem; padding: .85rem 1rem; overflow-x: auto; max-width: 100%; min-width: 0; font-size: .88rem; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .1rem .32rem; border-radius: .24rem; overflow-wrap: anywhere; }
+code.tutorial-ex-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.table-wrap td code, .table-wrap th code { overflow-wrap: normal; word-break: keep-all; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.table-wrap:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.2rem; font-size: .92rem; border-top: 1.5px solid #2A2E34; border-bottom: 1.5px solid #2A2E34; }
+.table-wrap > table { margin: 0; }
+th, td { padding: .48rem .6rem; border-bottom: 1px solid #E4DFD4; text-align: left; vertical-align: top; }
+thead th { background: #F5F2EB; border-bottom: 1px solid #8A8275; font-weight: 700; white-space: normal; word-break: keep-all; overflow-wrap: normal; }
+img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+.book-figure {
+  margin: 1.25rem 0 1.4rem; padding: .65rem .75rem .75rem;
+  background: var(--panel-soft); border: 1px solid var(--line); border-radius: .45rem;
+  text-align: center;
+}
+.book-figure .figure-original { display: block; text-decoration: none; }
+.book-figure img { margin: 0 auto; border: none; border-radius: .28rem; }
+.book-figure figcaption { margin-top: .55rem; font-size: .88rem; line-height: 1.5; color: var(--muted); text-align: left; }
+audio { max-width: 100%; display: block; }
+.audio-sample {
+  display: block; width: min(100%, 480px); max-width: 480px; height: 36px;
+  margin: .42rem 0 .65rem; border-radius: 8px;
+}
+.audio-sample:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+td .audio-sample { width: 260px; min-width: 240px; max-width: 100%; height: 34px; margin: .35rem 0 .12rem; }
+.pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .94rem; }
+.pager a { text-decoration: none; font-weight: 600; }
+.footer-meta { margin-top: 1.8rem; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: .8rem; }
+mjx-container[jax="SVG"][display="true"],
+mjx-container[display="true"] {
+  display: flex !important;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding: 4px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+mjx-container[display="true"] > svg {
+  flex: 0 0 auto;
+  max-width: none;
+}
+mjx-container[display="true"].math-scrollable {
+  justify-content: flex-start;
+  padding: 4px 2px 9px;
+  border-radius: 4px;
+  box-shadow: inset -12px 0 10px -10px rgba(31, 90, 146, .30);
+}
+@supports (-moz-appearance: none) {
+  mjx-container[display="true"].math-scrollable {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 90, 146, .48) rgba(221, 215, 203, .55);
+  }
+}
+mjx-container[display="true"].math-scrollable.math-scrolled-end {
+  box-shadow: inset 12px 0 10px -10px rgba(31, 90, 146, .24);
+}
+mjx-container[display="true"].math-scrollable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar {
+  height: 6px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-track {
+  background: rgba(221, 215, 203, .55);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(31, 90, 146, .48);
+  border-radius: 999px;
+}
+mjx-container[display="true"].math-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 90, 146, .72);
+}
+mjx-container:not([display="true"]) {
+  max-width: 100%;
+}
+mjx-container:not([display="true"]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  max-width: 1px !important;
+}
+.tutorial-math-tail { display: inline-block; white-space: nowrap; overflow-wrap: normal; vertical-align: baseline; overflow: visible; }
+.tutorial-math-tail mjx-assistive-mml { max-width: 1px !important; min-width: 0 !important; white-space: normal; }
+.tutorial-exercise-id { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--accent-warm); }
+a .tutorial-exercise-id { color: inherit; }
+h3.tutorial-worked-heading { background: var(--panel-soft); border-top: 1.5px solid var(--ok); border-bottom: 1px solid #E2DDD2; border-left: 3.5px solid var(--ok); color: #1A574B; padding: .38rem .75rem; border-radius: 3px; }
+h3.tutorial-exercise-heading, h4.tutorial-exercise-heading { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); color: #14171A; padding: .42rem .8rem; border-radius: 3px; margin-top: 1.55rem; }
+p.tutorial-exercise-lead { background: #F5F2EB; border-top: 1.5px solid var(--accent); border-bottom: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .5rem .8rem; border-radius: 3px; }
+.tutorial-exercise-card { background: var(--panel-soft); border: 1px solid #E0DBD0; border-left: 3.5px solid var(--accent); border-radius: 4px; padding: .6rem .85rem; }
+.tutorial-exercise-card > :first-child { margin-top: 0; }
+.tutorial-exercise-card > :last-child { margin-bottom: 0; }
+.tutorial-problem-box { margin: .55rem 0 .75rem; padding: .55rem .9rem; border-left: 3px solid var(--accent); background: #F7FAFC; border-radius: 0 4px 4px 0; }
+.tutorial-problem-box > :first-child { margin-top: 0; }
+.tutorial-problem-box > :last-child { margin-bottom: 0; }
+p.tutorial-problem-lead { border-left: 2.5px solid var(--accent); padding-left: .65rem; }
+p.tutorial-problem-lead > strong:first-child { color: var(--accent); }
+.tutorial-problem-box > p.tutorial-problem-lead { border-left: none; padding-left: 0; background: none; }
+.tutorial-solution-box { margin: .55rem 0 1.05rem; padding: .65rem .95rem; border-left: 3.5px solid var(--ok); background: #F3F7F5; border-radius: 0 4px 4px 0; }
+.tutorial-solution-box > :first-child { margin-top: 0; }
+.tutorial-solution-box > :last-child { margin-bottom: 0; }
+p.tutorial-solution-lead { background: #F3F6F4; border-left: 3.5px solid var(--ok); padding: .45rem .75rem; border-radius: 0 4px 4px 0; }
+p.tutorial-solution-lead > strong:first-child { color: #1D5E51; }
+.tutorial-solution-box > p.tutorial-solution-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-disclosure,
+.main details:not(.sidebar-drawer) {
+  margin: .62rem 0 .92rem;
+  padding: .62rem .95rem;
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--panel-soft);
+  min-width: 0;
+  max-width: 100%;
+}
+details.tutorial-disclosure > summary,
+.main details:not(.sidebar-drawer) > summary {
+  position: relative;
+  display: block;
+  margin: -.62rem -.95rem;
+  padding: .54rem 2.3rem .54rem .95rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #184775;
+  border-radius: 0 4px 4px 0;
+  user-select: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+details.tutorial-disclosure > summary::-webkit-details-marker,
+.main details:not(.sidebar-drawer) > summary::-webkit-details-marker { display: none; }
+details.tutorial-disclosure > summary::marker,
+.main details:not(.sidebar-drawer) > summary::marker { content: ""; }
+details.tutorial-disclosure > summary::after,
+.main details:not(.sidebar-drawer) > summary::after {
+  content: "▸";
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .92em;
+  color: currentColor;
+  opacity: .78;
+  transition: transform .16s ease;
+}
+details.tutorial-disclosure[open] > summary,
+.main details:not(.sidebar-drawer)[open] > summary {
+  margin-bottom: .65rem;
+  border-bottom: 1px solid rgba(28, 30, 33, .10);
+  border-radius: 0 4px 0 0;
+}
+details.tutorial-disclosure[open] > summary::after,
+.main details:not(.sidebar-drawer)[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+details.tutorial-disclosure > summary:hover,
+.main details:not(.sidebar-drawer) > summary:hover { background: rgba(31, 90, 146, .06); }
+details.tutorial-disclosure > summary:focus-visible,
+.main details:not(.sidebar-drawer) > summary:focus-visible {
+  outline: 2.5px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+details.tutorial-disclosure > summary + *,
+.main details:not(.sidebar-drawer) > summary + * { margin-top: 0; }
+details.tutorial-disclosure > :last-child,
+.main details:not(.sidebar-drawer) > :last-child { margin-bottom: 0; }
+details.tutorial-disclosure > p.tutorial-solution-lead,
+details.tutorial-disclosure > p.tutorial-problem-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-solution-lead,
+.main details:not(.sidebar-drawer) > p.tutorial-problem-lead { border-left: none; padding: 0; background: none; }
+details.tutorial-hint,
+.tutorial-hint-box {
+  border-color: #E7D7B9;
+  border-left-color: #B87324;
+  background: #FDF8EE;
+}
+details.tutorial-hint > summary,
+.tutorial-hint-box > summary { color: #7A4B0C; }
+details.tutorial-hint > summary:hover,
+.tutorial-hint-box > summary:hover { background: rgba(184, 115, 36, .09); }
+details.tutorial-hint[open] > summary,
+.tutorial-hint-box[open] > summary { border-bottom-color: rgba(184, 115, 36, .22); }
+details.tutorial-solution,
+details.tutorial-solution-box {
+  border-color: #CFE0DA;
+  border-left-color: var(--ok);
+  background: #F3F7F5;
+}
+details.tutorial-solution > summary,
+details.tutorial-solution-box > summary { color: #1D5E51; }
+details.tutorial-solution > summary:hover,
+details.tutorial-solution-box > summary:hover { background: rgba(35, 114, 99, .08); }
+details.tutorial-solution[open] > summary,
+details.tutorial-solution-box[open] > summary { border-bottom-color: rgba(35, 114, 99, .22); }
+.tutorial-disclosure-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .85rem 0 1rem;
+  padding: .48rem .72rem;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.tutorial-disclosure-btn {
+  appearance: none;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .32rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.tutorial-disclosure-btn:hover { background: #EDE8DD; border-color: #C9C1B2; }
+.tutorial-disclosure-btn[data-kind="hint"] { border-color: #E3CFA8; color: #7A4B0C; background: #FDF8EE; }
+.tutorial-disclosure-btn[data-kind="hint"]:hover,
+.tutorial-disclosure-btn[data-kind="hint"][aria-pressed="true"] { background: #F6E9CE; border-color: #B87324; }
+.tutorial-disclosure-btn[data-kind="solution"] { border-color: #C3D9D1; color: #1D5E51; background: #F3F7F5; }
+.tutorial-disclosure-btn[data-kind="solution"]:hover,
+.tutorial-disclosure-btn[data-kind="solution"][aria-pressed="true"] { background: #E1EFEA; border-color: var(--ok); }
+.tutorial-disclosure-btn:focus-visible { outline: 2.5px solid var(--accent-warm); outline-offset: 2px; }
+@media print {
+  .tutorial-disclosure-toolbar { display: none !important; }
+  details.tutorial-disclosure,
+  .main details:not(.sidebar-drawer) { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3; }
+  details.tutorial-disclosure > summary,
+  .main details:not(.sidebar-drawer) > summary { break-after: avoid; page-break-after: avoid; }
+  details.tutorial-disclosure > summary::after,
+  .main details:not(.sidebar-drawer) > summary::after { display: none; }
+}
+@media (max-width: 920px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; padding: .75rem 1rem; border-right: none; border-bottom: 1px solid var(--line); }
+  .brand { margin-bottom: .15rem; font-size: .98rem; }
+  .brand-sub { margin: 0 0 .5rem; font-size: .78rem; }
+  .sidebar-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; padding: .52rem .75rem; border: 1px solid var(--line); border-radius: .42rem;
+    background: var(--panel); color: var(--ink); font-weight: 650; font-size: .88rem;
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .sidebar-toggle::-webkit-details-marker { display: none; }
+  .sidebar-toggle::after { content: "▾"; font-size: .85em; color: var(--accent); transition: transform .15s ease; }
+  .sidebar-drawer[open] > .sidebar-toggle::after { transform: rotate(180deg); }
+  .sidebar-drawer[open] > .sidebar-nav { margin-top: .5rem; max-height: 65vh; overflow-y: auto; padding-right: .25rem; }
+  .main { border: none; padding: 1.25rem 1rem 2.6rem; }
+  .main, .content, #main-content, article, section, pre, .table-wrap, figure, details { min-width: 0; max-width: 100%; box-sizing: border-box; }
+}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">双语完整版 · 零 GPU 教学实验台 · 信息截止 2026-12-08</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="nav-part">导读与预备</div><ul class="nav-list">
+<li><a href="index.html">导读与导航</a>
+</li>
+<li><a href="00a_quickstart.html">入门前哨 · 15 分钟零 GPU 上手</a>
+</li>
+<li><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备</a>
+</li>
+</ul>
+<div class="nav-part">第一部分 · 底层原理与核心架构</div><ul class="nav-list">
+<li><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式</a>
+</li>
+<li><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影</a>
+</li>
+<li><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a>
+</li>
+<li><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构</a>
+</li>
+</ul>
+<div class="nav-part">第二部分 · 核心任务体系</div><ul class="nav-list">
+<li><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a>
+</li>
+<li><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声</a>
+</li>
+<li><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a>
+</li>
+<li><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
+</li>
+</ul>
+<div class="nav-part">第三部分 · 训练、实时对话与生产工程</div><ul class="nav-list">
+<li><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练</a>
+</li>
+<li><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习</a>
+</li>
+<li><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断</a>
+</li>
+<li><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+</li>
+<li><a href="13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+</li>
+<li><a href="14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+</li>
+</ul>
+<div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
+<li><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+</li>
+<li><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+</li>
+<li><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+</li>
+<li><a href="19_clinical-neuro-and-scientific-acoustics.html" class="active">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
+<ul class="toc-sub">
+<li><a href="#sec-19-1">19.1 域偏移轴二：无障碍非典型语音、口吃/构音障碍与临床声学生物标志物</a></li>
+<li><a href="#sec-19-1-1">19.1.1 物理与交互直觉：默认 VAD 与成人流利假设如何把特殊群体拒之门外</a></li>
+<li><a href="#sec-19-1-2">19.1.2 极小手算玩具例：口吃 VAD 误截、元音三角形塌缩与临床混杂快捷学习</a></li>
+<li><a href="#sec-19-1-3">19.1.3 零跳步数学推导：自适应端点保持、构音中心化比率与混杂 AUC 审计</a></li>
+<li><a href="#sec-19-1-4">19.1.4 临床与呼吸健康声学基础模型前沿</a></li>
+<li><a href="#sec-19-1-5">19.1.5 失效边界</a></li>
+<li><a href="#sec-19-2">19.2 [★★ 进阶选读] 域偏移轴三：神经/无声语音解码与构音运动学编码</a></li>
+<li><a href="#sec-19-2-1">19.2.1 物理与信息论直觉：构音器官的 5～15 Hz 带宽与脑机语音的因果延迟墙</a></li>
+<li><a href="#sec-19-2-2">19.2.2 极小手算玩具例：80 ms 流式 ECoG 延迟预算与 SPARC/Sylber 速率对比</a></li>
+<li><a href="#sec-19-2-3">19.2.3 零跳步数学推导：因果流式脑机语音延迟分解与声学—构音平滑反演</a></li>
+<li><a href="#sec-19-2-4">19.2.4 神经语音、sEMG 与构音编码前沿对照表</a></li>
+<li><a href="#sec-19-2-5">19.2.5 失效边界</a></li>
+<li><a href="#sec-19-3">19.3 [★★ 进阶选读] 域偏移轴四：生物声学与工业旋转机械声学异常检测</a></li>
+<li><a href="#sec-19-3-1">19.3.1 物理与信息论直觉：16 kHz / 80 维语音梅尔前端为何会混叠鸟鸣并抹平轴承故障</a></li>
+<li><a href="#sec-19-3-2">19.3.2 极小手算玩具例：梅尔高频展宽、奈奎斯特折叠与轴承 BPFO 故障频率</a></li>
+<li><a href="#sec-19-3-3">19.3.3 零跳步数学推导：梅尔分辨率定律、Perch 2.0 迁移几何与 DCASE 域偏移异常检测</a></li>
+<li><a href="#sec-19-3-4">19.3.4 生物声学与工业异常检测基础模型演进表</a></li>
+<li><a href="#sec-19-3-5">19.3.5 失效边界</a></li>
+<li><a href="#sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-08）</a></li>
+<li><a href="#sec-19-4-1">19.4.1 全章四轴域偏移工程选型与失效边界总表</a></li>
+<li><a href="#sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-08）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+</ul>
+<div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
+<li><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+</li>
+<li><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+</li>
+<li><a href="22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+</li>
+</ul>
+<div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
+<li><a href="research/index.html">源码与 GPU 复现研究手册总索引</a></li>
+<li><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a></li>
+<li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
+<li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
+<li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
+</ul>
+<div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
+<li><a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1 · Mel 谱与 RVQ 比特率失真实验室</a></li>
+<li><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2 · 多流延迟模式与 3D TMRoPE 时空同步实验室</a></li>
+<li><a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3 · OT-CFM 流匹配、CFG 与少步蒸馏实验室</a></li>
+<li><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 · 全双工打断、回馈词与 V2V 延迟瀑布实验室</a></li>
+<li><a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5 · GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室</a></li>
+<li><a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6 · 异构量化、显存预算与 FOA 空间坍缩实验室</a></li>
+</ul>
+</nav></details>
+  </aside>
+  <script>(function(){if(window.matchMedia&&window.matchMedia("(max-width: 920px)").matches){var d=document.querySelector(".sidebar-drawer");if(d)d.removeAttribute("open");}})();</script>
+  <main class="main" id="main-content" tabindex="-1">
+    
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</span>
+      <span class="lang-pill">
+        <a href="../site_en/19_clinical-neuro-and-scientific-acoustics.html" lang="en" hreflang="en">English</a>
+        <a href="../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
+      </span>
+    </nav>
+    <div class="content">
+      <h1>第 19 章 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</h1>
+<blockquote>
+<p><strong><code>[★★ 跨学科科学声学选修]</code> 与核心主线分工提示</strong>：原专题中的中文工程师核心必读模块——<strong>声调语言低码率 $f_0$ 坍塌与 <code>ToneUnit</code> 保调量化</strong>已前移归入 <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></strong>（图 80，<code>E03-19..20</code>），<strong>中英句内语码转换 BPE 膨胀与帧级 LAL 对齐</strong>已前移归入 <strong><a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5</a></strong>（图 80b，<code>E05-19..20</code>）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的<strong>三大跨学科科学声学前沿</strong>：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。</p>
+</blockquote>
+<figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img alt="图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-138">图 138</a> 把握跨学科声学迁移的物理诊断铁律：任何语音基础模型的跨界上限，取决于采样率 $f_s$、滤波频带、端点挂起窗与物理传感器载体是否同构——默认 <code>600 ms</code> VAD 会误截口吃静默阻塞，整句缓冲会令脑机语音失去对话交互感，而 <code>16 kHz / 80-Mel</code> 语音前端则会直接混叠高频鸟鸣并抹平轴承外圈冲击包络。本章包含 11 道零 GPU 实验（<a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>）与配套合成试听 WAV（<a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>）。</p>
+<h2 id="sec-19-1">19.1 域偏移轴二：无障碍非典型语音、口吃/构音障碍与临床声学生物标志物</h2>
+<p>即使语音完全是标准普通话或英语，如果说话人患有口吃（Stuttering）、由帕金森病/肌萎缩侧索硬化（ALS）/脑卒中/脑瘫引发的构音障碍（Dysarthria）、听障言语，或是处于声道尚未发育完全的儿童期与声带老化的高龄期，面向“流利青年成人”调校的语音识别与实时 Voice Agent 依然会发生系统性失灵。沿着同一生理声学轴再向前推进一步，人类非语言发声（咳嗽、呼吸、心肺听诊）又引出了备受瞩目却陷阱密布的临床健康声学基础模型。</p>
+<h3 id="sec-19-1-1">19.1.1 物理与交互直觉：默认 VAD 与成人流利假设如何把特殊群体拒之门外</h3>
+<p>回顾第 11 章讨论的全双工轮次切换机制：人类流利对话的轮次间隔平均仅约 $200\ \mathrm{ms}$，因此生产级 Voice Agent 往往把静音端点检测（VAD / EOT）的宽容挂起时间（Hangover）设定在 <strong>$500\sim 800\ \mathrm{ms}$</strong>，以追求极致的响应速度。</p>
+<p>然而，对一位存在<strong>静默阻塞（Silent Block）</strong>的口吃用户而言，在爆破音脱口之前出现 $1.0\sim 2.0\ \mathrm{s}$ 的喉部紧绷停顿是极为常见的生理现象。在默认 $600\ \mathrm{ms}$ 静音阈值面前，每一次句中卡顿都会被 Voice Agent 误判为“用户已说完”，导致助手在每一句话说了一半时就粗暴插话打断，使整个语音交互彻底不可用。与此同时，音节重复与拉长音（Prolongation）还极易诱发自回归 ASR 解码器陷入无限重复循环或离奇幻觉。</p>
+<p>对于构音障碍用户，核心声学偏移体现在两个正交维度上：其一是<strong>舌位与下颌活动范围受限</strong>，致使 <code>/a/, /i/, /u/</code> 等极端元音在 $(F_1, F_2)$ 共振峰平面上向中性央元音塌缩，声学边界严重模糊；其二是<strong>语速大幅放缓</strong>，正常人 15 秒即可说完的 35 词句子，中重度构音障碍患者可能需要超过 40 秒，直接撞破 Whisper 类编码器固定的 $30\ \mathrm{s}$ 切片窗口上限，触发无声截断或尾段幻觉。</p>
+<blockquote>
+<p><strong>跨学科物理第一课：$(F_1, F_2)$ 共振峰与口腔“元音疆域”</strong>
+人类口腔像一根可变形的共鸣管。第一共振峰 $F_1$ 反映<strong>舌位高低与张口度</strong>：嘴巴越张开、舌位越低，$F_1$ 越高，如 <code>/a/</code> 约 $730\ \mathrm{Hz}$，<code>/i/</code> 仅 $270\ \mathrm{Hz}$。第二共振峰 $F_2$ 反映<strong>舌位前后</strong>：舌尖越靠前，$F_2$ 越高，如 <code>/i/</code> 高达 $2290\ \mathrm{Hz}$，后元音 <code>/u/</code> 仅 $870\ \mathrm{Hz}$。因此，<code>/a/, /i/, /u/</code> 三点在 $(F_1, F_2)$ 平面上围成的“元音三角形”，直接画出了舌头在口腔里的二维可活动疆域；舌肌无力时三点向中央塌缩，不同元音便混成含糊一片。</p>
+</blockquote>
+<p>面向上述系统性排斥，学术界与工业界推动了三项里程碑式无障碍工程：</p>
+<ul>
+<li><strong>Google Project Euphonia（<code>arXiv:2409.09190</code>，Jiang 等）</strong>：累计采集超过 <strong>150 万条非典型语音、覆盖约 3,000 名言语障碍说话人</strong>并扩展至西/日/法/印地语，实证证明仅需针对单名用户的轻量个性化微调（10～30 分钟个人语音与纠错回流），便能在重度构音障碍场景大幅压低词错率，远胜零样本通用大模型。</li>
+<li><strong>UIUC Speech Accessibility Project（SAP）与 Interspeech 2025 挑战赛（<code>arXiv:2507.22047</code>，Zheng 等）</strong>：联合五大科技机构构建涵盖 <strong>5 类病因的 415 小时、524 名说话人</strong>共享语料（携手 AImpower.org 纳入口吃数据），并将 <strong>SemScore（语义意图保留分）</strong> 与逐字 WER 并列评测，衡量辅助沟通中的真实意图理解。</li>
+<li><strong>口吃识别与事件检测统一 LLM（<code>arXiv:2505.22005</code>）与经典临床评测语料</strong>：前者在 AS-70 上融合 CTC 软提示与<strong>口吃事件检测（SED）</strong>分支，显著压低阻塞与重复幻觉；研究端常用开放评测底座还包括 <strong><code>SEP-28k</code></strong>（<code>arXiv:2102.12394</code>，2.8 万段口吃事件标注）、构音障碍基准 <strong><code>TORGO</code></strong> 与 <strong><code>UASpeech</code></strong>、失语症语料 <strong><code>AphasiaBank</code></strong>，以及呼吸肺音基准 <strong><code>ICBHI 2017</code></strong>。</li>
+</ul>
+<h3 id="sec-19-1-2">19.1.2 极小手算玩具例：口吃 VAD 误截、元音三角形塌缩与临床混杂快捷学习</h3>
+<p>通过三组紧凑算例，把无障碍交互失效与临床混杂陷阱的数学骨架彻底算清（分别对应实验 <code>E19-01</code>、<code>E19-02</code> 与 <code>E19-03</code>）。</p>
+<ol>
+<li><strong>口吃静默阻塞与自适应宽容挂起手算</strong>：假设某口吃用户句中静默阻塞时长 $T_{\mathrm{block}}$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75,\; 0.45^2)$（中位数 $e^{6.75} \approx 854\ \mathrm{ms}$）。对默认 $600\ \mathrm{ms}$ 静音阈值，标准化分位数 $z = (\ln 600 - 6.75)/0.45 \approx -0.785$，右尾截断概率高达 $78.37\%$（十次卡顿近八次会被误打断）。若结合句法未完成度 $p_{\mathrm{cont}} = 0.90$ 与 SED 紧绷置信度 $s_{\mathrm{disf}} = 0.80$ 将宽容挂起动态扩展至 $1{,}800\ \mathrm{ms}$，标准化分位数跃升至 $z = (\ln 1800 - 6.75)/0.45 \approx +1.657$，右尾截断率骤降至 <strong>$4.88\%$</strong>。</li>
+<li><strong>元音三角形面积（VSA）塌缩手算</strong>：在 $(F_1, F_2)$ 共振峰平面上取健康成人三顶点 <code>/a/=(730, 1090)</code>、<code>/i/=(270, 2290)</code>、<code>/u/=(300, 870)</code>（单位 Hz）。用二维鞋带行列式公式计算面积：
+   $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
+   当构音障碍使三顶点收缩至 <code>/a/=(580, 1260)</code>、<code>/i/=(380, 1790)</code>、<code>/u/=(400, 1140)</code>，同一公式算得 $\mathrm{VSA}_{\mathrm{dys}} = 59{,}700\ \mathrm{Hz}^2$，可用发音辨识空间骤缩 <strong>$80.65\%$</strong>。</li>
+<li><strong>临床混杂捷径（Coppock 2024 机制）极简直观例</strong>：设医院队列中 $90\%$ 的阳性患者使用诊室麦克风 A 录音（高频衰减、底噪高），而 $90\%$ 的健康对照在家使用手机 B 录音。即使两类人的咳嗽声本身毫无病理区别，一台只识别“是不是麦克风 A”的分类器在随机拆分测试集上依然能轻松拿走接近 $0.90$ 的超高 ROC-AUC；一旦换到设备均衡或设备反转的新医院，该分类器瞬间失明。</li>
+</ol>
+<h3 id="sec-19-1-3">19.1.3 零跳步数学推导：自适应端点保持、构音中心化比率与混杂 AUC 审计</h3>
+<h4 id="sec-1">1. 口吃阻塞截断概率与句法—障碍联合自适应挂起</h4>
+<p>记静音阻塞时长 $T_{\mathrm{block}} > 0$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$——物理停顿必然为正且具有显著右偏长尾，多数卡顿落在 $0.5\sim 1.2\ \mathrm{s}$，少数可延伸至 $2\ \mathrm{s}$ 以上。</p>
+<p>令标准化分位数 $z = (\ln T_{\mathrm{hang}} - \mu_{\ln}) / \sigma_{\ln}$，由互补误差函数 $\operatorname{erfc}(u) = \frac{2}{\sqrt{\pi}}\int_u^\infty e^{-v^2}\,\mathrm{d}v$ 与标准正态尾概率的关系 $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z / \sqrt{2})$，对任意固定阈值 $T_{\mathrm{hang}} > 0$，过早打断的解析概率为：</p>
+<p id="eq-19-1" class="equation-anchor">$$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{19-1}$$</p>
+<p>若一味将所有场景的全局挂起时间硬改为 $2{,}000\ \mathrm{ms}$，流利对话的轮次延迟又会难以忍受。合理做法是构造<strong>语义—障碍门控自适应挂起策略</strong>：在流式解码前缀 $y_{1:t}$ 上联合估计语义未完结概率 $p_{\mathrm{cont}}(y_{1:t}) \in [0, 1]$ 与前端 SED 检出的口吃紧绷/延长分 $s_{\mathrm{disf}} \in [0, 1]$：</p>
+<p id="eq-19-2" class="equation-anchor">$$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max}}\cdot \operatorname{clip}\!\Bigl(p_{\mathrm{cont}}(y_{1:t})\bigl(1 + \alpha_{\mathrm{sed}}\,s_{\mathrm{disf}}\bigr),\; 0,\; 1\Bigr) \tag{19-2}$$</p>
+<p><strong>退化极限自检</strong>：当用户流利说完完整句子到达自然轮次边界时，$p_{\mathrm{cont}} \to 0$，式 <code>(18-2)</code> 自动收缩回基础响应阈值 $T_{\mathrm{base}}$（实验 <code>E19-01</code> 中流利句尾仅 $670.0\ \mathrm{ms}$）。</p>
+<p>当用户在句中出现高未完结度并伴随阻塞征兆时，门控平滑打开至 $T_{\mathrm{base}} + \Delta T_{\mathrm{max}} = 2{,}000\ \mathrm{ms}$。实验 <code>E19-01</code> 显示，该机制将 200 次口吃阻塞的实测误截率从 <strong>$75.0\%$</strong> 压低至 <strong>$4.5\%$</strong>，成功挽救了 <strong>$94.0\%$</strong> 的过早打断。</p>
+<h4 id="sec-2">2. 构音障碍元音空间面积与中心化比率（VSA / FCR）</h4>
+<p>给定 <code>/a/, /i/, /u/</code> 三个锚点元音的一、二共振峰坐标 $(F_{1a}, F_{2a}), (F_{1i}, F_{2i}), (F_{1u}, F_{2u})$，定义<strong>元音空间面积（VSA）</strong>与对说话人声道长度更稳健的无量纲<strong>共振峰中心化比率（Formant Centralization Ratio, FCR）</strong>：</p>
+<p id="eq-19-3" class="equation-anchor">$$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) + F_{1u}(F_{2i}-F_{2a})\Big|, \qquad \mathrm{FCR} = \frac{F_{2u} + F_{2a} + F_{1i} + F_{1u}}{F_{2i} + F_{1a}} \tag{19-3}$$</p>
+<p>为何 FCR 把这四个频率放进分子、那两个放进分母？当构音肌群无力令元音向口腔中央塌缩时，原本偏低的四个极端值（$F_{2u}, F_{2a}, F_{1i}, F_{1u}$）齐齐升高，而原本最高的两个极端值（$F_{2i}, F_{1a}$）齐齐降低——分子升、分母降，把退化信号成倍放大，且分子分母同为频率量纲，自动抵消男女老幼声道长度的比例缩放。</p>
+<p><strong>退化极限自检</strong>：随着构音肌群无力加重，三个元音的舌位向中性央元音 $(F_1^*, F_2^*)$ 退化。此时式 <code>(18-3)</code> 分子中三组差值全趋于零，故 $\mathrm{VSA} \to 0$，同时 $\mathrm{FCR} \to (2 F_2^* + 2 F_1^*)/(F_2^* + F_1^*) = 2.0$。</p>
+<p>实验 <code>E19-02</code> 核算了健康人（$\mathrm{FCR} = 0.8377$）向中重度构音障碍（$\mathrm{FCR} = 1.3418$）的恶化轨迹，并验证 35 词句子在 $48\ \mathrm{WPM}$ 慢语速下长达 $43.75\ \mathrm{s}$，致使 Whisper 固定 $30\ \mathrm{s}$ 窗口直接截断 <strong>$31.43\%$</strong> 的尾部内容。</p>
+<h4 id="sec-3">3. 临床声学分类器的混杂分解与精确 ROC-AUC 审计</h4>
+<p>设每条临床录音提取的特征 $\mathbf{x} = [\mathbf{z}_{\mathrm{bio}};\; \mathbf{z}_{\mathrm{dev}}] \in \mathbb{R}^{D}$ 同时包含微弱的真实生理生物标志物 $\mathbf{z}_{\mathrm{bio}}$（效应量 $\delta_{\mathrm{bio}}$）与强烈的设备/信噪比特征 $\mathbf{z}_{\mathrm{dev}}$，其硬件偏移满足 $\delta_{\mathrm{dev}} \gg \delta_{\mathrm{bio}}$。</p>
+<p>记真实疾病标签为 $y \in \{0, 1\}$，设备或站点标签为 $d \in \{0, 1\}$。在存在招募或硬件偏置的训练与随机测试集中，有 $P(d = 1 \mid y = 1) = \rho_{\mathrm{conf}} > 0.5$ 且 $P(d = 1 \mid y = 0) = 1 - \rho_{\mathrm{conf}}$。对任意打分头 $s(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} - b$，其精确 ROC-AUC 等于曼—惠特尼成对排序概率：</p>
+<p id="eq-19-4" class="equation-anchor">$$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{19-4}$$</p>
+<p>记列去均值后的训练特征矩阵为 $\mathbf{X}_c$。在混杂训练集上以正则最小二乘拟合 $\mathbf{w}_{\mathrm{naive}} = (\mathbf{X}_c^\top \mathbf{X}_c + \lambda \mathbf{I})^{-1}\mathbf{X}_c^\top (2\mathbf{y} - \mathbf{1})$ 时，因 $\delta_{\mathrm{dev}} \gg \delta_{\mathrm{bio}}$，权重能量几乎全部倾斜至 $\mathbf{z}_{\mathrm{dev}}$ 子空间。</p>
+<p>为消除设备捷径，必须在<strong>同病种内部</strong>分别求设备均值差再平均，得到类内设备偏移方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$，再构造正交投影矩阵 $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ 剔除设备方向。如果跨病种直接拿全部设备 A 均值减设备 B 均值，由于 $d$ 与 $y$ 高度绑定，会把真实的病理方向 $\mathbf{z}_{\mathrm{bio}}$ 也一并投影擦除：</p>
+<p id="eq-19-5" class="equation-anchor">$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{19-5}$$</p>
+<p>实验 <code>E19-03</code> 复现了这一完整链条：当 $\rho_{\mathrm{conf}} = 0.90$、$\delta_{\mathrm{dev}} = 3.2$、$\delta_{\mathrm{bio}} = 0.55$ 时，朴素分类器在随机划分测试集上取得耀眼的虚假 <strong>$\mathrm{AUC} = 0.8646$</strong>，但其对设备标签本身的泄漏检测 AUC 高达 <strong>$0.9850$</strong>。</p>
+<p>一旦移至设备均衡去混杂测试集，其 AUC 立刻跌至 <strong>$0.4786$</strong>，移至设备反转的新站点更跌至 <strong>$0.1067$</strong>。反观经式 <code>(18-5)</code> 去混杂正交投影后训练的分类器，虽然随机混杂集分数（$0.534$）与设备泄漏分数（$0.576$）因失去捷径而大幅回落，却在设备均衡（$0.5879$）与设备反转（$0.5559$）站点上均稳健守住了真实生理信号下限。</p>
+<figure id="fig-81" class="book-figure"><a class="figure-original" href="../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" title="点击查看原尺寸图"><img alt="图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比" src="../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" /></a><figcaption>图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比</figcaption></figure>
+<p><strong>三步读<a class="fig-ref" href="#fig-81">图 81</a></strong>：</p>
+<ol>
+<li>先看左图 <code>(a)</code>（对应 <code>E19-01</code>）：左轴蓝色直方图呈现中位 $854\ \mathrm{ms}$ 的对数正态阻塞分布，右轴锈红曲线为理论误截断率——红虚线处的默认 $600\ \mathrm{ms}$ VAD 误截高达 $75.0\%$；若单纯延至 $1{,}500\ \mathrm{ms}$，曲线仍留存约 $8.2\%$ 截断风险；绿点划线处的自适应无障碍 EOT（均 $1{,}989\ \mathrm{ms}$）将误截压至 $4.5\%$（救援 $94.0\%$）。</li>
+<li>再看右图 <code>(b)</code>（对应 <code>E19-03</code>）：以虚线 $\mathrm{AUC} = 0.50$ 为随机基准对比四组柱子，锈红朴素模型在左侧混杂集（$0.865$）与设备泄漏（$0.985$）虚高，换到右侧均衡（$0.479$）与反转新医院（$0.107$）瞬间崩塌。</li>
+<li>最后留意四根斜纹青绿柱：正交投影在随机集降回 $0.534$（剪断麦克风捷径），却在反转新医院稳守 $0.556$，印证了去混杂的真实泛化价值。</li>
+</ol>
+<blockquote>
+<p><strong>试听对比（Groups B &amp; C 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）</strong>：以下四段 $16\ \mathrm{kHz}$ 音频均为纯 NumPy 确定性合成（不含任何真实患者录音）。需要说明的是，Group C 经听觉安全响度校准（共享增益 <code>0.9171</code>），将干咳（$-23.89\ \mathrm{dBFS}$）与呼气哮鸣（$-19.67\ \mathrm{dBFS}$）的 RMS 差值控制在仅 <strong><code>4.22 dB</code></strong> 的安全窗内，避免耳机连续试听时突发响度惊吓；另注本章与 <code>E19-04</code>/<code>E19-10</code> 统一采用<strong>超额峰度</strong> $\kappa - 3$（标准高斯为 $0.0$），与第 18 章式 <code>(17-18)</code> 的原始峰度（高斯为 $3.0$）相差常数 $3$。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（音频文件 / 组别与共享增益）"><table>
+<thead>
+<tr>
+<th scope="col">音频文件</th>
+<th scope="col">组别与共享增益</th>
+<th scope="col">RMS / Peak (dBFS)</th>
+<th scope="col">关键时间戳、量化特征与听觉观察要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav"><code>ch19_stutter_block_prolong.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_stutter_block_prolong.wav" src="../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴二无障碍 (<code>0.4516</code>)</td>
+<td>$-23.83$ / $-6.34$</td>
+<td><code>0.06–0.46 s</code> 起音后进入 <strong><code>0.46–1.71 s</code>（$1.25\ \mathrm{s}$）静默阻塞</strong>（$-60.10\ \mathrm{dBFS}$），<code>1.71–2.50 s</code> 出现擦音与元音延长</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav"><code>ch19_dysarthric_slurred.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_dysarthric_slurred.wav" src="../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴二无障碍 (<code>0.4516</code>)</td>
+<td>$-17.83$ / $-1.41$</td>
+<td>全程 <code>0.12–2.44 s</code> 语速迟缓、共振峰向中性央元音收拢、基频单调并伴约 $5\ \mathrm{Hz}$ 轻度气声震颤</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav"><code>ch19_respiratory_dry_cough.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_respiratory_dry_cough.wav" src="../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴二呼吸机制 (<code>0.9171</code>)</td>
+<td>$-23.89$ / $-1.41$</td>
+<td><code>0.14 / 0.90 / 1.66 s</code> 三次短促干咳爆发：超额峰度 <strong>$33.25$</strong>、波峰因数 $13.30$、宽带谱平坦度 <strong>$0.4535$</strong>（见 <code>E19-04</code>）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav"><code>ch19_respiratory_wheeze.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_respiratory_wheeze.wav" src="../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴二呼吸机制 (<code>0.9171</code>)</td>
+<td>$-19.67$ / $-11.91$</td>
+<td><code>0.16–2.40 s</code> 连续呼气期约 $450\ \mathrm{Hz}$ 窄带单音哮鸣（与干咳仅差 <code>4.22 dB</code>）：超额峰度 <strong>$-0.45$</strong>、窄带峰中比 <strong>$75.66\ \mathrm{dB}$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>盲听自测</strong>：试听 <code>ch19_stutter_block_prolong.wav</code> 时在心中默数 <code>0.46 s</code> 之后的静音时长——如果在 <code>0.6 s</code> 就抢话会打断哪一时刻才脱口的延长音？再对比干咳与哮鸣，体会“瞬态宽带冲击（高峰度）”与“持续窄带哨音（高峰中比）”的听觉分界。</p>
+</blockquote>
+<h3 id="sec-19-1-4">19.1.4 临床与呼吸健康声学基础模型前沿</h3>
+<p>与语音模型一样，掩码自编码器（MAE）、自监督对比预训练与音频—大语言模型融合也在 2024～2025 年迅速进入咳嗽、呼吸、心音图（PCG）与临床嗓音生物标志物领域：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（模型或基准计划 / 年份与核验出处）"><table>
+<thead>
+<tr>
+<th scope="col">模型或基准计划</th>
+<th scope="col">年份与核验出处</th>
+<th scope="col">预训练数据与骨干架构</th>
+<th scope="col">临床研究目标与核心工程启发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Audio-MAE</strong></td>
+<td>2022, <code>arXiv:2207.06405</code></td>
+<td>80% 高掩码率频谱图 ViT 掩码自编码器（NeurIPS 2022）</td>
+<td>奠定非语言健康与通用环境声频谱 MAE 范式，是 Google <code>HeAR</code> 等临床编码器的直接架构先驱</td>
+</tr>
+<tr>
+<td><strong>Google HeAR</strong></td>
+<td>2024, <code>arXiv:2403.02522</code></td>
+<td>ViT MAE，预训练于 <strong>3.13 亿段</strong> 2 秒非语言健康发声（咳嗽、呼吸、清嗓）</td>
+<td>面向结核病、肺功能等少标注呼吸筛查；许可暗礁 <code>L25</code>：代码 Apache-2.0，权重受 <strong>HAI-DEF</strong>（健康 AI 开发者基础条款）门控</td>
+</tr>
+<tr>
+<td><strong>OPERA</strong></td>
+<td>2024, <code>arXiv:2406.16148</code></td>
+<td>开源预训练与统一评测套件（<code>OPERA-CT/CE/GT</code>），含 <code>ICBHI 2017</code> 等 <strong>13.6 万条（440 h）</strong> 呼吸音频</td>
+<td>首次建立跨 19+ 项呼吸健康任务的可复现开放基准，降低临床声学研究门槛</td>
+</tr>
+<tr>
+<td><strong>RespLLM</strong></td>
+<td>2024, <code>arXiv:2410.05361</code></td>
+<td>跨模态注意力＋指令微调临床音频 LLM，联合输入呼吸音频与患者人口学/症状病史</td>
+<td>实证揭示<strong>纯音频单独输入明显弱于“音频＋临床上下文”多模态联合推理</strong></td>
+</tr>
+<tr>
+<td><strong>心肺声学基础模型探针</strong></td>
+<td>2025, <code>arXiv:2504.18004</code> / <code>2505.20745</code></td>
+<td>在心音图（PCG）与肺部听诊上系统探测 HuBERT、wav2vec 2.0、WavLM、Whisper 等语音基础模型</td>
+<td>定位哪些隐藏层最完整地保留心率周期、心脏杂音与哮鸣/湿啰音等心肺声学线索</td>
+</tr>
+<tr>
+<td><strong>Bridge2AI-Voice &amp; MARVEL</strong></td>
+<td>2025, <code>arXiv:2508.20717</code></td>
+<td>NIH 多中心临床嗓音—电子病历联合数据集；<code>MARVEL</code> 多任务主干仅在派生声学特征上运行</td>
+<td>探索神经、呼吸与嗓音病变联合筛查，通过<strong>不传输原始语音波形</strong>从架构层面降低隐私风险</td>
+</tr>
+<tr>
+<td><strong>ElevenLabs Scribe v3 Live Medical</strong></td>
+<td>2026（闭源商业 API）</td>
+<td>90+ 语种实时/批处理转写，带词级时间戳、说话人分离、非语音事件标定与临床医学专版</td>
+<td>工业界医疗问诊记录与专有术语转写标杆，须评估 BAA（HIPAA 商业伙伴协议）合规与端侧脱敏需求</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>科学严谨性与医疗合规警示盒（Coppock 等 2024 混杂审计与非诊断声明）</strong>：</p>
+<ol>
+<li><strong>“聪明汉斯”混杂快捷学习陷阱（Coppock 等，<em>Nature Machine Intelligence</em>, 2024）</strong>：对英国政府逾 <strong>67,000 条</strong>真实人群录音的大规模审计表明，此前文献中广受赞誉的 $>85\%$ AUC 咳嗽新冠分类器大多学到了<strong>招募偏置、自报症状混杂、环境背景噪声与智能手机麦克风硬件指纹</strong>，而非真正的呼吸道病毒声学病理特征。一旦严格控制上述混杂变量，音频分类器的筛查性能反而不如简单的症状问询表。任何临床声学研发都须强制执行<strong>说话人隔离（Subject-Disjoint）、设备隔离（Device-Disjoint）与医疗机构隔离（Site-Disjoint）</strong>测试划分，使用式 <code>(18-4)</code> 与 <code>(18-5)</code> 审计嵌入特征对设备/噪声的可预测性，并始终以非音频临床基线作对照。</li>
+<li><strong>双重生物识别隐私边界（PII + PHI）</strong>：原始人类语音乃至短促的咳嗽与呼吸声，同时具备<strong>声纹身份重识别能力（PII）</strong>与<strong>受保护健康状态敏感属性（PHI）</strong>，双重触及美国 HIPAA 与欧盟 GDPR 生物特征条款（合规与声纹脱敏机制详见第 17 章 §17.5）。工程系统应优先在端侧提取不可逆嵌入或采用 MARVEL 式的派生特征接口，避免云端明文留存原始呼吸录音。</li>
+<li><strong>明确非诊断免责与 FDA SaMD 监管底线</strong>：本章介绍的全部临床声学模型、统计探针与零 GPU 仿真代码<strong>仅限学术研究、教学机理演示与早期筛查辅助探索，不构成任何医疗诊断、治疗建议或临床决策依据，不得替代执业医师的正式检查与诊断</strong>。任何试图进入临床实践的产品均须通过医疗器械软件（如 FDA SaMD 与预设变更控制计划 PCCP）的多中心前瞻性临床试验、跨年龄/性别/口音/手机型号校准与监管审批，且应明确限定在临床医生辅助分诊定位之内。</li>
+</ol>
+</blockquote>
+<h3 id="sec-19-1-5">19.1.5 失效边界</h3>
+<blockquote>
+<p><strong>本节失效边界</strong>：固定 $500\sim 800\ \mathrm{ms}$ 静音阈值的常规 Voice Agent 在面对句中静默阻塞超过 $1\ \mathrm{s}$ 的口吃说话人时，误打断率可超过 $70\%$；固定 $30\ \mathrm{s}$ 编码窗口在语速低于 $60\ \mathrm{WPM}$ 的构音障碍长句中会直接截断尾部语义；而在临床呼吸音频建模中，只要训练与测试未严格隔离说话人、麦克风硬件与采集医院，超过 $0.85$ 的随机划分 AUC 往往反映的是设备混杂捷径而非真实病理规律。</p>
+</blockquote>
+<hr />
+<h2 id="sec-19-2">19.2 <code>[★★ 进阶选读]</code> 域偏移轴三：神经/无声语音解码与构音运动学编码</h2>
+<blockquote>
+<p><strong>明确范围边界说明</strong>：本节仅从信号处理、延迟建模与表征编码视角剖析神经/无声语音解码与构音运动学压缩原理，不涉及神经外科电极植入手术方案或临床医疗器械操作规程。</p>
+</blockquote>
+<p>前两条轴处理的仍是空气传播的声压波形。如果发声通道因重度瘫痪或 ALS 受损，或在嘈杂机舱、私密办公区需要“默读无声交互”，输入信号就会发生彻底的物理载体偏移——从声压变成<strong>大脑运动皮层神经电信号（ECoG / 皮层内微电极 / MEG / EEG）</strong>或<strong>面部与颈部构音肌肉的表面肌电（sEMG）</strong>。奇妙的是，理解生物电语音解码的一把关键钥匙，恰恰在于反问一个经典声学问题：<strong>为什么人类语音可以被压缩到远低于原始声学熵的极低码率而不失可懂度？</strong></p>
+<h3 id="sec-19-2-1">19.2.1 物理与信息论直觉：构音器官的 5～15 Hz 带宽与脑机语音的因果延迟墙</h3>
+<p>声压波形以每秒数万次的高频振荡充满空气，但其背后的物理发声引擎——舌尖、舌面、舌背、上下唇、下颌、软腭与声门——是一套受肌肉质量与惯性严格约束的<strong>低维平滑物理动力学系统</strong>。人类说话时，这些构音器官的机械运动轨迹带宽被天然限制在 <strong>$5\sim 15\ \mathrm{Hz}$</strong> 之内。声学波形的高频细节，本质上只是低频缓慢变化的声道几何形状调制声带激励或湍流噪声所产生的次生结果。</p>
+<blockquote>
+<p><strong>跨学科物理第一课：五类神经与无声语音信号载体速览</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（信号载体 / 传感器放置位置）"><table>
+<thead>
+<tr>
+<th scope="col">信号载体</th>
+<th scope="col">传感器放置位置</th>
+<th scope="col">侵入性</th>
+<th scope="col">空间分辨率与信噪比</th>
+<th scope="col">典型交互边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>皮层内微电极</strong></td>
+<td>植入运动皮层内部</td>
+<td>有创开颅</td>
+<td>极高（单神经元脉冲）</td>
+<td>支持 12.5 万词实时脑机解码</td>
+</tr>
+<tr>
+<td><strong>高密度 ECoG</strong></td>
+<td>贴附于大脑皮层表面</td>
+<td>有创开颅</td>
+<td>高（毫米级皮层局部电位）</td>
+<td><code>80 ms</code> 流式发声首包 <code>~210 ms</code></td>
+</tr>
+<tr>
+<td><strong>脑磁图（MEG）</strong></td>
+<td>头部外部超导磁屏蔽罩</td>
+<td>无创</td>
+<td>中高（不受颅骨电导衰减）</td>
+<td>打字式开放词表 MEG 平均 CER <code>32%</code>（最优 <code>19%</code>）</td>
+</tr>
+<tr>
+<td><strong>头皮脑电（EEG）</strong></td>
+<td>贴附于头皮外部</td>
+<td>无创</td>
+<td>低（颅骨低通与容积传导）</td>
+<td>成本最低，开放词表 CER 约 <code>67%</code></td>
+</tr>
+<tr>
+<td><strong>表面肌电（sEMG）</strong></td>
+<td>贴附于面部与颈部皮肤</td>
+<td>无创</td>
+<td>中高（直测构音肌群电势）</td>
+<td>适于无声口型交互，怕出汗位移</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
+<p>这一物理事实直接连接了神经语音接口与下一代超低码率语音编码器两条前沿支线：</p>
+<ul>
+<li><strong>有创神经假体突破流式延迟墙</strong>：Card 等（<em>NEJM</em>, 2024）在重度 ALS 患者运动皮层植入微电极阵列，仅需约 $30\ \mathrm{min}$ 校准即支持 <strong>125,000 词大词表、约 $32\ \mathrm{WPM}$</strong> 的高精度文本解码。然而，早期脑机语音合成往往需要等待整句说完才能输出声音，带来长达数秒的交互停滞。2025 年，Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）在高密度皮层脑电（ECoG）上引入<strong>循环神经换能器（Recurrent Neural Transducer）</strong>，以 <strong>$80\ \mathrm{ms}$ 因果增量</strong>把意图言语实时流式解码为连续、大词表、个性化的合成语音，首次将脑机发声延迟压入 <strong>1 秒以内</strong>，彻底打通了实时自然对话的可能。</li>
+<li><strong>无创脑磁/脑电与共享因果子空间</strong>：Meta 团队 d'Ascoli 等（<code>arXiv:2412.17829</code>）在 <strong>723 名受试者、逾 500 万词</strong>的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（<code>2502.17480</code>）的 Brain2Qwerty v1 打字式脑转文模型在 MEG 上取得平均 CER $32\%$（最优 $19\%$），EEG 为 $67\%$；Zhang 等（<code>2608.18114</code>）的 Brain2Qwerty v2 自然句解码（仅 MEG，9 名受试者）报告平均 WER $39\%$（最优 $22\%$），与 v1 的 CER 口径不同。2026 年的机理可解释性研究（<code>2602.01247</code>、<code>2609.31992</code>）进一步借跨模式激活修补证明，<strong>有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形</strong>。</li>
+<li><strong>表面肌电（sEMG）无声语音接口</strong>：相比头皮 EEG，贴附于面部和颈部的 sEMG 传感器无需开颅，却能以高得多的信噪比捕捉无声口型运动时的肌肉电势。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）直接把 sEMG 映射到自监督语音表征（S3）实现端到端无声语音合成（已在 ALS 受试者上验证）；<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）通过预训练期随机通道丢弃让极简穿戴阵列保持清晰可懂度；<code>arXiv:2603.11877</code> 则系统梳理了大语言模型如何借潜语义对齐弥补肌电信号稀疏性。</li>
+<li><strong>从构音物理出发的语音编码（SPARC 与 Sylber 2.0）</strong>：UC Berkeley 团队提出的 <strong>SPARC</strong>（Cho 等，<code>arXiv:2406.12998</code>，<em>IEEE JSTSP</em> 2024）直接从原始语音反演 <strong>12 路类似电磁构音仪（EMA）的物理声道运动轨迹</strong>（$50\ \mathrm{Hz}$）外加 <strong>2 路主声源特征</strong>（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 <strong>Sylber</strong>（<code>2410.07168</code>）与 <strong>Sylber 2.0</strong>（<code>2601.22306</code>）进一步将构音平滑归纳偏置推进至<strong>约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率</strong>，在不牺牲发音连贯性的前提下把语音 token 序列压缩了一个数量级。</li>
+</ul>
+<h3 id="sec-19-2-2">19.2.2 极小手算玩具例：80 ms 流式 ECoG 延迟预算与 SPARC/Sylber 速率对比</h3>
+<p>先用三组简洁算例把握本节的延迟、正则反演与码率直觉（分别对应实验 <code>E19-05</code>、<code>E19-06</code> 与 <code>E19-07</code>）。</p>
+<ol>
+<li><strong>80 ms 流式 ECoG vs. 滑窗与整句缓存延迟手算</strong>：设一条尝试口语句子总长 $D_{\mathrm{utt}} = 3{,}500\ \mathrm{ms}$，神经编码器耗时 $28\ \mathrm{ms}$、因果换能器耗时 $22\ \mathrm{ms}$、流式声码器耗时 $45\ \mathrm{ms}$、音频播放缓冲 $35\ \mathrm{ms}$（后段固定管线合计 $130\ \mathrm{ms}$）。传统整句批处理须等整句结束，首音总延迟高达 $3{,}500 + 130 = 3{,}630\ \mathrm{ms}$；采用 $500\ \mathrm{ms}$ 准流式滑窗降至 $500 + 130 = 630\ \mathrm{ms}$；而 $80\ \mathrm{ms}$ 因果流式增量更将首包起音压至 $80 + 130 = 210\ \mathrm{ms}$（较整句提速 <strong>$17.29\times$</strong>，稳稳落入 $\lt 1\ \mathrm{s}$ 自然对话窗）。但也请对比<a href="15_spatial-array-enhancement-bridge.html#sec-15-4">第 15 章 §15.4</a>的助听器 $\lt 5\ \mathrm{ms}$ 梳状滤波墙：$210\ \mathrm{ms}$ 仍是助听器红线的 $42\times$，两者分属截然不同的生理反馈闭环。</li>
+<li><strong>声学—构音病态反演直觉</strong>：同一组声学共振峰有时可由略有不同的舌位与唇形组合产生（声道—声学多对一映射）。对前向矩阵作奇异值分解 $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$，则伪逆把观测噪声 $\boldsymbol{\epsilon}$ 映射为 $\mathbf{A}^+\boldsymbol{\epsilon} = \mathbf{V}\boldsymbol{\Sigma}^{-1}\mathbf{U}^\top\boldsymbol{\epsilon}$。当条件数 $\kappa(\mathbf{A}) = 1.5 / 0.06 = 25$ 时，幅度仅 $0.08$ 的噪声沿最小奇异方向会被放大 $1 / 0.06 \approx 16.7\times$，把平滑舌位撕成剧烈高频锯齿；加入 $5\sim 15\ \mathrm{Hz}$ 物理加速度平滑项后，高频抖动随即被滤平。</li>
+<li><strong>60 秒语音序列压缩账本</strong>：对一段 $60\ \mathrm{s}$ 连续口语，50 Hz SSL 编码器或 SPARC 轨迹输出 $3{,}000$ 帧，12.5 Hz Mimi 编解码器输出 $750$ 帧，而 $4.5\ \mathrm{Hz}$ 的 Sylber 2.0 音节级表征仅需 <strong>$270$ 个单元</strong>，较 50 Hz 压缩 <strong>$11.11\times$</strong>。按每音节单元约 12 bit 折算，其等效码率仅约 $54\ \mathrm{bps}$，极大缓解了长上下文语音语言模型的二次注意力负担。</li>
+</ol>
+<h3 id="sec-19-2-3">19.2.3 零跳步数学推导：因果流式脑机语音延迟分解与声学—构音平滑反演</h3>
+<h4 id="sec-1-2">1. 因果流式脑机语音端到端延迟模型</h4>
+<p>记神经信号因果采集增量帧移为 $T_{\mathrm{inc}}$，神经编码器、因果换能器、流式声码器与扬声器播放缓冲的单步计算耗时分别为 $T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}, T_{\mathrm{buf}}$。对比整句批处理延迟 $L_{\mathrm{utt}}$ 与增量流式起音延迟 $L_{\mathrm{stream}}$，同时列出可持续不积压的实时率约束 $\mathrm{RTF}_{\mathrm{causal}}$（呼应第 14 章音频评测红线 #3，按新增帧移时长归一化）：</p>
+<p id="eq-19-6" class="equation-anchor">$$L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}}, \qquad L_{\mathrm{utt}} = D_{\mathrm{utt}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}} + T_{\mathrm{buf}} \tag{19-6}$$</p>
+<p id="eq-19-7" class="equation-anchor">$$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{19-7}$$</p>
+<p>当 $\mathrm{RTF}_{\mathrm{causal}} > 1$ 时，例如实验 <code>E19-05</code> 中三模块串行总耗时 $95\ \mathrm{ms} > 80\ \mathrm{ms}$，系统须采用流水线并行策略，使编码器、换能器与声码器跨时间步重叠执行。只要最慢单级耗时 $45\ \mathrm{ms} \lt  80\ \mathrm{ms}$ 即可维持吞吐不积压，而首包起音延迟依然精确由式 <code>(18-6)</code> 决定。</p>
+<h4 id="sec-2-2">2. SPARC 声学—构音平滑反演（AAI）的变分闭式解</h4>
+<p>设在 $T$ 帧（如 $50\ \mathrm{Hz}$ 下 $1\ \mathrm{s}$ 取 $T=50$）内，真实构音轨迹矩阵为 $\mathbf{U} = [\mathbf{u}_1, \dots, \mathbf{u}_T]^\top \in \mathbb{R}^{T \times M}$，声学观测矩阵为 $\mathbf{Y} \in \mathbb{R}^{T \times D}$，前向声道模型为 $\mathbf{y}_t = \mathbf{A}\mathbf{u}_t + \boldsymbol{\epsilon}_t$。</p>
+<p>为将构音器官的 $5\sim 15\ \mathrm{Hz}$ 惯性平滑先验编入反演过程，构造二阶时间差分算子 $\mathbf{D}_2 \in \mathbb{R}^{(T-2)\times T}$，其第 $t$ 行对应加速度 $\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}$。以 $T = 5$ 帧为例，该矩阵具体写作：</p>
+<p>$$\mathbf{D}_2 = \begin{bmatrix} 1 & -2 & 1 & 0 & 0 \\ 0 & 1 & -2 & 1 & 0 \\ 0 & 0 & 1 & -2 & 1 \end{bmatrix} \in \mathbb{R}^{3\times 5}$$</p>
+<p>将逐帧拟合误差与加速度惩罚合写为矩阵弗罗贝尼乌斯范数，极小化如下二次变分泛函：</p>
+<p id="eq-19-8" class="equation-anchor">$$\mathcal{L}_{\mathrm{AAI}}(\mathbf{U}) = \sum_{t=1}^{T}\big\|\mathbf{A}\mathbf{u}_t - \mathbf{y}_t\big\|_2^2 + \lambda_{\mathrm{kin}}\sum_{t=2}^{T-1}\big\|\mathbf{u}_{t+1} - 2\mathbf{u}_t + \mathbf{u}_{t-1}\big\|_2^2 = \big\|\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\big\|_F^2 + \lambda_{\mathrm{kin}}\big\|\mathbf{D}_2\mathbf{U}\big\|_F^2 \tag{19-8}$$</p>
+<p>将弗罗贝尼乌斯范数展开为迹 $\operatorname{Tr}\bigl((\mathbf{U}\mathbf{A}^\top - \mathbf{Y})^\top(\mathbf{U}\mathbf{A}^\top - \mathbf{Y})\bigr) + \lambda_{\mathrm{kin}}\operatorname{Tr}(\mathbf{U}^\top \mathbf{D}_2^\top \mathbf{D}_2 \mathbf{U})$，令对称半正定平滑算子 $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2 \in \mathbb{R}^{T \times T}$，对 $\mathbf{U}$ 求导并置零：</p>
+<p id="eq-19-9" class="equation-anchor">$$\begin{aligned}
+\frac{1}{2}\nabla_{\mathbf{U}}\mathcal{L}_{\mathrm{AAI}}(\mathbf{U})
+&= \bigl(\mathbf{U}\mathbf{A}^\top - \mathbf{Y}\bigr)\mathbf{A} + \lambda_{\mathrm{kin}}\,\mathbf{D}_2^\top \mathbf{D}_2\,\mathbf{U} = \mathbf{0} \\
+&\iff \mathbf{U}\bigl(\mathbf{A}^\top\mathbf{A}\bigr) + \lambda_{\mathrm{kin}}\,\mathbf{L}\,\mathbf{U} = \mathbf{Y}\mathbf{A}
+\end{aligned} \tag{19-9}$$</p>
+<p>这是一个标准的连续西尔维斯特（Sylvester）矩阵方程。对对称半正定矩阵 $\mathbf{L}$ 执行特征分解 $\mathbf{L} = \mathbf{Q}\operatorname{diag}(\mu_1, \dots, \mu_T)\mathbf{Q}^\top$，其中 $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}_T$ 且特征值 $\mu_k \ge 0$。</p>
+<p>在式 <code>(18-9)</code> 左乘 $\mathbf{Q}^\top$ 并记频域变量 $\tilde{\mathbf{U}} = \mathbf{Q}^\top \mathbf{U}$、$\tilde{\mathbf{B}} = \mathbf{Q}^\top (\mathbf{Y}\mathbf{A})$，得到 $\tilde{\mathbf{U}}(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\boldsymbol{\Lambda}\tilde{\mathbf{U}} = \tilde{\mathbf{B}}$。</p>
+<p>取出该矩阵方程的第 $k$ 行 $\tilde{\mathbf{u}}_k^\top(\mathbf{A}^\top\mathbf{A}) + \lambda_{\mathrm{kin}}\mu_k \tilde{\mathbf{u}}_k^\top = \tilde{\mathbf{b}}_k^\top$，再对两边取转置并利用 $\mathbf{A}^\top\mathbf{A}$ 的对称性，原耦合方程便解耦为 $T$ 个独立的 $M \times M$ 小规模线性方程组：</p>
+<p id="eq-19-10" class="equation-anchor">$$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{19-10}$$</p>
+<p><strong>物理灵魂与退化验证</strong>：矩阵 $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2$ 的特征向量近似离散余弦基，对应角频率 $\omega_k$ 的特征值按四次方增长（$\mu_k \propto \omega_k^4$）。因此式 <code>(18-10)</code> 在频域扮演<strong>四阶蒂霍诺夫低通滤波器</strong>：在 $\mu_k = 0$ 的直流与匀速斜坡模态上零失真放行；在高频抖动模态上，$\lambda_{\mathrm{kin}}\mu_k \mathbf{I}_M$ 强力托底，彻底压住 $\mathbf{A}^\top \mathbf{A}$ 最小奇异值引发的噪声爆炸。</p>
+<p>实验 <code>E19-06</code> 在条件数 $\kappa(\mathbf{A}) = 25.0$、观测噪声 $\sigma = 0.08$ 的四路构音轨迹上求解式 <code>(18-10)</code>：无正则反演（$\lambda_{\mathrm{kin}} = 0$）的 RMSE 高达 $0.7590$，引入 $\lambda_{\mathrm{kin}} = 0.35$ 后 RMSE 骤降至 <strong>$0.2640$</strong>（削减 $2.88\times$），KKT 梯度残差仅 $8.56\times 10^{-12}$。</p>
+<figure id="fig-139" class="book-figure"><a class="figure-original" href="../figures/fig139_concept_neuro_sparc_bioacoustics.png" title="点击查看原尺寸图"><img alt="图139 神经无声语音 ECoG/sEMG 解码、SPARC/Sylber 构音运动学编码与生物工业声学域偏移全景" src="../figures/fig139_concept_neuro_sparc_bioacoustics.png" /></a><figcaption>图139 神经无声语音 ECoG/sEMG 解码、SPARC/Sylber 构音运动学编码与生物工业声学域偏移全景</figcaption></figure>
+<p><strong>三步读<a class="fig-ref" href="#fig-139">图 139</a>（承上启下总览 §19.2 与 §19.3）</strong>：</p>
+<ol>
+<li>先看左栏 <code>(a)</code> 上部：SPARC 将声道与声源解耦为 $50\ \mathrm{Hz}$ 14 维构音轨迹，Sylber 2.0 进一步沿音节边界压缩 $11\times$ 至 $4.5\ \mathrm{Hz}$。</li>
+<li>再看左栏 <code>(a)</code> 下部与三色延迟尺：Littlejohn 2025 的 $80\ \mathrm{ms}$ 因果步进将首包压至 <code>~210 ms</code>（跨入 <code>&lt;1 s</code> 对话窗，较整句快 <code>17×</code>），并与 <code>&lt;5 ms</code> 助听器声学反馈墙严格区隔（相差 <code>~42×</code>，属不同生理闭环）。</li>
+<li>最后顺势向右过渡到右栏 <code>(b)</code>：预告下一节如何将 <code>0–8 kHz</code> 人声窄门拓宽至 <code>32–96 kHz</code>（辅以逐通道能量归一化 PCEN 抗野外风噪），分别支撑生物声学 Perch 2.0 与工业 DCASE 异常监测。</li>
+</ol>
+<h3 id="sec-19-2-4">19.2.4 神经语音、sEMG 与构音编码前沿对照表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（信号载体或编码范式 / 代表工作与核验出处）"><table>
+<thead>
+<tr>
+<th scope="col">信号载体或编码范式</th>
+<th scope="col">代表工作与核验出处</th>
+<th scope="col">采集与表征特性</th>
+<th scope="col">关键定量里程碑与工程边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>皮层内微电极阵列</strong></td>
+<td>Card 等（<em>NEJM</em>, 2024）</td>
+<td>有创高信噪比单神经元尖峰脉冲</td>
+<td>ALS 患者约 30 min 校准，支持 <strong>125,000 词</strong>词表与约 $32\ \mathrm{WPM}$ 对话速度</td>
+</tr>
+<tr>
+<td><strong>高密度 ECoG 流式脑机语音</strong></td>
+<td>Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）</td>
+<td>皮层表面高密度阵列＋循环神经换能器</td>
+<td><strong>$80\ \mathrm{ms}$ 因果增量</strong>连续流式输出个性化语音，端到端延迟压至 <strong>$\lt 1\ \mathrm{s}$</strong></td>
+</tr>
+<tr>
+<td><strong>无创 MEG / EEG 跨人群解码</strong></td>
+<td>d'Ascoli 等（<code>2412.17829</code>）；Lévy 等（<code>2502.17480</code>）；Zhang 等（<code>2608.18114</code>）</td>
+<td>非侵入式脑磁/脑电对比对齐至语音、打字与自然句空间</td>
+<td>跨 <strong>723 名受试者</strong>验证对数线性缩放；v1 打字 MEG 平均 CER $32\%$（最优 $19\%$）、EEG $67\%$；v2 自然句（MEG）平均 WER $39\%$（最优 $22\%$）</td>
+</tr>
+<tr>
+<td><strong>表面肌电（sEMG）无声语音</strong></td>
+<td><code>emg2speech</code>（<code>2510.23969</code>）、少通道丢弃（<code>2602.06460</code>）、LLM 综述（<code>2603.11877</code>）</td>
+<td>非侵入式面颈肌肉电势，信噪比远高于头皮 EEG</td>
+<td>端到端映射至 S3 语音表征并在 ALS 受试者验证；受电极贴附漂移与跨人差异制约</td>
+</tr>
+<tr>
+<td><strong>构音运动学编码（SPARC）</strong></td>
+<td>Cho 等（UC Berkeley, <code>2406.12998</code>, <em>IEEE JSTSP</em> 2024）</td>
+<td>12 维 EMA 声道轨迹＋2 维主声源（合共 14 维，$50\ \mathrm{Hz}$）＋说话人嵌入</td>
+<td>连续、紧凑、物理可编辑（微调舌尖高度即改发音部位），零样本跨说话人/语种合成</td>
+</tr>
+<tr>
+<td><strong>音节级构音编码（Sylber / 2.0）</strong></td>
+<td>Cho 等（<code>2410.07168</code>；<code>2601.22306</code>）</td>
+<td>将构音连续性先验压缩至 <strong>$4\sim 5\ \mathrm{Hz}$ 音节级单元</strong></td>
+<td>较 $50\ \mathrm{Hz}$ SSL 缩减序列长度约 <strong>$11\times$</strong>，为超长语音对话语言模型提供紧凑物理原语</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-19-2-5">19.2.5 失效边界</h3>
+<blockquote>
+<p><strong>本节失效边界</strong>：无创头皮 EEG 受到颅骨低通衰减与空间容积传导的物理制约，在开放词表连续自然发声上仍存在显著字符错率鸿沟（Brain2Qwerty 中 EEG 约 $67\%$ CER 远弱于 MEG 的 $32\%$）；sEMG 无声接口对电极位移、出汗阻抗变化高度敏感；而纯低频构音编码（如 SPARC/Sylber）虽擅长压缩人类发音，却无法忠实表达超出人类声道物理模型的非语音宽带音效与复调音乐。</p>
+</blockquote>
+<hr />
+<h2 id="sec-19-3">19.3 <code>[★★ 进阶选读]</code> 域偏移轴四：生物声学与工业旋转机械声学异常检测</h2>
+<p>把视野彻底移出人类口腔，我们迎来验证“通用音频基础模型”成色的终极试金石——<strong>自然界生物声学（Bioacoustics / Ecoacoustics）</strong>与<strong>工业旋转机械无监督异常声检测（UASD）</strong>。这两个看似遥远的领域，共享同一场物理革命：完全相同的频谱 patch 掩码自编码器、自监督 Transformer 与音频—语言跨模态对齐原语，既能听懂人类言语，也能听懂热带雨林里的鸟鸣、深海里的鲸歌，以及精密轴承外圈上刚裂开的一道微米级剥落坑。但前提是，工程师必须先打破语音前端强加给机器的采样率与梅尔频率牢笼。</p>
+<h3 id="sec-19-3-1">19.3.1 物理与信息论直觉：16 kHz / 80 维语音梅尔前端为何会混叠鸟鸣并抹平轴承故障</h3>
+<p>人类语音的绝大多数辨义能量集中在 $80\ \mathrm{Hz}\sim 8\ \mathrm{kHz}$，因此几乎所有语音基础模型（Whisper、HuBERT、WavLM、常规语音编解码器）都默认锁定 <strong>$f_s = 16\ \mathrm{kHz}$</strong> 与 <strong>80 维梅尔滤波器组</strong>。然而，非人类声学物理跨越了远超人耳听觉的极端尺度：</p>
+<ul>
+<li><strong>生物声学跨度</strong>：大象与蓝鲸的远距离次声波通信低至 <strong>$\lt 20\ \mathrm{Hz}$</strong>，鸣禽快速调频啼鸣（FM Chirp）密集分布于 <strong>$3\sim 12\ \mathrm{kHz}$</strong>，而蝙蝠回声定位与齿鲸咔嗒声更飙升至 <strong>$>40\sim 100\ \mathrm{kHz}$</strong> 的超声域。</li>
+<li><strong>工业旋转机械</strong>：电机、齿轮箱、泵阀与滚动轴承的早期微弱磨损，表现为滚动体周期性撞击滚道缺陷产生的微秒级瞬态脉冲；这些冲击以较低的故障特征频率（如轴承外圈通过频率 BPFO，通常 $50\sim 300\ \mathrm{Hz}$）反复激振 <strong>$2\sim 10+\ \mathrm{kHz}$</strong> 的金属外壳高频结构共振带。</li>
+</ul>
+<p>一旦把语音默认前端直接套在这两类信号上，立即触发两大硬物理失真：第一是<strong>奈奎斯特频谱折叠（Aliasing）</strong>——当信号频率超过 $f_s / 2$ 且缺少抗混叠滤波时，高频鸟鸣与超声波并不会安静消失，而是像折纸一样镜像倒折进低频带，制造出彻底错误的“幽灵降调”；第二是<strong>梅尔标度高频带宽急剧展宽</strong>——梅尔滤波器组模仿人耳对数听觉，在低频 $300\ \mathrm{Hz}$ 附近精雕细琢，到了 $6\sim 7.5\ \mathrm{kHz}$ 高频段，单个梅尔通道的物理带宽已膨胀近 $7\sim 8$ 倍，把原本清脆的鸟鸣高频颤音与轴承调制边带糊成一团不可分辨的宽带色块。</p>
+<h3 id="sec-19-3-2">19.3.2 极小手算玩具例：梅尔高频展宽、奈奎斯特折叠与轴承 BPFO 故障频率</h3>
+<p>先做三道手算题，直击非语音声学前端与工业异常检测的物理命门（对应实验 <code>E19-08</code>、<code>E19-10</code> 与 <code>E19-11</code>）。</p>
+<ol>
+<li><strong>梅尔滤波器高频带宽展宽比手算</strong>：由 HTK 梅尔公式 $m(f) = 2595\log_{10}(1 + f/700)$ 求导，局部频宽 $\Delta f(f)$ 严格正比于 $(700 + f)$。因此，同样在 80 维梅尔滤波器组中，高频 $6{,}000\ \mathrm{Hz}$ 与低频 $300\ \mathrm{Hz}$ 的单通道带宽之比无需查表即可口算：
+   $$\frac{\Delta f(6000)}{\Delta f(300)} = \frac{700 + 6000}{700 + 300} = \frac{6700}{1000} = 6.70\times$$
+   具体代入 $f_{\max} = 8{,}000\ \mathrm{Hz}$ 的 80 维梅尔组（实验 <code>E19-08</code>），$300\ \mathrm{Hz}$ 处带宽仅 $31.11\ \mathrm{Hz}$，而 $6{,}000\ \mathrm{Hz}$ 处暴涨至 <strong>$208.44\ \mathrm{Hz}$</strong>（$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$）——一对间隔 $107\ \mathrm{Hz}$ 的轴承边带在低频清晰分立，在高频却挤进同一通道。</li>
+<li><strong>奈奎斯特高频折叠手算</strong>：若一条 $6.2\ \mathrm{kHz}$ 鸟鸣被 $f_s = 8\ \mathrm{kHz}$ 窄带采样器直接捕获（无抗混叠滤除），其折叠频率为 $|6200 - 8000 \times \mathrm{round}(6200/8000)| = |6200 - 8000| = 1{,}800\ \mathrm{Hz}$；同理，$45\ \mathrm{kHz}$ 蝙蝠超声落在 $16\ \mathrm{kHz}$ 语音采样器下会折叠至 $|45000 - 16000 \times 3| = 3{,}000\ \mathrm{Hz}$，伪装成一段人声高频擦音。</li>
+<li><strong>滚动轴承外圈故障频率（BPFO）手算</strong>：取一台常见工业 9 滚珠轴承（$N_b = 9$），主轴转速 $1{,}800\ \mathrm{RPM}$（即 $f_{\mathrm{shaft}} = 30\ \mathrm{Hz}$），滚珠直径 $d_b = 8.2\ \mathrm{mm}$，节圆直径 $D_p = 40.0\ \mathrm{mm}$，接触角 $\phi = 0^\circ$。外圈剥落坑每秒被滚珠撞击的次数为：
+   $$\mathrm{BPFO} = \frac{9}{2}\times 30 \times \left(1 - \frac{8.2}{40.0}\right) = 135 \times 0.795 = 107.325\ \mathrm{Hz}$$
+   实验 <code>E19-10</code> 用纯 NumPy 希尔伯特包络谱直接从带噪波形中以 $107.422\ \mathrm{Hz}$ 精准锁定该峰值，故障态 1 倍频信噪比从健康态的 $6.52\ \mathrm{dB}$ 飙升至 <strong>$38.60\ \mathrm{dB}$</strong>。</li>
+</ol>
+<h3 id="sec-19-3-3">19.3.3 零跳步数学推导：梅尔分辨率定律、Perch 2.0 迁移几何与 DCASE 域偏移异常检测</h3>
+<h4 id="sec-1-3">1. 梅尔高频分辨率衰减与奈奎斯特折叠公式</h4>
+<p>对第 0 章定义的 HTK 梅尔映射 $m(f) = 2595\log_{10}(1 + f/700)$ 两端关于物理频率 $f$ 求导，再取倒数乘以均匀梅尔步长 $\Delta m = \bigl(m(f_{\max}) - m(f_{\min})\bigr)/(M + 1)$，得到单个梅尔通道在频率 $f$ 处的解析局部物理频宽，并与任意高频 $f$ 在采样率 $f_s$ 下的精确折叠频率并列：</p>
+<p id="eq-19-11" class="equation-anchor">$$\begin{aligned}
+\Delta f(f) &= \left(\frac{\mathrm{d}m}{\mathrm{d}f}\right)^{-1}\Delta m = \frac{\ln 10}{2595}\bigl(700 + f\bigr)\,\Delta m, \\
+f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right]
+\end{aligned} \tag{19-11}$$</p>
+<p>因此，现代生物声学基础模型（如 <strong>BirdNET</strong>、<strong>Perch 2.0</strong>）将前端提升至 $32\ \mathrm{kHz}$ 甚至更高采样率、加密频谱分辨率，并常配合<strong>逐通道能量归一化（PCEN）</strong>在每个频带上动态压制野外稳态风噪与雨噪（呼应<strong><a class="fig-ref" href="#fig-139">图 139</a>(b)</strong>），避免在第一层就永久丢失窄带鸟鸣与海洋动物调制结构。实验 <code>E19-08</code> 显示，升级为 $32\ \mathrm{kHz}$ / 256 维前端可将 $6\ \mathrm{kHz}$ 处局部带宽从 $208.44\ \mathrm{Hz}$ 细化至 $82.70\ \mathrm{Hz}$。</p>
+<figure id="fig-82" class="book-figure"><a class="figure-original" href="../figures/fig82_ch18_neuro_bio_domain_shift.png" title="点击查看原尺寸图"><img alt="图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠" src="../figures/fig82_ch18_neuro_bio_domain_shift.png" /></a><figcaption>图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠</figcaption></figure>
+<p><strong>三步读<a class="fig-ref" href="#fig-82">图 82</a></strong>：本图串联 §19.2 与 §19.3 的两道核心物理门槛。</p>
+<ol>
+<li>先看左图 <code>(a)</code>（对应 <code>E19-05</code>）：对照 $1{,}000\ \mathrm{ms}$ 亚秒级自然对话红虚线，离线整句批处理（$3{,}630\ \mathrm{ms}$）远超阈值，滑窗 $500\ \mathrm{ms}$ 准流式降至 $630\ \mathrm{ms}$，而 Littlejohn 2025 的 $80\ \mathrm{ms}$ 因果步进叠加 $130\ \mathrm{ms}$ 管线仅耗时 $210\ \mathrm{ms}$（较整句压低 $17.3\times$）。</li>
+<li>再看右图 <code>(b)</code>（对应 <code>E19-08</code>）：以 $4\ \mathrm{kHz}$ 折叠临界红虚线为镜面，上方青绿实线是 $32\ \mathrm{kHz}$ 真值鸟鸣（$4.2\sim 6.2\ \mathrm{kHz}$），下方灰带中的锈红点划线则是 $8\ \mathrm{kHz}$ 窄带采样折叠出的“幽灵倒影”（$1.8\sim 3.8\ \mathrm{kHz}$）。</li>
+<li>最后盯住红箭头：最高频点 $6.2\ \mathrm{kHz}$ 恰好镜像翻折为最低谷 $1.8\ \mathrm{kHz}$，叠加 80 维梅尔在 $6\ \mathrm{kHz}$ 处 $6.7\times$ 的带宽展宽，直接说明为何不能照搬人声前端做生态声学。</li>
+</ol>
+<h4 id="sec-2-3">2. Perch 2.0 “麻鳽教训”与细粒度原型跨类群迁移几何</h4>
+<p>为什么纯音频自监督表征在生物声学长尾物种上常常不及细粒度监督模型？Google 团队在 <strong>Perch 2.0</strong>（<code>arXiv:2508.04665</code> 与 <code>2512.03219</code>）中总结出了发人深省的<strong>“麻鳽教训（The Bittern Lesson）”</strong>——名称既致敬人工智能经典论述 <em>The Bitter Lesson</em>，又巧借隐蔽湿地鸟类麻鳽（Bittern）作双关。</p>
+<p>将覆盖 <strong>14,597 个物种</strong>的多类群细粒度分类监督与自蒸馏、原型学习及声源预测结合后，模型学到的并非窄域鸟类标签，而是各向同性的通用声学流形——即便训练集中几乎不含海洋生物标签，冻结嵌入仍能零/少样本迁移至海洋哺乳动物与水下珊瑚礁声景并刷新记录。</p>
+<p>从线性代数视角看，记表征投影协方差的奇异值为 $\{\sigma_1, \dots, \sigma_D\}$，可用参与率<strong>有效秩（Effective Rank）</strong> $r_{\mathrm{eff}} = \bigl(\sum_j \sigma_j^2\bigr)^2 / \sum_j \sigma_j^4$ 衡量嵌入空间的维度坍缩程度。</p>
+<p>可快速核对两个极端边界：当全部 $D$ 个方向各向同性相等（$\sigma_1 = \dots = \sigma_D = 1$）时，$r_{\mathrm{eff}} = D^2 / D = D$（满秩铺开）；当表示完全塌缩到 1 维直线（$\sigma_1 = 1,\ \sigma_{j>1} = 0$）时，$r_{\mathrm{eff}} = 1$。粗粒度监督容易把表征压塌到低秩子空间（实验 <code>E19-09</code> 中 $r_{\mathrm{eff}} = 2.18$），使未知海洋物种互相重叠，少样本准确率仅 $55.33\%$。</p>
+<p>而高基数细粒度物种监督迫使网络撑开全部正交方向（$r_{\mathrm{eff}} = 16.0$），未见海洋类群的 5-shot 原型分类准确率跃升至 <strong>$98.67\%$</strong>（净增 $+43.33\ \mathrm{pp}$）。</p>
+<p>与之互补，地球物种计划推出的 <strong>NatureLM-audio</strong>（<code>arXiv:2411.07186</code>）把微调后的 BEATs 编码器接入 Llama-3.1-8B-Instruct，在生物声学、语音与音乐混合图文对上训练并发布 <code>BEANS-Zero</code>，证明人声与音乐知识向跨物种计数与生命阶段问答正向迁移；2026 年 10 月推出的 <strong><code>BEANS-Next</code></strong>（<code>arXiv:2610.10663</code>，<strong>45 项任务 / 37,718 条样本</strong>）与鸟类大规模开放评测集 <strong><code>BirdSet</code></strong>（<code>arXiv:2403.10380</code>，逾 52 万段焦距录音与 8 处声景）进一步统一了生物声学多模态评测标尺。</p>
+<h4 id="sec-3-2">3. 轴承 BPFO 域偏移反例与 DCASE Task 2 异常检测</h4>
+<p>工业旋转机械故障诊断的经典振动力学与包络解调全推导属于姊妹篇《麦克风阵列信号处理》（MASP 第 13 章）范畴；本节仅将其作为<strong>高频窄带域偏移的物理反例</strong>接入音频基础模型框架。工厂难以在停机前攒齐带标签故障录音，<strong>DCASE Task 2</strong> 因此界定为<strong>无监督异常声检测（UASD）</strong>：训练期仅给正常录音，测试期须在负载、转速或环境噪声<strong>域偏移</strong>下识别早期异常。</p>
+<blockquote>
+<p><strong>跨学科物理第一课：轴承 BPFO 的“AM 调幅收音机”类比与 $\mathrm{pAUC}_{0.1}$</strong></p>
+<ul>
+<li><strong>为何需要高频带通 + 希尔伯特包络谱？</strong> 滚珠保持架公转速度约为主轴转速一半（$\approx \frac{1}{2}f_{\mathrm{shaft}}$），$N_b$ 颗滚珠轮流碾过外圈剥落坑。每次撞击像小锤敲响一只 $3.4\ \mathrm{kHz}$ 金属钟，每秒敲 $107.3$ 下——$3.4\ \mathrm{kHz}$ 是高频载波，$107.3\ \mathrm{Hz}$ 是音量起伏包络（如同 AM 调幅广播）。直接对原始波形做 FFT 很难在低频看见它，必须先做 $2\sim 6.5\ \mathrm{kHz}$ 带通滤出“钟声”，再用希尔伯特变换剥出“音量包络”，最后对包络做 FFT 才能揪出清晰的 $107.3\ \mathrm{Hz}$ 故障线。</li>
+<li><strong>为何工业界用 $\mathrm{pAUC}_{0.1}$ 而非普通 AUC？</strong> $\mathrm{pAUC}_{0.1}$ 只计算假阳性率 $\mathrm{FPR} \in [0, 0.1]$ 区间内的标准化 ROC 面积。工厂监控每天持续运行，误报率一旦超过 $10\%$ 就会引发“狼来了”疲劳而被一线工人直接关闭报警，因此高误报区间的召回率没有工程价值。</li>
+</ul>
+</blockquote>
+<p>滚动轴承外圈故障频率与高频结构共振包络分析由式 <code>(18-12)</code> 锚定（对应实验 <code>E19-10</code>）。现代 DCASE 系统则先借 <strong>PANNs</strong>（<code>1912.10211</code>）、<strong>Audio-MAE</strong>（<code>2207.06405</code>）、<strong>BEATs</strong>（<code>2212.09058</code>）与 <strong>EAT</strong>（<code>2401.03497</code>）等通用音频编码器抽取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建正则化<strong>马氏距离</strong>或 <strong>PCA-AE</strong> 重构误差分（对应 <code>E19-11</code>）：</p>
+<p id="eq-19-12" class="equation-anchor">$$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\phi\right) \tag{19-12}$$</p>
+<p id="eq-19-13" class="equation-anchor">$$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{19-13}$$</p>
+<p>下面一步步推导<strong>域偏移为何会击穿未适配的马氏异常检测器</strong>。几何上，马氏距离按 $1 / \sigma_j$ 放大正常工况下最安静、方差最小的维度；换负载或变速只要在该静默轴上轻微挪动一点，平方后便会把正常机器推成高异常分。</p>
+<p>记正则化协方差 $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$。</p>
+<p>设目标工况使正常嵌入平移 $\boldsymbol{\delta}_{\mathrm{dom}}$，记 $\mathbf{z}_{\mathrm{tgt}} = \boldsymbol{\mu}_{\mathrm{src}} + \boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta}$，其中 $\mathbb{E}[\boldsymbol{\eta}] = \mathbf{0}$ 且 $\operatorname{Cov}(\boldsymbol{\eta}) = \boldsymbol{\Sigma}$。将其代入式 <code>(18-13)</code> 的源域正则化马氏距离展开期望：</p>
+<p id="eq-19-14" class="equation-anchor">$$\begin{aligned}
+\mathbb{E}\!\left[d_M^2(\mathbf{z}_{\mathrm{tgt}};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}})\right]
+&= \mathbb{E}\!\left[(\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1} (\boldsymbol{\delta}_{\mathrm{dom}} + \boldsymbol{\eta})\right] \\
+&= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
+\end{aligned} \tag{19-14}$$</p>
+<p>上式第一项 $d_{\mathrm{base}}^2$ 为源域正常基准分，第三项 $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ 则是域偏移膨胀惩罚项。只要工况偏移在正常方差较小的特征轴上具有非零分量，$\Delta_{\mathrm{shift}}$ 就会急剧放大，把大批目标域正常样本的异常分推高至源域故障样本之上，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。</p>
+<p>针对这一痛点，<strong>DCASE 2024–2025（<code>2406.07250</code>、<code>2506.10097</code>）“First-Shot”赛道</strong>推动了无需针对单台机器人工调参的子簇/目标少样本双中心最小距离适配：</p>
+<p id="eq-19-15" class="equation-anchor">$$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{19-15}$$</p>
+<p>而 <strong>DCASE 2026（<code>arXiv:2606.01578</code>）“噪声感知（Noise-Aware）”双通道赛道</strong>更进一步引入了<strong>近场目标麦＋远场车间环境参考麦</strong>的同步采集架构。这恰与第 15 章的多麦克风阵列前端无缝呼应：利用远场参考麦抵消突发车间环境噪声子空间，即可从根源消除外部干扰引发的误报。</p>
+<p>实验 <code>E19-11</code> 完整验证了式 <code>(18-14)</code> 与 <code>(18-15)</code>：源域马氏检测 $\mathrm{pAUC}_{0.1} = 1.0000$，在混合工况域偏移下因解析膨胀项 $\Delta_{\mathrm{shift}} = 62.58$（实测 $60.17$）骤跌至 <strong>$0.6957$</strong>，PCA-AE AUC 同步跌至 $0.7175$。</p>
+<p>引入 16 条目标域正常参考执行双中心适配后，马氏 $\mathrm{pAUC}_{0.1}$ 立即回升至 <strong>$0.9997$</strong>，PCA-AE AUC 恢复 $1.0000$；在高强车间噪声突袭下，DCASE 2026 双麦噪声抵消更将单麦崩溃的 $\mathrm{pAUC}_{0.1}$ 由 <strong>$0.5432$</strong> 拉升至 <strong>$0.9937$</strong>。</p>
+<figure id="fig-82b" class="book-figure"><a class="figure-original" href="../figures/fig82b_ch18_industrial_dcase_shift.png" title="点击查看原尺寸图"><img alt="图82b DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比" src="../figures/fig82b_ch18_industrial_dcase_shift.png" /></a><figcaption>图82b DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比</figcaption></figure>
+<p><strong>三步读<a class="fig-ref" href="#fig-82b">图 82b</a></strong>：本图独立聚焦工业轴承异常检测的两类现场失效（对应 <code>E19-11</code>，均以虚线 <code>随机 0.50</code> 为底线）。</p>
+<ol>
+<li>先看左图 <code>(a)</code>（DCASE 2025 工况偏移）：无偏移源域 $\mathrm{pAUC}_{0.1}$ 达 $1.0000$；混入负载/转速偏移且未适配时，检测率骤跌 $-0.3043$ 至 $0.6957$；仅用 $16$ 条目标正常样本建立双中心最小距离，即可拉回 $0.9997$。</li>
+<li>再看右图 <code>(b)</code>（DCASE 2026 强车间噪声）：强环境噪声下单一近场麦的 $\mathrm{pAUC}_{0.1}$ 崩塌至近乎随机的 $0.5432$；接入远场参考麦作空间噪声抵消后净救 $+0.4505$，跃升至 $0.9937$。</li>
+<li>最后综合左右两图得出工业落地铁律：少样本工况重校准解决“机器自身变工况”，双麦参考抵消解决“周围环境突降强噪”。</li>
+</ol>
+<blockquote>
+<p><strong>试听对比（Groups D &amp; E 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）</strong>：以下四段 $16\ \mathrm{kHz}$ 音频直观演示高频鸟鸣遭遇 $8\ \mathrm{kHz}$ 窄带采样混叠后的“幽灵降调折叠”，以及健康轴承与外圈剥落故障轴承在 $107.325\ \mathrm{Hz}$ 周期冲击谐波上的听觉剧变。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（音频文件 / 组别与共享增益）"><table>
+<thead>
+<tr>
+<th scope="col">音频文件</th>
+<th scope="col">组别与共享增益</th>
+<th scope="col">RMS / Peak (dBFS)</th>
+<th scope="col">关键时间戳、量化特征与听觉观察要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav"><code>ch19_birdsong_fm_chirp.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_birdsong_fm_chirp.wav" src="../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴四生物声学 (<code>0.9122</code>)</td>
+<td>$-9.29$ / $-2.15$</td>
+<td><code>0.12 / 0.76 / 1.40 / 2.04 s</code> 四声清脆高频鸟鸣扫频（$3.0\sim 7.5\ \mathrm{kHz}$），$4\ \mathrm{kHz}$ 以上能量占比 <strong>$95.85\%$</strong></td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav"><code>ch19_birdsong_aliased_8k.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_birdsong_aliased_8k.wav" src="../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴四生物声学 (<code>0.9122</code>)</td>
+<td>$-9.34$ / $-1.41$</td>
+<td>相同四个时刻未经抗混叠降至 $8\ \mathrm{kHz}$：$4\ \mathrm{kHz}$ 以上能量归零（$0.0\%$），原本清亮上扫折叠为低沉下折幽灵音</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_bearing_healthy.wav"><code>ch19_bearing_healthy.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_bearing_healthy.wav" src="../codes/chapters/ch19/audio/ch19_bearing_healthy.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴四工业轴承 (<code>0.5847</code>)</td>
+<td>$-17.86$ / $-7.88$</td>
+<td>全程 <code>0.00–2.56 s</code> 平稳旋转轴基频（$30\ \mathrm{Hz}$）谐波与底噪，包络谱 BPFO 信噪比仅 $7.05\ \mathrm{dB}$、超额峰度 $-0.47$</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav"><code>ch19_bearing_fault_bpfo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch19_bearing_fault_bpfo.wav" src="../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>轴四工业轴承 (<code>0.5847</code>)</td>
+<td>$-16.16$ / $-1.41$</td>
+<td>全程 <code>0.00–2.56 s</code> 叠加清晰金属哒哒冲击感（$107.325\ \mathrm{Hz}$ 激振 $3.4\ \mathrm{kHz}$ 共振），BPFO 信噪比飙升至 <strong>$37.99\ \mathrm{dB}$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>盲听自测</strong>：对比 <code>ch19_birdsong_fm_chirp.wav</code> 与 <code>ch19_birdsong_aliased_8k.wav</code> 在 <code>0.12 s</code> 与 <code>0.76 s</code> 的音高走向——为什么原本一路向上的鸟鸣在降采样后反而听出“先降后升”的折纸怪声？再听工业轴承对，辨识故障录音中贴在低频轴鸣之上的高频金属哒哒脉冲。</p>
+</blockquote>
+<h3 id="sec-19-3-4">19.3.4 生物声学与工业异常检测基础模型演进表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（模型或挑战赛 / 机构与核验出处）"><table>
+<thead>
+<tr>
+<th scope="col">模型或挑战赛</th>
+<th scope="col">机构与核验出处</th>
+<th scope="col">核心架构与训练范式</th>
+<th scope="col">领域突破与工程选型启示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PANNs / Audio-MAE</strong></td>
+<td>Kong 等（<code>1912.10211</code>） / Huang 等（<code>2207.06405</code>）</td>
+<td>AudioSet 大规模 CNN14 / Wavegram-Logmel 与 80% 掩码 ViT 频谱自编码器</td>
+<td>通用环境声与非人类声学迁移的两大经典底座，支撑临床、生物与工业下游表征抽取</td>
+</tr>
+<tr>
+<td><strong>BirdNET / 3.0+</strong></td>
+<td>Cornell Lab / Chemnitz（<em>Ecol. Inform.</em>, 2021）</td>
+<td>高效轻量化频谱图 CNN 分类器（$32\ \mathrm{kHz}$ 前端）</td>
+<td>端侧生物多样性监测事实标准；许可暗礁 <code>L25</code>：<strong>3.0+</strong> 为 <strong>Apache-2.0 + AUP</strong>，旧版 $\le 2.4$ 为 <strong>CC-BY-NC-SA-4.0</strong></td>
+</tr>
+<tr>
+<td><strong>BirdSet</strong></td>
+<td>Rauch 等（<code>2403.10380</code>）</td>
+<td>逾 <strong>52 万段</strong>焦距录音（$>6{,}800\ \mathrm{h}$ 训练 $+ >400\ \mathrm{h}$ 8 声景评测）</td>
+<td>鸟类生物声学最系统的跨区域开放基准，专门评测焦距训练向野外远场声景的域偏移</td>
+</tr>
+<tr>
+<td><strong>BEANS / AVES / BEANS-Next</strong></td>
+<td>Earth Species Project（<code>2210.12300</code> / <code>2210.14493</code> / <code>2610.10663</code>）</td>
+<td>多类群基准＋HuBERT 动物 SSL $\to$ <strong>BEANS-Next</strong>（<strong>45 任务 / 37,718 样本</strong>）</td>
+<td>将动物声学从单标签分类推向跨物种音频—语言问答与开放指令评测</td>
+</tr>
+<tr>
+<td><strong>BioLingual</strong></td>
+<td>Robinson 等 / ESP（<code>2308.04978</code>）</td>
+<td>CLAP 风格对比声文预训练（<em>AnimalSpeak</em> 字幕语料）</td>
+<td>打开零样本文本提示驱动的野生动物物种检索与分类</td>
+</tr>
+<tr>
+<td><strong>NatureLM-audio</strong></td>
+<td>Earth Species Project（<code>2411.07186</code>）</td>
+<td>微调 BEATs + Llama-3.1-8B-Instruct（生物＋语音＋音乐混合训练）</td>
+<td>首个生物声学音频 LLM，推出 <code>BEANS-Zero</code>；许可暗礁 <code>L25</code>：代码 MIT，权重 <strong>CC-BY-NC-SA-4.0 + Llama-3.1</strong>（限非商）</td>
+</tr>
+<tr>
+<td><strong>Google Perch 2.0</strong></td>
+<td>Google Research / DeepMind（<code>2508.04665</code> / <code>2512.03219</code>）</td>
+<td><strong>14,597 物种</strong>细粒度监督＋自蒸馏＋原型学习＋声源预测</td>
+<td>“麻鳽教训”：极细粒度监督表征在零/少样本水下珊瑚礁与海洋哺乳动物任务上显著领先</td>
+</tr>
+<tr>
+<td><strong>DCASE 2024–2026 Task 2</strong></td>
+<td>Nishida、Harada 等（<code>2406.07250</code> / <code>2506.10097</code> / <code>2606.01578</code>）</td>
+<td>2024–2025 First-Shot 跨域 UASD $\to$ 2026 双通道噪声感知 UASD</td>
+<td>淘汰逐机调参，融合 BEATs/EAT 嵌入、马氏/KNN 密度评分与近远场双麦抑噪</td>
+</tr>
+<tr>
+<td><strong>FD-LLM &amp; AeroGPT</strong></td>
+<td>工业诊断前沿（<code>2412.01218</code> / <code>2506.16225</code>）</td>
+<td>频域统计/振动信号对齐（VSA）＋生成式故障诊断 LLM</td>
+<td>从不透明标量异常分跃迁至自然语言根因推理与航空发动机轴承运维建议</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-19-3-5">19.3.5 失效边界</h3>
+<blockquote>
+<p><strong>本节失效边界</strong>：对高于 $4\ \mathrm{kHz}$ 的高频鸟鸣、超声回声定位或工业金属高频共振信号，直接复用 $16\ \mathrm{kHz}$ / 80 维人声梅尔前端会引发不可逆混叠折叠或逾 $6.7\times$ 的高频带宽模糊；而在工业无监督异常检测中，若仅凭单一工况源域拟合马氏协方差且缺乏少样本目标域适配或远场环境参考通道，工厂换载、变速与邻机突噪造成的分布偏移将令 $\mathrm{pAUC}_{0.1}$ 迅速恶化。</p>
+</blockquote>
+<hr />
+<h2 id="sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-08）</h2>
+<h3 id="sec-19-4-1">19.4.1 全章四轴域偏移工程选型与失效边界总表</h3>
+<p>在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束四条正交域偏移轴打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（域偏移轴 / 打破的洁净成人语音假设）"><table>
+<thead>
+<tr>
+<th scope="col">域偏移轴</th>
+<th scope="col">打破的洁净成人语音假设</th>
+<th scope="col">一句话可证伪失效边界</th>
+<th scope="col">工程对策与关键技术路线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>轴二：无障碍与临床声学</strong></td>
+<td>成人流利语速、$600\ \mathrm{ms}$ 静音即轮次结束、录音硬件无偏</td>
+<td>默认 $600\ \mathrm{ms}$ VAD 截断 $>70\%$ 口吃阻塞；$30\ \mathrm{s}$ 窗切尾慢速构音障碍；设备混杂制造 $>0.85$ 虚假临床 AUC</td>
+<td>句法—SED 门控自适应挂起 + 个性化 LoRA；<strong>说话人/设备/医院三隔离验证</strong> + 去混杂投影 + 仅作辅助研究声明</td>
+</tr>
+<tr>
+<td><strong>轴三：神经与构音语音</strong></td>
+<td>输入为空气传播宽带声压、允许整句缓冲</td>
+<td>整句 ECoG 解码延迟 $>3.5\ \mathrm{s}$ 阻断实时交流；无平滑约束的声学—构音求逆在病态矩阵下放大噪声逾 $2.8\times$</td>
+<td><strong>$80\ \mathrm{ms}$ 因果流式换能器</strong>；$5\sim 15\ \mathrm{Hz}$ 二阶差分平滑反演（<strong>SPARC</strong>）与 $4.5\ \mathrm{Hz}$ 音节编码（<strong>Sylber 2.0</strong>）</td>
+</tr>
+<tr>
+<td><strong>轴四：生物与工业声学</strong></td>
+<td>能量位于 $80\ \mathrm{Hz}\sim 8\ \mathrm{kHz}$、分布平稳单麦采集</td>
+<td>80 维语音梅尔在 $6\ \mathrm{kHz}$ 展宽 $6.7\times$、$8\ \mathrm{kHz}$ 采样折叠高频鸟鸣；未适配工况偏移使 DCASE $\mathrm{pAUC}_{0.1}$ 跌破 $0.70$</td>
+<td>提升 $f_s \ge 32\ \mathrm{kHz}$ 细分辨频谱 + <strong>Perch 2.0</strong> 细粒度原型迁移；双中心目标域适配 + <strong>DCASE 2026 双麦噪声感知</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-08）</h3>
+<p>本章全部 11 道练习由纯 NumPy 零 GPU 算法核 <a href="../codes/chapters/ch19/core/tonal_clinical_bio_toy.py"><code>tonal_clinical_bio_toy.py</code></a> 驱动，统一实验入口为 <a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>，配套 10 段确定性合成 WAV 由 <a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a> 导出并经共享增益清单校验。在仓库根目录运行以下命令即可在 $0.1\ \mathrm{s}$ 内完整复现所有数值结果并核验音频字节摘要：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch19.chapter19_experiments
+.venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --check
+.venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --guide
+</code></pre>
+<p>全部 11 道练习按难度与教学功能划分为四阶刷题路线（题号 <code>E19-01</code>～<code>E19-11</code> 保持稳定，每题均配折叠思路提示与参考答案，建议先独立演算再点击核对）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（练习阶梯 / 题号范围）"><table>
+<thead>
+<tr>
+<th scope="col">练习阶梯</th>
+<th scope="col">题号范围</th>
+<th scope="col">核心训练目标与先修主题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[T1 热身] 热身直觉</strong></td>
+<td><a href="#e19-02">E19-02</a>、<a href="#e19-05">E19-05</a></td>
+<td>跨说话人半音不变性、构音元音三角形与 30 s 截断、ECoG 流式延迟账本</td>
+</tr>
+<tr>
+<td><strong>[T2 推导] 手算推导</strong></td>
+<td><a href="#e19-01">E19-01</a>、<a href="#e19-07">E19-07</a>、<a href="#e19-08">E19-08</a></td>
+<td>语码转换 BPE/LAL 边际、口吃 <code>erfc</code> 截断概率、Sylber 2.0 码率账本、梅尔展宽与折叠</td>
+</tr>
+<tr>
+<td><strong>[T3 实验] 代码实验</strong></td>
+<td><a href="#e19-03">E19-03</a>、<a href="#e19-04">E19-04</a>、<a href="#e19-09">E19-09</a>、<a href="#e19-10">E19-10</a></td>
+<td>语义 VQ 坍塌 vs ToneUnit、Coppock 混杂去偏、呼吸特征探针、Perch 2.0 迁移、BPFO 包络谱</td>
+</tr>
+<tr>
+<td><strong>[T4 系统] 系统设计</strong></td>
+<td><a href="#e19-06">E19-06</a>、<a href="#e19-11">E19-11</a></td>
+<td>SPARC 病态 Sylvester 平滑反演、DCASE 工况双中心适配与双麦噪声抵消</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e19-01"></a></p>
+<h4 id="e19-01-heading">E19-01：<code>[T2 推导]</code> 口吃静默阻塞默认 VAD 误截 vs. 自适应宽容挂起救援</h4>
+<p><strong>题目</strong>：某口吃用户的 $200$ 次句中静默阻塞服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(6.75, 0.45^2)$（单位 $\mathrm{ms}$，中位数约 $854\ \mathrm{ms}$）。按式 <code>(18-1)</code> 计算默认挂起 $600\ \mathrm{ms}$ 与宽容挂起 $1{,}800\ \mathrm{ms}$ 的理论截断概率。</p>
+<p>随后按式 <code>(18-2)</code> 启用句法–SED 自适应挂起，参数取 $T_{\mathrm{base}} = 600\ \mathrm{ms}$、$\Delta T_{\max} = 1{,}400\ \mathrm{ms}$、$\alpha_{\mathrm{sed}} = 0.5$，且句中 $p_{\mathrm{cont}} \in [0.68, 0.96]$、$s_{\mathrm{disf}} \in [0.55, 0.95]$。对比两者的截断率与流利句尾挂起时长（$p_{\mathrm{cont}} = 0.05$、$s_{\mathrm{disf}} = 0$）。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：先算自然对数 $\ln 600 \approx 6.3969$ 与 $\ln 1800 \approx 7.4955$，代入 $z = (\ln T_{\mathrm{hang}} - 6.75)/0.45$ 再用 $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z/\sqrt{2})$ 求右尾概率。</li>
+<li><strong>常见误区</strong>：忘记 $\operatorname{erfc}$ 自变量自带分母 $\sqrt{2}$，导致求出的截断概率明显偏离 $78.37\%$ 与 $4.88\%$。</li>
+<li><strong>动手探究</strong>：把固定阈值设为 $1{,}500\ \mathrm{ms}$ 复算式 <code>(18-1)</code>，核验其理论误截率是否恰好接近<strong><a class="fig-ref" href="#fig-81">图 81</a>(a)</strong> 曲线上的 $8.2\%$。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>由式 <code>(18-1)</code> 核算互补误差函数尾概率：在 $600\ \mathrm{ms}$ 处，$(\ln 600 - 6.75) / (0.45\sqrt{2}) \approx -0.5548$，理论截断概率高达 $78.37\%$；放宽至 $1{,}800\ \mathrm{ms}$ 时，自变量增至 $+1.1715$，截断概率骤降至 $4.88\%$。</p>
+<p>在 $200$ 次阻塞仿真中，固定 $600\ \mathrm{ms}$ VAD 实测误截率为 $75.0\%$（$150$ 次被打断）；启用自适应挂起后，句中未完结与 SED 信号共同推高容忍窗（均值 $1{,}989\ \mathrm{ms}$），实测误截率降至 $4.5\%$（仅 $9$ 次），成功挽救了 $94.0\%$ 的过早抢话。与此同时，在流利句尾处挂起时长为：</p>
+<p>$$
+T_{\mathrm{hang}}^{\mathrm{adapt}} = 600 + 1400 \times 0.05 = 670.0\ \mathrm{ms}.
+$$</p>
+<p>语义完结度与非流利检测的双重门控，兼顾了口吃人群的表达尊严与流利对话的敏捷周转。</p>
+</details>
+<p><a id="e19-02"></a></p>
+<h4 id="e19-02-heading">E19-02：<code>[T1 热身]</code> 构音障碍元音空间面积塌缩、FCR 抬升与 30 秒截断审计</h4>
+<p><strong>题目</strong>：健康成人三角元音 $(F_1, F_2)$ 共振峰取 <code>/a/(730, 1090)</code>、<code>/i/(270, 2290)</code> 与 <code>/u/(300, 870)</code>（单位 $\mathrm{Hz}$）；中重度构音障碍患者集中化为 <code>/a/(580, 1260)</code>、<code>/i/(380, 1790)</code> 与 <code>/u/(400, 1140)</code>（单位 $\mathrm{Hz}$）。</p>
+<p>（1）按式 <code>(18-3)</code> 计算两者的元音空间面积（VSA）、塌缩百分比与共振峰集中化比率（FCR）。（2）对比 $35$ 词句子在健康语速 $140\ \mathrm{WPM}$ 与构音障碍语速 $48\ \mathrm{WPM}$ 下的耗时，以及落入 $30\ \mathrm{s}$ 固定编码窗时的截断比例。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：VSA 直接套用平面三角形鞋带行列式公式；FCR 的分母是两个最大值 $F_{2i} + F_{1a}$，分子是其余四个共振峰之和。</li>
+<li><strong>常见误区</strong>：计算鞋带公式时漏掉绝对值前的系数 $\frac{1}{2}$，导致算出的面积正好大了一倍（仍不影响相对塌缩百分比）。</li>
+<li><strong>动手探究</strong>：验证当三组元音完全退化至同一中性央元音 $(500, 1500)$ 时，VSA 是否精确归零且 FCR 是否恒等于 $2.0$。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>（1）将三元音共振峰坐标代入式 <code>(18-3)</code> 的三角形面积与 FCR 公式：</p>
+<ul>
+<li><strong>健康态</strong>：$\mathrm{VSA} = \frac{1}{2}|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)| = 308{,}600.0\ \mathrm{Hz}^2$，$\mathrm{FCR} = (870 + 1090 + 270 + 300) / (2290 + 730) = 2530 / 3020 \approx 0.8377$。</li>
+<li><strong>构音障碍态</strong>：$\mathrm{VSA} = \frac{1}{2}|380(1260 - 1140) + 580(1140 - 1790) + 400(1790 - 1260)| = 59{,}700.0\ \mathrm{Hz}^2$，$\mathrm{FCR} = (1140 + 1260 + 380 + 400) / (1790 + 580) = 3180 / 2370 \approx 1.3418$。</li>
+</ul>
+<p>元音空间面积相对健康基准塌缩了 $(1 - 59700 / 308600) \times 100\% \approx 80.65\%$，FCR 大幅跃升，反映出舌位与下颌活动范围严重受限。</p>
+<p>（2）$35$ 词在 $140\ \mathrm{WPM}$ 下仅需 $35 / 140 \times 60 = 15.0\ \mathrm{s}$，可完整装入 $30\ \mathrm{s}$ 窗口；而在 $48\ \mathrm{WPM}$ 下持续 $35 / 48 \times 60 = 43.75\ \mathrm{s}$，硬切 $30\ \mathrm{s}$ 会丢弃 $(43.75 - 30) / 43.75 \approx 31.43\%$ 的句尾内容。无障碍语音识别必须解除刚性固定窗并适配个性化声学分布。</p>
+</details>
+<p><a id="e19-03"></a></p>
+<h4 id="e19-03-heading">E19-03：<code>[T3 实验]</code> Coppock（2024）临床设备混杂捷径复现与正交去混杂</h4>
+<p><strong>题目</strong>：在 $400$ 训练样本与 $400$ 测试样本的临床呼吸声学仿真中，真实病理效应较弱（效应量 $0.55$），但训练集内设备型号与阳性标签以 $0.90$ 概率强绑定（设备偏移幅度 $3.2$）。</p>
+<p>分别在随机同分布测试集、设备均衡测试集与设备标签反转医院测试集上，按式 <code>(18-4)</code> 评估朴素岭分类器与式 <code>(18-5)</code> 类内正交投影去混杂后的 AUC，同时测算两模型预测设备型号的泄漏 AUC。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：运行 <code>chapter19_experiments.py</code> 核对四组 AUC，重点观察朴素模型在“设备反转”站点跌破 $0.50$ 变成反向分类器的现象。</li>
+<li><strong>常见误区</strong>：看到正交去混杂在随机混杂集上只有 $0.534$，误以为去混杂“变差了”——实际上这是成功剪断麦克风捷径的必然表现。</li>
+<li><strong>动手探究</strong>：试想若用全集设备均值差替代式 <code>(18-5)</code> 的类内均值差 $\mathbf{v}_{\mathrm{within}}$，真实病理信号会发生什么变化？</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>两种分类器在四类评测协议上的实测 AUC 对比如下（与<strong><a class="fig-ref" href="#fig-81">图 81</a>(b)</strong> 逐柱对应）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（模型方案 / 随机混杂 AUC）"><table>
+<thead>
+<tr>
+<th scope="col">模型方案</th>
+<th scope="col">随机混杂 AUC</th>
+<th scope="col">设备泄漏 AUC</th>
+<th scope="col">设备均衡 AUC</th>
+<th scope="col">反转医院 AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>朴素岭分类器</td>
+<td>$0.8646$</td>
+<td>$0.9850$</td>
+<td>$0.4786$</td>
+<td>$0.1067$</td>
+</tr>
+<tr>
+<td>类内正交去混杂投影</td>
+<td>$0.5340$</td>
+<td>$0.5760$</td>
+<td>$0.5879$</td>
+<td>$0.5559$</td>
+</tr>
+</tbody>
+</table></div>
+<p>朴素模型在随机拆分上取得了看似亮眼的 $0.8646$，实则几乎完全依赖设备声学指纹（设备泄漏 AUC 高达 $0.9850$）。一旦脱离混淆队列，均衡拆分 AUC 跌落至随机线以下的 $0.4786$，设备关系反转时更暴跌至 $0.1067$（系统性反向误判）。</p>
+<p>利用式 <code>(18-5)</code> 估计类内设备方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$ 并作正交消去后，随机混杂集上的虚假红利与设备泄漏大幅回落，模型在均衡集（$0.5879$）与反转医院（$0.5559$）均恢复稳定高于随机线的真实泛化。这印证了临床音频研究必须坚持说话人、设备与医院三隔离验证。</p>
+</details>
+<p><a id="e19-04"></a></p>
+<h4 id="e19-04-heading">E19-04：<code>[T3 实验]</code> 干咳冲击与呼气哮鸣音窄带谐波声学特征探针</h4>
+<p><strong>题目</strong>：在 $16\ \mathrm{kHz}$ 确定性合成、经听觉安全响度校准（共享增益 <code>0.9171</code>，两段 RMS 仅差 <code>4.22 dB</code>）的干咳爆发波形与连续呼气哮鸣音波形上，提取时域超额峰度（高斯为 $0.0$）、波峰因数（峰值与 RMS 之比），以及频域谱平坦度与窄带谱峰中位比（$\mathrm{dB}$）。定量对比两类呼吸声学的时频物理分界，并说明非临床工具边界。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：干咳表现为短促宽带冲击（高峰度、高波峰因数、较高谱平坦度），呼气哮鸣表现为持续窄带单音振荡（低峰度、极低谱平坦度、极高峰中比）。</li>
+<li><strong>常见误区</strong>：把本章与 <code>E19-04</code> 的<strong>超额峰度</strong> $\kappa - 3$ 误当成第 18 章的原始峰度 $\kappa$——正弦类平滑信号的超额峰度可为负值（如 $-0.452$），这完全合理。</li>
+<li><strong>动手探究</strong>：结合 Group C 试听音频，检查为什么响度校准只差 <code>4.22 dB</code> 却完全没有削弱两类物理特征的区分度。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>两类合成呼吸声学探针（听觉安全平衡版）的确定性时频统计量对比如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（呼吸声学类型 / 时域超额峰度）"><table>
+<thead>
+<tr>
+<th scope="col">呼吸声学类型</th>
+<th scope="col">时域超额峰度</th>
+<th scope="col">波峰因数</th>
+<th scope="col">频域谱平坦度</th>
+<th scope="col">窄带峰中比（$\mathrm{dB}$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合成干咳爆发</td>
+<td>$33.247$</td>
+<td>$13.298$</td>
+<td>$0.4535$</td>
+<td>$18.066\ \mathrm{dB}$</td>
+</tr>
+<tr>
+<td>合成呼气哮鸣</td>
+<td>$-0.452$</td>
+<td>$2.442$</td>
+<td>$0.0001$</td>
+<td>$75.659\ \mathrm{dB}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>干咳源于声门骤开释放的瞬态气道冲击波，能量在毫秒级高度集中且频谱宽广，因此呈现高超额峰度（$33.247$）、高波峰因数（$13.298$）与较高的宽带谱平坦度（$0.4535$）。相反，呼气哮鸣源于气道狭窄处的持续约 $450\ \mathrm{Hz}$ 自激谐振，时域连续平滑（超额峰度仅 $-0.452$），能量锁死在极窄谐波峰上，谱平坦度低至 $0.0001$ 且峰中比高达 $75.659\ \mathrm{dB}$。</p>
+<p>这类可解释声学特征适合作为呼吸事件检测与教学验证探针，但严守非诊断边界，不得替代规范临床听诊与医学检验。</p>
+</details>
+<p><a id="e19-05"></a></p>
+<h4 id="e19-05-heading">E19-05：<code>[T1 热身]</code> ★ 80 ms 因果流式 ECoG 脑机语音 vs. 整句缓存端到端延迟预算</h4>
+<p><strong>题目</strong>：某皮层脑电（ECoG）脑机语音系统的固定处理管线包含编码器 $28\ \mathrm{ms}$、换能器解码 $22\ \mathrm{ms}$、神经声码器 $45\ \mathrm{ms}$ 与播放缓冲 $35\ \mathrm{ms}$。对比 $80\ \mathrm{ms}$ 因果流式增量模式、$500\ \mathrm{ms}$ 滑窗准流式模式与等待 $3{,}500\ \mathrm{ms}$ 整句结束的批处理模式。</p>
+<p>按式 <code>(18-6)</code> 与 <code>(18-7)</code> 计算三者的端到端起音延迟、流式相对批处理的加速倍数、流式计算实时率 $\mathrm{RTF}_{\mathrm{causal}}$，以及流式延迟与开放耳道助听器 $5\ \mathrm{ms}$ 梳状滤波红线的比值。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：先把固定后段四项相加得 $130\ \mathrm{ms}$，再分别加上各模式的等待增量（$80 / 500 / 3500\ \mathrm{ms}$）。计算 $\mathrm{RTF}_{\mathrm{causal}}$ 时只含三项计算耗时（不含播放缓冲 $35\ \mathrm{ms}$）。</li>
+<li><strong>常见误区</strong>：误以为 $\mathrm{RTF}_{\mathrm{causal}} = 1.1875 > 1$ 就一定无法流式运行——只要三模块采用流水线并行重叠且最慢单级（$45\ \mathrm{ms}$）小于步进（$80\ \mathrm{ms}$），就不会积压！</li>
+<li><strong>动手探究</strong>：对照<strong><a class="fig-ref" href="#fig-139">图 139</a>(a)</strong> 与<strong><a class="fig-ref" href="#fig-82">图 82</a>(a)</strong>，思考为什么脑机接口的 $210\ \mathrm{ms}$ 已足以支撑自然对话，却依然远高于助听器 $5\ \mathrm{ms}$ 上限。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>固定后段计算与缓冲总耗时为 $28 + 22 + 45 + 35 = 130.0\ \mathrm{ms}$。分别代入式 <code>(18-6)</code> 与 <code>(18-7)</code>：</p>
+<ul>
+<li><strong>80 ms 因果流式模式</strong>：$L_{\mathrm{stream}} = 80 + 130 = 210.0\ \mathrm{ms}$，远低于 $1{,}000\ \mathrm{ms}$ 的自然对话门槛；串行计算实时率 $\mathrm{RTF}_{\mathrm{causal}} = (28 + 22 + 45) / 80 = 1.1875 > 1$，提示部署时须用三级流水线并行（最慢单级 $45\ \mathrm{ms} \lt  80\ \mathrm{ms}$）避免排队积压。</li>
+<li><strong>500 ms 滑窗准流式模式</strong>：$L_{\mathrm{win}} = 500 + 130 = 630.0\ \mathrm{ms}$（对应<strong><a class="fig-ref" href="#fig-82">图 82</a>(a)</strong> 中柱）。</li>
+<li><strong>整句批处理模式</strong>：$L_{\mathrm{utt}} = 3500 + 130 = 3{,}630.0\ \mathrm{ms}$，超过 $3.6\ \mathrm{s}$ 的等待彻底打断交互节奏。</li>
+</ul>
+<p>流式架构带来 $3630.0 / 210.0 \approx 17.29\times$ 的起音加速，使失语患者恢复接近实时的对话能力。然而 $210.0\ \mathrm{ms}$ 仍达助听器 $5.0\ \mathrm{ms}$ 声学梳状滤波上限的 $42.0\times$，表明不同神经与声学假体遵循截然不同的延迟量级约束。</p>
+</details>
+<p><a id="e19-06"></a></p>
+<h4 id="e19-06-heading">E19-06：<code>[T4 系统]</code> ★ SPARC 病态声学—构音反演（AAI）与二阶差分运动学平滑解</h4>
+<p><strong>题目</strong>：在 $1.0\ \mathrm{s}$、$50\ \mathrm{Hz}$（$T = 50$ 帧）的四通道光滑构音轨迹上（频带 $2\sim 4.5\ \mathrm{Hz}$），声道前向映射矩阵 $\mathbf{A} \in \mathbb{R}^{6 \times 4}$ 的奇异值为 $(1.5, 0.9, 0.35, 0.06)$，观测叠加标准差 $0.08$ 的高斯噪声。</p>
+<p>按式 <code>(18-8)</code>～<code>(18-10)</code> 分别求解无正则最小二乘解（$\lambda_{\mathrm{kin}} = 0$）与二阶差分运动学平滑解（$\lambda_{\mathrm{kin}} = 0.35$），核对前向条件数 $\kappa(\mathbf{A})$、反演 RMSE 降幅与 KKT 梯度残差范数。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：条件数 $\kappa(\mathbf{A}) = \sigma_{\max} / \sigma_{\min}$；谱解耦式 <code>(18-10)</code> 把大规模耦合方程拆成 $T = 50$ 个极小的 $4\times 4$ 对称正定系统，求完再乘回 $\mathbf{Q}$。</li>
+<li><strong>常见误区</strong>：推导 <code>(18-9)→(18-10)</code> 时忘记对行方程两边转置，或误把 $\mathbf{D}_2^\top \mathbf{D}_2$ 当成一阶差分。</li>
+<li><strong>动手探究</strong>：思考为何增大 $\lambda_{\mathrm{kin}}$ 过头（如 $\lambda_{\mathrm{kin}} = 100$）反而会让 RMSE 回升——过度四阶低通会把真实的 $4.5\ \mathrm{Hz}$ 构音动作也一并抹平。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>前向声道矩阵的最大与最小奇异值之比给出条件数：</p>
+<p>$$
+\kappa(\mathbf{A}) = \frac{1.5}{0.06} = 25.0.
+$$</p>
+<p>由于最小奇异值仅 $0.06$，直接逐帧求逆（$\lambda_{\mathrm{kin}} = 0$）会把观测噪声沿病态奇异方向放大 $1/0.06 \approx 16.7\times$，导致反演 RMSE 飙升至 $0.7590$。</p>
+<p>施加二阶差分平滑正则 $\lambda_{\mathrm{kin}} = 0.35$ 并通过式 <code>(18-10)</code> 谱解耦求解后，一阶最优性 KKT 梯度范数低至 $8.56 \times 10^{-12}$（达到精确全局最优），同时凭借 $\mu_k \propto \omega_k^4$ 四阶低通压平高频抖动，反演 RMSE 降至 $0.2640$，误差缩减 $2.88\times$。利用舌唇肌肉的 $5\sim 15\ \mathrm{Hz}$ 物理低通先验，是稳定求解病态声道反演的核心数学机制。</p>
+</details>
+<p><a id="e19-07"></a></p>
+<h4 id="e19-07-heading">E19-07：<code>[T2 推导]</code> ★ SPARC（50 Hz）vs. Sylber 2.0（4.5 Hz）60 秒序列长度与信息率账本</h4>
+<p><strong>题目</strong>：对比一段 $60\ \mathrm{s}$ 连续口语在四种表征下的序列长度与码率：50 Hz HuBERT（每帧 $9\ \mathrm{bits}$ 对应 512 码字）、50 Hz SPARC（14 通道各 $8\ \mathrm{bits}$；扩展版为 17 通道）、12.5 Hz Mimi（8 码本、$1.10\ \mathrm{kbps}$）与 4.5 Hz Sylber 2.0（每单元 12 比特）。核算 60 秒总步数、相对 50 Hz 压缩倍数与估算有效码率。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：1 分钟序列长度 $L_{60} = f_r \times 60\ \mathrm{s}$（帧率乘秒数）；有效码率 $R = f_r \times b_{\mathrm{frame}}$（帧率乘每帧比特数）。</li>
+<li><strong>常见误区</strong>：漏算 SPARC 连续多通道的通道乘数（14 通道或 17 通道），或把 4.5 Hz 音节率错乘成比特率。</li>
+<li><strong>动手探究</strong>：若音频 Transformer 的自注意力显存按序列长度平方 $O(T^2)$ 增长，从 50 Hz 压缩到 4.5 Hz 理论上可把注意力矩阵缩小多少倍？（提示：$11.11^2 \approx 123\times$！）</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>按时长 $60\ \mathrm{s}$、帧率与各方案位宽假设逐项核算如下表：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（语音表征方案 / 帧率 / 单元率）"><table>
+<thead>
+<tr>
+<th scope="col">语音表征方案</th>
+<th scope="col">帧率 / 单元率</th>
+<th scope="col">60 秒序列长度</th>
+<th scope="col">相对 50 Hz 压缩比</th>
+<th scope="col">估算有效码率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50 Hz SSL（HuBERT，9 bits/帧）</td>
+<td>$50.0\ \mathrm{Hz}$</td>
+<td>$3{,}000$ 帧</td>
+<td>$1.00\times$</td>
+<td>$450.0\ \mathrm{bps}$</td>
+</tr>
+<tr>
+<td>50 Hz SPARC（14 通道标准版，8 bits/通道）</td>
+<td>$50.0\ \mathrm{Hz}$</td>
+<td>$3{,}000$ 帧</td>
+<td>$1.00\times$</td>
+<td>$5{,}600.0\ \mathrm{bps}$（17 通道扩展 $6{,}800.0\ \mathrm{bps}$）</td>
+</tr>
+<tr>
+<td>12.5 Hz Mimi（8 码本）</td>
+<td>$12.5\ \mathrm{Hz}$</td>
+<td>$750$ 帧</td>
+<td>$4.00\times$</td>
+<td>$1{,}100.0\ \mathrm{bps}$</td>
+</tr>
+<tr>
+<td>4.5 Hz Sylber 2.0（音节单元，12 bits/单元）</td>
+<td>$4.5\ \mathrm{Hz}$</td>
+<td>$270$ 单元</td>
+<td>$11.11\times$</td>
+<td>$54.0\ \mathrm{bps}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>将表征粒度从固定 $50\ \mathrm{Hz}$ 帧推向与人类音节节拍对齐的 $4.5\ \mathrm{Hz}$ 构音单元，60 秒序列从 $3{,}000$ 步骤减至 $270$ 步（压缩 $50 / 4.5 \approx 11.11\times$），有效码率仅 $4.5 \times 12 = 54.0\ \mathrm{bps}$。这大幅缓解了长对话音频大模型的二次注意力与 KV 缓存瓶颈。</p>
+</details>
+<p><a id="e19-08"></a></p>
+<h4 id="e19-08-heading">E19-08：<code>[T2 推导]</code> ★ 高频鸟鸣/超声奈奎斯特折叠与 80 维梅尔带宽高频展宽定理</h4>
+<p><strong>题目</strong>：（1）依据式 <code>(18-11)</code> 核算标准语音 80 维 HTK 梅尔滤波器组（$0\sim 8\ \mathrm{kHz}$）在 $300\ \mathrm{Hz}$、$6{,}000\ \mathrm{Hz}$ 与 $7{,}500\ \mathrm{Hz}$ 处的局部频带宽度 $\Delta f(f)$、$6\ \mathrm{kHz}$ 相对 $300\ \mathrm{Hz}$ 的展宽倍数，并对比 256 维 $32\ \mathrm{kHz}$ 前端（$f_{\max} = 16\ \mathrm{kHz}$）在 $6{,}000\ \mathrm{Hz}$ 处的宽度。</p>
+<p>（2）计算 $6.2\ \mathrm{kHz}$ 鸟鸣在 $8\ \mathrm{kHz}$ 电话采样下、以及 $45\ \mathrm{kHz}$ 蝙蝠超声在 $16\ \mathrm{kHz}$ 语音采样下的混叠折叠频率。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：HTK 梅尔导数的倒数与 $700 + f$ 呈正比，因此任意两频点的带宽比可直接口算 $(700 + f_2)/(700 + f_1)$；折叠频率找最接近 $f / f_s$ 的整数倍取绝对差。</li>
+<li><strong>常见误区</strong>：误把步长分母写成 $M$（80）而非三角形滤波器组节点间隔数 $M + 1$（81），或者在 $45\ \mathrm{kHz}$ 折叠时忘取最近整数 $3$（$3 \times 16 = 48\ \mathrm{kHz}$）而用错整数 $2$。</li>
+<li><strong>动手探究</strong>：对比<strong><a class="fig-ref" href="#fig-82">图 82</a>(b)</strong>，验算 $5.0\ \mathrm{kHz}$ 鸟鸣在 $8\ \mathrm{kHz}$ 采样下折回的频率，并在 <code>ch19_birdsong_aliased_8k.wav</code> 中倾听折纸效应。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>（1）在 $0\sim 8\ \mathrm{kHz}$ 上，$m(8000) \approx 2840.02\ \mathrm{mel}$，80 维梅尔的等距步长 $\Delta m = 2840.02 / 81 \approx 35.06\ \mathrm{mel}$。代入式 <code>(18-11)</code> 得局部宽度线性随 $700 + f$ 扩张：</p>
+<ul>
+<li>$300\ \mathrm{Hz}$ 处为 $31.11\ \mathrm{Hz}$；$6{,}000\ \mathrm{Hz}$ 处展宽至 $208.44\ \mathrm{Hz}$；$7{,}500\ \mathrm{Hz}$ 处达 $255.11\ \mathrm{Hz}$。</li>
+<li>$6{,}000\ \mathrm{Hz}$ 相对 $300\ \mathrm{Hz}$ 精确展宽 $(700 + 6000) / (700 + 300) = 6.70\times$。改用 256 维 $32\ \mathrm{kHz}$ 细分辨前端后，$6{,}000\ \mathrm{Hz}$ 处宽度缩窄至 $82.70\ \mathrm{Hz}$。</li>
+</ul>
+<p>（2）由式 <code>(18-11)</code> 折叠公式计算混叠位置：</p>
+<p>$$
+f_{\mathrm{alias}}(6200;\, 8000) = |6200 - 8000 \times 1| = 1{,}800.0\ \mathrm{Hz},
+$$</p>
+<p>$$
+f_{\mathrm{alias}}(45000;\, 16000) = |45000 - 16000 \times 3| = 3{,}000.0\ \mathrm{Hz}.
+$$</p>
+<p>直接把 $8\sim 16\ \mathrm{kHz}$ 语音梅尔前端套用于生物声学，既会在高频抹平鸟鸣精细谐波，又会把超声信号折叠成伪造的带内低频杂音。</p>
+</details>
+<p><a id="e19-09"></a></p>
+<h4 id="e19-09-heading">E19-09：<code>[T3 实验]</code> ★ Perch 2.0“麻鳽教训”细粒度多物种原型嵌入跨类群迁移仿真</h4>
+<p><strong>题目</strong>：在 16 维表征空间中，对比两类预训练音频编码器向 6 个未见海洋生物类群进行 5-shot 原型迁移分类的效果：编码器 A 经 48 个细粒度物种标签监督训练（全维展开），编码器 B 仅用粗粒度大类标签监督（表征坍缩到约 2 维子空间）。汇报两者的有效秩 $r_{\mathrm{eff}}$、未见海洋类群分类准确率与迁移净增益。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：结合有效秩公式 $r_{\mathrm{eff}} = (\sum \sigma_j^2)^2 / \sum \sigma_j^4$ 理解“为何细粒度分类迫使特征撑满 16 维，从而给从未见过的水下新物种留出可分坐标轴”。</li>
+<li><strong>常见误区</strong>：把“有监督预训练”等同于“死记训练集标签、泛化差”——当类别数高达万级且声学差异极细微时，细粒度监督反而会逼出极高有效秩的通用声学几何。</li>
+<li><strong>动手探究</strong>：在有效秩公式中代入 $\sigma = (1, 1, 0, \dots, 0)$（恰好 2 维等长），手算验证 $r_{\mathrm{eff}} = 2.0$，与粗粒度监督的 $2.18$ 相互印证。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>对两类编码器在未见海洋查询集（每类 25 样本，共 150 次评测）的实测结果汇总如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（预训练监督粒度 / 嵌入空间有效秩）"><table>
+<thead>
+<tr>
+<th scope="col">预训练监督粒度</th>
+<th scope="col">嵌入空间有效秩</th>
+<th scope="col">未见海洋 5-shot 准确率</th>
+<th scope="col">相对粗粒度增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>细粒度 48 物种监督</td>
+<td>$16.00$</td>
+<td>$98.67\%$</td>
+<td>$+43.33\ \mathrm{pp}$</td>
+</tr>
+<tr>
+<td>粗粒度大类监督</td>
+<td>$2.18$</td>
+<td>$55.33\%$</td>
+<td>基线</td>
+</tr>
+</tbody>
+</table></div>
+<p>粗粒度监督只要求编码器区分少数宽泛大类，导致表示迅速发生维度坍缩（有效秩跌至 $2.18$），丢弃了未来区分新物种所需的正交声学特征。相反，高基数细粒度监督迫使主干在全部 $16.00$ 个正交维度上铺开声纹判别边界，即便跨出原生物类群迁往水下海洋声景，仅凭 5 个样本仍取得 $98.67\%$ 准确率。这正是 Perch 2.0“麻鳽教训”的核心几何启示。</p>
+</details>
+<p><a id="e19-10"></a></p>
+<h4 id="e19-10-heading">E19-10：<code>[T3 实验]</code> ★ 滚动轴承外圈故障频率（BPFO）解析计算与希尔伯特包络谱检出</h4>
+<p><strong>题目</strong>：某工业滚动轴承含 $N_b = 9$ 颗滚珠，转轴频率 $f_{\mathrm{shaft}} = 30.0\ \mathrm{Hz}$，滚珠直径 $d_b = 8.2\ \mathrm{mm}$，节圆直径 $D_p = 40.0\ \mathrm{mm}$，接触角 $\phi = 0^\circ$。按式 <code>(18-12)</code> 计算解析外圈故障特征频率 $\mathrm{BPFO}$。</p>
+<p>在 $16\ \mathrm{kHz}$ 合成的健康与故障（损伤度 $0.72$）振动音频上，执行 $2\sim 6.5\ \mathrm{kHz}$ 带通滤波与希尔伯特包络谱分析，对比健康态与故障态的峰值频率、1 倍与 2 倍 BPFO 信噪比及波形超额峰度。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：先算几何因子 $1 - (8.2/40.0)\cos 0^\circ = 0.795$，再乘 $\frac{9}{2}\times 30 = 135\ \mathrm{Hz}$；回忆“AM 调幅收音机”类比理解为何必须先高频带通再解调包络。</li>
+<li><strong>常见误区</strong>：把转轴转速 <code>1,800 RPM</code> 直接代进 $f_{\mathrm{shaft}}$ 而忘除以 $60$ 换算为赫兹（$30\ \mathrm{Hz}$）。</li>
+<li><strong>动手探究</strong>：若主轴转速提高一倍至 $3{,}600\ \mathrm{RPM}$（$f_{\mathrm{shaft}} = 60\ \mathrm{Hz}$），BPFO 会变为多少？这恰恰说明为何固定频率模板会在工业变速域偏移下失效。</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>将轴承几何参数代入式 <code>(18-12)</code> 得解析外圈故障通过频率：</p>
+<p>$$
+\mathrm{BPFO} = \frac{9}{2} \times 30.0 \times \left(1 - \frac{8.2}{40.0}\cos 0^\circ\right) = 135.0 \times 0.795 = 107.325\ \mathrm{Hz}.
+$$</p>
+<p>在 $2\sim 6.5\ \mathrm{kHz}$ 高频共振带内解调希尔伯特包络谱后，健康态与故障态呈现出鲜明对比：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（轴承运行状态 / 检出故障峰值）"><table>
+<thead>
+<tr>
+<th scope="col">轴承运行状态</th>
+<th scope="col">检出故障峰值</th>
+<th scope="col">1× BPFO 包络 SNR</th>
+<th scope="col">2× BPFO 包络 SNR</th>
+<th scope="col">波形超额峰度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>健康正常状态</td>
+<td>—</td>
+<td>$6.52\ \mathrm{dB}$</td>
+<td>—</td>
+<td>$-0.490$</td>
+</tr>
+<tr>
+<td>外圈剥落故障</td>
+<td>$107.422\ \mathrm{Hz}$</td>
+<td>$38.60\ \mathrm{dB}$</td>
+<td>$33.74\ \mathrm{dB}$</td>
+<td>$+1.135$</td>
+</tr>
+</tbody>
+</table></div>
+<p>故障态在 $107.422\ \mathrm{Hz}$ 处精准锁定解析值（误差 $\lt  0.1\ \mathrm{Hz}$），1 倍频信噪比跃升逾 $32\ \mathrm{dB}$，并伴随清晰 2 倍谐波（$33.74\ \mathrm{dB}$）与冲击峰度抬升。由于滚珠撞击缺陷激发的是高频结构共振，先高频带通再做包络解调是工业声学诊断的关键步骤。</p>
+</details>
+<p><a id="e19-11"></a></p>
+<h4 id="e19-11-heading">E19-11：<code>[T4 系统]</code> ★ DCASE Task 2 域偏移异常检测与双麦噪声抵消</h4>
+<p><strong>题目</strong>：在 12 维各向异性工业声学嵌入中，源域正常样本与目标域正常样本间存在工况偏移（范数 $3.4$），故障偏移位于低方差正交子空间（范数 $1.65$）。</p>
+<p>（1）按式 <code>(18-13)</code>～<code>(18-15)</code> 对比源域、未适配混合工况与 16 样本双中心适配后的马氏距离 $\mathrm{pAUC}_{0.1}$ 及 PCA-AE AUC，并核对式 <code>(18-14)</code> 理论与实测均值膨胀量。（2）对比 DCASE 2026 车间强噪声下的单麦与双麦参考抵消 $\mathrm{pAUC}_{0.1}$。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 思路提示与常见误区</summary>
+<ul>
+<li><strong>解题抓手</strong>：观察式 <code>(18-14)</code> 的二次型 $\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$——逆协方差阵把小方差方向剧烈放大，于是工况偏移量 $3.4$ 就能造成高达 $62.58$ 的异常分膨胀。</li>
+<li><strong>常见误区</strong>：混淆“机器自身工况偏移”和“车间外部突发强噪”——对照<strong><a class="fig-ref" href="#fig-82b">图 82b</a>(a)</strong> 与 <strong>(b)</strong>，前者靠少样本双中心适配解耦，后者必须靠双麦空间参考抵消。</li>
+<li><strong>动手探究</strong>：试想若目标工况仅采集到 $16$ 条<strong>带故障</strong>样本却误标为正常，式 <code>(18-15)</code> 的双中心最小距离会发生什么危险？</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 参考答案（点击展开）</summary>
+<p>（1）在单一源域上，马氏距离达到完美的 $\mathrm{AUC} = 1.0000$ 与 $\mathrm{pAUC}_{0.1} = 1.0000$。一旦混入工况偏移，式 <code>(18-14)</code> 预言目标域正常样本的马氏得分出现高达 $62.58$ 的解析膨胀（实测膨胀 $60.17$），将正常工况误报为异常：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（检测方案与工况 / 马氏）"><table>
+<thead>
+<tr>
+<th scope="col">检测方案与工况</th>
+<th scope="col">马氏 $\mathrm{pAUC}_{0.1}$</th>
+<th scope="col">PCA-AE AUC</th>
+<th scope="col">关键机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源域无偏移基准</td>
+<td>$1.0000$</td>
+<td>—</td>
+<td>协方差白化精准聚焦低方差故障子空间</td>
+</tr>
+<tr>
+<td>混合工况（未适配）</td>
+<td>$0.6957$</td>
+<td>$0.7175$</td>
+<td>工况均值偏移制造 $60.17$ 分值膨胀</td>
+</tr>
+<tr>
+<td>混合工况（16 样本双中心适配）</td>
+<td>$0.9997$</td>
+<td>$1.0000$</td>
+<td>式 <code>(18-15)</code> 取源/目标双中心最小距离消偏</td>
+</tr>
+</tbody>
+</table></div>
+<p>（2）在 DCASE 2026 强背景车间噪声评测中，单麦克风难以区分环境突发噪声与设备微故障，$\mathrm{pAUC}_{0.1}$ 跌至 $0.5432$；引入远场参考通道抵消环境噪声子空间后，$\mathrm{pAUC}_{0.1}$ 跃升至 $0.9937$。少样本目标域重校准与多麦噪声感知是工业声音异常检测落地的双支柱。</p>
+</details>
+<hr />
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li>Shen, G., Watkins, M., Alishahi, A., Bisazza, A., &amp; Chrupała, G. (2024). <em>Encoding of Lexical Tone in Self-Supervised Models of Spoken Language</em>. <code>arXiv:2403.16865</code>.</li>
+<li>Tao, D., Tan, D., Yeung, Y. T., Chen, X., &amp; Lee, T. (2024). <em>ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis</em>. <code>arXiv:2406.08989</code>.</li>
+<li>Mentzer, F., Minnen, D., Agustsson, E., &amp; Tschannen, M. (2023). <em>Finite Scalar Quantization: VQ-VAE Made Simple</em>. <code>arXiv:2309.15505</code>.</li>
+<li>Osakuade, O., &amp; King, S. (2026). <em>Lexical Tone is Hard to Quantize: Probing Discrete Speech Units in Mandarin and Yorùbá</em>. <code>arXiv:2604.07467</code>.</li>
+<li>Lovenia, H., Cahyawijaya, S., Winata, G., et al. (2021). <em>ASCEND: A Spontaneous Chinese-English Dataset for Code-Switching in Multi-Turn Conversation</em>. <code>arXiv:2112.06223</code>.</li>
+<li>Zhou, J., Guo, Y., Zhao, S., et al. (2025). <em>CS-Dialogue: A 104-Hour Dataset of Spontaneous Mandarin-English Code-Switching Dialogues for Speech Recognition</em>. <code>arXiv:2502.18913</code>.</li>
+<li>Xie, P., Liu, X., Chan, T. W., Bie, Y., Wang, Y., &amp; Song, Y. (2025). <em>SwitchLingua: The First Large-Scale Multilingual and Multi-Ethnic Code-Switching Dataset</em>. <code>arXiv:2506.00087</code>.</li>
+<li>Pratap, V., Tjandra, A., Shi, B., et al. (2023). <em>Scaling Speech Technology to 1,000+ Languages</em> (Meta MMS). <code>arXiv:2305.13516</code>.</li>
+<li>Seamless Communication Team (2023). <em>SeamlessM4T: Massively Multilingual &amp; Multimodal Machine Translation</em>. <code>arXiv:2308.11596</code>.</li>
+<li>Meta Omnilingual ASR Team (2025). <em>Omnilingual ASR: Open-Source Multilingual Speech Recognition for 1,600+ Languages</em>. <code>arXiv:2511.09690</code>.</li>
+<li>An, K., Chen, Q., Deng, C., et al. (2024). <em>FunAudioLLM: Voice Understanding and Generation Foundation Models for Natural Interaction Between Humans and LLMs</em> (SenseVoice). <code>arXiv:2407.04051</code>.</li>
+<li>Du, Z., Gao, C., et al. (2025). <em>CosyVoice 3: Towards In-the-Wild Speech Generation via Scaling-Up and Post-Training</em>. <code>arXiv:2505.17589</code>.</li>
+<li>Qwen Team (2026). <em>Qwen3-ASR Technical Report</em>. <code>arXiv:2601.21337</code>.</li>
+<li>Conneau, A., Ma, M., Khanuja, S., et al. (2022). <em>FLEURS: Few-Shot Learning Evaluation of Universal Representations of Speech</em>. <code>arXiv:2205.12446</code>.</li>
+<li>Olatunji, T., Afonja, T., Yadavalli, A., et al. (2023). <em>AfriSpeech-200</em>. <code>arXiv:2310.00274</code>; Sanni, M., et al. (2025). <em>Afrispeech-Dialog</em>. <code>arXiv:2502.03945</code>; Ashungafac, G. Z., et al. (2025). <em>AfriSpeech-MultiBench</em>. <code>arXiv:2511.14255</code>.</li>
+<li>Javed, T., Nawale, J. A., George, E. I., et al. (2024). <em>IndicVoices</em>. <code>arXiv:2403.01926</code>; Sankar, A., et al. (2024). <em>IndicVoices-R</em>. <code>arXiv:2409.05356</code>.</li>
+<li>Huzaifah, M., Lin, G., Liu, T., et al. (2024). <em>MERaLiON-SpeechEncoder</em>. <code>arXiv:2412.11538</code>; He, Y., Liu, Z., Sun, S., et al. (2024). <em>MERaLiON-AudioLLM</em>. <code>arXiv:2412.09818</code>; Sailor, H. B., Ti, A. A., et al. (2025). <em>MERaLiON-SER</em>. <code>arXiv:2511.04914</code>; Lovenia, H., Mahendra, R., et al. (2024). <em>SEACrowd</em>. <code>arXiv:2406.10118</code>.</li>
+<li>Jiang, P.-P., Tobin, J., Tomanek, K., MacDonald, R. L., et al. (2024). <em>Learnings from Curating a Trustworthy, Well-Annotated, and Useful Dataset of Disordered English Speech</em> (Project Euphonia). <code>arXiv:2409.09190</code>.</li>
+<li>Zheng, X., Phukon, B., Na, J., ..., &amp; Hasegawa-Johnson, M. (2025). <em>The Interspeech 2025 Speech Accessibility Project Challenge</em>. <code>arXiv:2507.22047</code>.</li>
+<li>Huang, S., Deng, J., Kang, J., &amp; Zheng, R. (2025). <em>Leveraging LLM for Stuttering Speech: A Unified Architecture Bridging Recognition and Event Detection</em>. <code>arXiv:2505.22005</code>; Lea, C., Mitra, V., Joshi, A., Kajarekar, S., et al. (2021). <em>SEP-28k: A Dataset for Stuttering Event Detection From Podcasts With People Who Stutter</em>. <code>arXiv:2102.12394</code>.</li>
+<li>Huang, P.-Y., Xu, H., Li, J., Baevski, A., et al. (2022). <em>Masked Autoencoders that Listen</em> (Audio-MAE). NeurIPS 2022, <code>arXiv:2207.06405</code>; Kong, Q., Cao, Y., Iqbal, T., Wang, Y., et al. (2020). <em>PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition</em>. <em>IEEE/ACM TASLP</em>, <code>arXiv:1912.10211</code>.</li>
+<li>Baur, S., Nabulsi, Z., Weng, W.-H., et al. (2024). <em>HeAR — Health Acoustic Representations</em>. <code>arXiv:2403.02522</code>.</li>
+<li>Zhang, Y., Xia, T., Han, J., et al. (2024). <em>Towards Open Respiratory Acoustic Foundation Models: Pretraining and Benchmarking</em> (OPERA). <code>arXiv:2406.16148</code>.</li>
+<li>Zhang, Y., et al. (2024). <em>RespLLM: Unifying Audio and Text with Multimodal LLMs for Generalized Respiratory Health Prediction</em>. <code>arXiv:2410.05361</code>.</li>
+<li>Niizumi, D., Takeuchi, D., Yasuda, M., et al. (2025). <em>Assessing the Utility of Audio Foundation Models for Heart and Respiratory Sound Analysis</em>. <code>arXiv:2504.18004</code>; Nie, J., Tran, T. D., Thakkar, K., et al. (2025). <em>Foundation Model Hidden Representations for Heart Rate Estimation from Auscultation</em>. <code>arXiv:2505.20745</code>.</li>
+<li>Piao, R., Lu, Y., Kemps, H., Xia, T., &amp; Saeed, A. (2025). <em>Unified Acoustic Representations for Screening Neurological and Respiratory Pathologies from Voice</em> (MARVEL on Bridge2AI-Voice). <code>arXiv:2508.20717</code>.</li>
+<li>Coppock, H., Nicholson, G., Kiskin, I., et al. (2024). <em>Audio-based AI classifiers show no evidence of improved COVID-19 screening over simple symptoms checkers</em>. <em>Nature Machine Intelligence</em>, 6, 229–242.</li>
+<li>Card, N. S., Wairagkar, M., Iacobacci, C., et al. (2024). <em>An Accurate and Rapidly Calibrating Speech Neuroprosthesis</em>. <em>New England Journal of Medicine</em>, 391(7), 609–618.</li>
+<li>Littlejohn, K. T., Cho, C. J., Liu, J. R., Silva, A. B., Yu, B., Anderson, V. R., Slutzky, C. M., Anumanchipalli, G. K., &amp; Chang, E. F. (2025). <em>A streaming brain-to-voice neuroprosthesis to restore naturalistic communication</em>. <em>Nature Neuroscience</em>, 28, 902–912.</li>
+<li>d'Ascoli, S., Bel, C., Rapin, J., Banville, H., Benchetrit, Y., Pallier, C., &amp; King, J.-R. (2024). <em>Decoding Individual Words from Non-Invasive Brain Recordings across 723 Participants</em>. <code>arXiv:2412.17829</code>; Lévy, J., Zhang, M., Pinet, S., et al. (2025). <em>Brain-to-Text Decoding: A Non-invasive Approach via Typing</em>. <code>arXiv:2502.17480</code>; Zhang, M., Lévy, J., Rommel, C., et al. (2026). <em>Accurate Decoding of Natural Sentences from Non-Invasive Brain Recordings</em>. <code>arXiv:2608.18114</code>.</li>
+<li>Maghsoudi, M., &amp; Mishra, A. (2026). <em>Mechanistic Interpretability of Brain-to-Speech Models Across Speech Modes</em>. <code>arXiv:2602.01247</code>; Maghsoudi, M., Mishra, A., &amp; Dutta, S. (2026). <em>Mechanistic Interpretability Reveals Shared Causal Subspaces in Brain-to-Speech Decoders</em>. <code>arXiv:2609.31992</code>.</li>
+<li>Gowda, H., et al. (2025). <em>emg2speech: Direct Synthesis of Speech from Surface Electromyography via Self-Supervised Speech Representations</em>. <code>arXiv:2510.23969</code>.</li>
+<li>Hwang, I., Lee, J., &amp; Lee, K. (2026). <em>EMG-to-Speech with Fewer Channels</em>. <code>arXiv:2602.06460</code>; Xu, K., et al. (2026). <em>Silent Speech Interfaces in the Era of Large Language Models: A Comprehensive Taxonomy and Systematic Review</em>. <code>arXiv:2603.11877</code>.</li>
+<li>Cho, C. J., Wu, P., Prabhune, T. S., Agarwal, D., &amp; Anumanchipalli, G. K. (2024). <em>Coding Speech through Vocal Tract Kinematics</em> (SPARC). <em>IEEE JSTSP</em>, <code>arXiv:2406.12998</code>.</li>
+<li>Cho, C. J., et al. (2024/2026). <em>Sylber: Syllabic Embedding Representation of Speech from Raw Audio</em> &amp; <em>Sylber 2.0</em>. <code>arXiv:2410.07168</code>; <code>arXiv:2601.22306</code>.</li>
+<li>Kahl, S., Wood, C. M., Eibl, M., &amp; Klinck, H. (2021). <em>BirdNET: A deep learning solution for avian diversity monitoring</em>. <em>Ecological Informatics</em>, 61, 101236; Rauch, L., Schwinger, R., Wirth, M., Heinrich, R., et al. (2024/2025). <em>BirdSet: A Large-Scale Dataset for Audio Classification in Avian Bioacoustics</em>. <code>arXiv:2403.10380</code>.</li>
+<li>Hagiwara, M., Hoffman, B., Liu, J.-Y., et al. (2022). <em>BEANS: The Benchmark of Animal Sounds</em> &amp; <em>AVES: Animal Vocalization Encoder based on Self-Supervision</em>. <code>arXiv:2210.12300</code>; <code>arXiv:2210.14493</code>; Plachouras, C., Robinson, D., Miron, M., Narula, G., et al. (2026). <em>BEANS-Next and ROOTS: Broadening Audio-Language Capabilities for Bioacoustics</em>. <code>arXiv:2610.10663</code>.</li>
+<li>Robinson, D., Robinson, A., &amp; Akrapongpisak, L. (2023/2024). <em>BioLingual</em> &amp; <em>NatureLM-audio: An Audio-Language Foundation Model for Bioacoustics</em>. <code>arXiv:2308.04978</code>; <code>arXiv:2411.07186</code>.</li>
+<li>van Merriënboer, B., Dumoulin, V., Hamer, J., Triantafillou, E., &amp; Denton, T. (2025). <em>Perch 2.0: The Bittern Lesson for Bioacoustics</em>. <code>arXiv:2508.04665</code>; Burns, A., Harrell, L., et al. (2025). <em>Perch 2.0 Transfers 'Whale' to Underwater Tasks</em>. <code>arXiv:2512.03219</code>.</li>
+<li>Nishida, T., Harada, N., Niizumi, D., Ohishi, Y., Takeuchi, D., &amp; Yasuda, M. (2024/2025/2026). <em>DCASE Challenge Task 2: First-Shot and Noise-Aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring</em>. <code>arXiv:2406.07250</code>; <code>arXiv:2506.10097</code>; <code>arXiv:2606.01578</code>.</li>
+<li>Chen, S., Wu, Y., Wang, C., et al. (2022) &amp; Chen, W., et al. (2024). <em>BEATs</em> &amp; <em>EAT: Self-Supervised Pre-Training with Efficient Audio Transformer</em>. <code>arXiv:2212.09058</code>; <code>arXiv:2401.03497</code>.</li>
+<li>Qaid, H. A. A. M., Zhang, B., Li, D., Ng, S.-K., &amp; Li, W. (2024). <em>FD-LLM: Large Language Model for Fault Diagnosis of Machines</em>. <code>arXiv:2412.01218</code>; Liu, J., Peng, D., Wang, H., et al. (2025). <em>AeroGPT: Leveraging Large-Scale Audio Model for Aero-Engine Bearing Fault Diagnosis</em>. <code>arXiv:2506.16225</code>.</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9ff3aaa8e629</code></div>
+    </footer>
+  </main>
+</div>
+<script>/* Shared publication layout. TeX, code, links and attributes remain intact. */
+(function () {
+  "use strict";
+  const mathClass = "tutorial-math-tail";
+  const idClass = "tutorial-exercise-id";
+  const ignored = "pre,code,a,script,style,textarea,mjx-container";
+  const idIgnored = "pre,code,script,style,textarea,mjx-container";
+  const canonicalHashRe = /^#(?:sec-|e\d{2}[a-z]?-\d{2}$|eq-|fig-|course-|main-content$)/i;
+  const hintSummaryRe = /💡|思路提示|常见误区|解题提示|提示(?=[：:（(\s]|与常见误区|$)|\b(?:intuition\s+hint|common\s+pitfalls?|hints?)\b/i;
+  const solutionSummaryRe = /✅|参考答案|参考解答|完整解答|解答(?=[：:（(\s]|$)|答案(?=[：:（(\s]|$)|\b(?:reference\s+(?:answer|solution)|worked\s+solution|solutions?|answers?)\b/i;
+  const suffix = /^[ \t\u00a0]*(?:(mV\/Pa|m\/s|rad\/s|rad\/m|deg\/s|μs|µs|ns|ms|s(?!\.\s*t\.)|dB\(A\)|dBFS|dBSPL|dB SPL|dBA|dBC|dB|kHz|MHz|Hz|ppm|rad|cm|mm|m|μPa|µPa|Pa|V|deg|°|%|％)(?:[²³])?(?=$|[\s，。；、：！？（）—,!?;:()\]\u4e00-\u9fff]|\.(?![A-Za-z]))(?:[ \t\u00a0]*[，。；、：！？）,.;:!?\]]+)?|[，。；、：！？）,.;:!?\]]+)/;
+  let ready = false;
+  let scheduled = false;
+  let printing = false;
+
+  function roots() {
+    const candidates = Array.from(document.querySelectorAll(".main,.chap"));
+    return candidates.filter(root => !candidates.some(other => other !== root && other.contains(root)));
+  }
+
+  function unwrapMath(root) {
+    for (const wrapper of root.querySelectorAll("." + mathClass)) {
+      const children = Array.from(wrapper.childNodes);
+      wrapper.replaceWith(...children);
+      // Merge only our adjacent ordinary text, never normalize a MathJax subtree.
+      for (const node of children) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        while (node.nextSibling && node.nextSibling.nodeType === Node.TEXT_NODE) {
+          node.data += node.nextSibling.data;
+          node.nextSibling.remove();
+        }
+      }
+    }
+  }
+
+  function protectExerciseIds(root) {
+    let count = 0;
+    {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass)) nodes.push(node);
+      }
+      for (const text of nodes) {
+        // A filename/path or a longer identifier is not a stable exercise ID.
+        const pattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(E\d{2}[a-z]?-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(pattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = idClass;
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect plain/linked handbook IDs (e.g. HB-03, HB-07) from mid-token line breaks
+      // without changing their visual typography or link color.
+      const hbNodes = [];
+      const hbWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while ((node = hbWalker.nextNode())) {
+        if (!node.parentElement.closest(idIgnored + ",." + idClass + ",.tutorial-nowrap-id")) {
+          if (/\bHB-\d{2}\b/.test(node.data)) hbNodes.push(node);
+        }
+      }
+      for (const text of hbNodes) {
+        const hbPattern = /(^|[^\p{L}\p{N}\p{M}_/\\.-])(HB-\d{2})(?![\p{L}\p{N}\p{M}_/\\-]|\.[\p{L}\p{N}\p{M}])/gu;
+        const matches = Array.from(text.data.matchAll(hbPattern));
+        for (const match of matches.reverse()) {
+          const start = match.index + match[1].length;
+          text.splitText(start + match[2].length);
+          const middle = text.splitText(start);
+          const span = document.createElement("span");
+          span.className = "tutorial-nowrap-id";
+          span.style.whiteSpace = "nowrap";
+          span.style.wordBreak = "keep-all";
+          span.style.overflowWrap = "normal";
+          middle.before(span);
+          span.append(middle);
+          count++;
+        }
+      }
+      // Protect backticked inline exercise/handbook IDs (e.g. `E11-02`, `E20-01–06`, `HB-03`, `HB-06 §3`, `HB-00–07`)
+      // from splitting mid-token across lines while leaving fenced <pre><code> untouched.
+      const codeIdRe = /^(?:E\d{2}[a-z]?-\d{2}(?:\s*[–/-]\s*(?:E\d{2}[a-z]?-\d{2}|\d{2}))?|HB-\d{2}(?:\s*[–/-]\s*(?:HB-\d{2}|\d{2})|\s+§[\d.]+)?)$/;
+      for (const codeEl of root.querySelectorAll("code")) {
+        if (codeEl.closest("pre")) continue;
+        if (codeIdRe.test((codeEl.textContent || "").trim())) {
+          codeEl.classList.add("tutorial-ex-id");
+          codeEl.style.whiteSpace = "nowrap";
+          codeEl.style.wordBreak = "keep-all";
+          codeEl.style.overflowWrap = "normal";
+        }
+      }
+    }
+    return count;
+  }
+
+  function markShortLeads(root) {
+    let count = 0;
+    for (const paragraph of root.querySelectorAll("p")) {
+      if (paragraph.closest("pre,code,a,script,style,textarea")) continue;
+      const significant = Array.from(paragraph.childNodes).filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.data.trim());
+      const next = paragraph.nextElementSibling;
+      const isEmptyAnchor = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "A" && node.id &&
+        !node.hasAttribute("href") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const isAnchorAlias = node =>
+        node.nodeType === Node.ELEMENT_NODE &&
+        node.tagName === "SPAN" && node.id &&
+        node.classList.contains("anchor-alias") &&
+        Array.from(node.childNodes).every(child =>
+          child.nodeType === Node.TEXT_NODE && !child.data.trim());
+      const anchorOnly = significant.length >= 1 &&
+        significant.some(isEmptyAnchor) &&
+        significant.every(node => isEmptyAnchor(node) || isAnchorAlias(node));
+      paragraph.classList.toggle("tutorial-anchor-only", !!anchorOnly);
+      const labelOnly = significant.length === 1 || (
+        significant.length === 2 &&
+        significant[1].nodeType === Node.TEXT_NODE &&
+        /^[：:.。]$/.test(significant[1].data.trim()) &&
+        significant[0].textContent.trim().length > 0);
+      const nextIsDisplayMath = !!(next && next.tagName === "P" && (
+        next.querySelector('mjx-container[display="true"]') ||
+        /^\$\$/.test(next.textContent.trim())
+      ));
+      const trimmedPara = paragraph.textContent.trim();
+      const shortColonToMath = trimmedPara.length > 0 && trimmedPara.length <= 90 &&
+        /[：:]$/.test(trimmedPara) && nextIsDisplayMath;
+      const short = (labelOnly &&
+        significant[0].nodeType === Node.ELEMENT_NODE &&
+        significant[0].tagName === "STRONG" &&
+        trimmedPara.length <= 60 &&
+        next && /^(P|UL|OL|BLOCKQUOTE)$/.test(next.tagName) &&
+        next.textContent.trim().length > 0) || shortColonToMath;
+      paragraph.classList.toggle("tutorial-short-lead", !!short);
+      if (short) count++;
+
+      const firstSig = significant[0];
+      const firstStrong = firstSig && firstSig.nodeType === Node.ELEMENT_NODE &&
+        firstSig.tagName === "STRONG" ? firstSig : null;
+      const strongText = firstStrong ? firstStrong.textContent.trim() : "";
+      const isExLead = !!(firstStrong && firstStrong.querySelector("." + idClass) &&
+        /^E\d{2}[a-z]?-\d{2}\b/.test(strongText));
+      const isSolutionLead = !isExLead &&
+        /^(参考答案|解答|答案|解(?=[：:。.\s]|$)|(?:Reference\s+(?:Answer|Solution)|Solution|Answer)(?=\s*[：:.\s]|$))/i.test(strongText);
+      const isProblemLead = !isExLead && !isSolutionLead &&
+        /^(题目|问题|思考题|(?:Problem|Question|Exercise)(?=\s*[：:.\s\d]|$))/i.test(strongText);
+      paragraph.classList.toggle("tutorial-exercise-lead", isExLead);
+      paragraph.classList.toggle("tutorial-solution-lead", isSolutionLead);
+      paragraph.classList.toggle("tutorial-problem-lead", isProblemLead);
+    }
+    for (const heading of root.querySelectorAll("h3,h4")) {
+      const text = heading.textContent.trim();
+      const isExerciseHeading = heading.tagName === "H4" &&
+        /^(?:(?:练习|Exercise)\s+)?E\d{2}[a-z]?-\d{2}(?=$|[\s：:（(—–-])/i.test(text);
+      const isWorked = !isExerciseHeading && heading.tagName === "H3" &&
+        (/^(算例\s*\d|例\s*\d|Worked\s+Example\b)/i.test(text) || /完整手算|\bWorked\s+Example\b/i.test(text));
+      heading.classList.toggle("tutorial-exercise-heading", isExerciseHeading);
+      heading.classList.toggle("tutorial-worked-heading", isWorked);
+    }
+    for (const heading of root.querySelectorAll("h2,h3")) {
+      const text = heading.textContent.trim();
+      if (/参考文献|原始资料|延伸阅读|核心文献|References|Further Reading|Primary Sources/i.test(text)) {
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-6]$/.test(sib.tagName) && sib.tagName !== "HR") {
+          if (sib.tagName === "OL" || sib.tagName === "UL") sib.classList.add("tutorial-bib-list");
+          sib = sib.nextElementSibling;
+        }
+      }
+    }
+    for (const item of root.querySelectorAll("ol > li")) {
+      const existingCard = item.querySelector(":scope > .tutorial-exercise-card");
+      const scopeRoot = existingCard || item;
+      const hasSolution = !!scopeRoot.querySelector(":scope > p.tutorial-solution-lead, :scope > details.tutorial-solution, :scope > details.tutorial-hint");
+      const startsQuestion = /^(?:思考题|Question|Problem)\s*[：:]/i.test(scopeRoot.textContent.trim());
+      if ((hasSolution || startsQuestion) && !existingCard) {
+        const card = document.createElement("article");
+        card.className = "tutorial-exercise-card";
+        card.append(...Array.from(item.childNodes));
+        item.append(card);
+      }
+      item.classList.toggle("tutorial-exercise-item", hasSolution || startsQuestion);
+    }
+    return count;
+  }
+
+  function classifyDisclosures(root, isPrintA4) {
+    let count = 0;
+    for (const details of root.querySelectorAll("details")) {
+      if (details.classList.contains("sidebar-drawer")) continue;
+      details.classList.add("tutorial-disclosure");
+      const summary = details.querySelector(":scope > summary");
+      const summaryText = summary ? summary.textContent.trim() : "";
+      let isHint = details.classList.contains("tutorial-hint") || details.classList.contains("tutorial-hint-box");
+      let isSolution = details.classList.contains("tutorial-solution") || details.classList.contains("tutorial-solution-box");
+      if (!isHint && !isSolution) {
+        const matchHint = hintSummaryRe.test(summaryText);
+        const matchSol = solutionSummaryRe.test(summaryText);
+        if (matchHint && !matchSol) isHint = true;
+        else if (matchSol) isSolution = true;
+        else if (matchHint) isHint = true;
+      }
+      if (isHint) {
+        details.classList.add("tutorial-hint");
+        if (isPrintA4) details.classList.add("tutorial-hint-box");
+      } else if (isSolution) {
+        details.classList.add("tutorial-solution");
+        if (isPrintA4) details.classList.add("tutorial-solution-box");
+      }
+      if (isPrintA4) {
+        if (!details.hasAttribute("open")) details.setAttribute("open", "");
+      } else if (details.dataset.tutorialToggleBound !== "1") {
+        details.dataset.tutorialToggleBound = "1";
+        details.addEventListener("toggle", () => {
+          syncDisclosureToolbars(root);
+          if (details.open) {
+            schedule();
+            if (typeof window.fitWideDisplayMath === "function") {
+              requestAnimationFrame(() => window.fitWideDisplayMath());
+            }
+          }
+        });
+      }
+      count++;
+    }
+    return count;
+  }
+
+  function syncDisclosureToolbars(root) {
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    for (const bar of root.querySelectorAll(".tutorial-disclosure-toolbar")) {
+      for (const btn of bar.querySelectorAll("button.tutorial-disclosure-btn")) {
+        const kind = btn.dataset.kind || "all";
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const allOpen = targets.length > 0 && targets.every(d => d.open);
+        btn.setAttribute("aria-pressed", allOpen ? "true" : "false");
+        if (kind === "hint") {
+          btn.textContent = english
+            ? (allOpen ? `💡 Collapse All Hints (${targets.length})` : `💡 Expand All Hints (${targets.length})`)
+            : (allOpen ? `💡 收起全部提示 (${targets.length})` : `💡 展开全部提示 (${targets.length})`);
+        } else if (kind === "solution") {
+          btn.textContent = english
+            ? (allOpen ? `✅ Collapse All Solutions (${targets.length})` : `✅ Expand All Solutions (${targets.length})`)
+            : (allOpen ? `✅ 收起全部解答 (${targets.length})` : `✅ 展开全部解答 (${targets.length})`);
+        } else {
+          btn.textContent = english
+            ? (allOpen ? `Collapse All Disclosures (${targets.length})` : `Expand All Disclosures (${targets.length})`)
+            : (allOpen ? `收起全部折叠区 (${targets.length})` : `展开全部折叠区 (${targets.length})`);
+        }
+      }
+    }
+  }
+
+  function initDisclosureToolbar(root, english) {
+    const allDisclosures = Array.from(root.querySelectorAll("details.tutorial-disclosure"));
+    if (!allDisclosures.length) return;
+    if (root.querySelector(".tutorial-disclosure-toolbar")) {
+      syncDisclosureToolbars(root);
+      return;
+    }
+    const hints = allDisclosures.filter(d => d.classList.contains("tutorial-hint"));
+    const solutions = allDisclosures.filter(d => d.classList.contains("tutorial-solution"));
+    const kinds = [];
+    if (hints.length > 0) kinds.push("hint");
+    if (solutions.length > 0) kinds.push("solution");
+    if (!kinds.length) kinds.push("all");
+
+    const bar = document.createElement("div");
+    bar.className = "tutorial-disclosure-toolbar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", english ? "Exercise Hints and Solutions Controls" : "练习提示与解答展开控制");
+
+    for (const kind of kinds) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tutorial-disclosure-btn";
+      btn.dataset.kind = kind;
+      btn.addEventListener("click", () => {
+        const selector = kind === "hint" ? "details.tutorial-hint"
+          : (kind === "solution" ? "details.tutorial-solution" : "details.tutorial-disclosure");
+        const targets = Array.from(root.querySelectorAll(selector));
+        const shouldOpen = !targets.every(d => d.open);
+        for (const d of targets) d.open = shouldOpen;
+        syncDisclosureToolbars(root);
+        if (shouldOpen) {
+          schedule();
+          if (typeof window.fitWideDisplayMath === "function") {
+            requestAnimationFrame(() => window.fitWideDisplayMath());
+          }
+        }
+      });
+      bar.append(btn);
+    }
+
+    // Place toolbar right above the first exercise heading that owns disclosures, or before the first disclosure.
+    let anchor = allDisclosures.find(d =>
+      d.classList.contains("tutorial-hint") || d.classList.contains("tutorial-solution")) || allDisclosures[0];
+    let probe = anchor.previousElementSibling;
+    let firstExHeading = null;
+    while (probe) {
+      if (probe.tagName === "H4" && probe.classList.contains("tutorial-exercise-heading")) {
+        firstExHeading = probe;
+      } else if (/^H[1-3]$/.test(probe.tagName) || probe.tagName === "HR") {
+        break;
+      }
+      probe = probe.previousElementSibling;
+    }
+    if (firstExHeading) {
+      anchor = firstExHeading;
+      if (anchor.previousElementSibling && anchor.previousElementSibling.classList.contains("tutorial-anchor-only")) {
+        anchor = anchor.previousElementSibling;
+      }
+    }
+    anchor.before(bar);
+    syncDisclosureToolbars(root);
+  }
+
+  function groupExerciseBoxes(root) {
+    let count = 0;
+    for (const heading of root.querySelectorAll("h4.tutorial-exercise-heading")) {
+      if (heading.dataset.tutorialExerciseGrouped === "1") continue;
+      const firstNext = heading.nextElementSibling;
+      if (firstNext && (firstNext.classList.contains("tutorial-problem-box") ||
+          firstNext.classList.contains("tutorial-solution-box"))) {
+        heading.dataset.tutorialExerciseGrouped = "1";
+        continue;
+      }
+      const sibs = [];
+      let el = firstNext;
+      while (el) {
+        if (/^H[1-6]$/.test(el.tagName) ||
+            el.tagName === "HR" || el.tagName === "SECTION" ||
+            el.tagName === "NAV" || el.tagName === "FOOTER" ||
+            el.classList.contains("tutorial-anchor-only") ||
+            el.classList.contains("tutorial-problem-box") ||
+            el.classList.contains("tutorial-solution-box") ||
+            el.classList.contains("tutorial-disclosure-toolbar") ||
+            el.classList.contains("book-ending") ||
+            el.classList.contains("book-end")) {
+          break;
+        }
+        if (el.tagName === "P" &&
+            /^(?:下表汇总全部|The (?:summary )?table below (?:gathers|summarizes) all\b)/i.test(el.textContent.trim())) {
+          break;
+        }
+        sibs.push(el);
+        el = el.nextElementSibling;
+      }
+      const firstDetailsIdx = sibs.findIndex(node =>
+        node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+      const solIdx = sibs.findIndex(node =>
+        node.tagName === "P" && node.classList.contains("tutorial-solution-lead"));
+      if (firstDetailsIdx === -1 && solIdx === -1) continue;
+
+      if (firstDetailsIdx === -1) {
+        const problemNodes = sibs.slice(0, solIdx);
+        const solutionNodes = sibs.slice(solIdx);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solutionNodes.length > 0) {
+          const sBox = document.createElement("div");
+          sBox.className = "tutorial-solution-box";
+          solutionNodes[0].before(sBox);
+          sBox.append(...solutionNodes);
+          count++;
+        }
+      } else {
+        const problemEnd = solIdx !== -1 ? Math.min(firstDetailsIdx, solIdx) : firstDetailsIdx;
+        const problemNodes = sibs.slice(0, problemEnd);
+        if (problemNodes.length > 0) {
+          const pBox = document.createElement("div");
+          pBox.className = "tutorial-problem-box";
+          problemNodes[0].before(pBox);
+          pBox.append(...problemNodes);
+          count++;
+        }
+        if (solIdx !== -1) {
+          const trailingDetailsOffset = sibs.slice(solIdx).findIndex(node =>
+            node.tagName === "DETAILS" && !node.classList.contains("sidebar-drawer"));
+          const solEnd = trailingDetailsOffset === -1 ? sibs.length : solIdx + trailingDetailsOffset;
+          const solutionNodes = sibs.slice(solIdx, solEnd);
+          if (solutionNodes.length > 0) {
+            const sBox = document.createElement("div");
+            sBox.className = "tutorial-solution-box";
+            solutionNodes[0].before(sBox);
+            sBox.append(...solutionNodes);
+            count++;
+          }
+        }
+      }
+      heading.dataset.tutorialExerciseGrouped = "1";
+    }
+    return count;
+  }
+
+  function apply() {
+    const content = roots();
+    const english = /^en(?:-|$)/i.test(document.documentElement.lang);
+    const isPrintA4 = document.documentElement.dataset.tutorialPrintLayout === "a4";
+    for (const root of content) unwrapMath(root);
+    const plans = [];
+    const hosts = new Map();
+    let skippedWide = 0;
+    let idCount = 0;
+    let leadCount = 0;
+    let boxCount = 0;
+    let disclosureCount = 0;
+    for (const root of content) {
+      idCount += protectExerciseIds(root);
+      disclosureCount += classifyDisclosures(root, isPrintA4);
+      leadCount += markShortLeads(root);
+      boxCount += groupExerciseBoxes(root);
+      if (!isPrintA4) initDisclosureToolbar(root, english);
+      // Read every width before any math wrapper is inserted, to avoid repeated
+      // synchronous layout across thousands of formulas in the combined book.
+      for (const math of root.querySelectorAll('mjx-container:not([display="true"])')) {
+        if (math.closest("pre,code,a,script,style,textarea")) continue;
+        if (math.closest("details:not([open])") && !math.closest("summary")) continue;
+        const text = math.nextSibling;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        const match = text.data.match(suffix);
+        if (!match || match[0].length > 16) continue;
+        // English prose can reuse short unit spellings as variables or words.
+        if (english && /^(s|m|V|deg)$/.test(match[1]) && !/\d[)\]}]*\s*$/.test(math.textContent)) continue;
+        const host = math.closest("p,li,td,th,h1,h2,h3,h4,summary");
+        if (!host) continue;
+        if (!hosts.has(host)) {
+          const style = getComputedStyle(host);
+          hosts.set(host, host.clientWidth - parseFloat(style.paddingLeft || 0) -
+            parseFloat(style.paddingRight || 0));
+        }
+        const range = document.createRange();
+        range.setStart(text, 0);
+        range.setEnd(text, match[0].length);
+        const style = getComputedStyle(math);
+        const width = math.getBoundingClientRect().width + range.getBoundingClientRect().width +
+          parseFloat(style.marginLeft || 0) + parseFloat(style.marginRight || 0);
+        if (width > hosts.get(host) - 8) {
+          skippedWide++;
+          continue;
+        }
+        plans.push({math, text, length: match[0].length});
+      }
+    }
+    for (const {math, text, length} of plans) {
+      const wrapper = document.createElement("span");
+      wrapper.className = mathClass;
+      math.before(wrapper);
+      wrapper.append(math);
+      text.splitText(length);
+      wrapper.append(text);
+    }
+    ready = true;
+    const result = {grouped: plans.length, skippedWide, newExerciseIds: idCount, shortLeads: leadCount, exerciseBoxes: boxCount, disclosures: disclosureCount};
+    window.OmniTutorialLayout.lastRun = result;
+    return result;
+  }
+
+  function schedule() {
+    if (!ready || scheduled || printing) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (printing) return;
+      apply();
+    });
+  }
+
+  window.OmniTutorialLayout = {apply, lastRun: null};
+  window.addEventListener("resize", schedule);
+
+  // Global <audio> play-mutex: pause all other <audio> elements whenever one starts.
+  document.addEventListener("play", (event) => {
+    const target = event.target;
+    if (!target || target.tagName !== "AUDIO") return;
+    for (const audio of document.querySelectorAll("audio")) {
+      if (audio !== target && !audio.paused) audio.pause();
+    }
+  }, true);
+
+  // Keep mobile sidebar drawer collapsed at <=920px and expanded on desktop.
+  (function initSidebarDrawer() {
+    const drawer = document.querySelector(".sidebar-drawer");
+    if (!drawer || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = () => {
+      if (mq.matches) drawer.removeAttribute("open");
+      else drawer.setAttribute("open", "");
+    };
+    sync();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", sync);
+    else if (typeof mq.addListener === "function") mq.addListener(sync);
+  })();
+
+  // Preserve canonical cross-language section/exercise/equation/figure hash across .lang-pill switches.
+  function canonicalCrossLangHash() {
+    const h = location.hash || "";
+    return canonicalHashRe.test(h) ? h : "";
+  }
+  function syncLangPillHash() {
+    const safeHash = canonicalCrossLangHash();
+    for (const link of document.querySelectorAll(".lang-pill a[hreflang], a.course-lang[hreflang]")) {
+      const base = link.dataset.baseHref || (link.getAttribute("href") || "").split("#", 1)[0];
+      if (!base) continue;
+      link.dataset.baseHref = base;
+      link.setAttribute("href", safeHash ? base + safeHash : base);
+    }
+  }
+  function openDetailsForHash() {
+    if (document.documentElement.dataset.tutorialPrintLayout === "a4") return;
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    let target = document.getElementById(raw);
+    if (!target) {
+      try { target = document.getElementById(decodeURIComponent(raw)); } catch (_) {}
+    }
+    if (!target) return;
+    let opened = false;
+    let parent = target.parentElement;
+    while (parent) {
+      if (parent.tagName === "DETAILS" && !parent.classList.contains("sidebar-drawer") && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+      parent = parent.parentElement;
+    }
+    if (opened && typeof target.scrollIntoView === "function") {
+      requestAnimationFrame(() => target.scrollIntoView());
+    }
+  }
+  syncLangPillHash();
+  openDetailsForHash();
+  window.addEventListener("hashchange", () => {
+    syncLangPillHash();
+    openDetailsForHash();
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target && event.target.closest ? event.target.closest(".lang-pill a[hreflang], a.course-lang[hreflang]") : null;
+    const safeHash = canonicalCrossLangHash();
+    if (link && safeHash && !link.hash) link.hash = safeHash;
+  });
+
+  // Fallback invocation for site pages if MathJax pageReady hook did not run.
+  if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+    const runSiteFallback = () => {
+      if (window.OmniTutorialLayout && window.OmniTutorialLayout.lastRun) return;
+      const mjx = window.MathJax;
+      if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+        mjx.startup.promise.then(
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); },
+          () => { if (!window.OmniTutorialLayout.lastRun) apply(); }
+        );
+      } else {
+        apply();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", runSiteFallback, {once: true});
+    } else {
+      runSiteFallback();
+    }
+  }
+  // Chrome fires beforeprint while screen styles still apply. Remove screen
+  // groups before they can enlarge the print layout. The combined book is
+  // measured at its fixed A4 geometry during pageReady instead. Do not mutate
+  // thousands of nodes after the browser has begun its print snapshot: this
+  // can truncate the final pages even when a small fixture prints correctly.
+  // A synthetic beforeprint event is not a print test.
+  window.addEventListener("beforeprint", () => {
+    printing = true;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        if (ready) unwrapMath(root);
+        for (const details of root.querySelectorAll("details.tutorial-disclosure:not([open])")) {
+          details.dataset.tutorialPrintOpened = "1";
+          details.setAttribute("open", "");
+        }
+      }
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    printing = false;
+    if (document.documentElement.dataset.tutorialPrintLayout !== "a4") {
+      for (const root of roots()) {
+        for (const details of root.querySelectorAll('details[data-tutorial-print-opened="1"]')) {
+          details.removeAttribute("open");
+          delete details.dataset.tutorialPrintOpened;
+        }
+        syncDisclosureToolbars(root);
+      }
+      schedule();
+    }
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", schedule);
+})();
+</script>
+<script>(function () {
+  "use strict";
+  const MIN_SCALE = 0.76;
+  const TARGET_TAG_GAP_PX = 16;
+  const MIN_TAG_GAP_PX = 14;
+  let fitScheduled = false;
+  let fitPrinting = false;
+
+  function syncScrollHint(container) {
+    const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    container.classList.toggle("math-scrolled-end", atEnd && container.scrollLeft > 0);
+  }
+
+  function measureLabeledEquation(svg) {
+    let worst = null;
+    for (const lblSvg of svg.querySelectorAll('svg[data-labels="true"]')) {
+      const parentG = lblSvg.parentElement;
+      const tblSvg = parentG ? parentG.querySelector(':scope > svg[data-table="true"]') : null;
+      if (!tblSvg) continue;
+      const bodyRect = tblSvg.getBoundingClientRect();
+      const labelRect = lblSvg.getBoundingClientRect();
+      if (bodyRect.width <= 0 || labelRect.width <= 0) continue;
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg, lblSvg, bodyRect, labelRect, gap};
+      }
+    }
+    if (worst) return worst;
+    for (const row of svg.querySelectorAll('g[data-mml-node="mlabeledtr"]')) {
+      const cells = Array.from(row.children).filter(el => el.getAttribute("data-mml-node") === "mtd");
+      const rects = cells.map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
+      if (rects.length < 2) continue;
+      rects.sort((a, b) => a.left - b.left);
+      const labelRect = rects[rects.length - 1];
+      const bodyLeft = Math.min(...rects.slice(0, -1).map(r => r.left));
+      const bodyRight = Math.max(...rects.slice(0, -1).map(r => r.right));
+      const bodyRect = {left: bodyLeft, right: bodyRight, width: bodyRight - bodyLeft};
+      const gap = labelRect.left - bodyRect.right;
+      if (!worst || gap < worst.gap) {
+        worst = {tblSvg: null, lblSvg: null, bodyRect, labelRect, gap};
+      }
+    }
+    return worst;
+  }
+
+  function restoreLabeledViewBoxes(svg) {
+    for (const tblSvg of svg.querySelectorAll('svg[data-table="true"]')) {
+      if (tblSvg.dataset.origViewBox) {
+        tblSvg.setAttribute("viewBox", tblSvg.dataset.origViewBox);
+      }
+    }
+  }
+
+  function nudgeLabeledTableLeft(tblSvg, outerRect, shiftPx) {
+    if (!tblSvg || shiftPx <= 0 || outerRect.height <= 0) return false;
+    const vbAttr = tblSvg.getAttribute("viewBox");
+    if (!vbAttr) return false;
+    const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some(v => !Number.isFinite(v)) || parts[3] <= 0) return false;
+    if (!tblSvg.dataset.origViewBox) tblSvg.dataset.origViewBox = vbAttr;
+    const unitsPerPx = parts[3] / outerRect.height;
+    parts[0] = +(parts[0] + shiftPx * unitsPerPx).toFixed(2);
+    tblSvg.setAttribute("viewBox", parts.join(" "));
+    return true;
+  }
+
+  function fitWideDisplayMath() {
+    if (fitPrinting) return 0;
+    const containers = Array.from(document.querySelectorAll('mjx-container[display="true"]'));
+    if (!containers.length) return 0;
+
+    const items = [];
+    for (const c of containers) {
+      const svg = c.querySelector(":scope > svg");
+      if (!svg) continue;
+      c.style.removeProperty("font-size");
+      svg.style.removeProperty("width");
+      restoreLabeledViewBoxes(svg);
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+      items.push({c, svg});
+    }
+    if (!items.length) return 0;
+
+    const plans = [];
+    const labeledItems = [];
+    for (const {c, svg} of items) {
+      const cs = getComputedStyle(c);
+      const padX = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
+      const availW = c.clientWidth - padX;
+      if (availW <= 40) continue;
+      const labeled = measureLabeledEquation(svg);
+      if (labeled) {
+        const outerR = svg.getBoundingClientRect();
+        const effW = Math.min(availW, outerR.width || availW);
+        const leftGap0 = labeled.bodyRect.left - outerR.left;
+        if (
+          labeled.gap < TARGET_TAG_GAP_PX ||
+          leftGap0 < -0.5 ||
+          labeled.bodyRect.width > effW ||
+          outerR.width > availW + 1 ||
+          c.scrollWidth > c.clientWidth + 2
+        ) {
+          const neededW = Math.max(
+            outerR.width,
+            c.scrollWidth - padX,
+            labeled.bodyRect.width + 2 * (labeled.labelRect.width + TARGET_TAG_GAP_PX)
+          );
+          const rawScale = (availW - 6) / Math.max(neededW, 1);
+          const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+          plans.push({c, svg, scale, availW, isLabeled: true});
+          labeledItems.push({c, svg, scale, availW});
+        }
+        continue;
+      }
+      let naturalW = svg.getBoundingClientRect().width;
+      for (const child of svg.children) {
+        const cw = child.getBoundingClientRect().width;
+        if (cw > naturalW) naturalW = cw;
+      }
+      if (naturalW > availW + 1) {
+        const rawScale = (availW - 4) / naturalW;
+        const scale = Math.max(MIN_SCALE, Math.min(1, rawScale));
+        plans.push({c, svg, scale, availW, isLabeled: false});
+      }
+    }
+
+    for (const {c, scale} of plans) {
+      c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+    }
+
+    // Refine labeled equations (up to 2 passes + left-nudge / mobile scroll-width guard) so tag never collides.
+    for (const item of labeledItems) {
+      const {c, svg, availW} = item;
+      let scale = item.scale;
+      for (let pass = 0; pass < 2; pass++) {
+        const afterOuter = svg.getBoundingClientRect();
+        const after = measureLabeledEquation(svg);
+        if (!after) break;
+        const afterLeft = after.bodyRect.left - afterOuter.left;
+        const afterOverflow = afterOuter.width > availW + 1 || c.scrollWidth > c.clientWidth + 2;
+        if (after.gap >= MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        if (scale > MIN_SCALE) {
+          const denom = Math.max(
+            afterOuter.width,
+            after.bodyRect.width + 2 * after.labelRect.width,
+            1
+          );
+          const targetSpan = afterOverflow ? availW - 6 : availW - 2 * TARGET_TAG_GAP_PX;
+          const ratio = targetSpan / denom;
+          const nextScale = Math.max(MIN_SCALE, Math.min(scale - 0.01, scale * ratio));
+          if (nextScale < scale - 0.001) {
+            scale = nextScale;
+            c.style.setProperty("font-size", (scale * 100).toFixed(2) + "%", "important");
+            continue;
+          }
+        }
+        break;
+      }
+      const floorOuter = svg.getBoundingClientRect();
+      const floorPair = measureLabeledEquation(svg);
+      if (floorPair && floorPair.gap < MIN_TAG_GAP_PX) {
+        const leftSlack = floorPair.bodyRect.left - floorOuter.left;
+        const asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
+          const shiftPx = Math.min(TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+        } else {
+          // Narrow viewport (e.g. mobile): expand SVG width so body and tag never overlap, enabling horizontal scroll.
+          const minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuter.width + 1) {
+            svg.style.width = minSvgW + "px";
+          }
+        }
+      }
+    }
+
+    for (const {c} of items) {
+      if (c.scrollWidth > c.clientWidth + 2) {
+        c.classList.add("math-scrollable");
+        if (!c.hasAttribute("tabindex")) c.setAttribute("tabindex", "0");
+        if (!c.dataset.mathScrollBound) {
+          c.dataset.mathScrollBound = "1";
+          c.addEventListener("scroll", () => syncScrollHint(c), {passive: true});
+        }
+        syncScrollHint(c);
+      }
+    }
+    return plans.length;
+  }
+
+  function scheduleFit() {
+    if (fitScheduled || fitPrinting) return;
+    fitScheduled = true;
+    requestAnimationFrame(() => {
+      fitScheduled = false;
+      fitWideDisplayMath();
+    });
+  }
+
+  window.fitWideDisplayMath = fitWideDisplayMath;
+  window.addEventListener("resize", scheduleFit);
+  document.addEventListener("toggle", (event) => {
+    const target = event.target;
+    if (target && target.tagName === "DETAILS" && target.open) scheduleFit();
+  }, true);
+  if (document.fonts && typeof document.fonts.addEventListener === "function") {
+    document.fonts.addEventListener("loadingdone", scheduleFit);
+  }
+  window.addEventListener("beforeprint", () => {
+    fitPrinting = true;
+    for (const c of document.querySelectorAll('mjx-container[display="true"]')) {
+      c.style.removeProperty("font-size");
+      const svg = c.querySelector(":scope > svg");
+      if (svg) {
+        svg.style.removeProperty("width");
+        restoreLabeledViewBoxes(svg);
+      }
+      c.classList.remove("math-scrollable", "math-scrolled-end");
+    }
+  });
+  window.addEventListener("afterprint", () => {
+    fitPrinting = false;
+    scheduleFit();
+  });
+
+  const bootFit = () => {
+    const mjx = window.MathJax;
+    if (mjx && mjx.startup && mjx.startup.promise && typeof mjx.startup.promise.then === "function") {
+      mjx.startup.promise.then(scheduleFit, scheduleFit);
+    } else {
+      scheduleFit();
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootFit, {once: true});
+  } else {
+    bootFit();
+  }
+})();</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/00a_quickstart.md) ｜ **English**
 
-> Quickstart · Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Math, Signal & Deep Learning Foundations](00_math-foundations.md) | [Appendix C Advanced Math Toolbox](21_appendix-advanced-math.md)
+> Quickstart · Previous: [Overview & Navigation](00_overview.md) | Next: [Chapter 0 Math, Signal & Deep Learning Foundations](00_math-foundations.md) | [Appendix C Advanced Math Toolbox](22_appendix-advanced-math.md)
 
 ---
 
@@ -22,9 +22,9 @@ Before opening a terminal, try two zero-install single-file browser labs and the
 2. **Lab 4 (Full-Duplex Barge-In & Latency)**: [Open Lab 4 online](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), or open [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) offline. Feel the 1,150 ms walkie-talkie wait of a classic cascade, switch to 320 ms native full-duplex, click **"Barge In Now"**, and test the **"Cafe Noise & Backchannels"** toggle. All six labs live in the [Browser Labs Index](../assets/readme/lab/README_EN.md).
 3. **4 Featured A/B Failure Contrasts**: Open the [online showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases). Export gain is locked equally inside every pair so four production failures stand out immediately:
    - **Case 01 (Ch. 3)**: Gluing 0.16 s streaming chunks end-to-end produces sharp seam pops (click ratio measures boundary spikes: `57.38`); blending seams with a complementary crossfade (Hann OLA, where adjacent window weights sum to 1) lowers clicks to `3.06` (`18.7×` smoother).
-   - **Case 02 (Ch. 9, headphones recommended)**: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in `DUAL` mode without stopping, versus a real barge-in where the assistant yields within `150 ms`.
-   - **Case 03 (Ch. 12)**: Crushing the waveform synthesizer (vocoder) to uniform 4-bit (INT4) adds loud electrical buzz—clarity score **SI-SDR** (higher is cleaner; below 15 dB sounds visibly noisy) drops to `10.10 dB`. Protecting just the final layer in FP32 restores clean speech at `38.63 dB`.
-   - **Case 04 (Ch. 18)**: Four Mandarin `/ma/` tones carry four distinct meanings; flattening their pitch contour to a constant `192 Hz` collapses all four words into one monotone.
+   - **Case 02 (Ch. 11, headphones recommended)**: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in `DUAL` mode without stopping, versus a real barge-in where the assistant yields within `150 ms`.
+   - **Case 03 (Ch. 13)**: Crushing the waveform synthesizer (vocoder) to uniform 4-bit (INT4) adds loud electrical buzz—clarity score **SI-SDR** (higher is cleaner; below 15 dB sounds visibly noisy) drops to `10.10 dB`. Protecting just the final layer in FP32 restores clean speech at `38.63 dB`.
+   - **Case 04 (Ch. 19)**: Four Mandarin `/ma/` tones carry four distinct meanings; flattening their pitch contour to a constant `192 Hz` collapses all four words into one monotone.
 
 ### Step 2: Know the 5 Top Folders & Install Zero-GPU Python in 5 Minutes
 
@@ -38,7 +38,7 @@ After cloning the repository, five top-level folders tell you where everything l
 | `figures/` & `figures_en/` | 2 × 158 high-resolution bilingual numbered PNG figures | Inspecting curves, knees & architectures up close |
 | `scripts/` & `tests/` | Build scripts, style linter & automated unit tests | Verifying local setup health or edits |
 
-Next, set up the lightweight Python environment. Root `requirements.txt` pins only six small packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`)—no PyTorch and no CUDA—and usually installs in under thirty seconds.
+Next, set up the lightweight Python environment. Root `pyproject.toml` and `requirements.txt` pin only six small packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`)—no PyTorch and no CUDA—and usually install in under thirty seconds.
 
 On **macOS or Linux**, confirm `python3 --version` is `3.12+` (substitute `python3.13` if older) in the repository root, then run:
 
@@ -119,7 +119,7 @@ $$
 
 ### Complete Readable Teaching Script (Pass `--save-wav` to Hear Your Vowel!)
 
-The repository bundles this module at `codes/chapters/ch00/first_omni_lab.py` (run `.venv/bin/python -m codes.chapters.ch00.first_omni_lab` directly, or pass `--pool 8` for Experiment B); you can also save the standalone NumPy script below as `first_omni_lab.py` and append `--save-wav` to export a playable 16 kHz `first_vowel.wav`:
+The repository bundles this module at `codes/chapters/ch00/first_omni_lab.py`—run `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav` directly from the repository root (or pass `--pool 8` for Experiment B) to export a playable 16 kHz `first_vowel.wav`, and read the byte-identical standalone NumPy script below line by line:
 
 ```python
 import sys
@@ -310,33 +310,33 @@ Starting from your original `first_omni_lab.py` each time, edit **one parameter 
 #### Experiment D: Lengthen Silence Hangover (`vad_eot = 300.0` → `vad_eot = 700.0`)
 
 - **What you see**: Cascaded TTFA jumps `+400 ms` (`1150` → `1550 ms`) while full-duplex holds at `320 ms`, widening the speedup to `4.84×`.
-- **Why it matters**: Waiting longer avoids cutting users off mid-thought but turns chat sluggish—directly motivating semantic endpoint prediction in [Chapter 9](09_full-duplex-dialogue.md#sec-9-2).
+- **Why it matters**: Waiting longer avoids cutting users off mid-thought but turns chat sluggish—directly motivating semantic endpoint prediction in [Chapter 11](11_full-duplex-dialogue.md#sec-11-2).
 
 ---
 
 ## 3. Pick Your Study Track & Verify Your Workbench
 
-Core prerequisites progress strictly linearly inside [Chapter 0](00_math-foundations.md) (**Gate 1A → 1B → 2a → 2b**, zero forward jumps). Specialized **Gate 3** proofs live in [Appendix C](21_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
+Core prerequisites progress strictly linearly inside [Chapter 0](00_math-foundations.md) (**Gate 1A → 1B → 2a → 2b**, zero forward jumps). Specialized **Gate 3** proofs live in [Appendix C](22_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
 
 Pick one of the four canonical site-wide tracks (**Tracks A–D**) below; detailed week-by-week sequences and dual-background fast-tracks live in [Section 3 of Overview & Navigation](00_overview.md):
 
 | Study Track | Time Budget | Recommended Starting Spine | What You Will Build |
 |---|---|---|---|
 | **Track A · Weekend Architecture Sprint** | `6–8 hours` | Gate 1A → Ch. 1, 9–10, 10a.2, 13 | Six paradigms, latency/cost math & red lines |
-| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A–2b → Ch. 0–13 + §18.1 + HB-07 | Full core mastery & a live Voice Agent |
+| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A–2b → Ch. 0–13 + §19.1 + HB-07 | Full core mastery & a live Voice Agent |
 | **Track C · DSP & LLM Background Fast-Track** | `2–4 weeks` | Skip familiar basics via [Overview §3](00_overview.md) | Close acoustic or LLM blind spots fast |
-| **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + App. C Gate 3 + Ch. 14–18 + 8 HBs | Gate 3 proofs, frontiers & GPU runs |
+| **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + App. C Gate 3 + Ch. 15–18 + 8 HBs | Gate 3 proofs, frontiers & GPU runs |
 
-Keep three helpful habits as you read: inspect plots and small hand-worked examples before algebra, look up unfamiliar symbols in [Appendix A](19_appendix-symbols-math.md), and debug live latency, clicks, or quantization drops via [Appendix B §20.3](20_appendix-guide.md#sec-20-3). When ready to deploy a live sub-400 ms WebRTC Voice Agent and bilingual Omni LoRA, continue straight into [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+Keep three helpful habits as you read: inspect plots and small hand-worked examples before algebra, look up unfamiliar symbols in [Appendix A](20_appendix-symbols-math.md), and debug live latency, clicks, or quantization drops via [Appendix B §21.3](21_appendix-guide.md#sec-21-3). When ready to deploy a live sub-400 ms WebRTC Voice Agent and bilingual Omni LoRA, continue straight into [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 ### Audio Listening Safety & Quick Workbench Check
 
-> **Listening Safety Notice**: Lower your playback volume before opening any of the 112 companion `.wav` clips—pure tones, clicks, and buzzing counterexamples sound louder than speech. Headphones are recommended for stereo full-duplex (Ch. 9) and binaural spatial clips (Ch. 14).
+> **Listening Safety Notice**: Lower your playback volume before opening any of the 112 companion `.wav` clips—pure tones, clicks, and buzzing counterexamples sound louder than speech. Headphones are recommended for stereo full-duplex (Ch. 11) and binaural spatial clips (Ch. 15).
 
 Run these three commands from the repository root anytime to confirm your local zero-GPU workbench is healthy (substitute `.\.venv\Scripts\python.exe` on Windows PowerShell):
 
 ```bash
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 ```
@@ -344,7 +344,7 @@ Run these three commands from the repository root anytime to confirm your local 
 Check three quick landmarks on your first run:
 
 - **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, 25 Hz frames `shape=(63, 40)`, $Q=1\text{–}4$ Mel SNR rising `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59×`).
-- **`chapter00_exercises` (16 Chapter 0 problems)**: Exits with code `0`, prints `49.9257 / 98.0905 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.
+- **`chapter00_exercises` (16 Chapter 0 problems)**: Exits with code `0`, prints `65.0184 / 137.2656 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.
 - **`unittest` (cross-chapter test suite)**: Ends with `OK`, confirming all 36 pure-NumPy teaching kernels and cross-chapter checks pass. For full site/PDF rebuilds or repository automation commands, see [`scripts/README_EN.md`](../scripts/README_EN.md).
 
 Indexes for all 339 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
@@ -354,7 +354,7 @@ Indexes for all 339 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 
 - **Auditory intuition locked in**: You have heard chunk-seam clicks, flattened Mandarin tones, INT4 vocoder buzz, and the one-second cascaded pause firsthand.
 - **Zero-GPU workbench verified**: `.venv` passed `chapter00_exercises` and ran `first_omni_lab.py` (optionally exporting `first_vowel.wav`).
 - **Four system trade-offs tested**: Editing `q_max`, `pool`, `bits`, and `vad_eot` showed how bitrate, fidelity, frame rate, and conversational latency push against one another.
-- **Study track selected**: You know whether you are taking **Track A, B, C, or D**, and you know you can skip [Appendix C](21_appendix-advanced-math.md) on your first pass.
+- **Study track selected**: You know whether you are taking **Track A, B, C, or D**, and you know you can skip [Appendix C](22_appendix-advanced-math.md) on your first pass.
 
 Your zero-GPU workbench is ready—continue into [Chapter 0 Gate 1A](00_math-foundations.md#sec-0-1) or [Chapter 1](01_problem-definition.md)!
 

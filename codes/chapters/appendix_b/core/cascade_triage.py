@@ -1,13 +1,13 @@
-"""Appendix B pure-NumPy Six-Layer Voice/Omni Fault Triage Engine & E20-01..E20-12 Capstones.
+"""Appendix B pure-NumPy Six-Layer Voice/Omni Fault Triage Engine & E21-01..E21-12 Capstones.
 
-Textbook anchor: Appendix B (``chapters/20_appendix-guide.md``):
-  - §20.3.1 (Eq. (20-1)–(20-8)): Quantitative six-layer fault-isolation criteria
+Textbook anchor: Appendix B (``chapters/21_appendix-guide.md``):
+  - §21.3.1 (Eq. (21-1)–(21-8)): Quantitative six-layer fault-isolation criteria
     (AEC ERLE & fricative energy wall, tonal f0 cents RMSE & OLA click dB,
     3D TMRoPE integer-truncation skew, GRPO collapse & Audio-CoT dilution,
     phantom barge-in ratio & TaskLedger fence, V2V variance decomposition,
     O(K^2) prefix-cache billing, and self-hosted GPU breakeven minutes).
-  - §20.3.2–§20.3.3: Master six-layer fault triage table & upstream-physics-first rule.
-  - §20.4 (E20-01..E20-12): Twelve cross-chapter capstone diagnostics spanning Ch 0–18 (Fig. 84).
+  - §21.3.2–§21.3.3: Master six-layer fault triage table & upstream-physics-first rule.
+  - §21.4 (E21-01..E21-12): Twelve cross-chapter capstone diagnostics spanning Ch 0–18 (Fig. 84).
 
 Epistemic classification:
   - [Exact Algorithm]: ``diagnose_voice_fault``, ``e20_01_client_aec_self_interrupt``,
@@ -43,7 +43,7 @@ LAYERS = (
 def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
     """[Exact Algorithm] Attribute an end-to-end Voice/Omni LM incident to one of 6 stack layers.
 
-    Textbook anchor: Appendix B §20.3.1–§20.3.3, Eq. (20-1)–(20-8) (upstream-physics-first rule).
+    Textbook anchor: Appendix B §21.3.1–§21.3.3, Eq. (21-1)–(21-8) (upstream-physics-first rule).
     Uses physically ordered severity scores so downstream symptoms cannot mask upstream physical
     breaks like AEC bypass or bandwidth truncation. Returns root layer, fault code,
     probe command/check, and recommended remediation.
@@ -234,17 +234,17 @@ def diagnose_voice_fault(telemetry: dict[str, float | bool]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E20-01..E20-12: Twelve Cross-Chapter Capstone Engineering Diagnostics
+# E21-01..E21-12: Twelve Cross-Chapter Capstone Engineering Diagnostics
 # ---------------------------------------------------------------------------
 def e20_01_client_aec_self_interrupt() -> dict[str, Any]:
-    """[Exact Algorithm] L1 (Ch 10 + Ch 14): Chromium Bug 687574 AEC bypass ERLE drop and self-interruption.
+    """[Exact Algorithm] L1 (Ch 12 + Ch 15): Chromium Bug 687574 AEC bypass ERLE drop and self-interruption.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-1), §20.4.1 (E20-01).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-1), §21.4.1 (E21-01).
     """
     downlink_power = 1.0  # 0 dB reference playback power
     vad_threshold_power = 0.05  # -13 dB VAD energy trigger
 
-    # Why 10^(-ERLE/10): Eq. (20-1) converts power attenuation in dB to residual echo power ratio.
+    # Why 10^(-ERLE/10): Eq. (21-1) converts power attenuation in dB to residual echo power ratio.
     # Healthy AEC: 24 dB ERLE -> residual echo = 10^(-24/10) = 0.00398 << 0.05
     erle_healthy_db = 24.0
     echo_healthy = downlink_power * (10.0 ** (-erle_healthy_db / 10.0))
@@ -255,7 +255,7 @@ def e20_01_client_aec_self_interrupt() -> dict[str, Any]:
 
     diag = diagnose_voice_fault({"erle_db": erle_bypass_db, "bc_false_interrupt_rate": 0.6})
     return {
-        "id": "E20-01",
+        "id": "E21-01",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "echo_healthy_power": round(echo_healthy, 6),
@@ -266,9 +266,9 @@ def e20_01_client_aec_self_interrupt() -> dict[str, Any]:
 
 
 def e20_02_hfp_pstn_fricative_wall() -> dict[str, Any]:
-    """[Exact Algorithm] L1 (Ch 10 + Ch 5 + Ch 7): Bandwidth truncation of 4-7 kHz fricatives under HFP/PSTN.
+    """[Exact Algorithm] L1 (Ch 12 + Ch 5 + Ch 7): Bandwidth truncation of 4-7 kHz fricatives under HFP/PSTN.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-1), §20.4.1 (E20-02).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-1), §21.4.1 (E21-02).
     """
     sr = 24000
     n = 2400  # 100 ms
@@ -296,7 +296,7 @@ def e20_02_hfp_pstn_fricative_wall() -> dict[str, Any]:
     diag = diagnose_voice_fault({"effective_bw_hz": 3400.0})
 
     return {
-        "id": "E20-02",
+        "id": "E21-02",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "webrtc_24k_fric_retained": round(r_webrtc, 4),
@@ -306,9 +306,9 @@ def e20_02_hfp_pstn_fricative_wall() -> dict[str, Any]:
 
 
 def e20_03_low_bitrate_tonal_f0_collapse() -> dict[str, Any]:
-    """[Mechanistic Toy] L2 (Ch 3 + Ch 18): Mandarin 4-tone f0 contour collapse under 1-CB semantic bottleneck.
+    """[Mechanistic Toy] L2 (Ch 3 + Ch 19): Mandarin 4-tone f0 contour collapse under 1-CB semantic bottleneck.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-2), §20.4.1 (E20-03).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-2), §21.4.1 (E21-03).
     """
     # 4 tones over 20 frames (normalized time u in [0, 1]) in Hz, u shape: (20,), tones shape: (4, 20)
     u = np.linspace(0.0, 1.0, 20)
@@ -319,7 +319,7 @@ def e20_03_low_bitrate_tonal_f0_collapse() -> dict[str, Any]:
         250.0 - 120.0 * u,                             # Tone 4: falling 51
     ], axis=0)
 
-    # Why 1200*log2 ratio: Eq. (20-2) measures pitch error in perceptual cents (1200 cents = 1 octave).
+    # Why 1200*log2 ratio: Eq. (21-2) measures pitch error in perceptual cents (1200 cents = 1 octave).
     # 1-CB semantic bottleneck collapses pitch trajectories toward speaker mean (185 Hz), shape: (4, 20)
     sem_only_f0 = 0.85 * np.mean(tones) + 0.15 * tones
     # Split-RVQ / ToneUnit (8-CB + pitch token) preserves contour within ~3 Hz quantization jitter, shape: (4, 20)
@@ -338,7 +338,7 @@ def e20_03_low_bitrate_tonal_f0_collapse() -> dict[str, Any]:
     diag = diagnose_voice_fault({"f0_err_cents": err_sem})
 
     return {
-        "id": "E20-03",
+        "id": "E21-03",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "sem_1cb_f0_rmse_cents": round(err_sem, 2),
@@ -349,9 +349,9 @@ def e20_03_low_bitrate_tonal_f0_collapse() -> dict[str, Any]:
 
 
 def e20_04_vocoder_ola_click_removal() -> dict[str, Any]:
-    """[Exact Algorithm] L2 (Ch 3 + Ch 12): Naive streaming chunk concat click vs. complementary Hann OLA.
+    """[Exact Algorithm] L2 (Ch 3 + Ch 13): Naive streaming chunk concat click vs. complementary Hann OLA.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-2), §20.4.1 (E20-04).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-2), §21.4.1 (E21-04).
     """
     sr = 24000
     chunk = 1920  # 80 ms at 24 kHz
@@ -381,7 +381,7 @@ def e20_04_vocoder_ola_click_removal() -> dict[str, Any]:
     diag = diagnose_voice_fault({"vocoder_click_db": naive_click_db})
 
     return {
-        "id": "E20-04",
+        "id": "E21-04",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "naive_boundary_jump": round(naive_jump, 4),
@@ -393,9 +393,9 @@ def e20_04_vocoder_ola_click_removal() -> dict[str, Any]:
 
 
 def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
-    """[Exact Algorithm] L3 (Ch 4 + Ch 17): Multi-stream Delay Pattern latency & 3D TMRoPE AV sync window.
+    """[Exact Algorithm] L3 (Ch 4 + Ch 18): Multi-stream Delay Pattern latency & 3D TMRoPE AV sync window.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-3), §20.4.1 (E20-05).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-3), §21.4.1 (E21-05).
     """
     f_r = 12.5  # Hz (80 ms/step)
     Q = 8
@@ -407,7 +407,7 @@ def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
     mg_total_steps = T_frames + (Q - 1)
 
     # 3D TMRoPE: 40 ms wall-clock tick; 2 fps video arrives every 500 ms = 12.5 ticks
-    # Why rounding wall-clock time beats floor(500/40)=12: truncating accumulates 20 ms/frame linear skew (Eq. 20-3).
+    # Why rounding wall-clock time beats floor(500/40)=12: truncating accumulates 20 ms/frame linear skew (Eq. 21-3).
     n_vid_frames = 10  # 5 seconds of 2 fps video
     true_ms = np.arange(n_vid_frames) * 500.0  # shape: (10,)
     wrong_tick_ms = np.arange(n_vid_frames) * 12 * 40.0  # shape: (10,), 480 ms/frame bug!
@@ -418,7 +418,7 @@ def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
     diag = diagnose_voice_fault({"av_skew_ms": drift_bug_ms})
 
     return {
-        "id": "E20-05",
+        "id": "E21-05",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "musicgen_delay_ms": round(mg_delay_ms, 1),
@@ -431,9 +431,9 @@ def e20_05_delay_tmrope_av_sync_budget() -> dict[str, Any]:
 
 
 def e20_06_dual_kv_vram_rope_shift() -> dict[str, Any]:
-    """[Exact Algorithm] L3 (Ch 4 + Ch 12): 15-min KV VRAM budget (50 Hz vs. 12.5 Hz) & sliding-window RoPE shift.
+    """[Exact Algorithm] L3 (Ch 4 + Ch 13): 15-min KV VRAM budget (50 Hz vs. 12.5 Hz) & sliding-window RoPE shift.
 
-    Textbook anchor: Appendix B §20.3.2 & §20.4.1 (E20-06); Appendix A Eq. (19-12).
+    Textbook anchor: Appendix B §21.3.2 & §21.4.1 (E21-06); Appendix A Eq. (20-12).
     """
     # 7B-class GQA backbone: L=32, n_kv=8, d_k=128, FP16 (2 B) -> 128 KiB/token
     bytes_per_tok = 2 * 32 * 8 * 128 * 2
@@ -469,7 +469,7 @@ def e20_06_dual_kv_vram_rope_shift() -> dict[str, Any]:
     diag = diagnose_voice_fault({"kv_vram_gib": kv_50hz_gib + 14.0, "gpu_vram_gib": 24.0, "rope_shift_bug": True})
 
     return {
-        "id": "E20-06",
+        "id": "E21-06",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "kv_15min_50hz_gib": round(kv_50hz_gib, 4),
@@ -480,9 +480,9 @@ def e20_06_dual_kv_vram_rope_shift() -> dict[str, Any]:
 
 
 def e20_07_cot_inverted_scaling_grpo_collapse() -> dict[str, Any]:
-    """[Exact Algorithm] L4 (Ch 7 + Ch 11): GRPO zero-variance collapse & Audio-CoT acoustic-attention decay.
+    """[Exact Algorithm] L4 (Ch 7 + Ch 10): GRPO zero-variance collapse & Audio-CoT acoustic-attention decay.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-4), §20.4.2 (E20-07).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-4), §21.4.2 (E21-07).
     """
     G = 8
     p_balanced = 0.50
@@ -499,7 +499,7 @@ def e20_07_cot_inverted_scaling_grpo_collapse() -> dict[str, Any]:
     diag = diagnose_voice_fault({"grpo_zero_var_frac": collapse_skew})
 
     return {
-        "id": "E20-07",
+        "id": "E21-07",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "grpo_collapse_p50_pct": round(collapse_bal * 100.0, 2),
@@ -510,11 +510,11 @@ def e20_07_cot_inverted_scaling_grpo_collapse() -> dict[str, Any]:
 
 
 def e20_08_reward_hacking_lexical_blindspot() -> dict[str, Any]:
-    """[Mechanistic Toy] L4 (Ch 6 + Ch 11 + Ch 13): Proxy WER-up / Prosody-down reward hacking audit.
+    """[Mechanistic Toy] L4 (Ch 6 + Ch 10 + Ch 14): Proxy WER-up / Prosody-down reward hacking audit.
 
-    Textbook anchor: Appendix B §20.3.2 & §20.4.2 (E20-08).
+    Textbook anchor: Appendix B §21.3.2 & §21.4.2 (E21-08).
     """
-    # From Ch 11 reward-hacking dynamics: WER improves -14.86 pp while MOS drops -0.88
+    # From Ch 10 reward-hacking dynamics: WER improves -14.86 pp while MOS drops -0.88
     wer_before, wer_after = 17.73, 2.87
     mos_peak, mos_hacked = 4.15, 3.27
     wer_delta = wer_after - wer_before
@@ -522,7 +522,7 @@ def e20_08_reward_hacking_lexical_blindspot() -> dict[str, Any]:
     diag = diagnose_voice_fault({"wer_delta_pp": wer_delta, "prosody_mos_drop": mos_drop})
 
     return {
-        "id": "E20-08",
+        "id": "E21-08",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "wer_delta_pp": round(wer_delta, 2),
@@ -532,9 +532,9 @@ def e20_08_reward_hacking_lexical_blindspot() -> dict[str, Any]:
 
 
 def e20_09_bargein_phantom_rollback_fencing() -> dict[str, Any]:
-    """[Mechanistic Toy] L5 (Ch 9 + Ch 10): Fast-TTS phantom history ratio & TaskLedger generation fence.
+    """[Mechanistic Toy] L5 (Ch 11 + Ch 12): Fast-TTS phantom history ratio & TaskLedger generation fence.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-5), §20.4.2 (E20-09); Ch 10 Eq. (10-2).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-5), §21.4.2 (E21-09); Ch 12 Eq. (12-2).
     """
     # Why phantom_ratio = 1 - RTF_tts: sub-realtime TTS buffers 6.0 s while only 0.9 s reached the user's ear.
     # TTS generates at RTF=0.15 -> in 0.90 s wall time it has synthesized 6.0 s of speech!
@@ -556,7 +556,7 @@ def e20_09_bargein_phantom_rollback_fencing() -> dict[str, Any]:
     diag = diagnose_voice_fault({"barge_in_phantom_ratio": phantom_ratio, "stale_tool_commit_rate": 0.33})
 
     return {
-        "id": "E20-09",
+        "id": "E21-09",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "speech_generated_s": round(speech_generated_s, 2),
@@ -568,9 +568,9 @@ def e20_09_bargein_phantom_rollback_fencing() -> dict[str, Any]:
 
 
 def e20_10_v2v_tail_latency_attribution() -> dict[str, Any]:
-    """[Mechanistic Toy] L5 (Ch 9 + Ch 10): Seeded Monte Carlo p50/p95/p99 V2V tail-latency amplification.
+    """[Mechanistic Toy] L5 (Ch 11 + Ch 12): Seeded Monte Carlo p50/p95/p99 V2V tail-latency amplification.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-6), §20.4.2 (E20-10) & Fig. 84(b).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-6), §21.4.2 (E21-10) & Fig. 84(b).
     """
     rng = np.random.default_rng(2026)
     n_trials = 4000
@@ -589,7 +589,7 @@ def e20_10_v2v_tail_latency_attribution() -> dict[str, Any]:
     casc_total = sum(casc_stages.values())  # shape: (4000,)
     casc_sum_p50 = sum(float(np.median(v)) for v in casc_stages.values())
 
-    # Why Eq. (20-6) variance shares guide optimization: independent serial variances add, exposing LLM+VAD dominance.
+    # Why Eq. (21-6) variance shares guide optimization: independent serial variances add, exposing LLM+VAD dominance.
     total_var = float(np.var(casc_total))
     var_shares = {k: round(float(np.var(v)) / total_var, 4) for k, v in casc_stages.items()}
 
@@ -607,7 +607,7 @@ def e20_10_v2v_tail_latency_attribution() -> dict[str, Any]:
     diag = diagnose_voice_fault({"v2v_p95_ms": casc_p95})
 
     return {
-        "id": "E20-10",
+        "id": "E21-10",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "casc_sum_stage_p50_ms": round(casc_sum_p50, 1),
@@ -623,9 +623,9 @@ def e20_10_v2v_tail_latency_attribution() -> dict[str, Any]:
 
 
 def e20_11_hetero_quant_h100_concurrency() -> dict[str, Any]:
-    """[Exact Algorithm] L6 (Ch 12 + Ch 3): H100 bandwidth concurrency ceiling & 3-subsystem mixed precision.
+    """[Exact Algorithm] L6 (Ch 13 + Ch 3): H100 bandwidth concurrency ceiling & 3-subsystem mixed precision.
 
-    Textbook anchor: Appendix B §20.3.2 & §20.4.2 (E20-11); Appendix A Eq. (19-16)–(19-17).
+    Textbook anchor: Appendix B §21.3.2 & §21.4.2 (E21-11); Appendix A Eq. (20-16)–(20-17).
     """
     # H100 SXM: B_hbm = 3.35 TB/s, eta = 0.75 -> 2.5125 TB/s effective
     b_eff = 3.35e12 * 0.75
@@ -648,7 +648,7 @@ def e20_11_hetero_quant_h100_concurrency() -> dict[str, Any]:
     diag = diagnose_voice_fault({"ser_drop_pp": 3.71, "wer_delta_pp": -0.13})
 
     return {
-        "id": "E20-11",
+        "id": "E21-11",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "h100_cmax_7b_fp16": c_max_fp16,
@@ -660,11 +660,11 @@ def e20_11_hetero_quant_h100_concurrency() -> dict[str, Any]:
 
 
 def e20_12_quadratic_billing_and_breakeven() -> dict[str, Any]:
-    """[Exact Algorithm] L6 (Ch 10 + Ch 12): O(K^2) prefix-cache miss bill shock & self-hosted breakeven minutes.
+    """[Exact Algorithm] L6 (Ch 12 + Ch 13): O(K^2) prefix-cache miss bill shock & self-hosted breakeven minutes.
 
-    Textbook anchor: Appendix B §20.3.1 Eq. (20-7)–(20-8), §20.4.2 (E20-12).
+    Textbook anchor: Appendix B §21.3.1 Eq. (21-7)–(21-8), §21.4.2 (E21-12).
     """
-    # Why O(K^2) bill shock occurs: mutating prefix breaks KV cache, re-billing 1+2+..+K = K(K+1)/2 chunks (Eq. 20-7).
+    # Why O(K^2) bill shock occurs: mutating prefix breaks KV cache, re-billing 1+2+..+K = K(K+1)/2 chunks (Eq. 21-7).
     # 20-turn call (10 minutes total): each turn adds 750 audio tokens (30 s at 25 Hz)
     K = 20
     dtok = 750.0
@@ -690,7 +690,7 @@ def e20_12_quadratic_billing_and_breakeven() -> dict[str, Any]:
     diag = diagnose_voice_fault({"cache_hit_rate": 0.0, "cost_per_min_usd": cost_missed_min})
 
     return {
-        "id": "E20-12",
+        "id": "E21-12",
         "layer": diag["layer"],
         "fault_code": diag["fault_code"],
         "cost_cached_usd_per_min": round(cost_cached_min, 4),
@@ -703,7 +703,7 @@ def e20_12_quadratic_billing_and_breakeven() -> dict[str, Any]:
 def run_six_layer_triage_suite() -> dict[str, Any]:
     """[Exact Algorithm] Evaluate the 6-layer diagnostic rule engine on 12 canonical incident snapshots (2 per layer).
 
-    Textbook anchor: Appendix B §20.3.2–§20.3.3, Eq. (20-1)–(20-8).
+    Textbook anchor: Appendix B §21.3.2–§21.3.3, Eq. (21-1)–(21-8).
     """
     incidents = [
         ("L1_ACOUSTIC_CLIENT", {"erle_db": 2.5}),
@@ -735,9 +735,9 @@ def run_six_layer_triage_suite() -> dict[str, Any]:
 
 
 def run_all_capstones() -> dict[str, dict[str, Any]]:
-    """[Exact Algorithm] Run all 12 Appendix B cross-chapter capstone diagnostics (E20-01..E20-12).
+    """[Exact Algorithm] Run all 12 Appendix B cross-chapter capstone diagnostics (E21-01..E21-12).
 
-    Textbook anchor: Appendix B §20.4 (E20-01..E20-12), Eq. (20-1)–(20-8).
+    Textbook anchor: Appendix B §21.4 (E21-01..E21-12), Eq. (21-1)–(21-8).
     """
     fns = [
         e20_01_client_aec_self_interrupt,

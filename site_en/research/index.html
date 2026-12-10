@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="65f1a604e54e">
+<meta name="tutorial-source-digest" content="8264cfbad3b5">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -424,38 +424,38 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
+<li><a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li><a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
-<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li><a href="../11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="../11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="../12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li><a href="../13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="../13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="../14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
 </ul>
 <div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="../14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li><a href="../15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li><a href="../17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-<li><a href="../17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li><a href="../18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="../18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
 </ul>
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="../19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<li><a href="../20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 </li>
-<li><a href="../20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="../21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 </li>
-<li><a href="../21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="../22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -560,14 +560,14 @@ window.MathJax = {
 <td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">Data curation, anti-forgetting SFT &amp; audio RL (Ch. 10a, 11)</td>
-<td style="text-align: left;"><code>ch10a/core/data_pretraining.py</code>, <code>ch11/core/data_curriculum_mixer.py</code>, <code>ch11/core/grpo_dpo_diffro_toy.py</code></td>
+<td style="text-align: left;">Data curation, anti-forgetting SFT &amp; audio RL (Ch. 9, 11)</td>
+<td style="text-align: left;"><code>ch09/core/data_pretraining.py</code>, <code>ch10/core/data_curriculum_mixer.py</code>, <code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;"><code>modelscope/ms-swift</code>, <code>verl-project/verl-omni</code>, <code>open-mmlab/Amphion</code>, <code>huggingface/trl</code></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">Full-duplex state machines, serving &amp; heterogeneous quantization (Ch. 9, 10, 12)</td>
-<td style="text-align: left;"><code>ch09/core/duplex_state_machine.py</code>, <code>ch10/core/turn_rollback_memory.py</code>, <code>ch12/core/hetero_quantization.py</code></td>
+<td style="text-align: left;">Full-duplex state machines, serving &amp; heterogeneous quantization (Ch. 11, 10, 12)</td>
+<td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code>, <code>ch12/core/turn_rollback_memory.py</code>, <code>ch13/core/hetero_quantization.py</code></td>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-V</code>, <code>OpenBMB/llama.cpp-omni</code>, <code>vllm-project/vllm-omni</code>, <code>pipecat-ai/pipecat</code></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a></td>
 </tr>
@@ -610,14 +610,14 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-03</strong></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>03_training_sft_and_rl_recipes.md</code></a></td>
-<td style="text-align: left;">Ch. 10a, 11</td>
+<td style="text-align: left;">Ch. 9, 11</td>
 <td style="text-align: left;">10-minute overfit check, <code>ms-swift</code> (LoRA / ZeRO-3 deadlock anatomy / Megatron MoE / GRPO / GSPO), <code>verl-omni</code>, <code>Emilia-Pipe</code>/<code>Lhotse</code>, <code>TRL</code>, <code>OpenRLHF</code></td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-04</strong></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>04_serving_edge_and_voice_agents.md</code></a></td>
-<td style="text-align: left;">Ch. 9, 10, 12</td>
+<td style="text-align: left;">Ch. 11, 10, 12</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>, <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>VoxServe</code>, heterogeneous quantization, edge runtimes &amp; <code>LiveKit</code>/<code>Pipecat</code>/MCP</td>
 <td style="text-align: center;">Published</td>
 </tr>
@@ -631,14 +631,14 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-06</strong></td>
 <td style="text-align: left;"><a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a></td>
-<td style="text-align: left;">Ch. 13 &amp; full book</td>
+<td style="text-align: left;">Ch. 14 &amp; full book</td>
 <td style="text-align: left;">Single-entity corpora &amp; benchmark catalogs, <code>2026-12</code> 7-matrix snapshot, full locked-repo four-layer license audit &amp; errata ledger</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-07</strong></td>
 <td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
-<td style="text-align: left;">Ch. 10, 10a, 11, 12, 20</td>
+<td style="text-align: left;">Ch. 12, 10a, 11, 12, 20</td>
 <td style="text-align: left;">End-to-End WebRTC Voice Agent (Pipecat/LiveKit + MCP + phantom rollback) &amp; bilingual Omni LoRA fine-tuning and deployment capstones</td>
 <td style="text-align: center;">Published</td>
 </tr>
@@ -698,7 +698,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
     </footer>
   </main>
 </div>

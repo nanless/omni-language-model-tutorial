@@ -1,10 +1,10 @@
-"""Chapter 15 runnable zero-GPU experiments E15-01 through E15-14 (< 0.5 s CPU).
+"""Chapter 15 runnable zero-GPU experiments E15-01 through E15-14.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch15.chapter15_experiments
     .venv/bin/python -m codes.chapters.ch15.chapter15_experiments --list
     .venv/bin/python -m codes.chapters.ch15.chapter15_experiments --exercise E15-01 --trace
-    .venv/bin/python -m codes.chapters.ch15.chapter15_experiments --tier 3 --lang en
+    .venv/bin/python -m codes.chapters.ch15.chapter15_experiments --tier 2 --lang en
     .venv/bin/python -m codes.chapters.ch15.chapter15_experiments --json
 """
 from __future__ import annotations
@@ -18,28 +18,29 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from codes.chapters.ch15.core.absorbing_mdlm_block import (
-    absorbing_forward_corrupt,
-    absorbing_mask_schedule,
-    block_diffusion_streaming_metrics,
-    discrete_diffusion_iterative_unmask,
-    exact_vs_elbo_toy_mdm,
-    llada_tts_edit_span_mask,
+from codes.chapters.ch15.core.beamforming_oa import (
+    ab_sdr_db,
+    compare_generative_se_hallucination,
+    compute_miipher2_corpus_budget,
+    evaluate_oa_sweep,
+    iwamoto_opd_decompose,
+    simulate_ula_beamforming_vs_codec_phase,
 )
-from codes.chapters.ch15.core.continuous_ar_vae import (
-    asymmetric_vae_bandwidth_calculator,
-    continuous_ar_exposure_bias_rollout,
-    discrete_vs_continuous_capacity_budget,
-    gaussian_ar_nll_and_kl,
-    lsd_flow_map_vs_cfm,
-    melle_composite_loss,
-    sigma_vae_encode,
-    vibevoice_stride_and_horizon,
-    voxcpm_fsq_quantize_ste,
+from codes.chapters.ch15.core.foa_ambix_so3 import (
+    angular_error_deg,
+    check_so3_foa_equivariance,
+    decode_foa_to_binaural,
+    encode_foa_ambix,
+    evaluate_foa_mono_and_phase_collapse,
+    foa_active_intensity_doa,
+    unit_direction_vector,
+    woodworth_itd_seconds,
 )
-from codes.chapters.ch15.core.vrpo_antithetic import (
-    vrpo_elbo_dpo_loss_and_grad,
-    vrpo_variance_reduction_audit,
+from codes.chapters.ch15.core.hearing_aid_comb import (
+    comb_filter_metrics,
+    evaluate_semantic_hearing_binaural_cues,
+    evaluate_sing_monaural_microstructure,
+    select_frontend_omni_stack,
 )
 
 try:
@@ -66,12 +67,67 @@ except ImportError:  # pragma: no cover - stdlib fallback when ch00.cli_runner i
         return f"  [Step {step_no:02d}] {label}{shape_part}: {value}{unit_part}"
 
 
+def _spearman_rank_corr(x: list[float], y: list[float]) -> float:
+    ax = np.asarray(x, dtype=np.float64)
+    ay = np.asarray(y, dtype=np.float64)
+    rx = np.argsort(np.argsort(ax)).astype(np.float64)
+    ry = np.argsort(np.argsort(ay)).astype(np.float64)
+    rx -= rx.mean()
+    ry -= ry.mean()
+    return float(np.dot(rx, ry) / (np.linalg.norm(rx) * np.linalg.norm(ry) + 1e-18))
+
+
+def _make_opd_benchmark_signals(seed: int = 1403) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Build clean speech-like signal, additive noise, distortionless linear MVDR output,
+    and aggressive nonlinear spectral-subtraction SE output (with musical-noise artifacts).
+
+    Note: Imported directly by scripts/make_quant_part2.py for Figure 69.
+    """
+    rng = np.random.default_rng(seed)
+    n = 4096
+    t = np.arange(n, dtype=np.float64) / 16000.0
+    s_clean = (
+        0.55 * np.sin(2.0 * np.pi * 240.0 * t)
+        + 0.40 * np.sin(2.0 * np.pi * 720.0 * t)
+        + 0.25 * np.sin(2.0 * np.pi * 1680.0 * t)
+    ) * (0.5 + 0.5 * np.sin(2.0 * np.pi * 3.5 * t))
+    s_clean /= float(np.sqrt(np.mean(s_clean ** 2)))
+
+    # Stationary noise at +3 dB input SNR
+    noise = rng.standard_normal(n)
+    noise /= float(np.sqrt(np.mean(noise ** 2)))
+    noise *= 10.0 ** (-3.0 / 20.0)
+
+    # Linear MVDR front-end: preserves target distortionlessly, cuts noise by 10 dB, zero nonlinear artifacts
+    s_mvdr = 1.0 * s_clean + 0.316 * noise
+
+    # Aggressive nonlinear single-channel SE: cuts residual noise strongly (0.14 * noise),
+    # slightly attenuates speech (0.90 * s_clean), but injects orthogonal nonlinear musical-noise
+    # & spectral-hole processing artifacts!
+    raw_art = rng.standard_normal(n)
+    basis = np.column_stack([s_clean, noise])
+    coeffs, *_ = np.linalg.lstsq(basis, raw_art, rcond=None)
+    art_ortho = raw_art - basis @ coeffs
+    art_ortho /= float(np.sqrt(np.mean(art_ortho ** 2)))
+    s_nonlin = 0.90 * s_clean + 0.14 * noise + 0.22 * art_ortho
+    return s_clean, noise, s_mvdr, s_nonlin
+
+
 @functools.lru_cache(maxsize=1)
-def _cached_lsd_eval() -> dict[str, Any]:
-    """Deterministic E15-05/E15-06 LSD flow map vs. CFM benchmark."""
-    z_tgt = np.array([1.1, -0.7, 0.85, -1.25], dtype=np.float64)
-    e0 = np.array([-0.6, 1.0, -0.4, 0.75], dtype=np.float64)
-    return lsd_flow_map_vs_cfm(z_tgt, e0, omega=2.4, cfm_steps=(1, 2, 4, 8, 16), temp_scale=0.7, cfg_weight=2.0)
+def _cached_ula_beamforming() -> dict[str, Any]:
+    """Cached deterministic E15-01/E15-02 ULA beamforming simulation (avoids running twice)."""
+    return simulate_ula_beamforming_vs_codec_phase(
+        freq_hz=2000.0,
+        target_deg=0.0,
+        interf_deg=45.0,
+        n_mics=4,
+        spacing_m=0.04,
+        sir_in_db=0.0,
+        snr_in_db=20.0,
+        jitter_deg_list=(0.0, 15.0, 30.0, 60.0, 90.0),
+        n_trials=300,
+        seed=1402,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -79,414 +135,325 @@ def _cached_lsd_eval() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _run_e15_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-01: Discrete multi-codebook RVQ overhead vs. continuous latent capacity budget."""
-    cap = discrete_vs_continuous_capacity_budget(
-        sample_rate=24000, frame_rate_hz=12.5, n_codebooks=8, codebook_size=2048,
-        cont_latent_dim=32, latent_snr_db=20.0, duration_s=10.0,
-    )
+def _run_e14_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-01: 4-mic ULA DSB vs MVDR distortionless spatial filtering."""
+    bf = _cached_ula_beamforming()
     if trace:
-        print(format_trace_step(1, "Discrete 8-cb Mimi (12.5 Hz)", f"{cap['discrete_bitrate_bps']:.1f} bps, delay_lag={cap['delay_pattern_lag_ms']:.1f} ms, 10s flat={cap['flattened_token_count']} tokens"))
-        print(format_trace_step(2, "Continuous 32-d latent (20 dB SNR)", f"{cap['continuous_capacity_bps']:.1f} bps, 10s={cap['continuous_frame_count']} frames ({cap['capacity_ratio_cont_to_disc']:.3f}x capacity)"))
+        print(format_trace_step(1, "Raw Mic-0 SINR", bf["raw_mic0"]["sinr_db"], unit="dB"))
+        print(format_trace_step(2, "DSB (Delay-and-Sum)", f"SINR={bf['dsb']['sinr_db']} dB, interf={bf['dsb']['interf_response_db']} dB"))
+        print(format_trace_step(3, "MVDR distortionless", f"|w^H a_s|={bf['mvdr']['target_response_mag']}, interf={bf['mvdr']['interf_response_db']} dB, SINR={bf['mvdr']['sinr_db']} dB (+{bf['mvdr_over_dsb_gain_db']} dB over DSB)"))
 
     return {
-        "compression_ratio": int(cap["compression_ratio"]),
-        "discrete_bitrate_bps": round(float(cap["discrete_bitrate_bps"]), 1),
-        "delay_pattern_lag_ms": round(float(cap["delay_pattern_lag_ms"]), 1),
-        "flattened_10s_tokens": int(cap["flattened_token_count"]),
-        "continuous_10s_frames": int(cap["continuous_frame_count"]),
-        "continuous_capacity_bps": round(float(cap["continuous_capacity_bps"]), 1),
-        "capacity_ratio_cont_to_disc": round(float(cap["capacity_ratio_cont_to_disc"]), 3),
+        "raw_mic0_sinr_db": bf["raw_mic0"]["sinr_db"],
+        "dsb_sinr_db": bf["dsb"]["sinr_db"],
+        "dsb_interf_db": bf["dsb"]["interf_response_db"],
+        "mvdr_target_mag": bf["mvdr"]["target_response_mag"],
+        "mvdr_interf_db": bf["mvdr"]["interf_response_db"],
+        "mvdr_sinr_db": bf["mvdr"]["sinr_db"],
+        "mvdr_over_raw_gain_db": bf["mvdr_over_raw_gain_db"],
+        "mvdr_over_dsb_gain_db": bf["mvdr_over_dsb_gain_db"],
     }
 
 
-def _run_e15_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-02: Diagonal vs. isotropic Gaussian AR NLL, MELLE KL prior centre & Spectrogram Flux Loss."""
-    rng2 = np.random.default_rng(1502)
-    t_mel, d_mel = 24, 16
-    grid = np.linspace(0.0, 2.0 * math.pi, t_mel)[:, None]
-    freq_idx = np.arange(1, d_mel + 1, dtype=np.float64)[None, :]
-    y_gt = np.sin(grid * 1.2 + 0.3 * freq_idx) + 0.25 * np.cos(grid * 2.1 - 0.15 * freq_idx)
-
-    z_frame = np.array([[1.2, -0.4, 0.8, -0.6]], dtype=np.float64)
-    mu_frame = np.array([[1.0, -0.5, 0.6, -0.3]], dtype=np.float64)
-    sigma_iso = 0.5
-    lv_iso = np.full_like(z_frame, math.log(sigma_iso ** 2))
-    # NLL does not involve the prior; keep the zero-centred call to show the reduction is prior-free.
-    g_diag = gaussian_ar_nll_and_kl(z_frame, mu_frame, lv_iso, prior_std=1.0)
-    nll_iso_closed = 0.5 * z_frame.shape[1] * math.log(2.0 * math.pi * sigma_iso ** 2) + (
-        float(np.sum((z_frame - mu_frame) ** 2)) / (2.0 * sigma_iso ** 2)
-    )
-
-    # KL zero point under MELLE's p(z_t) = N(y_t, I): mu == y_gt and sigma == 1.
-    lv_unit = np.zeros_like(y_gt)
-    kl_at_gt = float(gaussian_ar_nll_and_kl(y_gt, y_gt, lv_unit, prior_std=1.0, prior_mean=y_gt)["mean_kl"])
-    kl_at_zero = float(gaussian_ar_nll_and_kl(y_gt, np.zeros_like(y_gt), lv_unit, prior_std=1.0, prior_mean=y_gt)["mean_kl"])
-
-    # Toy limitation (documented in the chapter): mu, y' and y'' share one tensor here, i.e. the
-    # post-net residual is assumed zero, so the two L_reg branches are exercised only degenerately.
-    y_stagnant = np.vstack([y_gt[0:1], y_gt[:-1]])
-    y_dynamic = y_gt + 0.08 * rng2.standard_normal(y_gt.shape)
-    lv_zero = np.full_like(y_gt, math.log(0.25))
-    loss_stag = melle_composite_loss(y_gt, y_stagnant, y_stagnant, y_stagnant, lv_zero, lam_kl=0.01, lam_flux=0.5)
-    loss_dyn = melle_composite_loss(y_gt, y_dynamic, y_dynamic, y_dynamic, lv_zero, lam_kl=0.01, lam_flux=0.5)
-    iso_err = abs(float(g_diag["mean_nll"]) - nll_iso_closed)
-
+def _run_e14_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-02: Array-before-Codec vs Codec-before-Array phase distortion collapse."""
+    sweep = _cached_ula_beamforming()["codec_phase_jitter_sweep"]
+    drop_60 = round(sweep[0]["mean_sinr_db"] - sweep[3]["mean_sinr_db"], 3)
     if trace:
-        print(format_trace_step(1, "Diagonal->Isotropic NLL error", f"{iso_err:.3e}"))
-        print(format_trace_step(2, "KL prior N(y_t,I): mu=y_gt vs mu=0 (sigma=1)", f"{kl_at_gt:.6f} vs {kl_at_zero:.4f}"))
-        print(format_trace_step(3, "Stagnant copy mu[t]=y_gt[t-1]", f"L_flux={loss_stag['l_flux']:.6f}, total={loss_stag['total_loss']:.4f}"))
-        print(format_trace_step(4, "Dynamic trajectory prediction", f"L_flux={loss_dyn['l_flux']:.6f}, total={loss_dyn['total_loss']:.4f}"))
+        for idx, row in enumerate(sweep, start=1):
+            print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, interf={row['mean_interf_db']} dB"))
 
     return {
-        "iso_reduction_err": iso_err,
-        "kl_mu_equals_gt_var1": round(kl_at_gt, 6),
-        "kl_mu_zero_var1": round(kl_at_zero, 4),
-        "stagnant_l_flux": round(loss_stag["l_flux"], 6),
-        "dynamic_l_flux": round(loss_dyn["l_flux"], 6),
-        "stagnant_total_loss": round(loss_stag["total_loss"], 4),
-        "dynamic_total_loss": round(loss_dyn["total_loss"], 4),
+        "coherent_0deg_sinr_db": sweep[0]["mean_sinr_db"],
+        "jitter_15deg_sinr_db": sweep[1]["mean_sinr_db"],
+        "jitter_30deg_sinr_db": sweep[2]["mean_sinr_db"],
+        "jitter_60deg_sinr_db": sweep[3]["mean_sinr_db"],
+        "jitter_90deg_sinr_db": sweep[4]["mean_sinr_db"],
+        "sinr_drop_at_60deg_db": drop_60,
+        "interf_leak_at_60deg_db": sweep[3]["mean_interf_db"],
     }
 
 
-def _run_e15_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-03: Exposure-bias drift vs. sigma-VAE Lyapunov stabilization & posterior collapse."""
-    t_roll, d_roll = 120, 8
-    t_vec = np.linspace(0.0, 4.0 * math.pi, t_roll)[:, None]
-    z_clean = np.sin(t_vec + np.linspace(0.0, 1.5, d_roll)[None, :])
-    r_no_sig = continuous_ar_exposure_bias_rollout(
-        z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=0.0, step_noise_std=0.035, n_trials=40, seed=1503
-    )
-    r_opt_sig = continuous_ar_exposure_bias_rollout(
-        z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=0.35, step_noise_std=0.035, n_trials=40, seed=1503
-    )
-    r_huge_sig = continuous_ar_exposure_bias_rollout(
-        z_clean, transition_a=0.96, feedback_gain=0.08, sigma_train_inj=2.0, step_noise_std=0.035, n_trials=40, seed=1503
-    )
-    sv_enc = sigma_vae_encode(z_clean, c_sigma=0.35, rng=np.random.default_rng(15031))
+def _run_e14_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-03: Iwamoto et al. (2022) OPD orthogonal decomposition (Raw vs Linear MVDR vs Nonlinear SE)."""
+    s_clean, noise, s_mvdr, s_nonlin = _make_opd_benchmark_signals(seed=1403)
+    y_raw = s_clean + noise
+    opd_raw = iwamoto_opd_decompose(y_raw, s_clean, noise)
+    opd_mvdr = iwamoto_opd_decompose(s_mvdr, s_clean, noise)
+    opd_nonlin = iwamoto_opd_decompose(s_nonlin, s_clean, noise)
+    res = {
+        "raw_sdr_db": opd_raw["sdr_db"],
+        "raw_ab_sdr_db": ab_sdr_db(opd_raw, lambda_art=10.0),
+        "raw_art_power": round(opd_raw["power_art"], 14),
+        "mvdr_sdr_db": opd_mvdr["sdr_db"],
+        "mvdr_ab_sdr_db": ab_sdr_db(opd_mvdr, lambda_art=10.0),
+        "mvdr_art_power": round(opd_mvdr["power_art"], 14),
+        "nonlin_sdr_db": opd_nonlin["sdr_db"],
+        "nonlin_snr_res_db": opd_nonlin["snr_res_db"],
+        "nonlin_sar_db": opd_nonlin["sar_db"],
+        "nonlin_ab_sdr_db": ab_sdr_db(opd_nonlin, lambda_art=10.0),
+        "nonlin_pythagorean_err": opd_nonlin["pythagorean_err"],
+        "nonlin_max_ortho_err": opd_nonlin["max_ortho_err"],
+    }
 
     if trace:
-        print(format_trace_step(1, "Lyapunov stability threshold", f"sigma_min={r_no_sig['critical_sigma_min']:.4f}"))
-        print(format_trace_step(2, "No sigma-VAE (sigma=0.00)", f"lambda_cl={r_no_sig['lambda_closed_loop']:.4f} (>1!), final_rms={r_no_sig['final_rms']:.4f}"))
-        print(format_trace_step(3, "sigma-VAE (sigma=0.35)", f"lambda_cl={r_opt_sig['lambda_closed_loop']:.4f} (<1), final_rms={r_opt_sig['final_rms']:.4f}, SNR={sv_enc['latent_snr_db']:.2f} dB"))
-        print(format_trace_step(4, "Posterior collapse (sigma=2.0)", f"capacity={r_huge_sig['capacity_bits_per_dim']:.4f} bits/dim"))
+        print(format_trace_step(1, "Raw noisy", f"SDR={res['raw_sdr_db']} dB, AB-SDR={res['raw_ab_sdr_db']} dB, P_art={res['raw_art_power']}"))
+        print(format_trace_step(2, "Linear MVDR", f"SDR={res['mvdr_sdr_db']} dB, AB-SDR={res['mvdr_ab_sdr_db']} dB, P_art={res['mvdr_art_power']}"))
+        print(format_trace_step(3, "Aggressive nonlinear SE", f"SDR={res['nonlin_sdr_db']} dB (looks great!) vs AB-SDR={res['nonlin_ab_sdr_db']} dB (worse than raw!), pyth_err={res['nonlin_pythagorean_err']:.2e}"))
+
+    return res
+
+
+def _run_e14_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-04: Observation Adding (OA) monotonic SAR & U-shaped WER valley."""
+    s_clean, noise, _, s_nonlin = _make_opd_benchmark_signals(seed=1403)
+    oa = evaluate_oa_sweep(
+        s_nonlin, s_clean, noise,
+        alphas=(0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
+        lambda_art=10.0, w_noise_wer=26.0, w_art_wer=260.0,
+    )
+    if trace:
+        for idx, row in enumerate(oa["rows"], start=1):
+            print(format_trace_step(idx, f"OA alpha={row['alpha']:.1f}", f"SAR_tgt={row['sar_target_db']} dB, AB-SDR={row['ab_sdr_db']} dB, WER_proxy={row['wer_proxy_pct']}%"))
 
     return {
-        "critical_sigma_min": round(float(r_no_sig["critical_sigma_min"]), 4),
-        "no_sigma_lambda_cl": round(float(r_no_sig["lambda_closed_loop"]), 4),
-        "no_sigma_final_rms": round(float(r_no_sig["final_rms"]), 4),
-        "opt_sigma_lambda_cl": round(float(r_opt_sig["lambda_closed_loop"]), 4),
-        "opt_sigma_final_rms": round(float(r_opt_sig["final_rms"]), 4),
-        "huge_sigma_capacity_bits_per_dim": round(float(r_huge_sig["capacity_bits_per_dim"]), 4),
-        "sigma_vae_sample_snr_db": round(float(sv_enc["latent_snr_db"]), 3),
+        "raw_wer_pct": oa["raw_wer_pct"],
+        "pure_se_wer_pct": oa["pure_se_wer_pct"],
+        "best_oa_alpha": oa["best_oa_alpha"],
+        "best_oa_wer_pct": oa["best_oa_wer_pct"],
+        "best_oa_ab_sdr_db": oa["best_oa_ab_sdr_db"],
+        "sar_strictly_monotonic": oa["sar_strictly_monotonic_in_1_minus_alpha"],
+        "max_art_scale_err": oa["max_art_scale_err"],
+        "alpha_0p6_sar_target_db": oa["rows"][4]["sar_target_db"],
+        "alpha_1p0_sar_target_db": oa["rows"][-1]["sar_target_db"],
     }
 
 
-def _run_e15_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-04: Microsoft VibeVoice exact [8, 5, 5, 4, 2, 2] stride chain & 90-minute 64k horizon."""
-    vv = vibevoice_stride_and_horizon(
-        sample_rate=24000, strides=(8, 5, 5, 4, 2, 2), context_tokens=65536, text_overhead_fraction=0.20
+def _run_e14_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-05: Generative SE paradigm comparison & <-5 dB phonetic hallucination cliff."""
+    gse = compare_generative_se_hallucination(
+        snr_db_list=(-10.0, -5.0, 0.0, 5.0, 10.0), n_utterances=60, seq_len=16, seed=1405,
+    )
+    sw = gse["snr_sweep"]
+    if trace:
+        for idx, row in enumerate(sw, start=1):
+            print(format_trace_step(idx, f"SNR={row['snr_db']:+5.1f} dB", f"SELM halluc={row['selm_halluc_rate_pct']}%, Hybrid halluc={row['hybrid_halluc_rate_pct']}%, disc_off_manifold={row['disc_off_manifold_mse']}"))
+
+    return {
+        "snr_m10_selm_halluc_pct": sw[0]["selm_halluc_rate_pct"],
+        "snr_m10_hybrid_halluc_pct": sw[0]["hybrid_halluc_rate_pct"],
+        "snr_m5_selm_per_pct": sw[1]["selm_discrete_per_pct"],
+        "snr_m5_hybrid_per_pct": sw[1]["hybrid_cont_per_pct"],
+        "snr_m5_selm_halluc_pct": sw[1]["selm_halluc_rate_pct"],
+        "snr_m5_hybrid_halluc_pct": sw[1]["hybrid_halluc_rate_pct"],
+        "snr_p5_selm_per_pct": sw[3]["selm_discrete_per_pct"],
+        "snr_p5_hybrid_per_pct": sw[3]["hybrid_cont_per_pct"],
+        "snr_m5_disc_off_manifold_mse": sw[1]["disc_off_manifold_mse"],
+        "snr_m5_disc_recon_mse": sw[1]["disc_recon_mse"],
+        "snr_m5_selm_recon_mse": sw[1]["selm_recon_mse"],
+        "snr_m5_hybrid_recon_mse": sw[1]["hybrid_recon_mse"],
+        "gen_on_manifold_mse": sw[1]["gen_on_manifold_mse"],
+    }
+
+
+def _run_e14_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-06: Miipher-2 million-hour corpus restoration budget & URGENT intrusive-vs-perceptual rift."""
+    m2 = compute_miipher2_corpus_budget(corpus_hours=1_000_000.0, miipher2_rtf=0.0078, ar_selm_rtf=0.15, n_accelerators=64)
+    systems_sisdr = [14.8, 13.9, 12.6, 10.2, 8.9, 7.4]
+    systems_human_mos = [3.55, 3.68, 4.18, 4.35, 4.12, 3.95]
+    rho_rift = _spearman_rank_corr(systems_sisdr, systems_human_mos)
+
+    if trace:
+        print(format_trace_step(1, "Miipher-2 1M-hr budget (64x)", f"{m2['miipher2_accelerator_hours']} accel-hrs ({m2['miipher2_wall_days']} wall-days)"))
+        print(format_trace_step(2, "AR-SELM 1M-hr budget (64x)", f"{m2['ar_selm_accelerator_hours']} accel-hrs ({m2['ar_selm_wall_days']} wall-days, {m2['speedup_x']}x slower)"))
+        print(format_trace_step(3, "URGENT SI-SDR vs Human MOS Spearman", round(rho_rift, 4)))
+
+    return {
+        "miipher2_accel_hours_1M": m2["miipher2_accelerator_hours"],
+        "miipher2_wall_days_64x": m2["miipher2_wall_days"],
+        "ar_selm_wall_days_64x": m2["ar_selm_wall_days"],
+        "miipher2_speedup_x": m2["speedup_x"],
+        "urgent_sisdr_vs_human_spearman": round(rho_rift, 4),
+    }
+
+
+def _run_e14_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-07: FOA AmbiX Active Intensity Vector 3D DOA & Diffuseness (Free-field vs Diffuse)."""
+    rng7 = np.random.default_rng(1407)
+    sig7 = rng7.standard_normal(4096)
+    test_dirs = [(45.0, 0.0), (-60.0, 30.0), (135.0, -20.0)]
+    max_free_err = 0.0
+    recovered = []
+    for az, el in test_dirs:
+        foa_f = encode_foa_ambix(sig7, az, el)
+        est = foa_active_intensity_doa(foa_f)
+        err = angular_error_deg(unit_direction_vector(az, el), est["unit_doa"])
+        max_free_err = max(max_free_err, err)
+        recovered.append([est["azimuth_deg"], est["elevation_deg"], est["diffuseness"]])
+
+    foa_diff = np.zeros((4, 4096), dtype=np.float64)
+    n_iso = 24
+    golden = (1.0 + math.sqrt(5.0)) / 2.0
+    for k in range(n_iso):
+        z_k = 1.0 - 2.0 * (k + 0.5) / n_iso
+        r_xy = math.sqrt(max(0.0, 1.0 - z_k * z_k))
+        phi_k = 2.0 * math.pi * k / golden
+        el_k = math.degrees(math.asin(z_k))
+        az_k = math.degrees(math.atan2(r_xy * math.sin(phi_k), r_xy * math.cos(phi_k)))
+        foa_diff += encode_foa_ambix(rng7.standard_normal(4096), az_k, el_k)
+    diff_est = foa_active_intensity_doa(foa_diff)
+
+    if trace:
+        for idx, ((az, el), rec) in enumerate(zip(test_dirs, recovered), start=1):
+            print(format_trace_step(idx, f"Free-field ({az:+.0f}, {el:+.0f}) deg", f"est=({rec[0]:+.2f}, {rec[1]:+.2f}) deg, psi={rec[2]}"))
+        print(format_trace_step(4, "24-source Fibonacci isotropic field", f"diffuseness psi={diff_est['diffuseness']}"))
+
+    return {
+        "recovered_az_el_psi": recovered,
+        "max_free_field_err_deg": round(max_free_err, 6),
+        "isotropic_diffuse_psi": diff_est["diffuseness"],
+    }
+
+
+def _run_e14_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-08: Mono-downmix spatial collapse & independent-channel codec phase collapse on FOA."""
+    col = evaluate_foa_mono_and_phase_collapse(
+        azimuth_deg=45.0, elevation_deg=20.0, phase_jitter_deg_list=(0.0, 20.0, 45.0, 90.0), seed=1408,
     )
     if trace:
-        print(format_trace_step(1, "Stride product", f"8*5*5*4*2*2={vv['compression_ratio']} -> {vv['frame_rate_hz']} Hz ({vv['frame_duration_ms']:.3f} ms/frame)"))
-        print(format_trace_step(2, "90-minute podcast frames", int(vv["frames_for_90min"])))
-        print(format_trace_step(3, "64k context max audio duration", f"VibeVoice={vv['max_minutes_vibevoice_7p5hz']:.2f} min vs 12.5Hz={vv['max_minutes_12p5hz_single_stream']:.2f} min vs 50Hz-8RVQ={vv['max_minutes_50hz_8rvq_flat']:.2f} min"))
+        print(format_trace_step(1, "Full 4-ch AmbiX FOA", f"DOA err={col['full_foa_err_deg']} deg, psi={col['full_foa_diffuseness']}"))
+        print(format_trace_step(2, "Mono W_FOA-only collapse", f"L2 diff={col['mono_w_only_diff_l2']}, Fisher={col['mono_w_fisher_info']}"))
+        print(format_trace_step(3, "Scalar 4-ch avg ambiguity (30 vs 60 deg)", f"L2 diff={col['scalar_avg_30_vs_60_diff_l2']}"))
+        for idx, row in enumerate(col["independent_codec_phase_sweep"], start=4):
+            print(format_trace_step(idx, f"Codec phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"measured psi={row['measured_diffuseness']} vs theory={row['theory_diffuseness']}"))
 
     return {
-        "compression_ratio": int(vv["compression_ratio"]),
-        "frame_rate_hz": float(vv["frame_rate_hz"]),
-        "frame_duration_ms": round(float(vv["frame_duration_ms"]), 3),
-        "frames_for_90min": int(vv["frames_for_90min"]),
-        "max_min_vibevoice_64k": round(float(vv["max_minutes_vibevoice_7p5hz"]), 2),
-        "max_min_12p5hz_64k": round(float(vv["max_minutes_12p5hz_single_stream"]), 2),
-        "max_min_50hz_8rvq_flat_64k": round(float(vv["max_minutes_50hz_8rvq_flat"]), 2),
+        "full_foa_err_deg": col["full_foa_err_deg"],
+        "mono_w_only_diff_l2": col["mono_w_only_diff_l2"],
+        "mono_w_fisher_info": col["mono_w_fisher_info"],
+        "scalar_avg_30_vs_60_diff_l2": col["scalar_avg_30_vs_60_diff_l2"],
+        "phase_jitter_45deg_psi": col["independent_codec_phase_sweep"][2]["measured_diffuseness"],
+        "phase_jitter_90deg_psi": col["independent_codec_phase_sweep"][3]["measured_diffuseness"],
+        "phase_jitter_90deg_theory_psi": col["independent_codec_phase_sweep"][3]["theory_diffuseness"],
     }
 
 
-def _run_e15_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-05: Kyutai CALM LSD 1-step flow map vs. multi-step CFM ODE."""
-    lsd = _cached_lsd_eval()
+def _run_e14_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-09: Binaural ITD+ILD cone of confusion (+30 vs +150 deg & -60 deg) vs FOA unambiguous snapshot."""
+    itd_30_ms = round(woodworth_itd_seconds(30.0) * 1e3, 4)
+    itd_150_ms = round(woodworth_itd_seconds(150.0) * 1e3, 4)
+    itd_m60_ms = round(woodworth_itd_seconds(-60.0) * 1e3, 4)
+    rng9 = np.random.default_rng(1409)
+    sig9 = rng9.standard_normal(4096)
+    l_p30, r_p30 = decode_foa_to_binaural(encode_foa_ambix(sig9, 30.0, 0.0), sample_rate=16000)
+    l_m30, r_m30 = decode_foa_to_binaural(encode_foa_ambix(sig9, -30.0, 0.0), sample_rate=16000)
+    l_mono, r_mono = decode_foa_to_binaural(np.vstack([sig9, np.zeros((3, 4096))]), sample_rate=16000)
+    ild_p30_db = round(10.0 * math.log10(float(np.mean(l_p30 ** 2)) / float(np.mean(r_p30 ** 2))), 3)
+    ild_m30_db = round(10.0 * math.log10(float(np.mean(l_m30 ** 2)) / float(np.mean(r_m30 ** 2))), 3)
+    ild_mono_db = round(10.0 * math.log10(float(np.mean(l_mono ** 2)) / float(np.mean(r_mono ** 2))), 6)
+    foa_30 = foa_active_intensity_doa(encode_foa_ambix(sig9, 30.0, 0.0))["azimuth_deg"]
+    foa_150 = foa_active_intensity_doa(encode_foa_ambix(sig9, 150.0, 0.0))["azimuth_deg"]
+
     if trace:
-        print(format_trace_step(1, "LSD 1-step & semigroup errors", f"1step={lsd['lsd_1step_err']:.2e}, semigroup={lsd['semigroup_err']:.2e}, PDE={lsd['lagrangian_pde_err']:.2e}"))
-        print(format_trace_step(2, "CFM Euler error (1/4/16 steps)", f"{lsd['cfm_errors'][1]['euler_err']:.4f} -> {lsd['cfm_errors'][4]['euler_err']:.4f} -> {lsd['cfm_errors'][16]['euler_err']:.4f}"))
-        print(format_trace_step(3, "CFM Midpoint error (4/16 steps)", f"{lsd['cfm_errors'][4]['midpoint_err']:.4f} -> {lsd['cfm_errors'][16]['midpoint_err']:.4f}"))
+        print(format_trace_step(1, "Woodworth ITD cone of confusion (+30 vs +150 deg)", f"ITD(+30)={itd_30_ms} ms == ITD(+150)={itd_150_ms} ms (diff=0.0), ITD(-60)={itd_m60_ms} ms"))
+        print(format_trace_step(2, "Binaural ILD mirror symmetry", f"+30 deg={ild_p30_db:+.3f} dB, -30 deg={ild_m30_db:+.3f} dB, mono={ild_mono_db} dB"))
+        print(format_trace_step(3, "4-ch FOA resolves front/back", f"[+30, +150] deg -> [{foa_30}, {foa_150}] deg"))
 
     return {
-        "lsd_1step_err": float(lsd["lsd_1step_err"]),
-        "semigroup_err": float(lsd["semigroup_err"]),
-        "lagrangian_pde_err": float(lsd["lagrangian_pde_err"]),
-        "cfm_euler_1step_err": round(lsd["cfm_errors"][1]["euler_err"], 6),
-        "cfm_euler_4step_err": round(lsd["cfm_errors"][4]["euler_err"], 6),
-        "cfm_euler_16step_err": round(lsd["cfm_errors"][16]["euler_err"], 6),
-        "cfm_midpoint_4step_err": round(lsd["cfm_errors"][4]["midpoint_err"], 6),
-        "cfm_midpoint_16step_err": round(lsd["cfm_errors"][16]["midpoint_err"], 6),
+        "woodworth_itd_30deg_ms": itd_30_ms,
+        "woodworth_itd_150deg_ms": itd_150_ms,
+        "cone_of_confusion_itd_diff_ms": round(abs(itd_30_ms - itd_150_ms), 12),
+        "woodworth_itd_m60deg_ms": itd_m60_ms,
+        "binaural_ild_p30_db": ild_p30_db,
+        "binaural_ild_m30_db": ild_m30_db,
+        "binaural_ild_mono_db": ild_mono_db,
+        "foa_resolves_30_vs_150_deg": [foa_30, foa_150],
     }
 
 
-def _run_e15_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-06: Pocket-TTS Gaussian temperature prior (T=0.7), latent CFG & CPU real-time RTF."""
-    lsd = _cached_lsd_eval()
+def _run_e14_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-10: SING single-mic microstructure DOA & narrowband/phone-cut failure boundary."""
+    sing = evaluate_sing_monaural_microstructure(n_sectors=8, n_trials_per_sector=25, snr_db=15.0, seed=1410)
     if trace:
-        print(format_trace_step(1, "Temperature prior std (T=0.7)", round(float(lsd["temp_std"]), 6)))
-        print(format_trace_step(2, "Latent CFG velocity norm (w=2.0)", round(float(lsd["cfg_velocity_norm"]), 4)))
-        print(format_trace_step(3, "CPU RTF (LSD 1-step vs 16-step CFG)", f"LSD={lsd['rtf_lsd_1step']:.4f} ({lsd['rtfx_lsd_1step']:.2f}x RT) vs CFM={lsd['rtf_cfm_16step_cfg']:.4f} ({lsd['speedup_ratio']:.2f}x speedup)"))
+        print(format_trace_step(1, "Broadband 16 kHz (1 mic)", f"acc={sing['broadband_16khz']['accuracy_pct']}%, MAE={sing['broadband_16khz']['mean_abs_err_deg']} deg"))
+        print(format_trace_step(2, "Phone 8 kHz cutoff (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
+        print(format_trace_step(3, "Narrowband 1 kHz tone", f"acc={sing['narrowband_1khz_tone']['accuracy_pct']}% (~chance 12.5%), MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']} deg"))
 
     return {
-        "temp_0p7_std": round(float(lsd["temp_std"]), 6),
-        "cfg_velocity_norm": round(float(lsd["cfg_velocity_norm"]), 4),
-        "rtf_lsd_1step": round(float(lsd["rtf_lsd_1step"]), 4),
-        "rtfx_lsd_1step": round(float(lsd["rtfx_lsd_1step"]), 3),
-        "rtf_cfm_16step_cfg": round(float(lsd["rtf_cfm_16step_cfg"]), 4),
-        "speedup_ratio": round(float(lsd["speedup_ratio"]), 3),
+        "n_microphones": sing["n_microphones"],
+        "broadband_16khz_acc_pct": sing["broadband_16khz"]["accuracy_pct"],
+        "broadband_16khz_mae_deg": sing["broadband_16khz"]["mean_abs_err_deg"],
+        "phone_8khz_acc_pct": sing["phone_8khz_cutoff"]["accuracy_pct"],
+        "phone_8khz_mae_deg": sing["phone_8khz_cutoff"]["mean_abs_err_deg"],
+        "narrowband_1khz_acc_pct": sing["narrowband_1khz_tone"]["accuracy_pct"],
+        "narrowband_1khz_mae_deg": sing["narrowband_1khz_tone"]["mean_abs_err_deg"],
     }
 
 
-def _run_e15_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-07: OpenBMB VoxCPM2 asymmetric 16 kHz -> 48 kHz AudioVAE V2 & 512-d L=9 FSQ."""
-    vox = asymmetric_vae_bandwidth_calculator(
-        fs_in=16000, fs_out=48000, enc_strides=(2, 5, 8, 8), dec_strides=(8, 6, 5, 2, 2, 2),
-        patch_size=4, latent_dim=64, fsq_dim=512, fsq_levels=9,
+def _run_e14_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-11: SO(3) Wigner-D 3D rotation equivariance on FOA spherical harmonics."""
+    so3 = check_so3_foa_equivariance(
+        azimuth_deg=35.0, elevation_deg=15.0,
+        yaw1_deg=40.0, pitch1_deg=-20.0, roll1_deg=15.0,
+        yaw2_deg=-55.0, pitch2_deg=25.0, roll2_deg=-10.0,
+        seed=1411,
     )
-    rng7 = np.random.default_rng(1507)
-    fsq_res = voxcpm_fsq_quantize_ste(rng7.standard_normal((16, 512)) * 1.4, levels=9)
-
     if trace:
-        print(format_trace_step(1, "Asymmetric stride chains", f"R_enc={vox['r_enc']} (25 Hz) -> R_dec={vox['r_dec']} (48 kHz), ratio={vox['asymmetry_ratio']}x (+{vox['bandwidth_extension_khz']} kHz)"))
-        print(format_trace_step(2, "LocEnc patch & 512-d L=9 FSQ", f"patch_rate={vox['lm_patch_rate_hz']} Hz, {vox['fsq_bits_per_patch']:.2f} bits/patch, levels_used={fsq_res['unique_levels_used']}/9"))
+        print(format_trace_step(1, "Orthogonality & det(D_1)", f"ortho_err={so3['ortho_err']:.2e}, det={so3['det_d1']}"))
+        print(format_trace_step(2, "Group homomorphism D(R2 R1)==D(R2)D(R1)", f"err={so3['homomorphism_err']:.2e}"))
+        print(format_trace_step(3, "Active-intensity equivariance", f"rel_err={so3['intensity_rel_equivariance_err']:.2e}, energy_err={so3['energy_rel_err']:.2e}, psi_err={so3['diffuseness_err']:.2e}"))
+    return so3
+
+
+def _run_e14_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-12: Open-fit hearing-aid <5 ms comb-filtering wall (1, 2, 5, 12, 80 ms)."""
+    comb_rows = {
+        f"{int(d)}ms": comb_filter_metrics(delay_ms=d, direct_gain=1.0, processed_gain=0.85)
+        for d in (1.0, 2.0, 5.0, 12.0, 80.0)
+    }
+    if trace:
+        for idx, (k, v) in enumerate(comb_rows.items(), start=1):
+            print(format_trace_step(idx, f"Delay={k}", f"f0={v['first_notch_hz']} Hz, notches_300_4k={v['speech_band_notches']}, p2v={v['peak_to_notch_db']} dB, <=5ms={v['within_5ms_wall']}"))
 
     return {
-        "r_enc": int(vox["r_enc"]),
-        "r_dec": int(vox["r_dec"]),
-        "asymmetry_ratio": float(vox["asymmetry_ratio"]),
-        "latent_rate_hz": float(vox["latent_rate_hz"]),
-        "lm_patch_rate_hz": float(vox["lm_patch_rate_hz"]),
-        "bandwidth_extension_khz": float(vox["bandwidth_extension_khz"]),
-        "fsq_bits_per_patch": round(float(vox["fsq_bits_per_patch"]), 2),
-        "fsq_unique_levels_used": int(fsq_res["unique_levels_used"]),
+        k: {
+            "first_notch_hz": v["first_notch_hz"],
+            "notch_spacing_hz": v["notch_spacing_hz"],
+            "speech_band_notches": v["speech_band_notches"],
+            "peak_to_notch_db": v["peak_to_notch_db"],
+            "within_5ms_wall": v["within_5ms_wall"],
+        }
+        for k, v in comb_rows.items()
     }
 
 
-def _run_e15_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-08: Absorbing-mask schedule (linear vs. cosine) & forward marginal corruption check."""
-    lin_025 = absorbing_mask_schedule(0.25, schedule="linear")
-    cos_025 = absorbing_mask_schedule(0.25, schedule="cosine")
-    cos_050 = absorbing_mask_schedule(0.50, schedule="cosine")
-    rng8 = np.random.default_rng(1508)
-    x0_big = rng8.integers(0, 16, size=20000)
-    _, is_m_lin = absorbing_forward_corrupt(x0_big, tau=0.40, mask_id=16, rng=rng8, schedule="linear")
-    _, is_m_cos = absorbing_forward_corrupt(x0_big, tau=0.50, mask_id=16, rng=rng8, schedule="cosine")
-
+def _run_e14_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-13: Semantic Hearing binaural cue preservation (common mask vs independent per-ear masks)."""
+    sem_h = evaluate_semantic_hearing_binaural_cues(
+        target_az_deg=45.0, interf_az_deg=-40.0, sample_rate=16000, duration_s=0.40, seed=1413,
+    )
     if trace:
-        print(format_trace_step(1, "Linear tau=0.25", f"mask_p={lin_025['mask_prob']:.4f}, w(tau)={lin_025['elbo_weight']:.4f}"))
-        print(format_trace_step(2, "Cosine tau=0.25 / 0.50", f"mask_p(0.25)={cos_025['mask_prob']:.4f} (w={cos_025['elbo_weight']:.4f}), mask_p(0.50)={cos_050['mask_prob']:.4f}"))
-        print(format_trace_step(3, "Empirical 20k forward corruption", f"lin(0.40)={float(np.mean(is_m_lin)):.4f}, cos(0.50)={float(np.mean(is_m_cos)):.4f}"))
+        print(format_trace_step(1, "Input vs Output SINR", f"in={sem_h['input_sinr_db']} dB -> shared={sem_h['shared_mask_sinr_db']} dB, ind={sem_h['independent_mask_sinr_db']} dB"))
+        print(format_trace_step(2, "Per-TF-bin ILD distortion", f"shared={sem_h['shared_mask_tf_ild_err_db']} dB (exact!) vs independent={sem_h['independent_mask_tf_ild_err_db']} dB"))
+    return sem_h
 
-    return {
-        "linear_tau025_weight": round(float(lin_025["elbo_weight"]), 4),
-        "cosine_tau025_mask_prob": round(float(cos_025["mask_prob"]), 4),
-        "cosine_tau025_weight": round(float(cos_025["elbo_weight"]), 4),
-        "cosine_tau050_mask_prob": round(float(cos_050["mask_prob"]), 4),
-        "empirical_mask_rate_lin040": round(float(np.mean(is_m_lin)), 4),
-        "empirical_mask_rate_cos050": round(float(np.mean(is_m_cos)), 4),
+
+def _run_e14_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E15-14: Hard-constraint front-end x Omni LM architecture selector across 5 scenarios."""
+    scenarios = {
+        "open_fit_hearing_aid": select_frontend_omni_stack(latency_budget_ms=2.0, n_mics=2, needs_spatial_doa=True, open_fit_ear=True),
+        "far_field_meeting_room": select_frontend_omni_stack(latency_budget_ms=40.0, n_mics=4, needs_spatial_doa=True, open_fit_ear=False),
+        "single_mic_wearable_sing": select_frontend_omni_stack(latency_budget_ms=50.0, n_mics=1, needs_spatial_doa=True, open_fit_ear=False),
+        "phone_full_duplex_agent": select_frontend_omni_stack(latency_budget_ms=40.0, n_mics=1, needs_spatial_doa=False, open_fit_ear=False),
+        "million_hr_corpus_cleaner": select_frontend_omni_stack(latency_budget_ms=1000.0, n_mics=1, needs_spatial_doa=False, open_fit_ear=False, offline_corpus_scale=True),
     }
-
-
-def _run_e15_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-09: Parallel iterative unmasking (S=1,2,4,8,16) & confidence vs. entropy vs. random."""
-    seq_len_9, vocab_9, mask_9 = 64, 12, 12
-    tgt_9 = (np.round(4.0 + 3.5 * np.sin(np.linspace(0.0, 3.0 * math.pi, seq_len_9))).astype(np.int64)) % vocab_9
-    acc_by_steps: dict[int, float] = {}
-    for st in (1, 2, 4, 8, 16):
-        accs = [
-            discrete_diffusion_iterative_unmask(
-                tgt_9, vocab_9, mask_9, n_steps=st, schedule="cosine", strategy="confidence", seed=1509 + k
-            )["token_accuracy"]
-            for k in range(12)
-        ]
-        acc_by_steps[st] = round(float(np.mean(accs)), 4)
-    ent_8 = float(np.mean([
-        discrete_diffusion_iterative_unmask(
-            tgt_9, vocab_9, mask_9, n_steps=8, schedule="cosine", strategy="entropy", seed=1509 + k
-        )["token_accuracy"]
-        for k in range(12)
-    ]))
-    rnd_8 = float(np.mean([
-        discrete_diffusion_iterative_unmask(
-            tgt_9, vocab_9, mask_9, n_steps=8, schedule="cosine", strategy="random", seed=1509 + k
-        )["token_accuracy"]
-        for k in range(12)
-    ]))
-
     if trace:
-        print(format_trace_step(1, "Confidence unmasking S=1..16", acc_by_steps))
-        print(format_trace_step(2, "S=8 strategy comparison", f"confidence={acc_by_steps[8]:.4f} > entropy={ent_8:.4f} > random={rnd_8:.4f}"))
+        for idx, (k, v) in enumerate(scenarios.items(), start=1):
+            print(format_trace_step(idx, k, f"{v['stack_id']} (algo_lat={v['algo_latency_ms']} ms, feasible={v['feasible']})"))
 
     return {
-        "confidence_acc_by_steps": acc_by_steps,
-        "entropy_8step_acc": round(ent_8, 4),
-        "random_8step_acc": round(rnd_8, 4),
-    }
-
-
-def _run_e15_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-10: Omni-Diffusion position penalty (gamma_p=0.5) & LLaDA-TTS zero-shot word editing."""
-    seq_len_10 = 140
-    tgt_10 = (np.arange(seq_len_10) // 4) % 12
-    no_pen = discrete_diffusion_iterative_unmask(
-        tgt_10, 12, 12, n_steps=10, schedule="linear", strategy="entropy",
-        position_penalty_gamma=0.0, tail_start=100, seed=1510,
-    )
-    with_pen = discrete_diffusion_iterative_unmask(
-        tgt_10, 12, 12, n_steps=10, schedule="linear", strategy="entropy",
-        position_penalty_gamma=0.5, tail_start=100, seed=1510,
-    )
-    tail_step_no_pen = float(np.mean(no_pen["unmask_order"][100:]))
-    tail_step_with_pen = float(np.mean(with_pen["unmask_order"][100:]))
-
-    edit_m = llada_tts_edit_span_mask(seq_len=100, word_start=40, word_end=52, mode="substitution", margin_sub=5)
-    tgt_edit = (np.arange(100) // 3) % 12
-    edit_res = discrete_diffusion_iterative_unmask(
-        tgt_edit, 12, 12, n_steps=8, schedule="cosine", strategy="confidence", edit_mask=edit_m, seed=15101
-    )
-
-    if trace:
-        print(format_trace_step(1, "Omni-Diffusion tail unmask step", f"gamma=0 -> {tail_step_no_pen:.3f} vs gamma=0.5 -> {tail_step_with_pen:.3f}"))
-        print(format_trace_step(2, "LLaDA-TTS edit span [40,52) C=5", f"span={int(np.sum(edit_m))} tok, outside_changes={edit_res['outside_changes']}, infill_acc={edit_res['token_accuracy']:.4f}"))
-
-    return {
-        "tail_unmask_step_no_penalty": round(tail_step_no_pen, 3),
-        "tail_unmask_step_gamma0p5": round(tail_step_with_pen, 3),
-        "edit_span_tokens_with_c5": int(np.sum(edit_m)),
-        "edit_outside_changes": int(edit_res["outside_changes"]),
-        "edit_infill_accuracy": round(float(edit_res["token_accuracy"]), 4),
-    }
-
-
-def _run_e15_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-11: Block Diffusion streaming KV cache & TTFA vs. full-sequence diffusion & AR."""
-    bd = block_diffusion_streaming_metrics(
-        seq_len=128, block_size=16, steps_per_block=4, full_diff_steps=32, frame_rate_hz=12.5, prompt_len=32
-    )
-    bd_as_ar = block_diffusion_streaming_metrics(
-        seq_len=64, block_size=1, steps_per_block=1, full_diff_steps=16, frame_rate_hz=12.5, prompt_len=16
-    )
-    bd_as_full = block_diffusion_streaming_metrics(
-        seq_len=64, block_size=64, steps_per_block=16, full_diff_steps=16, frame_rate_hz=12.5, prompt_len=0
-    )
-    b1_err = abs(float(bd_as_ar["block_diff_total_ms"]) - float(bd_as_ar["ar_total_ms"]))
-    bl_err = abs(float(bd_as_full["block_diff_ttfa_ms"]) - float(bd_as_full["full_diff_ttfa_ms"]))
-
-    if trace:
-        print(format_trace_step(1, "TTFA comparison (L=128, B=16)", f"Full={bd['full_diff_ttfa_ms']:.2f} ms vs Block={bd['block_diff_ttfa_ms']:.2f} ms ({bd['ttfa_speedup_block_vs_full']:.2f}x faster) vs AR={bd['ar_ttfa_ms']:.2f} ms"))
-        print(format_trace_step(2, "Attention FLOPs reduction", f"{bd['attn_flops_reduction_block_vs_full']:.2f}x vs full diffusion"))
-        print(format_trace_step(3, "Dual-limit exact reductions", f"(B=1,S=1->AR) err={b1_err:.1e}, (B=L,S=S_full->Full) err={bl_err:.1e}"))
-
-    return {
-        "full_diff_ttfa_ms": round(float(bd["full_diff_ttfa_ms"]), 2),
-        "block_diff_ttfa_ms": round(float(bd["block_diff_ttfa_ms"]), 2),
-        "ar_ttfa_ms": round(float(bd["ar_ttfa_ms"]), 2),
-        "ttfa_speedup_block_vs_full": round(float(bd["ttfa_speedup_block_vs_full"]), 2),
-        "attn_flops_reduction_block_vs_full": round(float(bd["attn_flops_reduction_block_vs_full"]), 2),
-        "b1_matches_ar_total_err": b1_err,
-        "bl_matches_full_ttfa_err": bl_err,
-    }
-
-
-def _run_e15_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-12: VRPO DPO-ELBO loss & exact analytical gradient check via central finite differences."""
-    rng12 = np.random.default_rng(1512)
-    n_mc_12, len_12, vocab_12 = 4, 6, 5
-    tw = rng12.standard_normal((n_mc_12, len_12, vocab_12)) * 0.6
-    tl = rng12.standard_normal((n_mc_12, len_12, vocab_12)) * 0.6
-    rw = rng12.standard_normal((n_mc_12, len_12, vocab_12)) * 0.6
-    rl = rng12.standard_normal((n_mc_12, len_12, vocab_12)) * 0.6
-    yw = rng12.integers(0, vocab_12, size=len_12)
-    yl = rng12.integers(0, vocab_12, size=len_12)
-    taus_12 = np.array([0.2, 0.4, 0.6, 0.8], dtype=np.float64)
-    mw_12 = rng12.random((n_mc_12, len_12)) < taus_12[:, None]
-    ml_12 = rng12.random((n_mc_12, len_12)) < taus_12[:, None]
-    mw_12[:, 0] = True
-    ml_12[:, 1] = True
-
-    vrpo_res = vrpo_elbo_dpo_loss_and_grad(tw, tl, rw, rl, yw, yl, taus_12, mw_12, ml_12, beta=0.15)
-    eps_fd = 1e-6
-    max_fd_err = 0.0
-    for idx_tuple in [(0, 0, 2), (2, 3, 1), (3, 0, 4)]:
-        tw_p, tw_m = tw.copy(), tw.copy()
-        tw_p[idx_tuple] += eps_fd
-        tw_m[idx_tuple] -= eps_fd
-        fd_w = (
-            vrpo_elbo_dpo_loss_and_grad(tw_p, tl, rw, rl, yw, yl, taus_12, mw_12, ml_12, beta=0.15)["loss"]
-            - vrpo_elbo_dpo_loss_and_grad(tw_m, tl, rw, rl, yw, yl, taus_12, mw_12, ml_12, beta=0.15)["loss"]
-        ) / (2.0 * eps_fd)
-        max_fd_err = max(max_fd_err, abs(float(vrpo_res["grad_theta_w"][idx_tuple]) - fd_w))
-    for idx_tuple in [(1, 1, 0), (3, 1, 3)]:
-        tl_p, tl_m = tl.copy(), tl.copy()
-        tl_p[idx_tuple] += eps_fd
-        tl_m[idx_tuple] -= eps_fd
-        fd_l = (
-            vrpo_elbo_dpo_loss_and_grad(tw, tl_p, rw, rl, yw, yl, taus_12, mw_12, ml_12, beta=0.15)["loss"]
-            - vrpo_elbo_dpo_loss_and_grad(tw, tl_m, rw, rl, yw, yl, taus_12, mw_12, ml_12, beta=0.15)["loss"]
-        ) / (2.0 * eps_fd)
-        max_fd_err = max(max_fd_err, abs(float(vrpo_res["grad_theta_l"][idx_tuple]) - fd_l))
-
-    if trace:
-        print(format_trace_step(1, "DPO-ELBO loss & margin", f"loss={vrpo_res['loss']:.6f}, margin={vrpo_res['elbo_margin']:.6f}"))
-        print(format_trace_step(2, "Central finite-diff gradient error", f"max_err={max_fd_err:.2e} (< 1e-8 PASS)"))
-
-    return {
-        "dpo_elbo_loss": round(float(vrpo_res["loss"]), 6),
-        "elbo_margin": round(float(vrpo_res["elbo_margin"]), 6),
-        "max_grad_fd_err": max_fd_err,
-    }
-
-
-def _run_e15_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-13: VRPO variance & Jensen-bias reduction under fixed budget N=8."""
-    vrpo_var = vrpo_variance_reduction_audit(seq_len=16, vocab_size=8, budget_n=8, beta=0.25, n_trials=240, seed=1513)
-    if trace:
-        print(format_trace_step(1, "Naive 1x8 allocation", f"var={vrpo_var['var_naive_1x8']:.4f}, Jensen_bias={vrpo_var['jensen_bias_naive']:.5f}"))
-        print(format_trace_step(2, "Optimal 8x1 allocation", f"var={vrpo_var['var_optimal_8x1']:.4f}"))
-        print(format_trace_step(3, "VRPO Antithetic 8x1", f"var={vrpo_var['var_vrpo_antithetic']:.4f} ({vrpo_var['var_reduction_anti_vs_naive']:.2f}x cut), rho={vrpo_var['antithetic_pair_corr']:.4f}, Jensen_bias={vrpo_var['jensen_bias_anti']:.5f}"))
-
-    return {
-        "var_naive_1x8": round(vrpo_var["var_naive_1x8"], 4),
-        "var_optimal_8x1": round(vrpo_var["var_optimal_8x1"], 4),
-        "var_vrpo_antithetic": round(vrpo_var["var_vrpo_antithetic"], 4),
-        "var_reduction_anti_vs_naive": round(vrpo_var["var_reduction_anti_vs_naive"], 2),
-        "antithetic_pair_corr": round(vrpo_var["antithetic_pair_corr"], 4),
-        "jensen_bias_naive": round(vrpo_var["jensen_bias_naive"], 5),
-        "jensen_bias_anti": round(vrpo_var["jensen_bias_anti"], 5),
-    }
-
-
-def _run_e15_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E15-14: Continuous-time absorbing-mask ELBO exact tightness on correlated 2-token joint."""
-    p_joint = np.array(
-        [
-            [0.34, 0.04, 0.01, 0.01],
-            [0.03, 0.22, 0.04, 0.01],
-            [0.01, 0.03, 0.14, 0.02],
-            [0.01, 0.01, 0.02, 0.06],
-        ],
-        dtype=np.float64,
-    )
-    elbo_lin = exact_vs_elbo_toy_mdm(p_joint, schedule="linear")
-    elbo_cos = exact_vs_elbo_toy_mdm(p_joint, schedule="cosine")
-    mi_err = abs(elbo_lin["factorized_excess_over_h_joint"] - elbo_lin["expected_excess_mi"])
-
-    if trace:
-        print(format_trace_step(1, "Correlated 4x4 joint H & MI", f"H(X1,X2)={elbo_lin['exact_nll_h_joint']:.6f} nats, I(X1;X2)={elbo_lin['mutual_info_nats']:.6f} nats"))
-        print(format_trace_step(2, "Bayes-optimal ELBO gap (400-pt GL)", f"linear={elbo_lin['bayes_elbo_gap']:.2e}, cosine={elbo_cos['bayes_elbo_gap']:.2e} (schedule-invariant 0!)"))
-        print(format_trace_step(3, "Factorized excess vs exact MI", f"ELBO_fact={elbo_lin['elbo_factorized']:.6f}, |excess - MI|={mi_err:.2e}"))
-
-    return {
-        "exact_nll_h_joint_nats": round(elbo_lin["exact_nll_h_joint"], 6),
-        "mutual_info_nats": round(elbo_lin["mutual_info_nats"], 6),
-        "linear_bayes_elbo_gap": elbo_lin["bayes_elbo_gap"],
-        "cosine_bayes_elbo_gap": elbo_cos["bayes_elbo_gap"],
-        "factorized_elbo_nats": round(elbo_lin["elbo_factorized"], 6),
-        "factorized_excess_vs_mi_err": mi_err,
+        k: {"stack_id": v["stack_id"], "algo_latency_ms": v["algo_latency_ms"], "feasible": v["feasible"]}
+        for k, v in scenarios.items()
     }
 
 
@@ -498,184 +465,184 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E15-01",
         "tier": 1,
-        "title_zh": "离散多码本开销与连续高斯潜容量账本对比",
-        "title_en": "Discrete Multi-Codebook Overhead Versus Continuous Gaussian Latent Capacity",
-        "equations": ("Eq. 15-1",),
+        "title_zh": "姊妹书桥接 —— 4 麦 ULA 延迟求和与无失真 MVDR 对比",
+        "title_en": "Sister-Book Bridge — 4-Mic ULA Delay-and-Sum Versus Distortionless MVDR",
+        "equations": ("Eq. 15-1", "Eq. 15-2"),
         "epistemic": "exact",
         "section": "§15.1.1",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "对比 12.5 Hz 8 码本离散流（560 ms 延迟模式）与单帧 32 维连续潜流的比特容量比。",
-        "try_it_en": "Compare 12.5 Hz 8-codebook Mimi (560 ms delay lag) vs 32-d continuous latent channel capacity.",
-        "fn": _run_e15_01,
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "对比 DSB 与 MVDR 在 +45 度干扰方向上的零陷深度及总 SINR 增益差。",
+        "try_it_en": "Compare DSB vs MVDR interferer null depth at +45 deg and total output SINR gain.",
+        "fn": _run_e14_01,
     },
     {
         "id": "E15-02",
         "tier": 2,
-        "title_zh": "对角高斯 NLL 退化、KL 先验中心与 MELLE 频谱通量防停滞",
-        "title_en": "Diagonal Gaussian NLL Reduction, KL Prior Centre and MELLE Spectrogram Flux",
-        "equations": ("Eq. 15-2", "Eq. 15-3", "Eq. 15-4"),
-        "epistemic": "exact",
+        "title_zh": "先阵列后编码与独立编解码相位破坏的级联次序",
+        "title_en": "Array-Before-Codec Versus Independent Codec Phase Destruction",
+        "equations": ("Eq. 15-3",),
+        "epistemic": "mechanistic_toy",
         "section": "§15.1.2",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "观察帧复制停滞解 L_flux == 0 如何被动态演进轨迹的负通量项严格击败。",
-        "try_it_en": "Observe stagnant frame copying (L_flux == 0) strictly beaten by dynamic Mel evolution.",
-        "fn": _run_e15_02,
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "观察 +/-60 度独立通道相位抖动如何摧毁 MVDR 深零陷并令 SINR 暴跌超 18 dB。",
+        "try_it_en": "Watch +/-60 deg independent codec phase jitter destroy the MVDR null and drop SINR >18 dB.",
+        "fn": _run_e14_02,
     },
     {
         "id": "E15-03",
-        "tier": 3,
-        "title_zh": "连续自回归暴露偏差漂移与 sigma-VAE 李雅普诺夫稳态",
-        "title_en": "Open-Loop Exposure-Bias Drift Versus sigma-VAE Stability and Posterior Collapse",
-        "equations": ("Eq. 15-5", "Eq. 15-26", "Eq. 15-27"),
-        "epistemic": "mechanistic_toy",
+        "tier": 2,
+        "title_zh": "Iwamoto OPD 正交投影分解与 AB-SDR 伪影惩罚",
+        "title_en": "Iwamoto OPD Orthogonal Decomposition and AB-SDR Artifact Penalty",
+        "equations": ("Eq. 15-4", "Eq. 15-5", "Eq. 15-6"),
+        "epistemic": "exact",
         "section": "§15.2.1",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "对比 sigma=0（指数失稳）、0.35（稳定稳态）与 2.0（信道容量塌陷）三段区间。",
-        "try_it_en": "Contrast sigma=0 (blowup), 0.35 (Lyapunov stable), and 2.0 (posterior capacity collapse).",
-        "fn": _run_e15_03,
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "核对非线性 SE 的标准 SDR 飙升而惩罚伪影的 AB-SDR 反低于原始带噪输入。",
+        "try_it_en": "Verify nonlinear SE boosts standard SDR yet falls below raw noisy input under AB-SDR.",
+        "fn": _run_e14_03,
     },
     {
         "id": "E15-04",
-        "tier": 1,
-        "title_zh": "VibeVoice 精确步幅链与 64k 上下文 90 分钟续航核算",
-        "title_en": "Microsoft VibeVoice Exact Stride Chain and 64k Context Horizon",
-        "equations": ("Eq. 15-6",),
-        "epistemic": "exact",
-        "section": "§15.2.1",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "对比同一 64k 上下文在 7.5 Hz VibeVoice（116.5 分钟）与 50 Hz 8-RVQ（2.18 分钟）的 53× 差距。",
-        "try_it_en": "Compare 64k audio horizon: 116.5 min at 7.5 Hz VibeVoice vs 2.18 min for flat 50 Hz 8-RVQ.",
-        "fn": _run_e15_04,
+        "tier": 3,
+        "title_zh": "观测回混（OA）的单调信伪比规律与 U 型 WER 谷底",
+        "title_en": "Observation Adding Monotonic SAR Scaling and U-Shaped WER Curve",
+        "equations": ("Eq. 15-7", "Eq. 15-8", "Eq. 15-9", "Eq. 15-10"),
+        "epistemic": "mechanistic_toy",
+        "section": "§15.2.2",
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "跟踪 alpha 从 1.0 降至 0.6 时 SAR 严格单调上升且 WER 穿过 U 型最优点。",
+        "try_it_en": "Track alpha from 1.0 down to 0.6 as SAR rises strictly monotonically through the U-shaped WER minimum.",
+        "fn": _run_e14_04,
     },
     {
         "id": "E15-05",
         "tier": 3,
-        "title_zh": "CALM / LSD 单步流映射与多步 CFM 数值积分精度对比",
-        "title_en": "Kyutai CALM / LSD One-Step Flow Map Versus Multi-Step CFM ODE Solvers",
-        "equations": ("Eq. 15-8", "Eq. 15-10"),
-        "epistemic": "exact",
-        "section": "§15.2.2",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "在弯曲螺线流场上验证 LSD 单步误差与半群一致性均达 1e-15，而 16 步 Euler 仍有显著漂移。",
-        "try_it_en": "Verify LSD 1-step & semigroup errors <1e-14 on curved spiral flow while 16-step Euler still drifts.",
-        "fn": _run_e15_05,
+        "title_zh": "生成式增强低信噪比音素幻觉悬崖对比",
+        "title_en": "Generative SE Low-SNR Phonetic Hallucination Cliff",
+        "equations": ("§15.3.2",),
+        "epistemic": "mechanistic_toy",
+        "section": "§15.3.2",
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "对比 -5 dB 与 -10 dB 下硬离散 SELM 与连续特征混合模型的音素幻觉率落差。",
+        "try_it_en": "Contrast hard-discrete SELM vs continuous-feature hybrid hallucination rates at -5/-10 dB SNR.",
+        "fn": _run_e14_05,
     },
     {
         "id": "E15-06",
-        "tier": 2,
-        "title_zh": "Pocket-TTS 高斯温度先验、潜空间 CFG 与 CPU 实时率核算",
-        "title_en": "Pocket-TTS Gaussian Temperature Prior, Latent CFG, and CPU Real-Time Budget",
-        "equations": ("Eq. 15-11",),
-        "epistemic": "mechanistic_toy",
-        "section": "§15.2.2",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "比较单步 LSD 头（6.15× 实时）与 16 步 CFG CFM 头（32 NFE）的 5.77× 延迟差距。",
-        "try_it_en": "Compare 1-step LSD head (6.15x RT) vs 16-step CFG CFM head (32 NFE, 5.77x slower).",
-        "fn": _run_e15_06,
+        "tier": 1,
+        "title_zh": "Miipher-2 百万小时语料清洗预算与 URGENT 指标裂谷",
+        "title_en": "Miipher-2 Million-Hour Corpus Budget and the URGENT Metric–Perception Rift",
+        "equations": ("§15.3.3",),
+        "epistemic": "stylized_model",
+        "section": "§15.3.3",
+        "kernel": "ch15/core/beamforming_oa.py",
+        "try_it_zh": "核算 64 卡清洗 100 万小时语料时 Miipher-2 对比自回归 SELM 的 19.2× 工期优势。",
+        "try_it_en": "Check Miipher-2's 19.2x wall-clock speedup over AR-SELM on 1M hours across 64 accelerators.",
+        "fn": _run_e14_06,
     },
     {
         "id": "E15-07",
-        "tier": 1,
-        "title_zh": "VoxCPM2 非对称 16→48 kHz AudioVAE V2 与半离散 FSQ 容量",
-        "title_en": "OpenBMB VoxCPM2 Asymmetric 16->48 kHz AudioVAE V2 and 512-d 9-Level FSQ",
-        "equations": ("Eq. 15-12",),
+        "tier": 2,
+        "title_zh": "AmbiX（ACN/SN3D）一阶全景声有功声强 3D 定位与扩散度",
+        "title_en": "AmbiX (ACN/SN3D) FOA Active-Intensity 3D DOA and Diffuseness",
+        "equations": ("Eq. 15-12", "Eq. 15-13", "Eq. 15-14", "Eq. 15-15"),
         "epistemic": "exact",
-        "section": "§15.2.3",
-        "kernel": "ch15/core/continuous_ar_vae.py",
-        "try_it_zh": "验证 R_enc=640 与 R_dec=1920 实现 3× 采样率扩展（+16 kHz 奈奎斯特带宽）及 6.25 Hz 块率。",
-        "try_it_en": "Verify R_enc=640 -> R_dec=1920 achieves 3x bandwidth extension (+16 kHz Nyquist) at 6.25 Hz.",
-        "fn": _run_e15_07,
+        "section": "§15.4.2",
+        "kernel": "ch15/core/foa_ambix_so3.py",
+        "try_it_zh": "对比自由场单声源（误差 0.0 度、psi=0）与 24 源球面各向同性扩散场（psi>0.9）。",
+        "try_it_en": "Contrast free-field zero-error DOA (psi=0) against the 24-source isotropic diffuse field (psi>0.9).",
+        "fn": _run_e14_07,
     },
     {
         "id": "E15-08",
-        "tier": 2,
-        "title_zh": "吸收态离散扩散线性与余弦调度及经验掩码率核验",
-        "title_en": "Absorbing Discrete-Diffusion Schedules and Empirical Corruption Rates",
-        "equations": ("Eq. 15-13", "Eq. 15-14"),
-        "epistemic": "exact",
-        "section": "§15.3.1",
-        "kernel": "ch15/core/absorbing_mdlm_block.py",
-        "try_it_zh": "对比线性权重 w(0.25)=4.0 与余弦权重 7.89，理解余弦调度如何加密低噪声收尾精修。",
-        "try_it_en": "Compare linear w(0.25)=4.0 vs cosine w(0.25)=7.89 concentrating refinement at low noise.",
-        "fn": _run_e15_08,
+        "tier": 3,
+        "title_zh": "单声道混缩空间坍缩与独立通道编码伪扩散度公式",
+        "title_en": "Mono-Downmix Spatial Collapse and Independent-Codec Artificial Diffuseness",
+        "equations": ("Eq. 15-16", "Eq. 15-17", "Eq. 15-18"),
+        "epistemic": "mechanistic_toy",
+        "section": "§15.4.3",
+        "kernel": "ch15/core/foa_ambix_so3.py",
+        "try_it_zh": "验证 +/-90 度独立通道相位抖动下的实测伪扩散度精准贴合理论公式 1 - (2/pi)^2 = 0.5947。",
+        "try_it_en": "Verify +/-90 deg independent phase jitter matches exact theory 1 - (2/pi)^2 = 0.5947.",
+        "fn": _run_e14_08,
     },
     {
         "id": "E15-09",
-        "tier": 3,
-        "title_zh": "并行迭代解蔽步数曲线与置信度、负熵及随机策略对比",
-        "title_en": "Parallel Iterative Unmasking Step Curve and Scoring Strategies",
-        "equations": ("Eq. 15-15",),
-        "epistemic": "mechanistic_toy",
-        "section": "§15.3.2",
-        "kernel": "ch15/core/absorbing_mdlm_block.py",
-        "try_it_zh": "跟踪 S=1→2→4→8 步置信度解蔽精度跃升，并在 S=8 对比置信度 > 负熵 > 随机排序。",
-        "try_it_en": "Track confidence unmasking accuracy across S=1..16 and compare confidence > entropy > random at S=8.",
-        "fn": _run_e15_09,
+        "tier": 2,
+        "title_zh": "双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位",
+        "title_en": "Binaural Cone of Confusion Versus Single-Frame FOA Localization",
+        "equations": ("Eq. 15-11",),
+        "epistemic": "exact",
+        "section": "§15.4.1",
+        "kernel": "ch15/core/foa_ambix_so3.py",
+        "try_it_zh": "核对 +45 度与 +135 度的 Woodworth ITD 严格相等，而 4 通道 FOA 瞬间分辨前后。",
+        "try_it_en": "Verify +45 and +135 deg share identical Woodworth ITD while 4-ch FOA resolves front vs back.",
+        "fn": _run_e14_09,
     },
     {
         "id": "E15-10",
         "tier": 3,
-        "title_zh": "Omni-Diffusion 尾段位置惩罚与 LLaDA-TTS 零样本词级编辑",
-        "title_en": "Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Word Editing",
-        "equations": ("Eq. 15-17",),
+        "title_zh": "SING 单麦物理微结构定位与窄带/电话带宽失效边界",
+        "title_en": "SING Monaural Physical Microstructure and Narrowband Failure Boundary",
+        "equations": ("Eq. 15-19",),
         "epistemic": "mechanistic_toy",
-        "section": "§15.3.3",
-        "kernel": "ch15/core/absorbing_mdlm_block.py",
-        "try_it_zh": "核对 gamma_p=0.5 将尾段平均解蔽步延后，同时验证 LLaDA-TTS 窗口外零改动（outside_changes=0）。",
-        "try_it_en": "Check gamma_p=0.5 delays tail unmasking while LLaDA-TTS edit keeps outside_changes == 0.",
-        "fn": _run_e15_10,
+        "section": "§15.5.3",
+        "kernel": "ch15/core/hearing_aid_comb.py",
+        "try_it_zh": "观察宽带 16 kHz 单麦识别率 >95%，一旦退化为 1 kHz 窄带纯音则立即跌落至随机猜测。",
+        "try_it_en": "Observe broadband 16 kHz accuracy >95% collapse to random chance on a 1 kHz narrowband tone.",
+        "fn": _run_e14_10,
     },
     {
         "id": "E15-11",
-        "tier": 4,
-        "title_zh": "块扩散流式 KV 缓存加速与双极限退化自检",
-        "title_en": "Block Diffusion Streaming KV Cache, TTFA Speedup, and Dual-Limit Checks",
-        "equations": ("Eq. 15-16",),
+        "tier": 2,
+        "title_zh": "SO(3) Wigner-D 球谐旋转等变与能量不变性检验",
+        "title_en": "SO(3) Wigner-D Spherical-Harmonic Rotation Equivariance",
+        "equations": ("Eq. 15-20", "Eq. 15-21", "Eq. 15-22", "Eq. 15-23", "Eq. 15-24"),
         "epistemic": "exact",
-        "section": "§15.3.2",
-        "kernel": "ch15/core/absorbing_mdlm_block.py",
-        "try_it_zh": "核对块大小 B=16 相对全序列扩散获得 >20× 首包加速，且 B=1 / B=L 分别精确退化为 AR 与全扩散。",
-        "try_it_en": "Verify B=16 gives >20x TTFA speedup over full diffusion and exact B=1->AR / B=L->Full reductions.",
-        "fn": _run_e15_11,
+        "section": "§15.6.1",
+        "kernel": "ch15/core/foa_ambix_so3.py",
+        "try_it_zh": "检验三维欧拉复合旋转下群同态、声强等变与总能量/扩散度不变误差全部 < 1e-14。",
+        "try_it_en": "Confirm homomorphism, active-intensity equivariance, and energy/diffuseness invariance < 1e-14.",
+        "fn": _run_e14_11,
     },
     {
         "id": "E15-12",
-        "tier": 3,
-        "title_zh": "VRPO 离散扩散 DPO-ELBO 损失与解析梯度有限差分检验",
-        "title_en": "VRPO Discrete-Diffusion DPO-ELBO Loss and Analytical Gradient Verification",
-        "equations": ("Eq. 15-19", "Eq. 15-20", "Eq. 15-21"),
+        "tier": 2,
+        "title_zh": "开放式助听器 5 ms 声学梳状滤波墙定量扫描",
+        "title_en": "Open-Fit Hearing-Aid <5 ms Acoustic Comb-Filtering Wall",
+        "equations": ("Eq. 15-25", "Eq. 15-26", "Eq. 15-27"),
         "epistemic": "exact",
-        "section": "§15.4.1",
-        "kernel": "ch15/core/vrpo_antithetic.py",
-        "try_it_zh": "检验偏好对 (y_w, y_l) 解析梯度与中心有限差分在任意调度下的误差 < 1e-8。",
-        "try_it_en": "Verify analytical VRPO gradients for both preferred and dispreferred logits match finite diffs < 1e-8.",
-        "fn": _run_e15_12,
+        "section": "§15.6.2",
+        "kernel": "ch15/core/hearing_aid_comb.py",
+        "try_it_zh": "对比 2 ms（仅 7 个陷波）与 12 ms（44 个密集陷波）及 80 ms 神经编解码（296 个陷波）。",
+        "try_it_en": "Compare 2 ms (7 notches) vs 12 ms (44 notches) vs 80 ms neural codec (296 notches).",
+        "fn": _run_e14_12,
     },
     {
         "id": "E15-13",
         "tier": 3,
-        "title_zh": "VRPO 固定预算方差缩减与非线性琴生偏差实证",
-        "title_en": "VRPO Fixed-Budget Variance Reduction and Nonlinear Jensen-Bias Audit",
-        "equations": ("Eq. 15-18", "Eq. 15-22", "Eq. 15-23"),
+        "title_zh": "Semantic Hearing 共享双耳实数掩码对比独立分耳掩码",
+        "title_en": "Semantic Hearing Shared Real Mask Versus Independent Per-Ear Masks",
+        "equations": ("Eq. 15-28", "Eq. 15-29"),
         "epistemic": "mechanistic_toy",
-        "section": "§15.4.1",
-        "kernel": "ch15/core/vrpo_antithetic.py",
-        "try_it_zh": "在固定 8 次前向预算下对比 1x8、8x1 与对偶采样（负相关 rho < -0.45）的方差与琴生偏差缩减。",
-        "try_it_en": "Under fixed N=8 budget, compare 1x8 vs 8x1 vs antithetic pairing variance and Jensen-bias drops.",
-        "fn": _run_e15_13,
+        "section": "§15.6.3",
+        "kernel": "ch15/core/hearing_aid_comb.py",
+        "try_it_zh": "验证共享双耳实数掩码在降噪提 SINR 的同时保持 0.0 dB 时频 ILD 畸变。",
+        "try_it_en": "Verify a shared real binaural mask preserves 0.0 dB per-TF-bin ILD distortion while boosting SINR.",
+        "fn": _run_e14_13,
     },
     {
         "id": "E15-14",
-        "tier": 2,
-        "title_zh": "连续时间吸收态 ELBO 双 token 精确零间隙与互信息定理",
-        "title_en": "Continuous-Time Absorbing-Mask ELBO Two-Token Zero-Gap Theorem",
-        "equations": ("Eq. 15-24", "Eq. 15-25"),
+        "tier": 4,
+        "title_zh": "五大真实声学场景的前端—全模态硬约束架构选型",
+        "title_en": "Hard-Constraint Front-End-to-Omni Routing Across Five Real Scenarios",
+        "equations": ("§15.7",),
         "epistemic": "exact",
-        "section": "§15.4.2",
-        "kernel": "ch15/core/absorbing_mdlm_block.py",
-        "try_it_zh": "验证线性与余弦调度下的贝叶斯最优连续时间 ELBO 均以 <1e-12 误差精确还原联合熵 H(X1,X2)。",
-        "try_it_en": "Verify both linear and cosine Bayes-optimal ELBOs match exact joint entropy H(X1,X2) within 1e-12.",
-        "fn": _run_e15_14,
+        "section": "§15.7",
+        "kernel": "ch15/core/hearing_aid_comb.py",
+        "try_it_zh": "试将助听器预算调低至 1.0 ms 或将远场会议麦数降至 1，观察路由与可行性闸门切换。",
+        "try_it_en": "Lower the hearing-aid latency budget to 1.0 ms or drop mic count to 1 to see stack routing adapt.",
+        "fn": _run_e14_14,
     },
 )
 
@@ -685,20 +652,20 @@ def _build_cli() -> Any:
     specs = tuple(ExerciseSpec(**entry) for entry in _EXERCISE_DEFS)
     return ChapterCLI(
         chapter_id="ch15",
-        title_zh="第 15 章 · 连续潜变量音频大模型与离散扩散语言模型",
-        title_en="Chapter 15: Continuous Latent Audio LMs & Absorbing-Mask Discrete Diffusion",
+        title_zh="第 15 章 · 空间音频、麦克风阵列桥接与生成式语音增强",
+        title_en="Chapter 15: Spatial Audio, Array Front-End Bridge & Generative Speech Enhancement",
         specs=specs,
     )
 
 
 def run_all_experiments() -> dict[str, dict[str, Any]]:
-    """Run E15-01..E15-14 deterministically on CPU and return verified summaries."""
+    """Run E15-01..E15-14 deterministically on CPU (<= 0.5 s) and return verified summaries."""
     return {entry["id"]: entry["fn"](trace=False, lang="zh") for entry in _EXERCISE_DEFS}
 
 
 def _fallback_main(argv: Sequence[str] | None = None) -> int:
     """Pure stdlib argparse fallback CLI (zero dependency on ch00.cli_runner)."""
-    parser = argparse.ArgumentParser(prog="ch15", description="Chapter 15 zero-GPU experiments (E15-01..E15-14)")
+    parser = argparse.ArgumentParser(prog="ch14", description="Chapter 15 zero-GPU experiments (E15-01..E15-14)")
     parser.add_argument("--list", action="store_true", help="List E15-01..E15-14 without executing.")
     parser.add_argument("-e", "--exercise", action="append", help="Exercise ID(s), comma-separated or repeatable.")
     parser.add_argument("--tier", action="append", help="Filter by tier 1..4.")
@@ -736,7 +703,7 @@ def _fallback_main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(results, indent=2, ensure_ascii=False))
         else:
             for eid, summary in results.items():
-                print(f"[{eid}] {summary}")
+                print(f"[{eid}] {json.dumps(summary, ensure_ascii=False)}")
     return 0
 
 

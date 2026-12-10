@@ -115,7 +115,7 @@ Out-of-bounds indices map to `<BOS>` / `<PAD>` embeddings. Degenerate check: $\D
 
 #### 3. RQ-Transformer (Temporal–Depth Hierarchy) and Acoustic Delay $\Delta_{\mathrm{ac}}$
 
-Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. **Moshi** (`arXiv:2410.00037`; duplex state machines in Chapter 9) splits temporal and intra-frame depth modeling across an **RQ-Transformer** paired with time-aligned **Inner Monologue** text tokens $W_t$:
+Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. **Moshi** (`arXiv:2410.00037`; duplex state machines in Chapter 11) splits temporal and intra-frame depth modeling across an **RQ-Transformer** paired with time-aligned **Inner Monologue** text tokens $W_t$:
 
 1. **Temporal Transformer (once per frame)**: Sums all $17$ previous-frame embeddings (1 text + 8 system + 8 user codes) into a 7B trunk:
    $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$
@@ -329,7 +329,7 @@ Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.0432
 | **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | Dual-resolution speech eases rate gap; brain–mouth split scales $>1\ \mathrm{h}$ |
 | **Compact on-device duplex** | **MiniCPM-o 4.5** (`2604.27393`, 9B) | SigLIP 2 + Qwen3-8B + CosyVoice2 head for edge full-duplex |
 
-Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 9).
+Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).
 
 <a name="sec-4-3-2"></a>
 
@@ -480,7 +480,7 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 | **AV Front-Ends** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | Native multi-ch spatial AV |
 | **Backbone & Clock** | Full GQA · 40ms `[16,24,24]` | MoE · **80ms interl. `[24,20,20]`** | **3:1 DeltaNet + GQA** | Sparse MoE (native **1M**) |
 | **Bridge & Vocoder** | Hidden+text $\to$ DiT+BigVGAN | **Text+MM only** $\to$ **Code2Wav** | Single-stream **ARIA** | Low-latency + agentic plan |
-| **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 11) | GSPO-family RL | Multimodal agentic RL |
+| **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 10) | GSPO-family RL | Multimodal agentic RL |
 
 <a name="sec-4-4-3"></a>
 
@@ -587,13 +587,13 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 2. **Read panel (b)'s axes and lower-right sweet spot**: **x-axis is BF16 static weight VRAM (proportional to total params)**; **y-axis is active params per decode step (governing latency)**! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into **`↘ Lower-right (high capacity + low decode latency)`**.
 3. **Remember full-bundle VRAM**: Panel (b) estimates `Qwen3-Omni-30B` from Thinker's `30.5B` (~`57 GiB`), yet serving the full `~35.3B` Instruct bundle takes `70+ GiB` in BF16—use FP8 or disaggregated serving on a single 80 GiB GPU.
 
-Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 9).
+Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 11).
 
 <a name="sec-4-4-6"></a>
 
 ### 4.4.6 Failure Boundary
 
-> **Section Failure Boundary**: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds **all total weights** in VRAM (`Qwen3-Omni` ~35.3B needs `70+ GiB` BF16), and router jitter inflates token-level RL variance (requiring Chapter 11's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a `160 ms` buffering floor unsuitable for sub-100 ms duplex turns.
+> **Section Failure Boundary**: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds **all total weights** in VRAM (`Qwen3-Omni` ~35.3B needs `70+ GiB` BF16), and router jitter inflates token-level RL variance (requiring Chapter 10's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a `160 ms` buffering floor unsuitable for sub-100 ms duplex turns.
 
 ---
 
@@ -610,7 +610,7 @@ Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audi
 Since **GPT-4o** (`2410.21276`) and **Gemini 1.5 / 2.5** (`2403.05530`, `2507.06261`) opened native voice AI, commercial systems have converged on two durable laws:
 
 1. **Asynchronous "fast mouth" vs. "deep brain" decoupling**: A single trunk pinned to an `80 ms` frame clock struggles on complex math and multi-step tool chains (Chapter 1's VERA latency plateau). Whether via background `thinking_level` inside one endpoint (`Gemini 4 Live`) or a two-tier real-time front-end plus async reasoning tier (`OpenAI gpt-live-1.1`), **dual-speed compute** breaks the latency-vs-intelligence zero-sum trade-off.
-2. **From passive turn-taking to proactive audio-visual triggering**: `Gemini 4 Live`'s Proactive Video, `SeedRealtime`'s unprompted speaking, and open `MiniCPM-o 4.5`'s proactive gating show assistants continuously watching video and ambient sound to decide *when* to speak (five-state duplex machines in Chapter 9).
+2. **From passive turn-taking to proactive audio-visual triggering**: `Gemini 4 Live`'s Proactive Video, `SeedRealtime`'s unprompted speaking, and open `MiniCPM-o 4.5`'s proactive gating show assistants continuously watching video and ambient sound to decide *when* to speak (five-state duplex machines in Chapter 11).
 
 The table below groups major commercial omni platforms as of December 2026 by architectural archetype:
 
@@ -626,7 +626,7 @@ The table below groups major commercial omni platforms as of December 2026 by ar
 | **Apple `AFM` (`2507.13575`)** | Closed device-cloud | Edge + Private Cloud | No public audio weights; research SpeLangy/SALAD |
 | **Hume AI `EVI 2/3` (Retired)** | Historical empathic pioneer | Shut down 2026-11 | Historical reference & vendor-lock-in case study |
 
-Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 13):
+Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 14):
 
 - **`MMAU`**: Large-scale general audio reasoning accuracy across speech, music, and environmental sound;
 - **`VoiceBench`**: Spoken interaction composite score (0–100) testing instruction following and noise robustness;
@@ -662,7 +662,7 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 
 ### 4.5.3 Failure Boundary
 
-> **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 14), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
+> **Section Failure Boundary**: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 15), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).
 
 ---
 
@@ -680,8 +680,8 @@ Audit these five falsifiable engineering boundaries before diving into the exerc
 |---|---|---|---|
 | **Linear delay $\Delta_q=q-1$** | Offline or moderate-lag multi-cb ($Q \le 4$) | At $Q \ge 16$ and $f_r=12.5\ \mathrm{Hz}$, frame-1 latency hits $\ge 1.28\ \mathrm{s}$, breaking the 300 ms live-chat budget | Switch to a depth subnetwork (RQ-Transformer / 5L MTP) |
 | **Unified-vocab interleave** | Heavy text replay + strong normalization | When audio rate vastly outstrips text without QK-Norm/z-loss, partition competition causes text drift and speech tax | Split parallel heads (Kimi-Audio) or decouple Thinker–Talker |
-| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 9–10) or finer clock ticks |
-| **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-stream local serving still holds all total weights in VRAM; linear state recall degrades on dense key collisions | Keep 1/4 full-attention refresh layers + quantization (Ch. 12) |
+| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 11–10) or finer clock ticks |
+| **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-stream local serving still holds all total weights in VRAM; linear state recall degrades on dense key collisions | Keep 1/4 full-attention refresh layers + quantization (Ch. 13) |
 | **Fixed-ratio interleave (1:2)** | Uniform-rate read speech | Digit/code bursts cause speech overshoot; slow expressive delivery strands long audio tails | Adopt ARIA monotonic prefix-rate interleaving |
 
 <a name="sec-4-6-2"></a>

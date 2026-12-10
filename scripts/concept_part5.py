@@ -874,7 +874,7 @@ def make_fig147_concept_masked_otcfm_sway_cfg() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig148: Ch 10a / Ch 11 — Sequence Packing + cu_seqlens Block-Diagonal Mask
+# fig148: Ch 9 / Ch 10 — Sequence Packing + cu_seqlens Block-Diagonal Mask
 # ---------------------------------------------------------------------------
 
 def make_fig148_concept_packing_block_diag_mask() -> Path:
@@ -1019,7 +1019,7 @@ def make_fig148_concept_packing_block_diag_mask() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig149: Ch 10 — WebRTC UDP + Opus PLC vs WebSocket TCP Head-of-Line Freeze
+# fig149: Ch 12 — WebRTC UDP + Opus PLC vs WebSocket TCP Head-of-Line Freeze
 # ---------------------------------------------------------------------------
 
 def make_fig149_concept_webrtc_udp_vs_tcp_hol() -> Path:
@@ -1130,7 +1130,7 @@ def make_fig149_concept_webrtc_udp_vs_tcp_hol() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig150: Ch 9 — AEC Feedback Loop & VAP Future 2.0 s Heatmap
+# fig150: Ch 11 — AEC Feedback Loop & VAP Future 2.0 s Heatmap
 # ---------------------------------------------------------------------------
 
 def make_fig150_concept_aec_loop_vap_heatmap() -> Path:
@@ -1274,7 +1274,7 @@ def make_fig150_concept_aec_loop_vap_heatmap() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig151: Ch 11 — GRPO (Token-Level Ratio Spikes) vs GSPO (Sequence Geometric Mean)
+# fig151: Ch 10 — GRPO (Token-Level Ratio Spikes) vs GSPO (Sequence Geometric Mean)
 # ---------------------------------------------------------------------------
 
 def make_fig151_concept_grpo_vs_gspo_moe_routing() -> Path:
@@ -1391,7 +1391,7 @@ def make_fig151_concept_grpo_vs_gspo_moe_routing() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig152: Ch 4 / Ch 12 — 3:1 Hybrid Gated DeltaNet + Full Attention KV Budget
+# fig152: Ch 4 / Ch 13 — 3:1 Hybrid Gated DeltaNet + Full Attention KV Budget
 # ---------------------------------------------------------------------------
 
 def make_fig152_concept_hybrid_deltanet_kv_budget() -> Path:
@@ -1493,7 +1493,7 @@ def make_fig152_concept_hybrid_deltanet_kv_budget() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig153: Ch 14 — Binaural ITD/ILD, Front-Back Cone of Confusion & FOA (W,Y,Z,X)
+# fig153: Ch 15 — Binaural ITD/ILD, Front-Back Cone of Confusion & FOA (W,Y,Z,X)
 # ---------------------------------------------------------------------------
 
 def make_fig153_concept_binaural_itd_ild_cone() -> Path:
@@ -1644,7 +1644,7 @@ def make_fig153_concept_binaural_itd_ild_cone() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# fig154: Ch 16 — Psychoacoustic Masking Spectrum & Spoof EER vs min-tDCF
+# fig154: Ch 17 — Psychoacoustic Masking Spectrum & Spoof EER vs min-tDCF
 # ---------------------------------------------------------------------------
 
 def make_fig154_concept_psychoacoustic_masking_tdcf() -> Path:

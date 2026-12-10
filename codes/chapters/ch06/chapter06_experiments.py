@@ -71,34 +71,42 @@ def _ch06_rng_fixtures() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray
 
 
 def _run_e06_01(*, trace: bool = False, lang: str = "zh") -> dict:
-    vocab = 16
+    vocab = 32
     probs_seq = np.zeros((12, vocab), dtype=np.float64)
     tokens_seq = [1, 2, 3, 4, 9, 5, 6, 5, 6, 5, 6, 5]
     for t in range(4):
-        probs_seq[t] = _make_peaked_row(vocab, tokens_seq[t], 0.72)
-    probs_seq[4] = _make_peaked_row(vocab, tokens_seq[4], 0.14)
+        probs_seq[t] = _make_peaked_row(vocab, tokens_seq[t], 0.55)
+    probs_seq[4] = np.full(vocab, 1.0 / vocab, dtype=np.float64)
     for t in range(5, 12):
-        probs_seq[t] = _make_peaked_row(vocab, tokens_seq[t], 0.96)
+        probs_seq[t] = _make_peaked_row(vocab, tokens_seq[t], 0.97)
 
     det = ar_tts_entropy_and_loop_detector(probs_seq, tokens_seq, ngram_n=2, ngram_window=8)
+    ln2 = math.log(2.0)
+    h_healthy_bits = float(det["entropies_nats"][0]) / ln2
+    h_uniform_bits = float(det["entropies_nats"][4]) / ln2
+    h_loop_bits = float(det["entropies_nats"][8]) / ln2
     raw_logits = np.array([1.2, 4.5, 2.8, 0.5, 0.1, -0.4, 2.2, 0.0], dtype=np.float64)
     rep_fix = repetition_aware_sampling_logits(
         raw_logits, recent_tokens=[3, 1, 1], penalty_strength=1.5, max_consecutive_same=2
     )
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Step Shannon entropy H_t (max=ln 16=2.77)", f"healthy={det['entropies_nats'][0]:.3f}, spike@4={det['entropies_nats'][4]:.3f}, loop@8={det['entropies_nats'][8]:.3f} nats"))
+            print(format_trace_step(1, "Step entropy H_t (V=32, max=ln 32=3.4657 nats / 5.0 bits)", f"healthy(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits), uniform@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits), loop(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
             print(format_trace_step(2, "Detected anomalies", f"spike_steps={det['entropy_spike_steps']}, high_conf_loop={det['high_confidence_loop_steps']}"))
             print(format_trace_step(3, "Repetition-aware sampling on recent=[3,1,1]", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f} (hard_masked={rep_fix['hard_masked_token']})"))
         else:
-            print(format_trace_step(1, "步级香农熵 H_t（上限 ln 16=2.77）", f"健康={det['entropies_nats'][0]:.3f}，熵峰@4={det['entropies_nats'][4]:.3f}，低熵锁死@8={det['entropies_nats'][8]:.3f} nats"))
+            print(format_trace_step(1, "步级香农熵 H_t（V=32，上限 ln 32=3.4657 nats / 5.0 bits）", f"健康(p=0.55)={det['entropies_nats'][0]:.4f} nats ({h_healthy_bits:.4f} bits)，白噪坍缩@4={det['entropies_nats'][4]:.4f} nats ({h_uniform_bits:.4f} bits)，低熵复读(p=0.97)@8={det['entropies_nats'][8]:.4f} nats ({h_loop_bits:.4f} bits < 0.5 bit)"))
             print(format_trace_step(2, "异常检测结果", f"熵峰步={det['entropy_spike_steps']}，高置信循环步={det['high_confidence_loop_steps']}"))
             print(format_trace_step(3, "重复感知采样（recent=[3,1,1]）", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f}（硬屏蔽={rep_fix['hard_masked_token']}）"))
     return {
         "max_entropy_nats": round(det["max_entropy_nats"], 4),
+        "max_entropy_bits": round(h_uniform_bits, 4),
         "healthy_step0_h": round(float(det["entropies_nats"][0]), 4),
+        "healthy_step0_bits": round(h_healthy_bits, 4),
         "spike_step4_h": round(float(det["entropies_nats"][4]), 4),
         "loop_step8_h": round(float(det["entropies_nats"][8]), 4),
+        "loop_step8_bits": round(h_loop_bits, 4),
+        "loop_below_half_bit_trigger": bool(h_loop_bits < 0.5),
         "spike_steps": det["entropy_spike_steps"],
         "loop_steps": det["high_confidence_loop_steps"],
         "rep_tok1_prob_before": round(float(rep_fix["probs_before"][1]), 4),

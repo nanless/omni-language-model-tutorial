@@ -1,315 +1,375 @@
-"""Independent unit tests for Chapter 13 zero-GPU kernels and E13-01..E13-16."""
+"""Independent unit tests for Chapter 13 zero-GPU serving/VRAM, heterogeneous
+quantization, few-step flow distillation & dynamic pruning cores, E13-01..E13-18
+experiments, and 8 deterministic WAV + MANIFEST assets.
+"""
 from __future__ import annotations
 
 import math
 import time
 import unittest
-
 import numpy as np
 
+from codes.chapters.ch00.core.math_foundations import kv_cache_bytes, pcm_sqnr_db
+from codes.chapters.ch00.io_contracts import strict_json_loads
 from codes.chapters.ch13.chapter13_experiments import run_all_experiments
-from codes.chapters.ch13.core.wer_normalizer_traps import (
-    bradley_terry_bootstrap_ci,
-    bradley_terry_elo,
-    bradley_terry_loglik_and_grad,
-    build_selection_scenarios,
-    compute_cer,
-    compute_cpwer,
-    compute_fad_psd_safe,
-    compute_mer,
-    compute_wer,
-    deaf_and_order_bias_audit,
-    evaluate_four_layer_license,
-    evaluate_normalizer_bias_suite,
-    fad_inf_extrapolation,
-    fit_bradley_terry_mle,
-    kendall_tau_a,
-    levenshtein_align,
-    pareto_frontier_select,
-    pass_power_k,
-    proxy_calibration_and_ceiling_audit,
-    simulate_cross_panel_mos_shift,
-    simulate_sim_o_vs_sim_r,
-    spearman_rank_corr,
-    streaming_rtf_and_latency_audit,
-    whisper_style_normalize,
+from codes.chapters.ch13.core.consistency_pruning_toy import (
+    audiokv_layered_compression_budget,
+    audiotetris_transition_pruner,
+    curved_flow_exact_map,
+    curved_flow_velocity,
+    exact_meanflow_avg_velocity,
+    few_step_distill_rtfx_table,
+    integrate_ode_euler,
+    integrate_ode_midpoint,
+    shortcut_forward_avg_velocity,
+    spark_periodic_early_exit_sim,
+    triage_closed_form_pruner,
+    verify_meanflow_identity,
+    verify_shortcut_binary_consistency,
+)
+from codes.chapters.ch13.core.hetero_quantization import (
+    compute_si_sdr_db,
+    compute_sqnr_db,
+    hessian_mixed_precision_allocator,
+    hessian_quantization_loss,
+    high_freq_buzz_ratio_db,
+    per_tensor_vs_per_channel_sqnr,
+    simulate_encoder_w4a8_vs_w4a4,
+    simulate_llm_lexical_blindspot,
+    simulate_vocoder_quant_cliff,
+    snake_activation,
+    uniform_quantize_asymmetric,
+    uniform_quantize_symmetric,
+)
+from codes.chapters.ch13.core.kv_cache_vram import (
+    GIB,
+    HARDWARE_SPECS,
+    MIB,
+    SlidingKVState,
+    audio_context_token_budget,
+    dual_stream_vram_budget,
+    hbm_concurrency_ceiling,
+    inter_stage_hidden_state_bw_gb_s,
+    linear_prefill_decode_roofline,
+    roofline_ridge_point,
+    sliding_window_kv_append,
+    speculative_codec_speedup,
+    streaming_metrics_summary,
+    verify_rope_suffix_shift,
+    voxserve_sm_partition_eval,
+)
+from codes.chapters.ch13.examples.generate_ch13_audio import (
+    AUDIO_DIR,
+    EXPECTED_WAVS,
+    MANIFEST_NAME,
+    check_audio,
 )
 
 
-class TestCh13EditDistanceAndNormalizers(unittest.TestCase):
-    def test_levenshtein_invariants_and_metric_axioms(self):
-        # Strictly unique optimal alignment: N_C=6, N_S=1, N_D=1, N_I=1 -> WER = 3/8
-        ref = ["we", "test", "clean", "speech", "models", "on", "real", "data"]
-        hyp = ["we", "build", "clean", "speech", "on", "real", "audio", "data"]
-        r = levenshtein_align(ref, hyp)
-        self.assertEqual(r["n_ref"], 8)
-        self.assertEqual(r["n_hyp"], 8)
-        self.assertEqual(r["n_correct"], 6)
-        self.assertEqual(r["n_sub"], 1)
-        self.assertEqual(r["n_del"], 1)
-        self.assertEqual(r["n_ins"], 1)
-        self.assertEqual(r["n_correct"] + r["n_sub"] + r["n_del"], r["n_ref"])
-        self.assertEqual(r["n_correct"] + r["n_sub"] + r["n_ins"], r["n_hyp"])
-        self.assertAlmostEqual(r["error_rate"], 3.0 / 8.0, places=12)
+class TestChapter12RooflineKvServingCore(unittest.TestCase):
+    def test_roofline_analytical_limits_and_hbm_concurrency(self):
+        # Independent closed-form check: ridge = 989 / 3.35
+        self.assertAlmostEqual(roofline_ridge_point(989.0, 3.35), 989.0 / 3.35, places=12)
+        with self.assertRaises(ValueError):
+            roofline_ridge_point(0.0, 3.35)
 
-        # Metric axioms: symmetry & triangle inequality
-        a = ["alpha", "beta", "gamma", "delta"]
-        b = ["alpha", "theta", "delta"]
-        c = ["theta", "delta", "omega", "psi"]
-        dab = levenshtein_align(a, b)["edit_distance"]
-        dba = levenshtein_align(b, a)["edit_distance"]
-        dbc = levenshtein_align(b, c)["edit_distance"]
-        dac = levenshtein_align(a, c)["edit_distance"]
-        self.assertEqual(dab, dba)
-        self.assertLessEqual(dac, dab + dbc)
+        # Decode B=1 on 4096x4096 FP16: FLOPs = 2 * 4096^2, weight bytes = 2 * 4096^2
+        # -> I = 1 / (1 + 2/4096) = 2048 / 2049 < 1.0 (strictly memory-bound)
+        dec = linear_prefill_decode_roofline(1, 1, 4096, 4096, bytes_per_weight=2.0, bytes_per_act=2.0)
+        self.assertAlmostEqual(float(dec["arithmetic_intensity_flop_per_byte"]), 2048.0 / 2049.0, places=12)
+        self.assertEqual(dec["regime"], "memory_bound")
+        self.assertLess(float(dec["utilization_pct"]), 1.0)
 
-        # Edge cases: empty reference & silence-loop unbounded WER > 1.0
-        self.assertEqual(levenshtein_align([], [])["error_rate"], 0.0)
-        self.assertTrue(math.isinf(levenshtein_align([], ["loop"])["error_rate"]))
-        loop = levenshtein_align(["hi"], ["hi", "um", "um", "um"])
-        self.assertEqual(loop["n_ins"], 3)
-        self.assertAlmostEqual(loop["error_rate"], 3.0, places=12)
+        # Large prefill M=2048 -> I = 2*2048*4096^2 / (2*4096^2 + 2*2048*8192) = 1024.0 -> compute-bound
+        pre = linear_prefill_decode_roofline(1, 2048, 4096, 4096, bytes_per_weight=2.0, bytes_per_act=2.0)
+        self.assertAlmostEqual(float(pre["arithmetic_intensity_flop_per_byte"]), 1024.0, places=12)
+        self.assertEqual(pre["regime"], "compute_bound")
+        self.assertAlmostEqual(float(pre["utilization_pct"]), 100.0, places=12)
 
-    def test_whisper_normalizer_idempotence_and_traps(self):
-        samples = [
-            "Please transfer $500 before twenty twenty six.",
-            "We don't have thirty-five tickets left!",
-            "The colour of the centre was recognised at 15%.",
-        ]
-        for s in samples:
-            n1 = whisper_style_normalize(s)
-            n2 = whisper_style_normalize(n1)
-            self.assertEqual(n1, n2)  # strict idempotence
+        # Verified RTX 4090 dense FP16 w/ FP32 accumulate (165.2 TFLOPS, ridge ~163.9) & M4 Max (32.4 TFLOPS, no FP8)
+        rtx = HARDWARE_SPECS["RTX_4090"]
+        self.assertEqual(rtx["peak_fp16_tflops"], 165.2)
+        self.assertEqual(rtx["peak_fp8_tflops"], 330.3)
+        self.assertAlmostEqual(float(rtx["peak_fp16_tflops"]) / float(rtx["hbm_bw_tb_s"]), 165.2 / 1.008, places=9)
+        self.assertEqual(HARDWARE_SPECS["M4_MAX"]["peak_fp16_tflops"], 32.4)
+        self.assertIsNone(HARDWARE_SPECS["M4_MAX"]["peak_fp8_tflops"])
 
-        self.assertEqual(
-            whisper_style_normalize("$500 in twenty twenty six"),
-            whisper_style_normalize("five hundred dollars in 2026"),
+        # Concurrency strictly increases when halving precision or lowering frame rate
+        kv_tok = kv_cache_bytes(32, 8, 128, 1, 1, 2)
+        c_fp16 = hbm_concurrency_ceiling(7.0, 2.0, kv_tok, 4096, token_rate_hz=12.5)
+        c_fp8 = hbm_concurrency_ceiling(7.0, 1.0, kv_tok // 2, 4096, token_rate_hz=12.5)
+        self.assertGreater(c_fp8["max_realtime_streams"], c_fp16["max_realtime_streams"])
+        self.assertLess(c_fp8["c1_step_ms"], c_fp16["c1_step_ms"])
+
+    def test_dual_stream_vram_iec_binary_units_and_ch00_parity(self):
+        # Independent byte accounting: 1 GiB = 1024^3 bytes (strictly binary per N7)
+        b = dual_stream_vram_budget(
+            thinker_params_b=8.0, thinker_bytes_per_param=0.5,
+            talker_params_b=0.5, talker_bytes_per_param=2.0,
+            encoder_params_b=0.5, encoder_bytes_per_param=2.0,
+            vocoder_params_b=0.2, vocoder_bytes_per_param=2.0,
+            thinker_layers=32, thinker_kv_heads=8, thinker_head_dim=128, thinker_seq_len=4096,
+            talker_layers=16, talker_kv_heads=4, talker_head_dim=64, talker_seq_len=1024,
+            batch_size=1, kv_bytes_per_elem=2,
+            enc_act_mib=256.0, voc_buf_mib=256.0, overhead_mib=1024.0,
         )
-        self.assertEqual(
-            whisper_style_normalize("We don't like thirty-five."),
-            whisper_style_normalize("we do not like 35"),
+        expected_kv_think_mib = kv_cache_bytes(32, 8, 128, 4096, 1, 2) / MIB
+        expected_kv_talk_mib = kv_cache_bytes(16, 4, 64, 1024, 1, 2) / MIB
+        self.assertAlmostEqual(b["kv_thinker_mib"], expected_kv_think_mib, places=12)
+        self.assertAlmostEqual(b["kv_talker_mib"], expected_kv_talk_mib, places=12)
+        # Weights = (4.0 + 1.0 + 1.0 + 0.4) * 1e9 B / 2^30
+        self.assertAlmostEqual(b["weights_total_gib"], 6.4e9 / GIB, places=12)
+        self.assertAlmostEqual(b["total_mib"] / 1024.0, b["total_gib"], places=12)
+
+        # Audio context budget: 10 min @ 12.5 Hz = 7500 tokens (15000 full duplex)
+        c_sim = audio_context_token_budget(10.0, 12.5, full_duplex=False)
+        c_dup = audio_context_token_budget(10.0, 12.5, full_duplex=True)
+        self.assertEqual(int(c_sim["audio_tokens"]), 7500)
+        self.assertEqual(int(c_dup["audio_tokens"]), 15000)
+
+    def test_streaming_rtf_stalls_speculation_and_ipc_bandwidth(self):
+        # Mean RTF < 1.0 can still stall when jitter spike exceeds deadline
+        m0 = streaming_metrics_summary(
+            [60.0, 65.0, 65.0, 150.0, 60.0, 60.0],
+            80.0, header_byte_ms=10.0, first_pcm_ms=200.0, jitter_buffer_ms=0.0,
         )
-        # Asymmetric normalization inflates WER on identical semantic text
-        r_sym = compute_wer("We don't pay $500.", "we do not pay five hundred dollars", normalizer="whisper_en")
-        r_asym = compute_wer("We don't pay $500.", "we do not pay five hundred dollars", normalizer="asymmetric_hyp_only")
-        self.assertEqual(r_sym["wer"], 0.0)
-        self.assertGreater(r_asym["wer"], 0.5)
+        self.assertLess(m0["mean_rtf"], 1.0)
+        self.assertAlmostEqual(m0["rtfx"], 1.0 / m0["mean_rtf"], places=12)
+        self.assertAlmostEqual(m0["header_illusion_gap_ms"], 190.0, places=12)
+        self.assertGreaterEqual(int(m0["stall_count"]), 1)
 
-        # Code-switching MER vs CER on single English word substitution
-        # "请打开 Whisper 模型" -> 6 MER tokens (请,打,开,whisper,模,型), 12 CER chars
-        # "请打开 WavLM 模型"  -> 1 MER sub (1/6), 6 CER edits (W=W, hisper->avLM = 4 sub + 2 del = 6/12)
-        mer_res = compute_mer("请打开 Whisper 模型", "请打开 WavLM 模型")
-        cer_res = compute_cer("请打开 Whisper 模型", "请打开 WavLM 模型")
-        self.assertAlmostEqual(mer_res["mer"], 1.0 / 6.0, places=12)
-        self.assertAlmostEqual(cer_res["cer"], 6.0 / 12.0, places=12)
-
-    def test_cpwer_permutation_invariance(self):
-        ref = {"A": "one two three", "B": "four five six", "C": "seven eight"}
-        hyp_aligned = {"0": "one two three", "1": "four nine six", "2": "seven eight"}
-        hyp_permuted = {"0": "seven eight", "1": "one two three", "2": "four nine six"}
-        r1 = compute_cpwer(ref, hyp_aligned)
-        r2 = compute_cpwer(ref, hyp_permuted)
-        # cpWER must be strictly invariant to arbitrary speaker-ID permutation
-        self.assertAlmostEqual(r1["cpwer"], 1.0 / 8.0, places=12)
-        self.assertAlmostEqual(r2["cpwer"], 1.0 / 8.0, places=12)
-        self.assertGreater(r2["unpermuted_wer"], 0.8)
-
-        # P1-18: empty ref with hallucinated hypothesis must return inf, not 0.0
-        r_hall = compute_cpwer({"A": ""}, {"0": "hallucinated"})
-        self.assertTrue(math.isinf(r_hall["cpwer"]))
-        self.assertTrue(math.isinf(r_hall["unpermuted_wer"]))
-        r_empty = compute_cpwer({"A": ""}, {"0": ""})
-        self.assertEqual(r_empty["cpwer"], 0.0)
-
-
-class TestCh13RedLinesAndStatisticalModels(unittest.TestCase):
-    def test_sim_o_vs_sim_r_closed_form_and_rank_inversion(self):
-        # Exact zero-noise analytical verification
-        rng = np.random.default_rng(13)
-        alpha, gamma, eta, beta = 0.72, 0.66, 0.55, 0.68
-        res = simulate_sim_o_vs_sim_r(
-            rng, n_utterances=40, dim=32,
-            alpha_resyn=alpha, gamma_gen=gamma, eta_content=eta, beta_coloration=beta, noise_std=0.0,
+        # Adding sufficient jitter buffer removes all stalls
+        m_buf = streaming_metrics_summary(
+            [60.0, 65.0, 65.0, 150.0, 60.0, 60.0],
+            80.0, header_byte_ms=10.0, first_pcm_ms=200.0, jitter_buffer_ms=60.0,
         )
-        expected_o = gamma / math.sqrt(gamma**2 + eta**2 + beta**2)
-        expected_r = (alpha * gamma + beta**2) / (
-            math.sqrt(alpha**2 + beta**2) * math.sqrt(gamma**2 + eta**2 + beta**2)
-        )
-        self.assertAlmostEqual(res["mean_sim_o"], expected_o, places=12)
-        self.assertAlmostEqual(res["mean_sim_r"], expected_r, places=12)
-        self.assertGreater(res["mean_sim_r"] - res["mean_sim_o"], 0.25)
+        self.assertEqual(int(m_buf["stall_count"]), 0)
 
-        # Compare clean codec A vs coloration-heavy lossy codec B -> rank inversion under SIM-r
-        res_a = simulate_sim_o_vs_sim_r(
-            rng, n_utterances=40, dim=32,
-            alpha_resyn=0.95, gamma_gen=0.78, eta_content=0.60, beta_coloration=0.10, noise_std=0.0,
-        )
-        self.assertGreater(res_a["mean_sim_o"], res["mean_sim_o"])
-        self.assertGreater(res["mean_sim_r"], res_a["mean_sim_r"])
+        # Speculative decoding closed-form limits: alpha=0 -> 1 token, alpha=1 -> K+1 tokens
+        s0 = speculative_codec_speedup(0.0, draft_len=4, draft_cost_ratio=0.1)
+        s1 = speculative_codec_speedup(1.0, draft_len=4, draft_cost_ratio=0.1)
+        self.assertAlmostEqual(s0["expected_tokens_per_verify"], 1.0, places=12)
+        self.assertAlmostEqual(s1["expected_tokens_per_verify"], 5.0, places=12)
+        self.assertAlmostEqual(s1["effective_speedup_x"], 5.0 / 1.4, places=12)
 
-    def test_cross_panel_mos_deaf_and_streaming_rtf(self):
-        rng = np.random.default_rng(101)
-        mos = simulate_cross_panel_mos_shift([1.5, 2.5, 3.5, 4.2, 4.8], [0, 1, 2], [2, 3, 4], rng, n_raters=40)
-        self.assertGreater(mos["cross_panel_shifts"][2], 0.4)
-        self.assertGreater(mos["paired_cmos"]["cmos_mean"], 0.5)
+        # Hidden-state vs int32 token ID bandwidth inflation = hidden_dim * bytes / 4
+        ipc = inter_stage_hidden_state_bw_gb_s(16, 12.5, 4096, bytes_per_elem=2)
+        self.assertAlmostEqual(ipc["bandwidth_inflation_x"], 2048.0, places=12)
 
-        # DEAF & AudioJudge: zero primacy bias collapses order_flip_rate close to noise floor
-        unbiased = deaf_and_order_bias_audit(rng, n_pairs=300, text_dominance_weight=0.2, position_primacy_bias=0.0)
-        biased = deaf_and_order_bias_audit(rng, n_pairs=300, text_dominance_weight=0.8, position_primacy_bias=0.5)
-        self.assertGreater(unbiased["acoustic_faithfulness"], 0.85)
-        self.assertLess(biased["acoustic_faithfulness"], 0.15)
-        self.assertGreater(biased["order_flip_rate"], unbiased["order_flip_rate"] + 0.30)
+    def test_sliding_kv_hysteresis_rope_shift_and_voxserve_sm_partition(self):
+        st = SlidingKVState(system_preserve=200, high_water=1000, low_water=700, n_past=200)
+        for _ in range(12):
+            sliding_window_kv_append(st, unit_tokens=100)
+        self.assertLessEqual(st.n_past, 1000)
+        self.assertGreaterEqual(st.n_past, st.system_preserve)
+        self.assertGreater(st.total_evictions, 0)
+        self.assertEqual(st.position_offset, st.total_discarded_tokens)
 
-        # Streaming RTF hop vs window under-reporting
-        audit = streaming_rtf_and_latency_audit(60.0, hop_ms=50.0, window_ms=200.0, lookahead_frames=1, concurrency=1)
-        self.assertAlmostEqual(audit["rtf_hop"], 1.2, places=12)
-        self.assertAlmostEqual(audit["rtf_window_deceptive"], 0.3, places=12)
-        self.assertAlmostEqual(audit["underreport_factor"], 4.0, places=12)
-        self.assertFalse(audit["strictly_causal"])
-        self.assertTrue(audit["deceptive_realtime_false_pass"])
-        self.assertAlmostEqual(pass_power_k(0.8, 3), 0.512, places=12)
+        # RoPE suffix shift invariance holds to floating-point precision (< 1e-11)
+        rng = np.random.default_rng(77)
+        q, k = rng.standard_normal(32), rng.standard_normal(32)
+        chk = verify_rope_suffix_shift(q, k, pos_q=2500, pos_k=2100, n_discard=600)
+        self.assertLess(chk["shift_invariance_err"], 1e-11)
+        self.assertGreater(chk["unshifted_hole_err"], 0.1)
 
-    def test_bradley_terry_closed_form_finite_diff_and_bootstrap(self):
-        # 1. Exact 2-model closed form: W_01 = 30, W_10 = 10 -> beta_0 - beta_1 = ln(3)
-        w2 = np.array([[0.0, 30.0], [10.0, 0.0]], dtype=np.float64)
-        fit2 = fit_bradley_terry_mle(w2, l2_reg=0.0)
-        self.assertTrue(fit2["converged"])
-        self.assertAlmostEqual(float(fit2["beta"][0] - fit2["beta"][1]), math.log(3.0), places=11)
-        self.assertAlmostEqual(float(np.sum(fit2["beta"])), 0.0, places=12)
-        self.assertLess(fit2["grad_inf_norm"], 1e-11)
+        # VoxServe SM partitioning: balanced 100/32 SM outperforms no-split, 116/16 starved, and sync loop
+        v_opt = voxserve_sm_partition_eval(100, 32, urgent_preemption=True, async_host_loop=True)
+        v_no = voxserve_sm_partition_eval(132, 0, urgent_preemption=True, async_host_loop=True)
+        v_starve = voxserve_sm_partition_eval(116, 16, urgent_preemption=True, async_host_loop=True)
+        v_sync = voxserve_sm_partition_eval(100, 32, urgent_preemption=True, async_host_loop=False)
+        self.assertGreater(v_opt["slo_90_rps"], v_no["slo_90_rps"])
+        self.assertGreater(v_opt["slo_99_rps"], v_no["slo_99_rps"])
+        self.assertGreater(v_opt["slo_90_rps"], v_starve["slo_90_rps"])
+        self.assertEqual(v_starve["bottleneck"], "codec_sm_starved")
+        self.assertGreater(v_opt["slo_90_rps"], v_sync["slo_90_rps"])
 
-        # Elo conversion identity: 1/(1 + 10^((R_1 - R_0)/400)) == 30 / 40 = 0.75
-        elo2 = bradley_terry_elo(fit2["beta"])
-        p_from_elo = 1.0 / (1.0 + 10.0 ** ((elo2[1] - elo2[0]) / 400.0))
-        self.assertAlmostEqual(p_from_elo, 0.75, places=12)
 
-        # 2. Analytical gradient & Hessian vs central finite differences on 4-model matrix
-        rng = np.random.default_rng(42)
-        w4 = rng.integers(5, 25, size=(4, 4)).astype(np.float64)
-        np.fill_diagonal(w4, 0.0)
-        beta = rng.normal(0.0, 0.5, size=4)
-        ll0, grad_an, hess_an = bradley_terry_loglik_and_grad(beta, w4, l2_reg=0.05)
-        eps = 1e-6
-        for i in range(4):
-            bp, bm = beta.copy(), beta.copy()
-            bp[i] += eps
-            bm[i] -= eps
-            llp, gp, _ = bradley_terry_loglik_and_grad(bp, w4, l2_reg=0.05)
-            llm, gm, _ = bradley_terry_loglik_and_grad(bm, w4, l2_reg=0.05)
-            self.assertAlmostEqual(float(grad_an[i]), (llp - llm) / (2.0 * eps), places=7)
-            num_h_col = (gp - gm) / (2.0 * eps)
-            self.assertTrue(np.allclose(hess_an[:, i], num_h_col, atol=1e-6))
+class TestChapter12HeteroQuantizationCore(unittest.TestCase):
+    def test_uniform_quant_sqnr_asymmetric_and_per_channel(self):
+        # Full-scale sinusoid INT8 SQNR matches 6.02*8 + 1.76 = 49.93 dB within 0.5 dB
+        t = np.linspace(0.0, 2.0 * np.pi, 8192, endpoint=False)
+        s = np.sin(13.0 * t)
+        q8 = uniform_quantize_symmetric(s, bits=8)
+        q4 = uniform_quantize_symmetric(s, bits=4)
+        self.assertLess(abs(float(q8["sqnr_db"]) - pcm_sqnr_db(8)), 0.5)
+        # Adding 4 bits raises SQNR by ~24 dB (6.02 dB/bit)
+        self.assertGreater(float(q8["sqnr_db"]) - float(q4["sqnr_db"]), 22.0)
 
-        # 3. Exact KKT optimality on 4-model MLE: predicted wins == observed wins
-        fit4 = fit_bradley_terry_mle(w4, l2_reg=0.0)
-        self.assertTrue(fit4["converged"])
-        self.assertLess(fit4["grad_inf_norm"], 1e-11)
+        # Positive-only distribution benefits strongly from asymmetric zero-point mapping
+        rng = np.random.default_rng(88)
+        pos = np.abs(rng.standard_normal(4096)) + 0.2
+        sym = uniform_quantize_symmetric(pos, bits=4)
+        asym = uniform_quantize_asymmetric(pos, bits=4)
+        self.assertGreater(float(asym["sqnr_db"]), float(sym["sqnr_db"]) + 4.0)
 
-        # 4. Bootstrap CI narrows when match count increases 4x
-        comp_small = np.array([(0, 1)] * 18 + [(1, 0)] * 6 + [(1, 2)] * 16 + [(2, 1)] * 8 + [(0, 2)] * 20 + [(2, 0)] * 4)
-        comp_large = np.tile(comp_small, (4, 1))
-        ci_s = bradley_terry_bootstrap_ci(comp_small, 3, n_boot=80, seed=7)
-        ci_l = bradley_terry_bootstrap_ci(comp_large, 3, n_boot=80, seed=7)
-        self.assertLess(float(np.mean(ci_l["ci_width"])), float(np.mean(ci_s["ci_width"])))
+        # Per-channel beats per-tensor dramatically when one channel is an outlier
+        w = rng.standard_normal((16, 64)) * 0.2
+        w[0, :] *= 15.0
+        comp = per_tensor_vs_per_channel_sqnr(w, bits=4)
+        self.assertGreater(comp["sqnr_gain_db"], 8.0)
 
-    def test_rank_correlations_and_psd_safe_fad(self):
-        # Exact hand-checked Spearman & Kendall values
-        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [10, 20, 30, 40]), 1.0, places=12)
-        self.assertAlmostEqual(spearman_rank_corr([1, 2, 3, 4], [40, 30, 20, 10]), -1.0, places=12)
-        self.assertAlmostEqual(kendall_tau_a([1, 2, 3, 4], [1, 3, 2, 4]), (5 - 1) / 6.0, places=12)
-
-        cal = proxy_calibration_and_ceiling_audit()
-        self.assertLess(cal["top4_utmos_spearman"], 0.0)
-        self.assertGreater(cal["top4_ttsds2_spearman"], 0.9)
-
-        # FAD zero identity & exact analytical Gaussian check
+    def test_hessian_dp_allocator_and_three_subsystems(self):
         rng = np.random.default_rng(99)
-        x = rng.standard_normal((200, 6))
-        self.assertAlmostEqual(float(compute_fad_psd_safe(x, x)), 0.0, places=10)
+        ws = [rng.standard_normal(64) * 0.5 for _ in range(4)]
+        hs = [np.ones(64), np.full(64, 2.0), np.full(64, 60.0), np.full(64, 2500.0)]
+        alloc = hessian_mixed_precision_allocator(ws, hs, avg_bit_budget=8.0, candidate_bits=(4, 8, 16))
+        self.assertLessEqual(float(alloc["effective_avg_bits"]), 8.0 + 1e-9)
+        self.assertEqual(alloc["assigned_bits"][-1], 16)
+        self.assertLess(float(alloc["mixed_total_delta_loss"]), float(alloc["uniform_total_delta_loss"]))
 
-        # Exact diagonal Gaussian FAD: shift=[1,0,0,0], std_g=[2,1,1,1] => 1^2 + (2-1)^2 = 2.0
-        # Use large sample for empirical verification + rank-deficient check
-        xr = rng.standard_normal((2000, 4))
-        xg = rng.standard_normal((2000, 4)) * np.array([2.0, 1.0, 1.0, 1.0]) + np.array([1.0, 0.0, 0.0, 0.0])
-        fad_emp = float(compute_fad_psd_safe(xr, xg))
-        self.assertAlmostEqual(fad_emp, 2.0, delta=0.25)
+        # Verify Snake activation analytical value at x=0 -> 0 and monotonicity derivative >= 0
+        self.assertAlmostEqual(float(snake_activation(np.array([0.0]), alpha=4.0)[0]), 0.0, places=12)
+        xs = np.linspace(-2.0, 2.0, 201)
+        ys = snake_activation(xs, alpha=3.0)
+        self.assertTrue(np.all(np.diff(ys) >= -1e-12))
 
-        # Rank-deficient n=5 < d=12 must remain strictly finite & non-negative
-        xr_small = rng.standard_normal((5, 12))
-        xg_small = rng.standard_normal((5, 12)) + 0.5
-        diag = compute_fad_psd_safe(xr_small, xg_small, return_diagnostics=True)
-        self.assertTrue(math.isfinite(diag["fad"]))
-        self.assertGreaterEqual(diag["fad"], 0.0)
+        # Subsystem 1: LLM lexical stays high while emotion degrades at 6-bit and 4-bit
+        rows = {int(r["bits"]): r for r in simulate_llm_lexical_blindspot((16, 6, 4), n_samples=300, seed=1208)}
+        self.assertLess(rows[4]["emotion_drop_pp"], rows[6]["emotion_drop_pp"])
+        self.assertLess(rows[4]["emotion_drop_pp"], rows[4]["lexical_drop_pp"] - 10.0)
 
-        # P1-18: n=1 and d=1 boundary guards must stay finite and match exact 1D/point Wasserstein-2^2
-        fad_n1 = float(compute_fad_psd_safe(np.array([[1.0, 2.0, 3.0]]), np.array([[4.0, 6.0, 3.0]])))
-        self.assertAlmostEqual(fad_n1, 25.0, places=10)
-        fad_d1 = float(compute_fad_psd_safe(np.array([[0.0], [2.0], [4.0]]), np.array([[1.0], [3.0], [5.0]])))
-        self.assertAlmostEqual(fad_d1, 1.0, places=10)
+        # Subsystem 2 & 3: W4A8 > W4A4 and Mixed INT8+FP32 tail >> Full INT4
+        t = np.arange(4096, dtype=np.float64) / 16000.0
+        sig = 0.5 * np.sin(2 * np.pi * 220 * t) + 0.25 * np.sin(2 * np.pi * 4800 * t)
+        enc = simulate_encoder_w4a8_vs_w4a4(sig, sample_rate=16000, snr_db=8.0, seed=1209)
+        self.assertGreater(float(enc["w4a8_si_sdr_db"]), float(enc["w4a4_si_sdr_db"]) + 8.0)
+        self.assertLess(float(enc["w4a8_fricative_err_db"]), float(enc["w4a4_fricative_err_db"]) - 8.0)
 
-        # FAD_inf extrapolation strictly reduces small-sample bias
-        xr12 = rng.standard_normal((1000, 8))
-        xg12 = rng.standard_normal((1000, 8)) + np.array([0.5, 0.5, 0, 0, 0, 0, 0, 0])  # true FAD = 0.5
-        ex = fad_inf_extrapolation(xr12, xg12, [60, 120, 240, 480], rng, n_repeats=6)
-        self.assertLess(abs(ex["fad_inf"] - 0.5), abs(ex["fad_by_n"][0] - 0.5))
+        v_mix = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=8, bits_tail=32)
+        v_i4 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=4, bits_tail=4)
+        self.assertGreater(float(v_mix["si_sdr_db"]), float(v_i4["si_sdr_db"]) + 15.0)
+        self.assertLess(float(v_mix["hf_buzz_db"]), float(v_i4["hf_buzz_db"]) - 15.0)
+
+        # P0-12: no bogus coordinate-frame discontinuity between bits_tail=16 and bits_tail=15
+        v_8_16 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=8, bits_tail=16)
+        v_8_15 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=8, bits_tail=15)
+        self.assertLess(abs(float(v_8_16["si_sdr_db"]) - float(v_8_15["si_sdr_db"])), 1.0)
+        v_32_15 = simulate_vocoder_quant_cliff(sig, sample_rate=16000, bits_inner=32, bits_tail=15)
+        self.assertGreater(float(v_32_15["si_sdr_db"]), 70.0)
+
+        # SI-SDR scale invariance check on both noisy estimate and exact scaled copy
+        noisy_est = sig + 0.08 * rng.standard_normal(sig.size)
+        self.assertAlmostEqual(compute_si_sdr_db(sig, 3.7 * noisy_est), compute_si_sdr_db(sig, noisy_est), places=10)
+        self.assertAlmostEqual(compute_si_sdr_db(sig, 3.7 * sig), compute_si_sdr_db(sig, sig), places=10)
+        self.assertLess(high_freq_buzz_ratio_db(sig, sig, 16000), -50.0)
+        self.assertGreater(compute_sqnr_db(sig, sig), 100.0)
+        self.assertGreaterEqual(hessian_quantization_loss(ws[0], hs[0], 4)["delta_loss"], 0.0)
 
 
-class TestCh13LicenseAndParetoSelector(unittest.TestCase):
-    def test_four_layer_strictest_propagation_and_boundaries(self):
-        # Single BLOCK layer overrides 3 PASS layers
-        pol = {"commercial": True, "on_device_edge": False, "framework": "pipecat", "revenue_arr_usd": 5_000_000}
-        res_f5 = evaluate_four_layer_license([{"name": "F5-TTS"}], pol)
-        self.assertEqual(res_f5["overall_verdict"], "BLOCK")
-        self.assertFalse(res_f5["shippable"])
-
-        # Exact $10M ARR threshold on LTX-2
-        r_below = evaluate_four_layer_license([{"name": "LTX-2"}], {"commercial": True, "revenue_arr_usd": 9_999_999})
-        r_at = evaluate_four_layer_license([{"name": "LTX-2"}], {"commercial": True, "revenue_arr_usd": 10_000_000})
-        self.assertEqual(r_below["overall_verdict"], "WARN")
-        self.assertEqual(r_at["overall_verdict"], "BLOCK")
-
-        # LiveKit framework boundary
-        r_lk = evaluate_four_layer_license([{"name": "livekit-turn-detector"}], {"commercial": True, "framework": "livekit"})
-        r_pc = evaluate_four_layer_license([{"name": "livekit-turn-detector"}], {"commercial": True, "framework": "pipecat"})
-        self.assertTrue(r_lk["shippable"])
-        self.assertFalse(r_pc["shippable"])
-
-        # P1-18: fail CLOSED on unknown models under commercial policy, and allow OSI-approved NCSA
-        r_unk = evaluate_four_layer_license([{"name": "Unlisted-Mystery-Model"}], {"commercial": True})
-        self.assertEqual(r_unk["overall_verdict"], "BLOCK")
-        self.assertFalse(r_unk["shippable"])
-        r_ncsa = evaluate_four_layer_license(
-            [{"name": "LLVM-NCSA-Tool", "code": "NCSA", "weight": "Apache-2.0", "data": "Clean-Commercial", "dep": "None"}],
-            {"commercial": True},
+class TestChapter12DistillationAndPruningCore(unittest.TestCase):
+    def test_curved_flow_meanflow_identity_shortcut_and_solvers(self):
+        z0 = np.array([-1.0, 0.8], dtype=np.float64)
+        zt = np.array([0.9, -0.3], dtype=np.float64)
+        z_exact = curved_flow_exact_map(z0, 0.0, 1.0, zt, omega=2.4, decay=1.6)
+        # Semigroup flow-map composition: X_{0.4, 1.0}(X_{0.0, 0.4}(z0)) == X_{0.0, 1.0}(z0)
+        z_via = curved_flow_exact_map(
+            curved_flow_exact_map(z0, 0.0, 0.4, zt, omega=2.4, decay=1.6),
+            0.4, 1.0, zt, omega=2.4, decay=1.6,
         )
-        self.assertEqual(r_ncsa["overall_verdict"], "PASS")
-        self.assertTrue(r_ncsa["shippable"])
+        self.assertTrue(np.allclose(z_via, z_exact, atol=1e-13))
 
-    def test_pareto_frontier_dominance_invariants(self):
-        scenarios = build_selection_scenarios()
-        for name, sc in scenarios.items():
-            res = pareto_frontier_select(sc["candidates"], sc["constraints"], sc["objectives"])
-            self.assertEqual(res["n_feasible"] + res["n_rejected"], res["n_total"], msg=name)
-            self.assertGreaterEqual(res["n_pareto"], 1, msg=name)
-            # No Pareto candidate may appear in dominated_by
-            for p_name in res["pareto_names"]:
-                self.assertNotIn(p_name, res["dominated_by"], msg=name)
-            # Every dominated candidate must have at least one dominator
-            for dom_name, doms in res["dominated_by"].items():
-                self.assertGreaterEqual(len(doms), 1, msg=f"{name}:{dom_name}")
-            # Every rejected candidate must have >= 1 reason
-            for rej in res["rejected"]:
-                self.assertGreaterEqual(len(rej["reasons"]), 1, msg=name)
+        # P0-13: Forward lower-endpoint MeanFlow PDE identity (+ sign) and Rule N2 forward jump z_1 = z_0 + u(z_0, 0, 1)
+        z_src_mf = curved_flow_exact_map(z0, 0.0, 0.2, zt, omega=2.4, decay=1.6)
+        mf = verify_meanflow_identity(z_src_mf, 0.2, 0.7, zt, omega=2.4, decay=1.6)
+        self.assertLess(mf["identity_residual"], 1e-8)
 
-    def test_e13_experiments_determinism_and_runtime_budget(self):
+        # 1-step & 2-step genuine forward MeanFlow recover exact endpoint z_exact to machine precision
+        z1_mf1 = z0 + exact_meanflow_avg_velocity(z0, 0.0, 1.0, zt, omega=2.4, decay=1.6)
+        z_h = z0 + 0.5 * exact_meanflow_avg_velocity(z0, 0.0, 0.5, zt, omega=2.4, decay=1.6)
+        z1_mf2 = z_h + 0.5 * exact_meanflow_avg_velocity(z_h, 0.5, 1.0, zt, omega=2.4, decay=1.6)
+        self.assertLess(float(np.linalg.norm(z1_mf1 - z_exact)), 1e-13)
+        self.assertLess(float(np.linalg.norm(z1_mf2 - z_exact)), 1e-13)
+
+        # Degenerate limit tau_dst -> tau_src recovers instantaneous velocity at z_src
+        u_lim = exact_meanflow_avg_velocity(z_src_mf, 0.2, 0.2, zt, omega=2.4, decay=1.6)
+        v_inst = curved_flow_velocity(z_src_mf, 0.2, zt, omega=2.4, decay=1.6)
+        self.assertTrue(np.allclose(u_lim, v_inst, atol=1e-14))
+
+        # Shortcut binary self-consistency exact to machine precision
+        sc = verify_shortcut_binary_consistency(z0, 0.1, 0.3, zt, omega=2.4, decay=1.6)
+        self.assertLess(sc["consistency_err"], 1e-13)
+
+        # Solver accuracy ordering: 2-step Euler >> 16-step Euler >> 16-step Midpoint >> 1-step LSD
+        v_fn = lambda z, tau: curved_flow_velocity(z, tau, zt, omega=2.4, decay=1.6)
+        err_e2 = float(np.linalg.norm(integrate_ode_euler(z0, v_fn, 2)[-1] - z_exact))
+        err_e16 = float(np.linalg.norm(integrate_ode_euler(z0, v_fn, 16)[-1] - z_exact))
+        err_m16 = float(np.linalg.norm(integrate_ode_midpoint(z0, v_fn, 16)[-1] - z_exact))
+        err_lsd1 = float(np.linalg.norm(z0 + shortcut_forward_avg_velocity(z0, 0.0, 1.0, zt, omega=2.4, decay=1.6) - z_exact))
+        self.assertGreater(err_e2, err_e16 * 5.0)
+        self.assertGreater(err_e16, err_m16 * 5.0)
+        self.assertLess(err_lsd1, 1e-13)
+
+        # RTFx strictly increases as NFE decreases from 32 -> 1
+        rows = few_step_distill_rtfx_table(step_ms=3.0, hop_ms=80.0)
+        rtfxs = [float(r["rtfx"]) for r in rows]
+        self.assertEqual(rtfxs, sorted(rtfxs))
+        self.assertAlmostEqual(float(rows[-1]["speedup_vs_16cfg_x"]), 32.0, places=12)
+
+    def test_triage_audiotetris_spark_and_audiokv(self):
+        rng = np.random.default_rng(1234)
+        w_true = np.array([2.0, -1.5, 0.8, 0.0, 0.0, 0.0])
+        h_tr = rng.standard_normal((200, 6))
+        a_tr = np.maximum(0.05, 1.0 + h_tr @ w_true + rng.standard_normal(200) * 0.1)
+        h_te = rng.standard_normal((150, 6))
+        a_te = np.maximum(0.05, 1.0 + h_te @ w_true + rng.standard_normal(150) * 0.1)
+        tr = triage_closed_form_pruner(h_tr, a_tr, h_te, a_te, keep_ratio=0.355, base_window_min=22.0)
+        self.assertGreater(float(tr["r2_test"]), 0.80)
+        self.assertGreater(float(tr["expanded_window_min"]), 60.0)
+        self.assertGreater(float(tr["prefill_attn_flop_reduction_pct"]), 85.0)
+
+        # AudioTETRIS recovers abrupt consonant bursts far better than uniform stride
+        h_seq = np.zeros((80, 6), dtype=np.float64)
+        cmask = np.zeros(80, dtype=bool)
+        for pos in (5, 14, 23, 37, 49, 61, 73):
+            cmask[pos] = True
+            h_seq[pos] = rng.standard_normal(6) * 4.0
+        at = audiotetris_transition_pruner(h_seq, cmask, keep_ratio=0.25)
+        self.assertEqual(at["tetris_consonant_recall_pct"], 100.0)
+        self.assertGreater(at["tetris_consonant_recall_pct"], at["uniform_consonant_recall_pct"] + 40.0)
+
+        # SPAR-K cuts peak drift dramatically vs naive early exit while saving >30% compute
+        sp = spark_periodic_early_exit_sim(n_frames=100, n_layers=32, exit_layer=16, refresh_period=4)
+        self.assertGreater(sp["drift_reduction_x"], 3.0)
+        self.assertGreater(sp["spark_compute_saving_pct"], 30.0)
+
+        # AudioKV compresses KV memory proportionally to layer keep ratios
+        akv = audiokv_layered_compression_budget(32, 8, 128, 8192, shallow_layers=16, shallow_keep_ratio=0.25, deep_keep_ratio=0.50)
+        self.assertAlmostEqual(akv["effective_avg_keep_ratio"], 0.375, places=12)
+        self.assertAlmostEqual(akv["kv_memory_saving_pct"], 62.5, places=12)
+
+
+class TestChapter12ExperimentsAndAudioAssets(unittest.TestCase):
+    def test_all_18_experiments_fast_and_deterministic(self):
         t0 = time.perf_counter()
-        r1 = run_all_experiments()
+        res1 = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        r2 = run_all_experiments()
-        self.assertEqual(r1, r2)
-        expected_keys = {f"E13-{i:02d}" for i in range(1, 17)}
-        self.assertEqual(set(r1.keys()), expected_keys)
-        self.assertLess(elapsed, 2.0, msg=f"Ch13 experiments took {elapsed:.3f}s > 2.0s budget")
+        res2 = run_all_experiments()
+        self.assertEqual(len(res1), 18)
+        for i in range(1, 19):
+            self.assertIn(f"E13-{i:02d}", res1)
+        self.assertEqual(res1, res2)
+        self.assertLess(elapsed, 0.5)
+
+    def test_ch12_audio_manifest_and_shared_export_gains(self):
+        # Strictly verify all 8 WAVs and MANIFEST.json match generator byte-for-byte
+        check_audio(AUDIO_DIR)
+        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
+        self.assertEqual(manifest["chapter"], "ch13")
+        self.assertEqual(len(manifest["files"]), 8)
+        self.assertEqual(tuple(f["filename"] for f in manifest["files"]), EXPECTED_WAVS)
+
+        # Verify shared export gain contract (identical export_gain within every audio group)
+        gains_by_group: dict[str, set[float]] = {}
+        for item in manifest["files"]:
+            gains_by_group.setdefault(item["group"], set()).add(item["export_gain"])
+        for grp, gain_set in gains_by_group.items():
+            self.assertEqual(len(gain_set), 1, f"Group {grp} must use a single shared export gain")
+
+        # Verify physical ordering reflected in audio diagnostics
+        diag = manifest["diagnostics"]
+        self.assertGreater(diag["vocoder_mixed_si_sdr_db"], diag["vocoder_full_int4_si_sdr_db"] + 20.0)
+        self.assertLess(diag["encoder_w4a8_fricative_err_db"], diag["encoder_w4a4_fricative_err_db"] - 10.0)
+        self.assertGreater(diag["ode_2step_meanflow_sisdr_db"], diag["ode_2step_euler_sisdr_db"] + 30.0)
 
 
 if __name__ == "__main__":

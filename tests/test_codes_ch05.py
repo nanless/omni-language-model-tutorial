@@ -371,7 +371,7 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
         t0 = time.perf_counter()
         results = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        expected_ids = [f"E05-{i:02d}" for i in range(1, 19)]
+        expected_ids = [f"E05-{i:02d}" for i in range(1, 21)]
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 5 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
@@ -410,3 +410,12 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCh05CodeSwitchingAdditions(unittest.TestCase):
+    def test_e05_19_and_20_codeswitching_lal_and_mer(self):
+        res = run_all_experiments()
+        self.assertEqual(len(res), 20)
+        self.assertTrue(res['E05-19']['lal_correct'])
+        self.assertAlmostEqual(res['E05-20']['mer_pct'], 22.2222, places=2)
+        self.assertAlmostEqual(res['E05-20']['whitespace_wer_pct'], 60.0, places=2)

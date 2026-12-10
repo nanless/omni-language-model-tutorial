@@ -137,7 +137,7 @@ class TestAppendixANumericalTraps(unittest.TestCase):
         rep = verify_app_a()
         elapsed = time.perf_counter() - t0
         self.assertEqual(rep["count"], 15)
-        self.assertEqual(set(rep["results"].keys()), {f"E19-{i:02d}" for i in range(1, 16)})
+        self.assertEqual(set(rep["results"].keys()), {f"E20-{i:02d}" for i in range(1, 16)})
         self.assertLess(elapsed, 0.4)
 
 
@@ -185,14 +185,14 @@ class TestAppendixBTriageAndCapstones(unittest.TestCase):
         rep = verify_app_b()
         elapsed = time.perf_counter() - t0
         self.assertEqual(rep["count"], 12)
-        self.assertEqual(set(rep["results"].keys()), {f"E20-{i:02d}" for i in range(1, 13)})
+        self.assertEqual(set(rep["results"].keys()), {f"E21-{i:02d}" for i in range(1, 13)})
         self.assertLess(elapsed, 0.4)
 
         # Spot-check analytical identities inside capstones
         r = rep["results"]
-        self.assertAlmostEqual(r["E20-07"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
-        self.assertAlmostEqual(r["E20-09"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
-        self.assertAlmostEqual(r["E20-12"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
+        self.assertAlmostEqual(r["E21-07"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
+        self.assertAlmostEqual(r["E21-09"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
+        self.assertAlmostEqual(r["E21-12"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
 
 
 class TestAppendixCGate3Proofs(unittest.TestCase):
@@ -253,7 +253,7 @@ class TestAppendixCGate3Proofs(unittest.TestCase):
         t0 = time.perf_counter()
         rep = verify_app_c()
         elapsed = time.perf_counter() - t0
-        self.assertEqual(set(rep["sections"].keys()), {"21.1", "21.2", "21.3", "21.4", "21.5", "21.6"})
+        self.assertEqual(set(rep["sections"].keys()), {"22.1", "22.2", "22.3", "22.4", "22.5", "22.6"})
         self.assertLess(elapsed, 0.5)
 
 

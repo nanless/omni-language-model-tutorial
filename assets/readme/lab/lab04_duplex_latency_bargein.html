@@ -88,7 +88,7 @@
     <div>
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
       <a href="../../../site/00a_quickstart.html" data-site-page="00a_quickstart.html" data-i18n="backQuick">15 分钟入门前哨</a>
-      <a href="../../../site/09_full-duplex-dialogue.html" data-site-page="09_full-duplex-dialogue.html" data-i18n="backCh9">第 9 章正文 →</a>
+      <a href="../../../site/11_full-duplex-dialogue.html" data-site-page="11_full-duplex-dialogue.html" data-i18n="backCh9">第 11 章正文 →</a>
     </div>
     <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
@@ -313,7 +313,7 @@ const Lab4 = (function () {
       guideAria: "3 步引导探索",
       backHome: "← 中文课程站",
       backQuick: "15 分钟入门前哨",
-      backCh9: "第 9 章正文 →",
+      backCh9: "第 11 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 04",
       title: "为什么 1 秒延迟会毁掉自然对话？",
       intro: "人类面对面交谈的轮次间隔平均约 200 ms。切换级联管线与原生全双工，点“发送提问”看实时时间线播放头推进，待助手进入 SPEAK 发声后再点击“立即打断 / 回馈词”，直观对比五态机与回滚行为。",
@@ -348,7 +348,7 @@ const Lab4 = (function () {
       guideAria: "3-Step Guided Discovery",
       backHome: "← English Site",
       backQuick: "15-Min Quickstart",
-      backCh9: "Chapter 9 Text →",
+      backCh9: "Chapter 11 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 04",
       title: "Why Does a 1-Second Latency Break Natural Conversation?",
       intro: "Human face-to-face turn gaps average ~200 ms. Toggle Cascaded vs. Native Full-Duplex, click Send to watch the live timeline playhead advance, and trigger Barge-In / Backchannel once SPEAK starts to compare FSM & rollback behavior.",
@@ -358,7 +358,7 @@ const Lab4 = (function () {
       g2h: "② Drag Bottlenecks & Switch Mode",
       g2p: "Drag VAD Wait & Network RTT sliders to see why serial pipelines struggle below 500 ms; then switch to Native Full-Duplex (320 ms) and watch DUAL absorb 'uh-huh'!",
       g3h: "③ Scale to Real Models (Why Systems Do This)",
-      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 9-10).",
+      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 11-10).",
       step1: "01 / Pick Voice Agent Mode & Simulate Turn",
       mCas: "Cascaded (1150 ms)",
       mDup: "Native Full-Duplex (320 ms)",
@@ -751,7 +751,7 @@ const Lab4 = (function () {
       box.className = "note-box alert";
       box.textContent = zh
         ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章）。`
-        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 9-10).`;
+        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 11-10).`;
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh

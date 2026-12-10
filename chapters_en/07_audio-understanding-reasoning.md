@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/07_audio-understanding-reasoning.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with cosine similarity, Softmax, cross-entropy, and ridge-regression linear algebra from Chapter 0, plus the acoustic front-ends and cross-modal adapters of Chapter 2. Under our dual-track layout, **§7.1–§7.4** form the required engineering core; on a first pass, readers may skip `[★★ Advanced]` **§7.5** (mechanistic interpretability and AudioSAE). This chapter contains no RL policy-gradient or group-relative advantage derivations—every verifiable-reward RL reference serves purely as a black-box interface pointing to Chapter 11 §11.4 and Appendix C §21.1. All pure-NumPy, zero-GPU experiments reside in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes familiarity with cosine similarity, Softmax, cross-entropy, and ridge-regression linear algebra from Chapter 0, plus the acoustic front-ends and cross-modal adapters of Chapter 2. Under our dual-track layout, **§7.1–§7.4** form the required engineering core; on a first pass, readers may skip `[★★ Advanced]` **§7.5** (mechanistic interpretability and AudioSAE). This chapter contains no RL policy-gradient or group-relative advantage derivations—every verifiable-reward RL reference serves purely as a black-box interface pointing to Chapter 10 §10.4 and Appendix C §22.1. All pure-NumPy, zero-GPU experiments reside in [`chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py).
 
 Chapters 5 and 6 examined converting speech into text and generating speech from text. Yet the real auditory world extends far beyond clean read speech: a single ten-second clip may layer an approaching siren, a speaker's restrained scoff, and intensifying rain. Collapsing such a scene through ASR into plain text erases sarcastic intonation, physical causality, and exact event ordering at the text bottleneck.
 
@@ -53,15 +53,15 @@ $$
 
 By symmetry of $S$, text-to-audio loss is also $0.513015\ \mathrm{nats}$, giving symmetric average loss $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$—extracting a cross-modal mutual-information lower bound of $0.180132\ \mathrm{nats}$ below the random ceiling $\ln 2 \approx 0.693147\ \mathrm{nats}$.
 
-Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0.55` vs. `hard-neg = 0.35`) and compare **`T = 1.0`** against CLAP's classic **`T = 0.07`** by hand:
+Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0.55` vs. `hard-neg = 0.35`) and compare **$T_{\mathrm{temp}} = 1.0$** against CLAP's classic **$T_{\mathrm{temp}} = 0.07$** by hand:
 
-| Temperature $T_{\mathrm{temp}}$ | Logit Gap $\Delta S / T$ | Positive Prob $P_{11}$ | Hard-Neg Prob $P_{12}$ | Symmetric Loss (nats) | Hard-Neg Cosine Grad Weight $P_{12} / T$ |
+| Temperature $T_{\mathrm{temp}}$ | Logit Gap $\Delta S / T_{\mathrm{temp}}$ | Positive Prob $P_{11}$ | Hard-Neg Prob $P_{12}$ | Symmetric Loss (nats) | Hard-Neg Cosine Grad Weight $P_{12} / T_{\mathrm{temp}}$ |
 |---|---|---|---|---|---|
-| $T = 1.00$ (too flat) | $0.20$ | $0.5498$ | $0.4502$ | $0.5981$ | $0.450$ (weak repulsion) |
-| $T = 0.50$ (`E07-01`) | $0.40$ | $0.5987$ | $0.4013$ | $0.5130$ | $0.803$ (moderate repulsion) |
-| $T = 0.07$ (CLAP classic) | $2.857$ | $0.9457$ | $0.0543$ | $0.0558$ | $0.776$ (focuses on hard negatives; peak near $T \approx 0.12$) |
+| $T_{\mathrm{temp}} = 1.00$ (too flat) | $0.20$ | $0.5498$ | $0.4502$ | $0.5981$ | $0.450$ (weak repulsion) |
+| $T_{\mathrm{temp}} = 0.50$ (`E07-01`) | $0.40$ | $0.5987$ | $0.4013$ | $0.5130$ | $0.803$ (moderate repulsion) |
+| $T_{\mathrm{temp}} = 0.07$ (CLAP classic) | $2.857$ | $0.9457$ | $0.0543$ | $0.0558$ | $0.776$ (focuses on hard negatives; peak near $T_{\mathrm{temp}} \approx 0.12$) |
 
-This table resolves a common puzzle: **why does the gradient at `T = 0.07` shrink late in training?** Mid-training, margins are tight ($\Delta S = 0.20$), so $T \approx 0.07\text{–}0.12$ concentrates gradient push onto hard negatives. Late in convergence, once margins widen to $\Delta S = 0.54$ (`0.88` vs. `0.34`), $\Delta S/T = 7.71$ drives $P_{12} \approx 0.00045$ and $P_{12}/T \approx 0.006$, naturally annealing easy pairs so updates shift toward harder remaining confusions.
+This table resolves a common puzzle: **why does the gradient at $T_{\mathrm{temp}} = 0.07$ shrink late in training?** Mid-training, margins are tight ($\Delta S = 0.20$), so $T_{\mathrm{temp}} \approx 0.07\text{–}0.12$ concentrates gradient push onto hard negatives. Late in convergence, once margins widen to $\Delta S = 0.54$ (`0.88` vs. `0.34`), $\Delta S / T_{\mathrm{temp}} = 7.71$ drives $P_{12} \approx 0.00045$ and $P_{12} / T_{\mathrm{temp}} \approx 0.006$, naturally annealing easy pairs so updates shift toward harder remaining confusions.
 
 Formally, given $B$ in-batch audio embeddings $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ and text embeddings $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$, normalize onto the unit sphere and build the $B\times B$ logit matrix $\mathbf{L}$ using temperature $T_{\mathrm{temp}} > 0$:
 
@@ -113,7 +113,7 @@ Eq. (7-5) exposes the geometry of hyperspherical contrastive optimization: subtr
 **Degenerate-limit and mutual-information checks**:
 
 1. **Orthogonal or high-temperature limit**: When embeddings are mutually orthogonal ($S_{ij} \equiv 0$) or $T_{\mathrm{temp}} \to +\infty$, Softmax collapses to uniform $1/B$ and loss equals exact $\ln B$. In `E07-01`, an orthogonal $B=4$ batch gives $1.386294$ with exact `0.0` error against $\ln 4$.
-2. **Batch size and MI lower bound**: Formally, audio-text mutual information satisfies $I(A; T) \ge \ln B - \mathcal{L}_{\mathrm{CLAP}}$ (variational proof in Appendix C §21.3). Raising effective negative batch size $B$ directly lifts this bound, explaining why LAION-CLAP and MS-CLAP rely on large batches.
+2. **Batch size and MI lower bound**: Formally, audio-text mutual information satisfies $I(A; T) \ge \ln B - \mathcal{L}_{\mathrm{CLAP}}$ (variational proof in Appendix C §22.3). Raising effective negative batch size $B$ directly lifts this bound, explaining why LAION-CLAP and MS-CLAP rely on large batches.
 3. **Temperature sharpness trade-off**: On a well-aligned batch (`E07-02`), tightening $T_{\mathrm{temp}}$ from $0.50 \to 0.07 \to 0.02$ drives loss from $0.364548 \to 1.1\times 10^{-5} \to 0$. Yet overly small initial $T_{\mathrm{temp}}$ concentrates gradients onto a handful of hard negatives and destabilizes training, so implementations learn $\ln(1/T_{\mathrm{temp}})$ capped at an upper clamp (e.g., $\le \ln 100$).
 
 At inference time, CLAP performs **zero-shot classification** and retrieval without fine-tuning: construct $C$ class text prototypes $\{\hat{\mathbf{t}}_c\}_{c=1}^{C}$ (e.g., `"a sound of {class}"`) and compute scaled cosine posteriors:
@@ -167,7 +167,7 @@ Early pioneers (**LTU / LTU-AS** and **Pengi**) established the end-to-end "audi
 
 1. **SALMONN (`arXiv:2310.13289`) — Curing speech bias and task overfitting**. Pairs Whisper and BEATs frame-by-frame through a window-level Q-Former ($0.34\ \mathrm{s}$ windows, see Chapter 2 §2.4.3) into a LoRA-tuned backbone. Equally influential is its diagnosis of **task overfitting**: after standard multitask SFT, models default to rote transcription on unseen instructions; brief **activation tuning** on a small set of long-story and cross-modal reasoning samples lifts LoRA suppression and restores open generalization.
 2. **Qwen2-Audio & Qwen3-Omni-Captioner (`arXiv:2407.10759`, `2509.17765`) — Natural instructions and low-hallucination captioning**. Qwen2-Audio (8.2B) dropped manual task tags to unify voice chat and acoustic analysis under natural language. Open-weight **Qwen3-Omni-30B-A3B-Captioner** (Apache-2.0) specializes in low-hallucination fine-grained audio captioning, serving as a core synthetic caption teacher in Chapters 10a and 11.
-3. **Audio Flamingo 3 & AF-Next (`arXiv:2507.08128`, `2604.10905`) — 30-minute long audio and temporal grounding**. Evolving from sliding-window CLAP to unified single-tower **AF-Whisper + lightweight MLP**, **AF-Next** extends continuous comprehension to **30 minutes** with timestamp-anchored **Temporal Audio CoT** (note its noncommercial weights license `L12`; see Chapter 13 for commercial auditing).
+3. **Audio Flamingo 3 & AF-Next (`arXiv:2507.08128`, `2604.10905`) — 30-minute long audio and temporal grounding**. Evolving from sliding-window CLAP to unified single-tower **AF-Whisper + lightweight MLP**, **AF-Next** extends continuous comprehension to **30 minutes** with timestamp-anchored **Temporal Audio CoT** (note its noncommercial weights license `L12`; see Chapter 14 for commercial auditing).
 4. **Anti-forgetting & efficient 5 Hz open tracks (DeSTA2.5-Audio, MiDashengLM-7B, Fun-Audio-Chat)**. **DeSTA2.5-Audio** (`2507.02768`) lets the base LLM self-generate 5M `DeSTA-AQA5M` alignment targets to prevent external labels from eroding text reasoning. **MiDashengLM-7B** (`2508.03983`, Apache-2.0) combines a 5 Hz `Dasheng` encoder with general-caption pretraining for ~`4x` faster TTFT and `20x` throughput, while **Fun-Audio-Chat** (`2512.20156`, Apache-2.0) uses 5 Hz dual-resolution tokens for high-efficiency audio QA and voice chat.
 
 Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min window), **Qwen3.5-Omni** (256K hybrid MoE), and **MiMo-Audio** reside in Chapter 4. For local recipes covering additional models (`GAMA`, `MiDashengLM-Gen/Spatial`) plus the complete 20+ model selection matrix and license ledger, consult [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md); the milestone card below summarizes the main text:
@@ -186,7 +186,7 @@ Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min wind
 
 When reading audio understanding leaderboards, the first pitfall to avoid is **MMAU version and mode drift**. Original MMAU (`arXiv:2410.19168`) contains 1,000 four-way `test-mini` questions; label corrections later produced **`MMAU-v05.15.25`**, and direct decoding differs sharply from `+Think` mode—for example, `MiMo-Audio-7B-Instruct` spans over 20 percentage points across original vs. `v05.15.25` splits, so never compare raw scores across versions.
 
-The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) `matrix_4`, Chapter 13 §13.2, and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
+The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) `matrix_4`, Chapter 14 §14.2, and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
 | Representative Model (Access) | MMAU (%) $\uparrow$ | MMAU-Pro (%) $\uparrow$ | MMAR (%) $\uparrow$ | Role & Primary Split Notes |
 |---|---|---|---|---|
@@ -280,7 +280,7 @@ f_{\mathrm{cent}}[\ell] = \frac{\sum_{k=0}^{N_{\mathrm{fft}}/2} f_k\, |X[k, \ell
 \tag{7-9}
 $$
 
-> **Minimal Operational Metric Box (SER Evaluation; full rules in Chapter 13)**: Emotion corpora are heavily imbalanced (neutral often exceeds 50%). Letting $N_c$ and $\mathrm{TP}_c$ denote class-$c$ support and true positives, **Weighted Accuracy (WA)** equals micro-average accuracy $\frac{\sum_c \mathrm{TP}_c}{\sum_c N_c}$, which majority classes easily inflate; **Unweighted Accuracy (UA)** equals macro-average recall $\frac{1}{C}\sum_{c=1}^{C}\frac{\mathrm{TP}_c}{N_c}$; **Macro-F1** averages per-class F1. Cross-corpus SER evaluations must always report UA and Macro-F1, never WA alone.
+> **Minimal Operational Metric Box (SER Evaluation; full rules in Chapter 14)**: Emotion corpora are heavily imbalanced (neutral often exceeds 50%). Letting $N_c$ and $\mathrm{TP}_c$ denote class-$c$ support and true positives, **Weighted Accuracy (WA)** equals micro-average accuracy $\frac{\sum_c \mathrm{TP}_c}{\sum_c N_c}$, which majority classes easily inflate; **Unweighted Accuracy (UA)** equals macro-average recall $\frac{1}{C}\sum_{c=1}^{C}\frac{\mathrm{TP}_c}{N_c}$; **Macro-F1** averages per-class F1. Cross-corpus SER evaluations must always report UA and Macro-F1, never WA alone.
 
 The three listening clips below share identical four-vowel phonetic content and unified export gain `0.55`, varying only prosodic physics (measured directly from these waveforms in `E07-07`). Listen blind first, then verify against the exact timestamps:
 
@@ -333,8 +333,8 @@ In `E07-09`, angry acoustic margin $\Delta_a = 2.4 - (-0.8) = 3.2$ against flatt
 Read **Figure 37** (an illustrative mechanistic confusion-matrix and Gaussian-cluster simulation rather than a single-corpus leaderboard) left to right to compare stripping sound away versus retaining prosody:
 
 1. **Left panel (a) — transcript-only "neutral black hole" (mechanistic simulation)**: Focus on the red dashed box on the left column. In this simulated bottleneck, judging emotion from ASR transcripts alone flattens **`41%`** of Happy, **`36%`** of Angry, and **`44%`** of Sad utterances into Neutral—erasing nearly half of true affect and sarcasm.
-2. **Center panel (b) — diagonal recovery with acoustic prosody (mechanistic simulation)**: Adding $F_0$, energy, and speaking rate lifts simulated row-normalized recall across Neutral, Happy, Angry, and Sad cleanly to **`84%–87%`**, shrinking off-diagonal confusions into single digits.
-3. **Right panel (c) — continuous 2D Valence–Arousal space**: Projecting the four clusters onto the continuous affective plane shows why both modalities matter. Vertical **Arousal** aligns directly with pure acoustic physics—high-arousal Angry and Happy sit up top (higher $F_0$, stronger energy, faster pace) while low-arousal Sad sits below (flat pitch, longer pauses)—whereas horizontal **Valence** splits negative (left: Angry/Sad) from positive (right: Happy), requiring linguistic context alongside prosody. Cross-corpus z-norm recovery and Eq. (7-10)'s sarcasm flip at $\alpha^* = 4/9$ are verified numerically in `E07-08` and `E07-09`.
+2. **Center panel (b) — diagonal recovery with acoustic prosody (mechanistic simulation)**: Adding $f_0$, energy, and speaking rate lifts simulated row-normalized recall across Neutral, Happy, Angry, and Sad cleanly to **`84%–87%`**, shrinking off-diagonal confusions into single digits.
+3. **Right panel (c) — continuous 2D Valence–Arousal space**: Projecting the four clusters onto the continuous affective plane shows why both modalities matter. Vertical **Arousal** aligns directly with pure acoustic physics—high-arousal Angry and Happy sit up top (higher $f_0$, stronger energy, faster pace) while low-arousal Sad sits below (flat pitch, longer pauses)—whereas horizontal **Valence** splits negative (left: Angry/Sad) from positive (right: Happy), requiring linguistic context alongside prosody. Cross-corpus z-norm recovery and Eq. (7-10)'s sarcasm flip at $\alpha^* = 4/9$ are verified numerically in `E07-08` and `E07-09`.
 
 > **Failure Boundary**: In cross-corpus or open-mic deployment, omitting speaker-level prosodic z-normalization and same-text/opposite-affect contrastive training triggers over 15-point UA drops on unseen speakers and high-confidence misclassifications of sarcasm as literal sentiment.
 
@@ -346,7 +346,7 @@ Read **Figure 37** (an illustrative mechanistic confusion-matrix and Gaussian-cl
 
 Test-time compute scaling with long chain-of-thought traces (`<think>...</think>`) transformed math and coding LLMs. Porting the same recipe to audio uncovered a counterintuitive phenomenon rarely seen in text: letting audio models think longer often **lowered** accuracy instead of raising it. This section examines why acoustic reasoning is fundamentally harder than text reasoning, why long CoT triggers **inverted scaling**, and how flagship systems restore acoustic grounding.
 
-> **Cross-Chapter Scope Note**: This section focuses strictly on acoustic reasoning mechanisms, data construction, inverted-scaling dynamics, and conceptual modality-grounded filtering. All RL policy-gradient objectives (GRPO, RLVR, GSPO), group-relative advantage $\hat{A}_j$ derivations, and reward-hacking defenses act here solely as a **black-box verifiable-answer optimization interface** defined in full in Chapter 11 §11.4 and Appendix C §21.1.
+> **Cross-Chapter Scope Note**: This section focuses strictly on acoustic reasoning mechanisms, data construction, inverted-scaling dynamics, and conceptual modality-grounded filtering. All RL policy-gradient objectives (GRPO, RLVR, GSPO), group-relative advantage $\hat{A}_j$ derivations, and reward-hacking defenses act here solely as a **black-box verifiable-answer optimization interface** defined in full in Chapter 10 §10.4 and Appendix C §22.1.
 
 <a name="sec-7-4-1"></a>
 
@@ -364,7 +364,7 @@ Early audio chain-of-thought and verifiable-reward explorations mapped out this 
 
 - **Audio-CoT (`arXiv:2501.07246`)**: systematically tested zero-shot and structured audio CoT, finding gains on multi-hop problems alongside added hallucinations on simple perceptual questions.
 - **Audio-Reasoner (`arXiv:2503.02318`)**: built the 1.2M-sample **CoTA** corpus on `Qwen2-Audio-Instruct`, enforcing a four-stage structured trace (plan → detailed auditory caption → reasoning → summary) with early test-time scaling gains on MMAU and AIR-Bench.
-- **R1-AQA (`arXiv:2503.11197`)**: connected a verifiable-answer RL black-box interface (Chapter 11 §11.4) to `Qwen2-Audio-7B-Instruct` using only ~38k QA pairs, jumping to **`64.5%`** on MMAU `test-mini` above SFT—yet carefully noting that **longer free-form reasoning traces did not reliably beat concise direct answers**.
+- **R1-AQA (`arXiv:2503.11197`)**: connected a verifiable-answer RL black-box interface (Chapter 10 §10.4) to `Qwen2-Audio-7B-Instruct` using only ~38k QA pairs, jumping to **`64.5%`** on MMAU `test-mini` above SFT—yet carefully noting that **longer free-form reasoning traces did not reliably beat concise direct answers**.
 - **Ke-Omni-R & Audio-Thinker (`arXiv:2508.08039`)**: Ke-Omni-R capped internal thinking on Qwen2.5-Omni-7B around ~50 words to curb drift; Audio-Thinker introduced adaptive gating to skip thinking on trivial perception while engaging deep reasoning on multi-hop questions.
 - **Disambiguating three `Omni-R1` papers**: `arXiv:2505.09439` revealed that pure text-only verifiable RL transfers substantial gains to audio LMs, exposing heavy text-shortcut reliance; `arXiv:2505.20256` pairs global-coarse and local-fine dual systems for audio-visual reasoning; `arXiv:2601.09536` explores unified multimodal generative reasoning.
 - **Audio Flamingo Sound-CoT (`arXiv:2508.11818`)**: built an automated sound-reasoning pipeline yielding 1.24M `AF-CoT-Train` samples and `AF-Reasoning-Eval` anchored to acoustic evidence.
@@ -427,7 +427,7 @@ Read **Figure 38** (mechanistic scaling simulation) and **Figure 111** together 
 
 1. **Figure 38 left panel (a) — locate the `≈ 50 tok` inverted-scaling peak (mechanistic simulation)**: The red dashed **text-surrogate CoT (TSR)** curve peaks near **`≈ 50` tokens** (matching `E07-11`'s analytical peak $L^* = 40$ tokens) and then degrades below `60%` as overthinking takes over. The ochre dash-dotted **length-capped concise CoT** (`≈ 50–128 tok`) offers only a temporary cap, whereas solid green **acoustic-reanchored CoT (MGRD mechanism)** scales monotonically with deliberation budget.
 2. **Figure 38 right panel (b) — verify Eq. (7-11) attention dilution**: Starting around `80%` audio attention share, dashed TSR crosses the `< 10%` audio-evidence failure threshold near step `160`, whereas solid ATT keeps looking back at audio K/V and stays well above the threshold even at step `600`.
-3. **Figure 111 — connect `"Great, overtime again!"` with the `① → ② → ③` MGRD loop**: The top red dashed box traces STT collapsing audio attention from **`42%`** (`L=20`) → **`18%`** (`L=150`) → **`7%`** (`L=400`), flipping the answer to `[Happy]`. The bottom green solid box shows anchored ATT holding an attention floor **`≥ 44%`** (`48% / 46% / 44%`) via **`① Cold-Start SFT → ② Acoustic-Anchor Filter (dual gate: right answer + acoustic evidence) → ③ Iter SFT + GRPO`** across outer $M$-round self-distillation, where $R = r_{\mathrm{acc}} + \lambda r_{\mathrm{acoust}} + r_{\mathrm{fmt}}$ weights accuracy, acoustic grounding, and format (RL optimization in Chapter 11). The right panel confirms scaling reversal: **`98.7%`** (ATT/MGRD positive scale) vs. **`59.1%`** (STT inverse scaling) on Big-Bench Audio, lifting the 5-task average from `68.3%` to `83.6%`.
+3. **Figure 111 — connect `"Great, overtime again!"` with the `① → ② → ③` MGRD loop**: The top red dashed box traces STT collapsing audio attention from **`42%`** (`L=20`) → **`18%`** (`L=150`) → **`7%`** (`L=400`), flipping the answer to `[Happy]`. The bottom green solid box shows anchored ATT holding an attention floor **`≥ 44%`** (`48% / 46% / 44%`) via **`① Cold-Start SFT → ② Acoustic-Anchor Filter (dual gate: right answer + acoustic evidence) → ③ Iter SFT + GRPO`** across outer $M$-round self-distillation, where $R = r_{\mathrm{acc}} + \lambda r_{\mathrm{acoust}} + r_{\mathrm{fmt}}$ weights accuracy, acoustic grounding, and format (RL optimization in Chapter 10). The right panel confirms scaling reversal: **`98.7%`** (ATT/MGRD positive scale) vs. **`59.1%`** (STT inverse scaling) on Big-Bench Audio, lifting the 5-task average from `68.3%` to `83.6%`.
 
 <a name="sec-7-4-3"></a>
 
@@ -435,7 +435,7 @@ Read **Figure 38** (mechanistic scaling simulation) and **Figure 111** together 
 
 Three representative architectures broke inverted scaling via modality-grounded filtering, cold-start-free emergence, and free self-supervised verifiable rewards:
 
-1. **Step-Audio-R1 (`arXiv:2511.15848`) — Modality-Grounded Reasoning Distillation (MGRD)**. Pairs a frozen Qwen2 audio encoder with **Qwen2.5-32B**. Rather than blindly extending CoT, **MGRD** inserts a conceptual **acoustic-grounding filter** inside iterative refinement: candidate traces must pass not only black-box answer verification (Chapter 11 §11.4), but also discard "lucky text-surrogate" traces that guessed correctly without relying on raw acoustic evidence. In `E07-12`, out of 20 candidate traces (12 correct, including 5 low-grounding surrogates), MGRD filtering removes all 5 shortcuts and raises mean grounding from `0.5967` to `0.8171`.
+1. **Step-Audio-R1 (`arXiv:2511.15848`) — Modality-Grounded Reasoning Distillation (MGRD)**. Pairs a frozen Qwen2 audio encoder with **Qwen2.5-32B**. Rather than blindly extending CoT, **MGRD** inserts a conceptual **acoustic-grounding filter** inside iterative refinement: candidate traces must pass not only black-box answer verification (Chapter 10 §10.4), but also discard "lucky text-surrogate" traces that guessed correctly without relying on raw acoustic evidence. In `E07-12`, out of 20 candidate traces (12 correct, including 5 low-grounding surrogates), MGRD filtering removes all 5 shortcuts and raises mean grounding from `0.5967` to `0.8171`.
 
 Under an identical evaluation harness (`arXiv:2511.15848` Table 1, speech-to-text reasoning suite), Step-Audio-R1 reverses inverted scaling, surpassing Gemini 2.5 Pro and approaching Gemini 3 Pro:
 
@@ -446,13 +446,13 @@ Under an identical evaluation harness (`arXiv:2511.15848` Table 1, speech-to-tex
 | **Step-Audio-R1** (open MGRD flagship) | **83.6** | **98.7** | 95.2 / 75.9 | 77.7 / 70.6 |
 | **Gemini 3 Pro** (closed frontier) | **85.1** | 92.1 | **95.3** / **82.9** | **78.9** / **76.4** |
 
-This lineage bifurcates into two distinct 2026 successors that must not be conflated. **Step-Audio-R1.1** (Jan 2026) targets real-time streaming interaction via a **Dual-Brain Architecture** (*Formulation Brain* + *Articulation Brain*) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 9).
+This lineage bifurcates into two distinct 2026 successors that must not be conflated. **Step-Audio-R1.1** (Jan 2026) targets real-time streaming interaction via a **Dual-Brain Architecture** (*Formulation Brain* + *Articulation Brain*) for asynchronous "think-while-speaking" full-duplex dialogue (Chapter 11).
 
 By contrast, **Step-Audio-R1.5** (`arXiv:2604.25719`, 32B **closed weights**; Apache-2.0 applies only to repo code and evals) diagnoses the **"Verifiable Reward Trap"**: pure RLVR compresses rich continuous speech into brittle discrete answer labels, producing robotic "answering machines" that lose prosodic warmth and conversational immersion.
 
-To escape this trap, Step-Audio-R1.5 shifts to rubric-based **Generative-RM Audio RLHF** (Chapter 11 §11.5), achieving a **`77.97`** 8-benchmark average—including **`79.03`** on **`MMSU`**, **`98.30`** on **`Big Bench Audio`**, **`77.90`** on **`MMAU`**, and **`41.15%`** on **`Audio MultiChallenge`** (`arXiv:2512.14865`). Note that `77.97` is an 8-benchmark average, whereas Step-Audio-R1's `83.6` above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.
+To escape this trap, Step-Audio-R1.5 shifts to rubric-based **Generative-RM Audio RLHF** (Chapter 10 §10.5), achieving a **`77.97`** 8-benchmark average—including **`79.03`** on **`MMSU`**, **`98.30`** on **`Big Bench Audio`**, **`77.90`** on **`MMAU`**, and **`41.15%`** on **`Audio MultiChallenge`** (`arXiv:2512.14865`). Note that `77.97` is an 8-benchmark average, whereas Step-Audio-R1's `83.6` above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.
 
-2. **Audio-DeepThinker (`arXiv:2604.18187`) — Progressive emergence without CoT cold start**. Avoiding expensive synthetic CoT SFT cold starts, Audio-DeepThinker uses a two-stage progressive verifiable-reward curriculum (black-box RL interface in Chapter 11) to elicit acoustic thinking from **zero synthetic CoT SFT**. Internal circuit analysis further reveals that alignment preserves lower acoustic perception while reshaping upper-layer MoE expert routing.
+2. **Audio-DeepThinker (`arXiv:2604.18187`) — Progressive emergence without CoT cold start**. Avoiding expensive synthetic CoT SFT cold starts, Audio-DeepThinker uses a two-stage progressive verifiable-reward curriculum (black-box RL interface in Chapter 10) to elicit acoustic thinking from **zero synthetic CoT SFT**. Internal circuit analysis further reveals that alignment preserves lower acoustic perception while reshaping upper-layer MoE expert routing.
 3. **Audio-R1 (`arXiv:2610.34609`) — Self-supervised acoustics as free verifiable rewards**. Because labeled acoustic reasoning data is scarce, Audio-R1 turns three classic self-supervised acoustic tasks—**Identity Detection**, **Masked Region Inpainting**, and **Temporal Ordering**—into zero-annotation, zero-judge verifiable QA rewards. Forced to inspect raw physical signals to solve these hard tasks, the model transfers acoustic reasoning zero-shot to unseen AQA benchmarks.
 
 <a name="sec-7-4-4"></a>
@@ -527,8 +527,8 @@ Modern audio reasoning now splits cleanly into three complementary regimes match
 | 2026 Reasoning Regime | Representative Systems | Core Mechanism & Compute Profile | Strengths & Key Trade-Offs |
 |---|---|---|---|
 | **Verifiable-Reward Offline CoT (RLVR + MGRD)** | **Step-Audio-R1** (`2511.15848`), **Audio-R1** (`2610.34609`), **Audio-DeepThinker** (`2604.18187`) | MGRD grounding filters or free self-supervised verifiable rewards + offline multi-hop CoT | Excels at closed-form counting and multi-hop QA; over-optimizing alone triggers the Verifiable Reward Trap |
-| **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 11 §11.5) | Unifies deep reasoning (`MMSU 79.03`, `Big Bench Audio 98.30`, 8-bench `77.97`) with natural prosodic dialogue |
-| **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Delivers sub-second TTFA (`0.39 s` on Gemini 4 Live; `49.3%` Audio MC on StepAudio 3); relies on Ch. 9–10 async backfill |
+| **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 10 §10.5) | Unifies deep reasoning (`MMSU 79.03`, `Big Bench Audio 98.30`, 8-bench `77.97`) with natural prosodic dialogue |
+| **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Delivers sub-second TTFA (`0.39 s` on Gemini 4 Live; `49.3%` Audio MC on StepAudio 3); relies on Ch. 11–10 async backfill |
 
 > **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—induces textual surrogate drift and visual dominance past ~100 tokens, hurts long-audio multi-hop accuracy, and degrades natural prosody via the Verifiable Reward Trap.
 
@@ -546,20 +546,20 @@ Earlier sections diagnosed external LALM pathologies: why layer choice governs p
 
 ### 7.5.1 Layerwise Linear Probing: Acoustic-to-Semantic Gradient and Deep Speaker Re-emergence
 
-Given an $L$-layer encoder with hidden states $\mathbf{H}^{(\ell)} \in \mathbb{R}^{N \times d}$, how do we measure what layer $\ell$ represents explicitly? Freeze the backbone and fit a low-capacity regularized **linear probe** on layer $\ell$. High accuracy proves the target attribute is already linearly disentangled there.
+Given an $L$-layer encoder with hidden states $\mathbf{H}^{(l)} \in \mathbb{R}^{N \times d}$, how do we measure what layer $l$ represents explicitly? Freeze the backbone and fit a low-capacity regularized **linear probe** on layer $l$. High accuracy proves the target attribute is already linearly disentangled there.
 
-**Closed-Form $L_2$ Ridge Probe**: Let centered layer-$\ell$ activations be $\tilde{\mathbf{H}}^{(\ell)} \in \mathbb{R}^{N \times d}$, centered one-hot labels be $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$, and regularization be $\lambda > 0$. Ridge regression minimizes:
+**Closed-Form $L_2$ Ridge Probe**: Let centered layer-$l$ activations be $\tilde{\mathbf{H}}^{(l)} \in \mathbb{R}^{N \times d}$, centered one-hot labels be $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$, and regularization be $\lambda > 0$. Ridge regression minimizes:
 
 $$
-\min_{\mathbf{W} \in \mathbb{R}^{d \times C}} \left\| \tilde{\mathbf{H}}^{(\ell)}\mathbf{W} - \tilde{\mathbf{Y}} \right\|_{F}^{2} + \lambda \left\| \mathbf{W} \right\|_{F}^{2}
+\min_{\mathbf{W} \in \mathbb{R}^{d \times C}} \left\| \tilde{\mathbf{H}}^{(l)}\mathbf{W} - \tilde{\mathbf{Y}} \right\|_{F}^{2} + \lambda \left\| \mathbf{W} \right\|_{F}^{2}
 \tag{7-13}
 $$
 
-Setting the matrix gradient to zero yields $2(\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{H}}^{(\ell)} + \lambda \mathbf{I}_d)\mathbf{W} = 2\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{Y}}$. Since $\lambda > 0$ guarantees strict positive definiteness, the unique global solution and intercept are:
+Setting the matrix gradient to zero yields $2(\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{H}}^{(l)} + \lambda \mathbf{I}_d)\mathbf{W} = 2\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{Y}}$. Since $\lambda > 0$ guarantees strict positive definiteness, the unique global solution and intercept are:
 
 $$
-\mathbf{W}^{*(\ell)} = \left(\tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{H}}^{(\ell)} + \lambda \mathbf{I}_d\right)^{-1} \tilde{\mathbf{H}}^{(\ell)\top}\tilde{\mathbf{Y}}, \qquad
-\mathbf{b}^{*(\ell)} = \bar{\mathbf{y}} - \mathbf{W}^{*(\ell)\top}\bar{\mathbf{h}}^{(\ell)}
+\mathbf{W}^{*(l)} = \left(\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{H}}^{(l)} + \lambda \mathbf{I}_d\right)^{-1} \tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{Y}}, \qquad
+\mathbf{b}^{*(l)} = \bar{\mathbf{y}} - \mathbf{W}^{*(l)\top}\bar{\mathbf{h}}^{(l)}
 \tag{7-14}
 $$
 
@@ -577,11 +577,11 @@ In `E07-13` (a 12-layer, 5-attribute orthogonal-subspace probe suite), peaks lan
 
 ### 7.5.2 Logit Lens and `LatentLens`: Exposing "Heard It Right, Said It Wrong" Semantic Mismatch
 
-**Logit Lens** projects layer-$\ell$ hidden states through final RMSNorm and the shared unembedding matrix $\mathbf{W}_U \in \mathbb{R}^{V \times d}$ to peek at intermediate vocabulary distributions and KL convergence toward the final layer—for an alarm clip, top-1 predictions typically sharpen across depth from Layer 1 `"noise"` → Layer 3 `"beep"` → Layer 6 `"alarm"`:
+**Logit Lens** projects layer-$l$ hidden states through final RMSNorm and the shared unembedding matrix $\mathbf{W}_U \in \mathbb{R}^{V \times d}$ to peek at intermediate vocabulary distributions and KL convergence toward the final layer—for an alarm clip, top-1 predictions typically sharpen across depth from Layer 1 `"noise"` → Layer 3 `"beep"` → Layer 6 `"alarm"`:
 
 $$
-\mathbf{p}^{(\ell)} = \operatorname{Softmax}\!\left(\mathbf{W}_U\,\operatorname{RMSNorm}\!\left(\mathbf{h}^{(\ell)}\right)\right), \qquad
-d_{\mathrm{KL}}^{(\ell)} = D_{\mathrm{KL}}\!\left(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(\ell)}\right)
+\mathbf{p}^{(l)} = \operatorname{Softmax}\!\left(\mathbf{W}_U\,\operatorname{RMSNorm}\!\left(\mathbf{h}^{(l)}\right)\right), \qquad
+d_{\mathrm{KL}}^{(l)} = D_{\mathrm{KL}}\!\left(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(l)}\right)
 \tag{7-15}
 $$
 
@@ -593,28 +593,28 @@ Experiment `E07-14` quantifies this diagnostic directly: true-alarm frame attent
 
 <a name="sec-7-5-3"></a>
 
-### 7.5.3 Causal Activation Patching and Indirect Effect $\mathrm{IE}(\ell)$
+### 7.5.3 Causal Activation Patching and Indirect Effect $\mathrm{IE}(l)$
 
-Linear probes measure correlation ("layer $\ell$ contains the information"), not causation ("the final prediction actually uses it"). **Causal Activation Patching** establishes causal necessity via counterfactual intervention.
+Linear probes measure correlation ("layer $l$ contains the information"), not causation ("the final prediction actually uses it"). **Causal Activation Patching** establishes causal necessity via counterfactual intervention.
 
-Prepare two inputs differing only in audio: a clean clip (alarm → model predicts alarm) and a corrupted counterfactual (reversed or chime → model predicts distractor). Run the corrupted forward pass, overwrite layer $\ell$'s hidden activation with the cached clean activation, and measure output recovery. If patching layer $\ell$ alone resurrects the right answer, layer $\ell$ is a causal routing hub.
+Prepare two inputs differing only in audio: a clean clip (alarm → model predicts alarm) and a corrupted counterfactual (reversed or chime → model predicts distractor). Run the corrupted forward pass, overwrite layer $l$'s hidden activation with the cached clean activation, and measure output recovery. If patching layer $l$ alone resurrects the right answer, layer $l$ is a causal routing hub.
 
 **Indirect Effect and Normalized Recovery**: Define the logit margin between target $y_{\mathrm{true}}$ and foil $y_{\mathrm{foil}}$ as $m = \operatorname{logit}(y_{\mathrm{true}}) - \operatorname{logit}(y_{\mathrm{foil}})$.
 
-From clean run $m_{\mathrm{clean}}$, corrupted run $m_{\mathrm{corrupt}}$, and layer-$\ell$ patched run $m_{\mathrm{patch}}^{(\ell)}$, define **Causal Indirect Effect**, **Normalized Recovery**, and **Marginal Layer Injection**:
+From clean run $m_{\mathrm{clean}}$, corrupted run $m_{\mathrm{corrupt}}$, and layer-$l$ patched run $m_{\mathrm{patch}}^{(l)}$, define **Causal Indirect Effect**, **Normalized Recovery**, and **Marginal Layer Injection**:
 
 $$
-\mathrm{IE}(\ell) = m_{\mathrm{patch}}^{(\ell)} - m_{\mathrm{corrupt}}, \qquad
-\mathrm{IE}_{\mathrm{norm}}(\ell) = \frac{m_{\mathrm{patch}}^{(\ell)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \qquad
-\Delta\mathrm{IE}(\ell) = \mathrm{IE}(\ell) - \mathrm{IE}(\ell - 1)
+\mathrm{IE}(l) = m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}, \qquad
+\mathrm{IE}_{\mathrm{norm}}(l) = \frac{m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \qquad
+\Delta\mathrm{IE}(l) = \mathrm{IE}(l) - \mathrm{IE}(l - 1)
 \tag{7-16}
 $$
 
-**Degenerate-limit check**: When clean and corrupted inputs match identically, $\mathrm{IE}(\ell) \equiv 0$ at every layer; patching the complete residual stream at final layer $\ell = L$ gives $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$. Cross-modal patching in neural speech decoders (`arXiv:2602.01247`, `arXiv:2609.31992`) even shows overt, mimed, and imagined speech share a compact hierarchical causal manifold.
+**Degenerate-limit check**: When clean and corrupted inputs match identically, $\mathrm{IE}(l) \equiv 0$ at every layer; patching the complete residual stream at final layer $l = L$ gives $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$. Cross-modal patching in neural speech decoders (`arXiv:2602.01247`, `arXiv:2609.31992`) even shows overt, mimed, and imagined speech share a compact hierarchical causal manifold.
 
-To see how $\mathrm{IE}_{\mathrm{norm}}(\ell)$ pinpoints the routing hub, inspect a minimal 3-layer patch sweep with total causal gap $m_{\mathrm{clean}} - m_{\mathrm{corrupt}} = (+2.0) - (-1.0) = 3.0$:
+To see how $\mathrm{IE}_{\mathrm{norm}}(l)$ pinpoints the routing hub, inspect a minimal 3-layer patch sweep with total causal gap $m_{\mathrm{clean}} - m_{\mathrm{corrupt}} = (+2.0) - (-1.0) = 3.0$:
 
-| Forward Pass Mode | Output Logit Gap $m$ | Indirect Effect $\mathrm{IE}(\ell)$ | Normalized Recovery $\mathrm{IE}_{\mathrm{norm}}(\ell)$ | Causal Verdict |
+| Forward Pass Mode | Output Logit Gap $m$ | Indirect Effect $\mathrm{IE}(l)$ | Normalized Recovery $\mathrm{IE}_{\mathrm{norm}}(l)$ | Causal Verdict |
 |---|---|---|---|---|
 | Clean / Corrupt baseline | $+2.0$ / $-1.0$ | — | $100\%$ / $0\%$ | Upper & lower bounds |
 | Patch Layer 1 only | $-0.9$ | $+0.1$ | $3.3\%$ | Non-critical layer |
@@ -680,7 +680,7 @@ $$
 \tag{7-19}
 $$
 
-This restores harmful-audio refusal with zero perturbation on benign audio representations (noise-robust hardening appears in `Rebellion` `arXiv:2511.09682`; full safety and deepfake governance live in Chapter 16). Complementarily, **`Steering Where to Listen`** (`arXiv:2606.11400`) holds audio fixed and contrasts text prompts to steer temporal cross-attention directly onto target event spans without weight updates.
+This restores harmful-audio refusal with zero perturbation on benign audio representations (noise-robust hardening appears in `Rebellion` `arXiv:2511.09682`; full safety and deepfake governance live in Chapter 17). Complementarily, **`Steering Where to Listen`** (`arXiv:2606.11400`) holds audio fixed and contrasts text prompts to steer temporal cross-attention directly onto target event spans without weight updates.
 
 In `E07-16`, training a 20D overcomplete `AudioSAE` on 12 superposed acoustic concepts in 8D space achieves reconstruction $R^2 = 0.9628$, mean sparsity $L_0 = 3.638$, and monosemantic recovery **`MCC = 0.9660`**. Steering one hallucination latent via Eq. (7-18) ($\alpha = -0.15$) slashes hallucination rate from `1.000` to **`0.050`** (**`95.0%`** cut) while maintaining clean speech retention at **`1.000 → 1.000`**; `SARSteer` Eq. (7-19) drops benign safe-subspace drift from naive `0.6802` to exact **`0.000000`**.
 
@@ -724,10 +724,10 @@ Audit audio understanding, emotion, reasoning, and mechanistic steering modules 
 | Application Need & Core Constraint | Recommended Starting Stack | Key Configuration & Anti-Failure Controls | Cross-Chapter Links |
 |---|---|---|---|
 | **Zero-shot retrieval, tagging & generative scoring** | LAION-CLAP / MS-CLAP | Large negative batches + clamped learnable temperature; fine prompts for confusable classes | Ch. 8 generative reranking |
-| **Open audio captioning & long-form QA (up to 30 min)** | Audio Flamingo Next (NC) / MiDashengLM-7B (Apache-2.0) / Qwen3-Omni-Captioner / Fun-Audio-Chat | Retain $\ge 12.5\ \mathrm{Hz}$ frame rate + timestamp tokens; avoid NC weights `L12` commercially | Ch. 2 adapters; Ch. 13 boards |
-| **Speech emotion recognition & sarcasm understanding** | emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA & Macro-F1 jointly; enforce deployment speaker z-norm | Ch. 5 ASR+X; Ch. 13 eval |
-| **Multi-hop reasoning, long CoT & streaming thinking** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or `thinking_level` live | Ch. 9–10 duplex; Ch. 11 §11.4–11.5 |
-| **Hallucination diagnosis & training-free steering** | Ridge probes + LatentLens / Sun et al. (`2611.25789`) + AudioSAE + SARSteer | Patch causally before intervening; preserve residual for SAE/orthogonal steering | Ch. 5 Whisper loops; Ch. 16 safety |
+| **Open audio captioning & long-form QA (up to 30 min)** | Audio Flamingo Next (NC) / MiDashengLM-7B (Apache-2.0) / Qwen3-Omni-Captioner / Fun-Audio-Chat | Retain $\ge 12.5\ \mathrm{Hz}$ frame rate + timestamp tokens; avoid NC weights `L12` commercially | Ch. 2 adapters; Ch. 14 boards |
+| **Speech emotion recognition & sarcasm understanding** | emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA & Macro-F1 jointly; enforce deployment speaker z-norm | Ch. 5 ASR+X; Ch. 14 eval |
+| **Multi-hop reasoning, long CoT & streaming thinking** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or `thinking_level` live | Ch. 11–10 duplex; Ch. 10 §10.4–11.5 |
+| **Hallucination diagnosis & training-free steering** | Ridge probes + LatentLens / Sun et al. (`2611.25789`) + AudioSAE + SARSteer | Patch causally before intervening; preserve residual for SAE/orthogonal steering | Ch. 5 Whisper loops; Ch. 17 safety |
 
 <a name="sec-7-6-3"></a>
 
@@ -818,7 +818,7 @@ For a unit vector $\hat{\mathbf{a}} = \mathbf{a}/\|\mathbf{a}\|_2$, radial scali
 | $0.07$ | $0.000011$ | Classic operating point balancing ranking sharpness and stability |
 | $0.50$ | $0.364548$ | Too flat; weak repulsion between positives and negatives |
 
-- **Parameter exploration**: Pushing $T_{\mathrm{temp}}$ down to `0.005` drives $\Delta S / T$ into the hundreds—risking `exp` overflow and $1/T$ gradient spikes early in training. Production CLAP implementations learn $\ln(1/T_{\mathrm{temp}})$ capped at an upper clamp (e.g., $\le \ln 100$).
+- **Parameter exploration**: Pushing $T_{\mathrm{temp}}$ down to `0.005` drives $\Delta S / T_{\mathrm{temp}}$ into the hundreds—risking `exp` overflow and $1/T_{\mathrm{temp}}$ gradient spikes early in training. Production CLAP implementations learn $\ln(1/T_{\mathrm{temp}})$ capped at an upper clamp (e.g., $\le \ln 100$).
 
 </details>
 
@@ -1242,26 +1242,26 @@ Part 2 works cleanly by hand: sum the three attention weights at 0-based indices
 
 <a id="e07-15"></a>
 
-#### E07-15 `[Challenge ★ · Mech-Interp Lab]`: ★ Causal Activation Patching and Indirect Effect $\mathrm{IE}(\ell)$
+#### E07-15 `[Challenge ★ · Mech-Interp Lab]`: ★ Causal Activation Patching and Indirect Effect $\mathrm{IE}(l)$
 
 On `chapter07_experiments.py`'s deterministic 6-layer audio residual circuit ($d = 12$, seed `2026`, Layer-3 audio gain `1.65`), feed clean audio $\mathbf{e}_1$, corrupt audio $\mathbf{e}_2$, and text prompt $0.3\mathbf{e}_3$, scoring the logit margin $m$ between target and foil classes.
 
-1. Prove both degenerate limits of Eq. (7-16): why $\mathrm{IE}(\ell) \equiv 0$ when $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, and why $\mathrm{IE}_{\mathrm{norm}}(L) = 1$ when patching the full final-layer stream.
-2. Run the script to record $m_{\mathrm{clean}}$, $m_{\mathrm{corrupt}}$, and $\mathrm{IE}_{\mathrm{norm}}(1\text{–}6)$, using marginal jumps $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell)$ to pinpoint the core causal layer.
+1. Prove both degenerate limits of Eq. (7-16): why $\mathrm{IE}(l) \equiv 0$ when $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, and why $\mathrm{IE}_{\mathrm{norm}}(L) = 1$ when patching the full final-layer stream.
+2. Run the script to record $m_{\mathrm{clean}}$, $m_{\mathrm{corrupt}}$, and $\mathrm{IE}_{\mathrm{norm}}(1\text{–}6)$, using marginal jumps $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ to pinpoint the core causal layer.
 
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
-Because $\mathrm{IE}_{\mathrm{norm}}(\ell)$ is cumulative, the final layer always reaches `1.0`. The layer that truly writes audio evidence into the residual stream is identified by the **largest marginal jump** $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell) = \mathrm{IE}_{\mathrm{norm}}(\ell) - \mathrm{IE}_{\mathrm{norm}}(\ell-1)$.
+Because $\mathrm{IE}_{\mathrm{norm}}(l)$ is cumulative, the final layer always reaches `1.0`. The layer that truly writes audio evidence into the residual stream is identified by the **largest marginal jump** $\Delta\mathrm{IE}_{\mathrm{norm}}(l) = \mathrm{IE}_{\mathrm{norm}}(l) - \mathrm{IE}_{\mathrm{norm}}(l-1)$.
 
-**Common pitfall**: Treating Layer 6 as the critical causal hub just because $\mathrm{IE}_{\mathrm{norm}}(6) = 1.0000$—always inspect first differences $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell)$.
+**Common pitfall**: Treating Layer 6 as the critical causal hub just because $\mathrm{IE}_{\mathrm{norm}}(6) = 1.0000$—always inspect first differences $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$.
 
 </details>
 
 <details>
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
-**Step 1 · Degenerate-Limit Proofs**: When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(\ell)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(\ell) \equiv 0$. Overwriting the complete residual stream at final layer $\ell = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.
+**Step 1 · Degenerate-Limit Proofs**: When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(l) \equiv 0$. Overwriting the complete residual stream at final layer $l = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.
 
 **Step 2 · Zero-GPU 6-Layer Localization** (verified via `E07-15`): Clean and corrupt margins are $m_{\mathrm{clean}} = +1.9693$ and $m_{\mathrm{corrupt}} = -1.3541$ (total effect $3.3234$), with normalized restoration curve:
 

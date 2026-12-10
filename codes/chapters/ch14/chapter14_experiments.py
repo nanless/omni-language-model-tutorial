@@ -1,15 +1,16 @@
-"""Chapter 14 runnable zero-GPU experiments E14-01 through E14-14.
+"""Chapter 14 runnable zero-GPU experiments E14-01 through E14-16.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch14.chapter14_experiments
     .venv/bin/python -m codes.chapters.ch14.chapter14_experiments --list
     .venv/bin/python -m codes.chapters.ch14.chapter14_experiments --exercise E14-01 --trace
-    .venv/bin/python -m codes.chapters.ch14.chapter14_experiments --tier 2 --lang en
+    .venv/bin/python -m codes.chapters.ch14.chapter14_experiments --tier 4 --lang en
     .venv/bin/python -m codes.chapters.ch14.chapter14_experiments --json
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import functools
 import json
 import math
@@ -18,29 +19,32 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from codes.chapters.ch14.core.beamforming_oa import (
-    ab_sdr_db,
-    compare_generative_se_hallucination,
-    compute_miipher2_corpus_budget,
-    evaluate_oa_sweep,
-    iwamoto_opd_decompose,
-    simulate_ula_beamforming_vs_codec_phase,
+from codes.chapters.ch14.core.license_and_selection import (
+    build_selection_scenarios,
+    evaluate_four_layer_license,
+    pareto_frontier_select,
 )
-from codes.chapters.ch14.core.foa_ambix_so3 import (
-    angular_error_deg,
-    check_so3_foa_equivariance,
-    decode_foa_to_binaural,
-    encode_foa_ambix,
-    evaluate_foa_mono_and_phase_collapse,
-    foa_active_intensity_doa,
-    unit_direction_vector,
-    woodworth_itd_seconds,
+from codes.chapters.ch14.core.proxy_mos_metrics import (
+    deaf_and_order_bias_audit,
+    proxy_calibration_and_ceiling_audit,
+    simulate_cross_panel_mos_shift,
+    simulate_sim_o_vs_sim_r,
 )
-from codes.chapters.ch14.core.hearing_aid_comb import (
-    comb_filter_metrics,
-    evaluate_semantic_hearing_binaural_cues,
-    evaluate_sing_monaural_microstructure,
-    select_frontend_omni_stack,
+from codes.chapters.ch14.core.streaming_arena_fad import (
+    bradley_terry_bootstrap_ci,
+    compute_fad_psd_safe,
+    fad_inf_extrapolation,
+    fit_bradley_terry_mle,
+    pass_power_k,
+    streaming_rtf_and_latency_audit,
+)
+from codes.chapters.ch14.core.text_normalization import (
+    compute_cer,
+    compute_cpwer,
+    compute_mer,
+    compute_wer,
+    evaluate_normalizer_bias_suite,
+    levenshtein_align,
 )
 
 try:
@@ -67,582 +71,711 @@ except ImportError:  # pragma: no cover - stdlib fallback when ch00.cli_runner i
         return f"  [Step {step_no:02d}] {label}{shape_part}: {value}{unit_part}"
 
 
-def _spearman_rank_corr(x: list[float], y: list[float]) -> float:
-    ax = np.asarray(x, dtype=np.float64)
-    ay = np.asarray(y, dtype=np.float64)
-    rx = np.argsort(np.argsort(ax)).astype(np.float64)
-    ry = np.argsort(np.argsort(ay)).astype(np.float64)
-    rx -= rx.mean()
-    ry -= ry.mean()
-    return float(np.dot(rx, ry) / (np.linalg.norm(rx) * np.linalg.norm(ry) + 1e-18))
-
-
-def _make_opd_benchmark_signals(seed: int = 1403) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Build clean speech-like signal, additive noise, distortionless linear MVDR output,
-    and aggressive nonlinear spectral-subtraction SE output (with musical-noise artifacts).
-
-    Note: Imported directly by scripts/make_quant_part2.py for Figure 69.
-    """
-    rng = np.random.default_rng(seed)
-    n = 4096
-    t = np.arange(n, dtype=np.float64) / 16000.0
-    s_clean = (
-        0.55 * np.sin(2.0 * np.pi * 240.0 * t)
-        + 0.40 * np.sin(2.0 * np.pi * 720.0 * t)
-        + 0.25 * np.sin(2.0 * np.pi * 1680.0 * t)
-    ) * (0.5 + 0.5 * np.sin(2.0 * np.pi * 3.5 * t))
-    s_clean /= float(np.sqrt(np.mean(s_clean ** 2)))
-
-    # Stationary noise at +3 dB input SNR
-    noise = rng.standard_normal(n)
-    noise /= float(np.sqrt(np.mean(noise ** 2)))
-    noise *= 10.0 ** (-3.0 / 20.0)
-
-    # Linear MVDR front-end: preserves target distortionlessly, cuts noise by 10 dB, zero nonlinear artifacts
-    s_mvdr = 1.0 * s_clean + 0.316 * noise
-
-    # Aggressive nonlinear single-channel SE: cuts residual noise strongly (0.14 * noise),
-    # slightly attenuates speech (0.90 * s_clean), but injects orthogonal nonlinear musical-noise
-    # & spectral-hole processing artifacts!
-    raw_art = rng.standard_normal(n)
-    basis = np.column_stack([s_clean, noise])
-    coeffs, *_ = np.linalg.lstsq(basis, raw_art, rcond=None)
-    art_ortho = raw_art - basis @ coeffs
-    art_ortho /= float(np.sqrt(np.mean(art_ortho ** 2)))
-    s_nonlin = 0.90 * s_clean + 0.14 * noise + 0.22 * art_ortho
-    return s_clean, noise, s_mvdr, s_nonlin
+# ---------------------------------------------------------------------------
+# Deterministic RNG state alignment (guarantees standalone == full-suite outputs)
+# ---------------------------------------------------------------------------
 
 
 @functools.lru_cache(maxsize=1)
-def _cached_ula_beamforming() -> dict[str, Any]:
-    """Cached deterministic E14-01/E14-02 ULA beamforming simulation (avoids running twice)."""
-    return simulate_ula_beamforming_vs_codec_phase(
-        freq_hz=2000.0,
-        target_deg=0.0,
-        interf_deg=45.0,
-        n_mics=4,
-        spacing_m=0.04,
-        sir_in_db=0.0,
-        snr_in_db=20.0,
-        jitter_deg_list=(0.0, 15.0, 30.0, 60.0, 90.0),
-        n_trials=300,
-        seed=1402,
+def _ch13_rng_states() -> dict[str, dict[str, Any]]:
+    """Precompute exact per-exercise bit-generator states matching original sequential RNG(2026)."""
+    states: dict[str, dict[str, Any]] = {}
+    rng = np.random.default_rng(2026)
+
+    states["E14-05"] = copy.deepcopy(rng.bit_generator.state)
+    simulate_cross_panel_mos_shift([1.8, 2.5, 3.6, 4.3, 4.7], [0, 1, 2], [2, 3, 4], rng=rng, n_raters=30)
+
+    states["E14-06"] = copy.deepcopy(rng.bit_generator.state)
+    simulate_sim_o_vs_sim_r(
+        rng, n_utterances=120, dim=64,
+        alpha_resyn=0.95, gamma_gen=0.78, eta_content=0.60, beta_coloration=0.10, noise_std=0.06,
+    )
+    simulate_sim_o_vs_sim_r(
+        rng, n_utterances=120, dim=64,
+        alpha_resyn=0.72, gamma_gen=0.66, eta_content=0.55, beta_coloration=0.68, noise_std=0.06,
     )
 
+    states["E14-07"] = copy.deepcopy(rng.bit_generator.state)
+    deaf_and_order_bias_audit(rng, n_pairs=200, text_dominance_weight=0.68, position_primacy_bias=0.42)
+
+    states["E14-14"] = copy.deepcopy(rng.bit_generator.state)
+    true_beta = np.array([1.10, 0.42, 0.35, -0.15, -0.62, -1.10], dtype=np.float64)
+    for i in range(len(true_beta)):
+        for j in range(i + 1, len(true_beta)):
+            rng.binomial(40, 1.0 / (1.0 + math.exp(-(true_beta[i] - true_beta[j]))))
+
+    states["E14-16"] = copy.deepcopy(rng.bit_generator.state)
+    return states
+
+
+def _ch13_rng_for(exercise_id: str) -> np.random.Generator:
+    """Return a fresh Generator restored to the exact deterministic entry state of *exercise_id*."""
+    gen = np.random.default_rng(0)
+    gen.bit_generator.state = copy.deepcopy(_ch13_rng_states()[exercise_id])
+    return gen
+
 
 # ---------------------------------------------------------------------------
-# Individual exercise runners (E14-01 .. E14-14)
+# Individual exercise runners (E14-01 .. E14-16)
 # ---------------------------------------------------------------------------
 
 
-def _run_e14_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-01: 4-mic ULA DSB vs MVDR distortionless spatial filtering."""
-    bf = _cached_ula_beamforming()
+def _run_e13_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-01: Hand-calculable edit distance (N_S, N_D, N_I, N_C) & silence-loop WER > 100%."""
+    toy = levenshtein_align(
+        ["we", "test", "clean", "speech", "models", "on", "real", "data"],
+        ["we", "build", "clean", "speech", "on", "real", "audio", "data"],
+    )
+    halluc = levenshtein_align(
+        ["hello", "world"],
+        ["hello", "world"] + ["thank", "you"] * 4,
+    )
+    cer_zh = compute_cer("今天天气非常好", "今天气非常的好")
+
     if trace:
-        print(format_trace_step(1, "Raw Mic-0 SINR", bf["raw_mic0"]["sinr_db"], unit="dB"))
-        print(format_trace_step(2, "DSB (Delay-and-Sum)", f"SINR={bf['dsb']['sinr_db']} dB, interf={bf['dsb']['interf_response_db']} dB"))
-        print(format_trace_step(3, "MVDR distortionless", f"|w^H a_s|={bf['mvdr']['target_response_mag']}, interf={bf['mvdr']['interf_response_db']} dB, SINR={bf['mvdr']['sinr_db']} dB (+{bf['mvdr_over_dsb_gain_db']} dB over DSB)"))
+        if lang == "en":
+            print(format_trace_step(1, "Toy 8-word alignment", f"N_C={toy['n_correct']}, N_S={toy['n_sub']}, N_D={toy['n_del']}, N_I={toy['n_ins']} -> WER={toy['error_rate']:.4f}"))
+            print(format_trace_step(2, "Invariant check", f"N_C+N_S+N_D={toy['n_correct']+toy['n_sub']+toy['n_del']}=={toy['n_ref']}, N_C+N_S+N_I={toy['n_correct']+toy['n_sub']+toy['n_ins']}=={toy['n_hyp']}"))
+            print(format_trace_step(3, "Silence-loop hallucination", f"2 ref words + 8 inserted words -> WER={halluc['error_rate']*100:.1f}% (>100% unbounded!)"))
+            print(format_trace_step(4, "Chinese CER", f"'今天天气非常好' vs '今天气非常的好' -> CER={cer_zh['cer']:.4f}"))
+        else:
+            print(format_trace_step(1, "8 词手算最小编辑对齐", f"N_C={toy['n_correct']}, N_S={toy['n_sub']}, N_D={toy['n_del']}, N_I={toy['n_ins']} -> WER={toy['error_rate']:.4f}"))
+            print(format_trace_step(2, "守恒恒等式校验", f"N_C+N_S+N_D={toy['n_correct']+toy['n_sub']+toy['n_del']}=={toy['n_ref']}, N_C+N_S+N_I={toy['n_correct']+toy['n_sub']+toy['n_ins']}=={toy['n_hyp']}"))
+            print(format_trace_step(3, "静音幻觉循环上界", f"2 参考词插入 8 词 -> WER={halluc['error_rate']*100:.1f}%（突破 100%！）"))
+            print(format_trace_step(4, "中文字符级 CER", f"'今天天气非常好' vs '今天气非常的好' -> CER={cer_zh['cer']:.4f}"))
 
     return {
-        "raw_mic0_sinr_db": bf["raw_mic0"]["sinr_db"],
-        "dsb_sinr_db": bf["dsb"]["sinr_db"],
-        "dsb_interf_db": bf["dsb"]["interf_response_db"],
-        "mvdr_target_mag": bf["mvdr"]["target_response_mag"],
-        "mvdr_interf_db": bf["mvdr"]["interf_response_db"],
-        "mvdr_sinr_db": bf["mvdr"]["sinr_db"],
-        "mvdr_over_raw_gain_db": bf["mvdr_over_raw_gain_db"],
-        "mvdr_over_dsb_gain_db": bf["mvdr_over_dsb_gain_db"],
+        "toy_n_ref": toy["n_ref"],
+        "toy_n_c": toy["n_correct"],
+        "toy_n_s": toy["n_sub"],
+        "toy_n_d": toy["n_del"],
+        "toy_n_i": toy["n_ins"],
+        "toy_wer": round(toy["error_rate"], 4),
+        "halluc_wer": round(halluc["error_rate"], 4),
+        "zh_cer": round(cer_zh["cer"], 4),
     }
 
 
-def _run_e14_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-02: Array-before-Codec vs Codec-before-Array phase distortion collapse."""
-    sweep = _cached_ula_beamforming()["codec_phase_jitter_sweep"]
-    drop_60 = round(sweep[0]["mean_sinr_db"] - sweep[3]["mean_sinr_db"], 3)
+def _run_e13_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-02: Whisper-style vs Raw vs Asymmetric normalizer traps (5 formatting traps)."""
+    trap_pairs = [
+        ("itn_currency", "Please transfer $500 before twenty twenty six.", "Please transfer five hundred dollars before 2026."),
+        ("contraction_hyphen", "We don't have thirty-five tickets left!", "We do not have thirty five tickets left"),
+        ("uk_us_spelling", "The colour of the centre was recognised.", "the color of the center was recognized"),
+        ("number_percent", "Growth reached 15% with 1,200 users.", "growth reached fifteen percent with 1200 users"),
+        ("genuine_error", "Book a flight to Boston tomorrow.", "Book a flight to Austin tomorrow."),
+    ]
+    norm_suite = evaluate_normalizer_bias_suite(trap_pairs)
+
     if trace:
-        for idx, row in enumerate(sweep, start=1):
-            print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, interf={row['mean_interf_db']} dB"))
+        for idx, mode in enumerate(("raw", "basic", "whisper_en", "asymmetric_hyp_only"), start=1):
+            m = norm_suite["modes"][mode]
+            print(format_trace_step(idx, f"Normalizer={mode}", f"micro_WER={m['micro_wer']*100:.2f}% (S={m['n_sub']}, D={m['n_del']}, I={m['n_ins']}, ref={m['n_ref']})"))
+        print(
+            format_trace_step(
+                5,
+                "Protocol shift" if lang == "en" else "口径偏差量",
+                f"raw-whisper=+{norm_suite['raw_minus_whisper_pp']:.2f} pp, asym-whisper=+{norm_suite['asymmetric_minus_whisper_pp']:.2f} pp",
+            )
+        )
 
     return {
-        "coherent_0deg_sinr_db": sweep[0]["mean_sinr_db"],
-        "jitter_15deg_sinr_db": sweep[1]["mean_sinr_db"],
-        "jitter_30deg_sinr_db": sweep[2]["mean_sinr_db"],
-        "jitter_60deg_sinr_db": sweep[3]["mean_sinr_db"],
-        "jitter_90deg_sinr_db": sweep[4]["mean_sinr_db"],
-        "sinr_drop_at_60deg_db": drop_60,
-        "interf_leak_at_60deg_db": sweep[3]["mean_interf_db"],
+        "raw_micro_wer_pct": round(norm_suite["modes"]["raw"]["micro_wer"] * 100.0, 2),
+        "basic_micro_wer_pct": round(norm_suite["modes"]["basic"]["micro_wer"] * 100.0, 2),
+        "whisper_micro_wer_pct": round(norm_suite["modes"]["whisper_en"]["micro_wer"] * 100.0, 2),
+        "asymmetric_micro_wer_pct": round(norm_suite["modes"]["asymmetric_hyp_only"]["micro_wer"] * 100.0, 2),
+        "raw_minus_whisper_pp": round(norm_suite["raw_minus_whisper_pp"], 2),
+        "asymmetric_minus_whisper_pp": round(norm_suite["asymmetric_minus_whisper_pp"], 2),
     }
 
 
-def _run_e14_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-03: Iwamoto et al. (2022) OPD orthogonal decomposition (Raw vs Linear MVDR vs Nonlinear SE)."""
-    s_clean, noise, s_mvdr, s_nonlin = _make_opd_benchmark_signals(seed=1403)
-    y_raw = s_clean + noise
-    opd_raw = iwamoto_opd_decompose(y_raw, s_clean, noise)
-    opd_mvdr = iwamoto_opd_decompose(s_mvdr, s_clean, noise)
-    opd_nonlin = iwamoto_opd_decompose(s_nonlin, s_clean, noise)
+def _run_e13_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-03: Code-switching MER vs naive space-split WER & CJK-unsafe normalizer."""
+    cs_ref = "我们今天用 Python 跑一个 Transformer 模型，效果很好。"
+    cs_hyp = "我们今天用 python 跑一个 Transformer 模型, 效果很好"
+    cs_wer_unsafe = compute_wer(cs_ref, cs_hyp, normalizer="whisper_cjk_unsafe")
+    cs_cer_raw = compute_cer(cs_ref, cs_hyp, strip_whitespace=True, strip_punct=False)
+    cs_mer = compute_mer(cs_ref, cs_hyp)
+    cs_err_ref = "请打开 Whisper 模型"
+    cs_err_hyp = "请打开 WavLM 模型"
+    eng_cer = compute_cer(cs_err_ref, cs_err_hyp)["cer"]
+    eng_mer = compute_mer(cs_err_ref, cs_err_hyp)["mer"]
+
+    if trace:
+        print(format_trace_step(1, "Unsafe CJK WER" if lang == "en" else "英文正则 CJK-WER", f"{cs_wer_unsafe['wer']*100:.2f}%"))
+        print(format_trace_step(2, "Raw CER (with punct)" if lang == "en" else "保留标点 CER", f"{cs_cer_raw['cer']*100:.2f}%"))
+        print(format_trace_step(3, "Clean MER (CJK char + Latin word)" if lang == "en" else "中英混读 MER", f"{cs_mer['mer']*100:.2f}%"))
+        print(format_trace_step(4, "Single EN word sub ('Whisper'->'WavLM')", f"CER={eng_cer*100:.2f}% (over-penalized) vs MER={eng_mer*100:.2f}% (1/6)"))
+
+    return {
+        "unsafe_cjk_wer_pct": round(cs_wer_unsafe["wer"] * 100.0, 2),
+        "raw_cer_punct_pct": round(cs_cer_raw["cer"] * 100.0, 2),
+        "clean_mer_pct": round(cs_mer["mer"] * 100.0, 2),
+        "eng_word_sub_cer_pct": round(eng_cer * 100.0, 2),
+        "eng_word_sub_mer_pct": round(eng_mer * 100.0, 2),
+    }
+
+
+def _run_e13_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-04: Multi-speaker meeting cpWER (exact permutation search) vs unpermuted WER."""
+    ref_meeting = {
+        "spk_A": ["let us review the quarterly budget", "we need faster latency"],
+        "spk_B": ["i agree with the timeline", "let us ship on friday"],
+        "spk_C": ["please check the license audit"],
+    }
+    hyp_meeting = {
+        "spk_0": ["i agree with the timeline", "let us ship on friday"],
+        "spk_1": ["let us review the quarterly budget", "we need lower latency"],
+        "spk_2": ["please check the license audit"],
+    }
+    cp_res = compute_cpwer(ref_meeting, hyp_meeting, normalizer="whisper_en")
+
+    if trace:
+        print(format_trace_step(1, "Unpermuted identity WER" if lang == "en" else "未置换直算 WER", f"{cp_res['unpermuted_wer']*100:.2f}%"))
+        print(format_trace_step(2, "Optimal 3! speaker mapping" if lang == "en" else "最优 3! 说话人映射", cp_res["best_mapping"]))
+        print(format_trace_step(3, "Minimum-permutation cpWER", f"{cp_res['cpwer']*100:.2f}% (S={cp_res['n_sub']}, D={cp_res['n_del']}, I={cp_res['n_ins']} / {cp_res['n_ref']} words)"))
+
+    return {
+        "n_ref_words": cp_res["n_ref"],
+        "unpermuted_wer_pct": round(cp_res["unpermuted_wer"] * 100.0, 2),
+        "cpwer_pct": round(cp_res["cpwer"] * 100.0, 2),
+        "n_sub": cp_res["n_sub"],
+        "n_del": cp_res["n_del"],
+        "n_ins": cp_res["n_ins"],
+    }
+
+
+def _run_e13_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-05: Red Line #1 — Cross-panel absolute MOS anchor drift vs paired CMOS."""
+    rng = _ch13_rng_for("E14-05")
+    true_q = [1.8, 2.5, 3.6, 4.3, 4.7]
+    mos_res = simulate_cross_panel_mos_shift(
+        true_q, panel_a_idx=[0, 1, 2], panel_b_idx=[2, 3, 4], rng=rng, n_raters=30,
+    )
+
+    if trace:
+        print(format_trace_step(1, "Weak-anchor panel MOS(sys#2)" if lang == "en" else "弱锚点面板 MOS(sys#2)", round(mos_res["panel_a"][2]["mean_mos"], 3)))
+        print(format_trace_step(2, "Strong-anchor panel MOS(sys#2)" if lang == "en" else "强锚点面板 MOS(sys#2)", round(mos_res["panel_b"][2]["mean_mos"], 3)))
+        print(format_trace_step(3, "Cross-panel phantom shift" if lang == "en" else "跨面板虚假漂移", f"+{mos_res['cross_panel_shifts'][2]:.3f} MOS pts"))
+        print(format_trace_step(4, "Same-panel paired CMOS" if lang == "en" else "同面板配对 CMOS", f"{mos_res['paired_cmos']['cmos_mean']:+.3f} +/- {mos_res['paired_cmos']['cmos_ci95_half']:.3f}"))
+
+    return {
+        "sys2_mos_weak_panel": round(mos_res["panel_a"][2]["mean_mos"], 3),
+        "sys2_mos_strong_panel": round(mos_res["panel_b"][2]["mean_mos"], 3),
+        "cross_panel_phantom_shift": round(mos_res["cross_panel_shifts"][2], 3),
+        "paired_cmos_mean": round(mos_res["paired_cmos"]["cmos_mean"], 3),
+        "paired_cmos_ci95_half": round(mos_res["paired_cmos"]["cmos_ci95_half"], 3),
+    }
+
+
+def _run_e13_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-06: Red Line #2A — SIM-o vs SIM-r coloration inflation & cross-codec rank inversion."""
+    rng = _ch13_rng_for("E14-06")
+    codec_a = simulate_sim_o_vs_sim_r(
+        rng, n_utterances=120, dim=64,
+        alpha_resyn=0.95, gamma_gen=0.78, eta_content=0.60, beta_coloration=0.10, noise_std=0.06,
+    )
+    codec_b = simulate_sim_o_vs_sim_r(
+        rng, n_utterances=120, dim=64,
+        alpha_resyn=0.72, gamma_gen=0.66, eta_content=0.55, beta_coloration=0.68, noise_std=0.06,
+    )
+    rank_inverted = (codec_a["mean_sim_o"] > codec_b["mean_sim_o"]) and (
+        codec_b["mean_sim_r"] > codec_a["mean_sim_r"]
+    )
+
+    if trace:
+        print(format_trace_step(1, "Clean Codec A (beta=0.10)", f"SIM-o={codec_a['mean_sim_o']:.4f}, SIM-r={codec_a['mean_sim_r']:.4f}"))
+        print(format_trace_step(2, "Colored Codec B (beta=0.68)", f"SIM-o={codec_b['mean_sim_o']:.4f}, SIM-r={codec_b['mean_sim_r']:.4f} (theory bias=+{codec_b['theory_bias']:.4f})"))
+        print(format_trace_step(3, "Rank inversion under SIM-r" if lang == "en" else "SIM-r 引发排位反转", rank_inverted))
+
+    return {
+        "codecA_sim_o": round(codec_a["mean_sim_o"], 4),
+        "codecA_sim_r": round(codec_a["mean_sim_r"], 4),
+        "codecB_sim_o": round(codec_b["mean_sim_o"], 4),
+        "codecB_sim_r": round(codec_b["mean_sim_r"], 4),
+        "codecB_theory_bias": round(codec_b["theory_bias"], 4),
+        "rank_inverted_under_sim_r": bool(rank_inverted),
+    }
+
+
+def _run_e13_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-07: Red Line #2B — DEAF acoustic-vs-text conflict & AudioJudge order-flip bias."""
+    rng = _ch13_rng_for("E14-07")
+    judge_res = deaf_and_order_bias_audit(
+        rng, n_pairs=200, text_dominance_weight=0.68, position_primacy_bias=0.42,
+    )
+
+    if trace:
+        print(format_trace_step(1, "DEAF conflict probe", f"acoustic_faith={judge_res['acoustic_faithfulness']:.4f}, text_hijack={judge_res['text_hijack_rate']:.4f}"))
+        print(format_trace_step(2, "AudioJudge one-way bias", f"first_slot_win={judge_res['one_way_first_slot_rate']:.4f}, acc={judge_res['one_way_acc']:.4f}"))
+        print(format_trace_step(3, "Swapped (A,B)+(B,A) consensus", f"flip_rate={judge_res['order_flip_rate']:.4f}, consensus_acc={judge_res['consensus_acc_on_decided']:.4f}"))
+
+    return {
+        "deaf_acoustic_faithfulness": round(judge_res["acoustic_faithfulness"], 4),
+        "deaf_text_hijack_rate": round(judge_res["text_hijack_rate"], 4),
+        "one_way_first_slot_rate": round(judge_res["one_way_first_slot_rate"], 4),
+        "order_flip_rate": round(judge_res["order_flip_rate"], 4),
+        "one_way_acc": round(judge_res["one_way_acc"], 4),
+        "swapped_consensus_acc": round(judge_res["consensus_acc_on_decided"], 4),
+    }
+
+
+def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-08: Multi-turn reliability pass^k decay (Tau-Voice) & schema collapse multiplier."""
+    p_text = 0.85
+    p_voice_frontier = 0.796  # Gemini 4 Live Tau Voice v2
+    p_voice_mid = 0.38        # Mid-tier full-duplex drop
     res = {
-        "raw_sdr_db": opd_raw["sdr_db"],
-        "raw_ab_sdr_db": ab_sdr_db(opd_raw, lambda_art=10.0),
-        "raw_art_power": round(opd_raw["power_art"], 14),
-        "mvdr_sdr_db": opd_mvdr["sdr_db"],
-        "mvdr_ab_sdr_db": ab_sdr_db(opd_mvdr, lambda_art=10.0),
-        "mvdr_art_power": round(opd_mvdr["power_art"], 14),
-        "nonlin_sdr_db": opd_nonlin["sdr_db"],
-        "nonlin_snr_res_db": opd_nonlin["snr_res_db"],
-        "nonlin_sar_db": opd_nonlin["sar_db"],
-        "nonlin_ab_sdr_db": ab_sdr_db(opd_nonlin, lambda_art=10.0),
-        "nonlin_pythagorean_err": opd_nonlin["pythagorean_err"],
-        "nonlin_max_ortho_err": opd_nonlin["max_ortho_err"],
+        "text_pass4": round(pass_power_k(p_text, 4), 4),
+        "voice_frontier_pass4": round(pass_power_k(p_voice_frontier, 4), 4),
+        "voice_mid_pass4": round(pass_power_k(p_voice_mid, 4), 4),
+        "voice_frontier_pass8": round(pass_power_k(p_voice_frontier, 8), 4),
+        "qwen25_omni_ts_to_pf_retention": round(0.51 / 99.75, 5),
     }
 
     if trace:
-        print(format_trace_step(1, "Raw noisy", f"SDR={res['raw_sdr_db']} dB, AB-SDR={res['raw_ab_sdr_db']} dB, P_art={res['raw_art_power']}"))
-        print(format_trace_step(2, "Linear MVDR", f"SDR={res['mvdr_sdr_db']} dB, AB-SDR={res['mvdr_ab_sdr_db']} dB, P_art={res['mvdr_art_power']}"))
-        print(format_trace_step(3, "Aggressive nonlinear SE", f"SDR={res['nonlin_sdr_db']} dB (looks great!) vs AB-SDR={res['nonlin_ab_sdr_db']} dB (worse than raw!), pyth_err={res['nonlin_pythagorean_err']:.2e}"))
+        print(format_trace_step(1, "Text agent (p=0.85) pass^4", res["text_pass4"]))
+        print(format_trace_step(2, "Frontier voice (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
+        print(format_trace_step(3, "Mid-tier voice (p=0.38) pass^4", res["voice_mid_pass4"]))
+        print(format_trace_step(4, "VoiceAgentBench JSON PF/TS retention", f"{res['qwen25_omni_ts_to_pf_retention']*100:.3f}%"))
 
     return res
 
 
-def _run_e14_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-04: Observation Adding (OA) monotonic SAR & U-shaped WER valley."""
-    s_clean, noise, _, s_nonlin = _make_opd_benchmark_signals(seed=1403)
-    oa = evaluate_oa_sweep(
-        s_nonlin, s_clean, noise,
-        alphas=(0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
-        lambda_art=10.0, w_noise_wer=26.0, w_art_wer=260.0,
+def _run_e13_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-09: Red Line #3 — Streaming vs Strictly Causal vs Hop-Normalized RTF trap."""
+    c1 = streaming_rtf_and_latency_audit(65.0, hop_ms=80.0, window_ms=320.0, lookahead_frames=2, concurrency=1)
+    c6 = streaming_rtf_and_latency_audit(65.0, hop_ms=80.0, window_ms=320.0, lookahead_frames=2, concurrency=6)
+    causal_c1 = streaming_rtf_and_latency_audit(4.4, hop_ms=80.0, window_ms=80.0, lookahead_frames=0, concurrency=1)
+
+    if trace:
+        print(format_trace_step(1, "C=1 (hop=80ms, win=320ms, LA=2)", f"RTF_hop={c1['rtf_hop']:.4f}, algo_lat={c1['algo_latency_ms']:.1f}ms, causal={c1['strictly_causal']}"))
+        print(format_trace_step(2, "C=6 contention trap", f"RTF_hop={c6['rtf_hop']:.4f} (FAIL!) vs deceptive RTF_win={c6['rtf_window_deceptive']:.4f} (false_pass={c6['deceptive_realtime_false_pass']})"))
+        print(format_trace_step(3, "Strictly causal T-Mimi (LA=0)", f"RTF_hop={causal_c1['rtf_hop']:.4f}, algo_lat={causal_c1['algo_latency_ms']:.1f}ms"))
+
+    return {
+        "c1_rtf_hop": round(c1["rtf_hop"], 4),
+        "c1_algo_latency_ms": round(c1["algo_latency_ms"], 1),
+        "c1_strictly_causal": c1["strictly_causal"],
+        "c6_rtf_hop": round(c6["rtf_hop"], 4),
+        "c6_rtf_window_deceptive": round(c6["rtf_window_deceptive"], 4),
+        "c6_deceptive_false_pass": c6["deceptive_realtime_false_pass"],
+        "tmimi_causal_rtf": round(causal_c1["rtf_hop"], 4),
+    }
+
+
+def _run_e13_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-10: Four-layer commercial license audit across 8 real-world stacks."""
+    comm_pipecat_policy = {"commercial": True, "on_device_edge": False, "framework": "pipecat", "revenue_arr_usd": 2_000_000}
+    stacks = {
+        "qwen25_7b": [{"name": "Qwen2.5-Omni-7B"}],
+        "qwen25_3b": [{"name": "Qwen2.5-Omni-3B"}],
+        "f5_tts_emilia": [{"name": "F5-TTS"}],
+        "qwen3_tts_clean": [{"name": "Qwen3-TTS-12Hz"}, {"name": "AudioSeal"}],
+        "pipecat_livekit_td": [{"name": "livekit-turn-detector"}, {"name": "silero-vad"}],
+        "pipecat_smart_turn": [{"name": "pipecat-smart-turn-v3"}, {"name": "silero-vad"}],
+        "avatar_insightface": [{"name": "LivePortrait"}],
+        "meeting_sortformer": [{"name": "NeMo-Parakeet-TDT-0.6B-v2"}, {"name": "NeMo-Sortformer"}],
+    }
+    reports = {k: evaluate_four_layer_license(v, comm_pipecat_policy) for k, v in stacks.items()}
+    verdicts = {k: r["overall_verdict"] for k, r in reports.items()}
+
+    if trace:
+        for idx, (k, r) in enumerate(reports.items(), start=1):
+            reason = r["blockers"][0] if r["blockers"] else (r["warnings"][0] if r["warnings"] else "clean")
+            print(format_trace_step(idx, k, f"{r['overall_verdict']} ({reason})"))
+
+    return {
+        "verdicts": verdicts,
+        "n_blocked": sum(1 for v in verdicts.values() if v == "BLOCK"),
+        "n_shippable": sum(1 for v in verdicts.values() if v != "BLOCK"),
+    }
+
+
+def _run_e13_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-11: Policy sensitivity sweep (Startup vs Enterprise ARR, Edge vs Cloud, LiveKit vs Pipecat)."""
+    edge_pol = {"commercial": True, "on_device_edge": True, "framework": "custom", "allow_custom_aup": False}
+    startup_pol = {"commercial": True, "revenue_arr_usd": 3_000_000, "allow_custom_aup": True}
+    ent_pol = {"commercial": True, "revenue_arr_usd": 25_000_000, "allow_custom_aup": False}
+    lk_pol = {"commercial": True, "framework": "livekit"}
+    res = {
+        "ten_vad_edge": evaluate_four_layer_license([{"name": "TEN-VAD"}], edge_pol)["overall_verdict"],
+        "silero_vad_edge": evaluate_four_layer_license([{"name": "silero-vad"}], edge_pol)["overall_verdict"],
+        "ltx2_startup_3m": evaluate_four_layer_license([{"name": "LTX-2"}], startup_pol)["overall_verdict"],
+        "ltx2_enterprise_25m": evaluate_four_layer_license([{"name": "LTX-2"}], ent_pol)["overall_verdict"],
+        "gemma3n_strict_osi": evaluate_four_layer_license([{"name": "Gemma-3n"}], ent_pol)["overall_verdict"],
+        "gemma4_strict_osi": evaluate_four_layer_license([{"name": "Gemma-4"}], ent_pol)["overall_verdict"],
+        "livekit_td_on_livekit": evaluate_four_layer_license([{"name": "livekit-turn-detector"}], lk_pol)["overall_verdict"],
+    }
+
+    if trace:
+        for idx, (k, v) in enumerate(res.items(), start=1):
+            print(format_trace_step(idx, k, v))
+
+    return res
+
+
+def _run_e13_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-12: Hard-Constraint Pareto Selection — Scenarios S1 & S2."""
+    scenarios = build_selection_scenarios()
+    s1 = pareto_frontier_select(
+        scenarios["S1_sub300ms_support_agent"]["candidates"],
+        scenarios["S1_sub300ms_support_agent"]["constraints"],
+        scenarios["S1_sub300ms_support_agent"]["objectives"],
     )
-    if trace:
-        for idx, row in enumerate(oa["rows"], start=1):
-            print(format_trace_step(idx, f"OA alpha={row['alpha']:.1f}", f"SAR_tgt={row['sar_target_db']} dB, AB-SDR={row['ab_sdr_db']} dB, WER_proxy={row['wer_proxy_pct']}%"))
-
-    return {
-        "raw_wer_pct": oa["raw_wer_pct"],
-        "pure_se_wer_pct": oa["pure_se_wer_pct"],
-        "best_oa_alpha": oa["best_oa_alpha"],
-        "best_oa_wer_pct": oa["best_oa_wer_pct"],
-        "best_oa_ab_sdr_db": oa["best_oa_ab_sdr_db"],
-        "sar_strictly_monotonic": oa["sar_strictly_monotonic_in_1_minus_alpha"],
-        "max_art_scale_err": oa["max_art_scale_err"],
-        "alpha_0p6_sar_target_db": oa["rows"][4]["sar_target_db"],
-        "alpha_1p0_sar_target_db": oa["rows"][-1]["sar_target_db"],
-    }
-
-
-def _run_e14_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-05: Generative SE paradigm comparison & <-5 dB phonetic hallucination cliff."""
-    gse = compare_generative_se_hallucination(
-        snr_db_list=(-10.0, -5.0, 0.0, 5.0, 10.0), n_utterances=60, seq_len=16, seed=1405,
+    s2 = pareto_frontier_select(
+        scenarios["S2_offline_mobile_edge"]["candidates"],
+        scenarios["S2_offline_mobile_edge"]["constraints"],
+        scenarios["S2_offline_mobile_edge"]["objectives"],
     )
-    sw = gse["snr_sweep"]
+
     if trace:
-        for idx, row in enumerate(sw, start=1):
-            print(format_trace_step(idx, f"SNR={row['snr_db']:+5.1f} dB", f"SELM halluc={row['selm_halluc_rate_pct']}%, Hybrid halluc={row['hybrid_halluc_rate_pct']}%, disc_off_manifold={row['disc_off_manifold_mse']}"))
+        print(format_trace_step(1, "S1 Support Agent", f"rejected={s1['n_rejected']}, pareto={s1['pareto_names']}"))
+        print(format_trace_step(2, "S2 Offline Mobile Edge", f"rejected={s2['n_rejected']}, pareto={s2['pareto_names']}"))
 
     return {
-        "snr_m10_selm_halluc_pct": sw[0]["selm_halluc_rate_pct"],
-        "snr_m10_hybrid_halluc_pct": sw[0]["hybrid_halluc_rate_pct"],
-        "snr_m5_selm_per_pct": sw[1]["selm_discrete_per_pct"],
-        "snr_m5_hybrid_per_pct": sw[1]["hybrid_cont_per_pct"],
-        "snr_m5_selm_halluc_pct": sw[1]["selm_halluc_rate_pct"],
-        "snr_m5_hybrid_halluc_pct": sw[1]["hybrid_halluc_rate_pct"],
-        "snr_p5_selm_per_pct": sw[3]["selm_discrete_per_pct"],
-        "snr_p5_hybrid_per_pct": sw[3]["hybrid_cont_per_pct"],
-        "snr_m5_disc_off_manifold_mse": sw[1]["disc_off_manifold_mse"],
-        "snr_m5_disc_recon_mse": sw[1]["disc_recon_mse"],
-        "snr_m5_selm_recon_mse": sw[1]["selm_recon_mse"],
-        "snr_m5_hybrid_recon_mse": sw[1]["hybrid_recon_mse"],
-        "gen_on_manifold_mse": sw[1]["gen_on_manifold_mse"],
+        "s1_rejected": s1["n_rejected"],
+        "s1_pareto_names": s1["pareto_names"],
+        "s2_rejected": s2["n_rejected"],
+        "s2_pareto_names": s2["pareto_names"],
     }
 
 
-def _run_e14_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-06: Miipher-2 million-hour corpus restoration budget & URGENT intrusive-vs-perceptual rift."""
-    m2 = compute_miipher2_corpus_budget(corpus_hours=1_000_000.0, miipher2_rtf=0.0078, ar_selm_rtf=0.15, n_accelerators=64)
-    systems_sisdr = [14.8, 13.9, 12.6, 10.2, 8.9, 7.4]
-    systems_human_mos = [3.55, 3.68, 4.18, 4.35, 4.12, 3.95]
-    rho_rift = _spearman_rank_corr(systems_sisdr, systems_human_mos)
-
-    if trace:
-        print(format_trace_step(1, "Miipher-2 1M-hr budget (64x)", f"{m2['miipher2_accelerator_hours']} accel-hrs ({m2['miipher2_wall_days']} wall-days)"))
-        print(format_trace_step(2, "AR-SELM 1M-hr budget (64x)", f"{m2['ar_selm_accelerator_hours']} accel-hrs ({m2['ar_selm_wall_days']} wall-days, {m2['speedup_x']}x slower)"))
-        print(format_trace_step(3, "URGENT SI-SDR vs Human MOS Spearman", round(rho_rift, 4)))
-
-    return {
-        "miipher2_accel_hours_1M": m2["miipher2_accelerator_hours"],
-        "miipher2_wall_days_64x": m2["miipher2_wall_days"],
-        "ar_selm_wall_days_64x": m2["ar_selm_wall_days"],
-        "miipher2_speedup_x": m2["speedup_x"],
-        "urgent_sisdr_vs_human_spearman": round(rho_rift, 4),
-    }
-
-
-def _run_e14_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-07: FOA AmbiX Active Intensity Vector 3D DOA & Diffuseness (Free-field vs Diffuse)."""
-    rng7 = np.random.default_rng(1407)
-    sig7 = rng7.standard_normal(4096)
-    test_dirs = [(45.0, 0.0), (-60.0, 30.0), (135.0, -20.0)]
-    max_free_err = 0.0
-    recovered = []
-    for az, el in test_dirs:
-        foa_f = encode_foa_ambix(sig7, az, el)
-        est = foa_active_intensity_doa(foa_f)
-        err = angular_error_deg(unit_direction_vector(az, el), est["unit_doa"])
-        max_free_err = max(max_free_err, err)
-        recovered.append([est["azimuth_deg"], est["elevation_deg"], est["diffuseness"]])
-
-    foa_diff = np.zeros((4, 4096), dtype=np.float64)
-    n_iso = 24
-    golden = (1.0 + math.sqrt(5.0)) / 2.0
-    for k in range(n_iso):
-        z_k = 1.0 - 2.0 * (k + 0.5) / n_iso
-        r_xy = math.sqrt(max(0.0, 1.0 - z_k * z_k))
-        phi_k = 2.0 * math.pi * k / golden
-        el_k = math.degrees(math.asin(z_k))
-        az_k = math.degrees(math.atan2(r_xy * math.sin(phi_k), r_xy * math.cos(phi_k)))
-        foa_diff += encode_foa_ambix(rng7.standard_normal(4096), az_k, el_k)
-    diff_est = foa_active_intensity_doa(foa_diff)
-
-    if trace:
-        for idx, ((az, el), rec) in enumerate(zip(test_dirs, recovered), start=1):
-            print(format_trace_step(idx, f"Free-field ({az:+.0f}, {el:+.0f}) deg", f"est=({rec[0]:+.2f}, {rec[1]:+.2f}) deg, psi={rec[2]}"))
-        print(format_trace_step(4, "24-source Fibonacci isotropic field", f"diffuseness psi={diff_est['diffuseness']}"))
-
-    return {
-        "recovered_az_el_psi": recovered,
-        "max_free_field_err_deg": round(max_free_err, 6),
-        "isotropic_diffuse_psi": diff_est["diffuseness"],
-    }
-
-
-def _run_e14_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-08: Mono-downmix spatial collapse & independent-channel codec phase collapse on FOA."""
-    col = evaluate_foa_mono_and_phase_collapse(
-        azimuth_deg=45.0, elevation_deg=20.0, phase_jitter_deg_list=(0.0, 20.0, 45.0, 90.0), seed=1408,
+def _run_e13_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-13: Hard-Constraint Pareto Selection — Scenarios S3 & S4."""
+    scenarios = build_selection_scenarios()
+    s3 = pareto_frontier_select(
+        scenarios["S3_studio_multilingual_tts"]["candidates"],
+        scenarios["S3_studio_multilingual_tts"]["constraints"],
+        scenarios["S3_studio_multilingual_tts"]["objectives"],
     )
-    if trace:
-        print(format_trace_step(1, "Full 4-ch AmbiX FOA", f"DOA err={col['full_foa_err_deg']} deg, psi={col['full_foa_diffuseness']}"))
-        print(format_trace_step(2, "Mono W_FOA-only collapse", f"L2 diff={col['mono_w_only_diff_l2']}, Fisher={col['mono_w_fisher_info']}"))
-        print(format_trace_step(3, "Scalar 4-ch avg ambiguity (30 vs 60 deg)", f"L2 diff={col['scalar_avg_30_vs_60_diff_l2']}"))
-        for idx, row in enumerate(col["independent_codec_phase_sweep"], start=4):
-            print(format_trace_step(idx, f"Codec phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"measured psi={row['measured_diffuseness']} vs theory={row['theory_diffuseness']}"))
-
-    return {
-        "full_foa_err_deg": col["full_foa_err_deg"],
-        "mono_w_only_diff_l2": col["mono_w_only_diff_l2"],
-        "mono_w_fisher_info": col["mono_w_fisher_info"],
-        "scalar_avg_30_vs_60_diff_l2": col["scalar_avg_30_vs_60_diff_l2"],
-        "phase_jitter_45deg_psi": col["independent_codec_phase_sweep"][2]["measured_diffuseness"],
-        "phase_jitter_90deg_psi": col["independent_codec_phase_sweep"][3]["measured_diffuseness"],
-        "phase_jitter_90deg_theory_psi": col["independent_codec_phase_sweep"][3]["theory_diffuseness"],
-    }
-
-
-def _run_e14_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-09: Binaural ITD+ILD cone of confusion vs FOA unambiguous snapshot."""
-    itd_45_ms = round(woodworth_itd_seconds(45.0) * 1e3, 4)
-    itd_135_ms = round(woodworth_itd_seconds(135.0) * 1e3, 4)
-    itd_m45_ms = round(woodworth_itd_seconds(-45.0) * 1e3, 4)
-    rng9 = np.random.default_rng(1409)
-    sig9 = rng9.standard_normal(4096)
-    l_p45, r_p45 = decode_foa_to_binaural(encode_foa_ambix(sig9, 45.0, 0.0), sample_rate=16000)
-    l_m45, r_m45 = decode_foa_to_binaural(encode_foa_ambix(sig9, -45.0, 0.0), sample_rate=16000)
-    l_mono, r_mono = decode_foa_to_binaural(np.vstack([sig9, np.zeros((3, 4096))]), sample_rate=16000)
-    ild_p45_db = round(10.0 * math.log10(float(np.mean(l_p45 ** 2)) / float(np.mean(r_p45 ** 2))), 3)
-    ild_m45_db = round(10.0 * math.log10(float(np.mean(l_m45 ** 2)) / float(np.mean(r_m45 ** 2))), 3)
-    ild_mono_db = round(10.0 * math.log10(float(np.mean(l_mono ** 2)) / float(np.mean(r_mono ** 2))), 6)
-    foa_45 = foa_active_intensity_doa(encode_foa_ambix(sig9, 45.0, 0.0))["azimuth_deg"]
-    foa_135 = foa_active_intensity_doa(encode_foa_ambix(sig9, 135.0, 0.0))["azimuth_deg"]
-
-    if trace:
-        print(format_trace_step(1, "Woodworth ITD cone of confusion", f"ITD(+45)={itd_45_ms} ms == ITD(+135)={itd_135_ms} ms (diff=0.0)"))
-        print(format_trace_step(2, "Binaural ILD mirror symmetry", f"+45 deg={ild_p45_db:+.3f} dB, -45 deg={ild_m45_db:+.3f} dB, mono={ild_mono_db} dB"))
-        print(format_trace_step(3, "4-ch FOA resolves front/back", f"[+45, +135] deg -> [{foa_45}, {foa_135}] deg"))
-
-    return {
-        "woodworth_itd_45deg_ms": itd_45_ms,
-        "woodworth_itd_135deg_ms": itd_135_ms,
-        "cone_of_confusion_itd_diff_ms": round(abs(itd_45_ms - itd_135_ms), 12),
-        "woodworth_itd_m45deg_ms": itd_m45_ms,
-        "binaural_ild_p45_db": ild_p45_db,
-        "binaural_ild_m45_db": ild_m45_db,
-        "binaural_ild_mono_db": ild_mono_db,
-        "foa_resolves_45_vs_135_deg": [foa_45, foa_135],
-    }
-
-
-def _run_e14_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-10: SING single-mic microstructure DOA & narrowband/phone-cut failure boundary."""
-    sing = evaluate_sing_monaural_microstructure(n_sectors=8, n_trials_per_sector=25, snr_db=15.0, seed=1410)
-    if trace:
-        print(format_trace_step(1, "Broadband 16 kHz (1 mic)", f"acc={sing['broadband_16khz']['accuracy_pct']}%, MAE={sing['broadband_16khz']['mean_abs_err_deg']} deg"))
-        print(format_trace_step(2, "Phone 8 kHz cutoff (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
-        print(format_trace_step(3, "Narrowband 1 kHz tone", f"acc={sing['narrowband_1khz_tone']['accuracy_pct']}% (~chance 12.5%), MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']} deg"))
-
-    return {
-        "n_microphones": sing["n_microphones"],
-        "broadband_16khz_acc_pct": sing["broadband_16khz"]["accuracy_pct"],
-        "broadband_16khz_mae_deg": sing["broadband_16khz"]["mean_abs_err_deg"],
-        "phone_8khz_acc_pct": sing["phone_8khz_cutoff"]["accuracy_pct"],
-        "phone_8khz_mae_deg": sing["phone_8khz_cutoff"]["mean_abs_err_deg"],
-        "narrowband_1khz_acc_pct": sing["narrowband_1khz_tone"]["accuracy_pct"],
-        "narrowband_1khz_mae_deg": sing["narrowband_1khz_tone"]["mean_abs_err_deg"],
-    }
-
-
-def _run_e14_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-11: SO(3) Wigner-D 3D rotation equivariance on FOA spherical harmonics."""
-    so3 = check_so3_foa_equivariance(
-        azimuth_deg=35.0, elevation_deg=15.0,
-        yaw1_deg=40.0, pitch1_deg=-20.0, roll1_deg=15.0,
-        yaw2_deg=-55.0, pitch2_deg=25.0, roll2_deg=-10.0,
-        seed=1411,
+    s4 = pareto_frontier_select(
+        scenarios["S4_private_enterprise_meeting_asr"]["candidates"],
+        scenarios["S4_private_enterprise_meeting_asr"]["constraints"],
+        scenarios["S4_private_enterprise_meeting_asr"]["objectives"],
     )
-    if trace:
-        print(format_trace_step(1, "Orthogonality & det(D_1)", f"ortho_err={so3['ortho_err']:.2e}, det={so3['det_d1']}"))
-        print(format_trace_step(2, "Group homomorphism D(R2 R1)==D(R2)D(R1)", f"err={so3['homomorphism_err']:.2e}"))
-        print(format_trace_step(3, "Active-intensity equivariance", f"rel_err={so3['intensity_rel_equivariance_err']:.2e}, energy_err={so3['energy_rel_err']:.2e}, psi_err={so3['diffuseness_err']:.2e}"))
-    return so3
 
-
-def _run_e14_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-12: Open-fit hearing-aid <5 ms comb-filtering wall (1, 2, 5, 12, 80 ms)."""
-    comb_rows = {
-        f"{int(d)}ms": comb_filter_metrics(delay_ms=d, direct_gain=1.0, processed_gain=0.85)
-        for d in (1.0, 2.0, 5.0, 12.0, 80.0)
-    }
     if trace:
-        for idx, (k, v) in enumerate(comb_rows.items(), start=1):
-            print(format_trace_step(idx, f"Delay={k}", f"f0={v['first_notch_hz']} Hz, notches_300_4k={v['speech_band_notches']}, p2v={v['peak_to_notch_db']} dB, <=5ms={v['within_5ms_wall']}"))
+        print(format_trace_step(1, "S3 Studio TTS", f"rejected={s3['n_rejected']}, pareto={s3['pareto_names']}, dominated={list(s3['dominated_by'].keys())}"))
+        print(format_trace_step(2, "S4 Enterprise Meeting ASR", f"rejected={s4['n_rejected']}, pareto={s4['pareto_names']}, dominated={list(s4['dominated_by'].keys())}"))
 
     return {
-        k: {
-            "first_notch_hz": v["first_notch_hz"],
-            "notch_spacing_hz": v["notch_spacing_hz"],
-            "speech_band_notches": v["speech_band_notches"],
-            "peak_to_notch_db": v["peak_to_notch_db"],
-            "within_5ms_wall": v["within_5ms_wall"],
-        }
-        for k, v in comb_rows.items()
+        "s3_rejected": s3["n_rejected"],
+        "s3_pareto_names": s3["pareto_names"],
+        "s3_dominated": list(s3["dominated_by"].keys()),
+        "s4_rejected": s4["n_rejected"],
+        "s4_pareto_names": s4["pareto_names"],
+        "s4_dominated": list(s4["dominated_by"].keys()),
     }
 
 
-def _run_e14_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-13: Semantic Hearing binaural cue preservation (common mask vs independent per-ear masks)."""
-    sem_h = evaluate_semantic_hearing_binaural_cues(
-        target_az_deg=45.0, interf_az_deg=-40.0, sample_rate=16000, duration_s=0.40, seed=1413,
-    )
-    if trace:
-        print(format_trace_step(1, "Input vs Output SINR", f"in={sem_h['input_sinr_db']} dB -> shared={sem_h['shared_mask_sinr_db']} dB, ind={sem_h['independent_mask_sinr_db']} dB"))
-        print(format_trace_step(2, "Per-TF-bin ILD distortion", f"shared={sem_h['shared_mask_tf_ild_err_db']} dB (exact!) vs independent={sem_h['independent_mask_tf_ild_err_db']} dB"))
-    return sem_h
+def _run_e13_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-14: Bradley-Terry MLE exact KKT optimality & 200-resample Bootstrap 95% CI."""
+    rng = _ch13_rng_for("E14-14")
+    true_beta = np.array([1.10, 0.42, 0.35, -0.15, -0.62, -1.10], dtype=np.float64)
+    n_models = len(true_beta)
+    rows = []
+    for i in range(n_models):
+        for j in range(i + 1, n_models):
+            p_ij = 1.0 / (1.0 + math.exp(-(true_beta[i] - true_beta[j])))
+            wins_i = int(rng.binomial(40, p_ij))
+            for _ in range(wins_i):
+                rows.append((i, j))
+            for _ in range(40 - wins_i):
+                rows.append((j, i))
+    comparisons = np.asarray(rows, dtype=np.int64)  # (N_matches, 2)
+    bt_ci = bradley_terry_bootstrap_ci(comparisons, n_models=n_models, n_boot=200, seed=2026, l2_reg=0.0)
+    w_mat = np.zeros((n_models, n_models), dtype=np.float64)  # (6, 6)
+    np.add.at(w_mat, (comparisons[:, 0], comparisons[:, 1]), 1.0)
+    bt_exact = fit_bradley_terry_mle(w_mat, l2_reg=0.0)
 
-
-def _run_e14_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-14: Hard-constraint front-end x Omni LM architecture selector across 5 scenarios."""
-    scenarios = {
-        "open_fit_hearing_aid": select_frontend_omni_stack(latency_budget_ms=2.0, n_mics=2, needs_spatial_doa=True, open_fit_ear=True),
-        "far_field_meeting_room": select_frontend_omni_stack(latency_budget_ms=40.0, n_mics=4, needs_spatial_doa=True, open_fit_ear=False),
-        "single_mic_wearable_sing": select_frontend_omni_stack(latency_budget_ms=50.0, n_mics=1, needs_spatial_doa=True, open_fit_ear=False),
-        "phone_full_duplex_agent": select_frontend_omni_stack(latency_budget_ms=40.0, n_mics=1, needs_spatial_doa=False, open_fit_ear=False),
-        "million_hr_corpus_cleaner": select_frontend_omni_stack(latency_budget_ms=1000.0, n_mics=1, needs_spatial_doa=False, open_fit_ear=False, offline_corpus_scale=True),
-    }
     if trace:
-        for idx, (k, v) in enumerate(scenarios.items(), start=1):
-            print(format_trace_step(idx, k, f"{v['stack_id']} (algo_lat={v['algo_latency_ms']} ms, feasible={v['feasible']})"))
+        print(format_trace_step(1, "Tournament matches", int(comparisons.shape[0]), shape=comparisons.shape))
+        print(format_trace_step(2, "MLE Elo scores", [round(float(x), 1) for x in bt_ci["elo"]]))
+        print(format_trace_step(3, "Bootstrap 95% CI widths", [round(float(x), 1) for x in bt_ci["ci_width"]]))
+        print(format_trace_step(4, "KKT gradient ||g||_inf", f"{bt_exact['grad_inf_norm']:.2e}"))
+        print(format_trace_step(5, "CI separability", f"#1 vs #2={bt_ci['adjacent_separable'][0]['ci_separated']}, #2 vs #3={bt_ci['adjacent_separable'][1]['ci_separated']}"))
 
     return {
-        k: {"stack_id": v["stack_id"], "algo_latency_ms": v["algo_latency_ms"], "feasible": v["feasible"]}
-        for k, v in scenarios.items()
+        "n_matches": int(comparisons.shape[0]),
+        "elo_rounded": [round(float(x), 1) for x in bt_ci["elo"]],
+        "ci_widths": [round(float(x), 1) for x in bt_ci["ci_width"]],
+        "mle_grad_inf_norm": float(f"{bt_exact['grad_inf_norm']:.2e}"),
+        "top_vs_second_separated": bt_ci["adjacent_separable"][0]["ci_separated"],
+        "second_vs_third_separated": bt_ci["adjacent_separable"][1]["ci_separated"],
+    }
+
+
+def _run_e13_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-15: Proxy calibration & ceiling compression (UTMOS vs TTSDS2 rank correlation)."""
+    cal = proxy_calibration_and_ceiling_audit()
+
+    if trace:
+        print(format_trace_step(1, "Full 8-system Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}, TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
+        print(format_trace_step(2, "Top-4 near-human ceiling", f"UTMOS Spearman={cal['top4_utmos_spearman']:.4f} (inverted!), TTSDS2={cal['top4_ttsds2_spearman']:.4f}"))
+        print(format_trace_step(3, "Linear calibration RMSE", f"all={cal['rmse_linear_all']:.4f}, top4={cal['rmse_linear_top4']:.4f}"))
+
+    return {
+        "full_utmos_spearman": round(cal["full_utmos_spearman"], 4),
+        "full_ttsds2_spearman": round(cal["full_ttsds2_spearman"], 4),
+        "top4_utmos_spearman": round(cal["top4_utmos_spearman"], 4),
+        "top4_utmos_kendall": round(cal["top4_utmos_kendall"], 4),
+        "top4_ttsds2_spearman": round(cal["top4_ttsds2_spearman"], 4),
+        "rmse_linear_all": round(cal["rmse_linear_all"], 4),
+        "rmse_linear_top4": round(cal["rmse_linear_top4"], 4),
+    }
+
+
+def _run_e13_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E14-16: Unbiased FAD_inf extrapolation (1/n -> 0) & non-PSD rank-deficient safeguard."""
+    rng = _ch13_rng_for("E14-16")
+    d = 12
+    mu_shift = np.zeros(d, dtype=np.float64)
+    mu_shift[:4] = 0.5
+    std_g = np.ones(d, dtype=np.float64)
+    std_g[:4] = 1.25
+    true_fad = float(np.sum(mu_shift**2) + np.sum((1.0 - std_g) ** 2))
+
+    emb_ref = rng.standard_normal((1600, d))             # (1600, 12)
+    emb_gen = rng.standard_normal((1600, d)) * std_g + mu_shift  # (1600, 12)
+    fad_small_n40 = float(np.mean([
+        compute_fad_psd_safe(emb_ref[k * 40 : (k + 1) * 40], emb_gen[k * 40 : (k + 1) * 40])
+        for k in range(8)
+    ]))
+    extrap = fad_inf_extrapolation(emb_ref, emb_gen, [100, 160, 250, 400, 800], rng, n_repeats=10)
+    small_diag = compute_fad_psd_safe(emb_ref[:8], emb_gen[:8], return_diagnostics=True)
+
+    if trace:
+        print(format_trace_step(1, "Analytical Gaussian FAD (d=12)", f"true_FAD={true_fad:.4f}"))
+        print(format_trace_step(2, "Small-sample bias (n=40)", f"FAD(40)={fad_small_n40:.4f} (bias=+{fad_small_n40-true_fad:.4f})"))
+        print(format_trace_step(3, "1/n extrapolated FAD_inf", f"FAD_inf={extrap['fad_inf']:.4f} (err={abs(extrap['fad_inf']-true_fad):.4f}, R^2={extrap['r2_linear_fit']:.4f})"))
+        print(format_trace_step(4, "Rank-deficient n=8 < d=12 guard", f"FAD={small_diag['fad']:.4f}, min_eig={small_diag['min_eig_sym_prod']:.2e}"))
+
+    return {
+        "true_fad": round(true_fad, 4),
+        "fad_at_n40": round(fad_small_n40, 4),
+        "fad_at_n800": round(extrap["fad_by_n"][-1], 4),
+        "fad_inf_extrap": round(extrap["fad_inf"], 4),
+        "bias_at_n40": round(fad_small_n40 - true_fad, 4),
+        "error_fad_inf": round(abs(extrap["fad_inf"] - true_fad), 4),
+        "r2_inv_n_fit": round(extrap["r2_linear_fit"], 4),
+        "rank_def_n8_fad": round(small_diag["fad"], 4),
+        "rank_def_min_eig_sym": float(f"{small_diag['min_eig_sym_prod']:.2e}"),
     }
 
 
 # ---------------------------------------------------------------------------
-# Declarative Exercise Registry (E14-01 .. E14-14)
+# Declarative Exercise Registry (E14-01 .. E14-16)
 # ---------------------------------------------------------------------------
 
 _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E14-01",
         "tier": 1,
-        "title_zh": "姊妹书桥接 —— 4 麦 ULA 延迟求和与无失真 MVDR 对比",
-        "title_en": "Sister-Book Bridge — 4-Mic ULA Delay-and-Sum Versus Distortionless MVDR",
-        "equations": ("Eq. 14-1", "Eq. 14-2"),
+        "title_zh": "最小编辑距离 WER / CER 与静音循环幻觉上界",
+        "title_en": "Minimum Edit Distance WER / CER and Unbounded Silence-Loop Hallucination",
+        "equations": ("Eq. 14-2", "Eq. 14-3", "Eq. 14-4"),
         "epistemic": "exact",
-        "section": "§14.1.1",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "对比 DSB 与 MVDR 在 +45 度干扰方向上的零陷深度及总 SINR 增益差。",
-        "try_it_en": "Compare DSB vs MVDR interferer null depth at +45 deg and total output SINR gain.",
-        "fn": _run_e14_01,
+        "section": "§14.3.1",
+        "kernel": "ch14/core/text_normalization.py",
+        "try_it_zh": "把静音重复词从 4 次增至 8 次，观察 WER 突破 100% 且呈线性无界增长。",
+        "try_it_en": "Double the silence-loop repetitions and observe WER exceed 100% unboundedly.",
+        "fn": _run_e13_01,
     },
     {
         "id": "E14-02",
-        "tier": 2,
-        "title_zh": "先阵列后编码与独立编解码相位破坏的级联次序",
-        "title_en": "Array-Before-Codec Versus Independent Codec Phase Destruction",
-        "equations": ("Eq. 14-3",),
-        "epistemic": "mechanistic_toy",
-        "section": "§14.1.2",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "观察 +/-60 度独立通道相位抖动如何摧毁 MVDR 深零陷并令 SINR 暴跌超 18 dB。",
-        "try_it_en": "Watch +/-60 deg independent codec phase jitter destroy the MVDR null and drop SINR >18 dB.",
-        "fn": _run_e14_02,
+        "tier": 3,
+        "title_zh": "Whisper 文本归一化器五大陷阱与单边错配偏差",
+        "title_en": "Quantifying Five Whisper Normalizer Traps and Asymmetric Mismatch",
+        "equations": ("Eq. 14-2",),
+        "epistemic": "exact",
+        "section": "§14.3.2",
+        "kernel": "ch14/core/text_normalization.py",
+        "try_it_zh": "对比 symmetric whisper_en 与 asymmetric_hyp_only，体会单边归一化造成的虚高偏差。",
+        "try_it_en": "Compare symmetric whisper_en vs asymmetric_hyp_only to measure one-sided WER inflation.",
+        "fn": _run_e13_02,
     },
     {
         "id": "E14-03",
-        "tier": 2,
-        "title_zh": "Iwamoto OPD 正交投影分解与 AB-SDR 伪影惩罚",
-        "title_en": "Iwamoto OPD Orthogonal Decomposition and AB-SDR Artifact Penalty",
-        "equations": ("Eq. 14-4", "Eq. 14-5", "Eq. 14-6"),
+        "tier": 1,
+        "title_zh": "中英混读 MER 对比不安全英文正则与纯字符 CER",
+        "title_en": "Code-Switched MER Versus Unsafe ASCII Regex and Pure CER",
+        "equations": ("Eq. 14-4",),
         "epistemic": "exact",
-        "section": "§14.2.1",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "核对非线性 SE 的标准 SDR 飙升而惩罚伪影的 AB-SDR 反低于原始带噪输入。",
-        "try_it_en": "Verify nonlinear SE boosts standard SDR yet falls below raw noisy input under AB-SDR.",
-        "fn": _run_e14_03,
+        "section": "§14.3.1",
+        "kernel": "ch14/core/text_normalization.py",
+        "try_it_zh": "比较单个英文词替换（Whisper->WavLM）在 CER(50%) 与 MER(16.7%) 下的惩罚差异。",
+        "try_it_en": "Compare CER (50%) vs MER (16.7%) on a single English word substitution in CJK text.",
+        "fn": _run_e13_03,
     },
     {
         "id": "E14-04",
-        "tier": 3,
-        "title_zh": "观测回混（OA）的单调信伪比规律与 U 型 WER 谷底",
-        "title_en": "Observation Adding Monotonic SAR Scaling and U-Shaped WER Curve",
-        "equations": ("Eq. 14-7", "Eq. 14-8", "Eq. 14-9", "Eq. 14-10"),
-        "epistemic": "mechanistic_toy",
-        "section": "§14.2.2",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "跟踪 alpha 从 1.0 降至 0.6 时 SAR 严格单调上升且 WER 穿过 U 型最优点。",
-        "try_it_en": "Track alpha from 1.0 down to 0.6 as SAR rises strictly monotonically through the U-shaped WER minimum.",
-        "fn": _run_e14_04,
+        "tier": 2,
+        "title_zh": "多说话人会议 cpWER 的最小置换搜索",
+        "title_en": "Multi-Speaker Meeting cpWER via Minimum-Permutation Search",
+        "equations": ("Eq. 14-5",),
+        "epistemic": "exact",
+        "section": "§14.3.1",
+        "kernel": "ch14/core/text_normalization.py",
+        "try_it_zh": "任意置换假设说话人标签 spk_0/1/2，验证 cpWER 严格置换不变而直算 WER 飙升。",
+        "try_it_en": "Permute hypothesis speaker IDs arbitrarily and verify cpWER stays strictly invariant.",
+        "fn": _run_e13_04,
     },
     {
         "id": "E14-05",
         "tier": 3,
-        "title_zh": "生成式增强低信噪比音素幻觉悬崖对比",
-        "title_en": "Generative SE Low-SNR Phonetic Hallucination Cliff",
-        "equations": ("§14.3.2",),
+        "title_zh": "红线一 —— 跨听测面板 MOS 锚点漂移对比同面板配对 CMOS",
+        "title_en": "Red Line 1 — Cross-Panel MOS Drift Versus Within-Panel Paired CMOS",
+        "equations": ("§14.2.2",),
         "epistemic": "mechanistic_toy",
-        "section": "§14.3.2",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "对比 -5 dB 与 -10 dB 下硬离散 SELM 与连续特征混合模型的音素幻觉率落差。",
-        "try_it_en": "Contrast hard-discrete SELM vs continuous-feature hybrid hallucination rates at -5/-10 dB SNR.",
-        "fn": _run_e14_05,
+        "section": "§14.2.2",
+        "kernel": "ch14/core/proxy_mos_metrics.py",
+        "try_it_zh": "调大 anchor_weight 至 0.40，观察同一系统在不同面板的绝对 MOS 漂移突破 1 分。",
+        "try_it_en": "Raise anchor_weight to 0.40 and watch identical-system MOS shift exceed 1.0 point.",
+        "fn": _run_e13_05,
     },
     {
         "id": "E14-06",
-        "tier": 1,
-        "title_zh": "Miipher-2 百万小时语料清洗预算与 URGENT 指标裂谷",
-        "title_en": "Miipher-2 Million-Hour Corpus Budget and the URGENT Metric–Perception Rift",
-        "equations": ("§14.3.3",),
-        "epistemic": "stylized_model",
+        "tier": 2,
+        "title_zh": "红线二 A —— SIM-o 与 SIM-r 染色膨胀及跨编解码器排位反转",
+        "title_en": "Red Line 2A — SIM-o Versus SIM-r Coloration Inflation and Rank Inversion",
+        "equations": ("Eq. 14-6", "Eq. 14-7"),
+        "epistemic": "mechanistic_toy",
         "section": "§14.3.3",
-        "kernel": "ch14/core/beamforming_oa.py",
-        "try_it_zh": "核算 64 卡清洗 100 万小时语料时 Miipher-2 对比自回归 SELM 的 19.2× 工期优势。",
-        "try_it_en": "Check Miipher-2's 19.2x wall-clock speedup over AR-SELM on 1M hours across 64 accelerators.",
-        "fn": _run_e14_06,
+        "kernel": "ch14/core/proxy_mos_metrics.py",
+        "try_it_zh": "将高失真编解码器 B 的染色权重 beta 从 0.68 降为 0.10，验证 SIM-r 排位反转消失。",
+        "try_it_en": "Lower Codec B beta_coloration from 0.68 to 0.10 and watch the SIM-r rank inversion vanish.",
+        "fn": _run_e13_06,
     },
     {
         "id": "E14-07",
-        "tier": 2,
-        "title_zh": "AmbiX（ACN/SN3D）一阶全景声有功声强 3D 定位与扩散度",
-        "title_en": "AmbiX (ACN/SN3D) FOA Active-Intensity 3D DOA and Diffuseness",
-        "equations": ("Eq. 14-12", "Eq. 14-13", "Eq. 14-14", "Eq. 14-15"),
-        "epistemic": "exact",
-        "section": "§14.4.2",
-        "kernel": "ch14/core/foa_ambix_so3.py",
-        "try_it_zh": "对比自由场单声源（误差 0.0 度、psi=0）与 24 源球面各向同性扩散场（psi>0.9）。",
-        "try_it_en": "Contrast free-field zero-error DOA (psi=0) against the 24-source isotropic diffuse field (psi>0.9).",
-        "fn": _run_e14_07,
+        "tier": 3,
+        "title_zh": "红线二 B —— DEAF 声学盲区与 AudioJudge 顺序翻转偏置",
+        "title_en": "Red Line 2B — DEAF Acoustic Blindness and AudioJudge Order-Flip Bias",
+        "equations": ("§14.2.2",),
+        "epistemic": "mechanistic_toy",
+        "section": "§14.2.2",
+        "kernel": "ch14/core/proxy_mos_metrics.py",
+        "try_it_zh": "对比单向打分与双向互换 (A,B)+(B,A) 一致集精度，验证互换消除首位偏置。",
+        "try_it_en": "Compare one-way judging vs swapped (A,B)+(B,A) consensus accuracy eliminating primacy bias.",
+        "fn": _run_e13_07,
     },
     {
         "id": "E14-08",
-        "tier": 3,
-        "title_zh": "单声道混缩空间坍缩与独立通道编码伪扩散度公式",
-        "title_en": "Mono-Downmix Spatial Collapse and Independent-Codec Artificial Diffuseness",
-        "equations": ("Eq. 14-16", "Eq. 14-17", "Eq. 14-18"),
-        "epistemic": "mechanistic_toy",
-        "section": "§14.4.3",
-        "kernel": "ch14/core/foa_ambix_so3.py",
-        "try_it_zh": "验证 +/-90 度独立通道相位抖动下的实测伪扩散度精准贴合理论公式 1 - (2/pi)^2 = 0.5947。",
-        "try_it_en": "Verify +/-90 deg independent phase jitter matches exact theory 1 - (2/pi)^2 = 0.5947.",
-        "fn": _run_e14_08,
+        "tier": 1,
+        "title_zh": "企业多轮可靠性 pass^k 指数衰减与 JSON 格式塌陷",
+        "title_en": "Enterprise Multi-Turn pass^k Decay and JSON Schema Collapse",
+        "equations": ("Eq. 14-8",),
+        "epistemic": "exact",
+        "section": "§14.4.5",
+        "kernel": "ch14/core/streaming_arena_fad.py",
+        "try_it_zh": "比较单次成功率 0.796 与 0.38 在 k=4 连续多轮下的可靠性悬崖。",
+        "try_it_en": "Contrast p=0.796 vs p=0.38 reliability collapse over k=4 consecutive turns.",
+        "fn": _run_e13_08,
     },
     {
         "id": "E14-09",
-        "tier": 2,
-        "title_zh": "双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位",
-        "title_en": "Binaural Cone of Confusion Versus Single-Frame FOA Localization",
-        "equations": ("Eq. 14-11",),
+        "tier": 1,
+        "title_zh": "红线三 —— 流式前瞻因果性与帧移归一化 RTF 审计",
+        "title_en": "Red Line 3 — Streaming Lookahead and Hop-Normalized RTF Audit",
+        "equations": ("Eq. 14-1",),
         "epistemic": "exact",
-        "section": "§14.4.1",
-        "kernel": "ch14/core/foa_ambix_so3.py",
-        "try_it_zh": "核对 +45 度与 +135 度的 Woodworth ITD 严格相等，而 4 通道 FOA 瞬间分辨前后。",
-        "try_it_en": "Verify +45 and +135 deg share identical Woodworth ITD while 4-ch FOA resolves front vs back.",
-        "fn": _run_e14_09,
+        "section": "§14.2.2",
+        "kernel": "ch14/core/streaming_arena_fad.py",
+        "try_it_zh": "在 6 并发下对比 RTF_hop (>1 超实时) 与虚假 RTF_win (<0.3 误放行)。",
+        "try_it_en": "At concurrency=6, compare true RTF_hop (>1.0 fail) against deceptive RTF_win (<0.3 false pass).",
+        "fn": _run_e13_09,
     },
     {
         "id": "E14-10",
-        "tier": 3,
-        "title_zh": "SING 单麦物理微结构定位与窄带/电话带宽失效边界",
-        "title_en": "SING Monaural Physical Microstructure and Narrowband Failure Boundary",
-        "equations": ("Eq. 14-19",),
-        "epistemic": "mechanistic_toy",
-        "section": "§14.5.3",
-        "kernel": "ch14/core/hearing_aid_comb.py",
-        "try_it_zh": "观察宽带 16 kHz 单麦识别率 >95%，一旦退化为 1 kHz 窄带纯音则立即跌落至随机猜测。",
-        "try_it_en": "Observe broadband 16 kHz accuracy >95% collapse to random chance on a 1 kHz narrowband tone.",
-        "fn": _run_e14_10,
+        "tier": 4,
+        "title_zh": "四层开源许可商用闸门实测",
+        "title_en": "Four-Layer Commercial License Gate Audit Across Eight Open Stacks",
+        "equations": ("Eq. 14-9",),
+        "epistemic": "exact",
+        "section": "§14.5.1",
+        "kernel": "ch14/core/license_and_selection.py",
+        "try_it_zh": "将 NeMo-Sortformer 替换为 NeMo-Streaming-Sortformer-v2，观察会议栈从 BLOCK 变为 WARN 可商用。",
+        "try_it_en": "Swap NeMo-Sortformer for NeMo-Streaming-Sortformer-v2 to flip the meeting stack from BLOCK to shippable.",
+        "fn": _run_e13_10,
     },
     {
         "id": "E14-11",
-        "tier": 2,
-        "title_zh": "SO(3) Wigner-D 球谐旋转等变与能量不变性检验",
-        "title_en": "SO(3) Wigner-D Spherical-Harmonic Rotation Equivariance",
-        "equations": ("Eq. 14-20", "Eq. 14-21", "Eq. 14-22", "Eq. 14-23", "Eq. 14-24"),
+        "tier": 4,
+        "title_zh": "许可策略边界扫参 —— 端侧、营收阈值与严格 OSI",
+        "title_en": "License Policy Boundary Sweep Across Edge, Revenue, and Strict OSI",
+        "equations": ("Eq. 14-9",),
         "epistemic": "exact",
-        "section": "§14.6.1",
-        "kernel": "ch14/core/foa_ambix_so3.py",
-        "try_it_zh": "检验三维欧拉复合旋转下群同态、声强等变与总能量/扩散度不变误差全部 < 1e-14。",
-        "try_it_en": "Confirm homomorphism, active-intensity equivariance, and energy/diffuseness invariance < 1e-14.",
-        "fn": _run_e14_11,
+        "section": "§14.5.2",
+        "kernel": "ch14/core/license_and_selection.py",
+        "try_it_zh": "将营收从 $9.99M 提至 $10.00M，观察 LTX-2 精准跨越社区上限闸门。",
+        "try_it_en": "Cross the $10M ARR threshold on LTX-2 and inspect the WARN -> BLOCK transition.",
+        "fn": _run_e13_11,
     },
     {
         "id": "E14-12",
-        "tier": 2,
-        "title_zh": "开放式助听器 5 ms 声学梳状滤波墙定量扫描",
-        "title_en": "Open-Fit Hearing-Aid <5 ms Acoustic Comb-Filtering Wall",
-        "equations": ("Eq. 14-25", "Eq. 14-26", "Eq. 14-27"),
+        "tier": 4,
+        "title_zh": "硬约束帕累托选型 —— 实时客服（S1）与离线手机端侧（S2）",
+        "title_en": "Hard-Constraint Pareto Selection — Support Agent (S1) and Offline Edge (S2)",
+        "equations": ("Eq. 14-10",),
         "epistemic": "exact",
         "section": "§14.6.2",
-        "kernel": "ch14/core/hearing_aid_comb.py",
-        "try_it_zh": "对比 2 ms（仅 7 个陷波）与 12 ms（44 个密集陷波）及 80 ms 神经编解码（296 个陷波）。",
-        "try_it_en": "Compare 2 ms (7 notches) vs 12 ms (44 notches) vs 80 ms neural codec (296 notches).",
-        "fn": _run_e14_12,
+        "kernel": "ch14/core/license_and_selection.py",
+        "try_it_zh": "放宽 S2 内存硬约束至 7.0 GiB，观察 MiniCPM-o-4.5-Q4 进入帕累托前沿。",
+        "try_it_en": "Relax S2 max_ram_gib to 7.0 GiB and watch MiniCPM-o-4.5-Q4 enter the Pareto frontier.",
+        "fn": _run_e13_12,
     },
     {
         "id": "E14-13",
-        "tier": 3,
-        "title_zh": "Semantic Hearing 共享双耳实数掩码对比独立分耳掩码",
-        "title_en": "Semantic Hearing Shared Real Mask Versus Independent Per-Ear Masks",
-        "equations": ("Eq. 14-28", "Eq. 14-29"),
-        "epistemic": "mechanistic_toy",
-        "section": "§14.6.3",
-        "kernel": "ch14/core/hearing_aid_comb.py",
-        "try_it_zh": "验证共享双耳实数掩码在降噪提 SINR 的同时保持 0.0 dB 时频 ILD 畸变。",
-        "try_it_en": "Verify a shared real binaural mask preserves 0.0 dB per-TF-bin ILD distortion while boosting SINR.",
-        "fn": _run_e14_13,
+        "tier": 4,
+        "title_zh": "硬约束帕累托选型 —— 商用多语配音（S3）与私有会议转写（S4）",
+        "title_en": "Hard-Constraint Pareto Selection — Studio TTS (S3) and On-Prem Meeting ASR (S4)",
+        "equations": ("Eq. 14-10",),
+        "epistemic": "exact",
+        "section": "§14.6.2",
+        "kernel": "ch14/core/license_and_selection.py",
+        "try_it_zh": "检查 S3/S4 中哪些可行候选因同时劣于前沿模型而被严格支配剔除。",
+        "try_it_en": "Inspect which feasible S3/S4 candidates are strictly dominated by frontier models.",
+        "fn": _run_e13_13,
     },
     {
         "id": "E14-14",
-        "tier": 4,
-        "title_zh": "五大真实声学场景的前端—全模态硬约束架构选型",
-        "title_en": "Hard-Constraint Front-End-to-Omni Routing Across Five Real Scenarios",
-        "equations": ("§14.7",),
+        "tier": 3,
+        "title_zh": "Bradley-Terry 极大似然与 200 次自助法 95% 置信区间",
+        "title_en": "Bradley-Terry MLE and 200-Resample Bootstrap 95% Confidence Intervals",
+        "equations": ("Eq. 14-11", "Eq. 14-12", "Eq. 14-13", "Eq. 14-14", "Eq. 14-15"),
         "epistemic": "exact",
-        "section": "§14.7",
-        "kernel": "ch14/core/hearing_aid_comb.py",
-        "try_it_zh": "试将助听器预算调低至 1.0 ms 或将远场会议麦数降至 1，观察路由与可行性闸门切换。",
-        "try_it_en": "Lower the hearing-aid latency budget to 1.0 ms or drop mic count to 1 to see stack routing adapt.",
-        "fn": _run_e14_14,
+        "section": "§14.7.1",
+        "kernel": "ch14/core/streaming_arena_fad.py",
+        "try_it_zh": "核对 #2 与 #3 置信区间重叠判定，再将每对比赛局数增至 160 观察区间收窄 2×。",
+        "try_it_en": "Check #2 vs #3 CI overlap, then quadruple match count to observe 2x narrower Elo CIs.",
+        "fn": _run_e13_14,
+    },
+    {
+        "id": "E14-15",
+        "tier": 3,
+        "title_zh": "代理指标校准曲线与近真人高保真天花板秩反转",
+        "title_en": "Proxy-Metric Calibration and Near-Human Ceiling Rank Inversion",
+        "equations": ("§14.7.2",),
+        "epistemic": "stylized_model",
+        "section": "§14.7.2",
+        "kernel": "ch14/core/proxy_mos_metrics.py",
+        "try_it_zh": "对比全集 Spearman (+0.81) 与前 4 名近真人子集 UTMOS 秩反转 (-1.00)。",
+        "try_it_en": "Contrast full-cohort UTMOS Spearman (+0.81) against its -1.00 inversion on the top-4 near-human tier.",
+        "fn": _run_e13_15,
+    },
+    {
+        "id": "E14-16",
+        "tier": 2,
+        "title_zh": "无偏 FAD_inf 外推与秩亏协方差半正定截断",
+        "title_en": "Unbiased FAD_inf Extrapolation and Rank-Deficient PSD Clamping",
+        "equations": ("Eq. 14-16", "Eq. 14-17"),
+        "epistemic": "exact",
+        "section": "§14.7.3",
+        "kernel": "ch14/core/streaming_arena_fad.py",
+        "try_it_zh": "比较小样本 n=40 的严重正偏置与 1/n 线性外推 FAD_inf 如何精准逼近解析真值 1.25。",
+        "try_it_en": "Compare biased FAD(n=40) against 1/n-extrapolated FAD_inf recovering the exact analytical 1.25.",
+        "fn": _run_e13_16,
     },
 )
 
@@ -652,21 +785,21 @@ def _build_cli() -> Any:
     specs = tuple(ExerciseSpec(**entry) for entry in _EXERCISE_DEFS)
     return ChapterCLI(
         chapter_id="ch14",
-        title_zh="第 14 章 · 空间音频、麦克风阵列桥接与生成式语音增强",
-        title_en="Chapter 14: Spatial Audio, Array Front-End Bridge & Generative Speech Enhancement",
+        title_zh="第 14 章 · 数据集、定量榜单、评测红线与系统选型验收",
+        title_en="Chapter 14: Evaluation Benchmarks, Red Lines, Licensing & Pareto Selection",
         specs=specs,
     )
 
 
 def run_all_experiments() -> dict[str, dict[str, Any]]:
-    """Run E14-01..E14-14 deterministically on CPU (<= 0.5 s) and return verified summaries."""
+    """Execute E14-01..E14-16 deterministically on CPU (<= 0.5 s) and return summaries."""
     return {entry["id"]: entry["fn"](trace=False, lang="zh") for entry in _EXERCISE_DEFS}
 
 
 def _fallback_main(argv: Sequence[str] | None = None) -> int:
     """Pure stdlib argparse fallback CLI (zero dependency on ch00.cli_runner)."""
-    parser = argparse.ArgumentParser(prog="ch14", description="Chapter 14 zero-GPU experiments (E14-01..E14-14)")
-    parser.add_argument("--list", action="store_true", help="List E14-01..E14-14 without executing.")
+    parser = argparse.ArgumentParser(prog="ch13", description="Chapter 14 zero-GPU experiments (E14-01..E14-16)")
+    parser.add_argument("--list", action="store_true", help="List E14-01..E14-16 without executing.")
     parser.add_argument("-e", "--exercise", action="append", help="Exercise ID(s), comma-separated or repeatable.")
     parser.add_argument("--tier", action="append", help="Filter by tier 1..4.")
     parser.add_argument("--trace", action="store_true", help="Print step-by-step pedagogical trace.")
@@ -703,7 +836,7 @@ def _fallback_main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(results, indent=2, ensure_ascii=False))
         else:
             for eid, summary in results.items():
-                print(f"[{eid}] {json.dumps(summary, ensure_ascii=False)}")
+                print(f"[{eid}] {summary}")
     return 0
 
 

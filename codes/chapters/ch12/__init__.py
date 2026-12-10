@@ -1,3 +1,1 @@
-"""Chapter 12 zero-GPU pure-NumPy package: streaming serving, heterogeneous quantization,
-few-step flow distillation, dynamic token pruning, and edge runtime modeling.
-"""
+"""Chapter 12: End-to-End Voice Agent System Engineering & Cost Economics."""

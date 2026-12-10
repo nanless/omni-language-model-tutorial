@@ -8,7 +8,7 @@ Chapters 5–7 covered speech recognition, speech synthesis, and audio understan
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes Chapter 0's STFT/Mel, attention/RoPE, OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. The **core required track** covers §8.1, §8.2.1–§8.2.2, **§8.3 (V2A Foley & Native Joint Audio-Video Generation)**, §8.4, and §8.5; on a first pass, readers need only skip `[★★ Advanced]` §8.2.3. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
 
-> **Minimal Operational Metric Box #3 (Music, SFX, Audio-Video Generation, and Separation)**: Anchor the five operational metrics recurring throughout this chapter; full definitions, splits, and the four Audio Evaluation Red Lines appear in **Chapter 13** and **Appendix C §21.3**.
+> **Minimal Operational Metric Box #3 (Music, SFX, Audio-Video Generation, and Separation)**: Anchor the five operational metrics recurring throughout this chapter; full definitions, splits, and the four Audio Evaluation Red Lines appear in **Chapter 14** and **Appendix C §22.3**.
 >
 > | Metric | Direction | Minimal Operational Meaning | Engineering Red-Line Note |
 > |---|---|---|---|
@@ -93,7 +93,7 @@ $$\begin{aligned}
 
 Training minimizes $\mathcal{L}_{v\text{-LDM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}[\|\mathbf{v}_\theta(\mathbf{z}_\tau,\tau,\mathbf{c}) - \mathbf{v}_\tau\|_2^2]$. Geometrically, however, Eq. (8-3) swings along a quarter-circle arc whose tangent $\dot{\mathbf{z}}_\tau = \tfrac{\pi}{2}(\cos(\tfrac{\pi}{2}\tau)\mathbf{z}_1 - \sin(\tfrac{\pi}{2}\tau)\mathbf{z}_0)$ rotates continuously.
 
-**Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)**. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio ([Chapter 0 §0.5.1 Eq. (0-23)](00_math-foundations.md#sec-0-5-1)), OT-CFM uses a constant-velocity straight line:
+**Path B: Optimal-Transport Conditional Flow Matching (OT-CFM / Rectified Flow)**. Adopted by AudioBox, TangoFlux, MMAudio, ACE-Step, and SAM Audio ([Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)), OT-CFM uses a constant-velocity straight line:
 
 $$\mathbf{z}_\tau = (1 - \tau)\mathbf{z}_0 + \tau \mathbf{z}_1, \qquad \mathbf{u}_\tau(\mathbf{z}_\tau \mid \mathbf{z}_0, \mathbf{z}_1) = \mathbf{z}_1 - \mathbf{z}_0, \qquad \mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{\tau,\mathbf{z}_0,\mathbf{z}_1}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{z}_\tau, \tau, \mathbf{c}) - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\Big] \tag{8-5}$$
 
@@ -103,7 +103,7 @@ $$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\t
 
 **Degenerate-limit and numerical check**: Any straight path $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ achieves $\rho_{\mathrm{len}} = 1$ and $S_{\mathrm{curv}} = 0$, reaching $\mathbf{z}_1$ exactly in $N = 1$ Euler step. By contrast, a cosine arc between orthogonal endpoints $\mathbf{z}_0=(1,0)$ and $\mathbf{z}_1=(0,1)$ has arc length $\pi/2$ over chord $\sqrt{2}$, yielding tortuosity $\pi/(2\sqrt{2}) \approx 1.1107$ and requiring 2nd-order Midpoint (RK2) or finer steps.
 
-In `E08-03` on 4D latents, OT-CFM gives `0.0` curvature and `0.0` 1-step Euler error; curved VP trajectories suffer $0.2895$ error under 4-step Euler, dropping to $0.0204$ under 4-step Midpoint and $0.0014$ under 16-step Midpoint (visualized in 2D in Figure 40(a) below). Compressing sampling further to $1\text{–}4$ steps via Consistency Models or MeanFlow distillation lives in Chapter 12 §12.4.
+In `E08-03` on 4D latents, OT-CFM gives `0.0` curvature and `0.0` 1-step Euler error; curved VP trajectories suffer $0.2895$ error under 4-step Euler, dropping to $0.0204$ under 4-step Midpoint and $0.0014$ under 16-step Midpoint (visualized in 2D in Figure 40(a) below). Compressing sampling further to $1\text{–}4$ steps via Consistency Models or MeanFlow distillation lives in Chapter 13 §13.4.
 
 #### 3. Dual-CFG Decomposition, Timing Conditioning, Masked ODE Inpainting, and REPA Speedup
 
@@ -133,9 +133,9 @@ $$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_
 
 At $\tau = 1$, preserved frames return exactly to $\mathbf{z}_{\mathrm{known}}$ (`0.0` error) while repainted regions blend smoothly under global self-attention. In `E08-06`, repainting 12 central frames inside a 32-frame latent gives `0.0` context error and cuts seam discontinuity by $74\%$ vs. zero-cut splicing.
 
-Because high-dimensional audio DiTs converge slowly under cross-modal conditioning, **Representation Alignment (REPA)** (Yu et al., `arXiv:2410.06940`) aligns intermediate DiT layer-$\ell$ states $\mathbf{h}_{t}^{(\ell)}$ via lightweight projector $h_\phi$ to frozen SSL audio teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):
+Because high-dimensional audio DiTs converge slowly under cross-modal conditioning, **Representation Alignment (REPA)** (Yu et al., `arXiv:2410.06940`) aligns intermediate DiT layer-$l$ states $\mathbf{h}_{t}^{(l)}$ via lightweight projector $h_\phi$ to frozen SSL audio teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):
 
-$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(\ell)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(\ell)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$
+$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$
 
 In `E08-07`, analytic gradients of Eq. (8-9) match central finite differences to $1.14\times 10^{-11}$, and 60 optimization steps raise mean cosine alignment monotonically from $0.0420$ to $0.5843$.
 
@@ -151,7 +151,7 @@ Read **Figure 40** in three steps to pair OT-CFM inference speed with REPA train
 
 ### 8.1.4 Three-Generation SFX Architecture Lineage (AudioGen to ThinkSound)
 
-Rather than wading through a dozen raw model specs, organize 2022–2026 text-to-audio (T2A) systems into **three generational paradigm shifts** (full multi-metric tables and `L06/L17/L19` license details live in Chapter 13 §13.5 and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
+Rather than wading through a dozen raw model specs, organize 2022–2026 text-to-audio (T2A) systems into **three generational paradigm shifts** (full multi-metric tables and `L06/L17/L19` license details live in Chapter 14 §14.5 and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
 **Generation 1: Discrete Codecs (Autoregressive → Parallel Masked)**
 
@@ -177,9 +177,9 @@ Rather than wading through a dozen raw model specs, organize 2022–2026 text-to
 | **GenAu / EzAudio** (`2406.19388`/`2409.10819`) | 1D waveform/audio VAE + DiT (recaptioning / QK-Norm) | Proved high-quality recaptioning and 1D DiT deliver top cost-efficiency |
 | **TangoFlux / AudioX / ThinkSound** (`2412.21037`/`2503.10522`/`2506.21448`) | Continuous VAE + OT-CFM DiT + CRPO / anything-to-audio / CoT | Combines fast synthesis, multimodal fusion & CoT scripts (`L19` NC weights) |
 
-Unified understanding-plus-generation models also emerged in 2026: **Audio-Omni** (`arXiv:2604.10708`) extends multimodal comprehension directly into versatile audio generation and editing, while **MiDashengLM-Gen** (`arXiv:2608.11804`, Apache-2.0) drives per-token autoregressive conditional flow matching from an LLM for mixed-scene synthesis (connecting to Chapter 15).
+Unified understanding-plus-generation models also emerged in 2026: **Audio-Omni** (`arXiv:2604.10708`) extends multimodal comprehension directly into versatile audio generation and editing, while **MiDashengLM-Gen** (`arXiv:2608.11804`, Apache-2.0) drives per-token autoregressive conditional flow matching from an LLM for mixed-scene synthesis (connecting to Chapter 16).
 
-> **Cross-Chapter Pointer**: Preference methods—Tango 2 (Diffusion-DPO) and TangoFlux (CRPO)—live in **Chapter 11** and **Appendix C §21.1**; few-step consistency and MeanFlow distillation live in **Chapter 12 §12.4**; four-layer commercial license audits for `L06 / L17 / L19` reside in **Chapter 13 §13.5** and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+> **Cross-Chapter Pointer**: Preference methods—Tango 2 (Diffusion-DPO) and TangoFlux (CRPO)—live in **Chapter 10** and **Appendix C §22.1**; few-step consistency and MeanFlow distillation live in **Chapter 13 §13.4**; four-layer commercial license audits for `L06 / L17 / L19` reside in **Chapter 14 §14.5** and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 <a name="sec-8-1-5"></a>
 
@@ -268,7 +268,7 @@ With that four-step blueprint in mind, compare flagship full-song branches below
 | Flagship Full-Song Model | Date & arXiv | Architecture & Frame Rate | Planning Signature | Speed, License & Role |
 |---|---|---|---|---|
 | **YuE1 $\to$ YuE2** | `2503.08638` / `2609.33757` | v2 single-backbone AR–NAR MoT | Explicit symbolic score planning | Leads open quality (PER `0.0979`); NC weights |
-| **ACE-Step 1.5** | `2506.00045` / `2602.00744` | Planning LM + 4B linear DiT + REPA | Structural CoT + DAW repaint | **Full MIT**; A100 `<2 s`, VRAM `<4 GB` |
+| **ACE-Step 1.5** | `2506.00045` / `2602.00744` | Planning LM + 4B linear DiT + REPA | Structural CoT + DAW repaint | **Full MIT**; A100 `<2 s`, VRAM `<3.7 GiB` (`<4 GB` paper) |
 | **DiffRhythm 2** | `2503.01183` / `2510.22950` | **5 Hz** compact VAE + block flow | Manual-LRC-free alignment | Ultra-fast full songs (`RTF 0.213`), low VRAM |
 | **StepAudio 3 Music** | `2609.16034` | Hybrid discrete/continuous song model | **ABC-notation CoT** | Reasons over key/meter score before audio render |
 | **SongGen** | `2502.13128` | Single-stage AR Transformer | Unified mix / dual-track control | Clean **Apache-2.0** commercial baseline |
@@ -280,7 +280,7 @@ Quantitative evaluation increasingly pairs **Meta Audiobox-Aesthetics** (`arXiv:
 
 On `WildSongBench`, open **YuE2 (Bo8 symbolic plan)** reaches SongBench `6.9632`, PQ `8.2714`, and PER `0.0979`—matching closed **Suno v5** (`6.8721` / PQ `8.1698` / PER `0.0810`) head-on; MIT-licensed **ACE-Step 1.5** hits PQ `8.35` and SongEval coherence `4.72`.
 
-> **Closed-Source Platforms (Suno, Udio, and Google Lyria 2 / Lyria RealTime)**: Suno v5 and Udio do not publish peer-reviewed papers, but public disclosures point to the same hybrid LM–DiT convergence. Enterprise music APIs also include **Google DeepMind `Lyria 2` and `Lyria RealTime`**: `Lyria 2` delivers controllable 48 kHz multi-minute text-to-music (BPM, key, arrangement), while `Lyria RealTime` offers a causal interactive streaming instrumental API (16-bit PCM steered via live prompt weights), both embedding **SynthID** watermarks (Chapter 16).
+> **Closed-Source Platforms (Suno, Udio, and Google Lyria 2 / Lyria RealTime)**: Suno v5 and Udio do not publish peer-reviewed papers, but public disclosures point to the same hybrid LM–DiT convergence. Enterprise music APIs also include **Google DeepMind `Lyria 2` and `Lyria RealTime`**: `Lyria 2` delivers controllable 48 kHz multi-minute text-to-music (BPM, key, arrangement), while `Lyria RealTime` offers a causal interactive streaming instrumental API (16-bit PCM steered via live prompt weights), both embedding **SynthID** watermarks (Chapter 17).
 
 <a name="sec-8-2-3"></a>
 
@@ -297,7 +297,7 @@ Speech encoders like Whisper target monophonic vocal phonemes and are insensitiv
 
 Music understanding progressed cleanly in three steps: pseudo-labeled captioning **LP-MusicCaps** (`arXiv:2307.16372`) and QA model **MU-LLaMA** (`arXiv:2308.11276`), timestamped structural captioning **FUTGA** (`arXiv:2407.20445`), and deep music-theory reasoning flagship **Music-Flamingo** (NVIDIA & UMD, `arXiv:2511.10289`).
 
-Built on Audio Flamingo 3 with Rotary Time Embeddings, Music-Flamingo cold-starts on `MF-Skills` (harmony, form, timbre, lyrics, cultural context) and `MF-Think` music-theory CoT before GRPO RL post-training (algorithms in Chapter 11), delivering broad gains across over a dozen music-reasoning benchmarks.
+Built on Audio Flamingo 3 with Rotary Time Embeddings, Music-Flamingo cold-starts on `MF-Skills` (harmony, form, timbre, lyrics, cultural context) and `MF-Think` music-theory CoT before GRPO RL post-training (algorithms in Chapter 10), delivering broad gains across over a dozen music-reasoning benchmarks.
 
 #### 2. The Perceptual Rift Between Symbolic Scores (ABC/MIDI) and Raw-Audio MLLMs
 
@@ -341,13 +341,13 @@ Scoring silent video (**Video-to-Audio, V2A**) and generating synchronized video
 
 #### 1. Asymmetric Psychoacoustic Tolerance Window (Unified ITU-R BT.1359 Sign Convention)
 
-Because light travels far faster than sound and visual/auditory pathways differ in neural transit latency, **ITU-R BT.1359** defines a strongly asymmetric tolerance window. Throughout this book—unified identically with Chapter 17 (Figure 78)—we adopt the **standard ITU-R BT.1359 sign convention** $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$, where **negative means audio lags video and positive means audio leads video**:
+Because light travels far faster than sound and visual/auditory pathways differ in neural transit latency, **ITU-R BT.1359** defines a strongly asymmetric tolerance window. Throughout this book—unified identically with Chapter 18 (Figure 78)—we adopt the **standard ITU-R BT.1359 sign convention** $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$, where **negative means audio lags video and positive means audio leads video**:
 
 $$-125\ \mathrm{ms} \;\le\; \Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}} \;\le\; +45\ \mathrm{ms} \tag{8-12}$$
 
 The physics is immediately intuitive: audio arriving slightly after video ($\Delta_{\mathrm{AV}} < 0$) remains acceptable down to **$-125\ \mathrm{ms}$**; once audio precedes video ($\Delta_{\mathrm{AV}} > 0$) by over **$+45\ \mathrm{ms}$**, viewers perceive jarring causal reversal ("sound before impact").
 
-> **Cross-Chapter Standard Unification**: ITU-R BT.1359-1 and EBU R37 share the exact same sign across [Chapter 17 §17.1–§17.2](17_embodied-av-avatars-gui-agents.md#sec-17-1) and Figures 43, 114, and 78:
+> **Cross-Chapter Standard Unification**: ITU-R BT.1359-1 and EBU R37 share the exact same sign across [Chapter 18 §18.1–§18.2](18_embodied-av-avatars-gui-agents.md#sec-18-1) and Figures 43, 114, and 78:
 >
 > | Broadcast Sync Standard | Unified ITU-R Sign $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$ | Equivalent Lag $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}}$ | Target Application |
 > |---|---|---|---|
@@ -565,7 +565,7 @@ SAM Audio releases three open DiT scales (counting DiT parameters only, excludin
 
 A shared MLP maps flow time $\tau \in [0, 1]$ to global modulation parameters combined with per-layer learned depth biases for AdaLN and residual gating. Training sums OT-CFM velocity regression with early-layer **Audio Event Detection (AED / SED) teacher alignment** (cognate with §8.1.3 REPA):
 
-$$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1,\mathbf{c}}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_\ell(\mathbf{h}^{(\ell)}),\; \mathbf{f}_{\mathrm{AED}}\bigr) \tag{8-18}$$
+$$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1,\mathbf{c}}\!\Big[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau, \tau \mid \mathbf{z}_{\mathrm{mix}}, \mathbf{c}_{\mathrm{text}}, \mathbf{c}_{\mathrm{vis}}, \mathbf{c}_{\mathrm{span}}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\Big] + \lambda_{\mathrm{aux}}\,\mathcal{L}_{\mathrm{aux}}\!\bigl(\mathrm{MLP}_l(\mathbf{h}^{(l)}),\; \mathbf{f}_{\mathrm{AED}}\bigr) \tag{8-18}$$
 
 #### 4. Inference Pipeline: CFG-Free 16-Step Midpoint ODE and $k=8$ Perceptual Reranking (SAJ)
 
@@ -626,16 +626,16 @@ Read **Figure 44** in three steps to connect the original paper's empirical perc
 > | [`ch08_mixture_sum.wav`](../codes/chapters/ch08/audio/ch08_mixture_sum.wav) | `0.7879` | $-15.36$ / $-1.11$ | $+3.472\ \mathrm{dB}$ | Exact linear waveform sum; dense percussion masks sustained chord tails |
 > | [`ch08_sam_separated_target.wav`](../codes/chapters/ch08/audio/ch08_sam_separated_target.wav) | `0.7879` | $-18.32$ / $-7.87$ | **$+15.807\ \mathrm{dB}$** | Blind dual-stem Wiener separation: **SI-SDRi $+12.334\ \mathrm{dB}$** (from unrounded values), residual bleed $0.36\%$, `0.0` conservation error |
 
-> **Cross-Chapter Architectural Bridge: Prompted Separation (§8.4) ↔ Generative Speech Enhancement & Source Separation ([Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2))**
+> **Cross-Chapter Architectural Bridge: Prompted Separation (§8.4) ↔ Generative Speech Enhancement & Source Separation ([Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2))**
 >
-> - **Task & Prompting Boundary**: Here, **SAM Audio** (gated SAM License `L13`), **AudioSep**, and **CLAPSep** perform **open-vocabulary universal separation** across speech, instruments, and ambient sound via text, visual masks, or spans for offline post-production. By contrast, [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2) governs **speech-centric enhancement, blind separation, and universal restoration** under tight ASR-fidelity and latency budgets—spanning discriminative `MossFormer2` (`24.1 dB` SI-SDRi on WSJ0-2mix), Observation Adding (OA), and generative `AnyEnhance`, `LLaSE-G1`, `Miipher-2`, and URGENT 2026 #1 `UniPASE`.
+> - **Task & Prompting Boundary**: Here, **SAM Audio** (gated SAM License `L13`), **AudioSep**, and **CLAPSep** perform **open-vocabulary universal separation** across speech, instruments, and ambient sound via text, visual masks, or spans for offline post-production. By contrast, [Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2) governs **speech-centric enhancement, blind separation, and universal restoration** under tight ASR-fidelity and latency budgets—spanning discriminative `MossFormer2` (`24.1 dB` SI-SDRi on WSJ0-2mix), Observation Adding (OA), and generative `AnyEnhance`, `LLaSE-G1`, `Miipher-2`, and URGENT 2026 #1 `UniPASE`.
 > - **Evaluation Red Line**: Generative separation alters waveform phase and gain, invalidating raw samplewise `SI-SDR`; evaluate with reference-free **SAJ**, **Meta Audiobox-Aesthetics** (`arXiv:2502.05139`), and human blind panels (see [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) **`Matrix 7` Sub-table C**).
 
 <a name="sec-8-4-4"></a>
 
 ### 8.4.4 Failure Boundary
 
-> **Failure Boundary**: Generative dual-stem separation combining a CFG-free 16-step Midpoint ODE and $k=8$ reranking (Meta SAM Audio, gated SAM License `L13`) consumes $8 \times 32 = 256$ DiT passes—an **offline studio post-production architecture**, unsuitable for $<50\ \mathrm{ms}$ live call denoising (covered in [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2)). Furthermore, when reference-free judges (CLAP / SAJ) lose calibration on niche instruments or dense reverb ($\rho \to 0$), scaling $k$ wastes compute and amplifies biased picks.
+> **Failure Boundary**: Generative dual-stem separation combining a CFG-free 16-step Midpoint ODE and $k=8$ reranking (Meta SAM Audio, gated SAM License `L13`) consumes $8 \times 32 = 256$ DiT passes—an **offline studio post-production architecture**, unsuitable for $<50\ \mathrm{ms}$ live call denoising (covered in [Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2)). Furthermore, when reference-free judges (CLAP / SAJ) lose calibration on niche instruments or dense reverb ($\rho \to 0$), scaling $k$ wastes compute and amplifies biased picks.
 
 ---
 
@@ -654,7 +654,7 @@ Review this quick-reference ledger of falsifiable failure boundaries across Chap
 | **OT-CFM + AdaLN-Zero + Dual-CFG** | $10\text{–}25$ step NAR full-band SFX & music generation | Pushing $w_{\mathrm{cfg}} > 7$ drives latents off manifold into VAE clipping; $>3$ precisely timed overlapping events trigger omissions or swaps | Lock $w_{\mathrm{cfg}} \in [2.5, 5.0]$ sweet spot; add ThinkSound CoT scripts or explicit timestamps, and audit `L17/L19` licenses |
 | **Open-Loop AR Full-Song LM** | Short-to-medium clips needing sharp lyric articulation | Without periodic anchors, timing drift diverges via Eq. (8-11), causing tempo wander and tonal drift past 3 minutes | Switch to symbolic-planned MoT or hybrid LM+DiT (YuE2 / ACE-Step 1.5 / DiffRhythm 2 / StepAudio 3 Music); watch `L20` SongBloom relicense |
 | **Low-Rate Music MLLMs & V2A/JAVG** | Moderate-tempo music QA & clean single-shot AV sync | $12.5\ \mathrm{Hz}$ encoders suffer $\ge 37\%$ collision collapse on fast 32nd notes; anti-physics prompts yield to visual priors | Pair symbolic scores or higher-rate front-ends; combine 25 FPS Synchformer + REPA + Scaled RoPE + Audio Sink, and audit `L10/L18` |
-| **Generative Dual-Stem Separation (SAM Audio)** | Offline studio multimodal separation & editing | $k=8$ with a CFG-free 16-step Midpoint solver costs 256 NFE (non-streaming); generative phase shifts invalidate raw SI-SDR and uncalibrated judges ($\rho\approx 0$) collapse reranking | Use [Chapter 14 §14.2](14_spatial-array-enhancement-bridge.md#sec-14-2) causal/generative SE for live calls; add Eq. (8-21) hard conservation & SAJ panels |
+| **Generative Dual-Stem Separation (SAM Audio)** | Offline studio multimodal separation & editing | $k=8$ with a CFG-free 16-step Midpoint solver costs 256 NFE (non-streaming); generative phase shifts invalidate raw SI-SDR and uncalibrated judges ($\rho\approx 0$) collapse reranking | Use [Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2) causal/generative SE for live calls; add Eq. (8-21) hard conservation & SAJ panels |
 
 <a name="sec-8-5-2"></a>
 
@@ -831,7 +831,7 @@ Once you compute $\Delta\mathbf{v}_1 = \mathbf{v}(\mathbf{c}_1,\varnothing) - \m
 <details>
 <summary>✅ Reference Answer (Click to Expand)</summary>
 
-**Step 1 · Increments and Telescoping**: $\Delta\mathbf{v}_1 = (0.6, 0.4, 0.0, -0.1)^\top$ and $\Delta\mathbf{v}_2 = (0.1, 0.1, 0.7, 0.6)^\top$. Setting $w_1 = w_2 = w$ cancels the intermediate $\mathbf{v}(\mathbf{c}_1,\varnothing)$ terms identically (script error $4.44\times 10^{-16}$), collapsing to single CFG; setting $w = 1$ recovers $\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)$. Evaluating 3 branches instead of 2 multiplies per-step compute by **$3/2 = 1.5\times$**.
+**Step 1 · Increments and Telescoping**: $\Delta\mathbf{v}_1 = (0.6, 0.4, 0.0, -0.1)^\top$ and $\Delta\mathbf{v}_2 = (0.1, 0.1, 0.7, 0.6)^\top$. Setting $w_1 = w_2 = w_{\mathrm{cfg}}$ cancels the intermediate $\mathbf{v}(\mathbf{c}_1,\varnothing)$ terms identically (script error $4.44\times 10^{-16}$), collapsing to single CFG; setting $w_{\mathrm{cfg}} = 1$ recovers $\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)$. Evaluating 3 branches instead of 2 multiplies per-step compute by **$3/2 = 1.5\times$**.
 
 **Step 2 · Clipping Overflow Sweep**: With $w_1 = 3.0$, base $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0.25)^\top$:
 
@@ -881,7 +881,7 @@ At flow time $\tau$, the DiT expects the entire input sequence to sit at one uni
 
 In `chapter08_experiments.py`, $24\times 10$ intermediate DiT states align to $24\times 8$ frozen SSL teacher targets via linear projector $\mathbf{W}_{\mathrm{proj}} \in \mathbb{R}^{8\times 10}$ (seed `807`) under Eq. (8-9) negative-cosine loss.
 
-1. By analogy with Chapter 7 Eq. (7-5), show why Eq. (8-9)'s gradient with respect to projected feature $\mathbf{p}_t = h_\phi(\mathbf{h}_t^{(\ell)})$ is strictly orthogonal to $\hat{\mathbf{p}}_t$.
+1. By analogy with Chapter 7 Eq. (7-5), show why Eq. (8-9)'s gradient with respect to projected feature $\mathbf{p}_t = h_\phi(\mathbf{h}_t^{(l)})$ is strictly orthogonal to $\hat{\mathbf{p}}_t$.
 2. Run the script to check entry `(2, 5)` analytic vs. finite-difference gradient ($\epsilon = 10^{-6}$) and mean cosine alignment before and after $60$ gradient steps (step size `0.5`).
 
 <details>
@@ -1103,7 +1103,7 @@ Compression ratio equals sample rate divided by latent rate; Midpoint ODE evalua
 
 **Step 2 · Zero-GPU Accuracy Check** (verified via `E08-13`): 4-step Euler yields latent RMSE **`0.021608`**, whereas 16-step Midpoint slashes RMSE **`37.8×`** down to **`0.000571`**.
 
-- **Engineering takeaway**: A 256-NFE budget positions SAM Audio for offline studio mastering; real-time call denoising belongs to Chapter 14 §14.2's causal architectures.
+- **Engineering takeaway**: A 256-NFE budget positions SAM Audio for offline studio mastering; real-time call denoising belongs to Chapter 15 §15.2's causal architectures.
 
 </details>
 

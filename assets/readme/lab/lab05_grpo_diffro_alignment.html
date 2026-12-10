@@ -128,7 +128,7 @@
   <nav id="topNav" class="top-nav" aria-label="课程导航">
     <div>
       <a class="back-pill" href="../../../site/index.html" data-site-page="index.html" data-i18n="backHome">← 中文课程站</a>
-      <a href="../../../site/11_sft-preference-and-audio-rl.html" data-site-page="11_sft-preference-and-audio-rl.html" data-i18n="backCh11">返回第 11 章正文 →</a>
+      <a href="../../../site/10_sft-preference-and-audio-rl.html" data-site-page="10_sft-preference-and-audio-rl.html" data-i18n="backCh11">返回第 10 章正文 →</a>
     </div>
     <button id="langBtn" type="button" lang="en" aria-label="Switch to English">English</button>
   </nav>
@@ -136,7 +136,7 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 05</p>
     <h1 data-i18n="title">音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？</h1>
-    <p class="sub" data-i18n="intro">关联第 11 章与附录 C（§21.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
+    <p class="sub" data-i18n="intro">关联第 10 章与附录 C（§22.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。</p>
   </header>
 
   <!-- 3-Step Guided Discovery Card -->
@@ -256,7 +256,7 @@
 
     <!-- Collapsible Bonus Extension: DuplexPO Critical-Window Mask -->
     <details id="duplexDetails">
-      <summary data-i18n="dupSum">进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§11.5.1）</summary>
+      <summary data-i18n="dupSum">进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§10.5.1）</summary>
       <div class="ext-grid">
         <div>
           <div class="slider-block" style="margin-top:.3rem">
@@ -373,7 +373,7 @@
   <!-- ====================================================================== -->
   <section id="panel-gspo" class="card tab-panel" role="tabpanel" aria-labelledby="tab-gspo" hidden style="display:none">
     <h2 data-i18n="t3Head">Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？</h2>
-    <div class="analogy" data-i18n="t3Analogy">💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 11 章 E11-13 及图 85/151 一致。</div>
+    <div class="analogy" data-i18n="t3Analogy">💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 10 章 E10-13 及图 85/151 一致。</div>
 
     <div class="grid-two">
       <div>
@@ -397,7 +397,7 @@
             <output id="jitVal">10%</output>
           </div>
           <input id="jitRange" type="range" min="2" max="25" step="1" value="10">
-          <p class="slider-hint" data-i18n="hintJit">E11-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。</p>
+          <p class="slider-hint" data-i18n="hintJit">E10-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。</p>
         </div>
       </div>
 
@@ -446,7 +446,7 @@
   <!-- ====================================================================== -->
   <section id="panel-diffro" class="card tab-panel" role="tabpanel" aria-labelledby="tab-diffro" hidden style="display:none">
     <h2 data-i18n="t4Head">Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡</h2>
-    <div class="analogy" data-i18n="t4Analogy">💡 可微松弛直觉（对应第 11 章 E11-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。</div>
+    <div class="analogy" data-i18n="t4Analogy">💡 可微松弛直觉（对应第 10 章 E10-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。</div>
 
     <div class="grid-two">
       <div>
@@ -509,7 +509,7 @@
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看第 11 章 &amp; 附录 C（§21.1）全部核心公式与数学校验口径</summary>
+    <summary data-i18n="mathSum">展开查看第 10 章 &amp; 附录 C（§22.1）全部核心公式与数学校验口径</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -532,7 +532,7 @@ const Lab5 = (function () {
     return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
   }
 
-  // 1. GRPO Group Relative Advantages & Zero-Variance Collapse Law (Ch 11 Eq 11-14, 11-15)
+  // 1. GRPO Group Relative Advantages & Zero-Variance Collapse Law (Ch 10 Eq 10-14, 11-15)
   function computeGrpoGroup(G, p, sigmaR, forceCollapse) {
     const groupSize = Math.max(2, Math.min(16, Math.round(G)));
     const prob = Math.max(0.0, Math.min(1.0, Number(p)));
@@ -586,7 +586,7 @@ const Lab5 = (function () {
     };
   }
 
-  // 2. GSPO vs Token-Level GRPO under Independent Sparse MoE Routing Jitter (Ch 11 §11.4.2, E11-13, fig85, fig151)
+  // 2. GSPO vs Token-Level GRPO under Independent Sparse MoE Routing Jitter (Ch 10 §10.4.2, E10-13, fig85, fig151)
   // FIXED P0 BUG: strictly independent per-token MoE flips (ZERO artificial paired ±mag cancellation!).
   // Exact sequence geometric mean: s_i(theta) = (prod_{t=1}^L r_{i,t})^(1/L) = exp((1/L) sum_t delta_{i,t}).
   function computeGspoStats(clipMode, G, opts) {
@@ -670,9 +670,9 @@ const Lab5 = (function () {
     };
   }
 
-  // 3. DiffRO Pure-Soft vs Straight-Through (ST) Gumbel-Softmax (Ch 11 Eq 11-19..11-20, E11-14, fig57)
+  // 3. DiffRO Pure-Soft vs Straight-Through (ST) Gumbel-Softmax (Ch 10 Eq 10-19..11-20, E10-14, fig57)
   // FIXED P0 BUG: Uses nonlinear quadratic frozen MTR embedding loss L(y) = 0.5 * ||y^T E_MTR - e_tgt||^2
-  // matching exact Ch 11 E11-14 so Pure-Soft (y_soft forward) and Straight-Through (y_hard forward, soft Jacobian)
+  // matching exact Ch 10 E10-14 so Pure-Soft (y_soft forward) and Straight-Through (y_hard forward, soft Jacobian)
   // produce distinct, physically exact variance curves (at T_g=1.0: Pure-Soft ~5.2x vs ST ~1.4x reduction!).
   const DIFFRO_LOGITS = [0.8, 0.2, -0.4, 0.5, -0.9, 0.1];
   const DIFFRO_MTR_EMBED = [
@@ -840,7 +840,7 @@ const Lab5 = (function () {
     };
   }
 
-  // 4. WER-vs-Prosody Goodhart Reward Hacking (Exact Ch 11 Eq 11-16 & E11-12)
+  // 4. WER-vs-Prosody Goodhart Reward Hacking (Exact Ch 10 Eq 10-16 & E10-12)
   function simulateWerProsody(wPro, betaKl) {
     const proW = Math.max(0.0, Math.min(1.0, Number(wPro)));
     const klB = betaKl !== undefined ? Number(betaKl) : (proW <= 0.02 ? 0.001 : 0.004 + 0.026 * proW);
@@ -889,7 +889,7 @@ const Lab5 = (function () {
     };
   }
 
-  // 5. DuplexPO FCDR Critical-Window Surgical Masking (Ch 11 Eq 11-21..11-22, E11-15)
+  // 5. DuplexPO FCDR Critical-Window Surgical Masking (Ch 10 Eq 10-21..11-22, E10-15)
   function computeDuplexPO(fcdrWeight, useWindowMask) {
     const lam = Math.max(0.0, Math.min(2.0, Number(fcdrWeight)));
     const masked = Boolean(useWindowMask);
@@ -1089,10 +1089,10 @@ const Lab5 = (function () {
       gspoAria: "GSPO 序列级几何均值与 GRPO Token 尖峰及对数密度直方图",
       diffroAria: "DiffRO 纯软与直通 ST 温度偏差方差曲线",
       backHome: "← 中文课程站",
-      backCh11: "返回第 11 章正文 →",
+      backCh11: "返回第 10 章正文 →",
       kicker: "全模态与语音语言模型 · 零安装互动实验室 05",
       title: "音频强化学习为何会学会“机器人腔”、梯度归零或方差爆炸？",
-      intro: "关联第 11 章与附录 C（§21.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
+      intro: "关联第 10 章与附录 C（§22.1）。已拆分为 4 个聚焦实验页签：先用耳朵听懂 WER Reward Hacking，再逐一拆解 GRPO 零方差坍塌、GSPO 独立 MoE 路由方差压缩，以及 DiffRO 纯软 vs 直通（ST）温度权衡。",
       guideTitle: "🧭 新手 3 步探索指南（先听现象 → 再动滑块 → 推广到大模型）",
       g1Head: "点这里 · 先用耳朵听反差",
       g1Body: "在默认 Tab 1 点击下方“自然表现力参考音”听完，再点“反例 B”听关闭韵律护栏后语音如何退化成 142 Hz 机器人平调。",
@@ -1126,7 +1126,7 @@ const Lab5 = (function () {
       gDrawl: "0 = 正常语调起伏；>0.7 = 一字一顿、基频锁死 142 Hz。",
       mMosBar: "自然度保持率",
       capPareto: "(1a) WER–MOS 帕累托“剪刀叉”（式 11-16）与 (1b) 16 kHz 合成语音基频 F0 轮廓",
-      dupSum: "进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§11.5.1）",
+      dupSum: "进阶护栏扩展：DuplexPO 手术掩码 W_i（防止全双工打断 RL 损害语义智商，§10.5.1）",
       lblFcdr: "DuplexPO 临界窗口奖励权重 λ_FCDR",
       maskLbl: "开启手术掩码 W_i（仅在打断瞬间更新梯度；取消勾选 = 全局 RL 污染智商）",
       kFcdr: "语义推理保留分",
@@ -1149,13 +1149,13 @@ const Lab5 = (function () {
       mColBar: "坍塌风险指数",
       capGrpo: "(2a) 当前组内 G 条样本相对优势 Â_j 分布 与 (2b) 零方差坍塌 U 形墙 P_collapse = p^G + (1-p)^G",
       t3Head: "Tab 3 / GSPO vs GRPO 路由稳定性：稀疏 MoE 专家跳变如何被整句几何均值压平？",
-      t3Analogy: "💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 11 章 E11-13 及图 85/151 一致。",
+      t3Analogy: "💡 稀疏 MoE 独立翻转直觉：在 30B-A3B 等稀疏 MoE 中，哪怕参数只微调 0.025%，约 10% 的 token 也会因门控切换专家而产生独立大尖峰（r_t 飙至 10×–40×）。GSPO 取整句几何均值 s_i = (∏ r_{i,t})^(1/L)，按中心极限定理 1/√L 将标准差压缩 ~31×（方差压缩 ~980×），与第 10 章 E10-13 及图 85/151 一致。",
       lblClip: "算法视图：",
       btnTok: "Token 级 GRPO (ε=0.2)",
       btnGspo: "序列级 GSPO (ε=4e-4)",
       lblSeqLen: "序列长度 L（看 1/√L 压缩律）：",
       lblJit: "独立 MoE 路由翻转比例 p_flip（各 token 独立采样）",
-      hintJit: "E11-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。",
+      hintJit: "E10-13 默认 L=128, p_flip=10%；附录 C 图 85 采用 L=64, p_flip=15%。",
       kStdRed: "标准差压缩倍数",
       gStdRed: "Std(r_t)/Std(s_i)；独立翻转下遵循中心极限定理 1/√L 标度律（L=128 时约 31×）。",
       kMaxSpike: "最大比率尖峰",
@@ -1165,7 +1165,7 @@ const Lab5 = (function () {
       mGspoBar: "比率稳定性对比",
       capGspo: "(3a) 单条序列 Token 比率尖峰 r_{i,t} vs GSPO 几何均值 s_i（图 151）与 (3b) 对数密度分布（图 85a，暴露 3.2+ 重尾）",
       t4Head: "Tab 4 / DiffRO 温度与直通（ST）方差：纯软松弛（5.2×）vs 直通 ST（1.4×）的偏差-方差权衡",
-      t4Analogy: "💡 可微松弛直觉（对应第 11 章 E11-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。",
+      t4Analogy: "💡 可微松弛直觉（对应第 10 章 E10-14 与图 57）：离散语音 token 像楼梯无法直接求导，DiffRO 用 Gumbel-Softmax 斜坡近似回传梯度。在非线性奖励模型（MTR 嵌入二次损失）下，两条分支表现截然不同：纯软松弛（y_soft 前向）在 T_g=1.0 降噪 ~5.2×，而真实离散输入必须走直通 ST（y_hard 前向 + 软反向），方差压缩约 ~1.4× 并保持 0.978 梯度方向一致。",
       lblTg: "Gumbel-Softmax 温度旋钮 T_g（越低越陡越抖，越高越平越偏）",
       hintTg: "工程甜蜜区 T_g ∈ [0.5, 1.0]：T_g=0.1 时 ST 方差反超 REINFORCE 16×，T_g=3.0 时梯度严重走偏。",
       kStVar: "直通 ST 方差压缩",
@@ -1176,7 +1176,7 @@ const Lab5 = (function () {
       gBias: "偏差↓越准、余弦↑越接近 1.0 表示更新方向几乎不跑偏。",
       mDiffBar: "ST 相对 REINFORCE 稳定性",
       capDiffro: "(4a) 纯软 vs 直通 ST 梯度方差与 L₂ 偏差扫描（图 57a）与 (4b) 相对 REINFORCE 方差压缩倍率（图 57b）",
-      mathSum: "展开查看第 11 章 & 附录 C（§21.1）全部核心公式与数学校验口径",
+      mathSum: "展开查看第 10 章 & 附录 C（§22.1）全部核心公式与数学校验口径",
       tg01: "0.1 (爆抖)",
       tg10: "1.0 (推荐)",
       tg30: "3.0 (高偏)"
@@ -1196,10 +1196,10 @@ const Lab5 = (function () {
       gspoAria: "GSPO sequence geometric mean vs GRPO token spikes and log-density histogram",
       diffroAria: "DiffRO pure-soft vs straight-through temperature bias-variance curves",
       backHome: "← English Site",
-      backCh11: "Chapter 11 Text →",
+      backCh11: "Chapter 10 Text →",
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 05",
       title: "Why Does Audio RL Sound Robotic, Collapse to Zero Gradient, or Explode in Variance?",
-      intro: "Linked to Chapter 11 & Appendix C (§21.1). Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
+      intro: "Linked to Chapter 10 & Appendix C (§22.1). Organized into 4 focused tabs: hear WER Reward Hacking first, then explore GRPO's zero-variance U-wall, independent-flip GSPO MoE stability, and DiffRO's Pure-Soft vs. Straight-Through (ST) variance physics.",
       guideTitle: "🧭 3-Step Guided Discovery (Hear First → Break with Sliders → Scale to Production LLMs)",
       g1Head: "Click Here · Hear the Contrast First",
       g1Body: "In Tab 1, play 'Natural Expressive Reference', then click Counterexample B to hear prosody flatten into a 142 Hz robotic monotone.",
@@ -1232,8 +1232,8 @@ const Lab5 = (function () {
       kDrawl: "Robotic Drawl u_d",
       gDrawl: "0 = expressive pitch flow; >0.7 = clipped syllables locked near 142 Hz.",
       mMosBar: "Naturalness Retention",
-      capPareto: "(1a) WER–MOS Goodhart Scissors Fork (Eq. 11-16) & (1b) 16 kHz Synthesized F0 Pitch Contour",
-      dupSum: "Bonus Guardrail: DuplexPO Surgical Mask W_i (Stop Duplex RL from Hurting Text IQ, §11.5.1)",
+      capPareto: "(1a) WER–MOS Goodhart Scissors Fork (Eq. 10-16) & (1b) 16 kHz Synthesized F0 Pitch Contour",
+      dupSum: "Bonus Guardrail: DuplexPO Surgical Mask W_i (Stop Duplex RL from Hurting Text IQ, §10.5.1)",
       lblFcdr: "DuplexPO Critical-Window Weight λ_FCDR",
       maskLbl: "Enable Surgical Mask W_i (update only on barge-in frames; uncheck = global RL hurts reasoning)",
       kFcdr: "Reasoning Retention",
@@ -1256,13 +1256,13 @@ const Lab5 = (function () {
       mColBar: "Collapse Risk Index",
       capGrpo: "(2a) Within-Group Advantages Â_j (G rollouts) & (2b) Zero-Variance Collapse U-Wall p^G + (1-p)^G",
       t3Head: "Tab 3 / GSPO vs GRPO MoE Routing: Sequence Geometric Mean Suppresses Independent Expert Flips",
-      t3Analogy: "💡 Sparse MoE routing physics: in Sparse MoE models (e.g., 30B-A3B), even a 0.025% weight update flips ~10% of tokens to different experts, triggering independent 10×–40× token ratio spikes. GSPO's sequence geometric mean s_i = (∏ r_{i,t})^(1/L) compresses std by ~31× (~980× variance) via the 1/√L Central Limit Theorem, matching Ch. 11 E11-13 & Figs. 85/151.",
+      t3Analogy: "💡 Sparse MoE routing physics: in Sparse MoE models (e.g., 30B-A3B), even a 0.025% weight update flips ~10% of tokens to different experts, triggering independent 10×–40× token ratio spikes. GSPO's sequence geometric mean s_i = (∏ r_{i,t})^(1/L) compresses std by ~31× (~980× variance) via the 1/√L Central Limit Theorem, matching Ch. 10 E10-13 & Figs. 85/151.",
       lblClip: "Algorithm View:",
       btnTok: "Token-level GRPO (ε=0.2)",
       btnGspo: "Sequence-level GSPO (ε=4e-4)",
       lblSeqLen: "Sequence Length L (watch 1/√L scaling):",
       lblJit: "Independent MoE Flip Rate p_flip (i.i.d. per token)",
-      hintJit: "Ch. 11 E11-13 uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
+      hintJit: "Ch. 10 E10-13 uses L=128, p_flip=10%; Appendix C Fig. 85 uses L=64, p_flip=15%.",
       kStdRed: "Std Compression Factor",
       gStdRed: "Std(r_t)/Std(s_i); follows the 1/√L CLT scaling law (~31× at L=128).",
       kMaxSpike: "Peak Ratio Excursion",
@@ -1272,7 +1272,7 @@ const Lab5 = (function () {
       mGspoBar: "Ratio Stability Score",
       capGspo: "(3a) Per-Token Spikes r_{i,t} vs. GSPO Geometric Mean s_i (Fig. 151) & (3b) Log-Density Tail (Fig. 85a)",
       t4Head: "Tab 4 / DiffRO Temperature & ST Variance: Pure-Soft (5.2×) vs. Straight-Through (1.4×)",
-      t4Analogy: "💡 Differentiable relaxation intuition (Ch. 11 E11-14 & Fig. 57): discrete speech tokens are non-differentiable stairs, so DiffRO backpropagates through a Gumbel-Softmax ramp. Under a nonlinear MTR embedding loss, Pure-Soft (y_soft forward) cuts variance ~5.2× at T_g=1.0, whereas Straight-Through (y_hard forward, soft backward) cuts variance ~1.4× while keeping 0.978 cosine alignment.",
+      t4Analogy: "💡 Differentiable relaxation intuition (Ch. 10 E10-14 & Fig. 57): discrete speech tokens are non-differentiable stairs, so DiffRO backpropagates through a Gumbel-Softmax ramp. Under a nonlinear MTR embedding loss, Pure-Soft (y_soft forward) cuts variance ~5.2× at T_g=1.0, whereas Straight-Through (y_hard forward, soft backward) cuts variance ~1.4× while keeping 0.978 cosine alignment.",
       lblTg: "Gumbel-Softmax Temperature T_g (colder = noisier, hotter = more biased)",
       hintTg: "Sweet spot T_g ∈ [0.5, 1.0]: at T_g=0.1 ST variance explodes 16× above REINFORCE; at T_g=3.0 bias surges.",
       kStVar: "ST Variance Reduction",
@@ -1283,7 +1283,7 @@ const Lab5 = (function () {
       gBias: "Lower bias = more faithful; cosine near 1.0 = accurate update direction.",
       mDiffBar: "ST Stability vs REINFORCE",
       capDiffro: "(4a) Pure-Soft vs. ST Gradient Variance & L₂ Bias (Fig. 57a) & (4b) Variance Reduction vs. REINFORCE (Fig. 57b)",
-      mathSum: "Expand Exact Ch. 11 & Appendix C (§21.1) Equations & Numerical Contracts",
+      mathSum: "Expand Exact Ch. 10 & Appendix C (§22.1) Equations & Numerical Contracts",
       tg01: "0.1 (Noisy)",
       tg10: "1.0 (Sweet)",
       tg30: "3.0 (Biased)"
@@ -2106,20 +2106,20 @@ const Lab5 = (function () {
     } else {
       exDiff.className = "note-box";
       exDiff.textContent = zh
-        ? `DiffRO 工程甜蜜带（T_g=${diff.Tg.toFixed(2)}）：在非线性 MTR 嵌入损失下，纯软分支降噪 ${diff.softVarRedVsRf.toFixed(2)}×，而前向喂入离散 one-hot 的直通 ST 降噪 ${diff.stVarRedVsRf.toFixed(2)}×（对应第 11 章 E11-14 与图 57），梯度方向余弦高达 ${diff.cosSim.toFixed(3)}！`
-        : `DiffRO Sweet Spot (T_g=${diff.Tg.toFixed(2)}): Under the nonlinear MTR quadratic embedding loss, Pure-Soft cuts variance ${diff.softVarRedVsRf.toFixed(2)}× while discrete-forward Straight-Through (ST) cuts variance ${diff.stVarRedVsRf.toFixed(2)}× (Ch. 11 E11-14 & Fig. 57) with ${diff.cosSim.toFixed(3)} cosine alignment!`;
+        ? `DiffRO 工程甜蜜带（T_g=${diff.Tg.toFixed(2)}）：在非线性 MTR 嵌入损失下，纯软分支降噪 ${diff.softVarRedVsRf.toFixed(2)}×，而前向喂入离散 one-hot 的直通 ST 降噪 ${diff.stVarRedVsRf.toFixed(2)}×（对应第 10 章 E10-14 与图 57），梯度方向余弦高达 ${diff.cosSim.toFixed(3)}！`
+        : `DiffRO Sweet Spot (T_g=${diff.Tg.toFixed(2)}): Under the nonlinear MTR quadratic embedding loss, Pure-Soft cuts variance ${diff.softVarRedVsRf.toFixed(2)}× while discrete-forward Straight-Through (ST) cuts variance ${diff.stVarRedVsRf.toFixed(2)}× (Ch. 10 E10-14 & Fig. 57) with ${diff.cosSim.toFixed(3)} cosine alignment!`;
     }
 
     // Math details drawer
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>Tab 1 · WER–韵律古德哈特剪刀叉（式 11-16）</b>：<code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>；当 <code>w_pro = 0</code> 时，策略拉高机械顿读 <code>u_d</code> 压低 WER 却令真实 MOS 断崖暴跌。</p>
          <p>• <b>Tab 2 · GRPO 组相对优势与坍塌律（式 11-14～11-15）</b>：<code>Â_j = (r_j - μ_R) / (σ_R + δ)</code>；二元奖励坍塌率 <code>P_collapse(p, G) = p^G + (1 - p)^G</code>，全对/全错时 <code>σ_R = 0 ⇒ Â_j ≡ 0</code>。</p>
-         <p>• <b>Tab 3 · GSPO 独立翻转序列级几何均值（式 11-17～11-18，E11-13，图 85/151）</b>：<code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L} = exp((1/L) Σ_t Δln π_{i,t})</code>；在 <code>L=128</code>、独立 <code>10%</code> MoE 路由翻转下按 <code>1/√L</code> 将标准差压低约 <code>~31×</code>，信任域裁剪需收紧至 <code>ε_GSPO ≈ 4×10⁻⁴</code>。</p>
-         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 11-19～11-20，E11-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
-      : `<p>• <b>Tab 1 · WER–Prosody Goodhart Fork (Eq. 11-16)</b>: <code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>; setting <code>w_pro = 0</code> drives robotic drawl <code>u_d</code> upward, shrinking proxy WER while crashing true listener MOS.</p>
-         <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 11-14–11-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
-         <p>• <b>Tab 3 · GSPO Independent-Flip Sequence Ratio (Eqs. 11-17–11-18, E11-13, Figs. 85/151)</b>: <code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L}</code>; under i.i.d. 10% MoE flips at <code>L=128</code>, CLT <code>1/√L</code> reduces ratio std by <code>~31×</code>; clip range tightens to <code>ε_GSPO ≈ 4×10⁻⁴</code>.</p>
-         <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 11-19–11-20, E11-14, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;
+         <p>• <b>Tab 3 · GSPO 独立翻转序列级几何均值（式 11-17～11-18，E10-13，图 85/151）</b>：<code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L} = exp((1/L) Σ_t Δln π_{i,t})</code>；在 <code>L=128</code>、独立 <code>10%</code> MoE 路由翻转下按 <code>1/√L</code> 将标准差压低约 <code>~31×</code>，信任域裁剪需收紧至 <code>ε_GSPO ≈ 4×10⁻⁴</code>。</p>
+         <p>• <b>Tab 4 · DiffRO 纯软 vs 直通 ST Gumbel-Softmax（式 11-19～11-20，E10-14，图 57）</b>：非线性冻结 MTR 损失 <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>；纯软前向用 <code>y_soft</code>，直通 ST 前向用离散 <code>y_hard</code>、反向沿 <code>∂y_soft/∂z = (1/T_g) y_soft(I - y_softᵀ)</code> 回传。<code>T_g=1.0</code> 时纯软降噪 <code>~5.2×</code>、直通 ST 降噪 <code>~1.4×</code>。</p>`
+      : `<p>• <b>Tab 1 · WER–Prosody Goodhart Fork (Eq. 10-16)</b>: <code>J = r_WER + w_pro·r_pro - β_KL·D_KL</code>; setting <code>w_pro = 0</code> drives robotic drawl <code>u_d</code> upward, shrinking proxy WER while crashing true listener MOS.</p>
+         <p>• <b>Tab 2 · GRPO Advantages &amp; Collapse U-Wall (Eqs. 10-14–11-15)</b>: <code>Â_j = (r_j - μ_R)/(σ_R + δ)</code>; for Bernoulli(p) rewards, <code>P_collapse(p, G) = p^G + (1 - p)^G</code>; identical ties force <code>σ_R = 0 ⇒ Â_j ≡ 0</code>.</p>
+         <p>• <b>Tab 3 · GSPO Independent-Flip Sequence Ratio (Eqs. 10-17–11-18, E10-13, Figs. 85/151)</b>: <code>s_i(θ) = (∏_{t=1}^L r_{i,t})^{1/L}</code>; under i.i.d. 10% MoE flips at <code>L=128</code>, CLT <code>1/√L</code> reduces ratio std by <code>~31×</code>; clip range tightens to <code>ε_GSPO ≈ 4×10⁻⁴</code>.</p>
+         <p>• <b>Tab 4 · DiffRO Pure-Soft vs. Straight-Through Gumbel-Softmax (Eqs. 10-19–11-20, E10-14, Fig. 57)</b>: Under nonlinear frozen MTR loss <code>L(y) = ½‖yᵀE_MTR - e_tgt‖²</code>, Pure-Soft uses <code>y_soft</code> forward (~5.2× var reduction at <code>T_g=1.0</code>) while true ST uses discrete <code>y_hard</code> forward + soft Jacobian backward (~1.4× var reduction, high cosine alignment).</p>`;
 
     drawParetoAndF0(werSim, f0Trace);
     drawGrpoWall(grpo);

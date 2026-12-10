@@ -7,7 +7,7 @@
 第 1 章揭示了语音进入大语言模型时面对的**速率鸿沟**：每秒 $16{,}000$ 个采样点的连续声波，远远长于大语言模型的上下文承受极限。本章围绕连续听觉前端，回答三个递进问题：时频前端如何把声波压成 $100\ \mathrm{Hz}$ 对数梅尔谱并保留物理线索；卷积前端与自监督编码器如何在 $50\ \mathrm{Hz}$ 至 $12.5\ \mathrm{Hz}$ 提取语音语义并守住流式因果底线；五类跨模态适配器如何把音频压进大模型算力预算。
 
 > **贯穿全章的唯一追踪样本**：从本节一直到 §2.4 末尾，我们始终追踪同一段 **$10\ \mathrm{s}$、$16\ \mathrm{kHz}$ 单声道语音**（共约 25 个汉字，形状 `(B, 160000)`；按每秒折算为 `(B, 16000)`）。你可以随时观察它在每一级如何“瘦身”：
-> `波形 (B, 160000)` $\xrightarrow{\text{STFT}}$ `(B, 201, 1000)` $\xrightarrow{\text{Log-Mel}}$ `(B, 80, 1000)` $\xrightarrow{\text{轴转置 + 编码器}}$ `(B, 500, d_a)` $\xrightarrow{\text{适配器}}$ `(B, 125, d_llm)`。
+> `波形 (B, 160000)` $\xrightarrow{\mathrm{STFT}}$ `(B, 201, 1000)` $\xrightarrow{\mathrm{Log\text{-}Mel}}$ `(B, 80, 1000)` →（轴转置 + 编码器）→ `(B, 500, d_a)` →（适配器）→ `(B, 125, d_llm)`。
 
 ---
 
@@ -126,7 +126,7 @@ $$
 **先懂“倒谱（Cepstrum）”的源–滤波器直觉**。初学者常困惑：好好的对数梅尔谱，为什么还要再做一次离散余弦变换（DCT-II）并且只取前 $13$ 维？根据语音发声的源–滤波器模型，我们听到的语音幅度谱是两样东西的乘积：
 
 - **声带周期脉冲**（决定说话人音高 $f_0$，在频谱上表现为密集起伏的细锯齿）$\times$ **声道共振腔包络**（决定元音音色 `/a/、/i/、/u/`，在频谱上表现为平缓起伏的大波浪）。
-- **取对数把乘法变成加法**：$\log(\text{声带细锯齿} \times \text{声道大包络}) = \log(\text{细锯齿}) + \log(\text{大包络})$。
+- **取对数把声带细锯齿 $E_{\mathrm{src}}$ 与声道大包络 $H_{\mathrm{env}}$ 的乘法变成加法**：$\log(E_{\mathrm{src}} \cdot H_{\mathrm{env}}) = \log E_{\mathrm{src}} + \log H_{\mathrm{env}}$。
 - **沿频率轴再做一次余弦变换（DCT-II）**：就像对“频谱的形状”再测一次波动快慢——变化平缓的声道大包络集中在低阶前 $13$ 个系数，变化急促的声带细锯齿被推到高阶系数。截留前 $13$ 维，就同时实现了**频带去相关**与**剥离音高、提取声道共振峰**！
 
 此外，相邻梅尔三角窗在频率轴上重叠高达 $50\%$，相邻通道高度相关。传统高斯混合模型（GMM-HMM）常假设协方差矩阵为对角阵，因此必须用正交 DCT-II 将相关频带旋转为近似不相关的倒谱系数（MFCC）。
@@ -243,10 +243,10 @@ $$
 - **对称居中填充（Same）**：窗口以 $x_2$ 为中心，同时读取 $[x_1, x_2, x_3]$——它向右侧偷看了未来 $1$ 帧 $x_3$！如果把 $3$ 层空洞率为 $d = 1, 2, 4$ 的对称卷积叠起来，系统会向未来泄漏整整 $+7$ 帧（见 [第 0 章图 145](00_math-foundations.md#sec-0-2-3) 左半面板），实时流式系统被迫原地干等未来帧到达。
 - **严格因果左填充（Causal）**：把窗口整体左移，只在最左端补 $p_{\mathrm{left}} = (k - 1)d$ 个零，计算 $y[2]$ 时只读 $[x_0, x_1, x_2]$——右侧连线严格为零，感受野总宽分毫不减，却实现了**零未来前瞻**（对照 [第 0 章图 145](00_math-foundations.md#sec-0-2-3) 右半面板）。
 
-理解了单层如何防未来泄漏后，将 $L$ 层一维卷积级联成传送带：每层核宽 $k_\ell$、步幅 $s_\ell$、空洞率 $d_\ell$（空洞率 $d_\ell > 1$ 表示卷积核抽头之间隔开 $d_\ell - 1$ 格以扩大视野）。设输入采样率为 $f_{\mathrm{in}}$，累积步幅 $S_L$、输出帧率 $f_r$ 与每帧时长 $\Delta t_{\mathrm{frame}}$ 为：
+理解了单层如何防未来泄漏后，将 $L$ 层一维卷积级联成传送带：每层核宽 $k_l$、步幅 $s_l$、空洞率 $d_l$（空洞率 $d_l > 1$ 表示卷积核抽头之间隔开 $d_l - 1$ 格以扩大视野）。设输入采样率为 $f_{\mathrm{in}}$，累积步幅 $S_L$、输出帧率 $f_r$ 与每帧时长 $\Delta t_{\mathrm{frame}}$ 为：
 
 $$
-S_0 = 1, \qquad S_\ell = S_{\ell-1} s_\ell = \prod_{j=1}^{\ell} s_j, \qquad
+S_0 = 1, \qquad S_l = S_{l-1} s_l = \prod_{j=1}^{l} s_j, \qquad
 f_r = \frac{f_{\mathrm{in}}}{S_L}, \qquad \Delta t_{\mathrm{frame}} = \frac{S_L}{f_{\mathrm{in}}} = \frac{1}{f_r}
 \tag{2-12}
 $$
@@ -254,16 +254,16 @@ $$
 单输出帧依赖的输入元素总数即感受野宽度 $R_L$，按第 0 章递推式逐层展开：
 
 $$
-R_0 = 1, \qquad R_\ell = R_{\ell-1} + (k_\ell - 1)\, d_\ell\, S_{\ell-1} = 1 + \sum_{j=1}^{\ell} (k_j - 1)\, d_j\, S_{j-1}
+R_0 = 1, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1} = 1 + \sum_{j=1}^{l} (k_j - 1)\, d_j\, S_{j-1}
 \tag{2-13}
 $$
 
-仅凭 $R_L$ 无法区分因果与双向卷积，须把每层左侧填充量 $p_\ell^{\mathrm{left}}$ 纳入递推。第 $\ell$ 层计算输出索引 $v$ 时读取第 $\ell - 1$ 层的闭区间 $[u_{\min}, u_{\max}] = [s_\ell v - p_\ell^{\mathrm{left}},\; s_\ell v - p_\ell^{\mathrm{left}} + (k_\ell - 1)d_\ell]$。
+仅凭 $R_L$ 无法区分因果与双向卷积，须把每层左侧填充量 $p_l^{\mathrm{left}}$ 纳入递推。第 $l$ 层计算输出索引 $v$ 时读取第 $l - 1$ 层的闭区间 $[u_{\min}, u_{\max}] = [s_l v - p_l^{\mathrm{left}},\; s_l v - p_l^{\mathrm{left}} + (k_l - 1)d_l]$。
 
-按数学归纳法，若第 $\ell - 1$ 层输出索引 $u$ 对应原始输入 $[S_{\ell-1} u - P_{\ell-1},\; S_{\ell-1} u - P_{\ell-1} + R_{\ell-1} - 1]$，将 $u_{\min}$ 代入左端点、$u_{\max}$ 代入右端点，合并同类项并记 $P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}$，就推导出第 $L$ 层输出 $t$ 的**精确原始输入闭区间**：
+按数学归纳法，若第 $l - 1$ 层输出索引 $u$ 对应原始输入 $[S_{l-1} u - P_{l-1},\; S_{l-1} u - P_{l-1} + R_{l-1} - 1]$，将 $u_{\min}$ 代入左端点、$u_{\max}$ 代入右端点，合并同类项并记 $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$，就推导出第 $L$ 层输出 $t$ 的**精确原始输入闭区间**：
 
 $$
-P_0 = 0, \qquad P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}, \qquad
+P_0 = 0, \qquad P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}, \qquad
 n(t) \in \left[S_L t - P_L,\; S_L t - P_L + R_L - 1\right]
 \tag{2-14}
 $$
@@ -277,9 +277,9 @@ $$
 
 三种工程填充模式在式 (2-15) 下呈现出清晰的物理退化极限：
 
-1. **严格因果填充（Causal）**：每层仅在左侧补 $p_\ell^{\mathrm{left}} = (k_\ell - 1)d_\ell$ 个零，右侧补 $0$。此时 $P_L = R_L - 1$，输入区间严格落在 $[S_L t - (R_L - 1),\; S_L t]$，**前瞻 $L_{\mathrm{la}} \equiv 0$**，永不偷看未来任何一帧（与 [第 0 章图 145](00_math-foundations.md#sec-0-2-3) 右侧因果法则一致）。
-2. **对称居中填充（Centered）**：每层左填充 $p_\ell^{\mathrm{left}} = \lfloor (k_\ell - 1)d_\ell / 2 \rfloor$，视野平分历史与未来，前瞻约为 $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$。
-3. **无填充有效卷积（Valid）**：每层 $p_\ell^{\mathrm{left}} = 0$，故 $P_L = 0$，输入区间为 $[S_L t,\; S_L t + R_L - 1]$，相对步长 $S_L$ 存在 $R_L - S_L$ 个输入元素的重叠前瞻。
+1. **严格因果填充（Causal）**：每层仅在左侧补 $p_l^{\mathrm{left}} = (k_l - 1)d_l$ 个零，右侧补 $0$。此时 $P_L = R_L - 1$，输入区间严格落在 $[S_L t - (R_L - 1),\; S_L t]$，**前瞻 $L_{\mathrm{la}} \equiv 0$**，永不偷看未来任何一帧（与 [第 0 章图 145](00_math-foundations.md#sec-0-2-3) 右侧因果法则一致）。
+2. **对称居中填充（Centered）**：每层左填充 $p_l^{\mathrm{left}} = \lfloor (k_l - 1)d_l / 2 \rfloor$，视野平分历史与未来，前瞻约为 $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$。
+3. **无填充有效卷积（Valid）**：每层 $p_l^{\mathrm{left}} = 0$，故 $P_L = 0$，输入区间为 $[S_L t,\; S_L t + R_L - 1]$，相对步长 $S_L$ 存在 $R_L - S_L$ 个输入元素的重叠前瞻。
 
 **极小手算玩具例**。考察三层相同的步幅 $2$ 卷积 $(k, s, d) = (3, 2, 1)$，把 $100\ \mathrm{Hz}$ 梅尔谱 $8\times$ 下采样至 $12.5\ \mathrm{Hz}$。逐层递推：
 
@@ -287,9 +287,9 @@ $$
 - 第 2 层：$S_2 = 4$，$R_2 = 3 + 2 \times 2 = 7$；
 - 第 3 层：$S_3 = 8$，$R_3 = 7 + 2 \times 4 = 15$ 帧。
 
-查看输出索引 $t = 2$（名义位置 $S_3 t = 16$）的精确输入区间。**严格因果模式**下 $p_\ell^{\mathrm{left}} = 2$，$P_3 = 2 + 4 + 8 = 14$，区间为 $[2, 16]$，前瞻为 $0$ 帧；**对称居中模式**下 $p_\ell^{\mathrm{left}} = 1$，$P_3 = 1 + 2 + 4 = 7$，区间变为 $[9, 23]$，需向未来窥探 $L_{\mathrm{la}} = 7$ 帧（$70\ \mathrm{ms}$），与 `E02-08` 输出 `[2, 16]`、`[9, 23]` 逐位一致。
+查看输出索引 $t = 2$（名义位置 $S_3 t = 16$）的精确输入区间。**严格因果模式**下 $p_l^{\mathrm{left}} = 2$，$P_3 = 2 + 4 + 8 = 14$，区间为 $[2, 16]$，前瞻为 $0$ 帧；**对称居中模式**下 $p_l^{\mathrm{left}} = 1$，$P_3 = 1 + 2 + 4 = 7$，区间变为 $[9, 23]$，需向未来窥探 $L_{\mathrm{la}} = 7$ 帧（$70\ \mathrm{ms}$），与 `E02-08` 输出 `[2, 16]`、`[9, 23]` 逐位一致。
 
-对二维频谱卷积（如 Qwen3-Omni AuT 与 FastConformer），时间轴与频率轴的核宽 $(k_{\ell,t}, k_{\ell,f})$、步幅 $(s_{\ell,t}, s_{\ell,f})$ 及空洞率 $(d_{\ell,t}, d_{\ell,f})$ 相互独立，沿双轴分别套用式 (2-13)：
+对二维频谱卷积（如 Qwen3-Omni AuT 与 FastConformer），时间轴与频率轴的核宽 $(k_{l,t}, k_{l,f})$、步幅 $(s_{l,t}, s_{l,f})$ 及空洞率 $(d_{l,t}, d_{l,f})$ 相互独立，沿双轴分别套用式 (2-13)：
 
 $$
 R_L^{(t)} = 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
@@ -495,7 +495,7 @@ $$
 因此，下游若需要语义蒸馏或识别，应锁定中高层特征；若需兼顾说话人识别、情感与内容，可采用 SUPERB 的可学习层加权融合（仅新增 $L$ 个标量参数，例如 24 个浮点数）：
 
 $$
-\tilde{\mathbf{h}}_t = \sum_{\ell=1}^{L} w_\ell\, \mathbf{h}_t^{(\ell)}, \qquad w_\ell = \frac{\exp(\lambda_\ell)}{\sum_{j=1}^{L}\exp(\lambda_j)}
+\tilde{\mathbf{h}}_t = \sum_{l=1}^{L} w_l\, \mathbf{h}_t^{(l)}, \qquad w_l = \frac{\exp(\lambda_l)}{\sum_{j=1}^{L}\exp(\lambda_j)}
 \tag{2-24}
 $$
 
@@ -656,14 +656,14 @@ $$
 
 **破解前缀拼接的平方膨胀**。前四类都把音频拼进文本自注意力前缀；面对几十分钟长音频，有没有办法**干脆不让音频占用主干自注意力槽位**？
 
-Audio Flamingo 1（`arXiv:2402.01831`）与 Audio Flamingo 2（`arXiv:2503.03983`）借用 Flamingo 思路，把音频特征 $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ 放在自注意力外部，仅在交错层通过 $\tanh(\gamma_\ell)$ 门控的交叉注意力注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(\ell)}$：
+Audio Flamingo 1（`arXiv:2402.01831`）与 Audio Flamingo 2（`arXiv:2503.03983`）借用 Flamingo 思路，把音频特征 $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ 放在自注意力外部，仅在交错层通过 $\tanh(\gamma_l)$ 门控的交叉注意力注入文本隐藏状态 $\mathbf{X}_{\mathrm{txt}}^{(l)}$：
 
 $$
-\mathbf{Y}_{\mathrm{txt}}^{(\ell)} = \mathbf{X}_{\mathrm{txt}}^{(\ell)} + \tanh(\gamma_\ell)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(\ell)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
+\mathbf{Y}_{\mathrm{txt}}^{(l)} = \mathbf{X}_{\mathrm{txt}}^{(l)} + \tanh(\gamma_l)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(l)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
 \tag{2-32}
 $$
 
-**零初始化保护**：训练第 $0$ 步令 $\gamma_\ell = 0$，由于 $\tanh(0) = 0$，式 (2-32) 精确退化为恒等映射 $\mathbf{Y}_{\mathrm{txt}}^{(\ell)} \equiv \mathbf{X}_{\mathrm{txt}}^{(\ell)}$（`E02-15` 实测偏差为精确 $0.0$），保证冻结语言大模型冷启动时不被随机音频噪声冲毁。
+**零初始化保护**：训练第 $0$ 步令 $\gamma_l = 0$，由于 $\tanh(0) = 0$，式 (2-32) 精确退化为恒等映射 $\mathbf{Y}_{\mathrm{txt}}^{(l)} \equiv \mathbf{X}_{\mathrm{txt}}^{(l)}$（`E02-15` 实测偏差为精确 $0.0$），保证冻结语言大模型冷启动时不被随机音频噪声冲毁。
 
 比较前缀拼接自注意力与门控交叉注意力的总注意力计算对数：
 
@@ -709,7 +709,7 @@ $$
 2. **锁定浅绿色的“$12.5\ \mathrm{Hz}$ 流式全模态收敛甜点带”**：无论靠前端原生 $8\times$ 卷积直接输出 $12.5\ \mathrm{Hz}$（Qwen3-Omni AuT、Phi-4-Multimodal、FastConformer / Parakeet），还是靠 $50\ \mathrm{Hz}$ 因果注意力主干后接 $4\times$ 帧拼接 MLP（Voxtral Realtime），蓝条都不约而同汇集在 **`12.5 Hz`（$80\ \mathrm{ms}$/帧）**。
 3. **识别两极权衡**：偏右侧 $25\text{–}50\ \mathrm{Hz}$ 保细粒度但显存沉重；最顶部 Ultravox 与 Qwen3.5-Omni 压到 `6.25 Hz` 极致省上下文，却要付出 $160\ \mathrm{ms}$ 帧缓冲代价。
 
-> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 4 章图 102）、MiniCPM-o 4.5 与 Gemma 4 统一采用 **SigLIP 2**（`SigLIP2-So400m` 约 `543M`，`arXiv:2502.14786`）。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 4 章 §4.3，预训练梯度平衡见第 10a 章 §10a.4。
+> **全模态桥接：音频编码器如何与视觉编码器（SigLIP 2 / Qwen-ViT）汇入同一主干**。在全模态大模型中，上述 $12.5\text{–}25\ \mathrm{Hz}$ 音频编码器与可变分辨率视觉编码器并行接入同一主干——例如 Qwen2.5-Omni（`arXiv:2503.20215`）承袭 Qwen2-VL 的动态分块 **Qwen-ViT**，而 **Qwen3-Omni**（`arXiv:2509.17765`，见第 4 章图 102）、MiniCPM-o 4.5 与 Gemma 4 统一采用 **SigLIP 2**（`SigLIP2-So400m` 约 `543M`，`arXiv:2502.14786`）。三模态速率悬殊：口语文本约 $2.5\text{–}4\ \mathrm{tok/s}$，低率音频为 $12.5\text{–}25\ \mathrm{tok/s}$，$2\ \mathrm{fps}$ 视频经空间合并后仍达 $130\text{–}500\ \mathrm{tok/s}$。三维时间位置编码（TMRoPE）对齐见第 4 章 §4.3，预训练梯度平衡见第 9 章 §9.4。
 
 ---
 
@@ -735,14 +735,14 @@ $$
 
 ### 2.5.2 工程选型矩阵：不同场景如何搭配编码器与适配器
 
-结合前四节的数学特性与成本账，下表给出五类典型业务场景的推荐选型起点（定量基准分数与四条评测红线详见第 13 章）：
+结合前四节的数学特性与成本账，下表给出五类典型业务场景的推荐选型起点（定量基准分数与四条评测红线详见第 14 章）：
 
 | 目标应用场景 | 推荐听觉前端与编码器 | 推荐跨模态适配器 | 目标输出帧率 | 核心权衡依据与跨章衔接 |
 |---|---|---|---|---|
 | **高精多语种语音转写与 LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ 或 $r=5$) 或 LFR | 10～16.7 Hz | 保持帧级对齐、训练简单稳定；解码与后处理见第 5 章 |
 | **通用音频理解（语音+音乐+音效）** | Qwen3-Omni AuT 或 Whisper + BEATs / EAT 双路 | 轻量 MLP / 步幅 Conv（或超长音频用窗口 Q-Former） | 3～12.5 Hz | 二维频谱块补齐多声部环境音盲区；推理与 CoT 见第 7 章 |
 | **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | `4×` 帧拼接 MLP（`1280×4→3072`）/ 因果步幅 Conv | 12.5 Hz（80 ms） | 零未来前瞻，严守流式因果底线；全双工调度见第 9～10 章 |
-| **超长录音（10 分钟～数小时）问答** | AuT 动态窗口 / 滑窗 CLAP / Whisper 分块 | 高倍率 MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9～6.25 Hz | 控制 KV 缓存与平方注意力爆炸；服务期优化见第 12 章 |
+| **超长录音（10 分钟～数小时）问答** | AuT 动态窗口 / 滑窗 CLAP / Whisper 分块 | 高倍率 MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9～6.25 Hz | 控制 KV 缓存与平方注意力爆炸；服务期优化见第 13 章 |
 | **离散神经音频编解码器的语义教师** | 冻结 WavLM（中高层）或 w2v-BERT 2.0 / SenseVoice | 层加权融合或中间层直接抽特征 | 25～50 Hz | 优先取 60%～80% 音素纯度峰值层；蒸馏细节见第 3 章 |
 
 <a name="sec-2-5-3"></a>
@@ -864,13 +864,13 @@ $$
 
 #### E02-05：wav2vec 2.0 七层原始波形卷积的步幅与感受野递推
 
-**题目**（纯手算 + 核验）：wav2vec 2.0、HuBERT 与 WavLM 共享七层无填充一维波形卷积前端，输入为 $16\ \mathrm{kHz}$ PCM，各层 $(k_\ell, s_\ell, d_\ell)$ 依次为 $(10, 5, 1)$、四层 $(3, 2, 1)$ 及两层 $(2, 2, 1)$。利用式 (2-12) 与式 (2-13) 手算累积步幅 $S_7$、感受野 $R_7$、输出帧率与相邻帧重叠时长。
+**题目**（纯手算 + 核验）：wav2vec 2.0、HuBERT 与 WavLM 共享七层无填充一维波形卷积前端，输入为 $16\ \mathrm{kHz}$ PCM，各层 $(k_l, s_l, d_l)$ 依次为 $(10, 5, 1)$、四层 $(3, 2, 1)$ 及两层 $(2, 2, 1)$。利用式 (2-12) 与式 (2-13) 手算累积步幅 $S_7$、感受野 $R_7$、输出帧率与相邻帧重叠时长。
 
 <details>
 <summary>💡 思路提示与易错点</summary>
 
 1. 先列出每层之前的累积步幅 $S_0 \sim S_6$：`1, 5, 10, 20, 40, 80, 160`。
-2. **易错点**：递推式 $R_\ell = R_{\ell-1} + (k_\ell - 1)d_\ell S_{\ell-1}$ 中乘的是**上一层**累积步幅 $S_{\ell-1}$，不是当前层的 $S_\ell$！
+2. **易错点**：递推式 $R_l = R_{l-1} + (k_l - 1)d_l S_{l-1}$ 中乘的是**上一层**累积步幅 $S_{l-1}$，不是当前层的 $S_l$！
 
 </details>
 

@@ -1,5 +1,12 @@
-"""Generate 10 deterministic Chapter 9 STEREO (Ch0=User, Ch1=System) audio
-demonstrations + MANIFEST.json (zero GPU).
+"""Generate 4 deterministic Chapter 9 audio demonstrations + MANIFEST.json (zero GPU).
+
+Group A (emilia_s1_s6_cleaning, shared export gain):
+    - ch09_wild_noisy_bgm_clipped.wav   : Wild speech buried in loud BGM + 60 Hz hum + hard clipping + 1.12 s trailing dead air (3.20 s)
+    - ch09_emilia_cleaned_speech.wav    : Clean separated, unclipped, VAD-trimmed speech after Emilia S1-S6 funnel (1.92 s)
+
+Group B (recursive_model_collapse, shared export gain):
+    - ch09_collapse_gen0_natural_prosody.wav : Gen-0 expressive speech with wide f0 sweep, breathing pause, crisp consonants (2.56 s)
+    - ch09_collapse_gen8_monotone.wav        : Gen-8 recursive synthetic collapse: flattened monotone f0 + blurred consonants (2.56 s)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio
@@ -26,366 +33,420 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch09.core.vad_eot_hangover import nlms_aec_cancel
 
 SAMPLE_RATE = 16000
-DURATION_S = 3.20
-N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 51200 samples per channel
-SEED = 202609
+SEED = 2026101
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch09_01_smooth_trp_200ms.wav",
-    "ch09_02_sluggish_vad_1200ms.wav",
-    "ch09_03_hesitation_premature_cutoff.wav",
-    "ch09_04_hesitation_eot_hold.wav",
-    "ch09_05_backchannel_through_dual.wav",
-    "ch09_06_backchannel_false_halt.wav",
-    "ch09_07_true_bargein_yield.wav",
-    "ch09_08_echo_self_interrupt_loop.wav",
-    "ch09_09_aec_clean_bargein.wav",
-    "ch09_10_personaplex_440hz_prefill.wav",
+    "ch09_wild_noisy_bgm_clipped.wav",
+    "ch09_emilia_cleaned_speech.wav",
+    "ch09_collapse_gen0_natural_prosody.wav",
+    "ch09_collapse_gen8_monotone.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synth_voice_track(
-    n_samples: int,
+def _synth_consonant_burst(
+    length: int,
+    sample_rate: int,
+    center_hz: float,
+    bw_hz: float,
+    rng: np.random.Generator,
+    *,
+    is_fricative: bool = False,
+) -> np.ndarray:
+    """Band-shaped consonant noise burst (plosive or fricative)."""
+    if length <= 1:
+        return np.zeros(max(length, 0), dtype=np.float64)
+    raw = rng.standard_normal(length)
+    sp = np.fft.rfft(raw)
+    fr = np.fft.rfftfreq(length, d=1.0 / sample_rate)
+    bp = np.exp(-0.5 * ((fr - center_hz) / bw_hz) ** 2)
+    bp[0] = 0.0
+    sig = np.fft.irfft(sp * bp, n=length)
+    sig /= float(np.max(np.abs(sig))) + 1e-12
+    if is_fricative:
+        u = np.linspace(0.0, 1.0, length, dtype=np.float64)
+        env = np.sin(math.pi * u) ** 0.55
+    else:
+        t = np.arange(length, dtype=np.float64) / sample_rate
+        env = (1.0 - np.exp(-t / 0.0015)) * np.exp(-t / 0.0065)
+    return sig * env
+
+
+def _synth_voiced_syllable(
+    f0_seg: np.ndarray,
+    formants: list[tuple[float, float, float]],
     sample_rate: int,
     *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], float]],
-    seed_offset: int,
-    pitch_contour: str = "falling",
+    max_freq_hz: float = 6500.0,
+    tilt_exp: float = 0.72,
+    breathiness: float = 0.015,
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
-    """Deterministic formant speech-like synthesizer with controllable prosody & amplitude.
-
-    Each syllable tuple is (start_s, end_s, formants, gain).
-    """
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-
-    # Global prosodic pitch drift (falling = finality, rising = hesitation/question)
-    if pitch_contour == "falling":
-        drift = 1.0 + 0.08 * np.cos(np.pi * t / max(t[-1], 1e-6))
-    elif pitch_contour == "flat_hesitate":
-        drift = 1.0 + 0.02 * np.sin(2.0 * np.pi * 0.8 * t)
-    else:
-        drift = 1.0 + 0.07 * np.sin(2.0 * np.pi * 1.1 * t)
-
-    f0 = f0_base * drift + 0.05 * f0_base * np.sin(2.0 * np.pi * 2.2 * t + 0.4 * seed_offset)
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(20, int((sample_rate * 0.42) / max(f0_base, 80.0)))
-
-    for start_s, end_s, formants, amp in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
-            continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env_t = np.sin(np.pi * u) ** 0.75
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                fc_s = fc * formant_scale
-                bw_s = bw * formant_scale
-                spec_env += 1.0 / (1.0 + ((fh - fc_s) / bw_s) ** 2)
-            seg_sig += (spec_env / (h ** 0.78)) * np.sin(h * ph_seg)
-
-        burst_n = min(int(0.018 * sample_rate), seg_len)
-        white = rng.standard_normal(burst_n)
-        hp = np.diff(white, prepend=white[0])
-        seg_sig[:burst_n] += 0.10 * hp * np.hanning(burst_n)
-
-        seg_peak = float(np.max(np.abs(seg_sig))) + 1e-12
-        sig[s0:s1] += amp * (seg_sig / seg_peak) * env_t
-
-    return sig
+    """Synthesize a voiced formant syllable from a time-varying f0 trajectory."""
+    n = f0_seg.size
+    ph = 2.0 * math.pi * np.cumsum(f0_seg) / sample_rate
+    sig = np.zeros(n, dtype=np.float64)
+    max_harm = min(36, int(max_freq_hz / max(float(np.min(f0_seg)), 80.0)))
+    for h in range(1, max_harm + 1):
+        fh = h * f0_seg
+        env_sp = np.zeros(n, dtype=np.float64)
+        for fc, bw, g in formants:
+            env_sp += g / (1.0 + ((fh - fc) / bw) ** 2)
+        sig += (env_sp / (h ** tilt_exp)) * np.sin(h * ph)
+    if breathiness > 0.0 and rng is not None:
+        raw = rng.standard_normal(n)
+        hp = np.diff(raw, prepend=raw[0])
+        sig += breathiness * hp / (float(np.std(hp)) + 1e-12) * float(np.std(sig) + 1e-12)
+    sig /= float(np.max(np.abs(sig))) + 1e-12
+    u = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    win = np.clip(u / 0.07, 0.0, 1.0) * (np.sin(math.pi * u) ** 0.55)
+    return sig * win
 
 
-def _encode_stereo_pcm16_wav_bytes(
-    ch0_user: np.ndarray,
-    ch1_sys: np.ndarray,
+def _synthesize_emilia_cleaning_pair(
     sample_rate: int = SAMPLE_RATE,
-) -> bytes:
-    """Interleave stereo [Ch0=User, Ch1=System] as 16-bit PCM WAV bytes."""
-    left = np.clip(ch0_user, -1.0, 1.0)
-    right = np.clip(ch1_sys, -1.0, 1.0)
-    stereo = np.stack([left, right], axis=1)
-    pcm = np.round(stereo * 32767.0).astype("<i2")
+) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
+    """Pair A: Wild noisy/BGM/clipped speech with trailing dead air (3.20 s) vs Emilia S1-S6 clean (1.92 s)."""
+    rng = np.random.default_rng(SEED + 1)
+
+    # Core clean 4-syllable vocal phrase (active speech spanning 1.72 s inside a 1.92 s trimmed clip)
+    n_clean = int(round(1.92 * sample_rate))  # 30720
+    clean_vocal = np.zeros(n_clean, dtype=np.float64)
+    t_c = np.arange(n_clean, dtype=np.float64) / sample_rate
+    f0_c = 152.0 + 30.0 * np.sin(math.pi * t_c / 1.92) + 14.0 * np.sin(2.0 * math.pi * 1.25 * t_c)
+
+    sylls = [
+        (0.10, 0.36, 4800.0, 950.0, True, [(720.0, 85.0, 1.0), (1120.0, 110.0, 0.85), (2460.0, 165.0, 0.52)]),
+        (0.52, 0.38, 3600.0, 950.0, False, [(310.0, 72.0, 0.95), (2240.0, 120.0, 0.90), (3040.0, 175.0, 0.58)]),
+        (0.96, 0.38, 2400.0, 820.0, False, [(520.0, 80.0, 1.0), (1840.0, 115.0, 0.86), (2530.0, 165.0, 0.55)]),
+        (1.40, 0.42, 5200.0, 1050.0, True, [(550.0, 84.0, 1.0), (920.0, 105.0, 0.84), (2420.0, 160.0, 0.50)]),
+    ]
+    for onset_s, dur_s, c_hz, c_bw, is_fric, formants in sylls:
+        s0 = int(round(onset_s * sample_rate))
+        seg_n = int(round(dur_s * sample_rate))
+        s1 = min(n_clean, s0 + seg_n)
+        c_dur = 0.068 if is_fric else 0.022
+        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
+        burst = _synth_consonant_burst(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
+        clean_vocal[s0 : s0 + c_len] += (0.42 if is_fric else 0.48) * burst
+        v0 = s0 + (int(round(0.052 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
+        if s1 > v0:
+            v_seg = _synth_voiced_syllable(
+                f0_c[v0:s1], formants, sample_rate, breathiness=0.014, rng=rng
+            )
+            clean_vocal[v0:s1] += 0.72 * v_seg
+
+    # Scale clean vocal to peak 0.58 (unclipped; matches wild clip ceiling under shared gain)
+    clean_vocal = clean_vocal / (float(np.max(np.abs(clean_vocal))) + 1e-12) * 0.58
+    # Tiny studio room floor (-56 dBFS) so cleaned speech is crisp and natural
+    clean_out = clean_vocal + 0.0008 * rng.standard_normal(n_clean)
+
+    # Wild uncleaned audio (3.20 s): speech starts at 0.26 s (ends at 2.08 s) + 1.12 s trailing dead air
+    n_wild = int(round(3.20 * sample_rate))  # 51200
+    t_w = np.arange(n_wild, dtype=np.float64) / sample_rate
+    wild_speech_bed = np.zeros(n_wild, dtype=np.float64)
+    lead_samples = int(round(0.26 * sample_rate))
+    # Embed speech into wild recording (before clipping overdrive)
+    wild_speech_bed[lead_samples : lead_samples + n_clean] = clean_vocal * 1.28
+
+    # Loud competing BGM (rhythmic sawtooth-like pop synth chords + pulsing bass at 125 BPM)
+    bgm = np.zeros(n_wild, dtype=np.float64)
+    bgm_chords = [
+        (0.00, 0.80, (220.0, 277.18, 329.63, 440.0)),   # A major
+        (0.80, 1.60, (196.0, 246.94, 293.66, 392.0)),   # G major
+        (1.60, 2.40, (174.61, 220.0, 261.63, 349.23)),  # F major
+        (2.40, 3.20, (164.81, 207.65, 246.94, 329.63)), # E major (plays through trailing dead air!)
+    ]
+    beat_mod = 0.55 + 0.45 * (np.sin(2.0 * math.pi * 2.0833 * t_w) ** 2)
+    for t0, t1, notes in bgm_chords:
+        b0, b1 = int(round(t0 * sample_rate)), int(round(t1 * sample_rate))
+        tb = t_w[b0:b1]
+        ch = np.zeros(b1 - b0, dtype=np.float64)
+        for f_note in notes:
+            ch += 0.55 * np.sin(2.0 * math.pi * f_note * tb) + 0.25 * np.sin(4.0 * math.pi * f_note * tb + 0.4)
+        bgm[b0:b1] += ch
+    bgm = (bgm / (float(np.max(np.abs(bgm))) + 1e-12)) * 0.44 * beat_mod
+
+    # 60 Hz AC mains hum + harmonics (120, 180 Hz) + broadband room hiss
+    hum = (
+        0.10 * np.sin(2.0 * math.pi * 60.0 * t_w)
+        + 0.065 * np.sin(2.0 * math.pi * 120.0 * t_w + 0.6)
+        + 0.045 * np.sin(2.0 * math.pi * 180.0 * t_w + 1.1)
+    )
+    raw_pink = rng.standard_normal(n_wild)
+    sp_p = np.fft.rfft(raw_pink)
+    fr_p = np.fft.rfftfreq(n_wild, d=1.0 / sample_rate)
+    sp_p /= np.sqrt(1.0 + (fr_p / 700.0) ** 2)
+    sp_p[0] = 0.0
+    room_noise = np.fft.irfft(sp_p, n=n_wild)
+    room_noise = 0.065 * room_noise / (float(np.std(room_noise)) + 1e-12)
+
+    interference = bgm + hum + room_noise
+    wild_pre_clip = wild_speech_bed + interference
+
+    # Hard digital ADC clipping at +/- 0.58 (flat-top crackle on loud speech+BGM peaks!)
+    clip_thresh = 0.58
+    wild_clipped = np.clip(wild_pre_clip, -clip_thresh, clip_thresh)
+    clipped_ratio = float(np.mean(np.abs(wild_pre_clip) >= clip_thresh))
+
+    # Measure active-speech SNR before cleaning vs cleaned speech SNR
+    act_s0 = lead_samples + int(round(0.10 * sample_rate))
+    act_s1 = lead_samples + int(round(1.82 * sample_rate))
+    p_sp = float(np.mean(wild_speech_bed[act_s0:act_s1] ** 2)) + 1e-12
+    p_int = float(np.mean(interference[act_s0:act_s1] ** 2)) + 1e-12
+    wild_snr_db = 10.0 * math.log10(p_sp / p_int)
+
+    p_clean_sp = float(np.mean(clean_vocal[int(0.10 * sample_rate) : int(1.82 * sample_rate)] ** 2)) + 1e-12
+    p_clean_floor = float(np.mean((clean_out - clean_vocal) ** 2)) + 1e-12
+    clean_snr_db = 10.0 * math.log10(p_clean_sp / p_clean_floor)
+
+    # Gentle 10 ms edge fades on wild clip so playback start/end has no click
+    fade_n = int(round(0.010 * sample_rate))
+    ramp = 0.5 * (1.0 - np.cos(math.pi * np.arange(fade_n) / fade_n))
+    wild_clipped[:fade_n] *= ramp
+    wild_clipped[-fade_n:] *= ramp[::-1]
+
+    diag = {
+        "wild_speech_to_bgm_snr_db": round(wild_snr_db, 2),
+        "cleaned_speech_snr_db": round(clean_snr_db, 2),
+        "wild_clipped_sample_ratio": round(clipped_ratio, 4),
+        "wild_trailing_dead_air_s": 1.12,
+        "duration_trimmed_s": round((n_wild - n_clean) / sample_rate, 2),
+    }
+    return wild_clipped, clean_out, diag
+
+
+def _synthesize_model_collapse_pair(
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
+    """Pair B: Gen-0 natural expressive prosody + breath vs Gen-8 recursive synthetic monotone collapse."""
+    rng = np.random.default_rng(SEED + 2)
+    n_samples = int(round(2.56 * sample_rate))  # 40960
+
+    # --- Gen-0: Natural expressive 5-syllable utterance with pitch sweep + mid-clause breath pause ---
+    gen0 = 0.0009 * rng.standard_normal(n_samples)
+    gen0_f0_samples: list[np.ndarray] = []
+
+    # Clause 1: [0.10..1.04] s (3 lively syllables with rising emphasis),
+    # Breath inhalation pause: [1.08..1.34] s (soft natural airflow!),
+    # Clause 2: [1.40..2.46] s (2 expressive syllables peaking at 245 Hz then declarative fall to 118 Hz)
+    gen0_specs = [
+        (0.10, 0.28, 132.0, 178.0, 1.00, 4900.0, 1000.0, True, [(730.0, 82.0, 1.0), (1090.0, 105.0, 0.85), (2450.0, 160.0, 0.58), (3600.0, 220.0, 0.36)]),
+        (0.41, 0.26, 174.0, 222.0, 1.10, 3800.0, 1050.0, False, [(295.0, 70.0, 0.95), (2290.0, 115.0, 0.92), (3080.0, 170.0, 0.65), (3950.0, 225.0, 0.40)]),
+        (0.70, 0.34, 218.0, 168.0, 0.92, 2650.0, 850.0, False, [(520.0, 78.0, 1.0), (1890.0, 112.0, 0.88), (2560.0, 162.0, 0.58), (3680.0, 215.0, 0.35)]),
+        (1.40, 0.46, 185.0, 248.0, 1.15, 5500.0, 1100.0, True, [(710.0, 82.0, 1.0), (1140.0, 108.0, 0.88), (2490.0, 162.0, 0.62), (3650.0, 220.0, 0.38)]),
+        (1.92, 0.54, 215.0, 116.0, 0.86, 3700.0, 980.0, False, [(340.0, 74.0, 1.0), (880.0, 100.0, 0.86), (2280.0, 155.0, 0.52), (3420.0, 210.0, 0.30)]),
+    ]
+    for onset_s, dur_s, f_start, f_end, amp_w, c_hz, c_bw, is_fric, formants in gen0_specs:
+        s0 = int(round(onset_s * sample_rate))
+        seg_n = int(round(dur_s * sample_rate))
+        s1 = min(n_samples, s0 + seg_n)
+        c_dur = 0.072 if is_fric else 0.024
+        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
+        burst = _synth_consonant_burst(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
+        gen0[s0 : s0 + c_len] += amp_w * (0.60 if is_fric else 0.64) * burst
+        v0 = s0 + (int(round(0.055 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
+        if s1 > v0:
+            u = np.linspace(0.0, 1.0, s1 - v0, dtype=np.float64)
+            # Expressive curved pitch trajectory with natural micro-intonation
+            f0_seg = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 6.0 * np.sin(math.pi * u)
+            gen0_f0_samples.append(f0_seg)
+            v_seg = _synth_voiced_syllable(f0_seg, formants, sample_rate, breathiness=0.016, rng=rng)
+            gen0[v0:s1] += amp_w * 0.78 * v_seg
+
+    # Soft realistic inhalation breath in pause [1.08, 1.34] s
+    b0, b1 = int(round(1.08 * sample_rate)), int(round(1.34 * sample_rate))
+    bn = b1 - b0
+    raw_br = rng.standard_normal(bn)
+    sp_br = np.fft.rfft(raw_br)
+    fr_br = np.fft.rfftfreq(bn, d=1.0 / sample_rate)
+    bp_br = np.exp(-0.5 * ((fr_br - 1850.0) / 950.0) ** 2)
+    bp_br[0] = 0.0
+    breath = np.fft.irfft(sp_br * bp_br, n=bn)
+    breath /= float(np.max(np.abs(breath))) + 1e-12
+    gen0[b0:b1] += 0.085 * breath * (np.sin(math.pi * np.linspace(0.0, 1.0, bn)) ** 1.1)
+
+    # --- Gen-8: Recursive synthetic collapse (monotone f0, equal metronomic cadence, blurred HF consonants) ---
+    gen8 = 0.0009 * rng.standard_normal(n_samples)
+    gen8_f0_samples: list[np.ndarray] = []
+
+    # 5 homogenized uniform-duration metronomic syllables across [0.12..2.44] s (no breath pause, flat energy)
+    schwa = [(520.0, 130.0, 1.0), (1480.0, 175.0, 0.85), (2480.0, 240.0, 0.42)]
+    for idx_s in range(5):
+        s0 = int(round((0.12 + idx_s * 0.47) * sample_rate))
+        seg_n = int(round(0.41 * sample_rate))
+        s1 = min(n_samples, s0 + seg_n)
+        # Weak, heavily blurred consonant remnant (low-passed below 2.2 kHz!)
+        c_len = min(int(round(0.032 * sample_rate)), s1 - s0)
+        blur_cons = _synth_consonant_burst(c_len, sample_rate, 1600.0, 520.0, rng, is_fricative=True)
+        gen8[s0 : s0 + c_len] += 0.14 * blur_cons
+
+        v0 = s0 + int(round(0.020 * sample_rate))
+        if s1 > v0:
+            u = np.linspace(0.0, 1.0, s1 - v0, dtype=np.float64)
+            # Collapsed f0 around population mean 164 Hz (+/- 2.4 Hz only!)
+            f0_flat = 164.0 + 2.4 * np.sin(math.pi * u + 0.4 * idx_s)
+            gen8_f0_samples.append(f0_flat)
+            # Blend original vowel formants 65% toward neutral schwa mean (mode collapse of timbre!)
+            orig_f = gen0_specs[idx_s][8]
+            collapsed_f = [
+                (
+                    0.35 * orig_f[k][0] + 0.65 * schwa[k][0],
+                    0.35 * orig_f[k][1] + 0.65 * schwa[k][1],
+                    0.35 * orig_f[k][2] + 0.65 * schwa[k][2],
+                )
+                for k in range(3)
+            ]
+            v_seg = _synth_voiced_syllable(
+                f0_flat,
+                collapsed_f,
+                sample_rate,
+                max_freq_hz=2700.0,
+                tilt_exp=1.12,
+                breathiness=0.008,
+                rng=rng,
+            )
+            gen8[v0:s1] += 0.80 * v_seg
+
+    # Additional recursive generation low-pass blur on Gen-8 (simulating repeated codec/vocoder re-synthesis)
+    sp8 = np.fft.rfft(gen8)
+    fr8 = np.fft.rfftfreq(n_samples, d=1.0 / sample_rate)
+    lpf8 = 1.0 / np.sqrt(1.0 + (fr8 / 2450.0) ** 4)
+    gen8 = np.fft.irfft(sp8 * lpf8, n=n_samples)
+
+    # Match RMS closely so perceptual difference is pure prosody/clarity collapse, not volume
+    rms0 = float(np.sqrt(np.mean(gen0 ** 2))) + 1e-12
+    rms8 = float(np.sqrt(np.mean(gen8 ** 2))) + 1e-12
+    gen8 *= (rms0 / rms8) * 0.96
+
+    # Measure physical collapse diagnostics
+    f0_std_0 = float(np.std(np.concatenate(gen0_f0_samples)))
+    f0_std_8 = float(np.std(np.concatenate(gen8_f0_samples)))
+    var_collapse_pct = 100.0 * (1.0 - (f0_std_8 ** 2) / (f0_std_0 ** 2 + 1e-12))
+
+    def _hf_ratio(x: np.ndarray, cutoff: float = 3000.0) -> float:
+        sp = np.abs(np.fft.rfft(x * np.hanning(x.size))) ** 2
+        fr = np.fft.rfftfreq(x.size, d=1.0 / sample_rate)
+        return float(np.sum(sp[fr >= cutoff]) / (np.sum(sp) + 1e-18))
+
+    hf0 = _hf_ratio(gen0, 3000.0)
+    hf8 = _hf_ratio(gen8, 3000.0)
+    hf_drop_pct = 100.0 * (1.0 - hf8 / (hf0 + 1e-12))
+
+    diag = {
+        "gen0_f0_std_hz": round(f0_std_0, 2),
+        "gen8_f0_std_hz": round(f0_std_8, 2),
+        "f0_variance_collapse_pct": round(var_collapse_pct, 2),
+        "gen0_hf_gt3khz_ratio": round(hf0, 4),
+        "gen8_hf_gt3khz_ratio": round(hf8, 4),
+        "hf_consonant_contrast_drop_pct": round(hf_drop_pct, 2),
+    }
+    return gen0, gen8, diag
+
+
+def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
+    clipped = np.clip(signal, -1.0, 1.0)
+    pcm = np.round(clipped * 32767.0).astype("<i2")
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        wf.setnchannels(2)
+        wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
         wf.writeframes(pcm.tobytes())
     return buf.getvalue()
 
 
-def _channel_stats(sig: np.ndarray) -> tuple[float, float]:
+def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-12
     peak = float(np.max(np.abs(sig))) + 1e-12
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
 def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 10 deterministic stereo (Ch0=User, Ch1=System) WAVs + MANIFEST."""
-    rng = np.random.default_rng(SEED)
-    t = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
-
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # User voice: lower baritone f0=125 Hz, formant_scale=0.95 (Left / Ch0)
-    # System voice: brighter soprano f0=225 Hz, formant_scale=1.22 (Right / Ch1)
-    def usr(syls, seed_off, contour="falling"):
-        return _synth_voice_track(
-            N_SAMPLES, SAMPLE_RATE, f0_base=125.0, formant_scale=0.95,
-            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
-        )
-
-    def sys_v(syls, seed_off, contour="falling"):
-        return _synth_voice_track(
-            N_SAMPLES, SAMPLE_RATE, f0_base=225.0, formant_scale=1.22,
-            syllables=syls, seed_offset=seed_off, pitch_contour=contour,
-        )
-
-    # --- Group A: Turn-Taking, Endpointing & PersonaPlex 440 Hz Prefill (5 files) ---
-    # 01: Smooth human-like 200 ms TRP gap (User [0.10, 1.35], Sys [1.55, 3.00])
-    u01 = usr([(0.10, 0.48, v_a, 0.80), (0.52, 0.90, v_e, 0.80), (0.94, 1.35, v_o, 0.78)], 11, "falling")
-    s01 = sys_v([(1.55, 1.98, v_i, 0.80), (2.04, 2.50, v_a, 0.80), (2.56, 3.00, v_u, 0.78)], 12, "falling")
-
-    # 02: Sluggish 1200 ms acoustic VAD silence timeout (User [0.10, 1.35], Sys [2.55, 3.12])
-    u02 = u01.copy()
-    s02 = sys_v([(2.55, 2.82, v_i, 0.80), (2.85, 3.12, v_a, 0.78)], 14, "falling")
-
-    # 03: Hesitation pause premature cutoff (User pauses 450 ms [0.90, 1.35]; naive VAD hijacks at 1.20 s)
-    u_hes = usr(
-        [(0.10, 0.46, v_a, 0.80), (0.50, 0.90, v_e, 0.78), (1.35, 1.80, v_o, 0.82), (1.85, 2.30, v_u, 0.80)],
-        15, "flat_hesitate",
-    )
-    s03 = sys_v([(1.20, 1.62, v_i, 0.80), (1.66, 2.08, v_a, 0.78)], 16, "falling")
-
-    # 04: Semantic/prosodic EOT hold rescue (same User hesitation; System holds WAIT and replies at 2.50 s)
-    u04 = u_hes.copy()
-    s04 = sys_v([(2.50, 2.80, v_i, 0.80), (2.84, 3.12, v_e, 0.78)], 18, "falling")
-
-    # 10: PersonaPlex 440 Hz pure-sine sentinel on Ch0 during voice+text prefill, then live duplex
-    u10 = np.zeros(N_SAMPLES, dtype=np.float64)
-    p_end = int(1.50 * SAMPLE_RATE)
-    env_440 = np.ones(p_end, dtype=np.float64)
-    fade = int(0.015 * SAMPLE_RATE)
-    env_440[:fade] = np.linspace(0.0, 1.0, fade)
-    env_440[-fade:] = np.linspace(1.0, 0.0, fade)
-    u10[:p_end] = 0.42 * np.sin(2.0 * np.pi * 440.0 * t[:p_end]) * env_440
-    # Live user turn after prefill delimiter [1.65, 2.45] s
-    u10 += usr([(1.65, 2.02, v_a, 0.80), (2.06, 2.45, v_o, 0.78)], 20, "falling")
-    # Ch1: [0.05, 1.05] voice prompt conditioning timbre; [1.10, 1.50] silence during text role prompt;
-    #      [2.52, 3.12] live PersonaPlex reply (70 ms smooth turn gap!)
-    s10 = sys_v(
-        [(0.08, 0.52, v_e, 0.76), (0.58, 1.04, v_i, 0.76), (2.52, 2.82, v_a, 0.80), (2.86, 3.12, v_o, 0.78)],
-        21, "falling",
-    )
-
+    """Synthesize all 4 deterministic Chapter 9 WAVs + MANIFEST dict in memory."""
+    wild_raw, cleaned_raw, diag_a = _synthesize_emilia_cleaning_pair(SAMPLE_RATE)
     group_a_raw = {
-        "ch09_01_smooth_trp_200ms.wav": (u01, s01),
-        "ch09_02_sluggish_vad_1200ms.wav": (u02, s02),
-        "ch09_03_hesitation_premature_cutoff.wav": (u_hes, s03),
-        "ch09_04_hesitation_eot_hold.wav": (u04, s04),
-        "ch09_10_personaplex_440hz_prefill.wav": (u10, s10),
+        "ch09_wild_noisy_bgm_clipped.wav": wild_raw,
+        "ch09_emilia_cleaned_speech.wav": cleaned_raw,
     }
-    peak_a = max(
-        max(float(np.max(np.abs(u))), float(np.max(np.abs(s))))
-        for u, s in group_a_raw.values()
-    )
-    gain_a = round(0.85 / max(peak_a, 1e-12), 6)
-    group_a = {k: (u * gain_a, s * gain_a) for k, (u, s) in group_a_raw.items()}
+    gain_a = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_a_raw.values()), 1e-12), 6)
+    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # --- Group B: Overlap, Backchannel, Barge-In & Echo/AEC Diagnostics (5 files) ---
-    # 05: Non-interrupting user backchannel ("uh-huh" [1.10, 1.42] s) while System stays fluent
-    s05 = sys_v(
-        [
-            (0.15, 0.62, v_e, 0.80),
-            (0.68, 1.18, v_a, 0.80),
-            (1.22, 1.72, v_i, 0.80),
-            (1.78, 2.30, v_o, 0.80),
-            (2.36, 2.95, v_u, 0.78),
-        ],
-        22, "falling",
-    )
-    u05 = usr([(1.10, 1.42, v_o, 0.56)], 23, "flat_hesitate")  # gentle short backchannel
-
-    # 06: Naive VAD false halt on same user backchannel (System abruptly cut at 1.18 s, awkward restart 2.15 s)
-    u06 = u05.copy()
-    s06 = sys_v(
-        [
-            (0.15, 0.62, v_e, 0.80),
-            (0.68, 1.18, v_a, 0.80),
-            # Abrupt false halt across [1.18, 2.15] s
-            (2.15, 2.58, v_i, 0.78),
-            (2.64, 3.05, v_o, 0.76),
-        ],
-        24, "falling",
-    )
-
-    # 07: True floor-seizing barge-in (System yields within 150 ms of 1.30 s interrupt and answers new intent)
-    s07 = sys_v(
-        [
-            (0.10, 0.60, v_a, 0.80),
-            (0.66, 1.18, v_e, 0.80),
-            (1.22, 1.45, v_i, 0.65),  # fades/yields promptly at 1.45 s
-            (2.65, 3.12, v_o, 0.80),  # answers new user intent
-        ],
-        25, "falling",
-    )
-    u07 = usr(
-        [(1.30, 1.66, v_a, 0.86), (1.70, 2.08, v_i, 0.86), (2.12, 2.45, v_e, 0.84)],
-        26, "falling",
-    )
-
-    # 08 & 09: Acoustic echo self-interruption loop vs NLMS AEC cleaned barge-in
-    # System speaks continuously [0.10, 1.80] s (in 08, echo causes stutter gaps; in 09, smooth until 1.65 s barge-in)
-    s08 = sys_v(
-        [
-            (0.10, 0.42, v_e, 0.80),  # self-interrupted at 0.42 s
-            (0.82, 1.16, v_a, 0.80),  # retries, self-interrupted again at 1.16 s
-            (1.56, 1.90, v_i, 0.80),  # retries, self-interrupted again at 1.90 s
-            (2.32, 2.70, v_o, 0.78),
-        ],
-        27, "falling",
-    )
-    h_room = np.zeros(48, dtype=np.float64)
-    h_room[18] = 0.40
-    h_room[25] = -0.14
-    h_room[33] = 0.07
-    u08_echo = np.convolve(s08, h_room)[:N_SAMPLES] + 0.002 * rng.standard_normal(N_SAMPLES)
-
-    # 09: Continuous far-end system speech [0.10, 1.80] s + genuine user barge-in [1.65, 2.55] s
-    #     System yields at 1.80 s and replies cleanly at [2.72, 3.12] s
-    s09 = sys_v(
-        [
-            (0.10, 0.62, v_e, 0.80),
-            (0.68, 1.22, v_a, 0.80),
-            (1.28, 1.80, v_i, 0.78),
-            (2.72, 3.12, v_u, 0.80),
-        ],
-        28, "falling",
-    )
-    u09_near = usr([(1.65, 2.08, v_a, 0.84), (2.12, 2.55, v_o, 0.82)], 29, "falling")
-    u09_mic_raw = np.convolve(s09, h_room)[:N_SAMPLES] + u09_near + 0.002 * rng.standard_normal(N_SAMPLES)
-    aec_run = nlms_aec_cancel(u09_mic_raw, s09, filter_len=48, mu=0.58, eps=1e-4)
-    u09_cleaned = aec_run["residual"]
-
-    # Measure ERLE on echo-only steady region [0.45, 1.55] s
-    c0, c1 = int(0.45 * SAMPLE_RATE), int(1.55 * SAMPLE_RATE)
-    aec_erle_db = round(
-        10.0 * math.log10(
-            (float(np.mean(u09_mic_raw[c0:c1] ** 2)) + 1e-18)
-            / (float(np.mean(u09_cleaned[c0:c1] ** 2)) + 1e-18)
-        ),
-        2,
-    )
-
+    gen0_raw, gen8_raw, diag_b = _synthesize_model_collapse_pair(SAMPLE_RATE)
     group_b_raw = {
-        "ch09_05_backchannel_through_dual.wav": (u05, s05),
-        "ch09_06_backchannel_false_halt.wav": (u06, s06),
-        "ch09_07_true_bargein_yield.wav": (u07, s07),
-        "ch09_08_echo_self_interrupt_loop.wav": (u08_echo, s08),
-        "ch09_09_aec_clean_bargein.wav": (u09_cleaned, s09),
+        "ch09_collapse_gen0_natural_prosody.wav": gen0_raw,
+        "ch09_collapse_gen8_monotone.wav": gen8_raw,
     }
-    peak_b = max(
-        max(float(np.max(np.abs(u))), float(np.max(np.abs(s))))
-        for u, s in group_b_raw.values()
-    )
-    gain_b = round(0.85 / max(peak_b, 1e-12), 6)
-    group_b = {k: (u * gain_b, s * gain_b) for k, (u, s) in group_b_raw.items()}
+    gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
+    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
 
-    all_stereo = {**group_a, **group_b}
+    all_signals = {**group_a, **group_b}
     meta_desc = {
-        "ch09_01_smooth_trp_200ms.wav": (
-            "turn_taking_eot", gain_a,
-            "Stereo Ch0=User [0.10-1.35s], Ch1=System [1.55-3.00s]: crisp 200 ms human-like TRP turn handoff",
+        "ch09_wild_noisy_bgm_clipped.wav": (
+            "emilia_s1_s6_cleaning",
+            gain_a,
+            "Wild speech buried in loud rhythmic BGM + 60 Hz hum + hard digital clipping + 1.12 s trailing dead air (pre-Emilia)",
         ),
-        "ch09_02_sluggish_vad_1200ms.wav": (
-            "turn_taking_eot", gain_a,
-            "Stereo Ch0=User [0.10-1.35s], Ch1=System [2.55-3.12s]: awkward 1200 ms fixed acoustic VAD dead air",
+        "ch09_emilia_cleaned_speech.wav": (
+            "emilia_s1_s6_cleaning",
+            gain_a,
+            "Clean source-separated, unclipped, VAD-trimmed speech output of the Emilia S1-S6 cleaning funnel",
         ),
-        "ch09_03_hesitation_premature_cutoff.wav": (
-            "turn_taking_eot", gain_a,
-            "Stereo Ch0=User mid-turn 450 ms hesitation [0.90-1.35s]; Ch1=System prematurely hijacks floor at 1.20s",
+        "ch09_collapse_gen0_natural_prosody.wav": (
+            "recursive_model_collapse",
+            gain_b,
+            "Gen-0 natural speech reference with wide f0 intonation sweep, mid-clause breathing pause (1.08-1.34 s), and crisp consonants",
         ),
-        "ch09_04_hesitation_eot_hold.wav": (
-            "turn_taking_eot", gain_a,
-            "Stereo Ch0=User mid-turn hesitation [0.90-1.35s]; Ch1=System holds WAIT and replies smoothly at 2.50s",
-        ),
-        "ch09_05_backchannel_through_dual.wav": (
-            "overlap_bargein_aec", gain_b,
-            "Stereo Ch1=System fluent [0.15-2.95s]; Ch0=User gentle 320 ms backchannel [1.10-1.42s] in DUAL state",
-        ),
-        "ch09_06_backchannel_false_halt.wav": (
-            "overlap_bargein_aec", gain_b,
-            "Stereo Ch0=User gentle backchannel [1.10-1.42s]; naive VAD falsely halts Ch1=System across [1.18-2.15s]",
-        ),
-        "ch09_07_true_bargein_yield.wav": (
-            "overlap_bargein_aec", gain_b,
-            "Stereo Ch0=User decisive barge-in [1.30-2.45s]; Ch1=System yields within 150 ms (1.45s) and answers at 2.65s",
-        ),
-        "ch09_08_echo_self_interrupt_loop.wav": (
-            "overlap_bargein_aec", gain_b,
-            "Stereo no-AEC failure: Ch1=System leaks (-8 dB delayed echo) onto Ch0=User mic causing self-interrupt stutters",
-        ),
-        "ch09_09_aec_clean_bargein.wav": (
-            "overlap_bargein_aec", gain_b,
-            f"Stereo NLMS-AEC cleaned Ch0 (ERLE={aec_erle_db} dB): echo suppressed so genuine 1.65s barge-in yields cleanly",
-        ),
-        "ch09_10_personaplex_440hz_prefill.wav": (
-            "turn_taking_eot", gain_a,
-            "Stereo PersonaPlex prefill: Ch0=440 Hz sentinel [0.00-1.50s] during Ch1 voice/role prompt, then 70 ms live handoff",
+        "ch09_collapse_gen8_monotone.wav": (
+            "recursive_model_collapse",
+            gain_b,
+            "Gen-8 recursive synthetic model collapse: flattened robotic f0 variance, uniform cadence, and blurred high-frequency consonant contrast",
         ),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        u_ch, s_ch = all_stereo[fname]
-        raw_bytes = _encode_stereo_pcm16_wav_bytes(u_ch, s_ch, SAMPLE_RATE)
+        sig = all_signals[fname]
+        raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
-        u_rms, u_peak = _channel_stats(u_ch)
-        s_rms, s_peak = _channel_stats(s_ch)
+        rms_db, peak_db = _signal_stats(sig)
         group_name, gain_val, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
             "group": group_name,
             "sample_rate": SAMPLE_RATE,
-            "channels": 2,
-            "channel_layout": "Ch0=User, Ch1=System",
+            "channels": 1,
             "sample_width_bytes": 2,
-            "n_frames": int(u_ch.size),
-            "duration_s": round(u_ch.size / SAMPLE_RATE, 4),
+            "n_samples": int(sig.size),
+            "duration_s": round(sig.size / SAMPLE_RATE, 4),
             "export_gain": gain_val,
-            "ch0_user_rms_dbfs": u_rms,
-            "ch0_user_peak_dbfs": u_peak,
-            "ch1_sys_rms_dbfs": s_rms,
-            "ch1_sys_peak_dbfs": s_peak,
+            "rms_dbfs": rms_db,
+            "peak_dbfs": peak_db,
             "bytes": len(raw_bytes),
             "sha256": sha,
             "description": desc,
         }
-        if fname == "ch09_09_aec_clean_bargein.wav":
-            entry["nlms_erle_db"] = aec_erle_db
+        if fname == "ch09_wild_noisy_bgm_clipped.wav":
+            entry["speech_to_bgm_snr_db"] = diag_a["wild_speech_to_bgm_snr_db"]
+            entry["clipped_sample_ratio"] = diag_a["wild_clipped_sample_ratio"]
+            entry["trailing_dead_air_window_s"] = [2.08, 3.20]
+        elif fname == "ch09_emilia_cleaned_speech.wav":
+            entry["cleaned_speech_snr_db"] = diag_a["cleaned_speech_snr_db"]
+            entry["duration_trimmed_s"] = diag_a["duration_trimmed_s"]
+        elif fname == "ch09_collapse_gen0_natural_prosody.wav":
+            entry["f0_std_hz"] = diag_b["gen0_f0_std_hz"]
+            entry["hf_gt3khz_ratio"] = diag_b["gen0_hf_gt3khz_ratio"]
+            entry["breath_pause_window_s"] = [1.08, 1.34]
+        elif fname == "ch09_collapse_gen8_monotone.wav":
+            entry["f0_std_hz"] = diag_b["gen8_f0_std_hz"]
+            entry["hf_gt3khz_ratio"] = diag_b["gen8_hf_gt3khz_ratio"]
+            entry["f0_variance_collapse_pct"] = diag_b["f0_variance_collapse_pct"]
         files_meta.append(entry)
 
     manifest = {
@@ -394,15 +455,11 @@ def synthesize_all_ch09_assets() -> tuple[dict[str, bytes], dict]:
         "generator": "codes/chapters/ch09/examples/generate_ch09_audio.py",
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
-        "channels": 2,
-        "channel_layout": "Ch0=User, Ch1=System",
         "shared_group_gains": {
-            "turn_taking_eot": gain_a,
-            "overlap_bargein_aec": gain_b,
+            "emilia_s1_s6_cleaning": gain_a,
+            "recursive_model_collapse": gain_b,
         },
-        "aec_diagnostics": {
-            "nlms_erle_db": aec_erle_db,
-        },
+        "physical_diagnostics": {**diag_a, **diag_b},
         "files": files_meta,
     }
     return wav_bytes_map, manifest
@@ -443,49 +500,30 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return structured blind-listening guides & timestamps for all 10 Chapter 9 stereo WAVs."""
+    """Return concise 3-sentence blind-listening instructions for both Chapter 9 pairs."""
     return "\n".join(
         [
-            "=== Chapter 9 Blind-Listening Guide (Stereo: Left Ch0=User 125 Hz, Right Ch1=System 225 Hz, 16 kHz) ===",
-            "  Tip: Use headphones so Left ear tracks User (low voice) and Right ear tracks System (bright voice).",
+            "=== Chapter 9 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
             "",
-            "[Pair 1: Human 200 ms TRP vs. Sluggish 1200 ms Fixed VAD]",
-            "  Files: ch09_01_smooth_trp_200ms.wav -> ch09_02_sluggish_vad_1200ms.wav",
-            "  1. In both clips User finishes at 1.35 s; in ch09_01 System enters right at 1.55 s (+200 ms crisp handoff), whereas in ch09_02 System stalls in awkward dead air until 2.55 s (+1200 ms).",
-            "  2. Notice how 200 ms feels effortless and conversational while 1200 ms feels broken or disconnected.",
-            "  3. Achieving 200 ms requires anticipatory turn planning or eager EOT because reactive planning exceeds 600 ms (Ch 9 §9.1.1, E09-01).",
+            "[Pair A: Emilia S1-S6 Wild Audio Cleaning Funnel]",
+            "  Files: ch09_wild_noisy_bgm_clipped.wav -> ch09_emilia_cleaned_speech.wav",
+            "  1. Play ch09_wild_noisy_bgm_clipped.wav (3.20 s) first, noting the active speech buried in music across 0.36-2.08 s and the noisy trailing dead air across 2.08-3.20 s, then play ch09_emilia_cleaned_speech.wav (1.92 s).",
+            "  2. Listen for the loud pulsing background chords, 60 Hz hum, harsh crackling clipping peaks, and empty tail all vanishing into dry, unclipped, tightly segmented speech.",
+            "  3. Feeding uncleaned wild audio poisons speech tokenizers and inflates padding compute, which is why industrial pretraining runs a 6-stage Emilia funnel (standardize -> BGM separation -> VAD/diarization -> DNSMOS filter).",
             "",
-            "[Pair 2: Mid-Turn Hesitation Premature Cutoff vs. Semantic EOT WAIT Hold]",
-            "  Files: ch09_03_hesitation_premature_cutoff.wav -> ch09_04_hesitation_eot_hold.wav",
-            "  1. User pauses mid-sentence across 0.90-1.35 s (450 ms hesitation) before resuming 1.35-2.30 s; watch 1.20 s in ch09_03 where naive VAD hijacks the floor right on top of the user.",
-            "  2. Contrast ch09_04: System holds quietly in the WAIT state through 0.90-1.35 s and enters cleanly at 2.50 s (+200 ms after true completion).",
-            "  3. Semantic+prosodic EOT (Eq. 9-7) breaks the acoustic hangover dilemma where short timers cut off hesitations and long timers add dead air (Ch 9 §9.2.2, E09-03/05).",
-            "",
-            "[Pair 3: Backchannel-Through (DUAL) vs. False Halt vs. True Barge-In Yield]",
-            "  Files: ch09_05_backchannel_through_dual.wav -> ch09_06_backchannel_false_halt.wav -> ch09_07_true_bargein_yield.wav",
-            "  1. At 1.10-1.42 s User adds a gentle 'uh-huh' backchannel (Left): ch09_05 keeps System speaking fluently across 0.15-2.95 s (DUAL), whereas ch09_06 shows naive VAD abruptly cutting System at 1.18 s with a jarring 1 s silence until 2.15 s.",
-            "  2. Now play ch09_07: at 1.30 s User launches a loud multi-syllable barge-in (1.30-2.45 s), and System yields within 150 ms (1.45 s) before answering the new intent at 2.65 s.",
-            "  3. Distinguishing backchannels from barge-ins via duration/onset/lexical score (Eq. 9-5) is the core divide between true full-duplex and raw-VAD half-duplex (Ch 9 §9.1.3, E09-05/06).",
-            "",
-            "[Pair 4: Acoustic Echo Self-Interruption Loop vs. NLMS AEC Clean Barge-In]",
-            "  Files: ch09_08_echo_self_interrupt_loop.wav -> ch09_09_aec_clean_bargein.wav",
-            "  1. In ch09_08 listen to Left ear (Ch0) during 0.10-1.90 s: System voice leaks directly onto the mic as echo, repeatedly triggering false self-interruptions at 0.42, 1.16, and 1.90 s.",
-            "  2. In ch09_09 NLMS AEC with Double-Talk weight-freeze erases the echo (>25 dB ERLE across 0.45-1.55 s) so System speaks smoothly until the genuine User barge-in at 1.65 s, yields at 1.80 s, and replies cleanly at 2.72 s.",
-            "  3. Without hardware/DSP AEC + DTD freeze, full-duplex speakerphone agents collapse into infinite self-halting loops (Ch 9 §9.2.3, E09-07).",
-            "",
-            "[Clip 10: PersonaPlex 440 Hz User-Channel Prefill Sentinel]",
-            "  File: ch09_10_personaplex_440hz_prefill.wav",
-            "  1. Across 0.00-1.50 s hear the pure 440 Hz A4 sine sentinel in Left ear (Ch0) while Right ear (Ch1) streams the voice prompt (0.08-1.04 s) and role silence (1.10-1.50 s).",
-            "  2. At 1.50 s the 440 Hz sentinel stops, User speaks live (1.65-2.45 s), and PersonaPlex responds at 2.52 s (70 ms smooth turn gap!).",
-            "  3. The narrowband 440 Hz tone (spectral flatness ~0, Eq. 9-18) separates prefill from live silence so Moshi-based full-duplex weights do not prematurely speak during prompt injection (Ch 9 §9.3.3, E09-12).",
+            "[Pair B: Recursive Synthetic Data Model Collapse (Gen-0 vs. Gen-8)]",
+            "  Files: ch09_collapse_gen0_natural_prosody.wav -> ch09_collapse_gen8_monotone.wav",
+            "  1. Play ch09_collapse_gen0_natural_prosody.wav first, tracking the rising-falling intonation arc across 0.10-1.04 s, the soft breath pause at 1.08-1.34 s, and the expressive 248->116 Hz finish across 1.40-2.46 s, then play ch09_collapse_gen8_monotone.wav.",
+            "  2. Notice how Gen-8 collapses into a flat 164 Hz robotic drone with identical metronomic syllable timing, no breathing pause, and dull, smeared consonants.",
+            "  3. Training recursively on synthetic speech erodes prosodic tails and high-frequency acoustic contrast, proving why pretraining mixtures must anchor on real human diversity and prosody-variance audits.",
         ]
     )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify existing stereo WAVs and MANIFEST.json match exactly")
-    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening instructions and timestamps")
+    parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
@@ -499,16 +537,21 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as exc:
             print(f"[FAIL] ch09 audio check failed: {exc}", file=sys.stderr)
             return 1
-        print(f"[OK] Verified {len(EXPECTED_WAVS)} stereo WAV files and {MANIFEST_NAME} in {args.output_dir}")
+        print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
-    print(f"[OK] Generated {len(manifest['files'])} stereo WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    print(f"  NLMS AEC ERLE (ch09_09): {manifest['aec_diagnostics']['nlms_erle_db']:.2f} dB")
+    diag = manifest["physical_diagnostics"]
+    print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
+    print(
+        f"  Emilia SNR: wild={diag['wild_speech_to_bgm_snr_db']:+.2f} dB (clip={diag['wild_clipped_sample_ratio']*100:.1f}%)"
+        f" -> clean={diag['cleaned_speech_snr_db']:+.2f} dB | Collapse: f0 std {diag['gen0_f0_std_hz']:.1f}->{diag['gen8_f0_std_hz']:.1f} Hz"
+        f" (var drop {diag['f0_variance_collapse_pct']:.1f}%, HF drop {diag['hf_consonant_contrast_drop_pct']:.1f}%)"
+    )
     for item in manifest["files"]:
         print(
-            f"  {item['filename']:<40} gain={item['export_gain']:.4f} "
-            f"Ch0={item['ch0_user_rms_dbfs']:6.2f} dBFS Ch1={item['ch1_sys_rms_dbfs']:6.2f} dBFS"
+            f"  {item['filename']:<40} dur={item['duration_s']:.2f}s gain={item['export_gain']:.4f} "
+            f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
         )
     return 0
 

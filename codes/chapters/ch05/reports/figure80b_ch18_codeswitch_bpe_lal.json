@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "figure": "fig80b_ch18_codeswitch_bpe_lal.png",
+  "chapter": "ch05",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "audio_to_text_ratio_12p5hz": {
+      "english_mono": 3.3333,
+      "zh_en_codeswitch": 2.1368,
+      "low_resource_yoruba": 1.0965
+    },
+    "yoruba_bpe_fertility_vs_en": 3.04,
+    "lal_margin_before": -1.2,
+    "lal_margin_after": 1.595,
+    "lal_margin_gain": 2.795
+  }
+}

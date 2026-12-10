@@ -29,8 +29,8 @@
 | 资产类别 | 权威路径与产物 | 作用 | 修改与核验规则 |
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇含 `10a`）、手册（8 篇含 `HB-07`）、实验室、158 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
-| **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含新增 `10a` 音频数据工程与多模态预训练、重聚焦后训练 RL 的第 11 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 36 个逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、339 道稳定编号练习（含独立 `ch10a/core/data_pretraining.py` 与 `E10a-01`–`E10a-08`）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
+| **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含新增 `10a` 音频数据工程与多模态预训练、重聚焦后训练 RL 的第 10 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch18,appendix_a..c}/` | 36 个逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、339 道稳定编号练习（含独立 `ch09/core/data_pretraining.py` 与 `E09-01`–`E09-08`）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json` 与各章 `audio/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 16 段 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、`reports/snapshots/*.json` | 8 + 8 篇源码与实战手册（含 `HB-07`）、247 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 158 + 158 张双语确定性编号 PNG（各 91 张 160 DPI 严格不透明定量图：折线/柱状/散点图采用无抖动 256 色调色板 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/05/17/32/34/35/37/41/42/51/71/84` 保持 24-bit `RGB` 防色带；+ 67 张不透明 256 色 `P` 模式概念图）与 91 份 JSON 报告 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
@@ -79,8 +79,8 @@
 
 ### 2.2 单一事实来源（SSOT）防重复铁律
 
-- **模型、算法与基准唯一归口**：每个旗舰模型与核心模块只在主责章节做完整解剖——`Mimi`/`NeuCodec` 归第 3 章、`Qwen3/3.5-Omni` 归第 4 章、`Audio Flamingo 3`/`Step-Audio-R1` 归第 7 章、`Meta SAM Audio` 归第 8 章、`Moshi`/`PersonaPlex`/`MiniCPM-o 4.5` 归第 9 章、`Gander` 归第 10 章、数据治理与多模态预训练归**第 `10a` 章**、多模态 SFT 与音频 RL 推导唯一归**第 11 章**与附录 C `§21.1`（第 6/7/9 章不得抢先推导 RL 公式）、七大 SOTA 矩阵与 88 语料/88 基准归第 13 章与 `HB-06`、`VibeVoice`/`VoxCPM2`/`DIFFA-2` 归第 15 章、端到端综合实战归 **`HB-07`**；其余章节仅允许 1～3 句对比与反向链接。同时，**第 18 章 `§18.1`**（声调 $f_0$ 与语码转换）与**第 5 章 `§5.3`**并列为 Track B 核心扩展。
-- **零先用后定义（Zero-PUBD）**：第 3/5/8/9 章在首次提及评测指标时须配 5 行“最小操作指标盒”并指向第 13 章；不得把关卡 3 数学漏入第 0 章。
+- **模型、算法与基准唯一归口**：每个旗舰模型与核心模块只在主责章节做完整解剖——`Mimi`/`NeuCodec` 归第 3 章、`Qwen3/3.5-Omni` 归第 4 章、`Audio Flamingo 3`/`Step-Audio-R1` 归第 7 章、`Meta SAM Audio` 归第 8 章、`Moshi`/`PersonaPlex`/`MiniCPM-o 4.5` 归第 11 章、`Gander` 归第 12 章、数据治理与多模态预训练归**第 `10a` 章**、多模态 SFT 与音频 RL 推导唯一归**第 10 章**与附录 C `§22.1`（第 6/7/9 章不得抢先推导 RL 公式）、七大 SOTA 矩阵与 88 语料/88 基准归第 14 章与 `HB-06`、`VibeVoice`/`VoxCPM2`/`DIFFA-2` 归第 16 章、端到端综合实战归 **`HB-07`**；其余章节仅允许 1～3 句对比与反向链接。同时，**第 19 章 `§19.1`**（声调 $f_0$ 与语码转换）与**第 5 章 `§5.3`**并列为 Track B 核心扩展。
+- **零先用后定义（Zero-PUBD）**：第 3/5/8/9 章在首次提及评测指标时须配 5 行“最小操作指标盒”并指向第 14 章；不得把关卡 3 数学漏入第 0 章。
 - **无占位符发布**：发布版 Markdown、HTML 与 PDF 不得残留未完成占位标记或空白链接。
 
 ## 3. 四条音频评测红线与八要素性能口径
@@ -95,7 +95,7 @@
 ## 4. 深度数学五步法、全局符号（`N1–N9`）与文风宪章
 
 - **五步展开协议**：① 物理/信息论直觉（$\le 120$ 字，零未定义符号）→ ② 1D/2D 极小手算玩具例 → ③ 零跳步 `aligned` 推导与退化极限自检 → ④ 配套图示导读 → ⑤ 一句话可证伪失效边界。
-- **全局符号基准 `N1–N9`**（详见附录 A `19_appendix-symbols-math.md`）：
+- **全局符号基准 `N1–N9`**（详见附录 A `20_appendix-symbols-math.md`）：
   - `N1`：波形采样 $n$（$f_s$），STFT $[k,\ell]$，离散 token 步 $t$（$f_r$），码本层 $q\in\{1,\dots,Q\}$，文本索引 $i$，RNN-T 标签 $u$；
   - `N2`：连续流时间 $\tau\in[0,1]$（两端 $\tau_{\mathrm{src}},\tau_{\mathrm{dst}}$），延迟偏移 $\Delta$；
   - `N3`：向量 $\mathbf{h}_t$、矩阵 $\mathbf{W}$、梅尔谱 $\mathbf{M}_{\mathrm{mel}}$、二值掩码 $\mathbf{m}_{\mathrm{bin}}$、码本 $\mathbf{e}_{q,k}$；

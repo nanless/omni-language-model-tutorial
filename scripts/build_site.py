@@ -1648,6 +1648,37 @@ window.MathJax = {{
     return page
 
 
+
+LEGACY_HTML_REDIRECTS: dict[str, str] = {
+    "09_full-duplex-dialogue.html": "11_full-duplex-dialogue.html",
+    "10_voice-agent-engineering.html": "12_voice-agent-engineering.html",
+    "10a_data-engineering-and-multimodal-pretraining.html": "09_data-engineering-and-multimodal-pretraining.html",
+    "11_sft-preference-and-audio-rl.html": "10_sft-preference-and-audio-rl.html",
+    "12_streaming-serving-edge.html": "13_streaming-serving-edge.html",
+    "13_evaluation-benchmarks-selection.html": "14_evaluation-benchmarks-selection.html",
+    "14_spatial-array-enhancement-bridge.html": "15_spatial-array-enhancement-bridge.html",
+    "15_continuous-and-diffusion-audio-lm.html": "16_continuous-and-diffusion-audio-lm.html",
+    "16_safety-watermarking-privacy.html": "17_safety-watermarking-privacy.html",
+    "17_embodied-av-avatars-gui-agents.html": "18_embodied-av-avatars-gui-agents.html",
+    "18_multilingual-clinical-bioacoustics.html": "19_clinical-neuro-and-scientific-acoustics.html",
+    "19_appendix-symbols-math.html": "20_appendix-symbols-math.html",
+    "20_appendix-guide.html": "21_appendix-guide.html",
+    "21_appendix-advanced-math.html": "22_appendix-advanced-math.html",
+}
+
+
+def render_legacy_redirect_html(target_html: str, *, english: bool = False) -> str:
+    title = "Redirecting..." if english else "页面已迁移，正在跳转……"
+    lang = "en" if english else "zh-CN"
+    msg = f'This chapter has moved to <a href="{escape(target_html)}">{escape(target_html)}</a>.' if english else f'本章节已归位至 <a href="{escape(target_html)}">{escape(target_html)}</a>。'
+    return (
+        f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
+        f'<meta http-equiv="refresh" content="0; url={escape(target_html)}">'
+        f'<link rel="canonical" href="{escape(target_html)}">'
+        f"<title>{title}</title></head><body><p>{msg}</p></body></html>\n"
+    )
+
+
 def build() -> int:
     manifest = load_manifest()
     chapters = authored_chapters(manifest)
@@ -1710,6 +1741,9 @@ def build() -> int:
                 site_title=manifest["short_title_zh"],
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
+
+        for old_html, new_html in LEGACY_HTML_REDIRECTS.items():
+            (tmp_dir / old_html).write_text(render_legacy_redirect_html(new_html, english=False), encoding="utf-8")
 
         backup = None
         if OUT.exists():

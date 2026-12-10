@@ -1,13 +1,12 @@
-"""Generate deterministic Chapter 10 voice-transport & client-audio WAV demos + MANIFEST.json.
+"""Generate 4 deterministic Chapter 10 audio demonstrations + MANIFEST.json (zero GPU).
 
-Demonstrates 6 production Voice Agent signal-degradation & echo traps under a single shared
-explicit export gain (no per-file peak normalization):
-  1. ch10_clean_16k_wideband.wav      - Clean 16 kHz wideband syllabic speech with 4.5-6.8 kHz fricatives
-  2. ch10_loss5_zerofill.wav          - 5% bursty 20 ms Opus packet loss with naive zero-fill
-  3. ch10_loss5_linear_plc.wav        - Exact same 5% packet loss repaired via causal pitch/crossfade PLC
-  4. ch10_bluetooth_hfp_cvsd_8k.wav   - Bluetooth HFP 1.5 narrowband CVSD (8 kHz / 3.4 kHz + slope noise)
-  5. ch10_pstn_g711_mulaw_3k4.wav     - PSTN G.711 narrowband (300-3400 Hz cutoff + 8-bit ITU-T mu-law)
-  6. ch10_aec_echo_bleed.wav          - Unreferenced WebAudio AEC echo bleed (Chromium Bug 687574)
+Group A (wer_reward_hacking_vs_kl_guardrail, shared export gain):
+    - ch10_wer_reward_hacking_robotic.wav   : Ultra-slow stretched syllables, flat 142 Hz robotic pitch, exaggerated pauses (frozen ASR 1-WER hacking, 3.20 s)
+    - ch10_prosody_kl_guarded_natural.wav   : Crisp intelligible speech with natural prosodic arc & natural pacing under Prosody+KL guardrail (2.20 s)
+
+Group B (grpo_high_temp_jitter_vs_gspo_smooth, shared export gain):
+    - ch10_grpo_collapse_high_temp_jitter.wav : Unstable formant/pitch warble & rhythmic stutter from unguarded token-level RL / DiffRO T_g drift (2.56 s)
+    - ch10_gspo_aligned_smooth_speech.wav     : Clean, steady, smooth natural speech under sequence-level GSPO + tuned T_g (2.56 s)
 
 Usage (from repository root):
     .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio
@@ -34,125 +33,285 @@ from codes.chapters.ch00.io_contracts import (
     validate_asset_directory,
     write_json_report,
 )
-from codes.chapters.ch10.core.latency_simulator import (
-    apply_fft_bandpass,
-    fricative_band_energy_ratio,
-    mulaw_encode_decode,
-    simulate_aec_echo_bleed,
-    simulate_packet_loss_plc,
-    sqnr_db,
-)
 
 SAMPLE_RATE = 16000
-DURATION_S = 2.56
-N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960 (128 frames of 20 ms)
-SEED = 202610
+SEED = 202611
 
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
-    "ch10_clean_16k_wideband.wav",
-    "ch10_loss5_zerofill.wav",
-    "ch10_loss5_linear_plc.wav",
-    "ch10_bluetooth_hfp_cvsd_8k.wav",
-    "ch10_pstn_g711_mulaw_3k4.wav",
-    "ch10_aec_echo_bleed.wav",
+    "ch10_wer_reward_hacking_robotic.wav",
+    "ch10_prosody_kl_guarded_natural.wav",
+    "ch10_grpo_collapse_high_temp_jitter.wav",
+    "ch10_gspo_aligned_smooth_speech.wav",
 )
 EXPECTED_MEMBERS = (*EXPECTED_WAVS, MANIFEST_NAME)
 
 
-def _synthesize_wideband_speech_with_fricatives(
-    n_samples: int,
+def _synth_consonant(
+    length: int,
+    sample_rate: int,
+    center_hz: float,
+    bw_hz: float,
+    rng: np.random.Generator,
+    *,
+    is_fricative: bool = False,
+) -> np.ndarray:
+    """Band-shaped consonant transient or fricative burst."""
+    if length <= 1:
+        return np.zeros(max(length, 0), dtype=np.float64)
+    raw = rng.standard_normal(length)
+    sp = np.fft.rfft(raw)
+    fr = np.fft.rfftfreq(length, d=1.0 / sample_rate)
+    bp = np.exp(-0.5 * ((fr - center_hz) / bw_hz) ** 2)
+    bp[0] = 0.0
+    sig = np.fft.irfft(sp * bp, n=length)
+    sig /= float(np.max(np.abs(sig))) + 1e-12
+    if is_fricative:
+        u = np.linspace(0.0, 1.0, length, dtype=np.float64)
+        env = np.sin(math.pi * u) ** 0.55
+    else:
+        t = np.arange(length, dtype=np.float64) / sample_rate
+        env = (1.0 - np.exp(-t / 0.0015)) * np.exp(-t / 0.0068)
+    return sig * env
+
+
+def _synth_formant_vowel_dynamic(
+    f0_traj: np.ndarray,
+    formants_traj: list[tuple[np.ndarray, float, float]],
     sample_rate: int,
     *,
-    f0_base: float,
-    formant_scale: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], bool]],
-    seed_offset: int,
+    breathiness: float = 0.015,
+    rng: np.random.Generator | None = None,
+    sharp_box_env: bool = False,
 ) -> np.ndarray:
-    """Synthesize deterministic 16 kHz wideband speech including 4.4-6.8 kHz voiceless fricatives."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-    f0 = (
-        f0_base
-        + 0.13 * f0_base * np.sin(2.0 * np.pi * 1.2 * t + 0.4 * seed_offset)
-        + 0.04 * f0_base * np.cos(2.0 * np.pi * 2.5 * t)
-    )
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(26, int((sample_rate * 0.45) / max(f0_base, 80.0)))
+    """Synthesize voiced harmonic speech with time-varying f0 and time-varying formants."""
+    n = f0_traj.size
+    ph = 2.0 * math.pi * np.cumsum(f0_traj) / sample_rate
+    sig = np.zeros(n, dtype=np.float64)
+    max_harm = min(34, int(6400.0 / max(float(np.min(f0_traj)), 75.0)))
+    for h in range(1, max_harm + 1):
+        fh = h * f0_traj
+        env_sp = np.zeros(n, dtype=np.float64)
+        for fc_arr, bw, g in formants_traj:
+            env_sp += g / (1.0 + ((fh - fc_arr) / bw) ** 2)
+        sig += (env_sp / (h ** 0.70)) * np.sin(h * ph)
+    if breathiness > 0.0 and rng is not None:
+        raw = rng.standard_normal(n)
+        hp = np.diff(raw, prepend=raw[0])
+        sig += breathiness * hp / (float(np.std(hp)) + 1e-12) * float(np.std(sig) + 1e-12)
+    sig /= float(np.max(np.abs(sig))) + 1e-12
+    u = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    if sharp_box_env:
+        # Mechanical flat plateau envelope (over-articulated robotic ASR-pleasing delivery)
+        att = np.clip(u / 0.05, 0.0, 1.0)
+        rel = np.clip((1.0 - u) / 0.06, 0.0, 1.0)
+        win = (0.5 * (1.0 - np.cos(math.pi * att))) * (0.5 * (1.0 - np.cos(math.pi * rel)))
+    else:
+        win = np.clip(u / 0.07, 0.0, 1.0) * (np.sin(math.pi * u) ** 0.58)
+    return sig * win
 
-    for start_s, end_s, formants, has_fricative in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
+
+def _synthesize_wer_hacking_pair(
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
+    """Pair A: Frozen-ASR WER reward hacking (3.20 s slow robotic drawl) vs Prosody+KL guardrail (2.20 s natural)."""
+    rng = np.random.default_rng(SEED + 1)
+
+    syll_phonemes = [
+        (1700.0, 820.0, False, [(730.0, 84.0, 1.0), (1100.0, 108.0, 0.85), (2450.0, 160.0, 0.55)]),  # /pa/
+        (3900.0, 1050.0, False, [(305.0, 70.0, 0.96), (2260.0, 118.0, 0.90), (3050.0, 170.0, 0.60)]), # /ti/
+        (2550.0, 860.0, False, [(515.0, 78.0, 1.0), (1860.0, 112.0, 0.88), (2540.0, 162.0, 0.56)]),  # /ke/
+        (5350.0, 1080.0, True, [(545.0, 82.0, 1.0), (910.0, 104.0, 0.85), (2420.0, 158.0, 0.52)]),   # /so/
+    ]
+
+    # 1. WER-reward-hacked robotic speech (3.20 s):
+    #    4 ultra-slow stretched 520 ms syllables separated by exaggerated 240 ms mechanical silence gaps
+    #    Dead-flat 142 Hz monotone f0, hyper-articulated uniform plateau energy
+    n_hack = int(round(3.20 * sample_rate))  # 51200
+    hack_sig = 0.0008 * rng.standard_normal(n_hack)
+    hack_onsets = (0.12, 0.88, 1.64, 2.40)
+    hack_dur = 0.52
+    hack_f0_list: list[np.ndarray] = []
+
+    for onset_s, (c_hz, c_bw, is_fric, formants) in zip(hack_onsets, syll_phonemes):
+        s0 = int(round(onset_s * sample_rate))
+        s1 = min(n_hack, s0 + int(round(hack_dur * sample_rate)))
+        c_dur = 0.115 if is_fric else 0.032
+        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
+        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
+        hack_sig[s0 : s0 + c_len] += (0.56 if is_fric else 0.62) * burst
+        v0 = s0 + (int(round(0.095 * sample_rate)) if is_fric else int(round(0.022 * sample_rate)))
+        vn = s1 - v0
+        if vn > 0:
+            # Dead-flat 142 Hz monotone (std ~ 0.6 Hz)
+            f0_flat = 142.0 + 0.8 * np.sin(math.pi * np.linspace(0.0, 1.0, vn))
+            hack_f0_list.append(f0_flat)
+            f_traj = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
+            v_seg = _synth_formant_vowel_dynamic(
+                f0_flat, f_traj, sample_rate, breathiness=0.005, rng=rng, sharp_box_env=True
+            )
+            hack_sig[v0:s1] += 0.78 * v_seg
+
+    # 2. Prosody + KL guarded natural speech (2.20 s):
+    #    Natural connected rhythm (60 ms soft transitions, varied syllable durations), rich 128-218 Hz pitch arc
+    n_guard = int(round(2.20 * sample_rate))  # 35200
+    guard_sig = 0.0008 * rng.standard_normal(n_guard)
+    guard_specs = [
+        (0.10, 0.40, 146.0, 192.0, 0.96),
+        (0.56, 0.44, 188.0, 222.0, 1.08),
+        (1.06, 0.42, 206.0, 166.0, 0.98),
+        (1.54, 0.54, 168.0, 122.0, 0.90),
+    ]
+    guard_f0_list: list[np.ndarray] = []
+
+    for (onset_s, dur_s, f_start, f_end, amp_w), (c_hz, c_bw, is_fric, formants) in zip(guard_specs, syll_phonemes):
+        s0 = int(round(onset_s * sample_rate))
+        s1 = min(n_guard, s0 + int(round(dur_s * sample_rate)))
+        c_dur = 0.072 if is_fric else 0.022
+        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
+        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
+        guard_sig[s0 : s0 + c_len] += amp_w * (0.48 if is_fric else 0.54) * burst
+        v0 = s0 + (int(round(0.056 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
+        vn = s1 - v0
+        if vn > 0:
+            u = np.linspace(0.0, 1.0, vn, dtype=np.float64)
+            f0_nat = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 5.0 * np.sin(math.pi * u)
+            guard_f0_list.append(f0_nat)
+            f_traj = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
+            v_seg = _synth_formant_vowel_dynamic(
+                f0_nat, f_traj, sample_rate, breathiness=0.016, rng=rng, sharp_box_env=False
+            )
+            guard_sig[v0:s1] += amp_w * 0.80 * v_seg
+
+    # Keep balanced RMS between robotic hacked clip and natural guarded clip
+    rms_h = float(np.sqrt(np.mean(hack_sig ** 2))) + 1e-12
+    rms_g = float(np.sqrt(np.mean(guard_sig ** 2))) + 1e-12
+    hack_sig *= (rms_g / rms_h) * 0.96
+
+    f0_std_hack = float(np.std(np.concatenate(hack_f0_list)))
+    f0_std_guard = float(np.std(np.concatenate(guard_f0_list)))
+    diag = {
+        "hacked_duration_s": round(n_hack / sample_rate, 2),
+        "guarded_duration_s": round(n_guard / sample_rate, 2),
+        "tempo_stretch_ratio": round(n_hack / float(n_guard), 3),
+        "hacked_inter_syllable_pause_ms": 240.0,
+        "guarded_inter_syllable_pause_ms": 60.0,
+        "hacked_f0_std_hz": round(f0_std_hack, 2),
+        "guarded_f0_std_hz": round(f0_std_guard, 2),
+    }
+    return hack_sig, guard_sig, diag
+
+
+def _synthesize_grpo_jitter_vs_gspo_pair(
+    sample_rate: int = SAMPLE_RATE,
+) -> tuple[np.ndarray, np.ndarray, dict[str, float]]:
+    """Pair B: Unguarded GRPO/DiffRO high-temp pitch+formant warble & stutter vs smooth GSPO speech (2.56 s)."""
+    rng = np.random.default_rng(SEED + 2)
+    n_samples = int(round(2.56 * sample_rate))  # 40960
+
+    syll_specs = [
+        (0.12, 0.50, 148.0, 186.0, 1750.0, 820.0, False, [(720.0, 84.0, 1.0), (1120.0, 110.0, 0.86), (2460.0, 162.0, 0.54)]),
+        (0.70, 0.52, 184.0, 214.0, 3900.0, 1020.0, False, [(310.0, 72.0, 0.96), (2250.0, 118.0, 0.90), (3040.0, 170.0, 0.58)]),
+        (1.30, 0.52, 202.0, 166.0, 2550.0, 860.0, False, [(520.0, 80.0, 1.0), (1860.0, 114.0, 0.88), (2550.0, 164.0, 0.56)]),
+        (1.90, 0.54, 168.0, 126.0, 5300.0, 1060.0, True, [(550.0, 84.0, 1.0), (920.0, 106.0, 0.85), (2420.0, 160.0, 0.52)]),
+    ]
+
+    smooth_sig = 0.0008 * rng.standard_normal(n_samples)
+    jitter_sig = 0.0008 * rng.standard_normal(n_samples)
+
+    frame_step = int(round(0.040 * sample_rate))  # 25 Hz token-level instability frames (40 ms)
+    smooth_frame_deltas: list[float] = []
+    jitter_frame_deltas: list[float] = []
+
+    for idx_s, (onset_s, dur_s, f_start, f_end, c_hz, c_bw, is_fric, formants) in enumerate(syll_specs):
+        s0 = int(round(onset_s * sample_rate))
+        s1 = min(n_samples, s0 + int(round(dur_s * sample_rate)))
+        c_dur = 0.072 if is_fric else 0.022
+        c_len = min(int(round(c_dur * sample_rate)), s1 - s0)
+        burst = _synth_consonant(c_len, sample_rate, c_hz, c_bw, rng, is_fricative=is_fric)
+
+        smooth_sig[s0 : s0 + c_len] += (0.48 if is_fric else 0.54) * burst
+        jitter_sig[s0 : s0 + c_len] += (0.48 if is_fric else 0.54) * burst
+
+        v0 = s0 + (int(round(0.056 * sample_rate)) if is_fric else int(round(0.012 * sample_rate)))
+        vn = s1 - v0
+        if vn <= 0:
             continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env = np.sin(np.pi * u) ** 0.85
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
 
-        seg_sig = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc * formant_scale) / (bw * formant_scale)) ** 2)
-            seg_sig += (spec_env / (h ** 0.75)) * np.sin(h * ph_seg)
+        u = np.linspace(0.0, 1.0, vn, dtype=np.float64)
+        # Clean GSPO smooth pitch contour
+        f0_smooth = f_start + (f_end - f_start) * (0.5 * (1.0 - np.cos(math.pi * u))) + 4.5 * np.sin(math.pi * u)
+        f_traj_smooth = [(np.full(vn, fc, dtype=np.float64), bw, g) for fc, bw, g in formants]
+        v_smooth = _synth_formant_vowel_dynamic(f0_smooth, f_traj_smooth, sample_rate, breathiness=0.015, rng=rng)
+        smooth_sig[v0:s1] += 0.80 * v_smooth
 
-        seg_sig *= env
+        # Measure 40 ms frame-to-frame |delta f0| at frame midpoints on smooth trajectory
+        sm_frames = f0_smooth[frame_step // 2 :: frame_step]
+        if sm_frames.size > 1:
+            smooth_frame_deltas.extend(np.abs(np.diff(sm_frames)).tolist())
 
-        # Inject realistic voiceless sibilant fricative (/s/, /f/) in 4.4-6.8 kHz at syllable onset
-        if has_fricative:
-            fric_n = min(int(0.095 * sample_rate), seg_len)
-            white = rng.standard_normal(fric_n)
-            fric_band = apply_fft_bandpass(white, sample_rate, 4400.0, 6800.0, transition_hz=250.0)
-            fric_band /= (float(np.sqrt(np.mean(fric_band ** 2))) + 1e-12)
-            fric_env = np.sin(np.pi * np.linspace(0.0, 1.0, fric_n, dtype=np.float64)) ** 1.1
-            seg_sig[:fric_n] += 0.42 * fric_band * fric_env
+        # Unguarded GRPO / high-temp DiffRO jitter:
+        # Violent frame-stepped pitch warble (+/- 18..44 Hz alternating polarity every 40 ms) + formant jumps
+        n_tok = max(2, int(math.ceil(vn / frame_step)))
+        tok_pitch_jump = rng.uniform(18.0, 44.0, size=n_tok) * np.where(np.arange(n_tok) % 2 == 0, 1.0, -1.0)
+        # Smooth transitions slightly over 8 ms so it sounds like unstable neural vocoder warble (not pure click)
+        idx_tok = np.minimum(np.arange(vn) // frame_step, n_tok - 1)
+        f0_step = tok_pitch_jump[idx_tok]
+        kern = np.hanning(int(0.010 * sample_rate) | 1)
+        kern /= np.sum(kern)
+        f0_warble = np.convolve(f0_step, kern, mode="same")
+        f0_jitter = np.clip(f0_smooth + f0_warble, 85.0, 340.0)
 
-        sig[s0:s1] += seg_sig
+        jit_frames = f0_jitter[frame_step // 2 :: frame_step]
+        if jit_frames.size > 1:
+            jitter_frame_deltas.extend(np.abs(np.diff(jit_frames)).tolist())
 
-    peak = float(np.max(np.abs(sig))) + 1e-12
-    return 0.72 * (sig / peak)
+        f_traj_jitter: list[tuple[np.ndarray, float, float]] = []
+        for f_idx, (fc, bw, g) in enumerate(formants):
+            jump_mag = 160.0 if f_idx == 0 else (260.0 if f_idx == 1 else 210.0)
+            tok_f_jump = rng.uniform(-jump_mag, jump_mag, size=n_tok)[idx_tok]
+            fc_var = np.clip(fc + np.convolve(tok_f_jump, kern, mode="same"), 180.0, 4200.0)
+            f_traj_jitter.append((fc_var, bw * 1.15, g))
 
+        v_jitter = _synth_formant_vowel_dynamic(f0_jitter, f_traj_jitter, sample_rate, breathiness=0.045, rng=rng)
+        # Amplitude tremor from routing spikes (16 Hz unstable flutter)
+        amp_flutter = 0.72 + 0.28 * np.sin(2.0 * math.pi * 15.5 * np.arange(vn) / sample_rate + idx_s)
+        jitter_sig[v0:s1] += 0.80 * v_jitter * amp_flutter
 
-def _simulate_cvsd_slope_codec(signal_8k_band: np.ndarray, sample_rate: int, seed: int) -> np.ndarray:
-    """Deterministic Bluetooth HFP 1.5 CVSD proxy: 8 kHz decimation/interp + slope-overload noise."""
-    # Decimate 16 kHz -> 8 kHz and reconstruct via FFT band-limited interpolation
-    x_8k = signal_8k_band[::2]
-    # Lightweight 1-bit adaptive delta-modulation (CVSD) approximation over 8 kHz stream
-    # Upsample 4x to 32 kHz (CVSD runs at 64 kbps = 64k bits/s; 32k Proxy captures slope overload)
-    n_up = x_8k.size * 4
-    spec = np.fft.rfft(x_8k)
-    spec_up = np.zeros(n_up // 2 + 1, dtype=np.complex128)
-    spec_up[: spec.size] = spec * 4.0
-    x_up = np.fft.irfft(spec_up, n=n_up)
+    # Inject two unmistakable rhythmic token-repeat stutters into jitter_sig:
+    # Glitch 1 at [0.86, 1.06] s (repeated 65 ms choppy syllable loop) and Glitch 2 at [1.62, 1.82] s
+    stutter_windows = [(0.86, 1.06), (1.62, 1.82)]
+    for t_st, t_en in stutter_windows:
+        g0 = int(round(t_st * sample_rate))
+        g1 = int(round(t_en * sample_rate))
+        chunk_n = int(round(0.064 * sample_rate))  # 64 ms chopped repeat
+        chunk = jitter_sig[g0 : g0 + chunk_n].copy()
+        # Apply crisp 4 ms gate taper so repeated token glitches stutter rhythmically
+        edge = int(round(0.004 * sample_rate))
+        tr = np.linspace(0.0, 1.0, edge)
+        chunk[:edge] *= tr
+        chunk[-edge:] *= tr[::-1]
+        pos = g0
+        while pos < g1:
+            put = min(chunk_n, g1 - pos)
+            jitter_sig[pos : pos + put] = chunk[:put]
+            pos += put
 
-    # Smooth adaptive step-size CVSD quantization + granular noise
-    rng = np.random.default_rng(seed)
-    diff = np.diff(x_up, prepend=x_up[0])
-    slope_overload = np.clip(np.abs(diff) - 0.045, 0.0, None)
-    # Mild slope-overload distortion + granular floor typical of HFP CVSD
-    y_up = x_up - 0.35 * np.sign(diff) * slope_overload + 0.0085 * rng.standard_normal(n_up)
+    # Match RMS closely so comparison highlights pure stability vs jitter, not loudness
+    rms_sm = float(np.sqrt(np.mean(smooth_sig ** 2))) + 1e-12
+    rms_jt = float(np.sqrt(np.mean(jitter_sig ** 2))) + 1e-12
+    jitter_sig *= (rms_sm / rms_jt) * 0.98
 
-    # Return to 16 kHz container strictly band-limited to [300, 3400] Hz
-    y_16k = y_up[::2][: signal_8k_band.size]
-    return apply_fft_bandpass(y_16k, sample_rate, 300.0, 3400.0, transition_hz=120.0)
-
-
-def _simulate_pstn_g711_mulaw(signal: np.ndarray, sample_rate: int) -> np.ndarray:
-    """Exact PSTN G.711 path: 300-3400 Hz cutoff -> 8 kHz -> 8-bit ITU-T mu-law -> 16 kHz container."""
-    band = apply_fft_bandpass(signal, sample_rate, 300.0, 3400.0, transition_hz=100.0)
-    # Sample at 8 kHz, quantize with exact ITU-T G.711 mu-law (mu=255), reconstruct to 16 kHz
-    x_8k = band[::2]
-    q_8k = mulaw_encode_decode(x_8k, mu=255.0)
-    spec = np.fft.rfft(q_8k)
-    spec_16k = np.zeros(signal.size // 2 + 1, dtype=np.complex128)
-    spec_16k[: spec.size] = spec * 2.0
-    rec_16k = np.fft.irfft(spec_16k, n=signal.size)
-    return apply_fft_bandpass(rec_16k, sample_rate, 300.0, 3400.0, transition_hz=100.0)
+    sm_delta_rms = float(np.sqrt(np.mean(np.square(smooth_frame_deltas))))
+    jt_delta_rms = float(np.sqrt(np.mean(np.square(jitter_frame_deltas))))
+    diag = {
+        "smooth_frame_f0_delta_rms_hz": round(sm_delta_rms, 2),
+        "jitter_frame_f0_delta_rms_hz": round(jt_delta_rms, 2),
+        "pitch_roughness_inflation_x": round(jt_delta_rms / max(sm_delta_rms, 1e-6), 2),
+        "stutter_glitch_windows_s": [[round(a, 2), round(b, 2)] for a, b in stutter_windows],
+    }
+    return jitter_sig, smooth_sig, diag
 
 
 def _encode_pcm16_wav_bytes(signal: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
@@ -173,168 +332,85 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 6 deterministic Chapter 10 WAVs + MANIFEST dict in memory."""
-    v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
-    v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
-    v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
-    v_u = [(300.0, 75.0), (870.0, 100.0), (2240.0, 160.0)]
-    v_o = [(570.0, 85.0), (840.0, 105.0), (2410.0, 175.0)]
-
-    # 1. Clean 16 kHz wideband speech with distinct 4.4-6.8 kHz fricative bursts
-    clean_wb = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=132.0,
-        formant_scale=1.0,
-        syllables=[
-            (0.08, 0.50, v_i, True),
-            (0.56, 0.98, v_a, True),
-            (1.06, 1.48, v_e, True),
-            (1.56, 1.98, v_o, True),
-            (2.06, 2.48, v_u, True),
-        ],
-        seed_offset=1,
-    )
-
-    # 2 & 3. Exact same 5% bursty 20 ms frame packet loss: zero-fill vs causal linear PLC
-    loss_zero = simulate_packet_loss_plc(
-        clean_wb,
-        sample_rate=SAMPLE_RATE,
-        frame_ms=20.0,
-        loss_rate=0.05,
-        burst_prob=0.35,
-        mode="zero",
-        seed=SEED + 2,
-    )
-    shared_loss_mask = loss_zero["loss_mask"]
-    loss_plc = simulate_packet_loss_plc(
-        clean_wb,
-        sample_rate=SAMPLE_RATE,
-        frame_ms=20.0,
-        mode="linear_plc",
-        loss_mask=shared_loss_mask,
-    )
-
-    # 4. Bluetooth HFP 1.5 CVSD narrowband (8 kHz, 300-3400 Hz + slope noise)
-    hfp_band = apply_fft_bandpass(clean_wb, SAMPLE_RATE, 300.0, 3400.0, transition_hz=120.0)
-    hfp_cvsd = _simulate_cvsd_slope_codec(hfp_band, SAMPLE_RATE, seed=SEED + 4)
-
-    # 5. PSTN G.711 narrowband (300-3400 Hz cutoff + exact ITU-T 8-bit mu-law)
-    pstn_mulaw = _simulate_pstn_g711_mulaw(clean_wb, SAMPLE_RATE)
-
-    # 6. Chromium Bug 687574 unreferenced AEC echo bleed:
-    # Far-end agent TTS [0.10-1.90s] (higher pitch f0=225 Hz) leaks into mic before user barge-in [1.55-2.42s]
-    far_end_agent = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=225.0,
-        formant_scale=1.20,
-        syllables=[
-            (0.10, 0.54, v_e, False),
-            (0.60, 1.04, v_a, False),
-            (1.10, 1.52, v_i, False),
-            (1.56, 1.92, v_o, False),
-        ],
-        seed_offset=6,
-    )
-    near_end_user = _synthesize_wideband_speech_with_fricatives(
-        N_SAMPLES,
-        SAMPLE_RATE,
-        f0_base=132.0,
-        formant_scale=1.0,
-        syllables=[
-            (1.56, 1.98, v_a, True),
-            (2.04, 2.46, v_e, True),
-        ],
-        seed_offset=7,
-    )
-    aec_bleed_res = simulate_aec_echo_bleed(
-        near_end_user,
-        far_end_agent,
-        sample_rate=SAMPLE_RATE,
-        rir_delay_ms=24.0,
-        echo_gain=0.42,
-        aec_erle_db=0.0,
-    )
-    aec_bleed = aec_bleed_res["mic_capture"]
-
-    # Single shared explicit export gain across ALL 6 demos (strictly no per-file peak normalization)
-    raw_signals = {
-        "ch10_clean_16k_wideband.wav": clean_wb,
-        "ch10_loss5_zerofill.wav": loss_zero["signal"],
-        "ch10_loss5_linear_plc.wav": loss_plc["signal"],
-        "ch10_bluetooth_hfp_cvsd_8k.wav": hfp_cvsd,
-        "ch10_pstn_g711_mulaw_3k4.wav": pstn_mulaw,
-        "ch10_aec_echo_bleed.wav": aec_bleed,
+def synthesize_all_ch11_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 4 deterministic Chapter 10 WAVs + MANIFEST dict in memory."""
+    hack_raw, guard_raw, diag_a = _synthesize_wer_hacking_pair(SAMPLE_RATE)
+    group_a_raw = {
+        "ch10_wer_reward_hacking_robotic.wav": hack_raw,
+        "ch10_prosody_kl_guarded_natural.wav": guard_raw,
     }
-    global_peak = max(float(np.max(np.abs(s))) for s in raw_signals.values())
-    shared_gain = round(0.85 / max(global_peak, 1e-12), 6)
-    scaled_signals = {k: v * shared_gain for k, v in raw_signals.items()}
+    gain_a = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_a_raw.values()), 1e-12), 6)
+    group_a = {k: v * gain_a for k, v in group_a_raw.items()}
 
-    # Compute acoustic diagnostics for MANIFEST
-    fric_clean = fricative_band_energy_ratio(clean_wb, SAMPLE_RATE)
-    fric_hfp = fricative_band_energy_ratio(hfp_cvsd, SAMPLE_RATE)
-    fric_pstn = fricative_band_energy_ratio(pstn_mulaw, SAMPLE_RATE)
+    jitter_raw, smooth_raw, diag_b = _synthesize_grpo_jitter_vs_gspo_pair(SAMPLE_RATE)
+    group_b_raw = {
+        "ch10_grpo_collapse_high_temp_jitter.wav": jitter_raw,
+        "ch10_gspo_aligned_smooth_speech.wav": smooth_raw,
+    }
+    gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
+    group_b = {k: v * gain_b for k, v in group_b_raw.items()}
 
-    descriptions = {
-        "ch10_clean_16k_wideband.wav": "Clean 16 kHz wideband speech with 4.4-6.8 kHz voiceless fricative bursts",
-        "ch10_loss5_zerofill.wav": "5% bursty 20 ms Opus packet loss concealed by naive zero-fill (audible clicks/dropouts)",
-        "ch10_loss5_linear_plc.wav": "Exact same 5% packet loss repaired via causal linear pitch-extrapolated crossfade PLC",
-        "ch10_bluetooth_hfp_cvsd_8k.wav": "Bluetooth HFP 1.5 narrowband CVSD simulation (8 kHz, 300-3400 Hz + slope-overload noise)",
-        "ch10_pstn_g711_mulaw_3k4.wav": "PSTN G.711 narrowband simulation (300-3400 Hz cutoff + 8-bit ITU-T mu-law companding)",
-        "ch10_aec_echo_bleed.wav": "Chromium Bug 687574 unreferenced WebAudio echo bleed (far-end TTS leaking into mic before barge-in)",
+    all_signals = {**group_a, **group_b}
+    meta_desc = {
+        "ch10_wer_reward_hacking_robotic.wav": (
+            "wer_reward_hacking_vs_kl_guardrail",
+            gain_a,
+            "Frozen-ASR 1-WER reward hacking: ultra-slow stretched syllables, dead-flat 142 Hz robotic pitch, and exaggerated 240 ms mechanical pauses",
+        ),
+        "ch10_prosody_kl_guarded_natural.wav": (
+            "wer_reward_hacking_vs_kl_guardrail",
+            gain_a,
+            "Prosody+KL guarded speech: crisp intelligible consonants with natural connected pacing (2.20 s) and expressive 122-222 Hz intonation",
+        ),
+        "ch10_grpo_collapse_high_temp_jitter.wav": (
+            "grpo_high_temp_jitter_vs_gspo_smooth",
+            gain_b,
+            "Unguarded token-level GRPO / DiffRO T_g instability: violent frame-to-frame pitch/formant warble and rhythmic stutter glitches (0.86-1.06 s, 1.62-1.82 s)",
+        ),
+        "ch10_gspo_aligned_smooth_speech.wav": (
+            "grpo_high_temp_jitter_vs_gspo_smooth",
+            gain_b,
+            "Sequence-level GSPO + tuned DiffRO T_g aligned speech: smooth steady f0 trajectory, clean stable formants, zero stutter or warble",
+        ),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
     files_meta: list[dict] = []
     for fname in EXPECTED_WAVS:
-        sig = scaled_signals[fname]
+        sig = all_signals[fname]
         raw_bytes = _encode_pcm16_wav_bytes(sig, SAMPLE_RATE)
         wav_bytes_map[fname] = raw_bytes
         sha = hashlib.sha256(raw_bytes).hexdigest()
         rms_db, peak_db = _signal_stats(sig)
+        group_name, gain_val, desc = meta_desc[fname]
         entry: dict = {
             "filename": fname,
-            "group": "voice_transport_client_suite",
+            "group": group_name,
             "sample_rate": SAMPLE_RATE,
             "channels": 1,
             "sample_width_bytes": 2,
             "n_samples": int(sig.size),
             "duration_s": round(sig.size / SAMPLE_RATE, 4),
-            "export_gain": shared_gain,
+            "export_gain": gain_val,
             "rms_dbfs": rms_db,
             "peak_dbfs": peak_db,
             "bytes": len(raw_bytes),
             "sha256": sha,
-            "description": descriptions[fname],
+            "description": desc,
         }
-        if fname == "ch10_clean_16k_wideband.wav":
-            entry["fricative_band_ratio_pct"] = round(100.0 * fric_clean, 3)
-        elif fname == "ch10_loss5_zerofill.wav":
-            entry["lost_frames"] = int(loss_zero["n_lost_frames"])
-            entry["total_frames"] = int(loss_zero["n_frames"])
-            entry["snr_db"] = round(float(loss_zero["snr_db"]), 3)
-            entry["lsd_db"] = round(float(loss_zero["lsd_db"]), 3)
-            entry["boundary_click_mse"] = round(float(loss_zero["boundary_click_mse"]), 6)
-        elif fname == "ch10_loss5_linear_plc.wav":
-            entry["lost_frames"] = int(loss_plc["n_lost_frames"])
-            entry["total_frames"] = int(loss_plc["n_frames"])
-            entry["snr_db"] = round(float(loss_plc["snr_db"]), 3)
-            entry["lsd_db"] = round(float(loss_plc["lsd_db"]), 3)
-            entry["boundary_click_mse"] = round(float(loss_plc["boundary_click_mse"]), 6)
-        elif fname == "ch10_bluetooth_hfp_cvsd_8k.wav":
-            entry["fricative_band_ratio_pct"] = round(100.0 * fric_hfp, 4)
-            entry["fricative_survival_vs_clean_pct"] = round(100.0 * fric_hfp / max(fric_clean, 1e-12), 3)
-            entry["snr_vs_wideband_db"] = round(sqnr_db(clean_wb, hfp_cvsd), 3)
-        elif fname == "ch10_pstn_g711_mulaw_3k4.wav":
-            entry["fricative_band_ratio_pct"] = round(100.0 * fric_pstn, 4)
-            entry["fricative_survival_vs_clean_pct"] = round(100.0 * fric_pstn / max(fric_clean, 1e-12), 3)
-            entry["snr_vs_wideband_db"] = round(sqnr_db(clean_wb, pstn_mulaw), 3)
-        elif fname == "ch10_aec_echo_bleed.wav":
-            entry["far_only_frames"] = int(aec_bleed_res["far_only_frames"])
-            entry["false_barge_in_frames"] = int(aec_bleed_res["false_barge_in_frames"])
-            entry["false_barge_in_rate"] = round(float(aec_bleed_res["false_barge_in_rate"]), 4)
+        if fname == "ch10_wer_reward_hacking_robotic.wav":
+            entry["f0_std_hz"] = diag_a["hacked_f0_std_hz"]
+            entry["inter_syllable_pause_ms"] = diag_a["hacked_inter_syllable_pause_ms"]
+            entry["syllable_onsets_s"] = [0.12, 0.88, 1.64, 2.40]
+        elif fname == "ch10_prosody_kl_guarded_natural.wav":
+            entry["f0_std_hz"] = diag_a["guarded_f0_std_hz"]
+            entry["inter_syllable_pause_ms"] = diag_a["guarded_inter_syllable_pause_ms"]
+            entry["syllable_onsets_s"] = [0.10, 0.56, 1.06, 1.54]
+        elif fname == "ch10_grpo_collapse_high_temp_jitter.wav":
+            entry["frame_f0_delta_rms_hz"] = diag_b["jitter_frame_f0_delta_rms_hz"]
+            entry["stutter_glitch_windows_s"] = diag_b["stutter_glitch_windows_s"]
+        elif fname == "ch10_gspo_aligned_smooth_speech.wav":
+            entry["frame_f0_delta_rms_hz"] = diag_b["smooth_frame_f0_delta_rms_hz"]
         files_meta.append(entry)
 
     manifest = {
@@ -344,18 +420,10 @@ def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
         "seed": SEED,
         "sample_rate": SAMPLE_RATE,
         "shared_group_gains": {
-            "voice_transport_client_suite": shared_gain,
+            "wer_reward_hacking_vs_kl_guardrail": gain_a,
+            "grpo_high_temp_jitter_vs_gspo_smooth": gain_b,
         },
-        "diagnostics": {
-            "plc_snr_gain_db": round(float(loss_plc["snr_db"]) - float(loss_zero["snr_db"]), 3),
-            "plc_click_reduction_pct": round(
-                100.0 * (1.0 - float(loss_plc["boundary_click_mse"]) / max(float(loss_zero["boundary_click_mse"]), 1e-12)),
-                2,
-            ),
-            "pstn_fricative_survival_pct": round(100.0 * fric_pstn / max(fric_clean, 1e-12), 3),
-            "hfp_fricative_survival_pct": round(100.0 * fric_hfp / max(fric_clean, 1e-12), 3),
-            "aec_bleed_false_barge_in_rate": round(float(aec_bleed_res["false_barge_in_rate"]), 4),
-        },
+        "physical_diagnostics": {**diag_a, **diag_b},
         "files": files_meta,
     }
     return wav_bytes_map, manifest
@@ -376,7 +444,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch10_assets()
+    wav_bytes_map, manifest = synthesize_all_ch11_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -385,7 +453,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch10_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch11_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -396,36 +464,22 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 
 def format_listening_guide() -> str:
-    """Return structured blind-listening guide & timestamps for all 6 Chapter 10 WAVs."""
+    """Return concise 3-sentence blind-listening instructions for both Chapter 10 pairs."""
     return "\n".join(
         [
-            "=== Chapter 10 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
-            "  Tip: Use closed-back headphones at fixed volume; all 6 files share one gain so loudness differences reflect real signal physics.",
+            "=== Chapter 10 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
             "",
-            "[Group 1: Clean 16 kHz Wideband Reference & 4.4-6.8 kHz Fricative Onsets]",
-            "  File: ch10_clean_16k_wideband.wav",
-            "  1. Five vowel syllables sit at 0.08-0.50 s (/i/), 0.56-0.98 s (/a/), 1.06-1.48 s (/e/), 1.56-1.98 s (/o/), and 2.06-2.48 s (/u/) on a 132 Hz pitch contour.",
-            "  2. Focus on the crisp 95 ms sibilant hiss ('s'/'f' burst in 4.4-6.8 kHz) leading EVERY syllable onset — this is your high-frequency reference anchor.",
+            "[Pair A: Frozen-ASR WER Reward Hacking vs. Prosody+KL Guardrail]",
+            "  Files: ch10_wer_reward_hacking_robotic.wav -> ch10_prosody_kl_guarded_natural.wav",
+            "  1. Play ch10_wer_reward_hacking_robotic.wav (3.20 s, syllables at 0.12, 0.88, 1.64, 2.40 s) first, then play ch10_prosody_kl_guarded_natural.wav (2.20 s, syllables at 0.10, 0.56, 1.06, 1.54 s).",
+            "  2. Contrast the painfully slow robotic 142 Hz monotone separated by wide 240 ms mechanical pauses against the lively, naturally paced 122-222 Hz phrase that remains just as crisp and intelligible.",
+            "  3. Optimizing solely for frozen-ASR (1-WER) invites Goodhart's Law reward hacking that destroys human naturalness, which is why audio RL requires explicit prosody rewards and KL regularization.",
             "",
-            "[Group 2: Opus 5% Bursty 20 ms Packet Loss — Naive Zero-Fill vs. Causal Linear PLC]",
-            "  Files: ch10_loss5_zerofill.wav -> ch10_loss5_linear_plc.wav (identical drop mask)",
-            "  1. In ch10_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy 20-40 ms silent holes slicing across the sustained vowels.",
-            "  2. Switch to ch10_loss5_linear_plc.wav: the harsh boundary clicks vanish (>99% click-MSE reduction) because autocorrelation-gated pitch extrapolation bridges voiced gaps seamlessly.",
-            "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 10 §10.2.4, Eq. 10-8, E10-05).",
-            "",
-            "[Group 3: Narrowband Fricative Destruction — Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",
-            "  Files: ch10_clean_16k_wideband.wav -> ch10_bluetooth_hfp_cvsd_8k.wav -> ch10_pstn_g711_mulaw_3k4.wav",
-            "  1. Compare each syllable's first 95 ms (0.08, 0.56, 1.06, 1.56, 2.06 s) against the clean reference: the 300-3400 Hz brick-wall wipes out ~100% of 4.4-6.8 kHz fricative energy.",
-            "  2. Between the two narrowband codecs, ch10_bluetooth_hfp_cvsd_8k.wav sounds fuzzier and grittier due to CVSD slope-overload & granular noise, whereas ch10_pstn_g711_mulaw_3k4.wav is cleaner on low-level vowels thanks to ITU-T mu-law logarithmic companding (+17.5 dB soft-level SQNR advantage).",
-            "  3. This explains why ASR/S2S models mishear 'six/fix' or 'fifty/sixty' over PSTN and Bluetooth HFP hands-free headsets (Ch. 10 §10.2.4 & §10.3.3, Eq. 10-9, E10-06/E10-07).",
-            "",
-            "[Group 4: Chromium Bug 687574 Unreferenced WebAudio AEC Echo Bleed]",
-            "  File: ch10_aec_echo_bleed.wav",
-            "  1. From 0.10-1.92 s, a higher-pitched far-end agent voice (225 Hz) bleeds straight into the microphone capture at a 24 ms room delay because WebAudio output bypassed WebRTC AEC3.",
-            "  2. At 1.56-2.46 s, the lower-pitched near-end user (132 Hz) barges in over the tail of the agent echo, creating double-talk between 1.56 s and 1.94 s.",
-            "  3. Before 1.56 s, the near-end user is completely silent — yet a naive energy VAD fires false self-barge-ins on the leaked agent TTS (Ch. 10 §10.3.3, Eq. 10-12, E10-08).",
-            "",
-            "Self-check: Can you hear the 95 ms sibilant hiss disappear completely in Group 3, and tell the exact second when the near-end user enters over the leaked far-end voice in Group 4?",
+            "[Pair B: Unguarded High-Variance RL / DiffRO Jitter vs. Sequence-Level GSPO]",
+            "  Files: ch10_grpo_collapse_high_temp_jitter.wav -> ch10_gspo_aligned_smooth_speech.wav",
+            "  1. Play ch10_grpo_collapse_high_temp_jitter.wav first, listening closely to the choppy stutter repeats at 0.86-1.06 s and 1.62-1.82 s, then play ch10_gspo_aligned_smooth_speech.wav.",
+            "  2. Notice how the unstable policy suffers harsh frame-by-frame pitch/formant warble and metallic stuttering, whereas the GSPO-aligned clip glides smoothly across all four syllables with steady vocal resonance.",
+            "  3. Token-level importance spikes in MoE GRPO and overly sharp DiffRO Gumbel-Softmax temperatures destabilize acoustic trajectories, motivating sequence-level GSPO clipping and calibrated temperature schedules.",
         ]
     )
 
@@ -433,7 +487,7 @@ def format_listening_guide() -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify existing WAVs and MANIFEST.json match exactly")
-    parser.add_argument("--guide", action="store_true", help="Print structured blind-listening guide and exit")
+    parser.add_argument("--guide", action="store_true", help="Print concise 3-sentence blind-listening instructions")
     parser.add_argument("--output-dir", type=Path, default=AUDIO_DIR)
     args = parser.parse_args(argv)
 
@@ -445,21 +499,23 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch10 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch11 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
+    diag = manifest["physical_diagnostics"]
     print(f"[OK] Generated {len(manifest['files'])} WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    diag = manifest["diagnostics"]
     print(
-        f"  PLC gain={diag['plc_snr_gain_db']:+.3f} dB | click_drop={diag['plc_click_reduction_pct']:.2f}% "
-        f"| PSTN fric={diag['pstn_fricative_survival_pct']:.3f}% | AEC false_barge={diag['aec_bleed_false_barge_in_rate']:.2%}"
+        f"  WER-Hack: dur={diag['hacked_duration_s']}s vs {diag['guarded_duration_s']}s"
+        f" (f0 std {diag['hacked_f0_std_hz']}->{diag['guarded_f0_std_hz']} Hz)"
+        f" | GSPO vs Jitter: |df0|_rms {diag['jitter_frame_f0_delta_rms_hz']}->{diag['smooth_frame_f0_delta_rms_hz']} Hz"
+        f" ({diag['pitch_roughness_inflation_x']:.1f}x)"
     )
     for item in manifest["files"]:
         print(
-            f"  {item['filename']:<32} gain={item['export_gain']:.4f} "
+            f"  {item['filename']:<42} dur={item['duration_s']:.2f}s gain={item['export_gain']:.4f} "
             f"rms={item['rms_dbfs']:6.2f} dBFS peak={item['peak_dbfs']:6.2f} dBFS"
         )
     return 0

@@ -396,7 +396,7 @@ def maskgct_iterative_unmask_schedule(
     At round r = 1..R, remaining masked fraction follows:
       cosine:  gamma(r/R) = cos(pi * r / (2 * R))
       linear:  gamma(r/R) = 1 - r / R
-    (Full discrete diffusion score/ELBO theory is covered in Chapter 15.)
+    (Full discrete diffusion score/ELBO theory is covered in Chapter 16.)
     """
     if seq_len < 1 or n_rounds < 1:
         raise ValueError("seq_len and n_rounds must be >= 1")

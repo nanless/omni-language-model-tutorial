@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/00a_quickstart.md)
 
-> 入门前哨 · 前篇：[全书导读](00_overview.md) ｜ 后篇：[第 0 章 数学、信号与深度学习预备](00_math-foundations.md) ｜ [附录 C 高阶数学工具箱](21_appendix-advanced-math.md)
+> 入门前哨 · 前篇：[全书导读](00_overview.md) ｜ 后篇：[第 0 章 数学、信号与深度学习预备](00_math-foundations.md) ｜ [附录 C 高阶数学工具箱](22_appendix-advanced-math.md)
 
 ---
 
@@ -22,9 +22,9 @@
 2. **Lab 4（全双工打断与延迟瀑布）**：[在线打开 Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html)，或离线双击 [`lab04_duplex_latency_bargein.html`](../assets/readme/lab/lab04_duplex_latency_bargein.html)。先体验 1,150 ms 级联管线像“对讲机”一样的冷场等待，再切到 320 ms 原生全双工并点**“立即打断”**，最后打开**“咖啡馆噪声与回馈词”**反例。全部 6 个实验室见[实验室总索引](../assets/readme/lab/README.md)。
 3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)。每组 A/B 锁定完全相同的音量增益，方便直接听出四类真实线上毛病：
    - **Case 01（第 3 章）**：把流式音频切成 0.16 秒小块直接硬拼，接头处会发出刺耳的“咔哒”声（咔哒比衡量接缝突跳强度，高达 `57.38`）；改用淡入淡出重叠拼接（Hann OLA，让相邻块权重之和恒为 1）后，突跳降至 `3.06`（降 `18.7×`）。
-   - **Case 02（第 9 章，建议戴耳机）**：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 `DUAL` 态流畅讲完，对比真正抢话时系统在 `150 ms` 内干脆收声让出话筒。
-   - **Case 03（第 12 章）**：把发声模块（声码器）一刀切压到 4 比特（INT4）时，声音冒出尖锐电流蜂鸣——衡量还原干净程度的清晰度指标 **SI-SDR**（越高越干净，低于 15 dB 通常已有明显杂音）跌到 `10.10 dB`；仅把最后一层留作高精度 FP32，清晰度立刻拉回 `38.63 dB`。
-   - **Case 04（第 18 章）**：同一段普通话 `/ma/` 四声，粗量化把音高起伏压成一条恒定 `192 Hz` 的直线后，“妈、麻、马、骂”四个词听起来混成同一个平调。
+   - **Case 02（第 11 章，建议戴耳机）**：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 `DUAL` 态流畅讲完，对比真正抢话时系统在 `150 ms` 内干脆收声让出话筒。
+   - **Case 03（第 13 章）**：把发声模块（声码器）一刀切压到 4 比特（INT4）时，声音冒出尖锐电流蜂鸣——衡量还原干净程度的清晰度指标 **SI-SDR**（越高越干净，低于 15 dB 通常已有明显杂音）跌到 `10.10 dB`；仅把最后一层留作高精度 FP32，清晰度立刻拉回 `38.63 dB`。
+   - **Case 04（第 19 章）**：同一段普通话 `/ma/` 四声，粗量化把音高起伏压成一条恒定 `192 Hz` 的直线后，“妈、麻、马、骂”四个词听起来混成同一个平调。
 
 ### 第二步：认清 5 个目录，5 分钟配好零 GPU 环境
 
@@ -38,7 +38,7 @@
 | `figures/` 与 `figures_en/` | 2 × 158 张中英文高清编号原理图 | 放大查看曲线、拐点与架构细节 |
 | `scripts/` 与 `tests/` | 构建脚本、文风检查与自动化单元测试 | 核验本地环境健康或检查改动 |
 
-接下来配置本地 Python 环境。根目录 `requirements.txt` 仅固定 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow` 与 `fonttools` 六个轻量依赖，无需安装 PyTorch 或 CUDA，通常半分钟就能装完。
+接下来配置本地 Python 环境。根目录 `pyproject.toml` 与 `requirements.txt` 仅固定 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow` 与 `fonttools` 六个轻量依赖，无需安装 PyTorch 或 CUDA，通常半分钟就能装完。
 
 在 **macOS / Linux** 仓库根目录先确认 `python3 --version` 不低于 `3.12`（若系统默认版本偏低，请将第一行替换为 `python3.13`），再依次执行：
 
@@ -58,7 +58,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 ```
 
-最后一条命令会在半秒内运行第 0 章全部 16 道零 GPU 基础数学练习（`E00-01` ～ `E00-16`），以退出码 `0` 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：
+最后一条命令会在半秒内运行第 0 章全部 8 道零 GPU 基础数学练习（`E00-01` ～ `E00-08`），以退出码 `0` 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：
 
 | 常见现象 | 常见原因 | 一步解决办法 |
 |---|---|---|
@@ -119,7 +119,7 @@ $$
 
 ### 完整可运行教学脚本（支持 `--save-wav` 导出亲耳试听）
 
-仓库已内置同源模块 `codes/chapters/ch00/first_omni_lab.py`，可直接运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`（实验 B 加 `--pool 8`）；你也可以将下面完整、平直易读的纯 NumPy 代码另存为 `first_omni_lab.py` 独立运行，末尾追加 `--save-wav` 即可用标准库 `wave` 导出一段 16 kHz 可播放的 `first_vowel.wav` 亲耳试听：
+仓库已内置同源模块 `codes/chapters/ch00/first_omni_lab.py`，推荐直接在仓库根目录运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`（实验 B 加 `--pool 8`），自动用标准库 `wave` 导出 16 kHz 可播放的 `first_vowel.wav`；下方列出与该模块同源的完整平直纯 NumPy 代码供逐行对照阅读：
 
 ```python
 import sys
@@ -305,38 +305,38 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 #### 实验 C：每级少给 1 比特（将 `bits = 3` 改为 `bits = 2`）
 
 - **你会看到**：码本容量从 $K=8$ 减半到 $K=4$，$Q=8$ 码率降三分之一（`1.20` → `0.80 kbps`），SNR 跌去 `-2.98 dB`（`15.19` → `12.21 dB`）；$Q=1$ 更从 `6.86` 跌到 `3.71 dB`。
-- **为什么会这样**：每少 1 比特都会把可用代表点腰斩，首级语义聚类的颗粒感立刻变粗（详见[第 0 章 §0.3](00_math-foundations.md#sec-0-3)与[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)）。
+- **为什么会这样**：每少 1 比特都会把可用代表点腰斩，首级语义聚类的颗粒感立刻变粗（详见[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)）。
 
 #### 实验 D：拉长保守静音等待（将 `vad_eot = 300.0` 改为 `vad_eot = 700.0`）
 
 - **你会看到**：级联 TTFA 立刻加长 `+400 ms`（`1150` → `1550 ms`），原生全双工稳守 `320 ms`，两者速度差扩大到 `4.84×`。
-- **为什么会这样**：为了防止用户在句中思考时被误打断，传统语音助手只能拉长静音等待，却把聊天拖成慢动作——这正是[第 9 章](09_full-duplex-dialogue.md#sec-9-2)引入语义端点预测的直接原因。
+- **为什么会这样**：为了防止用户在句中思考时被误打断，传统语音助手只能拉长静音等待，却把聊天拖成慢动作——这正是[第 11 章](11_full-duplex-dialogue.md#sec-11-2)引入语义端点预测的直接原因。
 
 ---
 
 ## 3. 选定学习轨道与本地实验台自检
 
-本书把前置数学分成两层：主线必需的**关卡 1A → 1B → 2a → 2b** 严格按顺序排在[第 0 章](00_math-foundations.md)，零前向跳读；前沿专题所需的**关卡 3** 高阶证明独立收在[附录 C](21_appendix-advanced-math.md)，首遍放心跳过即可。
+本书把前置数学分成两层：主线必需的**关卡 1A → 1B → 2a → 2b** 严格按顺序排在[第 0 章](00_math-foundations.md)，零前向跳读；前沿专题所需的**关卡 3** 高阶证明独立收在[附录 C](22_appendix-advanced-math.md)，首遍放心跳过即可。
 
 根据你的背景与时间预算，直接从下方全站统一的四条轨道（**Track A–D**）中选一条起步，详细分周计划与双背景跳读表见[全书导读第 3 节](00_overview.md)：
 
 | 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后你能做到 |
 |---|---|---|---|
 | **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A → 第 1、9–10、10a.2、13 章 | 吃透六大范式、延迟成本与选型红线 |
-| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～13 章 + §18.1 + HB-07 | 复现核心算法并上线实时 Voice Agent |
+| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～13 章 + §19.1 + HB-07 | 复现核心算法并上线实时 Voice Agent |
 | **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
 | **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 14～18 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
 
-阅读时建议养成三个省力习惯：先看插图与小数字手算例再顺推导；遇到陌生记号随手翻[附录 A（符号与词典）](19_appendix-symbols-math.md)；遇到延迟突增、爆音或量化掉质，直接翻[附录 B §20.3 六级排障树](20_appendix-guide.md#sec-20-3)。准备动手搭建真实亚 400 ms WebRTC Voice Agent 与全模态微调的读者，可直接进入 [HB-07 端到端毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+阅读时建议养成三个省力习惯：先看插图与小数字手算例再顺推导；遇到陌生记号随手翻[附录 A（符号与词典）](20_appendix-symbols-math.md)；遇到延迟突增、爆音或量化掉质，直接翻[附录 B §21.3 六级排障树](21_appendix-guide.md#sec-21-3)。准备动手搭建真实亚 400 ms WebRTC Voice Agent 与全模态微调的读者，可直接进入 [HB-07 端到端毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 ### 音频试听安全与本地环境核验读法
 
-> **试听安全提示**：打开全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与高频电流声的体感响度明显高于普通人声；双声道全双工（第 9 章）与双耳 3D 空间声场（第 14 章）建议佩戴耳机。
+> **试听安全提示**：打开全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与高频电流声的体感响度明显高于普通人声；双声道全双工（第 11 章）与双耳 3D 空间声场（第 15 章）建议佩戴耳机。
 
 在仓库根目录运行下方三条命令，即可随时确认本地零 GPU 实验台健康；Windows PowerShell 中请将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`：
 
 ```bash
-.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 ```
@@ -344,7 +344,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 首次运行后，只需核对三项标志性读数即可放心继续：
 
 - **`quickstart_demo`（图 0 数据源）**：输出 `40960` 点波形、25 Hz 帧 `shape=(63, 40)`、$Q=1\text{–}4$ 梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59×`）。
-- **`chapter00_exercises`（第 0 章 16 题）**：全部以退出码 `0` 结束，首题量化信噪比输出 `49.9257 / 98.0905 dB`，STFT 与 RoPE 重建误差均处于机器双精度量级（约 $10^{-16}$）。
+- **`chapter00_exercises`（第 0 章 8 题）**：全部以退出码 `0` 结束，首题宽动态有效量化信噪比输出 `65.0184 / 137.2656 dB`，STFT 与 RoPE 误差均小于 `1e-13`。
 - **`unittest`（跨章单元测试）**：结尾打印 `OK`，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见[`scripts/README.md`](../scripts/README.md)。
 
 全书 339 道练习、112 段音频与 6 个实验室的速查索引见 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。
@@ -354,7 +354,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 - **听觉直觉已建立**：亲耳分辨过分块硬切爆音、普通话四声拉平、声码器 INT4 蜂鸣与超过 1 秒的级联冷场。
 - **零 GPU 环境已就绪**：`.venv` 虚拟环境跑通了 `chapter00_exercises` 与 `first_omni_lab.py`，且听过了自己合成的 `first_vowel.wav`。
 - **四个系统旋钮已亲测**：亲手改过 `q_max`、`pool`、`bits` 与 `vad_eot`，见过码率、音质、帧率与响应延迟之间的硬权衡。
-- **学习轨道已选定**：明确了接下来走 **Track A / B / C / D** 中的哪一条，首遍跳过[附录 C](21_appendix-advanced-math.md) 轻松启程。
+- **学习轨道已选定**：明确了接下来走 **Track A / B / C / D** 中的哪一条，首遍跳过[附录 C](22_appendix-advanced-math.md) 轻松启程。
 
 现在就按选定轨道进入[第 0 章关卡 1A](00_math-foundations.md#sec-0-1) 或[第 1 章](01_problem-definition.md)吧！
 

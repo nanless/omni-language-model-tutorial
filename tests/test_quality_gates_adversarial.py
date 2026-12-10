@@ -124,7 +124,7 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         report_path = ROOT / contract.report_path
         report = strict_json_loads(report_path.read_bytes())
 
-        # Unmodified report (live E11-12 4.36%) passes cleanly
+        # Unmodified report (live E10-12 4.36%) passes cleanly
         pfrc.validate_single_report(56, copy.deepcopy(report), root=ROOT)
 
         # Mutated stale synthetic 4.46% value MUST be rejected

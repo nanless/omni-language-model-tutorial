@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="65f1a604e54e">
+<meta name="tutorial-source-digest" content="8264cfbad3b5">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -424,38 +424,38 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
+<li><a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li><a href="../10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
-<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li><a href="../11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="../11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="../12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="../12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li><a href="../13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="../13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="../14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
 </ul>
 <div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="../14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li><a href="../15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="../16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="../16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li><a href="../17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-<li><a href="../17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li><a href="../18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="../18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
 </ul>
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="../19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<li><a href="../20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 </li>
-<li><a href="../20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="../21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 </li>
-<li><a href="../21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="../22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -491,7 +491,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 07: End-to-End Full-Duplex Voice Agent &amp; Omni SFT Capstone (HB-07)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Ties together all 25 chapters (<code>Ch 00–21</code> plus <code>Ch 10a</code>) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, <code>ms-swift</code> LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.</p>
+<p><strong>Handbook Scope</strong>: Ties together all 25 chapters (<code>Ch 00–21</code> plus <code>Ch 9</code>) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, <code>ms-swift</code> LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.</p>
 <p><strong>Environment &amp; Evidence</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
 </blockquote>
 <hr />
@@ -509,27 +509,27 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Workshop 1 · 2.1–2.2</strong> WebRTC + VAD/EOT + MCP</td>
-<td style="text-align: left;"><code>Ch 00–02</code>, <code>Ch 05–06</code>, <code>Ch 09–10</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;"><code>Ch 00–02</code>, <code>Ch 05–06</code>, <code>Ch 11–10</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 1 · 2.3–2.4</strong> Rollback, AEC3 &amp; QA</td>
-<td style="text-align: left;"><code>Ch 09–10</code>, <code>Ch 13</code>, <code>Ch 16–17</code>, <code>Ch 20</code></td>
+<td style="text-align: left;"><code>Ch 11–10</code>, <code>Ch 14</code>, <code>Ch 17–17</code>, <code>Ch 20</code></td>
 <td style="text-align: left;"><code>conversation.item.truncate</code> sync; ERLE check; prefix cache vs $O(K^2)$ cost</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.1</strong> Curation, MinHash &amp; License</td>
-<td style="text-align: left;"><code>Ch 02</code>, <code>Ch 05</code>, <code>Ch 10a</code>, <code>Ch 13</code>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
+<td style="text-align: left;"><code>Ch 02</code>, <code>Ch 05</code>, <code>Ch 9</code>, <code>Ch 14</code>, <a href="06_benchmarks_errata_and_licenses.html">HB-06</a></td>
 <td style="text-align: left;">DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero <code>NC</code>/<code>GPL-3.0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.2</strong> <code>ms-swift</code> LoRA &amp; Replay</td>
-<td style="text-align: left;"><code>Ch 03–04</code>, <code>Ch 10a</code>, <code>Ch 11</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
+<td style="text-align: left;"><code>Ch 03–04</code>, <code>Ch 9</code>, <code>Ch 10</code>, <a href="03_training_sft_and_rl_recipes.html">HB-03</a></td>
 <td style="text-align: left;"><code>ρ_txt ≈ 0.50</code> Pareto knee curbs voice tax; <code>ENABLE_AUDIO_OUTPUT=0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.3–3.4</strong> Red Lines &amp; Serving</td>
-<td style="text-align: left;"><code>Ch 07–08</code>, <code>Ch 12–13</code>, <code>Ch 16</code>, <code>Ch 18 §18.1</code>, <code>Ch 19–21</code></td>
+<td style="text-align: left;"><code>Ch 07–08</code>, <code>Ch 13–13</code>, <code>Ch 17</code>, <code>Ch 19 §19.1</code>, <code>Ch 19–21</code></td>
 <td style="text-align: left;">Lexical-blindspot SER; tonal $f_0$ &amp; fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 &amp; edge</td>
 </tr>
 </tbody>
@@ -791,7 +791,7 @@ if __name__ == &quot;__main__&quot;:
     asyncio.run(main())
 </code></pre>
 <h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, <code>E20-09</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
+<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, <code>E21-09</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -1308,7 +1308,7 @@ if __name__ == &quot;__main__&quot;:
 </blockquote>
 <p>This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe curation, contamination blocking, <code>ms-swift</code> LoRA SFT, the Four Red Lines audit, and cloud/edge quantized deployment.</p>
 <h3 id="sec-3-1">3.1 500-Clip Bilingual Curation, Acoustic MinHash &amp; 4-Layer License Gate (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Following <code>Ch 10a</code> (<code>10a_data-engineering-and-multimodal-pretraining.md</code>) and Ch 11 <code>E11-04</code>/<code>E11-05</code>, apply five consecutive gates:</p>
+<p>Following <code>Ch 9</code> (<code>09_data-engineering-and-multimodal-pretraining.md</code>) and Ch 10 <code>E10-04</code>/<code>E10-05</code>, apply five consecutive gates:</p>
 <ul>
 <li><strong>Segmentation</strong>: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via <code>silero-vad</code> (MIT) plus <code>pyannote/speaker-diarization-3.1</code> (MIT) or <code>Streaming Sortformer v2</code> (CC-BY-4.0, <code>arXiv:2507.18446</code>).</li>
 <li><strong>ASR Alignment</strong>: Transcribe with <code>Qwen3-ASR-1.7B</code> (Apache-2.0, <code>arXiv:2601.21337</code>) or <code>faster-whisper</code> (MIT), dropping repetition loops.</li>
@@ -1464,7 +1464,7 @@ if __name__ == &quot;__main__&quot;:
         print(json.dumps({&quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E11-02</code> voice-tax forgetting. Matching the <code>Ch 10a</code>/<code>Ch 11</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
+<p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E10-02</code> voice-tax forgetting. Matching the <code>Ch 9</code>/<code>Ch 10</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
 <p>On Apache-2.0 <strong><code>Qwen/Qwen2.5-Omni-7B</code></strong> (<code>arXiv:2503.20215</code>), Stage 1 warms up the audio aligner into <code>output/stage1_aligner</code>, and Stage 2 loads that checkpoint directly for joint LoRA SFT.</p>
 <p>For ASR or voice-chat scopes, swap <code>--model</code> to Apache-2.0 <code>Qwen/Qwen3-ASR-1.7B</code> or <code>FunAudioLLM/Fun-Audio-Chat-8B</code> (<code>arXiv:2512.20156</code>). On 24 GiB GPUs or ZeRO-3, set <code>ENABLE_AUDIO_OUTPUT=0</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4 to bypass the unused Talker and prevent deadlocks.</p>
 <pre><code class="language-yaml"># ~/omni-capstone/ws2/qwen25_omni_bilingual_lora.yaml
@@ -1574,7 +1574,7 @@ if __name__ == &quot;__main__&quot;:
     )
 </code></pre>
 <h3 id="sec-3-3">3.3 Pre-Launch Four Red Lines &amp; Gate 5 Compliance Automated Audit (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of <code>AGENTS_EN.md §3</code>, Chapter 13 <code>§13.1</code>, and Chapter 20 <code>§20.4.3</code>, plus a separate fifth compliance gate (tightening Chapter 20's academic floor <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> to production CI defaults <code>-0.05</code> / <code>0.75</code>):</p>
+<p>Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of <code>AGENTS_EN.md §3</code>, Chapter 14 <code>§14.1</code>, and Chapter 20 <code>§21.4.3</code>, plus a separate fifth compliance gate (tightening Chapter 20's academic floor <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> to production CI defaults <code>-0.05</code> / <code>0.75</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
 <thead>
 <tr>
@@ -1735,7 +1735,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="sec-4">4. Troubleshooting Playbook &amp; Extension Challenges</h2>
 <h3 id="sec-4-1">4.1 Workshop Failure Modes → Appendix B Triage Layers (<code>L0–L5</code>)</h3>
-<p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<code>20_appendix-guide.md</code> §20.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
+<p>Zero-indexed operational layers <code>L0–L5</code> map 1-to-1 to Appendix B (<code>21_appendix-guide.md</code> §21.3.2) <code>Layer 1–6</code> fault codes under the upstream-physics-first rule:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Triage Layer (L0–L5 ↔ App. B) / Observed Capstone Failure)"><table>
 <thead>
 <tr>
@@ -1788,20 +1788,20 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <ol>
 <li><strong>Dual-Brain Upgrade</strong>: Move Workshop 1 to a <code>Gander</code>-style (<code>arXiv:2609.08977</code>) 1 s cerebellum + <code>faster-whisper</code> + 3-primitive MCP (<code>context_fetch</code>, <code>memory_search</code>, <code>share</code>).</li>
 <li><strong>Post-SFT Audio RL</strong>: Run <code>verl-omni</code>/<code>ms-swift</code> (<code>DAPO</code>, <code>DiffRO</code>, <code>DuplexPO</code> per <a href="03_training_sft_and_rl_recipes.html">HB-03</a>) on merged Workshop 2 weights with difficulty filtering and prosody rewards.</li>
-<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 17), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
+<li><strong>Live AV &amp; Lip-Sync</strong>: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (<code>round(t_ms / 40)</code> for Qwen2.5-Omni; <code>round(t_ms / 80)</code> interleaved <code>[24,20,20]</code> for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 <code>[-125, +45] ms</code> and EBU R37 tight lip-sync <code>[-60, +40] ms</code>.</li>
 <li><strong>Anti-Spoofing &amp; Watermarks</strong>: Embed <code>WavMark</code>/<code>SilentCipher</code> (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with <code>AASIST</code>.</li>
 </ol>
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 339 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
-<li>Companion core chapters: <code>10_voice-agent-engineering.md</code>, <code>10a_data-engineering-and-multimodal-pretraining.md</code>, <code>11_sft-preference-and-audio-rl.md</code>, <code>12_streaming-serving-edge.md</code>, <code>13_evaluation-benchmarks-selection.md</code>, <code>20_appendix-guide.md</code>.</li>
+<li>Companion core chapters: <code>12_voice-agent-engineering.md</code>, <code>09_data-engineering-and-multimodal-pretraining.md</code>, <code>10_sft-preference-and-audio-rl.md</code>, <code>13_streaming-serving-edge.md</code>, <code>14_evaluation-benchmarks-selection.md</code>, <code>21_appendix-guide.md</code>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
     </footer>
   </main>
 </div>

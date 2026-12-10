@@ -269,7 +269,7 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         # Mobile drawer collapse logic
         self.assertIn(".sidebar-drawer", js)
         self.assertIn("(max-width: 920px)", js)
-        # P2-1: Backticked inline exercise IDs (E11-02, E20-12, etc.) stay unbroken
+        # P2-1: Backticked inline exercise IDs (E10-02, E21-12, etc.) stay unbroken
         self.assertIn("tutorial-ex-id", js)
         self.assertIn('codeEl.style.whiteSpace = "nowrap"', js)
         self.assertIn('codeEl.style.wordBreak = "keep-all"', js)
@@ -289,7 +289,8 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         # P2-3: English chapter manifest titles consistently use ':' (never 'Chapter N ·')
         manifest = load_manifest()
         ch_by_id = {ch["id"]: ch for ch in manifest["chapters"]}
-        self.assertTrue(ch_by_id["ch10a"]["title_en"].startswith("Chapter 10a: "))
+        self.assertTrue(ch_by_id["ch09"]["title_en"].startswith("Chapter 9: "))
+        self.assertTrue(ch_by_id["ch10"]["title_en"].startswith("Chapter 10: "))
         self.assertTrue(ch_by_id["ch11"]["title_en"].startswith("Chapter 11: "))
         for ch in manifest["chapters"]:
             title_en = ch.get("title_en", "")
@@ -324,78 +325,68 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         # TOC entry cleanly unescaped
         self.assertEqual(toc[0][1], "sec-1-1")
 
-    def test_alphanumeric_chapter_10a_anchors_equations_and_navigation(self) -> None:
-        # 1. chapter_anchors.py generates #sec-10a-1 and #sec-10a-3-2 cleanly and idempotently
-        raw_md = (
-            "# Chapter 10a · Audio Data Engineering\n\n"
-            "## 10a.1 Scaling Laws\n\n"
-            "### 10a.3.2 MinHash Deduplication\n\n"
-            "```markdown\n## 10a.9 Inside Code Fence\n```\n"
+    def test_chapter_09_anchors_equations_navigation_and_legacy_redirects(self) -> None:
+        # 1. chapter_anchors.py synchronizes Chapter 9 headings while ignoring fenced code blocks
+        sample_md = (
+            "# Chapter 9 · Audio Data Engineering\n\n"
+            "## 9.1 Scaling Laws\n\n"
+            "### 9.3.2 MinHash Deduplication\n\n"
+            "```markdown\n## 9.9 Inside Code Fence\n```\n"
         )
-        anchored = chapter_anchors.synchronized(raw_md)
-        self.assertIn('<a name="sec-10a-1"></a>\n\n## 10a.1 Scaling Laws', anchored)
-        self.assertIn('<a name="sec-10a-3-2"></a>\n\n### 10a.3.2 MinHash Deduplication', anchored)
-        self.assertNotIn("sec-10a-9", anchored)
+        anchored = chapter_anchors.synchronized(sample_md)
+        self.assertIn('<a name="sec-9-1"></a>\n\n## 9.1 Scaling Laws', anchored)
+        self.assertIn('<a name="sec-9-3-2"></a>\n\n### 9.3.2 MinHash Deduplication', anchored)
+        self.assertNotIn("sec-9-9", anchored)
         self.assertEqual(chapter_anchors.synchronized(anchored), anchored)
 
-        # 2. build_site.py anchors \tag{10a-1} and auto-links ZH & EN prose refs + heading IDs
-        zh_md = (
-            "## 10a.1 缩放律与清洗漏斗\n\n"
-            "### 10a.3.2 MinHash 去重\n\n"
-            "参见式 (10a-1)、式（10a-2）以及公式 (10a-1) 至 (10a-2)。\n\n"
-            "$$L(N, D) = A N^{-\\alpha} + B D^{-\\beta} \\tag{10a-1}$$\n\n"
-            "$$P_{\\text{hit}} = 1 - (1 - s^r)^b \\tag{10a-2}$$\n"
+        # 2. build_site.py anchors \tag{9-1} and auto-links ZH & EN prose refs + heading IDs + legacy redirect
+        zh_html = build_site.render_markdown(
+            "## 9.1 缩放律与清洗漏斗\n\n"
+            "### 9.3.2 MinHash 去重\n\n"
+            "参见式 (9-1)、式（9-2）以及公式 (9-1) 至 (9-2)。\n\n"
+            "$$L(N, D) = A N^{-\\alpha} + B D^{-\\beta} \\tag{9-1}$$\n\n"
+            "$$P_{\\text{hit}} = 1 - (1 - s^r)^b \\tag{9-2}$$\n"
         )
-        zh_enhanced, zh_toc = build_site.enhance_body_html(md_helpers.render_markdown(zh_md), english=False)
-        self.assertEqual([(lvl, hid) for lvl, hid, _ in zh_toc], [(2, "sec-10a-1"), (3, "sec-10a-3-2")])
-        self.assertIn('id="eq-10a-1"', zh_enhanced)
-        self.assertIn('id="eq-10a-2"', zh_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-1">式 (10a-1)</a>', zh_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-2">式（10a-2）</a>', zh_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-1">(10a-1)</a>', zh_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-2">(10a-2)</a>', zh_enhanced)
+        zh_enhanced, zh_toc = build_site.enhance_body_html(zh_html, english=False)
+        self.assertEqual([(lvl, hid) for lvl, hid, _ in zh_toc], [(2, "sec-9-1"), (3, "sec-9-3-2")])
+        self.assertIn('id="eq-9-1"', zh_enhanced)
+        self.assertIn('id="eq-9-2"', zh_enhanced)
+        self.assertIn('<a class="eq-ref" href="#eq-9-1">式 (9-1)</a>', zh_enhanced)
+        self.assertIn('<a class="eq-ref" href="#eq-9-2">式（9-2）</a>', zh_enhanced)
 
-        en_md = (
-            "## 10a.1 Scaling Laws\n\n"
-            "### 10a.3.2 MinHash Deduplication\n\n"
-            "See Eq. (10a-1), Eq. `(10a-2)`, and Eqs. (10a-1)–(10a-2).\n\n"
-            "$$L(N, D) = A N^{-\\alpha} + B D^{-\\beta} \\tag{10a-1}$$\n\n"
-            "$$P_{\\text{hit}} = 1 - (1 - s^r)^b \\tag{10a-2}$$\n"
+        en_html = build_site_en.render_markdown(
+            "## 9.1 Scaling Laws\n\n"
+            "### 9.3.2 MinHash Deduplication\n\n"
+            "See Eq. (9-1), Eq. `(9-2)`, and Eqs. (9-1)–(9-2).\n\n"
+            "$$L(N, D) = A N^{-\\alpha} + B D^{-\\beta} \\tag{9-1}$$\n\n"
+            "$$P_{\\text{hit}} = 1 - (1 - s^r)^b \\tag{9-2}$$\n"
         )
-        en_enhanced, en_toc = build_site.enhance_body_html(md_helpers.render_markdown(en_md), english=True)
-        self.assertEqual([(lvl, hid) for lvl, hid, _ in en_toc], [(2, "sec-10a-1"), (3, "sec-10a-3-2")])
-        self.assertIn('id="eq-10a-1"', en_enhanced)
-        self.assertIn('id="eq-10a-2"', en_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-1">Eq. (10a-1)</a>', en_enhanced)
-        self.assertIn('<a class="eq-ref" href="#eq-10a-2">Eq. (10a-2)</a>', en_enhanced)
+        en_enhanced, en_toc = build_site.enhance_body_html(en_html, english=True)
+        self.assertEqual([(lvl, hid) for lvl, hid, _ in en_toc], [(2, "sec-9-1"), (3, "sec-9-3-2")])
+        self.assertIn('id="eq-9-1"', en_enhanced)
+        self.assertIn('id="eq-9-2"', en_enhanced)
 
-        # 3. quality_check TAG_RE & SiteDomInspector accept 10a-k tags and eq-10a-k IDs
-        parsed_tags = [(m.group(1), int(m.group(2))) for m in quality_check.TAG_RE.finditer(en_md)]
-        self.assertEqual(parsed_tags, [("10a", 1), ("10a", 2)])
-        dom = quality_check.SiteDomInspector()
-        dom.feed(en_enhanced)
-        dom.close()
-        self.assertEqual(dom.equation_ids, {"eq-10a-1", "eq-10a-2"})
-
-        # 4. build_pdf heading ID & cross-chapter equation linking support 10a-k
-        self.assertEqual(build_pdf.pdf_heading_id(2, "10a.1 Scaling Laws", Counter(), set()), "sec-10a-1")
-        self.assertEqual(build_pdf.pdf_heading_id(3, "10a.3.2 MinHash Deduplication", Counter(), set()), "sec-10a-3-2")
-        pdf_linked = build_site.link_equation_references(
-            "<p>See Eq. (10a-1).</p>", {"eq-10a-1": "ch-ch10a-eq-10a-1"}, english=True
+        # 3. Legacy HTML redirect stubs point 10a & 18 to their new canonical pages
+        self.assertEqual(
+            build_site.LEGACY_HTML_REDIRECTS["10a_data-engineering-and-multimodal-pretraining.html"],
+            "09_data-engineering-and-multimodal-pretraining.html",
         )
-        self.assertIn('<a class="eq-ref" href="#ch-ch10a-eq-10a-1">Eq. (10a-1)</a>', pdf_linked)
+        self.assertEqual(
+            build_site.LEGACY_HTML_REDIRECTS["18_multilingual-clinical-bioacoustics.html"],
+            "19_clinical-neuro-and-scientific-acoustics.html",
+        )
 
-        # 5. ZH & EN sidebars include ch10a & hb07 without splitting Part III
+        # 4. ZH & EN sidebars include ch09 & hb07 without splitting Part III
         manifest = load_manifest()
-        zh_sidebar = build_site.render_sidebar(manifest, "10a_data-engineering-and-multimodal-pretraining.html", zh_toc)
+        zh_sidebar = build_site.render_sidebar(manifest, "09_data-engineering-and-multimodal-pretraining.html", zh_toc)
         en_sidebar = build_site_en.render_sidebar_en(
-            manifest, "10a_data-engineering-and-multimodal-pretraining.html", en_toc
+            manifest, "09_data-engineering-and-multimodal-pretraining.html", en_toc
         )
         for sidebar in (zh_sidebar, en_sidebar):
-            self.assertIn("10a_data-engineering-and-multimodal-pretraining.html", sidebar)
+            self.assertIn("09_data-engineering-and-multimodal-pretraining.html", sidebar)
             self.assertIn("research/07_capstone_voice_agent_and_omni_sft.html", sidebar)
-        self.assertEqual(en_sidebar.count("Part III · Full-Duplex Dialogue, Training &amp; Production"), 1)
-        self.assertEqual(zh_sidebar.count("第三部分 · 实时对话、训练与生产工程"), 1)
+        self.assertEqual(en_sidebar.count("Part III · Training, Full-Duplex Dialogue &amp; Production"), 1)
+        self.assertEqual(zh_sidebar.count("第三部分 · 训练、实时对话与生产工程"), 1)
 
     def test_gfm_details_renders_markdown_math_tables_lists_and_code_in_site_and_pdf(self) -> None:
         sample = (
@@ -544,6 +535,8 @@ class TestBuiltSitesHtmlInvariants(unittest.TestCase):
             pages: dict[str, tuple[str, _AudioAndDomInspector]] = {}
             for html_file in sorted(site_dir.rglob("*.html")):
                 rel = html_file.relative_to(site_dir).as_posix()
+                if rel in build_site.LEGACY_HTML_REDIRECTS:
+                    continue
                 raw = html_file.read_text(encoding="utf-8")
                 inspector = _AudioAndDomInspector()
                 inspector.feed(raw)

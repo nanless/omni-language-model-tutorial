@@ -176,7 +176,7 @@ def setup_canvas(figsize: tuple[float, float], xlim: tuple[float, float], ylim: 
 
 
 # ---------------------------------------------------------------------------
-# Chapter 14 Concept Diagrams: fig130 .. fig131
+# Chapter 15 Concept Diagrams: fig130 .. fig131
 # ---------------------------------------------------------------------------
 
 def make_fig130_concept_array_to_omni_bridge() -> Path:
@@ -254,7 +254,7 @@ def make_fig130_concept_array_to_omni_bridge() -> Path:
     ax.text(bx0 - 0.10, 4.39, "OA / GenSE", ha="right", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=5)
     ax.text(bx0 + 0.90, 4.39, "低伪影 · WER 下降", ha="left", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=6)
 
-    # Path A: Observation Adding with FIXED Ch14 Eq.(14-7) alpha direction!
+    # Path A: Observation Adding with FIXED Ch14 Eq.(15-7) alpha direction!
     draw_box(ax, 4.88, 2.74, 4.18, 1.28, "", fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.1, rounding=0.07)
     ax.text(6.97, 3.86, "路径 A：观测回混 OA（式 14-7，回混率 " + r"$\omega=1-\alpha$" + "）",
             ha="center", va="center", fontsize=7.7, fontweight=600, color=PALETTE["teal"], zorder=5)
@@ -323,7 +323,7 @@ def make_fig130_concept_array_to_omni_bridge() -> Path:
     ax.plot(f_x, 0.32 + 0.34 * mag_2, color=PALETTE["teal"], lw=1.25, ls="--", zorder=5)
     ax.text(1.79, 0.74, "梳状滤波: 10 ms(红) vs 2 ms(绿)", ha="center", va="center", fontsize=7.5, color=PALETTE["ink"], zorder=6)
 
-    ax.text(3.42, 0.72, "物理延迟红线 · 助听器 < 5 ms 梳状滤波墙（详见 §14.4）：",
+    ax.text(3.42, 0.72, "物理延迟红线 · 助听器 < 5 ms 梳状滤波墙（详见 §15.4）：",
             ha="left", va="center", fontsize=8.0, fontweight=600, color=PALETTE["rust"], zorder=5)
     ax.text(3.42, 0.37,
             "直达/放大声差 > 5 ms 诱发剧烈金属陷波 → 80 ms Codec 仅异步旁路，耳内驻留亚 5 ms 因果前端。",
@@ -528,7 +528,7 @@ def make_fig131_concept_foa_so3_sing_sensing() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Chapter 15 Concept Diagrams: fig132 .. fig133
+# Chapter 16 Concept Diagrams: fig132 .. fig133
 # ---------------------------------------------------------------------------
 
 def make_fig132_concept_continuous_lm_calm_vibevoice() -> Path:
@@ -818,10 +818,10 @@ def make_fig133_concept_discrete_diffusion_diffa() -> Path:
 def make_fig134_concept_audio_attack_defense_stack() -> Path:
     fig, ax = setup_canvas(
         (13.6, 6.6), (0, 13.6), (0, 6.6),
-        "自底向上音频信号流四层攻击面与纵深多模态防御栈（匹配 §16.1 信号层级）",
+        "自底向上音频信号流四层攻击面与纵深多模态防御栈（匹配 §17.1 信号层级）",
     )
 
-    # Far-left upward signal-flow spine (strictly bottom-to-top matching Ch 16 L33!)
+    # Far-left upward signal-flow spine (strictly bottom-to-top matching Ch 17 L33!)
     draw_box(ax, 0.16, 0.24, 0.56, 5.96, "", fc=TINTS["slate"], ec=PALETTE["slate"], lw=1.05, rounding=0.08)
     draw_arrow(ax, (0.44, 0.62), (0.44, 5.82), color=PALETTE["blue"], lw=2.2, style="-|>,head_length=7.0,head_width=4.2", zorder=6)
     ax.text(0.44, 3.22, "自底向上信号流", ha="center", va="center", fontsize=8.0, fontweight=600, color=PALETTE["blue"],
@@ -1035,16 +1035,16 @@ def make_fig135_concept_latent_watermark_compliance() -> Path:
              "取舍：抗重编码与语音克隆洗白，须接入生成主干或编解码器内部",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=0.95, fontsize=7.8, text_color=PALETTE["ink"], fontweight=600)
 
-    # ---- Crisp 1-Line Global Compliance Badge at Bottom (§16.5.3 owns the prose table!) ----
+    # ---- Crisp 1-Line Global Compliance Badge at Bottom (§17.5.3 owns the prose table!) ----
     draw_box(ax, 0.18, 0.16, 13.24, 0.54,
-             "合规落点（§16.5.3）：EU AI Act（透明度准则推荐双层） / CA SB 942 (2026-08-02, AB 853) / GB 45438 → C2PA + 鲁棒水印",
+             "合规落点（§17.5.3）：EU AI Act（透明度准则推荐双层） / CA SB 942 (2026-08-02, AB 853) / GB 45438 → C2PA + 鲁棒水印",
              fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.15, fontsize=8.0, text_color=PALETTE["blue"], fontweight=600, rounding=0.07)
 
     return save_concept_png(fig, FIG_DIR / "fig135_concept_latent_watermark_compliance.png")
 
 
 # ---------------------------------------------------------------------------
-# Chapter 17 Concept Diagrams: fig136 .. fig137
+# Chapter 18 Concept Diagrams: fig136 .. fig137
 # ---------------------------------------------------------------------------
 
 def make_fig136_concept_avatar_multiclock_sync() -> Path:
@@ -1725,7 +1725,7 @@ def make_fig141_concept_six_layer_triage_map() -> Path:
              fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.35, fontsize=7.7, text_color=PALETTE["rust"], fontweight=600, rounding=0.09)
     draw_arrow(ax, (1.69, 5.54), (2.02, 5.54), color=PALETTE["ink"], lw=1.7)
 
-    # ---- Top Row: L1 -> L2 -> L3 (y_base = 3.44, 1-to-1 aligned with §20.3.2 & fig84!) ----
+    # ---- Top Row: L1 -> L2 -> L3 (y_base = 3.44, 1-to-1 aligned with §21.3.2 & fig84!) ----
     top_stages = [
         (2.04, "L1", "声学采集与回声", r"探针：双声道 $\mathrm{ERLE}$" + "\n4–7.5 kHz · AudioWorklet", "恢复 AEC 参考 · 切宽带麦\n独立线程环形缓冲", PALETTE["rust"], TINTS["rust"]),
         (5.84, "L2", "前端与编解码", r"探针：HTK/Slaney · 声调 $f_0$" + "\n流式块边界 OLA 爆音", "锁死梅尔标度 · Split-RVQ\n因果卷积缓存 + 互补 OLA", PALETTE["blue"], TINTS["blue"]),
@@ -1789,18 +1789,18 @@ def make_fig141_concept_six_layer_triage_map() -> Path:
 def make_fig142_concept_gate3_math_unification() -> Path:
     fig, ax = setup_canvas(
         (13.6, 6.8), (0, 13.6), (0, 6.8),
-        "三层数学依赖网络：底层 4 基础关卡 → 关卡 3 工具箱 (§21.1–§21.6) → 全书工程主干章节",
+        "三层数学依赖网络：底层 4 基础关卡 → 关卡 3 工具箱 (§22.1–§22.6) → 全书工程主干章节",
     )
 
     # ---- Tier Labels on Left Edge? No, clean horizontal tier header tags to keep full width ----
-    # ---- TOP TIER (y = 5.26 .. 6.26): Host Engineering Chapters (Ch 11, 15, 13, 14, 12, 16/18) ----
+    # ---- TOP TIER (y = 5.26 .. 6.26): Host Engineering Chapters (Ch 10, 15, 13, 14, 12, 16/18) ----
     chapters = [
-        (0.18, 2.04, "Ch 11 · 后训练与 RL", "音频 RL / 偏好对齐\n(+Ch 5 热词 · Ch 8)", PALETTE["rust"], TINTS["rust"]),
-        (2.40, 2.04, "Ch 15 · 扩散音频 LM", "DIFFA-2 / LLaDA-TTS\n块扩散流式 KV", PALETTE["plum"], TINTS["plum"]),
-        (4.62, 1.98, "Ch 13 · 评测红线", "对比表征与分布距离\n(+Ch 7 CLAP · Ch 8)", PALETTE["blue"], TINTS["blue"]),
-        (6.84, 2.04, "Ch 14 · 空间与阵列", "FOA / SO(3) 空间音频\n直连姊妹书前端", PALETTE["teal"], TINTS["teal"]),
-        (9.08, 2.08, "Ch 9 & 10 · 双工智能体", "四态轮次 CTMC / 停顿风险\n并发排队尾延迟 SLO", PALETTE["ochre"], TINTS["ochre"]),
-        (11.34, 2.08, "Ch 12 · Serving 量化", "三子系统 KKT 异构位宽\n(+Ch 16 对抗曲率界)", PALETTE["slate"], TINTS["slate"]),
+        (0.18, 2.04, "Ch 10 · 后训练与 RL", "音频 RL / 偏好对齐\n(+Ch 5 热词 · Ch 8)", PALETTE["rust"], TINTS["rust"]),
+        (2.40, 2.04, "Ch 16 · 扩散音频 LM", "DIFFA-2 / LLaDA-TTS\n块扩散流式 KV", PALETTE["plum"], TINTS["plum"]),
+        (4.62, 1.98, "Ch 14 · 评测红线", "对比表征与分布距离\n(+Ch 7 CLAP · Ch 8)", PALETTE["blue"], TINTS["blue"]),
+        (6.84, 2.04, "Ch 15 · 空间与阵列", "FOA / SO(3) 空间音频\n直连姊妹书前端", PALETTE["teal"], TINTS["teal"]),
+        (9.08, 2.08, "Ch 11 & 10 · 双工智能体", "四态轮次 CTMC / 停顿风险\n并发排队尾延迟 SLO", PALETTE["ochre"], TINTS["ochre"]),
+        (11.34, 2.08, "Ch 13 · Serving 量化", "三子系统 KKT 异构位宽\n(+Ch 17 对抗曲率界)", PALETTE["slate"], TINTS["slate"]),
     ]
     ch_centers = []
     for cx0, cw, chead, cbody, cec, cfc in chapters:
@@ -1809,35 +1809,35 @@ def make_fig142_concept_gate3_math_unification() -> Path:
         ax.text(cx0 + cw / 2, 5.56, cbody, ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], linespacing=1.28, zorder=5)
         ch_centers.append(cx0 + cw / 2)
 
-    # ---- MIDDLE TIER (y = 2.66 .. 4.46): Appendix C Gate 3 Six Math Toolboxes (§21.1 .. §21.6) ----
-    # Explicitly fixes: (1) N5 symbol r collision in §21.1; (2) 反幂等 Q_abs^2 = -Q_abs (非幂等) in §21.2!
+    # ---- MIDDLE TIER (y = 2.66 .. 4.46): Appendix C Gate 3 Six Math Toolboxes (§22.1 .. §22.6) ----
+    # Explicitly fixes: (1) N5 symbol r collision in §22.1; (2) 反幂等 Q_abs^2 = -Q_abs (非幂等) in §22.2!
     toolboxes = [
-        (0.18, 2.10, "§21.1 音频 RL/DiffRO",
+        (0.18, 2.10, "§22.1 音频 RL/DiffRO",
          [r"$k_3(\rho_{\mathrm{ref}})=\rho_{\mathrm{ref}}-1-\ln\rho_{\mathrm{ref}}$",
           r"GSPO: $s_j=(\prod_t\rho_t)^{1/L}$",
           r"($\rho_{\mathrm{ref}}\neq\rho_t\neq$奖励 $r$)"],
          PALETTE["rust"], TINTS["rust"]),
-        (2.42, 2.10, "§21.2 吸收态扩散",
+        (2.42, 2.10, "§22.2 吸收态扩散",
          [r"反幂等 $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$",
           r"(非幂等；$-\mathbf{Q}_{\mathrm{abs}}$ 幂等)",
           r"$e^{\Lambda\mathbf{Q}_{\mathrm{abs}}}$ · VRPO 对偶"],
          PALETTE["plum"], TINTS["plum"]),
-        (4.66, 2.10, "§21.3 InfoNCE / FAD",
+        (4.66, 2.10, "§22.3 InfoNCE / FAD",
          [r"$I\geq\ln K-\mathcal{L}_{\mathrm{InfoNCE}}$",
           "PSD 安全 Bures 距离",
           r"$1/n$ 外推无偏 $\mathrm{FAD}_\infty$"],
          PALETTE["blue"], TINTS["blue"]),
-        (6.90, 2.10, r"§21.4 FOA 与 $\mathrm{SO}(3)$",
+        (6.90, 2.10, r"§22.4 FOA 与 $\mathrm{SO}(3)$",
          [r"$\vec{I}_a=\mathrm{Re}\{W_{\mathrm{FOA}}^*\vec{v}\}$",
           r"$\mathrm{diag}(1,\mathbf{D}^{(1)}(\mathbf{R}))$",
           "4×4 正交旋转等变"],
          PALETTE["teal"], TINTS["teal"]),
-        (9.14, 2.06, "§21.5 排队与轮次",
+        (9.14, 2.06, "§22.5 排队与轮次",
          [r"Kingman 尾延迟 $W_q$",
           r"竞争风险 $\dot{\mathbf{p}}=\mathbf{p}\mathbf{Q}$",
           "回馈 vs 打断风险率"],
          PALETTE["ochre"], TINTS["ochre"]),
-        (11.34, 2.08, "§21.6 海森量化 KKT",
+        (11.34, 2.08, "§22.6 海森量化 KKT",
          [r"$\Delta\mathcal{L}\approx\frac{1}{2}\mathrm{tr}(\mathbf{H})\sigma_q^2$",
           r"峰度 $\kappa\mapsto B_\ell^*$ 最优位宽",
           "高敏感层高比特保护"],
@@ -1851,21 +1851,21 @@ def make_fig142_concept_gate3_math_unification() -> Path:
             ax.text(tx0 + tw / 2, 3.74 - li * 0.42, ltxt, ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], zorder=5)
         tb_centers.append(tx0 + tw / 2)
 
-    # 1-to-1 vertical dependency edges matching Ch 21 summary table (§21.5 -> Ch 9 & 10; §21.6 -> Ch 12)!
+    # 1-to-1 vertical dependency edges matching Ch 21 summary table (§22.5 -> Ch 11 & 10; §22.6 -> Ch 13)!
     mid_to_top_primary = [
-        (0, 0, 0.0, 0.0, PALETTE["rust"]),    # §21.1 -> Ch 11
-        (1, 1, 0.0, 0.0, PALETTE["plum"]),    # §21.2 -> Ch 15
-        (2, 2, 0.0, 0.0, PALETTE["blue"]),    # §21.3 -> Ch 13 (+Ch 7/8)
-        (3, 3, 0.0, 0.0, PALETTE["teal"]),    # §21.4 -> Ch 14
-        (4, 4, 0.0, 0.0, PALETTE["ochre"]),   # §21.5 -> Ch 9 & 10
-        (5, 5, 0.0, 0.0, PALETTE["slate"]),   # §21.6 -> Ch 12
+        (0, 0, 0.0, 0.0, PALETTE["rust"]),    # §22.1 -> Ch 10
+        (1, 1, 0.0, 0.0, PALETTE["plum"]),    # §22.2 -> Ch 16
+        (2, 2, 0.0, 0.0, PALETTE["blue"]),    # §22.3 -> Ch 14 (+Ch 7/8)
+        (3, 3, 0.0, 0.0, PALETTE["teal"]),    # §22.4 -> Ch 15
+        (4, 4, 0.0, 0.0, PALETTE["ochre"]),   # §22.5 -> Ch 11 & 10
+        (5, 5, 0.0, 0.0, PALETTE["slate"]),   # §22.6 -> Ch 13
     ]
     for si, di, sx_off, dx_off, col in mid_to_top_primary:
         p0 = (tb_centers[si] + sx_off, 4.44)
         p1 = (ch_centers[di] + dx_off, 5.21)
         draw_arrow(ax, p0, p1, color=col, lw=1.6, rad=0.0)
 
-    # Secondary cross-link (§21.5 Kingman serving tail latency -> Ch 12 Serving) cleanly routed across the open gap
+    # Secondary cross-link (§22.5 Kingman serving tail latency -> Ch 13 Serving) cleanly routed across the open gap
     draw_arrow(ax, (tb_centers[4] + 0.32, 4.44), (ch_centers[5] - 0.32, 5.21), color=PALETTE["ochre"], lw=1.2, ls="--", rad=-0.06)
 
     # ---- BOTTOM FOUNDATION TIER (y = 0.88 .. 1.82): 4 Gate 1/2 Engines (matches Ch 21 L826!) ----
@@ -1883,16 +1883,16 @@ def make_fig142_concept_gate3_math_unification() -> Path:
         f_centers.append(fx0 + fw / 2)
 
     # Upward Many-to-Many Foundation Edges: Bottom 4 Engines -> Middle 6 Gate-3 Toolboxes
-    # Offset paired arrowheads landing on §21.5 and §21.6 horizontally by ±0.28 so ZERO arrowheads stack!
+    # Offset paired arrowheads landing on §22.5 and §22.6 horizontally by ±0.28 so ZERO arrowheads stack!
     f_to_mid = [
-        (0, 3, -0.10, 0.0, PALETTE["teal"], "-"),     # 1A -> §21.4 FOA/SO(3)
-        (0, 5, +0.10, -0.28, PALETTE["teal"], "--"),  # 1A -> §21.6 quant SNR (left slot)
-        (1, 0, -0.10, 0.0, PALETTE["rust"], "-"),     # 1B -> §21.1 RL/GSPO
-        (1, 4, +0.10, -0.28, PALETTE["rust"], "--"),  # 1B -> §21.5 queue/turn (left slot)
-        (2, 2, -0.10, 0.0, PALETTE["blue"], "-"),     # 2a -> §21.3 InfoNCE/FAD
-        (2, 5, +0.10, +0.28, PALETTE["blue"], "-"),   # 2a -> §21.6 Hessian KKT (right slot)
-        (3, 1, -0.10, 0.0, PALETTE["plum"], "-"),     # 2b -> §21.2 CTMC diffusion
-        (3, 4, +0.10, +0.28, PALETTE["plum"], "-"),   # 2b -> §21.5 CTMC turn (right slot)
+        (0, 3, -0.10, 0.0, PALETTE["teal"], "-"),     # 1A -> §22.4 FOA/SO(3)
+        (0, 5, +0.10, -0.28, PALETTE["teal"], "--"),  # 1A -> §22.6 quant SNR (left slot)
+        (1, 0, -0.10, 0.0, PALETTE["rust"], "-"),     # 1B -> §22.1 RL/GSPO
+        (1, 4, +0.10, -0.28, PALETTE["rust"], "--"),  # 1B -> §22.5 queue/turn (left slot)
+        (2, 2, -0.10, 0.0, PALETTE["blue"], "-"),     # 2a -> §22.3 InfoNCE/FAD
+        (2, 5, +0.10, +0.28, PALETTE["blue"], "-"),   # 2a -> §22.6 Hessian KKT (right slot)
+        (3, 1, -0.10, 0.0, PALETTE["plum"], "-"),     # 2b -> §22.2 CTMC diffusion
+        (3, 4, +0.10, +0.28, PALETTE["plum"], "-"),   # 2b -> §22.5 CTMC turn (right slot)
     ]
     for fi, ti, fx_off, tx_off, col, ls_e in f_to_mid:
         p0 = (f_centers[fi] + fx_off, 1.82)

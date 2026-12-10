@@ -29,6 +29,150 @@ LAYER3_HARNESS_RE = re.compile(r"\bPCG64\b|STATE\.npz|test_codes_|r[123]_0\d_")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME)\b|待补|待核实|链接待补")
 LEGACY_21DOC_APP_RE = re.compile(r"附录\s*C\s*[（(]?\s*§18\.|18_appendix-advanced-math\.md")
 
+# Appendix A Global Notation Rules (N1, N5, N6, N7, N8)
+MATH_HAN_RE = re.compile(r"[\u4e00-\u9fff]")
+MATH_OBSOLETE_RM_RE = re.compile(r"\\rm\b")
+N1_LAYER_ELL_RE = re.compile(
+    r"第\s*\$?\\ell[^$\n]{0,12}\$?\s*层"
+    r"|\b[Ll]ayers?\s+\$?\\ell\b"
+    r"|\^\{\(\\ell[^}]*\)\}"
+    r"|\\mathbf\{[HbW]\}_\{?\\ell\b"
+    r"|\b[kKsSdDRPCwB]_\{?\\ell\b"
+    r"|\\(?:lambda|gamma|Delta|rho)_\{?\\ell\b"
+    r"|p_\\ell\^"
+)
+N5_BARE_TEMP_CFG_RE = re.compile(
+    r"(?:温度|[Tt]emperature)\s*[（(]?\s*\$T(?:\s*[=><≈\\]|\$)"
+    r"|^\|\s*\$T\s*=\s*\d"
+    r"|\\Delta\s*S\s*/\s*T(?![_a-zA-Z])"
+    r"|\$w_1\s*=\s*w_2\s*=\s*w\$"
+    r"|(?:CFG|引导权重|guidance\s+(?:weight|scale))\s*\$w(?:\s*[=><≥\\]|\$)"
+)
+N5_META_EXEMPT_RE = re.compile(r"不得裸写|[Nn]ever\s+write\s+bare|Form\s+A\s*\(\$w\$\)|形式\s*A（\$w\$）|`E20-07`")
+N6_FOA_BARE_W_RE = re.compile(
+    r"\[W,\s*[YZX],\s*[YZX],\s*[YZX]\]"
+    r"|\[W/\\sqrt\{2\}"
+    r"|对\s*\$W\$\s*额外"
+    r"|factor\s+on\s+\$W\$"
+)
+N6_MATH_UPPER_F0_RE = re.compile(r"(?<![A-Za-z\\])F_0\b")
+_MEM_CTX = r"(?:显存|内存|缓存|KV\s*(?:Cache|cache)|VRAM|\bRAM\b|HBM|\bmemory\b|footprint)"
+_DEC_UNIT = r"(?:(?:\d+(?:\.\d+)?|[~<>≈]\s*\d+(?:\.\d+)?|十\s*|百\s*)\s*`?(?:KB|MB|GB|TB)\b(?!\s*/\s*s))"
+N7_DECIMAL_BYTE_RE = re.compile(
+    rf"{_MEM_CTX}[^。；\n|]{{0,28}}?{_DEC_UNIT}|{_DEC_UNIT}[^。；\n|]{{0,18}}?{_MEM_CTX}",
+    re.IGNORECASE,
+)
+N7_EXEMPT_LINE_RE = re.compile(
+    r"\b(?:KiB|MiB|GiB|TiB)\b"
+    r"|GB\s*(?:/T\s*)?\d{4,5}"
+    r"|十进制|\bdecimal\b"
+    r"|10\^(?:6|8|9|\{12\})"
+    r"|TB/s|B_\{\\mathrm\{HBM\}\}|201\.0|`3\.3\s*GB`"
+)
+
+
+def _iter_math_spans(body: str):
+    """Yield (line_no, math_inner) across inline $...$ and single/multi-line $$...$$."""
+    lines = body.splitlines()
+    in_disp = False
+    disp_start = 1
+    disp_buf: list[str] = []
+    for idx, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped == "$$":
+            if not in_disp:
+                in_disp = True
+                disp_start = idx
+                disp_buf = []
+            else:
+                in_disp = False
+                yield disp_start, "\n".join(disp_buf)
+            continue
+        if in_disp:
+            disp_buf.append(line)
+            continue
+        i = 0
+        n = len(line)
+        while i < n:
+            ch = line[i]
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "`":
+                ticks = 1
+                while i + ticks < n and line[i + ticks] == "`":
+                    ticks += 1
+                end = line.find("`" * ticks, i + ticks)
+                if end == -1:
+                    break
+                i = end + ticks
+                continue
+            if ch == "$":
+                if i + 1 < n and line[i + 1] == "$":
+                    end = line.find("$$", i + 2)
+                    if end == -1:
+                        break
+                    yield idx, line[i + 2 : end]
+                    i = end + 2
+                else:
+                    j = i + 1
+                    while j < n:
+                        if line[j] == "\\" and j + 1 < n:
+                            j += 2
+                            continue
+                        if line[j] == "$":
+                            break
+                        j += 1
+                    if j < n and line[j] == "$":
+                        yield idx, line[i + 1 : j]
+                        i = j + 1
+                    else:
+                        i += 1
+            else:
+                i += 1
+
+
+def _check_global_notation_rules(body: str, display_path: str, report: "FileReport") -> None:
+    """Enforce Appendix A global notation rules N1, N5, N6, N7, N8 on chapter body."""
+    for line_no, math_inner in _iter_math_spans(body):
+        m_han = MATH_HAN_RE.search(math_inner)
+        if m_han:
+            report.hard_fails.append(
+                Finding(display_path, line_no, "n8_cjk_in_math", _compact_snippet(math_inner))
+            )
+        if MATH_OBSOLETE_RM_RE.search(math_inner):
+            report.hard_fails.append(
+                Finding(display_path, line_no, "n8_obsolete_tex_rm", _compact_snippet(math_inner))
+            )
+
+    for idx, line in enumerate(body.splitlines(), 1):
+        if "\ell" in line and r"\ell_{\mathrm{lyr}}" not in line:
+            m_n1 = N1_LAYER_ELL_RE.search(line)
+            if m_n1:
+                report.hard_fails.append(
+                    Finding(display_path, idx, "n1_layer_ell_collision", _compact_snippet(m_n1.group(0)))
+                )
+
+        if not N5_META_EXEMPT_RE.search(line):
+            m_n5 = N5_BARE_TEMP_CFG_RE.search(line)
+            if m_n5:
+                report.hard_fails.append(
+                    Finding(display_path, idx, "n5_bare_temp_or_cfg", _compact_snippet(m_n5.group(0)))
+                )
+
+        m_n6 = N6_FOA_BARE_W_RE.search(line)
+        if m_n6:
+            report.hard_fails.append(
+                Finding(display_path, idx, "n6_bare_foa_w_or_upper_f0", _compact_snippet(m_n6.group(0)))
+            )
+
+        if N7_DECIMAL_BYTE_RE.search(line) and not N7_EXEMPT_LINE_RE.search(line):
+            m_n7 = N7_DECIMAL_BYTE_RE.search(line)
+            assert m_n7 is not None
+            report.hard_fails.append(
+                Finding(display_path, idx, "n7_decimal_memory_unit", _compact_snippet(line))
+            )
+
 NESTED_PAREN_RE = re.compile(r"（[^（）]*（[^（）]*）[^（）]*）")
 SPEEDRUN_JUMP_RE = re.compile(r"(?:立得|即得|两行(?:证明|即)|一步(?:即|算出|化简|导出)|显然|易得|当场拆穿)")
 ALARMIST_PROHIBITION_RE = re.compile(r"(?:绝不能|决不能|严禁|切勿|千万不要)")
@@ -228,6 +372,8 @@ def lint_text(text: str, display_path: str, *, english: bool = False, manifest: 
             report.hard_fails.append(
                 Finding(display_path, _line_number_at(body, m.start()), rule_name, _compact_snippet(m.group(0)))
             )
+
+    _check_global_notation_rules(body, display_path, report)
 
     # Soft warnings
     for block_start, block in _iter_blocks(body):

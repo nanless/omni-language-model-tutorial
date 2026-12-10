@@ -469,7 +469,8 @@ def verify_site_contract(
         expected_pages.append(site_dir / "research" / hb["html"])
 
     if site_dir.is_dir():
-        actual_ch_names = {p.name for p in site_dir.glob("*.html")}
+        legacy_redirects = set(getattr(build_site, "LEGACY_HTML_REDIRECTS", {}).keys())
+        actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects
         if actual_ch_names != expected_ch_names:
             missing = sorted(expected_ch_names - actual_ch_names)
             extra = sorted(actual_ch_names - expected_ch_names)

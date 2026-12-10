@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="65f1a604e54e">
+<meta name="tutorial-source-digest" content="8264cfbad3b5">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -458,38 +458,38 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
-<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
+<li><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
-<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
 </ul>
 <div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-<li><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+<li><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
 </ul>
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<li><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 </li>
-<li><a href="20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 </li>
-<li><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -661,7 +661,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 \end{aligned} \tag{4-7}$$</p>
 <p>Out-of-bounds indices map to <code>&lt;BOS&gt;</code> / <code>&lt;PAD&gt;</code> embeddings. Degenerate check: $\Delta_q \equiv 0$ reduces to Parallel; $Q = 1$ merges all three into 1D autoregression. In <code>E04-01</code> ($8\ \mathrm{s}, 12.5\ \mathrm{Hz}, T_a=100, Q=8$), delay needs only $107$ steps vs. $800$ for Flatten ($1.80\%$ attention pairs), yet pushes frame-1 latency to $640\ \mathrm{ms}$.</p>
 <h4 id="sec-3">3. RQ-Transformer (Temporal–Depth Hierarchy) and Acoustic Delay $\Delta_{\mathrm{ac}}$</h4>
-<p>Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. <strong>Moshi</strong> (<code>arXiv:2410.00037</code>; duplex state machines in Chapter 9) splits temporal and intra-frame depth modeling across an <strong>RQ-Transformer</strong> paired with time-aligned <strong>Inner Monologue</strong> text tokens $W_t$:</p>
+<p>Waiting $640\ \mathrm{ms}$ at $Q = 8$ is too sluggish for full-duplex dialogue. <strong>Moshi</strong> (<code>arXiv:2410.00037</code>; duplex state machines in Chapter 11) splits temporal and intra-frame depth modeling across an <strong>RQ-Transformer</strong> paired with time-aligned <strong>Inner Monologue</strong> text tokens $W_t$:</p>
 <ol>
 <li><strong>Temporal Transformer (once per frame)</strong>: Sums all $17$ previous-frame embeddings (1 text + 8 system + 8 user codes) into a 7B trunk:
    <span id="eq-4-8" class="equation-anchor">$$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$</span></li>
@@ -794,19 +794,19 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
    <span id="eq-4-13" class="equation-anchor">$$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{4-13}$$</span>
    <strong>Why <code>1:2</code> instead of natural speaking ratio <code>1:3.5</code>?</strong> Over-budgeting text slightly guarantees that <strong>text always runs ahead of speech like a teleprompter</strong>! Once text finishes <code>&lt;EOS&gt;</code>, remaining tail audio emits continuously; playback starts after buffering just 10 speech tokens (at global step 23, <code>E04-06</code>).</li>
 </ol>
-<figure id="fig-146" class="book-figure"><a class="figure-original" href="../figures_en/fig146_concept_interleaved_ar_strip.png" title="Open full-size figure"><img alt="Figure 146: Comparison of audio-only single-stream autoregression versus 13:26 text-speech interleaved autoregression and shared KV caching" src="../figures_en/fig146_concept_interleaved_ar_strip.png" /></a><figcaption>Figure 146: Comparison of audio-only single-stream autoregression versus 13:26 text-speech interleaved autoregression and shared KV caching</figcaption></figure>
+<figure id="fig-146" class="book-figure"><a class="figure-original" href="../figures_en/fig146_concept_interleaved_ar_strip.png" title="Open full-size figure"><img alt="Figure 146: Comparison of audio-only single-stream autoregression versus GLM-4-Voice fixed 13:26 text-speech interleaving and dynamic interleaving" src="../figures_en/fig146_concept_interleaved_ar_strip.png" /></a><figcaption>Figure 146: Comparison of audio-only single-stream autoregression versus GLM-4-Voice fixed 13:26 text-speech interleaving and dynamic interleaving</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-146">Figure 146</a></strong>:</p>
 <ol>
 <li><strong>Spot the audio-only pain point in panel (a)</strong>: Emitting pure acoustic tokens <code>A1 A2 ... A52</code> with no explicit text anchor invites logical drift, arithmetic errors, and mispronounced names on long answers.</li>
-<li><strong>Trace the red dashed TTFA playback line in panel (b)</strong>: The model rapidly drafts 13 text tokens <code>T1..T13</code>, crosses the red dashed TTFA boundary to begin streaming speech (starting playback after the first 10 audio tokens), and emits 26 speech tokens <code>A1..A26</code> ($2.08\ \mathrm{s}$). The blue arc anchors speech to the preceding 13 text tokens, while the green arc lets <code>T14..T26</code> attend back to past acoustic prosody.</li>
-<li><strong>Notice the purple unified KV pointer at the bottom</strong>: Text and speech share <strong>one causal attention chain and unified KV cache append pointer</strong>, achieving low latency and sharp reasoning with minimal architectural changes.</li>
+<li><strong>Trace GLM-4-Voice's fixed <code>13:26</code> ribbon and red dashed TTFA playback line in panel (b)</strong>: The model rapidly drafts 13 text tokens <code>T1..T13</code>, crosses the red dashed TTFA boundary to begin streaming speech (starting playback after the first 10 audio tokens), and emits 26 speech tokens <code>A1..A26</code> ($2.08\ \mathrm{s}$). The blue arc anchors speech to the preceding 13 text tokens, while the green arc lets <code>T14..T26</code> attend back to past acoustic prosody.</li>
+<li><strong>Notice the purple unified KV pointer and schedule attribution</strong>: Text and speech share <strong>one causal attention chain and unified KV cache append pointer</strong>; note that the fixed <code>13:26</code> chunk schedule belongs specifically to <strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>), whereas <strong>Step-Audio-2</strong> and <strong>Qwen3.5 ARIA</strong> evolve toward semantic-adaptive dynamic interleaving.</li>
 </ol>
 <h3 id="sec-4-2-2">4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks</h3>
-<p><strong>Wall 1</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to <strong><code>2:3</code></strong>? Check block durations (<code>E04-07</code>):</p>
+<p><strong>Single-codebook prosody bottleneck</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to <strong><code>2:3</code></strong>? Check block durations (<code>E04-07</code>):</p>
 <p id="eq-4-14" class="equation-anchor">$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$</p>
 <p>Every $120\ \mathrm{ms}$ aligns $2$ semantic + $3$ acoustic tokens with zero long-term drift (~$467\ \mathrm{bps}$), though combined rate climbs to $41.7\ \mathrm{tok/s}$ ($14\times$ text). Later generations evolved through <strong>Step-Audio-AQAA</strong> (<code>2506.08967</code>) and 8B latent-encoder <strong>Step-Audio 2</strong> (<code>2507.16632</code>) up to full-duplex Think-While-Speaking <strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>; reasoning Step-Audio-R1 in Chapters 7 and 11).</p>
 <h3 id="sec-4-2-3">4.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads</h3>
-<p><strong>Wall 2</strong>: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. <strong>Kimi-Audio</strong> (<code>arXiv:2504.18425</code>, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:</p>
+<p><strong>Input quantization loss and shared-softmax competition</strong>: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. <strong>Kimi-Audio</strong> (<code>arXiv:2504.18425</code>, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:</p>
 <ol>
 <li><strong>Continuous + discrete input fusion</strong>: Every $12.5\ \mathrm{Hz}$ frame sums a discrete semantic VQ embedding with a projected continuous Whisper vector, keeping both semantic alignment and ambient fidelity:
    <span id="eq-4-15" class="equation-anchor">$$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{4-15}$$</span></li>
@@ -927,7 +927,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 </tr>
 </tbody>
 </table></div>
-<p>Note: <strong>MiniCPM-o 2.6</strong> (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and <strong>4.5</strong> (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 9).</p>
+<p>Note: <strong>MiniCPM-o 2.6</strong> (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and <strong>4.5</strong> (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).</p>
 <h3 id="sec-4-3-2">4.3.2 3D Time-Aligned Multimodal RoPE (TMRoPE): From Qwen2.5 <code>40 ms</code> to Qwen3 <code>80 ms</code> Interleaved Clocks</h3>
 <p>When Thinker ingests text, audio, and video together, standard 1D RoPE hits a <strong>physical time-misalignment wall</strong>.</p>
 <h4 id="sec-1-3">1. Physical Intuition and 4-Second Hand Example (<code>E04-11</code>, Qwen2.5-Omni <code>40 ms</code> Baseline)</h4>
@@ -968,7 +968,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <figure id="fig-103" class="book-figure"><a class="figure-original" href="../figures_en/fig103_concept_tmrope_3d_cube.png" title="Open full-size figure"><img alt="Figure 103: 3D TMRoPE coordinate cube, 2-second chunk interleaving protocol, and 1D sequence-index misalignment contrast" src="../figures_en/fig103_concept_tmrope_3d_cube.png" /></a><figcaption>Figure 103: 3D TMRoPE coordinate cube, 2-second chunk interleaving protocol, and 1D sequence-index misalignment contrast</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-103">Figure 103</a></strong>:</p>
 <ol>
-<li><strong>Read the 3D cube in panel (a)</strong>: Text <code>(n,n,n)</code> and audio <code>(p_t,p_t,p_t)</code> march along the same purple diagonal, while video frames <code>#1 (p_t=1)</code> and <code>#2 (p_t=4)</code> form 2D planes slicing perpendicularly across time.</li>
+<li><strong>Read the 3D cube in panel (a)</strong>: Text $(n,n,n)$ and audio $(p_t,p_t,p_t)$ march along the same purple diagonal, while video frames <code>#1</code> $(p_t=1)$ and <code>#2</code> $(p_t=4)$ form 2D planes slicing perpendicularly across time.</li>
 <li><strong>Read panel (b)'s top and middle bands</strong>: The top band confirms the 128D head splits <code>32 + 48 + 48</code>; the middle band illustrates the streaming <code>2 s</code> interleave protocol sharing $p_t \in [0, 50)$ across paired audio-video blocks.</li>
 <li><strong>Check the yellow callout at bottom right</strong>: Shows how $t = 1.0\ \mathrm{s}$'s <code>537</code>-token 1D gap snaps instantly to $\Delta p_t = 0$ on the <code>40 ms</code> clock.</li>
 </ol>
@@ -1105,7 +1105,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <tr>
 <td><strong>Post-Training RL</strong></td>
 <td>SFT / RLHF</td>
-<td><strong>GSPO sequence RL</strong> (Ch. 11)</td>
+<td><strong>GSPO sequence RL</strong> (Ch. 10)</td>
 <td>GSPO-family RL</td>
 <td>Multimodal agentic RL</td>
 </tr>
@@ -1248,10 +1248,10 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <li><strong>Read panel (b)'s axes and lower-right sweet spot</strong>: <strong>x-axis is BF16 static weight VRAM (proportional to total params)</strong>; <strong>y-axis is active params per decode step (governing latency)</strong>! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into <strong><code>↘ Lower-right (high capacity + low decode latency)</code></strong>.</li>
 <li><strong>Remember full-bundle VRAM</strong>: Panel (b) estimates <code>Qwen3-Omni-30B</code> from Thinker's <code>30.5B</code> (~<code>57 GiB</code>), yet serving the full <code>~35.3B</code> Instruct bundle takes <code>70+ GiB</code> in BF16—use FP8 or disaggregated serving on a single 80 GiB GPU.</li>
 </ol>
-<p>Why did <strong>Meta Llama 4</strong> (alongside <strong>Chameleon</strong> and <strong>Emu3</strong>) omit native audio from open weights? Porting 2D vision architectures to live speech collides with three hard walls: (1) a <strong>strict 1D causal clock</strong> ticking every 40–80 ms; (2) <strong>intertwined discrete semantics and continuous prosody</strong>; and (3) <strong>full-duplex simultaneous listen-and-speak dynamics</strong> (Chapter 9).</p>
+<p>Why did <strong>Meta Llama 4</strong> (alongside <strong>Chameleon</strong> and <strong>Emu3</strong>) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a <strong>strict 1D causal clock</strong> ticking every 40–80 ms; (2) <strong>intertwined discrete semantics and continuous prosody</strong>; and (3) <strong>full-duplex simultaneous listen-and-speak dynamics</strong> (Chapter 11).</p>
 <h3 id="sec-4-4-6">4.4.6 Failure Boundary</h3>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds <strong>all total weights</strong> in VRAM (<code>Qwen3-Omni</code> ~35.3B needs <code>70+ GiB</code> BF16), and router jitter inflates token-level RL variance (requiring Chapter 11's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a <code>160 ms</code> buffering floor unsuitable for sub-100 ms duplex turns.</p>
+<p><strong>Section Failure Boundary</strong>: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds <strong>all total weights</strong> in VRAM (<code>Qwen3-Omni</code> ~35.3B needs <code>70+ GiB</code> BF16), and router jitter inflates token-level RL variance (requiring Chapter 10's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a <code>160 ms</code> buffering floor unsuitable for sub-100 ms duplex turns.</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-5">4.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries</h2>
@@ -1262,7 +1262,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <p>Since <strong>GPT-4o</strong> (<code>2410.21276</code>) and <strong>Gemini 1.5 / 2.5</strong> (<code>2403.05530</code>, <code>2507.06261</code>) opened native voice AI, commercial systems have converged on two durable laws:</p>
 <ol>
 <li><strong>Asynchronous "fast mouth" vs. "deep brain" decoupling</strong>: A single trunk pinned to an <code>80 ms</code> frame clock struggles on complex math and multi-step tool chains (Chapter 1's VERA latency plateau). Whether via background <code>thinking_level</code> inside one endpoint (<code>Gemini 4 Live</code>) or a two-tier real-time front-end plus async reasoning tier (<code>OpenAI gpt-live-1.1</code>), <strong>dual-speed compute</strong> breaks the latency-vs-intelligence zero-sum trade-off.</li>
-<li><strong>From passive turn-taking to proactive audio-visual triggering</strong>: <code>Gemini 4 Live</code>'s Proactive Video, <code>SeedRealtime</code>'s unprompted speaking, and open <code>MiniCPM-o 4.5</code>'s proactive gating show assistants continuously watching video and ambient sound to decide <em>when</em> to speak (five-state duplex machines in Chapter 9).</li>
+<li><strong>From passive turn-taking to proactive audio-visual triggering</strong>: <code>Gemini 4 Live</code>'s Proactive Video, <code>SeedRealtime</code>'s unprompted speaking, and open <code>MiniCPM-o 4.5</code>'s proactive gating show assistants continuously watching video and ambient sound to decide <em>when</em> to speak (five-state duplex machines in Chapter 11).</li>
 </ol>
 <p>The table below groups major commercial omni platforms as of December 2026 by architectural archetype:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Commercial Stack / Flagship (2026-12) / Core Archetype)"><table>
@@ -1331,7 +1331,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </tr>
 </tbody>
 </table></div>
-<p>Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 13):</p>
+<p>Before reading the dual-panel landscape below, note what each benchmark tests (full protocols in Chapter 14):</p>
 <ul>
 <li><strong><code>MMAU</code></strong>: Large-scale general audio reasoning accuracy across speech, music, and environmental sound;</li>
 <li><strong><code>VoiceBench</code></strong>: Spoken interaction composite score (0–100) testing instruction following and noise robustness;</li>
@@ -1387,7 +1387,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </table></div>
 <h3 id="sec-4-5-3">4.5.3 Failure Boundary</h3>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 14), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).</p>
+<p><strong>Section Failure Boundary</strong>: Closed commercial omni APIs remove multi-GPU ops overhead, yet impose non-transferable supply-chain risk whenever workloads require on-premise data residency, custom microphone-array front-ends (Chapter 15), or insulation from vendor pricing changes and service shutdowns (such as Hume AI's permanent November 2026 shutdown).</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-6">4.6 Failure Boundaries and 18 Exercises (E04-01 to E04-18)</h2>
@@ -1419,13 +1419,13 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <td><strong>Thinker–Talker + 40 ms TMRoPE</strong></td>
 <td>Half-duplex or state-synced live AV</td>
 <td>Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients</td>
-<td>Add interruption write-back (Ch. 9–10) or finer clock ticks</td>
+<td>Add interruption write-back (Ch. 11–10) or finer clock ticks</td>
 </tr>
 <tr>
 <td><strong>Sparse Top-$k$ MoE + 3:1 DeltaNet</strong></td>
 <td>High-concurrency serving or 256k+ context</td>
 <td>Single-stream local serving still holds all total weights in VRAM; linear state recall degrades on dense key collisions</td>
-<td>Keep 1/4 full-attention refresh layers + quantization (Ch. 12)</td>
+<td>Keep 1/4 full-attention refresh layers + quantization (Ch. 13)</td>
 </tr>
 <tr>
 <td><strong>Fixed-ratio interleave (1:2)</strong></td>
@@ -1987,7 +1987,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
     </footer>
   </main>
 </div>

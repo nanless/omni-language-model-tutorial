@@ -59,7 +59,7 @@ $$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\le
 
 **初学者最常卡壳的一步：上一步吐出 4 个码元，下一步怎么塞进同一个 Transformer？** 沿着上表把每一步的输入嵌入求和展开就秒懂：
 
-- 第 $s=1$ 步输入：$\mathbf{x}_1^{\mathrm{in}} = \mathbf{E}_1(\text{BOS}) + \mathbf{E}_2(\text{PAD}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$ $\xrightarrow{\text{主干+4 头}}$ 吐出 `c_{1,1}`；
+- 第 $s=1$ 步输入：$\mathbf{x}_1^{\mathrm{in}} = \mathbf{E}_1(\text{BOS}) + \mathbf{E}_2(\text{PAD}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$ 经主干与 4 个输出头 $\to$ 吐出 `c_{1,1}`；
 - 第 $s=2$ 步输入：$\mathbf{x}_2^{\mathrm{in}} = \mathbf{E}_1(c_{1,1}) + \mathbf{E}_2(\text{BOS}) + \mathbf{E}_3(\text{PAD}) + \mathbf{E}_4(\text{PAD})$ $\to$ 同时吐出 `c_{2,1}` 与 `c_{1,2}`（注意此时 `CB2` 已经看见刚生成的 `c_{1,1}`！）；
 - 第 $s=4$ 步输入：4 路嵌入 $\mathbf{E}_1(c_{3,1}) + \mathbf{E}_2(c_{2,2}) + \mathbf{E}_3(c_{1,3}) + \mathbf{E}_4(\text{BOS})$ 相加成**一个 $d_{\mathrm{llm}}$ 维向量**送进主干，顶部 4 个并行线性头同时吐出 `(4,1), (3,2), (2,3), (1,4)`——此刻 `t=1` 全部 4 层正式齐备！
 
@@ -115,7 +115,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 
 #### 3. RQ-Transformer（时空深度分层）与声学延迟 $\Delta_{\mathrm{ac}}$
 
-$Q = 8$ 时 $640\ \mathrm{ms}$ 的首帧等待对全双工对话太慢了。**Moshi**（`arXiv:2410.00037`，全双工状态机详见第 9 章）用 **RQ-Transformer** 将全局时间建模与帧内码本建模拆成两级，并加入时间对齐的**内心独白（Inner Monologue）**文本 token $W_t$（防止纯语音自回归出现逻辑漂移）：
+$Q = 8$ 时 $640\ \mathrm{ms}$ 的首帧等待对全双工对话太慢了。**Moshi**（`arXiv:2410.00037`，全双工状态机详见第 11 章）用 **RQ-Transformer** 将全局时间建模与帧内码本建模拆成两级，并加入时间对齐的**内心独白（Inner Monologue）**文本 token $W_t$（防止纯语音自回归出现逻辑漂移）：
 
 1. **时间主干（Temporal Transformer，每帧跑 1 次）**：把上一帧全部 $17$ 路嵌入（1 文本 + 8 系统码 + 8 用户码）相加送入 7B 主干：
    $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{sys})}(\tilde{c}_{t-1,q}^{(\mathrm{sys})}) + \sum_{q=1}^{Q} \mathbf{E}_q^{(\mathrm{usr})}(\tilde{c}_{t-1,q}^{(\mathrm{usr})}), \qquad \mathbf{h}_t = \mathrm{TempTransformer}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{4-8}$$
@@ -329,7 +329,7 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 | **双分辨与长音频解耦** | **Fun-Audio-Chat**（`2512.20156`, Apache-2.0）、**MGM-Omni**（`2509.25131`） | 双分辨语音表征缓解语-文失配；解耦脑-口拓展至 1 小时以上 |
 | **端侧轻量全双工** | **MiniCPM-o 4.5**（`2604.27393`, 9B） | 升级 SigLIP 2 + Qwen3-8B + CosyVoice2 语音头，支持端侧全双工 |
 
-注：**MiniCPM-o 2.6**（8B，SigLIP-400M + Qwen2.5-7B + ChatTTS）与 **4.5**（9B）为两代不同结构，选型时须区分（Omni-Flow 全双工见第 9 章）。
+注：**MiniCPM-o 2.6**（8B，SigLIP-400M + Qwen2.5-7B + ChatTTS）与 **4.5**（9B）为两代不同结构，选型时须区分（Omni-Flow 全双工见第 11 章）。
 
 <a name="sec-4-3-2"></a>
 
@@ -481,7 +481,7 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 | **音视前端** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | 原生多通道空间音视频 |
 | **主干与时钟** | 全 GQA · 40ms `[16,24,24]` | MoE · **80ms 交错 `[24,20,20]`** | **3:1 DeltaNet + GQA** | 稀疏 MoE（原生 **1M**） |
 | **桥接与声码** | 隐态+文本 $\to$ DiT+BigVGAN | **仅离散词+多模态** $\to$ **Code2Wav** | 单流异步 **ARIA** | 低延迟流式 + 智能体规划 |
-| **后训练 RL** | SFT / RLHF | **GSPO 序列级 RL**（第 11 章） | GSPO 家族 RL | 多模态智能体推理 RL |
+| **后训练 RL** | SFT / RLHF | **GSPO 序列级 RL**（第 10 章） | GSPO 家族 RL | 多模态智能体推理 RL |
 
 <a name="sec-4-4-3"></a>
 
@@ -588,13 +588,13 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 2. **再看右图 (b) 的横纵轴与右下甜点**：**横轴是 BF16 权重静态显存（正比于总参数量）**，**纵轴是单步解码激活参数量（决定推理延迟）**！稠密红圆全被锁死在红虚线斜对角上；稀疏 MoE 绿菱形则集体跃入 **`↘ 右下角（大容量 + 低解码延迟）`**！
 3. **核对整包静态显存提醒**：图 23(b) 中 `Qwen3-Omni-30B` 按 Thinker `30.5B` 估算约 `57 GiB`，但部署完整 Instruct 整包（约 `35.3B`）BF16 静态显存需 `70+ GiB`，单卡 80 GiB 建议开启 FP8 或解耦部署。
 
-至于 **Meta Llama 4** 与 **Chameleon / Emu3** 等视觉统一模型为何未含原生音频，是因为把静态 2D 视觉架构直接迁入实时语音受制于三项结构差异：① **严格 1D 因果时钟**（语音按 40–80 ms 滴答推进而非全图双向可读）；② **语义与连续韵律缠绕**；③ **边听边说全双工博弈**（第 9 章）。
+至于 **Meta Llama 4** 与 **Chameleon / Emu3** 等视觉统一模型为何未含原生音频，是因为把静态 2D 视觉架构直接迁入实时语音受制于三项结构差异：① **严格 1D 因果时钟**（语音按 40–80 ms 滴答推进而非全图双向可读）；② **语义与连续韵律缠绕**；③ **边听边说全双工博弈**（第 11 章）。
 
 <a name="sec-4-4-6"></a>
 
 ### 4.4.6 失效边界
 
-> **本节失效边界**：稀疏 MoE 虽将单步算力压至 $5\%\sim 15\%$，但单并发本地推理仍须将**全部总权重**常驻显存（如 `Qwen3-Omni` 整包 `35.3B` 占 `70+ GiB`），且专家路由抖动会放大 token 级 RL 方差（需改用第 11 章的序列级 GSPO）；此外 MiMo-Audio 的 $P=4$ 块编码天然带来 `160 ms` 攒块延迟，不适用亚百毫秒全双工。
+> **本节失效边界**：稀疏 MoE 虽将单步算力压至 $5\%\sim 15\%$，但单并发本地推理仍须将**全部总权重**常驻显存（如 `Qwen3-Omni` 整包 `35.3B` 占 `70+ GiB`），且专家路由抖动会放大 token 级 RL 方差（需改用第 10 章的序列级 GSPO）；此外 MiMo-Audio 的 $P=4$ 块编码天然带来 `160 ms` 攒块延迟，不适用亚百毫秒全双工。
 
 ---
 
@@ -611,7 +611,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 自 **GPT-4o**（`2410.21276`）与 **Gemini 1.5 / 2.5**（`2403.05530`、`2507.06261`）奠基以来，闭源商业体系演进出两条清晰且持久的架构定律：
 
 1. **“快嘴”与“深脑”异步双速解耦**：死锁在 `80 ms` 帧钟上的单一全双工主干难以保住复杂数学与多步工具推理（第 1 章 VERA 低延迟平台效应）。无论在统一模型内开启后台异步 `thinking_level`（`Gemini 4 Live`），还是拆成实时音频前端 + 异步深脑两套计费层（`OpenAI gpt-live-1.1`），本质都在用**双速计算**打破“低延迟 vs 高智商”的零和博弈。
-2. **从“被动听完回答”迈向“主动视听触发”**：`Gemini 4 Live` 的 Proactive Video、`SeedRealtime` 的主动插话与开源 `MiniCPM-o 4.5` 的主动门控共同说明，全模态交互正向持续注视画面与环境声、自主决定何时开口演进（全双工五态机见第 9 章）。
+2. **从“被动听完回答”迈向“主动视听触发”**：`Gemini 4 Live` 的 Proactive Video、`SeedRealtime` 的主动插话与开源 `MiniCPM-o 4.5` 的主动门控共同说明，全模态交互正向持续注视画面与环境声、自主决定何时开口演进（全双工五态机见第 11 章）。
 
 下表将截至 2026 年 12 月的主要商业全模态体系按核心范型精简归类：
 
@@ -627,7 +627,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 | **Apple `AFM`（`2507.13575`）** | 封闭端云协同 | 端侧 + 私有云 | 无公开音频权重；研究侧发 SpeLangy/SALAD |
 | **Hume AI `EVI 2/3`（已停服）** | 历史共情先驱 | 2026-11 永久停服 | 仅作历史架构与供应商锁定警示对照 |
 
-读下方双榜单散点图前，先明确四个核心全模态评测基准分别考什么（完整定义见第 13 章）：
+读下方双榜单散点图前，先明确四个核心全模态评测基准分别考什么（完整定义见第 14 章）：
 
 - **`MMAU`**（大规模通用音频理解与推理准确率）：测语音、音乐与环境声的深层听觉推理；
 - **`VoiceBench`**（口语交互综合得分，0～100）：测口语指令遵循、抗噪与对话鲁棒性；
@@ -663,7 +663,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 
 ### 4.5.3 失效边界
 
-> **本节失效边界**：闭源全模态 API 虽免去了多卡运维，但在数据不出域、多麦阵列定制前端（第 14 章）或需规避云厂商停服与涨价风险（如 2026 年 11 月 Hume AI 永久停服）的场景下，存在不可转移的供应链风险。
+> **本节失效边界**：闭源全模态 API 虽免去了多卡运维，但在数据不出域、多麦阵列定制前端（第 15 章）或需规避云厂商停服与涨价风险（如 2026 年 11 月 Hume AI 永久停服）的场景下，存在不可转移的供应链风险。
 
 ---
 
@@ -682,7 +682,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 | **线性延迟模式 $\Delta_q=q-1$** | 离线或中等延迟多码本生成（$Q \le 4$） | 当 $Q \ge 16$ 且 $f_r=12.5\ \mathrm{Hz}$ 时首帧延迟 $\ge 1.28\ \mathrm{s}$，超过实时对话 $300\ \mathrm{ms}$ 阈值 | 改用深度子网络（RQ-Transformer / 5 层 MTP） |
 | **统一词表单流交错** | 具备大规模文本回放与稳定归一化 | 音频帧率远超文本且无 QK-Norm/z-loss 时，配分函数竞争引发文本损失漂移与“语音税” | 分离并行输出头（Kimi-Audio）或 Thinker–Talker 解耦 |
 | **Thinker–Talker 与 40 ms TMRoPE** | 半双工或配状态同步的实时音视频交互 | Thinker 不感知 Talker 实际打断截断位置会导致声学反馈盲区；$40\ \mathrm{ms}$ 刻度无法分辨亚帧瞬态 | 增加打断截断回写机制（第 9～10 章）或提高时钟精度 |
-| **稀疏 Top-$k$ MoE 与 3:1 DeltaNet** | 高并发云端 Serving 或 256k+ 超长上下文 | 单路部署仍须全量总权重驻留显存；线性状态在超容量键值碰撞时回忆精度弱于全 Softmax | 保留 1/4 全注意力层周期刷新 + 异构量化（第 12 章） |
+| **稀疏 Top-$k$ MoE 与 3:1 DeltaNet** | 高并发云端 Serving 或 256k+ 超长上下文 | 单路部署仍须全量总权重驻留显存；线性状态在超容量键值碰撞时回忆精度弱于全 Softmax | 保留 1/4 全注意力层周期刷新 + 异构量化（第 13 章） |
 | **固定比例交错（如 1:2）** | 语种与 token 密度高度均匀的朗读语料 | 遇数字/代码密集段产生语音抢跑超调，遇慢语速产生长尾堆积 | 切换为 ARIA 自适应单调前缀速率交错 |
 
 <a name="sec-4-6-2"></a>

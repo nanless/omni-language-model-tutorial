@@ -114,24 +114,35 @@ def _rng_for_stage(stage: str) -> np.random.Generator:
 
 
 def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-01: HTK vs Slaney 80-Mel filterbank comparison & white-noise tilt."""
-    cmp = compare_htk_slaney(sample_rate=16000, n_fft=512, n_mels=80, f_min=0.0, f_max=8000.0)
+    """E02-01: 128-Mel N_fft=400 narrow-band empty-filter trap vs N_fft=1024 resolution rescue."""
+    from codes.chapters.ch02.core.stft_mel import hz_to_mel_slaney, mel_filterbank_slaney, mel_to_hz_slaney
+    fb_400 = mel_filterbank_slaney(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    fb_1024 = mel_filterbank_slaney(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    empty_400 = int(np.sum(np.sum(fb_400, axis=1) <= 1e-12))
+    empty_1024 = int(np.sum(np.sum(fb_1024, axis=1) <= 1e-12))
+    mel_edges = np.linspace(float(hz_to_mel_slaney(0.0)), float(hz_to_mel_slaney(8000.0)), 130)
+    hz_edges = mel_to_hz_slaney(mel_edges)
+    low_band_step_hz = float(hz_edges[1] - hz_edges[0])
+    df_400_hz = 16000.0 / 400.0
+    df_1024_hz = 16000.0 / 1024.0
+    cmp = compare_htk_slaney(sample_rate=16000, n_fft=1024, n_mels=128, f_min=0.0, f_max=8000.0)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "1 kHz Mel coordinate (HTK vs Slaney)", f"{cmp['htk_1khz_mel']:.3f} vs {cmp['slaney_1khz_mel']:.3f}"))
-            print(format_trace_step(2, "Bands centered below 1 kHz (of 80)", f"HTK={cmp['htk_below_1khz']}, Slaney={cmp['slaney_below_1khz']}"))
-            print(format_trace_step(3, "White-noise top/bottom quartile ratio", f"HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x vs Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x"))
+            print(format_trace_step(1, "128-Mel low-band step vs N_fft=400 DFT bin", f"d_mel0={low_band_step_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> empty_bands={empty_400}"))
+            print(format_trace_step(2, "Raising FFT grid to N_fft=1024", f"df_1024={df_1024_hz:.3f} Hz < {low_band_step_hz:.2f} Hz -> empty_bands={empty_1024}"))
+            print(format_trace_step(3, "Slaney area-norm white-noise hi/lo ratio", f"{cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
         else:
-            print(format_trace_step(1, "1 kHz 梅尔刻度值 (HTK vs Slaney)", f"{cmp['htk_1khz_mel']:.3f} vs {cmp['slaney_1khz_mel']:.3f}"))
-            print(format_trace_step(2, "1 kHz 以下滤波器个数 (共 80 通道)", f"HTK={cmp['htk_below_1khz']}, Slaney={cmp['slaney_below_1khz']}"))
-            print(format_trace_step(3, "白噪声高低四分位均值比 (频带倾斜)", f"HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x vs Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x"))
+            print(format_trace_step(1, "128-Mel 低频相邻中心距 vs N_fft=400 频点距", f"d_mel0={low_band_step_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> 空滤波器={empty_400} 个"))
+            print(format_trace_step(2, "零填充升至 N_fft=1024", f"df_1024={df_1024_hz:.3f} Hz < {low_band_step_hz:.2f} Hz -> 空滤波器={empty_1024} 个"))
+            print(format_trace_step(3, "Slaney 面积归一化白噪声平坦度", f"{cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
     return {
-        "htk_1khz_mel": round(cmp["htk_1khz_mel"], 3),
-        "slaney_1khz_mel": round(cmp["slaney_1khz_mel"], 3),
-        "htk_below_1khz": cmp["htk_below_1khz"],
-        "slaney_below_1khz": cmp["slaney_below_1khz"],
-        "htk_white_hi_lo_ratio": round(cmp["htk_white_noise_hi_lo_ratio"], 3),
+        "df_400_hz": df_400_hz,
+        "df_1024_hz": df_1024_hz,
+        "low_band_step_hz": round(low_band_step_hz, 4),
+        "empty_filters_nfft400": empty_400,
+        "empty_filters_nfft1024": empty_1024,
         "slaney_white_hi_lo_ratio": round(cmp["slaney_white_noise_hi_lo_ratio"], 3),
+        "htk_white_hi_lo_ratio": round(cmp["htk_white_noise_hi_lo_ratio"], 3),
     }
 
 
@@ -215,20 +226,28 @@ def _run_e02_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e02_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-05: wav2vec 2.0 / HuBERT 7-layer CNN receptive field verification."""
-    w2v_layers = [(10, 5, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (3, 2, 1), (2, 2, 1), (2, 2, 1)]
-    w2v_an = analyze_conv1d_chain(w2v_layers, mode="valid")
-    ch00_s, ch00_rf = conv1d_receptive_field(w2v_layers)
+    """E02-05: Qwen3.5-Omni AuT 4-stage Conv2D (k=3, s=2) 16x Mel downsampling stride & waveform RF."""
+    from codes.chapters.ch02.core.receptive_field import mel_rf_to_waveform_samples
+    aut4_layers_1d = [(3, 2, 1)] * 4
+    aut4_t, aut4_f = analyze_conv2d_chain([((3, 3), (2, 2), (1, 1))] * 4, mode="centered")
+    ch00_s, ch00_rf = conv1d_receptive_field(aut4_layers_1d)
+    wav_rf_samples = mel_rf_to_waveform_samples(aut4_t.receptive_field, win_length=400, hop_length=160)
+    wav_hop_samples = aut4_t.cum_stride * 160
     if trace:
-        for i, (s, r) in enumerate(zip(w2v_an.layer_strides, w2v_an.layer_rfs), start=1):
-            lbl = f"Layer {i}" if lang == "en" else f"第 {i} 层"
-            print(format_trace_step(i, lbl, f"cum_stride={s}, RF={r} samples ({r / 16.0:.2f} ms)"))
+        for i, (s, r) in enumerate(zip(aut4_t.layer_strides, aut4_t.layer_rfs), start=1):
+            w_smp = mel_rf_to_waveform_samples(r, win_length=400, hop_length=160)
+            lbl = f"Conv2D Stage {i}" if lang == "en" else f"第 {i} 级 Conv2D"
+            print(format_trace_step(i, lbl, f"mel_stride={s}x ({100.0/s:.2f} Hz), mel_RF={r}f, wav_RF={w_smp} smp ({w_smp/16.0:.1f} ms)"))
     return {
-        "stride_samples": w2v_an.cum_stride,
-        "rf_samples": w2v_an.receptive_field,
-        "frame_rate_hz": round(16000.0 / w2v_an.cum_stride, 2),
-        "overlap_ms": round((w2v_an.receptive_field - w2v_an.cum_stride) / 16.0, 2),
-        "matches_ch00": (w2v_an.cum_stride == ch00_s and w2v_an.receptive_field == ch00_rf),
+        "mel_stride": aut4_t.cum_stride,
+        "mel_rf_frames": aut4_t.receptive_field,
+        "freq_rf_bins": aut4_f.receptive_field,
+        "frame_rate_hz": round(100.0 / aut4_t.cum_stride, 4),
+        "frame_hop_ms": round(wav_hop_samples / 16.0, 2),
+        "rf_waveform_samples": wav_rf_samples,
+        "rf_waveform_ms": round(wav_rf_samples / 16.0, 2),
+        "overlap_ms": round((wav_rf_samples - wav_hop_samples) / 16.0, 2),
+        "matches_ch00": (aut4_t.cum_stride == ch00_s and aut4_t.receptive_field == ch00_rf),
     }
 
 

@@ -76,7 +76,7 @@ uv pip install "livekit-agents[silero,turn-detector,openai]~=1.4" \
 | 参数 / 开关 | 为什么要设它 | 设错会触发什么故障 |
 | :--- | :--- | :--- |
 | **`--max-model-len`（`vLLM` / `vLLM-Omni`）** | 控制单会话音视频上下文窗口与 KV 缓存显存预分配上限 | 设得过小会截断多轮历史；设得过大（如默认 32k/128k）会一次性预占全部显存，在单卡上直接 OOM |
-| **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 12 章反例 WAV） |
+| **`exclude=["layers.10*", "layers.11*", "output_proj"]`** | 遵循 `T-Mimi` 异构量化守则，将声码器末两层与波形输出头锁在 FP32 | 全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 13 章反例 WAV） |
 | **`llama_memory_seq_add(..., -n_discard)`** | `llama.cpp-omni` 驱逐滑窗旧 KV 后，把存活后缀的 RoPE 位置统一左移 | 漏调该行会在 KV 位置编码中留下空洞，长通话约 40 秒后位置错位导致模型突然输出乱码 |
 | **`VADParams(stop_secs=0.2)` 配 `Smart-Turn v3`** | 在 Pipecat 中让 Silero VAD 快速切出短静音候选，再交由语义模型判定轮次结束 | 若沿用传统 0.8 s VAD 拖尾，会在语义等待之前平白叠加 600 ms 无效静音延迟 |
 | **`listen_prob_scale` / `force_listen_count`** | 调节 `MiniCPM-o 4.5` 在 1 Hz 切片首步采样 `<\|listen\|>` 与 `<\|speak\|>` 的保守度 | 设得过低会导致模型频繁误抢话打断用户；设得过高则会让用户说完后陷入漫长冷场 |
@@ -186,11 +186,11 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 | **#3 LLM（主干）** | `convert_hf_to_gguf.py` + `llama-quantize` | Qwen3-8B<br>F16 / **Q8_0** / **Q4_K_M** | 承担多模态理解、全双工决策与语义隐态输出，是显存压缩主战场 |
 | **#4 TTS（声学 LM）** | `convert_hf_to_gguf.py --outtype f16` | 20 层 768 维 TTS LM<br>F16（`emb_code` 与 `head_code` 为 6562×768） | 自回归预测 25 Hz 离散声学码本，并带 RAS 重复循环检测 |
 | **#5 Projector** | `convert_projector.py` → `projector.gguf` | 2 层 ggml MLP（`4096 → 768 → 768`，ReLU） | 在 `omni.cpp` 中通过 `projector_forward` 将 LLM 隐态映射至 TTS 嵌入空间 |
-| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>（头文件 2,322 行，`init_from_prompt_cache_gguf` / `feed_window @ a64932ec61`） | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
+| **+ Token2Wav** | `tools/omni/token2wav/token2wav-impl.{h,cpp}`<br>头文件 2,322 行（`@ a64932ec61`）：`init_from_prompt_cache_gguf` / `feed_window` | 纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT | 快路径 `init_from_prompt_cache_gguf()` + `feed_window()`：采用 **28 token 滑窗**（**25 主 token + 3 前瞻**，首窗用 3 个静音码 `4218` 初始化，步长 25）；另提供 `pyt2w/token2wav_service.py` 独立 GPU 管道回退（约占 3.3 GiB 显存） |
 
 ### 3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（`[A-一手源码核验]`）
 
-为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（`LLMThreadInfo` / `TTSThreadInfo` / `T2WThreadInfo @ a64932ec61` (L73–L105)）构建了三条显式解耦的异步工作线程与同步原语：
+为避免声码器合成或视觉编码阻塞主干语言模型推理，`tools/omni/omni.h`（L73–L105 `@ a64932ec61`：`LLMThreadInfo` 等三结构体）构建了三条显式解耦的异步工作线程与同步原语：
 
 - **`llm_thread`（`LLMThreadInfo`）**：消费由音视频编码器产出的 `omni_embeds*` 队列（含二维 `vision_embed` 与 `audio_embed`），在 `llama_mtx` 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 `text_queue`（配 `std::mutex text_mtx` 与条件变量），并通过原子标志 `break_event`、`ended_with_listen` 与 `llm_generation_done` 响应即时打断。
 - **`tts_thread`（`TTSThreadInfo`）**：异步接收 LLM 隐态，经 `projector.gguf` 投射后自回归生成语音码本，同时维护 `tts_all_generated_tokens` 做 RAS 重复抑制，并按每满 **25 个 token** 向声码器队列刷新一块 `tts_token_buffer`。
@@ -311,7 +311,7 @@ class TaskLedgerAnatomy:
 | `asr_process.py`<br>`media_timeline.py`<br>`screen.py` | `AudioCaptureTimeline`<br>`LatestScreenFrameBuffer`<br>`ScreenFrameRateGate` | **双轨可信绑定**：小脑直接听原始波形感知停顿与打断，受管 `faster-whisper-large-v3` 则为后台大脑生成高准确度可信文本指令，并将摄像头/屏幕最新帧按统一时间戳对齐到对应语音轮次 |
 | `providers/codex.py`<br>`worker_tool_router.py`<br>`worker_tools_mcp.py` | 可插拔后台大脑 + 无依赖 Stdio MCP 工具服务 | 后台大脑（如 `codex app-server --stdio`）通过鉴权路由反向调用 3 个与厂商解耦的拉取式工具：`context_fetch`（按需拉取历史轮次/工件/视频帧）、`memory_search`（检索跨会话记忆）与 `share`（将已核验的阶段性里程碑推送回实时口语播报） |
 
-`Gander` 在 **Full-Duplex-Bench v2/v3**（`arXiv:2510.07838` / `arXiv:2604.04847`）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 10 章 `§10.1.3` 与 [手册 06](06_benchmarks_errata_and_licenses.md)，此处给出推荐的 3 卡隔离启动拓扑：
+`Gander` 在 **Full-Duplex-Bench v2/v3**（`arXiv:2510.07838` / `arXiv:2604.04847`）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 12 章 `§12.1.3` 与 [手册 06](06_benchmarks_errata_and_licenses.md)，此处给出推荐的 3 卡隔离启动拓扑：
 
 ```bash
 # 隔离环境骨架：Gander 3 卡隔离部署（GPU 0 Thinker / GPU 1 解耦 Talker / GPU 2 ASR）
@@ -324,7 +324,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ### 4.3 2026 神经全双工、投机聆听与神经声学前端配方（`[B-官方文档与论文]`）
 
-除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 9 章与第 12 章）：
+除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 11 章与第 13 章）：
 
 | 机制 / 模型与出处 | 开源仓库 / 许可边界 | 核心架构与实测指标 | 工程落地要点 |
 | :--- | :--- | :--- | :--- |
@@ -341,14 +341,14 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ## 5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 12 章 `§12.1–12.4` 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
+云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–12.4` 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
 
 ### 5.1 五大云端 Serving 引擎架构对照与启动配方（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-| 引擎与官方仓库 | 核心架构与多模态机制 | 核心延迟 / 并发特性（详见第 12 章与手册 06） | 典型适用场景 |
+| 引擎与官方仓库 | 核心架构与多模态机制 | 核心延迟 / 并发特性（详见第 13 章与手册 06） | 典型适用场景 |
 | :--- | :--- | :--- | :--- |
 | **[vllm-project/vllm](https://github.com/vllm-project/vllm)**（Apache-2.0） | 核心高吞吐推理引擎，原生内置多模态音频输入与 `/v1/audio/transcriptions` 路由 | 原生服务 `Whisper`、`Qwen2-Audio`、`Voxtral-Mini-4B-Realtime`、`Ultravox` 与 `Gemma` 音频理解 | 单阶段音频理解、流式 ASR 与标准 OpenAI 音频接口服务 |
-| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)**（Apache-2.0） | `OmniRouter` + 异步张量面 `OmniConnector`、独立弹性阶段池、分阶段 CUDA Graph | 解耦 Thinker / Talker / 声码器流水线，显著压缩 Qwen3-Omni 与 Qwen3-TTS 首包 TTFA | 大规模开源全模态与端到端流式 TTS 统一云端部署 |
+| **[vllm-project/vllm-omni](https://github.com/vllm-project/vllm-omni)**（Apache-2.0） | `OmniRouter` + 异步张量面 `OmniConnector`、独立弹性阶段池、分阶段 CUDA Graph | 解耦 Thinker / Talker / 声码器流水线；1×A100 Qwen3-Omni 较自身未优化非流式基线 `426,078 ms` 压至 `1,164 ms`（`-99.73%`，对 HF 离线 `336.10 s → 934 ms`），1×H200 Qwen3-TTS 对 HF `15,513 ms` 压至 `64 ms`（`242.39×`） |
 | **[sgl-project/sglang-omni](https://github.com/sgl-project/sglang-omni)**（Apache-2.0） | 控制面/数据中继面分离（SHM/NCCL/NIXL/Mooncake）、RadixAttention 前缀复用、`/v1/realtime` | 跨轮音视频前缀零重复计算，CUDA-Graph 流式 CFM Talker 高吞吐 | 多轮长上下文音视频对话与高复用前缀实时会话 |
 | **[vox-serve/vox-serve](https://github.com/vox-serve/vox-serve)**<br>`arXiv:2602.00269` | 单卡 GPU **SM 空间切分** + **三紧迫度异步泳道**（优先保障首包与播放截止块） | 单卡 H100 严守 200 ms TTFA SLO 与零播放卡顿的高密度调度 | 单卡或中小集群高密度流式 SpeechLM 与严格 SLO 场景 |
 | **[NVIDIA/TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM) + Triton** | C++/CUDA 编译期算子融合 + Triton Decoupled gRPC 与 BLS 零拷贝交接 | Whisper-v3-turbo 极高离线 RTFx；CosyVoice 2 `use_spk2info_cache` 低首包 | 极致延迟敏感的企业级固定 ASR / TTS 私有化部署 |
@@ -370,9 +370,9 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
 
 ### 5.2 异构量化守则、命令清单与少步流蒸馏锚点（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-三子系统异构量化（完整消融数据见正文第 12 章 `§12.3`）须守住三条底线：
+三子系统异构量化（完整消融数据见正文第 13 章 `§13.3`）须守住三条底线：
 
-1. **Thinker 主干——以非词义声学任务验收**：Geng 等人论文 ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks***（`arXiv:2609.26823v2`）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（`-0.13` 与 `-0.05 chrF`），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 **`-3.71 pp`**（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 `E12-08`）。
+1. **Thinker 主干——以非词义声学任务验收**：Geng 等人论文 ***Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks***（`arXiv:2609.26823v2`）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（`-0.13` 与 `-0.05 chrF`），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 **`-3.71 pp`**（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 `E13-08`）。
 2. **音频编码器——守住 `W4A8` / 动态 `INT8`**：避免对 Conformer/Whisper 编码器启用 `W4A4` 或激进静态 PTQ（`arXiv:2203.15952`、`arXiv:2511.08093`）。
 3. **编解码器与声码器——保留末层 FP32**：参照 `T-Mimi`（`arXiv:2601.20094`），前段可量化至 INT8，但贴近波形输出的末两层与线性头保留 FP32，避免全 INT4 诱发金属底噪。
 
@@ -483,7 +483,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**少步流蒸馏方法索引（对应第 12 章 `§12.4.1`）**：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——**`Consistency Flow Matching`**（`arXiv:2407.02398`，沿直路径强制速度自洽）、**`Align Your Flow`**（`arXiv:2506.14603`，NVIDIA 连续时间流映射蒸馏）以及 **`DMD2`**（`arXiv:2405.14867`，改进分布匹配蒸馏），后者直接驱动 `DMOSpeech 1/2`（`2410.11097` / `2507.14988`）。
+**少步流蒸馏方法索引（对应第 13 章 `§13.4.1`）**：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——**`Consistency Flow Matching`**（`arXiv:2407.02398`，沿直路径强制速度自洽）、**`Align Your Flow`**（`arXiv:2506.14603`，NVIDIA 连续时间流映射蒸馏）以及 **`DMD2`**（`arXiv:2405.14867`，改进分布匹配蒸馏），后者直接驱动 `DMOSpeech 1/2`（`2410.11097` / `2507.14988`）。
 
 ---
 
@@ -523,7 +523,7 @@ mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-v
 
 ## 7. Voice Agent 编排蓝图、MCP、语音 RAG 与自动化 QA（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS `VoiceProcessingIO`、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文第 10 章 `§10.3.3` 与 `§10.5` 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。
+端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS `VoiceProcessingIO`、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文第 12 章 `§12.3.3` 与 `§12.5` 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。
 
 ### 7.1 `LiveKit Agents`、`Pipecat + Smart-Turn v3` 与 `Kyutai Unmute` 蓝图（`[C-隔离环境复现配方]`）
 
@@ -694,7 +694,7 @@ if __name__ == "__main__":
 
 ### 7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文第 10 章 `§10.3.3`。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`：
+客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 `§12.3.3`。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`：
 
 ```javascript
 // Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
@@ -717,12 +717,12 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 }
 ```
 
-**语音与原生音频 RAG 配方（对应第 10 章 `§10.5.1`）**：在同步 V2V 关键路径预算 `< 50–100 ms` 约束下，除配合 `Mem0` / `Zep/Graphiti`（`arXiv:2501.13956`）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：
+**语音与原生音频 RAG 配方（对应第 12 章 `§12.5.1`）**：在同步 V2V 关键路径预算 `< 50–100 ms` 约束下，除配合 `Mem0` / `Zep/Graphiti`（`arXiv:2501.13956`）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：
 
 - **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 *Fast Talker* 仅读取该缓存，把检索延迟完全移出实时说话环路。
 - **免 ASR 原生音频检索（`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`）**：`SpeechRAG` 将语音嵌入直接对齐至冻结 LLM 检索器；`WavRAG` 通过 `WavRetriever` 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；`Step-Audio 2`（`arXiv:2507.16632`）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。
 
-**Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 10 章 `§10.5.2`）**：将下方脚本保存为 `test_duplex_qa.py` 并运行 `pytest -q test_duplex_qa.py`，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：
+**Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 `§12.5.2`）**：将下方脚本保存为 `test_duplex_qa.py` 并运行 `pytest -q test_duplex_qa.py`，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：
 
 ```python
 # 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截
@@ -769,8 +769,8 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## 延伸与关联导航
 
-- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 9 章（`09_full-duplex-dialogue.md`）。
-- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 10 章（`10_voice-agent-engineering.md`）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
-- 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 12 章（`12_streaming-serving-edge.md`）。
+- 全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（`11_full-duplex-dialogue.md`）。
+- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（`12_voice-agent-engineering.md`）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
+- 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（`13_streaming-serving-edge.md`）。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 - 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E09`、`E10`、`E12` 练习组。

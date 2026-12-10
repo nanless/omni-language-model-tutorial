@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/03_training_sft_and_rl_recipes.md)
 
-> **手册定位**：本手册对应正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、第 11 章（对齐与音频 RL）及附录 C `§21.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
+> **手册定位**：本手册对应正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)（音频数据工程与全模态预训练）、第 10 章（对齐与音频 RL）及附录 C `§22.1`，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ 工业级 SFT / `verl-omni` RL / 数据工程配方 → 后置参考字典与排障矩阵”**四步展开，帮助初学者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库 URL 与四层许可均与 [`SOURCES.lock.json`](../SOURCES.lock.json) 对齐。端到端双语 LoRA 综合实战详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -53,7 +53,7 @@ CUDA_VISIBLE_DEVICES=0 swift sft \
     --learning_rate 2e-4 --max_steps 30 --logging_steps 5 --output_dir output/sanity_3clips
 ```
 
-> **零 GPU 读者替代入口 `[Tier 0 CPU 可跑]`**：若当前仅有一台普通笔记本，可直接运行 §3.2 底部自带测试入口的 `audio_temporal_rlvr_reward`，或执行 `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments`，在纯 CPU 上验证 DPO、GRPO、GSPO 与 DiffRO 的解析梯度。
+> **零 GPU 读者替代入口 `[Tier 0 CPU 可跑]`**：若当前仅有一台普通笔记本，可直接运行 §3.2 底部自带测试入口的 `audio_temporal_rlvr_reward`，或执行 `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments`，在纯 CPU 上验证 DPO、GRPO、GSPO 与 DiffRO 的解析梯度。
 
 ### 1.2 隔离 GPU 训练环境与硬件显存基线（`[C-隔离环境复现配方]`）
 
@@ -118,11 +118,11 @@ uv pip install -e ~/src/verl-omni --no-deps
 
 ### 2.1 `grpo_algorithm.py` 奖励路由与组内优势源码解剖（`[A-一手源码核验]`）
 
-除 §2.4 逐行剖析的 `swift/model/models/qwen.py` 之外，理解音频强化学习最关键的另一份上游文件是 `swift/rl_core/grpo_algorithm.py`。它把批内在线生成的 `GRPOSample` 列表依次分派给同步规则器、异步协程或神经网络奖励模型，拼出 `[N, n_funcs]` 奖励矩阵并计算组内相对优势（对应 Layer-1 [`ch11/core/grpo_dpo_diffro_toy.py`](../../ch11/core/grpo_dpo_diffro_toy.py)）：
+除 §2.4 逐行剖析的 `swift/model/models/qwen.py` 之外，理解音频强化学习最关键的另一份上游文件是 `swift/rl_core/grpo_algorithm.py`。它把批内在线生成的 `GRPOSample` 列表依次分派给同步规则器、异步协程或神经网络奖励模型，拼出 `[N, n_funcs]` 奖励矩阵并计算组内相对优势（对应 Layer-1 [`ch10/core/grpo_dpo_diffro_toy.py`](../../ch10/core/grpo_dpo_diffro_toy.py)）：
 
 ```python
 # 源码解剖：ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func & group advantage)
-# 对应 Layer-1 纯 NumPy 核：ch11/core/grpo_dpo_diffro_toy.py
+# 对应 Layer-1 纯 NumPy 核：ch10/core/grpo_dpo_diffro_toy.py
 def grpo_advantage_anatomy(samples, reward_funcs, reward_weights, group_size: int):
     # 1) 奖励矩阵拼装：N = B * G 条候选回复，每个奖励函数返回长度 N 的分数向量
     n_samples = len(samples)
@@ -344,7 +344,7 @@ swift rlhf \
   └─ 现象 3：除数偏置稀释难题 / 硬裁剪扼杀反思 token    ──► Dr. GRPO（去长度与 std 偏置）/ CISPO（裁剪 IS 权重）
 ```
 
-下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关（完整数学推导见正文第 11 章 `§11.4` 与附录 C `§21.1`）：
+下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关（完整数学推导见正文第 10 章 `§10.4` 与附录 C `§22.1`）：
 
 | 策略算法与出处 | 核心机制修正 | `ms-swift` / `verl` / `TRL` 关键配置开关 | 适用语音/全模态场景 |
 | :--- | :--- | :--- | :--- |
@@ -356,7 +356,7 @@ swift rlhf \
 
 #### 配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（`[B-官方文档与论文]`）
 
-除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 11 章 `§11.4–11.5`）：
+除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 10 章 `§10.4–11.5`）：
 
 - **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
 - **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
@@ -397,7 +397,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 ### 3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（`[B-官方文档与论文]`）
 
-正文第 11 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
+正文第 10 章指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
 
 | 任务类别 | 主可验证准确率奖励 $R_{\mathrm{acc}}$ | 辅助格式 / 生成式 Rubric 裁判 | 工程防作弊要点 |
 | :--- | :--- | :--- | :--- |
@@ -443,11 +443,13 @@ if __name__ == "__main__":
 
 ## 4. 大规模音频数据工程：`Emilia-Pipe`、`Lhotse` 与 `varlen` 打包（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
+语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于六阶段清洗原理、MinHash/声学指纹去重防污染、音画同步过滤与四模态配比推导，统一由正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
 
 ### 4.1 `Emilia-Pipe` 清洗运行配方与 `Emilia-YODAS` 商用子集隔离（`[C-隔离环境复现配方]`）
 
-Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`（24 kHz 标准清洗），其长对话演进版 `Emilia2`（`arXiv:2611.13614`，229k h）则剔除 `<24 kHz` 源并统一解码为 **44.1 kHz 单声道 float32**。启动自有音源清洗或拉取公开分片时，须严格区分三套许可边界：原始 `Emilia`（101k h）与 `Emilia2` 均为 **CC-BY-NC-4.0**，而 `Emilia-Large` 中的 **`Emilia-YODAS` 子集（`arXiv:2501.15907`，114k+ h）遵循 CC-BY-4.0**，仅当隔离加载时才满足商业洁净要求：
+Amphion 开源的 `Emilia-Pipe`（`arXiv:2407.05361`）源码位于 `open-mmlab/Amphion/tree/main/preprocessors/Emilia`（24 kHz 清洗），长对话演进版 `Emilia2`（`arXiv:2611.13614`，229k h）则剔除 `<24 kHz` 源并解码为 **44.1 kHz 单声道 float32**。
+
+启动清洗或拉取公开分片时须区分三套许可：原始 `Emilia`（101k h）与 `Emilia2` 均为 **CC-BY-NC-4.0**，仅 `Emilia-Large` 中的 **`Emilia-YODAS` 子集**（`arXiv:2501.15907`，114k+ h，**CC-BY-4.0**）在隔离加载时满足商业洁净要求：
 
 ```bash
 # 配方 1：运行 Emilia-Pipe 清洗自有授权或 CC0/CC-BY 原始音源（MIT 工具链）
@@ -582,7 +584,7 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ### 5.3 抗遗忘配置增量与多卡排障矩阵（`[C-隔离环境复现配方]`）
 
-五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 10a 章](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md) 与第 11 章 `§11.1–11.2`。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
+五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) 与第 10 章 `§10.1–11.2`。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
 
 | 工程目标 | 对应机制与论文 | `ms-swift` / `TRL` / `OpenRLHF` 直接落地配置差分 |
 | :--- | :--- | :--- |
@@ -607,8 +609,8 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ## 延伸与关联导航
 
-- 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 10a 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/10a_data-engineering-and-multimodal-pretraining.md)。
-- 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文第 11 章与附录 C `§21.1`。
+- 语音缩放律、工业清洗、去重防污染与四模态预训练：详见正文 [第 9 章 · 音频数据工程与四模态全模态预训练](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md)。
+- 对齐算法数学原理、后 RLVR 音频 RLHF 与完整推导：详见正文第 10 章与附录 C `§22.1`。
 - 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 工作坊 2](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E11-01`～`E11-18` 与 Lab 5。
+- 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md) 中的 `E10-01`～`E10-18` 与 Lab 5。
 - 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md)。

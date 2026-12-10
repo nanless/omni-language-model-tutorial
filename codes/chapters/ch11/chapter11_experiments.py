@@ -4,15 +4,14 @@ Run from repository root:
     .venv/bin/python -m codes.chapters.ch11.chapter11_experiments
     .venv/bin/python -m codes.chapters.ch11.chapter11_experiments --list
     .venv/bin/python -m codes.chapters.ch11.chapter11_experiments --exercise E11-01 --trace
-    .venv/bin/python -m codes.chapters.ch11.chapter11_experiments --tier 2 --lang en
+    .venv/bin/python -m codes.chapters.ch11.chapter11_experiments --tier 1 --lang en
     .venv/bin/python -m codes.chapters.ch11.chapter11_experiments --json
 """
 from __future__ import annotations
 
-from functools import lru_cache
-import math
+from collections.abc import Sequence
 import sys
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -21,939 +20,758 @@ from codes.chapters.ch00.cli_runner import (
     ExerciseSpec,
     format_trace_step,
 )
-from codes.chapters.ch11.core.data_curriculum_mixer import (
-    cross_modal_grad_clip_sim,
-    distributed_memory_budget,
-    emilia_quality_funnel_sim,
-    emilia_threshold_sweep,
-    lhotse_dynamic_bucket_and_varlen,
-    molora_activation_distill_compare,
-    multistream_ce_loss_masked,
-    temperature_scaled_mix,
-    voice_tax_replay_retention,
+from codes.chapters.ch11.core.duplex_state_machine import (
+    DuplexFSMConfig,
+    anticipatory_planning_margin,
+    compute_fdb_metrics,
+    ctmc_turn_hazard_evolution,
+    freeze_omni_l1_gate,
+    jensen_shannon_divergence,
+    minicpm_tdm_schedule,
+    moshi_dual_stream_latency,
+    moshi_rq_step_probabilities,
+    personaplex_440hz_sentinel_separation,
+    personaplex_kv_pinning_attention,
+    run_duplex_fsm_trace,
+    simulate_human_trp_gap_stats,
+    syncllm_chunk_lookahead_schedule,
+    vap_projection_probabilities,
+    voicechat_parallel_tool_timeline,
 )
-from codes.chapters.ch11.core.grpo_dpo_diffro_toy import (
-    audio_reward_hacking_sim,
-    diffro_gumbel_softmax_step,
-    diffro_temperature_bias_variance,
-    dpo_duration_bias_demo,
-    dpo_loss_and_grad,
-    duplexpo_fcdr_windowed_update,
-    duplexpo_pareto_sim,
-    grpo_group_advantage_and_objective,
-    grpo_zero_variance_collapse_sim,
-    gspo_vs_grpo_moe_stability,
-    kto_loss_and_grad,
-    mgrd_rejection_and_distill_loop,
-    simpo_loss_and_grad,
-    simulate_moe_routing_jitter_compare,
+from codes.chapters.ch11.core.vad_eot_hangover import (
+    classify_overlap_event,
+    compute_bargein_rollback,
+    evaluate_vad_vs_eot_roc,
+    semantic_eot_decision,
+    simulate_echo_self_interruption,
+    speculative_eot_expected_cost,
+    vad_hysteresis_hangover,
 )
 
 
-@lru_cache(maxsize=1)
-def _shared_ch11_rng_fixtures() -> dict[str, Any]:
-    """Generate the deterministic shared-PRNG fixtures in exact canonical order (seed=2026).
+# ---------------------------------------------------------------------------
+# Individual exercise runners (E11-01 .. E11-18)
+# ---------------------------------------------------------------------------
 
-    Why centralized: in the original sequential script, E11-06, E11-07, E11-14, and E11-15
-    drew from a single `np.random.default_rng(2026)`. Drawing once here guarantees standalone
-    `--exercise` invocations reproduce exact textbook and unit-test numbers bit-for-bit.
-    """
-    rng = np.random.default_rng(2026)
 
-    # E11-06 tensors
-    t_ms, v_txt, q_cb, v_aud = 20, 32, 8, 64
-    logits_txt = rng.normal(0.0, 1.0, size=(t_ms, v_txt))
-    targets_txt = rng.integers(0, v_txt, size=t_ms)
-    logits_rvq = rng.normal(0.0, 1.0, size=(q_cb, t_ms, v_aud))
-    targets_rvq = rng.integers(0, v_aud, size=(q_cb, t_ms))
-    logits_rvq[0, np.arange(t_ms), targets_rvq[0]] += 1.5
+def _run_e09_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-01 [T1]: Human cross-linguistic TRP gap (~200 ms) & Levinson cognitive paradox."""
+    trp_stats = simulate_human_trp_gap_stats(n_turns=2000, seed=901)
+    margin = anticipatory_planning_margin(planning_ms=600.0, modal_trp_gap_ms=200.0)
 
-    # E11-07 clip durations
-    durs = np.clip(rng.lognormal(mean=1.85, sigma=0.78, size=512), 1.0, 45.0)
-
-    # E11-14 frozen MTR embeddings
-    e_mtr = rng.normal(0.0, 0.8, size=(6, 4))
-    e_tgt = e_mtr[0:1] + 0.1 * rng.normal(0.0, 1.0, size=(1, 4))
-
-    # E11-15 DuplexPO policy step delta
-    dp_delta = rng.normal(0.0, 0.05, size=(4, 10))
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Simulated 2,000 human TRP gaps", f"mode={trp_stats['mode_ms']} ms, median={trp_stats['median_ms']} ms, overlap={trp_stats['overlap_frac']*100:.1f}%, [0,400ms]={trp_stats['within_0_400ms_frac']*100:.1f}%"))
+            print(format_trace_step(2, "Levinson Eq. (11-2) anticipatory lead", f"T_plan(600) - Delta_TRP(200) = {margin['required_anticipatory_lead_ms']:.1f} ms ({margin['overlap_planning_ratio']*100:.1f}% overlap planning)"))
+        else:
+            print(format_trace_step(1, "2,000 轮人类 TRP 切换间隔分布", f"众数={trp_stats['mode_ms']} ms, 中位={trp_stats['median_ms']} ms, 重叠占比={trp_stats['overlap_frac']*100:.1f}%, [0,400ms]={trp_stats['within_0_400ms_frac']*100:.1f}%"))
+            print(format_trace_step(2, "Levinson 式(11-2) 必须提前构思时长", f"T_plan(600) - Delta_TRP(200) = {margin['required_anticipatory_lead_ms']:.1f} ms（需提前 {margin['overlap_planning_ratio']*100:.1f}% 重叠规划）"))
 
     return {
-        "e06": (logits_txt, targets_txt, logits_rvq, targets_rvq),
-        "e07": durs,
-        "e14": (e_mtr, e_tgt),
-        "e15": dp_delta,
+        "mode_ms": trp_stats["mode_ms"],
+        "median_ms": trp_stats["median_ms"],
+        "overlap_frac": trp_stats["overlap_frac"],
+        "within_0_400ms_frac": trp_stats["within_0_400ms_frac"],
+        "required_anticipatory_lead_ms": margin["required_anticipatory_lead_ms"],
+        "overlap_planning_ratio": round(margin["overlap_planning_ratio"], 4),
     }
 
 
-def _run_e11_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    domain_sizes = np.array([2600.0, 1800.0, 400.0, 50.0], dtype=np.float64)
-    mix_t1 = temperature_scaled_mix(domain_sizes, t_mix=1.0)
-    mix_t2 = temperature_scaled_mix(domain_sizes, t_mix=2.0)
-    mix_t5 = temperature_scaled_mix(domain_sizes, t_mix=5.0)
-    mix_tinf = temperature_scaled_mix(domain_sizes, t_mix=1000.0)
-    toy_mix = temperature_scaled_mix(np.array([100.0, 1.0]), t_mix=2.0)
-    res = {
-        "toy_p_small_t2": round(float(toy_mix["probs"][1]), 6),
-        "toy_boost_t2": round(float(toy_mix["low_resource_boost"]), 6),
-        "dialect_share_t1": round(float(mix_t1["probs"][3]), 5),
-        "dialect_share_t2": round(float(mix_t2["probs"][3]), 5),
-        "dialect_share_t5": round(float(mix_t5["probs"][3]), 5),
-        "dialect_boost_t2": round(float(mix_t2["low_resource_boost"]), 4),
-        "dialect_boost_t5": round(float(mix_t5["low_resource_boost"]), 4),
-        "l1_to_uniform_t1000": round(float(mix_tinf["l1_to_uniform"]), 6),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "手算两域 N=[100, 1], T_mix=2 校验" if lang == "zh" else "Hand-worked 2-domain N=[100, 1], T_mix=2",
-                f"p_small={res['toy_p_small_t2']:.6f} (1/11), boost={res['toy_boost_t2']:.4f}x",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "四域方言占比随 T_mix 演化" if lang == "zh" else "4-domain rare-dialect share vs. T_mix",
-                (
-                    f"T=1: {res['dialect_share_t1']*100:.3f}% -> T=2: {res['dialect_share_t2']*100:.3f}% ({res['dialect_boost_t2']:.2f}x) -> "
-                    f"T=5: {res['dialect_share_t5']*100:.3f}% ({res['dialect_boost_t5']:.2f}x) | L1(T=1000, unif)={res['l1_to_uniform_t1000']:.6f}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    rhos = np.array([0.0, 0.1, 0.25, 0.50, 0.75, 1.0], dtype=np.float64)
-    vt = voice_tax_replay_retention(rhos, n_steps=1000)
-    fine_rhos = np.linspace(0.0, 1.0, 101)
-    vt_fine = voice_tax_replay_retention(fine_rhos, n_steps=1000)
-    res = {
-        "text_acc_rho00": round(float(vt["text_acc"][0]), 4),
-        "audio_acc_rho00": round(float(vt["audio_acc"][0]), 4),
-        "voice_tax_drop_rho00": round(float(vt["voice_tax_drop"][0]), 4),
-        "text_acc_rho50": round(float(vt["text_acc"][3]), 4),
-        "audio_acc_rho50": round(float(vt["audio_acc"][3]), 4),
-        "voice_tax_drop_rho50": round(float(vt["voice_tax_drop"][3]), 4),
-        "text_acc_rho100": round(float(vt["text_acc"][5]), 4),
-        "audio_acc_rho100": round(float(vt["audio_acc"][5]), 4),
-        "optimal_replay_ratio": round(float(vt_fine["optimal_replay_ratio"]), 2),
-        "optimal_joint_score": round(float(vt_fine["optimal_joint_score"]), 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "风格化文本回放 ODE 端点与中点" if lang == "zh" else "Stylized text-replay ODE endpoints & midpoint",
-                (
-                    f"rho=0.0: text={res['text_acc_rho00']:.4f} (tax -{res['voice_tax_drop_rho00']:.4f}), audio={res['audio_acc_rho00']:.4f} | "
-                    f"rho=0.5: text={res['text_acc_rho50']:.4f} (tax -{res['voice_tax_drop_rho50']:.4f}), audio={res['audio_acc_rho50']:.4f}"
-                ),
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "调和均值帕累托膝点" if lang == "zh" else "Harmonic-mean Pareto knee",
-                f"rho*={res['optimal_replay_ratio']:.2f}, joint_score={res['optimal_joint_score']:.4f}",
-            )
-        )
-    return res
-
-
-def _run_e11_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    af = molora_activation_distill_compare(seed=2026)
-    res = {
-        "naive_text_acc": round(af["naive_full_ft"]["text_acc"], 4),
-        "naive_audio_acc": round(af["naive_full_ft"]["audio_acc"], 4),
-        "replay50_text_acc": round(af["text_replay_50"]["text_acc"], 4),
-        "replay50_audio_acc": round(af["text_replay_50"]["audio_acc"], 4),
-        "molora_text_acc": round(af["molora_frozen"]["text_acc"], 4),
-        "molora_text_kl_drift": round(af["molora_frozen"]["text_kl_drift"], 8),
-        "molora_audio_acc": round(af["molora_frozen"]["audio_acc"], 4),
-        "salmonn_text_acc": round(af["salmonn_act_tune"]["text_acc"], 4),
-        "salmonn_audio_acc": round(af["salmonn_act_tune"]["audio_acc"], 4),
-        "distill_text_acc": round(af["self_gen_kl_distill"]["text_acc"], 4),
-        "distill_audio_acc": round(af["self_gen_kl_distill"]["audio_acc"], 4),
-        "distill_xmod_kl": round(af["self_gen_kl_distill"]["cross_modal_kl"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "五大反遗忘防线 (文本 / 音频准确率)" if lang == "zh" else "Five anti-forgetting defenses (text / audio acc)",
-                (
-                    f"Naive={res['naive_text_acc']:.3f}/{res['naive_audio_acc']:.3f} | "
-                    f"Replay50={res['replay50_text_acc']:.3f}/{res['replay50_audio_acc']:.3f} | "
-                    f"MoLoRA={res['molora_text_acc']:.3f}/{res['molora_audio_acc']:.3f} (KL={res['molora_text_kl_drift']:.1e}) | "
-                    f"SALMONN={res['salmonn_text_acc']:.3f}/{res['salmonn_audio_acc']:.3f} | "
-                    f"KL-Distill={res['distill_text_acc']:.3f}/{res['distill_audio_acc']:.3f} (xmod_KL={res['distill_xmod_kl']:.4f})"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    fn = emilia_quality_funnel_sim(n_clips=4000, dnsmos_threshold=3.0, seed=2026)
-    res = {
-        "raw_hours": round(fn["total_raw_hours"], 2),
-        "retained_hours": round(fn["final_retained_hours"], 2),
-        "hour_retention_ratio": round(fn["hour_retention_ratio"], 4),
-        "raw_clean_precision": round(fn["raw_clean_precision"], 4),
-        "final_clean_precision": round(fn["final_clean_precision"], 4),
-        "raw_noise_contamination": round(fn["raw_noise_contamination"], 4),
-        "final_noise_contamination": round(fn["final_noise_contamination"], 4),
-        "raw_mean_dnsmos": round(fn["raw_mean_dnsmos"], 3),
-        "final_mean_dnsmos": round(fn["final_mean_dnsmos"], 3),
-        "final_mean_wer": round(fn["final_mean_wer"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "Emilia-Pipe 六阶段漏斗产出与提纯" if lang == "zh" else "Emilia-Pipe 6-stage funnel yield & purification",
-                (
-                    f"hours: {res['raw_hours']:.2f} -> {res['retained_hours']:.2f} ({res['hour_retention_ratio']*100:.2f}%) | "
-                    f"clean_prec: {res['raw_clean_precision']*100:.2f}% -> {res['final_clean_precision']*100:.2f}% | "
-                    f"DNSMOS: {res['raw_mean_dnsmos']:.3f} -> {res['final_mean_dnsmos']:.3f}, WER={res['final_mean_wer']:.4f}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    sw = emilia_threshold_sweep(thresholds=(2.0, 2.5, 3.0, 3.5, 4.0), n_clips=4000, seed=2026)
-    res = {
-        f"thr_{r['dnsmos_threshold']:.1f}": {
-            "hour_ret": round(r["hour_retention_ratio"], 4),
-            "precision": round(r["final_clean_precision"], 4),
-            "mean_mos": round(r["final_mean_dnsmos"], 3),
-        }
-        for r in sw["rows"]
-    }
-    if trace:
-        parts = [f"{k}: ret={v['hour_ret']*100:.1f}%, prec={v['precision']*100:.1f}%, mos={v['mean_mos']:.2f}" for k, v in res.items()]
-        print(
-            format_trace_step(
-                1,
-                "DNSMOS 门槛产出-纯度帕累托扫描" if lang == "zh" else "DNSMOS threshold yield-precision Pareto sweep",
-                " | ".join(parts),
-            )
-        )
-    return res
-
-
-def _run_e11_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    logits_txt, targets_txt, logits_rvq, targets_rvq = _shared_ch11_rng_fixtures()["e06"]
-    t_ms = int(targets_txt.shape[0])
-    pad_mask = np.arange(t_ms) % 2 == 1
-    ms_s1 = multistream_ce_loss_masked(
-        logits_txt, targets_txt, pad_mask, logits_rvq, targets_rvq,
-        alpha_txt=1.0, alpha_sem=10.0, alpha_aco=1.0, pad_weight=0.5, audio_loss_enabled=False,
+def _run_e09_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-02 [T1]: Acoustic VAD Schmitt trigger & hangover latency vs premature cutoff."""
+    p_vad = (
+        [0.05] * 2
+        + [0.90] * 11
+        + [0.15] * 4   # 80 ms stop-consonant micro-gap
+        + [0.88] * 10
+        + [0.12] * 12  # 240 ms hesitation pause
+        + [0.86] * 7
+        + [0.08] * 15  # 300 ms final silence
     )
-    ms_s2 = multistream_ce_loss_masked(
-        logits_txt, targets_txt, pad_mask, logits_rvq, targets_rvq,
-        alpha_txt=1.0, alpha_sem=10.0, alpha_aco=1.0, pad_weight=0.5, audio_loss_enabled=True,
+    h0 = vad_hysteresis_hangover(p_vad, hangover_frames=1, hop_ms=20.0)
+    h5 = vad_hysteresis_hangover(p_vad, hangover_frames=5, hop_ms=20.0)
+    h13 = vad_hysteresis_hangover(p_vad, hangover_frames=13, hop_ms=20.0)
+
+    if trace:
+        for idx, (lbl, res) in enumerate((("hang=1 (20ms)", h0), ("hang=5 (100ms)", h5), ("hang=13 (260ms)", h13)), start=1):
+            print(format_trace_step(idx, lbl, f"endpoints={res['n_endpoints']} (at {res['endpoint_indices']}), tax={res['hangover_tax_ms']} ms"))
+
+    return {
+        "hang_20ms_endpoints": h0["n_endpoints"],
+        "hang_100ms_endpoints": h5["n_endpoints"],
+        "hang_260ms_endpoints": h13["n_endpoints"],
+        "hang_20ms_tax_ms": h0["hangover_tax_ms"],
+        "hang_100ms_tax_ms": h5["hangover_tax_ms"],
+        "hang_260ms_tax_ms": h13["hangover_tax_ms"],
+    }
+
+
+def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-03 [T2]: Acoustic silence timer vs Semantic/Prosodic EOT adaptive timeout & ROC AUC."""
+    dec_complete = semantic_eot_decision(silence_ms=320.0, p_sem=0.90, p_pros=0.85)
+    dec_hesitate = semantic_eot_decision(silence_ms=420.0, p_sem=0.15, p_pros=0.20)
+    roc = evaluate_vad_vs_eot_roc(n_samples=400, seed=903)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "Complete turn (p_sem=0.90, p_pros=0.85) @ 320 ms", f"tau={dec_complete['adaptive_timeout_ms']} ms -> trigger={dec_complete['trigger_eot']}"))
+            print(format_trace_step(2, "Hesitation pause (p_sem=0.15, p_pros=0.20) @ 420 ms", f"tau={dec_hesitate['adaptive_timeout_ms']} ms -> trigger={dec_hesitate['trigger_eot']} (safely held!)"))
+            print(format_trace_step(3, "400-turn ROC benchmark (VAD vs Semantic EOT)", f"AUC {roc['auc_acoustic_vad']} -> {roc['auc_semantic_eot']} (+{roc['auc_gain']}), false cutoff {roc['vad_400ms_false_cutoff_rate']} -> {roc['eot_false_cutoff_rate']}"))
+        else:
+            print(format_trace_step(1, "完整句尾 (p_sem=0.90, p_pros=0.85) 静音 320 ms", f"自适应门限={dec_complete['adaptive_timeout_ms']} ms -> 触发={dec_complete['trigger_eot']}"))
+            print(format_trace_step(2, "句中犹豫 (p_sem=0.15, p_pros=0.20) 静音 420 ms", f"自适应门限={dec_hesitate['adaptive_timeout_ms']} ms -> 触发={dec_hesitate['trigger_eot']}（成功忍住！）"))
+            print(format_trace_step(3, "400 轮 ROC 基准（纯 VAD 对比语义 EOT）", f"AUC {roc['auc_acoustic_vad']} -> {roc['auc_semantic_eot']} (+{roc['auc_gain']}), 误抢话率 {roc['vad_400ms_false_cutoff_rate']} -> {roc['eot_false_cutoff_rate']}"))
+
+    return {
+        "complete_timeout_ms": dec_complete["adaptive_timeout_ms"],
+        "complete_trigger_at_320ms": dec_complete["trigger_eot"],
+        "hesitate_timeout_ms": dec_hesitate["adaptive_timeout_ms"],
+        "hesitate_trigger_at_420ms": dec_hesitate["trigger_eot"],
+        "auc_acoustic_vad": roc["auc_acoustic_vad"],
+        "auc_semantic_eot": roc["auc_semantic_eot"],
+        "auc_gain": roc["auc_gain"],
+        "vad_400ms_false_cutoff": roc["vad_400ms_false_cutoff_rate"],
+        "eot_false_cutoff": roc["eot_false_cutoff_rate"],
+        "eot_mean_tp_timeout_ms": roc["eot_mean_tp_timeout_ms"],
+    }
+
+
+def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-04 [T1]: Deepgram Flux EagerEndOfTurn speculative LLM pre-computation ledger."""
+    spec_78 = speculative_eot_expected_cost(p_hit=0.78, eot_confirm_extra_ms=180.0, llm_ttft_ms=200.0)
+    spec_50 = speculative_eot_expected_cost(p_hit=0.50, eot_confirm_extra_ms=180.0, llm_ttft_ms=200.0)
+
+    if trace:
+        print(format_trace_step(1, "p_hit=0.78 (180 ms eager lead, 200 ms TTFT)", f"saved={spec_78['expected_latency_saved_ms']} ms, wasted_compute={spec_78['wasted_compute_pct']}%"))
+        print(format_trace_step(2, "p_hit=0.50 (lower accuracy)", f"saved={spec_50['expected_latency_saved_ms']} ms, wasted_compute={spec_50['wasted_compute_pct']}%"))
+
+    return {
+        "p_hit_0p78_saved_ms": spec_78["expected_latency_saved_ms"],
+        "p_hit_0p78_wasted_compute_pct": spec_78["wasted_compute_pct"],
+        "p_hit_0p50_saved_ms": spec_50["expected_latency_saved_ms"],
+        "p_hit_0p50_wasted_compute_pct": spec_50["wasted_compute_pct"],
+    }
+
+
+def _run_e09_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-05 [T2]: Lu et al. 5-State Full-Duplex FSM vs Naive Binary VAD timeline."""
+    scenario = (
+        [{"p_usr_vad": 0.05, "p_eot": 0.0, "p_int": 0.0, "event_tag": "idle"}] * 2
+        + [{"p_usr_vad": 0.90, "p_eot": 0.10, "p_int": 0.0, "event_tag": "usr_speech"}] * 3
+        + [{"p_usr_vad": 0.10, "p_eot": 0.20, "p_int": 0.0, "event_tag": "hesitation_pause"}] * 4
+        + [{"p_usr_vad": 0.88, "p_eot": 0.25, "p_int": 0.0, "event_tag": "usr_speech"}] * 2
+        + [{"p_usr_vad": 0.08, "p_eot": 0.88, "p_int": 0.0, "event_tag": "trp_complete", "sys_turn_frames": 14}]
+        + [{"p_usr_vad": 0.05, "p_eot": 0.0, "p_int": 0.0, "event_tag": "sys_only"}] * 2
+        + [{"p_usr_vad": 0.82, "p_eot": 0.0, "p_int": 0.18, "event_tag": "user_backchannel"}] * 3
+        + [{"p_usr_vad": 0.06, "p_eot": 0.0, "p_int": 0.0, "event_tag": "sys_only"}] * 2
+        + [{"p_usr_vad": 0.92, "p_eot": 0.0, "p_int": 0.85, "event_tag": "true_bargein"}] * 3
     )
-    ms_s2_equal = multistream_ce_loss_masked(
-        logits_txt, targets_txt, pad_mask, logits_rvq, targets_rvq,
-        alpha_txt=1.0, alpha_sem=1.0, alpha_aco=1.0, pad_weight=0.5, audio_loss_enabled=True,
+    fsm_full = run_duplex_fsm_trace(scenario, DuplexFSMConfig(naive_vad_only=False))
+    fsm_naive = run_duplex_fsm_trace(scenario, DuplexFSMConfig(naive_vad_only=True))
+
+    if trace:
+        hdr = "  Tick | Event             | 5-State FSM | Naive VAD" if lang == "en" else "  帧号 | 场景事件          | 五态全双工  | 朴素二态VAD"
+        print(hdr)
+        print("  " + "-" * 58)
+        for idx, (f_r, n_r, ev) in enumerate(zip(fsm_full["trace"], fsm_naive["trace"], scenario)):
+            print(f"   {idx:02d}  | {ev['event_tag']:<17} | {f_r['state']:<11} | {n_r['state']}")
+
+    return {
+        "full_visited_states": fsm_full["summary"]["visited_states"],
+        "full_premature_takeovers": fsm_full["summary"]["premature_takeovers"],
+        "full_backchannel_through": fsm_full["summary"]["backchannel_through"],
+        "full_bargein_yields": fsm_full["summary"]["bargein_yields"],
+        "naive_premature_takeovers": fsm_naive["summary"]["premature_takeovers"],
+        "naive_false_backchannel_halts": fsm_naive["summary"]["false_backchannel_halts"],
+    }
+
+
+def _run_e09_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-06 [T2]: 4-class overlap discrimination (backchannel vs barge-in vs side-talk vs cough)."""
+    ev_bc = classify_overlap_event(
+        duration_ms=280.0, onset_slope_db_per_100ms=7.0, p_lexical_backchannel=0.92, snr_db=14.0, harmonicity=0.80
     )
-    res = {
-        "stage1_txt_loss": round(ms_s1["loss_txt_weighted"], 5),
-        "stage1_audio_loss": round(ms_s1["loss_audio_weighted"], 5),
-        "stage2_sem_loss_raw": round(ms_s2["loss_sem_raw"], 5),
-        "stage2_aco_loss_raw": round(ms_s2["loss_aco_raw"], 5),
-        "stage2_weighted_audio_loss": round(ms_s2["loss_audio_weighted"], 5),
-        "stage2_equal_audio_loss": round(ms_s2_equal["loss_audio_weighted"], 5),
-        "stage2_sem_weight_share": round(ms_s2["sem_weight_share"], 4),
-        "stage2_total_loss_eq11_7": round(ms_s2["total_loss"], 5),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "MiMo 阶段切换与 Moshi 10:1 语义码本加权" if lang == "zh" else "MiMo stage masking & Moshi 10:1 semantic weighting",
-                (
-                    f"Stage1(audio off): txt={res['stage1_txt_loss']:.4f}, aud={res['stage1_audio_loss']:.4f} | "
-                    f"Stage2: sem={res['stage2_sem_loss_raw']:.4f}, aco={res['stage2_aco_loss_raw']:.4f}, "
-                    f"sem_share={res['stage2_sem_weight_share']*100:.2f}%, total_Eq11_7={res['stage2_total_loss_eq11_7']:.5f}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    durs = _shared_ch11_rng_fixtures()["e07"]
-    pk = lhotse_dynamic_bucket_and_varlen(
-        durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=120.0,
-        pack_context_tokens=2048, n_buckets=8,
+    ev_barge = classify_overlap_event(
+        duration_ms=520.0, onset_slope_db_per_100ms=18.0, p_lexical_backchannel=0.05, snr_db=16.0, harmonicity=0.82
     )
-    res = {
-        "naive_pad_waste": round(pk["naive_pad_waste"], 4),
-        "lhotse_pad_waste": round(pk["lhotse_pad_waste"], 4),
-        "varlen_pad_waste": round(pk["varlen_pad_waste"], 4),
-        "varlen_utilization": round(pk["varlen_utilization"], 4),
-        "attn_flop_speedup_lhotse": round(pk["attn_flop_speedup_lhotse_vs_naive"], 2),
-        "attn_flop_speedup_varlen": round(pk["attn_flop_speedup_varlen_vs_naive"], 2),
-        "cross_example_leakage": pk["cross_example_leakage"],
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "填充浪费率与二次方注意力加速比" if lang == "zh" else "Padding waste & quadratic attention FLOP speedup",
-                (
-                    f"waste: naive={res['naive_pad_waste']*100:.2f}% -> lhotse={res['lhotse_pad_waste']*100:.2f}% ({res['attn_flop_speedup_lhotse']:.2f}x) -> "
-                    f"varlen={res['varlen_pad_waste']*100:.2f}% ({res['attn_flop_speedup_varlen']:.2f}x) | cross_leak={res['cross_example_leakage']:.1e}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    eps = 1e-6
-    dpo_toy = dpo_loss_and_grad(logp_w=-10.0, logp_l=-14.0, ref_logp_w=-12.0, ref_logp_l=-13.0, beta=0.2)
-    dpo_ref = dpo_loss_and_grad(logp_w=-12.0, logp_l=-13.0, ref_logp_w=-12.0, ref_logp_l=-13.0, beta=0.2)
-    num_gw = (
-        dpo_loss_and_grad(-10.0 + eps, -14.0, -12.0, -13.0, beta=0.2)["loss"]
-        - dpo_loss_and_grad(-10.0 - eps, -14.0, -12.0, -13.0, beta=0.2)["loss"]
-    ) / (2.0 * eps)
-    dur_bias = dpo_duration_bias_demo()
-    res = {
-        "toy_margin": round(float(dpo_toy["margin"]), 6),
-        "toy_loss": round(float(dpo_toy["loss"]), 6),
-        "toy_grad_w": round(float(dpo_toy["grad_logp_w"]), 6),
-        "grad_fd_err": abs(float(dpo_toy["grad_logp_w"]) - num_gw),
-        "ref_limit_loss": round(float(dpo_ref["loss"]), 6),
-        "ref_limit_err": abs(float(dpo_ref["loss"]) - math.log(2.0)),
-        "raw_seq_gap_duration_bias": round(dur_bias["raw_seq_gap"], 2),
-        "dpo_skewed_margin": round(dur_bias["dpo_skewed_margin"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "DPO 手算算例与解析梯度/参考极限 ln(2) 验证" if lang == "zh" else "DPO hand toy, analytic grad & ln(2) reference limit",
-                (
-                    f"margin={res['toy_margin']:.4f}, loss={res['toy_loss']:.6f}, grad_w={res['toy_grad_w']:.6f} "
-                    f"(FD err={res['grad_fd_err']:.2e}, ref err={res['ref_limit_err']:.2e})"
-                ),
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "音频时长偏差陷阱 (2x 更长胜者序列)" if lang == "zh" else "Audio duration-bias trap (2x longer winning clip)",
-                f"raw_seq_gap={res['raw_seq_gap_duration_bias']:+.2f} (<0!), skewed_DPO_margin={res['dpo_skewed_margin']:+.4f}",
-            )
-        )
-    return res
-
-
-def _run_e11_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    simpo_1x = simpo_loss_and_grad(logp_w=-176.0, logp_l=-108.0, len_w=160, len_l=80, beta=2.0, gamma=0.3)
-    simpo_2x = simpo_loss_and_grad(logp_w=-352.0, logp_l=-216.0, len_w=320, len_l=160, beta=2.0, gamma=0.3)
-    res = {
-        "norm_r_w": round(float(simpo_1x["norm_r_w"]), 4),
-        "norm_r_l": round(float(simpo_1x["norm_r_l"]), 4),
-        "simpo_margin": round(float(simpo_1x["margin"]), 6),
-        "simpo_loss": round(float(simpo_1x["loss"]), 6),
-        "length_scale_invariance_err": abs(float(simpo_1x["loss"]) - float(simpo_2x["loss"])),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "SimPO 长度归一化奖励与 2x 时长缩放不变性" if lang == "zh" else "SimPO length-normalized margin & 2x scale invariance",
-                (
-                    f"r_w={res['norm_r_w']:.4f} > r_l={res['norm_r_l']:.4f} -> margin={res['simpo_margin']:+.4f}, "
-                    f"loss={res['simpo_loss']:.6f} | |L(1x)-L(2x)|={res['length_scale_invariance_err']:.2e}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    eps = 1e-6
-    lp_kto = np.array([-8.0, -9.5, -11.0, -10.5, -13.0, -12.0], dtype=np.float64)
-    rp_kto = np.array([-9.0, -9.5, -10.5, -11.5, -12.0, -11.5], dtype=np.float64)
-    des_kto = np.array([True, True, False, False, False, False], dtype=bool)
-    kto_res = kto_loss_and_grad(lp_kto, rp_kto, des_kto, beta=0.2, lambda_d=1.0, lambda_u=1.33, z_ref=0.25)
-    num_gkto = np.zeros_like(lp_kto)
-    for i in range(lp_kto.size):
-        lp_p, lp_m = lp_kto.copy(), lp_kto.copy()
-        lp_p[i] += eps
-        lp_m[i] -= eps
-        num_gkto[i] = (
-            kto_loss_and_grad(lp_p, rp_kto, des_kto, beta=0.2, lambda_d=1.0, lambda_u=1.33, z_ref=0.25)["loss"]
-            - kto_loss_and_grad(lp_m, rp_kto, des_kto, beta=0.2, lambda_d=1.0, lambda_u=1.33, z_ref=0.25)["loss"]
-        ) / (2.0 * eps)
-    res = {
-        "kto_loss": round(kto_res["loss"], 6),
-        "desirable_loss_mean": round(kto_res["desirable_loss_mean"], 6),
-        "undesirable_loss_mean": round(kto_res["undesirable_loss_mean"], 6),
-        "grad_fd_max_err": float(np.max(np.abs(kto_res["grad_logp"] - num_gkto))),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "KTO 非成对损失厌恶 (lambda_u=1.33 > lambda_d=1.0)" if lang == "zh" else "KTO unpaired loss-aversion asymmetry",
-                (
-                    f"loss={res['kto_loss']:.6f} (des={res['desirable_loss_mean']:.4f}, undes={res['undesirable_loss_mean']:.4f}) | "
-                    f"grad FD max err={res['grad_fd_max_err']:.2e}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    r_hand = np.array([1.0, 1.0, 0.0, 0.0], dtype=np.float64)
-    lp_old_4 = np.full((4, 3), -2.0, dtype=np.float64)
-    lp_new_4 = lp_old_4 + np.array([[0.10, 0.05, 0.00], [0.25, 0.00, 0.00], [-0.10, 0.00, 0.00], [-0.30, 0.00, 0.00]])
-    lp_ref_4 = lp_old_4 - 0.05
-    grpo_ok = grpo_group_advantage_and_objective(
-        r_hand, lp_new_4, lp_old_4, token_logp_ref=lp_ref_4, eps_clip=0.2, beta_kl=0.04, delta_std=0.0
+    ev_side = classify_overlap_event(
+        duration_ms=900.0, onset_slope_db_per_100ms=10.0, p_lexical_backchannel=0.10, snr_db=1.2, harmonicity=0.72
     )
-    grpo_tie = grpo_group_advantage_and_objective(
-        np.ones(4), lp_new_4, lp_old_4, token_logp_ref=None, eps_clip=0.2, beta_kl=0.0
+    ev_cough = classify_overlap_event(
+        duration_ms=190.0, onset_slope_db_per_100ms=22.0, p_lexical_backchannel=0.00, snr_db=15.0, harmonicity=0.18
     )
-    coll = grpo_zero_variance_collapse_sim(
-        np.array([0.05, 0.20, 0.50, 0.80, 0.95]), group_size=8, n_trials=2000, seed=2026
+
+    if trace:
+        for idx, (name, ev) in enumerate((("backchannel", ev_bc), ("barge_in", ev_barge), ("side_talk", ev_side), ("ambient_noise", ev_cough)), start=1):
+            print(format_trace_step(idx, name, f"label={ev['label']}, decision={ev['decision']}, score={ev['bargein_score']}"))
+
+    return {
+        "backchannel": ev_bc,
+        "barge_in": ev_barge,
+        "side_talk": ev_side,
+        "ambient_noise": ev_cough,
+    }
+
+
+def _run_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-07 [T3]: Loudspeaker echo self-interruption loop & NLMS AEC rescue."""
+    echo_res = simulate_echo_self_interruption(seed=907)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "NLMS AEC echo cancellation (3-tap room RIR)", f"ERLE={echo_res['erle_db']} dB"))
+            print(format_trace_step(2, "False self-interrupt frames [0.35, 1.00] s", f"raw_mic={echo_res['raw_false_self_interrupt_frames']} -> aec_cleaned={echo_res['aec_false_self_interrupt_frames']}"))
+            print(format_trace_step(3, "True user barge-in detection [1.09, 1.42] s", f"aec_detected={echo_res['aec_true_bargein_detected_frames']} frames"))
+        else:
+            print(format_trace_step(1, "NLMS AEC 回声消除（三径房间冲激响应）", f"ERLE={echo_res['erle_db']} dB"))
+            print(format_trace_step(2, "纯回声区间误自打断帧数 [0.35, 1.00] s", f"原始麦={echo_res['raw_false_self_interrupt_frames']} 帧 -> AEC 净化={echo_res['aec_false_self_interrupt_frames']} 帧"))
+            print(format_trace_step(3, "真实用户打断检出帧数 [1.09, 1.42] s", f"AEC 检出={echo_res['aec_true_bargein_detected_frames']} 帧"))
+
+    return {
+        "nlms_erle_db": echo_res["erle_db"],
+        "raw_false_self_interrupt_frames": echo_res["raw_false_self_interrupt_frames"],
+        "aec_false_self_interrupt_frames": echo_res["aec_false_self_interrupt_frames"],
+        "aec_true_bargein_detected_frames": echo_res["aec_true_bargein_detected_frames"],
+    }
+
+
+def _run_e09_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-08 [T2]: Faster-than-real-time synthesis phantom-context bug & audio_end_ms rollback."""
+    utterance = [
+        ("Your", 0.0, 260.0),
+        ("flight", 260.0, 620.0),
+        ("to", 620.0, 820.0),
+        ("Chicago", 820.0, 1420.0),
+        ("departs", 1420.0, 1980.0),
+        ("at", 1980.0, 2200.0),
+        ("four", 2200.0, 2600.0),
+        ("fifteen", 2600.0, 3200.0),
+        ("from", 3200.0, 3550.0),
+        ("Gate", 3550.0, 3950.0),
+        ("B", 3950.0, 4250.0),
+        ("twelve", 4250.0, 4800.0),
+        ("and", 4800.0, 5100.0),
+        ("confirmation", 5100.0, 5950.0),
+        ("code", 5950.0, 6400.0),
+        ("is", 6400.0, 6700.0),
+        ("Delta", 6700.0, 7300.0),
+        ("nine", 7300.0, 8000.0),
+    ]
+    rb = compute_bargein_rollback(utterance, bargein_ms=2000.0, flush_delay_ms=80.0, tts_rtf=0.15)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "8.0 s utterance synthesized in 1.2 s (RTF=0.15)", f"barge-in @ 2000 ms + 80 ms flush -> audio_end_ms={rb['audio_end_ms']} ms"))
+            print(format_trace_step(2, "Heard prefix retained vs phantom truncated", f"heard={rb['heard_word_count']} words ('{rb['heard_prefix']}'), truncated={rb['phantom_unplayed_word_count']} ({rb['phantom_fraction_prevented']*100:.1f}%)"))
+        else:
+            print(format_trace_step(1, "8.0 s 话语仅 1.2 s 即合成完毕 (RTF=0.15)", f"2000 ms 打断 + 80 ms 冲刷 -> 实播截断点={rb['audio_end_ms']} ms"))
+            print(format_trace_step(2, "实播前缀保留 vs 幻影尾段清除", f"已听={rb['heard_word_count']} 词 ('{rb['heard_prefix']}'), 拦截未播幻影={rb['phantom_unplayed_word_count']} 词 ({rb['phantom_fraction_prevented']*100:.1f}%)"))
+
+    return {
+        "total_audio_ms": rb["total_audio_ms"],
+        "synth_wall_ms": rb["synth_wall_ms"],
+        "audio_end_ms": rb["audio_end_ms"],
+        "heard_word_count": rb["heard_word_count"],
+        "phantom_unplayed_word_count": rb["phantom_unplayed_word_count"],
+        "phantom_fraction_prevented": rb["phantom_fraction_prevented"],
+        "heard_prefix": rb["heard_prefix"],
+    }
+
+
+def _run_e09_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-09 [T1]: L0-L3 architectural latency floor ledger."""
+    l0_cascaded_ms = 20.0 + 35.0 + 180.0 + 140.0 + 180.0 + 60.0 + 120.0 + 50.0
+    l0_spec_ms = 20.0 + 25.0 + 90.0 + 60.0 + 95.0 + 30.0 + 65.0 + 40.0
+    l1_freeze_ms = 80.0 + 120.0 + 110.0 + 60.0
+    l2_moshi = moshi_dual_stream_latency(12.5, acoustic_delay_steps=1, compute_overhead_ms=40.0)
+    speedup = round(l0_cascaded_ms / l2_moshi["practical_latency_ms"], 2)
+
+    if trace:
+        print(format_trace_step(1, "L0 cascaded (typical vs speculative EOT)", f"{l0_cascaded_ms} ms vs {l0_spec_ms} ms"))
+        print(format_trace_step(2, "L1 sidecar (Freeze-Omni) vs L2 lockstep (Moshi)", f"L1={l1_freeze_ms} ms, L2 theory={l2_moshi['theoretical_latency_ms']} ms / practical={l2_moshi['practical_latency_ms']} ms ({speedup}x vs L0)"))
+
+    return {
+        "l0_cascaded_typical_ms": l0_cascaded_ms,
+        "l0_cascaded_speculative_ms": l0_spec_ms,
+        "l1_sidecar_est_ms": l1_freeze_ms,
+        "l2_moshi_theoretical_ms": l2_moshi["theoretical_latency_ms"],
+        "l2_moshi_practical_ms": l2_moshi["practical_latency_ms"],
+        "l2_vs_l0_typical_speedup_x": speedup,
+    }
+
+
+def _run_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-10 [T3]: Moshi 12.5 Hz RQ-Transformer acoustic delay Delta_a & chain-rule check."""
+    m_d1 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=1, compute_overhead_ms=40.0)
+    m_d2 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=2, compute_overhead_ms=40.0)
+    rng10 = np.random.default_rng(910)
+    h_t = rng10.standard_normal(16)
+    w_txt = rng10.standard_normal((12, 16)) * 0.4
+    w_dep = rng10.standard_normal((8, 10, 8)) * 0.4
+    e_dep = rng10.standard_normal((8, 12, 8)) * 0.3
+    rq = moshi_rq_step_probabilities(h_t, w_txt, w_dep, e_dep, sampled_text=3, sampled_sys_codes=[1, 4, 2, 0, 5, 3, 7, 2])
+    residual = abs(rq["joint_logprob"] - (rq["text_logprob"] + rq["codebooks_logprob_sum"]))
+
+    if trace:
+        print(format_trace_step(1, "Moshi 12.5 Hz (80 ms/frame) delay floor", f"Delta_a=1->{m_d1['theoretical_latency_ms']} ms, Delta_a=2->{m_d2['theoretical_latency_ms']} ms, {m_d1['total_parallel_streams']} parallel streams @ {m_d1['single_stream_kbps']} kbps"))
+        print(format_trace_step(2, "RQ-Transformer Eq. (11-13) chain rule", f"text_lp={rq['text_logprob']:.4f} + cb_sum={rq['codebooks_logprob_sum']:.4f} = {rq['joint_logprob']:.4f} (res={residual:.2e})"))
+
+    return {
+        "delta1_theoretical_ms": m_d1["theoretical_latency_ms"],
+        "delta2_theoretical_ms": m_d2["theoretical_latency_ms"],
+        "single_stream_kbps": m_d1["single_stream_kbps"],
+        "total_parallel_streams": m_d1["total_parallel_streams"],
+        "rq_text_logprob": rq["text_logprob"],
+        "rq_codebooks_logprob_sum": rq["codebooks_logprob_sum"],
+        "rq_joint_logprob": rq["joint_logprob"],
+        "chain_rule_residual": residual,
+    }
+
+
+def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-11 [T4]: PersonaPlex KV-Cache Voice-Prompt Pinning vs FIFO Eviction."""
+    kv = personaplex_kv_pinning_attention(n_prompt=16, window_capacity=64, total_steps=240, d_head=32, seed=911)
+
+    if trace:
+        for idx, (t_cp, mf, mp, cf, cp) in enumerate(
+            zip(kv["checkpoints"], kv["fifo_prompt_attn_mass"], kv["pinned_prompt_attn_mass"], kv["fifo_persona_cosine"], kv["pinned_persona_cosine"]),
+            start=1,
+        ):
+            print(format_trace_step(idx, f"step t={t_cp} (W=64)", f"prompt_mass: FIFO={mf:.4f} vs Pin={mp:.4f} | persona_cos: FIFO={cf:.4f} vs Pin={cp:.4f}"))
+
+    return {
+        "checkpoints": kv["checkpoints"],
+        "fifo_prompt_attn_mass": kv["fifo_prompt_attn_mass"],
+        "pinned_prompt_attn_mass": kv["pinned_prompt_attn_mass"],
+        "fifo_persona_cosine": kv["fifo_persona_cosine"],
+        "pinned_persona_cosine": kv["pinned_persona_cosine"],
+    }
+
+
+def _run_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-12 [T4]: PersonaPlex 440 Hz pure-sine user-channel sentinel vs silence & speech."""
+    s440 = personaplex_440hz_sentinel_separation(sample_rate=16000, duration_s=0.32, sentinel_hz=440.0, seed=912)
+
+    if trace:
+        print(format_trace_step(1, "440 Hz narrowband energy concentration", f"sentinel={s440['sentinel_440hz_concentration']:.4f}, silence={s440['silence_440hz_concentration']:.4f}, speech={s440['speech_440hz_concentration']:.4f}"))
+        print(format_trace_step(2, "Wiener spectral flatness (Eq. 11-18)", f"sentinel={s440['sentinel_spectral_flatness']:.2e}, silence={s440['silence_spectral_flatness']:.4f}, speech={s440['speech_spectral_flatness']:.4f}"))
+        print(format_trace_step(3, "Premature prefill speak probability", f"silence={s440['premature_speak_prob_silence']:.4f} vs 440Hz={s440['premature_speak_prob_440hz']:.6f}"))
+
+    return s440
+
+
+def _run_e09_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-13 [T3]: MiniCPM-o 4.5 Omni-Flow 1 Hz proactive TDM token & FSQ stream schedule."""
+    tdm = minicpm_tdm_schedule(n_slices=6, speak_decisions=[0, 0, 1, 1, 0, 1])
+
+    if trace:
+        for row in tdm["timeline"]:
+            print(format_trace_step(int(row["slice"]), f"Slice t={row['t_start_s']}s [{row['gate']}]", f"perc={row['perception_tokens']}, llm_out={row['llm_output_tokens']}, fsq={row['cosyvoice2_fsq_tokens']}, cum_KV={row['cumulative_kv_tokens']}"))
+
+    return {
+        "perception_tokens_per_slice": tdm["perception_tokens_per_slice"],
+        "total_llm_kv_tokens_6s": tdm["total_llm_kv_tokens"],
+        "total_fsq_speech_tokens_6s": tdm["total_fsq_speech_tokens"],
+        "avg_kv_tokens_per_min_50pct_duty": tdm["avg_kv_tokens_per_min"],
+        "slice_gates": [row["gate"] for row in tdm["timeline"]],
+    }
+
+
+def _run_e09_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-14 [T3]: SyncLLM synchronous chunk lookahead vs network RTT boundary."""
+    sync_1 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=1, infer_ms=45.0, rtt_ms_list=(40.0, 160.0, 310.0, 420.0))
+    sync_2 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=2, infer_ms=45.0, rtt_ms_list=(40.0, 160.0, 310.0, 420.0))
+
+    if trace:
+        print(format_trace_step(1, "L_a=1 (200 ms chunk, 45 ms infer)", f"RTT_max={sync_1['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_1['evaluations'][-1]['underrun_stall_ms']} ms"))
+        print(format_trace_step(2, "L_a=2 (400 ms lookahead budget)", f"RTT_max={sync_2['max_zero_stall_rtt_ms']} ms, stall@420ms={sync_2['evaluations'][-1]['underrun_stall_ms']} ms"))
+
+    return {
+        "la1_max_zero_stall_rtt_ms": sync_1["max_zero_stall_rtt_ms"],
+        "la1_underrun_at_420ms_rtt": sync_1["evaluations"][-1]["underrun_stall_ms"],
+        "la2_max_zero_stall_rtt_ms": sync_2["max_zero_stall_rtt_ms"],
+        "la2_underrun_at_420ms_rtt": sync_2["evaluations"][-1]["underrun_stall_ms"],
+    }
+
+
+def _run_e09_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-15 [T3]: Freeze-Omni L1 frozen-LLM state head & VoiceChat parallel tool channel."""
+    h_chunks = np.array(
+        [
+            [1.4, -0.5, -0.8, 0.1],
+            [-0.4, 1.8, -0.6, 0.2],
+            [-0.7, -0.5, 2.0, 0.3],
+        ],
+        dtype=np.float64,
     )
-    res = {
-        "hand_advantages": [round(float(x), 4) for x in grpo_ok["advantages"]],
-        "hand_j_grpo": round(grpo_ok["j_grpo"], 6),
-        "hand_mean_kl": round(grpo_ok["mean_kl"], 6),
-        "hand_clipped_frac": round(grpo_ok["clipped_frac"], 4),
-        "tie_zero_var_flag": grpo_tie["zero_variance_collapse"],
-        "tie_grad_norm": grpo_tie["grad_l2_norm"],
-        "collapse_p05_g8": round(float(coll["analytic_collapse_prob"][0]), 4),
-        "collapse_p50_g8": round(float(coll["analytic_collapse_prob"][2]), 4),
-        "collapse_p95_g8": round(float(coll["analytic_collapse_prob"][4]), 4),
-        "collapse_mc_max_err": round(coll["max_mc_err"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "GRPO 组相对优势与 Schulman k3 KL" if lang == "zh" else "GRPO group advantage & Schulman k3 KL",
-                f"adv={res['hand_advantages']}, J_GRPO={res['hand_j_grpo']:.6f}, KL={res['hand_mean_kl']:.6f}, clipped={res['hand_clipped_frac']*100:.1f}%",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "零方差平局坍塌概率 P_collapse(p, G=8)" if lang == "zh" else "Zero-variance tie collapse P_collapse(p, G=8)",
-                (
-                    f"tie_grad_norm={res['tie_grad_norm']:.1f} (collapse={res['tie_zero_var_flag']}) | "
-                    f"p=0.05/0.95 -> {res['collapse_p05_g8']*100:.2f}% vs p=0.50 -> {res['collapse_p50_g8']*100:.2f}% (MC err={res['collapse_mc_max_err']:.4f})"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    rh_hack = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.0, beta_kl=0.001)
-    rh_safe = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.8, beta_kl=0.025)
-    res = {
-        "hack_start_wer": round(rh_hack["start_wer"], 4),
-        "hack_final_wer": round(rh_hack["final_wer"], 4),
-        "hack_peak_mos": round(rh_hack["peak_mos"], 4),
-        "hack_final_mos": round(rh_hack["final_mos"], 4),
-        "hack_mos_drop": round(rh_hack["mos_drop_from_peak"], 4),
-        "hack_final_drawl": round(rh_hack["final_u_drawl"], 3),
-        "safe_final_wer": round(rh_safe["final_wer"], 4),
-        "safe_final_mos": round(rh_safe["final_mos"], 4),
-        "safe_final_drawl": round(rh_safe["final_u_drawl"], 3),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "单指标 WER reward hacking 曲线 vs 韵律护栏 [风格化曲线]" if lang == "zh" else "WER-only reward hacking vs. prosody guardrail [Stylized]",
-                (
-                    f"WER-only: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, MOS peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
-                    f"(drawl={res['hack_final_drawl']:.3f}) | Guardrail: WER={res['safe_final_wer']:.4f}, MOS={res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    lp_old_g = np.zeros((2, 4), dtype=np.float64)
-    lp_new_g = np.array([[1.20, -1.20, 0.0002, 0.0002], [-0.90, 0.90, -0.0002, -0.0002]], dtype=np.float64)
-    gspo_hand = gspo_vs_grpo_moe_stability(lp_new_g, lp_old_g, np.array([1.0, 0.0]), eps_grpo=0.2, eps_gspo=4e-4)
-    moe_mc = simulate_moe_routing_jitter_compare(group_size=8, seq_len=128, jitter_prob=0.10, seed=2026)
-    res = {
-        "hand_tok_ratio_max": round(gspo_hand["token_ratio_max"], 4),
-        "hand_seq_ratio_max": round(gspo_hand["seq_ratio_max"], 6),
-        "mc_tok_ratio_std": round(moe_mc["mean_token_ratio_std"], 4),
-        "mc_seq_ratio_std": round(moe_mc["mean_seq_ratio_std"], 6),
-        "mc_std_reduction_x": round(moe_mc["std_reduction_factor"], 1),
-        "mc_max_tok_spike": round(moe_mc["max_token_ratio_spike"], 2),
-        "mc_max_seq_spike": round(moe_mc["max_seq_ratio_spike"], 6),
-        "grpo_clipped_frac": round(moe_mc["grpo_mean_clipped_frac"], 4),
-        "gspo_clipped_frac": round(moe_mc["gspo_mean_clipped_frac"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "手算路由尖峰对消: Token 级 vs 序列级重要性比率" if lang == "zh" else "Hand routing-spike cancellation: token vs. sequence ratio",
-                f"max token rho={res['hand_tok_ratio_max']:.4f} -> GSPO seq s_j={res['hand_seq_ratio_max']:.6f}",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "稀疏 MoE 128-token 蒙特卡洛稳定性对比" if lang == "zh" else "Sparse MoE 128-token MC stability comparison",
-                (
-                    f"ratio_std: GRPO={res['mc_tok_ratio_std']:.4f} -> GSPO={res['mc_seq_ratio_std']:.6f} "
-                    f"({res['mc_std_reduction_x']:.1f}x tighter) | max spike: {res['mc_max_tok_spike']:.2f} vs {res['mc_max_seq_spike']:.4f}"
-                ),
-            )
-        )
-    return res
-
-
-def _run_e11_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    eps = 1e-6
-    e_mtr, e_tgt = _shared_ch11_rng_fixtures()["e14"]
-    z_d = np.array([[0.8, 0.2, -0.4, 0.5, -0.9, 0.1]], dtype=np.float64)
-    z_ref_d = np.zeros_like(z_d)
-    g_fixed = np.array([[0.45, -0.20, 0.10, 0.30, -0.50, 0.05]], dtype=np.float64)
-    diff_soft = diffro_gumbel_softmax_step(
-        z_d, e_mtr, e_tgt, t_g=0.8, ref_logits=z_ref_d, beta_kl=0.1,
-        gumbel_noise=g_fixed, straight_through=False,
+    w_l1 = np.array(
+        [
+            [1.6, -0.4, -0.5, 0.0],
+            [-0.4, 1.7, -0.5, 0.0],
+            [-0.5, -0.4, 1.8, 0.0],
+        ],
+        dtype=np.float64,
     )
-    num_gd = np.zeros_like(z_d)
-    for v in range(z_d.shape[1]):
-        zp, zm = z_d.copy(), z_d.copy()
-        zp[0, v] += eps
-        zm[0, v] -= eps
-        num_gd[0, v] = (
-            diffro_gumbel_softmax_step(
-                zp, e_mtr, e_tgt, t_g=0.8, ref_logits=z_ref_d, beta_kl=0.1,
-                gumbel_noise=g_fixed, straight_through=False,
-            )["loss_total"]
-            - diffro_gumbel_softmax_step(
-                zm, e_mtr, e_tgt, t_g=0.8, ref_logits=z_ref_d, beta_kl=0.1,
-                gumbel_noise=g_fixed, straight_through=False,
-            )["loss_total"]
-        ) / (2.0 * eps)
-    bv = diffro_temperature_bias_variance(
-        z_d, e_mtr, e_tgt, temps=(0.1, 0.3, 0.5, 1.0, 2.0, 4.0), n_mc=350, seed=2026
+    b_l1 = np.array([0.0, 0.0, 0.0], dtype=np.float64)
+    l1_res = freeze_omni_l1_gate(h_chunks, w_l1, b_l1)
+    vc_res = voicechat_parallel_tool_timeline(tool_exec_ms=1400.0, onhold_phrase_ms=1100.0, tts_first_pkt_ms=180.0)
+
+    if trace:
+        print(format_trace_step(1, "Freeze-Omni L1 sidecar gate", f"preds={l1_res['predicted_labels']}, LLM_grad_norm={l1_res['llm_backbone_grad_norm']}"))
+        print(format_trace_step(2, "VoiceChat parallel tool channel (Eq. 11-21)", f"serial={vc_res['serial_dead_air_ms']} ms -> parallel={vc_res['parallel_total_dead_air_ms']} ms (-{vc_res['dead_air_reduction_pct']}%)"))
+
+    return {
+        "freeze_omni_predicted_labels": l1_res["predicted_labels"],
+        "freeze_omni_llm_grad_norm": l1_res["llm_backbone_grad_norm"],
+        "voicechat_serial_dead_air_ms": vc_res["serial_dead_air_ms"],
+        "voicechat_parallel_dead_air_ms": vc_res["parallel_total_dead_air_ms"],
+        "voicechat_dead_air_reduction_pct": vc_res["dead_air_reduction_pct"],
+    }
+
+
+def _run_e09_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-16 [T3]: Full-Duplex-Bench (FDB v1 / v1.5) metric calculation & Pareto frontier audit."""
+    fdb_toy = compute_fdb_metrics(
+        pause_takeovers=[0, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+        bc_takeovers=[0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+        bc_emitted_hist=[0.10, 0.35, 0.35, 0.15, 0.05],
+        bc_human_hist=[0.12, 0.38, 0.30, 0.14, 0.06],
+        smooth_taken=[1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        smooth_latencies_s=[0.18, 0.22, 0.16, 0.25, 0.19, 0.21, 0.24, 0.17, 0.20],
+        interrupt_yielded=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        interrupt_latencies_s=[0.32, 0.41, 0.36, 0.39, 0.35, 0.40, 0.38, 0.34, 0.37, 0.38],
+        bc_resumed_v15=[1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
     )
-    res = {
-        "soft_grad_fd_max_err": float(np.max(np.abs(diff_soft["grad_z"] - num_gd))),
-        "reinforce_var": round(bv["reinforce_var"], 5),
-        "temp_sweep": {
-            f"Tg_{r['t_g']:.1f}": {
-                "soft_var": round(r["soft_var"], 5),
-                "st_bias": round(r["st_bias_l2"], 5),
-                "st_var": round(r["st_var"], 5),
-                "st_cos": round(r["st_grad_cos"], 4),
-                "soft_var_red_vs_rf": round(r["soft_var_reduction_vs_reinforce"], 2),
-                "st_var_red_vs_rf": round(r["st_var_reduction_vs_reinforce"], 2),
-            }
-            for r in bv["rows"]
-        },
-    }
+    verified_models = [
+        {"name": "Moshi-7B", "pause_tor": 0.985, "smooth_lat": 0.265},
+        {"name": "Freeze-Omni", "pause_tor": 0.642, "smooth_lat": 0.953},
+        {"name": "Gemini-Live-v1", "pause_tor": 0.255, "smooth_lat": 1.301},
+        {"name": "PersonaPlex-7B", "pause_tor": 0.584, "smooth_lat": 0.070},
+        {"name": "NemotronLabs-VoiceChat-11B", "pause_tor": 0.153, "smooth_lat": 0.448},
+    ]
+    pareto_names = [
+        m["name"]
+        for m in verified_models
+        if not any(
+            (o["pause_tor"] <= m["pause_tor"] and o["smooth_lat"] <= m["smooth_lat"])
+            and (o["pause_tor"] < m["pause_tor"] or o["smooth_lat"] < m["smooth_lat"])
+            for o in verified_models
+        )
+    ]
+    jsd_id = round(jensen_shannon_divergence([0.2, 0.8], [0.2, 0.8]), 12)
+
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "DiffRO 软 Gumbel-Softmax 解析雅可比数值检验" if lang == "zh" else "DiffRO soft Gumbel-Softmax analytic Jacobian FD check",
-                f"max_fd_err={res['soft_grad_fd_max_err']:.2e} | REINFORCE var={res['reinforce_var']:.5f}",
-            )
-        )
-        t1 = res["temp_sweep"]["Tg_1.0"]
-        t01 = res["temp_sweep"]["Tg_0.1"]
-        print(
-            format_trace_step(
-                2,
-                "温度 T_g 偏差-方差权衡 (0.1 vs 1.0)" if lang == "zh" else "Temperature T_g bias-variance tradeoff (0.1 vs. 1.0)",
-                f"Tg=0.1: st_var={t01['st_var']:.4f}, cos={t01['st_cos']:.3f} | Tg=1.0: st_var={t1['st_var']:.4f} ({t1['st_var_red_vs_rf']:.2f}x vs RF), cos={t1['st_cos']:.3f}",
-            )
-        )
-    return res
+        print(format_trace_step(1, "Toy FDB v1/v1.5 metrics", f"pause_tor={fdb_toy['pause_tor']}, bc_jsd={fdb_toy['bc_jsd']}, smooth_lat={fdb_toy['smooth_turn_latency_s']}s, v1.5_resump={fdb_toy['bc_resumption_v15_pct']}%"))
+        print(format_trace_step(2, "2D Pareto frontier (Pause TOR vs Smooth Latency)", pareto_names))
+
+    return {
+        "toy_fdb_metrics": fdb_toy,
+        "verified_pareto_frontier": pareto_names,
+        "jsd_identical_check": jsd_id,
+    }
 
 
-def _run_e11_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    dp_delta = _shared_ch11_rng_fixtures()["e15"]
-    onset_err = np.array([0.0, 1.0, 3.0, 6.0], dtype=np.float64)
-    bc_hit = np.array([1.0, 1.0, 0.0, 0.0], dtype=np.float64)
-    tail_f = np.array([0.0, 1.0, 4.0, 8.0], dtype=np.float64)
-    chatter = np.array([0.0, 0.0, 1.0, 2.0], dtype=np.float64)
-    lp_old_dp = np.full((4, 10), -1.8, dtype=np.float64)
-    lp_new_dp = lp_old_dp + dp_delta
-    w_mask = np.zeros((4, 10), dtype=np.float64)
-    w_mask[:, 2:5] = 1.0
-    dp_upd = duplexpo_fcdr_windowed_update(
-        onset_err, bc_hit, tail_f, chatter, event_masks=(1.0, 0.0, 1.0),
-        token_logp_new=lp_new_dp, token_logp_old=lp_old_dp, critical_window_mask=w_mask,
+def _run_e09_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-17 [T4]: Continuous-time Markov chain (CTMC) 4-state turn-taking hazard rates."""
+    q_mat = np.array(
+        [
+            [-4.5, 1.5, 3.0, 0.0],
+            [1.6, -2.0, 0.0, 0.4],
+            [1.4, 0.0, -2.2, 0.8],
+            [0.2, 2.8, 2.0, -5.0],
+        ],
+        dtype=np.float64,
     )
-    dp_par = duplexpo_pareto_sim(n_steps=50)
-    res = {
-        "r_fcd": [round(float(x), 4) for x in dp_upd["r_fcd"]],
-        "adv_clipped": [round(float(x), 4) for x in dp_upd["advantages_clipped"]],
-        "semantic_grad_leakage": dp_upd["semantic_grad_leakage"],
-        "window_grad_norm": round(dp_upd["window_grad_norm"], 5),
-        "naive_final_yield": round(dp_par["final_yield_naive"], 4),
-        "naive_final_sem": round(dp_par["final_sem_naive"], 4),
-        "duplexpo_final_yield": round(dp_par["final_yield_duplexpo"], 4),
-        "duplexpo_final_sem": round(dp_par["final_sem_duplexpo"], 4),
-        "reasoning_saved_pp": round(dp_par["reasoning_saved_pp"], 2),
-    }
+    ctmc = ctmc_turn_hazard_evolution(q_mat, p0=[1.0, 0.0, 0.0, 0.0], horizons_s=(0.20, 0.50, 2.00))
+
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "FCDR 关键窗口掩码梯度精确解耦" if lang == "zh" else "Exact FCDR critical-window gradient decoupling",
-                f"r_fcd={res['r_fcd']} | semantic_grad_leakage={res['semantic_grad_leakage']:.1f} (strict 0.0!), window_grad_norm={res['window_grad_norm']:.5f}",
-            )
-        )
-        print(
-            format_trace_step(
-                2,
-                "风格化帕累托轨迹: 朴素全局 RL vs DuplexPO" if lang == "zh" else "Stylized Pareto curve: Naive global RL vs. DuplexPO",
-                f"Naive: yield={res['naive_final_yield']*100:.1f}%, sem={res['naive_final_sem']*100:.1f}% | DuplexPO: yield={res['duplexpo_final_yield']*100:.1f}%, sem={res['duplexpo_final_sem']*100:.1f}% (+{res['reasoning_saved_pp']:.2f} pp)",
-            )
-        )
-    return res
+        print(format_trace_step(1, "Expected holding times 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
+        print(format_trace_step(2, "Competing risks from silence & overlap", f"P(00->sys)={ctmc['competing_risk_matrix'][0][2]}, P(11->usr)={ctmc['competing_risk_matrix'][3][1]}"))
+        print(format_trace_step(3, "p(t) = p(0) exp(tQ) at 0.20s / 0.50s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}, 2.00s={ctmc['trajectories']['2.00s']}, ode_err={ctmc['max_kolmogorov_ode_err']:.2e}"))
 
-
-def _run_e11_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    acc_m = np.array([1, 1, 1, 1, 1, 0, 0, 0], dtype=np.float64)
-    grd_m = np.array([0.92, 0.85, 0.78, 0.22, 0.18, 0.60, 0.30, 0.15], dtype=np.float64)
-    fmt_m = np.array([1, 1, 1, 1, 1, 1, 1, 0], dtype=np.float64)
-    mgrd = mgrd_rejection_and_distill_loop(acc_m, grd_m, fmt_m, grounding_threshold=0.65)
-    res = {
-        "n_naive_keep": mgrd["n_naive_keep"],
-        "n_mgrd_keep": mgrd["n_mgrd_keep"],
-        "n_surrogate_rejected": mgrd["n_surrogate_rejected"],
-        "naive_mean_grounding": round(mgrd["naive_mean_grounding"], 4),
-        "mgrd_mean_grounding": round(mgrd["mgrd_mean_grounding"], 4),
-        "surrogate_adv_naive": round(mgrd["surrogate_mean_adv_naive"], 4),
-        "surrogate_adv_mgrd": round(mgrd["surrogate_mean_adv_mgrd"], 4),
-        "att_adv_mgrd": round(mgrd["att_mean_adv_mgrd"], 4),
+    return {
+        "holding_times_s": ctmc["holding_times_s"],
+        "silence_to_sys_competing_prob": ctmc["competing_risk_matrix"][0][2],
+        "overlap_to_usr_bargein_prob": ctmc["competing_risk_matrix"][3][1],
+        "p_at_0p20s": ctmc["trajectories"]["0.20s"],
+        "p_at_0p50s": ctmc["trajectories"]["0.50s"],
+        "p_at_2p00s": ctmc["trajectories"]["2.00s"],
+        "max_conservation_err": ctmc["max_conservation_err"],
+        "max_kolmogorov_ode_err": ctmc["max_kolmogorov_ode_err"],
     }
+
+
+def _run_e09_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E11-18 [T4]: VAP 256-state projection marginals & VAD/EOT 4-layer license filter."""
+    idx = np.arange(256, dtype=int)
+    usr_sum = sum(((idx >> b) & 1) for b in range(4)).astype(np.float64)
+    sys_sum = sum(((idx >> (b + 4)) & 1) for b in range(4)).astype(np.float64)
+    vap_trp = vap_projection_probabilities(1.1 * sys_sum - 1.2 * usr_sum)
+    vap_hold = vap_projection_probabilities(1.2 * usr_sum - 1.1 * sys_sum)
+
+    catalog = [
+        {"name": "Silero-VAD", "license": "MIT", "osi_clean": True, "vendor_lockin": False},
+        {"name": "TEN-VAD", "license": "Apache-2.0+NonCompete", "osi_clean": False, "vendor_lockin": True},
+        {"name": "LiveKit-Turn-Detector", "license": "LiveKit-Only", "osi_clean": False, "vendor_lockin": True},
+        {"name": "Smart-Turn-v3", "license": "BSD-2-Clause", "osi_clean": True, "vendor_lockin": False},
+        {"name": "PersonaPlex-7B", "license": "MIT+NVIDIA-Open-Model", "osi_clean": True, "vendor_lockin": False},
+        {"name": "MiniCPM-o-4.5", "license": "Apache-2.0", "osi_clean": True, "vendor_lockin": False},
+    ]
+    unrestricted = [c["name"] for c in catalog if c["osi_clean"] and not c["vendor_lockin"]]
+
     if trace:
-        print(
-            format_trace_step(
-                1,
-                "MGRD 声学锚定拒绝过滤与文本捷径优势压制" if lang == "zh" else "MGRD acoustic-grounding filter & shortcut suppression",
-                (
-                    f"keep: naive={res['n_naive_keep']} -> MGRD={res['n_mgrd_keep']} (rejected {res['n_surrogate_rejected']} shortcuts, "
-                    f"grounding {res['naive_mean_grounding']:.3f}->{res['mgrd_mean_grounding']:.3f}) | "
-                    f"shortcut adv: {res['surrogate_adv_naive']:+.4f} -> {res['surrogate_adv_mgrd']:+.4f} (true grounded={res['att_adv_mgrd']:+.4f})"
-                ),
-            )
-        )
-    return res
+        print(format_trace_step(1, "VAP 256-state TRP logits (Eq. 11-25)", f"p_shift={vap_trp['p_shift_to_sys']}, p_hold={vap_trp['p_hold_usr']}, sum={vap_trp['prob_conservation']}"))
+        print(format_trace_step(2, "VAP 256-state mid-turn hold logits", f"p_shift={vap_hold['p_shift_to_sys']}, p_hold={vap_hold['p_hold_usr']}"))
+        print(format_trace_step(3, "Unrestricted commercial duplex stack", unrestricted))
 
-
-def _run_e11_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    m7_z0 = distributed_memory_budget(7.0, seq_len=8192, n_gpus=1, zero_stage=0, act_checkpoint=True)
-    m7_z2 = distributed_memory_budget(7.0, seq_len=8192, n_gpus=4, zero_stage=2, act_checkpoint=True)
-    m7_z3 = distributed_memory_budget(7.0, seq_len=8192, n_gpus=4, zero_stage=3, act_checkpoint=True)
-    m7_lora = distributed_memory_budget(7.0, seq_len=8192, n_gpus=1, zero_stage=0, use_lora=True, act_checkpoint=True)
-    m30_ep4 = distributed_memory_budget(
-        30.0, seq_len=8192, n_layers=48, d_model=2048, n_gpus=8, zero_stage=2,
-        ep_size=4, expert_param_frac=0.88, act_checkpoint=True,
-    )
-    res = {
-        "7b_static_decimal_gb": round(m7_z0["static_decimal_gb_total"], 1),
-        "7b_zero0_1gpu_gib": round(m7_z0["total_gib"], 2),
-        "7b_zero2_4gpu_gib": round(m7_z2["total_gib"], 2),
-        "7b_zero3_4gpu_gib": round(m7_z3["total_gib"], 2),
-        "7b_lora_1gpu_gib": round(m7_lora["total_gib"], 2),
-        "30b_moe_ep4_z2_8gpu_gib": round(m30_ep4["total_gib"], 2),
+    return {
+        "vap_trp_p_shift": vap_trp["p_shift_to_sys"],
+        "vap_trp_p_hold": vap_trp["p_hold_usr"],
+        "vap_hold_p_shift": vap_hold["p_shift_to_sys"],
+        "vap_hold_p_hold": vap_hold["p_hold_usr"],
+        "vap_prob_conservation": vap_trp["prob_conservation"],
+        "unrestricted_commercial_stack": unrestricted,
     }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "7B 稠密与 30B-A3B MoE 单卡 BF16+AdamW 显存总账" if lang == "zh" else "7B dense & 30B-A3B MoE per-GPU BF16+AdamW VRAM",
-                (
-                    f"7B static={res['7b_static_decimal_gb']:.1f} GB | 1xGPU ZeRO-0={res['7b_zero0_1gpu_gib']:.2f} GiB | "
-                    f"4xGPU ZeRO-2={res['7b_zero2_4gpu_gib']:.2f} GiB, ZeRO-3={res['7b_zero3_4gpu_gib']:.2f} GiB | "
-                    f"1xGPU LoRA={res['7b_lora_1gpu_gib']:.2f} GiB | 30B MoE 8xGPU EP4+Z2={res['30b_moe_ep4_z2_8gpu_gib']:.2f} GiB"
-                ),
-            )
-        )
-    return res
 
 
-def _run_e11_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    gc = cross_modal_grad_clip_sim(seed=2026)
-    res = {
-        "init_loss": round(gc["init_loss"], 4),
-        "unbalanced_diverged": gc["unbalanced_diverged"],
-        "balanced_final_loss": round(gc["balanced_final_loss"], 4),
-        "clipped_steps": gc["clipped_steps"],
-        "max_llm_step_unbal": round(gc["max_llm_step_unbal"], 2),
-        "max_llm_step_bal": round(gc["max_llm_step_bal"], 4),
-    }
-    if trace:
-        print(
-            format_trace_step(
-                1,
-                "统一高 LR 爆炸 vs 差异化 LR + 全局范数裁剪收敛" if lang == "zh" else "Uniform high LR explosion vs. differential LR + global grad clipping",
-                (
-                    f"init_loss={res['init_loss']:.4f} | uniform_LR diverged={res['unbalanced_diverged']} (max_llm_step={res['max_llm_step_unbal']:.2e}) | "
-                    f"balanced_final_loss={res['balanced_final_loss']:.4f} (clipped={res['clipped_steps']}/40 steps, max_llm_step={res['max_llm_step_bal']:.4f})"
-                ),
-            )
-        )
-    return res
-
+# ---------------------------------------------------------------------------
+# Declarative Exercise Registry (18 Chapter 11 exercises, aligned with §11.5.3)
+# ---------------------------------------------------------------------------
 
 _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E11-01",
         tier=1,
-        title_zh="温度缩放多域混合与稀缺方言过采样极限",
-        title_en="Temperature-Scaled Multi-Domain Mixing and Rare-Dialect Limits",
-        equations=("Eq. 11-2", "Eq. 11-3"),
-        epistemic="exact",
-        fn=_run_e11_01,
-        section="§11.1.3",
-        kernel="temperature_scaled_mix",
-        try_it_zh="将 T_mix 设为 0.5 观察头部文本域集中度，或扫描 T_mix=1..10 查看熵 H(p) 单调趋近 ln(4)。",
-        try_it_en="Set T_mix=0.5 to see head-domain concentration, or sweep T_mix=1..10 toward uniform entropy ln(4).",
+        title_zh="人类 TRP 轮次间隔分布与 Levinson 认知悖论",
+        title_en="Human TRP Gap Distribution and Levinson's Cognitive Paradox",
+        equations=("Eq. 11-1", "Eq. 11-2"),
+        epistemic="mechanistic_toy",
+        section="§11.1.1",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将 articulatory_init_ms 设为 50 ms，观察必须提前构思时长增至 450 ms。",
+        try_it_en="Set articulatory_init_ms=50 ms and see required anticipatory lead rise to 450 ms.",
+        fn=_run_e09_01,
     ),
     ExerciseSpec(
         id="E11-02",
         tier=1,
-        title_zh="“语音税”文本回放动力学与帕累托膝点",
-        title_en="Voice-Tax Text-Replay Dynamics and the Pareto Knee",
-        equations=("Eq. 11-4", "Eq. 11-5"),
-        epistemic="stylized_model",
-        fn=_run_e11_02,
-        section="§11.1.3",
-        kernel="voice_tax_replay_retention",
-        try_it_zh="将 n_steps 从 1000 拉长到 3000，观察零回放 (rho=0) 下的文本准确率如何逼近遗忘底线 0.30。",
-        try_it_en="Extend n_steps from 1000 to 3000 to watch zero-replay text accuracy approach the 0.30 floor.",
+        title_zh="声学 VAD 施密特迟滞与尾挂延迟税的刚性权衡",
+        title_en="Acoustic VAD Schmitt Hysteresis and the Hangover Latency Tax",
+        equations=("Eq. 11-6",),
+        epistemic="exact",
+        section="§11.2.1",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="对比 hangover=1/5/13 帧，体会为何无语义 VAD 无法兼顾不误切与低延迟。",
+        try_it_en="Compare hangover=1/5/13 frames to feel why acoustic-only VAD faces a rigid tradeoff.",
+        fn=_run_e09_02,
     ),
     ExerciseSpec(
         id="E11-03",
-        tier=1,
-        title_zh="五大反遗忘防线的同场定量对照",
-        title_en="Head-to-Head Comparison of Five Anti-Forgetting Defenses",
-        equations=("Eq. 11-1",),
+        tier=2,
+        title_zh="固定声学静音计时对比语义/韵律自适应 EOT",
+        title_en="Fixed Acoustic Silence Timer vs. Adaptive Semantic/Prosodic EOT",
+        equations=("Eq. 11-7",),
         epistemic="mechanistic_toy",
-        fn=_run_e11_03,
-        section="§11.1.2",
-        kernel="molora_activation_distill_compare",
-        try_it_zh="提高 lora_rank 从 2 到 4 并调低 salmonn_discount，对比 MoLoRA 与 SALMONN 音频拟合与文本漂移。",
-        try_it_en="Raise lora_rank from 2 to 4 and vary salmonn_discount to compare audio fit vs. text KL drift.",
+        section="§11.2.2",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="改变幂指数 gamma（0.5 vs 1.5 vs 3.0），观察中等置信度停顿的忍耐曲线形状。",
+        try_it_en="Sweep gamma (0.5 vs 1.5 vs 3.0) to reshape timeout patience on mid-confidence pauses.",
+        fn=_run_e09_03,
     ),
     ExerciseSpec(
         id="E11-04",
         tier=1,
-        title_zh="Emilia-Pipe 六阶段野生音频清洗漏斗审计",
-        title_en="Six-Stage Emilia-Pipe Wild-Audio Curation Funnel",
-        equations=("Eq. 11-6",),
-        epistemic="mechanistic_toy",
-        fn=_run_e11_04,
-        section="§11.2.1",
-        kernel="emilia_quality_funnel_sim",
-        try_it_zh="将 max_wer 从 0.25 收紧至 0.15，检查留存时长下降与噪声污染率改善的边际收益。",
-        try_it_en="Tighten max_wer from 0.25 to 0.15 and compare retained-hour drop vs. contamination reduction.",
+        title_zh="Deepgram Flux 投机预生成收益与取消算力账本",
+        title_en="Deepgram Flux Speculative Pre-Computation and Cancel Ledger",
+        equations=("§11.2.2",),
+        epistemic="exact",
+        section="§11.2.2",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="把 p_hit 调低至 0.40，测算节省延迟与浪费 LLM 预填算力的盈亏平衡点。",
+        try_it_en="Lower p_hit to 0.40 and inspect the latency-saved vs wasted-compute ratio.",
+        fn=_run_e09_04,
     ),
     ExerciseSpec(
         id="E11-05",
-        tier=1,
-        title_zh="DNSMOS 质量门槛的产出率-纯度帕累托扫描",
-        title_en="DNSMOS Quality Threshold Yield-Precision Pareto Sweep",
-        equations=("Eq. 11-6",),
-        epistemic="mechanistic_toy",
-        fn=_run_e11_05,
-        section="§11.2.1",
-        kernel="emilia_threshold_sweep",
-        try_it_zh="在 [2.8, 3.4] 加密扫描 DNSMOS 门槛，找到纯度 > 95% 且产出损失最小的甜点区间。",
-        try_it_en="Densify the DNSMOS sweep across [2.8, 3.4] to locate the >95% precision yield sweet spot.",
+        tier=2,
+        title_zh="Lu 等人五态全双工 FSM 对比朴素二态 VAD 轨迹",
+        title_en="Lu et al. Five-State Full-Duplex FSM vs. Naive Binary VAD",
+        equations=("Eq. 11-3", "Eq. 11-4"),
+        epistemic="exact",
+        section="§11.1.3",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="用 --trace 打印逐帧双轨状态表，对比第 5-8 帧犹豫停顿与第 14-16 帧回馈词。",
+        try_it_en="Run --trace to inspect the tick-by-tick state table across hesitation and backchannel.",
+        fn=_run_e09_05,
     ),
     ExerciseSpec(
         id="E11-06",
         tier=2,
-        title_zh="多流掩码交叉熵（Moshi 降权与 MiMo 阶段切换）",
-        title_en="Multi-Stream Masked Cross-Entropy (Moshi Weighting & MiMo Stages)",
-        equations=("Eq. 11-7",),
+        title_zh="系统播报期四类重叠声学事件的联合判别",
+        title_en="Four-Class Acoustic-Semantic Overlap Discrimination",
+        equations=("Eq. 11-5",),
         epistemic="exact",
-        fn=_run_e11_06,
-        section="§11.2.2",
-        kernel="multistream_ce_loss_masked",
-        try_it_zh="将 alpha_sem 从 10.0 改为 1.0，观察语义码本在 8 路 RVQ 中的梯度权重份额如何骤降至 12.5%。",
-        try_it_en="Change alpha_sem from 10.0 to 1.0 and watch semantic RVQ-0 gradient share plunge to 12.5%.",
+        section="§11.1.3",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="将回馈词持续时长拉长到 600 ms，观察得分如何越过 0.55 升级为真正打断。",
+        try_it_en="Stretch backchannel duration to 600 ms and watch the score cross 0.55 into barge-in.",
+        fn=_run_e09_06,
     ),
     ExerciseSpec(
         id="E11-07",
-        tier=2,
-        title_zh="Lhotse 动态分桶与 FlashAttention varlen 序列打包",
-        title_en="Lhotse Dynamic Bucketing vs. FlashAttention varlen Packing",
-        equations=("Eq. 11-8",),
-        epistemic="exact",
-        fn=_run_e11_07,
+        tier=3,
+        title_zh="扬声器回声自打断环路与 NLMS AEC 救场",
+        title_en="Speaker-Echo Self-Interruption Loop and NLMS AEC Rescue",
+        equations=("§11.2.3", "Eq. 12-12"),
+        epistemic="mechanistic_toy",
         section="§11.2.3",
-        kernel="lhotse_dynamic_bucket_and_varlen",
-        try_it_zh="将 pack_context_tokens 从 2048 提升到 4096，验证 varlen 利用率逼近 99% 且跨样本注意力泄漏恒为 0。",
-        try_it_en="Increase pack_context_tokens to 4096 to verify ~99% utilization with exact 0.0 cross-doc leakage.",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="将 dtd_enable 设为 False，观察双讲期间滤波器权重发散导致 ERLE 崩塌。",
+        try_it_en="Disable dtd_enable to watch NLMS weights diverge during user double-talk.",
+        fn=_run_e09_07,
     ),
     ExerciseSpec(
         id="E11-08",
         tier=2,
-        title_zh="DPO 手算算例、解析梯度检验与音频时长偏差陷阱",
-        title_en="DPO Hand Derivation, Gradient Check, and Audio Duration Bias",
-        equations=("Eq. 11-9", "Eq. 11-10"),
+        title_zh="快于实时合成的幻影上下文陷阱与实播截断回滚",
+        title_en="Faster-Than-Real-Time Phantom Context and Heard-Prefix Rollback",
+        equations=("§11.2.3", "Eq. 12-10"),
         epistemic="exact",
-        fn=_run_e11_08,
-        section="§11.3.1",
-        kernel="dpo_loss_and_grad, dpo_duration_bias_demo",
-        try_it_zh="将 len_w 与 len_l 都设为 120，验证等长时原始序列似然差转为正值而不再偏向短语音。",
-        try_it_en="Set both len_w and len_l to 120 to verify raw sequence likelihood stops favoring short clips.",
+        section="§11.2.3",
+        kernel="ch11/core/vad_eot_hangover.py",
+        try_it_zh="将打断时刻 bargein_ms 提前到 1000 ms，查看拦截了多少未播航班信息。",
+        try_it_en="Move bargein_ms earlier to 1000 ms and check how many unplayed words are truncated.",
+        fn=_run_e09_08,
     ),
     ExerciseSpec(
         id="E11-09",
-        tier=2,
-        title_zh="SimPO 长度归一化奖励与精确缩放不变性",
-        title_en="SimPO Length Normalization and Exact Scale Invariance",
-        equations=("Eq. 11-11",),
+        tier=1,
+        title_zh="L0 ～ L3 全双工架构的端到端延迟地板账本",
+        title_en="L0–L3 Full-Duplex Architectural Latency-Floor Ledger",
+        equations=("§11.1.2", "Eq. 11-14"),
         epistemic="exact",
-        fn=_run_e11_09,
-        section="§11.3.2",
-        kernel="simpo_loss_and_grad",
-        try_it_zh="把目标边界 gamma 从 0.3 提到 1.0，观察无参考 SimPO 的梯度幅值与边际压力变化。",
-        try_it_en="Raise target margin gamma from 0.3 to 1.0 and inspect reference-free SimPO loss and gradients.",
+        section="§11.1.2",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将 Moshi 声学偏移 Delta_a 从 1 增至 2，重新核算与 L0 级联的加速比。",
+        try_it_en="Increase Moshi acoustic_delay_steps to 2 and recompute the speedup vs L0.",
+        fn=_run_e09_09,
     ),
     ExerciseSpec(
         id="E11-10",
-        tier=2,
-        title_zh="KTO 非成对偏好优化与前景理论损失厌恶梯度",
-        title_en="KTO Unpaired Preference Optimization and Loss-Aversion Gradients",
-        equations=("Eq. 11-12",),
+        tier=3,
+        title_zh="Moshi 12.5 Hz 双流 RQ-Transformer 偏移延迟与链式分解",
+        title_en="Moshi 12.5 Hz RQ-Transformer Acoustic Delay and Chain-Rule Check",
+        equations=("Eq. 11-11", "Eq. 11-12", "Eq. 11-13", "Eq. 11-14"),
         epistemic="exact",
-        fn=_run_e11_10,
-        section="§11.3.2",
-        kernel="kto_loss_and_grad",
-        try_it_zh="令 lambda_u=1.0 对称权重，对比负样本惩罚下降幅度及损失厌恶权重对不平衡反馈的作用。",
-        try_it_en="Set symmetric lambda_u=1.0 and compare undesirable penalty vs. prospect-theory loss aversion.",
+        section="§11.3.1",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="核对 17 条并行流（1 内心独白 + 8 系统 + 8 用户）与 1.1 kbps 单流码率。",
+        try_it_en="Verify 17 parallel streams (1 text + 8 sys + 8 usr) and 1.1 kbps per-stream bitrate.",
+        fn=_run_e09_10,
     ),
     ExerciseSpec(
         id="E11-11",
-        tier=3,
-        title_zh="GRPO 组相对优势、Schulman KL 与零方差平局坍塌",
-        title_en="GRPO Group Advantages, Schulman KL, and Zero-Variance Collapse",
-        equations=("Eq. 11-13", "Eq. 11-14", "Eq. 11-15"),
-        epistemic="exact",
-        fn=_run_e11_11,
-        section="§11.4.1",
-        kernel="grpo_group_advantage_and_objective, grpo_zero_variance_collapse_sim",
-        try_it_zh="把 group_size 从 8 增大到 16，验证极难/极易样本 (p=0.05/0.95) 的零方差坍塌率如何大幅下降。",
-        try_it_en="Increase group_size from 8 to 16 to see how dramatically tie-collapse drops at p=0.05/0.95.",
+        tier=4,
+        title_zh="PersonaPlex 永久 KV 钉住对比 FIFO 滑窗淘汰",
+        title_en="PersonaPlex Permanent KV Pinning vs. FIFO Sliding Eviction",
+        equations=("Eq. 11-15", "Eq. 11-16", "Eq. 11-17"),
+        epistemic="mechanistic_toy",
+        section="§11.3.3",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将 total_steps 增至 500，验证钉住音色锚点在第 500 步仍不坍塌。",
+        try_it_en="Extend total_steps to 500 and verify pinned prompt mass stays stable past t >> W.",
+        fn=_run_e09_11,
     ),
     ExerciseSpec(
         id="E11-12",
-        tier=3,
-        title_zh="音频 RL 中的 WER 单指标 reward hacking 与韵律护栏",
-        title_en="WER-Only Reward Hacking vs. Multi-Metric Prosody Guardrails",
-        equations=("Eq. 11-16",),
-        epistemic="stylized_model",
-        fn=_run_e11_12,
-        section="§11.4.1",
-        kernel="audio_reward_hacking_sim",
-        try_it_zh="把 prosody_weight 从 0.0 渐增到 0.2、0.5、0.8，定位防止“机械拉长腔”MOS 塌方的最小护栏权重。",
-        try_it_en="Sweep prosody_weight across 0.0, 0.2, 0.5, 0.8 to locate the minimum guardrail against robotic drawl.",
+        tier=4,
+        title_zh="PersonaPlex 440 Hz 纯正弦用户哨兵的频谱分离度",
+        title_en="PersonaPlex 440 Hz Pure-Sine Sentinel Spectral Separation",
+        equations=("Eq. 11-18",),
+        epistemic="exact",
+        section="§11.3.3",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="运行 generate_ch11_audio.py --guide 盲听 ch09_10 左声道 0.0-1.5 s 440 Hz 哨兵。",
+        try_it_en="Listen to ch09_10 left channel (0.0-1.5 s) via generate_ch11_audio.py --guide.",
+        fn=_run_e09_12,
     ),
     ExerciseSpec(
         id="E11-13",
         tier=3,
-        title_zh="GSPO 序列级重要性比率对抗 MoE 专家路由抖动",
-        title_en="GSPO Sequence-Level Ratios vs. Sparse MoE Routing Jitter",
-        equations=("Eq. 11-17", "Eq. 11-18"),
-        epistemic="mechanistic_toy",
-        fn=_run_e11_13,
-        section="§11.4.2",
-        kernel="gspo_vs_grpo_moe_stability, simulate_moe_routing_jitter_compare",
-        try_it_zh="把 seq_len 从 128 增加到 512，验证 GSPO 序列比率标准差按 1/sqrt(T) 进一步收紧。",
-        try_it_en="Increase seq_len from 128 to 512 to verify GSPO sequence-ratio std tightens as 1/sqrt(T).",
+        title_zh="MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM token 与 KV 账本",
+        title_en="MiniCPM-o 4.5 Omni-Flow 1 Hz Proactive TDM Token and KV Budget",
+        equations=("Eq. 11-19",),
+        epistemic="exact",
+        section="§11.3.4",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将 speak_decisions 设为全 1（满载播报），计算每分钟 KV 增长峰值。",
+        try_it_en="Set speak_decisions all to 1 to measure peak 1-minute KV growth under continuous speech.",
+        fn=_run_e09_13,
     ),
     ExerciseSpec(
         id="E11-14",
         tier=3,
-        title_zh="DiffRO 直通 Gumbel-Softmax 解析梯度与温度权衡",
-        title_en="DiffRO Straight-Through Gumbel-Softmax Gradients and Temperature Sweep",
-        equations=("Eq. 11-19", "Eq. 11-20"),
+        title_zh="SyncLLM 同步分块前瞻与广域网 RTT 无卡顿吸收界",
+        title_en="SyncLLM Synchronous Chunk Lookahead and WAN RTT Bound",
+        equations=("Eq. 11-20",),
         epistemic="exact",
-        fn=_run_e11_14,
-        section="§11.4.3",
-        kernel="diffro_gumbel_softmax_step, diffro_temperature_bias_variance",
-        try_it_zh="观察 T_g=0.1 与 T_g=1.0 的方差比与余弦相似度，体会退火策略从 T_g=2->0.5 的必要性。",
-        try_it_en="Compare T_g=0.1 vs. T_g=1.0 variance and cosine alignment to see why annealing T_g works.",
+        section="§11.3.5",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将 chunk_ms 减半至 100 ms，观察无卡顿 RTT 上界如何同步收紧。",
+        try_it_en="Halve chunk_ms to 100 ms and observe how max zero-stall RTT tightens.",
+        fn=_run_e09_14,
     ),
     ExerciseSpec(
         id="E11-15",
-        tier=4,
-        title_zh="★ DuplexPO 关键窗口 FCDR 零语义泄漏与帕累托前沿",
-        title_en="★ DuplexPO Critical-Window FCDR and Zero Semantic Gradient Leakage",
-        equations=("Eq. 11-21", "Eq. 11-22"),
+        tier=3,
+        title_zh="Freeze-Omni L1 零主干梯度状态头与 VoiceChat 并行工具减冷场",
+        title_en="Freeze-Omni L1 Sidecar Isolation and VoiceChat Parallel Tool Channel",
+        equations=("Eq. 11-21",),
         epistemic="exact",
-        fn=_run_e11_15,
-        section="§11.5.1",
-        kernel="duplexpo_fcdr_windowed_update, duplexpo_pareto_sim",
-        try_it_zh="尝试把 critical_window_mask 设为全 1（朴素全局 RL），观察语义 token 梯度不再为零的现象。",
-        try_it_en="Set critical_window_mask to all-ones (naive global RL) and verify semantic gradient leakage appears.",
+        section="§11.3.5",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="增大 onhold_phrase_ms 覆盖整个 1400 ms 工具耗时，观察冷场压到仅剩 TTFP。",
+        try_it_en="Extend onhold_phrase_ms to 1400 ms to compress dead air down to TTS first packet.",
+        fn=_run_e09_15,
     ),
     ExerciseSpec(
         id="E11-16",
-        tier=4,
-        title_zh="★ MGRD 声学锚定拒绝筛选与文本捷径优势压制",
-        title_en="★ MGRD Acoustic-Grounded Rejection and Shortcut Advantage Suppression",
-        equations=("Eq. 11-23",),
+        tier=3,
+        title_zh="Full-Duplex-Bench 指标核算与旗舰模型帕累托前沿审计",
+        title_en="Full-Duplex-Bench Metric Calculation and Pareto Frontier Audit",
+        equations=("§11.5.1",),
         epistemic="exact",
-        fn=_run_e11_16,
-        section="§11.5.2",
-        kernel="mgrd_rejection_and_distill_loop",
-        try_it_zh="提高 lam_ground 从 0.60 到 1.20，观察文本捷径样本的相对优势如何进一步跌入负值区。",
-        try_it_en="Raise lam_ground from 0.60 to 1.20 and watch text-shortcut advantage turn strongly negative.",
+        section="§11.5.1",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="向 verified_models 加入自研假设点，检验其是否推进帕累托前沿。",
+        try_it_en="Add a hypothetical model point to verified_models and test Pareto dominance.",
+        fn=_run_e09_16,
     ),
     ExerciseSpec(
         id="E11-17",
         tier=4,
-        title_zh="★ 7B 稠密与 30B-A3B MoE 的 BF16 分布式显存总账",
-        title_en="★ 7B Dense and 30B-A3B MoE BF16 Distributed VRAM Budgets",
-        equations=("Eq. 11-24",),
+        title_zh="四态连续时间马尔可夫链（CTMC）轮次风险率演化",
+        title_en="Four-State CTMC Turn-Taking Hazard Evolution",
+        equations=("Eq. 11-22", "Eq. 11-23", "Eq. 11-24"),
         epistemic="exact",
-        fn=_run_e11_17,
-        section="§11.5.4",
-        kernel="distributed_memory_budget",
-        try_it_zh="关闭 act_checkpoint=False，查看 8192 长度下激活显存暴涨是否瞬间撑爆单卡 80 GiB HBM。",
-        try_it_en="Disable act_checkpoint=False to see 8192-token activation VRAM blow past an 80 GiB GPU.",
+        section="§11.4",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="将静音到系统的抢话率 Q[0,2] 从 3.0 降到 1.0，观察 0.20 s 抢话概率下降。",
+        try_it_en="Lower Q[0,2] from 3.0 to 1.0 and watch 0.20 s system takeover probability drop.",
+        fn=_run_e09_17,
     ),
     ExerciseSpec(
         id="E11-18",
         tier=4,
-        title_zh="★ 跨模态差异化学习率与全局梯度范数裁剪稳定分析",
-        title_en="★ Differential Cross-Modal Learning Rates and Global Gradient Clipping",
-        equations=(),
-        epistemic="mechanistic_toy",
-        fn=_run_e11_18,
-        section="§11.5.4",
-        kernel="cross_modal_grad_clip_sim",
-        try_it_zh="将 lr_llm 提升至 0.02（大于 2/h_llm=0.0111），验证预训练 LLM 陡峭曲率分支立即失稳发散。",
-        try_it_en="Raise lr_llm to 0.02 (> 2/h_llm = 0.0111) to observe immediate divergence in the steep LLM block.",
+        title_zh="VAP 256 态投影边际守恒与全双工商用许可合规筛查",
+        title_en="VAP 256-State Marginal Conservation and License Compliance Filter",
+        equations=("Eq. 11-25", "§11.5.2"),
+        epistemic="exact",
+        section="§11.4 & §11.5.2",
+        kernel="ch11/core/duplex_state_machine.py",
+        try_it_zh="传入全零 256 维 logits，验证对称状态下 p_shift == p_hold。",
+        try_it_en="Pass all-zero 256 logits to verify exact symmetry p_shift == p_hold.",
+        fn=_run_e09_18,
     ),
 )
 
@@ -961,19 +779,19 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch11",
-        title_zh="第 11 章 · 多模态指令微调、离线偏好对齐与音频强化学习",
-        title_en="Chapter 11: Multimodal SFT, Preference Alignment & Audio RL",
+        title_zh="第 11 章 · 全双工对话、轮次预测与自然打断",
+        title_en="Chapter 11: Full-Duplex Dialogue, Turn-Taking & Interruption",
         specs=_EXERCISE_SPECS,
     )
 
 
-def run_all_experiments() -> dict[str, dict]:
-    """Execute E11-01..E11-18 deterministically on CPU (<= 0.5 s) and return summaries."""
+def run_all_experiments() -> dict[str, dict[str, Any]]:
+    """Run E11-01..E11-18 deterministically on CPU (<= 0.5 s) and return verified summaries."""
     return {spec.id: spec.fn(trace=False, lang="zh") for spec in _EXERCISE_SPECS}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entry point supporting --list, --exercise, --tier, --trace, --json, --lang, --quiet."""
+    """Unified CLI entry point delegating to codes.chapters.ch00.cli_runner."""
     return _build_cli().main(argv)
 
 

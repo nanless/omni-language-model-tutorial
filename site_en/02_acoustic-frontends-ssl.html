@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="65f1a604e54e">
+<meta name="tutorial-source-digest" content="8264cfbad3b5">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -421,7 +421,7 @@ window.MathJax = {
 <li><a href="#sec-2-3">2.3 Self-Supervised Speech and General Audio Encoders (HuBERT, WavLM, Whisper Encoder, BEATs/EAT/AuT)</a></li>
 <li><a href="#sec-2-3-1">2.3.1 Deterministic $k$-Means Objective, Monotonic Convergence, and Cluster Purity</a></li>
 <li><a href="#sec-2-3-2">2.3.2 wav2vec 2.0 Contrastive InfoNCE and HuBERT Masked Discrete Prediction</a></li>
-<li><a href="#sec-2-3-3">2.3.3 From Anchor to Lineage: How Speech Encoders Broke HuBERT&#x27;s Three Engineering Walls</a></li>
+<li><a href="#sec-2-3-3">2.3.3 From Anchor to Lineage: How Speech Encoders Overcame HuBERT&#x27;s Three Bottlenecks</a></li>
 <li><a href="#sec-2-3-4">2.3.4 Layerwise Evolution: From Low-Level Acoustics to Mid-to-Upper-Level Linguistics</a></li>
 <li><a href="#sec-2-3-5">2.3.5 [★★ Advanced] General Audio Encoders: 2D Spectrogram Patches, BEATs, and EAT / Audio-JEPA</a></li>
 <li><a href="#sec-2-4">2.4 Five Cross-Modal Projection Adapters and Frame-Rate Compression</a></li>
@@ -452,38 +452,38 @@ window.MathJax = {
 <li><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
 </li>
 </ul>
-<div class="nav-part">Part III · Full-Duplex Dialogue, Training &amp; Production</div><ul class="nav-list">
-<li><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
+<li><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 </li>
-<li><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
 </li>
-<li><a href="10a_data-engineering-and-multimodal-pretraining.html">Chapter 10a: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
 </li>
-<li><a href="11_sft-preference-and-audio-rl.html">Chapter 11: Multimodal SFT, Preference Optimization &amp; Audio RL</a>
+<li><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a>
 </li>
-<li><a href="12_streaming-serving-edge.html">Chapter 12: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a>
 </li>
-<li><a href="13_evaluation-benchmarks-selection.html">Chapter 13: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
 </li>
 </ul>
 <div class="nav-part">Part IV · Frontier Extension Topics</div><ul class="nav-list">
-<li><a href="14_spatial-array-enhancement-bridge.html">Chapter 14: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
 </li>
-<li><a href="15_continuous-and-diffusion-audio-lm.html">Chapter 15: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
 </li>
-<li><a href="16_safety-watermarking-privacy.html">Chapter 16: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a>
 </li>
-<li><a href="17_embodied-av-avatars-gui-agents.html">Chapter 17: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
 </li>
-<li><a href="18_multilingual-clinical-bioacoustics.html">Chapter 18: Extension V — Tonal/Multilingual, Clinical, Neuro &amp; Bioacoustics</a>
+<li><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
 </li>
 </ul>
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
-<li><a href="19_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
+<li><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 </li>
-<li><a href="20_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
 </li>
-<li><a href="21_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+<li><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 Source Handbooks</div><ul class="nav-list">
@@ -764,21 +764,21 @@ $$</p>
 <li><strong>Symmetric centered padding (Same)</strong>: The window centers on $x_2$ and reads $[x_1, x_2, x_3]$—peeking $1$ frame into the future at $x_3$! Stacking $3$ symmetric layers with dilations $d = 1, 2, 4$ leaks a full $+7$ future frames (see <a href="00_math-foundations.html#sec-0-2-3">Chapter 0 Figure 145</a>, left panel), forcing a streaming pipeline to stall until future audio arrives.</li>
 <li><strong>Strictly causal left padding (Causal)</strong>: Shift the window left by padding $p_{\mathrm{left}} = (k - 1)d$ zeros solely on the left, so $y[2]$ reads only $[x_0, x_1, x_2]$. Right-side connections vanish identically, keeping full receptive-field width while achieving <strong>zero future lookahead</strong> (compare <a href="00_math-foundations.html#sec-0-2-3">Chapter 0 Figure 145</a>, right panel).</li>
 </ul>
-<p>With single-layer causality clear, cascade $L$ 1D convolutions like a conveyor belt, each with kernel width $k_\ell$, stride $s_\ell$, and dilation $d_\ell$ ($d_\ell > 1$ inserts $d_\ell - 1$ gaps between kernel taps to widen span). For input rate $f_{\mathrm{in}}$, the cumulative stride $S_L$, output frame rate $f_r$, and frame hop duration $\Delta t_{\mathrm{frame}}$ are:</p>
+<p>With single-layer causality clear, cascade $L$ 1D convolutions like a conveyor belt, each with kernel width $k_l$, stride $s_l$, and dilation $d_l$ ($d_l > 1$ inserts $d_l - 1$ gaps between kernel taps to widen span). For input rate $f_{\mathrm{in}}$, the cumulative stride $S_L$, output frame rate $f_r$, and frame hop duration $\Delta t_{\mathrm{frame}}$ are:</p>
 <p id="eq-2-12" class="equation-anchor">$$
-S_0 = 1, \qquad S_\ell = S_{\ell-1} s_\ell = \prod_{j=1}^{\ell} s_j, \qquad
+S_0 = 1, \qquad S_l = S_{l-1} s_l = \prod_{j=1}^{l} s_j, \qquad
 f_r = \frac{f_{\mathrm{in}}}{S_L}, \qquad \Delta t_{\mathrm{frame}} = \frac{S_L}{f_{\mathrm{in}}} = \frac{1}{f_r}
 \tag{2-12}
 $$</p>
 <p>The receptive field width $R_L$—the number of input steps influencing a single output frame—unrolls via Chapter 0's recurrence:</p>
 <p id="eq-2-13" class="equation-anchor">$$
-R_0 = 1, \qquad R_\ell = R_{\ell-1} + (k_\ell - 1)\, d_\ell\, S_{\ell-1} = 1 + \sum_{j=1}^{\ell} (k_j - 1)\, d_j\, S_{j-1}
+R_0 = 1, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1} = 1 + \sum_{j=1}^{l} (k_j - 1)\, d_j\, S_{j-1}
 \tag{2-13}
 $$</p>
-<p>$R_L$ alone cannot tell causal from bidirectional convolutions apart; each layer's left padding $p_\ell^{\mathrm{left}}$ must enter the recurrence. When layer $\ell$ computes output index $v$, it reads the closed interval $[u_{\min}, u_{\max}] = [s_\ell v - p_\ell^{\mathrm{left}},\; s_\ell v - p_\ell^{\mathrm{left}} + (k_\ell - 1)d_\ell]$ from layer $\ell - 1$.</p>
-<p>By induction back to layer $0$, if layer $\ell - 1$ index $u$ covers raw inputs $[S_{\ell-1} u - P_{\ell-1},\; S_{\ell-1} u - P_{\ell-1} + R_{\ell-1} - 1]$, substituting $u_{\min}$ at the left edge and $u_{\max}$ at the right edge—and defining $P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}$—gives the <strong>exact closed raw-input interval</strong> for layer-$L$ output $t$:</p>
+<p>$R_L$ alone cannot tell causal from bidirectional convolutions apart; each layer's left padding $p_l^{\mathrm{left}}$ must enter the recurrence. When layer $l$ computes output index $v$, it reads the closed interval $[u_{\min}, u_{\max}] = [s_l v - p_l^{\mathrm{left}},\; s_l v - p_l^{\mathrm{left}} + (k_l - 1)d_l]$ from layer $l - 1$.</p>
+<p>By induction back to layer $0$, if layer $l - 1$ index $u$ covers raw inputs $[S_{l-1} u - P_{l-1},\; S_{l-1} u - P_{l-1} + R_{l-1} - 1]$, substituting $u_{\min}$ at the left edge and $u_{\max}$ at the right edge—and defining $P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}$—gives the <strong>exact closed raw-input interval</strong> for layer-$L$ output $t$:</p>
 <p id="eq-2-14" class="equation-anchor">$$
-P_0 = 0, \qquad P_\ell = P_{\ell-1} + p_\ell^{\mathrm{left}} S_{\ell-1}, \qquad
+P_0 = 0, \qquad P_l = P_{l-1} + p_l^{\mathrm{left}} S_{l-1}, \qquad
 n(t) \in \left[S_L t - P_L,\; S_L t - P_L + R_L - 1\right]
 \tag{2-14}
 $$</p>
@@ -789,9 +789,9 @@ L_{\mathrm{la}} = \max\!\left(0,\; (S_L t - P_L + R_L - 1) - S_L t\right) = \max
 $$</p>
 <p>Under <a class="eq-ref" href="#eq-2-15">Eq. (2-15)</a>, the three padding modes show crisp physical limits:</p>
 <ol>
-<li><strong>Strictly causal padding (Causal)</strong>: Pad $p_\ell^{\mathrm{left}} = (k_\ell - 1)d_\ell$ zeros on the left and $0$ on the right. Then $P_L = R_L - 1$, the input interval stays strictly within $[S_L t - (R_L - 1),\; S_L t]$, and <strong>lookahead $L_{\mathrm{la}} \equiv 0$</strong>—never peeking at any future frame (matching <a href="00_math-foundations.html#sec-0-2-3">Chapter 0 Figure 145</a>, right panel).</li>
-<li><strong>Symmetric centered padding (Centered)</strong>: Set $p_\ell^{\mathrm{left}} = \lfloor (k_\ell - 1)d_\ell / 2 \rfloor$, splitting context evenly between past and future with lookahead $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$.</li>
-<li><strong>Unpadded valid convolution (Valid)</strong>: Set $p_\ell^{\mathrm{left}} = 0$, giving $P_L = 0$ and interval $[S_L t,\; S_L t + R_L - 1]$—an overlapping lookahead of $R_L - S_L$ elements relative to hop $S_L$.</li>
+<li><strong>Strictly causal padding (Causal)</strong>: Pad $p_l^{\mathrm{left}} = (k_l - 1)d_l$ zeros on the left and $0$ on the right. Then $P_L = R_L - 1$, the input interval stays strictly within $[S_L t - (R_L - 1),\; S_L t]$, and <strong>lookahead $L_{\mathrm{la}} \equiv 0$</strong>—never peeking at any future frame (matching <a href="00_math-foundations.html#sec-0-2-3">Chapter 0 Figure 145</a>, right panel).</li>
+<li><strong>Symmetric centered padding (Centered)</strong>: Set $p_l^{\mathrm{left}} = \lfloor (k_l - 1)d_l / 2 \rfloor$, splitting context evenly between past and future with lookahead $L_{\mathrm{la}} \approx \lfloor R_L / 2 \rfloor$.</li>
+<li><strong>Unpadded valid convolution (Valid)</strong>: Set $p_l^{\mathrm{left}} = 0$, giving $P_L = 0$ and interval $[S_L t,\; S_L t + R_L - 1]$—an overlapping lookahead of $R_L - S_L$ elements relative to hop $S_L$.</li>
 </ol>
 <p><strong>Tiny hand-worked example</strong>. Take three identical stride-2 convolutions $(k, s, d) = (3, 2, 1)$, downsampling a $100\ \mathrm{Hz}$ Mel spectrogram $8\times$ to $12.5\ \mathrm{Hz}$:</p>
 <ul>
@@ -799,8 +799,8 @@ $$</p>
 <li>Layer 2: $S_2 = 4$, $R_2 = 3 + 2 \times 2 = 7$;</li>
 <li>Layer 3: $S_3 = 8$, $R_3 = 7 + 2 \times 4 = 15$ frames.</li>
 </ul>
-<p>Now evaluate output index $t = 2$ (nominal position $S_3 t = 16$). Under <strong>strictly causal padding</strong>, $p_\ell^{\mathrm{left}} = 2$, giving $P_3 = 2 + 4 + 8 = 14$, interval $[2, 16]$, and $0$ lookahead frames. Under <strong>symmetric centered padding</strong>, $p_\ell^{\mathrm{left}} = 1$, giving $P_3 = 1 + 2 + 4 = 7$, interval $[9, 23]$, and lookahead $L_{\mathrm{la}} = 7$ frames ($70\ \mathrm{ms}$)—matching <code>E02-08</code>'s <code>[2, 16]</code> and <code>[9, 23]</code> identically.</p>
-<p>For 2D spectrogram convolutions (such as Qwen3-Omni AuT and FastConformer), time and frequency kernels $(k_{\ell,t}, k_{\ell,f})$, strides $(s_{\ell,t}, s_{\ell,f})$, and dilations $(d_{\ell,t}, d_{\ell,f})$ are independent, so <a class="eq-ref" href="#eq-2-13">Eq. (2-13)</a> applies separately on each axis:</p>
+<p>Now evaluate output index $t = 2$ (nominal position $S_3 t = 16$). Under <strong>strictly causal padding</strong>, $p_l^{\mathrm{left}} = 2$, giving $P_3 = 2 + 4 + 8 = 14$, interval $[2, 16]$, and $0$ lookahead frames. Under <strong>symmetric centered padding</strong>, $p_l^{\mathrm{left}} = 1$, giving $P_3 = 1 + 2 + 4 = 7$, interval $[9, 23]$, and lookahead $L_{\mathrm{la}} = 7$ frames ($70\ \mathrm{ms}$)—matching <code>E02-08</code>'s <code>[2, 16]</code> and <code>[9, 23]</code> identically.</p>
+<p>For 2D spectrogram convolutions (such as Qwen3-Omni AuT and FastConformer), time and frequency kernels $(k_{l,t}, k_{l,f})$, strides $(s_{l,t}, s_{l,f})$, and dilations $(d_{l,t}, d_{l,f})$ are independent, so <a class="eq-ref" href="#eq-2-13">Eq. (2-13)</a> applies separately on each axis:</p>
 <p id="eq-2-16" class="equation-anchor">$$
 R_L^{(t)} = 1 + \sum_{j=1}^{L} (k_{j,t} - 1)\, d_{j,t}\, S_{j-1}^{(t)}, \qquad
 R_L^{(f)} = 1 + \sum_{j=1}^{L} (k_{j,f} - 1)\, d_{j,f}\, S_{j-1}^{(f)}
@@ -966,8 +966,8 @@ $$</p>
 \tag{2-23}
 $$</p>
 <p><strong>Why evaluate the loss only on <code>[M]</code> positions?</strong> Scoring unmasked frames lets the model cheat by memorizing the local MFCC mapping; grading solely on hidden contiguous spans forces the Transformer to combine surrounding context and learn both acoustic modeling and implicit phonemic language modeling simultaneously.</p>
-<h3 id="sec-2-3-3">2.3.3 From Anchor to Lineage: How Speech Encoders Broke HuBERT's Three Engineering Walls</h3>
-<p>Anchored on HuBERT, the past five years of production speech encoders are not a random catalog—they correspond cleanly to three successive <strong>engineering walls</strong>:</p>
+<h3 id="sec-2-3-3">2.3.3 From Anchor to Lineage: How Speech Encoders Overcame HuBERT's Three Bottlenecks</h3>
+<p>Anchored on HuBERT, the past five years of production speech encoders are not a random catalog—they address three successive <strong>structural bottlenecks</strong>:</p>
 <ul>
 <li><strong>Wall A (Collapse under overlapping speakers and noise) $\to$ WavLM (<code>arXiv:2110.13900</code>)</strong>. HuBERT pretrained only on clean single-speaker speech and stumbled in noisy multi-talker rooms. WavLM mixes interfering speakers and ambient noise into the input while demanding that masked heads <strong>predict only the primary speaker's clean cluster IDs</strong>, aided by gated relative position bias. That joint "masked prediction + denoising" objective made WavLM the preferred semantic teacher for Mimi, FocalCodec, and ZipCodec.</li>
 <li><strong>Wall B (Offline multi-round $k$-means is too slow on 10M+ hours) $\to$ Conformer + BEST-RQ / w2v-BERT 2.0</strong>.<ul>
@@ -1061,7 +1061,7 @@ $$</p>
 </blockquote>
 <p>Accordingly, tap mid-to-upper layers for semantic distillation or ASR, and use SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:</p>
 <p id="eq-2-24" class="equation-anchor">$$
-\tilde{\mathbf{h}}_t = \sum_{\ell=1}^{L} w_\ell\, \mathbf{h}_t^{(\ell)}, \qquad w_\ell = \frac{\exp(\lambda_\ell)}{\sum_{j=1}^{L}\exp(\lambda_j)}
+\tilde{\mathbf{h}}_t = \sum_{l=1}^{L} w_l\, \mathbf{h}_t^{(l)}, \qquad w_l = \frac{\exp(\lambda_l)}{\sum_{j=1}^{L}\exp(\lambda_j)}
 \tag{2-24}
 $$</p>
 <h3 id="sec-2-3-5">2.3.5 [★★ Advanced] General Audio Encoders: 2D Spectrogram Patches, BEATs, and EAT / Audio-JEPA</h3>
@@ -1126,7 +1126,7 @@ $$</p>
 P(\mathbf{y}_{\mathrm{txt}} \mid \mathbf{X}_{\mathrm{mel}}, \mathbf{p}) = \prod_{i=1}^{L_y} P_\theta\!\left(y_i \mid y_{\lt i},\; g_{\mathrm{conn}}\!\left(f_{\mathrm{enc}}(\mathbf{X}_{\mathrm{mel}})\right),\; \mathbf{E}(\mathbf{p})\right)
 \tag{2-26}
 $$</p>
-<p><strong>Send our single $10\ \mathrm{s}$ anchor clip (25 spoken characters/words, encoder output <code>(B, 500, d_a) @ 50 Hz</code>) through all five adapters!</strong> The five industrial topologies around <a class="eq-ref" href="#eq-2-26">Eq. (2-26)</a> follow a crisp story: <strong>every time one topology hits a wall, the next topology evolves to break through it</strong>.</p>
+<p><strong>Trace a single $10\ \mathrm{s}$ anchor clip (25 spoken characters/words, encoder output <code>(B, 500, d_a) @ 50 Hz</code>) across all five adapters</strong>: the five industrial topologies around <a class="eq-ref" href="#eq-2-26">Eq. (2-26)</a> form a direct engineering progression in which each design resolves the primary bottleneck of its predecessor.</p>
 <figure id="fig-97" class="book-figure"><a class="figure-original" href="../figures_en/fig97_concept_five_adapters.png" title="Open full-size figure"><img alt="Figure 97: Matched-anchor comparison of tensor shapes and emitted token counts across five cross-modal adapters for the same 10 s 50 Hz utterance" src="../figures_en/fig97_concept_five_adapters.png" /></a><figcaption>Figure 97: Matched-anchor comparison of tensor shapes and emitted token counts across five cross-modal adapters for the same 10 s 50 Hz utterance</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-97">Figure 97</a></strong> (lock onto the shared top anchor: <code>10 s speech (25 chars) → (B, 500, d_a) @ 50 Hz</code>):</p>
 <ol>
@@ -1143,7 +1143,7 @@ $$</p>
 \tag{2-27}
 $$</p>
 <p>On our $10\ \mathrm{s}$ anchor, $r = 4$ yields $\lceil 500 / 4 \rceil = \mathbf{125\ \mathrm{tokens}}$ ($12.5\ \mathrm{Hz}$); Ultravox sets $r = 8$ to drop directly to $6.25\ \mathrm{Hz}$. In <code>E02-12</code>, input <code>(2, 100, 16)</code> reshapes to <code>(2, 25, 64)</code> and projects to <code>(2, 25, 24)</code>.</p>
-<p><strong>Wall 1</strong>: Frame stacking optimizes smoothly and keeps exact frame order, yet it performs <strong>non-overlapping hard chunking</strong>—any brief phoneme straddling frames $4$ and $5$ is sliced cleanly in two, forcing downstream LLM layers to stitch it back together.</p>
+<p><strong>Boundary slicing under hard chunking</strong>: Frame stacking optimizes smoothly and keeps exact frame order, yet it performs <strong>non-overlapping hard chunking</strong>—any brief phoneme straddling frames $4$ and $5$ is sliced cleanly in two, forcing downstream LLM layers to stitch it back together.</p>
 <h3 id="sec-2-4-2">2.4.2 Type 2: Strided Conv1D and Average-Pooling Downsampling (Strided Conv1D / AvgPool)</h3>
 <p><strong>Breaking the hard-chunk boundary</strong>. Making kernel width $k$ slightly wider than stride $r$ (e.g., $k = 5, r = 4$) lets adjacent output tokens share boundary frames smoothly. Production systems include Qwen-Audio (<code>arXiv:2311.07919</code>), Qwen2-Audio (<code>arXiv:2407.10759</code>, stride-2 average pooling to $25\ \mathrm{Hz}$), Qwen3-Omni AuT, and Voxtral Realtime (causal stride-4 pooling to $12.5\ \mathrm{Hz}$).</p>
 <p>For input $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$, kernel width $k$, stride $r$, and weights $\mathbf{W}_{\mathrm{conv}} \in \mathbb{R}^{d_{\mathrm{llm}} \times d_a \times k}$, strided 1D convolution computes:</p>
@@ -1152,7 +1152,7 @@ $$</p>
 \tag{2-28}
 $$</p>
 <p>On our $10\ \mathrm{s}$ anchor, setting strictly causal left padding $p_L = k - 1, p_R = 0$ with $r = 4$ again produces <strong><code>125 tokens</code> ($12.5\ \mathrm{Hz}$)</strong>, and <code>E02-12</code> confirms exact <strong>$0.0$</strong> leakage across the first $11$ output steps when a $+10.0$ perturbation hits future frames.</p>
-<p><strong>Wall 2</strong>: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?</p>
+<p><strong>Long-context token inflation</strong>: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?</p>
 <h3 id="sec-2-4-3">2.4.3 Type 3: Window-Level Q-Former Cross-Attention Resampling (Window Q-Former)</h3>
 <p><strong>Summarizing locally with a fixed checklist of questions</strong>. Inspired by <strong>BLIP-2</strong> (<code>arXiv:2301.12597</code>) and <strong>Flamingo</strong> (<code>arXiv:2204.14198</code>), a query resampler trains $N_q$ learnable query vectors $\mathbf{Q}$—like a fixed shortlist of questions ("what was said here? what is the tone?")—that cross-attend over audio frames and return compact summaries. Sharing one global query set over arbitrarily long audio, however, dilutes attention and fails to generalize beyond training durations.</p>
 <p>SALMONN (<code>arXiv:2310.13289</code>) fixes length generalization with a window-level Q-Former: slice $50\ \mathrm{Hz}$ features into $M_w = \lceil T' / W \rceil$ local windows $\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$ (typically $W = 17$ frames, ~$0.34\ \mathrm{s}$), run $N_q$-query cross-attention independently inside each window, and concatenate the results:</p>
@@ -1164,7 +1164,7 @@ $$</p>
 \tag{2-29}
 $$</p>
 <p>On our $10\ \mathrm{s}$ ($500$-frame) anchor, $W = 17, N_q = 1$ yields $M_w = \lceil 500 / 17 \rceil = \mathbf{30\ \mathrm{tokens}}$ (effective rate $3.0\ \mathrm{Hz}$, matching <a class="fig-ref" href="#fig-97">Figure 97</a>'s middle column); in <code>E02-13</code>, $102$ frames compress $17\times$ into $6$ tokens.</p>
-<p><strong>Wall 3</strong>: Window Q-Former pays two prices. First, multiple rapid syllables inside one $0.34\ \mathrm{s}$ window blur into a single query, losing fine timestamps. Second, even if a speaker falls silent for three seconds, its fixed clock still keeps emitting empty window tokens.</p>
+<p><strong>Timestamp blurring and silent-frame waste</strong>: Window Q-Former pays two prices. First, multiple rapid syllables inside one $0.34\ \mathrm{s}$ window blur into a single query, losing fine timestamps. Second, even if a speaker falls silent for three seconds, its fixed clock still keeps emitting empty window tokens.</p>
 <h3 id="sec-2-4-4">2.4.4 Type 4: CIF / C-Former Content-Adaptive Soft Integration (Adaptive Variable Rate)</h3>
 <p><strong>A spiking-neuron mechanism so silence stops wasting tokens</strong>. Borrowing <strong>Continuous Integrate-and-Fire (CIF)</strong> from ASR (<code>arXiv:1905.11235</code>), X-LLM (<code>arXiv:2305.04160</code>) introduces <strong>C-Former</strong>: predict an information-density weight $\alpha_t \in (0, 1)$ per frame—near $0$ during silence, larger on active syllables. Accumulate weights over time like membrane potential, and whenever charge crosses threshold $\beta_{\mathrm{cif}} = 1.0$, fire one word-aligned fused vector!</p>
 <p>Given $\mathbf{h}_t \in \mathbb{R}^{d_a}$, compute $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0, 1)$, initialize scalar accumulator $a = 0$ and vector accumulator $\mathbf{c} = \mathbf{0}$, and scan frame by frame:</p>
@@ -1193,12 +1193,12 @@ $$</p>
 <p>Conservation check: total weight $2.75 = 2 \times 1.0 + 0.75$, error exact $0.0$. CIF's practical vulnerability is <strong>missing target-length supervision at inference</strong>: in strong noise or long pauses, tiny positive biases in $\alpha_t$ eventually integrate past $1.0$ and emit hallucinated "ghost tokens."</p>
 <h3 id="sec-2-4-5">2.4.5 Type 5: Gated Cross-Attention (<code>XATTN-Dense</code>)</h3>
 <p><strong>Escaping quadratic prefix blow-up</strong>. All four preceding adapters prepend audio into the LLM's self-attention sequence. For multi-minute recordings, can we <strong>keep audio out of backbone self-attention altogether</strong>?</p>
-<p>Audio Flamingo 1 (<code>arXiv:2402.01831</code>) and Audio Flamingo 2 (<code>arXiv:2503.03983</code>) follow Flamingo by holding audio features $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ outside self-attention and injecting them into text hidden states $\mathbf{X}_{\mathrm{txt}}^{(\ell)}$ at interleaved layers via $\tanh(\gamma_\ell)$-gated cross-attention:</p>
+<p>Audio Flamingo 1 (<code>arXiv:2402.01831</code>) and Audio Flamingo 2 (<code>arXiv:2503.03983</code>) follow Flamingo by holding audio features $\mathbf{Z}_a \in \mathbb{R}^{B \times T_a \times d_{\mathrm{llm}}}$ outside self-attention and injecting them into text hidden states $\mathbf{X}_{\mathrm{txt}}^{(l)}$ at interleaved layers via $\tanh(\gamma_l)$-gated cross-attention:</p>
 <p id="eq-2-32" class="equation-anchor">$$
-\mathbf{Y}_{\mathrm{txt}}^{(\ell)} = \mathbf{X}_{\mathrm{txt}}^{(\ell)} + \tanh(\gamma_\ell)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(\ell)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
+\mathbf{Y}_{\mathrm{txt}}^{(l)} = \mathbf{X}_{\mathrm{txt}}^{(l)} + \tanh(\gamma_l)\,\operatorname{Softmax}\!\left(\frac{\left(\mathbf{X}_{\mathrm{txt}}^{(l)}\mathbf{W}_Q\right)\left(\mathbf{Z}_a\mathbf{W}_K\right)^\top}{\sqrt{d_k}}\right)\left(\mathbf{Z}_a\mathbf{W}_V\right)\mathbf{W}_O
 \tag{2-32}
 $$</p>
-<p><strong>Zero-initialization safeguard</strong>: Setting $\gamma_\ell = 0$ at step $0$ yields $\tanh(0) = 0$, so <a class="eq-ref" href="#eq-2-32">Eq. (2-32)</a> collapses to the exact identity $\mathbf{Y}_{\mathrm{txt}}^{(\ell)} \equiv \mathbf{X}_{\mathrm{txt}}^{(\ell)}$ (<code>E02-15</code> measures exact $0.0$ drift), preventing random audio gradients from disrupting a frozen LLM at cold start.</p>
+<p><strong>Zero-initialization safeguard</strong>: Setting $\gamma_l = 0$ at step $0$ yields $\tanh(0) = 0$, so <a class="eq-ref" href="#eq-2-32">Eq. (2-32)</a> collapses to the exact identity $\mathbf{Y}_{\mathrm{txt}}^{(l)} \equiv \mathbf{X}_{\mathrm{txt}}^{(l)}$ (<code>E02-15</code> measures exact $0.0$ drift), preventing random audio gradients from disrupting a frozen LLM at cold start.</p>
 <p>Compare total attention pairs for prefix concatenation versus gated cross-attention:</p>
 <p id="eq-2-33" class="equation-anchor">$$
 C_{\mathrm{prefix}} = (L_{\mathrm{txt}} + T_a)^2, \qquad
@@ -1289,7 +1289,7 @@ $$</p>
 <li><strong>Note the extremes</strong>: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to <code>6.25 Hz</code> (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.</li>
 </ol>
 <blockquote>
-<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code> ~<code>543M</code>, <code>arXiv:2502.14786</code>) across <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 10a §10a.4 covers multimodal gradient balancing.</p>
+<p><strong>Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)</strong>. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—<strong>Qwen-ViT</strong> in Qwen2.5-Omni (<code>arXiv:2503.20215</code>), and <strong>SigLIP 2</strong> (<code>SigLIP2-So400m</code> ~<code>543M</code>, <code>arXiv:2502.14786</code>) across <strong>Qwen3-Omni</strong> (<code>arXiv:2509.17765</code>; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-2-5">2.5 Failure Boundaries, Encoder Selection, and 16 Exercises (E02-01 to E02-16)</h2>
@@ -1305,7 +1305,7 @@ $$</p>
 <li><strong>CIF inference length-scaling mismatch</strong>: Running unconstrained CIF on noisy audio or long silences lets tiny positive biases in $\alpha_t$ accumulate past $\beta_{\mathrm{cif}}$, firing hallucinated ghost tokens.</li>
 </ol>
 <h3 id="sec-2-5-2">2.5.2 Engineering Selection Matrix: Pairing Encoders and Adapters Across Scenarios</h3>
-<p>Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 13):</p>
+<p>Combining the math and cost ledgers from §§2.1–2.4, the matrix below provides recommended starting pairings for five representative workloads (quantitative benchmarks and evaluation protocols reside in Chapter 14):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Target Application / Recommended Front-End &amp; Encoder)"><table>
 <thead>
 <tr>
@@ -1343,7 +1343,7 @@ $$</p>
 <td>AuT dynamic window / sliding CLAP / chunked Whisper</td>
 <td>High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense</td>
 <td>2.9–6.25 Hz</td>
-<td>Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 12</td>
+<td>Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13</td>
 </tr>
 <tr>
 <td><strong>Semantic teacher for discrete audio codecs</strong></td>
@@ -1472,12 +1472,12 @@ $$</p>
 </details>
 <p><a id="e02-05"></a></p>
 <h4 id="e02-05-heading">E02-05: Seven-Layer Raw-Waveform CNN Stride and Receptive Field in wav2vec 2.0</h4>
-<p><strong>Problem</strong> (hand math + check): wav2vec 2.0, HuBERT, and WavLM share a seven-layer unpadded 1D waveform CNN on $16\ \mathrm{kHz}$ PCM with $(k_\ell, s_\ell, d_\ell)$ equal to $(10, 5, 1)$, four layers of $(3, 2, 1)$, and two layers of $(2, 2, 1)$. Using Eqs. <a class="eq-ref" href="#eq-2-12">(2-12)</a> and <a class="eq-ref" href="#eq-2-13">(2-13)</a>, compute cumulative stride $S_7$, receptive field $R_7$, output frame rate, and inter-frame overlap duration.</p>
+<p><strong>Problem</strong> (hand math + check): wav2vec 2.0, HuBERT, and WavLM share a seven-layer unpadded 1D waveform CNN on $16\ \mathrm{kHz}$ PCM with $(k_l, s_l, d_l)$ equal to $(10, 5, 1)$, four layers of $(3, 2, 1)$, and two layers of $(2, 2, 1)$. Using Eqs. <a class="eq-ref" href="#eq-2-12">(2-12)</a> and <a class="eq-ref" href="#eq-2-13">(2-13)</a>, compute cumulative stride $S_7$, receptive field $R_7$, output frame rate, and inter-frame overlap duration.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 <ol>
 <li>Write out the prefix cumulative strides $S_0 \dots S_6$ first: <code>1, 5, 10, 20, 40, 80, 160</code>.</li>
-<li><strong>Common pitfall</strong>: The recurrence $R_\ell = R_{\ell-1} + (k_\ell - 1)d_\ell S_{\ell-1}$ multiplies by the <strong>previous</strong> cumulative stride $S_{\ell-1}$, not the current $S_\ell$!</li>
+<li><strong>Common pitfall</strong>: The recurrence $R_l = R_{l-1} + (k_l - 1)d_l S_{l-1}$ multiplies by the <strong>previous</strong> cumulative stride $S_{l-1}$, not the current $S_l$!</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1701,7 +1701,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>65f1a604e54e</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
     </footer>
   </main>
 </div>

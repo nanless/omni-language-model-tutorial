@@ -1,14 +1,14 @@
-"""Appendix A pure-NumPy numerical & cross-repository convention traps (E19-01..E19-15).
+"""Appendix A pure-NumPy numerical & cross-repository convention traps (E20-01..E20-15).
 
-Textbook anchor: Appendix A (``chapters/19_appendix-symbols-math.md``):
-  - §19.1–§19.2 (N1–N9 global notation, tensor-axis bridge & Eq. (19-1)–(19-6)):
+Textbook anchor: Appendix A (``chapters/20_appendix-symbols-math.md``):
+  - §20.1–§20.2 (N1–N9 global notation, tensor-axis bridge & Eq. (20-1)–(20-6)):
     HTK vs. Slaney Mel, even-level FSQ pre-shift rounding, (B, Q, T) vs. (B, T, Q)
     axis order, OT-CFM vs. DDPM velocity sign, CFG w vs. (w - 1), hop-normalized
     RTF, and binary MiB/GiB vs. decimal MB/GB conversions.
-  - §19.4 (formula quick-reference cards, Eq. (19-7)–(19-18)):
+  - §20.4 (formula quick-reference cards, Eq. (20-7)–(20-18)):
     Log-Mel floor clamp, causal Conv1d left padding, RVQ/GQA/RoPE identities,
     CTC blank-collapse path mapping, SIM-o vs. SIM-r, and Whisper WER normalization.
-  - §19.5 (E19-01..E19-15): Quantitative buggy-vs.-safe comparisons (Fig. 83).
+  - §20.5 (E20-01..E20-15): Quantitative buggy-vs.-safe comparisons (Fig. 83).
 
 Epistemic classification:
   - [Exact Algorithm]: All 15 trap verifiers (``trap_01_softmax_overflow`` through
@@ -27,41 +27,56 @@ from typing import Any
 
 import numpy as np
 
-from codes.chapters.ch13.core.text_normalization import whisper_style_normalize
+from codes.chapters.ch14.core.text_normalization import whisper_style_normalize
 
 
 # ---------------------------------------------------------------------------
-# E19-01: Softmax overflow (float16 / float64 naive exp vs max-shifted LSE)
+# E20-01: Softmax overflow (float16 / float64 naive exp vs max-shifted LSE)
 # ---------------------------------------------------------------------------
 def trap_01_softmax_overflow() -> dict[str, Any]:
-    """[Exact Algorithm] Compare naive exp(z)/sum(exp(z)) vs. max-shifted stable softmax in fp16 & fp64.
+    """[Exact Algorithm] Compare naive exp(z)/sum(exp(z)) overflow AND two-step log(softmax(z)) fp32 underflow vs. fused log_softmax.
 
-    Textbook anchor: Appendix A §19.5.1 (E19-01); Ch 00 §0.1.3, Eq. (0-6).
+    Textbook anchor: Appendix A §20.5.1 (E20-01); Ch 00 §0.1.2, Eq. (0-3).
     """
     base_logits = np.array([2.0, 1.0, 0.0], dtype=np.float64)  # shape: (V=3,)
-    # Why +100/+1000: exceeds ln(fp16_max) ~= 11.09 and ln(fp64_max) ~= 709.78 so naive exp() -> +inf.
     shifted_fp16 = (base_logits + 100.0).astype(np.float16)  # shape: (3,)
     shifted_fp64 = base_logits + 1000.0  # shape: (3,)
 
-    with np.errstate(over="ignore", invalid="ignore"):
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         naive_fp16 = np.exp(shifted_fp16) / np.sum(np.exp(shifted_fp16))
         naive_fp64 = np.exp(shifted_fp64) / np.sum(np.exp(shifted_fp64))
 
+        # Two-step log(softmax(z)) underflow trap in float32 on rare audio token z = [0.0, -105.0]
+        # exp(-105.0) ~= 2.51e-46 < float32 subnormal floor 1.40e-45 -> rounds to exact 0.0f -> -log(0.0f) = +inf!
+        underflow_logits_f32 = np.array([0.0, -105.0], dtype=np.float32)
+        p_twostep_f32 = np.exp(underflow_logits_f32) / np.sum(np.exp(underflow_logits_f32))
+        nll_twostep_f32 = float(-np.log(p_twostep_f32[1]))
+
     def stable_softmax(z: np.ndarray) -> np.ndarray:
-        z64 = np.asarray(z, dtype=np.float64)  # shape: (..., V)
-        # Why max-shift: softmax is shift-invariant, and max(z_shift) == 0 prevents exp() overflow.
-        z_shift = z64 - np.max(z64, axis=-1, keepdims=True)  # shape: (..., V)
-        ex = np.exp(z_shift)  # shape: (..., V)
+        z64 = np.asarray(z, dtype=np.float64)
+        z_shift = z64 - np.max(z64, axis=-1, keepdims=True)
+        ex = np.exp(z_shift)
         return ex / np.sum(ex, axis=-1, keepdims=True)
+
+    def fused_log_softmax_f32(z_f32: np.ndarray) -> np.ndarray:
+        m = np.max(z_f32)
+        shifted = z_f32 - m
+        return shifted - np.float32(np.log(np.sum(np.exp(shifted))))
+
+    fused_nll_f32 = float(-fused_log_softmax_f32(underflow_logits_f32)[1])
+    exact_nll_f64 = float(105.0 + math.log1p(math.exp(-105.0)))
 
     ref_probs = stable_softmax(base_logits)
     safe_fp16 = stable_softmax(shifted_fp16)
     safe_fp64 = stable_softmax(shifted_fp64)
 
     return {
-        "id": "E19-01",
+        "id": "E20-01",
         "naive_fp16_has_nan": bool(np.any(np.isnan(naive_fp16))),
         "naive_fp64_has_nan": bool(np.any(np.isnan(naive_fp64))),
+        "twostep_fp32_underflow_is_inf": bool(math.isinf(nll_twostep_f32)),
+        "fused_fp32_nll_target1": round(fused_nll_f32, 6),
+        "fused_fp32_underflow_err": abs(fused_nll_f32 - exact_nll_f64),
         "ref_probs": [round(float(v), 6) for v in ref_probs],
         "safe_fp16_max_err": float(np.max(np.abs(safe_fp16 - ref_probs))),
         "safe_fp64_max_err": float(np.max(np.abs(safe_fp64 - ref_probs))),
@@ -70,12 +85,12 @@ def trap_01_softmax_overflow() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-02: Log-Mel epsilon underflow & silence dynamic-range / gradient blowup
+# E20-02: Log-Mel epsilon underflow & silence dynamic-range / gradient blowup
 # ---------------------------------------------------------------------------
 def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
     """[Exact Algorithm] Compare log(0), additive tiny eps=1e-12, and floor clamp max(E, 1e-5).
 
-    Textbook anchor: Appendix A §19.4.1 Eq. (19-8), §19.5.1 (E19-02).
+    Textbook anchor: Appendix A §20.4.1 Eq. (20-8), §20.5.1 (E20-02).
     """
     # Mel energy vector: speech active frames + exact digital silence frame (0.0), shape: (T=4,)
     mel_energy = np.array([1.0, 0.25, 1e-4, 0.0], dtype=np.float64)
@@ -103,7 +118,7 @@ def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
     active_clamp_z = (log_clamped[:3] - np.mean(log_clamped)) / (np.std(log_clamped) + 1e-8)
 
     return {
-        "id": "E19-02",
+        "id": "E20-02",
         "naive_has_neg_inf": bool(np.any(np.isneginf(naive_log))),
         "log_tiny_silence": round(float(log_tiny[-1]), 4),
         "log_clamped_silence": round(float(log_clamped[-1]), 4),
@@ -116,7 +131,7 @@ def trap_02_log_mel_eps_underflow() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-03: HTK vs Slaney Mel scale & filterbank normalization shift
+# E20-03: HTK vs Slaney Mel scale & filterbank normalization shift
 # ---------------------------------------------------------------------------
 def _mel_filterbank_htk(
     sr: int, n_fft: int, n_mels: int, fmin: float = 0.0, fmax: float | None = None
@@ -174,7 +189,7 @@ def _mel_filterbank_slaney(
 def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
     """[Exact Algorithm] Quantify center-frequency shift and log-Mel mismatch between HTK and Slaney (Whisper).
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-1), §19.5.1 (E19-03).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-1), §20.5.1 (E20-03).
     """
     sr, n_fft, n_mels = 16000, 512, 80
     # fb_*: (n_mels=80, n_fft//2+1=257) triangular Mel filterbanks; c_*: (80,) center freqs in Hz
@@ -208,7 +223,7 @@ def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
     peak_sla = int(np.argmax(lm_sla[:30]))
 
     return {
-        "id": "E19-03",
+        "id": "E20-03",
         "max_center_diff_hz": round(max_center_diff_hz, 2),
         "max_diff_band_index": low_band_idx,
         "band_10_htk_hz": round(float(c_htk[10]), 2),
@@ -220,12 +235,12 @@ def trap_03_htk_vs_slaney_mel_shift() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-04: Even-level FSQ pre-shift rounding trap
+# E20-04: Even-level FSQ pre-shift rounding trap
 # ---------------------------------------------------------------------------
 def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
     """[Exact Algorithm] Compare buggy post-shift vs. canonical pre-shift FSQ rounding for even L=4.
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-2), §19.5.1 (E19-04).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-2), §20.5.1 (E20-04).
     """
     L = 4
     half_w = (L - 1.0) / 2.0  # 1.5; even L places canonical levels at half-integers {-1.5, -0.5, +0.5, +1.5}
@@ -261,7 +276,7 @@ def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
     dead_code_pct_4d = (1.0 - (naive_unique.size / float(L)) ** 4) * 100.0
 
     return {
-        "id": "E19-04",
+        "id": "E20-04",
         "target_levels": L,
         "naive_postshift_unique_count": int(naive_unique.size),
         "naive_postshift_unique_vals": [float(v) for v in naive_unique],
@@ -276,12 +291,12 @@ def trap_04_even_fsq_preshift_rounding() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-05: (B, T, Q) vs (B, Q, T) tensor axis reshape vs swapaxes bug
+# E20-05: (B, T, Q) vs (B, Q, T) tensor axis reshape vs swapaxes bug
 # ---------------------------------------------------------------------------
 def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
     """[Exact Algorithm] Demonstrate silent corruption when reshaping (B, Q, T) -> (B, T, Q) instead of transpose.
 
-    Textbook anchor: Appendix A §19.2.1 (N9), §19.4.2 Eq. (19-10), §19.5.1 (E19-05).
+    Textbook anchor: Appendix A §20.2.1 (N9), §20.4.2 Eq. (20-10), §20.5.1 (E20-05).
     """
     rng = np.random.default_rng(2026)
     B, Q, T, D = 2, 8, 8, 16  # Square Q=T=8 makes reshape silently succeed without ValueError!
@@ -317,7 +332,7 @@ def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
     exact_roundtrip_err = float(np.max(np.abs(z_ref - decode_btq(np.transpose(codes_bqt, (0, 2, 1))))))
 
     return {
-        "id": "E19-05",
+        "id": "E20-05",
         "shape_bqt": [B, Q, T],
         "reshape_silent_mismatch_rate": round(mismatch_rate, 4),
         "buggy_reshape_snr_db": round(snr_bug_db, 4),
@@ -326,12 +341,12 @@ def trap_05_tensor_axis_btq_vs_bqt() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-06: OT-CFM tau: 0 -> 1 vs DDPM t: 1 -> 0 velocity sign flip
+# E20-06: OT-CFM tau: 0 -> 1 vs DDPM t: 1 -> 0 velocity sign flip
 # ---------------------------------------------------------------------------
 def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
     """[Exact Algorithm] Show exact endpoint divergence when mixing OT-CFM (noise->data) and DDPM (data->noise) signs.
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-3), §19.4.3 Eq. (19-14), §19.5.2 (E19-06).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-3), §20.4.3 Eq. (20-14), §20.5.2 (E20-06).
     """
     x0_noise = np.array([-1.0, 0.5], dtype=np.float64)  # shape: (2,)
     x1_data = np.array([2.0, -1.5], dtype=np.float64)  # shape: (2,)
@@ -363,7 +378,7 @@ def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
     expected_flipped_err = 2.0 * float(np.linalg.norm(x1_data - x0_noise))
 
     return {
-        "id": "E19-06",
+        "id": "E20-06",
         "otcfm_endpoint_err": err_ok,
         "ddpm_correct_sign_err": err_ddpm_ok,
         "sign_flip_endpoint_err": round(err_flipped, 6),
@@ -373,12 +388,12 @@ def trap_06_otcfm_vs_ddpm_sign_flip() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-07: CFG w vs (w - 1) parameterization mismatch
+# E20-07: CFG w vs (w - 1) parameterization mismatch
 # ---------------------------------------------------------------------------
 def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
     """[Exact Algorithm] Compare Form A: v_u + w*(v_c - v_u) vs. Form B: v_c + alpha*(v_c - v_u) where alpha = w - 1.
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-4), §19.5.2 (E19-07).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-4), §20.5.2 (E20-07).
     """
     v_u = np.array([0.4, -0.2], dtype=np.float64)  # shape: (2,) unconditional velocity
     v_c = np.array([1.6, 0.8], dtype=np.float64)  # shape: (2,) conditional velocity
@@ -400,7 +415,7 @@ def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
     v_unguided_buggy = cfg_form_b(1.0)
 
     return {
-        "id": "E19-07",
+        "id": "E20-07",
         "w_target": w_target,
         "converted_equivalence_err": float(np.linalg.norm(v_a - v_b_converted)),
         "buggy_effective_w": w_target + 1.0,
@@ -412,12 +427,12 @@ def trap_07_cfg_w_vs_w_minus_1() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-08: Streaming RTF normalized by window duration vs hop duration
+# E20-08: Streaming RTF normalized by window duration vs hop duration
 # ---------------------------------------------------------------------------
 def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
     """[Exact Algorithm] Expose false real-time claim when dividing compute time by overlapping window instead of hop.
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-5) (N7), §19.5.2 (E19-08).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-5) (N7), §20.5.2 (E20-08).
     """
     t_comp_ms = 100.0
     d_win_ms = 320.0
@@ -432,7 +447,7 @@ def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
     queue_lag_ms = max(0.0, (t_comp_ms - d_hop_ms) * n_hops)
 
     return {
-        "id": "E19-08",
+        "id": "E20-08",
         "rtf_wrong_window": round(rtf_wrong_win, 4),
         "rtfx_wrong_window": round(1.0 / rtf_wrong_win, 4),
         "rtf_true_hop": round(rtf_true_hop, 4),
@@ -443,12 +458,12 @@ def trap_08_rtf_window_vs_hop() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-09: Binary MiB/GiB vs decimal MB/GB VRAM and kbps vs KiB/s miscount
+# E20-09: Binary MiB/GiB vs decimal MB/GB VRAM and kbps vs KiB/s miscount
 # ---------------------------------------------------------------------------
 def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
     """[Exact Algorithm] Quantify 7.37% GiB-vs-GB VRAM error and 8.192x kbps-vs-KiB/s bitrate confusion.
 
-    Textbook anchor: Appendix A §19.2.2 Eq. (19-6) (N8), §19.5.2 (E19-09).
+    Textbook anchor: Appendix A §20.2.2 Eq. (20-6) (N8), §20.5.2 (E20-09).
     """
     # Example: 7B FP16 weights + KV cache on a 24 GiB GPU
     raw_bytes = int(24.5 * (1000 ** 3))  # 24.5 decimal GB
@@ -471,7 +486,7 @@ def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
     bitrate_confusion_factor = wrong_kib_per_sec_bytes / true_bytes_per_sec
 
     return {
-        "id": "E19-09",
+        "id": "E20-09",
         "gib_vs_gb_pct": round((gib_over_gb_ratio - 1.0) * 100.0, 4),
         "mib_vs_mb_pct": round((mib_over_mb_ratio - 1.0) * 100.0, 4),
         "raw_24p5_gb_in_gib": round(size_gib_binary, 4),
@@ -483,12 +498,12 @@ def trap_09_binary_mib_vs_decimal_mb() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-10: SIM-o (original prompt) vs SIM-r (codec-reconstructed prompt) mismatch
+# E20-10: SIM-o (original prompt) vs SIM-r (codec-reconstructed prompt) mismatch
 # ---------------------------------------------------------------------------
 def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
     """[Exact Algorithm] Demonstrate how SIM-r masks shared codec channel drift and inflates speaker similarity.
 
-    Textbook anchor: Appendix A §19.4.4 Eq. (19-18), §19.5.2 (E19-10).
+    Textbook anchor: Appendix A §20.4.4 Eq. (20-18), §20.5.2 (E20-10).
     """
     rng = np.random.default_rng(2026)
     dim = 192
@@ -529,7 +544,7 @@ def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
     analytic_sim_r = math.sqrt(1.0 + alpha_codec ** 2) * analytic_sim_o
 
     return {
-        "id": "E19-10",
+        "id": "E20-10",
         "sim_o": round(sim_o, 6),
         "sim_r": round(sim_r, 6),
         "sim_r_inflation": round(inflation, 6),
@@ -538,12 +553,12 @@ def trap_10_sim_o_vs_sim_r_mismatch() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-11: CTC blank-collapse order (merge-then-strip vs strip-then-merge)
+# E20-11: CTC blank-collapse order (merge-then-strip vs strip-then-merge)
 # ---------------------------------------------------------------------------
 def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
     """[Exact Algorithm] Verify canonical CTC B(pi) (merge repeats BEFORE removing blank) vs. buggy reverse order.
 
-    Textbook anchor: Appendix A §19.4.3 Eq. (19-13), §19.5.3 (E19-11).
+    Textbook anchor: Appendix A §20.4.3 Eq. (20-13), §20.5.3 (E20-11).
     """
     blank = "_"
 
@@ -574,7 +589,7 @@ def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
     expected_outputs = [exp for _, exp in cases]
 
     return {
-        "id": "E19-11",
+        "id": "E20-11",
         "correct_matches_expected": bool(correct_outputs == expected_outputs),
         "buggy_corrupt_count": int(sum(b != e for b, e in zip(buggy_outputs, expected_outputs))),
         "double_a_correct": correct_outputs[1],
@@ -587,12 +602,12 @@ def trap_11_ctc_blank_collapse_order() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-12: Causal vs symmetric Conv1d future lookahead leak
+# E20-12: Causal vs symmetric Conv1d future lookahead leak
 # ---------------------------------------------------------------------------
 def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
     """[Exact Algorithm] Compare 3-layer dilated Conv1d under causal left-padding vs. symmetric same-padding.
 
-    Textbook anchor: Appendix A §19.4.1 Eq. (19-9), §19.5.3 (E19-12).
+    Textbook anchor: Appendix A §20.4.1 Eq. (20-9), §20.5.3 (E20-12).
     """
     rng = np.random.default_rng(2026)
     T = 40
@@ -608,7 +623,7 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
         h = sig.copy()  # shape: (T,)
         for (k, d), w in zip(layers, kernels):
             pad_total = (k - 1) * d
-            # Why P_left=(k-1)*d, P_right=0: Eq. (19-9) guarantees y[t] depends only on x[<= t].
+            # Why P_left=(k-1)*d, P_right=0: Eq. (20-9) guarantees y[t] depends only on x[<= t].
             if causal:
                 padded = np.pad(h, (pad_total, 0), mode="constant")  # shape: (T + pad_total,)
             else:
@@ -634,7 +649,7 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
     contaminated_indices = int(np.sum(np.abs(y_s1[: t0 + 1] - y_s2[: t0 + 1]) > 1e-12))
 
     return {
-        "id": "E19-12",
+        "id": "E20-12",
         "causal_future_leak_max": causal_future_leak,
         "symmetric_future_leak_max": round(sym_future_leak, 6),
         "symmetric_lookahead_samples": sym_lookahead_samples,
@@ -643,10 +658,10 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-13: RoPE frequency base theta mismatch (10,000 vs 1,000,000)
+# E20-13: RoPE frequency base theta mismatch (10,000 vs 1,000,000)
 # ---------------------------------------------------------------------------
 def _apply_rope(vec: np.ndarray, pos: int, theta_base: float) -> np.ndarray:
-    """Apply 1D rotary position embedding to a single head vector (Appendix A Eq. (19-12))."""
+    """Apply 1D rotary position embedding to a single head vector (Appendix A Eq. (20-12))."""
     d = vec.size
     idx = np.arange(0, d, 2, dtype=np.float64)  # shape: (d/2,)
     inv_freq = 1.0 / (theta_base ** (idx / d))  # shape: (d/2,)
@@ -662,7 +677,7 @@ def _apply_rope(vec: np.ndarray, pos: int, theta_base: float) -> np.ndarray:
 def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
     """[Exact Algorithm] Quantify attention score corruption when mixing RoPE theta=10,000 vs. theta=1,000,000.
 
-    Textbook anchor: Appendix A §19.4.2 Eq. (19-12), §19.5.3 (E19-13).
+    Textbook anchor: Appendix A §20.4.2 Eq. (20-12), §20.5.3 (E20-13).
     """
     rng = np.random.default_rng(2026)
     d = 64
@@ -688,7 +703,7 @@ def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
     dot_same_b = float(np.dot(_apply_rope(q, 500, 1_000_000.0), _apply_rope(k, 500, 1_000_000.0)))
 
     return {
-        "id": "E19-13",
+        "id": "E20-13",
         "score_lag_1024_theta_1m": round(scores_1m[3], 6),
         "score_lag_1024_theta_10k": round(scores_10k[3], 6),
         "score_lag_3000_theta_1m": round(scores_1m[4], 6),
@@ -699,12 +714,12 @@ def trap_13_rope_theta_base_mismatch() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-14: GQA KV-head broadcast mistake (repeat vs tile)
+# E20-14: GQA KV-head broadcast mistake (repeat vs tile)
 # ---------------------------------------------------------------------------
 def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
     """[Exact Algorithm] Expose head-pairing corruption from np.tile(KV) instead of np.repeat(KV) in GQA.
 
-    Textbook anchor: Appendix A §19.4.2 Eq. (19-12), §19.5.3 (E19-14).
+    Textbook anchor: Appendix A §20.4.2 Eq. (20-12), §20.5.3 (E20-14).
     """
     rng = np.random.default_rng(2026)
     n_q, n_kv, seq_len, d_k = 8, 2, 6, 4
@@ -741,7 +756,7 @@ def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
     corrupted_heads = [int(h) for h in range(n_q) if per_head_err[h] > 1e-9]
 
     return {
-        "id": "E19-14",
+        "id": "E20-14",
         "n_q_heads": n_q,
         "n_kv_heads": n_kv,
         "corrupted_query_heads": corrupted_heads,
@@ -753,7 +768,7 @@ def trap_14_gqa_kv_head_broadcast() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# E19-15: Whisper text normalizer WER inflation / phantom gap
+# E20-15: Whisper text normalizer WER inflation / phantom gap
 # ---------------------------------------------------------------------------
 def _levenshtein(ref: list[str], hyp: list[str]) -> tuple[int, int, int]:
     """Exact Wagner-Fischer DP returning (substitutions, deletions, insertions)."""
@@ -791,10 +806,10 @@ def _norm_basic(text: str) -> list[str]:
 
 
 def _norm_custom_seven_rules(text: str) -> list[str]:
-    """Seven hand-written rules tailored to the E19-15 sentence pair.
+    """Seven hand-written rules tailored to the E20-15 sentence pair.
 
     Why: this is deliberately not Whisper's official EnglishTextNormalizer and
-    not the generic ``whisper_style_normalize`` of §13.3.2. It exists only to
+    not the generic ``whisper_style_normalize`` of §14.3.2. It exists only to
     show that a per-example rule set can drive WER down to 0.00%.
     """
     s = text.lower()
@@ -814,9 +829,9 @@ def _norm_custom_seven_rules(text: str) -> list[str]:
 
 
 def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
-    """[Exact Algorithm] Quantify phantom WER swings across Raw, Basic, custom-7-rule, and generic §13.3.2 normalizers.
+    """[Exact Algorithm] Quantify phantom WER swings across Raw, Basic, custom-7-rule, and generic §14.3.2 normalizers.
 
-    Textbook anchor: Appendix A §19.4.4 Eq. (19-18), §19.5.3 (E19-15).
+    Textbook anchor: Appendix A §20.4.4 Eq. (20-18), §20.5.3 (E20-15).
     """
     ref = "In 2026, Dr. Lee is going to buy the color kit for $20."
     hyp = "in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"
@@ -839,7 +854,7 @@ def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
     wer_generic = (s_g + d_g + i_g) / len(g_ref)
 
     return {
-        "id": "E19-15",
+        "id": "E20-15",
         "wer_raw_pct": round(wer_raw * 100.0, 2),
         "wer_basic_pct": round(wer_basic * 100.0, 2),
         "wer_custom_rules_pct": round(wer_custom * 100.0, 2),
@@ -853,9 +868,9 @@ def trap_15_whisper_normalizer_wer() -> dict[str, Any]:
 
 
 def run_all_traps() -> dict[str, dict[str, Any]]:
-    """[Exact Algorithm] Run all 15 Appendix A numerical traps (E19-01..E19-15) deterministically.
+    """[Exact Algorithm] Run all 15 Appendix A numerical traps (E20-01..E20-15) deterministically.
 
-    Textbook anchor: Appendix A §19.5 (E19-01..E19-15), Eq. (19-1)–(19-18).
+    Textbook anchor: Appendix A §20.5 (E20-01..E20-15), Eq. (20-1)–(20-18).
     """
     fns = [
         trap_01_softmax_overflow,

@@ -1,410 +1,407 @@
-"""Independent unit tests for Chapter 11 zero-GPU cores and E11-01..E11-18."""
+"""Independent unit tests for Chapter 11 zero-GPU full-duplex dialogue cores,
+VAD/EOT/hangover/AEC/rollback mechanics, E11-01..E11-18 experiments, and
+10 deterministic stereo (Ch0=User, Ch1=System) WAV + MANIFEST assets.
+"""
 from __future__ import annotations
 
 import math
 import time
 import unittest
-
+import wave
 import numpy as np
 
+from codes.chapters.ch00.io_contracts import strict_json_loads
 from codes.chapters.ch11.chapter11_experiments import run_all_experiments
-from codes.chapters.ch11.core.data_curriculum_mixer import (
-    cross_modal_grad_clip_sim,
-    distributed_memory_budget,
-    emilia_quality_funnel_sim,
-    emilia_threshold_sweep,
-    lhotse_dynamic_bucket_and_varlen,
-    molora_activation_distill_compare,
-    multistream_ce_loss_masked,
-    temperature_scaled_mix,
-    voice_tax_replay_retention,
+from codes.chapters.ch11.core.duplex_state_machine import (
+    DuplexFSM,
+    DuplexFSMConfig,
+    DuplexState,
+    anticipatory_planning_margin,
+    compute_fdb_metrics,
+    ctmc_turn_hazard_evolution,
+    freeze_omni_l1_gate,
+    jensen_shannon_divergence,
+    minicpm_tdm_schedule,
+    moshi_dual_stream_latency,
+    moshi_rq_step_probabilities,
+    personaplex_440hz_sentinel_separation,
+    personaplex_kv_pinning_attention,
+    run_duplex_fsm_trace,
+    simulate_human_trp_gap_stats,
+    syncllm_chunk_lookahead_schedule,
+    vap_projection_probabilities,
+    voicechat_parallel_tool_timeline,
 )
-from codes.chapters.ch11.core.grpo_dpo_diffro_toy import (
-    audio_reward_hacking_sim,
-    diffro_gumbel_softmax_step,
-    diffro_temperature_bias_variance,
-    dpo_duration_bias_demo,
-    dpo_loss_and_grad,
-    duplexpo_fcdr_windowed_update,
-    duplexpo_pareto_sim,
-    grpo_group_advantage_and_objective,
-    grpo_zero_variance_collapse_sim,
-    gspo_vs_grpo_moe_stability,
-    kto_loss_and_grad,
-    mgrd_rejection_and_distill_loop,
-    simpo_loss_and_grad,
-    simulate_moe_routing_jitter_compare,
+from codes.chapters.ch11.core.vad_eot_hangover import (
+    _compute_roc_auc,
+    adaptive_eot_timeout_ms,
+    classify_overlap_event,
+    compute_bargein_rollback,
+    compute_frame_vad_features,
+    evaluate_vad_vs_eot_roc,
+    nlms_aec_cancel,
+    semantic_eot_decision,
+    simulate_echo_self_interruption,
+    speculative_eot_expected_cost,
+    vad_hysteresis_hangover,
+)
+from codes.chapters.ch11.examples.generate_ch11_audio import (
+    AUDIO_DIR,
+    EXPECTED_WAVS,
+    MANIFEST_NAME,
+    SAMPLE_RATE,
+    check_audio,
 )
 
 
-class TestCh11CurriculumAndData(unittest.TestCase):
-    def test_temperature_scaled_mix_exact_limits_and_boost(self):
-        # 1. Exact hand-worked case: N = [100, 1], T_mix = 2 -> sqrt([100, 1]) = [10, 1] -> [10/11, 1/11]
-        res_2 = temperature_scaled_mix(np.array([100.0, 1.0]), t_mix=2.0)
-        self.assertAlmostEqual(float(res_2["probs"][0]), 10.0 / 11.0, places=12)
-        self.assertAlmostEqual(float(res_2["probs"][1]), 1.0 / 11.0, places=12)
-        self.assertAlmostEqual(res_2["low_resource_boost"], (1.0 / 11.0) / (1.0 / 101.0), places=12)
+class TestChapter09DuplexStateMachineCore(unittest.TestCase):
+    def test_anticipatory_planning_margin_and_human_trp_distribution(self):
+        # Closed-form identity: required_lead = T_plan + T_init - Delta_TRP
+        m = anticipatory_planning_margin(planning_ms=600.0, modal_trp_gap_ms=200.0, articulatory_init_ms=50.0)
+        self.assertAlmostEqual(m["required_anticipatory_lead_ms"], 450.0, places=12)
+        self.assertAlmostEqual(m["reactive_only_min_gap_ms"], 650.0, places=12)
 
-        # 2. T_mix = 1.0 recovers exact natural corpus proportions
-        sizes = np.array([1200.0, 300.0, 100.0, 20.0])
-        res_1 = temperature_scaled_mix(sizes, t_mix=1.0)
-        self.assertTrue(np.allclose(res_1["probs"], sizes / np.sum(sizes), atol=1e-12))
-        self.assertAlmostEqual(res_1["low_resource_boost"], 1.0, places=12)
+        stats = simulate_human_trp_gap_stats(n_turns=3000, seed=901)
+        # Modal peak clusters near Stivers et al. ~200 ms universal window
+        self.assertGreaterEqual(stats["mode_ms"], 140.0)
+        self.assertLessEqual(stats["mode_ms"], 260.0)
+        self.assertGreater(stats["overlap_frac"], 0.05)
+        self.assertGreater(stats["within_0_400ms_frac"], 0.65)
 
-        # 3. High temperature T_mix -> inf approaches uniform 1/D and maximum entropy ln(D)
-        res_hot = temperature_scaled_mix(sizes, t_mix=1e5)
-        self.assertLess(res_hot["l1_to_uniform"], 1e-4)
-        self.assertAlmostEqual(res_hot["entropy_nats"], math.log(4.0), places=6)
+    def test_five_state_fsm_transitions_and_naive_vad_failure(self):
+        fsm = DuplexFSM(DuplexFSMConfig(bargein_confirm_frames=2, max_wait_frames=5))
+        self.assertEqual(fsm.state, DuplexState.IDLE)
+        # IDLE -> LISTEN -> WAIT (low EOT hesitation) -> LISTEN (resumed)
+        r1 = fsm.step(p_usr_vad=0.90, p_eot=0.10)
+        self.assertEqual(r1["state"], "LISTEN")
+        r2 = fsm.step(p_usr_vad=0.10, p_eot=0.20)
+        self.assertEqual(r2["state"], "WAIT")
+        self.assertFalse(r2["system_speaking"])
+        r3 = fsm.step(p_usr_vad=0.85, p_eot=0.20)
+        self.assertEqual(r3["state"], "LISTEN")
+        # High EOT -> SPEAK -> brief low-intent overlap -> DUAL -> backchannel through -> SPEAK
+        r4 = fsm.step(p_usr_vad=0.05, p_eot=0.90, sys_turn_frames=10)
+        self.assertEqual(r4["state"], "SPEAK")
+        r5 = fsm.step(p_usr_vad=0.80, p_int=0.15)
+        self.assertEqual(r5["state"], "DUAL")
+        self.assertTrue(r5["system_speaking"])
+        r6 = fsm.step(p_usr_vad=0.05, p_int=0.0)
+        self.assertEqual(r6["state"], "SPEAK")
+        self.assertEqual(r6["action"], "BACKCHANNEL_THROUGH_RESUME")
+        # Strong persistent barge-in -> DUAL (1st frame) -> LISTEN (2nd frame yield)
+        r7 = fsm.step(p_usr_vad=0.92, p_int=0.85)
+        self.assertEqual(r7["state"], "DUAL")
+        r8 = fsm.step(p_usr_vad=0.92, p_int=0.85)
+        self.assertEqual(r8["state"], "LISTEN")
+        self.assertEqual(r8["action"], "BARGE_IN_YIELD_AND_ROLLBACK")
+        self.assertFalse(r8["system_speaking"])
 
-        # 4. Monotonicity: raising T_mix strictly increases minority domain share
-        p_t1 = float(temperature_scaled_mix(sizes, t_mix=1.0)["probs"][3])
-        p_t2 = float(temperature_scaled_mix(sizes, t_mix=2.0)["probs"][3])
-        p_t5 = float(temperature_scaled_mix(sizes, t_mix=5.0)["probs"][3])
-        self.assertLess(p_t1, p_t2)
-        self.assertLess(p_t2, p_t5)
-
-    def test_voice_tax_replay_boundaries_and_antiforgetting(self):
-        # Exact ODE boundary conditions: rho=1 => zero text forgetting, zero audio learned
-        vt = voice_tax_replay_retention(np.array([0.0, 0.5, 1.0]), n_steps=1000, text_base_acc=0.80)
-        self.assertAlmostEqual(float(vt["text_acc"][2]), 0.80, places=12)
-        self.assertAlmostEqual(float(vt["voice_tax_drop"][2]), 0.0, places=12)
-        self.assertAlmostEqual(float(vt["audio_acc"][2]), 0.0, places=12)
-        # rho=0 suffers severe forgetting compared to rho=0.5
-        self.assertLess(float(vt["text_acc"][0]), float(vt["text_acc"][1]) - 0.15)
-        # 50% replay beats both extremes on joint harmonic score
-        self.assertGreater(float(vt["joint_harmonic"][1]), float(vt["joint_harmonic"][0]))
-        self.assertGreater(float(vt["joint_harmonic"][1]), float(vt["joint_harmonic"][2]))
-
-        # Five anti-forgetting mechanisms: MoLoRA has strictly zero text-route KL drift
-        af = molora_activation_distill_compare(seed=2026)
-        self.assertAlmostEqual(af["molora_frozen"]["text_kl_drift"], 0.0, places=12)
-        self.assertAlmostEqual(af["molora_frozen"]["text_acc"], af["base_text_acc"], places=12)
-        # All 4 defenses retain much more text accuracy than naive full FT
-        self.assertGreater(af["text_replay_50"]["text_acc"], af["naive_full_ft"]["text_acc"] + 0.10)
-        self.assertGreater(af["self_gen_kl_distill"]["text_acc"], af["naive_full_ft"]["text_acc"] + 0.15)
-        self.assertGreater(af["self_gen_kl_distill"]["audio_acc"], 0.80)
-
-    def test_emilia_funnel_multistream_masking_and_packing(self):
-        # Funnel survival must be monotonically non-increasing; purity must rise dramatically
-        fn = emilia_quality_funnel_sim(n_clips=2000, dnsmos_threshold=3.0, seed=2026)
-        counts = [s["clips"] for s in fn["stages"]]
-        self.assertTrue(all(counts[i] >= counts[i + 1] for i in range(len(counts) - 1)))
-        self.assertGreater(fn["final_clean_precision"], fn["raw_clean_precision"] + 0.30)
-        self.assertLess(fn["final_noise_contamination"], 0.15)
-        self.assertGreaterEqual(fn["final_mean_dnsmos"], 3.0)
-
-        # Sweeping DNSMOS threshold upward reduces hour retention while raising final mean MOS
-        sw = emilia_threshold_sweep(thresholds=(2.2, 3.0, 3.8), n_clips=2000, seed=2026)
-        rets = [r["hour_retention_ratio"] for r in sw["rows"]]
-        mos = [r["final_mean_dnsmos"] for r in sw["rows"]]
-        self.assertTrue(rets[0] >= rets[1] >= rets[2])
-        self.assertTrue(mos[0] <= mos[1] <= mos[2])
-
-        # Multi-stream masking: audio_loss_enabled=False zeroes audio loss & semantic share exactly
-        rng = np.random.default_rng(11)
-        lt = rng.normal(0.0, 1.0, size=(10, 16))
-        tt = rng.integers(0, 16, size=10)
-        pm = np.array([False, True] * 5)
-        lr = rng.normal(0.0, 1.0, size=(8, 10, 32))
-        tr = rng.integers(0, 32, size=(8, 10))
-        s1 = multistream_ce_loss_masked(lt, tt, pm, lr, tr, audio_loss_enabled=False)
-        s2 = multistream_ce_loss_masked(lt, tt, pm, lr, tr, alpha_sem=10.0, alpha_aco=1.0, audio_loss_enabled=True)
-        self.assertEqual(s1["loss_audio_weighted"], 0.0)
-        self.assertEqual(s1["sem_weight_share"], 0.0)
-        self.assertAlmostEqual(s2["sem_weight_share"], 10.0 / 17.0, places=12)
-
-        # P1-17: guard alpha_sem=alpha_aco=0, all-pad text zero weight, and Eq. (11-7) joint weight scaling
-        s_zero_aud = multistream_ce_loss_masked(
-            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=0.0, alpha_aco=0.0, audio_loss_enabled=True
+    def test_fsm_eq9_3_degenerate_limit_eq9_4_last_frame_and_false_halt_accounting(self):
+        # Eq. (11-3) degenerate limit: max_wait_frames=0 + bargein_confirm_frames=1 + thresh=0.0
+        # eliminates WAIT and DUAL completely, and false backchannel halts are counted!
+        cfg_deg = DuplexFSMConfig(
+            max_wait_frames=0,
+            bargein_confirm_frames=1,
+            bargein_intent_thresh=0.0,
+            naive_vad_only=False,
         )
-        self.assertFalse(math.isnan(s_zero_aud["total_loss"]))
-        self.assertAlmostEqual(s_zero_aud["loss_audio_weighted"], 0.0, places=12)
-        self.assertAlmostEqual(s_zero_aud["total_loss"], s_zero_aud["loss_txt_weighted"], places=12)
+        frames = [
+            {"p_usr_vad": 0.90, "p_eot": 0.10, "p_int": 0.0, "event_tag": "usr_speech"},
+            {"p_usr_vad": 0.10, "p_eot": 0.20, "p_int": 0.0, "event_tag": "hesitation_pause", "sys_turn_frames": 6},
+            {"p_usr_vad": 0.85, "p_eot": 0.0, "p_int": 0.15, "event_tag": "user_backchannel"},
+        ]
+        tr = run_duplex_fsm_trace(frames, cfg_deg)
+        self.assertNotIn("WAIT", tr["summary"]["visited_states"])
+        self.assertNotIn("DUAL", tr["summary"]["visited_states"])
+        self.assertEqual(tr["summary"]["premature_takeovers"], 1)
+        self.assertEqual(tr["summary"]["false_backchannel_halts"], 1)
 
-        pm_all_pad = np.ones(10, dtype=bool)
-        s_all_pad = multistream_ce_loss_masked(
-            lt, tt, pm_all_pad, lr, tr, alpha_txt=1.0, alpha_sem=2.0, alpha_aco=1.0, pad_weight=0.0, audio_loss_enabled=True
-        )
-        self.assertFalse(math.isnan(s_all_pad["loss_txt_weighted"]))
-        self.assertFalse(math.isnan(s_all_pad["total_loss"]))
-        self.assertAlmostEqual(s_all_pad["loss_txt_weighted"], 0.0, places=12)
-        self.assertAlmostEqual(s_all_pad["total_loss"], s_all_pad["loss_audio_weighted"], places=12)
+        # Eq. (11-4): SPEAK with system_remaining_frames == 1 transitions to LISTEN (never DUAL) on user overlap
+        fsm = DuplexFSM(DuplexFSMConfig(bargein_confirm_frames=2, bargein_intent_thresh=0.60))
+        fsm.step(p_usr_vad=0.90, p_eot=0.10)  # IDLE -> LISTEN
+        r_spk = fsm.step(p_usr_vad=0.05, p_eot=0.95, sys_turn_frames=1)  # LISTEN -> SPEAK (remaining=1)
+        self.assertEqual(r_spk["state"], "SPEAK")
+        r_end = fsm.step(p_usr_vad=0.85, p_int=0.10)  # user backchannels on system's final frame
+        self.assertEqual(r_end["state"], "LISTEN")
+        self.assertEqual(r_end["action"], "SPEAK_ENDED_YIELD_LISTEN")
+        self.assertFalse(r_end["system_speaking"])
 
-        # Scaling (alpha_sem, alpha_aco) jointly by 10x must move total_loss closer to loss_audio_weighted per Eq. (11-7)
-        s_small_a = multistream_ce_loss_masked(
-            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=0.1, alpha_aco=0.01, audio_loss_enabled=True
-        )
-        s_big_a = multistream_ce_loss_masked(
-            lt, tt, pm, lr, tr, alpha_txt=1.0, alpha_sem=10.0, alpha_aco=1.0, audio_loss_enabled=True
-        )
-        self.assertAlmostEqual(s_small_a["loss_audio_weighted"], s_big_a["loss_audio_weighted"], places=10)
-        self.assertLess(
-            abs(s_big_a["total_loss"] - s_big_a["loss_audio_weighted"]),
-            abs(s_small_a["total_loss"] - s_small_a["loss_audio_weighted"]),
-        )
+    def test_moshi_latency_formula_and_rq_chain_rule(self):
+        # Closed form: frame_ms = 1000 / 12.5 = 80 ms; (1 + Delta_a) * 80 ms
+        m1 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=1, compute_overhead_ms=40.0)
+        m2 = moshi_dual_stream_latency(12.5, acoustic_delay_steps=2, compute_overhead_ms=40.0)
+        self.assertAlmostEqual(m1["frame_ms"], 80.0, places=12)
+        self.assertAlmostEqual(m1["theoretical_latency_ms"], 160.0, places=12)
+        self.assertAlmostEqual(m1["practical_latency_ms"], 200.0, places=12)
+        self.assertAlmostEqual(m2["theoretical_latency_ms"], 240.0, places=12)
+        self.assertAlmostEqual(m1["single_stream_kbps"], 1.1, places=12)
+        self.assertEqual(m1["total_parallel_streams"], 17)
 
-        # Lhotse DynamicCutSampler & FlashAttention varlen packing beat naive fixed batching
-        durs = np.clip(rng.lognormal(1.8, 0.8, size=300), 1.0, 40.0)
-        pk = lhotse_dynamic_bucket_and_varlen(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=120.0)
-        self.assertLess(pk["lhotse_pad_waste"], pk["naive_pad_waste"] * 0.5)
-        self.assertLess(pk["varlen_pad_waste"], pk["lhotse_pad_waste"])
-        self.assertGreater(pk["attn_flop_speedup_varlen_vs_naive"], 2.0)
-        self.assertEqual(pk["cross_example_leakage"], 0.0)
-
-        # Distributed memory exact 16 B/param static floor for 7B = 112.0 decimal GB
-        m7_0 = distributed_memory_budget(7.0, n_gpus=1, zero_stage=0)
-        m7_2 = distributed_memory_budget(7.0, n_gpus=4, zero_stage=2)
-        m7_3 = distributed_memory_budget(7.0, n_gpus=4, zero_stage=3)
-        self.assertAlmostEqual(m7_0["static_decimal_gb_total"], 112.0, places=6)
-        self.assertGreater(m7_0["total_gib"], m7_2["total_gib"])
-        self.assertGreater(m7_2["total_gib"], m7_3["total_gib"])
-        self.assertTrue(m7_3["zero3_audio_head_caution"])
-        self.assertFalse(m7_2["zero3_audio_head_caution"])
-
-        gc = cross_modal_grad_clip_sim(seed=2026)
-        self.assertTrue(gc["unbalanced_diverged"])
-        self.assertLess(gc["balanced_final_loss"], gc["init_loss"] * 0.15)
-        self.assertGreater(gc["clipped_steps"], 0)
-
-
-class TestCh11OfflinePreferenceOptimization(unittest.TestCase):
-    def test_dpo_simpo_kto_closed_form_and_finite_diff_gradients(self):
-        # 1. DPO hand-worked closed form:
-        # lw=-10, rw=-12 -> diff_w=+2; ll=-14, rl=-13 -> diff_l=-1; beta=0.2 => margin = 0.2*(2 - (-1)) = 0.6
-        # loss = ln(1 + exp(-0.6))
-        dpo = dpo_loss_and_grad(-10.0, -14.0, -12.0, -13.0, beta=0.2)
-        self.assertAlmostEqual(float(dpo["margin"]), 0.6, places=12)
-        self.assertAlmostEqual(float(dpo["loss"]), math.log(1.0 + math.exp(-0.6)), places=12)
-        # Degenerate pi == pi_ref => exact loss = ln(2)
-        dpo_eq = dpo_loss_and_grad(-12.0, -13.0, -12.0, -13.0, beta=0.2)
-        self.assertAlmostEqual(float(dpo_eq["loss"]), math.log(2.0), places=12)
-
-        # Finite-difference check for DPO vectorized batch
-        rng = np.random.default_rng(19)
-        lw = rng.uniform(-20.0, -5.0, size=4)
-        ll = rng.uniform(-20.0, -5.0, size=4)
-        rw = rng.uniform(-20.0, -5.0, size=4)
-        rl = rng.uniform(-20.0, -5.0, size=4)
-        res = dpo_loss_and_grad(lw, ll, rw, rl, beta=0.15)
-        eps = 1e-6
-        for i in range(4):
-            lwp, lwm = lw.copy(), lw.copy()
-            lwp[i] += eps
-            lwm[i] -= eps
-            num_w = (dpo_loss_and_grad(lwp, ll, rw, rl, 0.15)["loss"] - dpo_loss_and_grad(lwm, ll, rw, rl, 0.15)["loss"]) / (2.0 * eps)
-            self.assertAlmostEqual(float(res["grad_logp_w"][i]), num_w, places=7)
-
-            llp, llm = ll.copy(), ll.copy()
-            llp[i] += eps
-            llm[i] -= eps
-            num_l = (dpo_loss_and_grad(lw, llp, rw, rl, 0.15)["loss"] - dpo_loss_and_grad(lw, llm, rw, rl, 0.15)["loss"]) / (2.0 * eps)
-            self.assertAlmostEqual(float(res["grad_logp_l"][i]), num_l, places=7)
-
-        # 2. SimPO exact length-scaling invariance & gradient check
-        s1 = simpo_loss_and_grad(-176.0, -108.0, 160, 80, beta=2.0, gamma=0.3)
-        s2 = simpo_loss_and_grad(-352.0, -216.0, 320, 160, beta=2.0, gamma=0.3)
-        # avg_w = -1.10, avg_l = -1.35 -> margin = 2.0 * (-1.10 - (-1.35)) - 0.3 = 0.2
-        self.assertAlmostEqual(float(s1["margin"]), 0.2, places=12)
-        self.assertAlmostEqual(float(s1["loss"]), float(s2["loss"]), places=12)
-        num_sw = (
-            simpo_loss_and_grad(-176.0 + eps, -108.0, 160, 80, 2.0, 0.3)["loss"]
-            - simpo_loss_and_grad(-176.0 - eps, -108.0, 160, 80, 2.0, 0.3)["loss"]
-        ) / (2.0 * eps)
-        self.assertAlmostEqual(float(s1["grad_logp_w"]), num_sw, places=7)
-
-        # Duration bias demo: raw sum favors short losing clip while SimPO favors expressive winner
-        db = dpo_duration_bias_demo()
-        self.assertLess(db["raw_seq_gap"], 0.0)
-        self.assertGreater(db["simpo_margin"], 0.0)
-
-        # 3. KTO gradient check with fixed z_ref (stop-gradient baseline)
-        lp = np.array([-8.0, -10.0, -12.0, -9.0])
-        rp = np.array([-8.5, -9.5, -11.0, -9.5])
-        des = np.array([True, False, False, True])
-        kto = kto_loss_and_grad(lp, rp, des, beta=0.2, lambda_d=1.0, lambda_u=1.33, z_ref=0.1)
-        for i in range(lp.size):
-            lpp, lpm = lp.copy(), lp.copy()
-            lpp[i] += eps
-            lpm[i] -= eps
-            num = (
-                kto_loss_and_grad(lpp, rp, des, 0.2, 1.0, 1.33, z_ref=0.1)["loss"]
-                - kto_loss_and_grad(lpm, rp, des, 0.2, 1.0, 1.33, z_ref=0.1)["loss"]
-            ) / (2.0 * eps)
-            self.assertAlmostEqual(float(kto["grad_logp"][i]), num, places=7)
-
-
-class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
-    def test_grpo_collapse_schulman_kl_and_reward_hacking(self):
-        # 1. Exact hand-worked advantages for r = [1, 1, 0, 0]: mu=0.5, sigma=0.5 => A = [+1, +1, -1, -1]
-        r = np.array([1.0, 1.0, 0.0, 0.0])
-        lp_old = np.full((4, 3), -1.5)
-        lp_new = lp_old + np.array([[0.05, 0.02, -0.01], [0.03, 0.01, 0.00], [-0.04, 0.02, 0.00], [-0.02, -0.03, 0.01]])
-        lp_ref = lp_old - 0.10
-        res = grpo_group_advantage_and_objective(r, lp_new, lp_old, token_logp_ref=lp_ref, eps_clip=0.2, beta_kl=0.05, delta_std=0.0)
-        self.assertTrue(np.allclose(res["advantages"], [1.0, 1.0, -1.0, -1.0], atol=1e-12))
-        # Schulman k3 KL is strictly non-negative everywhere
-        self.assertGreaterEqual(res["mean_kl"], 0.0)
-
-        # Finite-difference gradient check inside unclipped interior
-        eps = 1e-6
-        for j in range(4):
-            for t in range(3):
-                p_mat, m_mat = lp_new.copy(), lp_new.copy()
-                p_mat[j, t] += eps
-                m_mat[j, t] -= eps
-                num = (
-                    grpo_group_advantage_and_objective(r, p_mat, lp_old, lp_ref, eps_clip=0.2, beta_kl=0.05, delta_std=0.0)["loss"]
-                    - grpo_group_advantage_and_objective(r, m_mat, lp_old, lp_ref, eps_clip=0.2, beta_kl=0.05, delta_std=0.0)["loss"]
-                ) / (2.0 * eps)
-                self.assertAlmostEqual(float(res["grad_loss_logp_new"][j, t]), num, places=7)
-
-        # 2. Zero-variance collapse: all-equal rewards => zero advantage & zero gradient (when beta_kl=0)
-        tie = grpo_group_advantage_and_objective(np.full(4, 1.0), lp_new, lp_old, token_logp_ref=None, beta_kl=0.0)
-        self.assertTrue(tie["zero_variance_collapse"])
-        self.assertEqual(tie["grad_l2_norm"], 0.0)
-
-        # Analytic collapse probability P = p^G + (1-p)^G at p=0.5, G=8 is 2*(0.5^8) = 1/128
-        coll = grpo_zero_variance_collapse_sim(np.array([0.5]), group_size=8, n_trials=2000, seed=7)
-        self.assertAlmostEqual(float(coll["analytic_collapse_prob"][0]), 1.0 / 128.0, places=12)
-        self.assertLess(coll["max_mc_err"], 0.02)
-
-        # 3. Reward hacking: WER-only lowers WER further but suffers MOS collapse vs balanced guardrail
-        hack = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.0, beta_kl=0.001)
-        safe = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.8, beta_kl=0.025)
-        self.assertLess(hack["final_wer"], hack["start_wer"])
-        self.assertGreater(hack["mos_drop_from_peak"], 0.30)
-        self.assertGreater(safe["final_mos"], hack["final_mos"] + 0.35)
-
-    def test_gspo_moe_stability_and_diffro_gradients(self):
-        # GSPO exact sequence ratio: log-diffs [1.0, -1.0] have mean 0 -> s_seq == 1.0 despite token spike e^1
-        lp_old = np.zeros((2, 2))
-        lp_new = np.array([[1.0, -1.0], [-0.8, 0.8]])
-        g = gspo_vs_grpo_moe_stability(lp_new, lp_old, np.array([1.0, 0.0]), eps_grpo=0.2, eps_gspo=4e-4)
-        self.assertTrue(np.allclose(g["seq_ratios"], [1.0, 1.0], atol=1e-12))
-        self.assertAlmostEqual(g["token_ratio_max"], math.e, places=12)
-
-        # Finite-diff gradient check for GSPO inside clipping window
-        lp_small = np.array([[1e-4, -5e-5], [-1e-4, 5e-5]])
-        g_in = gspo_vs_grpo_moe_stability(lp_small, lp_old, np.array([1.0, 0.0]), eps_gspo=4e-4)
-        eps = 1e-6
-        for j in range(2):
-            for t in range(2):
-                pp, pm = lp_small.copy(), lp_small.copy()
-                pp[j, t] += eps
-                pm[j, t] -= eps
-                num = (
-                    gspo_vs_grpo_moe_stability(pp, lp_old, np.array([1.0, 0.0]), eps_gspo=4e-4)["loss_gspo"]
-                    - gspo_vs_grpo_moe_stability(pm, lp_old, np.array([1.0, 0.0]), eps_gspo=4e-4)["loss_gspo"]
-                ) / (2.0 * eps)
-                self.assertAlmostEqual(float(g_in["grad_loss_gspo"][j, t]), num, places=7)
-
-        # P0-10: Monte Carlo MoE routing jitter without artificial zero-mean centering:
-        # genuine O(sqrt(L)) CLT std reduction (~25-35x for L=128) and sqrt(L) scaling when L quadruples
-        mc = simulate_moe_routing_jitter_compare(group_size=8, seq_len=128, jitter_prob=0.10, seed=2026)
-        self.assertGreater(mc["std_reduction_factor"], 20.0)
-        self.assertLess(mc["std_reduction_factor"], 50.0)
-        mc_long = simulate_moe_routing_jitter_compare(group_size=8, seq_len=512, jitter_prob=0.10, seed=2026)
-        self.assertLess(mc_long["mean_seq_ratio_std"], mc["mean_seq_ratio_std"] * 0.65)
-
-        # DiffRO soft Gumbel-Softmax exact analytical gradient vs finite difference (MTR + KL)
-        rng = np.random.default_rng(42)
-        z = rng.normal(0.0, 0.6, size=(2, 5))
-        z_ref = rng.normal(0.0, 0.4, size=(2, 5))
-        e_mtr = rng.normal(0.0, 0.8, size=(5, 3))
-        e_tgt = rng.normal(0.0, 0.5, size=(2, 3))
-        g_noise = rng.normal(0.0, 0.5, size=(2, 5))
-        d_res = diffro_gumbel_softmax_step(
-            z, e_mtr, e_tgt, t_g=0.7, ref_logits=z_ref, beta_kl=0.15, gumbel_noise=g_noise, straight_through=False
-        )
-        for t in range(2):
-            for v in range(5):
-                zp, zm = z.copy(), z.copy()
-                zp[t, v] += eps
-                zm[t, v] -= eps
-                num = (
-                    diffro_gumbel_softmax_step(
-                        zp, e_mtr, e_tgt, t_g=0.7, ref_logits=z_ref, beta_kl=0.15,
-                        gumbel_noise=g_noise, straight_through=False,
-                    )["loss_total"]
-                    - diffro_gumbel_softmax_step(
-                        zm, e_mtr, e_tgt, t_g=0.7, ref_logits=z_ref, beta_kl=0.15,
-                        gumbel_noise=g_noise, straight_through=False,
-                    )["loss_total"]
-                ) / (2.0 * eps)
-                self.assertAlmostEqual(float(d_res["grad_z"][t, v]), num, places=7)
-
-        # P0-11: DiffRO temperature sweep explicitly exposes separate soft vs ST variance reduction ratios
-        bv = diffro_temperature_bias_variance(z[:1], e_mtr, e_tgt[:1], temps=(0.1, 1.0, 4.0), n_mc=300, seed=2026)
-        v_01 = bv["rows"][0]["st_var"]
-        v_10 = bv["rows"][1]["st_var"]
-        self.assertGreater(v_01, v_10 * 5.0)
-        row_10 = bv["rows"][1]
-        self.assertIn("soft_var_reduction_vs_reinforce", row_10)
-        self.assertIn("st_var_reduction_vs_reinforce", row_10)
-        self.assertAlmostEqual(
-            row_10["soft_var_reduction_vs_reinforce"],
-            bv["reinforce_var"] / row_10["soft_var"],
-            places=10,
+        rng = np.random.default_rng(77)
+        rq = moshi_rq_step_probabilities(
+            rng.standard_normal(12),
+            rng.standard_normal((8, 12)),
+            rng.standard_normal((4, 6, 6)),
+            rng.standard_normal((4, 8, 6)),
+            sampled_text=2,
+            sampled_sys_codes=[0, 3, 1, 5],
         )
         self.assertAlmostEqual(
-            row_10["st_var_reduction_vs_reinforce"],
-            bv["reinforce_var"] / row_10["st_var"],
-            places=10,
+            rq["joint_logprob"],
+            rq["text_logprob"] + sum(rq["per_codebook_logprobs"]),
+            places=6,
         )
-        self.assertGreater(row_10["soft_var_reduction_vs_reinforce"], row_10["st_var_reduction_vs_reinforce"])
+        self.assertLessEqual(rq["joint_prob"], 1.0)
+        self.assertGreater(rq["joint_prob"], 0.0)
 
-    def test_duplexpo_fcdr_window_isolation_and_mgrd_filter(self):
-        # DuplexPO critical-window masking guarantees exact 0.0 gradient leakage on semantic tokens
-        w_mask = np.zeros((4, 8), dtype=np.float64)
-        w_mask[:, 2:4] = 1.0
-        lp_old = np.full((4, 8), -1.5)
-        lp_new = lp_old + 0.02
-        dp = duplexpo_fcdr_windowed_update(
-            np.array([0.0, 2.0, 4.0, 6.0]),
-            np.array([1.0, 0.0, 0.0, 0.0]),
-            np.array([0.0, 1.0, 3.0, 6.0]),
-            np.array([0.0, 0.0, 1.0, 2.0]),
-            event_masks=(1.0, 0.0, 1.0),
-            token_logp_new=lp_new,
-            token_logp_old=lp_old,
-            critical_window_mask=w_mask,
+    def test_personaplex_kv_pinning_and_440hz_sentinel(self):
+        kv = personaplex_kv_pinning_attention(n_prompt=16, window_capacity=64, total_steps=200, d_head=32, seed=911)
+        # Before window overflows (step 24 < 64), FIFO and pinned are strictly identical
+        self.assertAlmostEqual(kv["fifo_prompt_attn_mass"][0], kv["pinned_prompt_attn_mass"][0], places=12)
+        # After window overflows (step >= 64), FIFO drops prompt attention mass to exact 0.0
+        self.assertAlmostEqual(kv["fifo_prompt_attn_mass"][-1], 0.0, places=12)
+        # Pinned attention sink maintains strong prompt mass and persona cosine alignment
+        self.assertGreater(kv["pinned_prompt_attn_mass"][-1], 0.15)
+        self.assertGreater(kv["pinned_persona_cosine"][-1], 0.70)
+        self.assertLess(kv["fifo_persona_cosine"][-1], 0.30)
+
+        sep = personaplex_440hz_sentinel_separation(sample_rate=16000, duration_s=0.32, sentinel_hz=440.0)
+        self.assertGreater(sep["sentinel_440hz_concentration"], 0.98)
+        self.assertLess(sep["silence_440hz_concentration"], 0.05)
+        self.assertLess(sep["speech_440hz_concentration"], 0.05)
+        self.assertGreater(sep["premature_speak_prob_silence"], 0.75)
+        self.assertLess(sep["premature_speak_prob_440hz"], 0.01)
+
+    def test_minicpm_tdm_syncllm_freeze_omni_and_voicechat(self):
+        # Closed-form TDM token accounting: (64 + 10 + 2) = 76 perception tokens/slice
+        tdm = minicpm_tdm_schedule(n_slices=4, speak_decisions=[0, 1, 0, 1])
+        self.assertEqual(tdm["perception_tokens_per_slice"], 76)
+        # 4 slices * 76 + 4 gate tokens + 2 speaking slices * 5 text tokens = 304 + 4 + 10 = 318
+        self.assertEqual(tdm["total_llm_kv_tokens"], 318)
+        self.assertEqual(tdm["total_fsq_speech_tokens"], 50)
+
+        # SyncLLM closed-form RTT threshold: 2 * (L_a * chunk_ms - infer_ms)
+        s1 = syncllm_chunk_lookahead_schedule(chunk_ms=200.0, lookahead_chunks=1, infer_ms=50.0, rtt_ms_list=(100.0, 300.0, 400.0))
+        self.assertAlmostEqual(s1["max_zero_stall_rtt_ms"], 300.0, places=12)
+        self.assertTrue(s1["evaluations"][0]["glitch_free"])
+        self.assertTrue(s1["evaluations"][1]["glitch_free"])
+        self.assertFalse(s1["evaluations"][2]["glitch_free"])
+        self.assertAlmostEqual(s1["evaluations"][2]["underrun_stall_ms"], 50.0, places=12)
+
+        # Freeze-Omni L1 zero gradient on LLM backbone
+        l1 = freeze_omni_l1_gate(np.eye(3), np.eye(3) * 3.0, np.zeros(3))
+        self.assertEqual(l1["predicted_ids"], [0, 1, 2])
+        self.assertEqual(l1["llm_backbone_grad_norm"], 0.0)
+
+        # VoiceChat parallel tool channel strictly cuts dead air whenever on-hold > 0
+        vc = voicechat_parallel_tool_timeline(tool_exec_ms=1000.0, onhold_phrase_ms=800.0, tts_first_pkt_ms=200.0)
+        self.assertAlmostEqual(vc["serial_dead_air_ms"], 1200.0, places=12)
+        self.assertAlmostEqual(vc["parallel_total_dead_air_ms"], 400.0, places=12)
+        self.assertAlmostEqual(vc["saved_dead_air_ms"], 800.0, places=12)
+
+    def test_ctmc_exact_analytical_two_state_and_four_state_invariants(self):
+        # Analytical 2-state symmetric CTMC: Q = [[-a, a], [b, -b]]
+        # Closed-form solution from p(0) = [1, 0]:
+        #   p_0(t) = b/(a+b) + a/(a+b) * exp(-(a+b)*t)
+        a, b, t_val = 2.5, 1.5, 0.4
+        q2 = np.array([[-a, a], [b, -b]], dtype=np.float64)
+        res2 = ctmc_turn_hazard_evolution(q2, p0=[1.0, 0.0], horizons_s=(t_val,))
+        p0_exact = (b + a * math.exp(-(a + b) * t_val)) / (a + b)
+        self.assertAlmostEqual(res2["trajectories"]["0.40s"][0], p0_exact, places=6)
+        self.assertAlmostEqual(res2["holding_times_s"][0], 1.0 / a, places=6)
+        self.assertLess(res2["max_conservation_err"], 1e-13)
+        self.assertLess(res2["max_kolmogorov_ode_err"], 1e-8)
+
+        # Invalid generator (rows do not sum to 0) must raise ValueError
+        with self.assertRaises(ValueError):
+            ctmc_turn_hazard_evolution(np.array([[-1.0, 0.5], [1.0, -1.0]]), [1.0, 0.0])
+
+    def test_jsd_fdb_metrics_and_vap_conservation(self):
+        # JSD bounds: 0 for identical distributions, 1 for disjoint supports (base 2)
+        self.assertAlmostEqual(jensen_shannon_divergence([0.3, 0.7], [0.3, 0.7]), 0.0, places=12)
+        self.assertAlmostEqual(jensen_shannon_divergence([1.0, 0.0], [0.0, 1.0]), 1.0, places=12)
+
+        m = compute_fdb_metrics(
+            pause_takeovers=[0, 1, 0, 0],
+            bc_takeovers=[0, 0],
+            bc_emitted_hist=[0.5, 0.5],
+            bc_human_hist=[0.5, 0.5],
+            smooth_taken=[1, 1, 1, 0],
+            smooth_latencies_s=[0.2, 0.3, 0.4],
+            interrupt_yielded=[1, 1],
+            interrupt_latencies_s=[0.3, 0.5],
+            bc_resumed_v15=[1, 1, 0, 1],
         )
-        self.assertEqual(dp["semantic_grad_leakage"], 0.0)
-        self.assertGreater(dp["window_grad_norm"], 0.0)
-        self.assertTrue(np.all(np.abs(dp["advantages_clipped"]) <= 5.0))
+        self.assertAlmostEqual(m["pause_tor"], 0.25, places=12)
+        self.assertAlmostEqual(m["smooth_turn_tor"], 0.75, places=12)
+        self.assertAlmostEqual(m["smooth_turn_latency_s"], 0.3, places=12)
+        self.assertAlmostEqual(m["bc_resumption_v15_pct"], 75.0, places=12)
 
-        par = duplexpo_pareto_sim(n_steps=50)
-        self.assertGreaterEqual(par["final_yield_duplexpo"], 0.987)
-        self.assertGreater(par["reasoning_saved_pp"], 5.0)
+        # VAP probability conservation across arbitrary logits
+        rng = np.random.default_rng(918)
+        vap = vap_projection_probabilities(rng.standard_normal(256))
+        self.assertAlmostEqual(vap["prob_conservation"], 1.0, places=11)
 
-        # MGRD flips lucky surrogate advantage below acoustic-grounded advantage & purifies retained set
-        mgrd = mgrd_rejection_and_distill_loop(
-            np.array([1, 1, 1, 0, 0]),
-            np.array([0.90, 0.85, 0.20, 0.50, 0.20]),
-            np.array([1, 1, 1, 1, 1]),
-            grounding_threshold=0.65,
+
+class TestChapter09VadEotHangoverAndAec(unittest.TestCase):
+    def test_vad_hysteresis_and_adaptive_eot_limits(self):
+        # Short 2-frame dip should be bridged by hangover >= 3, split by hangover = 1
+        seq = [0.1, 0.9, 0.9, 0.9, 0.1, 0.1, 0.9, 0.9, 0.1, 0.1, 0.1, 0.1]
+        r_short = vad_hysteresis_hangover(seq, hangover_frames=1, hop_ms=20.0)
+        r_long = vad_hysteresis_hangover(seq, hangover_frames=3, hop_ms=20.0)
+        self.assertEqual(r_short["n_endpoints"], 2)
+        self.assertEqual(r_long["n_endpoints"], 1)
+        self.assertAlmostEqual(r_long["hangover_tax_ms"], 60.0, places=12)
+
+        # Adaptive EOT exact endpoints
+        self.assertAlmostEqual(adaptive_eot_timeout_ms(1.0, tau_min_ms=180.0, tau_max_ms=1200.0), 180.0, places=12)
+        self.assertAlmostEqual(adaptive_eot_timeout_ms(0.0, tau_min_ms=180.0, tau_max_ms=1200.0), 1200.0, places=12)
+        dec = semantic_eot_decision(silence_ms=300.0, p_sem=1.0, p_pros=1.0, tau_min_ms=180.0, tau_max_ms=1200.0)
+        self.assertTrue(dec["trigger_eot"])
+        self.assertAlmostEqual(dec["margin_ms"], 120.0, places=12)
+
+        roc = evaluate_vad_vs_eot_roc(n_samples=300, seed=903)
+        self.assertGreater(roc["auc_semantic_eot"], roc["auc_acoustic_vad"] + 0.25)
+        self.assertLess(roc["eot_false_cutoff_rate"], roc["vad_400ms_false_cutoff_rate"])
+
+        # Tie-safe mid-rank ROC AUC: constant scores yield exact 0.5 regardless of label order
+        y_ord1 = np.array([1, 1, 1, 0, 0, 0])
+        y_ord2 = np.array([0, 0, 0, 1, 1, 1])
+        s_const = np.full(6, 0.5)
+        _, _, auc1 = _compute_roc_auc(y_ord1, s_const)
+        _, _, auc2 = _compute_roc_auc(y_ord2, s_const)
+        self.assertAlmostEqual(auc1, 0.5, places=12)
+        self.assertAlmostEqual(auc2, 0.5, places=12)
+        # Partial ties: scores [0.9, 0.5, 0.5, 0.1] with labels [1, 0, 1, 0] -> U = (2 + 1.5) / 4 = 0.875
+        _, _, auc_tie = _compute_roc_auc(np.array([1, 0, 1, 0]), np.array([0.9, 0.5, 0.5, 0.1]))
+        _, _, auc_tie_perm = _compute_roc_auc(np.array([1, 1, 0, 0]), np.array([0.9, 0.5, 0.5, 0.1]))
+        self.assertAlmostEqual(auc_tie, 0.875, places=12)
+        self.assertAlmostEqual(auc_tie_perm, 0.875, places=12)
+
+    def test_speculative_eot_overlap_classifier_aec_and_rollback(self):
+        # Closed-form speculative EOT check
+        sp = speculative_eot_expected_cost(
+            p_hit=0.75, eot_confirm_extra_ms=160.0, llm_ttft_ms=200.0,
+            speculative_tokens_before_cancel=10, normal_turn_tokens=50,
         )
-        self.assertEqual(mgrd["n_naive_keep"], 3)
-        self.assertEqual(mgrd["n_mgrd_keep"], 2)
-        self.assertEqual(mgrd["n_surrogate_rejected"], 1)
-        self.assertGreater(mgrd["att_mean_adv_mgrd"], mgrd["surrogate_mean_adv_mgrd"] + 0.5)
+        self.assertAlmostEqual(sp["expected_latency_saved_ms"], 120.0, places=12)
+        self.assertAlmostEqual(sp["wasted_compute_pct"], 5.0, places=12)
+
+        # 4-class overlap separation
+        self.assertEqual(
+            classify_overlap_event(duration_ms=200, onset_slope_db_per_100ms=20, p_lexical_backchannel=0.0, snr_db=15, harmonicity=0.1)["label"],
+            "ambient_noise",
+        )
+        self.assertEqual(
+            classify_overlap_event(duration_ms=800, onset_slope_db_per_100ms=12, p_lexical_backchannel=0.1, snr_db=0.5, harmonicity=0.8)["label"],
+            "side_talk",
+        )
+        self.assertEqual(
+            classify_overlap_event(duration_ms=260, onset_slope_db_per_100ms=7, p_lexical_backchannel=0.95, snr_db=14, harmonicity=0.8)["label"],
+            "backchannel",
+        )
+        self.assertEqual(
+            classify_overlap_event(duration_ms=550, onset_slope_db_per_100ms=19, p_lexical_backchannel=0.05, snr_db=16, harmonicity=0.85)["label"],
+            "barge_in",
+        )
+
+        # NLMS AEC exact echo cancellation on synthetic white far-end + 1-tap delay
+        rng = np.random.default_rng(707)
+        x_far = rng.standard_normal(4000) * 0.4
+        y_echo = np.zeros_like(x_far)
+        y_echo[10:] = 0.5 * x_far[:-10]
+        aec = nlms_aec_cancel(y_echo, x_far, filter_len=32, mu=0.6, eps=1e-4)
+        erle = 10.0 * math.log10(np.mean(y_echo[1500:] ** 2) / (np.mean(aec["residual"][1500:] ** 2) + 1e-18))
+        self.assertGreater(erle, 40.0)
+        self.assertAlmostEqual(float(aec["weights"][10]), 0.5, places=2)
+
+        # Full speech-like self-interruption simulation
+        sim = simulate_echo_self_interruption(seed=907)
+        self.assertGreater(sim["erle_db"], 20.0)
+        self.assertGreater(sim["raw_false_self_interrupt_frames"], 15)
+        self.assertEqual(sim["aec_false_self_interrupt_frames"], 0)
+        self.assertGreater(sim["aec_true_bargein_detected_frames"], 8)
+
+        # Heard-prefix rollback accuracy
+        words = [("one", 0.0, 400.0), ("two", 400.0, 900.0), ("three", 900.0, 1500.0), ("four", 1500.0, 2000.0)]
+        rb = compute_bargein_rollback(words, bargein_ms=700.0, flush_delay_ms=100.0, tts_rtf=0.2)
+        self.assertAlmostEqual(rb["audio_end_ms"], 800.0, places=12)
+        self.assertEqual(rb["heard_word_count"], 2)
+        self.assertEqual(rb["phantom_unplayed_word_count"], 2)
+        self.assertEqual(rb["heard_prefix"], "one two")
 
 
-class TestCh11AllExperimentsRunner(unittest.TestCase):
-    def test_all_18_experiments_fast_and_complete(self):
+class TestChapter09ExperimentsAndStereoAudio(unittest.TestCase):
+    def test_all_18_experiments_complete_fast_and_pass_checks(self):
         t0 = time.perf_counter()
         res = run_all_experiments()
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 18)
         for i in range(1, 19):
             self.assertIn(f"E11-{i:02d}", res)
-        self.assertLess(elapsed, 0.5)
-        self.assertLess(res["E11-08"]["grad_fd_err"], 1e-8)
-        self.assertLess(res["E11-08"]["ref_limit_err"], 1e-12)
-        self.assertLess(res["E11-09"]["length_scale_invariance_err"], 1e-12)
-        self.assertLess(res["E11-10"]["grad_fd_max_err"], 1e-8)
-        self.assertLess(res["E11-14"]["soft_grad_fd_max_err"], 1e-8)
-        self.assertEqual(res["E11-15"]["semantic_grad_leakage"], 0.0)
+        self.assertLess(elapsed, 2.0)
+
+        # Key cross-experiment sanity assertions
+        self.assertEqual(res["E11-05"]["full_visited_states"], ["DUAL", "IDLE", "LISTEN", "SPEAK", "WAIT"])
+        self.assertEqual(res["E11-05"]["full_premature_takeovers"], 0)
+        self.assertGreater(res["E11-05"]["naive_premature_takeovers"], 0)
+        self.assertEqual(res["E11-10"]["chain_rule_residual"], 0.0)
+        self.assertLess(res["E11-17"]["max_conservation_err"], 1e-12)
+        self.assertAlmostEqual(res["E11-18"]["vap_prob_conservation"], 1.0, places=11)
+
+    def test_stereo_audio_manifest_and_physical_channel_properties(self):
+        # Exact deterministic SHA-256 + metadata verification via io_contracts
+        check_audio(AUDIO_DIR)
+
+        manifest = strict_json_loads((AUDIO_DIR / MANIFEST_NAME).read_bytes())
+        self.assertEqual(manifest["chapter"], "ch11")
+        self.assertEqual(manifest["channels"], 2)
+        self.assertEqual(manifest["channel_layout"], "Ch0=User, Ch1=System")
+        self.assertEqual(len(manifest["files"]), 10)
+        self.assertGreater(manifest["aec_diagnostics"]["nlms_erle_db"], 20.0)
+
+        # Verify shared export gains per group (no per-file peak normalization)
+        group_gains: dict[str, set[float]] = {}
+        for item in manifest["files"]:
+            group_gains.setdefault(item["group"], set()).add(item["export_gain"])
+            wav_path = AUDIO_DIR / item["filename"]
+            with wave.open(str(wav_path), "rb") as wf:
+                self.assertEqual(wf.getnchannels(), 2)
+                self.assertEqual(wf.getsampwidth(), 2)
+                self.assertEqual(wf.getframerate(), SAMPLE_RATE)
+                raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2)
+                self.assertGreater(raw.shape[0], 0)
+                # Ensure no digital hard-clipping
+                self.assertLess(int(np.max(np.abs(raw))), 32700)
+        for grp, gains in group_gains.items():
+            self.assertEqual(len(gains), 1, f"Group {grp} must use one shared export gain")
+
+        # Acoustic check on PersonaPlex 440 Hz prefill WAV (Ch0 has dominant 440 Hz peak in [0.1, 1.3] s)
+        with wave.open(str(AUDIO_DIR / "ch11_10_personaplex_440hz_prefill.wav"), "rb") as wf:
+            pcm10 = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float64) / 32768.0
+        ch0_prefill = pcm10[int(0.1 * SAMPLE_RATE) : int(1.3 * SAMPLE_RATE), 0]
+        freqs = np.fft.rfftfreq(len(ch0_prefill), d=1.0 / SAMPLE_RATE)
+        mag = np.abs(np.fft.rfft(ch0_prefill * np.hanning(len(ch0_prefill))))
+        peak_hz = float(freqs[int(np.argmax(mag))])
+        self.assertAlmostEqual(peak_hz, 440.0, delta=2.0)
+
+        # Acoustic check: ch09_09 (NLMS AEC) has drastically lower Ch0 echo power in [0.5, 1.5] s than ch09_08
+        def _read_ch0_rms(fname: str, s0: float, s1: float) -> float:
+            with wave.open(str(AUDIO_DIR / fname), "rb") as wf:
+                arr = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2).astype(np.float64) / 32768.0
+            seg = arr[int(s0 * SAMPLE_RATE) : int(s1 * SAMPLE_RATE), 0]
+            return float(np.sqrt(np.mean(seg ** 2)))
+
+        rms_echo = _read_ch0_rms("ch11_08_echo_self_interrupt_loop.wav", 0.15, 1.15)
+        rms_aec = _read_ch0_rms("ch11_09_aec_clean_bargein.wav", 0.50, 1.50)
+        self.assertLess(rms_aec, rms_echo * 0.15)
+
+        # P0-01 regression lock: ch09_09 DTD weight-freeze eliminates post-barge-in divergence burst!
+        self.assertGreaterEqual(manifest["aec_diagnostics"]["nlms_erle_db"], 25.0)
+        rms_barge_db = 20.0 * math.log10(_read_ch0_rms("ch11_09_aec_clean_bargein.wav", 1.65, 2.35) + 1e-18)
+        rms_reply_silent_db = 20.0 * math.log10(_read_ch0_rms("ch11_09_aec_clean_bargein.wav", 2.72, 3.12) + 1e-18)
+        self.assertGreater(rms_barge_db, -20.0)
+        self.assertLess(rms_reply_silent_db, -40.0)
 
 
 if __name__ == "__main__":

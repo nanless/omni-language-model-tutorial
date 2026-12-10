@@ -2,128 +2,122 @@
   "schema_version": "1.0",
   "chapter": "ch10",
   "generator": "codes/chapters/ch10/examples/generate_ch10_audio.py",
-  "seed": 202610,
+  "seed": 202611,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "voice_transport_client_suite": 1.003824
+    "wer_reward_hacking_vs_kl_guardrail": 1.035713,
+    "grpo_high_temp_jitter_vs_gspo_smooth": 0.737657
   },
-  "diagnostics": {
-    "plc_snr_gain_db": 3.816,
-    "plc_click_reduction_pct": 92.7,
-    "pstn_fricative_survival_pct": 0.0,
-    "hfp_fricative_survival_pct": 0.0,
-    "aec_bleed_false_barge_in_rate": 0.8475
+  "physical_diagnostics": {
+    "hacked_duration_s": 3.2,
+    "guarded_duration_s": 2.2,
+    "tempo_stretch_ratio": 1.455,
+    "hacked_inter_syllable_pause_ms": 240.0,
+    "guarded_inter_syllable_pause_ms": 60.0,
+    "hacked_f0_std_hz": 0.25,
+    "guarded_f0_std_hz": 27.18,
+    "smooth_frame_f0_delta_rms_hz": 3.5,
+    "jitter_frame_f0_delta_rms_hz": 63.31,
+    "pitch_roughness_inflation_x": 18.09,
+    "stutter_glitch_windows_s": [
+      [
+        0.86,
+        1.06
+      ],
+      [
+        1.62,
+        1.82
+      ]
+    ]
   },
   "files": [
     {
-      "filename": "ch10_clean_16k_wideband.wav",
-      "group": "voice_transport_client_suite",
+      "filename": "ch10_wer_reward_hacking_robotic.wav",
+      "group": "wer_reward_hacking_vs_kl_guardrail",
       "sample_rate": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
-      "n_samples": 40960,
-      "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -17.611,
-      "peak_dbfs": -2.82,
-      "bytes": 81964,
-      "sha256": "cc3230304e42a8da2d1a9ffb2ce134337ed41a33614d15b1c01867c4223598ae",
-      "description": "Clean 16 kHz wideband speech with 4.4-6.8 kHz voiceless fricative bursts",
-      "fricative_band_ratio_pct": 18.385
+      "n_samples": 51200,
+      "duration_s": 3.2,
+      "export_gain": 1.035713,
+      "rms_dbfs": -13.23,
+      "peak_dbfs": -2.714,
+      "bytes": 102444,
+      "sha256": "00c3ffd18259e3d8f4a44180f101b6acc47cef7a75237c14fb83c2ab7ad53cfe",
+      "description": "Frozen-ASR 1-WER reward hacking: ultra-slow stretched syllables, dead-flat 142 Hz robotic pitch, and exaggerated 240 ms mechanical pauses",
+      "f0_std_hz": 0.25,
+      "inter_syllable_pause_ms": 240.0,
+      "syllable_onsets_s": [
+        0.12,
+        0.88,
+        1.64,
+        2.4
+      ]
     },
     {
-      "filename": "ch10_loss5_zerofill.wav",
-      "group": "voice_transport_client_suite",
+      "filename": "ch10_prosody_kl_guarded_natural.wav",
+      "group": "wer_reward_hacking_vs_kl_guardrail",
       "sample_rate": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
-      "n_samples": 40960,
-      "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -17.853,
-      "peak_dbfs": -2.82,
-      "bytes": 81964,
-      "sha256": "ae927dd9e315e6acb6941c6831778fb75f4d92ed6e51e9850a9080c4063ac721",
-      "description": "5% bursty 20 ms Opus packet loss concealed by naive zero-fill (audible clicks/dropouts)",
-      "lost_frames": 6,
-      "total_frames": 128,
-      "snr_db": 12.646,
-      "lsd_db": 0.444,
-      "boundary_click_mse": 0.019444
+      "n_samples": 35200,
+      "duration_s": 2.2,
+      "export_gain": 1.035713,
+      "rms_dbfs": -12.876,
+      "peak_dbfs": -1.412,
+      "bytes": 70444,
+      "sha256": "5d7105dcf4ed5cc526718f4571babb7ca9dd735c22e75e33ab3ca46e1a1930b0",
+      "description": "Prosody+KL guarded speech: crisp intelligible consonants with natural connected pacing (2.20 s) and expressive 122-222 Hz intonation",
+      "f0_std_hz": 27.18,
+      "inter_syllable_pause_ms": 60.0,
+      "syllable_onsets_s": [
+        0.1,
+        0.56,
+        1.06,
+        1.54
+      ]
     },
     {
-      "filename": "ch10_loss5_linear_plc.wav",
-      "group": "voice_transport_client_suite",
+      "filename": "ch10_grpo_collapse_high_temp_jitter.wav",
+      "group": "grpo_high_temp_jitter_vs_gspo_smooth",
       "sample_rate": 16000,
       "channels": 1,
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -17.709,
-      "peak_dbfs": -2.82,
-      "bytes": 81964,
-      "sha256": "001e9ef00e68aa690d32607ebf9f6a0eb971f9aa2d7127d14626d9febd116ddd",
-      "description": "Exact same 5% packet loss repaired via causal linear pitch-extrapolated crossfade PLC",
-      "lost_frames": 6,
-      "total_frames": 128,
-      "snr_db": 16.462,
-      "lsd_db": 0.414,
-      "boundary_click_mse": 0.00142
-    },
-    {
-      "filename": "ch10_bluetooth_hfp_cvsd_8k.wav",
-      "group": "voice_transport_client_suite",
-      "sample_rate": 16000,
-      "channels": 1,
-      "sample_width_bytes": 2,
-      "n_samples": 40960,
-      "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -19.437,
-      "peak_dbfs": -5.743,
-      "bytes": 81964,
-      "sha256": "ffd606bc961a4cbce2ce192ed70118cd9190e2d8063b200c40568b467bb28fcc",
-      "description": "Bluetooth HFP 1.5 narrowband CVSD simulation (8 kHz, 300-3400 Hz + slope-overload noise)",
-      "fricative_band_ratio_pct": 0.0,
-      "fricative_survival_vs_clean_pct": 0.0,
-      "snr_vs_wideband_db": 5.543
-    },
-    {
-      "filename": "ch10_pstn_g711_mulaw_3k4.wav",
-      "group": "voice_transport_client_suite",
-      "sample_rate": 16000,
-      "channels": 1,
-      "sample_width_bytes": 2,
-      "n_samples": 40960,
-      "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -19.559,
-      "peak_dbfs": -6.037,
-      "bytes": 81964,
-      "sha256": "0f8ab08b62bf7958340d265f4728be5d5be332d7418cef293c075cf8137a80e4",
-      "description": "PSTN G.711 narrowband simulation (300-3400 Hz cutoff + 8-bit ITU-T mu-law companding)",
-      "fricative_band_ratio_pct": 0.0,
-      "fricative_survival_vs_clean_pct": 0.0,
-      "snr_vs_wideband_db": 5.327
-    },
-    {
-      "filename": "ch10_aec_echo_bleed.wav",
-      "group": "voice_transport_client_suite",
-      "sample_rate": 16000,
-      "channels": 1,
-      "sample_width_bytes": 2,
-      "n_samples": 40960,
-      "duration_s": 2.56,
-      "export_gain": 1.003824,
-      "rms_dbfs": -19.676,
+      "export_gain": 0.737657,
+      "rms_dbfs": -15.964,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "f21d914c1a3a26e16fdbb48397039a4907400758bca08d1ef71a34813185014d",
-      "description": "Chromium Bug 687574 unreferenced WebAudio echo bleed (far-end TTS leaking into mic before barge-in)",
-      "far_only_frames": 59,
-      "false_barge_in_frames": 50,
-      "false_barge_in_rate": 0.8475
+      "sha256": "aa384cada759853e4ab2f7c2573fbac261c663fb471037e9e8080accc5513260",
+      "description": "Unguarded token-level GRPO / DiffRO T_g instability: violent frame-to-frame pitch/formant warble and rhythmic stutter glitches (0.86-1.06 s, 1.62-1.82 s)",
+      "frame_f0_delta_rms_hz": 63.31,
+      "stutter_glitch_windows_s": [
+        [
+          0.86,
+          1.06
+        ],
+        [
+          1.62,
+          1.82
+        ]
+      ]
+    },
+    {
+      "filename": "ch10_gspo_aligned_smooth_speech.wav",
+      "group": "grpo_high_temp_jitter_vs_gspo_smooth",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width_bytes": 2,
+      "n_samples": 40960,
+      "duration_s": 2.56,
+      "export_gain": 0.737657,
+      "rms_dbfs": -15.789,
+      "peak_dbfs": -4.965,
+      "bytes": 81964,
+      "sha256": "fdfa9eafaa0ef5a5b245335666cb15300feb47f6ca618a7f59c16d47b41b83d2",
+      "description": "Sequence-level GSPO + tuned DiffRO T_g aligned speech: smooth steady f0 trajectory, clean stable formants, zero stutter or warble",
+      "frame_f0_delta_rms_hz": 3.5
     }
   ]
 }

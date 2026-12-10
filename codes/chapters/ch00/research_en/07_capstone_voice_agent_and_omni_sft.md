@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/07_capstone_voice_agent_and_omni_sft.md) ｜ **English**
 
-> **Handbook Scope**: Ties together all 25 chapters (`Ch 00–21` plus `Ch 10a`) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, `ms-swift` LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.
+> **Handbook Scope**: Ties together all 25 chapters (`Ch 00–21` plus `Ch 9`) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, `ms-swift` LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.
 >
 > **Environment & Evidence**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json).
 
@@ -16,11 +16,11 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 
 | Capstone Stage | Chapters & Handbooks Linked | Core Principle Verified |
 | :--- | :--- | :--- |
-| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`, `Ch 05–06`, `Ch 09–10`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
-| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 09–10`, `Ch 13`, `Ch 16–17`, `Ch 20` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
-| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 02`, `Ch 05`, `Ch 10a`, `Ch 13`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
-| **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 03–04`, `Ch 10a`, `Ch 11`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
-| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 12–13`, `Ch 16`, `Ch 18 §18.1`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
+| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`, `Ch 05–06`, `Ch 11–10`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
+| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 11–10`, `Ch 14`, `Ch 17–17`, `Ch 20` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
+| **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 02`, `Ch 05`, `Ch 9`, `Ch 14`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
+| **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 03–04`, `Ch 9`, `Ch 10`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
+| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–13`, `Ch 17`, `Ch 19 §19.1`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
 
 ### 1.2 Hardware Tiers & Hard Release Gates
 
@@ -266,7 +266,7 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 10 §10.3.2, `E20-09`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -775,7 +775,7 @@ This workshop starts from 500 raw ZH/EN clips and walks through commercial-safe 
 
 ### 3.1 500-Clip Bilingual Curation, Acoustic MinHash & 4-Layer License Gate (`[C-Isolated GPU Recipe]`)
 
-Following `Ch 10a` (`10a_data-engineering-and-multimodal-pretraining.md`) and Ch 11 `E11-04`/`E11-05`, apply five consecutive gates:
+Following `Ch 9` (`09_data-engineering-and-multimodal-pretraining.md`) and Ch 10 `E10-04`/`E10-05`, apply five consecutive gates:
 
 - **Segmentation**: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via `silero-vad` (MIT) plus `pyannote/speaker-diarization-3.1` (MIT) or `Streaming Sortformer v2` (CC-BY-4.0, `arXiv:2507.18446`).
 - **ASR Alignment**: Transcribe with `Qwen3-ASR-1.7B` (Apache-2.0, `arXiv:2601.21337`) or `faster-whisper` (MIT), dropping repetition loops.
@@ -934,7 +934,7 @@ if __name__ == "__main__":
 
 ### 3.2 Multi-Stage `ms-swift` LoRA SFT & Anti-Forgetting Text Replay (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
-Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E11-02` voice-tax forgetting. Matching the `Ch 10a`/`Ch 11` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
+Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers `E10-02` voice-tax forgetting. Matching the `Ch 9`/`Ch 10` Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).
 
 On Apache-2.0 **`Qwen/Qwen2.5-Omni-7B`** (`arXiv:2503.20215`), Stage 1 warms up the audio aligner into `output/stage1_aligner`, and Stage 2 loads that checkpoint directly for joint LoRA SFT.
 
@@ -1055,7 +1055,7 @@ if __name__ == "__main__":
 
 ### 3.3 Pre-Launch Four Red Lines & Gate 5 Compliance Automated Audit (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of `AGENTS_EN.md §3`, Chapter 13 `§13.1`, and Chapter 20 `§20.4.3`, plus a separate fifth compliance gate (tightening Chapter 20's academic floor `CMOS >= -0.10` / `SIM-o >= 0.70` to production CI defaults `-0.05` / `0.75`):
+Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of `AGENTS_EN.md §3`, Chapter 14 `§14.1`, and Chapter 20 `§21.4.3`, plus a separate fifth compliance gate (tightening Chapter 20's academic floor `CMOS >= -0.10` / `SIM-o >= 0.70` to production CI defaults `-0.05` / `0.75`):
 
 | Gate (Canonical Book Order) | Required Quantitative Audit | Production CI Pass Threshold |
 | :--- | :--- | :--- |
@@ -1172,7 +1172,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 
 ### 4.1 Workshop Failure Modes → Appendix B Triage Layers (`L0–L5`)
 
-Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix-guide.md` §20.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
+Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`21_appendix-guide.md` §21.3.2) `Layer 1–6` fault codes under the upstream-physics-first rule:
 
 | Triage Layer (`L0–L5` ↔ App. B) | Observed Capstone Failure | Appendix B Fault Code | Minimal Probe & Immediate Fix |
 | :--- | :--- | :--- | :--- |
@@ -1187,7 +1187,7 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix
 
 1. **Dual-Brain Upgrade**: Move Workshop 1 to a `Gander`-style (`arXiv:2609.08977`) 1 s cerebellum + `faster-whisper` + 3-primitive MCP (`context_fetch`, `memory_search`, `share`).
 2. **Post-SFT Audio RL**: Run `verl-omni`/`ms-swift` (`DAPO`, `DiffRO`, `DuplexPO` per [HB-03](03_training_sft_and_rl_recipes.md)) on merged Workshop 2 weights with difficulty filtering and prosody rewards.
-3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 17), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
+3. **Live AV & Lip-Sync**: Add camera and avatar streams (Ch 18), align TMRoPE to your backbone clock (`round(t_ms / 40)` for Qwen2.5-Omni; `round(t_ms / 80)` interleaved `[24,20,20]` for Qwen3-Omni), and hold audio-lead ($\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$) ITU-R BT.1359 `[-125, +45] ms` and EBU R37 tight lip-sync `[-60, +40] ms`.
 4. **Anti-Spoofing & Watermarks**: Embed `WavMark`/`SilentCipher` (MIT) downlink, test BER after 24 kbps Opus transcoding, and gate uplink with `AASIST`.
 
 ---
@@ -1195,4 +1195,4 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`20_appendix
 ## Further Navigation
 
 - Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 339 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
-- Companion core chapters: `10_voice-agent-engineering.md`, `10a_data-engineering-and-multimodal-pretraining.md`, `11_sft-preference-and-audio-rl.md`, `12_streaming-serving-edge.md`, `13_evaluation-benchmarks-selection.md`, `20_appendix-guide.md`.
+- Companion core chapters: `12_voice-agent-engineering.md`, `09_data-engineering-and-multimodal-pretraining.md`, `10_sft-preference-and-audio-rl.md`, `13_streaming-serving-edge.md`, `14_evaluation-benchmarks-selection.md`, `21_appendix-guide.md`.

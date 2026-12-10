@@ -493,6 +493,7 @@ class ExerciseSpec:
     kernel: str = ""
     try_it_zh: str = ""
     try_it_en: str = ""
+    aliases: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.id, str) or not self.id.strip():
@@ -659,6 +660,15 @@ class ChapterCLI:
             ordered_specs.append(spec)
             spec_map[spec.id] = spec
             lookup_lower[key_lower] = spec
+            for alias in spec.aliases:
+                al_clean = str(alias).strip()
+                if not al_clean:
+                    continue
+                al_lower = al_clean.lower()
+                if al_lower in seen_lower:
+                    raise ValueError(f"Duplicate exercise alias {al_clean!r} conflicts with {seen_lower[al_lower]!r}")
+                seen_lower[al_lower] = spec.id
+                lookup_lower[al_lower] = spec
 
         self.specs: tuple[ExerciseSpec, ...] = tuple(ordered_specs)
         self.spec_map: dict[str, ExerciseSpec] = spec_map

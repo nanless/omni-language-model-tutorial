@@ -449,91 +449,119 @@ def _run_e03_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-09: Implicit quantizers FSQ (S3 / X-Codec2 / NeuCodec / Stable), LFQ & BSQ error bound."""
+    """E03-09: Mentzer mixed odd/even FSQ ([8,5,5,5]@25Hz & [7,5,5,5,5]@50Hz), 16-bit LFQ@12.5Hz & BSQ L=18@25Hz."""
     rng = _rng_for("E03-09")
-    s3_levels = [3] * 8
-    xcodec2_levels = [4] * 8
-    neucodec_levels = [4] * 8
-    z_fsq_neu = rng.standard_normal((32, 8)) * 1.4
-    fsq_neu = fsq_encode_decode(z_fsq_neu, neucodec_levels)
-    roundtrip_err = float(
-        np.max(np.abs(fsq_indices_to_codes(fsq_neu["token_ids"], neucodec_levels) - fsq_neu["codes"]))
-    )
-    bsq_res = bsq_encode_decode(rng.standard_normal((64, 13)))
-    lfq_uniform = lfq_encode_decode(rng.standard_normal((64, 6)) * 2.0, gamma=1.0)
-    lfq_collapsed = lfq_encode_decode(np.ones((64, 6)) * 2.0, gamma=1.0)
+    fsq_1k_levels = [8, 5, 5, 5]
+    fsq_4k_levels = [7, 5, 5, 5, 5]
+    z_raw_8d = rng.standard_normal((32, 8)) * 1.4
+    fsq_1k = fsq_encode_decode(z_raw_8d[:, :4], fsq_1k_levels)
+    fsq_4k = fsq_encode_decode(z_raw_8d[:, :5], fsq_4k_levels)
+    rt_1k = float(np.max(np.abs(fsq_indices_to_codes(fsq_1k["token_ids"], fsq_1k_levels) - fsq_1k["codes"])))
+    rt_4k = float(np.max(np.abs(fsq_indices_to_codes(fsq_4k["token_ids"], fsq_4k_levels) - fsq_4k["codes"])))
+    roundtrip_err = max(rt_1k, rt_4k)
+
+    z_b13 = rng.standard_normal((64, 13))
+    z_l6 = rng.standard_normal((64, 6)) * 2.0
+    z_b18 = np.hstack([z_b13, z_l6[:, :5]])
+    bsq_res = bsq_encode_decode(z_b18)
+    e1_18 = np.zeros((1, 18), dtype=np.float64)
+    e1_18[0, 0] = 1.0
+    bsq_axis_worst = bsq_encode_decode(e1_18)
+    bsq_min_cos = 1.0 / math.sqrt(18.0)
+    bsq_max_chord = math.sqrt(2.0 * (1.0 - bsq_min_cos))
+
+    z_lfq16 = np.hstack([z_l6, z_b13[:, :10]])
+    lfq_uniform = lfq_encode_decode(z_lfq16, gamma=1.0)
+    lfq_collapsed = lfq_encode_decode(np.ones((64, 16)) * 2.0, gamma=1.0)
+    bps_fsq_1k = codec_bitrate_bps(25.0, [int(fsq_1k["vocab_size"])])
+    bps_fsq_4k = codec_bitrate_bps(50.0, [int(fsq_4k["vocab_size"])])
+    bps_lfq16 = codec_bitrate_bps(12.5, [2 ** 16])
+    bps_bsq18 = codec_bitrate_bps(25.0, [2 ** 18])
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "FSQ NeuCodec [4]*8 vocab & 50 Hz bitrate", f"V={fsq_neu['vocab_size']} (16 bit/frame -> 800 bps), bijection err={roundtrip_err}"))
-            print(format_trace_step(2, "BSQ d=13 max squared error vs theoretical bound", f"{bsq_res['max_sq_error']:.6f} <= {bsq_res['theoretical_bound']:.6f}"))
-            print(format_trace_step(3, "LFQ entropy regularizer (uniform vs collapsed)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+            print(format_trace_step(1, "Mentzer FSQ [8,5,5,5]@25Hz & [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), err={roundtrip_err}"))
+            print(format_trace_step(2, "LFQ 16-bit@12.5Hz & BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, chord<={bsq_max_chord:.6f}, sq<={bsq_res['theoretical_bound']:.6f})"))
+            print(format_trace_step(3, "LFQ 16-bit entropy regularizer (active vs collapsed)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
         else:
-            print(format_trace_step(1, "NeuCodec 8D FSQ [4]*8 词表与 50 Hz 码率", f"V={fsq_neu['vocab_size']} (16 bit/帧 -> 800 bps), 双射回环误差={roundtrip_err}"))
-            print(format_trace_step(2, "BSQ d=13 实测最大球面误差 vs 理论上界", f"{bsq_res['max_sq_error']:.6f} <= {bsq_res['theoretical_bound']:.6f}"))
-            print(format_trace_step(3, "LFQ 熵正则对比 (均匀活跃 vs 坍缩常量)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+            print(format_trace_step(1, "Mentzer 奇偶混合 FSQ [8,5,5,5]@25Hz 与 [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), 回环误差={roundtrip_err}"))
+            print(format_trace_step(2, "LFQ 16-bit@12.5Hz 与 BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, 最坏弦长={bsq_max_chord:.6f}, 平方误差界={bsq_res['theoretical_bound']:.6f})"))
+            print(format_trace_step(3, "LFQ 16-bit 熵正则对比 (均匀活跃 vs 坍缩常量)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
     return {
-        "s3_vocab": int(np.prod(s3_levels)),
-        "xcodec2_vocab": int(np.prod(xcodec2_levels)),
-        "neucodec_levels": neucodec_levels,
-        "neucodec_vocab": int(fsq_neu["vocab_size"]),
-        "neucodec_bits_per_frame": round(math.log2(int(fsq_neu["vocab_size"])), 2),
-        "neucodec_bps_50hz": round(codec_bitrate_bps(50.0, [int(fsq_neu["vocab_size"])]), 2),
+        "fsq_8555_levels": fsq_1k_levels,
+        "fsq_8555_vocab": int(fsq_1k["vocab_size"]),
+        "fsq_8555_bps_25hz": round(bps_fsq_1k, 4),
+        "fsq_75555_levels": fsq_4k_levels,
+        "fsq_75555_vocab": int(fsq_4k["vocab_size"]),
+        "fsq_75555_bps_50hz": round(bps_fsq_4k, 4),
         "fsq_roundtrip_err": roundtrip_err,
-        "bsq_d13_max_sq_err": round(float(bsq_res["max_sq_error"]), 6),
-        "bsq_d13_bound": round(float(bsq_res["theoretical_bound"]), 6),
+        "lfq_16bit_vocab": 65536,
+        "lfq_16bit_bps_12p5hz": round(bps_lfq16, 4),
+        "bsq_l18_vocab": 262144,
+        "bsq_l18_bps_25hz": round(bps_bsq18, 4),
+        "bsq_l18_min_cos": round(bsq_min_cos, 6),
+        "bsq_l18_max_chord": round(bsq_max_chord, 6),
+        "bsq_l18_max_sq_err": round(float(bsq_res["max_sq_error"]), 6),
+        "bsq_l18_axis_worst_sq_err": round(float(bsq_axis_worst["max_sq_error"]), 6),
+        "bsq_l18_bound": round(float(bsq_res["theoretical_bound"]), 6),
         "lfq_uniform_lt_collapsed": bool(lfq_uniform["entropy_loss"] < lfq_collapsed["entropy_loss"]),
     }
 
 
 def _run_e03_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-10: Mimi 25 Hz 10L SEANet RF (4280 samples) + post-attn s=2 -> 12.5 Hz & Split-RVQ + WavLM distillation."""
-    mimi_seanet_10l = [
+    """E03-10: EnCodec 24 kHz 10L causal SEANet RF (S=320, 75 Hz, 1593 samples) + Split-RVQ & WavLM distillation."""
+    encodec_seanet_10l = [
         (7, 1, 1),
+        (3, 1, 1), (4, 2, 1),
         (3, 1, 1), (8, 4, 1),
         (3, 1, 1), (10, 5, 1),
-        (3, 1, 1), (12, 6, 1),
         (3, 1, 1), (16, 8, 1),
         (3, 1, 1),
     ]
-    seanet_stride, mimi_rf = conv1d_receptive_field(mimi_seanet_10l)
-    mimi_stride = seanet_stride * 2  # post-attention (4, 2, 1) causal conv -> 12.5 Hz
+    enc_stride, enc_rf = conv1d_receptive_field(encodec_seanet_10l)
     z_mimi, split_res = _build_mimi_split_rvq_fixture()
     proj_p = np.vstack([np.eye(4), np.zeros((4, 4))])
     wavlm_tgt = z_mimi[:, :4]
     distill_loss = wavlm_cosine_distillation_loss(split_res["z_sem_hat"], proj_p, wavlm_tgt)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Mimi 10L SEANet + post-attn s=2", f"S_seanet={seanet_stride} (25 Hz, pre-attn RF={mimi_rf} smp = {mimi_rf/24.0:.2f} ms) -> S_total={mimi_stride} (12.5 Hz)"))
+            print(format_trace_step(1, "EnCodec 24 kHz 10L causal SEANet (strides 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), RF={enc_rf} smp ({enc_rf/24.0:.4f} ms)"))
             print(format_trace_step(2, "Parallel Split-RVQ recon MSE & WavLM cosine loss", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
         else:
-            print(format_trace_step(1, "Mimi 10层 SEANet + 注意力后 s=2", f"S_seanet={seanet_stride} (25 Hz, 注意力前感受野={mimi_rf} 点 = {mimi_rf/24.0:.2f} ms) -> 总步长={mimi_stride} (12.5 Hz)"))
+            print(format_trace_step(1, "EnCodec 24 kHz 10层因果 SEANet (步幅 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), 感受野={enc_rf} 点 ({enc_rf/24.0:.4f} ms)"))
             print(format_trace_step(2, "并行 Split-RVQ 重建 MSE 与 WavLM 余弦蒸馏损失", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
     return {
-        "mimi_seanet_stride": seanet_stride,
-        "mimi_stride": mimi_stride,
-        "mimi_hz": 24000.0 / mimi_stride,
-        "mimi_rf_samples": mimi_rf,
-        "mimi_rf_ms": round(mimi_rf / 24.0, 4),
+        "encodec_seanet_stride": enc_stride,
+        "encodec_hz": round(24000.0 / enc_stride, 4),
+        "encodec_rf_samples": enc_rf,
+        "encodec_rf_ms": round(enc_rf / 24.0, 4),
         "split_rvq_mse": round(float(split_res["recon_mse"]), 6),
         "wavlm_cosine_distill_loss": round(distill_loss, 6),
     }
 
 
 def _run_e03_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-11: Mimi 3-bitrate evaluation trap & multi-codec bitrate arithmetic."""
+    """E03-11: Mimi variable-truncation Q in {32, 16, 8, 6} payload & semantic-share audit."""
+    r_32 = codec_bitrate_bps(12.5, [2048] * 32)
+    r_16 = codec_bitrate_bps(12.5, [2048] * 16)
+    r_8 = codec_bitrate_bps(12.5, [2048] * 8)
+    r_6 = codec_bitrate_bps(12.5, [2048] * 6)
+    r_sem = codec_bitrate_bps(12.5, [2048])
     res = {
-        "mimi_6cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 6) / 1000.0, 4),
-        "mimi_8cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 8) / 1000.0, 4),
-        "mimi_16cb_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
-        "qwen_tts_12hz_kbps": round(codec_bitrate_bps(12.5, [2048] * 16) / 1000.0, 4),
-        "single_codec_bps": round(codec_bitrate_bps(24000.0 / 1024.0, [8192]), 4),
-        "s3tokenizer_bps": round(codec_bitrate_bps(25.0, [3 ** 8]), 4),
-        "focalcodec_12hz_bps": round(codec_bitrate_bps(12.5, [2 ** 13]), 4),
+        "mimi_32cb_kbps": round(r_32 / 1000.0, 4),
+        "mimi_16cb_kbps": round(r_16 / 1000.0, 4),
+        "mimi_8cb_kbps": round(r_8 / 1000.0, 4),
+        "mimi_6cb_kbps": round(r_6 / 1000.0, 4),
+        "mimi_32cb_bytes_per_s": round(r_32 / 8.0, 2),
+        "mimi_16cb_bytes_per_s": round(r_16 / 8.0, 2),
+        "mimi_8cb_bytes_per_s": round(r_8 / 8.0, 2),
+        "sem_share_q32_pct": round(100.0 * r_sem / r_32, 4),
+        "sem_share_q16_pct": round(100.0 * r_sem / r_16, 4),
+        "sem_share_q8_pct": round(100.0 * r_sem / r_8, 4),
         "tadicodec_6hz_bps": round(codec_bitrate_bps(6.25, [2 ** 14]), 4),
     }
     if trace:
-        print(format_trace_step(1, "Mimi 3-bitrate trap (6/8/16 cb @ 12.5 Hz)", f"{res['mimi_6cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_16cb_kbps']} kbps"))
-        print(format_trace_step(2, "Ultra-low single-stream codecs", f"Single={res['single_codec_bps']} bps, S3={res['s3tokenizer_bps']} bps, Focal={res['focalcodec_12hz_bps']} bps, TaDi={res['tadicodec_6hz_bps']} bps"))
+        print(format_trace_step(1, "Mimi Q=32 / 16 / 8 / 6 @ 12.5 Hz", f"{res['mimi_32cb_kbps']} / {res['mimi_16cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_6cb_kbps']} kbps"))
+        print(format_trace_step(2, "Payload B/s & semantic CB0 share (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | sem={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
     return res
 
 
@@ -692,6 +720,38 @@ def _run_e03_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 # Declarative Exercise Registry (aligned 1:1 with Ch 03 §3.6.3 T1-T4 Roadmap)
 # ---------------------------------------------------------------------------
 
+
+def _run_e03_19(trace: bool = False, lang: str = "zh") -> dict:
+    from codes.chapters.ch03.core.tonal_pitch_collapse import hz_to_semitones, mandarin_four_tone_f0_contours
+    c_male = mandarin_four_tone_f0_contours(n_frames=40, f_ref_hz=130.0)
+    c_female = mandarin_four_tone_f0_contours(n_frames=40, f_ref_hz=230.0)
+    err = max(
+        float(np.max(np.abs(hz_to_semitones(c_male[t]["f0_hz"], 130.0) - hz_to_semitones(c_female[t]["f0_hz"], 230.0))))
+        for t in ("T1_55", "T2_35", "T3_214", "T4_51")
+    )
+    if trace:
+        print(format_trace_step(1, "4-tone moments (st)", f"T1={c_male['T1_55']['mean_st']:.2f}, T2={c_male['T2_35']['slope_st']:+.2f}, T3={c_male['T3_214']['curv_st']:+.2f}, T4={c_male['T4_51']['slope_st']:+.2f}"))
+    return {
+        "t1_mean_st": round(float(c_male["T1_55"]["mean_st"]), 4),
+        "t2_slope_st": round(float(c_male["T2_35"]["slope_st"]), 4),
+        "t3_curv_st": round(float(c_male["T3_214"]["curv_st"]), 4),
+        "t4_slope_st": round(float(c_male["T4_51"]["slope_st"]), 4),
+        "male_t1_hz": round(float(c_male["T1_55"]["f0_hz"][0]), 2),
+        "female_t1_hz": round(float(c_female["T1_55"]["f0_hz"][0]), 2),
+        "speaker_transposition_err_st": err,
+    }
+
+
+def _run_e03_20(trace: bool = False, lang: str = "zh") -> dict:
+    from codes.chapters.ch03.core.tonal_pitch_collapse import simulate_tonal_quantization_collapse
+    res = simulate_tonal_quantization_collapse(
+        n_per_tone=30, f_ref_hz=160.0, n_semantic_clusters=4,
+        pitch_weight_semantic=0.05, fsq_levels=(5, 5, 5), n_residual_codes=16, seed=1802,
+    )
+    if trace:
+        print(format_trace_step(1, "Semantic K-means vs ToneUnit FSQ vs Residual Pitch VQ", f"acc: {res['semantic_tone_acc']:.4f} -> {res['toneunit_fsq_tone_acc']:.4f} -> {res['residual_vq_tone_acc']:.4f}"))
+    return res
+
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E03-01",
@@ -841,7 +901,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=3,
         title_zh="超低固定帧率物理延迟底线、变帧率合并与声学 BPE 压缩",
         title_en="Ultra-Low Frame-Rate Latency Floors, VFR Merging & Acoustic BPE",
-        equations=("Eq. 3-22", "Eq. 3-23"),
+        equations=("Eq. 3-3-25", "Eq. 3-3-26"),
         epistemic="exact",
         fn=_run_e03_12,
         section="§3.4.1–3.4.3",
@@ -854,7 +914,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="转置卷积棋盘混叠与 BigVGAN Snake 周期激活单调性",
         title_en="Transposed-Conv1D Checkerboard Aliasing & BigVGAN Snake Activation",
-        equations=("Eq. 3-24", "Eq. 3-25"),
+        equations=("Eq. 3-3-27", "Eq. 3-3-28"),
         epistemic="exact",
         fn=_run_e03_13,
         section="§3.5.1",
@@ -867,7 +927,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="两层空洞因果 Conv1D 环形缓存等价性与流式 iSTFT 尾长",
         title_en="Dilated Causal Conv1D Ring-Buffer Equivalence & Streaming iSTFT Tail",
-        equations=("Eq. 3-26", "Eq. 3-27"),
+        equations=("Eq. 3-3-29", "Eq. 3-3-30"),
         epistemic="exact",
         fn=_run_e03_14,
         section="§3.5.3",
@@ -880,7 +940,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="块边界硬切 vs. 互补 Hann 窗 OLA 交叉淡化压制咔哒声",
         title_en="Chunk-Boundary Hard Cut vs. Complementary Hann OLA Crossfade",
-        equations=("Eq. 3-28",),
+        equations=("Eq. 3-3-31",),
         epistemic="exact",
         fn=_run_e03_15,
         section="§3.5.3",
@@ -893,7 +953,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="流式声码器上采样链与四类旗舰系统首包延迟预算",
         title_en="Streaming Vocoder Upsampling Chains & First-Packet Latency Budgets",
-        equations=("Eq. 3-29",),
+        equations=("Eq. 3-3-32",),
         epistemic="exact",
         fn=_run_e03_16,
         section="§3.5.4",
@@ -906,7 +966,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="域外伪影探针——语音码本在音乐与强擦音上的失真跌落",
         title_en="Red Line #4 OOD Probe: Speech Codebooks on Music & Sibilants",
-        equations=("Eq. 3-30",),
+        equations=("Eq. 3-3-33",),
         epistemic="mechanistic_toy",
         fn=_run_e03_17,
         section="§3.6.1",
@@ -919,13 +979,39 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="全章端到端综合闭环校验",
         title_en="End-to-End Chapter 3 Capstone: Quantization, Streaming & Latency",
-        equations=("Eq. 3-15", "Eq. 3-19", "Eq. 3-27", "Eq. 3-28", "Eq. 3-29"),
+        equations=("Eq. 3-15", "Eq. 3-19", "Eq. 3-3-30", "Eq. 3-3-31", "Eq. 3-3-32"),
         epistemic="mechanistic_toy",
         fn=_run_e03_18,
         section="§3.6.3",
         kernel="ch03/core/vq_rvq_fsq.py",
         try_it_zh="单独运行 --exercise E03-18 --trace，验证 Split-RVQ、FSQ、因果缓存、OLA 与 97 ms 闭环。",
         try_it_en="Run --exercise E03-18 --trace standalone to verify full quantization-to-streaming closure.",
+    ),
+    ExerciseSpec(
+        id="E03-19",
+        tier=1,
+        title_zh="普通话四声正交多项式刻画与跨说话人半音不变性",
+        title_en="Mandarin Four-Tone Orthogonal Moments & Speaker Semitone Invariance",
+        equations=("Eq. 3-22",),
+        epistemic="exact",
+        fn=_run_e03_19,
+        section="§3.3.4",
+        kernel="ch03/core/tonal_pitch_collapse.py",
+        try_it_zh="将 f_ref 改为儿童基频 300 Hz，核验跨说话人半音偏差仍保持机器零。",
+        try_it_en="Set f_ref to 300 Hz and verify cross-speaker semitone error remains machine zero.",
+    ),
+    ExerciseSpec(
+        id="E03-20",
+        tier=3,
+        title_zh="低码率语义量化声调坍塌 vs. ToneUnit FSQ 与残差基频恢复",
+        title_en="Low-Bitrate Semantic Tone Collapse vs. ToneUnit FSQ & Residual Pitch VQ",
+        equations=("Eq. 3-23", "Eq. 3-24"),
+        epistemic="mechanistic_toy",
+        fn=_run_e03_20,
+        section="§3.3.4",
+        kernel="ch03/core/tonal_pitch_collapse.py",
+        try_it_zh="把语义基频权重 w_f0 从 0.05 调至 1.0，观察单码本何时恢复声调辨义。",
+        try_it_en="Sweep pitch weight w_f0 from 0.05 to 1.0 to observe when single-stream VQ recovers tone.",
     ),
 )
 

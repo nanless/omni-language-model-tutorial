@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "figure": "fig63_ch12_hetero_quant_tmimi.png",
+  "chapter": "ch13",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "llm_6bit_ser_delta_pp": -3.71,
+    "llm_6bit_chrf_delta": -0.13,
+    "tmimi_fp32_pesq": 3.21,
+    "tmimi_mixed_pesq": 3.16,
+    "tmimi_full4bit_pesq": 2.32,
+    "tmimi_s22_chunk_ms": 4.4
+  }
+}

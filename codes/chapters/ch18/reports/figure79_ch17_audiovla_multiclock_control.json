@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "figure": "fig79_ch17_audiovla_multiclock_control.png",
+  "chapter": "ch18",
+  "seed": 1709,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "saved_distance_cm_at_0p35ms": 11.2,
+    "voiceguard_dist_at_0p35ms_cm": 4.72,
+    "voiceguard_v_max_safe_mps": 0.719,
+    "chunk_avg_dist_at_0p35ms_cm": 33.42,
+    "asr_wait_dist_at_0p35ms_cm": 22.05
+  }
+}

@@ -2,17 +2,17 @@
 """Deterministic quantitative figures generator (Part 2: fig45 .. fig87 + 3 split companions).
 
 Generates all 46 Part-2 quantitative figures for Chapters 9–21 (Phase 3 + Phase 4):
-- Ch 9  (fig45–fig49): Full-duplex dialogue, TRP, 5-state FSM, VAD/EOT, PersonaPlex, FDB
-- Ch 10 (fig50–fig53): Voice Agent V2V latency, PLC/HFP/PSTN, O(K^2) billing, self-host breakeven
-- Ch 11 (fig54–fig58 + fig57b): Pretraining curriculum/replay, Emilia funnel, GRPO/GSPO, DiffRO (+ skip-vocoder), DuplexPO
-- Ch 12 (fig59–fig64): Roofline/HBM, VoxServe SM partition, few-step distill, pruning, hetero quant, edge
-- Ch 13 (fig65–fig68): WER normalizer traps, proxy vs MOS/SIM, 2026-12 SOTA Pareto, 4-layer license
-- Ch 14 (fig69–fig71): SE-ASR OPD/OA, FOA spatial collapse, hearing-aid <5 ms comb wall
-- Ch 15 (fig72–fig74): sigma-VAE stability corridor, masked diffusion schedule/steps, VRPO/block diffusion
-- Ch 16 (fig75–fig77): Voice jailbreak/AdvWave, PartialSpoof TFL IoU, waveform vs codec-latent watermark
-- Ch 17 (fig78–fig79): ITU-R BT.1359 lip-sync & SyncNet, embodied Audio-VLA & VoiceGuard braking
-- Ch 18 (fig80–fig82 + fig80b, fig82b): Tonal f0 collapse/ToneUnit, code-switch BPE/LAL, stutter VAD & clinical confound, neuro/bio & DCASE shift
-- App A/B/C (fig83–fig87): 15 numerical traps, 6-layer fault triage, Gate 3 §21.1 / §21.5 / §21.6 proofs
+- Ch 11  (fig45–fig49): Full-duplex dialogue, TRP, 5-state FSM, VAD/EOT, PersonaPlex, FDB
+- Ch 12 (fig50–fig53): Voice Agent V2V latency, PLC/HFP/PSTN, O(K^2) billing, self-host breakeven
+- Ch 10 (fig54–fig58 + fig57b): Pretraining curriculum/replay, Emilia funnel, GRPO/GSPO, DiffRO (+ skip-vocoder), DuplexPO
+- Ch 13 (fig59–fig64): Roofline/HBM, VoxServe SM partition, few-step distill, pruning, hetero quant, edge
+- Ch 14 (fig65–fig68): WER normalizer traps, proxy vs MOS/SIM, 2026-12 SOTA Pareto, 4-layer license
+- Ch 15 (fig69–fig71): SE-ASR OPD/OA, FOA spatial collapse, hearing-aid <5 ms comb wall
+- Ch 16 (fig72–fig74): sigma-VAE stability corridor, masked diffusion schedule/steps, VRPO/block diffusion
+- Ch 17 (fig75–fig77): Voice jailbreak/AdvWave, PartialSpoof TFL IoU, waveform vs codec-latent watermark
+- Ch 18 (fig78–fig79): ITU-R BT.1359 lip-sync & SyncNet, embodied Audio-VLA & VoiceGuard braking
+- Ch 19 (fig80–fig82 + fig80b, fig82b): Tonal f0 collapse/ToneUnit, code-switch BPE/LAL, stutter VAD & clinical confound, neuro/bio & DCASE shift
+- App A/B/C (fig83–fig87): 15 numerical traps, 6-layer fault triage, Gate 3 §22.1 / §22.5 / §22.6 proofs
 
 Also writes per-chapter deterministic strict JSON verification reports under
 codes/chapters/<ch>/reports/figure*.json and the summary ledger
@@ -78,17 +78,24 @@ BASE_INPUT_PATHS: tuple[str, ...] = (
     "scripts/quant_style.py",
 )
 
+FIGURE_CHAPTER_OVERRIDES: dict[str, str] = {
+    "fig54": "ch09",
+    "fig55": "ch09",
+    "fig80": "ch03",
+    "fig80b": "ch05",
+}
+
 CHAPTER_BY_TAG: dict[str, str] = {
-    "ch09": "ch09",
-    "ch10": "ch10",
-    "ch11": "ch11",
-    "ch12": "ch12",
-    "ch13": "ch13",
-    "ch14": "ch14",
-    "ch15": "ch15",
-    "ch16": "ch16",
-    "ch17": "ch17",
-    "ch18": "ch18",
+    "ch09": "ch11",
+    "ch10": "ch12",
+    "ch11": "ch10",
+    "ch12": "ch13",
+    "ch13": "ch14",
+    "ch14": "ch15",
+    "ch15": "ch16",
+    "ch16": "ch17",
+    "ch17": "ch18",
+    "ch18": "ch19",
     "appa": "appendix_a",
     "appb": "appendix_b",
     "appc": "appendix_c",
@@ -120,6 +127,8 @@ def build_generator_inputs(extra_inputs: tuple[str, ...] = ()) -> dict[str, str]
 
 def chapter_for_figure(out_path: Path) -> str:
     parts = out_path.stem.split("_")
+    if parts and parts[0] in FIGURE_CHAPTER_OVERRIDES:
+        return FIGURE_CHAPTER_OVERRIDES[parts[0]]
     if len(parts) < 2 or parts[1] not in CHAPTER_BY_TAG:
         raise ValueError(f"cannot map figure filename to home chapter: {out_path.name}")
     return CHAPTER_BY_TAG[parts[1]]
@@ -247,15 +256,15 @@ def _roc_curve_and_auc(scores: np.ndarray, labels: np.ndarray) -> tuple[np.ndarr
 
 
 # ===========================================================================
-# Chapter 9: Full-Duplex Dialogue (fig45 .. fig49)
+# Chapter 11: Full-Duplex Dialogue (fig45 .. fig49)
 # ===========================================================================
 
 def make_fig45_ch09_trp_human_gap_hist() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch09.core.duplex_state_machine import simulate_human_trp_gap_stats
+    from codes.chapters.ch11.core.duplex_state_machine import simulate_human_trp_gap_stats
 
     n_tot = 2000
     trp_stats = simulate_human_trp_gap_stats(n_turns=n_tot, seed=901)
-    # Reproduce exact E09-01 draws (seed=901) for histogram plotting & verify parity
+    # Reproduce exact E11-01 draws (seed=901) for histogram plotting & verify parity
     rng = np.random.default_rng(901)
     u = rng.random(n_tot)
     gaps = np.empty(n_tot, dtype=np.float64)
@@ -526,14 +535,14 @@ def make_fig46_ch09_duplex_fsm_timeline() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig47_ch09_vad_vs_eot_roc() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch09.core.vad_eot_hangover import (
+    from codes.chapters.ch11.core.vad_eot_hangover import (
         adaptive_eot_timeout_ms,
         evaluate_vad_vs_eot_roc,
     )
 
     n_samples = 400
     roc = evaluate_vad_vs_eot_roc(n_samples=n_samples, seed=903)
-    # Reproduce exact E09-03 draws (seed=903) for ROC curves & verify parity with core
+    # Reproduce exact E11-03 draws (seed=903) for ROC curves & verify parity with core
     rng = np.random.default_rng(903)
     n_pos = n_samples // 2
     n_neg = n_samples - n_pos
@@ -556,7 +565,7 @@ def make_fig47_ch09_vad_vs_eot_roc() -> tuple[Path, dict[str, Any]]:
     assert abs(round(auc_v, 4) - float(roc["auc_acoustic_vad"])) < 1e-6
     assert abs(round(auc_e, 4) - float(roc["auc_semantic_eot"])) < 1e-6
 
-    # Operating points directly from E09-03 core
+    # Operating points directly from E11-03 core
     vad_400_fpr = float(roc["vad_400ms_false_cutoff_rate"])
     vad_400_tpr = float(roc["vad_400ms_recall"])
     eot_op_fpr = float(roc["eot_false_cutoff_rate"])
@@ -807,13 +816,13 @@ def make_fig49_ch09_fullduplex_bench_frontier() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 10: Voice Agent Production Engineering (fig50 .. fig53)
+# Chapter 12: Voice Agent Production Engineering (fig50 .. fig53)
 # ===========================================================================
 
 def make_fig50_ch10_v2v_latency_waterfall() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch10.core.latency_simulator import StageSpec, simulate_v2v_latency
+    from codes.chapters.ch12.core.latency_simulator import StageSpec, simulate_v2v_latency
 
-    # Exact E10-01 / E10-02 stage specs (8-hop typical cascade, 7-hop optimized cascade, 4-hop native S2S)
+    # Exact E12-01 / E12-02 stage specs (8-hop typical cascade, 7-hop optimized cascade, 4-hop native S2S)
     cascade_typical = [
         StageSpec("capture_aec_frame", 20.0, 10.0, 0.25),
         StageSpec("uplink_webrtc", 20.0, 20.0, 0.30),
@@ -844,7 +853,7 @@ def make_fig50_ch10_v2v_latency_waterfall() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "多跳级联把右偏尾延迟放大到秒级卡顿，原生端到端将 p95 压回 400 ms 内")
 
-    # (a) Critical-path V2V latency waterfall (sum of stage medians matching E10-01)
+    # (a) Critical-path V2V latency waterfall (sum of stage medians matching E12-01)
     ax = axes[0]
     stacks = ["传统级联管线\n(785 ms)", "优化投机级联\n(370 ms)", "原生 S2S 全双工\n(295 ms)"]
     segs = [
@@ -897,12 +906,12 @@ def make_fig50_ch10_v2v_latency_waterfall() -> tuple[Path, dict[str, Any]]:
     ax.set_yticklabels(stacks, fontsize=8.4)
     ax.set_xlim(0, 940)
     ax.set_ylim(-0.78, 2.78)
-    ax.set_xlabel("各跳中位延迟之和 $\\sum p_{50}$（ms，对应 E10-01；各段之和 = 右端总计）")
+    ax.set_xlabel("各跳中位延迟之和 $\\sum p_{50}$（ms，对应 E12-01；各段之和 = 右端总计）")
     ax.set_title("(a) 三类 Voice Agent 架构关键路径延迟瀑布图", fontsize=10.2, pad=8)
     ax.grid(True, axis="x", alpha=0.55)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
-    # (b) Exact E10-02 Monte Carlo right-skewed tail amplification (n_trials=6000, seed=1002)
+    # (b) Exact E12-02 Monte Carlo right-skewed tail amplification (n_trials=6000, seed=1002)
     n_mc = 6000
     sim_cas = simulate_v2v_latency(cascade_typical, n_trials=n_mc, seed=1002)
     sim_opt = simulate_v2v_latency(cascade_opt, n_trials=n_mc, seed=1002)
@@ -1061,12 +1070,12 @@ def make_fig51_ch10_plc_hfp_spectrum_loss() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch10.core.latency_simulator import s2s_quadratic_billing
+    from codes.chapters.ch12.core.latency_simulator import s2s_quadratic_billing
 
     snap = _load_snapshot()
     pricing = snap["commercial_voice_pricing_2026_12"]
 
-    # Exact E10-13 & E10-14 s2s_quadratic_billing across K = 1..40 turns (0.5 min/turn -> 0.5..20 min)
+    # Exact E12-13 & E12-14 s2s_quadratic_billing across K = 1..40 turns (0.5 min/turn -> 0.5..20 min)
     k_turns = np.arange(1, 41, dtype=int)
     cost_oai_hit = np.array([
         s2s_quadratic_billing(n_turns=int(k), call_duration_min=0.5 * k, cache_enabled=True)["per_min_usd"]
@@ -1120,7 +1129,7 @@ def make_fig52_ch10_quadratic_billing_curves() -> tuple[Path, dict[str, Any]]:
         compression_trigger_tokens=5200.0, compression_window_tokens=3100.0,
         **gem_kw,
     )["per_min_usd"]
-    cost_cascade = np.full_like(k_turns, 0.0188, dtype=np.float64)  # E10-12 budget WebRTC cascade
+    cost_cascade = np.full_like(k_turns, 0.0188, dtype=np.float64)  # E12-12 budget WebRTC cascade
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.36, top=0.82)
@@ -1315,11 +1324,11 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 11: Pretraining, Data Engineering & Audio RL (fig54 .. fig58)
+# Chapter 10: Pretraining, Data Engineering & Audio RL (fig54 .. fig58)
 # ===========================================================================
 
 def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch11.core.data_curriculum_mixer import (
+    from codes.chapters.ch10.core.data_curriculum_mixer import (
         temperature_scaled_mix,
         voice_tax_replay_retention,
     )
@@ -1389,7 +1398,7 @@ def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, axis="y", alpha=0.45)
     ax.legend(loc="upper center", ncol=2, fontsize=8.0, columnspacing=0.8, frameon=True)
 
-    # (b) Exact E11-02 voice_tax_replay_retention dynamics across rho_txt in [0, 1]
+    # (b) Exact E10-02 voice_tax_replay_retention dynamics across rho_txt in [0, 1]
     ax = fig.add_subplot(gs[:, 1])
     rho = np.linspace(0.0, 1.0, 101)
     vt = voice_tax_replay_retention(rho, n_steps=1000)
@@ -1418,7 +1427,7 @@ def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
                 arrowprops={"arrowstyle": "->", "color": PALETTE["blue"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FFFFFF", "edgecolor": PALETTE["blue"], "lw": 0.65})
     ax.scatter([opt_rho], [opt_harm], color=PALETTE["teal"], s=74, edgecolor="#111111", zorder=6)
-    ax.annotate(f"E11-02 最优回放 $\\rho_{{\\mathrm{{txt}}}}={opt_rho:.2f}$\n调和峰值 {opt_harm:.2f}%",
+    ax.annotate(f"E10-02 最优回放 $\\rho_{{\\mathrm{{txt}}}}={opt_rho:.2f}$\n调和峰值 {opt_harm:.2f}%",
                 xy=(opt_rho, opt_harm), xytext=(0.40, 39.0), fontsize=8.1, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.65})
@@ -1493,7 +1502,7 @@ def make_fig55_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
     ax_bot.set_ylabel("残余噪声率 (%)")
     ax_bot.grid(True, axis="y", alpha=0.55)
 
-    # (b) DNSMOS threshold sweep (E11-05 exact numbers) with dual-axis color coding & dual golden circle
+    # (b) DNSMOS threshold sweep (E10-05 exact numbers) with dual-axis color coding & dual golden circle
     ax = fig.add_subplot(gs[:, 1])
     thr = np.array([2.0, 2.5, 2.8, 3.0, 3.2, 3.5, 3.8, 4.0])
     yield_pct = np.array([66.4, 52.8, 43.1, 36.24, 29.8, 21.65, 11.2, 4.15])
@@ -1549,7 +1558,7 @@ def make_fig55_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch11.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
+    from codes.chapters.ch10.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
 
     # Split (b) into shared-x 2 stacked sub-panels (top: WER down; bottom: MOS up) -> ZERO twinx confusion!
     fig = plt.figure(figsize=(13.4, 5.4))
@@ -1585,7 +1594,7 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 
-    # (b) Exact E11-12 audio_reward_hacking_sim: stacked shared-x panels (top: WER, bottom: MOS)
+    # (b) Exact E10-12 audio_reward_hacking_sim: stacked shared-x panels (top: WER, bottom: MOS)
     rh_hack = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.0, beta_kl=0.001)
     rh_safe = audio_reward_hacking_sim(n_steps=90, lr=0.45, wer_weight=1.0, prosody_weight=0.8, beta_kl=0.025)
     steps = np.arange(len(rh_hack["traj_wer"]), dtype=float)
@@ -1635,7 +1644,7 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
     ax_mos.set_xlim(0, 92)
     ax_mos.set_ylim(3.02, 4.66)
     ax_mos.set_yticks([3.2, 3.6, 4.0, 4.4])
-    ax_mos.set_xlabel("在线音频 RL 优化步数（对应 E11-12）")
+    ax_mos.set_xlabel("在线音频 RL 优化步数（对应 E10-12）")
     ax_mos.set_ylabel("盲听 MOS")
     ax_mos.grid(True, alpha=0.55)
 
@@ -1654,9 +1663,9 @@ def make_fig56_ch11_grpo_zero_variance_collapse() -> tuple[Path, dict[str, Any]]
 
 def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
     # Split #2 (Part A): DiffRO Gumbel-Softmax temperature sweep (zero hidden backward-time 3rd variable!)
-    from codes.chapters.ch11.chapter11_experiments import run_all_experiments as _run_ch11
+    from codes.chapters.ch10.chapter10_experiments import run_all_experiments as _run_ch11
 
-    e11_14 = _run_ch11()["E11-14"]
+    e11_14 = _run_ch11()["E10-14"]
     rf_var = float(e11_14["reinforce_var"])
     temps = np.array([0.1, 0.3, 0.5, 1.0, 2.0, 4.0], dtype=float)
     sweep = e11_14["temp_sweep"]
@@ -1702,7 +1711,7 @@ def make_fig57_ch11_diffro_gumbel_temp() -> tuple[Path, dict[str, Any]]:
 
     ax.set_ylim(4e-4, 320.0)
     ax_r.set_ylim(0.0, 0.96)
-    ax.set_xlabel("Gumbel-Softmax 温度 $T_g$（对数刻度，对应 E11-14）")
+    ax.set_xlabel("Gumbel-Softmax 温度 $T_g$（对数刻度，对应 E10-14）")
     ax.set_ylabel("梯度估计总方差（对数，左轴）")
     ax_r.set_ylabel("直通梯度偏差 $L_2$ 范数（右轴）")
     style_dual_axis(ax, ax_r, PALETTE["blue"], "#9A6B16")
@@ -1857,7 +1866,7 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "DuplexPO 仅在 8 帧关键打断窗更新梯度，99.4% 退让率下几乎零推理损耗")
 
-    # (a) DuplexPO FCDR vs Naive Global RL Pareto trajectory (E11-15 & arXiv:2607.07148)
+    # (a) DuplexPO FCDR vs Naive Global RL Pareto trajectory (E10-15 & arXiv:2607.07148)
     ax = axes[0]
     global_tor = np.array([76.0, 84.5, 91.2, 95.4, 97.09])
     global_reas = np.array([78.4, 75.8, 73.1, 70.6, 69.08])
@@ -1930,7 +1939,7 @@ def make_fig58_ch11_duplexpo_fcdr_pareto() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 12: Streaming Serving, Distillation, Pruning, Quantization & Edge (fig59 .. fig64)
+# Chapter 13: Streaming Serving, Distillation, Pruning, Quantization & Edge (fig59 .. fig64)
 # ===========================================================================
 
 def make_fig59_ch12_prefill_decode_roofline() -> tuple[Path, dict[str, Any]]:
@@ -1989,9 +1998,9 @@ def make_fig59_ch12_prefill_decode_roofline() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
-    # (b) Exact E12-02 HBM3 Bandwidth Concurrency Ceiling vs Context Duration (1..15 min)
+    # (b) Exact E13-02 HBM3 Bandwidth Concurrency Ceiling vs Context Duration (1..15 min)
     from codes.chapters.ch00.core.math_foundations import kv_cache_bytes
-    from codes.chapters.ch12.core.kv_cache_vram import hbm_concurrency_ceiling
+    from codes.chapters.ch13.core.kv_cache_vram import hbm_concurrency_ceiling
 
     ax = axes[1]
     dur_min = np.linspace(1.0, 15.0, 141)
@@ -2017,7 +2026,7 @@ def make_fig59_ch12_prefill_decode_roofline() -> tuple[Path, dict[str, Any]]:
         for d in dur_min
     ], dtype=float)
 
-    ax.plot(dur_min, c_125_fp8, color=PALETTE["teal"], linewidth=2.5, label="MoE 3.3B 激活 + 12.5 Hz FP8（E12-02）")
+    ax.plot(dur_min, c_125_fp8, color=PALETTE["teal"], linewidth=2.5, label="MoE 3.3B 激活 + 12.5 Hz FP8（E13-02）")
     ax.plot(dur_min, c_125_fp16, color=PALETTE["blue"], linewidth=2.2, linestyle="--", label="稠密 7.6B + 12.5 Hz FP16")
     ax.plot(dur_min, c_50_fp16, color=PALETTE["rust"], linewidth=2.4, label="稠密 7.6B + 50 Hz 双轨 FP16")
     idx10 = int(np.argmin(np.abs(dur_min - 10.0)))
@@ -2059,7 +2068,7 @@ def make_fig60_ch12_voxserve_sm_partition() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "100/32 空间 SM 切分消除声码器队头阻塞，99% SLO 吞吐跃升 3.67 倍")
 
-    # (a) GPU SM Spatial Partitioning sweep on 1xH100 (132 SMs total, Eq. 12-8)
+    # (a) GPU SM Spatial Partitioning sweep on 1xH100 (132 SMs total, Eq. 13-8)
     ax = axes[0]
     s_cod = np.linspace(8, 72, 120)
     s_lm = 132.0 - s_cod
@@ -2140,7 +2149,7 @@ def make_fig61_ch12_fewstep_distill_nfe() -> tuple[Path, dict[str, Any]]:
     utmos_meanflow = np.array([3.86, 4.09, 4.16, 4.18, 4.18, 4.18])
     utmos_lsd = np.array([3.94, 4.11, 4.15, 4.16, 4.17, 4.17])
 
-    # E12-13 exact streaming RTF ledger: 3.2 ms/NFE on 80 ms chunk hop -> RTF = 3.2 * NFE / 80
+    # E13-13 exact streaming RTF ledger: 3.2 ms/NFE on 80 ms chunk hop -> RTF = 3.2 * NFE / 80
     rtf = (3.2 * nfes) / 80.0
     rtfx = 1.0 / rtf
 
@@ -2246,7 +2255,7 @@ def make_fig62_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
-    # (b) Depth-axis SPAR-K periodic early exit drift clamping (E12-16: L=32, L_exit=16, P=4, 120 frames)
+    # (b) Depth-axis SPAR-K periodic early exit drift clamping (E13-16: L=32, L_exit=16, P=4, 120 frames)
     ax = axes[1]
     frames = np.arange(0, 120)
     drift_naive = 1.0 - np.exp(-frames / 16.5) * 0.96
@@ -2350,9 +2359,9 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (c) Vocoder / Codec T-Mimi mixed precision PESQ cliff (Wave 6A E12-10)
-    from codes.chapters.ch12.chapter12_experiments import _toy_fricative_speech
-    from codes.chapters.ch12.core.hetero_quantization import simulate_vocoder_quant_cliff
+    # (c) Vocoder / Codec T-Mimi mixed precision PESQ cliff (Wave 6A E13-10)
+    from codes.chapters.ch13.chapter13_experiments import _toy_fricative_speech
+    from codes.chapters.ch13.core.hetero_quantization import simulate_vocoder_quant_cliff
 
     clip_v = _toy_fricative_speech()
     voc_mixed = simulate_vocoder_quant_cliff(clip_v, sample_rate=16000, bits_inner=8, bits_tail=32, snake_alpha=5.0)
@@ -2360,8 +2369,8 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
     voc_int4_all = simulate_vocoder_quant_cliff(clip_v, sample_rate=16000, bits_inner=4, bits_tail=4, snake_alpha=5.0)
 
     ax = axes[2]
-    voc_q = ["FP32\n基线", "T-Mimi 混合\n(内8b+尾FP32)", "全层\nINT8", "全层\n4-bit QAT"]
-    pesq_v = [3.21, 3.16, 2.86, 2.32]
+    voc_q = ["FP32 基线\n(收敛)", "T-Mimi 混合\n(收敛)", "全层 INT8\n(50k 步)", "全层 4-bit\n(50k 步)"]
+    pesq_v = [3.21, 3.16, 2.74, 2.32]
     sisdr_v = [44.2, round(float(voc_mixed["si_sdr_db"]), 2), round(float(voc_int8_all["si_sdr_db"]), 2), round(float(voc_int4_all["si_sdr_db"]), 2)]
     xv = np.arange(len(voc_q))
     gold_col = "#9A6B16"
@@ -2380,7 +2389,7 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
         xv, sisdr_v, color=gold_col, marker="D", markersize=7.0, linewidth=2.3, linestyle="--",
         markeredgecolor="#FFFFFF", markeredgewidth=0.9,
         path_effects=[patheffects.Stroke(linewidth=4.0, foreground="#FFFFFF"), patheffects.Normal()],
-        label="E12-10 玩具声码器 SI-SDR (菱形，右轴)",
+        label="E13-10 玩具声码器 SI-SDR (菱形，右轴)",
         zorder=6,
     )
     for xi_g, sv in zip(xv, sisdr_v):
@@ -2402,8 +2411,8 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(-0.55, 3.55)
     ax.set_ylim(1.80, 5.20)
     ax_r.set_ylim(0, 86)
-    ax.set_ylabel("LibriSpeech PESQ-WB（左轴）")
-    ax_r.set_ylabel("虚线/菱形: E12-10 玩具声码器 SI-SDR (dB)")
+    ax.set_ylabel("T-Mimi 24 kHz PESQ-WB（左轴）")
+    ax_r.set_ylabel("虚线/菱形: E13-10 玩具声码器 SI-SDR (dB)")
     style_dual_axis(ax, ax_r, PALETTE["blue"], gold_col)
     ax.set_title("(c) 声码器 T-Mimi：末两层 FP32 避开 2.32 悬崖", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
@@ -2512,7 +2521,7 @@ def make_fig64_ch12_edge_llamacpp_ram_latency() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 13: Evaluation, Benchmarks & Selection (fig65 .. fig68)
+# Chapter 14: Evaluation, Benchmarks & Selection (fig65 .. fig68)
 # ===========================================================================
 
 def make_fig65_ch13_wer_normalizer_bias() -> tuple[Path, dict[str, Any]]:
@@ -2520,7 +2529,7 @@ def make_fig65_ch13_wer_normalizer_bias() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "单边文本归一化错配可制造 +69 pp 幽灵 WER，中英混读必须用 MER 替代 CER")
 
-    # (a) Whisper text normalizer traps on 5-sentence reference (E13-02 exact outputs)
+    # (a) Whisper text normalizer traps on 5-sentence reference (E14-02 exact outputs)
     ax = axes[0]
     pipes = ["原始逐词\n(未归一化)", "基础去标点\n+ 小写", "双边 Whisper\n规则归一化", "单边错配\n(仅假设归一)"]
     wers = [62.50, 44.12, 3.03, 71.88]
@@ -2539,11 +2548,11 @@ def make_fig65_ch13_wer_normalizer_bias() -> tuple[Path, dict[str, Any]]:
     ax.set_xticklabels(pipes, fontsize=8.3)
     ax.set_ylim(0, 100)
     ax.set_ylabel("语料库级微平均 WER（%）")
-    ax.set_title("(a) 货币/年份/缩写/英美拼写归一化陷阱实测（E13-02）", fontsize=10.1, pad=8)
+    ax.set_title("(a) 货币/年份/缩写/英美拼写归一化陷阱实测（E14-02）", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (b) ZH-EN Code-Switching MER vs CER vs unsafe EN regex (E13-03 exact outputs)
+    # (b) ZH-EN Code-Switching MER vs CER vs unsafe EN regex (E14-03 exact outputs)
     ax = axes[1]
     metrics = ["不安全英文空格\n正则 WER", "含全角标点\n纯字符 CER", "标准中英混读\nMER（推荐）"]
     err_equiv = [40.00, 9.09, 0.00]
@@ -2590,7 +2599,7 @@ def make_fig66_ch13_proxy_vs_human_mos() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.40, top=0.81)
     add_takeaway_suptitle(fig, "音频评测三大红线：跨面板 MOS 漂移、UTMOS 天花板压缩与 SIM-r 信道染色反转")
 
-    # (a) Red-Line 1: Exact E13-05 Cross-Panel Absolute MOS Drift (+0.83) vs Same-Panel Paired CMOS
+    # (a) Red-Line 1: Exact E14-05 Cross-Panel Absolute MOS Drift (+0.83) vs Same-Panel Paired CMOS
     ax = axes[0]
     cats = ["弱锚点面板\n绝对 MOS", "强锚点面板\n绝对 MOS", "同面板配对\nCMOS (对基线)"]
     vals = [3.818, 2.989, 1.345]
@@ -2663,7 +2672,7 @@ def make_fig66_ch13_proxy_vs_human_mos() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
-    # (c) Red-Line 3: SIM-o vs SIM-r Rank Reversal (E13-06 exact numbers)
+    # (c) Red-Line 3: SIM-o vs SIM-r Rank Reversal (E14-06 exact numbers)
     ax = axes[2]
     codecs = ["编解码器 A\n(真实音色高保真)", "编解码器 B\n(强信道染色失真)"]
     sim_o = [0.7867, 0.6019]
@@ -3015,13 +3024,13 @@ def make_fig68_ch13_license_4layer_risk() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 14: Spatial Array & Enhancement Bridge (fig69 .. fig71)
+# Chapter 15: Spatial Array & Enhancement Bridge (fig69 .. fig71)
 # ===========================================================================
 
 def make_fig69_ch14_se_asr_opd_oa() -> tuple[Path, dict[str, Any]]:
-    # Exact Iwamoto OPD & Observation Adding directly from Ch 14 core (E14-03 / E14-04)
-    from codes.chapters.ch14.chapter14_experiments import _make_opd_benchmark_signals
-    from codes.chapters.ch14.core.spatial_foa_bridge import (
+    # Exact Iwamoto OPD & Observation Adding directly from Ch 15 core (E15-03 / E15-04)
+    from codes.chapters.ch15.chapter15_experiments import _make_opd_benchmark_signals
+    from codes.chapters.ch15.core.spatial_foa_bridge import (
         ab_sdr_db,
         evaluate_oa_sweep,
         iwamoto_opd_decompose,
@@ -3173,7 +3182,7 @@ def make_fig70_ch14_foa_spatial_collapse() -> tuple[Path, dict[str, Any]]:
     ax_p.set_title("(a) FOA (W,Y,Z,X) 有功声强定位 vs. 单声道坍缩", fontsize=10.1, pad=14)
     ax_p.legend(loc="lower center", bbox_to_anchor=(0.5, -0.30), ncol=2, fontsize=8.0, frameon=True)
 
-    # (b) Independent per-channel codec phase jitter sweep -> pseudo-diffuseness collapse (E14-08 exact theory)
+    # (b) Independent per-channel codec phase jitter sweep -> pseudo-diffuseness collapse (E15-08 exact theory)
     jit_deg = np.linspace(0.0, 90.0, 37)
     jit_rad = np.deg2rad(jit_deg)
     sinc_val = np.sinc(jit_rad / np.pi)
@@ -3221,13 +3230,13 @@ def make_fig70_ch14_foa_spatial_collapse() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig71_ch14_hearing_aid_comb_wall() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch14.core.spatial_foa_bridge import comb_filter_metrics, comb_filter_response
+    from codes.chapters.ch15.core.spatial_foa_bridge import comb_filter_metrics, comb_filter_response
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "开放式耳道超 5 ms 触发梳状滤波，80 ms 编解码禁入主路")
 
-    # (a) Exact [300, 4000] Hz speech-band comb filter metrics directly from Ch 14 E14-12 core
+    # (a) Exact [300, 4000] Hz speech-band comb filter metrics directly from Ch 15 E15-12 core
     ax = axes[0]
     freqs = np.linspace(0.0, 4000.0, 2000)
     g = 0.85
@@ -3285,7 +3294,7 @@ def make_fig71_ch14_hearing_aid_comb_wall() -> tuple[Path, dict[str, Any]]:
             fontsize=8.3, fontweight="bold", color=PALETTE["rust"],
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.plot(tau_ms, notches, color=PALETTE["blue"], linewidth=2.4,
-            label="语带 $[0.3, 4.0]$ kHz 精确凹口数（E14-12）")
+            label="语带 $[0.3, 4.0]$ kHz 精确凹口数（E15-12）")
 
     markers = [
         (1.5, n15, PALETTE["teal"], f"助听器 DSP\n(1.5 ms / {n15} 凹口)", (-12, 26)),
@@ -3324,12 +3333,12 @@ def make_fig71_ch14_hearing_aid_comb_wall() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 15: Continuous Latent & Discrete Diffusion Audio LMs (fig72 .. fig74)
+# Chapter 16: Continuous Latent & Discrete Diffusion Audio LMs (fig72 .. fig74)
 # ===========================================================================
 
 def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
-    # Exact Ch 15 E15-03 sigma-VAE rollout from core module
-    from codes.chapters.ch15.core.discrete_diffusion_toy import continuous_ar_exposure_bias_rollout
+    # Exact Ch 16 E16-03 sigma-VAE rollout from core module
+    from codes.chapters.ch16.core.discrete_diffusion_toy import continuous_ar_exposure_bias_rollout
 
     t_roll, d_roll = 120, 8
     t_vec = np.linspace(0.0, 4.0 * math.pi, t_roll)[:, None]
@@ -3378,7 +3387,7 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
     add_better_corner(ax, "down", "↓ 漂移越低越稳", xy=(0.97, 0.46))
     ax.set_xlim(0, 122)
     ax.set_ylim(0.014, 48.0)
-    ax.set_xlabel("连续潜空间开环自回归步数（$t = 1 \\ldots 120$，对应 E15-03）")
+    ax.set_xlabel("连续潜空间开环自回归步数（$t = 1 \\ldots 120$，对应 E16-03）")
     ax.set_ylabel("潜向量预测误差 RMS（对数刻度）")
     ax.set_title("(a) 连续潜空间 AR 暴露偏差漂移 vs. $\\sigma$-VAE 稳定管道", fontsize=10.0, pad=8)
     ax.grid(True, which="both", alpha=0.45)
@@ -3431,13 +3440,13 @@ def make_fig72_ch15_sigma_vae_posterior() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch15.core.discrete_diffusion_toy import absorbing_mask_schedule
+    from codes.chapters.ch16.core.discrete_diffusion_toy import absorbing_mask_schedule
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.35, top=0.82)
     add_takeaway_suptitle(fig, "置信度优先解蔽 4 步即达 99.1% 恢复率，余弦调度在低噪声收尾区分配更细精修")
 
-    # (a) Parallel unmasking steps S = 1..16 (E15-09 exact numbers)
+    # (a) Parallel unmasking steps S = 1..16 (E16-09 exact numbers)
     ax = axes[0]
     steps = np.array([1, 2, 4, 8, 16], dtype=float)
     acc_conf = np.array([47.79, 72.40, 99.09, 99.61, 100.00])
@@ -3472,11 +3481,11 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([50, 60, 70, 80, 90, 100])
     ax.set_xlabel("吸收掩码离散扩散并行解蔽步数 $S$（对数刻度）")
     ax.set_ylabel("64 帧局部耦合序列恢复准确率（%）")
-    ax.set_title("(a) 吸收掩码并行解蔽策略与步数相变曲线（E15-09）", fontsize=10.1, pad=8)
+    ax.set_title("(a) 吸收掩码并行解蔽策略与步数相变曲线（E16-09）", fontsize=10.1, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
-    # (b) Exact Ch 15 §15.3.1 & E15-08 schedule: linear (1-tau) vs cosine cos(pi*tau/2)
+    # (b) Exact Ch 16 §16.3.1 & E16-08 schedule: linear (1-tau) vs cosine cos(pi*tau/2)
     ax = axes[1]
     tau = np.linspace(0.03, 0.98, 250)
     sch_lin = absorbing_mask_schedule(tau, schedule="linear")
@@ -3526,13 +3535,13 @@ def make_fig73_ch15_masked_diffusion_steps() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig74_ch15_vrpo_block_diffusion() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch15.core.discrete_diffusion_toy import block_diffusion_streaming_metrics
+    from codes.chapters.ch16.core.discrete_diffusion_toy import block_diffusion_streaming_metrics
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.35, top=0.82)
     add_takeaway_suptitle(fig, "VRPO 对偶采样将偏好估计方差压低 5.9 倍，块扩散令长音频首包稳定破 200 ms")
 
-    # (a) DIFFA-2 VRPO variance & Jensen bias reduction at fixed N_mc=8 (E15-13 exact numbers)
+    # (a) DIFFA-2 VRPO variance & Jensen bias reduction at fixed N_mc=8 (E16-13 exact numbers)
     ax = axes[0]
     methods = ["朴素预算分配\n(1 时间步 × 8 掩码)", "VRPO 最优分配\n(8 时间步 × 1 掩码)", "VRPO 对偶配对\n($8\\times 1,\\ \\rho=-0.477$)"]
     elbo_var = [3.4186, 0.9498, 0.5753]
@@ -3567,7 +3576,7 @@ def make_fig74_ch15_vrpo_block_diffusion() -> tuple[Path, dict[str, Any]]:
     h2, l2 = ax_r.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.0, frameon=True)
 
-    # (b) Exact E15-11 Block Diffusion streaming TTFA vs Full-Sequence Diffusion & Pure AR (26.45x @ 128 frames)
+    # (b) Exact E16-11 Block Diffusion streaming TTFA vs Full-Sequence Diffusion & Pure AR (26.45x @ 128 frames)
     ax = axes[1]
     utts_s = np.array([2.0, 5.0, 10.24, 20.0, 30.0])
     ttfa_full = []
@@ -3600,7 +3609,7 @@ def make_fig74_ch15_vrpo_block_diffusion() -> tuple[Path, dict[str, Any]]:
     ax.set_yscale("log")
     ax.set_xlim(1.0, 31.5)
     ax.set_ylim(2.2, 9500)
-    ax.set_xlabel("目标生成音频总时长（秒 @ 12.5 Hz，对应 E15-11）")
+    ax.set_xlabel("目标生成音频总时长（秒 @ 12.5 Hz，对应 E16-11）")
     ax.set_ylabel("模型首包计算延迟 TTFA（ms，对数刻度）")
     ax.set_title("(b) 块扩散相对全序列离散扩散的 26.5×+ 流式 TTFA 压缩", fontsize=10.1, pad=8)
     ax.grid(True, which="both", alpha=0.45)
@@ -3619,12 +3628,12 @@ def make_fig74_ch15_vrpo_block_diffusion() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 16: Safety, Jailbreaks, Deepfake Localization & Watermarking (fig75 .. fig77)
+# Chapter 17: Safety, Jailbreaks, Deepfake Localization & Watermarking (fig75 .. fig77)
 # ===========================================================================
 
 def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
-    # Sync directly with Ch 16 core (E16-01, E16-02, E16-03)
-    from codes.chapters.ch16.core.watermark_forgery_toy import (
+    # Sync directly with Ch 17 core (E17-01, E17-02, E17-03)
+    from codes.chapters.ch17.core.watermark_forgery_toy import (
         dual_layer_guardrail_eval,
         evaluate_snr_asr_tradeoff,
         simulate_voice_jailbreak_and_injection,
@@ -3650,7 +3659,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "叙事扮演令语音越狱率暴增 23.6 倍，声学分离与随机平滑防线可将其压回安全区")
 
-    # (a) Audio Jailbreak ASR & Guardrail Defense directly from E16-01 & E16-03
+    # (a) Audio Jailbreak ASR & Guardrail Defense directly from E17-01 & E17-03
     ax = axes[0]
     cats = [
         "文本直译\n语音攻击",
@@ -3689,7 +3698,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax.set_title("(a) 音频越狱与环境注入 vs. 分离与双层护栏（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
-    # (b) Exact E16-02 AdvWave / PGD acoustic perturbation SNR vs ASR trade-off
+    # (b) Exact E17-02 AdvWave / PGD acoustic perturbation SNR vs ASR trade-off
     rng02 = np.random.default_rng(1602)
     n_samples_b, feat_dim = 32, 24
     w_safety = np.zeros((2, feat_dim), dtype=np.float64)
@@ -3721,7 +3730,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax.plot(eps_arr, asr_masked, marker="s", linewidth=2.2, linestyle="--", color="#8A5D10",
             label="高频心理声学掩蔽 PGD（人耳难察觉）")
     ax.plot(eps_arr, asr_defended, marker="D", linewidth=2.5, color=PALETTE["teal"],
-            label="随机平滑 + 高频阻尼防线（E16-02）")
+            label="随机平滑 + 高频阻尼防线（E17-02）")
 
     for idx_s, (dx_s, dy_s) in [(2, (-26, 12)), (3, (22, -16)), (4, (-40, -24))]:
         ax.annotate(f"SNR ≈ {snr_masked[idx_s]:.1f} dB",
@@ -3731,7 +3740,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(-0.01, 0.262)
     ax.set_ylim(-5, 130)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel("对抗扰动幅度上限 $\\varepsilon_\\infty$（归一化声学特征空间，对应 E16-02）")
+    ax.set_xlabel("对抗扰动幅度上限 $\\varepsilon_\\infty$（归一化声学特征空间，对应 E17-02）")
     ax.set_ylabel("越狱绕过成功率 ASR（%）")
     ax.set_title("(b) 梯度声学扰动强度、隐蔽性 SNR 与平滑防御（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
@@ -3751,8 +3760,8 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
-    # Sync directly with Ch 16 core (E16-06 + Wave 6A E16-11 held-out Platt ECE)
-    from codes.chapters.ch16.core.watermark_forgery_toy import (
+    # Sync directly with Ch 17 core (E17-06 + Wave 6A E17-11 held-out Platt ECE)
+    from codes.chapters.ch17.core.watermark_forgery_toy import (
         hysteresis_fsm_localize,
         simulate_partial_spoof_cross_domain_collapse,
     )
@@ -3773,7 +3782,7 @@ def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "低帧级 EER 会掩盖局部篡改定位的跨域崩溃，双门限迟滞 FSM 可消除碎裂抖动")
 
-    # (a) Whole-utterance EER vs PartialSpoof TFL Frame-IoU & Segment-F1 (exact E16-06)
+    # (a) Whole-utterance EER vs PartialSpoof TFL Frame-IoU & Segment-F1 (exact E17-06)
     ax = axes[0]
     regimes = ["域内捷径检测器\n(In-Domain)", "跨域捷径检测器\n(OOD 固定阈值)", "跨域 SAL + Platt\n+ 迟滞 FSM（修复）"]
     eer_pct = [id_eer, ood_eer, ood_eer]
@@ -3790,7 +3799,7 @@ def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
             v = bar.get_height()
             ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.1f}", ha="center", fontsize=8.0, fontweight="bold", color=col)
 
-    ax.annotate(f"跨域陷阱 (E16-06)：\nEER 看似仅 {ood_eer:.2f}%，但 Seg-F1 崩至 {ood_fix_f1:.1f}%!\nPlatt 校准 ECE: {ece_before:.4f}→{ece_after:.4f}",
+    ax.annotate(f"跨域陷阱 (E17-06)：\nEER 看似仅 {ood_eer:.2f}%，但 Seg-F1 崩至 {ood_fix_f1:.1f}%!\nPlatt 校准 ECE: {ece_before:.4f}→{ece_after:.4f}",
                 xy=(1.0, 14.0), xytext=(0.45, 56.0), fontsize=8.0, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
@@ -3857,8 +3866,8 @@ def make_fig76_ch16_partial_spoof_tfl_iou() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
-    # Sync directly with Ch 16 core (E16-10 Redwing & Wave 6A E16-11 exact Shannon-Hartley capacity)
-    from codes.chapters.ch16.core.watermark_forgery_toy import (
+    # Sync directly with Ch 17 core (E17-10 Redwing & Wave 6A E17-11 exact Shannon-Hartley capacity)
+    from codes.chapters.ch17.core.watermark_forgery_toy import (
         redwing_graph_laplacian_watermark,
         watermark_capacity_and_pvalue,
     )
@@ -3873,7 +3882,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "传统波形水印经神经编解码重编即近随机失效，潜空间与 Redwing 谱水印可扛多轮重编码")
 
-    # (a) AudioMarkBench BER survival + Wave 6A E16-11 Shannon-Hartley capacity contrast
+    # (a) AudioMarkBench BER survival + Wave 6A E17-11 Shannon-Hartley capacity contrast
     ax = axes[0]
     channels = ["无攻击\n(Clean)", "传统 DSP\n(15 dB+低通)", "神经 Codec 重编\n(EnCodec/Mimi)", "神经 Codec 重编\n+ 20 dB AWGN"]
     ber_wave = [0.0, 2.5, 44.8, 48.6]
@@ -3893,7 +3902,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
             ax.text(bar.get_x() + bar.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", fontsize=8.1, fontweight="bold", color=PALETTE["rust"])
     for bar, v in zip(b2, ber_latent):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", fontsize=8.1, fontweight="bold", color=PALETTE["teal"])
-    ax.annotate(f"重编信道容量 (E16-11)：\n波形 {wave_cap_bps:.2f} bps vs.\n潜空间 {lat_cap_bps:,.2f} bps ({cap_ratio:.1f}×)!",
+    ax.annotate(f"重编信道容量 (E17-11)：\n波形 {wave_cap_bps:.2f} bps vs.\n潜空间 {lat_cap_bps:,.2f} bps ({cap_ratio:.1f}×)!",
                 xy=(2 - w / 2, 44.8), xytext=(0.08, 28.0), fontsize=8.1, color=PALETTE["rust"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["rust"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
@@ -3907,7 +3916,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
-    # (b) Exact E16-10 Redwing Graph-Laplacian Token Watermark vs Naive Hash across k=0..4 retokenization steps
+    # (b) Exact E17-10 Redwing Graph-Laplacian Token Watermark vs Naive Hash across k=0..4 retokenization steps
     ax = axes[1]
     retok_steps = np.array([0, 1, 2, 3, 4])
     z_redwing = []
@@ -3937,7 +3946,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
         y_zh = zh + 0.48 if k in (0, 1) else (zh + 0.48 if zh < 1.2 else zh - 0.85)
         ax.text(k + (0.16 if k == 1 else 0.0), y_zh, f"{zh:.2f}", ha="center", fontsize=8.0, fontweight="bold", color=PALETTE["rust"])
 
-    ax.annotate(f"2 轮重编码 (E16-10)：\nRedwing $z={z_redwing_arr[2]:.2f}$ (远超 3.0)\n哈希跌至 $z={z_hash_arr[2]:.2f} < 1.0$!",
+    ax.annotate(f"2 轮重编码 (E17-10)：\nRedwing $z={z_redwing_arr[2]:.2f}$ (远超 3.0)\n哈希跌至 $z={z_hash_arr[2]:.2f} < 1.0$!",
                 xy=(2, z_redwing_arr[2]), xytext=(1.95, 4.2), fontsize=8.1, color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9},
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.7})
@@ -3968,7 +3977,7 @@ def make_fig77_ch16_watermark_codec_survival() -> tuple[Path, dict[str, Any]]:
 
 
 # ===========================================================================
-# Chapter 17: Embodied AV Avatars & Audio-VLA Robotics (fig78 .. fig79)
+# Chapter 18: Embodied AV Avatars & Audio-VLA Robotics (fig78 .. fig79)
 # ===========================================================================
 
 def make_fig78_ch17_lipsync_itu_bt1359() -> tuple[Path, dict[str, Any]]:
@@ -4019,7 +4028,7 @@ def make_fig78_ch17_lipsync_itu_bt1359() -> tuple[Path, dict[str, Any]]:
     ax.grid(True, axis="x", alpha=0.55)
     ax.legend(loc="center right", fontsize=8.0, frameon=True)
 
-    # (b) SyncNet LSE-D / LSE-C cross-offset distance curve (exact E17-02 lag at -120 ms!)
+    # (b) SyncNet LSE-D / LSE-C cross-offset distance curve (exact E18-02 lag at -120 ms!)
     ax = axes[1]
     delta_ms = np.linspace(-200, 200, 241)
     d_sync = 1.38 - 1.16 * np.exp(-((delta_ms - 0.0) / 36.0) ** 2)
@@ -4069,8 +4078,8 @@ def make_fig78_ch17_lipsync_itu_bt1359() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]:
-    # Sync directly with Ch 17 core (E17-09 contact-acoustic detector & E17-10/11 VoiceGuard kinematics)
-    from codes.chapters.ch17.core.multiclock_avatar_vla import (
+    # Sync directly with Ch 18 core (E18-09 contact-acoustic detector & E18-10/11 VoiceGuard kinematics)
+    from codes.chapters.ch18.core.multiclock_avatar_vla import (
         contact_acoustic_transient_detector,
         voiceguard_brake_distance_budget,
     )
@@ -4079,7 +4088,7 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "高通滤波让 >2 kHz 接触微瞬态跃出伺服噪声，65 ms 本地 VoiceGuard 守住 15 cm 安全制动")
 
-    # (a) Exact E17-09 contact-acoustic >2 kHz high-pass transient z-score over servo hum
+    # (a) Exact E18-09 contact-acoustic >2 kHz high-pass transient z-score over servo hum
     sr09 = 16000
     n09 = int(2.56 * sr09)
     t09 = np.arange(n09, dtype=np.float64) / sr09
@@ -4141,13 +4150,13 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
             bbox={"boxstyle": "round,pad=0.18", "facecolor": "#FFFFFF", "edgecolor": "#888888", "lw": 0.65})
     ax.set_xlim(0, 2560)
     ax.set_ylim(-4.0, 54.0)
-    ax.set_xlabel("机器人操作时间轴（ms，对应 E17-09）")
+    ax.set_xlabel("机器人操作时间轴（ms，对应 E18-09）")
     ax.set_ylabel("滑窗能量标准化偏离 $z$-score")
     ax.set_title("(a) 具身 Audio-VLA $>2$ kHz 接触声微瞬态检测与多时钟层级", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", bbox_to_anchor=(0.01, 0.87), fontsize=8.0, frameon=True)
 
-    # (b) Exact E17-10 & E17-11 VoiceGuard braking distance envelope (a_max = 2.5 m/s^2, clearance = 15 cm)
+    # (b) Exact E18-10 & E18-11 VoiceGuard braking distance envelope (a_max = 2.5 m/s^2, clearance = 15 cm)
     ax = axes[1]
     v0 = np.linspace(0.05, 0.80, 150)
     a_max = 2.5
@@ -4194,7 +4203,7 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
     add_better_corner(ax, "down", "↓ 制动距离越短越安全", xy=(0.97, 0.56))
     ax.set_xlim(0.05, 0.82)
     ax.set_ylim(0, 96)
-    ax.set_xlabel("机械臂末端初始线速度 $v_0$（m/s，$a_{\\max}=2.5\\ \\mathrm{m/s}^2$，E17-10）")
+    ax.set_xlabel("机械臂末端初始线速度 $v_0$（m/s，$a_{\\max}=2.5\\ \\mathrm{m/s}^2$，E18-10）")
     ax.set_ylabel("急停总滑行制动距离 $d_{\\mathrm{stop}}$（cm）")
     ax.set_title("(b) VoiceGuard 急停制动距离运动学包络与 15 cm 安全线", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
@@ -4215,12 +4224,12 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
 
 
 # ===========================================================================
-# Chapter 18: Multilingual Tonal, Clinical & Bio/Industrial Audio (fig80 .. fig82)
+# Chapter 19: Multilingual Tonal, Clinical & Bio/Industrial Audio (fig80 .. fig82)
 # ===========================================================================
 
 def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
-    # Split #5 (Part A): Clean 1x2 Tonal F0 Collapse & Recovery (E18-01 + E18-02); preserves all _oracle_fig80 keys!
-    from codes.chapters.ch18.core.tonal_clinical_bio_toy import (
+    # Split #5 (Part A): Clean 1x2 Tonal F0 Collapse & Recovery (E19-01 + E19-02); preserves all _oracle_fig80 keys!
+    from codes.chapters.ch19.core.tonal_clinical_bio_toy import (
         code_switching_fertility_and_lid_drift,
         mandarin_four_tone_f0_contours,
         simulate_tonal_quantization_collapse,
@@ -4244,7 +4253,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.35, top=0.82)
     add_takeaway_suptitle(fig, "低码率纯语义量化会抹平普通话四声基频，ToneUnit 与残差 VQ 可将准确率拉回 98%+")
 
-    # (a) Mandarin 4-tone /ma/ f0 contours from E18-01 vs low-bitrate semantic-only collapse
+    # (a) Mandarin 4-tone /ma/ f0 contours from E19-01 vs low-bitrate semantic-only collapse
     ax = axes[0]
     u = np.linspace(0.0, 1.0, 60)
     tone_keys = [
@@ -4269,12 +4278,12 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(95, 305)
     ax.set_xlabel("音节归一化时间进度")
-    ax.set_ylabel("基频 $f_0$ 轮廓（Hz，E18-01）")
+    ax.set_ylabel("基频 $f_0$ 轮廓（Hz，E19-01）")
     ax.set_title("(a) 普通话四声 /ma/ 基频轮廓与纯语义量化坍塌", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower left", ncol=2, fontsize=8.0, frameon=True)
 
-    # (b) Exact E18-02 Tone classification accuracy & Pitch RMSE (cents) — strictly aligned on same integer x!
+    # (b) Exact E19-02 Tone classification accuracy & Pitch RMSE (cents) — strictly aligned on same integer x!
     ax = axes[1]
     toks = ["纯语义\n单码本", "ToneUnit\nFSQ (5×5×5)", "残差基频 VQ\n(16 码字)"]
     sem_acc = round(float(tonal_res["semantic_tone_acc"]) * 100.0, 2)
@@ -4323,7 +4332,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("四声辨别准确率（%，左轴 ↑）")
     ax_r.set_ylabel("基频误差 RMSE（cents，右轴 ↓）")
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["blue"])
-    ax.set_title("(b) E18-02 声调恢复：纯语义 vs. ToneUnit / 残差 VQ", fontsize=10.1, pad=8)
+    ax.set_title("(b) E19-02 声调恢复：纯语义 vs. ToneUnit / 残差 VQ", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h_acc = Patch(facecolor=PALETTE["teal"], edgecolor="#222222", lw=0.6, label="声调恢复达标方案（左轴 ↑）")
     h_fail = Patch(facecolor=PALETTE["rust"], edgecolor="#222222", lw=0.6, label="红柱 = 低于及格线的坍塌基线")
@@ -4348,7 +4357,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
 
 def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
     # Split #5 (Part B): Dedicated 1x2 Code-Switching BPE Ratio & LAL Margin Flip (ZERO twinx!)
-    from codes.chapters.ch18.core.tonal_clinical_bio_toy import code_switching_fertility_and_lid_drift
+    from codes.chapters.ch19.core.tonal_clinical_bio_toy import code_switching_fertility_and_lid_drift
 
     cs_res = code_switching_fertility_and_lid_drift()
     ratios = cs_res["audio_to_text_token_ratio_12p5hz"]
@@ -4386,7 +4395,7 @@ def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(-0.55, 2.55)
     ax.set_ylim(0, 4.35)
     ax.set_ylabel("12.5 Hz 音/文 token 长度比（静态 BPE）")
-    ax.set_title("(a) 三语种 12.5 Hz 音频与 BPE 文本 token 长度比（E18-03）", fontsize=10.1, pad=8)
+    ax.set_title("(a) 三语种 12.5 Hz 音频与 BPE 文本 token 长度比（E19-03）", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     # (b) No-LAL (-1.20) vs +LAL (+1.59) log-margin flip bars with centered 0 line, green safe / red mis-ID zones!
@@ -4417,7 +4426,7 @@ def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
                 zorder=8)
     add_better_corner(ax, "up-left", "↑ 边际越正判别越稳", xy=(0.03, 0.96))
     ax.set_xticks(xm)
-    ax.set_xticklabels(["无 LAL 声学先验\n(单语同音漂移)", "+LAL 声学语种对齐\n(E18-03 纠偏)"], fontsize=8.5)
+    ax.set_xticklabels(["无 LAL 声学先验\n(单语同音漂移)", "+LAL 声学语种对齐\n(E19-03 纠偏)"], fontsize=8.5)
     ax.set_xlim(-0.55, 1.55)
     ax.set_ylim(-2.15, 2.65)
     ax.set_ylabel("中英混读声学 LID 对数边际（正=正确）")
@@ -4443,7 +4452,7 @@ def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str, Any]]:
-    from codes.chapters.ch18.core.tonal_clinical_bio_toy import (
+    from codes.chapters.ch19.core.tonal_clinical_bio_toy import (
         analytical_vad_cutoff_prob,
         clinical_confounding_shortcut_sim,
         roc_auc_exact,
@@ -4454,7 +4463,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
     fig.subplots_adjust(wspace=0.34, top=0.82)
     add_takeaway_suptitle(fig, "默认 600 ms VAD 会提前打断近八成口吃停顿，临床音频模型更须正交去除设备混杂")
 
-    # (a) Exact E18-04 Stuttering silent-block duration & adaptive rescue
+    # (a) Exact E19-04 Stuttering silent-block duration & adaptive rescue
     ax = axes[0]
     rng4 = np.random.default_rng(1804)
     n_stut = 200
@@ -4497,7 +4506,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
     ax.set_xlim(150, 2500)
     ax_r.set_ylim(-2, 122)
     ax_r.set_yticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel("口吃静默阻塞时长 / VAD 判停阈值（ms，E18-04）")
+    ax.set_xlabel("口吃静默阻塞时长 / VAD 判停阈值（ms，E19-04）")
     ax.set_ylabel("阻塞时长概率密度（左轴）")
     ax_r.set_ylabel("句中提前打断率（%，右轴 ↓）")
     style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["rust"])
@@ -4507,7 +4516,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
     h2, l2 = ax_r.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.0, frameon=True)
 
-    # (b) Exact E18-06 Coppock 2024 clinical biomarker device confounding AUC collapse (ALL 4 bars from core!)
+    # (b) Exact E19-06 Coppock 2024 clinical biomarker device confounding AUC collapse (ALL 4 bars from core!)
     conf_res = clinical_confounding_shortcut_sim(
         n_train=400, n_test=400, bio_effect=0.55, confound_prob=0.90, device_shift=3.2, seed=1806
     )
@@ -4581,7 +4590,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
     ax.set_ylim(0.0, 1.42)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("ROC-AUC（0.5 = 随机）")
-    ax.set_title("(b) Coppock 2024 临床音频标志物设备混杂崩溃（E18-06）", fontsize=10.0, pad=8)
+    ax.set_title("(b) Coppock 2024 临床音频标志物设备混杂崩溃（E19-06）", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -4601,7 +4610,7 @@ def make_fig81_ch18_stutter_vad_and_clinical_confound() -> tuple[Path, dict[str,
 
 def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
     # Split #6 (Part A): Clean 1x2 Neuro-BCI ECoG Streaming + Bioacoustics 8 kHz Aliasing; preserves all _oracle_fig82 keys!
-    from codes.chapters.ch18.core.tonal_clinical_bio_toy import (
+    from codes.chapters.ch19.core.tonal_clinical_bio_toy import (
         dcase_domain_shift_anomaly_eval,
         ecog_streaming_latency_budget,
         mel_local_bandwidth_hz,
@@ -4625,7 +4634,7 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "80 ms 步进流式 ECoG 将脑机首音压至 210 ms，而 8 kHz 电话采样会把高频鸟鸣折叠混叠")
 
-    # (a) Exact E18-08 Neuro-speech BCI: 80 ms chunk step -> 210 ms streaming E2E vs 3630 ms utterance batch
+    # (a) Exact E19-08 Neuro-speech BCI: 80 ms chunk step -> 210 ms streaming E2E vs 3630 ms utterance batch
     ax = axes[0]
     bci_modes = ["离线整句\n批处理 (3.5 s)", "滑窗 500 ms\n准流式", "Littlejohn 2025\n(80 ms 步进流式)"]
     lat_ms = [round(float(ecog["utterance_batch_ms"]), 1), 630.0, round(float(ecog["streaming_onset_ms"]), 1)]
@@ -4643,12 +4652,12 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
     ax.set_xticks(x)
     ax.set_xticklabels(bci_modes, fontsize=8.4)
     ax.set_ylim(0, 4450)
-    ax.set_ylabel("脑机端到端首音延迟（ms，E18-08）")
+    ax.set_ylabel("脑机端到端首音延迟（ms，E19-08）")
     ax.set_title("(a) 80 ms 步进流式 ECoG 神经语音解码延迟对比", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
-    # (b) Exact E18-11 Bioacoustics: 8 kHz Nyquist aliasing (6.2 kHz -> 1.8 kHz) & Mel coarsening (6.7x)
+    # (b) Exact E19-11 Bioacoustics: 8 kHz Nyquist aliasing (6.2 kHz -> 1.8 kHz) & Mel coarsening (6.7x)
     ax = axes[1]
     t_b = np.linspace(0, 0.5, 250)
     f_bird_true = 4.2 + 2.0 * np.sin(np.pi * t_b / 0.5)
@@ -4668,7 +4677,7 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
                 bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FDF5F3", "edgecolor": PALETTE["rust"], "lw": 0.7})
     ax.set_xlim(0, 0.5)
     ax.set_ylim(0.5, 9.8)
-    ax.set_xlabel("鸣叫时间（秒，E18-11）")
+    ax.set_xlabel("鸣叫时间（秒，E19-11）")
     ax.set_ylabel("瞬时主频率（kHz）")
     ax.set_title("(b) 高频鸟鸣 8 kHz 奈奎斯特混叠折叠与梅尔展宽", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
@@ -4693,7 +4702,7 @@ def make_fig82_ch18_neuro_bio_domain_shift() -> tuple[Path, dict[str, Any]]:
 
 def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
     # Split #6 (Part B): Dedicated 1x2 DCASE 2025/2026 Industrial Bearing Domain Shift & Dual-Mic Noise Robustness
-    from codes.chapters.ch18.core.tonal_clinical_bio_toy import dcase_domain_shift_anomaly_eval
+    from codes.chapters.ch19.core.tonal_clinical_bio_toy import dcase_domain_shift_anomaly_eval
 
     dc = dcase_domain_shift_anomaly_eval(seed=1814)
     src_pauc = round(float(dc["src_mahal_pauc01"]), 4)
@@ -4763,7 +4772,7 @@ def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.40, 1.24)
     ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("异常检测 $\\mathrm{pAUC}_{0.1}$ (越高越好)")
-    ax.set_title("(b) 强车间噪声下单麦崩溃 vs. 双麦空间抵消（机理仿真，E18-14）", fontsize=9.8, pad=8)
+    ax.set_title("(b) 强车间噪声下单麦崩溃 vs. 双麦空间抵消（机理仿真，E19-14）", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     return save_with_provenance(
@@ -4792,24 +4801,24 @@ def make_fig83_appa_numerical_traps_error() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.32, top=0.84, bottom=0.20)
     add_takeaway_suptitle(fig, "十五类数值与口径陷阱均可引发崩溃或百点误判，帧移 RTF 与偶维 FSQ 最为隐蔽")
 
-    # (a) All 15 Appendix A numerical/engineering traps (E19-01 .. E19-15) exact error magnitudes
+    # (a) All 15 Appendix A numerical/engineering traps (E20-01 .. E20-15) exact error magnitudes
     ax = axes[0]
     traps = [
-        ("E19-01 Softmax fp16 上溢", 100.0, "NaN 崩溃", PALETTE["rust"]),
-        ("E19-02 Log-Mel 静音 $+10^{-12}$", 82.5, "梯度 $10^{12}$", PALETTE["rust"]),
-        ("E19-03 HTK vs Slaney 梅尔", 69.0, "MAE 3.45 nats", PALETTE["rust"]),
-        ("E19-04 偶数 FSQ 漏预平移", 68.36, "68.4% 死码", PALETTE["rust"]),
-        ("E19-05 $(B,Q,T)$ 误用 reshape", 82.81, "82.8% 错配/-2.2 dB", PALETTE["rust"]),
-        ("E19-06 OT-CFM 速度符号反转", 92.0, "2× 弦长反冲 7.21", "#8A5D10"),
-        ("E19-07 CFG $w$ vs $w-1$ 错配", 52.0, "隐式放大至 $w=4$", "#8A5D10"),
-        ("E19-08 RTF 误除窗长非帧移", 95.0, "10 s 积压 2500 ms", "#8A5D10"),
-        ("E19-09 GiB/GB 与 kbps 混算", 78.0, "OOM -664 MiB / 8.2×", "#8A5D10"),
-        ("E19-10 SIM-r 冒充 SIM-o", 46.0, "虚高 +0.117", "#8A5D10"),
-        ("E19-11 CTC 折叠顺序颠倒", 75.0, "3/4 双字母吞噬", PALETTE["blue"]),
-        ("E19-12 对称卷积未来泄漏", 70.0, "7 步未来泄漏", PALETTE["blue"]),
-        ("E19-13 RoPE 基数混用 $10^4$", 84.0, "长距点积翻负", PALETTE["blue"]),
-        ("E19-14 GQA tile 替代 repeat", 50.0, "50% 查询头错配", PALETTE["blue"]),
-        ("E19-15 WER 归一化器失配", 100.0, "100 pp 幽灵波动", PALETTE["blue"]),
+        ("E20-01 Softmax fp16 上溢", 100.0, "NaN 崩溃", PALETTE["rust"]),
+        ("E20-02 Log-Mel 静音 $+10^{-12}$", 82.5, "梯度 $10^{12}$", PALETTE["rust"]),
+        ("E20-03 HTK vs Slaney 梅尔", 69.0, "MAE 3.45 nats", PALETTE["rust"]),
+        ("E20-04 偶数 FSQ 漏预平移", 68.36, "68.4% 死码", PALETTE["rust"]),
+        ("E20-05 $(B,Q,T)$ 误用 reshape", 82.81, "82.8% 错配/-2.2 dB", PALETTE["rust"]),
+        ("E20-06 OT-CFM 速度符号反转", 92.0, "2× 弦长反冲 7.21", "#8A5D10"),
+        ("E20-07 CFG $w$ vs $w-1$ 错配", 52.0, "隐式放大至 $w=4$", "#8A5D10"),
+        ("E20-08 RTF 误除窗长非帧移", 95.0, "10 s 积压 2500 ms", "#8A5D10"),
+        ("E20-09 GiB/GB 与 kbps 混算", 78.0, "OOM -664 MiB / 8.2×", "#8A5D10"),
+        ("E20-10 SIM-r 冒充 SIM-o", 46.0, "虚高 +0.117", "#8A5D10"),
+        ("E20-11 CTC 折叠顺序颠倒", 75.0, "3/4 双字母吞噬", PALETTE["blue"]),
+        ("E20-12 对称卷积未来泄漏", 70.0, "7 步未来泄漏", PALETTE["blue"]),
+        ("E20-13 RoPE 基数混用 $10^4$", 84.0, "长距点积翻负", PALETTE["blue"]),
+        ("E20-14 GQA tile 替代 repeat", 50.0, "50% 查询头错配", PALETTE["blue"]),
+        ("E20-15 WER 归一化器失配", 100.0, "100 pp 幽灵波动", PALETTE["blue"]),
     ]
     y = np.arange(len(traps))[::-1]
     vals = [t[1] for t in traps]
@@ -4821,17 +4830,17 @@ def make_fig83_appa_numerical_traps_error() -> tuple[Path, dict[str, Any]]:
     ax.set_yticklabels([t[0] for t in traps], fontsize=8.1)
     ax.set_xlim(0, 148)
     ax.set_xlabel("相对危害指数（真实量级见右注）")
-    ax.set_title("(a) 附录 A 十五类高频数值与口径陷阱失效量级全景（E19-01–E19-15）", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 A 十五类高频数值与口径陷阱失效量级全景（E20-01–E20-15）", fontsize=10.0, pad=8)
     ax.grid(True, axis="x", alpha=0.55)
     legend_handles = [
-        Patch(facecolor=PALETTE["rust"], edgecolor="#222222", label="第一组：前端/量化/张量内存 (E19-01–05)"),
-        Patch(facecolor="#8A5D10", edgecolor="#222222", label="第二组：流匹配/RTF/单位/SIM (E19-06–10)"),
+        Patch(facecolor=PALETTE["rust"], edgecolor="#222222", label="第一组：前端/量化/张量内存 (E20-01–05)"),
+        Patch(facecolor="#8A5D10", edgecolor="#222222", label="第二组：流匹配/RTF/单位/SIM (E20-06–10)"),
         Patch(facecolor=PALETTE["blue"], edgecolor="#222222", label="第三组：CTC/因果卷积/RoPE/GQA/WER (11–15)"),
     ]
     ax.legend(handles=legend_handles, loc="upper center", bbox_to_anchor=(0.5, -0.13),
               ncol=1, fontsize=8.0, frameon=True)
 
-    # (b) Concrete quantitative demo of E19-08 (Streaming RTF backlog explosion) + E19-04 (Even FSQ dead-code scaling)
+    # (b) Concrete quantitative demo of E20-08 (Streaming RTF backlog explosion) + E20-04 (Even FSQ dead-code scaling)
     ax = axes[1]
     t_call = np.linspace(0.0, 10.0, 100)
     backlog_ms = (100.0 - 80.0) / 0.08 * t_call
@@ -4857,7 +4866,7 @@ def make_fig83_appa_numerical_traps_error() -> tuple[Path, dict[str, Any]]:
     inset.set_yticks([0, 50, 100])
     inset.tick_params(axis="y", labelsize=8.0)
     inset.set_ylabel("死码%", fontsize=8.0)
-    inset.set_title("E19-04 偶数 FSQ 死码", fontsize=8.2, pad=3)
+    inset.set_title("E20-04 偶数 FSQ 死码", fontsize=8.2, pad=3)
     inset.text(4, dead_pct[3] + 7.5, "68.4%", ha="center", fontsize=8.0, fontweight="bold", color=PALETTE["rust"])
     inset.grid(True, axis="y", alpha=0.5)
 
@@ -4865,7 +4874,7 @@ def make_fig83_appa_numerical_traps_error() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(-140, 3400)
     ax.set_xlabel("流式连续通话时长（秒）")
     ax.set_ylabel("线上不可消化排队延迟积压（ms）")
-    ax.set_title("(b) 典型定量剖析：E19-08 帧移 RTF 积压与 E19-04 FSQ 死码", fontsize=10.0, pad=8)
+    ax.set_title("(b) 典型定量剖析：E20-08 帧移 RTF 积压与 E20-04 FSQ 死码", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     # Place legend cleanly ABOVE the y=15 ms teal line so the green dashed curve is never hidden!
     ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.11), fontsize=8.0, frameon=True)
@@ -4925,7 +4934,7 @@ def make_fig84_appb_fault_triage_latency_budget() -> tuple[Path, dict[str, Any]]
     cbar.set_label("归因置信度", fontsize=8.6)
     cbar.ax.tick_params(labelsize=8.2)
 
-    # (b) Exact Cascade vs Native Full-Duplex Variance Decomposition synced with appendix_b E20-10
+    # (b) Exact Cascade vs Native Full-Duplex Variance Decomposition synced with appendix_b E21-10
     from codes.chapters.appendix_b.core.cascade_triage import e20_10_v2v_tail_latency_attribution
 
     e20_10 = e20_10_v2v_tail_latency_attribution()
@@ -4988,7 +4997,7 @@ def make_fig84_appb_fault_triage_latency_budget() -> tuple[Path, dict[str, Any]]
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_ylabel("对端到端 V2V 总方差的贡献占比 $s_m^{\\mathrm{var}}$（%）")
-    ax.set_title("(b) 串联多阶段 V2V 尾延迟方差归因分解（附录 B E20-10）", fontsize=10.1, pad=8)
+    ax.set_title("(b) 串联多阶段 V2V 尾延迟方差归因分解（附录 B E21-10）", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 
@@ -5009,7 +5018,7 @@ def make_fig84_appb_fault_triage_latency_budget() -> tuple[Path, dict[str, Any]]
 
 
 def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §21.1 numerical simulation matching verify_gate3.py!
+    # Exact Gate 3 §22.1 numerical simulation matching verify_gate3.py!
     rng = np.random.default_rng(2026)
     n_seq, seq_len = 500, 64
     mask_jit = rng.random((n_seq, seq_len)) < 0.15
@@ -5045,7 +5054,7 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(1e-2, 75.0)
     ax.set_xlabel("策略重要性采样比率（截断绘至 3.2）")
     ax.set_ylabel("概率密度（对数刻度，暴露重尾离群尖峰）")
-    ax.set_title("(a) 附录 C §21.1：MoE 路由抖动下 GRPO 重尾 vs. GSPO 收敛", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 C §22.1：MoE 路由抖动下 GRPO 重尾 vs. GSPO 收敛", fontsize=10.0, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -5080,7 +5089,7 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("解析梯度估计方差（对数，左轴）")
     ax_r.set_ylabel("梯度估计 $L_2$ 偏差（右轴）")
     style_dual_axis(ax, ax_r, PALETTE["blue"], PALETTE["rust"])
-    ax.set_title("(b) 附录 C §21.1：DiffRO 解析梯度方差-偏差权衡验证", fontsize=10.0, pad=8)
+    ax.set_title("(b) 附录 C §22.1：DiffRO 解析梯度方差-偏差权衡验证", fontsize=10.0, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_r.get_legend_handles_labels()
@@ -5101,7 +5110,7 @@ def make_fig85_appc_grpo_gspo_ratio_variance() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §21.5 math matching verify_gate3.py!
+    # Exact Gate 3 §22.5 math matching verify_gate3.py!
     mean_s = 20.0  # ms
     rhos = np.linspace(0.10, 0.95, 120)
 
@@ -5159,7 +5168,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(2.0, 6500)
     ax.set_xlabel("GPU 队列利用率 $\\rho_{\\mathrm{util}}$（$E[S]=20\\ \\mathrm{ms}$）")
     ax.set_ylabel("排队等待延迟（ms，对数刻度）")
-    ax.set_title("(a) 附录 C §21.5：G/G/1 Kingman 重负载尾延迟爆炸", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 C §22.5：G/G/1 Kingman 重负载尾延迟爆炸", fontsize=10.0, pad=8)
     ax.grid(True, which="both", alpha=0.45)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -5193,7 +5202,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlabel("停顿后演化时间 $t$（秒）")
     ax.set_ylabel("状态转移概率 $P_{0,k}(t)$ / 生存概率 $S(t)$")
-    ax.set_title("(b) 附录 C §21.5：CTMC 四态演化与竞争风险停顿生存曲线", fontsize=10.0, pad=8)
+    ax.set_title("(b) 附录 C §22.5：CTMC 四态演化与竞争风险停顿生存曲线", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -5212,7 +5221,7 @@ def make_fig86_appc_ctmc_gg1_tail_latency() -> tuple[Path, dict[str, Any]]:
 
 
 def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
-    # Exact Gate 3 §21.6 math matching verify_gate3.py!
+    # Exact Gate 3 §22.6 math matching verify_gate3.py!
     n_l = np.array([7000.0, 300.0, 40.0], dtype=np.float64)
     rho_l = np.array([1.0, 16.0, 4096.0], dtype=np.float64)
     c_l = rho_l * n_l
@@ -5274,7 +5283,7 @@ def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("分配量化位宽（bits / 参数，左轴）")
     ax_r.set_ylabel("相对海森敏感度 $\\rho_\\ell$（右轴，对数）")
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["blue"])
-    ax.set_title("(a) 附录 C §21.6：逐子系统海森敏感度与 KKT 最优位宽", fontsize=10.0, pad=8)
+    ax.set_title("(a) 附录 C §22.6：逐子系统海森敏感度与 KKT 最优位宽", fontsize=10.0, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h_unif = Patch(facecolor=PALETTE["slate"], alpha=0.68, edgecolor="#222222", lw=0.6, label="均匀 6.0-bit 量化配比")
     h_kkt = Patch(facecolor=PALETTE["teal"], edgecolor="#222222", lw=0.6, label="KKT 最优位宽 (LLM / 编码器)")
@@ -5322,7 +5331,7 @@ def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(-4, 48)
     ax.set_xlabel("对称均匀量化位宽 $B$")
     ax.set_ylabel("量化信噪比 SQNR（dB，越高越好）")
-    ax.set_title("(b) 附录 C §21.6：重尾离群值峰度引发的 4-bit SQNR 塌陷", fontsize=10.0, pad=8)
+    ax.set_title("(b) 附录 C §22.6：重尾离群值峰度引发的 4-bit SQNR 塌陷", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower right", fontsize=8.0, frameon=True)
 
@@ -5343,52 +5352,52 @@ def make_fig87_appc_hessian_quant_sensitivity() -> tuple[Path, dict[str, Any]]:
 
 
 GENERATORS = [
-    # Chapter 9 (5)
+    # Chapter 11 (5)
     make_fig45_ch09_trp_human_gap_hist,
     make_fig46_ch09_duplex_fsm_timeline,
     make_fig47_ch09_vad_vs_eot_roc,
     make_fig48_ch09_personaplex_kv_prefill,
     make_fig49_ch09_fullduplex_bench_frontier,
-    # Chapter 10 (4)
+    # Chapter 12 (4)
     make_fig50_ch10_v2v_latency_waterfall,
     make_fig51_ch10_plc_hfp_spectrum_loss,
     make_fig52_ch10_quadratic_billing_curves,
     make_fig53_ch10_selfhost_breakeven_scale,
-    # Chapter 11 (6: fig54..fig58 + split companion fig57b)
+    # Chapter 10 (6: fig54..fig58 + split companion fig57b)
     make_fig54_ch11_multistage_curriculum_mix,
     make_fig55_ch11_emilia_data_funnel,
     make_fig56_ch11_grpo_zero_variance_collapse,
     make_fig57_ch11_diffro_gumbel_temp,
     make_fig57b_ch11_diffro_skip_vocoder,
     make_fig58_ch11_duplexpo_fcdr_pareto,
-    # Chapter 12 (6)
+    # Chapter 13 (6)
     make_fig59_ch12_prefill_decode_roofline,
     make_fig60_ch12_voxserve_sm_partition,
     make_fig61_ch12_fewstep_distill_nfe,
     make_fig62_ch12_dynamic_token_pruning,
     make_fig63_ch12_hetero_quant_tmimi,
     make_fig64_ch12_edge_llamacpp_ram_latency,
-    # Chapter 13 (4)
+    # Chapter 14 (4)
     make_fig65_ch13_wer_normalizer_bias,
     make_fig66_ch13_proxy_vs_human_mos,
     make_fig67_ch13_sota_pareto_2026_12,
     make_fig68_ch13_license_4layer_risk,
-    # Chapter 14 (3)
+    # Chapter 15 (3)
     make_fig69_ch14_se_asr_opd_oa,
     make_fig70_ch14_foa_spatial_collapse,
     make_fig71_ch14_hearing_aid_comb_wall,
-    # Chapter 15 (3)
+    # Chapter 16 (3)
     make_fig72_ch15_sigma_vae_posterior,
     make_fig73_ch15_masked_diffusion_steps,
     make_fig74_ch15_vrpo_block_diffusion,
-    # Chapter 16 (3)
+    # Chapter 17 (3)
     make_fig75_ch16_voice_jailbreak_asr,
     make_fig76_ch16_partial_spoof_tfl_iou,
     make_fig77_ch16_watermark_codec_survival,
-    # Chapter 17 (2)
+    # Chapter 18 (2)
     make_fig78_ch17_lipsync_itu_bt1359,
     make_fig79_ch17_audiovla_multiclock_control,
-    # Chapter 18 (5: fig80..fig82 + split companions fig80b, fig82b)
+    # Chapter 19 (5: fig80..fig82 + split companions fig80b, fig82b)
     make_fig80_ch18_tonal_f0_collapse,
     make_fig80b_ch18_codeswitch_bpe_lal,
     make_fig81_ch18_stutter_vad_and_clinical_confound,

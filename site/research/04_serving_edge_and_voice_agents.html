@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bf12f2c3e3c8">
+<meta name="tutorial-source-digest" content="9ff3aaa8e629">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -418,38 +418,38 @@ window.MathJax = {
 <li><a href="../08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
 </li>
 </ul>
-<div class="nav-part">第三部分 · 实时对话、训练与生产工程</div><ul class="nav-list">
-<li><a href="../09_full-duplex-dialogue.html">第 9 章 · 全双工对话、轮次预测与自然打断</a>
+<div class="nav-part">第三部分 · 训练、实时对话与生产工程</div><ul class="nav-list">
+<li><a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练</a>
 </li>
-<li><a href="../10_voice-agent-engineering.html">第 10 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
+<li><a href="../10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习</a>
 </li>
-<li><a href="../10a_data-engineering-and-multimodal-pretraining.html">第 10a 章 · 音频数据工程、数据集治理与多模态预训练</a>
+<li><a href="../11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断</a>
 </li>
-<li><a href="../11_sft-preference-and-audio-rl.html">第 11 章 · 多模态微调、偏好优化与音频强化学习</a>
+<li><a href="../12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a>
 </li>
-<li><a href="../12_streaming-serving-edge.html">第 12 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
+<li><a href="../13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a>
 </li>
-<li><a href="../13_evaluation-benchmarks-selection.html">第 13 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
+<li><a href="../14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a>
 </li>
 </ul>
 <div class="nav-part">第四部分 · 前沿扩展专题</div><ul class="nav-list">
-<li><a href="../14_spatial-array-enhancement-bridge.html">第 14 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
+<li><a href="../15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a>
 </li>
-<li><a href="../15_continuous-and-diffusion-audio-lm.html">第 15 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
+<li><a href="../16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a>
 </li>
-<li><a href="../16_safety-watermarking-privacy.html">第 16 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
+<li><a href="../17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a>
 </li>
-<li><a href="../17_embodied-av-avatars-gui-agents.html">第 17 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
+<li><a href="../18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a>
 </li>
-<li><a href="../18_multilingual-clinical-bioacoustics.html">第 18 章 · 扩展专题 Ⅴ：声调与多语、临床病理、神经语音及生物工业声学</a>
+<li><a href="../19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a>
 </li>
 </ul>
 <div class="nav-part">第五部分 · 附录工具箱</div><ul class="nav-list">
-<li><a href="../19_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
+<li><a href="../20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a>
 </li>
-<li><a href="../20_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
+<li><a href="../21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战</a>
 </li>
-<li><a href="../21_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
+<li><a href="../22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅）</a>
 </li>
 </ul>
 <div class="nav-part">Layer-2 源码复现手册</div><ul class="nav-list">
@@ -553,7 +553,7 @@ uv pip install &quot;livekit-agents[silero,turn-detector,openai]~=1.4&quot; \
 <tr>
 <td style="text-align: left;"><strong><code>exclude=["layers.10*", "layers.11*", "output_proj"]</code></strong></td>
 <td style="text-align: left;">遵循 <code>T-Mimi</code> 异构量化守则，将声码器末两层与波形输出头锁在 FP32</td>
-<td style="text-align: left;">全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 12 章反例 WAV）</td>
+<td style="text-align: left;">全层 INT4/INT8 量化直抵波形线性头，重建语音出现刺耳金属底噪与嘶嘶电流声（试听第 13 章反例 WAV）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>llama_memory_seq_add(..., -n_discard)</code></strong></td>
@@ -689,7 +689,7 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 </code></pre>
 <hr />
 <h2 id="sec-3">3. <code>llama.cpp-omni</code>：15k 行 C++ 端侧全模态运行时剖析（<code>[A-一手源码核验]</code>）</h2>
-<p>本地 <code>llama.cpp-omni/tools/omni/</code> 将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。</p>
+<p>本地 <code>llama.cpp-omni/tools/omni/</code>（锁定提交 <code>OpenBMB/llama.cpp-omni @ a64932ec61</code>，<code>C5-09</code>）将完整的 MiniCPM-o 4.5 实时音视频全双工链路重写为约 15,000 行无 Python 依赖的 C++/ggml 引擎，可在配备 16 GiB+ 统一内存的 Apple Silicon 笔记本或单张 RTX 4090 上达成亚秒级端到端交互。</p>
 <h3 id="sec-3-1">3.1 五路 GGUF 权重切分与纯 C++ Token2Wav 管线（<code>[A-一手源码核验]</code>）</h3>
 <p>核验 <code>tools/omni/convert/run_convert.sh</code>，模型转换脚本先通过 <code>surgery.py</code> 把原始 Hugging Face 权重拆解为 <code>vpm/</code>、<code>apm/</code>、<code>llm/</code>、<code>tts/</code> 四组子目录，随后生成 5 个独立 GGUF 文件，使不同子网络可以独立选择量化精度或卸载至不同硬件加速器：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（GGUF 编号与模块 / 转换脚本与核心源码）"><table>
@@ -734,14 +734,14 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 </tr>
 <tr>
 <td style="text-align: center;"><strong>+ Token2Wav</strong></td>
-<td style="text-align: left;"><code>tools/omni/token2wav/token2wav-impl.{h,cpp}</code><br>（头文件 2,188 行）</td>
+<td style="text-align: left;"><code>tools/omni/token2wav/token2wav-impl.{h,cpp}</code><br>头文件 2,322 行（<code>@ a64932ec61</code>）：<code>init_from_prompt_cache_gguf</code> / <code>feed_window</code></td>
 <td style="text-align: left;">纯 C++/ggml CosyVoice2 因果 CFM DiT + UpsampleConformerV2 + HiFT</td>
 <td style="text-align: left;">快路径 <code>init_from_prompt_cache_gguf()</code> + <code>feed_window()</code>：采用 <strong>28 token 滑窗</strong>（<strong>25 主 token + 3 前瞻</strong>，首窗用 3 个静音码 <code>4218</code> 初始化，步长 25）；另提供 <code>pyt2w/token2wav_service.py</code> 独立 GPU 管道回退（约占 3.3 GiB 显存）</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-3-2">3.2 三线程异步队列、双水位滑窗 KV 与 RoPE 平移源码解剖（<code>[A-一手源码核验]</code>）</h3>
-<p>为避免声码器合成或视觉编码阻塞主干语言模型推理，<code>tools/omni/omni.h</code>（L38–L75、L193–L200）构建了三条显式解耦的异步工作线程与同步原语：</p>
+<p>为避免声码器合成或视觉编码阻塞主干语言模型推理，<code>tools/omni/omni.h</code>（L73–L105 <code>@ a64932ec61</code>：<code>LLMThreadInfo</code> 等三结构体）构建了三条显式解耦的异步工作线程与同步原语：</p>
 <ul>
 <li><strong><code>llm_thread</code>（<code>LLMThreadInfo</code>）</strong>：消费由音视频编码器产出的 <code>omni_embeds*</code> 队列（含二维 <code>vision_embed</code> 与 <code>audio_embed</code>），在 <code>llama_mtx</code> 互斥锁保护下推进 Prefill 与 Decode，同时把文本增量写入 <code>text_queue</code>（配 <code>std::mutex text_mtx</code> 与条件变量），并通过原子标志 <code>break_event</code>、<code>ended_with_listen</code> 与 <code>llm_generation_done</code> 响应即时打断。</li>
 <li><strong><code>tts_thread</code>（<code>TTSThreadInfo</code>）</strong>：异步接收 LLM 隐态，经 <code>projector.gguf</code> 投射后自回归生成语音码本，同时维护 <code>tts_all_generated_tokens</code> 做 RAS 重复抑制，并按每满 <strong>25 个 token</strong> 向声码器队列刷新一块 <code>tts_token_buffer</code>。</li>
@@ -755,8 +755,8 @@ def run_one_second_duplex_unit(model, audio_1s, video_frame, kv_cache, cfg):
 驱逐后 (压回低水位 3500 token):
   [0 .. n_keep-1: 系统提示] [n_keep .. 3500: 近期上下文，经 llama_memory_seq_add(-500) 连续左移]
 </code></pre>
-<p>下面精简对照 <code>omni.cpp</code> 中 L805–L818 按轮次滑窗与 L3222–L3385 全双工迟滞滑窗 <code>sliding_window_enforce</code> 的核心 C++ 逻辑：</p>
-<pre><code class="language-cpp">// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp (L805-L818 &amp; L3222-L3385)
+<p>下面精简对照 <code>omni.cpp</code> 中 <code>llama_memory_seq_rm</code> / <code>llama_memory_seq_add</code> 与全双工迟滞滑窗 <code>sliding_window_enforce @ a64932ec61</code> (L3525–L3806) 的核心 C++ 逻辑：</p>
+<pre><code class="language-cpp">// 源码解剖：llama.cpp-omni/tools/omni/omni.cpp — sliding_window_enforce @ a64932ec61 (L3525-L3806)
 void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &amp;n_past, int n_discard) {
     const int delete_end_pos = n_keep + n_discard;
 
@@ -868,7 +868,7 @@ class TaskLedgerAnatomy:
 </tr>
 </tbody>
 </table></div>
-<p><code>Gander</code> 在 <strong>Full-Duplex-Bench v2/v3</strong>（<code>arXiv:2510.07838</code> / <code>arXiv:2604.04847</code>）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 10 章 <code>§10.1.3</code> 与 <a href="06_benchmarks_errata_and_licenses.html">手册 06</a>，此处给出推荐的 3 卡隔离启动拓扑：</p>
+<p><code>Gander</code> 在 <strong>Full-Duplex-Bench v2/v3</strong>（<code>arXiv:2510.07838</code> / <code>arXiv:2604.04847</code>）、Daily-Omni 与 WorldSense 上的完整对比成绩统一托管于正文第 12 章 <code>§12.1.3</code> 与 <a href="06_benchmarks_errata_and_licenses.html">手册 06</a>，此处给出推荐的 3 卡隔离启动拓扑：</p>
 <pre><code class="language-bash"># 隔离环境骨架：Gander 3 卡隔离部署（GPU 0 Thinker / GPU 1 解耦 Talker / GPU 2 ASR）
 git clone https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent.git ~/src/gander
 CUDA_VISIBLE_DEVICES=0 python -m gander_runtime.thinker_worker --port 9001 &amp;
@@ -877,7 +877,7 @@ CUDA_VISIBLE_DEVICES=2 python -m gander_runtime.asr_process    --model faster-wh
 python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:9002 --asr 127.0.0.1:9003
 </code></pre>
 <h3 id="sec-4-3">4.3 2026 神经全双工、投机聆听与神经声学前端配方（<code>[B-官方文档与论文]</code>）</h3>
-<p>除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 9 章与第 12 章）：</p>
+<p>除 1 Hz 分片架构外，2025–2026 神经全双工与声学前端在视觉耦合、非阻塞动作通道、播放锚定与零训练加速四个维度实现关键突破（理论公式见正文第 11 章与第 13 章）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（机制 / 模型与出处 / 开源仓库 / 许可边界）"><table>
 <thead>
 <tr>
@@ -931,14 +931,14 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </blockquote>
 <hr />
 <h2 id="sec-5">5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 12 章 <code>§12.1–12.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
+<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 <code>§13.1–12.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
 <h3 id="sec-5-1">5.1 五大云端 Serving 引擎架构对照与启动配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（引擎与官方仓库 / 核心架构与多模态机制）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">引擎与官方仓库</th>
 <th scope="col" style="text-align: left;">核心架构与多模态机制</th>
-<th scope="col" style="text-align: left;">核心延迟 / 并发特性（详见第 12 章与手册 06）</th>
+<th scope="col" style="text-align: left;">核心延迟 / 并发特性（详见第 13 章与手册 06）</th>
 <th scope="col" style="text-align: left;">典型适用场景</th>
 </tr>
 </thead>
@@ -952,8 +952,8 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/vllm-project/vllm-omni">vllm-project/vllm-omni</a></strong>（Apache-2.0）</td>
 <td style="text-align: left;"><code>OmniRouter</code> + 异步张量面 <code>OmniConnector</code>、独立弹性阶段池、分阶段 CUDA Graph</td>
-<td style="text-align: left;">解耦 Thinker / Talker / 声码器流水线，显著压缩 Qwen3-Omni 与 Qwen3-TTS 首包 TTFA</td>
-<td style="text-align: left;">大规模开源全模态与端到端流式 TTS 统一云端部署</td>
+<td style="text-align: left;">解耦 Thinker / Talker / 声码器流水线；1×A100 Qwen3-Omni 较自身未优化非流式基线 <code>426,078 ms</code> 压至 <code>1,164 ms</code>（<code>-99.73%</code>，对 HF 离线 <code>336.10 s → 934 ms</code>），1×H200 Qwen3-TTS 对 HF <code>15,513 ms</code> 压至 <code>64 ms</code>（<code>242.39×</code>）</td>
+<td style="text-align: left;"></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><a href="https://github.com/sgl-project/sglang-omni">sgl-project/sglang-omni</a></strong>（Apache-2.0）</td>
@@ -989,9 +989,9 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 </code></pre>
 <h3 id="sec-5-2">5.2 异构量化守则、命令清单与少步流蒸馏锚点（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>三子系统异构量化（完整消融数据见正文第 12 章 <code>§12.3</code>）须守住三条底线：</p>
+<p>三子系统异构量化（完整消融数据见正文第 13 章 <code>§13.3</code>）须守住三条底线：</p>
 <ol>
-<li><strong>Thinker 主干——以非词义声学任务验收</strong>：Geng 等人论文 <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong>（<code>arXiv:2609.26823v2</code>）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（<code>-0.13</code> 与 <code>-0.05 chrF</code>），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 <strong><code>-3.71 pp</code></strong>（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 <code>E12-08</code>）。</li>
+<li><strong>Thinker 主干——以非词义声学任务验收</strong>：Geng 等人论文 <strong><em>Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks</em></strong>（<code>arXiv:2609.26823v2</code>）证实，在 Qwen2-Audio 上仅凭词义/翻译指标会出现“词义盲点”——6-bit 与 7-bit 混合精度下 FLEURS 翻译分差异的 95% 置信区间均含零（<code>-0.13</code> 与 <code>-0.05 chrF</code>），但 6-bit 在 RAVDESS 说话人无关情感识别上已显著下跌 <strong><code>-3.71 pp</code></strong>（$p = 0.0148$），同预算对照亦未证明特定模块分配最优。因此 FP8/INT8 为默认无损线，压至更低位宽前须叠加情感与副语言回归测试（详见 <code>E13-08</code>）。</li>
 <li><strong>音频编码器——守住 <code>W4A8</code> / 动态 <code>INT8</code></strong>：避免对 Conformer/Whisper 编码器启用 <code>W4A4</code> 或激进静态 PTQ（<code>arXiv:2203.15952</code>、<code>arXiv:2511.08093</code>）。</li>
 <li><strong>编解码器与声码器——保留末层 FP32</strong>：参照 <code>T-Mimi</code>（<code>arXiv:2601.20094</code>），前段可量化至 INT8，但贴近波形输出的末两层与线性头保留 FP32，避免全 INT4 诱发金属底噪。</li>
 </ol>
@@ -1097,7 +1097,7 @@ def main() -&gt; None:
 if __name__ == &quot;__main__&quot;:
     main()
 </code></pre>
-<p><strong>少步流蒸馏方法索引（对应第 12 章 <code>§12.4.1</code>）</strong>：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——<strong><code>Consistency Flow Matching</code></strong>（<code>arXiv:2407.02398</code>，沿直路径强制速度自洽）、<strong><code>Align Your Flow</code></strong>（<code>arXiv:2506.14603</code>，NVIDIA 连续时间流映射蒸馏）以及 <strong><code>DMD2</code></strong>（<code>arXiv:2405.14867</code>，改进分布匹配蒸馏），后者直接驱动 <code>DMOSpeech 1/2</code>（<code>2410.11097</code> / <code>2507.14988</code>）。</p>
+<p><strong>少步流蒸馏方法索引（对应第 13 章 <code>§13.4.1</code>）</strong>：将 10～32 步 CFM/扩散声码器或 TTS 压缩至 1～4 步推理时，重点参照三条路线——<strong><code>Consistency Flow Matching</code></strong>（<code>arXiv:2407.02398</code>，沿直路径强制速度自洽）、<strong><code>Align Your Flow</code></strong>（<code>arXiv:2506.14603</code>，NVIDIA 连续时间流映射蒸馏）以及 <strong><code>DMD2</code></strong>（<code>arXiv:2405.14867</code>，改进分布匹配蒸馏），后者直接驱动 <code>DMOSpeech 1/2</code>（<code>2410.11097</code> / <code>2507.14988</code>）。</p>
 <hr />
 <h2 id="sec-6">6. 后置参考字典：端侧与移动端全模态/语音运行时速查（核验日期：2026-12-08）</h2>
 <p>当业务受限于零云端延迟、离线隐私或硬件成本时，端侧运行时需按目标芯片精准选型，覆盖 C++ 通用原生核、Apple Silicon、移动端 NPU 与浏览器 WebGPU 四类环境（按目标硬件查表即可）：</p>
@@ -1184,7 +1184,7 @@ mlx_audio.server --host 127.0.0.1 --port 8000 --vad-model mlx-community/silero-v
 </code></pre>
 <hr />
 <h2 id="sec-7">7. Voice Agent 编排蓝图、MCP、语音 RAG 与自动化 QA（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS <code>VoiceProcessingIO</code>、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文第 10 章 <code>§10.3.3</code> 与 <code>§10.5</code> 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。</p>
+<p>端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS <code>VoiceProcessingIO</code>、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文第 12 章 <code>§12.3.3</code> 与 <code>§12.5</code> 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。</p>
 <h3 id="sec-7-1">7.1 <code>LiveKit Agents</code>、<code>Pipecat + Smart-Turn v3</code> 与 <code>Kyutai Unmute</code> 蓝图（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>选择编排框架与轮次检测器时，务必同步核查许可边界：</p>
 <ul>
@@ -1338,7 +1338,7 @@ if __name__ == &quot;__main__&quot;:
     mcp_srv.run(transport=&quot;streamable-http&quot;)
 </code></pre>
 <h3 id="sec-7-3">7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
-<p>客户端五类音频失效机理——涵盖 <code>AudioWorklet</code> + <code>SharedArrayBuffer</code>、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS <code>VoiceProcessingIO</code> 与 PSTN G.711/RFC 4733 DTMF——详见正文第 10 章 <code>§10.3.3</code>。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 <code>§4.3</code> 的 <code>DTLN-aec</code> 与 <code>DeepFilterNet 3</code>：</p>
+<p>客户端五类音频失效机理——涵盖 <code>AudioWorklet</code> + <code>SharedArrayBuffer</code>、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS <code>VoiceProcessingIO</code> 与 PSTN G.711/RFC 4733 DTMF——详见正文第 12 章 <code>§12.3.3</code>。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 <code>§4.3</code> 的 <code>DTLN-aec</code> 与 <code>DeepFilterNet 3</code>：</p>
 <pre><code class="language-javascript">// Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
 async function bindAecSafePlayback(audioCtx, workletOutNode) {
   // 须在用户点击“开始通话”手势回调内同步唤醒，避免 iOS Safari 静默挂起
@@ -1358,12 +1358,12 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
   return { dest, audioEl };
 }
 </code></pre>
-<p><strong>语音与原生音频 RAG 配方（对应第 10 章 <code>§10.5.1</code>）</strong>：在同步 V2V 关键路径预算 <code>&lt; 50–100 ms</code> 约束下，除配合 <code>Mem0</code> / <code>Zep/Graphiti</code>（<code>arXiv:2501.13956</code>）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：</p>
+<p><strong>语音与原生音频 RAG 配方（对应第 12 章 <code>§12.5.1</code>）</strong>：在同步 V2V 关键路径预算 <code>&lt; 50–100 ms</code> 约束下，除配合 <code>Mem0</code> / <code>Zep/Graphiti</code>（<code>arXiv:2501.13956</code>）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：</p>
 <ul>
 <li><strong>双智能体投机语音 RAG（<code>VoiceAgentRAG</code>，<code>arXiv:2603.02206</code>）</strong>：后台 <em>Slow Thinker</em> 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 <em>Fast Talker</em> 仅读取该缓存，把检索延迟完全移出实时说话环路。</li>
 <li><strong>免 ASR 原生音频检索（<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>）</strong>：<code>SpeechRAG</code> 将语音嵌入直接对齐至冻结 LLM 检索器；<code>WavRAG</code> 通过 <code>WavRetriever</code> 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；<code>Step-Audio 2</code>（<code>arXiv:2507.16632</code>）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。</li>
 </ul>
-<p><strong>Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 10 章 <code>§10.5.2</code>）</strong>：将下方脚本保存为 <code>test_duplex_qa.py</code> 并运行 <code>pytest -q test_duplex_qa.py</code>，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：</p>
+<p><strong>Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 <code>§12.5.2</code>）</strong>：将下方脚本保存为 <code>test_duplex_qa.py</code> 并运行 <code>pytest -q test_duplex_qa.py</code>，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：</p>
 <pre><code class="language-python"># 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截
 import pytest
 
@@ -1406,9 +1406,9 @@ async def test_barge_in_backchannel_and_generation_fence():
 <hr />
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
-<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 9 章（<code>09_full-duplex-dialogue.md</code>）。</li>
-<li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 10 章（<code>10_voice-agent-engineering.md</code>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
-<li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 12 章（<code>12_streaming-serving-edge.md</code>）。</li>
+<li>全双工五态机、回馈词与 2026 神经全双工方程推导：详见正文第 11 章（<code>11_full-duplex-dialogue.md</code>）。</li>
+<li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（<code>12_voice-agent-engineering.md</code>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
+<li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（<code>13_streaming-serving-edge.md</code>）。</li>
 <li>从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</li>
 <li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E09</code>、<code>E10</code>、<code>E12</code> 练习组。</li>
 </ul>
@@ -1416,7 +1416,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bf12f2c3e3c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9ff3aaa8e629</code></div>
     </footer>
   </main>
 </div>

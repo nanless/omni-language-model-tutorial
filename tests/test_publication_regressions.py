@@ -6,8 +6,8 @@
 - Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
   25 ZH / 25 EN chapter structural parity (339 anchors, exact equation tags, 0 collapsed blockquote lists,
   0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 of 21 denylisted arXiv IDs,
-  0 of 6 retired acronyms), `E20-10` fault attribution + L1 precedence, Ch. 12 `arXiv:2609.26823` Geng et al.,
-  Ch. 09 ZH `E09-11` threshold `0.86`, and Ch. 17 EN `E17-10/11` explicit meter-to-cm conversions.
+  0 of 6 retired acronyms), `E21-10` fault attribution + L1 precedence, Ch. 13 `arXiv:2609.26823` Geng et al.,
+  Ch. 11 ZH `E11-11` threshold `0.86`, and Ch. 18 EN `E18-10/11` explicit meter-to-cm conversions.
 """
 from __future__ import annotations
 
@@ -81,9 +81,9 @@ class TestRound1Regressions(unittest.TestCase):
     """Locks in Round 1 figure numerical, conceptual, and EN translation fixes."""
 
     def test_fig56_report_and_script_match_live_e11_12_simulation(self) -> None:
-        from codes.chapters.ch11.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
+        from codes.chapters.ch10.core.grpo_dpo_diffro_toy import audio_reward_hacking_sim
 
-        report_path = ROOT / "codes" / "chapters" / "ch11" / "reports" / "figure56_ch11_grpo_zero_variance_collapse.json"
+        report_path = ROOT / "codes" / "chapters" / "ch10" / "reports" / "figure56_ch11_grpo_zero_variance_collapse.json"
         report = strict_json_loads(report_path.read_bytes())
         wer = report["metrics"]["guarded_final_wer_pct"]
         self.assertEqual(wer, 4.36)
@@ -91,7 +91,7 @@ class TestRound1Regressions(unittest.TestCase):
         self.assertEqual(report["metrics"]["guarded_final_mos"], 4.408)
         self.assertEqual(report["metrics"]["hacked_final_mos"], 3.267)
 
-        # Check source script uses live E11-12 audio_reward_hacking_sim and dynamic annotation formatting
+        # Check source script uses live E10-12 audio_reward_hacking_sim and dynamic annotation formatting
         script_text = (ROOT / "scripts" / "make_quant_part2.py").read_text(encoding="utf-8")
         m = re.search(r"def make_fig56_ch11_grpo_zero_variance_collapse.*?(?=\ndef |\Z)", script_text, re.S)
         self.assertIsNotNone(m)
@@ -104,7 +104,7 @@ class TestRound1Regressions(unittest.TestCase):
         self.assertEqual(round(float(rh_safe["traj_wer"][-1] * 100.0), 2), 4.36)
         self.assertEqual(round(float(rh_safe["traj_mos"][-1]), 3), 4.408)
 
-        # EN translation table maps the live E11-12 annotation cleanly
+        # EN translation table maps the live E10-12 annotation cleanly
         trans = strict_json_loads((ROOT / "scripts" / "figure_en_translations.json").read_bytes())
         self.assertIn("护栏收敛：WER 4.36%\nMOS 跃升 4.408", trans["exact"])
 
@@ -354,19 +354,19 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertGreaterEqual(len(handbooks), floors["min_research_handbooks"])
 
         ids = [ch["id"] for ch in chapters]
-        idx_10 = ids.index("ch10")
-        self.assertEqual(ids[idx_10 + 1], "ch10a")
-        self.assertEqual(ids[idx_10 + 2], "ch11")
+        self.assertNotIn("ch10a", ids)
+        idx_09 = ids.index("ch09")
+        self.assertEqual(ids[idx_09 : idx_09 + 6], ["ch09", "ch10", "ch11", "ch12", "ch13", "ch14"])
 
-        ch10a = chapters[idx_10 + 1]
-        self.assertEqual(ch10a["file"], "10a_data-engineering-and-multimodal-pretraining.md")
-        self.assertEqual(ch10a["html"], "10a_data-engineering-and-multimodal-pretraining.html")
-        self.assertEqual(ch10a["topic_no"], 10)
-        self.assertEqual(ch10a["gate"], "Gate 2b")
+        ch09 = chapters[idx_09]
+        self.assertEqual(ch09["file"], "09_data-engineering-and-multimodal-pretraining.md")
+        self.assertEqual(ch09["html"], "09_data-engineering-and-multimodal-pretraining.html")
+        self.assertEqual(ch09["topic_no"], 9)
+        self.assertEqual(ch09["gate"], "Gate 2b")
 
-        ch11 = chapters[idx_10 + 2]
-        self.assertEqual(ch11["file"], "11_sft-preference-and-audio-rl.md")
-        self.assertEqual(ch11["html"], "11_sft-preference-and-audio-rl.html")
+        ch10 = chapters[idx_09 + 1]
+        self.assertEqual(ch10["file"], "10_sft-preference-and-audio-rl.md")
+        self.assertEqual(ch10["html"], "10_sft-preference-and-audio-rl.html")
 
         self.assertEqual(handbooks[-1]["id"], "hb07")
         self.assertEqual(handbooks[-1]["file"], "07_capstone_voice_agent_and_omni_sft.md")
@@ -376,7 +376,7 @@ class TestRound3Regressions(unittest.TestCase):
         for fid in ("fig54", "fig55", "fig122"):
             self.assertEqual(
                 figs_by_id[fid]["chapter"],
-                "10a_data-engineering-and-multimodal-pretraining.md",
+                "09_data-engineering-and-multimodal-pretraining.md",
             )
 
         self.assertEqual(len(manifest["denylisted_arxiv_ids"]), 21)
@@ -386,7 +386,7 @@ class TestRound3Regressions(unittest.TestCase):
 
     def test_e20_10_fault_code_and_l1_precedence_over_l5_tail_latency(self) -> None:
         res = e20_10_v2v_tail_latency_attribution()
-        self.assertEqual(res["id"], "E20-10")
+        self.assertEqual(res["id"], "E21-10")
         self.assertEqual(res["layer"], "L5_DUPLEX_ROLLBACK_TRANSPORT")
         self.assertEqual(res["fault_code"], "V2V_TAIL_LATENCY_AMPLIFICATION")
         self.assertNotEqual(res["fault_code"], "BACKCHANNEL_FALSE_INTERRUPTION")
@@ -407,8 +407,8 @@ class TestRound3Regressions(unittest.TestCase):
 
     def test_ch12_references_cite_geng_arxiv_2609_26823(self) -> None:
         for path in (
-            CHAPTERS_ZH / "12_streaming-serving-edge.md",
-            CHAPTERS_EN / "12_streaming-serving-edge.md",
+            CHAPTERS_ZH / "13_streaming-serving-edge.md",
+            CHAPTERS_EN / "13_streaming-serving-edge.md",
         ):
             text = path.read_text(encoding="utf-8")
             matching_lines = [
@@ -423,8 +423,8 @@ class TestRound3Regressions(unittest.TestCase):
             )
 
     def test_ch09_zh_e09_11_says_0p86_never_contradicts_0p865233_with_0p87(self) -> None:
-        text = (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
-        m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
+        text = (CHAPTERS_ZH / "11_full-duplex-dialogue.md").read_text(encoding="utf-8")
+        m = re.search(r'<a id="e11-11"></a>.*?(?=<a id="e11-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m)
         sec = m.group(0)
         self.assertIn("0.865233", sec)
@@ -432,9 +432,9 @@ class TestRound3Regressions(unittest.TestCase):
         self.assertNotIn("稳居 $0.87$ 以上", sec)
 
     def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
-        text = (CHAPTERS_EN / "17_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
-        m10 = re.search(r'<a id="e17-10"></a>.*?(?=<a id="e17-11"></a>|\Z)', text, re.S)
-        m11 = re.search(r'<a id="e17-11"></a>.*?(?=<a id="e17-12"></a>|\Z)', text, re.S)
+        text = (CHAPTERS_EN / "18_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+        m10 = re.search(r'<a id="e18-10"></a>.*?(?=<a id="e18-11"></a>|\Z)', text, re.S)
+        m11 = re.search(r'<a id="e18-11"></a>.*?(?=<a id="e18-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m10)
         self.assertIsNotNone(m11)
         self.assertIn(r"0.04725\ \mathrm{m}", m10.group(0))

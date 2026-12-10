@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omni-language-model-tutorial"
+version = "2.0.0"
+description = "Speech, Audio & Omni-Modal Language Models: Zero-GPU Pure-NumPy Textbook & Interactive Labs (2026-12 Edition)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "CC-BY-4.0 AND MIT"}
+authors = [
+  {name = "Omni-LM Tutorial Contributors"}
+]
+dependencies = [
+  "numpy==2.5.3",
+  "matplotlib==3.11.2",
+  "Markdown==3.10.3",
+  "pypdf==6.19.0",
+  "pillow==12.3.0",
+  "fonttools==4.65.0",
+]
+
+[project.scripts]
+first-omni-lab = "codes.chapters.ch00.first_omni_lab:main"
+ch00-exercises = "codes.chapters.ch00.chapter00_exercises:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["codes*", "scripts*"]

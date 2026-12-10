@@ -1,4 +1,4 @@
-"""Independent unit tests for Chapter 0 zero-GPU math core, quickstart, and E00-01..16."""
+"""Independent unit tests for Chapter 0 zero-GPU math core, quickstart, and E00-01..08."""
 from __future__ import annotations
 
 import math
@@ -140,14 +140,19 @@ class TestChapter00Core(unittest.TestCase):
         self.assertEqual(res["total_cascaded_ms"], 1150.0)
         self.assertEqual(res["total_duplex_ms"], 320.0)
 
-    def test_all_16_ch00_exercises(self):
+    def test_all_8_ch00_exercises(self):
         res = run_all_exercises()
-        self.assertEqual(len(res), 16)
+        self.assertEqual(len(res), 8)
         self.assertLess(res["E00-04"]["interior_max_err"], 1e-13)
-        self.assertEqual(res["E00-12"]["s3_vocab"], 6561)
-        self.assertEqual(res["E00-12"]["neucodec_vocab"], 65536)
-        self.assertEqual(res["E00-12"]["neucodec_boundary_ids"], [0, 65535])
-        self.assertLess(res["E00-13"]["err"], 1e-12)
+        self.assertGreaterEqual(res["E00-04"]["zero_overlap_max_err"], 0.5)  # seam half-amplitude loss is exactly 0.5
+        self.assertAlmostEqual(res["E00-02"]["ce_t1_nats"], 0.065884, places=5)
+        self.assertAlmostEqual(res["E00-02"]["ce_t2_nats"], 0.306356, places=5)
+        self.assertEqual(res["E00-02"]["shift_err"], 0.0)
+        self.assertEqual(res["E00-06"]["cum_stride_samples"], 512)
+        self.assertEqual(res["E00-06"]["receptive_field_samples"], 1104)
+        self.assertEqual(res["E00-07"]["mimi_seanet_stride"], 960)
+        self.assertEqual(res["E00-07"]["mimi_rf_samples"], 4280)
+        self.assertLess(res["E00-08"]["rope_shift_err"], 1e-14)
 
     def test_p0_p1_regressions_io_lf_fsq_softmax_istft(self):
         # P1-01: write_json_report must force LF newlines via os.fdopen(..., newline="\n")

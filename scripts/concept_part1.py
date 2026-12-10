@@ -333,7 +333,7 @@ def make_fig88_concept_gate_roadmap() -> Path:
             "关卡 3（附录 C 按需）",
             "数据工程与前沿工具箱",
             "• RL：GRPO / GSPO / DiffRO\n• 离散掩码扩散与 ELBO\n• FOA 空间球谐与阵列\n• Hessian 量化与 Roofline",
-            "第 10a 章（数据与预训练）\n+ 第 11～16 章进阶推导",
+            "第 9 章（数据与预训练）\n+ 第 11～16 章进阶推导",
             TINTS["plum"],
             PALETTE["plum"],
         ),

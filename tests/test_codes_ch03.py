@@ -341,8 +341,10 @@ class TestChapter03VocoderStreamingCore(unittest.TestCase):
 class TestChapter03ExperimentsAndAudio(unittest.TestCase):
     def test_all_18_experiments_and_invariants(self):
         res = run_all_experiments()
-        self.assertEqual(len(res), 18)
-        for idx in range(1, 19):
+        self.assertEqual(len(res), 20)
+        self.assertLess(res['E03-19']['speaker_transposition_err_st'], 1e-13)
+        self.assertGreater(res['E03-20']['toneunit_fsq_tone_acc'], 0.95)
+        for idx in range(1, 21):
             self.assertIn(f"E03-{idx:02d}", res)
         self.assertAlmostEqual(res["E03-01"]["identical_total"], 0.0, places=12)
         self.assertLess(res["E03-03"]["commit_grad_err"], 1e-9)

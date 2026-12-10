@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "figure": "fig47_ch09_vad_vs_eot_roc.png",
+  "chapter": "ch11",
+  "seed": 903,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/make_quant_part2.py": "d3d9687c2a70163e02d583dd70df56f2b500db7826828dee7a67c54ce39b74a7",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
+  },
+  "metrics": {
+    "vad_auc": 0.5895,
+    "prosody_auc": 0.9807,
+    "semantic_eot_auc": 0.9918,
+    "vad_400ms_false_cutoff_pct": 59.5,
+    "example_tau_end_ms": 221.08
+  }
+}
