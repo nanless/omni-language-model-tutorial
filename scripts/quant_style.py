@@ -110,6 +110,24 @@ _OPENING_PUNCT = frozenset("（《「【“‘([{")
 # Empirical proportional-font width ratio of a CJK fullwidth glyph vs Latin glyph.
 _CJK_COL_WIDTH: float = 1.8
 
+# Atomic multi-character Chinese technical compounds that must NEVER be split mid-word across lines.
+_CJK_ATOMIC_COMPOUNDS: tuple[str, ...] = tuple(
+    sorted(
+        {
+            "帕累托", "编解码器", "编解码", "声码器", "注意力", "思维链", "自回归", "流匹配",
+            "全模态", "全双工", "多码本", "滤波器", "滤波", "助听器", "数字人", "假阳性",
+            "共振峰", "信噪比", "准确率", "字错率", "错误率", "相似度", "可懂度", "利用率",
+            "一致性", "容忍窗", "说话人", "重编码", "归一化", "分位数", "采样率", "传感器",
+            "预训练", "微调", "区分", "精确", "缓冲", "音质", "离线", "流式", "在线",
+            "内存", "显存", "滑窗", "量化", "混叠", "伪影", "梳状", "吞吐", "延迟",
+            "水印", "越狱", "方差", "偏差", "梯度", "残差", "帧率", "码率", "码本",
+            "声学", "语义", "韵律", "双轨", "单流", "双流", "前沿", "全景", "边界",
+            "红线", "拐点", "甜点", "漂移", "坍塌", "失真", "模型", "推理", "生成",
+        },
+        key=lambda s: (-len(s), s),
+    )
+)
+
 
 # ---------------------------------------------------------------------------
 # Internal Helpers
@@ -165,8 +183,17 @@ def _tokenize_bilingual(line: str) -> list[tuple[str, bool, float]]:
                 continue
 
         if _is_wide_char(ch):
-            raw_tokens.append((ch, False))
-            i += 1
+            matched_compound = None
+            for comp in _CJK_ATOMIC_COMPOUNDS:
+                if line.startswith(comp, i):
+                    matched_compound = comp
+                    break
+            if matched_compound is not None:
+                raw_tokens.append((matched_compound, False))
+                i += len(matched_compound)
+            else:
+                raw_tokens.append((ch, False))
+                i += 1
             continue
 
         # Gather contiguous non-space, non-wide, non-math-start ASCII/Latin run
@@ -259,6 +286,29 @@ def _wrap_bilingual_text(text: str, max_chars_per_line: int) -> str:
         total_w = sum(w for _, _, w in tokens)
         if total_w <= max_chars_per_line + 1e-9:
             wrapped_lines.append(cleaned)
+            continue
+
+        # Prefer natural CJK clause split (，/：/；/｜/（) when it yields 2 balanced lines within limit
+        best_clause_pair: tuple[float, str, str] | None = None
+        for idx, ch in enumerate(cleaned):
+            if ch in "，：；｜":
+                left = cleaned[: idx + 1].strip()
+                right = cleaned[idx + 1 :].strip()
+            elif ch in "（(" and idx > 4:
+                left = cleaned[:idx].strip()
+                right = cleaned[idx:].strip()
+            else:
+                continue
+            if not left or not right or "$" in left and left.count("$") % 2 == 1:
+                continue
+            lw = _line_display_width(left)
+            rw = _line_display_width(right)
+            if lw <= max_chars_per_line + 1e-9 and rw <= max_chars_per_line + 1e-9:
+                diff = abs(lw - rw)
+                if best_clause_pair is None or diff < best_clause_pair[0]:
+                    best_clause_pair = (diff, left, right)
+        if best_clause_pair is not None:
+            wrapped_lines.extend([best_clause_pair[1], best_clause_pair[2]])
             continue
 
         greedy = _pack_tokens(tokens, float(max_chars_per_line))

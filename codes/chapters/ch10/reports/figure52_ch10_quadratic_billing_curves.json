@@ -4,12 +4,12 @@
   "chapter": "ch10",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
+  "source_script_sha256": "b859a10893879035dc9857d5bcd57dc1409f5ff65f04fed6a17330716e0a294d",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "reports/snapshots/2026-12.json": "ecafbc47a6965eec5be99709c96f4048c8ccd5415e511e089b2bfe8e5afb3bce",
-    "scripts/make_quant_part2.py": "547e251992402080ed2089a89abcfc0b02658968207f839f5a8b4f0b07e753dc",
-    "scripts/quant_style.py": "8ba510ba317a51e05777e4b6a3aba308ea5bef043b41abd06f5c5c9e600048c8"
+    "scripts/make_quant_part2.py": "b859a10893879035dc9857d5bcd57dc1409f5ff65f04fed6a17330716e0a294d",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
   },
   "metrics": {
     "oai_10turn_cached_usd_min": 0.0431,

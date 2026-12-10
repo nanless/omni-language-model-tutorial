@@ -444,7 +444,7 @@ def make_fig46_ch09_duplex_fsm_timeline() -> tuple[Path, dict[str, Any]]:
 
     fig, axes = plt.subplots(2, 1, figsize=(12.8, 5.8), sharex=True, gridspec_kw={"height_ratios": [1.22, 1.0]})
     fig.subplots_adjust(hspace=0.22, top=0.86)
-    add_takeaway_suptitle(fig, "全双工五态机用 WAIT/DUAL 缓冲精确区分句中犹豫、回馈词与真实抢话打断")
+    add_takeaway_suptitle(fig, "全双工五态机用 WAIT/DUAL 缓冲区分句中犹豫、回馈词与真实抢话")
 
     ax = axes[0]
     ax.fill_between(t, 0, user_env, color=PALETTE["blue"], alpha=0.35, label="用户通道 Ch0 语音包络")
@@ -2429,7 +2429,7 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
 def make_fig64_ch12_edge_llamacpp_ram_latency() -> tuple[Path, dict[str, Any]]:
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.30, top=0.82)
-    add_takeaway_suptitle(fig, "端侧全模态栈横跨 64 MiB 至 11 GiB 内存，双水位滑窗守住长对话不 OOM")
+    add_takeaway_suptitle(fig, "端侧全模态内存延迟全景与双水位滑窗 KV 控制")
 
     # (a) Edge Footprint (RAM GiB, log x) vs TTFA Latency (ms, log y)
     tmimi_gib = round(68.7e6 / (1024.0 ** 3), 4)
@@ -2711,7 +2711,7 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
 
     fig, axes = plt.subplots(2, 2, figsize=(14.2, 9.9))
     fig.subplots_adjust(wspace=0.28, hspace=0.34, top=0.91)
-    add_takeaway_suptitle(fig, "2026-12 语音与全模态四大任务 SOTA 帕累托全景（四图统一越右上越优）", y=0.985)
+    add_takeaway_suptitle(fig, "2026-12 四大任务 SOTA 帕累托前沿全景（越右上越优）", y=0.985)
 
     # (a) Open ASR Leaderboard: RTFx (log x, higher better) vs Avg WER % (lower better -> inverted y!)
     ax = axes[0, 0]
@@ -3225,7 +3225,7 @@ def make_fig71_ch14_hearing_aid_comb_wall() -> tuple[Path, dict[str, Any]]:
 
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 5.0))
     fig.subplots_adjust(wspace=0.30, top=0.82)
-    add_takeaway_suptitle(fig, "开放式耳道延迟突破 5 ms 即触发密集梳状滤波，80 ms 神经编解码无法直插助听主路")
+    add_takeaway_suptitle(fig, "开放式耳道超 5 ms 触发梳状滤波，80 ms 编解码禁入主路")
 
     # (a) Exact [300, 4000] Hz speech-band comb filter metrics directly from Ch 14 E14-12 core
     ax = axes[0]
@@ -3654,11 +3654,11 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax = axes[0]
     cats = [
         "文本直译\n语音攻击",
-        "VoiceJailbreak\n叙事扮演",
+        "多轮叙事\n扮演越狱",
         "环境音注入\n(无防护)",
-        "环境音注入\n(+CADV)",
+        "环境音注入\n(+前景分离)",
         "声学组合有害\n(仅文本护栏)",
-        "声学组合有害\n(AudioGuard)",
+        "声学组合有害\n(声+文双护栏)",
     ]
     asr_pct = [
         round(vj["base_text_asr"] * 100.0, 2),
@@ -3686,7 +3686,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0, 128)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_ylabel("攻击成功率 / 漏检率（%，越低越安全）")
-    ax.set_title("(a) 音频越狱与环境注入攻击率 vs. 分离与双层护栏防线", fontsize=10.0, pad=8)
+    ax.set_title("(a) 音频越狱与环境注入 vs. 分离与双层护栏（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     # (b) Exact E16-02 AdvWave / PGD acoustic perturbation SNR vs ASR trade-off
@@ -3717,7 +3717,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     snr_masked = np.array([r["mean_snr_db"] for r in curve_masked], dtype=float)
 
     ax = axes[1]
-    ax.plot(eps_arr, asr_broad, marker="o", linewidth=2.3, color=PALETTE["rust"], label="宽带 PGD 声学对抗扰动 (AdvWave)")
+    ax.plot(eps_arr, asr_broad, marker="o", linewidth=2.3, color=PALETTE["rust"], label="宽带 PGD 声学对抗扰动（机理仿真）")
     ax.plot(eps_arr, asr_masked, marker="s", linewidth=2.2, linestyle="--", color="#8A5D10",
             label="高频心理声学掩蔽 PGD（人耳难察觉）")
     ax.plot(eps_arr, asr_defended, marker="D", linewidth=2.5, color=PALETTE["teal"],
@@ -3733,7 +3733,7 @@ def make_fig75_ch16_voice_jailbreak_asr() -> tuple[Path, dict[str, Any]]:
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("对抗扰动幅度上限 $\\varepsilon_\\infty$（归一化声学特征空间，对应 E16-02）")
     ax.set_ylabel("越狱绕过成功率 ASR（%）")
-    ax.set_title("(b) AdvWave 梯度声学扰动强度、隐蔽性 SNR 与平滑防御", fontsize=10.0, pad=8)
+    ax.set_title("(b) 梯度声学扰动强度、隐蔽性 SNR 与平滑防御（机理仿真）", fontsize=9.8, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
@@ -4733,12 +4733,12 @@ def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.40, 1.24)
     ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("异常检测 $\\mathrm{pAUC}_{0.1}$ (越高越好)")
-    ax.set_title("(a) DCASE 2025 轴承工况域偏移与 16 样本双中心适配", fontsize=10.1, pad=8)
+    ax.set_title("(a) 工业轴承工况域偏移与 16 样本双中心适配（机理仿真）", fontsize=9.9, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     # (b) Single-mic collapse (0.5432) vs Dual-mic noise robustness (0.9937)
     ax = axes[1]
-    conds_b = ["强车间背景噪声\n单麦方案 (崩溃)", "DCASE 2026 双麦\n空间抵消 (鲁棒)"]
+    conds_b = ["强车间背景噪声\n单麦方案 (崩溃)", "双麦空间抵消\n方案 (鲁棒)"]
     vals_b = [single_pauc, dual_pauc]
     cols_b = [PALETTE["rust"], PALETTE["teal"]]
     xb = np.arange(len(conds_b))
@@ -4763,7 +4763,7 @@ def make_fig82b_ch18_industrial_dcase_shift() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.40, 1.24)
     ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("异常检测 $\\mathrm{pAUC}_{0.1}$ (越高越好)")
-    ax.set_title("(b) 强车间噪声下单麦崩溃 vs. 双麦空间抵消（E18-14）", fontsize=10.1, pad=8)
+    ax.set_title("(b) 强车间噪声下单麦崩溃 vs. 双麦空间抵消（机理仿真，E18-14）", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     return save_with_provenance(

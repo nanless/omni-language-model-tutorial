@@ -637,7 +637,7 @@ def make_fig145_concept_conv1d_causal_padding() -> Path:
 def make_fig146_concept_interleaved_ar_strip() -> Path:
     fig, ax = setup_canvas(
         (13.4, 5.70), (0, 13.4), (0, 5.70),
-        "单流纯语音自回归 vs 文本-语音 13:26 交错自回归序列编排（GLM-4-Voice / Step-Audio-2）",
+        "单流纯语音自回归 vs 文本-语音 13:26 固定交错编排（GLM-4-Voice）与动态交错演进",
     )
 
     # ---- Panel (a) Top: Single-Stream Flat Audio Tokens ----
@@ -665,7 +665,7 @@ def make_fig146_concept_interleaved_ar_strip() -> Path:
     # ---- Panel (b) Bottom: 13:26 Interleaved Text-Audio AR Strip ----
     draw_header_card(
         ax, 0.20, 0.78, 13.00, 2.70,
-        "(b) 文本-语音 13:26 交错自回归：同一因果注意力链 + 共享 KV Cache + 极速首音起播",
+        "(b) GLM-4-Voice 文本-语音 13:26 固定交错自回归：同一因果注意力链 + 共享 KV Cache + 极速首音起播",
         ec=PALETTE["teal"], fc=PALETTE["bg"], header_h=0.40, title_fs=8.7,
     )
 
@@ -713,8 +713,8 @@ def make_fig146_concept_interleaved_ar_strip() -> Path:
 
     # Bottom takeaway bar
     draw_box(ax, 0.20, 0.14, 13.00, 0.48,
-             "为何选 13:26 (1:2) 交错？既免去等整段文本写完才开口的高延迟，又借短文本块锁住语言推理与发音准确度！",
-             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=8.4, text_color=PALETTE["teal"], fontweight=600, rounding=0.06, zorder=4)
+             "排程归属区分：GLM-4-Voice 固定 13 文 : 26 音块锁住推理；Step-Audio-2 / Qwen3.5 ARIA 则按语义边界自适应动态交错",
+             fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.05, fontsize=8.2, text_color=PALETTE["teal"], fontweight=600, rounding=0.06, zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig146_concept_interleaved_ar_strip.png")
 

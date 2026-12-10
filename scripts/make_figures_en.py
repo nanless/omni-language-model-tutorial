@@ -158,10 +158,26 @@ def _sanitize_fullwidth_punct(text: str) -> str:
     return text.translate(trans)
 
 
+def _unwrap_soft_cjk(s: str) -> str:
+    """Normalize soft line breaks and CJK-adjacent spacing so re-wrapped titles still match."""
+    t = re.sub(r"\s+", " ", s.strip())
+    return re.sub(
+        r"(?<=[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef])\s+"
+        r"|\s+(?=[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef])",
+        "",
+        t,
+    )
+
+
 class Translator:
     def __init__(self, path: Path) -> None:
         payload = json.loads(path.read_text(encoding="utf-8"))
         self.exact: dict[str, str] = dict(payload.get("exact", {}))
+        self.unwrapped_exact: dict[str, str] = {}
+        for k, v in self.exact.items():
+            uk = _unwrap_soft_cjk(k)
+            if uk not in self.unwrapped_exact:
+                self.unwrapped_exact[uk] = v
         self.overrides: dict[str, dict[str, str]] = payload.get("figure_overrides", {})
         self.table_sha256_full = hashlib.sha256(path.read_bytes()).hexdigest()
         self.table_sha256 = self.table_sha256_full[:16]
@@ -186,6 +202,12 @@ class Translator:
                 joined = "\n".join(parts)
                 if not CJK_RE.search(joined):
                     return joined
+            uk = _unwrap_soft_cjk(stripped)
+            if uk in self.unwrapped_exact:
+                return self.unwrapped_exact[uk]
+            no_nl = stripped.replace("\n", "")
+            if no_nl in self.exact:
+                return self.exact[no_nl]
             cleaned = _sanitize_fullwidth_punct(text)
             if not CJK_RE.search(cleaned):
                 return cleaned

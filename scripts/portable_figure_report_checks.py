@@ -778,11 +778,23 @@ def _oracle_fig43(m: dict[str, Any], _root: Path) -> None:
 
 def _oracle_fig44(m: dict[str, Any], _root: Path) -> None:
     by_method = {row["method"]: row for row in m["separation_methods"]}
+    _close(by_method["flowsep"]["saj_overall"], 2.27, "fig44/flowsep/saj_overall")
+    _close(by_method["audiosep"]["saj_overall"], 2.67, "fig44/audiosep/saj_overall")
+    _close(by_method["sam_audio"]["saj_overall"], 4.52, "fig44/sam_audio/saj_overall")
+    _close(by_method["flowsep"]["human_ovr"], 2.42, "fig44/flowsep/human_ovr")
+    _close(by_method["audiosep"]["human_ovr"], 2.85, "fig44/audiosep/human_ovr")
+    _close(by_method["sam_audio"]["human_ovr"], 4.09, "fig44/sam_audio/human_ovr")
     _require(
-        by_method["dual_stem_sam_audio"]["si_sdr_db"]
-        > by_method["single_stem_cfm"]["si_sdr_db"]
-        > by_method["binary_stft_mask"]["si_sdr_db"],
-        "fig44: dual_stem SI-SDR ordering violated",
+        by_method["sam_audio"]["saj_overall"]
+        > by_method["audiosep"]["saj_overall"]
+        > by_method["flowsep"]["saj_overall"],
+        "fig44: empirical SAJ ordering violated",
+    )
+    _require(
+        by_method["sam_audio"]["human_ovr"]
+        > by_method["audiosep"]["human_ovr"]
+        > by_method["flowsep"]["human_ovr"],
+        "fig44: empirical Human OVR ordering violated",
     )
     bok = m["best_of_k"]
     _close(bok["ks"], [1, 2, 4, 8, 16], "fig44/best_of_k/ks")
@@ -2273,8 +2285,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/best_of_k/mean_db/*
         f:/best_of_k/p10_db/*
         f:/best_of_k/p90_db/*
-        f:/separation_methods/*/energy_conservation_err_pct
-        f:/separation_methods/*/si_sdr_db
+        f:/separation_methods/*/human_ovr
+        f:/separation_methods/*/saj_overall
     """,
     45: """
         f:/median_ms

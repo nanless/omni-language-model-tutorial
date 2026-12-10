@@ -1077,38 +1077,38 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=1.0, fontsize=7.65)
 
     # ---- Top-Right Band (FULL-WIDTH Header Bar!): Co-articulation -> Motion -> Renderer ----
-    draw_box(ax, 2.86, 5.02, 10.54, 1.46, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.25, rounding=0.09)
-    draw_box(ax, 3.00, 6.08, 10.26, 0.32,
+    draw_box(ax, 2.86, 5.10, 10.54, 1.42, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.25, rounding=0.09)
+    draw_box(ax, 3.00, 6.14, 10.26, 0.31,
              "上路：协同发音前瞻 (12.5 Hz) → Audio2Motion (25–30 fps) → 实时神经渲染 → 听者反馈",
              fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.7, fontsize=8.0, text_color="#FFFFFF", rounding=0.05, fontweight=600)
 
-    draw_box(ax, 3.00, 5.10, 2.22, 0.88,
+    draw_box(ax, 3.00, 5.18, 2.22, 0.86,
              "协同发音滑窗\n前瞻 40–80 ms\n捕捉唇舌提前形变",
              fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.6)
-    draw_box(ax, 5.54, 5.10, 2.52, 0.88,
+    draw_box(ax, 5.54, 5.18, 2.52, 0.86,
              "Audio2Motion 动作头\nAvatar Forcing / 单步\n25–30 fps 动作潜态",
              fc="#FFFFFF", ec=PALETTE["plum"], lw=1.05, fontsize=7.6)
-    draw_box(ax, 8.38, 5.10, 2.40, 0.88,
+    draw_box(ax, 8.38, 5.18, 2.40, 0.86,
              "实时神经渲染器\n3DGS (90 FPS) /\n2D DiT 实时出帧",
              fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.05, fontsize=7.6)
-    draw_box(ax, 11.10, 5.10, 2.16, 0.88,
+    draw_box(ax, 11.10, 5.18, 2.16, 0.86,
              "听者微表情反馈\n倾听注视 / 点头\n消除「死人凝视」",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.0, fontsize=7.6)
-    draw_arrow(ax, (5.25, 5.54), (5.51, 5.54), color=PALETTE["ink"], lw=1.35)
-    draw_arrow(ax, (8.09, 5.54), (8.35, 5.54), color=PALETTE["ink"], lw=1.35)
-    draw_arrow(ax, (10.81, 5.54), (11.07, 5.54), color=PALETTE["ochre"], lw=1.35)
+    draw_arrow(ax, (5.25, 5.61), (5.51, 5.61), color=PALETTE["ink"], lw=1.35)
+    draw_arrow(ax, (8.09, 5.61), (8.35, 5.61), color=PALETTE["ink"], lw=1.35)
+    draw_arrow(ax, (10.81, 5.61), (11.07, 5.61), color=PALETTE["ochre"], lw=1.35)
 
     # ---- Center-Right Band (FULL-WIDTH Header Bar!): Multi-Clock PTS Lock Timeline with ms ticks ----
-    draw_box(ax, 2.86, 2.18, 10.54, 2.48, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.25, rounding=0.09)
-    draw_box(ax, 3.00, 4.28, 10.26, 0.30,
+    draw_box(ax, 2.86, 2.18, 10.54, 2.40, "", fc=PALETTE["bg"], ec=PALETTE["rust"], lw=1.25, rounding=0.09)
+    draw_box(ax, 3.00, 4.22, 10.26, 0.29,
              "中路：共享 PTS 锁相时序（24 kHz / 12.5 Hz / 25–30 fps）与 EBU R37 播出窗 [-60, +40] ms（ITU-R BT.1359 可察觉 [-125, +45] ms）",
              fc=PALETTE["rust"], ec=PALETTE["rust"], lw=0.7, fontsize=7.65, text_color="#FFFFFF", rounding=0.05, fontweight=600)
 
-    draw_arrow(ax, (9.58, 5.06), (9.58, 4.64), color=PALETTE["blue"], lw=1.55, zorder=7)
-    ax.text(9.74, 4.84, "带源 PTS 注入", ha="left", va="center", fontsize=7.5, color=PALETTE["blue"], fontweight=600,
-            bbox=dict(boxstyle="round,pad=0.06", fc="#FFFFFF", ec="none", alpha=0.96), zorder=8)
+    draw_arrow(ax, (9.58, 5.09), (9.58, 4.59), color=PALETTE["blue"], lw=1.55, zorder=7)
+    ax.text(9.76, 4.84, "带源 PTS 注入", ha="left", va="center", fontsize=7.5, color=PALETTE["blue"], fontweight=600,
+            bbox=dict(boxstyle="round,pad=0.08", fc="#FFFFFF", ec="none", alpha=0.96), zorder=8)
 
-    draw_box(ax, 3.00, 2.30, 10.26, 1.92, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.9, rounding=0.06)
+    draw_box(ax, 3.00, 2.28, 10.26, 1.88, "", fc="#FFFFFF", ec=PALETTE["line"], lw=0.9, rounding=0.06)
     tx0, tx1 = 5.08, 13.02
     x_t0 = 5.42
     x_step = 1.62  # 40 ms per grid unit -> 0, 40, 80, 120, 160 ms
@@ -1118,13 +1118,13 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
     # Concrete ms grid ticks: 0, 40, 80, 120, 160 ms
     for k, ms_lbl in enumerate(["0 ms", "40 ms", "80 ms", "120 ms", "160 ms"]):
         xk = x_t0 + k * x_step
-        ax.plot([xk, xk], [2.62, 4.02], color=PALETTE["line"], lw=0.7, ls=":", zorder=4)
+        ax.plot([xk, xk], [2.62, 3.98], color=PALETTE["line"], lw=0.7, ls=":", zorder=4)
         ax.text(xk, 2.45, ms_lbl, ha="center", va="center", fontsize=7.5, color=PALETTE["slate"], fontweight=600 if k == 2 else "normal", zorder=6)
 
     # EBU R37 [-60, +40] ms tight safe tolerance band around x_lock
-    ax.add_patch(Rectangle((x_lock - 0.72, 2.66), 1.24, 1.38, facecolor=TINTS["rust"], edgecolor="none", alpha=0.52, zorder=4))
-    ax.plot([x_lock, x_lock], [2.62, 4.10], color=PALETTE["rust"], lw=1.65, ls="--", zorder=7)
-    draw_box(ax, x_lock - 1.36, 3.96, 2.84, 0.24, "PTS 锁相点 (EBU R37 [-60, +40] ms)",
+    ax.add_patch(Rectangle((x_lock - 0.72, 2.66), 1.24, 1.32, facecolor=TINTS["rust"], edgecolor="none", alpha=0.52, zorder=4))
+    ax.plot([x_lock, x_lock], [2.62, 4.04], color=PALETTE["rust"], lw=1.65, ls="--", zorder=7)
+    draw_box(ax, x_lock - 1.36, 3.90, 2.84, 0.23, "PTS 锁相点 (EBU R37 [-60, +40] ms)",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=0.8, fontsize=7.45, text_color=PALETTE["rust"], fontweight=600, rounding=0.04, zorder=8)
 
     # Track 1: Audio Master Clock 24 kHz + 12.5 Hz (80 ms)
@@ -1293,7 +1293,7 @@ def make_fig138_concept_four_domain_shift_axes() -> Path:
     draw_box(ax, 3.66, 2.74, 6.28, 1.04,
              "主流语音 Tokenizer 五条「温室预设」\n"
              "英语单语  ·  健常成人  ·  空气声波  ·  80 Hz–8 kHz  ·  消费级麦克风\n"
-             "诊断铁律：先核采样率 f_s、滤波核、量化瓶颈与时间窗是否匹配物理载体",
+             "诊断铁律：先核采样率 $f_s$、滤波核、量化瓶颈与时间窗是否匹配物理载体",
              fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=1.45, fontsize=7.8, fontweight=600, rounding=0.12, zorder=6)
 
     # ---- Axis 1 (Top-Left, Blue): Language & Tone f0 Shift ----
@@ -1301,11 +1301,11 @@ def make_fig138_concept_four_domain_shift_axes() -> Path:
     draw_box(ax, 0.34, 5.92, 5.92, 0.34, "轴一：语言与声调偏移（超音段与语码转换）",
              fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=8.1, text_color="#FFFFFF", rounding=0.05, fontweight=600)
     ax.text(0.44, 5.76,
-            "• 失效：低码率 VQ 抹平词汇声调 f0，单语 LID 劫持中英混说\n"
+            "• 失效：低码率 VQ 抹平词汇声调 $f_0$，单语 LID 劫持中英混说\n"
             "• 破局：说话人归一化半音 + ToneUnit FSQ + 多语 ASR",
             ha="left", va="top", fontsize=7.65, color=PALETTE["ink"], linespacing=1.34, zorder=5)
     draw_box(ax, 0.38, 4.30, 5.84, 0.84, "", fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, rounding=0.05)
-    ax.text(0.50, 4.72, "四声 f0:", ha="left", va="center", fontsize=7.6, fontweight=600, color=PALETTE["blue"], zorder=5)
+    ax.text(0.50, 4.72, "四声 $f_0$:", ha="left", va="center", fontsize=7.6, fontweight=600, color=PALETTE["blue"], zorder=5)
     tone_t = np.linspace(0, 1, 40)
     tones = [
         (1.42, 0.78 + 0.0 * tone_t, "阴平55"),
@@ -1763,7 +1763,7 @@ def make_fig141_concept_six_layer_triage_map() -> Path:
             color=PALETTE["teal"], lw=1.7, zorder=5)
     draw_arrow(ax, (0.36, l4_py), (l4_sx - 0.02, l4_py), color=PALETTE["teal"], lw=1.7)
     ax.text(l3_rx + 0.42, l3_dy + 0.14, "通过", ha="center", va="bottom", fontsize=7.6, fontweight=600, color=PALETTE["teal"], zorder=6)
-    draw_box(ax, 4.72, 3.01, 4.16, 0.26, "L1–L3 采集 / 编解码 / 主干正常 → 进入 L4–L6 对齐与运行时排查",
+    draw_box(ax, 3.80, 3.00, 6.00, 0.28, "L1–L3 采集 / 编解码 / 主干正常 → 进入 L4–L6 对齐与运行时排查",
              fc="#FFFFFF", ec=PALETTE["teal"], lw=0.85, fontsize=7.55, text_color=PALETTE["teal"], fontweight=600, rounding=0.05, zorder=6)
 
     # Green Pass connectors L4 -> L5 and L5 -> L6

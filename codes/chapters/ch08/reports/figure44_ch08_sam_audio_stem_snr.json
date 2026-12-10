@@ -4,30 +4,30 @@
   "chapter": "ch08",
   "seed": 2026,
   "source_script": "scripts/make_quant_part1.py",
-  "source_script_sha256": "8f74b0c589d874bedd6a3a76f3686f3a4e952a1ddb3384f9aa17262f80d27682",
+  "source_script_sha256": "60e0743e7f6c2c79e96cc9f9c6e98eecf65599add025310ce7ab13db0b6b3601",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "5d962642b7ca973a8daf23750702f867cb76db4dcc4ebe7b2c9a880af583a1c2",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch00/quickstart_demo.py": "d23810d37333cf0eca076ed5ded3befb05ae08d813d392929623b8384f91cd5e",
-    "scripts/make_quant_part1.py": "8f74b0c589d874bedd6a3a76f3686f3a4e952a1ddb3384f9aa17262f80d27682",
-    "scripts/quant_style.py": "8ba510ba317a51e05777e4b6a3aba308ea5bef043b41abd06f5c5c9e600048c8"
+    "scripts/make_quant_part1.py": "60e0743e7f6c2c79e96cc9f9c6e98eecf65599add025310ce7ab13db0b6b3601",
+    "scripts/quant_style.py": "8ece74116b3c6aea99ae973a999c66326787b78c99d28cfd6a29006a12f48085"
   },
   "metrics": {
     "separation_methods": [
       {
-        "method": "binary_stft_mask",
-        "si_sdr_db": 4.13994798,
-        "energy_conservation_err_pct": 0.0
+        "method": "flowsep",
+        "saj_overall": 2.27,
+        "human_ovr": 2.42
       },
       {
-        "method": "single_stem_cfm",
-        "si_sdr_db": 16.97337755,
-        "energy_conservation_err_pct": 24.40082774
+        "method": "audiosep",
+        "saj_overall": 2.67,
+        "human_ovr": 2.85
       },
       {
-        "method": "dual_stem_sam_audio",
-        "si_sdr_db": 25.02257464,
-        "energy_conservation_err_pct": 5.03563896
+        "method": "sam_audio",
+        "saj_overall": 4.52,
+        "human_ovr": 4.09
       }
     ],
     "best_of_k": {
@@ -39,27 +39,27 @@
         16
       ],
       "mean_db": [
-        14.23839691,
-        15.25472122,
-        16.05644222,
-        16.7611815,
-        17.37063534
+        14.20580021,
+        15.23603233,
+        16.06768056,
+        16.74680897,
+        17.3688933
       ],
       "p10_db": [
-        11.97019916,
-        13.41404981,
-        14.51449385,
-        15.40219085,
-        16.18966947
+        11.81522897,
+        13.3748933,
+        14.50500262,
+        15.39359331,
+        16.17142683
       ],
       "p90_db": [
-        16.52579528,
-        17.20519128,
-        17.67892858,
-        18.15824155,
-        18.63512392
+        16.54035799,
+        17.17491724,
+        17.68418519,
+        18.19259971,
+        18.64499443
       ],
-      "k8_gain_over_k1_db": 2.52278459
+      "k8_gain_over_k1_db": 2.54100876
     }
   }
 }

@@ -329,12 +329,12 @@ $$
 
 In `E07-09`, angry acoustic margin $\Delta_a = 2.4 - (-0.8) = 3.2$ against flattering lexical margin $\Delta_t = 3.0 - (-1.0) = 4.0$ yields exact flip threshold $\alpha^* = 3.2 / 7.2 = 4/9 \approx 0.4444$. At $\alpha=0.35$, the model catches angry sarcasm; by $\alpha=0.50$, literal text hijacks prediction to "happy." Remedies include SECap's MI disentanglement, contrastive same-text/opposite-emotion pairs, and prompting models to describe raw prosody before judging sentiment.
 
-![Figure 37: Neutral collapse under transcript-only SER, diagonal recall recovery with acoustic prosody, and continuous valence–arousal emotion space](../figures_en/fig37_ch07_ser_prosody_confusion.png)
+![Figure 37: Neutral collapse under transcript-only SER, diagonal recall recovery with acoustic prosody, and continuous valence–arousal emotion space (mechanistic simulation)](../figures_en/fig37_ch07_ser_prosody_confusion.png)
 
-Read **Figure 37** left to right to compare stripping sound away versus retaining prosody:
+Read **Figure 37** (an illustrative mechanistic confusion-matrix and Gaussian-cluster simulation rather than a single-corpus leaderboard) left to right to compare stripping sound away versus retaining prosody:
 
-1. **Left panel (a) — transcript-only "neutral black hole"**: Focus on the red dashed box on the left column. Dropping acoustic prosody and judging emotion from ASR transcripts alone flattens **`41%`** of Happy, **`36%`** of Angry, and **`44%`** of Sad utterances into Neutral—erasing nearly half of true affect and sarcasm at the text bottleneck.
-2. **Center panel (b) — diagonal recovery with acoustic prosody**: Adding $F_0$, energy, and speaking rate lifts row-normalized recall across Neutral, Happy, Angry, and Sad cleanly to **`84%–87%`**, shrinking off-diagonal confusions into single digits.
+1. **Left panel (a) — transcript-only "neutral black hole" (mechanistic simulation)**: Focus on the red dashed box on the left column. In this simulated bottleneck, judging emotion from ASR transcripts alone flattens **`41%`** of Happy, **`36%`** of Angry, and **`44%`** of Sad utterances into Neutral—erasing nearly half of true affect and sarcasm.
+2. **Center panel (b) — diagonal recovery with acoustic prosody (mechanistic simulation)**: Adding $F_0$, energy, and speaking rate lifts simulated row-normalized recall across Neutral, Happy, Angry, and Sad cleanly to **`84%–87%`**, shrinking off-diagonal confusions into single digits.
 3. **Right panel (c) — continuous 2D Valence–Arousal space**: Projecting the four clusters onto the continuous affective plane shows why both modalities matter. Vertical **Arousal** aligns directly with pure acoustic physics—high-arousal Angry and Happy sit up top (higher $F_0$, stronger energy, faster pace) while low-arousal Sad sits below (flat pitch, longer pauses)—whereas horizontal **Valence** splits negative (left: Angry/Sad) from positive (right: Happy), requiring linguistic context alongside prosody. Cross-corpus z-norm recovery and Eq. (7-10)'s sarcasm flip at $\alpha^* = 4/9$ are verified numerically in `E07-08` and `E07-09`.
 
 > **Failure Boundary**: In cross-corpus or open-mic deployment, omitting speaker-level prosodic z-normalization and same-text/opposite-affect contrastive training triggers over 15-point UA drops on unseen speakers and high-confidence misclassifications of sarcasm as literal sentiment.
@@ -421,13 +421,13 @@ In `E07-10` and `E07-11` ($T_a=200$, $\Delta_{\mathrm{mod}}=1.6$, $\lambda_{\mat
 
 **Step 4: Visual Guide**.
 
-![Figure 38: Inverted Audio-CoT scaling turnover vs. MGRD acoustic-grounded scaling and analytical long-chain audio attention dilution](../figures_en/fig38_ch07_audio_cot_inverted_scaling.png)
+![Figure 38: Inverted Audio-CoT scaling turnover vs. acoustic-grounded scaling and analytical long-chain audio attention dilution (mechanistic simulation)](../figures_en/fig38_ch07_audio_cot_inverted_scaling.png)
 
 ![Figure 111: Surrogate Textual Thinking under a sarcastic clip vs. Step-Audio-R1's three-step MGRD self-distillation loop](../figures_en/fig111_concept_inverted_scaling_mgrd.png)
 
-Read **Figure 38** and **Figure 111** together across three steps—symptom, mechanism, and cure:
+Read **Figure 38** (mechanistic scaling simulation) and **Figure 111** together across three steps—symptom, mechanism, and cure (empirical fixed-budget benchmark averages appear in §7.4.3 Table 1):
 
-1. **Figure 38 left panel (a) — locate the `≈ 50 tok` inverted-scaling peak**: The red dashed **TSR** curve peaks near **`≈ 50` tokens** (closely matching `E07-11`'s analytical peak $L^* = 40$ tokens) and then falls steadily below `60%` as overthinking takes over. The ochre dash-dotted **length-capped concise CoT** (`≈ 50–128 tok`) buys temporary relief; only solid green **MGRD-grounded ATT** climbs monotonically to `83.6%`.
+1. **Figure 38 left panel (a) — locate the `≈ 50 tok` inverted-scaling peak (mechanistic simulation)**: The red dashed **text-surrogate CoT (TSR)** curve peaks near **`≈ 50` tokens** (matching `E07-11`'s analytical peak $L^* = 40$ tokens) and then degrades below `60%` as overthinking takes over. The ochre dash-dotted **length-capped concise CoT** (`≈ 50–128 tok`) offers only a temporary cap, whereas solid green **acoustic-reanchored CoT (MGRD mechanism)** scales monotonically with deliberation budget.
 2. **Figure 38 right panel (b) — verify Eq. (7-11) attention dilution**: Starting around `80%` audio attention share, dashed TSR crosses the `< 10%` audio-evidence failure threshold near step `160`, whereas solid ATT keeps looking back at audio K/V and stays well above the threshold even at step `600`.
 3. **Figure 111 — connect `"Great, overtime again!"` with the `① → ② → ③` MGRD loop**: The top red dashed box traces STT collapsing audio attention from **`42%`** (`L=20`) → **`18%`** (`L=150`) → **`7%`** (`L=400`), flipping the answer to `[Happy]`. The bottom green solid box shows anchored ATT holding an attention floor **`≥ 44%`** (`48% / 46% / 44%`) via **`① Cold-Start SFT → ② Acoustic-Anchor Filter (dual gate: right answer + acoustic evidence) → ③ Iter SFT + GRPO`** across outer $M$-round self-distillation, where $R = r_{\mathrm{acc}} + \lambda r_{\mathrm{acoust}} + r_{\mathrm{fmt}}$ weights accuracy, acoustic grounding, and format (RL optimization in Chapter 11). The right panel confirms scaling reversal: **`98.7%`** (ATT/MGRD positive scale) vs. **`59.1%`** (STT inverse scaling) on Big-Bench Audio, lifting the 5-task average from `68.3%` to `83.6%`.
 

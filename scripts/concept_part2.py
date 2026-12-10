@@ -316,9 +316,9 @@ def make_fig104_concept_llm_asr_pipeline() -> Path:
 
     # Stage ②: Audio Encoder
     draw_header_card(ax, 2.82, 1.66, 2.30, 3.24, "② 连续语音编码器", ec=PALETTE["blue"], fc=TINTS["blue"], title_fs=8.3)
-    draw_box(ax, 2.96, 3.38, 2.02, 0.92,
-             "• Whisper / SenseVoice\n• FastConformer (50 Hz)\n(Qwen3-ASR AuT: 8× → 12.5 Hz)",
-             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.3, ha="left", pad_x=0.09, zorder=4)
+    draw_box(ax, 2.92, 3.38, 2.10, 0.92,
+             "• Whisper / SenseVoice\n• FastConformer (50 Hz)\n• Qwen3-ASR AuT (12.5 Hz)",
+             fc="#FFFFFF", ec=PALETTE["blue"], lw=0.85, fontsize=7.2, ha="left", pad_x=0.07, zorder=4)
     ax.text(3.97, 3.12, "卷积降采样 2× (50 Hz)", ha="center", va="center", fontsize=7.6, color=PALETTE["blue"], zorder=5)
     draw_frame_strip(ax, 3.00, 2.64, 1.94, 0.28, 8, "#C7DCF0", PALETTE["blue"], gap=0.03, zorder=5)
     draw_box(ax, 2.96, 1.82, 2.02, 0.64, "[B, 250, 1280]\n冻结或低 lr 微调",

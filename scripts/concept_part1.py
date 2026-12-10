@@ -1751,11 +1751,11 @@ def make_fig99_concept_split_rvq_mimi() -> Path:
     draw_box(ax, 0.20, 3.84, 13.20, 1.50, "", fc="#FDF5F3", ec=PALETTE["rust"], lw=1.2, ls="--", rounding=0.11, zorder=2)
     ax.text(
         0.42, 5.10,
-        "(a) 串联 RVQ 冲突（SpeechTokenizer）：CB0 兼任语义蒸馏，迫使首级残差 r₁ = z_s − q₀ 暴涨",
+        r"(a) 串联 RVQ 冲突（SpeechTokenizer）：CB0 兼任语义蒸馏，迫使首级残差 $r_1 = z_s - q_0$ 暴涨",
         ha="left", va="center", fontsize=8.3, color=PALETTE["rust"], fontweight="semibold", zorder=4,
     )
     draw_box(ax, 0.40, 4.00, 1.54, 0.80, "编码隐态\n$z_s$", fc="#FFFFFF", ec=PALETTE["slate"], lw=1.0, fontsize=7.9, zorder=4)
-    draw_box(ax, 2.38, 4.00, 2.24, 0.80, "CB0（语义蒸馏）\nHuBERT 特征对齐 → q₀", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.05, fontsize=7.65, zorder=4)
+    draw_box(ax, 2.38, 4.00, 2.24, 0.80, "CB0（语义蒸馏）\nHuBERT 特征对齐 $\\to q_0$", fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.05, fontsize=7.65, zorder=4)
     # Big residual box with mini visual red energy bar showing r_1 explosion!
     draw_box(ax, 5.06, 4.00, 2.74, 0.80, "", fc="#FFFFFF", ec=PALETTE["rust"], lw=1.05, rounding=0.07, zorder=4)
     ax.add_patch(Rectangle((5.20, 4.10), 0.16, 0.22, facecolor=TINTS["teal"], edgecolor=PALETTE["teal"], lw=0.6, zorder=5))
@@ -1783,7 +1783,7 @@ def make_fig99_concept_split_rvq_mimi() -> Path:
     # ② Causal SEANet + Transformer encoder (strictly 3 lines!)
     draw_box(
         ax, 2.28, 1.24, 2.08, 1.84,
-        "② 因果 SEANet\n步长 (4,5,6,8) + 8L Trans\n→ z_s: (B, 512, 12.5T)",
+        "② 因果 SEANet\n步长 (4,5,6,8) + 8L Trans\n$\\to z_s$: (B, 512, 12.5T)",
         fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.15, fontsize=7.55, linespacing=1.42, rounding=0.08, zorder=4,
     )
     draw_arrow(ax, (2.03, 2.16), (2.25, 2.16), color=PALETTE["blue"], lw=1.4, zorder=5)
@@ -1794,7 +1794,7 @@ def make_fig99_concept_split_rvq_mimi() -> Path:
         ax.add_patch(Rectangle((4.90, 2.36 + bi * 0.095), 0.22, 0.068, facecolor=PALETTE["teal"], edgecolor="none", alpha=0.84, zorder=5))
     ax.text(
         6.62, 2.70,
-        "③a 声学分支 CB1..7（7 级 RVQ）\n直接量化原 $z_s$（非语义残差）→ $\\hat{z}_{\\mathrm{ac}}$",
+        "③a 声学分支 CB1..7（7 级 RVQ）\n码本 ID: (B, 7, 12.5T) $\\to \\hat{z}_{\\mathrm{ac}}$",
         ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], linespacing=1.38, zorder=5,
     )
 
@@ -1802,13 +1802,13 @@ def make_fig99_concept_split_rvq_mimi() -> Path:
     ax.add_patch(Rectangle((4.90, 1.40), 0.22, 0.48, facecolor=PALETTE["ochre"], edgecolor="none", alpha=0.88, zorder=5))
     ax.text(
         6.62, 1.64,
-        "③b 语义分支 CB0（1 级 VQ, V=2048）\n独立投影量化 → $\\hat{z}_{\\mathrm{sem}}$",
+        "③b 语义分支 CB0（1 级 VQ, V=2048）\n码本 ID: (B, 1, 12.5T) $\\to \\hat{z}_{\\mathrm{sem}}$",
         ha="center", va="center", fontsize=7.55, color=PALETTE["ink"], linespacing=1.38, zorder=5,
     )
 
     draw_box(
         ax, 4.78, 0.32, 3.36, 0.58,
-        "冻结 WavLM-L6 (12.5 Hz) 余弦蒸馏 L_distill\n（仅训练期 · 仅监督 CB0 语义分支）",
+        "冻结 WavLM-L6 (12.5 Hz) 余弦蒸馏 $\\mathcal{L}_{\\mathrm{distill}}$\n（仅训练期 · 仅监督 CB0 语义分支）",
         fc="#FFFFFF", ec=PALETTE["plum"], lw=1.0, ls="--", fontsize=7.5, text_color=PALETTE["plum"], rounding=0.07, zorder=4,
     )
 
@@ -1816,12 +1816,17 @@ def make_fig99_concept_split_rvq_mimi() -> Path:
     draw_arrow(ax, (4.39, 1.92), (4.75, 1.64), color=PALETTE["ochre"], lw=1.4, zorder=5)
     draw_arrow(ax, (6.46, 0.93), (6.46, 1.15), color=PALETTE["plum"], lw=1.35, ls="--", head_length=4.0, head_width=2.6, zorder=5)
 
-    # Additive recombination circle + output token tensor shape
-    ax.add_patch(Circle((8.78, 2.16), 0.30, facecolor="#FFFFFF", edgecolor=PALETTE["ink"], lw=1.45, zorder=5))
-    ax.text(8.78, 2.16, "+", ha="center", va="center", fontsize=14.5, color=PALETTE["ink"], fontweight="semibold", zorder=6)
+    # Discrete 8-codebook ID badge vs summed 512-D continuous decoder latent
     draw_box(
-        ax, 8.20, 1.14, 1.24, 0.56,
-        "$\\hat{z} = \\hat{z}_{\\mathrm{sem}} + \\hat{z}_{\\mathrm{ac}}$\n(B, 8, 12.5T)",
+        ax, 8.18, 2.70, 1.26, 0.54,
+        "离散码流 ID\n(B, 8, 12.5T)",
+        fc=TINTS["ochre"], ec=PALETTE["ochre"], lw=0.85, fontsize=7.5, text_color=PALETTE["ink"], linespacing=1.24, rounding=0.05, zorder=5,
+    )
+    ax.add_patch(Circle((8.78, 2.16), 0.28, facecolor="#FFFFFF", edgecolor=PALETTE["ink"], lw=1.45, zorder=5))
+    ax.text(8.78, 2.16, "+", ha="center", va="center", fontsize=14.0, color=PALETTE["ink"], fontweight="semibold", zorder=6)
+    draw_box(
+        ax, 8.18, 1.08, 1.26, 0.62,
+        "$\\hat{z} = \\hat{z}_{\\mathrm{sem}} + \\hat{z}_{\\mathrm{ac}}$\n(B, 512, 12.5T)",
         fc="#FFFFFF", ec=PALETTE["line"], lw=0.85, fontsize=7.5, text_color=PALETTE["ink"], linespacing=1.28, rounding=0.05, zorder=5,
     )
     draw_arrow(ax, (8.17, 2.66), (8.52, 2.34), color=PALETTE["teal"], lw=1.4, zorder=5)
@@ -2231,21 +2236,21 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     t_aud = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
     ax3d.scatter(
         t_aud, t_aud, t_aud, color=PALETTE["teal"], s=66, edgecolor="#111111", lw=0.8, zorder=6,
-        label="音频 (p_t,p_t,p_t) @ 40 ms",
+        label=r"音频 $(p_t,p_t,p_t)$ @ 40 ms",
     )
 
     for pt_v, col, lbl in [
-        (1.0, PALETTE["blue"], "视频帧 #1 (p_t=1, r, c)"),
-        (4.0, PALETTE["rust"], "视频帧 #2 (p_t=4, r, c)"),
+        (1.0, PALETTE["blue"], r"视频帧 #1 ($p_t=1, r, c$)"),
+        (4.0, PALETTE["rust"], r"视频帧 #2 ($p_t=4, r, c$)"),
     ]:
         rr, cc = np.meshgrid(np.linspace(0.5, 4.5, 4), np.linspace(0.5, 4.5, 4))
         tt = np.full_like(rr, pt_v)
         ax3d.plot_surface(tt, rr, cc, color=col, alpha=0.20, edgecolor=col, linewidth=0.5)
         ax3d.scatter(tt.ravel(), rr.ravel(), cc.ravel(), color=col, s=22, label=lbl)
 
-    ax3d.set_xlabel("时间 p_t (40 ms tick)", fontsize=8.4, labelpad=6)
-    ax3d.set_ylabel("空间高 p_h (行 r)", fontsize=8.4, labelpad=6)
-    ax3d.set_zlabel("空间宽 p_w (列 c)", fontsize=8.4, labelpad=5)
+    ax3d.set_xlabel(r"时间 $p_t$ (40 ms tick)", fontsize=8.4, labelpad=6)
+    ax3d.set_ylabel(r"空间高 $p_h$ (行 $r$)", fontsize=8.4, labelpad=6)
+    ax3d.set_zlabel(r"空间宽 $p_w$ (列 $c$)", fontsize=8.4, labelpad=5)
     ax3d.set_xlim(0, 5.5)
     ax3d.set_ylim(0, 5.5)
     ax3d.set_zlim(0, 5.5)
@@ -2263,16 +2268,16 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     draw_box(ax2, 0.20, 3.80, 10.20, 1.82, "", fc=TINTS["blue"], ec=PALETTE["blue"], lw=1.25, rounding=0.10, zorder=2)
     ax2.text(
         5.30, 5.38,
-        "单注意力头旋转分解（d_h = 128 → 64 对，分段 [16, 24, 24]）",
+        "单注意力头旋转分解（$d_h = 128 \\to 64$ 对，分段 [16, 24, 24]）",
         ha="center", va="center", fontsize=8.2, color=PALETTE["blue"], fontweight="semibold", zorder=4,
     )
-    draw_box(ax2, 0.44, 4.72, 2.74, 0.46, "R_T(p_t) · 32维 (16对)", fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=7.5, text_color="#FFFFFF", rounding=0.05, zorder=4)
-    draw_box(ax2, 3.26, 4.72, 3.42, 0.46, "R_H(p_h) · 48维 (24对)", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=7.6, text_color="#FFFFFF", rounding=0.05, zorder=4)
-    draw_box(ax2, 6.76, 4.72, 3.42, 0.46, "R_W(p_w) · 48维 (24对)", fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.8, fontsize=7.6, text_color="#FFFFFF", rounding=0.05, zorder=4)
+    draw_box(ax2, 0.44, 4.72, 2.74, 0.46, "$R_T(p_t)$ · 32维 (16对)", fc=PALETTE["blue"], ec=PALETTE["blue"], lw=0.8, fontsize=7.5, text_color="#FFFFFF", rounding=0.05, zorder=4)
+    draw_box(ax2, 3.26, 4.72, 3.42, 0.46, "$R_H(p_h)$ · 48维 (24对)", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=7.6, text_color="#FFFFFF", rounding=0.05, zorder=4)
+    draw_box(ax2, 6.76, 4.72, 3.42, 0.46, "$R_W(p_w)$ · 48维 (24对)", fc=PALETTE["ochre"], ec=PALETTE["ochre"], lw=0.8, fontsize=7.6, text_color="#FFFFFF", rounding=0.05, zorder=4)
     ax2.text(
         5.30, 4.22,
         "$R_\\Theta(p) = \\mathrm{diag}(R_T(p_t), R_H(p_h), R_W(p_w))$\n"
-        "文本退化：p=(n,n,n) 严格等价标准 1D RoPE",
+        "文本退化：$p=(n,n,n)$ 严格等价标准 1D RoPE",
         ha="center", va="center", fontsize=7.7, color=PALETTE["ink"], linespacing=1.42, zorder=4,
     )
 
@@ -2280,14 +2285,14 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     draw_box(ax2, 0.20, 2.02, 10.20, 1.58, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.2, rounding=0.10, zorder=2)
     ax2.text(
         5.30, 3.36,
-        "流式 2 s 音视频时间片交错（同窗音画共享 p_t）",
+        "流式 2 s 音视频时间片交错（同窗音画共享 $p_t$）",
         ha="center", va="center", fontsize=8.2, color=PALETTE["teal"], fontweight="semibold", zorder=4,
     )
     blocks = [
-        (0.44, 2.12, "视觉 0–2 s\np_t ∈ [0, 50)", TINTS["blue"], PALETTE["blue"]),
-        (2.96, 2.12, "音频 0–2 s\np_t ∈ [0, 50)", TINTS["teal"], PALETTE["teal"]),
-        (5.52, 2.12, "视觉 2–4 s\np_t ∈ [50, 100)", TINTS["rust"], PALETTE["rust"]),
-        (8.04, 2.12, "音频 2–4 s\np_t ∈ [50, 100)", TINTS["ochre"], PALETTE["ochre"]),
+        (0.44, 2.12, "视觉 0–2 s\n$p_t \\in [0, 50)$", TINTS["blue"], PALETTE["blue"]),
+        (2.96, 2.12, "音频 0–2 s\n$p_t \\in [0, 50)$", TINTS["teal"], PALETTE["teal"]),
+        (5.52, 2.12, "视觉 2–4 s\n$p_t \\in [50, 100)$", TINTS["rust"], PALETTE["rust"]),
+        (8.04, 2.12, "音频 2–4 s\n$p_t \\in [50, 100)$", TINTS["ochre"], PALETTE["ochre"]),
     ]
     for bx, bw, btxt, bfc, bec in blocks:
         draw_box(ax2, bx, 2.24, bw, 0.84, btxt, fc=bfc, ec=bec, lw=1.05, fontsize=7.6, rounding=0.07, zorder=4)
@@ -2311,9 +2316,9 @@ def make_fig103_concept_tmrope_3d_cube() -> Path:
     draw_box(ax2, 6.56, 0.94, 3.60, 0.42, "音 #1049（唇音被拉远）", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.85, fontsize=7.5, text_color=PALETTE["rust"], rounding=0.05, zorder=4)
     # Row 2: 40 ms physical clock aligned visual strip
     draw_box(ax2, 0.42, 0.34, 1.84, 0.42, "40 ms 时钟", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.9, fontsize=7.6, text_color=PALETTE["teal"], rounding=0.05, zorder=4)
-    draw_box(ax2, 2.42, 0.34, 2.18, 0.42, "视 p_t = 25", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.85, fontsize=7.5, rounding=0.05, zorder=4)
-    draw_box(ax2, 4.74, 0.34, 2.18, 0.42, "音 p_t = 25", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.5, rounding=0.05, zorder=4)
-    draw_box(ax2, 7.06, 0.34, 3.10, 0.42, "Δp_t = 0（精准锁定）", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.6, text_color="#FFFFFF", fontweight="semibold", rounding=0.05, zorder=4)
+    draw_box(ax2, 2.42, 0.34, 2.18, 0.42, "视 $p_t = 25$", fc=TINTS["blue"], ec=PALETTE["blue"], lw=0.85, fontsize=7.5, rounding=0.05, zorder=4)
+    draw_box(ax2, 4.74, 0.34, 2.18, 0.42, "音 $p_t = 25$", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.5, rounding=0.05, zorder=4)
+    draw_box(ax2, 7.06, 0.34, 3.10, 0.42, "$\\Delta p_t = 0$（精准锁定）", fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.85, fontsize=7.6, text_color="#FFFFFF", fontweight="semibold", rounding=0.05, zorder=4)
 
     return save_concept_png(fig, FIG_DIR / "fig103_concept_tmrope_3d_cube.png")
 

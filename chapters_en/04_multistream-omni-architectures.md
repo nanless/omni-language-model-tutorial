@@ -209,13 +209,13 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
    $$\mathbf{u}_{\mathrm{out}} = \big[\underbrace{w_1,\dots,w_{13}}_{13\ \text{text}},\; \underbrace{a_1,\dots,a_{26}}_{26\ \text{speech}\ (2.08\ \mathrm{s})},\; w_{14},\dots,w_{26},\; a_{27},\dots,a_{52},\;\dots\big] \tag{4-13}$$
    **Why `1:2` instead of natural speaking ratio `1:3.5`?** Over-budgeting text slightly guarantees that **text always runs ahead of speech like a teleprompter**! Once text finishes `<EOS>`, remaining tail audio emits continuously; playback starts after buffering just 10 speech tokens (at global step 23, `E04-06`).
 
-![Figure 146: Comparison of audio-only single-stream autoregression versus 13:26 text-speech interleaved autoregression and shared KV caching](../figures_en/fig146_concept_interleaved_ar_strip.png)
+![Figure 146: Comparison of audio-only single-stream autoregression versus GLM-4-Voice fixed 13:26 text-speech interleaving and dynamic interleaving](../figures_en/fig146_concept_interleaved_ar_strip.png)
 
 **Three Steps to Read Figure 146**:
 
 1. **Spot the audio-only pain point in panel (a)**: Emitting pure acoustic tokens `A1 A2 ... A52` with no explicit text anchor invites logical drift, arithmetic errors, and mispronounced names on long answers.
-2. **Trace the red dashed TTFA playback line in panel (b)**: The model rapidly drafts 13 text tokens `T1..T13`, crosses the red dashed TTFA boundary to begin streaming speech (starting playback after the first 10 audio tokens), and emits 26 speech tokens `A1..A26` ($2.08\ \mathrm{s}$). The blue arc anchors speech to the preceding 13 text tokens, while the green arc lets `T14..T26` attend back to past acoustic prosody.
-3. **Notice the purple unified KV pointer at the bottom**: Text and speech share **one causal attention chain and unified KV cache append pointer**, achieving low latency and sharp reasoning with minimal architectural changes.
+2. **Trace GLM-4-Voice's fixed `13:26` ribbon and red dashed TTFA playback line in panel (b)**: The model rapidly drafts 13 text tokens `T1..T13`, crosses the red dashed TTFA boundary to begin streaming speech (starting playback after the first 10 audio tokens), and emits 26 speech tokens `A1..A26` ($2.08\ \mathrm{s}$). The blue arc anchors speech to the preceding 13 text tokens, while the green arc lets `T14..T26` attend back to past acoustic prosody.
+3. **Notice the purple unified KV pointer and schedule attribution**: Text and speech share **one causal attention chain and unified KV cache append pointer**; note that the fixed `13:26` chunk schedule belongs specifically to **GLM-4-Voice** (`arXiv:2412.02612`), whereas **Step-Audio-2** and **Qwen3.5 ARIA** evolve toward semantic-adaptive dynamic interleaving.
 
 <a name="sec-4-2-2"></a>
 
@@ -387,7 +387,7 @@ Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and *
 
 **Three Steps to Read Figure 103**:
 
-1. **Read the 3D cube in panel (a)**: Text `(n,n,n)` and audio `(p_t,p_t,p_t)` march along the same purple diagonal, while video frames `#1 (p_t=1)` and `#2 (p_t=4)` form 2D planes slicing perpendicularly across time.
+1. **Read the 3D cube in panel (a)**: Text $(n,n,n)$ and audio $(p_t,p_t,p_t)$ march along the same purple diagonal, while video frames `#1` $(p_t=1)$ and `#2` $(p_t=4)$ form 2D planes slicing perpendicularly across time.
 2. **Read panel (b)'s top and middle bands**: The top band confirms the 128D head splits `32 + 48 + 48`; the middle band illustrates the streaming `2 s` interleave protocol sharing $p_t \in [0, 50)$ across paired audio-video blocks.
 3. **Check the yellow callout at bottom right**: Shows how $t = 1.0\ \mathrm{s}$'s `537`-token 1D gap snaps instantly to $\Delta p_t = 0$ on the `40 ms` clock.
 
