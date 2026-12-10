@@ -79,8 +79,8 @@ BASE_INPUT_PATHS: tuple[str, ...] = (
 )
 
 FIGURE_CHAPTER_OVERRIDES: dict[str, str] = {
-    "fig54": "ch09",
     "fig55": "ch09",
+    "fig54": "ch09",
     "fig80": "ch03",
     "fig80b": "ch05",
 }
@@ -1327,7 +1327,7 @@ def make_fig53_ch10_selfhost_breakeven_scale() -> tuple[Path, dict[str, Any]]:
 # Chapter 10: Pretraining, Data Engineering & Audio RL (fig54 .. fig58)
 # ===========================================================================
 
-def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
+def make_fig55_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
     from codes.chapters.ch10.core.data_curriculum_mixer import (
         temperature_scaled_mix,
         voice_tax_replay_retention,
@@ -1443,7 +1443,7 @@ def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
 
     return save_with_provenance(
         fig,
-        FIG_DIR / "fig54_ch11_multistage_curriculum_mix.png",
+        FIG_DIR / "fig55_ch11_multistage_curriculum_mix.png",
         {
             "rare_oversample_T3": round(float(oversample_rare[3]), 2),
             "optimal_rho_txt": round(opt_rho, 3),
@@ -1453,7 +1453,7 @@ def make_fig54_ch11_multistage_curriculum_mix() -> tuple[Path, dict[str, Any]]:
     )
 
 
-def make_fig55_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
+def make_fig54_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
     stages = ["S0 原始野生", "S1 标准化", "S2 源分离", "S3 说话人切分", "S4 精细分段", "S5 DNSMOS≥3", "S6 ASR/WER"]
     surv_pct = [100.0, 96.1, 92.47, 74.2, 58.6, 41.2, 36.24]
     noise_pct = [49.20, 46.8, 18.5, 11.4, 7.2, 2.35, 1.43]
@@ -1546,7 +1546,7 @@ def make_fig55_ch11_emilia_data_funnel() -> tuple[Path, dict[str, Any]]:
 
     return save_with_provenance(
         fig,
-        FIG_DIR / "fig55_ch11_emilia_data_funnel.png",
+        FIG_DIR / "fig54_ch11_emilia_data_funnel.png",
         {
             "final_survival_pct": 36.24,
             "noise_contamination_drop": [49.20, 1.43],
@@ -5364,8 +5364,8 @@ GENERATORS = [
     make_fig52_ch10_quadratic_billing_curves,
     make_fig53_ch10_selfhost_breakeven_scale,
     # Chapter 10 (6: fig54..fig58 + split companion fig57b)
-    make_fig54_ch11_multistage_curriculum_mix,
-    make_fig55_ch11_emilia_data_funnel,
+    make_fig55_ch11_multistage_curriculum_mix,
+    make_fig54_ch11_emilia_data_funnel,
     make_fig56_ch11_grpo_zero_variance_collapse,
     make_fig57_ch11_diffro_gumbel_temp,
     make_fig57b_ch11_diffro_skip_vocoder,

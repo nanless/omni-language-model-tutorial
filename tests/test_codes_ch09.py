@@ -308,12 +308,12 @@ class TestCh09MultimodalPretrainingAndReplay(unittest.TestCase):
         expected_g05 = (math.sqrt(40.0) + math.sqrt(125.0)) / (math.sqrt(40.0) + math.sqrt(125.0) + math.sqrt(2560.0))
         self.assertAlmostEqual(r05["grad_shares"]["txt"] + r05["grad_shares"]["aud"], expected_g05, places=12)
 
-    def test_exact_consistency_with_ch11_fig54_physics(self):
+    def test_exact_consistency_with_ch11_fig55_physics(self):
         rhos = np.array([0.0, 0.10, 0.25, 0.50, 0.75, 1.0], dtype=np.float64)
         ch09_rep = text_replay_pareto_and_bound(replay_ratios=rhos)
         ch10_rep = voice_tax_replay_retention(rhos, n_steps=1000)
 
-        # Bit-exact agreement with Ch 10 fig54(b) / E10-02 dynamics
+        # Bit-exact agreement with Ch 10 fig55(b) / E10-02 dynamics
         self.assertTrue(np.allclose(ch09_rep["text_acc"], ch10_rep["text_acc"], atol=1e-12))
         self.assertTrue(np.allclose(ch09_rep["audio_acc"], ch10_rep["audio_acc"], atol=1e-12))
         self.assertTrue(np.allclose(ch09_rep["joint_harmonic"], ch10_rep["joint_harmonic"], atol=1e-12))
@@ -328,7 +328,7 @@ class TestCh09MultimodalPretrainingAndReplay(unittest.TestCase):
         self.assertTrue(np.all(molora["drift_bound_eq09_10"] == 0.0))
         self.assertEqual(molora["stages_1_to_3"][1]["text_drift_bound"], 0.0)
 
-        # Bit-exact agreement with Ch 10 fig54(a) 5-domain temperature scaling
+        # Bit-exact agreement with Ch 10 fig55(a) 5-domain temperature scaling
         raw_5 = np.array([50.0, 25.0, 15.0, 8.0, 2.0])
         for t_mix in (1.0, 2.0, 3.0, 5.0):
             m09 = five_domain_temperature_mix(raw_5, t_mix=t_mix)

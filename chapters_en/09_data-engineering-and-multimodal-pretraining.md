@@ -326,9 +326,9 @@ Equation `(9-4)` explains why blindly chasing thresholds above `3.8` backfires. 
 
 The figure below aggregates `4,000` heterogeneous wild clips (`15.22 h` raw, proxy jitter $\sigma_q = 0.18$) across all six stages alongside the DNSMOS Pareto sweep, matching Chapter 10 `E10-04` and `E10-05` identically:
 
-![Figure 55 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves](../figures_en/fig55_ch11_emilia_data_funnel.png)
+![Figure 54 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves](../figures_en/fig54_ch11_emilia_data_funnel.png)
 
-> **Three-Step Figure Reading Guide (Figure 55)**:
+> **Three-Step Figure Reading Guide (Figure 54)**:
 >
 > 1. **Start with left panel `(a)` dual bands**: The upper bars track duration survival stepping down from `100.0%` across `S1–S6` to `36.2%`, while the lower red curve tracks residual contamination dropping from `49.2%` to `1.4%`. Highlighted green **`S2 Source Separation`** sacrifices only `3.6` percentage points of duration (`96.1% → 92.5%`) yet slashes noise from `46.8%` to `18.5%` and lifts mean SNR from `13.1 dB` to `16.3 dB`—the pipeline's highest-leverage purification step.
 > 2. **Move to the dashed red elbow in right panel `(b)`**: Solid blue (left axis) plots duration retention; dashed green (right axis) plots corpus purity. Both intersect at the **`DNSMOS >= 3.0`** golden knee: **`36.2%` duration retained at `98.6%` purity**.
@@ -626,11 +626,11 @@ Here $\pi_\theta$ and $\pi_0$ denote the updated and frozen text policies, $\mat
 
 Equation `(9-10)` unifies all five anti-forgetting defenses algebraically: strict parameter isolation ($\mu_{\mathrm{iso}} \to \infty$, MoLoRA) pins text drift to zero, whereas full-parameter unfreezing ($\mu_{\mathrm{iso}} = 0$) requires strong text replay $\rho_{\mathrm{txt}}$ or self-generated context distillation (**DiVA** `arXiv:2410.02678`, **DeSTA2.5-Audio** `arXiv:2507.02768`) to suppress the KL term.
 
-**Figure 54** plots five-domain temperature mixing on the left (matching `E09-07`; four-domain toy in Chapter 10 `E10-01`) alongside the text-replay forgetting ODE on the right (matching `E09-07` and Chapter 10 `E10-02`), locating both scheduling knees:
+**Figure 55** plots five-domain temperature mixing on the left (matching `E09-07`; four-domain toy in Chapter 10 `E10-01`) alongside the text-replay forgetting ODE on the right (matching `E09-07` and Chapter 10 `E10-02`), locating both scheduling knees:
 
-![Figure 54 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves](../figures_en/fig54_ch11_multistage_curriculum_mix.png)
+![Figure 55 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves](../figures_en/fig55_ch11_multistage_curriculum_mix.png)
 
-> **Three-Step Figure Reading Guide (Figure 54)**:
+> **Three-Step Figure Reading Guide (Figure 55)**:
 >
 > 1. **Read left panel `(a)` dual bands for rare-domain uplift**: Stacked bars show raw domain shares `[50%, 25%, 15%, 8%, 2%]` flattening across $T_{\mathrm{mix}} \in \{1, 1.5, 2, 3, 5\}$, while the upper red dashed curve tracks rare-dialect oversampling—climbing from `2.0% (1.0×)` at $T=1$ to `7.0% (3.5×)` at $T=2$, `10.2% (5.1×)` at $T=3$, and **`13.6% (6.8×)`** at $T=5$ (compressing English from `50.0%` to `25.8%`, where higher $T$ risks memorizing small pools).
 > 2. **Check the red and blue extremes in right panel `(b)`**: The x-axis sweeps pure text replay $\rho_{\mathrm{txt}} \in [0, 1]$. At $\rho = 0$ (audio only), text accuracy plunges **`43.7 pp` to `34.4%`** (severe voice tax); at $\rho = 1$ (text only), text holds `78.0%` while audio accuracy drops to **`0.0%`**.
@@ -947,11 +947,11 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 
 #### E09-07: `[T3 Code Lab]` 4-Modality Loss Reweighting, 5-Stage Curriculum & Text-Replay Pareto Knee
 
-Verify all three core scheduling equations from §9.5—Eqs. `(9-8)`, `(9-10)`, and Figure 54's temperature/replay curves:
+Verify all three core scheduling equations from §9.5—Eqs. `(9-8)`, `(9-10)`, and Figure 55's temperature/replay curves:
 
 1. On §9.5.2's 10 s batch (`txt=35, img=0, aud=125, vid=5120`, $\omega_m=1$) and Worked Example 3(a) (`txt=40, aud=125, vid=2560`), compare combined text+audio gradient share and uplift between $\gamma = 0$ and $\gamma = 0.5$.
 2. Sweep Stage 2 text replay $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ to inspect text accuracy, voice-tax drop, bimodal harmonic mean, and Eq. `(9-10)` drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$).
-3. Verify Figure 54(a)'s rare-dialect uplift on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2$ and $3$.
+3. Verify Figure 55(a)'s rare-dialect uplift on `[50%, 25%, 15%, 8%, 2%]` at $T_{\mathrm{mix}} = 2$ and $3$.
 
 Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-07 --trace --lang en`.
 **Try it (predict before running)**: Setting `gamma = 1.0` inside `omni_modality_balanced_loss()` gives video and text equal gradient shares of what exact fraction?
@@ -980,8 +980,8 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
    - $\rho_{\mathrm{txt}} = 0.00$: Text accuracy drops to **`34.35%`** (**`-43.65 pp`** voice tax); drift bound diverges.
    - $\rho_{\mathrm{txt}} = 0.10$: Drift bound **`1.4445`**.
    - $\rho_{\mathrm{txt}} = 0.50$: Text **`64.49%`**, audio **`78.20%`**, harmonic mean **`70.69%`**, drift bound **`0.1625`**.
-   - Fine-grid Pareto knee peaks at **$\rho^* = 0.55$** (harmonic mean **`70.86%`**, matching Figure 54(b) and Chapter 10 `E10-02`); switching to **MoLoRA** sets the drift bound to exact **`0.0`**.
-3. **Figure 54(a) five-domain boost**: The `2%` rare dialect lifts **`3.50×`** (`7.01%`) at $T = 2$ and **`5.11×`** (`10.21%`) at $T = 3$.
+   - Fine-grid Pareto knee peaks at **$\rho^* = 0.55$** (harmonic mean **`70.86%`**, matching Figure 55(b) and Chapter 10 `E10-02`); switching to **MoLoRA** sets the drift bound to exact **`0.0`**.
+3. **Figure 55(a) five-domain boost**: The `2%` rare dialect lifts **`3.50×`** (`7.01%`) at $T = 2$ and **`5.11×`** (`10.21%`) at $T = 3$.
 
 </details>
 

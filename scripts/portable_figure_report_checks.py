@@ -208,8 +208,8 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(51, 'fig51_ch10_plc_hfp_spectrum_loss.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure51_ch10_plc_hfp_spectrum_loss.json', None, PART2_INPUTS),
     FigureContract(52, 'fig52_ch10_quadratic_billing_curves.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json', None, PART2_SNAPSHOT_INPUTS),
     FigureContract(53, 'fig53_ch10_selfhost_breakeven_scale.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json', None, PART2_SNAPSHOT_INPUTS),
-    FigureContract(54, 'fig54_ch11_multistage_curriculum_mix.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure54_ch11_multistage_curriculum_mix.json', None, PART2_INPUTS),
-    FigureContract(55, 'fig55_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure55_ch11_emilia_data_funnel.json', None, PART2_INPUTS),
+    FigureContract(55, 'fig55_ch11_multistage_curriculum_mix.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure55_ch11_multistage_curriculum_mix.json', None, PART2_INPUTS),
+    FigureContract(54, 'fig54_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json', None, PART2_INPUTS),
     FigureContract(56, 'fig56_ch11_grpo_zero_variance_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json', None, PART2_INPUTS),
     FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json', 2026, PART2_INPUTS),
     FigureContract('57b', 'fig57b_ch11_diffro_skip_vocoder.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57b_ch11_diffro_skip_vocoder.json', None, PART2_INPUTS),
@@ -2351,15 +2351,15 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/fte_usd_per_month
     """,
     54: """
-        f:/optimal_rho_txt
-        f:/peak_harmonic_pct
-        f:/rare_oversample_T3
-    """,
-    55: """
         f:/dnsmos_3p0_purity_pct
         f:/dnsmos_4p0_survival_pct
         f:/final_survival_pct
         f:/noise_contamination_drop/*
+    """,
+    55: """
+        f:/optimal_rho_txt
+        f:/peak_harmonic_pct
+        f:/rare_oversample_T3
     """,
     56: """
         f:/collapse_p95_G8_pct

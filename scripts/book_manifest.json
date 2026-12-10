@@ -860,15 +860,15 @@
       "authored": true
     },
     {
-      "id": "fig54",
-      "file": "figures/fig54_ch11_multistage_curriculum_mix.png",
+      "id": "fig55",
+      "file": "figures/fig55_ch11_multistage_curriculum_mix.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "09_data-engineering-and-multimodal-pretraining.md",
       "authored": true
     },
     {
-      "id": "fig55",
-      "file": "figures/fig55_ch11_emilia_data_funnel.png",
+      "id": "fig54",
+      "file": "figures/fig54_ch11_emilia_data_funnel.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "09_data-engineering-and-multimodal-pretraining.md",
       "authored": true
