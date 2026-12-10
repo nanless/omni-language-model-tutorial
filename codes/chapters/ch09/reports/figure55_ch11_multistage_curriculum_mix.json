@@ -4,10 +4,10 @@
   "chapter": "ch09",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "f9e333cbabf2fa6f3b10d844720dafc5be04136f6286ae8af17055932dc4810d",
+  "source_script_sha256": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "f9e333cbabf2fa6f3b10d844720dafc5be04136f6286ae8af17055932dc4810d",
+    "scripts/make_quant_part2.py": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {

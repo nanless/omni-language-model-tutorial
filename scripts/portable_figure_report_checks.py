@@ -216,9 +216,9 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(58, 'fig58_ch11_duplexpo_fcdr_pareto.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure58_ch11_duplexpo_fcdr_pareto.json', None, PART2_INPUTS),
     FigureContract(59, 'fig59_ch12_prefill_decode_roofline.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json', None, PART2_INPUTS),
     FigureContract(60, 'fig60_ch12_voxserve_sm_partition.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure60_ch12_voxserve_sm_partition.json', None, PART2_INPUTS),
-    FigureContract(61, 'fig61_ch12_fewstep_distill_nfe.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure61_ch12_fewstep_distill_nfe.json', None, PART2_INPUTS),
-    FigureContract(62, 'fig62_ch12_dynamic_token_pruning.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure62_ch12_dynamic_token_pruning.json', None, PART2_INPUTS),
-    FigureContract(63, 'fig63_ch12_hetero_quant_tmimi.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure63_ch12_hetero_quant_tmimi.json', None, PART2_INPUTS),
+    FigureContract(62, 'fig62_ch12_fewstep_distill_nfe.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure62_ch12_fewstep_distill_nfe.json', None, PART2_INPUTS),
+    FigureContract(63, 'fig63_ch12_dynamic_token_pruning.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure63_ch12_dynamic_token_pruning.json', None, PART2_INPUTS),
+    FigureContract(61, 'fig61_ch12_hetero_quant_tmimi.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure61_ch12_hetero_quant_tmimi.json', None, PART2_INPUTS),
     FigureContract(64, 'fig64_ch12_edge_llamacpp_ram_latency.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure64_ch12_edge_llamacpp_ram_latency.json', None, PART2_INPUTS),
     FigureContract(65, 'fig65_ch13_wer_normalizer_bias.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure65_ch13_wer_normalizer_bias.json', None, PART2_INPUTS),
     FigureContract(66, 'fig66_ch13_proxy_vs_human_mos.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure66_ch13_proxy_vs_human_mos.json', None, PART2_INPUTS),
@@ -933,11 +933,11 @@ def _oracle_fig60(m: dict[str, Any], _root: Path) -> None:
     )
 
 
-def _oracle_fig61(m: dict[str, Any], _root: Path) -> None:
-    _close(m["nfe_grid"], [1, 2, 4, 8, 16, 32], "fig61/nfe_grid")
+def _oracle_fig62(m: dict[str, Any], _root: Path) -> None:
+    _close(m["nfe_grid"], [1, 2, 4, 8, 16, 32], "fig62/nfe_grid")
     for nfe, rtf, rtfx in zip(m["nfe_grid"], m["rtf_grid"], m["rtfx_grid"]):
-        _close(rtf, 0.04 * nfe, f"fig61/rtf_nfe{nfe}", rtol=1e-6, atol=1e-6)
-        _close(rtf * rtfx, 1.0, f"fig61/rtf_x_rtfx_nfe{nfe}", rtol=1e-2, atol=1e-2)
+        _close(rtf, 0.04 * nfe, f"fig62/rtf_nfe{nfe}", rtol=1e-6, atol=1e-6)
+        _close(rtf * rtfx, 1.0, f"fig62/rtf_x_rtfx_nfe{nfe}", rtol=1e-2, atol=1e-2)
 
 
 def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
@@ -1261,7 +1261,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     "57b": _oracle_fig57b,
     58: _oracle_fig58,
     60: _oracle_fig60,
-    61: _oracle_fig61,
+    62: _oracle_fig62,
     67: _oracle_fig67,
     68: _oracle_fig68,
     70: _oracle_fig70,
@@ -2402,24 +2402,24 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/voxserve_99slo_qps
     """,
     61: """
-        i:/nfe_grid/*
-        f:/rtf_grid/*
-        f:/rtfx_grid/*
-    """,
-    62: """
-        f:/audiotetris_75pct_acc
-        f:/naive_early_exit_peak_drift
-        f:/spark_compute_saving_pct
-        f:/spark_drift_reduction_x
-        f:/spark_peak_drift
-    """,
-    63: """
         f:/llm_6bit_chrf_delta
         f:/llm_6bit_ser_delta_pp
         f:/tmimi_fp32_pesq
         f:/tmimi_full4bit_pesq
         f:/tmimi_mixed_pesq
         f:/tmimi_s22_chunk_ms
+    """,
+    62: """
+        i:/nfe_grid/*
+        f:/rtf_grid/*
+        f:/rtfx_grid/*
+    """,
+    63: """
+        f:/audiotetris_75pct_acc
+        f:/naive_early_exit_peak_drift
+        f:/spark_compute_saving_pct
+        f:/spark_drift_reduction_x
+        f:/spark_peak_drift
     """,
     64: """
         f:/edge_systems/*/ram_gib

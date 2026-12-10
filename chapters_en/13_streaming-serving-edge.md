@@ -454,9 +454,9 @@ Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary
 > - **Exact Listening Anchors**: Check the fricative onsets at **`0.08–0.18 s`** and **`1.10–1.20 s`**, then focus on the pure unvoiced-free vowel `/o/` at **`2.12–2.48 s`**—full INT4 injects loud metallic buzzing right underneath the pure vowel, while `T-Mimi` hybrid sounds virtually transparent.
 > - **🧪 Try Counterexample A Live**: Open [**Lab 6 Tab 6A**](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), keep Thinker at 4-bit, and flip only the vocoder switch from `FP16/FP32` to `INT4` to hear how saving under 6% weight memory ruins overall speech quality.
 
-![Figure 63: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Audio Encoder W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision Comparison](../figures_en/fig63_ch12_hetero_quant_tmimi.png)
+![Figure 61: Three-Subsystem Heterogeneous Quantization Ablations — LLM Lexical Blindspot, Audio Encoder W4A8/W4A4, and T-Mimi Layer-Wise Mixed-Precision Comparison](../figures_en/fig61_ch12_hetero_quant_tmimi.png)
 
-Read **Figure 63** left to right across the three subsystems—LLM blind spot, encoder activation wall, and dual-axis vocoder cliff:
+Read **Figure 61** left to right across the three subsystems—LLM blind spot, encoder activation wall, and dual-axis vocoder cliff:
 
 1. **Panel `(a)` LLM lexical blind spot**: Read the bars against the table above: the 6-bit curated allocation has FLEURS $\Delta\mathrm{chrF}$ `-0.13` and the 7-bit allocation `-0.05`, with both 95% intervals crossing zero, while RAVDESS emotion falls **`-3.71 pp`** at 6 bits (interval excludes zero) and `-1.17 pp` at 7 bits (interval includes zero). Text scores cannot substitute for an emotion probe.
 2. **Panel `(b)` Audio encoder activation cliff**: Inside the green safe band (`FP16 → Dyn INT8 → W4A8`), both clean (green solid) and noisy (red dashed) WER stay nearly flat; stepping rightward into `Coarse NF4` and `W4A4` drives noisy WER steeply upward, matching Conformer-L/S and `E13-09`.
@@ -543,9 +543,9 @@ Few-step audio flow and diffusion distillation across 2023–2026 forms a five-s
 | **CALM / Pocket-TTS** | `2509.06926` / `2505.18825` | Continuous VAE + compact MLP Lagrangian Self-Distillation (LSD) | **1–few steps** | 100M model hits **`6×` real time** and ~`200 ms` TTFA on 2 M4 CPU cores |
 
 
-![Figure 61: Few-Step Flow-Matching Distillation Quality Retention (1–32 NFE) and Streaming RTF / RTFx Speedup Comparison](../figures_en/fig61_ch12_fewstep_distill_nfe.png)
+![Figure 62: Few-Step Flow-Matching Distillation Quality Retention (1–32 NFE) and Streaming RTF / RTFx Speedup Comparison](../figures_en/fig62_ch12_fewstep_distill_nfe.png)
 
-Read **Figure 61** in three steps—quality retention on the left, real-time threshold on the right, then lock onto the 2–4 NFE production sweet spot:
+Read **Figure 62** in three steps—quality retention on the left, real-time threshold on the right, then lock onto the 2–4 NFE production sweet spot:
 
 1. **Panel `(a)` Quality retention (`↖ Fewer steps + high quality`)**: Red dotted `Standard OT-CFM + CFG` needs `16–32 NFE` to cross the near-transparent line (`UTMOS ≈ 4.05` proxy reference) and collapses near ~2.6 at `2 NFE`. By contrast, `IntMeanFlow / Latent MeanFlow` (blue) and `Kyutai LSD` (green) sit right above the near-transparent line inside the green `Production Sweet Spot (2–4 NFE)` with $8\times$ fewer passes.
 2. **Panel `(b)` Streaming RTF ledger (`E13-13`, `3.2 ms/NFE ÷ 80 ms hop`)**: The pink region above dashed `RTF = 1.0` is the **non-real-time zone**. Rightmost red bar `16 steps + CFG = 32 NFE` takes `102.4 ms`, yielding $\mathrm{RTF} = \mathbf{1.28} > 1$ (`0.8×` real time, guaranteed stalls). Compressing to `4 NFE` reaches `0.16` (`6.2×`), `2 NFE` reaches **`0.08`** (`12.5×`), and `1 NFE` drops to **`0.04`** (`25.0×`, **`32.0×`** faster than 32 NFE).
@@ -573,9 +573,9 @@ Long-form understanding, meeting transcription, and full-duplex video calls cont
    \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{13-21}$$
    Experiment `E13-16` simulates 120 streaming frames on a 32-layer backbone ($L_{\mathrm{exit}} = 16, P = 4$). Naive continuous early exit drifts up to **`0.9994`**, whereas `SPAR-K`'s periodic refresh clamps peak drift to **`0.1815`** (**`5.51×`** lower) while still saving **`37.5%`** layer compute. Pairing this with `AudioKV` (25% retention in the first 12 layers, 60% in the last 20) shrinks a 16K KV cache from `2048.0 MiB` to **`960.0 MiB`** (**`53.12%`** saved).
 
-![Figure 62: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)](../figures_en/fig62_ch12_dynamic_token_pruning.png)
+![Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)](../figures_en/fig63_ch12_dynamic_token_pruning.png)
 
-Read **Figure 62** in three steps—temporal pruning divergence on the left, depth-axis sawtooth stability on the right, then orthogonal composition:
+Read **Figure 63** in three steps—temporal pruning divergence on the left, depth-axis sawtooth stability on the right, then orthogonal composition:
 
 1. **Panel `(a)` Temporal token pruning (`↗ Upper-right is better`)**: Sweeping audio token pruning from `0%` to `90%`, red dotted `Naive Uniform Downsampling` plunges past `40%` and collapses **`-28.3 pp`** at `75%` pruning. Both `AudioTETRIS` (green solid) and `Triage` (blue dashed) lose only **`-1.7 pp`** at `75%` pruning, completely avoiding the consonant-loss cliff.
 2. **Panel `(b)` Depth-axis `SPAR-K` periodic anchoring (`↓ Lower drift = stable`)**: Across 120 streaming frames (`9.6 s` at `12.5 Hz`), red dashed naive continuous early exit drifts up to `0.999` and collapses audibly. Green solid `SPAR-K` ($P = 4$ full 32-layer refresh) produces a bounded low-amplitude sawtooth clamped at **`0.1815`** (**`5.51×`** lower) while saving `37.5%` of layer FLOPs.

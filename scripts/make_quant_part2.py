@@ -2141,7 +2141,7 @@ def make_fig60_ch12_voxserve_sm_partition() -> tuple[Path, dict[str, Any]]:
     )
 
 
-def make_fig61_ch12_fewstep_distill_nfe() -> tuple[Path, dict[str, Any]]:
+def make_fig62_ch12_fewstep_distill_nfe() -> tuple[Path, dict[str, Any]]:
     nfes = np.array([1, 2, 4, 8, 16, 32], dtype=float)
     # Trajectory truncation error (Mel-L1 proxy) & Perceptual quality (UTMOS)
     utmos_otcfm = np.array([1.92, 2.58, 3.32, 3.84, 4.10, 4.18])
@@ -2212,7 +2212,7 @@ def make_fig61_ch12_fewstep_distill_nfe() -> tuple[Path, dict[str, Any]]:
 
     return save_with_provenance(
         fig,
-        FIG_DIR / "fig61_ch12_fewstep_distill_nfe.png",
+        FIG_DIR / "fig62_ch12_fewstep_distill_nfe.png",
         {
             "nfe_grid": [int(x) for x in nfes],
             "rtf_grid": [round(float(x), 3) for x in rtf],
@@ -2222,7 +2222,7 @@ def make_fig61_ch12_fewstep_distill_nfe() -> tuple[Path, dict[str, Any]]:
     )
 
 
-def make_fig62_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
+def make_fig63_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
     fig, axes = plt.subplots(1, 2, figsize=(13.4, 4.9))
     fig.subplots_adjust(wspace=0.30, top=0.82)
     add_takeaway_suptitle(fig, "时间轴显著性剪枝可省 75% 音频 token，深度轴 SPAR-K 周期刷新将漂移压低 5.5 倍")
@@ -2291,7 +2291,7 @@ def make_fig62_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
 
     return save_with_provenance(
         fig,
-        FIG_DIR / "fig62_ch12_dynamic_token_pruning.png",
+        FIG_DIR / "fig63_ch12_dynamic_token_pruning.png",
         {
             "audiotetris_75pct_acc": 74.8,
             "naive_early_exit_peak_drift": round(float(np.max(drift_naive)), 4),
@@ -2303,7 +2303,7 @@ def make_fig62_ch12_dynamic_token_pruning() -> tuple[Path, dict[str, Any]]:
     )
 
 
-def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
+def make_fig61_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
     # Redesign #3: Wide 14.6x5.0 canvas, no arXiv in title, aligned bars/diamonds on identical integer x in (c)!
     fig, axes = plt.subplots(1, 3, figsize=(14.6, 5.1))
     fig.subplots_adjust(wspace=0.38, top=0.81)
@@ -2422,7 +2422,7 @@ def make_fig63_ch12_hetero_quant_tmimi() -> tuple[Path, dict[str, Any]]:
 
     return save_with_provenance(
         fig,
-        FIG_DIR / "fig63_ch12_hetero_quant_tmimi.png",
+        FIG_DIR / "fig61_ch12_hetero_quant_tmimi.png",
         {
             "llm_6bit_ser_delta_pp": -3.71,
             "llm_6bit_chrf_delta": -0.13,
@@ -5373,9 +5373,9 @@ GENERATORS = [
     # Chapter 13 (6)
     make_fig59_ch12_prefill_decode_roofline,
     make_fig60_ch12_voxserve_sm_partition,
-    make_fig61_ch12_fewstep_distill_nfe,
-    make_fig62_ch12_dynamic_token_pruning,
-    make_fig63_ch12_hetero_quant_tmimi,
+    make_fig62_ch12_fewstep_distill_nfe,
+    make_fig63_ch12_dynamic_token_pruning,
+    make_fig61_ch12_hetero_quant_tmimi,
     make_fig64_ch12_edge_llamacpp_ram_latency,
     # Chapter 14 (4)
     make_fig65_ch13_wer_normalizer_bias,

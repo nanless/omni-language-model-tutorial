@@ -916,22 +916,22 @@
       "authored": true
     },
     {
-      "id": "fig61",
-      "file": "figures/fig61_ch12_fewstep_distill_nfe.png",
-      "script": "scripts/make_quant_part2.py",
-      "chapter": "13_streaming-serving-edge.md",
-      "authored": true
-    },
-    {
       "id": "fig62",
-      "file": "figures/fig62_ch12_dynamic_token_pruning.png",
+      "file": "figures/fig62_ch12_fewstep_distill_nfe.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "13_streaming-serving-edge.md",
       "authored": true
     },
     {
       "id": "fig63",
-      "file": "figures/fig63_ch12_hetero_quant_tmimi.png",
+      "file": "figures/fig63_ch12_dynamic_token_pruning.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
+      "id": "fig61",
+      "file": "figures/fig61_ch12_hetero_quant_tmimi.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "13_streaming-serving-edge.md",
       "authored": true

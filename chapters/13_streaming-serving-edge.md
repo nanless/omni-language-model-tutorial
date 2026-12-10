@@ -436,7 +436,7 @@ Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu et al., `arXiv:2601.20094`, Tab
 > - **精确听感锚点**：先听 **`0.08–0.18 s`** 与 **`1.10–1.20 s`** 处的高频擦音起音，再特别留意末尾 **`2.12–2.48 s`** 无擦音纯元音 `/o/`——全 INT4 段在纯元音背景中仍伴随刺耳的金属滋滋蜂鸣，而 `T-Mimi` 混合精度几乎与 FP32 无异。
 > - **🧪 动手验证反例 A**：打开 [**Lab 6 面板 A**](../assets/readme/lab/lab06_quantization_vram_spatial.html)，保持 Thinker 为 4-bit，只把声码器开关从 `FP16/FP32` 拨到 `INT4`，亲自验证“省下不到 6% 权重却毁掉整句听感”的真实后果！
 
-![图63 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照](../figures/fig63_ch12_hetero_quant_tmimi.png)
+![图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照](../figures/fig61_ch12_hetero_quant_tmimi.png)
 
 按“左看 LLM 盲点 → 中看编码器激活红线 → 右看声码器双指标悬崖”三步读 **图 63**：
 
@@ -521,7 +521,7 @@ Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu et al., `arXiv:2601.20094`, Tab
 | **CALM / Pocket-TTS** | `2509.06926` / `2505.18825` | 连续 VAE + 小型 MLP 拉格朗日自蒸馏（LSD） | **1～少步** | 100M 在 M4 双核 CPU 达 **`6×` 实时**、`~200 ms` TTFA |
 
 
-![图61 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照](../figures/fig61_ch12_fewstep_distill_nfe.png)
+![图62 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照](../figures/fig62_ch12_fewstep_distill_nfe.png)
 
 按“左看质量保持拐点 → 右看实时率红线 → 锁死 2–4 NFE 生产甜点区”三步读 **图 61**：
 
@@ -551,7 +551,7 @@ Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu et al., `arXiv:2601.20094`, Tab
    \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{13-21}$$
    实验 `E13-16` 模拟 32 层主干在 120 帧流式解码下的漂移与开销（$L_{\mathrm{exit}}=16, P=4$）：朴素连续早退的峰值声学漂移一路攀升至 **`0.9994`**，而 `SPAR-K` 周期刷新把峰值漂移钳位在 **`0.1815`**（压低 **`5.51×`**），同时仍省下 **`37.5%`** 层计算量；搭配 `AudioKV`（前 12 层保留 25%、后 20 层保留 60%），16K 上下文 KV 显存从 `2048.0 MiB` 缩至 **`960.0 MiB`**（节省 **`53.12%`**）。
 
-![图62 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照](../figures/fig62_ch12_dynamic_token_pruning.png)
+![图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照](../figures/fig63_ch12_dynamic_token_pruning.png)
 
 按“左看时间轴剪枝分叉 → 右看深度轴周期锯齿 → 合看两轴正交叠加”三步读 **图 62**：
 
