@@ -1128,13 +1128,14 @@
           "sr_khz": 16,
           "frame_rate_hz": 50.0,
           "bitrate_kbps": 0.8,
-          "pesq_wb": 2.44,
+          "pesq_wb": 2.43,
           "pesq_nb": 3.05,
           "stoi": 0.92,
           "utmos": 4.13,
           "sim": 0.82,
           "recon_wer_pct": 2.47,
-          "mushra": null
+          "mushra": null,
+          "source": "arXiv:2502.04128; arXiv:2601.15621 Tab. 4"
         },
         {
           "codec": "DualCodec 12.5Hz (6-cb)",
@@ -1292,11 +1293,12 @@
           "sr_khz": 16,
           "frame_rate_hz": 12.5,
           "bitrate_kbps": 1.0,
-          "pesq_wb": 2.5,
+          "pesq_wb": 2.41,
           "pesq_nb": 3.1,
-          "stoi": 0.92,
-          "sim": 0.85,
-          "source": "arXiv:2506.23325"
+          "stoi": 0.91,
+          "sim": 0.83,
+          "source": "arXiv:2506.23325; arXiv:2601.15621 Tab. 4 (author self-eval subset PESQ-WB 2.49, STOI 0.92, SIM 0.85)",
+          "utmos": 3.98
         }
       ],
       "specialized_and_continuous_codecs_2026": [

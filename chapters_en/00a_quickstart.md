@@ -42,7 +42,7 @@ After cloning the repository, five top-level folders tell you where everything l
 | Folder | What Lives Inside | Typical Use |
 |---|---|---|
 | `chapters/` & `chapters_en/` | 25 bilingual chapters, overview, and Appendices A–C | Primary reading and formula lookup |
-| `codes/chapters/` | 36 pure-NumPy kernels, 339 exercises, 112 WAVs & 8 handbooks | Running labs, auditioning, checking GPU recipes |
+| `codes/chapters/` | 36 pure-NumPy kernels, 338 exercises, 112 WAVs & 8 handbooks | Running labs, auditioning, checking GPU recipes |
 | `assets/readme/lab/` | Six zero-install standalone bilingual browser labs | Instant visual/audio walkthroughs or demos |
 | `figures/` & `figures_en/` | 2 × 158 high-resolution bilingual numbered PNG figures | Inspecting curves, knees & architectures up close |
 | `scripts/` & `tests/` | Build scripts, style linter & automated unit tests | Verifying local setup health or edits |
@@ -356,7 +356,7 @@ Check three quick landmarks on your first run:
 - **`chapter00_exercises` (16 Chapter 0 problems)**: Exits with code `0`, prints `65.0184 / 137.2656 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.
 - **`unittest` (cross-chapter test suite)**: Ends with `OK`, confirming all 36 pure-NumPy teaching kernels and cross-chapter checks pass. For full site/PDF rebuilds or repository automation commands, see [`scripts/README_EN.md`](../scripts/README_EN.md).
 
-Indexes for all 339 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
+Indexes for all 338 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).
 
 ### 15-Minute Readiness Check Before Chapter 0
 

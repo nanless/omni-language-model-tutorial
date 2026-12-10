@@ -6,7 +6,7 @@
 
 本目录集中存放全书 **2 × 158 张编号插图绘图流水线**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**6 张主页架构 SVG 生成器**（[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**中英文离线静态课程站点构建器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)）以及**中英文标签化 A4 合订本 PDF 构建器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)）。同时，全仓单源清单与自动化质量门禁也统一维护在本目录。
 
-算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、339 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 91 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
+算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 91 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
 
 <a id="course-entrypoints"></a>
 

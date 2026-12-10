@@ -5841,7 +5841,8 @@
     "全层 INT8\n(50k 步)": "All-INT8\n(50k)",
     "全层 4-bit\n(50k 步)": "All-4-bit\n(50k)",
     "T-Mimi 24 kHz PESQ-WB（左轴）": "T-Mimi 24 kHz PESQ-WB (Left)",
-    "异步流式后：426 s → 1.16 s（TTS 64 ms）": "Async streaming: 426 s → 1.16 s (TTS 64 ms)"
+    "异步流式后：426 s → 1.16 s（TTS 64 ms）": "Async streaming: 426 s → 1.16 s (TTS 64 ms)",
+    "三池解耦后：Prefill 与 80 ms 声码帧零抢占！": "3-pool disagg: zero HoL stall on 80 ms frames!"
   },
   "figure_overrides": {
     "fig133_concept_discrete_diffusion_diffa.png": {

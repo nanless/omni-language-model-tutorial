@@ -10,7 +10,7 @@
 
 **[🚀 15 分钟零 GPU 上手](chapters/00a_quickstart.md)** · **[在线交互式课程站 →](https://nanless.github.io/omni-language-model-tutorial/site/)** · **[🔊 4 组失效反例试听](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)** · **[▶ 零安装 Mel/RVQ 实验室](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html)** · **[中文合订本 PDF](dist/omni-lm-tutorial.pdf)** · [全书 25 篇导读目录](chapters/00_overview.md) · **[HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)** · **[English Edition](README_EN.md)**
 
-**25 篇中英双语主文档 · 8 篇源码与实战手册 · 36 个零 GPU 纯 NumPy 内核 · 339 道可运行练习 · 158 张双语原理图 · 112 段确定性试听 WAV · 6 个免安装双语浏览器实验室**
+**25 篇中英双语主文档 · 8 篇源码与实战手册 · 36 套零 GPU 纯 NumPy 算法内核（58 个源码文件） · 338 道可运行练习 · 158 张双语原理图 · 112 段确定性试听 WAV · 6 个免安装双语浏览器实验室**
 
 代码采用 [MIT 许可证](LICENSE)，原创正文、实战手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。克隆仓库后，本地双语静态课程站 [`site/index.html`](site/index.html) / [`site_en/index.html`](site_en/index.html) 与合订本 PDF [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) / [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) 均内置离线 MathJax SVG 排版且零 CDN 依赖，直接打开即可完全离线阅读正文、公式并试听音频。
 
@@ -84,7 +84,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ## 本书的四个教学设计亮点
 
 - **15 分钟零 GPU 上手 + 四关卡线性数学阶梯**：先靠免安装实验室和[入门前哨](chapters/00a_quickstart.md)建立听觉与代码直觉，再顺着[第 0 章](chapters/00_math-foundations.md)的**关卡 1A（采样与概率）→ 关卡 1B（时频、卷积与注意力）→ 关卡 2a/2b（量化、CTC、延迟模式与流匹配）**逐关推进；强化学习推导、离散扩散与空间球谐等**关卡 3**高阶工具独立放在[附录 C](chapters/22_appendix-advanced-math.md)按需翻查。
-- **不跳步五步推导 + 纯 NumPy 可复算底座**：每个核心公式都按“物理直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”讲透，339 道练习与 158 张双语原理图均可无 GPU 复算；重型多卡 GPU 训练与部署配方独立沉淀在 **[8 篇实战与源码手册（`HB-00`–`HB-07`）](codes/chapters/ch00/research/README.md)** 中，不打断正文主线。
+- **不跳步五步推导 + 纯 NumPy 可复算底座**：每个核心公式都按“物理直觉 → 极小手算例 → 零跳步展开 → 图表核对 → 失效边界”讲透，338 道练习与 158 张双语原理图均可无 GPU 复算；重型多卡 GPU 训练与部署配方独立沉淀在 **[8 篇实战与源码手册（`HB-00`–`HB-07`）](codes/chapters/ch00/research/README.md)** 中，不打断正文主线。
 - **专讲“什么时候会失效”的声音对照体系**：全书 112 段共享增益试听音频与 6 个浏览器实验室专门把常见线上坑变成可听可测的对照，从普通话四声坍塌、咖啡馆误打断到声码器 INT4 蜂鸣，一听即懂。
 - **同口径评测红线与离线可读体验**：第 14 章系统拆解文本归一化陷阱、代理指标天花板、四层开源许可边界与成本盈亏计算；全套中英静态课程站与标签化 A4 PDF 均可完全离线浏览与检索。
 
@@ -115,7 +115,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 - **导读与入门前哨**：[`chapters/00_overview.md`](chapters/00_overview.md) · [`chapters/00a_quickstart.md`](chapters/00a_quickstart.md)
 - **6 个免安装双语浏览器实验室总索引**：[`assets/readme/lab/README.md`](assets/readme/lab/README.md)
 - **源码剖析与 GPU 实战手册（`HB-00`–`HB-07`）**：[`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md) · [`codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md`](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)
-- **纯 NumPy 实验代码、339 道练习与 112 段音频索引**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/chapters/ch00/research/05_exercises_audio_and_labs.md`](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)
+- **纯 NumPy 实验代码、338 道练习与 112 段音频索引**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/chapters/ch00/research/05_exercises_audio_and_labs.md`](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)
 - **上游开源仓库索引、算法覆盖与日期戳快照**：[`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
 - **构建、制图、离线站点与 PDF 脚本**：[`scripts/README.md`](scripts/README.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json)
 - **协作者规范、第三方声明与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) · [`README_EN.md`](README_EN.md) · [`site/index.html`](site/index.html)

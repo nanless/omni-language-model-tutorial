@@ -62,7 +62,7 @@ To keep numbers consistent across chapters, the table below summarizes the three
 
 ## 2. Overview of All 25 Chapters and 8 Handbooks
 
-This tutorial uses clean separation of concerns: **25 core chapters** focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while **8 source and capstone handbooks (`HB-00`–`HB-07`)** cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships **36 pure-NumPy zero-GPU kernels, 339 runnable exercises, 158 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs**.
+This tutorial uses clean separation of concerns: **25 core chapters** focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while **8 source and capstone handbooks (`HB-00`–`HB-07`)** cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships **36 pure-NumPy zero-GPU kernel modules (58 source files), 338 runnable exercises, 158 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs**.
 
 For easy scanning, all 25 chapters are grouped into five progressive stages below:
 
@@ -116,7 +116,7 @@ For easy scanning, all 25 chapters are grouped into five progressive stages belo
 | App. B | [`21_appendix-guide.md`](21_appendix-guide.md) (Reference Triage) | 2 | Field map, 6-layer fault triage tree, 12 on-call cards & capstones |
 | App. C | [`22_appendix-advanced-math.md`](22_appendix-advanced-math.md) (Gate 3 Proofs) | 4 | Proof toolbox: 6 derivations, boundary checks `P21-01..06` & verifiers |
 
-All **8 source and capstone handbooks** live in [HB-00](../codes/chapters/ch00/research_en/README.md), covering codecs (`HB-01`), inference (`HB-02`), GPU training & RL (`HB-03`), serving & Voice Agents (`HB-04`), all 339 exercises & 112 WAVs (`HB-05`), benchmark & license ledgers (`HB-06`), and the [HB-07 End-to-End Full-Duplex Voice Agent & Omni LoRA Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+All **8 source and capstone handbooks** live in [HB-00](../codes/chapters/ch00/research_en/README.md), covering codecs (`HB-01`), inference (`HB-02`), GPU training & RL (`HB-03`), serving & Voice Agents (`HB-04`), all 338 exercises & 112 WAVs (`HB-05`), benchmark & license ledgers (`HB-06`), and the [HB-07 End-to-End Full-Duplex Voice Agent & Omni LoRA Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 
 ---
 
@@ -303,7 +303,7 @@ After setting up `.venv` via the [Quickstart](00a_quickstart.md), run these thre
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Entry points for all 339 exercises live in the [Code Directory Guide](../codes/chapters/README_EN.md) and [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md).
+Entry points for all 338 exercises live in the [Code Directory Guide](../codes/chapters/README_EN.md) and [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md).
 
 <a id="audio-assets"></a>
 
@@ -357,7 +357,7 @@ The [Course Homepage Contrast Showcase](https://nanless.github.io/omni-language-
 
 **Can I learn the entire book on a regular laptop with zero GPU?**
 
-Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-NumPy kernels, and 339 exercises run in seconds on a laptop CPU. You only need a GPU when you follow the multi-GPU fine-tuning or production serving recipes in [HB-01 through HB-07](../codes/chapters/ch00/research_en/README.md).
+Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-NumPy kernel modules (58 source files), and 338 exercises run in seconds on a laptop CPU. You only need a GPU when you follow the multi-GPU fine-tuning or production serving recipes in [HB-01 through HB-07](../codes/chapters/ch00/research_en/README.md).
 
 **Where should I start if my math or signal-processing background is rusty?**
 

@@ -10,7 +10,7 @@
 
 ## 1. Learner Onboarding: Unified CLI Cheat Sheet & 30-Minute Route (`[A-Source Verified]`)
 
-Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **339 exercises**, auditions all **112 controlled WAVs**, and opens all **6 interactive browser labs** completely offline.
+Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"** commitment. Installing the base packages pinned in root [`requirements.txt`](../../../../requirements.txt) on any macOS, Linux, or Windows laptop runs all **338 exercises**, auditions all **112 controlled WAVs**, and opens all **6 interactive browser labs** completely offline.
 
 ### 1.1 Unified Zero-GPU Runner CLI Cheat Sheet
 

@@ -1,10 +1,10 @@
-# 教学代码、339 道练习与 112 段音频实验总索引（按章检索）
+# 教学代码、338 道练习与 112 段音频实验总索引（按章检索）
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
 **[← 返回项目主页](../../README.md)** · **[全书 25 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[247 仓上游参考索引](ch00/upstream/README.md)**
 
-本目录汇总全书 Layer-1 零 GPU 实验台的唯一真实实现，配套 **25 篇双语主文档**（含独立代码与音频套件的 [第 9 章](../../chapters/09_data-engineering-and-multimodal-pretraining.md)），覆盖 **23 套实验套件**——由 `1` 个 `ch00` 练习脚本、`19` 个章级实验脚本（含 `ch10a`）与 `3` 个附录验证器构成——另附入门前哨、**36 个纯 NumPy 算法内核**（各章 `core/*.py`）、**339 道稳定编号可运行练习**（`E00-01`～`E21-12` 含 `E09-01`～`E09-08`，另附附录 C 6 组关卡 3 定理核验）、**18 套音频生成器共 112 段确定性 WAV** 与 **91 份分图数值核验 JSON 报告**（配套 **158 张双语插图**）。
+本目录汇总全书 Layer-1 零 GPU 实验台的唯一真实实现，配套 **25 篇双语主文档**（含独立代码与音频套件的 [第 9 章](../../chapters/09_data-engineering-and-multimodal-pretraining.md)），覆盖 **23 套实验套件**——由 `1` 个 `ch00` 练习脚本、`19` 个章级实验脚本（含 `ch10a`）与 `3` 个附录验证器构成——另附入门前哨、**36 个纯 NumPy 算法内核**（各章 `core/*.py`）、**338 道稳定编号可运行练习**（`E00-01`～`E21-12` 含 `E09-01`～`E09-08`，另附附录 C 6 组关卡 3 定理核验）、**18 套音频生成器共 112 段确定性 WAV** 与 **91 份分图数值核验 JSON 报告**（配套 **158 张双语插图**）。
 
 同一算法核仅在首次讲授的章节实现一次，后续章节直接导入复用；共享目录 [`ch00/`](ch00/) 同时维护 [`cli_runner.py`](ch00/cli_runner.py) 统一 CLI 框架、[`io_contracts.py`](ch00/io_contracts.py) 文件契约、[`quickstart_demo.py`](ch00/quickstart_demo.py) 入门前哨程序、**247 仓 100% 锁定上游锁表**（9 大领域、5 级许可含 `strong_copyleft`）与 **8 篇 Layer-2 源码与实战手册**（`HB-00`–`HB-07`）。重型多卡 GPU 配方均清晰隔离至 [`ch00/research/`](ch00/research/README.md)，本目录下全部脚本均可在主 `.venv` 中离线零 GPU 运行。
 
@@ -103,7 +103,7 @@
 
 ## Layer-2 研究手册、247 仓上游索引与双重许可
 
-- **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 339 道练习与 112 段音频指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L25` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+- **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习与 112 段音频指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L25` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 - **算法覆盖矩阵与第三方许可边界**：[`ch00/COVERAGE.md`](ch00/COVERAGE.md) · [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)。
 - **247 仓上游锁表（9 大领域、5 级许可）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——247 仓 100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **185 仓**（`permissive` 181 + `weak_copyleft` 4），**62 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（60 仓，传 `--allow-non-commercial`）。
 - **插图（158 张）、站点（33 页/站）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。

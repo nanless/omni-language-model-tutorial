@@ -57,7 +57,7 @@ CUDA_VISIBLE_DEVICES=0 swift sft \
 
 ### 1.2 隔离 GPU 训练环境与硬件显存基线（`[C-隔离环境复现配方]`）
 
-教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 339 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 `transformers` 主版本存在互斥约束：现代 `Qwen3-ASR` / `Qwen2.5-Omni` / `Qwen3-Omni` 需 `transformers>=4.50`，而旧版 `Qwen2-Audio-7B` 锁定 `transformers==4.48.*`。请按模型家族用 `uv` 拆分独立环境：
+教程根目录的 `.venv` 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 338 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 `transformers` 主版本存在互斥约束：现代 `Qwen3-ASR` / `Qwen2.5-Omni` / `Qwen3-Omni` 需 `transformers>=4.50`，而旧版 `Qwen2-Audio-7B` 锁定 `transformers==4.48.*`。请按模型家族用 `uv` 拆分独立环境：
 
 ```bash
 # 环境 A（现代旗舰）：Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral（transformers>=4.50）

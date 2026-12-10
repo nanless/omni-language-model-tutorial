@@ -1138,7 +1138,7 @@ def make_fig125_concept_disaggregated_serving() -> Path:
     draw_box(ax, 2.02, 5.54, 3.20, 0.34, "长 Prefill 独占 GPU (400 ms)", fc=TINTS["rust"], ec=PALETTE["rust"], lw=0.9, fontsize=7.6, fontweight=600, rounding=0.04)
     draw_box(ax, 5.36, 5.54, 2.50, 0.34, "80 ms 音频帧被迫排队卡顿！", fc="#FFFFFF", ec=PALETTE["rust"], lw=0.9, ls="--", fontsize=7.6, text_color=PALETTE["rust"], rounding=0.04)
     draw_arrow(ax, (7.96, 5.71), (8.36, 5.71), color=PALETTE["teal"], lw=1.5)
-    draw_box(ax, 8.42, 5.54, 3.86, 0.34, "异步流式后：426 s → 1.16 s（TTS 64 ms）", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, text_color=PALETTE["teal"], fontweight=600, rounding=0.04)
+    draw_box(ax, 8.42, 5.54, 3.86, 0.34, "三池解耦后：Prefill 与 80 ms 声码帧零抢占！", fc=TINTS["teal"], ec=PALETTE["teal"], lw=0.95, fontsize=7.7, text_color=PALETTE["teal"], fontweight=600, rounding=0.04)
 
     # Disaggregated 3-Stage boxes
     draw_box(ax, 0.38, 4.18, 2.18, 1.08, "前置编码 & 前缀缓存\nAuT / ViT 流式编码\nRadix 复用提示 KV",

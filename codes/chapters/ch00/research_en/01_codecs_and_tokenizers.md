@@ -525,7 +525,7 @@ Beyond the seven core reproduction scripts, production selection benefits from t
 | **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143` (Google); MaskGIT-style parallel non-AR RVQ acoustic token generation | Closed weights (community reimpls) | Established hierarchical semantic + acoustic coding and parallel masked decoding (precursor to MaskGCT) |
 | **Stable Audio Open (`Oobleck VAE`)**<br>[Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) | `arXiv:2407.14358`; canonical 44.1 kHz stereo continuous Audio-VAE | MIT / **Stability Community License (<1M USD ARR)** | Continuous-latent general-audio counterpart to discrete DAC/EnCodec; observe ARR revenue ceiling |
 | **ZipCodec**<br>[lucadellalib/zipcodec](https://github.com/lucadellalib/zipcodec) | `arXiv:2609.11642`; 16 kHz, **6.25 Hz** (160 ms causal hop, 0.80 kbps) scalar spherical quantization | Apache-2.0 / Apache-2.0 | 842M research ultra-low-frame-rate codec, single-stream CPU real-time; verify exported API class |
-| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325` (12.5 Hz 8-RVQ 1.00 kbps); `arXiv:2509.02020` (12.5 Hz 16-RVQ 2.20 kbps) | Verify repo root licenses | `XY-Tokenizer` (LibriSpeech `PESQ-WB 2.41` / `SIM 0.83`; Seed-EN/ZH `2.14/2.24`) mitigates semantic-acoustic conflict; `FireRedTTS-2` streams at ~140 ms TTFA |
+| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325` (12.5 Hz 8-RVQ 1.00 kbps); `arXiv:2509.02020` (12.5 Hz 16-RVQ 2.20 kbps) | Verify repo root licenses | `XY-Tokenizer` (LibriSpeech unified `PESQ-WB 2.41` / `SIM 0.83`, author subset `2.49`; Seed-EN/ZH `2.14/2.24`) mitigates semantic-acoustic conflict; `FireRedTTS-2` streams at ~140 ms TTFA |
 | **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`; 44.1 kHz high-fidelity general audio & music baseline (9-RVQ, ~8 kbps) | MIT / MIT | Non-causal default; Snake activations and factorized $\ell_2$-normalized codebooks |
 | **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`; 24 kHz mono (75 Hz, **causal**) / 48 kHz stereo (150 Hz, **non-causal**) | MIT / **CC-BY-NC-4.0** | Encoder strides are **`(2, 4, 5, 8)`** (decoder reversed `(8, 5, 4, 2)`); weights are non-commercial |
 | **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377` (**Univ. of Tokyo & Microsoft Research**); 159M single-codebook (80 Hz, 1.04 kbps) | MIT / MIT | **Non-causal** BiLSTM proving encoder capacity can trade for single-codebook quality |
@@ -547,17 +547,17 @@ Complementing Chapter 2's speech SSL coverage (`HuBERT`, `WavLM`, `Whisper`), th
 
 ## 6. Reproduction Pareto Anchors & Canonical Benchmark Pointer (`[B-Official Docs & Paper]`)
 
-Exhaustive codec comparisons live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (**Matrix 3**) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing `FocalCodec` to two Pareto points.
+Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](../../../../docs/source-authority.md), [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) (**Matrix 3**) and [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing `FocalCodec` to two Pareto points.
 
 ### 6.1 LibriSpeech `test-clean` Signal & Perceptual Anchors (Synced to `2026-12.json` Matrix 3)
 
 | Codec & Primary Source Table | Streaming Rate / Codebook Config & Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Ground Truth (Reference)**<br>X-Codec2 / BigCodec | 16 kHz original reference | 4.64 | 1.00 | 4.09 | 1.00 |
-| **MOSS-Audio-Tokenizer v2 (32-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **~3.75** | **~0.97** | N/A | **~0.97** |
+| **MOSS-Audio-Tokenizer v2 (32-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
 | **Qwen-TTS-Tokenizer-12Hz**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | **3.21** | **0.96** | **4.16** | **0.95** |
 | **Mimi (16-cb)**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | 2.88 | 0.94 | 3.87 | 0.87 |
-| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | ~2.87 | ~0.94 | N/A | ~0.88 |
+| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
 | **X-Codec 2.0** *(NC weights)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | Non-streaming 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
 | **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | Non-streaming 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
 | **Mimi (8-cb Default)**<br>Moshi (`2410.00037`) | Causal 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.26 | 0.90 | 3.50 | 0.70 |

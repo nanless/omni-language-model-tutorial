@@ -524,7 +524,7 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 | **SoundStorm / AudioLM** | `arXiv:2305.09636` / `2209.03143`（Google）；MaskGIT 式并行非自回归 RVQ 声学 token 生成 | 闭源权重（社区有复现） | 确立“语义+声学分层”与并行掩码解码范式，为 MaskGCT 与离散扩散前身 |
 | **Stable Audio Open (`Oobleck VAE`)**<br>[Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) | `arXiv:2407.14358`；44.1 kHz 立体声连续音频 VAE（Oobleck） | MIT / **Stability 社区许可（<1M USD ARR）** | 通用音频与音乐连续潜空间标杆，对应离散 DAC / EnCodec；注意营收门槛 |
 | **ZipCodec**<br>[lucadellalib/zipcodec](https://github.com/lucadellalib/zipcodec) | `arXiv:2609.11642`；16 kHz、**6.25 Hz**（160 ms 因果帧，0.80 kbps）标量球面量化 | Apache-2.0 / Apache-2.0 | 842M 研究型超低帧率编码器，CPU 单路可实时；安装后核对导出类名 |
-| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325`（12.5 Hz 8-RVQ 1.00 kbps）；`arXiv:2509.02020`（12.5 Hz 16-RVQ 2.20 kbps） | 核查各仓根许可 | `XY-Tokenizer` 缓解语义-声学冲突：LibriSpeech `PESQ-WB 2.41`（`SIM 0.83`），Seed-EN/ZH `PESQ-WB 2.14/2.24`；`FireRedTTS-2` 因果流式约 140 ms 首包 |
+| **XY-Tokenizer / FireRedTTS-2** | `arXiv:2506.23325`（12.5 Hz 8-RVQ 1.00 kbps）；`arXiv:2509.02020`（12.5 Hz 16-RVQ 2.20 kbps） | 核查各仓根许可 | `XY-Tokenizer` 缓解语义-声学冲突：LibriSpeech 横评 `PESQ-WB 2.41`（`SIM 0.83`，原论文自测子集 `2.49`），Seed-EN/ZH `PESQ-WB 2.14/2.24`；`FireRedTTS-2` 因果流式约 140 ms 首包 |
 | **DAC**<br>[descriptinc/descript-audio-codec](https://github.com/descriptinc/descript-audio-codec) | `arXiv:2306.06546`；44.1 kHz 通用音频与音乐高保真基线（9-RVQ，~8 kbps） | MIT / MIT | 默认非因果；采用 Snake 激活与因子化 $\ell_2$ 归一化码本 |
 | **EnCodec**<br>[facebookresearch/encodec](https://github.com/facebookresearch/encodec) | `arXiv:2210.13438`；24 kHz 单声道（75 Hz，**因果**）/ 48 kHz 立体声（150 Hz，**非因果**） | MIT / **CC-BY-NC-4.0** | 编码器下采样步长为 **`(2, 4, 5, 8)`**（解码器逆序 `(8, 5, 4, 2)`）；权重非商用 |
 | **BigCodec**<br>[Aria-K-Alethia/BigCodec](https://github.com/Aria-K-Alethia/BigCodec) | `arXiv:2409.05377`（**东京大学 & 微软研究院**）；159M 单码本（80 Hz，1.04 kbps） | MIT / MIT | **非因果** BiLSTM 结构，验证大编码器容量可换取单码本高保真 |
@@ -546,17 +546,17 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ## 6. 复现对象 Pareto 锚点速览与权威榜单指针（`[B-官方文档与论文]`）
 
-完整的多模型编解码器评测矩阵以 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)（**Matrix 3**）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 `FocalCodec` 精简为 2 个 Pareto 锚点。
+完整的多模型编解码器评测矩阵以 [`docs/source-authority.md`](../../../../docs/source-authority.md)、[`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)（**Matrix 3**）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 `FocalCodec` 精简为 2 个 Pareto 锚点。
 
 ### 6.1 LibriSpeech `test-clean` 信号级与感知锚点（对应 `2026-12.json` Matrix 3）
 
 | Codec 与来源主表 | 流式帧率 / 码本配置与码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Ground Truth（参考真值）**<br>X-Codec2 / BigCodec | 16 kHz 原始参考 | 4.64 | 1.00 | 4.09 | 1.00 |
-| **MOSS-Audio-Tokenizer v2 (32-cb)**<br>`arXiv:2602.10934` | 因果 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **~3.75** | **~0.97** | N/A | **~0.97** |
+| **MOSS-Audio-Tokenizer (32-cb)**<br>`arXiv:2602.10934` Tab. 2 | 因果 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
 | **Qwen-TTS-Tokenizer-12Hz**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | 因果 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | **3.21** | **0.96** | **4.16** | **0.95** |
 | **Mimi (16-cb)**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | 因果 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | 2.88 | 0.94 | 3.87 | 0.87 |
-| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` | 因果 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | ~2.87 | ~0.94 | N/A | ~0.88 |
+| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | 因果 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
 | **X-Codec 2.0** *(NC 权重)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | 非流式 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
 | **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | 非流式 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
 | **Mimi (8-cb 默认)**<br>Moshi (`2410.00037`) | 因果 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.26 | 0.90 | 3.50 | 0.70 |

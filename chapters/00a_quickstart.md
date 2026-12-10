@@ -42,7 +42,7 @@
 | 仓库目录 | 里面放了什么 | 常用场景 |
 |---|---|---|
 | `chapters/` 与 `chapters_en/` | 25 篇中英双语主文档、导读与附录 A/B/C | 日常阅读学习与随时查公式 |
-| `codes/chapters/` | 36 个纯 NumPy 内核、339 道练习、112 段 WAV 与 8 篇实战手册 | 复算算例、跑练习、试听与查 GPU 配方 |
+| `codes/chapters/` | 36 个纯 NumPy 内核、338 道练习、112 段 WAV 与 8 篇实战手册 | 复算算例、跑练习、试听与查 GPU 配方 |
 | `assets/readme/lab/` | 6 个免安装单文件双语浏览器实验室 | 零基础直觉试听或课堂演示 |
 | `figures/` 与 `figures_en/` | 2 × 158 张中英文高清编号原理图 | 放大查看曲线、拐点与架构细节 |
 | `scripts/` 与 `tests/` | 构建脚本、文风检查与自动化单元测试 | 核验本地环境健康或检查改动 |
@@ -356,7 +356,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 - **`chapter00_exercises`（第 0 章 8 题）**：全部以退出码 `0` 结束，首题宽动态有效量化信噪比输出 `65.0184 / 137.2656 dB`，STFT 与 RoPE 误差均小于 `1e-13`。
 - **`unittest`（跨章单元测试）**：结尾打印 `OK`，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见[`scripts/README.md`](../scripts/README.md)。
 
-全书 339 道练习、112 段音频与 6 个实验室的速查索引见 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。
+全书 338 道练习、112 段音频与 6 个实验室的速查索引见 [HB-05 练习与音频手册](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)，全部 8 篇源码手册见 [HB-00 总索引](../codes/chapters/ch00/research/README.md)。
 
 ### 15 分钟通关自检：带走这四件事再翻第 0 章
 

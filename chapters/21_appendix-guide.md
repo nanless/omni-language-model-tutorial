@@ -56,7 +56,7 @@
 | **[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)**（理解与生成模型） | 通关第 4～8 章后 | Qwen3-ASR/Omni、FunASR、CosyVoice 3、F5-TTS、SAM Audio 与 LTX-2 |
 | **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**（数据、训练与 RL） | 通关第 10a、11 章后 | Emilia/YODAS 清洗、MinHash 去重、`ms-swift` ZeRO-2/3、MoE EP 与 GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)**（Serving 与 Agent） | 通关第 9～10、12、14 章后 | `vLLM-Omni`、`SGLang-Omni`、`llama.cpp-omni`、Pipecat/LiveKit 与 `Gander` |
-| **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 339 道练习、112 段确定性 WAV、158 张图与 36 个纯 NumPy 内核全映射 |
+| **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 338 道练习、112 段确定性 WAV、158 张图与 36 个纯 NumPy 内核全映射 |
 | **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 通关第 14 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L25` 许可暗礁与 247 仓审计台账 |
 | **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**（端到端综合实战） | 完成主干后冲刺上线 | **Workshop 1**（亚 400 ms WebRTC Voice Agent + MCP）与 **Workshop 2**（双语 Omni LoRA SFT + 部署） |
 

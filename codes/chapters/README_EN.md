@@ -37,7 +37,7 @@ The table below maps all **23 experiment suites** (`ch00`–`ch18` including `ch
 | [`appendix_a`](appendix_a/) · [App. A](../../chapters_en/20_appendix-symbols-math.md) | `numerical_traps.py` (1) | `E20-01`–`E20-15` (15) | — | 1 (`figure83`) | `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` |
 | [`appendix_b`](appendix_b/) · [App. B](../../chapters_en/21_appendix-guide.md) | `cascade_triage.py` (1) | `E21-01`–`E21-12` (12) | — | 1 (`figure84`) | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
 | [`appendix_c`](appendix_c/) · [App. C](../../chapters_en/22_appendix-advanced-math.md) | Self-contained verifier (0) | 6 Gate-3 theorem checks | — | 3 (`figure85`–`87`) | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
-| **Total (23 Suites)** | **36 logical `core/*.py`** | **339 exercises + 6 checks** | **18 suites / 112 WAVs** | **91 JSON reports** | **1 base + 19 chapter + 3 appendix runners** |
+| **Total (23 Suites)** | **36 logical `core/*.py`** | **338 exercises + 6 checks** | **18 suites / 112 WAVs** | **91 JSON reports** | **1 base + 19 chapter + 3 appendix runners** |
 
 The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`, chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency.
 

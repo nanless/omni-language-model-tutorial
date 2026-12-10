@@ -58,7 +58,7 @@ The table below pairs all **8 Layer-2 source and capstone handbooks (`HB-00`–`
 | **[HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)** (Understanding & Generation) | After Chapters 4–8 | Qwen3-ASR/Omni, FunASR, CosyVoice 3, F5-TTS, SAM Audio & LTX-2 |
 | **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** (Data, Training & RL) | After Chapters 10a & 11 | Emilia/YODAS curation, MinHash dedup, `ms-swift` ZeRO-2/3, MoE EP & GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)** (Serving & Agents) | After Chapters 9–10, 12, 14 | `vLLM-Omni`, `SGLang-Omni`, `llama.cpp-omni`, Pipecat/LiveKit & `Gander` |
-| **[HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)** (Asset & Exercise Map) | Full repo reproduction | Cross-index of 339 exercises, 112 deterministic WAVs, 158 figures & 36 pure-NumPy kernels |
+| **[HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)** (Asset & Exercise Map) | Full repo reproduction | Cross-index of 338 exercises, 112 deterministic WAVs, 158 figures & 36 pure-NumPy kernels |
 | **[HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** (SOTA & License Ledger) | After Chapter 14 & pre-launch | 2026-12 snapshot with 7 SOTA matrices, `L01–L25` traps & 247-repo license audit |
 | **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** (End-to-End Capstone) | Post-spine production sprint | **Workshop 1** (Sub-400 ms WebRTC Voice Agent + MCP) & **Workshop 2** (Bilingual Omni LoRA SFT + Serving) |
 

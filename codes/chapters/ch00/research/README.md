@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
-本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、158 张双语原理图、339 道可运行练习、112 段试听音频（覆盖 18 章）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接真实上游开源仓库源码剖析、单卡/多卡 GPU 训练与推理配方、四层开源许可审计以及端到端工程交付。
+本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、158 张双语原理图、338 道可运行练习、112 段试听音频（覆盖 18 章）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接真实上游开源仓库源码剖析、单卡/多卡 GPU 训练与推理配方、四层开源许可审计以及端到端工程交付。
 
 > **信息截止日期：2026-12-08**。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。
 
@@ -16,7 +16,7 @@
 
 | 硬件档位 | 适用设备 | 首选起步路径 | 本档位可跑通的里程碑 |
 | :--- | :--- | :--- | :--- |
-| **Tier 0 · 0 GPU 普通笔记本** | 任意 macOS / Linux / Windows 笔记本（纯 CPU 或 Apple Silicon） | [`HB-05`](05_exercises_audio_and_labs.md) → [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) 零费用干跑 → [`HB-01`](01_codecs_and_tokenizers.md) CPU 检查 | 跑通全部 36 个纯 NumPy 内核与 339 道练习；用仓库自带 WAV 在 CPU 上运行 Mimi 编解码、Pocket TTS 或 `sherpa-onnx` 流式 ASR |
+| **Tier 0 · 0 GPU 普通笔记本** | 任意 macOS / Linux / Windows 笔记本（纯 CPU 或 Apple Silicon） | [`HB-05`](05_exercises_audio_and_labs.md) → [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) 零费用干跑 → [`HB-01`](01_codecs_and_tokenizers.md) CPU 检查 | 跑通全部 36 个纯 NumPy 内核与 338 道练习；用仓库自带 WAV 在 CPU 上运行 Mimi 编解码、Pocket TTS 或 `sherpa-onnx` 流式 ASR |
 | **Tier 1 · 单卡 16–24 GiB GPU** | RTX 4090 / A10G / L4 / T4 单卡工作站或云实例 | [`HB-02`](02_asr_tts_and_omni_models.md) 旗舰推理 → [`HB-03`](03_training_sft_and_rl_recipes.md) 单卡 LoRA SFT → [`HB-04`](04_serving_edge_and_voice_agents.md) Serving 与异构量化 | 跑通 `Granite 5.0` / `CosyVoice 3` / `F5-TTS` / `MiDashengLM-7B`；完成 `Qwen3-ASR` 或 `Qwen2.5-Omni` 10 分钟过拟合预检与单卡 LoRA；部署单卡 `vLLM` 与 `optimum-quanto` 量化 |
 | **Tier 2 · 多卡 4×/8× A100/H100** | 多卡训练节点或高显存推理集群（48–80 GiB/卡） | [`HB-03`](03_training_sft_and_rl_recipes.md) GRPO/GSPO/DiffRO → [`HB-04`](04_serving_edge_and_voice_agents.md) 解耦 `vLLM-Omni` | 复现 `Qwen3-Omni-30B-A3B` ZeRO-3 / Megatron MoE、`verl-omni` 分布式 RL，以及 Thinker/Talker 阶段解耦 `vLLM-Omni` 与 `Gander` 三卡隔离服务 |
 | **Tier 3 · 上线审计与端到端交付** | 准备进入生产灰度或商用发布的工程团队 | [`HB-06`](06_benchmarks_errata_and_licenses.md) 许可与榜单审计 → [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) WebRTC Voice Agent 综合实战 | 完成四层开源许可红绿灯核验、规避 NC 数据传染与基准口径漂移，交付亚 400 ms WebRTC + MCP 语音智能体与双语微调验收闭环 |
@@ -45,7 +45,7 @@
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 10a、11 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 9、10、12 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～21 章 | 339 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南 | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～21 章 | 338 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南 | 已发布 |
 | **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 14 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 10、10a、11、12、20 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
 

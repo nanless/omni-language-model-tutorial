@@ -14,7 +14,7 @@ Across 25 chapters, the book spans **front-ends and codecs, multi-stream omni ba
 
 **[🚀 15-Minute Zero-GPU Quickstart](chapters_en/00a_quickstart.md)** · **[Interactive English Course →](https://nanless.github.io/omni-language-model-tutorial/site_en/)** · **[🔊 4 Failure-Mode Audio Contrasts](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases)** · **[▶ 1-Click Mel/RVQ Browser Lab](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html?lang=en)** · **[Monograph PDF](dist/omni-lm-tutorial-en.pdf)** · [Full 25-Doc Roadmap](chapters_en/00_overview.md) · **[HB-07 Capstone](codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)**
 
-**25 bilingual chapters · 8 source & capstone handbooks · 36 zero-GPU NumPy kernels · 339 worked exercises · 158 bilingual figures · 112 deterministic audition WAVs · 6 zero-install browser labs**
+**25 bilingual chapters · 8 source & capstone handbooks · 36 zero-GPU NumPy kernel modules (58 source files) · 338 worked exercises · 158 bilingual figures · 112 deterministic audition WAVs · 6 zero-install browser labs**
 
 Original code uses the [MIT License](LICENSE); original prose, handbooks, and figures use [CC BY-NC-SA 4.0](LICENSE-DOCS).
 
