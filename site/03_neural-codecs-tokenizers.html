@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -791,6 +791,9 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 </ol>
 <h3 id="sec-3-2-5">3.2.5 听觉对照（Group A）：RVQ 级数递增 vs. FSQ 格点密度</h3>
 <p>本组 $6$ 段 $16\ \mathrm{kHz}$、$2.56\ \mathrm{s}$ 确定性音频由 <a href="../codes/chapters/ch03/examples/generate_ch03_audio.py"><code>generate_ch03_audio.py</code></a> 生成（共享唯一导出增益 <code>0.585951</code>，完整元数据见 <a href="../codes/chapters/ch03/audio/MANIFEST.json">MANIFEST.json</a>；试听前请调低音量）。基准信号包含 <code>0.00–2.56 s</code> 连续四元音 <code>/a/→/i/→/u/→/e/</code> 滑音，以及位于 <strong><code>t = 1.25 s</code></strong> 附近的高频清擦音爆发。</p>
+<blockquote>
+<p><strong>真实人声对照（公有领域）</strong>：合成共振峰在演示量化台阶时过于"干净"，因此仓库另附 9 条 2.4 秒真人语音切片（LibriVox 公有领域录音，16 kHz 单声道，合计约 0.68 MB），用于对比<strong>真实人声的共振峰抖动、气声与浊音起始</strong>。文件与逐条出处（来源文件、偏移、SHA-256）见 <a href="../assets/audio/real_voice/MANIFEST.json"><code>assets/audio/real_voice/MANIFEST.json</code></a>，许可边界见 <a href="../THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</p>
+</blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（试听文件（2.56 s, 共享增益 0.585951） / RMS / Peak（dBFS））"><table>
 <thead>
 <tr>
@@ -898,8 +901,8 @@ R_{\mathrm{Mimi}}(Q=6) &= 12.5 \times 6 \times 11 = \mathbf{825\ \mathrm{bps}}\ 
 R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}}\ (1.10\ \mathrm{kbps},\ 100\ \mathrm{tok/s},\ \text{Moshi default}), \\
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$</p>
-<figure id="fig-17" class="book-figure"><a class="figure-original" href="../figures/fig17_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img alt="图17 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比" src="../figures/fig17_ch03_mimi_three_bitrates.png" /></a><figcaption>图17 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-17">图 17</a></strong>：</p>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img alt="图16 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比" src="../figures/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>图16 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比</figcaption></figure>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-16">图 16</a></strong>：</p>
 <ol>
 <li><strong>先看左图 (a) 同模型的巨大跨度</strong>：同一份 Mimi 权重，仅因截断深度从 6-cb 放开到 16-cb，<code>PESQ-WB</code>（蓝柱，上限 $4.64$）就从 <code>1.99</code> 飙升至 <code>2.88</code>，<code>UTMOS</code>（斜纹绿柱，上限 $5.0$）从 <code>3.43</code> 升至 <code>3.87</code>；最右列 <code>Qwen-TTS-12Hz</code> 的 <code>UTMOS</code> 达 <code>4.16</code>，甚至略高于参考真值虚线 <code>4.09</code>。</li>
 <li><strong>再用双色纵轴读右图 (b)</strong>：统一蓝灰柱看左蓝轴——截断码本会同步改变离散总速率（<code>75 → 100 → 200 tok/s</code>）；砖红菱形折线看右红轴——短时客观可懂度 <code>STOI</code> 从 <code>0.89</code> 稳步爬升至 <code>0.96</code>。</li>
@@ -920,7 +923,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>需要警惕的是，过度语义蒸馏可能削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，跨语声调保真评测详见第 19 章 §19.1。</p>
 <h3 id="sec-3-3-3">3.3.3 同口径基准精简矩阵与码率–质量帕累托前沿</h3>
 <p><strong>新手三步读表法</strong>：① 先锁定同码率档（如 <code>2.0–2.2</code> 或 <code>0.8–1.1 kbps</code>）；② 再分清是否<strong>因果流式</strong>（实时对话优先看因果列）；③ 警惕不同论文评测口径差异，避免把 Mimi 6-cb（<code>0.83 kbps</code>）和 16-cb（<code>2.20 kbps</code>）混为一谈。</p>
-<p>下表精炼呈现与<a class="fig-ref" href="#fig-16">图 16</a> 帕累托前沿直接对应的 <strong>8 个里程碑编解码器</strong>在 LibriSpeech <code>test-clean</code>（$N = 2{,}620$）上的核心指标；涵盖全部 17 款模型、完整 MUSHRA/WER 与四层源码许可的穷举账本，请查阅配套手册 <strong><a href="research/01_codecs_and_tokenizers.html">HB-01：神经音频编解码器与 Tokenizer 源码手册</a></strong>（跨任务基准见 Codec-SUPERB <code>2402.13071</code> 与 DASB <code>2406.14294</code>）。</p>
+<p>下表精炼呈现与<a class="fig-ref" href="#fig-17">图 17</a> 帕累托前沿直接对应的 <strong>8 个里程碑编解码器</strong>在 LibriSpeech <code>test-clean</code>（$N = 2{,}620$）上的核心指标；涵盖全部 17 款模型、完整 MUSHRA/WER 与四层源码许可的穷举账本，请查阅配套手册 <strong><a href="research/01_codecs_and_tokenizers.html">HB-01：神经音频编解码器与 Tokenizer 源码手册</a></strong>（跨任务基准见 Codec-SUPERB <code>2402.13071</code> 与 DASB <code>2406.14294</code>）。</p>
 <p><strong>表 3-1：LibriSpeech <code>test-clean</code> 八大里程碑编解码器精简对照（完整 17 款全指标见 HB-01）</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（编解码器（代表流派） / 因果 / 帧率）"><table>
 <thead>
@@ -1008,8 +1011,8 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_codec_bitrate_pesq_pareto.png" title="点击查看原尺寸图"><img alt="图16 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）" src="../figures/fig16_ch03_codec_bitrate_pesq_pareto.png" /></a><figcaption>图16 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-16">图 16</a></strong>（记住左上角角标 <code>↖ 左上更优：低码率 + 高音质</code>）：</p>
+<figure id="fig-17" class="book-figure"><a class="figure-original" href="../figures/fig17_ch03_codec_bitrate_pesq_pareto.png" title="点击查看原尺寸图"><img alt="图17 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）" src="../figures/fig17_ch03_codec_bitrate_pesq_pareto.png" /></a><figcaption>图17 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）</figcaption></figure>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-17">图 17</a></strong>（记住左上角角标 <code>↖ 左上更优：低码率 + 高音质</code>）：</p>
 <ol>
 <li><strong>沿青绿色虚线追踪最新帕累托前沿</strong>：从亚千比特的 <code>X-Codec 2.0 (0.80 kbps, 2.43)</code>、<code>DualCodec (0.93, 2.54)</code>、<code>BigCodec (1.04, 2.68)</code> 一路爬升至顶端的因果流式 <strong><code>MOSS-Audio-Tokenizer (2.00 kbps, PESQ 3.41)</code></strong>，紧随其后的是 <code>Qwen-TTS-12Hz (2.20, 3.21)</code> 与 <code>Higgs Audio v2 (2.00, 3.11)</code>——它们都在 <code>PESQ &gt; 2.5</code> 清晰通话带上方，以不到一半的码率全面反超右侧早期 $4\sim 6\ \mathrm{kbps}$ 模型！</li>
 <li><strong>顺着蓝色点线看清 Mimi 截断漂移</strong>：三枚蓝方从左下方 <code>6-cb (0.83, 1.99)</code> 爬向 <code>8-cb (1.10, 2.26)</code> 再到 <code>16-cb (2.20, 2.88)</code>，生动揭示为何不可跨截断深度硬比；底部孤立的 <code>DAC-1k (1.00, 1.25)</code> 则警示纯声学编解码器在极低码率下会剧烈退化。</li>
@@ -1858,7 +1861,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

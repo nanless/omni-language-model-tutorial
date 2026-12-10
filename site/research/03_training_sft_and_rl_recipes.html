@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -529,7 +529,7 @@ with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
 <p><strong>零 GPU 读者替代入口 <code>[Tier 0 CPU 可跑]</code></strong>：若当前仅有一台普通笔记本，可直接运行 §3.2 底部自带测试入口的 <code>audio_temporal_rlvr_reward</code>，或执行 <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments</code>，在纯 CPU 上验证 DPO、GRPO、GSPO 与 DiffRO 的解析梯度。</p>
 </blockquote>
 <h3 id="sec-1-2">1.2 隔离 GPU 训练环境与硬件显存基线（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>教程根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 339 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 <code>transformers</code> 主版本存在互斥约束：现代 <code>Qwen3-ASR</code> / <code>Qwen2.5-Omni</code> / <code>Qwen3-Omni</code> 需 <code>transformers&gt;=4.50</code>，而旧版 <code>Qwen2-Audio-7B</code> 锁定 <code>transformers==4.48.*</code>。请按模型家族用 <code>uv</code> 拆分独立环境：</p>
+<p>教程根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 轻量依赖，用于保障全书 338 道纯 NumPy 练习与离线 PDF 构建的跨平台确定性。不同音频 checkpoint 对 <code>transformers</code> 主版本存在互斥约束：现代 <code>Qwen3-ASR</code> / <code>Qwen2.5-Omni</code> / <code>Qwen3-Omni</code> 需 <code>transformers&gt;=4.50</code>，而旧版 <code>Qwen2-Audio-7B</code> 锁定 <code>transformers==4.48.*</code>。请按模型家族用 <code>uv</code> 拆分独立环境：</p>
 <pre><code class="language-bash"># 环境 A（现代旗舰）：Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral（transformers&gt;=4.50）
 uv venv ~/venvs/omni-train-swift --python 3.11
 source ~/venvs/omni-train-swift/bin/activate
@@ -1415,7 +1415,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

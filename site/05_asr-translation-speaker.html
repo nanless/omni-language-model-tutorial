@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -539,13 +539,13 @@ window.MathJax = {
 <tr>
 <td>CTC 前向格点、RNN-T、TDT 跨帧跳跃与 LLM-ASR 范式（<a href="#sec-5-1">§5.1</a>）</td>
 <td><a class="eq-ref" href="#eq-5-1">式 (5-1)</a> ～ <a class="eq-ref" href="#eq-5-9">式 (5-9)</a></td>
-<td><a class="fig-ref" href="#fig-144">图 144</a>、<a class="fig-ref" href="#fig-25">图 25</a>、<a class="fig-ref" href="#fig-104">图 104</a>、<a class="fig-ref" href="#fig-27">图 27</a></td>
+<td><a class="fig-ref" href="#fig-144">图 144</a>、<a class="fig-ref" href="#fig-25">图 25</a>、<a class="fig-ref" href="#fig-104">图 104</a>、<a class="fig-ref" href="#fig-26">图 26</a></td>
 <td><a href="#e05-01"><code>E05-01</code></a> ～ <a href="#e05-05"><code>E05-05</code></a></td>
 </tr>
 <tr>
 <td>流式块编码、热词偏置、幻觉门禁与中英混说语码转换（<a href="#sec-5-2">§5.2</a>）</td>
 <td><a class="eq-ref" href="#eq-5-10">式 (5-10)</a> ～ <a class="eq-ref" href="#eq-5-17">式 (5-17)</a></td>
-<td><a class="fig-ref" href="#fig-26">图 26</a>、<a class="fig-ref" href="#fig-28">图 28</a>、<a class="fig-ref" href="#fig-105">图 105</a>、<a class="fig-ref" href="#fig-80b">图 80b</a></td>
+<td><a class="fig-ref" href="#fig-27">图 27</a>、<a class="fig-ref" href="#fig-28">图 28</a>、<a class="fig-ref" href="#fig-105">图 105</a>、<a class="fig-ref" href="#fig-80b">图 80b</a></td>
 <td><a href="#e05-06"><code>E05-06</code></a> ～ <a href="#e05-11"><code>E05-11</code></a>、<a href="#e05-19"><code>E05-19</code></a>、<a href="#e05-20"><code>E05-20</code></a></td>
 </tr>
 <tr>
@@ -799,7 +799,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <h3 id="sec-5-1-5">5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）</h3>
-<p>在选型之前，先确立一条核心认知：<strong>不存在“一个模型通吃所有 ASR 场景”</strong>。2026 年 12 月 Open ASR Leaderboard 存在两套不可跨口径混比的评测协议：传统 <strong>Legacy 8-Set</strong>（含 LibriSpeech，对应<a class="fig-ref" href="#fig-27">图 27</a> 与 <code>E05-05</code>）以及 <strong>2026 9-Set（v1.18.0）</strong>——后者退役 LibriSpeech 并引入强噪远场 <strong>URGENT24</strong> 与 2 个私有集，常令同一模型 WER 抬高 $+0.5\sim 1.8$ 个百分点（如 <code>Qwen3-ASR-1.7B</code> 由 <code>5.59%</code> 升至 <code>6.15%</code>）。完整多榜单拆解归口 <a href="research/02_asr_tts_and_omni_models.html">手册 02 HB-02</a>、<a href="research/06_benchmarks_errata_and_licenses.html">手册 06 HB-06</a> 及<a href="14_evaluation-benchmarks-selection.html#sec-14-4">第 14 章 §14.4</a>。</p>
+<p>在选型之前，先确立一条核心认知：<strong>不存在“一个模型通吃所有 ASR 场景”</strong>。2026 年 12 月 Open ASR Leaderboard 存在两套不可跨口径混比的评测协议：传统 <strong>Legacy 8-Set</strong>（含 LibriSpeech，对应<a class="fig-ref" href="#fig-26">图 26</a> 与 <code>E05-05</code>）以及 <strong>2026 9-Set（v1.18.0）</strong>——后者退役 LibriSpeech 并引入强噪远场 <strong>URGENT24</strong> 与 2 个私有集，常令同一模型 WER 抬高 $+0.5\sim 1.8$ 个百分点（如 <code>Qwen3-ASR-1.7B</code> 由 <code>5.59%</code> 升至 <code>6.15%</code>）。完整多榜单拆解归口 <a href="research/02_asr_tts_and_omni_models.html">手册 02 HB-02</a>、<a href="research/06_benchmarks_errata_and_licenses.html">手册 06 HB-06</a> 及<a href="14_evaluation-benchmarks-selection.html#sec-14-4">第 14 章 §14.4</a>。</p>
 <p>下表按“每模型只报 1 项同口径主 WER + 主力 RTFx + 简短商用许可”原则，浓缩四大架构路线的帕累托锚点：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型锚点（参数） / 架构路线）"><table>
 <thead>
@@ -873,8 +873,8 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <li><strong>端侧低延迟与小时级会议</strong>：<strong>Moonshine v1/v2</strong>（<code>2410.15608</code> / <code>2602.12241</code>，MIT，RoPE 变长免补零 + 遍历流式）、<strong>X-ASR Zipformer</strong>（纯 CPU <code>sherpa-onnx</code> 支持 <code>160～1920 ms</code> 动态切块）、<strong>Voxtral / Voxtral Realtime</strong>（<code>2507.13264</code> / <code>2602.11298</code>，Apache-2.0，40 分钟上下文与亚秒延迟流）以及 <strong>VibeVoice-ASR</strong>（<code>2601.18184</code>，MIT，7.5 Hz 单次小时级长会议，详见第 16 章）。</li>
 <li><strong>商业云端锚点</strong>：<strong>ElevenLabs Scribe v3</strong>（90+ 语种，含临床专版 <code>Live Medical</code>，见第 19 章）与 <strong>Google Chirp 3</strong>（多语转写与日志）。</li>
 </ul>
-<figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures/fig27_ch05_open_asr_frontier.png" title="点击查看原尺寸图"><img alt="图27 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比" src="../figures/fig27_ch05_open_asr_frontier.png" /></a><figcaption>图27 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-27">图 27</a></strong>（严格同口径对应 <code>E05-05</code>）：</p>
+<figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures/fig26_ch05_open_asr_frontier.png" title="点击查看原尺寸图"><img alt="图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比" src="../figures/fig26_ch05_open_asr_frontier.png" /></a><figcaption>图26 开源 ASR Legacy 8-Set 精度排名与精度-吞吐帕累托前沿对比</figcaption></figure>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-26">图 26</a></strong>（严格同口径对应 <code>E05-05</code>）：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> Open ASR Legacy 8-Set 精度排名</strong>：条越短越准（<code>← WER 越低越准</code>）。<code>Qwen3-ASR-1.7B</code>（<code>5.59%</code>）领跑，<code>Canary-Qwen-2.5B</code>（<code>5.63%</code>）、<code>Granite-Speech-3.3-8B</code>（<code>5.85%</code>）、<code>Parakeet-TDT-0.6B v2</code>（<code>6.05%</code>）与 <code>Phi-4-Multimodal</code>（<code>6.14%</code>）构成第一梯队，整体领先经典 <code>Whisper-large-v3</code>（<code>7.44%</code>）近 $2$ 个百分点。</li>
 <li><strong>再看右栏 <code>(b)</code> 对数刻度帕累托前沿</strong>：注意纵轴反转向上更准、横轴 $\mathrm{RTFx}$ 取对数向右更快（<code>↗ 右上更优</code>）。<code>Granite-Speech-3.3-8B</code> 虽然精度不俗（<code>5.85%</code>），却落在最左侧 <code>31×</code> 位置；绿色虚线前沿由 <code>Canary-Qwen-2.5B</code>（<code>418×</code>）与 <code>Parakeet-TDT v2</code>（<code>3,386×</code>，较 Whisper-v3 快 <strong>$23.27\times$</strong>）联手定义，直观呈现轻量 TDT 相对 8B 大模型逾百倍的吞吐代差。</li>
@@ -942,8 +942,8 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures/fig26_ch05_rnnt_streaming_latency.png" title="点击查看原尺寸图"><img alt="图26 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比" src="../figures/fig26_ch05_rnnt_streaming_latency.png" /></a><figcaption>图26 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比</figcaption></figure>
-<p><strong>三步读懂<a class="fig-ref" href="#fig-26">图 26</a></strong>：</p>
+<figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures/fig27_ch05_rnnt_streaming_latency.png" title="点击查看原尺寸图"><img alt="图27 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比" src="../figures/fig27_ch05_rnnt_streaming_latency.png" /></a><figcaption>图27 流式分块延迟与识别精度权衡及 RNN-T 与 TDT 跳帧解码步数对比</figcaption></figure>
+<p><strong>三步读懂<a class="fig-ref" href="#fig-27">图 27</a></strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 分块前瞻与错误率权衡</strong>：在统一多块训练的 <code>X-ASR-zh-en</code>（160M Zipformer）上，灰绿阴影标出 <code>160～480 ms</code> 低延迟交互区。当分块窗口从 <code>160 ms</code> 放宽至 <code>Offline</code>，洁净 <code>LibriSpeech clean</code>（绿线）从 <code>3.49%</code> 缓降至 <code>2.56%</code>，而复杂会议 <code>WenetSpeech meeting</code>（砖红线）从 <code>10.47%</code> 大幅降至 <code>7.06%</code>，可见远场噪声更依赖右上下文。</li>
 <li><strong>再看右栏 <code>(b)</code> RNN-T vs. TDT 解码步数随音频时长增长</strong>：以 <code>25 Hz</code> 帧率加 <code>3.5 tok/s</code> 计，标准 RNN-T（砖红实线）在 30 秒语音上需超过 <code>850</code> 次 Joiner 评估；开启 TDT 跳帧后，$d_{\max}=2$（蓝虚线）近乎腰斩，$d_{\max}=4$（<code>Parakeet-TDT</code> 型，绿点划线）跳过冗余静音与稳态帧，<strong>把 Joiner 解码步数直接砍掉约 <code>59%</code></strong>。</li>
@@ -1582,7 +1582,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>破题直觉</strong>：帕累托支配指“存在另一款模型同时做到 WER 更低（或相等）且 RTFx 更高（或相等），且至少一项严格占优”。画在<a class="fig-ref" href="#fig-27">图 27</a>(b) 里就是右上边界上的点。</li>
+<li><strong>破题直觉</strong>：帕累托支配指“存在另一款模型同时做到 WER 更低（或相等）且 RTFx 更高（或相等），且至少一项严格占优”。画在<a class="fig-ref" href="#fig-26">图 26</a>(b) 里就是右上边界上的点。</li>
 <li><strong>常见误区</strong>：<code>Granite-Speech-3.3-8B</code>（5.85%, 31×）虽比 Parakeet 更准，但被 <code>Canary-Qwen-2.5B</code>（5.63%, 418.28×）在精度和速度两项上<strong>同时支配</strong>，因此不在前沿上！</li>
 </ul>
 </details>
@@ -2062,7 +2062,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

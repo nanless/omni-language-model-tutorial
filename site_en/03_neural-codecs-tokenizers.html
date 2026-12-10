@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -796,6 +796,9 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 </ol>
 <h3 id="sec-3-2-5">3.2.5 Listening Comparison (Group A): Increasing RVQ Depth vs. FSQ Grid Density</h3>
 <p>These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from <a href="../codes/chapters/ch03/examples/generate_ch03_audio.py"><code>generate_ch03_audio.py</code></a> with one shared gain <code>0.585951</code> (full metadata in <a href="../codes/chapters/ch03/audio/MANIFEST.json">MANIFEST.json</a>; lower volume before playback). The reference glides across four vowels <code>/a/→/i/→/u/→/e/</code> (<code>0.00–2.56 s</code>) with a high-frequency voiceless fricative burst near <strong><code>t = 1.25 s</code></strong>.</p>
+<blockquote>
+<p><strong>Real-human reference (public domain)</strong>: synthetic formants are too "clean" to expose what quantisation does to jitter, breathiness and glottal onsets, so the repository adds 9 real-speech clips of 2.4 s each (LibriVox public-domain recordings, 16 kHz mono, 0.68 MB total). Per-clip provenance (source file, offset, SHA-256) is in <a href="../assets/audio/real_voice/MANIFEST.json"><code>assets/audio/real_voice/MANIFEST.json</code></a>; licensing is recorded in <a href="../THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>.</p>
+</blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Audio Clip (2.56 s, shared gain 0.585951) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
@@ -902,8 +905,8 @@ R_{\mathrm{Mimi}}(Q=6) &= 12.5 \times 6 \times 11 = \mathbf{825\ \mathrm{bps}}\ 
 R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}}\ (1.10\ \mathrm{kbps},\ 100\ \mathrm{tok/s},\ \text{Moshi default}), \\
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$</p>
-<figure id="fig-17" class="book-figure"><a class="figure-original" href="../figures_en/fig17_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img alt="Figure 17: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz" src="../figures_en/fig17_ch03_mimi_three_bitrates.png" /></a></figure>
-<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-17">Figure 17</a></strong>:</p>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img alt="Figure 16: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a></figure>
+<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>:</p>
 <ol>
 <li><strong>See the swing inside one model in panel (a)</strong>: Using the exact same Mimi weights, opening truncation from 6-cb to 16-cb lifts <code>PESQ-WB</code> (blue bars, cap $4.64$) from <code>1.99</code> to <code>2.88</code> and <code>UTMOS</code> (hatched green, cap $5.0$) from <code>3.43</code> to <code>3.87</code>; rightmost <code>Qwen-TTS-12Hz</code> hits <code>4.16</code> <code>UTMOS</code>, edging above the <code>4.09</code> reference line.</li>
 <li><strong>Use dual y-axes in panel (b)</strong>: Blue-gray bars (left axis) track total discrete token rate jumping <code>75 → 100 → 200 tok/s</code>, while brick-red diamonds (right axis) track <code>STOI</code> rising steadily from <code>0.89</code> to <code>0.96</code>.</li>
@@ -924,7 +927,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>Watch out for tonal fidelity: overly heavy semantic distillation can flatten $f_0$ pitch contours in tonal languages such as Mandarin and Vietnamese (cross-lingual evaluation in Chapter 19 §19.1).</p>
 <h3 id="sec-3-3-3">3.3.3 Slimmed Benchmark Matrix and Bitrate-Quality Pareto Frontier</h3>
 <p><strong>Beginner 3-step table reading tip</strong>: (1) match bitrate tier first (e.g., <code>2.0–2.2</code> vs. <code>0.8–1.1 kbps</code>); (2) check whether a codec is <strong>causal streaming</strong> for real-time voice; (3) never cross-compare mismatched truncation depths such as Mimi 6-cb (<code>0.83 kbps</code>) against 16-cb (<code>2.20 kbps</code>).</p>
-<p>Table 3-1 distills the <strong>8 milestone codecs</strong> forming <a class="fig-ref" href="#fig-16">Figure 16</a>'s Pareto frontier on LibriSpeech <code>test-clean</code> ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see <strong><a href="research/01_codecs_and_tokenizers.html">HB-01: Neural Audio Codecs &amp; Tokenizers Source Handbook</a></strong> (cross-task benchmarks in Codec-SUPERB <code>2402.13071</code> and DASB <code>2406.14294</code>).</p>
+<p>Table 3-1 distills the <strong>8 milestone codecs</strong> forming <a class="fig-ref" href="#fig-17">Figure 17</a>'s Pareto frontier on LibriSpeech <code>test-clean</code> ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see <strong><a href="research/01_codecs_and_tokenizers.html">HB-01: Neural Audio Codecs &amp; Tokenizers Source Handbook</a></strong> (cross-task benchmarks in Codec-SUPERB <code>2402.13071</code> and DASB <code>2406.14294</code>).</p>
 <p><strong>Table 3-1: Slimmed Comparison of Eight Milestone Codecs on LibriSpeech <code>test-clean</code> (Full 17-Model Ledger in HB-01)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Codec (Representative School) / Causal / Rate)"><table>
 <thead>
@@ -1012,8 +1015,8 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png" title="Open full-size figure"><img alt="Figure 16: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2" src="../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png" /></a><figcaption>Figure 16: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2</figcaption></figure>
-<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong> (follow the top-left badge <code>↖ Upper-left (low bitrate + high quality)</code>):</p>
+<figure id="fig-17" class="book-figure"><a class="figure-original" href="../figures_en/fig17_ch03_codec_bitrate_pesq_pareto.png" title="Open full-size figure"><img alt="Figure 17: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2" src="../figures_en/fig17_ch03_codec_bitrate_pesq_pareto.png" /></a><figcaption>Figure 17: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2</figcaption></figure>
+<p><strong>Three Steps to Read <a class="fig-ref" href="#fig-17">Figure 17</a></strong> (follow the top-left badge <code>↖ Upper-left (low bitrate + high quality)</code>):</p>
 <ol>
 <li><strong>Trace the dashed teal Pareto frontier</strong>: Climbing from sub-kbps <code>X-Codec 2.0 (0.80 kbps, 2.43)</code>, <code>DualCodec (0.93, 2.54)</code>, and <code>BigCodec (1.04, 2.68)</code> up to causal streaming <strong><code>MOSS-Audio-Tokenizer (2.00 kbps, PESQ 3.41)</code></strong>, closely followed by <code>Qwen-TTS-12Hz (2.20, 3.21)</code> and <code>Higgs Audio v2 (2.00, 3.11)</code>—all sitting well inside the <code>PESQ &gt; 2.5</code> clear band and beating older $4\sim 6\ \mathrm{kbps}$ codecs at under half the bitrate!</li>
 <li><strong>Trace Mimi's dotted blue truncation trajectory</strong>: Three blue squares step from <code>6-cb (0.83, 1.99)</code> to <code>8-cb (1.10, 2.26)</code> to <code>16-cb (2.20, 2.88)</code>, illustrating why mismatched truncation depths invalidate comparisons; isolated <code>DAC-1k (1.00, 1.25)</code> at the bottom highlights pure-acoustic collapse at low bitrate.</li>
@@ -1861,7 +1864,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

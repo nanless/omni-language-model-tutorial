@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1191,9 +1191,9 @@ $$</p>
 </ul>
 <p><a class="eq-ref" href="#eq-9-4">Equation (9-4)</a> explains why blindly chasing thresholds above <code>3.8</code> backfires. As $\tau$ moves into the upper tail, precision nears <code>100%</code>, yet numerator retention collapses along a Gaussian tail—erasing dramatic pauses, breathiness, laughter, and deep voices first.</p>
 <p>The figure below aggregates <code>4,000</code> heterogeneous wild clips (<code>15.22 h</code> raw, proxy jitter $\sigma_q = 0.18$) across all six stages alongside the DNSMOS Pareto sweep, matching Chapter 10 <code>E10-04</code> and <code>E10-05</code> identically:</p>
-<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_emilia_data_funnel.png" title="Open full-size figure"><img alt="Figure 55 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves" src="../figures_en/fig55_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 55 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves</figcaption></figure>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_emilia_data_funnel.png" title="Open full-size figure"><img alt="Figure 54 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves" src="../figures_en/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 54 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves</figcaption></figure>
 <blockquote>
-<p><strong>Three-Step Figure Reading Guide (<a class="fig-ref" href="#fig-55">Figure 55</a>)</strong>:</p>
+<p><strong>Three-Step Figure Reading Guide (<a class="fig-ref" href="#fig-54">Figure 54</a>)</strong>:</p>
 <ol>
 <li><strong>Start with left panel <code>(a)</code> dual bands</strong>: The upper bars track duration survival stepping down from <code>100.0%</code> across <code>S1–S6</code> to <code>36.2%</code>, while the lower red curve tracks residual contamination dropping from <code>49.2%</code> to <code>1.4%</code>. Highlighted green <strong><code>S2 Source Separation</code></strong> sacrifices only <code>3.6</code> percentage points of duration (<code>96.1% → 92.5%</code>) yet slashes noise from <code>46.8%</code> to <code>18.5%</code> and lifts mean SNR from <code>13.1 dB</code> to <code>16.3 dB</code>—the pipeline's highest-leverage purification step.</li>
 <li><strong>Move to the dashed red elbow in right panel <code>(b)</code></strong>: Solid blue (left axis) plots duration retention; dashed green (right axis) plots corpus purity. Both intersect at the <strong><code>DNSMOS &gt;= 3.0</code></strong> golden knee: <strong><code>36.2%</code> duration retained at <code>98.6%</code> purity</strong>.</li>
@@ -1676,10 +1676,10 @@ $$</p>
 $$</p>
 <p>Here $\pi_\theta$ and $\pi_0$ denote the updated and frozen text policies, $\mathbf{X}_t$ is a pure-text anchor batch, and $\beta_{\mathrm{anchor}} \ge 0$ weights KL anchoring. In <code>E09-07</code>'s sweep, full-parameter tuning ($\mu_{\mathrm{iso}} = 0$) diverges at zero replay, holds bound <strong><code>1.4445</code></strong> at <code>10%</code> replay, and drops nearly ninefold to <strong><code>0.1625</code></strong> at <code>50%</code> replay—whereas frozen-backbone MoLoRA ($\mu_{\mathrm{iso}} \to \infty$) drives the first term to exact <strong><code>0.0</code></strong>.</p>
 <p><a class="eq-ref" href="#eq-9-10">Equation (9-10)</a> unifies all five anti-forgetting defenses algebraically: strict parameter isolation ($\mu_{\mathrm{iso}} \to \infty$, MoLoRA) pins text drift to zero, whereas full-parameter unfreezing ($\mu_{\mathrm{iso}} = 0$) requires strong text replay $\rho_{\mathrm{txt}}$ or self-generated context distillation (<strong>DiVA</strong> <code>arXiv:2410.02678</code>, <strong>DeSTA2.5-Audio</strong> <code>arXiv:2507.02768</code>) to suppress the KL term.</p>
-<p><strong><a class="fig-ref" href="#fig-54">Figure 54</a></strong> plots five-domain temperature mixing on the left (matching <code>E09-07</code>; four-domain toy in Chapter 10 <code>E10-01</code>) alongside the text-replay forgetting ODE on the right (matching <code>E09-07</code> and Chapter 10 <code>E10-02</code>), locating both scheduling knees:</p>
-<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img alt="Figure 54 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves" src="../figures_en/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 54 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves</figcaption></figure>
+<p><strong><a class="fig-ref" href="#fig-55">Figure 55</a></strong> plots five-domain temperature mixing on the left (matching <code>E09-07</code>; four-domain toy in Chapter 10 <code>E10-01</code>) alongside the text-replay forgetting ODE on the right (matching <code>E09-07</code> and Chapter 10 <code>E10-02</code>), locating both scheduling knees:</p>
+<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img alt="Figure 55 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves" src="../figures_en/fig55_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 55 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves</figcaption></figure>
 <blockquote>
-<p><strong>Three-Step Figure Reading Guide (<a class="fig-ref" href="#fig-54">Figure 54</a>)</strong>:</p>
+<p><strong>Three-Step Figure Reading Guide (<a class="fig-ref" href="#fig-55">Figure 55</a>)</strong>:</p>
 <ol>
 <li><strong>Read left panel <code>(a)</code> dual bands for rare-domain uplift</strong>: Stacked bars show raw domain shares <code>[50%, 25%, 15%, 8%, 2%]</code> flattening across $T_{\mathrm{mix}} \in \{1, 1.5, 2, 3, 5\}$, while the upper red dashed curve tracks rare-dialect oversampling—climbing from <code>2.0% (1.0×)</code> at $T=1$ to <code>7.0% (3.5×)</code> at $T=2$, <code>10.2% (5.1×)</code> at $T=3$, and <strong><code>13.6% (6.8×)</code></strong> at $T=5$ (compressing English from <code>50.0%</code> to <code>25.8%</code>, where higher $T$ risks memorizing small pools).</li>
 <li><strong>Check the red and blue extremes in right panel <code>(b)</code></strong>: The x-axis sweeps pure text replay $\rho_{\mathrm{txt}} \in [0, 1]$. At $\rho = 0$ (audio only), text accuracy plunges <strong><code>43.7 pp</code> to <code>34.4%</code></strong> (severe voice tax); at $\rho = 1$ (text only), text holds <code>78.0%</code> while audio accuracy drops to <strong><code>0.0%</code></strong>.</li>
@@ -2105,11 +2105,11 @@ $$</p>
 </details>
 <p><a id="e09-07"></a></p>
 <h4 id="e09-07-heading">E09-07: <code>[T3 Code Lab]</code> 4-Modality Loss Reweighting, 5-Stage Curriculum &amp; Text-Replay Pareto Knee</h4>
-<p>Verify all three core scheduling equations from §9.5—Eqs. <a class="eq-ref" href="#eq-9-8">(9-8)</a>, <a class="eq-ref" href="#eq-9-10">(9-10)</a>, and <a class="fig-ref" href="#fig-54">Figure 54</a>'s temperature/replay curves:</p>
+<p>Verify all three core scheduling equations from §9.5—Eqs. <a class="eq-ref" href="#eq-9-8">(9-8)</a>, <a class="eq-ref" href="#eq-9-10">(9-10)</a>, and <a class="fig-ref" href="#fig-55">Figure 55</a>'s temperature/replay curves:</p>
 <ol>
 <li>On §9.5.2's 10 s batch (<code>txt=35, img=0, aud=125, vid=5120</code>, $\omega_m=1$) and Worked Example 3(a) (<code>txt=40, aud=125, vid=2560</code>), compare combined text+audio gradient share and uplift between $\gamma = 0$ and $\gamma = 0.5$.</li>
 <li>Sweep Stage 2 text replay $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ to inspect text accuracy, voice-tax drop, bimodal harmonic mean, and <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$).</li>
-<li>Verify <a class="fig-ref" href="#fig-54">Figure 54</a>(a)'s rare-dialect uplift on <code>[50%, 25%, 15%, 8%, 2%]</code> at $T_{\mathrm{mix}} = 2$ and $3$.</li>
+<li>Verify <a class="fig-ref" href="#fig-55">Figure 55</a>(a)'s rare-dialect uplift on <code>[50%, 25%, 15%, 8%, 2%]</code> at $T_{\mathrm{mix}} = 2$ and $3$.</li>
 </ol>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-07 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Setting <code>gamma = 1.0</code> inside <code>omni_modality_balanced_loss()</code> gives video and text equal gradient shares of what exact fraction?</p>
@@ -2137,10 +2137,10 @@ $$</p>
 <li>$\rho_{\mathrm{txt}} = 0.00$: Text accuracy drops to <strong><code>34.35%</code></strong> (<strong><code>-43.65 pp</code></strong> voice tax); drift bound diverges.</li>
 <li>$\rho_{\mathrm{txt}} = 0.10$: Drift bound <strong><code>1.4445</code></strong>.</li>
 <li>$\rho_{\mathrm{txt}} = 0.50$: Text <strong><code>64.49%</code></strong>, audio <strong><code>78.20%</code></strong>, harmonic mean <strong><code>70.69%</code></strong>, drift bound <strong><code>0.1625</code></strong>.</li>
-<li>Fine-grid Pareto knee peaks at <strong>$\rho^* = 0.55$</strong> (harmonic mean <strong><code>70.86%</code></strong>, matching <a class="fig-ref" href="#fig-54">Figure 54</a>(b) and Chapter 10 <code>E10-02</code>); switching to <strong>MoLoRA</strong> sets the drift bound to exact <strong><code>0.0</code></strong>.</li>
+<li>Fine-grid Pareto knee peaks at <strong>$\rho^* = 0.55$</strong> (harmonic mean <strong><code>70.86%</code></strong>, matching <a class="fig-ref" href="#fig-55">Figure 55</a>(b) and Chapter 10 <code>E10-02</code>); switching to <strong>MoLoRA</strong> sets the drift bound to exact <strong><code>0.0</code></strong>.</li>
 </ul>
 </li>
-<li><strong><a class="fig-ref" href="#fig-54">Figure 54</a>(a) five-domain boost</strong>: The <code>2%</code> rare dialect lifts <strong><code>3.50×</code></strong> (<code>7.01%</code>) at $T = 2$ and <strong><code>5.11×</code></strong> (<code>10.21%</code>) at $T = 3$.</li>
+<li><strong><a class="fig-ref" href="#fig-55">Figure 55</a>(a) five-domain boost</strong>: The <code>2%</code> rare dialect lifts <strong><code>3.50×</code></strong> (<code>7.01%</code>) at $T = 2$ and <strong><code>5.11×</code></strong> (<code>10.21%</code>) at $T = 3$.</li>
 </ol>
 </details>
 <p><a id="e09-08"></a></p>
@@ -2195,7 +2195,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

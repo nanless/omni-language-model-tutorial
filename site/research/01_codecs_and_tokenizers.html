@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1157,7 +1157,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: left;"><strong>XY-Tokenizer / FireRedTTS-2</strong></td>
 <td style="text-align: left;"><code>arXiv:2506.23325</code>（12.5 Hz 8-RVQ 1.00 kbps）；<code>arXiv:2509.02020</code>（12.5 Hz 16-RVQ 2.20 kbps）</td>
 <td style="text-align: left;">核查各仓根许可</td>
-<td style="text-align: left;"><code>XY-Tokenizer</code> 缓解语义-声学冲突：LibriSpeech <code>PESQ-WB 2.41</code>（<code>SIM 0.83</code>），Seed-EN/ZH <code>PESQ-WB 2.14/2.24</code>；<code>FireRedTTS-2</code> 因果流式约 140 ms 首包</td>
+<td style="text-align: left;"><code>XY-Tokenizer</code> 缓解语义-声学冲突：LibriSpeech 横评 <code>PESQ-WB 2.41</code>（<code>SIM 0.83</code>，原论文自测子集 <code>2.49</code>），Seed-EN/ZH <code>PESQ-WB 2.14/2.24</code>；<code>FireRedTTS-2</code> 因果流式约 140 ms 首包</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>DAC</strong><br><a href="https://github.com/descriptinc/descript-audio-codec">descriptinc/descript-audio-codec</a></td>
@@ -1231,7 +1231,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. 复现对象 Pareto 锚点速览与权威榜单指针（<code>[B-官方文档与论文]</code>）</h2>
-<p>完整的多模型编解码器评测矩阵以 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（<strong>Matrix 3</strong>）及 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 <code>FocalCodec</code> 精简为 2 个 Pareto 锚点。</p>
+<p>完整的多模型编解码器评测矩阵以 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>、<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（<strong>Matrix 3</strong>）及 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 <code>FocalCodec</code> 精简为 2 个 Pareto 锚点。</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> 信号级与感知锚点（对应 <code>2026-12.json</code> Matrix 3）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（Codec 与来源主表 / 流式帧率 / 码本配置与码率）"><table>
 <thead>
@@ -1254,12 +1254,12 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">1.00</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer v2 (32-cb)</strong><br><code>arXiv:2602.10934</code></td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (32-cb)</strong><br><code>arXiv:2602.10934</code> Tab. 2</td>
 <td style="text-align: left;">因果 12.5 Hz · $32 \times 1024$ RVQ · <strong>4.00 kbps</strong></td>
-<td style="text-align: center;"><strong>~3.75</strong></td>
-<td style="text-align: center;"><strong>~0.97</strong></td>
+<td style="text-align: center;"><strong>3.69</strong></td>
+<td style="text-align: center;"><strong>0.97</strong></td>
 <td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>~0.97</strong></td>
+<td style="text-align: center;"><strong>0.97</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong><br>Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
@@ -1278,12 +1278,12 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">0.87</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong><br><code>arXiv:2602.10934</code></td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong><br><code>arXiv:2602.10934</code> Tab. 2</td>
 <td style="text-align: left;">因果 12.5 Hz · $8 \times 1024$ RVQ · <strong>1.00 kbps</strong></td>
-<td style="text-align: center;">~2.87</td>
-<td style="text-align: center;">~0.94</td>
+<td style="text-align: center;">2.87</td>
+<td style="text-align: center;">0.94</td>
 <td style="text-align: center;">N/A</td>
-<td style="text-align: center;">~0.88</td>
+<td style="text-align: center;">0.88</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0</strong> <em>(NC 权重)</em><br><code>2502.04128</code> / Qwen3-TTS Tab. 4</td>
@@ -1381,7 +1381,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

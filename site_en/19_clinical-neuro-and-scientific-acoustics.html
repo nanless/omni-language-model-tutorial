@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -777,6 +777,7 @@ window.MathJax = {
 </blockquote>
 <p>This single physical insight links invasive/non-invasive neural interfaces directly to ultra-low-bitrate articulatory speech codecs:</p>
 <ul>
+<li><strong>Shared 2023 origin of both routes</strong>: Willett et al. (<em>Nature</em> 620, 1031–1036, 2023), archived as <code>doi:10.1038/s41586-023-06377-x</code> decoded attempted speech from intracortical microelectrode arrays at <strong>62 words/min</strong>, establishing the "single-neuron signal to large-vocabulary text" route; Metzger et al. (<em>Nature</em> 620, 1037–1046, 2023), archived as <code>doi:10.1038/s41586-023-06443-4</code> reached <strong>78 words/min</strong> with high-density ECoG while driving a talking avatar with lip and expression control. Together they fix the microelectrode-vs-ECoG coordinate origin that every later neural speech system has to state, and they anchor the rate references used in this section.</li>
 <li><strong>Invasive Neuroprostheses Breaking the Streaming Latency Wall</strong>: Card et al. (<em>NEJM</em>, 2024) decoded speech from intracortical microelectrode arrays in a participant with severe ALS after ~30 min of calibration, achieving a <strong>125,000-word vocabulary at ~32 WPM</strong>. Early brain-to-voice synthesizers, however, buffered entire utterances for several seconds before speaking. In 2025, Littlejohn, Anumanchipalli, Chang et al. (<em>Nature Neuroscience</em>, 2025) introduced a <strong>Recurrent Neural Transducer</strong> over high-density ECoG streaming personalized open-vocabulary voice in <strong>$80\ \mathrm{ms}$ causal increments</strong>, bringing brain-to-voice latency <strong>under 1 second</strong> for natural conversation.</li>
 <li><strong>Non-Invasive MEG/EEG Scaling and Shared Causal Subspaces</strong>: Meta researchers d'Ascoli et al. (<code>arXiv:2412.17829</code>) established log-linear cross-subject scaling over <strong>723 participants and &gt;5M words</strong>, showing MEG carries far higher information density than scalp EEG. The follow-up typing-based Brain2Qwerty v1 by Lévy et al. (<code>2502.17480</code>) reached MEG mean CER $32\%$ (best $19\%$), vs. EEG $67\%$; natural-sentence decoding by Zhang et al. (<code>2608.18114</code>, Brain2Qwerty v2, MEG only, nine participants) reports mean WER $39\%$ (best $22\%$), a different metric from v1's CER. Notably, 2026 mechanistic interpretability studies (<code>2602.01247</code>, <code>2609.31992</code>) used cross-mode activation patching to prove <strong>overt, mimed, and imagined speech share one compact continuous causal manifold</strong>.</li>
 <li><strong>Surface EMG (sEMG) Silent Speech Interfaces</strong>: Placed on face and neck muscles without surgery, sEMG captures silent articulation at far higher SNR than scalp EEG. <strong><code>emg2speech</code></strong> (Gowda et al., <code>2510.23969</code>) maps sEMG directly into self-supervised S3 speech units (validated on ALS participants); <strong><code>EMG-to-Speech with Fewer Channels</code></strong> (<code>2602.06460</code>) applies random channel dropout during pre-training for minimal wearables; and <code>arXiv:2603.11877</code> surveys how LLMs compensate for sparse EMG via latent semantic alignment.</li>
@@ -1596,7 +1597,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_embodied-av-avatars-gui-agents.html">← Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

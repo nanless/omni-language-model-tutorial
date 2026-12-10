@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -653,14 +653,14 @@ window.MathJax = {
 <p>Quantify path curvature via <strong>Tortuosity</strong> $\rho_{\mathrm{len}}$ and the <strong>Rectified Flow Curvature Functional</strong> $S_{\mathrm{curv}}$:</p>
 <p id="eq-8-6" class="equation-anchor">$$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$</p>
 <p><strong>Degenerate-limit and numerical check</strong>: Any straight path $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ achieves $\rho_{\mathrm{len}} = 1$ and $S_{\mathrm{curv}} = 0$, reaching $\mathbf{z}_1$ exactly in $N = 1$ Euler step. By contrast, a cosine arc between orthogonal endpoints $\mathbf{z}_0=(1,0)$ and $\mathbf{z}_1=(0,1)$ has arc length $\pi/2$ over chord $\sqrt{2}$, yielding tortuosity $\pi/(2\sqrt{2}) \approx 1.1107$ and requiring 2nd-order Midpoint (RK2) or finer steps.</p>
-<p>In <code>E08-03</code> on 4D latents, OT-CFM gives <code>0.0</code> curvature and <code>0.0</code> 1-step Euler error; curved VP trajectories suffer $0.2895$ error under 4-step Euler, dropping to $0.0204$ under 4-step Midpoint and $0.0014$ under 16-step Midpoint (visualized in 2D in <a class="fig-ref" href="#fig-40">Figure 40</a>(a) below). Compressing sampling further to $1\text{–}4$ steps via Consistency Models or MeanFlow distillation lives in Chapter 13 §13.4.</p>
+<p>In <code>E08-03</code> on 4D latents, OT-CFM gives <code>0.0</code> curvature and <code>0.0</code> 1-step Euler error; curved VP trajectories suffer $0.2895$ error under 4-step Euler, dropping to $0.0204$ under 4-step Midpoint and $0.0014$ under 16-step Midpoint (visualized in 2D in <a class="fig-ref" href="#fig-41">Figure 41</a>(a) below). Compressing sampling further to $1\text{–}4$ steps via Consistency Models or MeanFlow distillation lives in Chapter 13 §13.4.</p>
 <h4 id="sec-3">3. Dual-CFG Decomposition, Timing Conditioning, Masked ODE Inpainting, and REPA Speedup</h4>
 <p>When generation depends on two heterogeneous conditions $(\mathbf{c}_1, \mathbf{c}_2)$—such as video $\mathbf{c}_v$ and text $\mathbf{c}_t$, or lyrics $\mathbf{c}_{\mathrm{lyr}}$ and style $\mathbf{c}_{\mathrm{sty}}$—a single CFG scale lets the dominant modality drown out the weaker control. <strong>Dual-CFG</strong> combines full-network velocity outputs outside the DiT in a two-step chain:</p>
 <p id="eq-8-7" class="equation-anchor">$$\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau; \mathbf{c}_1, \mathbf{c}_2) = \mathbf{v}_\theta(\varnothing, \varnothing) + w_1\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \varnothing) - \mathbf{v}_\theta(\varnothing, \varnothing)\bigr) + w_2\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}_\theta(\mathbf{c}_1, \varnothing)\bigr) \tag{8-7}$$</p>
 <p><strong>Degenerate limits and compute</strong>: Setting $w_1 = w_2 = w_{\mathrm{cfg}}$ cancels $w_{\mathrm{cfg}}\mathbf{v}_\theta(\mathbf{c}_1,\varnothing)$ identically, recovering standard single-condition CFG; $w_1=w_2=1$ recovers unguided $\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)$; $w_1=w_2=0$ recovers the unconditional prior. Dual-CFG requires $3$ network passes per ODE step ($1.5\times$ standard CFG's $2$ passes).</p>
 <p><strong>Pareto boundary and clipping cliff</strong>: Pushing $(w_1, w_2)$ too high forces latents off the VAE manifold into saturation clipping. In <code>E08-05</code>, raising $w_2$ from $1.0$ to $10.0$ drives clipping distortion from $0.0$ to $6.379$.</p>
-<figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures_en/fig41_ch08_dual_cfg_pareto.png" title="Open full-size figure"><img alt="Figure 41: Dual-CFG alignment-quality Pareto contours and matched-parameter three-term velocity geometry" src="../figures_en/fig41_ch08_dual_cfg_pareto.png" /></a><figcaption>Figure 41: Dual-CFG alignment-quality Pareto contours and matched-parameter three-term velocity geometry</figcaption></figure>
-<p>Read <strong><a class="fig-ref" href="#fig-41">Figure 41</a></strong> in three steps to see how Dual-CFG breaks single-scalar CFG's diagonal lock:</p>
+<figure id="fig-40" class="book-figure"><a class="figure-original" href="../figures_en/fig40_ch08_dual_cfg_pareto.png" title="Open full-size figure"><img alt="Figure 40: Dual-CFG alignment-quality Pareto contours and matched-parameter three-term velocity geometry" src="../figures_en/fig40_ch08_dual_cfg_pareto.png" /></a><figcaption>Figure 40: Dual-CFG alignment-quality Pareto contours and matched-parameter three-term velocity geometry</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-40">Figure 40</a></strong> in three steps to see how Dual-CFG breaks single-scalar CFG's diagonal lock:</p>
 <ol>
 <li><strong>Left panel (a) — locate the Pareto optimum and clipping line</strong>: Horizontal video/melody scale $w_v$ and vertical text/lyrics scale $w_t$ map darker blue to higher perceptual utility. Single-scalar CFG is trapped on the yellow dashed diagonal $w_v = w_t$, peaking at the diamond <strong><code>(3.6, 3.6)</code></strong> before hitting the red dotted <strong><code>w_v + w_t &gt; 9</code> saturation/clipping boundary</strong>. Decoupling both axes lets the red star <strong><code>(w_v = 4.4, w_t = 2.7)</code></strong> sit squarely inside the deepest utility basin.</li>
 <li><strong>Right panel (b) — confirm with matched-parameter vector geometry</strong>: Starting from unconditional $\mathbf{v}(0,0)$, the purple single-CFG arrow <strong><code>(w = 3.6)</code></strong> scales both axes rigidly together; the green Dual-CFG arrow uses the exact same <strong><code>(w_v = 4.4, w_t = 2.7)</code></strong> coordinates to boost temporal beat attraction along the horizontal axis without oversaturating text timbre.</li>
@@ -674,8 +674,8 @@ window.MathJax = {
 <p>Because high-dimensional audio DiTs converge slowly under cross-modal conditioning, <strong>Representation Alignment (REPA)</strong> (Yu et al., <code>arXiv:2410.06940</code>) aligns intermediate DiT layer-$l$ states $\mathbf{h}_{t}^{(l)}$ via lightweight projector $h_\phi$ to frozen SSL audio teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):</p>
 <p id="eq-8-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$</p>
 <p>In <code>E08-07</code>, analytic gradients of <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> match central finite differences to $1.14\times 10^{-11}$, and 60 optimization steps raise mean cosine alignment monotonically from $0.0420$ to $0.5843$.</p>
-<figure id="fig-40" class="book-figure"><a class="figure-original" href="../figures_en/fig40_ch08_otcfm_vs_curved_dit.png" title="Open full-size figure"><img alt="Figure 40: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup" src="../figures_en/fig40_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>Figure 40: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup</figcaption></figure>
-<p>Read <strong><a class="fig-ref" href="#fig-40">Figure 40</a></strong> in three steps to pair OT-CFM inference speed with REPA training speed:</p>
+<figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" title="Open full-size figure"><img alt="Figure 41: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup" src="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>Figure 41: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup</figcaption></figure>
+<p>Read <strong><a class="fig-ref" href="#fig-41">Figure 41</a></strong> in three steps to pair OT-CFM inference speed with REPA training speed:</p>
 <ol>
 <li><strong>Left panel (a) — inference speedup via straight paths</strong>: Traveling from prior noise $\mathbf{x}_0 = (-2, -1.5)$ to target acoustic latent $\mathbf{x}_1 = (2, 1.5)$, green <strong>OT-CFM</strong> follows constant velocity and hits the star exactly in 4 Euler steps; by contrast, curved diffusion (navy dashed) drifts wildly off-manifold up to $z_2 \approx 2.5$ under 4-step Euler (red-cross dotted line).</li>
 <li><strong>Right panel (b) — illustrative REPA training speedup</strong>: Panel (b) is a <strong>pedagogical schematic (parameterized assumptions of this book, not measured)</strong>—both exponential-decay curves are hand-set in the plotting script, and the axis itself is labeled <em>"Illustrative Convergence"</em>. Under that schematic, reaching target quality <code>CLAP-FAD = 2.5</code> takes <strong><code>288k</code></strong> steps for a pure flow-matching DiT (red dashed) versus <strong><code>60k</code></strong> steps for <strong>DiT + REPA</strong> aligned to frozen MERT/ATST teachers (solid green)—a schematic <strong><code>4.8×</code></strong> speedup—and settles at a lower final distance (lower-left is better). These step counts and the multiplier illustrate a relative trend only; <strong>they are not empirical training measurements</strong>.</li>
@@ -1537,7 +1537,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <tr>
 <td>4-step Euler (1st order)</td>
 <td>$0.289519$</td>
-<td>Large tangent drift off the arc (echoes <a class="fig-ref" href="#fig-40">Figure 40</a>(a))</td>
+<td>Large tangent drift off the arc (echoes <a class="fig-ref" href="#fig-41">Figure 41</a>(a))</td>
 </tr>
 <tr>
 <td>4-step Midpoint (2nd order)</td>
@@ -1633,7 +1633,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 </tbody>
 </table></div>
 <ul>
-<li><strong>Engineering takeaway</strong>: Pushing guidance weights to <code>6–10</code> breaches VAE latent bounds; keep $w_1 + w_2$ inside <a class="fig-ref" href="#fig-41">Figure 41</a>(a)'s safe headroom line.</li>
+<li><strong>Engineering takeaway</strong>: Pushing guidance weights to <code>6–10</code> breaches VAE latent bounds; keep $w_1 + w_2$ inside <a class="fig-ref" href="#fig-40">Figure 40</a>(a)'s safe headroom line.</li>
 </ul>
 </details>
 <p><a id="e08-06"></a></p>
@@ -1669,7 +1669,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <p>Negative cosine loss depends only on the angle between $\mathbf{p}_t$ and $\mathbf{y}_t^*$ (never $\|\mathbf{p}_t\|_2$), so differentiating yields the tangent projection $-\left(\hat{\mathbf{y}}_t^* - \cos_t\,\hat{\mathbf{p}}_t\right)/(T\|\mathbf{p}_t\|_2)$.</p>
-<p><strong>Common pitfall</strong>: Attaching REPA to the very last DiT layer rather than an early/middle block—the final block must predict raw acoustic velocity, so forcing semantic teacher alignment there blurs high-frequency waveform detail (<a class="fig-ref" href="#fig-113">Figure 113</a> Stage ③ and <a class="fig-ref" href="#fig-40">Figure 40</a>(b)).</p>
+<p><strong>Common pitfall</strong>: Attaching REPA to the very last DiT layer rather than an early/middle block—the final block must predict raw acoustic velocity, so forcing semantic teacher alignment there blurs high-frequency waveform detail (<a class="fig-ref" href="#fig-113">Figure 113</a> Stage ③ and <a class="fig-ref" href="#fig-41">Figure 41</a>(b)).</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
@@ -1679,7 +1679,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <summary>✅ Final Answer</summary>
 <p><strong>Step 2 · Zero-GPU Check</strong> (verified via <code>E08-07</code>): Entry <code>(2, 5)</code> analytic gradient matches central finite differences to <strong><code>1.14×10^-11</code></strong>, and 60 optimization steps lift 24-frame mean cosine alignment monotonically from <strong><code>0.0420</code></strong> to <strong><code>0.5843</code></strong>.</p>
 <ul>
-<li><strong>Engineering takeaway</strong>: Injecting frozen MERT/ATST semantics into intermediate layers produces the convergence-acceleration trend sketched in <a class="fig-ref" href="#fig-40">Figure 40</a>(b)'s schematic (that figure is a pedagogical illustration, not a measurement).</li>
+<li><strong>Engineering takeaway</strong>: Injecting frozen MERT/ATST semantics into intermediate layers produces the convergence-acceleration trend sketched in <a class="fig-ref" href="#fig-41">Figure 41</a>(b)'s schematic (that figure is a pedagogical illustration, not a measurement).</li>
 </ul>
 </details>
 <p><a id="e08-08"></a></p>
@@ -2006,7 +2006,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -483,14 +483,14 @@ window.MathJax = {
       </span>
     </nav>
     <div class="content">
-      <h1>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）</h1>
+      <h1>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册是全书 <strong>25 篇双语主章节</strong>（含独立代码与音频套件的 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>）与 <strong>8 篇 Layer-2 工程手册</strong>（<code>HB-00</code>～<code>HB-07</code>）对应 Layer-1 零 GPU 教学资产的实操指南与验收总账，涵盖 <strong>36 个纯 NumPy 核心模块</strong>、<strong>339 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 含 <code>E09-01</code>～<code>E09-08</code>）、<strong>330+ 项单元测试</strong>、<strong>2 × 158 张双语插图</strong>（91 份量化图 JSON 报告 + 67 张概念图）、附录 C 关卡 3 验证器、<strong>18 章 112 段确定性 WAV 与 <code>--guide</code>/<code>--check</code> 契约</strong>、<strong>16 段 CC0 / CC-BY-4.0 真实短语音锚点规范</strong>，以及 <strong>6 个升级版免安装离线浏览器实验室</strong>；完成零 GPU 实操后可直接衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端生产实战</a>。</p>
+<p><strong>手册定位</strong>：本手册是全书 <strong>25 篇双语主章节</strong>（含独立代码与音频套件的 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>）与 <strong>8 篇 Layer-2 工程手册</strong>（<code>HB-00</code>～<code>HB-07</code>）对应 Layer-1 零 GPU 教学资产的实操指南与验收总账，涵盖 <strong>36 个纯 NumPy 核心模块</strong>、<strong>338 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 含 <code>E09-01</code>～<code>E09-08</code>）、<strong>330+ 项单元测试</strong>、<strong>2 × 158 张双语插图</strong>（91 份量化图 JSON 报告 + 67 张概念图）、附录 C 关卡 3 验证器、<strong>18 章 112 段确定性 WAV 与 <code>--guide</code>/<code>--check</code> 契约</strong>、<strong>16 段 CC0 / CC-BY-4.0 真实短语音锚点规范</strong>，以及 <strong>6 个升级版免安装离线浏览器实验室</strong>；完成零 GPU 实操后可直接衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端生产实战</a>。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 学习者起步：统一 CLI 速查卡与 30 分钟实操路线（<code>[A-一手源码核验]</code>）</h2>
-<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线运行全部 <strong>339 道练习</strong>、盲听 <strong>112 段受控 WAV</strong>，并在浏览器中双击体验 <strong>6 个互动实验室</strong>。</p>
+<p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线运行全部 <strong>338 道练习</strong>、盲听 <strong>112 段受控 WAV</strong>，并在浏览器中双击体验 <strong>6 个互动实验室</strong>。</p>
 <h3 id="sec-1-1">1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）</h3>
 <p>共享无外部依赖运行框架 <a href="../../codes/chapters/ch00/cli_runner.py"><code>codes/chapters/ch00/cli_runner.py</code></a> 已在全书全部 <strong>23/23</strong> 套零 GPU 实验入口（<code>ch00</code>–<code>ch18</code> 含 <code>ch10a</code> 与 <code>appendix_a</code>–<code>appendix_c</code>）完整实装统一命令行接口，彻底告别运行单章即刷屏满页原始字典的困扰：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（统一标志 / 参数写法与含义）"><table>
@@ -574,8 +574,8 @@ pip install -r requirements.txt
 <li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>chapter09_experiments --exercise E09-01 --trace</code> 与 <code>quickstart_demo</code>，把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
 </ol>
 <hr />
-<h2 id="sec-2">2. 全书 25 章 339 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
-<p>全书 <strong>25 篇双语章节</strong>中，除导读（<code>00_overview.md</code>）与入门前哨（<code>00a_quickstart.md</code>，对应 <code>quickstart_demo.py</code>）外，第 0～18 章（含独立套件 <strong>第 9 章</strong>）与附录 A、B 共编排 <strong>339 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 与 <code>E09-01</code>～<code>E09-08</code>），附录 C 配有独立关卡 3 数值验证器 <code>verify_gate3.py</code>。</p>
+<h2 id="sec-2">2. 全书 25 章 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
+<p>全书 <strong>25 篇双语章节</strong>中，除导读（<code>00_overview.md</code>）与入门前哨（<code>00a_quickstart.md</code>，对应 <code>quickstart_demo.py</code>）外，第 0～18 章（含独立套件 <strong>第 9 章</strong>）与附录 A、B 共编排 <strong>338 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 与 <code>E09-01</code>～<code>E09-08</code>），附录 C 配有独立关卡 3 数值验证器 <code>verify_gate3.py</code>。</p>
 <p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch13</code>–<code>ch18</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 80 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
@@ -1084,7 +1084,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

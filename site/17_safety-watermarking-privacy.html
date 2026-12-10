@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -746,6 +746,16 @@ window.MathJax = {
 <p>当高保真零样本语音克隆仅需 3 秒提示音就能以假乱真时，第一类事后防线是<strong>被动深度伪造检测（Anti-Spoofing / Deepfake Detection）</strong>，即在不对原始生成器做任何改动的前提下，直接从可疑波形中识别合成痕迹。2024 至 2026 年，这一领域经历了两次深刻转向：从传统声码器伪影转向神经编解码器取证，以及从“整句二分类”转向“毫秒级局部篡改定位”。</p>
 <p>首先看整句鉴伪基准与检测骨干的换代。<strong>ASVspoof 5</strong> 官方设计与 2026 年赛后总评报告（<code>arXiv:2408.08739</code>、<code>arXiv:2601.03944</code>）告别了早期理想化的逻辑接入（LA）与物理接入（PA）二分法，重组为<strong>赛道 1（强鲁棒深度伪造检测 DF）</strong>与<strong>赛道 2（抗欺骗自动说话人验证 SASV）</strong>，并引入 <strong>min a-DCF</strong> 联合衡量声纹确认与防伪表现。</p>
 <p>该语料由 53 支参赛团队实测，覆盖约 2,000 名众包说话人在真实混响、压缩编解码及对抗攻击条件下的精确 <strong><code>32</code> 种攻击算法</strong>。冠军级方案（如 BUT 系统 <code>arXiv:2408.11152</code>）普遍采用<strong>自监督前端（WavLM / wav2vec 2.0）+ 图注意力后端（AASIST / AASIST3）或强编解码增强 FwSE-ResNet34</strong>，相对基线取得约 42%～47% 的误差降幅。</p>
+<blockquote>
+<p><strong>为什么赛道 1 不能只看 EER（四个指标的分工）</strong></p>
+<ul>
+<li><strong>EER</strong>：把漏检率与误报率相等的那个点上的错误率，与阈值无关、便于横向排榜，但<strong>完全不反映线上固定门限下的代价</strong>。</li>
+<li><strong>minDCF</strong>：在完整阈值扫描上取归一化检测代价的最小值，官方主排名指标；它把"漏掉一个伪造"与"误拒一个真实用户"的代价权重写进评分。</li>
+<li><strong>actDCF</strong>：部署时那个<strong>固定门限</strong>上的实际检测代价。若开发集调出的门限与线上分布不匹配，<code>actDCF</code> 会明显高于 <code>minDCF</code>，两者的差就是"门限失配代价"。</li>
+<li><strong>C_llr</strong>：对数似然比校准损失，衡量分数作为"证据强度"是否可信（校准误差），与区分能力解耦。EER 低但 <code>C_llr</code> 高的系统，在融合与人工复核环节会系统性高估或低估证据。</li>
+</ul>
+<p>四者的读法：<code>EER</code> 看区分度，<code>minDCF</code> 看最优代价下界，<code>actDCF</code> 看真实部署代价，<code>C_llr</code> 看分数能否当作可信概率使用。ASVspoof 5 赛道 2 的 <code>min a-DCF</code> 则把目标、非目标与欺骗三类试次放进同一代价框架。</p>
+</blockquote>
 <p>与此同时，反欺骗检测骨干与真实场景基准清晰走过<strong>三代演进浪潮</strong>（第一代原始波形/图注意力 → 第二代自监督前端 + 线性复杂度 SSM → 第三代野生环境、扩散流与多语基准）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（演进浪潮与架构/基准 / 核验出处与许可）"><table>
 <thead>
@@ -1981,7 +1991,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

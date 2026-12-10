@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -755,6 +755,16 @@ window.MathJax = {
 <p>When zero-shot cloning matches a voice from a 3-second prompt, the first post-hoc defense is <strong>passive deepfake detection (anti-spoofing)</strong>—identifying synthetic traces directly from raw audio without modifying the generator. Between 2024 and 2026, this field pivoted twice: from legacy vocoder artifacts to neural-codec forensics, and from whole-utterance labels to millisecond-level partial forgery localization.</p>
 <p><strong>ASVspoof 5</strong> official design and January 2026 post-challenge consortium reports (<code>arXiv:2408.08739</code>, <code>arXiv:2601.03944</code>) retired the idealized Logical Access (LA) / Physical Access (PA) split in favor of <strong>Track 1 (robust deepfake detection, DF)</strong> and <strong>Track 2 (spoofing-aware speaker verification, SASV)</strong> scored jointly with <strong>min a-DCF</strong>.</p>
 <p>Evaluated across 53 participating teams and ~2,000 crowdsourced speakers under real reverberation, codecs, and adversarial attacks spanning exact <strong><code>32</code> attack algorithms</strong>, winning systems (e.g., BUT <code>arXiv:2408.11152</code>) pair <strong>SSL front-ends (WavLM / wav2vec 2.0)</strong> with <strong>graph-attention back-ends (AASIST / AASIST3)</strong> or codec-augmented FwSE-ResNet34, cutting error rates by 42%–47% over baselines.</p>
+<blockquote>
+<p><strong>Why Track 1 cannot be ranked on EER alone (division of labour)</strong></p>
+<ul>
+<li><strong>EER</strong>: the error rate where miss and false-alarm rates coincide. Threshold-free and easy to rank, but blind to the cost paid at a deployed fixed threshold.</li>
+<li><strong>minDCF</strong>: the minimum normalised detection cost over a full threshold sweep, the official primary ranking metric; it prices a missed spoof against a falsely rejected genuine user.</li>
+<li><strong>actDCF</strong>: the cost actually paid at the deployed threshold. A poorly matched development threshold makes <code>actDCF</code> exceed <code>minDCF</code>; the gap is the threshold-mismatch penalty.</li>
+<li><strong>C_llr</strong>: log-likelihood-ratio calibration loss, measuring whether scores behave as trustworthy evidence strengths independently of discrimination. Low-EER systems with high <code>C_llr</code> systematically over- or under-state evidence in fusion and human review.</li>
+</ul>
+<p>Reading order: <code>EER</code> for discrimination, <code>minDCF</code> for the optimal cost floor, <code>actDCF</code> for real deployment cost, <code>C_llr</code> for probabilistic trustworthiness. Track 2's <code>min a-DCF</code> puts target, non-target and spoof trials into one cost framework.</p>
+</blockquote>
 <p>In parallel, anti-spoofing backbones and in-the-wild benchmarks advanced across <strong>three clear waves</strong> (Wave 1 raw waveform / graph attention → Wave 2 SSL front-ends + linear-time SSMs → Wave 3 wild, diffusion/flow, and multilingual benchmarks):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Wave &amp; Architecture / Benchmark / Verified Source &amp; License)"><table>
 <thead>
@@ -1980,7 +1990,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

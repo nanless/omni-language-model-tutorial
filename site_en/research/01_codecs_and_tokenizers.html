@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1165,7 +1165,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: left;"><strong>XY-Tokenizer / FireRedTTS-2</strong></td>
 <td style="text-align: left;"><code>arXiv:2506.23325</code> (12.5 Hz 8-RVQ 1.00 kbps); <code>arXiv:2509.02020</code> (12.5 Hz 16-RVQ 2.20 kbps)</td>
 <td style="text-align: left;">Verify repo root licenses</td>
-<td style="text-align: left;"><code>XY-Tokenizer</code> (LibriSpeech <code>PESQ-WB 2.41</code> / <code>SIM 0.83</code>; Seed-EN/ZH <code>2.14/2.24</code>) mitigates semantic-acoustic conflict; <code>FireRedTTS-2</code> streams at ~140 ms TTFA</td>
+<td style="text-align: left;"><code>XY-Tokenizer</code> (LibriSpeech unified <code>PESQ-WB 2.41</code> / <code>SIM 0.83</code>, author subset <code>2.49</code>; Seed-EN/ZH <code>2.14/2.24</code>) mitigates semantic-acoustic conflict; <code>FireRedTTS-2</code> streams at ~140 ms TTFA</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>DAC</strong><br><a href="https://github.com/descriptinc/descript-audio-codec">descriptinc/descript-audio-codec</a></td>
@@ -1239,7 +1239,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. Reproduction Pareto Anchors &amp; Canonical Benchmark Pointer (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Exhaustive codec comparisons live canonically in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
+<p>Exhaustive codec comparisons live canonically in <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Synced to <code>2026-12.json</code> Matrix 3)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Codec &amp; Primary Source Table / Streaming Rate / Codebook Config &amp; Bitrate)"><table>
 <thead>
@@ -1264,10 +1264,10 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <tr>
 <td style="text-align: left;"><strong>MOSS-Audio-Tokenizer v2 (32-cb)</strong><br><code>arXiv:2602.10934</code></td>
 <td style="text-align: left;">Causal 12.5 Hz · $32 \times 1024$ RVQ · <strong>4.00 kbps</strong></td>
-<td style="text-align: center;"><strong>~3.75</strong></td>
-<td style="text-align: center;"><strong>~0.97</strong></td>
+<td style="text-align: center;"><strong>3.69</strong></td>
+<td style="text-align: center;"><strong>0.97</strong></td>
 <td style="text-align: center;">N/A</td>
-<td style="text-align: center;"><strong>~0.97</strong></td>
+<td style="text-align: center;"><strong>0.97</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong><br>Qwen3-TTS Tab. 4 (<code>2601.15621</code>)</td>
@@ -1288,10 +1288,10 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <tr>
 <td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong><br><code>arXiv:2602.10934</code></td>
 <td style="text-align: left;">Causal 12.5 Hz · $8 \times 1024$ RVQ · <strong>1.00 kbps</strong></td>
-<td style="text-align: center;">~2.87</td>
-<td style="text-align: center;">~0.94</td>
+<td style="text-align: center;">2.87</td>
+<td style="text-align: center;">0.94</td>
 <td style="text-align: center;">N/A</td>
-<td style="text-align: center;">~0.88</td>
+<td style="text-align: center;">0.88</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0</strong> <em>(NC weights)</em><br><code>2502.04128</code> / Qwen3-TTS Tab. 4</td>
@@ -1389,7 +1389,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -545,13 +545,13 @@ window.MathJax = {
 <tr>
 <td>CTC Lattice, RNN-T, TDT Frame-Skipping &amp; LLM-ASR (<a href="#sec-5-1">§5.1</a>)</td>
 <td><a class="eq-ref" href="#eq-5-1">Eq. (5-1)</a>–<a class="eq-ref" href="#eq-5-9">Eq. (5-9)</a></td>
-<td><a class="fig-ref" href="#fig-144">Fig. 144</a>, <a class="fig-ref" href="#fig-25">Fig. 25</a>, <a class="fig-ref" href="#fig-104">Fig. 104</a>, <a class="fig-ref" href="#fig-27">Fig. 27</a></td>
+<td><a class="fig-ref" href="#fig-144">Fig. 144</a>, <a class="fig-ref" href="#fig-25">Fig. 25</a>, <a class="fig-ref" href="#fig-104">Fig. 104</a>, <a class="fig-ref" href="#fig-26">Fig. 26</a></td>
 <td><a href="#e05-01"><code>E05-01</code></a>–<a href="#e05-05"><code>E05-05</code></a></td>
 </tr>
 <tr>
 <td>Chunked Streaming, Hotwords, Hallucination &amp; Code-Switching (<a href="#sec-5-2">§5.2</a>)</td>
 <td><a class="eq-ref" href="#eq-5-10">Eq. (5-10)</a>–<a class="eq-ref" href="#eq-5-17">Eq. (5-17)</a></td>
-<td><a class="fig-ref" href="#fig-26">Fig. 26</a>, <a class="fig-ref" href="#fig-28">Fig. 28</a>, <a class="fig-ref" href="#fig-105">Fig. 105</a>, <a class="fig-ref" href="#fig-80b">Fig. 80b</a></td>
+<td><a class="fig-ref" href="#fig-27">Fig. 27</a>, <a class="fig-ref" href="#fig-28">Fig. 28</a>, <a class="fig-ref" href="#fig-105">Fig. 105</a>, <a class="fig-ref" href="#fig-80b">Fig. 80b</a></td>
 <td><a href="#e05-06"><code>E05-06</code></a>–<a href="#e05-11"><code>E05-11</code></a>, <a href="#e05-19"><code>E05-19</code></a>, <a href="#e05-20"><code>E05-20</code></a></td>
 </tr>
 <tr>
@@ -806,7 +806,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <h3 id="sec-5-1-5">5.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split &amp; Anchors)</h3>
-<p>Start with one core engineering principle: <strong>no single ASR model dominates every operating point</strong>. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: <strong>Legacy 8-Set</strong> (including LibriSpeech, matching <a class="fig-ref" href="#fig-27">Figure 27</a> and <code>E05-05</code>) and <strong>2026 9-Set (<code>v1.18.0</code>)</strong>—which retires LibriSpeech and adds noisy far-field <strong>URGENT24</strong> plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., <code>Qwen3-ASR-1.7B</code> moves from <code>5.59%</code> to <code>6.15%</code>). Full multi-suite tables live in <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="14_evaluation-benchmarks-selection.html#sec-14-4">Chapter 14 §14.4</a>.</p>
+<p>Start with one core engineering principle: <strong>no single ASR model dominates every operating point</strong>. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: <strong>Legacy 8-Set</strong> (including LibriSpeech, matching <a class="fig-ref" href="#fig-26">Figure 26</a> and <code>E05-05</code>) and <strong>2026 9-Set (<code>v1.18.0</code>)</strong>—which retires LibriSpeech and adds noisy far-field <strong>URGENT24</strong> plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., <code>Qwen3-ASR-1.7B</code> moves from <code>5.59%</code> to <code>6.15%</code>). Full multi-suite tables live in <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>, <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>, and <a href="14_evaluation-benchmarks-selection.html#sec-14-4">Chapter 14 §14.4</a>.</p>
 <p>Following a strict one-headline-metric rule (matched-protocol WER + primary $\mathrm{RTFx}$ + commercial license), the table below distills Pareto anchors across all four paradigms:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model Anchor (Scale) / Architecture Route)"><table>
 <thead>
@@ -880,8 +880,8 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <li><strong>Edge low-latency &amp; hour-scale meetings</strong>: <strong>Moonshine v1/v2</strong> (<code>2410.15608</code> / <code>2602.12241</code>, MIT, RoPE variable-length + ergodic streaming), <strong>X-ASR Zipformer</strong> (CPU <code>sherpa-onnx</code> dynamic <code>160–1920 ms</code> chunks), <strong>Voxtral / Voxtral Realtime</strong> (<code>2507.13264</code> / <code>2602.11298</code>, Apache-2.0, 40-min context and sub-second streaming), and <strong>VibeVoice-ASR</strong> (<code>2601.18184</code>, MIT, 7.5 Hz single-pass hour-scale meetings; see Chapter 16).</li>
 <li><strong>Commercial cloud anchors</strong>: <strong>ElevenLabs Scribe v3</strong> (90+ languages, including clinical <code>Live Medical</code>; see Chapter 19) and <strong>Google Chirp 3</strong> (multilingual transcription and diarization).</li>
 </ul>
-<figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures_en/fig27_ch05_open_asr_frontier.png" title="Open full-size figure"><img alt="Figure 27: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier" src="../figures_en/fig27_ch05_open_asr_frontier.png" /></a><figcaption>Figure 27: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier</figcaption></figure>
-<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-27">Figure 27</a></strong> (matched protocol with <code>E05-05</code>):</p>
+<figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures_en/fig26_ch05_open_asr_frontier.png" title="Open full-size figure"><img alt="Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier" src="../figures_en/fig26_ch05_open_asr_frontier.png" /></a><figcaption>Figure 26: Open ASR Legacy 8-Set accuracy rank and accuracy-throughput Pareto frontier</figcaption></figure>
+<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-26">Figure 26</a></strong> (matched protocol with <code>E05-05</code>):</p>
 <ol>
 <li><strong>Read panel <code>(a)</code> Open ASR Legacy 8-Set accuracy rank</strong>: Shorter bars are better (<code>← Lower WER is better</code>). <code>Qwen3-ASR-1.7B</code> (<code>5.59%</code>) leads, closely followed by <code>Canary-Qwen-2.5B</code> (<code>5.63%</code>), <code>Granite-Speech-3.3-8B</code> (<code>5.85%</code>), <code>Parakeet-TDT-0.6B v2</code> (<code>6.05%</code>), and <code>Phi-4-Multimodal</code> (<code>6.14%</code>)—all nearly $2$ percentage points ahead of <code>Whisper-large-v3</code> (<code>7.44%</code>).</li>
 <li><strong>Trace panel <code>(b)</code> log-scale Pareto frontier</strong>: Note the inverted y-axis (higher is better) and log-scale $\mathrm{RTFx}$ x-axis (<code>↗ Upper-right</code>). <code>Granite-Speech-3.3-8B</code> sits far left at <code>31×</code> despite strong accuracy (<code>5.85%</code>); the green dashed Pareto frontier joins <code>Canary-Qwen-2.5B</code> (<code>418×</code>) and <code>Parakeet-TDT v2</code> (<code>3,386×</code>, <strong>$23.27\times$</strong> faster than Whisper-v3), exposing an over $100\times$ throughput gap between lightweight TDT and 8B LLM decoders.</li>
@@ -949,8 +949,8 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures_en/fig26_ch05_rnnt_streaming_latency.png" title="Open full-size figure"><img alt="Figure 26: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts" src="../figures_en/fig26_ch05_rnnt_streaming_latency.png" /></a><figcaption>Figure 26: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts</figcaption></figure>
-<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-26">Figure 26</a></strong>:</p>
+<figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures_en/fig27_ch05_rnnt_streaming_latency.png" title="Open full-size figure"><img alt="Figure 27: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts" src="../figures_en/fig27_ch05_rnnt_streaming_latency.png" /></a><figcaption>Figure 27: Streaming chunk latency vs. recognition accuracy and RNN-T vs. TDT frame-skipping step counts</figcaption></figure>
+<p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-27">Figure 27</a></strong>:</p>
 <ol>
 <li><strong>Inspect panel <code>(a)</code> chunk lookahead vs. error rate</strong>: On multi-chunk <code>X-ASR-zh-en</code> (160M Zipformer), the shaded region marks the <code>160–480 ms</code> low-latency live zone. Widening lookahead from <code>160 ms</code> to <code>Offline</code> gently improves clean <code>LibriSpeech clean</code> (green, <code>3.49% → 2.56%</code>) but cuts reverberant <code>WenetSpeech meeting</code> (rust, <code>10.47% → 7.06%</code>) dramatically—showing far-field noise relies heavily on right context.</li>
 <li><strong>Compare panel <code>(b)</code> RNN-T vs. TDT decoder evaluations</strong>: At <code>25 Hz</code> encoder rate plus <code>3.5 tok/s</code>, standard RNN-T (solid rust) exceeds <code>850</code> Joiner evaluations on a 30-second clip. TDT frame-skipping nearly halves steps at $d_{\max}=2$ (dashed blue), and $d_{\max}=4$ (<code>Parakeet-TDT</code> style, green dash-dot) <strong>cuts Joiner steps by <code>≈ 59%</code></strong> by jumping across silence and steady vowels.</li>
@@ -1589,7 +1589,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Intuition</strong>: Model A Pareto-dominates model B when A achieves both lower-or-equal WER and higher-or-equal $\mathrm{RTFx}$ with at least one strict advantage—visually, the upper-right boundary of <a class="fig-ref" href="#fig-27">Figure 27</a>(b).</li>
+<li><strong>Intuition</strong>: Model A Pareto-dominates model B when A achieves both lower-or-equal WER and higher-or-equal $\mathrm{RTFx}$ with at least one strict advantage—visually, the upper-right boundary of <a class="fig-ref" href="#fig-26">Figure 26</a>(b).</li>
 <li><strong>Common Pitfall</strong>: <code>Granite-Speech-3.3-8B</code> (<code>5.85%</code>, <code>31×</code>) is more accurate than Parakeet v2, yet <code>Canary-Qwen-2.5B</code> (<code>5.63%</code>, <code>418.28×</code>) beats it on <strong>both</strong> accuracy and speed, removing Granite from the frontier.</li>
 </ul>
 </details>
@@ -2070,7 +2070,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>

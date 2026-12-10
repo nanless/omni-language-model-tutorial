@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -561,7 +561,7 @@ window.MathJax = {
 <tr>
 <td>四层商用许可证治理与野生音频清洗/变长打包漏斗（<a href="#sec-9-2">§9.2–§9.3</a>）</td>
 <td><a class="eq-ref" href="#eq-9-3">式 (9-3)</a> ～ <a class="eq-ref" href="#eq-9-4">式 (9-4)</a></td>
-<td><a class="fig-ref" href="#fig-55">图 55</a>、<a class="fig-ref" href="#fig-148">图 148</a></td>
+<td><a class="fig-ref" href="#fig-54">图 54</a>、<a class="fig-ref" href="#fig-148">图 148</a></td>
 <td><a href="#e09-02"><code>E09-02</code></a>、<a href="#e09-04"><code>E09-04</code></a>、<a href="#e09-08"><code>E09-08</code></a></td>
 </tr>
 <tr>
@@ -573,7 +573,7 @@ window.MathJax = {
 <tr>
 <td>四模态联合预训练、温度重加权与防灾难性遗忘调度（<a href="#sec-9-5">§9.5</a>）</td>
 <td><a class="eq-ref" href="#eq-9-8">式 (9-8)</a> ～ <a class="eq-ref" href="#eq-9-10">式 (9-10)</a></td>
-<td><a class="fig-ref" href="#fig-122">图 122</a>、<a class="fig-ref" href="#fig-54">图 54</a></td>
+<td><a class="fig-ref" href="#fig-122">图 122</a>、<a class="fig-ref" href="#fig-55">图 55</a></td>
 <td><a href="#e09-07"><code>E09-07</code></a>、<a href="#e09-08"><code>E09-08</code></a></td>
 </tr>
 </tbody>
@@ -1131,7 +1131,7 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 \tag{9-3}
 $$</p>
 <p><a class="eq-ref" href="#eq-9-3">式 (9-3)</a> 说明级联漏斗的产出呈乘性衰减：即使每一级保留 85%，六级串联后也会落到 $0.85^6 \approx 37.7\%$。上面 10 片段算例逐级条件通过比为 $r_1 = 165/180 = 0.9167$、$r_2 = 149/165 = 0.9030$、$r_3 = 127/149 = 0.8523$、$r_4 = 125/127 = 0.9843$、$r_5 = 85/125 = 0.6800$、$r_6 = 65/85 = 0.7647$，连乘恰好精确等于 <code>0.361111</code>（<code>65.0 / 180.0</code>）。</p>
-<p>正因如此，生产管线按<a class="fig-ref" href="#fig-55">图 55</a> 与<a class="fig-ref" href="#fig-122">图 122</a> 所示先执行廉价声学门槛（<code>S5</code> DNSMOS）再运行重算力多引擎转写（<code>S6</code> ASR/WER）；而在配套第 10 章实验 <code>E10-05</code> 阈值扫描中，为隔离 DNSMOS 帕累托曲线则按 ASR→DNSMOS 顺序求值——因乘积 $\prod_{k=1}^{6} r_k$ 满足交换律，两者的最终联合留存时长与纯度完全等价。</p>
+<p>正因如此，生产管线按<a class="fig-ref" href="#fig-54">图 54</a> 与<a class="fig-ref" href="#fig-122">图 122</a> 所示先执行廉价声学门槛（<code>S5</code> DNSMOS）再运行重算力多引擎转写（<code>S6</code> ASR/WER）；而在配套第 10 章实验 <code>E10-05</code> 阈值扫描中，为隔离 DNSMOS 帕累托曲线则按 ASR→DNSMOS 顺序求值——因乘积 $\prod_{k=1}^{6} r_k$ 满足交换律，两者的最终联合留存时长与纯度完全等价。</p>
 <h4 id="h4-对比试听组-1-野生配乐削波音轨-vs-emilia-s1-s6-精洗人">🎧 对比试听组 1：野生配乐削波音轨 vs. Emilia <code>S1–S6</code> 精洗人声</h4>
 <p>下表提供由 <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a> 确定性合成的两段 16 kHz 单声道试听音频（完整元数据与声学诊断见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）。两段音频严格共用同一导出增益 <strong><code>1.465517</code></strong>，不做逐文件峰值归一化，以如实呈现清洗前后的信噪比与响度差异（<strong>试听安全提示：试听前请先将耳机或音箱音量调至适中位置，避免原始野生音轨中的硬削波毛刺造成耳部不适</strong>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（试听音频链接（16 kHz 单声道，共享增益 1.465517） / 时长）"><table>
@@ -1177,9 +1177,9 @@ $$</p>
 </ul>
 <p><a class="eq-ref" href="#eq-9-4">式 (9-4)</a> 揭示了为何不能盲目追求 <code>3.8</code> 以上的高门槛：当 $\tau$ 逼近右尾，虽然分式比值 $\mathrm{Prec}(\tau)$ 接近 <code>100%</code>，但分子自身的绝对留存率呈高斯尾指数暴跌，最先被清空的往往不是噪音，而是富含戏剧停顿、气声、笑声与低沉磁性的高表现力说话人。</p>
 <p>下图整合了 4,000 条异构野生音频（原始 15.22 h，代理噪声 $\sigma_q = 0.18$）在六阶段漏斗上的留存轨迹与 DNSMOS 阈值权衡曲线，其数值与第 10 章 <code>E10-04</code>、<code>E10-05</code> 严格一致：</p>
-<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures/fig55_ch11_emilia_data_funnel.png" title="点击查看原尺寸图"><img alt="图55 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线" src="../figures/fig55_ch11_emilia_data_funnel.png" /></a><figcaption>图55 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线</figcaption></figure>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_emilia_data_funnel.png" title="点击查看原尺寸图"><img alt="图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线" src="../figures/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线</figcaption></figure>
 <blockquote>
-<p><strong>三步读图指南（<a class="fig-ref" href="#fig-55">图 55</a>）</strong>：</p>
+<p><strong>三步读图指南（<a class="fig-ref" href="#fig-54">图 54</a>）</strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 上下双子带</strong>：上子带（蓝/绿柱）追踪时长存活率如何从 <code>100.0%</code> 经 <code>S1–S6</code> 逐级递减至 <code>36.2%</code>，下子带（红折线）追踪残余噪声率同步从 <code>49.2%</code> 压低至 <code>1.4%</code>。请特别盯住绿色高亮的 <strong><code>S2 源分离</code></strong>——它仅损耗 <code>3.6</code> 个百分点时长（<code>96.1% → 92.5%</code>），却一举把残余噪声从 <code>46.8%</code> 砍至 <code>18.5%</code>、均值 SNR 从 <code>13.1 dB</code> 推高至 <code>16.3 dB</code>，是整条管线性价比最高的“提纯杠杆”。</li>
 <li><strong>再看右栏 <code>(b)</code> 的红色虚线拐点</strong>：蓝实线（左轴）为有效时长留存率，绿虚线（右轴）为语料纯净度。两条曲线在 <strong><code>DNSMOS &gt;= 3.0</code></strong> 处的垂直红虚线交汇出黄金拐点：<strong>留存 <code>36.2%</code> 时长、纯净度跃升至 <code>98.6%</code></strong>。</li>
@@ -1665,9 +1665,9 @@ $$</p>
 <p><a class="eq-ref" href="#eq-9-10">式 (9-10)</a> 中，$\pi_\theta$ 与 $\pi_0$ 分别为当前持续预训练策略与初始冻结文本基座，$\mathbf{X}_t$ 为纯文本锚定回放批次，$\beta_{\mathrm{anchor}} \ge 0$ 为 KL 锚定权重系数。在练习 <code>E09-07</code> 的定量扫描中：全参微调（$\mu_{\mathrm{iso}} = 0$）在零回放时上界发散至无穷大；回放 <code>10%</code> 时漂移上界仍高达 <strong><code>1.4445</code></strong>；提至 <code>50%</code> 时上界骤降近九倍至 <strong><code>0.1625</code></strong>；而切换为冻结文本主干的 MoLoRA（$\mu_{\mathrm{iso}} \to \infty$）时，第一项漂移上界严格归 <strong><code>0.0</code></strong>！</p>
 <p><a class="eq-ref" href="#eq-9-10">式 (9-10)</a> 因此揭示了五大反遗忘防线的代数统一性：若开启完全参数隔离（MoLoRA，$\mu_{\mathrm{iso}} \to \infty$），纯文本漂移严格归零；若必须全参数解冻以换取深度听觉涌现（$\mu_{\mathrm{iso}} = 0$），则必须维持高比例纯文本回放 $\rho_{\mathrm{txt}}$，或通过 <strong>DiVA</strong>（<code>arXiv:2410.02678</code>）与 <strong>DeSTA2.5-Audio</strong>（<code>arXiv:2507.02768</code>）等自生成上下文蒸馏直接压低第二项 KL 漂移。</p>
 <p>下图左栏展示五域预训练语料的温度缩放混合曲线（与 <code>E09-07</code> 同步，四域对照算例见第 10 章 <code>E10-01</code>），右栏直接绘制文本回放反遗忘动力学曲线（<code>E09-07</code> 与第 10 章 <code>E10-02</code> 完全一致），直观标定预训练配比的两大工程膝点：</p>
-<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_multistage_curriculum_mix.png" title="点击查看原尺寸图"><img alt="图54 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线" src="../figures/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>图54 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线</figcaption></figure>
+<figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures/fig55_ch11_multistage_curriculum_mix.png" title="点击查看原尺寸图"><img alt="图55 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线" src="../figures/fig55_ch11_multistage_curriculum_mix.png" /></a><figcaption>图55 温度缩放多域语料混合比例、稀缺方言过采样倍率与文本回放防语音税帕累托膝点曲线</figcaption></figure>
 <blockquote>
-<p><strong>三步读图指南（<a class="fig-ref" href="#fig-54">图 54</a>）</strong>：</p>
+<p><strong>三步读图指南（<a class="fig-ref" href="#fig-55">图 55</a>）</strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 上下双子带的稀缺域放大效应</strong>：底子带堆叠柱显示五域原始占比 <code>[50%, 25%, 15%, 8%, 2%]</code> 随混合温度 $T_{\mathrm{mix}} \in \{1, 1.5, 2, 3, 5\}$ 平滑拉平；顶子带红虚线精准标出最稀缺方言的过采样倍率——从 $T=1$ 的 <code>2.0% (1.0×)</code>，在 $T=2$ 抬升至 <code>7.0% (3.5×)</code>、$T=3$ 抬升至 <code>10.2% (5.1×)</code>，到 $T=5$ 放大至 <strong><code>13.6% (6.8×)</code></strong>（此时英语占比由 <code>50.0%</code> 压缩至 <code>25.8%</code>，再往上调易诱发小语料多轮重复死记）。</li>
 <li><strong>再看右栏 <code>(b)</code> 的两端极值红蓝锚点</strong>：横轴为纯文本回放占比 $\rho_{\mathrm{txt}} \in [0, 1]$。左端点（纯语音 $\rho=0$）语音虽冲高，文本准确率却骤跌 <strong><code>43.7</code> 个百分点至 <code>34.4%</code></strong>（严重语音税）；右端点（纯文本 $\rho=1$）文本无损守在 <code>78.0%</code>，语音理解准确率却彻底归 <strong><code>0.0%</code></strong>。</li>
@@ -2093,11 +2093,11 @@ $$</p>
 </details>
 <p><a id="e09-07"></a></p>
 <h4 id="e09-07-heading">E09-07：<code>[T3 实验]</code> 四模态损失重加权、五阶段预训练课程与文本回放帕累托膝点</h4>
-<p>围绕 §9.5 的三道核心公式（式 <a class="eq-ref" href="#eq-9-8">(9-8)</a>、<a class="eq-ref" href="#eq-9-10">(9-10)</a> 与<a class="fig-ref" href="#fig-54">图 54</a> 温度/回放调度）完成联合核算：</p>
+<p>围绕 §9.5 的三道核心公式（式 <a class="eq-ref" href="#eq-9-8">(9-8)</a>、<a class="eq-ref" href="#eq-9-10">(9-10)</a> 与<a class="fig-ref" href="#fig-55">图 55</a> 温度/回放调度）完成联合核算：</p>
 <ol>
 <li>在 §9.5.2 的 10 秒视听批（<code>txt=35, img=0, aud=125, vid=5120</code>, $\omega_m=1$）与工作例题 3(a)（<code>txt=40, aud=125, vid=2560</code>）上，对比 $\gamma = 0$ 与 $\gamma = 0.5$ 下文本+音频合计梯度份额与提升倍率；</li>
 <li>扫描阶段 2 纯文本回放占比 $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$，核算文本准确率、语音税跌幅、双模态调和均值与<a class="eq-ref" href="#eq-9-10">式 (9-10)</a> 漂移上界，并与 MoLoRA（$\mu_{\mathrm{iso}} \to \infty$）对比；</li>
-<li>核验<a class="fig-ref" href="#fig-54">图 54</a>(a) 五域语料 <code>[50%, 25%, 15%, 8%, 2%]</code> 在 $T_{\mathrm{mix}} = 2$ 与 $3$ 下稀缺方言过采样倍率。</li>
+<li>核验<a class="fig-ref" href="#fig-55">图 55</a>(a) 五域语料 <code>[50%, 25%, 15%, 8%, 2%]</code> 在 $T_{\mathrm{mix}} = 2$ 与 $3$ 下稀缺方言过采样倍率。</li>
 </ol>
 <p>复现命令：<code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-07 --trace</code>。
 <strong>动手改参数预测</strong>：在 <code>omni_modality_balanced_loss()</code> 中把 <code>gamma</code> 调至 <code>1.0</code>，预测视频与文本各自所占梯度份额是否完全相等（各占活跃模态的 <code>1/3</code>）。</p>
@@ -2125,10 +2125,10 @@ $$</p>
 <li>$\rho_{\mathrm{txt}} = 0.00$：文本准确率跌至 <strong><code>34.35%</code></strong>（语音税暴跌 <strong><code>-43.65 pp</code></strong>），漂移上界发散；</li>
 <li>$\rho_{\mathrm{txt}} = 0.10$：漂移上界 <strong><code>1.4445</code></strong>；</li>
 <li>$\rho_{\mathrm{txt}} = 0.50$：文本 <strong><code>64.49%</code></strong>、音频 <strong><code>78.20%</code></strong>、调和均值 <strong><code>70.69%</code></strong>，漂移上界压低至 <strong><code>0.1625</code></strong>；</li>
-<li>精细网格帕累托最优膝点精确位于 <strong>$\rho^* = 0.55$</strong>（峰值调和均值 <strong><code>70.86%</code></strong>，与<a class="fig-ref" href="#fig-54">图 54</a>(b) 及第 10 章 <code>E10-02</code> 完全一致）；切换 <strong>MoLoRA</strong> 后漂移上界精确归 <strong><code>0.0</code></strong>。</li>
+<li>精细网格帕累托最优膝点精确位于 <strong>$\rho^* = 0.55$</strong>（峰值调和均值 <strong><code>70.86%</code></strong>，与<a class="fig-ref" href="#fig-55">图 55</a>(b) 及第 10 章 <code>E10-02</code> 完全一致）；切换 <strong>MoLoRA</strong> 后漂移上界精确归 <strong><code>0.0</code></strong>。</li>
 </ul>
 </li>
-<li><strong><a class="fig-ref" href="#fig-54">图 54</a>(a) 五域混合倍率</strong>：稀缺方言 <code>2%</code> 在 $T = 2$ 时放大 <strong><code>3.50×</code></strong>（<code>7.01%</code>），在 $T = 3$ 时放大 <strong><code>5.11×</code></strong>（<code>10.21%</code>）。</li>
+<li><strong><a class="fig-ref" href="#fig-55">图 55</a>(a) 五域混合倍率</strong>：稀缺方言 <code>2%</code> 在 $T = 2$ 时放大 <strong><code>3.50×</code></strong>（<code>7.01%</code>），在 $T = 3$ 时放大 <strong><code>5.11×</code></strong>（<code>10.21%</code>）。</li>
 </ol>
 </details>
 <p><a id="e09-08"></a></p>
@@ -2183,7 +2183,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

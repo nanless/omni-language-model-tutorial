@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -574,7 +574,7 @@ window.MathJax = {
 <tr>
 <td>潜在扩散与流匹配音效生成：AdaLN-Zero、$v$-预测与重缩放 CFG（<a href="#sec-8-1">§8.1</a>）</td>
 <td><a class="eq-ref" href="#eq-8-1">式 (8-1)</a> ～ <a class="eq-ref" href="#eq-8-9">式 (8-9)</a></td>
-<td><a class="fig-ref" href="#fig-113">图 113</a>、<a class="fig-ref" href="#fig-41">图 41</a>、<a class="fig-ref" href="#fig-40">图 40</a></td>
+<td><a class="fig-ref" href="#fig-113">图 113</a>、<a class="fig-ref" href="#fig-40">图 40</a>、<a class="fig-ref" href="#fig-41">图 41</a></td>
 <td><a href="#e08-01"><code>E08-01</code></a> ～ <a href="#e08-07"><code>E08-07</code></a></td>
 </tr>
 <tr>
@@ -648,14 +648,14 @@ window.MathJax = {
 <p>为定量刻画两种传输路径的弯曲程度，定义<strong>路径曲折度（Tortuosity）</strong> $\rho_{\mathrm{len}}$ 与 <strong>Rectified Flow 速度曲率泛函</strong> $S_{\mathrm{curv}}$：</p>
 <p id="eq-8-6" class="equation-anchor">$$\rho_{\mathrm{len}} = \frac{\int_0^1 \|\dot{\mathbf{z}}_\tau\|_2\,\mathrm{d}\tau}{\|\mathbf{z}_1 - \mathbf{z}_0\|_2} \ge 1, \qquad S_{\mathrm{curv}} = \int_0^1 \big\|\dot{\mathbf{z}}_\tau - (\mathbf{z}_1 - \mathbf{z}_0)\big\|_2^2\,\mathrm{d}\tau \ge 0 \tag{8-6}$$</p>
 <p><strong>退化极限与数值验证</strong>：对于任意直连路径 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$，有 $\rho_{\mathrm{len}} = 1$ 且 $S_{\mathrm{curv}} = 0$，一阶 Euler 求解器甚至只需 $N = 1$ 步便精确到达终点。而对二维正交端点 $\mathbf{z}_0=(1,0)$、$\mathbf{z}_1=(0,1)$ 上的余弦圆弧，弧长为 $\pi/2$、弦长为 $\sqrt{2}$，解析曲折度高达 $\pi/(2\sqrt{2}) \approx 1.1107$，在大步长下必须依赖二阶中点法（RK2）或多步细化才能压低截断误差。</p>
-<p>实验 <code>E08-03</code> 在四维潜向量上给出定量对照：OT-CFM 曲率为 $0.0$、1 步 Euler 误差为 $0.0$；弯曲 VP 轨迹在 4 步 Euler 下误差达 $0.2895$，切换 4 步中点法降至 $0.0204$，16 步中点法进一步压至 $0.0014$（详见后文<a class="fig-ref" href="#fig-40">图 40</a>(a) 的二维几何可视化）。至于如何通过一致性模型或 MeanFlow 蒸馏将采样步数进一步压至 $1\sim 4$ 步，详见第 13 章 §13.4。</p>
+<p>实验 <code>E08-03</code> 在四维潜向量上给出定量对照：OT-CFM 曲率为 $0.0$、1 步 Euler 误差为 $0.0$；弯曲 VP 轨迹在 4 步 Euler 下误差达 $0.2895$，切换 4 步中点法降至 $0.0204$，16 步中点法进一步压至 $0.0014$（详见后文<a class="fig-ref" href="#fig-41">图 41</a>(a) 的二维几何可视化）。至于如何通过一致性模型或 MeanFlow 蒸馏将采样步数进一步压至 $1\sim 4$ 步，详见第 13 章 §13.4。</p>
 <h4 id="sec-3">3. Dual-CFG 双条件分解、时长条件、掩码 ODE 修复与 REPA 加速</h4>
 <p>当音效或音乐生成同时受控于两组异质条件 $(\mathbf{c}_1, \mathbf{c}_2)$——例如视频画面 $\mathbf{c}_v$ 与文本提示 $\mathbf{c}_t$，或歌词 $\mathbf{c}_{\mathrm{lyr}}$ 与风格标签 $\mathbf{c}_{\mathrm{sty}}$——单一引导尺度 $w_{\mathrm{cfg}}$ 往往导致强语义模态压制弱控制模态。<strong>双无分类器引导（Dual-CFG）</strong>在整张 DiT 输出速度场之后，将条件差分拆为两步链式递推：</p>
 <p id="eq-8-7" class="equation-anchor">$$\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau; \mathbf{c}_1, \mathbf{c}_2) = \mathbf{v}_\theta(\varnothing, \varnothing) + w_1\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \varnothing) - \mathbf{v}_\theta(\varnothing, \varnothing)\bigr) + w_2\bigl(\mathbf{v}_\theta(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}_\theta(\mathbf{c}_1, \varnothing)\bigr) \tag{8-7}$$</p>
 <p><strong>退化极限与计算开销</strong>：令 $w_1 = w_2 = w_{\mathrm{cfg}}$，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中两项中间条件速度精确抵消，退化为标准单条件 CFG；令 $w_1=w_2=1$ 恢复无引导速度 $\mathbf{v}_\theta(\mathbf{c}_1,\mathbf{c}_2)$；令 $w_1=w_2=0$ 退化为无条件先验。代价方面，Dual-CFG 每步需评估 $3$ 次网络前向（标准 CFG 为 $2$ 次，推理开销增至 $1.5\times$）。</p>
 <p><strong>帕累托边界与削波悬崖</strong>：过大的 $(w_1, w_2)$ 会将潜向量推离 VAE 训练流形并触发饱和削波失真。实验 <code>E08-05</code> 中，当 $w_2$ 从 $1.0$ 增至 $10.0$ 时，截断失真从 $0.0$ 飙升至 $6.379$。</p>
-<figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures/fig41_ch08_dual_cfg_pareto.png" title="点击查看原尺寸图"><img alt="图41 Dual-CFG 双条件权重帕累托等高面与同参数三步速度矢量几何分解" src="../figures/fig41_ch08_dual_cfg_pareto.png" /></a><figcaption>图41 Dual-CFG 双条件权重帕累托等高面与同参数三步速度矢量几何分解</figcaption></figure>
-<p>读<strong><a class="fig-ref" href="#fig-41">图 41</a></strong> 时，按以下三步看清 Dual-CFG 为何能突破单标量 CFG 的对角线束缚：</p>
+<figure id="fig-40" class="book-figure"><a class="figure-original" href="../figures/fig40_ch08_dual_cfg_pareto.png" title="点击查看原尺寸图"><img alt="图40 Dual-CFG 双条件权重帕累托等高面与同参数三步速度矢量几何分解" src="../figures/fig40_ch08_dual_cfg_pareto.png" /></a><figcaption>图40 Dual-CFG 双条件权重帕累托等高面与同参数三步速度矢量几何分解</figcaption></figure>
+<p>读<strong><a class="fig-ref" href="#fig-40">图 40</a></strong> 时，按以下三步看清 Dual-CFG 为何能突破单标量 CFG 的对角线束缚：</p>
 <ol>
 <li><strong>左图 (a) 找准等高面最优点与削波红线</strong>：横轴为视频/旋律权重 $w_v$，纵轴为文本/歌词权重 $w_t$，颜色越深代表综合感知效用越高。黄色虚线 $w_v = w_t$ 是单标量 CFG 的活动轨道，最高只能走到菱形 <strong><code>(3.6, 3.6)</code></strong>；若继续沿对角线加码，就会撞穿右上方的红色虚点线 <strong><code>w_v + w_t &gt; 9</code> 削波警戒线</strong>。放开两轴独立调节后，红色五角星 <strong><code>(w_v = 4.4, w_t = 2.7)</code></strong> 精准落入最深蓝的核心甜点区。</li>
 <li><strong>右图 (b) 用同参数矢量几何印证左图</strong>：从原点无条件速度 $\mathbf{v}(0,0)$ 出发，紫色单 CFG 箭头 <strong><code>(w = 3.6)</code></strong> 绑定两模态同比例拉伸；绿色 Dual-CFG 箭头采用与左图完全一致的 <strong><code>(w_v = 4.4, w_t = 2.7)</code></strong>，在不推高音色过饱和的前提下独立放大了横轴的视觉节拍牵引力。</li>
@@ -669,8 +669,8 @@ window.MathJax = {
 <p>此外，高维音频 DiT 早期收敛缓慢且易受跨模态条件干扰。<strong>表征对齐损失（REPA，Yu 等，<code>arXiv:2410.06940</code>）</strong>将 DiT 中间第 $l$ 层隐状态 $\mathbf{h}_{t}^{(l)}$ 经轻量投影 $h_\phi$ 对齐到冻结自监督音频教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame）：</p>
 <p id="eq-8-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$</p>
 <p>实验 <code>E08-07</code> 验证了<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 解析梯度与中心有限差分的一致性（误差 $1.14\times 10^{-11}$），并观察到 $60$ 步优化后平均余弦对齐度由 $0.0420$ 单调攀升至 $0.5843$。</p>
-<figure id="fig-40" class="book-figure"><a class="figure-original" href="../figures/fig40_ch08_otcfm_vs_curved_dit.png" title="点击查看原尺寸图"><img alt="图40 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应" src="../figures/fig40_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>图40 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应</figcaption></figure>
-<p>读<strong><a class="fig-ref" href="#fig-40">图 40</a></strong> 时，把前文推完的 OT-CFM 直线流与 REPA 加速两项核心机制合在一处对照：</p>
+<figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures/fig41_ch08_otcfm_vs_curved_dit.png" title="点击查看原尺寸图"><img alt="图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应" src="../figures/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应</figcaption></figure>
+<p>读<strong><a class="fig-ref" href="#fig-41">图 41</a></strong> 时，把前文推完的 OT-CFM 直线流与 REPA 加速两项核心机制合在一处对照：</p>
 <ol>
 <li><strong>左图 (a) 看推理提速（OT-CFM 消除少步漂移）</strong>：从左下角高斯先验 $\mathbf{x}_0 = (-2, -1.5)$ 走向右上角目标潜态 $\mathbf{x}_1 = (2, 1.5)$，绿色 <strong>OT-CFM 直线流</strong>沿恒定速度向量走 4 步一阶 Euler 即严丝合缝命中星标；反观深蓝虚线的弯曲扩散轨迹，仅走 4 步 Euler 就会沿切线外飘至 $z_2 \approx 2.5$（红叉虚线），严重偏离目标流形。</li>
 <li><strong>右图 (b) 看训练提速（REPA 示意性加速）</strong>：图 (b) 是<strong>教学示意曲线（本书参数化假设，非实测）</strong>——两条指数衰减曲线由绘图脚本按本书选定参数手写设定，轴线原文也标注“示意收敛曲线”。按该示意设定，达到目标质量阈值 <code>CLAP-FAD = 2.5</code> 时，纯流匹配 DiT（红虚线）约需 <strong><code>288k</code></strong> 步，挂接冻结 MERT/ATST 教师的 <strong>DiT + REPA（绿实线）</strong>约需 <strong><code>60k</code></strong> 步，对应 <strong><code>4.8×</code></strong> 的示意性提速，并最终收敛到更低的分布距离（左下越优）。这些步数与倍率只说明 REPA 加速的相对趋势，<strong>不代表任何真实训练实测</strong>。</li>
@@ -1530,7 +1530,7 @@ $$</p>
 <tr>
 <td>4 步 Euler（一阶）</td>
 <td>$0.289519$</td>
-<td>沿切线外飘，截断误差大（呼应<a class="fig-ref" href="#fig-40">图 40</a>(a)）</td>
+<td>沿切线外飘，截断误差大（呼应<a class="fig-ref" href="#fig-41">图 41</a>(a)）</td>
 </tr>
 <tr>
 <td>4 步中点法（二阶）</td>
@@ -1634,7 +1634,7 @@ $$</p>
 </table></div>
 <ul>
 <li><strong>常见错误陷阱</strong>：误把 Dual-CFG 当成在 DiT 某层交叉注意力内部做加权——请回看<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③，它是在整张网络块外对 3 次完整前向速度场做线性外推。</li>
-<li><strong>工程启示</strong>：引导强度推至 <code>6～10</code> 会迅速冲破 VAE 流形半径触发过饱和削波，须参照<a class="fig-ref" href="#fig-41">图 41</a>(a) 将 $w_1 + w_2$ 控在警戒线以内。</li>
+<li><strong>工程启示</strong>：引导强度推至 <code>6～10</code> 会迅速冲破 VAE 流形半径触发过饱和削波，须参照<a class="fig-ref" href="#fig-40">图 40</a>(a) 将 $w_1 + w_2$ 控在警戒线以内。</li>
 </ul>
 </details>
 <p><a id="e08-06"></a></p>
@@ -1679,8 +1679,8 @@ $$</p>
 <summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 梯度与优化核验</strong>（运行脚本 <code>E08-07</code>）：<code>(2, 5)</code> 分量的解析梯度与中心有限差分绝对误差低至 <strong><code>1.14×10^-11</code></strong>；经过 $60$ 步梯度下降，24 帧平均余弦对齐度从随机初始的 <strong><code>0.0420</code></strong> 单调攀升至 <strong><code>0.5843</code></strong>。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③ 与<a class="fig-ref" href="#fig-40">图 40</a>(b) 均从中间层引出）。</li>
-<li><strong>工程启示</strong>：REPA 以低成本把冻结 MERT/ATST 教师的声学语义注入中间层，体现<a class="fig-ref" href="#fig-40">图 40</a>(b) 示意曲线所示的收敛加速趋势（该图为教学示意，非实测）。</li>
+<li><strong>常见错误陷阱</strong>：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③ 与<a class="fig-ref" href="#fig-41">图 41</a>(b) 均从中间层引出）。</li>
+<li><strong>工程启示</strong>：REPA 以低成本把冻结 MERT/ATST 教师的声学语义注入中间层，体现<a class="fig-ref" href="#fig-41">图 41</a>(b) 示意曲线所示的收敛加速趋势（该图为教学示意，非实测）。</li>
 </ul>
 </details>
 <p><a id="e08-08"></a></p>
@@ -2016,7 +2016,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

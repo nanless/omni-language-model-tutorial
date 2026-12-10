@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -831,7 +831,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <figure id="fig-125" class="book-figure"><a class="figure-original" href="../figures/fig125_concept_disaggregated_serving.png" title="点击查看原尺寸图"><img alt="图125 全模态多阶段解耦 Serving 与 VoxServe 单卡 H100 132 SM 空间切分拓扑" src="../figures/fig125_concept_disaggregated_serving.png" /></a><figcaption>图125 全模态多阶段解耦 Serving 与 VoxServe 单卡 H100 132 SM 空间切分拓扑</figcaption></figure>
 <p>按“先看上半跨卡流水解耦 → 再看下半单卡硅片划片 → 抓准适用边界”三步读 <strong><a class="fig-ref" href="#fig-125">图 125</a></strong>：</p>
 <ol>
-<li><strong>先看上半 <code>(a)</code> 的队头阻塞与三阶段解耦</strong>：顶部红框点明合并部署的根源痛点——一个 <code>400 ms</code> 的长音频 Prefill 会独占整张 GPU，把正等着播放的 <code>80 ms</code> 实时音频帧堵在队尾。拆为 <code>Stage 1 Thinker 池</code>、<code>Stage 2 Talker 池</code>、<code>Stage 3 Code2Wav</code> 三个独立副本池并叠加分阶段批处理、CUDA Graph 与异步流式分块后，Qwen3-Omni 长上下文压测首包从 <code>vLLM-Omni</code> 未优化非流式基线的 <code>426 s</code> 压低至 <code>1.16 s</code>（1×H200 上 Qwen3-TTS 首包仅 <code>64 ms</code>），35～50 路 FP8 实测边际成本降至 <code>$0.004–$0.006/min</code>。</li>
+<li><strong>先看上半 <code>(a)</code> 的跨请求队头阻塞消除与三阶段解耦</strong>（严格区分两类独立收益，权威口径见 <a href="../docs/source-authority.md"><code>docs/source-authority.md</code></a>）：顶部对比条刻画<strong>多并发合并部署痛点</strong>——新到达请求的 <code>400 ms</code> 长音频 Prefill 会独占整张 GPU，把在途会话正等着播放的 <code>80 ms</code> 实时声码帧堵在队尾；拆为 <code>Stage 1 Thinker 池</code>、<code>Stage 2 Talker 池</code>、<code>Stage 3 Code2Wav</code> 三个独立副本池后，跨请求 Prefill 与 <code>80 ms</code> 声码帧在物理队列上彻底隔离零抢占（35～50 路 FP8 并发边际算力仅 <code>$0.004–$0.006/min</code>）。注意不要将其与下文的<strong>单并发流式分块首包收益</strong>混为一谈：<code>vLLM-Omni</code> 在 <code>1×A100</code>（$C=1$，<code>2500 in / 900 out</code>）上将 <code>Qwen3-Omni</code> 首包从自身未开流式分块、整段生成完才吐首包的 <code>426,078 ms</code>（<code>426.08 s</code>）压至 <code>1,164 ms</code>（<code>1.16 s</code>），源自异步微块交接与分阶段 CUDA Graph；而 <code>64 ms</code> 首包则来自另一独立模型 <code>Qwen3-TTS</code>（<code>1×H200</code>，$C=1$，对 HF 离线 <code>15,513 ms</code>）。</li>
 <li><strong>再看下半 <code>(b)</code> 预告的单卡 SM 切分</strong>：针对 1B～7B 模型无需多卡的场景，单张 H100 的 <code>132</code> 个硬件流多处理器（<code>4 × 33</code> 方阵）被静态划成左区 <code>100 SMs</code> 与右区 <code>32 SMs</code>，顶部再留一条全卡 <code>132 SMs</code> 紧急车道保障尾延迟，使 <code>99% SLO</code> 吞吐相对常规无隔离基线（<code>SGLang-Omni</code> <code>12 req/s</code>）跃升 <code>3.67×</code> 至 <code>44 req/s</code>（详见下节 §13.2.3）。</li>
 <li><strong>最关键的选型分叉</strong>：百亿级双脑大模型走上半 <code>(a)</code> 的跨卡解耦，1B～7B 单卡语音模型走下半 <code>(b)</code> 的单卡 SM 空间切分。</li>
 </ol>
@@ -1113,7 +1113,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>🧪 动手验证反例 A</strong>：打开 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 A</strong></a>，保持 Thinker 为 4-bit，只把声码器开关从 <code>FP16/FP32</code> 拨到 <code>INT4</code>，亲自验证“省下不到 6% 权重却毁掉整句听感”的真实后果！</li>
 </ul>
 </blockquote>
-<figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures/fig63_ch12_hetero_quant_tmimi.png" title="点击查看原尺寸图"><img alt="图63 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照" src="../figures/fig63_ch12_hetero_quant_tmimi.png" /></a><figcaption>图63 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照</figcaption></figure>
+<figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures/fig61_ch12_hetero_quant_tmimi.png" title="点击查看原尺寸图"><img alt="图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照" src="../figures/fig61_ch12_hetero_quant_tmimi.png" /></a><figcaption>图61 三子系统异构量化消融：LLM 词义盲点、音频编码器 W4A8/W4A4 与 T-Mimi 逐层混合精度对照</figcaption></figure>
 <p>按“左看 LLM 盲点 → 中看编码器激活红线 → 右看声码器双指标悬崖”三步读 <strong><a class="fig-ref" href="#fig-63">图 63</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> LLM 词义盲点</strong>：按本节表格口径，6-bit 精选分配的 FLEURS $\Delta\mathrm{chrF}$ 为 <code>-0.13</code>、7-bit 为 <code>-0.05</code>，两者 95% 区间都跨过 0；而 RAVDESS 情感在 6-bit 为 <strong><code>-3.71 pp</code></strong>（区间不含 0），7-bit 为 <code>-1.17 pp</code>（区间含 0）。可见文本分数无法替代情感探针。</li>
@@ -1231,7 +1231,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-61" class="book-figure"><a class="figure-original" href="../figures/fig61_ch12_fewstep_distill_nfe.png" title="点击查看原尺寸图"><img alt="图61 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照" src="../figures/fig61_ch12_fewstep_distill_nfe.png" /></a><figcaption>图61 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照</figcaption></figure>
+<figure id="fig-62" class="book-figure"><a class="figure-original" href="../figures/fig62_ch12_fewstep_distill_nfe.png" title="点击查看原尺寸图"><img alt="图62 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照" src="../figures/fig62_ch12_fewstep_distill_nfe.png" /></a><figcaption>图62 少步流匹配蒸馏在 1–32 NFE 下的质量保持曲线与流式实时率 RTF / RTFx 加速对照</figcaption></figure>
 <p>按“左看质量保持拐点 → 右看实时率红线 → 锁死 2–4 NFE 生产甜点区”三步读 <strong><a class="fig-ref" href="#fig-61">图 61</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 质量保持曲线（<code>↖ 步数越少质量越高</code>）</strong>：红点线（标准 OT-CFM + CFG）必须推到 <code>16–32 NFE</code> 才能越过准无损线（<code>UTMOS ≈ 4.05</code> 示意参考），一降到 <code>2 NFE</code> 听感立刻暴跌至 ~2.6；而蓝/绿实线（<code>IntMeanFlow / Latent MeanFlow</code> 与 <code>Kyutai LSD</code>）在绿色阴影 <code>生产甜点区 (2–4 NFE)</code> 内便紧贴准无损线上方，用少 8 倍的步数稳住音质。</li>
@@ -1258,7 +1258,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{13-21}$$</span>
    实验 <code>E13-16</code> 模拟 32 层主干在 120 帧流式解码下的漂移与开销（$L_{\mathrm{exit}}=16, P=4$）：朴素连续早退的峰值声学漂移一路攀升至 <strong><code>0.9994</code></strong>，而 <code>SPAR-K</code> 周期刷新把峰值漂移钳位在 <strong><code>0.1815</code></strong>（压低 <strong><code>5.51×</code></strong>），同时仍省下 <strong><code>37.5%</code></strong> 层计算量；搭配 <code>AudioKV</code>（前 12 层保留 25%、后 20 层保留 60%），16K 上下文 KV 显存从 <code>2048.0 MiB</code> 缩至 <strong><code>960.0 MiB</code></strong>（节省 <strong><code>53.12%</code></strong>）。</li>
 </ol>
-<figure id="fig-62" class="book-figure"><a class="figure-original" href="../figures/fig62_ch12_dynamic_token_pruning.png" title="点击查看原尺寸图"><img alt="图62 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照" src="../figures/fig62_ch12_dynamic_token_pruning.png" /></a><figcaption>图62 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照</figcaption></figure>
+<figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures/fig63_ch12_dynamic_token_pruning.png" title="点击查看原尺寸图"><img alt="图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照" src="../figures/fig63_ch12_dynamic_token_pruning.png" /></a><figcaption>图63 时间轴动态 token 剪枝（AudioTETRIS / Triage）与深度轴周期早退（SPAR-K）对照</figcaption></figure>
 <p>按“左看时间轴剪枝分叉 → 右看深度轴周期锯齿 → 合看两轴正交叠加”三步读 <strong><a class="fig-ref" href="#fig-62">图 62</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 时间轴剪枝（<code>↗ 右上更优</code>）</strong>：横轴把音频 token 剪枝比例从 <code>0%</code> 拉高到 <code>90%</code>。红点线（朴素均匀降采样）过 <code>40%</code> 就开始跳水，到 <code>75%</code> 剪枝时准确率暴跌 <strong><code>-28.3 pp</code></strong>；而绿实线（<code>AudioTETRIS</code> 声学几何跳变拼装）与蓝虚线（<code>Triage</code> 分级剪枝）在 <code>75%</code> 激进剪枝下精度仅微降 <strong><code>-1.7 pp</code></strong>，完美避开辅音丢失悬崖。</li>
@@ -2173,7 +2173,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="章节翻页"><a href="12_voice-agent-engineering.html">← 第 12 章 · 端到端 Voice Agent 系统工程与成本经济学</a><a href="14_evaluation-benchmarks-selection.html">第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

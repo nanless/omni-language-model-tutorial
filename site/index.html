@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="da5bc02a956d">
+<meta name="tutorial-source-digest" content="ac1368b3c86f">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1794,7 +1794,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-2">2. 全书 25 篇主文档与 8 篇实战手册一览</h2>
-<p>全书采用清晰的分层组织：<strong>25 篇主文档</strong>专注恒久原理、零跳步推导、极小手算例与失效边界；<strong>8 篇源码与实战手册（<code>HB-00</code>–<code>HB-07</code>）</strong>承载多卡 GPU 训练配方、上游开源代码剖析与端到端工程部署；配套 <strong>36 个零 GPU 纯 NumPy 内核、339 道可运行练习、158 张双语原理图、112 段确定性试听 WAV 与 6 个离线浏览器实验室</strong>。</p>
+<p>全书采用清晰的分层组织：<strong>25 篇主文档</strong>专注恒久原理、零跳步推导、极小手算例与失效边界；<strong>8 篇源码与实战手册（<code>HB-00</code>–<code>HB-07</code>）</strong>承载多卡 GPU 训练配方、上游开源代码剖析与端到端工程部署；配套 <strong>36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、338 道可运行练习、158 张双语原理图、112 段确定性试听 WAV 与 6 个离线浏览器实验室</strong>。</p>
 <p>为方便按阶段推进，下表将全部 25 篇主文档分为五个阶段列出：</p>
 <h3 id="h3-阶段-0-导读与数学热身-4-篇-配图-19-张">阶段 0：导读与数学热身（4 篇 · 配图 19 张）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（篇号 / 文档与前置要求）"><table>
@@ -2330,7 +2330,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 </code></pre>
-<p>全部 339 道零 GPU 练习的入口与运行命令见<a href="../codes/chapters/README.md">代码目录说明</a>与 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>。</p>
+<p>全部 338 道零 GPU 练习的入口与运行命令见<a href="../codes/chapters/README.md">代码目录说明</a>与 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>。</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="h3-全书-18-章-112-段试听音频地图-按可听见的失效现象分类">全书 18 章 112 段试听音频地图（按可听见的失效现象分类）</h3>
 <blockquote>
@@ -2500,7 +2500,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-8">8. 初学者高频常见问题（FAQ）</h2>
 <p><strong>零 GPU、只有普通笔记本电脑能不能学完整本书？</strong></p>
-<p>完全可以。全部 25 篇主文档、6 个免安装浏览器实验室、112 段试听音频、36 个纯 NumPy 内核与 339 道可运行练习都可以在普通 CPU 笔记本上秒级跑通。只有想亲手微调几十亿参数大模型或部署高并发服务时，才需要参照 <a href="research/index.html">HB-01～HB-07 源码手册</a> 租用云端 GPU。</p>
+<p>完全可以。全部 25 篇主文档、6 个免安装浏览器实验室、112 段试听音频、36 套纯 NumPy 算法内核（58 个源码文件）与 338 道可运行练习都可以在普通 CPU 笔记本上秒级跑通。只有想亲手微调几十亿参数大模型或部署高并发服务时，才需要参照 <a href="research/index.html">HB-01～HB-07 源码手册</a> 租用云端 GPU。</p>
 <p><strong>数学或信号处理基础薄弱，从哪一节开始最稳妥？</strong></p>
 <p>不要一上来硬啃第 0 章全篇。先用浏览器听首页 4 组反例、跑通<a href="00a_quickstart.html">入门前哨</a>，再只读<a href="00_math-foundations.html#sec-0-1">第 0 章关卡 1A（§0.1）</a>就直接进入<a href="01_problem-definition.html">第 1 章</a>；准备学第 2 章时再读关卡 1B，准备学第 3 章时再读关卡 2a。每一关都配了小数字手算例，首遍直接跳过<a href="22_appendix-advanced-math.html">附录 C</a>即可。</p>
 <p><strong>我只关注工程选型或 Voice Agent 落地，只看哪几章最划算？</strong></p>
@@ -2530,7 +2530,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
     </footer>
   </main>
 </div>

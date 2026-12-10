@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ad1ec7d2a446">
+<meta name="tutorial-source-digest" content="76c8842ace2c">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1799,7 +1799,7 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-2">2. Overview of All 25 Chapters and 8 Handbooks</h2>
-<p>This tutorial uses clean separation of concerns: <strong>25 core chapters</strong> focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while <strong>8 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships <strong>36 pure-NumPy zero-GPU kernels, 339 runnable exercises, 158 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs</strong>.</p>
+<p>This tutorial uses clean separation of concerns: <strong>25 core chapters</strong> focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while <strong>8 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships <strong>36 pure-NumPy zero-GPU kernel modules (58 source files), 338 runnable exercises, 158 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs</strong>.</p>
 <p>For easy scanning, all 25 chapters are grouped into five progressive stages below:</p>
 <h3 id="h3-stage-0-onboarding-foundations-4-doc">Stage 0: Onboarding &amp; Foundations (4 Docs · 19 Figures)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Doc / File &amp; Prerequisite)"><table>
@@ -2016,7 +2016,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>All <strong>8 source and capstone handbooks</strong> live in <a href="research/index.html">HB-00</a>, covering codecs (<code>HB-01</code>), inference (<code>HB-02</code>), GPU training &amp; RL (<code>HB-03</code>), serving &amp; Voice Agents (<code>HB-04</code>), all 339 exercises &amp; 112 WAVs (<code>HB-05</code>), benchmark &amp; license ledgers (<code>HB-06</code>), and the <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Full-Duplex Voice Agent &amp; Omni LoRA Capstone</a>.</p>
+<p>All <strong>8 source and capstone handbooks</strong> live in <a href="research/index.html">HB-00</a>, covering codecs (<code>HB-01</code>), inference (<code>HB-02</code>), GPU training &amp; RL (<code>HB-03</code>), serving &amp; Voice Agents (<code>HB-04</code>), all 338 exercises &amp; 112 WAVs (<code>HB-05</code>), benchmark &amp; license ledgers (<code>HB-06</code>), and the <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 End-to-End Full-Duplex Voice Agent &amp; Omni LoRA Capstone</a>.</p>
 <hr />
 <h2 id="sec-3">3. Four Reading Tracks &amp; Four-Gate Math Ladder (Tracks A–D)</h2>
 <p>This section is the book's <strong>single canonical reading-route reference</strong>, linked directly from <a href="21_appendix-guide.html#sec-21-1">Appendix B §21.1</a>. Before choosing a track, note how the <strong>four-gate linear math ladder</strong> keeps prerequisites manageable:</p>
@@ -2335,7 +2335,7 @@ window.MathJax = {
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 </code></pre>
-<p>Entry points for all 339 exercises live in the <a href="../codes/chapters/README_EN.md">Code Directory Guide</a> and <a href="research/05_exercises_audio_and_labs.html">HB-05 Exercises &amp; Audio Manual</a>.</p>
+<p>Entry points for all 338 exercises live in the <a href="../codes/chapters/README_EN.md">Code Directory Guide</a> and <a href="research/05_exercises_audio_and_labs.html">HB-05 Exercises &amp; Audio Manual</a>.</p>
 <p><a id="audio-assets"></a></p>
 <h3 id="h3-complete-18-chapter-112-wav-audition">Complete 18-Chapter, 112-WAV Audition Map (Grouped by Audible Failure Mode)</h3>
 <blockquote>
@@ -2505,7 +2505,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-8">8. Frequently Asked Questions (FAQ)</h2>
 <p><strong>Can I learn the entire book on a regular laptop with zero GPU?</strong></p>
-<p>Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-NumPy kernels, and 339 exercises run in seconds on a laptop CPU. You only need a GPU when you follow the multi-GPU fine-tuning or production serving recipes in <a href="research/index.html">HB-01 through HB-07</a>.</p>
+<p>Yes. All 25 chapters, 6 zero-install browser labs, 112 audition WAVs, 36 pure-NumPy kernel modules (58 source files), and 338 exercises run in seconds on a laptop CPU. You only need a GPU when you follow the multi-GPU fine-tuning or production serving recipes in <a href="research/index.html">HB-01 through HB-07</a>.</p>
 <p><strong>Where should I start if my math or signal-processing background is rusty?</strong></p>
 <p>Do not read all of Chapter 0 upfront. Audition the four homepage contrasts, run the <a href="00a_quickstart.html">Quickstart</a>, then read only <a href="00_math-foundations.html#sec-0-1">Gate 1A (§0.1)</a> before jumping straight into <a href="01_problem-definition.html">Chapter 1</a>. Return to Gate 1B right before Chapter 2 and Gate 2a right before Chapter 3, skipping <a href="22_appendix-advanced-math.html">Appendix C</a> on your first pass.</p>
 <p><strong>Which chapters matter most if I only want architecture selection or a Voice Agent?</strong></p>
@@ -2535,7 +2535,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
     </footer>
   </main>
 </div>
