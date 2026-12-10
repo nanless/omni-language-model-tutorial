@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -427,6 +427,7 @@ window.MathJax = {
 <div class="nav-part">Part III · Training, Full-Duplex Dialogue &amp; Production</div><ul class="nav-list">
 <li><a href="09_data-engineering-and-multimodal-pretraining.html" class="active">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
 <ul class="toc-sub">
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-9-1">9.1 Speech &amp; Omni LM Scaling Laws and the Data Bottleneck</a></li>
 <li><a href="#sec-9-1-1">9.1.1 Why Textless Speech LMs Scale 100–1,000× Slower</a></li>
 <li><a href="#sec-9-1-2">9.1.2 Text-LLM Warm-Starting, Interleaving &amp; Active Alignment</a></li>
@@ -554,6 +555,43 @@ window.MathJax = {
 <p>This chapter follows that exact progression—from one clip to million-hour pipelines to four-modality pretraining—and concludes in <strong>§9.6</strong> with three hand-worked examples and eight zero-GPU exercises.</p>
 </blockquote>
 <p>Feeding millions to hundreds of millions of hours of wild audio and video into a text LLM exposes four structural bottlenecks: the <strong>compute scaling tax</strong> of pure-audio autoregression, hidden <strong>non-commercial and copyleft taint</strong>, wild-audio <strong>noise, duplicates, and synthetic prosody collapse</strong>, and <strong>video gradient domination with text forgetting</strong>. We start with the first bottleneck: information density and scaling laws.</p>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speech &amp; Multimodal Scaling Laws and Token Allocation (<a href="#sec-9-1">§9.1</a>)</td>
+<td><a class="eq-ref" href="#eq-9-1">Eq. (9-1)</a>–<a class="eq-ref" href="#eq-9-2">Eq. (9-2)</a></td>
+<td>—</td>
+<td><a href="#e09-01"><code>E09-01</code></a></td>
+</tr>
+<tr>
+<td>4-Layer License Gate, Wild-Audio Funnel &amp; Varlen Packing (<a href="#sec-9-2">§9.2–§9.3</a>)</td>
+<td><a class="eq-ref" href="#eq-9-3">Eq. (9-3)</a>–<a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a></td>
+<td><a class="fig-ref" href="#fig-55">Fig. 55</a>, <a class="fig-ref" href="#fig-148">Fig. 148</a></td>
+<td><a href="#e09-02"><code>E09-02</code></a>, <a href="#e09-04"><code>E09-04</code></a>, <a href="#e09-08"><code>E09-08</code></a></td>
+</tr>
+<tr>
+<td>Acoustic MinHash+LSH Dedup, Decontamination &amp; AV Sync (<a href="#sec-9-4">§9.4</a>)</td>
+<td><a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a>–<a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a></td>
+<td>—</td>
+<td><a href="#e09-03"><code>E09-03</code></a>–<a href="#e09-06"><code>E09-06</code></a></td>
+</tr>
+<tr>
+<td>4-Modality Pretraining, Temperature Mixing &amp; Anti-Forgetting (<a href="#sec-9-5">§9.5</a>)</td>
+<td><a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a>–<a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a></td>
+<td><a class="fig-ref" href="#fig-122">Fig. 122</a>, <a class="fig-ref" href="#fig-54">Fig. 54</a></td>
+<td><a href="#e09-07"><code>E09-07</code></a>, <a href="#e09-08"><code>E09-08</code></a></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-9-1">9.1 Speech &amp; Omni LM Scaling Laws and the Data Bottleneck</h2>
 <p>In text language modeling, scaling parameters and tokens reliably unlocks emergent reasoning along smooth power laws. When researchers bypass text and train pure <strong>textless speech language models</strong> from scratch over discrete acoustic tokens, compute efficiency hits a dramatic cliff.</p>
@@ -567,9 +605,9 @@ L_{\mathrm{speech}}(N, D) = E + A N^{-\alpha} + B D^{-\beta}, \qquad
 \eta_{\mathrm{sem}} = \frac{H_{\mathrm{text}}}{f_r \cdot Q_{\mathrm{eff}} \cdot \log_2 V}
 \tag{9-1}
 $$</p>
-<p>For readers encountering scaling laws for the first time, the three terms on the left of Eq. <code>(10a-1)</code> carry direct physical intuition. First, $E$ is the irreducible entropy floor of the data itself; second, $A N^{-\alpha}$ captures the capacity bottleneck of finite parameter count $N$; third, $B D^{-\beta}$ captures the experience bottleneck of finite training tokens $D$.</p>
-<p>On the right of Eq. <code>(10a-1)</code>, $H_{\mathrm{text}}$ is the linguistic entropy rate (bit/s), $f_r$ is codec frame rate (Hz), $Q_{\mathrm{eff}}$ is the effective number of predicted codebook streams, and $V$ is per-codebook vocabulary size (carrying $\log_2 V$ bits per token). Substituting three standard codecs with $H_{\mathrm{text}} = 30\ \mathrm{bit/s}$ against <code>12.60M</code> text subwords for 1,000 hours of speech (matching <code>E09-01</code>) reveals the compute tax immediately:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Speech Representation (1,000 h Baseline) / Bitrate)"><table>
+<p>For readers encountering scaling laws for the first time, the three terms on the left of <a class="eq-ref" href="#eq-9-1">Eq. (9-1)</a> carry direct physical intuition. First, $E$ is the irreducible entropy floor of the data itself; second, $A N^{-\alpha}$ captures the capacity bottleneck of finite parameter count $N$; third, $B D^{-\beta}$ captures the experience bottleneck of finite training tokens $D$.</p>
+<p>On the right of <a class="eq-ref" href="#eq-9-1">Eq. (9-1)</a>, $H_{\mathrm{text}}$ is the linguistic entropy rate (bit/s), $f_r$ is codec frame rate (Hz), $Q_{\mathrm{eff}}$ is the effective number of predicted codebook streams, and $V$ is per-codebook vocabulary size (carrying $\log_2 V$ bits per token). Substituting three standard codecs with $H_{\mathrm{text}} = 30\ \mathrm{bit/s}$ against <code>12.60M</code> text subwords for 1,000 hours of speech (matching <code>E09-01</code>) reveals the compute tax immediately:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Speech Representation (1,000 h Baseline) / Bitrate)"><table>
 <thead>
 <tr>
 <th scope="col">Speech Representation (<code>1,000 h</code> Baseline)</th>
@@ -640,14 +678,14 @@ D_{\mathrm{KL}}\!\left(p_{\mathrm{LLM}}(\cdot \mid x_t)\,\Big\|\,p_\theta(\cdot 
 \tag{9-2}
 $$</p>
 <p>In the deterministic 6-vocab micro-batch verification of <code>E09-01</code> ($\lambda_{\mathrm{ce}} = 0.25$), the teacher carries <code>2.1541 bit</code> entropy, student forward KL is <code>0.17932</code>, supervised cross-entropy is <code>1.17729</code>, and combined loss equals <code>0.47364</code>. The analytic logit gradient $(\mathbf{q}_s - \mathbf{p}_t)/B + \lambda_{\mathrm{ce}}(\mathbf{q}_s - \mathbf{e}_y)/B$ matches central finite differences within <code>1.556e-12</code>.</p>
-<p>Instead of re-learning world knowledge from speech alone, the audio projector simply maps acoustic embeddings onto the text backbone's pre-built probability manifold. Equations <code>(10a-1)</code> and <code>(10a-2)</code> establish the twin engine of modern speech pretraining: <strong>compress front-end audio to <code>6.25–12.5 Hz</code> while anchoring semantics to a pretrained text backbone via interleaving and distillation</strong>.</p>
+<p>Instead of re-learning world knowledge from speech alone, the audio projector simply maps acoustic embeddings onto the text backbone's pre-built probability manifold. Equations <a class="eq-ref" href="#eq-9-1">(9-1)</a> and <a class="eq-ref" href="#eq-9-2">(9-2)</a> establish the twin engine of modern speech pretraining: <strong>compress front-end audio to <code>6.25–12.5 Hz</code> while anchoring semantics to a pretrained text backbone via interleaving and distillation</strong>.</p>
 <hr />
 <h2 id="sec-9-2">9.2 Flagship Open Corpora Landscape &amp; Four-Layer Data Licensing</h2>
 <p>As backbone architectures converge, two data factors dominate real-world deployment: corpus breadth/cleanliness and commercial legal clarity. This section synthesizes flagship corpora by engineering role; the exhaustive 88-corpus single-entity catalog resides in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a>.</p>
 <h3 id="sec-9-2-1">9.2.1 Speech Pretraining, Translation &amp; Full-Duplex Dialogue Corpora</h3>
 <p>Open speech corpora span weakly supervised million-hour web harvests through dual-channel natural conversations. To simplify task selection and commercial compliance screening, we split thirteen verified flagship corpora into <strong>General Multilingual Pretraining, Podcasts &amp; Read Speech (7 corpora)</strong> and <strong>Full-Duplex Dialogue, Long-Form Style Interaction &amp; Speech Translation (6 corpora)</strong>:</p>
 <p><strong>Table 1: General Multilingual Pretraining, Podcast &amp; Read-Speech Flagship Corpora (7)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Corpus &amp; Verified Source / Scale, Languages &amp; Sample Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Corpus &amp; Verified Source / Scale, Languages &amp; Sample Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Corpus &amp; Verified Source</th>
@@ -702,7 +740,7 @@ $$</p>
 </tbody>
 </table></div>
 <p><strong>Table 2: Full-Duplex Dialogue, Long-Form Style Control &amp; Speech Translation Corpora (6)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Corpus &amp; Verified Source / Scale, Languages &amp; Sample Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Corpus &amp; Verified Source / Scale, Languages &amp; Sample Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Corpus &amp; Verified Source</th>
@@ -754,7 +792,7 @@ $$</p>
 <p>Second, <strong><code>The People's Speech</code> is not CC0 public domain</strong>. It mixes <code>CC-BY-4.0</code> and <code>CC-BY-SA-4.0</code> ShareAlike partitions; proprietary training manifests must strip ShareAlike shards to avoid reciprocal open-weight obligations.</p>
 <h3 id="sec-9-2-2">9.2.2 General Audio, Paralinguistics, Clinical &amp; Bioacoustic Corpora</h3>
 <p>True omni models must go beyond read speech and conversation to understand environmental acoustics, non-verbal vocalizations, atypical clinical speech, and bioacoustic soundscapes. These four domains carry distinct annotation structures and legal pitfalls:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Domain &amp; Corpus / Verified Source &amp; Scale)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Domain &amp; Corpus / Verified Source &amp; Scale)"><table>
 <thead>
 <tr>
 <th scope="col">Domain &amp; Corpus</th>
@@ -816,7 +854,7 @@ $$</p>
 </table></div>
 <p>Notice the strict separation between <strong><code>NonSpeech7k</code></strong> and <strong><code>SynParaSpeech</code></strong>. <code>NonSpeech7k</code> is a 2023 <em>IET Signal Processing</em> corpus of real human non-speech vocalizations (DOI <code>10.1049/sil2.12233</code>), whereas <code>SynParaSpeech</code> (<code>arXiv:2509.14946</code>) is a millisecond-aligned synthetic paralinguistic dialogue corpus. Tracking them separately prevents citation and licensing confusion.</p>
 <p>For engineers assembling general-audio pipelines for the first time, the table below lists standard pre-ingestion checks across all four specialized domains:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Specialized Corpus Category / High-Frequency Engineering Trap)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Specialized Corpus Category / High-Frequency Engineering Trap)"><table>
 <thead>
 <tr>
 <th scope="col">Specialized Corpus Category</th>
@@ -867,11 +905,11 @@ $$</p>
   &quot;l4_consent_proof&quot;: &quot;Public CC-BY attribution ledger + spk_hash_optout_index&quot;
 }
 </code></pre>
-<p>To make four-layer governance concrete, examine a <strong>realistic commercial taint audit</strong> (matching <code>E09-04</code> identically). A startup uses <code>MIT</code> curation code and an <code>Apache-2.0</code> trainer to pool six popular community corpora totaling <code>128,522.3 h</code>. Although Layers 1 and 2 look spotless, a strict four-layer scan yields a stark verdict:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Corpus Source (E09-04 Audit) / Raw Hours)"><table>
+<p>To make four-layer governance concrete, examine a <strong>realistic commercial taint audit</strong>. A startup uses <code>MIT</code> curation code and an <code>Apache-2.0</code> trainer to pool six community corpus subsets totaling <code>127,922.3 h</code>. Although Layers 1 and 2 look spotless, a strict four-layer scan yields a stark verdict:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Corpus Source / Raw Hours)"><table>
 <thead>
 <tr>
-<th scope="col">Corpus Source (<code>E09-04</code> Audit)</th>
+<th scope="col">Corpus Source</th>
 <th scope="col" style="text-align: right;">Raw Hours</th>
 <th scope="col">L3 Raw Audio License</th>
 <th scope="col">L4 Consent</th>
@@ -882,13 +920,13 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>LibriSpeech</strong></td>
-<td style="text-align: right;"><code>960.0</code></td>
+<td><strong>LibriSpeech (<code>train-clean-360</code>)</strong></td>
+<td style="text-align: right;"><code>360.0</code></td>
 <td><code>CC-BY-4.0</code></td>
 <td>Pass</td>
 <td><strong><code>PASS</code></strong></td>
-<td style="text-align: right;"><strong><code>960.00</code></strong></td>
-<td>Keep <code>train-960</code>; exclude <code>test-clean/other</code></td>
+<td style="text-align: right;"><strong><code>360.00</code></strong></td>
+<td>Keep <code>train-clean-360</code>; exclude <code>test-clean/other</code></td>
 </tr>
 <tr>
 <td><strong>Emilia (Original)</strong></td>
@@ -937,7 +975,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Audit verdict</strong>: Licensing taint obeys a <strong>conjunctive (logical AND) weakest-link law</strong>—a single unfiltered non-commercial shard invalidates commercial rights for the whole checkpoint. Out of <code>128,522.3 h</code> raw audio, strict four-layer filtering leaves only <strong><code>1,044.474 h</code></strong> (<code>0.81%</code>) commercially clean and blocks <strong><code>127,477.826 h</code></strong> for replacement.</p>
+<p><strong>Audit verdict</strong>: Licensing taint obeys a <strong>conjunctive (logical AND) weakest-link law</strong>—a single unfiltered non-commercial shard invalidates commercial rights for the whole checkpoint. Out of <code>127,922.3 h</code> raw audio, strict four-layer filtering leaves only <strong><code>444.474 h</code></strong> (<code>0.35%</code>) commercially clean and blocks <strong><code>127,477.826 h</code></strong> for replacement.</p>
 <blockquote>
 <p><strong>Beginner Starter Card: 1,000-Hour 100% Commercially Clean Stack vs. Academic Reference Stack</strong></p>
 <p>Building your first commercial speech or dialogue prototype on a single GPU or small cluster does not require auditing 88 corpora. Combine three clean blocks: (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous speech</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>Granary</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Note that <code>DuplexChat</code> distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like <code>AudioSet</code>); reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for non-commercial academic experiments.</p>
@@ -956,7 +994,7 @@ $$</p>
 <li><strong>Multi-ASR Verification &amp; Hallucination Rejection (<code>S6</code>)</strong>: Run batched multilingual transcription and word alignment with <strong>WhisperX</strong> (Bain et al., <code>arXiv:2303.00747</code>); high-value commercial pipelines cross-check Whisper against a second CTC/TDT engine to reject silence repetition loops and abnormal character-rate outliers.</li>
 </ol>
 <p>To watch all six gates act on individual recordings—and see how <code>S2</code> source separation rescues speech—trace a concrete micro-batch of <strong>10 wild clips totaling <code>180.0 s</code> (<code>0.0500 h</code>)</strong>, matching <code>E09-02</code> clip for clip:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Clip &amp; Acoustic Archetype (Duration) / Clipping / BGM)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Clip &amp; Acoustic Archetype (Duration) / Clipping / BGM)"><table>
 <thead>
 <tr>
 <th scope="col">Clip &amp; Acoustic Archetype (Duration)</th>
@@ -1052,7 +1090,7 @@ $$</p>
 </table></div>
 <p>Focus on <code>C02</code> and <code>C09</code>. Background music drags raw <code>C02</code> down to <code>SNR 6.5 dB</code> and <code>DNSMOS 2.45</code>, which would fail <code>S5</code> immediately; <code>S2</code> vocal separation lifts it to <code>18.0 dB</code> and <code>3.45</code>, rescuing the clip. After all six stages, exactly <code>C02</code>, <code>C09</code>, and <code>C10</code> survive (<code>65.0 s / 180.0 s = 36.11%</code>), raising precision from <code>30.0%</code> to <code>100.0%</code>.</p>
 <p>To visualize the physical disk artifacts produced by a single <code>45-minute</code> raw podcast passing through <code>S1–S6</code>, consult the table below:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Pipeline Stage / Input Artifact)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Pipeline Stage / Input Artifact)"><table>
 <thead>
 <tr>
 <th scope="col">Pipeline Stage</th>
@@ -1106,11 +1144,11 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 \mathrm{Contam}_6 = 1 - \frac{1}{|\mathcal{S}_6|}\sum_{i \in \mathcal{S}_6} c_i
 \tag{9-3}
 $$</p>
-<p>Equation <code>(10a-3)</code> highlights multiplicative attrition: retaining <code>85%</code> per stage yields $0.85^6 \approx 37.7\%$ overall. In the 10-clip example above, the conditional pass ratios are $r_1 = 165/180 = 0.9167$, $r_2 = 149/165 = 0.9030$, $r_3 = 127/149 = 0.8523$, $r_4 = 125/127 = 0.9843$, $r_5 = 85/125 = 0.6800$, and $r_6 = 65/85 = 0.7647$, whose product equals <code>0.361111</code> (<code>65.0 / 180.0</code>) exactly.</p>
+<p><a class="eq-ref" href="#eq-9-3">Equation (9-3)</a> highlights multiplicative attrition: retaining <code>85%</code> per stage yields $0.85^6 \approx 37.7\%$ overall. In the 10-clip example above, the conditional pass ratios are $r_1 = 165/180 = 0.9167$, $r_2 = 149/165 = 0.9030$, $r_3 = 127/149 = 0.8523$, $r_4 = 125/127 = 0.9843$, $r_5 = 85/125 = 0.6800$, and $r_6 = 65/85 = 0.7647$, whose product equals <code>0.361111</code> (<code>65.0 / 180.0</code>) exactly.</p>
 <p>Production pipelines therefore run cheap acoustic gates (<code>S5</code> DNSMOS) ahead of GPU-heavy multi-ASR verification (<code>S6</code> ASR/WER), matching Figures <a class="fig-ref" href="#fig-55">55</a> and <a class="fig-ref" href="#fig-122">122</a>. Because $\prod_{k=1}^{6} r_k$ is commutative, Chapter 10's <code>E10-05</code> threshold sweep evaluates the identical joint retention in ASR→DNSMOS order to isolate the Pareto curve.</p>
 <h4 id="h4-comparison-audio-group-1-wild-clippe">🎧 Comparison Audio Group 1: Wild Clipped BGM Track vs. Emilia <code>S1–S6</code> Cleaned Speech</h4>
 <p>The two deterministic <code>16 kHz</code> mono clips below are generated by <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a> (full metadata and acoustic diagnostics in <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>). Both share the exact export gain <strong><code>1.465517</code></strong> without per-file peak normalization to preserve real SNR and loudness contrast (<strong>Listening safety note: lower headphone or speaker volume to a moderate level before playing to avoid discomfort from hard clipping spikes in the raw wild track</strong>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audio Clip (16 kHz Mono, Shared Gain 1.465517) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Audio Clip (16 kHz Mono, Shared Gain 1.465517) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (<code>16 kHz</code> Mono, Shared Gain <code>1.465517</code>)</th>
@@ -1146,12 +1184,12 @@ P(\hat{q}_i \ge \tau \mid q_i) &= \Phi\!\left(\frac{q_i - \tau}{\sigma_q}\right)
 \end{aligned}
 \tag{9-4}
 $$</p>
-<p>Plug <code>C09</code> ($q_i = 3.20, \sigma_q = 0.18$) directly into the top line of Eq. <code>(10a-4)</code>:</p>
+<p>Plug <code>C09</code> ($q_i = 3.20, \sigma_q = 0.18$) directly into the top line of <a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a>:</p>
 <ul>
 <li>At the industrial knee $\tau = 3.0$, standardized margin $z = (3.20 - 3.0) / 0.18 = +1.111$ gives pass probability $\Phi(+1.111) = 86.67\%$ (only <strong><code>13.33%</code></strong> false rejection).</li>
 <li>Raising the gate to $\tau = 3.5$ flips the margin negative to $z = (3.20 - 3.5) / 0.18 = -1.667$, crashing pass probability to $\Phi(-1.667) = 4.78\%$—falsely discarding <strong><code>95.22%</code></strong> of valid expressive speech. Consistently, in <code>E09-02</code>'s 10-clip sweep, moving $\tau$ from <code>3.0</code> to <code>3.5</code> drops recall from <code>100.0%</code> to <code>33.3%</code>.</li>
 </ul>
-<p>Equation <code>(10a-4)</code> explains why blindly chasing thresholds above <code>3.8</code> backfires. As $\tau$ moves into the upper tail, precision nears <code>100%</code>, yet numerator retention collapses along a Gaussian tail—erasing dramatic pauses, breathiness, laughter, and deep voices first.</p>
+<p><a class="eq-ref" href="#eq-9-4">Equation (9-4)</a> explains why blindly chasing thresholds above <code>3.8</code> backfires. As $\tau$ moves into the upper tail, precision nears <code>100%</code>, yet numerator retention collapses along a Gaussian tail—erasing dramatic pauses, breathiness, laughter, and deep voices first.</p>
 <p>The figure below aggregates <code>4,000</code> heterogeneous wild clips (<code>15.22 h</code> raw, proxy jitter $\sigma_q = 0.18$) across all six stages alongside the DNSMOS Pareto sweep, matching Chapter 10 <code>E10-04</code> and <code>E10-05</code> identically:</p>
 <figure id="fig-55" class="book-figure"><a class="figure-original" href="../figures_en/fig55_ch11_emilia_data_funnel.png" title="Open full-size figure"><img alt="Figure 55 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves" src="../figures_en/fig55_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 55 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves</figcaption></figure>
 <blockquote>
@@ -1218,8 +1256,8 @@ P_{\mathrm{hit}}(s; b, r) = 1 - \left(1 - s^r\right)^b, \qquad
 s^* \approx \left(\frac{1}{b}\right)^{1/r}
 \tag{9-5}
 $$</p>
-<p>Equation <code>(10a-5)</code> lets engineers sculpt deduplication selectivity precisely. In <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a> and <code>E09-03</code>, production Setup A uses <code>128</code> hashes split into $b = 16$ bands of $r = 8$ rows, placing the S-curve knee at $s^* \approx 16^{-1/8} = 2^{-1/2} \approx 0.7071$.</p>
-<p>Evaluating Eq. <code>(10a-5)</code> confirms sharp filtering: near-duplicates at $s = 0.85$ collide at <strong><code>99.38%</code></strong>, our transcoded pair ($s = 0.75$) hits <strong><code>81.51%</code></strong> theoretically (<code>128</code>-hash empirical estimate <code>0.7578</code>, colliding on <code>1/16</code> bands), while unrelated speech ($s = 0.30$) collides at just <strong><code>0.105%</code></strong>. By contrast, aggressive Setup B ($b = 32, r = 4$) drops $s^*$ to <code>0.4204</code>, spiking false drops at $s = 0.30$ to <strong><code>22.91%</code></strong>.</p>
+<p><a class="eq-ref" href="#eq-9-5">Equation (9-5)</a> lets engineers sculpt deduplication selectivity precisely. In <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2 §3.1</a> and <code>E09-03</code>, production Setup A uses <code>128</code> hashes split into $b = 16$ bands of $r = 8$ rows, placing the S-curve knee at $s^* \approx 16^{-1/8} = 2^{-1/2} \approx 0.7071$.</p>
+<p>Evaluating <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> confirms sharp filtering: near-duplicates at $s = 0.85$ collide at <strong><code>99.38%</code></strong>, our transcoded pair ($s = 0.75$) hits <strong><code>81.51%</code></strong> theoretically (<code>128</code>-hash empirical estimate <code>0.7578</code>, colliding on <code>1/16</code> bands), while unrelated speech ($s = 0.30$) collides at just <strong><code>0.105%</code></strong>. By contrast, aggressive Setup B ($b = 32, r = 4$) drops $s^*$ to <code>0.4204</code>, spiking false drops at $s = 0.30$ to <strong><code>22.91%</code></strong>.</p>
 <p>Benchmark contamination defense requires two coupled barriers:</p>
 <ol>
 <li><strong>Clip-Level Evaluation Fingerprint Blocking</strong>: Pre-index <code>LibriSpeech</code>, <code>VoxPopuli</code>, <code>GigaSpeech test</code>, <code>Seed-TTS-Eval</code>, <code>MMAU</code>, <code>VoiceBench</code>, and <code>AudioSet</code> test splits into a read-only <code>eval_bands</code> LSH index and drop any colliding crawled clip.</li>
@@ -1236,9 +1274,9 @@ S(\Delta\tau) &= \frac{1}{T}\sum_{t=1}^{T} \frac{\langle \mathbf{v}_t, \mathbf{a
 \end{aligned}
 \tag{9-6}
 $$</p>
-<p>The intuition behind Eq. <code>(10a-6)</code> is direct. When an on-screen person speaks, acoustic features $\mathbf{a}_{t+\Delta\tau}$ align sharply with lip features $\mathbf{v}_t$ at the true lag and drop near zero elsewhere, producing a tall $\mathrm{SyncMargin}$. When audio is an unrelated off-screen voiceover, the entire lag curve stays flat noise and $\mathrm{SyncMargin}$ approaches zero.</p>
+<p>The intuition behind <a class="eq-ref" href="#eq-9-6">Eq. (9-6)</a> is direct. When an on-screen person speaks, acoustic features $\mathbf{a}_{t+\Delta\tau}$ align sharply with lip features $\mathbf{v}_t$ at the true lag and drop near zero elsewhere, producing a tall $\mathrm{SyncMargin}$. When audio is an unrelated off-screen voiceover, the entire lag curve stays flat noise and $\mathrm{SyncMargin}$ approaches zero.</p>
 <p>Why is the <strong>ITU-R BT.1359</strong> broadcast sync window $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}} \in [-45, +125]\ \mathrm{ms}$ <strong>asymmetric</strong> (Chapters 4 §4.3.2 &amp; 8 §8.3.1)? Light reaches our eyes virtually instantaneously while sound travels at <code>340 m/s</code>, so human perception tolerates audio arriving up to <code>+125 ms</code> late yet flags audio arriving more than <code>45 ms</code> early. The table below traces <code>E09-05</code>'s five speaker lags plus one off-screen voiceover (<code>margin &gt;= 0.20</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Video Archetype (E09-05, 25 fps) / True Lag)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Video Archetype (E09-05, 25 fps) / True Lag)"><table>
 <thead>
 <tr>
 <th scope="col">Video Archetype (<code>E09-05</code>, <code>25 fps</code>)</th>
@@ -1325,7 +1363,7 @@ $$</p>
 \mathbb{E}\!\left[\sigma_g^2\right] = \sigma_\infty^2 + \left(\sigma_0^2 - \sigma_\infty^2\right)\!\left[(1 - \rho_{\mathrm{real}})\,\alpha\right]^{g}
 $$</p>
 <p>The table below tracks <code>E09-06</code> across ten generations with $\sigma_0^2 = 1.0$, $\gamma_{\mathrm{dec}} = 0.85$, and $n_{\mathrm{eff}} = 100$ ($\alpha = 0.85 \times 0.99 = 0.8415$):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Generation / (Closed Synthetic Loop))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Generation / (Closed Synthetic Loop))"><table>
 <thead>
 <tr>
 <th scope="col">Generation $g$</th>
@@ -1379,14 +1417,14 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>Equation <code>(10a-7)</code> and the trajectory above establish two sharp engineering laws:</p>
+<p><a class="eq-ref" href="#eq-9-7">Equation (9-7)</a> and the trajectory above establish two sharp engineering laws:</p>
 <ul>
 <li><strong>Closed-loop synthetic collapse ($\rho_{\mathrm{real}} = 0$)</strong>: $\mathbb{E}[\sigma_g^2] = \alpha^g \sigma_0^2 \to 0$. Even a mild <code>~16%</code> contraction per round ($\alpha = 0.8415$) leaves only <code>17.8%</code> variance by Gen 10, flattening speech into uniform robotic delivery.</li>
 <li><strong>Real-human anchor floor ($\rho_{\mathrm{real}} > 0$)</strong>: Mixing a mandatory share of spontaneous human speech (<strong>$\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$</strong>) alongside speaker-diversity and temperature floors stabilizes variance near its positive fixed point by Gen 10 (<code>0.6810</code> vs. <code>0.6777</code>, gap <code>0.0032</code>), preserving expressive prosodic tails.</li>
 </ul>
 <h4 id="h4-comparison-audio-group-2-gen-0-natur">🎧 Comparison Audio Group 2: Gen 0 Natural Human Prosody vs. Gen 8 Monotone Collapse</h4>
 <p>These two <code>16 kHz</code> mono clips share explicit export gain <strong><code>0.959805</code></strong> (metadata in <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>), demonstrating how eight generations of closed-loop synthetic training erase pitch expressivity and high-frequency consonant crispness (set playback volume to a moderate level first):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Audio Clip (16 kHz Mono, Shared Gain 0.959805) / Duration)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audio Clip (16 kHz Mono, Shared Gain 0.959805) / Duration)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Clip (<code>16 kHz</code> Mono, Shared Gain <code>0.959805</code>)</th>
@@ -1421,7 +1459,7 @@ $$</p>
 <ol>
 <li><strong>Read top strip <code>(a)</code> upstream ingestion</strong>: Wild audio passes strictly through <code>S1 Format/Loudness → S2 Separation → S3 Diarization → S4 VAD → S5 DNSMOS/SNR → S6 Multi-ASR</code>, yielding <code>~35–40%</code> multiplicative survival before feeding millions to hundreds of millions of clean hours into training (unpadded packing and <code>cu_seqlens</code> masks are detailed separately in <strong><a class="fig-ref" href="#fig-148">Figure 148</a></strong>).</li>
 <li><strong>Follow middle strip <code>(b)</code> freeze/train handoffs left to right</strong>: <strong>Stage 1 (Alignment)</strong> freezes the LLM and trains adapters; <strong>Stage 2 (Interleaved CPT)</strong> unfreezes with <code>50%</code> text replay; <strong>Stage 3 (Talker Pretraining)</strong> freezes Thinker to train Talker (Stages 1–3 live in this chapter), followed by <a href="10_sft-preference-and-audio-rl.html">Chapter 10</a>'s <strong>Stage 4 (Multimodal SFT)</strong> and <strong>Stage 5 (Preference &amp; RL)</strong>.</li>
-<li><strong>Scan bottom strip <code>(c)</code> five anti-forgetting defenses</strong>: <code>MoLoRA frozen text</code>, <code>50% text replay</code>, <code>Thinker–Talker gradient isolation</code>, <code>self-generated distillation (DeSTA)</code>, and <code>SALMONN activation tuning</code>—unified algebraically in §9.5.3 Eq. <code>(10a-10)</code> and benchmarked head-to-head in Chapter 10 <code>E10-03</code>.</li>
+<li><strong>Scan bottom strip <code>(c)</code> five anti-forgetting defenses</strong>: <code>MoLoRA frozen text</code>, <code>50% text replay</code>, <code>Thinker–Talker gradient isolation</code>, <code>self-generated distillation (DeSTA)</code>, and <code>SALMONN activation tuning</code>—unified algebraically in §9.5.3 <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> and benchmarked head-to-head in Chapter 10 <code>E10-03</code>.</li>
 </ol>
 </blockquote>
 <p>Breaking down each stage's freeze/unfreeze boundary clarifies how the curriculum stabilizes cross-modal gradients:</p>
@@ -1432,7 +1470,7 @@ $$</p>
 <li><strong>Stages 4–5 (Multimodal/Duplex SFT &amp; RL Alignment)</strong>: Covered in Chapter 10—establishing spoken chat conventions and turn boundaries before aligning reasoning and prosody via offline preference optimization, verifiable RL, and Rubric generative-RM Audio RLHF.</li>
 </ol>
 <p>Beginners often ask which modules stay frozen and what learning rates apply in each stage. The quick-reference matrix below summarizes standard industrial settings:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Training Stage / Audio / Vision Encoder)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Training Stage / Audio / Vision Encoder)"><table>
 <thead>
 <tr>
 <th scope="col">Training Stage</th>
@@ -1487,7 +1525,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>The table below compares verified pretraining recipes across eleven flagship open and closed omni models (architectural dissections live in Chapter 4; <code>3:1 Gated DeltaNet</code> pairs three linear gated-recurrence layers per full-attention layer for long windows, and NIAH denotes needle-in-a-haystack retrieval across multi-hour audio):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Flagship System &amp; Verified Source / Pretraining Scale &amp; Stages 1–3 Curriculum)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Flagship System &amp; Verified Source / Pretraining Scale &amp; Stages 1–3 Curriculum)"><table>
 <thead>
 <tr>
 <th scope="col">Flagship System &amp; Verified Source</th>
@@ -1564,14 +1602,14 @@ Z_{\mathrm{omni}} = \sum_{m \in \mathcal{M}_{\mathrm{act}}} \omega_m\, N_m^{1 - 
 \end{aligned}
 \tag{9-8}
 $$</p>
-<p>Plugging the 10-second clip above (<code>txt = 35, img = 0, aud = 125, vid = 5,120</code>, $\omega_m = 1$, matching <code>E09-07</code>) into Eq. <code>(10a-8)</code> makes $\gamma$'s effect transparent:</p>
+<p>Plugging the 10-second clip above (<code>txt = 35, img = 0, aud = 125, vid = 5,120</code>, $\omega_m = 1$, matching <code>E09-07</code>) into <a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a> makes $\gamma$'s effect transparent:</p>
 <ul>
 <li><strong>$\gamma = 0$ (naive global token average)</strong>: Each modality's gradient share scales as $N_m$; video takes <code>5120 / 5280 = 96.97%</code>, leaving text plus audio with a tiny <strong><code>3.03%</code></strong>.</li>
 <li><strong>$\gamma = 0.5$ (square-root balance, industrial workhorse)</strong>: Shares scale as $\sqrt{N_m}$, namely $\sqrt{35}=5.92$, $\sqrt{125}=11.18$, and $\sqrt{5120}=71.55$ (sum <code>88.65</code>). Text plus audio jump <strong><code>6.4×</code></strong> to <strong><code>19.29%</code></strong> while video drops to <code>80.71%</code>.</li>
 <li><strong>$\gamma = 1.0$ (strict per-modality equality)</strong>: Every active modality receives exactly <strong><code>33.33%</code></strong>, guaranteeing controlled gradient share regardless of token-rate disparity. Production stacks typically combine $\gamma \in [0.5, 1.0]$ with spatial pooling down to <code>64–128</code> visual tokens/frame.</li>
 </ul>
 <p>For streaming speech-text interleaving, <strong>Qwen3.5-Omni</strong> (<code>arXiv:2604.15804</code>) introduced <strong>Adaptive Rate Interleaving Alignment (ARIA)</strong>. Fixed ratios (such as rigid 1-text-to-4-audio schedules) cause skipped words during fast speech and decoding stalls during slow pauses.</p>
-<p>Given codec frame rate $f_r$ (Hz, as in Eq. <code>(10a-1)</code>), local chunk subword count $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$, and instantaneous speaking rate $r_{\mathrm{spk}}(k)$ (tokens/s), ARIA clamps the ratio into $[\rho_{\min}, \rho_{\max}]$ before allocating acoustic length $n_{\mathrm{aud}}(k)$:</p>
+<p>Given codec frame rate $f_r$ (Hz, as in <a class="eq-ref" href="#eq-9-1">Eq. (9-1)</a>), local chunk subword count $n_{\mathrm{txt}}(k) \triangleq \Delta w_k \ge 1$, and instantaneous speaking rate $r_{\mathrm{spk}}(k)$ (tokens/s), ARIA clamps the ratio into $[\rho_{\min}, \rho_{\max}]$ before allocating acoustic length $n_{\mathrm{aud}}(k)$:</p>
 <p id="eq-9-9" class="equation-anchor">$$
 \begin{aligned}
 \rho_{\mathrm{interleave}}(k) &= \operatorname{clip}\!\left(\frac{f_r}{r_{\mathrm{spk}}(k)},\, \rho_{\min},\, \rho_{\max}\right), \\
@@ -1579,8 +1617,8 @@ n_{\mathrm{aud}}(k) &= \left\lceil \rho_{\mathrm{interleave}}(k)\, n_{\mathrm{tx
 \end{aligned}
 \tag{9-9}
 $$</p>
-<p>Trace Eq. <code>(10a-9)</code> across four chunks of varying speaking rate matching <code>E09-08</code>, with $f_r = 12.5\ \mathrm{Hz}$, $n_{\mathrm{txt}} = 4$ subwords per chunk, and safety clamp $[\rho_{\min}, \rho_{\max}] = [2.0, 6.0]$:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Rate Chunk / Speaking Rate)"><table>
+<p>Trace <a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a> across four chunks of varying speaking rate matching <code>E09-08</code>, with $f_r = 12.5\ \mathrm{Hz}$, $n_{\mathrm{txt}} = 4$ subwords per chunk, and safety clamp $[\rho_{\min}, \rho_{\max}] = [2.0, 6.0]$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Rate Chunk / Speaking Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Rate Chunk $k$</th>
@@ -1637,7 +1675,7 @@ $$</p>
 \tag{9-10}
 $$</p>
 <p>Here $\pi_\theta$ and $\pi_0$ denote the updated and frozen text policies, $\mathbf{X}_t$ is a pure-text anchor batch, and $\beta_{\mathrm{anchor}} \ge 0$ weights KL anchoring. In <code>E09-07</code>'s sweep, full-parameter tuning ($\mu_{\mathrm{iso}} = 0$) diverges at zero replay, holds bound <strong><code>1.4445</code></strong> at <code>10%</code> replay, and drops nearly ninefold to <strong><code>0.1625</code></strong> at <code>50%</code> replay—whereas frozen-backbone MoLoRA ($\mu_{\mathrm{iso}} \to \infty$) drives the first term to exact <strong><code>0.0</code></strong>.</p>
-<p>Equation <code>(10a-10)</code> unifies all five anti-forgetting defenses algebraically: strict parameter isolation ($\mu_{\mathrm{iso}} \to \infty$, MoLoRA) pins text drift to zero, whereas full-parameter unfreezing ($\mu_{\mathrm{iso}} = 0$) requires strong text replay $\rho_{\mathrm{txt}}$ or self-generated context distillation (<strong>DiVA</strong> <code>arXiv:2410.02678</code>, <strong>DeSTA2.5-Audio</strong> <code>arXiv:2507.02768</code>) to suppress the KL term.</p>
+<p><a class="eq-ref" href="#eq-9-10">Equation (9-10)</a> unifies all five anti-forgetting defenses algebraically: strict parameter isolation ($\mu_{\mathrm{iso}} \to \infty$, MoLoRA) pins text drift to zero, whereas full-parameter unfreezing ($\mu_{\mathrm{iso}} = 0$) requires strong text replay $\rho_{\mathrm{txt}}$ or self-generated context distillation (<strong>DiVA</strong> <code>arXiv:2410.02678</code>, <strong>DeSTA2.5-Audio</strong> <code>arXiv:2507.02768</code>) to suppress the KL term.</p>
 <p><strong><a class="fig-ref" href="#fig-54">Figure 54</a></strong> plots five-domain temperature mixing on the left (matching <code>E09-07</code>; four-domain toy in Chapter 10 <code>E10-01</code>) alongside the text-replay forgetting ODE on the right (matching <code>E09-07</code> and Chapter 10 <code>E10-02</code>), locating both scheduling knees:</p>
 <figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_multistage_curriculum_mix.png" title="Open full-size figure"><img alt="Figure 54 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves" src="../figures_en/fig54_ch11_multistage_curriculum_mix.png" /></a><figcaption>Figure 54 Temperature-scaled multi-domain mixing shares, rare-dialect oversampling boosts, and text-replay voice-tax Pareto knee curves</figcaption></figure>
 <blockquote>
@@ -1652,25 +1690,25 @@ $$</p>
 <h2 id="sec-9-6">9.6 Worked Numerical Examples, Failure-Boundary Ledger &amp; Hands-On Exercises</h2>
 <h3 id="sec-9-6-1">9.6.1 Three Zero-GPU Hand-Worked Numerical Examples</h3>
 <p>The three walkthroughs below verify acoustic deduplication, million-hour curation attrition, and four-modality/synthetic collapse budgets with a pocket calculator; every number is cross-checked automatically in <code>E09-02</code>, <code>E09-03</code>, <code>E09-06</code>, and <code>E09-07</code>:</p>
-<p><strong>Worked Example 1 (Acoustic MinHash LSH Tuning, Eq. <code>(10a-5)</code>)</strong>: A team runs $K = 128$-hash MinHash over 4-gram semantic tokens for deduplication and <code>MMAU</code>/<code>VoiceBench</code> contamination blocking, comparing Setup A ($b = 16, r = 8$) vs. Setup B ($b = 32, r = 4$) at near-duplicate similarity $s = 0.80$ and unrelated speech $s = 0.30$.</p>
+<p><strong>Worked Example 1 (Acoustic MinHash LSH Tuning, <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a>)</strong>: A team runs $K = 128$-hash MinHash over 4-gram semantic tokens for deduplication and <code>MMAU</code>/<code>VoiceBench</code> contamination blocking, comparing Setup A ($b = 16, r = 8$) vs. Setup B ($b = 32, r = 4$) at near-duplicate similarity $s = 0.80$ and unrelated speech $s = 0.30$.</p>
 <ul>
-<li><strong>Step-by-step calculation</strong>: Substitute into Eq. <code>(10a-5)</code> $P_{\mathrm{hit}}(s; b, r) = 1 - (1 - s^r)^b$—first compute single-band hit $s^r$, then all-$b$-band miss $(1 - s^r)^b$, then subtract from $1$.</li>
+<li><strong>Step-by-step calculation</strong>: Substitute into <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> $P_{\mathrm{hit}}(s; b, r) = 1 - (1 - s^r)^b$—first compute single-band hit $s^r$, then all-$b$-band miss $(1 - s^r)^b$, then subtract from $1$.</li>
 <li><strong>Setup A ($s^* \approx 16^{-1/8} = 0.7071$)</strong>: At $s = 0.80$, $0.80^8 = 0.16777$, $(1 - 0.16777)^{16} = 0.05295$, so $P_{\mathrm{hit}} = \mathbf{94.70\%}$. At $s = 0.30$, $0.30^8 = 6.561 \times 10^{-5}$, giving $P_{\mathrm{hit}} \approx 16 \times 6.561 \times 10^{-5} = \mathbf{0.105\%}$.</li>
 <li><strong>Setup B ($s^* \approx 32^{-1/4} = 0.4204$)</strong>: At $s = 0.80$, $0.80^4 = 0.4096$, giving $P_{\mathrm{hit}} = 1 - (0.5904)^{32} > 99.99\%$; yet at $s = 0.30$, $0.30^4 = 0.0081$ produces $P_{\mathrm{hit}} = 1 - (0.9919)^{32} = \mathbf{22.91\%}$ false drops. Use Setup A for corpus deduplication and pair with exact verification on small eval-leak tables.</li>
 </ul>
-<p><strong>Worked Example 2 (Million-Hour Funnel Attrition &amp; DNSMOS Proxy Noise, Eqs. <code>(10a-3)</code>–<code>(10a-4)</code>)</strong>: A commercial crawl harvests $H_0 = 500{,}000\ \mathrm{h}$ with conditional stage pass rates $r_1 = 0.95,\ r_2 = 0.97,\ r_3 = 0.76,\ r_4 = 0.75,\ r_5 = 0.78,\ r_6 = 0.88$. Compute clean output hours and the false-rejection rate of an expressive clip ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</p>
+<p><strong>Worked Example 2 (Million-Hour Funnel Attrition &amp; DNSMOS Proxy Noise, Eqs. <a class="eq-ref" href="#eq-9-3">(9-3)</a>–<a class="eq-ref" href="#eq-9-4">(9-4)</a>)</strong>: A commercial crawl harvests $H_0 = 500{,}000\ \mathrm{h}$ with conditional stage pass rates $r_1 = 0.95,\ r_2 = 0.97,\ r_3 = 0.76,\ r_4 = 0.75,\ r_5 = 0.78,\ r_6 = 0.88$. Compute clean output hours and the false-rejection rate of an expressive clip ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</p>
 <ul>
-<li><strong>Step-by-step calculation</strong>: Multiply all six survival ratios in Eq. <code>(10a-3)</code>: $0.95 \times 0.97 = 0.9215$, $\times 0.76 = 0.70034$, $\times 0.75 = 0.525255$, $\times 0.78 = 0.409699$, $\times 0.88 = 0.360535$, yielding $H_{\mathrm{clean}} = 500{,}000 \times 0.360535 = \mathbf{180{,}267.52\ \mathrm{h}}$.</li>
-<li><strong>Proxy false-rejection calculation</strong>: By Eq. <code>(10a-4)</code>, at $\tau = 3.0$, $z = (3.20 - 3.0)/0.18 = +1.111$, so pass probability is $\Phi(1.111) = 86.67\%$ (<code>13.33%</code> false rejection). Raising the gate to $\tau = 3.5$ flips $z = -1.667$, crashing pass probability to $\Phi(-1.667) = \mathbf{4.78\%}$ (<strong><code>95.22%</code></strong> of valid expressive clips lost).</li>
+<li><strong>Step-by-step calculation</strong>: Multiply all six survival ratios in <a class="eq-ref" href="#eq-9-3">Eq. (9-3)</a>: $0.95 \times 0.97 = 0.9215$, $\times 0.76 = 0.70034$, $\times 0.75 = 0.525255$, $\times 0.78 = 0.409699$, $\times 0.88 = 0.360535$, yielding $H_{\mathrm{clean}} = 500{,}000 \times 0.360535 = \mathbf{180{,}267.52\ \mathrm{h}}$.</li>
+<li><strong>Proxy false-rejection calculation</strong>: By <a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a>, at $\tau = 3.0$, $z = (3.20 - 3.0)/0.18 = +1.111$, so pass probability is $\Phi(1.111) = 86.67\%$ (<code>13.33%</code> false rejection). Raising the gate to $\tau = 3.5$ flips $z = -1.667$, crashing pass probability to $\Phi(-1.667) = \mathbf{4.78\%}$ (<strong><code>95.22%</code></strong> of valid expressive clips lost).</li>
 </ul>
-<p><strong>Worked Example 3 (Four-Modality Gradient Rebalancing &amp; Synthetic Prosody Floor, Eqs. <code>(10a-7)</code>–<code>(10a-8)</code>)</strong>:</p>
+<p><strong>Worked Example 3 (Four-Modality Gradient Rebalancing &amp; Synthetic Prosody Floor, Eqs. <a class="eq-ref" href="#eq-9-7">(9-7)</a>–<a class="eq-ref" href="#eq-9-8">(9-8)</a>)</strong>:</p>
 <ul>
 <li><strong>Problem</strong>: (a) A 10 s AV clip has $N_{\mathrm{txt}} = 40$, $N_{\mathrm{aud}} = 125$, and $N_{\mathrm{vid}} = 2{,}560$ tokens ($\omega_m = 1$); compare combined text+audio gradient share at $\gamma = 0$ vs. $\gamma = 0.5$. (b) Under recursive synthetic TTS with $\gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) = 0.82$, compare retained prosody variance at generation <code>8</code> ($\rho_{\mathrm{real}} = 0$) vs. the asymptotic steady state at $\rho_{\mathrm{real}} = 0.30$.</li>
-<li><strong>Step-by-step calculation</strong>: (a) At $\gamma = 0$, total tokens are <code>2,725</code>, leaving text+audio with just $(40 + 125)/2725 = \mathbf{6.06\%}$ (<code>93.94%</code> video). At $\gamma = 0.5$, Eq. <code>(10a-8)</code> weights modalities by $N_m^{1-\gamma} = \sqrt{N_m}$: $\sqrt{40} = 6.325$, $\sqrt{125} = 11.180$, $\sqrt{2560} = 50.596$ (sum <code>68.101</code>), lifting text+audio gradient share <strong><code>4.25×</code></strong> to $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$.</li>
-<li>(b) By Eq. <code>(10a-7)</code>: with $\rho_{\mathrm{real}} = 0$, generation <code>8</code> retains only $0.82^8 = \mathbf{20.44\%}$ variance. Anchoring $\rho_{\mathrm{real}} = 0.30$ real human speech locks the steady-state floor at $\sigma_\infty^2 / \sigma_0^2 = 0.30 / (1 - 0.70 \times 0.82) = 0.30 / 0.426 = \mathbf{70.42\%}$.</li>
+<li><strong>Step-by-step calculation</strong>: (a) At $\gamma = 0$, total tokens are <code>2,725</code>, leaving text+audio with just $(40 + 125)/2725 = \mathbf{6.06\%}$ (<code>93.94%</code> video). At $\gamma = 0.5$, <a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a> weights modalities by $N_m^{1-\gamma} = \sqrt{N_m}$: $\sqrt{40} = 6.325$, $\sqrt{125} = 11.180$, $\sqrt{2560} = 50.596$ (sum <code>68.101</code>), lifting text+audio gradient share <strong><code>4.25×</code></strong> to $(6.325 + 11.180)/68.101 = \mathbf{25.70\%}$.</li>
+<li>(b) By <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a>: with $\rho_{\mathrm{real}} = 0$, generation <code>8</code> retains only $0.82^8 = \mathbf{20.44\%}$ variance. Anchoring $\rho_{\mathrm{real}} = 0.30$ real human speech locks the steady-state floor at $\sigma_\infty^2 / \sigma_0^2 = 0.30 / (1 - 0.70 \times 0.82) = 0.30 / 0.426 = \mathbf{70.42\%}$.</li>
 </ul>
 <h3 id="sec-9-6-2">9.6.2 Falsifiable Failure-Boundary Ledger</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Failure Mode / Falsifiable Trigger Boundary)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Failure Mode / Falsifiable Trigger Boundary)"><table>
 <thead>
 <tr>
 <th scope="col">Failure Mode</th>
@@ -1738,7 +1776,7 @@ $$</p>
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --json --lang en
 </code></pre>
 <p>All eight exercises follow a <strong>T1–T4 four-tier roadmap</strong> aligned tightly with sections §9.1–§9.5 and the four comparison audio clips (<a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Exercise Tier / IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Exercise Tier / IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Exercise Tier</th>
@@ -1751,35 +1789,35 @@ $$</p>
 <tr>
 <td><strong>T1 Warmup</strong></td>
 <td><code>E09-01</code></td>
-<td>§9.1, Eqs. <code>(10a-1)</code>–<code>(10a-2)</code></td>
+<td>§9.1, Eqs. <a class="eq-ref" href="#eq-9-1">(9-1)</a>–<a class="eq-ref" href="#eq-9-2">(9-2)</a></td>
 <td>Quantify speech bit efficiency, Chinchilla compute tax &amp; SALAD KL gradient</td>
 </tr>
 <tr>
 <td><strong>T2 Derivation</strong></td>
 <td><code>E09-02</code>–<code>E09-04</code></td>
-<td>§9.2.3, §9.3, §9.4.1, Eqs. <code>(10a-3)</code>–<code>(10a-5)</code></td>
+<td>§9.2.3, §9.3, §9.4.1, Eqs. <a class="eq-ref" href="#eq-9-3">(9-3)</a>–<a class="eq-ref" href="#eq-9-5">(9-5)</a></td>
 <td>Hand-derive 10-clip Emilia funnel, 4-gram MinHash LSH &amp; 4-layer license audit</td>
 </tr>
 <tr>
 <td><strong>T3 Code Lab</strong></td>
 <td><code>E09-05</code>–<code>E09-07</code></td>
-<td>§9.4.2–§9.5, Eqs. <code>(10a-6)</code>–<code>(10a-8)</code>, <code>(10a-10)</code></td>
+<td>§9.4.2–§9.5, Eqs. <a class="eq-ref" href="#eq-9-6">(9-6)</a>–<a class="eq-ref" href="#eq-9-8">(9-8)</a>, <a class="eq-ref" href="#eq-9-10">(9-10)</a></td>
 <td>Verify Synchformer asymmetric sync, 10-gen collapse &amp; text-replay Pareto knee</td>
 </tr>
 <tr>
 <td><strong>T4 System</strong></td>
 <td><code>E09-08</code></td>
-<td>§9.3.3, §9.5.2, Eq. <code>(10a-9)</code></td>
+<td>§9.3.3, §9.5.2, <a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a></td>
 <td>Budget ARIA adaptive interleaving, WebDataset shard IOPS &amp; <code>varlen</code> packing</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Study Tip</strong>: Estimate answers on paper before expanding anything, open <code>💡 Intuition Hint &amp; Common Pitfalls</code> to check formula traps, then compare against <code>✅ Reference Answer (Click to Expand)</code> and run <code>--trace --lang en</code> to verify every intermediate number.</p>
+<p><strong>Study Tip</strong>: Estimate answers on paper before expanding anything, open <code>💡 Intuition Hint &amp; Common Pitfalls</code> to check formula traps, then compare against <code>✅ three-tier Hint / Key Step / Final Answer (Click to Expand)</code> and run <code>--trace --lang en</code> to verify every intermediate number.</p>
 </blockquote>
 <p><a id="e09-01"></a></p>
 <h4 id="e09-01-heading">E09-01: <code>[T1 Warmup]</code> Speech vs. Text Information Density, Scaling-Law Budget &amp; SALAD Forward KL</h4>
-<p>Using a 1,000-hour English speech baseline (<code>3.5 tok/s</code> text rate, semantic entropy rate $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$), complete three calculations via Eqs. <code>(10a-1)</code> and <code>(10a-2)</code>:</p>
+<p>Using a 1,000-hour English speech baseline (<code>3.5 tok/s</code> text rate, semantic entropy rate $H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$), complete three calculations via Eqs. <a class="eq-ref" href="#eq-9-1">(9-1)</a> and <a class="eq-ref" href="#eq-9-2">(9-2)</a>:</p>
 <ol>
 <li>Compare semantic bit efficiency $\eta_{\mathrm{sem}}$, 1,000-hour total tokens, and equal-loss compute multiplier across three discrete streams: <strong>12.5 Hz 1-codebook semantic</strong> ($V = 2048$), <strong>12.5 Hz 8-codebook Mimi</strong> ($V = 2048$), and <strong>50.0 Hz 8-codebook RVQ</strong> ($V = 1024$).</li>
 <li>Under fixed compute $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ with Chinchilla parameters $E = 1.69, A = 406.4, B = 410.7, \alpha = 0.34, \beta = 0.28$, compare optimal text scale $(N^*, D^*, L^*)$ against 50 Hz 8-codebook pure-speech optimal loss $L^*$.</li>
@@ -1788,19 +1826,19 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Compressing from 50 Hz 8-codebook RVQ down to 12.5 Hz 1-codebook semantic tokens cuts equal-loss compute by what factor? Predict first, then verify in <code>semantic_bit_efficiency()</code>.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Remember the <code>3,600</code> seconds/hour factor</strong>: <code>1,000</code> hours equals $3.6 \times 10^6\ \mathrm{s}$, so text tokens total $3.6 \times 10^6 \times 3.5 = 12.60\ \mathrm{M}$.</li>
 <li><strong>Bits per token use $\log_2 V$</strong>: $V = 2048$ carries <code>11 bit/token</code> and $V = 1024$ carries <code>10 bit/token</code>; forgetting codebook depth $Q_{\mathrm{eff}}$ leaves Mimi off by <code>8×</code>.</li>
 <li><strong>Equal-loss compute multiplier</strong>: When $\kappa = 1/\eta_{\mathrm{sem}}$ acoustic tokens carry one semantic unit, matching text loss $L^*$ inflates total FLOPs linearly by $\kappa$.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>Information density and 1,000-hour token ledger (text baseline <code>12.60M</code> tokens)</strong>:</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Discrete Speech Stream / Bitrate (bit/s))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Discrete Speech Stream / Bitrate (bit/s))"><table>
 <thead>
 <tr>
 <th scope="col">Discrete Speech Stream</th>
@@ -1834,36 +1872,42 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>Compressing from 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts equal-loss compute from <code>133.33×</code> to <code>4.58×</code> (<strong><code>29.09×</code></strong> reduction).</p>
 <ol start="2">
 <li><strong>Chinchilla fixed compute $C = 10^{21}\ \mathrm{FLOPs}$</strong>: Pure text hits $N^* = \mathbf{1.8242\ \mathrm{B}}$, $D^* = \mathbf{91.3634\ \mathrm{B}}$, and $L^* = \mathbf{2.32888}$. Under <code>133.33×</code> dilution, 50 Hz 8-codebook speech stalls at <strong><code>3.04426</code></strong> (<code>6.244 B</code> effective semantic tokens).</li>
-<li><strong>SALAD Eq. <code>(10a-2)</code> gradient check</strong>: Teacher entropy is <strong><code>2.1541 bit</code></strong>, forward KL is <strong><code>0.17932</code></strong>, supervised CE is <strong><code>1.17729</code></strong>, total loss is <strong><code>0.47364</code></strong>, and analytic-vs-finite-difference error is <strong><code>1.556e-12</code></strong>.</li>
+<li><strong>SALAD <a class="eq-ref" href="#eq-9-2">Eq. (9-2)</a> gradient check</strong>: Teacher entropy is <strong><code>2.1541 bit</code></strong>, forward KL is <strong><code>0.17932</code></strong>, supervised CE is <strong><code>1.17729</code></strong>, total loss is <strong><code>0.47364</code></strong>, and analytic-vs-finite-difference error is <strong><code>1.556e-12</code></strong>.</li>
 </ol>
 </details>
 <p><a id="e09-02"></a></p>
 <h4 id="e09-02-heading">E09-02: <code>[T2 Derivation]</code> 10-Clip Emilia <code>S1–S6</code> Wild-Audio Funnel &amp; DNSMOS Proxy Error</h4>
 <p>Apply the six Emilia gates to the 10 wild clips <code>C01</code>–<code>C10</code> in §9.3.1 (<code>180.0 s</code> = <code>0.0500 h</code> raw, containing 3 truly clean voices <code>C02/C09/C10</code>, with <code>C02</code> rescued by <code>S2</code>): clipping <code>&lt;= 0.10%</code>, post-separation <code>SNR &gt;= 2 dB</code>, overlap <code>&lt;= 0.20</code>, duration <code>3–30 s</code>, acoustic quality <code>DNSMOS &gt;= tau</code> and <code>SNR &gt;= 10 dB</code>, and transcript <code>WER &lt;= 0.25</code>. Complete three checks:</p>
 <ol>
-<li>At $\tau = 3.0$, trace <code>S1–S6</code> surviving duration, conditional pass ratios $r_k$, multiplicative identity Eq. <code>(10a-3)</code>, and final precision, recall, and F1.</li>
-<li>Sweep $\tau \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ across the 10 clips and compute Eq. <code>(10a-4)</code> false-rejection rate for expressive voice <code>C09</code> ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</li>
+<li>At $\tau = 3.0$, trace <code>S1–S6</code> surviving duration, conditional pass ratios $r_k$, multiplicative identity <a class="eq-ref" href="#eq-9-3">Eq. (9-3)</a>, and final precision, recall, and F1.</li>
+<li>Sweep $\tau \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ across the 10 clips and compute <a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a> false-rejection rate for expressive voice <code>C09</code> ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</li>
 <li>Verify Worked Example 2's clean hours from <code>500,000 h</code> raw with stage pass ratios <code>(0.95, 0.97, 0.76, 0.75, 0.78, 0.88)</code>.</li>
 </ol>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-02 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Raising the <code>S5</code> DNSMOS cutoff from <code>3.0</code> to <code>3.5</code> drops which two surviving clips, and what does recall fall to?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Score after separation, not before</strong>: Raw <code>C02</code> has DNSMOS <code>2.45</code> and SNR <code>6.5 dB</code>, but <code>S2</code> vocal separation lifts it to <code>3.45</code> and <code>18.0 dB</code> before entering <code>S5</code>.</li>
 <li><strong>Normal CDF false-rejection formula</strong>: Pass probability is $\Phi((q - \tau)/\sigma_q)$, so false rejection equals $1 - \Phi((q - \tau)/\sigma_q) = \Phi((\tau - q)/\sigma_q)$. When $q = 3.20 \lt  \tau = 3.50$, negative $z$ sends false rejection above <code>90%</code>.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>Stage-by-stage trace at $\tau = 3.0$</strong>: <code>S0</code> <code>180.0 s</code> → <code>S1</code> drops <code>C01</code> leaving <code>165.0 s</code> ($r_1=0.9167$) → <code>S2</code> rescues <code>C02</code> &amp; drops <code>C03</code> leaving <code>149.0 s</code> ($r_2=0.9030$) → <code>S3</code> drops <code>C04</code> leaving <code>127.0 s</code> ($r_3=0.8523$) → <code>S4</code> drops <code>C05</code> leaving <code>125.0 s</code> ($r_4=0.9843$) → <code>S5</code> drops <code>C06/C07</code> leaving <code>85.0 s</code> ($r_5=0.6800$) → <code>S6</code> drops <code>C08</code> leaving <strong><code>65.0 s</code> (<code>0.018056 h</code>, clips <code>C02/C09/C10</code>)</strong> ($r_6=0.7647$). Total duration survival is <strong><code>36.1111%</code></strong> (product identity error <code>3.469e-18</code>) with precision <strong><code>1.0000</code></strong>, recall <strong><code>1.0000</code></strong>, and F1 <strong><code>1.0000</code></strong>.</li>
 <li><strong>DNSMOS sweep and <code>C09</code> false-rejection cliff</strong>:</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Threshold / 10-Clip Precision)"><table>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Threshold / 10-Clip Precision)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Threshold $\tau$</th>
@@ -1911,7 +1955,7 @@ $$</p>
 </details>
 <p><a id="e09-03"></a></p>
 <h4 id="e09-03-heading">E09-03: <code>[T2 Derivation]</code> Audio-Token 4-Gram Shingle Jaccard &amp; MinHash LSH Band S-Curve</h4>
-<p>Given three 10-token semantic sequences—$A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$—use §9.4.1 and Eq. <code>(10a-5)</code> to:</p>
+<p>Given three 10-token semantic sequences—$A = (12, 45, 7, 99, 3, 18, 42, 7, 55, 11)$, transcoded drift $B = (12, 45, 7, 99, 3, 18, 42, 7, 55, 88)$, and unrelated speech $C = (91, 4, 62, 18, 42, 7, 55, 33, 8, 19)$—use §9.4.1 and <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> to:</p>
 <ol>
 <li>Construct all three 4-gram shingle sets, compute exact $s(A, B)$ and $s(A, C)$, and compare against the <code>128</code>-hash MinHash LSH ($b = 16, r = 8$) empirical estimate and matched band count.</li>
 <li>Compare production Setup A ($b = 16, r = 8$) vs. aggressive Setup B ($b = 32, r = 4$) on inflection threshold $s^*$ and collision probabilities at $s \in \{0.85, 0.80, 0.75, 0.30\}$.</li>
@@ -1919,21 +1963,26 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Keeping <code>128</code> hashes fixed but switching to $(b = 8, r = 16)$, does $s^*$ shift left or right, and how does recall change for transcoded pair $s = 0.75$?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Shingle count formula</strong>: A duplicate-free length-$L$ stream yields $L - n + 1$ shingles; for $L = 10, n = 4$, both $A$ and $B$ have <code>7</code> four-grams. Changing only the final token (<code>11 → 88</code>) alters just the last shingle, giving intersection <code>6</code> and union <code>7 + 7 - 6 = 8</code>.</li>
-<li><strong>Keep $b$ and $r$ distinct</strong>: In Eq. <code>(10a-5)</code>, $r$ is the intra-band <code>AND</code> row count (inner exponent $s^r$) and $b$ is the inter-band <code>OR</code> band count (outer exponent $(1 - s^r)^b$).</li>
+<li><strong>Keep $b$ and $r$ distinct</strong>: In <a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a>, $r$ is the intra-band <code>AND</code> row count (inner exponent $s^r$) and $b$ is the inter-band <code>OR</code> band count (outer exponent $(1 - s^r)^b$).</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>Exact 4-gram Jaccard and <code>128</code>-hash MinHash check</strong>:<ul>
 <li>$A$ and $B$ each contain <code>7</code> unique 4-grams with <code>6</code> shared and <code>8</code> in union, so $s(A, B) = 6/8 = \mathbf{0.750000}$. $A$ and $C$ share only <code>(18, 42, 7, 55)</code>, giving $s(A, C) = 1/13 = \mathbf{0.076923}$.</li>
 <li>Deterministic <code>128</code>-hash MinHash LSH ($b=16, r=8$) estimates $\hat{J}(A, B) = \mathbf{0.7578}$ (matching <strong><code>1/16</code></strong> bands, duplicate caught) and $\hat{J}(A, C) = 0.0625$ (matching <strong><code>0/16</code></strong> bands, zero false hit).</li>
 </ul>
 </li>
-<li><strong>Eq. <code>(10a-5)</code> S-curve comparison</strong>:<ul>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ol start="2">
+<li><strong><a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a> S-curve comparison</strong>:<ul>
 <li><strong>Setup A ($b=16, r=8$)</strong>: Knee $s^* = \mathbf{0.707107}$; $P_{\mathrm{hit}}(0.85) = \mathbf{99.3842\%}$, $P_{\mathrm{hit}}(0.80) = \mathbf{94.7049\%}$, $P_{\mathrm{hit}}(0.75) = \mathbf{81.5070\%}$, while unrelated speech ($s = 0.30$) collides at only <strong><code>0.1049%</code></strong>.</li>
 <li><strong>Setup B ($b=32, r=4$)</strong>: Knee plunges to $s^* = \mathbf{0.420448}$, spiking unrelated false collisions at $s = 0.30$ to <strong><code>22.9145%</code></strong>—over a fifth of clean speech dropped falsely—confirming Setup A for corpus deduplication.</li>
 </ul>
@@ -1950,22 +1999,27 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-04 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Replacing original <code>Emilia</code> with isolated <code>Emilia-YODAS/</code> (<code>114,000 h</code>, CC-BY-4.0) lifts the commercial clean hour fraction from <code>0.81%</code> to what percentage?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Licensing taint is logical <code>AND</code>, not a weighted average</strong>: Any single <code>BLOCK</code> source or unfiltered <code>CONDITIONAL_FILTER</code> source forces naive mixing safety to <code>False</code>.</li>
 <li><strong>Watch the denominator shrink</strong>: Starting from <code>2/6 = 33.33%</code> leaks, removing the exact copy via LSH shrinks the remaining pool to <code>5</code> clips with <code>1</code> speaker leak—giving <code>1/5 = 20.00%</code>, not <code>1/6</code>.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>Four-layer license taint ledger</strong>: Naive mixing is <strong>not commercially safe</strong> (<code>naive_mix_commercial_safe = False</code>). The six sources break down into <code>1</code> <code>PASS</code> (<code>LibriSpeech</code>), <code>1</code> <code>CONDITIONAL_FILTER</code> (<code>FSD50K</code>), and <code>4</code> <code>BLOCK</code> (<code>Emilia</code>, <code>WenetSpeech</code>, <code>AudioSet</code>, <code>GigaSpeech</code>). Unfiltered clean hours total <strong><code>960.0 h</code></strong>; adding <code>FSD50K</code>'s clean <code>78%</code> (<code>108.3 × 0.78 = 84.474 h</code>) yields <strong><code>1,044.474 h</code></strong> (<strong><code>0.8127%</code></strong> of <code>128,522.3 h</code>), blocking <strong><code>127,477.826 h</code></strong>; raw sampled clip leakage across the six pools is <code>2.50%</code>.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ol start="2">
 <li><strong>Two-stage contamination defense</strong>: Raw leakage <strong><code>33.33%</code></strong> (<code>2/6</code>) → clip-level LSH alone still leaves <strong><code>20.00%</code></strong> (<code>1/5</code>, missing same-speaker different-text leakage) → adding speaker-embedding cosine $\ge 0.75$ exclusion drops residual leakage to exact <strong><code>0.00%</code></strong>.</li>
 </ol>
 </details>
 <p><a id="e09-05"></a></p>
 <h4 id="e09-05-heading">E09-05: <code>[T3 Code Lab]</code> Synchformer 5-Lag Audiovisual Alignment Filter &amp; ITU-R BT.1359 Gate</h4>
-<p>Construct <code>25 fps</code> (<code>40 ms</code>/frame), 80-frame 16-D audiovisual alignment streams per §9.4.2 Eq. <code>(10a-6)</code>: five talking-head clips at true lags <code>[-240, -120, 0, +80, +200] ms</code> (noise std <code>0.35</code>) plus one off-screen voiceover clip. Applying the ITU-R BT.1359 window <code>[-45, +125] ms</code> paired with sync-margin threshold <code>0.20</code>, verify:</p>
+<p>Construct <code>25 fps</code> (<code>40 ms</code>/frame), 80-frame 16-D audiovisual alignment streams per §9.4.2 <a class="eq-ref" href="#eq-9-6">Eq. (9-6)</a>: five talking-head clips at true lags <code>[-240, -120, 0, +80, +200] ms</code> (noise std <code>0.35</code>) plus one off-screen voiceover clip. Applying the ITU-R BT.1359 window <code>[-45, +125] ms</code> paired with sync-margin threshold <code>0.20</code>, verify:</p>
 <ol>
 <li>Whether Synchformer cross-lag cosine correlation recovers all five true lags exactly and which lags pass the asymmetric ITU window.</li>
 <li>What $\mathrm{SyncMargin}$ the off-screen voiceover yields, and why it still routes to audio-only shards even when its spurious noise peak lands at <code>+80 ms</code>.</li>
@@ -1973,22 +2027,27 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-05 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Raising <code>noise_std</code> from <code>0.35</code> to <code>1.5</code> drops <code>SyncMargin</code> by how much, and does heavy noise misroute synced speech into audio-only shards?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Sign convention</strong>: $\Delta t = t_{\mathrm{audio}} - t_{\mathrm{video}}$, so <code>+80 ms</code> means audio arrives <code>80 ms</code> late (inside <code>[-45, +125] ms</code>), whereas <code>-120 ms</code> means audio arrives <code>120 ms</code> early (beyond the <code>-45 ms</code> limit).</li>
 <li><strong>Spurious-peak trap</strong>: Every random curve has an $\arg\max$; checking lag location without enforcing <code>SyncMargin &gt;= 0.20</code> falsely accepts voiceovers.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>5-lag recovery and asymmetric ITU gating</strong>: Estimated lags match ground truth identically at <code>[-240, -120, 0, +80, +200] ms</code> (<code>exact_lag_recovery = True</code>), with minimum talking-head margin <strong><code>0.8986</code></strong> (<code>0 ms</code> peak <strong><code>0.9383</code></strong>, <code>+80 ms</code> peak <strong><code>0.9416</code></strong>). The ITU-R BT.1359 mask is <strong><code>[False, False, True, True, False]</code></strong>, keeping only <strong><code>0 ms</code></strong> and <strong><code>+80 ms</code></strong> (<code>n_passed_five_lags = 2</code>) for tightly synced AV training.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ol start="2">
 <li><strong>Off-screen voiceover routing</strong>: Although its spurious noise peak falls at <code>+80 ms</code>, peak correlation is just <code>0.026</code> over median <code>0.005</code>, giving <strong><code>SyncMargin = 0.0205 &lt; 0.20</code></strong>. The gate rejects tight AV sync (<code>offscreen_av_sync_pass = False</code>) and routes it cleanly to <strong><code>ROUTE_AUDIO_ONLY</code></strong>.</li>
 </ol>
 </details>
 <p><a id="e09-06"></a></p>
 <h4 id="e09-06-heading">E09-06: <code>[T3 Code Lab]</code> Recursive Synthetic Model Collapse Gen 0→Gen 10 &amp; Fixed Point</h4>
-<p>Under §9.4.3 Eq. <code>(10a-7)</code>, set initial human prosody variance $\sigma_0^2 = 1.0$, decoding contraction $\gamma_{\mathrm{dec}} = 0.85$, and effective sample size $n_{\mathrm{eff}} = 100$; also verify Worked Example 3(b) ($\alpha = 0.82$):</p>
+<p>Under §9.4.3 <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a>, set initial human prosody variance $\sigma_0^2 = 1.0$, decoding contraction $\gamma_{\mathrm{dec}} = 0.85$, and effective sample size $n_{\mathrm{eff}} = 100$; also verify Worked Example 3(b) ($\alpha = 0.82$):</p>
 <ol>
 <li>Compute combined per-generation contraction $\alpha_{\mathrm{eff}}$ and trace variance from Gen 0 to Gen 10 plus fixed point $\sigma_\infty^2$ across $\rho_{\mathrm{real}} \in \{0.00, 0.25, 0.50\}$.</li>
 <li>Verify maximum error between the closed-form solution and recursive iteration, plus Worked Example 3(b) at Gen 8 ($\rho = 0$) and steady state ($\rho = 0.30$).</li>
@@ -1996,18 +2055,18 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-06 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Lowering sampling temperature so $\gamma_{\mathrm{dec}}$ falls from <code>0.85</code> to <code>0.70</code> pulls the $\rho_{\mathrm{real}} = 0.25$ steady-state floor down from <code>67.77%</code> to what value?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Include finite-sample shrinkage $(1 - 1/n_{\mathrm{eff}})$</strong>: $\alpha_{\mathrm{eff}} = 0.85 \times (1 - 1/100) = 0.85 \times 0.99 = 0.8415$.</li>
 <li><strong>Fixed-point shortcut</strong>: Rearranging $\sigma^2 = \rho + (1-\rho)\alpha \sigma^2$ yields $\sigma_\infty^2 = \rho / [1 - (1-\rho)\alpha]$ directly.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
 <li><strong>Per-generation contraction and 10-generation trajectories</strong> ($\alpha_{\mathrm{eff}} = \mathbf{0.8415}$):</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Human Anchor Ratio / Gen 10 Residual Variance)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Human Anchor Ratio / Gen 10 Residual Variance)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: right;">Human Anchor Ratio $\rho_{\mathrm{real}}$</th>
@@ -2037,36 +2096,44 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <ol start="2">
 <li><strong>Closed-form accuracy and Example 3(b)</strong>: Maximum discrepancy between closed form and recursion is <strong><code>1.11e-16</code></strong> (machine precision). In Worked Example 3(b) ($\alpha = 0.82$), $\rho = 0$ retains <strong><code>20.4414%</code></strong> at Gen 8 ($0.82^8$), while $\rho = 0.30$ locks steady state at <strong><code>70.4225%</code></strong> ($0.30 / (1 - 0.70 \times 0.82)$). Listen to §9.4.3 Comparison Audio Group 2 to hear the <code>99.82%</code> $f_0$ variance collapse firsthand.</li>
 </ol>
 </details>
 <p><a id="e09-07"></a></p>
 <h4 id="e09-07-heading">E09-07: <code>[T3 Code Lab]</code> 4-Modality Loss Reweighting, 5-Stage Curriculum &amp; Text-Replay Pareto Knee</h4>
-<p>Verify all three core scheduling equations from §9.5—Eqs. <code>(10a-8)</code>, <code>(10a-10)</code>, and <a class="fig-ref" href="#fig-54">Figure 54</a>'s temperature/replay curves:</p>
+<p>Verify all three core scheduling equations from §9.5—Eqs. <a class="eq-ref" href="#eq-9-8">(9-8)</a>, <a class="eq-ref" href="#eq-9-10">(9-10)</a>, and <a class="fig-ref" href="#fig-54">Figure 54</a>'s temperature/replay curves:</p>
 <ol>
 <li>On §9.5.2's 10 s batch (<code>txt=35, img=0, aud=125, vid=5120</code>, $\omega_m=1$) and Worked Example 3(a) (<code>txt=40, aud=125, vid=2560</code>), compare combined text+audio gradient share and uplift between $\gamma = 0$ and $\gamma = 0.5$.</li>
-<li>Sweep Stage 2 text replay $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ to inspect text accuracy, voice-tax drop, bimodal harmonic mean, and Eq. <code>(10a-10)</code> drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$).</li>
+<li>Sweep Stage 2 text replay $\rho_{\mathrm{txt}} \in \{0.00, 0.10, 0.25, 0.50, 0.75, 1.00\}$ to inspect text accuracy, voice-tax drop, bimodal harmonic mean, and <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> drift bound vs. MoLoRA ($\mu_{\mathrm{iso}} \to \infty$).</li>
 <li>Verify <a class="fig-ref" href="#fig-54">Figure 54</a>(a)'s rare-dialect uplift on <code>[50%, 25%, 15%, 8%, 2%]</code> at $T_{\mathrm{mix}} = 2$ and $3$.</li>
 </ol>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-07 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Setting <code>gamma = 1.0</code> inside <code>omni_modality_balanced_loss()</code> gives video and text equal gradient shares of what exact fraction?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
 <li><strong>Filter absent modalities first</strong>: Because <code>img = 0</code> here, sum strictly over active modalities $\mathcal{M}_{\mathrm{act}} = \{\mathrm{txt}, \mathrm{aud}, \mathrm{vid}\}$ so $0^{-\gamma}$ never triggers division-by-zero <code>NaN</code>.</li>
 <li><strong>Gradient-share scaling</strong>: For uniform $\omega_m = 1$ and comparable per-token loss scale, modality $m$'s total gradient weight scales as $N_m^{1-\gamma}$.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
-<li><strong>Breaking video gradient dominance via Eq. <code>(10a-8)</code></strong>:<ul>
+<li><strong>Breaking video gradient dominance via <a class="eq-ref" href="#eq-9-8">Eq. (9-8)</a></strong>:<ul>
 <li>§9.5.2 batch (<code>35 / 0 / 125 / 5120</code>): At $\gamma = 0$, video claims <strong><code>96.97%</code></strong> leaving text+audio at <strong><code>3.03%</code></strong>; switching to $\gamma = 0.5$ lifts text+audio to <strong><code>19.29%</code></strong> ($\gamma = 1.0$ grants each active modality <strong><code>33.33%</code></strong>).</li>
 <li>Example 3(a) batch (<code>40 / 125 / 2560</code>): Combined text+audio share climbs from <strong><code>6.06%</code></strong> ($\gamma = 0$) to <strong><code>25.70%</code></strong> ($\gamma = 0.5$), a <strong><code>4.2451×</code></strong> boost.</li>
 </ul>
 </li>
-<li><strong>Stage 2 text-replay knee and Eq. <code>(10a-10)</code> drift bound</strong>:<ul>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ol start="2">
+<li><strong>Stage 2 text-replay knee and <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> drift bound</strong>:<ul>
 <li>$\rho_{\mathrm{txt}} = 0.00$: Text accuracy drops to <strong><code>34.35%</code></strong> (<strong><code>-43.65 pp</code></strong> voice tax); drift bound diverges.</li>
 <li>$\rho_{\mathrm{txt}} = 0.10$: Drift bound <strong><code>1.4445</code></strong>.</li>
 <li>$\rho_{\mathrm{txt}} = 0.50$: Text <strong><code>64.49%</code></strong>, audio <strong><code>78.20%</code></strong>, harmonic mean <strong><code>70.69%</code></strong>, drift bound <strong><code>0.1625</code></strong>.</li>
@@ -2078,7 +2145,7 @@ $$</p>
 </details>
 <p><a id="e09-08"></a></p>
 <h4 id="e09-08-heading">E09-08: <code>[T4 System]</code> ARIA Adaptive Packing &amp; WebDataset Shard Throughput Calculator</h4>
-<p>Budget three production systems metrics across the data loader (§9.3.3) and streaming interleaver (§9.5.2 Eq. <code>(10a-9)</code>):</p>
+<p>Budget three production systems metrics across the data loader (§9.3.3) and streaming interleaver (§9.5.2 <a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a>):</p>
 <ol>
 <li><strong>ARIA interleaving schedule</strong>: With $f_r = 12.5\ \mathrm{Hz}$, four chunks of $n_{\mathrm{txt}} = 4$ subwords, safety clamp $[\rho_{\min}, \rho_{\max}] = [2.0, 6.0]$, and rates <code>(5.0, 3.5, 1.5, 8.0) tok/s</code>, compute per-chunk audio tokens, total interleaved length, and clamped vs. unclamped worst-case wait.</li>
 <li><strong>WebDataset vs. POSIX throughput</strong>: For <code>100,000</code> clips averaging <code>256 KiB</code> (<code>25,000 MiB ≈ 24.41 GiB</code>), compare POSIX (<code>3</code> metadata IOPS/file, <code>3,000 IOPS</code> cap) against WebDataset (<code>1,000</code> clips/shard, <code>1,200 MiB/s</code> stream, <code>0.5 ms</code> shard open) on metadata IOPS reduction and effective throughput.</li>
@@ -2087,16 +2154,21 @@ $$</p>
 <p>Reproduce: <code>.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-08 --trace --lang en</code>.
 <strong>Try it (predict before running)</strong>: Shrinking WebDataset shard size from <code>1,000</code> to <code>100</code> clips/shard changes metadata IOPS reduction and effective throughput by how much?</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ol>
-<li><strong>ARIA ceiling rounding</strong>: In Chunk 2, $12.5 / 3.5 \times 4 = 14.286$ rounds up via $\lceil \cdot \rceil$ in Eq. <code>(10a-9)</code> to <code>15</code> audio tokens. Unclamped Chunk 3 emits $\lceil 8.333 \times 4 \rceil = 34$ tokens (<code>2,720 ms</code>), which clamping at <code>6.0</code> caps at <code>24</code> tokens (<code>1,920 ms</code>).</li>
+<li><strong>ARIA ceiling rounding</strong>: In Chunk 2, $12.5 / 3.5 \times 4 = 14.286$ rounds up via $\lceil \cdot \rceil$ in <a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a> to <code>15</code> audio tokens. Unclamped Chunk 3 emits $\lceil 8.333 \times 4 \rceil = 34$ tokens (<code>2,720 ms</code>), which clamping at <code>6.0</code> caps at <code>24</code> tokens (<code>1,920 ms</code>).</li>
 <li><strong>Descending <code>cu_seqlens</code> packing</strong>: First-fit decreasing places <code>[500, 75, 63, 50]</code> into one bin, yielding prefix offsets <code>[0, 500, 575, 638, 688]</code>.</li>
 </ol>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ol>
-<li><strong>ARIA Eq. <code>(10a-9)</code> schedule</strong>: Per-chunk audio tokens equal <strong><code>[10, 15, 24, 8]</code></strong> (total interleaved length $16 + 57 = \mathbf{73}$ tokens); upper clamping cuts Chunk 3's worst streaming wait from <strong><code>2,720.0 ms</code></strong> down to <strong><code>1,920.0 ms</code></strong>.</li>
+<li><strong>ARIA <a class="eq-ref" href="#eq-9-9">Eq. (9-9)</a> schedule</strong>: Per-chunk audio tokens equal <strong><code>[10, 15, 24, 8]</code></strong> (total interleaved length $16 + 57 = \mathbf{73}$ tokens); upper clamping cuts Chunk 3's worst streaming wait from <strong><code>2,720.0 ms</code></strong> down to <strong><code>1,920.0 ms</code></strong>.</li>
+</ol>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ol start="2">
 <li><strong>WebDataset sequential shard throughput</strong>: Metadata IOPS plunge from <code>300,000</code> to <code>100</code> (<strong><code>3,000×</code></strong> reduction), boosting effective read throughput from POSIX <strong><code>250.00 MiB/s</code></strong> to WebDataset <strong><code>1,197.13 MiB/s</code></strong> (<strong><code>4.7885×</code></strong> speedup).</li>
 <li><strong>Unpadded sequence packing and zero-leakage check</strong>:<ul>
 <li>4-clip toy <code>[4 s, 6 s, 5 s, 40 s]</code>: Naive padding wastes <strong><code>65.60%</code></strong>; descending <code>varlen</code> packing yields <code>cu_seqlens = [0, 500, 575, 638, 688]</code> and <strong><code>3.8154×</code></strong> self-attention speedup.</li>
@@ -2123,7 +2195,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

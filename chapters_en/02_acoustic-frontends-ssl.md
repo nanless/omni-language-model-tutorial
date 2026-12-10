@@ -12,6 +12,15 @@ This chapter dissects the continuous auditory front-end around three progressive
 >
 > `Waveform (B, 160000)` $\xrightarrow{\text{STFT}}$ `(B, 201, 1000)` $\xrightarrow{\text{Log-Mel}}$ `(B, 80, 1000)` $\xrightarrow{\text{Transpose + Encoder}}$ `(B, 500, d_a)` $\xrightarrow{\text{Adapter}}$ `(B, 125, d_llm)`.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| HTK/Slaney Mel Filterbanks, Empty-Bin Trap & MFCC ([§2.1](#sec-2-1)) | Eq. (2-1)–Eq. (2-11) | Fig. 95, Fig. 9 | [`E02-01`](#e02-01)–[`E02-04`](#e02-04) |
+| 2D Strided Subsampling & Waveform Receptive Field ([§2.2](#sec-2-2)) | Eq. (2-12)–Eq. (2-18) | Fig. 10 | [`E02-05`](#e02-05)–[`E02-08`](#e02-08) |
+| Speech & General Audio SSL Encoders ([§2.3](#sec-2-3)) | Eq. (2-19)–Eq. (2-25) | Fig. 96, Fig. 11 | [`E02-09`](#e02-09)–[`E02-11`](#e02-11) |
+| Five Audio Projectors, CIF & KV Memory Ledger ([§2.4](#sec-2-4)) | Eq. (2-26)–Eq. (2-34) | Fig. 97, Fig. 12, Fig. 13 | [`E02-12`](#e02-12)–[`E02-16`](#e02-16) |
+
 ---
 
 <a name="sec-2-1"></a>
@@ -94,7 +103,7 @@ W_{\mathrm{HTK}}[b, k] = T_b(f_k), \qquad W_{\mathrm{Slaney}}[b, k] = \frac{2}{f
 \tag{2-4}
 $$
 
-Running `compare_htk_slaney` in `stft_mel.py` reproduces `E02-01` ($16\ \mathrm{kHz}$, $512$-point FFT, $80$ channels):
+Running `compare_htk_slaney(16000, 512, 80)` in `stft_mel.py` reproduces the classic 80-band comparison below (while Exercise `E02-01` tests the low-frequency empty-band trap across HTK and Slaney upon upgrading to 128 bands under short FFT sizes):
 
 | Comparison Dimension (16 kHz, $N_{\mathrm{fft}}=512$, 80 bands) | HTK (Unit Peak) | Slaney (Unit Area) | Engineering Implication |
 |---|---|---|---|
@@ -109,7 +118,7 @@ Running `compare_htk_slaney` in `stft_mel.py` reproduces `E02-01` ($16\ \mathrm{
 
 1. **Check panel (a) first to avoid a false diagnosis**: Normalized to $[0, 1]$, the blue HTK curve and red dashed Slaney curve nearly overlap, diverging only slightly near the green $1.0\ \mathrm{kHz}$ splice marker. Their primary gap lies **not in frequency spacing, but in filter normalization**.
 2. **Inspect panel (b) to spot the high-frequency trap**: Panel (b) plots 40-band filterbank white-noise gain (indices $m = 0\text{–}39$) relative to band $0$. The red dashed Slaney curve hugs the $0\ \mathrm{dB}$ flat reference, while the blue HTK curve climbs monotonically past **$+10\ \mathrm{dB}$** at the top band.
-3. **Reconcile both numbers**: Figure 9(b) compares the highest single band against band $0$ ($>10\ \mathrm{dB}$), whereas the table above and `E02-01` compare the mean of the top quarter versus the bottom quarter across 80 bands ($6.515\times$, or $+8.1\ \mathrm{dB}$). Both measure the exact same wide-triangle energy tilt.
+3. **Reconcile both numbers**: Figure 9(b) compares the highest single band against band $0$ ($>10\ \mathrm{dB}$), whereas the table above compares the mean of the top quarter versus the bottom quarter across 80 bands ($6.515\times$, or $+8.1\ \mathrm{dB}$). Both measure the exact same wide-triangle energy tilt.
 
 Logarithmic compression is then applied to the aggregated Mel power spectrum, matching the Weber–Fechner logarithmic law of loudness perception, with floor $\epsilon > 0$ (typically $10^{-10}$) preventing silent frames from hitting $-\infty$:
 
@@ -644,14 +653,14 @@ $$
 
 During training, a quantity loss $\mathcal{L}_{\mathrm{qua}} = \left|\sum_{t=1}^{T'} \alpha_t - L_{\mathrm{target}}\right|$ aligns total weight with ground-truth transcript length, so on our $10\ \mathrm{s}$, 25-unit anchor clip it skips pauses and emits **`~25 tokens`** (Figure 97, column 4).
 
-**Tiny 10-frame walkthrough** (matching `E02-14` exactly): let weights be 3 silent frames `(0.05, 0.05, 0.05)`, word 1 `(0.40, 0.50, 0.30)`, 2 silent frames `(0.05, 0.05)`, and word 2 `(0.60, 0.70)` with $\beta_{\mathrm{cif}} = 1.0$:
+**Tiny 6-frame walkthrough**: let weights be leading silence `0.10`, syllable 1 `(0.45, 0.65)`, brief pause `0.10`, and syllable 2 `(0.55, 0.50)` with $\beta_{\mathrm{cif}} = 1.0$:
 
-- $t = 0, 1, 2$: $a$ steps $0.05 \to 0.10 \to 0.15 < 1$ (silence skipped cleanly);
-- $t = 3 \to 4$: $0.55 + 0.50 = 1.05 \ge 1$, **first firing at $t = 4$** (split $0.45 / 0.05$, carry $a \leftarrow 0.05$);
-- $t = 5, 6, 7$: $a$ steps $0.35 \to 0.40 \to 0.45 < 1$ (mid-utterance pause skipped);
-- $t = 8$: $0.45 + 0.60 = 1.05 \ge 1$, **second firing at $t = 8$** (carry $0.05$); final frame $t = 9$ leaves remainder $a_{\mathrm{rem}} = 0.75$.
+- $t = 0 \to 1$: $a$ climbs from $0.10$ to $0.55 < 1$ (integrating smoothly across onset);
+- $t = 2$: $0.55 + 0.65 = 1.20 \ge 1$, **first firing at $t = 2$** (split $0.45 / 0.20$, carry $a \leftarrow 0.20$);
+- $t = 3 \to 4$: $a$ steps $0.30 \to 0.85 < 1$ (bridging the mid-utterance pause);
+- $t = 5$: $0.85 + 0.50 = 1.35 \ge 1$, **second firing at $t = 5$**, leaving tail remainder $a_{\mathrm{rem}} = 0.35$.
 
-Conservation check: total weight $2.75 = 2 \times 1.0 + 0.75$, error exact $0.0$. CIF's practical vulnerability is **missing target-length supervision at inference**: in strong noise or long pauses, tiny positive biases in $\alpha_t$ eventually integrate past $1.0$ and emit hallucinated "ghost tokens."
+Conservation check: total weight $2.35 = 2 \times 1.0 + 0.35$, error exact $0.0$ (Exercise `E02-14` further verifies this law on a longer 10-frame dual-pause trajectory). CIF's practical vulnerability is **missing target-length supervision at inference**: in strong noise or long pauses, tiny positive biases in $\alpha_t$ eventually integrate past $1.0$ and emit hallucinated "ghost tokens."
 
 <a name="sec-2-4-5"></a>
 
@@ -770,25 +779,30 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 
 <a id="e02-01"></a>
 
-#### E02-01: HTK vs. Slaney 80-Band Mel Filterbanks and White-Noise Spectral Tilt
+#### E02-01: 128-Band HTK/Slaney Mel Empty-Filter Trap (`N_fft=256/400/512`) and `N_fft=1024` Rescue
 
-**Problem** (hand math + zero-GPU check): Construct $K_{\mathrm{mel}} = 80$ triangular Mel filterbanks over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$ and $N_{\mathrm{fft}} = 512$ under HTK (unit-peak) and Slaney (unit-area) rules. Using Eqs. (2-2)–(2-4), find: (1) Mel values at $f = 1{,}000\ \mathrm{Hz}$; (2) filter counts centered below $1\ \mathrm{kHz}$; (3) the ratio of mean top-quarter to bottom-quarter row sums under flat white noise.
+**Problem** (hand math + zero-GPU check): Modern audio foundations (Audio-MAE, Whisper v3, Qwen3-Omni AuT) expand Mel resolution to $K_{\mathrm{mel}} = 128$ bands over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$. Using Eqs. `(2-2)`–`(2-4)`, calculate: (1) the **full base width** $W_0 = f_2 - f_0$ of the 0th triangular filter $(f_0, f_2)$ under both the all-log HTK scale and the piecewise-linear Slaney scale; (2) across $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5,\; 40.0,\; 31.25\}\ \mathrm{Hz}$), how many **all-zero empty triangular filters** appear in HTK vs. Slaney, and why does `N_fft=400` leave 4 empty bands in HTK vs. 0 in Slaney while a $16\ \mathrm{ms}$ window (`N_fft=256`) leaves 13 empty bands even in Slaney? (3) After zero-padding to $N_{\mathrm{fft}} = 1{,}024$, what do the empty-filter counts and flat white-noise top-quarter to bottom-quarter ratios (Slaney vs. HTK) become?
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
-1. Part (1) plugs straight into Eqs. (2-2)–(2-3): HTK uses $2595\log_{10}(1 + f/700)$, while Slaney hits the linear splice endpoint $3f/200$ at $1000\ \mathrm{Hz}$.
-2. Part (3) key intuition: under flat white noise $|X|^2 \equiv 1$, band $b$'s output is simply its matrix row sum $\sum_k W[b, k]$; HTK triangles widen at high frequencies and inflate row sums, whereas Slaney's $2/(f_{b+2}-f_b)$ cancels width growth.
-3. **Common pitfall**: Do not confuse Figure 9(b)'s 40-band top-single-band gain ($>10\ \mathrm{dB}$ vs. band $0$) with this exercise's 80-band top-quarter vs. bottom-quarter mean ratio ($6.515\times$).
+1. Each triangle spans **two** Mel steps $(f_b, f_{b+2})$. By the Pigeonhole Principle, an open interval of full width $W_b = f_{b+2} - f_b$ is guaranteed to capture at least one interior DFT bin only when $W_b > \Delta f = f_s / N_{\mathrm{fft}}$; whenever $W_b < \Delta f$, triangles can straddle adjacent DFT bins with zero interior points!
+2. At $8{,}000\ \mathrm{Hz}$, HTK reaches $2840.0237\ \mathrm{mel}$ ($\Delta m \approx 22.0157\ \mathrm{mel}$, $f_1 \approx 13.81\ \mathrm{Hz}$, $f_2 \approx 27.89\ \mathrm{Hz}$), whereas Slaney's sub-$1\ \mathrm{kHz}$ linear floor maintains a wider step of $\approx 23.3828\ \mathrm{Hz}$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-- **(1) $1\ \mathrm{kHz}$ scale anchors**: HTK yields $2595 \log_{10}(1 + 1000/700) \approx 999.986\ \mathrm{mel}$; Slaney lands on exactly $15.0\ \mathrm{mel}$ at the splice point.
-- **(2) Sub-$1\ \mathrm{kHz}$ counts and white-noise tilt**: HTK places $28$ filters below $1\ \mathrm{kHz}$ vs. $26$ for Slaney. Under white noise, HTK's top-quarter to bottom-quarter mean ratio reaches **$6.515\times$** ($+8.1\ \mathrm{dB}$), whereas Slaney stays flat at **$1.005\times$**.
-- **Physical takeaway**: Whisper and `librosa` default to unit-area Slaney features; feeding unit-peak HTK features at inference injects over $8\ \mathrm{dB}$ of spurious high-frequency tilt.
+- **(1) 128-Mel first-triangle full base width**: HTK's first step is $13.8088\ \mathrm{Hz}$ with full base width $W_{\mathrm{HTK},0} = \mathbf{27.8901\ \mathrm{Hz}}$; Slaney's linear floor has step $23.3828\ \mathrm{Hz}$ and full base width $W_{\mathrm{Slaney},0} = 2 \times 23.3828 = \mathbf{46.7655\ \mathrm{Hz}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+- **(2) Pigeonhole empty-band counts**: At `N_fft = 400` ($\Delta f = 40.0\ \mathrm{Hz}$), HTK ($27.89 < 40.0$) suffers **$4$ completely empty zero-sum bands** (and still leaves **$1$ empty band** at `N_fft = 512`, $\Delta f = 31.25\ \mathrm{Hz}$), while Slaney ($46.77 > 40.0$) has **`0` empty bands**; however, under a $16\ \mathrm{ms}$ window `N_fft = 256` ($\Delta f = 62.5\ \mathrm{Hz} > 46.77\ \mathrm{Hz}$), Slaney likewise suffers **$13$ empty zero-sum bands**!
+- **(3) `N_fft = 1024` zero-padding rescue**: $\Delta f_{1024} = \mathbf{15.625\ \mathrm{Hz}} < 27.8901\ \mathrm{Hz}$, eliminating empty filters across both scales (**$0$**); under flat white noise, Slaney's top-quarter to bottom-quarter ratio stays flat at **$1.001\times$** versus **$6.525\times$** for unnormalized HTK.
 
 </details>
 
@@ -799,7 +813,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + zero-GPU check): Generate an $80$-frame voiced vowel trajectory at $f_s = 16\ \mathrm{kHz}$ of length $N = 400 + 79 \times 160 = 13{,}040$ samples (~$0.815\ \mathrm{s}$), and apply real STFT ($N_{\mathrm{fft}} = 400$, hop $H = 160$, periodic Hann window) plus weighted overlap-add inversion. Find the complex spectrogram shape, maximum absolute error inside $[400, N-400)$, and frequency bin spacing $\Delta f$ for $N_{\mathrm{fft}} \in \{256, 512, 1024\}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. A real signal's DFT is conjugate-symmetric, keeping $N_{\mathrm{fft}}/2 + 1$ non-negative frequency bins spaced by $\Delta f = f_s / N_{\mathrm{fft}}$.
 2. **Common pitfall**: Do not write $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 = 200$—that drops either $0\ \mathrm{Hz}$ DC or Nyquist. Also inspect only the interior WOLA-normalized steady-state interval, excluding the $400$-sample edges.
@@ -807,11 +821,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Shape and WOLA precision**: Non-negative bins equal $400/2 + 1 = 201$ across $80$ frames, giving shape **$201 \times 80$**; inside the WOLA-normalized interior, maximum absolute reconstruction error is **$3.33 \times 10^{-16}$** (double-precision machine zero).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Frequency grid**: $\Delta f$ equals **$62.50\ \mathrm{Hz}$** ($256$), **$31.25\ \mathrm{Hz}$** ($512$), and **$15.625\ \mathrm{Hz}$** ($1024$, printed as $15.62\ \mathrm{Hz}$).
-- **Physical takeaway**: The complex STFT is strictly lossless; short windows sharpen plosive transients while long windows resolve closely spaced harmonics.
 
 </details>
 
@@ -822,7 +841,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (zero-GPU code experiment): From `E02-02`'s $80$-frame $16\ \mathrm{kHz}$ signal, extract a $40$-band log-Mel spectrogram ($N_{\mathrm{fft}} = 400, H = 160$), build the $40 \times 40$ orthonormal DCT-II matrix $\mathbf{C}$ via Eq. (2-6), and stack $13$ static cepstra plus $\Delta$ and $\Delta^2$ ($W_\Delta = 2$, Eq. 2-7) into 39D MFCCs. Verify $\|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}\|_\infty$, the 39D shape, and the shift in off-diagonal covariance ratio from Eq. (2-8).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Run `chapter02_experiments` to inspect $\rho_{\mathrm{off}}(\mathbf{\Sigma})$ before and after orthogonal rotation.
 2. **Common pitfall**: Row $c = 0$ of DCT-II scales by $\sqrt{1/K_{\mathrm{mel}}}$, whereas rows $c \ge 1$ scale by $\sqrt{2/K_{\mathrm{mel}}}$; forgetting that distinction breaks orthonormality.
@@ -830,11 +849,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Orthonormality and shape**: The $40 \times 40$ DCT-II basis achieves $\max|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}| = \mathbf{5.06 \times 10^{-15}}$; concatenating static, delta, and delta-delta produces a **$39 \times 80$** feature matrix.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Decorrelation gain**: The off-diagonal covariance ratio drops from **$0.9225$** on raw log-Mel down to **$0.7821$** after DCT-II rotation while strictly conserving Frobenius norm.
-- **Physical takeaway**: DCT-II suits diagonal-covariance GMM-HMMs, yet destroys local frequency translation equivariance, so modern CNNs and ViTs ingest log-Mel directly.
 
 </details>
 
@@ -847,7 +871,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 (2) voiced ratio and $f_0$ MAE via normalized autocorrelation with parabolic refinement ($N_{\mathrm{win}} = 512, H = 160$, Eq. 2-10); (3) log-spectral distance ($\mathrm{LSD}$, Eq. 2-11) after damped pseudoinverse plus $16$-step Griffin-Lim inversion at $40$ vs. $8$ Mel bands.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Pitch sweeps $125\text{–}175\ \mathrm{Hz}$, corresponding to lags $m \in [91, 128]$ samples at $16\ \mathrm{kHz}$; pick the **earliest local peak** satisfying $r_\ell[m] \ge 0.92\max r_\ell$ to prevent octave halving.
 2. **Common pitfall**: Pad silent frames on both sides of the magnitude spectrogram before Griffin-Lim and crop back afterward, preventing near-zero Hann boundary weights from blowing up.
@@ -855,34 +879,45 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Energy and pitch**: Mean frame RMS energy is **$-12.56\ \mathrm{dB}$**; voiced ratio is **$1.0$** ($100\%$), and parabolic refinement cuts $f_0$ MAE to **$0.092\ \mathrm{Hz}$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Mel inversion distortion**: 40-band inversion gives $\mathrm{LSD} = \mathbf{26.428\ \mathrm{dB}}$, whereas 8-band compression degrades $\mathrm{LSD}$ to **$47.777\ \mathrm{dB}$** ($+21.35\ \mathrm{dB}$ worse).
-- **Physical takeaway**: Starving the filterbank of channels irreversibly fuses adjacent formants; no downstream inversion algorithm can restore lost spectral resolution.
 
 </details>
 
 <a id="e02-05"></a>
 
-#### E02-05: Seven-Layer Raw-Waveform CNN Stride and Receptive Field in wav2vec 2.0
+#### E02-05: Qwen3.5-Omni AuT 4-Stage 2D Mel Convolution $16\times$ Stride and Waveform Receptive Field
 
-**Problem** (hand math + check): wav2vec 2.0, HuBERT, and WavLM share a seven-layer unpadded 1D waveform CNN on $16\ \mathrm{kHz}$ PCM with $(k_l, s_l, d_l)$ equal to $(10, 5, 1)$, four layers of $(3, 2, 1)$, and two layers of $(2, 2, 1)$. Using Eqs. (2-12) and (2-13), compute cumulative stride $S_7$, receptive field $R_7$, output frame rate, and inter-frame overlap duration.
+**Problem** (hand math + check): Ultra-low-rate auditory front-ends (such as the $6.25\ \mathrm{Hz}$ tier of Qwen3.5-Omni AuT) stack **four centered 2D convolutions `Conv2D(k=(3,3), s=(2,2), d=(1,1))`** atop a $100\ \mathrm{Hz}$ Mel spectrogram ($16\ \mathrm{kHz}$ PCM, STFT window $N_{\mathrm{win}} = 400$ samples / $25\ \mathrm{ms}$, hop $H = 160$ samples / $10\ \mathrm{ms}$). Using Eqs. `(2-12)`, `(2-13)`, `(2-16)`, and `(2-17)`, calculate: (1) the 4-stage cumulative temporal stride $S_4$, output token rate, and hop in milliseconds; (2) the 2D Mel receptive field $(R_{4,t}, R_{4,f})$; and (3) the raw $16\ \mathrm{kHz}$ waveform receptive field $R_{\mathrm{wav}}$ in samples and milliseconds, plus the inter-token overlap duration.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
-1. Write out the prefix cumulative strides $S_0 \dots S_6$ first: `1, 5, 10, 20, 40, 80, 160`.
-2. **Common pitfall**: The recurrence $R_l = R_{l-1} + (k_l - 1)d_l S_{l-1}$ multiplies by the **previous** cumulative stride $S_{l-1}$, not the current $S_l$!
+1. Across four $(k=3, s=2, d=1)$ stages, prefix cumulative strides are $S_0=1, S_1=2, S_2=4, S_3=8$, reaching $S_4 = 16$.
+2. **Common pitfall**: When mapping $R_{\mathrm{mel}}$ back to waveform samples, always apply Eq. `(2-17)` $R_{\mathrm{wav}} = N_{\mathrm{win}} + (R_{\mathrm{mel}} - 1) H$ rather than $R_{\mathrm{mel}} \times H$, which undercounts the initial window overhang $N_{\mathrm{win}} - H = 240$ samples ($15\ \mathrm{ms}$)!
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-- **Stride and rate**: $S_7 = 5 \times 2^6 = \mathbf{320}$ samples, corresponding to a **$20.0\ \mathrm{ms}$** hop and **$50.0\ \mathrm{Hz}$** frame rate.
-- **Receptive field and overlap**: $R_7 = 1 + 9\cdot 1 + 2\cdot(5+10+20+40) + 1\cdot(80+160) = \mathbf{400}$ samples (**$25.0\ \mathrm{ms}$**); overlap is $(400 - 320)/16 = \mathbf{5.0\ \mathrm{ms}}$.
-- **Physical takeaway**: The seven-layer waveform stem mirrors classical speech processing's "$25\ \mathrm{ms}$ window, $20\ \mathrm{ms}$ hop" grid while learning the filter bases end to end.
+- **(1) Cumulative stride and token rate**: $S_4 = 2^4 = \mathbf{16}$ Mel frames, giving output rate $100\ \mathrm{Hz} / 16 = \mathbf{6.25\ \mathrm{Hz}}$ and hop $16 \times 10 = \mathbf{160.0\ \mathrm{ms}}$ ($2{,}560$ samples).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+- **(2) 2D Mel receptive field**: Time and frequency recurrences are symmetric: $R_{4,t} = R_{4,f} = 1 + 2 \times (1 + 2 + 4 + 8) = \mathbf{31}$ ($31$ Mel frames $\times 31$ Mel bands).
+- **(3) Raw waveform RF and overlap**: Substituting into Eq. `(2-17)` gives $R_{\mathrm{wav}} = 400 + (31 - 1) \times 160 = \mathbf{5{,}200}$ samples ($5{,}200 / 16 = \mathbf{325.0\ \mathrm{ms}}$), with inter-token waveform overlap $325.0 - 160.0 = \mathbf{165.0\ \mathrm{ms}}$.
 
 </details>
 
@@ -893,7 +928,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + check): Both encoders ingest $100\ \mathrm{Hz}$, 80-band Mel/Fbank features ($N_{\mathrm{win}} = 400$ / $25\ \mathrm{ms}$, $H = 160$ / $10\ \mathrm{ms}$ at $16\ \mathrm{kHz}$). Whisper uses two centered convolutions `[(3, 1, 1), (3, 2, 1)]`; SenseVoice uses Low Frame Rate stacking ($m = 7, n = 6$). Using Eqs. (2-12), (2-13), and (2-17), compute both output rates, hops, waveform receptive fields, and the stacked LFR channel width.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Compute $R_{\mathrm{mel}}$ in Mel frames first, then convert to raw waveform samples with Eq. (2-17): $R_{\mathrm{wav}} = N_{\mathrm{win}} + (R_{\mathrm{mel}} - 1)H$.
 2. **Common pitfall**: Never multiply $R_{\mathrm{mel}}$ directly by $H = 160$—the first frame spans $N_{\mathrm{win}} = 400$, not $160$, so multiplying directly undercounts by $240$ samples ($15\ \mathrm{ms}$).
@@ -901,11 +936,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Whisper Encoder**: Stride $2 \Rightarrow \mathbf{50.0\ \mathrm{Hz}}$ ($20.0\ \mathrm{ms}$); $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = 5$ frames, waveform RF $= 400 + 4\times 160 = \mathbf{1{,}040}$ samples (**$65.0\ \mathrm{ms}$**).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **SenseVoice LFR**: Stride $6 \Rightarrow \mathbf{16.67\ \mathrm{Hz}}$ ($60.0\ \mathrm{ms}$); $R_{\mathrm{mel}} = 7$ frames, waveform RF $= 400 + 6\times 160 = \mathbf{1{,}360}$ samples (**$85.0\ \mathrm{ms}$**); stacked channel width $7 \times 80 = \mathbf{560}$.
-- **Physical takeaway**: Parameter-free LFR slashes sequence length to one-third of Whisper's, driving high offline transcription throughput.
 
 </details>
 
@@ -916,7 +956,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + check): Both systems ingest $100\ \mathrm{Hz}$ Mel spectrograms ($N_{\mathrm{win}} = 400, H = 160, f_s = 16\ \mathrm{kHz}$) and feed the LLM at $12.5\ \mathrm{Hz}$. AuT uses three centered Conv2D layers with kernel $(3, 3)$, stride $(2, 2)$, dilation $(1, 1)$; Voxtral Realtime (`arXiv:2602.11298`) runs a 2-layer strictly causal conv stem `[(3, 1, 1), (3, 2, 1)]` to $50\ \mathrm{Hz}$, 32 layers of `750`-frame ($15.0\ \mathrm{s}$) causal sliding-window self-attention, and an exit `4×` frame-stacking MLP (`1280×4 → 3072`) to $12.5\ \mathrm{Hz}$. Using Eqs. (2-15)–(2-18), find AuT's 2D Mel and waveform spans, plus Voxtral Realtime's stem local waveform RF, conv lookahead, and final interface hop.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Do not splice the exit `4×` frame-stacking MLP across 32 layers of $15.0\ \mathrm{s}$ causal attention into the entry conv recurrence—evaluate pure conv RF strictly on the 2-layer entry stem `[(3, 1, 1), (3, 2, 1)]`.
 2. **Common pitfall**: Although Voxtral Realtime has zero conv and attention lookahead ($L_{\mathrm{la}} = 0$), its exit `4×` frame-stacking to $12.5\ \mathrm{Hz}$ still carries an $80\ \mathrm{ms}$ frame-accumulation hop $T_{\mathrm{hop}}$.
@@ -924,11 +964,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Qwen3-Omni AuT**: Cumulative stride $2^3 = 8 \Rightarrow 12.5\ \mathrm{Hz}$; both time and frequency Mel spans equal $1 + 2(1+2+4) = \mathbf{15}$ units, mapping to $400 + 14\times 160 = \mathbf{2{,}640}$ samples (**$165.0\ \mathrm{ms}$**).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Voxtral Realtime**: Entry 2-layer causal stem has stride $1\times 2 = 2 \Rightarrow 50\ \mathrm{Hz}$ and Mel RF $R_{\mathrm{mel}} = 1 + 2\cdot 1 + 2\cdot 1 = \mathbf{5}$ frames, mapping to local waveform RF $400 + 4\times 160 = \mathbf{1{,}040}$ samples (**$65.0\ \mathrm{ms}$**) with exact **$0.0\ \mathrm{ms}$** conv lookahead; after 32 layers of $15.0\ \mathrm{s}$ causal sliding attention, the exit `4×` frame-stacking MLP emits **$12.5\ \mathrm{Hz}$ ($80.0\ \mathrm{ms}$ hop)**.
-- **Physical takeaway**: At the same $12.5\ \mathrm{Hz}$ interface rate, centered convs trade $70\ \mathrm{ms}$ of future wait for wider initial context, while a causal stem + causal window + frame-stacking MLP zeros future lookahead at the $80\ \mathrm{ms}$ hop floor.
 
 </details>
 
@@ -939,7 +984,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + zero-GPU check): Consider a 3-layer Conv1D stack `[(3, 2, 1)] × 3` ($S_3 = 8, R_3 = 15$). (1) Using Eqs. (2-14) and (2-15), find the exact input index interval $[n_{\min}(2), n_{\max}(2)]$ at output step $t = 2$ and future lookahead count under strictly causal vs. centered padding. (2) On `E02-02`'s $80$-frame $100\ \mathrm{Hz}$ magnitude spectrogram, compute relative Frobenius error after naive block averaging to $50\ \mathrm{Hz}$ and $12.5\ \mathrm{Hz}$ followed by repetition.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Cumulative left padding is $P_3 = p_1^{\mathrm{left}}\cdot 1 + p_2^{\mathrm{left}}\cdot 2 + p_3^{\mathrm{left}}\cdot 4$, with $p^{\mathrm{left}} = 2$ (causal) or $1$ (centered).
 2. **Common pitfall**: The right endpoint in Eq. (2-14) is $S_3 t - P_3 + R_3 - 1$—do not forget the $-1$; cross-check zero right leak against [Chapter 0 Figure 145](00_math-foundations.md#sec-0-2-3).
@@ -947,11 +992,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Exact input spans**: Nominal position at $t = 2$ is $S_3 t = 16$. Strictly causal padding gives $P_3 = 14$, **$0$ lookahead frames**, and interval **`[2, 16]`**; centered padding gives $P_3 = 7$, **$7$ lookahead frames**, and interval **`[9, 23]`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Naive averaging distortion**: $2\times$ averaging to $50\ \mathrm{Hz}$ incurs relative error **$0.1196$**, surging to **$0.3570$** at $8\times$ ($12.5\ \mathrm{Hz}$), echoing the `ch02_stride_12hz.wav` counterexample in §2.1.5.
-- **Physical takeaway**: High-ratio temporal compression requires learned convolutions to encode temporal detail into channels; plain box-averaging smears plosive bursts away.
 
 </details>
 
@@ -962,7 +1012,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (zero-GPU code experiment): Feed `E02-03`'s $80 \times 40$ log-Mel spectrogram ($4$ synthetic vowels of $20$ consecutive frames each) into Lloyd $k$-means with deterministic $k$-means++ seeding (seed `2026`, $K = 4$, Eq. 2-19). Verify step count to convergence, monotonic inertia decrease from start to finish, and four-vowel cluster purity via Eq. (2-20).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Run `chapter02_experiments` to print the per-step inertia trace; cluster purity is permutation-invariant—sum each cluster's majority-class count and divide by $80$.
 2. **Common pitfall**: Purity is not fixed-index classification accuracy; cluster 0 does not have to align with vowel 0.
@@ -970,11 +1020,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Monotonic convergence**: Converges completely in **$3$ steps**, as within-cluster inertia drops strictly monotonically from **$19{,}467.87$** to **$7{,}392.66$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Cluster purity**: Raw Mel features reach four-vowel purity **$0.70$** ($70\%$).
-- **Physical takeaway**: Unsupervised $k$-means captures coarse vowel groups well enough to bootstrap HuBERT Iteration 1, though deeper contextual layers are still needed to denoise acoustics.
 
 </details>
 
@@ -985,7 +1040,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + check): Evaluate wav2vec 2.0's masked InfoNCE loss in Eq. (2-21) with $N_{\mathrm{neg}} = 3$ distractors and temperature $\kappa = 0.1$ under two geometries (in $\mathrm{nats}$): (1) cosine similarity $1.0$ with the positive and $0.0$ with all $3$ negatives; (2) orthogonal to both positive and negatives, verifying exact equality with Eq. (2-22)'s $\ln(1 + N_{\mathrm{neg}})$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Divide cosine similarities by $\kappa = 0.1$ to get logits, then plug into $-\ln\frac{e^{l_+}}{e^{l_+} + \sum e^{l_-}}$.
 2. **Common pitfall**: Use natural logarithms ($\mathrm{nats}$), not base-2 $\mathrm{bits}$; note $\ln(1 + 3e^{-10}) \approx 3e^{-10} \approx 0.000136$.
@@ -993,11 +1048,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Perfect alignment**: Logits $(10, 0, 0, 0)$ yield $\ln(1 + 3e^{-10}) \approx \mathbf{0.000136\ \mathrm{nats}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Orthogonal degenerate limit**: All logits are $0$, yielding uniform probability $1/4$ and exact loss $\ln 4 \approx \mathbf{1.386294\ \mathrm{nats}}$ (discrepancy $0.0$).
-- **Physical takeaway**: $\ln(1 + N_{\mathrm{neg}})$ serves as the diagnostic collapse alarm during contrastive pre-training.
 
 </details>
 
@@ -1008,7 +1068,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (zero-GPU code experiment): Build a $T = 64$-frame synthetic representation crossing $4$ phonemes with $4$ speakers: early layer speaker weight $0.85$, middle layer phoneme weight $0.85$, and noisy acoustic-reversion top layer (phoneme weight $0.65$). Compute middle-layer HuBERT masked cross-entropy on even frames ($T_{\mathrm{hub}} = 0.1$, Eq. 2-23) and compare $K = 4$ phoneme and speaker purities across all three layers.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Random chance purity for $4$ balanced classes is $1/4 = 0.25$; watch phoneme purity rise while speaker purity falls at the middle layer.
 2. **Common pitfall**: This is a 3-layer, 4-phoneme minimal probe—do not confuse its numbers with Figure 11's 12-layer, 12-phoneme sweep (`89.2% → 40.6%`).
@@ -1016,11 +1076,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Masked cross-entropy**: Middle-layer average cross-entropy across the $32$ masked even frames is just **$0.0111\ \mathrm{nats}$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Layerwise evolution**: Early $\to$ mid $\to$ top **phoneme purity** follows **`0.2500 → 1.0000 → 0.7969`** (inverted U), while **speaker purity** drops from **`1.0000`** early to **`0.2500`** mid-network.
-- **Physical takeaway**: Confirms that mid-to-upper SSL layers carry the purest phonetic semantics while top layers bend back slightly, motivating 60%–80% layer tapping or Eq. (2-24) weighted fusion.
 
 </details>
 
@@ -1031,7 +1096,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + zero-GPU unit test): Given features of shape $(B = 2, T' = 100, d_a = 16)$, target dimension $d_{\mathrm{llm}} = 24$, and stride $r = 4$: (1) find output shapes for a Frame-Stack MLP (hidden width $32$, Eq. 2-27) and a strictly causal strided Conv1D ($k = 5, r = 4$, Eq. 2-28); (2) add $+10.0$ strictly to future input indices $t \ge 41$ and find the maximum absolute change across causal output steps $0\text{–}10$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Strictly causal convolution uses $p_L = k - 1 = 4, p_R = 0$; substitute into Eq. (2-28) to confirm $T_a$.
 2. Output step $t = 10$ reads up to unpadded input index $r \cdot t = 4 \times 10 = 40$, stopping strictly before the perturbation onset at $41$!
@@ -1039,11 +1104,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Output shapes**: Both Frame-Stack MLP and strictly causal Conv1D emit **`(2, 25, 24)`** (causal length $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Zero future leakage**: Causal steps $0\text{–}10$ depend solely on $t \le 40$, so maximum absolute drift is identically **`0.0`**.
-- **Physical takeaway**: Running a large future step perturbation is the fastest, most reliable unit test to catch centered-padding or batch-norm leaks before shipping a streaming adapter.
 
 </details>
 
@@ -1054,7 +1124,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + check): Feed a single clip of shape $(1, 102, 16)$ into a Window Q-Former (Eq. 2-29) with window size $W = 17$, $N_q = 1$ shared learnable query ($d_q = 12$), and output width $d_{\mathrm{llm}} = 24$. Find the output tensor shape, temporal compression factor, and sum of cross-attention weights in window $0$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Compute window count $M_w = \lceil T' / W \rceil$, then multiply by $N_q$ for output sequence length.
 2. **Common pitfall**: Cross-attention softmax normalizes over the $W = 17$ queried audio keys, so the weights always sum to $1.0$.
@@ -1062,11 +1132,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Shape and compression**: $M_w = 102 / 17 = 6$ windows yield shape **`(1, 6, 24)`**, a **$17.0\times$** reduction (compressing a $50\ \mathrm{Hz}$ stream to $2.94\ \mathrm{Hz}$).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Attention conservation**: Weights across the $17$ frames in window $0$ sum strictly to **$1.0$**.
-- **Physical takeaway**: Window Q-Formers buy extreme token savings and length generalization at the cost of fine sub-$0.34\ \mathrm{s}$ timestamp resolution.
 
 </details>
 
@@ -1077,7 +1152,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + check): Given $T' = 10$ weights $\boldsymbol{\alpha} = [0.05, 0.05, 0.05, 0.40, 0.50, 0.30, 0.05, 0.05, 0.60, 0.70]$ and threshold $\beta_{\mathrm{cif}} = 1.0$, trace accumulator $a$ via Eqs. (2-30)–(2-31) to find total weight, emitted token count, firing indices, tail remainder, and conservation error.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Whenever cumulative weight crosses $1.0$, carry the excess $\alpha_{t,2} = a + \alpha_t - 1.0$ forward into $a$—never reset $a$ to zero!
 2. At the end of the scan, verify $\tilde{L}\cdot 1.0 + a_{\mathrm{rem}} = \sum \alpha_t$.
@@ -1085,11 +1160,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Frame-by-frame firings**: Silent frames $0\text{–}2$ total $0.15$ (skipped); $t = 3 \to 4$ reaches $1.05$, **firing at `t = 4`** (carry $0.05$); $t = 5\text{–}7$ reach $0.45$; $t = 8$ reaches $1.05$, **firing at `t = 8`** (carry $0.05$); $t = 9$ leaves remainder **$a_{\mathrm{rem}} = 0.75$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Conservation check**: Total weight is **$2.75$**, emitting **$\tilde{L} = 2$** tokens (indices `[4, 8]`), with $2 \times 1.0 + 0.75 = 2.75$ and exact error **$0.0$**.
-- **Physical takeaway**: CIF skips pauses and tracks speech rate automatically, though inference requires guarding against positive noise biases firing ghost tokens.
 
 </details>
 
@@ -1100,7 +1180,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 **Problem** (hand math + zero-GPU check): Using Eq. (2-32) with text hidden states $(B = 1, L_{\mathrm{txt}} = 8, d_{\mathrm{llm}} = 16)$ and audio context $(B = 1, T_a = 25, d_{\mathrm{llm}} = 16)$, run forward passes at $\gamma = 0.0$ and $\gamma = 0.8$. Find the maximum absolute shift from the input text states in both regimes and the cross-attention matrix shape.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. At $\gamma = 0$, $\tanh(0) = 0$ determines the answer immediately without computing attention scores.
 2. Text queries audio, so the attention map has shape $(L_{\mathrm{txt}}, T_a)$, not $(T_a, L_{\mathrm{txt}})$.
@@ -1108,11 +1188,16 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Zero init ($\gamma = 0.0$)**: $\tanh(0) = 0$, so maximum hidden-state drift is identically **$0.0$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Active gate ($\gamma = 0.8$)**: $\tanh(0.8) \approx 0.6640$ induces maximum shift **$0.43639$**; the cross-attention matrix has shape **`8 × 25`**.
-- **Physical takeaway**: Zero-initialized tanh gating lets multimodal layers grow smoothly out of an exact identity map, preventing cold-start gradient shock.
 
 </details>
 
@@ -1125,7 +1210,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 Using Eqs. (2-33) and (2-34), compute audio token counts, attention pair reduction ratios, and self-attention KV memory ($\mathrm{MiB}$) for raw $50\ \mathrm{Hz}$, $4\times$ MLP ($12.5\ \mathrm{Hz}$), Window Q-Former ($W = 17, N_q = 1$), and Gated Cross-Attention ($12.5\ \mathrm{Hz}$ external KV).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Per-token KV cache $= 2 \times 32 \times 8 \times 128 \times 2\ \mathrm{B} = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB} = 0.125\ \mathrm{MiB}$.
 2. **Common pitfall**: Under gated cross-attention, backbone self-attention only holds $L_{\mathrm{txt}} = 128$ tokens; the $7{,}500$ audio frames enter only the cross term $L_{\mathrm{txt}} T_a$, never the quadratic self-attention term or backbone KV cache.
@@ -1133,12 +1218,17 @@ Using Eqs. (2-33) and (2-34), compute audio token counts, attention pair reducti
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Raw $50\ \mathrm{Hz}$ baseline**: $30{,}000$ audio tokens ($30{,}128$ total), **$9.08 \times 10^8$** pairs, **$3{,}766.0\ \mathrm{MiB}$** KV cache.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **$4\times$ Frame-Stack MLP ($12.5\ \mathrm{Hz}$)**: $7{,}500$ audio tokens ($7{,}628$ total), **$5.82 \times 10^7$** pairs (**$15.6\times$** reduction), **$953.5\ \mathrm{MiB}$** KV cache.
 - **Window Q-Former & Gated Cross-Attention**: Window Q-Former keeps $\lceil 30{,}000 / 17 \rceil = \mathbf{1{,}765}$ tokens ($253.3\times$ cut, $236.6\ \mathrm{MiB}$ KV); Gated Cross-Attention requires only $128^2 + 128\times 7{,}500 = \mathbf{976{,}384}$ pairs (**$929.7\times$** cut) and locks backbone self-attention KV at $128 \times 0.125 = \mathbf{16.0\ \mathrm{MiB}}$.
-- **Physical takeaway**: Prefix adapters pay quadratic attention cost for full-depth multimodal interaction, whereas gated cross-attention decouples audio length from backbone KV at the expense of deep multi-hop mixing.
 
 </details>
 

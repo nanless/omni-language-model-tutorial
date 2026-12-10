@@ -155,8 +155,8 @@ def _make_trap_runner(
 EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E20-01", aliases=("E19-01",), tier=1,
-        title_zh="半精度 Softmax 指数上溢与对数和指数稳定化",
-        title_en="Half-Precision Softmax Exponential Overflow and Log-Sum-Exp Stabilization",
+        title_zh="查阅卡 1 · 半精度 Softmax 上溢与两步式 log(softmax) 单精度下溢陷阱",
+        title_en="Lookup Card 1: FP16 Softmax Overflow & Two-Step FP32 log(softmax) Underflow Trap",
         equations=("§20.3",), epistemic="exact", section="§20.3",
         kernel="appendix_a/core/numerical_traps.py",
         fn=_make_trap_runner("E20-01", trap_01_softmax_overflow, _assert_e19_01),

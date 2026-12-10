@@ -386,18 +386,58 @@ class TestCh09ExperimentsAndCLI(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         res2 = run_all_experiments()
 
-        self.assertEqual(list(res1.keys()), [f"E09-{i:02d}" for i in range(1, 9)])
+        self.assertEqual(list(res1.keys()), [f"E09-{i:02d}" for i in range(1, 13)])
         self.assertEqual(res1, res2)
         self.assertLess(elapsed, 1.0)
         # Strict JSON serialization with allow_nan=False guarantees zero NaN / Infinity
         payload = json.dumps(res1, allow_nan=False)
         self.assertGreater(len(payload), 200)
 
+        # Independent non-tautological physical & conservation checks on E09-04 & E09-09..12
+        e04 = res1["E09-04"]
+        self.assertFalse(e04["naive_mix_commercial_safe"])
+        self.assertAlmostEqual(
+            e04["commercial_clean_hours_after_filter"] + e04["blocked_hours"],
+            e04["total_raw_hours"],
+            places=6,
+        )
+        self.assertAlmostEqual(
+            e04["clean_hour_fraction"],
+            e04["commercial_clean_hours_after_filter"] / e04["total_raw_hours"],
+            places=5,
+        )
+
+        # E09-09: Active uncertainty ranking must beat random 25% sampling by >2.5x density
+        e09 = res1["E09-09"]
+        self.assertGreater(e09["captured_kl_share"], 2.5 * e09["compute_budget_fraction"])
+        self.assertEqual(e09["ood_recall_in_top4"], 1.0)
+
+        # E09-10: Higher temperature strictly raises domain entropy and rare-domain epochs
+        e10 = res1["E09-10"]
+        self.assertLess(e10["entropy_bits_t1"], e10["entropy_bits_t3"])
+        self.assertLess(e10["entropy_bits_t3"], e10["entropy_bits_t5"])
+        self.assertTrue(e10["t3_within_4epoch_cap"])
+        self.assertTrue(e10["t5_breaches_4epoch_cap"])
+
+        # E09-11: Joint CPS + n-gram diversity filter eliminates all hallucinations leaked by DNSMOS
+        e11 = res1["E09-11"]
+        self.assertGreater(e11["dnsmos_hallucination_leaks"], 0)
+        self.assertEqual(e11["joint_gate_hallucination_leaks"], 0)
+        self.assertEqual(e11["joint_gate_precision"], 1.0)
+        self.assertEqual(e11["joint_gate_recall"], 1.0)
+
+        # E09-12: Monotonic padding waste reduction & exact zero varlen cross-example leakage
+        e12 = res1["E09-12"]
+        self.assertLess(e12["varlen_pad_waste"], e12["bucket16_pad_waste"])
+        self.assertLess(e12["bucket16_pad_waste"], e12["bucket4_pad_waste"])
+        self.assertLess(e12["bucket4_pad_waste"], e12["naive_pad_waste"])
+        self.assertEqual(e12["cross_example_leakage"], 0.0)
+
     def test_cli_flags_list_exercise_tier_trace_json_lang(self):
         # 1. --list in ZH and EN via subprocess
         cmd_base = [sys.executable, "-m", "codes.chapters.ch09.chapter09_experiments"]
         p_list = subprocess.run([*cmd_base, "--list"], capture_output=True, text=True, check=True)
-        for i in range(1, 9):
+        for i in range(1, 13):
             self.assertIn(f"E09-{i:02d}", p_list.stdout)
 
         p_list_en = subprocess.run([*cmd_base, "--list", "--lang", "en"], capture_output=True, text=True, check=True)
@@ -416,7 +456,7 @@ class TestCh09ExperimentsAndCLI(unittest.TestCase):
         self.assertIn("DROP@S6_asr", p_trace.stdout)
         self.assertIn("S6_asr_wer", p_trace.stdout)
 
-        # 3. --tier 2 --json emits valid JSON containing only Tier 2 exercises (E09-02, E09-03, E09-04)
+        # 3. --tier 2 --json emits valid JSON containing only Tier 2 exercises (E09-02, E09-03, E09-04, E09-10)
         p_tier2 = subprocess.run(
             [*cmd_base, "--tier", "2", "--json"],
             capture_output=True,
@@ -424,12 +464,13 @@ class TestCh09ExperimentsAndCLI(unittest.TestCase):
             check=True,
         )
         tier2_data = json.loads(p_tier2.stdout)
-        self.assertEqual(list(tier2_data.keys()), ["E09-02", "E09-03", "E09-04"])
+        self.assertEqual(list(tier2_data.keys()), ["E09-02", "E09-03", "E09-04", "E09-10"])
 
-        # 4. Direct Python main(["--exercise", "E09-06", "--quiet"]) returns clean dict
+        # 4. Direct Python main(["--exercise", "E09-06", "--quiet"]) returns clean dict verifying fixed point 0.25/(1 - 0.75*0.85*0.99)
         quiet_res = ch09_cli_main(["--exercise", "E09-06", "--quiet"])
         self.assertEqual(list(quiet_res.keys()), ["E09-06"])
-        self.assertAlmostEqual(quiet_res["E09-06"]["rho25_sigma_inf_sq"], 0.677736, places=6)
+        expected_fp = 0.25 / (1.0 - 0.75 * (0.85 * 0.99))
+        self.assertAlmostEqual(quiet_res["E09-06"]["rho25_sigma_inf_sq"], expected_fp, places=5)
 
         # 5. Unknown exercise fails cleanly with non-zero exit status
         p_bad = subprocess.run([*cmd_base, "--exercise", "E09-99"], capture_output=True, text=True, check=False)

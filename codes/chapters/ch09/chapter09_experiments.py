@@ -694,8 +694,160 @@ def _run_e09_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
+def _run_e09_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-09 [Tier 1 Warmup]: SALAD Active Uncertainty Curation — Per-Clip KL Ranking & Pruning."""
+    rng = np.random.default_rng(909)
+    n_clips, vocab = 16, 6
+    teacher_logits = rng.normal(0.0, 1.5, size=(n_clips, vocab))
+    noise_scale = np.array([1.45, 1.35, 1.25, 1.15] + [0.18] * 12, dtype=np.float64)[:, None]
+    student_logits = teacher_logits + rng.normal(0.0, 1.0, size=(n_clips, vocab)) * noise_scale
+
+    per_clip_kl: list[float] = []
+    for idx in range(n_clips):
+        t_row = teacher_logits[idx : idx + 1]
+        s_row = student_logits[idx : idx + 1]
+        tgt = np.array([int(np.argmax(t_row[0]))], dtype=np.int64)
+        per_clip_kl.append(float(salad_kl_alignment_objective(t_row, s_row, tgt, lambda_ce=0.0)["kl_loss"]))
+
+    kl_arr = np.asarray(per_clip_kl, dtype=np.float64)
+    total_kl = float(np.sum(kl_arr))
+    top_k = 4
+    top_idx = np.argsort(kl_arr)[::-1][:top_k]
+    captured_kl_share = float(np.sum(kl_arr[top_idx]) / max(total_kl, 1e-12))
+    uniform_expected_share = top_k / float(n_clips)
+
+    if trace:
+        if lang == "en":
+            print(format_trace_step(1, "16-clip candidate pool mean/max forward KL", f"mean={float(np.mean(kl_arr)):.4f}, max={float(np.max(kl_arr)):.4f} nats"))
+            print(format_trace_step(2, "Top-25% (4/16) SALAD uncertainty selection", f"idx={top_idx.tolist()}, KL share={captured_kl_share*100:.2f}% vs random 25.00% ({captured_kl_share/uniform_expected_share:.2f}x density)"))
+        else:
+            print(format_trace_step(1, "16 片段候选池均值/最大前向 KL", f"mean={float(np.mean(kl_arr)):.4f}, max={float(np.max(kl_arr)):.4f} nats"))
+            print(format_trace_step(2, "Top-25% (4/16) SALAD 主动筛选", f"命中={top_idx.tolist()}, 捕获 KL 信号={captured_kl_share*100:.2f}% vs 随机 25.00%（密度提升 {captured_kl_share/uniform_expected_share:.2f}x）"))
+
+    return {
+        "pool_size": n_clips,
+        "selected_k": top_k,
+        "compute_budget_fraction": round(uniform_expected_share, 4),
+        "top_selected_indices": [int(i) for i in top_idx],
+        "captured_kl_share": round(captured_kl_share, 4),
+        "info_density_gain_x": round(captured_kl_share / uniform_expected_share, 3),
+        "ood_recall_in_top4": round(float(np.sum(top_idx < 4) / 4.0), 4),
+    }
+
+
+def _run_e09_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-10 [Tier 2 Hand Derivation]: 5-Domain Temperature Mixing Entropy & Rare-Domain Epoch Cap."""
+    raw_shares = np.array([50.0, 25.0, 15.0, 8.0, 2.0], dtype=np.float64)
+    total_corpus_tokens_b = 200.0
+    training_budget_tokens_b = 150.0
+    rare_available_b = total_corpus_tokens_b * (raw_shares[-1] / 100.0)
+
+    rows: dict[str, dict[str, float]] = {}
+    for idx, t_mix in enumerate((1.0, 2.0, 3.0, 5.0), start=1):
+        mix = five_domain_temperature_mix(raw_shares, t_mix=t_mix)
+        probs = np.asarray(mix["probs"], dtype=np.float64)
+        entropy_bits = float(-np.sum(probs * np.log2(np.maximum(probs, 1e-15))))
+        rare_sampled_b = training_budget_tokens_b * float(probs[-1])
+        rare_epochs = rare_sampled_b / rare_available_b
+        rows[f"T{int(t_mix)}"] = {
+            "entropy_bits": round(entropy_bits, 4),
+            "rare_share": round(float(probs[-1]), 4),
+            "rare_epochs": round(rare_epochs, 3),
+        }
+        if trace:
+            flag = "BREACH >4 ep!" if rare_epochs > 4.0 else "SAFE <=4 ep"
+            print(
+                format_trace_step(
+                    idx,
+                    f"T_mix={t_mix:.1f}",
+                    f"H={entropy_bits:.4f} bits, rare_share={probs[-1]*100:.2f}%, rare_epochs={rare_epochs:.2f}x ({flag})",
+                )
+            )
+
+    return {
+        "entropy_bits_t1": rows["T1"]["entropy_bits"],
+        "entropy_bits_t3": rows["T3"]["entropy_bits"],
+        "entropy_bits_t5": rows["T5"]["entropy_bits"],
+        "rare_epochs_t1": rows["T1"]["rare_epochs"],
+        "rare_epochs_t2": rows["T2"]["rare_epochs"],
+        "rare_epochs_t3": rows["T3"]["rare_epochs"],
+        "rare_epochs_t5": rows["T5"]["rare_epochs"],
+        "t3_within_4epoch_cap": bool(rows["T3"]["rare_epochs"] <= 4.0),
+        "t5_breaches_4epoch_cap": bool(rows["T5"]["rare_epochs"] > 4.0),
+    }
+
+
+def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-11 [Tier 3 Code Lab]: Pseudo-Label Silence-Hallucination Filter (CPS + 4-Gram Diversity Gate)."""
+    candidates = (
+        ("P01_clean_news", 10.0, 3.42, "今天上午全模态语音评测基准正式发布并开源全部脚本", True),
+        ("P02_clean_dialog", 8.0, 3.18, "请帮我核对一下第三章流式声码器的首包延迟预算", True),
+        ("P03_bgm_loop_halluc", 12.0, 3.25, "感谢观看感谢观看感谢观看感谢观看感谢观看感谢观看", False),
+        ("P04_silence_sub_halluc", 15.0, 3.12, "请订阅点赞转发请订阅点赞转发请订阅点赞转发", False),
+        ("P05_fast_gibberish", 2.0, 3.15, "啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊", False),
+        ("P06_empty_music_drop", 14.0, 3.30, "嗯", False),
+    )
+    dnsmos_only_kept = 0
+    dnsmos_halluc_leaked = 0
+    joint_kept = 0
+    joint_true_clean = 0
+    total_true_clean = sum(1 for *_, is_clean in candidates if is_clean)
+
+    for idx, (cid, dur_s, mos, text, is_clean) in enumerate(candidates, start=1):
+        cps = len(text) / dur_s
+        grams = [text[i : i + 4] for i in range(max(len(text) - 3, 1))]
+        unique_4gram_ratio = len(set(grams)) / float(len(grams))
+        mos_ok = mos >= 3.0
+        joint_ok = mos_ok and (1.2 <= cps <= 9.0) and (unique_4gram_ratio >= 0.65)
+        if mos_ok:
+            dnsmos_only_kept += 1
+            if not is_clean:
+                dnsmos_halluc_leaked += 1
+        if joint_ok:
+            joint_kept += 1
+            if is_clean:
+                joint_true_clean += 1
+        if trace:
+            verdict = "KEEP" if joint_ok else "REJECT_HALLUC"
+            print(format_trace_step(idx, cid, f"MOS={mos:.2f}, CPS={cps:.2f} ch/s, uniq4g={unique_4gram_ratio:.2f} -> {verdict}"))
+
+    return {
+        "total_candidates": len(candidates),
+        "dnsmos_only_kept": dnsmos_only_kept,
+        "dnsmos_hallucination_leaks": dnsmos_halluc_leaked,
+        "joint_gate_kept": joint_kept,
+        "joint_gate_precision": round(joint_true_clean / max(joint_kept, 1), 4),
+        "joint_gate_recall": round(joint_true_clean / max(total_true_clean, 1), 4),
+        "joint_gate_hallucination_leaks": int(joint_kept - joint_true_clean),
+    }
+
+
+def _run_e09_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+    """E09-12 [Tier 4 System Design]: Cluster-Scale Long-Tail Sequence Packing — Buckets vs. cu_seqlens."""
+    rng = np.random.default_rng(912)
+    durs = np.clip(rng.lognormal(mean=1.95, sigma=0.85, size=384), 1.0, 60.0)
+    b1 = sequence_packing_and_varlen_calculator(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=60.0, pack_context_tokens=2048, n_buckets=1)
+    b4 = sequence_packing_and_varlen_calculator(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=60.0, pack_context_tokens=2048, n_buckets=4)
+    b16 = sequence_packing_and_varlen_calculator(durs, token_rate_hz=12.5, fixed_batch_size=16, max_duration_s=60.0, pack_context_tokens=2048, n_buckets=16)
+
+    if trace:
+        print(format_trace_step(1, "Naive fixed padding (60 s max)", f"pad_waste={b1['naive_pad_waste']*100:.2f}%"))
+        print(format_trace_step(2, "Dynamic length bucketing (B=4 -> B=16)", f"waste={b4['bucket_pad_waste']*100:.2f}% -> {b16['bucket_pad_waste']*100:.2f}% (attn {b16['attn_flop_speedup_bucket']:.2f}x)"))
+        print(format_trace_step(3, "Varlen cu_seqlens stream packing (2048)", f"waste={b16['varlen_pad_waste']*100:.2f}%, attn_speedup={b16['attn_flop_speedup_varlen']:.2f}x, leakage={b16['cross_example_leakage']:.1f}"))
+
+    return {
+        "naive_pad_waste": round(float(b1["naive_pad_waste"]), 4),
+        "bucket4_pad_waste": round(float(b4["bucket_pad_waste"]), 4),
+        "bucket16_pad_waste": round(float(b16["bucket_pad_waste"]), 4),
+        "varlen_pad_waste": round(float(b16["varlen_pad_waste"]), 4),
+        "attn_speedup_bucket16_x": round(float(b16["attn_flop_speedup_bucket"]), 2),
+        "attn_speedup_varlen_x": round(float(b16["attn_flop_speedup_varlen"]), 2),
+        "cross_example_leakage": float(b16["cross_example_leakage"]),
+    }
+
+
 # ---------------------------------------------------------------------------
-# Declarative Exercise Registry (8 dedicated Chapter 9 exercises)
+# Declarative Exercise Registry (12 dedicated Chapter 9 exercises E09-01..12)
 # ---------------------------------------------------------------------------
 
 _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
@@ -741,14 +893,14 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E09-04",
         "tier": 2,
-        "title_zh": "六源多模态预训练四层数据许可传染与评测防污审计",
-        "title_en": "6-Source Multimodal 4-Layer Data Licensing & Contamination Audit",
+        "title_zh": "2026 五源 74.1 万小时四层许可传染与评测防污审计",
+        "title_en": "2026 5-Source 741k-Hour 4-Layer License & Decontamination Audit",
         "equations": ("§9.2.3", "§9.4.1"),
         "epistemic": "exact",
         "section": "§9.2.3",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "观察仅做片段 LSH 去重为何仍遗留 20% 说话人同源泄露，必须叠加说话人互斥切分。",
-        "try_it_en": "Inspect why clip-level LSH alone leaves 20% same-speaker leakage until speaker-disjoint splitting runs.",
+        "try_it_zh": "观察 DuplexChat/Emilia2 整库硬阻断后仅剩 96,034.0 h（12.96%）洁净商用语料。",
+        "try_it_en": "Inspect why hard-blocking DuplexChat/Emilia2 leaves 96,034.0 h (12.96%) clean commercial audio.",
         "fn": _run_e09_04,
     },
     {
@@ -802,6 +954,58 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "try_it_zh": "观察 WebDataset 1000 片段/分片带来 3,000× 元数据 IOPS 降幅与 varlen 零跨样本泄漏。",
         "try_it_en": "Observe 3,000x metadata IOPS reduction from WebDataset shards and exact 0.0 varlen cross-doc leakage.",
         "fn": _run_e09_08,
+    },
+    {
+        "id": "E09-09",
+        "tier": 1,
+        "title_zh": "SALAD 主动不确定性筛选：教师-学生逐样本 KL 排序与冗余裁剪",
+        "title_en": "SALAD Active Uncertainty Curation: Per-Clip KL Ranking & Redundancy Pruning",
+        "equations": ("Eq. 9-2",),
+        "epistemic": "exact",
+        "section": "§9.1.3",
+        "kernel": "ch09/core/data_pretraining.py",
+        "try_it_zh": "仅保留 Top-25% 高 KL 信息增益语音，观察捕获 >65% 蒸馏信号同时省下 75% 算力。",
+        "try_it_en": "Keep only the top-25% high-KL speech clips to capture >65% distillation signal at 25% compute.",
+        "fn": _run_e09_09,
+    },
+    {
+        "id": "E09-10",
+        "tier": 2,
+        "title_zh": "五域多语种温度采样熵增与低资源过拟合轮次硬上限核算",
+        "title_en": "5-Domain Temperature Mixing Entropy & Rare-Domain Epoch-Cap Audit",
+        "equations": ("§9.5.1",),
+        "epistemic": "exact",
+        "section": "§9.5.1",
+        "kernel": "ch09/core/data_pretraining.py",
+        "try_it_zh": "核算 T_mix 从 1 升至 5 时 2% 稀缺语种有效复读轮次如何突破 4-epoch 记忆红线。",
+        "try_it_en": "Audit how raising T_mix from 1 to 5 pushes the 2% rare domain past a 4-epoch memorization cap.",
+        "fn": _run_e09_10,
+    },
+    {
+        "id": "E09-11",
+        "tier": 3,
+        "title_zh": "野生语料伪标签静音幻觉猎手：字速异常与 4-Gram 复读熵联合门禁",
+        "title_en": "Pseudo-Label Silence-Hallucination Filter: CPS & 4-Gram Entropy Gate",
+        "equations": ("Eq. 9-3",),
+        "epistemic": "exact",
+        "section": "§9.3.2",
+        "kernel": "ch09/core/data_pretraining.py",
+        "try_it_zh": "对比单靠 DNSMOS 漏放的静音字幕幻觉，验证字速+重复率联合门禁实现 100% 拦截。",
+        "try_it_en": "Verify joint speech-rate (CPS) + n-gram diversity filtering catches 100% of Whisper silence hallucinations.",
+        "fn": _run_e09_11,
+    },
+    {
+        "id": "E09-12",
+        "tier": 4,
+        "title_zh": "万卡流式长尾序列打包：动态分桶 vs. cu_seqlens 零泄漏注意力账本",
+        "title_en": "Cluster-Scale Long-Tail Sequence Packing: Dynamic Buckets vs. cu_seqlens",
+        "equations": ("§9.5.2",),
+        "epistemic": "exact",
+        "section": "§9.5.2",
+        "kernel": "ch09/core/data_pretraining.py",
+        "try_it_zh": "扫描分桶数 B=1..16 与 varlen 打包上限，量化有效 token 利用率与二次方注意力提速。",
+        "try_it_en": "Sweep bucket count B=1..16 against varlen cu_seqlens packing to quantify utilization and FLOP speedup.",
+        "fn": _run_e09_12,
     },
 )
 

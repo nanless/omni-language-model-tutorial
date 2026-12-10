@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9ff3aaa8e629">
+<meta name="tutorial-source-digest" content="da5bc02a956d">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -399,6 +399,7 @@ window.MathJax = {
 <ul class="toc-sub">
 <li><a href="#h3-本章关卡与全书按需数学路线总览">本章关卡与全书按需数学路线总览</a></li>
 <li><a href="#h3-dsp-与纯文本大模型双背景自检跳读表">DSP 与纯文本大模型双背景自检跳读表</a></li>
+<li><a href="#h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</a></li>
 <li><a href="#sec-0-1">0.1 关卡 1A：采样定理、量化信噪比、分贝与信息论概率</a></li>
 <li><a href="#sec-0-1-1">0.1.1 采样定理与奈奎斯特混叠折叠</a></li>
 <li><a href="#sec-0-1-2">0.1.2 均匀 PCM 量化信噪比、码率算术与分贝标度</a></li>
@@ -587,13 +588,51 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（本章要点 / 对应公式）"><table>
+<thead>
+<tr>
+<th scope="col">本章要点</th>
+<th scope="col">对应公式</th>
+<th scope="col">对应配图</th>
+<th scope="col">对应实验 / 练习</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采样混叠、均匀 PCM 信噪比与分贝标度（<a href="#sec-0-1">§0.1</a>）</td>
+<td><a class="eq-ref" href="#eq-0-1">式 (0-1)</a> ～ <a class="eq-ref" href="#eq-0-4">式 (0-4)</a></td>
+<td><a class="fig-ref" href="#fig-88">图 88</a>、<a class="fig-ref" href="#fig-1">图 1</a></td>
+<td><a href="#e00-01"><code>E00-01</code></a></td>
+</tr>
+<tr>
+<td>数值稳定 Softmax、交叉熵与非对称 KL 散度（<a href="#sec-0-1">§0.1</a>）</td>
+<td><a class="eq-ref" href="#eq-0-5">式 (0-5)</a> ～ <a class="eq-ref" href="#eq-0-6">式 (0-6)</a></td>
+<td><a class="fig-ref" href="#fig-1">图 1</a></td>
+<td><a href="#e00-02"><code>E00-02</code></a>、<a href="#e00-03"><code>E00-03</code></a></td>
+</tr>
+<tr>
+<td>STFT、Hann 窗 NOLA/COLA 重建与对数梅尔投影（<a href="#sec-0-2">§0.2</a>）</td>
+<td><a class="eq-ref" href="#eq-0-7">式 (0-7)</a> ～ <a class="eq-ref" href="#eq-0-9">式 (0-9)</a></td>
+<td><a class="fig-ref" href="#fig-89">图 89</a>、<a class="fig-ref" href="#fig-2">图 2</a>、<a class="fig-ref" href="#fig-145">图 145</a></td>
+<td><a href="#e00-04"><code>E00-04</code></a>、<a href="#e00-05"><code>E00-05</code></a></td>
+</tr>
+<tr>
+<td>1D 因果卷积感受野递推、因果注意力与 1D RoPE（<a href="#sec-0-2">§0.2</a>）</td>
+<td><a class="eq-ref" href="#eq-0-10">式 (0-10)</a> ～ <a class="eq-ref" href="#eq-0-12">式 (0-12)</a></td>
+<td><a class="fig-ref" href="#fig-3">图 3</a>、<a class="fig-ref" href="#fig-90">图 90</a>、<a class="fig-ref" href="#fig-4">图 4</a></td>
+<td><a href="#e00-06"><code>E00-06</code></a> ～ <a href="#e00-08"><code>E00-08</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
 <h2 id="sec-0-1">0.1 关卡 1A：采样定理、量化信噪比、分贝与信息论概率</h2>
 <p>本节只使用实数代数、单变量积分与离散概率，不引入任何复数或反向传播梯度。读完本节即可进入<a href="01_problem-definition.html">第 1 章</a>。先看<a class="fig-ref" href="#fig-88">图 88</a>，建立全书数学关卡与章节依赖的全局坐标。</p>
 <figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures/fig88_concept_gate_roadmap.png" title="点击查看原尺寸图"><img alt="图88 四关卡数学进阶路线与全书章节依赖地图" src="../figures/fig88_concept_gate_roadmap.png" /></a><figcaption>图88 四关卡数学进阶路线与全书章节依赖地图</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-88">图 88</a> 时按从左到右把握三层递进关系：左端<strong>关卡 1A → 1B</strong> 构成本章最小信号与注意力底座；中段<strong>关卡 2a → 2b</strong> 在第 3～6 章遇到具体模块时就地推导离散量化、多流延迟、CTC 与流匹配；右端紫色虚线<strong>关卡 3</strong> 收录于<a href="22_appendix-advanced-math.html">附录 C</a> 供高阶章节按需查阅。</p>
 <h3 id="sec-0-1-1">0.1.1 采样定理与奈奎斯特混叠折叠</h3>
 <p>麦克风捕捉的连续声压记为实函数 $x_{\mathrm{c}}(t_{\mathrm{c}})$。真实人声与音乐的能量按频段分工明确：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（声学频段 / 典型频率范围）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（声学频段 / 典型频率范围）"><table>
 <thead>
 <tr>
 <th scope="col">声学频段</th>
@@ -653,7 +692,7 @@ f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \oper
 R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps}, \qquad R_{\mathrm{tok}} = f_r \sum_{q=1}^{Q}\log_2 V_q\ \mathrm{bps},\\
 G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right).
 \end{aligned}\tag{0-3}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（音频表示形态 / 速率与位宽/码本规格）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（音频表示形态 / 速率与位宽/码本规格）"><table>
 <thead>
 <tr>
 <th scope="col">音频表示形态</th>
@@ -691,7 +730,7 @@ G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\lef
 </table></div>
 <p>注意<strong>分贝多帧平均陷阱</strong>：由于 $\log_{10}$ 严格凹，Jensen 不等式保证先取分贝再算术平均恒低估真实平均功率，例如 $0\ \mathrm{dB}$（$P_1=1$）与 $20\ \mathrm{dB}$（$P_2=100$）两帧的真实平均能量为 $10\log_{10}(50.5) = \mathbf{17.03\ \mathrm{dB}}$，直接均分分贝却误得 $10.0\ \mathrm{dB}$（低估逾 $7\ \mathrm{dB}$）。聚合多帧能量指标时务必<strong>先在线性功率域求均值，最后一步再转分贝</strong>。</p>
 <p><strong>本章 4 段确定性试听对照（点播前请先调低音量）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频文件 / 信号配置与物理现象）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频文件 / 信号配置与物理现象）"><table>
 <thead>
 <tr>
 <th scope="col">试听音频文件</th>
@@ -810,7 +849,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <h2 id="sec-0-3">0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）</h2>
 <p>恭喜读完第 0 章！你已经掌握了进入第 1～2 章所需的全部数学与信号底座。为了彻底消除跨章重复推导，下表列出本章 12 条核心公式及迁入下游主讲章节的专用数学工具位置，遇到时再按需翻阅即可。</p>
 <h3 id="sec-0-3-1">0.3.1 本章公式与后续章节专用数学归口检索表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（知识模块 / 核心公式或定理）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（知识模块 / 核心公式或定理）"><table>
 <thead>
 <tr>
 <th scope="col">知识模块</th>
@@ -901,120 +940,154 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </code></pre>
 <p><a id="e00-01"></a></p>
 <h4 id="e00-01-heading">E00-01：宽动态语音下 12-bit 与 24-bit PCM 的有效信噪比及功率/幅值分贝换算</h4>
-<ol>
-<li><strong>输入与目标</strong>：设某段带轻声停顿的真实语音峰均比为 $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$。求 <code>12-bit</code> 与 <code>24-bit</code> 均匀 PCM 在满幅正弦标尺下的理论 SQNR 及该语音下的有效 SQNR，并对比功率放大 $4\times$ 与幅值放大 $4\times$ 的分贝增益。</li>
-<li><strong>独立心算提示</strong>：满幅正弦套<a class="eq-ref" href="#eq-0-2">式 (0-2)</a>，真实语音用 $6.0206 B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$；功率用 $10\log_{10}$，幅值用 $20\log_{10}$。</li>
-</ol>
+<p><strong>题目</strong>：设某段带轻声停顿的真实语音峰均比为 $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$。求 <code>12-bit</code> 与 <code>24-bit</code> 均匀 PCM 在满幅正弦标尺下的理论 SQNR 及该语音下的有效 SQNR，并对比功率放大 $4\times$ 与幅值放大 $4\times$ 的分贝增益。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>满幅正弦基准套用<a class="eq-ref" href="#eq-0-2">式 (0-2)</a>；宽动态真实语音的有效 SQNR 取决于峰均比偏移 $4.7712 - \mathrm{CF}_{\mathrm{dB}}$；分贝换算需区分功率量（$10\log_{10}$）与幅值量（$20\log_{10}$）。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>先写出位深每增加 $1\ \mathrm{bit}$ 带来的量化信噪比增量 $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$，以及真实语音相对满幅正弦的峰均比落差 $\Delta_{\mathrm{CF}} = 12.0 - 3.0103 = 8.9897\ \mathrm{dB}$；再分别代入 $B_{\mathrm{bit}} \in \{12, 24\}$ 与增益倍数 $4\times$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>满幅正弦与真实语音 SQNR</strong>：<code>12-bit</code> 满幅正弦为 $6.0206\times 12 + 1.7609 = \mathbf{74.0081\ \mathrm{dB}}$，扣除高于正弦 $8.9897\ \mathrm{dB}$ 的峰均比后有效 SQNR 为 <strong>$65.0184\ \mathrm{dB}$</strong>；<code>24-bit</code> 满幅正弦为 <strong>$146.2553\ \mathrm{dB}$</strong>，有效 SQNR 为 <strong>$137.2656\ \mathrm{dB}$</strong>（精确相差 $12 \times 6.0206 = \mathbf{72.2472\ \mathrm{dB}}$）。</li>
-<li><strong>功率 vs. 幅值分贝</strong>：功率 $4\times$ 对应 $10\log_{10} 4 = \mathbf{+6.0206\ \mathrm{dB}}$；幅值 $4\times$（功率 $16\times$）对应 $20\log_{10} 4 = \mathbf{+12.0412\ \mathrm{dB}}$。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong><code>12-bit</code> / <code>24-bit</code> SQNR</strong>：<code>12-bit</code> 满幅正弦 <strong>$74.0081\ \mathrm{dB}$</strong>、有效语音 <strong>$65.0184\ \mathrm{dB}$</strong>；<code>24-bit</code> 满幅正弦 <strong>$146.2553\ \mathrm{dB}$</strong>、有效语音 <strong>$137.2656\ \mathrm{dB}$</strong>（差值精确为 <strong>$72.2472\ \mathrm{dB}$</strong>）。</li>
+<li><strong>分贝增益</strong>：功率放大 $4\times \Rightarrow \mathbf{+6.0206\ \mathrm{dB}}$；幅值放大 $4\times \Rightarrow \mathbf{+12.0412\ \mathrm{dB}}$。</li>
+</ul>
 </details>
 <p><a id="e00-02"></a></p>
 <h4 id="e00-02-heading">E00-02：高温蒸馏 vs. 常温下的稳定 Softmax、<code>fp16</code> 防溢出平移与交叉熵重算</h4>
-<ol>
-<li><strong>输入与目标</strong>：区别于锚点手算 0-1，设大边距三分类 logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$，真实类别 $y = 0$。分别在常温 $T_{\mathrm{temp}} = 1.0$ 与知识蒸馏高温 $T_{\mathrm{temp}} = 2.0$ 下求预测概率 $\mathbf{p}$、交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 与困惑度 $\mathrm{PPL}$，并验证整体平移 $+80.0$（直接取指数在 <code>float16</code> 下必溢出）后最大绝对误差为 <code>0.0</code>。</li>
-<li><strong>独立心算提示</strong>：先减最大值 $m = 4.0$ 得 $[0, -3, -4]^\top$，再除以 $T_{\mathrm{temp}}$ 求指数归一化。</li>
-</ol>
+<p><strong>题目</strong>：区别于锚点手算 0-1，设大边距三分类 logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$，真实类别 $y = 0$。分别在常温 $T_{\mathrm{temp}} = 1.0$ 与知识蒸馏高温 $T_{\mathrm{temp}} = 2.0$ 下求预测概率 $\mathbf{p}$、交叉熵 $\mathcal{L}_{\mathrm{CE}}$ 与困惑度 $\mathrm{PPL}$，并验证整体平移 $+80.0$（直接取指数在 <code>float16</code> 下必溢出）后最大绝对误差为 <code>0.0</code>。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>为避免 <code>float16</code> 指数上溢，先减去最大分量 $m = \max_k z_k = 4.0$，再按温度 $T_{\mathrm{temp}}$ 缩放后计算归一化配分函数 $Z_T = \sum_k \exp((z_k - m)/T_{\mathrm{temp}})$。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>平移后向量为 $[0, -3, -4]^\top$：在 $T_{\mathrm{temp}} = 1.0$ 时配分函数 $Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$；在 $T_{\mathrm{temp}} = 2.0$ 时缩放向量变为 $[0, -1.5, -2.0]^\top$，配分函数 $Z_2 = 1 + e^{-1.5} + e^{-2} \approx 1.358465$，且 $\mathcal{L}_{\mathrm{CE}} = \ln Z_T$（因 $z_y = m$）。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>常温 $T_{\mathrm{temp}} = 1.0$</strong>：平移缩放向量 $[0, -3, -4]^\top$，$Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$，概率 $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$，$\mathrm{PPL} = \mathbf{1.068103}$。</li>
-<li><strong>高温 $T_{\mathrm{temp}} = 2.0$</strong>：平移缩放向量 $[0, -1.5, -2.0]^\top$，$Z_2 = 1 + e^{-1.5} + e^{-2} \approx 1.358465$，概率软化为 $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$，$-\ln p_{2,0} = \mathbf{0.306356\ \mathrm{nats}}$；加 $+80.0$ 后 <code>stable_softmax</code> 平移误差严格为 <strong><code>0.0</code></strong>。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>常温 $T_{\mathrm{temp}} = 1.0$</strong>：$\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$，$\mathrm{PPL} = \mathbf{1.068103}$。</li>
+<li><strong>高温 $T_{\mathrm{temp}} = 2.0$</strong>：$\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$；整体平移 $+80.0$ 后最大绝对误差为 <strong><code>0.0</code></strong>。</li>
+</ul>
 </details>
 <p><a id="e00-03"></a></p>
 <h4 id="e00-03-heading">E00-03：尖锐分布下前向与反向 KL 散度的不对称性量化</h4>
-<ol>
-<li><strong>输入与目标</strong>：设高置信真实分布 $\mathbf{p} = [0.90, 0.10]^\top$ 与平坦近似分布 $\mathbf{q} = [0.50, 0.50]^\top$，分别计算前向散度 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 与反向散度 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$（单位 $\mathrm{nats}$）。</li>
-<li><strong>独立心算提示</strong>：按<a class="eq-ref" href="#eq-0-6">式 (0-6)</a> 逐项累加 $p_i\ln(p_i/q_i)$，注意对调 $\mathbf{p}, \mathbf{q}$ 后权重与对数比同步翻转。</li>
-</ol>
+<p><strong>题目</strong>：设高置信真实分布 $\mathbf{p} = [0.90, 0.10]^\top$ 与平坦近似分布 $\mathbf{q} = [0.50, 0.50]^\top$，分别计算前向散度 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 与反向散度 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$（单位 $\mathrm{nats}$）。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>按<a class="eq-ref" href="#eq-0-6">式 (0-6)</a> 逐类展开 $\sum_i p_i \ln(p_i / q_i)$；注意对调 $\mathbf{p}, \mathbf{q}$ 时，求期望的概率权重与对数似然比分子分母会同时反转。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>列出两式的精确对数项：$D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(0.9/0.5) + 0.1\ln(0.1/0.5)$，而 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = 0.5\ln(0.5/0.9) + 0.5\ln(0.5/0.1) = 0.5\ln(25/9)$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>前向 KL</strong>：$D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(1.8) + 0.1\ln(0.2) \approx 0.529008 - 0.160944 = \mathbf{0.368064\ \mathrm{nats}}$。</li>
-<li><strong>反向 KL</strong>：$D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = 0.5\ln(5/9) + 0.5\ln(5.0) = 0.5\ln(25/9) \approx \mathbf{0.510826\ \mathrm{nats}} \ne 0.368064\ \mathrm{nats}$，反向 KL 因重罚 $\mathbf{q}$ 在低概率尾部的质量残留而明显更大。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>前向 KL</strong>：$D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = \mathbf{0.368064\ \mathrm{nats}}$。</li>
+<li><strong>反向 KL</strong>：$D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = \mathbf{0.510826\ \mathrm{nats}}$（反向散度显著大于前向散度）。</li>
+</ul>
 </details>
 <p><a id="e00-04"></a></p>
 <h4 id="e00-04-heading">E00-04：周期 Hann 窗 WOLA 在 60% 重叠（NOLA）与零重叠破裂下的重建对比</h4>
-<ol>
-<li><strong>输入与目标</strong>：对 $16\ \mathrm{kHz}$ 下 $1{,}680$ 点双频测试信号（$N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$），对比标准 <code>hop_length = 160</code>（$60\%$ 重叠）与零重叠 <code>hop_length = 400</code> 下的平方窗包络下界 $\min W_2[n]$ 及内部区 $[400:-400]$ 最大重建绝对误差。</li>
-<li><strong>独立心算提示</strong>：核验 $H=160$ 是否处处满足<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> $W_2[n] > 0$，以及 $H=400$ 在帧端点 $m=0$ 处为何发生零除退化。</li>
-</ol>
+<p><strong>题目</strong>：对 $16\ \mathrm{kHz}$ 下 $1{,}680$ 点双频测试信号（$N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$），对比标准 <code>hop_length = 160</code>（$60\%$ 重叠）与零重叠 <code>hop_length = 400</code> 下的平方窗包络下界 $\min W_2[n]$ 及内部区 $[400:-400]$ 最大重建绝对误差。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>完美 WOLA 逆变换的充要条件是<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> 分母平方窗累加包络处处满足 NOLA（$W_2[n] > 0$），而非必须恒等于常数 COLA；重点检查周期 Hann 窗在帧起点 $m = 0$ 处的取值。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>周期 Hann 窗首点满足 $w_{\mathrm{Hann}}[0] = 0$：当 <code>hop_length = 160</code> 时相邻帧 $60\%$ 交叠补偿了零点，使内部 $W_2[n] > 0$；当 <code>hop_length = 400</code> 零重叠时，所有边界点 $n = 400k$ 仅由单帧覆盖，导致 $W_2[400k] = 0$ 不可逆抹零。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong><code>H = 160</code>（满足 NOLA）</strong>：内部区间 $\min W_2[n] \approx \mathbf{0.9045} > 0$，虽非 $75\%$ 重叠的常数 COLA，经<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> $W_2[n]$ 逐点归一化后最大绝对重建误差达双精度机器零 <strong><code>&lt; 1e-13</code></strong>（实测约 <code>4.44e-16</code>）。</li>
-<li><strong><code>H = 400</code>（违背 NOLA）</strong>：帧交界点处仅单帧覆盖且 $w_{\mathrm{Hann}}[0] = 0$，导致 $W_2[400k] = 0$，该采样点信息被窗函数彻底乘零抹除，内部最大重建误差跃升至 <strong><code>&gt; 0.5</code></strong>。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong><code>H = 160</code>（满足 NOLA）</strong>：内部 $\min W_2[n] \approx \mathbf{0.9045} > 0$，最大绝对重建误差 <strong><code>&lt; 1e-13</code></strong>（约 <code>4.44e-16</code>）。</li>
+<li><strong><code>H = 400</code>（违背 NOLA）</strong>：帧交界处 $W_2[400k] = 0$，内部最大重建误差 <strong><code>&gt; 0.5</code></strong>。</li>
+</ul>
 </details>
 <p><a id="e00-05"></a></p>
 <h4 id="e00-05-heading">E00-05：128 维对数梅尔投影的频率维压缩比与时间帧率守恒检验</h4>
-<ol>
-<li><strong>输入与目标</strong>：将上述 $16\ \mathrm{kHz}$ 波形经 $N_{\mathrm{fft}}=400, H=160$ 的功率 STFT 投影至现代大模型常用的 $B_{\mathrm{mel}} = 128$ 通道对数梅尔谱（如 Whisper-v3 / Qwen3-ASR 频带数），求单帧频点压缩比、输出矩阵形状与输出时间帧率。</li>
-<li><strong>独立心算提示</strong>：矩阵左乘 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{128 \times 201}$ 只变换行维度，不改变列数 $L_{\mathrm{frm}}$。</li>
-</ol>
+<p><strong>题目</strong>：将上述 $16\ \mathrm{kHz}$ 波形经 $N_{\mathrm{fft}}=400, H=160$ 的功率 STFT 投影至现代大模型常用的 $B_{\mathrm{mel}} = 128$ 通道对数梅尔谱（如 Whisper-v3 / Qwen3-ASR 频带数），求单帧频点压缩比、输出矩阵形状与输出时间帧率。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>区分频率轴的线性子空间投影与时间轴的分帧步移：左乘梅尔滤波矩阵 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times F}$ 仅压缩频率行数，不改变时间帧列数 $L_{\mathrm{frm}}$。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>由 $N_{\mathrm{fft}} = 400$ 得单边非负频点数 $F = 400/2 + 1 = 201$，由 $1{,}680$ 点信号在 $N_{\mathrm{win}}=400, H=160$ 下分帧数 $L_{\mathrm{frm}} = (1680 - 400)/160 + 1 = 9$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>维度与压缩比</strong>：<code>rfft</code> 非负频点数为 $400/2 + 1 = 201$，左乘 $128 \times 201$ 梅尔矩阵后输出形状为 <strong><code>(128, 9)</code></strong>（单帧频域压缩 $201 / 128 \approx \mathbf{1.5703\times}$）。</li>
-<li><strong>时间帧率守恒</strong>：帧移仍为 $H = 160$ 点（$10.0\ \mathrm{ms}$），时间帧率严格保持 $16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>输出形状与频域压缩比</strong>：矩阵形状 <strong><code>(128, 9)</code></strong>，单帧频点压缩比 $201 / 128 \approx \mathbf{1.5703\times}$。</li>
+<li><strong>时间帧率</strong>：严格守恒为 $16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$（帧移 $10.0\ \mathrm{ms}$）。</li>
+</ul>
 </details>
 <p><a id="e00-06"></a></p>
 <h4 id="e00-06-heading">E00-06：递推音乐编解码器 DAC（44.1 kHz）五级步长骨架的帧率与感受野</h4>
-<ol>
-<li><strong>输入与目标</strong>：区别于正文 wav2vec 2.0 算例，给定高保真音频编解码器 <strong>DAC <code>44.1 kHz</code></strong> 的五级一维因果下采样主干 <code>[(7, 1), (4, 2), (8, 4), (16, 8), (16, 8)]</code>（扩张率 $d_l = 1$）。用<a class="eq-ref" href="#eq-0-10">式 (0-10)</a> 逐步递推总累积步长 $S_5$、潜空间帧率（$\mathrm{Hz}$）及主干卷积感受野 $R_5$（采样点数与毫秒数）。</li>
-<li><strong>独立心算提示</strong>：从 $S_0=1, R_0=1$ 出发，每层先用旧 $S_{l-1}$ 累加 $(k_l-1)S_{l-1}$ 更新 $R_l$，再更新 $S_l = S_{l-1}s_l$。</li>
-</ol>
+<p><strong>题目</strong>：区别于正文 wav2vec 2.0 算例，给定高保真音频编解码器 <strong>DAC <code>44.1 kHz</code></strong> 的五级一维因果下采样主干 <code>[(7, 1), (4, 2), (8, 4), (16, 8), (16, 8)]</code>（扩张率 $d_l = 1$）。用<a class="eq-ref" href="#eq-0-10">式 (0-10)</a> 逐步递推总累积步长 $S_5$、潜空间帧率（$\mathrm{Hz}$）及主干卷积感受野 $R_5$（采样点数与毫秒数）。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>按<a class="eq-ref" href="#eq-0-10">式 (0-10)</a> 从 $S_0 = 1, R_0 = 1$ 自底向上递推：注意每层感受野增量 $(k_l - 1) d_l S_{l-1}$ 必须乘<strong>进入该层前</strong>的旧累积步长 $S_{l-1}$，随后再更新 $S_l = S_{l-1} s_l$。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>前四级递推依次给出 $(R_1,S_1)=(7,1) \to (10,2) \to (24,8) \to (144,64)$；第五级 <code>(16, 8)</code> 的感受野增量为 $(16 - 1)\times 64 = 960$ 点，并由 $f_s / S_5$ 与 $R_5 / f_s$ 换算物理帧率与毫秒跨度。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>逐层递推</strong>：<ul>
-<li>$l=1\ (7,1)$：$R_1 = 1 + 6\times 1 = 7$，$S_1 = 1$；</li>
-<li>$l=2\ (4,2)$：$R_2 = 7 + 3\times 1 = 10$，$S_2 = 2$；</li>
-<li>$l=3\ (8,4)$：$R_3 = 10 + 7\times 2 = 24$，$S_3 = 8$；</li>
-<li>$l=4\ (16,8)$：$R_4 = 24 + 15\times 8 = 144$，$S_4 = 64$；</li>
-<li>$l=5\ (16,8)$：$R_5 = 144 + 15\times 64 = \mathbf{1{,}104}$ 点，$S_5 = 64\times 8 = \mathbf{512}$。</li>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>总步长与潜空间帧率</strong>：$S_5 = \mathbf{512}$，帧率 $44100 / 512 = \mathbf{86.1328\ \mathrm{Hz}}$（帧移 $11.61\ \mathrm{ms}$）。</li>
+<li><strong>五级卷积感受野</strong>：$R_5 = \mathbf{1{,}104}$ 采样点，折合 <strong>$25.0340\ \mathrm{ms}$</strong>。</li>
 </ul>
-</li>
-<li><strong>物理帧率与时间跨度</strong>：潜空间帧率 $44100 / 512 = \mathbf{86.1328\ \mathrm{Hz}}$（帧移 $11.61\ \mathrm{ms}$），五级主干感受野为 $1104 / 44.1 = \mathbf{25.0340\ \mathrm{ms}}$。</li>
-</ol>
 </details>
 <p><a id="e00-07"></a></p>
 <h4 id="e00-07-heading">E00-07：Mimi 编解码器进入注意力前的 25 Hz 十层 SEANet 真实感受野与 12.5 Hz 总步长</h4>
-<ol>
-<li><strong>输入与目标</strong>：Mimi（$f_s = 24\ \mathrm{kHz}$）在进入 8 层因果 Transformer 前包含完整的 <strong>10 层因果 SEANet 卷积链</strong> <code>[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]</code>（$d_l=1$），经注意力后再过一层 <code>(4, 2)</code> 因果下采样至 $12.5\ \mathrm{Hz}$。求进入注意力前的累积步长 $S_{\mathrm{pre}}$、纯卷积感受野 $R_{\mathrm{pre}}$（点数与毫秒）及全链路总步长 $S_{\mathrm{tot}}$。</li>
-<li><strong>独立心算提示</strong>：计入中间 4 个核宽 <code>k=3, s=1</code> 的残差卷积层，并将注意力之后的 <code>(4,2)</code> 层与前置纯卷积链分开统计。</li>
-</ol>
+<p><strong>题目</strong>：Mimi（$f_s = 24\ \mathrm{kHz}$）在进入 8 层因果 Transformer 前包含完整的 <strong>10 层因果 SEANet 卷积链</strong> <code>[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]</code>（$d_l=1$），经注意力后再过一层 <code>(4, 2)</code> 因果下采样至 $12.5\ \mathrm{Hz}$。求进入注意力前的累积步长 $S_{\mathrm{pre}}$、纯卷积感受野 $R_{\mathrm{pre}}$（点数与毫秒）及全链路总步长 $S_{\mathrm{tot}}$。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>不可漏算中间 4 个步长为 <code>1</code>、核宽为 <code>3</code> 的残差卷积层——它们虽不改变累积步长 $S$，却会按当时的 $2 S_{l-1}$ 大幅扩张感受野；注意力之后的 <code>(4, 2)</code> 层需单独计入总步长。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>10 层前置 SEANet 的步长乘积为 $S_{\mathrm{pre}} = 1\times 1\times 4\times 1\times 5\times 1\times 6\times 1\times 8\times 1 = 960$；逐层累加 $(k_l - 1)S_{l-1}$ 在第 9、10 层分别为 $560 + 15\times 120 = 2{,}360$ 与 $2{,}360 + 2\times 960 = 4{,}280$ 点。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>10 层 SEANet 前置链</strong>：累积步长依次为 $1 \to 1 \to 4 \to 4 \to 20 \to 20 \to 120 \to 120 \to 960 \to \mathbf{960}$，对应前置帧率 $\mathbf{25.0\ \mathrm{Hz}}$（帧移 $40.0\ \mathrm{ms}$）；感受野依次为 $7 \to 9 \to 16 \to 24 \to 60 \to 100 \to 320 \to 560 \to 2360 \to \mathbf{4{,}280}$ 点，折合 $4280 / 24 = \mathbf{178.3333\ \mathrm{ms}}$。</li>
-<li><strong>末端总步长</strong>：经 8 层 <code>250</code> 帧（$10.0\ \mathrm{s}$）因果滑窗注意力后再乘末端 <code>s=2</code>，全链路总下采样步长为 $S_{\mathrm{tot}} = 960 \times 2 = \mathbf{1{,}920}$（输出帧率 <strong>$12.5\ \mathrm{Hz}$</strong>，帧移 $80.0\ \mathrm{ms}$）。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>注意力前 10 层纯卷积链</strong>：$S_{\mathrm{pre}} = \mathbf{960}$（前置帧率 <strong>$25.0\ \mathrm{Hz}$</strong>），$R_{\mathrm{pre}} = \mathbf{4{,}280}$ 点（<strong>$178.3333\ \mathrm{ms}$</strong> @ $24\ \mathrm{kHz}$）。</li>
+<li><strong>全链路总步长</strong>：$S_{\mathrm{tot}} = 960 \times 2 = \mathbf{1{,}920}$（输出帧率 <strong>$12.5\ \mathrm{Hz}$</strong>，帧移 $80.0\ \mathrm{ms}$）。</li>
+</ul>
 </details>
 <p><a id="e00-08"></a></p>
 <h4 id="e00-08-heading">E00-08：非对称 $2\times 2$ 因果缩放点积注意力手算与 1D RoPE 相对位移不变性检验</h4>
-<ol>
-<li><strong>输入与目标</strong>：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵；再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。</li>
-<li><strong>独立心算提示</strong>：第 $0$ 行未来列掩为 $-\infty$ 故权重必为 $[1, 0]$；第 $1$ 行打分为 $[0, 1/\sqrt{2}]$，用<a class="eq-ref" href="#eq-0-11">式 (0-11)</a> Softmax 求权重。</li>
-</ol>
+<p><strong>题目</strong>：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵</p>
+<p>；再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
+<p>因果掩码将上三角未来位置 $j > i$ 的打分置为 $-\infty$，使第 $0$ 行无需指数运算即可锁定权重；1D RoPE 利用正交旋转矩阵的群同态性质 $\mathbf{R}_m^\top \mathbf{R}_n = \mathbf{R}_{n-m}$。</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>计算缩放打分矩阵 $\mathbf{Q}\mathbf{K}^\top / \sqrt{2}$：第 $0$ 行掩码后为 $[1/\sqrt{2}, -\infty]$；第 $1$ 行为 $[0, 1/\sqrt{2}]$，对应二元 Softmax 权重 $[1/(1+e^{1/\sqrt{2}}),\ e^{1/\sqrt{2}}/(1+e^{1/\sqrt{2}})]$，再右乘 $\mathbf{V} = \mathrm{diag}(4, 8)$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>展开核对思路与标准答案</summary>
-<ol>
-<li><strong>因果注意力</strong>：第 $0$ 行权重 $[1.0, 0.0]$，输出 $[\mathbf{4.0000},\ \mathbf{0.0000}]$；第 $1$ 行缩放打分 $[0,\ 0.707107]$，权重为 $[1/(1+e^{1/\sqrt{2}}),\ e^{1/\sqrt{2}}/(1+e^{1/\sqrt{2}})] \approx [\mathbf{0.330238},\ \mathbf{0.669762}]$，加权输出为 $[0.330238\times 4,\ 0.669762\times 8] = [\mathbf{1.3210},\ \mathbf{5.3581}]$。</li>
-<li><strong>1D RoPE 平移不变性</strong>：在 $B_{\mathrm{rope}}=10000$ 下，位置对 $(0, 3)$ 与整体平移 $+7$ 步后的 $(7, 10)$ 旋转内积均为 <strong><code>-1.454791009911</code></strong>，绝对误差 <strong><code>&lt; 1e-15</code></strong>。</li>
-</ol>
+<summary>✅ 最终答案</summary>
+<ul>
+<li><strong>因果注意力</strong>：权重 $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$，输出矩阵 $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$。</li>
+<li><strong>1D RoPE 相对位移不变性</strong>：位置对 $(0, 3)$ 与 $(7, 10)$ 旋转内积均为 <strong><code>-1.454791009911</code></strong>（绝对误差 <strong><code>&lt; 1e-15</code></strong>）。</li>
+</ul>
 </details>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9ff3aaa8e629</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
     </footer>
   </main>
 </div>

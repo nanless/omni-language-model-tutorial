@@ -427,6 +427,31 @@ class TestPedagogicalGuardrails(unittest.TestCase):
                 self.assertEqual(rc, 0, f"{mod} --guide failed with rc={rc}")
                 self.assertGreaterEqual(len(out.strip()), 40, f"{mod} --guide output too short: {out!r}")
 
+    def test_zero_worked_example_clone_declarations_in_all_50_chapters(self) -> None:
+        """Forbid main-text worked examples from declaring parameter cloning with end-of-chapter exercises."""
+        clone_re = re.compile(
+            r"(?:"
+            r"与练习\s*`?E\d{2}-\d{2}`?\s*数值完全一致"
+            r"|严格对应实验\s*`?E\d{2}-\d{2}`?"
+            r"|identical\s+numbers\s+to\s+(?:Exercise|Experiment)\s*`?E\d{2}-\d{2}`?"
+            r"|strictly\s+corresponding\s+to\s+(?:Exercise|Experiment)\s*`?E\d{2}-\d{2}`?"
+            r"|matching\s+experiments?\s*`?E\d{2}-\d{2}`?"
+            r")",
+            re.IGNORECASE,
+        )
+        hits: list[tuple[str, int, str]] = []
+        for folder in (CHAPTERS_ZH, CHAPTERS_EN):
+            for path in sorted(folder.glob("*.md")):
+                masked = mask_fenced_code(path.read_text(encoding="utf-8"))
+                for idx, line in enumerate(masked.splitlines(), start=1):
+                    if clone_re.search(line):
+                        hits.append((f"{folder.name}/{path.name}", idx, line.strip()[:100]))
+        self.assertEqual(
+            hits,
+            [],
+            f"Worked examples must not reuse or declare identical parameters to exercises: {hits}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

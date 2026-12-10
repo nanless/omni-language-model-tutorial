@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9ff3aaa8e629">
+<meta name="tutorial-source-digest" content="da5bc02a956d">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -395,6 +395,7 @@ window.MathJax = {
 </li>
 <li><a href="00a_quickstart.html" class="active">入门前哨 · 15 分钟零 GPU 上手</a>
 <ul class="toc-sub">
+<li><a href="#h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</a></li>
 <li><a href="#sec-1">1. 零安装听觉体验与 5 分钟本地环境配置</a></li>
 <li><a href="#h3-第一步-用耳朵建立直觉-3-分钟-无需装-python">第一步：用耳朵建立直觉（3 分钟，无需装 Python）</a></li>
 <li><a href="#h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</a></li>
@@ -502,6 +503,43 @@ window.MathJax = {
 <hr />
 <p>刚读完<a href="index.html">全书导读</a>，准备翻开第 0 章数学预备前，先花 15 分钟亲耳听听语音大模型最核心的物理矛盾，并在普通笔记本 CPU 上跑通第一个端到端实验。初学者容易受挫，往往不是因为公式太难，而是在还没听见失真、也没体会过一秒延迟墙之前，就先被一堆跨学科记号拦住了脚步。</p>
 <p>本篇不堆砌定理推导，也不下载任何模型权重，只帮你轻松办妥四件事：免安装听懂编解码失真与全双工延迟、5 分钟搭好纯 NumPy 环境、用一段逐行注释的独立脚本跑通“波形 → 梅尔谱 → 残差量化 → 延迟预算”（并可选导出可播放的 <code>.wav</code> 亲耳试听），最后选定贴合自己背景的学习轨道。</p>
+<h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 对应公式）"><table>
+<thead>
+<tr>
+<th scope="col">本章要点</th>
+<th scope="col">对应公式</th>
+<th scope="col">对应配图</th>
+<th scope="col">对应实验 / 练习</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>零安装听觉直觉：码率失真与全双工打断（<a href="#sec-1">§1</a>）</td>
+<td>—（前哨零定理）</td>
+<td>—（浏览器合成）</td>
+<td><code>Lab 1</code>、<code>Lab 4</code></td>
+</tr>
+<tr>
+<td>5 分钟纯 NumPy 本地环境与依赖自检（<a href="#sec-1">§1</a>）</td>
+<td>—</td>
+<td>—</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td>15 分钟端到端脚本：波形→梅尔谱→RVQ→延迟（<a href="#sec-2">§2</a>）</td>
+<td>—</td>
+<td>—</td>
+<td><code>first_omni_lab.py --save-wav</code></td>
+</tr>
+<tr>
+<td>学习轨道选型与第 0 章测试台验收（<a href="#sec-3">§3</a>）</td>
+<td>—</td>
+<td>—</td>
+<td><code>E00-01</code> ～ <code>E00-08</code></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-1">1. 零安装听觉体验与 5 分钟本地环境配置</h2>
 <h3 id="h3-第一步-用耳朵建立直觉-3-分钟-无需装-python">第一步：用耳朵建立直觉（3 分钟，无需装 Python）</h3>
@@ -519,7 +557,7 @@ window.MathJax = {
 </ol>
 <h3 id="h3-第二步-认清-5-个目录-5-分钟配好零-gpu-环境">第二步：认清 5 个目录，5 分钟配好零 GPU 环境</h3>
 <p>把仓库克隆到本地后，只需记住下面 5 个顶层目录，就能轻松找到全书所有正文、代码、插图与音频：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（仓库目录 / 里面放了什么）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（仓库目录 / 里面放了什么）"><table>
 <thead>
 <tr>
 <th scope="col">仓库目录</th>
@@ -569,7 +607,7 @@ window.MathJax = {
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
 <p>最后一条命令会在半秒内运行第 0 章全部 8 道零 GPU 基础数学练习（<code>E00-01</code> ～ <code>E00-08</code>），以退出码 <code>0</code> 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（常见现象 / 常见原因）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（常见现象 / 常见原因）"><table>
 <thead>
 <tr>
 <th scope="col">常见现象</th>
@@ -790,7 +828,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>你可能注意到，仓库里的快速演示脚本 <code>codes/chapters/ch00/quickstart_demo.py</code>（即<a href="index.html">导读图 0</a>的数据源）输出的是 <code>3.35 → 9.43 dB</code>，而上面的 <code>first_omni_lab.py</code> 输出的是 <code>6.86 → 15.19 dB</code>。两者共享完全相同的四元音思路与 <code>1150 ms / 320 ms</code> 延迟口径，区别在于教学侧重不同：<code>quickstart_demo.py</code> 采用更轻量的 <strong><code>25 Hz / Q=4 / bits=2</code></strong>（每级 4 个码字、总码率 50～200 bps），并在 25 Hz 池化帧上算误差，用来清爽地画出图 0；本节脚本扩展为 <strong><code>50 Hz / Q=8 / bits=3</code></strong>（每级 8 个码字、总码率 0.15～1.20 kbps），并把重建结果统一还原到 100 Hz 梅尔谱上打分，方便你清楚观察 8 级帧内残差逼近的过程。</p>
 </blockquote>
 <p>对照下方四行分工表，就能一眼读懂整段脚本的骨架：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代码段 / 干了什么）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（代码段 / 干了什么）"><table>
 <thead>
 <tr>
 <th scope="col">代码段</th>
@@ -853,7 +891,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <h2 id="sec-3">3. 选定学习轨道与本地实验台自检</h2>
 <p>本书把前置数学分成两层：主线必需的<strong>关卡 1A → 1B → 2a → 2b</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>，零前向跳读；前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="22_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
 <p>根据你的背景与时间预算，直接从下方全站统一的四条轨道（<strong>Track A–D</strong>）中选一条起步，详细分周计划与双背景跳读表见<a href="index.html">全书导读第 3 节</a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（学习轨道 / 预计投入）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（学习轨道 / 预计投入）"><table>
 <thead>
 <tr>
 <th scope="col">学习轨道</th>
@@ -922,7 +960,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9ff3aaa8e629</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
     </footer>
   </main>
 </div>

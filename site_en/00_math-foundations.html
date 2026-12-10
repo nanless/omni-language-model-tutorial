@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -405,6 +405,7 @@ window.MathJax = {
 <ul class="toc-sub">
 <li><a href="#h3-gate-progression-on-demand-mathemati">Gate Progression &amp; On-Demand Mathematical Roadmap</a></li>
 <li><a href="#h3-dual-background-self-check-skip-tabl">Dual-Background Self-Check &amp; Skip Table (DSP vs. Pure-Text LLM)</a></li>
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-0-1">0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels &amp; Information Theory</a></li>
 <li><a href="#sec-0-1-1">0.1.1 Sampling Theorem and Nyquist Aliasing Fold-Back</a></li>
 <li><a href="#sec-0-1-2">0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic &amp; Decibel Scale</a></li>
@@ -593,13 +594,51 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sampling Aliasing, Uniform PCM SQNR &amp; Decibels (<a href="#sec-0-1">§0.1</a>)</td>
+<td><a class="eq-ref" href="#eq-0-1">Eq. (0-1)</a>–<a class="eq-ref" href="#eq-0-4">Eq. (0-4)</a></td>
+<td><a class="fig-ref" href="#fig-88">Fig. 88</a>, <a class="fig-ref" href="#fig-1">Fig. 1</a></td>
+<td><a href="#e00-01"><code>E00-01</code></a></td>
+</tr>
+<tr>
+<td>Stable Softmax, Cross-Entropy &amp; Asymmetric KL (<a href="#sec-0-1">§0.1</a>)</td>
+<td><a class="eq-ref" href="#eq-0-5">Eq. (0-5)</a>–<a class="eq-ref" href="#eq-0-6">Eq. (0-6)</a></td>
+<td><a class="fig-ref" href="#fig-1">Fig. 1</a></td>
+<td><a href="#e00-02"><code>E00-02</code></a>, <a href="#e00-03"><code>E00-03</code></a></td>
+</tr>
+<tr>
+<td>STFT, Hann NOLA/COLA Inversion &amp; Log-Mel Projection (<a href="#sec-0-2">§0.2</a>)</td>
+<td><a class="eq-ref" href="#eq-0-7">Eq. (0-7)</a>–<a class="eq-ref" href="#eq-0-9">Eq. (0-9)</a></td>
+<td><a class="fig-ref" href="#fig-89">Fig. 89</a>, <a class="fig-ref" href="#fig-2">Fig. 2</a>, <a class="fig-ref" href="#fig-145">Fig. 145</a></td>
+<td><a href="#e00-04"><code>E00-04</code></a>, <a href="#e00-05"><code>E00-05</code></a></td>
+</tr>
+<tr>
+<td>1D Causal Conv Receptive Field, Attention &amp; 1D RoPE (<a href="#sec-0-2">§0.2</a>)</td>
+<td><a class="eq-ref" href="#eq-0-10">Eq. (0-10)</a>–<a class="eq-ref" href="#eq-0-12">Eq. (0-12)</a></td>
+<td><a class="fig-ref" href="#fig-3">Fig. 3</a>, <a class="fig-ref" href="#fig-90">Fig. 90</a>, <a class="fig-ref" href="#fig-4">Fig. 4</a></td>
+<td><a href="#e00-06"><code>E00-06</code></a>–<a href="#e00-08"><code>E00-08</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
 <h2 id="sec-0-1">0.1 Gate 1A: Sampling Theory, Quantization SNR, Decibels &amp; Information Theory</h2>
 <p>This section uses only real algebra, single-variable calculus, and discrete probability—zero complex numbers and zero backpropagation. Completing it unlocks <a href="01_problem-definition.html">Chapter 1</a>. Begin with <a class="fig-ref" href="#fig-88">Figure 88</a> to see how the four gates connect across the curriculum.</p>
 <figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures_en/fig88_concept_gate_roadmap.png" title="Open full-size figure"><img alt="Figure 88: Four-gate mathematical progression and chapter dependency roadmap" src="../figures_en/fig88_concept_gate_roadmap.png" /></a><figcaption>Figure 88: Four-gate mathematical progression and chapter dependency roadmap</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-88">Figure 88</a> from left to right across three tiers: <strong>Gate 1A → 1B</strong> on the left builds this chapter's compact signal and attention bedrock; <strong>Gate 2a → 2b</strong> in the center introduces discrete quantization, multi-stream delay grids, CTC, and flow matching right where Chapters 3–6 first deploy them; the dashed purple <strong>Gate 3</strong> column on the right points to <a href="22_appendix-advanced-math.html">Appendix C</a> on demand.</p>
 <h3 id="sec-0-1-1">0.1.1 Sampling Theorem and Nyquist Aliasing Fold-Back</h3>
 <p>Continuous acoustic pressure at a microphone is a real waveform $x_{\mathrm{c}}(t_{\mathrm{c}})$. Speech and music distribute perceptual cues unevenly across frequency bands:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Acoustic Band / Typical Frequency Span)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Acoustic Band / Typical Frequency Span)"><table>
 <thead>
 <tr>
 <th scope="col">Acoustic Band</th>
@@ -657,7 +696,7 @@ f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \oper
 R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps}, \qquad R_{\mathrm{tok}} = f_r \sum_{q=1}^{Q}\log_2 V_q\ \mathrm{bps},\\
 G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\left(\frac{\lvert A_2\rvert}{\lvert A_1\rvert}\right).
 \end{aligned}\tag{0-3}$$</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Audio Representation / Rate &amp; Bit-Depth / Codebook Spec)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audio Representation / Rate &amp; Bit-Depth / Codebook Spec)"><table>
 <thead>
 <tr>
 <th scope="col">Audio Representation</th>
@@ -695,7 +734,7 @@ G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\lef
 </table></div>
 <p>Beware the <strong>multi-frame decibel averaging trap</strong>: because $\log_{10}$ is strictly concave, Jensen's inequality guarantees that averaging dB values directly always underestimates true mean power. Across a $0\ \mathrm{dB}$ frame ($P_1=1$) and a $20\ \mathrm{dB}$ frame ($P_2=100$), true mean power is $10\log_{10}(50.5) = \mathbf{17.03\ \mathrm{dB}}$, whereas naive dB averaging reports $10.0\ \mathrm{dB}$ (over $7\ \mathrm{dB}$ low). Always <strong>average linear power first and convert to dB at the final step</strong>.</p>
 <p><strong>Four Deterministic Audition Clips for Chapter 0 (Lower Playback Volume First)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition WAV File / Signal Setup &amp; Physical Phenomenon)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audition WAV File / Signal Setup &amp; Physical Phenomenon)"><table>
 <thead>
 <tr>
 <th scope="col">Audition WAV File</th>
@@ -809,7 +848,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <h2 id="sec-0-3">0.3 Just-in-Time Downstream Math Index &amp; 8 Zero-GPU Exercises (E00-01 to E00-08)</h2>
 <p>Completing <code>§0.1–§0.2</code> equips you for Chapters 1 and 2 right away. To eliminate cross-chapter derivation bloat, the table below indexes this chapter's 12 bedrock equations alongside the exact downstream sections where specialized paradigm math is derived once in full.</p>
 <h3 id="sec-0-3-1">0.3.1 Bedrock Equations &amp; Downstream Just-in-Time Math Migration Table</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Mathematical Topic / Core Equation or Theorem)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Mathematical Topic / Core Equation or Theorem)"><table>
 <thead>
 <tr>
 <th scope="col">Mathematical Topic</th>
@@ -900,120 +939,153 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </code></pre>
 <p><a id="e00-01"></a></p>
 <h4 id="e00-01-heading">E00-01: Effective SQNR of 12-Bit vs. 24-Bit PCM on Wide-Crest Speech and Power vs. Amplitude Decibels</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: For conversational speech with crest factor $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$, compute both full-scale sine SQNR and effective speech SQNR for <code>12-bit</code> and <code>24-bit</code> uniform PCM, then compare $4\times$ power gain against $4\times$ amplitude gain in $\mathrm{dB}$.</li>
-<li><strong>Hint</strong>: Apply <a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> for full-scale sine, $6.0206 B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$ for speech, $10\log_{10}$ for power, and $20\log_{10}$ for amplitude.</li>
-</ol>
+<p><strong>Problem</strong>: For conversational speech with crest factor $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$, compute both full-scale sine SQNR and effective speech SQNR for <code>12-bit</code> and <code>24-bit</code> uniform PCM, then compare $4\times$ power gain against $4\times$ amplitude gain in $\mathrm{dB}$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Use <a class="eq-ref" href="#eq-0-2">Eq. (0-2)</a> for the full-scale sine baseline, shift by $4.7712 - \mathrm{CF}_{\mathrm{dB}}$ for wide-crest speech, and distinguish $10\log_{10}$ (power) from $20\log_{10}$ (amplitude).</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Each extra bit adds $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$, while $\mathrm{CF}_{\mathrm{dB}} = 12.0\ \mathrm{dB}$ sits $8.9897\ \mathrm{dB}$ above a full-scale sine's $3.0103\ \mathrm{dB}$ crest factor; evaluate at $B_{\mathrm{bit}} \in \{12, 24\}$ and $4\times$ gain.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>Full-scale vs. effective speech SQNR</strong>: <code>12-bit</code> gives $6.0206\times 12 + 1.7609 = \mathbf{74.0081\ \mathrm{dB}}$ full-scale and <strong>$65.0184\ \mathrm{dB}$</strong> effective SQNR; <code>24-bit</code> gives <strong>$146.2553\ \mathrm{dB}$</strong> full-scale and <strong>$137.2656\ \mathrm{dB}$</strong> effective SQNR (an exact $+72.2472\ \mathrm{dB}$ gap across $12$ bits).</li>
-<li><strong>Power vs. amplitude dB</strong>: $4\times$ power equals $10\log_{10} 4 = \mathbf{+6.0206\ \mathrm{dB}}$; $4\times$ amplitude ($16\times$ power) equals $20\log_{10} 4 = \mathbf{+12.0412\ \mathrm{dB}}$.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong><code>12-bit</code> / <code>24-bit</code> SQNR</strong>: <code>12-bit</code> full-scale <strong>$74.0081\ \mathrm{dB}$</strong>, effective speech <strong>$65.0184\ \mathrm{dB}$</strong>; <code>24-bit</code> full-scale <strong>$146.2553\ \mathrm{dB}$</strong>, effective speech <strong>$137.2656\ \mathrm{dB}$</strong> (exact gap <strong>$72.2472\ \mathrm{dB}$</strong>).</li>
+<li><strong>Decibel gain</strong>: $4\times$ power $\Rightarrow \mathbf{+6.0206\ \mathrm{dB}}$; $4\times$ amplitude $\Rightarrow \mathbf{+12.0412\ \mathrm{dB}}$.</li>
+</ul>
 </details>
 <p><a id="e00-02"></a></p>
 <h4 id="e00-02-heading">E00-02: Stable Softmax, <code>fp16</code> Overflow Shielding, and Cross-Entropy Under Standard vs. Distillation Temperatures</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: Distinct from Anchor Calculation 0-1, take wide-margin logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$ with target $y = 0$. Compute probabilities $\mathbf{p}$, cross-entropy $\mathcal{L}_{\mathrm{CE}}$, and perplexity at $T_{\mathrm{temp}} = 1.0$ versus distillation temperature $T_{\mathrm{temp}} = 2.0$, and verify zero shift error after adding $+80.0$ (which overflows naive <code>float16</code> <code>exp</code>).</li>
-<li><strong>Hint</strong>: Subtract $m = 4.0$ first to form $[0, -3, -4]^\top$ before dividing by $T_{\mathrm{temp}}$.</li>
-</ol>
+<p><strong>Problem</strong>: Distinct from Anchor Calculation 0-1, take wide-margin logits $\mathbf{z} = [4.0, 1.0, 0.0]^\top$ with target $y = 0$. Compute probabilities $\mathbf{p}$, cross-entropy $\mathcal{L}_{\mathrm{CE}}$, and perplexity at $T_{\mathrm{temp}} = 1.0$ versus distillation temperature $T_{\mathrm{temp}} = 2.0$, and verify zero shift error after adding $+80.0$ (which overflows naive <code>float16</code> <code>exp</code>).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Subtract the maximum logit $m = \max_k z_k = 4.0$ before exponentiating to prevent <code>float16</code> overflow, then scale by $T_{\mathrm{temp}}$ to form partition function $Z_T$.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Shifted logits $[0, -3, -4]^\top$ yield $Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$ at $T_{\mathrm{temp}}=1.0$ and $Z_2 = 1 + e^{-1.5} + e^{-2} \approx 1.358465$ at $T_{\mathrm{temp}}=2.0$, with $\mathcal{L}_{\mathrm{CE}} = \ln Z_T$ since $z_y = m$.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>At $T_{\mathrm{temp}} = 1.0$</strong>: shifted logits $[0, -3, -4]^\top$ yield $Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068103$, $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$, and $\mathrm{PPL} = \mathbf{1.068103}$.</li>
-<li><strong>At $T_{\mathrm{temp}} = 2.0$</strong>: scaled logits $[0, -1.5, -2.0]^\top$ yield $Z_2 \approx 1.358465$, softened probabilities $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$, and $-\ln p_{2,0} = \mathbf{0.306356\ \mathrm{nats}}$; adding $+80.0$ yields exact <strong><code>0.0</code></strong> max shift error.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>$T_{\mathrm{temp}} = 1.0$</strong>: $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$, $\mathrm{PPL} = \mathbf{1.068103}$.</li>
+<li><strong>$T_{\mathrm{temp}} = 2.0$</strong>: $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$; <code>+80.0</code> shift error equals exact <strong><code>0.0</code></strong>.</li>
+</ul>
 </details>
 <p><a id="e00-03"></a></p>
 <h4 id="e00-03-heading">E00-03: Quantifying Forward vs. Reverse KL Asymmetry on a Peaked Target Distribution</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: For peaked ground truth $\mathbf{p} = [0.90, 0.10]^\top$ and uniform approximation $\mathbf{q} = [0.50, 0.50]^\top$, evaluate both $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ and $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ in $\mathrm{nats}$.</li>
-<li><strong>Hint</strong>: Sum $p_i\ln(p_i/q_i)$ via <a class="eq-ref" href="#eq-0-6">Eq. (0-6)</a>, flipping both weights and log-ratios when reversing arguments.</li>
-</ol>
+<p><strong>Problem</strong>: For peaked ground truth $\mathbf{p} = [0.90, 0.10]^\top$ and uniform approximation $\mathbf{q} = [0.50, 0.50]^\top$, evaluate both $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ and $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ in $\mathrm{nats}$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Expand $\sum_i p_i \ln(p_i / q_i)$ via <a class="eq-ref" href="#eq-0-6">Eq. (0-6)</a>, noting that swapping $\mathbf{p}$ and $\mathbf{q}$ simultaneously flips the expectation weights and the log-ratio sign.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Write both exact sums: $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(1.8) + 0.1\ln(0.2)$, whereas $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = 0.5\ln(5/9) + 0.5\ln(5) = 0.5\ln(25/9)$.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>Forward KL</strong>: $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(1.8) + 0.1\ln(0.2) \approx 0.529008 - 0.160944 = \mathbf{0.368064\ \mathrm{nats}}$.</li>
-<li><strong>Reverse KL</strong>: $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = 0.5\ln(5/9) + 0.5\ln(5.0) = 0.5\ln(25/9) \approx \mathbf{0.510826\ \mathrm{nats}} \ne 0.368064\ \mathrm{nats}$, penalizing $\mathbf{q}$ heavily for placing $0.50$ mass on the $0.10$ tail class.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>Forward KL</strong>: $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = \mathbf{0.368064\ \mathrm{nats}}$.</li>
+<li><strong>Reverse KL</strong>: $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p}) = \mathbf{0.510826\ \mathrm{nats}}$ (strictly larger due to heavy tail penalty on $\mathbf{q}$).</li>
+</ul>
 </details>
 <p><a id="e00-04"></a></p>
 <h4 id="e00-04-heading">E00-04: Periodic Hann WOLA Reconstruction at 60% Overlap (NOLA) vs. Zero-Overlap Breakdown</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: On a $1{,}680$-sample $16\ \mathrm{kHz}$ two-tone waveform ($N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$), compare $\min W_2[n]$ and interior $[400:-400]$ max reconstruction error between standard <code>hop_length = 160</code> ($60\%$ overlap) and zero-overlap <code>hop_length = 400</code>.</li>
-<li><strong>Hint</strong>: Check whether $W_2[n] > 0$ holds everywhere in <a class="eq-ref" href="#eq-0-8">Eq. (0-8)</a> vs. hitting $w_{\mathrm{Hann}}[0] = 0$ at non-overlapping frame seams.</li>
-</ol>
+<p><strong>Problem</strong>: On a $1{,}680$-sample $16\ \mathrm{kHz}$ two-tone waveform ($N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$), compare $\min W_2[n]$ and interior $[400:-400]$ max reconstruction error between standard <code>hop_length = 160</code> ($60\%$ overlap) and zero-overlap <code>hop_length = 400</code>.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Exact WOLA inversion requires the NOLA denominator condition $W_2[n] > 0$ everywhere (Eq. 0-8), not constant COLA; inspect the periodic Hann window at endpoint $m = 0$.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Because $w_{\mathrm{Hann}}[0] = 0$, <code>hop_length = 160</code> ($60\%$ overlap) covers every boundary with overlapping nonzero interiors ($W_2[n] > 0$), whereas zero-overlap <code>hop_length = 400</code> leaves $W_2[400k] = 0$ at every frame boundary.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong><code>H = 160</code> (NOLA satisfied)</strong>: interior $\min W_2[n] \approx \mathbf{0.9045} > 0$; WOLA normalization achieves machine-zero max error <strong><code>&lt; 1e-13</code></strong> (measured <code>~4.44e-16</code>) without needing $75\%$ constant COLA.</li>
-<li><strong><code>H = 400</code> (NOLA violated)</strong>: at seam samples $n = 400k$, $w_{\mathrm{Hann}}[0] = 0$ forces $W_2[400k] = 0$, erasing boundary samples permanently and pushing interior max error <strong><code>&gt; 0.5</code></strong>.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong><code>H = 160</code> (NOLA satisfied)</strong>: interior $\min W_2[n] \approx \mathbf{0.9045} > 0$, max reconstruction error <strong><code>&lt; 1e-13</code></strong> (<code>~4.44e-16</code>).</li>
+<li><strong><code>H = 400</code> (NOLA violated)</strong>: $W_2[400k] = 0$ erases boundary samples, driving interior max error <strong><code>&gt; 0.5</code></strong>.</li>
+</ul>
 </details>
 <p><a id="e00-05"></a></p>
 <h4 id="e00-05-heading">E00-05: 128-Band Log-Mel Frequency Compression Ratio and Frame-Rate Conservation</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: Project the $16\ \mathrm{kHz}$ signal's power STFT ($N_{\mathrm{fft}}=400, H=160$) onto $B_{\mathrm{mel}} = 128$ log-Mel bands (Whisper-v3 / Qwen3-ASR band count). Find the per-frame bin compression ratio, output matrix shape, and output frame rate.</li>
-<li><strong>Hint</strong>: Left-multiplying by $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{128 \times 201}$ changes row dimension without altering time columns $L_{\mathrm{frm}}$.</li>
-</ol>
+<p><strong>Problem</strong>: Project the $16\ \mathrm{kHz}$ signal's power STFT ($N_{\mathrm{fft}}=400, H=160$) onto $B_{\mathrm{mel}} = 128$ log-Mel bands (Whisper-v3 / Qwen3-ASR band count). Find the per-frame bin compression ratio, output matrix shape, and output frame rate.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Left-multiplying by $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{128 \times F}$ projects only the frequency rows and leaves the time-frame column count $L_{\mathrm{frm}}$ untouched.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>With $N_{\mathrm{fft}} = 400$, one-sided frequency bins equal $F = 400/2 + 1 = 201$, and $1{,}680$ samples framed with $N_{\mathrm{win}}=400, H=160$ give $L_{\mathrm{frm}} = (1680 - 400)/160 + 1 = 9$ frames.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>Shape &amp; compression</strong>: <code>rfft</code> produces $400/2 + 1 = 201$ bins, yielding log-Mel shape <strong><code>(128, 9)</code></strong> ($201 / 128 \approx \mathbf{1.5703\times}$ frequency compression).</li>
-<li><strong>Frame rate</strong>: hop size stays $H = 160$ samples ($10.0\ \mathrm{ms}$), preserving exact <strong>$100.0\ \mathrm{Hz}$</strong> temporal rate.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>Output shape &amp; bin compression</strong>: shape <strong><code>(128, 9)</code></strong>, per-frame frequency compression $201 / 128 \approx \mathbf{1.5703\times}$.</li>
+<li><strong>Time frame rate</strong>: conserved at $16000 / 160 = \mathbf{100.0\ \mathrm{Hz}}$ ($10.0\ \mathrm{ms}$ hop).</li>
+</ul>
 </details>
 <p><a id="e00-06"></a></p>
 <h4 id="e00-06-heading">E00-06: Tracing Stride, Frame Rate, and Receptive Field in the 44.1 kHz DAC 5-Stage Backbone</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: Distinct from the main-text wav2vec 2.0 trace, recur <a class="eq-ref" href="#eq-0-10">Eq. (0-10)</a> across the <strong>DAC <code>44.1 kHz</code></strong> 5-stage causal downsampling skeleton <code>[(7, 1), (4, 2), (8, 4), (16, 8), (16, 8)]</code> ($d_l = 1$) to find cumulative stride $S_5$, latent frame rate ($\mathrm{Hz}$), and receptive field $R_5$ (samples and $\mathrm{ms}$).</li>
-<li><strong>Hint</strong>: Start from $S_0=1, R_0=1$ and add $(k_l-1)S_{l-1}$ using the <em>incoming</em> stride $S_{l-1}$ before multiplying $S_l = S_{l-1}s_l$.</li>
-</ol>
+<p><strong>Problem</strong>: Distinct from the main-text wav2vec 2.0 trace, recur <a class="eq-ref" href="#eq-0-10">Eq. (0-10)</a> across the <strong>DAC <code>44.1 kHz</code></strong> 5-stage causal downsampling skeleton <code>[(7, 1), (4, 2), (8, 4), (16, 8), (16, 8)]</code> ($d_l = 1$) to find cumulative stride $S_5$, latent frame rate ($\mathrm{Hz}$), and receptive field $R_5$ (samples and $\mathrm{ms}$).</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Recurse <a class="eq-ref" href="#eq-0-10">Eq. (0-10)</a> bottom-up from $S_0 = 1, R_0 = 1$: multiply $(k_l - 1)d_l$ by the <strong>incoming</strong> cumulative stride $S_{l-1}$ before updating $S_l = S_{l-1} s_l$.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Stages 1–4 progress as $(R_1,S_1)=(7,1) \to (10,2) \to (24,8) \to (144,64)$; Stage 5 <code>(16, 8)</code> adds $15 \times 64 = 960$ samples to $R_4$, then converts via $f_s / S_5$ and $R_5 / f_s$.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>Layer-by-layer recurrence</strong>:<ul>
-<li>$l=1\ (7,1)$: $R_1 = 7, S_1 = 1$;</li>
-<li>$l=2\ (4,2)$: $R_2 = 7 + 3\times 1 = 10, S_2 = 2$;</li>
-<li>$l=3\ (8,4)$: $R_3 = 10 + 7\times 2 = 24, S_3 = 8$;</li>
-<li>$l=4\ (16,8)$: $R_4 = 24 + 15\times 8 = 144, S_4 = 64$;</li>
-<li>$l=5\ (16,8)$: $R_5 = 144 + 15\times 64 = \mathbf{1{,}104}$ samples, $S_5 = \mathbf{512}$.</li>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>Cumulative stride &amp; latent rate</strong>: $S_5 = \mathbf{512}$, latent frame rate $44100 / 512 = \mathbf{86.1328\ \mathrm{Hz}}$ ($11.61\ \mathrm{ms}$ hop).</li>
+<li><strong>5-stage receptive field</strong>: $R_5 = \mathbf{1{,}104}$ samples (<strong>$25.0340\ \mathrm{ms}$</strong>).</li>
 </ul>
-</li>
-<li><strong>Latent rate &amp; span</strong>: frame rate $44100 / 512 = \mathbf{86.1328\ \mathrm{Hz}}$ ($11.61\ \mathrm{ms}$ hop), skeleton receptive field $1104 / 44.1 = \mathbf{25.0340\ \mathrm{ms}}$.</li>
-</ol>
 </details>
 <p><a id="e00-07"></a></p>
 <h4 id="e00-07-heading">E00-07: Mimi's 25 Hz 10-Layer Pre-Attention SEANet Receptive Field and 12.5 Hz Total Stride</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: Before its 8-layer causal Transformer, <strong>Mimi</strong> ($f_s = 24\ \mathrm{kHz}$) runs a <strong>10-layer causal SEANet stack</strong> <code>[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]</code> ($d_l=1$), followed post-attention by one <code>(4, 2)</code> causal conv to reach $12.5\ \mathrm{Hz}$. Compute pre-attention stride $S_{\mathrm{pre}}$, pure convolutional receptive field $R_{\mathrm{pre}}$ (samples and $\mathrm{ms}$), and full-stack stride $S_{\mathrm{tot}}$.</li>
-<li><strong>Hint</strong>: Include all four <code>k=3, s=1</code> residual layers, and keep the post-Transformer <code>(4,2)</code> layer separate from the pre-attention convolutional chain.</li>
-</ol>
+<p><strong>Problem</strong>: Before its 8-layer causal Transformer, <strong>Mimi</strong> ($f_s = 24\ \mathrm{kHz}$) runs a <strong>10-layer causal SEANet stack</strong> <code>[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]</code> ($d_l=1$), followed post-attention by one <code>(4, 2)</code> causal conv to reach $12.5\ \mathrm{Hz}$. Compute pre-attention stride $S_{\mathrm{pre}}$, pure convolutional receptive field $R_{\mathrm{pre}}$ (samples and $\mathrm{ms}$), and full-stack stride $S_{\mathrm{tot}}$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Include all four unit-stride (<code>k=3, s=1</code>) residual layers—they preserve cumulative stride $S$ while expanding receptive field by $2 S_{l-1}$—and account for the post-attention <code>(4, 2)</code> downsample separately.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Across the 10 pre-attention SEANet layers, $S_{\mathrm{pre}} = 1\cdot 1\cdot 4\cdot 1\cdot 5\cdot 1\cdot 6\cdot 1\cdot 8\cdot 1 = 960$, while $(k_l - 1)S_{l-1}$ accumulates to $560 + 15\times 120 = 2{,}360$ at layer 9 and $2{,}360 + 2\times 960 = 4{,}280$ at layer 10.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>10-layer pre-attention SEANet</strong>: cumulative strides evolve as $1 \to 1 \to 4 \to 4 \to 20 \to 20 \to 120 \to 120 \to 960 \to \mathbf{960}$ ($24000/960 = \mathbf{25.0\ \mathrm{Hz}}$, $40.0\ \mathrm{ms}$ hop); receptive fields evolve as $7 \to 9 \to 16 \to 24 \to 60 \to 100 \to 320 \to 560 \to 2360 \to \mathbf{4{,}280}$ samples, or $4280 / 24 = \mathbf{178.3333\ \mathrm{ms}}$.</li>
-<li><strong>Post-attention total stride</strong>: after the 8-layer <code>250</code>-frame ($10.0\ \mathrm{s}$) causal Transformer, the final <code>s=2</code> layer gives $S_{\mathrm{tot}} = 960 \times 2 = \mathbf{1{,}920}$ (<strong>$12.5\ \mathrm{Hz}$</strong>, $80.0\ \mathrm{ms}$ hop).</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>10-layer pre-attention SEANet</strong>: $S_{\mathrm{pre}} = \mathbf{960}$ (<strong>$25.0\ \mathrm{Hz}$</strong>), $R_{\mathrm{pre}} = \mathbf{4{,}280}$ samples (<strong>$178.3333\ \mathrm{ms}$</strong> @ $24\ \mathrm{kHz}$).</li>
+<li><strong>End-to-end stride</strong>: $S_{\mathrm{tot}} = 960 \times 2 = \mathbf{1{,}920}$ (<strong>$12.5\ \mathrm{Hz}$</strong> output rate, $80.0\ \mathrm{ms}$ hop).</li>
+</ul>
 </details>
 <p><a id="e00-08"></a></p>
 <h4 id="e00-08-heading">E00-08: Asymmetric $2 \times 2$ Causal Scaled Dot-Product Attention and 1D RoPE Shift Invariance</h4>
-<ol>
-<li><strong>Setup &amp; Goal</strong>: With $d_k = 2$, $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$, $\mathbf{K} = \mathbf{I}_2$, and $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$, compute the causally masked weight matrix $\mathbf{A}$ and output $\mathbf{A}\mathbf{V}$; then verify $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$ for $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$.</li>
-<li><strong>Hint</strong>: Masking position $(0,1)$ to $-\infty$ forces row $0$ weights to $[1, 0]$; row $1$ has scaled scores $[0, 1/\sqrt{2}]$.</li>
-</ol>
+<p><strong>Problem</strong>: With $d_k = 2$, $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$, $\mathbf{K} = \mathbf{I}_2$, and $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$, compute the causally masked weight matrix $\mathbf{A}$ and output $\mathbf{A}\mathbf{V}$; then verify $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$ for $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$.</p>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 Hint</summary>
+<p>Causal masking sets upper-triangular scores $j > i$ to $-\infty$ so Row 0 puts all weight on position 0; 1D RoPE invariance follows from orthogonal group homomorphism $\mathbf{R}_m^\top \mathbf{R}_n = \mathbf{R}_{n-m}$.</p>
+</details>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>Scaled scores $\mathbf{Q}\mathbf{K}^\top / \sqrt{2}$ give $[1/\sqrt{2}, -\infty]$ on Row 0 and $[0, 1/\sqrt{2}]$ on Row 1, yielding Row-1 Softmax weights $[1/(1+e^{1/\sqrt{2}}),\ e^{1/\sqrt{2}}/(1+e^{1/\sqrt{2}})]$ multiplying $\mathbf{V} = \mathrm{diag}(4, 8)$.</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>Check Solution & Standard Answer</summary>
-<ol>
-<li><strong>Causal attention</strong>: row $0$ weights $[1.0, 0.0]$ output $[\mathbf{4.0000},\ \mathbf{0.0000}]$; row $1$ scores $[0,\ 0.707107]$ give weights $[\mathbf{0.330238},\ \mathbf{0.669762}]$ and output $[0.330238\times 4,\ 0.669762\times 8] = [\mathbf{1.3210},\ \mathbf{5.3581}]$.</li>
-<li><strong>1D RoPE invariance</strong>: at $B_{\mathrm{rope}}=10000$, both $(0, 3)$ and shifted $(7, 10)$ evaluate to <strong><code>-1.454791009911</code></strong> with discrepancy <strong><code>&lt; 1e-15</code></strong>.</li>
-</ol>
+<summary>✅ Final Answer</summary>
+<ul>
+<li><strong>Causal attention</strong>: weights $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$, output $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$.</li>
+<li><strong>1D RoPE shift invariance</strong>: inner products at $(0, 3)$ and $(7, 10)$ both equal <strong><code>-1.454791009911</code></strong> (error <strong><code>&lt; 1e-15</code></strong>).</li>
+</ul>
 </details>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

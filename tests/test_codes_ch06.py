@@ -393,6 +393,9 @@ class TestChapter06ExperimentsAndAudio(unittest.TestCase):
         self.assertLess(elapsed, 0.5)
 
         # Spot-check key quantitative properties (non-circular)
+        self.assertAlmostEqual(res1["E06-01"]["max_entropy_bits"], 5.0, places=4)
+        self.assertTrue(res1["E06-01"]["loop_below_half_bit_trigger"])
+        self.assertGreater(res1["E06-01"]["healthy_step0_bits"], res1["E06-01"]["loop_step8_bits"] + 2.5)
         self.assertEqual(res1["E06-01"]["rep_tok1_prob_after"], 0.0)
         self.assertEqual(res1["E06-04"]["qwen3_12hz_ttfa_ms"], 97.0)
         self.assertLess(res1["E06-05"]["grad_fd_err"], 1e-9)

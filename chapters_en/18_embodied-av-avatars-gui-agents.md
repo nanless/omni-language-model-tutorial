@@ -21,6 +21,15 @@ Whether driving a $25\text{–}90\ \mathrm{FPS}$ avatar renderer from $16\text{�
 >
 > **30-Second Cross-Domain Glossary** (for pure audio/LLM readers): **Blendshape** = 52 facial muscle activation weights (e.g., `jawOpen = 0.7`); **3DGS (3D Gaussian Splatting)** = real-time rasterization of hundreds of thousands of colored, translucent 3D ellipsoids; **DOM / ARIA** = structured browser/OS UI widget tree; **Action Chunking** = a robot policy predicting a $0.5\text{–}2.0\ \mathrm{s}$ sequence of motor actions in one forward pass.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Multi-Clock Drift Resampling & Cross-Rate AV Sync ([§18.1](#sec-18-1)) | Eq. (18-1)–Eq. (18-3) | Fig. 136 | [`E18-01`](#e18-01), [`E18-03`](#e18-03) |
+| Streaming Talking Avatars, ITU Lip-Sync Window & Gestures ([§18.2–§18.3](#sec-18-2)) | Eq. (18-4)–Eq. (18-14) | Fig. 78 | [`E18-02`](#e18-02), [`E18-04`](#e18-04)–[`E18-06`](#e18-06) |
+| Live Screen/Camera Streams & Gated Voice-to-GUI Agents ([§18.4](#sec-18-4)) | Eq. (18-15) | Fig. 137 | [`E18-07`](#e18-07), [`E18-08`](#e18-08) |
+| Embodied Contact-Acoustic Audio-VLA & Smart-Glasses Routing ([§18.5](#sec-18-5)) | Eq. (18-16)–Eq. (18-22) | Fig. 79 | [`E18-09`](#e18-09)–[`E18-12`](#e18-12) |
+
 ---
 
 <a name="sec-18-1"></a>
@@ -74,9 +83,9 @@ $$\mathrm{RMS}(\tau_{\mathrm{stale}}) = \sqrt{\mathbb{E}[\tau_{\mathrm{stale}}^2
 
 When a fixed PTS offset absorbs the constant mean bias $T_{\mathrm{src}}/2$, the centered residual $\tau_{\mathrm{stale}} - T_{\mathrm{src}}/2 \sim \mathcal{U}(-T_{\mathrm{src}}/2, +T_{\mathrm{src}}/2)$ has variance $T_{\mathrm{src}}^2/3 - (T_{\mathrm{src}}/2)^2 = T_{\mathrm{src}}^2/12$. Taking the square root yields the irreducible **de-meaned jitter standard deviation** $\sigma_{\mathrm{ZOH}} = T_{\mathrm{src}}/\sqrt{12} \approx 0.289\,T_{\mathrm{src}}$ (reported as `zoh_rms_staleness_ms` in `multiclock_avatar_vla.py`).
 
-To clarify a classic beginner confusion—**group delay $\bar{\tau}_{\mathrm{grp}}$ vs. algorithmic lookahead**: although linear interpolation in Eq. `(17-2)` waits one extra wall-clock frame (`lookahead = 40 ms`) to emit a value, the output matches the exact timestamp of the input signal with zero systematic right-shift, giving zero phase lag ($\bar{\tau}_{\mathrm{grp}} = 0$).
+To clarify a classic beginner confusion—**group delay $\bar{\tau}_{\mathrm{grp}}$ vs. algorithmic lookahead**: although linear interpolation in Eq. `(18-2)` waits one extra wall-clock frame (`lookahead = 40 ms`) to emit a value, the output matches the exact timestamp of the input signal with zero systematic right-shift, giving zero phase lag ($\bar{\tau}_{\mathrm{grp}} = 0$).
 
-**Degenerate Limit Check**: On a constant-slope ramp $\mathbf{x}(t) = \mathbf{a}t + \mathbf{b}$, both causal first-order hold (FOH) and lookahead linear interpolation in Eq. `(17-2)` achieve exact zero interior error. At sharp inflection points such as bilabial plosive closure, however, zero-lookahead FOH overshoots along the stale tangent, which is why high-precision 3DGS rigs typically spend half to one frame of lookahead for linear or spline smoothing.
+**Degenerate Limit Check**: On a constant-slope ramp $\mathbf{x}(t) = \mathbf{a}t + \mathbf{b}$, both causal first-order hold (FOH) and lookahead linear interpolation in Eq. `(18-2)` achieve exact zero interior error. At sharp inflection points such as bilabial plosive closure, however, zero-lookahead FOH overshoots along the stale tangent, which is why high-precision 3DGS rigs typically spend half to one frame of lookahead for linear or spline smoothing.
 
 Next, derive the **Shared Presentation Timestamp (PTS) Muxing Law**. In plain terms, **PTS** is the millisecond display tag stamped on every media frame, while an **SFU (Selective Forwarding Unit)** is the WebRTC router forwarding audio and video tracks. Because video snaps to discrete $k/f_v$ slots, rounding continuous audio to the nearest video frame caps worst-case quantization skew at $\frac{1}{2 f_v}$ ($20\ \mathrm{ms}$ at $25\ \mathrm{FPS}$). Let first audio arrive at $t_{\mathrm{aud}}^{(0)}$, while video needs $L_{\mathrm{la}}$ lookahead frames plus render time $\tau_{\mathrm{ren}}$:
 
@@ -84,7 +93,7 @@ To cancel the offset $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud
 
 $$\tau_{\mathrm{hold}}^* = \frac{L_{\mathrm{la}}}{f_v} + \tau_{\mathrm{ren}}, \qquad \bigl|\Delta_{\mathrm{sync}}^{\mathrm{mux}}\bigr| \le \frac{1}{2 f_v}, \qquad \mathrm{TTFA}_{\mathrm{AV}} = t_{\mathrm{aud}}^{(0)} + \tau_{\mathrm{hold}}^* + \tau_{\mathrm{net}} \tag{18-3}$$
 
-Eq. `(17-3)` states a strict system conservation law: **the avatar worker must buffer audio to march in lockstep with rendered video frames before emitting both under shared RTP/PTS timestamps to the SFU**.
+Eq. `(18-3)` states a strict system conservation law: **the avatar worker must buffer audio to march in lockstep with rendered video frames before emitting both under shared RTP/PTS timestamps to the SFU**.
 
 Experiment `E18-01` confirms that for $t_{\mathrm{aud}}^{(0)}=140\ \mathrm{ms}$, $L_{\mathrm{la}}=3$, $f_v=25\ \mathrm{FPS}$, $\tau_{\mathrm{ren}}=130\ \mathrm{ms}$, and network jitter $\tau_{\mathrm{net}}=15\ \mathrm{ms}$, raw TTS passthrough causes a severe $+250.0\ \mathrm{ms}$ audio-lead violation. Introducing $\tau_{\mathrm{hold}}^* = 250.0\ \mathrm{ms}$ muxing pulls residual quantization skew inside $\le 20.0\ \mathrm{ms}$, at the explicit cost of raising audiovisual first-packet latency to $140 + 250 + 15 = 405.0\ \mathrm{ms}$.
 
@@ -95,10 +104,10 @@ In experiment `E18-03`, resampling a $2.5\ \mathrm{Hz}$ syllable mouth-opening c
 Read **Figure 136** starting from the dark-blue left sidebar across **Top → Mid → Bottom**:
 
 1. **Sole Audio Master Clock & Top pipeline**: The $24\ \mathrm{kHz}$ hardware PCM crystal is the sole monotonic time origin (`Never pull audio from video clock!`). Along the top, $12.5\ \mathrm{Hz}$ speech flows through a `40–80 ms` coarticulation lookahead window, `Audio2Motion` (`25–30 fps`), and `3DGS (90 FPS)` / `2D DiT` rendering, injecting source PTS into the middle lane.
-2. **Mid lane millisecond ruler (`0 → 40 → 80 → 120 → 160 ms`)**: Video spends total render time $\Delta_{\mathrm{render}}$ ($L_{\mathrm{la}}/f_v + \tau_{\mathrm{ren}}$ in Eq. `(17-3)`) across `0–80 ms`; the `Audio Delay Buffer` holds audio by an equal `+Δ_render` so both launch in lockstep at the red dashed **`80 ms` PTS Lock**, while keyframes upsample smoothly to `90 Hz` via SLERP.
+2. **Mid lane millisecond ruler (`0 → 40 → 80 → 120 → 160 ms`)**: Video spends total render time $\Delta_{\mathrm{render}}$ ($L_{\mathrm{la}}/f_v + \tau_{\mathrm{ren}}$ in Eq. `(18-3)`) across `0–80 ms`; the `Audio Delay Buffer` holds audio by an equal `+Δ_render` so both launch in lockstep at the red dashed **`80 ms` PTS Lock**, while keyframes upsample smoothly to `90 Hz` via SLERP.
 3. **Bottom SRO drift guard & smooth upsampling**: Uncompensated `20–100 ppm` oscillator skew drifts past `+100 ms` in 30 min (breaching `+40 ms`); a **Phase-Locked Loop (PLL)** pins error inside the teal `PLL Safe Band`, and cubic spline / SLERP interpolation eliminates `25–30 fps → 90 Hz` `3–2` judder.
 
-> **Failure Boundary**: Shared-PTS muxing in Eq. `(17-3)` holds only while rendering latency $\tau_{\mathrm{ren}}$ remains tightly bounded and total $\mathrm{TTFA}_{\mathrm{AV}}$ stays below conversational tolerance (roughly $1.0\text{–}1.5\ \mathrm{s}$). If GPU contention spikes tail rendering latency or long calls fail to re-lock oscillator drift continuously, a static audio hold buffer quickly underflows into frame drops or out-of-window desynchronization.
+> **Failure Boundary**: Shared-PTS muxing in Eq. `(18-3)` holds only while rendering latency $\tau_{\mathrm{ren}}$ remains tightly bounded and total $\mathrm{TTFA}_{\mathrm{AV}}$ stays below conversational tolerance (roughly $1.0\text{–}1.5\ \mathrm{s}$). If GPU contention spikes tail rendering latency or long calls fail to re-lock oscillator drift continuously, a static audio hold buffer quickly underflows into frame drops or out-of-window desynchronization.
 
 ---
 
@@ -116,7 +125,7 @@ In air at room temperature, light travels near $3\times 10^8\ \mathrm{m/s}$ whil
 
 Human perception therefore evolved an asymmetric sensitivity. Brains immediately flag **audio leading video** as an unnatural causal inversion, yet forgive **audio lagging slightly behind video** far more generously.
 
-To avoid sign confusion across papers, this book standardizes on the broadcast **ITU-R BT.1359 / EBU R37 audio-lead convention** everywhere: [Chapter 8 §8.3](08_music-sfx-av-generation.md#sec-8-3) Eq. `(8-12)`'s $\Delta_{\mathrm{AV}}$ and this chapter's Eq. `(17-4)` $\Delta_{\mathrm{sync}}$ share the **exact same sign definition** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video).
+To avoid sign confusion across papers, this book standardizes on the broadcast **ITU-R BT.1359 / EBU R37 audio-lead convention** everywhere: [Chapter 8 §8.3](08_music-sfx-av-generation.md#sec-8-3) Eq. `(8-12)`'s $\Delta_{\mathrm{AV}}$ and this chapter's Eq. `(18-4)` $\Delta_{\mathrm{sync}}$ share the **exact same sign definition** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video).
 
 Under this unified convention, detectability spans $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight sync spans $[-60, +40]\ \mathrm{ms}$; only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign:
 
@@ -148,7 +157,7 @@ To refine integer shift $s^*$ to sub-millisecond accuracy, fit a parabola $f(\de
 
 $$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\bigr)}, \qquad \hat{\Delta}_{\mathrm{sync}} = -\frac{s^* + \delta^*}{f_v}\times 1000\ \mathrm{ms} \tag{18-7}$$
 
-**Minus-Sign & Degenerate Check**: Why does Eq. `(17-7)` carry a minus sign? Suppose lips open at frame `10` ($t_{\mathrm{vid}} = 400\ \mathrm{ms}$) and sound arrives at frame `13` ($t_{\mathrm{aud}} = 520\ \mathrm{ms}$), so $\mathbf{v}_{10} \approx \mathbf{a}_{10+3}$ locks $s^* = +3$. Physical audio lead is $\Delta_{\mathrm{sync}} = 400 - 520 = -120\ \mathrm{ms} = -3 \times 40\ \mathrm{ms}$—the minus sign converts positive index shift cleanly into negative audio lag! Under noiseless sync $s^* = 0, \mathrm{LSE\text{-}D} = 0$; under random mouth motion, $d(s)$ flattens and $\mathrm{LSE\text{-}C} \to 0$.
+**Minus-Sign & Degenerate Check**: Why does Eq. `(18-7)` carry a minus sign? Suppose lips open at frame `10` ($t_{\mathrm{vid}} = 400\ \mathrm{ms}$) and sound arrives at frame `13` ($t_{\mathrm{aud}} = 520\ \mathrm{ms}$), so $\mathbf{v}_{10} \approx \mathbf{a}_{10+3}$ locks $s^* = +3$. Physical audio lead is $\Delta_{\mathrm{sync}} = 400 - 520 = -120\ \mathrm{ms} = -3 \times 40\ \mathrm{ms}$—the minus sign converts positive index shift cleanly into negative audio lag! Under noiseless sync $s^* = 0, \mathrm{LSE\text{-}D} = 0$; under random mouth motion, $d(s)$ flattens and $\mathrm{LSE\text{-}C} \to 0$.
 
 Experiment `E18-02` verifies three regimes on $4.8\ \mathrm{s}$, $25\ \mathrm{FPS}$ unit-sphere embeddings. Zero-offset alignment yields $\mathrm{LSE\text{-}D} = 0.0$ and $\mathrm{LSE\text{-}C} = 1.4062$. Adding noise and a 3-frame audio lag locks onto $s^* = 3$ and recovers $\hat{\Delta}_{\mathrm{sync}} = -119.83\ \mathrm{ms}$ (only $0.17\ \mathrm{ms}$ error).
 
@@ -223,7 +232,7 @@ To make architecture selection immediate, the 15 landmark 2024–2026 models are
 | **Avatar Forcing** (`2601.00664`) | Causal Diffusion Forcing (`~500 ms`) + label-free DPO | Real-time full-duplex speak/listen head | KAIST / CVPR 2026; targets bidirectional social responsiveness |
 | **AvatarForcing** (`2603.14331`) | One-step local-future window + Dual-Anchor Forcing | Real-time 1-step (`28 ms`); zero drift | ZJU / Kuaishou Kling; targets 1-step speed & minute-scale lock |
 
-In commercial WebRTC deployments, teams generally isolate rendering inside a dedicated **Avatar Worker**. For example, LiveKit Agents pipes TTS audio through an internal media bus to a rendering plugin, which phase-locks audio and video via Eq. `(17-3)` before publishing synchronized tracks to the SFU.
+In commercial WebRTC deployments, teams generally isolate rendering inside a dedicated **Avatar Worker**. For example, LiveKit Agents pipes TTS audio through an internal media bus to a rendering plugin, which phase-locks audio and video via Eq. `(18-3)` before publishing synchronized tracks to the SFU.
 
 Raw rendering floors for commercial plugins have dropped to `100–150 ms`—for instance, Beyond Presence at roughly `100 ms`, Tavus CVI Phoenix-4/4.5 near `134 ms`, and HeyGen LiveAvatar LITE accepting external audio streams. Once speech cascade latency, cross-region routing, and decoding stack up, however, end-to-end dialogue RTT still frequently lands around `1.0–2.1 s` unless nodes are co-located or replaced by native omni models.
 
@@ -239,7 +248,7 @@ Under **open-loop autoregression (no reference anchor)**, each step conditions o
 
 $$\mathbf{e}_{t} = \mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} \boldsymbol{\varepsilon}_j \implies \mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = t\,\sigma^2, \qquad \mathrm{RMSE}_{\mathrm{AR}}(t) = \sigma\sqrt{t} \tag{18-8}$$
 
-Eq. `(17-8)` shows error diverging unboundedly as $\sqrt{t}$. To sustain minute-scale or infinite streaming, **Live Avatar** (`2512.04677`) and **AvatarForcing** (`2603.14331`) introduce **reference-frame KV anchors and Dual-Anchor Temporal Forcing**: forcing every attention step to see the crisp frame-0 face acts like a spring pulling deviations back toward the origin by factor $1 - \alpha$ ($\alpha \in (0, 1)$):
+Eq. `(18-8)` shows error diverging unboundedly as $\sqrt{t}$. To sustain minute-scale or infinite streaming, **Live Avatar** (`2512.04677`) and **AvatarForcing** (`2603.14331`) introduce **reference-frame KV anchors and Dual-Anchor Temporal Forcing**: forcing every attention step to see the crisp frame-0 face acts like a spring pulling deviations back toward the origin by factor $1 - \alpha$ ($\alpha \in (0, 1)$):
 
 $$\mathbf{e}_t = (1 - \alpha)\,\mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} (1 - \alpha)^{t-j}\,\boldsymbol{\varepsilon}_j \tag{18-9}$$
 
@@ -247,7 +256,7 @@ Because step perturbations are independent and zero-mean, taking the second mome
 
 $$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{18-10}$$
 
-**Degenerate Limit Check**: Sending $\alpha \to 0^+$ makes every geometric term approach $1$, recovering Eq. `(17-8)`'s unbounded linear variance $t\sigma^2$ exactly. Any modest restoring pull $\alpha > 0$, however, locks infinite-horizon RMS error at the bounded stationary constant $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$.
+**Degenerate Limit Check**: Sending $\alpha \to 0^+$ makes every geometric term approach $1$, recovering Eq. `(18-8)`'s unbounded linear variance $t\sigma^2$ exactly. Any modest restoring pull $\alpha > 0$, however, locks infinite-horizon RMS error at the bounded stationary constant $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$.
 
 Experiment `E18-04` simulates $60\ \mathrm{s}$ ($1{,}500$ frames, $\sigma = 0.025$, $\alpha = 0.18$, 64 Monte Carlo trials). Open-loop autoregression drifts to a final RMS error of **`1.0049`** (matching the analytic `0.9682`), whereas dual-anchor forcing stays locked at **`0.0446`** (analytic limit `0.0437`)—cutting long-horizon drift by **`22.51×`**.
 
@@ -306,9 +315,9 @@ Consider a camera viewing $M$ faces simultaneously in a living room, vehicle cab
 
 $$P(\text{speaker} = m \mid \mathbf{a}, \mathbf{V}) = p_{\mathrm{vad}} \cdot \frac{\exp(c_m / T_{\mathrm{temp}})}{\sum_{j=1}^{M} \exp(c_j / T_{\mathrm{temp}})}, \qquad \Delta H_{\mathrm{ASD}} = \log_2 M + \sum_{m=1}^{M} w_m \log_2 w_m \tag{18-12}$$
 
-Here $w_m = \mathrm{softmax}(c_m / T_{\mathrm{temp}})$ gives visual lip-audio attribution weights, and $\Delta H_{\mathrm{ASD}} = H_{\mathrm{prior}} - H_{\mathrm{post}} = \log_2 M - \bigl(-\sum_m w_m \log_2 w_m\bigr)$ measures speaker-attribution information gain (in bits). When a microphone array is also present, Chapter 15's direction-of-arrival (DOA) likelihood multiplies directly into Eq. `(17-12)` for tri-modal azimuth + lip + voiceprint lock.
+Here $w_m = \mathrm{softmax}(c_m / T_{\mathrm{temp}})$ gives visual lip-audio attribution weights, and $\Delta H_{\mathrm{ASD}} = H_{\mathrm{prior}} - H_{\mathrm{post}} = \log_2 M - \bigl(-\sum_m w_m \log_2 w_m\bigr)$ measures speaker-attribution information gain (in bits). When a microphone array is also present, Chapter 15's direction-of-arrival (DOA) likelihood multiplies directly into Eq. `(18-12)` for tri-modal azimuth + lip + voiceprint lock.
 
-In experiment `E18-06`'s three-person cocktail party ($p_{\mathrm{vad}} = 0.92$, lip correlations `[0.08, 0.78, 0.14]`), audio-only VAD caps single-speaker confidence at **`0.3067`**. After Eq. `(17-12)` fusion, Face #2's posterior jumps to **`0.8770`**, delivering **`1.2668` bits** of information gain—approaching the 3-face theoretical ceiling of $\log_2 3 \approx 1.585$ bits.
+In experiment `E18-06`'s three-person cocktail party ($p_{\mathrm{vad}} = 0.92$, lip correlations `[0.08, 0.78, 0.14]`), audio-only VAD caps single-speaker confidence at **`0.3067`**. After Eq. `(18-12)` fusion, Face #2's posterior jumps to **`0.8770`**, delivering **`1.2668` bits** of information gain—approaching the 3-face theoretical ceiling of $\log_2 3 \approx 1.585$ bits.
 
 <a name="sec-18-3-2"></a>
 
@@ -324,7 +333,7 @@ $$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\g
 
 **Degenerate Limits and Effective SNR Gain**: As $\gamma \to +\infty$ (quiet rooms), $p_{\mathrm{exc}} \to 0$ and both curves converge to $p_{a0}$, showing that running video lipreading on clean speech adds compute for virtually zero accuracy gain. As $\gamma \to -\infty$ (complete acoustic masking), $\mathrm{WER}_{\mathrm{A}} \to 1.0$ while $\mathrm{WER}_{\mathrm{AV}} \to p_{\mathrm{vis}}$—exposing the unbreakable homophene ceiling.
 
-Inverting the Sigmoid to $\gamma = \gamma_0 + \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - p_{\mathrm{exc}}}{p_{\mathrm{exc}}}$, setting both curves in Eq. `(17-13)` to the same target error $e^* \in (p_{a0}, p_{\mathrm{vis}})$, and subtracting yields the **effective SNR gain** of lipreading:
+Inverting the Sigmoid to $\gamma = \gamma_0 + \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - p_{\mathrm{exc}}}{p_{\mathrm{exc}}}$, setting both curves in Eq. `(18-13)` to the same target error $e^* \in (p_{a0}, p_{\mathrm{vis}})$, and subtracting yields the **effective SNR gain** of lipreading:
 
 $$\Delta \mathrm{SNR}_{\mathrm{eff}}(e^*) = \frac{1}{\beta_{\mathrm{snr}}}\left(\ln\frac{1 - e^*}{e^* - p_{a0}} - \ln\frac{p_{\mathrm{vis}} - e^*}{e^* - p_{a0}}\right) = \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - e^*}{p_{\mathrm{vis}} - e^*} \tag{18-14}$$
 
@@ -466,7 +475,7 @@ Third, for every contiguous active segment exceeding $z[\ell] \ge z_{\mathrm{th}
 
 $$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}{\left(\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^2\right)^2} \tag{18-18}$$
 
-**Physical Criterion & Cross-Chapter Convention**: Eq. `(17-18)` uses **raw fourth-order kurtosis** (Gaussian frictional noise $= 3.0$), differing by constant `3` from Chapter 19 (`E19-07/E19-13` excess kurtosis $\kappa - 3$, Gaussian $= 0.0$). Sustained slip lasts hundreds of milliseconds with $\kappa \approx 3\text{–}4$, whereas a `10–40 ms` snap-fit click spikes well above `5.0` (up to `10.37`).
+**Physical Criterion & Cross-Chapter Convention**: Eq. `(18-18)` uses **raw fourth-order kurtosis** (Gaussian frictional noise $= 3.0$), differing by constant `3` from Chapter 19 (`E19-07/E19-13` excess kurtosis $\kappa - 3$, Gaussian $= 0.0$). Sustained slip lasts hundreds of milliseconds with $\kappa \approx 3\text{–}4$, whereas a `10–40 ms` snap-fit click spikes well above `5.0` (up to `10.37`).
 
 Experiment `E18-09` synthesizes $85/170/255\ \mathrm{Hz}$ servo hum, a $0.80\ \mathrm{s}$ snap impact, and $1.55\text{–}2.00\ \mathrm{s}$ frictional slip. High-pass isolation achieves **`37.48 dB`** hum rejection and catches both events cleanly: Event 1 triggers at `0.795 s` (`5.0 ms` onset error), lasting `10.0 ms` with kurtosis **`10.37`** (classified as a transient impact click); Event 2 triggers at `1.550 s`, lasting `445.0 ms` with kurtosis **`3.71`** (classified as frictional slip).
 
@@ -502,7 +511,7 @@ Conversely, enforcing the hard safety budget $d_{\mathrm{stop}}(v) \le d_{\mathr
 
 $$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{18-20}$$
 
-**Degenerate Limit Checks**: As $t_{\mathrm{react}} \to 0$, Eq. `(17-20)` collapses exactly to the textbook uniform-deceleration speed limit $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$.
+**Degenerate Limit Checks**: As $t_{\mathrm{react}} \to 0$, Eq. `(18-20)` collapses exactly to the textbook uniform-deceleration speed limit $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$.
 
 In the opposite limit $t_{\mathrm{react}} \gg \sqrt{2 d_{\mathrm{clear}} / a_{\mathrm{brake}}}$, first-order Taylor expansion $\sqrt{1 + u} \approx 1 + u/2$ gives $v_{\max} \approx d_{\mathrm{clear}} / t_{\mathrm{react}}$. Here communication and chunking latency completely dominate, so stronger motor brakes barely improve safety.
 
@@ -557,7 +566,7 @@ Before running the zero-GPU suite, review this compact ledger capturing the appl
 
 | Mechanism Module | Applicable Regime | One-Sentence Falsifiable Failure Boundary | Engineering Remedy or Alternative |
 |---|---|---|---|
-| **Talking Avatars & PTS Muxing** | Close-up WebRTC avatars with bounded render latency | Unmuxed TTS passthrough creates $>+150\ \mathrm{ms}$ audio lead; unanchored AR diffusion drifts as $\sqrt{t}$ and melts faces past 60 s; LivePortrait/Ditto embed non-commercial InsightFace weights | Hold and phase-lock audio in the Avatar Worker via Eq. `(17-3)`; enable Dual-Anchor Forcing (Eq. `(17-10)`) and $120\ \mathrm{ms}$ raised-cosine barge-in damping; swap in a commercially clean face detector |
+| **Talking Avatars & PTS Muxing** | Close-up WebRTC avatars with bounded render latency | Unmuxed TTS passthrough creates $>+150\ \mathrm{ms}$ audio lead; unanchored AR diffusion drifts as $\sqrt{t}$ and melts faces past 60 s; LivePortrait/Ditto embed non-commercial InsightFace weights | Hold and phase-lock audio in the Avatar Worker via Eq. `(18-3)`; enable Dual-Anchor Forcing (Eq. `(18-10)`) and $120\ \mathrm{ms}$ raised-cosine barge-in damping; swap in a commercially clean face detector |
 | **ASD & AV-ASR Visual Fusion** | Noisy multi-talker ($-10\text{–}+5\ \mathrm{dB}$) near-frontal dialogue | Under complete acoustic masking, lipreading hits a ~36% homophene ceiling (`/p,b,m/`); masks or steep head yaw collapse visual lip cues | Combine with Chapter 15 array beamforming and DOA azimuth locking; dynamically disable visual lipreading in clean high-SNR rooms to save compute |
 | **Live Screen & Voice-to-GUI** | Long-horizon multi-step web or desktop task automation | Fixed high-FPS uploads trigger token bill blowups; queuing frames under congestion causes cross-timeline hallucination; ungated speech misrecognition fires irreversible writes | Enable `1.0 / 0.3 FPS` adaptive sampling and Drop-Stale-Frame policies; prioritize DOM/a11y trees; enforce voice-confirmation gates and barge-in rollback |
 | **Embodied Audio-VLA & Smart Glasses** | Contact-sensitive manipulation, assistive arms, all-day wearables | Open-loop $0.5\text{–}2.0\ \mathrm{s}$ action chunks plus cloud latency stretch braking past $30\ \mathrm{cm}$ beyond clearance; always-on glass streaming exceeds $1.6\ \mathrm{W}$ and dies under 30 min | Decouple a $<100\ \mathrm{ms}$ local hardware E-stop bypass (`VoiceGuard`) with `SocialVLA` and physical light curtains; gate cloud streaming with low-power on-glass triggers |
@@ -582,28 +591,28 @@ All 12 exercises are organized into a four-tier progressive roadmap with stable 
 | **Tier 3 · Zero-GPU Simulation & State Machines** | [E18-02](#e18-02), [E18-05](#e18-05), [E18-08](#e18-08) | Run SyncNet parabolic recovery, raised-cosine barge-in damping, and GUI rollback (§18.1, §18.2, §18.4) |
 | **Tier 4 · ★ AV Fusion & Embodied Acoustics** | [E18-06](#e18-06), [E18-09](#e18-09), [E18-11](#e18-11) | Master 3-face ASD, homophene ceilings, contact kurtosis, and SocialVLA LLR fusion (§18.3, §18.5) |
 
-> 💡 **Study Tip**: Every exercise includes collapsible **Intuition Hints & Common Pitfalls** and **Reference Answers**. Sketch the key numbers on paper first, then expand and verify in one terminal run.
+> 💡 **Study Tip**: Every exercise includes collapsible **Intuition Hints & Common Pitfalls** and **three-tier Hint / Key Step / Final Answers**. Sketch the key numbers on paper first, then expand and verify in one terminal run.
 
 <a id="e18-01"></a>
 
 #### E18-01: `[Warm-Up · Paper & Pencil]` ITU-R BT.1359 Asymmetric Windows and Avatar Worker PTS Muxing
 
-A close-up talking avatar follows Eq. `(17-4)` under the unified ITU-R BT.1359 sign convention (negative = audio lags video, positive = audio leads video): strict window $[-60, +40]\ \mathrm{ms}$, general detectability $[-125, +45]\ \mathrm{ms}$, and acceptability $[-185, +90]\ \mathrm{ms}$.
+A close-up talking avatar follows Eq. `(18-4)` under the unified ITU-R BT.1359 sign convention (negative = audio lags video, positive = audio leads video): strict window $[-60, +40]\ \mathrm{ms}$, general detectability $[-125, +45]\ \mathrm{ms}$, and acceptability $[-185, +90]\ \mathrm{ms}$.
 
 (1) Classify all six offset probes $\Delta_{\mathrm{sync}} \in \{-150, -120, -60, 0, +40, +60\}\ \mathrm{ms}$ into their respective perceptual tiers.
 
 (2) Suppose TTS first-chunk latency is $t_{\mathrm{aud}}^{(0)} = 140\ \mathrm{ms}$, avatar rendering takes $\tau_{\mathrm{ren}} = 130\ \mathrm{ms}$, coarticulation lookahead is $L_{\mathrm{la}} = 3$ frames at $f_v = 25\ \mathrm{FPS}$, and network jitter is $\tau_{\mathrm{net}} = 15\ \mathrm{ms}$. Find the unmuxed audio lead, the muxed half-frame skew bound, and $\mathrm{TTFA}_{\mathrm{AV}}$.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Sound travels far slower than light, so listeners tolerate slightly late audio (wide negative side) yet instantly flag early audio arriving before lips move (tight positive side).
-- In part (2), convert frame rate $f_v = 25\ \mathrm{FPS}$ to period $T_v = 1000/25 = 40\ \mathrm{ms}$, plug into Eq. `(17-3)` for $\tau_{\mathrm{hold}}^*$, and bound residual muxed skew by the half-frame quantization interval $T_v/2$.
+- In part (2), convert frame rate $f_v = 25\ \mathrm{FPS}$ to period $T_v = 1000/25 = 40\ \mathrm{ms}$, plug into Eq. `(18-3)` for $\tau_{\mathrm{hold}}^*$, and bound residual muxed skew by the half-frame quantization interval $T_v/2$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Six-Probe Classification (Tightest to Widest Nested Tiers)**:
 
@@ -612,9 +621,14 @@ A close-up talking avatar follows Eq. `(17-4)` under the unified ITU-R BT.1359 s
 - **Detectable but acceptable broadcast lag $[-185, -125)\ \mathrm{ms}$**: $-150\ \mathrm{ms}$.
 - **Detectable but acceptable broadcast lead $(+45, +90]\ \mathrm{ms}$**: $+60\ \mathrm{ms}$ (breaches both $+40\ \mathrm{ms}$ strict sync and $+45\ \mathrm{ms}$ general detectability).
 
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 **(2) Avatar Worker Shared-PTS Muxing Budget**:
 
-At $f_v = 25\ \mathrm{FPS}$, each video frame spans $T_v = 40.0\ \mathrm{ms}$, so $L_{\mathrm{la}} = 3$ frames of coarticulation lookahead add $3 \times 40.0 = 120.0\ \mathrm{ms}$. By Eq. `(17-3)`, the required deterministic audio hold delay is:
+At $f_v = 25\ \mathrm{FPS}$, each video frame spans $T_v = 40.0\ \mathrm{ms}$, so $L_{\mathrm{la}} = 3$ frames of coarticulation lookahead add $3 \times 40.0 = 120.0\ \mathrm{ms}$. By Eq. `(18-3)`, the required deterministic audio hold delay is:
 
 $$\tau_{\mathrm{hold}}^* = \frac{3}{25}\times 1000 + 130.0 = 120.0 + 130.0 = 250.0\ \mathrm{ms}.$$
 
@@ -638,22 +652,22 @@ $$\mathrm{TTFA}_{\mathrm{AV}} = 140.0 + 250.0 + 15.0 = 405.0\ \mathrm{ms}.$$
 
 #### E18-02: `[Lab · Zero-GPU]` SyncNet Lip-Sync Error Metrics, Sub-Frame Recovery, and Blind Spots
 
-On unit-normalized 16-D audiovisual embeddings spanning $4.8\ \mathrm{s}$ at $25\ \mathrm{FPS}$ ($120$ frames, seed `1702`, smoothing kernel `[0.2, 0.6, 0.2]`), evaluate Eqs. `(17-5)`–`(17-7)` across candidate shifts $s \in [-10, +10]$ frames for: (A) exact zero-offset sync ($a_t = v_t$); (B) 3-frame audio lag ($a_{t+3} \approx v_t$) with `0.08` Gaussian noise; (C) uncorrelated random mouth motion.
+On unit-normalized 16-D audiovisual embeddings spanning $4.8\ \mathrm{s}$ at $25\ \mathrm{FPS}$ ($120$ frames, seed `1702`, smoothing kernel `[0.2, 0.6, 0.2]`), evaluate Eqs. `(18-5)`–`(18-7)` across candidate shifts $s \in [-10, +10]$ frames for: (A) exact zero-offset sync ($a_t = v_t$); (B) 3-frame audio lag ($a_{t+3} \approx v_t$) with `0.08` Gaussian noise; (C) uncorrelated random mouth motion.
 
 (1) Summarize $s^*$, recovered $\hat{\Delta}_{\mathrm{sync}}$, $\mathrm{LSE\text{-}D}$, and $\mathrm{LSE\text{-}C}$ across all three regimes.
 
-(2) Given trough distances $D(+2) = 0.72$, $D(+3) = 0.30$, and $D(+4) = 0.70$, calculate sub-frame correction $\delta$ and $\hat{\Delta}_{\mathrm{sync}}$ by hand via Eq. `(17-7)`, and explain why gating on high $\mathrm{LSE\text{-}C}$ alone creates a production blind spot.
+(2) Given trough distances $D(+2) = 0.72$, $D(+3) = 0.30$, and $D(+4) = 0.70$, calculate sub-frame correction $\delta$ and $\hat{\Delta}_{\mathrm{sync}}$ by hand via Eq. `(18-7)`, and explain why gating on high $\mathrm{LSE\text{-}C}$ alone creates a production blind spot.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - When audio lags by 3 frames, matching $v_t$ against $a_{t+s}$ locates the distance minimum at $s^* = +3$; converting back to unified ITU-R BT.1359 audio lead introduces the minus sign $\hat{\Delta}_{\mathrm{sync}} = -(s^* + \delta) T_v$.
-- In Eq. `(17-7)`, a positive numerator $D(s^*-1) - D(s^*+1) > 0$ indicates that the right neighbor sits slightly lower than the left neighbor, nudging the continuous parabola minimum slightly right ($\delta > 0$).
+- In Eq. `(18-7)`, a positive numerator $D(s^*-1) - D(s^*+1) > 0$ indicates that the right neighbor sits slightly lower than the left neighbor, nudging the continuous parabola minimum slightly right ($\delta > 0$).
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Zero-GPU SyncNet Three-Regime Audit (`E18-02`)**:
 
@@ -663,11 +677,16 @@ On unit-normalized 16-D audiovisual embeddings spanning $4.8\ \mathrm{s}$ at $25
 | 3-frame noisy lag | $+3$ frames | $-119.83\ \mathrm{ms}$ | $0.2977$ | $1.1015$ |
 | Random mouth | — | — | $1.3664$ | $0.0313$ |
 
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 Notice how random mouth motion collapses the distance curve into a flat plateau ($\mathrm{LSE\text{-}C} = 0.0313$), whereas the 3-frame lagged stream preserves a sharp trough ($\mathrm{LSE\text{-}C} = 1.1015$) shifted to $-119.83\ \mathrm{ms}$.
 
 **(2) Hand Parabolic Sub-Frame Check and Blind-Spot Diagnosis**:
 
-Substituting $D(+2) = 0.72$, $D(+3) = 0.30$, and $D(+4) = 0.70$ into Eq. `(17-7)` gives:
+Substituting $D(+2) = 0.72$, $D(+3) = 0.30$, and $D(+4) = 0.70$ into Eq. `(18-7)` gives:
 
 $$\delta = \frac{0.72 - 0.70}{2\,(0.72 - 2\times 0.30 + 0.70)} = \frac{0.02}{2 \times 0.82} = \frac{0.02}{1.64} \approx +0.0122\ \text{frames}.$$
 
@@ -696,21 +715,26 @@ A holographic avatar combines a $16\ \mathrm{kHz}$ audio master clock, a $25\ \m
 (2) Resample $m(t) = 0.5[1 - \cos(5\pi t)]$ ($2.0\ \mathrm{s}$, $2.5\ \mathrm{Hz}$) from $25\ \mathrm{Hz}$ to $90\ \mathrm{Hz}$ via zero-GPU lab comparing causal ZOH, causal FOH, and 1-frame lookahead linear interpolation.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
-- Since $1\ \mathrm{ppm} = 10^{-6}$ and $1\ \mathrm{s} = 10^3\ \mathrm{ms}$, Eq. `(17-1)` carries factor $10^{-3}$ directly when $T$ is in seconds.
+- Since $1\ \mathrm{ppm} = 10^{-6}$ and $1\ \mathrm{s} = 10^3\ \mathrm{ms}$, Eq. `(18-1)` carries factor $10^{-3}$ directly when $T$ is in seconds.
 - For uniform staleness $\tau_{\mathrm{stale}} \sim \mathcal{U}(0, T_k)$, distinguish mean $T_k/2$, uncompensated second moment $\mathbb{E}[\tau^2] = T_k^2/3$ (true RMS $T_k/\sqrt{3}$), and centered variance $T_k^2/12$ (jitter std $T_k/\sqrt{12}$).
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Clock Ratio, 1-Hour Drift, and Three ZOH Staleness Metrics ($T_k = 40.0\ \mathrm{ms}$)**:
 
-The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$ (a non-integer ratio causing $3\text{–}2$ frame cadence judder under naive frame repetition). Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, Eq. `(17-1)` yields:
+The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$ (a non-integer ratio causing $3\text{–}2$ frame cadence judder under naive frame repetition). Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, Eq. `(18-1)` yields:
 
 $$\delta_{\mathrm{drift}} = 10^{-3} \times 3600 \times 100 = 360.0\ \mathrm{ms},$$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 which reaches $6\times$ the `-60 ms` close-up lag bound (and $9\times$ the `+40 ms` audio-lead cap). Across uniform phase on $[0, 40.0]\ \mathrm{ms}$, the three ZOH staleness metrics are:
 
@@ -742,12 +766,12 @@ Spending one $40.0\ \mathrm{ms}$ source frame of lookahead slashes reconstructio
 
 A streaming $25\ \mathrm{FPS}$ avatar runs for $60\ \mathrm{s}$ ($t = 1{,}500$ frames), injecting independent zero-mean Gaussian per-step error ($\sigma = 0.025$ per axis in $D = 8$ dimensions).
 
-(1) Derive theoretical frame-1,500 RMS $\mathrm{RMSE}_{\mathrm{AR}}(1500)$ for unanchored open-loop AR via Eq. `(17-8)`.
+(1) Derive theoretical frame-1,500 RMS $\mathrm{RMSE}_{\mathrm{AR}}(1500)$ for unanchored open-loop AR via Eq. `(18-8)`.
 
-(2) Derive asymptotic RMS $\mathrm{RMSE}_{\mathrm{DA}}(\infty)$ and theoretical compression ratio under Dual-Anchor Temporal Forcing ($\alpha = 0.18$) via Eq. `(17-10)`, comparing against 64-trial Monte Carlo simulation (`seed = 1704`).
+(2) Derive asymptotic RMS $\mathrm{RMSE}_{\mathrm{DA}}(\infty)$ and theoretical compression ratio under Dual-Anchor Temporal Forcing ($\alpha = 0.18$) via Eq. `(18-10)`, comparing against 64-trial Monte Carlo simulation (`seed = 1704`).
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Open-loop AR sums independent steps without damping, so per-dimension variance grows linearly as $t\sigma^2$ and RMS diverges as $\sigma\sqrt{t}$.
 - Dual-anchor forcing forms a geometric series $\sigma^2/[1 - (1-\alpha)^2]$; expand $1 - (1 - 2\alpha + \alpha^2)$ carefully to $2\alpha - \alpha^2$.
@@ -755,17 +779,22 @@ A streaming $25\ \mathrm{FPS}$ avatar runs for $60\ \mathrm{s}$ ($t = 1{,}500$ f
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Open-Loop Autoregressive Random-Walk Divergence**:
 
-Evaluating Eq. `(17-8)` at $t = 1{,}500$ frames ($60\ \mathrm{s}$ at $25\ \mathrm{FPS}$) with $\sigma = 0.025$ yields:
+Evaluating Eq. `(18-8)` at $t = 1{,}500$ frames ($60\ \mathrm{s}$ at $25\ \mathrm{FPS}$) with $\sigma = 0.025$ yields:
 
 $$\mathrm{RMSE}_{\mathrm{AR}}(1500) = 0.025 \times \sqrt{1500} \approx 0.025 \times 38.7298 \approx 0.9682.$$
 
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 **(2) Dual-Anchor Stationary Convergence ($\alpha = 0.18$)**:
 
-Since $(1 - 0.18)^{3000} = 0.82^{3000} \approx 0$, the transient term vanishes completely by one minute. Substituting $\alpha = 0.18$ into Eq. `(17-10)` gives:
+Since $(1 - 0.18)^{3000} = 0.82^{3000} \approx 0$, the transient term vanishes completely by one minute. Substituting $\alpha = 0.18$ into Eq. `(18-10)` gives:
 
 $$\mathrm{RMSE}_{\mathrm{DA}}(\infty) = \frac{0.025}{\sqrt{2(0.18) - 0.18^2}} = \frac{0.025}{\sqrt{0.36 - 0.0324}} = \frac{0.025}{\sqrt{0.3276}} \approx 0.0437.$$
 
@@ -785,24 +814,29 @@ The theoretical drift-compression factor at $60\ \mathrm{s}$ is $0.9682 / 0.0437
 
 A $25\ \mathrm{FPS}$ 4-D blendshape stream (`[jawOpen, lipRound, smile, headPitch]`, $3.2\ \mathrm{s}$) receives a user barge-in at frame $30$ while $8$ pre-rendered speaking frames remain queued.
 
-(1) Hand-calculate silent mouthing duration for draining 8 frames, and compare hard truncation, queue draining, and $120\ \mathrm{ms}$ (3-frame) raised-cosine damping (Eq. `(17-11)`) via zero-GPU lab.
+(1) Hand-calculate silent mouthing duration for draining 8 frames, and compare hard truncation, queue draining, and $120\ \mathrm{ms}$ (3-frame) raised-cosine damping (Eq. `(18-11)`) via zero-GPU lab.
 
 (2) On a $10\ \mathrm{s}$ listening clip, compare peak cross-correlation of a causal prosody-driven nod ($200\ \mathrm{ms}$ lag) against a $3\ \mathrm{s}$ static sinusoidal loop.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
-- At $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame), 8 queued frames directly yield $8 \times 40 = 320\ \mathrm{ms}$ of silent mouthing; differentiate Eq. `(17-11)` to confirm $w'(0) = w'(1) = 0$.
+- At $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame), 8 queued frames directly yield $8 \times 40 = 320\ \mathrm{ms}$ of silent mouthing; differentiate Eq. `(18-11)` to confirm $w'(0) = w'(1) = 0$.
 - A fixed-period sinusoid drifts in and out of phase with irregular human phrasing, averaging near zero cross-correlation over $10\ \mathrm{s}$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Three-Policy Barge-In Kinematic Comparison (`E18-05`)**:
 
 Draining $8$ pre-rendered frames at $40.0\ \mathrm{ms}$ per frame leaves the mouth articulating silently for $8 \times 40.0 = \mathbf{320.0\ \mathrm{ms}}$ after audio stops:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Barge-In Policy | Silent Mouthing | Peak Velocity (Norm/Frame) | Peak Acceleration | Perceptual Outcome |
 |---|---|---|---|---|
@@ -828,26 +862,31 @@ Causal prosody-driven nodding (`200 ms` lag behind caller energy) achieves peak 
 
 #### E18-06: `[Challenge ★ · Derivation]` Three-Face Active Speaker Detection (ASD) and AV-ASR Homophene Ceiling
 
-(1) Three visible faces share audio VAD probability $p_{\mathrm{vad}} = 0.92$ and lip-audio correlations $c = (0.08, 0.78, 0.14)$ with temperature $T_{\mathrm{temp}} = 0.18$. Using Eq. `(17-12)`, compute audio-only vs. fused target posteriors and attribution information gain $\Delta H_{\mathrm{ASD}}$ (in bits).
+(1) Three visible faces share audio VAD probability $p_{\mathrm{vad}} = 0.92$ and lip-audio correlations $c = (0.08, 0.78, 0.14)$ with temperature $T_{\mathrm{temp}} = 0.18$. Using Eq. `(18-12)`, compute audio-only vs. fused target posteriors and attribution information gain $\Delta H_{\mathrm{ASD}}$ (in bits).
 
-(2) In Eqs. `(17-13)`–`(17-14)` ($p_{a0} = 0.03$, $p_{\mathrm{vis}} = 0.36$, $\gamma_0 = -2\ \mathrm{dB}$, $\beta_{\mathrm{snr}} = 0.30$), compute audio-only and AV-ASR WER at $\gamma = -5\ \mathrm{dB}$ and $-15\ \mathrm{dB}$, plus effective SNR gain at $e^* = 20\%$ WER.
+(2) In Eqs. `(18-13)`–`(18-14)` ($p_{a0} = 0.03$, $p_{\mathrm{vis}} = 0.36$, $\gamma_0 = -2\ \mathrm{dB}$, $\beta_{\mathrm{snr}} = 0.30$), compute audio-only and AV-ASR WER at $\gamma = -5\ \mathrm{dB}$ and $-15\ \mathrm{dB}$, plus effective SNR gain at $e^* = 20\%$ WER.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Scale logits $c_i / T_{\mathrm{temp}}$, apply softmax for normalized attribution weights $w_i$, multiply by $p_{\mathrm{vad}}$ for posteriors, and compute $\Delta H_{\mathrm{ASD}} = \log_2 3 - (-\sum w_i\log_2 w_i)$.
-- Evaluate $p_{\mathrm{exc}}(\gamma) = [1 + e^{\beta_{\mathrm{snr}}(\gamma - \gamma_0)}]^{-1}$ first, then interpolate via Eq. `(17-13)`; recall Eq. `(17-14)` holds strictly on $p_{a0} < e^* < p_{\mathrm{vis}}$.
+- Evaluate $p_{\mathrm{exc}}(\gamma) = [1 + e^{\beta_{\mathrm{snr}}(\gamma - \gamma_0)}]^{-1}$ first, then interpolate via Eq. `(18-13)`; recall Eq. `(18-14)` holds strictly on $p_{a0} < e^* < p_{\mathrm{vis}}$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Three-Face ASD Attribution and Entropy Reduction**:
 
 Without visual grounding, audio-only VAD splits uniformly across all three faces at $0.92 / 3 \approx \mathbf{0.3067}$ ($H_{\mathrm{audio}} = \log_2 3 \approx 1.5850\ \mathrm{bits}$). Scaling correlations by $T_{\mathrm{temp}} = 0.18$ gives:
 
 $$\frac{c}{T_{\mathrm{temp}}} = \left(\frac{0.08}{0.18},\ \frac{0.78}{0.18},\ \frac{0.14}{0.18}\right) \approx (0.4444,\ 4.3333,\ 0.7778).$$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Exponentiating $(1.5596,\ 76.1979,\ 2.1767)$ and normalizing by sum $79.9342$ yields softmax weights:
 
@@ -865,11 +904,11 @@ At $\gamma = -5\ \mathrm{dB}$, acoustic excess failure probability is:
 
 $$p_{\mathrm{exc}}(-5) = \frac{1}{1 + \exp\bigl(0.30 \times (-5 - (-2))\bigr)} = \frac{1}{1 + e^{-0.90}} \approx 0.7109,$$
 
-giving $\mathrm{WER}_{\mathrm{A}}(-5) = 0.03 + 0.97 \times 0.7109 \approx \mathbf{71.96\%}$ and $\mathrm{WER}_{\mathrm{AV}}(-5) = 0.03 + 0.33 \times 0.7109 \approx \mathbf{26.46\%}$. At $\gamma = -15\ \mathrm{dB}$, $p_{\mathrm{exc}}(-15) = (1 + e^{-3.90})^{-1} \approx 0.9802$, yielding $\mathrm{WER}_{\mathrm{A}}(-15) \approx \mathbf{98.08\%}$ while $\mathrm{WER}_{\mathrm{AV}}(-15) \approx \mathbf{35.35\%}$ saturates against the $36\%$ homophene ceiling. At $e^* = 0.20$, Eq. `(17-14)` gives:
+giving $\mathrm{WER}_{\mathrm{A}}(-5) = 0.03 + 0.97 \times 0.7109 \approx \mathbf{71.96\%}$ and $\mathrm{WER}_{\mathrm{AV}}(-5) = 0.03 + 0.33 \times 0.7109 \approx \mathbf{26.46\%}$. At $\gamma = -15\ \mathrm{dB}$, $p_{\mathrm{exc}}(-15) = (1 + e^{-3.90})^{-1} \approx 0.9802$, yielding $\mathrm{WER}_{\mathrm{A}}(-15) \approx \mathbf{98.08\%}$ while $\mathrm{WER}_{\mathrm{AV}}(-15) \approx \mathbf{35.35\%}$ saturates against the $36\%$ homophene ceiling. At $e^* = 0.20$, Eq. `(18-14)` gives:
 
 $$\Delta \mathrm{SNR}_{\mathrm{eff}}(0.20) = \frac{1}{0.30}\ln\left(\frac{1 - 0.20}{0.36 - 0.20}\right) = \frac{1}{0.30}\ln 5 \approx +5.36\ \mathrm{dB}.$$
 
-⚠️ **Common Pitfall**: Computing Shannon bits with natural logarithm $\ln$ instead of $\log_2$, or plugging $e^* > p_{\mathrm{vis}}$ into Eq. `(17-14)` and taking the logarithm of a negative number.
+⚠️ **Common Pitfall**: Computing Shannon bits with natural logarithm $\ln$ instead of $\log_2$, or plugging $e^* > p_{\mathrm{vis}}$ into Eq. `(18-14)` and taking the logarithm of a negative number.
 
 🔧 **Engineering Takeaway**: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance yet saturates at the `36%` `/p,b,m/` homophene floor, making Chapter 15 array beamforming essential in extreme cocktail-party noise.
 
@@ -881,10 +920,10 @@ $$\Delta \mathrm{SNR}_{\mathrm{eff}}(0.20) = \frac{1}{0.30}\ln\left(\frac{1 - 0.
 
 #### E18-07: `[Warm-Up · Paper & Pencil]` Live Screen Adaptive Frame-Throttling Token and Cost Ledger
 
-A live screen assistant runs for $T = 3{,}600\ \mathrm{s}$ (1 hour) at $N_{\mathrm{tok}} = 258$ vision tokens/frame priced at `USD 1.00 / 1M` tokens. Adaptive throttling samples at $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$ during active interaction ($\rho_{\mathrm{act}} = 25\%$) and $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$ while idle. Using Eq. `(17-15)`, compute effective FPS, hourly tokens, and cost, comparing savings against fixed $1.0\ \mathrm{FPS}$, fully idle ($\rho_{\mathrm{act}} = 0$), and fixed $5.0\ \mathrm{FPS}$.
+A live screen assistant runs for $T = 3{,}600\ \mathrm{s}$ (1 hour) at $N_{\mathrm{tok}} = 258$ vision tokens/frame priced at `USD 1.00 / 1M` tokens. Adaptive throttling samples at $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$ during active interaction ($\rho_{\mathrm{act}} = 25\%$) and $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$ while idle. Using Eq. `(18-15)`, compute effective FPS, hourly tokens, and cost, comparing savings against fixed $1.0\ \mathrm{FPS}$, fully idle ($\rho_{\mathrm{act}} = 0$), and fixed $5.0\ \mathrm{FPS}$.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Compute the duty-cycle weighted rate $f_{\mathrm{eff}} = \rho_{\mathrm{act}} f_{\mathrm{act}} + (1 - \rho_{\mathrm{act}}) f_{\mathrm{idle}}$, then multiply by $3{,}600 \times 258$.
 - Because $T$ and $N_{\mathrm{tok}}$ cancel in relative cost comparisons, fractional savings simplify directly to $1 - f_{\mathrm{eff}}/f_{\mathrm{base}}$.
@@ -892,13 +931,18 @@ A live screen assistant runs for $T = 3{,}600\ \mathrm{s}$ (1 hour) at $N_{\math
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Adaptive Effective Rate and Hourly Token Ledger**:
 
-Substituting $\rho_{\mathrm{act}} = 0.25$, $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$, and $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$ into Eq. `(17-15)` gives:
+Substituting $\rho_{\mathrm{act}} = 0.25$, $f_{\mathrm{act}} = 1.0\ \mathrm{FPS}$, and $f_{\mathrm{idle}} = 0.3\ \mathrm{FPS}$ into Eq. `(18-15)` gives:
 
 $$f_{\mathrm{eff}} = 0.25 \times 1.0 + 0.75 \times 0.3 = 0.25 + 0.225 = 0.475\ \mathrm{FPS},$$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 $$N_{\mathrm{vis}} = 3{,}600 \times 0.475 \times 258 = 1{,}710 \times 258 = 441{,}180\ \text{tokens},$$
 
@@ -935,7 +979,7 @@ A four-step Voice-to-GUI invoice workflow runs sequentially:
 Following §18.4.2's two-tier privilege model and rollback state machine, determine final state, elapsed time, and affected steps under: (a) missing voice confirmation; (b) confirmation granted without interruption; (c) confirmation granted with user barge-in at $t = 1.10\ \mathrm{s}$.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Map cumulative step-completion timestamps first: `0.45 s → 0.80 s → 2.20 s → 2.60 s`.
 - Check which interval contains $t = 1.10\ \mathrm{s}$: already-completed reversible steps execute compensating rollbacks in reverse order, while in-flight and queued steps cancel immediately.
@@ -943,13 +987,18 @@ Following §18.4.2's two-tier privilege model and rollback state machine, determ
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 | Scenario | Final State | Elapsed Time | Step Outcomes |
 |---|---|---|---|
 | (a) Unconfirmed | Awaiting voice confirmation | $2.20\ \mathrm{s}$ | Steps 1–3 finish; Step 4 `submit_wire_transfer` blocked at gate |
 | (b) Confirmed, clean | Completed | $2.60\ \mathrm{s}$ | All 4 finish; 3 DOM steps take $1.20\ \mathrm{s}$, 1 pixel fallback eats $1.40\ \mathrm{s}$ (**`53.8%`**) |
 | (c) Barge-in at $1.10\ \mathrm{s}$ | Interrupted & rolled back | $1.10\ \mathrm{s}$ | Cancels in-flight Step 3 & Step 4; compensates Steps 2 → 1 in reverse |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 - **Scenario (a)**: Reversible read/navigation Steps 1–3 complete by $0.45 + 0.35 + 1.40 = 2.20\ \mathrm{s}$, after which the privilege gate halts irreversible Step 4 `submit_wire_transfer` pending explicit user confirmation.
 - **Scenario (b)**: With confirmation granted, all four actions finish at $2.60\ \mathrm{s}$; notice that the single Canvas pixel-grounding fallback (`1.40 s`) consumes **`53.8%`** of total workflow time.
@@ -967,14 +1016,14 @@ Following §18.4.2's two-tier privilege model and rollback state machine, determ
 
 #### E18-09: `[Challenge ★ · Lab]` Audio-VLA Contact-Acoustic High-Pass Isolation and Impact/Slip Kurtosis
 
-A fingertip contact mic at $f_s = 16\ \mathrm{kHz}$ ($2.56\ \mathrm{s}$, seed `1709`) records loud servo hum ($85/170/255\ \mathrm{Hz}$), a $\sim 12\ \mathrm{ms}$ snap-fit impact ($4.2/5.8\ \mathrm{kHz}$) at $t = 0.80\ \mathrm{s}$, and sustained frictional slip ($2.5\text{–}6.8\ \mathrm{kHz}$) across $[1.55, 2.00]\ \mathrm{s}$. Run Eqs. `(17-16)`–`(17-18)` ($10\ \mathrm{ms}$ frames, $5\ \mathrm{ms}$ hop, $f_c = 2\ \mathrm{kHz}$, $z \ge 5.5$):
+A fingertip contact mic at $f_s = 16\ \mathrm{kHz}$ ($2.56\ \mathrm{s}$, seed `1709`) records loud servo hum ($85/170/255\ \mathrm{Hz}$), a $\sim 12\ \mathrm{ms}$ snap-fit impact ($4.2/5.8\ \mathrm{kHz}$) at $t = 0.80\ \mathrm{s}$, and sustained frictional slip ($2.5\text{–}6.8\ \mathrm{kHz}$) across $[1.55, 2.00]\ \mathrm{s}$. Run Eqs. `(18-16)`–`(18-18)` ($10\ \mathrm{ms}$ frames, $5\ \mathrm{ms}$ hop, $f_c = 2\ \mathrm{kHz}$, $z \ge 5.5$):
 
 (1) How many dB of hum rejection does high-pass isolation achieve, and how do duration and raw kurtosis $\kappa_{\mathrm{hf}}$ separate both events?
 
 (2) Explain why median + $1.4826 \times \mathrm{MAD}$ replaces ordinary mean/std, and how raw kurtosis differs from excess kurtosis.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Servo hum harmonics sit below $400\ \mathrm{Hz}$, so a $2\ \mathrm{kHz}$ high-pass filter suppresses motor noise by $>35\ \mathrm{dB}$ while preserving high-frequency contact transients.
 - Raw Gaussian kurtosis equals `3.0` (excess kurtosis is $\kappa - 3 = 0.0$): crisp mechanical clicks pack energy into sparse samples ($\kappa \gg 3$), whereas sustained broadband slip hovers near `3–4`.
@@ -982,11 +1031,16 @@ A fingertip contact mic at $f_s = 16\ \mathrm{kHz}$ ($2.56\ \mathrm{s}$, seed `1
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **(1) Motor-Hum Rejection and Dual-Event Separation (`E18-09`)**:
 
 High-pass isolation above $2\ \mathrm{kHz}$ suppresses low-frequency servo hum by **`37.48 dB`** and localizes the $0.800\ \mathrm{s}$ snap onset at $0.795\ \mathrm{s}$ (**`5.0 ms`** single-hop resolution):
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Detected Event | Class | Onset | Duration | Raw HF Kurtosis $\kappa_{\mathrm{hf}}$ | Decision Rule |
 |---|---|---|---|---|---|
@@ -997,7 +1051,7 @@ Note that `E18-09` runs zero-GPU synthesis at $16\ \mathrm{kHz}$ (covering $2\te
 
 **(2) Robust Median–MAD Normalization and Kurtosis Convention**:
 
-A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ window, inflating ordinary sample mean and standard deviation until high-energy events mask themselves. Replacing them with median and $1.4826 \times \mathrm{MAD}$ provides a `50%` breakdown point while remaining consistent for Gaussian $\sigma$ ($1/\Phi^{-1}(0.75) \approx 1.4826$). Equation `(17-18)` and Figure 79(a) report **raw fourth-moment kurtosis** (Gaussian baseline `3.0`), differing by exactly `+3` from Chapter 19's excess kurtosis.
+A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ window, inflating ordinary sample mean and standard deviation until high-energy events mask themselves. Replacing them with median and $1.4826 \times \mathrm{MAD}$ provides a `50%` breakdown point while remaining consistent for Gaussian $\sigma$ ($1/\Phi^{-1}(0.75) \approx 1.4826$). Equation `(18-18)` and Figure 79(a) report **raw fourth-moment kurtosis** (Gaussian baseline `3.0`), differing by exactly `+3` from Chapter 19's excess kurtosis.
 
 ⚠️ **Common Pitfall**: Expecting peak energy $z$-score alone to distinguish snap impact (`z ≈ 30`) from sustained slip (`z ≈ 29`) without checking duration and raw kurtosis $\kappa_{\mathrm{hf}}$.
 
@@ -1011,26 +1065,31 @@ A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ w
 
 #### E18-10: `[Core · Derivation]` `VoiceGuard` Local E-Stop Kinematic Envelope vs. Action-Chunk Latency Wall
 
-An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. `(17-19)`–`(17-20)`, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:
+An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. `(18-19)`–`(18-20)`, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:
 
 - (a) local hardware E-stop bypass ($t_{\mathrm{react}} = 65\ \mathrm{ms}$);
 - (b) the same $65\ \mathrm{ms}$ local cost + cloud inference ($320\ \mathrm{ms}$) + average half-chunk block ($500\ \mathrm{ms}$);
 - (c) the same $65\ \mathrm{ms}$ local cost + cloud inference ($320\ \mathrm{ms}$) + worst-case full-chunk block ($1{,}000\ \mathrm{ms}$).
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Split total stopping travel into constant-speed reaction coasting $v_0 t_{\mathrm{react}}$ plus mechanical deceleration $v_0^2/(2 a_{\mathrm{brake}})$, converting milliseconds to seconds and centimeters to meters first.
-- Solve $v t_{\mathrm{react}} + v^2/(2 a_{\mathrm{brake}}) = d_{\mathrm{clear}}$ for its positive root via Eq. `(17-20)`, noting $2 d_{\mathrm{clear}}/a_{\mathrm{brake}} = 0.12$.
+- Solve $v t_{\mathrm{react}} + v^2/(2 a_{\mathrm{brake}}) = d_{\mathrm{clear}}$ for its positive root via Eq. `(18-20)`, noting $2 d_{\mathrm{clear}}/a_{\mathrm{brake}} = 0.12$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Pure mechanical braking travel is identical across all three control topologies:
 
 $$d_{\mathrm{decel}} = \frac{0.35^2}{2 \times 2.5} = \frac{0.1225}{5.0} = 0.0245\ \mathrm{m} = 2.45\ \mathrm{cm}.$$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Reaction coasting therefore determines whether the arm stops inside the $15.0\ \mathrm{cm}$ safety envelope:
 
@@ -1044,7 +1103,7 @@ Reaction coasting therefore determines whether the arm stops inside the $15.0\ \
 - **Path (b)**: $t_{\mathrm{react}} = 0.885\ \mathrm{s}$ drives $d_{\mathrm{stop}} = 33.425\ \mathrm{cm} > 15\ \mathrm{cm}$ and caps $v_{\max} \approx \mathbf{0.163\ \mathrm{m/s}}$.
 - **Path (c)**: Worst-case full-chunk blocking ($t_{\mathrm{react}} = 1.385\ \mathrm{s}$) reaches $50.925\ \mathrm{cm}$ and slashes $v_{\max}$ to **`0.107 m/s`** (**`6.7×`** slower than local bypass; Figure 79(b) plots the four primary `885 / 560 / 240 / 65 ms` curves).
 
-⚠️ **Common Pitfall**: Plugging `65` into Eq. `(17-19)` without converting milliseconds to `0.065 s`, or assuming stronger motor brakes can rescue an `885 ms` cloud loop whose reaction coasting alone (`30.98 cm`) already doubles the `15 cm` clearance.
+⚠️ **Common Pitfall**: Plugging `65` into Eq. `(18-19)` without converting milliseconds to `0.065 s`, or assuming stronger motor brakes can rescue an `885 ms` cloud loop whose reaction coasting alone (`30.98 cm`) already doubles the `15 cm` clearance.
 
 🔧 **Engineering Takeaway**: Voice emergency stops must short-circuit cloud LLMs and open-loop VLA action-chunk queues directly at the local real-time control bus.
 
@@ -1056,10 +1115,10 @@ Reaction coasting therefore determines whether the arm stops inside the $15.0\ \
 
 #### E18-11: `[Challenge ★ · Derivation]` `SocialVLA` Paralinguistic Gasp and Visual Recoil Early Intervention
 
-In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using Eq. `(17-21)`, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.
+In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using Eq. `(18-21)`, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Compute prior log-odds once: $\operatorname{logit}(\pi_0) = \ln(0.05/0.95) \approx -2.9444$; subtracting this negative baseline means every elevated channel adds $\ln[p_c/(1-p_c)] + 2.9444$.
 - Idle channels sitting at $p_c = \pi_0$ contribute exact `0`, so sum only active channels at each frame and test against $\theta_{\mathrm{hold}} = 3.5$.
@@ -1067,11 +1126,16 @@ In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \ma
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 First evaluate the prior log-odds baseline:
 
 $$\ln\frac{\pi_0}{1 - \pi_0} = \ln\frac{0.05}{0.95} = -\ln 19 \approx -2.9444.$$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **(1) Multimodal Fused Social Gateway**:
 
@@ -1105,10 +1169,10 @@ of hazardous forward travel.
 
 #### E18-12: `[Warm-Up · Paper & Pencil]` Smart-Glasses 770 mWh Edge–Cloud Power, Thermal, and Runtime Ledger
 
-Lightweight full-duplex smart glasses carry a $200\ \mathrm{mAh}$, $3.85\ \mathrm{V}$ battery with a sustained skin-contact thermal cap of $800\ \mathrm{mW}$. Power draw consists of $P_{\mathrm{base}} = 160\ \mathrm{mW}$, always-on edge wake/VAD/change detection $P_{\mathrm{edge}} = 45\ \mathrm{mW}$, and full cloud AV radio streaming $P_{\mathrm{cloud}} = 1{,}450\ \mathrm{mW}$. Using Eq. `(17-22)`, compare always-on cloud streaming ($\rho_{\mathrm{cloud}} = 100\%$) vs. edge-gated wake ($\rho_{\mathrm{cloud}} = 8\%$) on average power, thermal compliance, continuous runtime, and runtime multiplier.
+Lightweight full-duplex smart glasses carry a $200\ \mathrm{mAh}$, $3.85\ \mathrm{V}$ battery with a sustained skin-contact thermal cap of $800\ \mathrm{mW}$. Power draw consists of $P_{\mathrm{base}} = 160\ \mathrm{mW}$, always-on edge wake/VAD/change detection $P_{\mathrm{edge}} = 45\ \mathrm{mW}$, and full cloud AV radio streaming $P_{\mathrm{cloud}} = 1{,}450\ \mathrm{mW}$. Using Eq. `(18-22)`, compare always-on cloud streaming ($\rho_{\mathrm{cloud}} = 100\%$) vs. edge-gated wake ($\rho_{\mathrm{cloud}} = 8\%$) on average power, thermal compliance, continuous runtime, and runtime multiplier.
 
 <details>
-<summary>💡 Intuition Hint (Click to Expand)</summary>
+<summary>💡 Hint</summary>
 
 - Convert battery capacity to energy first: $E_{\mathrm{bat}} = 200\ \mathrm{mAh} \times 3.85\ \mathrm{V} = 770.0\ \mathrm{mWh}$.
 - Dividing $\mathrm{mWh}$ by $\mathrm{mW}$ yields **hours**—multiply by `60` to convert runtime into minutes.
@@ -1116,9 +1180,14 @@ Lightweight full-duplex smart glasses carry a $200\ \mathrm{mAh}$, $3.85\ \mathr
 </details>
 
 <details>
-<summary>✅ Reference Answer & Engineering Takeaway (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Total stored battery energy is $E_{\mathrm{bat}} = 200 \times 3.85 = \mathbf{770.0\ \mathrm{mWh}}$, and continuous edge baseline power is $P_{\mathrm{base}} + P_{\mathrm{edge}} = 160 + 45 = 205.0\ \mathrm{mW}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **(1) Always-On Cloud Audiovisual Streaming ($\rho_{\mathrm{cloud}} = 1.0$)**:
 

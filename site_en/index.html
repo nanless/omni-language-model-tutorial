@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -819,6 +819,7 @@ window.MathJax = {
 <div class="nav-part">Overview &amp; Foundations</div><ul class="nav-list">
 <li><a href="index.html" class="active">Overview &amp; Navigation</a>
 <ul class="toc-sub">
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-1">1. What Kind of Tutorial Is This?</a></li>
 <li><a href="#sec-2">2. Overview of All 25 Chapters and 8 Handbooks</a></li>
 <li><a href="#h3-stage-0-onboarding-foundations-4-doc">Stage 0: Onboarding &amp; Foundations (4 Docs · 19 Figures)</a></li>
@@ -1665,11 +1666,48 @@ window.MathJax = {
 <blockquote>
 <p><strong>Information Cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.</p>
 </blockquote>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Six-Stage Pipeline &amp; Monograph Map (<a href="#sec-1">§1</a>)</td>
+<td>— (Formula-free guide)</td>
+<td><a class="fig-ref" href="#fig-0">Fig. 0</a></td>
+<td><code>Lab 1</code>, <code>Lab 4</code></td>
+</tr>
+<tr>
+<td>25 Chapters &amp; 8 Research Handbooks (<a href="#sec-2">§2</a>)</td>
+<td>—</td>
+<td>—</td>
+<td><code>HB-01</code>–<code>HB-08</code></td>
+</tr>
+<tr>
+<td>Four Reader Tracks &amp; Four Math Gates (<a href="#sec-3">§3</a>)</td>
+<td>—</td>
+<td><a class="fig-ref" href="#fig-143">Fig. 143</a></td>
+<td><code>first_omni_lab.py</code></td>
+</tr>
+<tr>
+<td>158-Figure &amp; 112-Audio First-Week Checklist (<a href="#sec-5">§5–§9</a>)</td>
+<td>—</td>
+<td><a class="fig-ref" href="#fig-0">Fig. 0</a>, <a class="fig-ref" href="#fig-143">Fig. 143</a></td>
+<td><code>chapter00_exercises.py</code></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-1">1. What Kind of Tutorial Is This?</h2>
 <p>Traditional voice assistants chain three modules in series—speech recognition (ASR), a text LLM, and text-to-speech (TTS)—much like talking over a walkie-talkie. You stop talking, wait over a second while the system transcribes, thinks, and speaks back, and lose tone, laughter, hesitation, and room sounds at the text choke point.</p>
 <p>Modern speech and omni language models bridge acoustic waveforms and semantic reasoning directly. The table below maps the six core stages of this book:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Core Stage / Real-World Problem Solved)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Core Stage / Real-World Problem Solved)"><table>
 <thead>
 <tr>
 <th scope="col">Core Stage</th>
@@ -1729,7 +1767,7 @@ window.MathJax = {
 <p><strong>Scope &amp; Listen-First Tip</strong>: <a class="fig-ref" href="#fig-0">Figure 0</a> uses a controlled synthetic vowel clip to isolate bitrate vs. distortion cleanly without background noise; real-model leaderboards live in Chapter 14 and <a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a>. To build auditory intuition first, audition the <strong><a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">4 Featured A/B Contrasts on the Course Homepage</a></strong> or browse the <a href="#audio-assets">Section 7 Audio Map</a>.</p>
 </blockquote>
 <p>To keep numbers consistent across chapters, the table below summarizes the three canonical Voice-to-Voice (V2V) latency tiers; detailed hop-by-hop breakdowns and P95 tail curves appear in <a href="12_voice-agent-engineering.html#sec-12-1">Chapter 12</a> and <a href="21_appendix-guide.html#sec-21-3">Appendix B</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (V2V Latency Tier / Typical Total Latency)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (V2V Latency Tier / Typical Total Latency)"><table>
 <thead>
 <tr>
 <th scope="col">V2V Latency Tier</th>
@@ -1764,7 +1802,7 @@ window.MathJax = {
 <p>This tutorial uses clean separation of concerns: <strong>25 core chapters</strong> focus on durable principles, step-by-step derivations, hand-worked anchors, and failure boundaries, while <strong>8 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> cover multi-GPU training recipes, upstream code walkthroughs, and production deployment. The repository ships <strong>36 pure-NumPy zero-GPU kernels, 339 runnable exercises, 158 bilingual figures, 112 deterministic audition WAVs, and 6 offline browser labs</strong>.</p>
 <p>For easy scanning, all 25 chapters are grouped into five progressive stages below:</p>
 <h3 id="h3-stage-0-onboarding-foundations-4-doc">Stage 0: Onboarding &amp; Foundations (4 Docs · 19 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Doc / File &amp; Prerequisite)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
 <th scope="col">Doc</th>
@@ -1801,7 +1839,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-stage-1-front-ends-codecs-multi-stre">Stage 1: Front-Ends, Codecs &amp; Multi-Stream Backbones (3 Docs · 27 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Doc / File &amp; Prerequisite)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
 <th scope="col">Doc</th>
@@ -1832,7 +1870,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-stage-2-core-auditory-speech-tasks-4">Stage 2: Core Auditory &amp; Speech Tasks (4 Docs · 33 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Doc / File &amp; Prerequisite)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
 <th scope="col">Doc</th>
@@ -1869,7 +1907,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-stage-3-full-duplex-data-rl-producti">Stage 3: Full-Duplex, Data, RL &amp; Production Systems (6 Docs · 43 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Doc / File &amp; Prerequisite)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
 <th scope="col">Doc</th>
@@ -1918,7 +1956,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-stage-4-five-frontier-extensions-thr">Stage 4: Five Frontier Extensions &amp; Three Appendices (8 Docs · 36 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Doc / File &amp; Prerequisite)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Doc / File &amp; Prerequisite)"><table>
 <thead>
 <tr>
 <th scope="col">Doc</th>
@@ -1989,7 +2027,7 @@ window.MathJax = {
 <li><strong>Gate 3 (<a href="22_appendix-advanced-math.html">Appendix C</a>) → On Demand</strong>: Graduate derivations (RL variance, discrete diffusion ELBO, FOA harmonics, Hessian quantization) live separately—skip on your first pass.</li>
 </ol>
 <p>Use the compact table below to pick your track, then follow the matching steps underneath:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Track / Best For)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Track / Best For)"><table>
 <thead>
 <tr>
 <th scope="col">Track</th>
@@ -2106,7 +2144,7 @@ window.MathJax = {
 <p>The textbook includes <strong>158 numbered bilingual figures</strong>: 91 deterministic pure-NumPy quantitative plots (<code>Fig. 0</code>–<code>Fig. 87</code>, including <code>57b / 80b / 82b</code>) and 67 conceptual architecture and mechanism diagrams (<code>Fig. 88</code>–<code>Fig. 154</code>).</p>
 <p><strong>Three tips for reading figures</strong>: (1) On <strong>architecture diagrams</strong>, locate input and output first, then follow arrows to watch tensor rates shrink; (2) on <strong>quantitative plots</strong>, check axis units, log scales, and red threshold lines before comparing curves; (3) on <strong>comparison charts</strong>, look for knees, crossovers, and failure boundaries first, then read the algebra.</p>
 <h3 id="h3-onboarding-ch-0-ch-1-19-figures">Onboarding, Ch. 0 &amp; Ch. 1 (19 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Document / Figure IDs (Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Document / Figure IDs (Count))"><table>
 <thead>
 <tr>
 <th scope="col">Document</th>
@@ -2133,7 +2171,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-ch-2-4-front-ends-codecs-backbones-2">Ch. 2–4: Front-Ends, Codecs &amp; Backbones (27 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Document / Figure IDs (Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Document / Figure IDs (Count))"><table>
 <thead>
 <tr>
 <th scope="col">Document</th>
@@ -2160,7 +2198,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-ch-5-8-core-speech-audio-tasks-33-fi">Ch. 5–8: Core Speech &amp; Audio Tasks (33 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Document / Figure IDs (Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Document / Figure IDs (Count))"><table>
 <thead>
 <tr>
 <th scope="col">Document</th>
@@ -2192,7 +2230,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-ch-11-13-full-duplex-data-rl-product">Ch. 11–13: Full-Duplex, Data, RL &amp; Production (43 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Document / Figure IDs (Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Document / Figure IDs (Count))"><table>
 <thead>
 <tr>
 <th scope="col">Document</th>
@@ -2234,7 +2272,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-ch-15-18-appendices-a-b-c-36-figures">Ch. 15–18 &amp; Appendices A/B/C (36 Figures)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Document / Figure IDs (Count))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Document / Figure IDs (Count))"><table>
 <thead>
 <tr>
 <th scope="col">Document</th>
@@ -2305,7 +2343,7 @@ window.MathJax = {
 </blockquote>
 <p>The <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">Course Homepage Contrast Showcase</a> features <strong>4 quick-start A/B pairs (8 WAVs)</strong>; the four tables below index all <strong>112 deterministic WAV clips across 18 chapters</strong> by what your ears can actually hear:</p>
 <h4 id="sec-1-2">1. Sampling, Compression, Codecs &amp; Multi-Stream Timing (4 Chapters · 20 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Chapter / WAVs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Chapter / WAVs)"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2342,7 +2380,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-2-2">2. Recognition, Synthesis, Reasoning &amp; AV Sync (4 Chapters · 24 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Chapter / WAVs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Chapter / WAVs)"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2379,7 +2417,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-3-2">3. Full-Duplex Dialogue, Telephony, Data, RL &amp; Quantization (5 Chapters · 32 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Chapter / WAVs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Chapter / WAVs)"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2422,7 +2460,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-4-2">4. Frontiers: Spatial, Diffusion, Safety, Embodied &amp; Vertical (5 Chapters · 36 WAVs)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Chapter / WAVs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Chapter / WAVs)"><table>
 <thead>
 <tr>
 <th scope="col">Chapter</th>
@@ -2497,7 +2535,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

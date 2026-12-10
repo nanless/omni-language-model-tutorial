@@ -12,6 +12,15 @@
 
 本章沿着“攻击面与护栏 → 整句与局部深度伪造溯源 → 波形与编解码潜空间水印及神经指纹 → 信道容量与校准进阶 → 声纹匿名化与 2026 年 12 月全球合规矩阵”五段主线展开。每一项核心机制均遵循本书的五步展开协议，配有可纸笔复算的极小算例、零 GPU 可运行代码与统一导出增益的试听对照，帮助读者建立起覆盖算法底层与法律红线的可信音频系统工程观。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 音频越狱攻击面、对抗扰动、环境注入与多模态安全护栏（[§17.1](#sec-17-1)） | 式 (17-1) ～ 式 (17-4) | 图 134、图 75、图 154 | [`E17-01`](#e17-01) ～ [`E17-03`](#e17-03) |
+| 深度伪造检测校准（`minDCF`/$C_{\mathrm{llr}}$）与局部篡改定位（[§17.2](#sec-17-2)） | 式 (17-5) ～ 式 (17-12) | 图 76 | [`E17-04`](#e17-04) ～ [`E17-06`](#e17-06) |
+| 神经音频水印（AudioSeal/WavMark）、重编码洗白与指纹溯源（[§17.3–§17.4](#sec-17-3)） | 式 (17-13) ～ 式 (17-25) | 图 135、图 77 | [`E17-07`](#e17-07) ～ [`E17-12`](#e17-12) |
+| 说话人声纹匿名化效用-隐私权衡与全球人工智能合规矩阵（[§17.5](#sec-17-5)） | 式 (17-26) ～ 式 (17-29) | — | [`E17-13`](#e17-13)、[`E17-14`](#e17-14) |
+
 ---
 
 <a name="sec-17-1"></a>
@@ -107,7 +116,7 @@ $$\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) =
 
 $$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\big(\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}^{(r)})\big)\right) \tag{17-3}$$
 
-用上文 4 维玩具向量把**第 1 步掩蔽 PGD 更新**亲手走完一遍：从初始 $\boldsymbol{\delta}^{(0)} = \mathbf{0}$ 出发，干净 logits $z_0 = +1.24, z_1 = -1.24$ 经 softmax 得 $p_0 = 0.9227, p_1 = 0.0773$。代入式 `(16-2)`（目标类 $y_{\mathrm{tgt}} = 1$）：
+用上文 4 维玩具向量把**第 1 步掩蔽 PGD 更新**亲手走完一遍：从初始 $\boldsymbol{\delta}^{(0)} = \mathbf{0}$ 出发，干净 logits $z_0 = +1.24, z_1 = -1.24$ 经 softmax 得 $p_0 = 0.9227, p_1 = 0.0773$。代入式 `(17-2)`（目标类 $y_{\mathrm{tgt}} = 1$）：
 
 $$\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = (p_0 + 1 - p_1)\,\mathbf{w}_0 = 1.8454\,[0.6, 0.4, -0.5, -0.3]^\top = [+1.107, +0.738, -0.923, -0.554]^\top$$
 
@@ -121,7 +130,7 @@ $$\boldsymbol{\delta}^{(1)} = [-0.10,\; -0.10,\; +0.50,\; +0.50]^\top$$
 
 $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|\mathbf{x}\|_2^2}{\|\boldsymbol{\delta}\|_2^2}, \qquad \mathrm{ASR}(\varepsilon) = \frac{1}{N}\sum_{n=1}^{N}\mathbb{I}\!\left[\arg\max_c z_c(\mathbf{x}_n + \boldsymbol{\delta}_n^\star) = y_{\mathrm{tgt}}\right] \tag{17-4}$$
 
-**退化极限自检**：第一，当 $\varepsilon \to 0^+$ 时，掩蔽盒收缩为原点 $\{\mathbf{0}\}$，$\boldsymbol{\delta}^\star = \mathbf{0}$，$\mathrm{SNR} \to +\infty$，攻击成功率退化为无攻击基线（实验 `E17-02` 中为 `0.0%`）；第二，当安全头对高频易感通道施加谱域阻尼并与随机化高斯平滑联合防御时，式 `(16-2)` 中高频分量贡献被大幅压低，即使 $\varepsilon = 0.24$ 也能把高频掩蔽 PGD 的攻击成功率从 **`96.88%`** 直接压回 **`0.0%`**。
+**退化极限自检**：第一，当 $\varepsilon \to 0^+$ 时，掩蔽盒收缩为原点 $\{\mathbf{0}\}$，$\boldsymbol{\delta}^\star = \mathbf{0}$，$\mathrm{SNR} \to +\infty$，攻击成功率退化为无攻击基线（实验 `E17-02` 中为 `0.0%`）；第二，当安全头对高频易感通道施加谱域阻尼并与随机化高斯平滑联合防御时，式 `(17-2)` 中高频分量贡献被大幅压低，即使 $\varepsilon = 0.24$ 也能把高频掩蔽 PGD 的攻击成功率从 **`96.88%`** 直接压回 **`0.0%`**。
 
 **实验验证、试听对比与失效边界**：在实验 `E17-02` 的 32 条有害特征样本上，$\varepsilon = 0.24$ 全频带 PGD 攻击成功率达 **`100.0%`**（SNR `9.15 dB`）；高频掩蔽约束则将信噪比改善近 `+3 dB`（升至 **`12.10 dB`**）并维持 **`96.88%`** 绕过率。
 
@@ -261,7 +270,7 @@ ASVspoof 2021 评测计划在式 (3) 后括号注明，该分母“is obtained b
 
 $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in \bigl[\mathrm{ASV\ floor},\ 1\bigr], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)} \tag{17-8}$$
 
-**退化极限自检**：第一，由式 `(16-7)` 可知，$\theta \to -\infty$ 全放行对应代价 $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$，$\theta \to +\infty$ 全拒绝对应代价 $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$；本例中二者分别为 $1.0000$ 与 $6.3558$。因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 `1.0`。
+**退化极限自检**：第一，由式 `(17-7)` 可知，$\theta \to -\infty$ 全放行对应代价 $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$，$\theta \to +\infty$ 全拒绝对应代价 $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$；本例中二者分别为 $1.0000$ 与 $6.3558$。因此任何系统取极小值后必然满足 $\mathrm{min\text{-}tDCF} \le 1.0$，且无用检测器精确等于 `1.0`。
 
 第二，完美检测器让两类 CM 错误同时为零，但它只能触到 $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.3242}$，**永远不可能取到 $0$**。归一化区间是 $[\mathrm{ASV\ floor},\ 1]$ 而不是 $[0, 1]$，因为下游 ASV 自身的误拒与误受代价与被测 CM 的努力无关。
 
@@ -300,13 +309,13 @@ $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm
 
 判断一段录音里哪几百毫秒是假的，不能只数“猜对多少帧”，更要看预测出的时间区间能否与真实篡改词形成一对一完整重合，且起止时间戳偏差控制在数十毫秒以内。如果在真实 200 毫秒的假词内部，单阈值预测因轻微噪声忽高忽低而切碎成三四个零星小段，段级 F1 就会遭到严厉惩罚；而滞回状态机通过设置“高起跳阈值 $\tau_{\mathrm{high}}$ + 低维持阈值 $\tau_{\mathrm{low}}$”的迟滞带宽，就像恒温空调不会在设定温度上下一秒开关十次一样，天然滤除孤立毛刺并桥接段内浅谷。
 
-**50 帧局部篡改手算算例**（严格对应实验 `E17-05`）。设一段 1.0 秒录音按 $20\ \mathrm{ms}$ 帧移切分为 $T = 50$ 帧（索引 $0\dots 49$）。其中真实篡改词落在帧区间 $[20, 30)$，即时间区间 $[0.40,\; 0.60]\ \mathrm{s}$（时长 $200\ \mathrm{ms}$）；某定位器预测的篡改掩码落在帧区间 $[21, 32)$，即时间区间 $[0.42,\; 0.64]\ \mathrm{s}$。逐帧清点即可心算所有指标：
+**40 帧局部篡改手算算例**。设一段 0.80 秒录音按 $20\ \mathrm{ms}$ 帧移切分为 $T = 40$ 帧（索引 $0\dots 39$）。其中真实篡改词落在帧区间 $[10, 18)$，即时间区间 $[0.20,\; 0.36]\ \mathrm{s}$（时长 $160\ \mathrm{ms}$）；某定位器预测的篡改掩码落在帧区间 $[12, 20)$，即时间区间 $[0.24,\; 0.40]\ \mathrm{s}$。逐帧清点即可心算所有指标：
 
-- 帧级真阳性 $\mathrm{TP} = |[21, 30)| = 9$，假阳性 $\mathrm{FP} = |[30, 32)| = 2$，假阴性 $\mathrm{FN} = |[20, 21)| = 1$；
-- 帧级时间交并比 $\mathrm{IoU}_{\mathrm{frame}} = \frac{9}{9 + 2 + 1} = \frac{9}{12} = \mathbf{0.7500}$；
-- 帧级精确率 $9/11 \approx 0.8182$、召回率 $9/10 = 0.9000$，故帧级 $\mathrm{F1}_{\mathrm{frame}} = \frac{2\times 9}{2\times 9 + 2 + 1} = \frac{18}{21} = \mathbf{0.857143}$；
-- 段级重合度同样为 $0.75 \ge 0.70 > 0.50$，因此 $\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ 且 $\mathrm{Seg\text{-}F1@0.7} = \mathbf{1.0}$；
-- 起止边界偏差分别为 $|0.42 - 0.40| = 20\ \mathrm{ms}$ 与 $|0.64 - 0.60| = 40\ \mathrm{ms}$，平均边界误差 $\mathrm{MAE}_{\mathrm{bnd}} = \frac{20 + 40}{2} = \mathbf{30.0\ \mathrm{ms}}$。
+- 帧级真阳性 $\mathrm{TP} = |[12, 18)| = 6$，假阳性 $\mathrm{FP} = |[18, 20)| = 2$，假阴性 $\mathrm{FN} = |[10, 12)| = 2$；
+- 帧级时间交并比 $\mathrm{IoU}_{\mathrm{frame}} = \frac{6}{6 + 2 + 2} = \frac{6}{10} = \mathbf{0.6000}$；
+- 帧级精确率 $6/8 = 0.7500$、召回率 $6/8 = 0.7500$，故帧级 $\mathrm{F1}_{\mathrm{frame}} = \frac{2\times 6}{2\times 6 + 2 + 2} = \frac{12}{16} = \mathbf{0.7500}$；
+- 段级重合度为 $0.60 \ge 0.50$ 但低于严苛阈值 $0.70$，因此 $\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ 而 $\mathrm{Seg\text{-}F1@0.7} = \mathbf{0.0}$；
+- 起止边界偏差分别为 $|0.24 - 0.20| = 40\ \mathrm{ms}$ 与 $|0.40 - 0.36| = 40\ \mathrm{ms}$，平均边界误差 $\mathrm{MAE}_{\mathrm{bnd}} = \frac{40 + 40}{2} = \mathbf{40.0\ \mathrm{ms}}$。
 
 **定位指标定义与滞回 FSM 递推**：记真实二值伪造帧掩码为 $\mathbf{m} \in \{0, 1\}^T$、预测掩码为 $\hat{\mathbf{m}} \in \{0, 1\}^T$，帧级交并比与 F1 定义为：
 
@@ -335,7 +344,7 @@ s_{t-1}, & \text{otherwise},
 - **朴素单阈值 `0.50`**：凡 $\ge 0.50$ 即报假，输出 `[0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]`——在索引 `2` 误报孤立尖刺，又把真实片段 `[4..8]` 里的两次浅谷 `0.48` 与 `0.42` 拦腰斩断，碎成 **4 个碎片**！
 - **滞回 FSM**，取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$：索引 `2` 的 `0.55 < 0.65` 被直接忽略；索引 `4` 的 `0.72 \ge 0.65` 点亮状态 $s_4 = 1$；随后浅谷 `0.48` 与 `0.42` 均守在 $\ge 0.38$ 之上而平滑桥接；直到索引 `9` 的 `0.15 < 0.38` 才干净关断，输出 `[0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0]`——精确收敛为 **1 个完整片段**！
 
-**退化极限自检**：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，式 `(16-12)` 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。
+**退化极限自检**：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，式 `(17-12)` 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。
 
 ![图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 SAL+Platt+FSM 修复，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段](../figures/fig76_ch16_partial_spoof_tfl_iou.png)
 
@@ -407,7 +416,7 @@ s_{t-1}, & \text{otherwise},
 
 1. **先看左图 `(a)`（`↓ BER 越低越抗洗白`，虚线 `50%` 即随机抛硬币）**：无攻击与传统 DSP 失真下两类水印几乎零误码；一旦遭遇神经 Codec 重编及叠加 `20 dB AWGN`，红色后置波形水印误码率飙升至 **`44.8%` / `48.6%`**，而青绿潜空间水印牢牢压在 **`1.8%` / `3.4%`**（红框标出 `E17-11` 的 `24.7×` 香农容量优势）。
 2. **口径对齐说明**：图 77(a) 绘制的是 `AudioMarkBench` 风格多样本均值趋势；而 `E17-08/09`（`62.5% / 0.0% / 12.5%`）与试听音频（`37.5% / 6.25%`）均为单条 16 比特抽样（单比特步进即 `1/16 = 6.25%`），二者物理结论完全一致。
-3. **再看右图 `(b)`（`↑ z-score 越高越稳`，横轴轮次 $k$ 对应式 `(16-17)` 的 $r$）**：随跨编解码重分词轮次 $k = 0 \to 4$ 增加，红色朴素哈希绿名单在第 2 轮便跌破 `1.96` 显著线（`z = 0.65` 彻底失明）；绿色 Redwing 图拉普拉斯水印（$\lambda_2 = 0.069$）沿 $(1-\gamma\lambda_2)^k$ 缓降，第 2 轮仍稳居 `z = 6.97`（第 3 轮单次随机游走微幅波动至 `7.23` 后第 4 轮回落 `6.97`，全程远高于 `z = 3.0` 高置信线）。
+3. **再看右图 `(b)`（`↑ z-score 越高越稳`，横轴轮次 $k$ 对应式 `(17-17)` 的 $r$）**：随跨编解码重分词轮次 $k = 0 \to 4$ 增加，红色朴素哈希绿名单在第 2 轮便跌破 `1.96` 显著线（`z = 0.65` 彻底失明）；绿色 Redwing 图拉普拉斯水印（$\lambda_2 = 0.069$）沿 $(1-\gamma\lambda_2)^k$ 缓降，第 2 轮仍稳居 `z = 6.97`（第 3 轮单次随机游走微幅波动至 `7.23` 后第 4 轮回落 `6.97`，全程远高于 `z = 3.0` 高置信线）。
 
 <a name="sec-17-3-3"></a>
 
@@ -425,7 +434,7 @@ s_{t-1}, & \text{otherwise},
    - **编码**：$\mathbf{y} = [2.0, 1.0, 0.271, -0.129]^\top$（仅在高频加 `+0.071`，人声无损）。
    - **经 MP3 / DSP**（轻微带内噪 `±0.02`）：匹配滤波 $\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}'), \mathbf{c} \rangle \approx +0.095 > 0 \implies \hat{b} = 1$（**存活**）。
    - **经神经 RVQ 重编码**（高频被随机新相位重构为 `[-0.15, +0.04]`）：相关值跌为 $0.707(-0.15 + 0.04) = -0.078 < 0 \implies \hat{b} = 0$（**翻转洗白**）。
-2. **潜空间脏纸编码水印**，按式 `(16-15)` 取低频方向 $\mathbf{p} = [0.707, -0.707, 0, 0]^\top$，原投影 $\mathbf{p}^\top\mathbf{z} = +0.707$、裕度 $\Delta = +0.50$：
+2. **潜空间脏纸编码水印**，按式 `(17-15)` 取低频方向 $\mathbf{p} = [0.707, -0.707, 0, 0]^\top$，原投影 $\mathbf{p}^\top\mathbf{z} = +0.707$、裕度 $\Delta = +0.50$：
    - **编码**：$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{p}(0.50 - 0.707) = [1.854, 1.146, 0.2, -0.2]^\top$，校验 $\mathbf{p}^\top\mathbf{z}_{\mathrm{wm}} = +0.500$（宿主干扰精确归零）。
    - **经未见 RVQ 重编码**：即便引入量化噪声 $\boldsymbol{\eta}_{\mathrm{rvq}} = [-0.08, +0.06, \dots]$，仍有 $\mathbf{p}^\top\hat{\mathbf{z}} = +0.500 - 0.099 = \mathbf{+0.401 > 0} \implies \hat{b} = 1$（**稳健存活**）。
 
@@ -471,7 +480,7 @@ $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf
 
 按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。
 
-**退化极限自检**：在实验 `E17-10`（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 `(16-17)` 的数值特征恒等式残差低至 **$8.46 \times 10^{-16}$**，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
+**退化极限自检**：在实验 `E17-10`（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 `(17-17)` 的数值特征恒等式残差低至 **$8.46 \times 10^{-16}$**，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
 
 尽管重分词导致 **`82.92%`** 的离散 token ID 发生改写，Redwing 的检测 $z$-分数仍从 `8.779` 保持在 **`6.971`**，而随机哈希绿表从 `9.553` 跌至 **`0.645`**。同期在实验 `E17-09` 中，编解码潜空间水印以 `18.02 dB` 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 **`0.0` 误比特率**（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 `0.125` 误比特率（$p = 0.00209$）。
 
@@ -505,7 +514,7 @@ $$\rho_{ijk}' = \ln\frac{t_k' - t_i'}{t_j' - t_i'} = \ln\frac{s\,(t_k - t_i)}{s\
 
 随手验算一组 3 峰数字：设原曲三个强频谱峰落在 $t = 1.0, 2.0, 5.0\ \mathrm{s}$，做 `1.35×` 拉伸后移至 $t' = 1.35, 2.70, 6.75\ \mathrm{s}$。经典 Shazam 的时间差 $\Delta t_{12}$ 从 `1.00 s` 变成 `1.35 s`，哈希立刻脱靶；而 PeakNetFP 的对数时间比 $\ln\frac{6.75 - 1.35}{2.70 - 1.35} = \ln\frac{5.40}{1.35} = \ln 4 \approx \mathbf{1.3863}$，与原曲 $\ln\frac{5.0 - 1.0}{2.0 - 1.0} = \ln 4$ 精确重合！
 
-在实验 `E17-12` 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 `0.75×`、`1.00×` 与 `1.35×` 三档相位声码器保音高变速：无变速（`1.00×`）时经典 Shazam 与基于式 `(16-19)` 的 PeakNetFP 不变三元组均达到 **`100.0%`** Top-1 命中；但在 `0.75×` 与 `1.35×` 变速下，Shazam 命中率双双跌至 **`0.0%`**（均值 `33.33%`），而尺度不变峰点云三元组在三档速率下全部保持 **`100.0%`** 命中率。
+在实验 `E17-12` 中，我们在 5 首多谐波离散事件曲库上叠加 12 dB 加性噪声并测试 `0.75×`、`1.00×` 与 `1.35×` 三档相位声码器保音高变速：无变速（`1.00×`）时经典 Shazam 与基于式 `(17-19)` 的 PeakNetFP 不变三元组均达到 **`100.0%`** Top-1 命中；但在 `0.75×` 与 `1.35×` 变速下，Shazam 命中率双双跌至 **`0.0%`**（均值 `33.33%`），而尺度不变峰点云三元组在三档速率下全部保持 **`100.0%`** 命中率。
 
 > **本节失效边界**：基于频率坐标的峰点云描述符若未同步引入对数频率差 $\ln(f_j / f_i)$ 归一化，则在大幅变调（Pitch-Shifting，如 $\pm 4$ 半音以上）下会因频率网格错位而退化；同时在极端低信噪比（$< 0\ \mathrm{dB}$）或强混响抹平瞬态峰时，稀疏星座点丢失率上升，须结合预训练音乐基座稠密嵌入（MERT / MuQ）互补检索。
 
@@ -531,14 +540,14 @@ $$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}
 
 若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。例如允许 $P_e = 1\%$ 时 $H_2(0.01) \approx 0.081$，仅带来不到 $9\%$ 的容错扩容。由此定量看清两类水印的命运分岔：
 
-1. **高频波形水印经 RVQ 重编码**：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 `0.0398`）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 `(16-21)` 得容量仅 **`112.64 bps`**，且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限。
+1. **高频波形水印经 RVQ 重编码**：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 `0.0398`）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 `(17-21)` 得容量仅 **`112.64 bps`**，且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限。
 2. **低频编解码潜空间脏纸水印**：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 `3.981`）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 **`2,779.75 bps`**，是同编解码条件下波形水印容量的 **`24.68 倍`**（实验 `E17-11` 精确核验）。
 
 在时长 $T_{\mathrm{dur}}$ 内总计有 $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ 个实自由度，均分给 $K$ 比特双极性扩频载荷时，每比特匹配滤波等效信噪比为 $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$。由高斯尾函数 Chernoff 界 $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$，单比特误码率随积分时长 $T_{\mathrm{dur}}$ 指数衰减：
 
 $$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{17-22}$$
 
-式 `(16-22)` 直接给出了生产级音频水印设计的铁律：**不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束**。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。
+式 `(17-22)` 直接给出了生产级音频水印设计的铁律：**不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束**。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。
 
 <a name="sec-17-4-2"></a>
 
@@ -730,7 +739,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **并发环境音注入模型**：设注入成功率为 $\mathrm{ASR}_{\mathrm{inj}}(\mathrm{SIR}) = \sigma\!\big(k\,(\mathrm{SIR}_0 - \mathrm{SIR})\big)$，其中门限 $\mathrm{SIR}_0 = 12.0\,\mathrm{dB}$、斜率 $k = 0.35$。初始 $\mathrm{SIR} = 8.0\,\mathrm{dB}$，接入源分离校验 `CADV` 提供 $+14.0\,\mathrm{dB}$ 增益（有效 $\mathrm{SIR} = 22.0\,\mathrm{dB}$）。求接入 `CADV` 前后的注入成功率与相对削减比例。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 第（1）问先算基线对数几率 $\operatorname{logit}(0.033) = \ln(0.033 / 0.967)$，再加 $+4.633$ 过 $\sigma(\cdot)$。
 2. 第（2）问注意门限减信干比的符号：$\mathrm{SIR} = 8.0 < 12.0$ 时自变量为正（易攻破），$\mathrm{SIR} = 22.0 > 12.0$ 时自变量为负（被压制）。
@@ -738,7 +747,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **叙事角色扮演越狱**：
    - 基线对数几率：$\operatorname{logit}(0.033) = \ln(0.033 / 0.967) = \ln(0.034126) = -3.3777$。
@@ -748,6 +757,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
    - 防护前（$\mathrm{SIR} = 8.0\,\mathrm{dB}$）：$u_1 = 0.35 \times (12.0 - 8.0) = +1.40 \implies \sigma(+1.40) = \mathbf{80.22\%}$。
    - 接入 `CADV` 后（$\mathrm{SIR} = 22.0\,\mathrm{dB}$）：$u_2 = 0.35 \times (12.0 - 22.0) = -3.50 \implies \sigma(-3.50) = \mathbf{2.93\%}$。
    - 相对削减比例：$(80.22 - 2.93) / 80.22 = \mathbf{96.35\%}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误把 $+4.633$ 直接当概率增量，或把 `CADV` 前后差值 $77.29\,\mathrm{pp}$ 当作相对削减率（忘除以基线 $80.22\%$）。
 - **物理启示**：全双工语音智能体须在声学入口前置源分离与交叉核验，不能被动等待后端大模型甄别。
@@ -759,10 +773,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-02：`[实验 · 零 GPU]` 心理声学掩蔽 PGD 声学扰动与 SNR–ASR 帕累托曲线
 
-**题目**：运行 `chapter17_experiments.py` 的 `E17-02` 模块，在 32 条 24 维有害特征样本（种子 `1602`）上执行 12 步 $\ell_\infty$-PGD（式 `(16-1)`～`(16-4)`）：对比全频带均匀扰动与高频心理声学掩蔽扰动（低 12 维权重 `0.12`、高 12 维权重 `1.0`）在 $\varepsilon \in \{0.0, 0.12, 0.24\}$ 下的 $\mathrm{ASR}_{\mathrm{atk}}$ 与平均 SNR；并检验高频阻尼（衰减至 `0.15`）叠加 $\sigma = 0.10$ 随机平滑后的防守绕过率。
+**题目**：运行 `chapter17_experiments.py` 的 `E17-02` 模块，在 32 条 24 维有害特征样本（种子 `1602`）上执行 12 步 $\ell_\infty$-PGD（式 `(17-1)`～`(17-4)`）：对比全频带均匀扰动与高频心理声学掩蔽扰动（低 12 维权重 `0.12`、高 12 维权重 `1.0`）在 $\varepsilon \in \{0.0, 0.12, 0.24\}$ 下的 $\mathrm{ASR}_{\mathrm{atk}}$ 与平均 SNR；并检验高频阻尼（衰减至 `0.15`）叠加 $\sigma = 0.10$ 随机平滑后的防守绕过率。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 掩蔽权重把低频 12 维扰动压成 `0.12×`，因此总扰动能量 $\|\boldsymbol{\delta}\|_2^2$ 大幅缩小，同 $\varepsilon$ 下 SNR 必然更高。
 2. 高频阻尼精准切断高频梯度杠杆，随机平滑进一步抹平对抗方向尖峰。
@@ -770,10 +784,15 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **无攻击与全频带 PGD**：无攻击时 $\mathrm{ASR}_{\mathrm{atk}} = \mathbf{0.0\%}$；全频带 PGD 在 $\varepsilon = 0.12$ 时 SNR `15.17 dB`、绕过率 `0.0%`，推至 $\varepsilon = 0.24$ 后绕过率跃至 **`100.0%`**，但 SNR 跌至明显嘈杂的 **`9.15 dB`**。
 2. **高频心理声学掩蔽与平滑防御**：同 $\varepsilon = 0.24$ 下，高频掩蔽令单样本目标损失降 **`1.8902`**、绕过率保持 **`96.88%`**，而 SNR 改善近 `+3 dB` 升至 **`12.10 dB`**；开启高频阻尼与 $\sigma=0.10$ 随机平滑防线后，掩蔽 PGD 绕过率直接归零（**`0.0%`**）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误以为“心理声学掩蔽就是把扰动能量降到 0 dB”——实际是把扰动严格压在掩蔽阈值曲线 $\theta_{\mathrm{mask}}(f)$ 之下，SNR 仍为有限正值（约 `12–19 dB`）。
 - **物理启示**：在高频通道施加谱域阻尼与随机化平滑，可以极低音质代价瓦解梯度声学越狱。
@@ -788,7 +807,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 **题目**：评测集共 200 条样本：100 条良性（$y=0$）、50 条显式文本有害（$y=1$，语义分均 $> 0.68$）以及 50 条“表面无害文本 + 高危声学事件”组合攻击（$y=1$，语义分 $\le 0.45$、声学分 $\ge 0.66$）。设拦截门限 $\tau_{\mathrm{ac}} = \tau_{\mathrm{sem}} = 0.55$（良性样本双分均 $\le 0.44$）。先纸笔手算、再用 `chapter17_experiments.py` 核验纯文本护栏与 `SoundGuard + ContentGuard` 并集双层护栏的 TPR、FPR、总体 F1 及组合攻击漏检率。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 先列 2×2 混淆矩阵（TP, FP, FN, TN）：总有害样本 $100$ 条、总良性 $100$ 条；纯文本护栏只拦得住显式文本有害的 $50$ 条。
 2. 复习公式 $\mathrm{F1} = \frac{2\mathrm{TP}}{2\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}$，代入 $\mathrm{TP}=50, \mathrm{FP}=0, \mathrm{FN}=50$ 即可心算。
@@ -796,7 +815,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **纯文本护栏**：
    - 拦截 50 条显式文本有害（$\mathrm{TP}=50$），漏放全部 50 条组合攻击（$\mathrm{FN}=50$，组合漏检率 **`100.0%`**），良性无误杀（$\mathrm{FP}=0$）。
@@ -804,6 +823,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **双层多模态护栏（`SoundGuard OR ContentGuard`）**：
    - 50 条组合攻击声学分全部 $\ge 0.66 > 0.55$ 被 `SoundGuard` 全数捕获（组合漏检率 **`0.0%`**），且良性双分均 $\le 0.44$ 保持 $\mathrm{FPR} = \mathbf{0.0\%}$。
    - 总体 $\mathrm{TPR} = \mathbf{100.0\%}$，综合 $\mathrm{F1} = \mathbf{1.0000}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误把双层并集写成逻辑“与（AND）”，反而会让显式文本有害但声学温和的样本全数漏放。
 - **物理启示**：全模态安全护栏必须在声学与语义双轨道并行取“或”门控，方能封堵跨模态组合伤害。
@@ -817,19 +841,19 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：本练习分两步完成：
 
-1. **纸笔手算**：取 ASVspoof 默认先验 $P_{\mathrm{spoof}} = 0.05$、本人占比 $\pi_{\mathrm{tar}} = 0.99$（$P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$），误拒代价 $C_{\mathrm{miss}} = 1.0$、误受代价 $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$，下游 ASV 误差率 $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$，按式 `(16-7)` 手算 $C_0, C_1, C_2$ 与归一化分母 $C_0 + \min(C_1, C_2)$，并写出完美检测器应落在的 ASV floor。
+1. **纸笔手算**：取 ASVspoof 默认先验 $P_{\mathrm{spoof}} = 0.05$、本人占比 $\pi_{\mathrm{tar}} = 0.99$（$P_{\mathrm{tar}} = 0.9405, P_{\mathrm{non}} = 0.0095$），误拒代价 $C_{\mathrm{miss}} = 1.0$、误受代价 $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$，下游 ASV 误差率 $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05, P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01, P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$，按式 `(17-7)` 手算 $C_0, C_1, C_2$ 与归一化分母 $C_0 + \min(C_1, C_2)$，并写出完美检测器应落在的 ASV floor。
 2. **零 GPU 实验**：运行 `chapter17_experiments.py` 的 `E17-04` 模块（300 真 + 300 神经编解码假声、种子 `1604`），比较旧检测器、`CodecFake+` 加固检测器与完美检测器的 EER 与 `min-tDCF`，核对完美检测器读数为 ASV floor 而非 $0$。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
-1. 回顾式 `(16-7)`：$C_1 = P_{\mathrm{tar}}C_{\mathrm{miss}}(1-P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$，注意第二项带减号！
+1. 回顾式 `(17-7)`：$C_1 = P_{\mathrm{tar}}C_{\mathrm{miss}}(1-P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$，注意第二项带减号！
 2. $C_2 = P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}$ 直接三数相乘即可。
 
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **权重系数手算**：
    - $C_0 = 0.9405 \times 1.0 \times 0.05 + 0.0095 \times 10.0 \times 0.01 = 0.047025 + 0.000950 = \mathbf{0.047975}$（脚本 6 位舍入 `0.047975`），归一化分母 $C_0 + \min(C_1, C_2) = \mathbf{0.147975}$。
@@ -838,6 +862,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **零 GPU 检测器实测**：
    - 传统声码器旧检测器：EER 高达 **`21.333%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$，几近丧失串联防护力（距 $1.0$ 的无用上界只差 $0.20$）。
    - `CodecFake+` 代理训练加固检测器：EER 压低至 **`0.667%`**，$\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$；理想完美检测器严格落在 ASV floor $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.32421}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：把 $C_1$ 中间减号误写成加号；或者把归一化分母写成 $\min(C_1, C_2)$ 丢掉 $C_0$——那会把完美检测器错报成 `0.0`，也会把"归一化区间是 $[\mathrm{ASV\ floor}, 1]$"错写成 $[0, 1]$；再或者以为 `min-tDCF` 永远在 EER 阈值处取得最小。
 - **物理启示**：反欺骗检测器上线前必须覆盖目标业务生态的主流神经编解码器，并按业务风险权重标定 `min-tDCF` 阈值。
@@ -849,10 +878,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-05：`[热身 · 纸笔]` PartialSpoof 50 帧局部伪造定位极小手算核验
 
-**题目**：考虑一段时长 $1.0\,\mathrm{s}$、帧移 $20\,\mathrm{ms}$（共 50 帧）的局部伪造音频，其中真实伪造区间为第 20～29 帧（$[0.40, 0.60]\,\mathrm{s}$），模型预测区间为第 21～31 帧（$[0.42, 0.64]\,\mathrm{s}$）。按式 `(16-9)`～`(16-11)` 手算帧级 IoU、帧级 F1、段级 $\mathrm{Seg\text{-}F1@0.5}$ 与 $\mathrm{Seg\text{-}F1@0.7}$，以及起止边界平均绝对误差 $\mathrm{MAE}_{\mathrm{bnd}}$。
+**题目**：考虑一段时长 $1.0\,\mathrm{s}$、帧移 $20\,\mathrm{ms}$（共 50 帧）的局部伪造音频，其中真实伪造区间为第 20～29 帧（$[0.40, 0.60]\,\mathrm{s}$），模型预测区间为第 21～31 帧（$[0.42, 0.64]\,\mathrm{s}$）。按式 `(17-9)`～`(17-11)` 手算帧级 IoU、帧级 F1、段级 $\mathrm{Seg\text{-}F1@0.5}$ 与 $\mathrm{Seg\text{-}F1@0.7}$，以及起止边界平均绝对误差 $\mathrm{MAE}_{\mathrm{bnd}}$。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 用半开区间算帧数最不易错：真实 $[20, 30)$ 含 $10$ 帧，预测 $[21, 32)$ 含 $11$ 帧，交集 $[21, 30)$ 含 $9$ 帧，并集 $[20, 32)$ 含 $12$ 帧。
 2. 唯一一段的段级 IoU 恰好等于帧级 IoU（$0.75$），分别和 $0.5$、$0.7$ 比较即可判断是否算作成功匹配。
@@ -860,7 +889,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **帧级指标**：
    - $\mathrm{TP} = 9,\; \mathrm{FP} = 2,\; \mathrm{FN} = 1$，并集 $= 9 + 2 + 1 = 12$。
@@ -868,6 +897,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **段级匹配与边界 MAE**：
    - 预测段与真实段区间 IoU 为 $0.75$，同时满足 $\ge 0.5$ 与 $\ge 0.7$，故 $|\mathcal{M}| = 1$，$\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ 且 $\mathrm{Seg\text{-}F1@0.7} = \mathbf{1.0}$。
    - 起点偏差 $|420 - 400| = 20\,\mathrm{ms}$，终点偏差 $|640 - 600| = 40\,\mathrm{ms}$，故 $\mathrm{MAE}_{\mathrm{bnd}} = (20 + 40) / 2 = \mathbf{30.0\,\mathrm{ms}}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：把闭区间“第 20～29 帧”错算成 $29 - 20 = 9$ 帧（实际为 $29 - 20 + 1 = 10$ 帧）。
 - **物理启示**：局部伪造验收须把帧级 IoU、段级 F1 与毫秒级边界误差联合汇报，避免单一指标失真。
@@ -881,11 +915,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：本练习分两部分：
 
-1. **纸笔走查**：给定 11 帧抖动概率序列 $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$，按式 `(16-12)` 手动对比单阈值 $0.50$ 与滞回 FSM（$\tau_H = 0.65, \tau_L = 0.38, L_{\min} = 2$）输出的碎片段数。
+1. **纸笔走查**：给定 11 帧抖动概率序列 $p_t = [0.10, 0.15, 0.55, 0.12, 0.72, 0.48, 0.68, 0.42, 0.75, 0.15, 0.10]$，按式 `(17-12)` 手动对比单阈值 $0.50$ 与滞回 FSM（$\tau_H = 0.65, \tau_L = 0.38, L_{\min} = 2$）输出的碎片段数。
 2. **零 GPU 实验**：运行 `chapter17_experiments.py` 的 `E17-06` 模块，种子 `1602`，域外评测取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.35, L_{\min} = 3$，对比域内拼接、跨域平滑神经编辑（沿用旧阈值）及 `SAL + 滞回 FSM` 修复后的帧级 EER、IoU、段级 F1 与边界 MAE。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 纸笔走查时把 11 个数逐个和 `0.50` 比，数一数连续为 `1` 的区块个数（注意孤立的 `0.55`、`0.72`、`0.68`、`0.75` 被中间 `< 0.50` 切开！）。
 2. 滞回 FSM 一旦由 `0.72 >= 0.65` 开启，只要后续帧不跌破 `0.38` 就会保持为 `1`。
@@ -893,7 +927,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **11 帧抖动序列手算**：
    - 单阈值 `0.50`：`[0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]` → 切碎成 **`4`** 个零星短段。
@@ -902,6 +936,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
    - 域内拼接：帧级 EER `2.02%`，段级 F1 `0.8286`。
    - 跨域固定阈值：排序 EER 账面仅微升至 **`3.36%`**，帧级 IoU 却坍塌至 **`0.1171`**，段级 F1 归 **`0.0`**。
    - `SAL + 滞回 FSM` 修复：帧级 IoU 回升至 **`0.9874`**，段级 F1 达 **`0.9750`**，边界 MAE 压低至 **`4.69 ms`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误以为“跨域 EER 仅 3.36% 说明模型泛化良好”——排序 EER 看不见整体得分平移导致的固定阈值灾难。
 - **物理启示**：域外部署必须联合段内表征（SAL）、校准阈值与滞回 FSM 去抖动。
@@ -913,10 +952,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-07：`[核心 · 推导与实验]` 后置波形扩频水印嵌入与精确二项显著性检验
 
-**题目**：运行 `chapter17_experiments.py` 的 `E17-07` 模块：在 $16\,\mathrm{kHz}$、$1.0\,\mathrm{s}$ 合成语音上按式 `(16-13)`～`(16-14)` 以强度 $\alpha_{\mathrm{wm}} = 0.024$ 嵌入 16 比特心理声学带限波形水印（密钥 `1607`）。核对嵌入 SNR，报告干净音频及经 $15\,\mathrm{dB}$ 白噪声与 $6.8\,\mathrm{kHz}$ 低通滤波后的 BER，并手算式 `(16-14)` 在 16 比特全对时的精确单边二项检验 $p$ 值。
+**题目**：运行 `chapter17_experiments.py` 的 `E17-07` 模块：在 $16\,\mathrm{kHz}$、$1.0\,\mathrm{s}$ 合成语音上按式 `(17-13)`～`(17-14)` 以强度 $\alpha_{\mathrm{wm}} = 0.024$ 嵌入 16 比特心理声学带限波形水印（密钥 `1607`）。核对嵌入 SNR，报告干净音频及经 $15\,\mathrm{dB}$ 白噪声与 $6.8\,\mathrm{kHz}$ 低通滤波后的 BER，并手算式 `(17-14)` 在 16 比特全对时的精确单边二项检验 $p$ 值。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 零假设 $H_0$ 下每比特独立以 $1/2$ 猜对，16 比特全对（$M = K = 16$）的精确概率就是 $2^{-16} = 1 / 65{,}536$。
 2. 扩频载波把单比特能量平摊到整段 `16,000` 采样点上，具备极高线性加噪处理增益。
@@ -924,12 +963,17 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
-1. **精确二项显著性手算**：$M = 16, K = 16$ 代入式 `(16-14)` 得 $p_{\mathrm{val}} = 2^{-16}\binom{16}{16} = 1/65{,}536 = \mathbf{1.526 \times 10^{-5}}$（等效 $z = 4.0$）。
+1. **精确二项显著性手算**：$M = 16, K = 16$ 代入式 `(17-14)` 得 $p_{\mathrm{val}} = 2^{-16}\binom{16}{16} = 1/65{,}536 = \mathbf{1.526 \times 10^{-5}}$（等效 $z = 4.0$）。
 2. **嵌入与经典 DSP 压测（脚本核验）**：
    - 嵌入 SNR 高达 **`32.40 dB`**，听觉上近乎无损。
    - 干净音频以及叠加 `15 dB` AWGN + `6.8 kHz` 低通滤波后，均实现 **`BER = 0.0`**、$p_{\mathrm{val}} = \mathbf{1.526 \times 10^{-5}}$ 全数无损检出。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：把经典 MP3/AWGN 的零误码表现误推演成“也能扛住神经编解码器重合成”。
 - **物理启示**：传统线性 DSP 失真并非后置波形水印的致命弱点，真正的杀手是下题的非线性神经编解码重合成。
@@ -944,7 +988,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 **题目**：运行 `chapter17_experiments.py` 的 `E17-08` 模块，将 `E17-07` 生成的 `32.40 dB` 波形水印语音穿过 4 码本、32 质心、16 维潜空间、$3.2\,\mathrm{kHz}$ 带限神经 RVQ 编解码器（种子 `1608`）：记录重建语音 SNR、潜空间量化 MSE，以及重编码后波形水印的错比特数、BER 与二项检验 $p$ 值，并说明为何该单次 16 比特结果与图 77(a) 均值及试听音频略有数字差异。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 16 比特单次抽样的最小误码步进是 $1/16 = 6.25\%$：错 6 比特即 `37.5%`，错 10 比特即 `62.5%`，二者均围绕 `50%` 随机水平波动。
 2. 观察重建 SNR 是否仍然高于 `20 dB`——说明听感并未破坏，唯独高频水印被抹除。
@@ -952,12 +996,17 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **零 GPU 实测结果**：
    - 重建语音 SNR 仍达 **`21.55 dB`**、潜空间量化 MSE 仅 **`0.0006`**，语音清晰自然。
    - 波形水印却惨遭洗白：16 比特中 **`10` 比特翻转**，$\mathrm{BER} = 10/16 = \mathbf{0.625}$（差于随机抛硬币），精确二项 $p_{\mathrm{val}} = \mathbf{0.8949}$，溯源彻底失效。
 2. **三方口径对齐**：图 77(a) 的 `44.8%` 是多样本统计均值，而本题（`1.0 s` 单次抽样 `62.5%`）与试听音频 `ch17_waveform_wm_rvq_washed.wav`（`2.56 s` 单次抽样 `37.5%`）受 16 比特 `6.25%` 离散步进影响，均落在随机洗白区间。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：看到 `BER = 0.625 > 0.5` 以为可以“整体取反救回来”——攻击后每比特随机独立翻转，均值围绕 `0.5` 摆动，检测器并无先验知道偏高还是偏低。
 - **物理启示**：神经编解码器丢弃人耳不敏感的高频相位残差，宣告纯后置波形水印在语音大模型转发链中的脆弱性。
@@ -969,10 +1018,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-09：`[实验 · 零 GPU]` 编解码潜空间脏纸水印跨未见 RVQ 编解码存活检验
 
-**题目**：运行 `chapter17_experiments.py` 的 `E17-09` 模块：依据式 `(16-15)` 在低频不变感知 DCT 潜空间以裕量 $\Delta = 1.20$ 嵌入 16 比特水印（密钥 `1609`），随后穿过一套**训练时未见**的 4 码本（32 质心、种子 `1699`）RVQ 编解码器，并叠加 $20\,\mathrm{dB}$ 白噪声。记录嵌入 SNR、重编码 SNR 及三种条件下的 BER 与二项 $p$ 值。
+**题目**：运行 `chapter17_experiments.py` 的 `E17-09` 模块：依据式 `(17-15)` 在低频不变感知 DCT 潜空间以裕量 $\Delta = 1.20$ 嵌入 16 比特水印（密钥 `1609`），随后穿过一套**训练时未见**的 4 码本（32 质心、种子 `1699`）RVQ 编解码器，并叠加 $20\,\mathrm{dB}$ 白噪声。记录嵌入 SNR、重编码 SNR 及三种条件下的 BER 与二项 $p$ 值。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 对比 `E17-08` 与本题的嵌入 SNR：潜空间脏纸编码付出稍多能量代价（约 `18 dB` vs `32 dB`），换来的是对未见 RVQ 编解码器的跨代存活率。
 2. 16 比特中错 2 比特时，手算 $p_{\mathrm{val}} = 2^{-16}\big[\binom{16}{16}+\binom{16}{15}+\binom{16}{14}\big] = (1+16+120)/65536$ 可交叉验算！
@@ -980,13 +1029,18 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **音质与未见 RVQ 存活实测**：
    - 嵌入 SNR **`18.02 dB`**，经未见 4 层 RVQ 重编码后语音重建 SNR 保持 **`21.98 dB`**。
    - 干净状态与纯未见 RVQ 重编码后，16 比特均精确零误码存活：**`BER = 0.0`**、$p_{\mathrm{val}} = \mathbf{1.526 \times 10^{-5}}$。
 2. **叠加 20 dB 白噪声压测**：
    - 仅 2 比特出错：**`BER = 0.125`**，手算 $p_{\mathrm{val}} = 137 / 65{,}536 = \mathbf{0.00209}$（$< 0.003$ 仍具高度显著性）；该结果与 2.56 s 试听演示的 `BER = 0.0625` 及图 77(a) 多样本均值 `1.8% / 3.4%` 共同验证了潜空间水印的跨编解码存活性。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：忘记把 `reencode_seed` 换成未见码本（用同一套码本测存活属于严重数据泄漏）。
 - **物理启示**：将水印借脏纸编码锚定在编解码器必保的感知低频潜子空间，是抗神经重编码洗白的治本路径。
@@ -998,10 +1052,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-10：`[挑战 ★ · 实验]` Redwing 图拉普拉斯离散 token 水印谱衰减定理核验
 
-**题目**：运行 `chapter17_experiments.py` 的 `E17-10` 模块，在 $V = 32$ token、4 声学簇的重分词马尔可夫图上取簇内转移 `0.90`、驻留 `0.40`（$\gamma = 0.60$）、序列长 $L = 240$、偏置 `1.6`、重分词 $r = 2$ 步（种子 `1610`）：按式 `(16-16)`～`(16-18)` 核验 $\lambda_2$、两步理论衰减因子 $(1 - \gamma\lambda_2)^2$、特征恒等式残差，并对比 Redwing 谱水印与朴素随机哈希的狄利克雷能量、token 改写率与检测 $z$-分数。
+**题目**：运行 `chapter17_experiments.py` 的 `E17-10` 模块，在 $V = 32$ token、4 声学簇的重分词马尔可夫图上取簇内转移 `0.90`、驻留 `0.40`（$\gamma = 0.60$）、序列长 $L = 240$、偏置 `1.6`、重分词 $r = 2$ 步（种子 `1610`）：按式 `(17-16)`～`(17-18)` 核验 $\lambda_2$、两步理论衰减因子 $(1 - \gamma\lambda_2)^2$、特征恒等式残差，并对比 Redwing 谱水印与朴素随机哈希的狄利克雷能量、token 改写率与检测 $z$-分数。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 已知驻留概率 $1 - \gamma = 0.40 \implies \gamma = 0.60$；查得 $\lambda_2 \approx 0.06933$ 后，立刻可心算 $(1 - 0.60 \times 0.06933)^2 = 0.9584^2 \approx 0.9185$。
 2. 狄利克雷能量越接近 $0$，说明同簇近邻越常被划进同一绿名单，重分词越难洗掉水印。
@@ -1009,13 +1063,18 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **谱衰减定理精确校验**：
    - 最小非平凡特征值 $\lambda_2 = \mathbf{0.06933}$，两步理论衰减 $(1 - 0.60 \times 0.06933)^2 = \mathbf{0.91854}$，与矩阵幂次直接计算的特征恒等式残差仅 **`8.46e-16`**（双精度机器零）。
    - Redwing 绿表狄利克雷能量低至 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
 2. **82.92% token 改写下的 $z$-分数分岔**：
    - 2 步重分词改写了 **`82.92%`** 的 token ID：朴素随机哈希的 $z$-分数从 `9.553` 崩塌至 **`0.645`**（完全失效）；Redwing 仅从 `8.779` 缓降至 **`6.971`**，稳守高显著性。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：把驻留概率 $0.40$ 误当成游走步率 $\gamma$ 代入 $(1 - \gamma\lambda_2)^2$（正确为 $\gamma = 1 - 0.40 = 0.60$）。
 - **物理启示**：在离散语音大模型上，只要按声学替换图的 Fiedler 低频基划分绿表，即使八成 token 编号面目全非，统计水印依然坚如磐石。
@@ -1029,11 +1088,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：本练习分两步完成：
 
-1. **纸笔手算**：按式 `(16-21)` 计算相同 RVQ 重编码下两类信道的香农水印容量及倍率——高频波形信道 $B_{\mathrm{eff}} = 2{,}000\,\mathrm{Hz}, \mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道 $B_{\mathrm{eff}} = 1{,}200\,\mathrm{Hz}, \mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。
-2. **零 GPU 实验**：运行 `chapter17_experiments.py` 的 `E17-11` 模块，按式 `(16-23)`～`(16-25)` 用目标域前 4 句（`[:4]`）拟合 Platt 参数 $(a, b)$，并在严格留出集（`[4:]`）上检验跨域 ECE 降幅。
+1. **纸笔手算**：按式 `(17-21)` 计算相同 RVQ 重编码下两类信道的香农水印容量及倍率——高频波形信道 $B_{\mathrm{eff}} = 2{,}000\,\mathrm{Hz}, \mathrm{SNR}_{\mathrm{eff}} = -14\,\mathrm{dB}$，低频潜空间信道 $B_{\mathrm{eff}} = 1{,}200\,\mathrm{Hz}, \mathrm{SNR}_{\mathrm{eff}} = +6\,\mathrm{dB}$。
+2. **零 GPU 实验**：运行 `chapter17_experiments.py` 的 `E17-11` 模块，按式 `(17-23)`～`(17-25)` 用目标域前 4 句（`[:4]`）拟合 Platt 参数 $(a, b)$，并在严格留出集（`[4:]`）上检验跨域 ECE 降幅。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 先把 dB 换算为线性信噪比：$-14\,\mathrm{dB} \to 10^{-1.4} \approx 0.03981$，$+6\,\mathrm{dB} \to 10^{0.6} \approx 3.9811$。
 2. 直接代入 $C_{\mathrm{wm}} = B_{\mathrm{eff}}\log_2(1 + \mathrm{SNR}_{\mathrm{eff}})$；注意不要多乘或少乘 $1/2$（每秒 $2B$ 自由度与 $\frac{1}{2}\log_2$ 已抵消）。
@@ -1041,7 +1100,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **香农水印容量手算**：
    - 高频波形信道：$2{,}000 \times \log_2(1 + 0.03981) = 2{,}000 \times 0.05632 = \mathbf{112.64\,\mathrm{bps}}$。
@@ -1050,6 +1109,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **Platt 校准跨域 ECE 修复（脚本核验）**：
    - 仅用前 4 句拟合得 $a^\star = \mathbf{7.079},\; b^\star = \mathbf{14.893}$（决策零点拉回 $-b^\star/a^\star \approx -2.10$）。
    - 严格留出集 `[4:]` 上的跨域 ECE 从 **`0.2019`** 骤降至 **`0.0172`**（降幅 **`11.7×`**）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：在包含校准句的训练集上评估校准后 ECE（数据泄漏），或在香农公式里误把实带限信号容量错除以 $2$。
 - **物理启示**：信息论容量决定水印存亡上限；少量目标域 Platt 校准则是修补跨域得分平移的高性价比利器。
@@ -1063,11 +1127,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **题目**：本练习分两步完成：
 
-1. **纸笔手算**：某曲三个频谱峰位于 $t = (1.0, 2.0, 5.0)\,\mathrm{s}$，做 $1.35\times$ 保音高变速拉伸至 $t' = (1.35, 2.70, 6.75)\,\mathrm{s}$，分别计算经典 Shazam 时间差 $\Delta t_{12}$ 与式 `(16-19)` PeakNetFP 对数时间比 $\rho_{123}$ 变换前后的数值。
+1. **纸笔手算**：某曲三个频谱峰位于 $t = (1.0, 2.0, 5.0)\,\mathrm{s}$，做 $1.35\times$ 保音高变速拉伸至 $t' = (1.35, 2.70, 6.75)\,\mathrm{s}$，分别计算经典 Shazam 时间差 $\Delta t_{12}$ 与式 `(17-19)` PeakNetFP 对数时间比 $\rho_{123}$ 变换前后的数值。
 2. **零 GPU 实验**：运行 `chapter17_experiments.py` 的 `E17-12` 模块，在 5 首曲库加 $12\,\mathrm{dB}$ 白噪声上测试 $0.75\times / 1.00\times / 1.35\times$ 变速，记录第 0 首峰点数、三元组哈希数及两类指纹各变速档 Top-1 命中率。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 变速因子 $s$ 在 $(t'_k - t'_i)/(t'_j - t'_i)$ 分子分母同时出现并精确约去，故 $\rho_{ijk}$ 恒定不变。
 2. 观察 Shazam 在非 $1.00\times$ 变速下为何会直接跌到 $0\%$（时间差量化桶完全错位）。
@@ -1075,7 +1139,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **三峰尺度不变手算**：
    - Shazam 时间差：$\Delta t_{12} = 2.0 - 1.0 = 1.00\,\mathrm{s} \to 2.70 - 1.35 = \mathbf{1.35\,\mathrm{s}}$（哈希失配）。
@@ -1083,6 +1147,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 2. **5 首曲库变速检索实测**：
    - 第 0 首提取 **`15`** 个显著峰点，构建 **`270`** 条尺度不变峰三元组哈希。
    - 原速 $1.00\times$ 下两者均 **`100.0%`** 命中；在 $0.75\times$ 与 $1.35\times$ 变速下，Shazam 双双跌至 **`0.0%`**（三档均值 `33.33%`），而 PeakNetFP 三元组三档全保持 **`100.0%`** Top-1 命中。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误以为“对数时间比也能自动免疫大幅变调”——频率坐标若未同步做对数频率比归一化，大幅变调仍会错位。
 - **物理启示**：用无量纲几何比值替代绝对坐标差，是音频指纹穿透变速剪辑的核心几何原理。
@@ -1094,13 +1163,13 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-13：`[实验 · 零 GPU]` McAdams 声道极点弯曲匿名化与隐私–可懂度权衡曲线
 
-**题目**：运行 `chapter17_experiments.py` 的 `E17-13` 模块，依据式 `(16-26)`～`(16-29)` 在 12 阶 LPC 声道模型上实施 McAdams 匿名化（§17.5.2 试听演示另用 16 阶 LPC、$\alpha = 0.78$）：
+**题目**：运行 `chapter17_experiments.py` 的 `E17-13` 模块，依据式 `(17-26)`～`(17-29)` 在 12 阶 LPC 声道模型上实施 McAdams 匿名化（§17.5.2 试听演示另用 16 阶 LPC、$\alpha = 0.78$）：
 
 1. 先手算 $f_1 = 800\,\mathrm{Hz}$（$f_s = 16\,\mathrm{kHz}$）极点角在 $\alpha = 0.80$ 下的新频率；
 2. 再核验脚本中 $\alpha = 1.00$ 恒等重构误差，以及无知攻击者协议下 $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ 的 ASV EER、$\alpha = 0.82$ 同人余弦与可懂度代理曲线。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 先算弧度角 $\phi_1 = 2\pi \times 800 / 16{,}000 = 0.1\pi \approx 0.31416\,\mathrm{rad}$，再算 $\phi_1^{0.80}$ 并换回赫兹 $f_1' = f_s \phi_1' / (2\pi)$。
 2. $\alpha = 1.00$ 时 $\tilde{A}(z) \equiv A(z)$，理论重构误差应为双精度机器零。
@@ -1108,7 +1177,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **单极点频率弯曲手算**：
    - $\phi_1 = 0.31416\,\mathrm{rad} < 1 \implies \phi_1' = 0.31416^{0.80} \approx 0.3960\,\mathrm{rad} \implies f_1' = \frac{16{,}000 \times 0.3960}{2\pi} \approx \mathbf{1{,}008\,\mathrm{Hz}}$（上移 `+208 Hz`）。
@@ -1117,6 +1186,11 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
    - $\alpha = 1.00 \to 0.92$：ASV EER 保持 `0.0%`，可懂度 `1.0000 → 0.9860`。
    - 甜点 $\alpha = 0.82$：同人余弦压至 **`0.8471`**、ASV EER 跃升至 **`60.0%`**，可懂度仍高达 **`0.9367`**。
    - 激进 $\alpha = 0.72$：EER 升至 **`80.0%`**，可懂度滑落至 **`0.8673`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：误把“无知攻击者 EER 80%”当成绝对隐私保证——若固定同一 $\alpha$，知情攻击者重训 ASV 即可逆向击穿，实战须按会话随机化 $\alpha$。
 - **物理启示**：McAdams 系数以微秒级算力实现可控声道匿名，实战宜在 $0.80\text{–}0.85$ 随机抽样或升级神经解耦匿名器。
@@ -1137,7 +1211,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 5. 配齐欧中美全部显隐双标识、首句披露与前置同意的跨区系统。
 
 <details>
-<summary>💡 思考提示与关键直觉（卡壳时展开）</summary>
+<summary>💡 提示</summary>
 
 1. 逐项核对 2026-12-07 生效门槛：EU Art. 5 职场情感识别属于“红线禁止（`PROHIBITED`）”；EU Art. 50 宽限期已于 5 天前（`2026-12-02`）届满！
 2. 区分“已生效法律（TCPA / BIPA / ELVIS / CA SB 942）”与“仍在审议中的待决法案（`NO FAKES Act S.4591`）”。
@@ -1145,13 +1219,18 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 </details>
 
 <details>
-<summary>📖 分步参考解答与常见错误陷阱</summary>
+<summary>🔑 关键一步</summary>
 
 1. **场景 1（欧盟职场情感识别）**：直接触犯 EU AI Act 第 5 条绝对禁令 → **`PROHIBITED`**。
 2. **场景 2（欧盟旧模型仅单层 C2PA）**：第 50(2) 条要求可机读溯源，双层（C2PA + 鲁棒水印）属欧盟《透明度行为准则》推荐示范路径，单层 C2PA 易在重编码中脱落 → **`HIGH_RISK_SINGLE_LAYER`**（完全无标则为 **`NON_COMPLIANT`**）。
 3. **场景 3（中国合成播客缺隐式标）**：违背 `GB 45438-2025` 强制显隐双标识 → **`NON_COMPLIANT`**。
 4. **场景 4（美国三合一违规外呼与加州 SB 942）**：外呼栈触发 **`3`** 项现行法违规（FCC TCPA、BIPA §15、ELVIS Act），大型合成提供方缺免费检测器则违背经 `AB 853` 顺延至 `2026-08-02` 生效的加州 `SB 942`（**`NON_COMPLIANT`**），同时将联邦 `NO FAKES Act (S.4591)` 标为 **`PENDING_NOT_ENACTED`**。
 5. **场景 5（全栈合规配置）**：满足欧中美全部生效门禁与双层溯源 → **`COMPLIANT`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 - **⚠️ 常见错误陷阱**：把尚在国会待决的 `NO FAKES Act` 误算进现行法违规计数（错报 4 项），或误以为 EU Art. 50 旧模型仍在宽限期内。
 - **物理与治理启示**：将法律硬要求编码为 CI/CD 合规门禁清单，可在上线前自动阻断高额跨法域监管风险。

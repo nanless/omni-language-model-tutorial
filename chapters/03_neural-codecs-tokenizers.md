@@ -34,6 +34,15 @@
 
 阅读本章评测数据时请牢记两条工程底线：代理分高可能掩盖局部电子伪影，须结合试听与域外探针核查；分块流式（`streaming`）不等于严格因果（`strictly causal`），首包延迟必须拆清缓冲、前瞻与计算耗时。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 多分辨率 STFT、对抗判别器与 STE/EMA 量化基础（[§3.1](#sec-3-1)） | 式 (3-1) ～ 式 (3-10) | 图 98 | [`E03-01`](#e03-01) ～ [`E03-04`](#e03-04) |
+| RVQ 码率-失真缩放与无查表标量量化 FSQ/LFQ/BSQ（[§3.2](#sec-3-2)） | 式 (3-11) ～ 式 (3-17) | 图 14、图 91、图 15 | [`E03-05`](#e03-05) ～ [`E03-09`](#e03-09) |
+| 语义-声学解耦 Split-RVQ（Mimi）与声调 $f_0$ 坍塌（[§3.3](#sec-3-3)） | 式 (3-18) ～ 式 (3-24) | 图 99、图 16、图 17、图 80 | [`E03-10`](#e03-10)、[`E03-11`](#e03-11)、[`E03-19`](#e03-19)、[`E03-20`](#e03-20) |
+| 超低帧率编解码与因果流式声码器抗混叠拼接（[§3.4–§3.5](#sec-3-4)） | 式 (3-25) ～ 式 (3-33) | 图 100、图 18、图 19 | [`E03-12`](#e03-12) ～ [`E03-18`](#e03-18) |
+
 ---
 
 <a name="sec-3-1"></a>
@@ -750,7 +759,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：在 $f_s = 16\ \mathrm{kHz}$ 下生成长度 $2{,}048$ 采样点的双谐波参考信号 $y(t) = 0.6\sin(2\pi\cdot 220 t) + 0.3\sin(2\pi\cdot 880 t)$，构造纯相移信号（两谐波分别偏移 $+0.8$、$-1.1\ \mathrm{rad}$）与包络畸变信号（第二谐波改为 $0.12\sin(2\pi\cdot 1200 t)$）。按式 (3-1)～(3-2) 在三尺度 $(256, 64, 256)$、$(512, 128, 512)$、$(1024, 256, 1024)$ 上计算相同信号、纯相移与包络畸变下的谱收敛项和总 MR-STFT 损失。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 运行 `chapter03_experiments` 观察三组信号的 `sc`（谱收敛）与 `mag`（对数幅度）两项各自变化。
 2. **易错点**：纯相移下谱收敛几乎为零，但总损失不为零（`0.349`），因为有限窗长截断会在极低能量基底上诱发微弱对数幅度抖动。
@@ -758,11 +767,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **相同信号与纯相移**：相同信号总损失严格为 **`0.0`**；纯相移的谱收敛项仅 **`0.0021`**，总损失 **`0.3490`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **包络畸变**：高频谐波位置与幅值改变后，谱收敛项跃升至 **`0.4814`**（放大逾 $200\times$），总 MR-STFT 损失升至 **`1.3313`**。
-- **物理启示**：MR-STFT 对人耳不敏感的全局相移高度宽容，却对共振峰包络畸变极度敏感，有效避免时域 $L_2$ 的发闷平均声波。
 
 </details>
 
@@ -773,7 +787,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（纯手算 + 核验）：设判别器对真实样本打分为 $[1.2, 0.8, 0.5, 1.5]$，对弱假样本为 $[-0.9, -0.4, -1.3, -0.2]$，对强假样本为 $[0.8, 0.9, 1.1, 0.7]$。另给两层特征图：第 1 层真值 $\begin{bmatrix}1.0 & -2.0\\ 0.5 & 1.5\end{bmatrix}$ 与生成 $\begin{bmatrix}0.9 & -1.8\\ 0.6 & 1.4\end{bmatrix}$，第 2 层真值 $[0.8, 0.2]$ 与生成 $[0.7, 0.3]$。按式 (3-3)～(3-4) 手算判别器 Hinge 损失、弱/强生成器 Codec Hinge 损失与两层平均归一化特征匹配损失。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. Hinge 算子含 $\max(0, \cdot)$ 截断：判别器真样本超过 $+1$、假样本低于 $-1$ 时对应项归零。
 2. **易错点**：特征匹配损失式 (3-4) 每一层要先拿该层 $L_1$ 误差除以该层真值 $L_1$ 范数，再跨层求平均，不要把两层分子分母混相加！
@@ -781,11 +795,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **Hinge 损失**：弱生成器下，真分支 $\operatorname{mean}([0, 0.2, 0.5, 0]) = 0.175$，假分支 $\operatorname{mean}([0.1, 0.6, 0, 0.8]) = 0.375$，合计判别器损失 **`0.55`**；Codec 生成器损失由弱假样本的 **`1.70`** 降至强假样本的 **`0.15`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **特征匹配损失**：第 1 层 $0.125 / 1.25 = 0.10$，第 2 层 $0.10 / 0.50 = 0.20$，跨两层平均得 **`0.15`**。
-- **物理启示**：超过 $\pm 1$ 边界自动截断梯度可防判别器过强，特征匹配则为生成器提供稳定的中层声学锚点。
 
 </details>
 
@@ -796,7 +815,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（纯手算 + 核验）：给定 $2 \times 2$ 编码潜态 $\mathbf{Z}_e = \begin{bmatrix}1.2 & -0.7\\ -0.8 & 0.9\end{bmatrix}$、三码字码本 $\mathbf{E} = \begin{bmatrix}1.0 & -1.0\\ -1.0 & 1.0\\ 0.0 & 0.0\end{bmatrix}$ 及 $\beta_{\mathrm{cmt}} = 0.25$。依据式 (3-5)，求最近邻索引、直通替代与 $\mathbf{Z}_q$ 的前向最大偏差、码本损失，并用中心有限差分（$\epsilon = 10^{-6}$）核验 $z_{e,0,0}$ 的承诺损失解析梯度。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 算每帧到 3 个码字的欧氏平方距离，挑最小者；按全张量均值口径，记得分母除以 $TD = 2 \times 2 = 4$。
 2. 承诺损失对 $z_{e,0,0}$ 求导记得带上系数 $2\beta_{\mathrm{cmt}} / (TD)$。
@@ -804,11 +823,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **最近邻与前向等价**：第 0 帧距码字 0 平方距离 $0.13$ 最小，第 1 帧距码字 1 平方距离 $0.05$ 最小，索引为 **`[0, 1]`**；前向直通替代最大偏差为 **`0.0`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **损失与梯度**：码本损失 $(0.13 + 0.05)/4 = \mathbf{0.045}$；解析偏导 $\frac{2\times 0.25}{4}\times 0.2 = \mathbf{0.025}$，与有限差分偏差仅 **$2.75 \times 10^{-12}$**。
-- **物理启示**：STE 绕过不可微查找后，必须靠码本损失与承诺损失双向拉紧编码器输出与码本向量。
 
 </details>
 
@@ -819,7 +843,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：设码本规模 $V = 32$、潜维 $D = 4$，训练批含 $160$ 帧零均值高斯特征（标准差 $0.5$），初始化时将 $28$ 个码字整体偏移 $+6.0$ 脱离流形。按式 (3-6)～(3-7)，对比朴素查找与执行 $4$ 轮 EMA 死码重启（$\gamma = 0.8$、阈值 $1.5$）前后的码本利用率、困惑度与累计重启次数。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. $28$ 个码字被推到 $+6.0$ 远离原点后几乎不可能赢下任何最近邻竞争，只有剩下的 $4$ 个码字会被选中，初始利用率恰为 $4/32 = 12.5\%$。
 2. 观察每轮死码重启如何把冷码字拉回活跃数据分布。
@@ -827,11 +851,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **初始坍缩**：仅 $4/32$ 活跃，利用率 **`0.125`**（$12.5\%$），有效困惑度 **`3.595`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **EMA 重启修复**：经 $4$ 轮迭代与累计 **$33$** 次死码重置后，利用率回满至 **`1.0`**（$100\%$），困惑度升至 **`29.021`**（逼近满熵 $32$）。
-- **物理启示**：死码在纯梯度 VQ 中永不复活，在线 EMA 过期重启是大词表显式码本的标配安全网。
 
 </details>
 
@@ -842,7 +871,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算推导 + 零 GPU 核验）：取冻结随机基底 $\mathbf{C} \in \mathbb{R}^{16 \times 4}$ 与可学习矩阵 $\mathbf{W} \in \mathbb{R}^{4 \times 4}$（初始 $\mathbf{W} = \mathbf{I}_4$），按式 (3-8) 构造 $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$。当单个输入仅命中第 $0$ 号码字并执行一步学习率 $0.5$ 梯度下降时，对比直接 VQ 与 SimVQ 中发生移动的有效码字总数。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 看清式 (3-8) 的位移式 $\Delta\mathbf{C}_{\mathrm{eff}} = -\eta (\mathbf{C}\mathbf{C}^\top)\mathbf{G}_{\mathrm{eff}}$：只要 $\mathbf{C}$ 其余各行与第 $0$ 行内积非零，就会全部同步移动！
 2. 反过来想退化边界：什么时候 SimVQ 会退化成孤立更新？当 $\mathbf{C}$ 各行两两正交（如 $\mathbf{C} = \mathbf{I}$）时。
@@ -850,9 +879,15 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **直接 VQ vs SimVQ**：直接 VQ 仅第 0 行有梯度，只移动 **`1`** 个码字；SimVQ 经共享线性矩阵 $\mathbf{W}$ 联动全部非正交基底，实测同步移动全部 **`16 / 16`** 个有效码字。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **物理启示**：SimVQ 仅添一层共享线性投影就把“单点孤立更新”变成“全体码本协同旋转缩放”，从代数结构上根治死码。
 
 </details>
@@ -864,7 +899,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（纯手算 + 核验）：按式 (3-9)～(3-10)，在第 $0$ 帧取 $\mathbf{z}_e = [2.0, 0.0, 0.0]^\top$、$\mathbf{z}_q = [0.0, 1.5, 0.0]^\top$、上游梯度 $\mathbf{g} = [1.0, 0.0, 0.0]^\top$。计算范数缩放系数 $\lambda_0$、旋转矩阵 $\mathbf{R}_0$ 的正交与前向误差，并手算传回编码器的梯度 $\nabla_{\mathbf{z}_e}\mathcal{L}$。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. $\mathbf{z}_e$ 在 $+x$ 轴、$\mathbf{z}_q$ 在 $+y$ 轴，故 $\mathbf{R}_0$ 是把 $+x$ 逆时针转 $+90^\circ$ 到 $+y$ 的旋转矩阵。
 2. **易错点**：反向公式用的是转置 $\mathbf{R}_0^\top$（顺时针转 $-90^\circ$），不要漏掉转置符号，否则方向会错成 $+y$ 而不是 $-y$！
@@ -872,11 +907,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **缩放与正交验证**：$\lambda_0 = 1.5 / 2.0 = \mathbf{0.75}$；正交误差与前向误差均为 **$4.44 \times 10^{-16}$**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **反传梯度**：$\mathbf{R}_0^\top [1, 0, 0]^\top = [0, -1, 0]^\top$，乘以 $\lambda_0$ 得 **`[0.0, -0.75, 0.0]^\top`**。
-- **物理启示**：Rotation Trick 在不改变前向离散输出的前提下，将量化前后的夹角与模长比精确融入反向梯度，避免标准 STE 盲目沿错向拉伸。
 
 </details>
 
@@ -887,7 +927,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算 + 零 GPU 核验）：构造 $24$ 帧 $16$ 维潜态，经 $\mathbf{W}_{\mathrm{in}} \in \mathbb{R}^{16 \times 8}$ 降维后，在 $8$ 维、词表 $32$ 的码本上执行 $\ell_2$ 单位球面归一化 VQ（式 3-13）。核验：（1）平方距离与 $2 - 2\langle\hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k\rangle$ 恒等式的最大误差；（2）将所有输入整体放大 $5\times$ 后，最近邻索引是否逐帧一致。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 展开 $\|\hat{\mathbf{u}} - \hat{\mathbf{e}}\|_2^2 = \|\hat{\mathbf{u}}\|_2^2 + \|\hat{\mathbf{e}}\|_2^2 - 2\langle\hat{\mathbf{u}}, \hat{\mathbf{e}}\rangle$，代入单位模长 $1$ 即可验证。
 2. 对正标量 $c = 5$，归一化 $(c\mathbf{u}) / \|c\mathbf{u}\|_2$ 中 $c$ 上下约去。
@@ -895,9 +935,15 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **球面恒等与尺度不变**：实测全部 $24 \times 32$ 对的最大恒等偏差仅 **$8.88 \times 10^{-16}$**；输入整体放大 $5\times$ 后，$24$ 帧索引 **$100\%$ 严格一致**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **物理启示**：因子化低维投影加 $\ell_2$ 球面归一化使编码器免疫模长漂移，是 DAC 实现近满利用率的核心几何保障。
 
 </details>
@@ -909,7 +955,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：对 $128$ 帧 $8$ 维高斯潜态训练 $8$ 级 RVQ（每级 $8$ 码字），按式 (3-12) 记录 $Q \in \{1, 2, 4, 8\}$ 级累积重构信噪比（$\mathrm{dB}$）。随后仅启用前 $Q_{\mathrm{drop}} = 4$ 级推理，验证重构 MSE 与全 8 级第 4 级是否相等；并将时间优先形状 $(128, 8)$ 转为码本优先布局。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 运行 `chapter03_experiments` 观察各向同性高斯特征的每级增益（约 $+2.2\ \mathrm{dB}$/级），并与图 14 真实相关语音的前两级暴涨对比。
 2. 语言模型惯用 `(T, Q)`，而 EnCodec / Mimi 编解码器常输出 `(Q, T)`，对接时须显式转置。
@@ -917,11 +963,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **信噪比递进**：$Q = 1, 2, 4, 8$ 级累积 SNR 依次为 **`2.256`、`4.482`、`8.975`、`18.116 dB`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **截断等价与轴序**：前 4 级截断 MSE 与完整 8 级第 4 级之差 $< 10^{-12}$（严格一致）；转置为码本优先后形状为 **`(8, 128)`**。
-- **物理启示**：Quantizer Dropout 让单套权重支持推理期无损截断调码率，是流式音频带宽自适应的基础。
 
 </details>
 
@@ -932,7 +983,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算 + 零 GPU 核验）：按式 (3-15)～(3-17) 完成四项检验：（1）求 S3Tokenizer $[3]^8$、X-Codec 2.0 $[4]^8$ 与 NeuCodec `[4]*8` 的隐式词表规模及 NeuCodec 在 $50\ \mathrm{Hz}$ 下的十进制码率；（2）检验 NeuCodec 混合进制往返误差；（3）在 $d = 13$ 维 $64$ 帧潜态上运行 BSQ，对比实测最大平方误差与理论上界 $2(1 - 1/\sqrt{d})$；（4）在 $d = 6, \gamma = 1.0$ 下验证 LFQ 均匀样本熵正则损失低于坍缩常数样本。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 第（1）问全靠手算：$3^8 = 6{,}561$，$4^8 = 2^{16} = 65{,}536$，每帧 $16\ \mathrm{bit}$ 乘以 $50\ \mathrm{Hz}$。
 2. 第（3）问计算 $2(1 - 1/\sqrt{13}) \approx 2(1 - 0.27735)$；注意偶数刻度 $L_j = 4$ 务必先加半宽 $1.5$ 再取整。
@@ -940,11 +991,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **（1）–（2）FSQ 词表、码率与双射**：词表分别为 **`6,561`**、**`65,536`**、**`65,536`**；NeuCodec 码率 $50 \times 16 = \mathbf{800.0\ \mathrm{bps}}$；混合进制往返最大误差严格 **`0.0`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（3）–（4）BSQ 上界与 LFQ 熵正则**：$d = 13$ 理论上界 **`1.4453`**，实测最大误差 **`0.665195`** 严格受控；LFQ 均匀分布因高批边缘熵使总惩罚显著低于常数坍缩输入。
-- **物理启示**：隐式量化彻底取消大码本查表矩阵，从根源消除码本坍缩并轻松支撑 $65{,}536$ 级单流词表。
 
 </details>
 
@@ -955,7 +1011,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算 + 零 GPU 代码实验）：Mimi 在 $24\ \mathrm{kHz}$ 上采用五级因果下采样卷积链 `(k, s, d)` 为 `(8,4,1)`、`(10,5,1)`、`(12,6,1)`、`(16,8,1)`、`(4,2,1)`。随后在脚本构造的 $64 \times 8$ 正交语义/声学潜态上运行并行 Split-RVQ（1 级语义 VQ 并联 3 级声学 RVQ，每级 $8$ 码字）。按式 (3-18)～(3-20) 求总步长、输出帧率、感受野采样点数，以及脚本实测的重构 MSE 和 WavLM 余弦蒸馏损失。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 步长与感受野可纯手算验证：前置步幅链为 `1, 4, 20, 120, 960`，套用 $R_l = R_{l-1} + (k_l - 1)S_{l-1}$。
 2. Split-RVQ 重构 MSE 与蒸馏损失需运行 `chapter03_experiments` 核对（固定种子 `202603`）。
@@ -963,11 +1019,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **Mimi 时空几何**：进入注意力前 10 层因果 SEANet 步长 $4\times 5\times 6\times 8 = 960$（$25\ \mathrm{Hz}$）、纯卷积局部感受野 **`4,280`** 采样点（**$178.33\ \mathrm{ms}$**）；后接 8 层 $10\ \mathrm{s}$ 因果滑窗注意力与 $s=2$ 下采样，总步长 **`1,920`** 点，输出帧率 **`12.5 Hz`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **Split-RVQ 与蒸馏指标**：脚本实测并行重构 MSE 为 **`0.196548`**，WavLM-L6 余弦蒸馏损失为 **`0.208828`**。
-- **物理启示**：并行 Split-RVQ 解除了串联 RVQ 首层的语义–声学梯度冲突，使 $12.5\ \mathrm{Hz}$ 流式编解码同时兼顾可懂度与音色。
 
 </details>
 
@@ -980,7 +1041,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 同时核算四套单流配置：Single-Codec（$24{,}000/1{,}024\ \mathrm{Hz}, V = 8{,}192$）、S3Tokenizer（$25\ \mathrm{Hz}, V = 3^8$）、FocalCodec（$12.5\ \mathrm{Hz}, V = 2^{13}$）与 TaDiCodec（$6.25\ \mathrm{Hz}, V = 2^{14}$）。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 先算每码本比特数 $\log_2 V_q$：$2048 \to 11$，$8192 \to 13$，$16384 \to 14$，$3^8 = 6561 \to 8\log_2 3 \approx 12.6797$。
 2. **易错点**：音频通信比特率恒用十进制 $1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$，不是二进制 $1{,}024$！
@@ -988,11 +1049,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **Mimi 三档与 Qwen3-TTS-12Hz**：Mimi 6/8/16-cb 依次为 **`0.825`、`1.10`、`2.20 kbps`**；Qwen3-TTS-12Hz 同样为 **`2.20 kbps`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **超低码率单流**：Single-Codec **`304.6875 bps`**；S3Tokenizer **`316.9925 bps`**；FocalCodec **`162.5 bps`**；TaDiCodec **`87.5 bps`**。
-- **物理启示**：横比编解码器前必须先锁死激活码本层数与总码率，避免拿 `0.83 kbps` 的 Mimi 6-cb 去和 `2.20 kbps` 模型误比。
 
 </details>
 
@@ -1003,7 +1069,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（纯手算 + 核验）：（1）按式 (3-25) 求 $50$、$25$、$12.5$、$6.25$ 与 $5\ \mathrm{Hz}$ 的单帧物理延迟底线（$\mathrm{ms}$）；（2）对 $20$ 帧序列 `[0,0,0,0, 1, 2,2,2, 3, 4,4,4,4, 5,5, 0,0,0, 6, 7]` 按最大跨度 $4$ 合并相邻相同帧，求式 (3-26) 的 $\rho_{\mathrm{VFR}}$；（3）对 $14$ token 串 `[1,2,3, 1,2,3, 4, 1,2,3, 5, 1,2,3]` 合并高频对 `(1, 2)`，求 $\rho_{\mathrm{BPE}}$。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 单帧物理延迟底线即帧周期 $1000 / f_r\ \mathrm{ms}$。
 2. 第（2）问按连续相同数字分段数出 9 组：`0×4, 1, 2×3, 3, 4×4, 5×2, 0×3, 6, 7`。
@@ -1011,11 +1077,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **（1）物理延迟底线**：依次为 **`20.0`、`40.0`、`80.0`、`160.0`、`200.0 ms`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（2）–（3）压缩比**：VFR 缩为 $9$ 单元，$\rho_{\mathrm{VFR}} = 20 / 9 \approx \mathbf{2.2222\times}$；BPE 合并 $4$ 次 `(1, 2)` 后缩为 $10$ token，$\rho_{\mathrm{BPE}} = 14 / 10 = \mathbf{1.4\times}$。
-- **物理启示**：$5\text{–}6.25\ \mathrm{Hz}$ 与 VFR/BPE 能大幅削减离线长音频上下文，但攒帧底线与边界抖动使其难以独自承担亚 $200\ \mathrm{ms}$ 实时对话。
 
 </details>
 
@@ -1026,7 +1097,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算 + 零 GPU 核验）：（1）在 $N_{\mathrm{in}} = 8$、上采样步幅 $S = 2$ 下，按式 (3-27) 分别计算 $K = 5$ 与 $K = 4$ 的转置卷积输出重叠重数，比较内部最小/最大重数；（2）在 $[-2, 2]$ 的 $9$ 点等距网格上验证 $\alpha = 2.0$ 的 Snake 激活（式 3-25）零点值与单调递增性。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 画一排格点，把宽 $K$ 的区间从 $0, 2, 4, \dots$ 叠上去数每个点的覆盖次数，就能直观看到 $K \bmod S = 0$ 的整除法则。
 2. 利用倍角公式 $\sin(2\alpha x) = 2\sin(\alpha x)\cos(\alpha x)$ 求导，立见 $1 + \sin(2\alpha x) \ge 0$。
@@ -1034,11 +1105,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **（1）棋盘混叠**：$K = 5, S = 2$ 内部重数在 **`[2.0, 3.0]`** 锯齿跳变，注入周期伪影；$K = 4, S = 2$ 恒定为 **`[2.0, 2.0]`**，彻底平齐。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（2）Snake 激活**：$f_2(0) = \mathbf{0.0}$，一阶导数 $1 + \sin(4x) \ge 0$ 处处非负，网格差分全为严格正值。
-- **物理启示**：声码器设计通常坚持 $K$ 为 $S$ 的整数倍，并用单调周期激活增强谐波外推力。
 
 </details>
 
@@ -1049,7 +1125,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（手算 + 零 GPU 核验）：长度 $T = 40$、通道 $3$ 的特征流依次经过两层严格因果卷积：第 1 层 $(K_1 = 3, d_1 = 1)$，第 2 层 $(K_2 = 3, d_2 = 2)$。按式 (3-30) 求两层最小环形缓存帧数 $C_l = (K_l - 1)d_l$，并在按不等长分块 `[1, 3, 5, 7, 11, 13]` 流式推理后与离线全长比对最大偏差；再按式 (3-29) 求 $N_{\mathrm{fft}} = 1{,}024, H = 256$ 的流式 iSTFT 最小尾长。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 空洞率 $d_l$ 会把有效核宽拉长至 $(K_l - 1)d_l + 1$，所以历史缓存须乘以 $d_l$。
 2. 流式 iSTFT 每步向前挪动 $H$ 点，窗内其余 $N_{\mathrm{fft}} - H$ 点要留到下一帧叠加。
@@ -1057,11 +1133,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **环形缓存与等价性**：两层缓存帧数分别为 **`2`** 与 **`4`**；不等长分块流式输出与离线因果全长最大偏差仅 **$4.44 \times 10^{-16}$**（机器零）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **流式 iSTFT 尾长**：$L_{\mathrm{tail}} = 1{,}024 - 256 = \mathbf{768}$ 采样点（16 kHz 下 $48\ \mathrm{ms}$）。
-- **物理启示**：任意不等长流式分块与离线逐样本一致，是因果声码器上线前的硬性单元测试标准。
 
 </details>
 
@@ -1072,7 +1153,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：在 $f_s = 16\ \mathrm{kHz}$ 下生成 $4$ 段幅值 $0.7$、$240\ \mathrm{Hz}$ 分块正弦波（步长 $640$ 点即 $40\ \mathrm{ms}$），奇数块注入 $0.75\ \mathrm{rad}$ 相位失配。使用 $128$ 点（$8\ \mathrm{ms}$）互补半 Hann 窗按式 (3-31) 执行 OLA 交叉淡化，核验互补窗和误差、硬切与 OLA 的最大接缝一阶差分及压制倍率。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 检查 $w_{\mathrm{out}}[n] = 1 - w_{\mathrm{in}}[n]$ 的逐点恒等性；运行 `chapter03_experiments` 观察硬切与 OLA 在接缝处的一阶差分峰值。
 2. 记住代偿关系：重叠比例 $\rho$ 越大，接缝越平滑，但冗余算力 $\rho/(1-\rho)$ 也会同步增加。
@@ -1080,11 +1161,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **互补恒等**：$\max|w_{\mathrm{out}} + w_{\mathrm{in}} - 1| = \mathbf{0.0}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **咔哒压制**：硬切最大边界差分达 **`0.3435`**，经 $8\ \mathrm{ms}$ 互补 Hann OLA 降至 **`0.0677`**，咔哒幅度压低 **`5.08×`**。
-- **物理启示**：非因果分块声码器必须借互补窗 OLA 吸收接缝相位跳变，否则会在每个分块边界产生周期爆音。
 
 </details>
 
@@ -1099,7 +1185,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 另两套为 CosyVoice 2（$25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$）与 Qwen2.5-Omni 滑窗 DiT：$50\ \mathrm{Hz}$ 梅尔帧, $B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24, L_{\mathrm{compute}}\approx 80\ \mathrm{ms}$。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 先把各自帧率换算成单帧时长：$12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$，$25\ \mathrm{Hz} \to 40\ \mathrm{ms}$，$50\ \mathrm{Hz} \to 20\ \mathrm{ms}$。
 2. **易错点**：Qwen2.5-Omni 的 DiT 按内部 $50\ \mathrm{Hz}$ 梅尔帧计时（$48 \times 20 + 80 \approx 1040\ \mathrm{ms}$），`repeats=2` 已把 $25\ \mathrm{Hz}$ Talker token 展开为 2 帧；不存在 $25\ \mathrm{Hz}$ 的“第二口径”。
@@ -1107,11 +1193,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **（1）上采样乘积**：Code2Wav $480 \times 4 = \mathbf{1{,}920}$，Mimi $2\times 8\times 6\times 5\times 4 = \mathbf{1{,}920}$，乘以 $12.5\ \mathrm{Hz}$ 均得 $24\ \mathrm{kHz}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（2）首包延迟账本**：Code2Wav（0.6B 实测）**`97.0 ms`**（LM TTFP `93.0 ms` + 解码 `4.0 ms`；1.7B 为 `101.0 ms`）；Mimi+Moshi 算法延迟 **`160.0 ms`**；CosyVoice 2 算法延迟 **`160.0 ms`**；Qwen2.5-Omni 滑窗 DiT（50 Hz 梅尔帧，含 80 ms ODE）**`1,040.0 ms`**。
-- **物理启示**：用单步因果卷积替代大窗口滑窗扩散，可将流式声码首包延迟压缩一个数量级以上。
 
 </details>
 
@@ -1122,7 +1213,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：在 $8$ 维合成潜空间中，令语音训练集能量集中于低频前 $4$ 维（标准差 $1.2$，后 $4$ 维 $0.1$）并拟合 $16$ 码字码本；再构造域内语音与域外音乐/强擦音测试集（后 $4$ 维标准差升至 $1.5$，前 $4$ 维 $0.8$）。按式 (3-33) 求域内与域外量化信噪比及跌落值 $\Delta\mathrm{SNR}_{\mathrm{OOD}}$。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 训练码本全部 16 个质心都被吸引到前 4 维构成的低维子空间里，后 4 维坐标几乎全为 $0$。
 2. 当域外样本激活后 4 维能量时，量化误差几乎等于后 4 维全部能量，导致 SNR 断崖式下跌。
@@ -1130,11 +1221,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **域内 vs 域外 SNR**：域内语音达 **`3.411 dB`**，高频活跃域外样本骤跌至 **`0.372 dB`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **域外跌落**：$\Delta\mathrm{SNR}_{\mathrm{OOD}} = 3.411 - 0.372 = \mathbf{3.04\ \mathrm{dB}}$。
-- **物理启示**：纯干净人声训练的低码率编解码器哪怕 UTMOS 很高，遇到歌声、钢琴或强擦音仍易出现金属电子音坍塌。
 
 </details>
 
@@ -1145,7 +1241,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 综合验收实验，请运行 `chapter03_experiments`）：将本章五大核心模块串联回归，逐项核对五道健康门槛：（1）Mimi 风格 Split-RVQ 在 $64 \times 8$ 正交潜态上的重构 MSE；（2）$6$ 维 FSQ $[4]^6$（词表 $4{,}096$）在 $64$ 帧潜态上的活跃码字数；（3）两层空洞因果卷积环形缓存不等长流式与离线最大偏差；（4）互补 Hann OLA 与硬切的接缝咔哒比；（5）$12.5\ \mathrm{Hz}$ 严格因果 Code2Wav 的首包延迟。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 本题汇集全章五条核心验收红线：语义声学解耦、零坍缩利用、流式比特等价、无咔哒接缝与亚百毫秒首包。
 2. 注意本题 OLA 测试信号的咔哒比定义是“接缝峰值差分 / 内部中位差分”，因此数值（`7.281 → 1.469`）与 `E03-15` 的绝对差分值（`0.3435 → 0.0677`）量纲不同。
@@ -1153,11 +1249,16 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **离散量化健康度**：Split-RVQ 重构 MSE **`0.196548`**；$6$ 维 FSQ 在 $64$ 帧中自然激活 **`63`** 个互异码字，零坍缩。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **流式还原与延迟闭环**：环形缓存最大偏差 **`4.44 × 10⁻¹⁶`**；互补 Hann OLA 将接缝咔哒比从硬切 **`7.281`** 压低至 **`1.469`**；严格因果 Code2Wav 首包延迟锁定 **`97.0 ms`**。
-- **物理启示**：只有五道量化与流式验收门槛同时过关，一套音频编解码器与声码器才具备接入实时全模态语言模型的生产条件。
 
 </details>
 
@@ -1168,7 +1269,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 手算与代码实验）：在 $40$ 帧时长内按式 (3-22) 合成赵元任五度标调 `55`（阴平，恒为 $+7.0\ \mathrm{st}$）、`35`（阳平）、`214`（上声）与 `51`（去声）基频轮廓，分别设定男声参考基频 $f_{\mathrm{ref}} = 130\ \mathrm{Hz}$ 与女声参考基频 $f_{\mathrm{ref}} = 230\ \mathrm{Hz}$。求四声正交多项式签名 $(c_0, c_1, c_2)$、男女声阴平绝对赫兹频率及跨说话人重投影回半音域的最大绝对偏差。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 由式 (3-22) 反解 $f_0 = f_{\mathrm{ref}}\cdot 2^{p_{\mathrm{st}}/12}$，代入 $+7.0\ \mathrm{st}$ 即可手算男女声绝对频率。
 2. **易错点**：线性赫兹域近 $150\ \mathrm{Hz}$ 的男女音域差只是乘法常数 $230/130$，经 $\log_2(f_0/f_{\mathrm{ref}})$ 归一化后精确相消。
@@ -1176,9 +1277,15 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **正交矩签名**：阴平高平 $c_0 = \mathbf{+7.0000\ \mathrm{st}}$；阳平上扬 $c_1 = \mathbf{+5.5953\ \mathrm{st}}$；上声凹谷二阶曲率 $c_2 = \mathbf{+16.0000\ \mathrm{st}}$；去声陡降 $c_1 = \mathbf{-10.0132\ \mathrm{st}}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **绝对基频与不变性**：男声阴平 $130 \times 2^{7/12} \approx \mathbf{194.78\ \mathrm{Hz}}$，女声阴平 $\mathbf{344.61\ \mathrm{Hz}}$；重投影回相对半音域的最大偏差仅 **`3.55 × 10⁻¹⁵ st`**（机器零）。
 
 </details>
@@ -1190,7 +1297,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 **题目**（零 GPU 代码实验）：在 $120$ 条混入强共振峰音色干扰的普通话四声样本（每声调 $30$ 条）上，按式 (3-23)～(3-24) 对比三种离散化架构：（1）$4$ 簇粗语义 K-means（基频隐式权重 $w_{f_0} = 0.05$）；（2）`ToneUnit` $5 \times 5 \times 5$ 有界 FSQ；（3）叠加 $16$ 码字残差基频 VQ。比较三者的 $f_0$ 重建 RMSE（半音与音分）及四声分类准确率。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 1. 式 (3-23) 中 $w_{f_0}^2 = 0.0025$ 令基频项在欧氏距离中不足万分之四，单码本中心被音段共振峰完全垄断。
 2. 注意单位换算：$1\ \mathrm{st} = 100\text{¢}$（图 80(b) 右轴以音分 $\text{¢}$ 标注）。
@@ -1198,9 +1305,15 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 </details>
 
 <details>
-<summary>✅ 参考答案与物理启示</summary>
+<summary>🔑 关键一步</summary>
 
 - **粗语义单码本坍塌**：仅保留 **`2.40%`** 的 $f_0$ 方差，重建 RMSE 高达 **`3.5378 st`（`353.8¢`）**，四声准确率跌至随机水平 **`23.33%`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **显式保调恢复**：`ToneUnit` $5\times 5\times 5$ FSQ 将 RMSE 压至 **`1.4773 st`（`147.7¢`）**、准确率跃升至 **`100.0%`**；叠加 $16$ 码字残差基频 VQ 进一步将 RMSE 降至 **`0.4768 st`（`47.7¢`）**（误差缩减逾 $7.4\times$），证明中文与东亚声调语音产品必须避开无声调监督的极低码率单流语义 Tokenizer。
 
 </details>

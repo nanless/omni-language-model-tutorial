@@ -375,10 +375,19 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 5 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
-        # Key numerical assertions
+        # Key numerical assertions (non-tautological physical & algebraic invariants)
+        self.assertGreater(results["E05-01"]["wer_raw_pct"], 100.0)
+        self.assertLess(results["E05-01"]["wer_itn_keep_filler_pct"], 15.0)
+        self.assertEqual(results["E05-01"]["wer_norm_pct"], 0.0)
         self.assertEqual(results["E05-02"]["beam_top_tokens"], [1])
         self.assertLess(results["E05-03"]["t3_u2_dp_vs_bf_err"], 1e-12)
         self.assertLess(results["E05-04"]["tdt_rnnt_degen_err"], 1e-12)
+        # Standard RNN-T requires T + U = 170 joint evals (vertical d=0 label + post-label d=1 blank),
+        # whereas TDT(max_dur=1) advances 1 frame on every emission (T = 150 = rnnt_joint_evals - U),
+        # and TDT(max_dur=3) skips multi-frame blank/token spans (64 < 150 < 170).
+        self.assertEqual(results["E05-04"]["rnnt_joint_evals"] - results["E05-04"]["tdt_d1_evals"], 20)
+        self.assertLess(results["E05-04"]["tdt_d3_joint_evals"], results["E05-04"]["tdt_d1_evals"])
+        self.assertGreater(results["E05-04"]["tdt_d3_speedup_x"], 2.5)
         self.assertTrue(results["E05-09"]["strictly_monotonic"])
         self.assertTrue(results["E05-10"]["preserved_valid_reduplications"])
         self.assertTrue(results["E05-10"]["removed_stutters"])

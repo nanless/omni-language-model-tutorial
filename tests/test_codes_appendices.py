@@ -51,6 +51,8 @@ class TestAppendixANumericalTraps(unittest.TestCase):
         r1 = trap_01_softmax_overflow()
         self.assertTrue(r1["naive_fp16_has_nan"])
         self.assertTrue(r1["naive_fp64_has_nan"])
+        self.assertTrue(r1["twostep_fp32_underflow_is_inf"])
+        self.assertLess(r1["fused_fp32_underflow_err"], 1e-4)
         self.assertLess(r1["safe_fp64_max_err"], 1e-14)
         # Exact pen-and-paper check for logits [2, 1, 0]: e^0 / (1 + e^-1 + e^-2)
         p0_hand = 1.0 / (1.0 + math.exp(-1.0) + math.exp(-2.0))
@@ -184,15 +186,18 @@ class TestAppendixBTriageAndCapstones(unittest.TestCase):
         t0 = time.perf_counter()
         rep = verify_app_b()
         elapsed = time.perf_counter() - t0
-        self.assertEqual(rep["count"], 12)
-        self.assertEqual(set(rep["results"].keys()), {f"E21-{i:02d}" for i in range(1, 13)})
+        self.assertEqual(rep["count"], 8)
+        self.assertEqual(set(rep["results"].keys()), {f"E21-{i:02d}" for i in range(1, 9)})
         self.assertLess(elapsed, 0.4)
 
-        # Spot-check analytical identities inside capstones
+        # Spot-check analytical identities inside the 8 multi-layer fault-triage cards
         r = rep["results"]
-        self.assertAlmostEqual(r["E21-07"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
-        self.assertAlmostEqual(r["E21-09"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
-        self.assertAlmostEqual(r["E21-12"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
+        self.assertEqual(r["E21-01"]["layer"], "L1_ACOUSTIC_CLIENT")
+        self.assertAlmostEqual(r["E21-04"]["grpo_collapse_p95_pct"], (0.95 ** 8 + 0.05 ** 8) * 100.0, places=2)
+        self.assertAlmostEqual(r["E21-05"]["phantom_unplayed_ratio"], 1.0 - 0.15, places=6)
+        self.assertAlmostEqual(r["E21-08"]["self_hosted_breakeven_min_mo"], 18000.0 / (0.045 - 0.005), places=1)
+        self.assertEqual(r["E21-08"]["six_layer_triage_accuracy"], 1.0)
+        self.assertEqual(r["E21-08"]["six_layer_cases_passed"], 12)
 
 
 class TestAppendixCGate3Proofs(unittest.TestCase):

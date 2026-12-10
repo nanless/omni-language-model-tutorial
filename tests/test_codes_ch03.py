@@ -354,11 +354,25 @@ class TestChapter03ExperimentsAndAudio(unittest.TestCase):
         self.assertLess(res["E03-07"]["sphere_identity_err"], 1e-12)
         snrs = res["E03-08"]["snr_q1_q2_q4_q8_db"]
         self.assertTrue(all(snrs[i] < snrs[i + 1] for i in range(len(snrs) - 1)))
-        self.assertEqual(res["E03-09"]["neucodec_levels"], [4] * 8)
-        self.assertEqual(res["E03-09"]["neucodec_vocab"], 65536)
-        self.assertAlmostEqual(res["E03-09"]["neucodec_bits_per_frame"], 16.0, places=9)
-        self.assertAlmostEqual(res["E03-09"]["neucodec_bps_50hz"], 800.0, places=9)
+        # Non-tautological analytical invariants for E03-09..11
+        self.assertEqual(res["E03-09"]["fsq_8555_vocab"], math.prod([8, 5, 5, 5]))
+        self.assertEqual(res["E03-09"]["fsq_75555_vocab"], math.prod([7, 5, 5, 5, 5]))
+        self.assertAlmostEqual(res["E03-09"]["fsq_8555_bps_25hz"], 25.0 * math.log2(1000.0), places=3)
+        self.assertAlmostEqual(res["E03-09"]["fsq_75555_bps_50hz"], 50.0 * math.log2(4375.0), places=3)
         self.assertEqual(res["E03-09"]["fsq_roundtrip_err"], 0.0)
+        self.assertAlmostEqual(
+            res["E03-09"]["bsq_l18_axis_worst_sq_err"],
+            2.0 * (1.0 - 1.0 / math.sqrt(18.0)),
+            places=5,
+        )
+        self.assertLessEqual(res["E03-09"]["bsq_l18_max_sq_err"], res["E03-09"]["bsq_l18_bound"] + 1e-9)
+        self.assertEqual(res["E03-10"]["encodec_seanet_stride"], 2 * 4 * 5 * 8)
+        self.assertAlmostEqual(
+            res["E03-10"]["encodec_hz"] * res["E03-10"]["encodec_seanet_stride"], 24000.0, places=3
+        )
+        self.assertAlmostEqual(res["E03-11"]["mimi_32cb_kbps"], 2.0 * res["E03-11"]["mimi_16cb_kbps"], places=4)
+        self.assertAlmostEqual(res["E03-11"]["mimi_16cb_kbps"], 2.0 * res["E03-11"]["mimi_8cb_kbps"], places=4)
+        self.assertAlmostEqual(res["E03-11"]["sem_share_q32_pct"] * 32.0, 100.0, places=3)
         self.assertLess(res["E03-14"]["max_abs_err"], 1e-12)
         self.assertGreater(res["E03-15"]["click_suppression_x"], 4.0)
         self.assertGreater(res["E03-17"]["ood_snr_drop_db"], 1.5)

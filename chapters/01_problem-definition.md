@@ -8,6 +8,15 @@
 
 本章建立全书的四块基石：第一，按模态域与双工层级划清五类核心术语边界；第二，用可纸笔复算的算例看清音频到文本的速率鸿沟与上下文爆炸；第三，梳理 2021～2026 年演进脉络与六大架构范式（范式 A～F）；第四，严格定义帧移归一化 `RTF`、端到端 `V2V` 延迟，并拆解数据处理不等式与“语音税”现象。全章算例均对应纯 NumPy 核心 [rate_mismatch.py](../codes/chapters/ch01/core/rate_mismatch.py) 与 12 道可复现练习 [chapter01_experiments.py](../codes/chapters/ch01/chapter01_experiments.py)。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 五类系统边界（ALM/SLM/SDM/OLM/Agent）与双工分级（[§1.1](#sec-1-1)） | 式 (1-1) | 图 93 | [`E01-01`](#e01-01) |
+| 音频-文本模态速率鸿沟与自注意力/KV 显存爆炸（[§1.2](#sec-1-2)） | 式 (1-2) ～ 式 (1-7) | 图 6、图 7 | [`E01-02`](#e01-02) ～ [`E01-06`](#e01-06) |
+| 六大架构范式（范式 A～F）与信息损失演化（[§1.3](#sec-1-3)） | 式 (1-8) | 图 94 | [`E01-07`](#e01-07) |
+| 实时性指标（`RTF`/`TTFA`/`V2V`）与语音税机理（[§1.4](#sec-1-4)） | 式 (1-9) ～ 式 (1-14) | 图 8 | [`E01-08`](#e01-08) ～ [`E01-12`](#e01-12) |
+
 ---
 
 <a name="sec-1-1"></a>
@@ -192,7 +201,7 @@ $$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm
 
 严格按二进制单位计算，即 $1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$、$1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$、$1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$。取典型 7B～8B 级 FP16 主干参数 $L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$，可得单 token 占用 $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$。
 
-代入式 (1-7) 核验不同速率的显存压力（对应 `E01-06`，KV 显存直观曲线见[第 0 章图 4(b)](00_math-foundations.md#sec-0-2-5)）：
+代入式 (1-7) 核验不同速率的显存压力（对应 `E01-06`；KV 显存曲线见[第 0 章图 4(b)](00_math-foundations.md#sec-0-2-5)）：
 
 - **4 tok/s 文本**，10 分钟（2,400 token）：$\mathbf{300.0\ \mathrm{MiB}}$。
 - **12.5 Hz 时间步**，10 分钟（7,500 token）：$\mathbf{937.5\ \mathrm{MiB}}$；1 小时（45,000 token）：$\mathbf{5.49\ \mathrm{GiB}}$。
@@ -493,24 +502,28 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：依据式(1-1)的输入输出集合契约与 L0～L3 双工等级，判定以下五套系统的规范归属：（1）输入环境声与文本、离线输出文本的问答系统；（2）输入纯人类口语波形、离线输出纯口语波形的续写模型；（3）接收连续双向口语流、单模型按固定帧时钟同步追踪双轨并同时输出文本与语音的对话系统；（4）接收文本、音频、图像与视频四模态、同步输出文本与语音并配备 L1 双工头的模型；（5）在双向语音通路外挂 L0 外部 VAD 与航班改签 API 回调的闭环服务。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 依次核对三把尺子：① 声学域是否超越口语 $\mathcal{S}$ 含环境声/音乐 $\mathcal{A}$；② 是否含视觉 $\mathcal{I}/\mathcal{V}$ 或同步双流时钟；③ 是否闭环接入外部工具 $\mathcal{U}_{\mathrm{tool}}$。常见误区是把任何能对话的模型都统称 Voice Agent，忽略了外部工具与传输闭环才是系统级智能体的分水岭。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 逐项对照式(1-1)与 §1.1 分类判据：
 
 - **（1）环境声+文本离线问答**：输入含广义非语音音频 $\mathcal{A}$ 且无双向语音流与视觉模态，离线仅输出文本 $\mathcal{T}$，归属 **ALM**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（2）纯口语波形续写**：输入与输出均限定在纯人类口语域 $\mathcal{S} \to \mathcal{S}$ 且为离线非双工生成，归属 **SLM**。
 - **（3）同步双轨口语对话**：具备连续双向口语流并在单一主干内以固定帧时钟同步建模双轨状态，归属 **SDM（全双工 L2）**。
 - **（4）四模态音视频全能模型**：同时跨越视觉（$\mathcal{I}, \mathcal{V}$）、音频（$\mathcal{A}$）与文本（$\mathcal{T}$）三类以上输入并原生输出文本与语音，归属 **OLM**。
 - **（5）带航班改签回调的语音闭环**：接入外部可观测工具集合 $\mathcal{U}_{\mathrm{tool}}$ 并执行业务状态变更，归属系统级 **Voice Agent**。
-
-**物理启示**：系统命名取决于输入输出模态域、双工时钟耦合深度与外部工具闭环三项契约，不能仅凭是否包含语音输入一概而论。
 
 </details>
 
@@ -521,22 +534,26 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：以自然口语文本速率 $4\ \mathrm{tok/s}$ 为基准，按式(1-2)计算时长 $D = 60\ \mathrm{s}$ 与 $D = 600\ \mathrm{s}$（10 分钟）音频在六种表征下的单元总数：$24\ \mathrm{kHz}$ 原始 PCM、$100\ \mathrm{Hz}$ 对数梅尔谱、$50\ \mathrm{Hz}$ 自监督特征、$75\ \mathrm{Hz} \times 8$ 码本展平 EnCodec、$12.5\ \mathrm{Hz} \times 8$ 码本 Mimi（区分时间步与展平总量）以及文本 token。最后计算 $24\ \mathrm{kHz}$ PCM、展平 EnCodec 与 Mimi 时间步相对文本的倍率。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 先算出 $60\ \mathrm{s}$ 各层数值，$600\ \mathrm{s}$ 直接整体乘 $10$ 即可；算相对文本倍率只需比较**每秒速率** $f_r \cdot Q / 4$（与时长 $D$ 无关）。常见误区是把 Mimi 的时间步（$12.5\ \mathrm{Hz}$）与展平总 token 数（$12.5 \times 8 = 100\ \mathrm{tok/s}$）混在一起。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 将帧率 $f_r$、时长 $D$ 与码本数 $Q$ 代入 $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ 与 $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$：
 
 - **$60\ \mathrm{s}$ 音频单元数**：$24\ \mathrm{kHz}$ PCM 为 $24{,}000 \times 60 = 1{,}440{,}000$ 采样点；$100\ \mathrm{Hz}$ 梅尔谱为 $6{,}000$ 帧；$50\ \mathrm{Hz}$ SSL 为 $3{,}000$ 帧；EnCodec 展平为 $75 \times 60 \times 8 = 36{,}000$ token；Mimi 时间步为 $12.5 \times 60 = 750$ 步（8 码本展平为 $6{,}000$ token）；自然文本仅 $4 \times 60 = 240$ token。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **$600\ \mathrm{s}$ 音频单元数**：所有结果严格放大 $10$ 倍，依次为 PCM $14{,}400{,}000$ 采样点、梅尔谱 $60{,}000$ 帧、SSL $30{,}000$ 帧、展平 EnCodec $360{,}000$ token、Mimi 时间步 $7{,}500$ 步（展平 $60{,}000$ token）以及文本 $2{,}400$ token。
 - **相对文本的速率倍率**：$24\ \mathrm{kHz}$ PCM 为 $1{,}440{,}000 / 240 = 6{,}000.0\times$，展平 EnCodec 为 $36{,}000 / 240 = 150.0\times$，而 Mimi 主干时间步已压缩至 $750 / 240 = 3.125\times$。
-
-**物理启示**：音频与文本之间横亘近四个数量级的采样速率鸿沟，将主干帧率压至 $12.5\ \mathrm{Hz}$ 是把语音纳入文本大模型上下文窗口的前提。
 
 </details>
 
@@ -547,20 +564,25 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：考虑 EnCodec（$f_r = 75\ \mathrm{Hz}$，$Q = 8$）与 Mimi（$f_r = 12.5\ \mathrm{Hz}$，$Q = 8$）两种 8 码本编解码器。按式(1-2)与式(1-3)，分别计算 $60\ \mathrm{s}$、$600\ \mathrm{s}$ 与 $3{,}600\ \mathrm{s}$（1 小时）下 EnCodec 的展平长度与延迟排布步数，以及 Mimi 的展平长度与并行时间步数。在 $128\mathrm{k}$（$131{,}072$ token）上下文窗口上限内，求展平 EnCodec 与时间步 Mimi 各自可容纳的最长连续音频分钟数。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 牢记三条式子：展平是乘以 $Q$，延迟是加上 $Q - 1$（这里加 $7$），时间步并行是直接取 $f_r D$。算临界时长时别把 $128\mathrm{k}$ 当作十进制 $128{,}000$——在上下文窗口里 $128\mathrm{k} = 128 \times 1{,}024 = 131{,}072$。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 对三种时长 $D \in \{60, 600, 3600\}\ \mathrm{s}$ 分别代入展平公式 $N_{\mathrm{flat}} = f_r D Q$、延迟公式 $N_{\mathrm{delay}} = f_r D + Q - 1$ 与并行时间步公式 $N_{\mathrm{par}} = f_r D$：
 
 - **EnCodec（$75\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $36{,}000$、$360{,}000$ 与 $2{,}160{,}000$ token；MusicGen 式延迟步数（$75D + 7$）依次为 $4{,}507$、$45{,}007$ 与 $270{,}007$ 步。
 - **Mimi（$12.5\ \mathrm{Hz}, Q = 8$）**：展平长度依次为 $6{,}000$、$60{,}000$ 与 $360{,}000$ token；并行/深度时间步数依次为 $750$、$7{,}500$ 与 $45{,}000$ 步。
 - **128k 上下文临界时长**：展平 EnCodec 每秒消耗 $75 \times 8 = 600$ token，最长仅能容纳 $131{,}072 / (600 \times 60) \approx 3.6409$ 分钟；而时间步 Mimi 每秒仅占 $12.5$ 步，可容纳 $131{,}072 / (12.5 \times 60) \approx 174.7627$ 分钟（约 $2.91$ 小时）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 **失效边界**：若将高帧率多码本直接一维展平输入主干，128k 长窗连一段 4 分钟播客都无法完整装下，必须联合低帧率与并行或延迟排布。
 
@@ -573,50 +595,63 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：设输入为 $10$ 分钟（$D = 600\ \mathrm{s}$）音频，Transformer 主干隐藏维 $d_{\mathrm{model}} = 4{,}096$。分别计算 $100\ \mathrm{Hz}$ 梅尔谱、$50\ \mathrm{Hz}$ SSL、$12.5\ \mathrm{Hz}$ Mimi 与 $4\ \mathrm{tok/s}$ 文本的序列长度 $N$、注意力配对数 $N^2$ 与单层核心计算量 $4 N^2 d_{\mathrm{model}}$（以 $\mathrm{GFLOPs}$ 计，按 $10^9$ 换算），并按式(1-6)验证从 $100\ \mathrm{Hz}$ 降频的平方缩减倍率。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 先按 $N = 600 f_r$ 求出四个序列长度，算缩减比直接用 $(f_{r,1}/f_{r,2})^2$ 即可交叉验算。注意单层核心计算量里有两个 $2 N^2 d_{\mathrm{model}}$（一次打分、一次加权求和），合计系数是 **`4`** 而不是 `2`！
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 先计算各速率在 $600\ \mathrm{s}$ 下的长度 $N = f_r D$，再代入 $N^2$ 与 $4 N^2 d_{\mathrm{model}} / 10^9$：
 
 - **$100\ \mathrm{Hz}$ 梅尔谱**：$N = 60{,}000$，注意力配对数 $N^2 = 3.6 \times 10^9$，单层计算量 $4 \times 3.6 \times 10^9 \times 4{,}096 / 10^9 = 58{,}982.4\ \mathrm{GFLOPs}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **$50\ \mathrm{Hz}$ SSL 与 $12.5\ \mathrm{Hz}$ Mimi**：$50\ \mathrm{Hz}$ 对应 $N = 30{,}000$、$N^2 = 9.0 \times 10^8$（单层 $14{,}745.6\ \mathrm{GFLOPs}$）；$12.5\ \mathrm{Hz}$ 对应 $N = 7{,}500$、$N^2 = 5.625 \times 10^7$，单层骤降至 $4 \times 5.625 \times 10^7 \times 4{,}096 / 10^9 = 921.6\ \mathrm{GFLOPs}$。
 - **$4\ \mathrm{tok/s}$ 文本与平方缩减比**：文本仅 $N = 2{,}400$、$N^2 = 5.76 \times 10^6$（单层 $94.37\ \mathrm{GFLOPs}$）。由式(1-6)，从 $100\ \mathrm{Hz}$ 降至 $50\ \mathrm{Hz}$、$12.5\ \mathrm{Hz}$ 与 $4\ \mathrm{tok/s}$ 的注意力算力缩减比依次为 $(100/50)^2 = 4.0\times$、$(100/12.5)^2 = 64.0\times$ 与 $(100/4)^2 = 625.0\times$。
-
-**物理启示**：在标准全局自注意力下，时间帧率每砍半一次即可节省 $4\times$ Prefill 计算量，这正是现代全模态编码器将帧率统一压向 $12.5\ \mathrm{Hz}$ 的核心驱动力。
 
 </details>
 
 <a id="e01-05"></a>
 
-#### E01-05：编解码器精确比特率与原始 PCM 压缩比
+#### E01-05：2025–2026 离散音频分词模型码率与 24 kHz PCM 压缩比
 
-**题目**：利用式(1-4)十进制比特率公式与式(1-5)压缩比，手算以下系统的码率（$\mathrm{bps}$）：GLM-4-Voice（$12.5\ \mathrm{Hz}, V = 16{,}384$）、Single-Codec（$23.4375\ \mathrm{Hz}, V = 8{,}192$）、NeuCodec（$50\ \mathrm{Hz}, V = 65{,}536$）、Mimi（$12.5\ \mathrm{Hz}, 8 \times 2{,}048$）与 EnCodec（$75\ \mathrm{Hz}, 8 \times 1{,}024$）。
+**题目**：利用式 `(1-4)` 十进制比特率公式与式 `(1-5)` 压缩比，手算以下三款 2025–2026 离散音频分词模型的精确码率（$\mathrm{bps}$）及其相对 $24\ \mathrm{kHz}$ 16-bit 单声道 PCM（$384{,}000\ \mathrm{bps}$）的压缩比：（1）**MOSS-Audio-Tokenizer 16 码本档**（$f_r = 12.5\ \mathrm{Hz}$，$Q = 16$，每层 $V_q = 1{,}024$）；（2）**WavTokenizer 单码本档**（$f_r = 40\ \mathrm{Hz}$，$Q = 1$，$V_1 = 4{,}096$）；
 
-再加入 Step-Audio 双流：一路为 $16.7\ \mathrm{Hz}, V = 1{,}024$，另一路为 $25\ \mathrm{Hz}, V = 4{,}096$；最后求 Mimi 相对 $24\ \mathrm{kHz}$ 16-bit PCM 与 GLM-4-Voice 相对 $16\ \mathrm{kHz}$ 16-bit PCM 的压缩比。
+（3）**DualCodec 6 码本双流档**，其中 $f_r = 12.5\ \mathrm{Hz}$，第 1 层语义码本 $V_1 = 16{,}384$，第 $2\dots 6$ 层声学残差码本 $V_q = 1{,}024$。
+
+再对比同为低码率区间的 WavTokenizer 与 DualCodec 在 60 秒语音上的时间步开销差异。
+
+
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
-先把词表大小全部换成 $2$ 的幂次读出比特数：$1024=2^{10}, 2048=2^{11}, 4096=2^{12}, 8192=2^{13}, 16384=2^{14}, 65536=2^{16}$。常见误区是算双流或压缩比时忘记区分 $24\ \mathrm{kHz}$ PCM（$384\ \mathrm{kbps}$）与 $16\ \mathrm{kHz}$ PCM（$256\ \mathrm{kbps}$）。
+先把每层词表大小换成 $2$ 的幂次读出比特深度：$1{,}024 = 2^{10}$、$4{,}096 = 2^{12}$、$16{,}384 = 2^{14}$。DualCodec 是非均匀词表多码本结构，单帧总比特数为 $14 + 5 \times 10 = 64\ \mathrm{bit}$；不要把第一层的 $14\ \mathrm{bit}$ 误套到全部 6 层。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
-逐项将每帧比特数 $\sum_q \log_2 V_q$ 乘以帧率 $f_r$：
+逐项将每帧总比特数 $\sum_{q=1}^Q \log_2 V_q$ 乘以帧率 $f_r$，再以 $24\ \mathrm{kHz} \times 16\ \mathrm{bit} = 384{,}000\ \mathrm{bps}$ 计算压缩比：
 
-- **单流与双流低码率编码器**：GLM-4-Voice 为 $12.5 \times 14 = 175.0\ \mathrm{bps}$；Single-Codec 为 $23.4375 \times 13 = 304.6875\ \mathrm{bps}$；NeuCodec（$16\ \mathrm{kHz}$ 输入，$24\ \mathrm{kHz}$ 解码，小端序 `[4]*8`）为 $50 \times 16 = 800.0\ \mathrm{bps}$；Step-Audio 双流相加得 $16.7 \times 10 + 25 \times 12 = 167.0 + 300.0 = 467.0\ \mathrm{bps}$。
-- **8 码本多流编解码器**：Mimi 为 $12.5 \times 8 \times 11 = 1{,}100.0\ \mathrm{bps}$（$1.1\ \mathrm{kbps}$）；EnCodec 为 $75 \times 8 \times 10 = 6{,}000.0\ \mathrm{bps}$（$6.0\ \mathrm{kbps}$）。
-- **相对原始 PCM 的压缩比**：$24\ \mathrm{kHz}$ 16-bit PCM 码率为 $384{,}000\ \mathrm{bps}$，Mimi 压缩比为 $384{,}000 / 1{,}100.0 \approx 349.09\times$；$16\ \mathrm{kHz}$ 16-bit PCM 码率为 $256{,}000\ \mathrm{bps}$，NeuCodec 压缩比为 $256{,}000 / 800.0 = \mathbf{320.0\times}$，GLM-4-Voice 高达 $256{,}000 / 175.0 \approx 1{,}462.86\times$。
+- **MOSS-Audio-Tokenizer（16 码本高保真档）**：单帧 $16 \times 10 = 160\ \mathrm{bit}$，码率 $12.5 \times 160 = \mathbf{2{,}000.0\ \mathrm{bps}}$（$2.0\ \mathrm{kbps}$），相对 $24\ \mathrm{kHz}$ 16-bit PCM 压缩比为 $384{,}000 / 2{,}000.0 = \mathbf{192.0\times}$。
 
-**物理启示**：高倍压缩之所以仍可保留可懂语音，在于神经编解码器用解码侧先验吸收了声道冗余，但当比特率低至数百 $\mathrm{bps}$ 时，非语音音色与背景声学细节会被显著滤除。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **WavTokenizer（40 Hz 单码本档）**：单帧 $\log_2(4{,}096) = 12\ \mathrm{bit}$，码率 $40 \times 12 = \mathbf{480.0\ \mathrm{bps}}$，相对 $24\ \mathrm{kHz}$ PCM 压缩比高达 $384{,}000 / 480.0 = \mathbf{800.0\times}$。
+- **DualCodec（12.5 Hz 6 码本非对称档）**：单帧 $14 + 5 \times 10 = 64\ \mathrm{bit}$，码率 $12.5 \times 64 = \mathbf{800.0\ \mathrm{bps}}$，相对 $24\ \mathrm{kHz}$ PCM 压缩比为 $384{,}000 / 800.0 = \mathbf{480.0\times}$。
+- **60 秒时间步开销权衡**：WavTokenizer 码率更低（$480\ \mathrm{bps}$），但单流 $40\ \mathrm{Hz}$ 在 60 秒内需跑 $2{,}400$ 个自回归时间步；DualCodec 虽携带 $800\ \mathrm{bps}$ 信息量，若用延迟模式或深度头在 $12.5\ \mathrm{Hz}$ 主干上生成，主干时间步仅 $750$ 步（自注意力开销缩减 $(40 / 12.5)^2 = \mathbf{10.24\times}$）。
 
 </details>
 
@@ -629,20 +664,25 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 按二进制单位（$\mathrm{KiB}/\mathrm{MiB}/\mathrm{GiB}$，底数 $1{,}024$）与式(1-7)，求：（1）单 token KV 占用；（2）$10$ 分钟音频在 $4\ \mathrm{tok/s}$、$12.5\ \mathrm{Hz}$、$50\ \mathrm{Hz}$、$600\ \mathrm{tok/s}$ 及 $1$ 小时 $12.5\ \mathrm{Hz}$ 的显存；（3）纯 KV 预算 $24\ \mathrm{GiB}$ 在 $12.5\ \mathrm{Hz}$ 与 $600\ \mathrm{tok/s}$ 下的最长分钟数。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 先算出单 token 占用恰好等于 $128\ \mathrm{KiB} = \frac{1}{8}\ \mathrm{MiB}$，后面所有算术瞬间变得像口算一样轻松（每 $8$ 个 token 占 $1\ \mathrm{MiB}$）！常见误区是漏乘键值因子 $2$，或把 $\mathrm{GiB} = 1024\ \mathrm{MiB}$ 误按 $1000$ 换算。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 按式(1-7) $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$ 逐步展开：
 
 - **（1）单 token KV 占用**：$2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$。
 - **（2）不同时长与速率的显存占用**：$10$ 分钟下，$4\ \mathrm{tok/s}$（$2{,}400$ token）占 $300.0\ \mathrm{MiB}$；$12.5\ \mathrm{Hz}$（$7{,}500$ token）占 $937.5\ \mathrm{MiB}$；$50\ \mathrm{Hz}$（$30{,}000$ token）占 $3{,}750\ \mathrm{MiB} \approx 3.6621\ \mathrm{GiB}$；$600\ \mathrm{tok/s}$（$360{,}000$ token）增至 $43.9453\ \mathrm{GiB}$。$1$ 小时（$3{,}600\ \mathrm{s}$）$12.5\ \mathrm{Hz}$（$45{,}000$ token）占 $5.4932\ \mathrm{GiB}$。
 - **（3）24 GiB 纯 KV 预算的续航上限**：$24\ \mathrm{GiB}$ 可容纳 $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ token。在 $12.5\ \mathrm{Hz}$ 下可维持 $196{,}608 / (12.5 \times 60) \approx 262.14$ 分钟，而在 $600\ \mathrm{tok/s}$ 下仅能维持 $196{,}608 / (600 \times 60) \approx 5.46$ 分钟。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 **失效边界**：在单卡 24 GiB 显存上，扣除模型权重与激活后实际可用 KV 空间更小；不经降频的展平声学流会在数分钟内直接触发 OOM。
 
@@ -655,22 +695,26 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：在 $10$ 分钟（$600\ \mathrm{s}$）连续音频输入场景下，比较范式 A（级联，$4\ \mathrm{tok/s}$ 文本入模）与范式 B～F（均按 $12.5\ \mathrm{Hz}$ 音频主干步频入模）的骨干输入步数及典型冷启动首包音频延迟（TTFA）区间，指出最稳定进入 $250\ \mathrm{ms}$ 以内的两类范式并解释原因。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 不要把“主干步数最少”和“首包延迟最低”画等号！范式 A 主干步数最少（$2{,}400$ 步），但因为前面横着静音等待、转写和整句合成，TTFA 反而是最慢的；结合图 94 与 §1.3.2 对照表找出真正消除整句等待的两类架构。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 逐范式汇总主干步数与 TTFA 区间：
 
 - **范式 A（级联 ASR→LLM→TTS）**：主干仅需处理 $600 \times 4 = 2{,}400$ 个文本步，推理最轻，但受串行端点检测、转写与合成累加制约，TTFA 落在 $700\text{–}1{,}500\ \mathrm{ms}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **范式 B、C 与 F**：在 $12.5\ \mathrm{Hz}$ 下输入步数均为 $600 \times 12.5 = 7{,}500$ 步。其中范式 B 仅做音频理解与文本输出（无语音 TTFA）；范式 C（单流/交错自回归）TTFA 约 $300\text{–}800\ \mathrm{ms}$；范式 F（连续潜块/离散扩散）跨度较大，从流式分块的 $150\ \mathrm{ms}$ 到离线非自回归的 $1{,}000\ \mathrm{ms}$ 不等。
 - **亚 250 ms 的两类核心范式**：**范式 D**（Moshi 类时间-深度双流）占 $7{,}500$ 步、TTFA 仅 $160\text{–}250\ \mathrm{ms}$，通过固定时钟并行推进用户与助手双轨消除 VAD 停顿；**范式 E**（Qwen3-Omni 类解耦 Thinker–Talker）同样占 $7{,}500$ 步、TTFA 为 $210\text{–}250\ \mathrm{ms}$，借助流式小块编码与轻量 Talker 并发吐出声学帧。
-
-**物理启示**：极低首包延迟的核心在于消除整句等待并实现流式并发解码，而非单纯压短历史上下文步数。
 
 </details>
 
@@ -681,20 +725,25 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：某流式听觉前端采用分析窗长 $T_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $T_{\mathrm{hop}} = 10\ \mathrm{ms}$，实测每推进一帧的端到端计算耗时为 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。依据式(1-9)与式(1-10)，计算：（1）按帧移口径的真实实时率 $\mathrm{RTF}_{\mathrm{true}}$ 与吞吐倍数 $\mathrm{RTFx}$；（2）若误以分析窗长做分母得到的虚假 $\mathrm{RTF}_{\mathrm{fake}}$ 及低估倍数；（3）持续推流 $D = 60\ \mathrm{s}$ 后系统真实累积的队列积压时长。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 想象一条每 $10\ \mathrm{ms}$ 掉下一个新包裹的传送带，工人处理一个包裹却要 $12\ \mathrm{ms}$——不管工人的双手一次能捧多宽（窗长 $25\ \mathrm{ms}$），每 $10\ \mathrm{ms}$ 净欠账 $2\ \mathrm{ms}$！因此真实 RTF 分母永远是帧移 $T_{\mathrm{hop}}$。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 严格区分帧移到达节拍与分析窗重叠长度：
 
 - **（1）真实帧移实时率**：音频流每 $10\ \mathrm{ms}$ 到达一帧新数据，故真实 $\mathrm{RTF}_{\mathrm{true}} = T_{\mathrm{proc}} / T_{\mathrm{hop}} = 12 / 10 = 1.20 > 1.0$，对应 $\mathrm{RTFx} = 1 / 1.20 \approx 0.8333\times$，系统**无法实时运行**。
 - **（2）窗长陷阱与低估倍数**：若错将重叠窗长 $T_{\mathrm{win}} = 25\ \mathrm{ms}$ 当作分母，会得出看似充裕的虚假值 $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = 0.48 < 1.0$，将真实负载低估了 $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = 2.5\times$。
 - **（3）60 秒推流队列积压**：由式(1-10)，每秒净欠账 $\mathrm{RTF}_{\mathrm{true}} - 1 = 0.20\ \mathrm{s}$，推流 $60\ \mathrm{s}$ 后积压时长达 $\Delta_{\mathrm{q}}(60) = 60 \times 0.20 = 12.0\ \mathrm{s}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 **失效边界**：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会在上线后引发不可逆的延迟雪崩。
 
@@ -709,22 +758,26 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 按式(1-11)的分解 $L_{\mathrm{alg}} = (1 + N_{\mathrm{look}}) T_{\mathrm{hop}}$ 与 $L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}$，对比严格因果（$N_{\mathrm{look}} = 0$）与 3 帧前瞻（$N_{\mathrm{look}} = 3$）的算法延迟、总 TTFA 及纯前瞻额外开销。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 别漏掉公式里括号里的 **`1`**！即便严格因果（$N_{\mathrm{look}} = 0$），你也必须先等当前这第 $1$ 帧完整录完（耗时 $1 \times T_{\mathrm{hop}} = 80\ \mathrm{ms}$）才能启动计算，再加上未来 $3$ 帧前瞻就一共要等 $4$ 帧。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 分别代入 $N_{\mathrm{look}} = 0$ 与 $N_{\mathrm{look}} = 3$ 核算：
 
 - **严格因果模式（$N_{\mathrm{look}} = 0$）**：仅需凑齐当前 $1$ 帧缓冲，算法延迟 $L_{\mathrm{alg}} = 1 \times 80 = 80.0\ \mathrm{ms}$，总首包延迟 $L_{\mathrm{TTFA}} = 80.0 + 35.0 + 60.0 = 175.0\ \mathrm{ms}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **3 帧右前瞻模式（$N_{\mathrm{look}} = 3$）**：必须多等未来 $3$ 帧到达后才能吐出当前帧，算法延迟增至 $(1 + 3) \times 80 = 320.0\ \mathrm{ms}$，总首包延迟升至 $320.0 + 35.0 + 60.0 = 415.0\ \mathrm{ms}$。
 - **纯前瞻额外代价**：仅增加 $3$ 帧前瞻就凭空多耗 $3 \times 80 = 240.0\ \mathrm{ms}$，已超过严格因果下的全部端到端延迟。
-
-**物理启示**：在低帧率系统上，“可流式分块”与“严格因果”截然不同；哪怕只引入几帧未来前瞻，也会因单帧周期拉长而直接击穿 $250\ \mathrm{ms}$ 拟人对话阈值。
 
 </details>
 
@@ -735,21 +788,25 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：给定一组典型语音对话端到端分段预算：级联流水线的 VAD/EOT、ASR、LLM 首字、TTS 首包与网络耗时依次为 $300$、$200$、$350$、$220$、$80\ \mathrm{ms}$；原生全双工模型的编解码缓冲、双流推理、声码器与网络耗时依次为 $80$、$100$、$60$、$80\ \mathrm{ms}$。参照人类自然话轮间隙 $200\ \mathrm{ms}$ 与式(1-12)，求两者总 V2V 延迟、加速比、超出人类间隙的余量；再计算级联 VAD/EOT 保守拉长至 $650\ \mathrm{ms}$ 时的总延迟与端点占比。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 串行链路直接做加法，注意“超出人类间隙的余量”是减去 $200\ \mathrm{ms}$；把 VAD/EOT 从 $300$ 拉到 $650\ \mathrm{ms}$ 时，其余四段不变，因此总延迟正好增加 $+350\ \mathrm{ms}$。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 按式(1-12)逐段求和并做敏感度分析：
 
 - **基准对照与加速比**：级联总延迟为 $300 + 200 + 350 + 220 + 80 = 1{,}150.0\ \mathrm{ms}$，超出人类自然停顿 $950.0\ \mathrm{ms}$；原生全双工总延迟仅 $80 + 100 + 60 + 80 = 320.0\ \mathrm{ms}$，仅超出人类停顿 $120.0\ \mathrm{ms}$。两者端到端提速倍率为 $1{,}150.0 / 320.0 \approx 3.5938\times$。
-- **保守端点等待的放大效应**：若为减少误切话轮而将级联 VAD/EOT 挂起时长增至 $650\ \mathrm{ms}$，级联总延迟立即涨至 $650 + 200 + 350 + 220 + 80 = 1{,}500.0\ \mathrm{ms}$，单单端点等待就占总延迟的 $650 / 1{,}500 \approx 43.33\%$。
 
-**物理启示**：级联系统的最大延迟瓶颈往往不在神经网络推理本身，而在“不敢过早判定用户说完”的静音挂起时间；全双工模型通过持续同步监听从机制上移除了硬性静默门槛。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **保守端点等待的放大效应**：若为减少误切话轮而将级联 VAD/EOT 挂起时长增至 $650\ \mathrm{ms}$，级联总延迟立即涨至 $650 + 200 + 350 + 220 + 80 = 1{,}500.0\ \mathrm{ms}$，单单端点等待就占总延迟的 $650 / 1{,}500 \approx 43.33\%$。
 
 </details>
 
@@ -762,22 +819,26 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 依据式(1-13)验证：（1）$p_{\mathrm{irony}} = 0.25$ 且无噪、$0\%$ WER 时的 $I(Y; X)$、$I(Y; \hat{W})$ 与信息损失率；（2）$p_{\mathrm{irony}} = 0.50$ 时的 $I(Y; \hat{W})$；（3）$\epsilon_a = 0.10, \epsilon_w = 0.05$（$p_{\mathrm{irony}} = 0.25$）时是否仍满足 $I(Y; \hat{W}) \le I(Y; X)$。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 第（3）小问最容易算错的地方在于把声学信道条件熵误写成 $H_2(\epsilon_a) = H_2(0.10)$！因为反讽先验 $p_{\mathrm{irony}} = 0.25 \ne 0.5$ 是非对称的，必须先算边缘分布 $P(A=1)=0.30,\ P(A=0)=0.70$，再用贝叶斯公式分别求两个后验条件熵并加权平均。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 利用二元熵 $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ 与马尔可夫链 $Y \to X \to \hat{W}$ 逐项精确求值：
 
 - **（1）无噪 0% WER（$p_{\mathrm{irony}} = 0.25$）**：完整语音精确观测 $(W, S)$，可完全还原 $Y$，故 $I(Y; X) = 1.0\ \mathrm{bit}$。纯文本仅见 $\hat{W} = W$，翻转概率为 $0.25$，得 $I(Y; \hat{W}) = 1 - H_2(0.25) \approx 0.188722\ \mathrm{bit}$。单由丢弃韵律造成的不可逆损失达 $0.811278\ \mathrm{bit}$，占比 $81.13\%$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **（2）最大反讽不确定性（$p_{\mathrm{irony}} = 0.50$）**：此时 $\hat{W}$ 与 $Y$ 统计独立，$H(Y \mid \hat{W}) = H_2(0.5) = 1.0\ \mathrm{bit}$，故 $I(Y; \hat{W}) = 0.0\ \mathrm{bit}$，完美转写仍完全无法判断意图。
 - **（3）有噪信道检验（$\epsilon_a = 0.10, \epsilon_w = 0.05$）**：文本端总翻转率为 $0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$，故 $I(Y; \hat{W}) = 1 - H_2(0.275) \approx 0.151452\ \mathrm{bit}$。语音端由于 $S$ 先验非均匀，$P(A=0) = 0.70$、$P(A=1) = 0.30$，后验条件熵 $H(S \mid A) \approx 0.398983\ \mathrm{bit}$，故 $I(Y; X) \approx 0.601017\ \mathrm{bit}$。三组实验全部严格满足 $I(Y; \hat{W}) \le I(Y; X)$。
-
-**物理启示**：即便 ASR 词错率降至 $0\%$，把声波先压为纯文本再交由 LLM 推理也构成不可逆的信息瓶颈，任何下游文本大模型都无法凭空恢复已丢失的副语言韵律。
 
 </details>
 
@@ -788,21 +849,25 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 **题目**：根据 VERA（`arXiv:2509.26542`）在竞赛级数学任务上的评测记录，同一底座在纯文本条件下准确率为 $74.8\%$，切换为端到端原生语音后跌至 $6.1\%$，主流低延迟语音模型整体也停滞在约 $10.0\%$ 的平台期。依据式(1-14)计算绝对跌幅、智力保留率与相对语音税；随后为以下三类真实业务给出架构范式推荐与核心理由：（a）银行合规金融问答；（b）超低延迟情感闲聊陪伴；（c）端侧实时看图听音多模态助手。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 分清三个指标的分母：绝对跌幅直接相减（单位“百分点 pp”，不要写成 `%` 引发歧义）；智力保留率是 $A_{\mathrm{voice}} / A_{\mathrm{text}}$；相对语音税等于 $1 - R_{\mathrm{ret}}$（即 1 减去保留率）。做选型时，先盯死每个场景“绝对不能失守的唯一底线”（合规零语音税 vs. 200 ms 拟人节拍 vs. 端侧音画双工内存）。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 先代入式(1-14)量化能力落差，再按业务约束匹配 §1.5 选型矩阵：
 
 - **语音税精确量化**：文本 $74.8\%$ 对原生语音 $6.1\%$，绝对跌幅为 $74.8 - 6.1 = 68.7$ 个百分点，智力保留率为 $6.1 / 74.8 \approx 8.16\%$，相对语音税高达 $(74.8 - 6.1) / 74.8 \approx 91.84\%$。即便以 $10.0\%$ 的低延迟平台期计，绝对跌幅仍达 $64.8$ 个百分点。
-- **三类场景范式推荐**：（a）**银行合规金融问答**零容忍事实幻觉且要求保留完整文本推理，首选**范式 A（级联）或冻结主干的解耦范式 E（Thinker–Talker）**；（b）**超低延迟情感闲聊陪伴**核心指标是自然插话与 $200\ \mathrm{ms}$ 级响应节拍，首选**范式 D（Moshi 类时间-深度全双工）**；（c）**端侧实时看图听音助手**需在有限显存内同步处理音视频并兼顾智力，首选**范式 E（MiniCPM-o 4.5 类端侧时分复用 Thinker–Talker）**。
 
-**物理启示**：在当前阶段，端到端语音拟人度与复杂符号推理深度之间仍存在显著权衡，工程选型应首先明确哪一项是不可妥协的业务底线。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **三类场景范式推荐**：（a）**银行合规金融问答**零容忍事实幻觉且要求保留完整文本推理，首选**范式 A（级联）或冻结主干的解耦范式 E（Thinker–Talker）**；（b）**超低延迟情感闲聊陪伴**核心指标是自然插话与 $200\ \mathrm{ms}$ 级响应节拍，首选**范式 D（Moshi 类时间-深度全双工）**；（c）**端侧实时看图听音助手**需在有限显存内同步处理音视频并兼顾智力，首选**范式 E（MiniCPM-o 4.5 类端侧时分复用 Thinker–Talker）**。
 
 </details>
 

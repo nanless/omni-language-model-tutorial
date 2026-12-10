@@ -12,6 +12,15 @@ Starting from basic one-dimensional audio sampling, this tutorial guides you ste
 
 > **Information Cutoff: 2026-12-08**. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not included.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Six-Stage Pipeline & Monograph Map ([§1](#sec-1)) | — (Formula-free guide) | Fig. 0 | `Lab 1`, `Lab 4` |
+| 25 Chapters & 8 Research Handbooks ([§2](#sec-2)) | — | — | `HB-01`–`HB-08` |
+| Four Reader Tracks & Four Math Gates ([§3](#sec-3)) | — | Fig. 143 | `first_omni_lab.py` |
+| 158-Figure & 112-Audio First-Week Checklist ([§5–§9](#sec-5)) | — | Fig. 0, Fig. 143 | `chapter00_exercises.py` |
+
 ---
 
 ## 1. What Kind of Tutorial Is This?

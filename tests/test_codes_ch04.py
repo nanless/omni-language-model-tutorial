@@ -287,9 +287,17 @@ class TestChapter04Experiments(unittest.TestCase):
             self.assertIn(f"E04-{idx:02d}", res)
         self.assertLess(elapsed, 0.6, f"Ch04 experiments took {elapsed:.3f}s (> 0.6s budget)")
 
-        # Key analytical sanity assertions on experiment outputs
-        self.assertEqual(res["E04-01"]["flatten_steps"], 800)
-        self.assertEqual(res["E04-01"]["delay_steps"], 107)
+        # Key analytical sanity assertions on experiment outputs (T_a=300, Q=16 @ 25 Hz)
+        self.assertEqual(res["E04-01"]["flatten_steps"], 300 * 16)
+        self.assertEqual(res["E04-01"]["delay_steps"], 300 + (16 - 1))
+        self.assertEqual(res["E04-01"]["stride2_delay_steps"], 300 + 2 * (16 - 1))
+        self.assertAlmostEqual(res["E04-01"]["stride2_first_frame_ms"], (2 * 15 + 1) * 40.0, places=6)
+        # Partition penalty identity: nll_uni - nll_sep == -ln(1 - audio_leak)
+        self.assertAlmostEqual(
+            res["E04-08"]["nll_uni_base_nats"] - res["E04-08"]["nll_sep_nats"],
+            -math.log(1.0 - res["E04-08"]["audio_leak_base"]),
+            places=5,
+        )
         self.assertEqual(res["E04-05"]["patch_llm_rate_hz"], 6.25)
         self.assertEqual(res["E04-06"]["bitrate_bps"], 175.0)
         self.assertLess(res["E04-10"]["text_1d_degen_max_err"], 1e-13)

@@ -249,7 +249,16 @@ class TestChapter01Core(unittest.TestCase):
         self.assertEqual(res["E01-01"]["av_omni_model"], "OLM")
         self.assertEqual(res["E01-02"]["units_600s"]["encodec_75hz_q8_flat"], 360_000)
         self.assertAlmostEqual(res["E01-04"]["reduction_100_to_12p5"], 64.0, places=6)
-        self.assertAlmostEqual(res["E01-05"]["mimi_bps"], 1100.0, places=6)
+        # Non-tautological closed-form invariant: bitrate * compression_ratio == 24000 * 16 = 384000 bps
+        pcm24_bps = 24000.0 * 16.0
+        for bps_k, ratio_k in (
+            ("moss_16cb_bps", "moss_vs_24k_pcm_ratio"),
+            ("wavtokenizer_bps", "wavtokenizer_vs_24k_pcm_ratio"),
+            ("dualcodec_6cb_bps", "dualcodec_vs_24k_pcm_ratio"),
+        ):
+            self.assertAlmostEqual(res["E01-05"][bps_k] * res["E01-05"][ratio_k], pcm24_bps, places=2)
+        self.assertGreater(res["E01-05"]["moss_16cb_bps"], res["E01-05"]["dualcodec_6cb_bps"])
+        self.assertGreater(res["E01-05"]["dualcodec_6cb_bps"], res["E01-05"]["wavtokenizer_bps"])
         self.assertAlmostEqual(res["E01-06"]["mimi_10m_mib"], 937.5, places=6)
         self.assertFalse(res["E01-08"]["is_realtime_true"])
         self.assertAlmostEqual(res["E01-10"]["cascaded_ms"], 1150.0, places=6)

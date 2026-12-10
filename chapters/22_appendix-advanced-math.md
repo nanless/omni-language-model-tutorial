@@ -8,6 +8,15 @@
 
 > **关卡 3 按需调阅索引**：§22.1 服务[第 10 章](10_sft-preference-and-audio-rl.md)音频强化学习与偏好对齐；§22.2 服务第 16 章吸收态离散扩散与 VRPO；§22.3 服务[第 7 章](07_audio-understanding-reasoning.md)、[第 8 章](08_music-sfx-av-generation.md)与[第 14 章](14_evaluation-benchmarks-selection.md)的 InfoNCE 互信息与 PSD 安全 FAD；§22.4 服务第 15 章一阶全景声与 $\mathrm{SO}(3)$ 旋转桥接；§22.5 服务[第 11 章](11_full-duplex-dialogue.md)与[第 12 章](12_voice-agent-engineering.md)的排队尾延迟与连续时间马尔可夫轮次模型；§22.6 服务[第 13 章](13_streaming-serving-edge.md)的二阶海森量化灵敏度与最优位宽分配。全部公式严格遵守[附录 A](20_appendix-symbols-math.md)全局符号规范 `N1`～`N8`。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| PPO 不对称截断、DPO 闭式配分相消与直通 Gumbel-Softmax（[§22.1](#sec-22-1)） | 式 (22-1) ～ 式 (22-14) | 图 85 | [`E22-01`](#e22-01) |
+| 吸收态掩码连续时间离散扩散 ELBO 奇点相消与 VRPO 方差界（[§22.2](#sec-22-2)） | 式 (22-15) ～ 式 (22-23) | — | [`E22-02`](#e22-02) |
+| InfoNCE 互信息对数天花板、PSD 安全 FAD 与 FOA 旋转等变（[§22.3–§22.4](#sec-22-3)） | 式 (22-24) ～ 式 (22-44) | — | [`E22-03`](#e22-03)、[`E22-04`](#e22-04) |
+| Kingman/P-K 排队尾延迟、CTMC 轮次生成元与海森迹 KKT 位宽律（[§22.5–§22.7](#sec-22-5)） | 式 (22-45) ～ 式 (22-60) | 图 86、图 87、图 142 | [`E22-05`](#e22-05)、[`E22-06`](#e22-06) |
+
 ---
 
 <a name="sec-22-1"></a>
@@ -26,7 +35,7 @@
 
 先通过三组可纸笔复算的微型算例建立数值锚点（后两组严格对应 `verify_gate3.py` §22.1）：
 
-1. **二动作极简真手算最优基线（30 秒验算）**：设策略概率 $\boldsymbol{\pi} = [0.8, 0.2]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。由 Softmax 得分向量 $\mathbf{s}(a) = \mathbf{e}_a - \boldsymbol{\pi}$，常见动作 1 的得分 $\mathbf{s}(1) = [0.2, -0.2]^\top$（$\|\mathbf{s}(1)\|_2^2 = 0.08$），而稀有动作 2 的得分 $\mathbf{s}(2) = [-0.8, 0.8]^\top$（$\|\mathbf{s}(2)\|_2^2 = 1.28$，平方杠杆大 `16×`），真实梯度 $\nabla J = [0.16, -0.16]^\top$。无基线（$b=0$）时迹方差为 **`0.4608`**；减均值基线 $b_{\mathrm{mean}} = 1.8$ 后降至 **`0.1152`**（缩小 `4×`）；取式 `(21-3)` 的得分范数加权基线 $b^* = \frac{0.8\cdot 2\cdot 0.08 + 0.2\cdot 1\cdot 1.28}{0.8\cdot 0.08 + 0.2\cdot 1.28} = \mathbf{1.2}$ 后，两条采样估计 $(2-1.2)[0.2,-0.2]^\top$ 与 $(1-1.2)[-0.8,0.8]^\top$ 均恰好等于真实梯度 $[0.16,-0.16]^\top$，方差直接清零至 **`0.0`**！
+1. **二动作极简真手算最优基线（30 秒验算）**：设策略概率 $\boldsymbol{\pi} = [0.8, 0.2]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。由 Softmax 得分向量 $\mathbf{s}(a) = \mathbf{e}_a - \boldsymbol{\pi}$，常见动作 1 的得分 $\mathbf{s}(1) = [0.2, -0.2]^\top$（$\|\mathbf{s}(1)\|_2^2 = 0.08$），而稀有动作 2 的得分 $\mathbf{s}(2) = [-0.8, 0.8]^\top$（$\|\mathbf{s}(2)\|_2^2 = 1.28$，平方杠杆大 `16×`），真实梯度 $\nabla J = [0.16, -0.16]^\top$。无基线（$b=0$）时迹方差为 **`0.4608`**；减均值基线 $b_{\mathrm{mean}} = 1.8$ 后降至 **`0.1152`**（缩小 `4×`）；取式 `(22-3)` 的得分范数加权基线 $b^* = \frac{0.8\cdot 2\cdot 0.08 + 0.2\cdot 1\cdot 1.28}{0.8\cdot 0.08 + 0.2\cdot 1.28} = \mathbf{1.2}$ 后，两条采样估计 $(2-1.2)[0.2,-0.2]^\top$ 与 $(1-1.2)[-0.8,0.8]^\top$ 均恰好等于真实梯度 $[0.16,-0.16]^\top$，方差直接清零至 **`0.0`**！
 2. **四动作最优基线减方差脚本锚点**：设四离散动作对数几率为 $\mathbf{z} = [0.6, -0.2, 0.1, -0.5]^\top$（对应概率 $[0.4186, 0.1881, 0.2539, 0.1394]^\top$），奖励 $\mathbf{r} = [1.2, 0.2, 0.8, -0.3]^\top$。无基线（$b=0$）时迹方差为 **`0.350569`**；减均值基线 $b_{\mathrm{mean}} = 0.7013$ 后腰斩至 **`0.162314`**；改用最优常数基线 $b^* = 0.5409$ 后进一步压低至 **`0.144164`**，且任意常数基线的期望偏置均为机器零 **`8.33e-17`**。
 3. **DPO 配分函数精确相消手算**：取逆温 $\beta_{\mathrm{DPO}} = 0.25$、参考策略 $\pi_{\mathrm{ref}} = \operatorname{softmax}([0.2, 0.5, -0.3, 0.1])$，显式构造吉布斯最优策略 $\pi^*(y) = \pi_{\mathrm{ref}}(y)\exp(r(y)/\beta_{\mathrm{DPO}})/Z$。对胜负对 $(y_w=0, y_l=3)$ 计算隐式奖励差 $\beta_{\mathrm{DPO}}\ln\frac{\pi^*(0)}{\pi_{\mathrm{ref}}(0)} - \beta_{\mathrm{DPO}}\ln\frac{\pi^*(3)}{\pi_{\mathrm{ref}}(3)}$，结果精确等于真实奖励差 $1.2 - (-0.3) = 1.5$，绝对误差仅 **`2.22e-16`**。
 
@@ -48,7 +57,7 @@ $$\begin{aligned}
 
 $$\mathbb{E}_{y\sim\pi_\theta}\!\left[b(x)\,\nabla_\theta \ln\pi_\theta(y\mid x)\right] = b(x)\sum_{y} \nabla_\theta \pi_\theta(y\mid x) = b(x)\,\nabla_\theta \!\left(\sum_{y}\pi_\theta(y\mid x)\right) = b(x)\,\nabla_\theta(1) = \mathbf{0} \tag{22-2}$$
 
-记单轨迹得分向量 $\mathbf{s}_\theta(y) = \nabla_\theta \ln\pi_\theta(y\mid x)$，由式 `(21-2)` 可知估计量 $\hat{\mathbf{g}}_b = (r(x,y) - b(x))\,\mathbf{s}_\theta(y)$ 对一切 $b(x)$ 严格无偏。因均值 $\nabla_\theta J$ 与 $b$ 无关，展开迹方差有：
+记单轨迹得分向量 $\mathbf{s}_\theta(y) = \nabla_\theta \ln\pi_\theta(y\mid x)$，由式 `(22-2)` 可知估计量 $\hat{\mathbf{g}}_b = (r(x,y) - b(x))\,\mathbf{s}_\theta(y)$ 对一切 $b(x)$ 严格无偏。因均值 $\nabla_\theta J$ 与 $b$ 无关，展开迹方差有：
 
 $$\operatorname{Tr}(\operatorname{Cov}(\hat{\mathbf{g}}_b)) = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b - \nabla_\theta J\|_2^2\right] = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b\|_2^2\right] - \|\nabla_\theta J\|_2^2,$$
 
@@ -87,7 +96,7 @@ $$\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) = \begin{cases}
 \rho_t(\theta)\,\hat{A}_t\,\nabla_\theta \ln\pi_\theta(y_t\mid x, y_{<t}), & \text{otherwise}.
 \end{cases} \tag{22-5}$$
 
-物理含义一目了然：当某动作表现好（$\hat{A}_t > 0$）且概率已提至旧策略的 $1 + \varepsilon_{\mathrm{clip}}$ 倍以上时，停止继续拉高；若策略反而背道而驰将其压低至 $1 - \varepsilon_{\mathrm{clip}}$ 以下，则不截断梯度，允许强力纠偏。退化检查：在首个同策略步（$\pi_\theta = \pi_{\mathrm{old}}$）恒有 $\rho_t = 1$，式 `(21-5)` 精确退化为带基线的标准策略梯度。
+物理含义一目了然：当某动作表现好（$\hat{A}_t > 0$）且概率已提至旧策略的 $1 + \varepsilon_{\mathrm{clip}}$ 倍以上时，停止继续拉高；若策略反而背道而驰将其压低至 $1 - \varepsilon_{\mathrm{clip}}$ 以下，则不截断梯度，允许强力纠偏。退化检查：在首个同策略步（$\pi_\theta = \pi_{\mathrm{old}}$）恒有 $\rho_t = 1$，式 `(22-5)` 精确退化为带基线的标准策略梯度。
 
 <a name="sec-22-1-4"></a>
 
@@ -109,7 +118,7 @@ $$\begin{aligned}
 
 $$r(x,y) = \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x) \tag{22-8}$$
 
-把式 `(21-8)` 代入 Bradley–Terry 胜负概率 $P(y_w \succ y_l \mid x) = \sigma(r(x,y_w) - r(x,y_l))$，只依赖提示 $x$ 的难算配分项 $\beta_{\mathrm{DPO}}\ln Z(x)$ 在相减中精确消去。
+把式 `(22-8)` 代入 Bradley–Terry 胜负概率 $P(y_w \succ y_l \mid x) = \sigma(r(x,y_w) - r(x,y_l))$，只依赖提示 $x$ 的难算配分项 $\beta_{\mathrm{DPO}}\ln Z(x)$ 在相减中精确消去。
 
 记偏好边际 $m_\theta = \beta_{\mathrm{DPO}}\!\left(\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)} - \ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\right)$。
 
@@ -124,7 +133,7 @@ $$\begin{aligned}
 \nabla_\theta \mathcal{L}_{\mathrm{SimPO}}(\theta) &= -\beta_{\mathrm{SimPO}}\,\sigma(-m_{\mathrm{SimPO}})\!\left[\frac{1}{|y_w|}\nabla_\theta\ln\pi_\theta(y_w\mid x) - \frac{1}{|y_l|}\nabla_\theta\ln\pi_\theta(y_l\mid x)\right].
 \end{aligned} \tag{22-10}$$
 
-在 `verify_gate3.py` 的梯度验证中，式 `(21-9)` 与式 `(21-10)` 解析梯度相对中心有限差分的最大逐元素误差分别仅为 **`7.92e-12`** 与 **`2.20e-11`**。
+在 `verify_gate3.py` 的梯度验证中，式 `(22-9)` 与式 `(22-10)` 解析梯度相对中心有限差分的最大逐元素误差分别仅为 **`7.92e-12`** 与 **`2.20e-11`**。
 
 <a name="sec-22-1-5"></a>
 
@@ -190,7 +199,7 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 
 $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\delta_{vk} - \tilde{y}_k\bigr), \qquad \frac{\partial \mathcal{L}}{\partial z_k} = \sum_{v=1}^{V}\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_k\!\left(\frac{\partial \mathcal{L}}{\partial \tilde{y}_k} - \sum_{v=1}^{V}\tilde{y}_v\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\right) \tag{22-14}$$
 
-当温度 $T_g \to 0^+$ 时，$\tilde{\mathbf{y}}$ 趋近离散独热向量、松弛偏差归零，但外层系数 $1/T_g$ 令梯度方差按 $O(1/T_g^2)$ 剧烈膨胀。`verify_gate3.py` 测得式 `(21-14)` 对中心有限差分的最大误差仅 **`4.84e-11`**，而 2000 次蒙特卡洛梯度总方差从 $T_g=0.2$ 的 **`0.101715`** 陡降至 $T_g=1.0$ 的 **`0.007995`** 与 $T_g=2.0$ 的 **`0.001335`**。
+当温度 $T_g \to 0^+$ 时，$\tilde{\mathbf{y}}$ 趋近离散独热向量、松弛偏差归零，但外层系数 $1/T_g$ 令梯度方差按 $O(1/T_g^2)$ 剧烈膨胀。`verify_gate3.py` 测得式 `(22-14)` 对中心有限差分的最大误差仅 **`4.84e-11`**，而 2000 次蒙特卡洛梯度总方差从 $T_g=0.2$ 的 **`0.101715`** 陡降至 $T_g=1.0$ 的 **`0.007995`** 与 $T_g=2.0$ 的 **`0.001335`**。
 
 ![图85 GRPO token 级与 GSPO 序列级重要性比率方差压缩及 DiffRO 温度权衡对比](../figures/fig85_appc_grpo_gspo_ratio_variance.png)
 
@@ -226,11 +235,24 @@ $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\d
 
 **问题**：在 PPO 截断半径 $\varepsilon_{\mathrm{clip}} = 0.2$ 下，某音频 token 优势为 $\hat{A}_t = +1.5$，当前策略比率意外跌至 $\rho_t = 0.65$。此时梯度会被 PPO 截断锁零吗？
 
+<details>
+<summary>💡 提示</summary>
+
+不要凭直觉把“超出 $[1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}}]$ 区间”一概等同于锁零梯度——PPO 的 $\min(\cdot, \cdot)$ 截断具有方向不对称性，请核对 §22.1.3 的 `2×3` 符号真值表。
+
+</details>
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>🔑 关键一步</summary>
 
-**参考解答**：**不会锁零**。对照 §22.1.3 的 `2×3` 真值表，$\hat{A}_t > 0$ 且 $\rho_t < 1 - \varepsilon_{\mathrm{clip}}$ 时，$\rho_t \hat{A}_t = 0.975 < 0.8 \times 1.5 = 1.20$，未截断项更小，因此 PPO 保留完整梯度把被错压的好动作强力拉回。
+分别计算 $\min$ 两侧分支数值：当 $\hat{A}_t = +1.5 > 0$ 且 $\rho_t = 0.65 < 0.8$ 时，未截断项为 $\rho_t \hat{A}_t = 0.65 \times 1.5 = 0.975$，截断项为 $(1 - \varepsilon_{\mathrm{clip}})\hat{A}_t = 0.8 \times 1.5 = 1.20$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+**不会锁零**。由于 $0.975 < 1.20$，未截断分支 $\rho_t \hat{A}_t$ 取到最小值，梯度完整保留（系数 $+1.5$），将概率意外偏低的高优势动作强力拉回。
 
 </details>
 
@@ -273,7 +295,7 @@ $$\begin{aligned}
 = \bar{\alpha}_\tau\,\mathbf{I} + (1 - \bar{\alpha}_\tau)\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top,
 \end{aligned} \tag{22-17}$$
 
-其中 $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ 即洁净 token 在时刻 $\tau$ 仍未被掩盖的精确存活概率。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(21-17)` 与缩放平方泰勒矩阵指数的偏差仅 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
+其中 $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ 即洁净 token 在时刻 $\tau$ 仍未被掩盖的精确存活概率。`verify_gate3.py` 在 $V=4,\ \Lambda=0.75$ 上核验了反幂等误差 **`0.0`**、式 `(22-17)` 与缩放平方泰勒矩阵指数的偏差仅 **`2.22e-16`**，以及行和守恒误差 **`0.0`**。
 
 <a name="sec-22-2-2"></a>
 
@@ -311,7 +333,7 @@ $$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^
 
 **奇点抵消与数值收敛自检**：选用线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 时，外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 看似在 $\tau \to 0^+$ 发散；但任意位置被掩盖的边缘概率恰为 $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$，两者在期望意义下精确相消。
 
-设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(21-20)` 解析积分精确等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
+设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(22-20)` 解析积分精确等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
 
 <a name="sec-22-2-3"></a>
 
@@ -349,7 +371,7 @@ $$\begin{aligned}
 
 只要 $h(\tau)$ 近似单调，必有 $\operatorname{Cov}(h(u), h(1-u)) < 0$。当 $h(\tau)$ 呈线性时对偶方差坍缩至机器零（`verify_gate3.py` 实测 `3.36e-32`）；即使引入非线性二次曲率（真值 `0.416667`），VRPO 保持无偏均值 **`0.416665`**，方差却由独立采样的 **`0.086902`** 锐减至 **`6.97e-06`**，压缩高达 **`12,475.0×`**。
 
-> **本节失效边界**：式 `(21-20)` 的连续时间下界假设反向一步解码对多个并发掩码位置做条件独立因子化近似；若并行步长过大导致同帧高度相关的相邻声学 token 被一次性同时解锁，联合熵缺口会引发局部音色抖动，须采用多步置信度调度或块扩散自回归混合解码。
+> **本节失效边界**：式 `(22-20)` 的连续时间下界假设反向一步解码对多个并发掩码位置做条件独立因子化近似；若并行步长过大导致同帧高度相关的相邻声学 token 被一次性同时解锁，联合熵缺口会引发局部音色抖动，须采用多步置信度调度或块扩散自回归混合解码。
 
 <a name="sec-22-2-4"></a>
 
@@ -365,19 +387,32 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 
 右端 $\mathcal{I}(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ 即集合 $\mathcal{U}$ 内部的条件总相关（多变量互信息）。对两个极端退化极限做检验：若每步只解锁单个 token（$|\mathcal{U}| = 1$），总相关严格为零，退化为无误差的任意序自回归采样；若一次性解锁整句语音（$|\mathcal{U}| = L$），连续音频帧间的强短时相关令 $\mathcal{I}$ 暴涨，生成语音会出现音素拼接断裂。
 
-**块扩散流式化（Block Diffusion）**正是对式 `(21-23)` 的结构化折中：将长度为 $L$ 的音频切分为 $M$ 个长度为 $B_{\mathrm{blk}}$ 的因果块，块间严格自回归传递 KV 缓存（支持流式低首包），块内仅对小尺寸局部集合 $|\mathcal{U}| \le B_{\mathrm{blk}}$ 执行数步迭代去掩码，把每步总相关误差封锁在有界局部窗内。
+**块扩散流式化（Block Diffusion）**正是对式 `(22-23)` 的结构化折中：将长度为 $L$ 的音频切分为 $M$ 个长度为 $B_{\mathrm{blk}}$ 的因果块，块间严格自回归传递 KV 缓存（支持流式低首包），块内仅对小尺寸局部集合 $|\mathcal{U}| \le B_{\mathrm{blk}}$ 执行数步迭代去掩码，把每步总相关误差封锁在有界局部窗内。
 
 <a id="e22-02"></a>
 
 #### E22-02：定理证明与退化边界核验（§22.2 · 机器核验 `--exercise E22-02`）
 
-**问题**：为什么线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，式 `(21-20)` 的外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 在 $\tau \to 0^+$ 发散，整个 ELBO 积分却仍然有限？
-
+**问题**：为什么线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，式 `(22-20)` 的外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 在 $\tau \to 0^+$ 发散，整个 ELBO 积分却仍然有限？
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>💡 提示</summary>
 
-**参考解答**：在时刻 $\tau$，任意 token 恰好处于掩码态的边缘概率为 $1 - \bar{\alpha}_\tau = \tau$，故期望内的指示函数均值与外层 $1/\tau$ 满足 $\frac{1}{\tau}\cdot\tau \equiv 1$，奇点在期望意义下精确相消。
+观察式 `(22-20)` 被积函数内部是否含有一个在 $\tau \to 0^+$ 时以相同阶数趋于零的随机掩码指示因子 $\mathbb{I}[x_{\tau,l} = \texttt{[MASK]}]$。
+
+</details>
+
+<details>
+<summary>🔑 关键一步</summary>
+
+在线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，时刻 $\tau$ 单个位置处于掩码态的边缘概率恰好为 $P(x_{\tau,l} = \texttt{[MASK]}) = 1 - \bar{\alpha}_\tau = \tau$，将其对前向加噪分布求期望后与外层权重相乘。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+外层发散权重与内层掩码出现概率在期望意义下精确对消：$\frac{1}{\tau} \cdot P(x_{\tau,l} = \texttt{[MASK]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$，被积期望在 $\tau \in (0, 1]$ 上处处有界，故 ELBO 积分严格有限。
 
 </details>
 
@@ -467,7 +502,7 @@ $$\operatorname{Tr}(\mathbf{V}\mathbf{A}) = \operatorname{Tr}(\mathbf{Q}^\top\ma
 
 $$\operatorname{Tr}(\mathbf{C}) = \operatorname{Tr}\!\left(\boldsymbol{\Sigma}_r^{1/2}\mathbf{V}\boldsymbol{\Sigma}_g^{1/2}\right) = \operatorname{Tr}\!\left(\mathbf{V}\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\right) \le \bigl\|\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\bigr\|_* = \operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right) \tag{22-31}$$
 
-当 $\mathbf{V}$ 取极分解正交因子时等号严格成立，对应最优线性 Monge 传输映射 $\mathbf{T}^*(\mathbf{x}) = \boldsymbol{\mu}_g + \boldsymbol{\Sigma}_r^{-1/2}(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2})^{1/2}\boldsymbol{\Sigma}_r^{-1/2}(\mathbf{x}-\boldsymbol{\mu}_r)$。将式 `(21-31)` 代回式 `(21-29)` 导出 **Fréchet 音频距离（FAD / Bures–Wasserstein 平方距）**：
+当 $\mathbf{V}$ 取极分解正交因子时等号严格成立，对应最优线性 Monge 传输映射 $\mathbf{T}^*(\mathbf{x}) = \boldsymbol{\mu}_g + \boldsymbol{\Sigma}_r^{-1/2}(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2})^{1/2}\boldsymbol{\Sigma}_r^{-1/2}(\mathbf{x}-\boldsymbol{\mu}_r)$。将式 `(22-31)` 代回式 `(22-29)` 导出 **Fréchet 音频距离（FAD / Bures–Wasserstein 平方距）**：
 
 $$\mathrm{FAD}(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right) \tag{22-32}$$
 
@@ -491,13 +526,13 @@ $$\mathbb{E}\!\left[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2\
 
 再看交叉项 $-2\operatorname{Tr}((\widehat{\boldsymbol{\Sigma}}_r^{1/2}\widehat{\boldsymbol{\Sigma}}_g\widehat{\boldsymbol{\Sigma}}_r^{1/2})^{1/2})$。
 
-由式 `(21-30)`–`(21-31)` 的半定规划变分表示，保真度泛函 $\Phi(\mathbf{X}, \mathbf{Y}) = \operatorname{Tr}((\mathbf{X}^{1/2}\mathbf{Y}\mathbf{X}^{1/2})^{1/2})$ 是线性目标 $\operatorname{Tr}(\mathbf{C})$ 在半正定块约束下的上确界。
+由式 `(22-30)`–`(22-31)` 的半定规划变分表示，保真度泛函 $\Phi(\mathbf{X}, \mathbf{Y}) = \operatorname{Tr}((\mathbf{X}^{1/2}\mathbf{Y}\mathbf{X}^{1/2})^{1/2})$ 是线性目标 $\operatorname{Tr}(\mathbf{C})$ 在半正定块约束下的上确界。
 
 直接验证其联合凹性：半正定锥是凸集，对任意 $\lambda \in [0, 1]$ 与两组可行块矩阵，其凸组合仍半正定，故 $\lambda\mathbf{C}_1 + (1-\lambda)\mathbf{C}_2$ 对凸组合协方差依然可行。这即证明 $\Phi$ 在 $\mathbb{S}_+^d \times \mathbb{S}_+^d$ 上**联合凹**（等价于 Uhlmann–Lieb 定理）；对其应用多元琴生不等式：
 
 $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\boldsymbol{\Sigma}}_g\right)\right] \le \Phi\!\left(\mathbb{E}[\widehat{\boldsymbol{\Sigma}}_r],\, \mathbb{E}[\widehat{\boldsymbol{\Sigma}}_g]\right) = \Phi(\boldsymbol{\Sigma}_r,\, \boldsymbol{\Sigma}_g) \tag{22-34}$$
 
-因交叉项前带负号，样本协方差波动产生的二阶展开余项贡献额外的正偏 $O(d/n)$；与式 `(21-33)` 合并后，必然满足严格正偏不等式 $\mathbb{E}[\widehat{\mathrm{FAD}}(n)] = \mathrm{FAD}_\infty + \frac{c}{n} + O(n^{-2}) > \mathrm{FAD}_\infty$。这就从泛函分析第一性原理证明了 `fadtk` $1/n$ 线性外推的渐近正确性。
+因交叉项前带负号，样本协方差波动产生的二阶展开余项贡献额外的正偏 $O(d/n)$；与式 `(22-33)` 合并后，必然满足严格正偏不等式 $\mathbb{E}[\widehat{\mathrm{FAD}}(n)] = \mathrm{FAD}_\infty + \frac{c}{n} + O(n^{-2}) > \mathrm{FAD}_\infty$。这就从泛函分析第一性原理证明了 `fadtk` $1/n$ 线性外推的渐近正确性。
 
 > **本节失效边界**：InfoNCE 互信息下界无法越过 $\ln K$ 天花板，小批量对比训练难以区分高互信息声学细节；FAD 依赖嵌入空间的单一多元高斯假设，若生成音频分布呈多峰或以 16 kHz VGGish 特征评测 48 kHz 宽带音乐，FAD 均可能漏报严重听感缺陷。
 
@@ -507,11 +542,24 @@ $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\bol
 
 **问题**：若某 CLAP 音频-文本任务的真实互信息为 $I(A;T) = 5.0\ \mathrm{nats}$，而训练 batch size 仅设为 $K = 32$，InfoNCE 下界 $\ln K - \mathcal{L}_{\mathrm{InfoNCE}}$ 最多能达到多少？
 
+<details>
+<summary>💡 提示</summary>
+
+回顾 §22.3 InfoNCE 互信息下界公式 $I(A; T) \ge \ln K - \mathcal{L}_{\mathrm{InfoNCE}}$，思考多分类交叉熵损失 $\mathcal{L}_{\mathrm{InfoNCE}}$ 的非负下界。
+
+</details>
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>🔑 关键一步</summary>
 
-**参考解答**：最多仅能达到 $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$（远低于真实互信息 `5.0`），因为交叉熵 $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$ 封死了上界，必须增大 batch size $K$（例如 $K \ge e^5 \approx 149$）或引入队列负例。
+由于 $K$ 选 $1$ 归一化 Softmax 交叉熵恒满足 $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$（仅在正例概率趋近 $1$ 时取极限 $0$），下界表达式被批内候选数上界 $\ln K$ 硬性封顶。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+InfoNCE 下界最高仅能达到 $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$（受 $K=32$ 的对数天花板限制）；要触及真实互信息 $5.0\ \mathrm{nats}$，需把候选池扩至 $K \ge \lceil e^5 \rceil = \mathbf{149}$ 以上。
 
 </details>
 
@@ -551,7 +599,7 @@ $$\|\vec{I}_a\|_2 = \left\|\operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\vec{V}\r
 
 $$\psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1] \tag{22-38}$$
 
-检验两个核心物理退化极限：第一，自由场单一平面波代入式 `(21-35)` 得 $\vec{I}_a = \lvert S\rvert^2 \vec{u}$ 且 $E = \lvert S\rvert^2$，故 $\psi = 0$，且 $\hat{\vec{u}} = \vec{I}_a / \|\vec{I}_a\|_2$ 精确还原方位角 $\hat{\phi} = \operatorname{atan2}(\hat{u}_y, \hat{u}_x)$ 与俯仰角 $\hat{\theta} = \arcsin(\hat{u}_z)$。
+检验两个核心物理退化极限：第一，自由场单一平面波代入式 `(22-35)` 得 $\vec{I}_a = \lvert S\rvert^2 \vec{u}$ 且 $E = \lvert S\rvert^2$，故 $\psi = 0$，且 $\hat{\vec{u}} = \vec{I}_a / \|\vec{I}_a\|_2$ 精确还原方位角 $\hat{\phi} = \operatorname{atan2}(\hat{u}_y, \hat{u}_x)$ 与俯仰角 $\hat{\theta} = \arcsin(\hat{u}_z)$。
 
 第二，三维各向同性扩散混响场由沿 $\pm x, \pm y, \pm z$ 射入的六束互不相关等能量平面波叠加而成，成对反相偶极子令 $\mathbb{E}[\vec{I}_a] = \mathbf{0}$ 而 $\mathbb{E}[E] > 0$，因此 $\psi$ 精确收敛至 $1$。`verify_gate3.py` 在 $(\phi=37^\circ, \theta=22^\circ)$ 上验证自由场 DOA 误差 **`3.55e-15°`**、自由场扩散度 **`0.0`**，正交六波扩散场扩散度精确为 **`1.0`**。
 
@@ -559,7 +607,7 @@ $$\psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1] \tag{2
 
 ### 22.4.3 $\mathrm{SO}(3)$ Wigner-D 旋转等变性与编解码相位破坏上界
 
-**先看双角度直观热身（$0^\circ$ vs. $90^\circ$）再学群旋转**：设水平面（$\theta = 0^\circ$）上一台扬声器发出复包络为 $S$ 的声音。位于正前方 $\phi = 0^\circ$（$\vec{u} = [1, 0, 0]^\top$）时，式 `(21-35)` 编码为 $[1, 0, 0, 1]^\top S$，能量集中在 $X$ 通道、$Y = 0$。
+**先看双角度直观热身（$0^\circ$ vs. $90^\circ$）再学群旋转**：设水平面（$\theta = 0^\circ$）上一台扬声器发出复包络为 $S$ 的声音。位于正前方 $\phi = 0^\circ$（$\vec{u} = [1, 0, 0]^\top$）时，式 `(22-35)` 编码为 $[1, 0, 0, 1]^\top S$，能量集中在 $X$ 通道、$Y = 0$。
 
 逆时针转到正左方 $\phi = 90^\circ$（$\vec{u}' = [0, 1, 0]^\top$）时，编码变为 $[1, 1, 0, 0]^\top S$：全向 $W_{\mathrm{FOA}} = S$ 与竖直 $Z = 0$ 不变，能量干净地从 $X$ 切到 $Y$。
 
@@ -572,7 +620,7 @@ $$\begin{aligned}
 \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) &= \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{D}^{(1)}(\mathbf{R}) \end{bmatrix} \in \mathrm{SO}(4)
 \end{aligned} \tag{22-39}$$
 
-其中 $\mathbf{D}^{(1)}(\mathbf{R}) \in \mathrm{SO}(3)$ 专指 $3\times 3$ 一阶偶极子 Wigner-D 块，与零阶标量 $1$ 拼成 $4\times 4$ 块对角旋转阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$（与第 15 章式 `(14-21)` 严格一致）。核对前文 $0^\circ \to 90^\circ$ 热身例：绕 $Z$ 轴逆时针转 $\pi/2$ 时，作用 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_z(\pi/2))$ 精确把 $[1, 0, 0, 1]^\top S$ 映射为 $[1, 1, 0, 0]^\top S$。
+其中 $\mathbf{D}^{(1)}(\mathbf{R}) \in \mathrm{SO}(3)$ 专指 $3\times 3$ 一阶偶极子 Wigner-D 块，与零阶标量 $1$ 拼成 $4\times 4$ 块对角旋转阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$（与第 15 章式 `(15-21)` 严格一致）。核对前文 $0^\circ \to 90^\circ$ 热身例：绕 $Z$ 轴逆时针转 $\pi/2$ 时，作用 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_z(\pi/2))$ 精确把 $[1, 0, 0, 1]^\top S$ 映射为 $[1, 1, 0, 0]^\top S$。
 
 下面对任意 $\mathbf{R} \in \mathrm{SO}(3)$ 零跳步证明 **AmbiX 一阶旋转等变性**与**有功声强范数守恒律**：
 
@@ -589,7 +637,7 @@ $$\begin{aligned}
 
 $$\vec{I}_a' = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^* (\mathbf{R}\vec{V})\right\} = \mathbf{R}\,\vec{I}_a, \qquad \|\vec{I}_a'\|_2 = \sqrt{\vec{I}_a^\top \mathbf{R}^\top \mathbf{R}\vec{I}_a} = \|\vec{I}_a\|_2 \tag{22-41}$$
 
-进一步定量刻画普通非保相编解码器对空间声场的破坏。若四个通道被独立量化且相对 $W_{\mathrm{FOA}}$ 引入逐通道相位误差 $\Delta\phi_x, \Delta\phi_y, \Delta\phi_z$，代入式 `(21-36)` 并用欧拉公式 $\operatorname{Re}\{e^{\mathrm{j}\Delta\phi_c}\} = \cos(\Delta\phi_c)$ 得出实部衰减公式：
+进一步定量刻画普通非保相编解码器对空间声场的破坏。若四个通道被独立量化且相对 $W_{\mathrm{FOA}}$ 引入逐通道相位误差 $\Delta\phi_x, \Delta\phi_y, \Delta\phi_z$，代入式 `(22-36)` 并用欧拉公式 $\operatorname{Re}\{e^{\mathrm{j}\Delta\phi_c}\} = \cos(\Delta\phi_c)$ 得出实部衰减公式：
 
 $$\hat{I}_{a,c} = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\, u_c\, S\, e^{\mathrm{j}\Delta\phi_c}\right\} = \lvert S\rvert^2\, u_c \cos(\Delta\phi_c), \qquad c \in \{x, y, z\} \tag{22-42}$$
 
@@ -617,7 +665,7 @@ $$\mathbf{b}_{\mathrm{AmbiX}} = \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X 
 
 $$\mathbf{D}_{\mathrm{HOA}}^{(N)}(\mathbf{R}) = \operatorname{diag}\!\Big(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\Big) \in \mathrm{SO}\!\bigl((N+1)^2\bigr) \tag{22-44}$$
 
-当 $N = 1$ 时，式 `(21-44)` 精确退化为 $1 \oplus 3$ 块对角阵 $\mathbf{D}_{\mathrm{HOA}}^{(1)}(\mathbf{R}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) \in \mathrm{SO}(4)$。这一块对角不变性意味着神经网络只要在各阶子空间内部保持球谐范数等变操作，就能天然继承任意三维头部旋转泛化能力，而无需穷举三维旋转数据增强。
+当 $N = 1$ 时，式 `(22-44)` 精确退化为 $1 \oplus 3$ 块对角阵 $\mathbf{D}_{\mathrm{HOA}}^{(1)}(\mathbf{R}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) \in \mathrm{SO}(4)$。这一块对角不变性意味着神经网络只要在各阶子空间内部保持球谐范数等变操作，就能天然继承任意三维头部旋转泛化能力，而无需穷举三维旋转数据增强。
 
 <a id="e22-04"></a>
 
@@ -625,11 +673,24 @@ $$\mathbf{D}_{\mathrm{HOA}}^{(N)}(\mathbf{R}) = \operatorname{diag}\!\Big(1,\; \
 
 **问题**：若某普通神经音频编解码器独立压缩 FOA 四通道，在 $X$ 通道相对 $W_{\mathrm{FOA}}$ 意外引入了 $120^\circ$（$2\pi/3$）相位滞后，原本位于正前方 $+x$ 的声源在重建后会被定位到哪一侧？
 
+<details>
+<summary>💡 提示</summary>
+
+FOA 空间声源方向由有功声强向量 $\mathbf{I}_a \propto \operatorname{Re}(W_{\mathrm{FOA}}^* \cdot [X, Y, Z]^\top)$ 决定（式 `22-42`），相位差余弦的符号直接支配前后象限。
+
+</details>
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>🔑 关键一步</summary>
 
-**参考解答**：由式 `(21-42)`，重建 $X$ 轴声强分量为 $\hat{I}_{a,x} = \lvert S\rvert^2 \cos(120^\circ) = -\frac{1}{2}\lvert S\rvert^2 < 0$，方向符号翻转，听众会错觉正前方的声音跑到了**正后方**（$-x$ 侧）且能量折半。
+将 $X$ 通道相对于 $W_{\mathrm{FOA}}$ 的相位滞后 $\Delta\phi_x = 120^\circ$ 代入 $X$ 轴重建有功声强公式：$\hat{I}_{a,x} = |S|^2 \cos(\Delta\phi_x) = |S|^2 \cos(120^\circ)$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+$\hat{I}_{a,x} = \mathbf{-\frac{1}{2}|S|^2 < 0}$：有功声强方向符号反转且幅值减半，原本位于正前方（$+x$）的声源会被错误镜像定位至**正后方（$-x$ 侧）**。
 
 </details>
 
@@ -661,7 +722,7 @@ $$\begin{aligned}
 \Longrightarrow\quad \mathbb{E}[W] &= \frac{\mathbb{E}[U^2] - \mathbb{E}[I^2]}{-2\,\mathbb{E}[U]} = \frac{\sigma_U^2 + (\mathbb{E}[U])^2 - \mathbb{E}[I^2]}{2\,(1/\lambda - \mathbb{E}[S])}.
 \end{aligned} \tag{22-46}$$
 
-**关键桥接：为何从式 `(21-46)` 到 `(21-47)` 会把 $c_a^2 / \rho_{\mathrm{util}}$ 校准成 $\rho_{\mathrm{util}}\,c_a^2$？** 把 $\sigma_U^2 = (c_s^2 + c_a^2 / \rho_{\mathrm{util}}^2)\mathbb{E}[S]^2$ 与分母 $1/\lambda - \mathbb{E}[S] = \frac{1 - \rho_{\mathrm{util}}}{\rho_{\mathrm{util}}}\mathbb{E}[S]$ 代回式 `(21-46)`，若直接略去 $(\mathbb{E}[U])^2 - \mathbb{E}[I^2]$ 会先得到：
+**关键桥接：为何从式 `(22-46)` 到 `(22-47)` 会把 $c_a^2 / \rho_{\mathrm{util}}$ 校准成 $\rho_{\mathrm{util}}\,c_a^2$？** 把 $\sigma_U^2 = (c_s^2 + c_a^2 / \rho_{\mathrm{util}}^2)\mathbb{E}[S]^2$ 与分母 $1/\lambda - \mathbb{E}[S] = \frac{1 - \rho_{\mathrm{util}}}{\rho_{\mathrm{util}}}\mathbb{E}[S]$ 代回式 `(22-46)`，若直接略去 $(\mathbb{E}[U])^2 - \mathbb{E}[I^2]$ 会先得到：
 
 $$\frac{\sigma_U^2}{2\,(1/\lambda - \mathbb{E}[S])} = \frac{\rho_{\mathrm{util}}\, c_s^2 + c_a^2 / \rho_{\mathrm{util}}}{2\,(1 - \rho_{\mathrm{util}})}\,\mathbb{E}[S].$$
 
@@ -671,7 +732,7 @@ $$\frac{\sigma_U^2}{2\,(1/\lambda - \mathbb{E}[S])} = \frac{\rho_{\mathrm{util}}
 
 $$W_q^{\mathrm{Kingman}} \approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S], \qquad L_q = \lambda\, W_q \tag{22-47}$$
 
-式 `(21-47)` 在三组工程基准上具有清晰的可证伪预测：
+式 `(22-47)` 在三组工程基准上具有清晰的可证伪预测：
 
 1. **M/M/1 精确极限**（$c_a^2 = 1, c_s^2 = 1$）：无任何近似误差，$W_q = \frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}}\mathbb{E}[S]$。取 $\mathbb{E}[S] = 20\ \mathrm{ms}$、$\rho_{\mathrm{util}} = 0.8$ 得精确 **`80.0 ms`**。
 2. **M/D/1 确定性服务极限**（固定分块声码器 $c_s^2 = 0$）：方差因子精确减半，排队等待减半至 **`40.0 ms`**。这一极限从数学上证明了启用 CUDA Graph 与定长批处理消除服务耗时抖动，可直接削减一半排队等待。
@@ -710,7 +771,7 @@ $$\mathbf{Q}_{\mathrm{ctmc}} = \begin{bmatrix}
 
 $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t \tag{22-50}$$
 
-取常速率退化算例 $\lambda_{\mathrm{usr}} = 1.2\ \mathrm{s}^{-1}$ 与 $\lambda_{\mathrm{sys}} = 2.8\ \mathrm{s}^{-1}$。代入式 `(21-50)` 直接积分得 $P(\text{sys wins}) = \int_0^\infty \lambda_{\mathrm{sys}} e^{-(\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}})t}\,\mathrm{d}t = \frac{\lambda_{\mathrm{sys}}}{\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}}}$。
+取常速率退化算例 $\lambda_{\mathrm{usr}} = 1.2\ \mathrm{s}^{-1}$ 与 $\lambda_{\mathrm{sys}} = 2.8\ \mathrm{s}^{-1}$。代入式 `(22-50)` 直接积分得 $P(\text{sys wins}) = \int_0^\infty \lambda_{\mathrm{sys}} e^{-(\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}})t}\,\mathrm{d}t = \frac{\lambda_{\mathrm{sys}}}{\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}}}$。
 
 由此算出 $250\ \mathrm{ms}$ 仍保持沉默的存活概率为 $e^{-1} \approx \mathbf{0.367879}$，系统抢先接话的闭式概率为 $\frac{2.8}{1.2 + 2.8} = \mathbf{0.700000}$。`verify_gate3.py` 对梯形数值积分核验的绝对误差仅 **`2.33e-07`**。
 
@@ -722,7 +783,7 @@ $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathr
 2. **再比左图 `(a)` 服务抖动系数 $c_s^2$**：同在 $\rho = 0.8$ 处，定长服务 M/D/1（绿虚线 $c_s^2 = 0$，对应启用 CUDA Graph）将等待由 M/M/1 的 `80 ms` 精确腰斩至 `40 ms`，而突发 G/G/1（土金点划线 $c_a^2 = c_s^2 = 2$）则进一步翻倍。
 3. **最后区分右图 `(b)` 两类静音曲线**：四条实线为可反复回到 `SILENCE` 的四态转移概率 $P_{0,k}(t)$（约 1 秒内收敛至稳态）；锈红虚线为首次离去竞争风险停顿生存曲线 $S(t) = e^{-(\lambda_u + \lambda_s)t}$，红框直指 `250 ms` 红圆点——静默生存 `S = 0.368`，系统接管胜率 **`70.0%`**。
 
-> **本节失效边界**：Kingman 近似在极低负载或强突发相关流量下可能低估队列抖动；齐次常速率 CTMC 隐含停留时间服从无记忆指数分布，而人类真实停顿随犹豫时长呈非单调演化，工程部署需用神经网络输出时变风险率代入非齐次式 `(21-50)`。
+> **本节失效边界**：Kingman 近似在极低负载或强突发相关流量下可能低估队列抖动；齐次常速率 CTMC 隐含停留时间服从无记忆指数分布，而人类真实停顿随犹豫时长呈非单调演化，工程部署需用神经网络输出时变风险率代入非齐次式 `(22-50)`。
 
 <a name="sec-22-5-3"></a>
 
@@ -751,11 +812,24 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 
 **问题**：某流式声码器平均服务耗时 $\mathbb{E}[S] = 20\ \mathrm{ms}$，在泊松到达（$c_a^2 = 1$）、利用率 $\rho_{\mathrm{util}} = 0.75$ 下运行。启用 CUDA Graph 把服务抖动从指数分布（$c_s^2 = 1$）压成确定性定长（$c_s^2 = 0$）后，平均排队等待 $W_q$ 降为多少？
 
+<details>
+<summary>💡 提示</summary>
+
+套用 §22.5 Pollaczek–Khinchine 一般服务分布排队等待公式 `(22-47)`，固定泊松到达变异系数 $c_a^2 = 1$，对比 $c_s^2 = 1$（M/M/1）与 $c_s^2 = 0$（M/D/1）。
+
+</details>
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>🔑 关键一步</summary>
 
-**参考解答**：由式 `(21-47)`，因子 $\frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}} = \frac{0.75}{0.25} = 3$。优化前 M/M/1 等待为 $3 \times \frac{1+1}{2} \times 20 = \mathbf{60\ \mathrm{ms}}$；启用 CUDA Graph 后 M/D/1 等待精确减半至 $3 \times \frac{1+0}{2} \times 20 = \mathbf{30\ \mathrm{ms}}$。
+先算负载拥塞因子 $\frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}} = \frac{0.75}{1 - 0.75} = 3$，再代入 $W_q = \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}} \cdot \frac{c_a^2 + c_s^2}{2} \cdot \mathbb{E}[S]$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+优化前（$c_s^2 = 1$）平均排队等待 $W_q = 3 \times 1 \times 20 = \mathbf{60.0\ \mathrm{ms}}$；启用 CUDA Graph 消除抖动后（$c_s^2 = 0$）精确减半至 **$30.0\ \mathrm{ms}$**。
 
 </details>
 
@@ -781,7 +855,7 @@ $$\Delta\mathcal{L} = \mathcal{L}(\mathbf{w}^* + \Delta\mathbf{w}) - \mathcal{L}
 
 在高分辨率量化误差独立假设下，各参数量化误差 $e_{l,j} \sim \mathcal{U}[-\Delta_l / 2, +\Delta_l / 2]$ 满足零均值且方差为 $\frac{1}{\Delta_l}\int_{-\Delta_l/2}^{\Delta_l/2} e^2\,\mathrm{d}e = \frac{\Delta_l^2}{12}$，故协方差 $\mathbb{E}[e_{l,j} e_{l,k}] = \frac{\Delta_l^2}{12}\,\delta_{jk}$。
 
-对式 `(21-53)` 取期望并应用迹的循环交换律 $\mathbb{E}[\mathbf{e}^\top \mathbf{H} \mathbf{e}] = \operatorname{Tr}(\mathbf{H}\,\mathbb{E}[\mathbf{e}\mathbf{e}^\top])$：
+对式 `(22-53)` 取期望并应用迹的循环交换律 $\mathbb{E}[\mathbf{e}^\top \mathbf{H} \mathbf{e}] = \operatorname{Tr}(\mathbf{H}\,\mathbb{E}[\mathbf{e}\mathbf{e}^\top])$：
 
 $$\begin{aligned}
 \mathbb{E}[\Delta\mathcal{L}_l]
@@ -790,7 +864,7 @@ $$\begin{aligned}
 &= \frac{\Delta_l^2}{24}\,\operatorname{Tr}(\mathbf{H}_l).
 \end{aligned} \tag{22-54}$$
 
-式 `(21-54)` 揭示了异构混合精度量化的核心物理量：单层量化破坏力正比于步长平方 $\Delta_l^2$ 与海森矩阵迹 $\operatorname{Tr}(\mathbf{H}_l)$ 的乘积。在 `verify_gate3.py` 的 12 维全耦合正定海森实验中（$\Delta = 0.05$、20,000 次均匀舍入采样），式 `(21-54)` 理论预测 **`0.017503`** 与样本均值 **`0.017531`** 的相对误差仅为 **`0.161%`**。
+式 `(22-54)` 揭示了异构混合精度量化的核心物理量：单层量化破坏力正比于步长平方 $\Delta_l^2$ 与海森矩阵迹 $\operatorname{Tr}(\mathbf{H}_l)$ 的乘积。在 `verify_gate3.py` 的 12 维全耦合正定海森实验中（$\Delta = 0.05$、20,000 次均匀舍入采样），式 `(22-54)` 理论预测 **`0.017503`** 与样本均值 **`0.017531`** 的相对误差仅为 **`0.161%`**。
 
 在十亿至百亿参数级全模态模型中，显式构造 $N_l \times N_l$ 海森矩阵完全不可行。工程上采用 **Hutchinson 随机迹估计定理**：抽取各分量独立取 $\pm 1$（Rademacher 分布）的随机探针向量 $\mathbf{v} \in \{-1, +1\}^{N_l}$，其外积期望满足 $\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = \mathbf{I}_{N_l}$。
 
@@ -798,7 +872,7 @@ $$\begin{aligned}
 
 $$\mathbb{E}_{\mathbf{v}}\!\left[\mathbf{v}^\top \mathbf{H}_l \mathbf{v}\right] = \operatorname{Tr}\!\left(\mathbf{H}_l\,\mathbb{E}[\mathbf{v}\mathbf{v}^\top]\right) = \operatorname{Tr}(\mathbf{H}_l) \tag{22-55}$$
 
-工程实现中切忌混淆两类二阶量化路线：**HAWQ-V2**（Dong 等，`arXiv:1911.03852`）用式 `(21-55)` 的平均正向海森迹 $\operatorname{Tr}(\mathbf{H}_l)/N_l$ 评估**跨层**灵敏度，为混合精度位宽分配提供依据（§22.6.3）。
+工程实现中切忌混淆两类二阶量化路线：**HAWQ-V2**（Dong 等，`arXiv:1911.03852`）用式 `(22-55)` 的平均正向海森迹 $\operatorname{Tr}(\mathbf{H}_l)/N_l$ 评估**跨层**灵敏度，为混合精度位宽分配提供依据（§22.6.3）。
 
 相反，**GPTQ / OBS**（Frantar 等，`arXiv:2210.17323`）在**层内**求经验海森 $\mathbf{H}_F = 2\mathbf{X}_l\mathbf{X}_l^\top$ 的逆对角元 $[\mathbf{H}_F^{-1}]_{qq}$，按 $\delta\mathbf{w} = -\frac{w_q - \mathrm{quant}(w_q)}{[\mathbf{H}_F^{-1}]_{qq}}(\mathbf{H}_F^{-1})_{:,q}$ 逐列补偿余下权重。
 
@@ -814,7 +888,7 @@ $$\Delta_l(B_l) = \frac{R_l}{2^{B_l} - 1} \approx R_l\, 2^{-B_l} \quad\Longright
 
 为保证四阶与高阶矩严格有限且解析可核验，`verify_gate3.py` 采用等方差二分量高斯尺度混合模型 $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$（$p=0.02, s=7.0$，$N=50{,}000$，固定种子 `2026`）刻画重尾离群激活，其闭式理论峰度为 $\kappa = 3\frac{(1-p) + p s^4}{((1-p) + p s^2)^2} = \mathbf{38.27}$。
 
-采用与式 `(21-56)` 对齐的满 $2^B$ 电平带零点补码量化，即整数网格 $[-2^{B-1}, 2^{B-1}-1]$、步长 $\Delta = 2x_{\max}/(2^B-1)$，确保 2-bit 具备完整 4 电平。在 4-bit 下，标准高斯样本（实测峰度 **`2.98`**）维持约 **`16.1 dB`** SQNR，而重尾离群激活（实测峰度 **`34.14`**）骤降超 **`11 dB`** 至约 **`4.8 dB`**。
+采用与式 `(22-56)` 对齐的满 $2^B$ 电平带零点补码量化，即整数网格 $[-2^{B-1}, 2^{B-1}-1]$、步长 $\Delta = 2x_{\max}/(2^B-1)$，确保 2-bit 具备完整 4 电平。在 4-bit 下，标准高斯样本（实测峰度 **`2.98`**）维持约 **`16.1 dB`** SQNR，而重尾离群激活（实测峰度 **`34.14`**）骤降超 **`11 dB`** 至约 **`4.8 dB`**。
 
 横跨 `2～8 bit`，重尾 SQNR 惩罚全程严格为正，并随位宽单调收敛至高分辨率渐近上限 $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}}) \approx 11.8\ \mathrm{dB}$，定量解释了为何第 13 章要求对编码器与声码器施加小分组缩窄 $R_l$、通道平滑或保留更高位宽。
 
@@ -822,7 +896,7 @@ $$\Delta_l(B_l) = \frac{R_l}{2^{B_l} - 1} \approx R_l\, 2^{-B_l} \quad\Longright
 
 ### 22.6.3 闭式 KKT 最优跨子系统异构位宽分配定理
 
-把式 `(21-56)` 代入式 `(21-54)`，定义子系统总灵敏度系数 $c_l = \frac{1}{24}\operatorname{Tr}(\mathbf{H}_l) R_l^2 > 0$ 与单位参数灵敏度 $\rho_l = c_l / N_l > 0$。在平均位宽预算 $\bar{B}$ 与总参数量 $N_{\mathrm{tot}} = \sum_{l=1}^L N_l$ 的总比特上限 $N_{\mathrm{tot}}\bar{B}$ 约束下，求解严格凸优化问题：
+把式 `(22-56)` 代入式 `(22-54)`，定义子系统总灵敏度系数 $c_l = \frac{1}{24}\operatorname{Tr}(\mathbf{H}_l) R_l^2 > 0$ 与单位参数灵敏度 $\rho_l = c_l / N_l > 0$。在平均位宽预算 $\bar{B}$ 与总参数量 $N_{\mathrm{tot}} = \sum_{l=1}^L N_l$ 的总比特上限 $N_{\mathrm{tot}}\bar{B}$ 约束下，求解严格凸优化问题：
 
 $$\min_{\{B_l\}} \sum_{l=1}^{L} c_l\, 4^{-B_l} \qquad \text{s.t.}\quad \sum_{l=1}^{L} N_l B_l \le N_{\mathrm{tot}}\,\bar{B} \tag{22-57}$$
 
@@ -834,17 +908,17 @@ $$\begin{aligned}
 \Longrightarrow\quad B_l^* &= \frac{1}{2}\log_2 \rho_l - \frac{1}{2}\log_2\!\left(\frac{\nu}{\ln 4}\right).
 \end{aligned} \tag{22-58}$$
 
-将式 `(21-58)` 代入紧预算等式 $\sum_{l=1}^L \frac{N_l}{N_{\mathrm{tot}}} B_l^* = \bar{B}$，解出乘子常数 $-\frac{1}{2}\log_2(\nu/\ln 4) = \bar{B} - \frac{1}{2}\sum_{m=1}^L \frac{N_m}{N_{\mathrm{tot}}}\log_2 \rho_m$，回代整理导出**闭式 KKT 最优异构位宽分配定理**：
+将式 `(22-58)` 代入紧预算等式 $\sum_{l=1}^L \frac{N_l}{N_{\mathrm{tot}}} B_l^* = \bar{B}$，解出乘子常数 $-\frac{1}{2}\log_2(\nu/\ln 4) = \bar{B} - \frac{1}{2}\sum_{m=1}^L \frac{N_m}{N_{\mathrm{tot}}}\log_2 \rho_m$，回代整理导出**闭式 KKT 最优异构位宽分配定理**：
 
 $$B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L} \rho_m^{N_m / N_{\mathrm{tot}}}}\right) \tag{22-59}$$
 
-**黄金工程口诀（灵敏度高 $16\times \Rightarrow +2\ \mathrm{bit}$）**：对任意两模块 $a, b$ 将式 `(21-59)` 相减，预算常数与几何均值精确消去，得极易心算的位宽差 $B_a^* - B_b^* = \frac{1}{2}\log_2(\rho_a / \rho_b)$。
+**黄金工程口诀（灵敏度高 $16\times \Rightarrow +2\ \mathrm{bit}$）**：对任意两模块 $a, b$ 将式 `(22-59)` 相减，预算常数与几何均值精确消去，得极易心算的位宽差 $B_a^* - B_b^* = \frac{1}{2}\log_2(\rho_a / \rho_b)$。
 
 由此**灵敏度每高 $16\times$，KKT 自动多拨 $+2\ \mathrm{bit}$**；高 $4096\times$ 自动多拨 $+6\ \mathrm{bit}$！对照下表中的 `5.8856 → 7.8856 → 11.8856`，三档恰好精确相差 `+2.0000 bit` 与 `+6.0000 bit`。
 
-**退化极限、盒约束与三子系统数值核验**：式 `(21-57)`–`(21-59)` 求解无界连续松弛 $B_l \in \mathbb{R}$；实际硬件施加盒约束 $B_{\min} \le B_l \le B_{\max}$ 与离散格式档位时，KKT 条件对应在有效上下界处截断注水后再舍入至张量核档位。当所有子系统单位参数灵敏度相等（$\rho_1 = \dots = \rho_L$）时，对数项归零，式 `(21-59)` 精确退化为均匀分配 $B_l^* \equiv \bar{B}$。
+**退化极限、盒约束与三子系统数值核验**：式 `(22-57)`–`(22-59)` 求解无界连续松弛 $B_l \in \mathbb{R}$；实际硬件施加盒约束 $B_{\min} \le B_l \le B_{\max}$ 与离散格式档位时，KKT 条件对应在有效上下界处截断注水后再舍入至张量核档位。当所有子系统单位参数灵敏度相等（$\rho_1 = \dots = \rho_L$）时，对数项归零，式 `(22-59)` 精确退化为均匀分配 $B_l^* \equiv \bar{B}$。
 
-代入典型全模态三子系统配置（平均预算 $\bar{B} = 6.0\ \mathrm{bit}$）：LLM 骨干 $N_1 = 7000\mathrm{M}$、音频编码器 $N_2 = 300\mathrm{M}$、声码器末层 $N_3 = 40\mathrm{M}$，单位参数灵敏度 $\boldsymbol{\rho} = [1,\, 16,\, 4096]$。由式 `(21-59)` 直接算出精确连续最优位宽，并与均匀 6-bit 及实用离散硬件位宽 `[6, 8, 16]` 对照如下：
+代入典型全模态三子系统配置（平均预算 $\bar{B} = 6.0\ \mathrm{bit}$）：LLM 骨干 $N_1 = 7000\mathrm{M}$、音频编码器 $N_2 = 300\mathrm{M}$、声码器末层 $N_3 = 40\mathrm{M}$，单位参数灵敏度 $\boldsymbol{\rho} = [1,\, 16,\, 4096]$。由式 `(22-59)` 直接算出精确连续最优位宽，并与均匀 6-bit 及实用离散硬件位宽 `[6, 8, 16]` 对照如下：
 
 | 子系统模块 | 参数占比 | 单位灵敏度 $\rho_l$ | 均匀 6-bit 分配 | KKT 闭式最优 $B_l^*$ | 工程落地硬件档位（参考） |
 |---|---:|---:|---:|---:|---|
@@ -863,7 +937,7 @@ $$B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L} \rho_
 2. **再追踪左图 `(a)` 右对数轴蓝虚线菱形**：海森敏感度 $\rho_l$ 按 `1× → 16× → 4096×` 跃升，每高 `16×` 位宽精确多拨 `+2.0 bit`，红框箭头标出总二阶量化损失骤降 **`20.4×`**。
 3. **最后看右图 `(b)` 4-bit 断崖与白话公式框**：左上框直观总结“离群值越尖锐，4-bit 崩得越惨”——等方差条件下，重尾离群激活（$\kappa = 34.14$，锈红虚线）相对高斯激活（$\kappa = 2.98$，青绿实线）在 4-bit 处暴跌 **`-11.04 dB`**（`15.55 → 4.51 dB`）。
 
-> **本节失效边界**：式 `(21-53)` 与式 `(21-59)` 基于极小点二阶局部近似及跨层误差独立假设；当位宽压至极低区间（如 $B_l \le 2\ \mathrm{bit}$）令权重跃出局部二次吸引盆，或存在强跨层循环误差放大时，静态对角海森迹将低估真实退化，须结合量化感知训练（QAT）与副语言盲测共同验收。
+> **本节失效边界**：式 `(22-53)` 与式 `(22-59)` 基于极小点二阶局部近似及跨层误差独立假设；当位宽压至极低区间（如 $B_l \le 2\ \mathrm{bit}$）令权重跃出局部二次吸引盆，或存在强跨层循环误差放大时，静态对角海森迹将低估真实退化，须结合量化感知训练（QAT）与副语言盲测共同验收。
 
 <a name="sec-22-6-4"></a>
 
@@ -885,11 +959,25 @@ $$\widehat{M}_X + \widehat{M}_W = \frac{M_X}{s_j} + s_j M_W \ge 2\sqrt{M_X M_W},
 
 **问题**：（1）若某音频编码器层单位灵敏度比 LLM 主干高 `256×`，按 KKT 黄金口诀应比 LLM 多配多少比特？（2）若某通道激活峰值为 $M_X = 64$、权重峰值为 $M_W = 1$，取 SmoothQuant 最优缩放因子 $s_j^*$ 后，两侧峰值各变为多少？
 
+<details>
+<summary>💡 提示</summary>
+
+第（1）问使用 §22.6 海森迹拉格朗日 KKT 最优位宽差公式 $\Delta B^* = \frac{1}{2}\log_2(\Omega_a / \Omega_b)$；第（2）问令缩放后激活峰值 $M_X / s_j$ 与权重峰值 $M_W s_j$ 相等。
+
+</details>
 
 <details>
-<summary>展开核对证明结论与边界检验</summary>
+<summary>🔑 关键一步</summary>
 
-**参考解答**：（1）$\Delta B^* = \frac{1}{2}\log_2 256 = \mathbf{+4\ \mathrm{bit}}$，因 $256 = 16^2$ 故加两个 `+2 bit`。（2）$s_j^* = \sqrt{64 / 1} = \mathbf{8}$，缩放后激活与权重峰值精准拉平为 $\widehat{M}_X = 64/8 = \mathbf{8}$、$\widehat{M}_W = 1\times 8 = \mathbf{8}$。
+分别建立两道等式：（1）代入灵敏度比 $\Omega_a / \Omega_b = 256 = 2^8$ 求 $\frac{1}{2}\log_2(2^8)$；（2）由 $M_X / s_j^* = M_W s_j^*$ 解出几何均值缩放因子 $s_j^* = \sqrt{M_X / M_W} = \sqrt{64 / 1}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **（1）最优额外位宽**：$\Delta B^* = \mathbf{+4\ \mathrm{bit}}$。
+- **（2）SmoothQuant 均衡结果**：最优缩放因子 $s_j^* = \mathbf{8}$，缩放后激活与权重峰值同为 $\widehat{M}_X = \widehat{M}_W = \mathbf{8}$。
 
 </details>
 

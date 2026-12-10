@@ -28,6 +28,15 @@ Following the engineering progression of **architecture selection $\to$ transpor
 > - **Echo Return Loss Enhancement** $\mathrm{ERLE}\ (\uparrow)$: Logarithmic power ratio between echo canceller input and output (in $\mathrm{dB}$), quantifying acoustic echo attenuation depth.
 > - **Unit Cost per Minute & Self-Hosting Break-Even** $c_{\mathrm{min}}\ (\$/\mathrm{min},\ \downarrow)$, $M^*\ (\mathrm{min/mo})$: Full-stack cost per minute under a standardized call profile; all commercial list prices carry verification date stamps to keep them isolated from timeless billing equations.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Voice Agent Paradigms, Dual-Brain & `TaskLedger` Fencing ([§12.1](#sec-12-1)) | Eq. (12-1)–Eq. (12-2) | Fig. 119 | [`E12-01`](#e12-01), [`E12-11`](#e12-11) |
+| WebRTC/SIP Transport, Jitter Buffer & V2V Critical Path ([§12.2](#sec-12-2)) | Eq. (12-3)–Eq. (12-9) | Fig. 149, Fig. 50, Fig. 51 | [`E12-02`](#e12-02)–[`E12-07`](#e12-07) |
+| Async Tools, Unplayed Context Rollback & AEC/Bluetooth HFP ([§12.3](#sec-12-3)) | Eq. (12-10)–Eq. (12-12) | Fig. 120 | [`E12-08`](#e12-08)–[`E12-10`](#e12-10) |
+| Realtime API Unit Economics, GPU Break-Even & 4-Layer QA ([§12.4–§12.5](#sec-12-4)) | Eq. (12-13)–Eq. (12-21) | Fig. 52, Fig. 53, Fig. 121 | [`E12-12`](#e12-12)–[`E12-18`](#e12-18) |
+
 ---
 
 <a name="sec-12-1"></a>
@@ -107,9 +116,9 @@ To guarantee deterministic scheduling over continuous audiovisual input, Gander'
 
 $$\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{model-chosen, may be }0} \tag{12-1}$$
 
-Make Eq. `(10-1)` concrete on our flight-rebooking call: at second $t$, the input slice is `[Audio: "Check Tuesday flights"][Screen: booking page]`. The cerebellum emits `[speak]` followed by $N_t$ text tokens (for example $N_t=8$, `"Sure, checking flights for you now"`), which are passed to the speech-token decoder and streaming vocoder. In parallel it wraps `task_start` in dedicated special tokens and sends it to the orchestration runtime over a bypass; tool invocation is not a fourth control value.
+Make Eq. `(12-1)` concrete on our flight-rebooking call: at second $t$, the input slice is `[Audio: "Check Tuesday flights"][Screen: booking page]`. The cerebellum emits `[speak]` followed by $N_t$ text tokens (for example $N_t=8$, `"Sure, checking flights for you now"`), which are passed to the speech-token decoder and streaming vocoder. In parallel it wraps `task_start` in dedicated special tokens and sends it to the orchestration runtime over a bypass; tool invocation is not a fourth control value.
 
-Equation `(10-1)` enforces three crisp engineering invariants:
+Equation `(12-1)` enforces three crisp engineering invariants:
 
 - **Control-First Decoding**: Each 1-second chunk first predicts a discrete control token, decoupling *whether to speak* from *what to say*. The control token takes exactly three values: `listen` stays silent with $N_t=0$ and keeps observing; `speak` emits $N_t$ text tokens for speech synthesis; `interrupt` halts stale playback immediately (including user barge-in). Tool calls are not control values; they are enclosed in dedicated special tokens and routed to the runtime over a bypass.
 - **Decoupled Thinker–Talker with Interleaved Text and Speech Tokens**: The Thinker backbone predicts text tokens only; its final-layer hidden state and the text token are projected into a small autoregressive speech-token decoder, which emits discrete semantic speech tokens, and a streaming Flow Matching decoder renders waveform chunks causally. Text and speech tokens are interleaved along the shared timeline; $N_t$ is chosen per chunk, so there is no fixed text-to-speech expansion ratio.
@@ -132,7 +141,7 @@ Below we formalize Gander's core concurrency safety invariant preventing stale a
 
 Consider the concurrency race first: at $t = 5\ \mathrm{s}$, the user asks to "search Tuesday flights to Tokyo" (an 8-second slow query). At $t = 7\ \mathrm{s}$, the user changes plans: "Actually, make it Wednesday nonstop." The Tuesday query is still in flight. If it returns first at $t = 10\ \mathrm{s}$, an unfenced agent will announce Tuesday options aloud, contradicting the user's latest intent and colliding with the Wednesday run.
 
-Tracing a minimal hand-worked run (matching `E12-11`), task `task_1` (`flight_search`) starts at generation $g=1$. A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop fires `task_send(mode="main")`, advancing the ledger to $g=2$. When the old branch returns with generation $r=1$ and the new branch returns with $r=2$, fencing rejects $1 \ne 2$ silently as a fenced stale-generation delivery and forwards only $2 = 2$ to the cerebellum.
+Tracing a minimal three-generation hand-worked run, task `task_1` (`flight_search`) starts at generation $g=1$ (Tuesday flights). A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop and then immediately revising to Thursday morning nonstop fires two consecutive `task_send(mode="main")` calls, advancing the ledger to $g=3$. When stale main callbacks return with generations $r=1$ and $r=2$ alongside the fresh $r=3$ run, fencing silently drops $r \in \{1, 2\} \ne 3$ and forwards only $3 = 3$ to the cerebellum.
 
 Formally, denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$, where $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ tracks lifecycle state, $g_j \in \mathbb{Z}_{+}$ is the monotonically increasing main generation, and $\mathcal{F}_j$ tracks read-only forks.
 
@@ -140,16 +149,16 @@ For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
 
-To inspect the Boolean logic of Eq. `(10-2)` at a glance, check all four live callback cases on our caller's switch to "Wednesday nonstop" plus baggage check:
+To inspect the Boolean logic of Eq. `(12-2)` at a glance, check all four live callback cases after our caller's two redirects to "Thursday morning nonstop" ($g_j = 3$) plus baggage check:
 
 | Task State $\sigma_j$ | Fork Flag $b_{\mathrm{fork}}$ | Callback Gen $r$ vs. Current $g_j$ | Admission $\mathcal{A}$ | Production Action |
 |---|---|---|---|---|
-| `running` | `0` (main run) | $r = 1 \ne g_j = 2$ | **`0` (Blocked)** | Late Tuesday lookup silently dropped so stale options never air |
-| `running` | `0` (main run) | $r = 2 = g_j = 2$ | **`1` (Admitted)** | Fresh Wednesday nonstop result matches latest epoch and plays aloud |
-| `running` | `1` (side `fork`) | $r = 1 \ne g_j = 2$ | **`1` (Admitted)** | Read-only baggage allowance query is orthogonal to main epoch and delivers |
+| `running` | `0` (main run) | $r \in \{1, 2\} \ne g_j = 3$ | **`0` (Blocked)** | Late Tuesday/Wednesday lookups silently dropped so stale options never air |
+| `running` | `0` (main run) | $r = 3 = g_j = 3$ | **`1` (Admitted)** | Fresh Thursday morning nonstop result matches $g_j=3$ and plays aloud |
+| `running` | `1` (side `fork`) | $r = 1 \ne g_j = 3$ | **`1` (Admitted)** | Read-only baggage allowance query is orthogonal to main epoch and delivers |
 | `cancelled` | `1` or `0` (any) | Any | **`0` (All Blocked)** | Caller cancelled the entire task; both main and forked callbacks drop |
 
-**Degenerate-limit & safety check**: First, without redirection or cancellation, $r = g_j = 1$ and $\sigma_j = \mathrm{running}$, so Eq. `(10-2)` evaluates identically to $1$, recovering standard async delivery. Second, any `task_send(main)` increments $g_j \leftarrow g_j + 1$, forcing $r < g_j$ and $\mathcal{A} = 0$ for every older main run—mathematically eliminating stale overrides. Third, `task_resolve(cancel)` zeroes the leading indicator, blocking both main runs and forks.
+**Degenerate-limit & safety check**: First, without redirection or cancellation, $r = g_j = 1$ and $\sigma_j = \mathrm{running}$, so Eq. `(12-2)` evaluates identically to $1$, recovering standard async delivery. Second, any `task_send(main)` increments $g_j \leftarrow g_j + 1$, forcing $r < g_j$ and $\mathcal{A} = 0$ for every older main run—mathematically eliminating stale overrides. Third, `task_resolve(cancel)` zeroes the leading indicator, blocking both main runs and forks.
 
 **Figure 119** connects the full cerebellum–cerebrum contract and back-brain tool surface: the cerebellum issues just 3 narrow primitives, the cerebrum pushes verified progress via `context_fetch`, `memory_search`, and `share`, and permission approvals or clarifications pause and resume cleanly via `task_resolve`.
 
@@ -158,7 +167,7 @@ To inspect the Boolean logic of Eq. `(10-2)` at a glance, check all four live ca
 **How to read Figure 119 in three steps**:
 
 1. **Start with the left/right split**: The left green **Cerebellum (`Fast 1 s Loop`)** owns live audiovisual full-duplex interaction, backchannels, and `200 ms` barge-in yield, immediately reassuring the caller with `"Sure, checking now"`. The right purple **Cerebrum (`Slow Async Loop`)** runs `2–15 s` deep reasoning, flight APIs, and the `<100 ms` memory bypass without ever blocking the foreground loop.
-2. **Inspect the center `TaskLedger` primitives and fence formula**: Across the top sit the three narrow primitives—`task_start` (create task $j$, bind epoch $r$), `task_send` (bump generation $g_j + 1$ on revision or fork a side-task), and **`task_resolve`** (cancel task, handle authorization approvals, or deliver clarifications)—directly above the red Eq. `(10-2)` admission rule.
+2. **Inspect the center `TaskLedger` primitives and fence formula**: Across the top sit the three narrow primitives—`task_start` (create task $j$, bind epoch $r$), `task_send` (bump generation $g_j + 1$ on revision or fork a side-task), and **`task_resolve`** (cancel task, handle authorization approvals, or deliver clarifications)—directly above the red Eq. `(12-2)` admission rule.
 3. **Trace the live rebooking timeline below**: At `t = 0 s`, `① Check Tue (r = 1)` launches $\to$ at `t = 1.2 s`, the caller interrupts with `② Change to Wed: gen g_j: 1 → 2` and spawns `③ Check Wed (r = 2)` $\to$ the late Tuesday callback is silently rejected at red `× r < g_j blocked`, while the fresh Wednesday result passes green `④ Allow Playback`. The bottom limit banner stresses that irreversible writes (charges, emails) still need auth gates, idempotency keys, and compensation.
 
 **Failure Boundary**: Whenever an external tool triggers irreversible side effects (such as charging a payment gateway), generation fencing only stops stale results from being spoken aloud—it cannot roll back already committed external writes. All mutating actions still require permission gates and idempotency keys.
@@ -236,7 +245,7 @@ The table below budgets per-hop latency for a 2026 8-hop cascaded stack versus a
 | **8. Downlink + Jitter Buffer** | SFU $\to$ client UDP + adaptive jitter buffer + audio render | `40–80` | `30–50` | Downlink WebRTC + render: `30–50` (typical `40–70`) |
 | **End-to-End V2V Total** | **User last phoneme $\to$ agent first audible phoneme** | **`510–850`** (non-overlapping sum `580–1100`) | **`270–480`** (non-overlapping sum `320–600`) | **`200–360`** (typical `320–520`) |
 
-> Note: Narrower totals relative to raw row sums reflect streaming overlap $\Delta_{\mathrm{ovl}}$ in Eq. `(10-4)`. Across this book, three V2V benchmarks map cleanly to distinct regimes: [Quickstart](00a_quickstart.md) (`1,150 ms`, 5-stage didactic estimate), this chapter's `E12-01`/`E12-02` (`785.0 ms` 8-hop production median, `P95 = 927.6 ms`), and [Appendix B](21_appendix-guide.md) `E21-10` (`1,001.8 ms` / `P95 = 1,297 ms` heavy-tail triage scenario).
+> Note: Narrower totals relative to raw row sums reflect streaming overlap $\Delta_{\mathrm{ovl}}$ in Eq. `(12-4)`. Across this book, three V2V benchmarks map cleanly to distinct regimes: [Quickstart](00a_quickstart.md) (`1,150 ms`, 5-stage didactic estimate), this chapter's `E12-01`/`E12-02` (`785.0 ms` 8-hop production median, `P95 = 927.6 ms`), and [Appendix B](21_appendix-guide.md) `E21-10` (`1,001.8 ms` / `P95 = 1,297 ms` heavy-tail triage scenario).
 
 During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an `800 ms` SLA, and then suffer severe SLA breaches in production. Below we derive **serial right-skewed tail amplification** quantitatively (see Appendix C §22.5 for formal queueing and $p_{99}$ tail convergence bounds).
 
@@ -272,7 +281,7 @@ Moreover, if each independent hop breaches its own `P95` tail with probability $
 
 $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
-**Degenerate-limit check**: Letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing Eq. `(10-4)` identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in Eq. `(10-5)` exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.
+**Degenerate-limit check**: Letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing Eq. `(12-4)` identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in Eq. `(12-5)` exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.
 
 In experiment `E12-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade's closed-form mean (`810.0 ms`) matches simulation (`809.5 ms`). Even though summed medians sit at `785.0 ms` (seemingly under `800 ms`), actual quantiles expose severe tail risk:
 
@@ -289,13 +298,13 @@ In experiment `E12-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade'
 2. **Next inspect panel `(b)`'s 6,000-trial Monte Carlo distributions and three dashed `p95` verticals**: Although `Legacy Cascade` has a `785 ms` median sum, right skew drives its measured `p50` to `803 ms`, **`p95` to `928 ms`**, and `p99` (`996 ms`) right up against the black **`1000 ms Interaction Lag Line`**. Meanwhile, `Opt. Cascade p95 = 421 ms` and `Native S2S p95 = 344 ms` stay safely in the left half.
 3. **Focus on the highest-leverage lever**: Eliminating serial hop count $M$ (removing inter-module serialization) and tightening per-hop variance $\sigma_i$ delivers far larger user-facing gains than shaving `10 ms` off one hop's median.
 
-> **Section Failure Boundary**: Equation `(10-4)` assumes independent hops. During regional cloud network jitter or co-located GPU memory-bandwidth contention, positive covariance $\operatorname{Cov}(L_i, L_j) > 0$ multiplies total variance far above the independent sum, driving measured `P99` well past independent Monte Carlo estimates.
+> **Section Failure Boundary**: Equation `(12-4)` assumes independent hops. During regional cloud network jitter or co-located GPU memory-bandwidth contention, positive covariance $\operatorname{Cov}(L_i, L_j) > 0$ multiplies total variance far above the independent sum, driving measured `P99` well past independent Monte Carlo estimates.
 
 <a name="sec-12-2-3"></a>
 
 ### 12.2.3 Speculative Pre-Generation (`EagerEndOfTurn`) & Adaptive Clause Chunking
 
-Without sacrificing cascaded text control, production stacks reclaim `250–400 ms` from the critical path via two temporal-overlap techniques. Equation `(10-6)` below serves as the book's sole derivation for `EagerEndOfTurn` speculative pre-generation (see [Chapter 11 §11.2.2](11_full-duplex-dialogue.md#sec-11-2-2) and `E11-04` for EOT trigger calibration):
+Without sacrificing cascaded text control, production stacks reclaim `250–400 ms` from the critical path via two temporal-overlap techniques. Equation `(12-6)` below serves as the book's sole derivation for `EagerEndOfTurn` speculative pre-generation (see [Chapter 11 §11.2.2](11_full-duplex-dialogue.md#sec-11-2-2) and `E11-04` for EOT trigger calibration):
 
 1. **Preemptive / Speculative Generation**: Pioneered by Deepgram Flux's `EagerEndOfTurn` and LiveKit Agents pre-generation, the orchestrator kicks off LLM prefill and first-token decoding $T_{\mathrm{lead}}$ early upon detecting high semantic completion rather than waiting for full silence expiry. If the user resumes speaking (`TurnResumed`) with false-alarm rate $p_{\mathrm{res}}$ and each discarded speculation costs fraction $r_{\mathrm{spec}}$ of a normal turn, expected latency savings and compute multiplier follow:
 
@@ -338,9 +347,9 @@ PSTN telephony applies two cascading degradations: bandpass filtering to `300–
 
 $$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat{x} = F^{-1}(Q_8[F(x)]) = \operatorname{sgn}(\hat{y})\frac{(1 + \mu)^{|\hat{y}|} - 1}{\mu} \tag{12-9}$$
 
-Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (`-32 dBFS`) into Eq. `(10-9)` by hand: linearly it spans only `2.5%` of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$—devoting `36%` of all quantization levels to quiet speech, or **`14.4×`** the resolution of linear PCM!
+Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (`-32 dBFS`) into Eq. `(12-9)` by hand: linearly it spans only `2.5%` of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$—devoting `36%` of all quantization levels to quiet speech, or **`14.4×`** the resolution of linear PCM!
 
-Across human speech's `40 dB` dynamic range, linear 8-bit PCM collapses to `18.74 dB` SQNR on quiet consonants (`-32 dBFS`), whereas Eq. `(10-9)` lifts `-32 dBFS` SQNR to **`36.23 dB`**—a **`+17.48 dB`** gain (`E12-07`).
+Across human speech's `40 dB` dynamic range, linear 8-bit PCM collapses to `18.74 dB` SQNR on quiet consonants (`-32 dBFS`), whereas Eq. `(12-9)` lifts `-32 dBFS` SQNR to **`36.23 dB`**—a **`+17.48 dB`** gain (`E12-07`).
 
 Companding rescues dynamic range, yet nothing can undo the **`3400 Hz` Nyquist brick wall**. Core acoustic energy distinguishing voiceless fricatives `/s/`, `/f/`, `/θ/`, and `/ʃ/`—along with vocal brightness and tension cues—resides in **`4.0–8.0 kHz`**.
 
@@ -414,12 +423,12 @@ $$\begin{aligned}
 \mathcal{H}_{\mathrm{mark}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \max_{k:\,\mathrm{mark}(k)=\mathrm{mark}(m)} t_k^{\mathrm{end}} \le t_{\mathrm{play}} \,\right\}.
 \end{aligned} \tag{12-10}$$
 
-Here $\theta_{\mathrm{cov}} \approx 0.5$ sets the audible word-coverage threshold. Verify Eq. `(10-10)` directly on words 6 and 7 of `E12-09` (`333.3 ms`/word, barge-in at $t_{\mathrm{play}} = 2{,}150.0\ \mathrm{ms}$): word 6 `[1666.5, 1999.8] ms` reaches `100% ≥ 50%` and stays; word 7 `[1999.8, 2333.1] ms` reaches only $(2150.0 - 1999.8) / 333.3 = \mathbf{45.1\%} < 50\%$ and is pruned cleanly alongside the remaining 17 unheard words.
+Here $\theta_{\mathrm{cov}} \approx 0.5$ sets the audible word-coverage threshold. Verify Eq. `(12-10)` directly on words 6 and 7 of `E12-09` (`333.3 ms`/word, barge-in at $t_{\mathrm{play}} = 2{,}150.0\ \mathrm{ms}$): word 6 `[1666.5, 1999.8] ms` reaches `100% ≥ 50%` and stays; word 7 `[1999.8, 2333.1] ms` reaches only $(2150.0 - 1999.8) / 333.3 = \mathbf{45.1\%} < 50\%$ and is pruned cleanly alongside the remaining 17 unheard words.
 
 These two rollback granularities map directly onto two industry protocols:
 
 - **Word/millisecond truncation (`conversation.item.truncate` & playout sync)**: OpenAI Realtime over WebRTC/SIP as well as LiveKit and Pipecat track playback clocks automatically. Over raw WebSocket, the client must report exact `audio_end_ms` via `conversation.item.truncate` to slice server-side audio tensors and text history in lockstep.
-- **Chunk-level mark acknowledgment (Twilio Media Streams `clear` + `mark`)**: The server tags each outbound audio chunk with a `mark`; on barge-in, it sends `clear` to drain the gateway buffer and retains only text up to the last `mark` echoed back as played (second line of Eq. `(10-10)`).
+- **Chunk-level mark acknowledgment (Twilio Media Streams `clear` + `mark`)**: The server tags each outbound audio chunk with a `mark`; on barge-in, it sends `clear` to drain the gateway buffer and retains only text up to the last `mark` echoed back as played (second line of Eq. `(12-10)`).
 
 Faster-than-real-time synthesis also introduces an overlooked billing drain—**Barge-In TTS Waste**:
 
@@ -429,7 +438,7 @@ where $C_{\mathrm{synth}}$ is billed synthesized characters and $C_{\mathrm{hear
 
 By contrast, OpenAI `audio_end_ms` retains exactly **`6` heard words** and Twilio `mark` conservatively retains **`4` words**—both cutting phantom tokens to **`0`**. That single interrupted turn suffers `223.53%` TTS waste; averaged across barge-in-heavy support calls, pre-buffered audio routinely inflates TTS bills by **`15%–35%`**.
 
-For the neural counterpart to this client truncation protocol—feeding only actually played waveforms back into the model's causal history via **Self-Listening** (`arXiv:2609.05592`, lifting AnchorSpeech from `7.8%` to `73.0%`)—see [Chapter 11 §11.2.3](11_full-duplex-dialogue.md#sec-11-2-3) (Eq. `(9-8)`).
+For the neural counterpart to this client truncation protocol—feeding only actually played waveforms back into the model's causal history via **Self-Listening** (`arXiv:2609.05592`, lifting AnchorSpeech from `7.8%` to `73.0%`)—see [Chapter 11 §11.2.3](11_full-duplex-dialogue.md#sec-11-2-3) (Eq. `(11-8)`).
 
 ![Figure 120 Post-interruption millisecond context rollback state machine and phantom-token removal pipeline](../figures_en/fig120_concept_bargein_rollback_state.png)
 
@@ -465,7 +474,7 @@ On speakerphones or laptops, even `5%` agent audio leaking back into the microph
 
 $$e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{12-12}$$
 
-Why divide the step size by reference energy $\|\mathbf{x}[n]\|_2^2 + \varepsilon$? Speech loudness fluctuates dramatically, so energy normalization prevents loud syllables from blowing up filter updates (while $\varepsilon$ prevents divide-by-zero during silence). To stop near-end barge-in speech from corrupting $\mathbf{w}[n]$, production cancellers pair Eq. `(10-12)` with a **Geigel double-talk detector (DTD)** freeze gate: whenever $|d[n]| > \gamma_{\mathrm{dtd}} \max_{0 \le k < L}|x[n-k]|$ (typical $\gamma_{\mathrm{dtd}} \approx 0.5$), freeze weights immediately!
+Why divide the step size by reference energy $\|\mathbf{x}[n]\|_2^2 + \varepsilon$? Speech loudness fluctuates dramatically, so energy normalization prevents loud syllables from blowing up filter updates (while $\varepsilon$ prevents divide-by-zero during silence). To stop near-end barge-in speech from corrupting $\mathbf{w}[n]$, production cancellers pair Eq. `(12-12)` with a **Geigel double-talk detector (DTD)** freeze gate: whenever $|d[n]| > \gamma_{\mathrm{dtd}} \max_{0 \le k < L}|x[n-k]|$ (typical $\gamma_{\mathrm{dtd}} \approx 0.5$), freeze weights immediately!
 
 A 4-step single-tap hand check (true gain $h = 0.5$, step size $\mu = 0.5$, constant far-end $x = 1$) makes convergence and blowup unmistakable:
 
@@ -599,7 +608,7 @@ Letting $K_c = \lfloor (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rfloor +
 
 $$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{12-16}$$
 
-On `E12-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=25{,}000,\ W_{\mathrm{win}}=8{,}000,\ K=40,\ K_c=23$), the sawtooth mean predicts $265{,}650 + 17\times 15{,}500 = 529{,}150$ tokens—matching simulated `527,450` closely and staying well beneath the Eq. `(10-16)` upper bound `673,650`.
+On `E12-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=25{,}000,\ W_{\mathrm{win}}=8{,}000,\ K=40,\ K_c=23$), the sawtooth mean predicts $265{,}650 + 17\times 15{,}500 = 529{,}150$ tokens—matching simulated `527,450` closely and staying well beneath the Eq. `(12-16)` upper bound `673,650`.
 
 **Degenerate limits & live API benchmarks (`E12-13` & `E12-14`)**:
 
@@ -625,7 +634,7 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 2. **Scan panel `(b)`'s matched `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` leads on the left; `Gemini 3.8 / 4 Live` aligned to the same 10-turn workload spans **`$0.029–$0.0423/min`** (tight sliding window to uncompressed, whereas `$0.023` is a 1-turn floor); two-tier `gpt-live-1.1` sits at **`$0.058–$0.070/min`**; and the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` exposes audio cache-busting risk immediately.
 3. **Wire the production billing alarm**: Promote per-turn `cached_input_tokens` hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.
 
-> **Section Failure Boundary**: Sliding-window compression in Eq. `(10-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.
+> **Section Failure Boundary**: Sliding-window compression in Eq. `(12-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.
 
 <a name="sec-12-4-3"></a>
 
@@ -715,7 +724,7 @@ In experiment `E12-16`, prefetching a `155.0 ms` bi-temporal graph lookup `450.0
 
 Partial-transcript prefetch is now evolving into dedicated **Voice and Audio RAG** pipelines along two complementary tracks:
 
-- **Dual-Agent Memory Router (`VoiceAgentRAG`, `arXiv:2603.02206`)**: Generalizes single-turn Eq. `(10-19)` prefetching by decoupling a continuous background *Slow Thinker*—which anticipates upcoming queries and pre-populates a sub-millisecond semantic cache—from a foreground *Fast Talker* that reads only from that hot cache.
+- **Dual-Agent Memory Router (`VoiceAgentRAG`, `arXiv:2603.02206`)**: Generalizes single-turn Eq. `(12-19)` prefetching by decoupling a continuous background *Slow Thinker*—which anticipates upcoming queries and pre-populates a sub-millisecond semantic cache—from a foreground *Fast Talker* that reads only from that hot cache.
 - **ASR-Free Native Audio RAG (`SpeechRAG` / `WavRAG` / `Step-Audio 2`)**: Running ASR before retrieval adds latency and propagates proper-noun transcription errors. **SpeechRAG** (`arXiv:2412.16500`) aligns speech embeddings directly to a frozen LLM retriever; **WavRAG** (`arXiv:2502.14727`, ACL 2025) introduces `WavRetriever` to embed raw audio into a shared semantic retrieval space; and open-weight **Step-Audio 2** (`arXiv:2507.16632`, Apache-2.0) integrates audio RAG and timbre search natively inside S2S dialogue.
 
 #### Acoustic Speaker Memory & Biometric Privacy Red Lines
@@ -809,7 +818,7 @@ The table below condenses all eight core mechanisms from this chapter into one-s
 | **PSTN `3.4 kHz` & Bluetooth HFP 1.5 CVSD** | Basic narrowband speech compatibility only | The `3.4 kHz` brick wall zeroes `4–8 kHz` fricative energy, causing spelled-code confusion and emotion blindness | Deploy telephony-tuned ASR, verbal read-back, and RFC 4733 DTMF; negotiate G.722/Opus/LC3-SWB when supported |
 | **WebAudio straight to `audioContext.destination`** | Headphone-only playback with zero speaker leakage | Triggers Chromium Bug 687574 severing browser AEC3 reference; `>50%` of speakerphone frames cause self-interruption loops | Play via native WebRTC tracks or route through `MediaStreamAudioDestinationNode` to an unmuted `<audio>` element |
 | **Streaming voice without playout rollback** | Half-duplex push-to-talk with no barge-in | At `RTF = 0.15`, mid-turn barge-in leaves up to `75%` unheard phantom text, causing false "as I just told you" replies | Enforce `conversation.item.truncate` (`audio_end_ms`) or Twilio `clear` + `mark` truncation |
-| **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `(10-2)`) plus write-operation approval gates |
+| **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `(12-2)`) plus write-operation approval gates |
 | **Dynamic prompt prefixes or uncompressed S2S** | Short single-turn voice commands only | Mutating timestamps/RAG in the prefix spikes OpenAI Realtime cost `3.5×–8×`; uncached 40-turn Gemini Live triples per-minute cost | Pin static prompts/profiles at prefix, alarm on cache-hit drops, and enable sliding-window compression |
 | **Self-hosting FP16 duplex GPUs below break-even** | Hard non-financial residency/compliance mandates only | Single-H100 FP16 holds only `4–5` continuous duplex streams (`$0.037/min` pre-labor), while 2-GPU HA at `50k min/mo` hits `$0.102/min` | Validate PMF on APIs; migrate to decoupled FP8 `vLLM-Omni` after crossing `280k–1.07M min/mo` |
 
@@ -824,7 +833,7 @@ All 18 exercises run deterministically in pure NumPy with zero GPU dependencies.
 .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --check
 ```
 
-All 18 exercises are organized along a progressive four-tier roadmap from hand-worked intuition to production cost accounting. Each exercise provides a self-contained prompt plus spoiler-free collapsible hints and step-by-step solutions—try working out the math or running the script before expanding:
+All 18 exercises are organized along a progressive four-tier roadmap from hand-worked intuition to production cost accounting. Each exercise provides a self-contained prompt plus spoiler-free collapsible hints and three-tier Hint / Key Step / Final Answer disclosures—try working out the math or running the script before expanding:
 
 | Four-Tier Learning Roadmap | Exercise IDs | Scope & Core Training Objectives |
 |---|---|---|
@@ -846,19 +855,25 @@ Using the shifted log-normal hop model $L_i = f_i + \mathrm{LogNormal}(\ln m_i, 
 Compute the sum of per-hop medians for all three paradigms and the percentage latency reduction achieved by Native S2S over the typical cascade.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Each hop's median is simply its floor $f_i$ plus its excess median $m_i$. Add the two numbers inside each parenthesis first, then sum across every chain and compare ratios.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Sum of per-hop medians $\sum_i (f_i + m_i)$**:
    - **Typical cascade (8 hops)**: $30 + 40 + 160 + 135 + 190 + 55 + 120 + 55 = \mathbf{785.0\ \mathrm{ms}}$;
    - **Optimized cascade (7 hops)**: $20 + 25 + 90 + 95 + 30 + 70 + 40 = \mathbf{370.0\ \mathrm{ms}}$;
    - **Native S2S (4 hops)**: $45 + 60 + 150 + 40 = \mathbf{295.0\ \mathrm{ms}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **Relative latency reduction**: $1 - 295.0 / 785.0 = 490.0 / 785.0 = \mathbf{62.42\%}$.
 3. **Takeaway & common pitfall**: Native S2S wins primarily by removing text finalization and inter-module serialization hops rather than magic single-step speed. Never promise this sum of medians as production `P50` or `P95`—see the stark reversal in `E12-02`.
 
@@ -868,20 +883,25 @@ Each hop's median is simply its floor $f_i$ plus its excess median $m_i$. Add th
 
 #### E12-02: `[Core · Hand + Zero-GPU Sim]` V2V Critical-Path Tail Amplification & SLA Compliance
 
-Continuing `E12-01`, assign the 8-hop typical cascade per-hop log-standard deviations $\sigma_i = 0.25, 0.30, 0.35, 0.35, 0.40, 0.30, 0.35, 0.30$. Use Eqs. `(10-3)`–`(10-4)` to compute the analytical expected total latency of the typical cascade, then run 6,000 Monte Carlo trials in `chapter12_experiments.py` to compare `P50`, `P95`, `P99`, and SLA pass rates across all three paradigms.
+Continuing `E12-01`, assign the 8-hop typical cascade per-hop log-standard deviations $\sigma_i = 0.25, 0.30, 0.35, 0.35, 0.40, 0.30, 0.35, 0.30$. Use Eqs. `(12-3)`–`(12-4)` to compute the analytical expected total latency of the typical cascade, then run 6,000 Monte Carlo trials in `chapter12_experiments.py` to compare `P50`, `P95`, `P99`, and SLA pass rates across all three paradigms.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Recall the shifted log-normal hop mean $\mu_i = f_i + m_i \exp(\sigma_i^2 / 2)$: whenever $\sigma_i > 0$, $\exp(\sigma_i^2 / 2) > 1$, so every hop's mean systematically exceeds its median due to the right tail.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Analytical mean (Eqs. `(10-3)`–`(10-4)`)**: Summing $f_i + m_i \exp(\sigma_i^2 / 2)$ across all 8 hops gives $\mathbb{E}[L_{\mathrm{V2V}}] = \mathbf{810.0\ \mathrm{ms}}$—already `25.0 ms` above the `785.0 ms` median sum, closely matching the 6,000-trial simulated mean of `809.5 ms`.
+1. **Analytical mean (Eqs. `(12-3)`–`(12-4)`)**: Summing $f_i + m_i \exp(\sigma_i^2 / 2)$ across all 8 hops gives $\mathbb{E}[L_{\mathrm{V2V}}] = \mathbf{810.0\ \mathrm{ms}}$—already `25.0 ms` above the `785.0 ms` median sum, closely matching the 6,000-trial simulated mean of `809.5 ms`.
 2. **Quantile comparison across paradigms**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Paradigm | Sum of Medians | Sim `P50` | Sim `P95` | Sim `P99` | Target SLA Pass Rate |
 |---|---:|---:|---:|---:|---:|
@@ -902,19 +922,24 @@ A cascaded pipeline has baseline latency $680.0\ \mathrm{ms}$ and LLM $\mathrm{T
 Separately, for an LLM emitting $35\ \mathrm{words/s}$, TTS $\mathrm{TTFB} = 100.0\ \mathrm{ms}$, $\mathrm{RTF} = 0.15$, and speaking rate $2.6\ \mathrm{words/s}$, compare 4-word first-clause vs. 14-word full-sentence TTFA and verify seamless handoff.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 To verify gap-free handoff, compare how long the opening 4 words play aloud ($4 / 2.6\ \mathrm{s}$) against how long generating plus synthesizing the remaining 10 words takes ($10/35 + 0.15 \times 10/2.6\ \mathrm{s}$). Whenever playback exceeds ready time, the join is seamless.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Speculative pre-generation (Eq. `(10-6)`)**: Because $T_{\mathrm{lead}} = 160.0 < 190.0\ \mathrm{ms}$, each hit saves `160.0 ms`:
+1. **Speculative pre-generation (Eq. `(12-6)`)**: Because $T_{\mathrm{lead}} = 160.0 < 190.0\ \mathrm{ms}$, each hit saves `160.0 ms`:
    - At $p_{\mathrm{res}} = 0.10$: expected savings $(1 - 0.10) \times 160.0 = \mathbf{144.0\ \mathrm{ms}}$, compute multiplier $1 + 0.10 \times 0.65 = \mathbf{1.065\times}$;
    - At $p_{\mathrm{res}} = 0.25$: expected savings $(1 - 0.25) \times 160.0 = \mathbf{120.0\ \mathrm{ms}}$, compute multiplier $1 + 0.25 \times 0.65 = \mathbf{1.1625\times}$.
-2. **First-clause chunking (Eq. `(10-7)`)**:
+2. **First-clause chunking (Eq. `(12-7)`)**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 $$\mathrm{TTFA}_{\mathrm{clause}} = \frac{4}{35}\times 1000 + 100.0 = 214.3\ \mathrm{ms}, \qquad
 \mathrm{TTFA}_{\mathrm{sent}} = \frac{14}{35}\times 1000 + 100.0 = 500.0\ \mathrm{ms}$$
@@ -932,20 +957,25 @@ Net TTFA savings equal $500.0 - 214.3 = \mathbf{285.7\ \mathrm{ms}}$. The openin
 Stream 1,500 audio frames ($20\ \mathrm{ms}$ each) over a link with $40.0\ \mathrm{ms}$ one-way transit and $8.0\ \mathrm{ms}$ jitter standard deviation. WebRTC uses a fixed $40.0\ \mathrm{ms}$ jitter buffer plus PLC; WebSocket uses ordered TCP with a $200.0\ \mathrm{ms}$ initial RTO and exponential backoff. Run `chapter12_experiments.py` to compare `P95`, `P99`, and playback freezes (inter-delivery gap $> 50\ \mathrm{ms}$) at $2\%$ and $5\%$ random loss.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Compare against Figure 149: WebRTC conceals missing frames locally without waiting for retransmits, so playout delay equals one-way transit plus jitter buffer. TCP stalls a dozen healthy frames behind every dropped packet for at least one full RTO.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **WebRTC (UDP)**: Dropped or late frames are concealed locally via PLC, locking playout latency at $40.0 + 40.0 = \mathbf{80.0\ \mathrm{ms}}$—even at `5%` loss, `P95` stays flat at **`80.0 ms`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **WebSocket (TCP HoL blocking)**:
    - **At `2%` loss**: TCP `P95` climbs to **`208.0 ms`** (`2.60×` WebRTC);
    - **At `5%` loss**: TCP `P95` jumps to **`248.0 ms`** (**`3.10×`** WebRTC), `P99` hits **`353.6 ms`**, and the 30-second stream suffers **`61` audible freezes**.
-3. **Common pitfall**: Assuming WebRTC guarantees UDP everywhere—when corporate firewalls block UDP, ICE silently falls back to `TURN over TCP`, reviving this exact `3.10×` HoL freeze cliff.
 
 </details>
 
@@ -953,17 +983,17 @@ Compare against Figure 149: WebRTC conceals missing frames locally without waiti
 
 #### E12-05: `[Core · Zero-GPU Sim]` Opus 20 ms Burst Packet Loss: Zero-Fill vs. Causal Linear PLC
 
-Apply $5\%$ bursty packet loss (burst continuation probability `0.35`, dropping 6 frames out of 128) to a 40,960-sample, `16 kHz` wideband speech probe segmented into $20\ \mathrm{ms}$ frames. Run `simulate_packet_loss_plc` (Eq. `(10-8)`) to compare naive zero-fill against autocorrelation-gated causal pitch extrapolation with boundary crossfading on SNR, Log-Spectral Distance (LSD), and boundary click MSE.
+Apply $5\%$ bursty packet loss (burst continuation probability `0.35`, dropping 6 frames out of 128) to a 40,960-sample, `16 kHz` wideband speech probe segmented into $20\ \mathrm{ms}$ frames. Run `simulate_packet_loss_plc` (Eq. `(12-8)`) to compare naive zero-fill against autocorrelation-gated causal pitch extrapolation with boundary crossfading on SNR, Log-Spectral Distance (LSD), and boundary click MSE.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Why split voiced and unvoiced branches? Periodic vowels extrapolate cleanly by repeating pitch cycle $\hat{T}_0$, whereas noise-like fricatives (`/s/`) develop a harsh metallic buzz if repeated periodically and must decay exponentially instead.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Quantitative comparison**:
 
@@ -971,6 +1001,11 @@ Why split voiced and unvoiced branches? Periodic vowels extrapolate cleanly by r
 |---|---:|---:|---:|---:|
 | **Naive zero-fill** | $6$ | $13.50\ \mathrm{dB}$ | $0.79\ \mathrm{dB}$ | Baseline |
 | **Causal linear PLC** | $6$ | $14.50\ \mathrm{dB}$ | $0.46\ \mathrm{dB}$ | $75.46\%$ reduction |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 2. **Takeaway & common pitfall**: A `+1.00 dB` waveform SNR gain looks modest on paper, yet cutting LSD from `0.79` to `0.46 dB` and slashing boundary click MSE by **`75.46%`** (`92.70%` on the companion WAV pair) transforms perceived smoothness—audition `ch12_loss5_zerofill.wav` vs. `ch12_loss5_linear_plc.wav` directly.
 
@@ -983,20 +1018,25 @@ Why split voiced and unvoiced branches? Periodic vowels extrapolate cleanly by r
 Using the `16 kHz` wideband probe from `E12-05` (containing `[4.5, 6.6] kHz` voiceless fricative bursts), measure the spectral energy share inside `[3.8, 7.6] kHz`. Then filter through Bluetooth HFP 1.6 mSBC (`[50, 7000] Hz`) and PSTN G.711 / HFP 1.5 CVSD (`[300, 3400] Hz`), computing fricative survival rates and attenuation in $\mathrm{dB}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Compare the fricative burst band `[4.5, 6.6] kHz` directly against each channel's upper cutoff (`7.0 kHz` vs. `3.4 kHz`)—you can predict both survival numbers before even running the script.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Original fricative share**: Exactly **`18.86%`** of the clean wideband probe's energy resides in `[3.8, 7.6] kHz`.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **Channel truncation comparison**:
    - **Bluetooth HFP 1.6 mSBC (`7 kHz` wideband)**: Passband fully covers the sibilant burst, retaining **`100.0%`** of fricative energy;
    - **PSTN G.711 & Bluetooth HFP 1.5 CVSD (`3.4 kHz` narrowband)**: The `3.4 kHz` brick wall wipes out the band completely, dropping survival to **`0.0%`** (**`-112.76 dB`** attenuation).
-3. **Common pitfall**: Assuming naive `8 kHz → 16 kHz` upsampling restores voice clarity—upsampling cannot reconstruct `4.5–6.6 kHz` fricative energy that was physically filtered away.
 
 </details>
 
@@ -1004,20 +1044,25 @@ Compare the fricative burst band `[4.5, 6.6] kHz` directly against each channel'
 
 #### E12-07: `[Core · Hand + Zero-GPU Sim]` ITU-T G.711 $\mu$-Law Companding vs. 8-Bit Linear PCM
 
-Using Eq. `(10-9)`, apply symmetric mid-tread 8-bit ITU-T $\mu$-law companding ($\mu = 255$) and 8-bit uniform linear PCM to an `8 kHz`, `440 Hz` sinusoid at two levels: a loud vowel (`-6.0 dBFS`, amplitude `0.50`) and a soft consonant (`-32.0 dBFS`, amplitude `0.025`). Compute all four SQNR values and $\mu$-law's quiet-speech advantage.
+Using Eq. `(12-9)`, apply symmetric mid-tread 8-bit ITU-T $\mu$-law companding ($\mu = 255$) and 8-bit uniform linear PCM to an `8 kHz`, `440 Hz` sinusoid at two levels: a loud vowel (`-6.0 dBFS`, amplitude `0.50`) and a soft consonant (`-32.0 dBFS`, amplitude `0.025`). Compute all four SQNR values and $\mu$-law's quiet-speech advantage.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Uniform quantization holds noise power constant, so every `6 dB` drop in signal level loses `6 dB` of SQNR. Logarithmic companding stretches small amplitudes near zero, allocating far finer steps to soft consonants.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Hand-worked mapping**: Amplitude $x = 0.025$ maps via Eq. `(10-9)` to $F(0.025) = \ln(1 + 255 \times 0.025) / \ln 256 \approx 0.360$, granting `14.4×` as many quantization levels as linear PCM.
+1. **Hand-worked mapping**: Amplitude $x = 0.025$ maps via Eq. `(12-9)` to $F(0.025) = \ln(1 + 255 \times 0.025) / \ln 256 \approx 0.360$, granting `14.4×` as many quantization levels as linear PCM.
 2. **Four-way SQNR comparison**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Signal Level | 8-Bit Linear PCM SQNR | 8-Bit $\mu$-Law SQNR | $\mu$-Law Advantage |
 |---|---:|---:|---:|
@@ -1032,23 +1077,28 @@ Uniform quantization holds noise power constant, so every `6 dB` drop in signal 
 
 #### E12-08: `[Core · Zero-GPU Sim]` Chromium Bug 687574 Echo Self-Barge-In & NLMS Convergence
 
-Simulate a 1-second hands-free clip where the far-end agent speaks and the near-end user stays silent, with echo delay `24.0 ms`, main-path gain `0.40`, and VAD threshold `0.045` RMS. Compare false self-barge-in frame rates at `ERLE = 0 dB` (Chromium Bug 687574) vs. `ERLE = 22.0 dB` (healthy AEC3). Also run 48-tap `4 kHz` NLMS (Eq. `(10-12)`, step `0.18`) for 2 seconds and compare initial vs. final `250 ms` ERLE.
+Simulate a 1-second hands-free clip where the far-end agent speaks and the near-end user stays silent, with echo delay `24.0 ms`, main-path gain `0.40`, and VAD threshold `0.045` RMS. Compare false self-barge-in frame rates at `ERLE = 0 dB` (Chromium Bug 687574) vs. `ERLE = 22.0 dB` (healthy AEC3). Also run 48-tap `4 kHz` NLMS (Eq. `(12-12)`, step `0.18`) for 2 seconds and compare initial vs. final `250 ms` ERLE.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 `22 dB` attenuation scales echo amplitude by $10^{-22/20} \approx 0.0794$. From cold start $\mathbf{w}[0] = \mathbf{0}$, adaptive weights have not yet learned the room impulse response during the opening `250 ms`, keeping early ERLE far lower than steady state.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Unreferenced echo vs. healthy AEC3**:
    - **No reference (`0 dB` ERLE)**: Fully **`53.19%`** of far-end frames trip VAD, trapping the agent in an infinite self-barge-in loop;
    - **Active AEC3 (`22.0 dB` ERLE)**: Echo amplitude scales down to `0.0794×`, dropping false triggers to **`0.0%`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **48-tap NLMS cold-start convergence**: Opening `250 ms` transient ERLE averages only **`8.94 dB`**, before converging to **`29.11 dB`** over the final `250 ms`.
-3. **Common pitfall**: Routing WebAudio to a hidden `<audio>` element (Figure 120(b)) while setting `muted = true`—browsers optimize away muted sinks and sever the AEC reference bus all over again.
 
 </details>
 
@@ -1056,24 +1106,29 @@ Simulate a 1-second hands-free clip where the far-end agent speaks and the near-
 
 #### E12-09: `[Core · Hand Calculation]` Faster-than-Real-Time Phantom Context & Millisecond Rollback
 
-An agent prepares a 24-word reservation confirmation (`110` non-space synthesized characters total; first 6 words contain `34` characters; `333.3 ms` per word; one Twilio `mark` every 4 words) via streaming TTS at $\mathrm{RTF} = 0.15$. The caller barges in after `2,150.0 ms` of client playback. Using Eqs. `(10-10)` and `(10-11)`, compute total duration, synthesis wall time, unplayed buffered audio, naive phantom-word share, retained words under OpenAI `audio_end_ms` vs. Twilio `mark`, and single-turn TTS waste ratio.
+An agent prepares a 24-word reservation confirmation (`110` non-space synthesized characters total; first 6 words contain `34` characters; `333.3 ms` per word; one Twilio `mark` every 4 words) via streaming TTS at $\mathrm{RTF} = 0.15$. The caller barges in after `2,150.0 ms` of client playback. Using Eqs. `(12-10)` and `(12-11)`, compute total duration, synthesis wall time, unplayed buffered audio, naive phantom-word share, retained words under OpenAI `audio_end_ms` vs. Twilio `mark`, and single-turn TTS waste ratio.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Check word 7's played coverage: words 1–6 end at $6 \times 333.3 = 1{,}999.8\ \mathrm{ms}$. Test whether the remaining $2{,}150.0 - 1{,}999.8 = 150.2\ \mathrm{ms}$ reaches half a word (`50%`).
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Duration & pre-buffer ledger**: Total duration is $24 \times 333.3 = \mathbf{7{,}999.2\ \mathrm{ms}}$; synthesis finishes in $7{,}999.2 \times 0.15 = \mathbf{1{,}199.9\ \mathrm{ms}}$; at `2,150.0 ms` barge-in, $7{,}999.2 - 2{,}150.0 = \mathbf{5{,}849.2\ \mathrm{ms}}$ sits unplayed in the buffer.
-2. **Rollback granularity comparison (Eq. `(10-10)`)**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+2. **Rollback granularity comparison (Eq. `(12-10)`)**:
    - **OpenAI `audio_end_ms` ($\theta_{\mathrm{cov}} = 50\%$)**: Word 6 ends at `1,999.8 ms` (kept); word 7 plays only $(2{,}150.0 - 1{,}999.8) / 333.3 = 45.1\% < 50\%$ (pruned) $\implies$ retains **`6` words**, `0` phantom words;
    - **Twilio `mark` rollback**: `m0` (words 1–4) finishes at `1,333.2 ms` (acked), while `m1` (words 5–8, ending `2,666.4 ms`) is unacked $\implies$ conservatively retains **`4` words**, `0` phantom words.
-3. **Naive phantom ratio & TTS waste (Eq. `(10-11)`)**: Without rollback, 18 unheard words persist in history—a **`75.0%`** phantom-word share (unplayed duration share $(7999.2 - 2150.0)/7999.2 = 73.1\%$). Single-turn TTS waste reaches $(110 - 34) / 34 = \mathbf{223.53\%}$.
-4. **Common pitfall**: Never estimate unplayed phantom ratio from synthesis speed—unplayed duration share depends strictly on the barge-in cutoff `(T_gen - T_play)/T_gen` (see Figure 120(a)).
+3. **Naive phantom ratio & TTS waste (Eq. `(12-11)`)**: Without rollback, 18 unheard words persist in history—a **`75.0%`** phantom-word share (unplayed duration share $(7999.2 - 2150.0)/7999.2 = 73.1\%$). Single-turn TTS waste reaches $(110 - 34) / 34 = \mathbf{223.53\%}$.
 
 </details>
 
@@ -1091,21 +1146,26 @@ While the agent is actively speaking, four async background tools launch in para
 Trace the scheduler's exact action at each callback, at $t = 2800\ \mathrm{ms}$ filler polling, and at $t = 3000\ \mathrm{ms}$ utterance completion.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentence), and `INTERRUPT` (preempt speech immediately) onto the timeline, then check each in-flight tool's elapsed wait against `1500 ms` at `t = 2800 ms`.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **`450 ms` (`c_crm`, `SILENT`)**: Written silently into background state—neither interrupts nor queues speech.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **`900 ms` (`c_flight`, `WHEN_IDLE`)**: Because the agent is mid-sentence, the result queues until playback finishes.
 3. **`1100 ms` (`c_fraud`, `INTERRUPT`)**: High-priority fraud alert preempts speech immediately and announces aloud.
 4. **`2800 ms` filler watchdog**: `c_slow` has waited $2800 - 1200 = 1600 \ge 1500\ \mathrm{ms}$, so only `c_slow` emits a transitional holding filler.
 5. **`3000 ms` sentence completion**: Once the agent becomes idle, queued `c_flight` flushes automatically.
-6. **Common pitfall**: Tagging routine flight lookups as `INTERRUPT` slices ongoing speech mid-clause and ruins conversational flow.
 
 </details>
 
@@ -1113,30 +1173,35 @@ Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentenc
 
 #### E12-11: `[Challenge ★ · Hand Walkthrough]` Gander Cerebellum–Brain Primitives & `TaskLedger` Generation Fencing
 
-In Gander's dual-brain architecture, the cerebellum launches a background `flight_search` task via `task_start` (initial generation $g = 1$). The caller then asks a side question about baggage (`task_send(mode=fork)`), followed by switching to Wednesday nonstops (`task_send(mode=main)`). Afterwards, a stale worker ($r = 1$) replies before the fresh worker ($r = 2$). Using Eq. `(10-2)`, trace the generation counter and adjudicate both deliveries; then use Eq. `(10-1)` to count control values and the total text-token budget $N_{\mathrm{tot}} = \sum_t N_t$ over the 10-second trace below.
+In Gander's dual-brain architecture, the cerebellum launches a background `flight_search` task via `task_start` (initial generation $g = 1$). The caller then asks a side question about baggage (`task_send(mode=fork)`), followed by switching to Wednesday nonstops (`task_send(mode=main)`). Afterwards, a stale worker ($r = 1$) replies before the fresh worker ($r = 2$). Using Eq. `(12-2)`, trace the generation counter and adjudicate both deliveries; then use Eq. `(12-1)` to count control values and the total text-token budget $N_{\mathrm{tot}} = \sum_t N_t$ over the 10-second trace below.
 
 10-second trace (one chunk per second; the number after the colon is $N_t$ for that chunk): `listen:0`, `speak:8`, `speak:4`, `listen:0`, `interrupt:0`, `speak:12`, `listen:0`, `speak:6`, `listen:0`, `speak:9`. At second 2 the cerebellum also sends one `task_start` over the dedicated special-token bypass.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
-Check Eq. `(10-2)`: `fork` never bumps $g$ and passes via $b_{\mathrm{fork}} = 1$; `main` redirection increments authoritative generation to $g = 2$, forcing every late main callback with $r < g$ to evaluate to `0`.
+Check Eq. `(12-2)`: `fork` never bumps $g$ and passes via $b_{\mathrm{fork}} = 1$; `main` redirection increments authoritative generation to $g = 2$, forcing every late main callback with $r < g$ to evaluate to `0`.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Generation trace & admission gate (Eq. `(10-2)`)**:
+1. **Generation trace & admission gate (Eq. `(12-2)`)**:
    - `task_send(fork)`: read-only side branch leaves primary generation at $g = 1$;
    - `task_send(main)`: redirecting to Wednesday nonstops bumps authoritative generation to $g = 2$;
    - Callback verdicts: stale main reply $r = 1 \ne g = 2 \implies \mathcal{A} = \mathbf{0}$ (fenced and dropped); fresh reply $r = 2 = g = 2 \implies \mathcal{A} = \mathbf{1}$ (admitted to cerebellum for playback).
-2. **Chunk-structure accounting (Eq. `(10-1)`)**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+2. **Chunk-structure accounting (Eq. `(12-1)`)**:
    - 10 chunks in total: `listen` 4, `speak` 5, `interrupt` 1;
    - $N_{\mathrm{tot}} = 0 + 8 + 4 + 0 + 0 + 12 + 0 + 6 + 0 + 9 = \mathbf{39}$ text tokens, with $N_t = 0$ in 5 chunks;
    - mean $N_t$ over `speak` chunks $= 39 / 5 = \mathbf{7.8}$;
    - $N_t$ is chosen by the model per chunk, so there is no fixed text-to-speech expansion ratio; `task_start` is not a control value and travels on the special-token bypass.
-3. **Common pitfall**: Assuming generation fencing rolls back already-committed external API writes (such as card charges)—mutating writes still require permission gates and idempotency keys.
 
 </details>
 
@@ -1144,23 +1209,28 @@ Check Eq. `(10-2)`: `fork` never bumps $g$ and passes via $b_{\mathrm{fork}} = 1
 
 #### E12-12: `[Warm-Up · Hand Calculation]` Cascaded Per-Minute Unit Economics & Barge-In TTS Tax
 
-Under the standard 5-minute, 10-turn call profile (1,000-token system prompt, 100-token per-turn growth, 50 output tokens/turn; $40\%$ agent talk share at $850\ \mathrm{chars/min}$), apply Eq. `(10-13)` to compare two cascaded stacks:
+Under the standard 5-minute, 10-turn call profile (1,000-token system prompt, 100-token per-turn growth, 50 output tokens/turn; $40\%$ agent talk share at $850\ \mathrm{chars/min}$), apply Eq. `(12-13)` to compare two cascaded stacks:
 
 - **Budget WebRTC**: STT `$0.0048/min`, LLM input/cached/output `$0.15 / $0.075 / $0.60` per 1M tokens, TTS `$0.030/1k chars`, WebRTC `$0.0015/min`, `20%` barge-in waste.
 - **Standard PSTN**: STT `$0.0065/min`, LLM `$0.25 / $0.025 / $2.00` per 1M tokens, TTS `$0.040/1k chars`, telephony transport `$0.0125/min`, evaluated at both `20%` and `35%` barge-in waste.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 First compute heard characters per minute ($0.40 \times 850 = 340$), multiply by $(1 + \eta_{\mathrm{waste}})$ for billed TTS characters, and then sum STT + LLM + TTS + transport line by line.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Text & character totals**: Across 10 turns, text input totals $10 \times 1000 + 45 \times 100 = 14{,}500$ tokens (`1,900` uncached, `12,600` cached) with `500` output tokens. Heard speech averages `340 chars/min`, scaling to `408 chars/min` at `20%` waste and `459 chars/min` at `35%` waste.
-2. **Three-tier cost breakdown (Eq. `(10-13)`)**:
+2. **Three-tier cost breakdown (Eq. `(12-13)`)**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Cascaded Profile | STT | LLM (Share) | TTS (Share) | Transport | Total per Minute |
 |---|---:|---:|---:|---:|---:|
@@ -1176,28 +1246,33 @@ First compute heard characters per minute ($0.40 \times 850 = 340$), multiply by
 
 #### E12-13: `[Core · Hand Calculation]` Native S2S Quadratic Billing, Cache Busting & Two-Tier Models
 
-Using `gpt-realtime-2.1` rates (audio in/cached/out `$32 / $0.40 / $64` per 1M tokens; text `$4 / $0.40 / $24` per 1M; 1,000-token system prompt), evaluate Eqs. `(10-14)`–`(10-15)` on a 5-minute call (`1,200` fresh audio input tokens, `2,400` audio output tokens, `40` text output tokens/turn):
+Using `gpt-realtime-2.1` rates (audio in/cached/out `$32 / $0.40 / $64` per 1M tokens; text `$4 / $0.40 / $24` per 1M; 1,000-token system prompt), evaluate Eqs. `(12-14)`–`(12-15)` on a 5-minute call (`1,200` fresh audio input tokens, `2,400` audio output tokens, `40` text output tokens/turn):
 
 1. Compare cached vs. cache-busted per-minute cost and surge multiplier over 10 turns;
 2. Repeat with the same total audio split across 25 rapid turns (`48` audio in + `96` audio out + `16` text out per turn) when prefix caching breaks;
 3. Contrast `mini` cached pricing (audio `$10/$0.30/$20`, text `$0.60/$0.06/$2.40`) and two-tier `gpt-live-1.1` (`$0.0500/min` active voice frontend—entering `$0.0200/min` standby only while WebRTC inference is paused—plus `+$0.0080/min` cached backend reasoning LLM tokens).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: splitting into 25 turns shrinks per-turn $\Delta_{\mathrm{hist}}$ to `2/5`, yet inflates re-send pair count $K(K-1)/2$ from `45` to `300` (`6.67×`)!
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **10 turns cached vs. busted**: With $\Delta_{\mathrm{hist}} = 360$, re-sent audio history totals $45 \times 360 = 16{,}200$ tokens:
    - **Cached**: history audio $\$0.0065$ + fresh/out audio $\$0.1920$ + text $\$0.0172$ = $\$0.2157$ $\implies$ **`$0.0431/min`**;
    - **Cache-busted**: history audio surges `80×` to `$0.5184`, and 9 uncached prompt repeats lift text to `$0.0496` $\implies$ `$0.7600` total, or **`$0.1520/min`** (**`3.52×`** surge).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **25 rapid turns cache-busted**: $\Delta_{\mathrm{hist}} = 48 + 96 = 144$, so re-sent history jumps to $300 \times 144 = 43{,}200$ tokens ($\$1.3824$) + fresh/out audio $\$0.1920$ + text $\$0.1096$ = $\$1.6840$ $\implies$ **`$0.3368/min`** (**`7.81×`** the cached 10-turn baseline!).
 3. **Economy & two-tier lines**: Cached `mini` drops to **`$0.0134/min`**; across continuous 10-turn dialogue `gpt-live-1.1` remains active (`$0.0500/min` frontend) plus `+$0.0080/min` cached backend LLM tokens for $0.0500 + 0.0080 = \mathbf{\$0.0580/\mathrm{min}}$—avoiding audio re-send compounding, though uncached backend text still scales linearly with turns.
-4. **Common pitfall**: Forgetting that cache busting also un-caches the `1,000`-token system prompt across all $K - 1$ follow-up turns (`+$0.0324` on the 10-turn call), or blending `$0.02/min` WebRTC paused-standby rates into continuous active dialogue.
 
 </details>
 
@@ -1205,28 +1280,33 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
 
 #### E12-14: `[Core · Hand + Zero-GPU Sim]` Uncached S2S Compounding, Sliding Compression & Video Surcharge
 
-Consider an uncached S2S API (`gemini-3.8-live` / `gemini-4-live` shared-rate profile: audio `$3` in / `$12` out per 1M tokens; text `$0.75` in / `$4.50` out; 1,000-token system prompt). Each turn streams 30 s audio input (`750` tokens), 12 s audio output (`300` tokens), and `80` text output tokens at 2 turns/min. Using Eq. `(10-16)`, calculate:
+Consider an uncached S2S API (`gemini-3.8-live` / `gemini-4-live` shared-rate profile: audio `$3` in / `$12` out per 1M tokens; text `$0.75` in / `$4.50` out; 1,000-token system prompt). Each turn streams 30 s audio input (`750` tokens), 12 s audio output (`300` tokens), and `80` text output tokens at 2 turns/min. Using Eq. `(12-16)`, calculate:
 
 1. Per-minute cost for 10 uncompressed turns (`5 min`) vs. 40 uncompressed turns (`20 min`);
 2. Per-minute cost and percentage savings on the 40-turn call with `contextWindowCompression` (`trigger = 25,000`, `window = 8,000` tokens);
 3. The extra per-minute video surcharge of adding `1 FPS` low-resolution video (official `70 tokens/frame`, or `2,100` video tokens per `30 s` turn at `$1.00/M`) to the 10-turn call.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Per-turn history growth is $\Delta_{\mathrm{hist}} = 750 + 300 = 1{,}050$. Across 40 uncompressed turns, history resends $40 \times 39 / 2 = 780$ times, whereas sliding compression caps history in a sawtooth and reduces scaling from $O(K^2)$ to $O(K)$.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Uncompressed compounding**:
    - **5 min (10 turns)**: Re-sent audio history $45 \times 1{,}050 = 47{,}250$ tokens $\implies$ **`$0.0423/min`**;
    - **20 min (40 turns)**: Re-sent audio jumps to $780 \times 1{,}050 = 819{,}000$ tokens (`$2.457`, `89.8%` of total spend) $\implies$ **`$0.1368/min`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **40 turns with sliding compression**: Triggering above `25,000` compacts media history back to `7,000` tokens, trimming re-sent audio to `527,450` tokens and pulling cost back to **`$0.0930/min`**—saving **`31.98%`**.
 3. **`1 FPS` low-resolution video tax**: At `1 FPS × 70 = 2,100` video tokens per `30 s` turn, fresh plus re-sent video over 10 turns totals $(10 + 45) \times 2{,}100 = 115{,}500$ tokens (`$0.1155`), adding **`+$0.0231/min`**.
-4. **Common pitfall**: Counting only fresh video frames ($10 \times 2{,}100 = 21{,}000$) while forgetting the `94,500` historical video tokens re-sent quadratically across turns!
 
 </details>
 
@@ -1234,32 +1314,37 @@ Per-turn history growth is $\Delta_{\mathrm{hist}} = 750 + 300 = 1{,}050$. Acros
 
 #### E12-15: `[Core · Hand Calculation]` Self-Hosted H100 Bandwidth Ceiling & Monthly Break-Even Scale
 
-One rented cloud H100 `80 GiB` SXM costs `$3.50/h`, with `3.35 TB/s` peak HBM3 bandwidth (`65%` effective utilization) and $U_{\mathrm{eff}} = 35\%$ diurnal utilization. Applying Eqs. `(10-17)`–`(10-18)`, compute:
+One rented cloud H100 `80 GiB` SXM costs `$3.50/h`, with `3.35 TB/s` peak HBM3 bandwidth (`65%` effective utilization) and $U_{\mathrm{eff}} = 35\%$ diurnal utilization. Applying Eqs. `(12-17)`–`(12-18)`, compute:
 
 1. Single-pass read time for `13.69 GiB` binary (`14.7 GB` decimal) FP16 weights;
 2. Diurnal pure-compute cost per minute for continuous full-duplex PersonaPlex (`4.5` streams/GPU) vs. decoupled FP8 `vLLM-Omni` (`42` streams/GPU), plus the 2-GPU HA floor ($N_{\mathrm{HA}} = 2$, `730 h/mo`) at `50,000 min/mo`;
 3. Monthly break-even volumes $M^*$ against `$0.060`, `$0.035`, and `$0.020/min` APIs given $F_{\mathrm{ops}} = \$15{,}000/\mathrm{mo}$ fixed MLOps overhead and `$0.006/min` variable self-hosting cost.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Never forget to divide by diurnal utilization `0.35` when computing GPU cost per minute (idle overnight GPUs still accrue rent!). Break-even volume is simply fixed monthly ops overhead divided by per-minute savings.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Single weight-read floor (Eq. `(10-17)`)**: Effective bandwidth $3.35 \times 1000 \times 0.65 = 2{,}177.5\ \mathrm{GB/s}$, giving $14.7 / 2177.5 \times 1000 = \mathbf{6.75\ \mathrm{ms}}$.
+1. **Single weight-read floor (Eq. `(12-17)`)**: Effective bandwidth $3.35 \times 1000 \times 0.65 = 2{,}177.5\ \mathrm{GB/s}$, giving $14.7 / 2177.5 \times 1000 = \mathbf{6.75\ \mathrm{ms}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **Pure compute unit cost & low-volume HA floor**:
    - Continuous duplex FP16: $3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$;
    - Decoupled FP8 `vLLM-Omni`: $3.50 / (60 \times 42 \times 0.35) = \mathbf{\$0.0040/\mathrm{min}}$;
    - 2-GPU HA floor at `50,000 min/mo`: $(2 \times 3.50 \times 730) / 50{,}000 = 5{,}110 / 50{,}000 = \mathbf{\$0.1022/\mathrm{min}}$.
-3. **Break-even monthly volumes (Eq. `(10-18)`)** via $M^* = F_{\mathrm{ops}} / (c_{\mathrm{API}} - c_{\mathrm{var}})$:
+3. **Break-even monthly volumes (Eq. `(12-18)`)** via $M^* = F_{\mathrm{ops}} / (c_{\mathrm{API}} - c_{\mathrm{var}})$:
    - vs. `$0.060/min`: $15{,}000 / 0.054 = \mathbf{277{,}778\ \mathrm{min/mo}}$ (`278k min/mo` in Figure 53);
    - vs. `$0.035/min`: $15{,}000 / 0.029 = \mathbf{517{,}241\ \mathrm{min/mo}}$ (`517k min/mo` in Figure 53);
    - vs. `$0.020/min`: $15{,}000 / 0.014 = \mathbf{1{,}071{,}429\ \mathrm{min/mo}}$ (`1.071M min/mo` in Figure 53).
-4. **Common pitfall**: Pricing GPUs at `100%` peak concurrency while ignoring `35%` diurnal troughs and 2-GPU HA redundancy underestimates real self-hosting cost by more than `3×`.
 
 </details>
 
@@ -1267,23 +1352,28 @@ Never forget to divide by diurnal utilization `0.35` when computing GPU cost per
 
 #### E12-16: `[Challenge ★ · Hand + Zero-GPU Sim]` `<100 ms` Persistent Memory via Partial-STT Speculative Prefetch
 
-A temporal knowledge-graph lookup has median latency $L_{\mathrm{query}} = 155.0\ \mathrm{ms}$ ($\sigma_{\ln} = 0.25$), exceeding the `100 ms` memory budget. Speculative prefetching launches the query $T_{\mathrm{lead}} = 450.0\ \mathrm{ms}$ early on stable partial transcripts, paying only a `1.0 ms` local RAM read on hit. Using Eq. `(10-19)`, compute analytical expected wait at `50%` and `85%` hit rates, then verify 4,000-turn Monte Carlo median, mean, and `<100 ms` compliance at `85%` hit rate.
+A temporal knowledge-graph lookup has median latency $L_{\mathrm{query}} = 155.0\ \mathrm{ms}$ ($\sigma_{\ln} = 0.25$), exceeding the `100 ms` memory budget. Speculative prefetching launches the query $T_{\mathrm{lead}} = 450.0\ \mathrm{ms}$ early on stable partial transcripts, paying only a `1.0 ms` local RAM read on hit. Using Eq. `(12-19)`, compute analytical expected wait at `50%` and `85%` hit rates, then verify 4,000-turn Monte Carlo median, mean, and `<100 ms` compliance at `85%` hit rate.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 On a cache hit, critical-path wait is $\max(L_{\mathrm{ram}}, L_{\mathrm{query}} - T_{\mathrm{lead}})$. Since $450 \gg 155\ \mathrm{ms}$, the database lookup completes well before the caller finishes speaking, leaving only the `1.0 ms` RAM read.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **Analytical expected wait (Eq. `(10-19)`)**: Hit wait equals $\max(1.0, 155.0 - 450.0) = 1.0\ \mathrm{ms}$:
+1. **Analytical expected wait (Eq. `(12-19)`)**: Hit wait equals $\max(1.0, 155.0 - 450.0) = 1.0\ \mathrm{ms}$:
    - **At $p_{\mathrm{hit}} = 50\%$**: $0.50 \times 1.0 + 0.50 \times 155.0 = \mathbf{78.0\ \mathrm{ms}}$;
    - **At $p_{\mathrm{hit}} = 85\%$**: $0.85 \times 1.0 + 0.15 \times 155.0 = \mathbf{24.1\ \mathrm{ms}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **4,000-turn Monte Carlo check ($p_{\mathrm{hit}} = 85\%$)**: Median drops to **`1.0 ms`**, mean equals **`24.2 ms`** (matching `24.1 ms` analytically), and **`85.95%`** of turns clear the `100 ms` bar.
-3. **Common pitfall**: Omitting the $\max(L_{\mathrm{ram}}, \cdot)$ clamp produces nonsensical negative latencies whenever lead time exceeds query latency.
 
 </details>
 
@@ -1291,20 +1381,25 @@ On a cache hit, critical-path wait is $\max(L_{\mathrm{ram}}, L_{\mathrm{query}}
 
 #### E12-17: `[Challenge ★ · Zero-GPU Sim]` 4-Tier Voice QA Coverage & Backchannel/Barge-In Confusion Matrix
 
-Audit cumulative coverage across the 4-tier QA pyramid spanning four production defect classes: tool-schema logic, acoustic VAD/barge-in, codec/packet loss, and edge playback drift. Then evaluate Eq. `(10-20)` over 200 simulated backchannel scores $\mathcal{N}(0.32, 0.14^2)$ and 200 genuine barge-in scores $\mathcal{N}(0.76, 0.12^2)$ at thresholds `0.35`, `0.55`, and `0.80`.
+Audit cumulative coverage across the 4-tier QA pyramid spanning four production defect classes: tool-schema logic, acoustic VAD/barge-in, codec/packet loss, and edge playback drift. Then evaluate Eq. `(12-20)` over 200 simulated backchannel scores $\mathcal{N}(0.32, 0.14^2)$ and 200 genuine barge-in scores $\mathcal{N}(0.76, 0.12^2)$ at thresholds `0.35`, `0.55`, and `0.80`.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Compare the two Gaussian means `0.32` and `0.76`: their midpoint sits at `(0.32 + 0.76) / 2 = 0.54`, so the optimal operating threshold naturally lands right near `0.55`.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 1. **Four-tier coverage ladder**: Tier 1 headless unit tests catch `25.0%` $\to$ Tier 2 local audio CI `50.0%` $\to$ Tier 3 adversarial phone sims `75.0%` $\to$ Tier 4 edge stereo replay **`100.0%`**.
-2. **Threshold sweep (Eq. `(10-20)`)**:
+2. **Threshold sweep (Eq. `(12-20)`)**:
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 | Threshold $\theta$ | Operating Regime | Backchannel False Stop ($\downarrow$) | True Barge-In Recall ($\uparrow$) | True Barge-In Miss ($\downarrow$) |
 |---:|---|---:|---:|---:|
@@ -1320,22 +1415,27 @@ Compare the two Gaussian means `0.32` and `0.76`: their midpoint sits at `(0.32 
 
 #### E12-18: `[Challenge ★ · Hand + Zero-GPU Sim]` Edge Dual-Channel Stereo Forensics & Independent Referee Clock
 
-Analyze a `3.0 s`, `16 kHz` edge stereo recording (`10.0 ms` hop, `0.03` RMS threshold) with user mic on `Ch0` and agent speaker playout on `Ch1`. User Turn 1 spans `[0.20, 0.90] s`, Agent Turn 1 plays during `[1.46, 2.32] s`, and User Turn 2 barges in across `[2.10, 2.75] s`. Server OTel logs report Turn 1 latency as `450.0 ms`. Using Eq. `(10-21)`, compute true V2V latency, the server edge blind spot, true barge-in stop latency, and double-talk overlap.
+Analyze a `3.0 s`, `16 kHz` edge stereo recording (`10.0 ms` hop, `0.03` RMS threshold) with user mic on `Ch0` and agent speaker playout on `Ch1`. User Turn 1 spans `[0.20, 0.90] s`, Agent Turn 1 plays during `[1.46, 2.32] s`, and User Turn 2 barges in across `[2.10, 2.75] s`. Server OTel logs report Turn 1 latency as `450.0 ms`. Using Eq. `(12-21)`, compute true V2V latency, the server edge blind spot, true barge-in stop latency, and double-talk overlap.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Sketch `Ch0` and `Ch1` on a single `0–3 s` axis: Turn 1 V2V is `Ch1 onset - Ch0 offset`, while barge-in stop latency is `Ch1 offset - Ch0 Turn-2 onset`.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-1. **True V2V latency (Eq. `(10-21)`)**: User Turn 1 ends at `0.90 s` and speaker playout starts at `1.46 s` $\implies L_{\mathrm{V2V}}^{\mathrm{true}} = (1.46 - 0.90) \times 1000 = \mathbf{560.0\ \mathrm{ms}}$.
+1. **True V2V latency (Eq. `(12-21)`)**: User Turn 1 ends at `0.90 s` and speaker playout starts at `1.46 s` $\implies L_{\mathrm{V2V}}^{\mathrm{true}} = (1.46 - 0.90) \times 1000 = \mathbf{560.0\ \mathrm{ms}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 2. **Server OTel edge blind spot**: $\Delta_{\mathrm{blind}} = 560.0 - 450.0 = \mathbf{110.0\ \mathrm{ms}}$—capturing the downlink network, jitter buffer, and OS render gap between server packet dispatch (`1.35 s`) and acoustic onset (`1.46 s`).
 3. **True barge-in stop & overlap**: User Turn 2 starts at `2.10 s` and agent audio silences at `2.32 s` $\implies T_{\mathrm{barge}}^{\mathrm{true}} = T_{\mathrm{ovl}} = (2.32 - 2.10) \times 1000 = \mathbf{220.0\ \mathrm{ms}}$.
-4. **Common pitfall**: Subtracting separate client and server wall-clock timestamps directly—even `80 ms` of NTP clock skew ruins forensics; always record both tracks onto one hardware audio clock (Figure 121(b)).
 
 </details>
 

@@ -114,33 +114,55 @@ def _rng_for_stage(stage: str) -> np.random.Generator:
 
 
 def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-01: 128-Mel N_fft=400 narrow-band empty-filter trap vs N_fft=1024 resolution rescue."""
+    """E02-01: 128-Mel HTK (N_fft=400/512) & Slaney (N_fft=256) empty-filter trap vs N_fft=1024 rescue."""
+    from codes.chapters.ch00.core.math_foundations import hz_to_mel_htk, mel_filterbank, mel_to_hz_htk
     from codes.chapters.ch02.core.stft_mel import hz_to_mel_slaney, mel_filterbank_slaney, mel_to_hz_slaney
-    fb_400 = mel_filterbank_slaney(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
-    fb_1024 = mel_filterbank_slaney(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
-    empty_400 = int(np.sum(np.sum(fb_400, axis=1) <= 1e-12))
-    empty_1024 = int(np.sum(np.sum(fb_1024, axis=1) <= 1e-12))
-    mel_edges = np.linspace(float(hz_to_mel_slaney(0.0)), float(hz_to_mel_slaney(8000.0)), 130)
-    hz_edges = mel_to_hz_slaney(mel_edges)
-    low_band_step_hz = float(hz_edges[1] - hz_edges[0])
+    fb_htk_400 = mel_filterbank(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0)
+    fb_htk_512 = mel_filterbank(16000, 512, n_mels=128, f_min=0.0, f_max=8000.0)
+    fb_htk_1024 = mel_filterbank(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0)
+    fb_slaney_256 = mel_filterbank_slaney(16000, 256, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    fb_slaney_400 = mel_filterbank_slaney(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    fb_slaney_1024 = mel_filterbank_slaney(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    empty_400 = int(np.sum(np.sum(fb_htk_400, axis=1) <= 1e-12))
+    empty_512 = int(np.sum(np.sum(fb_htk_512, axis=1) <= 1e-12))
+    empty_1024 = int(np.sum(np.sum(fb_htk_1024, axis=1) <= 1e-12))
+    slaney_empty_256 = int(np.sum(np.sum(fb_slaney_256, axis=1) <= 1e-12))
+    slaney_empty_400 = int(np.sum(np.sum(fb_slaney_400, axis=1) <= 1e-12))
+    slaney_empty_1024 = int(np.sum(np.sum(fb_slaney_1024, axis=1) <= 1e-12))
+    htk_edges = mel_to_hz_htk(np.linspace(float(hz_to_mel_htk(0.0)), float(hz_to_mel_htk(8000.0)), 130))
+    slaney_edges = mel_to_hz_slaney(np.linspace(float(hz_to_mel_slaney(0.0)), float(hz_to_mel_slaney(8000.0)), 130))
+    htk_low_step_hz = float(htk_edges[1] - htk_edges[0])
+    htk_first_width_hz = float(htk_edges[2] - htk_edges[0])
+    slaney_low_step_hz = float(slaney_edges[1] - slaney_edges[0])
+    slaney_first_width_hz = float(slaney_edges[2] - slaney_edges[0])
+    df_256_hz = 16000.0 / 256.0
     df_400_hz = 16000.0 / 400.0
     df_1024_hz = 16000.0 / 1024.0
     cmp = compare_htk_slaney(sample_rate=16000, n_fft=1024, n_mels=128, f_min=0.0, f_max=8000.0)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "128-Mel low-band step vs N_fft=400 DFT bin", f"d_mel0={low_band_step_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> empty_bands={empty_400}"))
-            print(format_trace_step(2, "Raising FFT grid to N_fft=1024", f"df_1024={df_1024_hz:.3f} Hz < {low_band_step_hz:.2f} Hz -> empty_bands={empty_1024}"))
-            print(format_trace_step(3, "Slaney area-norm white-noise hi/lo ratio", f"{cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
+            print(format_trace_step(1, "128-Mel HTK W0 vs N_fft=400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> empty_400={empty_400}, empty_512={empty_512}"))
+            print(format_trace_step(2, "128-Mel Slaney W0 vs N_fft=256/400", f"W0={slaney_first_width_hz:.2f} Hz -> empty_256={slaney_empty_256} (df=62.5 Hz), empty_400={slaney_empty_400}"))
+            print(format_trace_step(3, "Zero-padding to N_fft=1024 & white-noise tilt", f"df_1024={df_1024_hz:.3f} Hz -> empty={empty_1024}/{slaney_empty_1024}, Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
         else:
-            print(format_trace_step(1, "128-Mel 低频相邻中心距 vs N_fft=400 频点距", f"d_mel0={low_band_step_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> 空滤波器={empty_400} 个"))
-            print(format_trace_step(2, "零填充升至 N_fft=1024", f"df_1024={df_1024_hz:.3f} Hz < {low_band_step_hz:.2f} Hz -> 空滤波器={empty_1024} 个"))
-            print(format_trace_step(3, "Slaney 面积归一化白噪声平坦度", f"{cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
+            print(format_trace_step(1, "128-Mel HTK 首三角底宽 vs N_fft=400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> 空带(400)={empty_400}, 空带(512)={empty_512}"))
+            print(format_trace_step(2, "128-Mel Slaney 首三角底宽 vs N_fft=256/400", f"W0={slaney_first_width_hz:.2f} Hz -> 空带(256)={slaney_empty_256} (df=62.5 Hz), 空带(400)={slaney_empty_400}"))
+            print(format_trace_step(3, "零填充至 N_fft=1024 与白噪声平坦度", f"df_1024={df_1024_hz:.3f} Hz -> 空带={empty_1024}/{slaney_empty_1024}, Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
     return {
+        "df_256_hz": df_256_hz,
         "df_400_hz": df_400_hz,
         "df_1024_hz": df_1024_hz,
-        "low_band_step_hz": round(low_band_step_hz, 4),
+        "low_band_step_hz": round(htk_first_width_hz, 4),
+        "htk_low_step_hz": round(htk_low_step_hz, 4),
+        "htk_first_width_hz": round(htk_first_width_hz, 4),
+        "slaney_low_step_hz": round(slaney_low_step_hz, 4),
+        "slaney_first_width_hz": round(slaney_first_width_hz, 4),
         "empty_filters_nfft400": empty_400,
+        "empty_filters_nfft512": empty_512,
         "empty_filters_nfft1024": empty_1024,
+        "slaney_empty_nfft256": slaney_empty_256,
+        "slaney_empty_nfft400": slaney_empty_400,
+        "slaney_empty_nfft1024": slaney_empty_1024,
         "slaney_white_hi_lo_ratio": round(cmp["slaney_white_noise_hi_lo_ratio"], 3),
         "htk_white_hi_lo_ratio": round(cmp["htk_white_noise_hi_lo_ratio"], 3),
     }
@@ -231,11 +253,11 @@ def _run_e02_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     aut4_layers_1d = [(3, 2, 1)] * 4
     aut4_t, aut4_f = analyze_conv2d_chain([((3, 3), (2, 2), (1, 1))] * 4, mode="centered")
     ch00_s, ch00_rf = conv1d_receptive_field(aut4_layers_1d)
-    wav_rf_samples = mel_rf_to_waveform_samples(aut4_t.receptive_field, win_length=400, hop_length=160)
+    wav_rf_samples = mel_rf_to_waveform_samples(aut4_t.receptive_field, stft_win_samples=400, stft_hop_samples=160)
     wav_hop_samples = aut4_t.cum_stride * 160
     if trace:
         for i, (s, r) in enumerate(zip(aut4_t.layer_strides, aut4_t.layer_rfs), start=1):
-            w_smp = mel_rf_to_waveform_samples(r, win_length=400, hop_length=160)
+            w_smp = mel_rf_to_waveform_samples(r, stft_win_samples=400, stft_hop_samples=160)
             lbl = f"Conv2D Stage {i}" if lang == "en" else f"第 {i} 级 Conv2D"
             print(format_trace_step(i, lbl, f"mel_stride={s}x ({100.0/s:.2f} Hz), mel_RF={r}f, wav_RF={w_smp} smp ({w_smp/16.0:.1f} ms)"))
     return {
@@ -572,15 +594,15 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E02-01",
         tier=1,
-        title_zh="HTK 与 Slaney 80 通道梅尔滤波器组对比与白噪声倾斜",
-        title_en="HTK vs. Slaney 80-Band Mel Filterbanks & White-Noise Tilt",
+        title_zh="128 通道 HTK/Slaney 梅尔滤波器组空带陷阱（N_fft=256/400/512）与 N_fft=1024 修复",
+        title_en="128-Band HTK/Slaney Mel Empty-Filter Trap (N_fft=256/400/512) & N_fft=1024 Rescue",
         equations=("Eq. 2-2", "Eq. 2-3", "Eq. 2-4"),
         epistemic="exact",
         fn=_run_e02_01,
         section="§2.1.2",
         kernel="ch02/core/stft_mel.py",
-        try_it_zh="把 area_norm 改成 False，观察 Slaney 滤波器如何立即失去白噪声平坦度。",
-        try_it_en="Set area_norm=False on Slaney to see white-noise spectral tilt immediately reappear.",
+        try_it_zh="对比 HTK (W0=27.89 Hz, N_fft=400 空 4 带) 与 Slaney (W0=46.77 Hz, N_fft=256 空 13 带) 在零填充至 1024 后的修复。",
+        try_it_en="Compare HTK (W0=27.89 Hz, 4 empty at N_fft=400) vs Slaney (W0=46.77 Hz, 13 empty at N_fft=256) rescued by N_fft=1024.",
     ),
     ExerciseSpec(
         id="E02-02",
@@ -624,15 +646,15 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E02-05",
         tier=2,
-        title_zh="wav2vec 2.0 七层原始波形卷积的步幅与感受野递推",
-        title_en="wav2vec 2.0 7-Layer Raw-Waveform CNN Stride & Receptive Field",
-        equations=("Eq. 2-12", "Eq. 2-13"),
+        title_zh="Qwen3.5-Omni AuT 四级二维梅尔卷积 16× 下采样与波形感受野",
+        title_en="Qwen3.5-Omni AuT 4-Stage 2D Mel Conv 16x Stride & Waveform Receptive Field",
+        equations=("Eq. 2-12", "Eq. 2-13", "Eq. 2-16"),
         epistemic="exact",
         fn=_run_e02_05,
-        section="§2.2.1",
+        section="§2.2.2",
         kernel="ch02/core/receptive_field.py",
-        try_it_zh="核验 25 ms 感受野与 20 ms 步移之间精确存在 5 ms 帧间重叠。",
-        try_it_en="Verify the exact 5 ms frame overlap between the 25 ms RF and 20 ms hop.",
+        try_it_zh="核验 31 帧梅尔感受野映射回 16 kHz 波形精确对应 5,200 采样点（325.0 ms）与 160 ms 步移。",
+        try_it_en="Verify 31 Mel frames map to 5,200 waveform samples (325.0 ms RF) with a 160.0 ms hop (6.25 Hz).",
     ),
     ExerciseSpec(
         id="E02-06",

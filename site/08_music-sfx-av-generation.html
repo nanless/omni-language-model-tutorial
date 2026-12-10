@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9ff3aaa8e629">
+<meta name="tutorial-source-digest" content="da5bc02a956d">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -417,6 +417,7 @@ window.MathJax = {
 </li>
 <li><a href="08_music-sfx-av-generation.html" class="active">第 8 章 · 音乐、音效、原生音视频生成与指令分离</a>
 <ul class="toc-sub">
+<li><a href="#h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</a></li>
 <li><a href="#sec-8-1">8.1 潜在扩散与流匹配音效生成：AdaLN-Zero、v-预测与 Dual-CFG</a></li>
 <li><a href="#sec-8-1-1">8.1.1 物理与信息论直觉：为何音频生成从 U-Net 转向 DiT 流匹配</a></li>
 <li><a href="#sec-8-1-2">8.1.2 极小手算玩具例：AdaLN-Zero 零初始化、v-预测反演与双条件引导</a></li>
@@ -559,6 +560,43 @@ window.MathJax = {
 </tbody>
 </table></div>
 </blockquote>
+<h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（本章要点 / 对应公式）"><table>
+<thead>
+<tr>
+<th scope="col">本章要点</th>
+<th scope="col">对应公式</th>
+<th scope="col">对应配图</th>
+<th scope="col">对应实验 / 练习</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>潜在扩散与流匹配音效生成：AdaLN-Zero、$v$-预测与重缩放 CFG（<a href="#sec-8-1">§8.1</a>）</td>
+<td><a class="eq-ref" href="#eq-8-1">式 (8-1)</a> ～ <a class="eq-ref" href="#eq-8-9">式 (8-9)</a></td>
+<td><a class="fig-ref" href="#fig-113">图 113</a>、<a class="fig-ref" href="#fig-41">图 41</a>、<a class="fig-ref" href="#fig-40">图 40</a></td>
+<td><a href="#e08-01"><code>E08-01</code></a> ～ <a href="#e08-07"><code>E08-07</code></a></td>
+</tr>
+<tr>
+<td>全曲音乐生成、节拍调性结构控制与符号对齐（<a href="#sec-8-2">§8.2</a>）</td>
+<td><a class="eq-ref" href="#eq-8-10">式 (8-10)</a> ～ <a class="eq-ref" href="#eq-8-11">式 (8-11)</a></td>
+<td><a class="fig-ref" href="#fig-42">图 42</a></td>
+<td><a href="#e08-08"><code>E08-08</code></a>、<a href="#e08-09"><code>E08-09</code></a></td>
+</tr>
+<tr>
+<td>视频配音（V2A Foley）、Dual-CFG 与原生音视频联合生成（<a href="#sec-8-3">§8.3</a>）</td>
+<td><a class="eq-ref" href="#eq-8-12">式 (8-12)</a> ～ <a class="eq-ref" href="#eq-8-16">式 (8-16)</a></td>
+<td><a class="fig-ref" href="#fig-43">图 43</a>、<a class="fig-ref" href="#fig-114">图 114</a></td>
+<td><a href="#e08-10"><code>E08-10</code></a> ～ <a href="#e08-12"><code>E08-12</code></a></td>
+</tr>
+<tr>
+<td>指令音频编辑与多提示通用声源分离（Meta SAM Audio，<a href="#sec-8-4">§8.4</a>）</td>
+<td><a class="eq-ref" href="#eq-8-17">式 (8-17)</a> ～ <a class="eq-ref" href="#eq-8-22">式 (8-22)</a></td>
+<td><a class="fig-ref" href="#fig-115">图 115</a>、<a class="fig-ref" href="#fig-44">图 44</a></td>
+<td><a href="#e08-13"><code>E08-13</code></a> ～ <a href="#e08-16"><code>E08-16</code></a></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-8-1">8.1 潜在扩散与流匹配音效生成：AdaLN-Zero、v-预测与 Dual-CFG</h2>
 <p>与语音主要集中于 $80\ \mathrm{Hz}\sim 8\ \mathrm{kHz}$、受发声器官强约束不同，通用音效（SFX）与拟音（Foley）覆盖 $20\ \mathrm{Hz}\sim 20\ \mathrm{kHz}$ 全频带，同时包含极窄瞬态冲击、宽带噪声织体与复杂空间混响。早期工作采用 2D 卷积 U-Net 在梅尔谱潜空间做噪声预测扩散，但卷积受限于局部感受野，在长程节奏连贯性与可变时长控制上频频受挫。自 2024 年起，音效生成全面转向<strong>连续音频自编码器（VAE）+ 一维扩散变换器（DiT）+ 流匹配（OT-CFM）</strong>范式。</p>
@@ -641,7 +679,7 @@ window.MathJax = {
 <h3 id="sec-8-1-4">8.1.4 音效生成演进三代谱系（AudioGen 至 ThinkSound）</h3>
 <p>为避免陷入十几款模型的参数泥潭，我们把 2022～2026 年的文本到音效（T2A）系统按<strong>三代范式跃迁</strong>分组收束（完整多维跑分与 <code>L06/L17/L19</code> 许可细则归口第 14 章 §14.5 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>）：</p>
 <p><strong>第一代：离散编解码器（自回归 → 掩码并行）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（代表模型 / 核心表示与生成主干）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代表模型 / 核心表示与生成主干）"><table>
 <thead>
 <tr>
 <th scope="col">代表模型</th>
@@ -663,7 +701,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p><strong>第二代：梅尔谱潜扩散（2D U-Net → 指令文本与偏好对齐）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（代表模型 / 核心表示与生成主干）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（代表模型 / 核心表示与生成主干）"><table>
 <thead>
 <tr>
 <th scope="col">代表模型</th>
@@ -690,7 +728,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p><strong>第三代：连续 VAE + 1D DiT 流匹配与思维链规划（2024～2026 主流）</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（代表模型 / 核心表示与生成主干）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（代表模型 / 核心表示与生成主干）"><table>
 <thead>
 <tr>
 <th scope="col">代表模型</th>
@@ -779,7 +817,7 @@ window.MathJax = {
   -&gt; ④ 48 kHz 立体声 VAE 解码与分轨：直接吐出母带级立体声或人声/伴奏独立分轨（A100 全曲 &lt; 2 s）
 </code></pre>
 <p>看懂这条四步主线后，再横向扫览 2025～2026 年主流全曲系统的差异化分支；全量同口径指标、SongBench 与许可细项详见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>Matrix 7</code> 子表 B 及 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（旗舰全曲模型 / 年份与 arXiv）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（旗舰全曲模型 / 年份与 arXiv）"><table>
 <thead>
 <tr>
 <th scope="col">旗舰全曲模型</th>
@@ -863,7 +901,7 @@ window.MathJax = {
 <p>Music-Flamingo 在 Audio Flamingo 3 统一主干上引入旋转时间编码（Rotary Time Embeddings），先借助 <code>MF-Skills</code>（和声、曲式、音色、歌词与文化语境）及 <code>MF-Think</code> 乐理思维链冷启动，再通过 GRPO 强化学习后训练（算法推导见第 10 章），在十余项音乐推理基准上实现显著跃升。</p>
 <h4 id="sec-2-3">2. 符号乐谱（ABC/MIDI）与原始音频 MLLM 的感知鸿沟</h4>
 <p>将 <strong>ChatMusician</strong>（<code>arXiv:2402.16153</code>，在纯文本 LLaMA-2 上以 <strong>ABC 记谱法</strong>做符号音乐理解与作曲）与 <strong>Music-Flamingo</strong> 等音频 MLLM 并列对照，能看清音乐智能的一道根本断层：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（对比维度 / 符号音乐语言模型（ABC / MIDI，如 ChatMusician））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（对比维度 / 符号音乐语言模型（ABC / MIDI，如 ChatMusician））"><table>
 <thead>
 <tr>
 <th scope="col">对比维度</th>
@@ -912,7 +950,7 @@ window.MathJax = {
 <p>物理含义非常直观：声音略晚于画面（$\Delta_{\mathrm{AV}} \lt  0$）可放宽至 <strong>$-125\ \mathrm{ms}$</strong> 才感觉脱节；一旦声音早于画面（$\Delta_{\mathrm{AV}} > 0$）超过 <strong>$+45\ \mathrm{ms}$</strong>，大脑立刻感到“还没撞上就先出声”的因果倒置穿帮。</p>
 <blockquote>
 <p><strong>跨章标准口径统一</strong>：ITU-R BT.1359-1 与 EBU R37 均与<a href="18_embodied-av-avatars-gui-agents.html#sec-18-1">第 18 章 §18.1–§18.2</a> 及<a class="fig-ref" href="#fig-43">图 43</a>/114/78 严格同号：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（国际广播同步标准 / 全书统一 ITU-R 符号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（国际广播同步标准 / 全书统一 ITU-R 符号）"><table>
 <thead>
 <tr>
 <th scope="col">国际广播同步标准</th>
@@ -972,7 +1010,7 @@ window.MathJax = {
 </ol>
 <blockquote>
 <p><strong>试听对比（共享导出增益 <code>0.5307</code>，内置 <code>2.6 kHz</code> 视觉节拍参考滴答声；请先调低音量）</strong>：以下两段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音轨，在四个视觉撞击节拍 <strong><code>[0.40, 1.00, 1.60, 2.20] s</code></strong> 均植入了清脆的 <strong><code>2.6 kHz</code> 视觉节拍参考滴答声</strong>，再叠木质拟音敲击声（均通过 <code>MANIFEST.json</code> 与 <code>--check</code> 校验）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（音频文件（2.56 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（音频文件（2.56 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
 <thead>
 <tr>
 <th scope="col">音频文件（2.56 s，16 kHz）</th>
@@ -1015,7 +1053,7 @@ window.MathJax = {
 </li>
 </ol>
 <p>下表汇总 2024～2026 年主流 V2A Foley 系统的架构机制、同口径核心指标（详见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <strong><code>Matrix 7</code> 子表 A</strong>）与四层许可边界：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（V2A Foley 系统 / 年份与 arXiv）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（V2A Foley 系统 / 年份与 arXiv）"><table>
 <thead>
 <tr>
 <th scope="col">V2A Foley 系统</th>
@@ -1096,7 +1134,7 @@ $$</p>
 </ol>
 <h4 id="sec-2-5">2. 2025～2026 商业与开源 JAVG 旗舰谱系</h4>
 <p>下表系统对照商业闭源先驱与开源生产级 JAVG 底座，突出各自架构、同步机制与商用许可边界：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（代表系统 / 时间与出处）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（代表系统 / 时间与出处）"><table>
 <thead>
 <tr>
 <th scope="col">代表系统</th>
@@ -1197,7 +1235,7 @@ $$</p>
 <li><strong>② 双轨流匹配 DiT（500M / 1B / 3B）</strong>：通道维拼接 25 Hz 严格对齐的四路特征，T5 文本经每层 Cross-Attention 注入，并在早中层挂接辅助对齐损失。</li>
 <li><strong>③ 通道切分双路解码与 Best-of-$k$ 重排</strong>：把输出 $\hat{\mathbf{x}}_1$（<code>256d</code>）对半切开解码为 48 kHz 目标轨（键盘声）与残余轨（干净人声），再由无参考裁判 <strong>SAJ + CLAP</strong> 从默认 $k = 8$ 条候选中择优输出。</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（条件输入 / 前端编码器）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（条件输入 / 前端编码器）"><table>
 <thead>
 <tr>
 <th scope="col">条件输入</th>
@@ -1272,7 +1310,7 @@ $$</p>
 </ol>
 <blockquote>
 <p><strong>试听对比（四轨共享导出增益 <code>0.7879</code>，请先调低音量，勿开自动播放）</strong>：以下四段由 <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a> 确定性合成的 $16\ \mathrm{kHz}$ 音频直观演示“目标和弦 + 打击乐残余 = 线性混音”以及仅凭混音执行的盲双轨守恒分离效果（无真值泄露）。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（音频文件 / 共享增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（音频文件 / 共享增益）"><table>
 <thead>
 <tr>
 <th scope="col">音频文件</th>
@@ -1327,7 +1365,7 @@ $$</p>
 <h2 id="sec-8-5">8.5 失效边界与 16 道练习（E08-01 ～ E08-16）</h2>
 <h3 id="sec-8-5-1">8.5.1 全章核心机制失效边界总表</h3>
 <p>在运行本章零 GPU 实验前，先用一张速查表收束四组核心机制的一句话可证伪失效边界与工程替代手段：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（机制模块 / 适用前提）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（机制模块 / 适用前提）"><table>
 <thead>
 <tr>
 <th scope="col">机制模块</th>
@@ -1369,7 +1407,7 @@ $$</p>
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>全部 16 道练习保留稳定编号（不破坏跨章锚点），并按<strong>四阶渐进路线</strong>编排。建议初学者先从第 1 阶纸笔热身题入手，再依次进入核心推导、零 GPU 实验与前沿挑战：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（渐进阶梯 / 推荐题号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（渐进阶梯 / 推荐题号）"><table>
 <thead>
 <tr>
 <th scope="col">渐进阶梯</th>
@@ -1412,14 +1450,17 @@ $$</p>
 <li><strong>纸笔热身</strong>：不跑代码先手算，设单帧隐向量 $\mathbf{h} = (1.0, 3.0)^\top$，经无仿射层归一化得 $\bar{\mathbf{h}} = (-1.0, 1.0)^\top$。当 $\mathbf{W}_{\mathrm{mod}} = \mathbf{0}, \mathbf{b}_{\mathrm{mod}} = \mathbf{0}$ 时，说明为何<a class="eq-ref" href="#eq-8-2">式 (8-2)</a> 对任意输入 $\mathbf{X}$ 恒满足 $\mathbf{Z} = \mathbf{X}$ 且雅可比矩阵 $\partial\mathbf{Z}/\partial\mathbf{X} = \mathbf{I}$。</li>
 <li><strong>零 GPU 核验</strong>：在 <code>chapter08_experiments.py</code> 中，脚本对 $4\times 8$ 随机潜序列 $\mathbf{X}$（种子 <code>801</code>）与 $\tau = 0.35$ 对应的 $16$ 维正弦时间步嵌入运行单个 AdaLN-Zero DiT 块。运行脚本核验零初始化输出误差、$2\times 4$ 切片中心有限差分雅可比误差，以及将调制权重改为标准差 <code>0.25</code> 后的条件位移 $\|\mathbf{Z} - \mathbf{X}\|_2$ 与门控范数 $\|\boldsymbol{\alpha}_1\|_2$。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>把<a class="eq-ref" href="#eq-8-1">式 (8-1)</a> 设为全零后，六路调制向量 $\boldsymbol{\gamma}_1, \boldsymbol{\beta}_1, \boldsymbol{\alpha}_1, \boldsymbol{\gamma}_2, \boldsymbol{\beta}_2, \boldsymbol{\alpha}_2$ 全部归零；<a class="eq-ref" href="#eq-8-2">式 (8-2)</a> 中两条残差支路分别乘以 $\boldsymbol{\alpha}_1 = \mathbf{0}$ 与 $\boldsymbol{\alpha}_2 = \mathbf{0}$，不管自注意力或 FFN 内部算出什么，出口阀门都被彻底关闭！</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>由<a class="eq-ref" href="#eq-8-1">式 (8-1)</a>，$\mathbf{W}_{\mathrm{mod}} = \mathbf{0}$ 且 $\mathbf{b}_{\mathrm{mod}} = \mathbf{0}$ 推出六路调制向量恒为零。代入<a class="eq-ref" href="#eq-8-2">式 (8-2)</a> 得 $\mathbf{Y} = \mathbf{X} + \mathbf{0} \odot \mathrm{Attn}(\mathbf{H}_1) = \mathbf{X}$，进而 $\mathbf{Z} = \mathbf{Y} + \mathbf{0} \odot \mathrm{FFN}(\mathbf{H}_2) = \mathbf{X}$，因此输入到输出的雅可比矩阵严格等于单位矩阵 $\mathbf{I}$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 零初始化恒等解析证明</strong>：由<a class="eq-ref" href="#eq-8-1">式 (8-1)</a>，$\mathbf{W}_{\mathrm{mod}} = \mathbf{0}$ 且 $\mathbf{b}_{\mathrm{mod}} = \mathbf{0}$ 推出六路调制向量恒为零。代入<a class="eq-ref" href="#eq-8-2">式 (8-2)</a> 得 $\mathbf{Y} = \mathbf{X} + \mathbf{0} \odot \mathrm{Attn}(\mathbf{H}_1) = \mathbf{X}$，进而 $\mathbf{Z} = \mathbf{Y} + \mathbf{0} \odot \mathrm{FFN}(\mathbf{H}_2) = \mathbf{X}$，因此输入到输出的雅可比矩阵严格等于单位矩阵 $\mathbf{I}$。</p>
-<p><strong>Step 2 · 零 GPU 实验核验</strong>：运行 <code>.venv/bin/python -m codes.chapters.ch08.chapter08_experiments</code> 查看 <code>E08-01</code>：</p>
+<summary>✅ 最终答案</summary>
+<p>运行 <code>.venv/bin/python -m codes.chapters.ch08.chapter08_experiments</code> 查看 <code>E08-01</code>：</p>
 <ul>
 <li>零初始化最大输出误差为精确 <strong><code>0.0</code></strong>，中心有限差分算得的 $8\times 8$ 雅可比矩阵相对 $\mathbf{I}_8$ 的最大偏差仅 <strong><code>1.4×10^-10</code></strong>；</li>
 <li>
@@ -1438,19 +1479,21 @@ $$</p>
 <li>在 $\tau \in \{0.05, 0.50, 0.95\}$ 处手算 $\alpha_\tau, \sigma_\tau$ 与对数信噪比 $\mathrm{SNR}(\tau) = 10\log_{10}(\alpha_\tau^2 / \sigma_\tau^2)$；</li>
 <li>利用式 <a class="eq-ref" href="#eq-8-3">(8-3)</a>～<a class="eq-ref" href="#eq-8-4">(8-4)</a> 对比极低信噪比 $\tau = 0.05$ 处 $\epsilon$-预测与 $v$-预测还原 $\hat{\mathbf{z}}_1$ 时的网络误差放大倍数。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>当 $\tau = 0.05$ 时，弧度 $\frac{\pi}{2}\times 0.05 = 0.07854\ \mathrm{rad}$，小角度近似下 $\sin\theta \approx \theta \approx 0.0785$、$\cos\theta \approx 0.9969$；用 $\epsilon$-预测还原 $\mathbf{z}_1$ 时分母要除以极小的 $\alpha_\tau$，而 $v$-预测只乘以有界的 $\sigma_\tau \le 1$。</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 三档流时间信噪比手算</strong>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
 <ul>
 <li>$\tau = 0.05$：$\alpha_{0.05} = \sin(0.025\pi) \approx 0.07846$，$\sigma_{0.05} \approx 0.99692$，$\mathrm{SNR} = 10\log_{10}(0.07846^2 / 0.99692^2) \approx \mathbf{-22.08\ \mathrm{dB}}$；</li>
 <li>$\tau = 0.50$：$\alpha_{0.50} = \sigma_{0.50} = \sqrt{2}/2$，$\mathrm{SNR} = 10\log_{10}(1) = \mathbf{0.0\ \mathrm{dB}}$；</li>
 <li>$\tau = 0.95$：由对称性 $\alpha_{0.95} = \sigma_{0.05}$，$\mathrm{SNR} \approx \mathbf{+22.08\ \mathrm{dB}}$。</li>
 </ul>
-<p><strong>Step 2 · 误差放大倍数与代数验证</strong>：按<a class="eq-ref" href="#eq-8-4">式 (8-4)</a> 反演 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau$，脚本 <code>E08-02</code> 在三处测得最大重建误差仅为浮点精度 <strong><code>2.22×10^-16</code></strong>。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
+<p>按<a class="eq-ref" href="#eq-8-4">式 (8-4)</a> 反演 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau$，脚本 <code>E08-02</code> 在三处测得最大重建误差仅为浮点精度 <strong><code>2.22×10^-16</code></strong>。</p>
 <p>考察 $\tau = 0.05$ 的预测误差传播：$\epsilon$-预测通过 $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原目标，误差放大 <strong>$1 / \alpha_{0.05} \approx 12.7455$ 倍</strong>；而 $v$-预测的放大系数仅为 <strong>$\sigma_{0.05} \approx 0.9969 \lt  1$</strong>。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（$-11.04\ \mathrm{dB}$）。</li>
@@ -1464,15 +1507,18 @@ $$</p>
 <li>先按<a class="eq-ref" href="#eq-8-6">式 (8-6)</a> 纸笔判断：为何任意直线流的曲折度 $\rho_{\mathrm{len}}$ 恒等于 $1$、速度曲率 $S_{\mathrm{curv}}$ 恒等于 $0$，且 1 步 Euler 误差为零？</li>
 <li>运行实验脚本核验两种路径的曲折度、速度曲率，以及 Euler 与二阶中点法（RK2）在 $1, 4, 16$ 步下的终点 $L_2$ 误差。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>对于直线插值 $\mathbf{z}_\tau = (1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_1$，导数 $\dot{\mathbf{z}}_\tau = \mathbf{z}_1 - \mathbf{z}_0$ 是与 $\tau$ 无关的常向量，积分弧长精确等于起终点弦长，一阶 Euler 沿常速度走一步 $\mathbf{z}_0 + 1 \cdot (\mathbf{z}_1 - \mathbf{z}_0) = \mathbf{z}_1$ 刚好一步到站。</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>因 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ 为常数，代入<a class="eq-ref" href="#eq-8-6">式 (8-6)</a> 得 $\rho_{\mathrm{len}} = \|\mathbf{z}_1 - \mathbf{z}_0\|_2 / \|\mathbf{z}_1 - \mathbf{z}_0\|_2 = \mathbf{1}$，$S_{\mathrm{curv}} = \int_0^1 \|\mathbf{0}\|_2^2\,\mathrm{d}\tau = \mathbf{0}$，故单步 Euler 误差严格为 $0.0$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 直线流退化证明</strong>：因 $\dot{\mathbf{z}}_\tau \equiv \mathbf{z}_1 - \mathbf{z}_0$ 为常数，代入<a class="eq-ref" href="#eq-8-6">式 (8-6)</a> 得 $\rho_{\mathrm{len}} = \|\mathbf{z}_1 - \mathbf{z}_0\|_2 / \|\mathbf{z}_1 - \mathbf{z}_0\|_2 = \mathbf{1}$，$S_{\mathrm{curv}} = \int_0^1 \|\mathbf{0}\|_2^2\,\mathrm{d}\tau = \mathbf{0}$，故单步 Euler 误差严格为 $0.0$。</p>
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 数值对比</strong>（运行脚本核验 <code>E08-03</code>）：弯曲 VP 轨迹的曲折度升至 <strong><code>1.026693</code></strong>、速度曲率达 <strong><code>0.462397</code></strong>。其在不同求解器与步数下的终点 $L_2$ 误差如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（求解器与步数 / 弯曲 VP 终点 误差）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（求解器与步数 / 弯曲 VP 终点 误差）"><table>
 <thead>
 <tr>
 <th scope="col">求解器与步数</th>
@@ -1510,19 +1556,21 @@ $$</p>
 <li>先手算四个窗口的归一化起始进度 $t_{\mathrm{start}}/t_{\mathrm{total}}$ 与归一化结束进度 $(t_{\mathrm{start}} + 10)/t_{\mathrm{total}}$；</li>
 <li>运行实验脚本核对两两嵌入余弦相似度，解释为何同样是 $10\ \mathrm{s}$ 切片，模型不会把长曲前奏误生成为急停短音效。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>“前奏 <code>(0, 180)</code>”和“独立短音效 <code>(0, 10)</code>”的起点都是 <code>0 s</code>，但前者只占全曲的 <code>5.6%</code>，后者在 <code>10 s</code> 处就已经到达 <code>100%</code> 曲终——结束进度的巨大落差让 DiT 立刻知道要不要在第 10 秒收尾。</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 归一化进度手算</strong>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
 <ul>
 <li>长曲前奏 $(0, 180)$：起点进度 $0$，结束进度 $10 / 180 \approx \mathbf{0.0556}$；</li>
 <li>长曲副歌 $(60, 180)$：起点进度 $60 / 180 = 0.3333$，结束进度 $70 / 180 \approx \mathbf{0.3889}$；</li>
 <li>长曲尾奏 $(170, 180)$：起点进度 $170 / 180 \approx 0.9444$，结束进度 $180 / 180 = \mathbf{1.0000}$；</li>
 <li>独立短音效 $(0, 10)$：起点进度 $0$，结束进度 $10 / 10 = \mathbf{1.0000}$。</li>
 </ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 余弦区分度核验</strong>（运行脚本 <code>E08-04</code>）：三对 $10\ \mathrm{s}$ 窗口的嵌入余弦显著分离——前奏对比尾奏仅 <strong><code>0.3009</code></strong>，前奏对比独立短音效为 <strong><code>0.4950</code></strong>，副歌对比尾奏低至 <strong><code>0.0614</code></strong>。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：在推理生成 30 s 音效时错误地把 <code>seconds_total</code> 设为 <code>180 s</code>，导致模型误以为这只是长曲前奏而一直铺垫、听不到完整尾音收束。</li>
@@ -1536,16 +1584,19 @@ $$</p>
 <li>先手算两条条件增量向量 $\Delta\mathbf{v}_1$ 与 $\Delta\mathbf{v}_2$，并代数验证<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 在 $w_1 = w_2 = 4.0$ 时精确收缩为单 CFG、在 $w_1 = w_2 = 1.0$ 时恢复无引导速度，同时写出相对单 CFG 的单步 NFE 倍数；</li>
 <li>固定 $w_1 = 3.0$、截断半径 $R_{\mathrm{clip}} = 3.5$，计算 $w_2 \in \{1.0, 3.0, 6.0, 10.0\}$ 时合成速度向量模长 $\|\tilde{\mathbf{v}}\|_2$ 超出 $3.5$ 的削波溢出量 $\max(0, \|\tilde{\mathbf{v}}\|_2 - 3.5)$。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>把 $\Delta\mathbf{v}_1 = \mathbf{v}(\mathbf{c}_1, \varnothing) - \mathbf{v}(\varnothing, \varnothing)$ 和 $\Delta\mathbf{v}_2 = \mathbf{v}(\mathbf{c}_1, \mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1, \varnothing)$ 算出来之后，你会发现 $\Delta\mathbf{v}_1$ 几乎只动前两维、$\Delta\mathbf{v}_2$ 几乎只动后两维——算出合成向量 $\tilde{\mathbf{v}}$ 的欧氏模长再减 $3.5$ 就是削波失真！</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>先算两条增量 $\Delta\mathbf{v}_1 = (0.6, 0.4, 0.0, -0.1)^\top$ 与 $\Delta\mathbf{v}_2 = (0.1, 0.1, 0.7, 0.6)^\top$。当 $w_1 = w_2 = w_{\mathrm{cfg}}$ 时，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中两项中间速度 $\mathbf{v}(\mathbf{c}_1,\varnothing)$ 精确抵消，收缩为单 CFG（脚本误差 $4.44\times 10^{-16}$）；取 $w_{\mathrm{cfg}} = 1$ 即恢复 $\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 增量向量与伸缩恒等手算</strong>：先算两条增量 $\Delta\mathbf{v}_1 = (0.6, 0.4, 0.0, -0.1)^\top$ 与 $\Delta\mathbf{v}_2 = (0.1, 0.1, 0.7, 0.6)^\top$。当 $w_1 = w_2 = w_{\mathrm{cfg}}$ 时，<a class="eq-ref" href="#eq-8-7">式 (8-7)</a> 中两项中间速度 $\mathbf{v}(\mathbf{c}_1,\varnothing)$ 精确抵消，收缩为单 CFG（脚本误差 $4.44\times 10^{-16}$）；取 $w_{\mathrm{cfg}} = 1$ 即恢复 $\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)$。</p>
+<summary>✅ 最终答案</summary>
 <p>因每步需算 3 路前向而非 2 路，Dual-CFG 的单步 NFE 开销为单 CFG 的 <strong>$3/2 = 1.5$ 倍</strong>。</p>
-<p><strong>Step 2 · 削波溢出量逐点核算</strong>：固定 $w_1 = 3.0$，基底 $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0.25)^\top$：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（第二模态权重 / 合成向量）"><table>
+<p>固定 $w_1 = 3.0$，基底 $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0.25)^\top$：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（第二模态权重 / 合成向量）"><table>
 <thead>
 <tr>
 <th scope="col">第二模态权重 $w_2$</th>
@@ -1593,13 +1644,16 @@ $$</p>
 <li>结合 §8.1.3 回答：为什么保留区必须钳位在 $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ 上，而不是直接填干净的 $\mathbf{z}_{\mathrm{known}}$？</li>
 <li>运行实验脚本核验保留区最大误差、修复区 RMSE，以及边界帧 $9 \to 10$ 的接缝跳变相比零截断拼接的降幅。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>流匹配 DiT 在流时间 $\tau$ 处期望看到的整段输入拥有统一的信噪比水位；把已知区也按相同 $\tau$ 加噪到直线桥上，既保证 $\tau = 1$ 终点精确归位，又避免了中间步的信噪比悬崖。</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>若在 $\tau = 0.2$ 时把干净 $\mathbf{z}_{\mathrm{known}}$ 直接贴在 80% 噪声重绘区旁边，自注意力会被强烈的幅度与信噪比断层干扰；改用<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 直线桥钳位后，全序列始终处于同一 $\tau$ 的同质噪声流形，且到 $\tau = 1$ 时 $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ 精确还原。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 同水位噪声桥原理</strong>：若在 $\tau = 0.2$ 时把干净 $\mathbf{z}_{\mathrm{known}}$ 直接贴在 80% 噪声重绘区旁边，自注意力会被强烈的幅度与信噪比断层干扰；改用<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 直线桥钳位后，全序列始终处于同一 $\tau$ 的同质噪声流形，且到 $\tau = 1$ 时 $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ 精确还原。</p>
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 修复与接缝审计</strong>（运行脚本核验 <code>E08-06</code>）：抵达 $\tau = 1$ 时，全部 $20$ 个保留帧最大绝对误差为精确 <strong><code>0.0</code></strong>，中部 $12$ 帧修复区 RMSE 亦收敛至 <strong><code>0.0</code></strong>。核查接缝跳变 $\|\mathbf{z}[10] - \mathbf{z}[9]\|_2$：朴素零截断拼接高达 <strong><code>1.5171</code></strong>（听感产生明显爆音），掩码 ODE 修复降至 <strong><code>0.3938</code></strong>，接缝跳变缩小 <strong><code>74.0%</code></strong>。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：仅在最后一步 $\tau = 1$ 把保留区粘贴回去、中间步不钳位——这会让重绘区在去噪途中“看不见”上下文，最终仍在接缝处断层。</li>
@@ -1613,13 +1667,16 @@ $$</p>
 <li>类比第 7 章式 (7-5) 的超球面梯度，说明为何<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 对投影向量 $\mathbf{p}_t = h_\phi(\mathbf{h}_t^{(l)})$ 的梯度同样严格垂直于 $\hat{\mathbf{p}}_t$？</li>
 <li>运行实验脚本核验权重分量 <code>(2, 5)</code> 的解析梯度与中心有限差分（$\epsilon = 10^{-6}$）误差，以及 $60$ 步步长 <code>0.5</code> 梯度下降前后的平均余弦对齐度。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>负余弦损失只看 $\mathbf{p}_t$ 与教师向量 $\mathbf{y}_t^*$ 的夹角、与 $\|\mathbf{p}_t\|_2$ 无关，因此求导后必然出现切空间投影项 $-\left(\hat{\mathbf{y}}_t^* - \cos_t\,\hat{\mathbf{p}}_t\right) / (T\|\mathbf{p}_t\|_2)$。</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>记 $\hat{\mathbf{p}}_t = \mathbf{p}_t / \|\mathbf{p}_t\|_2$、$\cos_t = \hat{\mathbf{p}}_t^\top\hat{\mathbf{y}}_t^*$，对单帧 $-\cos_t$ 求导得 $-\frac{1}{\|\mathbf{p}_t\|_2}(\hat{\mathbf{y}}_t^* - \cos_t\,\hat{\mathbf{p}}_t)$。将其与 $\hat{\mathbf{p}}_t$ 做内积得 $-\frac{1}{\|\mathbf{p}_t\|_2}(\cos_t - \cos_t) = 0$，只旋转特征方向靠近冻结教师，不拉扯模长。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 球面切向梯度验证</strong>：记 $\hat{\mathbf{p}}_t = \mathbf{p}_t / \|\mathbf{p}_t\|_2$、$\cos_t = \hat{\mathbf{p}}_t^\top\hat{\mathbf{y}}_t^*$，对单帧 $-\cos_t$ 求导得 $-\frac{1}{\|\mathbf{p}_t\|_2}(\hat{\mathbf{y}}_t^* - \cos_t\,\hat{\mathbf{p}}_t)$。将其与 $\hat{\mathbf{p}}_t$ 做内积得 $-\frac{1}{\|\mathbf{p}_t\|_2}(\cos_t - \cos_t) = 0$，只旋转特征方向靠近冻结教师，不拉扯模长。</p>
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 梯度与优化核验</strong>（运行脚本 <code>E08-07</code>）：<code>(2, 5)</code> 分量的解析梯度与中心有限差分绝对误差低至 <strong><code>1.14×10^-11</code></strong>；经过 $60$ 步梯度下降，24 帧平均余弦对齐度从随机初始的 <strong><code>0.0420</code></strong> 单调攀升至 <strong><code>0.5843</code></strong>。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③ 与<a class="fig-ref" href="#fig-40">图 40</a>(b) 均从中间层引出）。</li>
@@ -1633,20 +1690,22 @@ $$</p>
 <li>按<a class="eq-ref" href="#eq-8-10">式 (8-10)</a> 手算四类方案的全曲序列规模：MusicGen（$50\ \mathrm{Hz}$、4 码本）、Stable Audio 2（$21.5\ \mathrm{Hz}$）、HeartCodec（$12.5\ \mathrm{Hz}$）与 DiffRhythm 2（$5\ \mathrm{Hz}$）；</li>
 <li>按<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 手算开环自回归在第 $b = 96$ 小节处的理论 RMS 节拍误差，其中每小节偏置 $\mu_{\mathrm{bias}} = 2.5\ \mathrm{ms}$、随机抖动 $\sigma_{\mathrm{jit}} = 14.0\ \mathrm{ms}$；再与脚本中 8 小节周期锚点、混合 LM+DiT（$\sigma_{\mathrm{hyb}} = 12.0\ \mathrm{ms}$）的蒙特卡洛实测对照。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>先把总秒数 <code>240</code> 乘以各自帧率（MusicGen 再乘 4 个码本）；第 2 问中，系统偏置平方项 $b^2\mu_{\mathrm{bias}}^2$ 随小节数呈<strong>平方增长</strong>，而随机方差项 $b\sigma_{\mathrm{jit}}^2$ 仅呈线性增长——到第 96 小节时，小小的 <code>2.5 ms</code> 系统偏置已占据总误差的四分之三以上！</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 四分钟序列规模手算</strong>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
 <ul>
 <li>MusicGen：$240 \times 50 \times 4 = \mathbf{48{,}000}$ 码元；</li>
 <li>Stable Audio 2：$240 \times 21.5 = \mathbf{5{,}160}$ 帧；</li>
 <li>HeartCodec：$240 \times 12.5 = \mathbf{3{,}000}$ 帧；</li>
 <li>DiffRhythm 2：$240 \times 5.0 = \mathbf{1{,}200}$ 帧（较 MusicGen 缩减 <strong><code>40×</code></strong>）。</li>
 </ul>
-<p><strong>Step 2 · 第 96 小节漂移理论值与仿真核验</strong>：代入<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 计算理论 RMS 漂移：</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
+<p>代入<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 计算理论 RMS 漂移：</p>
 <p>$$
 \mathrm{RMS}_{\mathrm{AR}}(96) = \sqrt{(96 \times 2.5)^2 + 96 \times 14.0^2} = \sqrt{57{,}600 + 18{,}816} = \sqrt{76{,}416} \approx \mathbf{276.43\ \mathrm{ms}}.
 $$</p>
@@ -1663,14 +1722,17 @@ $$</p>
 <li>手算四分音符、十六分音符与三十二分音符的起始时间间隔（IOI，单位 ms）；</li>
 <li>将这 $8$ 个音符的起始时刻映射到 $12.5\ \mathrm{Hz}$（每帧 $80.0\ \mathrm{ms}$）离散网格上，数出落入的独立帧槽数并计算碰撞坍缩率，再与符号 MIDI 对 C 大三和弦（编号 <code>60, 64, 67</code>）的半音程编码对照。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>1 分钟 = <code>60,000 ms</code>，除以 <code>160 BPM</code> 得每拍（四分音符）<code>375 ms</code>；十六分音符是 1 拍拆 4 份，三十二分音符是 1 拍拆 8 份；然后把第 $k = 0,1,\dots,7$ 个音符的时刻 $k \times \mathrm{IOI}_{32}$ 除以 <code>80 ms</code> 向下取整，看出现了几个不同的整数！</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>四分音符时长为 $60{,}000 / 160 = \mathbf{375.0\ \mathrm{ms}}$；十六分音符 $\mathrm{IOI}_{16} = 375.0 / 4 = \mathbf{93.75\ \mathrm{ms}}$；三十二分音符 $\mathrm{IOI}_{32} = 375.0 / 8 = \mathbf{46.875\ \mathrm{ms}}$。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 音符起始间隔手算</strong>：四分音符时长为 $60{,}000 / 160 = \mathbf{375.0\ \mathrm{ms}}$；十六分音符 $\mathrm{IOI}_{16} = 375.0 / 4 = \mathbf{93.75\ \mathrm{ms}}$；三十二分音符 $\mathrm{IOI}_{32} = 375.0 / 8 = \mathbf{46.875\ \mathrm{ms}}$。</p>
-<p><strong>Step 2 · 12.5 Hz 帧槽映射与符号对比</strong>：$12.5\ \mathrm{Hz}$ 单帧步长 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$。将 8 个起始时刻除以 <code>80.0</code> 并向下取整：</p>
+<summary>✅ 最终答案</summary>
+<p>$12.5\ \mathrm{Hz}$ 单帧步长 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$。将 8 个起始时刻除以 <code>80.0</code> 并向下取整：</p>
 <ul>
 <li>时刻（ms）：<code>0, 46.875, 93.75, 140.625, 187.5, 234.375, 281.25, 328.125</code>；</li>
 <li>对应帧号：<code>0, 0, 1, 1, 2, 2, 3, 4</code> —— 仅命中 <strong><code>5</code></strong> 个独立帧槽，3 对音符发生双音同帧碰撞！</li>
@@ -1693,17 +1755,20 @@ $$</p>
 <li>不跑脚本先按<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 逐一判定上述 6 组偏移哪些合格、哪些越界穿帮；</li>
 <li>运行实验脚本按式 <a class="eq-ref" href="#eq-8-14">(8-14)</a>～<a class="eq-ref" href="#eq-8-15">(8-15)</a> 核验互相关加三点抛物线细化的最大估计误差。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>牢记统一口诀：<strong>负值 = 声滞后（放宽至 <code>-125 ms</code>），正值 = 声超前（严卡在 <code>+45 ms</code>）</strong>。例如 <code>+80 ms</code> 是声音比画面早响 80 ms，早就撞穿 <code>+45 ms</code> 红线；而 <code>-120 ms</code> 是声音晚响 120 ms，勉强贴在 <code>-125 ms</code> 边缘内！</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 统一 ITU-R BT.1359 窗口判定</strong>：对照<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 安全窗 <code>[-125, +45] ms</code>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>对照<a class="eq-ref" href="#eq-8-12">式 (8-12)</a> 安全窗 <code>[-125, +45] ms</code>：</p>
 <ul>
 <li><strong>落入安全窗（合格）</strong>：<code>+30 ms</code>（声超前 30 ms）、<code>0 ms</code>、<code>-40 ms</code>（声滞后 40 ms）与 <code>-120 ms</code>（声滞后 120 ms，紧贴 <code>-125 ms</code> 红线）；</li>
 <li><strong>越界穿帮（不合格）</strong>：<strong><code>+80 ms</code></strong>（声超前 80 ms &gt; <code>+45 ms</code>，违背物理因果）与 <strong><code>-200 ms</code></strong>（声滞后 200 ms &lt; <code>-125 ms</code>，明显拖拍脱节）。</li>
 </ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 亚帧抛物线核验</strong>（运行脚本 <code>E08-10</code>）：互相关先以 <code>10 ms</code> 粗网格锁定整数峰 $k^*$，再按<a class="eq-ref" href="#eq-8-15">式 (8-15)</a> 三点抛物线内插亚帧偏移 $\delta^*$，全部 6 组延迟的最大估计绝对误差仅 <strong><code>0.0112 ms</code></strong>。脚本中的 <code>human_tolerance_flags</code> 以滞后量 $\tau_{\mathrm{lag}} = -\Delta_{\mathrm{AV}}$ 作为键名打印，合格集合与上述完全一致。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：拿不带符号的绝对值 <code>|Δ_AV| &lt; 100 ms</code> 做验收门槛，把严重早响穿帮的 <code>+80 ms</code> 放过，却误杀尚可容忍的 <code>-120 ms</code>。</li>
@@ -1717,14 +1782,17 @@ $$</p>
 <li><strong>Scaled RoPE 手算 + 核验</strong>：视频帧率 $r_v = 25\ \mathrm{Hz}$，音频帧率 $r_a = 43.06640625\ \mathrm{Hz}$，头维 $64$（基数 $10{,}000$）。先按<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 写出音频侧应乘以的缩放因子 $r_v / r_a$，再运行脚本对比未缩放与缩放 RoPE 在 $1.0\ \mathrm{s}$ 和 $3.5\ \mathrm{s}$ 的最大包裹相位误差。</li>
 <li><strong>Audio Sink Token 核验</strong>：在 <code>chapter08_experiments.py</code> 中，脚本对 $4$ 条查询向量与 $12$ 条弱相关噪声键（种子 <code>811</code>）对比无汇聚 token 与前置零旋转零值汇聚 token（键 $2.5\mathbf{1}$、值 $\mathbf{0}$）的输出噪声范数与汇聚吸收质量。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>音频侧每过 1 秒走过 <code>43.0664</code> 格而视频只走 <code>25</code> 格；只要把音频旋转角速度放慢到原来的 <code>25 / 43.0664 ≈ 0.5805</code> 倍，两边在同一秒钟转过的总角度就恒相等！对于 Audio Sink，键点积够大即可在 Softmax 里抢走大部分权重，而 $\mathbf{v}_{\mathrm{sink}} = \mathbf{0}$ 让这些权重输出精确为零。</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>音频侧频率缩放因子为 $r_v / r_a = 25 / 43.06640625 \approx \mathbf{0.5805}$。运行脚本核验 <code>E08-11</code>：未缩放 RoPE 在 $1.0\ \mathrm{s}$ 处最大包裹相位误差高达 <strong><code>3.0705 rad</code></strong>（逼近 $\pi$ 反相）；施加<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放后，$1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 的相位误差压低至 <strong><code>1.78×10^-15 rad</code></strong> 与 <strong><code>7.11×10^-15 rad</code></strong>（机器精度零漂移）。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 缩放因子手算与相位锁定验证</strong>：音频侧频率缩放因子为 $r_v / r_a = 25 / 43.06640625 \approx \mathbf{0.5805}$。运行脚本核验 <code>E08-11</code>：未缩放 RoPE 在 $1.0\ \mathrm{s}$ 处最大包裹相位误差高达 <strong><code>3.0705 rad</code></strong>（逼近 $\pi$ 反相）；施加<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放后，$1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 的相位误差压低至 <strong><code>1.78×10^-15 rad</code></strong> 与 <strong><code>7.11×10^-15 rad</code></strong>（机器精度零漂移）。</p>
-<p><strong>Step 2 · Audio Sink 降噪实测</strong>：无汇聚 token 时，Softmax 被迫将 <code>100%</code> 权重全分给 12 个噪声键，输出噪声范数高达 <strong><code>2.0799</code></strong>；加入零旋转零值汇聚 token 后，汇聚槽自动吸走 <strong><code>74.08%</code></strong> 的冗余权重，输出噪声范数直降至 <strong><code>0.5390</code></strong>（降幅 <code>74.1%</code>）。</p>
+<summary>✅ 最终答案</summary>
+<p>无汇聚 token 时，Softmax 被迫将 <code>100%</code> 权重全分给 12 个噪声键，输出噪声范数高达 <strong><code>2.0799</code></strong>；加入零旋转零值汇聚 token 后，汇聚槽自动吸走 <strong><code>74.08%</code></strong> 的冗余权重，输出噪声范数直降至 <strong><code>0.5390</code></strong>（降幅 <code>74.1%</code>）。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：给 Audio Sink Token 也施加随时间增长的普通 RoPE——这会破坏其相对任意时间帧的恒定亲和度；必须使用单位矩阵 RoPE（零旋转）。</li>
 <li><strong>改参探究</strong>：试把 <code>k_sink</code> 的幅度从 <code>2.5</code> 调低到 <code>0.5</code> 或调高到 <code>4.0</code>，观察吸收质量如何在“压不住底噪”与“误吞真实发声”之间权衡。</li>
@@ -1737,28 +1805,24 @@ $$</p>
 <li>利用对角协方差退化公式 $d_F^2 = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \sum_i (\sqrt{\sigma_{r,i}^2} - \sqrt{\sigma_{g,i}^2})^2$ 手算精确 FAD；</li>
 <li>计算音频嵌入 $\mathbf{e}_a = (0.8, 0.5, 0.2, -0.1)^\top$ 对匹配文本 $\mathbf{e}_{t+} = (0.75, 0.55, 0.25, -0.05)^\top$ 与错配文本 $\mathbf{e}_{t-} = (-0.4, 0.1, 0.7, 0.6)^\top$ 的 CLAP 余弦相似度。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>四个对角方差都是漂亮完全平方数：<code>1.0, 0.64, 0.25, 0.16</code> 开根号是 <code>1.0, 0.8, 0.5, 0.4</code>；<code>1.44, 0.81, 0.36, 0.25</code> 开根号是 <code>1.2, 0.9, 0.6, 0.5</code>！两两标准差之差依次是 <code>0.2, 0.1, 0.1, 0.1</code>！</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 对角高斯 FAD 闭式手算</strong>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
 <ul>
 <li>均值平方差：$\|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 = 0.5^2 + (-0.3)^2 + 0.2^2 + 0.1^2 = 0.25 + 0.09 + 0.04 + 0.01 = \mathbf{0.39}$；</li>
 <li>标准差平方差：$(1.0-1.2)^2 + (0.8-0.9)^2 + (0.5-0.6)^2 + (0.4-0.5)^2 = 0.04 + 0.01 + 0.01 + 0.01 = \mathbf{0.07}$；</li>
 <li>合计 $d_F^2 = 0.39 + 0.07 = \mathbf{0.460000}$；脚本通用特征分解算法验证同分布误差与移位偏差均仅 $8.88\times 10^{-16}$。</li>
 </ul>
-<p><strong>Step 2 · CLAP 余弦相似度手算</strong>：先算音频向量模长 $\|\mathbf{e}_a\|_2 = \sqrt{0.64 + 0.25 + 0.04 + 0.01} = \sqrt{0.94} \approx 0.9695$。</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
+<p>先算音频向量模长 $\|\mathbf{e}_a\|_2 = \sqrt{0.64 + 0.25 + 0.04 + 0.01} = \sqrt{0.94} \approx 0.9695$。</p>
 <ul>
 <li>与匹配文本内积为 $0.93$，$\|\mathbf{e}_{t+}\|_2 = \sqrt{0.93} \approx 0.9644$，余弦得 $0.93 / (0.9695 \times 0.9644) \approx \mathbf{0.9947}$；</li>
-<li>
-<p>与错配文本内积为 $-0.19$，$\|\mathbf{e}_{t-}\|_2 = \sqrt{1.02} \approx 1.0100$，余弦得 <strong>$-0.1940$</strong>。</p>
-</li>
-<li>
-<p><strong>常见错误陷阱</strong>：算对角 FAD 协方差项时直接把<strong>方差</strong>相减平方而非把<strong>标准差（方差开根号）</strong>相减平方。</p>
-</li>
-<li><strong>工程启示</strong>：FAD 与 CLAPScore 必须成对报告，防止系统靠“干净但完全跑题”的音频刷低单一 FAD。</li>
+<li>与错配文本内积为 $-0.19$，$\|\mathbf{e}_{t-}\|_2 = \sqrt{1.02} \approx 1.0100$，余弦得 <strong>$-0.1940$</strong>。</li>
 </ul>
 </details>
 <p><a id="e08-13"></a></p>
@@ -1768,18 +1832,20 @@ $$</p>
 <li><strong>纸笔核算</strong>：求 DAC-VAE 时间压缩比、单帧物理时长（ms）、$1.0\ \mathrm{s}$ 双轨拼接潜张量形状，以及不启用 CFG 时 $16$ 步二阶中点 ODE（每步 2 个子步）的总前向评估次数（NFE）；若叠默认 <code>Best-of-8</code> 重排，总 NFE 是多少？</li>
 <li><strong>零 GPU 核验</strong>：运行脚本比较 $4$ 步 Euler 与 $16$ 步中点法（均无 CFG）的潜空间 RMSE 差距。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>时间压缩比 = 采样率 / 潜帧率；中点 ODE 每步要算起点斜率和中点斜率共 2 次评估，而 SAM Audio 推理不启用 CFG，所以单条候选总 NFE = <code>步数 × 2</code>。</p>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 规格与 NFE 算术</strong>：</p>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
 <ul>
 <li>时间压缩比：$48{,}000 / 25 = \mathbf{1{,}920\times}$，单帧时长 $1{,}000 / 25 = \mathbf{40.0\ \mathrm{ms}}$；</li>
 <li>$1.0\ \mathrm{s}$ 共 25 帧，双轨 <code>[25, 128]</code> 沿通道维拼接得形状 <strong><code>(25, 256)</code></strong>（解包误差严格 <code>0.0</code>）；</li>
 <li>单条 16 步中点候选耗费 $16 \times 2 = \mathbf{32\ \mathrm{NFE}}$（无 CFG）；叠加默认 <code>k = 8</code> 并行候选重排，总算力达 $8 \times 32 = \mathbf{256\ \mathrm{NFE}}$。</li>
 </ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 采样精度对照</strong>（运行脚本 <code>E08-13</code>）：4 步 Euler 潜空间 RMSE 为 <strong><code>0.021608</code></strong>，而 16 步中点法压低至 <strong><code>0.000571</code></strong>（精度提升 <strong><code>37.8×</code></strong>）。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：误把 16 步中点法算成 <code>16 NFE</code>，漏掉二阶中点法每步内部需要 2 次速度场评估的因子；也不要沿用旧稿把 CFG 的 <code>× 2</code> 再算进去。</li>
@@ -1793,13 +1859,16 @@ $$</p>
 <li><strong>纸笔证明</strong>：利用<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 代数验证 $\tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}}$ 严格成立，并说明为什么<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 恰好是满足守恒约束的最小二乘修改；</li>
 <li><strong>零 GPU 核验</strong>：运行脚本验证估计波形放大 $3.7\times$ 后的 SI-SDR 不变性误差，以及施加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 前后的相对混音误差与 SI-SDRi 净增益。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>把 $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_{\mathrm{mix}} - (\hat{\mathbf{s}}_{\mathrm{tgt}} + \hat{\mathbf{s}}_{\mathrm{res}})$ 均分两半各加 $\frac{1}{2}\mathbf{e}_{\mathrm{cons}}$ 到两轨上，求和正好凑出整份 $\mathbf{e}_{\mathrm{cons}}$ 把缺口填平；且由柯西不等式 $a^2 + b^2 \ge \frac{1}{2}(a+b)^2$，均分修改的平方总代价最小！</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>将<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 两式相加，两个 $\frac{1}{2}\mathbf{e}_{\mathrm{cons}}$ 合并为 $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_{\mathrm{mix}} - \hat{\mathbf{s}}_{\mathrm{tgt}} - \hat{\mathbf{s}}_{\mathrm{res}}$，故 $\tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}}$ 严格成立。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 硬守恒与最小二乘证明</strong>：将<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 两式相加，两个 $\frac{1}{2}\mathbf{e}_{\mathrm{cons}}$ 合并为 $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_{\mathrm{mix}} - \hat{\mathbf{s}}_{\mathrm{tgt}} - \hat{\mathbf{s}}_{\mathrm{res}}$，故 $\tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}}$ 严格成立。</p>
+<summary>✅ 最终答案</summary>
 <p>记两轨修补量为 $\boldsymbol{\delta}_1, \boldsymbol{\delta}_2$ 且约束 $\boldsymbol{\delta}_1 + \boldsymbol{\delta}_2 = \mathbf{e}_{\mathrm{cons}}$，极小化平方代价 $\|\boldsymbol{\delta}_1\|_2^2 + \|\boldsymbol{\delta}_2\|_2^2$ 得唯一解 $\boldsymbol{\delta}_1 = \boldsymbol{\delta}_2 = \frac{1}{2}\mathbf{e}_{\mathrm{cons}}$。</p>
 <p><strong>Step 2 · 零 GPU 守恒与尺度不变性核验</strong>（运行脚本 <code>E08-14</code>）：波形放大 <code>3.7×</code> 后 SI-SDR 变化量仅 <strong><code>3.62×10^-13 dB</code></strong>；无约束双轨相对混音误差为 <strong><code>0.098479</code></strong>（<code>9.85%</code>），施加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 后骤降至 <strong><code>6.71×10^-17</code></strong>（机器零），同时目标轨 SI-SDR 由输入混音的 <code>1.007 dB</code> 跃升至 <strong><code>16.618 dB</code></strong>（净增益 <strong><code>SI-SDRi = +15.611 dB</code></strong>）。</p>
 <ul>
@@ -1814,15 +1883,16 @@ $$</p>
 <li>手算全段总帧数、两段区间的活跃帧数与活跃帧占比；</li>
 <li>若与 $256$ 维噪声双轨潜变量、$128$ 维混音潜变量及 $64$ 维视觉掩码特征按通道拼接，求 DiT 入口单帧总通道宽度，并简述为何文本提示不走通道拼接。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p><code>25 Hz</code> 意味着每秒 25 帧，直接用秒数乘以 <code>25</code> 即可算清帧数；再按<a class="fig-ref" href="#fig-115">图 115</a> 阶段 ② 的四个并排方块把通道宽度加总即可。</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>总帧数 $T = 3.0 \times 25 = \mathbf{75}$ 帧；每段活跃区间时长 $0.6\ \mathrm{s}$，含 $0.6 \times 25 = 15$ 帧，两段合计活跃 <strong><code>30</code></strong> 帧，占比 $30 / 75 = \mathbf{0.4000}$（<code>40.0%</code>）。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 帧数与活跃占比手算</strong>：
-总帧数 $T = 3.0 \times 25 = \mathbf{75}$ 帧；每段活跃区间时长 $0.6\ \mathrm{s}$，含 $0.6 \times 25 = 15$ 帧，两段合计活跃 <strong><code>30</code></strong> 帧，占比 $30 / 75 = \mathbf{0.4000}$（<code>40.0%</code>）。</p>
-<p><strong>Step 2 · 通道拼接总宽度与跨模态分工</strong>：</p>
+<summary>✅ 最终答案</summary>
 <p>$$
 C_{\mathrm{in}} = 256 + 128 + 64 + 16 = \mathbf{464}.
 $$</p>
@@ -1839,15 +1909,18 @@ $$</p>
 <li>先按<a class="eq-ref" href="#eq-8-22">式 (8-22)</a> 解析预测：当代理裁判与真实听感完全无关（$\rho = 0$）时，期望重排收益 $\Delta Q_{\mathrm{Bo}k}$ 应为多少？</li>
 <li>运行实验脚本记录四档 $k$ 的重排增益与随机裁判结果，解释为何<a class="fig-ref" href="#fig-44">图 44</a>(b) 与工程默认均选 <code>k = 8</code> 而非无止境增大 $k$。</li>
 </ol>
-<details class="tutorial-disclosure">
-<summary>思考提示与关键直觉（卡壳时展开）</summary>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>💡 提示</summary>
 <p>把 $\rho = 0$ 代入<a class="eq-ref" href="#eq-8-22">式 (8-22)</a> $\Delta Q_{\mathrm{Bo}k} \approx \rho\,\sigma_Q\,\mathbb{E}[\max_{1\le j \le k} Z_j]$，结果立刻归零！同时，标准正态最大值期望 $\mathbb{E}[\max Z_j]$ 仅按 $\sqrt{2\ln k}$ 缓慢增长，但推理算力却随 $k$ 线性翻倍！</p>
 </details>
+<details class="tutorial-disclosure">
+<summary>🔑 关键一步</summary>
+<p>由<a class="eq-ref" href="#eq-8-22">式 (8-22)</a>，当 $\rho = 0$ 时理论期望增益为精确 <strong><code>0.0 dB</code></strong>，任何非零数字都只是有限试验次数（60 次）下的零均值随机涨落。</p>
+</details>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>分步参考解答与常见错误陷阱</summary>
-<p><strong>Step 1 · 裁判失配退化预测</strong>：由<a class="eq-ref" href="#eq-8-22">式 (8-22)</a>，当 $\rho = 0$ 时理论期望增益为精确 <strong><code>0.0 dB</code></strong>，任何非零数字都只是有限试验次数（60 次）下的零均值随机涨落。</p>
+<summary>✅ 最终答案</summary>
 <p><strong>Step 2 · 零 GPU 校准裁判 vs. 失配裁判核验</strong>（运行脚本 <code>E08-16</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（候选采样数 / 校准 CLAP+SAJ 重排增益）"><table>
 <thead>
 <tr>
 <th scope="col">候选采样数 $k$</th>
@@ -1943,7 +2016,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9ff3aaa8e629</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>da5bc02a956d</code></div>
     </footer>
   </main>
 </div>

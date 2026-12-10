@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Quickstart: 15-Minute Zero-GPU Lab · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -401,6 +401,7 @@ window.MathJax = {
 </li>
 <li><a href="00a_quickstart.html" class="active">Quickstart: 15-Minute Zero-GPU Lab</a>
 <ul class="toc-sub">
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-1">1. Zero-Install Audition &amp; 5-Minute Local Setup</a></li>
 <li><a href="#h3-step-1-build-auditory-intuition-firs">Step 1: Build Auditory Intuition First (3 Minutes, No Python Needed)</a></li>
 <li><a href="#h3-step-2-know-the-5-top-folders-instal">Step 2: Know the 5 Top Folders &amp; Install Zero-GPU Python in 5 Minutes</a></li>
@@ -508,6 +509,43 @@ window.MathJax = {
 <hr />
 <p>Right after reading <a href="index.html">Overview &amp; Navigation</a>, take 15 minutes before Chapter 0 to hear the core tensions of speech language models and run your first end-to-end CPU experiment. Newcomers rarely stall because the math is hard; they stall because they hit cross-disciplinary symbols before ever hearing quantization artifacts or feeling a one-second latency wall.</p>
 <p>This guide skips heavy proofs and downloads zero model weights. It walks you through four quick wins: zero-install browser auditioning, a 5-minute pure-NumPy setup, a readable standalone speech lab (with an option to export a playable <code>.wav</code> file), and choosing your study track.</p>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-Install Ear Intuition: Bitrate &amp; Barge-In (<a href="#sec-1">§1</a>)</td>
+<td>— (Zero-theorem quickstart)</td>
+<td>— (Browser synth)</td>
+<td><code>Lab 1</code>, <code>Lab 4</code></td>
+</tr>
+<tr>
+<td>5-Minute Pure-NumPy Local Setup (<a href="#sec-1">§1</a>)</td>
+<td>—</td>
+<td>—</td>
+<td><code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td>15-Minute First Lab: Waveform→Mel→RVQ→Latency (<a href="#sec-2">§2</a>)</td>
+<td>—</td>
+<td>—</td>
+<td><code>first_omni_lab.py --save-wav</code></td>
+</tr>
+<tr>
+<td>Track Selection &amp; Chapter 0 Testbench Check (<a href="#sec-3">§3</a>)</td>
+<td>—</td>
+<td>—</td>
+<td><code>E00-01</code>–<code>E00-08</code></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-1">1. Zero-Install Audition &amp; 5-Minute Local Setup</h2>
 <h3 id="h3-step-1-build-auditory-intuition-firs">Step 1: Build Auditory Intuition First (3 Minutes, No Python Needed)</h3>
@@ -525,7 +563,7 @@ window.MathJax = {
 </ol>
 <h3 id="h3-step-2-know-the-5-top-folders-instal">Step 2: Know the 5 Top Folders &amp; Install Zero-GPU Python in 5 Minutes</h3>
 <p>After cloning the repository, five top-level folders tell you where everything lives:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Folder / What Lives Inside)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Folder / What Lives Inside)"><table>
 <thead>
 <tr>
 <th scope="col">Folder</th>
@@ -575,7 +613,7 @@ window.MathJax = {
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 </code></pre>
 <p>The final command runs all 16 zero-GPU foundational math exercises in Chapter 0 (<code>E00-01</code> through <code>E00-16</code>) in under half a second, exiting with code <code>0</code>. If setup hits a snag, check these four common fixes:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Common Symptom / Likely Cause)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Common Symptom / Likely Cause)"><table>
 <thead>
 <tr>
 <th scope="col">Common Symptom</th>
@@ -796,7 +834,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <p>You may notice that the repo's quick check <code>codes/chapters/ch00/quickstart_demo.py</code> (which draws <a href="index.html">Overview Figure 0</a>) prints <code>3.35 → 9.43 dB</code>, whereas <code>first_omni_lab.py</code> above prints <code>6.86 → 15.19 dB</code>. Both share the same four-vowel idea and <code>1150 ms / 320 ms</code> latency budget, with two intentional teaching settings: <code>quickstart_demo.py</code> runs a lighter <strong><code>25 Hz / Q=4 / bits=2</code></strong> configuration (<code>50–200 bps</code>, scored on 25 Hz pooled frames) for Figure 0, while this lab expands to <strong><code>50 Hz / Q=8 / bits=3</code></strong> (<code>0.15–1.20 kbps</code>, upsampled back to a fixed 100 Hz reference) so you can watch 8-stage in-frame residual refinement clearly.</p>
 </blockquote>
 <p>These four rows summarize what each block of the script does:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Code Block / Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Code Block / Role)"><table>
 <thead>
 <tr>
 <th scope="col">Code Block</th>
@@ -859,7 +897,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <h2 id="sec-3">3. Pick Your Study Track &amp; Verify Your Workbench</h2>
 <p>Core prerequisites progress strictly linearly inside <a href="00_math-foundations.html">Chapter 0</a> (<strong>Gate 1A → 1B → 2a → 2b</strong>, zero forward jumps). Specialized <strong>Gate 3</strong> proofs live in <a href="22_appendix-advanced-math.html">Appendix C</a>—skip them on your first pass and consult on demand.</p>
 <p>Pick one of the four canonical site-wide tracks (<strong>Tracks A–D</strong>) below; detailed week-by-week sequences and dual-background fast-tracks live in <a href="index.html">Section 3 of Overview &amp; Navigation</a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Study Track / Time Budget)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Study Track / Time Budget)"><table>
 <thead>
 <tr>
 <th scope="col">Study Track</th>
@@ -928,7 +966,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

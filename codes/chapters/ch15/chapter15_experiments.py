@@ -575,8 +575,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§15.4.1",
         "kernel": "ch15/core/foa_ambix_so3.py",
-        "try_it_zh": "核对 +45 度与 +135 度的 Woodworth ITD 严格相等，而 4 通道 FOA 瞬间分辨前后。",
-        "try_it_en": "Verify +45 and +135 deg share identical Woodworth ITD while 4-ch FOA resolves front vs back.",
+        "try_it_zh": "核对 +30 度与 +150 度的 Woodworth ITD 严格相等（+0.2611 ms），而 4 通道 FOA 瞬间分辨前后。",
+        "try_it_en": "Verify +30 and +150 deg share identical Woodworth ITD (+0.2611 ms) while 4-ch FOA resolves front vs back.",
         "fn": _run_e14_09,
     },
     {

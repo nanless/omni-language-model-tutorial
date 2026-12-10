@@ -8,6 +8,15 @@
 
 > **零 GPU 核验入口与使用指引**：本附录所有 15 道数值与工程约定陷阱均由纯 NumPy 核 [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) 确定性实现，并由独立校验入口 [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py) 在 40 毫秒内完成全部断言验证。工程团队在接入新编解码器、移植流匹配推理循环或对比外部评测榜单前，建议优先检索 §20.2 与 §20.5 核对轴序、流时间方向与归一化口径。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 全局九条无冲突符号铁律（`N1`～`N9`）与跨学科记号基准（[§20.1](#sec-20-1)） | —（全局符号表） | — | [`E20-01`](#e20-01) ～ [`E20-03`](#e20-03) |
+| 跨开源仓库张量内存轴序、时间方向与球谐归一化桥接（[§20.2](#sec-20-2)） | 式 (20-1) ～ 式 (20-6) | 图 140 | [`E20-04`](#e20-04) ～ [`E20-10`](#e20-10) |
+| 全书双语核心术语词典与 `docs/glossary.md` 151 词条总索引（[§20.3](#sec-20-3)） | — | — | `docs/glossary.md` |
+| 四张单页核心公式速查卡与 15 道工程数值口径陷阱核验（[§20.4–§20.5](#sec-20-4)） | 式 (20-7) ～ 式 (20-18) | 图 83 | [`E20-11`](#e20-11) ～ [`E20-15`](#e20-15) |
+
 ---
 
 <a name="sec-20-1"></a>
@@ -253,9 +262,21 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 
 <a name="sec-20-3"></a>
 
-## 20.3 全书中英双语核心术语词典（覆盖第 0～21 篇）
+## 20.3 全书中英双语核心术语词典与 `docs/glossary.md` 总索引（覆盖第 0～22 篇）
 
-本词典收录全书最核心的 105 项中英双语专业术语，按技术主题分六组排列，并为每条术语配备**大白话释义与工程直觉**、规范英文简称及主讲归属章节，既方便初学者随读随查，也可作为撰写双语工程设计文档的命名基准。
+本节提供核心专业术语的**大白话释义与工程直觉**速查，并与全书独立标准术语表 [`docs/glossary.md`](../docs/glossary.md)（151 项词条）双向联动，作为阅读正文与撰写双语工程设计文档的统一命名基准。
+
+> **独立完整术语表索引（[`docs/glossary.md`](../docs/glossary.md)，共 151 条 + A–Z 缩写速查）**：除本节精选的工程直觉词条外，全书完整的 **151 项**规范双语术语（含中英对照、一句话精确定义、首次出现章节与 [A–Z 英文缩写索引](../docs/glossary.md#az-index)）统一收录于 [`docs/glossary.md`](../docs/glossary.md)，按下列七大板块快速检索：
+
+| 词条区间 | 术语表分组入口 | 覆盖章节 | 收录数 |
+|---|---|---|---:|
+| [`#001–#030`](../docs/glossary.md#group-1) | **一、信号处理、数学底座与听觉前端** | 第 0～2 章 | `30` |
+| [`#031–#047`](../docs/glossary.md#group-2) | **二、神经音频编解码器、离散化与流式声码器** | 第 3 章 | `17` |
+| [`#048–#078`](../docs/glossary.md#group-3) | **三、多流全模态主干、识别翻译、语音合成与音视频生成** | 第 4～8 章 | `31` |
+| [`#079–#092`](../docs/glossary.md#group-4) | **四、数据工程、多模态预训练、偏好优化与音频强化学习** | 第 9～10 章 | `14` |
+| [`#093–#109`](../docs/glossary.md#group-5) | **五、全双工口语对话与实时语音智能体工程** | 第 11～12 章 | `17` |
+| [`#110–#124`](../docs/glossary.md#group-6) | **六、流式推理服务、边缘异构量化与评测基准体系** | 第 13～14 章 | `15` |
+| [`#125–#151`](../docs/glossary.md#group-7) | **七、空间声学、连续扩散、安全水印、具身数字人、临床科学声学与高阶定理** | 第 15～22 章 | `27` |
 
 #### 组 1：信号处理、听觉前端与自监督表征（第 0～2 章）
 
@@ -324,7 +345,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 零初始化自适应层归一化扩散变换器 | Diffusion Transformer with AdaLN-Zero | 用时间步和条件向量动态调节 Transformer 归一化缩放，并零初始化残差门控，稳训大规模音频扩散 | DiT / AdaLN-Zero | Ch 8 §8.1 |
 | 提示驱动通用音频分离 | Promptable Universal Audio Separation | 像声音版“一键抠图”，按文字描述、画面框选或时间点提示从嘈杂混音中精准抽出目标音轨 | SAM Audio | Ch 8 §8.4 |
 
-#### 组 4：全双工对话、Voice Agent 与生产工程（第 9～10 章）
+#### 组 4：全双工对话、Voice Agent 与生产工程（第 11～12 章）
 
 | 中文规范术语 | 英文规范术语 | 大白话释义与工程直觉 | 常用简称 | 主讲章节 |
 |---|---|---|---|---|
@@ -346,7 +367,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 回声消除与回声返回损耗增强 | Acoustic Echo Cancellation / Echo Return Loss Enhancement | 从麦克风录音里扣掉自己扬声器放出的声音防止自言自语；`ERLE` 衡量回声压掉多少分贝（常需 `>15 dB`） | AEC / ERLE | Ch 12 §12.3, Ch 15 |
 | 端到端语音往返延迟 | Voice-to-Voice Latency | 从用户说完最后一个音节，到耳朵听见智能体回复第一个音节的物理挂钟总耗时（流畅红线 `<500 ms`） | V2V | Ch 1, Ch 12 |
 
-#### 组 5：数据工程、预训练、音频强化学习、流式推理、量化与评测（第 10a、11～13 章）
+#### 组 5：数据工程、预训练、音频强化学习、流式推理、量化与评测（第 9～10、13～14 章）
 
 | 中文规范术语 | 英文规范术语 | 大白话释义与工程直觉 | 常用简称 | 主讲章节 |
 |---|---|---|---|---|
@@ -371,7 +392,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 弗雷歇音频距离 | Fréchet Audio Distance | 把真实音频与生成音频的特征拟合为高斯分布后量出的分布间距，数值越低说明音质与多样性越逼近真声 | FAD | Ch 8, Ch 14, App C §22.3 |
 | 停顿接管率与回馈恢复率 | Pause Take-Over Rate / Backchannel Resumption | 衡量全双工礼仪的两把尺子：用户换气时是否误抢话（TOR 越低越好）、听完附和词能否顺畅续说（BAR） | TOR / BAR | Ch 11, Ch 14 |
 
-#### 组 6：空间声学、连续与扩散模型、安全合规与跨域前沿（第 14～18 章）
+#### 组 6：空间声学、连续与扩散模型、安全合规与跨域前沿（第 15～19 章）
 
 | 中文规范术语 | 英文规范术语 | 大白话释义与工程直觉 | 常用简称 | 主讲章节 |
 |---|---|---|---|---|
@@ -388,7 +409,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 编解码潜空间内生水印 | Codec-Latent / Token-Intrinsic Watermarking | 在音频生成或编解码采样阶段直接织入人耳听不出的隐秘溯源信号，经剪辑和有损压缩仍可验明真身 | — | Ch 17 §17.3 |
 | 实时音频驱动数字人 | Real-Time Audio-Driven Talking Avatar | 边接收流式语音边在几十毫秒内驱动虚拟人脸口型、眨眼与倾听微表情，保持严丝合缝的唇音同步 | — | Ch 18 §18.2 |
 | 具身听觉-视觉-语言-动作模型 | Embodied Audio-Vision-Language-Action Model | 把碰撞卡扣声、倒水音高与口头急停指令融入视觉-语言机器人策略，补上机械臂视觉遮挡盲区 | Audio-VLA | Ch 18 §18.5 |
-| 声调 $f_0$ 坍塌与语码转换 | Tonal Pitch Collapse & Code-Switching | 低码率编码磨平汉语等语言的音高声调曲线；语码转换则指说话人在一句话内自然夹杂多门语言 | CS | Ch 19 §19.1 |
+| 声调 $f_0$ 坍塌与语码转换 | Tonal Pitch Collapse & Code-Switching | 低码率编码磨平汉语等语言的音高声调曲线；语码转换则指说话人在一句话内自然夹杂多门语言 | CS | Ch 3 §3.3, Ch 5 §5.2 |
 | 神经语音解码与构音反演 | Neural Speech Decoding & Articulatory Inversion | 从脑电或面部肌电信号重建无声意图，或从普通录音反推舌头、嘴唇等声道构音器官的物理轨迹 | ECoG / sEMG | Ch 19 §19.3 |
 | 生物声学与工业声学异常检测 | Bioacoustics & Industrial Anomaly Detection | 把音频基础模型拓展到人声之外，用于雨林鸟鸣鲸歌生态监测以及工厂轴承电机早期异响预警 | ASD | Ch 19 §19.4 |
 
@@ -461,7 +482,7 @@ $$\begin{aligned}
 \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
 \end{aligned} \tag{20-14}$$
 
-   **吸收态离散扩散（MDLM）ELBO（铁律 `N2` 反向时间换算）**：与 OT-CFM 相反，第 16 章 §16.3 与附录 C 式 `(21-20)` 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 `[M]`。**注意：第 16 章与附录 C §22.2 正文仍简记为 $\tau$（$0$ 洁净 $\to 1$ 全掩码），阅读时须留意其方向与 OT-CFM 相反**；连续时间变分上界为：
+   **吸收态离散扩散（MDLM）ELBO（铁律 `N2` 反向时间换算）**：与 OT-CFM 相反，第 16 章 §16.3 与附录 C 式 `(22-20)` 沿前向加噪时间 $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ 将洁净离散 token 序列 $\mathbf{x}_0$ 逐步吸收为 `[M]`。**注意：第 16 章与附录 C §22.2 正文仍简记为 $\tau$（$0$ 洁净 $\to 1$ 全掩码），阅读时须留意其方向与 OT-CFM 相反**；连续时间变分上界为：
 
 $$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
 
@@ -518,7 +539,7 @@ $$\begin{aligned}
 2. **再看右图 `(b)` 主曲线（`E20-08` 帧移 RTF 积压）**：红实线把单步 `100 ms` 误除以 `320 ms` 窗长，虚报 `RTF = 0.31`，实则按 `80 ms` 新增帧移已达 `RTF = 1.25 > 1`，连续通话 `10 s` 排队死延迟线性攀升至 `2500.0 ms`；绿虚线展示按 `80 ms` 帧移严格达标（`RTF = 0.81 < 1`）时，积压恒定有界（约 `15 ms`）。
 3. **最后放大右图 `(b)` 左上角嵌入式柱图（`E20-04` 偶数 FSQ 死码）**：当偶数级 FSQ 漏掉预平移时，单维仅损失 $1/4$ 码点，但随维度从 `1D` 增至 `6D`，死码率按 $1 - (3/4)^D$ 迅速膨胀，在 `4D` 处即飙升至标红的 `68.4%`。
 
-作为**查阅型附录**，以下 15 张约定核对卡（保留稳定锚点 `E20-01`～`E20-15`，配折叠提示与参考答案）面向跨仓移植或复核榜单时**按需翻查**，无需从头顺序通刷（高阶定理证明练习另见[附录 C](22_appendix-advanced-math.md)）；运行 `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` 可一次性核验全部数值：
+作为**查阅型附录**，以下 15 张约定核对卡（保留稳定锚点 `E20-01`～`E20-15`，配“提示 / 关键一步 / 最终答案”三级折叠）面向跨仓移植或复核榜单时**按需翻查**，无需从头顺序通刷（高阶定理证明练习另见[附录 C](22_appendix-advanced-math.md)）；运行 `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` 可一次性核验全部数值：
 
 | 练习阶梯 | 题号范围 | 核心排查主题与跨章螺旋回链 |
 |---|---|---|
@@ -540,7 +561,7 @@ $$\begin{aligned}
 求 `float16` 指数安全上限、直接计算 $\exp(z_i) / \sum_j \exp(z_j)$ 的故障现象，以及采用最大值平移稳定化后的参考概率与两精度最大绝对误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：求 `float16` 安全上限只需算 $\ln 65504$；Softmax 对任意常数平移具有精确不变性，即 $\exp(z_i - m) / \sum_j \exp(z_j - m)$ 与原式恒等。
 - **常见误区**：以为只要把模型切成 `bfloat16` 就万事大吉——虽然 `bfloat16` 动态范围与 `float32` 相同，但直接求指数在大对数几率或交叉熵归一化中仍会产生极端下溢或精度坍塌，最大值平移始终不可省。
@@ -548,9 +569,14 @@ $$\begin{aligned}
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 `float16` 指数运算不发生上溢的临界阈值仅为 $\ln 65504 \approx 11.0899$；类似地，`float64` 临界阈值为 $\ln(1.7977 \times 10^{308}) \approx 709.78$。因此平移后的 $\mathbf{z} + 100$（`float16`）与 $\mathbf{z} + 1000$（`float64`）在朴素指数求值下全部溢成 $+\infty$，相除后双双产出 `NaN`。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 利用 Softmax 的平移不变性，先减去每行最大值 $m = \max_j z_j$，再在高精度下累加分母：
 
@@ -579,7 +605,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 核算各方案的静音对数值、动态范围、$E = 0$ 处导数，以及两种安全写法对整句 CMVN 标准化后前 3 个语音帧造成的 $L_2$ 特征偏移。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：分别求 $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E + \varepsilon) = \frac{1}{E + \varepsilon}$ 在 $E = 0$ 处的值，以及分段函数 $\ln\max(E, 10^{-5})$ 在钳位区 $E < 10^{-5}$ 内的导数。
 - **常见误区**：以为加的 $\varepsilon$ 越小（如 $10^{-12}$）越精确——恰恰相反，加性常数越小，静音点对数越负、越拉偏整句 CMVN 统计量，反向传播梯度 $1/\varepsilon$ 也越大。
@@ -587,7 +613,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 直接取 $\ln 0$ 立即产生 $-\infty$，污染整批前向传播。两种防下溢策略的定量对比如下：
 
@@ -595,6 +621,11 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 |---|---|---|---|---|
 | 加常数 $\ln(E + 10^{-12})$ | $-27.6310\ \mathrm{nats}$ | $27.6310\ \mathrm{nats}$ | $1.0 \times 10^{12}$ | 极端负值拖偏均值方差，反向传播梯度爆炸 |
 | 钳位 $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | 动态范围收窄逾 $2.4\times$，静音死区零梯度 |
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 实测表明，极小加性常数将有效语音帧经整句 CMVN 标准化后的特征拉偏了 $0.825242$（$L_2$ 范数）。声学前端应当使用能量下限钳位（如 $10^{-5}$），兼顾动态范围收敛与数值梯度的零泄漏保护。
 
@@ -616,22 +647,26 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 对比第 $10$ 频带中心频率、全频段最大中心频差及其频带索引、$F_1$ 能量主峰频带号以及全谱平均绝对误差（MAE）。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
-- **解题抓手**：对照式 `(19-1)` 可知，HTK 全频段对数压缩，而 Slaney 在 $1\ \mathrm{kHz}$ 以下采用线性等距分格并叠加三角面积归一化，因此低频中心频点与幅值基准会同时漂移。
+- **解题抓手**：对照式 `(20-1)` 可知，HTK 全频段对数压缩，而 Slaney 在 $1\ \mathrm{kHz}$ 以下采用线性等距分格并叠加三角面积归一化，因此低频中心频点与幅值基准会同时漂移。
 - **常见误区**：只核对 `n_mels = 80` 和 `n_fft = 512` 就认为两套特征库一致，忽略了 `htk=False` 与 `norm="slaney"` 这两个默认参数开关。
 
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 HTK 全频段沿用对数公式 $2595\log_{10}(1 + f / 700)$，而 Slaney（Whisper 默认）在 $1\ \mathrm{kHz}$ 以下线性分格、以上改用自然对数步进并乘以面积归一化因子，导致同一音频产生显著频谱漂移：
 
 - **中心频率偏移**：第 $10$ 频带中心由 HTK 的 $285.65\ \mathrm{Hz}$ 跳升至 Slaney 的 $409.63\ \mathrm{Hz}$；全频段最大频差出现在第 $63$ 频带，高达 $262.15\ \mathrm{Hz}$。
-- **能量峰与幅度偏移**：$700\ \mathrm{Hz}$ 的 $F_1$ 主峰由第 $21$ 频带滑移至第 $18$ 频带；叠加面积归一化缩放后，两者对数梅尔谱 MAE 达 $3.4452\ \mathrm{nats}$。
 
-跨仓库复用预训练声学编码器时，必须逐项对齐梅尔标度公式、边界频率与面积归一化开关，否则会引入隐蔽的分布失配。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **能量峰与幅度偏移**：$700\ \mathrm{Hz}$ 的 $F_1$ 主峰由第 $21$ 频带滑移至第 $18$ 频带；叠加面积归一化缩放后，两者对数梅尔谱 MAE 达 $3.4452\ \mathrm{nats}$。
 
 </details>
 
@@ -644,7 +679,7 @@ HTK 全频段沿用对数公式 $2595\log_{10}(1 + f / 700)$，而 Slaney（Whis
 求各实现的实际量化级数、四维配置 `[4, 4, 4, 4]` 下实现（a）的死码率、预平移的对称均值误差及 Mentzer 方案在 $z = 0$ 处的输出值。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：注意 $\tanh(z)$ 严格位于开区间 $(-1, +1)$，乘以 $1.5$ 后永远达不到 $\pm 1.5$ 的半整数取整阈值；单维活码比例 $3/4$ 在 $D$ 维直积下按 $(3/4)^D$ 指数衰减（对照**图 83(b)** 嵌入式子图与第 19 章 `E19-02`）。
 - **常见误区**：为凑齐 4 级而把乘数随手改成 $L/2 = 2.0$，结果在 $(-2, +2)$ 上取整吐出 $5$ 个整数，直接击穿词表索引上界。
@@ -652,13 +687,18 @@ HTK 全频段沿用对数公式 $2595\log_{10}(1 + f / 700)$，而 Slaney（Whis
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 因为 $\tanh(z)$ 严格落在开区间 $(-1, +1)$ 内，乘以半宽 $1.5$ 后取值范围为 $(-1.5, +1.5)$，开端点测度为零，直接四舍五入永远只能产出 $\{-1, 0, +1\}$ 共 $3$ 级。在四维词表上，有效码字从 $4^4 = 256$ 萎缩至 $3^4 = 81$，死码率高达：
 
 $$
 R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%.
 $$
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 若盲目改乘 $L / 2 = 2.0$ 再取整，则会产出 $\{-2, -1, 0, +1, +2\}$ 共 $5$ 级，直接导致嵌入表索引越界。采用预平移取整或 Mentzer 偏移后，两者均精确覆盖全部 $4$ 级：前者在 $\{-1.5, -0.5, +0.5, +1.5\}$ 上对称均值误差精确为 $0.0$，后者在 $z = 0$ 处精确输出 $0.0$，平稳避开半整数跳变悬崖。
 
@@ -680,7 +720,7 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 对比误用内存视图重塑（`reshape`）与规范轴转置（`swapaxes` / `transpose`）后的 token 错配率、重建特征信噪比与无损还原误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：回顾 §20.2.1 的 $2\times 2$ 切片示例——`reshape` 只改元数据形状、不交换底层元素步幅，所以当 $Q = T$ 时把第 0 帧语义与第 1 帧语义拼成了同一帧的粗细层。
 - **常见误区**：只在单元测试里用 $Q = 8,\ T = 8$ 校验输出形状是否为 `(2, 8, 8)`——形状断言完全无法揪出静默转置错位，必须使用 $Q \ne T$（如 $Q = 8,\ T = 13$）并断言元素值。
@@ -688,9 +728,14 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 由于码本层数 $Q = 8$ 恰好等于帧数 $T = 8$，调用 `reshape(2, 8, 8)` 不会抛出任何维度异常，却按行优先顺序将原本属于不同时间帧的粗细层码字错误交错映射。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 实测显示，这种静默错配污染了 $82.81\%$ 的 token 位置，使解码重建特征的信噪比由无穷大直接崩塌至 $-2.2324\ \mathrm{dB}$（误差功率反超真实信号功率）。换用规范转置操作后，重建误差精确归零（$0.0$）。凡涉及方阵或等长张量维度的布局切换，必须显式转置并辅以非对称维度单元测试（直观切片见 §20.2.1）。
 
@@ -713,10 +758,10 @@ codes_ok = np.swapaxes(codes_bqt, 1, 2)  # 等价于 np.transpose(codes_bqt, (0,
 
 **题目**：设二维高斯噪声起点 $\mathbf{x}_0 = [-1.0, 0.5]^\top$，目标数据点 $\mathbf{x}_1 = [2.0, -1.5]^\top$，采用 $4$ 步 Euler 积分（步长 $\Delta \tau = 0.25$）。
 
-按式 `(19-3)` 对比三种积分写法：（a）正向积分 $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$；（b）逆向减去 $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$；（c）将 $\mathbf{v}_{\mathrm{rev}}$ 误送入正向 `+ dt * v` 循环。求三者的终点坐标与终点误差。
+按式 `(20-3)` 对比三种积分写法：（a）正向积分 $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$；（b）逆向减去 $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$；（c）将 $\mathbf{v}_{\mathrm{rev}}$ 误送入正向 `+ dt * v` 循环。求三者的终点坐标与终点误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：常速度场的 4 步 Euler 积分（$4 \times 0.25 = 1$）精确等于在起点加上整段速度向量；把反向速度加到起点上相当于沿起点做对称反射。
 - **常见误区**：误以为反号只是“走回原点 $\mathbf{x}_0$”，实际上从 $\mathbf{x}_0$ 出发再走 $\mathbf{x}_0 - \mathbf{x}_1$ 会冲到镜像点 $2\mathbf{x}_0 - \mathbf{x}_1$，距真值高达 $2\times$ 弦长。
@@ -724,11 +769,16 @@ codes_ok = np.swapaxes(codes_bqt, 1, 2)  # 等价于 np.transpose(codes_bqt, (0,
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 真实路径向量 $\mathbf{x}_1 - \mathbf{x}_0 = [3.0, -2.0]^\top$，其欧氏弦长为 $\sqrt{3^2 + (-2)^2} = \sqrt{13} \approx 3.6056$。
 
-- **规范写法（a）与（b）**：按式 `(19-3)` 正向累加 $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ 或逆向减去 $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$，4 步后均精确落于 $\mathbf{x}_1 = [2.0, -1.5]^\top$，终点误差严格为 $0.0$。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **规范写法（a）与（b）**：按式 `(20-3)` 正向累加 $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ 或逆向减去 $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$，4 步后均精确落于 $\mathbf{x}_1 = [2.0, -1.5]^\top$，终点误差严格为 $0.0$。
 - **符号反转故障（c）**：将反向速度直接送入正向循环，终点被推至镜像反点：
 
 $$
@@ -752,10 +802,10 @@ x_ok = x_ok - dt * v_rev  # 等价于 x_ok + dt * v_otcfm
 
 **题目**：给定无条件速度 $\mathbf{v}_u = [0.4, -0.2]^\top$、条件速度 $\mathbf{v}_c = [1.6, 0.8]^\top$ 及目标引导强度 $w_{\mathrm{cfg}} = 3.0$。形式 A 定义为 $\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$，形式 B 定义为 $\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$。
 
-按式 `(19-4)` 验证 $\alpha = w - 1$ 换算后的等价精度，并计算直接把 $w = 3.0$ 误传给形式 B、以及传入 $1.0$ 试图关闭引导时的实际生效权重与 $L_2$ 速度误差。
+按式 `(20-4)` 验证 $\alpha = w - 1$ 换算后的等价精度，并计算直接把 $w = 3.0$ 误传给形式 B、以及传入 $1.0$ 试图关闭引导时的实际生效权重与 $L_2$ 速度误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：把 $\mathbf{v}_c$ 拆写成 $\mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$，代入形式 B 立即可见 $\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u) = \mathbf{v}_u + (\alpha + 1)(\mathbf{v}_c - \mathbf{v}_u)$，故 $w_{\mathrm{eff}} = \alpha + 1$。
 - **常见误区**：消融实验关闭 CFG 时习惯性把参数设为 `1.0`——在形式 A 中 `1.0` 确实关闭引导，但在形式 B 中必须传 `0.0`。
@@ -763,11 +813,16 @@ x_ok = x_ok - dt * v_rev  # 等价于 x_ok + dt * v_otcfm
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 记差向量 $\Delta \mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$，其模长为 $\|\Delta\mathbf{v}\|_2 = \sqrt{1.44 + 1.00} \approx 1.562050$。
 
-- **规范换算**：按式 `(19-4)` 向形式 B 传入 $\alpha = 3.0 - 1.0 = 2.0$，与形式 A 均给出 $[4.0, 2.8]^\top$（范数 $4.882622$），两者偏差仅为浮点舍入 $8.88 \times 10^{-16}$。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **规范换算**：按式 `(20-4)` 向形式 B 传入 $\alpha = 3.0 - 1.0 = 2.0$，与形式 A 均给出 $[4.0, 2.8]^\top$（范数 $4.882622$），两者偏差仅为浮点舍入 $8.88 \times 10^{-16}$。
 - **直接错传 $3.0$**：形式 B 实际等价于 $w_{\mathrm{eff}} = 3.0 + 1.0 = 4.0$，输出向量膨胀至 $[5.2, 3.8]^\top$（范数 $6.440497$），$L_2$ 误差精确等于 $\|\Delta\mathbf{v}\|_2 = 1.562050$，极易导致声码器高频过饱和。
 - **误关引导**：向形式 B 传入 $1.0$ 期望得到无引导 $\mathbf{v}_c$，实际却悄悄施加了 $2\times$ 引导，产生同样的 $1.562050$ 误差。跨仓移植超参数前务必核实无引导对应的零点是 $1$ 还是 $0$。
 
@@ -786,10 +841,10 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 
 **题目**：某流式语音推理模块采用重叠分帧，分析窗长 $D_{\mathrm{win}} = 320\ \mathrm{ms}$，帧移 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$，实测每步计算耗时 $T_{\mathrm{comp}} = 100\ \mathrm{ms}$（进阶回链：与第 14 章 `E14-09` 红线 3 互为印证）。
 
-对比误除窗长与按规范 `N7`（式 `(19-5)`）除帧移得到的实时率（$\mathrm{RTF}$）及倒数速率（$\mathrm{RTFx}$），并计算连续推流 $T_{\mathrm{stream}} = 10\ \mathrm{s}$ 后积压的排队死延迟。
+对比误除窗长与按规范 `N7`（式 `(20-5)`）除帧移得到的实时率（$\mathrm{RTF}$）及倒数速率（$\mathrm{RTFx}$），并计算连续推流 $T_{\mathrm{stream}} = 10\ \mathrm{s}$ 后积压的排队死延迟。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：把流式解码想象成传送带——每 $80\ \mathrm{ms}$ 必然送来一块新音频，若每次处理要花 $100\ \mathrm{ms}$，则每步净欠账 $20\ \mathrm{ms}$，10 秒共有 $10000 / 80 = 125$ 步。
 - **常见误区**：看到 $\mathrm{RTF}_{\mathrm{win}} = 0.3125 < 1$ 就误判为“三倍实时”，忘记了相邻重叠窗共享了 $240\ \mathrm{ms}$ 历史音频，并不代表每秒推进了 $320\ \mathrm{ms}$ 新语音（见**图 83(b)**）。
@@ -797,7 +852,7 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 若错误地按分析窗长归一化，会算出虚假的乐观指标：
 
@@ -805,7 +860,12 @@ $$
 \mathrm{RTF}_{\mathrm{win}} = \frac{100}{320} = 0.3125 \quad (\mathrm{RTFx}_{\mathrm{win}} = 3.20).
 $$
 
-但系统每 $80\ \mathrm{ms}$ 就必须消费一帧新音频，按式 `(19-5)` 除以帧移才能反映真实吞吐：
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+但系统每 $80\ \mathrm{ms}$ 就必须消费一帧新音频，按式 `(20-5)` 除以帧移才能反映真实吞吐：
 
 $$
 \mathrm{RTF}_{\mathrm{hop}} = \frac{100}{80} = 1.2500 > 1 \quad (\mathrm{RTFx}_{\mathrm{hop}} = 0.80).
@@ -832,10 +892,10 @@ rtf_ok = t_comp_ms / d_hop_ms
 
 #### E20-09：`[T1 热身]` 二进制 `MiB/GiB` 与十进制 `MB/GB` 显存及码率换算失算
 
-**题目**：（1）按式 `(19-6)` 核算 `GiB` 相对 `GB`、`MiB` 相对 `MB` 的百分比差额；若某模型服务分配了 $23.0\ \mathrm{GiB}$ 显存，却误判可装入按十进制标称的 $24\ \mathrm{GB}$ 内存池，求其实际十进制容量与溢出赤字（$\mathrm{MiB}$），同时换算 $24.5\ \mathrm{GB}$ 对应的 `GiB` 值。（2）将 `Mimi` 8 码本的 $1.1\ \mathrm{kbps}$ 码率换算为真实字节速率（$\mathrm{B/s}$），并求误当成 $1.1\ \mathrm{KiB/s}$ 时的系统放大倍数。
+**题目**：（1）按式 `(20-6)` 核算 `GiB` 相对 `GB`、`MiB` 相对 `MB` 的百分比差额；若某模型服务分配了 $23.0\ \mathrm{GiB}$ 显存，却误判可装入按十进制标称的 $24\ \mathrm{GB}$ 内存池，求其实际十进制容量与溢出赤字（$\mathrm{MiB}$），同时换算 $24.5\ \mathrm{GB}$ 对应的 `GiB` 值。（2）将 `Mimi` 8 码本的 $1.1\ \mathrm{kbps}$ 码率换算为真实字节速率（$\mathrm{B/s}$），并求误当成 $1.1\ \mathrm{KiB/s}$ 时的系统放大倍数。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：牢记两个基本系数——$1\ \mathrm{GiB} = 1024^3 \approx 1.07374 \times 10^9\ \mathrm{B}$，而码率里的小写 `b` 是比特（bit）、大写 `B` 是字节（Byte，$1\ \mathrm{B} = 8\ \mathrm{b}$）。
 - **常见误区**：把 `kbps` 中的 `k` 按 `1024` 算、或忘记除以 `8` 换算字节，瞬间把网络带宽预算算错 $8.192\times$。
@@ -843,12 +903,17 @@ rtf_ok = t_comp_ms / d_hop_ms
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
-（1）由式 `(19-6)` 可得二进制相对十进制的固有溢价：`GiB` 高出 `GB` $7.3742\%$，`MiB` 高出 `MB` $4.8576\%$。据此核算显存账目：
+（1）由式 `(20-6)` 可得二进制相对十进制的固有溢价：`GiB` 高出 `GB` $7.3742\%$，`MiB` 高出 `MB` $4.8576\%$。据此核算显存账目：
 
 - $24.5\ \mathrm{GB}$ 换算为二进制仅合 $24.5 \times 10^9 / 2^{30} \approx 22.8174\ \mathrm{GiB}$。
 - 分配 $23.0\ \mathrm{GiB}$ 实际占用 $23.0 \times 2^{30} / 10^9 \approx 24.6961\ \mathrm{GB}$，放入十进制 $24\ \mathrm{GB}$ 池内直接触发 $(24 \times 10^9 - 23 \times 2^{30}) / 2^{20} \approx -663.82\ \mathrm{MiB}$ 的显存溢出（OOM）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 （2）网络与编解码码率遵循十进制比特约定，$1.1\ \mathrm{kbps}$ 对应真实字节流为 $1.1 \times 1000 / 8 = 137.50\ \mathrm{B/s}$。若误当成 $1.1\ \mathrm{KiB/s} = 1{,}126.4\ \mathrm{B/s}$，流量与存储预算将被系统性放大 $1126.4 / 137.50 = 8.192\times$。
 
@@ -863,7 +928,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 其中经编解码重建的参考向量为 $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$，合成向量为 $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$。推导并计算 $\mathrm{SIM\text{-}o}$、$\mathrm{SIM\text{-}r}$ 及虚增幅度。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：因为 $\mathbf{e}_o, \mathbf{u}_c, \mathbf{u}_s$ 两两正交且为单位向量，各向量模长直接由勾股定理给出，内积只保留相同基底系数的乘积之和。
 - **常见误区**：看到论文表里写着 `SIM = 0.94` 就直接和另一篇的 `0.83` 比较——若前者测的是 `SIM-r`（拿同款编解码器重建后的音频作参考），编解码器自身的染色失真 $\alpha_{\mathrm{codec}}^2$ 反而会被当成“相似度加分项”。
@@ -871,7 +936,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 利用 $\mathbf{e}_o$、$\mathbf{u}_c$、$\mathbf{u}_s$ 两两正交且均为单位向量，闭式求出两个余弦相似度：
 
@@ -882,6 +947,11 @@ $$
 $$
 \mathrm{SIM\text{-}r} = \mathbf{e}_g^\top \mathbf{e}_r = \frac{1 + \alpha_{\mathrm{codec}}^2}{\sqrt{1 + \alpha_{\mathrm{codec}}^2}\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \sqrt{1 + \alpha_{\mathrm{codec}}^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
 $$
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 仿真结果与解析值偏差仅 $3.33 \times 10^{-16}$。由于 $\mathbf{e}_g$ 与 $\mathbf{e}_r$ 共享同一编解码器的信道偏置 $\alpha_{\mathrm{codec}} \mathbf{u}_c$，内积中平白多出 $\alpha_{\mathrm{codec}}^2$ 的同源迎合项，将分数凭空虚抬 $+0.116817$。跨模型对比声音克隆保真度时，必须统一以原始提示音频核算 $\mathrm{SIM\text{-}o}$。
 
@@ -900,7 +970,7 @@ $$
 分别按标准 CTC 折叠映射 $\mathcal{B}$（先合并相邻重复字符、再移除空白符）与错误逆序（先删空白符、再合并重复）解码四条路径，统计错误条数并解释双写字母丢失机理。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：拿纸笔逐条模拟两步操作，尤其盯住 `l, l, _, l` 与 `o, _, o` 中的下划线——先合并时下划线像一堵墙把左右相同字母隔开。
 - **常见误区**：误把空白符 $\varnothing$ 当成普通静音占位符，觉得“先删后删都一样”——在 CTC 里它同时承担“双写字符分隔符”的角色。
@@ -908,7 +978,7 @@ $$
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 两种折叠顺序的逐例解码结果对比如下：
 
@@ -918,6 +988,11 @@ $$
 | `["a","_","a"]` | `"aa"` | `"a"` | 错误（吞双字母） |
 | `["h","e","l","l","_","l","o"]` | `"hello"` | `"helo"` | 错误（漏 `l`） |
 | `["b","o","_","o","k"]` | `"book"` | `"bok"` | 错误（漏 `o`） |
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 在 CTC 设计中，空白符 $\varnothing$ 的核心职责之一正是分隔相邻的同种字符（如 `l_l` 与 `o_o`）。若先滤除空白符，原本被隔开的两个独立字符立刻紧挨在一起，随后的去重步骤便将其错误合并，导致 $4$ 条中多达 $3$ 条漏字。手写解码器务必严格遵循“先去重、后删空”次序。
 
@@ -938,10 +1013,10 @@ ok = "".join(c for c in dedup if c != "_")
 
 **题目**：构造三层膨胀 1D 卷积堆叠，各层卷积核尺寸与膨胀率依次为 $(k_1, d_1) = (3, 1)$、$(k_2, d_2) = (3, 2)$ 与 $(k_3, d_3) = (3, 4)$。在输入序列严格未来时刻 $t_0 + 1$ 处施加 $+5.0$ 的阶跃微扰。
 
-按式 `(19-9)` 对比对称 `same` 填充与严格因果左填充在 $t \le t_0$ 区间内的未来前瞻采样数、受污染步数与最大泄漏幅值。
+按式 `(20-9)` 对比对称 `same` 填充与严格因果左填充在 $t \le t_0$ 区间内的未来前瞻采样数、受污染步数与最大泄漏幅值。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：单层核宽 $k_l$、膨胀率 $d_l$ 的总填充量为 $(k_l - 1)d_l$；对称 `same` 填充向左右各分一半，三层前瞻直接线性相加。
 - **常见误区**：看到 PyTorch 的 `padding="same"` 觉得很方便就直接用于流式音频——它悄悄在右侧塞入未来采样点，上线逐块流式推理时因拿不到未来帧导致音质暴跌。
@@ -949,7 +1024,7 @@ ok = "".join(c for c in dedup if c != "_")
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 采用对称填充时，每层向右侧借用 $(k_l - 1) d_l / 2$ 个未来采样点，三层累计右前瞻为：
 
@@ -957,9 +1032,14 @@ $$
 L_{\mathrm{right}} = \frac{(3-1)\times 1}{2} + \frac{(3-1)\times 2}{2} + \frac{(3-1)\times 4}{2} = 1 + 2 + 4 = 7.
 $$
 
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 即三层累计向右前瞻 $7$ 个采样点。因此 $t_0 + 1$ 处的微扰会向过去反渗，精确污染 $t \le t_0$ 内的 $7$ 个历史与当前输出步，实测最大泄漏幅值高达 $1.410685$。这类网络在离线整句评估中表现虚高，切换为逐帧流式推理后会因看不到未来帧而严重失真。
 
-改按式 `(19-9)` 在每层施加严格左填充 $P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$、$P_{\mathrm{right}}^{(l)} = 0$ 后，未来脉冲无法跨越 $t_0$ 边界，$t \le t_0$ 上的最大泄漏严格为 $0.0$。
+改按式 `(20-9)` 在每层施加严格左填充 $P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$、$P_{\mathrm{right}}^{(l)} = 0$ 后，未来脉冲无法跨越 $t_0$ 边界，$t \le t_0$ 上的最大泄漏严格为 $0.0$。
 
 ```python
 # ❌ 错误：左右对称填充，三层膨胀卷积偷偷前瞻 7 个未来采样点
@@ -979,7 +1059,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 （1）比较长窗基数 $\theta_{\mathrm{base}} = 10^6$ 与旧默认值 $\theta_{\mathrm{base}} = 10^4$ 在滞后 $1{,}024$ 与 $3{,}000$ 步处的自点积得分。（2）比较同基数与混基数（查询用 $10^6$、缓存键用 $10^4$）在位置 $100$ 与 $500$ 处的相对平移不变性误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：RoPE 各维角频率为 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；当 $\mathbf{q}$ 与 $\mathbf{k}$ 使用同一基数时，旋转内积只依赖相对距离 $m - n$，而混用两套基数后绝对位置 $m$ 无法抵消。
 - **常见误区**：把训练好的长窗 Qwen/Llama 权重导入自定义推理引擎时漏抄 `rope_theta = 1000000`，框架默默回退到默认 `10000`，短对话毫无察觉、聊满两分钟即开始胡言乱语。
@@ -987,7 +1067,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 （1）在位置 $m = 4{,}000$ 处，两种 RoPE 基数的长距离自相关得分如下：
 
@@ -995,6 +1075,11 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 |---|---|---|---|
 | 滞后 $1{,}024$ 步 | $+0.703245$ | $+0.382638$ | 低基数高频分量快速失相 |
 | 滞后 $3{,}000$ 步 | $+0.635807$ | $-0.164554$ | 低基数远程自相关直接翻负 |
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 （2）同基数下，零滞后内积仅取决于相对位移 $m - n = 0$，位置 $100$ 与 $500$ 的点积差值严格为 $0.0$。一旦增量解码期查询与缓存键混用两套基数，旋转角差 $(\omega_i^{(q)} - \omega_i^{(k)})m$ 不再随绝对位置抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 `rope_theta`。
 
@@ -1009,7 +1094,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 对比规范按组重复（`np.repeat`）与误用周期平铺（`np.tile`）生成的头映射序列，找出被污染的查询头索引、查询头 $1$ 的输出变化及最大绝对误差。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：在纸上写出两个长度为 8 的下标数组——`repeat([0, 1], 4)` 是连续分块，`tile([0, 1], 4)` 是整串交替复制，逐位对比即可清点错配索引。
 - **常见误区**：两者输出的张量形状完全相同，代码不报任何错误；在自研 C++/CUDA 注意力算子或 ONNX 导出时，必须对每个查询头的分组编号做显式单元测试。
@@ -1017,12 +1102,17 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 两种展开方式将两个键值头映射到 $8$ 个查询头的顺序截然不同：
 
 - **规范分组展开**（`repeat`）：映射为 $[0, 0, 0, 0, 1, 1, 1, 1]$，前 $4$ 个查询头绑定值 $+1.0$，后 $4$ 个绑定值 $-3.0$；查询头 $1$ 精确输出 $+1.0$。
 - **错误平铺展开**（`tile`）：映射变为交替周期 $[0, 1, 0, 1, 0, 1, 0, 1]$，直接污染索引为 $\{1, 3, 4, 6\}$ 的 $4$ 个查询头（占全部头的 $50\%$），使查询头 $1$ 翻转为 $-3.0$，最大绝对误差高达 $|1.0 - (-3.0)| = 4.0$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 由于两类展开输出张量形状完全一致，该缺陷不会引发任何运行时报错；导出或重写注意力算子时必须对每个查询头的分组索引做显式断言。
 
@@ -1044,7 +1134,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 本题承接第 5 章 `E05-01` 与第 14 章 `E14-01`，对比原始逐词比对、基础去标点小写、为该句对临时定制的 7 条正则与第 14 章 §14.3.2 的通用 `whisper_style_normalize` 四种流水线的编辑操作与词错率（WER），说明归一化口径不同为何会让同一句对在 $100.00\%$、$0.00\%$ 与 $28.57\%$ 之间切换。
 
 <details>
-<summary>💡 思路提示与常见误区</summary>
+<summary>💡 提示</summary>
 
 - **解题抓手**：逐词列出两句话里的每一处表面差异——大小写、逗号句号、阿拉伯数字 `2026`、称谓缩写 `Dr.`、口语连读 `going to / gonna`、犹豫填充词 `uh`、英美拼写 `color / colour` 以及货币 `$20`；再逐条对照两套归一化实现的行为。
 - **常见误区**：把不同论文公布的 WER 直接放进同一张对比表，却没有核对各自启用了哪一版归一化脚本；更隐蔽的是为单个句对临时写死正则直至 WER 归零，再把它当作 `Whisper EnglishTextNormalizer` 的实测结果。仅靠脚本切换就能凭空差出数十甚至上百个百分点。
@@ -1052,7 +1142,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </details>
 
 <details>
-<summary>✅ 参考答案（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 同一对参考与转写文本在四套文本预处理下的实测 WER 差异悬殊：
 
@@ -1062,6 +1152,11 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 | 基础去标点小写 | $S=5,\ D=1,\ I=5$（$N=13$） | $84.62\%$ | 仍将 `2026`、`Dr.`、`$20`、`colour`、`gonna` 与 `uh` 计为错词 |
 | 定制 7 条正则（本题专用） | $S=0,\ D=0,\ I=0$（$N=13$） | $0.00\%$ | 逐条删除 `uh`、展开 `gonna`、把 `Dr.` 改写为 `doctor`；规则为该句对量身定制，不可跨题复用 |
 | 第 14 章通用 `whisper_style_normalize` | $S=2,\ D=1,\ I=1$（$N=14$） | $28.57\%$ | 通用规则完成年份、货币与英美拼写归一，但仍保留 `uh`、`gonna` 与 `Dr.` 的差异；ITN 把 `$20` 展开为两词，故 $N=14$ |
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
 
 $0.00\%$ 只来自为该句对逐条设计的 7 条正则，并不是 Whisper 官方归一化规则，也不等同于本书第 14 章的通用规则；换用后者仍剩 4 处编辑，WER 为 $4/14 = 28.57\%$。相对原始逐词比对的 $100.00\%$，定制口径制造了 $100.00\ \mathrm{pp}$ 的幽灵波动，通用口径也仍有 $71.43\ \mathrm{pp}$。跨模型与跨论文对比 ASR 精度时，必须固定并披露同一版本的归一化脚本，禁止为个别句对临时定制规则。
 

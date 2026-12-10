@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -419,6 +419,7 @@ window.MathJax = {
 </li>
 <li><a href="06_tts-speech-generation.html" class="active">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a>
 <ul class="toc-sub">
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS</a></li>
 <li><a href="#sec-6-1-1">6.1.1 Physical and Information-Theoretic Intuition: Why Autoregressive LMs Excel at Prosody Yet Suffer from Loops and Skips</a></li>
 <li><a href="#sec-6-1-2">6.1.2 Zero-Shot Voice Cloning and Two Autoregressive Backbones: Pure Codec AR vs. Hybrid AR + Causal Flow Matching</a></li>
@@ -527,6 +528,43 @@ window.MathJax = {
 <blockquote>
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong>. Readers should have completed the CTC forward dynamic program, OT-CFM flow matching, and classifier-free guidance (CFG) foundations in <a href="00_math-foundations.html">Chapter 0</a>, plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures. On a first pass, readers may skip <code>[★★ Advanced]</code> §6.4.4 (segmentation-free CTC-GOP and singing assessment). All pure-NumPy, zero-GPU experiments live in <a href="../codes/chapters/ch06/chapter06_experiments.py"><code>chapter06_experiments.py</code></a>, with two shared-gain audition sets registered in <a href="../codes/chapters/ch06/audio/MANIFEST.json"><code>codes/chapters/ch06/audio/</code></a>.</p>
 </blockquote>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autoregressive TTS, RAS Anti-Looping &amp; Dual-Stream TTFA (<a href="#sec-6-1">§6.1</a>)</td>
+<td><a class="eq-ref" href="#eq-6-1">Eq. (6-1)</a>–<a class="eq-ref" href="#eq-6-8">Eq. (6-8)</a></td>
+<td><a class="fig-ref" href="#fig-30">Fig. 30</a>, <a class="fig-ref" href="#fig-107">Fig. 107</a></td>
+<td><a href="#e06-01"><code>E06-01</code></a>–<a href="#e06-04"><code>E06-04</code></a></td>
+</tr>
+<tr>
+<td>Non-AR OT-CFM Flow Matching, Sway Schedule, CFG &amp; MaskGCT (<a href="#sec-6-2">§6.2</a>)</td>
+<td><a class="eq-ref" href="#eq-6-9">Eq. (6-9)</a>–<a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a></td>
+<td><a class="fig-ref" href="#fig-92">Fig. 92</a>, <a class="fig-ref" href="#fig-147">Fig. 147</a>, <a class="fig-ref" href="#fig-5">Fig. 5</a>, <a class="fig-ref" href="#fig-31">Fig. 31</a>–<a class="fig-ref" href="#fig-33">Fig. 33</a></td>
+<td><a href="#e06-05"><code>E06-05</code></a>–<a href="#e06-09"><code>E06-09</code></a></td>
+</tr>
+<tr>
+<td>Pre-TTS Text Hygiene, Polyphone G2P &amp; Token Masking (<a href="#sec-6-3">§6.3</a>)</td>
+<td><a class="eq-ref" href="#eq-6-17">Eq. (6-17)</a>–<a class="eq-ref" href="#eq-6-18">Eq. (6-18)</a></td>
+<td><a class="fig-ref" href="#fig-108">Fig. 108</a></td>
+<td><a href="#e06-10"><code>E06-10</code></a>–<a href="#e06-13"><code>E06-13</code></a></td>
+</tr>
+<tr>
+<td>Paralinguistic Control, Multi-Speaker &amp; GOP-SF CAPT (<a href="#sec-6-4">§6.4</a>)</td>
+<td><a class="eq-ref" href="#eq-6-19">Eq. (6-19)</a>–<a class="eq-ref" href="#eq-6-24">Eq. (6-24)</a></td>
+<td><a class="fig-ref" href="#fig-109">Fig. 109</a>, <a class="fig-ref" href="#fig-34">Fig. 34</a></td>
+<td><a href="#e06-14"><code>E06-14</code></a>–<a href="#e06-18"><code>E06-18</code></a></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-6-1">6.1 Autoregressive TTS and Hybrid Streaming Architectures: VALL-E, CosyVoice 2/3, Qwen3-TTS, and Spark-TTS</h2>
 <h4 id="h4-beginner-intuition-four-questions-yo">Beginner Intuition: Four Questions You Must Answer to Voice a Sentence</h4>
@@ -542,7 +580,7 @@ window.MathJax = {
 <p>Before writing full vector equations, test <strong>OT-CFM straight-line flow matching</strong> (<code>§6.2</code> core) on a single 1D vowel feature. Suppose initial Gaussian noise starts at $x_0 = -1.0$, target formant height sits at $x_1 = +3.0$, and flow time $\tau$ runs from $0$ to $1$. The straight path is linear interpolation $x_\tau = (1-\tau)x_0 + \tau x_1 = -1.0 + 4.0\tau$, with constant velocity equal to destination minus origin: $u = x_1 - x_0 = 3.0 - (-1.0) = \mathbf{+4.0}$. Halfway at $\tau=0.5$, the state lands cleanly at $x_{0.5} = -1.0 + 0.5\times 4.0 = \mathbf{+1.0}$, and another half-step arrives at $+3.0$—advancing every frame in parallel with zero stuttering loops. Autoregressive models instead ask sequentially, "Given $a_1\dots a_{t-1}$, which speech token comes next?"—immediately clarifying both paradigms' trade-offs.</p>
 </blockquote>
 <p>With this intuition in place, glance at the <strong>Four-Quadrant Lightweight Coordinate Card</strong> below (2–3 flagship anchors per quadrant; exhaustive model catalogs live in later sections and <a href="research/02_asr_tts_and_omni_models.html">HB-02</a>) alongside the minimal operational metric box:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Architectural Quadrant / Generation Mechanism)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Architectural Quadrant / Generation Mechanism)"><table>
 <thead>
 <tr>
 <th scope="col">Architectural Quadrant</th>
@@ -598,7 +636,7 @@ window.MathJax = {
 </ul>
 <p>The two compact tables below split representative systems by route—Pure Discrete Codec AR (no iterative flow matching) versus Hybrid Streaming AR + Causal Flow Matching—for fast selection (exhaustive catalogs live in <code>HB-02</code> and <code>HB-06</code>):</p>
 <p><strong>Route A: Pure Discrete-Codec Autoregressive (Single Backbone, Native LLM Serving)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Flagship Model (License) / Speech Tokens / Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Flagship Model (License) / Speech Tokens / Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Flagship Model (License)</th>
@@ -647,7 +685,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p><strong>Route B: Hybrid Streaming (AR Semantic Backbone + Causal Flow Matching / Acoustic Decoder)</strong></p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Flagship Model (License) / Semantic Rate &amp; Acoustic Path)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Flagship Model (License) / Semantic Rate &amp; Acoustic Path)"><table>
 <thead>
 <tr>
 <th scope="col">Flagship Model (License)</th>
@@ -781,7 +819,7 @@ Offline NAR (1060ms): [================ Wait full text 800 ms ================][
 <p><a class="fig-ref" href="#fig-92">Figure 92</a> contrasts curved diffusion trajectories (left, where coarse Euler steps fly off tangent) against constant-velocity OT-CFM conditional straight lines $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\mathbf{x}_1$ (center) and Classifier-Free Guidance extrapolation along $\mathbf{v}_c - \mathbf{v}_u$ (right). Even when individual conditional paths are straight, superimposing thousands of vowels, pitches, and speakers into the <strong>marginal velocity field</strong> creates curvature at intersections—sharpest near $\tau \approx 0$, where noise commits to a phoneme and prosodic skeleton. Once trajectories separate in the second half, paths straighten again. Front-loading ODE steps near $\tau \approx 0$ (F5-TTS <strong>Sway Sampling</strong>) concentrates scarce compute exactly where curvature peaks.</p>
 <h3 id="sec-6-2-2">6.2.2 Four Representative Non-Autoregressive Families (Matcha-TTS, F5-TTS, MaskGCT, Kokoro-82M)</h3>
 <p>Non-autoregressive TTS evolved around three practical goals—removing forced alignment, straightening flow trajectories for low-step inference, and enabling diffusion-free edge deployment—splitting into four architectural families. Continuous OT-CFM drives the first two families, cosine discrete unmasking bridges the third directly to Chapter 16 discrete diffusion (alongside tokenizer-free <strong>VibeVoice</strong> and <strong>VoxCPM2</strong>), and pure feedforward vocoding anchors CPU-only edge deployment.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Family / Representative Model &amp; Source)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Family / Representative Model &amp; Source)"><table>
 <thead>
 <tr>
 <th scope="col">Family</th>
@@ -950,7 +988,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <blockquote>
 <p><strong>⚠️ Volume Safety Warning &amp; Audition Guide (Group B: CFG Overshoot Comparison, Shared Gain <code>0.9565</code>)</strong>: <strong>Lower your playback volume before playing the third clip (<code>w8</code>)!</strong> Rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> as four sequential vowels (<code>0.0–0.6 s /a/</code>, <code>0.6–1.2 s /i/</code>, <code>1.2–1.8 s /e/</code>, <code>1.8–2.4 s /o/</code>), all three $16\ \mathrm{kHz}$ mono WAVs <strong>strictly share export gain <code>0.9565</code></strong> (zero per-file peak normalization) to expose the true <code>+7.3 dB</code> surge and clipping at $w_{\mathrm{cfg}}=8.0$:</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Listening Clip () / RMS / Peak (dBFS))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Listening Clip () / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
 <th scope="col">Listening Clip ($2.40\ \mathrm{s}$)</th>
@@ -999,7 +1037,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <ul>
 <li><strong>Dataset &amp; Referees</strong>: <code>Seed-TTS-Eval</code>, scoring EN with <code>Whisper-large-v3</code> (WER %, $\downarrow$), ZH with <code>Paraformer-zh</code> (CER %, $\downarrow$), and <code>SIM-o</code> via fine-tuned <code>WavLM-large</code> against original reference audio ($\uparrow$; unreported cells marked <code>N/A</code>). Because clean read speech is near saturation, 2026 audits pair it with <strong>CV3-Eval</strong> (<code>2505.17589</code>) and <strong>InstructTTSEval</strong> (<code>2506.16381</code>).</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Model (Scale) / Architecture)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Model (Scale) / Architecture)"><table>
 <thead>
 <tr>
 <th scope="col">Model (Scale)</th>
@@ -1197,7 +1235,7 @@ After : Pricing summary. As of December seventh, twenty twenty-six, Qwen3-TTS ve
 <blockquote>
 <p><strong>Audition Guide (Group A: Paralinguistic Emotion Control, Shared Export Gain <code>0.8712</code>)</strong>: Lower playback volume first. Rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> on an identical four-vowel skeleton (<code>/a/ → /i/ → /e/ → /o/</code>) while varying only $f_0$, speaking rate, spectral brightness, and $1{,}200\ \mathrm{Hz}$ low-pass breathiness, all three $16\ \mathrm{kHz}$ mono clips <strong>strictly share export gain <code>0.8712</code></strong> to preserve the authentic loudness drop of sadness:</p>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Listening Clip () / Duration / Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Listening Clip () / Duration / Rate)"><table>
 <thead>
 <tr>
 <th scope="col">Listening Clip ($16\ \mathrm{kHz}$)</th>
@@ -1331,7 +1369,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <h3 id="sec-6-5-1">6.5.1 Production TTS Failure Modes and Reward Signal Interfaces (Zero RL Formula Derivation)</h3>
 <p>Supervised training (next-token cross-entropy or flow-matching MSE) teaches local distribution averages, not utterance-level intelligibility, tongue-twister stability, or human naturalness. Flagship systems—including CosyVoice 3 (<code>2505.17589</code>), IndexTTS 2.5 (<code>2601.03888</code>), Seed-TTS (<code>2406.02430</code>), and OpenAudio S1—therefore follow pretraining with RL or differentiable reward alignment (such as DiffRO <code>arXiv:2507.05911</code>, GRPO, and GSPO).</p>
 <p>To keep chapter responsibilities cleanly separated, this chapter <strong>omits RL objectives, policy gradients, and differentiable relaxation derivations</strong> (all algorithms and code live in Chapter 10 §10.4 and Appendix C §22.1). Instead, we specify the <strong>four verifiable reward interfaces TTS exposes upstream</strong> and the <strong>single-metric reward-hacking trap</strong> engineers must guard against:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (TTS Production Failure / Audible Symptom)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (TTS Production Failure / Audible Symptom)"><table>
 <thead>
 <tr>
 <th scope="col">TTS Production Failure</th>
@@ -1375,7 +1413,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p>Reward interfaces handed to Chapter 10 §10.4 policy optimizers must therefore report <strong>minimum-component guards and anti-hacking constraints</strong> alongside scalar totals so reducing <code>test-hard</code> CER never sacrifices natural voice quality.</p>
 <h3 id="sec-6-5-2">6.5.2 Master Table of Falsifiable One-Sentence Failure Boundaries</h3>
 <p>Before running the 18 zero-GPU exercises, review this quick-reference audit of all five core mechanisms in Chapter 6:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Mechanism Module / Operating Premise)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Mechanism Module / Operating Premise)"><table>
 <thead>
 <tr>
 <th scope="col">Mechanism Module</th>
@@ -1423,7 +1461,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 .venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
 </code></pre>
 <p>The table below organizes all $18$ exercises into a <strong>4-tier progressive roadmap</strong>; beginners should start with Tier 1 warm-ups and advance layer by layer:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Learning Tier / Exercise IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Learning Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Learning Tier</th>
@@ -1467,14 +1505,14 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>(2) Given 8-token logits <code>[1.2, 4.5, 2.8, 0.5, 0.1, -0.4, 2.2, 0.0]</code> ($T_{\mathrm{temp}}=1.0$) and history tail <code>[3, 1, 1]</code>, apply <a class="eq-ref" href="#eq-6-6">Eq. (6-6)</a> with hard cap $M_{\max}=2$ and penalty $\lambda_{\mathrm{rep}}=1.5$, computing token <code>1</code>'s probability before and after masking.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: For one peak $p$ plus 15 equal tail entries $q=(1-p)/15$, Shannon entropy collapses to $H = -p\ln p - (1-p)\ln\frac{1-p}{15}$, solvable in seconds on any calculator.</li>
 <li><strong>Common Pitfall</strong>: <a class="eq-ref" href="#eq-6-4">Eq. (6-4)</a> uses <strong>natural logarithm $\ln$ (<code>nats</code>)</strong>, not $\log_2$ (<code>bits</code>). In part (2), token <code>1</code> already appeared twice consecutively at the tail, hitting $M_{\max}=2$ and setting $\tilde{z}_1 = -\infty$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Three-regime Shannon entropies)</strong>: Maximum entropy is $\ln 16 = \mathbf{2.7726\ \mathrm{nats}}$. Substituting into $H(p) = -p\ln p - (1-p)\ln\frac{1-p}{15}$:<ul>
 <li>Healthy step $0$ ($p=0.72, q=0.01867$): $-0.72\ln 0.72 - 0.28\ln 0.01867 = \mathbf{1.3512\ \mathrm{nats}}$;</li>
@@ -1482,8 +1520,12 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>Loop step $8$ ($p=0.96, q=0.00267$): $-0.96\ln 0.96 - 0.04\ln 0.00267 = \mathbf{0.2763\ \mathrm{nats}}$, plus repeated bigram <code>(5, 6)</code> flagging loop steps <strong><code>[8, 9, 10, 11]</code></strong>.</li>
 </ul>
 </li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Repetition-aware masking)</strong>: Raw partition sum is $\sum e^{z_k} = 3.320 + 90.017 + 16.445 + 1.649 + 1.105 + 0.670 + 9.025 + 1.000 = 123.231$, so $P_{\mathrm{before}}(1) = 90.017 / 123.231 = \mathbf{0.7305}$. Because tail <code>[3, 1, 1]</code> hits $M_{\max}=2$, <a class="eq-ref" href="#eq-6-6">Eq. (6-6)</a> forces $\tilde{z}_1 = -\infty$ and $P_{\mathrm{after}}(1) = \mathbf{0.0}$.</li>
-<li><strong>Engineering Takeaway</strong>: Stepwise entropy catches both high-entropy alignment slips and low-entropy repetition traps, offering a cheap online monitor for early abort and resampling.</li>
 </ul>
 </details>
 <p><a id="e06-02"></a></p>
@@ -1496,33 +1538,37 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </ul>
 <p>Using <a class="eq-ref" href="#eq-6-5">Eq. (6-5)</a>, compute diagonal focus, skipped text indices, jump steps, and stall steps.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Scan the skip centers—step 4 sits at <code>1.2</code> and step 5 leaps to <code>4.0</code> ($\Delta\mu_5 \approx +2.8$), leaving text columns <code>2</code> and <code>3</code> with near-zero peak coverage.</li>
 <li><strong>Common Pitfall</strong>: Stall detection requires multiple consecutive steps with $|\Delta\mu_t| \le \Delta_{\mathrm{stall}}$, so although centering locks at <code>2.0</code> from step 3 onward, sustained stall alerts report <code>[5, 6, 7, 8]</code>.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Clean reading baseline)</strong>: The cursor advances steadily by $\Delta\mu_t \approx 5/11 \approx 0.45$ per step, achieving <strong><code>0.9026</code></strong> diagonal focus with empty skipped list <code>[]</code>.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Word-skip failure)</strong>: Column peak coverage pinpoints omitted indices <strong><code>[2, 3]</code></strong>, while cursor velocity catches the forward leap at step <strong><code>[5]</code></strong> ($\Delta\mu_5 \approx +2.8$).</li>
 <li><strong>Step 3 (Stutter stall failure)</strong>: Locking near token <code>2</code> across steps <code>3–8</code> triggers stall steps <strong><code>[5, 6, 7, 8]</code></strong> and drops diagonal focus to <strong><code>0.7250</code></strong>.</li>
-<li><strong>Engineering Takeaway</strong>: Reference-free cursor probes detect skips and stalls in milliseconds at decode time without calling an external ASR referee.</li>
 </ul>
 </details>
 <p><a id="e06-03"></a></p>
 <h4 id="e06-03-heading">E06-03: <code>[Warm-Up]</code> In-Context Continuation Versus Global Speaker Prefix Arithmetic</h4>
 <p><strong>Problem</strong>: Given prompt text length $L_{\mathrm{txt},p}=15$, target text length $L_{\mathrm{txt},y}=20$, prompt audio $D_p=5.0\ \mathrm{s}$, and target audio $D_y=4.0\ \mathrm{s}$, use Eqs. <a class="eq-ref" href="#eq-6-1">(6-1)</a>–<a class="eq-ref" href="#eq-6-3">(6-3)</a> by hand to compute: (1) concatenated total steps at $75\ \mathrm{Hz}$, $25\ \mathrm{Hz}$, and $12.5\ \mathrm{Hz}$, the $75\ \mathrm{Hz}$ prompt fraction, and $75 \to 12.5\ \mathrm{Hz}$ compression factor; (2) step count and quadratic-attention savings when replacing continuation with a $K_{\mathrm{spk}}=32$ global prefix at $12.5\ \mathrm{Hz}$.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Convert seconds to frames via $T = \mathrm{round}(D \cdot f_r)$, then plug into $S_{\mathrm{concat}} = L_{\mathrm{txt},p} + L_{\mathrm{txt},y} + T_p + T_y$ and $S_{\mathrm{global}} = K_{\mathrm{spk}} + L_{\mathrm{txt},y} + T_y$.</li>
 <li><strong>Common Pitfall</strong>: Under Python round-half-to-even, <code>round(5.0 * 12.5) = round(62.5) = 62</code>, and global-prefix mode drops prompt text $L_{\mathrm{txt},p}$ completely.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Concatenated steps across frame rates)</strong>:<ul>
 <li>$75\ \mathrm{Hz}$: $T_p=375, T_y=300 \Rightarrow S_{\mathrm{concat}} = 15+20+375+300 = \mathbf{710}$ steps, prompt share $(15+375)/710 = \mathbf{54.93\%}$;</li>
@@ -1530,8 +1576,12 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>$12.5\ \mathrm{Hz}$: $T_p=62, T_y=50 \Rightarrow S_{\mathrm{concat}} = 15+20+62+50 = \mathbf{147}$ steps—a $710/147 = \mathbf{4.83\times}$ compression over $75\ \mathrm{Hz}$.</li>
 </ul>
 </li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Global speaker prefix savings)</strong>: Replacing acoustic and text prompts with $32$ global tokens cuts length to $S_{\mathrm{global}} = 32 + 20 + 50 = \mathbf{102}$ steps, saving $\eta_{\mathrm{quad}} = 1 - (102/147)^2 = \mathbf{51.85\%}$ of quadratic attention.</li>
-<li><strong>Engineering Takeaway</strong>: Low-rate codecs and fixed-size speaker prefixes slash prefill overhead by over half, lifting short-turn conversational concurrency.</li>
 </ul>
 </details>
 <p><a id="e06-04"></a></p>
@@ -1547,14 +1597,14 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li><strong>Offline NAR</strong>: wait all $24$ tokens ($30\ \mathrm{tps}$) plus $260\ \mathrm{ms}$ ODE solve.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Convert text waits into milliseconds first: $1/40\ \mathrm{s} = 25\ \mathrm{ms}$, $2/40\ \mathrm{s} = 50\ \mathrm{ms}$, and $24/30\ \mathrm{s} = 800\ \mathrm{ms}$.</li>
 <li><strong>Common Pitfall</strong>: Include CosyVoice's $N_{\mathrm{la}}=3$ lookahead frames inside first-packet LM wait ($5+3=8$ frames total), not just the $5$-frame chunk.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Three streaming pipelines)</strong>:<ul>
 <li>Qwen3-TTS-12Hz: $25 + 1\times 48 + 24 + 0 = \mathbf{97.0\ \mathrm{ms}}$ (teaching parameters; official 0.6B is $93 + 4 = 97\ \mathrm{ms}$);</li>
@@ -1562,8 +1612,12 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>CosyVoice 2/3: $50 + (5+3)\times 7.5 + 30 + 10 = \mathbf{150.0\ \mathrm{ms}}$.</li>
 </ul>
 </li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Offline NAR comparison)</strong>: $24/30 \times 1000 + 260 = 800 + 260 = \mathbf{1{,}060.0\ \mathrm{ms}}$, making Qwen3-TTS-12Hz <strong>$10.93\times$</strong> faster to first audio.</li>
-<li><strong>Engineering Takeaway</strong>: Algorithmic text and lookahead buffering—not vocoder FLOPs—usually dominate live TTFA, making chunk-1 causal pipelines vital for voice agents.</li>
 </ul>
 </details>
 <p><a id="e06-05"></a></p>
@@ -1575,38 +1629,46 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>(3) Compute the analytic gradient at active entry $(2, 0)$ and check finite-difference agreement.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Evaluate $\mathbf{u} = \mathbf{x}_1 - 0.9999\,\mathbf{x}_0$ on frames 2 and 3, sum $\|\mathbf{v}_\theta - \mathbf{u}\|_2^2$, and divide by active scalar count $\|\mathbf{m}_{\mathrm{bin}}\|_1 D = 2\times 2 = 4$.</li>
 <li><strong>Common Pitfall</strong>: Divide <a class="eq-ref" href="#eq-6-10">Eq. (6-10)</a> by <strong>active scalars</strong> ($4$), not total scalars ($8$), and keep the $2/4 = 0.5$ factor when differentiating squared error.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Frame 2 interpolant and velocity)</strong>: At $\tau=0.5$, $1-(1-10^{-4})\cdot 0.5 = 0.50005$, giving $\psi_{0.5} = 0.50005[0.2,-0.6]^\top + 0.5[1.4,0.8]^\top = \mathbf{[0.80001,\, 0.09997]^\top}$ and $\mathbf{u}_2 = [1.4, 0.8]^\top - 0.9999[0.2, -0.6]^\top = \mathbf{[1.20002,\, 1.39994]^\top}$.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Masked MSE and prompt invariance)</strong>: Frame 3 velocity is $\mathbf{u}_3 = [-0.50003,\, 0.70004]^\top$. Sum of squared errors is $(-0.20002)^2+(-0.19994)^2+(-0.09997)^2+(0.09996)^2 = 0.099970$; dividing by $4$ gives <strong><code>0.024993</code></strong>. Because $m_0=m_1=0$, setting prompt predictions to $-100.0$ shifts loss by exact <strong><code>0.0</code></strong>.</li>
 <li><strong>Step 3 (Gradient verification)</strong>: $\partial\mathcal{L}/\partial v_{2,0} = \frac{2}{4}(1.0 - 1.20002) = -0.10001$, matching $\epsilon=10^{-6}$ central finite differences to $3.24\times 10^{-12}$.</li>
-<li><strong>Engineering Takeaway</strong>: OT-CFM straightens conditional transport while prompt masking focuses every gradient step strictly on unknown target frames.</li>
 </ul>
 </details>
 <p><a id="e06-06"></a></p>
 <h4 id="e06-06-heading">E06-06: <code>[Zero-GPU Lab]</code> Euler Versus Midpoint Order and Iso-NFE Audit on Curved 2D Formant Flow</h4>
 <p><strong>Problem</strong>: On the 4-vowel GMM marginal OT-CFM field of Eqs. <a class="eq-ref" href="#eq-6-11">(6-11)</a>–<a class="eq-ref" href="#eq-6-12">(6-12)</a>—vowel centers <code>[1.2,-0.8], [-1.1,1.2], [-0.9,-1.0], [0.8,0.9]</code>, $\sigma_1=0.45$, 6 initial states—run <code>chapter06_experiments</code> with Euler and RK2 Midpoint over $N \in \{8, 16, 32\}$ against a $1{,}024$-step reference: (1) read RMSEs and compute empirical orders $\log_2(\mathrm{RMSE}_{16}/\mathrm{RMSE}_{32})$; (2) compare accuracy at matched 2-pass CFG budget $\mathrm{NFE} = 32$ ($N=8$ Midpoint vs. $N=16$ Euler).</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Doubling steps shrinks a $p$-th order solver's error by $2^p$, so $\log_2(\mathrm{RMSE}_{16}/\mathrm{RMSE}_{32})$ directly reads out $p$ (~1 for Euler, ~2 for Midpoint).</li>
 <li><strong>Common Pitfall</strong>: Under two-pass CFG, Midpoint evaluates 2 stages $\times$ 2 passes = <strong>4 NFEs/step</strong>, so $N=8$ Midpoint (<code>32</code> NFEs) equals $N=16$ Euler (<code>32</code> NFEs).</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (First-order Euler)</strong>: RMSEs drop as <code>0.135961</code> ($N=8$), <code>0.070153</code> ($N=16$), and <code>0.035787</code> ($N=32$), yielding empirical order $\log_2(0.070153/0.035787) = \mathbf{0.971}$ (matching $\mathcal{O}(\Delta\tau)$).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Second-order Midpoint)</strong>: RMSEs fall to <code>0.005540</code>, <code>0.001456</code>, and <code>0.000373</code>, confirming empirical order $\log_2(0.001456/0.000373) = \mathbf{1.965}$ (matching $\mathcal{O}(\Delta\tau^2)$).</li>
 <li><strong>Step 3 (Iso-NFE comparison)</strong>: At equal $\mathrm{NFE}=32$, $N=8$ Midpoint beats $N=16$ Euler by <strong>$12.66\times$</strong> (<code>0.005540</code> vs. <code>0.070153</code>).</li>
-<li><strong>Engineering Takeaway</strong>: Real multimodal speech flows are curved; under tight low-NFE budgets, 2nd-order Midpoint vastly outperforms stacking 1st-order Euler steps.</li>
 </ul>
 </details>
 <p><a id="e06-07"></a></p>
@@ -1617,18 +1679,22 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>(2) <code>[Zero-GPU Lab]</code> On <code>chapter06_experiments</code>'s wide 4-mode formant field (centers around <code>[±3, ±2.6]</code>, seed <code>202606</code>, $32$ initial points), verify 8-step Euler mean endpoint error and zero-NFE reduction.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Solve $1-\cos(\frac{\pi}{2}u) \lt  0.30 \iff \cos(\frac{\pi}{2}u) > 0.70 \iff u \lt  0.5064$, immediately confirming that $u=1/8, 2/8, 3/8, 4/8$ (4 interior points) land inside the early window.</li>
 <li><strong>Common Pitfall</strong>: An $N=8$ grid has $9$ total points ($0$ and $1$ included) but only <strong>$7$ interior nodes</strong>, so the denominator is $7$, not $8$ or $9$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Early packing by hand)</strong>: Uniform starts at $\tau_1 = 1/8 = \mathbf{0.125}$ with only $2/7 = \mathbf{28.57\%}$ of interior points below $0.30$. Sway ($s=-1.0$) tightens step 1 to $1-\cos(\pi/16) = \mathbf{0.01921}$, and $u=4/8$ yields $\tau_4 = 1-\cos(\pi/4) = 0.2929 \lt  0.30$, doubling early interior density to $4/7 = \mathbf{57.14\%}$.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Zero-NFE error reduction)</strong>: On the wide 4-mode flow, 8-step Euler mean endpoint error drops from <code>0.36503</code> (uniform) to <code>0.33934</code> (Sway), cutting error by <strong><code>7.04%</code></strong> at zero extra compute.</li>
-<li><strong>Engineering Takeaway</strong>: Macro phoneme choices bifurcate early in flow time; Sway reallocates scarce ODE steps to high-curvature early regions for free.</li>
 </ul>
 </details>
 <p><a id="e06-08"></a></p>
@@ -1639,18 +1705,23 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>(2) By hand: given $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$, $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing) = [1.0, -0.4]^\top$, and $\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\mathbf{c}_{\mathrm{spk}}) = [1.3, -0.9]^\top$, evaluate <a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a> at $w_{\mathrm{txt}} = 2.0, w_{\mathrm{spk}} = 3.0$.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Split <a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a> into three pieces: unconditional base $\mathbf{v}(\varnothing,\varnothing)$ + $w_{\mathrm{txt}}$ times text delta + $w_{\mathrm{spk}}$ times speaker delta.</li>
 <li><strong>Common Pitfall</strong>: Subtract the <strong>text-only</strong> velocity $[1.0, -0.4]^\top$ when computing the speaker delta—not the unconditional velocity $[0.2, -0.1]^\top$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (U-shaped error &amp; clipping)</strong>: Distance drops from <code>2.6406</code> ($w=0$) and <code>0.1933</code> ($w=1$) to the sweet spot <strong><code>0.0179</code></strong> ($w=2$), ticks up mildly at $w=3$ (distance <code>0.1434</code>, overshoot <code>0.1427</code>), and rebounds sharply at $w=8$ (distance <strong><code>0.4990</code></strong>, overshoot <code>0.4980</code>, energy <strong><code>+2.58 dB</code></strong>, clipping <strong><code>47.06%</code></strong>).</li>
-<li><strong>Step 2 (Multi-condition CFG by hand)</strong>: Text delta $[0.8, -0.3]^\top$ and speaker delta $[0.3, -0.5]^\top$ yield:
-  $$\tilde{\mathbf{v}} = [0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$$</li>
+<li><strong>Step 2 (Multi-condition CFG by hand)</strong>: Text delta $[0.8, -0.3]^\top$ and speaker delta $[0.3, -0.5]^\top$ yield:</li>
+</ul>
+<p>$$\tilde{\mathbf{v}} = [0.2, -0.1]^\top + 2.0[0.8, -0.3]^\top + 3.0[0.3, -0.5]^\top = \mathbf{[2.7,\, -2.2]^\top}$$</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Engineering Takeaway</strong>: Production TTS should keep $w_{\mathrm{cfg}} \in [1.5, 3.0]$ to prevent metallic clipping, adopting multi-condition CFG when text clarity and timbre need independent knobs.</li>
 </ul>
 </details>
@@ -1658,18 +1729,22 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <h4 id="e06-09-heading">E06-09: <code>[Core Calculation]</code> MaskGCT Cosine Iterative Unmasking Schedule</h4>
 <p><strong>Problem</strong>: For a length-$L=100$ parallel masked speech sequence decoded in $R = 8$ rounds (bridging to Chapter 16), compute rounded remaining masked counts $M_r = \mathrm{round}(L\cos(\frac{\pi r}{2R}))$ vs. linear $M_r = \mathrm{round}(L(1-r/R))$ ($r=0\dots 8$), tokens unmasked per round, and the cosine first-2 vs. last-2 unmasking asymmetry.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: $\cos\theta$ has a nearly horizontal tangent near $\theta=0$ (slow start) and steep slope $-1$ near $\theta=\pi/2$ (rapid finish).</li>
 <li><strong>Common Pitfall</strong>: Tokens unmasked in round $r$ equal the difference $M_{r-1} - M_r$, and all 8 round counts must sum strictly to $L = 100$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Cosine schedule)</strong>: Rounding $100\cos(\pi r / 16)$ yields remaining masks <strong><code>[100, 98, 92, 83, 71, 56, 38, 20, 0]</code></strong>, unmasking <strong><code>[2, 6, 9, 12, 15, 18, 18, 20]</code></strong> tokens per round.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Linear comparison &amp; asymmetry)</strong>: Linear scheduling releases nearly flat batches <code>[12, 13, 13, 12, 12, 13, 13, 12]</code>, whereas cosine commits just $2+6=\mathbf{8}$ safest skeleton tokens in rounds 1–2 and fills $18+20=\mathbf{38}$ acoustic details in rounds 7–8 (nearly $5\times$ acceleration).</li>
-<li><strong>Engineering Takeaway</strong>: Slow early unmasking prevents conflicting acoustic guesses while global prosody is still uncertain, accelerating once context stabilizes.</li>
 </ul>
 </details>
 <p><a id="e06-10"></a></p>
@@ -1684,38 +1759,46 @@ Details at https://example.com/docs/tts.
 </code></pre>
 <p>Count raw versus residual non-speakable visual symbols (<code>#</code>, <code>*</code>, <code>`</code>, <code>|</code>), elimination ratio, category hit counts, and clean spoken opening text.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Strip fenced code blocks and bare URLs first, then delete Markdown table separators and <code>#</code>/<code>*</code>/<code>`</code> markers, and finally verbalize dates, versions, percentages, and currencies.</li>
 <li><strong>Common Pitfall</strong>: Always strip code fences and URLs <strong>before</strong> punctuation/number rules—otherwise slashes and parentheses inside URLs or code leak as garbled spoken fragments.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Zero residual glyphs)</strong>: Raw input contains <code>#</code> (2), <code>*</code> (4), <code>`</code> (2+6=8), and <code>|</code> (9), totaling <strong><code>23</code> non-speakable visual symbols</strong>. After sanitization, residual visual symbols drop to <strong><code>0</code></strong> (<strong><code>100%</code> / <code>1.0</code></strong> elimination).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Category counts)</strong>: Detects <strong><code>1</code> code block</strong>, <strong><code>1</code> URL</strong>, <strong><code>1</code> date</strong> (<code>2026-12-07</code>), <strong><code>2</code> currencies</strong> (<code>$1,250.50</code>, <code>¥98.5</code>), <strong><code>1</code> percentage</strong> (<code>15.5%</code>), <strong><code>1</code> version</strong> (<code>v2.5</code>), and <strong><code>3</code> Markdown structural lines</strong>.</li>
 <li><strong>Step 3 (Spoken preview)</strong>: <code>"Pricing summary. As of December seventh, twenty twenty-six, Qwen3-TTS version two point five cuts prices by fifteen point five percent..."</code> (matching <code>sanitize_pre_tts_text</code> counts in <code>chapter06_experiments</code>).</li>
-<li><strong>Engineering Takeaway</strong>: Feeding raw LLM Markdown directly into TTS causes literal symbol spelling and alignment spikes; a deterministic pre-TTS hygiene layer is mandatory.</li>
 </ul>
 </details>
 <p><a id="e06-11"></a></p>
 <h4 id="e06-11-heading">E06-11: <code>[Warm-Up]</code> Decoding-Time <code>forbidden_tokens</code> Masking and Exact Renormalization</h4>
 <p><strong>Problem</strong>: A 6-token vocabulary holds two spoken words (<code>0:'hello'</code>, <code>1:'world'</code>) and four Markdown symbols (<code>2:'**'</code>, <code>3:'#'</code>, <code>4:'```'</code>, <code>5:'|'</code>) with raw logits $[2.4, 1.8, 3.1, 1.5, 0.9, 1.2]$ at $T_{\mathrm{temp}}=1.0$. Apply <a class="eq-ref" href="#eq-6-17">Eq. (6-17)</a> masking indices <code>2–5</code> to $-\infty$, computing forbidden mass $P_{\mathcal{F}}$ before/after, token <code>0</code>'s probability jump, and the renormalization identity error.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Compute $\sum_{k=0}^5 e^{z_k}$ for the unmasked denominator; after masking, renormalize across only tokens <code>0</code> and <code>1</code>: $e^{2.4}/(e^{2.4}+e^{1.8}) = 1/(1+e^{-0.6})$.</li>
 <li><strong>Common Pitfall</strong>: Keep at least 5 decimal places when checking $P_{\mathrm{masked}}(0) = P_{\mathrm{raw}}(0)/(1 - P_{\mathcal{F}})$ to verify exact equality.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Unmasked Softmax)</strong>: Exponentials are $e^{2.4}=11.0232$, $e^{1.8}=6.0496$, $e^{3.1}=22.1980$, $e^{1.5}=4.4817$, $e^{0.9}=2.4596$, and $e^{1.2}=3.3201$, summing to $Z_{\mathrm{raw}} = 49.5322$. The four forbidden symbols claim $32.4594/49.5322 = \mathbf{0.65532}$ (<code>65.532%</code>), leaving <code>'hello'</code> at just $11.0232/49.5322 = \mathbf{0.22255}$ (<code>22.255%</code>).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Masked renormalization)</strong>: Forbidden mass drops to exact <strong><code>0.0</code></strong>, and <code>'hello'</code> jumps to $11.0232/(11.0232+6.0496) = \mathbf{0.64566}$ (<code>64.566%</code>).</li>
 <li><strong>Step 3 (Identity check)</strong>: $0.22255 / (1 - 0.65532) = 0.64566$, matching to $2.22 \times 10^{-16}$.</li>
-<li><strong>Engineering Takeaway</strong>: Logits-level masking preserves exact conditional ratios among speakable words, steering the LLM into naturally spoken syntax rather than patching broken text post hoc.</li>
 </ul>
 </details>
 <p><a id="e06-12"></a></p>
@@ -1726,56 +1809,68 @@ Details at https://example.com/docs/tts.
 <li>(2) On 6-class phoneme logits $[-0.5, 1.4, 2.2, 0.3, 3.6, -1.0]$ (uniform prior $w=1$) where only <code>{1:'xíng', 2:'háng'}</code> are valid candidates, compare unconstrained Softmax against <a class="eq-ref" href="#eq-6-18">Eq. (6-18)</a> candidate-masked Softmax on predicted index and illegal probability mass.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: In part (2), unconstrained Softmax is dominated by illegal index <code>4</code> ($e^{3.6} \approx 36.598$), leaking nearly three quarters of probability mass; candidate masking compares only indices <code>1</code> ($e^{1.4}$) and <code>2</code> ($e^{2.2}$).</li>
 <li><strong>Common Pitfall</strong>: In part (1), "banking industry" uses <em>háng</em> twice consecutively, while "parallel execute" uses <em>xíng</em> twice consecutively—resolve each occurrence from its compound, not by alternating blindly.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (10 contextual resolutions)</strong>: In order: <code>háng</code>, <code>háng</code>, <code>xíng</code>, <code>xíng</code>, <code>zhòng</code>, <code>chóng</code>, <code>zhǎng</code>, <code>cháng</code>, <code>yuè</code>, <code>lè</code> (<code>10/10</code> exact).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Unconstrained Softmax failure)</strong>: $\sum e^{z_k} = 0.6065 + 4.0552 + 9.0250 + 1.3499 + 36.5982 + 0.3679 = 52.0027$. Illegal indices <code>{0, 3, 4, 5}</code> absorb <strong><code>74.85%</code></strong> of mass and mispredict index <strong><code>4</code></strong>.</li>
 <li><strong>Step 3 (<code>g2pW</code> candidate masking)</strong>: Masking illegal readings zeroes invalid mass (<code>0.0</code>), leaving <code>31.00%</code> on index <code>1</code> (<code>xíng</code>) and <code>69.00%</code> on index <strong><code>2</code> (<code>háng</code>)</strong>—selecting the exact legal pronunciation.</li>
-<li><strong>Engineering Takeaway</strong>: Candidate-masked Softmax builds a hard lexicon fence inside neural G2P, preventing impossible pronunciations on rare contexts.</li>
 </ul>
 </details>
 <p><a id="e06-13"></a></p>
 <h4 id="e06-13-heading">E06-13: <code>[Warm-Up]</code> Hybrid Inline Phoneme Inpainting for Unseen Proper Nouns</h4>
 <p><strong>Problem</strong>: On an unseen brand-name sentence (<em>"Welcome to Chongqing Tech and Zhanglin Studio"</em>, mirroring English brand/surname overrides like <code>lead[L EH1 D]</code> or <code>bass[B AE1 S]</code>), default G2P priors misread the two lead syllables as <em>zhòng</em> and <em>cháng</em>. Apply inline bracket overrides <code>[chóng]</code> and <code>[zhǎng]</code>, verifying override count and lossless display-text recovery.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Match inline bracket tags immediately following the target token, attach the override phoneme to that acoustic slot, and strip brackets to recover display text.</li>
 <li><strong>Common Pitfall</strong>: Always store screen display text separately from the phoneme-annotated stream so <code>[chóng]</code> or <code>[L EH1 D]</code> never leaks onto user captions.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Default prior vs. inline override)</strong>: Unannotated text triggers default priors (<em>zhòng</em>, <em>cháng</em>); inline annotations trigger exactly <strong><code>2</code> overrides</strong>, binding <code>(chóng, override)</code> and <code>(zhǎng, override)</code>.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Lossless display recovery)</strong>: Stripping the inline brackets reproduces the exact original display sentence verbatim with zero character loss.</li>
-<li><strong>Engineering Takeaway</strong>: No statistical G2P can guess arbitrary brand-name readings; inline phoneme inpainting gives production teams instant, zero-retraining hotfixes.</li>
 </ul>
 </details>
 <p><a id="e06-14"></a></p>
 <h4 id="e06-14-heading">E06-14: <code>[Advanced Synthesis]</code> ★ NaturalSpeech 3 Attribute Factorization Orthogonality Probe</h4>
 <p><strong>Problem</strong>: <code>[Zero-GPU Lab]</code> On $N = 128$ standard-normal samples (seed <code>202606</code> in <code>chapter06_experiments</code>) of 6D content $\mathbf{Z}_c$, 4D prosody $\mathbf{Z}_p$, and 4D timbre $\mathbf{Z}_s$, contrast: (1) independently sampled disentangled latents; (2) a coupled baseline mixing prosody $0.75\mathbf{Z}_{c,:4} + 0.25\mathbf{Z}_p$ and timbre $0.80\mathbf{Z}_{c,2:6} + 0.20\mathbf{Z}_s$. Using <a class="eq-ref" href="#eq-6-19">Eq. (6-19)</a>, report mean normalized cross-correlation Frobenius norm, mean linear ridge $R^2$, and leakage reduction.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Even truly independent Gaussian vectors have a finite-sample cross-correlation noise floor near $1/\sqrt{N} \approx 0.088$ at $N=128$—nearly $5\times$ below the coupled baseline (<code>0.37+</code>).</li>
 <li><strong>Common Pitfall</strong>: <a class="eq-ref" href="#eq-6-19">Eq. (6-19)</a> averages ridge $R^2$ across all $3\times 2 = 6$ directed cross-attribute pairs (content↔prosody, content↔timbre, prosody↔timbre), not just one direction.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Coupled baseline leakage)</strong>: Mean normalized cross-correlation Frobenius norm hits <strong><code>0.3741</code></strong>, and mean linear ridge $R^2$ reaches <strong><code>0.7590</code></strong>, proving timbre swaps inevitably corrupt prosody or content.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Disentangled factorization)</strong>: Frobenius norm falls to <strong><code>0.0827</code></strong> (near finite-sample noise floor) and mean linear $R^2$ plunges to <strong><code>0.0381</code></strong>.</li>
 <li><strong>Step 3 (Leakage reduction)</strong>: Linear cross-attribute leakage drops by $1 - 0.0381/0.7590 = \mathbf{94.98\%}$.</li>
-<li><strong>Engineering Takeaway</strong>: Reliable zero-shot voice editing and cross-speaker emotion transfer depend on enforcing near-orthogonal latent subspaces during codec factorization.</li>
 </ul>
 </details>
 <p><a id="e06-15"></a></p>
@@ -1789,14 +1884,14 @@ Details at https://example.com/docs/tts.
 </ul>
 <p>Using <a class="eq-ref" href="#eq-6-20">Eq. (6-20)</a>, calculate each turn's duration, total podcast duration, total overlap time, overlap ratio, and effective entrained $f_0$ on Turns 2 and 3.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Compute each turn duration $D_m = 1000\cdot N_{\mathrm{words},m}/(2.8\,\gamma_m)$. Turn 1 (<code>571.4 ms</code>) fits completely inside the final <code>700 ms</code> of Turn 0, so all <code>571.4 ms</code> count as overlap—plus <code>260.0 ms</code> from Turn 3's interruption.</li>
 <li><strong>Common Pitfall</strong>: Turn 2 (S2 main) anchors to the end of the <strong>previous main turn (Turn 0)</strong> plus <code>+220 ms</code>, not to S2's own brief backchannel (Turn 1), and entrains toward S1's <code>135.0 Hz</code>.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Per-turn durations &amp; clock windows)</strong>:<ul>
 <li>Turn 0 (S1): $D_0 = 8/2.8 = 2{,}857.1\ \mathrm{ms}$ on <code>[0.0, 2857.1]</code>;</li>
@@ -1805,31 +1900,39 @@ Details at https://example.com/docs/tts.
 <li>Turn 3 (S1 interruption): $D_3 = 6/(2.8\times 1.10) = 1{,}948.1\ \mathrm{ms}$ starting at $5458.1 - 260 = 5198.1\ \mathrm{ms}$, ending at <strong><code>7,146.1 ms</code></strong> (<strong><code>260.0 ms</code></strong> overlap).</li>
 </ul>
 </li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Overlap totals)</strong>: <code>2</code> overlaps sum to $571.4 + 260.0 = \mathbf{831.4\ \mathrm{ms}}$, yielding an <strong><code>11.63%</code></strong> overlap ratio.</li>
 <li><strong>Step 3 (Cross-turn pitch entrainment)</strong>:<ul>
 <li>Turn 2 (S2 following S1 <code>135.0 Hz</code>): $0.75(215.0) + 0.25(135.0) = \mathbf{195.0\ \mathrm{Hz}}$;</li>
 <li>Turn 3 (S1 interrupting S2 <code>195.0 Hz</code>): $0.75(135.0) + 0.25(195.0) = \mathbf{150.0\ \mathrm{Hz}}$.</li>
 </ul>
 </li>
-<li><strong>Engineering Takeaway</strong>: Negative-FTO overlaps and gentle pitch entrainment turn robotic stitched turns into natural conversational audio.</li>
 </ul>
 </details>
 <p><a id="e06-16"></a></p>
 <h4 id="e06-16-heading">E06-16: <code>[Advanced Synthesis]</code> ★ VoiceCraft Bidirectional Token Rearrangement Lossless Round-Trip</h4>
 <p><strong>Problem</strong>: Inside a 10-frame, 4-codebook token grid, replace the 2-frame edit span <code>[3:5)</code> with a new 3-frame span using <a class="eq-ref" href="#eq-6-21">Eq. (6-21)</a>. Write the rearranged sequence structure, compute rearranged length, unedited prefix length, and reconstructed length, and verify bidirectional causal visibility plus bit-exact preservation of unedited frames.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Partition into left <code>L = [0:3)</code> (3 frames), edit <code>E = [3:5)</code> (2 frames), and right <code>R = [5:10)</code> (5 frames), then assemble <code>[L, MASK, R, MASK, E, END]</code> and count every slot.</li>
 <li><strong>Common Pitfall</strong>: Rearrangement adds 3 sentinel tokens (two <code>&lt;MASK&gt;</code> plus one <code>&lt;END&gt;</code>), so rearranged length is $10 + 3 = 13$ frames; stitching back strips all sentinels to give $3 + 3 + 5 = 11$ frames.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Rearranged sequence &amp; lengths)</strong>: <code>[L(3), MASK(1), R(5), MASK(1), E(2), END(1)]</code> has total length <strong><code>13</code> frames</strong>; the unedited bidirectional prefix <code>[L, MASK, R, MASK]</code> spans <strong><code>10</code> frames</strong>.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Causal visibility &amp; variable-length stitching)</strong>: Generation starts at index <code>10</code>, so standard causal attention attends freely to all of <code>L</code> and <code>R</code> inside indices <code>0..9</code>. Reinserting 3-frame $\mathbf{E}_{\mathrm{new}}$ yields <code>[L(3), E_new(3), R(5)]</code> of length <strong><code>11</code> frames</strong> with every unedited frame bit-exact.</li>
-<li><strong>Engineering Takeaway</strong>: Token rearrangement gives an unmodified causal autoregressive decoder full bidirectional context for variable-length speech editing.</li>
 </ul>
 </details>
 <p><a id="e06-17"></a></p>
@@ -1842,18 +1945,22 @@ Details at https://example.com/docs/tts.
 </ul>
 <p>Complete two checks: (1) under stale forced alignment <code>[2, 4)</code>, compute classical $\mathrm{GOP}_{\mathrm{FA}}$ for vowel <code>/ae/</code> on the shifted case by hand via <a class="eq-ref" href="#eq-6-22">Eq. (6-22)</a>; (2) <code>[Zero-GPU Lab]</code> verify CTC forward–backward occupancy error and contrast <code>GOP-SF</code> across all three cases via Eqs. <a class="eq-ref" href="#eq-6-23">(6-23)</a>–<a class="eq-ref" href="#eq-6-24">(6-24)</a>.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Part (1) uses only frames 2 and 3: on frame 2, <code>/ae/</code> has <code>0.04</code> vs. max <code>/k/</code> <code>0.82</code> ($\ln(0.04/0.82) = -3.0204$); on frame 3, <code>/ae/</code> wins at <code>0.86</code> ($0.0$). Average them for <code>-1.5102</code>.</li>
 <li><strong>Common Pitfall</strong>: Classical <code>GOP_FA</code> compares only non-blank phonemes inside the rigid window, whereas <code>GOP-SF</code> marginalizes all monotonic CTC paths and automatically tracks the shifted <code>/ae/</code>.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Shifted $\mathrm{GOP}_{\mathrm{FA}}$ by hand)</strong>: Stale window <code>[2, 4)</code> averages frame 2 ($\ln(0.04/0.82) = -3.02042$) and frame 3 ($\ln(0.86/0.86) = 0.0$), giving $\mathrm{GOP}_{\mathrm{FA}} = \mathbf{-1.5102}$ (a false rejection down from <code>0.0</code>).</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Forward–backward check &amp; <code>GOP-SF</code>)</strong>: All 6 frame posterior sums match <code>1.0</code> to $2.22 \times 10^{-16}$. Clean speech scores <strong><code>-0.01029</code></strong>, substitution <code>/ae/ → /e/</code> plunges to <strong><code>-4.7633</code></strong> (diagnosing phoneme <code>4</code>, <code>/e/</code>), and the 1-frame shifted clip holds rock-steady at <strong><code>-0.00994</code></strong>.</li>
-<li><strong>Engineering Takeaway</strong>: Marginalizing over all valid CTC alignments decouples pronunciation errors from timing drift, eliminating brittle forced-alignment false alarms.</li>
 </ul>
 </details>
 <p><a id="e06-18"></a></p>
@@ -1867,14 +1974,14 @@ Details at https://example.com/docs/tts.
 <li><strong>Looping failure</strong>: $\mathrm{WER} = 22\%$, $\mathrm{SIM\text{-}o} = 0.76$, $\rho = 1.40$, $N_{\mathrm{loop}} = 3$.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Intuition</strong>: Evaluate each candidate's 4D vector $(r_{\mathrm{intel}}, r_{\mathrm{sim}}, r_{\mathrm{dur}}, r_{\mathrm{stab}})$ first, then take dot products against both weight vectors.</li>
 <li><strong>Common Pitfall</strong>: Since $\ln(1.65) \approx 0.5008$, include the <code>-2</code> exponent factor ($e^{-1.0016} = 0.3673$); the <strong>hacking gap</strong> equals <code>composite - min(r_j)</code>.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Step 1 (Normalized 4D reward vectors)</strong>:<ul>
 <li>Balanced: $(0.9850,\; 0.7800,\; e^{-2\ln 1.03}=0.9426,\; 1.0000)$;</li>
@@ -1882,6 +1989,11 @@ Details at https://example.com/docs/tts.
 <li>Looping: $(0.7800,\; 0.7600,\; e^{-2\ln 1.40}=0.5102,\; e^{-2.25}=0.1054)$.</li>
 </ul>
 </li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Step 2 (Balanced weights <code>(0.45, 0.30, 0.15, 0.10)</code>)</strong>:<ul>
 <li>Balanced speech: <strong><code>0.9186</code></strong> (top ranked);</li>
 <li>Hacker: <strong><code>0.7078</code></strong>;</li>
@@ -1889,7 +2001,6 @@ Details at https://example.com/docs/tts.
 </ul>
 </li>
 <li><strong>Step 3 (WER-heavy <code>(0.90, 0.04, 0.03, 0.03)</code> inversion)</strong>: The robotic hacker jumps to <strong><code>0.9505</code></strong>—overtaking healthy speech despite its <code>0.3500</code> timbre collapse—opening a <strong><code>0.6005</code></strong> hacking gap (<code>0.9505 - 0.3500</code>).</li>
-<li><strong>Engineering Takeaway</strong>: Single-metric post-training optimizers exploit proxy loopholes; TTS alignment demands balanced multi-objective rewards plus worst-component guardrails (full RL in Chapter 10 §10.4).</li>
 </ul>
 </details>
 <hr />
@@ -1931,7 +2042,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

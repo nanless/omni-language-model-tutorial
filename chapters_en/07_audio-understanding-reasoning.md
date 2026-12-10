@@ -8,6 +8,15 @@ Chapters 5 and 6 examined converting speech into text and generating speech from
 
 This chapter builds general audio intelligence across four progressive layers. We begin with general acoustic perception and symmetric contrastive language-audio pretraining (CLAP); next dissect Large Audio-Language Models (LALMs) for captioning, QA, and their temporal blind spots; then examine speech emotion recognition (SER), paralinguistic physics, and cross-corpus failures; and subsequently diagnose "inverted scaling" in audio chain-of-thought reasoning. Finally, the advanced track opens the black box using linear probes, causal patching, and AudioSAE to trace internal auditory circuits and hallucination pathways.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Symmetric CLAP InfoNCE, Temperature & Zero-Shot Retrieval ([§7.1](#sec-7-1)) | Eq. (7-1)–Eq. (7-6) | Fig. 35 | [`E07-01`](#e07-01)–[`E07-04`](#e07-04) |
+| Audio Captioning/QA & Emotion Valence-Arousal Geometry ([§7.2–§7.3](#sec-7-2)) | Eq. (7-7)–Eq. (7-10) | Fig. 110, Fig. 36, Fig. 37 | [`E07-05`](#e07-05)–[`E07-09`](#e07-09) |
+| Acoustic Reasoning, CoT Inverted Scaling & Test-Time Compute ([§7.4](#sec-7-4)) | Eq. (7-11)–Eq. (7-12) | Fig. 38, Fig. 111 | [`E07-10`](#e07-10)–[`E07-12`](#e07-12) |
+| Mechanistic Probing, Patching, AudioSAE & SARSteer ([§7.5](#sec-7-5)) | Eq. (7-13)–Eq. (7-19) | Fig. 39, Fig. 112 | [`E07-13`](#e07-13)–[`E07-16`](#e07-16) |
+
 ---
 
 <a name="sec-7-1"></a>
@@ -42,23 +51,23 @@ The CLAP family evolved through three major generations. Elizalde et al. introdu
 
 Imagine matching $B$ vinyl records with $B$ printed liner cards in a room. Symmetric contrastive learning pulls in both directions at once: holding clip $i$, pull its true caption closer while pushing all $B-1$ distractors away; then hold caption $i$ and do the exact reverse across all clips. Normalizing every vector onto the unit hypersphere ensures semantic proximity depends purely on angular cosine, never vector magnitude.
 
-Let us settle both symmetric loss and temperature dynamics on the smallest $B=2$ batch (matching `E07-01`). Set unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)^\top$, $\hat{\mathbf{a}}_2 = (0, 1)^\top$ and unit text embeddings $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$, $\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$.
+Let us settle both symmetric loss and temperature dynamics on the smallest $B=2$ batch. Set unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)^\top$, $\hat{\mathbf{a}}_2 = (0, 1)^\top$ and unit text embeddings $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$, $\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$.
 
-Cosine similarities are $S_{11} = S_{22} = 0.8$ and hard negatives $S_{12} = S_{21} = 0.6$, leaving a positive-negative margin $\Delta S = 0.20$. At `E07-01`'s moderate temperature $T_{\mathrm{temp}} = 0.5$, scaled logits are $L_{11} = 1.6$ and $L_{12} = 1.2$, so row-1 Softmax gives positive probability $P_{11} = e^{1.6}/(e^{1.6}+e^{1.2}) \approx 0.5987$ and negative probability $P_{12} \approx 0.4013$. Audio-to-text cross-entropy is:
+Cosine similarities are $S_{11} = S_{22} = 0.8$ and hard negatives $S_{12} = S_{21} = 0.6$, leaving a positive-negative margin $\Delta S = 0.20$. At a moderate temperature $T_{\mathrm{temp}} = 0.35$, scaled logits are $L_{11} = 16/7 \approx 2.2857$ and $L_{12} = 12/7 \approx 1.7143$ ($\Delta S / T_{\mathrm{temp}} = 4/7 \approx 0.5714$), so row-1 Softmax gives positive probability $P_{11} = e^{16/7}/(e^{16/7}+e^{12/7}) \approx 0.6391$ and negative probability $P_{12} \approx 0.3609$. Audio-to-text cross-entropy is:
 
 $$
--\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}
+-\ln\frac{e^{16/7}}{e^{16/7} + e^{12/7}} = \ln\!\left(1 + e^{-4/7}\right) \approx 0.447706\ \mathrm{nats}
 \tag{7-1}
 $$
 
-By symmetry of $S$, text-to-audio loss is also $0.513015\ \mathrm{nats}$, giving symmetric average loss $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$—extracting a cross-modal mutual-information lower bound of $0.180132\ \mathrm{nats}$ below the random ceiling $\ln 2 \approx 0.693147\ \mathrm{nats}$.
+By symmetry of $S$, text-to-audio loss is also $0.447706\ \mathrm{nats}$, giving symmetric average loss $\mathcal{L}_{\mathrm{CLAP}} = 0.447706\ \mathrm{nats}$—extracting a cross-modal mutual-information lower bound of $0.245441\ \mathrm{nats}$ below the random ceiling $\ln 2 \approx 0.693147\ \mathrm{nats}$.
 
 Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0.55` vs. `hard-neg = 0.35`) and compare **$T_{\mathrm{temp}} = 1.0$** against CLAP's classic **$T_{\mathrm{temp}} = 0.07$** by hand:
 
 | Temperature $T_{\mathrm{temp}}$ | Logit Gap $\Delta S / T_{\mathrm{temp}}$ | Positive Prob $P_{11}$ | Hard-Neg Prob $P_{12}$ | Symmetric Loss (nats) | Hard-Neg Cosine Grad Weight $P_{12} / T_{\mathrm{temp}}$ |
 |---|---|---|---|---|---|
 | $T_{\mathrm{temp}} = 1.00$ (too flat) | $0.20$ | $0.5498$ | $0.4502$ | $0.5981$ | $0.450$ (weak repulsion) |
-| $T_{\mathrm{temp}} = 0.50$ (`E07-01`) | $0.40$ | $0.5987$ | $0.4013$ | $0.5130$ | $0.803$ (moderate repulsion) |
+| $T_{\mathrm{temp}} = 0.35$ (moderate) | $0.5714$ | $0.6391$ | $0.3609$ | $0.4477$ | $1.031$ (moderate repulsion) |
 | $T_{\mathrm{temp}} = 0.07$ (CLAP classic) | $2.857$ | $0.9457$ | $0.0543$ | $0.0558$ | $0.776$ (focuses on hard negatives; peak near $T_{\mathrm{temp}} \approx 0.12$) |
 
 This table resolves a common puzzle: **why does the gradient at $T_{\mathrm{temp}} = 0.07$ shrink late in training?** Mid-training, margins are tight ($\Delta S = 0.20$), so $T_{\mathrm{temp}} \approx 0.07\text{–}0.12$ concentrates gradient push onto hard negatives. Late in convergence, once margins widen to $\Delta S = 0.54$ (`0.88` vs. `0.34`), $\Delta S / T_{\mathrm{temp}} = 7.71$ drives $P_{12} \approx 0.00045$ and $P_{12} / T_{\mathrm{temp}} \approx 0.006$, naturally annealing easy pairs so updates shift toward harder remaining confusions.
@@ -759,7 +768,7 @@ Consider a $B = 2$ batch with unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)
 2. Evaluate a $B = 4$ batch whose audio and text subspaces are strictly orthogonal ($S_{ij} \equiv 0$, $T_{\mathrm{temp}} = 0.07$), and explain the physical meaning of the limit.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 First form the $2\times 2$ cosine matrix $\mathbf{S} = \hat{\mathbf{A}}\hat{\mathbf{T}}^\top$ and check whether it is symmetric. Dividing numerator and denominator of $-\ln\frac{e^a}{e^a+e^b}$ by $e^a$ simplifies it to $\ln(1 + e^{-(a-b)})$, depending only on the logit gap. In the orthogonal case every entry is zero, so Softmax collapses to uniform.
 
@@ -768,11 +777,16 @@ First form the $2\times 2$ cosine matrix $\mathbf{S} = \hat{\mathbf{A}}\hat{\mat
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Cosine and Logit Matrices**: Dot products give $S_{11} = S_{22} = 0.8$ and $S_{12} = S_{21} = 0.6$. Dividing by $T_{\mathrm{temp}} = 0.5$ yields $L_{11} = L_{22} = 1.6$ and $L_{12} = L_{21} = 1.2$.
+Dot products give $S_{11} = S_{22} = 0.8$ and $S_{12} = S_{21} = 0.6$. Dividing by $T_{\mathrm{temp}} = 0.5$ yields $L_{11} = L_{22} = 1.6$ and $L_{12} = L_{21} = 1.2$.
 
-**Step 2 · Bidirectional Symmetric Cross-Entropy and MI Bound**: Because $\mathbf{L}$ is symmetric, row-wise and column-wise Softmax losses match identically:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Because $\mathbf{L}$ is symmetric, row-wise and column-wise Softmax losses match identically:
 
 $$
 \mathcal{L}_{a\to t} = \mathcal{L}_{t\to a} = -\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}.
@@ -780,7 +794,7 @@ $$
 
 Thus directional asymmetry is exact $0.0$, total loss is $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$, and the mutual-information lower bound is $\ln 2 - 0.513015 = 0.693147 - 0.513015 = 0.180132\ \mathrm{nats}$.
 
-**Step 3 · $B = 4$ Orthogonal Limit**: When $S_{ij} \equiv 0$, every $L_{ij} = 0$ for any $T_{\mathrm{temp}} > 0$ and Softmax becomes uniform $1/4$, yielding exact $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$ ($0.0$ error).
+When $S_{ij} \equiv 0$, every $L_{ij} = 0$ for any $T_{\mathrm{temp}} > 0$ and Softmax becomes uniform $1/4$, yielding exact $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$ ($0.0$ error).
 
 - **Engineering takeaway**: Batch size $B$ sets the random-guessing ceiling $\ln B$; larger in-batch negative counts directly lift the mutual-information lower bound.
 - **Reproduce**: Run `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` to verify `E07-01`.
@@ -797,7 +811,7 @@ This zero-GPU script verifies Eq. (7-5)'s spherical tangent-plane gradient and t
 2. Run the script to record finite-difference errors and losses across the three temperatures, and explain what numerical risk arises if $T_{\mathrm{temp}}$ is pushed down to `0.005`.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 For a unit vector $\hat{\mathbf{a}} = \mathbf{a}/\|\mathbf{a}\|_2$, radial scaling along $\hat{\mathbf{a}}$ leaves every angular cosine unchanged, so the true gradient with respect to $\mathbf{a}$ must be strictly orthogonal to $\hat{\mathbf{a}}$ (zero dot product).
 
@@ -806,11 +820,16 @@ For a unit vector $\hat{\mathbf{a}} = \mathbf{a}/\|\mathbf{a}\|_2$, radial scali
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Tangent-Space Projection Geometry**: From Eq. (7-5), $\nabla_{\mathbf{a}_i}\mathcal{L}_{\mathrm{CLAP}} = \left(\mathbf{g}_{\hat{\mathbf{a}}, i} - (\mathbf{g}_{\hat{\mathbf{a}}, i}^\top \hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i\right) / \|\mathbf{a}_i\|_2$. Taking the dot product with $\hat{\mathbf{a}}_i$ cancels both terms inside the parentheses to exact zero, proving updates stay tangent to the unit sphere and rotate angles without stretching norms.
+From Eq. (7-5), $\nabla_{\mathbf{a}_i}\mathcal{L}_{\mathrm{CLAP}} = \left(\mathbf{g}_{\hat{\mathbf{a}}, i} - (\mathbf{g}_{\hat{\mathbf{a}}, i}^\top \hat{\mathbf{a}}_i)\hat{\mathbf{a}}_i\right) / \|\mathbf{a}_i\|_2$. Taking the dot product with $\hat{\mathbf{a}}_i$ cancels both terms inside the parentheses to exact zero, proving updates stay tangent to the unit sphere and rotate angles without stretching norms.
 
-**Step 2 · Script Verification**: Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-02` gives a maximum elementwise audio gradient error of **$1.62\times 10^{-9}$** and temperature gradient error of **$3.75\times 10^{-8}$**, confirming Eq. (7-5):
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-02` gives a maximum elementwise audio gradient error of **$1.62\times 10^{-9}$** and temperature gradient error of **$3.75\times 10^{-8}$**, confirming Eq. (7-5):
 
 | Temperature $T_{\mathrm{temp}}$ | Symmetric InfoNCE Loss (nats) | Softmax Regime & Gradient Behavior |
 |---|---|---|
@@ -832,7 +851,7 @@ In `chapter07_experiments.py`, six text prototypes in $\mathbb{R}^{12}$ (alarm, 
 2. Run the script to verify Eq. (7-6) zero-shot top-1 accuracy, bidirectional Recall@1, and minimum/mean cosine margins, explaining why the tightest boundary lands between alarm and siren.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Because $\mathbf{q}_1^\top\mathbf{q}_6 = 0$, the norm of $\mathbf{t}_6$ is simply $\sqrt{0.85^2 + 0.35^2}$, making its cosine with $\mathbf{q}_1$ equal to $0.35 / \|\mathbf{t}_6\|_2$ and directly shrinking the siren-vs-alarm margin.
 
@@ -841,11 +860,16 @@ Because $\mathbf{q}_1^\top\mathbf{q}_6 = 0$, the norm of $\mathbf{t}_6$ is simpl
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Noise-Free Prototype Cosine**: Since $\mathbf{q}_1 \perp \mathbf{q}_6$, $\|\mathbf{t}_6\|_2 = \sqrt{0.85^2 + 0.35^2} = \sqrt{0.845} \approx 0.9192$, giving intrinsic cosine similarity $0.35 / 0.9192 \approx \mathbf{0.3808}$. Even with zero noise, their separation margin is already compressed to $1 - 0.3808 = 0.6192$.
+Since $\mathbf{q}_1 \perp \mathbf{q}_6$, $\|\mathbf{t}_6\|_2 = \sqrt{0.85^2 + 0.35^2} = \sqrt{0.845} \approx 0.9192$, giving intrinsic cosine similarity $0.35 / 0.9192 \approx \mathbf{0.3808}$. Even with zero noise, their separation margin is already compressed to $1 - 0.3808 = 0.6192$.
 
-**Step 2 · Zero-GPU Output**: Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-03` confirms both zero-shot top-1 accuracy and bidirectional Recall@1 reach **`1.0000`**. Across the six classes, the mean top-1 cosine margin is **`0.6341`**, whereas the minimum margin shrinks to **`0.3608`** between the coupled *alarm* and *siren* classes.
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-03` confirms both zero-shot top-1 accuracy and bidirectional Recall@1 reach **`1.0000`**. Across the six classes, the mean top-1 cosine margin is **`0.6341`**, whereas the minimum margin shrinks to **`0.3608`** between the coupled *alarm* and *siren* classes.
 
 - **Parameter exploration**: Raise the siren blend coefficient from `0.35` to `0.65` in code to watch the minimum margin and top-1 accuracy break down. In practice, write finer acoustic prompt templates (e.g., pulsed beep vs. continuous pitch-sweeping wail) for confusable classes.
 
@@ -861,7 +885,7 @@ Consider 6 clips of 40 frames each (240 frames total). Clips 0–3 contain singl
 2. Calculate clip-level AP, frame-level F1, and frame-level IoU for both framewise SED and "global max-pooling broadcast back to all 40 frames."
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Broadcasting the clip-level max score back across all 40 frames marks every single frame in a positive clip as active—exploding false positives (`FP`) without changing clip-level ranking at all.
 
@@ -870,11 +894,16 @@ Broadcasting the clip-level max score back across all 40 frames marks every sing
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Count Ground-Truth Positive Frames**: Summing the four active intervals gives $(14-6) + (28-18) + (30-24) + (10-4) = 8 + 10 + 6 + 6 = \mathbf{30}$ positive frames.
+Summing the four active intervals gives $(14-6) + (28-18) + (30-24) + (10-4) = 8 + 10 + 6 + 6 = \mathbf{30}$ positive frames.
 
-**Step 2 · Framewise vs. Broadcast Max-Pooling**: Both methods assign clip score $0.85$ to clips 0–3 and $0.12$ to clips 4–5, so both achieve clip-level $\mathrm{AP} = 1.0000$. The framewise predictor recovers all 30 positive frames cleanly ($\mathrm{F1} = 1.0000$, $\mathrm{IoU} = 1.0000$).
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Both methods assign clip score $0.85$ to clips 0–3 and $0.12$ to clips 4–5, so both achieve clip-level $\mathrm{AP} = 1.0000$. The framewise predictor recovers all 30 positive frames cleanly ($\mathrm{F1} = 1.0000$, $\mathrm{IoU} = 1.0000$).
 
 Broadcasting the clip max flags $4 \times 40 = 160$ frames as positive ($\mathrm{TP} = 30$, $\mathrm{FP} = 130$, $\mathrm{FN} = 0$):
 
@@ -882,8 +911,6 @@ $$
 \mathrm{F1}_{\mathrm{pool}} = \frac{2\mathrm{TP}}{2\mathrm{TP} + \mathrm{FP} + \mathrm{FN}} = \frac{60}{190} \approx 0.3158, \qquad
 \mathrm{IoU}_{\mathrm{pool}} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{FN}} = \frac{30}{160} = 0.1875.
 $$
-
-- **Engineering takeaway**: Perfect clip-level mAP reveals nothing about onset/offset localization; temporal boundary tasks require unpooled frame sequences and frame-level supervision.
 
 </details>
 
@@ -897,7 +924,7 @@ Use the companion clip `ch07_temporal_order_ab_vs_ba.wav` ($2.4\ \mathrm{s}$, $1
 2. Run the script on STFTs ($400$-point window, $160$-sample hop) to verify pooled cosine, order-preserving flattened cosine, and the low-band ($350\text{–}1200\ \mathrm{Hz}$) minus high-band ($\ge 2000\ \mathrm{Hz}$) energy centroid delay.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Summing frames over $\ell = 1,\dots,T$ and dividing by $T$ treats frame indices purely as unordered summation slots; swapping the positions of identical events $A$ and $B$ leaves the elementwise sum virtually identical.
 
@@ -906,11 +933,16 @@ Summing frames over $\ell = 1,\dots,T$ and dividing by $T$ treats frame indices 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Commutativity Proof via Eq. (7-7)**: Because the two halves contain the same local acoustic frames permuted in time (modulo brief edge fades), commutativity of addition implies $\frac{1}{T}\sum_{\ell=1}^T \mathbf{x}_{A\to B}[\ell] = \frac{1}{T}\sum_{\ell=1}^T \mathbf{x}_{B\to A}[\ell]$, forcing mean-pooled cosine similarity to $1.0$.
+Because the two halves contain the same local acoustic frames permuted in time (modulo brief edge fades), commutativity of addition implies $\frac{1}{T}\sum_{\ell=1}^T \mathbf{x}_{A\to B}[\ell] = \frac{1}{T}\sum_{\ell=1}^T \mathbf{x}_{B\to A}[\ell]$, forcing mean-pooled cosine similarity to $1.0$.
 
-**Step 2 · Zero-GPU Verification**: Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-05` gives global mean-pooled cosine **`1.000000`**, whereas flattening the time-ordered spectrogram drops cosine to **`0.0001`** (nearly orthogonal). The energy centroid delay $\Delta t = t_{\mathrm{low}} - t_{\mathrm{high}}$ reads **`+0.4112 s`** in Half 1 (alarm then chime) and flips sign to **`-0.6488 s`** in Half 2 (chime then alarm).
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-05` gives global mean-pooled cosine **`1.000000`**, whereas flattening the time-ordered spectrogram drops cosine to **`0.0001`** (nearly orthogonal). The energy centroid delay $\Delta t = t_{\mathrm{low}} - t_{\mathrm{high}}$ reads **`+0.4112 s`** in Half 1 (alarm then chime) and flips sign to **`-0.6488 s`** in Half 2 (chime then alarm).
 
 - **Engineering takeaway**: Audio QA and localization adapters must preserve strict temporal frame grids (as in Figure 110 Stage ③) with positional encodings.
 
@@ -926,7 +958,7 @@ Construct 5 identical Gaussian transient pulses spaced $\Delta t = 110\ \mathrm{
 2. Match `E07-06`'s effective strides and detected counts across all four frame rates, explaining why the downstream LLM cannot recover lost counts.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Distinguishing two adjacent peaks requires at least one valley sample between them—so you need at least one frame per half-period ($\Delta t / 2 = 55\ \mathrm{ms}$), giving minimum rate $f_{\min} = 2 / \Delta t$.
 
@@ -935,11 +967,16 @@ Distinguishing two adjacent peaks requires at least one valley sample between th
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Minimum Frame Rate**: With inter-pulse spacing $\Delta t = 0.110\ \mathrm{s}$, half the period is $0.055\ \mathrm{s}$ ($55\ \mathrm{ms}$). Keeping peaks and silent valleys in separate frames requires $f_{\min} = 2 / 0.110 \approx \mathbf{18.18\ \mathrm{Hz}}$; lower frame rates suffer temporal aliasing.
+With inter-pulse spacing $\Delta t = 0.110\ \mathrm{s}$, half the period is $0.055\ \mathrm{s}$ ($55\ \mathrm{ms}$). Keeping peaks and silent valleys in separate frames requires $f_{\min} = 2 / 0.110 \approx \mathbf{18.18\ \mathrm{Hz}}$; lower frame rates suffer temporal aliasing.
 
-**Step 2 · Four-Rate Pooling Table**: On the 100 Hz grid, non-overlapping mean-pooling strides are $1, 2, 8, 33$ frames:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+On the 100 Hz grid, non-overlapping mean-pooling strides are $1, 2, 8, 33$ frames:
 
 | Output Rate | Effective Stride | Detected Pulses (True = 5) | Physical Regime |
 |---|---|---|---|
@@ -962,7 +999,7 @@ Analyze the three $2.4\ \mathrm{s}$ ($16\ \mathrm{kHz}$) listening clips synthes
 2. Run the script to verify exact measurements and explain why plain ASR transcripts discard every one of these signals.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 High-arousal excited phonation combines tighter vocal folds with stronger high-frequency harmonics, lifting $\bar{f}_0$, speaking rate, and spectral centroid together; hesitant speech inserts long silent gaps and higher frame-to-frame pitch jitter.
 
@@ -971,9 +1008,9 @@ High-arousal excited phonation combines tighter vocal folds with stronger high-f
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Zero-GPU Measurements**: Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-07` extracts the following acoustic fingerprints:
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-07` extracts the following acoustic fingerprints:
 
 | Listening Clip | Mean Pitch $\bar{f}_0$ | Speaking Rate | Pause Ratio | Active Spectral Centroid | Relative Jitter |
 |---|---|---|---|---|---|
@@ -981,7 +1018,12 @@ High-arousal excited phonation combines tighter vocal folds with stronger high-f
 | Calm / slow | $129.98\ \mathrm{Hz}$ | $2.08\ \mathrm{Hz}$ | $0.211$ | $674.7\ \mathrm{Hz}$ | — |
 | Hesitant / pause | $167.16\ \mathrm{Hz}$ | $1.67\ \mathrm{Hz}$ | $0.557$ | $924.6\ \mathrm{Hz}$ | $0.0116$ |
 
-**Step 2 · Physical Interpretation**: Excited speech nearly doubles both pitch (`251.34 Hz`) and speaking rate (`4.58 Hz`) relative to calm delivery, pushes spectral centroid to `1523.6 Hz` (bright upper spectrum), and leaves zero pauses. Hesitant speech spends `55.7%` in silence with `1.16%` relative pitch jitter.
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Excited speech nearly doubles both pitch (`251.34 Hz`) and speaking rate (`4.58 Hz`) relative to calm delivery, pushes spectral centroid to `1523.6 Hz` (bright upper spectrum), and leaves zero pauses. Hesitant speech spends `55.7%` in silence with `1.16%` relative pitch jitter.
 
 - **Engineering takeaway**: All three tracks share identical phonetic content and transcribe identically, directly explaining the neutral collapse seen in Figure 37(a).
 
@@ -997,7 +1039,7 @@ In `ser_cross_corpus_shift_demo(seed=2026)`, an imbalanced 4-emotion dataset (18
 2. Run the script to compare in-domain, raw transfer, and domain z-norm transfer on WA and UA, explaining why zero-mean unit-variance scaling repairs accuracy without retraining.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 WA divides total correct predictions by 330, whereas UA averages the four per-class recalls equally. Under any positive affine distortion $x' = s x + b$ ($s > 0$), subtracting the target mean and dividing by the target standard deviation cancels both $b$ and $s$ exactly.
 
@@ -1006,11 +1048,16 @@ WA divides total correct predictions by 330, whereas UA averages the four per-cl
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Majority-Class Baseline**: Predicting "neutral" everywhere scores 180 hits and zero recall on the three minority classes: $\mathrm{WA} = 180/330 = 6/11 \approx \mathbf{0.5455}$, while $\mathrm{UA} = (1+0+0+0)/4 = \mathbf{0.2500}$. Class imbalance lets WA overstate performance by nearly 30 points.
+Predicting "neutral" everywhere scores 180 hits and zero recall on the three minority classes: $\mathrm{WA} = 180/330 = 6/11 \approx \mathbf{0.5455}$, while $\mathrm{UA} = (1+0+0+0)/4 = \mathbf{0.2500}$. Class imbalance lets WA overstate performance by nearly 30 points.
 
-**Step 2 · Zero-GPU Cross-Corpus Transfer**: Running `E07-08` yields:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Running `E07-08` yields:
 
 | Evaluation Regime | Weighted Accuracy (WA) | Unweighted Accuracy (UA) | Change vs. In-Domain |
 |---|---|---|---|
@@ -1034,7 +1081,7 @@ Model a 3-class sarcasm conflict ("Great job!" delivered angrily) over $\{0=\tex
 2. Evaluate $\mathbf{z}(\alpha)$ and the predicted class at $\alpha \in \{0.35, 0.50, 0.70\}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Compare class $0$ (acoustic truth) against class $1$ (lexical shortcut): find how far class $0$ leads in acoustics ($\Delta_a$) and how far class $1$ leads in text ($\Delta_t$), then balance the two weighted pulls.
 
@@ -1043,22 +1090,23 @@ Compare class $0$ (acoustic truth) against class $1$ (lexical shortcut): find ho
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
-
-**Step 1 · Modality Margins and Flip Point**:
+<summary>🔑 Key Step</summary>
 
 $$
 \Delta_a = z_{a,0} - z_{a,1} = 2.4 - (-0.8) = 3.2, \qquad
 \Delta_t = z_{t,1} - z_{t,0} = 3.0 - (-1.0) = 4.0.
 $$
 
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 Setting $(1 - \alpha^*)\Delta_a = \alpha^*\Delta_t$ gives Eq. (7-10)'s exact crossover:
 
 $$
 \alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t} = \frac{3.2}{3.2 + 4.0} = \frac{4}{9} \approx 0.4444.
 $$
-
-**Step 2 · Pointwise Predictions**:
 
 - $\alpha = 0.35$: $\mathbf{z} = 0.65(2.4, -0.8, 0.2) + 0.35(-1.0, 3.0, 0.1) = (\mathbf{1.21},\; 0.53,\; 0.165)$ → predicts **class 0 (angry/sarcastic, correct)**;
 - $\alpha = 0.50$: $\mathbf{z} = (0.70,\; \mathbf{1.10},\; 0.15)$ → lexical bias overtakes tone, mispredicting **class 1 (happy)**;
@@ -1078,7 +1126,7 @@ Set audio prefix length $T_a = 200$ tokens, cross-modal text logit advantage $\D
 2. Verify against the script to list chain-averaged attention $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$ and final-step attention $A_{\mathrm{aud}}(L_{\mathrm{cot}})$ over $L_{\mathrm{cot}} \in \{0, 20, 60, 120, 250, 500\}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Keep $T_a = 200$ fixed in the numerator while the denominator grows by the competing text mass $s\,e^{1.6 + 0.004 s}$; at $s = 500$, the exponent hits $3.6$ ($e^{3.6} \approx 36.6$), multiplying by $500$ to swamp $200$ completely.
 
@@ -1087,12 +1135,15 @@ Keep $T_a = 200$ fixed in the numerator while the denominator grows by the compe
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
-
-**Step 1 · Hand Calculation at Two Key Steps**:
+<summary>🔑 Key Step</summary>
 
 - $s = 20$: text competition $= 20\,e^{1.6 + 0.08} = 20\,e^{1.68} \approx 20 \times 5.3656 = 107.31$, so $A_{\mathrm{aud}}(20) = 200/(200 + 107.31) \approx \mathbf{0.6508}$.
 - $s = 500$: text competition $= 500\,e^{1.6 + 2.0} = 500\,e^{3.6} \approx 500 \times 36.5982 = 18{,}299.1$, so $A_{\mathrm{aud}}(500) = 200/(200 + 18{,}299.1) \approx \mathbf{0.0108}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **Step 2 · Full Decay Schedule** (verified via `E07-10`):
 
@@ -1119,7 +1170,7 @@ Keeping `E07-10`'s attention parameters, evaluate Eq. (7-12) over $L_{\mathrm{co
 2. Verify with the script to report the naive peak $L^*$, the inverted-scaling drop at $L = 400$, and MGRD's net gain.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 At $L = 400$, $400/45 \approx 8.89$ and $e^{-8.89} \approx 0.00014$, so $p_{\mathrm{ideal}}(400)$ nearly saturates at $0.58 + 0.34 = 0.92$; substitute $g_{\mathrm{MGRD}} = 0.78$ straight into Eq. (7-12).
 
@@ -1128,13 +1179,18 @@ At $L = 400$, $400/45 \approx 8.89$ and $e^{-8.89} \approx 0.00014$, so $p_{\mat
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · MGRD Accuracy at $L = 400$**: Since $e^{-400/45} = e^{-8.8889} \approx 0.000138$, $p_{\mathrm{ideal}}(400) = 0.58 + 0.34(1 - 0.000138) \approx 0.91995$. Because naive grounding has fallen well below $0.78$ by $L = 400$, $g_{\mathrm{MGRD}}(400) = 0.78$, yielding:
+Since $e^{-400/45} = e^{-8.8889} \approx 0.000138$, $p_{\mathrm{ideal}}(400) = 0.58 + 0.34(1 - 0.000138) \approx 0.91995$. Because naive grounding has fallen well below $0.78$ by $L = 400$, $g_{\mathrm{MGRD}}(400) = 0.78$, yielding:
 
 $$
 \mathrm{Acc}_{\mathrm{MGRD}}(400) = 0.78 \times 0.91995 + (1 - 0.78) \times 0.42 = 0.71756 + 0.09240 = \mathbf{0.8100}.
 $$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **Step 2 · Inverted Peak and Net Gain** (verified via `E07-11`): Naive Audio-CoT peaks at **$L^* = 40$ tokens** (**`0.6613`**, echoing Figure 38(a)'s `≈50 tok` peak), then falls to **`0.5044`** at $L = 400$ (a **`-15.69 pp`** inverted drop). MGRD climbs monotonically to **`0.8100`**, gaining **`+30.55 pp`** over naive long CoT.
 
@@ -1149,7 +1205,7 @@ $$
 An audio reasoning model samples 20 candidate traces: 8 are wrong and 12 reach the right final answer. Among the 12 correct traces, 7 are acoustically grounded with scores $0.88, 0.84, 0.79, 0.76, 0.91, 0.72, 0.82$, while 5 are lucky text-prior shortcuts with scores $0.21, 0.34, 0.18, 0.42, 0.29$. With MGRD grounding threshold $\theta_g = 0.65$, compute retained counts, mean acoustic grounding, and net gain for outcome-only vs. MGRD dual filtering.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Sum the 7 high-grounding scores and the 5 shortcut scores separately. Outcome-only filtering accepts all 12 right-answer traces, whereas MGRD enforces a logical AND requiring both a right answer and grounding $\ge 0.65$.
 
@@ -1158,19 +1214,18 @@ Sum the 7 high-grounding scores and the 5 shortcut scores separately. Outcome-on
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
-
-**Step 1 · Group Totals**:
+<summary>🔑 Key Step</summary>
 
 - 7 grounded traces sum to $0.88 + 0.84 + 0.79 + 0.76 + 0.91 + 0.72 + 0.82 = \mathbf{5.72}$;
 - 5 text-shortcut traces sum to $0.21 + 0.34 + 0.18 + 0.42 + 0.29 = \mathbf{1.44}$.
 
-**Step 2 · Outcome-Only vs. MGRD Dual Gate**:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 - **Outcome-only** (12 retained): mean grounding $\bar{g}_{\mathrm{naive}} = (5.72 + 1.44)/12 = 7.16/12 \approx \mathbf{0.5967}$;
 - **MGRD dual gate** (drops all 5 shortcuts, retains 7): mean grounding $\bar{g}_{\mathrm{MGRD}} = 5.72/7 \approx \mathbf{0.8171}$, a net lift of **`+0.2204`**.
-
-- **Engineering takeaway**: Keeping "right answer, ungrounded modality" false positives in distillation or RLVR loops trains models straight back into inverted scaling.
 
 </details>
 
@@ -1184,7 +1239,7 @@ In `chapter07_experiments.py`, 12 synthetic layers ($N = 240$, $d = 24$, 5 ortho
 2. Run the script to find peak layers for acoustics, prosody, phonetics, and semantics, and quantify the U-shaped deep speaker re-emergence jump.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 The Gram matrix $\tilde{\mathbf{H}}^\top\tilde{\mathbf{H}}$ is positive semidefinite (all eigenvalues $\ge 0$), so adding $\lambda \mathbf{I}_d$ shifts every eigenvalue to $\ge \lambda > 0$, ensuring strict positive definiteness and invertibility.
 
@@ -1193,9 +1248,14 @@ The Gram matrix $\tilde{\mathbf{H}}^\top\tilde{\mathbf{H}}$ is positive semidefi
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Strict Positive Definiteness**: For any nonzero $\mathbf{v} \in \mathbb{R}^d$, $\mathbf{v}^\top(\tilde{\mathbf{H}}^\top\tilde{\mathbf{H}} + \lambda\mathbf{I}_d)\mathbf{v} = \|\tilde{\mathbf{H}}\mathbf{v}\|_2^2 + \lambda\|\mathbf{v}\|_2^2 \ge \lambda\|\mathbf{v}\|_2^2 > 0$. Eq. (7-14) therefore always admits a unique closed-form solution even under small $N$ or collinear features.
+For any nonzero $\mathbf{v} \in \mathbb{R}^d$, $\mathbf{v}^\top(\tilde{\mathbf{H}}^\top\tilde{\mathbf{H}} + \lambda\mathbf{I}_d)\mathbf{v} = \|\tilde{\mathbf{H}}\mathbf{v}\|_2^2 + \lambda\|\mathbf{v}\|_2^2 \ge \lambda\|\mathbf{v}\|_2^2 > 0$. Eq. (7-14) therefore always admits a unique closed-form solution even under small $N$ or collinear features.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **Step 2 · Zero-GPU 12-Layer Probe Results** (verified via `E07-13`):
 
@@ -1216,7 +1276,7 @@ Complete two mechanistic diagnostics:
 2. **LatentLens (hand-calculable!)**: In an 8-frame clip, only frames `2, 3, 4` (**0-based indices 2, 3, 4**) carry true alarm evidence with concept distribution `(0.88, 0.04, 0.04, 0.04)`, while the other 5 frames carry background distribution `(0.10, 0.10, 0.10, 0.70)`. Decoder cross-attention weights are `(0.04, 0.06, 0.28, 0.32, 0.20, 0.05, 0.03, 0.02)`, yet the decoder emits hallucinated $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$ (concept 2). Hand-calculate true-frame attention mass, $\mathbf{q}_{\mathrm{att}}$, and cosine alignment against $\mathbf{p}_{\mathrm{dec}}$, then verify Jensen–Shannon divergence with the script.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Part 2 works cleanly by hand: sum the three attention weights at 0-based indices `2, 3, 4` to get `0.80`, leaving `0.20` for the other 5 frames. Then blend $\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70)$ and compute its 4D cosine with $\mathbf{p}_{\mathrm{dec}}$.
 
@@ -1225,15 +1285,20 @@ Part 2 works cleanly by hand: sum the three attention weights at 0-based indices
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **Step 1 · Logit Lens Trajectory** (verified via `E07-14`): Early Layers 1–2 point to foil token `1`, then Layers 3–6 lock onto target token `0` (sequence **`[1, 1, 0, 0, 0, 0]`**), while KL divergence to Layer 6 decays monotonically from **`4.1672 nats`** down to exact **`0.0 nats`**.
 
-**Step 2 · Hand-Calculated LatentLens Mismatch**:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 1. True alarm frames (0-based indices `2, 3, 4`) receive attention mass $0.28 + 0.32 + 0.20 = \mathbf{0.8000}$, leaving $0.2000$ on the remaining 5 background frames.
 2. The attention-weighted concept distribution is:
-   $$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$
+
+$$\mathbf{q}_{\mathrm{att}} = 0.80(0.88, 0.04, 0.04, 0.04) + 0.20(0.10, 0.10, 0.10, 0.70) = (\mathbf{0.724},\; 0.052,\; 0.052,\; 0.172).$$
+
 3. Against $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$, the dot product is $0.11176$, $\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$, and $\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$, giving cosine alignment $0.11176/(0.7478 \times 0.8086) \approx \mathbf{0.1848}$; the script reports Jensen–Shannon divergence **`0.3642 nats`**.
 
 - **Engineering takeaway**: Hallucinating despite `80%` attention on the true alarm frames proves many LALM sound hallucinations stem from deep text priors overriding accurate acoustic features, not misdirected attention.
@@ -1250,7 +1315,7 @@ On `chapter07_experiments.py`'s deterministic 6-layer audio residual circuit ($d
 2. Run the script to record $m_{\mathrm{clean}}$, $m_{\mathrm{corrupt}}$, and $\mathrm{IE}_{\mathrm{norm}}(1\text{–}6)$, using marginal jumps $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ to pinpoint the core causal layer.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Because $\mathrm{IE}_{\mathrm{norm}}(l)$ is cumulative, the final layer always reaches `1.0`. The layer that truly writes audio evidence into the residual stream is identified by the **largest marginal jump** $\Delta\mathrm{IE}_{\mathrm{norm}}(l) = \mathrm{IE}_{\mathrm{norm}}(l) - \mathrm{IE}_{\mathrm{norm}}(l-1)$.
 
@@ -1259,9 +1324,14 @@ Because $\mathrm{IE}_{\mathrm{norm}}(l)$ is cumulative, the final layer always r
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-**Step 1 · Degenerate-Limit Proofs**: When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(l) \equiv 0$. Overwriting the complete residual stream at final layer $l = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.
+When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(l) \equiv 0$. Overwriting the complete residual stream at final layer $l = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 **Step 2 · Zero-GPU 6-Layer Localization** (verified via `E07-15`): Clean and corrupt margins are $m_{\mathrm{clean}} = +1.9693$ and $m_{\mathrm{corrupt}} = -1.3541$ (total effect $3.3234$), with normalized restoration curve:
 
@@ -1285,7 +1355,7 @@ Jointly verify both training-free representation interventions from §7.5.4:
 2. **SARSteer orthogonal projection (hand-calculable!)**: In $\mathbb{R}^8$ with 3D benign subspace $\mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_{8\times 3}$ (first 3 coordinates) and refusal vector $\mathbf{v}_{\mathrm{ref}} = (0.55, 0.35, 0.20, 0.70, 0.20, 0.10, 0, 0)^\top$ ($\eta = 1.0$), calculate benign-subspace Euclidean drift under naive unit steering vs. SARSteer Eq. (7-19).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 Part 2 takes two lines of Pythagorean norm arithmetic: naive unit steering $\hat{\mathbf{v}}_{\mathrm{ref}} = \mathbf{v}_{\mathrm{ref}}/\|\mathbf{v}_{\mathrm{ref}}\|_2$ leaks onto the first 3 coordinates by the norm of its 3D slice, whereas multiplying by $\mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top$ zeroes the first 3 coordinates outright.
 
@@ -1294,11 +1364,14 @@ Part 2 takes two lines of Pythagorean norm arithmetic: naive unit steering $\hat
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 **Step 1 · AudioSAE Verification** (verified via `E07-16`): The trained SAE achieves reconstruction $R^2 = \mathbf{0.9628}$, mean sparsity $L_0 = \mathbf{3.638}$, and signed mean cosine correlation **`MCC = 0.9660`**. Applying residual-preserving Eq. (7-18) at $\alpha = -0.15$ ($\gamma = 1.15$) slashes non-speech hallucination triggers from `1.000` to **`0.050`** (**`95.0%`** relative cut) while keeping clean-speech retention intact at **`1.000 → 1.000`**.
 
-**Step 2 · Hand-Calculated SARSteer Benign Drift**:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 - Total norm: $\|\mathbf{v}_{\mathrm{ref}}\|_2 = \sqrt{0.55^2 + 0.35^2 + 0.20^2 + 0.70^2 + 0.20^2 + 0.10^2} = \sqrt{1.005} \approx 1.0025$;
 - Norm in the first 3 benign coordinates: $\sqrt{0.55^2 + 0.35^2 + 0.20^2} = \sqrt{0.465} \approx 0.6819$;

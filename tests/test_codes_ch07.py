@@ -308,6 +308,13 @@ class TestCh07ExperimentsAndAudio(unittest.TestCase):
         self.assertEqual(len(res), 16)
         self.assertLess(elapsed, 2.0)  # generous CI guard; typically ~0.35 s
         self.assertLess(res["E07-01"]["orth4_limit_err"], 1e-12)
+        expected_b3_loss = math.log(1.0 + 2.0 * math.exp(-3.0))
+        self.assertAlmostEqual(res["E07-01"]["batch3_loss"], expected_b3_loss, places=5)
+        self.assertAlmostEqual(
+            res["E07-01"]["batch3_loss"] + res["E07-01"]["batch3_mi_lb_nats"],
+            math.log(3.0),
+            places=5,
+        )
         self.assertLess(res["E07-02"]["grad_audio_max_err"], 1e-7)
         self.assertEqual(res["E07-03"]["top1_acc"], 1.0)
         self.assertGreater(res["E07-04"]["sed_frame_iou"], res["E07-04"]["pooled_frame_iou"])

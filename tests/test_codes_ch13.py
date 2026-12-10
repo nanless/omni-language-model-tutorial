@@ -350,6 +350,15 @@ class TestChapter12ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertEqual(res1, res2)
         self.assertLess(elapsed, 0.5)
 
+        # Non-tautological Roofline invariants on RTX 4090 & Apple M4 Max (E13-01)
+        e01 = res1["E13-01"]
+        self.assertAlmostEqual(e01["rtx4090_ridge_fp16_flop_b"], 165.2 / 1.008, places=2)
+        self.assertAlmostEqual(e01["m4max_ridge_fp16_flop_b"], 32.4 / 0.546, places=2)
+        self.assertEqual(e01["decode_b1_regime"], "memory_bound")
+        self.assertEqual(e01["prefill_2k_regime"], "compute_bound")
+        # Lower ridge point on M4 Max yields higher B=1 compute utilization than RTX 4090
+        self.assertGreater(e01["decode_b1_m4max_util_pct"], e01["decode_b1_rtx4090_util_pct"])
+
     def test_ch12_audio_manifest_and_shared_export_gains(self):
         # Strictly verify all 8 WAVs and MANIFEST.json match generator byte-for-byte
         check_audio(AUDIO_DIR)

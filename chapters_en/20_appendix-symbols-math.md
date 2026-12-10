@@ -10,6 +10,15 @@ This appendix serves as the **authoritative global notation reference** and cros
 
 > **Zero-GPU Verification Entry & Usage Guide**: All 15 numerical and engineering-convention traps in this appendix are deterministically implemented by the pure-NumPy kernel [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) and verified under 40 ms by the standalone check script [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py). Before integrating a new codec, porting a flow-matching inference loop, or comparing external benchmarks, consult §20.2 and §20.5 to verify axis orders, flow-time directions, and normalization rules.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Nine Conflict-Free Notation Laws (`N1`–`N9`) & Symbol Ledger ([§20.1](#sec-20-1)) | — (Global symbol ledger) | — | [`E20-01`](#e20-01)–[`E20-03`](#e20-03) |
+| Cross-Repo Tensor Axis Order, Flow Direction & FOA Bridge ([§20.2](#sec-20-2)) | Eq. (20-1)–Eq. (20-6) | Fig. 140 | [`E20-04`](#e20-04)–[`E20-10`](#e20-10) |
+| Core Glossary & 151-Term `docs/glossary.md` Master Index ([§20.3](#sec-20-3)) | — | — | `docs/glossary.md` |
+| Four Formula Cheat Cards & 15 Numerical Trap Verifiers ([§20.4–§20.5](#sec-20-4)) | Eq. (20-7)–Eq. (20-18) | Fig. 83 | [`E20-11`](#e20-11)–[`E20-15`](#e20-15) |
+
 ---
 
 <a name="sec-20-1"></a>
@@ -257,9 +266,21 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 
 <a name="sec-20-3"></a>
 
-## 20.3 Core Technical Glossary (Covering Documents 0–21)
+## 20.3 Core Technical Glossary & `docs/glossary.md` Master Index (Covering Documents 0–22)
 
-This glossary compiles 105 canonical technical terms spanning the entire monograph, organized into six thematic groups. Each entry pairs the standard English term with a plain-language beginner definition and concrete engineering intuition, its common abbreviation, and its home chapter.
+This section pairs plain-language engineering intuition cards with a direct thematic index into the standalone **151-term** bilingual reference glossary [`docs/glossary.md`](../docs/glossary.md).
+
+> **Master Bilingual Glossary Index ([`docs/glossary.md`](../docs/glossary.md), 151 Terms + A–Z Acronym Lookup)**: Alongside the intuition cards below, the complete **151-entry** bilingual glossary (canonical Chinese/English terms, one-sentence definitions, first-appearance chapters, and [A–Z acronym index](../docs/glossary.md#az-index)) lives in [`docs/glossary.md`](../docs/glossary.md):
+
+| Entry Span | Glossary Section Link | Chapter Coverage | Count |
+|---|---|---|---:|
+| [`#001–#030`](../docs/glossary.md#group-1) | **Signal Processing, Math Foundations & Acoustic Front-Ends** | `Ch 0–2` | `30` |
+| [`#031–#047`](../docs/glossary.md#group-2) | **Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders** | `Ch 3` | `17` |
+| [`#048–#078`](../docs/glossary.md#group-3) | **Multi-Stream Omni Backbones, ASR, TTS & Audio-Visual Generation** | `Ch 4–8` | `31` |
+| [`#079–#092`](../docs/glossary.md#group-4) | **Data Engineering, Multimodal Pretraining, SFT & Audio RL** | `Ch 9–10` | `14` |
+| [`#093–#109`](../docs/glossary.md#group-5) | **Full-Duplex Spoken Dialogue & Voice Agent Engineering** | `Ch 11–12` | `17` |
+| [`#110–#124`](../docs/glossary.md#group-6) | **Streaming Serving, Heterogeneous Edge Quantization & Evaluation** | `Ch 13–14` | `15` |
+| [`#125–#151`](../docs/glossary.md#group-7) | **Spatial Audio, Diffusion LM, Safety, Embodied Avatars, Clinical/Scientific Acoustics & Proofs** | `Ch 15–22` | `27` |
 
 #### Group 1: Signal Processing, Acoustic Front-Ends & Self-Supervised Representations (Chapters 0–2)
 
@@ -328,7 +349,7 @@ This glossary compiles 105 canonical technical terms spanning the entire monogra
 | Diffusion Transformer with AdaLN-Zero | Denoising Transformer injecting flow time and conditioning through adaptive layer norm with zero-initialized residual gates for stable scaling | DiT / AdaLN-Zero | Ch 8 §8.1 |
 | Promptable Universal Audio Separation | "Magic wand" for sound: isolates target audio stems from dense mixtures given text prompts, visual masks, or timestamp clicks | SAM Audio | Ch 8 §8.4 |
 
-#### Group 4: Full-Duplex Dialogue, Voice Agents & Production Engineering (Chapters 9–10)
+#### Group 4: Full-Duplex Dialogue, Voice Agents & Production Engineering (Chapters 11–12)
 
 | Canonical English Term | Plain-Language Definition & Engineering Intuition | Abbrev. | Home Chapter |
 |---|---|---|---|
@@ -350,7 +371,7 @@ This glossary compiles 105 canonical technical terms spanning the entire monogra
 | Acoustic Echo Cancellation / Echo Return Loss Enhancement | Subtracts the agent's own loudspeaker playback from the mic so it does not trigger itself; `ERLE` measures echo attenuation in dB (target `>15 dB`) | AEC / ERLE | Ch 12 §12.3, Ch 15 |
 | Voice-to-Voice Latency | Wall-clock gap from the user's final syllable to the first audible millisecond of the agent's reply (target `<500 ms` for natural feel) | V2V | Ch 1, Ch 12 |
 
-#### Group 5: Data Engineering, Pre-Training, Audio RL, Streaming Serving, Quantization & Evaluation (Chapters 10a, 11–13)
+#### Group 5: Data Engineering, Pre-Training, Audio RL, Streaming Serving, Quantization & Evaluation (Chapters 9–10, 13–14)
 
 | Canonical English Term | Plain-Language Definition & Engineering Intuition | Abbrev. | Home Chapter |
 |---|---|---|---|
@@ -375,7 +396,7 @@ This glossary compiles 105 canonical technical terms spanning the entire monogra
 | Fréchet Audio Distance | Fits Gaussians to real and generated audio embeddings and measures their Wasserstein-2 gap—lower means closer fidelity and diversity | FAD | Ch 8, Ch 14, App C §22.3 |
 | Pause Take-Over Rate / Backchannel Resumption | Full-duplex etiquette metrics: how often the agent rudely hijacks a mid-sentence pause (TOR, lower is better) and resumes smoothly after "uh-huh" (BAR) | TOR / BAR | Ch 11, Ch 14 |
 
-#### Group 6: Spatial Acoustics, Continuous/Diffusion LMs, Safety & Frontier Domains (Chapters 14–18)
+#### Group 6: Spatial Acoustics, Continuous/Diffusion LMs, Safety & Frontier Domains (Chapters 15–19)
 
 | Canonical English Term | Plain-Language Definition & Engineering Intuition | Abbrev. | Home Chapter |
 |---|---|---|---|
@@ -465,7 +486,7 @@ $$\begin{aligned}
 \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
 \end{aligned} \tag{20-14}$$
 
-   **Absorbing-mask discrete diffusion (MDLM) ELBO (Rule `N2` reverse-time conversion)**: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. `(21-20)` use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward `[M]`. **Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM**; the continuous-time variational bound is:
+   **Absorbing-mask discrete diffusion (MDLM) ELBO (Rule `N2` reverse-time conversion)**: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. `(22-20)` use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward `[M]`. **Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM**; the continuous-time variational bound is:
 
 $$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$
 
@@ -544,7 +565,7 @@ Because Appendix A is an **on-demand reference manual**, these 15 convention-aud
 **Problem**: Take baseline logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$, shifted during mixed-precision residual accumulation to $\mathbf{z} + 100$ (`float16`) and $\mathbf{z} + 1000$ (`float64`). Given that the largest finite `float16` value is $65{,}504$, find the `float16` exponential overflow threshold, explain why naive $\exp(z_i)/\sum_j \exp(z_j)$ fails on both shifted inputs, and compute the max-shifted stabilized probabilities and errors.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: The `float16` exponential ceiling is simply $\ln 65504$; Softmax is strictly shift-invariant, so $\exp(z_i - m)/\sum_j \exp(z_j - m)$ matches the original expression identically.
 - **Common Pitfall**: Assuming switching to `bfloat16` eliminates the need for max subtraction—even though `bfloat16` shares `float32`'s exponent range, unshifted exponentiation still suffers severe underflow or precision collapse on large logits.
@@ -552,9 +573,14 @@ Because Appendix A is an **on-demand reference manual**, these 15 convention-aud
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 The safe exponential ceiling in `float16` is only $\ln 65504 \approx 11.0899$ (and $\approx 709.78$ in `float64`). Consequently, naive exponentiation overflows to $+\infty$ on both $\mathbf{z} + 100$ (`float16`) and $\mathbf{z} + 1000$ (`float64`), producing `inf / inf = NaN` in both precisions.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Subtracting $m = \max_j z_j$ before exponentiation and accumulating in `float32/float64` exploits Softmax shift invariance:
 
@@ -581,7 +607,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 **Problem**: Consider a Mel frame energy sequence $\mathbf{E} = [1.0, 0.25, 10^{-4}, 0.0]$ whose last frame is exact digital silence. Compare three front ends: (a) bare $\ln E$; (b) additive $\ln(E + 10^{-12})$; and (c) floor clamping $\ln\max(E, 10^{-5})$. Evaluate silence values, dynamic range, derivative at $E = 0$, and the resulting $L_2$ CMVN shift across the three active speech frames.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Evaluate $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E + \varepsilon) = \frac{1}{E + \varepsilon}$ at $E = 0$, and compare it with the zero derivative of piecewise $\ln\max(E, 10^{-5})$ inside the clamped silence zone $E < 10^{-5}$.
 - **Common Pitfall**: Thinking a smaller additive $\varepsilon$ (like $10^{-12}$) is more accurate—smaller $\varepsilon$ drives silence deeper negative, skewing utterance CMVN stats harder while blowing backprop gradients up to $1/\varepsilon$.
@@ -589,7 +615,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Bare $\ln 0$ immediately emits $-\infty$ and corrupts downstream tensors. Comparing the two finite guards reveals a sharp numerical gap:
 
@@ -597,6 +623,11 @@ Bare $\ln 0$ immediately emits $-\infty$ and corrupts downstream tensors. Compar
 |---|---|---|---|---|
 | Additive $\ln(E + 10^{-12})$ | $-27.6310\ \mathrm{nats}$ | $27.6310\ \mathrm{nats}$ | $1.0 \times 10^{12}$ | Skews utterance stats; backprop gradient spikes |
 | Clamp $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | Cuts dynamic range $>2.4\times$; zero dead-zone gradient |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 The extreme $-27.6310\ \mathrm{nats}$ outlier pulls per-utterance CMVN statistics so hard that active speech frames shift by $0.825242$ in $L_2$ norm. Acoustic front ends should enforce explicit energy floor clamping (such as $10^{-5}$) to bound feature scale and silence gradients cleanly.
 
@@ -616,22 +647,26 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 **Problem**: At $f_s = 16\ \mathrm{kHz}$, $N_{\mathrm{fft}} = 512$, and $B_{\mathrm{mel}} = 80$, compute HTK and Slaney (Whisper default, with area normalization $2 / (f_r - f_l)$) Log-Mel spectra on one voiced frame ($f_0 = 140\ \mathrm{Hz}$) containing three formants at $700$, $1{,}200$, and $2{,}500\ \mathrm{Hz}$. Report bin 10's center-frequency shift, peak center difference and bin index, $F_1$ peak bin shift, and Log-Mel MAE.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
-- **Key Hook**: Under Eq. `(19-1)`, HTK compresses logarithmically across the full band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$ and adds triangular area normalization—shifting both bin centers and overall amplitude baseline.
+- **Key Hook**: Under Eq. `(20-1)`, HTK compresses logarithmically across the full band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$ and adds triangular area normalization—shifting both bin centers and overall amplitude baseline.
 - **Common Pitfall**: Checking only `n_mels = 80` and `n_fft = 512` while overlooking `htk=False` and `norm="slaney"` defaults between feature libraries.
 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 HTK follows $2595\log_{10}(1 + f / 700)$ across the entire band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$, logarithmically above $1\ \mathrm{kHz}$, and scales triangles by inverse bandwidth. Evaluating both on the identical voiced frame yields:
 
 - **Center-frequency shift**: Bin 10 jumps from $285.65\ \mathrm{Hz}$ (HTK) to $409.63\ \mathrm{Hz}$ (Slaney); maximum discrepancy reaches $262.15\ \mathrm{Hz}$ at bin 63.
-- **Spectral mismatch**: The $700\ \mathrm{Hz}$ $F_1$ peak shifts from bin $21$ (HTK) to bin $18$ (Slaney), and area normalization drives full-spectrum Log-Mel MAE to $3.4452\ \mathrm{nats}$.
 
-Reusing any pretrained audio encoder across repositories requires byte-for-byte verification of both Mel frequency scale and filterbank area normalization.
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+- **Spectral mismatch**: The $700\ \mathrm{Hz}$ $F_1$ peak shifts from bin $21$ (HTK) to bin $18$ (Slaney), and area normalization drives full-spectrum Log-Mel MAE to $3.4452\ \mathrm{nats}$.
 
 </details>
 
@@ -642,7 +677,7 @@ Reusing any pretrained audio encoder across repositories requires byte-for-byte 
 **Problem**: Implement even-level Finite Scalar Quantization ($L = 4$, half-width $h = 1.5$) over $z \in [-6, 6]$ using four variants: (a) rounding $1.5\tanh(z)$ directly; (b) rounding $2.0\tanh(z)$; (c) pre-shift rounding $\operatorname{round}(1.5\tanh(z) + 1.5) - 1.5$; and (d) Mentzer offset $\psi = \operatorname{atanh}(0.5 / \tilde{h})$. Compute active level counts, 4D `[4, 4, 4, 4]` dead-code percentage for (a), symmetric mean error for (c), and output at $z = 0$ for (d).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Since $\tanh(z)$ lies strictly in the open interval $(-1, +1)$, $1.5\tanh(z)$ never reaches $\pm 1.5$; surviving codes shrink as $(3/4)^D$ across $D$ dimensions (compare the **Figure 83(b)** inset and Chapter 19 `E19-02`).
 - **Common Pitfall**: Changing the multiplier casually to $L/2 = 2.0$ to "recover" 4 levels—rounding on $(-2, +2)$ emits 5 integers and causes out-of-bounds codebook index crashes.
@@ -650,13 +685,18 @@ Reusing any pretrained audio encoder across repositories requires byte-for-byte 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Because $\tanh(z) \in (-1, +1)$ strictly, $1.5\tanh(z)$ never hits $\pm 1.5$ with positive measure, so direct rounding reaches only $\{-1, 0, +1\}$ ($3$ levels). In a 4D codebook, active states shrink from $4^4 = 256$ to $3^4 = 81$, leaving
 
 $$
 R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%
 $$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 of codes permanently dead. Scaling by $L / 2 = 2.0$ instead emits $5$ levels $\{-2, -1, 0, +1, +2\}$, causing out-of-bounds index errors. Both pre-shift rounding and Mentzer's offset cover all $4$ levels cleanly: pre-shift attains $0.0$ symmetric mean error over $\{-1.5, -0.5, +0.5, +1.5\}$, while Mentzer maps $z = 0$ cleanly to $0.0$ away from half-integer tie boundaries.
 
@@ -676,7 +716,7 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 **Problem**: An `EnCodec / Mimi`-style discrete code tensor has shape $(B, Q, T) = (2, 8, 8)$ with $Q = 8$ geometrically decaying RVQ codebooks (scale $0.65^q$), while the downstream decoder expects time-first layout $(B, T, Q)$. Compare misusing `reshape(2, 8, 8)` against proper axis transposition (`swapaxes` / `transpose`) on token mismatch rate, reconstructed feature SNR, and round-trip error.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Recall the $2\times 2$ walkthrough in §20.2.1—`reshape` rewrites shape metadata without permuting strides, so when $Q = T$ it packs semantic tokens from separate frames into one frame's RVQ layers.
 - **Common Pitfall**: Writing unit tests with square shapes ($Q = 8, T = 8$) that assert only `.shape == (2, 8, 8)`—shape assertions miss silent transposition bugs completely; test non-square shapes ($Q = 8, T = 13$) and element values.
@@ -684,9 +724,14 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Because $Q = T = 8$ forms a square inner slice, `reshape(2, 8, 8)` passes shape validation silently without raising an exception, yet reads row-major memory across mismatched time frames and quantizer depths.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Measurements show that `reshape` scrambles $82.81\%$ of token coordinates and collapses decoded feature SNR to $-2.2324\ \mathrm{dB}$ (error power exceeds signal power). Replacing `reshape` with `swapaxes(1, 2)` or `transpose(0, 2, 1)` restores exact $0.0$ reconstruction error. Always transpose explicitly and unit-test axis bridges using non-square shapes ($Q \ne T$; see the 2×2 slice in §20.2.1).
 
@@ -707,10 +752,10 @@ codes_ok = np.swapaxes(codes_bqt, 1, 2)  # equivalent to np.transpose(codes_bqt,
 
 #### E20-06: `[T2 Derive]` ★ Velocity Sign Inversion Between OT-CFM $\tau:0\to 1$ and DDPM $t:1\to 0$
 
-**Problem**: Start from 2D noise $\mathbf{x}_0 = [-1.0, 0.5]^\top$ targeting data $\mathbf{x}_1 = [2.0, -1.5]^\top$ over $4$ Euler steps ($\Delta \tau = 0.25$). Using Eq. `(19-3)`, compare: (a) forward integration with $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$; (b) reverse subtraction of $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$; and (c) feeding $\mathbf{v}_{\mathrm{rev}}$ into a forward `+ dt * v` loop. Find terminal endpoints and Euclidean errors.
+**Problem**: Start from 2D noise $\mathbf{x}_0 = [-1.0, 0.5]^\top$ targeting data $\mathbf{x}_1 = [2.0, -1.5]^\top$ over $4$ Euler steps ($\Delta \tau = 0.25$). Using Eq. `(20-3)`, compare: (a) forward integration with $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$; (b) reverse subtraction of $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$; and (c) feeding $\mathbf{v}_{\mathrm{rev}}$ into a forward `+ dt * v` loop. Find terminal endpoints and Euclidean errors.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Four Euler steps of $\Delta\tau = 0.25$ on a constant field simply add the full velocity vector to $\mathbf{x}_0$; adding the negated velocity reflects the destination symmetrically across $\mathbf{x}_0$.
 - **Common Pitfall**: Guessing that flipping the sign merely "walks back to $\mathbf{x}_0$"—starting at $\mathbf{x}_0$ and adding $\mathbf{x}_0 - \mathbf{x}_1$ shoots out to the mirrored point $2\mathbf{x}_0 - \mathbf{x}_1$, a full $2\times$ chord length away from $\mathbf{x}_1$.
@@ -718,9 +763,14 @@ codes_ok = np.swapaxes(codes_bqt, 1, 2)  # equivalent to np.transpose(codes_bqt,
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 The true chord vector is $\mathbf{x}_1 - \mathbf{x}_0 = [3.0, -2.0]^\top$ with Euclidean length $\sqrt{3^2 + (-2)^2} = \sqrt{13} \approx 3.6056$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 - **Canonical paths (a) and (b)**: Adding $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ forward or subtracting $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$ backward lands exactly on $\mathbf{x}_1 = [2.0, -1.5]^\top$ with $0.0$ error.
 - **Sign-flip bug (c)**: Adding $\mathbf{v}_{\mathrm{rev}}$ forward pushes the trajectory to the mirrored opposite point
@@ -744,10 +794,10 @@ x_ok = x_ok - dt * v_rev  # identical to x_ok + dt * v_otcfm
 
 #### E20-07: `[T2 Derive]` ★ Accidental Over-Guidance from Mixing CFG Form A ($w$) and Form B ($\alpha = w - 1$)
 
-**Problem**: Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, compare Form A ($\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$) against Form B ($\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$). Verify equivalence via Eq. `(19-4)`, then compute effective guidance and $L_2$ velocity error when passing $3.0$ or $1.0$ raw into Form B.
+**Problem**: Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, compare Form A ($\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$) against Form B ($\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$). Verify equivalence via Eq. `(20-4)`, then compute effective guidance and $L_2$ velocity error when passing $3.0$ or $1.0$ raw into Form B.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Rewrite $\mathbf{v}_c = \mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$ inside Form B to obtain $\mathbf{v}_u + (\alpha + 1)(\mathbf{v}_c - \mathbf{v}_u)$, immediately revealing $w_{\mathrm{eff}} = \alpha + 1$.
 - **Common Pitfall**: Setting guidance to `1.0` out of habit to disable CFG in an ablation—`1.0` turns off guidance in Form A, whereas Form B requires `0.0`.
@@ -755,11 +805,16 @@ x_ok = x_ok - dt * v_rev  # identical to x_ok + dt * v_otcfm
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 The guidance difference vector $\Delta \mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$ has Euclidean norm $\|\Delta\mathbf{v}\|_2 = \sqrt{2.44} \approx 1.562050$.
 
-- **Converted Form B**: Setting $\alpha = w - 1 = 2.0$ via Eq. `(19-4)` matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision ($8.88 \times 10^{-16}$).
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+- **Converted Form B**: Setting $\alpha = w - 1 = 2.0$ via Eq. `(20-4)` matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision ($8.88 \times 10^{-16}$).
 - **Raw pass of $3.0$**: Form B secretly enforces $w_{\mathrm{eff}} = 4.0$, inflating the velocity norm to $6.440497$ with $L_2$ error $1.562050$ and risking vocoder high-frequency clipping.
 - **Misconfigured unguided pass**: Passing $1.0$ to Form B expecting no guidance secretly applies $2\times$ guidance, producing the exact same $1.562050$ error. Always verify whether unguided inference corresponds to $1$ or $0$ before porting hyperparameters.
 
@@ -776,10 +831,10 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 
 #### E20-08: `[T2 Derive]` Dividing Streaming RTF by Overlapping Window Length Instead of Hop Duration
 
-**Problem**: A streaming speech processor uses an overlapping window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute time $T_{\mathrm{comp}} = 100\ \mathrm{ms}$ (spiral back-link: paired with Chapter 14 `E14-09` Red Line 3). Compare erroneous window-normalized $\mathrm{RTF}_{\mathrm{win}}$ against canonical hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ (Eq. `(19-5)`), report both $\mathrm{RTFx}$ speeds, and compute the backlog accrued over $T_{\mathrm{stream}} = 10\ \mathrm{s}$.
+**Problem**: A streaming speech processor uses an overlapping window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute time $T_{\mathrm{comp}} = 100\ \mathrm{ms}$ (spiral back-link: paired with Chapter 14 `E14-09` Red Line 3). Compare erroneous window-normalized $\mathrm{RTF}_{\mathrm{win}}$ against canonical hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ (Eq. `(20-5)`), report both $\mathrm{RTFx}$ speeds, and compute the backlog accrued over $T_{\mathrm{stream}} = 10\ \mathrm{s}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Picture a conveyor belt delivering one new audio chunk every $80\ \mathrm{ms}$; spending $100\ \mathrm{ms}$ per chunk incurs $20\ \mathrm{ms}$ of net debt on each of the $10{,}000 / 80 = 125$ steps in 10 seconds.
 - **Common Pitfall**: Trusting $\mathrm{RTF}_{\mathrm{win}} = 0.3125 < 1$ as "3.2× faster than real time" while forgetting that adjacent overlapping windows share $240\ \mathrm{ms}$ of old audio rather than advancing $320\ \mathrm{ms}$ of fresh speech (see **Figure 83(b)**).
@@ -787,7 +842,7 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Dividing compute time by window length fabricates an illusory real-time margin:
 
@@ -795,7 +850,12 @@ $$
 \mathrm{RTF}_{\mathrm{win}} = \frac{100}{320} = 0.3125 \quad (\mathrm{RTFx}_{\mathrm{win}} = 3.20).
 $$
 
-Because new audio arrives every $80\ \mathrm{ms}$, Eq. `(19-5)` reveals that the true hop-normalized load exceeds real time:
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Because new audio arrives every $80\ \mathrm{ms}$, Eq. `(20-5)` reveals that the true hop-normalized load exceeds real time:
 
 $$
 \mathrm{RTF}_{\mathrm{hop}} = \frac{100}{80} = 1.2500 > 1 \quad (\mathrm{RTFx}_{\mathrm{hop}} = 0.80).
@@ -822,10 +882,10 @@ rtf_ok = t_comp_ms / d_hop_ms
 
 #### E20-09: `[T1 Warmup]` Binary `MiB/GiB` vs. Decimal `MB/GB` Memory and Bitrate Accounting Errors
 
-**Problem**: (1) Using Eq. `(19-6)`, compute percentage premiums of `GiB` over `GB` and `MiB` over `MB`. Convert $24.5\ \mathrm{GB}$ into `GiB`, then compute the decimal `GB` footprint and OOM deficit (in `MiB`) when allocating $23.0\ \mathrm{GiB}$ inside a decimal $24\ \mathrm{GB}$ memory pool. (2) Convert `Mimi`'s $1.1\ \mathrm{kbps}$ bitrate into true $\mathrm{B/s}$ and compute the error factor from mistaking it for $1.1\ \mathrm{KiB/s}$.
+**Problem**: (1) Using Eq. `(20-6)`, compute percentage premiums of `GiB` over `GB` and `MiB` over `MB`. Convert $24.5\ \mathrm{GB}$ into `GiB`, then compute the decimal `GB` footprint and OOM deficit (in `MiB`) when allocating $23.0\ \mathrm{GiB}$ inside a decimal $24\ \mathrm{GB}$ memory pool. (2) Convert `Mimi`'s $1.1\ \mathrm{kbps}$ bitrate into true $\mathrm{B/s}$ and compute the error factor from mistaking it for $1.1\ \mathrm{KiB/s}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Keep two conversion constants sharp—$1\ \mathrm{GiB} = 1024^3 \approx 1.07374 \times 10^9\ \mathrm{B}$, while lowercase `b` in bitrates means bits and uppercase `B` means bytes ($1\ \mathrm{B} = 8\ \mathrm{b}$).
 - **Common Pitfall**: Treating `k` in `kbps` as `1024` or forgetting to divide by `8` for bytes, inflating bandwidth and storage budgets by $8.192\times$.
@@ -833,12 +893,17 @@ rtf_ok = t_comp_ms / d_hop_ms
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
-(1) Eq. `(19-6)` shows `GiB` exceeds `GB` by $7.3742\%$ and `MiB` exceeds `MB` by $4.8576\%$:
+(1) Eq. `(20-6)` shows `GiB` exceeds `GB` by $7.3742\%$ and `MiB` exceeds `MB` by $4.8576\%$:
 
 - $24.5\ \mathrm{GB}$ converts to only $24.5 \times 10^9 / 2^{30} \approx 22.8174\ \mathrm{GiB}$.
 - Conversely, allocating $23.0\ \mathrm{GiB}$ consumes $23.0 \times 2^{30} / 10^9 \approx 24.6961\ \mathrm{GB}$, immediately triggering an OOM deficit of $(24 \times 10^9 - 23 \times 2^{30}) / 2^{20} \approx -663.82\ \mathrm{MiB}$ inside a $24\ \mathrm{GB}$ pool.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 (2) Audio bitrates follow decimal bits per second: $1.1\ \mathrm{kbps}$ equals $1.1 \times 1000 / 8 = 137.50\ \mathrm{B/s}$. Treating $1.1\ \mathrm{kbps}$ as $1.1\ \mathrm{KiB/s}$ ($1{,}126.4\ \mathrm{B/s}$) inflates network and storage budgets by exactly $8.192\times$.
 
@@ -851,7 +916,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 **Problem**: In a 192-D unit speaker-embedding space, let the clean prompt embedding be unit vector $\mathbf{e}_o$, codec coloration be orthogonal drift $\alpha_{\mathrm{codec}} \mathbf{u}_c$ ($\alpha_{\mathrm{codec}} = 0.55$), and acoustic synthesis error be orthogonal drift $\beta_{\mathrm{syn}} \mathbf{u}_s$ ($\beta_{\mathrm{syn}} = 0.40$). With reconstructed prompt $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$ and generated speech $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$, derive and evaluate $\mathrm{SIM\text{-}o}$, $\mathrm{SIM\text{-}r}$, and the inflation gap.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Because $\mathbf{e}_o, \mathbf{u}_c, \mathbf{u}_s$ are mutually orthogonal unit vectors, vector norms come straight from Pythagoras and dot products keep only matching basis coefficients.
 - **Common Pitfall**: Comparing one paper's `SIM = 0.94` directly against another's `0.83` without checking whether the first reported `SIM-r` (scoring against codec-reconstructed prompts), which turns shared codec distortion $\alpha_{\mathrm{codec}}^2$ into an unearned bonus.
@@ -859,7 +924,7 @@ rtf_ok = t_comp_ms / d_hop_ms
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Mutual orthogonality of unit vectors $\mathbf{e}_o$, $\mathbf{u}_c$, and $\mathbf{u}_s$ yields exact closed-form cosine similarities:
 
@@ -870,6 +935,11 @@ $$
 $$
 \mathrm{SIM\text{-}r} = \mathbf{e}_g^\top \mathbf{e}_r = \frac{1 + \alpha_{\mathrm{codec}}^2}{\sqrt{1 + \alpha_{\mathrm{codec}}^2}\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \sqrt{1 + \alpha_{\mathrm{codec}}^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
 $$
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Simulation matches theory to $3.33 \times 10^{-16}$. Because $\mathbf{e}_g$ and $\mathbf{e}_r$ share the same codec coloration $\alpha_{\mathrm{codec}}\mathbf{u}_c$, their dot product rewards shared distortion and inflates similarity by $+0.116817$. Voice-cloning evaluations must lock strictly on original-prompt $\mathrm{SIM\text{-}o}$.
 
@@ -886,7 +956,7 @@ Simulation matches theory to $3.33 \times 10^{-16}$. Because $\mathbf{e}_g$ and 
 **Problem**: Evaluate four CTC frame paths (with underscore `_` denoting blank $\varnothing$): `["a","a","_"]`, `["a","_","a"]`, `["h","e","l","l","_","l","o"]`, and `["b","o","_","o","k"]`. Decode all four under canonical CTC mapping $\mathcal{B}$ (merge consecutive duplicates first, then strip blanks) versus reversed order (strip blanks first, then merge duplicates), counting corrupted outputs and explaining the failure.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Trace both steps by hand, focusing on the underscores in `l, l, _, l` and `o, _, o`—merging first lets the blank act as a wall separating identical consecutive letters.
 - **Common Pitfall**: Treating CTC blank $\varnothing$ as an ordinary silence filler whose deletion order does not matter—its core structural role is delimiting double characters.
@@ -894,7 +964,7 @@ Simulation matches theory to $3.33 \times 10^{-16}$. Because $\mathbf{e}_g$ and 
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Comparing both decoding orders across all four test paths shows immediate double-letter loss:
 
@@ -904,6 +974,11 @@ Comparing both decoding orders across all four test paths shows immediate double
 | `["a","_","a"]` | `"aa"` | `"a"` | Fail (drops `a`) |
 | `["h","e","l","l","_","l","o"]` | `"hello"` | `"helo"` | Fail (drops `l`) |
 | `["b","o","_","o","k"]` | `"book"` | `"bok"` | Fail (drops `o`) |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 In CTC, the blank symbol $\varnothing$ explicitly separates consecutive identical tokens (`l_l`, `o_o`). Removing blanks first collapses separated duplicates together, corrupting $3$ of $4$ cases systematically. Custom CTC decoders must always deduplicate before blank removal.
 
@@ -922,10 +997,10 @@ ok = "".join(c for c in dedup if c != "_")
 
 #### E20-12: `[T2 Derive]` 7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions
 
-**Problem**: Build a 3-layer dilated 1D convolution stack with `(kernel, dilation)` pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using Eq. `(19-9)`, compare symmetric `same` padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.
+**Problem**: Build a 3-layer dilated 1D convolution stack with `(kernel, dilation)` pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using Eq. `(20-9)`, compare symmetric `same` padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: A dilated conv layer with width $k_l$ and dilation $d_l$ needs total padding $(k_l - 1)d_l$; symmetric `same` padding splits that evenly left and right, so right lookahead adds linearly across layers.
 - **Common Pitfall**: Enabling PyTorch `padding="same"` in a streaming audio encoder—it silently pulls future samples on the right, scoring well offline before breaking during frame-by-frame live inference.
@@ -933,7 +1008,7 @@ ok = "".join(c for c in dedup if c != "_")
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Under symmetric padding, each layer peeks $(k_l - 1)d_l / 2$ samples into the future, giving total right lookahead:
 
@@ -941,7 +1016,12 @@ $$
 L_{\mathrm{right}} = \frac{(3-1)\times 1}{2} + \frac{(3-1)\times 2}{2} + \frac{(3-1)\times 4}{2} = 1 + 2 + 4 = 7\ \mathrm{samples}.
 $$
 
-Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing Eq. `(19-9)`'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
+Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing Eq. `(20-9)`'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.
 
 ```python
 # ❌ Bug: symmetric padding peeks 7 future samples across 3 dilated conv layers
@@ -959,7 +1039,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 **Problem**: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare relative-shift invariance errors between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: RoPE angular frequencies follow $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$; matching bases cancel absolute position $m$ leaving only relative lag $m - n$, whereas mismatched bases leave an uncanceled phase drift proportional to $m$.
 - **Common Pitfall**: Importing long-context Qwen/Llama weights into a custom serving engine without copying `rope_theta = 1000000`—silently falling back to `10000` passes short prompts yet derails calls after two minutes.
@@ -967,7 +1047,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 (1) Self-correlation scores at query position $m = 4{,}000$ reveal severe phase collapse under the legacy base:
 
@@ -975,6 +1055,11 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 |---|---|---|---|
 | Lag $1{,}024$ | $+0.703245$ | $+0.382638$ | Fast high-frequency decoherence |
 | Lag $3{,}000$ | $+0.635807$ | $-0.164554$ | Long-range correlation flips negative |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 (2) When query and key share $\theta_{\mathrm{base}} = 10^6$, zero-lag dot products are identical at positions $100$ and $500$ (shift error $0.0$). Mixing bases leaves an uncanceled phase drift $(\omega_i^{(q)} - \omega_i^{(k)})m$, breaking translation invariance with error $0.039195$. Inference engines must pin `rope_theta` identically to the checkpoint config.
 
@@ -987,7 +1072,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 **Problem**: A Grouped-Query Attention (GQA) layer has $n_h = 8$ query heads sharing $n_{\mathrm{kv}} = 2$ KV heads ($4$ query heads per group), whose value tensors equal $+1.0$ and $-3.0$, respectively. Compare canonical grouped expansion (`np.repeat`) against periodic tiling (`np.tile`), reporting the head mapping, corrupted query head indices, head 1 output, and maximum absolute error.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: Write out both 8-element index vectors—`repeat([0, 1], 4)` groups contiguously while `tile([0, 1], 4)` alternates periodically; compare element-by-element to count corrupted heads.
 - **Common Pitfall**: Relying on tensor shape assertions alone—both outputs have identical shapes and raise zero runtime errors, so custom C++/CUDA/ONNX GQA exports must assert exact per-head group IDs.
@@ -995,12 +1080,17 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 The two broadcasting operators assign completely different KV heads to the 8 query heads:
 
 - **Canonical `np.repeat`**: Produces grouped mapping $[0, 0, 0, 0, 1, 1, 1, 1]$, binding heads 0–3 to $+1.0$ and heads 4–7 to $-3.0$; query head 1 outputs $+1.0$.
 - **Buggy `np.tile`**: Produces interleaved mapping $[0, 1, 0, 1, 0, 1, 0, 1]$, corrupting $4$ of $8$ query heads ($\{1, 3, 4, 6\}$, $50\%$ of all heads), flipping head 1 to $-3.0$, and creating maximum error $|1.0 - (-3.0)| = 4.0$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 Because both tensors share identical shape, no runtime error fires; custom GQA kernels must explicitly assert per-head group indices.
 
@@ -1020,7 +1110,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 **Problem**: Score the acoustically equivalent English reference `"In 2026, Dr. Lee is going to buy the color kit for $20."` ($N = 13$ words as written) against hypothesis `"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"` under four pipelines: raw word matching, basic punctuation/case stripping, seven regexes tailored to this exact sentence pair, and the generic `whisper_style_normalize` from Chapter 14 §14.3.2. Compare edit counts and WER, and explain why the same pair switches among $100.00\%$, $0.00\%$, and $28.57\%$ depending on the normalization definition.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 - **Key Hook**: List every surface divergence between the two strings—capitalization, punctuation, digits `2026`, title `Dr.`, contraction `going to / gonna`, filler `uh`, UK/US spelling `color / colour`, and currency `$20`—then compare the two normalizers rule by rule.
 - **Common Pitfall**: Copying headline WER numbers from separate papers into one comparison table without verifying which normalizer version each ran. More insidiously, hard-coding regexes for a single sentence pair until WER hits zero and then reporting that as the measured result of `Whisper EnglishTextNormalizer`; switching the script alone can swing scores by tens or even 100 percentage points.
@@ -1028,7 +1118,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 Four normalization settings produce wildly divergent headline WERs on the exact same transcript pair:
 
@@ -1038,6 +1128,11 @@ Four normalization settings produce wildly divergent headline WERs on the exact 
 | Basic lowercase + strip | $S=5,\ D=1,\ I=5$ ($N=13$) | $84.62\%$ | Still penalizes `2026`, `Dr.`, `$20`, `colour`, `gonna`, and `uh` |
 | Seven hand-written regexes (pair-specific) | $S=0,\ D=0,\ I=0$ ($N=13$) | $0.00\%$ | Deletes `uh`, expands `gonna`, rewrites `Dr.` to `doctor`; the rules are tailored to this pair and are not reusable |
 | Chapter 14 generic `whisper_style_normalize` | $S=2,\ D=1,\ I=1$ ($N=14$) | $28.57\%$ | Generic rules normalize the year, currency, and UK/US spelling but still leave `uh`, `gonna`, and `Dr.` vs. `doctor`; ITN expands `$20` into two tokens, hence $N=14$ |
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
 
 The $0.00\%$ figure comes solely from seven rules written line by line for this pair; it is neither Whisper's official normalization rule set nor the book's generic Chapter 14 rule set. Under the latter, four residual edits remain, WER $= 4/14 = 28.57\%$. Relative to the raw $100.00\%$, the tailored pipeline manufactures a $100.00\ \mathrm{pp}$ phantom swing, while the generic pipeline still shows $71.43\ \mathrm{pp}$. Cross-paper ASR comparisons must pin and disclose one normalizer version and must never tune rules per sentence pair.
 

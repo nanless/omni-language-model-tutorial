@@ -14,6 +14,15 @@
 
 > **本章核心归属与姊妹书防重复边界**：本章集中剖析**生成式语音增强与修复**（SELM、LLaSE-G1、UniSE、Miipher-2、UniPASE）、**空间音频大模型与 FOA/AmbiX 接口**（Spatial-AST/BAT、Spatial-Omni、SING）及**助听器 `<5 ms` 声学延迟墙与 Semantic Hearing**。传统麦克风阵列算法的完整推导归口姊妹书《麦克风阵列信号处理》，高阶 $\mathrm{SO}(3)$ Wigner-D 球谐理论详见[附录 C §22.4](22_appendix-advanced-math.md#sec-22-4)。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 物理麦克风阵列波束形成、SE–ASR 失配与观测叠加桥接（[§15.1](#sec-15-1)） | 式 (15-1) ～ 式 (15-10) | 图 130、图 69 | [`E15-01`](#e15-01) ～ [`E15-04`](#e15-04) |
+| 生成式语音增强与带宽扩展修复的幻觉边界（[§15.2](#sec-15-2)） | —（承接流匹配速度场） | — | [`E15-05`](#e15-05)、[`E15-06`](#e15-06) |
+| 双耳 ITD/ILD 前后锥混淆、一阶全景声 FOA/AmbiX 与 SELD（[§15.3](#sec-15-3)） | 式 (15-11) ～ 式 (15-19) | 图 153、图 70、图 131 | [`E15-07`](#e15-07) ～ [`E15-10`](#e15-10) |
+| FOA 球谐 $\mathrm{SO}(3)$ 旋转等变性与跨通道相位保真编解码（[§15.4](#sec-15-4)） | 式 (15-20) ～ 式 (15-29) | 图 71 | [`E15-11`](#e15-11) ～ [`E15-14`](#e15-14) |
+
 ---
 
 <a name="sec-15-1"></a>
@@ -98,7 +107,7 @@ $$\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2 = \sum_{m=0}^{
 
 $$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{15-3}$$
 
-式 `(14-3)` 揭示了相位失配的两重惩罚：第一项按 $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 衰减原本的精确零陷，第二项则按 $1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 把整个干扰能量乘以权重范数平方 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接灌入输出端。
+式 `(15-3)` 揭示了相位失配的两重惩罚：第一项按 $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 衰减原本的精确零陷，第二项则按 $1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 把整个干扰能量乘以权重范数平方 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接灌入输出端。
 
 **退化极限自检**：当编解码绝对保相（$\sigma_\phi \to 0$）时，$\operatorname{sinc}_{\mathrm{rad}}(0) = 1$，第二项归零，完整恢复 `-57.254 dB` 零陷；当独立声码器彻底打乱相位（$\sigma_\phi \to \pi$）时，$\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$，零陷消失，空间滤波器退化为只按权重范数漏能量的无方向混合器。
 
@@ -120,7 +129,7 @@ $$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr
 > **图 130 三步导读（由顶到底、从左到右看懂物理前端到全模态大模型的接口分工）**：
 >
 > 1. **先看顶部端到端张量流**：`M=4` 同步麦原始波形 `(4, 16000)` 必须先经线性 MVDR 波束收敛为相位无损单通道 `(1, 16000)`，再过衔接层（OA 回混或生成式增强），最后才压成 `12.5 Hz` 神经编解码序列（10 秒音频仅 125 帧）——严守“先阵列、后编码”。
-> 2. **再看三栏模块分工**：① **物理域**（左蓝框）在同源时钟下执行 AEC、WPE 与无失真 MVDR（图内方向图 `d(θ_0)` 对应正文导向矢量 $\mathbf{a}_s$）；② **衔接层**（中绿框）专门化解单麦非线性 SE 的 Iwamoto OPD 伪影——路径 A 用式 `(14-7)` 观测回混 $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$（回混率 $\omega = 1-\alpha$）救回 ASR，路径 B 转向 SELM / UniSE / Miipher-2 生成式流形重建；③ **全模态域**（右紫框）交给 Whisper/AuT 或 Mimi/Qwen 驱动 Thinker-Talker，并可把语义先验反哺前端。
+> 2. **再看三栏模块分工**：① **物理域**（左蓝框）在同源时钟下执行 AEC、WPE 与无失真 MVDR（图内方向图 `d(θ_0)` 对应正文导向矢量 $\mathbf{a}_s$）；② **衔接层**（中绿框）专门化解单麦非线性 SE 的 Iwamoto OPD 伪影——路径 A 用式 `(15-7)` 观测回混 $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$（回混率 $\omega = 1-\alpha$）救回 ASR，路径 B 转向 SELM / UniSE / Miipher-2 生成式流形重建；③ **全模态域**（右紫框）交给 Whisper/AuT 或 Mimi/Qwen 驱动 Thinker-Talker，并可把语义先验反哺前端。
 > 3. **最后盯住底部红条警示**：只要进入开放式助听器耳道场景，`10 ms` 级延迟就会在耳膜前切出密集梳状滤波凹口，直通通路必须压在 `< 5 ms` 以内（详见 `§15.4.2`）。
 
 > **本节失效边界**：当多支麦克风采用独立廉价晶振且存在 `>50 ppm` 未补偿采样率频偏（SRO），或高频超越半波长间距（$d > \lambda/2$）引发空间栅瓣混叠时，即使尚未经过编解码器，跨通道相干性也会在数百毫秒内失效，须先执行姊妹书第 12 章的在线 SRO 重采样补偿并约束高频孔径。
@@ -195,7 +204,7 @@ $$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alp
 
 $$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)\bigr)\,\mathbf{s}. \tag{15-9}$$
 
-4. 将式 `(14-8)` 与式 `(14-9)` 相除，得到目标信伪比的精确闭合解析式：
+4. 将式 `(15-8)` 与式 `(15-9)` 相除，得到目标信伪比的精确闭合解析式：
 
 $$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + \frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$
 
@@ -380,7 +389,7 @@ $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{l
 2. **双耳声级差（ILD）**：高频（`> 1.5–2 kHz`）因波长短于头颅直径、无法绕射而在对侧耳形成“高频头影区”，声级衰减通常达 `6～20 dB`。
 3. **头部相关传递函数（HRTF）与 SOFA 标准**：外耳廓褶皱制造依赖仰角与前后的高频谱凹口，用于分辨上下与前后。工程交换统一采用 **SOFA 2.1 / AES69-2022** NetCDF-4 容器封装 HRTF、双耳房间脉冲响应（BRIR）与空间 RIR。
 
-**为何纯双耳存在“前后混淆锥（Cone of Confusion）”？** 把左前 $\phi = +45^\circ$ 与左后 $\phi = +135^\circ$ 代入式 `(14-11)`（实验 `E15-09`）：因为 $\sin 45^\circ = \sin 135^\circ = \frac{\sqrt{2}}{2}$，两个方向对称地落在以双耳轴为中心的同一圆锥面上，算出的路径差完全相等，给出分毫不差的 $\tau_{\mathrm{ITD}} = \mathbf{+0.3807\ \mathrm{ms}}$（差值精确 `0.0000 ms`）！缺少个体化耳廓 HRTF 或头部微动时，纯双耳系统根本分不清声音来自前侧还是后侧。
+**为何纯双耳存在“前后混淆锥（Cone of Confusion）”？** 把左前 $\phi = +45^\circ$ 与左后 $\phi = +135^\circ$ 代入式 `(15-11)`（实验 `E15-09`）：因为 $\sin 45^\circ = \sin 135^\circ = \frac{\sqrt{2}}{2}$，两个方向对称地落在以双耳轴为中心的同一圆锥面上，算出的路径差完全相等，给出分毫不差的 $\tau_{\mathrm{ITD}} = \mathbf{+0.3807\ \mathrm{ms}}$（差值精确 `0.0000 ms`）！缺少个体化耳廓 HRTF 或头部微动时，纯双耳系统根本分不清声音来自前侧还是后侧。
 
 ![图153 双耳定位物理直觉：ITD 路径差与 ILD 头影、前后混淆锥及 4 通道 FOA 破局](../figures/fig153_concept_binaural_itd_ild_cone.png)
 
@@ -417,7 +426,7 @@ $$\begin{aligned}
 E[k, \ell] &= \frac{1}{2}\Bigl(\bigl|W_{\mathrm{FOA}}[k, \ell]\bigr|^2 + \|\mathbf{v}[k, \ell]\|_2^2\Bigr) \ge 0.
 \end{aligned} \tag{15-13}$$
 
-将单平面波模型 $W_{\mathrm{FOA}}[k, \ell] = S[k, \ell]$、$\mathbf{v}[k, \ell] = \mathbf{u}\,S[k, \ell]$（满足 $\|\mathbf{u}\|_2^2 = 1$）代入式 `(14-13)`：
+将单平面波模型 $W_{\mathrm{FOA}}[k, \ell] = S[k, \ell]$、$\mathbf{v}[k, \ell] = \mathbf{u}\,S[k, \ell]$（满足 $\|\mathbf{u}\|_2^2 = 1$）代入式 `(15-13)`：
 
 $$\begin{aligned}
 \mathbf{I}_a[k, \ell] &= \operatorname{Re}\!\bigl(|S[k, \ell]|^2 \mathbf{u}\bigr) = |S[k, \ell]|^2 \mathbf{u}, \\
@@ -430,7 +439,7 @@ $$\hat{\phi} = \operatorname{atan2}(I_y, I_x), \qquad \hat{\theta} = \operatorna
 
 **退化极限与物理自检（`E15-07` 与 `E15-09`）**：
 
-- **纯自由场单声源**：由式 `(14-14)` 得 $\|\bar{\mathbf{I}}_a\|_2 = \bar{E} \implies \psi = \mathbf{0.0000}$。实验 `E15-07` 对 $(45^\circ, 0^\circ)$、$(-60^\circ, 30^\circ)$ 与 $(135^\circ, -20^\circ)$ 的最大大圆角误差精确为 **`0.0000°`**，扩散度均为 **`0.0000`**；`E15-09` 同步证实 FOA 单帧无歧义区分 `+45.0°` 与 `+135.0°`。
+- **纯自由场单声源**：由式 `(15-14)` 得 $\|\bar{\mathbf{I}}_a\|_2 = \bar{E} \implies \psi = \mathbf{0.0000}$。实验 `E15-07` 对 $(45^\circ, 0^\circ)$、$(-60^\circ, 30^\circ)$ 与 $(135^\circ, -20^\circ)$ 的最大大圆角误差精确为 **`0.0000°`**，扩散度均为 **`0.0000`**；`E15-09` 同步证实 FOA 单帧无歧义区分 `+45.0°` 与 `+135.0°`。
 - **三维各向同性漫反射混响场**：球面均匀分布大量互不相关声源时，$\mathbb{E}[\mathbf{u}] = \mathbf{0} \implies \mathbb{E}[\mathbf{I}_a] = \mathbf{0}$，而 $\mathbb{E}[u_x^2] = \mathbb{E}[u_y^2] = \mathbb{E}[u_z^2] = \frac{1}{3}$，故 $\psi = 1 - 0 = \mathbf{1.0}$。在 `E15-07` 的 24 路 Fibonacci 球面漫反射场中，实测扩散度高达 **`0.9783`**，为大模型提供了精准的房间混响探针。
 
 <a name="sec-15-3-2"></a>
@@ -455,7 +464,7 @@ $$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\par
 
 2. **四通道标量平均混缩（二维球面塌缩为一维等值锥）**：算术平均 $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$ 将二维球面压成单一标量增益，不仅与未知响度耦合，还在球面上留下无穷多组不可区分的等值圆锥——如实验 `E15-08` 中 $(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 共享相同 $u_x + u_y$，混缩波形 $L_2$ 差仍精确为 **`0.0`**。
 
-3. **四通道独立编解码相位坍塌（伪扩散度定量规律）**：即便保留 4 条 FOA 通道，但若用单通道神经编解码器分别压缩 $(W_{\mathrm{FOA}}, Y, Z, X)$，令各通道引入独立均匀相位误差 $\Delta\phi_c \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，对式 `(14-13)` 取期望：
+3. **四通道独立编解码相位坍塌（伪扩散度定量规律）**：即便保留 4 条 FOA 通道，但若用单通道神经编解码器分别压缩 $(W_{\mathrm{FOA}}, Y, Z, X)$，令各通道引入独立均匀相位误差 $\Delta\phi_c \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，对式 `(15-13)` 取期望：
 
 $$\mathbb{E}\!\left[\operatorname{Re}\!\left(W_{\mathrm{FOA}}^* \mathbf{v} e^{\mathrm{j}(\Delta\phi_v - \Delta\phi_w)}\right)\right] = |S|^2 \mathbf{u}\,\mathbb{E}[\cos\Delta\phi_v]\,\mathbb{E}[\cos\Delta\phi_w] = |S|^2 \mathbf{u}\,\left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-17}$$
 
@@ -463,7 +472,7 @@ $$\mathbb{E}\!\left[\operatorname{Re}\!\left(W_{\mathrm{FOA}}^* \mathbf{v} e^{\m
 
 $$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-18}$$
 
-在实验 `E15-08` 中，理论式 `(14-18)` 与纯 NumPy 仿真贴合至小数点后三位：
+在实验 `E15-08` 中，理论式 `(15-18)` 与纯 NumPy 仿真贴合至小数点后三位：
 
 | 独立 FOA 通道相位抖动 $\sigma_\phi$ | 有功声强保留率 $\lVert\bar{\mathbf{I}}_a\rVert/\bar{E}$ | 实测伪扩散度 $\psi$ | 理论伪扩散度 $1 - (\sin\sigma_\phi/\sigma_\phi)^2$ | 3D 方位角误差（度） |
 |---:|---:|---:|---:|---:|
@@ -601,7 +610,7 @@ $$\begin{aligned}
 \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2 \mathbf{R}_1) &= \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\,\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
 \end{aligned} \tag{15-22}$$
 
-2. **有功声强矢量严格 $\mathrm{SO}(3)$ 等变性**：因为 STFT 是逐通道线性算子且 $\mathbf{R}$ 为实矩阵，旋转后 $W'_{\mathrm{FOA}}[k,\ell] = W_{\mathrm{FOA}}[k,\ell]$、$\mathbf{v}'[k,\ell] = \mathbf{R}\mathbf{v}[k,\ell]$，代入式 `(14-13)` 得：
+2. **有功声强矢量严格 $\mathrm{SO}(3)$ 等变性**：因为 STFT 是逐通道线性算子且 $\mathbf{R}$ 为实矩阵，旋转后 $W'_{\mathrm{FOA}}[k,\ell] = W_{\mathrm{FOA}}[k,\ell]$、$\mathbf{v}'[k,\ell] = \mathbf{R}\mathbf{v}[k,\ell]$，代入式 `(15-13)` 得：
 
 $$\mathbf{I}_a\!\bigl(\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{B}\bigr) = \operatorname{Re}\!\Bigl(W_{\mathrm{FOA}}^*\,(\mathbf{R}\mathbf{v})\Bigr) = \mathbf{R}\,\operatorname{Re}\!\bigl(W_{\mathrm{FOA}}^* \mathbf{v}\bigr) = \mathbf{R}\,\mathbf{I}_a(\mathbf{B}). \tag{15-23}$$
 
@@ -611,9 +620,9 @@ $$E(\mathbf{B}') = \frac{1}{2}\Bigl(|W_{\mathrm{FOA}}|^2 + \|\mathbf{R}\mathbf{v
 
 **数值自检（`E15-11`）**：对初始方向 $(35^\circ, 15^\circ)$ 的 FOA 信号施加复合旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$，纯 NumPy 验证全部达双精度机器零：正交误差 $2.22\times 10^{-16}$、行列式 $+1.0$、群同态误差 $1.11\times 10^{-16}$、声强等变误差 $8.66\times 10^{-17}$，声能与扩散度误差 $0.0$，方位精准旋至 $(77.5524^\circ, 39.8134^\circ)$。
 
-在空间音频大模型中，式 `(14-21)` 可直接复用于**等变数据增强**（随机旋 4 通道并同步改文本坐标，零成本实现全向覆盖）与**在线头动补偿**（读取眼镜 IMU 四元数逆旋回世界坐标系，确保佩戴者转头时不丢空间记忆）。
+在空间音频大模型中，式 `(15-21)` 可直接复用于**等变数据增强**（随机旋 4 通道并同步改文本坐标，零成本实现全向覆盖）与**在线头动补偿**（读取眼镜 IMU 四元数逆旋回世界坐标系，确保佩戴者转头时不丢空间记忆）。
 
-> **本小节失效边界**：式 `(14-21)` 要求 4 通道 FOA 物理共点且频率低于四面体胶囊的**空间混叠截止频率**；半径 $r \approx 1.5\ \mathrm{cm}$ 的小型胶囊在 `> 4～5 kHz` 会出现有限差分偏差。若 IMU 与音频帧时间戳失步超过 `30～50 ms`，快速甩头期间的滞后逆旋会反向引入方向拖影。
+> **本小节失效边界**：式 `(15-21)` 要求 4 通道 FOA 物理共点且频率低于四面体胶囊的**空间混叠截止频率**；半径 $r \approx 1.5\ \mathrm{cm}$ 的小型胶囊在 `> 4～5 kHz` 会出现有限差分偏差。若 IMU 与音频帧时间戳失步超过 `30～50 ms`，快速甩头期间的滞后逆旋会反向引入方向拖影。
 
 <a name="sec-15-4-2"></a>
 
@@ -770,24 +779,31 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 **题目**：设 4 麦均匀线阵（ULA）阵元坐标 $x_m = m d$（$m=0,1,2,3$），间距 $d = 0.04\,\mathrm{m}$、工作频率 $f = 2000\,\mathrm{Hz}$、声速 $c = 343\,\mathrm{m/s}$；目标位于法线 $\theta_s = 0^\circ$（$\sigma_s^2 = 1$）、强干扰位于 $\theta_i = +45^\circ$（$\sigma_i^2 = 1$，$\mathrm{SIR} = 0\,\mathrm{dB}$）、各麦白噪声 $\mathrm{SNR} = 20\,\mathrm{dB}$（$\sigma_n^2 = 0.01$）。
 
-按式 `(14-1)`～`(14-2)`（MVDR 对角加载取 $10^{-6}$）计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对原始单麦及 DSB 的净增益。
+按式 `(15-1)`～`(15-2)`（MVDR 对角加载取 $10^{-6}$）计算原始单麦（Mic-0）、延迟求和（DSB）与 MVDR 的输出 SINR、目标幅值响应与干扰衰减，求 MVDR 相对原始单麦及 DSB 的净增益。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 远场导向矢量按 $a_m(\theta) = \exp\!\bigl(-\mathrm{j}2\pi f m d \sin\theta / c\bigr)$ 构造：$\theta_s = 0^\circ$ 得 $\mathbf{a}_s = [1, 1, 1, 1]^\top$，$\theta_i = +45^\circ$ 的相邻相移约 $1.036\,\mathrm{rad}$。
-2. 干扰加噪声协方差矩阵 $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_4$，再按式 `(14-2)` 求解 $\mathbf{w}_{\mathrm{MVDR}}$。
+2. 干扰加噪声协方差矩阵 $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_4$，再按式 `(15-2)` 求解 $\mathbf{w}_{\mathrm{MVDR}}$。
 3. 任一权重 $\mathbf{w}$ 的输出信干噪比为 $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2 |\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2 |\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2 \|\mathbf{w}\|_2^2}$。可运行 `.venv/bin/python -m codes.chapters.ch15.chapter15_experiments` 核对 `E15-01`。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **原始单麦（Mic-0，$\mathbf{w}_{\mathrm{raw}} = [1, 0, 0, 0]^\top$）**：无任何方向抑制，目标与干扰增益均为 $1$，白噪声功率 $0.01$，输出信干噪比：
+
    $$\mathrm{SINR}_{\mathrm{raw}} = 10\log_{10}\frac{1}{1 + 0.01} = \mathbf{-0.043\,\mathrm{dB}}.$$
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **延迟求和（DSB）**：取等权重 $\mathbf{w}_{\mathrm{DSB}} = \frac{1}{4}[1, 1, 1, 1]^\top$，目标幅值 $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_s| = 1.0$，白噪声功率缩至 $\frac{1}{4}\times 0.01 = 0.0025$；对 $+45^\circ$ 干扰的四箭头矢量和模长平方为 $|\mathbf{w}_{\mathrm{DSB}}^H\mathbf{a}_i|^2 = 0.1959$（干扰响应 **`-7.080 dB`**），故输出 $\mathrm{SINR}_{\mathrm{DSB}} = 10\log_{10}\frac{1}{0.1959 + 0.0025} = \mathbf{7.025\,\mathrm{dB}}$。
-3. **无失真 MVDR**：由式 `(14-2)` 算得权重严格保持目标幅值 $|\mathbf{w}_{\mathrm{MVDR}}^H\mathbf{a}_s| = \mathbf{1.0000}$ 零失真，并在 $+45^\circ$ 处挖出 **`-57.254 dB`** 深零陷，输出信干噪比跃升至 **`25.076 dB`**。
+3. **无失真 MVDR**：由式 `(15-2)` 算得权重严格保持目标幅值 $|\mathbf{w}_{\mathrm{MVDR}}^H\mathbf{a}_s| = \mathbf{1.0000}$ 零失真，并在 $+45^\circ$ 处挖出 **`-57.254 dB`** 深零陷，输出信干噪比跃升至 **`25.076 dB`**。
 4. **净增益总结**：MVDR 相对单麦净增 **`+25.119 dB`**，相对 DSB 净增 **`+18.051 dB`**，且不破坏目标人声相位与频谱包络。
 
 </details>
@@ -798,19 +814,19 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 **题目**：沿用 [E15-01](#e15-01) 算得的 4 麦 MVDR 固定权重 $\mathbf{w}_{\mathrm{MVDR}}$，假设各麦克风在波束成形前分别经过独立神经音频编解码器，每通道引入均匀随机相位抖动 $\Delta\phi_m \sim \mathcal{U}[-\sigma_\phi, +\sigma_\phi]$，令等效导向矢量变为 $\tilde{\mathbf{a}} = \mathbf{a} \odot e^{\mathrm{j}\Delta\boldsymbol{\phi}}$。
 
-取 $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$、每档 `300` 次蒙特卡洛试验（`seed=1402`），对照式 `(14-3)` 统计各档平均输出 SINR，并求 $\sigma_\phi = 60^\circ$ 时的 SINR 跌落与干扰泄漏电平。
+取 $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$、每档 `300` 次蒙特卡洛试验（`seed=1402`），对照式 `(15-3)` 统计各档平均输出 SINR，并求 $\sigma_\phi = 60^\circ$ 时的 SINR 跌落与干扰泄漏电平。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
-1. 先用闭合式 `(14-3)` 心算趋势：当 $\sigma_\phi = 60^\circ = \pi/3$ 时，$\operatorname{sinc}_{\mathrm{rad}}(\pi/3) = \frac{\sin(\pi/3)}{\pi/3} = \frac{3\sqrt{3}}{2\pi} \approx 0.8270$，平方约 $0.6839$，意味着 $1 - 0.6839 \approx 31.6\%$ 的干扰功率乘以 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接灌穿零陷！
+1. 先用闭合式 `(15-3)` 心算趋势：当 $\sigma_\phi = 60^\circ = \pi/3$ 时，$\operatorname{sinc}_{\mathrm{rad}}(\pi/3) = \frac{\sin(\pi/3)}{\pi/3} = \frac{3\sqrt{3}}{2\pi} \approx 0.8270$，平方约 $0.6839$，意味着 $1 - 0.6839 \approx 31.6\%$ 的干扰功率乘以 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接灌穿零陷！
 2. 同时目标导向矢量 $\tilde{\mathbf{a}}_s$ 也会失配，导致 $|\mathbf{w}_{\mathrm{MVDR}}^H\tilde{\mathbf{a}}_s| < 1$（目标自相消）。
 3. 运行 `chapter15_experiments.py` 复核 300 次蒙特卡洛均值。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **五档抖动平均 SINR 扫描结果（`seed=1402`，`n_trials=300`）**：
    - `0°`（相干 PCM 先阵列后编码）：**`25.076 dB`**（干扰零陷 `-57.254 dB`，目标幅值 `1.0000`）；
@@ -818,6 +834,12 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
    - `30°`：`16.845 dB`（干扰 `-18.719 dB`，跌落 `-8.231 dB`）；
    - **`60°`**：**`10.355 dB`**（目标幅值跌至 `0.8598`）；
    - `90°`：`5.823 dB`（干扰 `-9.674 dB`，目标幅值仅 `0.7201`）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **`60°` 关键诊断**：相较相干基线，输出 SINR 暴跌 **`14.721 dB`**，原本 `-57.254 dB` 的干扰深零陷抬升至 **`-12.377 dB`** 严重泄漏。
 3. **工程结论**：多麦系统必须坚持“相干 PCM 域先做 AEC/WPE/MVDR，再送入神经音频编解码器或大模型”。
 
@@ -831,10 +853,10 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 - （1）原始带噪 $\mathbf{y} = \mathbf{s} + \mathbf{n}$；（2）线性 MVDR 输出 $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$；（3）激进非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$，其中 $\mathbf{a}_\perp$ 为正交于 $\operatorname{span}\{\mathbf{s}, \mathbf{n}\}$ 的单位均方根伪影。
 
-按式 `(14-4)`～`(14-6)` 计算三者的标准 SDR、残余 $\mathrm{SNR}_{\mathrm{res}}$、信伪比 $\mathrm{SAR}$ 及 $\lambda_{\mathrm{art}} = 10.0$ 下的伪影加权 AB-SDR，并校验非线性输出的勾股守恒与正交误差。
+按式 `(15-4)`～`(15-6)` 计算三者的标准 SDR、残余 $\mathrm{SNR}_{\mathrm{res}}$、信伪比 $\mathrm{SAR}$ 及 $\lambda_{\mathrm{art}} = 10.0$ 下的伪影加权 AB-SDR，并校验非线性输出的勾股守恒与正交误差。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 原始带噪 $\mathbf{y}$ 与线性 MVDR 均完全落在二维物理子空间 $\operatorname{span}\{\mathbf{s}, \mathbf{n}\}$ 内，故投影到正交补空间的伪影分量 $\mathbf{e}_{\mathrm{art}} \equiv \mathbf{0}$，标准 SDR 与 AB-SDR 必然严格相等。
 2. 对激进非线性输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$，近似正交下可先估算：$P_t \approx 0.90^2 = 0.81$、$P_n \approx 0.14^2 \times 0.501 = 0.0098$、$P_a = 0.22^2 = 0.0484$。标准分母仅 $0.0098 + 0.0484 = 0.0582$（SDR 高达 `~11.4 dB`），而 AB-SDR 分母把 $P_a$ 放大 10 倍变为 $0.0098 + 0.484 = 0.4938$，立刻拖垮至 `~2.15 dB`！
@@ -843,11 +865,17 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **零伪影两路（标准 SDR = AB-SDR）**：
    - 原始带噪 $\mathbf{y}$：$\|\mathbf{e}_{\mathrm{art}}\|_2^2 = \mathbf{0.0}$，$\mathrm{SDR} = \mathrm{AB\text{-}SDR} = \mathbf{3.0742\,\mathrm{dB}}$；
    - 线性 MVDR：$\|\mathbf{e}_{\mathrm{art}}\|_2^2 = \mathbf{0.0}$，噪声功率压低约 `10 dB`，$\mathrm{SDR} = \mathrm{AB\text{-}SDR} = \mathbf{13.0302\,\mathrm{dB}}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **激进非线性单麦 SE**：
    - 残余信噪比 $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$，标准 $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$（高出原始 `+8.37 dB`），$\mathrm{SAR} = \mathbf{12.3001\,\mathrm{dB}}$；
    - 施加 $\lambda_{\mathrm{art}} = 10.0$ 伪影惩罚后，$\mathrm{AB\text{-}SDR}$ 骤跌 `-9.28 dB` 至 **`2.1606 dB`**，反而低于原始带噪输入（`3.0742 dB`）！
@@ -859,22 +887,28 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-04：观测回混（OA）的单调信伪比规律与 U 型 WER 谷底
 
-**题目**：对 [E15-03](#e15-03) 的非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施用式 `(14-7)` 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。
+**题目**：对 [E15-03](#e15-03) 的非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}}$ 与原始观测 $\mathbf{y}$ 施用式 `(15-7)` 的观测回混 $\hat{\mathbf{y}}(\alpha) = \alpha\hat{\mathbf{s}}_{\mathrm{SE}} + (1 - \alpha)\mathbf{y}$，扫描离散网格 $\alpha \in \{0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$。
 
-校验式 `(14-8)`～`(14-10)` 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与确定性代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（单位 `%`）下寻找最优混合系数 $\alpha^\star$。
+校验式 `(15-8)`～`(15-10)` 的伪影能量 $\alpha^2$ 缩放与目标信伪比单调性，并在 $\lambda_{\mathrm{art}} = 10.0$ 与确定性代理词错率模型 $\mathrm{WER}_{\mathrm{proxy}}(\alpha) = 5.0 + 26.0\,\frac{P_n(\alpha)}{P_t(\alpha)} + 260.0\,\frac{P_a(\alpha)}{P_t(\alpha)}$（单位 `%`）下寻找最优混合系数 $\alpha^\star$。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
-1. 由式 `(14-8)`，原始观测 $\mathbf{y}$ 伪影为零，因此混合后的伪影功率精确等于 $\alpha^2 P_a(1)$：当 $\alpha$ 从 `1.0` 降到 `0.5` 时，伪影功率立刻砍掉四分之三！
-2. 同时目标增益变为 $\alpha\gamma_s + (1-\alpha)$，代入式 `(14-10)` 可见 $\mathrm{SAR}_{\mathrm{tgt}}$ 随回混率 $\omega = 1 - \alpha$ 严格单调上升；而残余噪声比例随 $\omega$ 增大而回升，一降一升必然在中间形成 U 型 WER 谷底。
+1. 由式 `(15-8)`，原始观测 $\mathbf{y}$ 伪影为零，因此混合后的伪影功率精确等于 $\alpha^2 P_a(1)$：当 $\alpha$ 从 `1.0` 降到 `0.5` 时，伪影功率立刻砍掉四分之三！
+2. 同时目标增益变为 $\alpha\gamma_s + (1-\alpha)$，代入式 `(15-10)` 可见 $\mathrm{SAR}_{\mathrm{tgt}}$ 随回混率 $\omega = 1 - \alpha$ 严格单调上升；而残余噪声比例随 $\omega$ 增大而回升，一降一升必然在中间形成 U 型 WER 谷底。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **伪影缩放与单调性校验**：全网格内正交伪影功率精确满足 $P_a(\alpha) = \alpha^2 P_a(1)$，最大解析误差仅 **`1.42e-14`**；随着回混比例 $1 - \alpha$ 增大，目标信伪比严格单调上升——从纯增强（$\alpha = 1.0$）的 **`12.2479 dB`** 升至 $\alpha = 0.6$ 的 **`17.0890 dB`** 与 $\alpha = 0.5$ 的 `18.771 dB`。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **U 型代理 WER 曲线与最优甜点**：
    - 纯原始带噪（$\alpha = 0.0$）：`WER = 17.810%`（无伪影但噪声高）；
    - 纯激进 SE（$\alpha = 1.0$）：`WER = 20.809%`（伪影冲击令词错率反恶化 `+3.0 pp`）；
@@ -892,7 +926,7 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 横跨 $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$，运行 `chapter15_experiments.py` 对比：（1）判别式 MMSE 收缩；（2）硬离散量化输入 SELM（强 LM 权重 `1.35`）；（3）连续高斯似然输入混合 LM（克制权重 `0.45`）的离流形 MSE、干净重建 MSE、音素错误率（PER）与先验驱动幻觉率。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 判别式 MMSE 收缩把向量往原点拉，必离开单位超球面（离流形 MSE $> 0$，对应听感发闷）；而两条生成式路线均输出单位球面上的干净原型，故**离流形 MSE 恒精确为 `0.0`**。
 2. 关键对照点落在 **`-5 dB`** 与 **`+5 dB`**：看硬离散量化丢失连续高斯置信度后，强 LM 先验如何制造近半数幻觉，以及保留连续特征后幻觉率缩减了几倍。
@@ -900,11 +934,17 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **流形距离 vs. 干净重建误差（以 `-5 dB` 为例）**：
    - 判别式 MMSE：离流形 MSE 为 **`0.1271`**（发闷模糊），干净目标重建 MSE 仅 `0.1851`；
    - 两条生成式路线：离流形 MSE 恒为精确 **`0.0000`**（听感清脆饱满），但因硬跳变至错误原型，干净重建 MSE 分别为 **`0.3917`**（SELM）与 **`0.2495`**（连续混合）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **低信噪比音素幻觉悬崖**：
    - 硬离散输入 SELM：`-10 dB` 幻觉率高达 **`58.78%`**，`-5 dB` 仍达 **`48.22%`**（PER `71.15%`）；
    - 连续特征混合输入（LLaSE-G1 / UniPASE）：`-10 dB` 幻觉率腰斩至 **`28.56%`**，`-5 dB` 锐减逾三倍至 **`15.11%`**（PER 同步降至 `50.42%`）。
@@ -919,7 +959,7 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 **题目**：（1）在 `64` 张加速卡集群上离线清洗 $1{,}000{,}000$ 小时多语预训练语料，手算对比 Miipher-2（$\mathrm{RTF} = 0.0078$）与典型自回归离散语音增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与端到端加速比。（2）在一个 6 系统 URGENT 风格对照面板上，侵入式波形指标 SI-SDR 依次为 $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$，对应真人盲听 MOS 为 $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$，计算二者的 Spearman 秩相关系数 $\rho_S$ 并解释为何出现负相关。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 算力公式极简：总卡时 $H_{\mathrm{GPU}} = H_{\mathrm{audio}} \times \mathrm{RTF}$（语料小时乘实时率），墙钟天数 $= H_{\mathrm{GPU}} / (64 \times 24)$，加速比 $= \mathrm{RTF}_{\mathrm{AR}} / \mathrm{RTF}_{\mathrm{M2}}$。
 2. 无并列秩的 Spearman 公式为 $\rho_S = 1 - \frac{6\sum_{i=1}^n d_i^2}{n(n^2 - 1)}$，其中 $n = 6$，$d_i$ 为两个数列按升序排名的秩次差（注意 SI-SDR 严格递减，其升序秩就是 `[6, 5, 4, 3, 2, 1]`！）。
@@ -927,12 +967,18 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **百万小时语料清洗算力账本**：
    - **Miipher-2（$\mathrm{RTF} = 0.0078$）**：总卡时 $10^6 \times 0.0078 = \mathbf{7{,}800}$ 加速器小时；64 卡墙钟时间 $7800 / (64 \times 24) = \mathbf{5.08}$ 天。
    - **自回归模型（$\mathrm{RTF} = 0.15$）**：总卡时 $10^6 \times 0.15 = \mathbf{150{,}000}$ 加速器小时；64 卡墙钟时间 $150000 / 1536 = \mathbf{97.66}$ 天。
    - **吞吐加速比**：$0.15 / 0.0078 = \mathbf{19.23\times}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **URGENT 指标—感知裂谷手算（$n = 6$）**：
    - SI-SDR 升序秩 $r_x = [6, 5, 4, 3, 2, 1]$；人类 MOS 升序秩 $r_y = [1, 2, 5, 6, 4, 3]$；
    - 秩差 $d = [5, 3, -1, -3, -2, -2]$，平方和 $\sum d_i^2 = 25 + 9 + 1 + 9 + 4 + 4 = 52$；
@@ -945,25 +991,31 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-07：AmbiX（ACN/SN3D）一阶全景声有功声强 3D 定位与扩散度
 
-**题目**：按式 `(14-12)`～`(14-15)`（Hann 窗 STFT，`N_FFT=512`、帧移 `256`，`seed=1407`），将三组自由场平面波方向 $(45^\circ, 0^\circ)$、$(-60^\circ, 30^\circ)$ 与 $(135^\circ, -20^\circ)$ 编码为 4 通道 AmbiX FOA 信号 $[W_{\mathrm{FOA}}, Y, Z, X]^\top$，求有功声强矢量反解的 3D 到达角、最大大圆角误差及扩散度 $\psi$。
+**题目**：按式 `(15-12)`～`(15-15)`（Hann 窗 STFT，`N_FFT=512`、帧移 `256`，`seed=1407`），将三组自由场平面波方向 $(45^\circ, 0^\circ)$、$(-60^\circ, 30^\circ)$ 与 $(135^\circ, -20^\circ)$ 编码为 4 通道 AmbiX FOA 信号 $[W_{\mathrm{FOA}}, Y, Z, X]^\top$，求有功声强矢量反解的 3D 到达角、最大大圆角误差及扩散度 $\psi$。
 
 再在单位球面上用 `24` 个斐波那契螺旋均匀分布的独立非相干声源叠加合成各向同性漫反射场，求其全局扩散度。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
-1. 先核对 AmbiX 编码式 `(14-12)` 的通道顺序：$[W_{\mathrm{FOA}}, Y, Z, X] = [1, \cos\theta\sin\phi, \sin\theta, \cos\theta\cos\phi] \cdot s$，切莫与旧 FuMa 顺序混淆。
-2. 对单平面波，式 `(14-14)` 已证明每个时频点都有 $\mathbf{I}_a = |S|^2\mathbf{u}$ 且 $E = |S|^2$，故 $\|\bar{\mathbf{I}}_a\|_2 / \bar{E} \equiv 1$、$\psi \equiv 0$。
+1. 先核对 AmbiX 编码式 `(15-12)` 的通道顺序：$[W_{\mathrm{FOA}}, Y, Z, X] = [1, \cos\theta\sin\phi, \sin\theta, \cos\theta\cos\phi] \cdot s$，切莫与旧 FuMa 顺序混淆。
+2. 对单平面波，式 `(15-14)` 已证明每个时频点都有 $\mathbf{I}_a = |S|^2\mathbf{u}$ 且 $E = |S|^2$，故 $\|\bar{\mathbf{I}}_a\|_2 / \bar{E} \equiv 1$、$\psi \equiv 0$。
 3. 对 24 个球面均匀独立源，声强矢量方向四散相消而声能标量叠加，扩散度应逼近理论极限 `1.0`。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **三组自由场单声源精准还原**：
    - 有功声强矢量反解结果依次为 **`(45.0°, 0.0°)`**、**`(-60.0°, 30.0°)`** 与 **`(135.0°, -20.0°)`**；
    - 三组最大三维大圆角误差精确为 **`0.0000°`**，扩散度 $\psi$ 均为精确 **`0.0000`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **24 源斐波那契球面各向同性漫反射场**：
    - 来自四面八方的声强矢量彼此抵消，而四通道声能持续累加，实测全局扩散度高达 **`0.9783`**（精确 `0.978337`），紧贴理想漫反射极限 `1.0`。
 3. **大模型应用**：向空间音频 LLM 显式注入有功声强矢量与扩散度 $\psi$，可同时赋予模型 3D 声源定向与房间混响（DRR）感知能力。
@@ -976,12 +1028,12 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 **题目**：对位于 $(45^\circ, 20^\circ)$ 的 $16\,\mathrm{kHz}$、$0.32\,\mathrm{s}$ 高斯声源（`seed=1408`）编码为 AmbiX FOA，逐项验证：
 
-- （1）完整 4 通道恢复误差；（2）仅保留 $W_{\mathrm{FOA}}$ 时与方向 $(160^\circ, -35^\circ)$ 的波形 $L_2$ 差及式 `(14-16)` 的方向 Fisher 信息；
+- （1）完整 4 通道恢复误差；（2）仅保留 $W_{\mathrm{FOA}}$ 时与方向 $(160^\circ, -35^\circ)$ 的波形 $L_2$ 差及式 `(15-16)` 的方向 Fisher 信息；
 - （3）4 通道等权标量平均在 $(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 两方向上的波形 $L_2$ 差；
-- （4）对 4 通道 STFT 独立注入 $\sigma_\phi \in \{0^\circ, 20^\circ, 45^\circ, 90^\circ\}$ 均匀随机相位抖动时的实测伪扩散度，并与式 `(14-18)` 核对。
+- （4）对 4 通道 STFT 独立注入 $\sigma_\phi \in \{0^\circ, 20^\circ, 45^\circ, 90^\circ\}$ 均匀随机相位抖动时的实测伪扩散度，并与式 `(15-18)` 核对。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 第（3）问无需跑代码也能手算验证：$(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 仰角相同，且 $\cos 30^\circ + \sin 30^\circ = \sin 60^\circ + \cos 60^\circ$，故 4 通道均值系数 $\frac{1}{4}(1 + u_x + u_y + u_z)$ 严格相等！
 2. 第（4）问代入 $\sigma_\phi = 90^\circ = \pi/2$：$\frac{\sin(\pi/2)}{\pi/2} = \frac{2}{\pi}$，平方为 $\frac{4}{\pi^2} \approx 0.4053$，理论伪扩散度 $1 - 4/\pi^2 = \mathbf{0.5947}$。
@@ -989,9 +1041,15 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **完整 4 通道基线**：定位误差 **`0.0000°`**，扩散度 `0.0000`。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **单通道 $W_{\mathrm{FOA}}$ 混缩**：由于 $W_{\mathrm{FOA}}[n] = s[n]$ 与角度完全无关，$(45^\circ, 20^\circ)$ 与相距逾 $115^\circ$ 的 $(160^\circ, -35^\circ)$ 波形 $L_2$ 差精确为 **`0.0`**，方向 Fisher 信息矩阵 $\mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) \equiv \mathbf{0}$。
 3. **4 通道等权标量平均**：$(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 共享完全相同的 $u_x + u_y + u_z$，平均波形 $L_2$ 差依然精确为 **`0.0`**（形成球面不可区分等值锥）。
 4. **独立通道编码相位坍塌**：
@@ -1004,12 +1062,12 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-09：双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位
 
-**题目**：按式 `(14-11)` 的 Woodworth 球头衍射公式，取头半径 $a_{\mathrm{head}} = 0.0875\,\mathrm{m}$、声速 $c = 343\,\mathrm{m/s}$，手算方位角 $+45^\circ$、$+135^\circ$ 与 $-45^\circ$ 处的双耳时间差 ITD 及其前后混淆差。
+**题目**：按式 `(15-11)` 的 Woodworth 球头衍射公式，取头半径 $a_{\mathrm{head}} = 0.0875\,\mathrm{m}$、声速 $c = 343\,\mathrm{m/s}$，手算方位角 $+45^\circ$、$+135^\circ$ 与 $-45^\circ$ 处的双耳时间差 ITD 及其前后混淆差。
 
 再利用 4 虚拟扬声器（$\pm 45^\circ, \pm 135^\circ$）将 `seed=1409` 的 4096 点 $16\,\mathrm{kHz}$ 宽带白噪声 FOA 解码为双耳立体声，对比 $+45^\circ$、$-45^\circ$ 与单声道混缩下的 ILD，以及 4 通道 FOA 区分 $+45^\circ$ 和 $+135^\circ$ 的结果。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 先手算横向角 $\alpha_{\mathrm{lat}} = \arcsin(\sin\phi)$：对 $\phi = +45^\circ$ 与 $\phi = +135^\circ$，$\sin\phi$ 均等于 $\frac{\sqrt{2}}{2} \approx 0.7071$，因此 $\alpha_{\mathrm{lat}} = \frac{\pi}{4} \approx 0.7854\,\mathrm{rad}$！
 2. 代入系数 $\frac{a_{\mathrm{head}}}{c} = \frac{0.0875}{343} \approx 0.2551\,\mathrm{ms}$，乘以 $(\frac{\pi}{4} + \frac{\sqrt{2}}{2}) \approx 1.4925$ 立刻心算出 ITD。
@@ -1018,14 +1076,22 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **Woodworth ITD 手算与前后混淆锥**：
    - $+45^\circ$ 与 $+135^\circ$ 共享 $\alpha_{\mathrm{lat}} = \pi/4$，给出完全相等的：
+
      $$\tau_{\mathrm{ITD}} = \frac{0.0875}{343}\left(\frac{\pi}{4} + \frac{\sqrt{2}}{2}\right) = 0.2551 \times 1.4925 = \mathbf{+0.3807\,\mathrm{ms}},$$
-     前后时差严格为 **`0.0 ms`**，形成典型前后混淆锥；$-45^\circ$ 对称翻转至 **`-0.3807 ms`**。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+前后时差严格为 **`0.0 ms`**，形成典型前后混淆锥；$-45^\circ$ 对称翻转至 **`-0.3807 ms`**。
 2. **双耳声级差 ILD 与单声道坍缩**：
    - FOA 双耳解码在 $+45^\circ$ 与 $-45^\circ$ 形成精确镜像头影声级差 **`+4.688 dB`** 与 **`-4.688 dB`**；单声道混缩后立刻归零至 **`0.000 dB`**。
+
    - *跨节一致注记*：为何此处为 `+4.688 dB` 而 `§15.3.2` 试听表 `ch14_05` 为 `+3.169 dB`？因为本题输入是全频平坦宽带白噪声，受头影衰减最深的高频能量占比更高；而 `ch14_05` 是能量偏重中低频共振峰的语音短语，故宽带总 ILD 略小，两者完全出自同一物理头影滤波器！
 3. **4 通道 FOA 破局**：借助 $X$ 偶极子正负号（$+45^\circ$ 时 $X > 0$，$+135^\circ$ 时 $X < 0$），单帧无歧义还原 **`45.0°`** 与 **`135.0°`**。
 
@@ -1035,10 +1101,10 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-10：SING 单麦物理微结构定位与窄带/电话带宽失效边界
 
-**题目**：依据式 `(14-19)` 的单麦克风（$M_{\mathrm{mic}} = 1$）非对称微腔模型（3 条凹口分布在 `2.0–6.8 kHz`，8 扇区×25 次、`15 dB` SNR，`seed=1410`），运行 `chapter15_experiments.py` 统计以下三种声源的扇区准确率与平均绝对角误差（MAE），并解释失效机理：（1）`16 kHz` 宽带语音（`0.1–7.8 kHz`）；（2）`8 kHz` 电话/蓝牙 HFP 截断（`<= 3.4 kHz`）；（3）`1 kHz` 窄带纯音。
+**题目**：依据式 `(15-19)` 的单麦克风（$M_{\mathrm{mic}} = 1$）非对称微腔模型（3 条凹口分布在 `2.0–6.8 kHz`，8 扇区×25 次、`15 dB` SNR，`seed=1410`），运行 `chapter15_experiments.py` 统计以下三种声源的扇区准确率与平均绝对角误差（MAE），并解释失效机理：（1）`16 kHz` 宽带语音（`0.1–7.8 kHz`）；（2）`8 kHz` 电话/蓝牙 HFP 截断（`<= 3.4 kHz`）；（3）`1 kHz` 窄带纯音。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 盯住 3 条微结构凹口的工作频带（`2.0–6.8 kHz`）：
    - `16 kHz` 宽带（Nyquist `8 kHz`）完整覆盖全部 3 条凹口；
@@ -1048,12 +1114,18 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **三档激励实测对照（`seed=1410`，总计 $8 \times 25 = 200$ 次试验）**：
    - **`16 kHz` 宽带语音**：准确率 **`98.0%`**，平均角误差 MAE 仅 **`1.57°`**——宽带频谱完整照亮全部 3 条非对称凹口，单麦即可打破前后与左右歧义；
    - **`8 kHz` 电话 / HFP 截断（`<= 3.4 kHz`）**：准确率骤跌至 **`58.5%`**，MAE 恶化至 **`39.60°`**——高频截断抹去了 3 条凹口中的 2 条；
    - **`1 kHz` 窄带纯音**：准确率坍塌至 **`12.0%`**（随机基线 `12.5%`），MAE 达 **`86.40°`**——声源未照亮任何微腔凹口，单麦彻底失明。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **选型边界**：SING 方案须保障全宽带采集（避开蓝牙 HFP 与平滑高频的极低码率编码）；面对纯音/窄带工业监测源，须回退多麦相位阵列。
 
 </details>
@@ -1062,12 +1134,12 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-11：★ $\mathrm{SO}(3)$ Wigner-D 球谐旋转等变与能量不变性检验
 
-**题目**：对位于 $(35^\circ, 15^\circ)$ 的 2048 点 AmbiX FOA 声源（`seed=1411`），按式 `(14-20)`～`(14-24)` 构造两组内禀 Z-Y-X 三维欧拉旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ 及对应 $4 \times 4$ 矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$。
+**题目**：对位于 $(35^\circ, 15^\circ)$ 的 2048 点 AmbiX FOA 声源（`seed=1411`），按式 `(15-20)`～`(15-24)` 构造两组内禀 Z-Y-X 三维欧拉旋转 $\mathbf{R}_1(40^\circ, -20^\circ, 15^\circ)$ 与 $\mathbf{R}_2(-55^\circ, 25^\circ, -10^\circ)$ 及对应 $4 \times 4$ 矩阵 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$。
 
 检验 $\mathbf{D}_1$ 的正交误差、行列式、群同态误差 $\|\mathbf{D}(\mathbf{R}_2\mathbf{R}_1) - \mathbf{D}_2\mathbf{D}_1\|_\infty$、有功声强矢量相对等变误差，以及声能与扩散度的不变误差，并给出 $\mathbf{R}_1$ 作用后的三维到达角。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 构造 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$ 时切忌直接把 $\mathbf{R}$ 填进右下角！因为 AmbiX ACN 顺序是 $[W_{\mathrm{FOA}}, Y, Z, X]$ 而非 $[W_{\mathrm{FOA}}, X, Y, Z]$，必须用置换阵 $\mathbf{P}_{\mathrm{ACN}}$ 做相似变换 $\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$（式 `15-21`）。
 2. 由于正交矩阵保范数、保内积，所有代数误差与物理不变误差理论上均为精确 `0`，双精度浮点下应落在 `10^-16` 量级。
@@ -1075,11 +1147,17 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **群代数性质（双精度机器零）**：
    - 正交误差 $\|\mathbf{D}_1^\top\mathbf{D}_1 - \mathbf{I}_4\|_\infty = \mathbf{2.22 \times 10^{-16}}$，行列式 $\det(\mathbf{D}_1) = \mathbf{+1.0}$；
    - 群同态误差 $\|\mathbf{D}(\mathbf{R}_2\mathbf{R}_1) - \mathbf{D}(\mathbf{R}_2)\mathbf{D}(\mathbf{R}_1)\|_\infty = \mathbf{1.11 \times 10^{-16}}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **声场物理等变与不变性**：
    - 有功声强矢量严格满足 $\mathbf{I}_a(\mathbf{D}_1\mathbf{B}) = \mathbf{R}_1\mathbf{I}_a(\mathbf{B})$，相对等变误差仅 **`8.66 × 10^-17`**；
    - 总声能密度与扩散度相对误差均为精确 **`0.0`**；
@@ -1092,10 +1170,10 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 #### E15-12：★ 开放式助听器 5 ms 声学梳状滤波墙定量扫描
 
-**题目**：在开放式助听器直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$ 的前馈叠加模型式 `(14-25)`～`(14-27)` 下，针对通路总延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 五档设置，逐档手算首个频谱凹口 $f_{\mathrm{notch},0}$、相邻凹口间距 $\Delta f$、闭区间语音频带 $[300, 4000]\,\mathrm{Hz}$ 内的凹口总数及峰谷深度 $D_{\mathrm{p2v}}$，并判断各档是否突破 `5 ms` 物理延迟墙。
+**题目**：在开放式助听器直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$ 的前馈叠加模型式 `(15-25)`～`(15-27)` 下，针对通路总延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 五档设置，逐档手算首个频谱凹口 $f_{\mathrm{notch},0}$、相邻凹口间距 $\Delta f$、闭区间语音频带 $[300, 4000]\,\mathrm{Hz}$ 内的凹口总数及峰谷深度 $D_{\mathrm{p2v}}$，并判断各档是否突破 `5 ms` 物理延迟墙。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 峰谷深度只取决于增益比：$D_{\mathrm{p2v}} = 20\log_{10}\frac{g_d + g_p}{|g_d - g_p|} = 20\log_{10}\frac{1.85}{0.15}$，与延迟无关！
 2. 对每一档延迟（转为秒 $\tau_p$），首凹口 $f_0 = \frac{1}{2\tau_p}$，间距 $\Delta f = \frac{1}{\tau_p}$；落入闭区间 $[300, 4000]\,\mathrm{Hz}$ 的整数序数 $m$ 满足 $m_{\min} = \lceil 300\tau_p - 0.5 \rceil$、$m_{\max} = \lfloor 4000\tau_p - 0.5 \rfloor$，总数为 $m_{\max} - \max(0, m_{\min}) + 1$。
@@ -1103,9 +1181,15 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **恒定峰谷染色深度**：五档延迟下峰谷深均为 $20\log_{10}(1.85 / 0.15) = \mathbf{21.82\,\mathrm{dB}}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **墙内安全区（$\tau_p \le 5\,\mathrm{ms}$）**：
    - **`1 ms`**：$f_0 = 500\,\mathrm{Hz}$，$\Delta f = 1000\,\mathrm{Hz}$，凹口落在 `500, 1500, 2500, 3500 Hz`，共 **`4`** 道（清澈）；
    - **`2 ms`**：$f_0 = 250\,\mathrm{Hz}$，$\Delta f = 500\,\mathrm{Hz}$，凹口落在 `750, 1250, …, 3750 Hz`，共 **`7`** 道（安全）；
@@ -1122,20 +1206,26 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 
 **题目**：在 $16\,\mathrm{kHz}$、时长 $0.40\,\mathrm{s}$（24 帧 STFT，`seed=1413`）的双耳鸡尾酒会中，目标位于 $+45^\circ$（参考 ILD `+3.279 dB`）、干扰位于 $-40^\circ$，混合输入 SINR 为 `-3.582 dB`。
 
-令目标与干扰在左右耳的功率谱为 $P_{t,L}, P_{t,R}, P_{i,L}, P_{i,R}$，按式 `(14-28)`～`(14-29)` 对比共享掩码 $M_{\mathrm{shared}} = \frac{P_{t,L}+P_{t,R}}{P_{t,L}+P_{t,R}+P_{i,L}+P_{i,R}}$ 与独立维纳掩码 $M_L, M_R$ 的输出 SINR、全局 ILD 误差与时频点加权 ILD 畸变。
+令目标与干扰在左右耳的功率谱为 $P_{t,L}, P_{t,R}, P_{i,L}, P_{i,R}$，按式 `(15-28)`～`(15-29)` 对比共享掩码 $M_{\mathrm{shared}} = \frac{P_{t,L}+P_{t,R}}{P_{t,L}+P_{t,R}+P_{i,L}+P_{i,R}}$ 与独立维纳掩码 $M_L, M_R$ 的输出 SINR、全局 ILD 误差与时频点加权 ILD 畸变。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
-1. 由式 `(14-29)`，在任意单个时频点上，共享掩码同时乘在分子与分母上会精确约去，因此时频点加权 ILD 畸变理论上必须等于精确 **`0.0 dB`**（浮点下仅 `10^-8` 量级）。
+1. 由式 `(15-29)`，在任意单个时频点上，共享掩码同时乘在分子与分母上会精确约去，因此时频点加权 ILD 畸变理论上必须等于精确 **`0.0 dB`**（浮点下仅 `10^-8` 量级）。
 2. 独立掩码在右耳干扰更强的频点会给出 $M_R \ll M_L$，必然叠加人为声级差偏移 $20\log_{10}(M_L/M_R)$，以微小局部 SNR 换取惨重声像撕裂。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 1. **左右耳独立维纳掩码**：输出 SINR 升至 **`+6.082 dB`**（较共享掩码高 `1.341 dB`），但因左右耳增益不等，引发严重空间畸变——全局 ILD 偏离 **`2.095 dB`**，时频点加权 ILD 误差飙升至 **`5.238 dB`**，目标声像明显漂移撕裂。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **Semantic Hearing 共享实数掩码**：输出 SINR 稳健升至 **`+4.741 dB`**（相对 `-3.582 dB` 输入净增 **`+8.323 dB`**），同时时频点加权 ILD 误差压至机器零 **`7.46 × 10^-8 dB`**（全局跨频带加权微差仅 **`0.365 dB`**）。
 3. **可穿戴设计法则**：双耳语义听觉增强须优先守护双耳传递函数（ITF）不变性，不可用空间坍塌换取微弱单耳 SNR。
 
@@ -1150,18 +1240,24 @@ $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]
 - （1）开放式助听器（预算 `2.0 ms`、2 麦、需定位）；（2）远场会议室（`40 ms`、4 麦、需定位）；（3）单麦可穿戴眼镜（`50 ms`、1 麦、需定位）；（4）免提手机全双工智能体（`40 ms`、1 麦、非空间）；（5）百万小时离线语料清洗。
 
 <details>
-<summary>💡 思路提示（点击展开）</summary>
+<summary>💡 提示</summary>
 
 1. 逐条对照每场景的三项硬输入（延迟预算、麦克风数、是否开放式耳道/需空间定位/离线规模），不仅要选对栈 ID，还要核验“算法延迟 $\le$ 场景预算”（其中助听器需满足 `预算 >= 1.5 ms`）。
 
 </details>
 
 <details>
-<summary>✅ 参考答案与分步解析（点击展开）</summary>
+<summary>🔑 关键一步</summary>
 
 五大场景全部通过可行性校验，唯一可行架构栈如下：
 
 1. **开放式助听器**（`2.0 ms`, 2 麦, 开放式）：路由至 **`ULTRA_LOW_LATENCY_HEARABLE`**（算法延迟 **`1.3 ms`** $\le 2.0\,\mathrm{ms}$，可行），采用非对称 STFT 因果网络 + 共享双耳掩码，避开 `5 ms` 梳状滤波墙。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 2. **远场会议室**（`40 ms`, 4 麦, 需定位）：路由至 **`FOA_OR_ARRAY_SPATIAL_OMNI`**（**`20.0 ms`** $\le 40\,\mathrm{ms}$，可行），在相干 PCM 域串联 AEC → WPE → MVDR/FOA 声强编码接入空间全模态模型。
 3. **单麦可穿戴眼镜**（`50 ms`, 1 麦, 需定位）：路由至 **`SING_MONAURAL_MICROSTRUCTURE`**（**`30.0 ms`** $\le 50\,\mathrm{ms}$，可行），依托 `16 kHz` 宽带非对称壳体凹口解码空间方向。
 4. **免提手机全双工智能体**（`40 ms`, 1 麦, 非空间）：路由至 **`SINGLE_MIC_CONTINUOUS_GEN_SE_OA`**（**`32.0 ms`** $\le 40\,\mathrm{ms}$，可行），线性 AEC 衔接连续输入增强与观测回混保护后端识别。

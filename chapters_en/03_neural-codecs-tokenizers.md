@@ -35,6 +35,15 @@ Chapter 2 solved how an LLM *listens* to waveforms. Whenever a model must **spea
 
 Keep two practical guardrails in mind throughout this chapter. High proxy scores can conceal localized electronic artifacts and must be verified with listening checks and out-of-domain probes. Likewise, chunked `streaming` is not synonymous with `strictly causal`, so first-packet latency must always split buffering, lookahead, and compute cleanly.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Multi-Res STFT, GAN Discriminators & STE/EMA VQ ([§3.1](#sec-3-1)) | Eq. (3-1)–Eq. (3-10) | Fig. 98 | [`E03-01`](#e03-01)–[`E03-04`](#e03-04) |
+| RVQ Scaling & Lookup-Free FSQ/LFQ/BSQ ([§3.2](#sec-3-2)) | Eq. (3-11)–Eq. (3-17) | Fig. 14, Fig. 91, Fig. 15 | [`E03-05`](#e03-05)–[`E03-09`](#e03-09) |
+| Split-RVQ Distillation (Mimi) & Tonal $f_0$ Collapse ([§3.3](#sec-3-3)) | Eq. (3-18)–Eq. (3-24) | Fig. 99, Fig. 16, Fig. 17, Fig. 80 | [`E03-10`](#e03-10), [`E03-11`](#e03-11), [`E03-19`](#e03-19), [`E03-20`](#e03-20) |
+| Ultra-Low-Rate Tokenizers & Streaming Vocoder OLA ([§3.4–§3.5](#sec-3-4)) | Eq. (3-25)–Eq. (3-33) | Fig. 100, Fig. 18, Fig. 19 | [`E03-12`](#e03-12)–[`E03-18`](#e03-18) |
+
 ---
 
 <a name="sec-3-1"></a>
@@ -746,7 +755,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (zero-GPU code experiment): Synthesize a $2{,}048$-sample, $16\ \mathrm{kHz}$ two-harmonic reference $y(t) = 0.6\sin(2\pi\cdot 220 t) + 0.3\sin(2\pi\cdot 880 t)$, a pure phase-shifted signal ($+0.8, -1.1\ \mathrm{rad}$), and an envelope-distorted signal (second harmonic changed to $0.12\sin(2\pi\cdot 1200 t)$). Using Eqs. (3-1)–(3-2) across $(256, 64, 256)$, $(512, 128, 512)$, and $(1024, 256, 1024)$, find spectral convergence and total MR-STFT loss for all three cases.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Run `chapter03_experiments` and inspect `sc` (spectral convergence) and `mag` (log-magnitude $L_1$) separately.
 2. **Common pitfall**: Under pure phase shift, spectral convergence is near zero, yet total loss is non-zero (`0.349`) because finite-window truncation perturbs tiny near-zero log-magnitude bins.
@@ -754,11 +763,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Identical vs. phase-shifted**: Identical input yields exact **`0.0`**; pure phase shift yields spectral convergence **`0.0021`** and total loss **`0.3490`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Envelope distortion**: Shifting harmonic frequency and amplitude spikes spectral convergence $>200\times$ to **`0.4814`** and total MR-STFT loss to **`1.3313`**.
-- **Physical takeaway**: MR-STFT tolerates inaudible global phase shifts while penalizing formant and harmonic distortion heavily, avoiding muffled time-domain $L_2$ averages.
 
 </details>
 
@@ -769,7 +783,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + check): Discriminator outputs are $[1.2, 0.8, 0.5, 1.5]$ on real audio, $[-0.9, -0.4, -1.3, -0.2]$ on a weak generator, and $[0.8, 0.9, 1.1, 0.7]$ on a strong generator. Feature maps are Layer 1 real $\begin{bmatrix}1.0 & -2.0\\ 0.5 & 1.5\end{bmatrix}$ vs. fake $\begin{bmatrix}0.9 & -1.8\\ 0.6 & 1.4\end{bmatrix}$, and Layer 2 real $[0.8, 0.2]$ vs. fake $[0.7, 0.3]$. Using Eqs. (3-3)–(3-4), hand-compute discriminator Hinge loss, weak/strong codec generator Hinge losses, and two-layer mean normalized feature-matching loss.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Hinge clamps at $\max(0, \cdot)$: real scores above $+1$ and fake scores below $-1$ contribute zero.
 2. **Common pitfall**: Eq. (3-4) divides each layer's $L_1$ error by that layer's real $L_1$ norm *before* averaging across layers—do not sum numerators and denominators across layers first!
@@ -777,11 +791,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Hinge losses**: Under the weak generator, real branch $\operatorname{mean}([0, 0.2, 0.5, 0]) = 0.175$ plus fake branch $\operatorname{mean}([0.1, 0.6, 0, 0.8]) = 0.375$ yields discriminator loss **`0.55`**; codec generator loss drops from **`1.70`** (weak) to **`0.15`** (strong).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Feature matching**: Layer 1 gives $0.125 / 1.25 = 0.10$, Layer 2 gives $0.10 / 0.50 = 0.20$, averaging to **`0.15`**.
-- **Physical takeaway**: Margin clipping past $\pm 1$ stabilizes adversarial gradients, while normalized feature matching anchors intermediate perceptual statistics.
 
 </details>
 
@@ -792,7 +811,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + check): Given $2 \times 2$ latents $\mathbf{Z}_e = \begin{bmatrix}1.2 & -0.7\\ -0.8 & 0.9\end{bmatrix}$, codebook $\mathbf{E} = \begin{bmatrix}1.0 & -1.0\\ -1.0 & 1.0\\ 0.0 & 0.0\end{bmatrix}$, and $\beta_{\mathrm{cmt}} = 0.25$, use Eq. (3-5) to compute nearest indices, forward STE max discrepancy vs. $\mathbf{Z}_q$, element-averaged codebook loss, and the analytical commitment gradient w.r.t. $z_{e,0,0}$ checked against central finite differences ($\epsilon = 10^{-6}$).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Compute squared Euclidean distance from each frame to all 3 codewords; under full-tensor averaging, divide by $TD = 2 \times 2 = 4$.
 2. Include the factor $2\beta_{\mathrm{cmt}} / (TD)$ when differentiating the commitment loss w.r.t. $z_{e,0,0}$.
@@ -800,11 +819,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Indices and forward identity**: Frame 0 hits entry 0 (sq. dist. $0.13$), frame 1 hits entry 1 (sq. dist. $0.05$), giving indices **`[0, 1]`** and exact **`0.0`** forward STE error.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Loss and gradient**: Codebook loss $(0.13 + 0.05)/4 = \mathbf{0.045}$; analytical partial $\frac{2\times 0.25}{4}\times 0.2 = \mathbf{0.025}$, matching finite differences within **$2.75 \times 10^{-12}$**.
-- **Physical takeaway**: Because STE bypasses lookup, codebook and commitment losses are essential to bind encoder latents and codewords together.
 
 </details>
 
@@ -815,7 +839,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (zero-GPU code experiment): Take codebook $V = 32, D = 4$ with $28$ entries shifted $+6.0$ off a zero-mean Gaussian manifold ($160$ frames, $\sigma = 0.5$). Using Eqs. (3-6)–(3-7), compare utilization and perplexity under naive lookup vs. $4$ EMA + dead-code reset steps ($\gamma = 0.8$, threshold $1.5$), reporting total resets.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Shifting $28$ entries to $+6.0$ prevents them from winning any nearest-neighbor lookup, leaving only $4/32 = 12.5\%$ active initially.
 2. Track how dead-code resets respawn cold entries onto active batch vectors across the 4 steps.
@@ -823,11 +847,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Initial collapse**: Only $4/32$ codes fire: utilization **`0.125`** ($12.5\%$), perplexity **`3.595`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **EMA reset recovery**: Over $4$ steps with **$33$** cumulative resets, utilization reaches **`1.0`** ($100\%$) and perplexity climbs to **`29.021`** (near full entropy $32$).
-- **Physical takeaway**: Dead codes never revive under pure gradient VQ; EMA expiration resets are the standard safety net for explicit tables.
 
 </details>
 
@@ -838,7 +867,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (derivation + zero-GPU check): Take frozen basis $\mathbf{C} \in \mathbb{R}^{16 \times 4}$ and trainable $\mathbf{W} \in \mathbb{R}^{4 \times 4}$ (initialized $\mathbf{I}_4$) forming $\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}$ (Eq. 3-8). When a single input hits only codeword 0 and takes one SGD step ($\eta = 0.5$), compare how many effective codewords move under direct VQ vs. SimVQ.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Inspect $\Delta\mathbf{C}_{\mathrm{eff}} = -\eta(\mathbf{C}\mathbf{C}^\top)\mathbf{G}_{\mathrm{eff}}$ in Eq. (3-8): every row of $\mathbf{C}$ with a non-zero dot product against row 0 moves simultaneously!
 2. Degenerate limit check: SimVQ collapses back to isolated single-code updates only when rows of $\mathbf{C}$ are mutually orthogonal (e.g., $\mathbf{C} = \mathbf{I}$).
@@ -846,9 +875,15 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Direct VQ vs. SimVQ**: Direct VQ moves only **`1`** codeword (row 0); SimVQ couples all non-orthogonal rows through shared $\mathbf{W}$ and moves all **`16 / 16`** effective codewords at once.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Physical takeaway**: Adding one shared linear projection turns isolated point updates into global rotation/scaling of the entire table, suppressing dead codes algebraically.
 
 </details>
@@ -860,7 +895,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + check): Using Eqs. (3-9)–(3-10) on frame 0 with $\mathbf{z}_e = [2.0, 0.0, 0.0]^\top$, $\mathbf{z}_q = [0.0, 1.5, 0.0]^\top$, and upstream gradient $\mathbf{g} = [1.0, 0.0, 0.0]^\top$, find scale $\lambda_0$, orthogonality and forward errors of $\mathbf{R}_0$, and backward gradient $\nabla_{\mathbf{z}_e}\mathcal{L}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. $\mathbf{z}_e$ lies on $+x$ and $\mathbf{z}_q$ on $+y$, so $\mathbf{R}_0$ rotates $+x$ counterclockwise by $+90^\circ$ onto $+y$.
 2. **Common pitfall**: Backpropagation applies the transpose $\mathbf{R}_0^\top$ (clockwise $-90^\circ$); dropping the transpose flips the sign from $-y$ to $+y$!
@@ -868,11 +903,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Scale and orthogonality**: $\lambda_0 = 1.5 / 2.0 = \mathbf{0.75}$; orthogonality error and forward reconstruction error both equal **$4.44 \times 10^{-16}$**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Rotated backward gradient**: $\mathbf{R}_0^\top [1, 0, 0]^\top = [0, -1, 0]^\top$, scaled by $\lambda_0$ to **`[0.0, -0.75, 0.0]^\top`**.
-- **Physical takeaway**: The Rotation Trick preserves exact forward discrete outputs while transporting relative angle and norm geometry back into the encoder.
 
 </details>
 
@@ -883,7 +923,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + zero-GPU check): Project $24$ frames of $16$-dim latents via $\mathbf{W}_{\mathrm{in}} \in \mathbb{R}^{16 \times 8}$ and run $\ell_2$-normalized VQ against $32$ unit codewords (Eq. 3-13). Verify: (1) max error of $\|\hat{\mathbf{u}}_t - \hat{\mathbf{e}}_k\|_2^2 = 2 - 2\langle\hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k\rangle$; (2) index invariance when scaling all inputs by $5\times$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Expand $\|\hat{\mathbf{u}} - \hat{\mathbf{e}}\|_2^2 = \|\hat{\mathbf{u}}\|_2^2 + \|\hat{\mathbf{e}}\|_2^2 - 2\langle\hat{\mathbf{u}}, \hat{\mathbf{e}}\rangle$ and substitute unit norms $1$.
 2. Positive scalar $c = 5$ cancels identically in $(c\mathbf{u}) / \|c\mathbf{u}\|_2$.
@@ -891,9 +931,15 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Spherical identity and scale invariance**: Max discrepancy across all $24 \times 32$ pairs is **$8.88 \times 10^{-16}$**; scaling inputs by $5\times$ keeps all $24$ indices **$100\%$ identical**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Physical takeaway**: Factorized low-dim projection plus unit-sphere normalization eliminates norm drift, underpinning DAC's high codebook utilization.
 
 </details>
@@ -905,7 +951,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (zero-GPU code experiment): Fit an $8$-stage RVQ ($8$ codewords/stage) on $128 \times 8$ Gaussian latents via Eq. (3-12) and record cumulative SNR ($\mathrm{dB}$) at $Q \in \{1, 2, 4, 8\}$. Verify that $Q_{\mathrm{drop}} = 4$ truncated inference matches stage 4 of the full 8-stage run identically, and transpose `(128, 8)` to codebook-first layout.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Run `chapter03_experiments` and compare isotropic Gaussian gains (~$+2.2\ \mathrm{dB}$/stage) against Figure 14's speech gains (front-loaded in stages 1–2).
 2. LLMs expect `(T, Q)`, while EnCodec/Mimi expect `(Q, T)`—always transpose explicitly at boundaries.
@@ -913,11 +959,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **SNR progression**: Cumulative SNR at $Q = 1, 2, 4, 8$ equals **`2.256`, `4.482`, `8.975`, `18.116 dB`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Truncation and layout**: Stage-4 truncated MSE matches the full 8-stage run within $< 10^{-12}$; codebook-first shape is **`(8, 128)`**.
-- **Physical takeaway**: Quantizer Dropout enables one deployed checkpoint to adjust bitrate elastically at inference time without retraining.
 
 </details>
 
@@ -928,7 +979,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + zero-GPU check): Using Eqs. (3-15)–(3-17): (1) compute implicit vocabularies for S3Tokenizer $[3]^8$, X-Codec 2.0 $[4]^8$, and NeuCodec `[4]*8`, plus NeuCodec's $50\ \mathrm{Hz}$ decimal bitrate; (2) check NeuCodec mixed-radix round-trip error; (3) test $d = 13$ BSQ max squared error across $64$ frames against $2(1 - 1/\sqrt{d})$; (4) verify at $d = 6, \gamma = 1.0$ that LFQ assigns lower entropy loss to uniform spread than to constant collapse.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Part (1) is pure hand arithmetic: $3^8 = 6{,}561$, $4^8 = 2^{16} = 65{,}536$, and $16\ \mathrm{bits/frame} \times 50\ \mathrm{Hz}$.
 2. Part (3) evaluates $2(1 - 1/\sqrt{13}) \approx 2(1 - 0.27735)$; for even $L_j = 4$, remember to shift by $+1.5$ before rounding.
@@ -936,11 +987,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1)–(2) FSQ vocab, bitrate & bijection**: Vocabularies are **`6,561`**, **`65,536`**, and **`65,536`**; NeuCodec bitrate is $50 \times 16 = \mathbf{800.0\ \mathrm{bps}}$; mixed-radix round-trip max error is exact **`0.0`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(3)–(4) BSQ bound & LFQ entropy**: Theoretical bound at $d = 13$ is **`1.4453`**, safely above measured max error **`0.665195`**; LFQ uniform distribution yields strictly lower entropy loss than collapsed constant inputs.
-- **Physical takeaway**: Implicit quantizers eliminate explicit lookup tables, preventing collapse even at $65{,}536$-token single-stream vocabularies.
 
 </details>
 
@@ -951,7 +1007,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 **Problem** (hand math + zero-GPU experiment): Mimi uses five causal $24\ \mathrm{kHz}$ conv stages `(k, s, d)`: `(8,4,1)`, `(10,5,1)`, `(12,6,1)`, `(16,8,1)`, `(4,2,1)`. On the script's $64 \times 8$ orthogonal semantic/acoustic latents, run parallel Split-RVQ (1 semantic VQ + 3 acoustic RVQ stages, $V = 8$ each). Using Eqs. (3-18)–(3-20), find total stride, frame rate, receptive field, Split-RVQ reconstruction MSE, and WavLM cosine distillation loss.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Hand-verify stride and RF using prefix strides `1, 4, 20, 120, 960` in $R_l = R_{l-1} + (k_l - 1)S_{l-1}$.
 2. Run `chapter03_experiments` (`seed = 202603`) to verify the deterministic Split-RVQ MSE and distillation distance.
@@ -959,11 +1015,16 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Mimi geometry**: Pre-attention 10-layer causal SEANet stride $4\times 5\times 6\times 8 = 960$ ($25\ \mathrm{Hz}$) with pure conv receptive field **`4,280`** samples (**$178.33\ \mathrm{ms}$**), followed by 8-layer $10\ \mathrm{s}$ causal sliding attention and $s=2$ downsampling to total stride **`1,920`** (**`12.5 Hz`**).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Split-RVQ & distillation**: Parallel reconstruction MSE **`0.196548`**, WavLM-L6 cosine distillation loss **`0.208828`**.
-- **Physical takeaway**: Parallel Split-RVQ removes the first-stage semantic-vs-acoustic clash, delivering high intelligibility and fidelity together at $12.5\ \mathrm{Hz}$.
 
 </details>
 
@@ -976,7 +1037,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \mathrm{Hz}, V = 8{,}192$), S3Tokenizer ($25\ \mathrm{Hz}, V = 3^8$), FocalCodec ($12.5\ \mathrm{Hz}, V = 2^{13}$), and TaDiCodec ($6.25\ \mathrm{Hz}, V = 2^{14}$).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Convert vocab sizes to bits first: $2048 \to 11$, $8192 \to 13$, $16384 \to 14$, and $3^8 = 6561 \to 8\log_2 3 \approx 12.6797$.
 2. **Common pitfall**: Audio bitrates always use decimal $1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$, never binary $1{,}024$!
@@ -984,11 +1045,16 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Mimi tiers & Qwen3-TTS-12Hz**: Mimi 6/8/16-cb equal **`0.825`, `1.10`, and `2.20 kbps`**; Qwen3-TTS-12Hz matches at **`2.20 kbps`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Ultra-low single streams**: Single-Codec **`304.6875 bps`**; S3Tokenizer **`316.9925 bps`**; FocalCodec **`162.5 bps`**; TaDiCodec **`87.5 bps`**.
-- **Physical takeaway**: Always lock active codebook depth and bitrate before comparing codecs—never compare 6-cb Mimi (`0.83 kbps`) against a `2.20 kbps` model.
 
 </details>
 
@@ -999,7 +1065,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 **Problem** (hand math + check): (1) Using Eq. (3-25), find single-frame physical buffering floors ($\mathrm{ms}$) for $50$, $25$, $12.5$, $6.25$, and $5\ \mathrm{Hz}$. (2) Merge identical adjacent runs (max span $4$) in the $20$-frame sequence `[0,0,0,0, 1, 2,2,2, 3, 4,4,4,4, 5,5, 0,0,0, 6, 7]` to find $\rho_{\mathrm{VFR}}$ (Eq. 3-3-26). (3) Merge pair `(1, 2)` in the $14$-token stream `[1,2,3, 1,2,3, 4, 1,2,3, 5, 1,2,3]` to find $\rho_{\mathrm{BPE}}$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Single-frame buffering floor is simply the frame period $1000 / f_r\ \mathrm{ms}$.
 2. In part (2), group identical contiguous digits into 9 runs: `0×4, 1, 2×3, 3, 4×4, 5×2, 0×3, 6, 7`.
@@ -1007,11 +1073,16 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Latency floors**: **`20.0`, `40.0`, `80.0`, `160.0`, and `200.0 ms`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2)–(3) Compression ratios**: VFR merges to $9$ units ($\rho_{\mathrm{VFR}} = 20 / 9 \approx \mathbf{2.2222\times}$); BPE merges four `(1, 2)` pairs down to $10$ tokens ($\rho_{\mathrm{BPE}} = 14 / 10 = \mathbf{1.4\times}$).
-- **Physical takeaway**: $5\text{–}6.25\ \mathrm{Hz}$ and VFR/BPE slash offline long-context compute, yet buffering floors and span jitter limit sub-$200\ \mathrm{ms}$ live dialogue.
 
 </details>
 
@@ -1022,7 +1093,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 **Problem** (hand math + zero-GPU check): (1) For $N_{\mathrm{in}} = 8$ and stride $S = 2$, use Eq. (3-27) to compute interior overlap multiplicity for $K = 5$ vs. $K = 4$. (2) On a $9$-point uniform grid over $[-2, 2]$, verify BigVGAN's Snake activation ($\alpha = 2.0$, Eq. 3-3-28) value at $0$ and strict monotonicity.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Sketch intervals of width $K$ starting at $0, 2, 4, \dots$ and tally coverage per sample to see why $K \bmod S = 0$ flattens overlap.
 2. Differentiate via double-angle identity $\sin(2\alpha x) = 2\sin(\alpha x)\cos(\alpha x)$ to confirm $1 + \sin(2\alpha x) \ge 0$.
@@ -1030,11 +1101,16 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Checkerboard aliasing**: $K = 5, S = 2$ oscillates over **`[2.0, 3.0]`**, injecting periodic buzz; divisible $K = 4, S = 2$ stays flat at **`[2.0, 2.0]`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Snake activation**: $f_2(0) = \mathbf{0.0}$, derivative $1 + \sin(4x) \ge 0$ everywhere, and all grid differences are strictly positive.
-- **Physical takeaway**: Vocoders enforce $K \bmod S = 0$ to avoid structural checkerboard hiss and use monotonic periodic activations to extrapolate harmonics cleanly.
 
 </details>
 
@@ -1045,7 +1121,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 **Problem** (hand math + zero-GPU check): Pass a $T = 40$, 3-channel stream through two strictly causal convolutions: Layer 1 $(K_1 = 3, d_1 = 1)$ and Layer 2 $(K_2 = 3, d_2 = 2)$. Using Eq. (3-30), compute ring-buffer lengths $C_l = (K_l - 1)d_l$ and max error between offline causal execution and uneven streaming chunks `[1, 3, 5, 7, 11, 13]`. Also find Eq. (3-29)'s iSTFT tail for $N_{\mathrm{fft}} = 1{,}024, H = 256$.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Dilation $d_l$ expands effective kernel span to $(K_l - 1)d_l + 1$, so cache length multiplies by $d_l$.
 2. Streaming iSTFT advances by $H$ samples per frame, leaving $N_{\mathrm{fft}} - H$ tail samples to overlap into subsequent frames.
@@ -1053,11 +1129,16 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Ring caches and parity**: Cache lengths are **`2`** and **`4`** frames; uneven chunk streaming matches offline causal output to **$4.44 \times 10^{-16}$** (machine zero).
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Streaming iSTFT tail**: $L_{\mathrm{tail}} = 1{,}024 - 256 = \mathbf{768}$ samples ($48\ \mathrm{ms}$ at 16 kHz).
-- **Physical takeaway**: Sample-exact parity across arbitrary uneven chunks is a mandatory unit test before deploying any streaming causal vocoder.
 
 </details>
 
@@ -1068,7 +1149,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 **Problem** (zero-GPU code experiment): Synthesize $4$ chunks of a $16\ \mathrm{kHz}$, $240\ \mathrm{Hz}$ sine wave (amplitude $0.7$, hop $640$ samples $= 40\ \mathrm{ms}$) with $0.75\ \mathrm{rad}$ phase shifts on odd chunks. Apply $128$-sample ($8\ \mathrm{ms}$) complementary half-Hann OLA (Eq. 3-3-31), verifying unity-sum error, hard-cut vs. OLA max seam first-difference, and suppression factor.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Check $w_{\mathrm{out}}[n] = 1 - w_{\mathrm{in}}[n]$ pointwise, then run `chapter03_experiments` to compare peak seam jumps.
 2. Remember the cost trade-off: larger overlap ratio $\rho$ smooths seams further while adding $\rho / (1 - \rho)$ redundant compute.
@@ -1076,11 +1157,16 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Unity sum**: $\max|w_{\mathrm{out}} + w_{\mathrm{in}} - 1| = \mathbf{0.0}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Click suppression**: Hard-cut max seam jump **`0.3435`** drops to **`0.0677`** with $8\ \mathrm{ms}$ complementary Hann OLA—a **`5.08×`** reduction.
-- **Physical takeaway**: Non-causal chunked vocoders require complementary OLA crossfading to absorb phase discontinuities without periodic pops.
 
 </details>
 
@@ -1095,7 +1181,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen2.5-Omni sliding-window DiT ($50\ \mathrm{Hz}$ mel frames, $B_{\mathrm{blk}}=24, B_{\mathrm{la}}=24, L_{\mathrm{compute}}\approx 80\ \mathrm{ms}$).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Convert rates to frame periods first: $12.5\ \mathrm{Hz} \to 80\ \mathrm{ms}$, $25\ \mathrm{Hz} \to 40\ \mathrm{ms}$, $50\ \mathrm{Hz} \to 20\ \mathrm{ms}$.
 2. **Common pitfall**: Qwen2.5-Omni's DiT is clocked by internal $50\ \mathrm{Hz}$ mel frames ($48 \times 20 + 80 \approx 1040\ \mathrm{ms}$); `repeats=2` already expands each $25\ \mathrm{Hz}$ Talker token into two frames, so there is no second $25\ \mathrm{Hz}$ clock.
@@ -1103,11 +1189,16 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **(1) Upsampling product**: Code2Wav $480 \times 4 = \mathbf{1{,}920}$ and Mimi $2\times 8\times 6\times 5\times 4 = \mathbf{1{,}920}$; both yield $12.5 \times 1{,}920 = 24\ \mathrm{kHz}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **(2) Latency ledger**: Code2Wav (0.6B measured) **`97.0 ms`** (LM TTFP `93.0 ms` + decode `4.0 ms`; `101.0 ms` for 1.7B); Mimi+Moshi algorithmic **`160.0 ms`**; CosyVoice 2 algorithmic **`160.0 ms`**; Qwen2.5-Omni sliding DiT (50 Hz mel frames, including 80 ms ODE) **`1,040.0 ms`**.
-- **Physical takeaway**: Replacing block-windowed diffusion with single-step causal convolutions cuts streaming onset latency by over an order of magnitude.
 
 </details>
 
@@ -1118,7 +1209,7 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 **Problem** (zero-GPU code experiment): In an $8$-dim latent space, fit $16$ codes on speech concentrated in low-frequency dims $0\text{–}3$ ($\sigma = 1.2$; dims $4\text{–}7$ at $0.1$). Evaluate SNR on in-domain speech vs. OOD music/sibilants (dims $4\text{–}7$ at $\sigma = 1.5$, dims $0\text{–}3$ at $0.8$) and compute $\Delta\mathrm{SNR}_{\mathrm{OOD}}$ via Eq. (3-33).
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. All 16 centroids pack into the low-frequency subspace (dims $0\text{–}3$), leaving coordinates $4\text{–}7$ near zero.
 2. When OOD samples excite dims $4\text{–}7$, almost all upper-subspace energy turns straight into quantization error, collapsing SNR.
@@ -1126,11 +1217,16 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **In-domain vs. OOD SNR**: In-domain speech scores **`3.411 dB`**, while high-frequency OOD audio plunges to **`0.372 dB`**.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **OOD drop**: $\Delta\mathrm{SNR}_{\mathrm{OOD}} = 3.411 - 0.372 = \mathbf{3.04\ \mathrm{dB}}$.
-- **Physical takeaway**: Clean-speech UTMOS scores conceal metallic collapse on singing, piano, and strong sibilants unless OOD probes are audited explicitly.
 
 </details>
 
@@ -1141,7 +1237,7 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 **Problem** (zero-GPU capstone regression; run `chapter03_experiments`): Chain five chapter subsystems and verify all five health gates: (1) Mimi-style Split-RVQ MSE on $64 \times 8$ orthogonal latents; (2) active codes of $6$-dim FSQ $[4]^6$ ($V = 4{,}096$) across $64$ frames; (3) $2$-layer causal Conv1D ring-buffer max error across uneven chunks; (4) complementary Hann OLA vs. hard-cut boundary click ratio; (5) $12.5\ \mathrm{Hz}$ causal Code2Wav first-packet latency.
 
 <details>
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. This capstone unifies all five production gates: decoupled quantization, collapse-free utilization, bit-exact causal streaming, click-free seams, and sub-$100\ \mathrm{ms}$ onset.
 2. Note that click ratio here is "peak seam diff / interior median diff" (`7.281 → 1.469`), distinct from `E03-15`'s raw diff (`0.3435 → 0.0677`).
@@ -1149,11 +1245,16 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 </details>
 
 <details>
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<summary>🔑 Key Step</summary>
 
 - **Quantization health**: Split-RVQ MSE **`0.196548`**; $6$-dim FSQ naturally activates **`63`** unique codes across $64$ frames with zero collapse.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Streaming & latency closure**: Ring-buffer max error **$4.44 \times 10^{-16}$**; complementary Hann OLA cuts click ratio from **`7.281`** down to **`1.469`**; causal Code2Wav locks onset at **`97.0 ms`**.
-- **Physical takeaway**: An audio codec and vocoder is production-ready for real-time omni LLMs only when all five quantization and streaming gates pass together.
 
 </details>
 
@@ -1164,7 +1265,7 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 **Problem** (zero-GPU hand calculation & coding lab): Over $40$ frames, synthesize Chao `55` (Tone 1, $+7.0\ \mathrm{st}$), `35` (Tone 2), `214` (Tone 3), and `51` (Tone 4) pitch contours via Eq. (3-22) for male ($f_{\mathrm{ref}} = 130\ \mathrm{Hz}$) and female ($f_{\mathrm{ref}} = 230\ \mathrm{Hz}$) baselines. Report the orthogonal polynomial moments $(c_0, c_1, c_2)$, absolute Tone 1 frequencies in Hz, and maximum cross-speaker semitone transposition error.
 
 <details>
-<summary>💡 Intuition & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. Invert Eq. (3-22) as $f_0 = f_{\mathrm{ref}}\cdot 2^{p_{\mathrm{st}}/12}$ at $+7.0\ \mathrm{st}$ for both speaker baselines.
 2. **Pitfall**: The $\sim 150\ \mathrm{Hz}$ register shift between male and female speakers is purely multiplicative ($230/130$) and cancels identically under $\log_2(f_0/f_{\mathrm{ref}})$.
@@ -1172,9 +1273,15 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 </details>
 
 <details>
-<summary>✅ Reference Answer & Physical Takeaway</summary>
+<summary>🔑 Key Step</summary>
 
 - **Orthogonal signatures**: Tone 1 mean $c_0 = \mathbf{+7.0000\ \mathrm{st}}$; Tone 2 slope $c_1 = \mathbf{+5.5953\ \mathrm{st}}$; Tone 3 dipping curvature $c_2 = \mathbf{+16.0000\ \mathrm{st}}$; Tone 4 falling slope $c_1 = \mathbf{-10.0132\ \mathrm{st}}$.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Register invariance**: Male Tone 1 sits at **$194.78\ \mathrm{Hz}$** vs. female **$344.61\ \mathrm{Hz}$**, yet re-projecting to relative semitones gives max discrepancy **`3.55 × 10⁻¹⁵ st`** (machine epsilon).
 
 </details>
@@ -1186,7 +1293,7 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 **Problem** (zero-GPU coding lab): Across $120$ Mandarin four-tone trajectories ($30$ per tone) mixed with strong formant timbre distractors, evaluate Eqs. (3-23)–(3-24) across (1) 4-cluster semantic K-means ($w_{f_0} = 0.05$), (2) `ToneUnit` $5 \times 5 \times 5$ bounded FSQ, and (3) a 16-entry residual pitch VQ stage. Compare $f_0$ RMSE (in semitones and cents) and four-tone classification accuracy.
 
 <details>
-<summary>💡 Intuition & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 
 1. In Eq. (3-23), $w_{f_0}^2 = 0.0025$ shrinks pitch distance below $0.04\%$ of segmental variance, letting speaker formants monopolize all centroids.
 2. Remember $1\ \mathrm{st} = 100\text{¢}$ when matching Figure 80(b)'s right-hand axis.
@@ -1194,9 +1301,15 @@ CosyVoice 2 ($25\ \mathrm{Hz}, B_{\mathrm{blk}}=1, B_{\mathrm{la}}=3$), and Qwen
 </details>
 
 <details>
-<summary>✅ Reference Answer & Physical Takeaway</summary>
+<summary>🔑 Key Step</summary>
 
 - **Single-stream semantic collapse**: retains only **`2.40%`** of $f_0$ variance with **`3.5378 st` (`353.8¢`)** RMSE and chance-level **`23.33%`** accuracy.
+
+</details>
+
+<details>
+<summary>✅ Final Answer</summary>
+
 - **Tone-preserving recovery**: `ToneUnit` $5\times 5\times 5$ FSQ cuts RMSE to **`1.4773 st` (`147.7¢`)** at **`100.0%`** accuracy, while 16-entry residual pitch VQ reaches **`0.4768 st` (`47.7¢`)** ($>7.4\times$ error reduction), confirming tonal speech products must avoid tone-unsupervised ultra-low-bitrate single-codebook tokenizers.
 
 </details>

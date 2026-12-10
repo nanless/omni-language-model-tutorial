@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8264cfbad3b5">
+<meta name="tutorial-source-digest" content="ad1ec7d2a446">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -453,6 +453,7 @@ window.MathJax = {
 <div class="nav-part">Part V · Appendix Toolbox</div><ul class="nav-list">
 <li><a href="20_appendix-symbols-math.html" class="active">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a>
 <ul class="toc-sub">
+<li><a href="#h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</a></li>
 <li><a href="#sec-20-1">20.1 Authoritative Global Notation Standard (N1–N9) and Conflict Disambiguation</a></li>
 <li><a href="#sec-20-1-1">20.1.1 Nine Global Notation Disambiguation Rules (N1–N9)</a></li>
 <li><a href="#sec-20-1-2">20.1.2 Cross-Disciplinary High-Collision Symbol Reference Table</a></li>
@@ -460,7 +461,7 @@ window.MathJax = {
 <li><a href="#sec-20-2">20.2 Cross-Repository Tensor Axis Order and Implementation Convention Bridge (N9)</a></li>
 <li><a href="#sec-20-2-1">20.2.1 Tensor Axis Order Across Major Audio and Omni Open-Source Frameworks</a></li>
 <li><a href="#sec-20-2-2">20.2.2 Exact Mathematical Conversion Formulas Across Repositories</a></li>
-<li><a href="#sec-20-3">20.3 Core Technical Glossary (Covering Documents 0–21)</a></li>
+<li><a href="#sec-20-3">20.3 Core Technical Glossary &amp; docs/glossary.md Master Index (Covering Documents 0–22)</a></li>
 <li><a href="#sec-20-4">20.4 Four Core Formula Quick-Reference Cards</a></li>
 <li><a href="#sec-20-4-1">20.4.1 Card 1: Signal Front-End, STFT, Mel Spectrogram, and Convolutional Receptive Field</a></li>
 <li><a href="#sec-20-4-2">20.4.2 Card 2: Neural Codecs, Multi-Stream Autoregression, GQA, and 3D TMRoPE</a></li>
@@ -516,12 +517,49 @@ window.MathJax = {
 <blockquote>
 <p><strong>Zero-GPU Verification Entry &amp; Usage Guide</strong>: All 15 numerical and engineering-convention traps in this appendix are deterministically implemented by the pure-NumPy kernel <a href="../codes/chapters/appendix_a/core/numerical_traps.py"><code>numerical_traps.py</code></a> and verified under 40 ms by the standalone check script <a href="../codes/chapters/appendix_a/verify_appendix_a.py"><code>verify_appendix_a.py</code></a>. Before integrating a new codec, porting a flow-matching inference loop, or comparing external benchmarks, consult §20.2 and §20.5 to verify axis orders, flow-time directions, and normalization rules.</p>
 </blockquote>
+<h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
+<thead>
+<tr>
+<th scope="col">Chapter Highlight</th>
+<th scope="col">Equations</th>
+<th scope="col">Figures</th>
+<th scope="col">Experiments / Exercises</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nine Conflict-Free Notation Laws (<code>N1</code>–<code>N9</code>) &amp; Symbol Ledger (<a href="#sec-20-1">§20.1</a>)</td>
+<td>— (Global symbol ledger)</td>
+<td>—</td>
+<td><a href="#e20-01"><code>E20-01</code></a>–<a href="#e20-03"><code>E20-03</code></a></td>
+</tr>
+<tr>
+<td>Cross-Repo Tensor Axis Order, Flow Direction &amp; FOA Bridge (<a href="#sec-20-2">§20.2</a>)</td>
+<td><a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>–<a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a></td>
+<td><a class="fig-ref" href="#fig-140">Fig. 140</a></td>
+<td><a href="#e20-04"><code>E20-04</code></a>–<a href="#e20-10"><code>E20-10</code></a></td>
+</tr>
+<tr>
+<td>Core Glossary &amp; 151-Term <code>docs/glossary.md</code> Master Index (<a href="#sec-20-3">§20.3</a>)</td>
+<td>—</td>
+<td>—</td>
+<td><code>docs/glossary.md</code></td>
+</tr>
+<tr>
+<td>Four Formula Cheat Cards &amp; 15 Numerical Trap Verifiers (<a href="#sec-20-4">§20.4–§20.5</a>)</td>
+<td><a class="eq-ref" href="#eq-20-7">Eq. (20-7)</a>–<a class="eq-ref" href="#eq-20-18">Eq. (20-18)</a></td>
+<td><a class="fig-ref" href="#fig-83">Fig. 83</a></td>
+<td><a href="#e20-11"><code>E20-11</code></a>–<a href="#e20-15"><code>E20-15</code></a></td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="sec-20-1">20.1 Authoritative Global Notation Standard (N1–N9) and Conflict Disambiguation</h2>
 <p>This section collects the unified notation conventions obeyed across every chapter of the book. Whenever a symbol is shared across chapters, the definition below is authoritative. If an individual subsection temporarily adopts notation from a foundational paper, it provides an explicit mapping back to this table upon first appearance.</p>
 <h3 id="sec-20-1-1">20.1.1 Nine Global Notation Disambiguation Rules (N1–N9)</h3>
 <p>To eliminate cross-disciplinary symbol collisions at the root, this monograph enforces nine global naming rules (<code>N1</code>–<code>N9</code>). Rules <code>N1</code>–<code>N8</code> govern mathematical typesetting and physical dimensions in prose and equations, while Rule <code>N9</code> bridges equation subscript orders to the actual in-memory tensor layouts of upstream open-source repositories.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Rule ID / Domain Scope)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Rule ID / Domain Scope)"><table>
 <thead>
 <tr>
 <th scope="col">Rule ID</th>
@@ -589,7 +627,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-20-1-2">20.1.2 Cross-Disciplinary High-Collision Symbol Reference Table</h3>
 <p>The table below catalogs the 16 Latin and Greek symbol families that collide most frequently across speech, audio, and machine learning papers. Keep this lookup table handy when translating equations from external publications or auditing third-party code.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Colliding Symbol / Conflicting Meanings in Literature)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Colliding Symbol / Conflicting Meanings in Literature)"><table>
 <thead>
 <tr>
 <th scope="col">Colliding Symbol</th>
@@ -700,7 +738,7 @@ window.MathJax = {
 <h3 id="sec-20-1-3">20.1.3 Six-Domain Stratified Symbol Reference Handbook</h3>
 <p>To make chapter-by-chapter lookup effortless, the core notation of the book is organized below into six compact domain tables listing exact symbols, mathematical definitions, typical units with real-world anchors, and home chapters.</p>
 <h4 id="sec-1">1. Signal Front-End, Time–Frequency Transforms &amp; SSL Representations (Chapters 0–2)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -761,7 +799,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-2">2. Neural Audio Codecs, Quantization &amp; Vocoders (Chapter 3)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -816,7 +854,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-3">3. Omni Backbones, Attention, Positional Embeddings &amp; Speech Alignment (Chapters 4–6)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -883,7 +921,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-4">4. Flow Matching, Contrastive Learning &amp; Discrete Diffusion (Chapters 6, 7, 8, 15)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -938,7 +976,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-5">5. Full-Duplex Dialogue, Voice Agent Systems &amp; Streaming Serving (Chapters 9, 10, 12)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -999,7 +1037,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h4 id="sec-6">6. Data Engineering, RL Alignment, Evaluation, Spatial Acoustics &amp; Frontier Topics (Chapters 10a, 11, 13, 14, 16–18)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Meaning &amp; Mathematical Definition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
 <th scope="col">Symbol</th>
@@ -1103,7 +1141,7 @@ window.MathJax = {
 </table></div>
 <h4 id="h4-quick-a-z-greek-symbol-reverse-looku">Quick A–Z &amp; Greek Symbol Reverse-Lookup Index</h4>
 <p>When you encounter an unfamiliar symbol in any chapter, jump directly to its table (<code>T1</code>–<code>T6</code>) or the collision table (<code>§20.1.2</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Letter / Greek Band / High-Frequency Symbol Lookup (→ Table))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Letter / Greek Band / High-Frequency Symbol Lookup (→ Table))"><table>
 <thead>
 <tr>
 <th scope="col">Letter / Greek Band</th>
@@ -1153,7 +1191,7 @@ window.MathJax = {
 <li><strong>Wire the bottom global guard bar into CI</strong>: Enforcing <code>assert F = N_fft/2 + 1</code>, passing <code>cu_seqlens</code> for varlen packing, and running <code>T = Q</code> boundary unit tests blocks all four silent corruption classes before launch.</li>
 </ol>
 <h3 id="sec-20-2-1">20.2.1 Tensor Axis Order Across Major Audio and Omni Open-Source Frameworks</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Mathematical Object &amp; Symbol / Book Pure-NumPy Layout)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Mathematical Object &amp; Symbol / Book Pure-NumPy Layout)"><table>
 <thead>
 <tr>
 <th scope="col">Mathematical Object &amp; Symbol</th>
@@ -1264,10 +1302,67 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </ol>
 <p id="eq-20-6" class="equation-anchor">$$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576, \qquad \frac{1\ \mathrm{GiB}}{1\ \mathrm{GB}} = \frac{2^{30}}{10^9} \approx 1.073742, \qquad \frac{1\ \mathrm{KiB/s}}{1\ \mathrm{kbps}} = \frac{8 \times 1024}{1000} = 8.192 \tag{20-6}$$</p>
 <hr />
-<h2 id="sec-20-3">20.3 Core Technical Glossary (Covering Documents 0–21)</h2>
-<p>This glossary compiles 105 canonical technical terms spanning the entire monograph, organized into six thematic groups. Each entry pairs the standard English term with a plain-language beginner definition and concrete engineering intuition, its common abbreviation, and its home chapter.</p>
+<h2 id="sec-20-3">20.3 Core Technical Glossary &amp; <code>docs/glossary.md</code> Master Index (Covering Documents 0–22)</h2>
+<p>This section pairs plain-language engineering intuition cards with a direct thematic index into the standalone <strong>151-term</strong> bilingual reference glossary <a href="../docs/glossary.md"><code>docs/glossary.md</code></a>.</p>
+<blockquote>
+<p><strong>Master Bilingual Glossary Index (<a href="../docs/glossary.md"><code>docs/glossary.md</code></a>, 151 Terms + A–Z Acronym Lookup)</strong>: Alongside the intuition cards below, the complete <strong>151-entry</strong> bilingual glossary (canonical Chinese/English terms, one-sentence definitions, first-appearance chapters, and <a href="../docs/glossary.md#az-index">A–Z acronym index</a>) lives in <a href="../docs/glossary.md"><code>docs/glossary.md</code></a>:</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Entry Span / Glossary Section Link)"><table>
+<thead>
+<tr>
+<th scope="col">Entry Span</th>
+<th scope="col">Glossary Section Link</th>
+<th scope="col">Chapter Coverage</th>
+<th scope="col" style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../docs/glossary.md#group-1"><code>#001–#030</code></a></td>
+<td><strong>Signal Processing, Math Foundations &amp; Acoustic Front-Ends</strong></td>
+<td><code>Ch 0–2</code></td>
+<td style="text-align: right;"><code>30</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-2"><code>#031–#047</code></a></td>
+<td><strong>Neural Audio Codecs, Discrete Quantizers &amp; Streaming Vocoders</strong></td>
+<td><code>Ch 3</code></td>
+<td style="text-align: right;"><code>17</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-3"><code>#048–#078</code></a></td>
+<td><strong>Multi-Stream Omni Backbones, ASR, TTS &amp; Audio-Visual Generation</strong></td>
+<td><code>Ch 4–8</code></td>
+<td style="text-align: right;"><code>31</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-4"><code>#079–#092</code></a></td>
+<td><strong>Data Engineering, Multimodal Pretraining, SFT &amp; Audio RL</strong></td>
+<td><code>Ch 9–10</code></td>
+<td style="text-align: right;"><code>14</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-5"><code>#093–#109</code></a></td>
+<td><strong>Full-Duplex Spoken Dialogue &amp; Voice Agent Engineering</strong></td>
+<td><code>Ch 11–12</code></td>
+<td style="text-align: right;"><code>17</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-6"><code>#110–#124</code></a></td>
+<td><strong>Streaming Serving, Heterogeneous Edge Quantization &amp; Evaluation</strong></td>
+<td><code>Ch 13–14</code></td>
+<td style="text-align: right;"><code>15</code></td>
+</tr>
+<tr>
+<td><a href="../docs/glossary.md#group-7"><code>#125–#151</code></a></td>
+<td><strong>Spatial Audio, Diffusion LM, Safety, Embodied Avatars, Clinical/Scientific Acoustics &amp; Proofs</strong></td>
+<td><code>Ch 15–22</code></td>
+<td style="text-align: right;"><code>27</code></td>
+</tr>
+</tbody>
+</table></div>
 <h4 id="h4-group-1-signal-processing-acoustic-f">Group 1: Signal Processing, Acoustic Front-Ends &amp; Self-Supervised Representations (Chapters 0–2)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -1364,7 +1459,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </tbody>
 </table></div>
 <h4 id="h4-group-2-neural-audio-codecs-discrete">Group 2: Neural Audio Codecs, Discrete Tokenizers &amp; Vocoders (Chapter 3)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -1455,7 +1550,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </tbody>
 </table></div>
 <h4 id="h4-group-3-omni-backbones-asr-tts-audio">Group 3: Omni Backbones, ASR, TTS, Audio Understanding &amp; AV Generation (Chapters 4–8)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -1617,8 +1712,8 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </tr>
 </tbody>
 </table></div>
-<h4 id="h4-group-4-full-duplex-dialogue-voice-a">Group 4: Full-Duplex Dialogue, Voice Agents &amp; Production Engineering (Chapters 9–10)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<h4 id="h4-group-4-full-duplex-dialogue-voice-a">Group 4: Full-Duplex Dialogue, Voice Agents &amp; Production Engineering (Chapters 11–12)</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -1732,8 +1827,8 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </tr>
 </tbody>
 </table></div>
-<h4 id="h4-group-5-data-engineering-pre-trainin">Group 5: Data Engineering, Pre-Training, Audio RL, Streaming Serving, Quantization &amp; Evaluation (Chapters 10a, 11–13)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<h4 id="h4-group-5-data-engineering-pre-trainin">Group 5: Data Engineering, Pre-Training, Audio RL, Streaming Serving, Quantization &amp; Evaluation (Chapters 9–10, 13–14)</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -1865,8 +1960,8 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 </tr>
 </tbody>
 </table></div>
-<h4 id="h4-group-6-spatial-acoustics-continuous">Group 6: Spatial Acoustics, Continuous/Diffusion LMs, Safety &amp; Frontier Domains (Chapters 14–18)</h4>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
+<h4 id="h4-group-6-spatial-acoustics-continuous">Group 6: Spatial Acoustics, Continuous/Diffusion LMs, Safety &amp; Frontier Domains (Chapters 15–19)</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Canonical English Term / Plain-Language Definition &amp; Engineering Intuition)"><table>
 <thead>
 <tr>
 <th scope="col">Canonical English Term</th>
@@ -2029,7 +2124,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 \mathcal{L}_{\mathrm{CFM}}(\theta) &= \mathbb{E}_{\tau,\mathbf{x}_0,\mathbf{x}_1}\!\left[\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau,\mathbf{c}) - (\mathbf{x}_1 - \mathbf{x}_0)\big\|_2^2\right], \\
 \tilde{\mathbf{v}} &= \mathbf{v}(\varnothing,\varnothing) + w_1\bigl(\mathbf{v}(\mathbf{c}_1,\varnothing) - \mathbf{v}(\varnothing,\varnothing)\bigr) + w_2\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2) - \mathbf{v}(\mathbf{c}_1,\varnothing)\bigr).
 \end{aligned} \tag{20-14}$$</p>
-<p><strong>Absorbing-mask discrete diffusion (MDLM) ELBO (Rule <code>N2</code> reverse-time conversion)</strong>: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. <code>(21-20)</code> use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward <code>[M]</code>. <strong>Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM</strong>; the continuous-time variational bound is:</p>
+<p><strong>Absorbing-mask discrete diffusion (MDLM) ELBO (Rule <code>N2</code> reverse-time conversion)</strong>: Reversing OT-CFM's axis, Chapter 16 §16.3 and Appendix C Eq. <code>(22-20)</code> use forward masking time $\tau_{\mathrm{mask}} = 1 - \tau \in [0, 1]$ transporting clean discrete tokens $\mathbf{x}_0$ toward <code>[M]</code>. <strong>Note: Chapter 16 and Appendix C §22.2 still write $\tau$ ($0$ clean $\to 1$ fully masked), opposite to OT-CFM</strong>; the continuous-time variational bound is:</p>
 <p>$$-\ln p_\theta(\mathbf{x}_0) \le \int_0^1 \frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i:\, x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}} -\ln p_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right]\mathrm{d}\tau_{\mathrm{mask}}.$$</p>
 <ol start="3">
 <li><strong>Core objectives for DPO, GRPO, GSPO, and DiffRO</strong> (full proofs in Appendix C §22.1):</li>
@@ -2076,7 +2171,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <li><strong>Zoom into the top-left inset bar chart inside Panel <code>(b)</code> (<code>E20-04 Even-L FSQ Dead</code>)</strong>: Skipping pre-shift in even-level FSQ drops only $1/4$ of levels in <code>1D</code>, yet dead-code rates compound as $1 - (3/4)^D$ from <code>1D</code> to <code>6D</code>, reaching the red-highlighted <strong><code>68.4%</code></strong> already at <code>4D</code>.</li>
 </ol>
 <p>Because Appendix A is an <strong>on-demand reference manual</strong>, these 15 convention-audit cards (retaining stable anchors <code>E20-01</code>–<code>E20-15</code> with collapsible hints and answers) are indexed for <strong>targeted lookup</strong> when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> to verify all 15 cards in one pass:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Tier / Exercise IDs)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -2112,15 +2207,18 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <h4 id="e20-01-heading">E20-01: <code>[T1 Warmup]</code> Half-Precision Softmax Exponential Overflow and Log-Sum-Exp Stabilization</h4>
 <p><strong>Problem</strong>: Take baseline logits $\mathbf{z} = [2.0, 1.0, 0.0]^\top$, shifted during mixed-precision residual accumulation to $\mathbf{z} + 100$ (<code>float16</code>) and $\mathbf{z} + 1000$ (<code>float64</code>). Given that the largest finite <code>float16</code> value is $65{,}504$, find the <code>float16</code> exponential overflow threshold, explain why naive $\exp(z_i)/\sum_j \exp(z_j)$ fails on both shifted inputs, and compute the max-shifted stabilized probabilities and errors.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: The <code>float16</code> exponential ceiling is simply $\ln 65504$; Softmax is strictly shift-invariant, so $\exp(z_i - m)/\sum_j \exp(z_j - m)$ matches the original expression identically.</li>
 <li><strong>Common Pitfall</strong>: Assuming switching to <code>bfloat16</code> eliminates the need for max subtraction—even though <code>bfloat16</code> shares <code>float32</code>'s exponent range, unshifted exponentiation still suffers severe underflow or precision collapse on large logits.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>The safe exponential ceiling in <code>float16</code> is only $\ln 65504 \approx 11.0899$ (and $\approx 709.78$ in <code>float64</code>). Consequently, naive exponentiation overflows to $+\infty$ on both $\mathbf{z} + 100$ (<code>float16</code>) and $\mathbf{z} + 1000$ (<code>float64</code>), producing <code>inf / inf = NaN</code> in both precisions.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>Subtracting $m = \max_j z_j$ before exponentiation and accumulating in <code>float32/float64</code> exploits Softmax shift invariance:</p>
 <p>$$
 \mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{[e^0, e^{-1}, e^{-2}]_i}{1 + e^{-1} + e^{-2}} \approx [0.665241,\; 0.244728,\; 0.090031].
@@ -2137,16 +2235,16 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 <h4 id="e20-02-heading">E20-02: <code>[T3 Lab]</code> Log-Mel Silence Underflow, Dynamic-Range Distortion, and Gradient Explosion</h4>
 <p><strong>Problem</strong>: Consider a Mel frame energy sequence $\mathbf{E} = [1.0, 0.25, 10^{-4}, 0.0]$ whose last frame is exact digital silence. Compare three front ends: (a) bare $\ln E$; (b) additive $\ln(E + 10^{-12})$; and (c) floor clamping $\ln\max(E, 10^{-5})$. Evaluate silence values, dynamic range, derivative at $E = 0$, and the resulting $L_2$ CMVN shift across the three active speech frames.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Evaluate $\frac{\mathrm{d}}{\mathrm{d}E}\ln(E + \varepsilon) = \frac{1}{E + \varepsilon}$ at $E = 0$, and compare it with the zero derivative of piecewise $\ln\max(E, 10^{-5})$ inside the clamped silence zone $E \lt  10^{-5}$.</li>
 <li><strong>Common Pitfall</strong>: Thinking a smaller additive $\varepsilon$ (like $10^{-12}$) is more accurate—smaller $\varepsilon$ drives silence deeper negative, skewing utterance CMVN stats harder while blowing backprop gradients up to $1/\varepsilon$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Bare $\ln 0$ immediately emits $-\infty$ and corrupts downstream tensors. Comparing the two finite guards reveals a sharp numerical gap:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Stabilization Guard / Silence Floor Value)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Stabilization Guard / Silence Floor Value)"><table>
 <thead>
 <tr>
 <th scope="col">Stabilization Guard</th>
@@ -2173,6 +2271,9 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>The extreme $-27.6310\ \mathrm{nats}$ outlier pulls per-utterance CMVN statistics so hard that active speech frames shift by $0.825242$ in $L_2$ norm. Acoustic front ends should enforce explicit energy floor clamping (such as $10^{-5}$) to bound feature scale and silence gradients cleanly.</p>
 <pre><code class="language-python"># ❌ Bug: log(0) emits -inf; +1e-12 explodes silence gradient to 1e12 and skews CMVN
 log_bad = np.log(mel_energy + 1e-12)
@@ -2184,37 +2285,44 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 <h4 id="e20-03-heading">E20-03: <code>[T3 Lab]</code> HTK vs. Slaney Mel-Filterbank Mismatch Across Pretrained Encoders</h4>
 <p><strong>Problem</strong>: At $f_s = 16\ \mathrm{kHz}$, $N_{\mathrm{fft}} = 512$, and $B_{\mathrm{mel}} = 80$, compute HTK and Slaney (Whisper default, with area normalization $2 / (f_r - f_l)$) Log-Mel spectra on one voiced frame ($f_0 = 140\ \mathrm{Hz}$) containing three formants at $700$, $1{,}200$, and $2{,}500\ \mathrm{Hz}$. Report bin 10's center-frequency shift, peak center difference and bin index, $F_1$ peak bin shift, and Log-Mel MAE.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
-<li><strong>Key Hook</strong>: Under Eq. <code>(19-1)</code>, HTK compresses logarithmically across the full band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$ and adds triangular area normalization—shifting both bin centers and overall amplitude baseline.</li>
+<li><strong>Key Hook</strong>: Under <a class="eq-ref" href="#eq-20-1">Eq. (20-1)</a>, HTK compresses logarithmically across the full band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$ and adds triangular area normalization—shifting both bin centers and overall amplitude baseline.</li>
 <li><strong>Common Pitfall</strong>: Checking only <code>n_mels = 80</code> and <code>n_fft = 512</code> while overlooking <code>htk=False</code> and <code>norm="slaney"</code> defaults between feature libraries.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>HTK follows $2595\log_{10}(1 + f / 700)$ across the entire band, whereas Slaney spaces bins linearly below $1\ \mathrm{kHz}$, logarithmically above $1\ \mathrm{kHz}$, and scales triangles by inverse bandwidth. Evaluating both on the identical voiced frame yields:</p>
 <ul>
 <li><strong>Center-frequency shift</strong>: Bin 10 jumps from $285.65\ \mathrm{Hz}$ (HTK) to $409.63\ \mathrm{Hz}$ (Slaney); maximum discrepancy reaches $262.15\ \mathrm{Hz}$ at bin 63.</li>
+</ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<ul>
 <li><strong>Spectral mismatch</strong>: The $700\ \mathrm{Hz}$ $F_1$ peak shifts from bin $21$ (HTK) to bin $18$ (Slaney), and area normalization drives full-spectrum Log-Mel MAE to $3.4452\ \mathrm{nats}$.</li>
 </ul>
-<p>Reusing any pretrained audio encoder across repositories requires byte-for-byte verification of both Mel frequency scale and filterbank area normalization.</p>
 </details>
 <p><a id="e20-04"></a></p>
 <h4 id="e20-04-heading">E20-04: <code>[T2 Derive]</code> ★ 68.36% Dead-Code Trap from Naive Rounding in Even-Level FSQ</h4>
 <p><strong>Problem</strong>: Implement even-level Finite Scalar Quantization ($L = 4$, half-width $h = 1.5$) over $z \in [-6, 6]$ using four variants: (a) rounding $1.5\tanh(z)$ directly; (b) rounding $2.0\tanh(z)$; (c) pre-shift rounding $\operatorname{round}(1.5\tanh(z) + 1.5) - 1.5$; and (d) Mentzer offset $\psi = \operatorname{atanh}(0.5 / \tilde{h})$. Compute active level counts, 4D <code>[4, 4, 4, 4]</code> dead-code percentage for (a), symmetric mean error for (c), and output at $z = 0$ for (d).</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Since $\tanh(z)$ lies strictly in the open interval $(-1, +1)$, $1.5\tanh(z)$ never reaches $\pm 1.5$; surviving codes shrink as $(3/4)^D$ across $D$ dimensions (compare the <strong><a class="fig-ref" href="#fig-83">Figure 83</a>(b)</strong> inset and Chapter 19 <code>E19-02</code>).</li>
 <li><strong>Common Pitfall</strong>: Changing the multiplier casually to $L/2 = 2.0$ to "recover" 4 levels—rounding on $(-2, +2)$ emits 5 integers and causes out-of-bounds codebook index crashes.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Because $\tanh(z) \in (-1, +1)$ strictly, $1.5\tanh(z)$ never hits $\pm 1.5$ with positive measure, so direct rounding reaches only $\{-1, 0, +1\}$ ($3$ levels). In a 4D codebook, active states shrink from $4^4 = 256$ to $3^4 = 81$, leaving</p>
 <p>$$
 R_{\mathrm{dead}} = \left(1 - \frac{3^4}{4^4}\right)\times 100\% = \frac{175}{256}\times 100\% = 68.3594\%
 $$</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>of codes permanently dead. Scaling by $L / 2 = 2.0$ instead emits $5$ levels $\{-2, -1, 0, +1, +2\}$, causing out-of-bounds index errors. Both pre-shift rounding and Mentzer's offset cover all $4$ levels cleanly: pre-shift attains $0.0$ symmetric mean error over $\{-1.5, -0.5, +0.5, +1.5\}$, while Mentzer maps $z = 0$ cleanly to $0.0$ away from half-integer tie boundaries.</p>
 <pre><code class="language-python"># ❌ Bug: rounding (-1.5, +1.5) hits only {-1, 0, +1} -&gt; 68.36% dead codes in 4D
 q_bad = np.round(1.5 * np.tanh(z))
@@ -2226,15 +2334,18 @@ q_ok = np.clip(np.round(1.5 * np.tanh(z) + 1.5), 0, 3) - 1.5
 <h4 id="e20-05-heading">E20-05: <code>[T3 Lab]</code> Silent Negative SNR from Using <code>reshape</code> Between <code>(B, Q, T)</code> and <code>(B, T, Q)</code></h4>
 <p><strong>Problem</strong>: An <code>EnCodec / Mimi</code>-style discrete code tensor has shape $(B, Q, T) = (2, 8, 8)$ with $Q = 8$ geometrically decaying RVQ codebooks (scale $0.65^q$), while the downstream decoder expects time-first layout $(B, T, Q)$. Compare misusing <code>reshape(2, 8, 8)</code> against proper axis transposition (<code>swapaxes</code> / <code>transpose</code>) on token mismatch rate, reconstructed feature SNR, and round-trip error.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Recall the $2\times 2$ walkthrough in §20.2.1—<code>reshape</code> rewrites shape metadata without permuting strides, so when $Q = T$ it packs semantic tokens from separate frames into one frame's RVQ layers.</li>
 <li><strong>Common Pitfall</strong>: Writing unit tests with square shapes ($Q = 8, T = 8$) that assert only <code>.shape == (2, 8, 8)</code>—shape assertions miss silent transposition bugs completely; test non-square shapes ($Q = 8, T = 13$) and element values.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Because $Q = T = 8$ forms a square inner slice, <code>reshape(2, 8, 8)</code> passes shape validation silently without raising an exception, yet reads row-major memory across mismatched time frames and quantizer depths.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>Measurements show that <code>reshape</code> scrambles $82.81\%$ of token coordinates and collapses decoded feature SNR to $-2.2324\ \mathrm{dB}$ (error power exceeds signal power). Replacing <code>reshape</code> with <code>swapaxes(1, 2)</code> or <code>transpose(0, 2, 1)</code> restores exact $0.0$ reconstruction error. Always transpose explicitly and unit-test axis bridges using non-square shapes ($Q \ne T$; see the 2×2 slice in §20.2.1).</p>
 <pre><code class="language-python"># ❌ Bug: when Q==T, reshape passes silently yet scrambles 82.81% tokens (-2.23 dB SNR)
 codes_bad = codes_bqt.reshape(B, T, Q)
@@ -2245,17 +2356,20 @@ codes_ok = np.swapaxes(codes_bqt, 1, 2)  # equivalent to np.transpose(codes_bqt,
 <h3 id="sec-20-5-2">20.5.2 Flow Direction, CFG, Real-Time Factor, Unit, and Speaker Metric Traps (E20-06–E20-10)</h3>
 <p><a id="e20-06"></a></p>
 <h4 id="e20-06-heading">E20-06: <code>[T2 Derive]</code> ★ Velocity Sign Inversion Between OT-CFM $\tau:0\to 1$ and DDPM $t:1\to 0$</h4>
-<p><strong>Problem</strong>: Start from 2D noise $\mathbf{x}_0 = [-1.0, 0.5]^\top$ targeting data $\mathbf{x}_1 = [2.0, -1.5]^\top$ over $4$ Euler steps ($\Delta \tau = 0.25$). Using Eq. <code>(19-3)</code>, compare: (a) forward integration with $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$; (b) reverse subtraction of $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$; and (c) feeding $\mathbf{v}_{\mathrm{rev}}$ into a forward <code>+ dt * v</code> loop. Find terminal endpoints and Euclidean errors.</p>
+<p><strong>Problem</strong>: Start from 2D noise $\mathbf{x}_0 = [-1.0, 0.5]^\top$ targeting data $\mathbf{x}_1 = [2.0, -1.5]^\top$ over $4$ Euler steps ($\Delta \tau = 0.25$). Using <a class="eq-ref" href="#eq-20-3">Eq. (20-3)</a>, compare: (a) forward integration with $\mathbf{v}_{\mathrm{OT}} = \mathbf{x}_1 - \mathbf{x}_0$; (b) reverse subtraction of $\mathbf{v}_{\mathrm{rev}} = \mathbf{x}_0 - \mathbf{x}_1$; and (c) feeding $\mathbf{v}_{\mathrm{rev}}$ into a forward <code>+ dt * v</code> loop. Find terminal endpoints and Euclidean errors.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Four Euler steps of $\Delta\tau = 0.25$ on a constant field simply add the full velocity vector to $\mathbf{x}_0$; adding the negated velocity reflects the destination symmetrically across $\mathbf{x}_0$.</li>
 <li><strong>Common Pitfall</strong>: Guessing that flipping the sign merely "walks back to $\mathbf{x}_0$"—starting at $\mathbf{x}_0$ and adding $\mathbf{x}_0 - \mathbf{x}_1$ shoots out to the mirrored point $2\mathbf{x}_0 - \mathbf{x}_1$, a full $2\times$ chord length away from $\mathbf{x}_1$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>The true chord vector is $\mathbf{x}_1 - \mathbf{x}_0 = [3.0, -2.0]^\top$ with Euclidean length $\sqrt{3^2 + (-2)^2} = \sqrt{13} \approx 3.6056$.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Canonical paths (a) and (b)</strong>: Adding $\Delta\tau(\mathbf{x}_1 - \mathbf{x}_0)$ forward or subtracting $\Delta\tau(\mathbf{x}_0 - \mathbf{x}_1)$ backward lands exactly on $\mathbf{x}_1 = [2.0, -1.5]^\top$ with $0.0$ error.</li>
 <li><strong>Sign-flip bug (c)</strong>: Adding $\mathbf{v}_{\mathrm{rev}}$ forward pushes the trajectory to the mirrored opposite point</li>
@@ -2272,19 +2386,22 @@ x_ok = x_ok - dt * v_rev  # identical to x_ok + dt * v_otcfm
 </details>
 <p><a id="e20-07"></a></p>
 <h4 id="e20-07-heading">E20-07: <code>[T2 Derive]</code> ★ Accidental Over-Guidance from Mixing CFG Form A ($w$) and Form B ($\alpha = w - 1$)</h4>
-<p><strong>Problem</strong>: Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, compare Form A ($\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$) against Form B ($\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$). Verify equivalence via Eq. <code>(19-4)</code>, then compute effective guidance and $L_2$ velocity error when passing $3.0$ or $1.0$ raw into Form B.</p>
+<p><strong>Problem</strong>: Given unconditional velocity $\mathbf{v}_u = [0.4, -0.2]^\top$, conditional velocity $\mathbf{v}_c = [1.6, 0.8]^\top$, and target guidance $w_{\mathrm{cfg}} = 3.0$, compare Form A ($\mathbf{v}_u + w(\mathbf{v}_c - \mathbf{v}_u)$) against Form B ($\mathbf{v}_c + \alpha(\mathbf{v}_c - \mathbf{v}_u)$). Verify equivalence via <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a>, then compute effective guidance and $L_2$ velocity error when passing $3.0$ or $1.0$ raw into Form B.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Rewrite $\mathbf{v}_c = \mathbf{v}_u + (\mathbf{v}_c - \mathbf{v}_u)$ inside Form B to obtain $\mathbf{v}_u + (\alpha + 1)(\mathbf{v}_c - \mathbf{v}_u)$, immediately revealing $w_{\mathrm{eff}} = \alpha + 1$.</li>
 <li><strong>Common Pitfall</strong>: Setting guidance to <code>1.0</code> out of habit to disable CFG in an ablation—<code>1.0</code> turns off guidance in Form A, whereas Form B requires <code>0.0</code>.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>The guidance difference vector $\Delta \mathbf{v} = \mathbf{v}_c - \mathbf{v}_u = [1.2, 1.0]^\top$ has Euclidean norm $\|\Delta\mathbf{v}\|_2 = \sqrt{2.44} \approx 1.562050$.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Converted Form B</strong>: Setting $\alpha = w - 1 = 2.0$ via Eq. <code>(19-4)</code> matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision ($8.88 \times 10^{-16}$).</li>
+<li><strong>Converted Form B</strong>: Setting $\alpha = w - 1 = 2.0$ via <a class="eq-ref" href="#eq-20-4">Eq. (20-4)</a> matches Form A at $[4.0, 2.8]^\top$ (norm $4.882622$) to machine precision ($8.88 \times 10^{-16}$).</li>
 <li><strong>Raw pass of $3.0$</strong>: Form B secretly enforces $w_{\mathrm{eff}} = 4.0$, inflating the velocity norm to $6.440497$ with $L_2$ error $1.562050$ and risking vocoder high-frequency clipping.</li>
 <li><strong>Misconfigured unguided pass</strong>: Passing $1.0$ to Form B expecting no guidance secretly applies $2\times$ guidance, producing the exact same $1.562050$ error. Always verify whether unguided inference corresponds to $1$ or $0$ before porting hyperparameters.</li>
 </ul>
@@ -2296,21 +2413,24 @@ v_ok = v_c + (w_target - 1.0) * (v_c - v_u)
 </details>
 <p><a id="e20-08"></a></p>
 <h4 id="e20-08-heading">E20-08: <code>[T2 Derive]</code> Dividing Streaming RTF by Overlapping Window Length Instead of Hop Duration</h4>
-<p><strong>Problem</strong>: A streaming speech processor uses an overlapping window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute time $T_{\mathrm{comp}} = 100\ \mathrm{ms}$ (spiral back-link: paired with Chapter 14 <code>E14-09</code> Red Line 3). Compare erroneous window-normalized $\mathrm{RTF}_{\mathrm{win}}$ against canonical hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ (Eq. <code>(19-5)</code>), report both $\mathrm{RTFx}$ speeds, and compute the backlog accrued over $T_{\mathrm{stream}} = 10\ \mathrm{s}$.</p>
+<p><strong>Problem</strong>: A streaming speech processor uses an overlapping window $D_{\mathrm{win}} = 320\ \mathrm{ms}$, hop $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, and measured step compute time $T_{\mathrm{comp}} = 100\ \mathrm{ms}$ (spiral back-link: paired with Chapter 14 <code>E14-09</code> Red Line 3). Compare erroneous window-normalized $\mathrm{RTF}_{\mathrm{win}}$ against canonical hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ (<a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a>), report both $\mathrm{RTFx}$ speeds, and compute the backlog accrued over $T_{\mathrm{stream}} = 10\ \mathrm{s}$.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Picture a conveyor belt delivering one new audio chunk every $80\ \mathrm{ms}$; spending $100\ \mathrm{ms}$ per chunk incurs $20\ \mathrm{ms}$ of net debt on each of the $10{,}000 / 80 = 125$ steps in 10 seconds.</li>
 <li><strong>Common Pitfall</strong>: Trusting $\mathrm{RTF}_{\mathrm{win}} = 0.3125 \lt  1$ as "3.2× faster than real time" while forgetting that adjacent overlapping windows share $240\ \mathrm{ms}$ of old audio rather than advancing $320\ \mathrm{ms}$ of fresh speech (see <strong><a class="fig-ref" href="#fig-83">Figure 83</a>(b)</strong>).</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Dividing compute time by window length fabricates an illusory real-time margin:</p>
 <p>$$
 \mathrm{RTF}_{\mathrm{win}} = \frac{100}{320} = 0.3125 \quad (\mathrm{RTFx}_{\mathrm{win}} = 3.20).
 $$</p>
-<p>Because new audio arrives every $80\ \mathrm{ms}$, Eq. <code>(19-5)</code> reveals that the true hop-normalized load exceeds real time:</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<p>Because new audio arrives every $80\ \mathrm{ms}$, <a class="eq-ref" href="#eq-20-5">Eq. (20-5)</a> reveals that the true hop-normalized load exceeds real time:</p>
 <p>$$
 \mathrm{RTF}_{\mathrm{hop}} = \frac{100}{80} = 1.2500 > 1 \quad (\mathrm{RTFx}_{\mathrm{hop}} = 0.80).
 $$</p>
@@ -2327,35 +2447,38 @@ rtf_ok = t_comp_ms / d_hop_ms
 </details>
 <p><a id="e20-09"></a></p>
 <h4 id="e20-09-heading">E20-09: <code>[T1 Warmup]</code> Binary <code>MiB/GiB</code> vs. Decimal <code>MB/GB</code> Memory and Bitrate Accounting Errors</h4>
-<p><strong>Problem</strong>: (1) Using Eq. <code>(19-6)</code>, compute percentage premiums of <code>GiB</code> over <code>GB</code> and <code>MiB</code> over <code>MB</code>. Convert $24.5\ \mathrm{GB}$ into <code>GiB</code>, then compute the decimal <code>GB</code> footprint and OOM deficit (in <code>MiB</code>) when allocating $23.0\ \mathrm{GiB}$ inside a decimal $24\ \mathrm{GB}$ memory pool. (2) Convert <code>Mimi</code>'s $1.1\ \mathrm{kbps}$ bitrate into true $\mathrm{B/s}$ and compute the error factor from mistaking it for $1.1\ \mathrm{KiB/s}$.</p>
+<p><strong>Problem</strong>: (1) Using <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a>, compute percentage premiums of <code>GiB</code> over <code>GB</code> and <code>MiB</code> over <code>MB</code>. Convert $24.5\ \mathrm{GB}$ into <code>GiB</code>, then compute the decimal <code>GB</code> footprint and OOM deficit (in <code>MiB</code>) when allocating $23.0\ \mathrm{GiB}$ inside a decimal $24\ \mathrm{GB}$ memory pool. (2) Convert <code>Mimi</code>'s $1.1\ \mathrm{kbps}$ bitrate into true $\mathrm{B/s}$ and compute the error factor from mistaking it for $1.1\ \mathrm{KiB/s}$.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Keep two conversion constants sharp—$1\ \mathrm{GiB} = 1024^3 \approx 1.07374 \times 10^9\ \mathrm{B}$, while lowercase <code>b</code> in bitrates means bits and uppercase <code>B</code> means bytes ($1\ \mathrm{B} = 8\ \mathrm{b}$).</li>
 <li><strong>Common Pitfall</strong>: Treating <code>k</code> in <code>kbps</code> as <code>1024</code> or forgetting to divide by <code>8</code> for bytes, inflating bandwidth and storage budgets by $8.192\times$.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
-<p>(1) Eq. <code>(19-6)</code> shows <code>GiB</code> exceeds <code>GB</code> by $7.3742\%$ and <code>MiB</code> exceeds <code>MB</code> by $4.8576\%$:</p>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
+<p>(1) <a class="eq-ref" href="#eq-20-6">Eq. (20-6)</a> shows <code>GiB</code> exceeds <code>GB</code> by $7.3742\%$ and <code>MiB</code> exceeds <code>MB</code> by $4.8576\%$:</p>
 <ul>
 <li>$24.5\ \mathrm{GB}$ converts to only $24.5 \times 10^9 / 2^{30} \approx 22.8174\ \mathrm{GiB}$.</li>
 <li>Conversely, allocating $23.0\ \mathrm{GiB}$ consumes $23.0 \times 2^{30} / 10^9 \approx 24.6961\ \mathrm{GB}$, immediately triggering an OOM deficit of $(24 \times 10^9 - 23 \times 2^{30}) / 2^{20} \approx -663.82\ \mathrm{MiB}$ inside a $24\ \mathrm{GB}$ pool.</li>
 </ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>(2) Audio bitrates follow decimal bits per second: $1.1\ \mathrm{kbps}$ equals $1.1 \times 1000 / 8 = 137.50\ \mathrm{B/s}$. Treating $1.1\ \mathrm{kbps}$ as $1.1\ \mathrm{KiB/s}$ ($1{,}126.4\ \mathrm{B/s}$) inflates network and storage budgets by exactly $8.192\times$.</p>
 </details>
 <p><a id="e20-10"></a></p>
 <h4 id="e20-10-heading">E20-10: <code>[T2 Derive]</code> ★ Inflated Speaker Similarity from Substituting <code>SIM-r</code> for <code>SIM-o</code></h4>
 <p><strong>Problem</strong>: In a 192-D unit speaker-embedding space, let the clean prompt embedding be unit vector $\mathbf{e}_o$, codec coloration be orthogonal drift $\alpha_{\mathrm{codec}} \mathbf{u}_c$ ($\alpha_{\mathrm{codec}} = 0.55$), and acoustic synthesis error be orthogonal drift $\beta_{\mathrm{syn}} \mathbf{u}_s$ ($\beta_{\mathrm{syn}} = 0.40$). With reconstructed prompt $\mathbf{e}_r \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c$ and generated speech $\mathbf{e}_g \propto \mathbf{e}_o + \alpha_{\mathrm{codec}}\mathbf{u}_c + \beta_{\mathrm{syn}}\mathbf{u}_s$, derive and evaluate $\mathrm{SIM\text{-}o}$, $\mathrm{SIM\text{-}r}$, and the inflation gap.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Because $\mathbf{e}_o, \mathbf{u}_c, \mathbf{u}_s$ are mutually orthogonal unit vectors, vector norms come straight from Pythagoras and dot products keep only matching basis coefficients.</li>
 <li><strong>Common Pitfall</strong>: Comparing one paper's <code>SIM = 0.94</code> directly against another's <code>0.83</code> without checking whether the first reported <code>SIM-r</code> (scoring against codec-reconstructed prompts), which turns shared codec distortion $\alpha_{\mathrm{codec}}^2$ into an unearned bonus.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Mutual orthogonality of unit vectors $\mathbf{e}_o$, $\mathbf{u}_c$, and $\mathbf{u}_s$ yields exact closed-form cosine similarities:</p>
 <p>$$
 \mathrm{SIM\text{-}o} = \mathbf{e}_g^\top \mathbf{e}_o = \frac{1}{\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \frac{1}{\sqrt{1 + 0.3025 + 0.16}} \approx 0.826898,
@@ -2363,6 +2486,9 @@ $$</p>
 <p>$$
 \mathrm{SIM\text{-}r} = \mathbf{e}_g^\top \mathbf{e}_r = \frac{1 + \alpha_{\mathrm{codec}}^2}{\sqrt{1 + \alpha_{\mathrm{codec}}^2}\sqrt{1 + \alpha_{\mathrm{codec}}^2 + \beta_{\mathrm{syn}}^2}} = \sqrt{1 + \alpha_{\mathrm{codec}}^2}\,\mathrm{SIM\text{-}o} \approx 0.943715.
 $$</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>Simulation matches theory to $3.33 \times 10^{-16}$. Because $\mathbf{e}_g$ and $\mathbf{e}_r$ share the same codec coloration $\alpha_{\mathrm{codec}}\mathbf{u}_c$, their dot product rewards shared distortion and inflates similarity by $+0.116817$. Voice-cloning evaluations must lock strictly on original-prompt $\mathrm{SIM\text{-}o}$.</p>
 </details>
 <h3 id="sec-20-5-3">20.5.3 CTC Collapsing, Causal Convolution, RoPE Base, GQA Broadcast, and WER Normalization Traps (E20-11–E20-15)</h3>
@@ -2370,16 +2496,16 @@ $$</p>
 <h4 id="e20-11-heading">E20-11: <code>[T1 Warmup]</code> Reversed CTC Blank-Collapse Order Erasing All Double Letters</h4>
 <p><strong>Problem</strong>: Evaluate four CTC frame paths (with underscore <code>_</code> denoting blank $\varnothing$): <code>["a","a","_"]</code>, <code>["a","_","a"]</code>, <code>["h","e","l","l","_","l","o"]</code>, and <code>["b","o","_","o","k"]</code>. Decode all four under canonical CTC mapping $\mathcal{B}$ (merge consecutive duplicates first, then strip blanks) versus reversed order (strip blanks first, then merge duplicates), counting corrupted outputs and explaining the failure.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Trace both steps by hand, focusing on the underscores in <code>l, l, _, l</code> and <code>o, _, o</code>—merging first lets the blank act as a wall separating identical consecutive letters.</li>
 <li><strong>Common Pitfall</strong>: Treating CTC blank $\varnothing$ as an ordinary silence filler whose deletion order does not matter—its core structural role is delimiting double characters.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Comparing both decoding orders across all four test paths shows immediate double-letter loss:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Frame Alignment Path / Canonical (Merge, Then Strip))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Frame Alignment Path / Canonical (Merge, Then Strip))"><table>
 <thead>
 <tr>
 <th scope="col">Frame Alignment Path</th>
@@ -2415,6 +2541,9 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>In CTC, the blank symbol $\varnothing$ explicitly separates consecutive identical tokens (<code>l_l</code>, <code>o_o</code>). Removing blanks first collapses separated duplicates together, corrupting $3$ of $4$ cases systematically. Custom CTC decoders must always deduplicate before blank removal.</p>
 <pre><code class="language-python"># ❌ Bug: stripping blanks first turns &quot;book&quot; [&quot;b&quot;,&quot;o&quot;,&quot;_&quot;,&quot;o&quot;,&quot;k&quot;] into &quot;bok&quot;
 no_b = [x for x in path if x != &quot;_&quot;]
@@ -2426,21 +2555,24 @@ ok = &quot;&quot;.join(c for c in dedup if c != &quot;_&quot;)
 </details>
 <p><a id="e20-12"></a></p>
 <h4 id="e20-12-heading">E20-12: <code>[T2 Derive]</code> 7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions</h4>
-<p><strong>Problem</strong>: Build a 3-layer dilated 1D convolution stack with <code>(kernel, dilation)</code> pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using Eq. <code>(19-9)</code>, compare symmetric <code>same</code> padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.</p>
+<p><strong>Problem</strong>: Build a 3-layer dilated 1D convolution stack with <code>(kernel, dilation)</code> pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a>, compare symmetric <code>same</code> padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: A dilated conv layer with width $k_l$ and dilation $d_l$ needs total padding $(k_l - 1)d_l$; symmetric <code>same</code> padding splits that evenly left and right, so right lookahead adds linearly across layers.</li>
 <li><strong>Common Pitfall</strong>: Enabling PyTorch <code>padding="same"</code> in a streaming audio encoder—it silently pulls future samples on the right, scoring well offline before breaking during frame-by-frame live inference.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Under symmetric padding, each layer peeks $(k_l - 1)d_l / 2$ samples into the future, giving total right lookahead:</p>
 <p>$$
 L_{\mathrm{right}} = \frac{(3-1)\times 1}{2} + \frac{(3-1)\times 2}{2} + \frac{(3-1)\times 4}{2} = 1 + 2 + 4 = 7\ \mathrm{samples}.
 $$</p>
-<p>Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing Eq. <code>(19-9)</code>'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.</p>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
+<p>Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a>'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.</p>
 <pre><code class="language-python"># ❌ Bug: symmetric padding peeks 7 future samples across 3 dilated conv layers
 x_bad = np.pad(x, (pad // 2, pad // 2))
 # ✅ Fix: strict causal left padding P_left = (k - 1) * d, right=0 -&gt; 0.0 future leak
@@ -2451,16 +2583,16 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <h4 id="e20-13-heading">E20-13: <code>[T4 System]</code> ★ Long-Context RoPE Base Mismatch and High-Frequency Phase Decoherence</h4>
 <p><strong>Problem</strong>: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare relative-shift invariance errors between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: RoPE angular frequencies follow $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$; matching bases cancel absolute position $m$ leaving only relative lag $m - n$, whereas mismatched bases leave an uncanceled phase drift proportional to $m$.</li>
 <li><strong>Common Pitfall</strong>: Importing long-context Qwen/Llama weights into a custom serving engine without copying <code>rope_theta = 1000000</code>—silently falling back to <code>10000</code> passes short prompts yet derails calls after two minutes.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>(1) Self-correlation scores at query position $m = 4{,}000$ reveal severe phase collapse under the legacy base:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Relative Lag / Long-Context)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Relative Lag / Long-Context)"><table>
 <thead>
 <tr>
 <th scope="col">Relative Lag</th>
@@ -2484,25 +2616,31 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>(2) When query and key share $\theta_{\mathrm{base}} = 10^6$, zero-lag dot products are identical at positions $100$ and $500$ (shift error $0.0$). Mixing bases leaves an uncanceled phase drift $(\omega_i^{(q)} - \omega_i^{(k)})m$, breaking translation invariance with error $0.039195$. Inference engines must pin <code>rope_theta</code> identically to the checkpoint config.</p>
 </details>
 <p><a id="e20-14"></a></p>
 <h4 id="e20-14-heading">E20-14: <code>[T3 Lab]</code> ★ Half-Head Corruption from Expanding GQA KV Heads with <code>tile</code> Instead of <code>repeat</code></h4>
 <p><strong>Problem</strong>: A Grouped-Query Attention (GQA) layer has $n_h = 8$ query heads sharing $n_{\mathrm{kv}} = 2$ KV heads ($4$ query heads per group), whose value tensors equal $+1.0$ and $-3.0$, respectively. Compare canonical grouped expansion (<code>np.repeat</code>) against periodic tiling (<code>np.tile</code>), reporting the head mapping, corrupted query head indices, head 1 output, and maximum absolute error.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: Write out both 8-element index vectors—<code>repeat([0, 1], 4)</code> groups contiguously while <code>tile([0, 1], 4)</code> alternates periodically; compare element-by-element to count corrupted heads.</li>
 <li><strong>Common Pitfall</strong>: Relying on tensor shape assertions alone—both outputs have identical shapes and raise zero runtime errors, so custom C++/CUDA/ONNX GQA exports must assert exact per-head group IDs.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>The two broadcasting operators assign completely different KV heads to the 8 query heads:</p>
 <ul>
 <li><strong>Canonical <code>np.repeat</code></strong>: Produces grouped mapping $[0, 0, 0, 0, 1, 1, 1, 1]$, binding heads 0–3 to $+1.0$ and heads 4–7 to $-3.0$; query head 1 outputs $+1.0$.</li>
 <li><strong>Buggy <code>np.tile</code></strong>: Produces interleaved mapping $[0, 1, 0, 1, 0, 1, 0, 1]$, corrupting $4$ of $8$ query heads ($\{1, 3, 4, 6\}$, $50\%$ of all heads), flipping head 1 to $-3.0$, and creating maximum error $|1.0 - (-3.0)| = 4.0$.</li>
 </ul>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>Because both tensors share identical shape, no runtime error fires; custom GQA kernels must explicitly assert per-head group indices.</p>
 <pre><code class="language-python"># ❌ Bug: np.tile interleaves [0,1,0,1,0,1,0,1], silently corrupting 50% of heads
 kv_bad = np.tile(kv_heads, (1, n_h // n_kv, 1, 1))
@@ -2514,16 +2652,16 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <h4 id="e20-15-heading">E20-15: <code>[T1 Warmup]</code> Custom Regexes vs. Generic Rules: Up to 100 pp Phantom WER Swings</h4>
 <p><strong>Problem</strong>: Score the acoustically equivalent English reference <code>"In 2026, Dr. Lee is going to buy the color kit for $20."</code> ($N = 13$ words as written) against hypothesis <code>"in two thousand twenty six uh doctor lee is gonna buy the colour kit for twenty dollars"</code> under four pipelines: raw word matching, basic punctuation/case stripping, seven regexes tailored to this exact sentence pair, and the generic <code>whisper_style_normalize</code> from Chapter 14 §14.3.2. Compare edit counts and WER, and explain why the same pair switches among $100.00\%$, $0.00\%$, and $28.57\%$ depending on the normalization definition.</p>
 <details class="tutorial-disclosure tutorial-hint">
-<summary>💡 Intuition Hint & Common Pitfalls</summary>
+<summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: List every surface divergence between the two strings—capitalization, punctuation, digits <code>2026</code>, title <code>Dr.</code>, contraction <code>going to / gonna</code>, filler <code>uh</code>, UK/US spelling <code>color / colour</code>, and currency <code>$20</code>—then compare the two normalizers rule by rule.</li>
 <li><strong>Common Pitfall</strong>: Copying headline WER numbers from separate papers into one comparison table without verifying which normalizer version each ran. More insidiously, hard-coding regexes for a single sentence pair until WER hits zero and then reporting that as the measured result of <code>Whisper EnglishTextNormalizer</code>; switching the script alone can swing scores by tens or even 100 percentage points.</li>
 </ul>
 </details>
-<details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Reference Answer (Click to Expand)</summary>
+<details class="tutorial-disclosure">
+<summary>🔑 Key Step</summary>
 <p>Four normalization settings produce wildly divergent headline WERs on the exact same transcript pair:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Normalization Pipeline / Edits (, ))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Normalization Pipeline / Edits (, ))"><table>
 <thead>
 <tr>
 <th scope="col">Normalization Pipeline</th>
@@ -2559,10 +2697,13 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </tr>
 </tbody>
 </table></div>
+</details>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>✅ Final Answer</summary>
 <p>The $0.00\%$ figure comes solely from seven rules written line by line for this pair; it is neither Whisper's official normalization rule set nor the book's generic Chapter 14 rule set. Under the latter, four residual edits remain, WER $= 4/14 = 28.57\%$. Relative to the raw $100.00\%$, the tailored pipeline manufactures a $100.00\ \mathrm{pp}$ phantom swing, while the generic pipeline still shows $71.43\ \mathrm{pp}$. Cross-paper ASR comparisons must pin and disclose one normalizer version and must never tune rules per sentence pair.</p>
 </details>
 <p>The summary table below gathers all 15 verification benchmarks; run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> to audit every number locally:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Exercise / Trap Category)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Exercise / Trap Category)"><table>
 <thead>
 <tr>
 <th scope="col">Exercise</th>
@@ -2682,7 +2823,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </table></div>
 <h3 id="sec-20-5-4">20.5.4 Four Audio Evaluation Red Lines and Eight-Element Reporting Protocol Quick Card</h3>
 <p>Beyond the 15 code-level traps above, every quantitative performance claim across papers or launch reviews must also satisfy the book's <strong>Four Audio Evaluation Red Lines</strong> and <strong>Eight-Element Reporting Checklist</strong> (detailed protocols, proxy calibration curves, and selection trees appear in <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a>).</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Audit Item / Mandatory Acceptance Criterion)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Audit Item / Mandatory Acceptance Criterion)"><table>
 <thead>
 <tr>
 <th scope="col">Audit Item</th>
@@ -2725,7 +2866,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_clinical-neuro-and-scientific-acoustics.html">← Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8264cfbad3b5</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>ad1ec7d2a446</code></div>
     </footer>
   </main>
 </div>

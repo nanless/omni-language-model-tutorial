@@ -255,7 +255,23 @@ class TestCh02ExperimentsAndAudio(unittest.TestCase):
         self.assertLess(res["E02-02"]["interior_cola_err"], 1e-13)
         self.assertLess(res["E02-03"]["dct_ortho_err"], 1e-12)
         self.assertLess(res["E02-04"]["mel40_lsd_db"], res["E02-04"]["mel8_lsd_db"])
+        # E02-01 Pigeonhole invariant: full base width W0 < df creates empty filters (HTK N_fft=400 -> 4, N_fft=512 -> 1;
+        # Slaney N_fft=256 -> 13), whereas W0 > df (Slaney N_fft=400 -> 0, and zero-padded N_fft=1024 -> 0 for both) eliminates them.
+        self.assertGreater(res["E02-01"]["df_400_hz"], res["E02-01"]["htk_first_width_hz"])
+        self.assertEqual(res["E02-01"]["empty_filters_nfft400"], 4)
+        self.assertEqual(res["E02-01"]["empty_filters_nfft512"], 1)
+        self.assertGreater(res["E02-01"]["df_256_hz"], res["E02-01"]["slaney_first_width_hz"])
+        self.assertEqual(res["E02-01"]["slaney_empty_nfft256"], 13)
+        self.assertGreater(res["E02-01"]["slaney_first_width_hz"], res["E02-01"]["df_400_hz"])
+        self.assertEqual(res["E02-01"]["slaney_empty_nfft400"], 0)
+        self.assertLess(res["E02-01"]["df_1024_hz"], res["E02-01"]["htk_first_width_hz"])
+        self.assertEqual(res["E02-01"]["empty_filters_nfft1024"], 0)
+        self.assertEqual(res["E02-01"]["slaney_empty_nfft1024"], 0)
+        # E02-05 invariant: 4-stage (k=3,s=2) -> stride 2^4=16, RF 2^{4+1}-1=31 Mel frames, wav_RF = 400 + 30*160
         self.assertTrue(res["E02-05"]["matches_ch00"])
+        self.assertEqual(res["E02-05"]["mel_stride"], 2 ** 4)
+        self.assertEqual(res["E02-05"]["mel_rf_frames"], 2 ** 5 - 1)
+        self.assertEqual(res["E02-05"]["rf_waveform_samples"], 400 + (res["E02-05"]["mel_rf_frames"] - 1) * 160)
         self.assertEqual(res["E02-07"]["voxtral_lookahead_ms"], 0.0)
         self.assertEqual(res["E02-07"]["voxtral_rf_wav_samples"], 1040)
         self.assertEqual(res["E02-07"]["voxtral_rf_wav_ms"], 65.0)

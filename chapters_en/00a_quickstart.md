@@ -10,6 +10,15 @@ Right after reading [Overview & Navigation](00_overview.md), take 15 minutes bef
 
 This guide skips heavy proofs and downloads zero model weights. It walks you through four quick wins: zero-install browser auditioning, a 5-minute pure-NumPy setup, a readable standalone speech lab (with an option to export a playable `.wav` file), and choosing your study track.
 
+### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
+
+| Chapter Highlight | Equations | Figures | Experiments / Exercises |
+|---|---|---|---|
+| Zero-Install Ear Intuition: Bitrate & Barge-In ([§1](#sec-1)) | — (Zero-theorem quickstart) | — (Browser synth) | `Lab 1`, `Lab 4` |
+| 5-Minute Pure-NumPy Local Setup ([§1](#sec-1)) | — | — | `pyproject.toml` |
+| 15-Minute First Lab: Waveform→Mel→RVQ→Latency ([§2](#sec-2)) | — | — | `first_omni_lab.py --save-wav` |
+| Track Selection & Chapter 0 Testbench Check ([§3](#sec-3)) | — | — | `E00-01`–`E00-08` |
+
 ---
 
 ## 1. Zero-Install Audition & 5-Minute Local Setup

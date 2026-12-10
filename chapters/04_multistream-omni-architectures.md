@@ -8,6 +8,15 @@
 
 > **前置知识与实践资源**：阅读本章前，建议熟悉第 0 章的 GQA 注意力、KV 缓存、1D RoPE 与第 3 章的多级 RVQ 矩阵。正文采用双轨编排，首遍可跳过标有 `[★★ 进阶选读]` 的小节；配套零 GPU 验证脚本位于 [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py)，交互实验室见 **[Lab 2：多流自回归延迟模式与 3D TMRoPE](../assets/readme/lab/lab02_delay_pattern_tmrope.html)**，码本对齐听觉对照音频见 [`MANIFEST.json`](../codes/chapters/ch04/audio/MANIFEST.json)。
 
+### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
+
+| 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
+|---|---|---|---|
+| 多码本自回归排布：展平、并行、Delay Pattern 与 RQ-Transformer（[§4.1](#sec-4-1)） | 式 (4-1) ～ 式 (4-10) | 图 20、图 101 | [`E04-01`](#e04-01) ～ [`E04-05`](#e04-05) |
+| 单流交错语音-文本自回归、内部独白与词表对数几率泄漏（[§4.2](#sec-4-2)） | 式 (4-11) ～ 式 (4-16) | 图 146 | [`E04-06`](#e04-06) ～ [`E04-08`](#e04-08) |
+| Thinker–Talker 双系统解耦与三维时间对齐 TMRoPE（[§4.3](#sec-4-3)） | 式 (4-17) ～ 式 (4-23) | 图 102、图 21、图 103 | [`E04-09`](#e04-09) ～ [`E04-12`](#e04-12) |
+| 稀疏 MoE、Gated DeltaNet 混合注意力与全模态旗舰对比（[§4.4–§4.5](#sec-4-4)） | 式 (4-24) ～ 式 (4-33) | 图 152、图 22、图 23、图 24 | [`E04-13`](#e04-13) ～ [`E04-18`](#e04-18) |
+
 ---
 
 <a name="sec-4-1"></a>
@@ -718,7 +727,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 3. 第 1 帧全部 $Q$ 个码本完整就绪的理论延迟。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **步数口诀**：先算单帧物理时长 $1/f_r = 80\ \mathrm{ms}$；展平是 $Q T_a$，并行与 RQ 主干都是 $T_a$，线性延迟为 $T_a + Q - 1$。
 - **高频易错点 1**：含自关注对角线的因果注意力对数是 $S(S+1)/2$，而不是 $S^2/2$。
@@ -727,15 +736,19 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 每帧时长为 $1/f_r = 80.0\ \mathrm{ms}$，逐项代入核对：
 
 - **全局步数**：展平需 $S_{\mathrm{flat}} = Q T_a = 800$ 步；并行与 RQ-Transformer 全局主干均为 $S = T_a = 100$ 步；线性延迟为 $S_{\mathrm{delay}} = T_a + Q - 1 = 107$ 步。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **因果注意力对数**：展平为 $800 \times 801 / 2 = 320{,}400$ 对，线性延迟为 $107 \times 108 / 2 = 5{,}778$ 对，占比仅 $5{,}778 / 320{,}400 = 0.018034$（约 $1.80\%$，二次注意力缩减约 $55.45\times$）。
 - **首帧完整就绪延迟**：展平与并行为 $80.0\ \mathrm{ms}$；线性延迟须待最末码本到达，达 $8 \times 80.0 = 640.0\ \mathrm{ms}$；RQ-Transformer 为 $(1 + \Delta_{\mathrm{ac}})/f_r = 160.0\ \mathrm{ms}$。
-
-**工程启示**：线性延迟虽将全局二次注意力压至展平的 $1.80\%$，但 $640.0\ \mathrm{ms}$ 首帧滞后越过实时对话 $300\ \mathrm{ms}$ 阈值；RQ-Transformer 借局部深度解码器将首帧延迟稳控在 $160.0\ \mathrm{ms}$。
 
 </details>
 
@@ -750,7 +763,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 3. 在 $T_a = 4, Q = 4$ 线性延迟玩具网格中，写出网格维度与第 4 步（Python 零基索引 $s = 3$；对应图 101 一基步骤 $s = 4$）各码本输出的帧号。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **总有序对数**：$Q = 8$ 层码本共有 $\binom{8}{2} = 8 \times 7 / 2 = 28$ 对 $(q', q)$（$q' < q$）。对 Moshi 而言，所有声学层偏移相等，故时间步只覆盖语义层与 7 层声学层之间的依赖。
 - **易错点（0-based vs 1-based）**：图 101 与 §4.1.2 为方便阅读采用一基步号 $s=1\dots 7$，第 4 步输出一基帧号 $(4, 3, 2, 1)$；Python 脚本采用零基索引 $s=0\dots 6$，第 4 步对应 $s = 3$，由 $t = s - \Delta_q$ 得零基帧号 $(3, 2, 1, 0)$，两者指向完全相同的第 1 帧就绪时刻！
@@ -758,15 +771,19 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 总帧内有序码本对数为 $\binom{8}{2} = 28$ 对：
 
 - **帧内因果覆盖**：MusicGen 满足严格递增，覆盖全部 $28$ 对（严格因果成立）；Moshi 仅在语义码本与 $7$ 个声学码本之间满足 $0 < \Delta_{\mathrm{ac}}$，故时间步仅覆盖 $7$ 对，其余 $21$ 对声学内部依赖须由 Depth Transformer 在帧内展开。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **首帧完整延迟**：按 $(1 + \max_q \Delta_q)/f_r$ 计算，MusicGen 为 $8 \times 80 = 640.0\ \mathrm{ms}$，Moshi 在 $\Delta_{\mathrm{ac}} = 1$ 时为 $160.0\ \mathrm{ms}$、$\Delta_{\mathrm{ac}} = 2$ 时为 $240.0\ \mathrm{ms}$，每增 1 帧语义前置就多付 $80.0\ \mathrm{ms}$ 延迟。
 - **玩具调度网格**：总步数 $S = 4 + 3 = 7$，网格形状为 $7 \times 4$；零基 $s = 3$ 步四路帧号为 $(3, 2, 1, 0)$（对应图 101 一基 $s = 4$ 步的 $(4, 3, 2, 1)$），恰好凑齐首帧全部码本。
-
-**工程启示**：Moshi 把时间延迟固定在 $\Delta_{\mathrm{ac}} \in \{1, 2\}$，以恒定低延迟换取语义先行的规划窗口，并将剩余帧内耦合交由局部深度网络求解。
 
 </details>
 
@@ -781,7 +798,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 3. 依据式 (4-4) 求出不可消除的 KL 散度下界（比特）及困惑度膨胀倍率。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **先求边缘分布**：把联合表按行、按列求和，得 $P(c_1=0) = 0.45 + 0.05 = 0.5$，同理两边缘皆为均匀分布 $(0.5, 0.5)$。
 - **易错点（nats 与 bits 单位换算）**：困惑度 $\mathrm{PPL} = \exp(H_{\mathrm{nats}})$ 必须用自然对数（nats）求指数；但问“比特数”时需把 KL 散度除以 $\ln 2 \approx 0.693147$。
@@ -789,15 +806,19 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 由对称性得边缘分布均为 $P(c_1) = P(c_2) = (0.5, 0.5)$，乘积分布四格均为 $0.25$：
 
 - **精确耦合下界**：联合熵 $H(c_1, c_2) = -2(0.45\ln 0.45 + 0.05\ln 0.05) = 1.018230\ \mathrm{nats}$，对应精确困惑度 $\exp(1.018230) = 2.7683$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **并行独立下界**：最优并行交叉熵等于边缘熵之和 $H(c_1) + H(c_2) = 2\ln 2 = 1.386294\ \mathrm{nats}$，对应困惑度 $\exp(2\ln 2) = 4.0000$。
 - **互信息惩罚**：不可消除 KL 散度精确等于互信息 $I(c_1; c_2) = 1.386294 - 1.018230 = 0.368064\ \mathrm{nats}$，除以 $\ln 2$ 得 $0.531004\ \mathrm{bits}$；困惑度膨胀倍率为 $4.0000 / 2.7683 = 1.4449\times$。
-
-**工程启示**：只要残差码本间存在显著互信息，无论并行头主干参数扩多大，都无法越过 $I(c_1; c_2)$ 的理论误差地板，这正是音频听感出现相位毛刺的根源。
 
 </details>
 
@@ -811,7 +832,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 2. 纸笔手算：对 6 层 $d = 1024$ 的 Depth Transformer（每层约 $12 d^2$ 参数），比较共享权重与 $K = 8$ 路深度独立权重的总参数规模。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **第 (1) 问直觉**：式 (4-9) 本质上只是概率乘法链式法则取对数 $\ln P(a, b, c) = \ln P(a) + \ln P(b|a) + \ln P(c|a, b)$，只要每一步条件概率由同一套确定性网络依次给出，误差必为 $0.0$。
 - **第 (2) 问易错点**：Depth Transformer 每层的标准参数估算 $12 d^2$ 来自注意力 $4 d^2$（Q/K/V/O 投影）加标准 FFN $8 d^2$（上下投影各 $4 d^2$）；乘以层数 $6$ 再乘独立路数 $8$ 即可，注意区分单步 FLOPs（不变）与总权重搬运量（翻 $8\times$）。
@@ -819,14 +840,18 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 在给定种子与目标文本及四路码元 $(1, 0, 3, 2)$ 下分步求值：
 
 - **链式分解精确性**：文本条件对数概率与 4 步逐级深度条件对数概率累加得帧联合对数概率 $-6.825390$，分解误差严格为 $0.0$，证得两级自回归无近似损失。
-- **深度权重膨胀**：单套 6 层网络参数量为 $6 \times 12 \times 1024^2 = 75{,}497{,}472 \approx 75.50\ \mathrm{M}$；若为 8 个深度槽各配独立线性权重，总参数量升至 $8 \times 75.50\ \mathrm{M} \approx 603.98\ \mathrm{M}$。
 
-**工程启示**：Moshi 等深度独立权重设计在单步 FLOPs 不变的前提下消除了码本间特征冲突，但自回归解码期每步须轮流搬运 8 套权重，显存带宽压力放大 $8\times$。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **深度权重膨胀**：单套 6 层网络参数量为 $6 \times 12 \times 1024^2 = 75{,}497{,}472 \approx 75.50\ \mathrm{M}$；若为 8 个深度槽各配独立线性权重，总参数量升至 $8 \times 75.50\ \mathrm{M} \approx 603.98\ \mathrm{M}$。
 
 </details>
 
@@ -841,7 +866,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 3. 相对帧级与全展平方案的二次自注意力削减倍数。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **先算总帧数**：$T = 8.0 \times 25 = 200$ 帧；再除以合并倍率 $P = 4$ 得总块数。
 - **易错点**：二次注意力计算量与序列长度的**平方**成正比——序列缩短 $P$ 倍，注意力量缩减 $P^2$ 倍；对比全展平序列 $T \times Q$ 时，总压缩倍数是 $P Q$，二次加速是 $(P Q)^2$！
@@ -849,15 +874,19 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组算术：
 
 - **速率与块长**：输入速率为 $25 \times 8 = 200\ \mathrm{tokens/s}$；按 $P = 4$ 聚合后 LLM 速率降至 $25 / 4 = 6.25\ \mathrm{Hz}$，单块覆盖 $4 / 25 = 160.0\ \mathrm{ms}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **张量与容量**：$8.0\ \mathrm{s}$ 音频压缩为 $200 / 4 = 50$ 个块，每块聚合 $4 \times 8 = 32$ 个离散码元，投影输出形状为 $50 \times 24$。
 - **注意力加速**：二次复杂度随序列长度平方缩放，故相对帧级 $200$ 步削减 $P^2 = 16.0\times$，相对全展平 $1{,}600$ 步削减 $(P Q)^2 = 32^2 = 1{,}024.0\times$。
-
-**工程启示**：块编码将音频序列压至接近文本词速的 $6.25\ \mathrm{Hz}$，大幅释放主干上下文窗口，代价是首包须至少缓存 1 个完整块（$160.0\ \mathrm{ms}$）。
 
 </details>
 
@@ -872,7 +901,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 3. 第 10 个语音 token 在全局生成流中的步数位置及 $10$ token 对应的起播音频时长。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **二进制指数**：$16{,}384 = 2^{14}$，因此每个语音码元携带 $14\ \mathrm{bits}$。
 - **易错点**：对照图 146 下排序列，第 1 轮先连续吐出 $13$ 个文本 token，才开始吐语音 token，因此第 10 个语音 token 绝不在全局第 10 步，而是在 $13 + 10 = 23$ 步；起播音频时长则只看已吐出的语音帧数除以 $12.5\ \mathrm{Hz}$。
@@ -880,15 +909,19 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 逐项核算比特率与交错时序：
 
 - **极低码率**：单码元信息量为 $\log_2 16{,}384 = 14\ \mathrm{bits}$，总比特率 $R_{\mathrm{GLM}} = 12.5 \times 14 = 175.0\ \mathrm{bps}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **交错位置**：$26$ 文本与 $52$ 语音恰好组成两轮完整 `13:26` 块，总长 $26 + 52 = 78$ 步；首轮先产出 $13$ 个文本 token 再吐语音，故第 $10$ 个语音 token 落在全局第 $13 + 10 = 23$ 步。
 - **起播缓冲**：$10$ 个语音 token 对应 $10 / 12.5 = 0.8\ \mathrm{s} = 800.0\ \mathrm{ms}$ 的有声内容，远大于单轮语音块末尾等待。
-
-**工程启示**：仅缓冲 $10$ 个语音 token 即可启动边生成边播放，既保持了文本逻辑先行的语义质量，又避免了等待整段回复结束的漫长静默。
 
 </details>
 
@@ -903,7 +936,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 3. 分别计算精确谐频与标称频率下的总比特率。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **两股绳子如何同步**：每 2 帧语义耗费 $2 / f_{\mathrm{sem}}$ 秒，每 3 帧声学耗费 $3 / f_{\mathrm{ac}}$ 秒；让两者严格相等即可反解出 $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$。
 - **易错点**：计算比特率时别把两个词表大小混用——$1{,}024 = 2^{10}$（$10\ \mathrm{bits}$），$4{,}096 = 2^{12}$（$12\ \mathrm{bits}$），分别乘各自帧率后再相加。
@@ -911,15 +944,19 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 语义与声学码元分别承载 $\log_2 1{,}024 = 10\ \mathrm{bits}$ 与 $\log_2 4{,}096 = 12\ \mathrm{bits}$：
 
 - **谐频零错位**：精确语义周期 $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 0.12\ \mathrm{s} = 120.0\ \mathrm{ms}$，声学周期 $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$，两流周期错位严格为 $0.0\ \mathrm{ms}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **合并速率**：在标称 $16.7\ \mathrm{Hz}$ 下，合并序列速率为 $16.7 + 25.0 = 41.7\ \mathrm{tokens/s}$。
 - **总比特率**：精确谐频下为 $(50/3)\times 10 + 25 \times 12 = 166.67 + 300.0 = 466.67\ \mathrm{bps}$；按标称 $16.7\ \mathrm{Hz}$ 计算则为 $167.0 + 300.0 = 467.0\ \mathrm{bps}$。
-
-**工程启示**：选择最小公倍周期 $120.0\ \mathrm{ms}$ 对应的 `2:3` 谐频比，可使不同帧率的语义流与声学流在长音频上零累计漂移。
 
 </details>
 
@@ -933,7 +970,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 2. 音频 logits 整体上漂 $+2.0$。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **两步分解**：先分别算 $Z_T = \sum e^{\ell_T}$ 与 $Z_A = \sum e^{\ell_A}$；音频全部上漂 $+2.0$ 时，无需重算各项指数，只需把 $Z_A$ 直接乘以 $e^2 \approx 7.3891$！
 - **易错点**：文本自身的 logits 完全没变，但分母变成了 $Z_T + Z_A$，导致损失多出精确惩罚项 $\ln(1 + Z_A / Z_T) = -\ln(1 - P_{\mathrm{leak}}^{\mathrm{aud}})$。
@@ -941,15 +978,19 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 先算文本配分函数 $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$：
 
 - **分离并行头不变性**：文本损失恒为 $\mathcal{L}_{\mathrm{sep}} = -\ln(e^{2.5}/Z_T) = 0.317126\ \mathrm{nats}$，音频上漂前后差值严格为 $0.0$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **统一词表基准（无漂移）**：音频子空间吸走总概率的 $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$，文本损失按式 (4-16) 抬升至 $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$。
 - **音频上漂 $+2.0$ 劣化**：音频泄漏概率升至 $0.810245$，文本损失增至 $1.979147\ \mathrm{nats}$（为分离头的 $6.24\times$），且反向传播向音频维度灌入等量跨模态干扰梯度。
-
-**工程启示**：统一词表在高频音频主导梯度时极易诱发“语音税”，生产训练须配合 QK-Norm、$z$-loss 抑漂，或直接采用分离并行输出头。
 
 </details>
 
@@ -962,7 +1003,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 按式 (4-18) 线性桥接 $\mathbf{c}_i = \alpha \mathbf{h}_i + (1 - \alpha)\mathbf{e}_{\mathrm{txt}}$，计算原始 Thinker 间距，并对比 $\alpha = 0$（硬文本级联）与 $\alpha = 0.5$（连续桥接）下 Talker 条件向量的欧氏距离。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **做差消元**：求 $\|\mathbf{c}_1 - \mathbf{c}_2\|_2$ 时，相同的 $(1 - \alpha)\mathbf{e}_{\mathrm{txt}}$ 项会直接相消，留下 $\alpha \|\mathbf{h}_1 - \mathbf{h}_2\|_2$！
 - **易错点**：注意 $(1.6, 1.2)$ 正是 $(4, 3)$ 勾股数的 $0.4$ 倍，不用计算器也能心算出欧氏长度 $2.0$；不要漏掉平方根而答成 $4.0$。
@@ -970,15 +1011,19 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 计算两状态差分向量 $\mathbf{h}_1 - \mathbf{h}_2 = [1.6, 1.2, 0.0, 0.0]^\top$：
 
 - **原始 Thinker 判别间距**：$\|\mathbf{h}_1 - \mathbf{h}_2\|_2 = \sqrt{1.6^2 + 1.2^2} = \sqrt{4.0} = 2.0$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **硬文本级联（$\alpha = 0$）**：$\mathbf{c}_1 = \mathbf{c}_2 = \mathbf{e}_{\mathrm{txt}}$，欧氏间距塌缩为 $0.0$，副语言与情绪信息在离散采样瓶颈处彻底归零。
 - **连续隐状态桥接（$\alpha = 0.5$）**：$\mathbf{c}_1 - \mathbf{c}_2 = 0.5(\mathbf{h}_1 - \mathbf{h}_2)$，保留精确判别间距 $1.0$。
-
-**工程启示**：把 Thinker 连续隐状态与文字嵌入共同送入 Talker，才能让同词不同意的情绪与重音跨过文本采样界面无损传递至合成声波。
 
 </details>
 
@@ -993,7 +1038,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 3. 将 $\mathbf{p}_q = (10, 2, 3)$ 与 $\mathbf{p}_k = (25, 5, 1)$ 同步平移 $(+15, +4, +7)$ 后的内积误差。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **几何本质**：每个 $2 \times 2$ 平面旋转矩阵只是把二维向量原地转一个角度，既不改变长度（正交矩阵 $\mathbf{R}^\top \mathbf{R} = \mathbf{I}$），且两向量同转相同角度时夹角不变，即 $\mathbf{R}(\theta_1)^\top \mathbf{R}(\theta_2) = \mathbf{R}(\theta_2 - \theta_1)$。
 - **易错点**：`[16, 24, 24]` 指的是 **2D 旋转对数**（总计 $64$ 对），对应维度数是 $2 \times 64 = 128$ 维，千万别把它误当成总维度 $64$！
@@ -1001,15 +1046,19 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 
 - **一维精确退化**：当 $p_t = p_h = p_w = 37$ 时，全部 $64$ 对频率统一乘以 $37$，与标准 1D RoPE 逐元等价，数值最大误差为 $0.0$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **正交保范性**：每个 $2\times 2$ 块矩阵满足 $\mathbf{R}^\top \mathbf{R} = \mathbf{I}_2$，故全局旋转矩阵正交，范数误差精确为 $0.0$。
 - **三维相对平移不变性**：内积仅取决于相对偏移 $\Delta\mathbf{p} = \mathbf{p}_k - \mathbf{p}_q = (15, 3, -2)$，同步平移后双精度内积偏差仅为 $7.11 \times 10^{-15}$（机器浮点舍入极限）。
-
-**工程启示**：纯文本与音频退化零误差保证了全模态主干无缝复用现成 1D LLM 预训练权重，无需破坏原有长文本外推几何。
 
 </details>
 
@@ -1024,7 +1073,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 3. 全段最大 1D 序号鸿沟与最大 TMRoPE 刻度错位。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **对照图 103 下方条带**：先算单个 $2\ \mathrm{s}$ 块里有多少视频 token：$2\ \mathrm{s} \times 2\ \mathrm{fps} \times (16 \times 16) = 4 \times 256 = 1{,}024$ 个；音频则是 $2 \times 25 = 50$ 个。
 - **易错点**：在 $t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 时，视频处于该块的第 3 帧（零基第 2 帧），前面已排完 $2 \times 256 = 512$ 个视频 token；音频虽只过去了 $25$ 帧，但因排在全部 $1{,}024$ 视频 token 之后，其 1D 索引跳到了 $1{,}024 + 25 = 1{,}049$！
@@ -1032,15 +1081,19 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 逐块盘点多模态 token 排布：
 
 - **token 规模**：$4.0\ \mathrm{s}$ 分为 $2$ 个 $2\ \mathrm{s}$ 块；音频共 $4 \times 25 = 100$ token，视频共 $8$ 帧 $\times 256$ 块 $= 2{,}048$ token（每块 $1{,}024$ 视频 + $50$ 音频）。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **$t_{\mathrm{c}} = 1.0\ \mathrm{s}$ 处对比**：物理刻度为 $p_t = \lfloor 1{,}000 / 40 \rfloor = 25$。块 0 中第 $2$ 帧视频起于 1D 索引 $512$，对应第 $25$ 号音频 token 排在全部 $1{,}024$ 视频 token 之后（索引 $1{,}024 + 25 = 1{,}049$），1D 序号鸿沟高达 $537$ token。
 - **全段极值**：在每块起点（如 $t_{\mathrm{c}} = 0.0\ \mathrm{s}$），音画 1D 间隔触达峰值 $1{,}024$ token，而 TMRoPE 最大时间刻度错位严格为 $0$。
-
-**工程启示**：若仅靠 1D 序列索引编码音画位置，视频高密度空间块会把同时刻声画强行撕开逾千步；绝对物理时钟 $p_t$ 把二者锁回同一时间锚点。
 
 </details>
 
@@ -1057,7 +1110,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 依据式 (4-23) 计算 $1\ \mathrm{min}$、$10\ \mathrm{min}$ 与 $60\ \mathrm{min}$ 总 KV 缓存，并核算 $60\ \mathrm{min}$ 时三模块显存占比。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **单 token 字节公式**：式 (4-23) 里的系数 $2$ 代表同时缓存 **K 与 V** 两份张量，别漏乘这个 $2$！即单 token 字节数 $= 2 L H_{\mathrm{kv}} d_h b$。
 - **易错点 1（滑窗封顶）**：AuT 编码器虽单 token 更贵，但受 $8\ \mathrm{s}$ 滑窗限制，总帧数永不超过 $8 \times 12.5 = 100$ 帧，因此无论聊 1 分钟还是 1 小时都锁死在常量 $15.62\ \mathrm{MiB}$。
@@ -1066,15 +1119,19 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 先算单 token 字节成本：Thinker 为 $98{,}304\ \mathrm{B/tok}$（$16\ \mathrm{tok/s}$），Talker 为 $49{,}152\ \mathrm{B/tok}$（平均 $8\ \mathrm{tok/s}$），编码器为 $163{,}840\ \mathrm{B/tok}$ 但受 $8\ \mathrm{s}$ 窗限死在 $100$ 帧，常驻 $16{,}384{,}000\ \mathrm{B} = 15.62\ \mathrm{MiB}$：
 
 - **$1\ \mathrm{min}$**：Thinker $90.00\ \mathrm{MiB}$ + Talker $22.50\ \mathrm{MiB}$ + 编码器 $15.62\ \mathrm{MiB} = 128.12\ \mathrm{MiB}$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **$10\ \mathrm{min}$**：Thinker $900.00\ \mathrm{MiB}$ + Talker $225.00\ \mathrm{MiB}$ + 编码器 $15.62\ \mathrm{MiB} = 1{,}140.62\ \mathrm{MiB}$。
 - **$60\ \mathrm{min}$**：总计 $6{,}765.625\ \mathrm{MiB} = 6.6071\ \mathrm{GiB}$，其中 Thinker 占 $79.82\%$、Talker 占 $19.95\%$，有界滑窗编码器仅占 $0.23\%$。
-
-**工程启示**：长会话显存几乎完全由 Thinker 线性增长的 KV 缓存主导，因此长上下文优化的首要抓手是改造 Thinker 注意力机制（如 3:1 混合线性注意力）。
 
 </details>
 
@@ -1089,7 +1146,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 3. Top-$k$ 归一化门控权重和的守恒误差。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **为何极小值是 1 而不是 0**：因为 $\sum_e f_e = 1$ 且 $\sum_e P_e = 1$，当 $f_e = P_e$ 时由柯西–施瓦茨不等式得 $\sum_{e=1}^E P_e^2 \ge 1/E$，乘以前面的系数 $E$ 后下界恰为 $1.0$。
 - **易错点**：别把式 (4-25) 里的 $f_e$（硬派发计数比例，不可微）与 $P_e$（软 Softmax 概率均值，可微）混为一谈——训练梯度正是通过 $P_e$ 回传到路由器权重上的。
@@ -1097,15 +1154,19 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 代入 Switch 辅助损失定义 $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$：
 
 - **完全均衡下界**：各专家均分派发比例与平均路由概率 $1/8$，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 8 \times (1/64) = 1.000000$，达到柯西–施瓦茨不等式给出的理论下界 $1.0$。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **单专家坍塌上界**：全部概率与派发集中于单一专家，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 1 \times 1 = 8.000000$，触发 $8\times$ 惩罚梯度。
 - **权重归一化守恒**：经式 (4-24) 局部重归一化后，各 token Top-$k$ 权重之和与 $1.0$ 的最大误差严格为 $0.0$。
-
-**工程启示**：辅助负载均衡损失将“均匀分流”刻画为唯一的全局极小值 $1.0$，防止多模态训练中音频高频 token 抢占全部专家而饿死文本路由。
 
 </details>
 
@@ -1116,7 +1177,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 **题目** `[纯手算 + 核验]`：设 Qwen3-Omni Thinker 为 $48$ 层、$d = 2048$、$E = 128$、Top-$8$、SwiGLU $d_{\mathrm{ff}} = 768$、$H_q = 32$、$H_{\mathrm{kv}} = 4$、$d_h = 128$ 且非绑定词表 $V = 151{,}936$。依据式 (4-26) 核算总参数量、活跃参数量与 FFN 稀疏加速比，并比较五款旗舰全模态 MoE 模型的活跃参数占比（参照 §4.4.2 与 §4.4.5 旗舰参数表及图 23）。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **三块拆解**：先算单个 SwiGLU 专家参数 $3 d d_{\mathrm{ff}}$，乘 $128$ 得每层总专家参，乘 $8$ 得活跃专家参；再加上每层注意力（Q/O 各 $d H_q d_h$，K/V 各 $d H_{\mathrm{kv}} d_h$）与路由器 $d E$；最后加上非绑定词表 $2 V d$。
 - **易错点 1**：SwiGLU 有 Gate/Up/Down **三个**矩阵，不是传统 FFN 的两个！
@@ -1125,14 +1186,18 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 单个 SwiGLU 专家含 $3 \times 2048 \times 768 = 4.719\ \mathrm{M}$ 参数，每层 $128$ 个专家共 $603.98\ \mathrm{M}$、单 token 仅激活 $8$ 个专家（$37.75\ \mathrm{M}$）；叠加每层注意力与路由（约 $19.14\ \mathrm{M}$）及双端词表（$622.33\ \mathrm{M}$）：
 
 - **Qwen3-Omni Thinker 核算**：总参数量为 $30.53\ \mathrm{B}$，单 token 活跃参数仅 $3.35\ \mathrm{B}$，FFN 相对同总参稠密模型的理论稀疏加速比为 $E / k = 128 / 8 = 16.0\times$。
-- **旗舰活跃占比横向对比**：Qwen3-Omni Thinker 为 $10.82\%$、Talker 为 $10.00\%$、Ming-Flash-Omni-2.0 为 $6.10\%$、Qwen3.8-Omni-Flash 为 $4.80\%$、LongCat-Flash-Omni 为 $4.82\%$。
 
-**工程启示**：2025～2026 年全模态架构普遍将活跃占比压入 $4.8\%\sim 10.8\%$ 区间，在高并发云端实现近似小模型的单步计算延迟，同时保留百亿至千亿级模态专用容量。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **旗舰活跃占比横向对比**：Qwen3-Omni Thinker 为 $10.82\%$、Talker 为 $10.00\%$、Ming-Flash-Omni-2.0 为 $6.10\%$、Qwen3.8-Omni-Flash 为 $4.80\%$、LongCat-Flash-Omni 为 $4.82\%$。
 
 </details>
 
@@ -1146,7 +1211,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 2. 对比 Qwen2.5-Omni 滑窗 DiT（块长 $24$ token、后看 $2$ 块、前看 $1$ 块，按 $50\ \mathrm{Hz}$ 折算）的感受野块数与首块必等 token 数及延迟。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **跨章螺旋回链**：本题将[第 3 章 `E03-14`](03_neural-codecs-tokenizers.md#e03-14)的因果反卷积起播核算与全双工架构的 DiT 前瞻等待直接同台对比。
 - **易错点**：计算滑窗 DiT 感受野是“后看 + 当前 + 前看 $= 2 + 1 + 1 = 4$ 块”，但**起播延迟**只需要等“当前块 + 前看块 $= 1 + 1 = 2$ 块”（后看的历史块已生成完毕，无需等待！）。
@@ -1154,14 +1219,18 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 分别核算两套声码器的算法起播门槛：
 
 - **Code2Wav 因果流式解码**：总上采样倍率为 $(8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920\times$，输出采样率精确为 $12.5 \times 1{,}920 = 24{,}000.0\ \mathrm{Hz}$；因全链路因果，仅需 $1$ 帧（$80.0\ \mathrm{ms}$）即可输出首段波形。
-- **滑窗 DiT 前瞻代价**：有效感受野跨越 $2 + 1 + 1 = 4$ 块；生成首块必须凑齐当前块与 $1$ 个前瞻块，共等待 $24 \times 2 = 48$ 个 token，在 $50\ \mathrm{Hz}$ 下仅算法等待便达 $960.0\ \mathrm{ms}$。
 
-**工程启示**：取消前瞻块的严格因果卷积声码器将起播缓冲压缩了一个数量级，是从“准实时语音助手”迈向 $200\ \mathrm{ms}$ 级全双工对话的关键一步。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **滑窗 DiT 前瞻代价**：有效感受野跨越 $2 + 1 + 1 = 4$ 块；生成首块必须凑齐当前块与 $1$ 个前瞻块，共等待 $24 \times 2 = 48$ 个 token，在 $50\ \mathrm{Hz}$ 下仅算法等待便达 $960.0\ \mathrm{ms}$。
 
 </details>
 
@@ -1176,7 +1245,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 3. 按式 (4-30) 计算 $48$ 层模型（$H_{\mathrm{kv}}=4, d_h=128$, BF16）在 $256\mathrm{k}$（$262{,}144$）上下文下，3:1 混合注意力（12 层 GQA + 36 层 FP32 线性态，$H_k=16, d_k=d_v=128$）相对全 $48$ 层 GQA 的单路显存节省率。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **第 (2) 问心算**：因为 $\mathbf{k}^\top \mathbf{k} = 0.6^2 + 0.8^2 = 1$，加性线性注意力回读结果是 $(\mathbf{v}_{\mathrm{old}} + \mathbf{v}_{\mathrm{new}})(\mathbf{k}^\top \mathbf{k}) = \mathbf{v}_{\mathrm{old}} + \mathbf{v}_{\mathrm{new}}$，减去真值 $\mathbf{v}_{\mathrm{new}}$ 后，残留误差恰为 $\|\mathbf{v}_{\mathrm{old}}\|_2$！
 - **第 (3) 问易错点**：36 层线性状态以 **FP32（$4\ \mathrm{B}$）** 储存，大小与序列长度无关：$36 \times 16 \times 128 \times 128 \times 4\ \mathrm{B} = 36.00\ \mathrm{MiB} \approx 0.0352\ \mathrm{GiB}$，几乎可忽略不计，因此总节省率无限逼近 $36/48 = 75\%$。
@@ -1184,15 +1253,19 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 逐项校验代数恒等式与长上下文显存账本：
 
 - **展开精确等价**：两种矩阵形式的最大元素误差为 $2.22 \times 10^{-16}$，严格处于双精度机器零级。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **精准覆写对比**：加性线性注意力直接叠加旧值与新值，回读误差恰为 $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$；Gated DeltaNet 先减去 $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ 再写入新值，误差压至 $1.11 \times 10^{-16}$。
 - **256k 显存账本**：全 $48$ 层 GQA 占用 $24.0000\ \mathrm{GiB}$；3:1 混合含 $12$ 层全 GQA（$6.0000\ \mathrm{GiB}$）与 $36$ 层 FP32 线性状态（$0.0352\ \mathrm{GiB}$），合计 $6.0352\ \mathrm{GiB}$，节省 $74.85\%$。
-
-**工程启示**：Gated DeltaNet 以“先擦旧再写新”的 Delta 规则缓解了线性记忆串扰，配合 3:1 混合结构在 $256\mathrm{k}$ 超长音频场景直接砍掉四分之三单路 KV 显存。
 
 </details>
 
@@ -1206,7 +1279,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 2. 慢速抒情段末尾未交错纯语音长尾帧数。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **超调直觉**：固定 `1:2` 只要发出第 1 个文本就立刻跟 2 帧语音，瞬时前缀比冲到 $2/1 = 2.0$，对比 $R_{\mathrm{global}} = 1.25$ 立刻产生超调；而 ARIA 每次发语音前都先检验 $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le 1.25$，绝不允许超调。
 - **慢速长尾计算**：固定 `1:2` 在前 $19$ 个文本后各放 $2$ 帧语音（消化 $38$ 帧），发出最后一个文本（第 $20$ 个）后，剩下的全部 $85 - 38 = 47$ 帧语音都只能堆在末尾；ARIA 在第 $19$ 个文本时已吐出 $\lfloor 19 \times 4.25 \rfloor = 80$ 帧，因此第 $20$ 个文本之后仅剩 $5$ 帧！
@@ -1214,14 +1287,18 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 按前缀速率不变量 $(N_{\mathrm{sp}} + 1)/N_{\mathrm{txt}} \le R_{\mathrm{global}}$ 逐步调度：
 
 - **数字密集流（$R_{\mathrm{global}} = 1.25$）**：ARIA 全程严守前缀不变量，最大超调为 $0.0$；固定 `1:2` 首步便放出 $2$ 帧语音，瞬时前缀比达 $2.0$，语音抢跑超调 $+0.75$ 帧/token。
-- **慢速抒情流（$R_{\mathrm{global}} = 4.25$）**：固定 `1:2` 在前 $19$ 轮仅消化 $38$ 帧语音，第 $20$ 个文本耗尽后末尾堆积长达 $47$ 帧纯语音长尾；ARIA 按 $4.25$ 动态均摊，末尾仅余 $5$ 帧。
 
-**工程启示**：固定比例交错只适配匀速朗读语料，面对代码、数字或慢速情感表达必在两端失衡；ARIA 的单调前缀约束无需人工调参即可全域自适应。
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
+- **慢速抒情流（$R_{\mathrm{global}} = 4.25$）**：固定 `1:2` 在前 $19$ 轮仅消化 $38$ 帧语音，第 $20$ 个文本耗尽后末尾堆积长达 $47$ 帧纯语音长尾；ARIA 按 $4.25$ 动态均摊，末尾仅余 $5$ 帧。
 
 </details>
 
@@ -1247,7 +1324,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 - **画像 4（端侧短指令转写）**：显存 $\le 8\ \mathrm{GiB}$、TTFA $\le 400\ \mathrm{ms}$、短语音 $\ge 0.005\ \mathrm{h}$（$18\ \mathrm{s}$）、可商用开源且仅需文本输出。
 
 <details>
-<summary>💡 思路提示与易错点</summary>
+<summary>💡 提示</summary>
 
 - **逐维一票否决法**：按“许可合规 → 语音输出 → 显存 → TTFA → 音频时长”五关依次划掉不满足项，不要因为某模型“参数最小”就提前勾选。
 - **高频易错点**：画像 1 很容易误选 `Qwen2.5-Omni-3B`（显存仅 $7.5\ \mathrm{GiB}$），但它既被 $650\ \mathrm{ms} > 500\ \mathrm{ms}$ 的 TTFA 否决，又被非商用许可一票否决！
@@ -1255,16 +1332,20 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 </details>
 
 <details>
-<summary>✅ 参考答案与工程启示</summary>
+<summary>🔑 关键一步</summary>
 
 将显存、首包延迟、最长音频、商用许可与语音输出能力五维逐项交集过滤：
 
 - **端侧笔记本（12 GiB）**：仅 **MiniCPM-o-4.5**（$10.5\ \mathrm{GiB}$、$320\ \mathrm{ms}$）通过；Qwen2.5-Omni-3B 虽仅占 $7.5\ \mathrm{GiB}$，但受限于 $650\ \mathrm{ms}$ 延迟与非商用科研许可被双票否决。
+
+</details>
+
+<details>
+<summary>✅ 最终答案</summary>
+
 - **单卡低延迟商用**：仅 **Qwen3-Omni-30B-A3B**（$64\ \mathrm{GiB}$、$234\ \mathrm{ms}$、$0.67\ \mathrm{h}$）满足全部条件。
 - **10 小时超长音频分析**：仅 **Qwen3.5-Omni-Flash-API**（首包 $235\ \mathrm{ms}$）覆盖 $10.0\ \mathrm{h}$ 连续上下文。
 - **端侧短指令听觉理解**：仅 **Gemma-4-E4B**（$6.5\ \mathrm{GiB}$、$200\ \mathrm{ms}$、上限 $30\ \mathrm{s}$）同时过关。
-
-**工程启示**：真实全模态选型不是单一基准榜单排序，商用许可与尾延迟硬约束往往会直接淘汰纸面参数最轻量的候选权重。
 
 </details>
 
