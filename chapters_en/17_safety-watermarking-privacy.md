@@ -189,6 +189,15 @@ When zero-shot cloning matches a voice from a 3-second prompt, the first post-ho
 
 Evaluated across 53 participating teams and ~2,000 crowdsourced speakers under real reverberation, codecs, and adversarial attacks spanning exact **`32` attack algorithms**, winning systems (e.g., BUT `arXiv:2408.11152`) pair **SSL front-ends (WavLM / wav2vec 2.0)** with **graph-attention back-ends (AASIST / AASIST3)** or codec-augmented FwSE-ResNet34, cutting error rates by 42%–47% over baselines.
 
+> **Why Track 1 cannot be ranked on EER alone (division of labour)**
+>
+> - **EER**: the error rate where miss and false-alarm rates coincide. Threshold-free and easy to rank, but blind to the cost paid at a deployed fixed threshold.
+> - **minDCF**: the minimum normalised detection cost over a full threshold sweep, the official primary ranking metric; it prices a missed spoof against a falsely rejected genuine user.
+> - **actDCF**: the cost actually paid at the deployed threshold. A poorly matched development threshold makes `actDCF` exceed `minDCF`; the gap is the threshold-mismatch penalty.
+> - **C_llr**: log-likelihood-ratio calibration loss, measuring whether scores behave as trustworthy evidence strengths independently of discrimination. Low-EER systems with high `C_llr` systematically over- or under-state evidence in fusion and human review.
+>
+> Reading order: `EER` for discrimination, `minDCF` for the optimal cost floor, `actDCF` for real deployment cost, `C_llr` for probabilistic trustworthiness. Track 2's `min a-DCF` puts target, non-target and spoof trials into one cost framework.
+
 In parallel, anti-spoofing backbones and in-the-wild benchmarks advanced across **three clear waves** (Wave 1 raw waveform / graph attention → Wave 2 SSL front-ends + linear-time SSMs → Wave 3 wild, diffusion/flow, and multilingual benchmarks):
 
 | Wave & Architecture / Benchmark | Verified Source & License | Core Technical Mechanism & Scope | Engineering Role |

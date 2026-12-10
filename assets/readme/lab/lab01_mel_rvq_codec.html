@@ -88,6 +88,7 @@
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 01</p>
     <h1 data-i18n="title">低码率量化会怎样改变声音？</h1>
     <p class="sub" data-i18n="intro">本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，用眼睛对照梅尔谱热图、用耳朵感受码率与保真度的权衡。</p>
+    <p class="sub" data-i18n="implnote">实现说明：本页的残差衰减是解析谐波近似（不是真实码本的最近邻查表），真实 K-means 码本残差量化见 ch03/core/vq_rvq_fsq.py。</p>
   </header>
 
   <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
@@ -416,6 +417,7 @@ const Lab1 = (function () {
       kicker: "全模态与语音语言模型 · 零安装互动实验室 01",
       title: "低码率量化会怎样改变声音？",
       intro: "本实验在浏览器本地实时合成 16 kHz 元音共振峰音频（不联网、不需 GPU），并用不同深度的残差向量量化（RVQ）重建波形。先听原始参考，再从 Q=1 逐步增至 Q=8，用眼睛对照梅尔谱热图、用耳朵感受码率与保真度的权衡。",
+      implnote: "实现说明：本页的残差衰减是解析谐波近似（不是真实码本的最近邻查表），真实 K-means 码本残差量化见 ch03/core/vq_rvq_fsq.py。",
       guideTitle: "🧭 3 步引导探索（新手建议按顺序玩 2 分钟）",
       g1h: "① 点这里（触发反例）",
       g1p: "勾选下方「普通话四声反例」，再点 Q=1 (75 bps) 播放——听四个声调被压平，同时看梅尔谱涂抹与红线变阶梯。",
@@ -451,6 +453,7 @@ const Lab1 = (function () {
       kicker: "OMNI & SPEECH LM · ZERO-INSTALL INTERACTIVE LAB 01",
       title: "How Does Low-Bitrate Quantization Change Speech?",
       intro: "Synthesizes a deterministic 16 kHz formant utterance directly in your browser (offline, zero GPU) and reconstructs it across RVQ depths Q=1..8. Listen to the clean PCM reference first, then step through Q=1..8 while comparing the live Mel spectrogram and pitch contours.",
+      implnote: "Implementation note: the residual decay on this page is an analytic harmonic approximation, not a real codebook nearest-neighbour lookup; the real K-means RVQ path lives in ch03/core/vq_rvq_fsq.py.",
       guideTitle: "🧭 3-Step Guided Discovery (2-Minute Walkthrough)",
       g1h: "① Click Here (Trigger Counterexample)",
       g1p: "Check Mandarin 4-Tone below, then click Q=1 (75 bps) and press Play—hear rising/falling tones flatten while the Mel heatmap smears.",
