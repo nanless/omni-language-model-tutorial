@@ -529,8 +529,8 @@ Still, newly coined brand names, rare surnames, or idiosyncratic readings defeat
 
 **Three-Step Guide to Figure 108**:
 
-1. **Start at the red Raw Written LLM Output failure column**: `**key**` reads asterisks aloud, `$1.5k` gets spelled character by character, homographs/polyphones (`read / lead`) misread, table pipes `|---|---|` induce stutters, and bare URLs `https://...` drone on—all caused by 2D markup hitting a 1D speech stream.
-2. **Trace stages `① → ④` left to right**: `①` Decode-Time Ban Mask forces `* / # / |` logits to $-\infty$; `②` NSW Text Normalization expands `$1.5k → fifteen hundred dollars`, `2026/12 → December twenty twenty-six`, and `3.14% → three point one-four percent`; `③` G2P Disambiguation pairs `g2pW` with inline phoneme overrides; `④` Streaming Prosody Split keeps chunk 1 at `8–15 chars` for low TTFA.
+1. **Start at the red Raw Written LLM Output failure column**: `**key**` reads asterisks aloud, `$1.5k` gets spelled character by character, homographs (`read / lead`) take the wrong vowel, table pipes `|---|---|` induce stutters, and bare URLs `https://...` drone on—all caused by 2D markup hitting a 1D speech stream.
+2. **Trace stages `① → ④` left to right**: `①` Decode-Time Ban Mask forces `* / # / |` logits to $-\infty$; `②` NSW Text Normalization expands `$1.5k → fifteen hundred dollars`, `2026/12 → December twenty twenty-six`, and `3.14% → three point one-four percent`; `③` G2P Homograph Fix pairs contextual G2P (`read (past) → [R EH1 D]` vs. `read (now) → [R IY1 D]`) with inline phoneme overrides (`lead (n.) → [L EH1 D]`); `④` Streaming Prosody Split keeps chunk 1 at `4–8 words` for low TTFA.
 3. **Note the symmetric bottom bar**: Chapter 5 `ASR Post-ITN` (spoken $\to$ written) and Chapter 6 `Pre-TTS Hygiene` (written $\to$ spoken) are exact architectural inverses and must be engineered as a matched pair.
 
 In `E06-10`, passing a realistic LLM response mixing headings, bold markup, version `v2.5`, percentage `15.5%`, USD/CNY currency, a Markdown table, a bare URL, and a Python code fence eliminates all **$23$ unpronounceable visual symbols** down to **`0`**:

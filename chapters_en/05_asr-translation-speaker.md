@@ -71,17 +71,14 @@ In `E05-02`, running Eq. (5-2) with a sufficiently wide beam on the 3-frame anch
 
 <a name="sec-5-1-2"></a>
 
-### 5.1.2 From 1D CTC to the 2D $(t,u)$ RNN-T Lattice: Complete Five-Step Derivation
+### 5.1.2 From 1D CTC to the 2D $(t,u)$ RNN-T Lattice
 
-To break both CTC's conditional-independence assumption and its hard $U \le T$ length constraint, Graves (`arXiv:1211.3711`) introduced the **RNN-Transducer (RNN-T)**. We unpack its 2D alignment lattice through our five-step derivation protocol.
-
-#### Step 1: Physical and Information-Theoretic Intuition
+To break both CTC's conditional-independence assumption and its hard $U \le T$ length constraint, Graves (`arXiv:1211.3711`) introduced the **RNN-Transducer (RNN-T)**. Starting from 2D chessboard intuition and minimal hand-worked lattices, we derive its 2D alignment dynamic-programming equations below.
 
 If 1D CTC is a conveyor belt moving strictly right along time, RNN-T is a 2D chessboard whose horizontal axis indexes acoustic frames $t$ and whose vertical axis indexes emitted text symbols $u$. At each grid cell, only two moves are legal: emitting blank $\varnothing$ means "this frame is finished, advance right to the next frame" ($t \to t+1$), while emitting a real token $y_{u+1}$ means "write one more token from the current frame and step up" ($u \to u+1$).
 
 Because the model can step upward multiple times at a single acoustic frame, fast speech with more tokens than frames poses no obstacle. Equally important, every vertical step conditions on the entire text history already written.
 
-#### Step 2: Minimal Hand-Calculated Toy Examples ($T=2,\ U=1$ and $T=3,\ U=2$)
 
 Consider a minimal 2D lattice with $T=2$ frames and target $\mathbf{y}=(\mathrm{a})$ ($U=1$), indexed by $t=1,\dots,T$ and $u=0,\dots,U$. Starting at $(1,0)$, every valid alignment must take $T-1=1$ right step and $U=1$ up step to reach $(2,1)$, then emit a final terminating blank $\varnothing$ to exit the last frame. There are $\binom{T+U-1}{U} = \binom{2}{1} = 2$ valid paths:
 
@@ -101,7 +98,6 @@ Multiplying $\alpha(2,1)$ by the terminating blank $P(\varnothing\mid 2,1)=0.8$ 
 
 In `E05-03`, we cross-check the forward DP against brute-force enumeration on both a $T=3, U=2$ lattice ($\binom{4}{2}=6$ paths) and a $T=2, U=3$ lattice ($U>T$, $4$ valid paths), obtaining a maximum log-probability discrepancy below $8.88 \times 10^{-16}$.
 
-#### Step 3: Zero-Skip Mathematical Derivation and Degenerate-Limit Checks
 
 Following global notation rule `N1`, let $t \in \{1,\dots,T\}$ index acoustic frames and $u \in \{0,\dots,U\}$ index emitted text prefixes. RNN-T coordinates three neural components:
 
@@ -140,7 +136,6 @@ $$\begin{aligned}
 
 Third, check **memory complexity**: the joint network materializes a 4D tensor of shape $(B, T, U+1, |\mathcal{V}'|)$. For $T=500, U=100, |\mathcal{V}'|=4096$, a single FP32 sample consumes roughly $800\ \mathrm{MiB}$. Production training therefore relies on `k2 / Pruned RNN-T`, evaluating the joint network only inside a narrow alignment band to cut VRAM by more than $10\times$.
 
-#### Steps 4 and 5: Visual Guide and Failure Boundary
 
 Looking ahead to **Figure 105(a)**, every valid alignment traces a staircase path from bottom-left to top-right: horizontal segments consume acoustic frames, while vertical segments emit text tokens.
 
@@ -413,8 +408,8 @@ In `E05-09`, running the $W=4, m_{\mathrm{vote}}=2$ stabilizer on an 11-step jit
 
 **Three-Step Guide to Figure 105**:
 
-1. **Read panel `(a)` 0-based 2D lattice (`t=0..5, u=0..3`)**: The rust staircase shows standard RNN-T stepping one blank $\varepsilon$ at a time (`8` steps total) to emit `"How / are / you"`. The teal curves show TDT jointly predicting token and duration—`(ni, d=1) → (hao, d=2) → (a, d=2)`—reaching `(5, 3)` in **`3` arcs** for a $2\text{–}5\times$ speedup.
-2. **Follow stages `① → ②` in panel `(b)`**: Stage `①` passes `100 ms` Zipformer beam outputs (`paths=8`) through a 4-frame queue `[todayy, today, today, today]` to suppress single-frame flicker via Vote/LCP. Stage `②` runs the stutter cleaner (`To-to-day-day → Today`) while guarding valid reduplications on the `SAFE_REDUPLICATION` allowlist (`mom / dad / slow / just / look`).
+1. **Read panel `(a)` 0-based 2D lattice (`t=0..5, u=0..3`)**: The rust staircase shows standard RNN-T stepping one blank $\varepsilon$ at a time (`8` steps total) to emit `"How / are / you"`. The teal curves show TDT jointly predicting token and duration—`(How, d=1) → (are, d=2) → (you, d=2)`—reaching `(5, 3)` in **`3` arcs** for a $2\text{–}5\times$ speedup.
+2. **Follow stages `① → ②` in panel `(b)`**: Stage `①` passes `100 ms` Zipformer beam outputs (`paths=8`) through a 4-frame queue `[todayy, today, today, today]` to suppress single-frame flicker via Vote/LCP. Stage `②` runs the stutter cleaner (`To-to-day-day → Today`) while guarding valid reduplications on the `SAFE_REDUPLICATION` allowlist (`bye-bye / ha-ha / no-no`).
 3. **Check stage `③` 3-rule endpoint trigger at bottom right**: Mirroring Eq. (5-11), Rule 1 (no-word silence $\ge 1.8\ \mathrm{s}$), Rule 2 (post-word silence $\ge 0.45\ \mathrm{s}$), and Rule 3 (max duration $\ge 12.0\ \mathrm{s}$) commit `[final]` and reset buffers cleanly (VAD, hallucination projection, and ITN appear in **Figure 104**).
 
 ---
@@ -450,15 +445,12 @@ Hibiki Streams : Source audio [a1][a2][a3][a4][a5]... (80 ms/step)
 
 ### 5.3.2 [★★ Advanced] Wait-$k$ Policy, the AL Negative-Lagging Loophole, and Exact LAAL Derivation
 
-At every micro-step, a simultaneous interpreter makes a binary choice: **READ** another source speech chunk for greater certainty, or **WRITE** the next target token to curb latency. Below we derive the canonical fixed **Wait-$k$** policy and the industry latency metrics **AL / LAAL** via our five-step method.
-
-#### Step 1: Physical and Information-Theoretic Intuition
+At every micro-step, a simultaneous interpreter makes a binary choice: **READ** another source speech chunk for greater certainty, or **WRITE** the next target token to curb latency. Below we derive the canonical fixed **Wait-$k$** policy and the industry latency metrics **AL / LAAL**.
 
 Picture a simultaneous interpreter shadowing a keynote speaker: after waiting for the first $k$ source chunks, the interpreter alternates writing one target word and reading one source chunk. That is **Wait-$k$**. Word order across languages, however, rarely aligns—Japanese, German, and Korean place key verbs at the end of a clause (SOV), whereas English and Mandarin place them near the start (SVO).
 
 If $k$ is too small, the interpreter must speak before hearing the verb and ends up guessing; if $k$ is too large, listeners wait seconds in silence. Scoring latency fairly across models with different output lengths is equally subtle: a flawed metric lets a verbose (over-generating) or truncated (under-generating) system game a negative lag score.
 
-#### Step 2: Minimal Hand-Calculated Toy Examples (Verb Blind Spot & AL Negative-Lagging Loophole)
 
 First examine the word-order blind spot (`E05-12`). Take a 6-chunk Japanese SOV-to-English SVO example: the romanized SOV source `1:Watashi-wa / 2:kinou / 3:kouen-de / 4:tomodachi-to / 5:eiga-o / 6:mimashita` puts its main verb `mimashita` ("watched") at **chunk 6**, whereas the English SVO target `1:I / 2:watched / 3:a movie / 4:with my friend / 5:at the park / 6:yesterday` must emit `watched` at **step 2**. With $320\ \mathrm{ms}$ chunks and Wait-$k$ prefix $g(t) = \min(t + k - 1, |\mathbf{X}|)$:
 
@@ -472,7 +464,6 @@ Next verify the `AL` loophole by hand (`E05-13`). Let source duration be $|\math
 2. **Under-generation loophole (breaks $\mathrm{AL}_{\mathrm{hyp}}$)**: A lazy model truncates at $|\mathbf{y}| = 5$ words with $d(t) = [1,2,3,4,5]\ \mathrm{s}$ ($t_{\mathrm{cut}} = 5$). Scored with hypothesis rate $\gamma_{\mathrm{hyp}} = 5/10 = 0.5\ \mathrm{word/s}$, $\mathrm{AL}_{\mathrm{hyp}} = \frac{1}{5}\sum_{t=1}^{5}(t - 2(t-1)) = \frac{1}{5}(1+0-1-2-3) = \mathbf{-1.00\ \mathrm{s}}$, rewarding omission instead.
 3. **LAAL closes both loopholes**: Setting $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$ gives $\gamma^* = 20/10 = 2.0$ for over-generation, yielding $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$; and $\gamma^* = 10/10 = 1.0$ for under-generation, yielding $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$. Both exploits vanish simultaneously.
 
-#### Step 3: Zero-Skip Formulation and Degenerate-Limit Check
 
 **Wait-$k$ / STACL** (Ma et al., `arXiv:1810.08398`), extended to multi-$k$ streaming (`arXiv:2005.08595`) and speech-token alignment (`arXiv:2310.14853`), encodes the causal read-write schedule directly into conditional probabilities:
 

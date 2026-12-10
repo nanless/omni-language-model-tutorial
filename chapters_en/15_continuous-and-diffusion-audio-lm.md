@@ -213,7 +213,7 @@ Once $|\lambda_{\mathrm{cl}}| < 1$, every single-step perturbation decays geomet
 
 #### 3. Zero-Skip Derivation: $\sigma$-VAE, VibeVoice's Exact $3{,}200\times$ Stride Chain, and Next-Token Diffusion
 
-**Step 1: $\sigma$-VAE encoding and noise-tube radius**. Let the continuous encoder emit mean $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$. Instead of predicting per-sample $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$, $\sigma$-VAE draws a noise scale $\sigma \sim \mathcal{N}(0, C_\sigma^2)$ (taking magnitude $|\sigma|$) to form noisy latents:
+**$\sigma$-VAE encoding and noise-tube radius**. Let the continuous encoder emit mean $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$. Instead of predicting per-sample $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$, $\sigma$-VAE draws a noise scale $\sigma \sim \mathcal{N}(0, C_\sigma^2)$ (taking magnitude $|\sigma|$) to form noisy latents:
 
 $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{15-5}$$
 
@@ -238,7 +238,7 @@ Read **Figure 72** from `(a)` to `(b)` in three steps:
 > | [`ch15_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav) | **`0.00–1.28 s`** legible → **`1.28–2.56 s`** pitch slides and harsh metallic glitches erupt | `3.3408` / **`7.5300`** | Without $\sigma$-VAE ($\lambda_{\mathrm{cl}}=1.07$), photocopy errors snowball off-manifold in the second half |
 > | [`ch15_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav) | Steady across `0.08–2.48 s` (compare **`1.28–2.56 s`** final three syllables directly) | Full `0.6136` / 2nd half **`0.5933`** | $\sigma=0.40$ shrinks $\lambda_{\mathrm{cl}}$ to `0.9224 < 1`, slashing second-half distortion **`12.7×`** |
 
-**Step 2: VibeVoice's exact $3{,}200\times$ stride chain and 90-minute single-pass horizon**. To fit **90-minute** multi-talker podcasts inside a standard $64\mathrm{k}$ context window, VibeVoice compresses $24\ \mathrm{kHz}$ audio down to **$7.5\ \mathrm{Hz}$** ($133.33\ \mathrm{ms}$/frame).
+**VibeVoice's exact $3{,}200\times$ stride chain and 90-minute single-pass horizon**. To fit **90-minute** multi-talker podcasts inside a standard $64\mathrm{k}$ context window, VibeVoice compresses $24\ \mathrm{kHz}$ audio down to **$7.5\ \mathrm{Hz}$** ($133.33\ \mathrm{ms}$/frame).
 
 Its mirror-symmetric acoustic encoder and decoder (~$340\mathrm{M}$ parameters each) stack 7 stages of causal depthwise-separable convolutions and modified Transformer blocks with 6 downsampling strides **`[8, 5, 5, 4, 2, 2]`**:
 
@@ -248,7 +248,7 @@ At $7.5\ \mathrm{Hz}$, conversational English uses roughly 2 audio frames per te
 
 In `E15-04`, reserving $20\%$ of a $65{,}536$-token context for script text leaves $52{,}428$ audio slots: VibeVoice at $7.5\ \mathrm{Hz}$ reaches **`116.51 min`**, a $12.5\ \mathrm{Hz}$ single stream reaches **`69.90 min`**, and flattened 8-codebook $50\ \mathrm{Hz}$ EnCodec holds only **`2.18 min`**—over a `53×` gap.
 
-**Step 3: Dual continuous encoders and the 4-layer Next-Token Diffusion head**. Because extreme acoustic compression risks dropping fine phonetic content, VibeVoice pairs its acoustic $\sigma$-VAE with a parallel ~$340\mathrm{M}$ **continuous semantic encoder** (identical topology, VAE bottleneck removed, trained with an ASR proxy loss) and sums both projections into a **Qwen2.5 (1.5B or 7B)** backbone.
+**Dual continuous encoders and the 4-layer Next-Token Diffusion head**. Because extreme acoustic compression risks dropping fine phonetic content, VibeVoice pairs its acoustic $\sigma$-VAE with a parallel ~$340\mathrm{M}$ **continuous semantic encoder** (identical topology, VAE bottleneck removed, trained with an ASR proxy loss) and sums both projections into a **Qwen2.5 (1.5B or 7B)** backbone.
 
 At each step, hidden state $\mathbf{h}_t$ conditions a lightweight 4-layer **Next-Token Diffusion** head (~$123\mathrm{M}$ in the base model, ~$40\mathrm{M}$ in the real-time streaming variant) via AdaLN over $\mathbf{h}_t$ and diffusion time $\tau \in [0, 1]$:
 
@@ -407,11 +407,11 @@ Following book notation `N1–N2`, continuous diffusion time is always $\tau \in
 
 Let clean discrete sequence $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$ reside over extended vocabulary $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$.
 
-**Step 1: Factorized absorbing Markov forward kernel**. At time $\tau \in (0, 1]$, each token survives unchanged with probability $\bar{\alpha}_\tau$ or jumps to absorbing state $[\mathrm{M}]$ with probability $1 - \bar{\alpha}_\tau$:
+**Factorized absorbing Markov forward kernel**. At time $\tau \in (0, 1]$, each token survives unchanged with probability $\bar{\alpha}_\tau$ or jumps to absorbing state $[\mathrm{M}]$ with probability $1 - \bar{\alpha}_\tau$:
 
 $$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{15-13}$$
 
-**Step 2: Conditional continuous-time negative ELBO (full CTMC proof in [Appendix C §21.2](21_appendix-advanced-math.md#sec-21-2))**. Given unmasked multimodal prompt $\mathbf{p}_0$ and target response $\mathbf{r}_0 \in \mathcal{V}^{L'}$, corrupting only $\mathbf{r}_0$ via Eq. `(15-13)` yields the Rao-Blackwellized **weighted masked cross-entropy** bound formalized by **MDLM** (Sahoo et al., NeurIPS 2024, `arXiv:2406.07524`, Apache-2.0):
+**Conditional continuous-time negative ELBO (full CTMC proof in [Appendix C §21.2](21_appendix-advanced-math.md#sec-21-2))**. Given unmasked multimodal prompt $\mathbf{p}_0$ and target response $\mathbf{r}_0 \in \mathcal{V}^{L'}$, corrupting only $\mathbf{r}_0$ via Eq. `(15-13)` yields the Rao-Blackwellized **weighted masked cross-entropy** bound formalized by **MDLM** (Sahoo et al., NeurIPS 2024, `arXiv:2406.07524`, Apache-2.0):
 
 $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$
 
@@ -419,7 +419,7 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\
 
 Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, this simplifies to $1/\tau$—the exact training loss of 8B **LLaDA** (Nie et al., `arXiv:2502.09992`, MIT), DIFFA-2, and LLaDA-TTS. Because the expected masked count scales linearly with $\tau$, multiplying by $1/\tau$ balances every noise level identically (§15.4.1 proves zero variational gap under the Bayes-optimal denoiser).
 
-**Step 3: Reverse parallel unmasking and confidence / negative-entropy remasking (ReMDM, `arXiv:2503.00307`)**. Starting from fully masked $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ over $S$ annealing steps $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$—where Wang et al.'s **ReMDM** further permits iterative remasking of low-confidence unmasked tokens for error correction and inference-time scaling—stepping from $\tau_{\mathrm{src}} = \tau_{s-1}$ to $\tau_{\mathrm{dst}} = \tau_s$ evaluates the bidirectional Transformer **once** across all masked sites $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$:
+**Reverse parallel unmasking and confidence / negative-entropy remasking (ReMDM, `arXiv:2503.00307`)**. Starting from fully masked $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ over $S$ annealing steps $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$—where Wang et al.'s **ReMDM** further permits iterative remasking of low-confidence unmasked tokens for error correction and inference-time scaling—stepping from $\tau_{\mathrm{src}} = \tau_{s-1}$ to $\tau_{\mathrm{dst}} = \tau_s$ evaluates the bidirectional Transformer **once** across all masked sites $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$:
 
 1. Sample candidates $\hat{x}_i \sim p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ with temperature $T_{\mathrm{temp}}$ (or top-$p$) for all $i \in \mathcal{M}_s$;
 2. Score each masked site by **maximum confidence** $c_i = p_\theta(\hat{x}_i \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$ or **negative Shannon entropy** (Omni-Diffusion):
@@ -554,7 +554,7 @@ Verify in one line of algebra: suppose $X(\tau) = 1 - \tau$ ($\tau \sim \mathcal
 
 #### 3. Zero-Skip Derivation: DPO-ELBO Analytical Gradients, Optimal Allocation, and Antithetic Estimator
 
-**Step 1: DPO-ELBO loss and exact analytical gradients**. For Monte Carlo draw $k$ with time $\tau_k \in (0, 1]$, mask $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$, and weight $w(\tau_k) = -\bar{\alpha}'_{\tau_k}/(1 - \bar{\alpha}_{\tau_k})$, the conditional ELBO estimate is:
+**DPO-ELBO loss and exact analytical gradients**. For Monte Carlo draw $k$ with time $\tau_k \in (0, 1]$, mask $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$, and weight $w(\tau_k) = -\bar{\alpha}'_{\tau_k}/(1 - \bar{\alpha}_{\tau_k})$, the conditional ELBO estimate is:
 
 $$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_k)\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_k}\bigr) \tag{15-19}$$
 
@@ -571,7 +571,7 @@ $$\begin{aligned}
 
 Experiment `E15-12` checks every gradient entry in Eq. `(15-21)` against central finite differences, confirming maximum deviation of just **`8.79e-11`**.
 
-**Step 2: VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal**. Split fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$ into $n_\tau$ independent times $\tau_j$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau) = \mathbb{E}[Z \mid \tau]$ and $v(\tau) = \mathrm{Var}(Z \mid \tau)$, the law of total variance gives:
+**VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal**. Split fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$ into $n_\tau$ independent times $\tau_j$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau) = \mathbb{E}[Z \mid \tau]$ and $v(\tau) = \mathrm{Var}(Z \mid \tau)$, the law of total variance gives:
 
 $$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{15-22}$$
 
@@ -579,7 +579,7 @@ Read the physical meaning of both terms in Eq. `(15-22)`: outer $\mathrm{Var}_\t
 
 At fixed total budget $N_{\mathrm{mc}}$, the second term $\mathbb{E}_\tau[v(\tau)]/N_{\mathrm{mc}}$ is **completely invariant** to the split, whereas the first term shrinks strictly as $n_\tau$ grows. Setting **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$** is therefore the unique global variance minimizer.
 
-**Step 3: VRPO Pillar 2 — Antithetic Sampling**. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_k, \mathbf{u}_k)$ and $(\tau'_k = 1 - \tau_k, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_\tau - \tau_k$ when clipped to $[\epsilon_\tau, 1]$), shared across both policy and reference models (matching [Appendix C Eq. `(21-22)`](21_appendix-advanced-math.md#sec-21-2-3)):
+**VRPO Pillar 2 — Antithetic Sampling**. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_k, \mathbf{u}_k)$ and $(\tau'_k = 1 - \tau_k, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_\tau - \tau_k$ when clipped to $[\epsilon_\tau, 1]$), shared across both policy and reference models (matching [Appendix C Eq. `(21-22)`](21_appendix-advanced-math.md#sec-21-2-3)):
 
 $$\begin{aligned}
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\

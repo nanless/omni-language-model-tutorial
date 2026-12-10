@@ -115,7 +115,7 @@ Equation `(10-1)` enforces three crisp engineering invariants:
 - **Decoupled Thinker–Talker with Interleaved Text and Speech Tokens**: The Thinker backbone predicts text tokens only; its final-layer hidden state and the text token are projected into a small autoregressive speech-token decoder, which emits discrete semantic speech tokens, and a streaming Flow Matching decoder renders waveform chunks causally. Text and speech tokens are interleaved along the shared timeline; $N_t$ is chosen per chunk, so there is no fixed text-to-speech expansion ratio.
 - **128-Chunk Sliding Context**: The cerebellum keeps a fixed budget of `128` chunks—roughly the latest two minutes of interaction—and evicts the oldest chunk once full, bounding per-step inference cost over arbitrarily long sessions.
 
-#### 3. Minimal Three-Primitive Contract & Five-Step Derivation of `TaskLedger` Generation Fencing
+#### 3. Minimal Three-Primitive Contract & `TaskLedger` Generation Fencing
 
 Exposing dozens of complex external JSON schemas directly to a real-time speech cerebellum inevitably causes parameter corruption and latency blowups. Gander compresses the cerebellum-to-runtime task interface into just **three primitives**:
 
@@ -128,13 +128,13 @@ Exposing dozens of complex external JSON schemas directly to a real-time speech 
 
 When the user says "stop that last one" or "switch it to Wednesday nonstop," the runtime does not guess targets via an LLM; it runs a **deterministic target resolver** (implemented in [`turn_rollback_memory.py`](../codes/chapters/ch10/core/turn_rollback_memory.py)). Named references search active tasks before recently completed tasks; unnamed references bind only when exactly one active task exists, returning an ambiguity prompt with candidate names otherwise; "all" targets every active task.
 
-Below we apply the five-step protocol to formalize Gander's core concurrency safety invariant preventing stale async callbacks from corrupting live speech: **Execution-Generation Fencing**.
+Below we formalize Gander's core concurrency safety invariant preventing stale async callbacks from corrupting live speech: **Execution-Generation Fencing**.
 
-**Step 1 (Concurrency Race Intuition)**: At $t = 5\ \mathrm{s}$, the user asks to "search Tuesday flights to Tokyo" (an 8-second slow query). At $t = 7\ \mathrm{s}$, the user changes plans: "Actually, make it Wednesday nonstop." The Tuesday query is still in flight. If it returns first at $t = 10\ \mathrm{s}$, an unfenced agent will announce Tuesday options aloud, contradicting the user's latest intent and colliding with the Wednesday run.
+Consider the concurrency race first: at $t = 5\ \mathrm{s}$, the user asks to "search Tuesday flights to Tokyo" (an 8-second slow query). At $t = 7\ \mathrm{s}$, the user changes plans: "Actually, make it Wednesday nonstop." The Tuesday query is still in flight. If it returns first at $t = 10\ \mathrm{s}$, an unfenced agent will announce Tuesday options aloud, contradicting the user's latest intent and colliding with the Wednesday run.
 
-**Step 2 (Minimal Hand-Worked Example, matching `E10-11`)**: Task `task_1` (`flight_search`) starts at generation $g=1$. A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop fires `task_send(mode="main")`, advancing the ledger to $g=2$. When the old branch returns with generation $r=1$ and the new branch returns with $r=2$, fencing rejects $1 \ne 2$ silently as a fenced stale-generation delivery and forwards only $2 = 2$ to the cerebellum.
+Tracing a minimal hand-worked run (matching `E10-11`), task `task_1` (`flight_search`) starts at generation $g=1$. A side question on baggage triggers `task_send(mode="fork")`, leaving main generation at $g=1$. Next, switching to Wednesday nonstop fires `task_send(mode="main")`, advancing the ledger to $g=2$. When the old branch returns with generation $r=1$ and the new branch returns with $r=2$, fencing rejects $1 \ne 2$ silently as a fenced stale-generation delivery and forwards only $2 = 2$ to the cerebellum.
 
-**Step 3 (Formal State & Fencing Indicator)**: Denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$, where $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ tracks lifecycle state, $g_j \in \mathbb{Z}_{+}$ is the monotonically increasing main generation, and $\mathcal{F}_j$ tracks read-only forks.
+Formally, denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$, where $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ tracks lifecycle state, $g_j \in \mathbb{Z}_{+}$ is the monotonically increasing main generation, and $\mathcal{F}_j$ tracks read-only forks.
 
 For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$ tagged with run generation $r$ and fork flag $b_{\mathrm{fork}} \in \{0, 1\}$, the delivery admission gate $\mathcal{A}(e; \mathcal{S}_j)$ is:
 
@@ -151,7 +151,7 @@ To inspect the Boolean logic of Eq. `(10-2)` at a glance, check all four live ca
 
 **Degenerate-limit & safety check**: First, without redirection or cancellation, $r = g_j = 1$ and $\sigma_j = \mathrm{running}$, so Eq. `(10-2)` evaluates identically to $1$, recovering standard async delivery. Second, any `task_send(main)` increments $g_j \leftarrow g_j + 1$, forcing $r < g_j$ and $\mathcal{A} = 0$ for every older main run—mathematically eliminating stale overrides. Third, `task_resolve(cancel)` zeroes the leading indicator, blocking both main runs and forks.
 
-**Step 4 (Visual Guide & Back-Brain Tool Surface)**: **Figure 119** connects the full cerebellum–cerebrum contract: the cerebellum issues just 3 narrow primitives, the cerebrum pushes verified progress via `context_fetch`, `memory_search`, and `share`, and permission approvals or clarifications pause and resume cleanly via `task_resolve`.
+**Figure 119** connects the full cerebellum–cerebrum contract and back-brain tool surface: the cerebellum issues just 3 narrow primitives, the cerebrum pushes verified progress via `context_fetch`, `memory_search`, and `share`, and permission approvals or clarifications pause and resume cleanly via `task_resolve`.
 
 ![Figure 119 Gander cerebellum-brain dual-system architecture and TaskLedger execution-generation fencing](../figures_en/fig119_concept_gander_dual_brain.png)
 
@@ -161,7 +161,7 @@ To inspect the Boolean logic of Eq. `(10-2)` at a glance, check all four live ca
 2. **Inspect the center `TaskLedger` primitives and fence formula**: Across the top sit the three narrow primitives—`task_start` (create task $j$, bind epoch $r$), `task_send` (bump generation $g_j + 1$ on revision or fork a side-task), and **`task_resolve`** (cancel task, handle authorization approvals, or deliver clarifications)—directly above the red Eq. `(10-2)` admission rule.
 3. **Trace the live rebooking timeline below**: At `t = 0 s`, `① Check Tue (r = 1)` launches $\to$ at `t = 1.2 s`, the caller interrupts with `② Change to Wed: gen g_j: 1 → 2` and spawns `③ Check Wed (r = 2)` $\to$ the late Tuesday callback is silently rejected at red `× r < g_j blocked`, while the fresh Wednesday result passes green `④ Allow Playback`. The bottom limit banner stresses that irreversible writes (charges, emails) still need auth gates, idempotency keys, and compensation.
 
-**Step 5 (Falsifiable Failure Boundary)**: Whenever an external tool triggers irreversible side effects (such as charging a payment gateway), generation fencing only stops stale results from being spoken aloud—it cannot roll back already committed external writes. All mutating actions still require permission gates and idempotency keys.
+**Failure Boundary**: Whenever an external tool triggers irreversible side effects (such as charging a payment gateway), generation fencing only stops stale results from being spoken aloud—it cannot roll back already committed external writes. All mutating actions still require permission gates and idempotency keys.
 
 The table below summarizes official benchmarks for `Gander` (`arXiv:2609.08977`) across 2,052 full-duplex streaming utterances and multimodal suites (2026-09 release, full-duplex streaming inference, 2.7M-sample multi-stage post-training):
 
@@ -218,7 +218,7 @@ Enterprise outbound and support agents must interoperate cleanly with the 60-yea
 
 <a name="sec-10-2-2"></a>
 
-### 10.2.2 Five-Step Derivation: V2V Critical-Path Decomposition & Right-Skewed Tail Amplification
+### 10.2.2 V2V Critical-Path Decomposition & Right-Skewed Tail Amplification
 
 Cross-linguistic conversation analysis (Stivers et al., 2009; Chapter 9) places modal human turn gaps near **200 ms**, while psycholinguistic evidence (Levinson, 2016) shows brain response planning exceeds `600 ms`—requiring anticipatory overlap. Voice agents exhibit three sharp thresholds: V2V below **500 ms** feels crisp; **500–800 ms** introduces noticeable lag; crossing **1,000–1,200 ms** convinces callers the line dropped, sparking "Hello?" double-talk collisions.
 
@@ -238,22 +238,18 @@ The table below budgets per-hop latency for a 2026 8-hop cascaded stack versus a
 
 > Note: Narrower totals relative to raw row sums reflect streaming overlap $\Delta_{\mathrm{ovl}}$ in Eq. `(10-4)`. Across this book, three V2V benchmarks map cleanly to distinct regimes: [Quickstart](00a_quickstart.md) (`1,150 ms`, 5-stage didactic estimate), this chapter's `E10-01`/`E10-02` (`785.0 ms` 8-hop production median, `P95 = 927.6 ms`), and [Appendix B](20_appendix-guide.md) `E20-10` (`1,001.8 ms` / `P95 = 1,297 ms` heavy-tail triage scenario).
 
-During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an `800 ms` SLA, and then suffer severe SLA breaches in production. Below we derive **serial right-skewed tail amplification** via the five-step protocol (see Appendix C §21.5 for formal queueing and $p_{99}$ tail convergence bounds).
-
-#### Step 1: Physical & Probabilistic Intuition
+During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an `800 ms` SLA, and then suffer severe SLA breaches in production. Below we derive **serial right-skewed tail amplification** quantitatively (see Appendix C §21.5 for formal queueing and $p_{99}$ tail convergence bounds).
 
 Single-hop network transit or GPU inference never follows a symmetric Gaussian bell curve. Every hop has a hard physical floor (speed of light plus minimum matrix-multiply time, strictly positive) paired with a heavy right tail (one packet retry, garbage-collection pause, or GPU batch queue spike multiplies latency severalfold).
 
 When $M$ right-skewed hops sit in series, even if every hop runs fast `95%` of the time, any single hop hitting its tail delays the whole turn. Consequently, the sum of medians systematically underestimates both the median of the sum and its upper quantiles.
 
-#### Step 2: Minimal Two-Hop Hand Example
 
 Consider a 2-hop independent pipeline where each hop follows a shifted log-normal distribution $L_i = f_i + m_i \exp(Z_i)$ with $Z_i \sim \mathcal{N}(0, \sigma_i^2)$, deterministic floor $f_i$, and excess median $m_i$. Set $f_1=f_2=50\ \mathrm{ms}$, $m_1=m_2=100\ \mathrm{ms}$, and $\sigma_1=\sigma_2=0.5$:
 
 - **Naive sum of medians**: $\mathrm{P50}(L_1) + \mathrm{P50}(L_2) = 150 + 150 = \mathbf{300.0\ \mathrm{ms}}$.
 - **True mean & standard deviation**: Single-hop mean is $50 + 100\,e^{0.125} \approx 163.31\ \mathrm{ms}$, putting the 2-hop mean at **$326.63\ \mathrm{ms}$** (`+26.63 ms` above summed medians). Single-hop standard deviation is $\sqrt{100^2(e^{0.25}-1)e^{0.25}} \approx 60.39\ \mathrm{ms}$, so independent addition gives total standard deviation $\sqrt{2}\times 60.39 \approx 85.40\ \mathrm{ms}$, pushing `P95` past `480 ms` (`>1.6×` the naive sum).
 
-#### Step 3: Step-by-Step Closed-Form Moments & Overlap Reduction
 
 Why does the mean systematically exceed the median for shifted log-normal hops $L_i = f_i + m_i \exp(Z_i)$ ($Z_i \sim \mathcal{N}(0, \sigma_i^2)$)? By **Jensen's inequality** for convex functions, the exponential stretches positive delays far more than it compresses speedups—for instance, $e^{+1} = 2.72$ and $e^{-1} = 0.37$ average to `1.54`, well above the midpoint `1.0`.
 
@@ -284,7 +280,6 @@ In experiment `E10-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade'
 - **Optimized 7-hop cascade**: Unified CSR plus speculative prefill pulls `P95` down to **`421.4 ms`**.
 - **4-hop Native S2S**: `P50 = 297.8 ms`, `P95 = 343.9 ms`, achieving **`100.0%`** pass rate against the `500 ms` fluent line.
 
-#### Steps 4 & 5: Visual Guide & Failure Boundary
 
 ![Figure 50 End-to-end V2V latency waterfalls and quantile tail amplification across cascaded, speculative, and native S2S pipelines](../figures_en/fig50_ch10_v2v_latency_waterfall.png)
 
@@ -562,15 +557,12 @@ Two iron laws of voice-agent economics follow directly:
 
 <a name="sec-10-4-2"></a>
 
-### 10.4.2 Five-Step Derivation: Native S2S Quadratic Billing $O(K^2)$ & Cache-Busting Spikes
+### 10.4.2 Native S2S Quadratic Billing $O(K^2)$ & Cache-Busting Spikes
 
-Cascaded pipelines compress speech down to sparse text (`~2.5 tok/s`) before reaching the LLM. Native S2S models retain `10–25` audio tokens per second (`4×–10×` denser than text) in session history to preserve vocal nuance—unlocking quadratic billing exposure derived below.
-
-#### Step 1: Physical & Billing Intuition
+Cascaded pipelines compress speech down to sparse text (`~2.5 tok/s`) before reaching the LLM. Native S2S models retain `10–25` audio tokens per second (`4×–10×` denser than text) in session history to preserve vocal nuance—unlocking the quadratic billing exposure derived below.
 
 Autoregressive Transformers possess no free short-term memory. On turn $k$, self-attention must re-read every audio token accumulated across turns $1$ through $k-1$. As calls lengthen, each new turn re-processes an ever-longer audio history, making cumulative input tokens grow as an arithmetic series—scaling quadratically as **$O(K^2)$**.
 
-#### Step 2: Minimal Hand Example (OpenAI `gpt-realtime-2.1`, 5-Min 10-Turn Call)
 
 Using `2026-12-08` verified rates, OpenAI `gpt-realtime-2.1` tokenizes audio input at **10 tok/s** (`600 tok/min`) and audio output at **20 tok/s** (`1,200 tok/min`), billed at **`$32.00/M`** uncached audio input, **`$0.40/M` cached audio input** (`98.75%` discount), and **`$64.00/M`** audio output (text: `$4.00 / $0.40 / $24.00` per million).
 
@@ -590,7 +582,6 @@ Summing all four cost terms (fresh audio input `$0.0384`, audio output `$0.1536`
 - **Healthy prefix cache hits**: Re-sent history costs only `$0.00648`, plus `$0.0172` text, totaling **`$0.21568`** over 5 minutes or **`$0.0431/min`** (live deployments with higher talk ratios and tool retries typically span `$0.043–$0.11/min`).
 - **Prefix mutation cache bust**: Injecting a wall-clock timestamp or live RAG snippet into the system prompt **prefix** breaks prefix hashes every turn. All `16,200` history tokens jump `80×` to **`$0.5184`** (`68.2%` of the bill), text rises to `$0.0496` (`+$0.0324`), and the 5-minute call jumps to **`$0.7600`** (**`$0.1520/min`**)—a **`3.52×`** surge!
 
-#### Step 3: General Closed Form & Sliding-Window Compression Cap
 
 Across $K$ turns with fresh audio input $\delta_{\mathrm{in}}$, output $\delta_{\mathrm{out}}$, and per-turn history growth $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$, uncompressed cumulative audio input tokens obey:
 
@@ -625,7 +616,6 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 | **Two-Tier / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | Comp. `~$0.145` / Raw `$0.212` / 2-tier `~$0.290` | Gemini comp. **`~$0.029`**, raw **`$0.0423`**; `gpt-live-1.1` **`~$0.058`** | `$0.050` frontend + backend tokens; compress uncached |
 | **Self-Hosted H100 FP8 Decoupled (Compute)** | `vLLM-Omni` (`35%` util, ex-labor) | `$0.017–$0.024` (`$0.030` w/ trans.) | **`$0.0033–$0.0048`** (`$0.006` w/ trans.) | Diurnal headroom & monthly volume (§10.4.3) |
 
-#### Steps 4 & 5: Visual Guide & Failure Boundary
 
 ![Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 

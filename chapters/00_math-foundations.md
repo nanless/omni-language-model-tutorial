@@ -195,7 +195,7 @@ $$\begin{aligned}
 | 音频文件 | 组别与关键参数 | 时间戳听音线索 | 听完带走什么 |
 |---|---|---|---|
 | [`ch00_alias_clean_16k.wav`](../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav) | 混叠组 · $16\ \mathrm{kHz}$ 洁净对照（增益 `0.50`） | `0.0–2.0 s` 音调从 $400\ \mathrm{Hz}$ 单调平滑爬升至 $3600\ \mathrm{Hz}$ | 全程低于 $8\ \mathrm{kHz}$ 奈奎斯特上限，无任何折返伪影 |
-| [`ch00_alias_folded_4k.wav`](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav) | 混叠组 · 无滤波 $4\times$ 抽样（$16\ \mathrm{kHz}$ 通用容器） | `0.0–1.0 s` 升至 $2000\ \mathrm{Hz}$；**`1.0 s` 撞墙后突然掉头下滑**至 $400\ \mathrm{Hz}$ | 亲耳确认欠采样会令高频倒折成低频假音，且事后不可逆 |
+| [`ch00_alias_folded_4k.wav`](../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav) | 混叠组 · 无滤波 $4\times$ 抽样（$16\ \mathrm{kHz}$ 通用容器） | `0.0–1.0 s` 升至 $2000\ \mathrm{Hz}$；**`1.0 s` 触顶折返后突然掉头下滑**至 $400\ \mathrm{Hz}$ | 亲耳确认欠采样会令高频倒折成低频假音，且事后不可逆 |
 | [`ch00_pcm_16bit.wav`](../codes/chapters/ch00/audio/ch00_pcm_16bit.wav) | 量化组 · $16$-bit PCM（实测 SQNR `90.78 dB`） | `0.0–2.0 s` 三元音谐波短句（$\mathrm{CF}=10.3\ \mathrm{dB}$），首尾轻声处背景漆黑洁净 | 16 比特虽比满幅正弦少 $7.31\ \mathrm{dB}$ 峰均比，仍远超人耳听阈 |
 | [`ch00_pcm_4bit_quant.wav`](../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav) | 量化组 · $4$-bit 16 台阶（实测 SQNR `18.36 dB`） | `0.0–0.3 s` 与 `1.6–2.0 s` **轻声起落处冒出明显沙哑嘶声与颗粒杂音** | 低位深台阶过粗时，量化误差不再像轻柔白噪而呈刺耳失真 |
 
@@ -706,7 +706,7 @@ t_{\mathrm{stream}}[m] &= \operatorname{round}\!\left(\frac{m}{f_{\mathrm{stream
 
 每来一个编码器连续输出向量 $\mathbf{z}_e \in \mathbb{R}^D$，就在码本里寻找欧氏距离最近的原型向量 $\mathbf{e}_{k^*}$ 替换它，同时记录整数编号 $k^*$。在几何上，这等价于把高维空间划分成 $K$ 个沃罗诺伊（Voronoi）凸多面体单元，落入同一单元内的所有连续向量全部映射到同一个中心点。
 
-这一操作在反向传播时立刻碰上一堵数学墙：最近邻索引 $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ 是一个分段常数阶梯函数。只要 $\mathbf{z}_e$ 没有恰好踩在两个单元的分界超平面上，对 $\mathbf{z}_e$ 做微小扰动不会改变最近邻编号 $k^*$，从而 $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ 几乎处处成立，解码器的重建误差梯度完全传不回编码器。
+这一操作在反向传播时立刻面临不可微障碍：最近邻索引 $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ 是一个分段常数阶梯函数。只要 $\mathbf{z}_e$ 没有恰好踩在两个单元的分界超平面上，对 $\mathbf{z}_e$ 做微小扰动不会改变最近邻编号 $k^*$，从而 $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ 几乎处处成立，解码器的重建误差梯度完全传不回编码器。
 
 为了跨越不可微障碍，VQ-VAE 引入**直通估计器（Straight-Through Estimator, STE）**。定义“停止梯度”算子 $\operatorname{sg}[\cdot]$：在前向计算时它等于恒等映射 $\operatorname{sg}[\mathbf{u}] = \mathbf{u}$，在反向求导时其雅可比强制为零 $\partial \operatorname{sg}[\mathbf{u}] / \partial \mathbf{u} = \mathbf{0}$。借助这一技巧，量化输出与完整训练目标写作：
 
@@ -1184,7 +1184,7 @@ $$v(x, \tau; \mu) = \mu - \frac{1 - \sigma_1}{1 - (1 - \sigma_1)\tau}(x - \tau\m
 | **关卡 2b** | `(0-23)` ～ `(0-26)` | 连续性方程、OT-CFM 梯度等价、Euler/Midpoint 与 CFG | 第 3、6、8、12、15 章 |
 | **关卡 3（按需）** | 附录 C（`21_appendix-advanced-math.md`） | 音频 RL（DPO/GRPO/GSPO/DiffRO）、离散扩散、InfoNCE/FAD、FOA 空间声学、排队延迟与海森量化 | 第 11～18 章（首遍无需预先推导） |
 
-除本章四道主线关卡外，若干局部专有工具将在首次登场的章节中以自包含微桥接框直接给出，无需提前跨章查阅，例如第 2 章对比损失、第 3/6 章对抗判别与音频 DiT、第 4 章稀疏 MoE 以及第 10/12 章 Roofline 带宽直觉。
+除本章四道主线关卡外，若干局部专有工具将在首次登场的章节中以自包含微桥接框直接给出，无需提前跨章查阅：如[第 2 章 §2.3](02_acoustic-frontends-ssl.md#sec-2-3) 的 InfoNCE 与 Gumbel-Softmax、[第 3 章 §3.1](03_neural-codecs-tokenizers.md#sec-3-1) 与[第 6 章](06_tts-speech-generation.md)的对抗判别器与音频 DiT、[第 4 章 §4.4](04_multistream-omni-architectures.md#sec-4-4) 的稀疏 MoE 与 Gated DeltaNet，以及[第 10 章 §10.4](10_voice-agent-engineering.md#sec-10-4) 衔接[第 12 章 §12.1](12_streaming-serving-edge.md#sec-12-1) 的 HBM 显存带宽 Roofline 直觉。
 
 <a name="sec-0-6-2"></a>
 

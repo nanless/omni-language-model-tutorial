@@ -58,9 +58,7 @@ This interface map yields a unifying **system co-design principle** for the enti
 
 In edge-to-cloud multimodal gateways, engineers often consider a tempting bandwidth shortcut: compress each microphone channel independently into low-bitrate discrete tokens via Mimi or EnCodec, ship the token streams to the cloud, decode them, and run beamforming server-side.
 
-Wave physics immediately refutes this shortcut: **independent per-channel neural coding systematically destroys inter-microphone phase coherence and collapses spatial nulls**. We prove this quantitatively following our five-step protocol.
-
-#### Step 1: Physical and Geometric Intuition
+Wave physics immediately refutes this shortcut: **independent per-channel neural coding systematically destroys inter-microphone phase coherence and collapses spatial nulls**. We prove this quantitatively below.
 
 A uniform linear array keeps target speech distortionless while carving spatial nulls dozens of decibels deep toward off-axis interference by relying on microsecond-accurate path-length differences across microphones.
 
@@ -68,7 +66,6 @@ Why do path differences become complex exponentials? Place two microphones space
 
 Classical linear beamformers apply exact complex weights to align target phase and destructively cancel interference. Single-channel neural audio codecs, by contrast, optimize log-magnitude spectra and monaural perception; they never lock sub-millisecond cross-channel absolute phase. Once each microphone passes through independent quantization and vocoder synthesis, random cross-channel phase jitter leaks canceled interference straight through the null and even partially cancels the target voice.
 
-#### Step 2: Minimal Hand-Calculated Toy Example (4-Mic ULA & 4-Arrow Cancellation Intuition)
 
 Consider a classical $M_{\mathrm{mic}} = 4$ uniform linear array (ULA) with inter-element spacing $d = 0.04\ \mathrm{m}$, speed of sound $c = 343.0\ \mathrm{m/s}$, and narrowband frequency $f = 2{,}000\ \mathrm{Hz}$ (half-wavelength $\lambda/2 = 0.08575\ \mathrm{m} > d$, preventing spatial grating-lobe aliasing). Place sensors at $x_m = m d$ ($m = 0, 1, 2, 3$), with broadside $\theta = 0^\circ$ straight ahead and $\theta > 0^\circ$ to the right:
 
@@ -84,7 +81,6 @@ $$\mathbf{w}_{\mathrm{DSB}}^H \mathbf{a}_i = \frac{1}{4}\bigl[(1 + 0.509 - 0.482
 
 This resultant arrow has squared length $0.007^2 + 0.442^2 \approx \mathbf{0.1959}$ (only `-7.080 dB` attenuation) because four equal-length arrows fail to close back to the origin, lifting output SINR to just `7.025 dB`. By contrast, the **MVDR** filter derived below tunes the length and angle of all four arrows so the target arrows still sum to exact `1.0` while the $+45^\circ$ interferer arrows bend into an almost closed polygon—collapsing resultant magnitude to `0.00137` (**`-57.254 dB`**)!
 
-#### Step 3: Zero-Skip Derivation and Independent-Channel Phase-Jitter Collapse
 
 At narrowband STFT frequency bin $f$, the 4-microphone observation vector obeys:
 
@@ -128,7 +124,6 @@ Even a tiny `15°` cross-channel phase jitter lifts the interference null from `
 
 Multi-microphone front-ends must therefore enforce a hard cascade order: **Coherent multi-mic raw PCM → AEC → WPE → linear MVDR / spatial extraction → neural audio codec / omni-modal LLM**.
 
-#### Steps 4 & 5: Architecture Diagram Walkthrough and Failure Boundary
 
 ![Figure 130: System Bridge from Microphone Array Physical Front-Ends (AEC/WPE/MVDR) to Neural Audio Codecs and Omni-Modal LLMs](../figures_en/fig130_concept_array_to_omni_bridge.png)
 
@@ -150,13 +145,11 @@ Yet researchers and production teams repeatedly hit the **SE-ASR Mismatch Parado
 
 Iwamoto et al. (Interspeech 2022, `arXiv:2201.06685`) introduced **Orthogonal Projection-Based Decomposition (OPD)**, later extended by Ochiai et al. (2024, `arXiv:2404.14860`) into the **Artifact-Biased SDR (AB-SDR)** metric, exposing the exact linear-algebraic mechanism behind this paradox.
 
-#### Step 1: Physical and Geometric Intuition
 
 Picture a 1-second `16,000`-sample waveform as a single arrow inside `16,000`-dimensional space. Raw noisy speech $\mathbf{y} = \mathbf{s} + \mathbf{n}$ sounds rough, yet it lies completely inside the flat two-dimensional **physical plane** spanned by clean speech $\mathbf{s}$ and natural ambient noise $\mathbf{n}$—like drawing strictly on a sheet of paper. Modern speech encoders pretrained on massive multi-condition corpora (Whisper, WavLM, Qwen-AuT) have seen this flat plane millions of times and tolerate stationary ambient noise well.
 
 Aggressive single-channel nonlinear time-frequency masks, by contrast, carve out **nonlinear processing artifacts** that never exist in natural acoustics—isolated watery "musical-noise" peaks, punctured voiceless fricatives, and phase tears. Geometrically, these artifacts stab perpendicularly off the flat sheet into the **orthogonal complement**. To downstream LLMs, perpendicular artifacts are out-of-distribution (OOD) attacks roughly ten times more destructive to WER than residual stationary noise.
 
-#### Step 2: Minimal 3D Hand-Calculated Toy Example & Observation Adding (OA) Intuition
 
 Shrink `16,000` dimensions down to 3 for hand calculation: let clean speech be $\mathbf{s} = [1.0, 0.0, 0.0]^\top$ and noise be $\mathbf{n} = [0.2, 1.0, 0.0]^\top$. We intentionally keep $\mathbf{s}^\top \mathbf{n} = 0.2 \ne 0$ to test non-orthogonal finite signals; together they still span the horizontal $x\text{-}y$ floor. Suppose a nonlinear single-mic enhancer outputs $\hat{\mathbf{s}} = 0.8\mathbf{s} + 0.25\mathbf{n} + [0, 0, 0.4]^\top = [0.85, 0.25, 0.40]^\top$, where the vertical third entry `[0, 0, 0.4]` is harsh musical-noise artifact:
 
@@ -171,7 +164,6 @@ $$\hat{\mathbf{y}}(0.5) = 0.5\,\hat{\mathbf{s}} + 0.5\,\mathbf{y} = [1.025,\ 0.6
 
 Watch what just happened: **target power actually rises from $0.85^2 = 0.7225$ to $1.025^2 = 1.0506$, while orthogonal artifact power drops fourfold from $0.40^2 = 0.1600$ to $0.20^2 = 0.0400$**! Target $\mathrm{SAR}_{\mathrm{tgt}}$ jumps `+7.65 dB` from `6.55 dB` to **`14.19 dB`**, and $\mathrm{AB\text{-}SDR}$ rebounds from `-3.619 dB` to **`+1.233 dB`**—crushing OOD artifacts with a single addition and zero retraining.
 
-#### Step 3: Zero-Skip OPD Derivation and the Observation Adding (OA) Monotonic-SAR Theorem
 
 Let raw noisy speech be $\mathbf{y} = \mathbf{s} + \mathbf{n} \in \mathbb{R}^N$ with full-column-rank matrix $\mathbf{A} = [\mathbf{s}, \mathbf{n}] \in \mathbb{R}^{N \times 2}$. Define the 1D speech orthogonal projector $\mathbf{P}_s = \frac{\mathbf{s}\mathbf{s}^\top}{\|\mathbf{s}\|_2^2}$ and the 2D physical-subspace projector $\mathbf{P}_{sn} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1}\mathbf{A}^\top$.
 
@@ -240,7 +232,6 @@ Compare linear MVDR beamforming on the same scene (`E14-03`): MVDR maintains exa
 
 This explains a core rule from far-field meeting benchmarks such as CHiME-8 and NOTSOFAR-1 (`arXiv:2401.08887`, `2407.16447`): **delegate spatially separable interference to linear multi-mic front-ends first; when single-mic nonlinear SE is unavoidable without back-end fine-tuning, apply Observation Adding (OA) or end-to-end joint training (e.g., ESPnet-SE++, `arXiv:2207.09514`)**.
 
-#### Steps 4 & 5: Diagram Walkthrough, 4-Clip Audition Set, and Failure Boundary
 
 ![Figure 69: The SE-ASR Mismatch Paradox — Iwamoto Orthogonal Projection Decomposition, Monotonic SAR Gain Under Observation Adding, and the U-Shaped WER Curve](../figures_en/fig69_ch14_se_asr_opd_oa.png)
 
@@ -266,7 +257,7 @@ This explains a core rule from far-field meeting benchmarks such as CHiME-8 and 
 
 ## 14.2 Generative Speech Enhancement and Universal Speech Restoration
 
-When single-channel speech suffers simultaneous severe degradations—negative SNR (`< 0 dB`), heavy reverberation, clipping, packet loss (PLC), and narrowband truncation—discriminative masking models hit a fundamental statistical wall: **minimizing MSE or L1 loss under high uncertainty forces regression to the posterior conditional mean, smearing high-frequency formants into muffled, metallic speech**.
+When single-channel speech suffers simultaneous severe degradations—negative SNR (`< 0 dB`), heavy reverberation, clipping, packet loss (PLC), and narrowband truncation—discriminative masking models encounter a fundamental statistical limitation: **minimizing MSE or L1 loss under high uncertainty forces regression to the posterior conditional mean, smearing high-frequency formants into muffled, metallic speech**.
 
 A three-line toy calculation exposes this wall instantly. Suppose a noisy fricative frame has an equal 50/50 chance—due to slight pitch shift—of placing a sharp harmonic peak in band 2 (`[0, 10, 0]`) or in band 3 (`[0, 0, 10]`). To minimize squared error, a discriminative MSE regressor must output their arithmetic average **`[0, 5, 5]`**—flattening energy, halving peak height, and making the voice sound muffled. A generative model sampling from the clean speech manifold commits cleanly to one crisp mode (`[0, 10, 0]` or `[0, 0, 10]`), resynthesizing bright, natural speech.
 
@@ -390,7 +381,7 @@ Below we build physical 3D localization intuition with a ruler and two ears, int
 
 <a name="sec-14-3-1"></a>
 
-### 14.3.1 Binaural Cone of Confusion vs. Five-Step Derivation of First-Order Ambisonics (FOA / AmbiX)
+### 14.3.1 Binaural Cone of Confusion and First-Order Ambisonics (FOA / AmbiX)
 
 Before writing any equations, measure the distance between two human ears with a ruler: ear centers sit roughly $d_{\mathrm{ear}} \approx 0.18\ \mathrm{m}$ apart, matching a spherical head of radius $a_{\mathrm{head}} = 0.0875\ \mathrm{m}$ (diameter $0.175\ \mathrm{m}$). When someone speaks directly to your left ($\phi = +90^\circ$), the sound wave hits your left ear first and must wrap around half your skull to reach your right ear:
 
@@ -416,9 +407,7 @@ $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{l
 > 2. **Inspect the left side of `(b)` (Cone of Confusion Knot)**: The horizontal dashed line is the interaural axis; the red dashed cone intersects both front source $S_1$ (`+45°`) and rear source $S_2$ (`+135°`). Because both share identical left-right path differences ($\Delta d_1 = \Delta d_2$), bare binaural ITD/ILD enters a front-back blind spot.
 > 3. **Follow the green arrow on `(b)` right (4-Channel FOA Fix)**: First-Order Ambisonics captures four coincident orthogonal channels—omnidirectional pressure $W$ plus signed dipoles $X$ (`Front+ / Back−`), $Y$ (`Left+ / Right−`), and $Z$ (`Up+ / Down−`). The sign of $X$ alone separates front (`+`) from back (`−`) in a single frame, breaking the cone of confusion permanently!
 
-To give omni-modal LLMs a **device-agnostic, non-individualized, full-sphere single-frame** representation, industry standardizes on **AmbiX First-Order Ambisonics (FOA)**. Its two conventions are easy to remember: **ACN** (Ambisonic Channel Number) fixes channel order strictly as $[W_{\mathrm{FOA}}, Y, Z, X]$; **SN3D** (Schmidt Semi-Normalized 3D) sets both zeroth- and first-order peak normalization gains to exact `1` (eliminating legacy FuMa's extra $1/\sqrt{2}$ factor on $W$). We derive its physics via our five-step protocol.
-
-#### Step 1: Physical and Geometric Intuition
+To give omni-modal LLMs a **device-agnostic, non-individualized, full-sphere single-frame** representation, industry standardizes on **AmbiX First-Order Ambisonics (FOA)**. Its two conventions are easy to remember: **ACN** (Ambisonic Channel Number) fixes channel order strictly as $[W_{\mathrm{FOA}}, Y, Z, X]$; **SN3D** (Schmidt Semi-Normalized 3D) sets both zeroth- and first-order peak normalization gains to exact `1` (eliminating legacy FuMa's extra $1/\sqrt{2}$ factor on $W$). We derive its spatial encoding physics below.
 
 First-Order Ambisonics places four virtual coincident capsules at one point in space: one omnidirectional pressure capsule $W_{\mathrm{FOA}}$ (equal `+1` gain in every direction) plus three mutually orthogonal "figure-of-eight" velocity-gradient dipoles $(X, Y, Z)$. A **figure-of-eight polarity** means $X$ outputs `+1` for front sound, `-1` (inverted) for rear sound, and `0` for side sound; $Y$ outputs `+1` left and `-1` right; $Z$ outputs `+1` up and `-1` down.
 
@@ -426,7 +415,6 @@ Taking the real part of the conjugate product between pressure and 3D particle v
 
 > **Global Notation Collision Guard (`N3` / `N6`)**: Throughout this textbook we denote the FOA omnidirectional pressure channel with subscript **$W_{\mathrm{FOA}}$**, never bare $\mathbf{W}$ (reserved for neural projection weights) or $w_i$ (text tokens). Boldface 3D spatial vectors $\mathbf{u}, \mathbf{v}, \mathbf{I}_a$ in this chapter correspond one-to-one with arrow notation $\vec{u}, \vec{V}, \vec{I}_a$ in [Appendix C §21.4](21_appendix-advanced-math.md#sec-21-4).
 
-#### Step 2: Minimal Hand-Calculated Toy Example (AmbiX Encoding & 3D DOA Recovery)
 
 Fix a right-handed 3D frame: $+x$ front ($\phi = 0^\circ$), $+y$ left ($\phi = +90^\circ$), and $+z$ up (elevation $\theta = +90^\circ$). The unit source-direction vector pointing from origin toward the source is $\mathbf{u}(\phi, \theta) = [\cos\theta\cos\phi,\ \cos\theta\sin\phi,\ \sin\theta]^\top$.
 
@@ -434,7 +422,6 @@ Consider a unit free-field plane wave $s[n]$ arriving from due left $(\phi = +90
 
 With velocity vector $\mathbf{v} = [X, Y, Z]^\top = [0, s, 0]^\top$, active intensity is $\mathbf{I}_a = \operatorname{Re}(W_{\mathrm{FOA}}^* \mathbf{v}) = |s|^2 [0, 1, 0]^\top$, immediately recovering $\hat{\phi} = \operatorname{atan2}(1, 0) = +90^\circ$ and $\hat{\theta} = 0^\circ$ unambiguously from a single frame.
 
-#### Step 3: Zero-Skip AmbiX Encoding, Active Intensity, and Diffuseness Derivation
 
 Under the AmbiX (ACN/SN3D) convention, a single far-field source $s[n]$ from direction $(\phi, \theta)$ encodes into the 4-channel first-order spherical-harmonic vector:
 
@@ -594,13 +581,11 @@ We examine two unforgiving physical laws: how Ambisonics spherical harmonics rem
 
 ### 14.4.1 [★★ Advanced] $\mathrm{SO}(3)$ Wigner-D First-Order Rotation Equivariance and Head-Motion Stabilization
 
-#### Step 1: Physical and Geometric Intuition
 
 Wearers of smart glasses or headsets constantly nod, tilt, and turn their heads while speaking. If a spatial LLM remembers "the speaker on my left" directly in raw head-mounted microphone coordinates, a $45^\circ$ head turn to the left instantly moves that speaker to straight ahead, scrambling multi-turn speaker identity and spatial memory.
 
 Fortunately, AmbiX FOA forms an exact linear representation of the 3D rotation group $\mathrm{SO}(3)$. For any head rotation, left-multiplying the four audio channels by a $4 \times 4$ real orthogonal matrix derived from IMU orientation losslessly stabilizes the sound field back into world-locked coordinates—leaving total acoustic energy and diffuseness completely unchanged.
 
-#### Step 2: Minimal Hand-Calculated Toy Example (`+90°` Pure Yaw Rotation)
 
 Take a source straight ahead at $\mathbf{u} = [1, 0, 0]^\top$, whose AmbiX ACN vector $[W_{\mathrm{FOA}}, Y, Z, X]^\top$ is $\mathbf{b} = [1, 0, 0, 1]^\top$. Rotate the sound field counterclockwise by $+90^\circ$ around $+z$ (equivalent to the wearer turning their head $90^\circ$ right, shifting the front source onto the wearer's $+y$ left axis).
 
@@ -608,7 +593,6 @@ The 3D rotation matrix $\mathbf{R}_z(90^\circ) = \begin{bmatrix} 0 & -1 & 0 \\ 1
 
 Holding omnidirectional pressure fixed at $W'_{\mathrm{FOA}} = W_{\mathrm{FOA}} = 1$ and repacking into ACN order gives $\mathbf{b}' = [1, 1, 0, 0]^\top$—matching the due-left plane wave from `§14.3.1` exactly.
 
-#### Step 3: Zero-Skip Derivation of $\mathrm{SO}(3)$ Equivariance and Invariance
 
 Any 3D rigid rotation is parameterized by intrinsic Z-Y-X Euler angles (yaw $\alpha_{\mathrm{yaw}}$, pitch $\beta_{\mathrm{pitch}}$, roll $\gamma_{\mathrm{roll}}$) as an element $\mathbf{R} \in \mathrm{SO}(3)$:
 
@@ -658,13 +642,11 @@ Spatial audio LLMs (such as Spatial-Omni and wearable headsets) exploit Eq. `(14
 
 In Chapters 9–10, `200–300 ms` stood as the gold latency threshold for conversational agents, and Chapter 3's `80 ms` Mimi frame hop felt brisk. Yet dropping the exact same neural denoiser or codec into an **open-fit / vented hearing aid** or **transparency-mode hearable** collides head-on with audio engineering's harshest physical law: the **`<5 ms` Acoustic Comb-Filtering Wall**.
 
-#### Step 1: Physical and Perceptual Intuition
 
 To eliminate the booming "occlusion effect" of one's own voice, most mild-to-moderate hearing aids use open domes or acoustic vents. Ambient sound therefore leaks directly through the vent to the eardrum with near-zero delay (`< 0.1 ms`), while processed audio passing through mic, ADC, STFT framing, neural enhancement, DAC, and receiver arrives $\tau_p$ milliseconds later.
 
 These two coherent acoustic paths sum linearly at the eardrum. Every odd half-wavelength frequency cancels destructively, slicing dense, sharp spectral troughs across speech formants like the teeth of a steel comb—producing an unmistakable hollow "tin-can echo" and rapid listening fatigue.
 
-#### Step 2: Minimal Hand-Calculated Toy Example (`12 ms`, `5 ms` Wall, vs. `2 ms` Latency)
 
 Set direct leakage gain $g_d = 1.0$ and hearing-aid processed gain $g_p = 0.85$, and count interference notches inside the core speech band `[300, 4000] Hz`:
 
@@ -672,7 +654,6 @@ Set direct leakage gain $g_d = 1.0$ and hearing-aid processed gain $g_p = 0.85$,
 - **Psychoacoustic ceiling ($\tau_p = 5.0\ \mathrm{ms}$)**: First notch sits at $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.005} = \mathbf{100.0\ \mathrm{Hz}}$ with spacing $\Delta f = \frac{1}{0.005} = \mathbf{200.0\ \mathrm{Hz}}$, pinning notches at **`100, 300, 500, 700, 900, …, 3900 Hz`**. That puts **`19` deep troughs** in closed `[300, 4000] Hz` (`300 Hz` hits the left edge; `18` sit strictly inside `(300, 4000) Hz`), cutting across $F_1 / F_2 / F_3$ formants at the absolute limit of comfort.
 - **Ultra-low-latency hearing-aid target ($\tau_p = 2.0\ \mathrm{ms}$)**: First notch moves out to **`250.0 Hz`** with spacing **`500.0 Hz`**, leaving only **`7` broad ripples** (`6` at typical `1.5 ms` hearing-aid DSP and `4` at `1.0 ms`), keeping coloration barely perceptible.
 
-#### Step 3: Zero-Skip Comb-Filter Frequency Response Derivation and Engineering Breakthroughs
 
 Superposing direct sound with a processed path delayed by $\tau_p$ seconds and scaled by $g_p$ forms a feedforward comb filter:
 
@@ -710,7 +691,6 @@ This table shows unambiguously why standard `20–80 ms` neural codecs and autor
 3. **Strictly Causal Lightweight Recurrent / State-Space Networks (Causal RNN / Mamba)**: Run directly on ultra-low-power MCU / DSP silicon to push end-to-end algorithmic latency down to **`0.3–1.3 ms`**.
 4. **Dual-Track Heterogeneous Control (Fast Front-End + Slow LLM)**: Run only `<2 ms` ultra-low-latency beamforming and masking on the inline ear-canal audio path, while placing heavy multimodal LLMs on a **slow side-channel (`200–500 ms`)** that recognizes scenes, parses user voice commands, and adjusts low-rate steering controls for the fast front-end without ever touching the comb-filtering wall.
 
-#### Steps 4 & 5: Diagram Walkthrough, A/B Comb-Filter Audition, and Failure Boundary
 
 ![Figure 71: The Open-Fit Hearing-Aid <5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies](../figures_en/fig71_ch14_hearing_aid_comb_wall.png)
 

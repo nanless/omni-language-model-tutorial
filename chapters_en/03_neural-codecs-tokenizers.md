@@ -17,13 +17,13 @@ Chapter 2 solved how an LLM *listens* to waveforms. Whenever a model must **spea
 > - **1D intuition**: The encoder emits a continuous value `2.3`, while the codebook only holds integer ticks `{0, 1, 2, 3}`; nearest-neighbor lookup snaps it to `2.0`.
 > - **2D STE toy (matching Figure 98's top banner)**: The encoder outputs $\mathbf{z}_e = [2.3, 1.8]$ and hits nearest codeword $\mathbf{z}_q = [2.0, 2.0]$. Because nearest-neighbor lookup is a flat staircase with zero derivative almost everywhere, backpropagation breaks! The Straight-Through Estimator (STE) builds a bridge via $\mathbf{z}_q^{\mathrm{STE}} = \mathbf{z}_e + \operatorname{sg}[\mathbf{z}_q - \mathbf{z}_e]$: forward, $\mathbf{z}_e$ cancels to output exact $[2.0, 2.0]$; backward, $\operatorname{sg}[\cdot]$ blocks gradients so the derivative is identically $1$, passing upstream gradients straight back to $\mathbf{z}_e$.
 >
-> With this map in mind, the entire chapter simply climbs **five engineering walls** that turn this toy into a production codec:
+> With this map in mind, the entire chapter addresses **five core design problems** that turn this toy pipeline into a production codec:
 >
-> 1. **§3.1 (Training Wall)**: Making reconstruction loss phase-tolerant while fixing discrete gradient breaks and dead-code collapse;
-> 2. **§3.2 (Capacity & Collapse Wall)**: Stacking **Residual Vector Quantization (RVQ)** when one table is too coarse, or replacing lookup tables with **implicit grids (FSQ/BSQ)**;
-> 3. **§3.3 (Semantic-vs-Quality Wall)**: Decoupling `CB0` semantic distillation from `CB1..7` acoustics in parallel as in **Mimi Split-RVQ**;
-> 4. **§3.4 (Ultra-Low-Rate Wall)**: Why $6.25\ \mathrm{Hz}$ collides with a $160\ \mathrm{ms}$ buffering floor and why variable frame rates add lookahead jitter;
-> 5. **§3.5 (Streaming-Click Wall)**: Using causal ring caches and complementary Hann OLA to stream click-free audio within $97\ \mathrm{ms}$.
+> 1. **§3.1 (Phase-Tolerant Losses & Gradient Flow)**: Making reconstruction loss phase-tolerant while fixing discrete gradient breaks and dead-code collapse;
+> 2. **§3.2 (Quantization Capacity & Codebook Utilization)**: Stacking **Residual Vector Quantization (RVQ)** when one table is too coarse, or replacing lookup tables with **implicit grids (FSQ/BSQ)**;
+> 3. **§3.3 (Semantic-Acoustic Decoupling)**: Decoupling `CB0` semantic distillation from `CB1..7` acoustics in parallel as in **Mimi Split-RVQ**;
+> 4. **§3.4 (Frame-Rate Reduction vs. Buffering Latency)**: Why $6.25\ \mathrm{Hz}$ hits a $160\ \mathrm{ms}$ physical buffering floor and why variable frame rates add lookahead jitter;
+> 5. **§3.5 (Low-Latency Click-Free Synthesis)**: Using causal ring caches and complementary Hann OLA to stream click-free audio within $97\ \mathrm{ms}$.
 
 > **Minimal Operational Metric Box (Codec Quality Quick Reference; Full Definitions in Chapter 13)**
 >
@@ -41,7 +41,7 @@ Keep two practical guardrails in mind throughout this chapter. High proxy scores
 
 ## 3.1 Neural Codec Objectives: Multi-Resolution STFT, Adversarial GANs, and Quantization Gradients
 
-With the "waveform $\to$ latents $\to$ discrete lookup $\to$ waveform" skeleton clear, training immediately hits Wall 1: why does raw waveform MSE fail, how do we stabilize multi-discriminator GANs, and how do gradients cross a discrete table lookup?
+With the "waveform $\to$ latents $\to$ discrete lookup $\to$ waveform" skeleton clear, end-to-end training first faces three foundational questions: why does raw waveform MSE fail, how do we stabilize multi-discriminator GANs, and how do gradients cross a discrete table lookup?
 
 <a name="sec-3-1-1"></a>
 
@@ -182,7 +182,7 @@ When $\mathbf{z}_e = \mathbf{z}_q$, $\lambda = 1$ and $\mathbf{R} = \mathbf{I}$,
 
 ## 3.2 Acoustic Codec Taxonomy: RVQ, Quantizer Dropout, and Lookup-Free Scalar Quantization
 
-Once gradient flow works, we hit Wall 2: **a single lookup table runs out of capacity**. Representing a 512D speech frame losslessly with one table would require an astronomical vocabulary ($10^9+$ entries). Acoustic codecs solve this via two complementary paths: **multi-stage residual relays (RVQ)** or **lookup-free implicit integer grids (FSQ / LFQ / BSQ)**.
+Once gradient flow works, the next bottleneck is **single-codebook capacity**: Representing a 512D speech frame losslessly with one table would require an astronomical vocabulary ($10^9+$ entries). Acoustic codecs solve this via two complementary paths: **multi-stage residual relays (RVQ)** or **lookup-free implicit integer grids (FSQ / LFQ / BSQ)**.
 
 <a name="sec-3-2-1"></a>
 
@@ -232,7 +232,7 @@ Follow the bottleneck chain **"causal baseline $\to$ spherical anti-collapse $\t
 
 $$\hat{\mathbf{u}}_t = \frac{\mathbf{u}_t}{\|\mathbf{u}_t\|_2}, \qquad \hat{\mathbf{e}}_k = \frac{\mathbf{e}_k}{\|\mathbf{e}_k\|_2}, \qquad \|\hat{\mathbf{u}}_t - \hat{\mathbf{e}}_k\|_2^2 = \|\hat{\mathbf{u}}_t\|_2^2 + \|\hat{\mathbf{e}}_k\|_2^2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle = 2 - 2\langle \hat{\mathbf{u}}_t, \hat{\mathbf{e}}_k \rangle \tag{3-13}$$
 
-Euclidean nearest-neighbor search becomes exact cosine maximization, making discrete indices invariant to $5\times$ input scaling (`E03-07` verifies $8.88 \times 10^{-16}$ identity error). Yet DAC hits a new wall: **9 high-rate codebooks burden LLMs, and truncating to $1\ \mathrm{kbps}$ drops `PESQ-WB` from `2.59` to `1.25`**.
+Euclidean nearest-neighbor search becomes exact cosine maximization, making discrete indices invariant to $5\times$ input scaling (`E03-07` verifies $8.88 \times 10^{-16}$ identity error). Yet DAC exposes a clear trade-off for language modeling: **9 high-rate codebooks burden autoregressive LLMs, whereas truncating to $1\ \mathrm{kbps}$ drops `PESQ-WB` from `2.59` to `1.25`**.
 
 Four specialized extensions broadened codebook depth and bandwidth, including HiFi-Codec's channel-grouped GRVQ:
 
@@ -333,7 +333,7 @@ These $6$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ clips come from [
 
 ## 3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers: Mimi, Qwen-TTS-12Hz, S3Tokenizer, and X-Codec 2.0
 
-Feeding purely acoustic tokens straight into an LLM inflates word error rate and drops syllables (*Codec Does Matter*, `arXiv:2408.17175`): slight reverberation or timbre shifts map the same spoken word to totally different codes. **AudioLM** (`2209.03143`) and **SoundStorm** (`2305.09636`) introduced the "semantic + acoustic" hierarchy, after which speech tokenizers evolved four pillars to break **Wall 3 (the semantic-vs-quality clash)**.
+Feeding purely acoustic tokens straight into an LLM inflates word error rate and drops syllables (*Codec Does Matter*, `arXiv:2408.17175`): slight reverberation or timbre shifts map the same spoken word to totally different codes. **AudioLM** (`2209.03143`) and **SoundStorm** (`2305.09636`) introduced the "semantic + acoustic" hierarchy, after which speech tokenizers evolved four architectural pillars to reconcile **high-level semantic alignment with acoustic fidelity**.
 
 <a name="sec-3-3-1"></a>
 
@@ -457,7 +457,7 @@ Table 3-1 distills the **8 milestone codecs** forming Figure 16's Pareto frontie
 
 ## 3.4 Ultra-Low Frame Rates, Variable Frame Rates, and Acoustic BPE Frontiers
 
-While $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame) anchors streaming production systems, it still produces long sequences over multi-minute audio. Recent work confronts **Wall 4**: how far can we shrink token sequences before hitting the physical frame-buffering wall?
+While $12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame) anchors streaming production systems, it still produces long sequences over multi-minute audio. Recent work explores how far token sequences can shrink while respecting the physical frame-buffering latency floor.
 
 <a name="sec-3-4-1"></a>
 
@@ -514,7 +514,7 @@ In `E03-12`, merging a 20-frame sequence with max span $L_{\max} = 4$ yields 9 u
 
 ---
 
-> **Mid-Chapter Checkpoint (Bridge to Part 2)**: Part 1 (§§3.1–3.4) compressed a $24\ \mathrm{kHz}$ waveform reliably into low-bitrate integer matrices `(B, T, Q)`. Part 2 (§3.5) climbs **Wall 5**: how do neural vocoders and detokenizers turn those integers back into crisp, click-free waveforms in under 100 ms?
+> **Mid-Chapter Checkpoint (Bridge to Part 2)**: Part 1 (§§3.1–3.4) compressed a $24\ \mathrm{kHz}$ waveform reliably into low-bitrate integer matrices `(B, T, Q)`. Part 2 (§3.5) turns to synthesis: how do neural vocoders and detokenizers reconstruct crisp, click-free waveforms from those integers in under 100 ms?
 
 <a name="sec-3-5"></a>
 

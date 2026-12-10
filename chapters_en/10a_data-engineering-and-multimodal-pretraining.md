@@ -329,7 +329,7 @@ The figure below aggregates `4,000` heterogeneous wild clips (`15.22 h` raw, pro
 
 ### 10a.3.3 Sharded Streaming I/O, Dynamic Bucketing & Leak-Free Packing
 
-Curated million-hour corpora span tens to hundreds of terabytes. Feeding millions of loose `.wav` files straight into a PyTorch `DataLoader` immediately hits two system walls: **filesystem metadata IOPS starvation** from random opens, and **quadratic attention padding waste** from mixing 4-second and 40-second clips inside fixed batches.
+Curated million-hour corpora span tens to hundreds of terabytes. Feeding millions of loose `.wav` files straight into a PyTorch `DataLoader` immediately triggers two throughput bottlenecks: **filesystem metadata IOPS starvation** from random opens, and **quadratic attention padding waste** from mixing 4-second and 40-second clips inside fixed batches.
 
 First compute the **I/O storage ledger** (matching `E10a-08`): consider `100,000` audio clips averaging `256 KB` each (`25 GB` total). Loose POSIX files need roughly `3` metadata operations (`open`/`stat`/`close`) per clip—`300,000` random IOPS total. On a `3,000 IOPS` storage volume that stalls for `100 s`, capping throughput at **`250.0 MB/s`** while eight GPUs sit idle.
 

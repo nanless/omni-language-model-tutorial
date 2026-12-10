@@ -207,7 +207,7 @@ Figure 7 quantifies both **context-window token explosion** and **quadratic self
 
 ![Figure 7: Context token explosion curves across audio representations and quadratic attention compute multipliers](../figures_en/fig07_ch01_context_token_explosion.png)
 
-Read Figure 7 in three steps to grasp both hard walls:
+Read Figure 7 in three steps to verify both scaling constraints:
 
 1. **Panel (a) the 10-minute vertical dashed line and `32k` / `128k` horizontal caps**: At $10\ \mathrm{min}$, solid red (`EnCodec 8-RVQ Flatten, 600 tok/s`) rockets to **$360\mathrm{k}$ tokens**, breaking the `128k` cap in under $4$ minutes; dark green diamonds (`Qwen3 AuT / Mimi, 12.5 tok/s`) stay at **$7{,}500$ steps** and remain comfortably inside `128k` even at $60\ \mathrm{min}$ ($45{,}000$ steps).
 2. **Panel (b) log-scale quadratic compute multiplier bars**: Relative to spoken BPE text (`4.0 Hz = 1.0×`), `ZipCodec (6.25 Hz)` costs only `2.4×`, `AuT / Mimi (12.5 Hz)` `9.8×`, `S3Tok (25 Hz)` `39.1×`, and `Whisper (50 Hz)` `156×`, whereas flattened `EnCodec (600 Hz)` explodes by **`22,500×`**—exactly $(600/4)^2$!
@@ -245,7 +245,7 @@ Closed-source milestones (GPT-4o, Gemini 1.5 and 2.5) alongside open landmarks (
 
 Rather than memorizing six isolated museum cases, **follow our 3-second sarcastic flight-rebooking clip through every bottleneck**—each paradigm was forced into existence by the exact flaw of the one before it:
 
-- **A (Cascade)** handles the rebooking first, yet hits two walls: over $1\ \mathrm{s}$ of serial waiting and a text choke point that wipes out the sarcastic sigh.
+- **A (Cascade)** handles the rebooking first, yet suffers two structural bottlenecks: over $1\ \mathrm{s}$ of serial waiting and a text choke point that wipes out the sarcastic sigh.
 - **B (Continuous Encoder + Adapter)** removes the transcription wall so the LLM hears tone and cafe noise directly—yet B can only listen and output text, **never speak**.
 - **C (Interleaved Discrete AR)** tokenizes speech and interleaves it with text (`T A A T A A`) inside one standard LLM so it speaks natively—yet ultra-low single-codebook bitrates drop rich timbre and ambience.
 - **D (Multi-Stream / Depth Sub-Net)** adds $8$ parallel codebooks plus a fast depth relay to hit high fidelity and $\approx 200\ \mathrm{ms}$ full-duplex—yet lockstep ticking causes steep "Voice Tax" on hard reasoning.

@@ -219,7 +219,7 @@ $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qq
 
 #### 3. 零跳步数学推导：$\sigma$-VAE、VibeVoice 3200 倍步长链与逐 token 扩散头
 
-**第一步：$\sigma$-VAE 编码与噪声管半径**。记连续编码器输出均值为 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$。与常规 VAE 学习每个样本专属的 $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$ 不同，$\sigma$-VAE 从预设零均值高斯分布抽取全局或帧级噪声尺度 $\sigma \sim \mathcal{N}(0, C_\sigma^2)$（取幅值 $|\sigma|$），构造带噪潜表示：
+**$\sigma$-VAE 编码与噪声管半径**。记连续编码器输出均值为 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$。与常规 VAE 学习每个样本专属的 $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$ 不同，$\sigma$-VAE 从预设零均值高斯分布抽取全局或帧级噪声尺度 $\sigma \sim \mathcal{N}(0, C_\sigma^2)$（取幅值 $|\sigma|$），构造带噪潜表示：
 
 $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{15-5}$$
 
@@ -244,7 +244,7 @@ $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbo
 > | [`ch15_cont_ar_drift_no_sigma.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_drift_no_sigma.wav) | **`0.00–1.28 s`** 尚可辨认 → **`1.28–2.56 s`** 音高跑偏、金属刺耳毛刺爆发 | `3.3408` / **`7.5300`** | 无 $\sigma$-VAE（$\lambda_{\mathrm{cl}}=1.07$）复印机误差逐帧滚雪球，后半程跌出解码流形 |
 > | [`ch15_cont_ar_sigma_vae_stable.wav`](../codes/chapters/ch15/audio/ch15_cont_ar_sigma_vae_stable.wav) | 全程 `0.08–2.48 s`（尤其对比 **`1.28–2.56 s`** 末三音节）紧锁原音色 | 全程 `0.6136` / 后半 **`0.5933`** | $\sigma=0.40$ 把 $\lambda_{\mathrm{cl}}$ 压至 `0.9224 < 1`，后半程失真猛降 **`12.7×`** |
 
-**第二步：VibeVoice 精确 $3{,}200\times$ 步长链与 90 分钟单次生成**。为在常规 $64\mathrm{k}$ 上下文中一口气生成长达 **90 分钟**的多人播客，VibeVoice 将 $24\ \mathrm{kHz}$ 声波压缩至 **$7.5\ \mathrm{Hz}$**（每帧 $133.33\ \mathrm{ms}$）。
+**VibeVoice 精确 $3{,}200\times$ 步长链与 90 分钟单次生成**。为在常规 $64\mathrm{k}$ 上下文中一口气生成长达 **90 分钟**的多人播客，VibeVoice 将 $24\ \mathrm{kHz}$ 声波压缩至 **$7.5\ \mathrm{Hz}$**（每帧 $133.33\ \mathrm{ms}$）。
 
 其镜像对称的声学编码器与解码器（各约 $340\mathrm{M}$ 参数）由 7 级因果深度可分离卷积与改进 Transformer 块构成，穿插 6 层下采样步幅 **`[8, 5, 5, 4, 2, 2]`**：
 
@@ -254,7 +254,7 @@ $$R_{\mathrm{VibeVoice}} = 8 \times 5 \times 5 \times 4 \times 2 \times 2 = 3{,}
 
 实验 `E15-04` 在 $65{,}536$ 总上下文下预留 $20\%$ 文本剧本，测得剩余 $52{,}428$ 槽位的单次续航上限：VibeVoice $7.5\ \mathrm{Hz}$ 高达 **`116.51 分钟`**，$12.5\ \mathrm{Hz}$ 单流为 **`69.90 分钟`**，而 $50\ \mathrm{Hz}$ 展平 8 码本 EnCodec 仅能容纳 **`2.18 分钟`**，差距逾 $53\times$。
 
-**第三步：双路连续表征与 4 层 Next-Token Diffusion 头**。单靠高压缩声学 $\sigma$-VAE 容易丢失细粒度发音语义，VibeVoice 额外并联了一支同结构（约 $340\mathrm{M}$）、取消 VAE 瓶颈且以 ASR 代理损失训练的**连续语义编码器**，将两路连续特征投影相加后送入 **Qwen2.5（1.5B 或 7B）** 骨干。
+**双路连续表征与 4 层 Next-Token Diffusion 头**。单靠高压缩声学 $\sigma$-VAE 容易丢失细粒度发音语义，VibeVoice 额外并联了一支同结构（约 $340\mathrm{M}$）、取消 VAE 瓶颈且以 ASR 代理损失训练的**连续语义编码器**，将两路连续特征投影相加后送入 **Qwen2.5（1.5B 或 7B）** 骨干。
 
 骨干每步输出上下文隐状态 $\mathbf{h}_t$，驱动 4 层轻量**逐 token 扩散头（Next-Token Diffusion）**。该头主版本约 $123\mathrm{M}$ 参数，实时流式版缩减至约 $40\mathrm{M}$，通过 AdaLN 注入 $\mathbf{h}_t$ 与扩散时间 $\tau \in [0, 1]$，按加噪预测损失联合优化：
 
@@ -411,11 +411,11 @@ $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}9
 
 设干净离散 token 序列为 $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$，扩充吸收掩码态 $[\mathrm{M}]$ 得到词表 $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$。
 
-**第一步：独立坐标吸收态马尔可夫前向核**。在扩散时间 $\tau \in (0, 1]$，每个 token 以留存概率 $\bar{\alpha}_\tau$ 保持原值，以掩码概率 $1 - \bar{\alpha}_\tau$ 落入吸收态 $[\mathrm{M}]$：
+**独立坐标吸收态马尔可夫前向核**。在扩散时间 $\tau \in (0, 1]$，每个 token 以留存概率 $\bar{\alpha}_\tau$ 保持原值，以掩码概率 $1 - \bar{\alpha}_\tau$ 落入吸收态 $[\mathrm{M}]$：
 
 $$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{15-13}$$
 
-**第二步：条件连续时间负 ELBO 目标（完整证明见[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)）**。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按式 `(15-13)` 加噪得 $\mathbf{r}_\tau$。由 **MDLM**（Sahoo 等，NeurIPS 2024，`arXiv:2406.07524`，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的**加权掩码交叉熵**：
+**条件连续时间负 ELBO 目标（完整证明见[附录 C §21.2](21_appendix-advanced-math.md#sec-21-2)）**。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按式 `(15-13)` 加噪得 $\mathbf{r}_\tau$。由 **MDLM**（Sahoo 等，NeurIPS 2024，`arXiv:2406.07524`，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的**加权掩码交叉熵**：
 
 $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{15-14}$$
 
@@ -423,7 +423,7 @@ $$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\
 
 代入线性调度 $\bar{\alpha}_\tau = 1 - \tau$，权重化简为 $1/\tau$——这正是开源 8B 基座 **LLaDA**（Nie 等，`arXiv:2502.09992`，MIT）以及 DIFFA-2 与 LLaDA-TTS 的核心公式。随机掩码下期望被盖住的 token 数正比于 $\tau$，乘以 $1/\tau$ 恰好抵消掩码个数缩放，使每个噪声时间段对似然界的贡献严格平衡（§15.4.1 将证明该界零间隙）。
 
-**第三步：反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$；Wang 等人提出的 **ReMDM** 进一步允许对已解蔽但低置信的 token 执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。
+**反向并行解蔽与置信度/负熵重掩码（ReMDM，`arXiv:2503.00307`）**。推理从全掩码目标 $\mathbf{x}_1 = ([\mathrm{M}], \dots, [\mathrm{M}])$ 出发，划分 $S$ 个离散退火步 $1 = \tau_0 > \tau_1 > \dots > \tau_S = 0$；Wang 等人提出的 **ReMDM** 进一步允许对已解蔽但低置信的 token 执行迭代重掩码纠错，解锁推理期算力扩展（Inference-Time Scaling）。
 
 在第 $s$ 步从 $\tau_{\mathrm{src}} = \tau_{s-1}$ 推进至 $\tau_{\mathrm{dst}} = \tau_s$ 时，双向 Transformer 仅做 **1 次前向**即可并行输出全部当前掩码集合 $\mathcal{M}_s = \{i : x_{\tau_{\mathrm{src}}, i} = [\mathrm{M}]\}$ 的后验分布 $p_\theta(\cdot \mid \mathbf{p}_0, \mathbf{x}_{\tau_{\mathrm{src}}})$：
 
@@ -562,7 +562,7 @@ $$\mathbb{E}[f(\hat{\Delta})] = \frac{1}{2}\bigl[-\ln\sigma(+2) - \ln\sigma(-2)\
 
 #### 3. 零跳步数学推导：DPO-ELBO 解析梯度、最优预算分配与对偶估计量
 
-**第一步：DPO-ELBO 目标与精确解析梯度**。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\bar{\alpha}'_{\tau_k} / (1 - \bar{\alpha}_{\tau_k})$，则条件 ELBO 估计为：
+**DPO-ELBO 目标与精确解析梯度**。设第 $k$ 次蒙特卡洛实现抽取扩散时间 $\tau_k \in (0, 1]$ 与二值掩码 $m_{k,i} = \mathbb{I}[y_{\tau_k, i} = [\mathrm{M}]]$，并记调度权重为 $w(\tau_k) = -\bar{\alpha}'_{\tau_k} / (1 - \bar{\alpha}_{\tau_k})$，则条件 ELBO 估计为：
 
 $$\hat{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) = \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}} w(\tau_k)\sum_{i=1}^{L} m_{k,i}\,\ln p_\theta\!\bigl(y_i \mid \mathbf{x}, \mathbf{y}_{\tau_k}\bigr) \tag{15-19}$$
 
@@ -581,7 +581,7 @@ $$\begin{aligned}
 
 实验 `E15-12` 对式 `(15-21)` 的全部胜出与落败梯度分量执行中心有限差分校验，最大偏差低至 **`8.79e-11`**，确认推导精确无误。
 
-**第二步：VRPO 支柱一——全方差定理证明 $n_{\mathrm{mask}} = 1$ 最优**。设总前向预算固定为 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$：抽取 $n_\tau$ 个独立时间 $\tau_j$，每个时间点下再抽 $n_{\mathrm{mask}}$ 个独立掩码。
+**VRPO 支柱一——全方差定理证明 $n_{\mathrm{mask}} = 1$ 最优**。设总前向预算固定为 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$：抽取 $n_\tau$ 个独立时间 $\tau_j$，每个时间点下再抽 $n_{\mathrm{mask}}$ 个独立掩码。
 
 记条件期望 $\mu(\tau) = \mathbb{E}[Z \mid \tau]$、条件方差 $v(\tau) = \mathrm{Var}(Z \mid \tau)$，应用全方差定律展开样本均值 $\bar{Z}_{n_\tau, n_{\mathrm{mask}}}$ 的总方差：
 
@@ -591,7 +591,7 @@ $$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{
 
 在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是**完全不随分配比例改变的常数**；而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而缩小。因此，将时间采样拉满、每个时间点仅抽单次掩码——即 **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$**——是严格全局方差最小解。
 
-**第三步：VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
+**VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
 
 在 $n_{\mathrm{mask}} = 1$ 基础上，把偶数预算 $N_{\mathrm{mc}}$ 两两配对：抽取 $N_{\mathrm{mc}}/2$ 组扩散时间 $\tau_k$ 与均匀随机数 $\mathbf{u}_k$，构造对称对偶搭档 $\tau'_k = 1 - \tau_k$（截断于 $[\epsilon_\tau, 1]$ 时改取 $1 + \epsilon_\tau - \tau_k$）与 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$，并共享给策略与参考模型（同构于[附录 C 式 `(21-22)`](21_appendix-advanced-math.md#sec-21-2-3)）：
 

@@ -450,9 +450,9 @@ $$
 
 <a name="sec-2-3-3"></a>
 
-### 2.3.3 From Anchor to Lineage: How Speech Encoders Broke HuBERT's Three Engineering Walls
+### 2.3.3 From Anchor to Lineage: How Speech Encoders Overcame HuBERT's Three Bottlenecks
 
-Anchored on HuBERT, the past five years of production speech encoders are not a random catalog—they correspond cleanly to three successive **engineering walls**:
+Anchored on HuBERT, the past five years of production speech encoders are not a random catalog—they address three successive **structural bottlenecks**:
 
 - **Wall A (Collapse under overlapping speakers and noise) $\to$ WavLM (`arXiv:2110.13900`)**. HuBERT pretrained only on clean single-speaker speech and stumbled in noisy multi-talker rooms. WavLM mixes interfering speakers and ambient noise into the input while demanding that masked heads **predict only the primary speaker's clean cluster IDs**, aided by gated relative position bias. That joint "masked prediction + denoising" objective made WavLM the preferred semantic teacher for Mimi, FocalCodec, and ZipCodec.
 - **Wall B (Offline multi-round $k$-means is too slow on 10M+ hours) $\to$ Conformer + BEST-RQ / w2v-BERT 2.0**.
@@ -552,7 +552,7 @@ P(\mathbf{y}_{\mathrm{txt}} \mid \mathbf{X}_{\mathrm{mel}}, \mathbf{p}) = \prod_
 \tag{2-26}
 $$
 
-**Send our single $10\ \mathrm{s}$ anchor clip (25 spoken characters/words, encoder output `(B, 500, d_a) @ 50 Hz`) through all five adapters!** The five industrial topologies around Eq. (2-26) follow a crisp story: **every time one topology hits a wall, the next topology evolves to break through it**.
+**Trace a single $10\ \mathrm{s}$ anchor clip (25 spoken characters/words, encoder output `(B, 500, d_a) @ 50 Hz`) across all five adapters**: the five industrial topologies around Eq. (2-26) form a direct engineering progression in which each design resolves the primary bottleneck of its predecessor.
 
 ![Figure 97: Matched-anchor comparison of tensor shapes and emitted token counts across five cross-modal adapters for the same 10 s 50 Hz utterance](../figures_en/fig97_concept_five_adapters.png)
 
@@ -578,7 +578,7 @@ $$
 
 On our $10\ \mathrm{s}$ anchor, $r = 4$ yields $\lceil 500 / 4 \rceil = \mathbf{125\ \mathrm{tokens}}$ ($12.5\ \mathrm{Hz}$); Ultravox sets $r = 8$ to drop directly to $6.25\ \mathrm{Hz}$. In `E02-12`, input `(2, 100, 16)` reshapes to `(2, 25, 64)` and projects to `(2, 25, 24)`.
 
-**Wall 1**: Frame stacking optimizes smoothly and keeps exact frame order, yet it performs **non-overlapping hard chunking**—any brief phoneme straddling frames $4$ and $5$ is sliced cleanly in two, forcing downstream LLM layers to stitch it back together.
+**Boundary slicing under hard chunking**: Frame stacking optimizes smoothly and keeps exact frame order, yet it performs **non-overlapping hard chunking**—any brief phoneme straddling frames $4$ and $5$ is sliced cleanly in two, forcing downstream LLM layers to stitch it back together.
 
 <a name="sec-2-4-2"></a>
 
@@ -595,7 +595,7 @@ $$
 
 On our $10\ \mathrm{s}$ anchor, setting strictly causal left padding $p_L = k - 1, p_R = 0$ with $r = 4$ again produces **`125 tokens` ($12.5\ \mathrm{Hz}$)**, and `E02-12` confirms exact **$0.0$** leakage across the first $11$ output steps when a $+10.0$ perturbation hits future frames.
 
-**Wall 2**: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?
+**Long-context token inflation**: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?
 
 <a name="sec-2-4-3"></a>
 
@@ -615,7 +615,7 @@ $$
 
 On our $10\ \mathrm{s}$ ($500$-frame) anchor, $W = 17, N_q = 1$ yields $M_w = \lceil 500 / 17 \rceil = \mathbf{30\ \mathrm{tokens}}$ (effective rate $3.0\ \mathrm{Hz}$, matching Figure 97's middle column); in `E02-13`, $102$ frames compress $17\times$ into $6$ tokens.
 
-**Wall 3**: Window Q-Former pays two prices. First, multiple rapid syllables inside one $0.34\ \mathrm{s}$ window blur into a single query, losing fine timestamps. Second, even if a speaker falls silent for three seconds, its fixed clock still keeps emitting empty window tokens.
+**Timestamp blurring and silent-frame waste**: Window Q-Former pays two prices. First, multiple rapid syllables inside one $0.34\ \mathrm{s}$ window blur into a single query, losing fine timestamps. Second, even if a speaker falls silent for three seconds, its fixed clock still keeps emitting empty window tokens.
 
 <a name="sec-2-4-4"></a>
 

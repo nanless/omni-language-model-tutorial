@@ -47,11 +47,9 @@ The chefs spend almost the entire time idle waiting for ingredients. Swapping in
 
 <a name="sec-12-1-2"></a>
 
-### 12.1.2 Roofline Arithmetic Intensity and the H100 Concurrency Ceiling: Five-Step Derivation
+### 12.1.2 Roofline Arithmetic Intensity and the H100 Concurrency Ceiling
 
-Following our five-step derivation protocol, we now derive linear-layer arithmetic intensity during Prefill and Decode, then establish the real-time streaming concurrency ceiling on a single H100 GPU.
-
-#### Steps 1 & 2: Physical Intuition and Minimal Hand-Worked Toy Examples
+Starting from memory-bandwidth intuition and two minimal hand-worked examples, we derive linear-layer arithmetic intensity during Prefill and Decode, then establish the real-time streaming concurrency ceiling on a single H100 GPU.
 
 **Arithmetic Intensity** $I$ measures floating-point operations performed per byte of memory traffic, in units of $\mathrm{FLOP/B}$. Consider public specifications for an NVIDIA H100 SXM GPU: dense FP16/BF16 peak compute $P_{\max} = 989\ \mathrm{TFLOPS}$ and peak HBM3 bandwidth $B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$. Their ratio defines the hardware **Ridge Point** $I^*$:
 
@@ -71,7 +69,6 @@ Now scale up to a real Transformer linear layer $\mathbf{Y} = \mathbf{X}\mathbf{
    Arithmetic intensity jumps nearly $31.5\times$ over single-stream decode, yet remains far below $295.22\ \mathrm{FLOP/B}$ inside the memory-bound regime ($10.67\%$ Tensor Core utilization).
 3. **Long-audio prefill ($B = 1,\ S_{\mathrm{step}} = 2048 \Rightarrow M = 2048$)**: Compute reaches $2 \times 2048 \times 4096^2$ FLOPs against $2 \times 4096^2 + 2 \times 2048 \times 8192 = 4 \times 4096^2$ bytes moved. Arithmetic intensity jumps to $\mathbf{1024.0\ \mathrm{FLOP/B}} > 295.22\ \mathrm{FLOP/B}$, hitting **100%** compute-bound operation.
 
-#### Step 3: Zero-Skip Mathematical Derivation and Degenerate Limit Checks
 
 Given peak hardware compute $P_{\max}$ ($\mathrm{FLOP/s}$) and effective memory bandwidth $B_{\mathrm{HBM}}$ ($\mathrm{B/s}$), the classic Roofline model bounds attainable performance at arithmetic intensity $I$:
 
@@ -107,7 +104,6 @@ This dual ledger clears up a classic beginner trap around "368 concurrent stream
 
 Conversely, reverting to $50\ \mathrm{Hz}$ dual-track full-duplex audio slashes the bandwidth ceiling off a cliff to just **4 streams**. That sharp drop explains why Chapter 3's $12.5\ \mathrm{Hz}$ and $6.25\ \mathrm{Hz}$ low-frame-rate codecs are a commercial lifeline for omni deployment.
 
-#### Steps 4 & 5: Three-Step Figure Walkthrough and Failure Boundaries
 
 ![Figure 59: Prefill vs. Decode Roofline Arithmetic Intensity and HBM Bandwidth Concurrency Ceiling for Omni Streaming Inference](../figures_en/fig59_ch12_prefill_decode_roofline.png)
 
@@ -311,9 +307,7 @@ When compressing omni models for fewer GPUs or edge memory, engineers routinely 
 
 ### 12.3.1 Uniform Quantization Math: Symmetric/Asymmetric Mapping and Per-Tensor vs. Per-Channel SQNR
 
-Let us first ground uniform integer quantization (INT8 / INT4) using our five-step derivation framework.
-
-#### Steps 1 & 2: Physical Intuition and Outlier-Channel Hand-Worked Examples
+Let us first ground the arithmetic and outlier-channel intuition of uniform integer quantization (INT8 / INT4).
 
 Uniform quantization replaces a vernier caliper with a coarse wooden ruler. A signed $B$-bit integer provides only $2^B$ discrete ticks—255 symmetric levels for INT8, but merely **15** non-zero symmetric levels $\{-7, \dots, +7\}$ for INT4.
 
@@ -328,7 +322,7 @@ In `E12-07` on a $(32, 64)$ weight matrix (channel 0 scaled by $12\times$), INT4
 
 Asymmetric distributions show a parallel effect. Post-ReLU activations live strictly in $[0, x_{\max}]$, so symmetric quantization wastes half its bins on impossible negative values, forfeiting 1 full bit (~$6\ \mathrm{dB}$ SQNR). Asymmetric affine quantization adds a zero-point $z_p$ to pack all $2^B$ levels onto $[x_{\min}, x_{\max}]$. On ReLU activations in `E12-07`, asymmetric INT4 reaches **`24.31 dB`**, beating symmetric INT4 (`17.63 dB`) by **`6.68 dB`**.
 
-#### Step 3: Zero-Skip Derivation, Degenerate Limits, and `[★★ Advanced]` Second-Order Hessian Sensitivity
+#### Uniform Quantization Error, Degenerate Limits, and `[★★ Advanced]` Second-Order Hessian Sensitivity
 
 For a real tensor $\mathbf{X}$ and bit-width $B \ge 2$, **symmetric uniform quantization** sets $q_{\max} = 2^{B-1} - 1$ and step size $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$:
 
@@ -481,7 +475,6 @@ This section dissects 2025–2026 breakthroughs in **few-step flow-matching dist
 
 Following global notation `N2`, continuous flow time is denoted $\tau \in [0, 1]$ ($\tau = 0$ is Gaussian prior $\mathbf{z}_0$, $\tau = 1$ is target latent $\mathbf{z}_1$), with source/destination flow endpoints $\tau_{\mathrm{src}}, \tau_{\mathrm{dst}} \in [0, 1]$, strictly distinct from discrete acoustic frame index $t$.
 
-#### Steps 1 & 2: Physical Intuition and 2D Curved-Flow Hand-Worked Comparison
 
 Chapter 8 showed that standard flow matching learns the **instantaneous tangent velocity** $\mathbf{v}_\theta(\mathbf{z}_\tau, \tau) = \frac{\mathrm{d}\mathbf{z}_\tau}{\mathrm{d}\tau}$ at each point along a trajectory. Imagine the path from noise to a clean Mel spectrogram as a winding mountain road. An Euler solver acts like a blindfolded driver flooring the accelerator straight along the car's current heading.
 
@@ -502,7 +495,7 @@ Experiments `E12-12` and `E12-13` illustrate this on a 2D analytic spiral flow s
 > - **2-Step MeanFlow / Consistency Distilled**: [ch12_ode_2step_meanflow_clean.wav](../codes/chapters/ch12/audio/ch12_ode_2step_meanflow_clean.wav) (latent error **`0.0`**, SI-SDR **`43.26 dB`**, $8\times$ fewer steps)
 > - **Exact Listening Anchors**: Five syllables span `0.08–2.41 s` (`~0.48 s` each). Compare vowel openness on syllables 1 and 3 (`0.08–0.49 s` and `1.04–1.45 s`)—naive 2-step Euler sounds muffled behind a thick blanket, whereas 2-step MeanFlow virtually overlaps the 16-step reference.
 
-#### Step 3: Zero-Skip Unified Derivation of Five Few-Step Distillation Families
+#### Unified Derivation of Five Few-Step Distillation Families
 
 Few-step audio flow and diffusion distillation across 2023–2026 forms a five-step progression: consistency mapping → flow straightening with CFG elimination → step-doubling Shortcut → average chord velocity MeanFlow → teacher-free flow-map LSD:
 
@@ -540,7 +533,6 @@ Few-step audio flow and diffusion distillation across 2023–2026 forms a five-s
 | **IntMeanFlow / Latent MeanFlow** | `2510.07979` / `2606.18072` | JVP-free integral velocity / 1-step codec-latent MeanFlow | **1–3 steps** | Avoids JVP VRAM spikes; **`17×` RTF speedup** token-to-waveform |
 | **CALM / Pocket-TTS** | `2509.06926` / `2505.18825` | Continuous VAE + compact MLP Lagrangian Self-Distillation (LSD) | **1–few steps** | 100M model hits **`6×` real time** and ~`200 ms` TTFA on 2 M4 CPU cores |
 
-#### Steps 4 & 5: Three-Step Figure Walkthrough, RTFx Accounting, and Failure Boundaries
 
 ![Figure 61: Few-Step Flow-Matching Distillation Quality Retention (1–32 NFE) and Streaming RTF / RTFx Speedup Comparison](../figures_en/fig61_ch12_fewstep_distill_nfe.png)
 

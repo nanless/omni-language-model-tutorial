@@ -102,17 +102,14 @@ Industry teams often lump VAD-interruptible cascades and native dual-stream mode
 
 <a name="sec-9-1-3"></a>
 
-### 9.1.3 Five-State FSM Transitions & Four Overlap Classes: Five-Step Derivation
+### 9.1.3 Five-State FSM Transitions & Four Overlap Classes
 
-Why must a production dialogue controller expand from two states to five? We walk through the five-step derivation of its state-transition dynamics and solve full-duplex dialogue's central discrimination task: separating polite backchannels from floor-seizing barge-ins.
-
-#### Step 1: Physical & Interaction Intuition
+Why must a production dialogue controller expand from two states to five? Below we analyze its state-transition dynamics and solve full-duplex dialogue's central discrimination task: separating polite backchannels from floor-seizing barge-ins.
 
 A two-state machine offers only `LISTEN` and `SPEAK`, creating two structural deadlocks. First, whenever a caller pauses mid-sentence to think, silence forces a binary gamble between cutting in rudely or stalling passively.
 
 Second, when a user murmurs "mm-hmm" or "right" while the system is explaining options, raw microphone energy kicks a two-state machine back to `LISTEN`, halting a valid reply mid-word. Adding **`WAIT`** creates a quiet holding buffer for mid-turn hesitation, while adding **`DUAL`** creates an observation buffer for brief overlap—returning cleanly to `SPEAK` on backchannels and flushing playback to `LISTEN` only on confirmed barge-ins.
 
-#### Step 2: Minimal Hand-Worked Trajectory ($80\ \mathrm{ms}$ Frame Step)
 
 Align the clock with Mimi at $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/frame) and set gating thresholds: VAD activation $\theta_{\mathrm{vad}} = 0.50$, semantic endpoint commit $\theta_{\mathrm{eot}} = 0.65$, and interruption intent $\theta_{\mathrm{int}} = 0.60$.
 
@@ -131,7 +128,6 @@ To balance responsiveness against false halts, require $K_{\mathrm{int}} = 2$ co
 | $t = 19$ | Firm barge-in "Wait!" frame 1 $(0.92, 0.00, 0.85)$ | $c^{\mathrm{ov}}=1, c^{\mathrm{int}}=1, r^{\mathrm{sys}}=6$ | Aborts immediately | Enters **`DUAL`** frame 1 check |
 | $t \in [20, 21]$ | Barge-in frame 2 confirmed $(0.92, 0.00, 0.85)$ | $c^{\mathrm{int}}=2 \ge K_{\mathrm{int}}$, $r^{\mathrm{sys}}\to 0$ | Stays `LISTEN` | Confirms barge-in; **yields to `LISTEN` + rollback** |
 
-#### Step 3: Step-by-Step Transition Equations & Four-Class Overlap Discrimination
 
 Let $s_t \in \{\mathrm{IDLE}, \mathrm{LISTEN}, \mathrm{WAIT}, \mathrm{SPEAK}, \mathrm{DUAL}\}$ denote the state at tick $t$, $v^{(\mathrm{usr})}_t = \mathbb{I}[p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{vad}}]$ the binary user voice indicator, and $r^{(\mathrm{sys})}_t \in \mathbb{N}$ remaining system playback frames. Maintain three integer counters: hesitation wait steps $c^{\mathrm{wait}}_t$, active overlap steps $c^{\mathrm{ov}}_t$, and consecutive high-intent interruption steps $c^{\mathrm{int}}_t$.
 
@@ -176,7 +172,6 @@ Plug `E09-06`'s two canonical speech cases straight into Eq. (9-5) by hand:
 
 **Degenerate-limit check**: Setting $K_{\mathrm{wait}} = 0$ together with $K_{\mathrm{int}} = 1,\ \theta_{\mathrm{int}} = 0$ deletes both `WAIT` and `DUAL` from Eqs. (9-3) and (9-4). The five-state FSM collapses exactly into a naive two-state VAD controller, reproducing the `2` hesitation cut-ins and `1` false backchannel halt in `E09-05`.
 
-#### Steps 4 & 5: Visual Guides, Stereo Listening Demos & Failure Boundary
 
 ![Figure 46 Full-duplex five-state FSM (IDLE/LISTEN/WAIT/SPEAK/DUAL) timeline and state-transition trajectory](../figures_en/fig46_ch09_duplex_fsm_timeline.png)
 
@@ -449,24 +444,20 @@ PersonaPlex fine-tunes Moshi-7B on **1,217 hours of real full-duplex calls** (7,
 
 <a name="sec-9-3-3"></a>
 
-### 9.3.3 `[★★ Advanced]` Five-Step Mathematical Anatomy of PersonaPlex KV Pinning & 440 Hz Prefill
+### 9.3.3 `[★★ Advanced]` Mathematical Anatomy of PersonaPlex KV Pinning & 440 Hz Prefill
 
-To understand why these two deceptively simple mechanisms govern long-horizon full-duplex reliability, we dissect both via the five-step protocol.
-
-#### Step 1: Physical & Attention Intuition
+To understand why these two deceptively simple mechanisms govern long-horizon full-duplex reliability, we trace their attention-budget mechanics quantitatively below.
 
 Inside a bounded sliding window of size $W$, visible positions compete for a unit Softmax probability budget. Once FIFO pushes prompt prefix $[0, S_p)$ off the cliff, query $\mathbf{q}_t$ loses every key-value anchor defining "who I am and how I sound," dropping prompt attention mass to zero.
 
 The `440 Hz` sentinel exploits complementary spectral geometry: human speech spreads power across harmonics shaped by broad vocal-tract formants, and room silence looks like flat low-level white/pink noise. Only a pure sinusoid concentrates nearly $100\%$ of power into one narrow bin, creating maximal latent separation from both silence and speech.
 
-#### Step 2: Minimal Hand-Worked Example ($S_p = 16,\ W = 64,\ t \in \{24, 63, 80, 239\}$)
 
 Consider prompt length $S_p = 16$ frames, KV window $W = 64$ frames, and head dimension $d_h = 32$. Prompt keys cluster around unit persona/timbre anchor $\mathbf{u}_{\mathrm{p}}$, dialogue keys are zero-mean contextual vectors, and queries $\mathbf{q}_t$ retain an alignment component toward $\mathbf{u}_{\mathrm{p}}$.
 
 - Before overflow ($t = 24 < 64$ and $t = 63 < 64$), FIFO and KV pinning share identical index sets $[0, t]$ and identical prompt attention mass $\alpha_{\mathrm{prompt}}$. Experiment `E09-11` records `0.718616` and `0.302610`, with output cosine similarity to $\mathbf{u}_{\mathrm{p}}$ at `0.978935` and `0.870378`.
 - Past overflow ($t = 80 \ge 64$), FIFO keeps only $[17, 80]$, **evicting every prompt slot $[0, 15]$**: $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ drops to **`0.0`** and anchor cosine collapses to **`-0.121553`** (`0.014141` at $t = 239$). KV pinning retains $[0, 15] \cup [33, 80]$, keeping prompt mass steady at **`0.323659`** (**`0.271385`** at $t = 239$) and preserving timbre anchor cosine at **`0.865233`** and **`0.877110`**.
 
-#### Step 3: Step-by-Step Derivation & Degenerate-Limit Check
 
 Let $\mathcal{I}_t$ ($|\mathcal{I}_t| \le W$) be the visible KV index set at tick $t$. FIFO sliding window and PersonaPlex KV pinning define:
 
@@ -497,7 +488,6 @@ Why does $\mathrm{SF}$ cleanly split a pure tone from quiet room noise? By the *
 
 **Degenerate-limit check**: Setting $S_p = 0$ in Eq. (9-15) collapses $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$ to a standard sliding window, while letting $W \to \infty$ makes both identical at finite $t$. KV pinning trades a fixed slot budget $S_p$ for non-decaying identity anchoring.
 
-#### Steps 4 & 5: Visual Guide & Failure Boundary
 
 ![Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism](../figures_en/fig48_ch09_personaplex_kv_prefill.png)
 
@@ -594,13 +584,11 @@ Four specialized architectures complement the three mainlines above by tackling 
 
 Discrete five-state machines and heuristics enable rapid engineering, yet leave a deeper question open: **"Starting $t$ milliseconds after a pause begins, how do the competing probabilities of user continuation versus system takeover evolve continuously over future time?"** Answering this requires **Continuous-Time Markov Chains (CTMC)** and self-supervised **Voice Activity Projection (VAP)**. Full proofs of semigroup convergence, spectral decomposition, and competing-risk limits live in [Appendix C §21.5](21_appendix-advanced-math.md#sec-21-5).
 
-#### Step 1: Physical & Stochastic-Process Intuition
 
 Compress dual-channel voice activity at any instant into a binary pair $(A(t), B(t)) \in \{0,1\}^2$, yielding four mutually exclusive states: $0=(0,0)$ mutual silence, $1=(1,0)$ user solo, $2=(0,1)$ system solo, and $3=(1,1)$ double-talk overlap.
 
 Picture independent exponential alarm clocks hanging outside each state, ticking at instantaneous **hazard rates** $\lambda_{ij} \ge 0$; whichever clock rings first triggers an immediate jump to state $j$. From silence $(0,0)$, the "user continues" clock ($\lambda_{01}$) races against the "system takes floor" clock ($\lambda_{02}$)—the classic statistical **competing risks** model.
 
-#### Step 2: Minimal Hand-Worked Example ($4 \times 4$ Generator $\mathbf{Q}$ & $200\ \mathrm{ms}$ Evolution)
 
 Choose a $4 \times 4$ instantaneous transition-rate generator matrix $\mathbf{Q}$ calibrated to natural conversational tempo (units $\mathrm{s}^{-1}$, matching `E09-17`):
 
@@ -616,7 +604,6 @@ Check that every row sums strictly to $0$. Two core quantities follow immediatel
 1. **Expected sojourn time $\mathbb{E}[T_i] = 1 / (-Q_{ii})$**: Silence $(0,0)$ averages $1/4.5 \approx \mathbf{0.222\ \mathrm{s}}$ (matching the $200\ \mathrm{ms}$ human TRP gap); user solo averages $1/2.0 = \mathbf{0.500\ \mathrm{s}}$; system solo averages $1/2.2 \approx \mathbf{0.455\ \mathrm{s}}$; unstable double-talk $(1,1)$ resolves rapidly in $1/5.0 = \mathbf{0.200\ \mathrm{s}}$.
 2. **First-jump competing-risk probability $R_{ij} = Q_{ij}/(-Q_{ii})$**: Leaving silence $(0,0)$, the system takes the floor with probability $3.0 / 4.5 = \mathbf{0.6667}$ while the user resumes with probability $1.5 / 4.5 = \mathbf{0.3333}$. Leaving overlap $(1,1)$, user barge-in wins with probability $2.8 / 5.0 = \mathbf{0.5600}$, system BC-through wins with $2.0 / 5.0 = \mathbf{0.4000}$, and awkward mutual silence occurs with just $0.2 / 5.0 = \mathbf{0.0400}$.
 
-#### Step 3: Step-by-Step Kolmogorov Forward Equation & VAP Discrete Projection
 
 Let row vector $\mathbf{p}(t) = [p_0(t), p_1(t), p_2(t), p_3(t)]$ denote the four-state distribution at time $t$. Over an infinitesimal interval $\delta t \to 0^+$, jumping $i \to j \ne i$ has probability $Q_{ij}\delta t + o(\delta t)$ and staying in $i$ has probability $1 + Q_{ii}\delta t + o(\delta t)$ where $Q_{ii} = -\sum_{j\ne i} Q_{ij}$. Expanding $\mathbf{p}(t + \delta t)$ by total probability and letting $\delta t \to 0^+$ yields:
 
@@ -654,7 +641,6 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 
 In `E09-18`, partitioning all 256 states mutually exclusively conserves probability to exact **`1.0`**. At a TRP, $P_{\mathrm{shift}} = \mathbf{0.9074}$ dominates $P_{\mathrm{hold}} = 0.0570$, flipping symmetrically during a hesitation hold—an approach that directly inspired Smart-Turn and label-free pre-training of multi-stream duplex models.
 
-#### Steps 4 & 5: Advanced Cross-Reference & Failure Boundary
 
 Formal proofs of Perron–Frobenius stationary uniqueness for $\mathbf{Q}$, semigroup composition $\mathbf{P}(s+t)=\mathbf{P}(s)\mathbf{P}(t)$, and inhomogeneous time-varying hazard integrals reside in [Appendix C §21.5](21_appendix-advanced-math.md#sec-21-5).
 
@@ -880,7 +866,7 @@ Run `run_duplex_fsm_trace` over a 22-tick (`t = 0..21`, `80 ms`/tick) dialogue c
 <details>
 <summary>💡 Intuition Hint & Common Pitfalls</summary>
 
-Cover the counter table in `§9.1.3` Step 2 and step through `t = 0..21` yourself: watch $c^{\mathrm{wait}}$ count during hesitation while $c^{\mathrm{ov}}$ and $c^{\mathrm{int}}$ diverge between backchannel and barge-in.
+Cover the counter table in `§9.1.3` and step through `t = 0..21` yourself: watch $c^{\mathrm{wait}}$ count during hesitation while $c^{\mathrm{ov}}$ and $c^{\mathrm{int}}$ diverge between backchannel and barge-in.
 
 </details>
 

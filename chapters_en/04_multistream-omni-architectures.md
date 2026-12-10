@@ -221,7 +221,7 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
 
 ### 4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks
 
-**Wall 1**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to **`2:3`**? Check block durations (`E04-07`):
+**Single-codebook prosody bottleneck**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to **`2:3`**? Check block durations (`E04-07`):
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 
@@ -231,7 +231,7 @@ Every $120\ \mathrm{ms}$ aligns $2$ semantic + $3$ acoustic tokens with zero lon
 
 ### 4.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads
 
-**Wall 2**: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. **Kimi-Audio** (`arXiv:2504.18425`, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:
+**Input quantization loss and shared-softmax competition**: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. **Kimi-Audio** (`arXiv:2504.18425`, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:
 
 1. **Continuous + discrete input fusion**: Every $12.5\ \mathrm{Hz}$ frame sums a discrete semantic VQ embedding with a projected continuous Whisper vector, keeping both semantic alignment and ambient fidelity:
    $$\mathbf{x}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{sem}}\!\left(c_t^{\mathrm{sem}}\right) + \mathbf{W}_{\mathrm{ac}} \mathbf{h}_t^{\mathrm{Whisper}} \in \mathbb{R}^{d_{\mathrm{llm}}} \tag{4-15}$$
@@ -587,7 +587,7 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 2. **Read panel (b)'s axes and lower-right sweet spot**: **x-axis is BF16 static weight VRAM (proportional to total params)**; **y-axis is active params per decode step (governing latency)**! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into **`↘ Lower-right (high capacity + low decode latency)`**.
 3. **Remember full-bundle VRAM**: Panel (b) estimates `Qwen3-Omni-30B` from Thinker's `30.5B` (~`57 GiB`), yet serving the full `~35.3B` Instruct bundle takes `70+ GiB` in BF16—use FP8 or disaggregated serving on a single 80 GiB GPU.
 
-Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech collides with three hard walls: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 9).
+Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 9).
 
 <a name="sec-4-4-6"></a>
 

@@ -143,11 +143,11 @@ The same cliff strikes codecs and tonal languages. Meta T-Mimi (`arXiv:2601.2009
 
 <a name="sec-13-3-1"></a>
 
-### 13.3.1 Five-Step Derivation: Minimum Edit Distance WER / CER / MER and Multi-Speaker cpWER
+### 13.3.1 Minimum Edit Distance WER / CER / MER and Multi-Speaker cpWER
 
-**Step 1: Information-Theoretic & Alignment Intuition**. Measuring transcript fidelity cannot rely on fixed-index comparison: dropping one word at the start would shift every subsequent word into an error. Minimum edit distance (Levenshtein distance) finds the shortest dynamic-programming edit path, decomposing all discrepancies into substitutions, deletions, and insertions normalized by reference length.
+Measuring transcript fidelity cannot rely on fixed-index comparison: dropping one word at the start would shift every subsequent word into an error. Minimum edit distance (Levenshtein distance) finds the shortest dynamic-programming edit path, decomposing all discrepancies into substitutions, deletions, and insertions normalized by reference length.
 
-**Step 2: Minimal Hand-Worked Toy Example & $4 \times 4$ DP Table** (matching `E13-01`). First warm up on a 3-word pair—reference `["we", "test", "clean"]` vs. hypothesis `["we", "build", "clean"]`—filling the $4 \times 4$ edit table by taking the minimum of left, top, and top-left neighbors:
+**Minimal Hand-Worked Example & $4 \times 4$ DP Table** (matching `E13-01`). First warm up on a 3-word pair—reference `["we", "test", "clean"]` vs. hypothesis `["we", "build", "clean"]`—filling the $4 \times 4$ edit table by taking the minimum of left, top, and top-left neighbors:
 
 | $D(i, j)$ | $\varnothing$ | `we` | `build` | `clean` |
 |---|---:|---:|---:|---:|
@@ -168,7 +168,7 @@ $$
 \tag{13-2}
 $$
 
-**Step 3: Zero-Skip Derivation & Multi-Speaker Extension**. Following global notation `N6` (using $N_D$ for deletions so it never collides with Chapter 3's discriminator $\mathcal{D}_\phi$), let $R = (r_1, \dots, r_N)$ and $H = (h_1, \dots, h_M)$. Define prefix edit cost $D(i, j)$ as the minimum edits turning $R_{1:i}$ into $H_{1:j}$, initialized by $D(i, 0) = i$ and $D(0, j) = j$, with recurrence for $1 \le i \le N,\ 1 \le j \le M$:
+**General Recurrence & Multi-Speaker Extension**: Following global notation `N6` (using $N_D$ for deletions so it never collides with Chapter 3's discriminator $\mathcal{D}_\phi$), let $R = (r_1, \dots, r_N)$ and $H = (h_1, \dots, h_M)$. Define prefix edit cost $D(i, j)$ as the minimum edits turning $R_{1:i}$ into $H_{1:j}$, initialized by $D(i, 0) = i$ and $D(0, j) = j$, with recurrence for $1 \le i \le N,\ 1 \le j \le M$:
 
 $$
 D(i, j) = \min\!\Big\{
@@ -199,11 +199,11 @@ $$
 \tag{13-5}
 $$
 
-**Step 4: Degenerate Limit & Numerical Checks**. First, when an ASR model loops during silence or noise (e.g., 2-word reference `"hello world"` followed by four hallucinated repeats of `"thank you"`, $N_I = 8, N = 2$), $\mathrm{WER} = 4.00$ (**400%**, verified in `E13-01`). Because WER is unbounded above, a single hallucination loop can skew corpus-wide micro-average WER.
+**Degenerate Limit & Numerical Checks**: First, when an ASR model loops during silence or noise (e.g., 2-word reference `"hello world"` followed by four hallucinated repeats of `"thank you"`, $N_I = 8, N = 2$), $\mathrm{WER} = 4.00$ (**400%**, verified in `E13-01`). Because WER is unbounded above, a single hallucination loop can skew corpus-wide micro-average WER.
 
 Second, in `E13-04`'s 3-speaker, 25-word meeting with two swapped speaker labels and 1 real substitution, naive unpermuted WER explodes to **`72.00%`**, whereas Eq. `(13-5)` recovers the exact **`4.00%`** `cpWER` ($1/25$).
 
-**Step 5: Engineering Failure Boundary**. Reporting corpus micro-average WER alone conceals both silence-loop insertion spikes and asymmetric text normalization; production audits should fix WER/CER/MER by script, require `cpWER` for multi-speaker transcripts, and disclose $N_S / N_D / N_I$ alongside per-utterance medians.
+**Failure Boundary**: Reporting corpus micro-average WER alone conceals both silence-loop insertion spikes and asymmetric text normalization; production audits should fix WER/CER/MER by script, require `cpWER` for multi-speaker transcripts, and disclose $N_S / N_D / N_I$ alongside per-utterance medians.
 
 <a name="sec-13-3-2"></a>
 
@@ -237,13 +237,13 @@ Read **Figure 65** in three steps—English normalization bars on the left, code
 
 <a name="sec-13-3-3"></a>
 
-### 13.3.3 Five-Step Derivation: Hyperspherical Coloration Bias and Rank Inversion Between `SIM-o` and `SIM-r`
+### 13.3.3 Hyperspherical Coloration Bias and Rank Inversion Between `SIM-o` and `SIM-r`
 
-**Step 1: 2D Compass-Arrow Intuition**. Zero-shot voice-cloning evaluations map speech onto a unit hypersphere via a speaker-verification encoder (e.g., WavLM-Large TDNN) and measure timbre closeness via cosine inner product. Picture two perpendicular compass arrows: **due north ($\mathbf{u}_s$) marks true speaker identity, and due east ($\mathbf{c}$) marks a codec's electronic "coloration" artifact**.
+Zero-shot voice-cloning evaluations map speech onto a unit hypersphere via a speaker-verification encoder (e.g., WavLM-Large TDNN) and measure timbre closeness via cosine inner product. Picture two perpendicular compass arrows: **due north ($\mathbf{u}_s$) marks true speaker identity, and due east ($\mathbf{c}$) marks a codec's electronic "coloration" artifact**.
 
 If you pass the prompt through the model's *own* codec before comparing it to generated speech (`SIM-r`), you bend the originally north-pointing prompt eastward too. Even when true speaker timbre (north component) degrades sharply, both clips share the eastward coloration vector and score an artificially high dot product!
 
-**Step 2: Minimal Hand-Worked Toy Example** (matching `E13-06`). Consider three mutually orthogonal unit directions on the hypersphere: true speaker identity $\mathbf{u}_s$, target utterance content/prosody $\mathbf{v}_1$, and codec coloration $\mathbf{c}$. Set the raw prompt embedding to $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}_s$, and model resynthesized-prompt and generated-speech embeddings as:
+**3D Orthogonal-Subspace Hand Example** (matching `E13-06`). Consider three mutually orthogonal unit directions on the hypersphere: true speaker identity $\mathbf{u}_s$, target utterance content/prosody $\mathbf{v}_1$, and codec coloration $\mathbf{c}$. Set the raw prompt embedding to $\mathbf{e}_{\mathrm{ref}} = \mathbf{u}_s$, and model resynthesized-prompt and generated-speech embeddings as:
 
 $$
 \mathbf{e}_{\mathrm{resyn}} = \frac{\alpha \mathbf{u}_s + \beta_{\mathrm{col}} \mathbf{c}}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}, \qquad
@@ -257,7 +257,7 @@ First compute `SIM-o` against the original prompt: Codec A scores $0.78 / \sqrt{
 
 Now compute `SIM-r` against the resynthesized prompt, introducing numerator cross-term $\alpha\gamma + \beta_{\mathrm{col}}^2$: Codec A edges to $(0.95 \times 0.78 + 0.01) / (0.9552 \times 0.9891) \approx \mathbf{0.7948}$, while lossy Codec B vaults to $(0.72 \times 0.66 + 0.4624) / (0.9904 \times 1.0957) = 0.9376 / 1.0851 \approx \mathbf{0.8641}$. Inferior Codec B falsely beats Codec A by `+0.069`.
 
-**Step 3: Zero-Skip Closed-Form Bias Derivation**. Taking inner products of Eq. `(13-6)` with $\mathbf{e}_{\mathrm{ref}}$ and $\mathbf{e}_{\mathrm{resyn}}$ via orthogonality $\mathbf{u}_s \perp \mathbf{v}_1 \perp \mathbf{c}$ yields exact closed-form `SIM-o`, `SIM-r`, and systematic inflation bias $\Delta_{\mathrm{SIM}}$:
+**Closed-Form Bias Derivation**: Taking inner products of Eq. `(13-6)` with $\mathbf{e}_{\mathrm{ref}}$ and $\mathbf{e}_{\mathrm{resyn}}$ via orthogonality $\mathbf{u}_s \perp \mathbf{v}_1 \perp \mathbf{c}$ yields exact closed-form `SIM-o`, `SIM-r`, and systematic inflation bias $\Delta_{\mathrm{SIM}}$:
 
 $$
 \begin{aligned}
@@ -268,13 +268,13 @@ $$
 \tag{13-7}
 $$
 
-**Step 4: Degenerate Limit & Numerical Checks**. First, for a perfectly transparent codec ($\beta_{\mathrm{col}} \to 0$), $\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} \to \alpha$, so both numerator terms vanish, $\Delta_{\mathrm{SIM}} = 0$, and `SIM-r` collapses exactly to `SIM-o`.
+**Degenerate Limit & Numerical Checks**: First, for a perfectly transparent codec ($\beta_{\mathrm{col}} \to 0$), $\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} \to \alpha$, so both numerator terms vanish, $\Delta_{\mathrm{SIM}} = 0$, and `SIM-r` collapses exactly to `SIM-o`.
 
 Second, rationalizing $\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} - \alpha = \frac{\beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} + \alpha}$ rewrites the numerator of Eq. `(13-7)` as $\beta_{\mathrm{col}}^2\left(1 - \frac{\gamma}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2} + \alpha}\right)$. Whenever the natural bound $\gamma < \alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}$ holds, the bracket is strictly positive—proving that any nonzero coloration ($\beta_{\mathrm{col}} > 0$) systematically inflates `SIM-r` over `SIM-o`.
 
 In `E13-06`'s 64-dim noisy hypersphere simulation (120 utterances), Codec A scores `SIM-o = 0.7867` / `SIM-r = 0.7911`, while colored Codec B scores `SIM-o = 0.6019` / `SIM-r = 0.8609` (theoretical bias `+0.2617`), cleanly reproducing rank inversion. Across papers or models, **adopt only `SIM-o`**; reserve `SIM-r` strictly for acoustic-model ablations holding the codec fixed.
 
-**Step 5: Three-Step Figure Walkthrough & Failure Boundary**.
+
 
 ![Figure 66: Three Audio Evaluation Red Lines — Cross-Panel MOS Drift, UTMOS Ceiling Compression, and SIM-o vs. SIM-r Coloration Inversion](../figures_en/fig66_ch13_proxy_vs_human_mos.png)
 
@@ -608,17 +608,17 @@ The table below condenses benchmarks, objective metrics, and human/compliance au
 
 <a name="sec-13-7-1"></a>
 
-### 13.7.1 Five-Step Derivation: Bradley-Terry MLE and Bootstrap 95% Confidence Intervals
+### 13.7.1 Bradley-Terry MLE and Bootstrap 95% Confidence Intervals
 
-**Step 1: Statistical Intuition**. Chess-style sequential online Elo suffers from a fatal flaw: shuffling the exact same match history changes the final ratings. Modern blind audio arenas (Talk Arena, Speech Arena) instead fit a **Bradley-Terry pairwise comparison model** via Maximum Likelihood Estimation (MLE) across all votes at once.
+Chess-style sequential online Elo suffers from a fatal flaw: shuffling the exact same match history changes the final ratings. Modern blind audio arenas (Talk Arena, Speech Arena) instead fit a **Bradley-Terry pairwise comparison model** via Maximum Likelihood Estimation (MLE) across all votes at once.
 
 This yields order-invariant latent strengths, while non-parametric bootstrap resampling constructs 95% confidence intervals that distinguish statistically separated leaders from overlapping ties.
 
-**Step 2: Minimal Hand-Worked Toy Example**. Consider two models ($M = 2$) competing across $N_{01} = 40$ blind matches: model 0 wins $W_{01} = 30$, model 1 wins $W_{10} = 10$.
+Consider two models ($M = 2$) competing across $N_{01} = 40$ blind matches: model 0 wins $W_{01} = 30$, model 1 wins $W_{10} = 10$.
 
 Under zero-sum constraint $\beta_0 + \beta_1 = 0$, equating predicted and empirical win rates $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$ gives $\beta_0 - \beta_1 = \ln 3 \approx 1.098612$, so $\hat{\beta}_0 = +0.549306$ and $\hat{\beta}_1 = -0.549306$. Mapping onto the 400-point Elo scale gives $\hat{R}_0 - \hat{R}_1 = \frac{400}{\ln 10}\ln 3 \approx \mathbf{190.85}$ points (`1095.4` vs. `904.6` around anchor 1000).
 
-**Step 3: Zero-Skip Derivation & Strict Concavity Proof**. For $M$ models with latent strength vector $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$, model $i$'s probability of beating model $j$ follows the logistic link, mapped bijectively to 400-point Elo $R_i$:
+**Log-Likelihood Derivation & Strict Concavity Proof**: For $M$ models with latent strength vector $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$, model $i$'s probability of beating model $j$ follows the logistic link, mapped bijectively to 400-point Elo $R_i$:
 
 $$
 P(i \succ j) = \sigma(\beta_i - \beta_j) = \frac{1}{1 + \exp\!\big(-(\beta_i - \beta_j)\big)} = \frac{1}{1 + 10^{(R_j - R_i)/400}}
@@ -654,7 +654,7 @@ Notice that $-\mathbf{H}$ is a weighted graph Laplacian with non-negative edge w
 
 Hence $\ell(\boldsymbol{\beta})$ is **strictly concave**, admitting a unique global optimum under zero-sum gauge and a strongly connected comparison graph. Setting $\lambda = 0$ gives an intuitive optimality identity $\nabla \ell(\hat{\boldsymbol{\beta}}) = \mathbf{0}$: at the MLE, each model's predicted total wins $\sum_{j \neq i} N_{ij}\hat{p}_{ij}$ equal its observed wins $w_i$.
 
-**Step 4: Gauge-Fixed Newton Solver & Bootstrap 95% Confidence Intervals**. Beginners often ask why $-\mathbf{H}$ carries a constant $\mathbf{1}$ nullspace when $\lambda = 0$ and needs the rank-1 gauge fix $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$. It works just like measuring altitude: win rates depend solely on differences $\beta_i - \beta_j$, so adding `100` to every model changes nothing; without fixing sea level ("mean equals `1000`"), Newton iterations drift along infinitely many shifted solutions. With that anchor in place, damped Newton converges to machine precision in 5–8 steps.
+**Gauge-Fixed Newton Solver & Bootstrap 95% Confidence Intervals**: Beginners often ask why $-\mathbf{H}$ carries a constant $\mathbf{1}$ nullspace when $\lambda = 0$ and needs the rank-1 gauge fix $\frac{1}{M}\mathbf{1}\mathbf{1}^\top$. It works just like measuring altitude: win rates depend solely on differences $\beta_i - \beta_j$, so adding `100` to every model changes nothing; without fixing sea level ("mean equals `1000`"), Newton iterations drift along infinitely many shifted solutions. With that anchor in place, damped Newton converges to machine precision in 5–8 steps.
 
 **Non-parametric bootstrap 95% confidence intervals** are equally intuitive: toss all $N_{\mathrm{match}} = 600$ historical match cards into a hat, draw 600 cards with replacement, and refit MLE. Repeat this draw-and-refit $B = 200$ times, sort each model's 200 ratings, and take the `2.5%` (~5th) and `97.5%` (~195th) quantiles:
 
@@ -663,7 +663,7 @@ $$
 \tag{13-15}
 $$
 
-**Step 5: Numerical Verification & Connectivity Failure Boundary**. In `E13-14`'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to **`1.18e-14`**, yielding Elo scores `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]` with 200-sample 95% CI widths of `84.8–92.8` points. The #1 model (`1177.3`) separates cleanly from #2 (`1068.0`), whereas closely matched #2 and #3 (`1068.0` vs. `1051.6`, a 16.4-point gap) overlap heavily; if the comparison graph is disconnected or a model is undefeated, ridge regularization $\lambda > 0$ is required to prevent divergence.
+**Numerical Verification & Connectivity Failure Boundary**: In `E13-14`'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to **`1.18e-14`**, yielding Elo scores `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]` with 200-sample 95% CI widths of `84.8–92.8` points. The #1 model (`1177.3`) separates cleanly from #2 (`1068.0`), whereas closely matched #2 and #3 (`1068.0` vs. `1051.6`, a 16.4-point gap) overlap heavily; if the comparison graph is disconnected or a model is undefeated, ridge regularization $\lambda > 0$ is required to prevent divergence.
 
 <a name="sec-13-7-2"></a>
 

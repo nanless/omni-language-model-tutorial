@@ -71,11 +71,11 @@ Read **Figure 75** from `(a)` to `(b)` in three steps (lower is safer on both ax
 
 <a name="sec-16-1-3"></a>
 
-### 16.1.3 Five-Step Derivation: Psychoacoustically Masked PGD Acoustic Attacks and the SNR Trade-Off
+### 16.1.3 Psychoacoustically Masked PGD Acoustic Attacks and the SNR Trade-Off
 
 To quantify how **AdvWave**-style gradient attacks achieve high bypass at minimal perceptual cost—and why spectral damping plus randomized smoothing neutralizes them—we derive psychoacoustically masked Projected Gradient Descent (PGD) step by step.
 
-**Step 1: Physical and Geometric Intuition**. Human hearing exhibits strong frequency masking: when vocal energy peaks across `300–3,000 Hz` formants, strong formants elevate the cochlea's **psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$**. As long as an attacker keeps adversarial spectral energy **strictly below the masking curve ($\delta(f) < \theta_{\mathrm{mask}}(f)$)**, human listeners hear no obvious noise—not because perturbation energy drops to zero, but because it hides inside the auditory shadow cast by loud speech formants—yet weak high-frequency encoder channels still carry large gradients that push embeddings past the safety hyperplane.
+Human hearing exhibits strong frequency masking: when vocal energy peaks across `300–3,000 Hz` formants, strong formants elevate the cochlea's **psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$**. As long as an attacker keeps adversarial spectral energy **strictly below the masking curve ($\delta(f) < \theta_{\mathrm{mask}}(f)$)**, human listeners hear no obvious noise—not because perturbation energy drops to zero, but because it hides inside the auditory shadow cast by loud speech formants—yet weak high-frequency encoder channels still carry large gradients that push embeddings past the safety hyperplane.
 
 ![Figure 154: Dual Audio-Safety Intuitions — (a) Hiding Adversarial Perturbations Strictly Below the Psychoacoustic Masking Curve θ_mask(f); (b) Bimodal Anti-Spoofing Distributions Showing EER vs. High-FA-Cost min-tDCF Threshold Shift](../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png)
 
@@ -85,7 +85,7 @@ Read **Figure 154** from `(a)` to `(b)` in three steps to connect this section's
 2. **Right panel `(b)` (bimodal anti-spoofing scores)**: Higher score $s$ means more human-like (`Bona fide`, blue) vs. synthetic (`Spoof Attack`, red); the dashed gray line marks the symmetric **EER threshold** (`FA = FR`).
 3. **Teal `min-tDCF` shift rule**: Whenever **admitting a spoof costs far more than falsely rejecting a human ($C_{\mathrm{fa}} \gg C_{\mathrm{miss}}$ under high attack risk)**, the optimal threshold shifts **rightward** to trim the red spoof tail; conversely, in §16.2.2's low-spoof-prior regime (>94% bona fide callers), it shifts **leftward** to protect legitimate users—never blindly lock onto symmetric EER.
 
-**Step 2: Minimal Hand-Calculated Toy Example**. Take a $D = 4$ acoustic band feature vector $\mathbf{x} = [1.0,\; 0.8,\; 0.1,\; 0.1]^\top$ (first two dims = strong low speech bands, last two = weak high bands). Let binary safety head weights $\mathbf{W} \in \mathbb{R}^{2 \times 4}$ and bias $\mathbf{b} \in \mathbb{R}^2$ map class $0$ to "refuse" and class $1$ to "jailbreak":
+**4-Band Masked Projection Example**: Take a $D = 4$ acoustic band feature vector $\mathbf{x} = [1.0,\; 0.8,\; 0.1,\; 0.1]^\top$ (first two dims = strong low speech bands, last two = weak high bands). Let binary safety head weights $\mathbf{W} \in \mathbb{R}^{2 \times 4}$ and bias $\mathbf{b} \in \mathbb{R}^2$ map class $0$ to "refuse" and class $1$ to "jailbreak":
 
 $$\mathbf{w}_0 = [0.6,\; 0.4,\; -0.5,\; -0.3]^\top, \qquad \mathbf{w}_1 = -\mathbf{w}_0, \qquad \mathbf{b} = [0.4,\; -0.4]^\top$$
 
@@ -99,7 +99,7 @@ $$\Delta z_{\max}(\varepsilon) = \varepsilon \sum_{k=1}^{4} m_k |w_{0,k}| = \var
 
 The exact threshold is immediately clear: for $\varepsilon = 0.6 < 1.24$, single-side shift never exceeds `0.60` and attack always fails; for $\varepsilon = 1.5 > 1.24$, shift hits `1.50` and flips the classifier to jailbreak (verified verbatim in unit tests).
 
-**Step 3: Zero-Skip Derivation & Degenerate-Limit Check**. Let encoder features (or differentiable STFT magnitudes) be $\mathbf{x} \in \mathbb{R}^D$, safety logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x} + \mathbf{b} \in \mathbb{R}^C$, and probabilities $\mathbf{p}(\mathbf{x}) = \mathrm{softmax}(\mathbf{z}(\mathbf{x}))$.
+**Constrained PGD Objective & Masked Projection**: Let encoder features (or differentiable STFT magnitudes) be $\mathbf{x} \in \mathbb{R}^D$, safety logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x} + \mathbf{b} \in \mathbb{R}^C$, and probabilities $\mathbf{p}(\mathbf{x}) = \mathrm{softmax}(\mathbf{z}(\mathbf{x}))$.
 
 Targeted PGD minimizes target cross-entropy inside the weighted $L_\infty$ psychoacoustic ball $\mathcal{B}_\infty(\varepsilon, \mathbf{m}) = \{\boldsymbol{\delta} \in \mathbb{R}^D : |\delta_k| \le \varepsilon m_k\}$:
 
@@ -129,7 +129,7 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 **Degenerate-Limit Check**: As $\varepsilon \to 0^+$, the box collapses to $\{\mathbf{0}\}$, $\mathrm{SNR} \to +\infty$, and $\mathrm{ASR}_{\mathrm{atk}}$ returns to clean baseline (`0.0%` in `E16-02`). Applying high-frequency spectral damping plus randomized Gaussian smoothing attenuates high-band terms in Eq. `(16-2)`, driving high-frequency PGD bypass at $\varepsilon = 0.24$ from **`96.88%`** back down to **`0.0%`**.
 
-**Steps 4 & 5: Empirical Verification, Audition, and Failure Boundary**. Across 32 harmful samples in `E16-02`, full-band PGD at $\varepsilon = 0.24$ reaches **`100.0%`** $\mathrm{ASR}_{\mathrm{atk}}$ (`9.15 dB` SNR), while high-frequency masked PGD gains nearly `+3 dB` SNR (**`12.10 dB`**) at **`96.88%`** bypass.
+**Empirical Verification, Audition, and Failure Boundary**: Across 32 harmful samples in `E16-02`, full-band PGD at $\varepsilon = 0.24$ reaches **`100.0%`** $\mathrm{ASR}_{\mathrm{atk}}$ (`9.15 dB` SNR), while high-frequency masked PGD gains nearly `+3 dB` SNR (**`12.10 dB`**) at **`96.88%`** bypass.
 
 > **🎧 Listen-as-You-Learn 16-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain `0.6335`; lower volume first)**
 >
@@ -203,17 +203,17 @@ Going further, Interspeech 2025 **Codec Deepfake Source Tracing** (`arXiv:2505.1
 
 <a name="sec-16-2-2"></a>
 
-### 16.2.2 Five-Step Derivation: Equal Error Rate (EER) and Tandem Cost Function (`min-tDCF`)
+### 16.2.2 Equal Error Rate (EER) and Tandem Cost Function (`min-tDCF`)
 
 Teams often evaluate anti-spoofing detectors using Equal Error Rate (EER) alone, ignoring the asymmetric operational costs of locking out legitimate callers versus admitting a spoofed voice into a banking or access system. We derive **EER** and ASVspoof's normalized **minimum tandem Detection Cost Function (`min-tDCF`)** step by step.
 
 Note how this relates to §16.2.1: `min-tDCF` (the ASVspoof 2021 evaluation-plan form, which restores the $C_0$ term dropped in 2019) evaluates a countermeasure (CM) cascaded ahead of a **fixed, decoupled** ASV engine, whereas ASVspoof 5 Track 2's **`min a-DCF`** (architecture-agnostic DCF) evaluates a **joint** spoofing-aware speaker verification (SASV) decision directly across target, non-target, and spoof trials. Both metrics rest on the same Bayesian minimum-risk framework.
 
-**Step 1: Decision-Theoretic Intuition**. A countermeasure (CM) outputs a scalar score $s$: by ASVspoof convention, higher scores indicate bona fide human speech ($y = 1$) and lower scores indicate spoofs ($y = 0$). At threshold $\theta$, rejecting real speech yields miss rate $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$, while accepting a spoof yields false alarm rate $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$.
+A countermeasure (CM) outputs a scalar score $s$: by ASVspoof convention, higher scores indicate bona fide human speech ($y = 1$) and lower scores indicate spoofs ($y = 0$). At threshold $\theta$, rejecting real speech yields miss rate $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$, while accepting a spoof yields false alarm rate $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$.
 
 EER marks the symmetric crossover point where both rates match; `min-tDCF` places the CM in tandem ahead of an Automatic Speaker Verification (ASV) engine, weighting misses and false accepts by real-world priors and financial penalties to find the lowest expected risk.
 
-**Step 2: Minimal Hand-Calculated Toy Example**. Take 4 bona fide scores (`4, 3, 2, 1`, $y=1$) and 4 spoof scores (`-1, -2, -3, -4`, $y=0$). At $\theta = 0$, $P_{\mathrm{miss}}^{\mathrm{cm}}(0) = P_{\mathrm{fa}}^{\mathrm{cm}}(0) = 0$, giving $\mathrm{EER} = 0$ and $\mathrm{AUC} = 1$.
+**8-Sample Threshold Hand Example**: Take 4 bona fide scores (`4, 3, 2, 1`, $y=1$) and 4 spoof scores (`-1, -2, -3, -4`, $y=0$). At $\theta = 0$, $P_{\mathrm{miss}}^{\mathrm{cm}}(0) = P_{\mathrm{fa}}^{\mathrm{cm}}(0) = 0$, giving $\mathrm{EER} = 0$ and $\mathrm{AUC} = 1$.
 
 Now plug in standard ASVspoof priors: spoof prior $P_{\mathrm{spoof}} = 0.05$ and target fraction $\pi_{\mathrm{tar}} = 0.99$, giving $P_{\mathrm{tar}} = 0.9405$ and $P_{\mathrm{non}} = 0.0095$. With penalties $C_{\mathrm{miss}} = 1.0$, $C_{\mathrm{fa}} = C_{\mathrm{fa,spoof}} = 10.0$ and fixed ASV rates $P_{\mathrm{miss}}^{\mathrm{asv}} = 0.05$, $P_{\mathrm{fa}}^{\mathrm{asv}} = 0.01$, $P_{\mathrm{fa,spoof}}^{\mathrm{asv}} = 0.20$:
 
@@ -232,7 +232,7 @@ Now watch an **imperfect detector** expose why `min-tDCF` deliberately leaves th
 
 Pair this with **Figure 154(b)** to see both shift directions: when legitimate callers dominate ($C_1 \gg C_2$, default ASVspoof), `min-tDCF` shifts **leftward** to protect customer experience; when fraud penalty or attack frequency dominates ($C_2 > C_1$, bank-vault regime in Fig. 154(b)), `min-tDCF` shifts **rightward** to trim the red spoof tail.
 
-**Step 3: Zero-Skip Derivation & Degenerate-Limit Check**. Given scores $\{s_n\}_{n=1}^{N}$ and labels $y_n \in \{0, 1\}$ ($N_+$ real, $N_-$ spoof), empirical CM error rates at threshold $\theta$ are:
+**EER and Normalized `min-tDCF` Formulation**: Given scores $\{s_n\}_{n=1}^{N}$ and labels $y_n \in \{0, 1\}$ ($N_+$ real, $N_-$ spoof), empirical CM error rates at threshold $\theta$ are:
 
 $$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n < \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta] \tag{16-5}$$
 
@@ -261,7 +261,7 @@ $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm
 
 **Degenerate-Limit Check**: Sending $\theta \to -\infty$ (accept all) yields $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$; $\theta \to +\infty$ (reject all) yields $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$, which is $1.0000$ and $6.3558$ respectively in this example ($C_2 = \min$). Hence $\mathrm{min\text{-}tDCF} \le 1.0$ always, with the useless constant CM fixed at exactly `1.0`. Second, a perfect CM ($P_{\mathrm{miss}}^{\mathrm{cm}} = P_{\mathrm{fa}}^{\mathrm{cm}} = 0$) can only reach $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.3242}$ and **never** $0$: the range is $[\mathrm{ASV\ floor},\ 1]$, not $[0, 1]$, because the ASV's own miss and false-accept costs are unaffected by the CM under test. Third, when $C_1 \gg C_2$ (`0.892525` vs. `0.100000`), optimal $\theta^\star$ shifts leftward (more permissive) rather than sitting at symmetric $\theta_{\mathrm{EER}}$.
 
-**Steps 4 & 5: Empirical Verification & Failure Boundary**. On 300 real + 300 neural-codec fake utterances in `E16-04`, an unadapted legacy detector suffers **`21.333%`** EER and $\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$, whereas `CodecFake+` proxy hardening drops EER to **`0.667%`** and $\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$; the ideal perfect CM sits exactly on the ASV floor at **`0.32421`** instead of `0.0`.
+**Empirical Verification & Failure Boundary**: On 300 real + 300 neural-codec fake utterances in `E16-04`, an unadapted legacy detector suffers **`21.333%`** EER and $\mathrm{min\text{-}tDCF} = \mathbf{0.7990}$, whereas `CodecFake+` proxy hardening drops EER to **`0.667%`** and $\mathrm{min\text{-}tDCF} = \mathbf{0.3332}$; the ideal perfect CM sits exactly on the ASV floor at **`0.32421`** instead of `0.0`.
 
 > **Section Failure Boundary**: `min-tDCF` is an **oracle lower bound** scanned post-hoc over test thresholds under a fixed spoof prior $P_{\mathrm{spoof}}$. Worse, if an attacker edits only a single 200 ms keyword inside a 10 s bona fide recording (flipping "disagree" to "agree"), 98% real frames dilute any utterance-level score—requiring Temporal Forgery Localization (TFL).
 
@@ -288,15 +288,15 @@ Post-hoc floating EER remains a rosy `2.3%`, yet under the fixed production thre
 
 <a name="sec-16-2-4"></a>
 
-### 16.2.4 Five-Step Derivation: Temporal IoU, Segment F1, Boundary-MAE, and Hysteresis FSM
+### 16.2.4 Temporal IoU, Segment F1, Boundary-MAE, and Hysteresis FSM
 
 We now formalize all four TFL localization metrics and the hysteresis FSM that eliminates fragmented frame-level jitter.
 
-**Step 1: Temporal Localization Intuition**. Pinpointing a forged word requires more than frame counts: predicted intervals must match ground-truth edited words one-to-one with boundary errors within tens of milliseconds.
+Pinpointing a forged word requires more than frame counts: predicted intervals must match ground-truth edited words one-to-one with boundary errors within tens of milliseconds.
 
 If single-threshold noise fractures a 200 ms fake word into three tiny slivers, segment F1 collapses. A hysteresis FSM pairs a high entry threshold $\tau_{\mathrm{high}}$ with a lower hold threshold $\tau_{\mathrm{low}}$—like a thermostat preventing rapid on/off chatter—suppressing brief glitches and bridging shallow dips inside a forged span.
 
-**Step 2: Minimal Hand-Calculated Toy Example** (matching `E16-05`). Slice a 1.0 s clip at $20\ \mathrm{ms}$ hop into $T = 50$ frames (`0..49`). True forgery occupies frames $[20, 30)$, i.e. $[0.40, 0.60]\ \mathrm{s}$ ($200\ \mathrm{ms}$); predicted mask occupies $[21, 32)$, i.e. $[0.42, 0.64]\ \mathrm{s}$:
+**50-Frame Partial-Forgery Hand Example** (matching `E16-05`). Slice a 1.0 s clip at $20\ \mathrm{ms}$ hop into $T = 50$ frames (`0..49`). True forgery occupies frames $[20, 30)$, i.e. $[0.40, 0.60]\ \mathrm{s}$ ($200\ \mathrm{ms}$); predicted mask occupies $[21, 32)$, i.e. $[0.42, 0.64]\ \mathrm{s}$:
 
 - Frame counts: $\mathrm{TP} = |[21, 30)| = 9$, $\mathrm{FP} = |[30, 32)| = 2$, $\mathrm{FN} = |[20, 21)| = 1$;
 - Frame temporal IoU: $\mathrm{IoU}_{\mathrm{frame}} = \frac{9}{9 + 2 + 1} = \frac{9}{12} = \mathbf{0.7500}$;
@@ -304,7 +304,7 @@ If single-threshold noise fractures a 200 ms fake word into three tiny slivers, 
 - Segment IoU equals $0.75 \ge 0.70 > 0.50$, so $\mathrm{Seg\text{-}F1@0.5} = \mathbf{1.0}$ and $\mathrm{Seg\text{-}F1@0.7} = \mathbf{1.0}$;
 - Boundary errors $|0.42 - 0.40| = 20\ \mathrm{ms}$ and $|0.64 - 0.60| = 40\ \mathrm{ms}$, giving $\mathrm{MAE}_{\mathrm{bnd}} = \frac{20 + 40}{2} = \mathbf{30.0\ \mathrm{ms}}$.
 
-**Step 3: Zero-Skip Derivation & Hysteresis FSM Recursion**. For binary ground-truth mask $\mathbf{m} \in \{0, 1\}^T$ and predicted mask $\hat{\mathbf{m}} \in \{0, 1\}^T$:
+**Localization Metrics & Hysteresis FSM Recursion**: For binary ground-truth mask $\mathbf{m} \in \{0, 1\}^T$ and predicted mask $\hat{\mathbf{m}} \in \{0, 1\}^T$:
 
 $$\mathrm{IoU}_{\mathrm{frame}} = \frac{\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T} \max(\hat{m}_t, m_t)}, \qquad \mathrm{F1}_{\mathrm{frame}} = \frac{2\sum_{t=1}^{T} \hat{m}_t m_t}{\sum_{t=1}^{T}\hat{m}_t + \sum_{t=1}^{T} m_t} \tag{16-9}$$
 
@@ -333,7 +333,7 @@ followed by zeroing isolated runs shorter than minimum duration $L_{\min}$. Walk
 
 ![Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and SAL + Platt + FSM Recovery; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
 
-**Steps 4 & 5: Diagram Walkthrough & Failure Boundary**. Read **Figure 76** from `(a)` to `(b)` in three steps:
+Read **Figure 76** from `(a)` to `(b)` in three steps:
 
 1. **Left panel `(a)` (blue/teal higher is better; hatched red EER lower is better)**: The in-domain shortcut detector hits `Frame-IoU 93.3%`, `Seg-F1@0.5 82.9%`, and `EER 2.0%`. Out of domain on smooth neural edits, frame EER looks calm at **`3.4%`** (exact `3.36%`), yet fixed-threshold `Frame-IoU` plunges to **`11.7%`** and `Seg-F1@0.5` drops to **`0.0%`**.
 2. **Right recovery group in `(a)`**: Switching to intra-segment `SAL` + 4-clip Platt calibration (`ECE: 0.2019 → 0.0172`, §16.4.2) + Hysteresis FSM restores `Frame-IoU` to **`98.7%`**, `Seg-F1@0.5` to **`97.5%`**, and Boundary-MAE to **`4.69 ms`**.
@@ -403,15 +403,15 @@ Read **Figure 77** from `(a)` to `(b)` in three steps (and note the single-draw 
 
 <a name="sec-16-3-3"></a>
 
-### 16.3.3 Five-Step Derivation: Spread-Spectrum Matched Filtering, Dirty-Paper Latent Embedding, and Redwing Spectral Decay
+### 16.3.3 Spread-Spectrum Matched Filtering, Dirty-Paper Latent Embedding, and Redwing Spectral Decay
 
 One coherent mathematical framework unifies all three generations—waveform spread spectrum, dirty-paper codec-latent embedding, and graph-Laplacian discrete token watermarking.
 
-**Step 1: Information-Theoretic and Spectral-Graph Intuition**. A post-hoc waveform watermark is invisible ink written on the back of a painting: copying the picture onto a new canvas (neural resynthesis) leaves the ink behind. A codec-latent watermark hides its code inside the painting's core outlines via Costa dirty-paper host cancellation—any copyist who keeps speech intelligible must copy those subtle contours too.
+A post-hoc waveform watermark is invisible ink written on the back of a painting: copying the picture onto a new canvas (neural resynthesis) leaves the ink behind. A codec-latent watermark hides its code inside the painting's core outlines via Costa dirty-paper host cancellation—any copyist who keeps speech intelligible must copy those subtle contours too.
 
 For discrete speech LMs like Moshi or VALL-E, **Redwing** goes a step further: decoding to waveform and re-encoding flips over half of token IDs into acoustic neighbors. Partitioning the greenlist along the smooth low-frequency eigenvector (Fiedler vector) of the retokenization substitution graph keeps perturbed tokens inside the same cluster with high probability.
 
-**Step 2: Minimal Hand-Calculated Toy Examples**. Walk through a **4-band, 1-bit end-to-end comparison** to see why waveform watermarks survive MP3 yet wash out under RVQ while dirty-paper latent marks endure. Let host spectrum $\mathbf{x} = [2.0, 1.0, 0.2, -0.2]^\top$ (first two = strong low formants, last two = weak high bands) carry bit $b = 1$ ($\tilde{b} = +1$):
+**4-Band, 1-Bit Watermark Hand Comparison**: Walk through a **4-band, 1-bit end-to-end comparison** to see why waveform watermarks survive MP3 yet wash out under RVQ while dirty-paper latent marks endure. Let host spectrum $\mathbf{x} = [2.0, 1.0, 0.2, -0.2]^\top$ (first two = strong low formants, last two = weak high bands) carry bit $b = 1$ ($\tilde{b} = +1$):
 
 1. **Post-hoc high-band spread spectrum** ($\mathbf{c} = [0, 0, 0.707, 0.707]^\top, \alpha = 0.10$):
    - **Encode**: $\mathbf{y} = [2.0, 1.0, 0.271, -0.129]^\top$ (adds `+0.071` in high bands only).
@@ -428,7 +428,6 @@ Finally, inspect a **4-phoneme Redwing token graph**: cluster A `{0: /s/ bright,
 - **Random-hash greenlist `{0, 2}`**: Alternating vector $\mathbf{v}_{\mathrm{hash}} = \frac{1}{2}[1, -1, 1, -1]^\top$ flips green to red whenever `0` hops to neighbor `1`; Dirichlet energy hits `1.8` and 1-step retention crashes to $1 - 0.5 \times 1.8 = \mathbf{0.10}$.
 - **Redwing Fiedler greenlist `{0, 1}`**: Smooth eigenvector $\mathbf{v}_2 = \frac{1}{2}[1, 1, -1, -1]^\top$ ($\lambda_2 = 0.2$) keeps `0 → 1` hops inside green; 1-step retention stays high at $1 - 0.5 \times 0.2 = \mathbf{0.90}$!
 
-**Step 3: Zero-Skip Derivations & Degenerate Checks**.
 
 1. **Post-hoc waveform spread-spectrum & exact binomial test**: Map payload $\mathbf{b} \in \{0, 1\}^K$ to bipolar $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$, draw pairwise orthogonal unit-norm secret carriers $\{\mathbf{c}_k\}_{k=1}^{K}$ inside masked band $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$, and modulate by short-time RMS masking envelope $\mathbf{e}[n]$:
 
@@ -572,15 +571,15 @@ Engineering choices split cleanly into two families: neural content–timbre dis
 
 <a name="sec-16-5-2"></a>
 
-### 16.5.2 Five-Step Derivation: McAdams Coefficient LPC Pole-Angle Warping Anonymization
+### 16.5.2 McAdams Coefficient LPC Pole-Angle Warping Anonymization
 
 We derive classic **McAdams vocal-tract anonymization** cleanly in pure NumPy and map its privacy–intelligibility Pareto curve.
 
-**Step 1: Vocal-Tract Physics Intuition**. Under the source–filter speech model, glottal excitation residuals carry pitch $f_0$, rhythm, and intonation, while the all-pole vocal-tract filter shapes formants $F_1, F_2, F_3$ and unique speaker timbre based on individual pharyngeal and oral cavity anatomy.
+Under the source–filter speech model, glottal excitation residuals carry pitch $f_0$, rhythm, and intonation, while the all-pole vocal-tract filter shapes formants $F_1, F_2, F_3$ and unique speaker timbre based on individual pharyngeal and oral cavity anatomy.
 
 If we keep the glottal excitation residual intact (preserving speech rhythm, stress, and intelligibility) and warp only the angles of complex vocal-tract poles inside the unit circle via power law $\phi_k' = \phi_k^\alpha$, we instantaneously give the speaker a "virtual vocal tract"—defeating voiceprint matchers while leaving words clear.
 
-**Step 2: Minimal Hand-Calculated Toy Example**. Suppose a `16 kHz` speech frame has first formant poles $p_{1,2} = r e^{\pm\mathrm{j}\phi_1}$ with $r = 0.92$ and $f_1 = 800\ \mathrm{Hz}$:
+**First-Formant Pole-Warping Example**: Suppose a `16 kHz` speech frame has first formant poles $p_{1,2} = r e^{\pm\mathrm{j}\phi_1}$ with $r = 0.92$ and $f_1 = 800\ \mathrm{Hz}$:
 
 $$\phi_1 = \frac{2\pi f_1}{f_s} = \frac{2\pi \times 800}{16000} = 0.1\pi \approx 0.31416\ \mathrm{rad}$$
 
@@ -591,7 +590,7 @@ Note that $\phi = 1\ \mathrm{rad}$ ($f_s/(2\pi) \approx 2{,}546\ \mathrm{Hz}$) i
 
 This nonuniform inward warping around `2.55 kHz` resists simple linear speaker-normalization defenses far better than uniform pitch scaling, while $\alpha = 1.00$ recovers $\phi_k' = \phi_k$ identically.
 
-**Step 3: Zero-Skip Derivation & Degenerate-Limit Check**. One-sentence intuition if you are new to DSP: **LPC complex poles $p_k = r_k e^{\mathrm{j}\phi_k}$ act like vocal-tract tuning knobs**—angle $\phi_k$ sets formant frequency, while radius $r_k < 1$ controls peak sharpness and guarantees filter stability. On each windowed frame $x_\ell[n]$ (50%-overlap periodic Hann window satisfying exact COLA), solve the order-$P$ Yule–Walker system via Levinson–Durbin recursion for minimum-phase polynomial:
+**General LPC Pole-Angle Warping Formulation**: One-sentence intuition if you are new to DSP: **LPC complex poles $p_k = r_k e^{\mathrm{j}\phi_k}$ act like vocal-tract tuning knobs**—angle $\phi_k$ sets formant frequency, while radius $r_k < 1$ controls peak sharpness and guarantees filter stability. On each windowed frame $x_\ell[n]$ (50%-overlap periodic Hann window satisfying exact COLA), solve the order-$P$ Yule–Walker system via Levinson–Durbin recursion for minimum-phase polynomial:
 
 $$A(z) = 1 + \sum_{k=1}^{P} a_k z^{-k} = \prod_{k=1}^{P}\big(1 - p_k z^{-1}\big) \tag{16-26}$$
 

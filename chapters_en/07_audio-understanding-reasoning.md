@@ -38,11 +38,11 @@ The CLAP family evolved through three major generations. Elizalde et al. introdu
 
 <a name="sec-7-1-1"></a>
 
-### 7.1.1 Five-Step Derivation: Symmetric In-Batch InfoNCE Loss and Hyperspherical Gradients
+### 7.1.1 Symmetric In-Batch InfoNCE Loss and Hyperspherical Gradients
 
-**Step 1: Information-Theoretic and Geometric Intuition**. Imagine matching $B$ vinyl records with $B$ printed liner cards in a room. Symmetric contrastive learning pulls in both directions at once: holding clip $i$, pull its true caption closer while pushing all $B-1$ distractors away; then hold caption $i$ and do the exact reverse across all clips. Normalizing every vector onto the unit hypersphere ensures semantic proximity depends purely on angular cosine, never vector magnitude.
+Imagine matching $B$ vinyl records with $B$ printed liner cards in a room. Symmetric contrastive learning pulls in both directions at once: holding clip $i$, pull its true caption closer while pushing all $B-1$ distractors away; then hold caption $i$ and do the exact reverse across all clips. Normalizing every vector onto the unit hypersphere ensures semantic proximity depends purely on angular cosine, never vector magnitude.
 
-**Step 2: Minimal Hand-Calculated Toy Example & Temperature Contrast (`T = 0.07` vs. `T = 1.0`)**. Let us settle both symmetric loss and temperature dynamics on the smallest $B=2$ batch (matching `E07-01`). Set unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)^\top$, $\hat{\mathbf{a}}_2 = (0, 1)^\top$ and unit text embeddings $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$, $\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$.
+Let us settle both symmetric loss and temperature dynamics on the smallest $B=2$ batch (matching `E07-01`). Set unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)^\top$, $\hat{\mathbf{a}}_2 = (0, 1)^\top$ and unit text embeddings $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$, $\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$.
 
 Cosine similarities are $S_{11} = S_{22} = 0.8$ and hard negatives $S_{12} = S_{21} = 0.6$, leaving a positive-negative margin $\Delta S = 0.20$. At `E07-01`'s moderate temperature $T_{\mathrm{temp}} = 0.5$, scaled logits are $L_{11} = 1.6$ and $L_{12} = 1.2$, so row-1 Softmax gives positive probability $P_{11} = e^{1.6}/(e^{1.6}+e^{1.2}) \approx 0.5987$ and negative probability $P_{12} \approx 0.4013$. Audio-to-text cross-entropy is:
 
@@ -63,7 +63,7 @@ Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0
 
 This table resolves a common puzzle: **why does the gradient at `T = 0.07` shrink late in training?** Mid-training, margins are tight ($\Delta S = 0.20$), so $T \approx 0.07\text{–}0.12$ concentrates gradient push onto hard negatives. Late in convergence, once margins widen to $\Delta S = 0.54$ (`0.88` vs. `0.34`), $\Delta S/T = 7.71$ drives $P_{12} \approx 0.00045$ and $P_{12}/T \approx 0.006$, naturally annealing easy pairs so updates shift toward harder remaining confusions.
 
-**Step 3: Zero-Skip Derivation and Degenerate-Limit Checks**. Given $B$ in-batch audio embeddings $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ and text embeddings $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$, normalize onto the unit sphere and build the $B\times B$ logit matrix $\mathbf{L}$ using temperature $T_{\mathrm{temp}} > 0$:
+Formally, given $B$ in-batch audio embeddings $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ and text embeddings $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$, normalize onto the unit sphere and build the $B\times B$ logit matrix $\mathbf{L}$ using temperature $T_{\mathrm{temp}} > 0$:
 
 $$
 \hat{\mathbf{a}}_i = \frac{\mathbf{a}_i}{\|\mathbf{a}_i\|_2}, \qquad
@@ -123,7 +123,6 @@ P(c \mid \mathbf{a}) = \frac{\exp\!\left(\hat{\mathbf{a}}^\top \hat{\mathbf{t}}_
 \tag{7-6}
 $$
 
-**Step 4: Visual Guide**.
 
 ![Figure 35: CLAP in-batch audio-text cosine similarity matrix and mid- vs. late-training InfoNCE temperature gradient control](../figures_en/fig35_ch07_clap_infonce_matrix.png)
 
@@ -141,7 +140,7 @@ Why cannot clip-level contrastive retrieval replace fine-grained sound event det
 
 Experiment `E07-04` quantifies this rupture across 6 clips of 40 frames each: a framewise predictor achieves clip tagging `AP = 1.0000`, framewise SED `F1 = 1.0000`, and `IoU = 1.0000`. Switching to global max-pooling broadcast back across frames keeps clip `AP` at `1.0000` while slashing frame `F1` to `0.3158` and crashing `IoU` to `0.1875`.
 
-> **Step 5 (Falsifiable One-Sentence Failure Boundary)**: Applying globally pooled CLAP embeddings directly to event boundary localization—or shrinking batch size $B$ far below the target acoustic ontology—preserves high clip-level mAP while causing systematic collapse in frame-level temporal IoU and fine-grained class separation margins.
+> **Failure Boundary**: Applying globally pooled CLAP embeddings directly to event boundary localization—or shrinking batch size $B$ far below the target acoustic ontology—preserves high clip-level mAP while causing systematic collapse in frame-level temporal IoU and fine-grained class separation margins.
 
 ---
 
@@ -345,7 +344,7 @@ Read **Figure 37** (an illustrative mechanistic confusion-matrix and Gaussian-cl
 
 ## 7.4 Audio & Multimodal Reasoning, CoT Inverted Scaling, and Test-Time Compute Scaling
 
-Test-time compute scaling with long chain-of-thought traces (`<think>...</think>`) transformed math and coding LLMs. Porting the same recipe to audio hit an unexpected wall rarely seen in text: letting audio models think longer often **lowered** accuracy instead of raising it. This section examines why acoustic reasoning is fundamentally harder than text reasoning, why long CoT triggers **inverted scaling**, and how flagship systems restore acoustic grounding.
+Test-time compute scaling with long chain-of-thought traces (`<think>...</think>`) transformed math and coding LLMs. Porting the same recipe to audio uncovered a counterintuitive phenomenon rarely seen in text: letting audio models think longer often **lowered** accuracy instead of raising it. This section examines why acoustic reasoning is fundamentally harder than text reasoning, why long CoT triggers **inverted scaling**, and how flagship systems restore acoustic grounding.
 
 > **Cross-Chapter Scope Note**: This section focuses strictly on acoustic reasoning mechanisms, data construction, inverted-scaling dynamics, and conceptual modality-grounded filtering. All RL policy-gradient objectives (GRPO, RLVR, GSPO), group-relative advantage $\hat{A}_j$ derivations, and reward-hacking defenses act here solely as a **black-box verifiable-answer optimization interface** defined in full in Chapter 11 §11.4 and Appendix C §21.1.
 
@@ -372,13 +371,13 @@ Early audio chain-of-thought and verifiable-reward explorations mapped out this 
 
 <a name="sec-7-4-2"></a>
 
-### 7.4.2 Five-Step Dissection: Inverted Scaling and Surrogate Textual Thinking (STT / TSR)
+### 7.4.2 Inverted Scaling and Surrogate Textual Thinking (STT / TSR)
 
 Why did early models like R1-AQA grow less accurate as thoughts grew longer? **Step-Audio-R1** (`arXiv:2511.15848`) named this pathology **Inverted Scaling**, calling the failure mode **Surrogate Textual Thinking (STT)** and its remedy **Acoustic-Driven Thinking (ATT)**.
 
 > **Acronym Disambiguation**: Here, the original paper's **STT** stands for *Surrogate Textual Thinking*, not Speech-to-Text ASR. To avoid confusing beginners, Figure 38 labels the same long-chain drift pathology **TSR** (*Text-Surrogate Reasoning*) while Figure 111 preserves the paper's **STT** notation; both refer to the exact same failure mechanism.
 
-**Step 1: Concrete Sarcasm Case Study and Attention-Dilution Intuition**. Start with the exact sarcastic clip shown in Figure 111: a speaker saying **`"Great, overtime again!"`** in a low, drawling tone with a heavy sigh (acoustic prosody flatly contradicts the positive word *"Great"*). Picture the audio prefix as $T_a$ slightly blurry spectrogram evidence cards on a desk; every generated `<think>` token adds a crisp, high-affinity handwritten text note card:
+Start with the exact sarcastic clip shown in Figure 111: a speaker saying **`"Great, overtime again!"`** in a low, drawling tone with a heavy sigh (acoustic prosody flatly contradicts the positive word *"Great"*). Picture the audio prefix as $T_a$ slightly blurry spectrogram evidence cards on a desk; every generated `<think>` token adds a crisp, high-affinity handwritten text note card:
 
 ```text
 [Pathology STT/TSR · Verbose self-talk] (audio attention collapses: 42% at L=20 -> 18% at L=150 -> 7% at L=400)
@@ -391,13 +390,13 @@ Why did early models like R1-AQA grow less accurate as thoughts grew longer? **S
 
 As the stack of self-generated notes grows taller, an unanchored model attends ever less to the original audio cards until it stops listening altogether and rationalizes inside its own fabricated text script.
 
-**Step 2: Minimal Hand-Calculated Toy Example**. Let a 16-second clip at $12.5\ \mathrm{Hz}$ occupy $T_a = 200$ audio tokens. Suppose self-generated text keys hold an average logit advantage $\Delta_{\mathrm{mod}} = 1.6$ over cross-modal audio keys plus autoregressive echo drift $\lambda_{\mathrm{echo}} = 0.004$ per step $s$:
+To quantify this attention dilution on a minimal example, let a 16-second clip at $12.5\ \mathrm{Hz}$ occupy $T_a = 200$ audio tokens. Suppose self-generated text keys hold an average logit advantage $\Delta_{\mathrm{mod}} = 1.6$ over cross-modal audio keys plus autoregressive echo drift $\lambda_{\mathrm{echo}} = 0.004$ per step $s$:
 
 - At $s = 1$ (start of thinking): text mass is $1 \times e^{1.604} \approx 4.97$, keeping audio attention at $200 / (200 + 4.97) \approx 97.6\%$.
 - At $s = 60$: text mass climbs to $60 \times e^{1.84} \approx 377.8$, cutting single-step audio attention to $200 / (200 + 377.8) \approx 34.6\%$.
 - At $s = 500$ (tail of long CoT): text mass climbs to $500 \times e^{3.6} \approx 18{,}299$, collapsing audio attention to just **$1.08\%$**.
 
-**Step 3: Zero-Skip Model and Degenerate-Limit Checks**. Denote per-step decoder attention on the $T_a$ audio keys by $A_{\mathrm{aud}}(s)$ and mean acoustic grounding across a length-$L_{\mathrm{cot}}$ trace by $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$:
+In general form, denote per-step decoder attention on the $T_a$ audio keys by $A_{\mathrm{aud}}(s)$ and mean acoustic grounding across a length-$L_{\mathrm{cot}}$ trace by $\bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}})$:
 
 $$
 A_{\mathrm{aud}}(s) = \frac{T_a}{T_a + s\,\exp\!\left(\Delta_{\mathrm{mod}} + \lambda_{\mathrm{echo}} s\right)}, \qquad
@@ -419,7 +418,6 @@ Check both asymptotic regimes of Eqs. (7-11) and (7-12):
 
 In `E07-10` and `E07-11` ($T_a=200$, $\Delta_{\mathrm{mod}}=1.6$, $\lambda_{\mathrm{echo}}=0.004$), mean audio attention drops from `0.7964` at $L=20$ to `0.1381` at $L=500$. Naive accuracy peaks at $L^* = 40$ (**`0.6613`**) and slides to **`0.5044`** at $L = 400$ (a $15.69$-point drop); with acoustic grounding enforced, $L = 400$ climbs monotonically to **`0.8100`** (**`+30.55` points** over naive long CoT).
 
-**Step 4: Visual Guide**.
 
 ![Figure 38: Inverted Audio-CoT scaling turnover vs. acoustic-grounded scaling and analytical long-chain audio attention dilution (mechanistic simulation)](../figures_en/fig38_ch07_audio_cot_inverted_scaling.png)
 
@@ -532,7 +530,7 @@ Modern audio reasoning now splits cleanly into three complementary regimes match
 | **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 11 §11.5) | Unifies deep reasoning (`MMSU 79.03`, `Big Bench Audio 98.30`, 8-bench `77.97`) with natural prosodic dialogue |
 | **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Delivers sub-second TTFA (`0.39 s` on Gemini 4 Live; `49.3%` Audio MC on StepAudio 3); relies on Ch. 9–10 async backfill |
 
-> **Step 5 (Falsifiable One-Sentence Failure Boundary)**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—induces textual surrogate drift and visual dominance past ~100 tokens, hurts long-audio multi-hop accuracy, and degrades natural prosody via the Verifiable Reward Trap.
+> **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—induces textual surrogate drift and visual dominance past ~100 tokens, hurts long-audio multi-hop accuracy, and degrades natural prosody via the Verifiable Reward Trap.
 
 ---
 
@@ -548,9 +546,9 @@ Earlier sections diagnosed external LALM pathologies: why layer choice governs p
 
 ### 7.5.1 Layerwise Linear Probing: Acoustic-to-Semantic Gradient and Deep Speaker Re-emergence
 
-**Step 1: Readability Intuition**. Given an $L$-layer encoder with hidden states $\mathbf{H}^{(\ell)} \in \mathbb{R}^{N \times d}$, how do we measure what layer $\ell$ represents explicitly? Freeze the backbone and fit a low-capacity regularized **linear probe** on layer $\ell$. High accuracy proves the target attribute is already linearly disentangled there.
+Given an $L$-layer encoder with hidden states $\mathbf{H}^{(\ell)} \in \mathbb{R}^{N \times d}$, how do we measure what layer $\ell$ represents explicitly? Freeze the backbone and fit a low-capacity regularized **linear probe** on layer $\ell$. High accuracy proves the target attribute is already linearly disentangled there.
 
-**Steps 2 & 3: Closed-Form $L_2$ Ridge Probe**. Let centered layer-$\ell$ activations be $\tilde{\mathbf{H}}^{(\ell)} \in \mathbb{R}^{N \times d}$, centered one-hot labels be $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$, and regularization be $\lambda > 0$. Ridge regression minimizes:
+**Closed-Form $L_2$ Ridge Probe**: Let centered layer-$\ell$ activations be $\tilde{\mathbf{H}}^{(\ell)} \in \mathbb{R}^{N \times d}$, centered one-hot labels be $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$, and regularization be $\lambda > 0$. Ridge regression minimizes:
 
 $$
 \min_{\mathbf{W} \in \mathbb{R}^{d \times C}} \left\| \tilde{\mathbf{H}}^{(\ell)}\mathbf{W} - \tilde{\mathbf{Y}} \right\|_{F}^{2} + \lambda \left\| \mathbf{W} \right\|_{F}^{2}
@@ -595,13 +593,13 @@ Experiment `E07-14` quantifies this diagnostic directly: true-alarm frame attent
 
 <a name="sec-7-5-3"></a>
 
-### 7.5.3 Five-Step Derivation: Causal Activation Patching and Indirect Effect $\mathrm{IE}(\ell)$
+### 7.5.3 Causal Activation Patching and Indirect Effect $\mathrm{IE}(\ell)$
 
 Linear probes measure correlation ("layer $\ell$ contains the information"), not causation ("the final prediction actually uses it"). **Causal Activation Patching** establishes causal necessity via counterfactual intervention.
 
-**Step 1: Surgical Substitution Intuition**. Prepare two inputs differing only in audio: a clean clip (alarm → model predicts alarm) and a corrupted counterfactual (reversed or chime → model predicts distractor). Run the corrupted forward pass, overwrite layer $\ell$'s hidden activation with the cached clean activation, and measure output recovery. If patching layer $\ell$ alone resurrects the right answer, layer $\ell$ is a causal routing hub.
+Prepare two inputs differing only in audio: a clean clip (alarm → model predicts alarm) and a corrupted counterfactual (reversed or chime → model predicts distractor). Run the corrupted forward pass, overwrite layer $\ell$'s hidden activation with the cached clean activation, and measure output recovery. If patching layer $\ell$ alone resurrects the right answer, layer $\ell$ is a causal routing hub.
 
-**Steps 2 & 3: Indirect Effect and Normalized Recovery**. Define the logit margin between target $y_{\mathrm{true}}$ and foil $y_{\mathrm{foil}}$ as $m = \operatorname{logit}(y_{\mathrm{true}}) - \operatorname{logit}(y_{\mathrm{foil}})$.
+**Indirect Effect and Normalized Recovery**: Define the logit margin between target $y_{\mathrm{true}}$ and foil $y_{\mathrm{foil}}$ as $m = \operatorname{logit}(y_{\mathrm{true}}) - \operatorname{logit}(y_{\mathrm{foil}})$.
 
 From clean run $m_{\mathrm{clean}}$, corrupted run $m_{\mathrm{corrupt}}$, and layer-$\ell$ patched run $m_{\mathrm{patch}}^{(\ell)}$, define **Causal Indirect Effect**, **Normalized Recovery**, and **Marginal Layer Injection**:
 

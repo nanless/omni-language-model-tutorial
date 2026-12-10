@@ -720,7 +720,7 @@ The core idea of **Vector Quantization (VQ)** is simple: maintain a learnable **
 
 Each continuous encoder output $\mathbf{z}_e \in \mathbb{R}^D$ is replaced by its nearest Euclidean prototype $\mathbf{e}_{k^*}$, recording the integer index $k^*$. Geometrically, this partitions $\mathbb{R}^D$ into $K$ convex Voronoi cells, collapsing every continuous vector in a cell onto its single centroid.
 
-During backpropagation, this step hits an immediate wall: the nearest-neighbor index $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ is piecewise constant. Away from Voronoi cell boundaries, small perturbations to $\mathbf{z}_e$ do not change $k^*$, so $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ almost everywhere and decoder reconstruction gradients never reach the encoder.
+During backpropagation, this step faces an immediate non-differentiability obstacle: the nearest-neighbor index $k^* = \arg\min_k \|\mathbf{z}_e - \mathbf{e}_k\|_2^2$ is piecewise constant. Away from Voronoi cell boundaries, small perturbations to $\mathbf{z}_e$ do not change $k^*$, so $\frac{\partial \mathbf{z}_q}{\partial \mathbf{z}_e} = \mathbf{0}$ almost everywhere and decoder reconstruction gradients never reach the encoder.
 
 To bypass this non-differentiability, VQ-VAE introduces the **Straight-Through Estimator (STE)**. Define the stop-gradient operator $\operatorname{sg}[\cdot]$, which acts as the identity in the forward pass ($\operatorname{sg}[\mathbf{u}] = \mathbf{u}$) but has zero Jacobian in the backward pass ($\partial \operatorname{sg}[\mathbf{u}] / \partial \mathbf{u} = \mathbf{0}$). The quantized output and training loss become:
 
@@ -774,11 +774,11 @@ Codecs pair EMA with **Dead-Code Reset**: whenever an entry's usage count $N_k$ 
 
 ### 0.3.2 Residual Vector Quantization (RVQ) & Monotonic Residual Energy Decay
 
-Single-stage vector quantization hits an immediate combinatorial wall. Achieving $40\ \mathrm{bits}$ per frame of high-fidelity acoustic resolution with one codebook would require $K = 2^{40} \approx 1.1 \times 10^{12}$ entries—infeasible in memory and search cost.
+Single-stage vector quantization faces an immediate combinatorial bottleneck. Achieving $40\ \mathrm{bits}$ per frame of high-fidelity acoustic resolution with one codebook would require $K = 2^{40} \approx 1.1 \times 10^{12}$ entries—infeasible in memory and search cost.
 
 **Residual Vector Quantization (RVQ)** solves this by sketching coarsely first and refining details stage by stage. It cascades $Q$ moderately sized independent codebooks (e.g., $V = 1024$, $10\ \mathrm{bits}$ each): stage $1$ quantizes $\mathbf{z}_e$, stage $2$ quantizes the leftover residual error, and so on up to stage $Q$, summing all chosen prototypes.
 
-Following global notation `N3` (where $\mathbf{e}_{q, k}$ denotes the $k$-th entry of codebook $q$):
+Denoting the $k$-th entry of codebook $q$ by $\mathbf{e}_{q, k}$:
 
 $$\begin{aligned}
 \mathbf{r}_0 &= \mathbf{z}_e, \qquad
