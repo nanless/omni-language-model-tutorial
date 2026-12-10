@@ -415,9 +415,9 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![图17 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比](../figures/fig17_ch03_mimi_three_bitrates.png)
+![图16 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比](../figures/fig16_ch03_mimi_three_bitrates.png)
 
-**三步读懂图 17**：
+**三步读懂图 16**：
 
 1. **先看左图 (a) 同模型的巨大跨度**：同一份 Mimi 权重，仅因截断深度从 6-cb 放开到 16-cb，`PESQ-WB`（蓝柱，上限 $4.64$）就从 `1.99` 飙升至 `2.88`，`UTMOS`（斜纹绿柱，上限 $5.0$）从 `3.43` 升至 `3.87`；最右列 `Qwen-TTS-12Hz` 的 `UTMOS` 达 `4.16`，甚至略高于参考真值虚线 `4.09`。
 2. **再用双色纵轴读右图 (b)**：统一蓝灰柱看左蓝轴——截断码本会同步改变离散总速率（`75 → 100 → 200 tok/s`）；砖红菱形折线看右红轴——短时客观可懂度 `STOI` 从 `0.89` 稳步爬升至 `0.96`。
@@ -444,7 +444,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 
 **新手三步读表法**：① 先锁定同码率档（如 `2.0–2.2` 或 `0.8–1.1 kbps`）；② 再分清是否**因果流式**（实时对话优先看因果列）；③ 警惕不同论文评测口径差异，避免把 Mimi 6-cb（`0.83 kbps`）和 16-cb（`2.20 kbps`）混为一谈。
 
-下表精炼呈现与图 16 帕累托前沿直接对应的 **8 个里程碑编解码器**在 LibriSpeech `test-clean`（$N = 2{,}620$）上的核心指标；涵盖全部 17 款模型、完整 MUSHRA/WER 与四层源码许可的穷举账本，请查阅配套手册 **[HB-01：神经音频编解码器与 Tokenizer 源码手册](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)**（跨任务基准见 Codec-SUPERB `2402.13071` 与 DASB `2406.14294`）。
+下表精炼呈现与图 17 帕累托前沿直接对应的 **8 个里程碑编解码器**在 LibriSpeech `test-clean`（$N = 2{,}620$）上的核心指标；涵盖全部 17 款模型、完整 MUSHRA/WER 与四层源码许可的穷举账本，请查阅配套手册 **[HB-01：神经音频编解码器与 Tokenizer 源码手册](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)**（跨任务基准见 Codec-SUPERB `2402.13071` 与 DASB `2406.14294`）。
 
 **表 3-1：LibriSpeech `test-clean` 八大里程碑编解码器精简对照（完整 17 款全指标见 HB-01）**
 
@@ -460,9 +460,9 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 | **BigCodec**（159M 单码本） | 非因果 / 80.0 Hz | $1.04$ | $2.68$ | $0.93$ / — | 离线高保真单码本（MUSHRA $92.3$） |
 | **EnCodec-6k / DAC-4k**（早期声学） | 因果 / 非流式 | $6.00$ / $4.00$ | $2.72$ / $2.59$ | $0.94$ / —（EnCodec） | 历史基线；DAC-1k 骤跌至 $1.25$ |
 
-![图16 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）](../figures/fig16_ch03_codec_bitrate_pesq_pareto.png)
+![图17 LibriSpeech test-clean 神经音频编解码器码率–PESQ 帕累托前沿（含 MOSS-Audio-Tokenizer 与 Higgs Audio v2）](../figures/fig17_ch03_codec_bitrate_pesq_pareto.png)
 
-**三步读懂图 16**（记住左上角角标 `↖ 左上更优：低码率 + 高音质`）：
+**三步读懂图 17**（记住左上角角标 `↖ 左上更优：低码率 + 高音质`）：
 
 1. **沿青绿色虚线追踪最新帕累托前沿**：从亚千比特的 `X-Codec 2.0 (0.80 kbps, 2.43)`、`DualCodec (0.93, 2.54)`、`BigCodec (1.04, 2.68)` 一路爬升至顶端的因果流式 **`MOSS-Audio-Tokenizer (2.00 kbps, PESQ 3.41)`**，紧随其后的是 `Qwen-TTS-12Hz (2.20, 3.21)` 与 `Higgs Audio v2 (2.00, 3.11)`——它们都在 `PESQ > 2.5` 清晰通话带上方，以不到一半的码率全面反超右侧早期 $4\sim 6\ \mathrm{kbps}$ 模型！
 2. **顺着蓝色点线看清 Mimi 截断漂移**：三枚蓝方从左下方 `6-cb (0.83, 1.99)` 爬向 `8-cb (1.10, 2.26)` 再到 `16-cb (2.20, 2.88)`，生动揭示为何不可跨截断深度硬比；底部孤立的 `DAC-1k (1.00, 1.25)` 则警示纯声学编解码器在极低码率下会剧烈退化。

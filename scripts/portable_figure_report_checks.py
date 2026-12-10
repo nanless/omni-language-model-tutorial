@@ -170,8 +170,8 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(13, 'fig13_ch02_audio_encoder_rates.png', 'quant', 'scripts/make_quant_part1.py', 'ch02', 'codes/chapters/ch02/reports/figure13_ch02_audio_encoder_rates.json', None, PART1_INPUTS),
     FigureContract(14, 'fig14_ch03_rvq_residual_decay.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure14_ch03_rvq_residual_decay.json', 2026, PART1_INPUTS),
     FigureContract(15, 'fig15_ch03_codebook_collapse_vs_fsq.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure15_ch03_codebook_collapse_vs_fsq.json', 2026, PART1_INPUTS),
-    FigureContract(16, 'fig16_ch03_codec_bitrate_pesq_pareto.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure16_ch03_codec_bitrate_pesq_pareto.json', None, PART1_INPUTS),
-    FigureContract(17, 'fig17_ch03_mimi_three_bitrates.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure17_ch03_mimi_three_bitrates.json', None, PART1_INPUTS),
+    FigureContract(16, 'fig16_ch03_mimi_three_bitrates.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure16_ch03_mimi_three_bitrates.json', None, PART1_INPUTS),
+    FigureContract(17, 'fig17_ch03_codec_bitrate_pesq_pareto.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure17_ch03_codec_bitrate_pesq_pareto.json', None, PART1_INPUTS),
     FigureContract(18, 'fig18_ch03_vocoder_streaming_ola.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure18_ch03_vocoder_streaming_ola.json', None, PART1_INPUTS),
     FigureContract(19, 'fig19_ch03_causal_vs_dit_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch03', 'codes/chapters/ch03/reports/figure19_ch03_causal_vs_dit_latency.json', None, PART1_INPUTS),
     FigureContract(20, 'fig20_ch04_delay_pattern_steps.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure20_ch04_delay_pattern_steps.json', None, PART1_INPUTS),
@@ -2018,18 +2018,18 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/util_vanilla_pct/*
     """,
     16: """
-        f:/codecs/*/bitrate_kbps
-        b:/codecs/*/causal_streaming
-        f:/codecs/*/pesq_wb
-        f:/pareto_frontier/*/bitrate_kbps
-        f:/pareto_frontier/*/pesq_wb
-    """,
-    17: """
         f:/configs/*/pesq_wb
         f:/configs/*/stoi
         f:/configs/*/token_rate_hz
         f:/configs/*/utmos
         f:/ground_truth_utmos
+    """,
+    17: """
+        f:/codecs/*/bitrate_kbps
+        b:/codecs/*/causal_streaming
+        f:/codecs/*/pesq_wb
+        f:/pareto_frontier/*/bitrate_kbps
+        f:/pareto_frontier/*/pesq_wb
     """,
     18: """
         i:/boundary_sample

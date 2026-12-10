@@ -413,9 +413,9 @@ R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$
 
-![Figure 17: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz](../figures_en/fig17_ch03_mimi_three_bitrates.png)
+![Figure 16: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz](../figures_en/fig16_ch03_mimi_three_bitrates.png)
 
-**Three Steps to Read Figure 17**:
+**Three Steps to Read Figure 16**:
 
 1. **See the swing inside one model in panel (a)**: Using the exact same Mimi weights, opening truncation from 6-cb to 16-cb lifts `PESQ-WB` (blue bars, cap $4.64$) from `1.99` to `2.88` and `UTMOS` (hatched green, cap $5.0$) from `3.43` to `3.87`; rightmost `Qwen-TTS-12Hz` hits `4.16` `UTMOS`, edging above the `4.09` reference line.
 2. **Use dual y-axes in panel (b)**: Blue-gray bars (left axis) track total discrete token rate jumping `75 → 100 → 200 tok/s`, while brick-red diamonds (right axis) track `STOI` rising steadily from `0.89` to `0.96`.
@@ -442,7 +442,7 @@ Watch out for tonal fidelity: overly heavy semantic distillation can flatten $f_
 
 **Beginner 3-step table reading tip**: (1) match bitrate tier first (e.g., `2.0–2.2` vs. `0.8–1.1 kbps`); (2) check whether a codec is **causal streaming** for real-time voice; (3) never cross-compare mismatched truncation depths such as Mimi 6-cb (`0.83 kbps`) against 16-cb (`2.20 kbps`).
 
-Table 3-1 distills the **8 milestone codecs** forming Figure 16's Pareto frontier on LibriSpeech `test-clean` ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see **[HB-01: Neural Audio Codecs & Tokenizers Source Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)** (cross-task benchmarks in Codec-SUPERB `2402.13071` and DASB `2406.14294`).
+Table 3-1 distills the **8 milestone codecs** forming Figure 17's Pareto frontier on LibriSpeech `test-clean` ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see **[HB-01: Neural Audio Codecs & Tokenizers Source Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)** (cross-task benchmarks in Codec-SUPERB `2402.13071` and DASB `2406.14294`).
 
 **Table 3-1: Slimmed Comparison of Eight Milestone Codecs on LibriSpeech `test-clean` (Full 17-Model Ledger in HB-01)**
 
@@ -458,9 +458,9 @@ Table 3-1 distills the **8 milestone codecs** forming Figure 16's Pareto frontie
 | **BigCodec** (159M single-cb) | Non-causal / 80.0 Hz | $1.04$ | $2.68$ | $0.93$ / — | Offline high-fidelity 1-cb (MUSHRA $92.3$) |
 | **EnCodec-6k / DAC-4k** (early) | Causal / Non-stream | $6.00$ / $4.00$ | $2.72$ / $2.59$ | $0.94$ / — (EnCodec) | Historical anchors; DAC-1k drops to $1.25$ |
 
-![Figure 16: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2](../figures_en/fig16_ch03_codec_bitrate_pesq_pareto.png)
+![Figure 17: LibriSpeech test-clean bitrate-vs-PESQ Pareto frontier including MOSS-Audio-Tokenizer and Higgs Audio v2](../figures_en/fig17_ch03_codec_bitrate_pesq_pareto.png)
 
-**Three Steps to Read Figure 16** (follow the top-left badge `↖ Upper-left (low bitrate + high quality)`):
+**Three Steps to Read Figure 17** (follow the top-left badge `↖ Upper-left (low bitrate + high quality)`):
 
 1. **Trace the dashed teal Pareto frontier**: Climbing from sub-kbps `X-Codec 2.0 (0.80 kbps, 2.43)`, `DualCodec (0.93, 2.54)`, and `BigCodec (1.04, 2.68)` up to causal streaming **`MOSS-Audio-Tokenizer (2.00 kbps, PESQ 3.41)`**, closely followed by `Qwen-TTS-12Hz (2.20, 3.21)` and `Higgs Audio v2 (2.00, 3.11)`—all sitting well inside the `PESQ > 2.5` clear band and beating older $4\sim 6\ \mathrm{kbps}$ codecs at under half the bitrate!
 2. **Trace Mimi's dotted blue truncation trajectory**: Three blue squares step from `6-cb (0.83, 1.99)` to `8-cb (1.10, 2.26)` to `16-cb (2.20, 2.88)`, illustrating why mismatched truncation depths invalidate comparisons; isolated `DAC-1k (1.00, 1.25)` at the bottom highlights pure-acoustic collapse at low bitrate.

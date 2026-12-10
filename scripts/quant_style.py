@@ -922,7 +922,7 @@ def style_dual_axis(
 # (unioned with automatic artist inspection in figure_has_continuous_raster).
 RGB_EXEMPT_QUANT_PREFIXES: frozenset[str] = frozenset({
     "fig02_",
-    "fig17_",
+    "fig16_",
     "fig32_",
     "fig51_",
     "fig71_",
@@ -948,7 +948,7 @@ def figure_has_continuous_raster(
 ) -> bool:
     """Return ``True`` if ``fig`` should stay 24-bit ``RGB`` rather than 256-color ``P``.
 
-    Exempts any figure matching ``RGB_EXEMPT_QUANT_PREFIXES`` (``fig02``, ``fig17``,
+    Exempts any figure matching ``RGB_EXEMPT_QUANT_PREFIXES`` (``fig02``, ``fig16``,
     ``fig32``, ``fig51``, ``fig71``) as well as any figure containing ``imshow``,
     ``pcolormesh``, ``contourf``, ``tripcolor``, or ``colorbar`` artists so smooth
     spectrograms and continuous heatmaps never exhibit palette banding.

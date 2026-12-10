@@ -1654,82 +1654,7 @@ def make_fig15_ch03_codebook_collapse_vs_fsq() -> Path:
     return save_with_provenance(fig, FIG_DIR / "fig15_ch03_codebook_collapse_vs_fsq.png", metrics, seed=2026)
 
 
-def make_fig16_ch03_codec_bitrate_pesq_pareto() -> Path:
-    """Exact verified Table 3-1 LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
-    fig, ax = plt.subplots(figsize=(11.8, 5.6))
-    fig.subplots_adjust(top=0.84)
-    add_takeaway_suptitle(fig, "2.0～2.2 kbps 因果流式编解码器已在音质上全面反超早期 4～6 kbps 离线模型")
-
-    points = [
-        ("MOSS-Audio-Tokenizer (16-cb)", 2.00, 3.41, True, (14, 6), PALETTE["teal"]),
-        ("Qwen-TTS-12Hz (16-cb)", 2.20, 3.21, True, (14, 6), PALETTE["teal"]),
-        ("Higgs Audio v2 (25 Hz)", 2.00, 3.11, False, (-82, -36), PALETTE["ochre"]),
-        ("Mimi 16-cb", 2.20, 2.88, True, (14, 4), PALETTE["blue"]),
-        ("FireRedTTS-2", 2.20, 2.73, True, (14, -14), PALETTE["teal"]),
-        ("EnCodec-6k (75 Hz)", 6.00, 2.72, True, (-42, 18), PALETTE["teal"]),
-        ("BigCodec (80 Hz, 1-cb)", 1.04, 2.68, False, (-68, 34), PALETTE["ochre"]),
-        ("X-Codec (50 Hz)", 1.00, 2.68, False, (-98, 20), PALETTE["ochre"]),
-        ("SpeechTokenizer (50 Hz)", 4.00, 2.60, False, (-84, 18), PALETTE["ochre"]),
-        ("DAC-4k (50 Hz)", 4.00, 2.59, False, (-22, -24), PALETTE["ochre"]),
-        ("DualCodec (12.5 Hz)", 0.93, 2.54, False, (-118, 4), PALETTE["ochre"]),
-        ("X-Codec2 (50 Hz FSQ)", 0.80, 2.43, False, (-52, -28), PALETTE["ochre"]),
-        ("XY-Tokenizer (12.5 Hz)", 1.00, 2.41, False, (16, 12), PALETTE["ochre"]),
-        ("Mimi 8-cb (1.10 kbps)", 1.10, 2.26, True, (14, -14), PALETTE["blue"]),
-        ("WavTokenizer (75 Hz)", 0.90, 2.05, False, (-118, -2), PALETTE["ochre"]),
-        ("Mimi 6-cb (0.83 kbps)", 0.83, 1.99, True, (-32, -28), PALETTE["blue"]),
-        ("DAC-1k (低码率退化)", 1.00, 1.25, False, (14, -4), PALETTE["ochre"]),
-    ]
-
-    pf_x = [0.80, 0.93, 1.04, 2.00]
-    pf_y = [2.43, 2.54, 2.68, 3.41]
-    ax.axhspan(2.5, 3.72, color=PALETTE["teal"], alpha=0.055, zorder=0)
-    ax.text(7.35, 3.62, "PESQ > 2.5 清晰通话带", ha="right", va="top", fontsize=8.3, color=PALETTE["teal"])
-    ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
-            label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
-
-    ax.plot([0.83, 1.10, 2.20], [1.99, 2.26, 2.88], color=PALETTE["blue"], linestyle=":", linewidth=1.7,
-            label="Mimi 同模型截断码本 (6 / 8 / 16 cb，蓝方)", zorder=2)
-
-    for name, br, pesq, causal, offs, col in points:
-        mk = "s" if causal else "o"
-        sz = 84 if ("MOSS" in name or "Qwen" in name or "Mimi" in name) else 64
-        if name.startswith("SpeechTokenizer"):
-            ax.scatter([br], [pesq], facecolors="none", edgecolors=col, marker="o", s=148, linewidths=2.0, zorder=6)
-        else:
-            ax.scatter([br], [pesq], color=col, marker=mk, s=sz, edgecolor="#111111", linewidth=0.8, zorder=5)
-        disp_name = "XY-Tokenizer\n(12.5 Hz)" if name == "XY-Tokenizer (12.5 Hz)" else name
-        ax.annotate(disp_name, (br, pesq), textcoords="offset points", xytext=offs, fontsize=8.1,
-                    arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
-
-    ax.scatter([], [], color=PALETTE["teal"], edgecolor="#111111", marker="s", s=65, label="其他因果流式 Codec (Causal Streaming)")
-    ax.scatter([], [], color=PALETTE["ochre"], edgecolor="#111111", marker="o", s=65, label="非流式离线 Codec (Non-Streaming)")
-    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["ochre"], marker="o", s=110, linewidths=1.9,
-               label="空心环 = 重合坐标防遮挡 (SpeechTokenizer 与 DAC-4k)")
-
-    add_better_corner(ax, "up-left", "↖ 左上更优（低码率 + 高音质）")
-    ax.set_xscale("log")
-    ax.set_xticks([0.6, 0.8, 1.0, 1.5, 2.0, 4.0, 6.0])
-    ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
-    ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
-    ax.set_xlim(0.50, 7.6)
-    ax.set_ylim(1.05, 3.74)
-    ax.set_xlabel("离散码率 Bitrate（kbps，对数刻度）")
-    ax.set_ylabel("宽带语音质量 PESQ-WB（越高越好，上限 4.64）")
-    ax.set_title("LibriSpeech test-clean 神经音频 Codec 码率–质量帕累托前沿", fontsize=10.5, pad=8)
-    ax.grid(True, which="both", alpha=0.55)
-    ax.legend(loc="lower right", fontsize=8.1, frameon=True)
-
-    metrics = {
-        "codecs": [
-            {"name": n, "bitrate_kbps": br, "pesq_wb": pq, "causal_streaming": c}
-            for n, br, pq, c, _, _ in points
-        ],
-        "pareto_frontier": [{"bitrate_kbps": x, "pesq_wb": y} for x, y in zip(pf_x, pf_y)],
-    }
-    return save_with_provenance(fig, FIG_DIR / "fig16_ch03_codec_bitrate_pesq_pareto.png", metrics)
-
-
-def make_fig17_ch03_mimi_three_bitrates() -> Path:
+def make_fig16_ch03_mimi_three_bitrates() -> Path:
     """Exact verified r2_02 Matrix 1A numbers comparing Mimi 6/8/16-cb and Qwen-TTS-12Hz."""
     fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.9))
     fig.subplots_adjust(wspace=0.35, top=0.81)
@@ -1801,7 +1726,82 @@ def make_fig17_ch03_mimi_three_bitrates() -> Path:
             for c, p, u, s, t in zip(configs, pesq, utmos, stoi, tok_s)
         ],
     }
-    return save_with_provenance(fig, FIG_DIR / "fig17_ch03_mimi_three_bitrates.png", metrics)
+    return save_with_provenance(fig, FIG_DIR / "fig16_ch03_mimi_three_bitrates.png", metrics)
+
+
+def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
+    """Exact verified Table 3-1 LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
+    fig, ax = plt.subplots(figsize=(11.8, 5.6))
+    fig.subplots_adjust(top=0.84)
+    add_takeaway_suptitle(fig, "2.0～2.2 kbps 因果流式编解码器已在音质上全面反超早期 4～6 kbps 离线模型")
+
+    points = [
+        ("MOSS-Audio-Tokenizer (16-cb)", 2.00, 3.41, True, (14, 6), PALETTE["teal"]),
+        ("Qwen-TTS-12Hz (16-cb)", 2.20, 3.21, True, (14, 6), PALETTE["teal"]),
+        ("Higgs Audio v2 (25 Hz)", 2.00, 3.11, False, (-82, -36), PALETTE["ochre"]),
+        ("Mimi 16-cb", 2.20, 2.88, True, (14, 4), PALETTE["blue"]),
+        ("FireRedTTS-2", 2.20, 2.73, True, (14, -14), PALETTE["teal"]),
+        ("EnCodec-6k (75 Hz)", 6.00, 2.72, True, (-42, 18), PALETTE["teal"]),
+        ("BigCodec (80 Hz, 1-cb)", 1.04, 2.68, False, (-68, 34), PALETTE["ochre"]),
+        ("X-Codec (50 Hz)", 1.00, 2.68, False, (-98, 20), PALETTE["ochre"]),
+        ("SpeechTokenizer (50 Hz)", 4.00, 2.60, False, (-84, 18), PALETTE["ochre"]),
+        ("DAC-4k (50 Hz)", 4.00, 2.59, False, (-22, -24), PALETTE["ochre"]),
+        ("DualCodec (12.5 Hz)", 0.93, 2.54, False, (-118, 4), PALETTE["ochre"]),
+        ("X-Codec2 (50 Hz FSQ)", 0.80, 2.43, False, (-52, -28), PALETTE["ochre"]),
+        ("XY-Tokenizer (12.5 Hz)", 1.00, 2.41, False, (16, 12), PALETTE["ochre"]),
+        ("Mimi 8-cb (1.10 kbps)", 1.10, 2.26, True, (14, -14), PALETTE["blue"]),
+        ("WavTokenizer (75 Hz)", 0.90, 2.05, False, (-118, -2), PALETTE["ochre"]),
+        ("Mimi 6-cb (0.83 kbps)", 0.83, 1.99, True, (-32, -28), PALETTE["blue"]),
+        ("DAC-1k (低码率退化)", 1.00, 1.25, False, (14, -4), PALETTE["ochre"]),
+    ]
+
+    pf_x = [0.80, 0.93, 1.04, 2.00]
+    pf_y = [2.43, 2.54, 2.68, 3.41]
+    ax.axhspan(2.5, 3.72, color=PALETTE["teal"], alpha=0.055, zorder=0)
+    ax.text(7.35, 3.62, "PESQ > 2.5 清晰通话带", ha="right", va="top", fontsize=8.3, color=PALETTE["teal"])
+    ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
+            label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
+
+    ax.plot([0.83, 1.10, 2.20], [1.99, 2.26, 2.88], color=PALETTE["blue"], linestyle=":", linewidth=1.7,
+            label="Mimi 同模型截断码本 (6 / 8 / 16 cb，蓝方)", zorder=2)
+
+    for name, br, pesq, causal, offs, col in points:
+        mk = "s" if causal else "o"
+        sz = 84 if ("MOSS" in name or "Qwen" in name or "Mimi" in name) else 64
+        if name.startswith("SpeechTokenizer"):
+            ax.scatter([br], [pesq], facecolors="none", edgecolors=col, marker="o", s=148, linewidths=2.0, zorder=6)
+        else:
+            ax.scatter([br], [pesq], color=col, marker=mk, s=sz, edgecolor="#111111", linewidth=0.8, zorder=5)
+        disp_name = "XY-Tokenizer\n(12.5 Hz)" if name == "XY-Tokenizer (12.5 Hz)" else name
+        ax.annotate(disp_name, (br, pesq), textcoords="offset points", xytext=offs, fontsize=8.1,
+                    arrowprops={"arrowstyle": "-", "color": "#777777", "lw": 0.65})
+
+    ax.scatter([], [], color=PALETTE["teal"], edgecolor="#111111", marker="s", s=65, label="其他因果流式 Codec (Causal Streaming)")
+    ax.scatter([], [], color=PALETTE["ochre"], edgecolor="#111111", marker="o", s=65, label="非流式离线 Codec (Non-Streaming)")
+    ax.scatter([], [], facecolors="none", edgecolors=PALETTE["ochre"], marker="o", s=110, linewidths=1.9,
+               label="空心环 = 重合坐标防遮挡 (SpeechTokenizer 与 DAC-4k)")
+
+    add_better_corner(ax, "up-left", "↖ 左上更优（低码率 + 高音质）")
+    ax.set_xscale("log")
+    ax.set_xticks([0.6, 0.8, 1.0, 1.5, 2.0, 4.0, 6.0])
+    ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+    ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlim(0.50, 7.6)
+    ax.set_ylim(1.05, 3.74)
+    ax.set_xlabel("离散码率 Bitrate（kbps，对数刻度）")
+    ax.set_ylabel("宽带语音质量 PESQ-WB（越高越好，上限 4.64）")
+    ax.set_title("LibriSpeech test-clean 神经音频 Codec 码率–质量帕累托前沿", fontsize=10.5, pad=8)
+    ax.grid(True, which="both", alpha=0.55)
+    ax.legend(loc="lower right", fontsize=8.1, frameon=True)
+
+    metrics = {
+        "codecs": [
+            {"name": n, "bitrate_kbps": br, "pesq_wb": pq, "causal_streaming": c}
+            for n, br, pq, c, _, _ in points
+        ],
+        "pareto_frontier": [{"bitrate_kbps": x, "pesq_wb": y} for x, y in zip(pf_x, pf_y)],
+    }
+    return save_with_provenance(fig, FIG_DIR / "fig17_ch03_codec_bitrate_pesq_pareto.png", metrics)
 
 
 def make_fig18_ch03_vocoder_streaming_ola() -> Path:
@@ -4177,8 +4177,8 @@ GENERATORS = [
     make_fig13_ch02_audio_encoder_rates,
     make_fig14_ch03_rvq_residual_decay,
     make_fig15_ch03_codebook_collapse_vs_fsq,
-    make_fig16_ch03_codec_bitrate_pesq_pareto,
-    make_fig17_ch03_mimi_three_bitrates,
+    make_fig16_ch03_mimi_three_bitrates,
+    make_fig17_ch03_codec_bitrate_pesq_pareto,
     make_fig18_ch03_vocoder_streaming_ola,
     make_fig19_ch03_causal_vs_dit_latency,
     make_fig20_ch04_delay_pattern_steps,

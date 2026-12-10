@@ -592,8 +592,8 @@ class TestSaveFigurePng(unittest.TestCase):
             with Image.open(p_hm) as img_hm:
                 self.assertEqual(img_hm.mode, "RGB")
 
-            # 3. Explicit exempted prefixes (fig02/17/32/51/71) stay 24-bit "RGB" even on line plots
-            for prefix in ("fig02_", "fig17_", "fig32_", "fig51_", "fig71_"):
+            # 3. Explicit exempted prefixes (fig02/16/32/51/71) stay 24-bit "RGB" even on line plots
+            for prefix in ("fig02_", "fig16_", "fig32_", "fig51_", "fig71_"):
                 fig_ex, ax_ex = plt.subplots(figsize=(4.2, 2.8))
                 ax_ex.plot([0, 1, 2], [0, 1, 0], color=qs.PALETTE["teal"])
                 self.assertTrue(qs.figure_has_continuous_raster(fig_ex, f"{prefix}exempt.png"))

@@ -595,14 +595,14 @@
     },
     {
       "id": "fig16",
-      "file": "figures/fig16_ch03_codec_bitrate_pesq_pareto.png",
+      "file": "figures/fig16_ch03_mimi_three_bitrates.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "03_neural-codecs-tokenizers.md",
       "authored": true
     },
     {
       "id": "fig17",
-      "file": "figures/fig17_ch03_mimi_three_bitrates.png",
+      "file": "figures/fig17_ch03_codec_bitrate_pesq_pareto.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "03_neural-codecs-tokenizers.md",
       "authored": true
