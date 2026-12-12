@@ -333,6 +333,8 @@ def _run_e11_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "ref_limit_loss": round(float(dpo_ref["loss"]), 6),
         "ref_limit_err": abs(float(dpo_ref["loss"]) - math.log(2.0)),
         "raw_seq_gap_duration_bias": round(dur_bias["raw_seq_gap"], 2),
+        "dpo_skewed_grad_w": dur_bias["dpo_skewed_grad_w"],
+        "dpo_skewed_grad_l": dur_bias["dpo_skewed_grad_l"],
         "dpo_skewed_margin": round(dur_bias["dpo_skewed_margin"], 4),
     }
     if trace:
@@ -350,7 +352,7 @@ def _run_e11_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             format_trace_step(
                 2,
                 "音频时长偏差陷阱 (2x 更长胜者序列)" if lang == "zh" else "Audio duration-bias trap (2x longer winning clip)",
-                f"raw_seq_gap={res['raw_seq_gap_duration_bias']:+.2f} (<0!), skewed_DPO_margin={res['dpo_skewed_margin']:+.4f}",
+                f"raw_seq_gap={res['raw_seq_gap_duration_bias']:+.2f} (<0!), skewed_DPO_margin={res['dpo_skewed_margin']:+.4f}, dL/dlogp(w,l)=({res['dpo_skewed_grad_w']:+.6f},{res['dpo_skewed_grad_l']:+.6f})",
             )
         )
     return res
@@ -426,6 +428,9 @@ def _run_e11_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     grpo_tie = grpo_group_advantage_and_objective(
         np.ones(4), lp_new_4, lp_old_4, token_logp_ref=None, eps_clip=0.2, beta_kl=0.0
     )
+    tie_kl = grpo_group_advantage_and_objective(
+        np.ones(4), lp_new_4, lp_old_4, token_logp_ref=lp_ref_4, beta_kl=0.04
+    )
     coll = grpo_zero_variance_collapse_sim(
         np.array([0.05, 0.20, 0.50, 0.80, 0.95]), group_size=8, n_trials=2000, seed=2026
     )
@@ -435,6 +440,7 @@ def _run_e11_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "hand_mean_kl": round(grpo_ok["mean_kl"], 6),
         "hand_clipped_frac": round(grpo_ok["clipped_frac"], 4),
         "tie_zero_var_flag": grpo_tie["zero_variance_collapse"],
+        "tie_with_kl_grad_norm": tie_kl["grad_l2_norm"],
         "tie_grad_norm": grpo_tie["grad_l2_norm"],
         "collapse_p05_g8": round(float(coll["analytic_collapse_prob"][0]), 4),
         "collapse_p50_g8": round(float(coll["analytic_collapse_prob"][2]), 4),
@@ -454,7 +460,7 @@ def _run_e11_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 2,
                 "零方差平局坍塌概率 P_collapse(p, G=8)" if lang == "zh" else "Zero-variance tie collapse P_collapse(p, G=8)",
                 (
-                    f"tie_grad_norm={res['tie_grad_norm']:.1f} (collapse={res['tie_zero_var_flag']}) | "
+                    f"dL/dlogp: surrogate={res['tie_grad_norm']:.1f}, with KL={res['tie_with_kl_grad_norm']:.10f} (collapse={res['tie_zero_var_flag']}) | "
                     f"p=0.05/0.95 -> {res['collapse_p05_g8']*100:.2f}% vs p=0.50 -> {res['collapse_p50_g8']*100:.2f}% (MC err={res['collapse_mc_max_err']:.4f})"
                 ),
             )
@@ -482,7 +488,7 @@ def _run_e11_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 1,
                 "单指标 WER reward hacking 曲线 vs 韵律护栏 [风格化曲线]" if lang == "zh" else "WER-only reward hacking vs. prosody guardrail [Stylized]",
                 (
-                    f"WER-only: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, MOS peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
+                    f"Simulated scores, weak KL: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, MOS peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
                     f"(drawl={res['hack_final_drawl']:.3f}) | Guardrail: WER={res['safe_final_wer']:.4f}, MOS={res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"
                 ),
             )
@@ -604,10 +610,17 @@ def _run_e11_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         onset_err, bc_hit, tail_f, chatter, event_masks=(1.0, 0.0, 1.0),
         token_logp_new=lp_new_dp, token_logp_old=lp_old_dp, critical_window_mask=w_mask,
     )
+    global_upd = duplexpo_fcdr_windowed_update(
+        onset_err, bc_hit, tail_f, chatter, event_masks=(1.0, 0.0, 1.0),
+        token_logp_new=lp_new_dp, token_logp_old=lp_old_dp, critical_window_mask=np.ones_like(w_mask),
+        semantic_eval_mask=(w_mask == 0),
+    )
     dp_par = duplexpo_pareto_sim(n_steps=50)
     res = {
         "r_fcd": [round(float(x), 4) for x in dp_upd["r_fcd"]],
         "adv_clipped": [round(float(x), 4) for x in dp_upd["advantages_clipped"]],
+        "global_semantic_grad_max": global_upd["semantic_grad_leakage"],
+        "semantic_eval_count": global_upd["semantic_eval_count"],
         "semantic_grad_leakage": dp_upd["semantic_grad_leakage"],
         "window_grad_norm": round(dp_upd["window_grad_norm"], 5),
         "naive_final_yield": round(dp_par["final_yield_naive"], 4),
@@ -621,7 +634,7 @@ def _run_e11_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             format_trace_step(
                 1,
                 "FCDR 关键窗口掩码梯度精确解耦" if lang == "zh" else "Exact FCDR critical-window gradient decoupling",
-                f"r_fcd={res['r_fcd']} | semantic_grad_leakage={res['semantic_grad_leakage']:.1f} (strict 0.0!), window_grad_norm={res['window_grad_norm']:.5f}",
+                f"r_fcd={res['r_fcd']} | semantic_grad_leakage={res['semantic_grad_leakage']:.1f} (local surrogate), global={res['global_semantic_grad_max']:.6f}, window_grad_norm={res['window_grad_norm']:.5f}",
             )
         )
         print(

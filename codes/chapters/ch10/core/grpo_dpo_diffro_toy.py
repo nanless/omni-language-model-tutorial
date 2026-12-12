@@ -108,7 +108,7 @@ def dpo_duration_bias_demo(
 
     # Unnormalized raw log-likelihood gap (negative despite better per-token quality!)
     raw_seq_gap = logp_w - logp_l
-    # Under a shifted/imperfect reference where ref_avg_logp_w == -1.05 (e.g., length mismatch),
+    # Shifted reference uses -1.02 and -1.42 per token.
     # compute both matched-ref and mismatched-ref DPO margins
     dpo_matched = dpo_loss_and_grad(logp_w, logp_l, ref_w, ref_l, beta=beta_dpo)
     dpo_length_skew = dpo_loss_and_grad(logp_w, logp_l, -1.02 * len_w, -1.42 * len_l, beta=beta_dpo)
@@ -120,6 +120,8 @@ def dpo_duration_bias_demo(
         "raw_seq_gap": raw_seq_gap,
         "dpo_matched_margin": float(dpo_matched["margin"]),
         "dpo_skewed_margin": float(dpo_length_skew["margin"]),
+        "dpo_skewed_grad_w": float(dpo_length_skew["grad_logp_w"]),
+        "dpo_skewed_grad_l": float(dpo_length_skew["grad_logp_l"]),
         "dpo_skewed_loss": float(dpo_length_skew["loss"]),
         "simpo_margin": float(simpo_res["margin"]),
         "simpo_loss": float(simpo_res["loss"]),
@@ -230,8 +232,10 @@ def grpo_group_advantage_and_objective(
 ) -> dict:
     """[Exact Algorithm] GRPO group-relative advantages, clipped token objective & Schulman k3 KL (Ch. 10 §10.4.1, Eq. 10-13–11-14).
 
-    Why Schulman k3 KL (`r - log r - 1`): unlike naive `log_new - log_ref`, k3 is strictly
-    non-negative per sample and has much lower variance while remaining unbiased in expectation.
+    At a fixed prefix with common support, r = reference / current gives
+    k3 = r - log(r) - 1 >= 0. Its expectation under current is KL(current || ref).
+    A plain behavior-policy average can be biased. Variance can increase far
+    from the reference. Ties remove the surrogate gradient, leaving any KL term.
 
     Parameters
     ----------
@@ -282,7 +286,7 @@ def grpo_group_advantage_and_objective(
         np.where((adv_2d < 0.0) & (rho < 1.0 - eps_clip), False, unclipped_active),
     )
 
-    # Schulman k3 unbiased non-negative KL estimator: exp(log_ref - log_new) - (log_ref - log_new) - 1
+    # Schulman k3 sample penalty: exp(log_ref - log_new) - (log_ref - log_new) - 1
     if token_logp_ref is not None and beta_kl > 0.0:
         lp_ref = np.asarray(token_logp_ref, dtype=np.float64)
         diff_ref = lp_ref - lp_new
@@ -377,14 +381,16 @@ def audio_reward_hacking_sim(
     traj_wer = []
     traj_mos = []
     traj_kl = []
-
-    for _ in range(n_steps + 1):
+    trajectory = []
+    if n_steps < 0:
+        raise ValueError("n_steps must be nonnegative")
+    for step in range(n_steps + 1):
         # Proxy WER in [0.01, 0.25]: drops with clarity AND robotic drawl
         wer = 0.012 + 0.18 * math.exp(-(0.85 * u_c + 0.55 * u_d))
         r_wer = 1.0 - wer
         # Prosody naturalness score (peaks at u_d = 0; collapses quadratically under robotic drawl)
         r_prosody = 0.72 + 0.22 * (1.0 - math.exp(-1.1 * max(u_c, 0.0))) - 0.18 * (u_d**2)
-        # True perceptual MOS on [1.0, 5.0] scale combines intelligibility + natural prosody
+        # Handcrafted score on [1.0, 5.0] scale combines intelligibility + natural prosody
         true_mos = float(np.clip(2.65 + 1.85 * r_prosody + 0.50 * (r_wer - 0.80), 1.0, 5.0))
         kl = 0.5 * ((u_c - u_c0) ** 2 + (u_d - u_d0) ** 2)
 
@@ -395,6 +401,9 @@ def audio_reward_hacking_sim(
         traj_wer.append(float(wer))
         traj_mos.append(true_mos)
         traj_kl.append(float(kl))
+        trajectory.append((u_c, u_d))
+        if step == n_steps:
+            break
 
         # Exact analytical gradients of proxy_obj w.r.t. (u_c, u_d)
         exp_term = 0.18 * math.exp(-(0.85 * u_c + 0.55 * u_d))
@@ -413,6 +422,8 @@ def audio_reward_hacking_sim(
 
     peak_mos = max(traj_mos)
     return {
+        "traj_style": np.array(trajectory, dtype=np.float64),
+        "traj_kl": np.array(traj_kl, dtype=np.float64),
         "final_u_clarity": float(u_c),
         "final_u_drawl": float(u_d),
         "start_wer": traj_wer[0],
@@ -766,12 +777,13 @@ def duplexpo_fcdr_windowed_update(
     eps_clip: float = 0.2,
     adv_clip: float = 5.0,
     delta_std: float = 1e-8,
+    semantic_eval_mask: np.ndarray | None = None,
 ) -> dict:
     """[Exact Algorithm] DuplexPO (arXiv:2607.07148) FCDR reward & critical-window masked gradient (Ch. 10 §10.5.1, Eq. 10-21–11-22).
 
-    Notice the decoupling invariant: policy gradients on semantic content tokens outside
-    critical_window_mask W_i are identically 0.0, preventing conversational-timing RL from
-    corrupting factual reasoning weights.
+    This computes only the local surrogate derivative w.r.t. token log-probabilities.
+    Global KL and shared-weight effects are separate. Supply a fixed semantic_eval_mask
+    to compare training windows. Empty evaluation sets have no measurable maximum.
     """
     m_on, m_bc, m_off = [float(v) for v in event_masks]
     lam_on, lam_bc, lam_off, lam_reg = [float(v) for v in weights]
@@ -806,8 +818,10 @@ def duplexpo_fcdr_windowed_update(
     active = ~(((adv_2d > 0.0) & (rho > 1.0 + eps_clip)) | ((adv_2d < 0.0) & (rho < 1.0 - eps_clip)))
     grad_loss = -np.where(active, rho * adv_2d, 0.0) * win_mask / (float(g_size) * float(t_len))
 
-    non_window_mask = win_mask == 0.0
-    semantic_grad_leakage = float(np.max(np.abs(grad_loss[non_window_mask]))) if np.any(non_window_mask) else 0.0
+    evaluation = win_mask == 0 if semantic_eval_mask is None else np.asarray(semantic_eval_mask, dtype=bool)
+    if evaluation.shape != grad_loss.shape:
+        raise ValueError("semantic_eval_mask must have shape (G, T)")
+    semantic_grad_leakage = float(np.max(np.abs(grad_loss[evaluation]))) if np.any(evaluation) else None
     window_grad_norm = float(np.linalg.norm(grad_loss[win_mask > 0.0]))
 
     return {
@@ -817,6 +831,7 @@ def duplexpo_fcdr_windowed_update(
         "loss": -j_duplex,
         "grad_loss": grad_loss,
         "semantic_grad_leakage": semantic_grad_leakage,
+        "semantic_eval_count": int(np.count_nonzero(evaluation)),
         "window_grad_norm": window_grad_norm,
     }
 
