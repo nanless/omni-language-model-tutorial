@@ -141,14 +141,18 @@ In `verify_gate3.py`, the analytical gradients of Eqs. `(22-9)` and `(22-10)` ma
 
 Online audio RL estimates $D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}}) = \mathbb{E}_{y\sim\pi_\theta}[-\ln \rho_{\mathrm{ref}}(y)]$ along sampled rollouts $y \sim \pi_\theta$, where $\rho_{\mathrm{ref}}(y) = \pi_{\mathrm{ref}}(y)/\pi_\theta(y)$.
 
-Naive $k_1 = -\ln \rho_{\mathrm{ref}}$ can go negative per sample and carries high variance. Schulman's $k_3$ estimator $k_3(\rho_{\mathrm{ref}}) = \rho_{\mathrm{ref}} - \ln \rho_{\mathrm{ref}} - 1$ is both pointwise non-negative and strictly unbiased:
+Assume both distributions are positive on the same support and $\mathbb E_{\pi_\theta}|\ln\rho_{\mathrm{ref}}|<\infty$. The ratio is defined on sampled outcomes and the reference assigns total mass one there. Set $k_1=-\ln\rho_{\mathrm{ref}}$ and $X=\rho_{\mathrm{ref}}-1$. Then $\mathbb E_{\pi_\theta}X=0$, so $k_3=k_1+X$ is unbiased and pointwise nonnegative.
 
 $$\begin{aligned}
 \text{(non-negativity)}\quad & u = \ln \rho_{\mathrm{ref}} \implies k_3(\rho_{\mathrm{ref}}) = e^u - u - 1 \ge 0 \quad (\forall u\in\mathbb{R}), \\
 \text{(unbiasedness)}\quad & \mathbb{E}_{y\sim\pi_\theta}[k_3(\rho_{\mathrm{ref}})] = \sum_{y}\pi_\theta(y)\frac{\pi_{\mathrm{ref}}(y)}{\pi_\theta(y)} - \mathbb{E}_{\pi_\theta}[\ln \rho_{\mathrm{ref}}] - 1 = D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}}).
 \end{aligned} \tag{22-11}$$
 
-Near $\rho_{\mathrm{ref}} = 1$, the linear terms of $\rho_{\mathrm{ref}} - 1$ and $-\ln \rho_{\mathrm{ref}}$ cancel exactly, leaving a quadratic Taylor leading term $\frac{1}{2}(\rho_{\mathrm{ref}}-1)^2$ that acts as an intrinsic control variate. On `verify_gate3.py` (true KL `0.123622`), $k_3$ achieves unbiased error `4.16e-17`, minimum pointwise value `0.003019 > 0`, and slashes variance from $k_1$'s **`0.251042`** down to **`0.004016`** (**`62.5×`** reduction).
+With policy $[1,0]$ and uniform reference, only the first outcome is sampled. Now $\mathbb E k_3=\ln 2-0.5$ while KL is $\ln 2$. The sum in Eq. `(22-11)` misses half the reference mass.
+
+With common support, finite second moments and $\operatorname{Var}(X)>0$, expand $\operatorname{Var}(k_1+cX)=\operatorname{Var}(k_1)+2c\operatorname{Cov}(k_1,X)+c^2\operatorname{Var}(X)$. Setting its derivative to zero gives $c^*=-\operatorname{Cov}(k_1,X)/\operatorname{Var}(X)$. Choosing $c=1$ cancels the linear term of $-\ln(1+X)$ near zero, but need not minimize variance.
+
+In the four-outcome example in `verify_gate3.py`, KL is `0.123622` and variance falls from `0.251042` to `0.004016`, a factor of `62.5`. With policy $[0.99,0.01]$ and uniform reference, both estimators remain unbiased while variance rises from about $0.209$ to $19.958$.
 
 For GRPO group-relative advantages $\hat{A}_j = (r_j - \mu_R)/(\sigma_R + \delta)$, within-group advantages always sum to zero ($\sum_{j=1}^G \hat{A}_j = 0$, verified to `1.11e-16`). Whenever all $G$ rollouts tie on reward (all right or all wrong), every numerator vanishes and gradients freeze completely (zero-variance collapse, with maximum absolute advantage strictly $0.0$).
 
@@ -197,7 +201,11 @@ Replacing $\arg\max$ with temperature-$T_g$ relaxation $\tilde{y}_v = \frac{\exp
 
 $$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\delta_{vk} - \tilde{y}_k\bigr), \qquad \frac{\partial \mathcal{L}}{\partial z_k} = \sum_{v=1}^{V}\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_k\!\left(\frac{\partial \mathcal{L}}{\partial \tilde{y}_k} - \sum_{v=1}^{V}\tilde{y}_v\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\right) \tag{22-14}$$
 
-As $T_g \to 0^+$, $\tilde{\mathbf{y}}$ approaches a discrete one-hot vector with vanishing bias, yet the leading $1/T_g$ scales gradient variance as $O(1/T_g^2)$. On `verify_gate3.py`, Eq. `(22-14)` matches finite differences to **`4.84e-11`**, while total gradient variance across 2000 Monte Carlo runs falls from **`0.101715`** ($T_g=0.2$) to **`0.007995`** ($T_g=1.0$) and **`0.001335`** ($T_g=2.0$).
+Equation `(22-14)` evaluates the loss derivative at the **soft output**. Centered differences in `verify_gate3.py` perturb the same soft objective, with error near `4.84e-11`. Total gradient variances here are `0.101715`, `0.007995` and `0.001335` for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the **hard one-hot output**, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.
+
+Consider binary logit difference $a$ and the standard logistic difference $G$ of two independent standard Gumbels. Let $s=\operatorname{sigmoid}((a+G)/T_g)$, $h=\mathbf1_{s>1/2}$ and loss $y^3$. The hard expected loss $\mathbb E h^3=\operatorname{sigmoid}(a)$ has derivative $1/4$ at $a=0$.
+
+Substitute $u=s$. The Jacobian $\partial s/\partial a$ cancels $\mathrm dG/\mathrm du$. The noise density at $G=T_g\ln(u/(1-u))$ is bounded by $1/4$ and tends pointwise to $1/4$ as temperature falls. Bounded convergence gives limiting expected gradients $\int_0^1 3u^2/4\,\mathrm du=1/4$ for the soft loss and $\int_{1/2}^1 3/4\,\mathrm du=3/8$ for straight-through.
 
 ![Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and DiffRO temperature trade-off](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
 
@@ -205,9 +213,9 @@ As $T_g \to 0^+$, $\tilde{\mathbf{y}}$ approaches a discrete one-hot vector with
 
 1. **Inspect the log-density y-axis and the `3.2+` outlier spike in Panel `(a)`**: Using a logarithmic probability-density scale exposes heavy-tail outliers invisible on linear axes—the red arrow points to the clipped `3.2+` pileup where roughly `15%` of MoE-jittered tokens inflate token-level GRPO ratio variance to `0.444` (a **`249.5×`** variance spike).
 2. **Contrast with the tight teal GSPO distribution in Panel `(a)`**: Sequence-level GSPO takes the length-normalized geometric mean $s_j$ across the sequence, diluting single-token glitches by $1/L$ so variance collapses to `0.0018` and stays tightly locked inside the gray `[0.8, 1.2]` clip window.
-3. **Locate the green shaded sweet spot ($T_g \in [0.5, 1.0]$) in Panel `(b)`**: As temperature $T_g$ increases, the solid blue DiffRO analytic gradient variance (left log axis) drops steeply while the dashed rust-red continuous-relaxation $L_2$ bias (right axis) rises gently, crossing near $T_g \approx 1.0$ at the practical engineering trade-off.
+3. **Check both axes in panel (b).** Blue shows soft-gradient variance and dashed rust shows the continuous relaxation’s $L_2$ bias. Their intersection depends on axis scaling. The green band suggests temperatures to try for this example.
 
-> **Section Failure Boundary**: When a frozen token-level reward model drifts away from the real waveform vocoder, even an unbiased, low-variance straight-through gradient can synthesize adversarial tokens that fool the scorer while sounding distorted. Always pair DiffRO with KL anchoring to $\pi_{\mathrm{ref}}$ and periodic blind waveform audits.
+> **Failure boundary.** A frozen token reward can diverge from perceived waveform quality even when the soft gradient checks out. Check KL to the reference policy and conduct blind tests on the rendered waveform.
 
 <a name="sec-22-1-7"></a>
 
@@ -223,7 +231,7 @@ To guide algorithm selection and hyperparameter diagnostics in [Chapter 10](10_s
 | **SimPO** | Length-normalized average log-likelihood | No | Token-averaged margin | Distribution drift without reference anchor | Excessive $\gamma_{\mathrm{SimPO}}$ degrades general fluency |
 | **GRPO** | Critic-free within-group normalization | Yes ($k_3$ KL) | Per-token $\rho_{j,t}$ | All-tie prompt groups & MoE routing jitter | Skewed difficulty triggers zero-variance collapse; MoE spikes |
 | **GSPO** | Length-normalized sequence geometric mean | Yes ($k_3$ KL) | Sequence-level $s_j$ | Averaged sequence residual ($L\times$ smaller) | Keeping PPO $\varepsilon=0.2$ destroys trust-region constraint |
-| **DiffRO** | ST Gumbel-Softmax reparameterization | Yes (KL anchor) | Soft token Jacobian | $O(1/T_g^2)$ low-$T_g$ variance & high-$T_g$ bias | Reward-model overfitting triggers vocoder artifacts |
+| **DiffRO** | ST Gumbel-Softmax reparameterization | Yes (KL anchor) | Soft token Jacobian | Low-temperature variance and straight-through bias | Reward-model overfitting triggers vocoder artifacts |
 
 Building on this unified ratio-and-variance foundation, [Chapter 10 §10.4](10_sft-preference-and-audio-rl.md#sec-10-4) covers modern variants including **DAPO** (Clip-Higher and dynamic sampling), **Dr. GRPO** (debiased length/std normalization), **SAPO** (smooth soft gating), and **Flow-GRPO** for continuous flow-matching SDE rollouts.
 
@@ -375,7 +383,7 @@ Whenever $h(\tau)$ is nearly monotone, $\operatorname{Cov}(h(u), h(1-u)) < 0$. F
 
 ### 22.2.4 Parallel Decoding Joint Entropy Gap Bound and Streaming Block Diffusion
 
-In one parallel unmasking step over masked subset $\mathcal{U} \subseteq \{1,\dots,L\}$, the network emits factorized marginals $\prod_{i\in\mathcal{U}} p_\theta(x_{0,i}\mid \mathbf{x}_\tau)$, ignoring intra-step correlations among simultaneously unmasked tokens. The exact approximation cost is the KL divergence between the true joint posterior and its factorized product:
+Fix the observed context $\mathbf x_\tau$ and the subset $\mathcal U$ unmasked in this step. Suppose the **true conditional marginals** are available. To measure dependence lost through independent sampling, compare the true joint posterior with the product of its own marginals.
 
 $$\begin{aligned}
 D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_\tau)\right)
@@ -383,9 +391,11 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 &= \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_\tau\right) \ge 0.
 \end{aligned} \tag{22-23}$$
 
-The right-hand side $\mathcal{I}(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau)$ is the conditional total correlation (multivariate mutual information) inside $\mathcal{U}$. Check both extreme limits: unmasking one token per step ($|\mathcal{U}| = 1$) gives zero total correlation (exact any-order autoregression), whereas unmasking an entire utterance at once ($|\mathcal{U}| = L$) incurs massive short-time acoustic correlation and breaks phonetic continuity.
+The right side of Eq. `(22-23)` is conditional total correlation. Suppress the fixed context and denote the true joint by $p$, its marginals by $p_i$ and model predictions by $q_i$, positive wherever $p_i>0$. Insert $\prod_i p_i$ into the log ratio and take expectations under $p$. Each position-specific term averages under $p_i$, giving $D_{\mathrm{KL}}(p\|\prod_i q_i)=\mathcal I+\sum_i D_{\mathrm{KL}}(p_i\|q_i)$.
 
-**Block Diffusion** resolves Eq. `(22-23)` structurally for streaming audio: partition length $L$ into $M$ causal blocks of length $B_{\mathrm{blk}}$, pass KV caches autoregressively across blocks for low TTFA, and iterate parallel unmasking only inside each small window $|\mathcal{U}| \le B_{\mathrm{blk}}$ to bound total correlation tightly.
+Unmasking one position gives zero total correlation. Yet for a true marginal $[0.5,0.5]$ and prediction $[0.75,0.25]$, KL is $\frac12\ln(4/3)\approx0.143841$. Exact sampling in a step requires conditional independence and correct marginals.
+
+**Block diffusion** divides the sequence into causal blocks of length $B_{\mathrm{blk}}$, passes KV caches autoregressively between blocks and iterates within blocks. This limits each dependence approximation to $|\mathcal U|\le B_{\mathrm{blk}}$ positions. Marginal prediction errors still need separate checks.
 
 <a id="e22-02"></a>
 
@@ -436,7 +446,7 @@ $$P(\text{pos}=1 \mid a, t_{1:K}) = \frac{p(t_1\mid a)\prod_{j=2}^K p(t_j)}{\sum
 
 Cross-entropy attains its global minimum when predicted probabilities match this posterior, giving $e^{f^*(a,t)} \propto \frac{p(t\mid a)}{p(t)} = \frac{p(a,t)}{p(a)p(t)}$. We now establish the strict **non-asymptotic mutual-information lower bound** for **every** critic $f(a,t)$ via Poole et al. (2019)'s exchangeability argument and Donsker–Varadhan duality.
 
-Let $P = p(a, t_1)\prod_{j=2}^K p(t_j)$ denote the batch joint law and $Q = p(a)\prod_{m=1}^K p(t_m)$ denote the decoupled product law, and define the bounded log-ratio $g(a, t_1; t_{2:K}) = \ln\frac{K\, e^{f(a, t_1)}}{\sum_{m=1}^K e^{f(a, t_m)}}$.
+Let $P = p(a, t_1)\prod_{j=2}^K p(t_j)$ denote the batch joint law and $Q = p(a)\prod_{m=1}^K p(t_m)$ denote the decoupled product law, and define the log-ratio bounded above by $\ln K$, $g(a, t_1; t_{2:K}) = \ln\frac{K\, e^{f(a, t_1)}}{\sum_{m=1}^K e^{f(a, t_m)}}$.
 
 Under $Q$, $t_1,\dots,t_K$ are i.i.d. (exchangeable) and independent of $a$, so splitting $K$ copies across all $m$ gives $\mathbb{E}_Q[e^g] = K\,\mathbb{E}_Q\!\left[\frac{e^{f(a, t_1)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \sum_{m=1}^K \mathbb{E}_Q\!\left[\frac{e^{f(a, t_m)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \mathbb{E}_Q[1] = 1$, whence $\ln\mathbb{E}_Q[e^g] = 0$.
 
@@ -452,7 +462,9 @@ $$\begin{aligned}
 &\le D_{\mathrm{KL}}\!\left(P \,\|\, Q\right) = I(A; T_1 \mid T_{2:K}) = I(A; T).
 \end{aligned} \tag{22-26}$$
 
-This bound holds for every critic $f$, not only $f^*$. Because $\mathcal{L}_{\mathrm{InfoNCE}} \ge 0$, Eq. `(22-26)` also exposes a fundamental ceiling: the InfoNCE bound can never exceed $\ln K$, giving $0 \le \ln K - \mathcal{L}_{\mathrm{InfoNCE}} \le \min(I(A;T),\, \ln K)$.
+Under the stated sampling assumptions, nonnegative cross-entropy and Eq. `(22-26)` imply $\ln K-\mathcal L_{\mathrm{InfoNCE}}\le\min(I(A;T),\ln K)$ for any critic with finite expected loss. A constant critic gives zero. The supremum over a class containing constants is therefore nonnegative.
+
+Take independent $A,T$, $K=2$, two independent fair binary candidates and score $f(a,t)=t$. The four equiprobable pairs give mean loss $[2\ln2+\ln(1+e)+\ln(1+e^{-1})]/4\approx0.753204$, hence a bound of $-0.060057$. Under independence, only the optimal bound is guaranteed to be zero.
 
 In symmetric CLAP training, let $\mathbf{u}_a, \mathbf{v}_{t_j} \in \mathbb{S}^{d-1}$ be $\ell_2$-normalized embeddings ($\|\mathbf{u}_a\|_2 = \|\mathbf{v}_{t_j}\|_2 = 1$) with temperature-scaled cosine similarity $f(a,t) = \mathbf{u}_a^\top \mathbf{v}_t / T_{\mathrm{temp}}$ and softmax confusion probabilities $p_{1j} = \frac{\exp(f(a, t_j))}{\sum_{m=1}^K \exp(f(a, t_m))}$. The row-loss gradient with respect to normalized $\mathbf{u}_a$ is:
 
@@ -510,11 +522,11 @@ On `verify_gate3.py`, this routine hits **`0.0`** error on the diagonal anchor, 
 
 <a name="sec-22-3-3"></a>
 
-### 22.3.3 Operator-Concavity Proof of Systematic Finite-Sample Positive Bias in $\widehat{\mathrm{FAD}}(n)$
+### 22.3.3 Joint Concavity and the Direction of Finite-Sample Bias in $\widehat{\mathrm{FAD}}(n)$
 
-[Chapter 14](14_evaluation-benchmarks-selection.md) §14.7.3 observed empirically that sample $\widehat{\mathrm{FAD}}(n)$ systematically overestimates the asymptotic truth $\mathrm{FAD}_\infty$, requiring $1/n$ linear extrapolation. That positive bias is a theorem driven jointly by sample-mean variance and **strict operator concavity of the matrix square-root trace**.
+[Chapter 14](14_evaluation-benchmarks-selection.md) discusses small-sample FAD extrapolation. Here we ask which way the average estimate moves across repeated samples.
 
-Given i.i.d. reference and generated samples with unbiased estimators $\mathbb{E}[\hat{\boldsymbol{\mu}}_r] = \boldsymbol{\mu}_r$ and $\mathbb{E}[\widehat{\boldsymbol{\Sigma}}_r] = \boldsymbol{\Sigma}_r$, expanding the mean squared distance gives:
+Assume independent reference and generated groups, i.i.d. within each, with finite second moments and $n_r,n_g\ge2$. Use each sample mean and the unbiased sample covariance with denominator $n-1$ in each group. Expanding the squared mean difference using zero-mean estimation errors and independence gives
 
 $$\mathbb{E}\!\left[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2\right] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_r)}{n_r} + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_g)}{n_g} \tag{22-33}$$
 
@@ -524,7 +536,11 @@ Joint concavity follows directly because the PSD cone is convex: for any $\lambd
 
 $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\boldsymbol{\Sigma}}_g\right)\right] \le \Phi\!\left(\mathbb{E}[\widehat{\boldsymbol{\Sigma}}_r],\, \mathbb{E}[\widehat{\boldsymbol{\Sigma}}_g]\right) = \Phi(\boldsymbol{\Sigma}_r,\, \boldsymbol{\Sigma}_g) \tag{22-34}$$
 
-Because the cross term enters with a minus sign, covariance fluctuations contribute an extra $+O(d/n)$ bias on top of Eq. `(22-33)`, proving $\mathbb{E}[\widehat{\mathrm{FAD}}(n)] = \mathrm{FAD}_\infty + \frac{c}{n} + O(n^{-2}) > \mathrm{FAD}_\infty$ and grounding `fadtk`'s $1/n$ linear extrapolation from first principles.
+The cross term has a negative sign and both covariance traces are unbiased. Equations `(22-33)` and `(22-34)` imply $\mathbb E[\widehat{\mathrm{FAD}}]\ge\mathrm{FAD}_\infty$. A single estimate can fall below the population value. Both sides vanish when both groups are identical constants.
+
+Draw two independent standard normals per group. The mean term has expectation $1$. Each sample standard deviation $S=|X_1-X_2|/\sqrt2$ has the law of an absolute standard normal, so $\mathbb ES=\sqrt{2/\pi}$ and $\mathbb ES^2=1$. The covariance term $(S_r-S_g)^2$ has expectation $2-4/\pi$, giving a total of $3-4/\pi$.
+
+Joint concavity establishes the direction of bias. It does not specify dimension dependence or a second-order remainder. To try linear extrapolation in $1/n$, hold embedding dimension and group size ratio fixed, repeat sampling across sizes and examine residuals and intercept stability.
 
 > **Section Failure Boundary**: InfoNCE cannot exceed $\ln K$, starving small-batch contrastive runs of fine acoustic discrimination. FAD assumes unimodal Gaussian embeddings, so multimodal audio distributions or 16 kHz VGGish features applied to 48 kHz music can miss severe perceptual defects.
 
@@ -657,7 +673,9 @@ Generalizing to $N$-th order spherical harmonics (**Higher-Order Ambisonics, HOA
 
 $$\mathbf{D}_{\mathrm{HOA}}^{(N)}(\mathbf{R}) = \operatorname{diag}\!\Big(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\Big) \in \mathrm{SO}\!\bigl((N+1)^2\bigr) \tag{22-44}$$
 
-At $N = 1$, Eq. `(22-44)` reduces cleanly to the $1 \oplus 3$ block-diagonal matrix $\mathbf{D}_{\mathrm{HOA}}^{(1)}(\mathbf{R}) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) \in \mathrm{SO}(4)$. Any neural architecture that preserves spherical-harmonic norms inside each block therefore inherits exact 3D head-rotation generalization without exhaustive 3D rotation augmentation.
+For $N=1$, Eq. `(22-44)` gives a $1\oplus3$ representation. For identical input and output representations, a network $F$ is equivariant if $F(D(R)x)=D(R)F(x)$ for every rotation $R$ and input $x$. Preserving each block norm alone cannot ensure the right direction.
+
+In first-order Cartesian coordinates take $F=\operatorname{diag}(1,-1,-1)$ and a positive $90^\circ$ rotation $R$ about $z$. Then $FR\mathbf e_x=-\mathbf e_y$ while $RF\mathbf e_x=\mathbf e_y$, both of norm $1$. The identity operator commutes with every rotation. Compare directional components when testing equivariance.
 
 <a id="e22-04"></a>
 
@@ -761,7 +779,7 @@ Next derive [Chapter 11](11_full-duplex-dialogue.md)'s **non-homogeneous competi
 
 $$S(t) = \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t \tag{22-50}$$
 
-For constant hazards $\lambda_{\mathrm{usr}} = 1.2\ \mathrm{s}^{-1}$ and $\lambda_{\mathrm{sys}} = 2.8\ \mathrm{s}^{-1}$, integrating Eq. `(22-50)` directly yields $P(\text{sys wins}) = \int_0^\infty \lambda_{\mathrm{sys}} e^{-(\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}})t}\,\mathrm{d}t = \frac{\lambda_{\mathrm{sys}}}{\lambda_{\mathrm{usr}}+\lambda_{\mathrm{sys}}}$. Silence survival at $250\ \mathrm{ms}$ is $e^{-1} \approx \mathbf{0.367879}$ and agent take-over probability is $\frac{2.8}{1.2 + 2.8} = \mathbf{0.700000}$ (quadrature error **`2.33e-07`** in `verify_gate3.py`).
+Take constant hazards $\lambda_{\mathrm{usr}}=1.2\ \mathrm{s}^{-1}$ and $\lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$. With **no deadline**, Eq. `(22-50)` gives $\int_0^\infty 2.8e^{-4t}\,\mathrm dt=2.8/4=0.7$. At $250\ \mathrm{ms}$, survival is $S(0.25)=e^{-1}\approx0.367879$. The probability that the system speaks first within this window is $\int_0^{0.25}2.8e^{-4t}\,\mathrm dt=0.7(1-e^{-1})\approx0.442484$.
 
 ![Figure 86: G/G/1 Kingman heavy-traffic tail-latency divergence curves and four-state turn-taking CTMC probability evolution](../figures_en/fig86_appc_ctmc_gg1_tail_latency.png)
 
@@ -769,7 +787,7 @@ For constant hazards $\lambda_{\mathrm{usr}} = 1.2\ \mathrm{s}^{-1}$ and $\lambd
 
 1. **Locate the $\rho > 0.80$ overload cliff and the `19.0×` jump in Panel `(a)`**: The pink shaded band marks the tail-latency cliff; on the blue M/M/1 mean-wait curve, raising GPU queue utilization from `0.50` to `0.95` multiplies mean waiting time **`19.0×`** (`20 → 380 ms`), while the red Lindley-simulated M/M/1 $p_{99}$ tail rockets toward the vertical asymptote past `0.80`.
 2. **Compare service-jitter coefficients $c_s^2$ in Panel `(a)`**: At $\rho = 0.8$, deterministic M/D/1 service (dashed green $c_s^2 = 0$, achieved via CUDA Graphs) cuts waiting time exactly in half from M/M/1's `80 ms` to `40 ms`, whereas bursty G/G/1 traffic (gold dash-dot $c_a^2 = c_s^2 = 2$) doubles it again.
-3. **Separate the two silence curves in Panel `(b)`**: The four solid curves track state transition probabilities $P_{0,k}(t)$ that can revisit `Silence` and settle to equilibrium within ~1 s, whereas the dashed rust-red curve is the first-exit competing-risk pause survival $S(t) = e^{-(\lambda_u + \lambda_s)t}$, with the red callout pinning `250 ms` survival at $S = 0.368$ and system takeover win rate at **`70.0%`**.
+3. **Panel (b) overlays two models.** The four solid curves in Eq. `(22-49)` allow returns to silence. The dashed rust curve uses separate rates in Eq. `(22-50)` and counts survival until first exit. The red point has height `0.368`. The separate probability that the system speaks first within this window is about `44.25%`.
 
 > **Section Failure Boundary**: Kingman's approximation can underpredict jitter under ultra-low load or bursty correlated arrivals. Homogeneous CTMCs assume memoryless exponential dwell times, whereas real human pauses evolve non-monotonically; production turn-taking models feed neural time-varying hazards into Eq. `(22-50)`.
 
@@ -874,7 +892,9 @@ At fixed unit variance $\sigma^2 = 1$, larger kurtosis $\kappa = \mathbb{E}[x^4]
 
 To ensure strictly finite moments of all orders and closed-form analytical kurtosis, `verify_gate3.py` models heavy-tailed outlier activations via a unit-variance two-component Gaussian scale mixture $(1-p)\mathcal{N}(0,1) + p\mathcal{N}(0,s^2)$ ($p=0.02, s=7.0$, $N=50{,}000$, seed `2026`), with exact analytical kurtosis $\kappa = 3\frac{(1-p) + p s^4}{((1-p) + p s^2)^2} = \mathbf{38.27}$.
 
-Using full $2^B$-level two's-complement uniform quantization aligned strictly with Eq. `(22-56)` (integer grid $[-2^{B-1}, 2^{B-1}-1]$ with exact zero and step $\Delta = 2x_{\max}/(2^B-1)$, preserving all $2^2=4$ levels at 2-bit rather than a degenerate 3-level grid), standard Gaussian samples (empirical kurtosis **`2.98`**) hold **`~16.1 dB`** SQNR at 4 bits, whereas heavy-tailed outlier activations (empirical kurtosis **`34.14`**) plunge **`> 11 dB`** to **`~4.8 dB`**. Across `2–8` bits, the heavy-tail SQNR penalty remains strictly positive at every bit-width and rises monotonically toward its high-resolution asymptote $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}}) \approx 11.8\ \mathrm{dB}$, explaining quantitatively why Chapter 13 requires small group sizes, channel smoothing, or higher precision for encoders and vocoders.
+Use the two’s-complement grid $[-2^{B-1},2^{B-1}-1]$ with step $\Delta=2x_{\max}/(2^B-1)$, retaining zero and all $2^B$ levels. For two groups of $50{,}000$ samples at seed `2026`, Gaussian and heavy-tailed 4-bit SQNR are `16.13 dB` and `4.90 dB`.
+
+In this sample the heavy-tailed group has lower SQNR throughout `2–8 bits`. The gap decreases from `11.82134 dB` at 5 bits to `11.80193 dB` at 6 bits, ruling out monotone growth. For comparable signal powers and high-resolution error power near $\Delta^2/12$, the peak ratio predicts a gap near $20\log_{10}(x_{\max,\mathrm{heavy}}/x_{\max,\mathrm{gauss}})\approx11.8\ \mathrm{dB}$.
 
 <a name="sec-22-6-3"></a>
 
@@ -898,18 +918,18 @@ $$B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L} \rho_
 
 **Memorable KKT thumb-rule ("16× higher sensitivity ⇒ +2 bits")**: Subtracting Eq. `(22-59)` between any two subsystems cancels the budget constant and geometric mean, leaving $B_a^* - B_b^* = \frac{1}{2}\log_2(\rho_a / \rho_b)$. Every **`16×` sensitivity jump buys `+2 bits`** ($\frac{1}{2}\log_2 16 = 2$), and a `4096×` jump buys `+6 bits`—matching `5.8856 → 7.8856 → 11.8856` in the table below to four decimals.
 
-**Degenerate check, box constraints, and three-subsystem audit**: Eqs. `(22-57)`–`(22-59)` solve the unconstrained continuous relaxation ($B_l \in \mathbb{R}$); under hardware box constraints $B_{\min} \le B_l \le B_{\max}$ and discrete tensor-core formats, KKT yields water-filling projection onto active bounds followed by discrete rounding. When all subsystems share equal sensitivity ($\rho_1 = \dots = \rho_L$), the logarithm vanishes and Eq. `(22-59)` collapses to uniform allocation $B_l^* \equiv \bar{B}$.
+**Continuous solution and discrete budget.** Equations `(22-57)`–`(22-59)` solve a continuous relaxation. Equal sensitivities per parameter make the log term vanish and give uniform allocation. With box constraints, fix the active bounds and recompute the remaining budget. Rounding individually to hardware tiers can overspend.
 
-Evaluate a canonical omni stack under $\bar{B} = 6.0\ \mathrm{bit}$: LLM backbone $N_1 = 7000\mathrm{M}$, audio encoder $N_2 = 300\mathrm{M}$, and vocoder tail $N_3 = 40\mathrm{M}$, with sensitivities $\boldsymbol{\rho} = [1,\, 16,\, 4096]$. Eq. `(22-59)` compares against uniform 6-bit and practical discrete hardware tiers `[6, 8, 16]` below:
+The backbone, encoder and vocoder tail have $[7000,300,40]$ million parameters with sensitivities $[1,16,4096]$. An average limit of 6 bits gives $7340\times6=44040$ million bits. Check $\sum_l N_lB_l$ first and compare proxy loss $\sum_l c_l4^{-B_l}$ only among feasible choices.
 
-| Subsystem Module | Param Share | Unit Sensitivity $\rho_l$ | Uniform 6-bit | KKT Optimal $B_l^*$ | Practical Hardware Tier |
-|---|---:|---:|---:|---:|---|
-| **LLM Backbone** | `95.37%` | `1` | `6.0000 bit` | **`5.8856 bit`** | `FP8 / INT4 / Q6_K` |
-| **Audio Encoder** | `4.09%` | `16` | `6.0000 bit` | **`7.8856 bit`** | `INT8 / W4A8 / FP16` |
-| **Vocoder Tail & Waveform Head** | `0.54%` | `4096` | `6.0000 bit` | **`11.8856 bit`** | **`FP16 / FP32` (prevents buzz)** |
-| **Total Expected Quant Loss $\sum c_l 4^{-B_l}$** | `100.0%` | — | **`42.8809`** | **`2.1001` (`20.42×` lower)** | Zero extra VRAM; preserves SER & highs |
+| Allocation | Bits (backbone, encoder, vocoder tail) | Million bits | Proxy loss | Budget check |
+|---|---|---:|---:|---|
+| Uniform | `[6, 6, 6]` | 44040 | 42.8809 | Feasible |
+| Continuous optimum | `[5.8856, 7.8856, 11.8856]` | 44040 | 2.1001 | Continuously feasible |
+| Rounded | `[6, 8, 12]` | 44880 | 1.7920 | Over by 840 |
+| Discrete example | `[6, 8, 16]` | 45040 | 1.7823 | Over by 1000 |
 
-In `verify_gate3.py`, both budget residual and KKT stationarity slope spread are exactly **`0.0`**. Trimming just `0.114 bit` from the 95%-share LLM funds nearly `8-bit` on the encoder and nearly `12-bit` (`11.89 bit`) on the tiny vocoder tail, slashing total quantization loss by **`20.42×`** at identical memory cost.
+The continuous row uses unrounded values for storage and loss. The `20.42×` ratio compares uniform and continuously optimal proxy losses. Exclude both over-budget candidates. The continuous calculation alone cannot predict actual device memory or listening quality.
 
 ![Figure 87: Per-subsystem Hessian sensitivity with KKT optimal bit allocation and heavy-tailed activation SQNR cliff across bit-widths](../figures_en/fig87_appc_hessian_quant_sensitivity.png)
 
@@ -917,7 +937,7 @@ In `verify_gate3.py`, both budget residual and KKT stationarity slope spread are
 
 1. **Compare gray uniform `6.0b` bars against KKT bars in Panel `(a)`**: Under the same `6.0-bit` average budget, uniform quantization treats every module alike; KKT shaves just `0.11b` off the 95%-share LLM backbone (teal **`5.89b`**) to lift the audio encoder to **`7.89b`** and protect the tiny 0.54%-share vocoder tail at **`11.89b`** (rust-red bar).
 2. **Follow the dashed blue sensitivity diamonds on the right log axis of Panel `(a)`**: Per-parameter Hessian sensitivity $\rho_l$ climbs `1× → 16× → 4096×`, earning `+2.0 bits` for every `16×` jump, while the red callout shows total second-order quantization loss dropping **`20.4×`**.
-3. **Read the 4-bit SQNR drop and intuition box in Panel `(b)`**: The top-left formula box summarizes the mechanism—sharper outliers wreck 4-bit precision far worse. At identical variance, heavy-tailed MoG activations ($\kappa = 34.14$, dashed rust-red) plunge **`-11.04 dB`** below Gaussian activations ($\kappa = 2.98$, solid teal) at 4 bits (`15.55 → 4.51 dB`).
+3. **Read the 4-bit values in panel (b).** The solid teal Gaussian curve has kurtosis near `2.98`. The dashed rust heavy-tailed curve has kurtosis near `34.14`. The difference between `16.13 dB` and `4.90 dB` is `11.23 dB`.
 
 > **Section Failure Boundary**: Eqs. `(22-53)` and `(22-59)` assume a local quadratic basin and cross-layer error independence. At ultra-low precision ($B_l \le 2\ \mathrm{bit}$), weights exit the local basin and static diagonal Hessian traces underpredict degradation; pair with Quantization-Aware Training (QAT) and blind paralinguistic probes.
 
@@ -984,7 +1004,7 @@ First is energy and phase conservation in time–frequency and spherical-harmoni
 Run the command below from the repository root to re-verify all six modules in 0.08 seconds:
 
 ```bash
-.venv/bin/python -m codes.chapters.appendix_c.verify_gate3
+.venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en
 ```
 
 The table below records the deterministic numerical verification fingerprints produced by `verify_gate3.py` across all six Gate 3 sections:
@@ -1004,7 +1024,7 @@ Before turning any Gate 3 theorem into production code or a new research objecti
 |---|---|---|---|
 | **§22.1 RL & DiffRO** | Absolute continuity, active KL anchor, bounded scorer domain shift | On-policy $\rho_t \equiv 1$ recovers PG; $L=1$ GSPO matches GRPO; $\rho_{\mathrm{ref}} \equiv 1 \Rightarrow k_3 = 0$ | Filter prompt difficulty; tighten $\varepsilon_{\mathrm{GSPO}}$ & KL weight; run blind vocoder checks |
 | **§22.2 Discrete Diffusion & VRPO** | Independent forward corruption; fine reverse steps bounding total correlation | Linear $\tau\cdot(1/\tau)=1$ cancellation; $\lvert\mathcal{U}\rvert=1$ gives $\mathcal{I} = 0$ | Switch to streaming block diffusion; enforce shared-time antithetic VRPO pairing |
-| **§22.3 InfoNCE & FAD** | Sufficient batch $K$ for target MI; near-unimodal Gaussian embeddings | $A \perp T \Rightarrow \mathcal{L}_{\mathrm{InfoNCE}} = \ln K$ (bound 0); self-FAD is 0 & symmetric | Expand batch or momentum negative queue; enforce $1/n$ FAD extrapolation & PSD clip |
+| **§22.3 InfoNCE and FAD** | Independent negatives from the marginal, Gaussian fit for FAD | Independent data with constant scores give loss $\ln K$. Population self-FAD is zero | Check negative sampling and test $1/n$ extrapolation across repeated samples |
 | **§22.4 FOA & $\mathrm{SO}(3)$** | Far-field in-phase plane wave; calibrated inter-channel gain & phase | Free-field $\psi = 0$, 6-wave diffuse $\psi = 1$; exact $\lVert\vec{I}_a\rVert_2$ rotation invariance | Weight by diffuseness or upgrade to HOA; use joint phase-preserving spatial codecs |
 | **§22.5 Kingman & CTMC** | Stationary independent arrivals/service; finite irreducible Markov chain | $c_a=c_s=1$ gives M/M/1; $c_s=0$ gives M/D/1; $\mathbf{P}(t)\mathbf{1}=\mathbf{1}$ for all $t$ | Provision headroom $\rho_{\mathrm{util}} < 0.75$; use neural time-varying pause hazards |
 | **§22.6 Hessian & KKT** | Valid local quadratic basin; independent cross-layer rounding noise | Equal $\rho_l$ yields uniform $B_l^* \equiv \bar{B}$; exact $\mathbb{E}[\mathbf{v}\mathbf{v}^\top] = \mathbf{I}$ | Apply QAT at ultra-low bits; add SmoothQuant + small groups; keep vocoder tail FP16/FP32 |

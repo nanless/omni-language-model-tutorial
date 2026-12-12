@@ -1,23 +1,23 @@
-"""Appendix C (Gate 3) independent pure-NumPy numerical verifiers for sections 21.1-21.6.
+"""Appendix C (Gate 3) independent pure-NumPy numerical verifiers for sections 22.1-22.6.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
     .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --list
-    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --exercise 21.1 --trace
+    .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --exercise 22.1 --trace
     .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --tier 4 --lang en
     .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --json
 
 Verifies:
-- 21.1 Policy Gradient baseline, DPO Gibbs cancellation, SimPO, k3 KL, GRPO/GSPO variance,
+- 22.1 Policy Gradient baseline, DPO Gibbs cancellation, SimPO, k3 KL, GRPO/GSPO variance,
        and Straight-Through Gumbel-Softmax DiffRO gradient/bias-variance.
-- 21.2 Absorbing-mask CTMC idempotent generator expm, continuous-time ELBO, and VRPO
+- 22.2 Absorbing-mask CTMC idempotent generator expm, continuous-time ELBO, and VRPO
        antithetic Monte Carlo variance reduction.
-- 21.3 InfoNCE mutual-information lower bound on analytical correlated Gaussians and
+- 22.3 InfoNCE mutual-information lower bound on analytical correlated Gaussians and
        PSD-safe Bures-Wasserstein FAD eigendecomposition under rank deficiency.
-- 21.4 FOA AmbiX active intensity DOA/diffuseness and SO(3) Wigner-D order-1 equivariance.
-- 21.5 G/G/1 Kingman tail latency (M/M/1, M/D/1, Lindley sim) and CTMC Kolmogorov forward
+- 22.4 FOA AmbiX active intensity DOA/diffuseness and SO(3) Wigner-D order-1 equivariance.
+- 22.5 G/G/1 Kingman tail latency (M/M/1, M/D/1, Lindley sim) and CTMC Kolmogorov forward
        equation conservation, Chapman-Kolmogorov semigroup, and competing-risks hazard.
-- 21.6 Second-order Taylor Hessian trace quantization bound, outlier kurtosis inflation,
+- 22.6 Second-order Taylor Hessian trace quantization bound, outlier kurtosis inflation,
        and closed-form KKT optimal heterogeneous bit allocation.
 """
 from __future__ import annotations
@@ -129,7 +129,7 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
     ])
     simpo_grad_err = float(np.max(np.abs(grad_sim_analytic - grad_sim_fd)))
 
-    # 3. Schulman k3 KL estimator exact unbiasedness, non-negativity & lower variance than k1
+    # 3. Schulman k3 KL estimator exact unbiasedness, non-negativity & example-dependent variance
     pi_th = _softmax(np.array([0.8, 0.1, -0.4, -0.5]))
     log_r = np.log(pi_ref / pi_th)
     k1_vals = -log_r
@@ -138,6 +138,13 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
     k3_mean = float(np.sum(pi_th * k3_vals))
     k1_var = float(np.sum(pi_th * (k1_vals - kl_exact) ** 2))
     k3_var = float(np.sum(pi_th * (k3_vals - kl_exact) ** 2))
+
+    # Full common support guarantees equal means, but variance may increase.
+    skew = np.array([0.99, 0.01])
+    control = 0.5 / skew - 1
+    k1_skew = -np.log1p(control)
+    k3_skew = k1_skew + control
+    var_skew = [float(skew @ ((v - skew @ v) ** 2)) for v in (k1_skew, k3_skew)]
 
     # 4. GRPO zero-sum / tie-collapse & GSPO sequence-level ratio variance compression
     r_group = np.array([1.0, 0.0, 1.0, 0.5], dtype=np.float64)
@@ -156,7 +163,14 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
     var_log_seq = float(np.var(np.mean(dlogp, axis=1)))
     gspo_var_ratio = float(np.var(rho_tok) / max(np.var(s_gspo), 1e-18))
 
-    # 5. DiffRO Gumbel-Softmax analytical gradient vs finite diff + T_g bias/variance
+    # 5. The finite difference below checks only the relaxed objective.
+    # Binary cubic loss at equal logits: integrate using the soft output as variable.
+    u = (np.arange(4096) + 0.5) / 4096
+    noise = 1e-4 * np.log(u / (1 - u))
+    density = 1 / (2 + 2 * np.cosh(noise))
+    cubic_soft = float(np.mean(3 * u**2 * density))
+    cubic_st = float(np.mean(3 * (u > 0.5) * density))
+
     z_g = np.array([1.1, 0.3, -0.4, -0.9], dtype=np.float64)
     w_mtr = np.array([0.8, -0.5, 0.2, -1.1], dtype=np.float64)
     u_g = rng.uniform(1e-6, 1.0 - 1e-6, size=z_g.size)
@@ -187,7 +201,10 @@ def verify_sec_21_1_rl_preference_diffro() -> dict[str, Any]:
         gs_vars[f"T_{temp}"] = round(float(np.sum(np.var(grads, axis=0))), 6)
 
     return {
-        "section": "21.1",
+        "section": "22.1",
+        "skew_k1_k3_variances": var_skew,
+        "binary_cubic_soft_grad": cubic_soft,
+        "binary_cubic_st_grad": cubic_st,
         "baseline_bias_err": baseline_bias_err,
         "pg_var_b0": round(var_b0, 6),
         "pg_var_bmean": round(var_bmean, 6),
@@ -285,7 +302,8 @@ def verify_sec_21_2_discrete_diffusion_elbo_vrpo() -> dict[str, Any]:
     vrpo_var_reduction = float(np.var(diff_ind_nl) / max(np.var(diff_vrpo_nl), 1e-18))
 
     return {
-        "section": "21.2",
+        "section": "22.2",
+        "one_position_prediction_kl": float(np.mean(np.log(0.5 / np.array([0.75, 0.25])))),
         "idempotency_err": idempotency_err,
         "expm_match_err": expm_match_err,
         "row_sum_err": row_sum_err,
@@ -348,7 +366,9 @@ def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
     mi_k16 = estimate_infonce_bound(16, n_batches=500)
     mi_k64 = estimate_infonce_bound(64, n_batches=300)
 
-    # Independent limit rho=0 -> exact InfoNCE = ln(K) -> bound = 0
+    # Independent candidates: f(a,t)=t can give a negative bound, a constant gives zero.
+    independent_pairs = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+    varying_bound = math.log(2) + float(np.mean(_log_softmax(independent_pairs)[:, 0]))
     zero_scores = np.zeros((10, 16, 16))
     indep_loss = -float(np.mean(np.diagonal(_log_softmax(zero_scores), axis1=1, axis2=2)))
     indep_mi_bound = math.log(16) - indep_loss
@@ -385,7 +405,9 @@ def verify_sec_21_3_infonce_mi_and_psd_fad() -> dict[str, Any]:
     fad_rankdef, min_sym_eig = _psd_fad(np.mean(Xr, axis=0), Cr, np.mean(Xg, axis=0), Cg)
 
     return {
-        "section": "21.3",
+        "section": "22.3",
+        "indep_variable_score_bound": varying_bound,
+        "fad_two_gaussian_pairs_expectation": 1 + 2 * (1 - math.sqrt(2 / math.pi)**2),
         "true_mi_nats": round(true_mi, 6),
         "infonce_bound_k4": round(mi_k4, 6),
         "infonce_bound_k16": round(mi_k16, 6),
@@ -473,8 +495,12 @@ def verify_sec_21_4_foa_intensity_and_so3() -> dict[str, Any]:
     foa_mono[0] = foa[0]
     Ia_mono, diff_mono = active_intensity(foa_mono)
 
+    # A norm-preserving layer need not commute with rotations.
+    flip = np.diag([1., -1., -1.])
+    rz = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
     return {
-        "section": "21.4",
+        "section": "22.4",
+        "norm_only_direction_error": float(np.linalg.norm((flip @ rz - rz @ flip)[:, 0])),
         "doa_err_deg": doa_err_deg,
         "free_field_diffuseness": round(diff_free, 12),
         "isotropic_diffuseness": round(diff_isotropic, 12),
@@ -564,7 +590,7 @@ def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
     competing_risk_err = abs(p_sys_win - p_sys_quad)
 
     return {
-        "section": "21.5",
+        "section": "22.5",
         "mm1_wq_rho08_ms": round(wq_mm1, 4),
         "md1_wq_rho08_ms": round(wq_md1, 4),
         "heavy_traffic_095_over_050_x": round(heavy_traffic_blowup, 4),
@@ -577,7 +603,8 @@ def verify_sec_21_5_kingman_gg1_and_ctmc_turn() -> dict[str, Any]:
         "stat_resid_err": stat_resid_err,
         "ergodic_conv_err": ergodic_conv_err,
         "surv_250ms": round(surv_250ms, 6),
-        "p_sys_takeover": round(p_sys_win, 6),
+        "p_sys_takeover": round(p_sys_win, 6),  # Eventual first exit, no time limit
+        "p_sys_takeover_by_250ms": round(p_sys_win * (1.0 - surv_250ms), 6),
         "competing_risk_err": competing_risk_err,
     }
 
@@ -672,7 +699,7 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
     # Parameter counts N_l (millions): [7000, 300, 40]
     # Sensitivity coeff c_l = Tr(H_l) * R_l^2 / 24
     N_l = np.array([7000.0, 300.0, 40.0], dtype=np.float64)
-    # Per-parameter weighted sensitivity rho_l = c_l / N_l: vocoder tail 1000x more sensitive than LLM
+    # Per-parameter weighted sensitivity rho_l = c_l / N_l: vocoder tail 4096x more sensitive than LLM
     rho_l = np.array([1.0, 16.0, 4096.0], dtype=np.float64)
     c_l = rho_l * N_l
     N_tot = float(np.sum(N_l))
@@ -693,8 +720,22 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
     loss_kkt_opt = float(np.sum(c_l * (4.0 ** (-B_opt))))
     loss_reduction_x = loss_uniform / loss_kkt_opt
 
+    # Report infeasible candidates for comparison, but exclude them from selection.
+    budget_mbit = N_tot * B_bar
+    candidates = []
+    for bits in ((6, 6, 6), (6, 8, 12), (6, 8, 16)):
+        storage = float(N_l @ bits)
+        candidates.append({
+            "bits": list(bits), "storage_mbit": storage, "feasible": storage <= budget_mbit,
+            "proxy_loss": float(c_l @ np.power(0.25, bits)),
+        })
+    chosen = min((row for row in candidates if row["feasible"]), key=lambda row: row["proxy_loss"])
     return {
-        "section": "21.6",
+        "section": "22.6",
+        "budget_mbit": budget_mbit,
+        "continuous_storage_mbit": float(N_l @ B_opt),
+        "discrete_candidates": candidates,
+        "best_feasible_listed_bits": chosen["bits"],
         "theory_dl": round(theory_dl, 6),
         "mc_mean_dl": round(mc_mean_dl, 6),
         "hessian_trace_rel_err": round(hessian_trace_rel_err, 5),
@@ -714,6 +755,9 @@ def verify_sec_21_6_hessian_quant_bound() -> dict[str, Any]:
 
 
 def _assert_21_1(s1: dict[str, Any]) -> None:
+    assert s1["skew_k1_k3_variances"][0] < s1["skew_k1_k3_variances"][1]
+    assert abs(s1["binary_cubic_soft_grad"] - 0.25) < 1e-7
+    assert abs(s1["binary_cubic_st_grad"] - 0.375) < 1e-7
     assert s1["baseline_bias_err"] < 1e-14
     assert s1["pg_var_bopt"] <= s1["pg_var_bmean"] < s1["pg_var_b0"]
     assert s1["dpo_partition_cancel_err"] < 1e-13
@@ -726,6 +770,7 @@ def _assert_21_1(s1: dict[str, Any]) -> None:
 
 
 def _assert_21_2(s2: dict[str, Any]) -> None:
+    assert abs(s2["one_position_prediction_kl"] - 0.5 * math.log(4 / 3)) < 1e-12
     assert s2["idempotency_err"] < 1e-15
     assert s2["expm_match_err"] < 1e-13 and s2["row_sum_err"] < 1e-15
     assert s2["discrete_to_cont_elbo_err"] < 2e-3
@@ -735,12 +780,14 @@ def _assert_21_2(s2: dict[str, Any]) -> None:
 
 def _assert_21_3(s3: dict[str, Any]) -> None:
     assert s3["infonce_bound_k4"] < s3["infonce_bound_k16"] < s3["infonce_bound_k64"] < s3["true_mi_nats"]
+    assert s3["indep_variable_score_bound"] < 0
     assert s3["indep_mi_bound_err"] < 1e-14
     assert s3["fad_diag_err"] < 1e-12 and s3["fad_symmetry_err"] < 1e-12 and s3["fad_identity_err"] < 1e-12
     assert s3["rankdef_psd_fad"] >= 0.0 and math.isfinite(s3["rankdef_psd_fad"])
 
 
 def _assert_21_4(s4: dict[str, Any]) -> None:
+    assert s4["norm_only_direction_error"] == 2.0
     assert s4["doa_err_deg"] < 1e-11
     assert s4["free_field_diffuseness"] < 1e-11
     assert abs(s4["isotropic_diffuseness"] - 1.0) < 1e-11
@@ -758,10 +805,13 @@ def _assert_21_5(s5: dict[str, Any]) -> None:
     assert s5["q_row_sum_err"] < 1e-15 and s5["prob_conserv_err"] < 1e-13
     assert s5["semigroup_err"] < 1e-13 and s5["min_transition_prob"] >= 0.0
     assert s5["stat_resid_err"] < 1e-14 and s5["ergodic_conv_err"] < 1e-10
+    assert s5["p_sys_takeover_by_250ms"] == 0.442484 and s5["p_sys_takeover"] == 0.7
     assert s5["competing_risk_err"] < 1e-5
 
 
 def _assert_21_6(s6: dict[str, Any]) -> None:
+    assert s6["best_feasible_listed_bits"] == [6, 6, 6]
+    assert [row["storage_mbit"] for row in s6["discrete_candidates"]] == [44040, 44880, 45040]
     assert s6["hessian_trace_rel_err"] < 0.02
     assert s6["kurtosis_heavy"] > s6["kurtosis_gauss"] * 3.0
     assert s6["sqnr_4bit_gauss_db"] > s6["sqnr_4bit_heavy_db"] + 6.0
@@ -792,49 +842,49 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         id="22.1", tier=2, aliases=("E22-01", "P22-01", "21.1", "P21-01", "E21-01"),
         title_zh="音频强化学习、DPO/SimPO、k3 KL、GRPO/GSPO 与 DiffRO 雅可比核验",
         title_en="Audio RL, DPO/SimPO Partition Cancel, k3 KL, GRPO/GSPO & DiffRO Jacobian",
-        equations=("Eq. 22-1..21-14",), epistemic="exact", section="§22.1",
+        equations=("Eq. 22-1..22-14",), epistemic="exact", section="§22.1",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.1", verify_sec_21_1_rl_preference_diffro, _assert_21_1),
+        fn=_make_section_runner("22.1", verify_sec_21_1_rl_preference_diffro, _assert_21_1),
     ),
     ExerciseSpec(
         id="22.2", tier=3, aliases=("E22-02", "P22-02", "21.2", "P21-02", "E21-02"),
         title_zh="吸收态掩码连续时间离散扩散 ELBO 与 VRPO 对偶采样方差缩减",
         title_en="Absorbing-Mask CTMC Discrete Diffusion ELBO and VRPO Antithetic Variance Reduction",
-        equations=("Eq. 22-15..21-23",), epistemic="exact", section="§22.2",
+        equations=("Eq. 22-15..22-23",), epistemic="exact", section="§22.2",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.2", verify_sec_21_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
+        fn=_make_section_runner("22.2", verify_sec_21_2_discrete_diffusion_elbo_vrpo, _assert_21_2),
     ),
     ExerciseSpec(
         id="22.3", tier=2, aliases=("E22-03", "P22-03", "21.3", "P21-03", "E21-03"),
         title_zh="InfoNCE 互信息下界与秩亏 PSD 安全 Fréchet 音频距离（FAD）",
         title_en="InfoNCE Mutual-Information Lower Bound and PSD-Safe Rank-Deficient FAD",
-        equations=("Eq. 22-24..21-34",), epistemic="exact", section="§22.3",
+        equations=("Eq. 22-24..22-34",), epistemic="exact", section="§22.3",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.3", verify_sec_21_3_infonce_mi_and_psd_fad, _assert_21_3),
+        fn=_make_section_runner("22.3", verify_sec_21_3_infonce_mi_and_psd_fad, _assert_21_3),
     ),
     ExerciseSpec(
         id="22.4", tier=3, aliases=("E22-04", "P22-04", "21.4", "P21-04", "E21-04"),
         title_zh="一阶全景声（FOA）有功声强 DOA、扩散度与 SO(3) Wigner-D 等变性",
         title_en="FOA Active Intensity DOA, Diffuseness and SO(3) Wigner-D Equivariance",
-        equations=("Eq. 22-35..21-44",), epistemic="exact", section="§22.4",
+        equations=("Eq. 22-35..22-44",), epistemic="exact", section="§22.4",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.4", verify_sec_21_4_foa_intensity_and_so3, _assert_21_4),
+        fn=_make_section_runner("22.4", verify_sec_21_4_foa_intensity_and_so3, _assert_21_4),
     ),
     ExerciseSpec(
         id="22.5", tier=4, aliases=("E22-05", "P22-05", "21.5", "P21-05", "E21-05"),
         title_zh="G/G/1 Kingman 排队尾延迟与 CTMC 轮次交替 Kolmogorov 方程",
         title_en="G/G/1 Kingman Tail Latency and CTMC Turn-Taking Kolmogorov Equation",
-        equations=("Eq. 22-45..21-52",), epistemic="exact", section="§22.5",
+        equations=("Eq. 22-45..22-52",), epistemic="exact", section="§22.5",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.5", verify_sec_21_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
+        fn=_make_section_runner("22.5", verify_sec_21_5_kingman_gg1_and_ctmc_turn, _assert_21_5),
     ),
     ExerciseSpec(
         id="22.6", tier=4, aliases=("E22-06", "P22-06", "21.6", "P21-06", "E21-06"),
         title_zh="二阶泰勒海森迹量化扰动界、离群峰度坍塌与 KKT 最优位宽分配",
         title_en="Second-Order Taylor Hessian Trace Quantization Bound and KKT Bit Allocation",
-        equations=("Eq. 22-53..21-60",), epistemic="exact", section="§22.6",
+        equations=("Eq. 22-53..22-60",), epistemic="exact", section="§22.6",
         kernel="appendix_c/verify_gate3.py",
-        fn=_make_section_runner("21.6", verify_sec_21_6_hessian_quant_bound, _assert_21_6),
+        fn=_make_section_runner("22.6", verify_sec_21_6_hessian_quant_bound, _assert_21_6),
     ),
 )
 
