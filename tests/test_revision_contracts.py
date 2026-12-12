@@ -15,6 +15,28 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RevisionContracts(unittest.TestCase):
+    def test_identical_scores_in_different_protocols_are_not_verified(self):
+        source = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        for matrix, section, index, field, new_value in [
+            (1, "entries", 1, "suite", "revised_9set"),
+            (3, "signal_and_perceptual_table", 1, "causal", 1),
+            (4, "entries", 0, "mmau_split", "test-full"),
+            (6, "entries", 6, "video_mme_mode", "without audio"),
+        ]:
+            with self.subTest(field=field):
+                tables = copy.deepcopy(source)
+                table = next(v for k, v in tables["sota_matrices"].items() if k.startswith(f"matrix_{matrix}_"))
+                table[section][index][field] = new_value
+                with self.assertRaisesRegex(ValueError, field):
+                    list(observations(tables))
+
+        # A generic "entries" key under another matrix cannot supply the missing row.
+        tables = source["sota_matrices"]
+        moved = tables["matrix_4_audio_understanding_and_reasoning"]["entries"].pop(0)
+        tables["matrix_6_omni_modal_and_long_audio"]["entries"].append(moved)
+        with self.assertRaisesRegex(ValueError, "Missing evidence rows"):
+            list(observations(source))
+
     def test_independent_source_values_and_absences(self):
         source = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         index = list(observations(source))
