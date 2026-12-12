@@ -2,6 +2,8 @@
 import ast
 import dataclasses
 import logging
+import os
+import shutil
 import asyncio
 from contextlib import redirect_stdout
 from io import StringIO
@@ -15,6 +17,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = [ROOT / "codes/chapters/ch00" / d for d in ("research", "research_en")]
+
+
+def host_bash():
+    # Use Git Bash on Windows. System32/bash.exe can be a WSL launcher.
+    if os.name != "nt":
+        return shutil.which("bash")
+    path = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe"
+    return str(path) if path.is_file() else None
 
 
 def snippet(folder, chapter, marker, language="python"):
@@ -375,9 +385,8 @@ for rate, n in [(16000, 32000), (24000, 48000)]:
             self.assertNotEqual(target.split(), reverse.split())
 
     def test_shell_argv_without_training(self):
-        import shutil
         import subprocess
-        if not shutil.which("bash"):
+        if not host_bash():
             self.skipTest("Bash unavailable")
         init = r'''
 set -e
@@ -397,7 +406,7 @@ megatron() { echo "megatron $*" ; }
                 ("trainer.default_local_dir=", ("data.train_files", "data.val_files", "algorithm.adv_estimator")),
             ]:
                 code = snippet(guide, 3, identifier, "bash")
-                p = subprocess.run(["bash", "-c", init + code], env={"HOME": "/tmp"},
+                p = subprocess.run([host_bash(), "-c", init + code], env={**os.environ, "HOME": "/tmp", "BASH_ENV": ""},
                                    check=True, text=True, capture_output=True)
                 lines = [s for s in p.stdout.splitlines() if identifier in s]
                 self.assertEqual(len(lines), 1)
@@ -405,14 +414,13 @@ megatron() { echo "megatron $*" ; }
                     self.assertIn(token, lines[0])
             broken = code.replace("\n  data.train_files", "\n  # split\n  data.train_files")
             self.assertNotEqual(broken, code)
-            subprocess.run(["bash", "-n"], input=broken, check=True, text=True)
-            self.assertNotEqual(subprocess.run(["bash", "-c", init + broken],
+            subprocess.run([host_bash(), "-n"], input=broken, check=True, text=True)
+            self.assertNotEqual(subprocess.run([host_bash(), "-c", init + broken],
                                                 capture_output=True).returncode, 0)
 
     def test_lab_grid_and_chapter_totals(self):
         import shlex
         import sys
-        import shutil
         import subprocess
         for guide in GUIDES:
             text = next(guide.glob("05_*.md")).read_text(encoding="utf8")
@@ -420,12 +428,12 @@ megatron() { echo "megatron $*" ; }
             ranges = re.findall(r"\x60E(\d\d)-01\x60[～–]\x60E\1-(\d\d)\x60", text)
             self.assertEqual([int(x) for x, _ in ranges], list(range(23)))
             self.assertEqual(sum(int(y) for _, y in ranges), 338)
-            if shutil.which("bash") and shutil.which("node"):
+            if host_bash() and shutil.which("node"):
                 code = snippet(guide, 5, "steps_375_8", "bash")
-                code = code.replace(".venv/bin/python -c", shlex.quote(sys.executable) + " -B -c")
-                proc = subprocess.run(["bash", "-c", code], cwd=ROOT, text=True, capture_output=True)
+                code = code.replace(".venv/bin/python -c", shlex.quote(Path(sys.executable).as_posix()) + " -B -c")
+                proc = subprocess.run([host_bash(), "-c", code], cwd=ROOT, text=True, capture_output=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 self.assertIn("(382, 8)", proc.stdout)
                 bad = code.replace("delayGrid(2, 3)", "delayGrid(2, 3).map(x => [x[0],x[2],x[1]])")
-                self.assertNotEqual(subprocess.run(["bash", "-c", bad], cwd=ROOT,
+                self.assertNotEqual(subprocess.run([host_bash(), "-c", bad], cwd=ROOT,
                                                    capture_output=True).returncode, 0)
