@@ -119,6 +119,8 @@ def evaluate_sing_monaural_microstructure(
                 diff = min(diff, 360.0 - diff)
                 errs.append(diff)
         return {
+            "correct": correct,
+            "total": total,
             "accuracy_pct": round(100.0 * correct / total, 2),
             "mean_abs_err_deg": round(float(np.mean(errs)), 2),
         }

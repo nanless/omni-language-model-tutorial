@@ -173,8 +173,8 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
-    """Synthesize all 6 deterministic Chapter 12 WAVs + MANIFEST dict in memory."""
+def _transport_demo_signals():
+    """Construct the six sources and their shared gain without writing audio."""
     v_a = [(730.0, 90.0), (1090.0, 110.0), (2440.0, 170.0)]
     v_i = [(270.0, 70.0), (2290.0, 120.0), (3010.0, 190.0)]
     v_e = [(530.0, 80.0), (1840.0, 115.0), (2480.0, 180.0)]
@@ -270,6 +270,31 @@ def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
     }
     global_peak = max(float(np.max(np.abs(s))) for s in raw_signals.values())
     shared_gain = round(0.85 / max(global_peak, 1e-12), 6)
+    return raw_signals, shared_gain, loss_zero, loss_plc, aec_bleed_res
+
+
+def _loss_guide_metrics():
+    raw, gain, zero, plc, _ = _transport_demo_signals()
+    ref, fill, restored = [raw[name] * gain for name in EXPECTED_WAVS[:3]]
+    mask = np.asarray(zero["loss_mask"], dtype=bool)
+    # A masked frame of digital silence may be identical after zero-fill.
+    changed = (np.rint(ref * 32767) != np.rint(fill * 32767)).reshape(mask.size, -1).any(axis=1)
+
+    def reduction(selected):
+        indices = (1 + np.flatnonzero(selected[:-1] | selected[1:])) * (ref.size // mask.size)
+        def jumps(signal):
+            return np.abs(signal[indices] - signal[indices - 1])
+        reference = jumps(ref)
+        error = [np.sum((jumps(signal) - reference) ** 2) for signal in (fill, restored)]
+        return len(indices), 100 * (1 - error[1] / error[0])
+
+    return int(mask.sum()), int(changed.sum()), reduction(mask), reduction(changed)
+
+
+def synthesize_all_ch10_assets() -> tuple[dict[str, bytes], dict]:
+    """Synthesize all 6 deterministic Chapter 12 WAVs + MANIFEST dict in memory."""
+    raw_signals, shared_gain, loss_zero, loss_plc, aec_bleed_res = _transport_demo_signals()
+    clean_wb, hfp_cvsd, pstn_mulaw = [raw_signals[EXPECTED_WAVS[i]] for i in (0, 3, 4)]
     scaled_signals = {k: v * shared_gain for k, v in raw_signals.items()}
 
     # Compute acoustic diagnostics for MANIFEST
@@ -397,6 +422,7 @@ def check_audio(output_dir: Path = AUDIO_DIR) -> None:
 
 def format_listening_guide() -> str:
     """Return structured blind-listening guide & timestamps for all 6 Chapter 12 WAVs."""
+    lost, changed, all_edges, visible = _loss_guide_metrics()
     return "\n".join(
         [
             "=== Chapter 12 Blind-Listening Guide (Mono 16 kHz, 2.56 s, shared explicit export gain) ===",
@@ -410,7 +436,9 @@ def format_listening_guide() -> str:
             "[Group 2: Opus 5% Bursty 20 ms Packet Loss — Naive Zero-Fill vs. Causal Linear PLC]",
             "  Files: ch12_loss5_zerofill.wav -> ch12_loss5_linear_plc.wav (identical drop mask)",
             "  1. In ch12_loss5_zerofill.wav, listen for sharp broadband pops/clicks and choppy 20-40 ms silent holes slicing across the sustained vowels.",
-            "  2. Switch to ch12_loss5_linear_plc.wav: the harsh boundary clicks vanish (>99% click-MSE reduction) because autocorrelation-gated pitch extrapolation bridges voiced gaps seamlessly.",
+            f"  2. Switch to ch12_loss5_linear_plc.wav. The mask selects {lost} frames, including {lost-changed} silent ones. "
+            f"Zero-fill changes {changed} PCM frames. Boundary click MSE drops {all_edges[1]:.2f}% on all {all_edges[0]} edges "
+            f"and {visible[1]:.2f}% on the {visible[0]} edges of changed frames.",
             "  3. Notice this requires zero lookahead beyond the past 20 ms frame (Ch. 12 §12.2.4, Eq. 12-8, E12-05).",
             "",
             "[Group 3: Narrowband Fricative Destruction — Bluetooth HFP CVSD vs. PSTN G.711 mu-law]",

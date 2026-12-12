@@ -161,7 +161,7 @@ def _run_e14_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     drop_60 = round(sweep[0]["mean_sinr_db"] - sweep[3]["mean_sinr_db"], 3)
     if trace:
         for idx, row in enumerate(sweep, start=1):
-            print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, interf={row['mean_interf_db']} dB"))
+            print(format_trace_step(idx, f"Phase jitter +/-{row['phase_jitter_deg']:.0f} deg", f"SINR={row['mean_sinr_db']} dB, mean(dB)={row['mean_log_leakage_db']:.4f}, dB(mean power)={row['log_mean_leakage_db']:.4f}"))
 
     return {
         "coherent_0deg_sinr_db": sweep[0]["mean_sinr_db"],
@@ -170,6 +170,9 @@ def _run_e14_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "jitter_60deg_sinr_db": sweep[3]["mean_sinr_db"],
         "jitter_90deg_sinr_db": sweep[4]["mean_sinr_db"],
         "sinr_drop_at_60deg_db": drop_60,
+        "mean_log_leakage_at_60deg_db": sweep[3]["mean_log_leakage_db"],
+        "log_mean_leakage_at_60deg_db": sweep[3]["log_mean_leakage_db"],
+        "jensen_gap_at_60deg_db": sweep[3]["jensen_gap_db"],
         "interf_leak_at_60deg_db": sweep[3]["mean_interf_db"],
     }
 
@@ -376,10 +379,15 @@ def _run_e14_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sing = evaluate_sing_monaural_microstructure(n_sectors=8, n_trials_per_sector=25, snr_db=15.0, seed=1410)
     if trace:
         print(format_trace_step(1, "Broadband 16 kHz (1 mic)", f"acc={sing['broadband_16khz']['accuracy_pct']}%, MAE={sing['broadband_16khz']['mean_abs_err_deg']} deg"))
-        print(format_trace_step(2, "Phone 8 kHz cutoff (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
+        print(format_trace_step(2, "Phone spectral proxy (3.4 kHz)", f"acc={sing['phone_8khz_cutoff']['accuracy_pct']}%, MAE={sing['phone_8khz_cutoff']['mean_abs_err_deg']} deg"))
         print(format_trace_step(3, "Narrowband 1 kHz tone", f"acc={sing['narrowband_1khz_tone']['accuracy_pct']}% (~chance 12.5%), MAE={sing['narrowband_1khz_tone']['mean_abs_err_deg']} deg"))
 
     return {
+        "sector_counts": {
+            mode: [sing[mode]["correct"], sing[mode]["total"]]
+            for mode in ("broadband_16khz", "phone_8khz_cutoff", "narrowband_1khz_tone")
+        },
+        "chance_pct": 100.0 / sing["n_sectors"],
         "n_microphones": sing["n_microphones"],
         "broadband_16khz_acc_pct": sing["broadband_16khz"]["accuracy_pct"],
         "broadband_16khz_mae_deg": sing["broadband_16khz"]["mean_abs_err_deg"],
@@ -484,8 +492,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "mechanistic_toy",
         "section": "§15.1.2",
         "kernel": "ch15/core/beamforming_oa.py",
-        "try_it_zh": "观察 +/-60 度独立通道相位抖动如何摧毁 MVDR 深零陷并令 SINR 暴跌超 18 dB。",
-        "try_it_en": "Watch +/-60 deg independent codec phase jitter destroy the MVDR null and drop SINR >18 dB.",
+        "try_it_zh": "观察 +/-60 度独立通道相位抖动如何摧毁 MVDR 深零陷并令 SINR 下降 14.721 dB。",
+        "try_it_en": "Watch +/-60 deg independent codec phase jitter destroy the MVDR null and drop SINR by 14.721 dB.",
         "fn": _run_e14_02,
     },
     {

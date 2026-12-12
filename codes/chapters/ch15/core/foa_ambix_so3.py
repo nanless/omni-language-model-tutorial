@@ -123,6 +123,8 @@ def foa_active_intensity_doa(
     u_hat = i_vec / (i_norm + 1e-18)  # (3,)
 
     return {
+        # Zero intensity has no direction. Keep the numeric angles as placeholders.
+        "direction_valid": bool(i_norm > 1e-12 * total_e),
         "intensity_vec": i_vec,
         "unit_doa": u_hat,
         "azimuth_deg": round(az_deg, 4),

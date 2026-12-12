@@ -149,21 +149,28 @@ def simulate_ula_beamforming_vs_codec_phase(
     for sig_deg in jitter_deg_list:
         sig_rad = math.radians(sig_deg)
         sinrs = []
-        nulls_db = []
+        leakage_power = []
         tgt_mags = []
         for _ in range(n_trials):
             phi = np.zeros(n_mics, dtype=np.float64) if sig_rad == 0.0 else rng.uniform(-sig_rad, sig_rad, size=n_mics)
             phasor = np.exp(1j * phi)  # (M,) independent per-channel codec phase error
             stats = _beamformer_sinr_db(w_mvdr, a_s * phasor, a_i * phasor, sig_pow, int_pow, noise_pow)
             sinrs.append(stats["sinr_db"])
-            nulls_db.append(stats["interf_response_db"])
+            leakage_power.append(abs(np.vdot(w_mvdr, a_i * phasor)) ** 2)
             tgt_mags.append(stats["target_response_mag"])
+        # Eq. 15-3 predicts linear power. Preserve the order of log and mean.
+        powers = np.asarray(leakage_power)
+        avg_db = float(np.mean(10.0 * np.log10(powers + 1e-18)))
+        db_avg = 10.0 * math.log10(float(powers.mean()) + 1e-18)
         jitter_sweep.append(
             {
                 "phase_jitter_deg": float(sig_deg),
                 "mean_sinr_db": round(float(np.mean(sinrs)), 3),
                 "mean_target_mag": round(float(np.mean(tgt_mags)), 4),
-                "mean_interf_db": round(float(np.mean(nulls_db)), 3),
+                "mean_interf_db": round(avg_db, 3),
+                "mean_log_leakage_db": avg_db,
+                "log_mean_leakage_db": db_avg,
+                "jensen_gap_db": db_avg - avg_db,
             }
         )
 
