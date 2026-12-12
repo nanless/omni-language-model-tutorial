@@ -120,6 +120,8 @@ def main() -> int:
         print("\n>>> [Browser Labs Check] SKIPPED ('node' executable not found in PATH)")
 
     run_lockfile_verify(py)
+    run_step("Source evidence ledger", [py, "scripts/review_evidence.py", "--check"])
+    run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
     run_step("Portable Figure & 91-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests

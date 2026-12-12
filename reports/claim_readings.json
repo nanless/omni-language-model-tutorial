@@ -1,0 +1,356 @@
+{
+  "recorded_on": "2026-12-13",
+  "claims": [
+    {
+      "id": "tm-rope",
+      "document": "ch04",
+      "same_line": [
+        "24, 20, 20",
+        "80 ms"
+      ],
+      "reference": "2509.17765v1",
+      "source": "https://arxiv.org/html/2509.17765v1",
+      "locator": "§2.3 TM-RoPE",
+      "review": "source_read",
+      "statement": "时间、高和宽的旋转角数依次为 24、20、20，时间单位为 80 ms。",
+      "boundary": "报告里的位置编码约定不能保证各软件版本与时间戳逐点相同。"
+    },
+    {
+      "id": "omni-latency",
+      "document": "ch04",
+      "same_line": [
+        "2509.17765",
+        "234 ms"
+      ],
+      "reference": "2509.17765v1",
+      "source": "https://arxiv.org/html/2509.17765v1",
+      "locator": "表 2 音频列",
+      "review": "source_read",
+      "statement": "Qwen3-Omni 单并发理论冷启首包为 72 + 88 + 57 + 14 + 3 = 234 ms。",
+      "boundary": "并发 4 和 6 时为 728 和 1172 ms。视频列另计，未做本机压测。"
+    },
+    {
+      "id": "aria-prefix",
+      "document": "ch04",
+      "same_line": [
+        "\\tag{4-31}",
+        "prefix",
+        "+ 1"
+      ],
+      "reference": "2604.15804v1",
+      "source": "https://arxiv.org/html/2604.15804v1",
+      "locator": "ARIA 前缀约束",
+      "review": "source_read",
+      "statement": "累计语音与文本 token 之比不超过该样本总比。式 4-31 检验再发一个语音 token 的情形。",
+      "boundary": "需要正的文本计数与给定总比。报告中的约束本身不能决定未知终长时的估计方法。"
+    },
+    {
+      "id": "listening",
+      "document": "ch13",
+      "same_line": [
+        "2611.06982",
+        "95.3%"
+      ],
+      "reference": "2611.06982v1",
+      "source": "https://arxiv.org/html/2611.06982v1",
+      "locator": "图 3 及相邻实验段",
+      "review": "source_read",
+      "statement": "合并四个模型，假设静音与真实音频给出逐 token 相同输出的块占 95.3%。",
+      "boundary": "分母是被比较的块，不可解释成用户下一秒保持静音的概率。"
+    },
+    {
+      "id": "ravdess",
+      "document": "ch13",
+      "same_line": [
+        "-3.71",
+        "66.41%",
+        "0.0148"
+      ],
+      "reference": "2609.26823v2",
+      "source": "https://arxiv.org/html/2609.26823v2",
+      "locator": "图 1、表 1 与图 2",
+      "review": "source_read",
+      "statement": "RAVDESS 精选 6 位配置相对 FP16 减少 3.71 个百分点，双侧符号翻转检验 p=0.0148。",
+      "boundary": "7 位配置的区间包含零。与书中自建分类实验分开。"
+    },
+    {
+      "id": "asr-hardware",
+      "document": "ch14",
+      "same_line": [
+        "5.63",
+        "418.28",
+        "Canary"
+      ],
+      "reference": "2510.06961v1",
+      "source": "https://arxiv.org/html/2510.06961v1",
+      "locator": "表 3 与实验配置",
+      "review": "source_read",
+      "statement": "Canary Qwen 2.5B 的经典英语集 WER 为 5.63%，RTFx 为 418.28。",
+      "boundary": "A100-SXM4-80GB，批量通常为 64，显存不足时调小。与其他硬件的吞吐分列。"
+    },
+    {
+      "id": "asr-mandarin",
+      "document": "ch14",
+      "same_line": [
+        "AISHELL-2",
+        "2.71",
+        "2.88",
+        "SpeechIO"
+      ],
+      "reference": "2601.21337v1",
+      "source": "https://arxiv.org/html/2601.21337v1",
+      "locator": "表 3",
+      "review": "source_read",
+      "statement": "Qwen3-ASR 1.7B 在 AISHELL-2 和 SpeechIO 上分别为 2.71 和 2.88。",
+      "boundary": "保留检查点与测试划分，不能据此推断单流延迟。"
+    },
+    {
+      "id": "asr-dialects",
+      "document": "ch14",
+      "same_line": [
+        "FireRedASR2S",
+        "2.89"
+      ],
+      "reference": "2603.10420v1",
+      "source": "https://arxiv.org/html/2603.10420v1",
+      "locator": "表 2",
+      "review": "source_read",
+      "statement": "FireRedASR2-LLM 的普通话四集平均 CER 为 2.89%。",
+      "boundary": "方言与口音十九集为 11.55%，需要分开报告。"
+    },
+    {
+      "id": "tts-packet",
+      "document": "ch14",
+      "same_line": [
+        "Qwen3-TTS-12Hz-1.7B",
+        "101 ms",
+        "97 + 4"
+      ],
+      "reference": "2601.15621v1",
+      "source": "https://arxiv.org/html/2601.15621v1",
+      "locator": "表 2，12 Hz 系列",
+      "review": "source_read",
+      "statement": "单并发 1.7B 首包 97 + 4 = 101 ms。",
+      "boundary": "0.6B 的 93 + 4 = 97 ms 属于另一行。"
+    },
+    {
+      "id": "codec-self",
+      "document": "ch14",
+      "same_line": [
+        "3.21",
+        "Qwen-TTS-Tokenizer-12Hz"
+      ],
+      "reference": "2601.15621v1",
+      "source": "https://arxiv.org/html/2601.15621v1",
+      "locator": "表 4",
+      "review": "source_read",
+      "statement": "16 层、每层 2048 个码字、12.5 Hz 的 Qwen 版本自报 PESQ-WB 3.21。",
+      "boundary": "同表 Mimi 行为 16 层，不能据此推断 8 层得分。"
+    },
+    {
+      "id": "codec-pair",
+      "document": "ch14",
+      "same_line": [
+        "3.41",
+        "3.19",
+        "0.22",
+        "2.96",
+        "2.62"
+      ],
+      "reference": "2602.10934v2",
+      "source": "https://arxiv.org/pdf/2602.10934v2#page=8",
+      "locator": "第 8 页表 2",
+      "review": "source_read",
+      "statement": "同表 16 层 MOSS 和 Qwen 的英文 PESQ-WB 为 3.41 与 3.19，相差 0.22。",
+      "boundary": "中文对应为 2.96 与 2.62。自报 3.21 不进入同表差值。"
+    },
+    {
+      "id": "omni-audio",
+      "document": "ch14",
+      "same_line": [
+        "82.2",
+        "80.0",
+        "93.1",
+        "82.8"
+      ],
+      "reference": "2604.15804v1",
+      "source": "https://arxiv.org/html/2604.15804v1",
+      "locator": "表 5",
+      "review": "source_read",
+      "statement": "Plus 在 MMAU、MMAR、MMSU、VoiceBench 上依次为 82.2、80.0、82.8、93.1。",
+      "boundary": "MMAU-Pro 是另一项测试，本表不提供该成绩。"
+    },
+    {
+      "id": "task-latency",
+      "document": "ch14",
+      "same_line": [
+        "GPT-Realtime",
+        "6.89"
+      ],
+      "reference": "2604.04847v1",
+      "source": "https://arxiv.org/html/2604.04847v1",
+      "locator": "表 6",
+      "review": "source_read",
+      "statement": "GPT-Realtime 任务完成延迟为 6.89 秒。",
+      "boundary": "首词、工具调用与任务完成分列，不推断其他版本。"
+    },
+    {
+      "id": "tool-selection",
+      "document": "ch14",
+      "same_line": [
+        "2510.07978v1",
+        "99.75",
+        "1.25",
+        "0.51"
+      ],
+      "reference": "2510.07978v1",
+      "source": "https://arxiv.org/html/2510.07978v1",
+      "locator": "§3.2.2、表 3",
+      "review": "source_read",
+      "statement": "Qwen2.5-Omni 7B 单工具 TS 99.75%，PF 1.25%，三类 PF 均值为 0.51%。",
+      "boundary": "PF 由模型裁判比较参数内容与真值，分数不能单独诊断语法错误。"
+    },
+    {
+      "id": "E14-08",
+      "document": "ch14",
+      "same_line": [
+        "(1.25+0+0.29)/3=0.5133"
+      ],
+      "reference": "2510.07978v1",
+      "source": "https://arxiv.org/html/2510.07978v1",
+      "locator": "表 3，Qwen2.5-Omni 7B，三个 PF 列",
+      "review": "source_read",
+      "statement": "三种任务的填参分数为 1.25%、0%、0.29%，算术均值约为 0.5133%。",
+      "boundary": "单工具选择率 99.75% 只覆盖一种任务。条件成功率需要同批查询的联合结果。"
+    },
+    {
+      "id": "video-mme",
+      "document": "ch14",
+      "same_line": [
+        "55.7",
+        "80.2",
+        "84.7",
+        "2604.27393v1"
+      ],
+      "reference": "2604.27393v1",
+      "source": "https://arxiv.org/html/2604.27393v1",
+      "locator": "表 7",
+      "review": "source_read",
+      "statement": "MiniCPM-o 4.5 的 WorldSense、Daily-Omni 和带音频 Video-MME-Short 分别为 55.7、80.2、84.7。",
+      "boundary": "仅核单工协议，保留短视频与带音频两个条件。"
+    },
+    {
+      "id": "desync",
+      "document": "ch14",
+      "same_line": [
+        "MMAudio-L",
+        "DeSync 0.44"
+      ],
+      "reference": "2412.15322v1",
+      "source": "https://arxiv.org/html/2412.15322v1",
+      "locator": "表 1 和 Temporal alignment 段",
+      "review": "source_read",
+      "statement": "MMAudio-L-44.1kHz 的 VGGSound 同步偏差为 0.442 秒。",
+      "boundary": "相邻 Time 列的 1.96 秒为生成耗时，不能对调。"
+    },
+    {
+      "id": "song-budget",
+      "document": "ch14",
+      "same_line": [
+        "YuE2 (Bo8)",
+        "6.96"
+      ],
+      "reference": "2609.33757v1",
+      "source": "https://arxiv.org/html/2609.33757v1",
+      "locator": "§4.1",
+      "review": "source_read",
+      "statement": "WildSongBench 上八选一 SongBench 汇总分为 6.9632。",
+      "boundary": "常规两候选预算为 6.7316，比较时需注明候选数。"
+    },
+    {
+      "id": "mmau-coverage",
+      "document": "hb06",
+      "same_line": [
+        "MMAU/blob/",
+        "evaluation.py#L8"
+      ],
+      "reference": null,
+      "source": "https://github.com/Sakshi113/MMAU/blob/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py#L8",
+      "locator": "evaluation.py 第 8、62～65 和 97 行",
+      "review": "prior_reading",
+      "statement": "该版 MMAU 评分器跳过缺预测键的题，保留键的空串会计入分母。",
+      "boundary": "需要同时记录覆盖率。前轮只读实现，未运行官方题集。"
+    },
+    {
+      "id": "seed-license",
+      "document": "hb06",
+      "same_line": [
+        "Seed-VC",
+        "GPL-3.0"
+      ],
+      "reference": null,
+      "source": "https://github.com/Plachtaa/seed-vc/blob/51383efd921027683c89e5348211d93ff12ac2a8/LICENSE#L1-L2",
+      "locator": "固定提交 LICENSE 首两行",
+      "review": "source_read",
+      "statement": "该提交根目录的许可文件标题是 GNU GPL 第 3 版。",
+      "boundary": "仅核许可文本标题，未判定权重、数据和依赖授权，也不推断特定用途是否合法。"
+    },
+    {
+      "id": "audioseal-card",
+      "document": "hb06",
+      "same_line": [
+        "AudioSeal",
+        "MIT",
+        "WavMark"
+      ],
+      "reference": null,
+      "source": "https://huggingface.co/facebook/audioseal",
+      "locator": "facebook/audioseal 模型卡 License 字段",
+      "review": "source_read",
+      "statement": "AudioSeal 模型卡标出 MIT。",
+      "boundary": "仅记录该页面当时的元数据，不推断其他模型、检测效果或发行义务。"
+    },
+    {
+      "id": "clinical-access",
+      "document": "hb06",
+      "same_line": [
+        "D81",
+        "Bridge2AI-Voice"
+      ],
+      "reference": null,
+      "source": "https://www.physionet.org/content/b2ai-voice/2.0.0/",
+      "locator": "Bridge2AI-Voice v2.0.0，Access Policy",
+      "review": "source_read",
+      "statement": "PhysioNet 要求访问文件的用户通过资质审核并签署数据使用协议。",
+      "boundary": "仅核准入条件。未访问数据，也未据此评估诊断效力。"
+    },
+    {
+      "id": "cache-price",
+      "document": "hb06",
+      "same_line": [
+        "gpt-realtime-2.1",
+        "0.043"
+      ],
+      "reference": null,
+      "source": null,
+      "locator": "HB-06 §2.4 缓存命中行",
+      "review": "pending",
+      "statement": "每分钟估算区间及缓存折扣待查。",
+      "boundary": "缺少与该日期、型号、计费区域相符的单价凭据及逐轮用量。暂不能作为报价。"
+    },
+    {
+      "id": "watermark-scope",
+      "document": "ch14",
+      "same_line": [
+        "AudioSeal",
+        "45438-2025"
+      ],
+      "reference": null,
+      "source": null,
+      "locator": "场景 C 的发行说明",
+      "review": "pending",
+      "statement": "指定水印工具是否足以履行全部发行义务，待分辖区、角色和场景复核。",
+      "boundary": "没有把模型卡、标准编号或检测分数作为合规结论。"
+    }
+  ]
+}

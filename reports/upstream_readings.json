@@ -1,0 +1,445 @@
+{
+  "recorded_on": "2026-12-13",
+  "readings": {
+    "C1-01": {
+      "commit_sha": "e6a55d2722a65870ef52a6c9f6ecfc0e90f38362",
+      "files": [
+        {
+          "path": "moshi/moshi/models/loaders.py",
+          "lines": "39-85",
+          "blob_sha": "fd0e56a571e1a7f0de9d53827503a0669c1787f2",
+          "observation": "24 kHz 经四次降采样先到 25 Hz。250 帧 Transformer 窗口对应 10 秒。"
+        },
+        {
+          "path": "moshi/moshi/models/compression.py",
+          "lines": "311-325",
+          "blob_sha": "33730232ebf320addc7a7ebfb7f61a978c6e8434",
+          "observation": "Transformer 后再降至 12.5 Hz，不用于换算前层窗口。"
+        },
+        {
+          "path": "README.md",
+          "lines": "37-41",
+          "blob_sha": "36ec8a5f46c18bf048a4ba225a30430eeffe110a",
+          "observation": "理论 160 ms 与 L4 上实践可低至 200 ms 含义不同。"
+        }
+      ]
+    },
+    "C1-03": {
+      "commit_sha": "0e2d0aed29362c8e8f52494baf3e6f99056b214f",
+      "files": [
+        {
+          "path": "encodec/model.py",
+          "lines": "122-181",
+          "blob_sha": "8914e79f699b9d9efa60fe5b71579df7bc025c01",
+          "observation": "编码返回分段列表。每段分别处理离散码和缩放因子。"
+        }
+      ]
+    },
+    "C1-11": {
+      "commit_sha": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "files": [
+        {
+          "path": "whisper/audio.py",
+          "lines": "12-21",
+          "blob_sha": "826250f372c9234e13b8f06a24373d9fa7ceeca0",
+          "observation": "30 秒对应 3000 帧。另见 138～157 行，去掉末帧后取常用对数并限制动态范围。"
+        }
+      ]
+    },
+    "C1-16": {
+      "commit_sha": "592d42ab750a7eb3142a187b4858db973bf0a4a4",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "27",
+          "blob_sha": "4f3cb86d888e59ddada8270838e71b31d71b613e",
+          "observation": "核算 12.5 Hz 及码率随码本数变化。"
+        },
+        {
+          "path": "config.json",
+          "lines": "178",
+          "blob_sha": "01ee93f6a4b750ce0848a1b4e86ed48f7d3fabdd",
+          "observation": "结合 93、270～271 行，24 kHz / 1920 为 12.5 Hz，每级 1024 码字，32 级满载 4 kbps。"
+        }
+      ]
+    },
+    "C1-20": {
+      "commit_sha": "9bf5d845b5e043ffaf4657f4942939091c7697a2",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "40",
+          "blob_sha": "413edbc5550f4ecf9d6324c9280a268387173ae4",
+          "observation": "从波形计算 Mel 后先 padding，再把张量与长度交给 quantize。"
+        },
+        {
+          "path": "s3tokenizer/model.py",
+          "lines": "333",
+          "blob_sha": "1f967838c8bb2ada11f5c19a4af33d19247fb561",
+          "observation": "quantize 接口使用 B × n_mels × T。"
+        },
+        {
+          "path": "s3tokenizer/utils.py",
+          "lines": "511",
+          "blob_sha": "9c1575d30c83818fca61ff547b6b16ed9833ef07",
+          "observation": "padding 输出为 B × 128 × Tmax，时间轴在末尾。"
+        }
+      ]
+    },
+    "C2-03": {
+      "commit_sha": "c338612890a93889f08be0155c62706c6e4d00ef",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "10",
+          "blob_sha": "d1e702880d89fc751bf598355823d1929e828252",
+          "observation": "从仓库总页跳往 o 4.5 专页，避免混入 V 系模型的成绩。"
+        },
+        {
+          "path": "docs/minicpm_o4dot5_en.md",
+          "lines": "698",
+          "blob_sha": "f8124182741af65ec60a1fb9e0b7451da6ef0cfe",
+          "observation": "核对三个视听字段，Video-MME-Short 带音频一栏为 84.7。"
+        }
+      ]
+    },
+    "C2-09": {
+      "commit_sha": "380cb0379276b2c57f0c4d59d02c7f3e441e417c",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "50",
+          "blob_sha": "9998381ec827bd4d58ad2d29e7a44602b4c56cbb",
+          "observation": "模型侧看 25 Hz 的 8 层输入，区分训练时码本总数。"
+        }
+      ]
+    },
+    "C2-11": {
+      "commit_sha": "5eaf65760b25b076478166b62a7b84c44bb81124",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "8",
+          "blob_sha": "e3019ab59836f3b79e2c6e29cf4a2fe2f075c628",
+          "observation": "文本角色与音色提示分开控制，不能从音色推出角色一致性。"
+        },
+        {
+          "path": "moshi/moshi/models/loaders.py",
+          "lines": "96",
+          "blob_sha": "df2435502b91aca249ea35bcd16ae4ad17a71457",
+          "observation": "默认 dep_q 和运行时重写分开，另见 187 行。"
+        }
+      ]
+    },
+    "C2-27": {
+      "commit_sha": "2e3f2b067d407e0adbad3cde9a0da3593cd73035",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "18",
+          "blob_sha": "c017b75cc112ee90ab02de34e727990e783fc861",
+          "observation": "0804 技术报告版与支持音频内指令的 1021 版有功能差异。"
+        }
+      ]
+    },
+    "C3-01": {
+      "commit_sha": "7c6daf77a2421100f5fb066495372c00129d39ff",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "796",
+          "blob_sha": "11cb7f061dd669e8a1024a030a7e668bd389bef3",
+          "observation": "多语种表里的数字必须绑定模型尺寸和语言，不能单凭相同数字配对。"
+        },
+        {
+          "path": "qwen_asr/inference/qwen3_asr.py",
+          "lines": "335",
+          "blob_sha": "d99b91512a5bbc1c15897d97752cfd86ea68d46e",
+          "observation": "时间戳需初始化强制对齐器，596～626 行另看流式后端限制。"
+        }
+      ]
+    },
+    "C3-02": {
+      "commit_sha": "022e286b98fbec7e1e916cb940cdf532cd9f488e",
+      "files": [
+        {
+          "path": "qwen_tts/core/tokenizer_12hz/modeling_qwen3_tts_tokenizer_v2.py",
+          "lines": "977-1010",
+          "blob_sha": "0c00fd345dbf39395d0d626059c50e463d9e8fb4",
+          "observation": "编码返回按掩码裁短的二维时间优先张量列表，解码输入另带批次。"
+        }
+      ]
+    },
+    "C3-03": {
+      "commit_sha": "074ca6dc9e80a2f424f1f74b48bdd7d3fea531cc",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "172",
+          "blob_sha": null,
+          "observation": "检查服务示例与 gRPC 调用入口。"
+        },
+        {
+          "path": "cosyvoice/cli/cosyvoice.py",
+          "lines": "83",
+          "blob_sha": null,
+          "observation": "分清零样本和跨语种接口对提示文本的需求。"
+        }
+      ]
+    },
+    "C3-04": {
+      "commit_sha": "ed858cb6e211271244ad5765f03f36c1c638fc2d",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "106",
+          "blob_sha": null,
+          "observation": "分段 VAD 有最大时长参数，启用时需计入耗时。"
+        }
+      ]
+    },
+    "C3-21": {
+      "commit_sha": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
+      "files": [
+        {
+          "path": "audiocraft/modules/codebooks_patterns.py",
+          "lines": "328-356",
+          "blob_sha": "386df5826937178e29eec670280f8bea57f1a19e",
+          "observation": "延迟排布还保留一个初始空位置。区分序列长度与预测步数。"
+        }
+      ]
+    },
+    "C3-33": {
+      "commit_sha": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "54",
+          "blob_sha": "fd0de2f25c7f38e5f2911c9b9b3b46fc488ce959",
+          "observation": "普通话四集均值要与方言集分开读取。"
+        }
+      ]
+    },
+    "C4-12": {
+      "commit_sha": "ededb916c517cfe45cb4a4941f1308c2d5908472",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "81",
+          "blob_sha": "1c86048836353e19ea7fa8a8679e15ad97e657cd",
+          "observation": "清单、切片和采样分别追溯，后续对照采样源码。"
+        },
+        {
+          "path": "lhotse/dataset/sampling/dynamic.py",
+          "lines": "94",
+          "blob_sha": "71b52dad112d48214a9c133f13e725a8aebf32e2",
+          "observation": "配对 CutSet 的 max_duration 约束作用于第一个集合。"
+        }
+      ]
+    },
+    "C4-13": {
+      "commit_sha": "e0953f9bba17b416d5792d5a263b171c266e78be",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "21",
+          "blob_sha": "8eefb1ee7bceca31ac91ae2df6e2202f10833bec",
+          "observation": "分片名称范围描述数据布局，节点和进程切分另看加载器。"
+        },
+        {
+          "path": "src/webdataset/compat.py",
+          "lines": "365",
+          "blob_sha": "c6a793d45f3af00e5734f4d7ae9d5f1457473ba4",
+          "observation": "节点切分和 worker 切分分开，重采样模式需注意 shardshuffle 的处理。"
+        }
+      ]
+    },
+    "C5-04": {
+      "commit_sha": "973eb08334d4bcce1ef441ac806ef4efb9a03175",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "22",
+          "blob_sha": "1658d855b4d58fa9a4c1d0584037ee36336f7311",
+          "observation": "版本公告与安装包版本分别记录。"
+        },
+        {
+          "path": "pyproject.toml",
+          "lines": "7",
+          "blob_sha": "3d537a91df7fd086fe0e3af52b05e5570ab23430",
+          "observation": "版本 0.2.0，Python 要求 ≥3.12。发布名称与版本字符串分列。"
+        }
+      ]
+    },
+    "C5-06": {
+      "commit_sha": "6cb639e70786aea42b9233006ae60eaf07190bdb",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "150",
+          "blob_sha": "e4e7c6f33eedca15e01c7cd93b3aca512d961ec0",
+          "observation": "segments 延迟迭代，单计函数返回耗时会漏掉后续转写。"
+        },
+        {
+          "path": "faster_whisper/transcribe.py",
+          "lines": "597",
+          "blob_sha": "d44fef739f3ac165a7146c5f1c1d9d7d4f18a3aa",
+          "observation": "可迭代对象产出 Segment，另见 1390、1914。"
+        }
+      ]
+    },
+    "C6-04": {
+      "commit_sha": "4e12f2bbef04e47c348836f57100885f6973a5ae",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "90",
+          "blob_sha": "a92eb39d443e71be403f63bbb0ec0973ffc539d4",
+          "observation": "16 kHz 单声道，过长取末段 8 秒，短输入左补。"
+        }
+      ]
+    },
+    "C6-07": {
+      "commit_sha": "446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "129",
+          "blob_sha": "eba9517d027700d5a02d1fc853d78ab71b61f8b2",
+          "observation": "区分 8 kHz 和 16 kHz 下每窗采样点数。"
+        },
+        {
+          "path": "src/silero_vad/utils_vad.py",
+          "lines": "112",
+          "blob_sha": "0853ccd4298869fff38bb233b0f2199c4928aefa",
+          "observation": "16 kHz 的 512 点和 8 kHz 的 256 点均为 32 ms，另有端点 padding。"
+        }
+      ]
+    },
+    "C6-16": {
+      "commit_sha": "847ad12f7c6d4d0f1768fcd5b89a9628576d5f24",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "135-150",
+          "blob_sha": "03f17275842f52322259b6cc1be79152c5427138",
+          "observation": "说明运行时的三个控制原语。"
+        },
+        {
+          "path": "gander_runtime/gander_runtime/supervision.py",
+          "lines": "1173-1201",
+          "blob_sha": "33c0956c95c9b0289efa1fb73b4a2f8d2847e1ae",
+          "observation": "写入事件时还检查重复、任务与运行及序号。"
+        },
+        {
+          "path": "gander_runtime/gander_runtime/gateway.py",
+          "lines": "2617-2636",
+          "blob_sha": "06fab133a53edde510b30821bbfec83842c96acf",
+          "observation": "区分主任务更新和只读旁路。"
+        }
+      ]
+    },
+    "C7-02": {
+      "commit_sha": "110127f54c0dfba3faa5ec9feee4a7e4148679c5",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "18",
+          "blob_sha": "0686b1116aba3df31516d164922c00b0ff200320",
+          "observation": "问答和音频有修订记录，报告分数需留数据版本。"
+        },
+        {
+          "path": "evaluation.py",
+          "lines": "8",
+          "blob_sha": "4601c85586faaf34ed224e81712d76560b6333f2",
+          "observation": "词集判分，62～65 跳过缺少输出键的记录，97 行增加分母。"
+        }
+      ]
+    },
+    "C7-09": {
+      "commit_sha": "bd4e1a878dcd40ead241e0e55466315405f85bde",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "14",
+          "blob_sha": "d56c8dae8bf965d8f5ca81071f3119a3293821d2",
+          "observation": "cpWER 的 p 对应最小置换，另查最小代价匹配实现。"
+        },
+        {
+          "path": "meeteval/wer/wer/cp.py",
+          "lines": "220",
+          "blob_sha": "83dfec0370445f1f030f60ba5bd41e92f805dfcf",
+          "observation": "说话人代价矩阵求最小代价指派，核至 264 行。"
+        }
+      ]
+    },
+    "C7-18": {
+      "commit_sha": "4ac5ee1cc95ebfd61a942596578dab3b3b7e0a4f",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "38",
+          "blob_sha": "5aae6ceeb0a57a1039ad2a0eebf429c93202ba94",
+          "observation": "有 H200 选项，需要再读各轮测评硬件说明。"
+        }
+      ]
+    },
+    "C8-01": {
+      "commit_sha": "1496f7662d6aa625602bb0dcd1b4997b63b47609",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "65",
+          "blob_sha": "1dd3a21771fe238a70e8ab2becb4c4c5e2d282f0",
+          "observation": "区分生成水印和检测流程，采样率行为另查实现。"
+        },
+        {
+          "path": "src/audioseal/models.py",
+          "lines": "314",
+          "blob_sha": "a638191be53d86049f3302143bbf7581d933f13e",
+          "observation": "遇非 16 kHz 输入会告警，仅凭该段不能推断已自动重采样。"
+        }
+      ]
+    },
+    "C9-05": {
+      "commit_sha": "857b60ad05d37a2cf6d7a89883ec9fc4fc164b45",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "29",
+          "blob_sha": "0ec3af2e2560ba51be176116a2f034de1721d598",
+          "observation": "常规与长音频入口不同，输出采样率另查实现。"
+        },
+        {
+          "path": "inference/inference.py",
+          "lines": "75",
+          "blob_sha": "5d6fa1de109a825726d575f697153ee6c5cb9a29",
+          "observation": "未给 sr_out 则取 fs，写文件也使用 sr_out。"
+        }
+      ]
+    },
+    "C9-11": {
+      "commit_sha": "61dff89072e18e8911f1cc067f7e734517d80f23",
+      "files": [
+        {
+          "path": "README.md",
+          "lines": "19",
+          "blob_sha": "7a1ed0056a4ed46de6352749f31f478e420ef4db",
+          "observation": "SurfPerch 涉及珊瑚礁和鸟类等声音，迁移任务要注明域。"
+        }
+      ]
+    },
+    "C9-08": {
+      "commit_sha": "51383efd921027683c89e5348211d93ff12ac2a8",
+      "files": [
+        {
+          "path": "LICENSE",
+          "lines": "1-2",
+          "blob_sha": null,
+          "observation": "公开许可文件标题为 GNU GPL 第 3 版。未检出仓库，未查看权重。"
+        }
+      ]
+    }
+  },
+  "experiments": {}
+}

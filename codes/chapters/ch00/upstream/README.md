@@ -6,6 +6,8 @@
 
 本目录是全书 **Layer-2 上游开源参考仓库**的本地按需隔离工作区，配合上级目录中的 [`SOURCES.lock.json`](../SOURCES.lock.json)（251 个上游项目索引）与 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 共同维护“零 GPU 教材核”与“第三方重型实现”的清晰边界。
 
+使用 `.venv/bin/python scripts/review_evidence.py --upstream C1-20` 可离线查看固定版本、读过的源码位置和复现状态。完整命令和记录方式见[证据登记说明](../../../../docs/evidence-review.md)。查询不会拉取源码或改变许可选择。
+
 ## 两层架构边界：Layer-1 教学核 vs Layer-2 上游参考仓
 
 本仓库严格分离两类代码资产，确保初学者零门槛复现，同时方便研究者与工程师深入一手开源源码：
@@ -60,7 +62,7 @@
 全部 251 条锁表记录均已通过实时 `git ls-remote` 或官方 API 核验，锁定 40 位提交摘要与真实根目录入口。原死链与未核验条目均已闭环修复：`C2-14` 迁至 `mistralai/mistral-common`，`C3-26` 迁至 Hugging Face Space `tencent/SongGeneration`，`C2-21` 与 `C6-02` 已补齐实测提交摘要。
 
 ```bash
-# 1. 离线列出 247 个锁表条目的领域、许可层级、提交摘要与仓库地址
+# 1. 离线列出 251 个锁表条目的领域、许可层级、提交摘要与仓库地址
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --list
 
 # 2. 只读核验锁表完整性并检查本地已检出工作树，向标准输出生成结构化 JSON 报告
