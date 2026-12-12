@@ -11,8 +11,13 @@ import argparse
 from html import escape
 from pathlib import Path
 import re
+import sys
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.stage_pages import Links
+
 SOURCE = Path(__file__).resolve().parent
 DEST = ROOT / "assets" / "readme"
 TARGET = DEST / "course-intro-en.html"
@@ -47,11 +52,18 @@ def validate_fragment_links(template: str) -> None:
         raise ValueError("Course home EN template must never enable audio/video autoplay")
     site_base = ROOT / "site_en"
     missing: list[str] = []
+    ids: dict[Path, set[str]] = {}
     for attr, raw in re.findall(r'(href|src)="([^"]+)"', template):
         if raw.startswith(("http://", "https://", "mailto:", "#")):
             continue
         clean = raw.split("#", 1)[0].split("?", 1)[0]
         resolved = (site_base / clean).resolve()
+        frag = unquote(urlsplit(raw).fragment)
+        if frag and resolved.is_file() and resolved.suffix == ".html":
+            if resolved not in ids:
+                ids[resolved] = Links(resolved.read_text(encoding="utf-8")).ids
+            if frag not in ids[resolved]:
+                missing.append(f'Missing fragment: {raw}')
         if not resolved.exists():
             missing.append(f'{attr}="{raw}" -> {resolved}')
     if missing:
