@@ -237,7 +237,7 @@ def multiclock_schedule_timeline(
     """[Exact Algorithm] Analyze heterogeneous clock tick budgets, ZOH staleness & SRO drift.
 
     Textbook anchor: Ch 18 §18.1.1, Eq. (18-1), Experiment E18-03 & Fig. 79.
-    Uniformly distributed inter-tick sampling age in [0, T_k] yields exact RMS staleness T_k / sqrt(12).
+    For uniform phase, RMS age is T_k / sqrt(3), jitter std is T_k / sqrt(12).
     """
     dur = _require_finite_scalar(duration_s, "duration_s", min_val=0.0, strict_min=True)
     if not clock_rates_hz:
@@ -256,7 +256,7 @@ def multiclock_schedule_timeline(
         r = _require_finite_scalar(rate, f"rate[{name}]", min_val=0.0, strict_min=True)
         ppm = _require_finite_scalar(drift_map.get(name, 0.0), f"ppm[{name}]")
         period_ms = 1000.0 / r
-        rms_stale_ms = period_ms / math.sqrt(12.0)
+        rms_stale_ms = period_ms / math.sqrt(3.0)
         rel_ppm = ppm - ref_ppm
         # Eq. (18-1): cumulative relative oscillator drift T * (eps_k - eps_ref) * 1e-6 s -> ms.
         drift_ms = dur * rel_ppm * 1e-3
@@ -264,6 +264,8 @@ def multiclock_schedule_timeline(
             "rate_hz": r,
             "period_ms": period_ms,
             "zoh_worst_staleness_ms": period_ms,
+            "zoh_mean_staleness_ms": period_ms / 2.0,
+            "zoh_std_staleness_ms": period_ms / math.sqrt(12.0),
             "zoh_rms_staleness_ms": rms_stale_ms,
             "ticks_over_duration": int(round(dur * r)),
             "ratio_to_reference": r / ref_rate,

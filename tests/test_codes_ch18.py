@@ -96,6 +96,20 @@ class TestChapter17SyncAndMulticlockCore(unittest.TestCase):
         self.assertAlmostEqual(plan["muxed_max_quant_skew_ms"], 20.0, places=12)
         self.assertAlmostEqual(plan["muxed_av_ttfa_ms"], 100.0 + 230.0 + 10.0, places=12)
 
+    def test_compensation_and_offline_timestamps(self):
+        steps = [dict(name=str(i+1), latency_s=t) for i,t in enumerate((.45,.35,1.4,.4))]
+        for when, expected in [(1.1, ["2","1"]), (.1, [])]:
+            res = voice_gui_dispatch_and_rollback(steps, barge_in_time_s=when)
+            self.assertEqual(res["compensation_plan"], expected)
+            if when == 1.1:
+                self.assertEqual(res["executed_steps"], ["1","2"])
+                self.assertEqual(res["cancelled_steps"], ["3","4"])
+        steps[0]["reversible_state_mutation"] = False
+        self.assertEqual(voice_gui_dispatch_and_rollback(steps, barge_in_time_s=1.1)["rolled_back_steps"], ["2"])
+        partial = contact_acoustic_transient_detector(np.zeros(12800))
+        self.assertEqual(len(partial["frame_times_s"]), 159)
+        self.assertAlmostEqual(partial["frame_ready_s"][-1], .8)
+
     def test_multiclock_drift_resampling_and_dual_anchor_stationary_bound(self):
         # Exact SRO drift formula: 3600 s * 100 ppm * 1e-6 = 0.36 s = 360 ms
         mc = multiclock_schedule_timeline(
@@ -105,7 +119,14 @@ class TestChapter17SyncAndMulticlockCore(unittest.TestCase):
             reference_clock="aud",
         )
         self.assertAlmostEqual(mc["clocks"]["vid"]["cumulative_drift_ms"], 360.0, places=12)
-        self.assertAlmostEqual(mc["clocks"]["vid"]["zoh_rms_staleness_ms"], 40.0 / math.sqrt(12.0), places=12)
+        vid = mc["clocks"]["vid"]
+        self.assertAlmostEqual(vid["zoh_std_staleness_ms"], 40.0 / math.sqrt(12.0), places=12)
+        self.assertAlmostEqual(vid["zoh_rms_staleness_ms"], 40.0 / math.sqrt(3.0), places=12)
+        self.assertAlmostEqual(vid["zoh_mean_staleness_ms"], 20.0)
+        self.assertAlmostEqual(vid["zoh_rms_staleness_ms"]**2, 20**2 + vid["zoh_std_staleness_ms"]**2)
+        for ppm, drift in [(20, 36), (60, 108), (100, 180), (0, 0)]:
+            result = multiclock_schedule_timeline(1800, {"a": 25, "b": 90}, {"a": 100, "b": 100 + ppm}, "a")
+            self.assertAlmostEqual(result["clocks"]["b"]["cumulative_drift_ms"], drift)
 
         # Resampling exact linear ramp y(t) = 2*t: FOH and lookahead_linear are exact interiorly
         src_t = np.arange(20, dtype=np.float64) / 25.0
@@ -273,6 +294,21 @@ class TestChapter17ExperimentsAndAudioAssets(unittest.TestCase):
         expected_ids = [f"E18-{i:02d}" for i in range(1, 13)]
         self.assertEqual(list(results.keys()), expected_ids)
         self.assertLess(elapsed, 0.5, f"Chapter 18 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
+
+        # Independent rational-cycle moments of ages 40*k/18 ms.
+        grid = results["E18-03"]["grid_age_ms"]
+        self.assertAlmostEqual(grid["rms"], 40 * math.sqrt(17*35/6) / 18, places=3)
+        self.assertAlmostEqual(grid["mean"], 40 * 17 / 36, places=3)
+        self.assertAlmostEqual(grid["std"], 40 * math.sqrt((18**2-1)/12) / 18, places=3)
+        self.assertEqual(results["E18-07"]["idle_tokens_1hr"], 1080 * 258)
+        self.assertEqual(results["E18-07"]["idle_reduction_vs_5fps_pct"], 94)
+        self.assertEqual(results["E18-07"]["tokens_1hr_adaptive"], (900 + 810) * 258)
+
+        event = results["E18-09"]["events"][0]
+        self.assertEqual(event["reference_onset_s"], .8)
+        self.assertEqual(event["start_s"], 12720/16000)
+        self.assertEqual(event["first_window_end_s"], 12880/16000)
+        self.assertIsNone(event["online_decision_s"])
 
         self.assertFalse(results["E18-01"]["unmuxed_in_tight"])
         self.assertEqual(results["E18-02"]["lag120_shift_frames"], 3)

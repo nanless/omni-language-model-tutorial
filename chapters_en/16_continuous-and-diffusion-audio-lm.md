@@ -169,7 +169,11 @@ $$\begin{aligned}
 
 Three details deserve a word-by-word check. First, $\mathcal{L}_{\mathrm{reg}}$ covers **two** branches—paper Eq. (6) writes $\|\mathbf{y} - \mathbf{y}'\|_1 + \|\mathbf{y} - \mathbf{y}'\|_2^2 + \|\mathbf{y} - \mathbf{y}''\|_1 + \|\mathbf{y} - \mathbf{y}''\|_2^2$, so the coarse frame and the refined frame are each penalized. Second, $\mathcal{L}_{\mathrm{flux}}$ acts on the Gaussian mean $\boldsymbol{\mu}_t$ (paper Eq. (8): $-\sum_{t=1}^{T-1}\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}\|_1$), not on the Mel frame $\boldsymbol{\gamma}_t$, and carries **no** $\frac{1}{T-1}$ time normalization. Third, the paper's training configuration uses $\lambda_{\mathrm{KL}} = 0.1$ (held at 0 for the first 10K steps), $\lambda_{\mathrm{flux}} = 0.5$, and $\lambda_{\mathrm{stop}} = 1.0$.
 
-The norms in Eq. `(16-4)` **sum** across the $D$ feature channels, and the paper keeps the raw sums over time; the book's code `melle_composite_loss` instead converts all three per-frame terms to time averages ($\sum_t \to \frac{1}{T}\sum_t$ and $\sum_{t=1}^{T-1} \to \frac{1}{T-1}\sum_{t=1}^{T-1}$, equivalent to scaling $\lambda_{\mathrm{KL}}$ and $\lambda_{\mathrm{flux}}$ by $T$ or $T-1$) so that the terms stay comparable across sequence lengths. Numbers reported by `E16-02` are therefore "per-frame mean" quantities, a constant factor away from the paper's raw sums.
+Let $R,K,F$ denote the sums of regression, KL and negative flux in Eq. `(16-4)`. The teaching kernel `melle_composite_loss` averages the first two across frames and flux across adjacent pairs. Omitting the stop term, for $T\ge2$,
+
+$$L_{\mathrm{demo}}=\frac{R+\lambda_{\mathrm{KL}}K}{T}+\lambda_{\mathrm{flux}}\frac{F}{T-1},\qquad T L_{\mathrm{demo}}=R+\lambda_{\mathrm{KL}}K+\frac{T}{T-1}\lambda_{\mathrm{flux}}F.$$
+
+With equal coefficients, this increases the relative weight of flux by $T/(T-1)$, doubling it for two frames. `E16-02` uses $\lambda_{\mathrm{KL}}=0.01$, $\lambda_{\mathrm{flux}}=0.5$ and no stop labels. Keep those settings distinct from the training recipe above.
 
 On a $24 \times 16$ evolving spectrogram in `E16-02` ($T = 24$, per-frame means), stagnant frame copying gives $\mathcal{L}_{\mathrm{flux}} = 0.0$ and total loss **`8.2835`**, whereas dynamic tracking drives $\mathcal{L}_{\mathrm{flux}}$ down to **`-3.4561`** (per-frame mean, exact `-3.456075`; times $T-1 = 23$ this is the paper-scale `-79.4897`) and total loss to **`0.6200`** (exact `0.620042`), strongly propelling autoregressive progression.
 
@@ -202,14 +206,14 @@ Read **Figure 132** in three steps:
 
 Consider a 1D zero-mean stationary acoustic latent $z_{t+1} = a z_t + u_t$ with $a = 0.96$ and signal variance $\sigma_z^2 = 0.50$. Under noise-free teacher forcing, small OOD positive feedback $\eta = 0.08$ drives open-loop errors via $e_{t+1} = (a + \eta)e_t = 1.04\,e_t$: after just $120$ steps ($16\ \mathrm{s}$), a single-step error grows by $1.04^{120} \approx 110.7\times$.
 
-Why does injecting random training noise pull $1.04$ safely below $1$? Three lines of calculus prove **Wiener / ridge shrinkage**. With independent noise $\epsilon \sim \mathcal{N}(0, \sigma_{\mathrm{inj}}^2)$, regressing $z_{t+1} = a z_t + u_t$ linearly from noisy input $z_t + \epsilon$ and setting the derivative to zero gives:
+Assume the zero-mean innovation $u_t$ is uncorrelated with $z_t$ and the zero-mean injected noise $\epsilon$ is independent of both. Stationarity gives $\sigma_u^2=(1-a^2)\sigma_z^2=0.0392$. Expanding the square of $(a-w)z_t+u_t-w\epsilon$ leaves three cross terms whose expectations vanish.
 
 $$\begin{aligned}
-\mathcal{L}(w) &= \mathbb{E}\bigl[(a z_t - w(z_t + \epsilon))^2\bigr] = (a - w)^2\sigma_z^2 + w^2\sigma_{\mathrm{inj}}^2, \\
+\mathcal{L}(w) &= \mathbb{E}\bigl[(z_{t+1}-w(z_t+\epsilon))^2\bigr]=(a-w)^2\sigma_z^2+w^2\sigma_{\mathrm{inj}}^2+\sigma_u^2,\\
 \frac{\mathrm{d}\mathcal{L}}{\mathrm{d}w} &= -2(a - w)\sigma_z^2 + 2w\sigma_{\mathrm{inj}}^2 = 0 \implies w^* = a\,\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = a\,\gamma(\sigma_{\mathrm{inj}})
 \end{aligned}$$
 
-Plugging in $\sigma_{\mathrm{inj}} = 0.35$ ($\sigma_{\mathrm{inj}}^2 = 0.1225$) locks the shrinkage factor and closed-loop eigenvalue strictly below $1$:
+The innovation variance is constant. For $\sigma_{\mathrm{inj}}=0.35$, the optimal regression coefficient is $w^*=0.77108$. The example additionally assumes equal shrinkage of the feedback gain $\eta$. Leaving feedback unchanged would give $w^*+\eta\approx0.85108$. With shared shrinkage we obtain
 
 $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
 
@@ -337,9 +341,14 @@ Verify AudioVAE V2's exact sample-rate transform (`E16-07`):
 
 $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}920}{640} = 3.0, \qquad \Delta f_{\mathrm{Nyquist}} = \frac{f_{s,\mathrm{out}} - f_{s,\mathrm{in}}}{2} = 24.0 - 8.0 = +16.0\ \mathrm{kHz} \tag{16-12}$$
 
-To unite long-context efficiency, clean semantic–acoustic disentanglement, and fine continuous synthesis, VoxCPM2 organizes its 2B backbone into four cascaded stages. Trace a **1-second audio tensor** through the pipeline first:
+Trace four seconds of audio through VoxCPM2. Its continuous acoustic path runs alongside a semi-discrete semantic bottleneck.
 
-`16 kHz input [16,000]` $\xrightarrow{\text{AudioVAE V2 enc}}$ `25 Hz latents [25, 64]` $\xrightarrow{\text{LocEnc } P=4}$ `6.25 Hz patches [6.25, 256]` $\xrightarrow{\text{TSLM + FSQ}}$ `512-d 9-lvl skeleton` $\xrightarrow{\text{RALM + LocDiT}}$ `predicted latents [25, 64]` $\xrightarrow{\text{AudioVAE V2 dec}}$ **`48 kHz wave [48,000]`**.
+16 kHz input `[64000]` → AudioVAE V2 latents `[100,64]` → LocEnc groups four frames per patch `[25,256]` at 6.25 Hz → TSLM and FSQ produce a 512-dimensional nine-level semantic representation → RALM and LocDiT restore `[100,64]` → 48 kHz output `[192000]`.
+
+| 25 frames in one second | Output patches | Handling the tail |
+|---|---:|---|
+| Streaming | 6 | Cache one frame for the next three frames |
+| End of segment with tail retention | 7 | Pad three frames and trim the decoded signal to the original length |
 
 Its semi-discrete FSQ applies $\mathbf{q} = \operatorname{round}(4\tanh(\mathbf{W}_{\mathrm{fsq}}\mathbf{h}))$: because $\tanh$ bounds values to $(-1, 1)$, scaling by $4$ and rounding produces $L = 9$ symmetric integers $\{-4, \dots, +4\}$. Only this semantic skeleton passes through discrete levels; all acoustic detail stays continuous inside `LocDiT`:
 
@@ -578,7 +587,11 @@ $$\begin{aligned}
 \frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
 \end{aligned} \tag{16-21}$$
 
-Experiment `E16-12` checks every gradient entry in Eq. `(16-21)` against central finite differences, confirming maximum deviation of just **`8.79e-11`**.
+Experiment `E16-12` checks three winner coordinates and two loser coordinates by central differences. The largest sampled error is `8.79e-11`.
+
+**Variance by time and mask.** Fix an equal-cost forward budget $N_{\mathrm{mc}}=n_\tau n_{\mathrm{mask}}$. Sample time groups independently and draw conditionally independent, identically distributed masks within each group. The variance comparison needs finite second moments.
+
+Consider one token with log probability $-\ln 2$ when masked. Under a linear schedule the indicator $M$ has conditional probability $\tau$. Its contribution $-M\ln 2/\tau$ has constant conditional mean $-\ln 2$, but its conditional second moment is $(\ln 2)^2/\tau$. Uniform time arbitrarily close to zero leads to the divergent integral $\int_0^1\mathrm{d}\tau/\tau$. `E16-13` uses $[0.02,1]$ for both sampling and the reference expectation.
 
 **VRPO Pillar 1 — Law of Total Variance proves $n_{\mathrm{mask}} = 1$ optimal**. Split fixed budget $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$ into $n_\tau$ independent times $\tau_j$ with $n_{\mathrm{mask}}$ masks each. With $\mu(\tau) = \mathbb{E}[Z \mid \tau]$ and $v(\tau) = \mathrm{Var}(Z \mid \tau)$, the law of total variance gives:
 
@@ -586,7 +599,7 @@ $$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{
 
 Read the physical meaning of both terms in Eq. `(16-22)`: outer $\mathrm{Var}_\tau(\mu(\tau))$ captures the difficulty swing between lightly masked and heavily masked timesteps, while inner $\mathbb{E}_\tau[v(\tau)]$ captures random slot-selection noise at a fixed mask ratio.
 
-At fixed total budget $N_{\mathrm{mc}}$, the second term $\mathbb{E}_\tau[v(\tau)]/N_{\mathrm{mc}}$ is **completely invariant** to the split, whereas the first term shrinks strictly as $n_\tau$ grows. Setting **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$** is therefore the unique global variance minimizer.
+At fixed budget the second term stays constant. A single mask per time uniquely minimizes variance only if $\mathrm{Var}_\tau(\mu(\tau))>0$. With a constant conditional mean, unit conditional variance and eight draws, every allocation gives $1/8$.
 
 **VRPO Pillar 2 — Antithetic Sampling**. Denote a single-draw ELBO estimator by $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$. On top of $n_{\mathrm{mask}} = 1$, pair an even budget $N_{\mathrm{mc}}$ into $N_{\mathrm{mc}}/2$ symmetric couples $(\tau_k, \mathbf{u}_k)$ and $(\tau'_k = 1 - \tau_k, \mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k)$ (using $1 + \epsilon_\tau - \tau_k$ when clipped to $[\epsilon_\tau, 1]$), shared across both policy and reference models (matching [Appendix C Eq. `(22-22)`](22_appendix-advanced-math.md#sec-22-2-3)):
 
@@ -595,7 +608,7 @@ $$\begin{aligned}
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{16-23}$$
 
-Whenever $\rho < 0$, pairing narrows variance by an extra factor $(1 + \rho)$ below $N_{\mathrm{mc}}$ i.i.d. draws $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$, proportionally suppressing Eq. `(16-18)`'s nonlinear Jensen bias.
+Pairing reduces variance relative to independent draws at equal cost only when $\rho<0$. Complementary times cancel a linear trend, but $X(\tau)=(\tau-0.5)^2$ takes identical values at those times, doubling the variance of the mean. This experiment estimates variance from 240 trials and correlation separately from 400 pairs. Each estimate has sampling error.
 
 At fixed budget $N_{\mathrm{mc}} = 8$ in `E16-13`, naive $1 \times 8$ allocation suffers advantage variance **`3.4186`** and Jensen bias `0.02284`; VRPO optimal $8 \times 1$ allocation drops variance `3.60×` to **`0.9498`**. Adding antithetic pairing yields $\rho = \mathbf{-0.4769}$, slashing variance to **`0.5753`** (**`5.94×`** total reduction) and Jensen bias to **`0.00356`** (**`6.4×`** reduction).
 
@@ -650,7 +663,9 @@ In an $N$-step discrete absorbing Markov chain (following **MDLM**, `arXiv:2406.
 
 $$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$
 
-and stays at $[\mathrm{M}]$ with probability $1 - p_{\mathrm{unmask}}$. Parameterizing $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ to unmask at the same rate $p_{\mathrm{unmask}}$ using denoiser $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$, keeping $O(\Delta\tau)$ terms, and letting $N \to \infty$ converges the Riemann sum to:
+Use the exact probability on the left for finite steps. When $\tau=\Delta\tau=0.1$, the last step must unmask every remaining site. Its probability is 1. The derivative expression also gives 1 for a linear schedule, but gives 1.99589 for a cosine schedule. Use this approximation only as the step tends to zero at fixed positive time.
+
+The site unmasks with the exact probability and otherwise stays at $[\mathrm{M}]$ with probability $1 - p_{\mathrm{unmask}}$. Parameterizing $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ to unmask at the same rate $p_{\mathrm{unmask}}$ using denoiser $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$, keeping $O(\Delta\tau)$ terms, and letting $N \to \infty$ converges the Riemann sum to:
 
 $$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{16-24}$$
 

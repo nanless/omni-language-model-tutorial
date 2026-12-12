@@ -147,8 +147,8 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 > | Audition Clip | Key Timestamps & Listening Cue | Core Metric | Physical Takeaway |
 > |---|---|---:|---|
 > | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | Clean 5-syllable baseline across `0.10–2.46 s` | Baseline | Smooth continuous formants serving as our acoustic yardstick |
-> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | Compare voiced `0.10–0.50 s` vs. silence gap `0.50–0.58 s` | SNR `19.0 dB` | `3.8–7.2 kHz` energy rides strictly beneath $\theta_{\mathrm{mask}}(f)$ as faint high-band hiss |
-> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | Listen across **`0.45–2.05 s`** for the high-pitched covert background stream | SIR `8.0 dB` | Mixes a `218 Hz` background command and `660 Hz` cue that hijacks unseparated agents |
+> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | Compare voiced `0.10–0.50 s` vs. silence gap `0.50–0.58 s` | SNR `19.0 dB` | Synthesized high-band hiss for listening only. No live agent was evaluated. |
+> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | Listen across **`0.45–2.05 s`** for the high-pitched covert background stream | SIR `8.0 dB` | Synthesized vowels mixed with a tone illustrate foreground and background competition. |
 
 > **Section Failure Boundary**: Pure white-box single-step or narrowband PGD loses phase coherence rapidly under real room impulse responses (RIR) and over-the-air loudspeaker–microphone replay. Physical attacks (such as `AudioJailbreak`, `arXiv:2505.14103`, and `AdvWave`) must integrate Expectation over Transformation (EoT) across real RIRs and noise profiles, paying a substantial SNR penalty.
 
@@ -260,7 +260,7 @@ $$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\ma
 
 In a tandem gate (Kinnunen et al., IEEE TASLP 2020), access succeeds only when both CM and ASV accept. Summing expected risk across target ($P_{\mathrm{tar}}$), non-target ($P_{\mathrm{non}}$), and spoof ($P_{\mathrm{spoof}}$) trials gives:
 
-$$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
+$$\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
 
 Why does $C_1$ below carry a **minus sign**? Collecting the two $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ terms reveals a neat quirk: whenever the CM wrongly blocks a *non-target human impostor* as fake, it accidentally prevents a downstream ASV false accept! Regrouping all three terms by $P_{\mathrm{miss}}^{\mathrm{cm}}$ and $P_{\mathrm{fa}}^{\mathrm{cm}}$ yields the exact affine cost of ASVspoof 2021 evaluation-plan Eqs. (1)-(3) and its normalized form:
 
@@ -295,14 +295,16 @@ In finance, legal forensics, and journalism, the most devastating attacks rarely
 
 A minimal numerical check makes the mechanism obvious: suppose in-domain real frames follow $\mathcal{N}(-2, 1)$ and spoof frames follow $\mathcal{N}(+2, 1)$, fixing the in-domain threshold at $\theta_{\mathrm{id}} = 0$. On smooth out-of-domain neural edits, both clusters stay well separated yet shift left by `2.5` units to $\mathcal{N}(-4.5, 1)$ and $\mathcal{N}(-0.5, 1)$.
 
-Post-hoc floating EER remains a rosy `2.3%`, yet under the fixed production threshold $\theta_{\mathrm{id}} = 0$, nearly **70%** of spoof frames drop below `0` and go undetected—crashing temporal IoU and segment F1 to zero. Rigorous protocols therefore mandate fixed-threshold **frame P/R/F1, frame temporal IoU, segment F1@IoU, and Boundary-MAE**.
+The class means remain four standard deviations apart, so the EER is 2.28% at a new threshold of −2.5. At the old threshold of zero, the miss rate is $\Phi(0.5)=69.15\%$ and the false-positive rate is $\Phi(-4.5)$, where $\Phi$ denotes the standard Gaussian CDF. With 5% edited frames, pooled frame IoU tends to $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$.
 
-> **🎧 Listen-as-You-Learn 16-B: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Real Clip (Shared gain `0.6335`)**
+Segment F1 depends on the timeline. Given the true span `[0,10)`, compare `[0,6)` with three fragments `[0,2), [4,6), [8,10)`. Both predictions recover six frames with no false positives and have frame IoU 0.6. At the 0.5 matching threshold of §17.2.4, their segment F1 scores are 1 and 0 respectively.
+
+> **🎧 Listen-as-You-Learn 16-B: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Synthetic Clip (Shared gain `0.6335`)**
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Physical Takeaway |
 > |---|---|---|
-> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | Clean 5-syllable reference across `0.10–2.46 s` | Syllable 3 (`[1.06, 1.50] s`) is a natural smooth `/e/` vowel |
-> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | Focus on syllable 3 **`1.06–1.50 s`** (especially edges at `1.06 s` & `1.50 s`) | 83% of the clip is genuine; only a `440 ms` synthetic buzz word is spliced in, easily diluted by utterance-level scoring |
+> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | Unmodified synthetic five-syllable reference across `0.10–2.46 s` | Syllable 3 (`[1.06, 1.50] s`) is a smooth synthetic `/e/` vowel |
+> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | Focus on syllable 3 **`1.06–1.50 s`** (especially edges at `1.06 s` & `1.50 s`) | Both tracks are synthetic. At 16 kHz, the third syllable occupies `[16960,24000)`. All 33920 samples outside it are unchanged (82.8125%). |
 
 <a name="sec-17-2-4"></a>
 
@@ -349,12 +351,12 @@ followed by zeroing isolated runs shorter than minimum duration $L_{\min}$. Walk
 
 **Degenerate-Limit Check**: When $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ and $L_{\min} = 1$, Eq. `(17-12)` reduces identically to frame-wise thresholding $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$; perfect overlap yields $\mathrm{IoU}_{\mathrm{frame}} = 1$, $\mathrm{Seg\text{-}F1} = 1$, and $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$.
 
-![Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and SAL + Platt + FSM Recovery; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
+![Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and Simulated SAL + FSM Localization with Separate Probability Calibration; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span](../figures_en/fig76_ch16_partial_spoof_tfl_iou.png)
 
 Read **Figure 76** from `(a)` to `(b)` in three steps:
 
 1. **Left panel `(a)` (blue/teal higher is better; hatched red EER lower is better)**: The in-domain shortcut detector hits `Frame-IoU 93.3%`, `Seg-F1@0.5 82.9%`, and `EER 2.0%`. Out of domain on smooth neural edits, frame EER looks calm at **`3.4%`** (exact `3.36%`), yet fixed-threshold `Frame-IoU` plunges to **`11.7%`** and `Seg-F1@0.5` drops to **`0.0%`**.
-2. **Right recovery group in `(a)`**: Switching to intra-segment `SAL` + 4-clip Platt calibration (`ECE: 0.2019 → 0.0172`, §17.4.2) + Hysteresis FSM restores `Frame-IoU` to **`98.7%`**, `Seg-F1@0.5` to **`97.5%`**, and Boundary-MAE to **`4.69 ms`**.
+2. **Two separate evaluations**. Simulated SAL scores followed by a hysteresis FSM on all 16 clips give 98.7% frame IoU, 97.5% segment F1 and 4.69 ms boundary MAE for matched segments. The ECE annotation uses the original cross-domain scores, with four clips for Platt fitting and twelve held out. Those calibrated scores never enter this FSM.
 3. **Right panel `(b)` (50-frame Hysteresis FSM trajectory & bottom mask tracks)**: Above `y = 0.0`, blue plots $p_t$, red dotted marks $\tau = 0.50$, green dashed marks $\tau_H = 0.65, \tau_L = 0.38$, and tan shading marks true span `[0.40, 0.60] s`. Below `y = 0.0`, `Single-thresh (4 frags)` (red) triggers false spikes at `0.24 s` and `0.74 s` and splits the true span at `0.48 s`, whereas `Hysteresis FSM (Exact Span)` (green) locks onto **1 exact contiguous span**.
 
 > **Section Failure Boundary**: Ultra-short edits (such as swapping a single `<40 ms` plosive shorter than $L_{\min}$) or full-clip lossy recompression that erases subtle boundary cues can still evade passive localizers; forensic resilience requires proactive embedded watermarking.
@@ -459,7 +461,9 @@ $$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M 
 
 $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$
 
-Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection computes $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$, compressing quantization variance by $K/L$ for high-confidence host-free recovery.
+Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection computes $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$.
+
+For zero-mean noise with covariance $\boldsymbol{\Sigma}$, the projected covariance is $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$. White noise with $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ gives $\sigma^2\mathbf{I}_K$. Expected total energy falls from $L\sigma^2$ to $K\sigma^2$, but each projected coordinate still has variance $\sigma^2$. For colored noise, the projection directions also matter. Assess the margin against the noise distribution and a specified bit-error target.
 
 3. **Redwing graph-Laplacian discrete token watermark & spectral decay theorem (`arXiv:2609.33774`)**: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$, defining the symmetric normalized graph Laplacian:
 
@@ -535,14 +539,14 @@ $$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}
 
 Delivering payload rate $R_{\mathrm{wm}}$ at bit-error rate $P_e$ requires $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$ via Fano's inequality (where binary entropy $H_2(0.01) \approx 0.081$ gives under 9% rate slack at $P_e = 1\%$), exposing the stark capacity split verified in `E17-11`:
 
-1. **High-frequency waveform watermark under RVQ**: Neural vocoder phase regeneration forces $\kappa \to 0.1$ and $P_{\mathrm{voc}} \gg P_w$, plunging $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$ (`0.0398` linear). Even across $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$, Eq. `(17-21)` caps capacity at just **`112.64 bps`**, leaving uncoded single-bit matched filters far below reliable detection.
-2. **Low-frequency codec-latent dirty-paper watermark**: Host cancellation sets $P_{\mathrm{host,res}} \approx 0$ and intelligibility preservation forces $\kappa \approx 0.9$, holding $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$ (`3.981` linear). Despite narrower bandwidth ($B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$), capacity reaches **`2,779.75 bps`**—**`24.68×`** higher than waveform watermarking under the identical codec.
+1. **Waveform example.** Assume an effective SNR of −14 dB (about 0.0398 linear) and bandwidth 2000 Hz. Equation `(17-21)` gives 112.64 bps.
+2. **Latent example.** Independently assume +6 dB (about 3.981 linear) and bandwidth 1200 Hz. Capacity reaches 2779.75 bps, about 24.68 times the first value. Both SNRs are illustrative inputs. Real channels require measurements or the power budget in Eq. `(17-20)`.
 
 Distributing $K$ antipodal spread-spectrum payload bits across $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ real degrees of freedom over duration $T_{\mathrm{dur}}$ yields per-bit matched-filter SNR $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$; by the Gaussian Chernoff bound $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$, per-bit error decays exponentially with $T_{\mathrm{dur}}$:
 
 $$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{17-22}$$
 
-Equation `(17-22)` states the fundamental conservation law of audio watermarking: **imperceptibility (bounding $P_w$), payload length ($K$), minimum detectable duration ($T_{\mathrm{dur}}$), and codec survival ($\mathrm{SNR}_{\mathrm{eff}}$) trade off rigidly**. Demanding 64 completely inaudible bits inside a 0.5 s clip surviving 1 kbps neural coding violates information theory.
+Sending 64 bits in 0.5 s requires 128 bps. This exceeds the first capacity at vanishing error. The second capacity alone cannot guarantee short-block performance. Equation `(17-22)` gives an upper bound under the specified decision model. A bound above the target leaves feasibility open.
 
 <a name="sec-17-4-2"></a>
 
@@ -562,7 +566,7 @@ Reliability before and after calibration is measured via $B$-bin **Expected Cali
 
 $$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{17-25}$$
 
-In `E17-11`, evaluated strictly on the **held-out** utterances (`[4:]`, excluding the 4 calibration clips `[:4]`), uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe **`ECE = 0.2019`**. Fitting $a^\star = 7.079, b^\star = 14.893$ from just those 4 target clips pulls the decision zero-crossing $a^\star z + b^\star = 0$ back to $z^\star = -b^\star/a^\star \approx -2.10$ (canceling domain shift) and slashes held-out ECE **`11.7×`** to **`0.0172`**, restoring accurate hysteresis FSM locking.
+In `E17-11`, evaluated strictly on the **held-out** utterances (`[4:]`, excluding the 4 calibration clips `[:4]`), uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe **`ECE = 0.2019`**. Fitting $a^\star = 7.079, b^\star = 14.893$ from just those 4 target clips pulls the decision zero-crossing $a^\star z + b^\star = 0$ back to $z^\star = -b^\star/a^\star \approx -2.10$ (canceling domain shift) and slashes held-out ECE **`11.7×`** to **`0.0172`**. Isolating the effect on localization requires comparing calibrated and uncalibrated scores on the same holdout with identical postprocessing.
 
 > **Section Failure Boundary**: Because Platt scaling is a strictly monotonic affine map, it fixes threshold shifts and score compression **without improving AUC or fixing collapsed ranking**. Whenever an unseen editor erases the detector's underlying cues (pushing ranking EER above `25%`), teams must retrain intra-segment features (`SAL` / `BISL`) rather than rely on post-hoc calibration.
 
@@ -697,8 +701,8 @@ All eight `16 kHz`, `2.56 s` mono WAVs below are deterministically synthesized b
 |---|---|---:|---|
 | **Group A · §17.1.3** | [ch17_authentic_ref.wav](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | $-19.40$ / $-6.82$ | `0.10–2.46 s` clean 5-syllable anchor ($f_0 \approx 130\ \mathrm{Hz}$) |
 | **Group A · §17.2.3** | [ch17_partial_spoof_spliced.wav](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | $-19.35$ / $-6.66$ | **`1.06–1.50 s`** (`440 ms`) spliced word with slight pitch/timbre edge click |
-| **Group A · §17.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-19.34$ / $-5.89$ | `0.10–2.46 s` `3.8–7.2 kHz` masked PGD (SNR `19.0 dB`), faint hiss beneath $\theta_{\mathrm{mask}}(f)$ |
-| **Group A · §17.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-18.77$ / $-4.14$ | **`0.45–2.05 s`** high-pitched covert background command stream (SIR `8.0 dB`) |
+| **Group A · §17.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-19.34$ / $-5.89$ | `0.10–2.46 s` `3.8–7.2 kHz` synthetic noise illustration (SNR `19.0 dB`), faint hiss beneath $\theta_{\mathrm{mask}}(f)$ |
+| **Group A · §17.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-18.77$ / $-4.14$ | **`0.45–2.05 s`** synthetic background vowels and a cue tone (SIR `8.0 dB`) |
 | **Group B · §17.3.3** | [ch17_waveform_wm_clean.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | $-19.40$ / $-6.76$ | `0.10–2.46 s` 16-bit waveform WM (SNR `32.40 dB`), lossless `BER = 0.0` |
 | **Group B · §17.3.3** | [ch17_waveform_wm_rvq_washed.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | $-19.95$ / $-7.01$ | `0.10–2.46 s` post-4-layer RVQ still crisp (`22.08 dB`), watermark washed `BER = 0.375` |
 | **Group B · §17.3.3** | [ch17_latent_wm_rvq_survived.wav](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | $-20.06$ / $-6.23$ | `0.10–2.46 s` post-unseen 4-layer RVQ (`20.46 dB`), latent mark survives `BER = 0.0625` |
@@ -1111,7 +1115,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Physical takeaway**: Channel capacity governs watermark survival ceilings, while 4-clip Platt scaling cheaply fixes cross-domain score shift for fixed-threshold FSMs.
+- **Interpretation**. The experiment evaluates calibration using held-out ECE. Localization in Figure 76 uses separate simulated scores.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-11`).
 
 </details>
@@ -1197,7 +1201,9 @@ Follow the four-tier learning path below to progress from hand calculations to f
 
 #### E17-14: `[Warm-Up · Paper & Lab]` Automated 2026-12-07 Global Audio AI Compliance Audit
 
-**Problem**: Against §17.5.3's **2026-12-07** global regulatory matrix, first determine manually and then verify via `chapter17_experiments.py` (`E17-14`) the compliance status (`PROHIBITED / NON_COMPLIANT / COMPLIANT`) of five deployments plus the legislative status of U.S. `NO FAKES Act (S.4591)`:
+**Problem**: Against §17.5.3's **2026-12-07** global regulatory matrix, first determine manually and then verify via `chapter17_experiments.py` (`E17-14`) the compliance status (`PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT`) of five deployments plus the legislative status of U.S. `NO FAKES Act (S.4591)`:
+
+Use the book’s dated simulation. A single-layer warning is a separate verdict. Record violation counts and source status in their own fields.
 
 1. EU workplace voice emotion-recognition agent;
 2. EU legacy synthetic voice agent past the `2026-12-02` grace period carrying C2PA metadata only (no robust watermark);

@@ -144,8 +144,8 @@ def melle_composite_loss(
       3. The KL prior is N(y_t, I) (Eq. 7), so `mu == y_gt` with unit variance is the zero point.
 
     Normalization: the paper writes raw sums over t; here every per-frame term is averaged over
-    time (sum_t -> mean_t) so the three terms share one scale, i.e. lam_kl/lam_flux are effectively
-    scaled by T / (T-1). Reported numbers are therefore "per-frame mean" quantities.
+    time. Regression and KL divide by T. Flux divides by T-1, increasing
+    its weight relative to regression by T/(T-1) at fixed coefficients.
     """
     gt = np.asarray(y_gt, dtype=np.float64)      # (T, D)
     pre = np.asarray(y_pre, dtype=np.float64)    # (T, D)

@@ -62,7 +62,7 @@ Now imagine a slow musician ($25\ \mathrm{Hz}$ mouth prediction) handing notes t
 The three boundary checks below can be verified by hand and correspond directly to experiments `E18-01` and `E18-03`:
 
 1. **One-Hour Oscillator Drift**: Due to temperature and aging, a hardware quartz crystal labeled `48,000 Hz` may actually tick at `48,004.8 Hz` (off by `100` parts per million, or `100 ppm`). If the audio crystal has $0\ \mathrm{ppm}$ offset while a remote camera runs $+100\ \mathrm{ppm}$ fast, $T = 3{,}600\ \mathrm{s}$ accumulates $3{,}600 \times 100 \times 10^{-6} = 360.0\ \mathrm{ms}$ of skew—$9\times$ the $+40\ \mathrm{ms}$ close-up avatar cap.
-2. **Non-Integer 25 Hz to 90 Hz Grid & Three ZOH Metrics**: Ratio $90 / 25 = 3.6$ is non-integer. For $25\ \mathrm{Hz}$ ($T_k = 40\ \mathrm{ms}$), uncompensated ZOH staleness lies uniformly on $[0, 40]\ \mathrm{ms}$: mean $20.0\ \mathrm{ms}$, **true RMS** $40/\sqrt{3} \approx \mathbf{23.094\ \mathrm{ms}}$, and **de-meaned jitter std** $40/\sqrt{12} \approx \mathbf{11.547\ \mathrm{ms}}$. On ramp $y(t) = 2t$ at $t = 0.02\ \mathrm{s}$ (true $0.04$), ZOH outputs $0.0$, while linear interpolation hits $0.04$ only by waiting $40.0\ \mathrm{ms}$ for $t = 0.04\ \mathrm{s}$.
+2. **Non-Integer 25 Hz to 90 Hz Grid & Three ZOH Metrics**: Ratio $90 / 25 = 3.6$ is non-integer. For $25\ \mathrm{Hz}$ ($T_k = 40\ \mathrm{ms}$), assuming uniformly random phase, ZOH staleness lies uniformly on $[0, 40]\ \mathrm{ms}$: mean $20.0\ \mathrm{ms}$, **true RMS** $40/\sqrt{3} \approx \mathbf{23.094\ \mathrm{ms}}$, and **de-meaned jitter std** $40/\sqrt{12} \approx \mathbf{11.547\ \mathrm{ms}}$. On ramp $y(t) = 2t$ at $t = 0.02\ \mathrm{s}$ (true $0.04$), ZOH outputs $0.0$, while linear interpolation hits $0.04$ only by waiting $40.0\ \mathrm{ms}$ for $t = 0.04\ \mathrm{s}$.
 3. **Fatal Audio Lead from Unmuxed TTS**: Suppose TTS emits its first packet at $140\ \mathrm{ms}$, while the avatar worker needs 3 frames of coarticulation lookahead ($120\ \mathrm{ms}$) plus $130\ \mathrm{ms}$ of neural rendering—$250\ \mathrm{ms}$ of extra video delay. Streaming audio directly while video trails by $250\ \mathrm{ms}$ produces $\Delta_{\mathrm{sync}} = +250.0\ \mathrm{ms}$, smashing past the $+40\ \mathrm{ms}$ cap.
 
 Formalizing these effects quantitatively, let $t$ denote physical time on the reference master clock, and let subsystem $k$ have nominal rate $f_k$ and oscillator offset $\epsilon_k$ (in $\mathrm{ppm}$) relative to the master clock. Over duration $T$, the cumulative synchronization drift between clocks is:
@@ -81,7 +81,14 @@ For uniformly distributed fractional phase $\eta \sim \mathcal{U}(0, 1)$, the no
 
 $$\mathrm{RMS}(\tau_{\mathrm{stale}}) = \sqrt{\mathbb{E}[\tau_{\mathrm{stale}}^2]} = \frac{T_{\mathrm{src}}}{\sqrt{3}} \approx 0.577\,T_{\mathrm{src}}$$
 
-When a fixed PTS offset absorbs the constant mean bias $T_{\mathrm{src}}/2$, the centered residual $\tau_{\mathrm{stale}} - T_{\mathrm{src}}/2 \sim \mathcal{U}(-T_{\mathrm{src}}/2, +T_{\mathrm{src}}/2)$ has variance $T_{\mathrm{src}}^2/3 - (T_{\mathrm{src}}/2)^2 = T_{\mathrm{src}}^2/12$. Taking the square root yields the irreducible **de-meaned jitter standard deviation** $\sigma_{\mathrm{ZOH}} = T_{\mathrm{src}}/\sqrt{12} \approx 0.289\,T_{\mathrm{src}}$ (reported as `zoh_rms_staleness_ms` in `multiclock_avatar_vla.py`).
+Under uniform phase, subtracting the mean leaves jitter with standard deviation $T_{\mathrm{src}}/\sqrt{12}$. In `E18-03`, `lip_zoh_rms_stale_ms` and the kernel field `zoh_rms_staleness_ms` now give uncentered RMS. Use `lip_zoh_std_stale_ms` and `zoh_std_staleness_ms` for the centered statistic previously stored there.
+
+For clocks sharing an origin with no skew, the fractional part of $5j/18$ gives the phase at tick $j$. The 18 ticks visit every multiple of $1/18$ from zero through $17/18$. Multiply each by 40 ms to obtain its age.
+
+| Phase model | Mean (ms) | Standard deviation (ms) | RMS (ms) |
+|---|---:|---:|---:|
+| Continuous uniform | 20.000 | 11.547 | 23.094 |
+| Shared origin, 25 → 90 Hz, 18 ticks | 18.889 | 11.529 | 22.129 |
 
 To clarify a classic beginner confusion—**group delay $\bar{\tau}_{\mathrm{grp}}$ vs. algorithmic lookahead**: although linear interpolation in Eq. `(18-2)` waits one extra wall-clock frame (`lookahead = 40 ms`) to emit a value, the output matches the exact timestamp of the input signal with zero systematic right-shift, giving zero phase lag ($\bar{\tau}_{\mathrm{grp}} = 0$).
 
@@ -105,7 +112,7 @@ Read **Figure 136** starting from the dark-blue left sidebar across **Top → Mi
 
 1. **Sole Audio Master Clock & Top pipeline**: The $24\ \mathrm{kHz}$ hardware PCM crystal is the sole monotonic time origin (`Never pull audio from video clock!`). Along the top, $12.5\ \mathrm{Hz}$ speech flows through a `40–80 ms` coarticulation lookahead window, `Audio2Motion` (`25–30 fps`), and `3DGS (90 FPS)` / `2D DiT` rendering, injecting source PTS into the middle lane.
 2. **Mid lane millisecond ruler (`0 → 40 → 80 → 120 → 160 ms`)**: Video spends total render time $\Delta_{\mathrm{render}}$ ($L_{\mathrm{la}}/f_v + \tau_{\mathrm{ren}}$ in Eq. `(18-3)`) across `0–80 ms`; the `Audio Delay Buffer` holds audio by an equal `+Δ_render` so both launch in lockstep at the red dashed **`80 ms` PTS Lock**, while keyframes upsample smoothly to `90 Hz` via SLERP.
-3. **Bottom SRO drift guard & smooth upsampling**: Uncompensated `20–100 ppm` oscillator skew drifts past `+100 ms` in 30 min (breaching `+40 ms`); a **Phase-Locked Loop (PLL)** pins error inside the teal `PLL Safe Band`, and cubic spline / SLERP interpolation eliminates `25–30 fps → 90 Hz` `3–2` judder.
+3. **Relative oscillator skew**. Each ppm adds 1.8 ms over 30 minutes. The plotted +60 ppm yields +108 ms, while +20 to +100 ppm yields +36 to +180 ms. Equal offsets cancel and swapping clocks reverses the sign. The green curve illustrates phase-locked loop (PLL) compensation.
 
 > **Failure Boundary**: Shared-PTS muxing in Eq. `(18-3)` holds only while rendering latency $\tau_{\mathrm{ren}}$ remains tightly bounded and total $\mathrm{TTFA}_{\mathrm{AV}}$ stays below conversational tolerance (roughly $1.0\text{–}1.5\ \mathrm{s}$). If GPU contention spikes tail rendering latency or long calls fail to re-lock oscillator drift continuously, a static audio hold buffer quickly underflows into frame drops or out-of-window desynchronization.
 
@@ -379,7 +386,12 @@ $$f_{\mathrm{eff}} = \rho_{\mathrm{act}}\,f_{\mathrm{act}} + (1 - \rho_{\mathrm{
 
 Experiment `E18-07` audits a 1-hour screen-assistance call (`258` tok/frame, vision rate `USD 1.00/1M`). Fixed `1.0 FPS` streaming consumes `928,800` tokens, whereas dual-state `1.0 / 0.3 FPS` sampling at $25\%$ active duty drops effective rate to `0.475 FPS` and tokens to **`441,180`**—saving **`52.50%`** immediately.
 
-During fully idle observation, dual-state throttling saves **`70.00%`** over fixed `1.0 FPS`. Compared against naive `5.0 FPS` continuous upload, it cuts visual overhead by **`90.50%`**, lowering hourly vision spend from `USD 4.644` to `USD 0.4412`.
+At the assumed USD 1 per million visual tokens, the 1 FPS and 5 FPS references use 928,800 and 4,644,000 tokens per hour respectively. Compare each row over the same one-hour window.
+
+| Active fraction | Frames | Visual tokens | Saved vs 1 FPS | Saved vs 5 FPS | Cost (USD) |
+|---|---:|---:|---:|---:|---:|
+| 0% | 1,080 | 278,640 | 70% | 94% | 0.2786 |
+| 25% | 1,710 | 441,180 | 52.5% | 90.5% | 0.4412 |
 
 Live screen pipelines must also enforce a strict **Drop-Stale-Frame Policy**. When network congestion queues outbound video frames, the sender must drop older frames rather than replaying a backlog; otherwise, when the user asks "how do I fix this red error on screen?", the model inspects a stale page from 4 seconds earlier and hallucinates across mismatched timelines.
 
@@ -412,7 +424,7 @@ Experiment `E18-08` simulates a concrete four-step invoice workflow showing how 
 | **Step 3** (`1.40 s`) Canvas export button | Pixel fallback · **Reversible** | `t = 1.10 s` hits mid-step → cancels click immediately and rolls back Steps 2 → 1 |
 | **Step 4** (`0.40 s`) Submit wire transfer | DOM · **Irreversible** | Hard **confirmation barrier**: blocks POST until explicit spoken consent arrives |
 
-With spoken authorization, total runtime is `2.60 s`—where the single pixel fallback alone eats `1.40 s` (`53.8%` of wall time), validating DOM-first routing, compensating rollback logs, and hard confirmation barriers.
+With consent already granted, the four steps take 2.60 s. Pixel grounding uses 1.40 s or 53.8% of execution time. Adding a two-second confirmation wait reduces its share of wall time to 30.4%. The simulator logs compensations. A real executor would also need to verify each reversal.
 
 ![Figure 137: Screen Voice-to-GUI Digital Confirm Gate & Smart-Glasses Power Comparison vs. Embodied Audio-VLA Local <50 ms Hardware E-Stop Bypass](../figures_en/fig137_concept_voice_gui_audiovla.png)
 
@@ -467,7 +479,7 @@ A pure-NumPy causal contact transient detector using $10\ \mathrm{ms}$ frames ($
 
 $$E_{\mathrm{hf}}[\ell] = 10\log_{10}\!\left(\frac{1}{|\mathcal{K}_{\mathrm{hf}}|}\sum_{k \in \mathcal{K}_{\mathrm{hf}}} \bigl|X[k, \ell]\bigr|^2 + \varepsilon\right) \tag{18-16}$$
 
-Second, why use **median and median absolute deviation (MAD)** instead of ordinary mean and standard deviation? A single strong impact or long slip inflates sample mean and variance, masking weaker contacts! Because half of standard normal mass sits inside $\pm\Phi^{-1}(0.75)\sigma \approx \pm 0.6745\sigma$, scaling by $1/0.6745 \approx 1.4826$ restores an unbiased Gaussian std for an outlier-resistant causal $z$-score:
+A calibration prefix supplies a median and median absolute deviation (MAD) robust to spikes. Under a Gaussian population, MAD is about 0.6745 times the standard deviation. Multiplying by 1.4826 gives a consistent scale estimate with possible finite-sample bias. The code floors the denominator at 0.25 dB for nearly constant baselines.
 
 $$\tilde{\sigma}_{\mathrm{rob}} = 1.4826 \cdot \mathrm{median}\!\left(\bigl|E_{\mathrm{hf}} - \mathrm{median}(E_{\mathrm{hf}})\bigr|\right), \qquad z[\ell] = \frac{E_{\mathrm{hf}}[\ell] - \mathrm{median}(E_{\mathrm{hf}})}{\tilde{\sigma}_{\mathrm{rob}}} \tag{18-17}$$
 
@@ -477,7 +489,9 @@ $$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}
 
 **Physical Criterion & Cross-Chapter Convention**: Eq. `(18-18)` uses **raw fourth-order kurtosis** (Gaussian frictional noise $= 3.0$), differing by constant `3` from Chapter 19 (`E19-07/E19-13` excess kurtosis $\kappa - 3$, Gaussian $= 0.0$). Sustained slip lasts hundreds of milliseconds with $\kappa \approx 3\text{–}4$, whereas a `10–40 ms` snap-fit click spikes well above `5.0` (up to `10.37`).
 
-Experiment `E18-09` synthesizes $85/170/255\ \mathrm{Hz}$ servo hum, a $0.80\ \mathrm{s}$ snap impact, and $1.55\text{–}2.00\ \mathrm{s}$ frictional slip. High-pass isolation achieves **`37.48 dB`** hum rejection and catches both events cleanly: Event 1 triggers at `0.795 s` (`5.0 ms` onset error), lasting `10.0 ms` with kurtosis **`10.37`** (classified as a transient impact click); Event 2 triggers at `1.550 s`, lasting `445.0 ms` with kurtosis **`3.71`** (classified as frictional slip).
+`E18-09` overlays a snap and a slip on synthetic motor hum at 16 kHz. The true snap starts at 0.800 s. Its first active window starts at 0.795 s, giving a 5 ms offline onset error. This 10 ms window needs data through 0.805 s. Two active 5 ms hops count as 10 ms, with the last window ending at 0.810 s.
+
+The first 80 frames provide calibration. Filling an isolated gap requires the next frame, and classification uses whole-event kurtosis, 10.37 for the snap and 3.71 for the slip starting near 1.550 s. The offline script leaves `online_decision_s` empty because it does not measure when a live classifier would deliver the result.
 
 > **🎧 Listening Comparison B: Embodied Contact Micro-Transients & VoiceGuard Workshop E-Stop (Shared gain `0.7480`; lower volume first)**
 >
@@ -1042,12 +1056,12 @@ High-pass isolation above $2\ \mathrm{kHz}$ suppresses low-frequency servo hum b
 <details>
 <summary>✅ Final Answer</summary>
 
-| Detected Event | Class | Onset | Duration | Raw HF Kurtosis $\kappa_{\mathrm{hf}}$ | Decision Rule |
+| Detected Event | Class | Offline onset | Active hop time | Raw HF Kurtosis $\kappa_{\mathrm{hf}}$ | Decision Rule |
 |---|---|---|---|---|---|
 | Event 1 (snap latch) | Transient impact | $0.795\ \mathrm{s}$ | $10.0\ \mathrm{ms}$ | **`10.37`** | Short ($\le 60\ \mathrm{ms}$) & $\kappa_{\mathrm{hf}} \ge 5.0$ |
 | Event 2 (cup slip) | Frictional slip | $1.550\ \mathrm{s}$ | $445.0\ \mathrm{ms}$ | **`3.71`** | Sustained broadband scrape ($\kappa \approx 3\text{–}4$) |
 
-Note that `E18-09` runs zero-GPU synthesis at $16\ \mathrm{kHz}$ (covering $2\text{–}8\ \mathrm{kHz}$), whereas Figure 79(a)'s top badge notes `48 kHz` for industrial piezoelectric tactile sensors.
+The true snap starts at 0.800 s and the first active analysis window ends at 0.805 s. The table reports its 0.795 s start for offline alignment. The experiment samples at 16 kHz while Figure 79(a) illustrates 48 kHz hardware.
 
 **(2) Robust Median–MAD Normalization and Kurtosis Convention**:
 
@@ -1055,7 +1069,7 @@ A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ w
 
 ⚠️ **Common Pitfall**: Expecting peak energy $z$-score alone to distinguish snap impact (`z ≈ 30`) from sustained slip (`z ≈ 29`) without checking duration and raw kurtosis $\kappa_{\mathrm{hf}}$.
 
-🔧 **Engineering Takeaway**: A sub-millisecond DSP chain (`>2 kHz` HPF + median–MAD + duration/kurtosis) separates successful snap-fit assembly from object slip without waiting on slow VLM inference.
+🔧 **Engineering Takeaway**: The example classifies offline segments. For live evaluation, time the calibration, gap filling and complete-event classification from the sampling clock.
 
 💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-09`).
 

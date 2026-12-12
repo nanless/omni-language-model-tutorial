@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+import math
+
 import numpy as np
 
 from codes.chapters.ch00.cli_runner import ChapterCLI, ExerciseSpec, format_trace_step
@@ -111,6 +113,9 @@ def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         clock_ppm_drift={"audio_pcm": 0.0, "lip_motion": 100.0, "render_3dgs": -50.0},
         reference_clock="audio_pcm",
     )
+    lip = mc["clocks"]["lip_motion"]
+    # One phase cycle on the exact, common-origin grid, independent of the SRO example.
+    age = ((25 * np.arange(90 // math.gcd(25, 90))) % 90) * 1000.0 / (90 * 25)
     t_src = np.arange(0, 50, dtype=np.float64) / 25.0
     f_syll = 2.5
     src_mouth = 0.5 * (1.0 - np.cos(2.0 * np.pi * f_syll * t_src))
@@ -123,11 +128,15 @@ def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rmse_foh = float(np.sqrt(np.mean((res_foh["values"] - gt_dst) ** 2)))
     rmse_lin = float(np.sqrt(np.mean((res_lin["values"] - gt_dst) ** 2)))
     if trace:
-        print(format_trace_step(1, "60 min @ 100 ppm SRO drift", f"{mc['clocks']['lip_motion']['cumulative_drift_ms']:.1f} ms (ZOH RMS stale={mc['clocks']['lip_motion']['zoh_rms_staleness_ms']:.3f} ms)"))
+        print(format_trace_step(1, "60 min @ 100 ppm SRO drift", f"{mc['clocks']['lip_motion']['cumulative_drift_ms']:.1f} ms (uniform ZOH mean={lip['zoh_mean_staleness_ms']:.3f}, std={lip['zoh_std_staleness_ms']:.3f}, RMS={lip['zoh_rms_staleness_ms']:.3f} ms, grid RMS={np.mean(age**2)**0.5:.3f} ms)"))
         print(format_trace_step(2, "25 Hz -> 90 Hz resample RMSE", f"ZOH={rmse_zoh:.5f}, FOH={rmse_foh:.5f}, linear(+{res_lin['lookahead_ms']:.0f}ms)={rmse_lin:.5f}"))
     return {
         "ratio_3dgs_to_lip": round(mc["clocks"]["render_3dgs"]["rate_hz"] / mc["clocks"]["lip_motion"]["rate_hz"], 2),
         "lip_60min_100ppm_drift_ms": round(mc["clocks"]["lip_motion"]["cumulative_drift_ms"], 2),
+        "lip_zoh_mean_stale_ms": round(lip["zoh_mean_staleness_ms"], 3),
+        "lip_zoh_std_stale_ms": round(lip["zoh_std_staleness_ms"], 3),
+        "grid_age_ms": {"mean": round(float(age.mean()), 3), "std": round(float(age.std()), 3),
+                        "rms": round(float(np.mean(age**2)**0.5), 3)},
         "lip_zoh_rms_stale_ms": round(mc["clocks"]["lip_motion"]["zoh_rms_staleness_ms"], 3),
         "zoh_rmse": round(rmse_zoh, 5),
         "foh_rmse": round(rmse_foh, 5),
@@ -227,6 +236,8 @@ def _run_e17_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "tokens_1hr_adaptive": int(round(b_vs_1fps["adaptive_tokens"])),
         "tokens_1hr_fixed1fps": int(round(b_vs_1fps["naive_tokens"])),
         "reduction_vs_1fps_pct": round(b_vs_1fps["token_reduction_pct"], 2),
+        "idle_tokens_1hr": int(round(b_idle_only["adaptive_tokens"])),
+        "idle_reduction_vs_5fps_pct": round(100 * (1 - b_idle_only["adaptive_tokens"] / b_vs_5fps["naive_tokens"]), 2),
         "idle_reduction_vs_1fps_pct": round(b_idle_only["token_reduction_pct"], 2),
         "reduction_vs_5fps_pct": round(b_vs_5fps["token_reduction_pct"], 2),
         "cost_1hr_adaptive_usd": round(b_vs_1fps["adaptive_cost_usd"], 4),
@@ -254,6 +265,8 @@ def _run_e17_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "confirmed_total_s": round(run_confirmed["elapsed_s"], 2),
         "confirmed_dom_s": round(run_confirmed["dom_latency_s"], 2),
         "confirmed_pixel_s": round(run_confirmed["pixel_latency_s"], 2),
+        "bargein_executed": run_bargein["executed_steps"],
+        "bargein_compensation_plan": run_bargein["compensation_plan"],
         "bargein_state": run_bargein["final_state"],
         "bargein_rolled_back": run_bargein["rolled_back_steps"],
         "bargein_cancelled": run_bargein["cancelled_steps"],
@@ -289,7 +302,12 @@ def _run_e17_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     det09 = contact_acoustic_transient_detector(sig09, sample_rate=sr09, hf_cutoff_hz=2000.0, z_thresh=5.5)
     ev_summary = [
-        {"type": e["event_type"], "start_s": round(e["start_s"], 3), "dur_ms": round(e["duration_ms"], 1), "kurt": round(e["hf_kurtosis"], 2)}
+        {"type": e["event_type"], "start_s": round(e["start_s"], 3),
+         "reference_onset_s": (c0 if e["event_type"] == "impact_click" else s0) / sr09,
+         "first_window_end_s": round(float(det09["frame_ready_s"][np.searchsorted(det09["frame_times_s"], e["start_s"])]), 3),
+         "last_window_end_s": round(e["end_s"], 3),
+         "online_decision_s": None,
+         "dur_ms": round(e["duration_ms"], 1), "kurt": round(e["hf_kurtosis"], 2)}
         for e in det09["events"]
     ]
     if trace:

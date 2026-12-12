@@ -177,7 +177,11 @@ $$\begin{aligned}
 - **通量项的对象是高斯均值**：论文式 (8) 给出 $-\sum_{t=1}^{T-1}\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}\|_1$，作用在 $\boldsymbol{\mu}_t$ 上而非梅尔帧 $\boldsymbol{\gamma}_t$ 上，且不带 $\frac{1}{T-1}$ 的时间归一化。
 - **三系数取值**：论文训练配置取 $\lambda_{\mathrm{KL}} = 0.1$（前 1 万步置 0）、$\lambda_{\mathrm{flux}} = 0.5$、$\lambda_{\mathrm{stop}} = 1.0$。
 
-式 `(16-4)` 的范数沿特征维 $D$ **求和**，时间维按论文写原始求和。本书代码 `melle_composite_loss` 为便于跨序列长度比较，把三类逐帧项统一换成时间均值：$\sum_t$ 换成 $\frac{1}{T}\sum_t$，$\sum_{t=1}^{T-1}$ 换成 $\frac{1}{T-1}\sum_{t=1}^{T-1}$，等价于把 $\lambda_{\mathrm{KL}}$ 与 $\lambda_{\mathrm{flux}}$ 同比放大 $T$ 倍或 $T-1$ 倍。因此 `E16-02` 报告的数值均为“每帧平均”口径，与论文原式只差一个常数因子。
+记式 `(16-4)` 的回归、KL 与负通量总和分别为 $R,K,F$。教学核 `melle_composite_loss` 对前两项取整帧均值，对通量取相邻帧对的均值。暂略停止项，$T\ge2$ 时有
+
+$$L_{\mathrm{demo}}=\frac{R+\lambda_{\mathrm{KL}}K}{T}+\lambda_{\mathrm{flux}}\frac{F}{T-1},\qquad T L_{\mathrm{demo}}=R+\lambda_{\mathrm{KL}}K+\frac{T}{T-1}\lambda_{\mathrm{flux}}F.$$
+
+同系数下通量的相对权重因此多乘 $T/(T-1)$，两帧时恰好加倍。`E16-02` 用 $\lambda_{\mathrm{KL}}=0.01$、$\lambda_{\mathrm{flux}}=0.5$ 且不传停止标签，与上面的训练配置分开读。
 
 实验 `E16-02` 在 $24\times 16$ 正弦演化频谱上实测（$T = 24$，逐帧平均口径）：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = 0.0$、总损失高达 **`8.2835`**，而动态轨迹预测将 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（逐帧平均，精确 `-3.456075`；乘 $T-1 = 23$ 即论文原始量级的 `-79.4897`）、总损失降至 **`0.6200`**（精确 `0.620042`），强力驱动自回归步向前演进。
 
@@ -202,20 +206,20 @@ $$\begin{aligned}
 
 1. **先看左栏 `(a)`（Kyutai CALM / Pocket-TTS）**：顶行展示 $24\ \mathrm{kHz}$ 波形经去掉 RVQ 的连续 Mimi-VAE（$12.5\ \mathrm{Hz}$）进入连续自回归 LM，再由 $N_{\mathrm{FE}}=1$ 的 LSD 单步流映射头直达 $\hat{\mathbf{z}}_{t+1}$；下方两张机理小图分别点破两大痛点——左下解释为何拒绝掉进双峰谷底嗡鸣的 MSE 均值改用流采样，右下展示 LSD 如何把 $16$ 步弯曲 ODE 压成 1 条直达弦线。
 2. **再看右栏 `(b)`（Microsoft VibeVoice）**：顶行把 $7.5\ \mathrm{Hz}$ 语义编码与声学 $\sigma$-VAE 拼入 Qwen2.5 主干，再交由 4 层轻量 Next-Token Diffusion 头预测多峰潜向量；左下条形图直接核算出 $90\ \mathrm{min}$ 播客的帧数对比——$50\ \mathrm{Hz}$ 需 `270k`、$12.5\ \mathrm{Hz}$ 需 `67.5k` 均爆出红线，唯有 $7.5\ \mathrm{Hz}$ 的 `40.5k` 稳稳落入 `64K` 窗口上限内。
-3. **重点辨析右下角“$\sigma$-VAE 稳方差防塌缩”小图与底注**：这里纵轴追踪的是**编码器后验方差 $\sigma_\phi$**——普通 VAE 随训练向下塌缩至零（红虚线），而 $\sigma$-VAE 将方差锁死在青绿稳态带内以抑制自回归漂移（注意它与下文图 72(a) 向上发散的预测误差曲线物理量相反）；底部总结对照传统自回归 MELLE，凸显轻量扩散头在 90 分钟 4 人播客上的低开销优势。
+3. **重点辨析右下角“$\sigma$-VAE 稳方差防塌缩”小图与底注**：这里纵轴追踪的是**编码器后验标准差 $\sigma_\phi$**——普通 VAE 随训练向下塌缩至零（红虚线），而 $\sigma$-VAE 将标准差限制在青绿稳态带内以抑制自回归漂移（注意它与下文图 72(a) 向上发散的预测误差曲线物理量相反）；底部总结对照传统自回归 MELLE，凸显轻量扩散头在 90 分钟 4 人播客上的低开销优势。
 
 #### 2. 极小手算玩具例：开环特征值放大、维纳岭收缩证明与“双悬崖”对照
 
 考虑一维零均值连续声学潜轨迹 $z_{t+1} = a z_t + u_t$，取平稳自回归系数 $a = 0.96$、信号方差 $\sigma_z^2 = 0.50$。若预测器在无噪流形上用教师强制训练，遇分布外偏移产生正反馈增益 $\eta = 0.08$，则开环误差满足 $e_{t+1} = (a + \eta)e_t = 1.04\,e_t$。短短 $120$ 步（仅 $16\ \mathrm{s}$）后，初始单步误差会被放大 $1.04^{120} \approx 110.7$ 倍。
 
-为什么向训练输入加随机噪声就能把 $1.04$ 拉回到 $1$ 以下？用三行微积分就能把维纳/岭收缩系数算透。设独立噪声 $\epsilon \sim \mathcal{N}(0, \sigma_{\mathrm{inj}}^2)$，预测器用带噪输入 $z_t + \epsilon$ 线性回归真实下一帧 $z_{t+1} = a z_t + u_t$，令均方预测误差对权重 $w$ 求导归零：
+设创新项 $u_t$ 均值为零，与 $z_t$ 不相关。注入的零均值噪声 $\epsilon$ 独立于两者。由平稳性，$\sigma_u^2=(1-a^2)\sigma_z^2=0.0392$。把误差写成 $(a-w)z_t+u_t-w\epsilon$，展开平方取期望，三个交叉项都为零。
 
 $$\begin{aligned}
-\mathcal{L}(w) &= \mathbb{E}\bigl[(a z_t - w(z_t + \epsilon))^2\bigr] = (a - w)^2\sigma_z^2 + w^2\sigma_{\mathrm{inj}}^2, \\
+\mathcal{L}(w) &= \mathbb{E}\bigl[(z_{t+1}-w(z_t+\epsilon))^2\bigr]=(a-w)^2\sigma_z^2+w^2\sigma_{\mathrm{inj}}^2+\sigma_u^2,\\
 \frac{\mathrm{d}\mathcal{L}}{\mathrm{d}w} &= -2(a - w)\sigma_z^2 + 2w\sigma_{\mathrm{inj}}^2 = 0 \implies w^* = a\,\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2} = a\,\gamma(\sigma_{\mathrm{inj}})
 \end{aligned}$$
 
-代入 $\sigma_{\mathrm{inj}} = 0.35$（即 $\sigma_{\mathrm{inj}}^2 = 0.1225$），收缩因子与闭环特征值随之落定：
+创新方差是常数，故 $\sigma_{\mathrm{inj}}=0.35$ 时，最优回归系数为 $w^*=0.77108$。本例另假设分布外反馈增益 $\eta$ 也按相同比例收缩。若反馈保持不变，闭环系数应为 $w^*+\eta\approx0.85108$。同步收缩时则有
 
 $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
 
@@ -343,9 +347,14 @@ $$\hat{\mathbf{z}}_t = f_\phi\bigl(\boldsymbol{\epsilon}',\; \tau_{\mathrm{src}}
 
 $$\rho_{\mathrm{asym}} = \frac{R_{\mathrm{dec}}}{R_{\mathrm{enc}}} = \frac{1{,}920}{640} = 3.0, \qquad \Delta f_{\mathrm{Nyquist}} = \frac{f_{s,\mathrm{out}} - f_{s,\mathrm{in}}}{2} = 24.0 - 8.0 = +16.0\ \mathrm{kHz} \tag{16-12}$$
 
-为同时兼顾语言模型的长上下文效率、显式语义-声学解耦与高保真连续细节，VoxCPM2 的 2B 主干划分为四个串联级。先用一段 **1 秒音频的张量形状流** 建立直觉：
+以 4 秒音频为例，VoxCPM2 在连续声学路径之外保留半离散语义层。下面追踪从波形到语义骨架、再还原声学细节的过程。
 
-`16 kHz 输入 [16,000]` →（AudioVAE V2 编码）→ `25 Hz 连续潜帧 [25, 64]` $\xrightarrow{\mathrm{LocEnc}\ P=4}$ `6.25 Hz 块特征 [6.25, 256]` $\xrightarrow{\mathrm{TSLM + FSQ}}$ `512 维 9 级语义骨架` $\xrightarrow{\mathrm{RALM + LocDiT}}$ `预测潜帧 [25, 64]` →（AudioVAE V2 解码）→ **`48 kHz 波形 [48,000]`**。
+16 kHz 输入 `[64000]` → AudioVAE V2 编码 `[100,64]` → LocEnc 每 4 帧合成一块 `[25,256]`（6.25 Hz）→ TSLM 与 FSQ 输出 512 维九级语义骨架 → RALM 与 LocDiT 恢复 `[100,64]` → 48 kHz 输出 `[192000]`。
+
+| 1 秒输入的 25 帧 | 完整输出块 | 末尾处理 |
+|---|---:|---|
+| 连续推流 | 6 | 缓存 1 帧，与下一秒开头 3 帧拼接 |
+| 分段结束且需要保留尾帧 | 7 | 补 3 帧，解码后按原时长裁去补齐部分 |
 
 其中半离散 FSQ 使用 $\mathbf{q} = \operatorname{round}(4\tanh(\mathbf{W}_{\mathrm{fsq}}\mathbf{h}))$：由于 $\tanh$ 将输出压进 $(-1, 1)$，乘以 $4$ 后落在 $(-4, 4)$，取整正好产生 $L = 9$ 个对称整数格点 $\{-4, -3, \dots, +4\}$。之所以叫“半离散”，是因为只有语义骨架过 FSQ 离散格点，声学细节全程留在连续潜空间中由 LocDiT 生成：
 
@@ -588,9 +597,11 @@ $$\begin{aligned}
 \frac{\partial \mathcal{L}_{\mathrm{DPO\text{-}E}}}{\partial u_{k,i,v}^{(l)}} &= +\frac{\beta_{\mathrm{DPO}}\,\bigl(1 - \sigma(\beta_{\mathrm{DPO}}\hat{\Delta}_{\mathrm{ELBO}})\bigr)}{N_{\mathrm{mc}}}\,w(\tau_k)\,m_{k,i}^{(l)}\,\Bigl(\mathbb{I}[v = y_{l,i}] - p_\theta(v \mid \mathbf{x}, \mathbf{y}_{l,\tau_k})\Bigr)
 \end{aligned} \tag{16-21}$$
 
-实验 `E16-12` 对式 `(16-21)` 的全部胜出与落败梯度分量执行中心有限差分校验，最大偏差低至 **`8.79e-11`**，确认推导精确无误。
+实验 `E16-12` 用中心差分抽查式 `(16-21)` 胜出分支的三个坐标和落败分支的两个坐标，最大偏差为 `8.79e-11`。
 
-**VRPO 支柱一——全方差定理证明 $n_{\mathrm{mask}} = 1$ 最优**。设总前向预算固定为 $N_{\mathrm{mc}} = n_\tau \times n_{\mathrm{mask}}$：抽取 $n_\tau$ 个独立时间 $\tau_j$，每个时间点下再抽 $n_{\mathrm{mask}}$ 个独立掩码。
+**按时间与掩码拆解方差**。固定等成本前向预算 $N_{\mathrm{mc}}=n_\tau n_{\mathrm{mask}}$，各时间独立抽取，各组互相独立，每组掩码在给定时间后条件独立同分布。下面的方差比较要求估计量有有限二阶矩。
+
+考虑一个词元，被掩时对数概率恒为 $-\ln 2$。在线性调度下，掩码 $M$ 给定 $\tau$ 后为参数 $\tau$ 的伯努利变量。单次贡献 $-M\ln 2/\tau$ 的条件均值恒为 $-\ln 2$，但条件二阶矩为 $(\ln 2)^2/\tau$。均匀时间若一直取到零附近，积分 $\int_0^1\mathrm{d}\tau/\tau$ 发散。`E16-13` 在 $[0.02,1]$ 上采样，比较基准也使用同一区间。
 
 记条件期望 $\mu(\tau) = \mathbb{E}[Z \mid \tau]$、条件方差 $v(\tau) = \mathrm{Var}(Z \mid \tau)$，应用全方差定律展开样本均值 $\bar{Z}_{n_\tau, n_{\mathrm{mask}}}$ 的总方差：
 
@@ -598,7 +609,7 @@ $$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{
 
 仔细审视式 `(16-22)` 的物理含义：外层 $\mathrm{Var}_\tau(\mu(\tau))$ 衡量“抽到轻掩码（简单）还是重掩码（极难）带来的难度跨度”，内层 $\mathbb{E}_\tau[v(\tau)]$ 衡量“固定掩码比例下随机挑哪几个词被盖住的抖动”。
 
-在固定总预算 $N_{\mathrm{mc}}$ 下，第二项 $\mathbb{E}_\tau[v(\tau)] / N_{\mathrm{mc}}$ 是**完全不随分配比例改变的常数**；而第一项 $\mathrm{Var}_\tau(\mu(\tau)) / n_\tau$ 严格随时间采样数 $n_\tau$ 增大而缩小。因此，将时间采样拉满、每个时间点仅抽单次掩码——即 **$n_{\mathrm{mask}} = 1,\; n_\tau = N_{\mathrm{mc}}$**——是严格全局方差最小解。
+第二项在固定预算下保持不变。仅当 $\mathrm{Var}_\tau(\mu(\tau))>0$ 时，第一项才严格随时间样本数递减，此时每个时间只抽一个掩码是唯一最优分配。若条件均值恒定、条件方差为 1 且预算为 8，所有分配的方差均为 $1/8$。
 
 **VRPO 支柱二——对偶采样（Antithetic Sampling）**。记单次前向的 ELBO 估计量为 $\hat{\mathcal{B}}_1(\mathbf{y}; \tau, \mathbf{u}) \triangleq w(\tau)\sum_{i=1}^{L} m_i(\tau, \mathbf{u})\ln p_\theta(y_i \mid \mathbf{x}, \mathbf{y}_\tau)$。
 
@@ -609,7 +620,7 @@ $$\begin{aligned}
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{16-23}$$
 
-只要对偶样本对的相关系数 $\rho < 0$，总方差就在同预算 $N_{\mathrm{mc}}$ 次独立抽样 $\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$ 基础上再乘以压缩因子 $(1 + \rho)$，进而同步压低式 `(16-18)` 中的非线性琴生偏差。
+只有 $\rho<0$ 时，对偶配对才比同预算独立采样更省方差。线性函数的配对方差为零，但 $X(\tau)=(\tau-0.5)^2$ 在互补时间完全相同，配对方差反而加倍。实验用 240 次试验估计方差，另抽 400 对估计相关系数，二者存在各自的抽样误差。
 
 实验 `E16-13` 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 **`3.4186`**、琴生偏差 `22.84×10^-3`；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 **`0.9498`**（缩小 `3.60×`）、琴生偏差同步降至 **`8.20×10^-3`**。
 
@@ -668,7 +679,9 @@ $$\begin{aligned}
 
 $$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$
 
-脱掩回到真实 token $x_{0,i}$，并以互补概率 $1 - p_{\mathrm{unmask}}$ 继续留在 $[\mathrm{M}]$。将参数化反向转移 $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ 设为：以同样速率 $p_{\mathrm{unmask}}$ 按去噪器预测 $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$ 脱掩。此时单步 KL 散度在所有已掩码位置上展开，保留至 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分形式：
+有限步用左侧的精确概率。若 $\tau=\Delta\tau=0.1$，末步必须解开所有剩余位置，精确值为 1。线性调度的导数式也给 1，但余弦调度的一阶近似给出 1.99589，已经越出概率范围。右侧仅在固定正时间、步长趋零时用于推导。
+
+按精确概率脱掩回到真实 token $x_{0,i}$，并以互补概率 $1 - p_{\mathrm{unmask}}$ 继续留在 $[\mathrm{M}]$。将参数化反向转移 $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ 设为：以同样速率 $p_{\mathrm{unmask}}$ 按去噪器预测 $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$ 脱掩。此时单步 KL 散度在所有已掩码位置上展开，保留至 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分形式：
 
 $$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{16-24}$$
 
@@ -708,7 +721,7 @@ $$\begin{aligned}
 
 设连续声学潜态遵循各向同性平稳线性高斯过程 $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$，每维方差为 $\sigma_z^2$。在常规无噪自编码器上，预测器对分布外偏移 $\mathbf{e}_t = \hat{\mathbf{z}}_t - \mathbf{z}_t$ 引入未正则化反馈增益 $\eta > 0$，形成不稳定闭环系数 $a + \eta > 1$。
 
-在训练输入端注入方差为 $\sigma_{\mathrm{inj}}^2$ 的独立 $\sigma$-VAE 噪声后，状态回归获得期望岭收缩因子 $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$，闭环误差递推满足 $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$，其中 $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$。
+在训练输入端注入方差为 $\sigma_{\mathrm{inj}}^2$ 的独立 $\sigma$-VAE 噪声后，状态回归获得期望岭收缩因子 $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$，假定反馈也同比收缩，闭环误差递推满足 $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$，其中 $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$。
 
 1. **李雅普诺夫长期稳定下界（防暴露偏差爆炸）**：要求误差方差在 $T \to \infty$（如 90 分钟 $40{,}500$ 帧播客）下有界，等价于闭环谱半径严格收缩 $|\lambda_{\mathrm{cl}}| < 1$：
 

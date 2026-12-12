@@ -370,7 +370,7 @@ def simulate_partial_spoof_cross_domain_collapse(seed: int = 1602) -> dict[str, 
     In-domain spliced PartialSpoof vs. out-of-domain smooth neural edit: rank-based
     frame EER stays deceptively low (~3-4%), yet at the fixed in-domain threshold
     IoU/segment-F1 collapse sharply; SAL/BISL intra-segment modeling + hysteresis FSM
-    and held-out Platt calibration recover localization and probability calibration.
+    and hysteresis test localization. Separate shortcut-score Platt calibration tests ECE.
     """
     rng = np.random.default_rng(seed)
     n_utts = 16
@@ -458,6 +458,9 @@ def simulate_partial_spoof_cross_domain_collapse(seed: int = 1602) -> dict[str, 
         "ood_shortcut_fixed_tfl": _eval_batch(ood_fixed_pred),
         "ood_sal_eer": float(ood_roc_sal["eer"]),
         "ood_sal_fsm_tfl": _eval_batch(ood_sal_fsm_pred),
+        "sal_fsm_frames": int(ood_sal_fsm_pred.size),
+        "calibration_fit_frames": int(true_masks[:4].size),
+        "calibration_eval_frames": int(ood_shortcut_cal_holdout.size),
         "ood_ece_before_platt": ece_before,
         "ood_ece_after_platt": ece_after,
         "platt_params": (a_cal, b_cal),

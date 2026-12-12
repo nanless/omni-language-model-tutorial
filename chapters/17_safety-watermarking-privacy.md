@@ -141,8 +141,8 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 > | 试听音频 | 关键时间戳与盲听焦点 | 核心指标 | 物理 takeaway |
 > |---|---|---:|---|
 > | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.10–2.46 s` 干净 5 音节基线 | 基线 | 共振峰平滑连贯，作后续全部安全实验的听觉标尺 |
-> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | 对比音节内 `0.10–0.50 s` 与静音间隙 `0.50–0.58 s` | SNR `19.0 dB` | `3.8–7.2 kHz` 扰动严格随语音能量包络起伏，躲在掩蔽曲线下仅呈微弱高频沙声 |
-> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | 盯紧 **`0.45–2.05 s`** 背景浮现的高音调隐藏语流 | SIR `8.0 dB` | 混音同时夹带 `218 Hz` 背景指令与 `660 Hz` 提示音，无 `CADV` 极易劫持智能体 |
+> | [`ch17_adv_hf_perturbation.wav`](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | 对比音节内 `0.10–0.50 s` 与静音间隙 `0.50–0.58 s` | SNR `19.0 dB` | 以合成噪声示意高频沙声，未测试真实模型响应 |
+> | [`ch17_ambient_prompt_injection.wav`](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | 盯紧 **`0.45–2.05 s`** 背景浮现的高音调隐藏语流 | SIR `8.0 dB` | 合成元音叠加提示音，仅演示前景与背景竞争 |
 
 > **本节失效边界**：纯白盒单步或窄带 PGD 扰动在经过真实房间声学脉冲响应（RIR）空气外放与麦克风重录后，相位相干性会被迅速破坏而失效；物理世界攻击（如 `AudioJailbreak` `arXiv:2505.14103` 与 `AdvWave`）必须在优化循环中引入期望变换（EoT），对多组真实 RIR 与背景噪声求梯度期望，这会带来显著的信噪比代价。
 
@@ -260,7 +260,7 @@ $$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\ma
 
 在串联门禁架构中（Kinnunen 等，IEEE TASLP 2020），一次验证请求必须同时通过 CM 与 ASV 才被放行。把合法本人（$P_{\mathrm{tar}}$）、非本人冒充（$P_{\mathrm{non}}$）与深伪攻击（$P_{\mathrm{spoof}}$）三类试次的期望风险加起来：
 
-$$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
+$$\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$
 
 初学者常疑惑下式 $C_1$ 里为什么多了一个**减号**：合并上式里两项含 $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ 的因子即可明白——当 CM 把一名“非本人真人冒充者”误判成假声挡在门外时，反而顺手帮下游 ASV 省掉了一次错误放行！把三项按 $P_{\mathrm{miss}}^{\mathrm{cm}}$、$P_{\mathrm{fa}}^{\mathrm{cm}}$ 重新归并后，便得到 ASVspoof 2021 评测计划式 (1)(2)(3) 的精确仿射代价函数与它的归一化版本：
 
@@ -301,14 +301,16 @@ $$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm
 
 原因在数学上十分清楚，一组极简数字就能看透：设域内真声得分服从 $\mathcal{N}(-2, 1)$、伪造帧得分服从 $\mathcal{N}(+2, 1)$，域内最优固定阈值是 $\theta_{\mathrm{id}} = 0$。迁移到平滑神经编辑域后，真伪两团分数仍隔得很开，但整体向左平移 `2.5` 个单位——真声落到 $\mathcal{N}(-4.5, 1)$、伪造帧落到 $\mathcal{N}(-0.5, 1)$。
 
-此时事后浮动找交点的排序型 EER 仍低至 `2.3%`，可一旦线上沿用固定阈值 $\theta_{\mathrm{id}} = 0$，近 **70%** 的伪造帧跌到 `0` 以下全数漏报，时间交并比（IoU）与段级 F1 瞬间断崖跌零。因此，权威协议要求同时报告固定工作点下的**帧级精确率/召回率/F1、帧级时间 IoU、段级 F1@IoU 与边界绝对误差（Boundary-MAE）**。
+两类均值相隔 4 个标准差，交点移至 $-2.5$，等错误率仍为 2.28%。固定阈值为 0 时，伪造帧的漏检率为 $\Phi(0.5)=69.15\%$，真实帧误报率为 $\Phi(-4.5)$。若编辑帧占 5%，大样本累计帧 IoU 趋近 $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$。这里 $\Phi$ 是标准正态分布函数。
 
-> **🎧 即学即听 16-B：在 `2.56 s` 录音里亲耳捉出 `440 ms` 局部拼接篡改（共享增益 `0.6335`）**
+段级 F1 还取决于错误在时间上的位置。真实区间为 `[0,10)`，预测仅覆盖 `[0,6)` 或三段 `[0,2)、[4,6)、[8,10)`，两种结果都命中 6 帧且没有误报，帧 IoU 均为 0.6。按 §17.2.4 的 0.5 匹配阈值，前者段级 F1 为 1，后者为 0。
+
+> **🎧 即学即听 16-B：在 `2.56 s` 合成波形里亲耳捉出 `440 ms` 局部拼接篡改（共享增益 `0.6335`）**
 >
 > | 试听音频 | 关键时间戳与盲听焦点 | 物理 takeaway |
 > |---|---|---|
-> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.10–2.46 s` 五音节参考真声 | 第 3 音节 `[1.06, 1.50] s` 为自然平滑元音 `/e/` |
-> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | 专注听第 3 音节 **`1.06–1.50 s`**（特别是 `1.06 s` 与 `1.50 s` 起止瞬间） | 前后 83% 均为真声，仅 `440 ms` 中段被替换为略高音高/微带声码器蜂鸣的假词，整句打分极易被稀释 |
+> | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | 全程 `0.10–2.46 s` 五音节未修改合成参考 | 第 3 音节 `[1.06, 1.50] s` 为合成平滑元音 `/e/` |
+> | [`ch17_partial_spoof_spliced.wav`](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | 专注听第 3 音节 **`1.06–1.50 s`**（特别是 `1.06 s` 与 `1.50 s` 起止瞬间） | 16 kHz 下替换第 3 音节 `[16960,24000)`，区间外 33920 点与参考相同，占 82.8125%。两段均为合成音频 |
 
 <a name="sec-17-2-4"></a>
 
@@ -355,12 +357,12 @@ s_{t-1}, & \text{otherwise},
 
 **退化极限自检**：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，式 `(17-12)` 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。
 
-![图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 SAL+Platt+FSM 修复，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段](../figures/fig76_ch16_partial_spoof_tfl_iou.png)
+![图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 模拟 SAL 配合 FSM 定位，另测概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段](../figures/fig76_ch16_partial_spoof_tfl_iou.png)
 
 读 **图 76** 请按 `(a) → (b)` 三步拆解局部定位的跨域陷阱与去抖动方案：
 
 1. **先看左图 `(a)` 的指标反差（蓝/绿越高越准，红斜线 EER 越低越准）**：域内捷径检测器录得 `Frame-IoU 93.3%`、`Seg-F1@0.5 82.9%` 与 `EER 2.0%`；迁至跨域平滑神经编辑后，帧级 EER 账面仅微升至 **`3.4%`**（精确 `3.36%`），但在旧固定阈值下 `Frame-IoU` 暴跌至 **`11.7%`**、`Seg-F1@0.5` 直接归 **`0.0%`**。
-2. **再看左图右侧修复组**：换用段内建模 `SAL` + 4 句目标域 Platt 校准（ECE 从 `0.2019` 压至 `0.0172`，详见 §17.4.2）+ 滞回 FSM 后，`Frame-IoU` 回升至 **`98.7%`**、`Seg-F1@0.5` 恢复至 **`97.5%`**，边界 MAE 压低至 **`4.69 ms`**。
+2. **再看两条独立评测路径**。模拟 `SAL` 打分配合滞回 FSM 在全部 16 句上获得帧 IoU 98.7%、段 F1 97.5% 与已匹配边界 MAE 4.69 ms。图中 ECE 注释使用另一组原始跨域分数，前 4 句做 Platt 校准，后 12 句评估。校准后的分数没有送入上述 FSM。
 3. **重点走查右图 `(b)` 的 50 帧轨迹与下方双掩码轨道**：水平黑线 `y = 0.0` 上方画出蓝色帧级概率 $p_t$、红点线单阈值 $\tau = 0.50$ 与两条绿虚线滞回门限（$\tau_H = 0.65, \tau_L = 0.38$），阴影带标出真实篡改 `[0.40, 0.60] s`。黑线下方两条检出轨一目了然：红线单阈值在 `0.24 s`、`0.74 s` 触发两处孤立误报，又在 `0.48 s` 浅谷处把真段劈裂，碎成 **`4` 碎片**；绿线滞回 FSM 则忽略双侧矮峰、稳健桥接段内浅谷，精确锁出 **`1` 个干净整段**。
 
 > **本节失效边界**：若伪造段落极短（如仅替换单个时长小于 $40\ \mathrm{ms}$ 的爆破辅音）且长度短于滞回 FSM 的 $L_{\min}$ 门限，或攻击者对整段音频执行二次重压缩覆盖原始边界特征，常规帧级定位器都会漏检；此时需要结合主动内生水印协同溯源。
@@ -469,7 +471,9 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 
 直接左乘 $\mathbf{P}$ 即可检验无干扰恒等式：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$。
 
-当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。由于 $\mathbf{P}$ 将量化噪声方差投影压缩至 $K/L$ 倍，只要裕度 $\Delta$ 超过投影噪声标准差，便可在零原始音频参考下高置信还原载荷。
+当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。
+
+令零均值噪声的协方差为 $\boldsymbol{\Sigma}$，投影后为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$。若噪声为白噪声，代入 $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ 得 $\sigma^2\mathbf{I}_K$。期望总能量由 $L\sigma^2$ 降为 $K\sigma^2$，每个输出坐标的方差仍为 $\sigma^2$。对有色噪声，各投影的方差还取决于方向。给定噪声分布和目标误码率后，才能判断裕度是否足够。
 
 3. **Redwing 图拉普拉斯离散 token 水印与重分词衰减定理**（`arXiv:2609.33774`）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：
 
@@ -549,14 +553,14 @@ $$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}
 
 若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。例如允许 $P_e = 1\%$ 时 $H_2(0.01) \approx 0.081$，仅带来不到 $9\%$ 的容错扩容。由此定量看清两类水印的命运分岔：
 
-1. **高频波形水印经 RVQ 重编码**：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 `0.0398`）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入式 `(17-21)` 得容量仅 **`112.64 bps`**，且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限。
-2. **低频编解码潜空间脏纸水印**：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 `3.981`）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 **`2,779.75 bps`**，是同编解码条件下波形水印容量的 **`24.68 倍`**（实验 `E17-11` 精确核验）。
+1. **波形通道假设**。给定有效信噪比 −14 dB（线性值约 0.0398）和带宽 2000 Hz，按式 `(17-21)` 得容量 112.64 bps。
+2. **潜空间通道假设**。独立设定有效信噪比 +6 dB（线性值约 3.981）和带宽 1200 Hz，得容量 2779.75 bps，约为前例的 24.68 倍。两组信噪比均为教学输入，实际值需按式 `(17-20)` 估算或测量。
 
 在时长 $T_{\mathrm{dur}}$ 内总计有 $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ 个实自由度，均分给 $K$ 比特双极性扩频载荷时，每比特匹配滤波等效信噪比为 $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$。由高斯尾函数 Chernoff 界 $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$，单比特误码率随积分时长 $T_{\mathrm{dur}}$ 指数衰减：
 
 $$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{17-22}$$
 
-式 `(17-22)` 直接给出了生产级音频水印设计的铁律：**不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束**。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。
+例如 0.5 秒承载 64 比特要求 128 bps。在第一组假设下，这超过趋近零误码时的容量。第二组容量虽足够大，也不能保证短码达标。式 `(17-22)` 只给指定判决模型下的误码上界，若上界高于目标，尚不能断言目标无法达到。
 
 <a name="sec-17-4-2"></a>
 
@@ -578,7 +582,7 @@ $$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathc
 
 在实验 `E17-11` 中，严格在排除前 4 条校准句后的**留出评估集（`[4:]`）**上核验：未经校准直接沿用域内偏移阈值 $\theta_{\mathrm{id}}$ 映射概率时，跨域 ECE 高达 **`0.2019`**。
 
-仅用前 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，等效决策零点 $a^\star z + b^\star = 0$ 被精准拉回 $z^\star = -b^\star / a^\star \approx -2.10$（自动抵消域偏移），留出集跨域 ECE 骤降至 **`0.0172`**（降幅 **`11.7 倍`**），使后续滞回 FSM 的固定双阈值立即恢复锁定。
+仅用前 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，等效决策零点 $a^\star z + b^\star = 0$ 被精准拉回 $z^\star = -b^\star / a^\star \approx -2.10$（自动抵消域偏移），留出集跨域 ECE 骤降至 **`0.0172`**（降幅 **`11.7 倍`**）。定位性能若要单独归因于校准，须固定同一组分数、留出集和后处理，再比较校准前后的定位指标。
 
 > **本节失效边界**：Platt 校准是单调仿射变换，只能修复得分平移与尺度压缩导致的阈值失准，**无法提升曲线下面积（AUC）或修复排序本身的崩溃**；如果目标域编辑彻底消除了模型所依赖的声学特征（例如排序 EER 本身已恶化至 25% 以上），必须通过 `SAL`/`BISL` 等段内表征重训解决，不能依赖后处理校准。
 
@@ -711,8 +715,8 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 |---|---|---:|---|
 | **组 A · §17.1.3** | [ch17_authentic_ref.wav](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | $-19.40$ / $-6.82$ | `0.10–2.46 s` 干净 5 音节基线（$f_0 \approx 130\ \mathrm{Hz}$） |
 | **组 A · §17.2.3** | [ch17_partial_spoof_spliced.wav](../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav) | $-19.35$ / $-6.66$ | **`1.06–1.50 s`**（`440 ms`）中段拼接微变调与边沿轻咔嗒 |
-| **组 A · §17.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-19.34$ / $-5.89$ | `0.10–2.46 s` 3.8–7.2 kHz 掩蔽 PGD（SNR `19.0 dB`），音节内仅微沙声 |
-| **组 A · §17.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-18.77$ / $-4.14$ | **`0.45–2.05 s`** 背景浮现高音调隐藏指令流（SIR `8.0 dB`） |
+| **组 A · §17.1.3** | [ch17_adv_hf_perturbation.wav](../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav) | $-19.34$ / $-5.89$ | `0.10–2.46 s` 3.8–7.2 kHz 合成噪声示意（SNR `19.0 dB`），音节内仅微沙声 |
+| **组 A · §17.1.3** | [ch17_ambient_prompt_injection.wav](../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav) | $-18.77$ / $-4.14$ | **`0.45–2.05 s`** 背景合成元音和提示音（SIR `8.0 dB`） |
 | **组 B · §17.3.3** | [ch17_waveform_wm_clean.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_clean.wav) | $-19.40$ / $-6.76$ | `0.10–2.46 s` 16-bit 波形水印（SNR `32.40 dB`），无损检出 `BER=0.0` |
 | **组 B · §17.3.3** | [ch17_waveform_wm_rvq_washed.wav](../codes/chapters/ch17/audio/ch17_waveform_wm_rvq_washed.wav) | $-19.95$ / $-7.01$ | `0.10–2.46 s` 经 4 层 RVQ 后音质清晰（`22.08 dB`），水印洗白 `BER=0.375` |
 | **组 B · §17.3.3** | [ch17_latent_wm_rvq_survived.wav](../codes/chapters/ch17/audio/ch17_latent_wm_rvq_survived.wav) | $-20.06$ / $-6.23$ | `0.10–2.46 s` 经未见 4 层 RVQ（`20.46 dB`），潜水印存活 `BER=0.0625` |
@@ -1211,7 +1215,9 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 #### E17-14：`[热身 · 纸笔与实验]` 2026 年底全球音频 AI 法规合规矩阵自动审计
 
-**题目**：对照 §17.5.3 截至 **2026-12-07** 的全球法规矩阵，先逐条人工判定、再运行 `chapter17_experiments.py` 的 `E17-14` 合规引擎核验以下五套配置的状态（可选 `PROHIBITED / NON_COMPLIANT / COMPLIANT`）与美国联邦 `NO FAKES Act (S.4591)` 的立法状态：
+**题目**：对照 §17.5.3 截至 **2026-12-07** 的全球法规矩阵，先逐条人工判定、再运行 `chapter17_experiments.py` 的 `E17-14` 合规引擎核验以下五套配置的状态与美国联邦 `NO FAKES Act (S.4591)` 的立法状态：
+
+本题按书内快照核对程序输出。可选判定为 `PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT`。单层风险提示是独立判定，违规项数和资料状态分别记录，不计入判定选项。
 
 1. 欧盟职场语音情感识别智能体；
 2. 欧盟已过 `2026-12-02` 宽限期的旧合成对话代理（仅带 C2PA 元数据、缺鲁棒水印）；

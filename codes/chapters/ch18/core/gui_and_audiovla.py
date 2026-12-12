@@ -111,7 +111,7 @@ def voice_gui_dispatch_and_rollback(
             cancelled = [str(s["name"]) for s in steps[idx:]]
             rolled_back = [
                 str(s["name"])
-                for s in steps[:idx]
+                for s in reversed(steps[:idx])
                 if bool(s.get("reversible_state_mutation", True)) and not bool(s.get("irreversible", False))
             ]
             t_cursor = max(t_cursor, float(barge_in_time_s))
@@ -136,7 +136,8 @@ def voice_gui_dispatch_and_rollback(
         "final_state": state,
         "elapsed_s": t_cursor,
         "executed_steps": executed,
-        "rolled_back_steps": rolled_back,
+        "rolled_back_steps": rolled_back,  # legacy name for this simulated log
+        "compensation_plan": rolled_back.copy(),
         "cancelled_steps": cancelled,
         "blocked_confirmation_steps": blocked_confirmation,
         "dom_latency_s": dom_latency_s,
@@ -153,11 +154,12 @@ def contact_acoustic_transient_detector(
     hf_cutoff_hz: float = 2000.0,
     z_thresh: float = 5.0,
 ) -> dict:
-    """[Exact Algorithm] Causal contact-mic impact/slip detector rejecting robot motor hum.
+    """[Exact Algorithm] Offline contact-event annotation using a baseline prefix.
 
     Textbook anchor: Ch 18 §18.5.2, Eq. (18-16)–(18-18), Experiment E18-09.
     High-pass isolation (f >= hf_cutoff_hz) strips <1 kHz geared actuator hum; causal
-    median/MAD z-scoring detects active contact transients; 4th-moment kurtosis and
+    median/MAD after calibration marks active frames. Gap filling reads the next frame.
+    The final label uses the whole event. Fourth-moment kurtosis and
     duration separate sharp snap-fit 'impact_click' from sustained 'frictional_slip'.
     """
     sig = _as_finite_array(signal, "signal", ndim=1)  # (N,)
@@ -232,6 +234,8 @@ def contact_acoustic_transient_detector(
 
     return {
         "frame_times_s": (np.arange(n_frames) * hop) / sample_rate,
+        "frame_ready_s": (np.arange(n_frames) * hop + n_fft) / sample_rate,
+        "baseline_ready_s": ((len(base) - 1) * hop + n_fft) / sample_rate,
         "hf_db": hf_db,
         "z_scores": z_scores,
         "baseline_median_db": med,
