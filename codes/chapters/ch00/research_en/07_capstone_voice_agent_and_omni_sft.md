@@ -75,7 +75,7 @@ External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Sil
 
 Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback.
 
-The integration sketch requires an adapter. Assign one unique `item_id` when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply client `played_ms` on interruption. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.
+The integration sketch requires an adapter. Assign one unique `item_id` when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client `played_ms` on the interruption frame. Reject stale `filler_generation` values at playback too. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.
 
 ```python
 """Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
@@ -142,9 +142,13 @@ class NonBlockingMCPBridge:
         self.rollback = rollback
         self.task: PipelineTask | None = None
 
-    def on_user_barge_in(self, played_ms: int | None = None) -> tuple[int, dict[str, Any] | None]:
+    def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -> tuple[int, dict[str, Any] | None]:
         """Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies."""
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        if not item_id or item_id not in self.rollback.turns:
+            return self.fence.gen, None
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
+        if truncate_event is None:
+            return self.fence.gen, None
         new_gen = self.fence.bump()
         self.rollback.generation_id = new_gen
         return new_gen, truncate_event
@@ -164,7 +168,9 @@ class NonBlockingMCPBridge:
         filler = "Checking now."
         while not tool_task.done() and call_gen == self.fence.gen:
             if self.task is not None:
-                await self.task.queue_frame(TTSSpeakFrame(filler))
+                frame = TTSSpeakFrame(filler)
+                frame.filler_generation = call_gen
+                await self.task.queue_frame(frame)
             filler = "Still fetching."
             await asyncio.sleep(3.0)
 
@@ -234,22 +240,30 @@ class BargeInFenceProcessor(FrameProcessor):
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
+        if isinstance(frame, TTSSpeakFrame) and hasattr(frame, "filler_generation"):
+            if frame.filler_generation == self.bridge.fence.gen:
+                await self.push_frame(frame, direction)
+            return
         if isinstance(frame, TTSSpeakFrame) and frame.text:
             est_ms = max(400, int(len(frame.text) * 65))
             # The response adapter must place the same stable ID on message and frame.
             turn_id = getattr(frame, "item_id", None)
-            if not turn_id or any(m.get("item_id") == turn_id for m in self.rollback.history):
-                self.rollback.active = None
+            if not isinstance(turn_id, str) or not turn_id or any(m.get("item_id") == turn_id for m in self.rollback.history):
                 logging.warning("Missing or duplicate playback ID; cannot bind this turn")
             else:
                 self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
         elif isinstance(frame, StartInterruptionFrame):
+            item_id = getattr(frame, "item_id", None)
             played_ms = getattr(frame, "played_ms", None)
-            if played_ms is None:
-                played_ms = self.rollback.elapsed_played_ms()
-            _, truncate_event = self.bridge.on_user_barge_in(played_ms=played_ms)
-            if truncate_event is not None:
-                self._sync_truncated_assistant_message(truncate_event)
+            targets = [m for m in self.context.messages
+                       if m.get("role") == "assistant" and m.get("item_id") == item_id]
+            if (not isinstance(item_id, str) or item_id not in self.rollback.turns
+                    or len(targets) != 1 or type(played_ms) is not int or played_ms < 0):
+                logging.warning("No unique playback event and clock; truncation skipped")
+            else:
+                _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
+                if event is not None:
+                    self._sync_truncated_assistant_message(event)
         await self.push_frame(frame, direction)
 
 
@@ -318,6 +332,7 @@ class PhantomRollbackController:
     history: list[dict[str, Any]] = field(default_factory=list)
     active: dict[str, Any] | None = None
     generation_id: int = 0
+    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
     pending_truncations: list[dict[str, Any]] = field(default_factory=list)
 
     def start_turn(
@@ -327,6 +342,8 @@ class PhantomRollbackController:
         total_ms: int,
         started_at_s: float | None = None,
     ) -> None:
+        if not item_id or item_id in self.turns:
+            raise ValueError("Playback IDs must be unique")
         self.active = {
             "id": item_id,
             "text": text,
@@ -334,6 +351,7 @@ class PhantomRollbackController:
             "started_at_s": time.monotonic() if started_at_s is None else started_at_s,
             "cut": False,
         }
+        self.turns[item_id] = self.active
         self.history.append({"role": "assistant", "item_id": item_id, "content": text})
 
     def elapsed_played_ms(self, now_s: float | None = None) -> int:
@@ -347,28 +365,35 @@ class PhantomRollbackController:
         self,
         played_ms: int | None = None,
         now_s: float | None = None,
+        *, item_id: str | None = None,
     ) -> dict[str, Any] | None:
-        self.generation_id += 1
-        if not self.active or self.active["cut"]:
+        # Only the single-turn standalone example can omit the ID.
+        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
+        if not turn or turn["cut"]:
             return None
-        resolved_ms = self.elapsed_played_ms(now_s) if played_ms is None else played_ms
-        clamped_ms = max(0, min(int(resolved_ms), self.active["ms"]))
-        self.active["cut"] = True
+        if played_ms is None:
+            if turn is not self.active:
+                return None
+            played_ms = self.elapsed_played_ms(now_s)
+        self.generation_id += 1
+        resolved_ms = played_ms
+        clamped_ms = max(0, min(int(resolved_ms), turn["ms"]))
+        turn["cut"] = True
 
-        total_chars = len(self.active["text"])
-        keep_chars = int(round(total_chars * (clamped_ms / float(self.active["ms"]))))
-        spoken_prefix = self.active["text"][:keep_chars].rstrip()
+        total_chars = len(turn["text"])
+        keep_chars = int(round(total_chars * (clamped_ms / float(turn["ms"]))))
+        spoken_prefix = turn["text"][:keep_chars].rstrip()
         if keep_chars < total_chars:
             spoken_prefix = f"{spoken_prefix} [interrupted at {clamped_ms} ms]".strip()
 
         for msg in reversed(self.history):
-            if msg.get("item_id") == self.active["id"]:
+            if msg.get("item_id") == turn["id"]:
                 msg["content"] = spoken_prefix
                 break
 
         truncate_event = {
             "type": "conversation.item.truncate",
-            "item_id": self.active["id"],
+            "item_id": turn["id"],
             "content_index": 0,
             "audio_end_ms": clamped_ms,
         }
@@ -508,10 +533,16 @@ def audit_stereo_call(
 
 def handoff_gate(user_ends_ms, reply_starts_ms):
     """FIFO matching for annotated, ordered events. Each onset can be used once."""
-    starts = iter(sorted(reply_starts_ms))
+    ends, replies = list(user_ends_ms), list(reply_starts_ms)
+    if any(isinstance(t, (bool, np.bool_)) or not isinstance(t, (int, float, np.integer, np.floating))
+           or not np.isfinite(t) or t < 0 for t in ends + replies):
+        return {"expected": len(ends), "paired": 0, "late": 0, "missing": len(ends),
+                "failed_percentiles": ["p50", "p95", "p99"], "error": "invalid_timestamp",
+                "v2v_ms": dict.fromkeys(("p50", "p95", "p99")), "passed": False}
+    starts = iter(sorted(replies))
     start = next(starts, None)
     gaps, missing, late = [], 0, 0
-    for end in sorted(user_ends_ms):
+    for end in sorted(ends):
         while start is not None and start < end:
             start = next(starts, None)
         if start is None:
@@ -539,7 +570,7 @@ def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
                   *, pre_aec_echo=None):
     if wav.ndim != 2 or wav.shape[1] != 2 or not np.isfinite(wav).all():
         raise ValueError("Expected finite (samples, 2) audio")
-    if sample_rate <= 0 or sample_rate % 50 or minutes <= 0:
+    if sample_rate <= 0 or sample_rate % 50 or not np.isfinite(minutes) or minutes <= 0:
         raise ValueError("Need integral 20 ms frames and positive billing duration")
     hop_ms = 20.0
     hop_samples = int(sample_rate * 0.02)
@@ -601,18 +632,20 @@ def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
                     erle_db = float(10 * np.log10(power / residual))
 
     # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
-    prompt_tokens = sum(turn.get("prompt_tokens", 0) for turn in usage)
-    cached_tokens = sum(turn.get("cached_tokens", 0) for turn in usage)
-    output_tokens = sum(turn.get("output_tokens", 0) for turn in usage)
-    uncached_prompt_tokens = max(0, prompt_tokens - cached_tokens)
-    cache_hit_ratio = cached_tokens / max(1, prompt_tokens)
-
-    total_cost_usd = (
-        uncached_prompt_tokens * price_in_per_m
-        + cached_tokens * price_cache_per_m
-        + output_tokens * price_out_per_m
-    ) / 1e6
-    cost_per_min_usd = total_cost_usd / max(0.01, minutes)
+    valid_usage = isinstance(usage, list) and bool(usage) and all(
+        isinstance(t, dict) and all(type(t.get(k)) is int and t[k] >= 0
+                                   for k in ("prompt_tokens", "cached_tokens", "output_tokens"))
+        and t["cached_tokens"] <= t["prompt_tokens"] for t in usage
+    )
+    cache_hit_ratio = cost_per_min_usd = None
+    if valid_usage:
+        prompt = sum(t["prompt_tokens"] for t in usage)
+        cached = sum(t["cached_tokens"] for t in usage)
+        output = sum(t["output_tokens"] for t in usage)
+        if prompt:
+            cache_hit_ratio = cached / prompt
+            cost_per_min_usd = ((prompt - cached) * price_in_per_m + cached * price_cache_per_m
+                                + output * price_out_per_m) / (1e6 * minutes)
 
     # Step 5: a missing probe cannot pass a release gate.
     stop_p95 = (float(np.percentile(barge_in_stop_ms, 95, method="linear"))
@@ -623,7 +656,7 @@ def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
         "barge": None if stop_p95 is None else stop_p95 <= 250,
         "backchannel": None if fir is None else fir < 0.05,
         "aec": None if erle_db is None else erle_db >= 20,
-        "cache": cache_hit_ratio >= 0.80,
+        "cache": None if cache_hit_ratio is None else cache_hit_ratio >= 0.80,
     }
     passed = all(value is True for value in gates.values())
     return {
@@ -633,8 +666,8 @@ def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
         "backchannel_fir": None if fir is None else round(fir, 4),
         "playback_residual_db": None if playback_ratio_db is None else round(playback_ratio_db, 2),
         "erle_db": None if erle_db is None else round(erle_db, 2),
-        "cache_hit_ratio": round(cache_hit_ratio, 4),
-        "cost_per_min_usd": round(cost_per_min_usd, 4),
+        "cache_hit_ratio": None if cache_hit_ratio is None else round(cache_hit_ratio, 4),
+        "cost_per_min_usd": None if cost_per_min_usd is None else round(cost_per_min_usd, 4),
         "passed": passed,
     }
 
@@ -1161,7 +1194,7 @@ def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -> int:
     return prev_row[-1]
 
 
-def corpus_mer(pairs: list[tuple[str, str]]) -> float:
+def corpus_mer(pairs: list[tuple[str, str]]) -> float | None:
     total_edits = 0
     total_ref_tokens = 0
     for ref_text, hyp_text in pairs:
@@ -1169,10 +1202,12 @@ def corpus_mer(pairs: list[tuple[str, str]]) -> float:
         hyp_tokens = tokenize_bilingual(hyp_text)
         total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
         total_ref_tokens += len(ref_tokens)
-    return total_edits / max(1, total_ref_tokens)
+    return total_edits / total_ref_tokens if total_ref_tokens else None
 
 
 def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -> bool:
+    if any(v is None for v in (base_mer, sft_mer, base_txt, sft_txt)):
+        return False
     bm, sm, bt, st = [Decimal(str(x)) for x in (base_mer, sft_mer, base_txt, sft_txt)]
     return bm - sm >= Decimal("0.01") and bt - st <= Decimal("0.015")
 
@@ -1226,6 +1261,7 @@ Supply the unrounded `retention` object from §3.2 to `four_red_lines_audit`. Pi
 from __future__ import annotations
 
 import json
+import math
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -1236,23 +1272,48 @@ def retention_gate(m):
     if not isinstance(rec, dict):
         return None
     for key in ("candidate", "suite"):
-        if not m.get(key) or m[key] != rec.get(key):
+        if not isinstance(m.get(key), str) or not m[key].strip() or m[key] != rec.get(key):
             return None
     try:
+        if any(type(rec[k]) not in (int, float) for k in ("base_mer", "sft_mer", "base_txt", "sft_txt")):
+            return None
         bm, sm, bt, st = [Decimal(str(rec[k])) for k in
                           ("base_mer", "sft_mer", "base_txt", "sft_txt")]
         pct = Decimal(str(m["mer_pct"]))
         if not all(v.is_finite() for v in (bm, sm, bt, st, pct)):
             return None
-        if min(bm, sm) < 0 or not (0 <= bt <= 1 and 0 <= st <= 1) or pct != 100 * sm:
+        if min(bm, sm) < 0 or not (0 <= bt <= 1 and 0 <= st <= 1):
             return None
-        return 100 * (bm - sm) >= 1 and 100 * (bt - st) <= Decimal("1.5") and pct <= 8
+        # Permit only floating conversion noise in the redundant display field.
+        canonical_pct = 100 * sm
+        if abs(pct - canonical_pct) > Decimal("1e-14"):
+            return None
+        return 100 * (bm - sm) >= 1 and 100 * (bt - st) <= Decimal("1.5") and canonical_pct <= 8
     except (KeyError, InvalidOperation):
         return None
 
 
 def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
-    rtf_hop = float(m["compute_ms"]) / max(1e-6, float(m["hop_ms"]))
+    limits = {
+        "cmos_ci_low": (-3, 3), "mer_pct": (0, math.inf), "tone_f0_cents": (0, math.inf),
+        "sim_o": (-1, 1), "judge_flip": (0, 1), "compute_ms": (0, math.inf),
+        "hop_ms": (0, math.inf), "ttfa_p95_ms": (0, math.inf),
+        "fp16_ser": (0, 1), "quant_ser": (0, 1), "fricative_keep": (0, 1),
+        "fp16_si_sdr_db": (-math.inf, math.inf), "quant_si_sdr_db": (-math.inf, math.inf),
+    }
+    invalid = [k for k, (lo, hi) in limits.items()
+               if type(m.get(k)) not in (int, float) or not math.isfinite(m[k])
+               or not lo <= m[k] <= hi or (k == "hop_ms" and m[k] == 0)]
+    invalid.extend(k for k in ("same_panel_blind", "watermark_survived", "pinned_normalizer")
+                   if type(m.get(k)) is not bool)
+    if not isinstance(m.get("sbom_violations"), list):
+        invalid.append("sbom_violations")
+    if not isinstance(m.get("vocoder_tail_dtype"), str):
+        invalid.append("vocoder_tail_dtype")
+    if invalid:
+        return {"approved": False, "workshop_plus_appendix_ser": False,
+                "invalid_fields": invalid, "retention": None, "gates": {}}
+    rtf_hop = float(m["compute_ms"]) / float(m["hop_ms"])
     fp, quant = [Decimal(str(m[key])) for key in ("fp16_ser", "quant_ser")]
     if not all(v.is_finite() and 0 <= v <= 1 for v in (fp, quant)):
         raise ValueError("SER accuracies must be fractions in [0, 1]")
@@ -1263,10 +1324,10 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
     si_sdr_drop_db = float(m["fp16_si_sdr_db"]) - float(m["quant_si_sdr_db"])
     gates = {
         "rl1_blind_cmos": (
-            bool(m["same_panel_blind"]) and float(m["cmos_ci_low"]) >= -0.05
+            m["same_panel_blind"] is True and float(m["cmos_ci_low"]) >= -0.05
         ),
         "rl2_proxy_mer_sim_o": (
-            bool(m["pinned_normalizer"])
+            m["pinned_normalizer"] is True
             and retention is True
             and float(m["tone_f0_cents"]) < 50.0
             and float(m["sim_o"]) >= 0.75
@@ -1282,7 +1343,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
             and str(m["vocoder_tail_dtype"]).upper() in {"FP16", "FP32"}
         ),
         "gate5_compliance": (
-            (not m["sbom_violations"]) and bool(m["watermark_survived"])
+            m["sbom_violations"] == [] and m["watermark_survived"] is True
         ),
     }
     return {

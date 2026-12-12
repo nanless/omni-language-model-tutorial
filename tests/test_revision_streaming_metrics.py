@@ -22,6 +22,42 @@ from codes.chapters.ch14.core.streaming_arena_fad import fad_inf_extrapolation
 
 
 class TestPlaybackAndCosts(unittest.TestCase):
+    def test_acknowledged_mark_cannot_cover_future_words(self):
+        tracker = PlaybackSyncTracker()
+        tracker.push_synthesized_words([WordTimestamp("A", 0, 100, "x")])
+        self.assertEqual(tracker.advance_playout(100), ["x"])
+        with self.assertRaisesRegex(ValueError, "acknowledged"):
+            tracker.push_synthesized_words([WordTimestamp("B", 100, 900, "x")])
+        with self.assertRaisesRegex(ValueError, "acknowledged"):
+            tracker.push_synthesized_words([WordTimestamp("B", 100, 500, "y"),
+                                            WordTimestamp("C", 500, 900, "x")])
+        self.assertEqual(tracker.generated_audio_ms, 100)
+        self.assertEqual(len(tracker.words), 1)
+        tracker.push_synthesized_words([WordTimestamp("B", 100, 900, "y")])
+        self.assertEqual(tracker.handle_barge_in(mode="twilio_mark")["heard_text"], "A")
+
+    def test_late_permission_cannot_reopen_terminal_tasks(self):
+        for terminal in ("cancelled", "completed"):
+            with self.subTest(terminal=terminal):
+                ledger = GanderTaskLedger()
+                tid = ledger.task_start("fare", "Monday")["task_id"]
+                fork = ledger.task_send("fare", "bags", mode="fork")
+                if terminal == "cancelled":
+                    ledger.task_resolve("fare", resolution="cancel")
+                else:
+                    ledger.deliver_worker_result(tid, 1, "done")
+                rec = ledger.tasks[tid]
+                generation = rec.current_generation
+                with self.assertRaisesRegex(RuntimeError, "terminal"):
+                    ledger.request_permission(tid, "stale")
+                self.assertEqual((rec.status, rec.current_generation), (terminal, generation))
+                self.assertIsNone(rec.pending_permission)
+                if terminal == "cancelled":
+                    late = ledger.deliver_worker_result(tid, 1, "late", is_fork=True,
+                                                        run_id=fork["run_id"])
+                    self.assertEqual(late, {"accepted": False, "reason": "task_cancelled"})
+                    self.assertEqual(rec.fork_deliveries, [])
+
     def test_clear_is_terminal_and_measurement_requires_history(self):
         tracker = PlaybackSyncTracker()
         words = [WordTimestamp(w, a, b, w) for w, a, b in

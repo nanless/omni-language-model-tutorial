@@ -1,5 +1,7 @@
 """Offline contract tests for the executable examples in both handbook editions."""
 import ast
+import dataclasses
+import logging
 import asyncio
 from contextlib import redirect_stdout
 from io import StringIO
@@ -113,7 +115,7 @@ class TestCapstone(unittest.TestCase):
                                          (.12, .09, .80, False), (.075, .07, .80, False),
                                          (.09, .08, .795, True)):
                 rec = dict(m["retention"], base_mer=bm, sft_mer=sm, base_txt=.81, sft_txt=st)
-                result = audit(dict(m, retention=rec, mer_pct=round(sm*100, 4)))
+                result = audit(dict(m, retention=rec, mer_pct=sm*100))
                 self.assertEqual(result["approved"], expected)
             for value, local, joint in ((.765, True, True), (.762, True, False),
                                          (.760, True, False), (.759, False, False)):
@@ -141,6 +143,91 @@ class TestCapstone(unittest.TestCase):
                 keys = ns["lsh_keys"](ns["minhash_sig"](tokens))
                 self.assertEqual(len(set(keys) & index.keys()), count)
             self.assertFalse(ns["confirmed"](list(index), ns["grams"]([1, 2, 3, 4]), index))
+
+    def test_gate_inputs_are_evidence(self):
+        for guide in GUIDES:
+            ns, _ = run_example(guide, "def audit_stereo_call")
+            for invalid in (np.nan, np.inf, -1, False, "200"):
+                report = ns["handoff_gate"]([1000, 4000], [1200, invalid])
+                self.assertFalse(report["passed"])
+                self.assertEqual(report["error"], "invalid_timestamp")
+            stereo, pre, windows = ns["demo_samples"]()
+            for logs in ([], [{"cached_tokens": 90}],
+                         [dict(prompt_tokens=100, cached_tokens=101, output_tokens=0)],
+                         [dict(prompt_tokens=100, cached_tokens=90, output_tokens=-1)]):
+                result = ns["audit_samples"](stereo, 16000, logs, 1, windows, pre_aec_echo=pre)
+                self.assertIsNone(result["cache_hit_ratio"])
+                self.assertFalse(result["passed"])
+
+            stage, _ = run_example(guide, "def sft_passed")
+            release, _ = run_example(guide, "def four_red_lines_audit")
+            approved = release["four_red_lines_audit"]
+            case = release["passing_candidate"]
+            for pairs in ([], [("", "words")], [("!", "")]):
+                missing = stage["corpus_mer"](pairs)
+                self.assertIsNone(missing)
+                self.assertFalse(stage["sft_passed"](.10, missing, .81, .80))
+                rec = dict(case["retention"], base_mer=.10, sft_mer=missing)
+                self.assertFalse(approved(dict(case, retention=rec, mer_pct=0))["approved"])
+            for key, value in (("same_panel_blind", "false"), ("pinned_normalizer", 1),
+                               ("watermark_survived", "false"), ("sbom_violations", None),
+                               ("judge_flip", -1), ("compute_ms", -1), ("hop_ms", float("inf")),
+                               ("ttfa_p95_ms", float("nan")), ("hop_ms", 0), ("fricative_keep", 1.1)):
+                verdict = approved({**case, key: value})
+                self.assertIn(key, verdict["invalid_fields"])
+                self.assertFalse(verdict["approved"])
+
+    def test_delayed_interruption_through_processor(self):
+        class Base:
+            async def process_frame(self, frame, direction):
+                pass
+
+            async def push_frame(self, frame, direction):
+                forwarded.append(frame)
+
+        class Speak(SimpleNamespace):
+            pass
+
+        class Interrupt(SimpleNamespace):
+            pass
+
+        for guide in GUIDES:
+            forwarded = []
+            ns = dict(__name__=__name__, FrameProcessor=Base, StartInterruptionFrame=Interrupt,
+                      TTSSpeakFrame=Speak, logging=logging, dataclass=dataclasses.dataclass)
+            exec(snippet(guide, 7, "class PhantomRollbackController"), ns)
+            tree = ast.parse(snippet(guide, 7, "class BargeInFenceProcessor"))
+            classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+            exec("from __future__ import annotations\n" + ast.unparse(ast.Module(classes, [])), ns)
+
+            async def check():
+                rollback = ns["PhantomRollbackController"]()
+                bridge = ns["NonBlockingMCPBridge"]("fixture", ns["GenerationFence"](), rollback)
+                ctx = SimpleNamespace(messages=[])
+                proc = ns["BargeInFenceProcessor"](bridge, rollback, ctx)
+                for key in ("A", "B"):
+                    msg = dict(role="assistant", content=key*10)
+                    frame = Speak(text=msg["content"])
+                    proc.bind_playback(msg, frame, key)
+                    ctx.messages.append(msg)
+                    await proc.process_frame(frame, None)
+                with self.assertLogs(level="WARNING"):
+                    await proc.process_frame(Speak(text="filler"), None)
+                    for key in ("X", None):
+                        await proc.process_frame(Interrupt(item_id=key, played_ms=325), None)
+                self.assertEqual(rollback.pending_truncations, [])
+                for _ in range(2):
+                    await proc.process_frame(Interrupt(item_id="A", played_ms=325), None)
+                self.assertEqual([x["content"] for x in ctx.messages],
+                                 ["AAAAA [interrupted at 325 ms]", "BBBBBBBBBB"])
+                self.assertEqual([x["item_id"] for x in rollback.pending_truncations], ["A"])
+                self.assertEqual(rollback.active["id"], "B")
+                self.assertFalse(rollback.active["cut"])
+                stale = Speak(text="old heartbeat", filler_generation=0)
+                await proc.process_frame(stale, None)
+                self.assertNotIn(stale, forwarded)
+
+            asyncio.run(check())
 
     def test_bridge(self):
         for guide in GUIDES:

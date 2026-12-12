@@ -129,7 +129,12 @@ class PlaybackSyncTracker:
         """Register synthesized words buffered ahead of playout; returns synthesis wall time (ms)."""
         if self.cleared:
             raise RuntimeError("start a new PlaybackSyncTracker for the next reply")
-        self.words.extend(words)
+        # One acknowledgement covers only the words already registered for that mark.
+        # Reject the entire batch before changing the queue or synthesis clock.
+        batch = tuple(words)
+        if any(w.mark_id in self.acked_marks for w in batch):
+            raise ValueError("cannot extend an acknowledged playback mark")
+        self.words.extend(batch)
         end_ms = max((w.end_ms for w in self.words), default=0.0)
         delta_ms = max(0.0, end_ms - self.generated_audio_ms)
         self.generated_audio_ms = end_ms
@@ -438,6 +443,8 @@ class GanderTaskLedger:
 
     def request_permission(self, task_id: str, prompt: str) -> None:
         rec = self.tasks[task_id]
+        if rec.status in {"cancelled", "completed"}:
+            raise RuntimeError("cannot request permission for a terminal task")
         rec.status = "awaiting_permission"
         rec.pending_permission = prompt
 
@@ -455,6 +462,7 @@ class GanderTaskLedger:
             for active in self._active_slate():
                 rec = self.tasks[active.task_id]
                 rec.status = "cancelled"
+                rec.pending_permission = None
                 rec.current_generation += 1
                 self._record_terminal(active)
                 cancelled_ids.append(active.task_id)
@@ -474,6 +482,7 @@ class GanderTaskLedger:
             }
         if resolution == "cancel":
             rec.status = "cancelled"
+            rec.pending_permission = None
             rec.current_generation += 1
             self._record_terminal(ActiveTask(rec.task_id, rec.name))
             return {"op": "task_resolve", "status": "cancelled", "task_id": rec.task_id, "generation": rec.current_generation}
@@ -540,6 +549,7 @@ class GanderTaskLedger:
         (rec.fork_deliveries if is_fork else rec.deliveries).append(delivery)
         if is_final and not is_fork:
             rec.status = "completed"
+            rec.pending_permission = None
             self._record_terminal(ActiveTask(rec.task_id, rec.name))
         return {"accepted": True, "reason": "delivered", "task_status": rec.status}
 
