@@ -1,4 +1,4 @@
-"""Chapter 3 runnable zero-GPU experiments E03-01 through E03-18.
+"""Chapter 3 runnable zero-GPU experiments E03-01 through E03-20.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch03.chapter03_experiments
@@ -211,7 +211,7 @@ def _run_ola_vs_hard_fixture() -> tuple[float, dict[str, float], dict[str, float
 
 
 # ---------------------------------------------------------------------------
-# Standalone per-exercise runners (E03-01 .. E03-18)
+# Standalone per-exercise runners (E03-01 .. E03-20)
 # ---------------------------------------------------------------------------
 
 
@@ -225,6 +225,7 @@ def _run_e03_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     loss_same = multi_resolution_stft_loss(y_clean, y_clean)
     loss_phase = multi_resolution_stft_loss(y_clean, y_phase)
     loss_env = multi_resolution_stft_loss(y_clean, y_env)
+    sc_ratio = float(loss_env["sc_loss"] / loss_phase["sc_loss"])
     if trace:
         if lang == "en":
             print(format_trace_step(1, "Identical waveform MR-STFT loss", round(float(loss_same["total_loss"]), 8)))
@@ -234,7 +235,9 @@ def _run_e03_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             print(format_trace_step(1, "完全相同波形 MR-STFT 损失", round(float(loss_same["total_loss"]), 8)))
             print(format_trace_step(2, "纯相位偏移 (+0.8/-1.1 rad) MR-STFT", f"SC={loss_phase['sc_loss']:.4f}, total={loss_phase['total_loss']:.4f}（幅度谱近乎不敏感）"))
             print(format_trace_step(3, "谱包络畸变 (880->1200 Hz) MR-STFT", f"SC={loss_env['sc_loss']:.4f}, total={loss_env['total_loss']:.4f}"))
+        print(format_trace_step(4, "SC(env) / SC(phase)", round(sc_ratio, 6)))
     return {
+        "sc_ratio": sc_ratio,
         "identical_total": round(float(loss_same["total_loss"]), 8),
         "phase_shift_sc": round(float(loss_phase["sc_loss"]), 4),
         "phase_shift_total": round(float(loss_phase["total_loss"]), 4),
@@ -449,7 +452,7 @@ def _run_e03_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-09: Mentzer mixed odd/even FSQ ([8,5,5,5]@25Hz & [7,5,5,5,5]@50Hz), 16-bit LFQ@12.5Hz & BSQ L=18@25Hz."""
+    """E03-09: 8D FSQ, 6D LFQ and 13D BSQ. Extensions use mixed radices, 16D LFQ and 18D BSQ."""
     rng = _rng_for("E03-09")
     fsq_1k_levels = [8, 5, 5, 5]
     fsq_4k_levels = [7, 5, 5, 5, 5]
@@ -462,6 +465,24 @@ def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     z_b13 = rng.standard_normal((64, 13))
     z_l6 = rng.standard_normal((64, 6)) * 2.0
+    # Main exercise. Reuse these draws so the mixed-radix extensions keep their original inputs.
+    fsq3 = fsq_encode_decode(z_raw_8d, [3] * 8)
+    fsq4 = fsq_encode_decode(z_raw_8d, [4] * 8)
+    decoded = fsq_indices_to_codes(fsq4["token_ids"], [4] * 8)
+    bsq13 = bsq_encode_decode(z_b13)
+    signs = 2.0 * ((np.arange(64)[:, None] >> np.arange(6)) & 1) - 1.0
+    balanced = lfq_encode_decode(2.0 * signs, gamma=1.0)
+    collapsed = lfq_encode_decode(np.full((64, 6), 2.0), gamma=1.0)
+    primary = {
+        "fsq_3x8_vocab": int(fsq3["vocab_size"]),
+        "fsq_4x8_vocab": int(fsq4["vocab_size"]),
+        "neucodec_50hz_bps": codec_bitrate_bps(50.0, [int(fsq4["vocab_size"])]),
+        "neucodec_roundtrip_err": float(np.max(np.abs(decoded - fsq4["codes"]))),
+        "bsq_l13_max_sq_err": float(bsq13["max_sq_error"]),
+        "bsq_l13_bound": float(bsq13["theoretical_bound"]),
+        "lfq_6d_balanced_loss": float(balanced["entropy_loss"]),
+        "lfq_6d_collapsed_loss": float(collapsed["entropy_loss"]),
+    }
     z_b18 = np.hstack([z_b13, z_l6[:, :5]])
     bsq_res = bsq_encode_decode(z_b18)
     e1_18 = np.zeros((1, 18), dtype=np.float64)
@@ -478,15 +499,18 @@ def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     bps_lfq16 = codec_bitrate_bps(12.5, [2 ** 16])
     bps_bsq18 = codec_bitrate_bps(25.0, [2 ** 18])
     if trace:
+        print(format_trace_step(1, "FSQ 8D / BSQ 13D / LFQ 6D",
+                                ", ".join(f"{key}={value:.7g}" for key, value in primary.items())))
         if lang == "en":
-            print(format_trace_step(1, "Mentzer FSQ [8,5,5,5]@25Hz & [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), err={roundtrip_err}"))
-            print(format_trace_step(2, "LFQ 16-bit@12.5Hz & BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, chord<={bsq_max_chord:.6f}, sq<={bsq_res['theoretical_bound']:.6f})"))
-            print(format_trace_step(3, "LFQ 16-bit entropy regularizer (active vs collapsed)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+            print(format_trace_step(2, "Mentzer FSQ [8,5,5,5]@25Hz & [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), err={roundtrip_err}"))
+            print(format_trace_step(3, "LFQ 16-bit@12.5Hz & BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, chord<={bsq_max_chord:.6f}, sq<={bsq_res['theoretical_bound']:.6f})"))
+            print(format_trace_step(4, "LFQ 16-bit entropy regularizer (active vs collapsed)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
         else:
-            print(format_trace_step(1, "Mentzer 奇偶混合 FSQ [8,5,5,5]@25Hz 与 [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), 回环误差={roundtrip_err}"))
-            print(format_trace_step(2, "LFQ 16-bit@12.5Hz 与 BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, 最坏弦长={bsq_max_chord:.6f}, 平方误差界={bsq_res['theoretical_bound']:.6f})"))
-            print(format_trace_step(3, "LFQ 16-bit 熵正则对比 (均匀活跃 vs 坍缩常量)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
+            print(format_trace_step(2, "Mentzer 奇偶混合 FSQ [8,5,5,5]@25Hz 与 [7,5,5,5,5]@50Hz", f"V1={fsq_1k['vocab_size']} ({bps_fsq_1k:.4f} bps), V2={fsq_4k['vocab_size']} ({bps_fsq_4k:.4f} bps), 回环误差={roundtrip_err}"))
+            print(format_trace_step(3, "LFQ 16-bit@12.5Hz 与 BSQ L=18@25Hz", f"LFQ={bps_lfq16:.1f} bps (V=65536), BSQ={bps_bsq18:.1f} bps (V=262144, 最坏弦长={bsq_max_chord:.6f}, 平方误差界={bsq_res['theoretical_bound']:.6f})"))
+            print(format_trace_step(4, "LFQ 16-bit 熵正则对比 (均匀活跃 vs 坍缩常量)", f"{lfq_uniform['entropy_loss']:.4f} < {lfq_collapsed['entropy_loss']:.4f}"))
     return {
+        **primary,
         "fsq_8555_levels": fsq_1k_levels,
         "fsq_8555_vocab": int(fsq_1k["vocab_size"]),
         "fsq_8555_bps_25hz": round(bps_fsq_1k, 4),
@@ -508,7 +532,22 @@ def _run_e03_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e03_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E03-10: EnCodec 24 kHz 10L causal SEANet RF (S=320, 75 Hz, 1593 samples) + Split-RVQ & WavLM distillation."""
+    """E03-10: Mimi pre-attention RF vs simplified 5L & EnCodec (S=320, 75 Hz, 1438 samples)."""
+    mimi_layers = [(7, 1, 1)]
+    for stride in (4, 5, 6, 8):
+        mimi_layers.extend([(3, 1, 1), (2 * stride, stride, 1)])
+    mimi_layers.append((3, 1, 1))
+    mimi_stride, mimi_rf = conv1d_receptive_field(mimi_layers)
+    simple_stride, simple_rf = conv1d_receptive_field([(2 * s, s, 1) for s in (4, 5, 6, 8, 2)])
+    geometry = {
+        "mimi_pre_stride": mimi_stride,
+        "mimi_pre_rf_samples": mimi_rf,
+        "mimi_pre_hz": 24000.0 / mimi_stride,
+        "mimi_total_stride": 2 * mimi_stride,
+        "mimi_total_hz": 24000.0 / (2 * mimi_stride),
+        "simplified_5l_stride": simple_stride,
+        "simplified_5l_rf_samples": simple_rf,
+    }
     encodec_seanet_10l = [
         (7, 1, 1),
         (3, 1, 1), (4, 2, 1),
@@ -523,13 +562,15 @@ def _run_e03_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     wavlm_tgt = z_mimi[:, :4]
     distill_loss = wavlm_cosine_distillation_loss(split_res["z_sem_hat"], proj_p, wavlm_tgt)
     if trace:
+        print(format_trace_step(1, "Mimi / 5L", ", ".join(f"{k}={v}" for k, v in geometry.items())))
         if lang == "en":
-            print(format_trace_step(1, "EnCodec 24 kHz 10L causal SEANet (strides 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), RF={enc_rf} smp ({enc_rf/24.0:.4f} ms)"))
-            print(format_trace_step(2, "Parallel Split-RVQ recon MSE & WavLM cosine loss", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
+            print(format_trace_step(2, "EnCodec 24 kHz 10L causal SEANet (strides 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), RF={enc_rf} smp ({enc_rf/24.0:.4f} ms)"))
+            print(format_trace_step(3, "Parallel Split-RVQ recon MSE & WavLM cosine loss", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
         else:
-            print(format_trace_step(1, "EnCodec 24 kHz 10层因果 SEANet (步幅 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), 感受野={enc_rf} 点 ({enc_rf/24.0:.4f} ms)"))
-            print(format_trace_step(2, "并行 Split-RVQ 重建 MSE 与 WavLM 余弦蒸馏损失", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
+            print(format_trace_step(2, "EnCodec 24 kHz 10层因果 SEANet (步幅 2x4x5x8)", f"S={enc_stride} ({24000.0/enc_stride:.1f} Hz), 感受野={enc_rf} 点 ({enc_rf/24.0:.4f} ms)"))
+            print(format_trace_step(3, "并行 Split-RVQ 重建 MSE 与 WavLM 余弦蒸馏损失", f"MSE={split_res['recon_mse']:.6f}, L_distill={distill_loss:.6f}"))
     return {
+        **geometry,
         "encodec_seanet_stride": enc_stride,
         "encodec_hz": round(24000.0 / enc_stride, 4),
         "encodec_rf_samples": enc_rf,
@@ -546,7 +587,16 @@ def _run_e03_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     r_8 = codec_bitrate_bps(12.5, [2048] * 8)
     r_6 = codec_bitrate_bps(12.5, [2048] * 6)
     r_sem = codec_bitrate_bps(12.5, [2048])
+    rates = {
+        "qwen3_tts_12hz_bps": codec_bitrate_bps(12.5, [2048] * 16),
+        "single_codec_bps": codec_bitrate_bps(24000.0 / 1024, [8192]),
+        "s3tokenizer_bps": codec_bitrate_bps(25.0, [3 ** 8]),
+        "s3tokenizer_fixed_bps": 25.0 * math.ceil(math.log2(3 ** 8)),
+        "focalcodec_bps": codec_bitrate_bps(12.5, [2 ** 13]),
+        "tadicodec_6hz_bps": round(codec_bitrate_bps(6.25, [2 ** 14]), 4),
+    }
     res = {
+        **rates,
         "mimi_32cb_kbps": round(r_32 / 1000.0, 4),
         "mimi_16cb_kbps": round(r_16 / 1000.0, 4),
         "mimi_8cb_kbps": round(r_8 / 1000.0, 4),
@@ -557,11 +607,11 @@ def _run_e03_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "sem_share_q32_pct": round(100.0 * r_sem / r_32, 4),
         "sem_share_q16_pct": round(100.0 * r_sem / r_16, 4),
         "sem_share_q8_pct": round(100.0 * r_sem / r_8, 4),
-        "tadicodec_6hz_bps": round(codec_bitrate_bps(6.25, [2 ** 14]), 4),
     }
     if trace:
         print(format_trace_step(1, "Mimi Q=32 / 16 / 8 / 6 @ 12.5 Hz", f"{res['mimi_32cb_kbps']} / {res['mimi_16cb_kbps']} / {res['mimi_8cb_kbps']} / {res['mimi_6cb_kbps']} kbps"))
-        print(format_trace_step(2, "Payload B/s & semantic CB0 share (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | sem={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
+        print(format_trace_step(2, "Qwen3-TTS / Single / S3 / Focal / TaDi (bps)", rates))
+        print(format_trace_step(3, "Payload B/s & semantic CB0 share (Q=32/16/8)", f"{res['mimi_32cb_bytes_per_s']}/{res['mimi_16cb_bytes_per_s']}/{res['mimi_8cb_bytes_per_s']} B/s | sem={res['sem_share_q32_pct']}%/{res['sem_share_q16_pct']}%/{res['sem_share_q8_pct']}%"))
     return res
 
 
@@ -860,48 +910,48 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E03-09",
         tier=2,
-        title_zh="奇偶混合 FSQ ([8,5,5,5] / [7,5,5,5,5])、16-bit LFQ 与 BSQ L=18 误差界",
-        title_en="Mixed-Parity FSQ ([8,5,5,5] & [7,5,5,5,5]), 16-Bit LFQ & BSQ L=18 Bounds",
+        title_zh="八维 FSQ、六维 LFQ 熵与十三维 BSQ 误差界",
+        title_en="8D FSQ, 6D LFQ Entropy and 13D BSQ Bounds",
         equations=("Eq. 3-15", "Eq. 3-16", "Eq. 3-17"),
         epistemic="exact",
         fn=_run_e03_09,
         section="§3.2.4",
         kernel="ch03/core/vq_rvq_fsq.py",
-        try_it_zh="核验 Mentzer 奇偶混合 FSQ 精确回环以及 BSQ L=18 轴向最坏点达到球面弦长上界。",
-        try_it_en="Verify exact round-trip on Mentzer mixed FSQ and BSQ L=18 axis vector hitting the chord bound.",
+        try_it_zh="对照三进制和四进制，再用混合进制、16 维 LFQ 与 18 维 BSQ 拓展。",
+        try_it_en="Compare ternary and quaternary grids, then test mixed radices, 16D LFQ and 18D BSQ.",
     ),
     ExerciseSpec(
         id="E03-10",
         tier=3,
-        title_zh="EnCodec 24 kHz 十层因果 SEANet 感受野、并行 Split-RVQ 与 WavLM 蒸馏",
-        title_en="EnCodec 24 kHz 10-Layer Causal SEANet RF, Parallel Split-RVQ & WavLM Distillation",
+        title_zh="Mimi 注意力前十层感受野、并行 Split-RVQ 与 WavLM 蒸馏",
+        title_en="Mimi Pre-Attention Receptive Field, Split-RVQ and WavLM Distillation",
         equations=("Eq. 3-18", "Eq. 3-19", "Eq. 3-20"),
         epistemic="mechanistic_toy",
         fn=_run_e03_10,
         section="§3.3.1",
         kernel="ch03/core/vq_rvq_fsq.py",
-        try_it_zh="核算步幅 2x4x5x8=320 (75 Hz) 下 1,593 采样点 (66.375 ms) 因果感受野与零前瞻特性。",
-        try_it_en="Verify stride 2x4x5x8=320 (75 Hz), 1,593-sample (66.375 ms) causal RF, and Split-RVQ distillation.",
+        try_it_zh="对比 Mimi 前十层、简化五层与 EnCodec 十层，区分步幅与感受野。",
+        try_it_en="Compare stride and receptive field for Mimi, a simplified five-layer chain and EnCodec.",
     ),
     ExerciseSpec(
         id="E03-11",
         tier=3,
-        title_zh="Mimi 可变码本截断（Q=32/16/8/6）载荷预算与语义通道占比审计",
-        title_en="Mimi Variable-Truncation (Q=32/16/8/6) Payload & Semantic-Share Audit",
+        title_zh="Mimi、Qwen 与四款单流码率",
+        title_en="Mimi, Qwen and Four Single-Stream Bitrates",
         equations=("Eq. 3-11", "Eq. 3-21"),
         epistemic="exact",
         fn=_run_e03_11,
         section="§3.3.1",
         kernel="ch03/core/vq_rvq_fsq.py",
-        try_it_zh="对比 Q 从 32 截断至 8 时有效载荷从 550 B/s 降至 137.5 B/s、语义通道占比从 3.125% 升至 12.50%。",
-        try_it_en="Track payload dropping 550 -> 137.5 B/s and semantic CB0 share rising 3.125% -> 12.50% across Q=32..8.",
+        try_it_zh="将 S3 的理论位数换成逐码整位打包，再看 Mimi 32 层扩展。",
+        try_it_en="Round S3 up to whole bits per index and check the 32-codebook Mimi extension.",
     ),
     ExerciseSpec(
         id="E03-12",
         tier=3,
         title_zh="超低固定帧率物理延迟底线、变帧率合并与声学 BPE 压缩",
         title_en="Ultra-Low Frame-Rate Latency Floors, VFR Merging & Acoustic BPE",
-        equations=("Eq. 3-3-25", "Eq. 3-3-26"),
+        equations=("Eq. 3-25", "Eq. 3-26"),
         epistemic="exact",
         fn=_run_e03_12,
         section="§3.4.1–3.4.3",
@@ -914,7 +964,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="转置卷积棋盘混叠与 BigVGAN Snake 周期激活单调性",
         title_en="Transposed-Conv1D Checkerboard Aliasing & BigVGAN Snake Activation",
-        equations=("Eq. 3-3-27", "Eq. 3-3-28"),
+        equations=("Eq. 3-27", "Eq. 3-28"),
         epistemic="exact",
         fn=_run_e03_13,
         section="§3.5.1",
@@ -927,7 +977,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="两层空洞因果 Conv1D 环形缓存等价性与流式 iSTFT 尾长",
         title_en="Dilated Causal Conv1D Ring-Buffer Equivalence & Streaming iSTFT Tail",
-        equations=("Eq. 3-3-29", "Eq. 3-3-30"),
+        equations=("Eq. 3-29", "Eq. 3-30"),
         epistemic="exact",
         fn=_run_e03_14,
         section="§3.5.3",
@@ -940,7 +990,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="块边界硬切 vs. 互补 Hann 窗 OLA 交叉淡化压制咔哒声",
         title_en="Chunk-Boundary Hard Cut vs. Complementary Hann OLA Crossfade",
-        equations=("Eq. 3-3-31",),
+        equations=("Eq. 3-31",),
         epistemic="exact",
         fn=_run_e03_15,
         section="§3.5.3",
@@ -953,7 +1003,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="流式声码器上采样链与四类旗舰系统首包延迟预算",
         title_en="Streaming Vocoder Upsampling Chains & First-Packet Latency Budgets",
-        equations=("Eq. 3-3-32",),
+        equations=("Eq. 3-32",),
         epistemic="exact",
         fn=_run_e03_16,
         section="§3.5.4",
@@ -966,7 +1016,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="域外伪影探针——语音码本在音乐与强擦音上的失真跌落",
         title_en="Red Line #4 OOD Probe: Speech Codebooks on Music & Sibilants",
-        equations=("Eq. 3-3-33",),
+        equations=("Eq. 3-33",),
         epistemic="mechanistic_toy",
         fn=_run_e03_17,
         section="§3.6.1",
@@ -979,7 +1029,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="全章端到端综合闭环校验",
         title_en="End-to-End Chapter 3 Capstone: Quantization, Streaming & Latency",
-        equations=("Eq. 3-15", "Eq. 3-19", "Eq. 3-3-30", "Eq. 3-3-31", "Eq. 3-3-32"),
+        equations=("Eq. 3-15", "Eq. 3-19", "Eq. 3-30", "Eq. 3-31", "Eq. 3-32"),
         epistemic="mechanistic_toy",
         fn=_run_e03_18,
         section="§3.6.3",
@@ -1027,7 +1077,7 @@ def build_cli() -> ChapterCLI:
 
 
 def run_all_experiments() -> dict[str, dict]:
-    """Run E03-01..E03-18 deterministically on CPU (< 0.5 s total)."""
+    """Run E03-01..E03-20 deterministically on CPU (< 0.5 s total)."""
     return {spec.id: spec.fn(trace=False, lang="zh") for spec in EXERCISE_SPECS}
 
 

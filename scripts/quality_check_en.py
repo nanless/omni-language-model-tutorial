@@ -152,7 +152,7 @@ def check_chapters_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -
             errors.append(
                 f"All \\tag sequence mismatch vs ZH in {display}: EN={len(en_all_tags)} vs ZH={len(zh_all_tags)}"
             )
-        total_en_tags += len(en_all_tags)
+        total_en_tags += len(en_num_tags)
 
         # Exact ZH == EN <a id="eXX-YY"></a> exercise anchor parity + monotonic 1..N numbering
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)

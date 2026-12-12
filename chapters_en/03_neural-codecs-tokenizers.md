@@ -6,11 +6,11 @@
 
 Chapter 2 solved how an LLM *listens* to waveforms. Whenever a model must **speak aloud—or listen and speak inside one shared discrete vocabulary**—it needs a bidirectional discrete bridge: an encoder compressing waveforms into ultra-low-bitrate integers, and a decoder or vocoder restoring crisp waveforms in tens of milliseconds without clicks.
 
-> **30-Second Overview of a Neural Audio Codec (Running 1-Second Anchor)**
+> **30-Second Overview of a Neural Audio Codec (Running 2-Second Anchor)**
 >
-> Before touching a single loss function, lock the full pipeline in place. Track **$1.0\ \mathrm{s}$ of $24\ \mathrm{kHz}$ mono speech** `(1, 24000)`:
+> Before touching a single loss function, lock the full pipeline in place. Track **$2.0\ \mathrm{s}$ of $24\ \mathrm{kHz}$ mono speech** `(1, 48000)`:
 >
-> `Waveform (1, 24000)` $\xrightarrow{\text{Causal Enc } 1920\times}$ `Latents (1, 12.5 frames, 512)` $\xrightarrow{\text{Lookup / Grid}}$ `Integers (1, 12.5, 8) ∈ [0..2047]` $\xrightarrow{\text{Causal Dec } 1920\times}$ `Waveform (1, 24000)`.
+> `Waveform (1, 48000)` $\xrightarrow{\text{Causal Enc } 1920\times}$ `Latents (1, 25, 512)` $\xrightarrow{\text{Lookup / Grid}}$ `Integers (1, 25, 8) ∈ [0..2047]` $\xrightarrow{\text{Causal Dec } 1920\times}$ `Waveform (1, 48000)`.
 >
 > **Start with a tiny 1D/2D quantization toy to build core intuition**:
 >
@@ -71,7 +71,7 @@ Here $\|\cdot\|_F$ is the Frobenius norm, $N_m$ is the number of time-frequency 
 
 $$\mathcal{L}_{\mathrm{MR\text{-}STFT}}(x, \hat{x}) = \frac{1}{M}\sum_{m=1}^{M}\left(\mathcal{L}_{\mathrm{sc}}^{(m)}(x, \hat{x}) + \mathcal{L}_{\mathrm{mag}}^{(m)}(x, \hat{x})\right) \tag{3-2}$$
 
-Every term vanishes identically when $\hat{x} \equiv x$. On `E03-01`'s $16\ \mathrm{kHz}$ two-harmonic test (`256/512/1024` scales), `multi_resolution_stft_loss` yields exact **`0.0`** on identical inputs, just **`0.0021`** spectral convergence (`0.3490` total) under pure phase shifts ($+0.8 / -1.1\ \mathrm{rad}$), and surges over $229\times$ to **`0.4814`** (`1.3313` total) under high-frequency envelope distortion.
+Every term vanishes identically when $\hat{x} \equiv x$. On `E03-01`'s $16\ \mathrm{kHz}$ two-harmonic test (`256/512/1024` scales), `multi_resolution_stft_loss` yields exact **`0.0`** on identical inputs, just **`0.0021`** spectral convergence (`0.3490` total) under pure phase shifts ($+0.8 / -1.1\ \mathrm{rad}$), and spectral convergence rises to **`0.4814`** (`1.3313` total) under high-frequency envelope distortion. With periodic Hann windows and quarter-window hops, divide the unrounded mean spectral convergence values to obtain a factor of **224.25**. Dividing the rounded displays would inflate the ratio.
 
 <a name="sec-3-1-2"></a>
 
@@ -442,7 +442,7 @@ Watch out for tonal fidelity: overly heavy semantic distillation can flatten $f_
 
 **Beginner 3-step table reading tip**: (1) match bitrate tier first (e.g., `2.0–2.2` vs. `0.8–1.1 kbps`); (2) check whether a codec is **causal streaming** for real-time voice; (3) never cross-compare mismatched truncation depths such as Mimi 6-cb (`0.83 kbps`) against 16-cb (`2.20 kbps`).
 
-Table 3-1 distills the **8 milestone codecs** forming Figure 17's Pareto frontier on LibriSpeech `test-clean` ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see **[HB-01: Neural Audio Codecs & Tokenizers Source Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)** (cross-task benchmarks in Codec-SUPERB `2402.13071` and DASB `2406.14294`).
+Table 3-1 distills eight representative rows selected from Figure 17's 17 operating points on LibriSpeech `test-clean` ($N = 2{,}620$). For the exhaustive 17-model ledger, full MUSHRA/WER tables, and four-layer license registry, see **[HB-01: Neural Audio Codecs & Tokenizers Source Handbook](../codes/chapters/ch00/research_en/01_codecs_and_tokenizers.md)** (cross-task benchmarks in Codec-SUPERB `2402.13071` and DASB `2406.14294`).
 
 **Table 3-1: Slimmed Comparison of Eight Milestone Codecs on LibriSpeech `test-clean` (Full 17-Model Ledger in HB-01)**
 
@@ -462,7 +462,7 @@ Table 3-1 distills the **8 milestone codecs** forming Figure 17's Pareto frontie
 
 **Three Steps to Read Figure 17** (follow the top-left badge `↖ Upper-left (low bitrate + high quality)`):
 
-1. **Trace the dashed teal Pareto frontier**: Climbing from sub-kbps `X-Codec 2.0 (0.80 kbps, 2.43)`, `DualCodec (0.93, 2.54)`, and `BigCodec (1.04, 2.68)` up to causal streaming **`MOSS-Audio-Tokenizer (2.00 kbps, PESQ 3.41)`**, closely followed by `Qwen-TTS-12Hz (2.20, 3.21)` and `Higgs Audio v2 (2.00, 3.11)`—all sitting well inside the `PESQ > 2.5` clear band and beating older $4\sim 6\ \mathrm{kbps}$ codecs at under half the bitrate!
+1. **Trace the dashed teal line.** Sort all 17 points by increasing kbps, breaking ties by decreasing PESQ-WB. Keep only strict score improvements. The survivors are `X-Codec 2.0 (0.80, 2.43)`, `DualCodec (0.93, 2.54)`, `X-Codec (1.00, 2.68)` and `MOSS-Audio-Tokenizer (2.00, 3.41)`. The short table omits X-Codec, which matches BigCodec at 2.68 using 0.04 kbps less. This comparison uses the displayed scores and ignores streaming constraints and listener ratings.
 2. **Trace Mimi's dotted blue truncation trajectory**: Three blue squares step from `6-cb (0.83, 1.99)` to `8-cb (1.10, 2.26)` to `16-cb (2.20, 2.88)`, illustrating why mismatched truncation depths invalidate comparisons; isolated `DAC-1k (1.00, 1.25)` at the bottom highlights pure-acoustic collapse at low bitrate.
 3. **Spot the open-ring legend entry**: Around $4.0\ \mathrm{kbps}$ and $\mathrm{PESQ} \approx 2.60$, `SpeechTokenizer` and `DAC-4k` overlap almost identically; the chart draws an **open outer ring around a solid circle** so neither point hides the other.
 
@@ -497,7 +497,7 @@ Verify three takeaways in Figure 80 alongside Exercises `E03-19` and `E03-20`: (
 > | Audition WAV File | Shared Gain | RMS / Peak (dBFS) | Key Timestamps & Perceptual Focus |
 > |---|---|---|---|
 > | [`ch19_mandarin_4tones_clean.wav`](../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav) | `0.8028` | $-14.30$ / $-1.41$ | Distinct level, rising, dipping, and falling contours at `0.08 / 0.72 / 1.36 / 2.00 s` |
-> | [`ch19_mandarin_4tones_collapsed.wav`](../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav) | `0.8028` | $-14.62$ / $-1.81$ | Identical `/ma/` vowel formants flattened to constant $192\ \mathrm{Hz}$, erasing lexical distinctions |
+> | [`ch19_mandarin_4tones_collapsed.wav`](../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav) | `0.8028` | $-14.62$ / $-1.81$ | This simulation flattens the four `/ma/` fundamental frequency contours ($f_0$) to 192 Hz, removing the pitch cue. Both versions retain vowel formants at 730, 1090 and 2440 Hz. |
 
 
 <a name="sec-3-4"></a>
@@ -686,7 +686,7 @@ Before reading Figure 19(b), lock in two recurring diffusion terms: **NFE (Numbe
 
 **Three Steps to Read Figure 19** (paired with `E03-16`):
 
-1. **Check the `200 ms` blue conversational threshold in panel (a)**: `Qwen3-TTS-12Hz Code2Wav` reaches **`97 ms`** as LM TTFP `93 ms` plus decode `4 ms` (0.6B measured; `101 ms` for 1.7B); `CosyVoice 2 Chunk OT-CFM` (`≈150 ms`; $160\ \mathrm{ms}$ with 3-token lookahead) and `Mimi + Moshi` ($160\ \mathrm{ms}$ algorithmic / $200\ \mathrm{ms}$ measured) all meet or sit right at the 200 ms line. The sole authority for latency decomposition is Chapter 13; this section reports only this model's measured value.
+1. **Check the `200 ms` blue conversational threshold in panel (a)**: `Qwen3-TTS-12Hz Code2Wav` reaches **`97 ms`** as LM TTFP `93 ms` plus decode `4 ms` (0.6B measured; `101 ms` for 1.7B); `CosyVoice 2 Chunk OT-CFM` (`≈150 ms`; $160\ \mathrm{ms}$ with 3-token lookahead) and `Mimi + Moshi` ($160\ \mathrm{ms}$ algorithmic / $200\ \mathrm{ms}$ measured) all meet or sit right at the 200 ms line. The sole authority for latency decomposition is Chapter 13; this section reports only this model's measured value. The bar uses an illustrative 80 ms buffer plus 17 ms compute. The model measurement uses different stages.
 2. **Check Qwen2.5-Omni sliding-window DiT's clock**: Its first window waits for `24` current frames + `24` lookahead frames (48 frames total). In the HF DiT implementation, `repeats=2` expands the upstream $25\ \mathrm{Hz}$ Talker tokens into **$50\ \mathrm{Hz}$** mel frames (two frames per token), while `block_size` uses the config default of 24 and counts this 48-frame window. On the $50\ \mathrm{Hz}$ acoustic clock, $48 \times 20 = 960\ \mathrm{ms}$ of buffering plus ~$80\ \mathrm{ms}$ of ODE compute gives **`1,040 ms`**; there is no second $25\ \mathrm{Hz}$ clock. Large lookahead blocks still push onset into the second range.
 3. **Compare compute slopes in panel (b)**: Bottom green dash-dot single-step causal conv (Code2Wav / Mimi) stays constant at **`1×`** regardless of NFE, whereas CFG sliding DiT (red solid) climbs linearly—reaching roughly **`17×`** compute at the default 10-step Euler line (~$9\times$ even without CFG).
 
@@ -998,20 +998,22 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 <details>
 <summary>✅ Final Answer</summary>
 
-- **(3)–(4) BSQ bound & LFQ entropy**: Theoretical bound at $d = 13$ is **`1.4453`**, safely above measured max error **`0.665195`**; LFQ uniform distribution yields strictly lower entropy loss than collapsed constant inputs.
+- **(3)–(4) BSQ bound & LFQ entropy**: Theoretical bound at $d = 13$ is **`1.4453`**, safely above measured max error **`0.665195`**; LFQ uniform distribution yields strictly lower entropy loss than collapsed constant inputs. Use all 64 sign patterns at amplitude 2 for 6D LFQ, then repeat the all-positive vector 64 times. Losses are −3.6183 and approximately 0. Mixed-radix FSQ, 16D LFQ and 18D BSQ are extensions.
 
 </details>
 
 <a id="e03-10"></a>
 
-#### E03-10: Mimi Stride Chain, Parallel Split-RVQ, and WavLM Cosine Distillation
+#### E03-10: Mimi Pre-Attention Stack, Parallel Split-RVQ, and WavLM Cosine Distillation
 
-**Problem** (hand math + zero-GPU experiment): Mimi uses five causal $24\ \mathrm{kHz}$ conv stages `(k, s, d)`: `(8,4,1)`, `(10,5,1)`, `(12,6,1)`, `(16,8,1)`, `(4,2,1)`. On the script's $64 \times 8$ orthogonal semantic/acoustic latents, run parallel Split-RVQ (1 semantic VQ + 3 acoustic RVQ stages, $V = 8$ each). Using Eqs. (3-18)–(3-20), find total stride, frame rate, receptive field, Split-RVQ reconstruction MSE, and WavLM cosine distillation loss.
+**Problem.** Follow Eq. (3-18) at 24 kHz. Mimi starts with `(7,1,1)`, then pairs `(3,1,1)` with `(2s,s,1)` for each stride 4, 5, 6 and 8, ending with `(3,1,1)`. Find the stride, rate and local span before attention, then the total stride and rate after attention and 2× downsampling. Contrast a simplified five-layer chain using only `(2s,s,1)` for strides 4, 5, 6, 8, 2 and the ten-layer EnCodec comparison with middle strides 2, 4, 5, 8.
+
+Use Eqs. (3-19)–(3-20) to check the parallel Split-RVQ toy on 64 eight-dimensional frames (one semantic and three acoustic codebooks, eight entries each). Report MSE and WavLM cosine loss.
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Hand-verify stride and RF using prefix strides `1, 4, 20, 120, 960` in $R_l = R_{l-1} + (k_l - 1)S_{l-1}$.
+1. Start at `R=S=1`. For every layer add `(k−1)S` to R before multiplying S by the stride. The prefix strides `1, 4, 20, 120, 960` correspond only to the five-layer comparison.
 2. Run `chapter03_experiments` (`seed = 202603`) to verify the deterministic Split-RVQ MSE and distillation distance.
 
 </details>
@@ -1019,7 +1021,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 <details>
 <summary>🔑 Key Step</summary>
 
-- **Mimi geometry**: Pre-attention 10-layer causal SEANet stride $4\times 5\times 6\times 8 = 960$ ($25\ \mathrm{Hz}$) with pure conv receptive field **`4,280`** samples (**$178.33\ \mathrm{ms}$**), followed by 8-layer $10\ \mathrm{s}$ causal sliding attention and $s=2$ downsampling to total stride **`1,920`** (**`12.5 Hz`**).
+- **Mimi geometry**: Pre-attention 10-layer causal SEANet stride $4\times 5\times 6\times 8 = 960$ ($25\ \mathrm{Hz}$) with pure conv receptive field **`4,280`** samples (**$178.33\ \mathrm{ms}$**), followed by 8-layer $10\ \mathrm{s}$ causal sliding attention and $s=2$ downsampling to total stride **`1,920`** (**`12.5 Hz`**). The simplified five layers give stride 1920 and span 4944. The EnCodec chain gives stride 320 and span 1438. Both spans are in samples. Neither includes sliding attention.
 
 </details>
 
@@ -1056,7 +1058,7 @@ Also compute four single-stream bitrates: Single-Codec ($24{,}000/1{,}024\ \math
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Ultra-low single streams**: Single-Codec **`304.6875 bps`**; S3Tokenizer **`316.9925 bps`**; FocalCodec **`162.5 bps`**; TaDiCodec **`87.5 bps`**.
+- **Ultra-low single streams**: Single-Codec **`304.6875 bps`**; S3Tokenizer **`316.9925 bps`**; FocalCodec **`162.5 bps`**; TaDiCodec **`87.5 bps`**. These payloads use the ideal log vocabulary size. A fixed-width S3 index needs 13 bits, giving 25 × 13 = 325 bps before framing. The 32-codebook Mimi extension gives 4.40 kbps.
 
 </details>
 

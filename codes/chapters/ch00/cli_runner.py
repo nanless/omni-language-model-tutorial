@@ -530,6 +530,21 @@ class ExerciseSpec:
                     f"ExerciseSpec.{field_name} for {self.id!r} must be None, str, or callable"
                 )
 
+    @property
+    def textbook_ids(self) -> tuple[str, ...]:
+        """Resolve the book's exercise namespace without stealing a CLI alias."""
+        if self.id in {"E09-09", "E09-10", "E09-11", "E09-12"}:
+            return ()  # Additional lab-only exercises
+        if self.id.startswith("E21-"):
+            # Appendix B has four paired cards and four single-case cards.
+            groups = ((1, 2), (3, 4), (5, 6), (7, 8), (9,), (10,), (11,), (12,))
+            for number, cases in enumerate(groups, 1):
+                if self.id == f"E21-{number:02d}":
+                    return tuple(f"E21-{case:02d}" for case in cases)
+        if self.id.startswith("22."):
+            return tuple(alias for alias in self.aliases if alias.startswith("E22-"))
+        return (self.id,)
+
     def title(self, lang: str = "zh") -> str:
         """Return localized exercise title, falling back cleanly if one side is empty."""
         if lang == "en":
@@ -876,6 +891,11 @@ class ChapterCLI:
         for row in table_rows:
             line = " | ".join(_pad_display(row[i], widths[i]) for i in range(4)) + f" | {row[4]}"
             lines.append(line)
+        for spec in rows_specs:
+            if spec.textbook_ids != (spec.id,):
+                label = "Book" if lang == "en" else "正文"
+                extra = "CLI extension" if lang == "en" else "程序扩展题"
+                lines.append(f"{spec.id} → {label}: {', '.join(spec.textbook_ids) or extra}")
         return "\n".join(lines)
 
     def _format_list_json(
@@ -893,6 +913,11 @@ class ChapterCLI:
             "exercises": [
                 {
                     "id": spec.id,
+                    "textbook_ids": list(spec.textbook_ids),
+                    "extension": not spec.textbook_ids,
+                    "aliases": list(spec.aliases),
+                    "kernel": spec.kernel,
+                    "section": spec.section,
                     "tier": spec.tier,
                     "tier_badge": spec.tier_badge(lang),
                     "epistemic": spec.epistemic,

@@ -33,7 +33,7 @@ Before opening a terminal, try two zero-install single-file browser labs and the
    - **Case 01 (Ch. 3)**: Gluing 0.16 s streaming chunks end-to-end produces sharp seam pops (click ratio measures boundary spikes: `57.38`); blending seams with a complementary crossfade (Hann OLA, where adjacent window weights sum to 1) lowers clicks to `3.06` (`18.7×` smoother).
    - **Case 02 (Ch. 11, headphones recommended)**: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in `DUAL` mode without stopping, versus a real barge-in where the assistant yields within `150 ms`.
    - **Case 03 (Ch. 13)** This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. Holding internal precision fixed gives 14.62 dB at 4/32 and 12.33 dB at 8/4. The tail includes several operations.
-   - **Case 04 (Ch. 19)**: Four Mandarin `/ma/` tones carry four distinct meanings; flattening their pitch contour to a constant `192 Hz` collapses all four words into one monotone.
+   - **Case 04 (§3.3.4)** Listen for the missing pitch cue. The simulation keeps the vowel formants of Mandarin `/ma/` while setting the fundamental frequency of all four tones to `192 Hz`.
 
 ### Step 2: Know the 5 Top Folders & Install Zero-GPU Python in 5 Minutes
 

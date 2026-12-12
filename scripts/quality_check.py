@@ -802,7 +802,7 @@ def check_chapters(manifest: dict, errors: list[str], *, root: Path = ROOT) -> t
             ks = [k for _, k in numeric_tags]
             if ks != list(range(1, len(ks) + 1)):
                 errors.append(f"Non-monotonic \\tag numbering in {display}: {ks}")
-        total_tags += len(ALL_TAG_RE.findall(text))
+        total_tags += len(numeric_tags)
 
         # Unique & monotonic <a id="eXX-YY"></a> exercise anchors
         ch_ex = EXERCISE_ANCHOR_RE.findall(text)

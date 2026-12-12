@@ -345,7 +345,7 @@
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
     <p class="course-kicker">4 Featured A/B Failure Contrasts · Locked Equal Gain</p>
     <h2 id="course-cases-title">Hear What Goes Wrong Before Reading a Single Proof</h2>
-    <p class="course-section-intro">Spend one minute listening to four everyday voice-AI failure modes before opening any equations. Each A/B pair is synthesized deterministically on CPU at the exact same export gain so you hear the bug in Track A and the fix in Track B immediately. All 104 additional chapter WAVs (112 clips across 18 chapters) are indexed in the <a href="#audio-assets">Audio Map below</a>.</p>
+    <p class="course-section-intro">Listen at low volume. These four synthetic pairs share one export gain within each pair. Compare seams, two different conversational responses, precision settings and pitch contours. A is the reference in the last example.</p>
     <p class="course-safety-banner" role="note"><strong>Volume Safety Notice:</strong> Lower your device volume before pressing Play. Autoplay is disabled and only one track plays at a time. Case 2 is stereo (Left ear = You, Right ear = Assistant); headphones are recommended.</p>
     <div class="course-ab-grid">
       <article class="course-ab-card" data-accent="blue">
@@ -384,7 +384,7 @@
           <span class="course-ab-badge">Stereo L=You / R=Assistant · Headphones</span>
         </div>
         <h3>How Does an Agent Tell "Uh-Huh" From a Real Interruption?</h3>
-        <p class="course-ab-desc">Put on headphones: both clips overlap your voice with the assistant. In A, a brief "uh-huh" at 1.10–1.42 s signals agreement, so the assistant keeps speaking smoothly; in B, a decisive interruption at 1.30 s makes the assistant yield within 0.15 s and pivot cleanly at 2.65 s.</p>
+        <p class="course-ab-desc">The left channel marks the user and the right channel the assistant. In A a brief backchannel at 1.10–1.42 s overlaps ongoing speech. In B the user interrupts at 1.30 s and the assistant stops at 1.45 s. Both responses were scripted.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
@@ -404,7 +404,7 @@
         <div class="course-ab-links">
           <a href="11_full-duplex-dialogue.html#sec-11-2">Read Ch 11 · Turn-Taking &amp; Rollback →</a>
           <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Open Lab 4</a>
-          <a href="../codes/chapters/ch11/audio/MANIFEST.json">ch09 Manifest</a>
+          <a href="../codes/chapters/ch11/audio/MANIFEST.json">ch11 Manifest</a>
         </div>
       </article>
 
@@ -434,17 +434,17 @@
         <div class="course-ab-links">
           <a href="13_streaming-serving-edge.html#sec-13-3">Read Ch 13 · Heterogeneous Quantization →</a>
           <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Open Lab 6</a>
-          <a href="../codes/chapters/ch13/audio/MANIFEST.json">ch12 Manifest</a>
+          <a href="../codes/chapters/ch13/audio/MANIFEST.json">ch13 Manifest</a>
         </div>
       </article>
 
       <article class="course-ab-card" data-accent="plum">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 04 · Ch 19 Tonal Pitch Loss</p>
+          <p class="course-ab-tag">CASE 04 · Ch 3 · Tone cues</p>
           <span class="course-ab-badge">16 kHz Mandarin /ma/ 4 Tones · Equal Gain</span>
         </div>
-        <h3>Why Can Ultra-Low Bitrates Erase Four Different Words?</h3>
-        <p class="course-ab-desc">Ultra-low-bitrate tokenizers trained mostly on English often throw away fine pitch contours. Listen to Track A, where four Mandarin /ma/ tones (flat, rising, dipping, falling) distinguish four meanings; in Track B, coarse quantization flattens pitch to a constant 192 Hz and all four words collapse into one monotone.</p>
+        <h3>What does pitch contribute to tone?</h3>
+        <p class="course-ab-desc">Listen to the rising and falling contours in A. In B the synthesizer sets the fundamental frequency to 192 Hz while retaining the vowel formants. This isolates one cue to Mandarin tone.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
@@ -455,16 +455,16 @@
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case04-b">B · Bug: Coarse Quantization Flattened to 192 Hz</h4>
+              <h4 id="case04-b">B · Fixed pitch at 192 Hz</h4>
               <span class="course-ab-metric">Tone collapse · Meaning lost</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"></audio>
           </div>
         </div>
         <div class="course-ab-links">
-          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Read Ch 19 · Tonal &amp; Multilingual Shift →</a>
+          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Read Ch 3 · Tone cues →</a>
           <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open Lab 1</a>
-          <a href="../codes/chapters/ch19/audio/MANIFEST.json">ch18 Manifest</a>
+          <a href="../codes/chapters/ch19/audio/MANIFEST.json">ch19 Manifest</a>
         </div>
       </article>
     </div>
@@ -517,7 +517,7 @@
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>05 · Ch 9–12</span><strong>Data, RL &amp; Serving</strong></div>
+        <div class="course-task-meta"><span>05 · Ch 9–13</span><strong>Data, RL &amp; Serving</strong></div>
         <h3>Data Pretraining, Audio RL &amp; Edge Serving</h3>
         <p>Ch 9 details large-scale audio curation, deduplication, and 4-modality pretraining; Ch 10 covers anti-forgetting SFT and audio RL (GRPO / DiffRO); Ch 13 tackles disaggregated serving, few-step distillation, and mixed quantization.</p>
         <div class="course-task-links">
@@ -527,12 +527,12 @@
         </div>
       </article>
       <article class="course-task-card">
-        <div class="course-task-meta"><span>06 · Ch 14–18</span><strong>Red Lines &amp; Frontiers</strong></div>
+        <div class="course-task-meta"><span>06 · Ch 14–19</span><strong>Red Lines &amp; Frontiers</strong></div>
         <h3>Evaluation, Safety &amp; Five Frontier Extensions</h3>
         <p>Apply four evaluation red lines, apples-to-apples selection trees, and four-layer open-weight licensing, then branch into mic-array front-ends, continuous/diffusion audio LMs, latent watermarks, avatars/VLA, and tonal/clinical acoustics.</p>
         <div class="course-task-links">
           <a href="14_evaluation-benchmarks-selection.html">Ch 14 · Eval &amp; Selection →</a>
-          <a href="15_spatial-array-enhancement-bridge.html">Ch 15–18 Frontiers →</a>
+          <a href="15_spatial-array-enhancement-bridge.html">Ch 15–19 Frontiers →</a>
         </div>
       </article>
     </div>
@@ -607,23 +607,23 @@
           <a href="00a_quickstart.html">00a Quickstart</a>
           <a href="00_math-foundations.html#sec-0-1">Gate 1A</a>
           <a href="01_problem-definition.html">01 Paradigms</a>
-          <a href="11_full-duplex-dialogue.html">09 Duplex</a>
-          <a href="12_voice-agent-engineering.html">10 Agents</a>
-          <a href="14_evaluation-benchmarks-selection.html">13 Selection</a>
+          <a href="11_full-duplex-dialogue.html">11 Duplex</a>
+          <a href="12_voice-agent-engineering.html">12 Agents</a>
+          <a href="14_evaluation-benchmarks-selection.html">14 Selection</a>
         </div>
       </li>
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">Core Spine · ~6 weeks</span></div>
         <h3>Core Algorithms &amp; Voice Agent Spine</h3>
-        <p>Built for beginners and speech/ML/voice engineers: progress linearly through Gates 1A → 1B → 2a → 2b and Chapters 0–13 (skip Appendix C on pass one), pair Ch 19 §19.1 tonal speech with Ch 5 §5.3, and ship HB-07.</p>
+        <p>Built for beginners and speech/ML/voice engineers: progress linearly through Gates 1A → 1B → 2a → 2b and Chapters 0–14 (skip Appendix C on pass one), pair Ch 3 §3.3.4 tonal speech with Ch 5 §5.3, and ship HB-07.</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 4-Gate Math</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 Codecs</a>
           <a href="04_multistream-omni-architectures.html">04 Backbones</a>
           <a href="05_asr-translation-speaker.html#sec-5-3">05–08 Tasks</a>
           <a href="09_data-engineering-and-multimodal-pretraining.html">09 Data/Pretrain</a>
-          <a href="10_sft-preference-and-audio-rl.html">11–12 RL/Serving</a>
-          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">18.1 Tonal/CS</a>
+          <a href="10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
+          <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 Tone</a>
           <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
         </div>
       </li>
@@ -635,22 +635,22 @@
           <a href="00_math-foundations.html">00 Self-Check</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 Acoustics</a>
           <a href="04_multistream-omni-architectures.html">04 Backbones</a>
-          <a href="12_voice-agent-engineering.html">10 Transport</a>
-          <a href="13_streaming-serving-edge.html">12 Quantization</a>
-          <a href="15_spatial-array-enhancement-bridge.html">14 Array Bridge</a>
+          <a href="12_voice-agent-engineering.html">12 Transport</a>
+          <a href="13_streaming-serving-edge.html">13 Quantization</a>
+          <a href="15_spatial-array-enhancement-bridge.html">15 Array Bridge</a>
         </div>
       </li>
       <li style="border-top-color:var(--plum);">
         <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">Full Monograph · 10–14 weeks</span></div>
         <h3>Frontier Research &amp; Capstone Deployment</h3>
-        <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–V (Ch 15–18), and pair all 8 Layer-2 handbooks with multi-GPU and HB-07 deployment.</p>
+        <p>Built for researchers and full-stack builders: complete Track B, master all six Gate 3 proofs in Appendix C and Frontier Extensions I–V (Ch 15–19), and pair all 8 Layer-2 handbooks with multi-GPU and HB-07 deployment.</p>
         <div class="course-route-chips">
           <a href="22_appendix-advanced-math.html">App C Gate 3</a>
-          <a href="15_spatial-array-enhancement-bridge.html">14 Spatial</a>
-          <a href="16_continuous-and-diffusion-audio-lm.html">15 Continuous</a>
-          <a href="17_safety-watermarking-privacy.html">16 Safety</a>
-          <a href="18_embodied-av-avatars-gui-agents.html">17 Embodied AV</a>
-          <a href="19_clinical-neuro-and-scientific-acoustics.html">18 Tonal/Bio</a>
+          <a href="15_spatial-array-enhancement-bridge.html">15 Spatial</a>
+          <a href="16_continuous-and-diffusion-audio-lm.html">16 Continuous</a>
+          <a href="17_safety-watermarking-privacy.html">17 Safety</a>
+          <a href="18_embodied-av-avatars-gui-agents.html">18 Embodied AV</a>
+          <a href="19_clinical-neuro-and-scientific-acoustics.html">19 Tonal/Bio</a>
           <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone</a>
           <a href="research/index.html">8 Source Handbooks</a>
         </div>
