@@ -55,6 +55,7 @@ def _synthesize_formant_phrase(
     breath_level: float,
     rng: np.random.Generator,
     overdrive: float = 1.0,
+    diagnostics: dict | None = None,
     breath_lowpass_cutoff_hz: float | None = None,
 ) -> np.ndarray:
     """Synthesize a 4-syllable harmonic formant speech-like utterance at 16 kHz."""
@@ -112,6 +113,10 @@ def _synthesize_formant_phrase(
     sig = (sig + breath_level * breath) * (0.18 + 0.82 * syl_env) * amp_scale
 
     # Optional soft/hard overdrive simulating CFG spectral saturation & clipping
+    if diagnostics is not None:
+        diagnostics["overdrive"] = overdrive
+        diagnostics["above_limit_fraction"] = float(np.mean(np.abs(sig * overdrive) > 0.92))
+        control = sig.copy()  # same random breath and spectrum, no drive or clipping
     if overdrive > 1.0:
         sig = np.clip(sig * overdrive, -0.92, 0.92)
 
@@ -119,6 +124,11 @@ def _synthesize_formant_phrase(
     ramp = 0.5 * (1.0 - np.cos(np.pi * np.arange(fade) / fade))
     sig[:fade] *= ramp
     sig[-fade:] *= ramp[::-1]
+    if diagnostics is not None:
+        control[:fade] *= ramp
+        control[-fade:] *= ramp[::-1]
+        diagnostics["control_threshold_fraction"] = float(np.mean(np.abs(control) >= 0.919))
+        diagnostics["post_fade_threshold_fraction"] = float(np.mean(np.abs(sig) >= 0.919))
     return sig
 
 
@@ -147,7 +157,7 @@ def _high_band_ratio(sig: np.ndarray, cutoff_hz: float = 2400.0) -> float:
     return float(np.sum(spec[freqs >= cutoff_hz]) / max(float(np.sum(spec)), 1e-12))
 
 
-def synthesize_all_ch06_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch06_assets(*, cfg_diagnostics: dict | None = None) -> tuple[dict[str, bytes], dict]:
     """Synthesize all 6 deterministic Chapter 6 WAVs and strict MANIFEST metadata."""
     rng = np.random.default_rng(SEED)
 
@@ -258,6 +268,7 @@ def synthesize_all_ch06_assets() -> tuple[dict[str, bytes], dict]:
             breath_level=0.014 if w_val < 5.0 else 0.032,
             rng=rng,
             overdrive=overdrive,
+            diagnostics=None if cfg_diagnostics is None else cfg_diagnostics.setdefault(fname, {}),
         )
         cfg_wavs_raw[fname] = sig_cfg
         clip_frac = float(np.mean(np.abs(sig_cfg) >= 0.919))
@@ -331,6 +342,13 @@ def synthesize_all_ch06_assets() -> tuple[dict[str, bytes], dict]:
             "sha256": sha,
             "description": desc,
         }
+        if cfg_diagnostics is not None and fname in cfg_diagnostics:
+            pcm = np.rint(np.clip(sig, -1, 1) * 32767)
+            cfg_diagnostics[fname].update(
+                mean_ode_overshoot=extra_fields["mean_ode_overshoot"],
+                pcm_full_scale_count=int(np.count_nonzero(np.abs(pcm) == 32767)),
+                pcm_peak_dbfs=float(20 * np.log10(np.max(np.abs(pcm)) / 32767.0)),
+            )
         entry.update(extra_fields)
         files_meta.append(entry)
 
@@ -422,8 +440,8 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             f"  6. ch06_cfg_w8_overshoot.wav      — w_cfg={c_w8['w_cfg']:.1f}: overshoot={c_w8['mean_ode_overshoot']:.3f}, clip={c_w8['waveform_clip_fraction']:.3f}, hiBand={c_w8['high_band_energy_ratio']:.3f}, RMS={c_w8['rms_dbfs']:.2f} dBFS",
             "  Listening Cues (fixed volume — do not re-normalize!):",
             "    - Compare #4 (w=1) -> #5 (w=3): vowel formant separation sharpens cleanly with zero clipping.",
-            "    - Switch to #6 (w=8): radial ODE overshoot (+0.482) drives harsh metallic ringing,",
-            f"      {100.0 * c_w8['waveform_clip_fraction']:.1f}% hard-clipped samples, and a +7.3 dB loudness surge (see E06-08).",
+            "    - #6 (w=8) combines spectral changes with 2.35x drive and a ±0.92 limiter.",
+            f"      {100.0 * c_w8['waveform_clip_fraction']:.1f}% of samples reach |x| >= 0.919 before export gain. PCM peak: -1.11 dBFS.",
             "========================================================================",
         ]
     else:
@@ -446,7 +464,7 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             f"  6. ch06_cfg_w8_overshoot.wav      — 过引导 w={c_w8['w_cfg']:.1f}：过冲={c_w8['mean_ode_overshoot']:.3f}，削波={c_w8['waveform_clip_fraction']:.3f}，高频比={c_w8['high_band_energy_ratio']:.3f}，RMS={c_w8['rms_dbfs']:.2f} dBFS",
             "  听辨要点（保持播放器音量不变，切勿自动响度均衡）：",
             "    - 对比 #4 (w=1) -> #5 (w=3)：共振峰轮廓明显变清晰、元音区分度提升且零削波。",
-            f"    - 切至 #6 (w=8)：ODE 外推过冲（{c_w8['mean_ode_overshoot']:.3f}）带来刺耳金属振铃、{100.0 * c_w8['waveform_clip_fraction']:.1f}% 样本硬削波与 +7.3 dB 响度爆表（对应 E06-08）。",
+            f"    - 切至 #6 (w=8)：频谱变化叠加 2.35 倍过驱动和 ±0.92 限幅，导出前 {100.0 * c_w8['waveform_clip_fraction']:.1f}% 的样本满足 |x| ≥ 0.919，PCM 峰值为 −1.11 dBFS。",
             "========================================================================",
         ]
     return "\n".join(lines)

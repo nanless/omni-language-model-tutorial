@@ -61,7 +61,11 @@ def _cached_tracks() -> dict[str, np.ndarray]:
 
 def _run_e07_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E07-01 [T1]: Symmetric CLAP InfoNCE B=3 hard-negative batch (S_ii=0.85, S_ij=0.55, T=0.10) & 4x4 orthogonal limit."""
-    # Exact unit vectors in R^4 realizing equicorrelated S_ii = 0.85 and S_{i!=j} = 0.55:
+    paper = clap_infonce_loss_and_grad(np.eye(2), np.array([[.8, .6], [.6, .8]]), temperature=.5)
+    if trace:
+        print("题面" if lang == "zh" else "Worked example", "B=2, T=0.5",
+              f"audio→text={paper['loss_a2t']:.6f}, text→audio={paper['loss_t2a']:.6f}")
+    # Exact unit vectors in R^6 realizing equicorrelated S_ii = 0.85 and S_{i!=j} = 0.55:
     # Let u_i in R^3 be orthonormal; set a_i = [alpha * e_i, sqrt(1 - alpha^2)] and
     # t_i = [beta * e_i + gamma * (1_3 - e_i), delta] with exact inner products 0.85 and 0.55.
     # Simpler exact construction: Gram-factor a_i = I_3 padded with 0, and t_i in R^4 with
@@ -87,14 +91,18 @@ def _run_e07_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     if trace:
         if lang == "en":
             print(format_trace_step(1, "3x3 hard-negative cosine similarity S (T=0.10)", np.round(res3["similarity"], 4)))
-            print(format_trace_step(2, "3x3 symmetric InfoNCE & MI LB", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, sym_diff={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, MI_lb={res3['mi_lower_bound_nats']:.6f} nats"))
+            print(format_trace_step(2, "3x3 symmetric InfoNCE & batch estimate", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, sym_diff={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, batch_estimate={res3['mi_lower_bound_nats']:.6f} nats"))
             print(format_trace_step(3, "4x4 orthogonal limit S=0 vs ln(4)", f"loss={res4_orth['loss']:.6f}, exact ln(4)={math.log(4.0):.6f}, err={abs(res4_orth['loss']-math.log(4.0)):.2e}"))
         else:
             print(format_trace_step(1, "3x3 难负例余弦相似度矩阵 S (T=0.10)", np.round(res3["similarity"], 4)))
-            print(format_trace_step(2, "3x3 对称 InfoNCE 损失与互信息下界", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, 对称差={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, MI下界={res3['mi_lower_bound_nats']:.6f} nats"))
+            print(format_trace_step(2, "3x3 对称 InfoNCE 损失与单批估计", f"p_pos={p_pos:.6f}, loss={res3['loss']:.6f}, 对称差={abs(res3['loss_a2t']-res3['loss_t2a']):.2e}, 单批估计={res3['mi_lower_bound_nats']:.6f} nats"))
             print(format_trace_step(3, "4x4 正交退化极限 S=0 对比 ln(4)", f"loss={res4_orth['loss']:.6f}, 精确 ln(4)={math.log(4.0):.6f}, 误差={abs(res4_orth['loss']-math.log(4.0)):.2e}"))
 
     return {
+        "batch2_loss_a2t": round(paper["loss_a2t"], 6),
+        "batch2_loss_t2a": round(paper["loss_t2a"], 6),
+        "batch2_loss": round(paper["loss"], 6),
+        "batch2_mi_estimate_nats": round(paper["mi_lower_bound_nats"], 6),
         "batch3_p_pos": round(p_pos, 6),
         "batch3_loss": round(float(res3["loss"]), 6),
         "batch3_symmetry_diff": abs(float(res3["loss_a2t"]) - float(res3["loss_t2a"])),

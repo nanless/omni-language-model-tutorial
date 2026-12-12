@@ -11,7 +11,7 @@ import wave
 import numpy as np
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from codes.chapters.ch06.chapter06_experiments import run_all_experiments
+from codes.chapters.ch06.chapter06_experiments import _run_e06_01, _run_e06_18, run_all_experiments
 from codes.chapters.ch06.core.tts_align_prosody import (
     ar_tts_entropy_and_loop_detector,
     attention_monotonicity_and_skip_probe,
@@ -47,6 +47,7 @@ from codes.chapters.ch06.examples.generate_ch06_audio import (
     EXPECTED_WAVS,
     MANIFEST_NAME,
     check_audio,
+    synthesize_all_ch06_assets,
 )
 
 
@@ -268,6 +269,31 @@ class TestChapter06FlowG2PCore(unittest.TestCase):
                 ) / (2.0 * eps)
                 self.assertLess(abs(float(res_soft["grad_v_pred"][r, c]) - fd), 1e-8)
 
+    def test_ctc_competition_requires_reachable_paths(self):
+        x = np.log([[.01, .01, .98]] * 2)
+        # Of nine paths only AB emits AB. BB would require a separating blank.
+        plain = ctc_gop_segmentation_free(x, [1, 2])
+        self.assertAlmostEqual(math.exp(plain["canonical_log_prob"]), .0098)
+        first = plain["per_phoneme"][0]
+        self.assertEqual(first["reachable_substitutions"], 0)
+        self.assertEqual(first["gop_sf"], 0)
+        self.assertFalse(first["has_competition"])
+        extra = ctc_gop_segmentation_free(x, [1, 2], include_deletion=True)["per_phoneme"][0]
+        self.assertEqual(extra["comparison_status"], "deletion_only")
+        self.assertAlmostEqual(extra["gop_sf"], math.log(.0098 / (.0098 + .98)))
+        with self.assertRaises(ValueError):
+            ctc_gop_segmentation_free(x, [2, 2])
+        longer = ctc_gop_segmentation_free(np.vstack([x, x[0]]), [1, 2])
+        self.assertEqual(longer["per_phoneme"][0]["reachable_substitutions"], 1)
+
+    def test_sway_closed_bound(self):
+        upper = 2 / (math.pi - 2)
+        grid = sway_sampling_grid(8, upper)
+        self.assertTrue(np.all(np.diff(grid) > 0))
+        self.assertAlmostEqual(float(np.diff(grid).min()), .00220607, places=7)
+        with self.assertRaises(ValueError):
+            sway_sampling_grid(8, upper + .01)
+
     def test_sway_sampling_grid_and_ode_convergence_order(self):
         g_unif = sway_sampling_grid(8, sway_coef=0.0)
         g_sway = sway_sampling_grid(8, sway_coef=-1.0)
@@ -409,6 +435,36 @@ class TestChapter06ExperimentsAndAudio(unittest.TestCase):
         self.assertTrue(res1["E06-16"]["unedited_preserved_exact"])
         self.assertLess(res1["E06-17"]["fa_shift_vowel"], -1.0)
         self.assertGreater(res1["E06-17"]["sf_shift_vowel"], -0.05)
+
+    def test_worked_entropy_and_rewards(self):
+        paper = _run_e06_01()["worked_example"]
+        expected = [-p * math.log(p) - (1-p) * math.log((1-p) / 15) for p in (.72, .14, .96)]
+        np.testing.assert_allclose(paper["nats"], expected, atol=5e-5, rtol=0)
+        np.testing.assert_allclose(paper["bits"], np.array(expected) / math.log(2), atol=5e-5, rtol=0)
+        self.assertEqual(paper["spike_steps"], [4])
+        self.assertEqual(paper["loop_steps"], [8, 9, 10, 11])
+        scores = _run_e06_18()["scores"]
+        for key, values in (("balanced", (.9186, .7078, .6661)),
+                            ("wer_heavy", (.9760, .9505, .7509)),
+                            ("wer_only", (.985, .995, .780))):
+            self.assertEqual(tuple(scores[key][n] for n in ("healthy", "robotic", "loop")), values)
+
+    def test_pre_export_overdrive_control(self):
+        diagnostics = {}
+        synthesize_all_ch06_assets(cfg_diagnostics=diagnostics)
+        name = "ch06_cfg_w8_overshoot.wav"
+        d = diagnostics[name]
+        self.assertEqual(d["overdrive"], 2.35)
+        self.assertEqual(d["mean_ode_overshoot"], .4822)
+        self.assertAlmostEqual(d["above_limit_fraction"], 5509 / 38400)
+        self.assertAlmostEqual(d["post_fade_threshold_fraction"], 5515 / 38400)
+        self.assertAlmostEqual(d["control_threshold_fraction"], 10 / 38400)
+        with wave.open(str(AUDIO_DIR / name)) as f:
+            samples = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2").astype(float)
+        self.assertEqual(len(samples), 38400)
+        self.assertLess(np.max(np.abs(samples)), 32767)
+        self.assertEqual(d["pcm_full_scale_count"], 0)
+        self.assertAlmostEqual(d["pcm_peak_dbfs"], 20 * math.log10(.88), places=3)
 
     def test_deterministic_audio_and_shared_gains(self):
         check_audio(AUDIO_DIR)

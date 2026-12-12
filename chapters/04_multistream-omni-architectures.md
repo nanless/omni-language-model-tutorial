@@ -1351,7 +1351,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 <details>
 <summary>✅ 最终答案</summary>
 
-- **单卡低延迟商用**：仅 **Qwen3-Omni-30B-A3B**（假设采用量化后占用 $64\ \mathrm{GiB}$、$234\ \mathrm{ms}$、$0.67\ \mathrm{h}$）满足全部条件。
+- **单卡低延迟商用**：以 $64\ \mathrm{GiB}$ 量化占用、$234\ \mathrm{ms}$ 首包和 $0.67\ \mathrm{h}$ 输入上限为例，表中仅 **Qwen3-Omni-30B-A3B** 满足条件。
 - **10 小时超长音频分析**：仅 **Qwen3.5-Omni-Flash-API**（首包 $235\ \mathrm{ms}$）覆盖 $10.0\ \mathrm{h}$ 连续上下文。
 - **端侧短指令听觉理解**：仅 **Gemma-4-E4B**（$6.5\ \mathrm{GiB}$、$200\ \mathrm{ms}$、上限 $30\ \mathrm{s}$）同时过关。
 

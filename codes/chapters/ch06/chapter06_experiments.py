@@ -82,6 +82,22 @@ def _run_e06_01(*, trace: bool = False, lang: str = "zh") -> dict:
 
     det = ar_tts_entropy_and_loop_detector(probs_seq, tokens_seq, ngram_n=2, ngram_window=8)
     ln2 = math.log(2.0)
+    peaks = [0.72] * 4 + [0.14] + [0.96] * 7
+    probs16 = np.stack([_make_peaked_row(16, token, prob)
+                        for token, prob in zip(tokens_seq, peaks)])
+    det16 = ar_tts_entropy_and_loop_detector(probs16, tokens_seq, ngram_n=2, ngram_window=8)
+    values = det16["entropies_nats"][[0, 4, 8]]
+    paper = {
+        "vocab": 16,
+        "peak_probs": [peaks[t] for t in (0, 4, 8)],
+        "nats": np.round(values, 4).tolist(),
+        "bits": np.round(values / ln2, 4).tolist(),
+        "spike_steps": det16["entropy_spike_steps"],
+        "loop_steps": det16["high_confidence_loop_steps"],
+    }
+    if trace:
+        print("题面" if lang == "zh" else "Worked example", "V=16", paper)
+        print("扩展" if lang == "zh" else "Extension", "V=32, p=[0.55, 1/32, 0.97]")
     h_healthy_bits = float(det["entropies_nats"][0]) / ln2
     h_uniform_bits = float(det["entropies_nats"][4]) / ln2
     h_loop_bits = float(det["entropies_nats"][8]) / ln2
@@ -99,6 +115,7 @@ def _run_e06_01(*, trace: bool = False, lang: str = "zh") -> dict:
             print(format_trace_step(2, "异常检测结果", f"熵峰步={det['entropy_spike_steps']}，高置信循环步={det['high_confidence_loop_steps']}"))
             print(format_trace_step(3, "重复感知采样（recent=[3,1,1]）", f"P(tok 1): {rep_fix['probs_before'][1]:.4f} -> {rep_fix['probs_after'][1]:.6f}（硬屏蔽={rep_fix['hard_masked_token']}）"))
     return {
+        "worked_example": paper,
         "max_entropy_nats": round(det["max_entropy_nats"], 4),
         "max_entropy_bits": round(h_uniform_bits, 4),
         "healthy_step0_h": round(float(det["entropies_nats"][0]), 4),
@@ -615,29 +632,38 @@ def _run_e06_17(*, trace: bool = False, lang: str = "zh") -> dict:
 
 
 def _run_e06_18(*, trace: bool = False, lang: str = "zh") -> dict:
-    r_balanced = tts_reward_signal_bundle(asr_wer=0.015, sim_o=0.78, duration_ratio=1.03, loop_count=0)
-    r_hacked = tts_reward_signal_bundle(asr_wer=0.005, sim_o=0.35, duration_ratio=1.65, loop_count=0)
-    r_hacked_wer_only = tts_reward_signal_bundle(
-        asr_wer=0.005, sim_o=0.35, duration_ratio=1.65, loop_count=0,
-        weights=(0.90, 0.04, 0.03, 0.03),
-    )
-    r_loop = tts_reward_signal_bundle(asr_wer=0.22, sim_o=0.76, duration_ratio=1.40, loop_count=3)
-    if trace:
-        if lang == "en":
-            print(format_trace_step(1, "Balanced TTS candidate", f"composite={r_balanced['composite_reward']:.4f} (min_comp={r_balanced['min_component']:.4f})"))
-            print(format_trace_step(2, "WER-hacked robotic voice (SIM=0.35, dur=1.65x)", f"WER-heavy reward={r_hacked_wer_only['composite_reward']:.4f} masks min_comp={r_hacked_wer_only['min_component']:.4f} (gap={r_hacked_wer_only['reward_hacking_gap']:.4f})"))
-            print(format_trace_step(3, "Balanced weights catch the hack & loop", f"hacked_bal={r_hacked['composite_reward']:.4f}, loop_bal={r_loop['composite_reward']:.4f}"))
-        else:
-            print(format_trace_step(1, "均衡候选语音", f"综合分={r_balanced['composite_reward']:.4f}（最短板={r_balanced['min_component']:.4f}）"))
-            print(format_trace_step(2, "单指标 WER 刷分（音色坍塌 SIM=0.35）", f"WER 重权总分虚高 {r_hacked_wer_only['composite_reward']:.4f}，掩盖短板 {r_hacked_wer_only['min_component']:.4f}（缺口 {r_hacked_wer_only['reward_hacking_gap']:.4f}）"))
-            print(format_trace_step(3, "均衡权重识别刷分与复读循环", f"刷分均衡分={r_hacked['composite_reward']:.4f}，复读均衡分={r_loop['composite_reward']:.4f}"))
+    candidates = {
+        "healthy": (0.015, 0.78, 1.03, 0),
+        "robotic": (0.005, 0.35, 1.65, 0),
+        "loop": (0.22, 0.76, 1.40, 3),
+    }
+    columns = {
+        "balanced": (0.45, 0.30, 0.15, 0.10),
+        "wer_heavy": (0.90, 0.04, 0.03, 0.03),
+        "wer_only": (1.0, 0.0, 0.0, 0.0),
+    }
+    scores = {}
+    for idx, (label, weights) in enumerate(columns.items(), 1):
+        row = {}
+        for name, (wer, sim, duration, loops) in candidates.items():
+            reward = tts_reward_signal_bundle(asr_wer=wer, sim_o=sim, duration_ratio=duration,
+                                              loop_count=loops, weights=weights)
+            row[name] = round(reward["composite_reward"], 4)
+            if label == "wer_heavy" and name == "robotic":
+                minimum = round(reward["min_component"], 4)
+                gap = round(reward["reward_hacking_gap"], 4)
+        scores[label] = row
+        if trace:
+            title = ("均衡", "重 WER", "仅 WER")[idx - 1] if lang == "zh" else label
+            print(format_trace_step(idx, title, row))
     return {
-        "balanced_composite": round(r_balanced["composite_reward"], 4),
-        "hacked_balanced_w": round(r_hacked["composite_reward"], 4),
-        "hacked_wer_heavy_w": round(r_hacked_wer_only["composite_reward"], 4),
-        "hacked_min_component": round(r_hacked_wer_only["min_component"], 4),
-        "hacked_gap": round(r_hacked_wer_only["reward_hacking_gap"], 4),
-        "loop_composite": round(r_loop["composite_reward"], 4),
+        "scores": scores,
+        "balanced_composite": scores["balanced"]["healthy"],
+        "hacked_balanced_w": scores["balanced"]["robotic"],
+        "hacked_wer_heavy_w": scores["wer_heavy"]["robotic"],
+        "hacked_min_component": minimum,
+        "hacked_gap": gap,
+        "loop_composite": scores["balanced"]["loop"],
     }
 
 

@@ -109,19 +109,21 @@ def sway_sampling_grid(n_steps: int, sway_coef: float = -1.0) -> np.ndarray:
 
     Textbook anchor: Ch 06 §6.2.3, Eq. (6-13)–(6-14) (E06-07).
     f_sway(u; s) = u + s * (cos(pi * u / 2) - 1 + u),  u in [0, 1].
-    Strictly non-decreasing iff f'_sway(u; s) >= 0 on [0, 1], giving s in [-1.0, 2 / (pi - 2)).
+    Non-decreasing iff f'_sway(u; s) >= 0 on [0, 1], giving s in [-1.0, 2 / (pi - 2)].
     Negative s (default s = -1.0) packs denser steps near tau = 0 where coarse
     alignment & formant structure lock in. Returns shape (n_steps + 1,).
     """
     if n_steps < 1:
         raise ValueError("n_steps must be >= 1")
     upper_s = 2.0 / (math.pi - 2.0)  # ~1.751938
-    if not (-1.0 <= sway_coef < upper_s):
-        raise ValueError(f"sway_coef must lie in [-1.0, {upper_s:.4f}) for monotonicity")
+    if not (-1.0 <= sway_coef <= upper_s):
+        raise ValueError(f"sway_coef must lie in [-1.0, {upper_s}] for monotonicity")
     u = np.linspace(0.0, 1.0, n_steps + 1, dtype=np.float64)
     grid = u + sway_coef * (np.cos(0.5 * math.pi * u) - 1.0 + u)
     grid[0] = 0.0
     grid[-1] = 1.0
+    if np.any(np.diff(grid) <= 0.0):
+        raise ValueError("Sway time grid lost floating-point resolution; reduce n_steps")
     return grid
 
 

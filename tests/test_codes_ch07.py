@@ -9,6 +9,7 @@ import numpy as np
 
 from codes.chapters.ch07.chapter07_experiments import run_all_experiments
 from codes.chapters.ch07.core.clap_infonce_ser import (
+    audio_attention_share,
     average_precision_binary,
     clap_infonce_loss_and_grad,
     clap_zeroshot_classify,
@@ -48,6 +49,37 @@ from codes.chapters.ch07.examples.generate_ch07_audio import (
 
 
 class TestCh07ClapAndPerception(unittest.TestCase):
+    def test_softmax_mass_uses_all_logits(self):
+        for shift in (0, -10000, 10000):
+            audio = np.full(2, shift)
+            self.assertAlmostEqual(audio_attention_share(audio, [shift-2, shift+2]),
+                                   2 / (2 + math.exp(-2) + math.exp(2)))
+            self.assertAlmostEqual(audio_attention_share(audio, audio), .5)
+            self.assertEqual(audio_attention_share(audio, []), 1)
+        with self.assertRaises(ValueError):
+            audio_attention_share([], [0])
+        tiny = simulate_acoustic_attention_decay([1], n_audio_tokens=1, cross_modal_logit_gap=80,
+                                                  self_echo_drift=0)
+        self.assertAlmostEqual(math.log(tiny["final_audio_attn"][0]), -80)
+
+    def test_temperature_peaks_depend_on_candidates(self):
+        import json
+        from pathlib import Path
+        # Independent two-class stationary equation, then six-class grid from the figure.
+        x = .2 / .156438
+        self.assertAlmostEqual((x - 1) * math.exp(x), 1, delta=2e-5)
+        taus = np.geomspace(.015, .5, 120)
+        weights = [1 / (t * sum(math.exp((s-.35)/t) for s in (.19,.23,.55,.22,.24,.35))) for t in taus]
+        peak = taus[np.argmax(weights)]
+        self.assertAlmostEqual(peak, .118006, places=6)
+        report = Path(__file__).resolve().parents[1] / "codes/chapters/ch07/reports/figure35_ch07_clap_infonce_matrix.json"
+        self.assertAlmostEqual(json.loads(report.read_text())["metrics"]["hard_neg_grad_peak_tau"], peak, places=7)
+        for temp in (.07, .5, 10):
+            orth = np.eye(8)
+            result = clap_infonce_loss_and_grad(orth[:4], orth[4:], temperature=temp)
+            self.assertAlmostEqual(result["loss"], math.log(4))
+            self.assertAlmostEqual(result["mi_lower_bound_nats"], 0)
+
     def test_clap_infonce_closed_form_limits_and_finite_diff_gradients(self):
         # 1. Exact hand-calculable 2x2 symmetric case:
         # a = I_2, t = [[0.8, 0.6], [0.6, 0.8]] (unit vectors), T = 0.5
@@ -307,6 +339,8 @@ class TestCh07ExperimentsAndAudio(unittest.TestCase):
         elapsed = time.perf_counter() - t0
         self.assertEqual(len(res), 16)
         self.assertLess(elapsed, 2.0)  # generous CI guard; typically ~0.35 s
+        for key in ("batch2_loss", "batch2_loss_a2t", "batch2_loss_t2a"):
+            self.assertAlmostEqual(res["E07-01"][key], math.log1p(math.exp(-.4)), places=6)
         self.assertLess(res["E07-01"]["orth4_limit_err"], 1e-12)
         expected_b3_loss = math.log(1.0 + 2.0 * math.exp(-3.0))
         self.assertAlmostEqual(res["E07-01"]["batch3_loss"], expected_b3_loss, places=5)

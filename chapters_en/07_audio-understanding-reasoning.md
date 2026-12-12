@@ -60,7 +60,7 @@ $$
 \tag{7-1}
 $$
 
-By symmetry of $S$, text-to-audio loss is also $0.447706\ \mathrm{nats}$, giving symmetric average loss $\mathcal{L}_{\mathrm{CLAP}} = 0.447706\ \mathrm{nats}$—extracting a cross-modal mutual-information lower bound of $0.245441\ \mathrm{nats}$ below the random ceiling $\ln 2 \approx 0.693147\ \mathrm{nats}$.
+By symmetry the two directional losses both equal $0.447706$ nats. Relative to uniform guessing, the single-batch estimate is $\ln 2-0.447706=0.245441$ nats.
 
 Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0.55` vs. `hard-neg = 0.35`) and compare **$T_{\mathrm{temp}} = 1.0$** against CLAP's classic **$T_{\mathrm{temp}} = 0.07$** by hand:
 
@@ -68,9 +68,9 @@ Now hold the exact same margin $\Delta S = 0.20$ (matching mid-training `pos = 0
 |---|---|---|---|---|---|
 | $T_{\mathrm{temp}} = 1.00$ (too flat) | $0.20$ | $0.5498$ | $0.4502$ | $0.5981$ | $0.450$ (weak repulsion) |
 | $T_{\mathrm{temp}} = 0.35$ (moderate) | $0.5714$ | $0.6391$ | $0.3609$ | $0.4477$ | $1.031$ (moderate repulsion) |
-| $T_{\mathrm{temp}} = 0.07$ (CLAP classic) | $2.857$ | $0.9457$ | $0.0543$ | $0.0558$ | $0.776$ (focuses on hard negatives; peak near $T_{\mathrm{temp}} \approx 0.12$) |
+| $T_{\mathrm{temp}} = 0.07$ (CLAP classic) | $2.857$ | $0.9457$ | $0.0543$ | $0.0558$ | $0.776$ (focuses on hard negatives; peak near $T_{\mathrm{temp}} \approx 0.15644$) |
 
-This table resolves a common puzzle: **why does the gradient at $T_{\mathrm{temp}} = 0.07$ shrink late in training?** Mid-training, margins are tight ($\Delta S = 0.20$), so $T_{\mathrm{temp}} \approx 0.07\text{–}0.12$ concentrates gradient push onto hard negatives. Late in convergence, once margins widen to $\Delta S = 0.54$ (`0.88` vs. `0.34`), $\Delta S / T_{\mathrm{temp}} = 7.71$ drives $P_{12} \approx 0.00045$ and $P_{12} / T_{\mathrm{temp}} \approx 0.006$, naturally annealing easy pairs so updates shift toward harder remaining confusions.
+For this pair the negative weight is $1/[T(1+\exp(0.20/T))]$, with $T=T_{\mathrm{temp}}$. Substituting $x=0.20/T$ gives $x/[0.20(1+e^x)]$. Its derivative vanishes when $1+e^x-xe^x=0$. The positive root $x\approx1.27846$ gives a peak at $T\approx0.15644$. At $T=0.07$, increasing the margin to 0.54 reduces the weight to about 0.006. Figure 35 includes four additional candidates in the denominator.
 
 Formally, given $B$ in-batch audio embeddings $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ and text embeddings $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$, normalize onto the unit sphere and build the $B\times B$ logit matrix $\mathbf{L}$ using temperature $T_{\mathrm{temp}} > 0$:
 
@@ -122,7 +122,7 @@ Eq. (7-5) exposes the geometry of hyperspherical contrastive optimization: subtr
 **Degenerate-limit and mutual-information checks**:
 
 1. **Orthogonal or high-temperature limit**: When embeddings are mutually orthogonal ($S_{ij} \equiv 0$) or $T_{\mathrm{temp}} \to +\infty$, Softmax collapses to uniform $1/B$ and loss equals exact $\ln B$. In `E07-01`, an orthogonal $B=4$ batch gives $1.386294$ with exact `0.0` error against $\ln 4$.
-2. **Batch size and MI lower bound**: Formally, audio-text mutual information satisfies $I(A; T) \ge \ln B - \mathcal{L}_{\mathrm{CLAP}}$ (variational proof in Appendix C §22.3). Raising effective negative batch size $B$ directly lifts this bound, explaining why LAION-CLAP and MS-CLAP rely on large batches.
+2. **Batch size and mutual information.** For independent paired draws with negatives sampled from the marginal, InfoNCE gives $I(A;T)\ge\ln B-\mathbb{E}[\mathcal{L}_{\mathrm{CLAP}}]$ (Appendix C §22.3). A single batch gives an estimate. Increasing $B$ raises the ceiling $\ln B$, but the estimate can stay flat. With tied scores, the loss equals $\ln B$ for every batch size and the estimate remains zero.
 3. **Temperature sharpness trade-off**: On a well-aligned batch (`E07-02`), tightening $T_{\mathrm{temp}}$ from $0.50 \to 0.07 \to 0.02$ drives loss from $0.364548 \to 1.1\times 10^{-5} \to 0$. Yet overly small initial $T_{\mathrm{temp}}$ concentrates gradients onto a handful of hard negatives and destabilizes training, so implementations learn $\ln(1/T_{\mathrm{temp}})$ capped at an upper clamp (e.g., $\le \ln 100$).
 
 At inference time, CLAP performs **zero-shot classification** and retrieval without fine-tuning: construct $C$ class text prototypes $\{\hat{\mathbf{t}}_c\}_{c=1}^{C}$ (e.g., `"a sound of {class}"`) and compute scaled cosine posteriors:
@@ -138,7 +138,7 @@ $$
 Read **Figure 35** in three steps—from similarity matrix to dual-stage curves to deployment:
 
 1. **Left panel (a) — locate the four red hard-negative boxes**: The $6\times 6$ late-stage cosine matrix spans *Human Speech*, *Solo Piano*, *Rain Ambience*, *Dog Bark*, *Siren Wail*, and *Footsteps*. Deep-blue diagonals (`0.84–0.91`) mark tightly aligned positive pairs, while four red boxes isolate the most confusable hard negatives (*Rain Ambience* / *Footsteps* `0.34 / 0.33`, *Dog Bark* / *Siren Wail* `0.31 / 0.30`) that shape mid-training decision boundaries.
-2. **Right panel (b) — distinguish mid-training (solid) from late-stage (dashed)**: Blue curves read symmetric InfoNCE loss on the left axis, and red curves read hard-negative gradient weight on the right axis. Mid-training (`pos = 0.55` vs. `hard-neg = 0.35`), the solid red curve peaks at **$T_{\mathrm{temp}} \approx 0.12$**, placing CLAP's standard `0.05–0.07` range inside the high-gradient band; once late-stage margins widen (`0.88` vs. `0.34`), the dashed red curve drops sharply and nears zero at `0.07`, matching our hand-calculated self-annealing table.
+2. **Right panel (b) — distinguish mid-training (solid) from late-stage (dashed)**: Blue curves read symmetric InfoNCE loss on the left axis, and red curves read hard-negative gradient weight on the right axis. With six candidates and 120 log-spaced temperatures from 0.015 to 0.50, mid-training (`pos = 0.55` vs. `hard-neg = 0.35`), the solid red curve peaks at **$T_{\mathrm{temp}} \approx 0.118$**, placing CLAP's standard `0.05–0.07` range inside the high-gradient band; once late-stage margins widen (`0.88` vs. `0.34`), the dashed red curve drops sharply and nears zero at `0.07`, matching our hand-calculated self-annealing table.
 3. **Extension to zero-shot margins (`E07-03`)**: Deploying converged CLAP via Eq. (7-6) still leaves tighter margins between acoustically similar labels. In `E07-03`'s 6-class synthetic retrieval, top-1 accuracy reaches `1.0000`, yet *alarm* vs. *siren* shrinks the minimum cosine margin to `0.3608` (six-class mean `0.6341`), showing why confusable classes benefit from specific acoustic prompt templates.
 
 <a name="sec-7-1-2"></a>
@@ -399,7 +399,7 @@ Start with the exact sarcastic clip shown in Figure 111: a speaker saying **`"Gr
 
 As the stack of self-generated notes grows taller, an unanchored model attends ever less to the original audio cards until it stops listening altogether and rationalizes inside its own fabricated text script.
 
-To quantify this attention dilution on a minimal example, let a 16-second clip at $12.5\ \mathrm{Hz}$ occupy $T_a = 200$ audio tokens. Suppose self-generated text keys hold an average logit advantage $\Delta_{\mathrm{mod}} = 1.6$ over cross-modal audio keys plus autoregressive echo drift $\lambda_{\mathrm{echo}} = 0.004$ per step $s$:
+A 16-second input at 12.5 Hz yields $T_a=200$ audio keys. In this teaching model all audio logits are zero, and all $s$ text logits equal $\Delta_{\mathrm{mod}}+\lambda_{\mathrm{echo}}s$, with $\Delta_{\mathrm{mod}}=1.6$ and $\lambda_{\mathrm{echo}}=0.004$.
 
 - At $s = 1$ (start of thinking): text mass is $1 \times e^{1.604} \approx 4.97$, keeping audio attention at $200 / (200 + 4.97) \approx 97.6\%$.
 - At $s = 60$: text mass climbs to $60 \times e^{1.84} \approx 377.8$, cutting single-step audio attention to $200 / (200 + 377.8) \approx 34.6\%$.
@@ -412,6 +412,10 @@ A_{\mathrm{aud}}(s) = \frac{T_a}{T_a + s\,\exp\!\left(\Delta_{\mathrm{mod}} + \l
 \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{1}{L_{\mathrm{cot}}}\sum_{s=1}^{L_{\mathrm{cot}}} A_{\mathrm{aud}}(s)
 \tag{7-11}
 $$
+
+For unequal scores within a group $G$, set $m_G=\ln(\sum_{j\in G}e^{z_j})-\ln |G|$. Its total softmax weight before normalization is $|G|e^{m_G}$. Divide both groups' weights by $e^{m_{\mathrm{aud}}}$ to recover Eq. (7-11) with effective offset $m_{\mathrm{txt}}-m_{\mathrm{aud}}$. With no text keys, the audio share is 1.
+
+For audio logits $(0,0)$ and text logits $(-2,2)$, both arithmetic means are zero. Direct softmax gives $2/(2+e^{-2}+e^2)\approx0.2100$, while replacing each group by its arithmetic mean gives 0.5.
 
 Meanwhile, extra thinking yields diminishing pure-logic gain $G(L_{\mathrm{cot}}) = 1 - \exp(-L_{\mathrm{cot}} / L_0)$. Let fully grounded accuracy be $p_{\mathrm{ideal}}(L_{\mathrm{cot}}) = p_0 + \Delta p_{\mathrm{reason}}\, G(L_{\mathrm{cot}})$ and ungrounded text-surrogate accuracy drop to $p_{\mathrm{surr}} < p_0$. Given effective grounding probability $g(L_{\mathrm{cot}})$, expected accuracy is:
 
@@ -764,7 +768,7 @@ All 16 exercises retain stable IDs (preserving cross-chapter anchors) and follow
 
 Consider a $B = 2$ batch with unit audio embeddings $\hat{\mathbf{a}}_1 = (1, 0)^\top$, $\hat{\mathbf{a}}_2 = (0, 1)^\top$, unit text embeddings $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$, $\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$, and temperature $T_{\mathrm{temp}} = 0.5$.
 
-1. Using Eqs. (7-1)–(7-3), compute $\mathcal{L}_{a\to t}$, $\mathcal{L}_{t\to a}$, the symmetric loss $\mathcal{L}_{\mathrm{CLAP}}$, and the mutual-information lower bound $\ln B - \mathcal{L}_{\mathrm{CLAP}}$.
+1. Using Eqs. (7-1)–(7-3), compute $\mathcal{L}_{a\to t}$, $\mathcal{L}_{t\to a}$, the symmetric loss $\mathcal{L}_{\mathrm{CLAP}}$, and the single-batch estimate $\ln B - \mathcal{L}_{\mathrm{CLAP}}$.
 2. Evaluate a $B = 4$ batch whose audio and text subspaces are strictly orthogonal ($S_{ij} \equiv 0$, $T_{\mathrm{temp}} = 0.07$), and explain the physical meaning of the limit.
 
 <details>
@@ -792,11 +796,11 @@ $$
 \mathcal{L}_{a\to t} = \mathcal{L}_{t\to a} = -\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}.
 $$
 
-Thus directional asymmetry is exact $0.0$, total loss is $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$, and the mutual-information lower bound is $\ln 2 - 0.513015 = 0.693147 - 0.513015 = 0.180132\ \mathrm{nats}$.
+Thus directional asymmetry is exact $0.0$, total loss is $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$, and the single-batch estimate is $\ln 2 - 0.513015 = 0.693147 - 0.513015 = 0.180132\ \mathrm{nats}$.
 
 When $S_{ij} \equiv 0$, every $L_{ij} = 0$ for any $T_{\mathrm{temp}} > 0$ and Softmax becomes uniform $1/4$, yielding exact $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$ ($0.0$ error).
 
-- **Engineering takeaway**: Batch size $B$ sets the random-guessing ceiling $\ln B$; larger in-batch negative counts directly lift the mutual-information lower bound.
+- **Engineering takeaway**. A larger batch raises the ceiling on the estimate. Use `batch2` for this exercise, `batch3` for the three-pair extension at temperature 0.10 and `orth4` for the orthogonal limit.
 - **Reproduce**: Run `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` to verify `E07-01`.
 
 </details>

@@ -147,7 +147,7 @@ def clap_infonce_loss_and_grad(
     # Eq. (7-5): dL / dT = sum_{ij} (dLoss / dL_{ij}) * (-S_{ij} / T^2)
     grad_temperature = float(-np.sum(grad_logits * sim) / (temperature ** 2))
 
-    # Retrieval Recall@1 and Oord et al. InfoNCE MI lower bound ln(B) - L_CLAP
+    # ln(B) - loss estimates a lower bound only in expectation over sampled batches.
     idx = np.arange(batch_size)
     r1_a2t = float(np.mean(np.argmax(sim, axis=1) == idx))
     r1_t2a = float(np.mean(np.argmax(sim, axis=0) == idx))
@@ -684,6 +684,22 @@ def text_shortcut_conflict_probe(
 # 4. Audio-CoT Acoustic-Attention Decay, Inverted Scaling & MGRD Filter
 # ---------------------------------------------------------------------------
 
+def audio_attention_share(audio_logits: np.ndarray, text_logits: np.ndarray) -> float:
+    """Audio softmax mass, including heterogeneity within each key group (Eq. 7-11)."""
+    audio = np.asarray(audio_logits, dtype=np.float64)
+    text = np.asarray(text_logits, dtype=np.float64)
+    if audio.ndim != 1 or text.ndim != 1 or not audio.size:
+        raise ValueError("expected two vectors with at least one audio key")
+    if not np.all(np.isfinite(audio)) or not np.all(np.isfinite(text)):
+        raise ValueError("logits must be finite")
+    if not text.size:
+        return 1.0
+    offset = max(audio.max(), text.max())
+    la = np.logaddexp.reduce(audio - offset)
+    lt = np.logaddexp.reduce(text - offset)
+    return float(np.exp(la - np.logaddexp(la, lt)))
+
+
 def simulate_acoustic_attention_decay(
     cot_lengths: Sequence[int],
     *,
@@ -699,7 +715,7 @@ def simulate_acoustic_attention_decay(
     not universal hardware invariants).
 
     At generated CoT step s (1..L), decoder self-attention competes between T_a audio keys
-    with mean logit 0 and s previously generated text keys with mean logit
+    each with logit 0 and s previously generated text keys each with logit
     Delta_mod + self_echo_drift * s (capturing text-prior dominance & self-conditioning):
 
       A_aud(s) = T_a / (T_a + s * exp(Delta_mod + self_echo_drift * s))
@@ -715,8 +731,8 @@ def simulate_acoustic_attention_decay(
     max_l = int(np.max(lengths)) if lengths.size else 0
     if max_l > 0:
         steps = np.arange(1, max_l + 1, dtype=np.float64)
-        exp_term = np.exp(np.minimum(cross_modal_logit_gap + self_echo_drift * steps, 60.0))
-        step_audio_share = n_audio_tokens / (n_audio_tokens + steps * exp_term)
+        log_odds = np.log(steps) - math.log(n_audio_tokens) + cross_modal_logit_gap + self_echo_drift * steps
+        step_audio_share = np.exp(-np.logaddexp(0.0, log_odds))
         cum_mean = np.cumsum(step_audio_share) / steps
     else:
         step_audio_share = np.array([], dtype=np.float64)

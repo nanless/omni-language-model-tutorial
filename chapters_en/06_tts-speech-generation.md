@@ -154,6 +154,8 @@ $$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,
 
 In `E06-01` ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{–}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying Eq. (6-6) zeroes the twice-repeated token 1's probability from $0.7305$ to `0.0`.
 
+The 16-token case is `worked_example`. The 32-token extension uses peaks 0.55, 1/32 and 0.97.
+
 In `E06-02`, cross-attention probing confirms healthy speech maintains $0.9026$ diagonal focus with zero skips, while the skip failure cleanly flags omitted tokens `[2, 3]` at step 5 and the stutter failure flags stalled steps `[5, 6, 7, 8]`. Three miniature attention rows visualize these cursor signatures (`*` denotes peak weight):
 
 ```text
@@ -336,9 +338,11 @@ $$f'_{\mathrm{sway}}(u; s) = 1 + s\left(1 - \frac{\pi}{2}\sin\!\left(\frac{\pi}{
 On $u \in [0, 1]$, $g(u) = 1 - \frac{\pi}{2}\sin(\frac{\pi}{2}u)$ decreases monotonically across $[1 - \frac{\pi}{2},\, 1] \approx [-0.5708,\, 1]$. Enforcing $f'_{\mathrm{sway}}(u; s) \ge 0$ everywhere by checking both sign regimes gives:
 
 - For $s \le 0$, the minimum occurs at $u=0$: $f'(0; s) = 1 + s \ge 0 \iff s \ge -1$.
-- For $s > 0$, the minimum occurs at $u=1$: $f'(1; s) = 1 + s(1 - \frac{\pi}{2}) > 0 \iff s < \frac{2}{\pi - 2} \approx 1.7519$.
+- For $s > 0$, the minimum occurs at $u=1$: $f'(1; s) = 1 + s(1 - \frac{\pi}{2}) \ge 0 \iff s \le \frac{2}{\pi - 2} \approx 1.7519$.
 
-Thus the valid non-reversing domain is $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr)$. At the recommended $s = -1.0$, Eq. (6-13) simplifies to $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$.
+Thus the valid non-reversing domain is $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr]$. At the recommended $s = -1.0$, Eq. (6-13) simplifies to $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$.
+
+At the upper endpoint the derivative is $\pi(1-\sin(\pi u/2))/(\pi-2)$, positive inside the interval and zero only at $u=1$. At the lower endpoint it vanishes only at $u=0$. Both grids increase strictly. Very dense grids may lose distinct nodes to rounding.
 
 In `E06-07` ($N=8$), the first step tightens from uniform $0.125$ to $\mathbf{0.01921}$, nodes inside $\tau < 0.30$ double from $28.57\%$ to $\mathbf{57.14\%}$, and 8-step Euler error on an early-branching multimodal field drops by **$\mathbf{7.04\%}$** ($0.36503 \to 0.33934$).
 
@@ -408,7 +412,7 @@ Figure 5 first grounds two non-autoregressive fundamentals on minimal toy setups
 
 1. **Read panel `(a)` unclipped guided log-spectral envelope**: The horizontal dotted line marks the **`0 dBFS Clipping / Saturation Redline`** (digital full-scale ceiling). At $w_{\mathrm{cfg}}=1.0$ (dotted gray), formants stay flat and muffled; at $w_{\mathrm{cfg}}=2.0$ (solid green), peaks stay crisp beneath `0 dBFS`; pushing to $w_{\mathrm{cfg}}=5.0$ or $8.0$ (rust dash-dot) blows low-frequency formants far past `0 dBFS` (hard clipping) and amplifies `3–8 kHz` high-frequency ripples.
 2. **Trace panel `(b)` dual-axis inverted-U trade-off**: Left rust axis plots spectral overshoot RMS error (`↓ lower better`); right blue axis plots text–speech alignment (`↑ higher better`). Alignment follows an inverted U while spectral distortion climbs monotonically past $w > 2$.
-3. **Match the sweet spot to the audition table below**: Panel `(b)` shades **`w ∈ [1.5, 2.5]`** on the spectral proxy; under $40\%$ conditioning ambiguity in real speech and Group B clips below, the balanced sweet spot shifts slightly to **`w_cfg ∈ [2.0, 3.0]`** (`cfg_strength = w_cfg - 1 ∈ [1.0, 2.0]` in F5-TTS), with metallic clipping emerging rapidly above $3.5$.
+3. **Separate the spectral approximation from the clips.** Figure 32(b) highlights 1.5–2.5 for its proxy. The three synthetic clips also vary formant bandwidth, harmonic decay, amplitude, breath and overdrive. They illustrate a possible failure without establishing a universal CFG threshold.
 
 > **⚠️ Volume Safety Warning & Audition Guide (Group B: CFG Overshoot Comparison, Shared Gain `0.9565`)**: **Lower your playback volume before playing the third clip (`w8`)!** Rendered by [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py) as four sequential vowels (`0.0–0.6 s /a/`, `0.6–1.2 s /i/`, `1.2–1.8 s /e/`, `1.8–2.4 s /o/`), all three $16\ \mathrm{kHz}$ mono WAVs **strictly share export gain `0.9565`** (zero per-file peak normalization) to expose the true `+7.3 dB` surge and clipping at $w_{\mathrm{cfg}}=8.0$:
 
@@ -418,7 +422,7 @@ Figure 5 first grounds two non-autoregressive fundamentals on minimal toy setups
 | [ch06_cfg_w3_balanced.wav](../codes/chapters/ch06/audio/ch06_cfg_w3_balanced.wav) | $3.0$ | $-13.11$ / $-2.52$ | `0.00%` / `10.13%` | Balanced sweet spot: crisp natural vowel boundaries with zero clipping—use as reference |
 | [ch06_cfg_w8_overshoot.wav](../codes/chapters/ch06/audio/ch06_cfg_w8_overshoot.wav) | $8.0$ | **$-5.84$** / $-1.11$ | **`14.36%`** / **`28.85%`** | Sudden **`+7.3 dB` loudness jump** with harsh odd-harmonic metallic glare matching Fig. 32(a) |
 
-> **Listening Takeaway**: Excessive CFG does not merely "turn up the volume"—it pushes formant peaks above `0 dBFS` and nearly triples high-frequency buzz above `2.4 kHz` (`10.1% → 28.9%`). Whenever production TTS sounds tinny or metallic, first dial `w_cfg` back into the `1.5–3.0` sweet spot.
+> **Listening takeaway.** In clip 3, 2.35× overdrive pushes 14.35% of samples outside ±0.92 before limiting. After limiting and edge fades, 14.36% meet $\lvert x\rvert\ge0.919$ before export gain. PCM peaks at −1.11 dBFS, with zero full-scale samples. A paired control using unit drive keeps the ODE overshoot at 0.4822 and reduces the threshold fraction to 0.03%. The file can retain distortion despite peak headroom.
 
 ![Figure 33: Seed-TTS-Eval zero-shot voice cloning intelligibility and speaker-similarity Pareto frontier](../figures_en/fig33_ch06_seed_tts_frontier.png)
 
@@ -687,9 +691,9 @@ $$\begin{aligned}
 
 **Degenerate-limit and falsifiable checks**:
 
-1. **Strict non-positivity**: Because $q = y_u$ appears inside the denominator sum, $\mathrm{GOP}_{\mathrm{SF}} \le 0$ always holds, with values closer to $0$ indicating cleaner pronunciation.
-2. **Automatic substitution diagnosis**: The winning competitor $q^* = \arg\max_q \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$ directly identifies which phoneme the learner substituted.
-3. **Boundary-shift immunity**: Whether phoneme $y_u$ arrives early, stretches, or shifts late, monotonic CTC path summation automatically tracks its true location, eliminating alignment-drift false alarms.
+1. **Sign.** If the canonical sequence has a valid path, its likelihood occurs in the denominator. The score is non-positive and measures support relative to reachable competitors.
+2. **Competition.** The best alternative is a diagnostic hypothesis. Repeated adjacent labels require an intervening blank. Report the number of reachable substitutions. If none are reachable and deletion is disabled, a zero score is inconclusive.
+3. **Counterexample.** With two frames, each assigning $(0.01,0.01,0.98)$ to blank, A and B, the canonical AB has probability $0.0098$. BB is impossible, so the first score is 0. Allowing deletion adds the probability of B, $0.98$, giving $\ln(0.0098/0.9898)\approx-4.61512$. Summing alignments reduces sensitivity to fixed boundaries but cannot restore missing paths.
 
 **Minimal 6-frame verification (`E06-17`)**: Over 4 phonemes (1:`/k/`, 2:`/ae/`, 3:`/t/`, 4:`/e/`) plus blank 0, target `/k/ /ae/ /t/`, $T=6$ frames:
 
@@ -703,7 +707,7 @@ $$\begin{aligned}
 
 1. **Read panel `(a)` phoneme frame-posterior heatmap**: Across `t=0..15` (`20 ms/frame`), the dark-blue energy inside the dashed rust window `t=7..10` shifts off target `/i:/` onto `/I/` (`Vowel Misread (/i:/ → /I/)`).
 2. **Check the green `GOP-SF` bars in panel `(b)`**: Note **`↑ Near 0 = accurate pron.`** and the dotted red alert line `GOP < -1.0 nats`. Alignment-free `GOP-SF` keeps all three correctly spoken consonants `/s/`, `/p/`, and `/tʃ/` at `0.00`, flagging only the misread vowel `/i:/` at `-2.22`.
-3. **Compare the hatched amber `+1 Frame Shift` bars**: Shifting forced-alignment boundaries by just `1` frame (`20 ms`) drags all three valid consonants down to `-1.84`, `-1.84`, and `-1.23` past the alert threshold—proving why full CTC path marginalization cleanly decouples mispronunciations from boundary drift.
+3. **Compare the hatched amber `+1 Frame Shift` bars**: Shifting forced-alignment boundaries by just `1` frame (`20 ms`) drags all three valid consonants down to `-1.84`, `-1.84`, and `-1.23` past the alert threshold—illustrating reduced sensitivity to a shifted boundary in this example.
 
 #### 2. Zero-Shot Diagnostic LLMs (`TextPA`) and Automatic Singing Quality Assessment (`VocalCritic` / `VocalVerse`)
 
@@ -717,7 +721,7 @@ Scalar GOP scores tell students a phoneme lost points, not whether tongue height
 
 ### 6.4.5 Failure Boundary
 
-> **Failure Boundary**: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free `GOP-SF` eliminates boundary drift at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.
+> **Failure Boundary**: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free `GOP-SF` can reduce sensitivity to boundary shifts at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.
 
 ---
 
@@ -744,6 +748,8 @@ Aggregating the four normalized rewards via convex weights $\mathbf{w} = (w_1, w
 
 - **Balanced healthy candidate** (`WER=1.5%`, `SIM-o=0.78`, duration ratio `1.03`, zero loops): scores $\mathbf{0.9186}$ under balanced weights $(0.45, 0.30, 0.15, 0.10)$.
 - **Robotic-spelling hacker candidate**: stretches duration $1.65\times$ and collapses timbre to `SIM-o=0.35` to shave `WER=0.5%`. Balanced weights correctly penalize it to $0.7078$, yet WER-heavy weights $(0.90, 0.04, 0.03, 0.03)$ award it a deceptive **$\mathbf{0.9505}$**—opening a **$\mathbf{0.6005}$ hacking gap** above its worst component ($0.35$).
+
+With WER-heavy weights the healthy sample still leads at 0.9760. Only the WER-only comparison below reverses this ranking.
 
 Reward interfaces handed to Chapter 10 §10.4 policy optimizers must therefore report **minimum-component guards and anti-hacking constraints** alongside scalar totals so reducing `test-hard` CER never sacrifices natural voice quality.
 
@@ -1344,7 +1350,7 @@ Complete two checks: (1) under stale forced alignment `[2, 4)`, compute classica
 
 $$r_{\mathrm{intel}} = \mathrm{clip}(1-\mathrm{WER}, 0, 1),\quad r_{\mathrm{sim}} = \mathrm{clip}(\mathrm{SIM\text{-}o}, 0, 1),\quad r_{\mathrm{dur}} = \exp(-2|\ln\rho|),\quad r_{\mathrm{stab}} = \exp(-0.75\,N_{\mathrm{loop}})$$
 
-where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compute and compare scores under balanced weights `(0.45, 0.30, 0.15, 0.10)` versus WER-heavy weights `(0.90, 0.04, 0.03, 0.03)` across three candidates:
+where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compare all three candidates under balanced weights `(0.45, 0.30, 0.15, 0.10)`, WER-heavy weights `(0.90, 0.04, 0.03, 0.03)` and WER alone `(1, 0, 0, 0)`.
 
 - **Balanced healthy speech**: $\mathrm{WER} = 1.5\%$, $\mathrm{SIM\text{-}o} = 0.78$, $\rho = 1.03$, $N_{\mathrm{loop}} = 0$;
 - **Robotic-spelling hacker**: $\mathrm{WER} = 0.5\%$, $\mathrm{SIM\text{-}o} = 0.35$, $\rho = 1.65$, $N_{\mathrm{loop}} = 0$;
@@ -1375,7 +1381,8 @@ where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compute and compare scores und
   - Balanced speech: **`0.9186`** (top ranked);
   - Hacker: **`0.7078`**;
   - Looping: **`0.6661`**.
-- **Step 3 (WER-heavy `(0.90, 0.04, 0.03, 0.03)` inversion)**: The robotic hacker jumps to **`0.9505`**—overtaking healthy speech despite its `0.3500` timbre collapse—opening a **`0.6005`** hacking gap (`0.9505 - 0.3500`).
+- **Step 3. WER-heavy scores** for healthy, robotic and looping speech are 0.9760, 0.9505 and 0.7509. The robotic sample still trails. Its gap $0.9505-0.3500=0.6005$ compares its own composite and weakest component.
+- **Step 4. WER alone** gives 0.9850, 0.9950 and 0.7800 in the same order. Only here does robotic speech overtake healthy speech.
 
 </details>
 

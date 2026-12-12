@@ -772,24 +772,34 @@ def ctc_gop_segmentation_free(
 
     canon_res = ctc_forward_backward_log(lp, seq, blank=blank)
     canon_ll = canon_res["log_prob"]
+    # Finite log emissions: each adjacent repeated label needs a separating blank.
+    def reachable(labels: list[int]) -> bool:
+        return len(labels) + sum(a == b for a, b in zip(labels, labels[1:])) <= lp.shape[0]
+
+    if not reachable(seq):
+        raise ValueError("canonical sequence has no legal CTC alignment")
 
     per_phoneme: list[dict] = []
     for u, p_canon in enumerate(seq):
         alt_lls: dict[int, float] = {}
+        n_alternatives = 0
         for q in non_blank:
             if q == p_canon:
                 alt_lls[q] = canon_ll
             else:
                 mod_seq = list(seq)
                 mod_seq[u] = q
-                alt_lls[q] = ctc_forward_backward_log(lp, mod_seq, blank=blank)["log_prob"]
+                if reachable(mod_seq):
+                    n_alternatives += 1
+                    alt_lls[q] = ctc_forward_backward_log(lp, mod_seq, blank=blank)["log_prob"]
 
         cand_vals = list(alt_lls.values())
         del_ll: float | None = None
         if include_deletion and len(seq) > 1:
             del_seq = seq[:u] + seq[u + 1 :]
-            del_ll = ctc_forward_backward_log(lp, del_seq, blank=blank)["log_prob"]
-            cand_vals.append(del_ll)
+            if reachable(del_seq):
+                del_ll = ctc_forward_backward_log(lp, del_seq, blank=blank)["log_prob"]
+                cand_vals.append(del_ll)
 
         log_marginal = _logsumexp_list(cand_vals)
         best_q = max(alt_lls.items(), key=lambda kv: kv[1])[0]
@@ -803,6 +813,10 @@ def ctc_gop_segmentation_free(
             {
                 "position": u,
                 "canonical_phoneme": p_canon,
+                "reachable_substitutions": n_alternatives,
+                "has_competition": bool(n_alternatives or del_ll is not None),
+                "comparison_status": ("substitutions" if n_alternatives else
+                                      "deletion_only" if del_ll is not None else "no_alternative"),
                 "best_phoneme": int(best_q),
                 "gop_sf": float(gop_sf),
                 "gop_sf_max": float(gop_sf_max),
