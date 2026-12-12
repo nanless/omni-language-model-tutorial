@@ -450,7 +450,7 @@ Take a layer with $E = 4$ experts activating Top-2, where one token's router sof
 
 Modern experts use **SwiGLU** $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$—with **three matrices** (Gate, Up, Down), one expert holds exact **$3 \times d \times d_{\mathrm{ff}}$** parameters ($4.72\ \mathrm{M}$ in `E04-14`).
 
-Load-balancing bounds (`E04-13`, $E=8, k=1$): splitting 8 tokens evenly across 8 experts gives $\mathcal{L}_{\mathrm{aux}} = 8\times 8\times (1/64) = \mathbf{1.0}$; collapsing all 8 onto expert 0 jumps to $\mathbf{8.0}$.
+In `E04-13`, each of eight tokens picks one expert. If each of the eight experts receives one token, the auxiliary loss is $1$. If all tokens pick expert 0, let $P_0$ denote its mean routing probability before local renormalization. Then $\mathcal{L}_{\mathrm{aux}}=8P_0$. For example, $P_0=0.20$ gives a loss of $1.60$. The loss approaches $8$ only as $P_0\to1$.
 
 #### 2. Exact Routing Formulation and Sparse FFN Speedup
 

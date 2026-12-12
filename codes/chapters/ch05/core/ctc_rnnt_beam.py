@@ -406,6 +406,15 @@ def rnnt_greedy_decode(
 # 4. Token-and-Duration Transducer (TDT) Forward DP & Duration-Skip Counter
 # ---------------------------------------------------------------------------
 
+def _tdt_frame_count(value: int, field: str, *, allow_zero: bool = False) -> int:
+    """Keep frame arithmetic integral and avoid fixed-width overflow in t + d."""
+    if (not isinstance(value, (int, np.integer)) or isinstance(value, bool)
+            or value < (0 if allow_zero else 1)):
+        domain = "non-negative" if allow_zero else "positive"
+        raise ValueError(f"{field} must be a {domain} integer")
+    return int(value)
+
+
 def tdt_forward_logprob(
     tok_log_probs: np.ndarray,
     dur_log_probs: np.ndarray,
@@ -434,6 +443,8 @@ def tdt_forward_logprob(
     if dlp.shape != (t_len, u_len + 1, len(durations)):
         raise ValueError("dur_log_probs must have shape (T, U + 1, len(durations))")
 
+    # Reject backwards jumps before NumPy can wrap a negative index onto the terminal row.
+    durations = [_tdt_frame_count(d, "duration", allow_zero=True) for d in durations]
     pos_d_indices = [idx for idx, d_val in enumerate(durations) if d_val >= 1]
     if not pos_d_indices:
         raise ValueError("durations must include at least one positive skip d >= 1")
@@ -493,7 +504,7 @@ def tdt_forward_logprob(
 
 
 def tdt_greedy_decode_stats(
-    frame_events: list[tuple[int, int]],
+    frame_events: list[tuple[int, int] | tuple[int, int, int]],
     n_frames: int,
     max_dur: int = 4,
     blank: int = 0,
@@ -504,6 +515,9 @@ def tdt_greedy_decode_stats(
     frame_events: sorted list of (token_id, onset_frame, span_frames) or (token_id, span_frames)
     modeled as ground-truth acoustic spans covering n_frames.
     """
+    # The speed ratios need a nonempty input. Both branches must advance by at least one frame.
+    n_frames = _tdt_frame_count(n_frames, "n_frames")
+    max_dur = _tdt_frame_count(max_dur, "max_dur")
     # Build frame-by-frame ground truth map: each token occurs at onset and spans `dur` frames
     spans: list[tuple[int, int, int]] = []  # (tok, start, end_excl)
     cursor = 0

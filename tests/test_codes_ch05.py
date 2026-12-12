@@ -120,6 +120,25 @@ class TestChapter05CtcRnntTdtCore(unittest.TestCase):
         self.assertEqual(len(gd["tokens"]), 6)
         self.assertEqual(gd["n_joint_evals"], 6)
 
+    def test_tdt_requires_forward_frame_progress(self):
+        for invalid in (0, -1, .5, True):
+            with self.subTest(max_dur=invalid), self.assertRaisesRegex(ValueError, "max_dur"):
+                tdt_greedy_decode_stats([], n_frames=1, max_dur=invalid)
+            with self.subTest(n_frames=invalid), self.assertRaisesRegex(ValueError, "n_frames"):
+                tdt_greedy_decode_stats([], n_frames=invalid)
+        stats = tdt_greedy_decode_stats([(1, 1)], n_frames=np.int64(3), max_dur=np.int64(2))
+        self.assertEqual(stats["tdt_joint_evals"], 2)  # One label and a two-frame blank.
+
+    def test_tdt_no_negative_duration_wraparound(self):
+        token = np.full((1, 2, 2), math.log(.5))
+        duration = np.full_like(token, math.log(.5))
+        for invalid in (-1, .5, True):
+            with self.subTest(duration=invalid), self.assertRaisesRegex(ValueError, "duration"):
+                tdt_forward_logprob(token, duration, targets=[1], durations=[invalid, 1])
+        # A one-frame label ends directly (.25). A zero-frame label needs a blank (.25 * .5).
+        lp = tdt_forward_logprob(token, duration, targets=[1], durations=[np.int64(0), np.int64(1)])
+        self.assertAlmostEqual(math.exp(lp), .25 + .125, places=13)
+
     def test_tdt_degenerate_rnnt_equivalence_and_skip_speedup(self):
         rng = np.random.default_rng(303)
         lp = np.log(stable_softmax(rng.standard_normal((4, 3, 4)), axis=-1))

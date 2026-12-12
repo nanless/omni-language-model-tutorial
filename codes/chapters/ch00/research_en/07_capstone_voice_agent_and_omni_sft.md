@@ -75,7 +75,7 @@ External APIs often take 1–4 s. Below, `voice_agent_mcp.py` wires WebRTC, `Sil
 
 Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback.
 
-The integration sketch requires an adapter. Assign one unique `item_id` when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client `played_ms` on the interruption frame. Reject stale `filler_generation` values at playback too. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.
+The integration sketch requires an adapter. Assign one unique `item_id` when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client `played_ms` on the interruption frame. Reject stale `filler_generation` values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.
 
 ```python
 """Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
@@ -145,6 +145,8 @@ class NonBlockingMCPBridge:
     def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -> tuple[int, dict[str, Any] | None]:
         """Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies."""
         if not item_id or item_id not in self.rollback.turns:
+            # A trusted interruption invalidates tools even before the first audio frame.
+            self.rollback.generation_id = self.fence.bump()
             return self.fence.gen, None
         truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
         if truncate_event is None:
@@ -259,7 +261,8 @@ class BargeInFenceProcessor(FrameProcessor):
                        if m.get("role") == "assistant" and m.get("item_id") == item_id]
             if (not isinstance(item_id, str) or item_id not in self.rollback.turns
                     or len(targets) != 1 or type(played_ms) is not int or played_ms < 0):
-                logging.warning("No unique playback event and clock; truncation skipped")
+                self.bridge.on_user_barge_in()
+                logging.warning("Tools invalidated; no unique playback event and clock for truncation")
             else:
                 _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
                 if event is not None:
@@ -1321,7 +1324,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
     workshop_ser = ser_drop_pp <= 2
     appendix_ser = ser_drop_pp <= Decimal("1.5")
     retention = retention_gate(m)
-    si_sdr_drop_db = float(m["fp16_si_sdr_db"]) - float(m["quant_si_sdr_db"])
+    si_sdr_drop_db = Decimal(str(m["fp16_si_sdr_db"])) - Decimal(str(m["quant_si_sdr_db"]))
     gates = {
         "rl1_blind_cmos": (
             m["same_panel_blind"] is True and float(m["cmos_ci_low"]) >= -0.05
@@ -1352,7 +1355,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
         "ser_limits": {"workshop": workshop_ser, "appendix_b": appendix_ser},
         "retention": retention,
         "workshop_plus_appendix_ser": all(gates.values()) and appendix_ser,
-        "si_sdr_drop_db": round(si_sdr_drop_db, 2),
+        "si_sdr_drop_db": round(float(si_sdr_drop_db), 2),
         "gates": gates,
         "approved": all(gates.values()),
     }

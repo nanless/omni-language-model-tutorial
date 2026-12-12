@@ -451,7 +451,7 @@ $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_
 
 现代 LLM 专家普遍采用 **SwiGLU** 结构 $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$——因其包含门控、升维与降维**三个矩阵**，单个专家参数量为精确的 **$3 \times d \times d_{\mathrm{ff}}$**（在 `E04-14` 中为 $4.72\ \mathrm{M}$）。
 
-再核对负载均衡极值（`E04-13`，$E=8, k=1$）：8 个 token 均匀分给 8 专家时 $\mathcal{L}_{\mathrm{aux}} = 8\times 8\times (1/64) = \mathbf{1.0}$；全坍塌到 0 号专家时飙升至 $\mathbf{8.0}$。
+在 `E04-13` 中，8 个 token 各选一名专家。若 8 名专家各接收一个 token，辅助损失为 $1$。若全部选中 0 号专家，记它在重归一化前的平均路由概率为 $P_0$，则 $\mathcal{L}_{\mathrm{aux}}=8P_0$。例如 $P_0=0.20$ 时损失为 $1.60$。只有当 $P_0\to1$ 时，损失才趋近 $8$。
 
 #### 2. 精确路由公式与稀疏算力加速
 

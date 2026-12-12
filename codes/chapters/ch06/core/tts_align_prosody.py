@@ -795,7 +795,8 @@ def ctc_gop_segmentation_free(
 
         cand_vals = list(alt_lls.values())
         del_ll: float | None = None
-        if include_deletion and len(seq) > 1:
+        if include_deletion:
+            # Deleting the sole label leaves the empty transcript, reached by the all-blank path.
             del_seq = seq[:u] + seq[u + 1 :]
             if reachable(del_seq):
                 del_ll = ctc_forward_backward_log(lp, del_seq, blank=blank)["log_prob"]

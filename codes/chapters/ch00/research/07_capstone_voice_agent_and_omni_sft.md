@@ -73,7 +73,7 @@ EOF
 
 先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。
 
-接线示例需要适配器。生成回复时分配唯一 `item_id`，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 `played_ms`。播放端也要拦截过期的 `filler_generation`。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。
+接线示例需要适配器。生成回复时分配唯一 `item_id`，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 `played_ms`。播放端也要拦截过期的 `filler_generation`。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。
 
 ```python
 """Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
@@ -143,6 +143,8 @@ class NonBlockingMCPBridge:
     def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -> tuple[int, dict[str, Any] | None]:
         """Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies."""
         if not item_id or item_id not in self.rollback.turns:
+            # A trusted interruption invalidates tools even before the first audio frame.
+            self.rollback.generation_id = self.fence.bump()
             return self.fence.gen, None
         truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
         if truncate_event is None:
@@ -257,7 +259,8 @@ class BargeInFenceProcessor(FrameProcessor):
                        if m.get("role") == "assistant" and m.get("item_id") == item_id]
             if (not isinstance(item_id, str) or item_id not in self.rollback.turns
                     or len(targets) != 1 or type(played_ms) is not int or played_ms < 0):
-                logging.warning("No unique playback event and clock; truncation skipped")
+                self.bridge.on_user_barge_in()
+                logging.warning("Tools invalidated; no unique playback event and clock for truncation")
             else:
                 _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
                 if event is not None:
@@ -1306,7 +1309,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
     workshop_ser = ser_drop_pp <= 2
     appendix_ser = ser_drop_pp <= Decimal("1.5")
     retention = retention_gate(m)
-    si_sdr_drop_db = float(m["fp16_si_sdr_db"]) - float(m["quant_si_sdr_db"])
+    si_sdr_drop_db = Decimal(str(m["fp16_si_sdr_db"])) - Decimal(str(m["quant_si_sdr_db"]))
     gates = {
         "rl1_blind_cmos": (
             m["same_panel_blind"] is True and float(m["cmos_ci_low"]) >= -0.05
@@ -1337,7 +1340,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
         "ser_limits": {"workshop": workshop_ser, "appendix_b": appendix_ser},
         "retention": retention,
         "workshop_plus_appendix_ser": all(gates.values()) and appendix_ser,
-        "si_sdr_drop_db": round(si_sdr_drop_db, 2),
+        "si_sdr_drop_db": round(float(si_sdr_drop_db), 2),
         "gates": gates,
         "approved": all(gates.values()),
     }

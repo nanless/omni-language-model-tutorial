@@ -63,6 +63,13 @@ class TestDelayPatternCore(unittest.TestCase):
         self.assertAlmostEqual(result["aux_load_balance_loss"], 1)
         np.testing.assert_allclose(result["mean_router_prob"], [.72, .28])
         np.testing.assert_allclose(result["dispatch_fraction"], [.5, .5])
+        # Eight identical hard decisions still allow different mean soft probabilities.
+        for p0 in (.20, .999):
+            p = np.full((8, 8), (1 - p0) / 7)
+            p[:, 0] = p0
+            routed = auxiliary(p)
+            np.testing.assert_array_equal(routed["dispatch_fraction"], [1.] + [0.] * 7)
+            self.assertAlmostEqual(routed["aux_load_balance_loss"], 8 * p0)
         # With all experts selected, dispatch must be uniform regardless of p.
         self.assertAlmostEqual(auxiliary(np.array([[.99, .01]]), 2)["aux_load_balance_loss"], 1)
 

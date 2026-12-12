@@ -117,6 +117,9 @@ class TestCapstone(unittest.TestCase):
                 rec = dict(m["retention"], base_mer=bm, sft_mer=sm, base_txt=.81, sft_txt=st)
                 result = audit(dict(m, retention=rec, mer_pct=sm*100))
                 self.assertEqual(result["approved"], expected)
+            for value, passed in ((7.3, True), (7.2999999, False)):
+                candidate = dict(m, fp16_si_sdr_db=8.8, quant_si_sdr_db=value)
+                self.assertEqual(audit(candidate)["approved"], passed)
             for value, local, joint in ((.765, True, True), (.762, True, False),
                                          (.760, True, False), (.759, False, False)):
                 report = audit(dict(m, fp16_ser=.78, quant_ser=value))
@@ -205,6 +208,10 @@ class TestCapstone(unittest.TestCase):
                 bridge = ns["NonBlockingMCPBridge"]("fixture", ns["GenerationFence"](), rollback)
                 ctx = SimpleNamespace(messages=[])
                 proc = ns["BargeInFenceProcessor"](bridge, rollback, ctx)
+                with self.assertLogs(level="WARNING"):
+                    await proc.process_frame(Interrupt(played_ms=0), None)
+                self.assertEqual(bridge.fence.gen, 1)
+                self.assertEqual(rollback.pending_truncations, [])
                 for key in ("A", "B"):
                     msg = dict(role="assistant", content=key*10)
                     frame = Speak(text=msg["content"])

@@ -220,6 +220,19 @@ class TestChapter06AlignProsodyCore(unittest.TestCase):
         self.assertTrue(mid["is_mispronounced"])
         self.assertFalse(sf_c["per_phoneme"][1]["is_deleted"])
 
+    def test_single_phoneme_deletion_uses_all_blank_path(self):
+        lp = np.log([[.99, .01]])
+        default = ctc_gop_segmentation_free(lp, [1])["per_phoneme"][0]
+        self.assertEqual(default["comparison_status"], "no_alternative")
+        for frames in (1, 2):
+            item = ctc_gop_segmentation_free(np.repeat(lp, frames, axis=0), [1],
+                                             include_deletion=True)["per_phoneme"][0]
+            # With a binary vocabulary and at most two frames, every other path emits one A.
+            self.assertAlmostEqual(item["deletion_log_prob"], frames * math.log(.99))
+            self.assertAlmostEqual(item["gop_sf"], math.log(1 - .99**frames))
+            self.assertEqual(item["comparison_status"], "deletion_only")
+            self.assertTrue(item["has_competition"] and item["is_deleted"])
+
     def test_factorized_orthogonality_and_reward_bundle(self):
         rng = np.random.default_rng(123)
         a = rng.standard_normal((200, 3))
