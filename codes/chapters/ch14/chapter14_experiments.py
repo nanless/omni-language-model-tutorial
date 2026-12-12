@@ -321,7 +321,7 @@ def _run_e13_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-08: Multi-turn reliability pass^k decay (Tau-Voice) & schema collapse multiplier."""
+    """E14-08: Multi-turn reliability pass^k decay (Tau-Voice) & parameter-filling macro average."""
     p_text = 0.85
     p_voice_frontier = 0.796  # Gemini 4 Live Tau Voice v2
     p_voice_mid = 0.38        # Mid-tier full-duplex drop
@@ -330,14 +330,18 @@ def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "voice_frontier_pass4": round(pass_power_k(p_voice_frontier, 4), 4),
         "voice_mid_pass4": round(pass_power_k(p_voice_mid, 4), 4),
         "voice_frontier_pass8": round(pass_power_k(p_voice_frontier, 8), 4),
-        "qwen25_omni_ts_to_pf_retention": round(0.51 / 99.75, 5),
+        # VoiceAgentBench, Table 3. Joint per-query outcomes are unavailable.
+        "qwen25_omni_ts_to_pf_retention": None,  # legacy key, undefined
+        "sintc_ts_pct": 99.75,
+        "pf_by_task_pct": [1.25, 0.0, 0.29],
+        "macro_pf_pct": round((1.25 + 0.0 + 0.29) / 3, 4),
     }
 
     if trace:
         print(format_trace_step(1, "Text agent (p=0.85) pass^4", res["text_pass4"]))
         print(format_trace_step(2, "Frontier voice (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
         print(format_trace_step(3, "Mid-tier voice (p=0.38) pass^4", res["voice_mid_pass4"]))
-        print(format_trace_step(4, "VoiceAgentBench JSON PF/TS retention", f"{res['qwen25_omni_ts_to_pf_retention']*100:.3f}%"))
+        print(format_trace_step(4, "VoiceAgentBench macro PF", f"{res['macro_pf_pct']:.4f}%"))
 
     return res
 
@@ -463,6 +467,7 @@ def _run_e13_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "s3_rejected": s3["n_rejected"],
         "s3_pareto_names": s3["pareto_names"],
         "s3_dominated": list(s3["dominated_by"].keys()),
+        "s4_pending": s4["pending_measurements"],
         "s4_rejected": s4["n_rejected"],
         "s4_pareto_names": s4["pareto_names"],
         "s4_dominated": list(s4["dominated_by"].keys()),
@@ -663,8 +668,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E14-08",
         "tier": 1,
-        "title_zh": "企业多轮可靠性 pass^k 指数衰减与 JSON 格式塌陷",
-        "title_en": "Enterprise Multi-Turn pass^k Decay and JSON Schema Collapse",
+        "title_zh": "企业多轮可靠性 pass^k 指数衰减与 填参得分的统计范围",
+        "title_en": "Enterprise Multi-Turn pass^k Decay and Parameter-Filling Denominators",
         "equations": ("Eq. 14-8",),
         "epistemic": "exact",
         "section": "§14.4.5",

@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/14_evaluation-benchmarks-selection.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含[第 9 章](09_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章是一门面向工程落地与初学者的**评测与选型方法论课**，聚焦“如何识破失真榜单、如何手算核心指标、如何穿透四层开源许可、如何用硬约束帕累托选型”；全书 88 项语料/基准全谱、完整 SOTA 细表与 247 仓许可台账统一归档于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§14.1～§14.6** 为工程必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§14.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 1A + 2b（Gate 1A+2b）**，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含[第 9 章](09_data-engineering-and-multimodal-pretraining.md)数据工程）的核心流程。本章是一门面向工程落地与初学者的**评测与选型方法论课**，聚焦“如何识破失真榜单、如何手算核心指标、如何穿透四层开源许可、如何用硬约束帕累托选型”；全书 88 项语料/基准全谱、完整 SOTA 细表与 251 仓许可台账统一归档于 Layer-2 参考手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及快照 [`2026-12.json`](../reports/snapshots/2026-12.json)。正文采用双轨编排：**§14.1～§14.6** 为工程必修主干，首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§14.7**。全部 16 道零 GPU 验证代码位于 [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py)。
 
 在前十三章里（含第 9 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、强化学习与流式部署。当工程团队真正要把一套语音或全模态系统推向生产时，最棘手的问题往往不再是“能否跑通一次演示”，而是三个冷峻的现实追问：如何审计评测数据污染与分片泄漏、如何辨别真伪难分的榜单分数、以及怎样在延迟、成本、精度与法律合规的四重硬约束下做出经得起复盘的选型决策。
 
@@ -339,7 +339,7 @@ $$
 |---|---:|---:|---:|---:|---|
 | **Cohere Transcribe 2**（2.0B / Nano） | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0；2026 抗噪前沿 |
 | **IBM Granite 5.0 TurboCTC**（470M） | N/A | 7.41（EN-v1） | 11.79 | 13,715 / **21,435** | Apache-2.0（`2609.20104`）；超快非自回归 |
-| **Qwen3-ASR-1.7B**（AuT+LLM） | **5.59** | 6.15 | 9.93 | 836（0.6B 128 并发吞吐 `2,000×`） | Apache-2.0；30 语 + 22 方言 |
+| **Qwen3-ASR-1.7B**（AuT+LLM） | **5.59** | 6.15 | 9.93 | 九集 H200 836（0.6B 128 并发吞吐 `2,000×`） | Apache-2.0；30 语 + 22 方言 |
 | **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**；8 集高精度标杆 |
 | **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 3,386 / **14,320** | **CC-BY-4.0**；高吞吐速度标杆 |
 | **OpenAI Whisper-large-v3**（基线） | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT；99 语种经典参照基线 |
@@ -348,7 +348,7 @@ $$
 
 1. **先看基线跨版位移**：同一款 `Whisper-large-v3` 从经典 8 集换到 2026 9 集，WER 从 `7.44%` 涨到 `8.24%`（`+0.80 pp`），因为新加入的 `URGENT24` 含噪赛道高达 `13.73%`。因此绝不跨列把 8 集的 `5.63%` 和 9 集的 `4.97%` 直接相减。
 2. **盯紧 `N/A` 防臆测**：表中未测交集标 `N/A`，表示论文未公布该口径，必须回看同列可比基线，例如同在 9 集下对比 `Cohere 4.97%`、`Qwen3-ASR 6.15%` 与 `Whisper-v3 8.24%`。
-3. **在速度-精度二维面圈出帕累托前沿**：经典 8 集（单卡 H200 同口径）上 `Qwen3-ASR-1.7B`（`5.59%, 836×`）在精度与吞吐双维严格支配 `Canary-Qwen-2.5B`（`5.63%, 418×`），与 `Parakeet-TDT v2`（`6.05%, 3386×`）共同构成二维非支配前沿；2026 9 集上 `Cohere Transcribe 2` 与 `Granite 5.0 TurboCTC` 进一步把速度-抗噪前沿向外推。
+3. **比较有成对观测的系统**。经典八集的 [Open ASR 实验](https://arxiv.org/html/2510.06961v1) 使用 A100，显存允许时批量为 64。Canary 和 Parakeet v2 分别在错率和吞吐上占优。Qwen3-ASR 的八集错率为 5.59%，缺同条件速度。H200 上的 836× 对应九集记录，不能移到八集。
 4. **补看中文独立同口径分集**：中文转写不能套英文 Open ASR，须查 `Qwen3-ASR` 表 3——AISHELL-2 `2.71%`、SpeechIO `2.88%` 全面领先 `Whisper-v3`（`5.06% / 7.56%`）——以及中文 4 集标杆 **`FireRedASR2S`**（均 CER `2.89%`，`2603.10420`；详表见 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
 
 <a name="sec-14-4-2"></a>
@@ -361,7 +361,7 @@ $$
 |---|---|---:|---:|---|
 | **Human（真值参考）** | 真实人声 | `2.14` / `0.734` | `1.26` / `0.755` | N/A；人类朗读含自然口误 |
 | **Seed-TTS / MiniMax-Speech** | 闭源参照 | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A；闭源商用基线 |
-| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz 双轨 | **`1.24`** / N/A | `0.77` / N/A | N/A；**Apache-2.0**，`97 ms` TTFA |
+| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz 双轨 | **`1.24`** / N/A | `0.77` / N/A | N/A；**Apache-2.0**，[101 ms](https://arxiv.org/html/2601.15621v1) 首包（单并发，97 + 4 ms） |
 | **CosyVoice 3（RL, 1.5B）** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**；**Apache-2.0**（`2505.17589`） |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A；**受 `L05/L03` NC 限制** |
 
@@ -377,10 +377,12 @@ $$
 |---|---|---:|---:|---:|---|
 | **Ground Truth（真值）** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | MUSHRA `91.84` 上限 |
 | **MOSS-Audio-Tokenizer**（因果 80 ms） | `12.5 Hz` / `2.00 kbps` | **`3.41`** | **`0.96`** | N/A / **`0.95`** | **Apache-2.0**（`2602.10934`） |
-| **Qwen-TTS-Tokenizer-12Hz**（因果 80 ms） | `12.5 Hz` / `2.20 kbps` | `3.21` | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** 因果标杆 |
+| **Qwen-TTS-Tokenizer-12Hz**（因果 80 ms） | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) （自报） | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** 因果标杆 |
 | **Mimi（16 / 8 / 6 码本）**（因果 80 ms） | `12.5 Hz` / `2.20→0.83` | `2.88 / 2.26 / 1.99` | `0.94→0.89` | `3.87→3.43` / `0.87` | **CC-BY-4.0**；8-cb 为 Moshi 默认 |
 | **DualCodec / X-Codec2**（非因果） | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11 / 4.13` | X-Codec2 受 `L05` NC 限制 |
 | **ZipCodec / FocalCodec-S**（生成式因果） | `6.25 / 50 Hz` · **`0.80`** | N/A（免相位） | N/A | `3.89 / 3.85` | dWER `2.83% / 3.68%`；超低码率 |
+
+同表比较应查 [MOSS 表 2](https://arxiv.org/pdf/2602.10934#page=8)。在英文测试上，16 级 MOSS 和 Qwen 的 PESQ-WB 分别为 3.41 与 3.19，差值为 0.22。中文测试对应为 2.96 与 2.62。
 
 另记两项独立极值：**NeuCodec**（`2509.09550`，Apache-2.0，50 Hz / 0.80 kbps FSQ，RTF `0.003`）与 **TaDiCodec**（`2508.16790`，6.25 Hz 文本感知扩散压至 `87.5 bps`）。
 
@@ -413,7 +415,7 @@ $$
 | **Gemini Live 3.1 / `4-live`** | `0.540` | **`4.25 s`** / `19.2%` | `79.6%`（Tau v2） | 任务延迟最快，TTFA `390 ms` |
 | **级联基线（Whisper+GPT-4o+TTS）** | `0.450` | `10.12 s` / `33.0%` | `31.2%`（早期） | 串行高延迟且误打断率偏高 |
 
-另须警醒 **VoiceAgentBench**（`2510.07978`）揭露的 JSON 塌陷：`Qwen2.5-Omni-7B` 工具选择率达 `99.75%`，合法参数填充率却跌至 **`0.51%`**（保留率 `0.00511`，`E14-08`），上线必须配受限解码；UC Berkeley `Real-Time Audio Tool Bench` 也证实前沿实时 API 综合通过率仅 `38.7%`，远低于纯文本输入。
+在 [VoiceAgentBench 表 3](https://arxiv.org/html/2510.07978v1) 的单工具任务中，Qwen2.5-Omni 7B 选择工具的得分为 99.75%，填写参数的得分为 1.25%。后者还考查参数内容是否符合真值。跨三类任务的填参均值为 0.51%。要判断选对工具后能否填对参数，还需要同一批查询的联合结果。
 
 <a name="sec-14-4-6"></a>
 
@@ -425,7 +427,7 @@ $$
 |---|---:|---:|---|---|
 | **Qwen3.5-Omni-Plus**（闭源） | `62.8` | `84.68` | **`83.7`**（`w/ audio`） | `Qwen3.8-Omni-Flash` 达 Daily-Omni `85.10` |
 | **Gemini 3.1 / 3 Pro**（闭源） | **`65.5`** | `82.79` | **`88.6`**（3 Pro `w/o sub`） | 原生音画理解闭源标杆 |
-| **MiniCPM-o 4.5**（开源 9B） | `55.7` | **`80.2`** | `83.22`（Short `w/ audio`） | 端侧 9B 级全双工高性价比标杆 |
+| **MiniCPM-o 4.5**（开源 9B） | `55.7` | **`80.2`** | `[84.7](https://arxiv.org/html/2604.27393v1)`（Short, simplex `w/ audio`） | 端侧 9B 级全双工高性价比标杆 |
 | **Qwen3-Omni-30B-A3B**（开源） | `54.1`（Inst `54.0`） | `73.60`（Inst `71.85`） | N/A（Think；Inst `70.5` `w/o sub`） | Apache-2.0 云端开源全模态主力 |
 | **LongCat-Flash-Omni**（560B/27B） | **`60.89`** | N/A | `78.2`（`w/ audio`） | OmniBench `61.38` 开源前沿 |
 
@@ -448,7 +450,7 @@ $$
 
 按**“四图统一 `↗ 右上更优` 肌肉记忆”**四步读 **图 67**：
 
-1. **左上 `(a)` Open ASR 8 集前沿**：横轴对数 RTFx 越右越快、纵轴反转 WER 越上越准。按 Open ASR 单卡 H200 同口径，精度冠军 `Qwen3-ASR-1.7B`（`5.59%, 836×`）严格支配 `Canary-Qwen-2.5B`（`5.63%, 418×`），并与 `Parakeet-TDT-0.6B v2`（`6.05%, 3386×`）构成速度-精度帕累托前沿，远甩左下角的 `Whisper-large-v3`（`7.44%, 146×`）；注意 `arXiv:2601.21337` 摘要中的 `2,000×` 属于 `0.6B` 在 128 并发下的离线吞吐，不可混标为 `1.7B` 单卡 RTFx。
+1. **左上 (a)** 横轴是对数 RTFx，纵轴为反向 WER。Canary 与 Parakeet v2 构成八集有完整记录的前沿。Qwen3-ASR 的水平线只标错率，不能从线上读出速度。
 2. **右上 `(b)` 通用音频理解与口语交互**：横轴 `MMAU`、纵轴 `VoiceBench`。闭源 `Qwen3.5-Omni-Plus` 与 `Gemini 3.1 Pro` 占据右上顶峰；开源 **`Qwen3-Omni-30B-A3B-Thinking`** 在 `VoiceBench` 达 `88.8` 紧逼闭源 `Gemini 2.5 Pro`（`89.6`），并与 `Instruct`（`77.5%, 85.5`）构成直觉听觉与多步交互的开源双锚点（闭源 `Flash` 报 `77.6% / 89.5`）。
 3. **左下 `(c)` `Seed-TTS-Eval` 零样本克隆双语前沿**：横纵双轴均反序（越右上错率越低）。留意带星标的 **`Human 真人`** 参考点与绿色箭头标注——**开源零样本克隆已反超人类朗读基线**，由最右上方的 Apache-2.0 双雄 `Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice 3` 领跑前沿。
 4. **右下 `(d)` 神经音频 Codec 码率-保真前沿**：**横轴离散码率已反序（`6.0 → 0.6 kbps`，越右越省带宽）**，从而使四张子图彻底统一为 `↗ 右上更优`！红点线串联 `Mimi (6/8/16-cb)` 三档吞吐轨迹，`Qwen-TTS-Tokenizer-12Hz (16-cb)` 与正文 `MOSS-Audio-Tokenizer` 领跑严格因果流式前沿，右侧蓝方块 `DualCodec / BigCodec / X-Codec2` 则展示非因果离线高压缩极值。
@@ -490,7 +492,7 @@ $$
 
 这一趟四步追踪直观揭示了核心教训：两个仓库首页都挂着极其友善的 MIT / Apache-2.0 徽章，却分别在 L2/L3（Emilia 数据遗传）和 L2/L4（框架排他条款）双双触发商业阻断；换成 `Qwen3-TTS + smart-turn-v3` 后四层全归零，才真正具备商业签发资格。
 
-本教程已在 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 中为 **247 个已钉选提交的开源音频仓库**登记分层许可，按 **5 级策略**归类：`permissive`、`weak_copyleft`、`strong_copyleft`、`non_commercial_research`，以及不计入开源 247 仓的 `closed_api_metadata_only`。完整 247 仓与 `L01–L25` 逐仓台账归档于 [**`HB-06 §3`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+本教程已在 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 中为 **251 个已钉选提交的开源音频仓库**登记分层许可，按 **5 级策略**归类：`permissive`、`weak_copyleft`、`strong_copyleft`、`non_commercial_research`，以及不计入开源 251 仓的 `closed_api_metadata_only`。完整 251 仓与 `L01–L25` 逐仓台账归档于 [**`HB-06 §3`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 <a name="sec-14-5-2"></a>
 
@@ -511,12 +513,12 @@ $$
 | **③ 依赖/框架/强传染锁定**（`L07–L09, L11, L23`） | 绑定排他框架、反竞业条款、内嵌 NC 检测器或 `GPL-3.0` | `livekit/turn-detector`(限 LK)、`TEN-VAD`(禁端侧+反竞业)、`LivePortrait`(InsightFace NC)、`unsloth Studio`(AGPL)、`Seed-VC`(GPL-3.0) | 扫描 `requirements.txt` 与二级依赖；换 `smart-turn`(BSD-2)、`silero-vad`(MIT)、MediaPipe |
 | **④ 营收/DAU/地域与行业红线**（`L10, L13, L15–L18, L25`） | 超营收/MAU 即失效、排除特定国家或附带临床/AUP 审批 | `LTX-2`/`LFM2-Audio`(`≤$10M`)、`Stable Audio`(`<$1M`)、`Higgs v2/v3`、`HunyuanVideo-Foley`(禁欧英韩)、`Gemma 3n`(AUP)、`HeAR`(HAI-DEF) | 在 CI 写入营收与部署区域策略参数；纯 OSI 场景选 `Gemma 4` 音频子集、`BirdNET 3.0+` |
 
-![图68 开源音频栈四层许可合规风险矩阵与 247 仓审计分布](../figures/fig68_ch13_license_4layer_risk.png)
+![图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布](../figures/fig68_ch13_license_4layer_risk.png)
 
-按“左查 10 栈逐层红绿灯 → 右看全生态 247 仓底数 → 联动 CI 自动化闸门”三步读 **图 68**：
+按“左查 10 栈逐层红绿灯 → 右看全生态 251 仓底数 → 联动 CI 自动化闸门”三步读 **图 68**：
 
 1. **先看左图 `(a)` 十大典型开源音频栈四层矩阵**：顶部色块图例一目了然——`绿 PASS = 商用放行`，`红 BLOCK = 任一层阻断即整栈禁商`。前 4 行（`Qwen3-Omni`、`Gemma 4`、`PersonaPlex-7B` 与 `Pipecat`）四格全绿放行；后 6 行清晰示范 L1–L4 一票否决：例如 `F5-TTS` 命中 L2+L3 `Emilia`，`LiveKit Turn-Det` 脱离框架命中 L2「限LK用」，`LivePortrait` 命中 L4 `InsightFace`，`LTX-2` 超 `$10M` 命中 L2 营收限。
-2. **再看右图 `(b)` 247 个锁定开源音频仓库审计分布**：宽松商用占 `181 (73.3%)`，弱传染占 `4 (1.6%)`，而**非商用/研究阻断高达 `60 (24.3%)`**，强传染 GPL 占 `2 (0.8%)`——即 `24.3%` 非商用阻断加 `0.8%` 强传染（GPL 允许商用，但闭源商用须按开源合规处理），且逾半数 NC 仓表面挂着 MIT/Apache 代码徽章（注：第 5 级闭源 API 元数据不计入此 247 开源仓）。
+2. **右图 (b)** 的 251 条记录中，宽松许可 184 条、弱著佐权 4 条、非商用或研究 61 条、强著佐权 2 条、仅元数据 0 条。获取脚本默认选择前两类共 188 条，其余 63 条需显式选择。实际使用时仍须核对四层条件。
 3. **对照自动化验证（`E14-10` 与 `E14-11`）**：在商用 Pipecat 测试中 8 组常见搭配有 5 组被精确拦截（注：`E14-10` 拦截的是旧离线 `Sortformer v1`，升级 `v2/v2.1` 即放行）；策略扫参则证实 `LTX-2` 从 300 万美元（`WARN`）跨过 1,000 万美元（`BLOCK`）的动态翻转——把规则写进 CI 远比人工翻邮件可靠。
 
 ---
@@ -547,7 +549,7 @@ $$
 |---|---|---:|---:|---|
 | `GPT-4o-Transcribe` | **未过门禁**（云端违背私有化） | 5.80% | 500× | **第一步划掉（不可行）** |
 | `Whisper-large-v3` | 通过（本地 + MIT） | 7.44% | 146× | **第二步划掉**（被 `Parakeet-v2` 双指标严格压制） |
-| **`Qwen3-ASR-1.7B`** | 通过（本地 + Apache-2.0） | **5.59%** | 836× | **保留入前沿 $\mathcal{P}^*$**（精度最优） |
+| **Qwen3-ASR-1.7B** | 通过 | **5.59%** | 未测 | 保留错率记录，暂不参加二维排序 |
 | **`Parakeet-TDT-0.6B v2`** | 通过（本地 + CC-BY-4.0） | 6.05% | **3,386×** | **保留入前沿 $\mathcal{P}^*$**（吞吐最优） |
 
 ![图129 语音与全模态开源系统选型决策树（硬约束过滤 → Yes/No 分支拍板）](../figures/fig129_concept_selection_decision_tree.png)
@@ -577,8 +579,8 @@ $$
 |---|---|---|---|---|
 | **A. 低延迟商业客服**（`E14-12` S1） | 商用合规、TTFA $\le 400\ \mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70\%$ | 淘汰失缓 `gpt-realtime-2.1`、PSTN 级联、NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **自建 FP8 `vLLM-Omni`**（高呼量） | FDB v3 + $\tau^3$-Voice + JSON 校验 + 双声道裁判 |
 | **B. 离线手机端侧**（`E14-12` S2） | 商用合规、纯离线、内存 $\le 3.0\ \mathrm{GiB}$、单块 $\le 100\ \mathrm{ms}$ | 淘汰云端、6.5 GiB `MiniCPM-o 4.5`、NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | 手机热节流压测 + `T-Mimi` 末层 FP32 核查 |
-| **C. 商用多语配音 TTS**（`E14-13` S3） | 商用洁净（零 Emilia NC）、EN $\le 2.20\%$、ZH $\le 1.30\%$ | 淘汰 NC `F5-TTS`/`Voxtral-4B-TTS`、`CosyVoice 2`；48 kHz 连续候选三维被支配 | **`Qwen3-TTS-12Hz-1.7B`**（97 ms）/ **`CosyVoice 3`**（ZH 0.71%, Hard 5.66%） | 同面板 CMOS + `SIM-o` + 末端挂 MIT **`AudioSeal`** 水印 |
-| **D. 私有企业会议转写**（`E14-13` S4） | 本地私有化、商用合规、Open ASR WER $\le 7.50\%$ | 淘汰云端 `GPT-4o`、旧 `Sortformer v1`；支配淘汰 `Canary-Qwen-2.5B`、`Whisper-v3` | **`Qwen3-ASR-1.7B`** / **`Parakeet-TDT v2`** + `Sortformer v2/v2.1` 或 `pyannote` | MeetEval **`cpWER`** + 中英 **`MER`** + 声纹同意合规 |
+| **C. 商用多语配音 TTS**（`E14-13` S3） | 商用洁净（零 Emilia NC）、EN $\le 2.20\%$、ZH $\le 1.30\%$ | 淘汰 NC `F5-TTS`/`Voxtral-4B-TTS`、`CosyVoice 2`；48 kHz 连续候选三维被支配 | **`Qwen3-TTS-12Hz-1.7B`**（101 ms）/ **`CosyVoice 3`**（ZH 0.71%, Hard 5.66%） | 同面板 CMOS + `SIM-o` + 末端挂 MIT **`AudioSeal`** 水印 |
+| **D. 企业会议转写**（E14-13 S4） | 本地、满足授权条件、八集 WER ≤ 7.50% | 排除云端和不满足授权条件的方案。Qwen 缺速度，Whisper 被支配 | **Canary-Qwen-2.5B、Parakeet-TDT v2** | 同条件测速度，另测 cpWER 和 MER |
 
 > 注：场景 C 若产品额外增设“原生 48 kHz 广电输出”作为第四优化目标，才需在三维基础前沿之外考察 48 kHz 连续流匹配路线（详见第 16 章）；面向欧盟与国内商业分发须末端接入全 MIT 的 **`AudioSeal`** 水印以满足 EU AI Act 第 50 条与 GB 45438-2025（第 17 章）。场景 D 选用 `pyannote-audio`（3.1 MIT / `community-1` CC-BY-4.0）时须在 CI 托管 `HF_TOKEN` 并遵守 BIPA / GDPR 第 9 条。
 
@@ -969,9 +971,9 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 
 <a id="e14-08"></a>
 
-#### E14-08 `[热身 · 纸笔手算]`：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 JSON 格式塌陷
+#### E14-08 `[热身 · 纸笔手算]`：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 填参得分的统计范围
 
-依据式 `(14-8)` 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另据 VoiceAgentBench 实测，`Qwen2.5-Omni 7B` 工具选择率 `99.75%` 但合法 JSON 参数填充率仅 `0.51%`，求其端到端保留率。
+依据式 `(14-8)` 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。
 
 <details>
 <summary>💡 提示</summary>
@@ -992,7 +994,7 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 <details>
 <summary>✅ 最终答案</summary>
 
-$0.51 / 99.75 = \mathbf{0.00511\ (0.511\%)}$。
+三类任务的填参均值是 $(1.25+0+0.29)/3=0.5133$，单位为百分数。单工具的选择率只覆盖一类任务。用跨任务均值除以它会混淆分母。若要估算条件概率，请在同一批选对工具的查询中，数出参数也填对的查询占比。
 
 **⚠️ 常见错误陷阱**：向客户承诺单轮 `80%` 成功率等于线上 80% 业务闭环率——忽略了真实客服常需连续 4～8 步工具调用零失误。
 
@@ -1132,27 +1134,27 @@ $0.51 / 99.75 = \mathbf{0.00511\ (0.511\%)}$。
 
 按式 `(14-10)` 审计以下两大场景各 6 个候选系统，区分硬约束淘汰项、被严格支配项与帕累托前沿 $\mathcal{P}^*$（可用 `chapter14_experiments.py` 核验）：
 
-- **场景 S3**：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① `Qwen3-TTS-12Hz-1.7B`（商、1.24%、0.77%、97 ms）；② `CosyVoice-3-RL`（商、1.45%、0.71%、150 ms）；③ `48 kHz 连续流匹配候选`（商、1.84%、0.97%、180 ms）；④ `F5-TTS-Emilia`（非商、1.83%、1.56%、320 ms）；⑤ `Voxtral-4B-TTS`（非商、1.60%、1.10%、140 ms）；⑥ `CosyVoice-2`（商、2.57%、1.45%、150 ms）。
-- **场景 S4**：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① `Qwen3-ASR-1.7B+Pyannote-MIT`（商/本地、5.59%、836×）；② `Canary-Qwen-2.5B+Pyannote-MIT`（商/本地、5.63%、418.28×）；③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT`（商/本地、6.05%、3386.02×）；④ `Whisper-large-v3+Pyannote-MIT`（商/本地、7.44%、145.51×）；⑤ `Parakeet-v2+Sortformer-NC`（非商/本地、6.05%、2800×）；⑥ `GPT-4o-Transcribe-Cloud`（商/云端、5.80%、500×）。
+- **场景 S3**：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① `Qwen3-TTS-12Hz-1.7B`（商、1.24%、0.77%、101 ms）；② `CosyVoice-3-RL`（商、1.45%、0.71%、150 ms）；③ `48 kHz 连续流匹配候选`（商、1.84%、0.97%、180 ms）；④ `F5-TTS-Emilia`（非商、1.83%、1.56%、320 ms）；⑤ `Voxtral-4B-TTS`（非商、1.60%、1.10%、140 ms）；⑥ `CosyVoice-2`（商、2.57%、1.45%、150 ms）。
+- **场景 S4**：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① `Qwen3-ASR-1.7B+Pyannote-MIT`（商/本地、5.59%、RTFx 未测）；② `Canary-Qwen-2.5B+Pyannote-MIT`（商/本地、5.63%、418.28×）；③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT`（商/本地、6.05%、3386.02×）；④ `Whisper-large-v3+Pyannote-MIT`（商/本地、7.44%、145.51×）；⑤ `Parakeet-v2+Sortformer-NC`（非商/本地、6.05%、2800×）；⑥ `GPT-4o-Transcribe-Cloud`（商/云端、5.80%、500×）。
 
 <details>
 <summary>💡 提示</summary>
 
-本题重点演练**第二步“严格支配淘汰”**：过了硬约束的方案仍可能因为“每一项指标都比某个对手差”而被划掉（看看 S3 的第 ③ 项，以及 S4 的第 ②、④ 项！）。
+本题重点演练**第二步“严格支配淘汰”**：过了硬约束的方案仍可能因为“每一项指标都比某个对手差”而被划掉（看看 S3 的第 ③ 项，以及 S4 的第 ④ 项！）。
 
 </details>
 
 <details>
 <summary>🔑 关键一步</summary>
 
-- **场景 S3**：硬约束淘汰 **`3` 项**（`F5-TTS-Emilia` 与 `Voxtral-4B-TTS` 非商用，`CosyVoice-2` 英中双超限）。剩余 3 项中，第 ③ 项 48 kHz 连续流匹配候选（`1.84%, 0.97%, 180 ms`）在三个维度上全部劣于 `Qwen3-TTS-12Hz-1.7B`（`1.24%, 0.77%, 97 ms`）与 `CosyVoice-3-RL`（`1.45%, 0.71%, 150 ms`）而被严格支配淘汰，故三维帕累托前沿为 **`Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice-3-RL`**（注：仅当业务显式追加“原生 48 kHz 带宽”作为第 4 维时，该候选方能入列）。
+- **场景 S3**：硬约束淘汰 **`3` 项**（`F5-TTS-Emilia` 与 `Voxtral-4B-TTS` 非商用，`CosyVoice-2` 英中双超限）。剩余 3 项中，第 ③ 项 48 kHz 连续流匹配候选（`1.84%, 0.97%, 180 ms`）在三个维度上全部劣于 `Qwen3-TTS-12Hz-1.7B`（`1.24%, 0.77%, 101 ms`）与 `CosyVoice-3-RL`（`1.45%, 0.71%, 150 ms`）而被严格支配淘汰，故三维帕累托前沿为 **`Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice-3-RL`**（注：仅当业务显式追加“原生 48 kHz 带宽”作为第 4 维时，该候选方能入列）。
 
 </details>
 
 <details>
 <summary>✅ 最终答案</summary>
 
-- **场景 S4**：硬约束淘汰 **`2` 项**（`Sortformer-NC` 非商用，`GPT-4o` 违背私有化）。剩余 4 项中，由于 `Qwen3-ASR-1.7B`（`5.59%, 836×`）统一至 Open ASR 单卡 H200 同口径 RTFx，它在精度与速度双维度严格支配 `Canary-Qwen-2.5B`（`5.63%, 418.28×`），且前三者共同严格支配 `Whisper-large-v3`（`7.44%, 145.51×`），故第二步共淘汰 **`2` 项**，前沿 $\mathcal{P}^*$ 由 **`Qwen3-ASR-1.7B` 与 `Parakeet-TDT-0.6B-v2`**（配 MIT 版 Pyannote）构成。
+- **场景 S4** 先排除云端与不满足题设授权要求的两项。余下四项中，Qwen3-ASR 缺少同条件 RTFx，另列为待测。Whisper 同时被 Canary 和 Parakeet v2 支配，后两者构成完整记录的前沿。若改为只比较 WER，则 Qwen3-ASR 的 5.59% 最低。
 
 </details>
 
@@ -1250,7 +1252,7 @@ $$\mathrm{FAD}_{\mathrm{true}} = 4 \times 0.3125 = 1.00 + 0.25 = \mathbf{1.2500}
 
 ## 原始资料与延伸阅读
 
-> 下方精选本章 20 篇核心基石文献供精读；全书 88 项语料/基准、完整 247 仓许可索引与 arXiv 勘误库统一归档于研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> 下方精选本章 20 篇核心基石文献供精读；全书 88 项语料/基准、完整 251 仓许可索引与 arXiv 勘误库统一归档于研究手册 [**`HB-06`**](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
 1. Srivastav, V. et al. (2025). *Open ASR Leaderboard: Towards Reproducible and Transparent Multilingual and Long-Form Speech Recognition Evaluation*. [arXiv:2510.06961](https://arxiv.org/abs/2510.06961).
 2. Shi, X. et al. (2026). *Qwen3-ASR Technical Report*. [arXiv:2601.21337](https://arxiv.org/abs/2601.21337); Kingsbury, B. et al. (2026). *IBM Granite 5.0 TurboCTC*. [arXiv:2609.20104](https://arxiv.org/abs/2609.20104).

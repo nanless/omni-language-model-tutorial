@@ -12,6 +12,7 @@ Epistemic classification:
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Any, Sequence
 
@@ -356,6 +357,11 @@ def pareto_frontier_select(
     for cand in candidates:
         reasons: list[str] = []
         for ckey, cval in constraints.items():
+            if ckey.startswith(("min_", "max_")):
+                value = cand.get(ckey[4:])
+                if value is None or not math.isfinite(float(value)):
+                    reasons.append(f"Missing or non-finite constraint: {ckey}")
+                    continue
             if ckey.startswith("max_"):
                 field = ckey[4:]
                 if float(cand[field]) > float(cval):
@@ -375,7 +381,19 @@ def pareto_frontier_select(
         else:
             feasible.append(cand)
 
-    # Exact Pareto non-dominated sorting over feasible set (Eq. 14-10)
+    # A missing objective leaves feasibility intact but cannot establish dominance.
+    complete = []
+    pending = {}
+    for candidate in feasible:
+        missing = [field for field, _ in objectives if candidate.get(field) is None]
+        if missing:
+            pending[candidate["name"]] = missing
+        else:
+            if not all(math.isfinite(float(candidate[field])) for field, _ in objectives):
+                raise ValueError("Non-finite objective")
+            complete.append(candidate)
+
+    # Exact Pareto non-dominated sorting over measured cases (Eq. 14-10)
     pareto_optimal: list[dict[str, Any]] = []
     dominated_by: dict[str, list[str]] = {}
 
@@ -398,8 +416,8 @@ def pareto_frontier_select(
                 raise ValueError(f"Objective direction must be 'min' or 'max', got {direction}")
         return strictly_better
 
-    for cand in feasible:
-        doms = [other["name"] for other in feasible if other["name"] != cand["name"] and _dominates(other, cand)]
+    for cand in complete:
+        doms = [other["name"] for other in complete if other["name"] != cand["name"] and _dominates(other, cand)]
         if doms:
             dominated_by[cand["name"]] = doms
         else:
@@ -409,6 +427,7 @@ def pareto_frontier_select(
         "n_total": len(candidates),
         "n_feasible": len(feasible),
         "n_rejected": len(rejected),
+        "pending_measurements": pending,
         "n_pareto": len(pareto_optimal),
         "feasible_names": [c["name"] for c in feasible],
         "pareto_names": [c["name"] for c in pareto_optimal],
@@ -466,7 +485,7 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
             },
             "objectives": [("en_wer", "min"), ("zh_cer", "min"), ("ttfa_ms", "min")],
             "candidates": [
-                {"name": "Qwen3-TTS-12Hz-1.7B", "commercial_ok": True, "en_wer": 1.24, "zh_cer": 0.77, "ttfa_ms": 97.0},
+                {"name": "Qwen3-TTS-12Hz-1.7B", "commercial_ok": True, "en_wer": 1.24, "zh_cer": 0.77, "ttfa_ms": 101.0},
                 {"name": "CosyVoice-3-RL", "commercial_ok": True, "en_wer": 1.45, "zh_cer": 0.71, "ttfa_ms": 150.0},
                 {"name": "VoxCPM2-48kHz", "commercial_ok": True, "en_wer": 1.84, "zh_cer": 0.97, "ttfa_ms": 180.0},
                 {"name": "F5-TTS-Emilia", "commercial_ok": False, "en_wer": 1.83, "zh_cer": 1.56, "ttfa_ms": 320.0},
@@ -483,7 +502,7 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
             },
             "objectives": [("open_asr_wer", "min"), ("rtfx", "max")],
             "candidates": [
-                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.59, "rtfx": 836.0},
+                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.59, "rtfx": None},
                 {"name": "Canary-Qwen-2.5B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.63, "rtfx": 418.28},
                 {"name": "Parakeet-TDT-0.6B-v2+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 6.05, "rtfx": 3386.02},
                 {"name": "Whisper-large-v3+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 7.44, "rtfx": 145.51},

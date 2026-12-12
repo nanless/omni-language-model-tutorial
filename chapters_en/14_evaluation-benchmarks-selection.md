@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/14_evaluation-benchmarks-selection.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 1A + 2b**. Readers should know Chapter 0's basic probability, linear algebra, and information theory, plus Chapters 3–12's core pipelines (including [Chapter 9](09_data-engineering-and-multimodal-pretraining.md) on data engineering). Designed as a practical **evaluation and selection methodology course** for engineers and beginners, it focuses on spotting distorted leaderboards, hand-computing core metrics, auditing four-layer licenses, and running hard-constraint Pareto selection. The full 88-corpus/benchmark catalog, complete SOTA tables, and 247-repo license ledger live in Layer-2 Reference Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) and snapshot [`2026-12.json`](../reports/snapshots/2026-12.json). Under our dual-track layout, **§14.1–§14.6** form the required engineering core; on a first read you may skip `[★★ Advanced]` **§14.7**. All 16 zero-GPU verification experiments reside in [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 1A + 2b**. Readers should know Chapter 0's basic probability, linear algebra, and information theory, plus Chapters 3–12's core pipelines (including [Chapter 9](09_data-engineering-and-multimodal-pretraining.md) on data engineering). Designed as a practical **evaluation and selection methodology course** for engineers and beginners, it focuses on spotting distorted leaderboards, hand-computing core metrics, auditing four-layer licenses, and running hard-constraint Pareto selection. The full 88-corpus/benchmark catalog, complete SOTA tables, and 251-repo license ledger live in Layer-2 Reference Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) and snapshot [`2026-12.json`](../reports/snapshots/2026-12.json). Under our dual-track layout, **§14.1–§14.6** form the required engineering core; on a first read you may skip `[★★ Advanced]` **§14.7**. All 16 zero-GPU verification experiments reside in [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py).
 
 Across the previous thirteen chapters (including Chapter 9 on data engineering), we unpacked acoustic front-ends, neural codecs, omni backbones, speech recognition and synthesis, general audio reasoning, full-duplex dialogue, reinforcement learning, and streaming deployment. When an engineering team prepares to ship a speech or omni system to production, the hardest question is rarely "can we run a demo?"
 
@@ -345,7 +345,7 @@ Let us dissect the **Open ASR Leaderboard** as a complete worked example of the 
 |---|---:|---:|---:|---:|---|
 | **Cohere Transcribe 2** (2.0B / Nano) | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0; 2026 noisy-speech leader |
 | **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | 13,715 / **21,435** | Apache-2.0 (`2609.20104`); ultra-fast NAR |
-| **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 836 (0.6B `2,000×` @ conc 128) | Apache-2.0; 30 langs + 22 ZH dialects |
+| **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 9-set H200 836 (0.6B `2,000×` @ conc 128) | Apache-2.0; 30 langs + 22 ZH dialects |
 | **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**; Legacy 8-set accuracy anchor |
 | **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 3,386 / **14,320** | **CC-BY-4.0**; high-throughput speed anchor |
 | **OpenAI Whisper-large-v3** (Baseline) | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT; classic 99-lang reference baseline |
@@ -354,7 +354,7 @@ Let us dissect the **Open ASR Leaderboard** as a complete worked example of the 
 
 1. **Check the baseline's cross-suite shift**: Identical `Whisper-large-v3` rises from `7.44%` (Legacy 8-set) to `8.24%` (2026 9-set, `+0.80 pp`) because `URGENT24` noise scores `13.73%`. Never subtract 8-set `5.63%` from 9-set `4.97%` across columns.
 2. **Respect `N/A` cells**: `N/A` means unmeasured under that split—compare only within matching columns (e.g., 9-set `Cohere 4.97%`, `Qwen3-ASR 6.15%`, and `Whisper-v3 8.24%`).
-3. **Trace the 2D speed-accuracy Pareto frontier**: On Legacy 8-set (matched single-H200 RTFx), `Qwen3-ASR-1.7B` (`5.59%, 836×`) strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418×`) and forms the 2D non-dominated frontier alongside `Parakeet-TDT v2` (`6.05%, 3,386×`); on 2026 9-set, `Cohere Transcribe 2` and `Granite 5.0 TurboCTC` push the noisy-speed frontier outward.
+3. **Compare paired measurements.** The original [Open ASR experiment](https://arxiv.org/html/2510.06961v1) used an A100 with batch size 64 when memory allowed. Canary and Parakeet v2 trade accuracy for throughput. Qwen3-ASR has an eight-set WER of 5.59% without matched speed. The 836× H200 result belongs to the nine-set record.
 4. **Check dedicated Mandarin splits separately**: English Open ASR never substitutes for Mandarin evaluation—in `Qwen3-ASR` Table 3, AISHELL-2 (`2.71%`) and SpeechIO (`2.88%`) decisively beat `Whisper-v3` (`5.06% / 7.56%`), alongside 4-set Mandarin anchor **`FireRedASR2S`** (`2.89%` mean CER, `2603.10420`; full breakdown in [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)).
 
 <a name="sec-14-4-2"></a>
@@ -367,7 +367,7 @@ The five-column table below summarizes **Seed-TTS-Eval** (`2406.02430`) using `W
 |---|---|---:|---:|---|
 | **Human (Ground Truth)** | Real speech | `2.14` / `0.734` | `1.26` / `0.755` | N/A; includes natural reading slips |
 | **Seed-TTS / MiniMax-Speech** | Closed ref | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A; closed commercial baselines |
-| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, `97 ms` TTFA |
+| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, [101 ms](https://arxiv.org/html/2601.15621v1) TTFA (1 request, 97 + 4 ms) |
 | **CosyVoice 3 (RL, 1.5B)** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**; **Apache-2.0** (`2505.17589`) |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A; **blocked by `L05/L03` NC** |
 
@@ -383,10 +383,12 @@ Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causalit
 |---|---|---:|---:|---:|---|
 | **Ground Truth** | — / — | `4.64` | `1.00` | `4.09` / `1.00` | MUSHRA `91.84` ceiling |
 | **MOSS-Audio-Tokenizer** (Causal 80 ms) | `12.5 Hz` / `2.00 kbps` | **`3.41`** | **`0.96`** | N/A / **`0.95`** | **Apache-2.0** (`2602.10934`) |
-| **Qwen-TTS-Tokenizer-12Hz** (Causal 80 ms) | `12.5 Hz` / `2.20 kbps` | `3.21` | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** causal anchor |
+| **Qwen-TTS-Tokenizer-12Hz** (Causal 80 ms) | `12.5 Hz` / `2.20 kbps` | [3.21](https://arxiv.org/html/2601.15621v1) (self-report) | **`0.96`** | **`4.16`** / **`0.95`** | **Apache-2.0** causal anchor |
 | **Mimi (16 / 8 / 6 cb)** (Causal 80 ms) | `12.5 Hz` / `2.20→0.83` | `2.88 / 2.26 / 1.99` | `0.94→0.89` | `3.87→3.43` / `0.87` | **CC-BY-4.0**; 8-cb Moshi default |
 | **DualCodec / X-Codec2** (Non-causal) | `12.5 / 50 Hz` · `0.93/0.80` | `2.54 / 2.43` | `0.92` | `4.11 / 4.13` | X-Codec2 carries `L05` NC taint |
 | **ZipCodec / FocalCodec-S** (Gen Causal) | `6.25 / 50 Hz` · **`0.80`** | N/A (phase-free) | N/A | `3.89 / 3.85` | dWER `2.83% / 3.68%`; ultra-low BR |
+
+For a paired comparison, [MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) reports English PESQ-WB of 3.41 and 3.19 for the 16-level MOSS tokenizer and Qwen respectively. The gap is 0.22. The corresponding Chinese scores are 2.96 and 2.62.
 
 Also note two specialized extremes: **NeuCodec** (`2509.09550`, Apache-2.0, 50 Hz / 0.80 kbps FSQ, RTF `0.003`) and **TaDiCodec** (`2508.16790`, 6.25 Hz text-aware diffusion down to `87.5 bps`).
 
@@ -419,7 +421,7 @@ Full-duplex evaluation progressed across **Full-Duplex-Bench v1 → v2 → v3** 
 | **Gemini Live 3.1 / `4-live`** | `0.540` | **`4.25 s`** / `19.2%` | `79.6%` (Tau v2) | Fastest task latency; `390 ms` TTFA |
 | **Cascaded (Whisper+GPT-4o+TTS)** | `0.450` | `10.12 s` / `33.0%` | `31.2%` (early) | High serial lag and false-interrupt rate |
 
-Watch **VoiceAgentBench** (`2510.07978`)'s JSON collapse: `Qwen2.5-Omni-7B` achieves `99.75%` tool selection yet drops to **`0.51%`** valid parameter filling (`0.00511` retention, `E14-08`), demanding grammar-constrained decoding. UC Berkeley's `Real-Time Audio Tool Bench` similarly caps top live APIs at `38.7%` overall—far below text input.
+In the single-tool setting of [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1), Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries.
 
 <a name="sec-14-4-6"></a>
 
@@ -431,7 +433,7 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 |---|---:|---:|---|---|
 | **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | `Qwen3.8-Omni-Flash` hits Daily-Omni `85.10` |
 | **Gemini 3.1 / 3 Pro** (Closed) | **`65.5`** | `82.79` | **`88.6`** (3 Pro `w/o sub`) | Native audiovisual closed leader |
-| **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | `83.22` (Short `w/ audio`) | Cost-effective 9B on-device duplex anchor |
+| **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | `[84.7](https://arxiv.org/html/2604.27393v1)` (Short, simplex `w/ audio`) | Cost-effective 9B on-device duplex anchor |
 | **Qwen3-Omni-30B-A3B** (Open) | `54.1` (Inst `54.0`) | `73.60` (Inst `71.85`) | N/A (Think; Inst `70.5` `w/o sub`) | Apache-2.0 cloud open omni workhorse |
 | **LongCat-Flash-Omni** (560B/27B) | **`60.89`** | N/A | `78.2` (`w/ audio`) | OmniBench `61.38` open frontier |
 
@@ -454,7 +456,7 @@ Four columns condense V2A foley, full-song music, separation/enhancement, and ve
 
 Read **Figure 67** with one unified visual rule—**all four panels place better models toward the upper-right (`↗ Upper-right is better`)**:
 
-1. **Top-left `(a)` Open ASR 8-set frontier**: Log RTFx increases rightward and inverted WER improves upward. Under matched single-H200 Open ASR RTFx, accuracy leader `Qwen3-ASR-1.7B` (`5.59%, 836×`) strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418×`) and forms the speed-accuracy Pareto frontier with `Parakeet-TDT-0.6B v2` (`6.05%, 3,386×`)—note that the `2,000×` figure in `arXiv:2601.21337` belongs to `Qwen3-ASR-0.6B` offline throughput at concurrency 128 rather than `1.7B` single-GPU RTFx—far ahead of bottom-left `Whisper-large-v3` (`7.44%, 146×`).
+1. **Top left (a).** Read the log RTFx axis and the inverted WER axis together. Canary and Parakeet v2 define the frontier for complete eight-set observations. The horizontal Qwen3-ASR line supplies only an error rate.
 2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; open **`Qwen3-Omni-30B-A3B-Thinking`** reaches `88.8` on `VoiceBench` right beside closed `Gemini 2.5 Pro` (`89.6`), pairing with `Instruct` (`77.5%, 85.5`) across perception vs. reasoning (closed `Flash` reports `77.6% / 89.5`).
 3. **Bottom-left `(c)` `Seed-TTS-Eval` zero-shot cloning**: Both axes invert so lower error sits upper-right. Notice the starred **`Human`** reference and green arrow (`★ Open zero-shot cloning beats human baseline!`), led top-right by Apache-2.0 `Qwen3-TTS-12Hz-1.7B` and `CosyVoice 3`.
 4. **Bottom-right `(d)` Neural audio codec bitrate-fidelity frontier**: **Discrete bitrate is reversed (`6.0 → 0.6 kbps`, right = lower bandwidth)** so all four panels share `↗ Upper-right is better`! Red dotted `Mimi (6/8/16-cb)` traces matched scaling, `Qwen-TTS-Tokenizer-12Hz (16-cb)` and Matrix 3's `MOSS-Audio-Tokenizer` lead causal streaming, while blue squares (`DualCodec`, `BigCodec`, `X-Codec2`) mark non-causal offline compression extremes.
@@ -496,7 +498,7 @@ If even one layer of one component triggers `BLOCK` ($R_{\mathrm{sys}} = 2$), th
 
 Both repositories wear friendly MIT/Apache-2.0 badges on GitHub, yet both fail commercial launch at L2/L3 (Emilia data inheritance) and L2/L4 (framework exclusivity). Swapping in `Qwen3-TTS + smart-turn-v3` clears all four layers cleanly.
 
-This tutorial pins layered license metadata for **247 verified open-source repositories** inside [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) across **5 policy tiers**: `permissive`, `weak_copyleft`, `strong_copyleft`, `non_commercial_research`, plus `closed_api_metadata_only` (excluded from the 247 open repos). The complete 247-repo and `L01–L25` ledger is archived in [**`HB-06 §3`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+This tutorial pins layered license metadata for **251 verified open-source repositories** inside [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) across **5 policy tiers**: `permissive`, `weak_copyleft`, `strong_copyleft`, `non_commercial_research`, plus `closed_api_metadata_only` (excluded from the 251 open repos). The complete 251-repo and `L01–L25` ledger is archived in [**`HB-06 §3`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 <a name="sec-14-5-2"></a>
 
@@ -517,12 +519,12 @@ Rather than memorizing 25 dense legal rows, master the **four license-risk arche
 | **③ Dependency / Framework / Copyleft Lock** (`L07–L09, L11, L23`) | Exclusive runtime clause, anti-compete rider, embedded NC detector, or `GPL-3.0` | `livekit/turn-detector` (LK only), `TEN-VAD` (no-edge + anti-compete), `LivePortrait` (InsightFace NC), `unsloth Studio` (AGPL), `Seed-VC` (GPL-3.0) | Scan `requirements.txt` & sub-detectors; swap to `smart-turn` (BSD-2), `silero-vad` (MIT), MediaPipe |
 | **④ Revenue / DAU / Geo & Domain Caps** (`L10, L13, L15–L18, L25`) | Free commercial terms void above ARR/MAU cap, exclude regions, or add clinical/AUP gates | `LTX-2`/`LFM2-Audio` (`≤$10M`), `Stable Audio` (`<$1M`), `Higgs v2/v3`, `HunyuanVideo-Foley` (no EU/UK/KR), `Gemma 3n` (AUP), `HeAR` (HAI-DEF) | Parameterize ARR and geo in CI gates; pick pure-OSI `Gemma 4` audio tiers or `BirdNET 3.0+` |
 
-![Figure 68: Four-Layer Open-Source Audio Stack License Blocking Matrix and 247-Repo Audit Distribution](../figures_en/fig68_ch13_license_4layer_risk.png)
+![Figure 68: Four-Layer Open-Source Audio Stack License Blocking Matrix and 251-Repo Audit Distribution](../figures_en/fig68_ch13_license_4layer_risk.png)
 
 Read **Figure 68** in three steps—per-layer traffic lights on the left, ecosystem base rate on the right, then automated CI gates:
 
 1. **Panel `(a)` 4-layer blocking matrix across 10 open stacks**: As the top legend states, `Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack`. The top 4 stacks (`Qwen3-Omni / Qwen2.5-7B`, `Gemma 4`, `PersonaPlex-7B`, `Pipecat + Smart-Turn v3`) pass all four layers. The bottom 6 show exact single-layer vetoes: `F5-TTS` fails L2+L3 (`Emilia`), `LiveKit Turn-Det (External)` fails **L2 (`LK Only`)**, `TEN-VAD (Commercial Edge)` fails L1 (`Non-OSI`) and L2 (`No Compete`), `LivePortrait` fails L4 (`InsFace`), and `LTX-2 (>$10M Annual Rev)` fails **L2 (`Rev Cap`)**.
-2. **Panel `(b)` 247 pinned open-source audio repos**: `Permissive` accounts for `181 (73.3%)` and `Weak Copyleft` `4 (1.6%)`, while **`Non-Commercial / NC` reaches `60 (24.3%)`** and `Strong Copyleft` `2 (0.8%)`—i.e. `24.3%` NC blocking plus `0.8%` strong copyleft (GPL permits commercial use, but closed-source commercial deployment must comply with open-source terms), and over half of NC repos carry MIT/Apache surface code (Tier 5 closed APIs are excluded from the 247 count).
+2. **Panel (b)** counts 251 records. The inventory includes 184 permissive, 4 weak copyleft, 61 noncommercial or research, 2 strong copyleft and 0 metadata-only entries. The fetcher selects 188 by default and requires explicit selection for 63. Review all four layers for the intended use.
 3. **CI gate validation (`E14-10`, `E14-11`)**: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline `Sortformer v1`, cleared upon upgrading to `v2/v2.1`); policy sweeps confirm `LTX-2` flips dynamically from `WARN` (USD 3M ARR) to `BLOCK` (>USD 10M ARR).
 
 ---
@@ -553,7 +555,7 @@ $$
 |---|---|---:|---:|---|
 | `GPT-4o-Transcribe` | **Failed gate** (cloud violates on-prem) | 5.80% | 500× | **Pruned in Stage 1 (infeasible)** |
 | `Whisper-large-v3` | Pass (on-prem + MIT) | 7.44% | 146× | **Pruned in Stage 2** (dominated by `Parakeet-v2`) |
-| **`Qwen3-ASR-1.7B`** | Pass (on-prem + Apache-2.0) | **5.59%** | 836× | **Kept on Frontier $\mathcal{P}^*$** (best accuracy) |
+| **Qwen3-ASR-1.7B** | Pass | **5.59%** | Unavailable | Retain WER and defer the two-objective comparison |
 | **`Parakeet-TDT-0.6B v2`** | Pass (on-prem + CC-BY-4.0) | 6.05% | **3,386×** | **Kept on Frontier $\mathcal{P}^*$** (best throughput) |
 
 ![Figure 129: Open-Source Speech & Omni Selection Decision Tree (Hard Filters → Yes/No Decisions)](../figures_en/fig129_concept_selection_decision_tree.png)
@@ -583,8 +585,8 @@ Combining Figure 129 with our hard-constraint Pareto solver (`E14-12`, `E14-13`)
 |---|---|---|---|---|
 | **A. Low-Latency Support Agent** (`E14-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70\%$ | Prunes busted `gpt-realtime-2.1`, PSTN cascade, NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **Self-hosted FP8 `vLLM-Omni`** (high vol) | FDB v3 + $\tau^3$-Voice + JSON schema + dual-channel judge |
 | **B. Offline Smartphone Edge** (`E14-12` S2) | Commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Prunes cloud APIs, 6.5 GiB `MiniCPM-o 4.5`, NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal-throttle soak test + `T-Mimi` tail-FP32 check |
-| **C. Commercial Multilingual Dubbing TTS** (`E14-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`97 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
-| **D. Private Enterprise Meeting ASR** (`E14-13` S4) | On-prem, commercial-clean, Open ASR WER $\le 7.50\%$ | Prunes cloud `GPT-4o`, legacy `Sortformer v1`; dominates `Canary-Qwen-2.5B`, `Whisper-v3` | **`Qwen3-ASR-1.7B`** / **`Parakeet-TDT v2`** + `Sortformer v2/v2.1` or `pyannote` | MeetEval **`cpWER`** + ZH-EN **`MER`** + voiceprint consent |
+| **C. Commercial Multilingual Dubbing TTS** (`E14-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`101 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
+| **D. Enterprise meeting ASR** (E14-13 S4) | On-premises, eligible license, eight-set WER ≤ 7.50% | Exclude cloud and ineligible models. Qwen lacks speed data and Whisper is dominated. | **Canary-Qwen-2.5B and Parakeet-TDT v2** | Measure matched throughput, cpWER and MER |
 
 > Note: In Scenario C, a 48 kHz continuous flow-matching candidate enters the frontier only when a fourth explicit objective—"native 48 kHz broadcast bandwidth"—is added (Chapter 16); EU/CN commercial distribution must append pure-MIT **`AudioSeal`** watermarking for EU AI Act Article 50 and GB 45438-2025 (Chapter 17). In Scenario D, shipping `pyannote-audio` (`3.1` MIT / `community-1` CC-BY-4.0) requires CI `HF_TOKEN` management and BIPA / GDPR Article 9 compliance.
 
@@ -976,9 +978,9 @@ Run `chapter14_experiments.py` to reproduce `E14-07` (`seed=2026`, 200 pairs, `d
 
 <a id="e14-08"></a>
 
-#### E14-08 `[Warm-Up · Paper & Pencil]`: Enterprise Multi-Turn $\mathrm{pass}^k$ Decay and JSON Schema Collapse
+#### E14-08 `[Warm-Up · Paper & Pencil]`: Enterprise Multi-Turn $\mathrm{pass}^k$ Decay and Parameter-Filling Denominators
 
-Using Eq. `(14-8)` ($\mathrm{pass}^k = p^k$), hand-compute 4-turn reliability $\mathrm{pass}^4$ for a text backbone ($p = 0.85$), frontier real-time voice ($p = 0.796$), and mid-tier full-duplex voice ($p = 0.38$), plus 8-turn $\mathrm{pass}^8$ for frontier voice. Also compute the retention ratio for `Qwen2.5-Omni 7B` on VoiceAgentBench (`99.75%` tool selection vs. `0.51%` valid JSON parameter filling).
+Using Eq. `(14-8)` ($\mathrm{pass}^k = p^k$), hand-compute 4-turn reliability $\mathrm{pass}^4$ for a text backbone ($p = 0.85$), frontier real-time voice ($p = 0.796$), and mid-tier full-duplex voice ($p = 0.38$), plus 8-turn $\mathrm{pass}^8$ for frontier voice. Average the single-tool, retrieval and parallel parameter-filling scores of 1.25%, 0% and 0.29%. Why can the single-tool selection score of 99.75% alone not supply a conditional success rate?
 
 <details>
 <summary>💡 Hint</summary>
@@ -1000,7 +1002,7 @@ Using Eq. `(14-8)` ($\mathrm{pass}^k = p^k$), hand-compute 4-turn reliability $\
 <details>
 <summary>✅ Final Answer</summary>
 
-$0.51 / 99.75 = \mathbf{0.00511\ (0.511\%)}$.
+The macro average is $(1.25+0+0.29)/3=0.5133$ percent. The tool selection score covers one task. Dividing a three-task mean by that score mixes populations. For a conditional rate, count queries with correct arguments among the same queries with correct tool selection.
 
 </details>
 
@@ -1138,13 +1140,13 @@ Apply Eq. `(14-10)` to six candidates each in S1 and S2 (first apply hard gates,
 
 Apply Eq. `(14-10)` to six candidates each in S3 and S4, distinguishing Stage-1 rejections, Stage-2 dominated candidates, and exact frontier $\mathcal{P}^*$ (check via `chapter14_experiments.py`):
 
-- **Scenario S3**: Hard gates: commercial-clean, EN WER $\le 2.20\%$, ZH CER $\le 1.30\%$; optimize EN $\downarrow$, ZH $\downarrow$, TTFA $\downarrow$. Candidates: ① `Qwen3-TTS-12Hz-1.7B` (com, 1.24%, 0.77%, 97 ms); ② `CosyVoice-3-RL` (com, 1.45%, 0.71%, 150 ms); ③ `48 kHz continuous flow-matching candidate` (com, 1.84%, 0.97%, 180 ms); ④ `F5-TTS-Emilia` (NC, 1.83%, 1.56%, 320 ms); ⑤ `Voxtral-4B-TTS` (NC, 1.60%, 1.10%, 140 ms); ⑥ `CosyVoice-2` (com, 2.57%, 1.45%, 150 ms).
-- **Scenario S4**: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, 5.59%, 836×); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
+- **Scenario S3**: Hard gates: commercial-clean, EN WER $\le 2.20\%$, ZH CER $\le 1.30\%$; optimize EN $\downarrow$, ZH $\downarrow$, TTFA $\downarrow$. Candidates: ① `Qwen3-TTS-12Hz-1.7B` (com, 1.24%, 0.77%, 101 ms); ② `CosyVoice-3-RL` (com, 1.45%, 0.71%, 150 ms); ③ `48 kHz continuous flow-matching candidate` (com, 1.84%, 0.97%, 180 ms); ④ `F5-TTS-Emilia` (NC, 1.83%, 1.56%, 320 ms); ⑤ `Voxtral-4B-TTS` (NC, 1.60%, 1.10%, 140 ms); ⑥ `CosyVoice-2` (com, 2.57%, 1.45%, 150 ms).
+- **Scenario S4**: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, 5.59%, RTFx unavailable); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Practice **Stage-2 dominance elimination**: feasible candidates can still lose on *every* objective to another feasible option (inspect candidate ③ in S3 and candidates ② and ④ in S4).
+1. Practice **Stage-2 dominance elimination**: feasible candidates can still lose on *every* objective to another feasible option (inspect candidate ③ in S3 and candidate ④ in S4).
 2. **Common Pitfall**: Treating every feasible candidate as Pareto-optimal without checking pairwise dominance.
 
 </details>
@@ -1159,7 +1161,7 @@ Apply Eq. `(14-10)` to six candidates each in S3 and S4, distinguishing Stage-1 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Scenario S4**: Stage 1 prunes **`2` options** (`Sortformer-NC` and cloud `GPT-4o`). Among the 4 feasible options, unifying `Qwen3-ASR-1.7B` (`5.59%, 836×`) to matched single-H200 Open ASR RTFx means it strictly dominates `Canary-Qwen-2.5B` (`5.63%, 418.28×`) in both WER and RTFx, while all three strictly dominate `Whisper-large-v3` (`7.44%, 145.51×`), pruning **`2` options** in Stage 2 and leaving **`Qwen3-ASR-1.7B` and `Parakeet-TDT-0.6B-v2`** (with MIT Pyannote) on $\mathcal{P}^*$.
+- **Scenario S4.** Remove the cloud and ineligible candidates. Four remain feasible. Set Qwen3-ASR aside because matched RTFx is missing. Both Canary and Parakeet v2 dominate Whisper and form the complete-case frontier. If WER alone is the objective, Qwen3-ASR leads at 5.59%.
 
 </details>
 
@@ -1256,7 +1258,7 @@ $$\mathrm{FAD}_{\mathrm{true}} = 4 \times 0.3125 = 1.00 + 0.25 = \mathbf{1.2500}
 
 ## Primary Sources & Further Reading
 
-> Below are 20 foundational papers curated for focused reading; the full 88-corpus/benchmark catalog, complete 247-repo license index, and arXiv errata archive live in Research Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+> Below are 20 foundational papers curated for focused reading; the full 88-corpus/benchmark catalog, complete 251-repo license index, and arXiv errata archive live in Research Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
 
 1. Srivastav, V. et al. (2025). *Open ASR Leaderboard: Towards Reproducible and Transparent Multilingual and Long-Form Speech Recognition Evaluation*. [arXiv:2510.06961](https://arxiv.org/abs/2510.06961).
 2. Shi, X. et al. (2026). *Qwen3-ASR Technical Report*. [arXiv:2601.21337](https://arxiv.org/abs/2601.21337); Kingsbury, B. et al. (2026). *IBM Granite 5.0 TurboCTC*. [arXiv:2609.20104](https://arxiv.org/abs/2609.20104).

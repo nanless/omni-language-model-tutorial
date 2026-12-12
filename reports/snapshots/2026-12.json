@@ -2,7 +2,7 @@
   "schema_version": "1.1.0",
   "snapshot_date": "2026-12-08",
   "currency": "USD",
-  "verification_policy": "Every numeric value is traced verbatim to a primary arXiv paper, official model card, vendor pricing page, or named public leaderboard snapshot verified on 2026-12-08 (Round A + Round B). Unavailable cross-paper intersections are strictly null; zero denylisted arXiv IDs.",
+  "verification_policy": "Historical snapshot with documented corrections. Use the specific protocol and source for each observation. Missing data are null. Only compare measurements with matching conditions.",
   "api_lifecycle_notices": [
     {
       "provider": "Hume AI",
@@ -557,7 +557,7 @@
         "metric_definition": "test-en WER (%) via Whisper-large-v3 (lower better); test-zh/hard CER (%) via Paraformer-zh (lower better); SIM-o (0-1 WavLM-large cosine vs ORIGINAL prompt, higher better)",
         "baseline": "Human ground truth (EN 2.14% / 0.734, ZH 1.26% / 0.755) & Seed-TTS proprietary baseline",
         "stats_caveat": "Clean Seed-TTS-Eval EN/ZH is near-saturated (< human GT); pair with CV3-Eval (9+ langs & dialects), EmergentTTS-Eval (prosody), InstructTTSEval (6,000 control cases), and TTSDS2. CosyVoice 3 scores vary slightly across checkpoints (0.71% ZH / 1.45% EN in Qwen3-TTS Tab. 5 vs 1.12%/2.22% 1.5B in VoxCPM repo).",
-        "hardware_context": "Qwen3-TTS-12Hz TTFA = 97 ms (vLLM-Omni H100/H200 = 64 ms); Pocket TTS CPU TTFA ~200 ms (6x-25x RT); Supertonic RTX 4090 RTF 0.02",
+        "hardware_context": "Qwen3-TTS-12Hz single-request first packet: 0.6B 97 ms, 1.7B 101 ms (vLLM-Omni H100/H200 = 64 ms); Pocket TTS CPU TTFA ~200 ms (6x-25x RT); Supertonic RTX 4090 RTF 0.02",
         "sources": [
           "arXiv:2406.02430",
           "arXiv:2503.23108",
@@ -632,7 +632,7 @@
           "zh_sim_o": null,
           "hard_cer_pct": null,
           "hard_sim_o": null,
-          "note": "Apache-2.0; 97 ms TTFA; SIM reported on 10-lang Tab. 6"
+          "note": "Apache-2.0; 101 ms first packet at concurrency 1 (97 ms LM + 4 ms decode, arXiv:2601.15621v1 Table 2); SIM reported on 10-lang Tab. 6"
         },
         {
           "model": "Qwen3-TTS-12Hz-0.6B-Base",
@@ -1891,7 +1891,7 @@
           "turn_take_rate_pct": null
         }
       ],
-      "voice_agent_bench_tab2": [
+      "voice_agent_bench_table3": [
         {
           "model": "Whisper-v3-Large + Qwen3-8B (Cascaded)",
           "sintc_ts_pct": 100.0,
@@ -1919,7 +1919,7 @@
           "sintc_tcs_pct": 1.25,
           "sintc_pf_pct": 1.25,
           "overall_avg_pf_pct": 0.51,
-          "note": "Severe JSON schema formatting collapse despite 99.75% tool selection"
+          "note": "arXiv:2510.07978v1 Table 3. Single-tool TS and macro PF have different populations."
         }
       ],
       "tau3_voice_late_2026": [
@@ -2085,8 +2085,8 @@
           "omnibench_pct": null,
           "worldsense_pct": 55.7,
           "daily_omni_pct": 80.2,
-          "video_mme_pct": 83.22,
-          "video_mme_mode": "Video-MME-Short w/ audio",
+          "video_mme_pct": 84.7,
+          "video_mme_mode": "Video-MME-Short w/ audio (simplex, arXiv:2604.27393v1 Table 7)",
           "ovo_bench_pct": null
         },
         {
