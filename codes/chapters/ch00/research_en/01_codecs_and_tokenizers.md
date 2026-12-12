@@ -160,13 +160,24 @@ The table below lists exact tensor contracts for the seven core targets and our 
 | Codec / Wrapper API | Encode Input Waveform | Encode Output Codes | Codebook Depth $Q$ & Index Range | Decode Output Waveform | Frame Hop (Samples) |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Mimi (`moshi` / HF `MimiModel`)** | `(B, 1, T_wav)` | **`(B, Q, T)`** | $Q \in [1, 32]$ (default 8), `0..2047` | `(B, 1, T_wav)` | 1,920 (@24 kHz) |
-| **S3 Tokenizer (`CosyVoice 2/3`)** | `(B, T_mel, 128)` or 16k wav | **`(B, T)`** (single stream) | $Q = 1$, `0..6560` ($3^8$) | Flow matching + HiFTNet `(B, T_24k)` | 640 (@16 kHz) |
+| **CosyVoice wrapper** | 16 kHz mono waveform | `(B,T)`, valid token lengths | 1 stream, 0..6560 | Flow + HiFT decoder | 640 samples at 25 Hz |
+| **S3Tokenizer C1-20** | `(B,128,T_mel)` + lengths | token IDs + valid lengths | 1 stream | Token extraction only | See lengths |
 | **X-Codec 2.0 (`xcodec2`)** | `(B, T_wav)` | **`(B, 1, T)`** or `(B, T)` | $Q = 1$, `0..65535` (8D FSQ $4^8$) | `(B, 1, T_wav)` | 320 (@16 kHz) |
-| **Qwen-TTS-Tokenizer-12Hz** | `(B, T_wav)` / list wrapper | **`(B, T, Q)`** or `(T, 16)` | $Q = 16$, `0..2047` | `(B, T_wav)` @24 kHz | 1,920 (@24 kHz) |
+| **Qwen-TTS-Tokenizer-12Hz** | Waveforms + masks | List of `(T_i,16)` | 16, `0..2047` | Batch decode `(B,T,16)` to waves | 1920 at 24 kHz |
 | **FocalCodec / -Stream** | `(B, T_wav)` | **`(B, T)`** (single-stream BSQ) | $Q = 1$, `0..8191` / `65535` | `(B, T_wav)` @16 kHz | 320 / 640 / 1,280 |
 | **MOSS-Audio-Tokenizer (CAT)** | `(B, C, T_wav)` | **`(Q, B, T)`** (slice top-$k$ RVQ) | $Q \le 32$, `0..1023` | `(B, C, T_wav)` @24/48 kHz | 1,920 (@24k) / 3,840 (@48k) |
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$, `0..65535` (8D FSQ `[4]*8`) | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **Repo Zero-GPU Kernel (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`** (aligned to delay matrix) | Arbitrary $Q$ | `(T_wav,)` | Configurable |
+
+Use [Appendix A §20.2](../../../../chapters_en/20_appendix-symbols-math.md#sec-20-2) after unpacking the wrapper. IDs below reference [the source lock](../SOURCES.lock.json).
+
+| Boundary | What to keep |
+|---|---|
+| Waveform | CosyVoice accepts mono samples. Check the frontend version before invoking its private interface. |
+| Mel and padding | C1-20 `9bf5d845`, `utils.py`. Transpose each `(T_i,128)` to `(128,T_i)` before right-padding time. Keep lengths `[250,173]` for two clips. |
+| Quantization | C1-20 `model.py` expects `(2,128,250)` plus lengths. Mask padded frames and use the returned token lengths. A reshape does not transpose values. |
+| Segments | C1-03 `0e2d0aed`, EnCodec returns a list of `(codes,scale)` pairs. Keep each optional scale and segment order, with `(B,Q,T)` inside each pair. |
+| Decode | C3-02 `022e286b`, Qwen crops by valid mask, transposes and returns one matrix per clip. Retain the list for the wrapper. A batched decoder requires padding on the time axis and valid lengths for trimming. |
 
 When wiring multi-repo pipelines, normalize all codes to `(B, Q, T)` at ingestion with `to_canonical_bqt`, blocking empty tensors, square `T == Q` ambiguity, and out-of-range vocabulary indices:
 
@@ -280,7 +291,7 @@ Over half of auditory reproduction failures—pitch shifts, wrong playback speed
 
 ## 4. Minimal Isolated-Environment Recipes for Seven Codecs (`[C-Isolated GPU Recipe]`)
 
-Each script below targets an isolated environment and runs a four-step loop: load a fixed-rate waveform, encode and verify shape and effective bitrate, decode to audio, and save a comparison WAV. Replace `"codes/chapters/ch00/audio/ch00_pcm_16bit.wav"` with any local recording and configure `HF_HOME` beforehand.
+Start at the tutorial root. Run `export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"` before changing directories. Each recipe imports its own [input helpers](../handbook_inputs.py), resolves the bundled file or an absolute path in `OMNI_WAV` before loading weights, and reads no state from §1. Install matching Torch and torchaudio builds for waveform conversion. §4.2 stops at tokens.
 
 ### 4.1 Mimi (Kyutai 12.5 Hz Causal Split-RVQ)
 
@@ -295,6 +306,9 @@ pip install moshi
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from transformers import MimiModel
@@ -303,7 +317,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 model = MimiModel.from_pretrained("kyutai/mimi").to(device).eval()
 
 # Strictly 24 kHz mono input, truncated to an integer multiple of 1920 samples
-wav_24k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=24000)
+wav_24k = load_mono_audio(audio_path, target_sr=24000)
 n_frames = wav_24k.shape[-1] // 1920
 wav_24k = wav_24k[:, :, : n_frames * 1920].to(device)
 
@@ -330,6 +344,9 @@ pip install -r requirements.txt
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import sys
 import torch
 
@@ -341,7 +358,7 @@ model_dir = "pretrained_models/CosyVoice2-0.5B"
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 # 16 kHz input feature extraction -> 25 Hz single-stream discrete semantic tokens (B, T)
-prompt_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(0)
+prompt_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(0)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
 print(f"[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate~25 Hz")
 # Note: S3 Tokenizer retains linguistic semantics only; pair with a speaker prompt in flow matching for 24 kHz wav
@@ -357,6 +374,9 @@ pip install xcodec2  # Use an isolated venv pinned to the transformers version s
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from xcodec2.modeling_xcodec2 import XCodec2Model
@@ -364,7 +384,7 @@ from xcodec2.modeling_xcodec2 import XCodec2Model
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model = XCodec2Model.from_pretrained("HKUSTAudio/xcodec2").to(device).eval()
 
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     vq_code = model.encode_code(input_waveform=wav_16k)  # (B=1, 1, T_50hz)
     recon = model.decode_code(vq_code).squeeze().cpu().numpy()
@@ -383,6 +403,9 @@ pip install -U qwen-tts soundfile
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, qwen_rows_to_bqt
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSTokenizer
@@ -390,12 +413,9 @@ from qwen_tts import Qwen3TTSTokenizer
 device = "cuda:0" if torch.cuda.is_available() else "cpu"
 tokenizer = Qwen3TTSTokenizer.from_pretrained("Qwen/Qwen3-TTS-Tokenizer-12Hz", device_map=device)
 
-enc = tokenizer.encode("codes/chapters/ch00/audio/ch00_pcm_16bit.wav")
-# Official API returns time-major 16-codebook tensor (T, 16) or a list wrapper
-codes_tq = enc.audio_codes[0] if isinstance(enc.audio_codes, list) else enc.audio_codes
-layout = "TQ" if codes_tq.ndim == 2 else "BTQ"
-codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048, src_layout=layout)
-print(f"[Qwen-TTS-12Hz] raw={tuple(codes_tq.shape)} -> canonical={tuple(codes_bqt.shape)}, 2.20 kbps")
+enc = tokenizer.encode(audio_path)
+for item in qwen_rows_to_bqt(enc.audio_codes):
+    print(f"[Qwen-TTS-12Hz] valid codes={tuple(item.shape)}, 2.20 kbps")
 
 wavs, sr = tokenizer.decode(enc)
 sf.write("out_qwen_12hz.wav", wavs[0], sr)  # sr == 24000
@@ -411,6 +431,9 @@ pip install focalcodec
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from focalcodec import FocalCodec
@@ -419,7 +442,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 # Choose ultra-low-bitrate offline variant (12.5 Hz, 0.16 kbps) or causal FocalCodec-Stream
 codec = FocalCodec.from_pretrained("lucadellalib/focalcodec_50hz").to(device).eval()
 
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     toks = codec.sig_to_toks(wav_16k)   # (B=1, T)
     recon = codec.toks_to_sig(toks).squeeze().cpu().numpy()
@@ -438,6 +461,9 @@ pip install "torch>=2.4" "torchaudio>=2.4" "transformers>=4.49" "accelerate" "so
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 import torchaudio
@@ -448,7 +474,7 @@ model = AutoModel.from_pretrained(
     "OpenMOSS-Team/MOSS-Audio-Tokenizer", trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
 
-wav, sr = torchaudio.load("codes/chapters/ch00/audio/ch00_pcm_16bit.wav")
+wav, sr = torchaudio.load(audio_path)
 if sr != model.sampling_rate:
     wav = torchaudio.functional.resample(wav, sr, model.sampling_rate)
 n_ch = model.config.number_channels
@@ -475,6 +501,9 @@ pip install neucodec
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from neucodec import NeuCodec
@@ -483,7 +512,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 codec = NeuCodec.from_pretrained("neuphonic/neucodec").to(device).eval()
 
 # NeuCodec encodes 16 kHz (B, 1, T) and decodes 24 kHz waveforms
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).to(device)
 with torch.no_grad():
     fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz), 8D FSQ [4]*8 -> 0..65535
     recon_24k = codec.decode_code(fsq_codes).squeeze().cpu().numpy()

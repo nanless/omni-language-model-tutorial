@@ -78,22 +78,19 @@ Black-box API calls produce outputs, but reading core upstream code is how you d
 
 ### 2.1 Streaming ASR Anti-Flicker Stabilizer & VAD Silence Gate (`qwen3-asr-streaming` & `sherpa-asr-mic`)
 
-Auditing `qwen3-asr-streaming/server_mlx.py` (872 lines) and `sherpa-asr-mic/stream_asr.py` (263 lines) reveals that clean live captions never dump raw microphone chunks straight into a decoder. Instead, three cooperating layers run together—**streaming VAD silence skipping + 4-frame majority/LCP locking + lexical reduplication protection** (companion to Chapter 5 and [`ch05/core/ctc_rnnt_beam.py`](../../ch05/core/ctc_rnnt_beam.py)):
+Run from the tutorial root. This teaching adapter skips silence and commits only the longest prefix shared by all four speech hypotheses. Keep the consumed raw prefix apart from its [display normalization](../../ch05/core/ctc_rnnt_beam.py). A conflicting hypothesis clears the pending window and preserves committed text. Start a fresh instance for the next utterance.
 
 ```python
 # Source anatomy: qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
 # Layer-1 pure-NumPy twin: ch05/core/ctc_rnnt_beam.py (LCP anti-flicker & prefix stabilizer)
 from collections import deque
-
-# Whitelist valid Mandarin reduplicated characters (matched to ch05/core/ctc_rnnt_beam.py)
-SAFE_REDUPLICATION_CHARS = frozenset(
-    "\u7238\u5988\u54e5\u59d0\u5f1f\u59b9\u770b\u6162\u597d\u521a\u5e38\u8f7b\u8bd5\u60f3\u95ee\u8bf4\u542c\u7b11\u8d70\u8dd1"
-)
+from codes.chapters.ch05.core.ctc_rnnt_beam import sanitize_cjk_reduplication
 
 
 class StreamingCaptionStabilizer:
     def __init__(self, vote_window: int = 4) -> None:
         self.history: deque[str] = deque(maxlen=vote_window)
+        self.raw_prefix = ""
         self.committed = ""
 
     def step(self, chunk_pcm, vad, recognizer) -> tuple[str, str]:
@@ -102,16 +99,16 @@ class StreamingCaptionStabilizer:
             return self.committed, ""
 
         partial = recognizer.decode_chunk(chunk_pcm)
+        if not partial.startswith(self.raw_prefix):
+            self.history.clear()
+            return self.committed, ""
         self.history.append(partial)
-
-        # 2) 4-frame sliding majority vote + Longest Common Prefix (LCP) lock to stop trailing jitter
         if len(self.history) == self.history.maxlen:
-            lcp = self._longest_common_prefix(list(self.history))
-            if len(lcp) > len(self.committed):
-                self.committed = self._dedup_zh_safe(lcp)
-
-        draft = partial[len(self.committed) :]
-        return self.committed, draft  # committed text stays frozen; only draft updates dynamically
+            prefix = self._longest_common_prefix(list(self.history))
+            if prefix.startswith(self.raw_prefix) and len(prefix) > len(self.raw_prefix):
+                self.raw_prefix = prefix
+                self.committed = sanitize_cjk_reduplication(prefix)
+        return self.committed, partial[len(self.raw_prefix):]
 
     @staticmethod
     def _longest_common_prefix(texts: list[str]) -> str:
@@ -120,23 +117,6 @@ class StreamingCaptionStabilizer:
             while prefix and not s.startswith(prefix):
                 prefix = prefix[:-1]
         return prefix
-
-    @staticmethod
-    def _dedup_zh_safe(text: str) -> str:
-        # 3) Run-length fold CJK stutters only, leaving ASCII digits and Latin words untouched
-        out: list[str] = []
-        i, n = 0, len(text)
-        while i < n:
-            ch = text[i]
-            j = i + 1
-            while j < n and text[j] == ch:
-                j += 1
-            if "\u4e00" <= ch <= "\u9fff" and (j - i) >= 2:
-                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
-            else:
-                out.append(text[i:j])
-            i = j
-        return "".join(out)
 ```
 
 ### 2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (`funasr/models/llm_asr/adaptor.py`)

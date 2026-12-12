@@ -162,17 +162,18 @@ swift sft \
     --output_dir output/qwen3_asr_lora
 
 # Option 2: Qwen2.5-Omni-7B Thinker single-GPU audio/omni LoRA (1 * 24-48 GiB)
+# Mix 5,000 pure-text replay examples (rho_txt ~ 0.33) to prevent speech-tax forgetting
+# Freeze vision tower and aligner to focus adaptation on multimodal instruction following
+# Check arguments: --model, --dataset × 2 inputs, --freeze_vit, --freeze_aligner, --output_dir
 CUDA_VISIBLE_DEVICES=0 \
 ENABLE_AUDIO_OUTPUT=0 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
-    # Mix 5,000 pure-text replay examples (rho_txt ~ 0.33) to prevent speech-tax forgetting
     --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
               'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
     --tuner_type lora --torch_dtype bfloat16 \
     --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
     --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    # Freeze vision tower and aligner to focus adaptation on multimodal instruction following
     --freeze_vit true --freeze_aligner true --max_length 2048 \
     --output_dir output/qwen25_omni_thinker_1gpu_lora
 ```
@@ -194,6 +195,11 @@ When a single batch mixes text, image, audio, and video samples, video frame cou
 nproc_per_node=4
 
 # [1] Vision/video memory caps & distributed env (switching to ZeRO-3 requires ENABLE_AUDIO_OUTPUT=0; see §2.4)
+# [2] Balanced four-modal mix: text + OCR images + ASR audio + video chat
+# [3] LoRA hyperparameters and vision/aligner freeze policy
+# [4] Effective global batch size = 1 * 4 * (16 / 4) = 16
+# [5] Evaluation, checkpoint retention, and ZeRO-2 scheduling
+# Check arguments: --dataset, --gradient_accumulation_steps, --deepspeed zero2, --output_dir
 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 ENABLE_AUDIO_OUTPUT=1 \
 NPROC_PER_NODE=$nproc_per_node \
@@ -202,21 +208,17 @@ FPS_MAX_FRAMES=12 \
 MAX_PIXELS=1003520 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
-    # [2] Balanced four-modal mix: text + OCR images + ASR audio + video chat
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
               'swift/VideoChatGPT:all#2000' \
     --load_from_cache_file true --split_dataset_ratio 0.01 \
-    # [3] LoRA hyperparameters and vision/aligner freeze policy
     --tuner_type lora --torch_dtype bfloat16 \
     --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --freeze_vit true --freeze_aligner true \
-    # [4] Effective global batch size = 1 * 4 * (16 / 4) = 16
     --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 1 \
     --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
     --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
-    # [5] Evaluation, checkpoint retention, and ZeRO-2 scheduling
     --eval_steps 50 --save_steps 50 --save_total_limit 2 --logging_steps 5 \
     --dataloader_num_workers 4 --deepspeed zero2 \
     --output_dir output/qwen25_omni_4mod
@@ -271,6 +273,10 @@ For sparse MoE omni models like `Qwen3-Omni-30B-A3B-Instruct` (30.5B Thinker / ~
 ```bash
 # Source path: ms-swift/examples/megatron/multimodal/omni/moe.sh (2 * 50 GiB)
 # [1] Allocator fragmentation guard, skip Talker, and cap vision tokens
+# [2] Multimodal datasets and LoRA freeze policy
+# [3] Four core Megatron MoE speed & load-balancing flags
+# [4] Full-layer activation recompute & fused cross-entropy to cap logit VRAM spikes
+# Check arguments: --dataset, --expert_model_parallel_size 2, --recompute_method, --output_dir
 PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
 ENABLE_AUDIO_OUTPUT=0 \
 NPROC_PER_NODE=2 \
@@ -281,21 +287,18 @@ CUDA_VISIBLE_DEVICES=0,1 \
 megatron sft \
     --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
     --save_safetensors true --merge_lora false \
-    # [2] Multimodal datasets and LoRA freeze policy
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
     --load_from_cache_file true --split_dataset_ratio 0.01 \
     --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --freeze_llm false --freeze_vit true --freeze_aligner true \
-    # [3] Four core Megatron MoE speed & load-balancing flags
     --sequence_parallel true --packing true \
     --expert_model_parallel_size 2 \
     --moe_permute_fusion true \
     --moe_grouped_gemm true \
     --moe_shared_expert_overlap true \
     --moe_aux_loss_coeff 1e-3 \
-    # [4] Full-layer activation recompute & fused cross-entropy to cap logit VRAM spikes
     --micro_batch_size 1 --global_batch_size 4 \
     --recompute_granularity full --recompute_method uniform --recompute_num_layers 1 \
     --finetune true --cross_entropy_loss_fusion true \
@@ -315,17 +318,18 @@ Auditing `swift/rl_core/grpo_algorithm.py`, `swift/rlhf_trainers/grpo_trainer.py
 
 ```bash
 # Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
+# [1] External reward plugins and weights (accuracy 1.0 + format check 0.5)
+# [2] LoRA adapter and conservative RL learning rate (~1/10 of SFT LR)
+# [3] Group rollout sampling: G=8 completions per prompt at temperature 1.0
+# Check arguments: --reward_funcs, --external_plugins, --num_generations 8, --output_dir
 MAX_PIXELS=1003520 NPROC_PER_NODE=4 ENABLE_AUDIO_OUTPUT=1 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 swift rlhf \
     --rlhf_type grpo --model Qwen/Qwen2.5-Omni-7B \
-    # [1] External reward plugins and weights (accuracy 1.0 + format check 0.5)
     --reward_funcs external_r1v_acc format --reward_weights 1 0.5 \
     --external_plugins examples/train/grpo/plugin/plugin.py \
     --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 --load_from_cache_file true \
-    # [2] LoRA adapter and conservative RL learning rate (~1/10 of SFT LR)
     --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --torch_dtype bfloat16 --learning_rate 1e-5 --num_train_epochs 1 \
-    # [3] Group rollout sampling: G=8 completions per prompt at temperature 1.0
     --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --gradient_accumulation_steps 1 \
     --max_length 8192 --max_completion_length 2048 \
     --num_generations 8 --temperature 1.0 --top_p 0.99 --top_k 50 \
@@ -378,18 +382,19 @@ Always export `VERL_USE_EXTERNAL_MODULES=verl_omni` before launch so the multimo
 ```bash
 export VERL_USE_EXTERNAL_MODULES=verl_omni
 
+# [1] Audio-visual multimodal Parquet train and validation shards
+# [2] FSDP-sharded actor paired with 2-GPU TP=2 async vllm_omni rollouts
+# [3] Policy estimator without KL reward penalty (frees reference VRAM & aids exploration)
+# Check arguments: data.train_files, data.val_files, algorithm.adv_estimator, trainer.default_local_dir
 python3 -m verl_omni.trainer.main_omni \
   --config-name=omni_trainer \
-  # [1] Audio-visual multimodal Parquet train and validation shards
   data.train_files="$HOME/data/avqa_r1/train.parquet" \
   data.val_files="$HOME/data/avqa_r1/test.parquet" \
-  # [2] FSDP-sharded actor paired with 2-GPU TP=2 async vllm_omni rollouts
   actor_rollout_ref.model.path="Qwen/Qwen3-Omni-30B-A3B-Instruct" \
   actor_rollout_ref.actor.strategy=fsdp \
   actor_rollout_ref.actor.ppo_mini_batch_size=16 \
   actor_rollout_ref.rollout.name=vllm_omni \
   actor_rollout_ref.rollout.tensor_parallel_size=2 \
-  # [3] Policy estimator without KL reward penalty (frees reference VRAM & aids exploration)
   algorithm.adv_estimator=grpo \
   algorithm.use_kl_in_reward=False \
   reward.reward_manager.source=register \

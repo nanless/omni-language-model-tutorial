@@ -78,21 +78,19 @@ print(
 
 ### 2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（`qwen3-asr-streaming` & `sherpa-asr-mic`）
 
-核验 `qwen3-asr-streaming/server_mlx.py`（872 行）与 `sherpa-asr-mic/stream_asr.py`（263 行）可见，高质量实时字幕并非把麦克风块直接送给解码器，而是靠**“流式 VAD 跳过静音 + 4 帧多数票/LCP 锁定 + 中文自然叠词白名单”**三层协同实现（对应第 5 章与 [`ch05/core/ctc_rnnt_beam.py`](../../ch05/core/ctc_rnnt_beam.py)）：
+从教材根目录运行。这个教学适配器由 VAD 跳过静音，只提交连续四个语音假设全部共有的最长前缀。保留已消费原文与[去重后的展示文本](../../ch05/core/ctc_rnnt_beam.py)两份状态。若新假设与已提交原文冲突，清空待定窗口并保留已提交文字。下一句重新创建实例。
 
 ```python
 # 源码解剖：qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
 # 对应 Layer-1 纯 NumPy 核：ch05/core/ctc_rnnt_beam.py (LCP 去闪烁与前缀稳定器)
 from collections import deque
-
-SAFE_REDUPLICATION_CHARS = frozenset(
-    "爸妈哥姐弟妹爷奶叔婆看试想问说听笑走跑慢慢高高兴兴明明白白干干净净谢刚常轻轻好好小小大大"
-)
+from codes.chapters.ch05.core.ctc_rnnt_beam import sanitize_cjk_reduplication
 
 
 class StreamingCaptionStabilizer:
     def __init__(self, vote_window: int = 4) -> None:
         self.history: deque[str] = deque(maxlen=vote_window)
+        self.raw_prefix = ""
         self.committed = ""
 
     def step(self, chunk_pcm, vad, recognizer) -> tuple[str, str]:
@@ -101,16 +99,16 @@ class StreamingCaptionStabilizer:
             return self.committed, ""
 
         partial = recognizer.decode_chunk(chunk_pcm)
+        if not partial.startswith(self.raw_prefix):
+            self.history.clear()
+            return self.committed, ""
         self.history.append(partial)
-
-        # 2) 4 帧滑动多数票 + 最长公共前缀 (LCP) 锁定，消除屏幕末尾汉字反复跳动
         if len(self.history) == self.history.maxlen:
-            lcp = self._longest_common_prefix(list(self.history))
-            if len(lcp) > len(self.committed):
-                self.committed = self._dedup_zh_safe(lcp)
-
-        draft = partial[len(self.committed) :]
-        return self.committed, draft  # committed 不再回改，仅 draft 区域动态刷新
+            prefix = self._longest_common_prefix(list(self.history))
+            if prefix.startswith(self.raw_prefix) and len(prefix) > len(self.raw_prefix):
+                self.raw_prefix = prefix
+                self.committed = sanitize_cjk_reduplication(prefix)
+        return self.committed, partial[len(self.raw_prefix):]
 
     @staticmethod
     def _longest_common_prefix(texts: list[str]) -> str:
@@ -119,23 +117,6 @@ class StreamingCaptionStabilizer:
             while prefix and not s.startswith(prefix):
                 prefix = prefix[:-1]
         return prefix
-
-    @staticmethod
-    def _dedup_zh_safe(text: str) -> str:
-        # 3) 仅对 CJK 汉字执行游程折叠（对齐 ch05/core/ctc_rnnt_beam.py），绝不误伤阿拉伯数字与英文拼写
-        out: list[str] = []
-        i, n = 0, len(text)
-        while i < n:
-            ch = text[i]
-            j = i + 1
-            while j < n and text[j] == ch:
-                j += 1
-            if "\u4e00" <= ch <= "\u9fff" and (j - i) >= 2:
-                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
-            else:
-                out.append(text[i:j])
-            i = j
-        return "".join(out)
 ```
 
 ### 2.2 三类音频-LLM 跨模态投影器维度对比（`funasr/models/llm_asr/adaptor.py`）

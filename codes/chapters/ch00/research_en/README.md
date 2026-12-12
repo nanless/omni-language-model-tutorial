@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/README.md) ｜ **English**
 
-This directory hosts all **8 Layer-2 source-code and engineering reproduction handbooks**, accompanying the book's **25 core chapters, 158 bilingual architecture figures, 339 runnable exercises, 112 listening WAV clips (spanning 18 chapters), and 36 pure-NumPy kernels**. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream open-source code anatomies, single- and multi-GPU training and inference recipes, four-layer open-source license audits, and end-to-end production delivery.
+This directory hosts all **8 Layer-2 source-code and engineering reproduction handbooks**, accompanying the book's **25 core chapters, 158 bilingual architecture figures, 338 runnable exercises, 112 listening WAV clips (spanning 18 chapters), and 36 pure-NumPy kernels**. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream open-source code anatomies, single- and multi-GPU training and inference recipes, four-layer open-source license audits, and end-to-end production delivery.
 
 > **Information Cutoff: 2026-12-08**. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and commercial pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not covered.
 
@@ -31,8 +31,10 @@ After reading the textbook equations and running the pure-NumPy experiments, jum
 | :--- | :--- | :--- | :--- |
 | Mel spectrograms, causal receptive fields & neural codecs (Ch. 2–3) | `ch02/core/stft_mel.py`, `ch03/core/vq_rvq_fsq.py`, `ch03/core/vocoder_gan_flow.py` | `kyutai-labs/moshi` (Mimi Split-RVQ), `neuphonic/neucodec` (8D FSQ), `QwenLM/Qwen3-TTS` | [`HB-01`](01_codecs_and_tokenizers.md) |
 | Streaming ASR, flow-matching TTS & audio understanding (Ch. 5–8) | `ch05/core/ctc_rnnt_beam.py`, `ch06/core/tts_flow_g2p.py`, `ch08/core/flow_matching_dit.py` | `FunAudioLLM/CosyVoice`, `SWivid/F5-TTS`, `kyutai-labs/pocket-tts`, `QwenLM/Qwen3-Omni` | [`HB-02`](02_asr_tts_and_omni_models.md) |
-| Data curation, anti-forgetting SFT & audio RL (Ch. 9, 11) | `ch09/core/data_pretraining.py`, `ch10/core/data_curriculum_mixer.py`, `ch10/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`, `verl-project/verl-omni`, `open-mmlab/Amphion`, `huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
-| Full-duplex state machines, serving & heterogeneous quantization (Ch. 11, 10, 12) | `ch11/core/duplex_state_machine.py`, `ch12/core/turn_rollback_memory.py`, `ch13/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`, `OpenBMB/llama.cpp-omni`, `vllm-project/vllm-omni`, `pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
+| Data curation, anti-forgetting SFT & audio RL (Ch. 9–10) | `ch09/core/data_pretraining.py`, `ch10/core/data_curriculum_mixer.py`, `ch10/core/grpo_dpo_diffro_toy.py` | `modelscope/ms-swift`, `verl-project/verl-omni`, `open-mmlab/Amphion`, `huggingface/trl` | [`HB-03`](03_training_sft_and_rl_recipes.md) |
+| Full-duplex state machines, serving & heterogeneous quantization (Ch. 11–13) | `ch11/core/duplex_state_machine.py`, `ch12/core/turn_rollback_memory.py`, `ch13/core/hetero_quantization.py` | `OpenBMB/MiniCPM-V`, `OpenBMB/llama.cpp-omni`, `vllm-project/vllm-omni`, `pipecat-ai/pipecat` | [`HB-04`](04_serving_edge_and_voice_agents.md) |
+
+[Analyze the layer chain](../../ch02/core/receptive_field.py) with `analyze_conv1d_chain`. Convert a span of three Mel frames using `mel_rf_to_waveform_samples`. A 400-sample window and 160-sample hop cover 400 + 2 × 160 = 720 samples.
 
 ---
 
@@ -43,11 +45,11 @@ After reading the textbook equations and running the pure-NumPy experiments, jum
 | **HB-00** | [`README.md`](README.md) (this page) | Full book | Hardware-routed quickstart, Layer-1/Layer-2 bridge, environment isolation rules & verification gates | Published |
 | **HB-01** | [`01_codecs_and_tokenizers.md`](01_codecs_and_tokenizers.md) | Ch. 2–3 | `Mimi`, `S3 Tokenizer`, `X-Codec 2.0`, `Qwen3-TTS-12Hz`, `FocalCodec`, `MOSS-Audio-Tokenizer`, `NeuCodec`, and SSL taxonomy | Published |
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | Ch. 5–8 | Streaming ASR source anatomy, `Pocket TTS`, `Granite 5.0 TurboCTC`, `CosyVoice 3`, `Qwen3/3.5/3.8-Omni`, `AF-Next`, `MiDashengLM`, `SAM Audio` | Published |
-| **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | Ch. 9, 11 | 10-minute overfit check, `ms-swift` (LoRA / ZeRO-3 deadlock anatomy / Megatron MoE / GRPO / GSPO), `verl-omni`, `Emilia-Pipe`/`Lhotse`, `TRL`, `OpenRLHF` | Published |
-| **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | Ch. 11, 10, 12 | `MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`, `vLLM-Omni`, `SGLang-Omni`, `VoxServe`, heterogeneous quantization, edge runtimes & `LiveKit`/`Pipecat`/MCP | Published |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | Ch. 0–21 | 339 zero-GPU exercises, 36 pure-NumPy kernels, 112 deterministic listening WAVs across 18 chapters, 158 bilingual figures & 6 browser labs | Published |
+| **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | Ch. 9–10 | 10-minute overfit check, `ms-swift` (LoRA / ZeRO-3 deadlock anatomy / Megatron MoE / GRPO / GSPO), `verl-omni`, `Emilia-Pipe`/`Lhotse`, `TRL`, `OpenRLHF` | Published |
+| **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | Ch. 11–13 | `MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`, `vLLM-Omni`, `SGLang-Omni`, `VoxServe`, heterogeneous quantization, edge runtimes & `LiveKit`/`Pipecat`/MCP | Published |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | Ch. 0–22 | 338 zero-GPU exercises, 36 pure-NumPy kernels, 112 deterministic listening WAVs across 18 chapters, 158 bilingual figures & 6 browser labs | Published |
 | **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | Ch. 14 & full book | Single-entity corpora & benchmark catalogs, `2026-12` 7-matrix snapshot, full locked-repo four-layer license audit & errata ledger | Published |
-| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | Ch. 12, 10a, 11, 12, 20 | End-to-End WebRTC Voice Agent (Pipecat/LiveKit + MCP + phantom rollback) & bilingual Omni LoRA fine-tuning and deployment capstones | Published |
+| **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | Ch. 9–14, 21 | End-to-End WebRTC Voice Agent (Pipecat/LiveKit + MCP + phantom rollback) & bilingual Omni LoRA fine-tuning and deployment capstones | Published |
 
 ---
 

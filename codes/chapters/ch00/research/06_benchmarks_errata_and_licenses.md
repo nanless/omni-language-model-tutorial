@@ -20,7 +20,7 @@
 | **零样本 TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`、`CosyVoice 3`、`Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | 避开原版 Emilia NC 权重（`L05`）；只认 `SIM-o` |
 | **神经编解码** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`、`Qwen-TTS-12Hz`、`Mimi`、`NeuCodec` | — | 锁定同码率与严格因果延迟（如 80 ms） |
 | **音频理解推理** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`、`Fun-Audio-Chat-30B-A3B`、`MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 标清 `MMAU v05.15.25` 版本并加纯文本消融 |
-| **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | 必测 $\mathrm{pass}^k$ 与 JSON 参数填充率防 0.51% 塌陷 |
+| **全双工 / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | 按任务分别报告参数填写得分 |
 | **音视频 / 增强** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`、`UniPASE`（SE）、`AudioSeal`/`WavMark`（MIT 水印） | `Gemini 3.1 Pro` / `SeedRealtime` | `Video-MME` 严分 `w/ audio`、`w/o sub` 与 `w/ sub` |
 
 ### 0.2 初学者必识 Top-10 商用洁净语料与 Top-10 防饱和基准速记表
@@ -32,6 +32,8 @@
 | `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
 | `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 清单 MIT，不分发音频） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
 | `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
+
+**怎样估算可用时长。** D11（Common Voice v25.0）总量 41,792 小时，已核验 28,377 小时。只用已核验片段时，可计入总量的约 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。
 
 ### 0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）
 
@@ -168,6 +170,26 @@
 
 ### 1B.1 全模态 / 语音理解、声学推理、幻觉与长上下文基准（27 项）
 
+**B01 评分诊断。** 除测试划分外，一并记录 [MMAU 评分器提交](https://github.com/Sakshi113/MMAU/blob/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py#L8)。保留原协议分数，另报总题数、受评题数、答对数。缺预测键会跳过该题，空字符串仍计入分母。
+
+| 两道合成题 | 覆盖率 | 已评正确率 |
+|---|---|---|
+| 首题正确，次题缺键 | 1/2 | 1/1 |
+| 首题正确，次题空串 | 2/2 | 1/2 |
+
+正确答案为 `rain`、干扰项为 `wind` 时，词集规则可能接受 `not rain`。颠倒 `rain thunder` 的顺序也会保留相同词集。应另查否定和时序，不能用这些构造题推断公开成绩偏差。
+
+将原评分器的单题判定作为 `correct` 传入。此函数仅补记覆盖率，保留每道题原来的判定。
+
+```python
+def coverage_diagnostic(item_ids, predictions, correct):
+    evaluated = [k for k in item_ids if k in predictions]
+    hits = sum(bool(correct(k, predictions[k])) for k in evaluated)
+    return {"total": len(item_ids), "evaluated": len(evaluated), "correct": hits,
+            "coverage": len(evaluated) / len(item_ids) if item_ids else None,
+            "accuracy_scored": hits / len(evaluated) if evaluated else None}
+```
+
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **B01** | **MMAU** | `arXiv:2410.19168`（ICLR 2025）；GH `Sakshi113/MMAU` | **10,000** 条 / 27 技能（`test-mini` **1,000**）；EN 语/音/乐 | 专家级多步声学感知与推理；多选准确率（%） | 代码 **Apache-2.0**；混合音频 | **高危划分漂移**：`v05.15.25` 修订 ~25% 题目，同权重跳变 **+5–6 pp**，制表须标版本 |
@@ -222,7 +244,7 @@
 | **B40** | **DuplexSLA-Bench** | `arXiv:2605.20755` | **2,100** 案例（1,200 轮次 + 900 对话中工具调用）；EN / ZH | 边说边调单/多工具及回馈词触发动作；工具准确率、BC 准确率、延迟 | 开放研究 | 测试非阻塞实时工具触发（`DuplexSLA` 85.56% @ 0.64 s vs 级联 91.33% @ 2.77 s） |
 | **B41** | **AnchorSpeech** | `arXiv:2609.05592` | 有序序列中途打断评估集；EN | 异步播放被打断后精确记住“用户实际听到边界”的锚定准确率（%） | 开放研究 | 揭露幻影上下文盲区（`Self-Listening` 将准确率由 **7.8% 跃升至 73.0%**） |
 | **B42** | **TickTock-Bench** | `arXiv:2611.06982` | **8 项**分块交错全双工任务；EN | 静音预起草与分块级端到端加速比、解码延迟（ms）与最大实时滞后 | 开放研究 | 验证 `Speculative Listening` 实现 2.6–2.8× 发言与 23.4× 工具加速 |
-| **B43** | **VoiceAgentBench** | `arXiv:2510.07978`（Krutrim AI Labs） | **>6,000** 条口语查询；**EN + 6 印度语种** | 企业单/多轮工具选择（TS）、结构（TCS）、**参数填充（PF %）**与拒答 | 开放研究 | 揭露 `Qwen2.5-Omni 7B` 工具选择 **99.75%** 但 JSON 参数填充崩塌至 **0.51%** |
+| **B43** | **VoiceAgentBench** | `arXiv:2510.07978`（Krutrim AI Labs） | **>6,000** 条口语查询；**EN + 6 印度语种** | 企业单/多轮工具选择（TS）、结构（TCS）、**参数填充（PF %）**与拒答 | 开放研究 | Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。 |
 | **B44** | **$\tau$-Voice / $\tau^3$-Voice** | `arXiv:2603.13686`（Sierra AI / Princeton；谱系 `2406.12045`/`2506.07982`）；`taubench.com` | Retail / Airline / 双控 Telecom 仿真环境（含 6 语多语集）；EN + 6 语 | 严格合规政策下的多轮客服语音工具智能体；**$\mathrm{pass}^k$**、数据库哈希精匹配 | 代码 **MIT** | 明确谱系：`2603.13686` 为 $\tau$-Voice；`taubench.com` 榜单为 $\tau^3$-Voice（`Ava Zero` 91.0% EN / 86.0% 6 语）；Google `gemini-4-live` 报 Tau Voice v2 79.6% |
 | **B45** | **Audio2Tool** | `arXiv:2604.22821`（Interspeech）；HF `RVtech/Audio2Tool` | **~30,000** 条口语工具查询（8 级复杂度）；EN 端侧场景 | 智能座舱、智能家居与穿戴设备噪声/重叠下的音频原生函数调用；槽位/端到端 | **CC-BY-4.0** | 填补端侧 IoT 工具调用空白，但含合成克隆语音 |
 | **B46** | **Real-Time Audio Tool Bench** | Mao, Sun, Liu, & Gonzalez（UC Berkeley，ICLR 2026 OpenReview） | **1,040** 实时流式任务（**7 域 / 44 工具**）；EN | 实测商业实时 API 在被动、主动与打断三套场景的确定性工具/时机通过率 | 开放研究 | 无 LLM 裁判；最强实时 API 综合仅 **38.7%**，改纯文本后被动任务跳升 **+30–65 pp** |
@@ -349,7 +371,7 @@
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**（7 集 4.39） | 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
 | **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | —（7 语版 7 集 **5.51**） | 7.41 / 11.79（EN-v1 上榜版） | 13,715 / **21,435** | `arXiv:2609.20104`，Apache-2.0；论文 7 集 robust FT 5.72% |
-| **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 836（0.6B 达 2,000×） | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
+| **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 九集 H200 836（0.6B 达 2,000×） | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
 | **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
 | **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.85 | — | 31.0 | 早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越 |
 | **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | 3,386 / **14,320** | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
@@ -393,7 +415,7 @@
 | **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / — | — | — | 8 集均 77.97；Audio MC 41.15；Big Bench Audio **98.30**；MMSU **79.03** |
 | **Step-Audio-R1**（开源） | 77.7 / — | — / **98.7** | — | — | 开源音频推理早期标杆 |
 | **Qwen3-Omni-30B-A3B-Thinking**（开源） | 75.4（Inst 77.5）/ 66.4 | 88.8（Inst 85.5）/ — | 54.1 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0 |
-| **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | 83.22（Short w/ audio）；端侧全双工主力 |
+| **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1)（Short w/ audio）；端侧全双工主力 |
 | **LongCat-Flash-Omni (560B/27B)**（开源） | — / — | — / — | 60.89 | — | 78.2（w/ audio）；OmniBench **61.38** |
 | **Audio Flamingo Next (AF-Next)**（开源） | 75.76 / 63.0 | — / — | — | — | `2604.10905`；MMAU-Pro **58.7** |
 | **Audio Flamingo 3 (7B +Think)**（开源） | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7；NVIDIA OneWay NC（`L12`） |
@@ -403,7 +425,7 @@
 全双工、Voice Agent 与长音频核心锚点：
 
 - **Full-Duplex-Bench v1 / v1.5 / v2 / v3**：v1 中 `NVIDIA PersonaPlex` 平滑轮次延迟低至 **0.070 s**（Smooth TOR `0.992`），`NemotronLabs VoiceChat (11B)` 停顿误抢压至 **0.153**（合成）/ **0.255**（CANDOR）并在 v1.5 达 **93.0%** 恢复率；v2 引入流式多轮自动考官；v3 实测 `GPT-Realtime` Pass@1 **0.600** / 工具选择 **0.876**，对比级联基线 **0.450** / 10.12 s / 33.0% 打断率。
-- **VoiceAgentBench**（`2510.07978`）：揭露 **`Qwen2.5-Omni 7B`** 工具选择达 **99.75%** 但 JSON 参数填充崩塌至 **0.51%**，对比级联 `Whisper-v3 + Qwen3-8B`（**82.52%**）与 `Kimi-Audio 7B`（**79.81%**）。
+- [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1) · Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。
 - **$\tau^3$-Voice（2026 年底）**：`Ava Zero` **91.0%**（EN）/ **86.0%**（6 语）、`phonic-1.1` **89.9%**、`gpt-live-1` **81.7%**、`gemini-4-live` 官方 Tau Voice v2 **79.6%**、`grok-voice-think-fast-1.0` **67.3%**、`Qwen3.5-Omni-Plus-Realtime` **53.7%**，大幅领先早期级联基线（**31.2%**）。
 - **长音频理解 vs 多轮口语记忆分工**：小时级未剪辑音频理解统一采用 **`BLAB`**（`2505.03054`）、**`AudioMarathon`**（`2510.07293`）与 **`VoiceGiraffe`**（`2605.27976`，113.1 h / 均长 55.2 min）；多轮口语对话记忆统一归口 **`Audio MultiChallenge`**（`2512.14865`）与 **`Full-Duplex-Bench v2`**（`2510.07838`）。
 

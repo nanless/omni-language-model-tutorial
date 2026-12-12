@@ -196,3 +196,140 @@ class TestCapstone(unittest.TestCase):
 
             for status in ("ok", "timeout", "superseded", "error"):
                 asyncio.run(exercise(status))
+
+
+class TestOtherHandbooks(unittest.TestCase):
+    def test_wave_input_resolves_before_optional_dependencies(self):
+        import subprocess
+        import sys
+        import tempfile
+        # Run without site packages. Test the adapter's requested rates and axes,
+        # leaving filter quality to the actual optional audio backend.
+        code = '''
+import sys, types, wave
+sys.path.insert(0, sys.argv[1])
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+assert "torch" not in sys.modules and "transformers" not in sys.modules
+try:
+    load_mono_audio("missing-HB-01.wav", 24000)
+except FileNotFoundError:
+    pass
+else:
+    raise AssertionError("expected a path error")
+class Wave:
+    def __init__(self, n): self.shape = (1, n)
+    def to(self, dtype): return self
+    def clamp(self, lo, hi): return self
+    def unsqueeze(self, dim): return (1, *self.shape)
+def read(path):
+    with wave.open(path, "rb") as w:
+        return Wave(w.getnframes()), w.getframerate()
+def convert(w, orig_freq, new_freq):
+    return Wave(w.shape[1] * new_freq // orig_freq)
+sys.modules["torch"] = types.SimpleNamespace(float32=object())
+sys.modules["torchaudio"] = types.SimpleNamespace(load=read, functional=types.SimpleNamespace(resample=convert))
+for rate, n in [(16000, 32000), (24000, 48000)]:
+    assert load_mono_audio(resolve_audio(), rate) == (1, 1, n)
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            for cwd in (ROOT, tmp):
+                subprocess.run([sys.executable, "-IBS", "-c", code, str(ROOT)], cwd=cwd, check=True)
+        for guide in GUIDES:
+            text = next(guide.glob("01_*.md")).read_text(encoding="utf8").split("## 4. ")[-1]
+            recipes = re.findall(r"(?ms)^\x60{3}python\n(.*?)^\x60{3}", text)
+            self.assertEqual(len(recipes), 7)
+            for recipe in recipes:
+                ast.parse(recipe)
+                self.assertTrue(recipe.startswith("from codes.chapters.ch00.handbook_inputs import"))
+                self.assertEqual(recipe.splitlines()[1], "audio_path = resolve_audio()")
+
+    def test_lengths_and_sentinels(self):
+        from codes.chapters.ch00.handbook_inputs import pad_s3_mels
+        from codes.chapters.ch02.core.receptive_field import mel_rf_to_waveform_samples
+        self.assertEqual(mel_rf_to_waveform_samples(1), 400)
+        self.assertEqual(mel_rf_to_waveform_samples(3), 720)
+        with self.assertRaises(ValueError):
+            mel_rf_to_waveform_samples(0)
+        x = np.arange(250*128).reshape(250, 128)
+        single, _ = pad_s3_mels([x])
+        self.assertEqual(single.shape, (1, 128, 250))
+        self.assertEqual(single[0, 7, 41], 41*128+7)
+        self.assertNotEqual(single[0, 7, 41], x.reshape(128, 250)[7, 41])
+        batch, lengths = pad_s3_mels([x, x[:173]+10])
+        self.assertEqual(lengths.tolist(), [250, 173])
+        self.assertEqual(batch[1, 127, 172], 173*128-1+10)
+        self.assertFalse(batch[1, :, 173:].any())
+
+    def test_caption_cursor_and_coverage(self):
+        for guide in GUIDES:
+            ns = {}
+            exec(snippet(guide, 2, "class StreamingCaptionStabilizer"), ns)
+            for sequence, expected in [(["我我来了"]*4, "我来了"), (["谢谢"]*4, "谢谢"),
+                                       (["北京"]*4+["上海市"]*4, "北京")]:
+                model = ns["StreamingCaptionStabilizer"]()
+                for text in sequence:
+                    result = model.step(None, SimpleNamespace(is_speech=lambda x: True),
+                                        SimpleNamespace(decode_chunk=lambda x: text))
+                self.assertEqual(result, (expected, ""))
+            exec(snippet(guide, 6, "def coverage_diagnostic"), ns)
+            score = ns["coverage_diagnostic"]
+            for pred, cov, acc in [({1: "rain"}, .5, 1), ({1: "rain", 2: ""}, 1, .5), ({}, 0, None)]:
+                got = score([1, 2], pred, lambda k, value: value == "rain")
+                self.assertEqual((got["coverage"], got["accuracy_scored"]), (cov, acc))
+            target = "rain thunder"
+            reverse = "thunder rain"
+            self.assertEqual(set(target.split()), set(reverse.split()))
+            self.assertNotEqual(target.split(), reverse.split())
+
+    def test_shell_argv_without_training(self):
+        import shutil
+        import subprocess
+        if not shutil.which("bash"):
+            self.skipTest("Bash unavailable")
+        init = r'''
+set -e
+PATH=/nonexistent
+expr() { echo 4 ; }
+swift() { echo "swift $*" ; }
+python3() { echo "python3 $*" ; }
+megatron() { echo "megatron $*" ; }
+'''
+        for guide in GUIDES:
+            for identifier, tokens in [
+                ("output/qwen25_omni_thinker_1gpu_lora",
+                 ("--model", "validation#10000", "data-zh#5000", "--freeze_vit", "--freeze_aligner")),
+                ("output/qwen25_omni_4mod", ("--dataset", "--gradient_accumulation_steps 4", "--deepspeed zero2")),
+                ("megatron_output/Qwen3-Omni", ("--dataset", "--expert_model_parallel_size 2", "--recompute_method")),
+                ("output/qwen25_omni_grpo", ("--reward_funcs", "--external_plugins", "--num_generations 8")),
+                ("trainer.default_local_dir=", ("data.train_files", "data.val_files", "algorithm.adv_estimator")),
+            ]:
+                code = snippet(guide, 3, identifier, "bash")
+                p = subprocess.run(["bash", "-c", init + code], env={"HOME": "/tmp"},
+                                   check=True, text=True, capture_output=True)
+                lines = [s for s in p.stdout.splitlines() if identifier in s]
+                self.assertEqual(len(lines), 1)
+                for token in tokens:
+                    self.assertIn(token, lines[0])
+            broken = code.replace("\n  data.train_files", "\n  # split\n  data.train_files")
+            self.assertNotEqual(broken, code)
+            subprocess.run(["bash", "-n"], input=broken, check=True, text=True)
+            self.assertNotEqual(subprocess.run(["bash", "-c", init + broken],
+                                                capture_output=True).returncode, 0)
+
+    def test_lab_grid_and_chapter_totals(self):
+        import shutil
+        import subprocess
+        for guide in GUIDES:
+            text = next(guide.glob("05_*.md")).read_text(encoding="utf8")
+            text = text.split("### 2.1 ")[1]
+            ranges = re.findall(r"\x60E(\d\d)-01\x60[～–]\x60E\1-(\d\d)\x60", text)
+            self.assertEqual([int(x) for x, _ in ranges], list(range(23)))
+            self.assertEqual(sum(int(y) for _, y in ranges), 338)
+            if shutil.which("bash") and shutil.which("node"):
+                code = snippet(guide, 5, "steps_375_8", "bash")
+                proc = subprocess.run(["bash", "-c", code], cwd=ROOT, text=True, capture_output=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertIn("(382, 8)", proc.stdout)
+                bad = code.replace("delayGrid(2, 3)", "delayGrid(2, 3).map(x => [x[0],x[2],x[1]])")
+                self.assertNotEqual(subprocess.run(["bash", "-c", bad], cwd=ROOT,
+                                                   capture_output=True).returncode, 0)

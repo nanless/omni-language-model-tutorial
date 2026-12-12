@@ -20,7 +20,7 @@ Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. U
 | **Zero-Shot TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`, `CosyVoice 3`, `Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | Avoid original Emilia NC weights (`L05`); report `SIM-o` only |
 | **Neural Codecs** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`, `Qwen-TTS-12Hz`, `Mimi`, `NeuCodec` | — | Lock identical bitrate and strict causal latency (e.g., 80 ms) |
 | **Audio Reasoning** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`, `Fun-Audio-Chat-30B-A3B`, `MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | Tag `MMAU v05.15.25` split version and run text-only ablation |
-| **Full-Duplex / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | Measure $\mathrm{pass}^k$ and JSON argument fill rate to catch 0.51% collapse |
+| **Full-Duplex / Agent** | `Full-Duplex-Bench v3` + $\tau^3$-Voice | `MiniCPM-o 4.5` + `Pipecat` + `Silero VAD v5` + `Smart-Turn v3` | `gpt-live-1.1` / `gemini-4-live` / `Ava Zero` | Report PF by task |
 | **AV / Enhancement** | `WorldSense` + `Daily-Omni` + `URGENT 2026` | `Qwen3-Omni`, `UniPASE` (SE), `AudioSeal`/`WavMark` (MIT watermarks) | `Gemini 3.1 Pro` / `SeedRealtime` | Never mix `Video-MME` `w/ audio`, `w/o sub`, and `w/ sub` |
 
 ### 0.2 Beginner Top-10 Commercially Clean Corpora & Top-10 Anti-Saturation Benchmarks
@@ -32,6 +32,8 @@ Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. U
 | `D15` / `D24` | **AISHELL-1** (Apache-2.0 Mandarin) & **LibriTTS-R/P** (24 kHz CC-BY-4.0 clean TTS) | `B06` / `B07` | **HalluAudio** (tri-modal hallucinations) & **VoiceGiraffe** (113 h hour-scale long audio) |
 | `D21` / `D40` | **Emilia-YODAS** (114k h CC-BY-4.0, isolate original) & **DuplexChat** (415k h MIT manifest, no audio redistributed) | `B10` / `B38` | **Audio MultiChallenge** (multi-turn spoken memory) & **Full-Duplex-Bench v3** (barge-in + tools) |
 | `D51` / `D57` | **UltraVoice** (830 h MIT style dialogue) & **FSD50K** (self-hosted events, filter NC clips) | `B44` / `B61` | **$\tau^3$-Voice** (policy-strict voice agents) & **TTSDS2** (5-axis distance $\rho=0.67$, plus `B71` ASVspoof 5) |
+
+**Budgeting audio hours.** D11 (Common Voice v25.0) reports 41,792 total hours and 28,377 validated hours. Only 67.9% enter a validated-only estimate. D40 indexes 415,357 hours but ships no audio. Count zero delivered hours for the manifest alone.
 
 ### 0.3 30-Second Commercial Compliance Traffic-Light Check (4 Layers: Code × Weights × Data × Embedded Deps)
 
@@ -168,6 +170,26 @@ This section unpacks the full cross-domain evaluation stack into **88 single-ent
 
 ### 1B.1 Omni / Speech Understanding, Audio Reasoning, Hallucination & Long-Context Benchmarks (27 Benchmarks)
 
+**B01 scorer diagnostics.** Pin [MMAU evaluation.py](https://github.com/Sakshi113/MMAU/blob/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py#L8) alongside the test split. Keep the reported protocol score. Separately record total questions, evaluated questions and correct answers. A missing prediction key skips the item. An empty prediction counts toward the denominator.
+
+| Synthetic two-item case | Coverage | Accuracy on evaluated items |
+|---|---|---|
+| First correct, second key missing | 1/2 | 1/1 |
+| First correct, second empty | 2/2 | 1/2 |
+
+The word-set rule can accept `not rain` for `rain` against `wind`. Reversing `rain thunder` preserves its word set. Flag negation and order for manual review. These examples do not quantify the effect on published results.
+
+Use the original scorer as `correct`. This diagnostic only counts coverage. It leaves every scored judgment intact.
+
+```python
+def coverage_diagnostic(item_ids, predictions, correct):
+    evaluated = [k for k in item_ids if k in predictions]
+    hits = sum(bool(correct(k, predictions[k])) for k in evaluated)
+    return {"total": len(item_ids), "evaluated": len(evaluated), "correct": hits,
+            "coverage": len(evaluated) / len(item_ids) if item_ids else None,
+            "accuracy_scored": hits / len(evaluated) if evaluated else None}
+```
+
 | ID | Benchmark Name | Verified Citation / URL | Scale & Languages | Task Taxonomy & Metrics | License | Contamination, Drift & Misuse Notes |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **B01** | **MMAU** | `arXiv:2410.19168` (ICLR 2025); GH `Sakshi113/MMAU` | **10,000** clips / 27 skills (`test-mini`: **1,000**); EN speech/sound/music | Expert acoustic perception & multi-step reasoning; MCQ Accuracy (%) | Code **Apache-2.0**; mixed audio | **Critical version drift**: `v05.15.25` revised ~25% QAs, shifting identical weights by **+5–6 pp**; always tag split version |
@@ -222,7 +244,7 @@ This section unpacks the full cross-domain evaluation stack into **88 single-ent
 | **B40** | **DuplexSLA-Bench** | `arXiv:2605.20755` | **2,100** cases (1,200 turn-taking + 900 live tool calls); EN / ZH | Concurrent speech + single/multi-action & backchannel-triggered tool execution | Open research | Benchmarks non-blocking live tools (`DuplexSLA` 85.56% @ 0.64 s vs cascade 91.33% @ 2.77 s) |
 | **B41** | **AnchorSpeech** | `arXiv:2609.05592` | Ordered-sequence barge-in splits; EN | Post-interruption exact playback-boundary memory ("what did the user actually hear?") | Open research | Exposes phantom-context blindness (`Self-Listening` lifts accuracy from **7.8% to 73.0%**) |
 | **B42** | **TickTock-Bench** | `arXiv:2611.06982` | **8** chunk-interleaved duplex tasks; EN | Chunk-level speedup, decoding delay (ms), and max real-time lag under silence pre-drafting | Open research | Validates `Speculative Listening` (2.6–2.8x speak speedup, 23.4x tool speedup, -73% delay) |
-| **B43** | **VoiceAgentBench** | `arXiv:2510.07978` (Krutrim AI Labs) | **>6,000** spoken queries; **EN + 6 Indic langs** | Single/multi-turn Tool Selection (TS), Structure (TCS), **Parameter Filling (PF %)** & refusal | Open research | Famous diagnostic: `Qwen2.5-Omni 7B` hits **99.75% TS** yet collapses to **0.51% PF** on JSON args |
+| **B43** | **VoiceAgentBench** | `arXiv:2510.07978` (Krutrim AI Labs) | **>6,000** spoken queries; **EN + 6 Indic langs** | Single/multi-turn Tool Selection (TS), Structure (TCS), **Parameter Filling (PF %)** & refusal | Open research | Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%. |
 | **B44** | **$\tau$-Voice / $\tau^3$-Voice** | `arXiv:2603.13686` (Sierra AI / Princeton; lineage `2406.12045`/`2506.07982`); `taubench.com` | Retail, Airline, Dual-Control Telecom voice sims (+ 6-lang split); EN + 6 langs | Policy-strict multi-turn voice tool agents under clean & noisy audio; **$\mathrm{pass}^k$**, DB hash | Code **MIT** | Exact lineage: `2603.13686` = $\tau$-Voice; `taubench.com` = $\tau^3$-Voice (`Ava Zero` 91.0% EN / 86.0% 6-lang); Google cites `Tau Voice v2` (79.6%) |
 | **B45** | **Audio2Tool** | `arXiv:2604.22821` (Interspeech); HF `RVtech/Audio2Tool` | **~30,000** spoken tool queries (8 complexity tiers); EN edge domains | Audio-native function calling across Smart Car, Smart Home & Wearables w/ noise/overlap | **CC-BY-4.0** | Edge/IoT counterpart to enterprise `τ-Voice`; uses synthetic cloned reference voices |
 | **B46** | **Real-Time Audio Tool Bench** | Mao, Sun, Liu, & Gonzalez (UC Berkeley, ICLR 2026 OpenReview) | **1,040** live streaming tasks (**7 domains, 44 tools**); EN | Live provider-API test across Reactive, Proactive & Interruption suites; deterministic pass rate | Open research | Zero LLM judge; best live API hits only **38.7%** overall; swapping audio→text adds **+30–65 pp** |
@@ -349,7 +371,7 @@ This matrix separates the **Legacy 8-Set** (`arXiv:2510.06961`) from the **2026 
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77** (7-set 4.39) | 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
 | **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — (7-lang 7-set **5.51**) | 7.41 / 11.79 (EN-v1 board) | 13,715 / **21,435** | `arXiv:2609.20104`, Apache-2.0; paper 7-set robust FT 5.72% |
-| **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 836 (0.6B hits 2,000x) | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
+| **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 9-set H200 836 (0.6B hits 2,000x) | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
 | **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
 | **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.85 | — | 31.0 | Earlier LLM-decoder anchor superseded by Granite 5.0 TurboCTC |
 | **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | 3,386 / **14,320** | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
@@ -393,7 +415,7 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 | **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; Big Bench Audio **98.30**; MMSU **79.03** |
 | **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
 | **Qwen3-Omni-30B-A3B-Thinking** (Open) | 75.4 (Inst 77.5) / 66.4 | 88.8 (Inst 85.5) / — | 54.1 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5 (w/o sub); closed Flash 77.6 / 89.5; Apache-2.0 |
-| **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | 83.22 (Short w/ audio); edge full-duplex anchor |
+| **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1) (Short w/ audio); edge full-duplex anchor |
 | **LongCat-Flash-Omni (560B/27B)** (Open) | — / — | — / — | 60.89 | — | 78.2 (w/ audio); OmniBench **61.38** |
 | **Audio Flamingo Next (AF-Next)** (Open) | 75.76 / 63.0 | — / — | — | — | `2604.10905`; MMAU-Pro **58.7** |
 | **Audio Flamingo 3 (7B +Think)** (Open) | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7; NVIDIA OneWay NC (`L12`) |
@@ -403,7 +425,7 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 Key Full-Duplex, Voice Agent & Long-Audio anchors:
 
 - **Full-Duplex-Bench v1 / v1.5 / v2 / v3**: In v1, `NVIDIA PersonaPlex` achieves **0.070 s** smooth latency (Smooth TOR `0.992`), while `NemotronLabs VoiceChat (11B)` lowers pause false takeover to **0.153** (synth) / **0.255** (CANDOR) and hits **93.0%** v1.5 backchannel resumption; v2 adds streaming multi-turn automated examination; v3 shows `GPT-Realtime` at **0.600** Pass@1 / **0.876** tool selection vs cascaded **0.450** / 10.12 s / 33.0% interruption.
-- **VoiceAgentBench** (`2510.07978`): Exposes **`Qwen2.5-Omni 7B`** achieving **99.75%** tool selection yet collapsing to **0.51%** JSON parameter filling, vs cascaded `Whisper-v3 + Qwen3-8B` (**82.52%**) and `Kimi-Audio 7B` (**79.81%**).
+- [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1) · Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%.
 - **$\tau^3$-Voice (late 2026)**: `Ava Zero` **91.0%** (EN) / **86.0%** (6-lang), `phonic-1.1` **89.9%**, `gpt-live-1` **81.7%**, `gemini-4-live` official Tau Voice v2 **79.6%**, `grok-voice-think-fast-1.0` **67.3%**, `Qwen3.5-Omni-Plus-Realtime` **53.7%**, far ahead of early cascaded baselines (**31.2%**).
 - **Long-Audio Understanding vs Multi-Turn Dialogue Memory**: Standardize hour-scale unedited audio QA on **`BLAB`** (`2505.03054`), **`AudioMarathon`** (`2510.07293`), and **`VoiceGiraffe`** (`2605.27976`, 113.1 h / avg 55.2 min); route multi-turn spoken dialogue memory strictly to **`Audio MultiChallenge`** (`2512.14865`) and **`Full-Duplex-Bench v2`** (`2510.07838`).
 

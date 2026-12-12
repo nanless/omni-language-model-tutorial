@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/07_capstone_voice_agent_and_omni_sft.md)
 
-> **手册定位**：本手册串联全书 25 章（`Ch 00–21` 含 `Ch 9`），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
+> **手册定位**：本手册串联全书 25 章（`Ch 00–22`），以两套可运行生产工坊打通实时语音交互与全模态微调闭环：实战一构建亚 400 ms WebRTC Voice Agent 与非阻塞 Remote MCP；实战二完成 500 条双语清洗去重、`ms-swift` LoRA 微调、四条红线审计与云边量化部署。
 >
 > **环境与证据**：命令均在独立 `uv` 环境中运行，不改根目录零 GPU `.venv`。徽章按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`**、**`[C-隔离环境复现配方]`**；许可同步 [`SOURCES.lock.json`](../SOURCES.lock.json)。
 
@@ -16,11 +16,11 @@
 
 | 实战环节 | 串联章节与手册 | 验证核心原理 |
 | :--- | :--- | :--- |
-| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 05–06`、`Ch 11–10`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
-| **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 11–10`、`Ch 14`、`Ch 17–17`、`Ch 20` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
+| **实战一 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`、`Ch 05–06`、`Ch 11–12`、[HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP 防队头阻塞；Smart-Turn 语义 EOT；非阻塞 MCP 心跳 |
+| **实战一 · 2.3–2.4** 回滚、AEC3 与取证 | `Ch 11–12`、`Ch 14`、`Ch 17`、`Ch 21` | `conversation.item.truncate` 同步已播毫秒；ERLE 查回声；防 $O(K^2)$ 账单 |
 | **实战二 · 3.1** 清洗、MinHash 与许可 | `Ch 02`、`Ch 05`、`Ch 9`、`Ch 14`、[HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR 拐点；声学 MinHash 防污；四层许可零 `NC`/`GPL-3.0` |
 | **实战二 · 3.2** `ms-swift` LoRA 回放 | `Ch 03–04`、`Ch 9`、`Ch 10`、[HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` 帕累托膝点抑语音税；ZeRO-3 设 `ENABLE_AUDIO_OUTPUT=0` |
-| **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 07–08`、`Ch 13–13`、`Ch 17`、`Ch 19 §19.1`、`Ch 19–21` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
+| **实战二 · 3.3–3.4** 红线与云边部署 | `Ch 07–08`、`Ch 13–14`、`Ch 17`、`Ch 19 §19.1`、`Ch 19–21` | 词义盲点 SER 探针；声调 $f_0$ 与擦音；帧移 $\mathrm{RTF}_{\mathrm{hop}}$；FP8 与端侧 |
 
 ### 1.2 三档硬件分级与四条红线门禁
 
@@ -299,7 +299,7 @@ if __name__ == "__main__":
 
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
+流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09` / CLI `E21-05`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""

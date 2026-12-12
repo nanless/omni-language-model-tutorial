@@ -2,7 +2,7 @@
 
 🌐 [简体中文](README.md) ｜ **English**
 
-This directory contains all **6** single-file, zero-install, offline-runnable interactive browser labs with one-click Chinese/English switching. Every lab runs deterministic client-side mathematics, real-time Canvas rendering, and local 16 kHz PCM/WebAudio synthesis with zero backend or GPU requirements. Autoplay is strictly disabled—all comparison clips share a fixed export gain with a visible volume-safety banner—and labs feature a top **"3-Step Guided Discovery (① Click → ② Drag → ③ Scale to Production LLMs)"** card, plain-language metric glosses, and one-click **"Critical Counterexample"** triggers.
+This directory contains all **6** single-file, zero-install, offline-runnable interactive browser labs with one-click Chinese/English switching. All six labs use deterministic mathematics and Canvas rendering. Five labs add local 16 kHz PCM/WebAudio synthesis with zero backend or GPU requirements. Autoplay is strictly disabled—all comparison clips share a fixed export gain with a visible volume-safety banner—and labs feature a top **"3-Step Guided Discovery (① Click → ② Drag → ③ Scale to Production LLMs)"** card, plain-language metric glosses, and one-click **"Critical Counterexample"** triggers.
 
 > **Suggested Starting Order**: First-time learners should start with **Lab 1** and **Lab 4** (★ Beginner Essentials, ~3 min each), continue to **Lab 2 / Lab 3** (★★ Architecture), and then dive into **Lab 5 / Lab 6** (★★★ Alignment & Serving Deep Dives, organized into focused tabs).
 
@@ -16,3 +16,14 @@ This directory contains all **6** single-file, zero-install, offline-runnable in
 | **Lab 6** | ★★★ Deep Dive · 5 min | [`lab06_quantization_vram_spatial.html`](lab06_quantization_vram_spatial.html) | Ch. 13, 14, App. C (§22.6) | **6A / 6B Split Tabs + 3-Step Guide**: **Tab 6A (Default)** three-subsystem heterogeneous quantization & H100 binary `GiB` calculator highlighting the **"+0 streams gained yet PESQ 3.16→2.32 cliff"** vocoder INT4 trap and LLM lexical blindspot, plus an interactive **activation kurtosis $\kappa$ slider** showing live 4-bit SQNR collapse (App. C Fig. 87); **Tab 6B** draggable 2D azimuth compass, 4-ch AmbiX FOA active intensity DOA, and binaural stereo rendering. Clicking **Counterexample A / B** auto-switches directly to Tab 6A / 6B | Published |
 
 > **Offline launch**: Double-click any `.html` file directly from your local filesystem, or open it from the [`site_en/index.html`](../../../site_en/index.html) navigation bar. Lower your device volume before playing audio in Labs 1, 3, 4, 5, and 6, and wear headphones for Lab 6 Tab 6B to hear binaural azimuth shifts clearly.
+
+## What the checks establish
+
+Record date, input, device and route, sample rate, clock, warm-up, network, event counts and failures per run. Use [HB-07 §2.4](../../../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to generate a synthetic timing record.
+
+| Test | Evidence and current scope |
+|---|---|
+| Simulation | Synthetic signals and interaction checks only. Record the selected mode and counterexample. |
+| Hardware playback | Unverified here. Replay on target speakers and headset, logging echo and interruptions. |
+| Human sessions | Unverified here. Obtain consent first, minimize retained data and define deletion date and owner. Report paired results and uncertainty separately. |
+| Assistive technology | Unverified here. Record OS, browser and screen reader. Check keyboard focus, labels, updates and mobile touch operation. |

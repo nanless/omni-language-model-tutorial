@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/07_capstone_voice_agent_and_omni_sft.md) ｜ **English**
 
-> **Handbook Scope**: Ties together all 25 chapters (`Ch 00–21` plus `Ch 9`) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, `ms-swift` LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.
+> **Handbook Scope**: Ties together all 25 chapters (`Ch 00–22`) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, `ms-swift` LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.
 >
 > **Environment & Evidence**: Run commands inside isolated `uv` envs without modifying root zero-GPU `.venv`. Badges follow [`README.md`](README.md) (`[A-Source Verified]`, `[B-Official Docs & Paper]`, `[C-Isolated GPU Recipe]`); licenses align with [`SOURCES.lock.json`](../SOURCES.lock.json).
 
@@ -16,11 +16,11 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 
 | Capstone Stage | Chapters & Handbooks Linked | Core Principle Verified |
 | :--- | :--- | :--- |
-| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`, `Ch 05–06`, `Ch 11–10`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
-| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 11–10`, `Ch 14`, `Ch 17–17`, `Ch 20` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
+| **Workshop 1 · 2.1–2.2** WebRTC + VAD/EOT + MCP | `Ch 00–02`, `Ch 05–06`, `Ch 11–12`, [HB-04](04_serving_edge_and_voice_agents.md) | 20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat |
+| **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 11–12`, `Ch 14`, `Ch 17`, `Ch 21` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
 | **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 02`, `Ch 05`, `Ch 9`, `Ch 14`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
 | **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 03–04`, `Ch 9`, `Ch 10`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
-| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–13`, `Ch 17`, `Ch 19 §19.1`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
+| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–14`, `Ch 17`, `Ch 19 §19.1`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
 
 ### 1.2 Hardware Tiers & Hard Release Gates
 
@@ -301,7 +301,7 @@ if __name__ == "__main__":
 
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
+At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09` / CLI `E21-05`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
 
 ```python
 """Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`)."""
@@ -1387,5 +1387,5 @@ Zero-indexed operational layers `L0–L5` map 1-to-1 to Appendix B (`21_appendix
 
 ## Further Navigation
 
-- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 339 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
+- Training recipes, ZeRO-3 internals, and `verl-omni`: [HB-03](03_training_sft_and_rl_recipes.md); serving, edge runtimes, and AEC fixes: [HB-04](04_serving_edge_and_voice_agents.md); 338 zero-GPU exercises and Labs 1–6: [HB-05](05_exercises_audio_and_labs.md); benchmarks and 4-layer license ledger: [HB-06](06_benchmarks_errata_and_licenses.md) and [HB-00](README.md).
 - Companion core chapters: `12_voice-agent-engineering.md`, `09_data-engineering-and-multimodal-pretraining.md`, `10_sft-preference-and-audio-rl.md`, `13_streaming-serving-edge.md`, `14_evaluation-benchmarks-selection.md`, `21_appendix-guide.md`.

@@ -159,13 +159,24 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 | 编解码器 / 封装接口 | 编码输入波形轴序 | 编码输出离散码轴序 | 码本数 $Q$ 与索引范围 | 解码输出波形轴序 | 帧步长（采样点数） |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **Mimi (`moshi` / HF `MimiModel`)** | `(B, 1, T_wav)` | **`(B, Q, T)`** | $Q \in [1, 32]$（默认 8），`0..2047` | `(B, 1, T_wav)` | 1,920 (@24 kHz) |
-| **S3 Tokenizer (`CosyVoice 2/3`)** | `(B, T_mel, 128)` 或 16k 波形 | **`(B, T)`**（单流） | $Q = 1$，`0..6560` ($3^8$) | 流匹配+HiFTNet `(B, T_24k)` | 640 (@16 kHz) |
+| **CosyVoice 高层封装** | 16 kHz 单声道波形 | `(B,T)` 及有效 token 数 | 单流，0..6560 | 流匹配与 HiFT 解码 | 25 Hz 时 640 点 |
+| **S3Tokenizer C1-20** | `(B,128,T_mel)` 与长度 | token 编号与有效长度 | 单流 | 仅提取 token | 以有效长度为准 |
 | **X-Codec 2.0 (`xcodec2`)** | `(B, T_wav)` | **`(B, 1, T)`** 或 `(B, T)` | $Q = 1$，`0..65535`（8D FSQ $4^8$） | `(B, 1, T_wav)` | 320 (@16 kHz) |
-| **Qwen-TTS-Tokenizer-12Hz** | `(B, T_wav)` / 列表封装 | **`(B, T, Q)`** 或 `(T, 16)` | $Q = 16$，`0..2047` | `(B, T_wav)` @24 kHz | 1,920 (@24 kHz) |
+| **Qwen-TTS-Tokenizer-12Hz** | 波形与掩码 | `(T_i,16)` 列表 | 16 层，`0..2047` | 批量解码由 `(B,T,16)` 还原波形 | 24 kHz 时 1920 点 |
 | **FocalCodec / -Stream** | `(B, T_wav)` | **`(B, T)`**（单流 BSQ） | $Q = 1$，`0..8191` / `65535` | `(B, T_wav)` @16 kHz | 320 / 640 / 1,280 |
 | **MOSS-Audio-Tokenizer (CAT)** | `(B, C, T_wav)` | **`(Q, B, T)`**（可切片前 $k$ 层） | $Q \le 32$，`0..1023` | `(B, C, T_wav)` @24/48 kHz | 1,920 (@24k) / 3,840 (@48k) |
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$，`0..65535`（8D FSQ `[4]*8`） | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **本书零 GPU 核 (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`**（延迟矩阵同轴） | 任意 $Q$ | `(T_wav,)` | 可配置 |
+
+先拆封装，再查[附录 A §20.2](../../../../chapters/20_appendix-symbols-math.md#sec-20-2)。下列编号对应[源码锁表](../SOURCES.lock.json)。
+
+| 接口位置 | 需要保留的信息 |
+|---|---|
+| 波形 | CosyVoice 高层路径读取单声道样点。调用私有前端前须核对具体版本。 |
+| 梅尔谱与补齐 | C1-20 `9bf5d845` 的 `utils.py`。把每条 `(T_i,128)` 转置为 `(128,T_i)`，再沿时间轴右补齐。两条示例保留长度 `[250,173]`。 |
+| 量化 | C1-20 的 `model.py` 接收 `(2,128,250)` 和长度。遮去补齐帧，码序列按返回的有效长度读取。只做 reshape 会错位。 |
+| 分段 | C1-03 `0e2d0aed` 的 EnCodec 返回 `(codes,scale)` 列表。保留分段次序和各段可选缩放因子，段内码才是 `(B,Q,T)`。 |
+| 解码 | C3-02 `022e286b` 的 Qwen 按有效掩码裁剪并转置，编码返回逐条矩阵。高层解码保留列表封装，底层批量解码需沿时间补齐并保留裁剪长度。 |
 
 跨仓库组装管线时，在入口处统一通过 `to_canonical_bqt` 规整为 `(B, Q, T)` 并强制拦截 `T == Q` 方形歧义与越界索引：
 
@@ -279,7 +290,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -> torch.Tensor:
 
 ## 4. 七大编解码器隔离环境最小复现配方（`[C-隔离环境复现配方]`）
 
-以下 7 段最小复现脚本均面向独立隔离环境设计，遵循“加载固定采样率波形 → 编码并核验形状与有效码率 → 解码重建 → 保存对比 WAV”四步闭环。可将默认路径 `"codes/chapters/ch00/audio/ch00_pcm_16bit.wav"` 替换为任意自有录音，并提前配置 `HF_HOME` 缓存路径。
+先在教材根目录执行 `export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"`，再切换目录。各段独立导入[输入模块](../handbook_inputs.py)，在加载权重前解析随书 WAV 或 `OMNI_WAV` 指定的绝对路径。需要转换波形时，在隔离环境安装相配的 Torch 与 torchaudio。§4.2 仅提取 token。
 
 ### 4.1 Mimi（Kyutai 12.5 Hz 因果 Split-RVQ）
 
@@ -294,6 +305,9 @@ pip install moshi
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from transformers import MimiModel
@@ -302,7 +316,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 model = MimiModel.from_pretrained("kyutai/mimi").to(device).eval()
 
 # 输入严格为 24 kHz 单声道，长度截齐到 1920 样本整数倍
-wav_24k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=24000)
+wav_24k = load_mono_audio(audio_path, target_sr=24000)
 n_frames = wav_24k.shape[-1] // 1920
 wav_24k = wav_24k[:, :, : n_frames * 1920].to(device)
 
@@ -329,6 +343,9 @@ pip install -r requirements.txt
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import sys
 import torch
 
@@ -340,7 +357,7 @@ model_dir = "pretrained_models/CosyVoice2-0.5B"
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 # 16 kHz 输入特征提取 -> 25 Hz 单流离散语义 token (B, T)
-prompt_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(0)
+prompt_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(0)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
 print(f"[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab<=6561, rate≈25 Hz")
 # 注：S3 Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
@@ -356,6 +373,9 @@ pip install xcodec2  # 建议单独环境，锁定与仓库 README 一致的 tra
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from xcodec2.modeling_xcodec2 import XCodec2Model
@@ -363,7 +383,7 @@ from xcodec2.modeling_xcodec2 import XCodec2Model
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model = XCodec2Model.from_pretrained("HKUSTAudio/xcodec2").to(device).eval()
 
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     vq_code = model.encode_code(input_waveform=wav_16k)  # (B=1, 1, T_50hz)
     recon = model.decode_code(vq_code).squeeze().cpu().numpy()
@@ -382,6 +402,9 @@ pip install -U qwen-tts soundfile
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, qwen_rows_to_bqt
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSTokenizer
@@ -389,12 +412,9 @@ from qwen_tts import Qwen3TTSTokenizer
 device = "cuda:0" if torch.cuda.is_available() else "cpu"
 tokenizer = Qwen3TTSTokenizer.from_pretrained("Qwen/Qwen3-TTS-Tokenizer-12Hz", device_map=device)
 
-enc = tokenizer.encode("codes/chapters/ch00/audio/ch00_pcm_16bit.wav")
-# 官方接口返回按时间主轴排列的 16 码本张量 (T, 16) 或列表封装
-codes_tq = enc.audio_codes[0] if isinstance(enc.audio_codes, list) else enc.audio_codes
-layout = "TQ" if codes_tq.ndim == 2 else "BTQ"
-codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048, src_layout=layout)
-print(f"[Qwen-TTS-12Hz] raw={tuple(codes_tq.shape)} -> canonical={tuple(codes_bqt.shape)}, 2.20 kbps")
+enc = tokenizer.encode(audio_path)
+for item in qwen_rows_to_bqt(enc.audio_codes):
+    print(f"[Qwen-TTS-12Hz] valid codes={tuple(item.shape)}, 2.20 kbps")
 
 wavs, sr = tokenizer.decode(enc)
 sf.write("out_qwen_12hz.wav", wavs[0], sr)  # sr == 24000
@@ -410,6 +430,9 @@ pip install focalcodec
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from focalcodec import FocalCodec
@@ -418,7 +441,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 # 可选离线极低码率版 (12.5 Hz, 0.16 kbps) 或因果流式版 (FocalCodec-Stream)
 codec = FocalCodec.from_pretrained("lucadellalib/focalcodec_50hz").to(device).eval()
 
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     toks = codec.sig_to_toks(wav_16k)   # (B=1, T)
     recon = codec.toks_to_sig(toks).squeeze().cpu().numpy()
@@ -437,6 +460,9 @@ pip install "torch>=2.4" "torchaudio>=2.4" "transformers>=4.49" "accelerate" "so
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 import torchaudio
@@ -447,7 +473,7 @@ model = AutoModel.from_pretrained(
     "OpenMOSS-Team/MOSS-Audio-Tokenizer", trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
 
-wav, sr = torchaudio.load("codes/chapters/ch00/audio/ch00_pcm_16bit.wav")
+wav, sr = torchaudio.load(audio_path)
 if sr != model.sampling_rate:
     wav = torchaudio.functional.resample(wav, sr, model.sampling_rate)
 n_ch = model.config.number_channels
@@ -474,6 +500,9 @@ pip install neucodec
 ```
 
 ```python
+from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
 import soundfile as sf
 import torch
 from neucodec import NeuCodec
@@ -482,7 +511,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 codec = NeuCodec.from_pretrained("neuphonic/neucodec").to(device).eval()
 
 # NeuCodec 编码侧接收 16 kHz (B, 1, T)，解码输出为 24 kHz 波形
-wav_16k = load_mono_audio("codes/chapters/ch00/audio/ch00_pcm_16bit.wav", target_sr=16000).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).to(device)
 with torch.no_grad():
     fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz), 8D FSQ [4]*8 -> 0..65535
     recon_24k = codec.decode_code(fsq_codes).squeeze().cpu().numpy()

@@ -1,8 +1,8 @@
-# Handbook 05: Guide to 339 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs (HB-05)
+# Handbook 05: Guide to 338 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs (HB-05)
 
 🌐 [简体中文](../research/05_exercises_audio_and_labs.md) ｜ **English**
 
-> **Handbook Scope**: Practical guide and acceptance ledger for all Layer-1 zero-GPU teaching assets backing the book's **25 bilingual chapters** (including [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) with its standalone code and audio suite) and **8 Layer-2 handbooks** (`HB-00`–`HB-07`). Covers **36 pure-NumPy core modules**, **339 stably numbered exercises** (`E00-01`–`E21-12` including `E09-01`–`E09-08`), **330+ unit tests**, **2 x 158 bilingual figures** (91 quantitative JSON reports + 67 conceptual figures), the Appendix C Gate 3 verifier, **18 chapters / 112 deterministic WAVs with `--guide`/`--check` contracts**, **16 CC0 / CC-BY-4.0 real speech anchor rules**, and **6 upgraded zero-install offline browser labs**. After completing Layer-1 labs, advance directly to [Handbook 07: Production Capstone](07_capstone_voice_agent_and_omni_sft.md).
+> **Scope.** Follow the 338 numbered exercises across 23 runners and 36 NumPy kernels. The 112 synthetic recordings, nine separately indexed real excerpts and six browser labs serve different checks.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[C-Isolated GPU Recipe]`**; every path, exercise ID, CLI flag, and audio manifest is verified directly against the current repository tree.
 
@@ -14,7 +14,7 @@ Layer 1 enforces a strict **"zero GPU, zero network, deterministic pure NumPy"**
 
 ### 1.1 Unified Zero-GPU Runner CLI Cheat Sheet
 
-The zero-dependency runner framework [`codes/chapters/ch00/cli_runner.py`](../cli_runner.py) equips all **23/23** zero-GPU experiment suites (`ch00`–`ch18` including `ch10a`, plus `appendix_a`–`appendix_c`) with one consistent CLI, replacing raw full-chapter dictionary dumps with targeted execution:
+The [CLI runner](../cli_runner.py) covers `ch00` through `ch19` and the three appendices. Use `--list` to check local keys first.
 
 | Unified Flag | Syntax & Meaning | Typical Beginner Usage |
 | :--- | :--- | :--- |
@@ -45,6 +45,7 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 ```
 
@@ -56,49 +57,51 @@ pip install -r requirements.txt
 ### 1.2 Only 30 Minutes? Three-Step Auditory & Lab Starter Route
 
 1. **Minutes 0–10 (Two Zero-Install Browser Labs)**: Double-click [Lab 1](../../../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), sweep `Q=1->8`, and toggle the Mandarin four-tone counterexample; then open [Lab 4](../../../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en) and toggle cafe-noise backchanneling to see 1150 ms cascade cutoff vs. 320 ms full-duplex continuation.
-2. **Minutes 10–20 (`--guide` Blind Audition of Four Failure Pairs)**: Run the `--guide` commands above to blind-audition `ch04` +80 ms multi-stream ghost double-echo, `ch10a` wild-audio cleaning and Gen-8 recursive collapse, `ch11` frozen-ASR robotic monotone hacking, and `ch12` all-INT4 vocoder metallic buzz.
+2. **Minutes 10–20**. Follow `--guide` for `ch04` delayed echo, `ch09` recursive collapse, `ch10` frozen-ASR artifacts and `ch13` vocoder buzz.
 3. **Minutes 20–30 (Single-Exercise `--trace` Check)**: Run `chapter09_experiments --exercise E09-01 --trace --lang en` and `quickstart_demo`, matching every printed shape and decibel readout against the textbook equations.
 
 ---
 
-## 2. Canonical Map of 25 Chapters, 339 Exercises & 36 Pure-NumPy Kernels (`[A-Source Verified]`)
+## 2. Canonical Map of 25 Chapters, 338 Exercises & 36 Pure-NumPy Kernels (`[A-Source Verified]`)
 
-Across all **25 bilingual chapters**, Overview (`00_overview.md`) and Quickstart (`00a_quickstart.md`, paired with `quickstart_demo.py`) precede Chapters 0–18 (including standalone **Chapter 9**) and Appendices A–B, which ship **339 stably numbered exercises** (`E00-01`–`E21-12` plus `E09-01`–`E09-08`), alongside Appendix C's Gate 3 verifier `verify_gate3.py`.
+The table counts textbook IDs. There are 338 IDs and 338 CLI keys, with different mappings. Chapter 9 has eight numbered exercises and four CLI-only extensions `E09-09` through `E09-12`. In Appendix B, CLI keys `E21-01` through `E21-04` cover consecutive textbook pairs 01–02, 03–04, 05–06 and 07–08 respectively. Keys 05–08 cover textbook 09–12 in order.
+
+For the rollback exercise `E21-09`, run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05`. Appendix C maps `E22-01` through `E22-06` to `22.1` through `22.6`. Verify both editions with `.venv/bin/python scripts/check_exercise_catalog.py`.
 
 The complete workbench spans **1 foundational script + 19 chapter runners + 3 appendix verifiers** (**23 suites total**), backed by **36 unique pure-NumPy logical kernels** (imported across chapters without duplication; the 6 facade modules in `ch13`–`ch18` are factored into 20 focused `<= 550`-line sub-modules).
 
-### 2.1 Overview, Math Foundations & Core Architectures (Chapters 0–4: 80 Exercises)
+### 2.1 Overview, Math Foundations & Core Architectures (Chapters 0–4: 74 Exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
 | :--- | :---: | :--- | :--- | :--- |
 | `00a_quickstart.md`<br>15-Minute Quickstart | Demo script | `codes.chapters.ch00.quickstart_demo` | Reuses `ch00/core/math_foundations.py` | 4-step chain: waveform → Mel → RVQ → V2V latency intuition |
-| `00_math-foundations.md`<br>Ch. 0: Math & DL Foundations | `E00-01`–`E00-16`<br>**16 items** | `codes.chapters.ch00.chapter00_exercises` | `ch00/core/math_foundations.py` | Aliasing fold, PCM SQNR, stable Softmax, RoPE, CTC, 1D OT-CFM; **`E00-12` checks NeuCodec 8D FSQ `[4]*8` ($4^8=65{,}536$)** alongside S3Tokenizer `[3]*8` |
+| `00_math-foundations.md`<br>Ch. 0: Math & DL Foundations | `E00-01`–`E00-08`<br>**8 items** | `codes.chapters.ch00.chapter00_exercises` | `ch00/core/math_foundations.py` | PCM SQNR, softmax, KL, STFT/WOLA, Log-Mel, DAC, Mimi, RoPE |
 | `01_problem-definition.md`<br>Ch. 1: Problem & Six Paradigms | `E01-01`–`E01-12`<br>**12 items** | `codes.chapters.ch01.chapter01_experiments` | `ch01/core/rate_mismatch.py` | Sample-to-token rate ladder, $O(T^2)$ compute blowup, six-paradigm budgets, speech tax |
 | `02_acoustic-frontends-ssl.md`<br>Ch. 2: Front-Ends, SSL & Projectors | `E02-01`–`E02-16`<br>**16 items** | `codes.chapters.ch02.chapter02_experiments` | `ch02/core/stft_mel.py`<br>`ch02/core/receptive_field.py`<br>`ch02/core/ssl_kmeans_projector.py` | COLA perfect reconstruction, HTK vs. Slaney Mel, causal conv receptive fields, k-means units, 5 projector types |
-| `03_neural-codecs-tokenizers.md`<br>Ch. 3: Neural Codecs & Vocoders | `E03-01`–`E03-18`<br>**18 items** | `codes.chapters.ch03.chapter03_experiments` | `ch03/core/vq_rvq_fsq.py`<br>`ch03/core/vocoder_gan_flow.py` | STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, **`E03-09` full FSQ utilization & NeuCodec 8D `[4]*8` (800 bps @ 50 Hz, `2509.09550`)**, checkerboard artifacts, OLA de-clicking |
+| `03_neural-codecs-tokenizers.md`<br>Ch. 3: Neural Codecs & Vocoders | `E03-01`–`E03-20`<br>**20 items** | `codes.chapters.ch03.chapter03_experiments` | `ch03/core/vq_rvq_fsq.py`<br>`ch03/core/vocoder_gan_flow.py` | STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, **`E03-09` full FSQ utilization & NeuCodec 8D `[4]*8` (800 bps @ 50 Hz, `2509.09550`)**, checkerboard artifacts, OLA de-clicking |
 | `04_multistream-omni-architectures.md`<br>Ch. 4: Multi-Stream & Omni Backbones | `E04-01`–`E04-18`<br>**18 items** | `codes.chapters.ch04.chapter04_experiments` | `ch04/core/delay_pattern.py`<br>`ch04/core/rope_tmrope.py`<br>`ch04/core/attention_kv_cache.py` | Pack/unpack & causal cones for 5 schedules, 3D TMRoPE 40 ms clock, incremental GQA KV-cache equivalence |
 
-### 2.2 Core Speech & Auditory Tasks (Chapters 5–8: 68 Exercises)
+### 2.2 Core Speech & Auditory Tasks (Chapters 5–8: 70 Exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
 | :--- | :---: | :--- | :--- | :--- |
-| `05_asr-translation-speaker.md`<br>Ch. 5: ASR, Translation & Speaker | `E05-01`–`E05-18`<br>**18 items** | `codes.chapters.ch05.chapter05_experiments` | `ch05/core/ctc_rnnt_beam.py`<br>`ch05/core/s2st_waitk_diarize.py` | Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, Wait-$k$ LAAL, DER/cpWER |
+| `05_asr-translation-speaker.md`<br>Ch. 5: ASR, Translation & Speaker | `E05-01`–`E05-20`<br>**20 items** | `codes.chapters.ch05.chapter05_experiments` | `ch05/core/ctc_rnnt_beam.py`<br>`ch05/core/s2st_waitk_diarize.py` | Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, Wait-$k$ LAAL, DER/cpWER |
 | `06_tts-speech-generation.md`<br>Ch. 6: TTS & Conversational Speech | `E06-01`–`E06-18`<br>**18 items** | `codes.chapters.ch06.chapter06_experiments` | `ch06/core/tts_align_prosody.py`<br>`ch06/core/tts_flow_g2p.py` | AR loop/skip entropy alarm, monotonic duration expansion, chunk-aware flow matching, pre-TTS hygiene, G2P, alignment-free CTC-GOP |
 | `07_audio-understanding-reasoning.md`<br>Ch. 7: Understanding, SER & Reasoning | `E07-01`–`E07-16`<br>**16 items** | `codes.chapters.ch07.chapter07_experiments` | `ch07/core/clap_infonce_ser.py`<br>`ch07/core/interp_probing_patching.py` | Symmetric InfoNCE gradients, acoustic-prosodic SER, inverted scaling toy, layer probing, causal activation patching, sparse autoencoder |
 | `08_music-sfx-av-generation.md`<br>Ch. 8: Music, SFX, Native AV & Separation | `E08-01`–`E08-16`<br>**16 items** | `codes.chapters.ch08.chapter08_experiments` | `ch08/core/flow_matching_dit.py`<br>`ch08/core/av_sync_sam_audio.py` | OT-CFM straightness vs. VP-SDE curvature, dual-condition CFG overshoot, AV cross-correlation offset, SAM Audio dual-track separation |
 
-### 2.3 Real-Time Dialogue, Data Pretraining, Alignment, Serving & Eval (Chapters 9–13 incl. 10a: 96 Exercises)
+### 2.3 Real-Time Dialogue, Data Pretraining, Alignment, Serving & Eval (Chapters 9–14: 96 Exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
 | :--- | :---: | :--- | :--- | :--- |
-| `11_full-duplex-dialogue.md`<br>Ch. 11: Full-Duplex Dialogue & Barge-In | `E11-01`–`E11-18`<br>**18 items** | `codes.chapters.ch11.chapter11_experiments` | `ch11/core/duplex_state_machine.py`<br>`ch11/core/vad_eot_hangover.py` | Five-state duplex trajectories, backchannel vs. true barge-in discrimination, VAD hangover ROC, 440 Hz prefill anchoring |
-| `12_voice-agent-engineering.md`<br>Ch. 12: Voice Agent Systems & Economics | `E12-01`–`E12-18`<br>**18 items** | `codes.chapters.ch12.chapter12_experiments` | `ch12/core/latency_simulator.py`<br>`ch12/core/turn_rollback_memory.py` | Monte Carlo 5-stage $p95/p99$ latency, ms-aligned playback truncation, generation fencing, $O(K^2)$ cache-miss billing, breakeven |
 | `09_data-engineering-and-multimodal-pretraining.md`<br>Ch. 9: Audio Data & Multimodal Pretraining | **`E09-01`–`E09-08`**<br>**8 items** (incl. 3 worked examples) | `codes.chapters.ch09.chapter09_experiments` | `ch09/core/data_pretraining.py` | SALAD scaling laws & forward KL, 10-clip Emilia `S1–S6` cleaning funnel, 4-gram MinHash LSH, 6-source 4-layer licensing & contamination audit, Synchformer 5-lag AV sync, Gen 0→10 model collapse, 4-modal loss reweighting, ARIA/WebDataset throughput (full unified CLI) |
 | `10_sft-preference-and-audio-rl.md`<br>Ch. 10: Alignment & Audio RL | `E10-01`–`E10-18`<br>**18 items** | `codes.chapters.ch10.chapter10_experiments` | `ch10/core/data_curriculum_mixer.py`<br>`ch10/core/grpo_dpo_diffro_toy.py` | Temperature sampling & text-replay forgetting curves, DPO/SimPO gradients, GRPO zero-variance collapse, GSPO ratios, DiffRO Gumbel |
+| `11_full-duplex-dialogue.md`<br>Ch. 11: Full-Duplex Dialogue & Barge-In | `E11-01`–`E11-18`<br>**18 items** | `codes.chapters.ch11.chapter11_experiments` | `ch11/core/duplex_state_machine.py`<br>`ch11/core/vad_eot_hangover.py` | Five-state duplex trajectories, backchannel vs. true barge-in discrimination, VAD hangover ROC, 440 Hz prefill anchoring |
+| `12_voice-agent-engineering.md`<br>Ch. 12: Voice Agent Systems & Economics | `E12-01`–`E12-18`<br>**18 items** | `codes.chapters.ch12.chapter12_experiments` | `ch12/core/latency_simulator.py`<br>`ch12/core/turn_rollback_memory.py` | Monte Carlo 5-stage $p95/p99$ latency, ms-aligned playback truncation, generation fencing, $O(K^2)$ cache-miss billing, breakeven |
 | `13_streaming-serving-edge.md`<br>Ch. 13: Serving, Distillation & Edge | `E13-01`–`E13-18`<br>**18 items** | `codes.chapters.ch13.chapter13_experiments` | `ch13/core/kv_cache_vram.py`<br>`ch13/core/hetero_quantization.py`<br>`ch13/core/consistency_pruning_toy.py` | Multi-stream KV VRAM & Roofline model, frame-hop RTF, three-subsystem heterogeneous quantization SQNR, few-step MeanFlow & pruning |
 | `14_evaluation-benchmarks-selection.md`<br>Ch. 14: Benchmarks, Red Lines & Selection | `E14-01`–`E14-16`<br>**16 items** | `codes.chapters.ch14.chapter14_experiments` | `ch14/core/wer_normalizer_traps.py` | Edit distance & >100% insertion WER, 4 pp normalizer phantom shift, cpWER min-permutation, judge bias, constraint-tree selection |
 
-### 2.4 Frontier Extensions & Three Appendices (Chapters 14–21: 95 Exercises + Gate 3 Verifier)
+### 2.4 Frontier topics and appendices (15–22, 98 exercises)
 
 | Chapter File & Topic | Exercise IDs & Count | Zero-GPU Command (`-m` Module Path) | Underlying Pure-NumPy Kernel (`codes/chapters/...`) | Core Numerical & Mechanistic Checks |
 | :--- | :---: | :--- | :--- | :--- |
@@ -106,16 +109,16 @@ The complete workbench spans **1 foundational script + 19 chapter runners + 3 ap
 | `16_continuous-and-diffusion-audio-lm.md`<br>Ch. 16: Continuous & Diffusion Audio LMs | `E16-01`–`E16-14`<br>**14 items** | `codes.chapters.ch16.chapter16_experiments` | `ch16/core/discrete_diffusion_toy.py` | $\sigma$-VAE drift suppression, absorbing-mask forward transitions, continuous-time ELBO weights, parallel unmasking, VRPO variance reduction |
 | `17_safety-watermarking-privacy.md`<br>Ch. 17: Safety, Spoof, Watermarks & Law | `E17-01`–`E17-14`<br>**14 items** | `codes.chapters.ch17.chapter17_experiments` | `ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py` | Waveform vs. latent watermark survival through RVQ re-encoding, PartialSpoof localization, min-tDCF/EER, McAdams anonymization & `SB 942 / AB 853` audit |
 | `18_embodied-av-avatars-gui-agents.md`<br>Ch. 18: Avatars, GUI & Audio-VLA | `E18-01`–`E18-12`<br>**12 items** | `codes.chapters.ch18.chapter18_experiments` | `ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py` | 24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 `[-60,+40] ms` / ITU-R BT.1359-1 lip-sync windows, <100 ms VoiceGuard e-stop |
-| `19_clinical-neuro-and-scientific-acoustics.md`<br>Ch. 19: Tonal, Clinical, Neural & Bio | `E19-01`–`E19-14`<br>**14 items** | `codes.chapters.ch19.chapter19_experiments` | `ch19/core/tonal_clinical_bio_toy.py` | Mandarin low-bitrate $f_0$ collapse, code-switching eval, stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra |
+| `19_clinical-neuro-and-scientific-acoustics.md`<br>Ch. 19: Tonal, Clinical, Neural & Bio | `E19-01`–`E19-11`<br>**11 items** | `codes.chapters.ch19.chapter19_experiments` | `ch19/core/tonal_clinical_bio_toy.py` | Mandarin low-bitrate $f_0$ collapse, code-switching eval, stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra |
 | `20_appendix-symbols-math.md`<br>App. A (Reference): Notation, Axes & Traps | `E20-01`–`E20-15`<br>**15 lookup cards** | `codes.chapters.appendix_a.verify_appendix_a` | `appendix_a/core/numerical_traps.py` | 15 verified cross-repo numerical traps (Softmax overflow, Log-Mel floor underflow, HTK/Slaney mismatch, even-FSQ pre-shift, `(B,Q,T)` axis swap, hop RTF, CTC blank collapse, Whisper WER normalizer) |
 | `21_appendix-guide.md`<br>App. B (Reference): Triage & Capstones | `E21-01`–`E21-12`<br>**12 triage cards** | `codes.chapters.appendix_b.verify_appendix_b` | `appendix_b/core/cascade_triage.py` | Six-level Voice Agent fault triage tree (L1–L6 upstream-physics-first), end-to-end acceptance scoring, quantitative root-cause localization |
-| `22_appendix-advanced-math.md`<br>App. C (Proofs): Gate 3 Math Toolbox | `P21-01`–`P21-06` / `21.1`–`21.6`<br>**6 proof checks** | `codes.chapters.appendix_c.verify_gate3` | `appendix_c/verify_gate3.py` (scaling-and-squaring Taylor `expm` & PSD-safe Bures FAD) | DPO partition cancellation, CTMC anti-idempotent semigroup, InfoNCE & rank-deficient PSD FAD, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, full-$2^B$ KKT bit allocation |
+| `22_appendix-advanced-math.md`<br>App. C (Proofs): Gate 3 Math Toolbox | `E22-01`–`E22-06`<br>**6 items** | `codes.chapters.appendix_c.verify_gate3` | `appendix_c/verify_gate3.py` (scaling-and-squaring Taylor `expm` & PSD-safe Bures FAD) | DPO partition cancellation, CTMC anti-idempotent semigroup, InfoNCE & rank-deficient PSD FAD, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, full-$2^B$ KKT bit allocation |
 
 ---
 
 ## 3. All 18 Deterministic Synthetic Audio Suites (112 WAVs) & `--guide` Audition (`[A-Source Verified]`)
 
-Key speech and omni failure modes—aliasing foldback, multi-stream echo drift, data-cleaning contrast, recursive collapse, WER reward hacking, INT4 vocoder buzz, FOA spatial collapse, and Mandarin tone flattening—are far clearer by ear than from plots alone. The book ships **18 chapters totaling 112 deterministic synthetic WAV clips** with verified `MANIFEST.json` ledgers (adding **`ch04` 2 clips, `ch10a` 4 clips, and `ch11` 4 clips**).
+The 18 sets contain 112 synthetic WAVs. Chapters 1 and 14 have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.
 
 Only Chapters 1 and 13, Overview/Quickstart, and Appendices A–C focus on theory or metrics and omit standalone clips. Every single one of the **18/18** audio generators supports both zero-write read-only **`--check`** verification and 3-step **`--guide`** blind-audition cards:
 
@@ -140,13 +143,13 @@ Only Chapters 1 and 13, Overview/Quickstart, and Appendices A–C focus on theor
 | `ch18/audio/` | **4** | `ch18/examples/generate_ch18_audio.py` (`--check` / `--guide`) | Avatar lip-sync anchor vs. 120 ms lag, robot contact slip/impact acoustics, VoiceGuard emergency stop in shop noise |
 | `ch19/audio/` | **10** | `ch19/examples/generate_ch19_audio.py` (`--check` / `--guide`) | Mandarin 4-tone clear vs. low-bitrate collapse, stuttering block, dysarthric slurring, dry cough & wheeze, bird chirp vs. 8 kHz aliasing, healthy vs. BPFO bearing fault |
 
-> **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (`ch09`, `ch14`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
+> **Listening Safety & Blind-Audition Tip**: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (`ch11`, `ch15`); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.
 
 ---
 
 ## 4. Governance Rules for 16 CC0 / CC-BY-4.0 Real Short Speech Anchors (`[A-Source Verified]`)
 
-> **Transparent Asset Status**: This repository ships all **112 deterministic pure-NumPy synthetic WAVs** listed above. The **16 real short speech anchors** below currently have their **six-field governance contract locked while third-party recordings await staged compliance ingestion**—no real speech recordings are bundled locally yet, so learners know the exact boundary without searching for missing files.
+> **Inventory.** The [real-voice manifest](../../../../assets/audio/real_voice/MANIFEST.json) records nine LibriVox excerpts marked Public Domain Mark 1.0. These are separate from the 112 synthetic WAVs. The following 16-excerpt plan describes admission rules, not additional files. See the [listening protocol](../../../../docs/audio-listening.md).
 
 Under [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md), each planned real short speech anchor (2–4 s, covering clean read speech, Mandarin tones, code-switching, noise, backchannels, and mild reverb) must satisfy six hard admission gates before merge:
 
@@ -203,6 +206,8 @@ const ctx = vm.createContext({ Math, Float64Array, Int32Array, Uint8Array, Array
 vm.runInContext(`${m[1]}; globalThis.__MODEL = Lab2;`, ctx);
 const res = {
   delay_30s: ctx.__MODEL.computeMetrics("delay", 30, false),
+  tiny: ctx.__MODEL.delayGrid(2, 3),
+  grid: ctx.__MODEL.delayGrid(375, 8),
   steps_375_8: ctx.__MODEL.delayScheduleSteps(375, 8),
 };
 console.log(JSON.stringify(res));
@@ -212,6 +217,9 @@ from codes.chapters.ch04.core.delay_pattern import generalized_delay_schedule, m
 js = json.load(sys.stdin)
 grid = generalized_delay_schedule(375, make_delay_offsets(8, mode="delay"))
 assert js["steps_375_8"] == js["delay_30s"]["steps"] == grid.shape[0] == 382
+tiny = [[0,-1,-1], [1,0,-1], [-1,1,0], [-1,-1,1]]
+assert js["tiny"] == tiny == generalized_delay_schedule(2, [0,1,2]).tolist()
+assert js["grid"] == grid.tolist()
 print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 '
 ```
@@ -237,7 +245,7 @@ Auditing `codes/chapters/ch00/examples/generate_ch00_audio.py` and [`codes/chapt
 Unit tests enforce **non-circular verification**: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error `< 1e-6`), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.
 
 ```bash
-# 1. Run all 330+ unit tests (ch00-ch18 incl. ch10a, 3 appendices, and adversarial gates)
+# 1. Run all 330+ unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. Run audio, 91-report (158 figures), 6-lab, language-bar, style, and bilingual CI gates

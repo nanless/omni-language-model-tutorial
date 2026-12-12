@@ -162,17 +162,18 @@ swift sft \
     --output_dir output/qwen3_asr_lora
 
 # 选项 2：Qwen2.5-Omni-7B Thinker 单卡音频/多模态 LoRA（1 * 24-48 GiB）
+# 混入 5000 条纯文本指令回放（rho_txt ≈ 0.33）防语音税遗忘
+# 冻结视觉塔与对齐器，聚焦语言主干多模态指令适配
+# 核对参数：--model, --dataset × 2 inputs, --freeze_vit, --freeze_aligner, --output_dir
 CUDA_VISIBLE_DEVICES=0 \
 ENABLE_AUDIO_OUTPUT=0 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
-    # 混入 5000 条纯文本指令回放（rho_txt ≈ 0.33）防语音税遗忘
     --dataset 'speech_asr/speech_asr_aishell1_trainsets:validation#10000' \
               'AI-ModelScope/alpaca-gpt4-data-zh#5000' \
     --tuner_type lora --torch_dtype bfloat16 \
     --per_device_train_batch_size 1 --gradient_accumulation_steps 16 \
     --learning_rate 1e-4 --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
-    # 冻结视觉塔与对齐器，聚焦语言主干多模态指令适配
     --freeze_vit true --freeze_aligner true --max_length 2048 \
     --output_dir output/qwen25_omni_thinker_1gpu_lora
 ```
@@ -194,6 +195,11 @@ swift sft \
 nproc_per_node=4
 
 # [1] 视觉/视频显存限幅与并行环境变量（切至 ZeRO-3 须改为 ENABLE_AUDIO_OUTPUT=0，见 §2.4）
+# [2] 四模态均衡混训：文本 + OCR 图像 + 语音 ASR + 视频对话
+# [3] LoRA 参数配置与视觉/对齐器冻结策略
+# [4] 有效全局 batch size = 1 * 4 * (16 / 4) = 16
+# [5] 评估、保存与 ZeRO-2 调度
+# 核对参数：--dataset, --gradient_accumulation_steps, --deepspeed zero2, --output_dir
 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 ENABLE_AUDIO_OUTPUT=1 \
 NPROC_PER_NODE=$nproc_per_node \
@@ -202,21 +208,17 @@ FPS_MAX_FRAMES=12 \
 MAX_PIXELS=1003520 \
 swift sft \
     --model Qwen/Qwen2.5-Omni-7B \
-    # [2] 四模态均衡混训：文本 + OCR 图像 + 语音 ASR + 视频对话
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#2000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#2000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#2000' \
               'swift/VideoChatGPT:all#2000' \
     --load_from_cache_file true --split_dataset_ratio 0.01 \
-    # [3] LoRA 参数配置与视觉/对齐器冻结策略
     --tuner_type lora --torch_dtype bfloat16 \
     --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --freeze_vit true --freeze_aligner true \
-    # [4] 有效全局 batch size = 1 * 4 * (16 / 4) = 16
     --num_train_epochs 1 --per_device_train_batch_size 1 --per_device_eval_batch_size 1 \
     --gradient_accumulation_steps $(expr 16 / $nproc_per_node) \
     --learning_rate 1e-4 --warmup_ratio 0.05 --max_length 2048 \
-    # [5] 评估、保存与 ZeRO-2 调度
     --eval_steps 50 --save_steps 50 --save_total_limit 2 --logging_steps 5 \
     --dataloader_num_workers 4 --deepspeed zero2 \
     --output_dir output/qwen25_omni_4mod
@@ -271,6 +273,10 @@ def get_model(self, model_dir: str, config, processor, model_kwargs):
 ```bash
 # 源码位置：ms-swift/examples/megatron/multimodal/omni/moe.sh（2 * 50 GiB）
 # [1] 显存碎片防护、跳过 Talker 与视觉 token 上限
+# [2] 多模态数据与 LoRA 冻结策略
+# [3] Megatron MoE 四大核心加速与负载均衡开关
+# [4] 全层重计算与融合交叉熵消除大词表 logits 峰值
+# 核对参数：--dataset, --expert_model_parallel_size 2, --recompute_method, --output_dir
 PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
 ENABLE_AUDIO_OUTPUT=0 \
 NPROC_PER_NODE=2 \
@@ -281,21 +287,18 @@ CUDA_VISIBLE_DEVICES=0,1 \
 megatron sft \
     --model Qwen/Qwen3-Omni-30B-A3B-Instruct \
     --save_safetensors true --merge_lora false \
-    # [2] 多模态数据与 LoRA 冻结策略
     --dataset 'AI-ModelScope/alpaca-gpt4-data-zh#10000' \
               'AI-ModelScope/LaTeX_OCR:human_handwrite#5000' \
               'speech_asr/speech_asr_aishell1_trainsets:validation#5000' \
     --load_from_cache_file true --split_dataset_ratio 0.01 \
     --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --freeze_llm false --freeze_vit true --freeze_aligner true \
-    # [3] Megatron MoE 四大核心加速与负载均衡开关
     --sequence_parallel true --packing true \
     --expert_model_parallel_size 2 \
     --moe_permute_fusion true \
     --moe_grouped_gemm true \
     --moe_shared_expert_overlap true \
     --moe_aux_loss_coeff 1e-3 \
-    # [4] 全层重计算与融合交叉熵消除大词表 logits 峰值
     --micro_batch_size 1 --global_batch_size 4 \
     --recompute_granularity full --recompute_method uniform --recompute_num_layers 1 \
     --finetune true --cross_entropy_loss_fusion true \
@@ -315,17 +318,18 @@ megatron sft \
 
 ```bash
 # 源码位置：ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh（4 * 50 GiB）
+# [1] 外部奖励插件与权重（准确率 1.0 + 格式校验 0.5）
+# [2] LoRA 适配器与低学习率（RL 阶段通常为 SFT 的 1/10）
+# [3] 组采样参数：每条提示采样 G=8 路长回复，温度 1.0 鼓励探索
+# 核对参数：--reward_funcs, --external_plugins, --num_generations 8, --output_dir
 MAX_PIXELS=1003520 NPROC_PER_NODE=4 ENABLE_AUDIO_OUTPUT=1 CUDA_VISIBLE_DEVICES=0,1,2,3 \
 swift rlhf \
     --rlhf_type grpo --model Qwen/Qwen2.5-Omni-7B \
-    # [1] 外部奖励插件与权重（准确率 1.0 + 格式校验 0.5）
     --reward_funcs external_r1v_acc format --reward_weights 1 0.5 \
     --external_plugins examples/train/grpo/plugin/plugin.py \
     --dataset lmms-lab/multimodal-open-r1-8k-verified#1000 --load_from_cache_file true \
-    # [2] LoRA 适配器与低学习率（RL 阶段通常为 SFT 的 1/10）
     --tuner_type lora --lora_rank 8 --lora_alpha 32 --target_modules all-linear \
     --torch_dtype bfloat16 --learning_rate 1e-5 --num_train_epochs 1 \
-    # [3] 组采样参数：每条提示采样 G=8 路长回复，温度 1.0 鼓励探索
     --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --gradient_accumulation_steps 1 \
     --max_length 8192 --max_completion_length 2048 \
     --num_generations 8 --temperature 1.0 --top_p 0.99 --top_k 50 \
@@ -375,18 +379,19 @@ swift rlhf \
 ```bash
 export VERL_USE_EXTERNAL_MODULES=verl_omni
 
+# [1] 音视频多模态 Parquet 训练与验证分片
+# [2] Actor 采用 FSDP 分片训练，Rollout 交给双卡 TP=2 的 vllm_omni 异步采样
+# [3] 策略估计器与去 KL 惩罚（释放参考权重开销并减少探索束缚）
+# 核对参数：data.train_files, data.val_files, algorithm.adv_estimator, trainer.default_local_dir
 python3 -m verl_omni.trainer.main_omni \
   --config-name=omni_trainer \
-  # [1] 音视频多模态 Parquet 训练与验证分片
   data.train_files="$HOME/data/avqa_r1/train.parquet" \
   data.val_files="$HOME/data/avqa_r1/test.parquet" \
-  # [2] Actor 采用 FSDP 分片训练，Rollout 交给双卡 TP=2 的 vllm_omni 异步采样
   actor_rollout_ref.model.path="Qwen/Qwen3-Omni-30B-A3B-Instruct" \
   actor_rollout_ref.actor.strategy=fsdp \
   actor_rollout_ref.actor.ppo_mini_batch_size=16 \
   actor_rollout_ref.rollout.name=vllm_omni \
   actor_rollout_ref.rollout.tensor_parallel_size=2 \
-  # [3] 策略估计器与去 KL 惩罚（释放参考权重开销并减少探索束缚）
   algorithm.adv_estimator=grpo \
   algorithm.use_kl_in_reward=False \
   reward.reward_manager.source=register \
