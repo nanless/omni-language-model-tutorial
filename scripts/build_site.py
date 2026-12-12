@@ -9,6 +9,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections import Counter
 import hashlib
+import json
 from html import escape, unescape
 import os
 from pathlib import Path
@@ -32,6 +33,7 @@ from scripts.build_markdown_helpers import (
     render_markdown as _base_render_markdown,
     validate_url_schemes,
 )
+from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import (
     authored_chapters,
     authored_research,
@@ -61,6 +63,8 @@ SITE_CSS = """
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -184,6 +188,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -481,6 +498,8 @@ WEB_MATH_FIT_JS = """(function () {
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -582,6 +601,26 @@ WEB_MATH_FIT_JS = """(function () {
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");
@@ -665,8 +704,8 @@ _EQ_CONN_EN_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|throug
 EQ_REF_ZH_RE = re.compile(rf"(公?式)([ \t]*)({_EQ_TOKEN_PAT}(?:{_EQ_CONN_ZH_PAT}{_EQ_TOKEN_PAT})*)")
 EQ_REF_EN_RE = re.compile(rf"\b(Eqs?\.|Equations?)([ \t]*)({_EQ_TOKEN_PAT}(?:{_EQ_CONN_EN_PAT}{_EQ_TOKEN_PAT})*)")
 STANDALONE_IMG_P_RE = re.compile(r"<p>\s*(<img\b[^>]*>)\s*</p>", re.S)
-IMG_SRC_RE = re.compile(r'\bsrc=(["\'])([^"\']+)\1', re.I)
-IMG_ALT_RE = re.compile(r'\balt=(["\'])([^"\']*)\1', re.I)
+IMG_SRC_RE = re.compile(r'\bsrc=(["\'])(.*?)\1', re.I | re.S)
+IMG_ALT_RE = re.compile(r'\balt=(["\'])(.*?)\1', re.I | re.S)
 FIG_NUM_IN_SRC_RE = re.compile(r"fig(\d+)([a-z]?)_")
 ALT_SUBFIG_ZH_RE = re.compile(r"^图[ \t]*(\d+-\d+)\b")
 ALT_SUBFIG_EN_RE = re.compile(r"^(?:Fig\.?|Figure)[ \t]*(\d+-\d+)\b")
@@ -1550,6 +1589,7 @@ def site_source_digest(manifest: dict) -> str:
         paths.append(SRC / ch["file"])
     for hb in authored_research(manifest):
         paths.append(RESEARCH_SRC / hb["file"])
+    paths.extend(publication_assets(ROOT, manifest, english=False))
     for p in paths:
         h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
         h.update(b"\0")
@@ -1667,14 +1707,36 @@ LEGACY_HTML_REDIRECTS: dict[str, str] = {
 }
 
 
+# Only top-level sections with matching subjects before/after b8e6827.
+# In particular, the former multilingual first section moved out of Ch 19.
+_LEGACY_SECTIONS = {
+    "09": (1, 2, 3, 4, 5), "10": (1, 2, 3, 4, 5), "10a": (1, 2, 3, 4, 5, 6),
+    "11": (1, 2, 3, 4, 5), "12": (1, 2, 3, 4, 5), "13": (1, 2, 3, 4, 5, 6, 7),
+    "14": (1, 2, 3, 4, 5), "15": (1, 2, 3, 4), "16": (1, 2, 3, 4, 5),
+    "17": (1, 2, 3, 4, 5), "18": (2, 3, 4), "19": (1, 2, 4),
+    "20": (1, 2, 3), "21": (1, 2, 3, 4, 5, 7),
+}
+
+
+def legacy_fragments(target_html: str) -> dict[str, str]:
+    old = next((k.split("_")[0] for k, v in LEGACY_HTML_REDIRECTS.items() if v == target_html), "")
+    new = target_html.split("_")[0].lstrip("0")
+    return {f"sec-{old.lstrip('0')}-{n}": f"sec-{new}-{n - int(old == '18')}"
+            for n in _LEGACY_SECTIONS.get(old, ())}
+
+
 def render_legacy_redirect_html(target_html: str, *, english: bool = False) -> str:
     title = "Redirecting..." if english else "页面已迁移，正在跳转……"
     lang = "en" if english else "zh-CN"
     msg = f'This chapter has moved to <a href="{escape(target_html)}">{escape(target_html)}</a>.' if english else f'本章节已归位至 <a href="{escape(target_html)}">{escape(target_html)}</a>。'
+    mapping = json.dumps(legacy_fragments(target_html))
     return (
         f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
-        f'<meta http-equiv="refresh" content="0; url={escape(target_html)}">'
         f'<link rel="canonical" href="{escape(target_html)}">'
+        f'<script>const ids={mapping}, key=location.hash.slice(1);'
+        'location.replace(document.querySelector("link[rel=canonical]").href+'
+        '(Object.prototype.hasOwnProperty.call(ids,key)?"#"+ids[key]:""));</script>'
+        f'<noscript><meta http-equiv="refresh" content="0; url={escape(target_html)}"></noscript>'
         f"<title>{title}</title></head><body><p>{msg}</p></body></html>\n"
     )
 

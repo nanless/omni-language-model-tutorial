@@ -12,6 +12,10 @@ Usage (from repository root):
 from __future__ import annotations
 
 import argparse
+import os
+import re
+import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -19,6 +23,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 PY = str(ROOT / ".venv" / "bin" / "python")
 if not Path(PY).exists():
     PY = sys.executable
@@ -55,7 +62,11 @@ def cleanup_dist_temp_files(
     (unless ``keep_drafts=True`` for explicit ``--fast`` draft builds)
     ``draft-*.pdf``.
     """
-    target_dir = DIST_DIR if dist_dir is None else Path(dist_dir)
+    # Compatibility only for explicitly owned, isolated scratch directories.
+    # Never glob the live publication directory, even if explicitly supplied.
+    if dist_dir is None or Path(dist_dir).resolve() == DIST_DIR.resolve():
+        return []
+    target_dir = Path(dist_dir)
     if not target_dir.is_dir():
         return []
 
@@ -71,12 +82,34 @@ def cleanup_dist_temp_files(
     seen: set[Path] = set()
     for pattern in patterns:
         for candidate in sorted(target_dir.glob(pattern)):
+            if not re.fullmatch(r"(?:printed|validated)-(?:en-)?[0-9]+\.pdf|combined(?:_en)?\.html|draft-(?:zh|en)\.pdf", candidate.name):
+                continue
             if candidate in seen or not candidate.is_file():
                 continue
             seen.add(candidate)
             candidate.unlink(missing_ok=True)
             removed.append(candidate)
     return removed
+
+
+def publish_pair(staged: Path, names: list[str], output: Path) -> None:
+    """Install both validated files, rolling back a failed second replacement."""
+    replaced = []
+    try:
+        for name in names:
+            target = output / name
+            backup = staged / (name + ".previous")
+            if target.exists():
+                shutil.copy2(target, backup)
+            os.replace(staged / name, target)
+            replaced.append((target, backup))
+    except BaseException:
+        for target, backup in reversed(replaced):
+            if backup.exists():
+                os.replace(backup, target)
+            else:
+                target.unlink(missing_ok=True)
+        raise
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -98,20 +131,27 @@ def main(argv: list[str] | None = None) -> int:
         passthrough.append("--skip-if-unchanged")
 
     started = time.monotonic()
-    removed: list[Path] = []
-    try:
+    from scripts.build_pdf import pdf_source_digest
+    from scripts.build_pdf_en import pdf_en_source_digest
+    from scripts.manifest_utils import load_manifest
+
+    DIST_DIR.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=DIST_DIR, prefix=".pair-") as temp:
+        staged = Path(temp)
+        if not args.fast:
+            manifest = load_manifest()
+            before = (pdf_source_digest(), pdf_en_source_digest())
+            passthrough += ["--stage-directory", str(staged)]
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [
                 pool.submit(run, "build_pdf.py", passthrough, "zh"),
                 pool.submit(run, "build_pdf_en.py", passthrough, "en"),
             ]
             results = [f.result() for f in futures]
-    finally:
-        removed = cleanup_dist_temp_files(DIST_DIR, keep_drafts=args.fast)
-
-    if removed:
-        names = ", ".join(p.name for p in removed)
-        print(f"[cleanup] removed {len(removed)} temporary dist artifact(s): {names}", flush=True)
+        if not args.fast and all(result[1] == 0 for result in results):
+            if before != (pdf_source_digest(), pdf_en_source_digest()):
+                raise RuntimeError("Publication inputs changed during bilingual build")
+            publish_pair(staged, [manifest["pdf_filename_zh"], manifest["pdf_filename_en"]], DIST_DIR)
 
     total = time.monotonic() - started
     failed = [r[0] for r in results if r[1] != 0]

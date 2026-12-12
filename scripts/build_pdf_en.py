@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.build_pdf import (
     INLINE_LAYOUT_SCRIPT,
+    publish_edition,
     OUT,
     PDF_MATH_SCRIPT,
     build_combined_html_for_edition,
@@ -31,6 +32,7 @@ from scripts.build_pdf import (
     postprocess_and_validate_pdf,
     print_pdf_with_chrome,
 )
+from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import authored_chapters, load_manifest
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
@@ -71,6 +73,8 @@ def pdf_en_source_digest(manifest: dict | None = None) -> str:
     ]
     for ch in authored_chapters(cfg):
         paths.append(SRC_EN / ch["file"])
+    paths.extend(publication_assets(ROOT, cfg, english=True))
+    paths.append(ROOT / "scripts/build_site.py")
     for p in paths:
         h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
         h.update(b"\0")
@@ -125,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
                         help="Skip when the source digest matches dist/.build-cache-en.json and the target exists")
+    parser.add_argument("--stage-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
@@ -150,65 +155,9 @@ def main(argv: list[str] | None = None) -> int:
             lambda: pdf_en_source_digest(manifest),
         )
 
-    combined_html = OUT / "combined_en.html"
-    combined_html.write_bytes(html_bytes)
-    if args.html_only:
-        print(f"Wrote {combined_html.relative_to(ROOT)} (digest={identity.source_digest}, date={build_date})")
-        return 0
-
-    if args.fast:
-        import json as _json
-        draft_pdf = OUT / "draft-en.pdf"
-        cache = OUT / ".build-cache-en.json"
-        if args.skip_if_unchanged and draft_pdf.exists() and cache.exists():
-            try:
-                if _json.loads(cache.read_text()).get("source_digest") == identity.source_digest:
-                    print(f"Skip (unchanged): {draft_pdf.relative_to(ROOT)} digest={identity.source_digest}")
-                    return 0
-            except Exception:
-                pass
-        tmp = OUT / f"printed-en-{os.getpid()}.pdf"
-        t0 = datetime.datetime.now()
-        try:
-            print_pdf_with_chrome(combined_html, tmp)
-            os.replace(tmp, draft_pdf)
-        finally:
-            tmp.unlink(missing_ok=True)
-        cache.write_text(_json.dumps({"source_digest": identity.source_digest, "build_date": build_date}))
-        secs = (datetime.datetime.now() - t0).total_seconds()
-        print(f"Draft {draft_pdf.relative_to(ROOT)}: {draft_pdf.stat().st_size / 1024:.1f} KiB in {secs:.1f}s (no UA tagging)")
-        return 0
-
-    tmp_pdf = OUT / f"printed-en-{os.getpid()}.pdf"
-    val_pdf = OUT / f"validated-en-{os.getpid()}.pdf"
-    target_pdf = OUT / manifest["pdf_filename_en"]
-    try:
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
-        print_pdf_with_chrome(combined_html, tmp_pdf)
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
-        stats = postprocess_and_validate_pdf(
-            tmp_pdf,
-            val_pdf,
-            html_text=html_text,
-            outline=outline,
-            identity=identity,
-            manifest=manifest,
-            lang="en-US",
-            creator_tool="scripts/build_pdf_en.py",
-            expected_font_size=15.5,
-            min_pages=args.min_pages,
-        )
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_en_source_digest(manifest))
-        os.replace(val_pdf, target_pdf)
-        print(
-            f"Built {target_pdf.relative_to(ROOT)}: {stats['pages']['pages']} pages, "
-            f"{stats['bookmark_total']} bookmarks, {stats['final_bytes'] / 1024:.1f} KiB, "
-            f"digest={identity.source_digest}, date={build_date}"
-        )
-    finally:
-        tmp_pdf.unlink(missing_ok=True)
-        val_pdf.unlink(missing_ok=True)
-    return 0
+    return publish_edition(
+        args, manifest, identity, html_text, outline, "en", lambda: pdf_en_source_digest(manifest)
+    )
 
 
 if __name__ == "__main__":

@@ -37,7 +37,9 @@ from pypdf.generic import (
     DictionaryObject,
     Fit,
     NameObject,
+    NullObject,
     TextStringObject,
+    read_object,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,10 +72,10 @@ from scripts.build_site import (
     link_figure_references,
     render_markdown,
 )
+from scripts.publication_inputs import publication_assets
 from scripts.manifest_utils import authored_chapters, authored_research, load_manifest
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
-    html_input_identity,
     html_input_identity,
     require_unchanged_pdf_input,
     verify_canonical_html_input,
@@ -356,6 +358,8 @@ def pdf_source_digest(manifest: dict | None = None) -> str:
     ]
     for ch in authored_chapters(cfg):
         paths.append(SRC / ch["file"])
+    paths.extend(publication_assets(ROOT, cfg, english=False))
+    paths.append(ROOT / "scripts/build_site.py")
     for p in paths:
         h.update(p.relative_to(ROOT).as_posix().encode("utf-8"))
         h.update(b"\0")
@@ -2118,7 +2122,8 @@ def pdf_formula_index(reader: PdfReader) -> dict[int, list[tuple[int, str]]]:
                 or node.get("/Lang") != "en"
                 or ref is None
             ):
-                raise ValueError(f"Invalid /Formula metadata for {identity!r}")
+                page_id = getattr(node.get("/Pg"), "idnum", None)
+                raise ValueError(f"Invalid /Formula metadata for {identity!r} on page {pages.get(page_id, -1)+1}")
             for page_id, mcid in pdf_formula_paint_locations(node, in_table_header=in_table_header):
                 if page_id not in pages:
                     raise ValueError(f"Formula {identity} references non-existent page")
@@ -2171,6 +2176,43 @@ def pdf_formula_page_text(reader: PdfReader, page_no: int, nodes: list[tuple[int
     return "\n".join(expected.values())
 
 
+def verify_formula_text(reader: PdfReader, page_no: int, entries: list[tuple[int, str]]) -> None:
+    """Check serialized formula labels against page-local MCIDs after optimization.
+
+    The writer emits inline dictionaries at line starts. Parse each dictionary with
+    pypdf (including escaped strings). Fall back to the full operator parser when
+    the layout differs. This avoids decoding every glyph path a second time.
+    """
+    stream = reader.pages[page_no].get_contents()
+    raw = stream.get_data() if stream else b""
+    markers = list(re.finditer(rb"(?m)^/Formula[ \t]+(?=<<)", raw))
+    if len(markers) != len(entries):
+        pdf_formula_page_text(reader, page_no, entries)
+        return
+    expected = dict(entries)
+    buf = BytesIO(raw)
+    for marker in markers:
+        buf.seek(marker.end())
+        props = read_object(buf, reader)
+        mcid = props.get("/MCID")
+        if (mcid not in expected or props.get("/ActualText") != expected.pop(mcid)
+                or not raw.startswith(b" BDC", buf.tell())):
+            raise ValueError(f"PDF page {page_no + 1} formula MCID {mcid}: marked text mismatch")
+
+
+def check_a4_page(page, page_no: int) -> None:
+    width, height = float(page.mediabox.width), float(page.mediabox.height)
+    crop = getattr(page, "cropbox", page.mediabox)
+    cw, ch = float(crop.width), float(crop.height)
+    rotation = int(getattr(page, "rotation", 0)) % 360
+    if rotation in (90, 270):
+        cw, ch = ch, cw
+    if any(not math.isfinite(x) or abs(x - limit) > 2.5
+           for x, limit in ((width, 595.28), (height, 841.89), (cw, 595.28), (ch, 841.89))):
+        raise SystemExit(f"PDF page {page_no} is not portrait A4: media {width}x{height}, "
+                         f"visible {cw}x{ch} pt, rotation {rotation}")
+
+
 def validate_pdf_structure_tags(
     reader: PdfReader,
     *,
@@ -2217,14 +2259,19 @@ def validate_pdf_structure_tags(
     ):
         raise SystemExit("PDF XMP /Metadata missing PDF/UA-1 declaration (<pdfuaid:part>1</pdfuaid:part>)")
 
+    for page_no, page in enumerate(reader.pages, 1):
+        check_a4_page(page, page_no)
+    for page_no, entries in pdf_formula_index(reader).items():
+        verify_formula_text(reader, page_no, entries)
     formula_count = 0
+    other_actual_text_count = 0
     actual_text_count = 0
     lbody_count = 0
     li_count = 0
     visited: set[tuple[str, int]] = set()
 
     def walk(value) -> None:
-        nonlocal formula_count, actual_text_count, lbody_count, li_count
+        nonlocal formula_count, actual_text_count, other_actual_text_count, lbody_count, li_count
         node = value.get_object() if hasattr(value, "get_object") else value
         if isinstance(node, list):
             for item in node:
@@ -2244,8 +2291,11 @@ def validate_pdf_structure_tags(
             lbody_count += 1
         elif role == "/LI":
             li_count += 1
-        if node.get("/ActualText"):
-            actual_text_count += 1
+        if str(node.get("/ActualText", "")).strip():
+            if role == "/Formula":
+                actual_text_count += 1
+            else:
+                other_actual_text_count += 1
         if "/K" in node:
             walk(node["/K"])
 
@@ -2268,6 +2318,7 @@ def validate_pdf_structure_tags(
         "marked": True,
         "formula_count": formula_count,
         "actual_text_count": actual_text_count,
+        "other_actual_text_count": other_actual_text_count,
         "li_count": li_count,
         "lbody_count": lbody_count,
         "role_map_keys": sorted(str(k) for k in role_map_obj),
@@ -2332,11 +2383,6 @@ def validate_pdf_pages(
     npages = len(reader.pages)
     if npages < min_pages:
         raise SystemExit(f"PDF page count too small: {npages} < {min_pages}")
-    width = float(reader.pages[0].mediabox.width)
-    height = float(reader.pages[0].mediabox.height)
-    if abs(width - 595.28) > 2.5 or abs(height - 841.89) > 2.5:
-        raise SystemExit(f"PDF page size is not A4: {width:.1f}x{height:.1f} pt")
-
     english = lang.lower().startswith("en")
     tol = 0.1 if english else 0.05
     scale_samples: list[tuple[int, float]] = []
@@ -2345,6 +2391,8 @@ def validate_pdf_pages(
     sparse_pages: list[int] = []
 
     for page_no, page in enumerate(reader.pages, 1):
+        check_a4_page(page, page_no)
+
         def _visit(text, cm, tm, _font, font_size, _pno=page_no):
             if abs(font_size - expected_font_size) >= tol or abs(cm[1]) >= 1e-6 or abs(tm[1]) >= 1e-6:
                 return
@@ -2404,10 +2452,33 @@ def validate_pdf_pages(
     }
 
 
+def validate_destination(dest, reader: PdfReader, named: dict, pages: set) -> None:
+    """Validate local PDF explicit destinations, including nullable XYZ operands."""
+    dest = dest.get_object() if hasattr(dest, "get_object") else dest
+    if not isinstance(dest, list):
+        key = str(dest).removeprefix("/")
+        if key not in named:
+            raise ValueError(f"unknown destination {key}")
+        dest = named[key].dest_array
+    if len(dest) < 2 or dest[0] not in pages:
+        raise ValueError("destination missing its local page")
+    mode = str(dest[1])
+    counts = {"/XYZ": 3, "/Fit": 0, "/FitB": 0, "/FitH": 1, "/FitV": 1,
+              "/FitBH": 1, "/FitBV": 1, "/FitR": 4}
+    if counts.get(mode) != len(dest) - 2:
+        raise ValueError(f"invalid operands for {mode}")
+    for coord in dest[2:]:
+        if isinstance(coord, NullObject) and mode != "/FitR":
+            continue
+        if not isinstance(coord, (int, float)) or not math.isfinite(coord):
+            raise ValueError(f"invalid coordinate for {mode}")
+
+
 def validate_pdf_links(pdf_path: Path, *, reader: PdfReader | None = None) -> dict[str, int]:
     """Verify zero file:// URIs, zero broken internal /Dest links, and clean valid outline bookmarks."""
     pdf_reader = reader or PdfReader(str(pdf_path))
     named = {str(k).removeprefix("/"): v for k, v in pdf_reader.named_destinations.items()}
+    page_refs = {page.indirect_reference for page in pdf_reader.pages}
     bad_file_uris: list[tuple[int, str]] = []
     broken_internal: list[tuple[int, str]] = []
     total_uri_links = 0
@@ -2426,18 +2497,13 @@ def validate_pdf_links(pdf_path: Path, *, reader: PdfReader | None = None) -> di
                 total_uri_links += 1
                 if uri.startswith("file:"):
                     bad_file_uris.append((page_no, uri))
-            elif "/Dest" in obj:
+            elif "/Dest" in obj or (isinstance(action, dict) and action.get("/S") == "/GoTo"):
                 total_internal_links += 1
-                dest = obj.get("/Dest")
-                if isinstance(dest, list):
-                    continue
-                target = str(dest).removeprefix("/")
-                if target not in named:
-                    broken_internal.append((page_no, target))
-                else:
-                    dest_page = pdf_reader.get_destination_page_number(named[target])
-                    if dest_page is None or not 0 <= dest_page < len(pdf_reader.pages):
-                        broken_internal.append((page_no, f"{target}->{dest_page}"))
+                dest = obj.get("/Dest") if "/Dest" in obj else action.get("/D")
+                try:
+                    validate_destination(dest, pdf_reader, named, page_refs)
+                except (ValueError, TypeError) as exc:
+                    broken_internal.append((page_no, f"{dest}: {exc}"))
 
     if bad_file_uris:
         sample = "\n".join(f"p{p}: {u}" for p, u in bad_file_uris[:5])
@@ -2609,6 +2675,67 @@ def add_bookmarks_and_metadata(
     return int(stats["bookmark_total"])
 
 
+def draft_signature(identity: PDFInputIdentity, draft: Path) -> dict[str, str]:
+    return {**identity.metadata(), "file_sha256": hashlib.sha256(draft.read_bytes()).hexdigest()}
+
+
+def draft_current(cache: Path, draft: Path, identity: PDFInputIdentity) -> bool:
+    try:
+        return json.loads(cache.read_text(encoding="utf-8")) == draft_signature(identity, draft)
+    except (OSError, ValueError):
+        return False
+
+
+def publish_edition(args, manifest, identity, html_text, outline, language, digest_fn) -> int:
+    """Only explicit --html-only writes a shared, inspectable HTML. Print inputs are private."""
+    english = language == "en"
+    if args.html_only:
+        dest = OUT / ("combined_en.html" if english else "combined.html")
+        dest.write_bytes(html_text.encode("utf-8"))
+        print(f"Wrote {dest.relative_to(ROOT)} (digest={identity.source_digest}, date={identity.build_date})")
+        return 0
+
+    # A private HTML beside dist PDFs preserves the ../scripts and ../figures URLs.
+    with tempfile.TemporaryDirectory(dir=OUT, prefix=".print-") as temp:
+        work = Path(temp)
+        raw, validated = work / "printed.pdf", work / "validated.pdf"
+        with tempfile.NamedTemporaryFile(dir=OUT, prefix="combined-", suffix=".html", delete=False) as f:
+            combined = Path(f.name)
+        try:
+            combined.write_bytes(html_text.encode("utf-8"))
+            require_unchanged_pdf_input(identity, combined, digest_fn)
+            if args.fast:
+                draft = OUT / f"draft-{language}.pdf"
+                cache = OUT / f".build-cache-{language}.json"
+                if args.skip_if_unchanged and draft_current(cache, draft, identity):
+                    print(f"Skip (unchanged): {draft.name} digest={identity.source_digest}")
+                    return 0
+            print_pdf_with_chrome(combined, raw)
+            require_unchanged_pdf_input(identity, combined, digest_fn)
+            if args.fast:
+                record = work / "cache.json"
+                record.write_text(json.dumps(draft_signature(identity, raw)), encoding="utf-8")
+                os.replace(raw, draft)
+                os.replace(record, cache)
+                print(f"Draft {draft.name}: {draft.stat().st_size / 1024:.1f} KiB (no UA tagging)")
+                return 0
+            stats = postprocess_and_validate_pdf(
+                raw, validated, html_text=html_text, outline=outline, identity=identity, manifest=manifest,
+                lang="en-US" if english else "zh-CN",
+                creator_tool="scripts/build_pdf_en.py" if english else "scripts/build_pdf.py",
+                expected_font_size=15.5 if english else 16.0, min_pages=args.min_pages,
+            )
+            require_unchanged_pdf_input(identity, combined, digest_fn)
+            target = (args.stage_directory or OUT) / manifest[f"pdf_filename_{language}"]
+            os.replace(validated, target)
+            print(f"Built {target.name}: {stats['pages']['pages']} pages, "
+                  f"{stats['bookmark_total']} bookmarks, {stats['final_bytes']/1024:.1f} KiB, "
+                  f"digest={identity.source_digest}, date={identity.build_date}")
+            return 0
+        finally:
+            combined.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-only", action="store_true")
@@ -2618,6 +2745,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-zh.pdf")
     parser.add_argument("--skip-if-unchanged", action="store_true",
                         help="Skip when the source digest matches dist/.build-cache-zh.json and the target exists")
+    parser.add_argument("--stage-directory", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
@@ -2644,66 +2772,9 @@ def main(argv: list[str] | None = None) -> int:
             lambda: pdf_source_digest(manifest),
         )
 
-    combined_html = OUT / "combined.html"
-    combined_html.write_bytes(html_bytes)
-    if args.html_only:
-        print(f"Wrote {combined_html.relative_to(ROOT)} (digest={identity.source_digest}, date={build_date})")
-        return 0
-
-    if args.fast:
-        # Draft path: no UA tagging, no deep verification, no lossless pass.
-        import json as _json
-        draft_pdf = OUT / "draft-zh.pdf"
-        cache = OUT / ".build-cache-zh.json"
-        if args.skip_if_unchanged and draft_pdf.exists() and cache.exists():
-            try:
-                if _json.loads(cache.read_text()).get("source_digest") == identity.source_digest:
-                    print(f"Skip (unchanged): {draft_pdf.relative_to(ROOT)} digest={identity.source_digest}")
-                    return 0
-            except Exception:
-                pass
-        tmp = OUT / f"printed-{os.getpid()}.pdf"
-        t0 = datetime.datetime.now()
-        try:
-            print_pdf_with_chrome(combined_html, tmp)
-            os.replace(tmp, draft_pdf)
-        finally:
-            tmp.unlink(missing_ok=True)
-        cache.write_text(_json.dumps({"source_digest": identity.source_digest, "build_date": build_date}))
-        secs = (datetime.datetime.now() - t0).total_seconds()
-        print(f"Draft {draft_pdf.relative_to(ROOT)}: {draft_pdf.stat().st_size / 1024:.1f} KiB in {secs:.1f}s (no UA tagging)")
-        return 0
-
-    tmp_pdf = OUT / f"printed-{os.getpid()}.pdf"
-    val_pdf = OUT / f"validated-{os.getpid()}.pdf"
-    target_pdf = OUT / manifest["pdf_filename_zh"]
-    try:
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_source_digest(manifest))
-        print_pdf_with_chrome(combined_html, tmp_pdf)
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_source_digest(manifest))
-        stats = postprocess_and_validate_pdf(
-            tmp_pdf,
-            val_pdf,
-            html_text=html_text,
-            outline=outline,
-            identity=identity,
-            manifest=manifest,
-            lang="zh-CN",
-            creator_tool="scripts/build_pdf.py",
-            expected_font_size=16.0,
-            min_pages=args.min_pages,
-        )
-        require_unchanged_pdf_input(identity, combined_html, lambda: pdf_source_digest(manifest))
-        os.replace(val_pdf, target_pdf)
-        print(
-            f"Built {target_pdf.relative_to(ROOT)}: {stats['pages']['pages']} pages, "
-            f"{stats['bookmark_total']} bookmarks, {stats['final_bytes'] / 1024:.1f} KiB, "
-            f"digest={identity.source_digest}, date={build_date}"
-        )
-    finally:
-        tmp_pdf.unlink(missing_ok=True)
-        val_pdf.unlink(missing_ok=True)
-    return 0
+    return publish_edition(
+        args, manifest, identity, html_text, outline, "zh", lambda: pdf_source_digest(manifest)
+    )
 
 
 if __name__ == "__main__":
