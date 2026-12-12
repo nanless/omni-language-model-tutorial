@@ -1,0 +1,48 @@
+# 双语课程发布与回退
+
+教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
+
+## 1　修订前确定来源，分开实测与示例
+
+从仓库根目录运行下列命令。未指定网络来源的校验只读本地文件。用当前虚拟环境执行，Windows 将 Python 路径换为 .venv 下的 Scripts/python.exe。
+
+~~~sh
+.venv/bin/python scripts/check_exercise_catalog.py --run
+.venv/bin/python scripts/review_exercises.py --transfer
+.venv/bin/python scripts/review_bilingual.py
+.venv/bin/python scripts/review_evidence.py --check
+.venv/bin/python scripts/benchmark_evidence.py
+.venv/bin/python scripts/figure_evidence.py
+.venv/bin/python scripts/audit_audio_inventory.py
+~~~
+
+- 双语审阅脚本列出需要人工判断的候选。核查定义位置、比较条件、单位和数字所指的对象，保留合理的翻译差异。一个测试不能代替对整节前提的核实。
+- 练习的正文题号、运行主键和命令别名分开。终端目录的 textbook_ids 为空表示程序扩展。先对题面输入，后改一个参数，分别记录预期和实际结果。附录 B 的合并卡片不能用另一个同名键覆盖。
+- 评测快照逐格索引可加 --tsv 与文件名导出。table_checked 表示该列有独立表格校对值，protocol_only 表示只有协议或来源线索，missing 表示原始字段为空。数量含参数和空值字段。不同面板、预算或版本的分数不得自动排序。
+- 首包时间按模型、并发和阶段登记。[Qwen3-TTS 表 2](https://arxiv.org/html/2601.15621v1) 的 12 Hz 1.7B 分别为 97+4、190+5、328+5 ms。图 19 第一柱是分解示意。图 66 中图的七点是示意序列，图旁的相关系数来自另一项评测，不能用来校准练习中的八个观测。
+- 每次上游变更都应重看接口、模型与相应授权材料。未执行的模型标为未运行。实机与听测按[独立记录表](audio-listening.md)处理，未得到实测结果时只说明演示行为。
+
+## 2　按实际消费关系重建
+
+在独立工作目录保留旧版的提交、构建日期和验收记录。按[生成脚本索引](../scripts/README.md)重建音频、定量图、概念图和英文图。插图摘要覆盖图源及声明的依赖，第二组定量图额外扫描本地核心实现的传递导入。改总翻译表后须重建英文全套。
+
+生成两站后再导出便携介绍。用同一个发行日调用 build_pdf_both.py 的正式模式。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本。草稿不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
+
+~~~sh
+.venv/bin/python scripts/run_portable_ci.py
+.venv/bin/python scripts/stage_pages.py /path/to/empty-candidate
+.venv/bin/python scripts/release_record.py /path/to/empty-candidate /path/to/candidate.json --create
+~~~
+
+第一条命令任何一步失败都要保留实际退出码。区分计算精度失败和主机忙时的墙钟超时。复测性能时记录设备、进程用时、墙钟与并行任务。不得删除耗时断言、缩小数据量或用 CPU 时间替换墙钟来让失败消失。
+
+## 3　发布与回退演练
+
+Pages 只上传暂存目录。工作流在上传前按文件和片段检查内部引用，把候选的精确文件清单另存为同一运行的独立附件。上一版文件副本与可信清单必须分别保留。记录包含生成时的提交和工作区跟踪文件状态。正式版本应来自干净提交。保留 CI 运行链接及附件，不能把尚未验收的快照登记为可回退版本。
+
+~~~sh
+.venv/bin/python scripts/release_record.py /path/to/restored-bundle /path/to/previous.json
+.venv/bin/python scripts/stage_pages.py /path/to/restored-bundle --check
+~~~
+
+恢复到独立目录并与上一版记录比对。先注入缺失的英文 PDF，再换上一份内容不同的同名文件，最后加入多余文件。三次都应失败。恢复全套后验证文件集合及哈希，抽查音频、书签和语言切换，通过后才能按发布权限切换。不要把旧图和新 PDF 拼成一个版本。回退无需改写提交历史。

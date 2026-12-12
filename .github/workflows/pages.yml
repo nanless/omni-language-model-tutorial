@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/stage_pages.py'
+      - 'scripts/release_record.py'
       - 'requirements.txt'
       - 'scripts/README*.md'
       - 'scripts/quality_check.py'
@@ -56,6 +57,13 @@ jobs:
       - uses: actions/configure-pages@v6
       - name: Stage and check the published bundle
         run: python scripts/stage_pages.py
+      - name: Record the validated bundle before publishing
+        run: python scripts/release_record.py _pages release-record.json --create
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-record-${{ github.sha }}-${{ github.run_attempt }}
+          path: release-record.json
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _pages
