@@ -82,6 +82,7 @@ def estimate_av_desync_ms(
     Epistemic badge: [Exact Algorithm].
 
     Convention:
+        delta_av_ms = -offset_ms  (video minus audio, as in Eq. 8-12)
         offset_ms > 0  ==> audio is LATE (arrives after visual impact)
         offset_ms < 0  ==> audio is EARLY (arrives before visual impact)
         ITU-R BT.1359 / human perceptual tolerance: [-45 ms, +125 ms]
@@ -136,6 +137,7 @@ def estimate_av_desync_ms(
 
     return {
         "offset_ms": float(offset_ms),
+        "delta_av_ms": -float(offset_ms),
         "abs_desync_ms": float(abs(offset_ms)),
         "peak_corr": peak_val,
         "within_human_tolerance": bool(in_human),
@@ -261,9 +263,9 @@ def si_sdr_db(
     Implements Ch 8 §8.4.3 Eq. (8-19)–(8-20).
     Epistemic badge: [Exact Algorithm].
 
-    Zero-mean convention (standard in BSS/separation benchmarks) ensures DC offset
-    invariance and strict scale invariance: SI-SDR(s, c * s_hat) == SI-SDR(s, s_hat)
-    for any non-zero c. A zero / constant estimate returns -inf.
+    Center each signal and normalize it to unit L2 norm. Reject a centered
+    reference of energy below eps. A zero estimate or projection gives -inf.
+    Flooring residual power at eps caps the score at -10 log10(eps) dB.
     """
     ref = _as_finite_float_array(reference, "reference").ravel()
     est = _as_finite_float_array(estimate, "estimate").ravel()

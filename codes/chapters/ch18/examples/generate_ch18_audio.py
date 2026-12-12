@@ -410,7 +410,8 @@ def format_listening_guide() -> str:
         [
             "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz) ===",
             "",
-            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. +120 ms Audio Lag (§18.2.1)]",
+            "[Group A: Talking-Avatar Lip-Sync Anchor (0 ms) vs. 120 ms Audio Lag (§18.2.1)]",
+            "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
             "  Files: ch18_avatar_lipsync_anchor.wav -> ch18_avatar_desync_lag120ms.wav",
             "  1. Play ch18_avatar_lipsync_anchor.wav then ch18_avatar_desync_lag120ms.wav, tracking the five 2.6 kHz visual mouth-opening click beats at 0.32, 0.80, 1.28, 1.76, and 2.24 s.",
             "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",

@@ -111,13 +111,13 @@ def _run_e08_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     vp_low = v_prediction_forward_and_inverse(z1_toy, eps_toy, tau=0.05)
     vp_mid = v_prediction_forward_and_inverse(z1_toy, eps_toy, tau=0.50)
     vp_high = v_prediction_forward_and_inverse(z1_toy, eps_toy, tau=0.95)
-    eps_amp_low_snr = 1.0 / vp_low["alpha"]
+    eps_amp_low_snr = vp_low["sigma"] / vp_low["alpha"]
     v_amp_low_snr = vp_low["sigma"]
 
     if trace:
         for idx, (tau_lbl, vp) in enumerate((("tau=0.05", vp_low), ("tau=0.50", vp_mid), ("tau=0.95", vp_high)), start=1):
             print(format_trace_step(idx, f"Cosine VP {tau_lbl}", f"alpha={vp['alpha']:.4f}, sigma={vp['sigma']:.4f}, SNR={10.0*math.log10(vp['snr']):+.2f} dB, recon_err={vp['z1_recon_err']:.2e}"))
-        print(format_trace_step(4, "Low-SNR error amp (eps-pred vs v-pred)" if lang == "en" else "低信噪比反演误差放大倍数 (eps vs v)", f"1/alpha={eps_amp_low_snr:.4f}x vs sigma={v_amp_low_snr:.4f}x"))
+        print(format_trace_step(4, "Low-SNR error amp (eps-pred vs v-pred)" if lang == "en" else "低信噪比反演误差放大倍数 (eps vs v)", f"sigma/alpha={eps_amp_low_snr:.4f}x vs sigma={v_amp_low_snr:.4f}x, ratio=1/alpha={1/vp_low['alpha']:.4f}"))
 
     return {
         "tau005_snr_db": round(10.0 * math.log10(vp_low["snr"]), 3),
@@ -125,6 +125,8 @@ def _run_e08_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "tau095_snr_db": round(10.0 * math.log10(vp_high["snr"]), 3),
         "max_z1_recon_err": max(vp_low["z1_recon_err"], vp_mid["z1_recon_err"], vp_high["z1_recon_err"]),
         "eps_pred_z1_amp_at_tau005": round(float(eps_amp_low_snr), 4),
+        "eps_to_v_gain_ratio_at_tau005": round(1.0 / vp_low["alpha"], 4),
+        "eps_pred_z1_amp_at_tau050": round(vp_mid["sigma"] / vp_mid["alpha"], 4),
         "v_pred_z1_amp_at_tau005": round(float(v_amp_low_snr), 4),
     }
 
@@ -225,6 +227,24 @@ def _run_e08_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
+def _boundary_inpaint(known: np.ndarray, initial: np.ndarray, n_steps: int, method: str):
+    """E08-06. Only the two visible boundary frames determine the target."""
+    visible = known.copy()
+    visible[10:22] = 0.0
+    mask = np.zeros(len(visible))
+    mask[10:22] = 1.0
+    target = visible.copy()
+    target[10:22] = np.linspace(visible[9], visible[22], 14)[1:-1]
+
+    def velocity(z, tau, context, binary_mask):
+        return target - z
+
+    result = masked_ode_inpaint(visible, mask, initial, velocity, n_steps=n_steps, method=method)
+    exact = target[10:22] + (initial[10:22] - target[10:22]) / math.e
+    result["integration_rmse"] = float(np.sqrt(np.mean((result["z_final"][10:22] - exact) ** 2)))
+    return result
+
+
 def _run_e08_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E08-06 [T3]: Masked-ODE audio inpainting / DAW repainting."""
     rng6 = np.random.default_rng(806)
@@ -241,7 +261,10 @@ def _run_e08_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         _ = (z_cur, z_k, m_bin)
         return v_true + swirl
 
-    inp_res = masked_ode_inpaint(z_clean, mask_gen, z0_inp, inpaint_vel, n_steps=16, method="midpoint")
+    # Oracle with a known endpoint verifies the clamp only.
+    oracle = masked_ode_inpaint(z_clean, mask_gen, z0_inp, inpaint_vel, n_steps=16, method="midpoint")
+    inp_res = _boundary_inpaint(z_clean, z0_inp, 16, "midpoint")
+    euler = _boundary_inpaint(z_clean, z0_inp, 2, "euler")
     masked_rmse = float(np.sqrt(np.mean((inp_res["z_final"][10:22] - z_clean[10:22]) ** 2)))
     seam_jump_inpaint = float(np.linalg.norm(inp_res["z_final"][10] - inp_res["z_final"][9]))
     seam_jump_naive_zero = float(np.linalg.norm(np.zeros(d_inp) - z_clean[9]))
@@ -254,7 +277,14 @@ def _run_e08_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             print(format_trace_step(1, "掩码区间 [10:22] / 总长 (32, 6) 潜序列", f"修复帧数={int(np.sum(mask_gen))}, 非掩码误差={inp_res['unmasked_max_err']:.2e}"))
             print(format_trace_step(2, "16 步中点 ODE 修复精度与接缝平滑度", f"RMSE={masked_rmse:.6f}, 接缝跳变={seam_jump_inpaint:.4f} (硬切归零={seam_jump_naive_zero:.4f})"))
 
+        print(format_trace_step(3, "Integration RMSE" if lang == "en" else "积分误差",
+                                f"midpoint16={inp_res['integration_rmse']:.6f}, euler2={euler['integration_rmse']:.6f}"))
+
     return {
+        "oracle_unmasked_max_err": float(oracle["unmasked_max_err"]),
+        "midpoint16_integration_rmse": inp_res["integration_rmse"],
+        "euler2_integration_rmse": euler["integration_rmse"],
+        "euler2_inpainted_rmse": float(np.sqrt(np.mean((euler["z_final"][10:22] - z_clean[10:22]) ** 2))),
         "n_masked_frames": int(np.sum(mask_gen)),
         "unmasked_max_err": float(inp_res["unmasked_max_err"]),
         "inpainted_rmse": round(masked_rmse, 6),
@@ -281,10 +311,17 @@ def _run_e08_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ) / (2.0 * eps_fd)
     grad_err = abs(float(init_repa["grad_w"][2, 5]) - fd_val)
     w_opt = w_repa.copy()
+    history = []
     for _ in range(60):
         step_r = repa_cosine_alignment_loss(h_dit, y_ssl, w_opt, b_repa)
+        history.append(float(step_r["mean_cosine"]))
         w_opt -= 0.5 * step_r["grad_w"]
     final_repa = repa_cosine_alignment_loss(h_dit, y_ssl, w_opt, b_repa)
+
+    history.append(float(final_repa["mean_cosine"]))
+    changes = np.diff(history)
+    worst = int(np.argmin(changes))
+    drops = int(np.count_nonzero(changes < 0))
 
     if trace:
         if lang == "en":
@@ -294,7 +331,14 @@ def _run_e08_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             print(format_trace_step(1, "REPA 投影权重解析梯度验算 W[2,5]", f"中心差分误差={grad_err:.3e}"))
             print(format_trace_step(2, "60 步梯度下降对齐 SSL 教师特征", f"平均余弦: {init_repa['mean_cosine']:.4f} -> {final_repa['mean_cosine']:.4f}"))
 
+        print(format_trace_step(3, "mean_cos[0:61]", ", ".join(f"{x:.6f}" for x in history)))
+        print(format_trace_step(4, "Decreases" if lang == "en" else "回落次数",
+                                f"{drops}, max={-changes[worst]:.6f} ({worst}->{worst + 1})"))
+
     return {
+        "decrease_count": drops,
+        "largest_drop": float(-changes[worst]),
+        "largest_drop_at_step": worst + 1,
         "init_mean_cosine": round(float(init_repa["mean_cosine"]), 4),
         "final_mean_cosine": round(float(final_repa["mean_cosine"]), 4),
         "grad_fd_err": grad_err,
@@ -372,7 +416,7 @@ def _run_e08_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         lag_errs.append(err)
         human_flags[f"{int(lag):+d}ms"] = bool(est["within_human_tolerance"])
         if trace:
-            print(format_trace_step(idx, f"True lag {lag:+.0f} ms", f"est={est['offset_ms']:+.3f} ms (err={err:.4f} ms), ITU[-45,+125]={est['within_human_tolerance']}"))
+            print(format_trace_step(idx, f"True lag (audio-video) {lag:+.0f} ms", f"est={est['offset_ms']:+.3f} ms (err={err:.4f} ms), Delta_AV={est['delta_av_ms']:+.3f} ms, ITU[-125,+45]={est['within_human_tolerance']}"))
 
     return {
         "max_estimation_err_ms": round(max(lag_errs), 4),

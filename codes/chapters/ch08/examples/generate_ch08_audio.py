@@ -458,11 +458,12 @@ def format_listening_guide() -> str:
             "  2. Listen for how the rapid percussive snaps almost vanish in the separated stem while the warm C-F-G-C chords stay intact without loudness pumping.",
             "  3. Dual-stem consistent separation (target + residual = mixture) removes competing transients cleanly, mirroring Meta SAM Audio's prompted DAC-VAE dual-stem modeling.",
             "",
-            "[Group B: Audio-Visual Foley Sync vs. +120 ms Lag]",
+            "[Group B: Audio-Visual Foley Sync vs. 120 ms Lag]",
+            "  Delta_AV (ms) = visual click time - sound onset time (Eqs. 8-12 and 18-4). A 120 ms audio lag gives -120 ms.",
             "  Files: ch08_av_in_sync.wav -> ch08_av_desync_120ms.wav",
             "  1. Play ch08_av_in_sync.wav then ch08_av_desync_120ms.wav at moderate volume, locking onto the four crisp high-pitched 2.6 kHz visual-beat clicks at 0.40, 1.00, 1.60, and 2.20 s.",
             "  2. In ch08_av_in_sync.wav each click and wooden knock fuse into one tight impact, whereas in ch08_av_desync_120ms.wav every beat splits into an unmistakable 'tick... TOCK' double-tap 120 ms apart (knocks at 0.52, 1.12, 1.72, 2.32 s).",
-            "  3. Even though +120 ms sits just inside the +125 ms ITU-R broadcast ceiling, percussive Foley demands <=50 ms synchronization via Scaled RoPE and frame-aligned AV conditioning.",
+            "  3. Even though -120 ms sits just inside the -125 ms ITU-R broadcast limit, percussive Foley demands <=50 ms synchronization via Scaled RoPE and frame-aligned AV conditioning.",
         ]
     )
 

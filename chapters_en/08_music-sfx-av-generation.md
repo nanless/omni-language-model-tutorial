@@ -51,7 +51,7 @@ Three paper-and-pencil calculations build intuition for this section's core form
 
 1. **AdaLN-Zero identity "water valve" by hand**: Picture residual gate $\boldsymbol{\alpha}$ as a valve at each sub-block outlet—tightly shut at step 0 ($\boldsymbol{\alpha}=\mathbf{0}$) so latents stream untouched along the residual trunk with zero gradient decay across dozens of layers. For $\mathbf{h} = [1.0, 3.0]^\top$, affine-free LayerNorm subtracts mean $2.0$ and divides by standard deviation $1.0$, yielding $\bar{\mathbf{h}} = [-1.0, 1.0]^\top$; zero-initialized gates turn the block into exact identity $\mathbf{x}_{\mathrm{out}} = \mathbf{x}$. Once trained, given $\boldsymbol{\gamma} = [0.5, -0.5]^\top$ and $\boldsymbol{\beta} = [2.0, -1.0]^\top$:
    $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$
-2. **Low-SNR robustness of $v$-prediction**: Under cosine schedule $\alpha_\tau = \sin(\tfrac{\pi}{2}\tau)$ and $\sigma_\tau = \cos(\tfrac{\pi}{2}\tau)$, noisy time $\tau = 0.05$ gives $\alpha_{0.05} \approx 0.07846$ and $\sigma_{0.05} \approx 0.99692$ ($-22.08\ \mathrm{dB}$ SNR). Inverting classic $\epsilon$-prediction via $\hat{\mathbf{z}}_1 = (\mathbf{z}_\tau - \sigma_\tau \hat{\boldsymbol{\epsilon}})/\alpha_\tau$ amplifies prediction error by $1/\alpha_{0.05} \approx 12.75\times$; inverting $v$-prediction via $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \hat{\mathbf{v}}_\tau$ scales error by only $\sigma_{0.05} \approx 0.9969 < 1$, eliminating low-SNR gradient explosions.
+2. **Low-SNR inversion**. Let $\alpha_\tau=\sin(\pi\tau/2)$ and $\sigma_\tau=\cos(\pi\tau/2)$. At $\tau=0.05$ the SNR is about $-22.08\ \mathrm{dB}$. Holding the noisy input fixed, adding $0.001$ to each prediction changes the reconstructed signal by about $-0.012706$ for noise and $-0.000997$ for velocity. This comparison concerns inversion alone.
 3. **Dual-CFG independent two-modality velocity addition**: Single-scalar CFG pulls visual rhythm and textual timbre together with one knob; Dual-CFG decomposes them on a 2D plane, giving visual increment $\Delta\mathbf{v}_v$ and text increment $\Delta\mathbf{v}_t$ separate knobs $(w_v, w_t)$. With unconditional $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$, video-only $[0.8, 0.3]^\top$ ($\Delta\mathbf{v}_v = [0.6, 0.4]^\top$), and video+text $[0.9, 0.8]^\top$ ($\Delta\mathbf{v}_t = [0.1, 0.5]^\top$), setting $(w_v, w_t) = (2.0, 3.0)$ adds directly:
    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
    Whenever $w_v = w_t = w_{\mathrm{cfg}}$, the intermediate $\mathbf{v}(\mathbf{c}_v,\varnothing)$ cancels identically, collapsing cleanly to single-condition CFG.
@@ -140,13 +140,13 @@ Why not paste clean $\mathbf{z}_{\mathrm{known}}$ directly into preserved frames
 
 $$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-8}$$
 
-At $\tau = 1$, preserved frames return exactly to $\mathbf{z}_{\mathrm{known}}$ (`0.0` error) while repainted regions blend smoothly under global self-attention. In `E08-06`, repainting 12 central frames inside a 32-frame latent gives `0.0` context error and cuts seam discontinuity by $74\%$ vs. zero-cut splicing.
+At $\tau=1$, Eq. (8-8) restores visible frames exactly. Recovery inside the mask depends on the velocity field. `E08-06` checks clamping separately, then uses visible boundaries to distinguish integration error from recovery error.
 
 Because high-dimensional audio DiTs converge slowly under cross-modal conditioning, **Representation Alignment (REPA)** (Yu et al., `arXiv:2410.06940`) aligns intermediate DiT layer-$l$ states $\mathbf{h}_{t}^{(l)}$ via lightweight projector $h_\phi$ to frozen SSL audio teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):
 
 $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$
 
-In `E08-07`, analytic gradients of Eq. (8-9) match central finite differences to $1.14\times 10^{-11}$, and 60 optimization steps raise mean cosine alignment monotonically from $0.0420$ to $0.5843$.
+In `E08-07`, a finite difference checks one projector weight in Eq. (8-9). Mean cosine rises from $0.0420$ to $0.5843$ over 60 updates despite 16 decreases.
 
 ![Figure 41: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup](../figures_en/fig41_ch08_otcfm_vs_curved_dit.png)
 
@@ -360,7 +360,7 @@ The physics is immediately intuitive: audio arriving slightly after video ($\Del
 >
 > | Broadcast Sync Standard | Unified ITU-R Sign $\Delta_{\mathrm{AV}} = t_{\mathrm{video}} - t_{\mathrm{audio}}$ | Equivalent Lag $\tau_{\mathrm{lag}} = t_{\mathrm{audio}} - t_{\mathrm{video}} = -\Delta_{\mathrm{AV}}$ | Target Application |
 > |---|---|---|---|
-> | **EBU R37 (Strict Lip-Sync)** | **$[-60,\; +40]\ \mathrm{ms}$** (matches Eq. `17-4`) | $[-40,\; +60]\ \mathrm{ms}$ | Close-up talking avatars, hard transient Foley |
+> | **EBU R37 (Strict Lip-Sync)** | **$[-60,\; +40]\ \mathrm{ms}$** (matches Eq. `18-4`) | $[-40,\; +60]\ \mathrm{ms}$ | Close-up talking avatars, hard transient Foley |
 > | **ITU-R BT.1359-1 (Detectability)** | **$[-125,\; +45]\ \mathrm{ms}$** (Eq. `8-12`, Figs. 43/114) | $[-45,\; +125]\ \mathrm{ms}$ | General broadcast & V2A Foley dubbing |
 > | **ITU-R BT.1359-1 (Acceptability)** | **$[-185,\; +90]\ \mathrm{ms}$** | $[-90,\; +185]\ \mathrm{ms}$ | Wide-shot ambience & tolerant streaming bounds |
 >
@@ -588,6 +588,8 @@ It then applies **test-time compute scaling (Best-of-$k$ reranking)**: frozen **
 
 #### 1. SI-SDR Derivation and Positive Scale-Invariance Proof
 
+Eq. (8-19) acts on the supplied vectors. `E08-14` centers each signal and normalizes each to unit norm. A centered reference energy below $10^{-12}$ raises an error. Zero estimate or projection gives $-\infty$. A residual power floor of $10^{-12}$ caps the normalized score at $120\ \mathrm{dB}$. For reference $[1,-1]$ and estimate $[2,0]$, the raw score is $0\ \mathrm{dB}$ and centering gives positive infinity. The floor alone after centering gives $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$, or $120\ \mathrm{dB}$ with normalization.
+
 Because mild overall gain differences do not affect perceived separation quality, evaluation uses **Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)**. A 2D right triangle gives immediate geometric intuition: project estimate $\hat{\mathbf{s}}$ orthogonally onto true target $\mathbf{s}$ to get shadow $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ and perpendicular error $\mathbf{e}_{\mathrm{noise}}$, so SI-SDR is $10\log_{10}(\text{shadow}^2 / \text{error}^2)$. Scaling $\hat{\mathbf{s}}$ by any $c > 0$ scales both legs of similar triangles identically, leaving the ratio untouched:
 
 $$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$
@@ -752,9 +754,9 @@ At $\tau = 0.05$, the angle is $\frac{\pi}{2}\times 0.05 = 0.07854\ \mathrm{rad}
 <details>
 <summary>✅ Final Answer</summary>
 
-Eq. (8-4) ($\hat{\mathbf{z}}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau$) reconstructs $\mathbf{z}_1$ to floating-point machine zero (**`2.22×10^-16`** in `E08-02`). At $\tau = 0.05$, inverting $\epsilon$-prediction via $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ amplifies error by **$1/\alpha_{0.05} \approx 12.7455\times$**, whereas $v$-prediction scales error by only **$\sigma_{0.05} \approx 0.9969 < 1$**.
+Eq. (8-4) ($\hat{\mathbf{z}}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau$) reconstructs $\mathbf{z}_1$ to floating-point machine zero (**`2.22×10^-16`** in `E08-02`). Holding $\mathbf{z}_\tau$ fixed gives $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ and $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$. At $\tau=0.05$ the gains are $12.7062$ and $0.9969$. Their ratio $1/\alpha_\tau\approx12.7455$ also describes perturbations to the entire numerator. At $\tau=0.5$ the noise gain is $1$.
 
-- **Engineering takeaway**: Eliminating the $1/\alpha_\tau$ singularity near pure noise lets diffusion models such as Stable Audio train stably across the entire SNR span.
+- **Engineering takeaway**. Velocity inversion stays finite at zero SNR. Training stability also depends on the optimizer and network.
 
 </details>
 
@@ -879,30 +881,30 @@ With $w_1 = 3.0$, base $\mathbf{v}_0 + 3\Delta\mathbf{v}_1 = (2.0, 1.1, 0.15, -0
 In `chapter08_experiments.py`, a smooth $32$-frame, $6$-channel sinusoidal latent $\mathbf{z}_{\mathrm{known}}$ has its central $12$ frames $[10, 22)$ masked and repainted from noise (seed `806`) via 16-step Midpoint masked-ODE clamping preserved frames to Eq. (8-8).
 
 1. Explain from §8.1.3 why preserved frames must be clamped to $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ rather than pasting clean $\mathbf{z}_{\mathrm{known}}$ directly.
-2. Run the script to verify unmasked context error, inpainted RMSE, and seam jump reduction across frames $9 \to 10$ vs. a zero-cut splice.
+2. Compare preservation, integration and recovery errors and the jump between frames 9 and 10.
 
 <details>
 <summary>💡 Hint</summary>
 
 At flow time $\tau$, the DiT expects the entire input sequence to sit at one uniform SNR level; clamping known frames onto the same-$\tau$ linear bridge prevents an SNR cliff while returning exactly to $\mathbf{z}_{\mathrm{known}}$ at $\tau = 1$.
 
-**Common pitfall**: Pasting preserved context back only at the final step $\tau = 1$ without intermediate bridge clamping—leaving the repainted span blind to boundary context and creating an audible click.
+**Common pitfall**. A velocity field with access to hidden ground truth cannot establish recovery from missing data.
 
 </details>
 
 <details>
 <summary>🔑 Key Step</summary>
 
-Pasting clean $\mathbf{z}_{\mathrm{known}}$ next to 80% noise at $\tau = 0.2$ introduces an artificial amplitude and SNR cliff that disrupts self-attention. Eq. (8-8) keeps all frames on a uniform-$\tau$ manifold while guaranteeing $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ at $\tau = 1$.
+Use a known endpoint to check clamping. For recovery, erase the masked frames and linearly interpolate $h$ between frames 9 and 22. Solving $dz/d\tau=h-z$ gives $d[e^\tau(z-h)]/d\tau=0$, hence $z(1)=h+(z_0-h)/e$. For $h=1,z_0=0$, Euler gives $1$ in one step and $0.75$ in two.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-**Step 2 · Zero-GPU Seam Audit** (verified via `E08-06`): At $\tau = 1$, all 20 preserved frames hold exact **`0.0`** max error and the 12 repainted frames converge to **`0.0`** RMSE. Seam jump $\|\mathbf{z}[10] - \mathbf{z}[9]\|_2$ drops from **`1.5171`** (zero-cut splice click) to **`0.3938`**—a **`74.0%`** reduction.
+**Step 2 · Error comparison**. In `E08-06` all 20 preserved frames are exact. Inside the mask, 16 midpoint steps give RMSE $0.000303$ against the analytic solution and $0.694878$ against hidden truth. The seam jump $\|\mathbf{z}[10]-\mathbf{z}[9]\|_2$ drops from $1.5171$ with a zero cut to $1.4831$. This measures only latent displacement.
 
-- **Parameter exploration**: Reduce `n_steps` to `2` with `euler` in code to watch inpainted RMSE and boundary clicks grow under rotational velocity fields.
+- **Parameter exploration**. Two Euler steps raise integration RMSE to $0.142189$ but reduce recovery RMSE to $0.584875$. How might discretization partly offset model bias?
 
 </details>
 
@@ -934,7 +936,7 @@ With $\hat{\mathbf{p}}_t = \mathbf{p}_t/\|\mathbf{p}_t\|_2$ and $\cos_t = \hat{\
 <details>
 <summary>✅ Final Answer</summary>
 
-**Step 2 · Zero-GPU Check** (verified via `E08-07`): Entry `(2, 5)` analytic gradient matches central finite differences to **`1.14×10^-11`**, and 60 optimization steps lift 24-frame mean cosine alignment monotonically from **`0.0420`** to **`0.5843`**.
+**Step 2 · Zero-GPU check**. In `E08-07`, the finite difference error at `(2, 5)` is about $1.14\times10^{-11}$. With seed 807 and learning rate 0.5, 24-frame mean cosine rises from 0.041993 to 0.584331 over 60 updates. The trace shows 16 decreases, the largest from 0.582974 at step 53 to 0.556709 at step 54.
 
 - **Engineering takeaway**: Injecting frozen MERT/ATST semantics into intermediate layers produces the convergence-acceleration trend sketched in Figure 41(b)'s schematic (that figure is a pedagogical illustration, not a measurement).
 

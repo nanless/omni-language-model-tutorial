@@ -51,7 +51,7 @@
 
 1. **AdaLN-Zero 零初始化“恒等阀门”手算**：把残差门控 $\boldsymbol{\alpha}$ 想象成装在每层支路出口的水阀——训练第 0 步时把水阀完全拧紧（$\boldsymbol{\alpha}=\mathbf{0}$），输入潜特征直接沿残差主干原封不动流向输出，数十层深网起步零梯度衰减。具体看一个二维向量 $\mathbf{h} = [1.0, 3.0]^\top$：无仿射层归一化先减均值 $2.0$、除标准差 $1.0$ 得 $\bar{\mathbf{h}} = [-1.0, 1.0]^\top$；零初始化下三组参数全为零，支路乘零关闭，整层严格输出 $\mathbf{x}_{\mathrm{out}} = \mathbf{x}$。待训练打开阀门后，若当前流时间给出 $\boldsymbol{\gamma} = [0.5, -0.5]^\top$ 与 $\boldsymbol{\beta} = [2.0, -1.0]^\top$，调制输出为：
    $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$
-2. **$v$-预测在极低信噪比下的稳健反演**：设余弦调度满足 $\alpha_\tau = \sin(\tfrac{\pi}{2}\tau)$、$\sigma_\tau = \cos(\tfrac{\pi}{2}\tau)$，在噪声占主导的 $\tau = 0.05$ 处，有 $\alpha_{0.05} \approx 0.07846$、$\sigma_{0.05} \approx 0.99692$，信噪比低至 $-22.08\ \mathrm{dB}$。若采用经典 $\epsilon$-预测并通过 $\hat{\mathbf{z}}_1 = (\mathbf{z}_\tau - \sigma_\tau \hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原信号，网络预测误差会被放大 $1/\alpha_{0.05} \approx 12.75$ 倍；改用 $v$-预测 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \hat{\mathbf{v}}_\tau$ 后，误差放大系数仅为 $\sigma_{0.05} \approx 0.9969 < 1$，彻底消除极低信噪比处的梯度爆炸。
+2. **低信噪比下的反演**。余弦调度取 $\alpha_\tau=\sin(\pi\tau/2)$、$\sigma_\tau=\cos(\pi\tau/2)$。当 $\tau=0.05$ 时，信噪比约为 $-22.08\ \mathrm{dB}$。固定带噪输入，给噪声预测和速度预测各加 $0.001$，还原信号分别变化约 $-0.012706$ 和 $-0.000997$。这只比较相同扰动对反演的影响。
 3. **Dual-CFG 独立双模态速度矢量加法**：单标量 CFG 只能把视频节拍与文本音色按同一倍数一起拉扯；Dual-CFG 则像二维平面里的矢量分解，给视频节拍增量 $\Delta\mathbf{v}_v$ 和文本音色增量 $\Delta\mathbf{v}_t$ 分别配两只独立旋钮 $(w_v, w_t)$。设无条件速度为 $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$，仅给视频时为 $[0.8, 0.3]^\top$（故 $\Delta\mathbf{v}_v = [0.6, 0.4]^\top$），再叠加文本时为 $[0.9, 0.8]^\top$（故 $\Delta\mathbf{v}_t = [0.1, 0.5]^\top$）。取 $(w_v, w_t) = (2.0, 3.0)$ 直接相加：
    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
    当 $w_v = w_t = w_{\mathrm{cfg}}$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。
@@ -142,13 +142,13 @@ $$\tilde{\mathbf{v}}_\theta(\mathbf{z}_\tau, \tau; \mathbf{c}_1, \mathbf{c}_2) =
 
 $$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-8}$$
 
-当积分抵达 $\tau = 1$ 时，保留区域精确回到 $\mathbf{z}_{\mathrm{known}}$（误差 $0.0$），且待重绘区域在自注意力全局上下文约束下与边界平滑衔接。实验 `E08-06` 在 $32$ 帧潜序列中部重绘 $12$ 帧后，保留帧最大误差为 $0.0$，接缝跳变幅度较零截断拼接缩小 $74\%$。
+当 $\tau=1$ 时，式 (8-8) 保证保留区精确回到 $\mathbf{z}_{\mathrm{known}}$。隐藏区质量还取决于速度场。实验 `E08-06` 单独检验钳位，再只用可见边界构造速度场，区分积分误差和修复误差。
 
 此外，高维音频 DiT 早期收敛缓慢且易受跨模态条件干扰。**表征对齐损失（REPA，Yu 等，`arXiv:2410.06940`）**将 DiT 中间第 $l$ 层隐状态 $\mathbf{h}_{t}^{(l)}$ 经轻量投影 $h_\phi$ 对齐到冻结自监督音频教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame）：
 
 $$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$
 
-实验 `E08-07` 验证了式 (8-9) 解析梯度与中心有限差分的一致性（误差 $1.14\times 10^{-11}$），并观察到 $60$ 步优化后平均余弦对齐度由 $0.0420$ 单调攀升至 $0.5843$。
+实验 `E08-07` 对投影矩阵的一个元素验证式 (8-9) 的梯度。60 步后平均余弦由 $0.0420$ 净升至 $0.5843$，其中 16 步出现回落。
 
 ![图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应](../figures/fig41_ch08_otcfm_vs_curved_dit.png)
 
@@ -589,6 +589,8 @@ $$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_
 
 #### 1. SI-SDR 精确推导与正尺度不变性证明
 
+式 (8-19) 直接作用于给定向量。实验 `E08-14` 先分别去均值，再各自除以其二范数。去均值后参考能量低于 $10^{-12}$ 时报错，估计或投影为零时返回 $-\infty$。残差能量下限为 $10^{-12}$，单位化后最高分为 $120\ \mathrm{dB}$。例如参考 $[1,-1]$、估计 $[2,0]$，原式得 $0\ \mathrm{dB}$，去均值后理论值为正无穷。仅加下限得 $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$，再按程序单位化得 $120\ \mathrm{dB}$。
+
 源分离中输出音量的轻微缩放不影响听感，因此评测采用**尺度不变信噪失真比（SI-SDR）**：把估计波形 $\hat{\mathbf{s}}$ 向真值 $\mathbf{s}$ 正交投影得影子 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 与垂线误差 $\mathbf{e}_{\mathrm{noise}}$，SI-SDR 即 $10\log_{10}(\|\mathbf{s}_{\mathrm{tgt}}\|_2^2 / \|\mathbf{e}_{\mathrm{noise}}\|_2^2)$；$\hat{\mathbf{s}}$ 乘任意正数 $c$ 时两直角边同比例缩放，比值严格不变：
 
 $$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$
@@ -752,10 +754,10 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 
 按式 (8-4) 反演 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau$，脚本 `E08-02` 在三处测得最大重建误差仅为浮点精度 **`2.22×10^-16`**。
 
-考察 $\tau = 0.05$ 的预测误差传播：$\epsilon$-预测通过 $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原目标，误差放大 **$1 / \alpha_{0.05} \approx 12.7455$ 倍**；而 $v$-预测的放大系数仅为 **$\sigma_{0.05} \approx 0.9969 < 1$**。
+固定 $\mathbf{z}_\tau$，两种还原式分别给出 $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ 与 $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$。在 $\tau=0.05$ 处，绝对增益分别为 $12.7062$ 与 $0.9969$，二者之比才是 $1/\alpha_\tau\approx12.7455$，也等于整个分子受扰时的增益。到 $\tau=0.5$ 时噪声预测增益为 $1$。
 
 - **常见错误陷阱**：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（$-11.04\ \mathrm{dB}$）。
-- **工程启示**：$v$-预测在零信噪比端点无除零奇点，使 Stable Audio 等扩散模型可在完整噪声跨度内稳定训练与采样。
+- **工程启示**。$v$ 预测的反演式在零信噪比端点没有除零奇点，训练稳定性还取决于优化器与网络。
 
 </details>
 
@@ -883,7 +885,7 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 在 `chapter08_experiments.py` 中，脚本构造 $32$ 帧、$6$ 通道平滑正弦潜序列 $\mathbf{z}_{\mathrm{known}}$，掩蔽中部 $12$ 帧区间 $[10, 22)$，在初始高斯噪声（种子 `806`）上执行 $16$ 步中点法掩码 ODE 修复，遵循式 (8-8) 在每步将保留区钳位在带噪直线桥上。
 
 1. 结合 §8.1.3 回答：为什么保留区必须钳位在 $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ 上，而不是直接填干净的 $\mathbf{z}_{\mathrm{known}}$？
-2. 运行实验脚本核验保留区最大误差、修复区 RMSE，以及边界帧 $9 \to 10$ 的接缝跳变相比零截断拼接的降幅。
+2. 运行脚本比较保留区误差、积分与修复 RMSE，以及第 9 帧到第 10 帧的接缝跳变。
 
 <details>
 <summary>💡 提示</summary>
@@ -895,17 +897,17 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 <details>
 <summary>🔑 关键一步</summary>
 
-若在 $\tau = 0.2$ 时把干净 $\mathbf{z}_{\mathrm{known}}$ 直接贴在 80% 噪声重绘区旁边，自注意力会被强烈的幅度与信噪比断层干扰；改用式 (8-8) 直线桥钳位后，全序列始终处于同一 $\tau$ 的同质噪声流形，且到 $\tau = 1$ 时 $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ 精确还原。
+钳位自检可以使用已知终点。真正试修时先抹掉隐藏区，在第 9、22 帧间等距线性插值得到 $h$。逐分量求解 $dz/d\tau=h-z$，由 $d[e^\tau(z-h)]/d\tau=0$ 得 $z(1)=h+(z_0-h)/e$。令 $h=1,z_0=0$，一、二步欧拉法分别给出 $1$ 和 $0.75$。
 
 </details>
 
 <details>
 <summary>✅ 最终答案</summary>
 
-**Step 2 · 零 GPU 修复与接缝审计**（运行脚本核验 `E08-06`）：抵达 $\tau = 1$ 时，全部 $20$ 个保留帧最大绝对误差为精确 **`0.0`**，中部 $12$ 帧修复区 RMSE 亦收敛至 **`0.0`**。核查接缝跳变 $\|\mathbf{z}[10] - \mathbf{z}[9]\|_2$：朴素零截断拼接高达 **`1.5171`**（听感产生明显爆音），掩码 ODE 修复降至 **`0.3938`**，接缝跳变缩小 **`74.0%`**。
+**Step 2 · 误差比较**。`E08-06` 中 20 帧保留区最大误差为零。隐藏区 16 步中点法相对解析解的 RMSE 为 $0.000303$，相对隐藏真值却为 $0.694878$。接缝跳变 $\|\mathbf{z}[10]-\mathbf{z}[9]\|_2$ 从零截断的 $1.5171$ 降至 $1.4831$，仅衡量潜向量变化。
 
-- **常见错误陷阱**：仅在最后一步 $\tau = 1$ 把保留区粘贴回去、中间步不钳位——这会让重绘区在去噪途中“看不见”上下文，最终仍在接缝处断层。
-- **改参探究**：试把 `n_steps` 从 `16` 减到 `2` 并切为 `euler`，观察带涡旋速度场下的修复区 RMSE 与接缝跳变如何恶化。
+- **常见错误**。若速度场直接读取隐藏真值，几乎完美的恢复也无法证明能修补缺失数据。
+- **改参探究**。两步欧拉法的积分 RMSE 增至 $0.142189$，修复 RMSE 反降至 $0.584875$。试解释积分偏差如何部分抵消模型偏差。
 
 </details>
 
@@ -935,7 +937,7 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 <details>
 <summary>✅ 最终答案</summary>
 
-**Step 2 · 零 GPU 梯度与优化核验**（运行脚本 `E08-07`）：`(2, 5)` 分量的解析梯度与中心有限差分绝对误差低至 **`1.14×10^-11`**；经过 $60$ 步梯度下降，24 帧平均余弦对齐度从随机初始的 **`0.0420`** 单调攀升至 **`0.5843`**。
+**Step 2 · 零 GPU 核验**。`E08-07` 的 `(2, 5)` 分量中心差分误差约 $1.14\times10^{-11}$。固定种子 807、学习率 0.5，60 步后 24 帧平均余弦由 0.041993 增至 0.584331。跟踪模式记录了 16 次回落，最大一次在第 53～54 步，从 0.582974 降至 0.556709。
 
 - **常见错误陷阱**：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（图 113 阶段 ③ 与图 41(b) 均从中间层引出）。
 - **工程启示**：REPA 以低成本把冻结 MERT/ATST 教师的声学语义注入中间层，体现图 41(b) 示意曲线所示的收敛加速趋势（该图为教学示意，非实测）。
