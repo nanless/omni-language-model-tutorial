@@ -110,7 +110,7 @@ Trace the signal flow and rate-reduction stages first so every printed number ma
 
 ### Predict the Numbers by Hand Before Running
 
-1. **Nyquist frequency and frame rate**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
+1. **Nyquist frequency and frame rate**: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).
 2. **RVQ bitrate, hop and PCM baseline**. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 4 covers the separate generation schedule.
 
 $$

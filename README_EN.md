@@ -69,7 +69,7 @@ The 1,150 and 320 ms figures are illustrative latency budgets. For the separate 
 To run all 8 zero-GPU foundational math exercises from Chapter 0 next:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 ```
 
 ---

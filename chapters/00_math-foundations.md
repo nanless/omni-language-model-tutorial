@@ -77,7 +77,9 @@ f_{\max} &< \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$
 
-当 $0 \le f \le f_s/2$ 时 $k=0$，$f_{\mathrm{alias}}=f$ 零混叠；当 $f=f_s$ 时 $k=1$，高频波退化为 $0\ \mathrm{Hz}$ 直流。对照图 1(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。
+当 $0 \le f < f_s/2$ 时，$k=0$，$f_{\mathrm{alias}}=f$。在临界点 $f=f_s/2$，无论半整数舍向哪边，折回频率都等于原频率，但无法恢复任意相位。零初相正弦的采样值为 $\sin(\pi n)=0$，换成余弦则为 $(-1)^n$。当 $f=f_s$ 时，$k=1$，所有采样值恒定。
+
+对照图 1(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。
 
 前 4 个采样点 $n=0,1,2,3$ 取值 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波逐点重合。一旦欠采样完成，真假频率在数组内无法区分，故**抗混叠低通滤波必须在采样或降采样之前施加**。
 

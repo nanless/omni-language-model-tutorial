@@ -18,11 +18,12 @@ const labs = readdirSync(here).filter(file => /^lab0[1-6]_.*\.html$/.test(file))
 assert.equal(labs.length, 6);
 
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
+const ownGroup = process.platform !== "win32";
 const proc = spawn(chrome, [
-  "--headless=new", "--mute-audio", "--disable-background-networking", "--disable-sync",
+  "--headless=new", "--renderer-process-limit=2", "--mute-audio", "--disable-background-networking", "--disable-sync",
   "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-component-update",
   "--remote-debugging-pipe", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + profile, "about:blank"
-], { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
+], { detached: ownGroup, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
 const stopped = once(proc, "exit");
 const pending = new Map(), errors = [];
 let lastError = "", id = 0, buffer = "";
@@ -149,7 +150,9 @@ async function replay(n, lang) {
   } else if (n === 3) {
     state("default", { cfgVal: "2.0", outClip: "0.0%" });
     click("#ceCfgToggle");
-    state("cfg8", { cfgVal: "8.0", outClip: "42.0%", pcmStats: /[1-9]\d*\/\d+/ });
+    state("cfg8", { cfgVal: "8.0", outClip: "42.0%", trajectoryStats: /6\/9/, pcmStats: /[1-9]\d*\/\d+/ });
+    slide("nfeRange", 32);
+    state("cfg8-32", { outClip: "42.0%", trajectoryStats: /\/33/ });
     click("#ceCollapseToggle");
     state("euler2", { outErr: "3.97" });
     click('[data-mode="meanflow"]');
@@ -241,8 +244,18 @@ try {
   assert.deepEqual(failures, []);
   console.log("PASS: 24 muted offline runs,", count, "states");
 } finally {
-  if (proc.exitCode === null && !proc.signalCode) proc.kill("SIGTERM");
-  const timeout = setTimeout(() => proc.kill("SIGKILL"), 5000);
-  await stopped.finally(() => clearTimeout(timeout));
+  if (proc.exitCode === null && !proc.signalCode) {
+    // Let Chrome drain its renderer processes before releasing the temporary profile.
+    proc.stdio[3].end(JSON.stringify({ id: ++id, method: "Browser.close" }) + "\0");
+  }
+  const timeout = setTimeout(() => proc.kill("SIGTERM"), 20000);
+  const force = setTimeout(() => proc.kill("SIGKILL"), 30000);
+  await stopped.finally(() => { clearTimeout(timeout); clearTimeout(force); });
+  // Slow Chrome helpers may outlive the browser. Address only this isolated process group.
+  if (ownGroup && proc.pid) {
+    try { process.kill(-proc.pid, "SIGTERM"); }
+    catch (error) { if (error.code !== "ESRCH") throw error; }
+  }
+  for (const stream of proc.stdio) stream?.destroy();
   rmSync(profile, { recursive: true, force: true, maxRetries: 4 });
 }

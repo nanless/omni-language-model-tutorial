@@ -179,17 +179,18 @@
         <div class="metric-row">
           <span data-i18n="mErr">终点漂移 L₂ 误差</span>
           <div class="meter warn"><span id="barErr" style="width:15%"></span></div>
-          <output class="val" id="outErr">0.07</output>
+          <output class="val" id="outErr">—</output>
         </div>
-        <p class="metric-gloss" data-i18n="gErr">人话：落点离目标声音偏了多远（↓ 越接近 0 音色越准；>1.0 会明显跑调糊音）。</p>
+        <p class="metric-gloss" id="trajectoryStats"></p>
+        <p class="metric-gloss" data-i18n="gErr">模拟终点与目标的距离。w>2.5 时，本页把超出半径 3.35 的终点投影回边界，保留中间步原值。</p>
       </div>
       <div class="metric-item">
         <div class="metric-row">
-          <span data-i18n="mSnr">共振峰谱 SNR</span>
+          <span data-i18n="mSnr">预设谱 SNR</span>
           <div class="meter ok"><span id="barSnr" style="width:82%"></span></div>
           <output class="val" id="outSnr">—</output>
         </div>
-        <p class="metric-gloss" data-i18n="gSnr">人话：合成元音的清晰保真度（↑ 越高越通透；>18 dB 接近无损，<12 dB 发闷杂音）。</p>
+        <p class="metric-gloss" data-i18n="gSnr">由投影后终点误差和 CFG 强度映射得到，未从波形或图中曲线计算。</p>
       </div>
       <div class="metric-item">
         <div class="metric-row">
@@ -379,6 +380,7 @@ const Lab3 = (function () {
     const w = Math.max(1.0, Math.min(8.0, Number(wCfg)));
     const dt = 1.0 / N;
     const traj = [[X0[0], X0[1]]];
+    let rawDistance;
     let x = X0[0], y = X0[1];
 
     for (let s = 0; s < N; s++) {
@@ -386,6 +388,7 @@ const Lab3 = (function () {
       const [vx, vy] = evalFieldVelocity(mode, x, y, tau, w);
       x += dt * vx;
       y += dt * vy;
+      if (s === N - 1) rawDistance = Math.hypot(x - XC[0], y - XC[1]);
       if (w > 2.5) {
         const rStep = Math.hypot(x - XC[0], y - XC[1]);
         if (s === N - 1 && rStep > 3.35) {
@@ -413,7 +416,7 @@ const Lab3 = (function () {
     const ttfaMs = Math.round(effNfe * 6.5 + 18.0);
 
     return {
-      mode, N, w, traj,
+      mode, N, w, traj, rawDistance,
       end: [x, y],
       ideal: [idealX, idealY],
       l2Err, overshoot, clipPct, snrDb, effNfe, ttfaMs, cfgMult
@@ -600,9 +603,9 @@ const Lab3 = (function () {
       ceColLabel: "关键反例 B：2 步朴素 Euler 弯曲扩散轨线坍缩（再切“2 步 MeanFlow”听对比）",
       step2: "02 / 终点误差、谱保真度与推理延迟",
       mErr: "终点漂移 L₂ 误差",
-      gErr: "人话：落点离目标声音偏了多远（↓ 越接近 0 音色越准；>1.0 会明显跑调糊音）。",
-      mSnr: "共振峰谱 SNR",
-      gSnr: "人话：合成元音的清晰保真度（↑ 越高越通透；>18 dB 接近无损，<12 dB 发闷杂音）。",
+      gErr: "模拟终点与目标的距离。w>2.5 时，本页把超出半径 3.35 的终点投影回边界，保留中间步原值。",
+      mSnr: "预设谱 SNR",
+      gSnr: "由投影后终点误差和 CFG 强度映射得到，未从波形或图中曲线计算。",
       mNfe: "实际前向 NFE",
       gNfe: "人话：神经网络总共跑了几遍（↓ 越少越省 GPU；未蒸馏 CFG 每步要跑 2 遍）。",
       mLat: "单块声码 TTFA",
@@ -653,9 +656,9 @@ const Lab3 = (function () {
       ceColLabel: "Key Counterexample B: 2-Step Naive Euler Collapse on Curved Diffusion (switch to MeanFlow to compare)",
       step2: "02 / Terminal Drift, Spectral SNR & Streaming Latency",
       mErr: "Terminal L₂ Drift",
-      gErr: "Plain meaning: how far the output missed target timbre (lower = truer voice; >1.0 smears vowels).",
-      mSnr: "Formant Spec SNR",
-      gSnr: "Plain meaning: vowel clarity vs. oracle (higher = crisper; >18 dB clean, <12 dB muddy/noisy).",
+      gErr: "Distance to the target in the simulation. For w>2.5 only the final point is projected to radius 3.35 if it lies outside that circle.",
+      mSnr: "Preset SNR",
+      gSnr: "Mapped from the final projected distance and CFG strength, independent of any measurement on the waveform or plotted spectrum.",
       mNfe: "Effective Forward NFE",
       gNfe: "Plain meaning: total neural passes (fewer = cheaper; raw CFG runs 2 passes per step).",
       mLat: "Chunk Vocoder TTFA",
@@ -689,6 +692,13 @@ const Lab3 = (function () {
     const zh = state.lang === "zh";
     // Expanded headroom so both w_cfg=8 (y~4.26) & curved N=2 (y~4.56) sit cleanly inside viewport!
     const xmin = -3.2, xmax = 4.95, ymin = -2.65, ymax = 5.15;
+    const inside = ([x, y]) => x >= xmin && x <= xmax && y >= ymin && y <= ymax;
+    const outside = sim.traj.filter(pt => !inside(pt)).length;
+    document.getElementById("trajectoryStats").textContent =
+      (zh ? "模拟轨迹投影前终点距离 " : "Simulated distance before projection ") +
+      sim.rawDistance.toFixed(2) + (zh ? "。图框外点数（含起点共 N+1 点） " : ". Points outside the plot (N+1 including start) ") +
+      outside + "/" + sim.traj.length +
+      (outside ? (zh ? "，省略连接这些点的线段。" : ". Segments to those points are omitted.") : "");
     const padL = 36, padR = 16, padT = 18, padB = 26;
     const toX = x => padL + ((x - xmin) / (xmax - xmin)) * (W - padL - padR);
     const toY = y => H - padB - ((y - ymin) / (ymax - ymin)) * (H - padT - padB);
@@ -778,14 +788,16 @@ const Lab3 = (function () {
     ctx.strokeStyle = trajCol; ctx.lineWidth = 2.6;
     ctx.beginPath();
     sim.traj.forEach((pt, idx) => {
+      if (!inside(pt)) return;
       const px = toX(pt[0]), py = toY(pt[1]);
-      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      if (idx === 0 || !inside(sim.traj[idx - 1])) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     });
     ctx.stroke();
 
     // Draw step markers
     const maxDraw = sim.traj.length;
     sim.traj.forEach((pt, idx) => {
+      if (!inside(pt)) return;
       const px = toX(pt[0]), py = toY(pt[1]);
       const isEnd = idx === maxDraw - 1;
       ctx.fillStyle = isEnd ? "#B84A2E" : trajCol;
@@ -794,7 +806,7 @@ const Lab3 = (function () {
     });
 
     // Error vector + collision-free pill callout placed cleanly in open margin/headroom!
-    if (sim.l2Err > 0.15) {
+    if (sim.l2Err > 0.15 && inside(sim.end)) {
       const endPx = toX(sim.end[0]), endPy = toY(sim.end[1]);
       ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -859,12 +871,12 @@ const Lab3 = (function () {
       ctx.fillText(`${db}`, 4, y + 3);
     });
 
-    // Clipping ceiling line at +10 dB
+    // Display reference only. PCM limiting is applied in the time domain.
     ctx.strokeStyle = "#B84A2E"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(padL, toY(10)); ctx.lineTo(W - padR, toY(10)); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = "#B84A2E"; ctx.font = "10px sans-serif";
-    ctx.fillText(zh ? "削波/过饱和警戒" : "Clipping ceiling", W - 108, toY(10) - 5);
+    ctx.fillText(zh ? "谱参考线" : "Spectrum guide", W - 108, toY(10) - 5);
 
     const plotCurve = (arr, col, dashed, lw) => {
       ctx.strokeStyle = col; ctx.lineWidth = lw;
@@ -993,8 +1005,8 @@ const Lab3 = (function () {
     } else if (sim.w >= 6.0) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 A（CFG w=${sim.w.toFixed(1)} 频谱过冲）：速度外推 v_u + w(v_c - v_u) 把潜态大幅推过目标共振峰流形（漂移 ${sim.l2Err.toFixed(2)}，预设削波估计 ${sim.clipPct.toFixed(1)}%），高频谐波过饱和产生刺耳金属声——这解释了为何 F5-TTS 与音频 DiT 通常将 w_cfg 锁定在 1.5～2.5。`
-        : `Counterexample A (CFG w=${sim.w.toFixed(1)} overshoot): Linear extrapolation v_u + w(v_c - v_u) shoots far past the speech manifold (drift ${sim.l2Err.toFixed(2)}, estimated clipping ${sim.clipPct.toFixed(1)}%), causing harsh metallic distortion—explaining why F5-TTS and audio DiTs keep w_cfg in [1.5, 2.5].`;
+        ? "关键反例 A。增大 CFG 会放大两支速度之差。固定 w，把步数从 8 改到 32，比较投影前终点距离与预设削波估计。两者可以独立变化。"
+        : "Counterexample A. CFG amplifies the difference between two velocity fields. Keep w fixed and change 8 steps to 32. The raw endpoint distance can change even when the clipping estimate stays fixed.";
     } else if (state.mode === "curved" && sim.N <= 3) {
       box.className = "note-box alert";
       box.textContent = zh
@@ -1019,10 +1031,10 @@ const Lab3 = (function () {
 
     document.getElementById("mathBody").innerHTML = zh
       ? `<p>• <b>OT-CFM 直线流匹配</b>：令 <code>x_τ = (1-τ)x₀ + τx₁</code>，目标速度 <code>u_τ = x₁ - x₀</code> 为常向量，单步 Euler 更新 <code>x ← x + (1/N)·v_θ(x, τ, c)</code>。</p>
-         <p>• <b>无分类器引导 (CFG)</b>：<code>v_cfg = v_u + w_cfg · (v_c - v_u)</code>（与 <code>math_foundations.cfg_velocity</code> 完全一致）；开启 CFG 需两次前向（2× NFE），且过大 <code>w_cfg</code> 线性放大高频误差导致削波。</p>
+         <p>• <b>无分类器引导 (CFG)</b>：<code>v_cfg = v_u + w_cfg · (v_c - v_u)</code>（与 <code>math_foundations.cfg_velocity</code> 完全一致）；开启 CFG 需两次前向（2× NFE），本页另用 <code>w_cfg</code> 控制合成音频的限幅。</p>
          <p>• <b>MeanFlow 恒等式 (arXiv:2505.13447)</b>：直接学习区间平均速度 <code>u(z_t, r, t) = v(z_t, t) - (t-r)·du/dt</code>，推理一步直达 <code>z₁ = z₀ + u_θ(z₀, 0, 1)</code>，并可联合去 CFG 蒸馏省去 2× 开销。</p>`
       : `<p>• <b>OT-CFM Straight Flow</b>: <code>x_t = (1-t)x0 + t*x1</code> has constant conditional velocity <code>u_t = x1 - x0</code>; Euler integrates via <code>x &lt;- x + (1/N)*v_theta(x, t, c)</code>.</p>
-         <p>• <b>Classifier-Free Guidance (CFG)</b>: <code>v_cfg = v_u + w_cfg * (v_c - v_u)</code> (matches <code>math_foundations.cfg_velocity</code>); costs 2x NFE unless distilled, and large <code>w_cfg</code> linearly amplifies spectral errors into clipping.</p>
+         <p>• <b>Classifier-Free Guidance (CFG)</b>: <code>v_cfg = v_u + w_cfg * (v_c - v_u)</code> (matches <code>math_foundations.cfg_velocity</code>); costs 2x NFE unless distilled, and this demo separately uses <code>w_cfg</code> to control audio limiting.</p>
          <p>• <b>MeanFlow Identity (arXiv:2505.13447)</b>: Parameterizes average velocity <code>u(z_t, r, t) = v(z_t, t) - (t-r)*du/dt</code> for 1-2 NFE jumps <code>z1 = z0 + u_theta(z0, 0, 1)</code> with CFG folded in.</p>`;
 
     drawField(sim);

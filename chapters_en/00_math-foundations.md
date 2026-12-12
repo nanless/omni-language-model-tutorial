@@ -77,7 +77,9 @@ f_{\max} &< \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$
 
-When $0 \le f \le f_s/2$, $k=0$ and $f_{\mathrm{alias}} = f$ (zero aliasing); when $f = f_s$, $k=1$ and the wave collapses to $0\ \mathrm{Hz}$ DC. Matching Figure 1(a), sampling a $f = 6.5\ \mathrm{kHz}$ tone at telephony rate $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = \operatorname{round}(6.5/8) = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$; the first four samples $n=0,1,2,3$ evaluate to $0, -0.9239, -0.7071, +0.3827$, identical sample-for-sample to an inverted $1.5\ \mathrm{kHz}$ sine wave. Because true and aliased components fuse permanently once sampled, **an anti-aliasing low-pass filter below $f_s'/2$ must always precede sampling or decimation**.
+For $0 \le f < f_s/2$, $k=0$ and $f_{\mathrm{alias}} = f$. At $f=f_s/2$, either tie-breaking convention yields the original frequency, but arbitrary phase cannot be recovered. A zero-phase sine gives $\sin(\pi n)=0$ at every sample while a cosine gives $(-1)^n$. At $f=f_s$, $k=1$ and all samples are constant.
+
+Matching Figure 1(a), sampling a $f = 6.5\ \mathrm{kHz}$ tone at telephony rate $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = \operatorname{round}(6.5/8) = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$; the first four samples $n=0,1,2,3$ evaluate to $0, -0.9239, -0.7071, +0.3827$, identical sample-for-sample to an inverted $1.5\ \mathrm{kHz}$ sine wave. Because true and aliased components fuse permanently once sampled, **an anti-aliasing low-pass filter below $f_s'/2$ must always precede sampling or decimation**.
 
 ![Figure 1: Nyquist undersampling time-domain aliasing fold-back and uniform PCM bit-depth SQNR scaling](../figures_en/fig01_ch00_sampling_aliasing.png)
 

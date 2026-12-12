@@ -56,7 +56,7 @@ To keep numbers consistent across chapters, the table below summarizes the three
 |---|---|---|---|
 | **Classic Unoptimized Cascade** | `1,150 ms` (prod median ~`785 ms`) | Walkie-talkie feel: conservative silence wait plus serial ASR/LLM/TTS | Fig. 0, `00a`, Ch. 1, 12 |
 | **Optimized Speculative Cascade** | `370–410 ms` | Faster via semantic EOT, preemptive LLM generation, and clause TTS | Ch. 1, Ch. 12 |
-| **Native Full-Duplex S2S** | `240–320 ms` (with network) | Live phone-call feel: causal dual streams near ~`200 ms` human gap | Fig. 0, `00a`, Ch. 1, 11–12 |
+| **Native Full-Duplex S2S** | `240 ms` before network buffering, `320 ms` with an 80 ms buffer | Live phone-call feel: causal dual streams near ~`200 ms` human gap | Fig. 0, `00a`, Ch. 1, 11–12 |
 
 ---
 
@@ -199,7 +199,7 @@ Not sure whether a chapter matches your goal? Below is a plain-language summary 
 
 - **[Ch. 2 · Acoustic Front-Ends, SSL Encoders & Projectors](02_acoustic-frontends-ssl.md)**: Shows how raw sound turns into LLM-ready features. You will hand-compute STFT frame rates and receptive fields, compare speech vs. general-audio SSL encoders, and choose memory-safe adapters.
 - **[Ch. 3 · Neural Audio Codecs, Tokenizers & Vocoders](03_neural-codecs-tokenizers.md)**: Solves how to compress waveforms to ~12.5 Hz discrete tokens and decode them without clicks. You will fix codebook collapse, separate semantic and acoustic streams, and eliminate chunk-seam pops with Hann OLA.
-- **[Ch. 4 · Multi-Stream & Omni-Modal Backbones](04_multistream-omni-architectures.md)**: Solves mismatched text, speech, and video rates inside one model. You will compare Flatten, Parallel, Delay Pattern, and RQ-Transformer costs, and master Thinker–Talker decoupling plus 3D TMRoPE.
+- **[Ch. 4 · Multi-Stream & Omni-Modal Backbones](04_multistream-omni-architectures.md)**: Solves mismatched text, speech, and video rates inside one model. You will compare Flatten, Parallel, Delay Pattern, and RQ-Transformer costs, explain Thinker–Talker decoupling, and compare 3D TMRoPE clocks of 40 ms (Qwen2.5-Omni) and 80 ms (Qwen3-Omni).
 
 ### Core Auditory & Speech Tasks (Ch. 5–8)
 
