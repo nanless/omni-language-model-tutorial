@@ -348,19 +348,21 @@ def evaluate_oa_sweep(
 
 
 def _viterbi_decode(log_emit: np.ndarray, log_trans: np.ndarray, log_init: np.ndarray) -> np.ndarray:
-    """Exact Viterbi MAP decoding over T frames and V discrete states: (T, V), (V, V), (V,) -> (T,)."""
-    t_len, vocab = log_emit.shape
-    dp = np.full((t_len, vocab), -np.inf, dtype=np.float64)  # (T, V)
-    ptr = np.zeros((t_len, vocab), dtype=np.int64)           # (T, V)
-    dp[0] = log_init + log_emit[0]
+    """Decode independent utterances (..., T, V) using shared (V, V) transitions."""
+    t_len = log_emit.shape[-2]
+    # Keep only the latest scores, plus backpointers for each time step.
+    dp = log_init + log_emit[..., 0, :]
+    ptr = np.empty(log_emit.shape, dtype=np.int64)
     for t in range(1, t_len):
-        scores = dp[t - 1][:, None] + log_trans              # (V, V)
-        ptr[t] = np.argmax(scores, axis=0)
-        dp[t] = scores[ptr[t], np.arange(vocab)] + log_emit[t]
-    path = np.zeros(t_len, dtype=np.int64)  # (T,)
-    path[-1] = int(np.argmax(dp[-1]))
+        scores = dp[..., :, None] + log_trans  # (..., previous state, next state)
+        ptr[..., t, :] = np.argmax(scores, axis=-2)
+        dp = np.max(scores, axis=-2) + log_emit[..., t, :]
+    path = np.empty(log_emit.shape[:-1], dtype=np.int64)
+    path[..., -1] = np.argmax(dp, axis=-1)
     for t in range(t_len - 2, -1, -1):
-        path[t] = ptr[t + 1, path[t + 1]]
+        path[..., t] = np.take_along_axis(
+            ptr[..., t + 1, :], path[..., t + 1, None], axis=-1
+        )[..., 0]
     return path
 
 
@@ -435,43 +437,43 @@ def compare_generative_se_hallucination(
         log_conf = np.full((vocab, vocab), math.log(p_other), dtype=np.float64)  # (V, V)
         np.fill_diagonal(log_conf, math.log(p_stay))
 
-        for u in range(n_utterances):
-            y_true = true_seqs[u]         # (T,)
-            clean_feat = prototypes[y_true]  # (T, D)
-            noisy_feat = clean_feat + rng.normal(0.0, sigma, size=clean_feat.shape)  # (T, D)
+        # Batch only independent utterances. Bound temporary memory and draw
+        # noise in the same utterance/frame/feature order as the scalar version.
+        for start in range(0, n_utterances, 64):
+            y_true = true_seqs[start : start + 64]  # (B, T)
+            clean_feat = prototypes[y_true]  # (B, T, D)
+            noisy_feat = clean_feat + rng.normal(0.0, sigma, size=clean_feat.shape)
 
-            # 1. Discriminative MMSE shrinkage (Wiener-like)
-            gain_mmse = snr_lin / (snr_lin + 1.0)
-            disc_feat = gain_mmse * noisy_feat  # (T, D)
-            disc_recon_mse_list.append(float(np.mean((disc_feat - clean_feat) ** 2)))
-            dists_disc = np.sum((disc_feat[:, None, :] - prototypes[None, :, :]) ** 2, axis=-1)  # (T, V)
-            disc_off_manifold_mse_list.append(float(np.mean(np.min(dists_disc, axis=1) / feat_dim)))
-            y_disc = np.argmin(dists_disc, axis=1)
-            disc_err += int(np.sum(y_disc != y_true))
+            # 1. Discriminative MMSE shrinkage (Wiener-like).
+            disc_feat = (snr_lin / (snr_lin + 1.0)) * noisy_feat
+            disc_recon_mse_list.extend(np.mean((disc_feat - clean_feat) ** 2, axis=(1, 2)))
+            dists_disc = np.sum((disc_feat[..., None, :] - prototypes) ** 2, axis=-1)
+            disc_off_manifold_mse_list.extend(np.mean(np.min(dists_disc, axis=-1) / feat_dim, axis=1))
+            disc_err += int(np.count_nonzero(np.argmin(dists_disc, axis=-1) != y_true))
 
-            # 2. Pure Discrete-Input SELM-style LM (hard quantization discards soft acoustic margin)
-            dists_noisy = np.sum((noisy_feat[:, None, :] - prototypes[None, :, :]) ** 2, axis=-1)  # (T, V)
-            y_hard_in = np.argmin(dists_noisy, axis=1)
-            log_emit_selm = log_conf[y_hard_in]  # (T, V)
-            y_selm = _viterbi_decode(log_emit_selm, 1.35 * log_trans, log_init)
-            selm_err += int(np.sum(y_selm != y_true))
-            selm_recon_mse_list.append(float(np.mean((prototypes[y_selm] - clean_feat) ** 2)))
-            for t in range(1, seq_len):
-                if y_selm[t] != y_true[t] and y_selm[t] == (y_selm[t - 1] + 1) % vocab and y_selm[t] != y_hard_in[t]:
-                    selm_halluc += 1
+            # 2. Hard token evidence discards the acoustic margin.
+            dists_noisy = np.sum((noisy_feat[..., None, :] - prototypes) ** 2, axis=-1)
+            y_hard_in = np.argmin(dists_noisy, axis=-1)
+            y_selm = _viterbi_decode(log_conf[y_hard_in], 1.35 * log_trans, log_init)
+            selm_err += int(np.count_nonzero(y_selm != y_true))
+            selm_recon_mse_list.extend(np.mean((prototypes[y_selm] - clean_feat) ** 2, axis=(1, 2)))
 
-            # 3. Continuous-Input LLaSE-G1 / UniPASE-style Hybrid LM (retains continuous log-likelihood)
-            log_emit_cont = -dists_noisy / (2.0 * (sigma ** 2))  # (T, V)
+            # 3. Continuous evidence retains the Gaussian log-likelihood.
+            log_emit_cont = -dists_noisy / (2.0 * (sigma ** 2))
             y_hybrid = _viterbi_decode(log_emit_cont, 0.45 * log_trans, log_init)
-            hybrid_err += int(np.sum(y_hybrid != y_true))
-            hybrid_recon_mse_list.append(float(np.mean((prototypes[y_hybrid] - clean_feat) ** 2)))
-            for t in range(1, seq_len):
-                if (
-                    y_hybrid[t] != y_true[t]
-                    and y_hybrid[t] == (y_hybrid[t - 1] + 1) % vocab
-                    and y_hybrid[t] != y_hard_in[t]
-                ):
-                    hybrid_halluc += 1
+            hybrid_err += int(np.count_nonzero(y_hybrid != y_true))
+            hybrid_recon_mse_list.extend(np.mean((prototypes[y_hybrid] - clean_feat) ** 2, axis=(1, 2)))
+
+            def count_hallucinations(decoded):
+                current = decoded[:, 1:]
+                return int(np.count_nonzero(
+                    (current != y_true[:, 1:])
+                    & (current == (decoded[:, :-1] + 1) % vocab)
+                    & (current != y_hard_in[:, 1:])
+                ))
+
+            selm_halluc += count_hallucinations(y_selm)
+            hybrid_halluc += count_hallucinations(y_hybrid)
 
         results.append(
             {

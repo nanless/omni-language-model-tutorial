@@ -1504,6 +1504,19 @@ def webdataset_shard_throughput(
     }
 
 
+def _packed_attention_leakage(block_mask: np.ndarray, doc_ids: np.ndarray) -> float:
+    """Cross-document softmax mass for the toy's two logits, 1 and -1e9."""
+    # Subtracting the row maximum (1) gives weights 1 and exp(-1e9-1).
+    # The latter underflows to zero in float64. Count allowed keys per row
+    # instead of allocating three extra S-by-S floating point matrices.
+    allowed = np.count_nonzero(block_mask, axis=1)
+    if np.any(allowed == 0):
+        raise ValueError("Each packed query needs at least one visible key")
+    cross = doc_ids[:, None] != doc_ids[None, :]
+    leaked = np.count_nonzero(block_mask & cross, axis=1)
+    return float(np.sum(leaked / allowed))
+
+
 def sequence_packing_and_varlen_calculator(
     durations_s: Sequence[float] | np.ndarray,
     token_rate_hz: float = 12.5,
@@ -1600,10 +1613,7 @@ def sequence_packing_and_varlen_calculator(
     # Causal + same-document block-diagonal mask isolates packed utterances mathematically.
     pos = np.arange(total_s)  # (S,)
     block_mask = (doc_ids[:, None] == doc_ids[None, :]) & (pos[:, None] >= pos[None, :])  # (S, S)
-    masked_logits = np.where(block_mask, 1.0, -1e9)  # (S, S)
-    attn_probs = _softmax(masked_logits, axis=-1)  # (S, S)
-    cross_doc_mask = doc_ids[:, None] != doc_ids[None, :]  # (S, S)
-    cross_example_leakage = float(np.sum(attn_probs[cross_doc_mask]))
+    cross_example_leakage = _packed_attention_leakage(block_mask, doc_ids)
 
     return {
         "n_clips": int(durs.size),
