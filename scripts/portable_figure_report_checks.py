@@ -952,6 +952,18 @@ def _oracle_fig62(m: dict[str, Any], _root: Path) -> None:
         _close(rtf * rtfx, 1.0, f"fig62/rtf_x_rtfx_nfe{nfe}", rtol=1e-2, atol=1e-2)
 
 
+def _oracle_fig65(m: dict[str, Any], _root: Path) -> None:
+    # Hand-counted alignments. Changing numerator and denominator together must fail too.
+    pairs = {
+        "equiv": {"unsafe_regex": [2, 5], "cer": [3, 33], "mer": [0, 16]},
+        "one_word": {"unsafe_regex": [1, 3], "cer": [6, 12], "mer": [1, 6]},
+    }
+    _require(m["edit_counts"] == pairs, "fig65/edit_counts differ from text alignments")
+    for case, key in (("equiv", "e13_03_cs_equiv_pct"), ("one_word", "e13_03_cs_1word_pct")):
+        for metric, (errors, total) in pairs[case].items():
+            _close(m[key][metric], round(100 * errors / total, 2), f"fig65/{case}/{metric}")
+
+
 def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
     _close(m["snapshot_date"], "2026-12-08", "fig67/snapshot_date")
     _close(m["asr_count"], 6, "fig67/asr_count")
@@ -1316,6 +1328,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     58: _oracle_fig58,
     60: _oracle_fig60,
     62: _oracle_fig62,
+    65: _oracle_fig65,
     67: _oracle_fig67,
     68: _oracle_fig68,
     70: _oracle_fig70,
@@ -2507,7 +2520,12 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/e13_02_wer_pct/raw
         f:/e13_02_wer_pct/unilateral_mismatch
         f:/e13_02_wer_pct/whisper_bilateral
-        i:/edit_counts/*/*/*
+        i:/edit_counts/equiv/unsafe_regex/*
+        i:/edit_counts/equiv/cer/*
+        i:/edit_counts/equiv/mer/*
+        i:/edit_counts/one_word/unsafe_regex/*
+        i:/edit_counts/one_word/cer/*
+        i:/edit_counts/one_word/mer/*
         f:/e13_03_cs_1word_pct/unsafe_regex
         f:/e13_03_cs_1word_pct/cer
         f:/e13_03_cs_1word_pct/mer

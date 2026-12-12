@@ -4,15 +4,28 @@
   "chapter": "ch13",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+  "source_script_sha256": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
   "generator_inputs": {
+    "codes/chapters/ch00/cli_runner.py": "00e4dfbe0f3cca0e492cb54a04c7c03ea15a7227154129922f93bca271fed428",
+    "codes/chapters/ch00/core/math_foundations.py": "5d962642b7ca973a8daf23750702f867cb76db4dcc4ebe7b2c9a880af583a1c2",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+    "codes/chapters/ch13/chapter13_experiments.py": "72b318f8230616831e5a0e6c941d470a91e0b7d0d4687b2c6d20746cd642cba8",
+    "codes/chapters/ch13/core/consistency_pruning_toy.py": "ada43a091a5115b56be32dbf1cb8b3b5f023cb37dd97dc3788eadefeb8451480",
+    "codes/chapters/ch13/core/hetero_quantization.py": "8673c6ff5b470339dd26391ba9c1d9f218fd2bc894d60fc9fd59a2224f54f0df",
+    "codes/chapters/ch13/core/kv_cache_vram.py": "62a37d0c54c1c7b60c58d482628a0e8f4bbe4a160178cde9eeefac46cc75bbd7",
+    "scripts/figure_dependencies.py": "fb37a3a57f45565684d3efc53cedf1f26ffb266830327355077919eae022bdc4",
+    "scripts/make_quant_part2.py": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
     "llm_6bit_ser_delta_pp": -3.71,
     "llm_6bit_chrf_delta": -0.13,
+    "toy_samples": 8192,
+    "toy_si_sdr_db": [
+      41.54357334138339,
+      37.32975572012109,
+      12.452973937828876
+    ],
     "tmimi_fp32_pesq": 3.21,
     "tmimi_mixed_pesq": 3.16,
     "tmimi_full4bit_pesq": 2.32,

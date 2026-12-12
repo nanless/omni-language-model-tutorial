@@ -2,15 +2,177 @@
   "schema_version": 1,
   "figure": "fig54_ch11_emilia_data_funnel.png",
   "chapter": "ch09",
-  "seed": null,
+  "seed": 2026,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+  "source_script_sha256": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+    "codes/chapters/ch10/core/data_curriculum_mixer.py": "de8d3dce39d2c9e3a775446fb731b8ec60b970640ea0f6835cbb9da23c251b95",
+    "scripts/figure_dependencies.py": "fb37a3a57f45565684d3efc53cedf1f26ffb266830327355077919eae022bdc4",
+    "scripts/make_quant_part2.py": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
+    "stages": [
+      {
+        "stage": "S0_raw",
+        "clips": 4000,
+        "clip_survival": 1.0,
+        "hours": 15.223252423815588,
+        "hour_survival": 1.0,
+        "clean_precision": 0.508,
+        "noise_contamination": 0.492,
+        "mean_dnsmos": 2.9320007103354584,
+        "mean_snr_db": 13.204746296606361,
+        "mean_wer": 0.24041750633401512
+      },
+      {
+        "stage": "S1_standardize",
+        "clips": 3834,
+        "clip_survival": 0.9585,
+        "hours": 14.525543123560494,
+        "hour_survival": 0.9541681842466475,
+        "clean_precision": 0.5299947835159102,
+        "noise_contamination": 0.47000521648408977,
+        "mean_dnsmos": 2.9251631925970427,
+        "mean_snr_db": 13.099387122481764,
+        "mean_wer": 0.22524208258451425
+      },
+      {
+        "stage": "S2_separation",
+        "clips": 3702,
+        "clip_survival": 0.9255,
+        "hours": 14.077465539701443,
+        "hour_survival": 0.9247344225652036,
+        "clean_precision": 0.548892490545651,
+        "noise_contamination": 0.45110750945434896,
+        "mean_dnsmos": 3.162674666690325,
+        "mean_snr_db": 16.2645597029019,
+        "mean_wer": 0.21943583747602174
+      },
+      {
+        "stage": "S3_diarization",
+        "clips": 2808,
+        "clip_survival": 0.702,
+        "hours": 10.775609883691727,
+        "hour_survival": 0.7078388759312779,
+        "clean_precision": 0.7026353276353277,
+        "noise_contamination": 0.29736467236467234,
+        "mean_dnsmos": 3.2896914403664304,
+        "mean_snr_db": 17.369898487045976,
+        "mean_wer": 0.1845482876107999
+      },
+      {
+        "stage": "S4_vad_3_30s",
+        "clips": 2459,
+        "clip_survival": 0.61475,
+        "hours": 8.119179910097694,
+        "hour_survival": 0.5333406872631155,
+        "clean_precision": 0.7027246848312322,
+        "noise_contamination": 0.2972753151687678,
+        "mean_dnsmos": 3.2905441201101926,
+        "mean_snr_db": 17.380490236201513,
+        "mean_wer": 0.18376000462115263
+      },
+      {
+        "stage": "S5_asr_wer",
+        "clips": 1909,
+        "clip_survival": 0.47725,
+        "hours": 6.283191236341262,
+        "hour_survival": 0.41273645482693966,
+        "clean_precision": 0.9051859612362494,
+        "noise_contamination": 0.09481403876375061,
+        "mean_dnsmos": 3.4842774135757546,
+        "mean_snr_db": 19.409252896828146,
+        "mean_wer": 0.10042759247604707
+      },
+      {
+        "stage": "S6_dnsmos_snr",
+        "clips": 1673,
+        "clip_survival": 0.41825,
+        "hours": 5.516966618321892,
+        "hour_survival": 0.362403937393236,
+        "clean_precision": 0.9856545128511656,
+        "noise_contamination": 0.014345487148834435,
+        "mean_dnsmos": 3.5981328354686695,
+        "mean_snr_db": 19.93177335293932,
+        "mean_wer": 0.09535484307318118
+      }
+    ],
+    "sweep": [
+      {
+        "dnsmos_threshold": 2.0,
+        "clips": 1850,
+        "hour_retention_ratio": 0.4011429738290171,
+        "final_clean_precision": 0.9302702702702703,
+        "final_noise_contamination": 0.06972972972972968,
+        "final_mean_dnsmos": 3.5198228445564106
+      },
+      {
+        "dnsmos_threshold": 2.5,
+        "clips": 1833,
+        "hour_retention_ratio": 0.3976135288808101,
+        "final_clean_precision": 0.938897981451173,
+        "final_noise_contamination": 0.06110201854882702,
+        "final_mean_dnsmos": 3.530569492947072
+      },
+      {
+        "dnsmos_threshold": 2.8,
+        "clips": 1771,
+        "hour_retention_ratio": 0.3832460773921738,
+        "final_clean_precision": 0.9661208356860531,
+        "final_noise_contamination": 0.033879164313946886,
+        "final_mean_dnsmos": 3.560146183034319
+      },
+      {
+        "dnsmos_threshold": 3.0,
+        "clips": 1673,
+        "hour_retention_ratio": 0.362403937393236,
+        "final_clean_precision": 0.9856545128511656,
+        "final_noise_contamination": 0.014345487148834435,
+        "final_mean_dnsmos": 3.5981328354686695
+      },
+      {
+        "dnsmos_threshold": 3.2,
+        "clips": 1480,
+        "hour_retention_ratio": 0.32116043908829195,
+        "final_clean_precision": 0.995945945945946,
+        "final_noise_contamination": 0.004054054054054013,
+        "final_mean_dnsmos": 3.661771828393349
+      },
+      {
+        "dnsmos_threshold": 3.5,
+        "clips": 999,
+        "hour_retention_ratio": 0.21652269998790147,
+        "final_clean_precision": 1.0,
+        "final_noise_contamination": 0.0,
+        "final_mean_dnsmos": 3.8055048651674985
+      },
+      {
+        "dnsmos_threshold": 3.8,
+        "clips": 448,
+        "hour_retention_ratio": 0.10012739171620554,
+        "final_clean_precision": 1.0,
+        "final_noise_contamination": 0.0,
+        "final_mean_dnsmos": 4.0039215201177445
+      },
+      {
+        "dnsmos_threshold": 3.9,
+        "clips": 311,
+        "hour_retention_ratio": 0.06951605729859456,
+        "final_clean_precision": 1.0,
+        "final_noise_contamination": 0.0,
+        "final_mean_dnsmos": 4.073883395773374
+      },
+      {
+        "dnsmos_threshold": 4.0,
+        "clips": 188,
+        "hour_retention_ratio": 0.041504414556990686,
+        "final_clean_precision": 1.0,
+        "final_noise_contamination": 0.0,
+        "final_mean_dnsmos": 4.155404890948097
+      }
+    ],
     "final_survival_pct": 36.24,
     "noise_contamination_drop": [
       49.2,

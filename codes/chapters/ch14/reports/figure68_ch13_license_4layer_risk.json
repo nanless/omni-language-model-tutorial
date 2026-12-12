@@ -4,17 +4,22 @@
   "chapter": "ch14",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+  "source_script_sha256": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
   "generator_inputs": {
     "codes/chapters/ch00/SOURCES.lock.json": "efeaf262ea7bb64a7d6b903b48813edb15673a309df2652e37be60ed6aea0a77",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
-    "scripts/make_quant_part2.py": "25bed880d62c2a2060d64bd800fba44e56c0d638ae64d6e76209f3d0539fc8b6",
+    "scripts/figure_dependencies.py": "fb37a3a57f45565684d3efc53cedf1f26ffb266830327355077919eae022bdc4",
+    "scripts/make_quant_part2.py": "4111a9f69f777edc8f2c03f3d5cdeb40a94b9b3c7cb99bddfd0b3a55008ca3cb",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
     "total_repos_audited": 251,
     "clean_pass_repos": 184,
     "conditional_warn_repos": 4,
-    "blocked_repos": 63
+    "blocked_repos": 63,
+    "non_commercial_research": 61,
+    "strong_copyleft": 2,
+    "closed_api_metadata_only": 0,
+    "default_fetch": 188
   }
 }

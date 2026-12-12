@@ -2,7 +2,7 @@
 
 Covers:
 1. `scripts/portable_figure_report_checks.py` positive baseline (manifest-driven ZH/EN figures,
-   strict reports, 43 oracles, 635 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   strict reports, 44 oracles, 640 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -86,8 +86,8 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(verified["en_quant_figures"], expected_quant_figs)
         self.assertEqual(verified["en_concept_figures"], expected_concept_figs)
         self.assertEqual(verified["reports"], expected_quant_figs)
-        self.assertEqual(verified["report_oracles"], 43)
-        self.assertEqual(verified["numeric_schema_paths"], 635)
+        self.assertEqual(verified["report_oracles"], 44)
+        self.assertEqual(verified["numeric_schema_paths"], 640)
         self.assertGreaterEqual(verified["live_digests_checked"], 2000)
 
     def test_negative_rejects_corrupted_split_fig_and_fig43_oracles(self) -> None:
