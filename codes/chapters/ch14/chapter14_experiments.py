@@ -39,6 +39,7 @@ from codes.chapters.ch14.core.streaming_arena_fad import (
     streaming_rtf_and_latency_audit,
 )
 from codes.chapters.ch14.core.text_normalization import (
+    code_switching_examples,
     compute_cer,
     compute_cpwer,
     compute_mer,
@@ -191,28 +192,23 @@ def _run_e13_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 def _run_e13_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E14-03: Code-switching MER vs naive space-split WER & CJK-unsafe normalizer."""
-    cs_ref = "我们今天用 Python 跑一个 Transformer 模型，效果很好。"
-    cs_hyp = "我们今天用 python 跑一个 Transformer 模型, 效果很好"
-    cs_wer_unsafe = compute_wer(cs_ref, cs_hyp, normalizer="whisper_cjk_unsafe")
-    cs_cer_raw = compute_cer(cs_ref, cs_hyp, strip_whitespace=True, strip_punct=False)
-    cs_mer = compute_mer(cs_ref, cs_hyp)
-    cs_err_ref = "请打开 Whisper 模型"
-    cs_err_hyp = "请打开 WavLM 模型"
-    eng_cer = compute_cer(cs_err_ref, cs_err_hyp)["cer"]
-    eng_mer = compute_mer(cs_err_ref, cs_err_hyp)["mer"]
+    counts = code_switching_examples()
+    def pct(case: str, metric: str) -> float:
+        edits, size = counts[case][metric]
+        return round(100.0 * edits / size, 2)
 
     if trace:
-        print(format_trace_step(1, "Unsafe CJK WER" if lang == "en" else "英文正则 CJK-WER", f"{cs_wer_unsafe['wer']*100:.2f}%"))
-        print(format_trace_step(2, "Raw CER (with punct)" if lang == "en" else "保留标点 CER", f"{cs_cer_raw['cer']*100:.2f}%"))
-        print(format_trace_step(3, "Clean MER (CJK char + Latin word)" if lang == "en" else "中英混读 MER", f"{cs_mer['mer']*100:.2f}%"))
-        print(format_trace_step(4, "Single EN word sub ('Whisper'->'WavLM')", f"CER={eng_cer*100:.2f}% (over-penalized) vs MER={eng_mer*100:.2f}% (1/6)"))
-
+        for idx, (case, metrics) in enumerate(counts.items(), 1):
+            details = " | ".join(f"{k}={n}/{d} ({pct(case, k):.2f}%)" for k, (n, d) in metrics.items())
+            print(format_trace_step(idx, case, details))
     return {
-        "unsafe_cjk_wer_pct": round(cs_wer_unsafe["wer"] * 100.0, 2),
-        "raw_cer_punct_pct": round(cs_cer_raw["cer"] * 100.0, 2),
-        "clean_mer_pct": round(cs_mer["mer"] * 100.0, 2),
-        "eng_word_sub_cer_pct": round(eng_cer * 100.0, 2),
-        "eng_word_sub_mer_pct": round(eng_mer * 100.0, 2),
+        "edit_counts": counts,
+        "unsafe_cjk_wer_pct": pct("equiv", "unsafe_regex"),
+        "raw_cer_punct_pct": pct("equiv", "cer"),
+        "clean_mer_pct": pct("equiv", "mer"),
+        "eng_word_sub_wer_pct": pct("one_word", "unsafe_regex"),
+        "eng_word_sub_cer_pct": pct("one_word", "cer"),
+        "eng_word_sub_mer_pct": pct("one_word", "mer"),
     }
 
 
@@ -516,11 +512,12 @@ def _run_e13_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     cal = proxy_calibration_and_ceiling_audit()
 
     if trace:
-        print(format_trace_step(1, "Full 8-system Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}, TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
+        print(format_trace_step(1, "Synthetic 8-system Spearman", f"UTMOS={cal['full_utmos_spearman']:.4f}, TTSDS2={cal['full_ttsds2_spearman']:.4f}"))
         print(format_trace_step(2, "Top-4 near-human ceiling", f"UTMOS Spearman={cal['top4_utmos_spearman']:.4f} (inverted!), TTSDS2={cal['top4_ttsds2_spearman']:.4f}"))
         print(format_trace_step(3, "Linear calibration RMSE", f"all={cal['rmse_linear_all']:.4f}, top4={cal['rmse_linear_top4']:.4f}"))
 
     return {
+        "synthetic_systems": cal["systems"],
         "full_utmos_spearman": round(cal["full_utmos_spearman"], 4),
         "full_ttsds2_spearman": round(cal["full_ttsds2_spearman"], 4),
         "top4_utmos_spearman": round(cal["top4_utmos_spearman"], 4),
@@ -532,7 +529,7 @@ def _run_e13_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e13_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-16: Unbiased FAD_inf extrapolation (1/n -> 0) & non-PSD rank-deficient safeguard."""
+    """E14-16: Bias-reduced FAD_inf extrapolation (1/n -> 0) & non-PSD rank-deficient safeguard."""
     rng = _ch13_rng_for("E14-16")
     d = 12
     mu_shift = np.zeros(d, dtype=np.float64)
@@ -560,6 +557,7 @@ def _run_e13_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "true_fad": round(true_fad, 4),
         "fad_at_n40": round(fad_small_n40, 4),
         "fad_at_n800": round(extrap["fad_by_n"][-1], 4),
+        "fad_raw_intercept": round(extrap["raw_intercept"], 4),
         "fad_inf_extrap": round(extrap["fad_inf"], 4),
         "bias_at_n40": round(fad_small_n40 - true_fad, 4),
         "error_fad_inf": round(abs(extrap["fad_inf"] - true_fad), 4),
@@ -772,8 +770,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E14-16",
         "tier": 2,
-        "title_zh": "无偏 FAD_inf 外推与秩亏协方差半正定截断",
-        "title_en": "Unbiased FAD_inf Extrapolation and Rank-Deficient PSD Clamping",
+        "title_zh": "减偏 FAD_inf 外推与秩亏协方差半正定截断",
+        "title_en": "Bias-reduced FAD_inf Extrapolation and Rank-Deficient PSD Clamping",
         "equations": ("Eq. 14-16", "Eq. 14-17"),
         "epistemic": "exact",
         "section": "§14.7.3",

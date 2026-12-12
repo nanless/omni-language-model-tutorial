@@ -68,7 +68,7 @@ The table below compares all three paradigms across six production dimensions. E
 
 Late-2026 voice tool-use benchmarks reinforce this pragmatic split. On the policy-strict enterprise **`τ-Voice` / `τ³-Voice`** suite (`arXiv:2603.13686`), Avartha's modular orchestrator **`Ava Zero`** (`Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS) reaches **`91.0%`** Pass@1 on the English 3-domain split (**`86.0%`** across 6 languages), outscoring monolithic `gpt-live-1` (`81.7%`), `gemini-4-live` (`79.6%` Tau Voice v2), and `grok-voice-think-fast-1.0` (`67.3%`).
 
-Meanwhile, UC Berkeley's **Real-Time Audio Tool Bench** (ICLR 2026, `1,040` live streaming tasks) finds that the best live frontier API reaches only **`38.7%`** overall, while swapping audio input to text boosts reactive pass rates by **`+30–65 pp`**. Paired with **VoiceAgentBench** (`arXiv:2510.07978`, exposing native JSON parameter collapse) and edge/IoT **Audio2Tool** (`arXiv:2604.22821`, ~30k noisy commands, `CC-BY-4.0`), the evidence confirms that strict tool workflows still rely heavily on modular or dual-brain boundaries.
+Meanwhile, UC Berkeley's **Real-Time Audio Tool Bench** (ICLR 2026, `1,040` live streaming tasks) finds that the best live frontier API reaches only **`38.7%`** overall, while swapping audio input to text boosts reactive pass rates by **`+30–65 pp`**. Paired with **VoiceAgentBench** (`arXiv:2510.07978`, evaluating tool choice, structure and argument content separately) and edge/IoT **Audio2Tool** (`arXiv:2604.22821`, ~30k noisy commands, `CC-BY-4.0`), the evidence confirms that strict tool workflows still rely heavily on modular or dual-brain boundaries.
 
 <a name="sec-12-1-2"></a>
 
@@ -148,6 +148,8 @@ Formally, denote task $j$'s ledger state by $\mathcal{S}_j = (\sigma_j,\, g_j,\,
 For any async back-brain event $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$ tagged with run generation $r$ and fork flag $b_{\mathrm{fork}} \in \{0, 1\}$, the delivery admission gate $\mathcal{A}(e; \mathcal{S}_j)$ is:
 
 $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$
+
+Equation `(12-2)` screens generations. Check the task, run and branch against the registry, then deduplicate by run and event ID. Distinct progress events can share a generation. Commit only the first main result and record registered read-only results separately. Without event IDs, progress cannot be reliably deduplicated.
 
 To inspect the Boolean logic of Eq. `(12-2)` at a glance, check all four live callback cases after our caller's two redirects to "Thursday morning nonstop" ($g_j = 3$) plus baggage check:
 
@@ -340,6 +342,8 @@ $$\rho(l) = \frac{\sum_{n} \tilde{x}[n]\,\tilde{x}[n+l]}{\sqrt{\sum_n \tilde{x}[
 Here $l$ is the candidate integer sample lag and $c \ge 1$ counts consecutive lost frames; the voiced branch uses burst damping $\gamma = 0.80$ and intra-frame linear decay $\beta_{\mathrm{plc}} = 0.20$ to prevent metallic buzzing, while the unvoiced branch uses steeper damping $\gamma_{\mathrm{uv}} = 0.50$ and exponential decay rate $\alpha_{\mathrm{uv}} = 8.0$, with short cross-fade windows smoothing both edges. Notice the gating split: voiced speech ($\rho_{\max} \ge \rho_{\mathrm{th}} = 0.45$) repeats cleanly at $\hat{T}_0$ to preserve phase and formants, whereas noise-like unvoiced fricatives ($\rho_{\max} < 0.45$) benefit from smooth exponential decay.
 
 In experiment `E12-05` (`2.56 s` / 128 frames, 6 burst-lost frames $\approx 5\%$), causal linear PLC raises SNR from `13.50 dB` to `14.50 dB` (`+1.00 dB`), reduces Log-Spectral Distance (LSD with `-60 dB` floor) from `0.79 dB` to **`0.46 dB`**, and slashes boundary click MSE by **`75.46%`** (on the companion 6-clip WAV set, SNR jumps **`+3.816 dB`** and clicks drop **`92.70%`**). Modern WebRTC goes further with **Opus DRED (Deep Redundancy neural PLC)**, piggybacking ultra-low-bitrate neural acoustic features inside subsequent packets to hold speech clear even across `10%` burst loss.
+
+The WAV mask selects six frames including three silent frames. Zero-fill changes three PCM frames. Click MSE falls 92.70% over all ten adjacent edges and about 92.7% over the five adjacent to changed frames. The exercise uses a separate probe.
 
 #### 2. PSTN G.711 $\mu$-law Companding & the 3.4 kHz Fricative Brick Wall
 
@@ -613,7 +617,7 @@ On `E12-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=2
 **Degenerate limits & live API benchmarks (`E12-13` & `E12-14`)**:
 
 1. **Quadratic turn-count penalty & two-tier billing boundary (`E12-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent audio history to `43,200` tokens (`$1.3824`) plus `$0.1096` uncached text, pushing cost to **`$0.3368/min`**—**`7.81×`** the healthy 10-turn cached rate. By contrast, decoupled `gpt-live-1.1` is **not** an all-inclusive flat rate, but a **two-tier bill**: a **`$0.0500/min` active full-duplex speech frontend** (entering `$0.0200/min` standby *only* when WebRTC pauses inference across `session.idle_timeout_s` of `5–60 s`, so continuous 10-turn `30 s` dialogue never drops to standby) **plus a separate multi-turn text-token bill** for its delegated reasoning model (such as GPT-6 Astra, adding `+$0.0080/min` when prefix-cached for **`~$0.0580/min`** all-in, or rising linearly with turns if backend text prefix caching misses).
-2. **Uncached S2S 10-turn parity, sliding compression & video surcharge (`E12-14`)**: On uncached interfaces—`gemini-4-live` and `gemini-3.8-live` carry identical official audio token pricing (`$3/$12` per 1M tokens at `25 tok/s`, matching `Nova 2 / 2.5 Sonic`)—the oft-quoted `$0.023/min` is strictly a 1-turn zero-history floor. Aligned to our standard **5-minute, 10-turn workload**, both cost **`$0.0423/min`** uncompressed (or **`~$0.029/min`** under tight sliding compression) and climb to **`$0.1368/min`** over 40 uncompressed turns (`20 min`); enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls 40-turn cost back to **`$0.0930/min`** (**`31.98%`** saved). Adding `1 FPS` low-resolution video—officially **`70 tokens/frame`** under `Video (General) low/medium` (`2,100` video tokens per `30 s` turn)—accumulates `115,500` fresh plus re-sent tokens (`$0.1155`) over 10 turns, adding a **`+$0.0231/min`** video surcharge.
+2. **Uncached S2S 10-turn parity, sliding compression & video surcharge (`E12-14`)**: On uncached interfaces—`gemini-4-live` and `gemini-3.8-live` carry identical official audio token pricing (`$3/$12` per 1M tokens at `25 tok/s`, matching `Nova 2 / 2.5 Sonic`)—the oft-quoted `$0.01392/min` is strictly a 1-turn zero-history floor. Aligned to our standard **5-minute, 10-turn workload**, both cost **`$0.0423/min`** uncompressed (or **`~$0.029/min`** under tight sliding compression) and climb to **`$0.1368/min`** over 40 uncompressed turns (`20 min`); enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls 40-turn cost back to **`$0.0930/min`** (**`31.98%`** saved). Adding `1 FPS` low-resolution video—officially **`70 tokens/frame`** under `Video (General) low/medium` (`2,100` video tokens per `30 s` turn)—accumulates `115,500` fresh plus re-sent tokens (`$0.1155`) over 10 turns, adding a **`+$0.0231/min`** video surcharge.
 
 The compact table below condenses the five `2026-12-08` pricing archetypes on our 5-minute, 10-turn ruler (full per-vendor SKU schedules reside in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
@@ -630,8 +634,8 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 
 **How to read Figure 52 in three steps** (unpacking why an $O(K^2)$ heading plots as a straight line):
 
-1. **Inspect panel `(a)`'s y-axis (`Unit Call Cost ($ / min)`)**: Because the **total bill** grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes **per-minute unit cost surge linearly ($\propto K$)**! Red solid (`OpenAI Realtime Prefix Miss`) already reaches `$0.1520/min` at `10 Turns (5 min)` (`3.52×` gold-dashed cache hit at `$0.0431/min`) and nears `$0.50/min` by turn `40`. Purple dash-dot (`gpt-live-1.1` two-tier billing) anchors continuous dialogue at **`$0.050/min` frontend floor + cached backend tokens `≈ $0.058/min`**, with a pale-purple slope band showing linear growth if backend text caching misses; blue dotted (`Gemini 3.8 / 4 Live Raw`) climbs from `$0.023/min` at turn 1 through **`$0.0423/min`** at turn 10 up to `$0.1368/min`, before green solid (`Slide 25k→8k`) bends flatter around turn `23`.
-2. **Scan panel `(b)`'s matched `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` leads on the left; `Gemini 3.8 / 4 Live` aligned to the same 10-turn workload spans **`$0.029–$0.0423/min`** (tight sliding window to uncompressed, whereas `$0.023` is a 1-turn floor); two-tier `gpt-live-1.1` sits at **`$0.058–$0.070/min`**; and the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` exposes audio cache-busting risk immediately.
+1. **Inspect panel `(a)`'s y-axis (`Unit Call Cost ($ / min)`)**: Because the **total bill** grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes **per-minute unit cost surge linearly ($\propto K$)**! Red solid (`OpenAI Realtime Prefix Miss`) already reaches `$0.1520/min` at `10 Turns (5 min)` (`3.52×` gold-dashed cache hit at `$0.0431/min`) and nears `$0.50/min` by turn `40`. Purple dash-dot (`gpt-live-1.1` two-tier billing) anchors continuous dialogue at **`$0.050/min` frontend floor + cached backend tokens `≈ $0.058/min`**, with a pale-purple slope band showing linear growth if backend text caching misses; blue dotted (`Gemini 3.8 / 4 Live Raw`) climbs from `$0.01392/min` at turn 1 through **`$0.0423/min`** at turn 10 up to `$0.1368/min`, before green solid (`Slide 25k→8k`) bends flatter around turn `23`.
+2. **Scan panel `(b)`'s matched `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` leads on the left; `Gemini 3.8 / 4 Live` aligned to the same 10-turn workload spans **`$0.029–$0.0423/min`** (tight sliding window to uncompressed, whereas `$0.01392` is a 1-turn floor); two-tier `gpt-live-1.1` sits at **`$0.058–$0.070/min`**; and the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` exposes audio cache-busting risk immediately.
 3. **Wire the production billing alarm**: Promote per-turn `cached_input_tokens` hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.
 
 > **Section Failure Boundary**: Sliding-window compression in Eq. `(12-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.
@@ -664,28 +668,28 @@ Real voice traffic follows steep **diurnal peak-to-trough swings (`3:1` to `5:1`
 
 $$\begin{aligned}
 c_{\mathrm{self}}(M) &= \max\!\left(\frac{C_{\mathrm{GPU}}}{60\, K_{\max}(\mathrm{SLA})\, U_{\mathrm{eff}}},\; \frac{730\, N_{\mathrm{HA}}\, C_{\mathrm{GPU}}}{M}\right) + c_{\mathrm{trans}} + \frac{F_{\mathrm{ops}}}{M}, \\
-M^* &= \frac{F_{\mathrm{ops}}}{c_{\mathrm{API}} - c_{\mathrm{self,var}}}.
+M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 \end{aligned} \tag{12-18}$$
 
-Plugging these empirical values into experiment `E12-15` reveals three stark budget realities:
+Let $a$ denote metered compute per minute, $t$ transport per minute, $H=730 N_{\mathrm{HA}}C_{\mathrm{GPU}}$ the monthly compute floor, $F$ monthly operations and $p$ the API rate. The bill $\max(aM,H)+tM+F\le pM$ requires both $(p-a-t)M\ge F$ and $(p-t)M\ge F+H$. With $F>0$ there is no finite crossing if $p\le a+t$. Set $H=0$ only when existing capacity covers the floor.
 
 - **FP16 PersonaPlex zero-savings trap**: At `4.5` streams/GPU and `35%` utilization, pure GPU compute already costs **`$0.0370/min`** (`$0.033–$0.042/min` across 4–5 streams)—matching `gemini-3.8-live` and Nova 2 Sonic *before* counting a single dollar of engineering labor. Self-hosting unquantized continuous duplex models loses money at every scale.
 - **Decoupled FP8 `vLLM-Omni` compute floor**: At `42` streams/GPU (`35–50` range) and `35%` utilization, pure compute plunges to **`$0.0040/min`** (`$0.0033–$0.0048/min`), giving variable cost $c_{\mathrm{self,var}} = \$0.006/\mathrm{min}$ including transport.
 - **Startup low-volume HA floor**: At `50,000 min/mo`, keeping 2 hot-standby H100s alive (`$5,110/mo`) creates a **`$0.1022/min`** hardware floor—pricier than any commercial API before adding SRE payroll.
 - **Three monthly break-even tiers ($F_{\mathrm{ops}} = \$15{,}000/\mathrm{mo}$)**:
-  - vs. cached flagship `gpt-realtime-2.1` (`$0.060/min`): $M^* = \mathbf{277{,}778\ \mathrm{min/mo}}$ (`~280k min/mo`; `6.3` avg / `~22` peak streams);
-  - vs. standard cascade / Gemini Live / Nova 2 Sonic (`$0.035/min`): $M^* = \mathbf{517{,}241\ \mathrm{min/mo}}$ (`~520k min/mo`; `11.8` avg / `~41` peak streams);
-  - vs. budget cascade / Realtime-mini (`$0.020/min`): $M^* = \mathbf{1{,}071{,}429\ \mathrm{min/mo}}$ (`~1.07M min/mo`; `24.5` avg / `~86` peak streams).
+  - `$0.060/min` → `346,915 min/mo`
+  - `$0.035/min` → `609,981 min/mo`
+  - `$0.020/min` → `1,119,197 min/mo`
 
 ![Figure 53 Self-hosted H100 FP16 vs. decoupled FP8 vLLM-Omni break-even cost curves across monthly call volume](../figures_en/fig53_ch10_selfhost_breakeven_scale.png)
 
 **How to read Figure 53 in three steps**:
 
-1. **Read panel `(a)`'s break-even crossings on the log monthly-volume axis (incl. `$15k/mo` MLOps labor)**: Green solid `Self-hosted vLLM-Omni FP8` falls with scale, crossing `Flagship Realtime ($0.060)` at **`278k min/mo`**, `Standard Cascade / Gemini ($0.035)` at **`517k min/mo`**, and `Budget Cascade ($0.020)` at **`1.071M min/mo`**. Above it, gold dashed `Self-hosted PersonaPlex FP16 (≥ $0.038/min)` stays above standard APIs even at `3.0M min/mo`—non-decoupled FP16 never breaks even against standard APIs!
+1. **Panel (a)** includes a monthly GPU floor of USD 5,110 and operations of USD 15,000. FP8 crosses the three prices at approximately 347k, 610k and 1.119M minutes per month. FP16 compute alone exceeds the standard price.
 2. **Decode panel `(b)`'s dual-axis bar chart (blue left axis = streams per H100 $\uparrow$; hatched red right axis = compute cost `USD/min` $\downarrow$)**: Concurrency rises from `PersonaPlex 7B FP16` (`4.5 ch / $0.0375`) $\to$ `Full-Duplex 7B INT8 KV` (`12.0 ch / $0.0140`) $\to$ `vLLM-Omni Disagg FP8 (35%)` (`42.0 ch / $0.0041`) $\to$ `vLLM-Omni Disagg FP8 (Peak)`, where "Peak" denotes the **50-stream single-GPU concurrency ceiling at 35% diurnal utilization (`$0.0033/min`; continuous `100%` load around the clock would be `$0.0012/min`)**—a `~10×` concurrency jump cutting compute cost by an order of magnitude (plotted bars carry minor buffer headroom matching `E12-15`'s exact `$0.0370 / $0.0040`).
-3. **Apply the build-vs-buy rule**: Unless strict data residency forces your hand, validate on commercial APIs below **520k min/mo**, and launch self-hosting directly on decoupled FP8 batching.
+3. **Reading the thresholds.** Round up to whole minutes. Only with the floor covered elsewhere does the standard continuous threshold fall to about 517,241 minutes.
 
-> **Non-Financial Reasons to Self-Host Earlier**: Regulated finance, healthcare, and public-sector teams routinely self-host well below **280k min/mo** not to save money, but to enforce strict data residency, zero-retention compliance (HIPAA / PCI-DSS), vertical acoustic fine-tuning, or insulation from silent cloud-API model swaps and rate limits.
+> **Non-Financial Reasons to Self-Host Earlier**: Regulated finance, healthcare, and public-sector teams routinely self-host well below **347k min/mo** not to save money, but to enforce strict data residency, zero-retention compliance (HIPAA / PCI-DSS), vertical acoustic fine-tuning, or insulation from silent cloud-API model swaps and rate limits.
 
 ---
 
@@ -718,7 +722,7 @@ To fit a high-accuracy `155 ms` temporal graph lookup comfortably inside a `<100
 
 $$\mathbb{E}\!\left[L_{\mathrm{mem,eff}}\right] = p_{\mathrm{hit}}\,\max\!\left(L_{\mathrm{ram}},\; L_{\mathrm{query}} - T_{\mathrm{lead}}\right) + (1 - p_{\mathrm{hit}})\, L_{\mathrm{query}} \tag{12-19}$$
 
-In experiment `E12-16`, prefetching a `155.0 ms` bi-temporal graph lookup `450.0 ms` early halves expected wait to `78.0 ms` even at `50%` hit rate, and drops closed-form expected wait to **`24.1 ms`** at a realistic `85%` hit rate. A 4,000-trial Monte Carlo run confirms a `24.2 ms` mean, `1.0 ms` median RAM read, and **`85.95%`** of turns clearing the `100 ms` budget.
+Equation `(12-19)` fixes query duration at 155 ms. With 450 ms of lead time the mean waits at 50% and 85% hit rates are 78.0 and 24.1 ms. For independent hits and lognormal query time $Q$, the mean miss wait is $m=155e^{0.25^2/2}$ and hit wait is $1+\max(Q-451,0)$.
 
 #### Native Voice & Audio RAG
 
@@ -820,7 +824,7 @@ The table below condenses all eight core mechanisms from this chapter into one-s
 | **Streaming voice without playout rollback** | Half-duplex push-to-talk with no barge-in | At `RTF = 0.15`, mid-turn barge-in leaves up to `75%` unheard phantom text, causing false "as I just told you" replies | Enforce `conversation.item.truncate` (`audio_end_ms`) or Twilio `clear` + `mark` truncation |
 | **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `(12-2)`) plus write-operation approval gates |
 | **Dynamic prompt prefixes or uncompressed S2S** | Short single-turn voice commands only | Mutating timestamps/RAG in the prefix spikes OpenAI Realtime cost `3.5×–8×`; uncached 40-turn Gemini Live triples per-minute cost | Pin static prompts/profiles at prefix, alarm on cache-hit drops, and enable sliding-window compression |
-| **Self-hosting FP16 duplex GPUs below break-even** | Hard non-financial residency/compliance mandates only | Single-H100 FP16 holds only `4–5` continuous duplex streams (`$0.037/min` pre-labor), while 2-GPU HA at `50k min/mo` hits `$0.102/min` | Validate PMF on APIs; migrate to decoupled FP8 `vLLM-Omni` after crossing `280k–1.07M min/mo` |
+| **Self-hosting FP16 duplex GPUs below break-even** | Hard non-financial residency/compliance mandates only | Single-H100 FP16 holds only `4–5` continuous duplex streams (`$0.037/min` pre-labor), while 2-GPU HA at `50k min/mo` hits `$0.102/min` | Validate PMF on APIs; migrate to decoupled FP8 `vLLM-Omni` after crossing `347k–1.119M min/mo` |
 
 <a name="sec-12-6-2"></a>
 
@@ -1106,6 +1110,8 @@ Simulate a 1-second hands-free clip where the far-end agent speaks and the near-
 
 #### E12-09: `[Core · Hand Calculation]` Faster-than-Real-Time Phantom Context & Millisecond Rollback
 
+Freeze this reply’s playback cursor and acknowledgments on interruption. Both policies read the same snapshot. Start a new tracker for the next reply. To audit leakage, intersect the token positions actually written back with those marked for removal. Without a history observation, report the result as unmeasured.
+
 An agent prepares a 24-word reservation confirmation (`110` non-space synthesized characters total; first 6 words contain `34` characters; `333.3 ms` per word; one Twilio `mark` every 4 words) via streaming TTS at $\mathrm{RTF} = 0.15$. The caller barges in after `2,150.0 ms` of client playback. Using Eqs. `(12-10)` and `(12-11)`, compute total duration, synthesis wall time, unplayed buffered audio, naive phantom-word share, retained words under OpenAI `audio_end_ms` vs. Twilio `mark`, and single-turn TTS waste ratio.
 
 <details>
@@ -1280,6 +1286,8 @@ The engine is the triangular sum $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$: split
 
 #### E12-14: `[Core · Hand + Zero-GPU Sim]` Uncached S2S Compounding, Sliding Compression & Video Surcharge
 
+Each 30-second turn adds `(750×3+300×12+1000×0.75+80×4.5)/10⁶ = 0.00696` dollars before replaying 1050 media tokens per prior turn. The uncompressed mean is `0.01392+0.00315×(K−1)` dollars per minute. At ten turns the 25,000→8,000 window has yet to trigger (0.04227), while 5,200→3,100 gives 0.02904.
+
 Consider an uncached S2S API (`gemini-3.8-live` / `gemini-4-live` shared-rate profile: audio `$3` in / `$12` out per 1M tokens; text `$0.75` in / `$4.50` out; 1,000-token system prompt). Each turn streams 30 s audio input (`750` tokens), 12 s audio output (`300` tokens), and `80` text output tokens at 2 turns/min. Using Eq. `(12-16)`, calculate:
 
 1. Per-minute cost for 10 uncompressed turns (`5 min`) vs. 40 uncompressed turns (`20 min`);
@@ -1323,7 +1331,7 @@ One rented cloud H100 `80 GiB` SXM costs `$3.50/h`, with `3.35 TB/s` peak HBM3 b
 <details>
 <summary>💡 Hint</summary>
 
-Never forget to divide by diurnal utilization `0.35` when computing GPU cost per minute (idle overnight GPUs still accrue rent!). Break-even volume is simply fixed monthly ops overhead divided by per-minute savings.
+Separate transport from compute. Solve the metered and reserved branches, then take the larger volume.
 
 </details>
 
@@ -1339,12 +1347,12 @@ Never forget to divide by diurnal utilization `0.35` when computing GPU cost per
 
 2. **Pure compute unit cost & low-volume HA floor**:
    - Continuous duplex FP16: $3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$;
-   - Decoupled FP8 `vLLM-Omni`: $3.50 / (60 \times 42 \times 0.35) = \mathbf{\$0.0040/\mathrm{min}}$;
+   - Decoupled FP8 `vLLM-Omni` $3.50/(60\times42\times0.35)\approx0.0040$ USD/min
    - 2-GPU HA floor at `50,000 min/mo`: $(2 \times 3.50 \times 730) / 50{,}000 = 5{,}110 / 50{,}000 = \mathbf{\$0.1022/\mathrm{min}}$.
-3. **Break-even monthly volumes (Eq. `(12-18)`)** via $M^* = F_{\mathrm{ops}} / (c_{\mathrm{API}} - c_{\mathrm{var}})$:
-   - vs. `$0.060/min`: $15{,}000 / 0.054 = \mathbf{277{,}778\ \mathrm{min/mo}}$ (`278k min/mo` in Figure 53);
-   - vs. `$0.035/min`: $15{,}000 / 0.029 = \mathbf{517{,}241\ \mathrm{min/mo}}$ (`517k min/mo` in Figure 53);
-   - vs. `$0.020/min`: $15{,}000 / 0.014 = \mathbf{1{,}071{,}429\ \mathrm{min/mo}}$ (`1.071M min/mo` in Figure 53).
+   - Decoupled FP8 `vLLM-Omni` $3.50/(60\times42\times0.35)\approx0.0040$ USD/min
+   - `$0.060/min` → `346,915 min/mo`
+3. **Two-GPU floor.** Infer `t=0.006−a` using `a=3.50/(60×42×0.35)` and set `H=5110`. The second branch binds for all tiers. Divide 20,110 by `p−t`. The standard crossing is 609,980.74 minutes before rounding up.
+   - `$0.020/min` → `1,119,197 min/mo`
 
 </details>
 
@@ -1357,7 +1365,7 @@ A temporal knowledge-graph lookup has median latency $L_{\mathrm{query}} = 155.0
 <details>
 <summary>💡 Hint</summary>
 
-On a cache hit, critical-path wait is $\max(L_{\mathrm{ram}}, L_{\mathrm{query}} - T_{\mathrm{lead}})$. Since $450 \gg 155\ \mathrm{ms}$, the database lookup completes well before the caller finishes speaking, leaving only the `1.0 ms` RAM read.
+Start with fixed latency, then account for the tail above 451 ms.
 
 </details>
 
@@ -1373,7 +1381,7 @@ On a cache hit, critical-path wait is $\max(L_{\mathrm{ram}}, L_{\mathrm{query}}
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **4,000-turn Monte Carlo check ($p_{\mathrm{hit}} = 85\%$)**: Median drops to **`1.0 ms`**, mean equals **`24.2 ms`** (matching `24.1 ms` analytically), and **`85.95%`** of turns clear the `100 ms` bar.
+2. **Random latency.** Let $S$ be the standard normal survival function and $z=\ln(451/155)/0.25$. Integrating the excess gives hit mean $1+mS(z-0.25)-451S(z)=1.000246$ ms. Weight hit and miss means by their probabilities. For completion rates use $P(Q<550)$ and $P(Q<100)$. The 50% and 85% cases give 80.4602 ms with 51.99% and 24.8382 ms with 85.60%. At 85%, 4,000 trials with seed 1016 yield median 1.0 ms, mean 24.2 ms and 85.95% completion.
 
 </details>
 

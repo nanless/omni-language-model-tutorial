@@ -247,7 +247,7 @@ class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
         self.assertEqual(r_oa["heard_text"], "one two three")
         self.assertEqual(r_oa["discarded_text"], "four")
         self.assertEqual(r_tw["heard_text"], "one two")
-        self.assertEqual(r_oa["rollback_phantom_words"], 0)
+        self.assertIsNone(r_oa["rollback_phantom_words"])
 
         # Direct call at t=0 discards everything cleanly
         r0 = truncate_context_on_barge_in(words, played_ms=0.0, mode="audio_end_ms")

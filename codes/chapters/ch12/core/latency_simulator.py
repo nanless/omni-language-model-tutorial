@@ -749,6 +749,23 @@ def cascaded_cost_per_min(
     }
 
 
+def gemini_billing_options() -> dict[str, float | bool]:
+    """Per-turn teaching assumptions shared by E12-14 and figure 52."""
+    return dict(
+        audio_in_tok_per_turn=750.0,
+        audio_out_tok_per_turn=300.0,
+        audio_in_price_per_m=3.0,
+        audio_cached_price_per_m=3.0,
+        audio_out_price_per_m=12.0,
+        text_prompt_tokens=1000.0,
+        text_out_tok_per_turn=80.0,
+        text_in_price_per_m=0.75,
+        text_cached_price_per_m=0.75,
+        text_out_price_per_m=4.50,
+        cache_enabled=False,
+    )
+
+
 def s2s_quadratic_billing(
     *,
     n_turns: int = 10,
@@ -932,17 +949,23 @@ def self_host_breakeven_minutes(
     self_variable_per_min: float = 0.006,
     monthly_ops_usd: float = 15000.0,
     diurnal_peak_to_avg: float = 3.5,
+    monthly_compute_floor_usd: float = 0.0,
+    transport_per_min: float = 0.0,
 ) -> dict[str, float]:
-    """[Exact Algorithm] Solve monthly break-even volume M* = F_ops / (c_API - c_self_var) (Ch. 12 §12.4.3, Eq. 12-18)."""
+    """Solve both branches of Eq. 12-18. Variable cost already includes transport."""
+    if min(monthly_ops_usd, monthly_compute_floor_usd, transport_per_min) < 0 or transport_per_min > self_variable_per_min:
+        raise ValueError("invalid cost decomposition")
     margin = api_per_min - self_variable_per_min
-    if margin <= 0.0:
+    if margin < 0 or (margin == 0 and (monthly_ops_usd > 0 or (api_per_min == transport_per_min and monthly_compute_floor_usd > 0))):
         return {
             "margin_per_min": margin,
             "breakeven_monthly_minutes": math.inf,
             "avg_concurrent_calls": math.inf,
             "peak_concurrent_calls": math.inf,
         }
-    m_star = monthly_ops_usd / margin
+    incremental = monthly_ops_usd / margin if margin > 0 else 0.0
+    fixed = monthly_ops_usd + monthly_compute_floor_usd
+    m_star = max(incremental, fixed / (api_per_min - transport_per_min) if fixed else 0.0)
     # 1 month = 730 hours = 43,800 minutes
     avg_conc = m_star / 43800.0
     peak_conc = avg_conc * diurnal_peak_to_avg

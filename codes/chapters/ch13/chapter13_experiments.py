@@ -242,6 +242,11 @@ def _run_e12_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "mean_rtf": round(m_nojbuf["mean_rtf"], 4),
         "rtfx": round(m_nojbuf["rtfx"], 3),
         "jitter_mad_ms": round(m_nojbuf["jitter_mad_ms"], 3),
+        "late_chunks_no_jbuf": m_nojbuf["late_chunk_count"],
+        "interruptions_no_jbuf": m_nojbuf["interruption_count"],
+        "pause_ms_no_jbuf": m_nojbuf["pause_ms"],
+        "interruptions_jbuf45": m_jbuf45["interruption_count"],
+        "pause_ms_jbuf45": m_jbuf45["pause_ms"],
         "stalls_no_jbuf": int(m_nojbuf["stall_count"]),
         "max_lateness_ms": round(m_nojbuf["max_lateness_ms"], 1),
         "stalls_jbuf45": int(m_jbuf45["stall_count"]),
@@ -255,7 +260,7 @@ def _run_e12_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 "WAV 文件头陷阱与均值 RTF<1 仍卡顿反例" if lang == "zh" else "WAV header illusion & RTF<1 stall paradox",
                 (
                     f"TTFB={res['ttfb_ms']:.1f} ms vs TTFA={res['ttfa_ms']:.1f} ms (gap={res['header_trap_gap_ms']:.1f} ms) | "
-                    f"mean_RTF={res['mean_rtf']:.4f} (RTFx={res['rtfx']:.3f}), stalls(0ms jbuf)={res['stalls_no_jbuf']} (late {res['max_lateness_ms']:.1f} ms) -> jbuf45={res['stalls_jbuf45']}"
+                    f"mean_RTF={res['mean_rtf']:.4f} (RTFx={res['rtfx']:.3f}), interruptions={res['interruptions_no_jbuf']}, late(0ms jbuf)={res['stalls_no_jbuf']} (late {res['max_lateness_ms']:.1f} ms) -> jbuf45={res['stalls_jbuf45']}"
                 ),
             )
         )
@@ -559,7 +564,10 @@ def _run_e12_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     h_te = rng_t.standard_normal((n_te, d_enc))
     a_te = np.maximum(0.05, 0.8 + h_te @ w_true + rng_t.standard_normal(n_te) * 0.15)
     tr_res = triage_closed_form_pruner(h_tr, a_tr, h_te, a_te, keep_ratio=0.355, base_window_min=22.0)
+    control = triage_closed_form_pruner(h_tr, a_tr, h_te, a_te[::-1], keep_ratio=0.355, base_window_min=22.0)
     res = {
+        "reversed_labels_r2": round(float(control["r2_test"]), 4),
+        "reversed_mass_pct": round(float(control["attn_mass_retained_pct"]), 2),
         "triage_r2": round(float(tr_res["r2_test"]), 4),
         "attn_mass_retained_pct": round(float(tr_res["attn_mass_retained_pct"]), 2),
         "oracle_mass_pct": round(float(tr_res["oracle_mass_pct"]), 2),
@@ -572,7 +580,7 @@ def _run_e12_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 1,
                 "Triage Prefill 前闭式岭回归剪枝 (22 min -> ~62 min)" if lang == "zh" else "Triage pre-prefill closed-form ridge pruner (22 -> ~62 min)",
                 (
-                    f"test R2={res['triage_r2']:.4f} | attn_mass={res['attn_mass_retained_pct']:.2f}% (oracle {res['oracle_mass_pct']:.2f}%) | "
+                    f"synthetic, reversed R2={res['reversed_labels_r2']:.4f} | test R2={res['triage_r2']:.4f} | attn_mass={res['attn_mass_retained_pct']:.2f}% (oracle {res['oracle_mass_pct']:.2f}%) | "
                     f"window={res['expanded_window_min']:.2f} min, prefill FLOP -{res['prefill_attn_flop_reduction_pct']:.2f}%"
                 ),
             )

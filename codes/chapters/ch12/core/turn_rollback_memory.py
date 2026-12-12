@@ -48,6 +48,7 @@ def truncate_context_on_barge_in(
     mode: Literal["audio_end_ms", "twilio_mark"] = "audio_end_ms",
     acked_marks: set[str] | None = None,
     min_word_coverage: float = 0.5,
+    written_indices: Sequence[int] | None = None,
 ) -> dict[str, object]:
     """[Exact Algorithm] Roll back assistant transcript to what the user acoustically heard (Ch. 12 §12.3.2, Eq. 12-10–10-11).
 
@@ -63,12 +64,13 @@ def truncate_context_on_barge_in(
     if played_ms < 0.0:
         raise ValueError("played_ms must be non-negative")
 
+    heard_indices: list[int] = []
     heard_words: list[str] = []
     unheard_words: list[str] = []
     total_chars_gen = sum(len(w.word) for w in words)
     heard_chars = 0
 
-    for w in words:
+    for idx, w in enumerate(words):
         if mode == "twilio_mark":
             is_heard = bool(acked_marks and w.mark_id and w.mark_id in acked_marks)
         else:
@@ -77,6 +79,7 @@ def truncate_context_on_barge_in(
             is_heard = (overlap / dur) >= min_word_coverage
 
         if is_heard:
+            heard_indices.append(idx)
             heard_words.append(w.word)
             heard_chars += len(w.word)
         else:
@@ -98,7 +101,11 @@ def truncate_context_on_barge_in(
         "heard_text": " ".join(heard_words),
         "discarded_text": " ".join(unheard_words),
         "naive_phantom_ratio": naive_phantom_ratio,
-        "rollback_phantom_words": 0,
+        "heard_indices": heard_indices,
+        # Audit the caller's actual history by token position (words may repeat).
+        "rollback_phantom_words": None if written_indices is None else len(
+            set(written_indices).intersection(set(range(len(words))) - set(heard_indices))
+        ),
         "chars_generated": total_chars_gen,
         "chars_heard": heard_chars,
         "tts_barge_in_waste_ratio": tts_waste_ratio,
@@ -120,6 +127,8 @@ class PlaybackSyncTracker:
 
     def push_synthesized_words(self, words: Sequence[WordTimestamp]) -> float:
         """Register synthesized words buffered ahead of playout; returns synthesis wall time (ms)."""
+        if self.cleared:
+            raise RuntimeError("start a new PlaybackSyncTracker for the next reply")
         self.words.extend(words)
         end_ms = max((w.end_ms for w in self.words), default=0.0)
         delta_ms = max(0.0, end_ms - self.generated_audio_ms)
@@ -128,6 +137,8 @@ class PlaybackSyncTracker:
 
     def advance_playout(self, elapsed_ms: float) -> list[str]:
         """Advance client playback clock and acknowledge any fully played Twilio chunk marks."""
+        if self.cleared:
+            return []
         self.played_audio_ms = min(self.generated_audio_ms, self.played_audio_ms + max(0.0, elapsed_ms))
         mark_end_ms: dict[str, float] = {}
         for w in self.words:
@@ -145,7 +156,7 @@ class PlaybackSyncTracker:
         *,
         mode: Literal["audio_end_ms", "twilio_mark"] = "audio_end_ms",
     ) -> dict[str, object]:
-        """Flush buffered unplayed audio and return exact context rollback report."""
+        """Close this reply. Both readout policies use the same frozen cursor."""
         self.cleared = True
         unplayed_buffered_ms = max(0.0, self.generated_audio_ms - self.played_audio_ms)
         res = truncate_context_on_barge_in(
@@ -329,6 +340,11 @@ class TaskRecord:
     status: Literal["running", "awaiting_permission", "completed", "cancelled"] = "running"
     pending_permission: str | None = None
     fork_runs: list[str] = field(default_factory=list)
+    # run_id -> (generation, read_only)
+    runs: dict[str, tuple[int, bool]] = field(default_factory=dict)
+    seen_events: set[tuple[str, str]] = field(default_factory=set)
+    finished_runs: set[str] = field(default_factory=set)
+    fork_deliveries: list[dict[str, object]] = field(default_factory=list)
     deliveries: list[dict[str, object]] = field(default_factory=list)
     fenced_stale_results: list[dict[str, object]] = field(default_factory=list)
 
@@ -366,6 +382,7 @@ class GanderTaskLedger:
         tid = f"task_{self._seq}"
         rid = f"run_{self._run_seq}"
         rec = TaskRecord(task_id=tid, name=name, objective=objective, current_generation=1)
+        rec.runs[rid] = (1, False)
         self.tasks[tid] = rec
         return {"op": "task_start", "task_id": tid, "run_id": rid, "generation": 1}
 
@@ -395,6 +412,7 @@ class GanderTaskLedger:
         if mode == "fork":
             # Read-only side inquiry MUST NOT bump primary generation or supersede primary run
             rec.fork_runs.append(rid)
+            rec.runs[rid] = (rec.current_generation, True)
             return {
                 "op": "task_send",
                 "mode": "fork",
@@ -406,6 +424,7 @@ class GanderTaskLedger:
             }
 
         # mode == "main": update objective and advance execution generation fence
+        rec.runs[rid] = (rec.current_generation + 1, False)
         rec.objective = f"{rec.objective} | {payload}"
         rec.current_generation += 1
         return {
@@ -477,6 +496,8 @@ class GanderTaskLedger:
         *,
         is_final: bool = True,
         is_fork: bool = False,
+        run_id: str | None = None,
+        event_id: str | None = None,
     ) -> dict[str, object]:
         """Apply execution-generation fencing to incoming asynchronous Brain results."""
         rec = self.tasks[task_id]
@@ -496,8 +517,27 @@ class GanderTaskLedger:
             rec.fenced_stale_results.append(entry)
             return {"accepted": False, "reason": "stale_generation_fenced"}
 
-        delivery = {"run_generation": run_generation, "is_fork": is_fork, "is_final": is_final, "payload": payload}
-        rec.deliveries.append(delivery)
+        # Legacy calls may omit a run ID only when the branch is unambiguous.
+        scope = (run_generation, is_fork)
+        if run_id is None:
+            matches = [rid for rid, registration in rec.runs.items() if registration == scope]
+            if len(matches) != 1:
+                return {"accepted": False, "reason": "unknown_or_ambiguous_run"}
+            run_id = matches[0]
+        if rec.runs.get(run_id) != scope:
+            return {"accepted": False, "reason": "run_mismatch"}
+        if run_id in rec.finished_runs or (not is_fork and rec.status == "completed"):
+            return {"accepted": False, "reason": "run_finished"}
+        if event_id is not None:
+            key = (run_id, event_id)
+            if key in rec.seen_events:
+                return {"accepted": False, "reason": "duplicate_event"}
+            rec.seen_events.add(key)
+        if is_final:
+            rec.finished_runs.add(run_id)
+        delivery = {"run_id": run_id, "event_id": event_id, "run_generation": run_generation,
+                    "is_fork": is_fork, "is_final": is_final, "payload": payload}
+        (rec.fork_deliveries if is_fork else rec.deliveries).append(delivery)
         if is_final and not is_fork:
             rec.status = "completed"
             self._record_terminal(ActiveTask(rec.task_id, rec.name))
@@ -594,6 +634,29 @@ class SpeculativeMemoryPrefetcher:
             "latency_saved_ms": self.query_latency_ms - expected_wait,
             "within_100ms_budget": 1.0 if expected_wait < 100.0 else 0.0,
         }
+
+
+    def lognormal_wait(self, lead_time_ms: float, hit_rate: float) -> dict[str, float]:
+        """Mean wait and strict 100 ms completion probability for independent hits."""
+        q, sigma, floor = self.query_latency_ms, self.query_sigma_ln, self.ram_hit_read_ms
+        if not 0 <= hit_rate <= 1 or q <= 0 or sigma < 0 or lead_time_ms < 0 or floor <= 0:
+            raise ValueError("invalid prefetch parameters")
+        miss = 1 - hit_rate
+        if sigma == 0:
+            hit = max(floor, q - lead_time_ms)
+            probability = hit_rate * (hit < 100) + miss * (q < 100)
+            mean = q
+        else:
+            def tail(z: float) -> float:
+                return 0.5 * math.erfc(z / math.sqrt(2))
+            threshold = floor + lead_time_ms
+            z = math.log(threshold / q) / sigma
+            mean = q * math.exp(sigma**2 / 2)
+            hit = floor + mean * tail(z - sigma) - threshold * tail(z)
+            probability = miss * tail(math.log(q / 100) / sigma)
+            if floor < 100:
+                probability += hit_rate * tail(math.log(q / (100 + lead_time_ms)) / sigma)
+        return {"expected_wait_ms": hit_rate * hit + miss * mean, "under_100ms_rate": probability}
 
 
 def simulate_memory_budget(

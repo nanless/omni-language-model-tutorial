@@ -251,7 +251,7 @@ def bradley_terry_bootstrap_ci(
 
 
 # ---------------------------------------------------------------------------
-# 3. PSD-Safe Fréchet Audio Distance & Unbiased FAD_inf Extrapolation
+# 3. PSD-Safe Fréchet Audio Distance & Bias-reduced FAD_inf Extrapolation
 # ---------------------------------------------------------------------------
 
 
@@ -335,7 +335,7 @@ def fad_inf_extrapolation(
     *,
     n_repeats: int = 8,
 ) -> dict[str, Any]:
-    """[Exact Algorithm] Unbiased FAD_inf via linear regression of FAD(n) vs. 1/n -> 0 (fadtk).
+    """[Exact Algorithm] Bias-reduced FAD_inf via linear regression of FAD(n) vs. 1/n -> 0 (fadtk).
 
     Anchors: Chapter 14 §14.7.3, Eq. (14-17).
     """
@@ -367,6 +367,7 @@ def fad_inf_extrapolation(
     return {
         "sample_sizes": valid_ns,
         "fad_by_n": means_by_n,
+        "raw_intercept": float(intercept),
         "fad_inf": float(max(intercept, 0.0)),
         "bias_slope_c": float(slope),
         "r2_linear_fit": float(r2),

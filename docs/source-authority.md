@@ -1,6 +1,6 @@
 # 核心模型 × 指标 × 一手来源权威基准表（Source Authority Ledger）
 
-> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-01`～`HB-08`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig16`、`fig63`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-08`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，严禁跨协议混排或跨模型嫁接。
+> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-01`～`HB-08`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-08`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，严禁跨协议混排或跨模型嫁接。
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
@@ -21,7 +21,7 @@
 
 ## 二、Meta `T-Mimi` 神经声码器逐层异构量化权威表（`arXiv:2601.20094` Table 2 vs. Table 3）
 
-Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.20094`）在 100 条随机采样 24 kHz 语音重建集上包含**两张不同训练步数的官方表**：**Table 2 为 `50k` 步中间消融**（用于横向对比逐层释放 FP32 的相对增益），**Table 3 为完整收敛最终评测**。全书第 13 章 §13.3.4、第 14 章 §14.2、图 63c、图 126、`HB-04` 与 `Lab 6` 必须严格标注所属训练阶段，严禁混造无出处的插值（如旧 `Lab 6` 画布中的 `2.86`）。
+Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.20094`）在 100 条随机采样 24 kHz 语音重建集上包含**两张不同训练步数的官方表**：**Table 2 为 `50k` 步中间消融**（用于横向对比逐层释放 FP32 的相对增益），**Table 3 为完整收敛最终评测**。全书第 13 章 §13.3.4、第 14 章 §14.2、图 61c、图 126、`HB-04` 与 `Lab 6` 必须严格标注所属训练阶段，严禁混造无出处的插值（如旧 `Lab 6` 画布中的 `2.86`）。
 
 | `T-Mimi` 逐层 QAT 位宽配置（12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$） | 二进制体积 `MiB`（论文十进制 `MB`） | 训练阶段与来源表 | `PESQ-WB` ($\uparrow$) | `STOI` ($\uparrow$) | `SI-SDR`（dB，$\uparrow$） | 端侧实测延迟与工程判定 |
 |---|---|---|---|---:|---:|---|
@@ -51,5 +51,5 @@ Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.2
 | **静态评测快照** | `reports/snapshots/2026-12.json` | `X-Codec2` `pesq_wb = 2.43`；`XY-Tokenizer` `pesq_wb = 2.41, stoi = 0.91, utmos = 3.98, sim = 0.83`（备注原论文自测 `2.49`） |
 | **中英主教材正文与图注** | `chapters/03_*.md`、`chapters/13_*.md`、`chapters/14_*.md` 及 `chapters_en/` 同名文件 | `X-Codec 2.0 = 2.43`；`T-Mimi = 3.21 / 3.16 / 2.74 / 2.32`；图 125 图注严格拆开 `400 ms` 跨请求队头阻塞与单并发 `426,078 ms → 1,164 ms` |
 | **双语实战手册** | `codes/chapters/ch00/research{,_en}/01_*.md`、`04_*.md`、`06_*.md` | `MOSS-32cb = 3.69`、`X-Codec 2.0 = 2.43`、`XY-Tokenizer = 2.41`（备注 `2.49`）、`vLLM-Omni` 三口径分离并回链本表 |
-| **制图脚本与英文图翻译表** | `scripts/make_quant_part1.py`（`fig16`）、`scripts/make_quant_part2.py`（`fig63`、`fig67`）、`scripts/concept_part3.py`（`fig125`）、`scripts/figure_en_translations.json` | `fig16` 绘 `(0.80, 2.43)` 与 `(1.00, 2.41)`；`fig63c` 绘 `[3.21, 3.16, 2.74, 2.32]`；`fig125a` 顶部条改为 `"三池解耦后：Prefill 与 80 ms 声码帧零抢占！"` |
+| **制图脚本与英文图翻译表** | `scripts/make_quant_part1.py`（`fig17`）、`scripts/make_quant_part2.py`（`fig61`、`fig67`）、`scripts/concept_part3.py`（`fig125`）、`scripts/figure_en_translations.json` | `fig17` 绘 `(0.80, 2.43)` 与 `(1.00, 2.41)`；`fig61c` 绘 `[3.21, 3.16, 2.74, 2.32]`；`fig125a` 顶部条改为 `"三池解耦后：Prefill 与 80 ms 声码帧零抢占！"` |
 | **浏览器交互实验室** | `assets/readme/lab/lab06_quantization_vram_spatial.html` | 数值核与右侧 Canvas 柱图统一为 `[3.21, 3.16, 2.74, 2.32]` |

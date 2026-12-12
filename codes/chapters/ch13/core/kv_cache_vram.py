@@ -283,11 +283,17 @@ def streaming_metrics_summary(
 
     # Playback deadline for chunk i (1-indexed): first_pcm_ms + jitter_buffer_ms + i * hop_duration_ms
     play_start = first_pcm_ms + jitter_buffer_ms
+    interruptions = 0
+    pause_ms = 0.0
     stalls = 0
     max_lateness_ms = 0.0
     for i in range(1, ct.size):
         deadline = play_start + i * hop_duration_ms
         lateness = arrivals[i] - deadline
+        # A player that waits for a late block shifts all later deadlines.
+        if lateness - pause_ms > 1e-9:
+            interruptions += 1
+            pause_ms = float(lateness)
         if lateness > 1e-9:
             stalls += 1
             max_lateness_ms = max(max_lateness_ms, float(lateness))
@@ -301,7 +307,10 @@ def streaming_metrics_summary(
         "mean_icl_ms": mean_icl,
         "jitter_mad_ms": jitter_mad,
         "jitter_std_ms": jitter_std,
-        "stall_count": float(stalls),
+        "stall_count": float(stalls),  # legacy count against the fixed clock
+        "late_chunk_count": stalls,
+        "interruption_count": interruptions,
+        "pause_ms": pause_ms,
         "max_lateness_ms": max_lateness_ms,
     }
 

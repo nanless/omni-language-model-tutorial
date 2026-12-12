@@ -137,21 +137,17 @@ def uniform_quantize_asymmetric(
         raise ValueError("bits must be an integer in [2, 16]")
     arr = np.asarray(x, dtype=np.float64)
     q_max = float((1 << bits) - 1)
+    # Physical zero must be representable for one-sided activations.
+    axes = None if axis is None else tuple(i for i in range(arr.ndim) if i != axis % arr.ndim)
+    low = np.minimum(0., np.min(arr, axis=axes, keepdims=axis is not None))
+    high = np.maximum(0., np.max(arr, axis=axes, keepdims=axis is not None))
+    scale = np.where(high == low, 1.0, (high - low) / q_max)
+    zp = np.clip(np.rint(-low / scale), 0., q_max)
+    # Round ties to even before adding the integer offset (Eq. 13-10).
+    q = np.clip(np.rint(arr / scale) + zp, 0., q_max).astype(np.int32)
+    deq = (q.astype(np.float64) - zp) * scale
     if axis is None:
-        xmin = float(np.min(arr))
-        xmax = float(np.max(arr))
-        scale = max((xmax - xmin) / q_max, 1e-12)
-        zp = float(np.clip(round(-xmin / scale), 0.0, q_max))
-        q = np.clip(np.round(arr / scale + zp), 0.0, q_max).astype(np.int32)
-        deq = (q.astype(np.float64) - zp) * scale
-    else:
-        reduce_axes = tuple(i for i in range(arr.ndim) if i != (axis % arr.ndim))
-        xmin = np.min(arr, axis=reduce_axes, keepdims=True)
-        xmax = np.max(arr, axis=reduce_axes, keepdims=True)
-        scale = np.maximum((xmax - xmin) / q_max, 1e-12)
-        zp = np.clip(np.round(-xmin / scale), 0.0, q_max)
-        q = np.clip(np.round(arr / scale + zp), 0.0, q_max).astype(np.int32)
-        deq = (q.astype(np.float64) - zp) * scale
+        scale, zp = float(scale), float(zp)
 
     mse = float(np.mean((arr - deq) ** 2))
     sqnr = compute_sqnr_db(arr, deq)

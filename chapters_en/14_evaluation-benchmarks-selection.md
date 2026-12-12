@@ -21,7 +21,7 @@ We then dissect one complete leaderboard and anchor seven SOTA tracks (§14.4), 
 | Decontamination Audit, Four Red Lines & 8-Element Reporting ([§14.1–§14.2](#sec-14-1)) | Eq. (14-1) | Fig. 128 | [`E14-05`](#e14-05), [`E14-07`](#e14-07), [`E14-09`](#e14-09) |
 | WER/MER/cpWER Normalization Traps & `SIM-o`/`SIM-r` Inversion ([§14.3](#sec-14-3)) | Eq. (14-2)–Eq. (14-8) | Fig. 65, Fig. 66 | [`E14-01`](#e14-01)–[`E14-06`](#e14-06) |
 | 7-Track Snapshot, 4-Layer Licensing & Pareto Selection Tree ([§14.4–§14.6](#sec-14-4)) | Eq. (14-9)–Eq. (14-10) | Fig. 67, Fig. 68, Fig. 129 | [`E14-08`](#e14-08)–[`E14-13`](#e14-13) |
-| Bradley–Terry CIs, Judge Calibration & Unbiased $\mathrm{FAD}_\infty$ ([§14.7](#sec-14-7)) | Eq. (14-11)–Eq. (14-17) | — | [`E14-14`](#e14-14)–[`E14-16`](#e14-16) |
+| Bradley–Terry CIs, Judge Calibration & Bias-Reduced $\mathrm{FAD}_\infty$ ([§14.7](#sec-14-7)) | Eq. (14-11)–Eq. (14-17) | — | [`E14-14`](#e14-14)–[`E14-16`](#e14-16) |
 
 ---
 
@@ -241,7 +241,7 @@ Hugging Face's Open ASR Leaderboard runs OpenAI's Whisper English text normalize
 Read **Figure 65** in three steps—English normalization bars on the left, code-switching calibration on the right, then the bilateral lock rule:
 
 1. **Panel `(a)` Four English normalization modes (`E14-02`, `↓ Lower WER (real)`)**: Across those 5 sentences, only `Boston → Austin` is genuine (green dashed line `1/33 = 3.03%`). Raw unnormalized scoring inflates error to **`62.50%`**, basic punctuation/case stripping still sits at **`44.12%`**, bilateral Whisper normalization isolates **`3.03%`**, and asymmetric hypothesis-only normalization (rightmost red bar) explodes to **`71.88%`** (**`+68.85 pp`** ghost error; unrounded `68.84 pp` in `E14-02`).
-2. **Panel `(b)` ZH–EN code-switching calibration (`E14-03`)**: Blue bars test a semantically identical pair (ideal `0.00%`); hatched red bars test one English substitution (`"Whisper → WavLM"`) inside a 6-unit phrase (5 Han characters + 1 English word). Unsafe ASCII-space regex reports `40.00%` / **`60.00%`**; pure character `CER` expands that single word error into 6/12 character edits (**`50.00%`**); standard **`MER`** accurately reports **`0.00%`** and `1/6 =` **`16.67%`**.
+2. **Figure 65(b), `E14-03`.** Blue bars show the equivalent pair. In red, “请打开 Whisper 模型” becomes “请打开 WavLM 模型”. Whitespace WER counts three reference units (请打开, whisper, 模型), giving 1/3 (33.33%). CER counts 6/12 (50.00%). MER treats each Han character and each English word as one unit, giving 1/6 (16.67%).
 3. **Production rule**: Always run the identical version-pinned normalizer on both reference and hypothesis, use `MER` for CJK–Latin code-switching, and report raw alongside normalized scores.
 
 <a name="sec-14-3-3"></a>
@@ -305,7 +305,7 @@ Beyond edit distance and speaker similarity, audio and omni evaluation spans fou
 |---|---|---|---|
 | **Full-Reference Signal** | **SI-SDR** ($\uparrow$), **PESQ-WB** ($\uparrow$), **STOI** ($\uparrow$), **ViSQOL v3** ($\uparrow$), **MCD** ($\downarrow$) | `PESQ` max 4.64 / `3.2` broadcast / `2.3` phone-degraded; `STOI >0.90` intelligible; `SI-SDR >20 dB` transparent / `<10 dB` harsh | Codec recon, denoising, separation; inapplicable directly to generative TTS (phase resampling); PESQ caps at 16 kHz |
 | **Reference-Free Perceptual** | **UTMOS/v2**, **DNSMOS P.835**, **NISQA**, **SCOREQ**, **Audiobox-Aesthetics** (all $\uparrow$) | `UTMOS >4.1` enters high-score compression zone; `Audiobox` CE/CU/PC/PQ scale `1–10` (`>7.5` strong) | Fast screening for TTS, SFX, music; pair high-fidelity ranges with human blind tests to prevent over-smoothing |
-| **Distributional & Sync** | **`fadtk` $\mathrm{FAD}_\infty$** ($\downarrow$), **KLD** ($\downarrow$), **CLAP** ($\uparrow$), **TTSDS2** ($\uparrow$), **DeSync** ($\downarrow$) | `DeSync <0.4 s` tight AV lock; `TTSDS2` holds $\rho=0.67$ across 5 axes; $\mathrm{FAD}_\infty$ needs $n \ge 5d$ extrapolation | Realism, prompt alignment, AV sync; CLAP lacks event-order sensitivity |
+| **Distributional & Sync** | **`fadtk` $\mathrm{FAD}_\infty$** ($\downarrow$), **KLD** ($\downarrow$), **CLAP** ($\uparrow$), **TTSDS2** ($\uparrow$), **DeSync** ($\downarrow$) | `DeSync <0.4 s` tight AV lock; `TTSDS2` holds $\rho=0.67$ across 5 axes; $\mathrm{FAD}_\infty$ requires checking the extrapolation range | Realism, prompt alignment, AV sync; CLAP lacks event-order sensitivity |
 | **Full-Duplex & Agent** | **TOR / FIR / JSD** ($\downarrow$), **Stop Latency** ($\downarrow$), **TS / PF** ($\uparrow$), **$\mathrm{pass}^k$** ($\uparrow$) | Single-turn `80%` drops to `40%` over 4 turns ($\mathrm{pass}^4$); inspect both p50 and p95/p99 tails | Real-time dialogue & tool-calling voice agents; never mistake single-turn `pass@1` for multi-turn SLA |
 
 Notice the compounding effect of $\mathrm{pass}^k$ (from $\tau$-Voice, `arXiv:2603.13686`): if single-trial success probability is $p$, succeeding across $k$ consecutive independent trials occurs with probability:
@@ -395,6 +395,8 @@ Also note two specialized extremes: **NeuCodec** (`2509.09550`, Apache-2.0, 50 H
 <a name="sec-14-4-4"></a>
 
 ### 14.4.4 Matrix 4: General Audio Understanding, Paralinguistics, and Acoustic Reasoning
+
+Record the MMAU scorer version and separate coverage from accuracy on evaluated items. Missing prediction keys and empty strings change the denominator differently. [HB-06 §1B.1](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) shows a two-question check.
 
 Focused on **MMAU** (original vs. `v05.15.25` shifts `5–6 pp`), **MMAU-Pro** (49 skills), **MMAR** (4-tier reasoning), and **VoiceBench** (audit for TTS text contamination) in 6 columns. All ten specialized reasoning and hallucination benchmarks (`SAKURA`, `HalluAudio`, `WildSpeech-Bench`, `IFEval-Audio`, etc.) are cataloged in [`HB-06 §1B`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
@@ -682,20 +684,20 @@ $$
 
 Even when rapid offline iteration relies on UTMOS, SCOREQ, or Audiobox Aesthetics, every major release review should test proxy predictions $\hat{y}$ against 100–200 real blind human scores $y$ using **rank correlations**—Spearman $\rho_S$ and Kendall $\tau_a$ (the fraction of model pairs ranked concordantly minus pairs ranked discordantly: `+1` for perfect agreement, `-1` for complete inversion).
 
-In `E14-15` across all 8 systems, UTMOS appears reasonably correlated globally ($\rho_S = \mathbf{0.7619}$, linear calibration RMSE `0.2324`). Zooming into the decisive top-4 near-human systems (MOS `4.06–4.65`), however, exposes total inversion:
+`E14-15` uses eight synthetic systems and simulated listening scores. Fit a line with an intercept from UTMOS to MOS on all eight points. Global Spearman correlation is 0.7619 and calibrated RMSE is 0.2324. Select the top four by simulated MOS and evaluate the same line without refitting.
 
 | High-Fidelity Top-4 Systems (Human Blind Rank) | Human Blind MOS ($\uparrow$) | UTMOS Proxy (Inverted!) | TTSDS2 Distributional (Exact Match) |
 |---|---:|---:|---:|
 | **#1 Human Reference (natural breath & prosody)** | **`4.65`** | `4.18` (ranked #4!) | **Highest (#1)** |
-| **#2 Expressive Frontier Synthesis** | `4.42` | `4.24` (ranked #3) | #2 |
-| **#3 Balanced Streaming Synthesis** | `4.25` | `4.31` (ranked #2) | #3 |
+| **#2 Expressive Frontier Synthesis** | `4.48` | `4.24` (ranked #3) | #2 |
+| **#3 Balanced Streaming Synthesis** | `4.28` | `4.29` (ranked #2) | #3 |
 | **#4 Over-Smoothed Monotone Synthesis** | `4.06` | **`4.38`** (ranked #1!) | #4 |
 
 Inside that top-4 tier, UTMOS collapses to $\rho_S = \mathbf{-1.0000}$ and $\tau_a = \mathbf{-1.0000}$ with RMSE worsening to **`0.3051`**, whereas distributional `TTSDS2` maintains $\rho_S = \mathbf{0.9762}$ globally and **$\rho_S = +1.0000$** across the top 4. Optimizing near-human TTS solely for UTMOS systematically makes voices sound flatter and duller.
 
 <a name="sec-14-7-3"></a>
 
-### 14.7.3 Unbiased $\mathrm{FAD}_\infty$ Extrapolation and Non-PSD Matrix Square-Root Traps
+### 14.7.3 Bias-Reduced $\mathrm{FAD}_\infty$ Extrapolation and Non-PSD Matrix Square-Root Traps
 
 Fréchet Audio Distance (FAD, `arXiv:1812.08466`) fits $d$-dimensional Gaussians $\mathcal{N}(\boldsymbol{\mu}_r, \boldsymbol{\Sigma}_r)$ and $\mathcal{N}(\boldsymbol{\mu}_g, \boldsymbol{\Sigma}_g)$ to reference and generated audio embeddings, computing their squared 2-Wasserstein distance.
 
@@ -716,7 +718,7 @@ Evaluating Eq. `(14-16)` naively triggers two traps. First is **non-PSD matrix s
 
 The numerically sound remedy computes symmetric eigendecomposition for $\boldsymbol{\Sigma}_r^{1/2}$, forms $\mathbf{A} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$, explicitly symmetrizes $\mathbf{M} = \frac{1}{2}(\mathbf{A} + \mathbf{A}^\top)$, and clips eigenvalues $\lambda_k^+ = \max(\lambda_k, 0)$ to replace the naive trace with $\sum_{k=1}^d \sqrt{\lambda_k^+}$ (Appendix C §22.3).
 
-The second trap is **`fadtk`'s (`arXiv:2311.01616`) small-sample $O(d/n)$ positive bias**: even when two batches come from the **exact same distribution**, empirical means fluctuate with variance $\propto d/n$, making $\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2$ strictly positive and inflating raw FAD at small $n$. Gui et al. evaluate sample FAD across increasing subsample sizes $n_1 < \dots < n_K$ (inside the linear $n \ge 5d$ zone) and regress linearly against $1/n$ to extrapolate unbiased $\mathrm{FAD}_\infty$ as $1/n \to 0$:
+Empirical means and covariances introduce finite-sample bias. Following `fadtk` (`arXiv:2311.01616`), fit FAD against $1/n$ at several sample sizes. The intercept estimates the large-sample limit. Both the fitted intercept and its nonnegative correction can retain bias.
 
 $$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}
@@ -725,9 +727,11 @@ $$
 
 In `E14-16` (12-dim Gaussian ground truth $\mathrm{FAD} = \mathbf{1.2500}$), a tiny 40-sample estimate inflates to **`3.9252`** (`+2.6752` positive bias, >200% error), falling to `1.4647` at $n = 800$.
 
+Each pool has 1,600 samples. Average eight disjoint blocks of 40 for the raw estimate. At each extrapolation size, sample independently from each pool without replacement and average ten repetitions. Clip a negative fitted intercept to zero. Here the raw and clipped intercepts both equal 1.3058. Report absolute error for a zero population distance.
+
 Linear extrapolation across $n \in \{100, 160, 250, 400, 800\}$ via Eq. `(14-17)` ($R^2 = \mathbf{0.9975}$) yields $\mathrm{FAD}_\infty = \mathbf{1.3058}$, slashing absolute error by 98% to **`0.0558`**. Under severe rank deficiency ($n = 8 < d = 12$), symmetric PSD clipping cleanly absorbs `-8.08e-16` floating-point negative eigenvalues and returns finite real `12.1162`.
 
-> **Failure Boundary**: Fitting unregularized Bradley-Terry MLE on a disconnected comparison graph diverges to infinity. Extrapolating $\mathrm{FAD}_\infty$ linearly against $1/n$ inside the strongly nonlinear $n < 5d$ regime lets higher-order curvature systematically underestimate true distance.
+> **Failure boundary.** In unregularized Bradley–Terry fits, disconnected groups have unidentified relative strengths. Check the fitting range for the linear FAD approximation. Finite samples can move the intercept in either direction.
 
 ---
 
@@ -748,7 +752,7 @@ Before approving any dataset, leaderboard table, scoring script, or model select
 5. **High-fidelity UTMOS inversion & Audio-LLM acoustic blindness**: Above MOS `4.1`, UTMOS rank correlation with humans can invert negative; text-dominated Audio-LLM judges suffer >80% text hijacking on audio-text conflicts and heavy first-position bias.
 6. **Window-normalized RTF fabricates fake real-time**: Dividing streaming compute by window duration $D_{\mathrm{win}}$ instead of hop duration $D_{\mathrm{hop}}$ understates load by $D_{\mathrm{win}} / D_{\mathrm{hop}}$, letting stalling systems ($\mathrm{RTF}_{\mathrm{hop}} > 1$) falsely pass.
 7. **Root-code license checks miss four-layer blockers**: Skipping weight, training-data inheritance (Emilia NC), or dependency layers (InsightFace NC, LiveKit lock-in, TEN non-compete) directly triggers commercial launch blocks.
-8. **Small-sample FAD bias & weighted scoring mask hard constraints**: Reporting raw unextrapolated FAD below $n = 5d$ introduces >100% positive bias, while linear weighted scoring lets out-of-RAM, over-latency, or non-commercial models top candidate rankings.
+8. **Small-sample FAD and hard constraints.** Relative error exceeds 100% in the 12-dimensional example. The condition $n<5d$ alone gives no such bound. Sample two points from each of two unit-variance normal distributions with means 10 apart. True FAD is 100. Expected squared differences in means and sample standard deviations are 101 and $2-4/\pi$ respectively, giving only 1.73% positive bias. Check hard constraints before weighted scoring.
 
 <a name="sec-14-8-2"></a>
 
@@ -847,7 +851,7 @@ First score two semantically identical Mandarin-English code-switched sentences 
 <details>
 <summary>🔑 Key Step</summary>
 
-Unsafe ASCII-space regex fails to segment Han characters and drops ASCII punctuation inconsistently, reporting **`40.00%`** fake error; punctuation-sensitive CER reports **`9.09%`**; standard `MER` reports exact **`0.00%`**.
+Whitespace WER is 2/5 (40.00%) for the equivalent pair. After removing spaces, CER counts three edits in 33 characters (9.09%): the case of the P in Python, comma width, and the missing final period. MER is 0/16. In the second pair whitespace WER is 1/3 (33.33%).
 
 </details>
 
@@ -1224,7 +1228,7 @@ Run `chapter14_experiments.py` to reproduce `E14-15`: across an 8-system queue s
 
 <a id="e14-16"></a>
 
-#### E14-16 `[★ Advanced · Paper & Lab]`: Unbiased $\mathrm{FAD}_\infty$ Extrapolation and Rank-Deficient PSD Clamping
+#### E14-16 `[★ Advanced · Paper & Lab]`: Bias-Reduced $\mathrm{FAD}_\infty$ Extrapolation and Rank-Deficient PSD Clamping
 
 In $d = 12$ Gaussian dimensions, let reference embeddings follow $\mathcal{N}(\mathbf{0}, \mathbf{I}_{12})$ and generated embeddings shift the first 4 coordinates by $\Delta\mu = 0.5$ with std $\sigma_g = 1.25$ (remaining 8 unchanged). First **hand-compute** exact $\mathrm{FAD}_{\mathrm{true}}$ via Eq. `(14-16)` and the 1D formula; then run `chapter14_experiments.py` (`E14-16`) to compare raw FAD at $n = 40$ and $n = 800$, $1/n \to 0$ extrapolated $\mathrm{FAD}_\infty$ (Eq. `(14-17)`), and rank-deficient PSD clamping at $n = 8 < d$.
 

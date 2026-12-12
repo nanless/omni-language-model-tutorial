@@ -33,6 +33,7 @@ from codes.chapters.ch12.core.latency_simulator import (
     nlms_aec_convergence_sim,
     preemptive_generation_savings,
     s2s_quadratic_billing,
+    gemini_billing_options,
     self_host_breakeven_minutes,
     self_host_gpu_unit_cost,
     simulate_aec_echo_bleed,
@@ -47,6 +48,7 @@ from codes.chapters.ch12.core.turn_rollback_memory import (
     GanderTaskLedger,
     NonBlockingToolScheduler,
     PlaybackSyncTracker,
+    truncate_context_on_barge_in,
     SpeculativeMemoryPrefetcher,
     WordTimestamp,
     analyze_dual_channel_stereo,
@@ -401,6 +403,8 @@ def _run_e10_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     tracker.advance_playout(2150.0)  # user interrupts at 2.15 s
     rb_openai = tracker.handle_barge_in(mode="audio_end_ms")
     rb_twilio = tracker.handle_barge_in(mode="twilio_mark")
+    history = [(i, words[i].word) for i in rb_openai["heard_indices"]]
+    audit = truncate_context_on_barge_in(words, tracker.played_audio_ms, written_indices=[i for i, _ in history])
     res = {
         "total_audio_ms": round(float(rb_openai["total_audio_ms"]), 1),
         "synth_wall_ms": round(synth_wall_ms, 1),
@@ -409,7 +413,7 @@ def _run_e10_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "openai_heard_words": int(rb_openai["heard_word_count"]),
         "twilio_mark_heard_words": int(rb_twilio["heard_word_count"]),
         "naive_phantom_pct": round(100.0 * float(rb_openai["naive_phantom_ratio"]), 2),
-        "rollback_phantom_words": int(rb_openai["rollback_phantom_words"]),
+        "rollback_phantom_words": int(audit["rollback_phantom_words"]),
         "tts_waste_ratio_pct": round(100.0 * float(rb_openai["tts_barge_in_waste_ratio"]), 2),
     }
     if trace:
@@ -666,41 +670,17 @@ def _run_e10_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e10_14(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    gem_10_uncomp = s2s_quadratic_billing(
-        n_turns=10, call_duration_min=5.0,
-        audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
-        audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0,
-        text_prompt_tokens=1000.0, text_out_tok_per_turn=80.0,
-        text_in_price_per_m=0.75, text_cached_price_per_m=0.75, text_out_price_per_m=4.50,
-        cache_enabled=False,
-    )
-    gem_40_uncomp = s2s_quadratic_billing(
-        n_turns=40, call_duration_min=20.0,
-        audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
-        audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0,
-        text_prompt_tokens=1000.0, text_out_tok_per_turn=80.0,
-        text_in_price_per_m=0.75, text_cached_price_per_m=0.75, text_out_price_per_m=4.50,
-        cache_enabled=False,
-    )
-    gem_40_comp = s2s_quadratic_billing(
-        n_turns=40, call_duration_min=20.0,
-        audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
-        audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0,
-        text_prompt_tokens=1000.0, text_out_tok_per_turn=80.0,
-        text_in_price_per_m=0.75, text_cached_price_per_m=0.75, text_out_price_per_m=4.50,
-        cache_enabled=False,
-        compression_trigger_tokens=25000.0,
-        compression_window_tokens=8000.0,
-    )
-    gem_10_vid = s2s_quadratic_billing(
-        n_turns=10, call_duration_min=5.0,
-        audio_in_tok_per_turn=750.0, audio_out_tok_per_turn=300.0,
-        audio_in_price_per_m=3.0, audio_cached_price_per_m=3.0, audio_out_price_per_m=12.0,
-        text_prompt_tokens=1000.0, text_out_tok_per_turn=80.0,
-        text_in_price_per_m=0.75, text_cached_price_per_m=0.75, text_out_price_per_m=4.50,
-        cache_enabled=False, video_tok_per_turn=2100.0, video_in_price_per_m=1.0,
-    )
+    options = gemini_billing_options()
+    def scenario(turns, **kwargs):
+        return s2s_quadratic_billing(n_turns=turns, call_duration_min=turns * 0.5, **options, **kwargs)
+    gem_10_uncomp = scenario(10)
+    gem_40_uncomp = scenario(40)
+    gem_40_comp = scenario(40, compression_trigger_tokens=25000, compression_window_tokens=8000)
+    gem_10_vid = scenario(10, video_tok_per_turn=2100, video_in_price_per_m=1)
     res = {
+        "gemini_1t_uncomp_per_min": scenario(1)["per_min_usd"],
+        "gemini_10t_wide_per_min": scenario(10, compression_trigger_tokens=25000, compression_window_tokens=8000)["per_min_usd"],
+        "gemini_10t_tight_per_min": scenario(10, compression_trigger_tokens=5200, compression_window_tokens=3100)["per_min_usd"],
         "gemini_10t_uncomp_per_min": round(gem_10_uncomp["per_min_usd"], 4),
         "gemini_40t_uncomp_per_min": round(gem_40_uncomp["per_min_usd"], 4),
         "gemini_40t_compressed_per_min": round(gem_40_comp["per_min_usd"], 4),
@@ -729,17 +709,18 @@ def _run_e10_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     pp_fp16_cost = self_host_gpu_unit_cost(gpu_hourly_usd=3.50, k_max_streams=4.5, effective_utilization=0.35, monthly_ops_usd=0.0, monthly_minutes=500000.0, min_ha_nodes=1)
     vllm_fp8_cost = self_host_gpu_unit_cost(gpu_hourly_usd=3.50, k_max_streams=42.0, effective_utilization=0.35, monthly_ops_usd=0.0, monthly_minutes=500000.0, min_ha_nodes=1)
     ha_50k = self_host_gpu_unit_cost(gpu_hourly_usd=3.50, k_max_streams=42.0, effective_utilization=0.35, monthly_ops_usd=0.0, monthly_minutes=50000.0, min_ha_nodes=2)
-    be_flagship = self_host_breakeven_minutes(api_per_min=0.060, self_variable_per_min=0.006, monthly_ops_usd=15000.0)
-    be_standard = self_host_breakeven_minutes(api_per_min=0.035, self_variable_per_min=0.006, monthly_ops_usd=15000.0)
-    be_budget = self_host_breakeven_minutes(api_per_min=0.020, self_variable_per_min=0.006, monthly_ops_usd=15000.0)
+    ha = dict(monthly_compute_floor_usd=2 * 730 * 3.50, transport_per_min=0.006 - 3.50 / (60 * 42 * .35))
+    be_flagship = self_host_breakeven_minutes(api_per_min=0.060, self_variable_per_min=0.006, monthly_ops_usd=15000.0, **ha)
+    be_standard = self_host_breakeven_minutes(api_per_min=0.035, self_variable_per_min=0.006, monthly_ops_usd=15000.0, **ha)
+    be_budget = self_host_breakeven_minutes(api_per_min=0.020, self_variable_per_min=0.006, monthly_ops_usd=15000.0, **ha)
     res = {
         "h100_fp16_weight_read_ms": round(hbm_fp16["single_weight_read_ms"], 2),
         "personaplex_fp16_35pct_per_min": round(pp_fp16_cost["diurnal_compute_per_min"], 4),
         "vllm_omni_fp8_35pct_per_min": round(vllm_fp8_cost["diurnal_compute_per_min"], 4),
         "startup_50k_ha_2gpu_per_min": round(ha_50k["effective_compute_per_min"], 4),
-        "breakeven_vs_0060_min": int(round(be_flagship["breakeven_monthly_minutes"])),
-        "breakeven_vs_0035_min": int(round(be_standard["breakeven_monthly_minutes"])),
-        "breakeven_vs_0020_min": int(round(be_budget["breakeven_monthly_minutes"])),
+        "breakeven_vs_0060_min": int(math.ceil(be_flagship["breakeven_monthly_minutes"])),
+        "breakeven_vs_0035_min": int(math.ceil(be_standard["breakeven_monthly_minutes"])),
+        "breakeven_vs_0020_min": int(math.ceil(be_budget["breakeven_monthly_minutes"])),
     }
     if trace:
         print(
@@ -772,6 +753,8 @@ def _run_e10_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     an_85 = pref.analytical_effective_wait(lead_time_ms=450.0, hit_rate=0.85)
     mc_85 = simulate_memory_budget(query_median_ms=155.0, lead_time_ms=450.0, hit_rate=0.85, n_turns=4000, seed=1016)
     res = {
+        "lognormal_hit50": pref.lognormal_wait(450, .50),
+        "lognormal_hit85": pref.lognormal_wait(450, .85),
         "sync_graph_ms": round(an_85["sync_query_ms"], 1),
         "eff_wait_hit50_ms": round(an_50["expected_wait_ms"], 1),
         "eff_wait_hit85_ms": round(an_85["expected_wait_ms"], 1),
@@ -785,8 +768,9 @@ def _run_e10_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 1,
                 "部分 STT 投机记忆预取解析与蒙特卡洛验证" if lang == "zh" else "Partial-STT speculative memory prefetch analytical vs. MC",
                 (
-                    f"sync={res['sync_graph_ms']:.1f} ms -> hit50%={res['eff_wait_hit50_ms']:.1f} ms, "
-                    f"hit85%={res['eff_wait_hit85_ms']:.1f} ms | MC mean={res['mc_hit85_mean_ms']:.1f} ms, "
+                    f"fixed sync={res['sync_graph_ms']:.1f} ms -> hit50%={res['eff_wait_hit50_ms']:.1f} ms, "
+                    f"hit85%={res['eff_wait_hit85_ms']:.1f} ms | "
+                    f"lognormal mean={res['lognormal_hit85']['expected_wait_ms']:.4f} ms | MC mean={res['mc_hit85_mean_ms']:.1f} ms, "
                     f"P50={res['mc_hit85_p50_ms']:.1f} ms (<100 ms: {res['mc_under_100ms_pct']:.2f}%)"
                 ),
             )

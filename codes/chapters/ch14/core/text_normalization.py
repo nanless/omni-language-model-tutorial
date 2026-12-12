@@ -344,6 +344,27 @@ def whisper_cjk_unsafe_normalize(text: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def code_switching_examples() -> dict[str, dict[str, list[int]]]:
+    """Shared inputs for E14-03 and Figure 65. Each pair is [edits, reference units]."""
+    pairs = {
+        "equiv": ("我们今天用 Python 跑一个 Transformer 模型，效果很好。",
+                  "我们今天用 python 跑一个 Transformer 模型, 效果很好"),
+        "one_word": ("请打开 Whisper 模型", "请打开 WavLM 模型"),
+    }
+    examples = {}
+    for key, (ref, hyp) in pairs.items():
+        alignments = {
+            "unsafe_regex": compute_wer(ref, hyp, normalizer="whisper_cjk_unsafe"),
+            "cer": compute_cer(ref, hyp, strip_whitespace=True, strip_punct=False),
+            "mer": compute_mer(ref, hyp),
+        }
+        examples[key] = {
+            metric: [result["edit_distance"], result["n_ref"]]
+            for metric, result in alignments.items()
+        }
+    return examples
+
+
 def tokenize_wer(text: str) -> list[str]:
     """[Exact Algorithm] Whitespace word tokenizer (§14.3.1)."""
     s = text.strip()
