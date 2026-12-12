@@ -57,4 +57,3 @@ def dependency_map(root: Path) -> dict[str, tuple[str, ...]]:
 def chart_inputs(root: Path, name: str) -> tuple[str, ...]:
     key = name.split("_", 1)[0]
     return dependency_map(root)[key]
-

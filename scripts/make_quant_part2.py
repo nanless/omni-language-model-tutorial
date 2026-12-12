@@ -4253,7 +4253,7 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
 # ===========================================================================
 
 def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
-    # Split #5 (Part A): Clean 1x2 Tonal F0 Collapse & Recovery (E19-01 + E19-02); preserves all _oracle_fig80 keys!
+    # Split #5 (Part A): Clean 1x2 Tonal F0 Collapse & Recovery (E03-19 + E03-20); preserves all _oracle_fig80 keys!
     from codes.chapters.ch19.core.tonal_clinical_bio_toy import (
         code_switching_fertility_and_lid_drift,
         mandarin_four_tone_f0_contours,
@@ -4278,7 +4278,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     fig.subplots_adjust(wspace=0.35, top=0.82)
     add_takeaway_suptitle(fig, "低码率纯语义量化会抹平普通话四声基频，ToneUnit 与残差 VQ 可将准确率拉回 98%+")
 
-    # (a) Mandarin 4-tone /ma/ f0 contours from E19-01 vs low-bitrate semantic-only collapse
+    # (a) Mandarin 4-tone /ma/ f0 contours from E03-19 vs low-bitrate semantic-only collapse
     ax = axes[0]
     u = np.linspace(0.0, 1.0, 60)
     tone_keys = [
@@ -4303,12 +4303,12 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(95, 305)
     ax.set_xlabel("音节归一化时间进度")
-    ax.set_ylabel("基频 $f_0$ 轮廓（Hz，E19-01）")
+    ax.set_ylabel("基频 $f_0$ 轮廓（Hz，E03-19）")
     ax.set_title("(a) 普通话四声 /ma/ 基频轮廓与纯语义量化坍塌", fontsize=10.1, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="lower left", ncol=2, fontsize=8.0, frameon=True)
 
-    # (b) Exact E19-02 Tone classification accuracy & Pitch RMSE (cents) — strictly aligned on same integer x!
+    # (b) Exact E03-20 Tone classification accuracy & Pitch RMSE (cents) — strictly aligned on same integer x!
     ax = axes[1]
     toks = ["纯语义\n单码本", "ToneUnit\nFSQ (5×5×5)", "残差基频 VQ\n(16 码字)"]
     sem_acc = round(float(tonal_res["semantic_tone_acc"]) * 100.0, 2)
@@ -4357,7 +4357,7 @@ def make_fig80_ch18_tonal_f0_collapse() -> tuple[Path, dict[str, Any]]:
     ax.set_ylabel("四声辨别准确率（%，左轴 ↑）")
     ax_r.set_ylabel("基频误差 RMSE（cents，右轴 ↓）")
     style_dual_axis(ax, ax_r, PALETTE["teal"], PALETTE["blue"])
-    ax.set_title("(b) E19-02 声调恢复：纯语义 vs. ToneUnit / 残差 VQ", fontsize=10.1, pad=8)
+    ax.set_title("(b) E03-20 声调恢复：纯语义 vs. ToneUnit / 残差 VQ", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     h_acc = Patch(facecolor=PALETTE["teal"], edgecolor="#222222", lw=0.6, label="声调恢复达标方案（左轴 ↑）")
     h_fail = Patch(facecolor=PALETTE["rust"], edgecolor="#222222", lw=0.6, label="红柱 = 低于及格线的坍塌基线")
@@ -4420,7 +4420,7 @@ def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
     ax.set_xlim(-0.55, 2.55)
     ax.set_ylim(0, 4.35)
     ax.set_ylabel("12.5 Hz 音/文 token 长度比（静态 BPE）")
-    ax.set_title("(a) 三语种 12.5 Hz 音频与 BPE 文本 token 长度比（E19-03）", fontsize=10.1, pad=8)
+    ax.set_title("(a) 三语种 12.5 Hz 音频与 BPE 文本 token 长度比（E05-19）", fontsize=10.1, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
 
     # (b) No-LAL (-1.20) vs +LAL (+1.59) log-margin flip bars with centered 0 line, green safe / red mis-ID zones!
@@ -4451,7 +4451,7 @@ def make_fig80b_ch18_codeswitch_bpe_lal() -> tuple[Path, dict[str, Any]]:
                 zorder=8)
     add_better_corner(ax, "up-left", "↑ 边际越正判别越稳", xy=(0.03, 0.96))
     ax.set_xticks(xm)
-    ax.set_xticklabels(["无 LAL 声学先验\n(单语同音漂移)", "+LAL 声学语种对齐\n(E19-03 纠偏)"], fontsize=8.5)
+    ax.set_xticklabels(["无 LAL 声学先验\n(单语同音漂移)", "+LAL 声学语种对齐\n(E05-19 纠偏)"], fontsize=8.5)
     ax.set_xlim(-0.55, 1.55)
     ax.set_ylim(-2.15, 2.65)
     ax.set_ylabel("中英混读声学 LID 对数边际（正=正确）")
