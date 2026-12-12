@@ -1,0 +1,248 @@
+// Optional browser integration check. Node 22+, Chrome/Chromium. No npm installs.
+// Uses an anonymous CDP pipe and a fresh profile. No connection to running browsers.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { once } from "node:events";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+const chrome = process.env.CHROME_BIN || [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+].find(existsSync);
+assert(chrome && existsSync(chrome), "Set CHROME_BIN to the Chrome executable.");
+const here = new URL(".", import.meta.url);
+const labs = readdirSync(here).filter(file => /^lab0[1-6]_.*\.html$/.test(file)).sort();
+assert.equal(labs.length, 6);
+
+const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
+const proc = spawn(chrome, [
+  "--headless=new", "--mute-audio", "--disable-background-networking", "--disable-sync",
+  "--disable-extensions", "--no-first-run", "--no-default-browser-check", "--disable-component-update",
+  "--remote-debugging-pipe", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + profile, "about:blank"
+], { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
+const stopped = once(proc, "exit");
+const pending = new Map(), errors = [];
+let lastError = "", id = 0, buffer = "";
+proc.stderr.setEncoding("utf8").on("data", s => { lastError = (lastError + s).slice(-1500); });
+proc.stdio[4].setEncoding("utf8").on("data", chunk => {
+  const frames = (buffer + chunk).split("\0");
+  buffer = frames.pop();
+  for (const frame of frames) {
+    const msg = JSON.parse(frame);
+    if (pending.has(msg.id)) pending.get(msg.id)(msg);
+    if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails);
+    if (msg.method === "Network.requestWillBeSent" && /^https?:/.test(msg.params.request.url)) {
+      errors.push("Unexpected request " + msg.params.request.url);
+    }
+  }
+});
+function send(method, params = {}, sessionId) {
+  return new Promise((resolve, reject) => {
+    const seq = ++id;
+    const timer = setTimeout(() => {
+      pending.delete(seq);
+      reject(new Error(method + " timed out. " + lastError));
+    }, 60000);
+    pending.set(seq, msg => {
+      clearTimeout(timer);
+      pending.delete(seq);
+      if (msg.error) reject(new Error(method + ": " + msg.error.message));
+      else resolve(msg.result);
+    });
+    proc.stdio[3].write(JSON.stringify({ id: seq, method, params, sessionId }) + "\0");
+  });
+}
+
+// Runs within the checked file. Assertions read the rendered DOM, never the model functions.
+async function replay(n, lang) {
+  const names = [], other = lang === "en" ? "zh-CN" : "en";
+  const require = (ok, message) => { if (!ok) throw new Error(message); };
+  function el(selector) {
+    const item = document.querySelector(selector);
+    require(item, "Missing " + selector);
+    return item;
+  }
+  const read = key => el("#" + key).textContent.trim().replace(/\s+/g, " ");
+  const visible = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+  function click(selector) {
+    const item = el(selector);
+    require(visible(item) && !item.disabled, "Inactive " + selector);
+    item.click();
+  }
+  function slide(key, value) {
+    const input = el("#" + key);
+    require(visible(input), "Hidden " + key);
+    input.value = String(value);
+    for (const event of ["input", "change"]) input.dispatchEvent(new Event(event, { bubbles: true }));
+    require(+input.value === value, key + " rejected " + value);
+  }
+  function state(name, expected = {}, locale = lang) {
+    names.push(name);
+    require(document.documentElement.lang === locale && !navigator.onLine, name + " language or network");
+    const root = locale === "en" ? "../../../site_en/" : "../../../site/";
+    const links = document.querySelectorAll("a[data-site-page]");
+    require(links.length >= 2 && el("a.back-pill").dataset.sitePage === "index.html", "Missing navigation");
+    for (const a of links) require(a.getAttribute("href") === root + a.dataset.sitePage, "Bad link " + a.href);
+    const body = document.body.innerText.replace(read("langBtn"), "");
+    if (locale === "en") require(!/\p{Script=Han}/u.test(body), "CJK leak " + name);
+    require(!/\b(?:NaN|Infinity)\b/.test(body), "Nonfinite " + name);
+    require(document.documentElement.scrollWidth <= innerWidth + 1, "Page overflow " + name);
+    for (const player of document.querySelectorAll("audio")) {
+      require(player.paused && !player.autoplay && player.src.startsWith("blob:"), "Audio " + player.id);
+    }
+    const plots = [...document.querySelectorAll("canvas")].filter(visible);
+    require(plots.length > 0, "Missing live plot " + name);
+    for (const plot of plots) {
+      const { width, height } = plot;
+      const rgba = new Uint32Array(plot.getContext("2d").getImageData(0, 0, width, height).data.buffer);
+      require(rgba.some(pixel => pixel !== rgba[0]), "Blank " + plot.id);
+    }
+    for (const [key, wanted] of Object.entries(expected)) {
+      const value = read(key);
+      require(visible(el("#" + key)) && (typeof wanted === "string" ? wanted === value : wanted.test(value)),
+        name + " " + key + " got " + value + ", expected " + wanted);
+    }
+  }
+  function tab(key) {
+    require(el("#tab-" + key).ariaSelected === "true" && visible(el("#panel-" + key)), "Tab " + key);
+  }
+  async function awaitSpeech() {
+    click("#runBtn");
+    for (let i = 0; i < 180; i++) {
+      if (read("playheadBadge").includes("SPEAK")) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw new Error(read("playheadBadge"));
+  }
+  if (n === 1) {
+    state("default", { outBitrate: "256 kbps" });
+    click("#toneToggle"); click('[data-q="1"]');
+    state("tone-Q1", { outBitrate: "75 bps", outSnr: "5.2 dB", outF0: "26.9%" });
+    click('[data-q="8"]');
+    state("tone-Q8", { outBitrate: "600 bps", outSnr: "16.4 dB", outF0: "97.6%" });
+    const rms = read("pcmMeasurement");
+    click("#phaseToggle");
+    require(read("pcmMeasurement") !== rms, "Fixed perturbation was ignored");
+    state("fixed", { outSnr: "16.4 dB" });
+    slide("qRange", 0);
+    state("fixed-Q1", { outBitrate: "75 bps" });
+    click("#resetBtn");
+    require(!el("#toneToggle").checked && !el("#phaseToggle").checked, "Tone reset");
+    state("reset", { outBitrate: "256 kbps" });
+  } else if (n === 2) {
+    state("default", { outSteps: /^382 /, outKv: /47\.8 MiB/, sameDuration: /3000 .*382 / });
+    click("#stepBtn");
+    state("step", { stepBadge: "Step 6 / 11" });
+    click("#ceToggle");
+    state("flatten-600s", { outSteps: /^360,?000 /, outKv: /43\.95 GiB/, sameDuration: /360000 .*45007 / });
+    click("#ceToggle"); click('[data-mode="tmrope80"]');
+    state("TM-RoPE80", { outSteps: /^4,?320 / });
+    click('[data-mode="flatten"]'); click('[data-dur="120"]');
+    state("fixed-flat", { outSteps: /^12,?000 / });
+    click('[data-mode="delay"]');
+    state("fixed-delay", { outSteps: /^1,?507 / });
+    click("#resetBtn");
+    state("reset-step", { stepBadge: "Step 1 / 11" });
+  } else if (n === 3) {
+    state("default", { cfgVal: "2.0", outClip: "0.0%" });
+    click("#ceCfgToggle");
+    state("cfg8", { cfgVal: "8.0", outClip: "42.0%", pcmStats: /[1-9]\d*\/\d+/ });
+    click("#ceCollapseToggle");
+    state("euler2", { outErr: "3.97" });
+    click('[data-mode="meanflow"]');
+    state("meanflow", { outErr: "0.00" });
+    click("#resetBtn");
+    state("reset", { cfgVal: "2.0", nfeVal: /^8 /, pcmStats: / 0\/\d+/ });
+  } else if (n === 4) {
+    const idle = { playheadBadge: /IDLE$/, budgetNote: /= 1150 ms/ };
+    state("default", idle);
+    click("#bargeBtn"); state("idle-guard", idle);
+    click("#cafeToggle"); state("cafe", { summaryBox: /11[～–]12/ });
+    await awaitSpeech(); state("cascade-speak", { playheadBadge: /SPEAK$/ });
+    click("#bargeBtn"); state("cascade-backchannel", { playheadBadge: /ROLLBACK$/ });
+    click('[data-mode="duplex"]'); await awaitSpeech();
+    state("duplex-speak", { playheadBadge: /SPEAK$/, budgetNote: /= 320 ms/ });
+    click("#bargeBtn"); state("duplex-backchannel", { playheadBadge: /DUAL$/ });
+    click("#cafeToggle"); click("#bargeBtn"); state("duplex-barge", { playheadBadge: /ROLLBACK$/ });
+    slide("netRange", 200); state("net", { budgetNote: /= 440 ms/ });
+    click("#resetBtn"); state("reset", idle);
+    click("#cafeToggle");
+  } else if (n === 5) {
+    state("default", { outMos: "4.41" });
+    const sigma = L => Math.sqrt((0.1 * 1.15 ** 2 + 0.00025 ** 2) / L).toFixed(6);
+    click("#tab-gspo"); tab("gspo");
+    state("gspo", { gspoTheory: new RegExp(sigma(128)) });
+    click('[data-seqlen="512"]');
+    state("L512", { gspoTheory: new RegExp(sigma(512)), badgeGspo: /L=512/ });
+    click("#tab-diffro"); tab("diffro"); state("diffro", { tgVal: "1.00" });
+    slide("tgRange", 0.05);
+    state("cold", { tgVal: "0.05", diffroRuns: /0\.05/, outDiff: /^\d+\.\d+×/ });
+    slide("tgRange", 3); state("hot", { tgVal: "3.00" });
+    click("#ceABtn"); tab("grpo"); state("ceA-GRPO", { outCol: /^100/, outAdv: /^0(?:\.0+)?$/ });
+    click("#ceBBtn"); tab("wer"); state("ceB-WER", { outMos: "3.27" });
+    click("#resetBtn"); state("reset", { outMos: "4.41" });
+    require(read("tgVal") === "1.00" && read("badgeGspo").includes("L=128"), "Lab 5 reset");
+  } else {
+    const baseline = { outVram: "10.31 GiB", outStreams: /^140\b/, outPesq: "3.16" };
+    state("default", baseline);
+    slide("targetRange", 141);
+    state("over-budget", { ...baseline, outTarget: /141.*(超出|exceeds)/ });
+    click("#tab-6b"); tab("6b"); state("FOA", { outDoa: "+45.0°" });
+    click("#ceBBtn"); tab("6b"); state("ceB-mono", { outDoa: /无解|N\/A/, outInt: "0.000" });
+    click("#ceABtn"); tab("6a"); state("ceA-INT4", { outPesq: "2.32", outStreams: /^140\b/ });
+    click("#resetBtn"); state("reset", { ...baseline, outTarget: /^140 / });
+  }
+  click("#langBtn"); state("switch", n === 4 ? { summaryBox: /11[～–]12/ } : {}, other);
+  click("#langBtn"); state("roundtrip", n === 4 ? { summaryBox: /11[～–]12/ } : {});
+  return names;
+}
+
+try {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const page = (method, args) => send(method, args, sessionId);
+  for (const domain of ["Page", "Network", "Runtime"]) await page(domain + ".enable");
+  await page("Network.setBlockedURLs", { urls: ["http://*", "https://*"] });
+  await page("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  console.log((await send("Browser.getVersion")).product);
+  let count = 0;
+  const failures = [];
+  for (const width of [390, 1366]) for (const lang of ["en", "zh-CN"]) {
+    await page("Emulation.setDeviceMetricsOverride", { width, height: 850, mobile: width === 390, deviceScaleFactor: 1 });
+    for (const [i, file] of labs.entries()) {
+      const url = new URL(file + (lang === "en" ? "?lang=en" : ""), here).href;
+      const nav = await page("Page.navigate", { url });
+      assert(!nav.errorText, nav.errorText);
+      let loaded = false;
+      for (let retry = 0; retry < 120 && !loaded; retry++) {
+        await delay(40);
+        const res = await page("Runtime.evaluate", { expression: "document.readyState === 'complete' && location.href === " + JSON.stringify(url) });
+        loaded = res.result.value;
+      }
+      assert(loaded, "Loading " + url);
+      const result = await page("Runtime.evaluate", {
+        expression: "(" + replay.toString() + ")(" + (i + 1) + ", " + JSON.stringify(lang) + ")",
+        awaitPromise: true, returnByValue: true
+      });
+      assert.deepEqual(errors, []);
+      if (result.exceptionDetails) {
+        const message = [width, lang, file, result.exceptionDetails.exception?.description].join(" ");
+        failures.push(message);
+        console.error(message);
+        continue;
+      }
+      count += result.result.value.length;
+      console.log(width, lang, file, result.result.value.join(","));
+    }
+  }
+  assert.deepEqual(failures, []);
+  console.log("PASS: 24 muted offline runs,", count, "states");
+} finally {
+  if (proc.exitCode === null && !proc.signalCode) proc.kill("SIGTERM");
+  const timeout = setTimeout(() => proc.kill("SIGKILL"), 5000);
+  await stopped.finally(() => clearTimeout(timeout));
+  rmSync(profile, { recursive: true, force: true, maxRetries: 4 });
+}

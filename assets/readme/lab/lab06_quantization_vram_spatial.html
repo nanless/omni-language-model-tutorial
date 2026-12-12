@@ -160,7 +160,7 @@
     <div class="guide-grid">
       <div class="guide-step">
         <strong><span class="gnum">①</span><span data-i18n="g1Head">点这里 · 揭穿“声码器 INT4”陷阱</span></strong>
-        <span data-i18n="g1Body">在默认 Tab 6A 先听 T-Mimi 清晰语音，再点“反例 A”听刺耳金属蜂鸣——并盯住 H100 并发路数：居然一路都没多出来（+0 路）！</span>
+        <span data-i18n="g1Body">在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。比较 T-Mimi 和声码器全 INT4 的上限与模拟音质分。</span>
       </div>
       <div class="guide-step">
         <strong><span class="gnum">②</span><span data-i18n="g2Head">拖这里 · 亲手拉爆峰度 κ 与空间坍缩</span></strong>
@@ -198,7 +198,7 @@
   <section id="panel-6a" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-6a">
     <div class="step-bar">
       <h2 id="pa-h" style="margin:0" data-i18n="paTitle">Tab 6A / 三子系统异构量化与 H100 显存并发计算器（第 13 章）</h2>
-      <span class="badge" id="paBadge">VRAM: 11.2 GiB · H100: 140 路</span>
+      <span class="badge" id="paBadge">—</span>
     </div>
 
     <!-- Killer Engineering Takeaway Banner -->
@@ -247,6 +247,11 @@
           </div>
         </div>
 
+        <div class="slider-block">
+          <label for="targetRange" id="targetLabel"></label>
+          <input type="range" id="targetRange" min="1" max="256" step="1" value="140">
+          <output for="targetRange" id="outTarget"></output>
+        </div>
         <div class="vol-warn" data-i18n="volWarnA">🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。</div>
         <audio id="vocPlayer" controls preload="metadata" aria-label="声码器量化试听播放器"></audio>
       </div>
@@ -255,15 +260,15 @@
         <div class="kpi-grid">
           <div class="kpi-card" id="cardVram">
             <p class="k" data-i18n="mVram">总运行显存 (1 路)</p>
-            <p class="v" id="outVram">10.48 GiB</p>
+            <p class="v" id="outVram">—</p>
             <p class="s" id="subVram">单卡 80 GiB 内</p>
             <p class="gloss" data-i18n="gVram">常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。</p>
           </div>
           <div class="kpi-card good" id="cardStreams">
-            <p class="k" data-i18n="mStreams">H100 80G 并发上限</p>
-            <p class="v" id="outStreams">140 路</p>
-            <p class="s" id="subWall">显存 140 · 带宽 359</p>
-            <p class="gloss" data-i18n="gStreams">单张 H100 可同时服务多少路实时语音；↑越大越省钱。</p>
+            <p class="k" data-i18n="mStreams">H100 并发估算上限</p>
+            <p class="v" id="outStreams">—</p>
+            <p class="s" id="subWall">—</p>
+            <p class="gloss" data-i18n="gStreams">只读结果取显存、带宽两种上限的较小值。实际并发还受算力、调度与响应时限约束。</p>
           </div>
           <div class="kpi-card good" id="cardPesq">
             <p class="k" data-i18n="mPesq">声码器 PESQ-WB</p>
@@ -481,7 +486,7 @@
   </section>
 
   <details>
-    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 12、14 章 &amp; 附录 C）</summary>
+    <summary data-i18n="mathSum">展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 13、15 章 &amp; 附录 C）</summary>
     <div id="mathBody" style="margin-top:.55rem;line-height:1.65;"></div>
   </details>
 </main>
@@ -530,7 +535,7 @@ const Lab6 = (function () {
     return 2.0;
   }
 
-  // Panel 6A: Three-Subsystem Heterogeneous Quantization & VRAM + H100 Streams (Ch 13 Eqs 13-3, 12-4, §13.3)
+  // Panel 6A: Three-Subsystem Heterogeneous Quantization & VRAM + H100 Streams (Ch 13 Eqs 13-3, 13-4, §13.3)
   function computeQuantSystem(modelKey, llmPrec, encPrec, vocPrec) {
     const m = MODELS[modelKey] || MODELS["7b"];
     const bLlm = bytesPerParam(llmPrec, false);
@@ -1034,6 +1039,7 @@ const Lab6 = (function () {
 
   let state = {
     activeTab: "6a",
+    target: 140,
     model: "7b",
     llmPrec: "int8",
     encPrec: "int8",
@@ -1086,7 +1092,7 @@ const Lab6 = (function () {
       intro: "关联第 13 章、第 15 章与附录 C（§22.6）。已清晰拆分为 6A / 6B 两个独立页签：点击上方任意关键反例会自动切到对应面板，绝不在屏外静默变化！",
       guideTitle: "🧭 新手 3 步探索指南（先听反例 → 再拖峰度与罗盘 → 推广到大模型）",
       g1Head: "点这里 · 揭穿“声码器 INT4”陷阱",
-      g1Body: "在默认 Tab 6A 先听 T-Mimi 清晰语音，再点“反例 A”听刺耳金属蜂鸣——并盯住 H100 并发路数：居然一路都没多出来（+0 路）！",
+      g1Body: "在 6A 选择 7B、主干与编码器 INT8，目标设为 141 路。比较 T-Mimi 和声码器全 INT4 的上限与模拟音质分。",
       g2Head: "拖这里 · 亲手拉爆峰度 κ 与空间坍缩",
       g2Body: "拖动 6A 下方的“重尾离群峰度 κ”滑块看 4-bit SQNR 骤跌 >12 dB；再点“反例 B”（自动切 6B）戴耳机听 3D 声像瞬间塌陷正中！",
       g3Head: "推广到真实部署与空间音频大模型",
@@ -1108,8 +1114,8 @@ const Lab6 = (function () {
       volWarnA: "🔊 声码器量化试听安全提示：请先调低音量再播放。禁止自动播放，所有声码器精度共用固定导出增益（0.24）。仅切换声码器精度会刷新下方音频，拖动峰度或切换 LLM 不会打断试听。",
       mVram: "总运行显存 (1 路)",
       gVram: "常驻权重 + 10 分钟 KV 缓存；声码器仅占极小零头。",
-      mStreams: "H100 80G 并发上限",
-      gStreams: "单张 H100 可同时服务多少路实时语音；↑越大越省钱。",
+      mStreams: "H100 并发估算上限",
+      gStreams: "只读结果取显存、带宽两种上限的较小值。实际并发还受算力、调度与响应时限约束。",
       mPesq: "声码器 PESQ-WB",
       gPesq: "满分 4.5；>3.1 清晰自然，2.3 像破旧对讲机伴金属滋滋声。",
       kLex: "LLM 词义 ΔchrF",
@@ -1155,7 +1161,7 @@ const Lab6 = (function () {
       mInt: "归一化有功声强 ||I_a||/E",
       capCompass: "(b1) 可拖拽 2D 方位角罗盘（点击/拖动声源 · 绿箭头 = 有功声强矢量 I_a）",
       capBfmt: "(b2) AmbiX 四通道 (W_FOA, Y, Z, X) 幅值与左右耳双耳渲染电平对比",
-      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 12、14 章 & 附录 C）"
+      mathSum: "展开查看异构量化显存公式、重尾峰度 SQNR 与 AmbiX FOA 方程（第 13、15 章 & 附录 C）"
     },
     en: {
       pageTitle: "Lab 6 · Heterogeneous Quantization, VRAM & FOA Spatial Audio Lab",
@@ -1184,7 +1190,7 @@ const Lab6 = (function () {
       intro: "Bridging Chapter 13, Chapter 15 & Appendix C (§22.6). Split cleanly into Tabs 6A and 6B: clicking either counterexample automatically switches to the matching tab—zero off-screen surprises!",
       guideTitle: "🧭 3-Step Guided Discovery (Hear Counterexample → Drag Kurtosis & Compass → Scale to Production)",
       g1Head: "Click Here · Expose the Vocoder INT4 Trap",
-      g1Body: "In Tab 6A, play clean T-Mimi speech, then click Counterexample A to hear harsh metallic buzz—while H100 concurrent streams gain literally +0!",
+      g1Body: "In 6A select 7B, INT8 backbone and INT8 encoder. Set a target of 141 streams. Compare estimated limits and simulated quality for T-Mimi and full INT4 vocoders.",
       g2Head: "Drag Here · Crash 4-bit SQNR & Collapse 3D Space",
       g2Body: "Drag the Kurtosis κ slider in 6A to watch 4-bit SQNR drop >12 dB; then click Counterexample B (auto-opens 6B) on headphones to hear 3D audio snap dead-center!",
       g3Head: "Generalize to Production Omni Systems",
@@ -1192,9 +1198,9 @@ const Lab6 = (function () {
       ceABtn: "⚡ Counterexample A: Vocoder Full INT4 (Opens 6A · +0 Streams Yet Metallic Buzz)",
       ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
-      tab6aK: "TAB 6A · CH. 12 & APP. C (DEFAULT)",
+      tab6aK: "TAB 6A · CH. 13 & APP. C (DEFAULT)",
       tab6aN: "3-Subsystem Quantization, VRAM & Kurtosis κ",
-      tab6bK: "TAB 6B · CH. 14 SPATIAL AUDIO",
+      tab6bK: "TAB 6B · CH. 15 SPATIAL AUDIO",
       tab6bN: "4-Channel FOA Spatial Field & Mono Collapse",
       paTitle: "Tab 6A / Three-Subsystem Heterogeneous Quantization & H100 VRAM Calculator (Ch. 13)",
       llmHead: "1. LLM Backbone Size & Precision",
@@ -1206,8 +1212,8 @@ const Lab6 = (function () {
       volWarnA: "🔊 Vocoder Safety Notice: Lower your volume before playing. Autoplay is disabled and all vocoder modes share a fixed export gain (0.24). Only vocoder precision changes refresh audio—kurtosis/LLM tweaks never interrupt playback.",
       mVram: "Total VRAM (1 Stream)",
       gVram: "Resident weights + 10-min KV cache; vocoder is a tiny sliver.",
-      mStreams: "H100 80G Max Streams",
-      gStreams: "Real-time concurrent streams per H100; higher = lower serving cost.",
+      mStreams: "H100 stream estimate",
+      gStreams: "Read-only minimum of VRAM and bandwidth limits. Compute, scheduling and deadlines can reduce actual concurrency.",
       mPesq: "Vocoder PESQ-WB",
       gPesq: "Scale up to 4.5; >3.1 sounds crisp, 2.3 sounds like a buzzy walkie-talkie.",
       kLex: "LLM Lexical ΔchrF",
@@ -1253,7 +1259,7 @@ const Lab6 = (function () {
       mInt: "Norm Intensity ||I_a||/E",
       capCompass: "(b1) Interactive 2D Azimuth Compass (Click/Drag Source · Green Arrow = Active Intensity I_a)",
       capBfmt: "(b2) AmbiX B-Format (W_FOA, Y, Z, X) Gains & Binaural Left/Right Ear Levels",
-      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 13, 14 & App. C)"
+      mathSum: "Expand Quantization VRAM, Heavy-Tail Kurtosis SQNR & AmbiX FOA Equations (Ch. 13, 15 & App. C)"
     }
   };
 
@@ -1798,6 +1804,12 @@ const Lab6 = (function () {
     const refTmimi = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "tmimi");
     const refVoc4 = Lab6.computeQuantSystem(state.model, state.llmPrec, state.encPrec, "int4");
     const streamGain = refVoc4.h100Streams - refTmimi.h100Streams;
+    document.getElementById("targetRange").value = String(state.target);
+    document.getElementById("targetLabel").textContent = zh ? "目标并发（路）" : "Target streams";
+    document.getElementById("outTarget").textContent = state.target +
+      (state.target > sys.h100Streams
+        ? (zh ? " 路，超出估算上限" : " exceeds the estimated limit")
+        : (zh ? " 路，在估算上限内" : " within the estimated limit"));
 
     // Killer Engineering Takeaway Banner
     const punchEl = document.getElementById("vocPunchline");
@@ -1865,8 +1877,8 @@ const Lab6 = (function () {
     } else {
       box.className = "note-box";
       box.textContent = zh
-        ? `健康异构量化配比：单路显存 ${sys.totalVram1StreamGib.toFixed(2)} GiB，单张 H100 80 GiB 稳扛 ${sys.h100Streams} 路（受限于 ${sys.bottleneck}）；声码器仅占 ${sys.vocWeightSharePct.toFixed(1)}% 权重，保留 ${state.vocPrec === "tmimi" ? "T-Mimi 末两层+线性头 FP32（PESQ 3.16，体积比 FP32 减 58%）" : "FP16（PESQ 3.21）"} 守住高保真波形。`
-        : `Healthy Heterogeneous Mix: 1-stream VRAM is ${sys.totalVram1StreamGib.toFixed(2)} GiB, supporting ${sys.h100Streams} streams on 1×H100 80 GiB (${sys.bottleneck}-bound). Keeping ${state.vocPrec === "tmimi" ? "T-Mimi INT8+FP32 tail (PESQ 3.16, -58% size)" : "FP16 (PESQ 3.21)"} protects waveform quality at tiny weight cost.`;
+        ? `健康异构量化配比：单路显存 ${sys.totalVram1StreamGib.toFixed(2)} GiB，单张 H100 80 GiB 估算上限为 ${sys.h100Streams} 路（受限于 ${sys.bottleneck}）；声码器仅占 ${sys.vocWeightSharePct.toFixed(1)}% 权重，保留 ${state.vocPrec === "tmimi" ? "T-Mimi 末两层+线性头 FP32（PESQ 3.16，体积比 FP32 减 58%）" : "FP16（PESQ 3.21）"} 守住高保真波形。`
+        : `Healthy Heterogeneous Mix: 1-stream VRAM is ${sys.totalVram1StreamGib.toFixed(2)} GiB, with an estimated upper bound of ${sys.h100Streams} streams on 1×H100 80 GiB (${sys.bottleneck}-bound). Keeping ${state.vocPrec === "tmimi" ? "T-Mimi INT8+FP32 tail (PESQ 3.16, -58% size)" : "FP16 (PESQ 3.21)"} protects waveform quality at tiny weight cost.`;
     }
 
     // Update Interactive Kurtosis Microscope (App C fig87) — cached by kurtScale for 60fps!
@@ -2005,12 +2017,12 @@ const Lab6 = (function () {
     const sqClean = SQ_CLEAN_REF;
     const sqOutlier = SQ_OUTLIER_REF;
     document.getElementById("mathBody").innerHTML = zh
-      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 12-3～12-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。声码器仅占 <code>1%～6%</code> 权重，强压 INT4 几乎零并发收益却毁音质。</p>
+      ? `<p>• <b>Tab 6A · 双流显存账本与 H100 并发（式 13-3～13-4）</b>：统一采用二进制 <code>GiB = 2³⁰ B</code>；<code>C_max = min(⌊(80 - M_static)/M_KV1⌋, ⌊(η_bw·B_HBM/f_r - W_act)/(S·K_tok)⌋)</code>。声码器仅占 <code>1%～6%</code> 权重，强压 INT4 几乎零并发收益却毁音质。</p>
          <p>• <b>Tab 6A · 重尾离群峰度 κ 与 4-bit SQNR 塌陷（附录 C 图 87，E13-07）</b>：1% 离群激活放大 <code>α</code> 倍把等方差峰度推高至 <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>，令 4-bit 逐张量 SQNR 由 <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> 骤跌至 <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code>（<code>-${ht.drop4Db.toFixed(1)} dB</code>）；在 E13-07 32×64 矩阵（<code>12×</code> 离群通道，超额峰度 <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>）上，逐通道缩放立即挽回 <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code>（相对纯净 <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>）。</p>
-         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 14-12～14-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
-      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 13-3–12-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. Vocoder weights are only <code>1–6%</code>—INT4 gains ~0 streams while destroying audio.</p>
+         <p>• <b>Tab 6B · AmbiX FOA 有功声强与单声道零 Fisher 信息（式 15-12～15-16）</b>：<code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ·s[n]</code>，<code>I_a = Re(W_FOA* · [X, Y, Z]ᵀ)</code>，<code>φ̂ = atan2(I_y, I_x)</code>，<code>ψ = 1 - ||I_a|| / E</code>；单声道混缩置 <code>Y=Z=X=0 ⇒ I_a ≡ 0</code> 且方向 Fisher 信息恒为零。</p>`
+      : `<p>• <b>Tab 6A · Omni VRAM Ledger &amp; H100 Streams (Eqs. 13-3–13-4)</b>: Binary <code>GiB = 2³⁰ B</code>; <code>C_max = min(C_max^VRAM, C_max^BW)</code> under H100 80 GiB &amp; 3.35 TB/s HBM3 at 12.5 Hz. Vocoder weights are only <code>1–6%</code>—INT4 gains ~0 streams while destroying audio.</p>
          <p>• <b>Tab 6A · Heavy-Tail Kurtosis κ &amp; 4-Bit SQNR Collapse (App. C Fig. 87, E13-07)</b>: Scaling 1% outlier activations by <code>α=${state.kurtScale.toFixed(1)}×</code> raises kurtosis to <code>κ=${ht.kurtosisHeavy.toFixed(1)}</code>, dropping 4-bit per-tensor SQNR from <code>${ht.sqnr4GaussDb.toFixed(1)} dB</code> to <code>${ht.sqnr4HeavyDb.toFixed(1)} dB</code> (<code>-${ht.drop4Db.toFixed(1)} dB</code>); on E13-07's 32×64 matrix (12× channel, excess kurtosis <code>${sqOutlier.excessKurtosis.toFixed(1)}</code>), per-channel scaling recovers <code>+${sqOutlier.perChannelGainDb.toFixed(2)} dB</code> (vs clean <code>${sqClean.sqnrPerTensorDb.toFixed(2)} dB</code>).</p>
-         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 15-12–14-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
+         <p>• <b>Tab 6B · AmbiX FOA Active Intensity &amp; Zero-Fisher Mono Collapse (Eqs. 15-12–15-16)</b>: <code>[W_FOA, Y, Z, X]ᵀ = [1, cosθ sinφ, sinθ, cosθ cosφ]ᵀ s[n]</code>, <code>I_a = Re(W_FOA* v)</code>, <code>φ̂ = atan2(I_y, I_x)</code>, <code>ψ = 1 - ||I_a||/E</code>; mono downmix sets <code>Y=Z=X=0 ⇒ I_a = 0</code> and zero Fisher information.</p>`;
   }
 
   // ---- Tab Events (Click + Keyboard Arrows) ----
@@ -2065,6 +2077,10 @@ const Lab6 = (function () {
   compassEl.addEventListener("pointercancel", () => { draggingCompass = false; });
 
   // ---- Tab 6A Controls (Non-killing audio!) ----
+  document.getElementById("targetRange").addEventListener("input", e => {
+    state.target = Number(e.target.value);
+    updatePanelA(false);
+  });
   document.querySelectorAll("button[data-model]").forEach(btn => {
     btn.addEventListener("click", () => { state.model = btn.dataset.model; updateAll(false, false); });
   });
@@ -2147,6 +2163,7 @@ const Lab6 = (function () {
   document.getElementById("resetBtn").addEventListener("click", () => {
     state.model = "7b"; state.llmPrec = "int8"; state.encPrec = "int8"; state.vocPrec = "tmimi";
     state.kurtScale = 7.0;
+    state.target = 140;
     state.azDeg = 45; state.elDeg = 0; state.monoDownmix = false;
     state.ceA = false; state.ceB = false;
     updateAll(true, true);

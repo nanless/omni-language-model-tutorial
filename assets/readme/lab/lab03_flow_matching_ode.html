@@ -162,6 +162,7 @@
       </div>
       <audio id="player" controls preload="metadata" aria-labelledby="ctrl-h"></audio>
 
+      <button type="button" id="resetBtn"></button>
       <label class="toggle">
         <input id="ceCfgToggle" type="checkbox">
         <span data-i18n="ceCfgLabel">关键反例 A：拉满 CFG w_cfg = 8.0（触发共振峰过冲与刺耳金属削波失真）</span>
@@ -186,7 +187,7 @@
         <div class="metric-row">
           <span data-i18n="mSnr">共振峰谱 SNR</span>
           <div class="meter ok"><span id="barSnr" style="width:82%"></span></div>
-          <output class="val" id="outSnr">23.3 dB</output>
+          <output class="val" id="outSnr">—</output>
         </div>
         <p class="metric-gloss" data-i18n="gSnr">人话：合成元音的清晰保真度（↑ 越高越通透；>18 dB 接近无损，<12 dB 发闷杂音）。</p>
       </div>
@@ -208,11 +209,12 @@
       </div>
       <div class="metric-item">
         <div class="metric-row">
-          <span data-i18n="mClip">过冲削波能量</span>
+          <span data-i18n="mClip">预设削波估计</span>
           <div class="meter warn"><span id="barClip" style="width:4%"></span></div>
           <output class="val" id="outClip">0.0%</output>
         </div>
-        <p class="metric-gloss" data-i18n="gClip">人话：共振峰被 CFG 拉爆超过天花板的比例（↓ 应为 0%；>20% 出现刺耳金属破音）。</p>
+        <p class="metric-gloss" id="pcmStats"></p>
+        <p class="metric-gloss" data-i18n="gClip">按 CFG 和步数映射。令 u=max(0,w−2.5)/5.5，估计为 42u^1.65%，弯曲路径不超过两步再加 12 个百分点，上限 68%。</p>
       </div>
       <div id="explainBox" class="note-box" aria-live="polite"></div>
 
@@ -462,6 +464,7 @@ const Lab3 = (function () {
 
   function synthesizeAudio(sim, isRef) {
     const pcm = new Float32Array(NSAMP);
+    let limitedCount = 0;
     const vowels = [
       { f1: 730, f2: 1090, f3: 2440 },
       { f1: 300, f2: 2250, f3: 3000 },
@@ -508,6 +511,7 @@ const Lab3 = (function () {
         const drive = 1.0 + 3.4 * (ov ** 1.5);
         s = Math.tanh(s * drive) * (1.0 + 0.22 * ov);
         if (ov > 0.65) {
+          if (Math.abs(s * 1.35) > 0.82) limitedCount++;
           s = Math.max(-0.82, Math.min(0.82, s * 1.35));
         }
       }
@@ -515,6 +519,7 @@ const Lab3 = (function () {
       const env = (p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0));
       pcm[i] = EXPORT_GAIN * env * s;
     }
+    pcm.limitedCount = limitedCount;
     return pcm;
   }
 
@@ -602,8 +607,8 @@ const Lab3 = (function () {
       gNfe: "人话：神经网络总共跑了几遍（↓ 越少越省 GPU；未蒸馏 CFG 每步要跑 2 遍）。",
       mLat: "单块声码 TTFA",
       gLat: "人话：算出第一段声音要等多久（↓ 越低越跟手；<100 ms 才适合实时全双工对话）。",
-      mClip: "过冲削波能量",
-      gClip: "人话：共振峰被 CFG 拉爆超过天花板的比例（↓ 应为 0%；>20% 出现刺耳金属破音）。",
+      mClip: "预设削波估计",
+      gClip: "按 CFG 和步数映射。令 u=max(0,w−2.5)/5.5，估计为 42u^1.65%，弯曲路径不超过两步再加 12 个百分点，上限 68%。",
       glossH: "💡 新手人话速查：图中三个核心词什么意思？",
       gloss1: "• NFE（步数）：就像雕塑师雕刻的刀数——直线路径几刀就成形，弯路路径少刀必翻车。",
       gloss2: "• w_cfg（听话旋钮）：把声音往“指令方向”猛推的倍率；拧太猛会把共振峰推穿天花板导致破音。",
@@ -655,8 +660,8 @@ const Lab3 = (function () {
       gNfe: "Plain meaning: total neural passes (fewer = cheaper; raw CFG runs 2 passes per step).",
       mLat: "Chunk Vocoder TTFA",
       gLat: "Plain meaning: time until first audio chunk plays (lower = snappier; <100 ms suits real-time chat).",
-      mClip: "Overshoot Clipping",
-      gClip: "Plain meaning: energy pushed past ceiling (keep near 0%; >20% causes metallic ringing).",
+      mClip: "Clipping estimate",
+      gClip: "Preset mapping with u=max(0,w−2.5)/5.5. Use 42u^1.65%, add 12 points for curved paths of at most two steps, cap at 68%.",
       glossH: "💡 Plain-English Quick Key: What do these 3 terms mean?",
       gloss1: "• NFE (steps): like chisel strokes sculpting speech from noise—straight paths need few strokes, curved paths fail at 2.",
       gloss2: "• w_cfg (guidance dial): how strongly to push toward the prompt; cranking too high blasts formants past clipping.",
@@ -915,11 +920,17 @@ const Lab3 = (function () {
     const spec = Lab3.computeSpectrum(sim, state.playRef);
     const audioKey = `${state.mode}:${state.nfe}:${state.wCfg.toFixed(1)}:${state.playRef}`;
     const badge = document.getElementById("audioSyncBadge");
+    const pcm = Lab3.synthesizeAudio(sim, state.playRef);
+    document.getElementById("resetBtn").textContent = zh ? "重置" : "Reset";
+    document.getElementById("pcmStats").textContent =
+      (zh ? "合成 PCM 内部限幅 " : "Samples limited during PCM synthesis ") +
+      pcm.limitedCount + "/" + pcm.length + " = " + (100 * pcm.limitedCount / pcm.length).toFixed(2) + "%" +
+      (zh ? "。分子为启用限幅时、乘包络和导出增益前超出 ±0.82 的样本数。轨迹误差是模拟终点距离，不能换算成限幅率。"
+          : ". Count samples beyond ±0.82 while limiting is active, before envelope and export gain. The simulated endpoint distance has different units.");
 
     if (rebuildAudio && audioKey !== lastAudioKey) {
       lastAudioKey = audioKey;
       try {
-        const pcm = Lab3.synthesizeAudio(sim, state.playRef);
         if (blobUrl) URL.revokeObjectURL(blobUrl);
         blobUrl = URL.createObjectURL(encodeWav16(pcm));
         const player = document.getElementById("player");
@@ -982,8 +993,8 @@ const Lab3 = (function () {
     } else if (sim.w >= 6.0) {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `关键反例 A（CFG w=${sim.w.toFixed(1)} 频谱过冲）：速度外推 v_u + w(v_c - v_u) 把潜态大幅推过目标共振峰流形（漂移 ${sim.l2Err.toFixed(2)}，削波 ${sim.clipPct.toFixed(1)}%），高频谐波过饱和产生刺耳金属声——这解释了为何 F5-TTS 与音频 DiT 通常将 w_cfg 锁定在 1.5～2.5。`
-        : `Counterexample A (CFG w=${sim.w.toFixed(1)} overshoot): Linear extrapolation v_u + w(v_c - v_u) shoots far past the speech manifold (drift ${sim.l2Err.toFixed(2)}, clipping ${sim.clipPct.toFixed(1)}%), causing harsh metallic distortion—explaining why F5-TTS and audio DiTs keep w_cfg in [1.5, 2.5].`;
+        ? `关键反例 A（CFG w=${sim.w.toFixed(1)} 频谱过冲）：速度外推 v_u + w(v_c - v_u) 把潜态大幅推过目标共振峰流形（漂移 ${sim.l2Err.toFixed(2)}，预设削波估计 ${sim.clipPct.toFixed(1)}%），高频谐波过饱和产生刺耳金属声——这解释了为何 F5-TTS 与音频 DiT 通常将 w_cfg 锁定在 1.5～2.5。`
+        : `Counterexample A (CFG w=${sim.w.toFixed(1)} overshoot): Linear extrapolation v_u + w(v_c - v_u) shoots far past the speech manifold (drift ${sim.l2Err.toFixed(2)}, estimated clipping ${sim.clipPct.toFixed(1)}%), causing harsh metallic distortion—explaining why F5-TTS and audio DiTs keep w_cfg in [1.5, 2.5].`;
     } else if (state.mode === "curved" && sim.N <= 3) {
       box.className = "note-box alert";
       box.textContent = zh
@@ -1083,6 +1094,13 @@ const Lab3 = (function () {
     e.currentTarget.setAttribute("aria-pressed", String(state.playRef));
     e.currentTarget.textContent = state.playRef ? I18N[state.lang].btnRefOn : I18N[state.lang].btnRef;
     update({ rebuildAudio: true });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    Object.assign(state, { mode: "otcfm", nfe: 8, wCfg: 2, playRef: false, ceCfg: false, ceCollapse: false });
+    document.getElementById("ceCfgToggle").checked = document.getElementById("ceCollapseToggle").checked = false;
+    syncModeButtons();
+    update();
   });
 
   document.getElementById("ceCfgToggle").addEventListener("change", e => {

@@ -111,7 +111,7 @@
       </div>
       <div class="guide-step">
         <p class="guide-step-h" data-i18n="g3h">③ 推广到大模型（为什么这样做）</p>
-        <p class="guide-step-p" data-i18n="g3p">Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。</p>
+        <p class="guide-step-p" data-i18n="g3p">Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 11～12 章）。</p>
       </div>
     </div>
   </div>
@@ -131,7 +131,7 @@
             <output id="vadVal">300 ms</output>
           </div>
           <input id="vadRange" type="range" min="100" max="600" step="20" value="300">
-          <p class="slider-hint" id="vadHint" data-i18n="hintVad">仅级联管线需要静音超时；拖动不中断当前仿真。</p>
+          <p class="slider-hint" id="vadHint" data-i18n="hintVad">仅级联使用 VAD 等待。调整预算后需重新发送。</p>
         </div>
         <div class="slider-block">
           <div class="slider-head">
@@ -139,7 +139,7 @@
             <output id="netVal">80 ms</output>
           </div>
           <input id="netRange" type="range" min="20" max="200" step="10" value="80">
-          <p class="slider-hint" data-i18n="hintNet">弱网环境下两套架构都会增加 RTT 传输耗时。</p>
+          <p class="slider-hint" data-i18n="hintNet">两种架构都计入 RTT。修改滑块后重新发送。</p>
         </div>
       </div>
 
@@ -173,6 +173,7 @@
       <div id="latencyBar" class="bar-stack" role="img"></div>
       <div id="latencyLegend" class="bar-legend" role="list"></div>
       <p class="metric-gloss" data-i18n="v2vGloss">人话：V2V（端到端语音延迟）= 你说完到听见 AI 第一个字的等待；人类停顿约 200 ms，超过 800 ms 就会明显冷场尴尬。</p>
+      <p id="budgetNote"></p>
       <div id="summaryBox" class="note-box" aria-live="polite"></div>
     </section>
   </div>
@@ -323,15 +324,15 @@ const Lab4 = (function () {
       g2h: "② 拖这里（改瓶颈滑块并切模式）",
       g2p: "拖动「VAD 静音等待」与「网络 RTT」滑块发现串行级联难破 500 ms；再切到「原生全双工 (320 ms)」重跑，看 DUAL 态吸收“嗯/对”！",
       g3h: "③ 推广到大模型（为什么这样做）",
-      g3p: "Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 9～10 章）。",
+      g3p: "Moshi / MiniCPM-o / Qwen-Omni 用双流并行在 DUAL 态边听边说，只在真打断时执行精准 ROLLBACK 截断未播历史防幻影记忆（第 11～12 章）。",
       step1: "01 / 选择语音智能体架构并模拟对话",
       mCas: "级联管线 (1150 ms)",
       mDup: "原生全双工 (320 ms)",
       lblVad: "VAD 静音等待",
-      hintVad: "仅级联管线需要静音超时；拖动不中断当前仿真。",
+      hintVad: "仅级联使用 VAD 等待。调整预算后需重新发送。",
       hintVadBypass: "原生全双工由 80 ms 因果 Codec 替代静音 VAD，无需苦等停顿！",
       lblNet: "网络往返 RTT",
-      hintNet: "弱网环境下两套架构都会增加 RTT 传输耗时。",
+      hintNet: "两种架构都计入 RTT。修改滑块后重新发送。",
       volWarn: "🔊 音量安全提示：请先调低音量。本实验禁止自动播放，仅在点击“发送/打断”按钮后播放固定低增益（0.06）WebAudio 提示音以标示首包发声时刻。",
       runTurn: "▶ 发送一轮用户提问",
       bargeIn: "✋ 立即打断 / 回馈词",
@@ -358,15 +359,15 @@ const Lab4 = (function () {
       g2h: "② Drag Bottlenecks & Switch Mode",
       g2p: "Drag VAD Wait & Network RTT sliders to see why serial pipelines struggle below 500 ms; then switch to Native Full-Duplex (320 ms) and watch DUAL absorb 'uh-huh'!",
       g3h: "③ Scale to Real Models (Why Systems Do This)",
-      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 11-10).",
+      g3p: "Moshi, MiniCPM-o, and Qwen-Omni listen while speaking in DUAL, triggering precise KV ROLLBACK only on real interruptions to prevent phantom memory (Ch 11–12).",
       step1: "01 / Pick Voice Agent Mode & Simulate Turn",
       mCas: "Cascaded (1150 ms)",
       mDup: "Native Full-Duplex (320 ms)",
       lblVad: "Acoustic VAD Wait",
-      hintVad: "Used by Cascaded endpointing; dragging never interrupts playback.",
+      hintVad: "Only the cascade waits for VAD. Restart the turn after a budget change.",
       hintVadBypass: "Native Full-Duplex uses 80 ms causal codec frames instead of silence VAD!",
       lblNet: "Network RTT",
-      hintNet: "Network round-trip adds latency to both architectures.",
+      hintNet: "Both budgets include RTT. Send again after adjusting a slider.",
       volWarn: "🔊 Volume Safety Notice: Lower your volume first. Autoplay is disabled; clicking Send or Barge-In plays a brief fixed low-gain (0.06) WebAudio cue tone to mark first-packet onset.",
       runTurn: "▶ Send User Utterance",
       bargeIn: "✋ Barge-In / Backchannel",
@@ -698,6 +699,11 @@ const Lab4 = (function () {
     const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
     const total = pipe.totalMs;
     const saved = pipe.cascadedTotalMs - total;
+    document.getElementById("budgetNote").textContent =
+      (zh ? "从用户说完到助手首包的预设预算 " : "Preset end-of-turn to first packet budget ") +
+      pipe.stages.map(s => s.id.toUpperCase() + " " + s.v).join(" + ") + " = " + total + " ms. " +
+      (zh ? "提示音只标记事件。第 11 章音轨 01、02 中的 200、1200 ms 是两位说话人的合成交接间隔。"
+          : "Beeps mark events only. The 200 and 1200 ms gaps in Ch 11 clips 01 and 02 are synthesized gaps between speakers.");
 
     document.getElementById("vadVal").textContent = `${state.vadMs} ms`;
     document.getElementById("netVal").textContent = `${state.netMs} ms`;
@@ -750,8 +756,8 @@ const Lab4 = (function () {
     if (state.cafe && state.mode === "cascaded") {
       box.className = "note-box alert";
       box.textContent = zh
-        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 9～10 章）。`
-        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 11-10).`;
+        ? `当前总延迟 ${total} ms。咖啡馆反例已激活：纯静音 VAD 会把背景人声或“嗯/对”误判为正式打断，导致助手频繁卡壳并丢失已生成音频（详见第 11～12 章）。`
+        : `Total V2V: ${total} ms. Café counterexample active: pure silence VAD misclassifies 'uh-huh' backchannels as hard barge-ins, aborting playback mid-sentence (see Ch 11–12).`;
     } else if (state.mode === "duplex") {
       box.className = "note-box";
       box.textContent = zh
@@ -801,14 +807,14 @@ const Lab4 = (function () {
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tVad); setFsm("WAIT", "active"); log(`[t=${tVad} ms] 声学 VAD 静音超时确认句末`, `[t=${tVad} ms] VAD silence timeout confirms EOT`); }, tVad));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tAsr); drawTimeline(); log(`[t=${tAsr} ms] 流式 ASR 定稿完成 -> 发送文本至 LLM`, `[t=${tAsr} ms] Streaming ASR finalized -> dispatch to LLM`); }, tAsr));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tLlm); drawTimeline(); log(`[t=${tLlm} ms] LLM 首词到达 (TTFT) -> 切句送入 TTS`, `[t=${tLlm} ms] LLM TTFT -> chunked to TTS`); }, tLlm));
-      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut + 220); setFsm("SPEAK", "active"); beep(520, 120); log(`[t=${tOut} ms] 扬声器播放首包语音 (TTFA=${tOut} ms) — 现在可点击“✋ 立即打断 / 回馈词”`, `[t=${tOut} ms] First audio packet played (V2V=${tOut} ms) — click Barge-In now`); }, tOut));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut); setFsm("SPEAK", "active"); beep(520, 120); log(`[t=${tOut} ms] 扬声器播放首包语音 (TTFA=${tOut} ms) — 现在可点击“✋ 立即打断 / 回馈词”`, `[t=${tOut} ms] First audio packet played (V2V=${tOut} ms) — click Barge-In now`); }, tOut));
     } else {
       const tCodec = 80;
       const tDual = 180;
       const tOut = pipe.totalMs;
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tCodec); setFsm("WAIT", "active"); log(`[t=${tCodec} ms] 12.5 Hz 因果 Codec 首帧编码完成`, `[t=${tCodec} ms] 12.5 Hz causal codec frame ready`); }, tCodec));
       state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tDual); drawTimeline(); log(`[t=${tDual} ms] 双流主干预测轮次转换并输出首组音频 token`, `[t=${tDual} ms] Dual-stream backbone predicts turn yield & emits audio tokens`); }, tDual));
-      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut + 220); setFsm("SPEAK", "active"); beep(660, 120); log(`[t=${tOut} ms] 因果声码器首包发声 (V2V=${tOut} ms) — 接近人类自然停顿，现在可测试打断`, `[t=${tOut} ms] Causal vocoder plays first packet (V2V=${tOut} ms) — try Barge-In now`); }, tOut));
+      state.timers.push(setTimeout(() => { state.playheadMs = Math.max(state.playheadMs, tOut); setFsm("SPEAK", "active"); beep(660, 120); log(`[t=${tOut} ms] 因果声码器首包发声 (V2V=${tOut} ms) — 接近人类自然停顿，现在可测试打断`, `[t=${tOut} ms] Causal vocoder plays first packet (V2V=${tOut} ms) — try Barge-In now`); }, tOut));
     }
   });
 
@@ -824,8 +830,7 @@ const Lab4 = (function () {
       return;
     }
 
-    const pipe = Lab4.computePipeline(state.mode, { vadMs: state.vadMs, netMs: state.netMs });
-    const eventT = Math.min(2200, Math.max(pipe.totalMs + 180, Math.round(state.playheadMs)));
+    const eventT = Math.min(2520, Math.max(state.speakStartMs, Date.now() - state.turnStartWall));
     state.bargeEvent = { tMs: eventT, outcome: res.outcome };
 
     if (res.outcome === "false_barge_in") {
@@ -858,17 +863,23 @@ const Lab4 = (function () {
 
   document.getElementById("resetBtn").addEventListener("click", () => {
     clearTimers();
+    Object.assign(state, { mode: "cascaded", cafe: false, vadMs: 300, netMs: 80, speakStartMs: null, turnStartWall: 0 });
+    document.getElementById("cafeToggle").checked = false;
+    document.getElementById("vadRange").value = String(state.vadMs);
+    document.getElementById("netRange").value = String(state.netMs);
+    document.querySelectorAll("button[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
     state.logs = [];
     state.bargeEvent = null;
     state.playheadMs = 0;
     setFsm("IDLE", "active");
-    renderLog();
+    renderStatic();
   });
 
   document.querySelectorAll("button[data-mode]").forEach(btn => {
     btn.addEventListener("click", () => {
       clearTimers();
       state.mode = btn.dataset.mode;
+      state.speakStartMs = null;
       state.logs = [];
       state.bargeEvent = null;
       state.playheadMs = 0;
@@ -879,12 +890,19 @@ const Lab4 = (function () {
     });
   });
 
-  // Non-killing bottleneck sliders: adjust parameters smoothly without throwing errors or halting active state!
+  // A changed stage budget invalidates the timers and markers for the previous run.
+  function invalidateTurn() {
+    clearTimers();
+    Object.assign(state, { logs: [], bargeEvent: null, playheadMs: 0, speakStartMs: null });
+    setFsm("IDLE");
+  }
   document.getElementById("vadRange").addEventListener("input", e => {
+    invalidateTurn();
     state.vadMs = Number(e.target.value);
     renderStatic();
   });
   document.getElementById("netRange").addEventListener("input", e => {
+    invalidateTurn();
     state.netMs = Number(e.target.value);
     renderStatic();
   });

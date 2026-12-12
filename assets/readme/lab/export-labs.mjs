@@ -770,7 +770,7 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
     setRange("jitRange", [5, 10, 15]);
     tabs[3].click();
     clickAll("button[data-tg]");
-    setRange("tgRange", [0.1, 0.5, 1.0, 3.0]);
+    setRange("tgRange", [0.05, 0.1, 0.5, 1.0, 3.0]);
     assert.equal(dom.createdBlobs.length, blobsBeforeTabs, "lab05: unrelated non-audio sliders must NOT rebuild/kill audio");
 
     // Exercise Tab 1 controls & DuplexPO bonus extension
@@ -925,6 +925,12 @@ function verifyLabModelInvariants(lab, modelScript) {
     }
     // 2. Mandarin 4-tone Q=1 counterexample: pitch collapses to <=2 levels & SNR penalty
     const ce = M.synthesize(1, true);
+    const fixed = M.synthesize(1, true, true);
+    assert.equal(fixed.bps, 25 * 3);
+    assert.equal(M.synthesize(8, true, true).bps, 25 * 8 * 3);
+    assert.equal(fixed.snrDb, ce.snrDb);
+    assert.deepEqual(fixed.f0Rec, ce.f0Rec);
+    assert.ok(fixed.pcm.some((x, i) => Math.abs(x - ce.pcm[i]) > 0.001));
     const nonTonalQ1 = M.synthesize(1, false);
     const uniqF0 = new Set(Array.from(ce.f0Rec).map(v => v.toFixed(3)));
     assert.ok(uniqF0.size <= 2, `lab01: Q=1 tonal F0 should collapse to <=2 levels, got ${uniqF0.size}`);
@@ -933,11 +939,14 @@ function verifyLabModelInvariants(lab, modelScript) {
     // 3. Valid 16 kHz mono PCM16 WAV encoding
     const wav = M.encodeWav16Bytes(ce.pcm);
     assertWavHeaderAndBounds(wav, 16000, 1, "lab01");
-    return `SNR(Q=1..8)=${[1, 2, 4, 8].map(q => M.synthesize(q, false).snrDb.toFixed(1)).join("→")} dB, tonal Q=1 F0=${ce.f0Keep.toFixed(1)}% (${uniqF0.size} levels), peak<0.40`;
+    return `Preset SNR(Q=1..8)=${[1, 2, 4, 8].map(q => M.synthesize(q, false).snrDb.toFixed(1)).join("→")} dB, tonal Q=1 F0=${ce.f0Keep.toFixed(1)}% (${uniqF0.size} levels), peak<0.40`;
   }
 
   if (lab.id === "lab02") {
     // 1. Delay pattern exact step count S = T + Q - 1
+    assert.deepEqual(Array.from(M.delayGrid(2, 3), row => Array.from(row)),
+      [[0, -1, -1], [1, 0, -1], [-1, 1, 0], [-1, -1, 1]]);
+    assert.throws(() => M.delayGrid(1, 0), /positive integers/);
     const d30 = M.computeMetrics("delay", 30, false);
     const d600 = M.computeMetrics("delay", 600, false);
     assert.equal(d30.tFrames, 375);
@@ -988,11 +997,24 @@ function verifyLabModelInvariants(lab, modelScript) {
     // 4. Shared fixed export gain & non-clipping WAV across modes
     for (const [label, sim, isRef] of [["ref", ot8, true], ["otcfm", ot8, false], ["curved2", cur2, false], ["cfg8", cfg8, false]]) {
       const pcm = M.synthesizeAudio(sim, isRef);
+      if (label === "cfg8") {
+        assert.equal(sim.clipPct, 42);
+        // Recover the pre-envelope limiter hits independently from the synthesized output.
+        const hits = pcm.reduce((count, x, i) => {
+          const phase = i * 4 / pcm.length % 1;
+          const env = Math.min(1, phase / 0.06, (1 - phase) / 0.10);
+          return count + Number(env > 0 && Math.abs(Math.abs(x / (M.EXPORT_GAIN * env)) - 0.82) < 1e-7);
+        }, 0);
+        // At each of the four zero-envelope samples a hit would be inaudible.
+        assert.ok(pcm.limitedCount >= hits && pcm.limitedCount <= hits + 4 && hits > 0);
+      } else {
+        assert.equal(pcm.limitedCount, 0);
+      }
       const pk = peakAbs(pcm);
       assert.ok(pk > 0.05 && pk < 0.95, `lab03(${label}): unexpected peak=${pk.toFixed(4)}`);
       assertWavHeaderAndBounds(M.encodeWav16Bytes(pcm), 16000, 1, `lab03:${label}`);
     }
-    return `OT-CFM(N=8) L2=${ot8.l2Err.toFixed(3)} SNR=${ot8.snrDb.toFixed(1)}dB, Curved(N=2) L2=${cur2.l2Err.toFixed(2)}, CFG(8) clip=${cfg8.clipPct.toFixed(1)}%`;
+    return `OT-CFM(N=8) L2=${ot8.l2Err.toFixed(3)} SNR=${ot8.snrDb.toFixed(1)}dB, Curved(N=2) L2=${cur2.l2Err.toFixed(2)}, CFG(8) estimated clip=${cfg8.clipPct.toFixed(1)}%`;
   }
 
   if (lab.id === "lab04") {
@@ -1030,10 +1052,14 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(gCol.sigma, 0);
     assert.equal(gCol.advNorm, 0);
     assert.ok(gCol.advantages.every(a => a === 0), "lab05: CE-A must yield identically zero advantages");
-    // 2. FIXED GSPO independent-flip MoE variance suppression (Ch 11 E11-13 / fig85 / fig151 — ZERO paired cancellation!)
+    // 2. FIXED GSPO independent-flip MoE variance suppression (Ch 10 E10-13 / fig85 / fig151 — ZERO paired cancellation!)
     const gspo = M.computeGspoStats("gspo", 8);
     const gspoShort = M.computeGspoStats("gspo", 8, { seqLen: 32 });
     const gspoLong = M.computeGspoStats("gspo", 8, { seqLen: 256 });
+    const gspo512 = M.computeGspoStats("gspo", 8, { seqLen: 512 });
+    assert.equal(gspo512.allTokenRatios.length, 48 * 512);
+    assert.equal(gspo512.cltTheoryStd, gspo.cltTheoryStd / 2);
+    assert.ok(Math.abs(gspo512.cltTheoryStd ** 2 - (0.1 * 1.15 ** 2 + 0.00025 ** 2) / 512) < 1e-15);
     assert.equal(gspo.pairedCancellation, false, "lab05: GSPO must use independent MoE flips without paired cancellation");
     assert.ok(gspo.stdSuppression > 15.0 && gspo.stdSuppression < 80.0,
       `lab05: GSPO honest CLT std suppression at L=128 expected in (15x, 80x), got ${gspo.stdSuppression.toFixed(1)}x`);
@@ -1041,8 +1067,12 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(gspoLong.stdSeq < gspoShort.stdSeq, "lab05: GSPO sequence std must shrink with 1/sqrt(L)");
     assert.ok(gspo.seqOutOfBandPct < 5.0, `lab05: GSPO sequence ratios should stay inside [0.8,1.2] (got ${gspo.seqOutOfBandPct}% out)`);
     assert.ok(gspo.tokOutOfBandPct > 5.0 && gspo.maxTokRatio > 5.0, "lab05: token ratios must exhibit real MoE spikes");
-    // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 11 E11-14 / fig57)
+    // 3. FIXED DiffRO nonlinear MTR Pure-Soft vs Straight-Through (ST) bias-variance tradeoff (Ch 10 E10-14 / fig57)
     const dCold = M.computeDiffRO(0.10);
+    const dMin = M.computeDiffRO(0.05);
+    assert.equal(dMin.Tg, 0.05);
+    assert.ok([dMin.stVar, dMin.softVar, dMin.stBiasL2].every(Number.isFinite));
+    assert.notEqual(dMin.stVar, dCold.stVar);
     const dHalf = M.computeDiffRO(0.50);
     const dSweet = M.computeDiffRO(1.00);
     const dHot = M.computeDiffRO(3.00);
@@ -1052,7 +1082,7 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.ok(dCold.stVarRatioToReinforce > 8.0 && dCold.softVarRatioToReinforce > 4.0,
       `lab05: cold DiffRO T_g=0.1 must explode both ST (${dCold.stVarRatioToReinforce.toFixed(1)}x) and Soft (${dCold.softVarRatioToReinforce.toFixed(1)}x)`);
     assert.ok(dSweet.softVarRedVsRf > 3.5 && dSweet.stVarRedVsRf > 1.1 && dSweet.stVarRedVsRf < dSweet.softVarRedVsRf * 0.55,
-      `lab05: T_g=1.0 must separate Pure-Soft (${dSweet.softVarRedVsRf.toFixed(2)}x) vs ST (${dSweet.stVarRedVsRf.toFixed(2)}x) matching E11-14/fig57`);
+      `lab05: T_g=1.0 must separate Pure-Soft (${dSweet.softVarRedVsRf.toFixed(2)}x) vs ST (${dSweet.stVarRedVsRf.toFixed(2)}x) matching E10-14/fig57`);
     assert.ok(dSweet.cosSim > 0.95, `lab05: sweet-spot DiffRO T_g=1.0 must preserve cosine alignment (got ${dSweet.cosSim.toFixed(3)})`);
     assert.ok(dHot.stBiasL2 > dHalf.stBiasL2 && dHot.stBiasL2 > dSweet.stBiasL2,
       "lab05: hot T_g=3.0 must have strictly higher ST L2 bias than T_g=0.5 and T_g=1.0");
@@ -1079,7 +1109,7 @@ function verifyLabModelInvariants(lab, modelScript) {
   }
 
   if (lab.id === "lab06") {
-    // 1. Uniform quant SQNR vs outlier kurtosis (Ch 12 §12.3.1, E12-07)
+    // 1. Uniform quant SQNR vs outlier kurtosis (Ch 13 §13.3.1, E13-07)
     const sqClean = M.computeUniformQuantSqnr(4, 1.0);
     const sqOutlier = M.computeUniformQuantSqnr(4, 12.0);
     assert.ok(sqOutlier.excessKurtosis > 15.0 && Math.abs(sqClean.excessKurtosis) < 1.0,
@@ -1101,6 +1131,9 @@ function verifyLabModelInvariants(lab, modelScript) {
     const rec = M.computeQuantSystem("7b", "int8", "int8", "tmimi");
     const ceA = M.computeQuantSystem("7b", "int8", "int8", "int4");
     const llm4 = M.computeQuantSystem("7b", "int4", "int8", "tmimi");
+    assert.equal(rec.totalVram1StreamGib.toFixed(2), "10.31");
+    assert.equal(rec.h100Streams, 140);
+    assert.equal(ceA.h100Streams, 140);
     assert.ok(rec.h100Streams > fp16.h100Streams, "lab06: hetero int8+tmimi must increase H100 streams over FP16");
     assert.ok(ceA.h100Streams - rec.h100Streams <= 1, `lab06: vocoder INT4 should yield ~0 stream gain over T-Mimi (${rec.h100Streams} -> ${ceA.h100Streams})`);
     assert.ok(rec.vocWeightSharePct < 6.0, `lab06: vocoder weight share should be <6%, got ${rec.vocWeightSharePct.toFixed(2)}%`);

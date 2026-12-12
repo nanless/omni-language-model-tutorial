@@ -151,6 +151,7 @@
           <div class="meter"><span id="barSteps" style="width:12%"></span></div>
           <output id="outSteps">382 steps</output>
         </div>
+        <p class="metric-gloss" id="sameDuration"></p>
         <p class="metric-gloss" id="glossSteps" data-i18n="gSteps">人话：大模型主干要推进多少步（↓ 越短越快；常规 32k 窗口内单卡轻松装下）。</p>
       </div>
       <div class="metric-item">
@@ -237,6 +238,15 @@ const Lab2 = (function () {
 
   function delayScheduleSteps(tFrames, Q) {
     return Math.round(tFrames) + Math.round(Q) - 1;
+  }
+
+  // Rows are decoding steps. Columns hold zero-based frame indices or PAD (-1).
+  function delayGrid(T, Q) {
+    if (!Number.isSafeInteger(T) || !Number.isSafeInteger(Q) || T <= 0 || Q <= 0) {
+      throw new RangeError("T and Q must be positive integers");
+    }
+    return Array.from({ length: delayScheduleSteps(T, Q) }, (_, step) =>
+      Array.from({ length: Q }, (_, q) => step >= q && step - q < T ? step - q : -1));
   }
 
   function kvMiB(steps, mha32) {
@@ -327,7 +337,7 @@ const Lab2 = (function () {
   }
 
   return {
-    computeMetrics, kvMiB, tmropeTick, delayScheduleSteps,
+    computeMetrics, kvMiB, tmropeTick, delayScheduleSteps, delayGrid,
     KV_BYTES_PER_STEP, TMROPE_TICK_MS, MROPE_SECTION, TMROPE_QWEN3_TICK_MS, MROPE_QWEN3_SECTION
   };
 })();
@@ -741,7 +751,8 @@ const Lab2 = (function () {
     }
 
     if (modeEff === "delay") {
-      const totalS = T + Q - 1; // 11 steps
+      const grid = Lab2.delayGrid(T, Q);
+      const totalS = grid.length;
       const cw = 60, ch = 36, gap = 10;
       const cellRect = (s, q) => ({ x: leftPad + s * (cw + gap), y: topPad + q * rowStep });
       for (let s = 0; s < totalS; s++) {
@@ -749,7 +760,7 @@ const Lab2 = (function () {
         ctx.fillStyle = s === step ? "#B84A2E" : "#5A554D"; ctx.font = "11px monospace";
         drawCenteredText(ctx, `s=${s}`, x, cw, 28);
         for (let q = 0; q < Q; q++) {
-          const t = s - q;
+          const t = grid[s][q];
           const y = topPad + q * rowStep;
           const valid = t >= 0 && t < T;
           const done = valid && s < step;
@@ -775,7 +786,7 @@ const Lab2 = (function () {
       // Draw actual dashed causal dependency arrows for Delay pattern!
       // 1) Diagonal intra-frame arrows: (t, q) at step s depends on same-frame (t, q-1) at step s-1!
       for (let q = 1; q < Q; q++) {
-        const t = step - q;
+        const t = grid[step][q];
         if (t >= 0 && t < T && step - 1 >= 0) {
           const from = cellRect(step - 1, q - 1);
           const to = cellRect(step, q);
@@ -861,6 +872,13 @@ const Lab2 = (function () {
     const m600 = Lab2.computeMetrics(state.mode, 600, false);
     const mCe600 = Lab2.computeMetrics("flatten", 600, true);
 
+    const T = Math.round(durEff * m.fr), Q = m.Q;
+    const schedule = steps => steps + (zh ? " 步" : " steps") + " (" + Lab2.kvMiB(steps, false).toFixed(3) + " MiB)";
+    document.getElementById("sameDuration").textContent =
+      (zh ? "同一段纯音频，固定 " : "Audio-only comparison at fixed ") +
+      durEff + " s × " + m.fr + " Hz = T = " + T + ", Q = " + Q +
+      ". Flatten TQ = " + schedule(T * Q) + " → Delay T+Q−1 = " + schedule(Lab2.delayScheduleSteps(T, Q)) +
+      ". GQA L=32, B=1, Hkv=8, d=128, BF16 (0.125 MiB/" + (zh ? "步)。" : "step).");
     if (state.step >= m.previewMaxStep) state.step = 0;
 
     const isTmrope = !state.ce && (state.mode === "tmrope" || state.mode === "tmrope80");
@@ -994,6 +1012,8 @@ const Lab2 = (function () {
   document.querySelectorAll("button[data-dur]").forEach(btn => {
     btn.addEventListener("click", () => {
       state.dur = Number(btn.dataset.dur);
+      state.ce = false;
+      document.getElementById("ceToggle").checked = false;
       document.querySelectorAll("button[data-dur]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       update();
     });
