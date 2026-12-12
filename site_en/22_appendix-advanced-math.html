@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e073e4ed2726">
+<meta name="tutorial-source-digest" content="8751c5983f55">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -858,6 +858,7 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 <p>For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, <a class="eq-ref" href="#eq-22-20">Eq. (22-20)</a> integrates exactly to $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in <code>verify_gate3.py</code> converges within <strong><code>0.0012</code></strong>.</p>
 <h3 id="sec-22-2-3">22.2.3 VRPO Discrete-Diffusion Preference Optimization and Antithetic Variance Reduction</h3>
 <p>Discrete diffusion audio models—such as <code>DIFFA-2</code>, which adopts <strong>VRPO</strong> originally introduced by <code>LLaDA 1.5</code> for masked diffusion LMs—lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau)$ and $g_l(\tau)$.</p>
+<p>Assume $g_w$ and $g_l$ each have a finite second moment under uniform sampling. Their difference alone can have a finite variance even when a shared term with infinite variance cancels out.</p>
 <p>Drawing $K$ independent uniform times $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$ for each response makes the variance of $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ the direct sum of both variances:</p>
 <p id="eq-22-21" class="equation-anchor">$$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{22-21}$$</p>
 <p><strong>Variance-Reduced Preference Optimization (VRPO)</strong> applies two stacked variance-cancellation layers. First, share identical times $\tau_k$ across $(y_w, y_l)$ so positively correlated mask-rate trends cancel out. Second, couple the $K$ times into <strong>antithetic pairs</strong> $(u_m, 1 - u_m)$ for $m = 1,\dots,K/2$.</p>
@@ -1402,7 +1403,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e073e4ed2726</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
     </footer>
   </main>
 </div>

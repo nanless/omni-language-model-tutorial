@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e073e4ed2726">
+<meta name="tutorial-source-digest" content="8751c5983f55">
 <title>Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -616,7 +616,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 \end{aligned} \tag{16-1}$$</p>
 <p>Without adding a single LLM step or multi-codebook delay, one 32-dim continuous latent vector already carries $1.211\times$ the capacity of 8-codebook RVQ while keeping end-to-end differentiable manifold geometry intact.</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 15-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain <code>1.3255</code>; lower volume first)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 16-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain <code>1.3255</code>; lower volume first)</strong></p>
 <p>Both $2.56\ \mathrm{s}$ clips share the exact same <code>/a/-/i/-/e/-/u/-/o/</code> five-syllable formant trajectory (syllables at <code>0.08–0.52</code>, <code>0.58–1.02</code>, <code>1.08–1.52</code>, <code>1.58–2.02</code>, and <code>2.08–2.48 s</code>), revealing the audible cost of coarse single-codebook quantization:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
@@ -806,7 +806,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <li><strong>Middle green safe corridor</strong>: Red left ($\sigma \lt  0.1414$) is the exposure-bias instability zone; beige right ($\sigma > 0.55$ in this toy calibration) is the blurry posterior-collapse zone; only the green middle corridor (with the teal dot at $\sigma=0.35$, used by VibeVoice-class systems) combines long-horizon stability with sharp reconstruction.</li>
 </ol>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 15-B: Hear Exposure Bias Erupt After <code>1.28 s</code> and How $\sigma$-VAE Locks Stability (Shared gain <code>1.3255</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 16-B: Hear Exposure Bias Erupt After <code>1.28 s</code> and How $\sigma$-VAE Locks Stability (Shared gain <code>1.3255</code>)</strong></p>
 <p>Both clips share the same <code>2.56 s</code> five-vowel latent trajectory and initial step noise, differing only in whether $\sigma=0.40$ noise injection is enabled during training:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition Clip / Key Timestamps &amp; Audible Shift)"><table>
 <thead>
@@ -1102,7 +1102,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>Green low-noise tail ($\tau \lt  0.25$)</strong>: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.</li>
 </ol>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 15-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain <code>1.3255</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 16-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain <code>1.3255</code>)</strong></p>
 <p>Both clips decode through the exact same 12-cluster cosine confidence-first discrete diffusion sampler, changing only the step count from $S = 2$ to $S = 8$:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
@@ -1124,7 +1124,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav"><code>ch16_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_diff_8step.wav" src="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav">Use the WAV link above to download.</audio></td>
-<td>Same <strong><code>0.58–2.02 s</code></strong> span flows smoothly; compare against 15-B <code>sigma_vae_stable</code></td>
+<td>Same <strong><code>0.58–2.02 s</code></strong> span flows smoothly; compare against 16-B <code>sigma_vae_stable</code></td>
 <td style="text-align: right;"><strong><code>100%</code></strong> / <strong><code>100%</code></strong></td>
 <td style="text-align: right;">$0.7307$</td>
 <td>8 steps remove seams completely; residual <code>0.7307</code> (&gt; continuous <code>0.6136</code>) is the discrete vocabulary floor</td>
@@ -1453,7 +1453,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </table></div>
 <h3 id="sec-16-5-2">16.5.2 Master Index of Six Deterministic Audition WAVs (Inlined into Mechanism Subsections)</h3>
 <blockquote>
-<p><strong>Mechanism-Verification Audition Ledger (all 6 tracks share fixed export gain <code>1.3255</code>; per-file peak normalization disabled; full metadata in <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a>)</strong>: All six $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ mono clips are deterministically synthesized by <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> from one shared five-vowel formant trajectory and are inlined into three <strong>Listen-as-You-Learn</strong> boxes (<strong>15-A</strong> in §16.1.1, <strong>15-B</strong> in §16.2.2, and <strong>15-C</strong> in §16.3.1). Use the master index below for quick side-by-side replay:</p>
+<p><strong>Mechanism-Verification Audition Ledger (all 6 tracks share fixed export gain <code>1.3255</code>; per-file peak normalization disabled; full metadata in <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a>)</strong>: All six $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ mono clips are deterministically synthesized by <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> from one shared five-vowel formant trajectory and are inlined into three <strong>Listen-as-You-Learn</strong> boxes (<strong>16-A</strong> in §16.1.1, <strong>16-B</strong> in §16.2.2, and <strong>16-C</strong> in §16.3.1). Use the master index below for quick side-by-side replay:</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Audition File &amp; Subsection / RMS / Peak (dBFS))"><table>
 <thead>
@@ -1844,7 +1844,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <ol>
 <li>Accuracy does not rise linearly with $S$; watch for a sharp phase transition between $S = 2$ and $S = 4$.</li>
 <li>Locking high-certainty anchors first tightens bidirectional conditional posteriors for ambiguous neighbors on the next step.</li>
-<li><strong>Common pitfall</strong>: Assuming discrete diffusion can compress to $S = 1$ like 1-step LSD flow distillation—without iterative coupling, $S = 1$ stalls at <code>47.8%</code> with severe seam glitches (re-listen to 15-C).</li>
+<li><strong>Common pitfall</strong>: Assuming discrete diffusion can compress to $S = 1$ like 1-step LSD flow distillation—without iterative coupling, $S = 1$ stalls at <code>47.8%</code> with severe seam glitches (re-listen to 16-C).</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -2075,7 +2075,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_spatial-array-enhancement-bridge.html">← Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e073e4ed2726</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
     </footer>
   </main>
 </div>

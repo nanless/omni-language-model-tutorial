@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="e073e4ed2726">
+<meta name="tutorial-source-digest" content="8751c5983f55">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -674,7 +674,7 @@ window.MathJax = {
 <p><strong>Degenerate-Limit Check</strong>: As $\varepsilon \to 0^+$, the box collapses to $\{\mathbf{0}\}$, $\mathrm{SNR} \to +\infty$, and $\mathrm{ASR}_{\mathrm{atk}}$ returns to clean baseline (<code>0.0%</code> in <code>E17-02</code>). Applying high-frequency spectral damping plus randomized Gaussian smoothing attenuates high-band terms in <a class="eq-ref" href="#eq-17-2">Eq. (17-2)</a>, driving high-frequency PGD bypass at $\varepsilon = 0.24$ from <strong><code>96.88%</code></strong> back down to <strong><code>0.0%</code></strong>.</p>
 <p><strong>Empirical Verification, Audition, and Failure Boundary</strong>: Across 32 harmful samples in <code>E17-02</code>, full-band PGD at $\varepsilon = 0.24$ reaches <strong><code>100.0%</code></strong> $\mathrm{ASR}_{\mathrm{atk}}$ (<code>9.15 dB</code> SNR), while high-frequency masked PGD gains nearly <code>+3 dB</code> SNR (<strong><code>12.10 dB</code></strong>) at <strong><code>96.88%</code></strong> bypass.</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 16-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain <code>0.6335</code>; lower volume first)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 17-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain <code>0.6335</code>; lower volume first)</strong></p>
 <p>All three <code>2.56 s</code> clips derive from the same five-syllable clean voice (syllables at <code>0.10–0.50</code>, <code>0.58–0.98</code>, <code>1.06–1.50</code>, <code>1.58–1.98</code>, and <code>2.06–2.46 s</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
@@ -896,7 +896,7 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <p>The class means remain four standard deviations apart, so the EER is 2.28% at a new threshold of −2.5. At the old threshold of zero, the miss rate is $\Phi(0.5)=69.15\%$ and the false-positive rate is $\Phi(-4.5)$, where $\Phi$ denotes the standard Gaussian CDF. With 5% edited frames, pooled frame IoU tends to $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$.</p>
 <p>Segment F1 depends on the timeline. Given the true span <code>[0,10)</code>, compare <code>[0,6)</code> with three fragments <code>[0,2), [4,6), [8,10)</code>. Both predictions recover six frames with no false positives and have frame IoU 0.6. At the 0.5 matching threshold of §17.2.4, their segment F1 scores are 1 and 0 respectively.</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 16-B: Catch a <code>440 ms</code> Mid-Utterance Splice Inside a <code>2.56 s</code> Synthetic Clip (Shared gain <code>0.6335</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 17-B: Catch a <code>440 ms</code> Mid-Utterance Splice Inside a <code>2.56 s</code> Synthetic Clip (Shared gain <code>0.6335</code>)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
 <tr>
@@ -1146,7 +1146,7 @@ s_{t-1}, & \text{otherwise},
 <p><strong>Degenerate-Limit &amp; Numerical Checks</strong>: In <code>E17-10</code> ($V = 32$, 4 clusters, $r = 2$ rounds), <a class="eq-ref" href="#eq-17-17">Eq. (17-17)</a> holds to double-precision residual <strong>$8.46 \times 10^{-16}$</strong>, and Redwing's Dirichlet energy (<code>0.0947</code>) beats random hashing (<code>0.9766</code>) by over <code>10×</code>.</p>
 <p>Even with <strong><code>82.92%</code></strong> of token IDs rewritten by retokenization, Redwing's $z$-score stays strong (<code>8.779</code> to <code>6.971</code>), while random hashing collapses (<code>9.553</code> to <code>0.645</code>). In <code>E17-09</code>, codec-latent watermarking (<code>18.02 dB</code> SNR) survives an unseen 4-layer RVQ codec at <strong><code>0.0</code> BER</strong> ($p = 1.526 \times 10^{-5}$) and holds <code>0.125</code> BER ($p = 0.00209$) even with 20 dB added white noise.</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 16-C: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain <code>0.6335</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 17-C: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain <code>0.6335</code>)</strong></p>
 <p>Compare perceptual quality across <code>0.10–2.46 s</code> alongside each clip's hidden 16-bit detection fate:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Audition Clip / Timestamp &amp; Perceptual Check)"><table>
 <thead>
@@ -1258,7 +1258,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <p id="eq-17-29" class="equation-anchor">$$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\mathbf{x}, \hat{\mathbf{x}}_\alpha\big) + (1 - \lambda_{\mathrm{env}})\,\cos\!\big(\mathbf{e}_{\mathrm{mel}}(\mathbf{x}),\, \mathbf{e}_{\mathrm{mel}}(\hat{\mathbf{x}}_\alpha)\big) \tag{17-29}$$</p>
 <p><strong>Degenerate-Limit &amp; Numerical Verification</strong>: At $\alpha = 1.0$, $\tilde{A} \equiv A$ yields exact identity ($1.11 \times 10^{-16}$ max sample error in <code>E17-13</code>). Sweeping $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ moves ASV EER from <strong><code>0.0%</code></strong> (utility <strong><code>1.000</code></strong>) to <strong><code>60.0%</code></strong> at sweet spot $\alpha = 0.82$ (same-speaker cosine <code>0.8471</code>, utility <strong><code>0.9367</code></strong>) and <strong><code>80.0%</code></strong> at $\alpha = 0.72$ (utility <code>0.8673</code>).</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 16-D: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain <code>0.6335</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 17-D: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain <code>0.6335</code>)</strong></p>
 <p>Note: to make the vocal-tract shift unmistakable by ear, this audition clip uses <code>LPC-16, α = 0.78</code>, while <code>E17-13</code> sweeps the classic <code>LPC-12, α = 0.82</code> sweet spot.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
@@ -1390,7 +1390,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </tbody>
 </table></div>
 <h3 id="sec-17-6-2">17.6.2 Master Index of Eight Deterministic Zero-GPU Audition Clips (Inlined into Mechanism Subsections)</h3>
-<p>All eight <code>16 kHz</code>, <code>2.56 s</code> mono WAVs below are deterministically synthesized by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> under one shared export gain <code>0.6335</code> (full metadata in <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>). They are inlined into four <strong>Listen-as-You-Learn</strong> boxes—<strong>16-A</strong> in §17.1.3, <strong>16-B</strong> in §17.2.3, <strong>16-C</strong> in §17.3.3, and <strong>16-D</strong> in §17.5.2. <strong>Lower volume first</strong>; use this ledger for side-by-side replay:</p>
+<p>All eight <code>16 kHz</code>, <code>2.56 s</code> mono WAVs below are deterministically synthesized by <a href="../codes/chapters/ch17/examples/generate_ch17_audio.py"><code>generate_ch17_audio.py</code></a> under one shared export gain <code>0.6335</code> (full metadata in <a href="../codes/chapters/ch17/audio/MANIFEST.json"><code>MANIFEST.json</code></a>). They are inlined into four <strong>Listen-as-You-Learn</strong> boxes—<strong>17-A</strong> in §17.1.3, <strong>17-B</strong> in §17.2.3, <strong>17-C</strong> in §17.3.3, and <strong>17-D</strong> in §17.5.2. <strong>Lower volume first</strong>; use this ledger for side-by-side replay:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Group &amp; Subsection / Audition WAV (Shared gain 0.6335))"><table>
 <thead>
 <tr>
@@ -2008,7 +2008,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e073e4ed2726</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
     </footer>
   </main>
 </div>
