@@ -265,6 +265,7 @@ def proxy_calibration_and_ceiling_audit() -> dict[str, Any]:
         "top4_utmos_spearman": spearman_rank_corr(u_top, h_top),
         "top4_utmos_kendall": kendall_tau_a(u_top, h_top),
         "top4_ttsds2_spearman": spearman_rank_corr(t_top, h_top),
+        "top4_ttsds2_kendall": kendall_tau_a(t_top, h_top),
         "linear_cal_slope": float(slope),
         "linear_cal_intercept": float(intercept),
         "rmse_linear_all": rmse_linear_all,

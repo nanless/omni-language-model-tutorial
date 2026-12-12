@@ -522,6 +522,7 @@ def _run_e13_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "full_ttsds2_spearman": round(cal["full_ttsds2_spearman"], 4),
         "top4_utmos_spearman": round(cal["top4_utmos_spearman"], 4),
         "top4_utmos_kendall": round(cal["top4_utmos_kendall"], 4),
+        "top4_ttsds2_kendall": round(cal["top4_ttsds2_kendall"], 4),
         "top4_ttsds2_spearman": round(cal["top4_ttsds2_spearman"], 4),
         "rmse_linear_all": round(cal["rmse_linear_all"], 4),
         "rmse_linear_top4": round(cal["rmse_linear_top4"], 4),
@@ -777,7 +778,7 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "section": "§14.7.3",
         "kernel": "ch14/core/streaming_arena_fad.py",
         "try_it_zh": "比较小样本 n=40 的严重正偏置与 1/n 线性外推 FAD_inf 如何精准逼近解析真值 1.25。",
-        "try_it_en": "Compare biased FAD(n=40) against 1/n-extrapolated FAD_inf recovering the exact analytical 1.25.",
+        "try_it_en": "Compare biased FAD(n=40) against 1/n-extrapolated FAD_inf against the population value of 1.25.",
         "fn": _run_e13_16,
     },
 )

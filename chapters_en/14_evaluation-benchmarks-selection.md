@@ -686,7 +686,7 @@ Even when rapid offline iteration relies on UTMOS, SCOREQ, or Audiobox Aesthetic
 
 `E14-15` uses eight synthetic systems and simulated listening scores. Fit a line with an intercept from UTMOS to MOS on all eight points. Global Spearman correlation is 0.7619 and calibrated RMSE is 0.2324. Select the top four by simulated MOS and evaluate the same line without refitting.
 
-| High-Fidelity Top-4 Systems (Human Blind Rank) | Human Blind MOS ($\uparrow$) | UTMOS Proxy (Inverted!) | TTSDS2 Distributional (Exact Match) |
+| High-Fidelity Top-4 Systems (Simulated Rank) | Simulated MOS ($\uparrow$) | UTMOS Proxy (Inverted!) | TTSDS2 Distributional (Exact Match) |
 |---|---:|---:|---:|
 | **#1 Human Reference (natural breath & prosody)** | **`4.65`** | `4.18` (ranked #4!) | **Highest (#1)** |
 | **#2 Expressive Frontier Synthesis** | `4.48` | `4.24` (ranked #3) | #2 |
@@ -1202,7 +1202,7 @@ Run `chapter14_experiments.py` to reproduce `E14-14` (`seed=2026`): on a 6-model
 
 #### E14-15 `[★ Advanced · Zero-GPU Lab]`: Proxy-Metric Calibration and Near-Human Ceiling Rank Inversion
 
-Run `chapter14_experiments.py` to reproduce `E14-15`: across an 8-system queue spanning human blind MOS `2.45–4.65`, compare global Spearman $\rho_S$ of UTMOS vs. multi-axis TTSDS2 and UTMOS linear-calibration RMSE; then zoom into the top-4 near-human subset (`4.06–4.65`, §14.7.2 table) to recompute $\rho_S$ and Kendall $\tau_a$.
+Run `chapter14_experiments.py` to reproduce `E14-15`: using eight synthetic systems with simulated MOS `2.45–4.65`, compare global Spearman $\rho_S$ of UTMOS vs. multi-axis TTSDS2 and UTMOS linear-calibration RMSE; then zoom into the top-4 near-human subset (`4.06–4.65`, §14.7.2 table) to recompute $\rho_S$ and Kendall $\tau_a$.
 
 <details>
 <summary>💡 Hint</summary>

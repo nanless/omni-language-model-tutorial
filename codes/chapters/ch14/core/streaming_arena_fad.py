@@ -1,10 +1,10 @@
-"""Chapter 14 streaming RTF, pass^k reliability, Bradley-Terry Arena MLE & unbiased FAD_inf.
+"""Chapter 14 streaming RTF, pass^k reliability, Bradley-Terry Arena MLE & bias-reduced FAD_inf.
 
 Textbook anchors:
     - Chapter 14 §14.2.2: Red Line #3 hop-normalized RTF vs. deceptive window RTF — Eq. (14-1)
     - Chapter 14 §14.4.5: Multi-turn enterprise reliability pass^k — Eq. (14-8)
     - Chapter 14 §14.7.1: Bradley-Terry MLE, Elo mapping, Hessian & bootstrap CI — Eq. (14-11)–(14-15)
-    - Chapter 14 §14.7.3 & Appendix C §22.3: PSD-safe FAD & unbiased FAD_inf — Eq. (14-16)–(14-17)
+    - Chapter 14 §14.7.3 & Appendix C §22.3: PSD-safe FAD & bias-reduced FAD_inf — Eq. (14-16)–(14-17)
 
 Epistemic classification:
     - [Exact Algorithm] All streaming latency arithmetic, damped-Newton Bradley-Terry MLE,

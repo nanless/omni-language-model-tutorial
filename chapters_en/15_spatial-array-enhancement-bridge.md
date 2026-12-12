@@ -1124,14 +1124,14 @@ with exact **`0.0 ms`** front-back difference; $-45^\circ$ mirrors cleanly to **
 
 #### E15-10: SING Monaural Physical Microstructure and Narrowband Failure Boundary
 
-**Problem**: Using Eq. `(15-19)` for a single monaural microphone ($M_{\mathrm{mic}} = 1$) inside an asymmetric 3-notch micro-cavity (`2.0–6.8 kHz`, 8 sectors $\times$ 25 trials, `15 dB` SNR, `seed=1410`), run `chapter15_experiments.py` to measure sector accuracy and MAE under (1) `16 kHz` wideband speech (`0.1–7.8 kHz`), (2) `8 kHz` telephony / Bluetooth HFP cutoff (`<= 3.4 kHz`), and (3) a `1 kHz` narrowband pure tone, and explain the failure physics.
+**Problem.** Run `E15-10` in `chapter15_experiments.py` for the three-notch single-mic model in Eq. `(15-19)`. Use seed 1410 and 25 trials per sector across eight sectors for each of broadband, phone spectral proxy and 1 kHz narrowband tone. Only broadband sets noise by a 15 dB SNR. See §15.3 for the other noise models. Compute hits, accuracy and mean absolute angle error.
 
 <details>
 <summary>💡 Hint</summary>
 
 1. Track the operating band of all three cavity notches (`2.0–6.8 kHz`):
    - `16 kHz` wideband audio (Nyquist `8 kHz`) illuminates all three notches cleanly;
-   - Telephony / HFP cuts off at `3.4 kHz`, erasing the two upper notches near `4.45 kHz` and `6.15 kHz`;
+   - Above 3.4 kHz the phone proxy sets source magnitude to 0.02, weakening two high-frequency notches.
    - A `1 kHz` pure tone puts virtually zero energy above `2.0 kHz`, dropping accuracy to 8-sector uniform chance ($1/8 = 12.5\%$, ~`90°` MAE).
 
 </details>
@@ -1139,7 +1139,7 @@ with exact **`0.0 ms`** front-back difference; $-45^\circ$ mirrors cleanly to **
 <details>
 <summary>🔑 Key Step</summary>
 
-1. **Three-Condition Benchmark (`seed=1410`, $8 \times 25 = 200$ trials)**:
+1. **Three-Condition Benchmark (`seed=1410`, $8 \times 25 = 200$ trials per condition)**:
    - **`16 kHz` wideband speech**: **`98.0%`** sector accuracy and **`1.57°`** MAE—broadband spectrum illuminates all three directional notches, resolving left/right and front/back with 1 mic;
    - **Phone spectral proxy (`<= 3.4 kHz`)**: accuracy drops to **`58.5%`** and MAE worsens to **`39.60°`**—attenuation weakens 2 of 3 diagnostic notches;
    - **`1 kHz` narrowband pure tone**: accuracy collapses to chance **`12.0%`** (baseline `12.5%`) with **`86.40°`** MAE—zero energy reaches the notch band, blinding single-mic spectral sensing.

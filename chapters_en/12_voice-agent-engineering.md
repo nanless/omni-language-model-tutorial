@@ -440,7 +440,7 @@ $$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mat
 
 where $C_{\mathrm{synth}}$ is billed synthesized characters and $C_{\mathrm{heard}}$ is characters actually heard. In experiment `E12-09` (24 words, `7999.2 ms` synthesized in `1199.9 ms`, interrupted at `2150.0 ms` with `5849.2 ms` buffered), skipping rollback leaves **`75.0%`** phantom tokens.
 
-By contrast, OpenAI `audio_end_ms` retains exactly **`6` heard words** and Twilio `mark` conservatively retains **`4` words**—both cutting phantom tokens to **`0`**. That single interrupted turn suffers `223.53%` TTS waste; averaged across barge-in-heavy support calls, pre-buffered audio routinely inflates TTS bills by **`15%–35%`**.
+By contrast, OpenAI `audio_end_ms` retains exactly **`6` heard words** and Twilio `mark` conservatively retains **`4` words**. The simulated write-back shares no positions with the discarded set. Without observing a real history, leakage remains unknown. That single interrupted turn suffers `223.53%` TTS waste; averaged across barge-in-heavy support calls, pre-buffered audio routinely inflates TTS bills by **`15%–35%`**.
 
 For the neural counterpart to this client truncation protocol—feeding only actually played waveforms back into the model's causal history via **Self-Listening** (`arXiv:2609.05592`, lifting AnchorSpeech from `7.8%` to `73.0%`)—see [Chapter 11 §11.2.3](11_full-duplex-dialogue.md#sec-11-2-3) (Eq. `(11-8)`).
 
@@ -617,7 +617,7 @@ On `E12-14` ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=2
 **Degenerate limits & live API benchmarks (`E12-13` & `E12-14`)**:
 
 1. **Quadratic turn-count penalty & two-tier billing boundary (`E12-13`)**: Splitting the same 5-minute call into **25 fast turns** under cache busting drives re-sent audio history to `43,200` tokens (`$1.3824`) plus `$0.1096` uncached text, pushing cost to **`$0.3368/min`**—**`7.81×`** the healthy 10-turn cached rate. By contrast, decoupled `gpt-live-1.1` is **not** an all-inclusive flat rate, but a **two-tier bill**: a **`$0.0500/min` active full-duplex speech frontend** (entering `$0.0200/min` standby *only* when WebRTC pauses inference across `session.idle_timeout_s` of `5–60 s`, so continuous 10-turn `30 s` dialogue never drops to standby) **plus a separate multi-turn text-token bill** for its delegated reasoning model (such as GPT-6 Astra, adding `+$0.0080/min` when prefix-cached for **`~$0.0580/min`** all-in, or rising linearly with turns if backend text prefix caching misses).
-2. **Uncached S2S 10-turn parity, sliding compression & video surcharge (`E12-14`)**: On uncached interfaces—`gemini-4-live` and `gemini-3.8-live` carry identical official audio token pricing (`$3/$12` per 1M tokens at `25 tok/s`, matching `Nova 2 / 2.5 Sonic`)—the oft-quoted `$0.01392/min` is strictly a 1-turn zero-history floor. Aligned to our standard **5-minute, 10-turn workload**, both cost **`$0.0423/min`** uncompressed (or **`~$0.029/min`** under tight sliding compression) and climb to **`$0.1368/min`** over 40 uncompressed turns (`20 min`); enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls 40-turn cost back to **`$0.0930/min`** (**`31.98%`** saved). Adding `1 FPS` low-resolution video—officially **`70 tokens/frame`** under `Video (General) low/medium` (`2,100` video tokens per `30 s` turn)—accumulates `115,500` fresh plus re-sent tokens (`$0.1155`) over 10 turns, adding a **`+$0.0231/min`** video surcharge.
+2. **Uncached S2S 10-turn parity, sliding compression & video surcharge (`E12-14`)**: On uncached interfaces—`gemini-4-live` and `gemini-3.8-live` carry identical official audio token pricing (`$3/$12` per 1M tokens at `25 tok/s`, matching `Nova 2 / 2.5 Sonic`)—the 30-second first turn with no history costs `$0.01392/min` under these assumptions. Aligned to our standard **5-minute, 10-turn workload**, both cost **`$0.0423/min`** uncompressed (or **`~$0.029/min`** under tight sliding compression) and climb to **`$0.1368/min`** over 40 uncompressed turns (`20 min`); enabling `contextWindowCompression` (`trigger=25,000, window=8,000`) pulls 40-turn cost back to **`$0.0930/min`** (**`31.98%`** saved). Adding `1 FPS` low-resolution video—officially **`70 tokens/frame`** under `Video (General) low/medium` (`2,100` video tokens per `30 s` turn)—accumulates `115,500` fresh plus re-sent tokens (`$0.1155`) over 10 turns, adding a **`+$0.0231/min`** video surcharge.
 
 The compact table below condenses the five `2026-12-08` pricing archetypes on our 5-minute, 10-turn ruler (full per-vendor SKU schedules reside in [`HB-04`](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
 
@@ -1349,9 +1349,9 @@ Separate transport from compute. Solve the metered and reserved branches, then t
    - Continuous duplex FP16: $3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$;
    - Decoupled FP8 `vLLM-Omni` $3.50/(60\times42\times0.35)\approx0.0040$ USD/min
    - 2-GPU HA floor at `50,000 min/mo`: $(2 \times 3.50 \times 730) / 50{,}000 = 5{,}110 / 50{,}000 = \mathbf{\$0.1022/\mathrm{min}}$.
-   - Decoupled FP8 `vLLM-Omni` $3.50/(60\times42\times0.35)\approx0.0040$ USD/min
-   - `$0.060/min` → `346,915 min/mo`
 3. **Two-GPU floor.** Infer `t=0.006−a` using `a=3.50/(60×42×0.35)` and set `H=5110`. The second branch binds for all tiers. Divide 20,110 by `p−t`. The standard crossing is 609,980.74 minutes before rounding up.
+   - `$0.060/min` → `346,915 min/mo`
+   - `$0.035/min` → `609,981 min/mo`
    - `$0.020/min` → `1,119,197 min/mo`
 
 </details>
@@ -1360,7 +1360,7 @@ Separate transport from compute. Solve the metered and reserved branches, then t
 
 #### E12-16: `[Challenge ★ · Hand + Zero-GPU Sim]` `<100 ms` Persistent Memory via Partial-STT Speculative Prefetch
 
-A temporal knowledge-graph lookup has median latency $L_{\mathrm{query}} = 155.0\ \mathrm{ms}$ ($\sigma_{\ln} = 0.25$), exceeding the `100 ms` memory budget. Speculative prefetching launches the query $T_{\mathrm{lead}} = 450.0\ \mathrm{ms}$ early on stable partial transcripts, paying only a `1.0 ms` local RAM read on hit. Using Eq. `(12-19)`, compute analytical expected wait at `50%` and `85%` hit rates, then verify 4,000-turn Monte Carlo median, mean, and `<100 ms` compliance at `85%` hit rate.
+A temporal knowledge-graph lookup has median latency $L_{\mathrm{query}} = 155.0\ \mathrm{ms}$ ($\sigma_{\ln} = 0.25$), exceeding the `100 ms` memory budget. Speculative prefetching launches the query $T_{\mathrm{lead}} = 450.0\ \mathrm{ms}$ early on stable partial transcripts, with a minimum wait of `1.0 ms` on hit. Using Eq. `(12-19)`, compute analytical expected wait at `50%` and `85%` hit rates, then verify 4,000-turn Monte Carlo median, mean, and `<100 ms` compliance at `85%` hit rate.
 
 <details>
 <summary>💡 Hint</summary>
@@ -1372,7 +1372,7 @@ Start with fixed latency, then account for the tail above 451 ms.
 <details>
 <summary>🔑 Key Step</summary>
 
-1. **Analytical expected wait (Eq. `(12-19)`)**: Hit wait equals $\max(1.0, 155.0 - 450.0) = 1.0\ \mathrm{ms}$:
+1. **Fixed-duration approximation (Eq. `(12-19)`)**: Hit wait equals $\max(1.0, 155.0 - 450.0) = 1.0\ \mathrm{ms}$:
    - **At $p_{\mathrm{hit}} = 50\%$**: $0.50 \times 1.0 + 0.50 \times 155.0 = \mathbf{78.0\ \mathrm{ms}}$;
    - **At $p_{\mathrm{hit}} = 85\%$**: $0.85 \times 1.0 + 0.15 \times 155.0 = \mathbf{24.1\ \mathrm{ms}}$.
 

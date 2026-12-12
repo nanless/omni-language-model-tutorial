@@ -4,7 +4,7 @@
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
-全书跨模型横评表（第 3 章 §3.3、图 16、第 14 章图 67d、`HB-01` §6.1、`HB-06` §4.3 与 `2026-12.json` Matrix 3）统一采用 **LibriSpeech `test-clean` 同口径重建基准**（`Qwen3-TTS` 技术报告 `arXiv:2601.15621` Table 4 与 `MOSS-Audio-Tokenizer` `arXiv:2602.10934` Table 2）；原论文在自有子集或跨语种集合上的自报分值仅作括号备注，不混入同一坐标轴。
+全书跨模型横评表（第 3 章 §3.3、图 17、第 14 章图 67d、`HB-01` §6.1、`HB-06` §4.3 与 `2026-12.json` Matrix 3）统一采用 **LibriSpeech `test-clean` 同口径重建基准**（`Qwen3-TTS` 技术报告 `arXiv:2601.15621` Table 4 与 `MOSS-Audio-Tokenizer` `arXiv:2602.10934` Table 2）；原论文在自有子集或跨语种集合上的自报分值仅作括号备注，不混入同一坐标轴。
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|
