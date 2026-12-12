@@ -6,7 +6,7 @@
 
 本目录集中存放全书 **2 × 158 张编号插图绘图流水线**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**6 张主页架构 SVG 生成器**（[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**中英文离线静态课程站点构建器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)）以及**中英文标签化 A4 合订本 PDF 构建器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)）。同时，全仓单源清单与自动化质量门禁也统一维护在本目录。
 
-算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（56 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 91 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
+算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 91 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
 
 <a id="course-entrypoints"></a>
 
@@ -39,7 +39,7 @@
 
 | 文件 | 职责与核心规则 | 常用参数 / 产出 |
 |---|---|---|
-| [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 25 篇主文档（含 `10a`）、8 篇研究手册（含 `HB-07`）、6 个浏览器实验室、158 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
+| [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 25 篇主文档、8 篇研究手册（含 `HB-07`）、6 个浏览器实验室、158 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
 | [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器，通过 `strict_json_loads` 拒绝重复键与非有限浮点，提供 `authored_*` 过滤函数 | 供脚本导入，无独立输出 |
 | [`language_bars.py`](language_bars.py) | 同步全仓 **82 份双语配对文档**（41 对：8 对根/导航文档 + 25 篇正文 + 8 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
 | [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
@@ -53,10 +53,10 @@
 | 脚本 | 负责图号（张数） | 对应章节范围 | 同步输出产物 |
 |---|---|---|---|
 | [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（45 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 45 份 `codes/chapters/ch00`～`ch08/reports/*.json` |
-| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87` 与 `fig57b`/`fig80b`/`fig82b`（46 张定量图） | 第 9～18 章（含 `10a`）、附录 A～C | `figures/fig45`～`fig87_*.png`（含 3 张拆分图）+ 46 份 `codes/chapters/ch11`～`appendix_c/reports/*.json` |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87` 与 `fig57b`/`fig80b`/`fig82b`（46 张定量图） | 第 9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`（含 3 张拆分图）+ 46 份 `codes/chapters/ch11`～`appendix_c/reports/*.json` |
 | [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
 | [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 5～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
-| [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～13 章（含 `10a`） | `figures/fig116`～`fig129_*.png`（256 色量化） |
+| [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～13 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
 | [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 14～18 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
 | [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154`（12 张入门概念引导图） | 入门前哨、第 0～18 章重点直觉桥接 | `figures/fig143`～`fig154_*.png`（256 色量化） |
 
@@ -88,11 +88,11 @@
 | 脚本 | 核验范围 | 失败阻断条件 |
 |---|---|---|
 | [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 158 张中文图、158 张英文图与 91 份分图 JSON 报告（600 项数值模式与 41 条物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
-| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 247 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，185 默认可拉取 + 62 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
+| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，185 默认可拉取 + 62 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`） | 零依赖 Node 契约核验全部 6 个双语浏览器实验室：离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配或英文界面/Canvas 残留 CJK |
-| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、158 张中文图与 91 份报告、6 个实验室、247 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
+| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、158 张中文图与 91 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
 | [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：82 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、158 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、82 份顶栏、双语文风（含 4 对顶层 README 与 `COVERAGE`/`THIRD_PARTY`）、首页/SVG、浏览器实验室、247 仓锁表、158 图/91 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、82 份顶栏、双语文风（含 4 对顶层 README 与 `COVERAGE`/`THIRD_PARTY`）、首页/SVG、浏览器实验室、251 仓锁表、158 图/91 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
 
 <a id="rebuild-and-check"></a>
 
@@ -124,7 +124,7 @@ node assets/readme/lab/export-labs.mjs --check
 
 ```bash
 # 1. 重生成 18 套共 112 段确定性音频（仅检查时追加 --check；导听加 --guide）
-for m in ch00 ch02 ch03 ch04 ch05 ch06 ch07 ch08 ch09 ch10 ch10a ch11 ch12 ch14 ch15 ch16 ch17 ch18; do
+for m in ch00 ch02 ch03 ch04 ch05 ch06 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 ch16 ch17 ch18 ch19; do
   .venv/bin/python -m "codes.chapters.${m}.examples.generate_${m}_audio"
 done
 
@@ -138,24 +138,23 @@ done
 .venv/bin/python scripts/concept_part5.py
 .venv/bin/python scripts/make_figures_en.py --strict-layout
 
-# 3. 同步 README SVG、单文件简介、显式章节锚点与 82 份双语顶栏
+# 3. 同步 README SVG、显式章节锚点与 82 份双语顶栏
 .venv/bin/python scripts/generate_readme_svgs.py
-.venv/bin/python scripts/course_home/export_portable.py
-.venv/bin/python scripts/course_home_en/export_portable.py
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py
 
 # 4. 构建中英静态课程站（各 33 HTML）与标签化 A4 合订本 PDF
 .venv/bin/python scripts/build_site.py
 .venv/bin/python scripts/build_site_en.py
-.venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
-.venv/bin/python scripts/build_pdf_en.py --build-date 2026-12-08
+.venv/bin/python scripts/course_home/export_portable.py
+.venv/bin/python scripts/course_home_en/export_portable.py
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-13
 
 # 5. 运行全仓跨平台便携 CI 终验
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
-> **Windows PowerShell 说明**：在 Windows 终端中，先执行 `$env:PYTHONUTF8 = "1"` 确保 UTF-8 字节一致，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。循环重建 18 套音频可写为 `foreach ($m in 'ch00','ch02','ch03','ch04','ch05','ch06','ch07','ch08','ch09','ch10','ch10a','ch11','ch12','ch14','ch15','ch16','ch17','ch18') { .\.venv\Scripts\python.exe -m "codes.chapters.$m.examples.generate_${m}_audio" }`。
+> **Windows PowerShell 说明**：在 Windows 终端中，先执行 `$env:PYTHONUTF8 = "1"` 确保 UTF-8 字节一致，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。循环重建 18 套音频可写为 `foreach ($m in 'ch00','ch02','ch03','ch04','ch05','ch06','ch07','ch08','ch09','ch10','ch11','ch12','ch13','ch15','ch16','ch17','ch18','ch19') { .\.venv\Scripts\python.exe -m "codes.chapters.$m.examples.generate_${m}_audio" }`。
 
 ## 发布与排版验收说明
 

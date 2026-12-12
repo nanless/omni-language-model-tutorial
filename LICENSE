@@ -1,4 +1,4 @@
-Dual License Notice — Microphone Array Signal Processing Tutorial
+Dual License Notice — Omni & Speech Language Model Tutorial
 =================================================================
 
 Original materials in this repository are made available under a dual-license
@@ -26,20 +26,11 @@ model according to content type:
 3. Third-Party Code, Fonts, and Public Acoustic Datasets (Not Relicensed)
    Third-party components and public acoustic recordings included or referenced
    in this repository retain their respective original licenses and terms:
-   - `codes/chapters/ch07/examples/compare_online_wpe_reference.py`
-     (`NumpyOnlineWPE011`, adapted from `nara_wpe` 0.0.11, Communications
-     Engineering Group, Paderborn University): MIT License — see
-     `codes/chapters/ch07/licenses/nara_wpe_MIT.txt`.
    - `scripts/vendor/mathjax-3.2.2/` (MathJax 3.2.2 and Speech Rule Engine
      4.0.6): Apache License 2.0 — see `scripts/vendor/mathjax-3.2.2/LICENSE`
      and `scripts/vendor/mathjax-3.2.2/SRE-LICENSE`.
-   - `codes/chapters/ch02/real_audio/` (10 s synchronized 16-channel excerpt
-     and derived averages from DEMAND v1.0 NRIVER, Zenodo 1227121):
-     CC BY-SA 3.0 — see `codes/chapters/ch02/real_audio/LICENSE.txt` and
-     `codes/chapters/ch02/real_audio/ATTRIBUTION.txt`.
-   - `assets/readme/cases/locata/` (short room-recording excerpts and metadata
-     from the IEEE-AASP LOCATA Challenge corpus): Open Data Commons Attribution 1.0
-     (ODC-By 1.0) — see `assets/readme/cases/locata/NOTICE.txt`.
+   - `assets/audio/real_voice/`: see MANIFEST.json for the source and
+     attribution of each excerpt. See THIRD_PARTY.md for the inventory.
    - Ignored local upstream source checkouts under
      `codes/chapters/ch00/upstream/_downloads/` are never redistributed by this
      repository and remain governed solely by each upstream project's license

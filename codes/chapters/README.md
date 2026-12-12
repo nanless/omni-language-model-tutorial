@@ -2,46 +2,40 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-**[← 返回项目主页](../../README.md)** · **[全书 25 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[247 仓上游参考索引](ch00/upstream/README.md)**
+**[← 返回项目主页](../../README.md)** · **[全书 25 篇导读目录](../../chapters/00_overview.md)** · **[算法覆盖表 COVERAGE.md](ch00/COVERAGE.md)** · **[第三方许可 THIRD_PARTY.md](ch00/THIRD_PARTY.md)** · **[8 篇 Layer-2 源码手册](ch00/research/README.md)** · **[251 仓上游参考索引](ch00/upstream/README.md)**
 
-本目录汇总全书 Layer-1 零 GPU 实验台的唯一真实实现，配套 **25 篇双语主文档**（含独立代码与音频套件的 [第 9 章](../../chapters/09_data-engineering-and-multimodal-pretraining.md)），覆盖 **23 套实验套件**——由 `1` 个 `ch00` 练习脚本、`19` 个章级实验脚本（含 `ch10a`）与 `3` 个附录验证器构成——另附入门前哨、**36 个纯 NumPy 算法内核**（各章 `core/*.py`）、**338 道稳定编号可运行练习**（`E00-01`～`E21-12` 含 `E09-01`～`E09-08`，另附附录 C 6 组关卡 3 定理核验）、**18 套音频生成器共 112 段确定性 WAV** 与 **91 份分图数值核验 JSON 报告**（配套 **158 张双语插图**）。
+23 套入口共有 338 个注册键。用 `--list --json` 查看每项的别名、章节、算法核和正文题号。附录 B 把 12 题合成 8 张卡，例如正文 E21-10 运行 E21-06。E09-09～E09-12 是程序扩展题。附录 C 的 E22-01 与 22.1 对应同一验证器。
 
-同一算法核仅在首次讲授的章节实现一次，后续章节直接导入复用；共享目录 [`ch00/`](ch00/) 同时维护 [`cli_runner.py`](ch00/cli_runner.py) 统一 CLI 框架、[`io_contracts.py`](ch00/io_contracts.py) 文件契约、[`quickstart_demo.py`](ch00/quickstart_demo.py) 入门前哨程序、**247 仓 100% 锁定上游锁表**（9 大领域、5 级许可含 `strong_copyleft`）与 **8 篇 Layer-2 源码与实战手册**（`HB-00`–`HB-07`）。重型多卡 GPU 配方均清晰隔离至 [`ch00/research/`](ch00/research/README.md)，本目录下全部脚本均可在主 `.venv` 中离线零 GPU 运行。
+## 按章运行
 
-## 全书 23 套实验套件按章总索引
-
-下表按章节顺序列出全部 **23 套实验套件**（`ch00`–`ch18` 含 `ch10a` 与 `appendix_a`–`appendix_c`）的章节正文、纯 NumPy 内核（其中 `ch13`–`ch18` 6 个门面模块拆分为 20 个 `<= 550` 行聚焦子模块）、练习范围、音频套组、分图 JSON 报告及在仓库根目录执行的完整 `-m` 命令：
-
-| 实验套件与正文 | 纯 NumPy 算法核（`core/*.py`，共 36 个） | 练习范围与题数（共 339 题） | 音频套组（18 套 / 112 WAV） | 分图 JSON 报告（共 91 份） | 精确运行命令（仓库根目录执行） |
-|---|---|---|---|---|---|
-| [`ch00`](ch00/) · [第 0 章](../../chapters/00_math-foundations.md) | `math_foundations.py`（1） | `E00-01`～`E00-16`（16） | [4 WAV](ch00/audio/MANIFEST.json) | 6 份（`figure00`～`05`） | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises` |
-| [`ch01`](ch01/) · [第 1 章](../../chapters/01_problem-definition.md) | `rate_mismatch.py`（1） | `E01-01`～`E01-12`（12） | — | 3 份（`figure06`～`08`） | `.venv/bin/python -m codes.chapters.ch01.chapter01_experiments` |
-| [`ch02`](ch02/) · [第 2 章](../../chapters/02_acoustic-frontends-ssl.md) | `stft_mel.py`、`receptive_field.py`、`ssl_kmeans_projector.py`（3） | `E02-01`～`E02-16`（16） | [6 WAV](ch02/audio/MANIFEST.json) | 5 份（`figure09`～`13`） | `.venv/bin/python -m codes.chapters.ch02.chapter02_experiments` |
-| [`ch03`](ch03/) · [第 3 章](../../chapters/03_neural-codecs-tokenizers.md) | `vq_rvq_fsq.py`、`vocoder_gan_flow.py`（2） | `E03-01`～`E03-18`（18） | [8 WAV](ch03/audio/MANIFEST.json) | 6 份（`figure14`～`19`） | `.venv/bin/python -m codes.chapters.ch03.chapter03_experiments` |
-| [`ch04`](ch04/) · [第 4 章](../../chapters/04_multistream-omni-architectures.md) | `delay_pattern.py`、`rope_tmrope.py`、`attention_kv_cache.py`（3） | `E04-01`～`E04-18`（18） | [2 WAV](ch04/audio/MANIFEST.json) | 5 份（`figure20`～`24`） | `.venv/bin/python -m codes.chapters.ch04.chapter04_experiments` |
-| [`ch05`](ch05/) · [第 5 章](../../chapters/05_asr-translation-speaker.md) | `ctc_rnnt_beam.py`、`s2st_waitk_diarize.py`（2） | `E05-01`～`E05-18`（18） | [6 WAV](ch05/audio/MANIFEST.json) | 5 份（`figure25`～`29`） | `.venv/bin/python -m codes.chapters.ch05.chapter05_experiments` |
-| [`ch06`](ch06/) · [第 6 章](../../chapters/06_tts-speech-generation.md) | `tts_align_prosody.py`、`tts_flow_g2p.py`（2） | `E06-01`～`E06-18`（18） | [6 WAV](ch06/audio/MANIFEST.json) | 5 份（`figure30`～`34`） | `.venv/bin/python -m codes.chapters.ch06.chapter06_experiments` |
-| [`ch07`](ch07/) · [第 7 章](../../chapters/07_audio-understanding-reasoning.md) | `clap_infonce_ser.py`、`interp_probing_patching.py`（2） | `E07-01`～`E07-16`（16） | [6 WAV](ch07/audio/MANIFEST.json) | 5 份（`figure35`～`39`） | `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` |
-| [`ch08`](ch08/) · [第 8 章](../../chapters/08_music-sfx-av-generation.md) | `flow_matching_dit.py`、`av_sync_sam_audio.py`（2） | `E08-01`～`E08-16`（16） | [6 WAV](ch08/audio/MANIFEST.json) | 5 份（`figure40`～`44`） | `.venv/bin/python -m codes.chapters.ch08.chapter08_experiments` |
-| [`ch09`](ch09/) · [第 11 章](../../chapters/11_full-duplex-dialogue.md) | `duplex_state_machine.py`、`vad_eot_hangover.py`（2） | `E11-01`～`E11-18`（18） | [10 WAV](ch11/audio/MANIFEST.json) | 5 份（`figure45`～`49`） | `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` |
-| [`ch10`](ch10/) · [第 12 章](../../chapters/12_voice-agent-engineering.md) | `latency_simulator.py`、`turn_rollback_memory.py`（2） | `E12-01`～`E12-18`（18） | [6 WAV](ch12/audio/MANIFEST.json) | 4 份（`figure50`～`53`） | `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments` |
-| [`ch10a`](ch10a/) · [第 9 章](../../chapters/09_data-engineering-and-multimodal-pretraining.md) | `data_pretraining.py`（1） | `E09-01`～`E09-08`（8） | [4 WAV](ch09/audio/MANIFEST.json) | 2 份（`figure54`～`55`，归档于 `ch10/reports/`） | `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` |
-| [`ch11`](ch11/) · [第 10 章](../../chapters/10_sft-preference-and-audio-rl.md) | `data_curriculum_mixer.py`、`grpo_dpo_diffro_toy.py`（2） | `E10-01`～`E10-18`（18） | [4 WAV](ch10/audio/MANIFEST.json) | 4 份（`figure56`、`57`、`57b`、`58`） | `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments` |
-| [`ch12`](ch12/) · [第 13 章](../../chapters/13_streaming-serving-edge.md) | `kv_cache_vram.py`、`hetero_quantization.py`、`consistency_pruning_toy.py`（3） | `E13-01`～`E13-18`（18） | [8 WAV](ch13/audio/MANIFEST.json) | 6 份（`figure59`～`64`） | `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments` |
-| [`ch13`](ch13/) · [第 14 章](../../chapters/14_evaluation-benchmarks-selection.md) | `wer_normalizer_traps.py`（1） | `E14-01`～`E14-16`（16） | — | 4 份（`figure65`～`68`） | `.venv/bin/python -m codes.chapters.ch14.chapter14_experiments` |
-| [`ch14`](ch14/) · [第 15 章](../../chapters/15_spatial-array-enhancement-bridge.md) | `spatial_foa_bridge.py`（1） | `E15-01`～`E15-14`（14） | [8 WAV](ch15/audio/MANIFEST.json) | 3 份（`figure69`～`71`） | `.venv/bin/python -m codes.chapters.ch15.chapter15_experiments` |
-| [`ch15`](ch15/) · [第 16 章](../../chapters/16_continuous-and-diffusion-audio-lm.md) | `discrete_diffusion_toy.py`（1） | `E16-01`～`E16-14`（14） | [6 WAV](ch16/audio/MANIFEST.json) | 3 份（`figure72`～`74`） | `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` |
-| [`ch16`](ch16/) · [第 17 章](../../chapters/17_safety-watermarking-privacy.md) | `watermark_forgery_toy.py`（1） | `E17-01`～`E17-14`（14） | [8 WAV](ch17/audio/MANIFEST.json) | 3 份（`figure75`～`77`） | `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` |
-| [`ch17`](ch17/) · [第 18 章](../../chapters/18_embodied-av-avatars-gui-agents.md) | `multiclock_avatar_vla.py`（1） | `E18-01`～`E18-12`（12） | [4 WAV](ch18/audio/MANIFEST.json) | 2 份（`figure78`～`79`） | `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` |
-| [`ch18`](ch18/) · [第 19 章](../../chapters/19_clinical-neuro-and-scientific-acoustics.md) | `tonal_clinical_bio_toy.py`（1） | `E19-01`～`E19-14`（14） | [10 WAV](ch19/audio/MANIFEST.json) | 5 份（`figure80`、`80b`、`81`、`82`、`82b`） | `.venv/bin/python -m codes.chapters.ch19.chapter19_experiments` |
-| [`appendix_a`](appendix_a/) · [附录 A](../../chapters/20_appendix-symbols-math.md) | `numerical_traps.py`（1） | `E20-01`～`E20-15`（15） | — | 1 份（`figure83`） | `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` |
-| [`appendix_b`](appendix_b/) · [附录 B](../../chapters/21_appendix-guide.md) | `cascade_triage.py`（1） | `E21-01`～`E21-12`（12） | — | 1 份（`figure84`） | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
-| [`appendix_c`](appendix_c/) · [附录 C](../../chapters/22_appendix-advanced-math.md) | 自包含高精度验证器（0） | 6 组关卡 3 定理核验 | — | 3 份（`figure85`～`87`） | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
-| **全书合计（23 套）** | **36 个 `core/*.py`** | **339 题 + 6 组定理** | **18 套 / 112 WAV** | **91 份 JSON** | **1 基础 + 19 章级 + 3 附录入口** |
+| 章节 | 核心源文件 | 程序主键 | WAV | 分图报告 | 运行命令 |
+|---|---|---|---:|---:|---|
+| [ch00](ch00/) · [第 0 章 · 全书数学、信号与深度学习预备](../../chapters/00_math-foundations.md) | [math_foundations](ch00/core/math_foundations.py) | E00-01–E00-08 (8) | [4](ch00/audio/MANIFEST.json) | 6 | `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises` |
+| [ch01](ch01/) · [第 1 章 · 从波形到全模态智能：问题定义与六大范式](../../chapters/01_problem-definition.md) | [rate_mismatch](ch01/core/rate_mismatch.py) | E01-01–E01-12 (12) | — | 3 | `.venv/bin/python -m codes.chapters.ch01.chapter01_experiments` |
+| [ch02](ch02/) · [第 2 章 · 听觉前端、自监督编码器与跨模态投影](../../chapters/02_acoustic-frontends-ssl.md) | [receptive_field](ch02/core/receptive_field.py), [ssl_kmeans_projector](ch02/core/ssl_kmeans_projector.py), [stft_mel](ch02/core/stft_mel.py) | E02-01–E02-16 (16) | [6](ch02/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch02.chapter02_experiments` |
+| [ch03](ch03/) · [第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器](../../chapters/03_neural-codecs-tokenizers.md) | [tonal_pitch_collapse](ch03/core/tonal_pitch_collapse.py), [vocoder_gan_flow](ch03/core/vocoder_gan_flow.py), [vq_rvq_fsq](ch03/core/vq_rvq_fsq.py) | E03-01–E03-20 (20) | [8](ch03/audio/MANIFEST.json) | 7 | `.venv/bin/python -m codes.chapters.ch03.chapter03_experiments` |
+| [ch04](ch04/) · [第 4 章 · 多流自回归与全模态主干架构](../../chapters/04_multistream-omni-architectures.md) | [attention_kv_cache](ch04/core/attention_kv_cache.py), [delay_pattern](ch04/core/delay_pattern.py), [rope_tmrope](ch04/core/rope_tmrope.py) | E04-01–E04-18 (18) | [2](ch04/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch04.chapter04_experiments` |
+| [ch05](ch05/) · [第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能](../../chapters/05_asr-translation-speaker.md) | [codeswitch_lal](ch05/core/codeswitch_lal.py), [ctc_rnnt_beam](ch05/core/ctc_rnnt_beam.py), [s2st_waitk_diarize](ch05/core/s2st_waitk_diarize.py) | E05-01–E05-20 (20) | [6](ch05/audio/MANIFEST.json) | 6 | `.venv/bin/python -m codes.chapters.ch05.chapter05_experiments` |
+| [ch06](ch06/) · [第 6 章 · 语音合成、零样本克隆与对话式发声](../../chapters/06_tts-speech-generation.md) | [tts_align_prosody](ch06/core/tts_align_prosody.py), [tts_flow_g2p](ch06/core/tts_flow_g2p.py) | E06-01–E06-18 (18) | [6](ch06/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch06.chapter06_experiments` |
+| [ch07](ch07/) · [第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性](../../chapters/07_audio-understanding-reasoning.md) | [clap_infonce_ser](ch07/core/clap_infonce_ser.py), [interp_probing_patching](ch07/core/interp_probing_patching.py) | E07-01–E07-16 (16) | [6](ch07/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` |
+| [ch08](ch08/) · [第 8 章 · 音乐、音效、原生音视频生成与指令分离](../../chapters/08_music-sfx-av-generation.md) | [av_sync_sam_audio](ch08/core/av_sync_sam_audio.py), [flow_matching_dit](ch08/core/flow_matching_dit.py) | E08-01–E08-16 (16) | [6](ch08/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch08.chapter08_experiments` |
+| [ch09](ch09/) · [第 9 章 · 音频数据工程、数据集治理与多模态预训练](../../chapters/09_data-engineering-and-multimodal-pretraining.md) | [data_pretraining](ch09/core/data_pretraining.py) | E09-01–E09-12 (12) | [4](ch09/audio/MANIFEST.json) | 2 | `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments` |
+| [ch10](ch10/) · [第 10 章 · 多模态微调、偏好优化与音频强化学习](../../chapters/10_sft-preference-and-audio-rl.md) | [data_curriculum_mixer](ch10/core/data_curriculum_mixer.py), [grpo_dpo_diffro_toy](ch10/core/grpo_dpo_diffro_toy.py) | E10-01–E10-18 (18) | [4](ch10/audio/MANIFEST.json) | 4 | `.venv/bin/python -m codes.chapters.ch10.chapter10_experiments` |
+| [ch11](ch11/) · [第 11 章 · 全双工对话、轮次预测与自然打断](../../chapters/11_full-duplex-dialogue.md) | [duplex_state_machine](ch11/core/duplex_state_machine.py), [vad_eot_hangover](ch11/core/vad_eot_hangover.py) | E11-01–E11-18 (18) | [10](ch11/audio/MANIFEST.json) | 5 | `.venv/bin/python -m codes.chapters.ch11.chapter11_experiments` |
+| [ch12](ch12/) · [第 12 章 · 端到端 Voice Agent 系统工程与成本经济学](../../chapters/12_voice-agent-engineering.md) | [latency_simulator](ch12/core/latency_simulator.py), [turn_rollback_memory](ch12/core/turn_rollback_memory.py) | E12-01–E12-18 (18) | [6](ch12/audio/MANIFEST.json) | 4 | `.venv/bin/python -m codes.chapters.ch12.chapter12_experiments` |
+| [ch13](ch13/) · [第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署](../../chapters/13_streaming-serving-edge.md) | [consistency_pruning_toy](ch13/core/consistency_pruning_toy.py), [hetero_quantization](ch13/core/hetero_quantization.py), [kv_cache_vram](ch13/core/kv_cache_vram.py) | E13-01–E13-18 (18) | [8](ch13/audio/MANIFEST.json) | 6 | `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments` |
+| [ch14](ch14/) · [第 14 章 · 数据集、定量榜单、评测红线与系统选型验收](../../chapters/14_evaluation-benchmarks-selection.md) | [license_and_selection](ch14/core/license_and_selection.py), [proxy_mos_metrics](ch14/core/proxy_mos_metrics.py), [streaming_arena_fad](ch14/core/streaming_arena_fad.py), [text_normalization](ch14/core/text_normalization.py), [wer_normalizer_traps](ch14/core/wer_normalizer_traps.py) | E14-01–E14-16 (16) | — | 4 | `.venv/bin/python -m codes.chapters.ch14.chapter14_experiments` |
+| [ch15](ch15/) · [第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强](../../chapters/15_spatial-array-enhancement-bridge.md) | [beamforming_oa](ch15/core/beamforming_oa.py), [foa_ambix_so3](ch15/core/foa_ambix_so3.py), [hearing_aid_comb](ch15/core/hearing_aid_comb.py), [spatial_foa_bridge](ch15/core/spatial_foa_bridge.py) | E15-01–E15-14 (14) | [8](ch15/audio/MANIFEST.json) | 3 | `.venv/bin/python -m codes.chapters.ch15.chapter15_experiments` |
+| [ch16](ch16/) · [第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型](../../chapters/16_continuous-and-diffusion-audio-lm.md) | [absorbing_mdlm_block](ch16/core/absorbing_mdlm_block.py), [continuous_ar_vae](ch16/core/continuous_ar_vae.py), [discrete_diffusion_toy](ch16/core/discrete_diffusion_toy.py), [vrpo_antithetic](ch16/core/vrpo_antithetic.py) | E16-01–E16-14 (14) | [6](ch16/audio/MANIFEST.json) | 3 | `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` |
+| [ch17](ch17/) · [第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理](../../chapters/17_safety-watermarking-privacy.md) | [adversarial_pgd](ch17/core/adversarial_pgd.py), [latent_watermarks](ch17/core/latent_watermarks.py), [privacy_fingerprint](ch17/core/privacy_fingerprint.py), [spoof_tdcf_hysteresis](ch17/core/spoof_tdcf_hysteresis.py), [watermark_forgery_toy](ch17/core/watermark_forgery_toy.py) | E17-01–E17-14 (14) | [8](ch17/audio/MANIFEST.json) | 3 | `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` |
+| [ch18](ch18/) · [第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA](../../chapters/18_embodied-av-avatars-gui-agents.md) | [avatar_rendering](ch18/core/avatar_rendering.py), [gui_and_audiovla](ch18/core/gui_and_audiovla.py), [multiclock_avatar_vla](ch18/core/multiclock_avatar_vla.py), [multiclock_sync](ch18/core/multiclock_sync.py) | E18-01–E18-12 (12) | [4](ch18/audio/MANIFEST.json) | 2 | `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` |
+| [ch19](ch19/) · [第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学](../../chapters/19_clinical-neuro-and-scientific-acoustics.md) | [clinical_stutter_respiratory](ch19/core/clinical_stutter_respiratory.py), [neuro_bio_industrial](ch19/core/neuro_bio_industrial.py), [tonal_clinical_bio_toy](ch19/core/tonal_clinical_bio_toy.py), [tonal_codeswitch](ch19/core/tonal_codeswitch.py) | E19-01–E19-11 (11) | [10](ch19/audio/MANIFEST.json) | 3 | `.venv/bin/python -m codes.chapters.ch19.chapter19_experiments` |
+| [appendix_a](appendix_a/) · [附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱](../../chapters/20_appendix-symbols-math.md) | [numerical_traps](appendix_a/core/numerical_traps.py) | E20-01–E20-15 (15) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` |
+| [appendix_b](appendix_b/) · [附录 B · 学习路线、领域地图、六级排障树与综合实战](../../chapters/21_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E21-01–E21-08 (8) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
+| [appendix_c](appendix_c/) · [附录 C · 关卡 3 进阶数学工具箱（按需查阅）](../../chapters/22_appendix-advanced-math.md) | — | 22.1–22.6 (6) | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
 
 此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；91 份分图 JSON 报告分别由 [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py)（`figure00`～`figure44`）与 [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py)（`figure45`～`figure87` 含 `57b`/`80b`/`82b`）同步写出。
 
-> **关键规格备注（`NeuCodec [4]*8` 与 Track B 扩展）**：`ch03` 的 `E03-09` 严格按一手核验规格以 **8D FSQ `[4]*8`**（$4^8 = 65{,}536$，$50\ \mathrm{Hz} = 800\ \mathrm{bps}$）建模 `NeuCodec`，作为 Apache-2.0 洁净商用替代方案；`ch18` 的声调基频实验与 [第 19 章 §19.1](../../chapters/03_neural-codecs-tokenizers.md#sec-3-3-4) 并列为 Track B 核心扩展（联动 [第 5 章 §5.3](../../chapters/05_asr-translation-speaker.md#sec-5-3)）。
 
 ## 统一 CLI 快速上手与全量零 GPU 核验
 
@@ -53,7 +47,7 @@
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
 
-# 2. 统一 CLI 单题 / 分级 / 步进追踪 / JSON / 双语输出（以 ch10a 为例）
+# 2. 统一 CLI 单题 / 分级 / 步进追踪 / JSON / 双语输出（以 ch09 为例）
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-01 --trace
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace
@@ -74,7 +68,7 @@
 
 ## 18 套确定性音频资产（112 段 WAV）、`--guide` 盲听与 `--check` 只读契约
 
-全书发布级合成音频共 **18 套、112 段 WAV**（新增 `ch04` 2 段、`ch10a` 4 段、`ch11` 4 段），分别由各章 `examples/generate_chXX_audio.py` 生成。所有生成器均遵循五项声学与文件安全约定：同对比组共享显式导出增益（不做逐文件峰值归一化）、双精度 `float64` 向偶舍入至 PCM16 保证跨平台逐字节一致、网页端禁止自动播放并附音量提示、通过 [`ch00/io_contracts.py`](ch00/io_contracts.py) 强制校验目录成员与严格 JSON，以及全部 **18/18** 套生成器均同时支持零写入 `--check` 只读重放校验与 `--guide` 三步盲听导览卡片输出。
+全书发布级合成音频共 **18 套、112 段 WAV**（新增 `ch04` 2 段、`ch09` 4 段、`ch11` 4 段），分别由各章 `examples/generate_chXX_audio.py` 生成。所有生成器均遵循五项声学与文件安全约定：同对比组共享显式导出增益（不做逐文件峰值归一化）、双精度 `float64` 向偶舍入至 PCM16 保证跨平台逐字节一致、网页端禁止自动播放并附音量提示、通过 [`ch00/io_contracts.py`](ch00/io_contracts.py) 强制校验目录成员与严格 JSON，以及全部 **18/18** 套生成器均同时支持零写入 `--check` 只读重放校验与 `--guide` 三步盲听导览卡片输出。
 
 | 音频目录与清单 | WAV 数 | 只读 `--check` 与盲听 `--guide` 命令（前缀 `.venv/bin/python -m`） | 核心听觉对照与失效边界 |
 |---|---:|---|---|
@@ -93,19 +87,19 @@
 | [`ch13/audio`](ch13/audio/MANIFEST.json) | 8 | `codes.chapters.ch13.examples.generate_ch13_audio --check` / `--guide` | FP32 参考、混合精度 vs 全 INT4 声码器蜂鸣、W4A8/W4A4 擦音与 2 步 MeanFlow |
 | [`ch15/audio`](ch15/audio/MANIFEST.json) | 8 | `codes.chapters.ch15.examples.generate_ch15_audio --check` / `--guide` | 带噪混响、激进降噪音乐噪声、观测叠加、FOA 双耳 $\pm 45^\circ$ vs 单声道坍缩与 2/12 ms 梳状滤波 |
 | [`ch16/audio`](ch16/audio/MANIFEST.json) | 6 | `codes.chapters.ch16.examples.generate_ch16_audio --check` / `--guide` | 参考短语、低码率离散蜂鸣、无/有 $\sigma$-VAE 连续漂移对比与 2/8 步离散扩散 |
-| [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | 真实参考、局部拼接篡改、高频对抗与提示注入、波形 vs 潜空间水印与声纹匿名 |
+| [`ch17/audio`](ch17/audio/MANIFEST.json) | 8 | `codes.chapters.ch17.examples.generate_ch17_audio --check` / `--guide` | 合成参考、局部拼接篡改、高频对抗与提示注入、波形 vs 潜空间水印与声纹匿名 |
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
 
 除上述 112 段确定性合成音频外，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段 CC0 / CC-BY-4.0 真实短语音锚点的六字段溯源准入规范（规范已锁定，待后续按流程入库）；另配 6 个免安装双语浏览器互动实验室，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)（其中 Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页），可在浏览器端直接试听并触发关键失效反例。
 
-> **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch09`、`ch14`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
+> **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
 
-## Layer-2 研究手册、247 仓上游索引与双重许可
+## Layer-2 研究手册、251 仓上游索引与双重许可
 
 - **8 篇 Layer-2 源码与实战手册（`HB-00`–`HB-07`）**：[`ch00/research/README.md`](ch00/research/README.md)——含 [HB-05 338 道练习与 112 段音频指南](ch00/research/05_exercises_audio_and_labs.md)、[HB-06 88 语料 / 88 基准 / 17 闭源系统 / 定量矩阵与 `L01–L25` 许可审计](ch00/research/06_benchmarks_errata_and_licenses.md)，以及 [HB-07 端到端全双工 Voice Agent 与全模态微调实战](ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 - **算法覆盖矩阵与第三方许可边界**：[`ch00/COVERAGE.md`](ch00/COVERAGE.md) · [`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md)。
-- **247 仓上游锁表（9 大领域、5 级许可）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——247 仓 100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **185 仓**（`permissive` 181 + `weak_copyleft` 4），**62 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（60 仓，传 `--allow-non-commercial`）。
+- **251 仓上游锁表（9 大领域、5 级许可）与本地隔离说明**：[`ch00/SOURCES.lock.json`](ch00/SOURCES.lock.json) · [`ch00/upstream/README.md`](ch00/upstream/README.md)——251 仓 100% 锁定实测 40 位提交摘要（覆盖 Cat 1–Cat 9）；默认可拉取 **185 仓**（`permissive` 181 + `weak_copyleft` 4），**62 仓**须显式授权，含 **`strong_copyleft`** 层（2 仓 GPL/AGPL-3.0：`seed-vc`、`unsloth`，传 `--allow-copyleft`）与 `non_commercial_research` 层（60 仓，传 `--allow-non-commercial`）。
 - **插图（158 张）、站点（33 页/站）与 PDF 构建工具链**：[`scripts/README.md`](../../scripts/README.md) · [`reports/snapshots/2026-12.json`](../../reports/snapshots/2026-12.json)。
 
 **双重许可**：本目录原创数值核、实验脚本与测试采用 **MIT 许可证**（[`LICENSE`](../../LICENSE)）；教材正文、研究手册与教学插图采用 **CC BY-NC-SA 4.0 许可证**（[`LICENSE-DOCS`](../../LICENSE-DOCS)）。所有第三方上游仓库、权重与公开语料均保留其原始许可，不经由本仓库重新许可。

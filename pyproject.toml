@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "2.0.0"
 description = "Speech, Audio & Omni-Modal Language Models: Zero-GPU Pure-NumPy Textbook & Interactive Labs (2026-12 Edition)"
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "CC-BY-4.0 AND MIT"}
+license = "MIT AND CC-BY-NC-SA-4.0"
+license-files = ["LICENSE", "LICENSE-DOCS", "THIRD_PARTY.md"]
 authors = [
   {name = "Omni-LM Tutorial Contributors"}
 ]
