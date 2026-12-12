@@ -107,8 +107,7 @@ class PrintPublication(unittest.TestCase):
         from types import SimpleNamespace
         raw = b"/Formula <<\n/MCID 0\n/ActualText (one)\n>> BDC\n0 0 m f\nEMC\n"
         raw += b"/Formula <<\n/MCID 1\n/ActualText (two)\n>> BDC\n0 0 m f\nEMC\n"
-        page = SimpleNamespace(get_contents=lambda: io.BytesIO(raw))
-        page.get_contents = lambda: SimpleNamespace(get_data=lambda: raw)
+        page = SimpleNamespace(get_contents=lambda: SimpleNamespace(get_data=lambda: raw))
         reader = SimpleNamespace(pages=[page])
         build_pdf.verify_formula_text(reader, 0, [(0, "one"), (1, "two")])
         for actual in ("", " ", "two"):
@@ -180,10 +179,15 @@ class ComparisonTests(unittest.TestCase):
         from scripts.compare_pdf_editions import compare
         from pypdf.generic import TextStringObject
         with TemporaryDirectory() as directory:
-            def sample(name, alt, dest):
+            def sample(name, alt, dest, paint=None):
                 w = PdfWriter()
                 w.add_blank_page(width=595, height=842)
                 w.add_blank_page(width=595, height=842)
+                if paint:
+                    from pypdf.generic import DecodedStreamObject
+                    content = DecodedStreamObject()
+                    content.set_data(paint)
+                    w.pages[0][NameObject("/Contents")] = w._add_object(content)
                 w.add_outline_item("Chapter", dest)
                 w.root_object[NameObject("/StructTreeRoot")] = DictionaryObject({
                     NameObject("/K"): DictionaryObject({
@@ -196,7 +200,8 @@ class ComparisonTests(unittest.TestCase):
                 return path
             original = sample("base.pdf", "description", 0)
             self.assertTrue(compare(original, original)["byte_equal"])
-            for changed in (sample("alt.pdf", "", 0), sample("dest.pdf", "description", 1)):
+            for changed in (sample("alt.pdf", "", 0), sample("dest.pdf", "description", 1),
+                            sample("paint.pdf", "description", 0, b"0 0 10 20 re f")):
                 self.assertFalse(compare(original, changed)["checked_semantics_equal"])
 
     def test_publication_image_contents(self):

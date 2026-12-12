@@ -85,7 +85,7 @@ def records(reader):
                 palette = color[3].original_bytes if isinstance(color, list) and color[0] == "/Indexed" else b""
                 yield f"{key}/image{name}", [obj["/Width"], obj["/Height"], digest(palette + obj.get_data())]
         contents = page.get_contents()
-        yield key + "/paint", digest(contents.get_data() if contents else b"")
+        yield key + "/paint", digest(contents.get_data() if contents is not None else b"")
 
 
 def compare(first: Path, second: Path) -> dict:

@@ -2184,7 +2184,7 @@ def verify_formula_text(reader: PdfReader, page_no: int, entries: list[tuple[int
     the layout differs. This avoids decoding every glyph path a second time.
     """
     stream = reader.pages[page_no].get_contents()
-    raw = stream.get_data() if stream else b""
+    raw = stream.get_data() if stream is not None else b""
     markers = list(re.finditer(rb"(?m)^/Formula[ \t]+(?=<<)", raw))
     if len(markers) != len(entries):
         pdf_formula_page_text(reader, page_no, entries)
