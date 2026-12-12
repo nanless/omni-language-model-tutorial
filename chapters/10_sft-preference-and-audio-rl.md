@@ -1418,7 +1418,9 @@ $$
 
 #### E10-12：`[T3 实验]` 音频 RL 中的 WER 单指标 reward hacking 与韵律护栏
 
-两组都从 $\boldsymbol{\theta}^{(0)}=(u_c,u_d)=(0.10,0)$ 出发，二次惩罚项的锚点始终固定为 $\boldsymbol{\theta}_0=(0.10,0)$。按式 `(10-16)` 算得初始 $\mathrm{WER}\approx17.73\%$。以学习率 $0.45$ 做 90 步梯度上升，每步同时更新清晰度与拖腔量。WER 代理与弱 KL 组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\mathrm{KL}}=0.001$，复合护栏组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0.8,\beta_{\mathrm{KL}}=0.025$。比较 WER、拖腔量与模拟自然度分的变化。
+两组都从 $\boldsymbol{\theta}^{(0)}=(u_c,u_d)=(0.10,0)$ 出发，二次惩罚项的锚点始终固定为 $\boldsymbol{\theta}_0=(0.10,0)$。按式 `(10-16)` 算得初始 $\mathrm{WER}\approx17.73\%$。以学习率 $0.45$ 做 90 步梯度上升，每步同时更新清晰度与拖腔量。
+
+WER 代理与弱 KL 组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\mathrm{KL}}=0.001$，复合护栏组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0.8,\beta_{\mathrm{KL}}=0.025$。比较 WER、拖腔量与模拟自然度分的变化。
 
 **动手改参数预测**：在 `audio_reward_hacking_sim()` 中仅保留 $w_{\mathrm{pro}} = 0$ 但把 $\beta_{\mathrm{KL}}$ 调大到 `0.15`，预测能否单独靠强 KL 锚定保住模拟自然度分，还是同时压住了 WER 改进。
 

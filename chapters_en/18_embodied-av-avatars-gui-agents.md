@@ -908,7 +908,7 @@ $$w = (0.0195,\ 0.9533,\ 0.0272).$$
 
 Face #2 (0-based index `1`) reaches posterior $0.92 \times 0.9533 = \mathbf{0.8770}$, while fused attribution entropy drops to:
 
-$$H_{\mathrm{AV}} = -\sum_{i=1}^{3} w_i \log_2 w_i \approx 0.1107 + 0.0658 + 0.1416 = 0.3182\ \mathrm{bits},$$
+$$H_{\mathrm{AV}} = -\sum_{i=1}^{3} w_i \log_2 w_i \approx 0.1108 + 0.0658 + 0.1416 = 0.3182\ \mathrm{bits},$$
 
 delivering information gain $\Delta H_{\mathrm{ASD}} = 1.5850 - 0.3182 = \mathbf{1.2668\ \mathrm{bits}}$.
 
