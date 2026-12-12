@@ -23,6 +23,7 @@ from codes.chapters.ch00.core.math_foundations import (
     amp_db,
     conv1d_receptive_field,
     cross_entropy,
+    hann_window,
     istft_1d,
     kl_divergence,
     log_mel_spectrogram,
@@ -72,7 +73,7 @@ def _run_e00_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e00_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E00-02: Wide-margin logits [4.0, 1.0, 0.0] at T_temp=1.0 vs 2.0 + +80 fp16 shift invariance."""
+    """E00-02: Wide-margin logits [4.0, 1.0, 0.0] at T_temp=1.0 vs 2.0 with a float64 shift check and float16 reduction probe."""
     logits = np.array([4.0, 1.0, 0.0], dtype=np.float64)
     p_t1 = stable_softmax(logits, temperature=1.0)
     p_t2 = stable_softmax(logits, temperature=2.0)
@@ -83,16 +84,26 @@ def _run_e00_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ce_t1 = cross_entropy(logits, target_index=0)
     ce_t2 = float(-np.log(p_t2[0]))
     ppl_t1 = perplexity(ce_t1)
+    ppl_t2 = perplexity(ce_t2)
+    ones = np.ones(70000, dtype=np.float16)
+    with np.errstate(over="ignore"):
+        half_overflow = bool(np.isinf(np.sum(ones, dtype=np.float16)))
+    wide_sum = float(np.sum(ones, dtype=np.float32))
     if trace:
         if lang == "en":
             print(format_trace_step(1, "T_temp=1.0 Softmax([4,1,0]) & CE", f"p={np.round(p_t1, 6).tolist()}, CE={ce_t1:.6f} nats"))
             print(format_trace_step(2, "T_temp=2.0 Softmax([4,1,0]) & NLL", f"p={np.round(p_t2, 6).tolist()}, NLL={ce_t2:.6f} nats"))
-            print(format_trace_step(3, "Max |Softmax(z) - Softmax(z + 80)|", shift_err))
+            print(format_trace_step(3, "float64 max |Softmax(z) - Softmax(z + 80)|", shift_err))
         else:
             print(format_trace_step(1, "T_temp=1.0 稳定 Softmax([4,1,0]) 与交叉熵", f"p={np.round(p_t1, 6).tolist()}, CE={ce_t1:.6f} nats"))
             print(format_trace_step(2, "T_temp=2.0 高温蒸馏概率与负对数似然", f"p={np.round(p_t2, 6).tolist()}, NLL={ce_t2:.6f} nats"))
-            print(format_trace_step(3, "平移 +80 (防 fp16 溢出) 最大绝对误差", shift_err))
+            print(format_trace_step(3, "平移 +80 后的 float64 最大绝对误差", shift_err))
+        print(format_trace_step(4, "PPL (T=1, T=2)", [round(ppl_t1, 6), round(ppl_t2, 6)]))
+        print(format_trace_step(5, "sum(70000 × 1)", f"fp16 overflow={half_overflow}, fp32={wide_sum:g}"))
     return {
+        "ppl_t2": round(float(ppl_t2), 6),
+        "fp16_sum_overflow": half_overflow,
+        "fp32_sum": wide_sum,
         "probs_t1": [round(float(x), 6) for x in p_t1],
         "probs_t2": [round(float(x), 6) for x in p_t2],
         "ce_t1_nats": round(float(ce_t1), 6),
@@ -131,6 +142,16 @@ def _run_e00_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     spec_400 = stft_1d(sig[:1600], n_fft=400, hop_length=400)
     rec_400 = istft_1d(spec_400, hop_length=400, length=1600)
     zero_overlap_err = float(np.max(np.abs(sig[400:1200] - rec_400[400:1200])))
+
+    def interior_envelope(n_frames: int, hop: int) -> np.ndarray:
+        win2 = hann_window(400, periodic=True) ** 2
+        sums = np.zeros((n_frames - 1) * hop + 400)
+        for start in range(0, n_frames * hop, hop):
+            sums[start:start + 400] += win2
+        return sums[400:-400]
+
+    w160 = interior_envelope(spec_160.shape[1], 160)
+    w400 = interior_envelope(spec_400.shape[1], 400)
     if trace:
         if lang == "en":
             print(format_trace_step(1, "hop=160 (60% overlap, NOLA W_2>0) interior max error", interior_err))
@@ -138,7 +159,11 @@ def _run_e00_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         else:
             print(format_trace_step(1, "hop=160 (60% 重叠满足 NOLA) 内部最大重建误差", interior_err))
             print(format_trace_step(2, "hop=400 (零重叠违背 NOLA) 帧接缝最大误差", round(zero_overlap_err, 6)))
+        print(format_trace_step(3, "min W2 (H=160, H=400)", [float(w160.min()), float(w400.min())]))
     return {
+        "min_w2_h160": float(w160.min()),
+        "max_w2_h160": float(w160.max()),
+        "min_w2_h400": float(w400.min()),
         "spec_shape": list(spec_160.shape),
         "interior_max_err": interior_err,
         "zero_overlap_max_err": round(zero_overlap_err, 6),

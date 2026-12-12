@@ -238,7 +238,12 @@ def _run_e01_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e01_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E01-08: Hop-normalized RTF vs RTFx & Window-Length Trap (win=25ms, hop=10ms, proc=12ms)."""
+    """Compare constant service time with two alternating service times."""
+    wait_ms = 0.0
+    waits = []
+    for service_ms in (15.0, 4.0) * 3:
+        waits.append(wait_ms)
+        wait_ms = max(0.0, wait_ms + service_ms - 10.0)
     trap = window_vs_hop_rtf_trap(proc_time_ms=12.0, hop_duration_ms=10.0, window_duration_ms=25.0, stream_duration_s=60.0)
     if trace:
         if lang == "en":
@@ -249,7 +254,9 @@ def _run_e01_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             print(format_trace_step(1, "真实帧移归一化 RTF = 12/10", f"{trap['true_rtf']:.2f} (RTFx={trap['true_rtfx']:.4f}, 可实时={trap['is_realtime_true']})"))
             print(format_trace_step(2, "虚假窗长归一化 RTF = 12/25", f"{trap['fake_window_rtf']:.2f} (凭空低估 {trap['underestimation_factor']:.1f}x!)"))
             print(format_trace_step(3, "连续推流 60 秒累积排队积压", round(trap["backlog_after_stream_s"], 2), unit="s"))
+        print(format_trace_step(4, "Waiting time (15, 4 ms)" if lang == "en" else "交替耗时 15、4 ms 的排队等待", waits, unit="ms"))
     return {
+        "alternating_wait_ms": waits,
         "true_rtf": round(trap["true_rtf"], 4),
         "true_rtfx": round(trap["true_rtfx"], 4),
         "fake_window_rtf": round(trap["fake_window_rtf"], 4),

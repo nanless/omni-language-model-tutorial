@@ -153,6 +153,22 @@ class TestChapter00Core(unittest.TestCase):
         self.assertEqual(res["E00-07"]["mimi_seanet_stride"], 960)
         self.assertEqual(res["E00-07"]["mimi_rf_samples"], 4280)
         self.assertLess(res["E00-08"]["rope_shift_err"], 1e-14)
+        # The two signed plane contributions catch a shared rotation-sign error.
+        expected = (-2.5 * math.cos(3) + 2.5 * math.sin(3)
+                    - 1.5 * math.cos(0.03) + 2 * math.sin(0.03))
+        self.assertAlmostEqual(res["E00-08"]["rope_dot"], expected, places=11)
+        self.assertAlmostEqual(res["E00-02"]["ppl_t2"], 1 + math.exp(-1.5) + math.exp(-2), places=6)
+        self.assertTrue(res["E00-02"]["fp16_sum_overflow"])
+        self.assertEqual(res["E00-02"]["fp32_sum"], 70000)
+        np.testing.assert_array_equal(stable_softmax(np.array([2, 2, 1]), temperature=1e-5),
+                                      [0.5, 0.5, 0])
+        # Periodic Hann is sin²(πm/N). Enumerate shifted supports, independently of FFT.
+        envelope = [sum(math.sin(math.pi * m / 400)**4 for m in range(n, 400, 160))
+                    for n in range(160)]
+        self.assertAlmostEqual(res["E00-04"]["min_w2_h160"], min(envelope), places=12)
+        self.assertAlmostEqual(res["E00-04"]["max_w2_h160"], max(envelope), places=12)
+        self.assertEqual(res["E00-04"]["min_w2_h400"], 0)
+        self.assertAlmostEqual(res["E00-04"]["zero_overlap_max_err"], 0.5, places=12)
 
     def test_p0_p1_regressions_io_lf_fsq_softmax_istft(self):
         # P1-01: write_json_report must force LF newlines via os.fdopen(..., newline="\n")

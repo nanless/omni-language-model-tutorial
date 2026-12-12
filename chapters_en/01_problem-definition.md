@@ -344,7 +344,7 @@ Bringing speech and omni-modal models into real interaction requires clearing tw
 
 ### 1.4.1 Hop-Normalized RTF, RTFx & the "Window-Length Normalization Trap"
 
-**Physical intuition**: A streaming pipeline sustains steady-state real-time execution if and only if the compute time spent per chunk never exceeds the **new audio duration** arriving in that chunk. Falling behind audio arrival causes queue backlog to grow without bound.
+Assume one worker serving frames in arrival order, with a constant processing time and fixed spacing. If processing exceeds that spacing, each new frame adds work that the worker cannot clear before the next arrival. With variable processing times, a late frame can miss its deadline even if the queue later empties.
 
 Let $T_{\mathrm{hop}} > 0$ be the new audio duration per streaming step (hop / chunk stride) and $T_{\mathrm{proc}} \ge 0$ be the processing time for that step. Under Red Line 3 of the book's audio evaluation rules, **Real-Time Factor (RTF)** and **Real-Time Speedup (RTFx)** are defined strictly as:
 
@@ -362,6 +362,10 @@ $$\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} = \frac{T_{\
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right). \tag{1-10}$$
 
 Boundary check: without overlap ($T_{\mathrm{win}} = T_{\mathrm{hop}}$) both definitions coincide; with $2.5\times$ overlap ($25 / 10$), window normalization hides a severe overload. After 60 seconds of streaming, this system falls behind by $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$.
+
+Let $W_i$ be the wait before frame $i$ starts, $C_i$ its service time and $H$ the time between arrivals, all in ms. Start with $W_1=0$. At the next arrival the remaining work is $W_{i+1}=\max(0,W_i+C_i-H)$. Meeting every one-hop deadline requires $W_i+C_i\le H$ for every frame.
+
+For $H=10$ and alternating service times of 15 and 4 ms, waits repeat 0, 5, 0, 5 ms. The slow frames miss their deadlines, but each pair takes only 19 ms per 20 ms of arrivals. In contrast, constant 12 ms service adds 2 ms of waiting per step.
 
 Likewise, always distinguish **`streaming` (chunked)** from **`strictly causal`**. If a streaming module requires $N_{\mathrm{look}} \ge 0$ future hops before emitting the current step, its algorithmic latency and Time-to-First-Audio (TTFA) lower bound are:
 

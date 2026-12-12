@@ -40,6 +40,12 @@ def _h2(p: float) -> float:
 
 
 class TestChapter01Core(unittest.TestCase):
+    def test_deadline_miss_need_not_diverge(self):
+        result = run_all_experiments()["E01-08"]
+        # Against absolute start times 0, 15, 20, 35, 40, 55 ms on one worker.
+        self.assertEqual(result["alternating_wait_ms"], [0, 5, 0, 5, 0, 5])
+        self.assertEqual(result["backlog_after_60s_s"], 12)
+
     def test_five_model_boundary_classification(self):
         self.assertEqual(classify_model_boundary(["A", "T"], ["T"]), "ALM")
         self.assertEqual(classify_model_boundary(["S"], ["S"]), "SLM")

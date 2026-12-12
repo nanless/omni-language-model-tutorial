@@ -142,7 +142,9 @@ p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bi
 \operatorname{LSE}(\mathbf{z}; T_{\mathrm{temp}}) &= m + T_{\mathrm{temp}}\ln\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr).
 \end{aligned}\tag{0-5}$$
 
-减去最大值 $m$ 后，所有指数参数满足 $(z_j - m)/T_{\mathrm{temp}} \le 0$，各项值域被锁死在 $(0, 1]$，且最大项恒为 $\exp(0) = 1$，分母不低于 $1$，从根源上同时杜绝上溢与除零下溢。$T_{\mathrm{temp}} \to 0^+$ 时分布退化为独热 $\arg\max$；$T_{\mathrm{temp}} \to +\infty$ 时退化为 $1/V$ 均匀分布。
+对有限打分，减去最大值后每个指数都不超过 1，且至少有一项为 1。若有 $r$ 项并列最大，$T_{\mathrm{temp}}\to0^+$ 时每项获得 $1/r$，其余项趋于零。例如 $[2,2,1]$ 的极限为 $[0.5,0.5,0]$。只有最大项唯一时才得到独热分布。高温极限则是均匀分布。
+
+平移能限制单项大小。极小项在有限精度下仍可能舍入为零，求和也可能溢出。例如七万个相同打分平移后均为零，各项指数均为 1。用 `float16` 求和会超过 65504，改用 `np.sum(terms, dtype=np.float32)` 得 70000。
 
 <a name="sec-0-1-4"></a>
 
@@ -275,7 +277,9 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 
 ![图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存](../figures/fig04_ch00_rope_kv_growth.png)
 
-读图 4 左右联动：（a）增大旋转基频 $B_{\mathrm{rope}}$（从 $10^4$ 提至 $10^5\text{–}10^6$）可显著放缓长距离注意力上限衰减，支撑分钟级长音频上下文；（b）将特征帧率从 $100\ \mathrm{Hz}$ 压至 $12.5\ \mathrm{Hz}$ 并配合 GQA，可把小时级对话的 KV 显存从数十 GiB 压回消费级显卡容量之内。
+图 4(a) 用相同的 128 维等分量单位向量，观察相隔 0～255 步时的旋转点积。较大的基数能让部分分量转得更慢，但在 128 步处，基数从 $10^5$ 升到 $10^6$，点积却从 0.58218 降到 0.53751。这条曲线不能当作所有输入的注意力上界。
+
+图 4(b) 固定层数、头维、并发与精度。帧率从 50 Hz 降到 12.5 Hz，每小时缓存的时间步数减至四分之一。键值头数再从 32 降到 8，每步字节数也减至四分之一。两者合计使一小时 KV 缓存从 87.89 GiB 降到 5.49 GiB，缩小 16 倍。
 
 <a name="sec-0-3"></a>
 
@@ -365,7 +369,7 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 <summary>✅ 最终答案</summary>
 
 - **常温 $T_{\mathrm{temp}} = 1.0$**：$\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$，$\mathrm{PPL} = \mathbf{1.068103}$。
-- **高温 $T_{\mathrm{temp}} = 2.0$**：$\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$；整体平移 $+80.0$ 后最大绝对误差为 **`0.0`**。
+- **高温 $T_{\mathrm{temp}}=2$** 下，$\mathbf{p}_2=[0.736125,0.164252,0.099624]^\top$，交叉熵为 $0.306356\ \mathrm{nats}$，$\mathrm{PPL}=1/p_{2,0}\approx1.358465$。本题用 `float64` 检验平移 $+80$，最大绝对误差为 0。另用 `float16` 和 `float32` 分别累加七万个 1，比较两种求和精度。
 
 </details>
 
@@ -401,7 +405,7 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 
 #### E00-04：周期 Hann 窗 WOLA 在 60% 重叠（NOLA）与零重叠破裂下的重建对比
 
-**题目**：对 $16\ \mathrm{kHz}$ 下 $1{,}680$ 点双频测试信号（$N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$），对比标准 `hop_length = 160`（$60\%$ 重叠）与零重叠 `hop_length = 400` 下的平方窗包络下界 $\min W_2[n]$ 及内部区 $[400:-400]$ 最大重建绝对误差。
+**题目**：取 $f_s=16000\ \mathrm{Hz}$，构造 1680 点信号 $x[n]=\sin(2\pi\,440n/f_s)+0.5\cos(2\pi\,1000n/f_s)$。采用 400 点周期 Hann 窗和 400 点 FFT。帧移 160 点时使用全段，帧移 400 点时只用前 1600 点以保留完整帧。两组各去掉首尾 400 点，比较剩余区间的平方窗和最小值和最大重建绝对误差。
 
 <details>
 <summary>💡 提示</summary>
@@ -420,8 +424,8 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 <details>
 <summary>✅ 最终答案</summary>
 
-- **`H = 160`（满足 NOLA）**：内部 $\min W_2[n] \approx \mathbf{0.9045} > 0$，最大绝对重建误差 **`< 1e-13`**（约 `4.44e-16`）。
-- **`H = 400`（违背 NOLA）**：帧交界处 $W_2[400k] = 0$，内部最大重建误差 **`> 0.5`**。
+- **帧移 160 点**时，对每个样点累加覆盖它的各帧窗值的平方。内部区间 $400\le n<1280$ 的最小值为 0.856762746，最大值为 1.018237254。满足 NOLA，最大重建误差小于 $10^{-13}$。
+- **帧移 400 点**时，内部区间 $400\le n<1200$ 的接缝处 $W_2[400k]=0$。每 400 点恰有 11 个正弦周期与 25 个余弦周期，故 $x[400k]=0.5$。重建将这些点置零，最大绝对误差约为 0.5，取决于信号的接缝幅值。
 
 </details>
 
@@ -513,9 +517,7 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 
 #### E00-08：非对称 $2\times 2$ 因果缩放点积注意力手算与 1D RoPE 相对位移不变性检验
 
-**题目**：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵
-
-；再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。
+**题目**：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵 $\mathbf{A}\mathbf{V}$。再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。
 
 <details>
 <summary>💡 提示</summary>
@@ -535,6 +537,6 @@ $$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(
 <summary>✅ 最终答案</summary>
 
 - **因果注意力**：权重 $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$，输出矩阵 $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$。
-- **1D RoPE 相对位移不变性**：位置对 $(0, 3)$ 与 $(7, 10)$ 旋转内积均为 **`-1.454791009911`**（绝对误差 **`< 1e-15`**）。
+- **1D RoPE** 以 10000 为基数，按相邻坐标配对。两组位置的相对位移均为 3，故两个平面分别转 3 和 0.03 弧度。第一对贡献 $-2.5\cos(3)+2.5\sin(3)$，第二对贡献 $-1.5\cos(0.03)+2\sin(0.03)$，相加得 **`1.388447211432`**。位置从 $(0,3)$ 平移至 $(7,10)$ 后点积不变。
 
 </details>

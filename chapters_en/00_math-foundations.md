@@ -136,7 +136,9 @@ p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bi
 \operatorname{LSE}(\mathbf{z}; T_{\mathrm{temp}}) &= m + T_{\mathrm{temp}}\ln\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr).
 \end{aligned}\tag{0-5}$$
 
-After subtracting $m$, every exponent satisfies $(z_j - m)/T_{\mathrm{temp}} \le 0$ so terms lie safely in $(0, 1]$, and at least one term equals $\exp(0) = 1$ so the denominator is at least $1$. As $T_{\mathrm{temp}} \to 0^+$, Softmax sharpens to one-hot $\arg\max$; as $T_{\mathrm{temp}} \to +\infty$, it flattens to uniform $1/V$.
+For finite scores, subtracting the maximum bounds each exponential by 1 and leaves at least one term equal to 1. If $r$ entries share the maximum, each gets probability $1/r$ as $T_{\mathrm{temp}}\to0^+$. For example, $[2,2,1]$ tends to $[0.5,0.5,0]$. Only a unique maximum yields a one-hot limit. At infinite temperature the distribution becomes uniform.
+
+Small terms can still round to zero. Even when all terms equal 1, adding 70,000 of them in `float16` exceeds 65,504. Using `np.sum(terms, dtype=np.float32)` gives 70,000.
 
 <a name="sec-0-1-4"></a>
 
@@ -261,7 +263,9 @@ Because orthogonal 2D rotations satisfy $\mathbf{R}_m^\top = \mathbf{R}_{-m}$ an
 
 ![Figure 4: 1D RoPE relative-distance decay across rotary bases and joint frame-rate/GQA KV-memory reduction](../figures_en/fig04_ch00_rope_kv_growth.png)
 
-In Figure 4, (a) raising rotary base $B_{\mathrm{rope}}$ from $10^4$ to $10^5\text{–}10^6$ slows long-range upper-bound decay for multi-minute audio contexts, while (b) lowering token rate from $100\ \mathrm{Hz}$ to $12.5\ \mathrm{Hz}$ alongside GQA shrinks hour-long dialogue KV memory from tens of GiB into consumer-GPU headroom.
+Figure 4(a) uses identical 128-dimensional unit vectors with equal entries over lags of 0–255 steps. A larger base slows some rotations, but at lag 128 the dot product falls from 0.58218 to 0.53751 as the base increases from $10^5$ to $10^6$. This example does not bound attention for arbitrary inputs.
+
+Figure 4(b) holds layer count, head dimension, concurrency and precision fixed. Moving from 50 Hz to 12.5 Hz divides the step count by four. Reducing KV heads from 32 to 8 divides the bytes per step by four again. Over one hour the KV cache falls from 87.89 GiB to 5.49 GiB, a factor of 16.
 
 <a name="sec-0-3"></a>
 
@@ -351,7 +355,7 @@ Shifted logits $[0, -3, -4]^\top$ yield $Z_1 = 1 + e^{-3} + e^{-4} \approx 1.068
 <summary>✅ Final Answer</summary>
 
 - **$T_{\mathrm{temp}} = 1.0$**: $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$, $\mathrm{PPL} = \mathbf{1.068103}$.
-- **$T_{\mathrm{temp}} = 2.0$**: $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$; `+80.0` shift error equals exact **`0.0`**.
+- At **$T_{\mathrm{temp}}=2$**, $\mathbf{p}_2=[0.736125,0.164252,0.099624]^\top$, cross-entropy is $0.306356\ \mathrm{nats}$ and $\mathrm{PPL}=1/p_{2,0}\approx1.358465$. The `float64` shift test gives zero maximum error after adding 80. A separate sum of 70,000 ones compares `float16` with `float32` accumulation.
 
 </details>
 
@@ -387,7 +391,7 @@ Write both exact sums: $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) = 0.9\ln(
 
 #### E00-04: Periodic Hann WOLA Reconstruction at 60% Overlap (NOLA) vs. Zero-Overlap Breakdown
 
-**Problem**: On a $1{,}680$-sample $16\ \mathrm{kHz}$ two-tone waveform ($N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$), compare $\min W_2[n]$ and interior $[400:-400]$ max reconstruction error between standard `hop_length = 160` ($60\%$ overlap) and zero-overlap `hop_length = 400`.
+**Problem**: At $f_s=16000\ \mathrm{Hz}$, generate 1,680 samples of $x[n]=\sin(2\pi\,440n/f_s)+0.5\cos(2\pi\,1000n/f_s)$. Use a 400-point periodic Hann window and a 400-point FFT. For hop 160 use the whole clip. For hop 400 keep only the first 1,600 samples to obtain complete frames. Exclude 400 samples at each end of each signal and compare the minimum squared-window sum and maximum absolute reconstruction error.
 
 <details>
 <summary>💡 Hint</summary>
@@ -406,8 +410,8 @@ Because $w_{\mathrm{Hann}}[0] = 0$, `hop_length = 160` ($60\%$ overlap) covers e
 <details>
 <summary>✅ Final Answer</summary>
 
-- **`H = 160` (NOLA satisfied)**: interior $\min W_2[n] \approx \mathbf{0.9045} > 0$, max reconstruction error **`< 1e-13`** (`~4.44e-16`).
-- **`H = 400` (NOLA violated)**: $W_2[400k] = 0$ erases boundary samples, driving interior max error **`> 0.5`**.
+- **Hop 160**. Sum the squared window values of all frames covering each sample. For $400\le n<1280$ the minimum is 0.856762746 and the maximum is 1.018237254. NOLA holds and the maximum reconstruction error is below $10^{-13}$.
+- **Hop 400**. Within $400\le n<1200$, seams have $W_2[400k]=0$. Every 400 samples span 11 sine periods and 25 cosine periods, giving $x[400k]=0.5$. Reconstruction sets these samples to zero. The maximum absolute error is about 0.5 for this signal and depends on the seam amplitude.
 
 </details>
 
@@ -519,6 +523,6 @@ Scaled scores $\mathbf{Q}\mathbf{K}^\top / \sqrt{2}$ give $[1/\sqrt{2}, -\infty]
 <summary>✅ Final Answer</summary>
 
 - **Causal attention**: weights $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$, output $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$.
-- **1D RoPE shift invariance**: inner products at $(0, 3)$ and $(7, 10)$ both equal **`-1.454791009911`** (error **`< 1e-15`**).
+- **1D RoPE** pairs adjacent coordinates with base 10,000. Both position pairs have relative offset 3, so the planes rotate by 3 and 0.03 radians. The first contributes $-2.5\cos(3)+2.5\sin(3)$ and the second $-1.5\cos(0.03)+2\sin(0.03)$. Their sum is **`1.388447211432`** at both $(0,3)$ and $(7,10)$.
 
 </details>
