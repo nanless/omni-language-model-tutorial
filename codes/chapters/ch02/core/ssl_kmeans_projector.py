@@ -233,11 +233,14 @@ def strided_conv1d_adapter(
     stride: int = 2,
     *,
     causal: bool = False,
+    flush_tail: bool = False,
 ) -> np.ndarray:
     """[Exact Algorithm] Adapter 2: Strided Conv1D downsampler (Ch 02 §2.4.2, Eq. 2-28).
 
     Input ``h (B, T, d_a)``, ``weight (d_llm, d_a, k)``, ``bias (d_llm,)`` -> ``(B, T_out, d_llm)``.
-    With ``causal=True``, all ``k - 1`` padding sits on the left so zero future frames leak.
+    Causal windows end at multiples of stride. At end of stream only, ``flush_tail=True``
+    extends the signal with zeros to the next endpoint if necessary. Calling this
+    stateless function per chunk would reset both history and stride phase.
     """
     arr = np.asarray(h, dtype=np.float64)
     w = np.asarray(weight, dtype=np.float64)
@@ -249,8 +252,11 @@ def strided_conv1d_adapter(
     if d_in != d_a or b.shape != (d_llm,):
         raise ValueError("channel mismatch in strided_conv1d_adapter")
 
+    if flush_tail and (not causal or k < stride):
+        raise ValueError("flush_tail requires causal windows with kernel size >= stride")
     if causal:
-        p_left, p_right = k - 1, 0
+        p_left = k - 1
+        p_right = (1 - t_len) % stride if flush_tail and t_len else 0
     else:
         p_left = (k - 1) // 2
         p_right = (k - 1) - p_left

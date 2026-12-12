@@ -114,20 +114,24 @@ def _rng_for_stage(stage: str) -> np.random.Generator:
 
 
 def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-01: 128-Mel HTK (N_fft=400/512) & Slaney (N_fft=256) empty-filter trap vs N_fft=1024 rescue."""
+    """E02-01: 128-Mel HTK and Slaney empty bands on four identical FFT grids."""
     from codes.chapters.ch00.core.math_foundations import hz_to_mel_htk, mel_filterbank, mel_to_hz_htk
     from codes.chapters.ch02.core.stft_mel import hz_to_mel_slaney, mel_filterbank_slaney, mel_to_hz_slaney
+    fb_htk_256 = mel_filterbank(16000, 256, n_mels=128, f_min=0.0, f_max=8000.0)
     fb_htk_400 = mel_filterbank(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0)
     fb_htk_512 = mel_filterbank(16000, 512, n_mels=128, f_min=0.0, f_max=8000.0)
     fb_htk_1024 = mel_filterbank(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0)
     fb_slaney_256 = mel_filterbank_slaney(16000, 256, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
     fb_slaney_400 = mel_filterbank_slaney(16000, 400, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    fb_slaney_512 = mel_filterbank_slaney(16000, 512, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
     fb_slaney_1024 = mel_filterbank_slaney(16000, 1024, n_mels=128, f_min=0.0, f_max=8000.0, area_norm=True)
+    empty_256 = int(np.sum(np.sum(fb_htk_256, axis=1) <= 1e-12))
     empty_400 = int(np.sum(np.sum(fb_htk_400, axis=1) <= 1e-12))
     empty_512 = int(np.sum(np.sum(fb_htk_512, axis=1) <= 1e-12))
     empty_1024 = int(np.sum(np.sum(fb_htk_1024, axis=1) <= 1e-12))
     slaney_empty_256 = int(np.sum(np.sum(fb_slaney_256, axis=1) <= 1e-12))
     slaney_empty_400 = int(np.sum(np.sum(fb_slaney_400, axis=1) <= 1e-12))
+    slaney_empty_512 = int(np.sum(np.sum(fb_slaney_512, axis=1) <= 1e-12))
     slaney_empty_1024 = int(np.sum(np.sum(fb_slaney_1024, axis=1) <= 1e-12))
     htk_edges = mel_to_hz_htk(np.linspace(float(hz_to_mel_htk(0.0)), float(hz_to_mel_htk(8000.0)), 130))
     slaney_edges = mel_to_hz_slaney(np.linspace(float(hz_to_mel_slaney(0.0)), float(hz_to_mel_slaney(8000.0)), 130))
@@ -141,12 +145,12 @@ def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     cmp = compare_htk_slaney(sample_rate=16000, n_fft=1024, n_mels=128, f_min=0.0, f_max=8000.0)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "128-Mel HTK W0 vs N_fft=400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> empty_400={empty_400}, empty_512={empty_512}"))
-            print(format_trace_step(2, "128-Mel Slaney W0 vs N_fft=256/400", f"W0={slaney_first_width_hz:.2f} Hz -> empty_256={slaney_empty_256} (df=62.5 Hz), empty_400={slaney_empty_400}"))
+            print(format_trace_step(1, "128-Mel HTK W0 vs N_fft=256/400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> empty_256={empty_256}, empty_400={empty_400}, empty_512={empty_512}"))
+            print(format_trace_step(2, "128-Mel Slaney W0 vs N_fft=256/400/512", f"W0={slaney_first_width_hz:.2f} Hz -> empty_256={slaney_empty_256} (df=62.5 Hz), empty_400={slaney_empty_400}, empty_512={slaney_empty_512}"))
             print(format_trace_step(3, "Zero-padding to N_fft=1024 & white-noise tilt", f"df_1024={df_1024_hz:.3f} Hz -> empty={empty_1024}/{slaney_empty_1024}, Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
         else:
-            print(format_trace_step(1, "128-Mel HTK 首三角底宽 vs N_fft=400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> 空带(400)={empty_400}, 空带(512)={empty_512}"))
-            print(format_trace_step(2, "128-Mel Slaney 首三角底宽 vs N_fft=256/400", f"W0={slaney_first_width_hz:.2f} Hz -> 空带(256)={slaney_empty_256} (df=62.5 Hz), 空带(400)={slaney_empty_400}"))
+            print(format_trace_step(1, "128-Mel HTK 首三角底宽 vs N_fft=256/400/512", f"W0={htk_first_width_hz:.2f} Hz < df_400={df_400_hz:.1f} Hz -> 空带(256)={empty_256}, 空带(400)={empty_400}, 空带(512)={empty_512}"))
+            print(format_trace_step(2, "128-Mel Slaney 首三角底宽 vs N_fft=256/400/512", f"W0={slaney_first_width_hz:.2f} Hz -> 空带(256)={slaney_empty_256} (df=62.5 Hz), 空带(400)={slaney_empty_400}, 空带(512)={slaney_empty_512}"))
             print(format_trace_step(3, "零填充至 N_fft=1024 与白噪声平坦度", f"df_1024={df_1024_hz:.3f} Hz -> 空带={empty_1024}/{slaney_empty_1024}, Slaney={cmp['slaney_white_noise_hi_lo_ratio']:.3f}x vs HTK={cmp['htk_white_noise_hi_lo_ratio']:.3f}x"))
     return {
         "df_256_hz": df_256_hz,
@@ -157,11 +161,14 @@ def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "htk_first_width_hz": round(htk_first_width_hz, 4),
         "slaney_low_step_hz": round(slaney_low_step_hz, 4),
         "slaney_first_width_hz": round(slaney_first_width_hz, 4),
+        "empty_filters_nfft256": empty_256,
+        "df_512_hz": 16000.0 / 512,
         "empty_filters_nfft400": empty_400,
         "empty_filters_nfft512": empty_512,
         "empty_filters_nfft1024": empty_1024,
         "slaney_empty_nfft256": slaney_empty_256,
         "slaney_empty_nfft400": slaney_empty_400,
+        "slaney_empty_nfft512": slaney_empty_512,
         "slaney_empty_nfft1024": slaney_empty_1024,
         "slaney_white_hi_lo_ratio": round(cmp["slaney_white_noise_hi_lo_ratio"], 3),
         "htk_white_hi_lo_ratio": round(cmp["htk_white_noise_hi_lo_ratio"], 3),
@@ -420,11 +427,12 @@ def _run_e02_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     layer_early = 0.85 * sp_proto + 0.15 * ph_proto + noise
     layer_mid = 0.15 * sp_proto + 0.85 * ph_proto + noise
     layer_top = 0.35 * sp_proto + 0.65 * ph_proto + 0.25 * rng.standard_normal((n_tok, 4))
-    p_early = cluster_purity(kmeans_fit_deterministic(layer_early, 4, seed=7)["assignments"], phoneme_ids)
-    p_mid = cluster_purity(kmeans_fit_deterministic(layer_mid, 4, seed=7)["assignments"], phoneme_ids)
-    p_top = cluster_purity(kmeans_fit_deterministic(layer_top, 4, seed=7)["assignments"], phoneme_ids)
-    s_early = cluster_purity(kmeans_fit_deterministic(layer_early, 4, seed=7)["assignments"], speaker_ids)
-    s_mid = cluster_purity(kmeans_fit_deterministic(layer_mid, 4, seed=7)["assignments"], speaker_ids)
+    assignments = [
+        kmeans_fit_deterministic(layer, 4, seed=7)["assignments"]
+        for layer in (layer_early, layer_mid, layer_top)
+    ]
+    p_early, p_mid, p_top = [cluster_purity(ids, phoneme_ids) for ids in assignments]
+    speakers = [cluster_purity(ids, speaker_ids) for ids in assignments]
     hub_loss = hubert_masked_ce_loss(
         context=layer_mid,
         proj_w=np.eye(4),
@@ -436,16 +444,17 @@ def _run_e02_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     if trace:
         if lang == "en":
             print(format_trace_step(1, "Phoneme purity inverted-U (early -> mid -> top)", [round(p_early, 4), round(p_mid, 4), round(p_top, 4)]))
-            print(format_trace_step(2, "Speaker purity drop (early -> mid)", [round(s_early, 4), round(s_mid, 4)]))
+            print(format_trace_step(2, "Speaker purity (early -> mid -> top)", speakers))
             print(format_trace_step(3, "HuBERT masked CE on mid layer (T=0.1)", round(hub_loss, 5), unit="nats"))
         else:
             print(format_trace_step(1, "音素聚类纯度倒 U 曲线 (浅层 -> 中层 -> 顶层)", [round(p_early, 4), round(p_mid, 4), round(p_top, 4)]))
-            print(format_trace_step(2, "说话人纯度衰减 (浅层 -> 中层)", [round(s_early, 4), round(s_mid, 4)]))
+            print(format_trace_step(2, "说话人纯度 (浅层 -> 中层 -> 顶层)", speakers))
             print(format_trace_step(3, "中层 HuBERT 掩码交叉熵 (T=0.1)", round(hub_loss, 5), unit="nats"))
     return {
         "hubert_masked_ce": round(hub_loss, 5),
         "phoneme_purity_early_mid_top": [round(p_early, 4), round(p_mid, 4), round(p_top, 4)],
-        "speaker_purity_early_mid": [round(s_early, 4), round(s_mid, 4)],
+        "speaker_purity_early_mid": [round(x, 4) for x in speakers[:2]],
+        "speaker_purity_early_mid_top": speakers,
     }
 
 
@@ -462,6 +471,7 @@ def _run_e02_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     w_conv = rng.standard_normal((24, 16, 5)) * 0.1
     b_conv = np.zeros(24)
     z_causal_a = strided_conv1d_adapter(h_in, w_conv, b_conv, stride=4, causal=True)
+    z_flushed = strided_conv1d_adapter(h_in, w_conv, b_conv, stride=4, causal=True, flush_tail=True)
     h_pert = h_in.copy()
     h_pert[:, 41:, :] += 10.0  # Perturb strictly after input index 40 (out step 10 uses <= 40)
     z_causal_b = strided_conv1d_adapter(h_pert, w_conv, b_conv, stride=4, causal=True)
@@ -469,15 +479,16 @@ def _run_e02_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     if trace:
         if lang == "en":
             print(format_trace_step(1, "Frame-Stack MLP (r=4) output", f"shape={z_mlp.shape}", shape=z_mlp.shape))
-            print(format_trace_step(2, "Causal Strided Conv1D (k=5, s=4) output", f"shape={z_causal_a.shape}", shape=z_causal_a.shape))
+            print(format_trace_step(2, "Causal Strided Conv1D (k=5, s=4) output", f"shape={z_causal_a.shape}, flush_tail=True: {z_flushed.shape}", shape=z_causal_a.shape))
             print(format_trace_step(3, "Future perturbation (+10 on t>=41) leak on out[:11]", causal_leak))
         else:
             print(format_trace_step(1, "帧堆叠 MLP (r=4) 输出", f"shape={z_mlp.shape}", shape=z_mlp.shape))
-            print(format_trace_step(2, "严格因果步幅 Conv1D (k=5, s=4) 输出", f"shape={z_causal_a.shape}", shape=z_causal_a.shape))
+            print(format_trace_step(2, "严格因果步幅 Conv1D (k=5, s=4) 输出", f"shape={z_causal_a.shape}, flush_tail=True: {z_flushed.shape}", shape=z_causal_a.shape))
             print(format_trace_step(3, "未来扰动 (+10 @ t>=41) 向 out[:11] 的泄漏量", causal_leak))
     return {
         "mlp_out_shape": list(z_mlp.shape),
         "conv_out_shape": list(z_causal_a.shape),
+        "conv_flushed_shape": list(z_flushed.shape),
         "causal_future_leak": causal_leak,
     }
 

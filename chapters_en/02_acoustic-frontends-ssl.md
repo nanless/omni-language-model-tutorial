@@ -164,7 +164,7 @@ $$
 \tag{2-7}
 $$
 
-Let $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ be the centered sample covariance across frames. Because full-rank orthogonal rotation $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ strictly conserves the Frobenius norm, we quantify decorrelation via the off-diagonal covariance energy ratio:
+Let $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ be the centered sample covariance across frames. Because full-rank orthogonal rotation $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ strictly conserves the Frobenius norm, we quantify decorrelation via the off-diagonal covariance norm ratio:
 
 $$
 \|\mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top\|_F = \|\mathbf{\Sigma}\|_F, \qquad
@@ -172,7 +172,7 @@ $$
 \tag{2-8}
 $$
 
-In `E02-03`'s 40-band synthetic vowel test, raw log-Mel features have off-diagonal ratio $0.9225$, dropping to $0.7821$ after orthonormal DCT-II rotation while conserving total energy. That exact decorrelation property explains why HuBERT chose 39-dimensional MFCCs to bootstrap its Iteration-1 offline Euclidean $k$-means clustering.
+On the 40-band synthetic vowels in `E02-03` the off-diagonal norm ratio falls from 0.9225 to 0.7821. Eq. (2-8) requires nonzero covariance. A full orthonormal transform changes coordinates but preserves Euclidean distances and hence the clustering objective for fixed assignments. For independent bands of variance 1 and 4, two-band DCT-II divides their sum and difference by $\sqrt{2}$. Cross-covariance rises in magnitude from zero to $(1-4)/2=-1.5$ while the Frobenius norm stays at $\sqrt{17}$. Decorrelation depends on the input distribution. Retaining only the first 13 coefficients is a separate operation.
 
 Yet modern 2D convolutional encoders (AuT, FastConformer) and vision-style Transformers (Audio-MAE, BEATs) almost universally discard MFCCs and ingest log-Mel spectrograms directly. Because DCT-II mixes all frequencies globally, shifting a speaker's formants up by $2$ bins stays a **local pixel shift** on a Mel spectrogram—ideal for small kernels and 2D patches—but triggers a global oscillation across all $13$ MFCC coordinates, destroying local frequency translation equivariance.
 
@@ -415,7 +415,7 @@ $$
 \tag{2-20}
 $$
 
-Purity near $1$ signals strong Euclidean separability of the target attribute at that layer. Raw Mel spectrograms in `E02-09` achieve four-vowel purity of only $0.7000$, confirming that pitch and transition dynamics still confound raw acoustics and require deeper Transformer layers to purify.
+Purity measures majority-label accuracy for a given clustering. The four-vowel score of 0.7000 in `E02-09` concerns one sample and clustering. Label opposite corners of a square alike and the other pair differently. Four singleton clusters give purity 1, yet the two class hulls intersect at the center, precluding a linear separator. Hold samples, cluster count and clustering protocol fixed across layers.
 
 <a name="sec-2-3-2"></a>
 
@@ -502,7 +502,7 @@ A **two-way information bottleneck** explains why the final layer underperforms 
 2. **Contrast the brick-red dashed curve in panel (a) (speaker cluster purity)**: It mirrors the phoneme curve cleanly—starting at **`87.6%`** in layer 1, bottoming out at **`30.3%`** in layer 9 (where speaker identity is suppressed in favor of phonetic identity), and rebounding to **`60.0%`** by layer 12 as the model regresses acoustic targets.
 3. **Read the dual y-axes in panel (b) (vocabulary size $K$ sweep)**: Log-scaled $K \in \{4, 8, 16, 32, 64, 128\}$ corresponds to bitrate $50 \log_2 K\ \mathrm{bps}$. Solid green phoneme purity (left axis) jumps from `33.2%` ($K=4$) to `76.4%` ($K=16$) and plateaus once all $12$ synthetic phonemes are covered, while dashed gold quantization MSE (right axis) keeps dropping from `0.80` to `0.10`—showing larger $K$ refines acoustic detail rather than phonetic categories.
 
-> **Metric-Scope Distinction**: Figure 11 scans all 12 layers on a 12-phoneme synthetic probe, whereas end-of-chapter exercise `E02-11` provides a compact 3-layer, 4-phoneme zero-GPU probe whose early $\to$ mid $\to$ top phoneme purities follow `0.2500 → 1.0000 → 0.7969` while speaker purity plunges `1.0000 → 0.2500`. Both demonstrate the exact same inverted-U law.
+> Figure 11 scans 12 layers and 12 phonemes. A separate three-layer, four-phoneme simulation in `E02-11` gives phoneme purities of `0.2500 → 1.0000 → 0.7969` and speaker purities of `1.0000 → 0.2500 → 0.390625`. Real networks need not follow either pattern.
 
 Accordingly, tap mid-to-upper layers for semantic distillation or ASR, and use SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:
 
@@ -603,6 +603,8 @@ $$
 $$
 
 On our $10\ \mathrm{s}$ anchor, setting strictly causal left padding $p_L = k - 1, p_R = 0$ with $r = 4$ again produces **`125 tokens` ($12.5\ \mathrm{Hz}$)**, and `E02-12` confirms exact **$0.0$** leakage across the first $11$ output steps when a $+10.0$ perturbation hits future frames.
+
+**Finite sequences.** With kernel width 5, step 124 reads indices 492–496, missing the last three of 500 inputs. At end of stream, `flush_tail=True` pads one zero on the right so step 125 covers 496–500, for 126 outputs. If the kernel is at least as wide as the stride, append $(1-T')\bmod r$ zeros. Across chunks, carry four frames of history and the global stride phase. Independent calls reset both. Flush only after the last chunk.
 
 **Long-context token inflation**: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?
 
@@ -790,7 +792,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>💡 Hint</summary>
 
-1. Each triangle spans **two** Mel steps $(f_b, f_{b+2})$. By the Pigeonhole Principle, an open interval of full width $W_b = f_{b+2} - f_b$ is guaranteed to capture at least one interior DFT bin only when $W_b > \Delta f = f_s / N_{\mathrm{fft}}$; whenever $W_b < \Delta f$, triangles can straddle adjacent DFT bins with zero interior points!
+1. Band $b$ is nonempty exactly when an integer bin $k$ satisfies $f_b<k\Delta f<f_{b+2}$. A base wider than the spacing suffices. Narrower triangles depend on position. On a 40 Hz grid, (39, 41) Hz still contains 40 Hz, while (0, 40) Hz hits the grid only at its endpoints.
 2. At $8{,}000\ \mathrm{Hz}$, HTK reaches $2840.0237\ \mathrm{mel}$ ($\Delta m \approx 22.0157\ \mathrm{mel}$, $f_1 \approx 13.81\ \mathrm{Hz}$, $f_2 \approx 27.89\ \mathrm{Hz}$), whereas Slaney's sub-$1\ \mathrm{kHz}$ linear floor maintains a wider step of $\approx 23.3828\ \mathrm{Hz}$.
 
 </details>
@@ -805,7 +807,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>✅ Final Answer</summary>
 
-- **(2) Pigeonhole empty-band counts**: At `N_fft = 400` ($\Delta f = 40.0\ \mathrm{Hz}$), HTK ($27.89 < 40.0$) suffers **$4$ completely empty zero-sum bands** (and still leaves **$1$ empty band** at `N_fft = 512`, $\Delta f = 31.25\ \mathrm{Hz}$), while Slaney ($46.77 > 40.0$) has **`0` empty bands**; however, under a $16\ \mathrm{ms}$ window `N_fft = 256` ($\Delta f = 62.5\ \mathrm{Hz} > 46.77\ \mathrm{Hz}$), Slaney likewise suffers **$13$ empty zero-sum bands**!
+- **(2) Count each open interval.** For `N_fft = 256 / 400 / 512 / 1024` the empty counts are **14 / 4 / 1 / 0** for HTK and **13 / 0 / 0 / 0** for Slaney. At 400 points the first HTK base ends at 27.89 Hz, before the first positive bin at 40 Hz. Even the narrowest Slaney base spans 46.77 Hz.
 - **(3) `N_fft = 1024` zero-padding rescue**: $\Delta f_{1024} = \mathbf{15.625\ \mathrm{Hz}} < 27.8901\ \mathrm{Hz}$, eliminating empty filters across both scales (**$0$**); under flat white noise, Slaney's top-quarter to bottom-quarter ratio stays flat at **$1.001\times$** versus **$6.525\times$** for unnormalized HTK.
 
 </details>
@@ -1074,7 +1076,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>💡 Hint</summary>
 
-1. Random chance purity for $4$ balanced classes is $1/4 = 0.25$; watch phoneme purity rise while speaker purity falls at the middle layer.
+1. With four classes the largest fraction in each cluster is at least 0.25. Even random clusters can exceed this lower bound on a finite sample.
 2. **Common pitfall**: This is a 3-layer, 4-phoneme minimal probe—do not confuse its numbers with Figure 11's 12-layer, 12-phoneme sweep (`89.2% → 40.6%`).
 
 </details>
@@ -1089,7 +1091,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Layerwise evolution**: Early $\to$ mid $\to$ top **phoneme purity** follows **`0.2500 → 1.0000 → 0.7969`** (inverted U), while **speaker purity** drops from **`1.0000`** early to **`0.2500`** mid-network.
+- **Layerwise change.** Generate 64 frames with seed 2026 and fit four clusters per layer with seed 7. Reuse each assignment for both labels. Phoneme majority counts of 16, 64 and 51 yield `0.2500 → 1.0000 → 0.7969`. Speaker counts of 64, 16 and 25 yield `1.0000 → 0.2500 → 0.390625`.
 
 </details>
 
@@ -1097,7 +1099,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 
 #### E02-12: Frame-Stack MLP and Strictly Causal Strided Conv1D Leakage Test
 
-**Problem** (hand math + zero-GPU unit test): Given features of shape $(B = 2, T' = 100, d_a = 16)$, target dimension $d_{\mathrm{llm}} = 24$, and stride $r = 4$: (1) find output shapes for a Frame-Stack MLP (hidden width $32$, Eq. 2-27) and a strictly causal strided Conv1D ($k = 5, r = 4$, Eq. 2-28); (2) add $+10.0$ strictly to future input indices $t \ge 41$ and find the maximum absolute change across causal output steps $0\text{–}10$.
+**Problem** (hand math + zero-GPU unit test): Given features of shape $(B = 2, T' = 100, d_a = 16)$, target dimension $d_{\mathrm{llm}} = 24$, and stride $r = 4$: (1) find output shapes for a Frame-Stack MLP (hidden width $32$, Eq. 2-27) and a strictly causal strided Conv1D ($k = 5, r = 4$, Eq. 2-28); (2) add $+10.0$ strictly to future input indices $t \ge 41$ and find the maximum absolute change across causal output steps $0\text{–}10$. (3) How many zeros at end of stream give complete coverage?
 
 <details>
 <summary>💡 Hint</summary>
@@ -1110,7 +1112,7 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 <details>
 <summary>🔑 Key Step</summary>
 
-- **(1) Output shapes**: Both Frame-Stack MLP and strictly causal Conv1D emit **`(2, 25, 24)`** (causal length $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$).
+- **(1) Output shapes**: Both Frame-Stack MLP and strictly causal Conv1D emit **`(2, 25, 24)`** (causal length $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$). (3) The last step reaches index 96. Right-pad one zero frame at end of stream for `(2, 26, 24)`.
 
 </details>
 
