@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/stage_pages.py'
+      - 'requirements.txt'
+      - 'scripts/README*.md'
+      - 'scripts/quality_check.py'
+      - 'scripts/style_lint.py'
       - 'docs/glossary.md'
       - 'docs/source-authority.md'
       - 'THIRD_PARTY.md'

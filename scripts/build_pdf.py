@@ -1269,7 +1269,7 @@ def find_chrome() -> str:
     raise SystemExit("Chrome binary not found; set CHROME_BIN to build PDF.")
 
 
-def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 660) -> None:
+def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 1800) -> None:
     chrome = find_chrome()
     with tempfile.TemporaryDirectory(prefix="chrome-pdf-profile-") as udd:
         cmd = [
@@ -1281,7 +1281,7 @@ def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 66
             f"--user-data-dir={udd}",
             "--no-pdf-header-footer",
             "--export-tagged-pdf",
-            "--timeout=240000",
+            "--timeout=1500000",
             "--virtual-time-budget=120000",
             f"--print-to-pdf={pdf_path}",
             html_path.as_uri(),
@@ -1294,7 +1294,7 @@ def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 66
             while True:
                 rc = proc.poll()
                 if rc is not None:
-                    if rc != 0 and not (pdf_path.is_file() and pdf_path.stat().st_size > 1024):
+                    if rc != 0:
                         err = proc.stderr.read().decode("utf-8", "replace")
                         raise RuntimeError(f"Chrome exited with {rc}: {err[:500]}")
                     break
@@ -1322,6 +1322,12 @@ def print_pdf_with_chrome(html_path: Path, pdf_path: Path, timeout_sec: int = 66
                 proc.kill()
     if not pdf_path.is_file() or pdf_path.stat().st_size < 1024:
         raise RuntimeError("Chrome produced missing or empty PDF")
+    with pdf_path.open("rb") as stream:
+        if stream.read(5) != b"%PDF-":
+            raise RuntimeError("Chrome output is not a PDF")
+        stream.seek(-1024, os.SEEK_END)
+        if not stream.read().rstrip().endswith(b"%%EOF"):
+            raise RuntimeError("Chrome returned a truncated PDF")
 
 
 def verified_layout_space_font(font) -> bool:
@@ -2204,6 +2210,13 @@ def check_a4_page(page, page_no: int) -> None:
     width, height = float(page.mediabox.width), float(page.mediabox.height)
     crop = getattr(page, "cropbox", page.mediabox)
     cw, ch = float(crop.width), float(crop.height)
+    if float(getattr(page, "user_unit", 1)) != 1:
+        raise SystemExit(f"PDF page {page_no}: unexpected physical scale")
+    if hasattr(crop, "left"):
+        for edge in ("left", "bottom", "right", "top"):
+            diff = float(getattr(crop, edge)) - float(getattr(page.mediabox, edge))
+            if not math.isfinite(diff) or abs(diff) > 2.5:
+                raise SystemExit(f"PDF page {page_no}: displaced CropBox")
     rotation = int(getattr(page, "rotation", 0)) % 360
     if rotation in (90, 270):
         cw, ch = ch, cw
@@ -2725,9 +2738,11 @@ def publish_edition(args, manifest, identity, html_text, outline, language, dige
                 creator_tool="scripts/build_pdf_en.py" if english else "scripts/build_pdf.py",
                 expected_font_size=15.5 if english else 16.0, min_pages=args.min_pages,
             )
-            require_unchanged_pdf_input(identity, combined, digest_fn)
+            from scripts.build_pdf_both import publication_lock
             target = (args.stage_directory or OUT) / manifest[f"pdf_filename_{language}"]
-            os.replace(validated, target)
+            with publication_lock(target.parent):
+                require_unchanged_pdf_input(identity, combined, digest_fn)
+                os.replace(validated, target)
             print(f"Built {target.name}: {stats['pages']['pages']} pages, "
                   f"{stats['bookmark_total']} bookmarks, {stats['final_bytes']/1024:.1f} KiB, "
                   f"digest={identity.source_digest}, date={identity.build_date}")

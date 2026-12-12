@@ -23,3 +23,6 @@ dist/draft-*.pdf
 dist/printed-*.pdf
 dist/validated-*.pdf
 dist/.build-cache-*.json
+dist/.publication.lock
+dist/.pair-*/
+dist/.print-*/

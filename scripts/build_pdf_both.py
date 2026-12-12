@@ -12,6 +12,8 @@ Usage (from repository root):
 from __future__ import annotations
 
 import argparse
+import datetime
+from contextlib import contextmanager
 import os
 import re
 import shutil
@@ -92,7 +94,32 @@ def cleanup_dist_temp_files(
     return removed
 
 
-def publish_pair(staged: Path, names: list[str], output: Path) -> None:
+@contextmanager
+def publication_lock(output: Path):
+    """Serialize final validation and replacement only. The OS releases locks on exit."""
+    # Keep the lock inode stable even when another publisher is already waiting.
+    with (output / ".publication.lock").open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            if handle.tell() == 0:
+                handle.write(b"0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def publish_pair(staged: Path, names: list[str], output: Path, *, verify=None) -> None:
+    with publication_lock(output):
+        if verify is not None:
+            verify()
+        _replace_pair(staged, names, output)
+
+
+def _replace_pair(staged: Path, names: list[str], output: Path) -> None:
     """Install both validated files, rolling back a failed second replacement."""
     replaced = []
     try:
@@ -121,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     passthrough: list[str] = []
+    if not args.build_date and not os.environ.get("SOURCE_DATE_EPOCH"):
+        args.build_date = datetime.date.today().isoformat()
     if args.build_date:
         passthrough += ["--build-date", args.build_date]
     if args.min_pages != 1:
@@ -149,9 +178,11 @@ def main(argv: list[str] | None = None) -> int:
             ]
             results = [f.result() for f in futures]
         if not args.fast and all(result[1] == 0 for result in results):
-            if before != (pdf_source_digest(), pdf_en_source_digest()):
-                raise RuntimeError("Publication inputs changed during bilingual build")
-            publish_pair(staged, [manifest["pdf_filename_zh"], manifest["pdf_filename_en"]], DIST_DIR)
+            def verify_inputs():
+                if before != (pdf_source_digest(), pdf_en_source_digest()):
+                    raise RuntimeError("Publication inputs changed during bilingual build")
+            publish_pair(staged, [manifest["pdf_filename_zh"], manifest["pdf_filename_en"]],
+                         DIST_DIR, verify=verify_inputs)
 
     total = time.monotonic() - started
     failed = [r[0] for r in results if r[1] != 0]
