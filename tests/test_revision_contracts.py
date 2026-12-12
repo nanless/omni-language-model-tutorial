@@ -1,0 +1,68 @@
+"""Offline mutation tests for the frozen benchmark and exercise provenance."""
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+from scripts.benchmark_evidence import SNAPSHOT, observations
+from scripts.check_exercise_catalog import expand_reference, suites
+from scripts.figure_dependencies import chart_inputs
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RevisionContracts(unittest.TestCase):
+    def test_independent_source_values_and_absences(self):
+        source = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        index = list(observations(source))
+        self.assertEqual(len({row[1] for row in index}), len(index))
+        self.assertTrue(any(row[5] == "missing" and row[4] == "null" for row in index))
+        for matrix, model, key, value in [
+            (1, "Qwen3-ASR-1.7B", "rtfx", 836),
+            (4, "Qwen3.5-Omni-Plus", "mmau_pct", 80.0),
+            (6, "MiniCPM-o 4.5 (9B)", "video_mme_pct", 83.22),
+        ]:
+            damaged = copy.deepcopy(source)
+            data = next(v for k, v in damaged["sota_matrices"].items() if k.startswith(f"matrix_{matrix}_"))
+            next(row for row in data["entries"] if row["model"] == model)[key] = value
+            with self.assertRaises(ValueError):
+                list(observations(damaged))
+
+    def test_packet_time_components(self):
+        # Qwen3-TTS v1, Table 2: LM time + tokenizer decoding at concurrency 1, 3, 6.
+        timings = [(97, 4), (190, 5), (328, 5)]
+        totals = [lm + decode for lm, decode in timings]
+        for directory in ["chapters", "chapters_en"]:
+            source = next((ROOT / directory).glob("14_*.md")).read_text(encoding="utf-8")
+            row = next(line for line in source.splitlines() if line.startswith("| **Qwen3-TTS-12Hz-1.7B**"))
+            self.assertIn(f"{totals[0]} ms", row)
+            self.assertIn(f"{totals[1]}/{totals[2]} ms", row)
+
+    def test_facade_dependencies(self):
+        files = chart_inputs(ROOT, "fig74_ch15_vrpo_block_diffusion.png")
+        self.assertIn("codes/chapters/ch16/core/absorbing_mdlm_block.py", files)
+
+    def test_book_identifiers(self):
+        ids = {item.id: item.textbook_ids for _, cli in suites() for item in cli.specs}
+        self.assertEqual(ids["E21-06"], ("E21-10",))
+        self.assertEqual(ids["22.1"], ("E22-01",))
+        self.assertEqual(ids["E09-12"], ())
+        self.assertEqual(expand_reference("Eq. 22-1..22-2"), {"22-1", "22-2"})
+        for bad in ["Eq. 5-5-18", "Eq. 22-1..21-14"]:
+            with self.assertRaises(ValueError):
+                expand_reference(bad)
+
+    def test_real_trace_invocation(self):
+        for lang in ("en", "zh"):
+            result = subprocess.run(
+                [sys.executable, "-m", "codes.chapters.ch05.chapter05_experiments",
+                 "--trace", "--lang", lang, "--exercise", "E05-19,E05-20"],
+                capture_output=True, check=True, cwd=ROOT, text=True, encoding="utf-8",
+                env=dict(os.environ, PYTHONIOENCODING="utf-8"),
+            )
+            self.assertIn("37.5%", result.stdout)
+            self.assertIn("-1.200 -> +1.595", result.stdout)
+            self.assertIn("[E05-20]", result.stdout)
