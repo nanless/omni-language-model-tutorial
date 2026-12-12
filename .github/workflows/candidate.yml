@@ -1,13 +1,9 @@
 name: Verify course candidate
 
-# A candidate build is separate from the Pages deployment workflow.
+# Full print regeneration is opt-in and never deploys Pages. The ordinary CI
+# workflow verifies the committed artifacts without starting Chromium again.
 on:
   workflow_dispatch:
-  push:
-    branches: ['improve/**']
-    paths:
-      - 'figures_en/**'
-      - '.github/workflows/candidate.yml'
 
 permissions:
   contents: read
@@ -19,7 +15,7 @@ concurrency:
 jobs:
   compile:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 180
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
