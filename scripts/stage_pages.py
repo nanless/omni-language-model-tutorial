@@ -56,7 +56,8 @@ def check_bundle(directory: Path) -> int:
             if path.startswith(PREFIX):
                 target = root / path[len(PREFIX):]
             elif path.startswith("/"):
-                target = root / path.lstrip("/")
+                failures.append(f"{f.relative_to(root)}:{line}: outside Pages project prefix: {raw}")
+                continue
             else:
                 target = f.parent / path if path else f
             target = target.resolve()

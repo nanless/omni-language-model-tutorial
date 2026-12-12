@@ -13,6 +13,20 @@ from scripts.course_home_en import export_portable as home_en
 
 
 class SitePublication(unittest.TestCase):
+    def test_root_relative_urls_require_the_pages_project_prefix(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "site").mkdir()
+            (root / "site/index.html").write_text('<h1 id="lesson">Lesson</h1>')
+            page = root / "index.html"
+            page.write_text(f'<a href="{stage_pages.PREFIX}site/#lesson">Lesson</a>')
+            self.assertEqual(stage_pages.check_bundle(root), 1)
+            for href in ("/site/index.html", "/site/#lesson", "/site/?lang=en"):
+                with self.subTest(href=href):
+                    page.write_text(f'<a href="{href}">Lesson</a>')
+                    with self.assertRaisesRegex(ValueError, "outside Pages project prefix"):
+                        stage_pages.check_bundle(root)
+
     def test_home_fragment(self):
         for module in (home, home_en):
             template = (module.SOURCE / "index.html").read_text(encoding="utf-8")
