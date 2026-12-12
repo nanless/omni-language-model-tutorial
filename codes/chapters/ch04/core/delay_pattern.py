@@ -239,6 +239,8 @@ def evaluate_two_codebook_factorization_gap(
 ) -> dict[str, float]:
     """[Exact Algorithm] Irreducible KL lower bound ``I(c_1; c_2)`` of parallel decoding (Ch 04 §4.1.3, Eq. 4-4).
 
+    Evaluate one fixed history (or an unconditional example). Average these gaps
+    over shared histories H for the conditional mutual information I(c_1;c_2|H).
     Given true intra-frame joint ``P(c_1, c_2)`` of shape ``(V1, V2)``, any conditionally
     independent parallel head incurs excess KL ``>= I(c_1; c_2)`` and perplexity inflation
     ``exp(I(c_1; c_2))``.

@@ -44,6 +44,36 @@ from codes.chapters.ch04.core.rope_tmrope import (
 
 
 class TestDelayPatternCore(unittest.TestCase):
+    def test_shared_history_removes_marginal_dependence(self):
+        # Both codes copy the same fair history bit. Condition first, then average.
+        given = [np.diag([1., 0.]), np.diag([0., 1.])]
+        gaps = [evaluate_two_codebook_factorization_gap(p)["irreducible_kl_nats"] for p in given]
+        self.assertEqual(gaps, [0., 0.])
+        marginal = evaluate_two_codebook_factorization_gap(sum(given) / 2)
+        self.assertAlmostEqual(marginal["irreducible_kl_nats"], math.log(2))
+        toy = evaluate_two_codebook_factorization_gap(np.array([[.45, .05], [.05, .45]]))
+        self.assertAlmostEqual(toy["irreducible_kl_nats"], .9 * math.log(1.8) + .1 * math.log(.2))
+
+    def test_dispatch_counterexample_and_gradient(self):
+        def auxiliary(probabilities, k=1):
+            n, e = probabilities.shape
+            return sparse_topk_moe_forward(np.eye(n), np.log(probabilities).T,
+                                           np.zeros((e, 1, n)), np.zeros((e, n, 1)), top_k=k)
+        result = auxiliary(np.array([[.99, .01], [.45, .55]]))
+        self.assertAlmostEqual(result["aux_load_balance_loss"], 1)
+        np.testing.assert_allclose(result["mean_router_prob"], [.72, .28])
+        np.testing.assert_allclose(result["dispatch_fraction"], [.5, .5])
+        # With all experts selected, dispatch must be uniform regardless of p.
+        self.assertAlmostEqual(auxiliary(np.array([[.99, .01]]), 2)["aux_load_balance_loss"], 1)
+
+        def loss(z):
+            return auxiliary(np.array([[math.exp(z), 1.]]) / (math.exp(z) + 1))["aux_load_balance_loss"]
+        for z in (1, 15):
+            h = 1e-4
+            observed = (loss(z+h) - loss(z-h)) / (2*h)
+            self.assertAlmostEqual(observed, 2 * math.exp(-z) / (1 + math.exp(-z))**2, places=9)
+        self.assertLess(observed, 1e-6)
+
     def test_generalized_delay_and_flatten_schedules(self):
         # MusicGen linear delay T=4, Q=4 -> S = 4 + 3 = 7
         d = make_delay_offsets(4, mode="delay")
@@ -287,6 +317,19 @@ class TestChapter04Experiments(unittest.TestCase):
             self.assertIn(f"E04-{idx:02d}", res)
         self.assertLess(elapsed, 0.6, f"Ch04 experiments took {elapsed:.3f}s (> 0.6s budget)")
 
+        paper = res["E04-01"]["worked_example"]
+        self.assertEqual(paper["flatten"]["global_steps"], 800)
+        self.assertEqual(paper["delay"]["global_steps"], 107)
+        self.assertEqual(paper["delay"]["causal_attn_pairs"], 5778)
+        self.assertAlmostEqual(paper["delay"]["attn_ratio_vs_flatten"], 5778 / 320400, places=6)
+        logits = res["E04-08"]["worked_example"]
+        for key, expected in (("nll_sep_nats", .317126), ("nll_uni_base_nats", .773205),
+                              ("nll_uni_drift2_nats", 1.979147)):
+            self.assertAlmostEqual(logits[key], expected, places=6)
+        self.assertAlmostEqual(res["E04-13"]["counterexample_aux_loss"], .408)
+        self.assertEqual(res["E04-12"]["bundle_bf16_weights_gib"], 65.7514)
+        available = res["E04-12"]["nonweight_budget_80gib"]
+        self.assertTrue(10 < available < 16)
         # Key analytical sanity assertions on experiment outputs (T_a=300, Q=16 @ 25 Hz)
         self.assertEqual(res["E04-01"]["flatten_steps"], 300 * 16)
         self.assertEqual(res["E04-01"]["delay_steps"], 300 + (16 - 1))

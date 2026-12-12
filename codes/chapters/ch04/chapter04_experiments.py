@@ -57,6 +57,12 @@ from codes.chapters.ch04.core.rope_tmrope import (
 
 def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E04-01: 12 s @ 25 Hz (T_a=300), Q=16 AR schedule step counts, stride-2 delay & 1+15 RQ/MTP lag."""
+    example = compare_ar_patterns(n_frames=100, n_codebooks=8, frame_rate_hz=12.5)
+    paper = {
+        name: {k: row[k] for k in ("global_steps", "causal_attn_pairs", "first_complete_frame_lag_ms")}
+        for name, row in example.items() if name != "patch_encoder"
+    }
+    paper["delay"]["attn_ratio_vs_flatten"] = round(example["delay"]["attn_ratio_vs_flatten"], 6)
     pats = compare_ar_patterns(n_frames=300, n_codebooks=16, frame_rate_hz=25.0, acoustic_delay=1, patch_size=4)
     frame_ms = 1000.0 / 25.0
     stride2_delays = 2 * np.arange(16, dtype=int)
@@ -65,6 +71,8 @@ def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     stride2_first_frame_ms = (int(np.max(stride2_delays)) + 1) * frame_ms
     rq_zero_delay_ms = 1 * frame_ms
     if trace:
+        print("题面" if lang == "zh" else "Worked example", "T=100, Q=8, 12.5 Hz", paper)
+        print("扩展" if lang == "zh" else "Extension", "T=300, Q=16, 25 Hz")
         for idx, name in enumerate(("flatten", "parallel", "delay", "rq_transformer"), start=1):
             p = pats[name]
             print(
@@ -76,6 +84,7 @@ def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             )
         print(format_trace_step(5, "stride2_delay ", f"S={stride2_steps:4d} (+{(stride2_steps-300)*frame_ms:.0f} ms tail), first_frame_lag={stride2_first_frame_ms:.1f} ms, RQ_tau0={rq_zero_delay_ms:.1f} ms"))
     return {
+        "worked_example": paper,
         "flatten_steps": pats["flatten"]["global_steps"],
         "parallel_steps": pats["parallel"]["global_steps"],
         "delay_steps": pats["delay"]["global_steps"],
@@ -224,6 +233,20 @@ def _run_e04_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 def _run_e04_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E04-08: Hand-calculable unified-vocabulary softmax partition competition z_T=[3,1.5,0], z_A=[3,2.5,2,1.5]."""
+    text = np.array([2.5, 1.0, 0.2, -0.5])
+    audio = np.array([1.2, 0.8, 0.5, 0.1, -0.2, -0.6])
+    base, drift = (unified_vs_parallel_softmax_competition(text, audio, target_text_idx=0, audio_shift=s)
+                   for s in (0.0, 2.0))
+    paper = {
+        "nll_sep_nats": round(base["nll_separate_nats"], 6),
+        "nll_uni_base_nats": round(base["nll_unified_nats"], 6),
+        "nll_uni_drift2_nats": round(drift["nll_unified_nats"], 6),
+        "audio_leak_base": round(base["unified_audio_leak_prob"], 6),
+        "audio_leak_drift2": round(drift["unified_audio_leak_prob"], 6),
+    }
+    if trace:
+        print("题面" if lang == "zh" else "Worked example", "text=4, audio=6", paper)
+        print("扩展" if lang == "zh" else "Extension", "text=3, audio=4")
     lt = np.array([3.0, 1.5, 0.0], dtype=np.float64)
     la = np.array([3.0, 2.5, 2.0, 1.5], dtype=np.float64)
     uni_base = unified_vs_parallel_softmax_competition(lt, la, target_text_idx=0, audio_shift=0.0)
@@ -233,6 +256,7 @@ def _run_e04_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(format_trace_step(1, "Separate text head NLL (z_T=[3.0, 1.5, 0.0])", f"{uni_base['nll_separate_nats']:.6f} nats (drift_err={sep_err:.1e})"))
         print(format_trace_step(2, "Unified softmax NLL & audio prob leak (shift=0 -> +2)", f"{uni_base['nll_unified_nats']:.6f} (penalty=+{uni_base['excess_nll_nats']:.6f}, {uni_base['unified_audio_leak_prob']*100:.2f}% leak) -> {uni_drift['nll_unified_nats']:.6f} ({uni_drift['unified_audio_leak_prob']*100:.2f}% leak)"))
     return {
+        "worked_example": paper,
         "nll_sep_nats": round(uni_base["nll_separate_nats"], 6),
         "nll_uni_base_nats": round(uni_base["nll_unified_nats"], 6),
         "excess_nll_base_nats": round(uni_base["excess_nll_nats"], 6),
@@ -323,6 +347,8 @@ def _run_e04_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     thinker_full = TransformerKVSpec("thinker_48L", n_layers=48, n_kv_heads=4, head_dim=128, bytes_per_elem=2)
     talker_full = TransformerKVSpec("talker_24L", n_layers=24, n_kv_heads=4, head_dim=128, bytes_per_elem=2)
     aut_enc = TransformerKVSpec("aut_enc_32L_win8s", n_layers=32, n_kv_heads=16, head_dim=80, bytes_per_elem=2)
+    # Weight-only BF16 estimate, independent of KV and transient allocations.
+    weights_gib = 35_300_000_000 * 2 / 2**30
     b_1m = dual_system_kv_budget(thinker_full, talker_full, aut_enc, duration_sec=60.0)
     b_10m = dual_system_kv_budget(thinker_full, talker_full, aut_enc, duration_sec=600.0)
     b_60m = dual_system_kv_budget(thinker_full, talker_full, aut_enc, duration_sec=3600.0)
@@ -330,6 +356,8 @@ def _run_e04_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(format_trace_step(1, "Total KV across 1m / 10m / 60m", f"{b_1m['total_mib']:.2f} MiB | {b_10m['total_mib']:.2f} MiB | {b_60m['total_gib']:.4f} GiB"))
         print(format_trace_step(2, "60m share breakdown & O(1) encoder window", f"Thinker={b_60m['thinker_share']*100:.1f}%, Talker={b_60m['talker_share']*100:.1f}%, Encoder={b_60m['encoder']['total_mib']:.2f} MiB fixed"))
     return {
+        "bundle_bf16_weights_gib": round(weights_gib, 4),
+        "nonweight_budget_80gib": round(80.0 - weights_gib, 4),
         "total_1min_mib": round(float(b_1m["total_mib"]), 2),
         "total_10min_mib": round(float(b_10m["total_mib"]), 2),
         "total_60min_gib": round(float(b_60m["total_gib"]), 4),
@@ -352,11 +380,19 @@ def _run_e04_13(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     x_col = np.ones((8, d_m), dtype=np.float64)
     w_router_col[0] = 20.0
     moe_col = sparse_topk_moe_forward(x_col, w_router_col, w1_toy, w2_toy, top_k=1)
+    # Each row has a unique winner in the first four experts.
+    probs = np.full((8, 8), 0.199)
+    probs[:, :4] = 0.0005
+    probs[np.arange(8), np.arange(8) % 4] = 0.2025
+    counter = sparse_topk_moe_forward(np.eye(8), np.log(probs).T,
+                                       np.zeros((8, 1, 8)), np.zeros((8, 8, 1)), top_k=1)
     w_err = float(np.max(np.abs(np.sum(moe_bal["topk_weights"], axis=-1) - 1.0)))
     if trace:
-        print(format_trace_step(1, "Balanced routing across E=8 experts", f"L_aux={moe_bal['aux_load_balance_loss']:.6f} (theoretical lower bound = 1.0)"))
+        print(format_trace_step(1, "Balanced routing across E=8 experts", f"L_aux={moe_bal['aux_load_balance_loss']:.6f} (uniform reference = 1.0)"))
         print(format_trace_step(2, "Total collapse onto expert 0", f"L_aux={moe_col['aux_load_balance_loss']:.6f} (theoretical upper bound = E = 8.0)"))
+        print(format_trace_step(3, "Top-1 counterexample", counter["aux_load_balance_loss"]))
     return {
+        "counterexample_aux_loss": round(counter["aux_load_balance_loss"], 6),
         "balanced_aux_loss": round(float(moe_bal["aux_load_balance_loss"]), 6),
         "collapsed_aux_loss": round(float(moe_col["aux_load_balance_loss"]), 6),
         "balanced_topk_weight_sum_err": w_err,
@@ -661,8 +697,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e04_13,
         section="§4.4.1",
         kernel="ch04/core/attention_kv_cache.py",
-        try_it_zh="核验均匀分发 L_aux == 1.0 下界与路由坍缩至单专家 L_aux == E == 8.0 上界。",
-        try_it_en="Verify Switch aux loss hits exact lower bound 1.0 (balanced) and upper bound E=8.0 (collapsed).",
+        try_it_zh="对比均匀参考值 1、单专家集中极限 8 与分派不均的反例 0.408。",
+        try_it_en="Compare uniform routing (1), the concentration limit (8), and skewed routing (0.408).",
     ),
     ExerciseSpec(
         id="E04-14",

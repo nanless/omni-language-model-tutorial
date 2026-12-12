@@ -33,7 +33,7 @@ To unify all single-stage multi-codebook autoregressive schemes, Copet et al. in
 
 $$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(<s)}\right) \tag{4-2}$$
 
-Eq. (4-2) exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, fracturing harmonics. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.
+Eq. (4-2) exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, potentially affecting harmonic detail. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.
 
 <a name="sec-4-1-1"></a>
 
@@ -101,7 +101,9 @@ $$\begin{aligned}
 &\quad \ge I(c_{t,1};\, c_{t,2})
 \end{aligned} \tag{4-4}$$
 
-Because both marginal KL terms are non-negative, parallel heads hit a **capacity-independent error floor** $I(c_{t,1}; c_{t,2})$—no amount of parameter scaling can prevent harmonic phase clashing when residual codebooks are coupled.
+For a fixed shared history $H=h$, the two marginal KL terms vanish when the heads match the conditional marginals. Averaging the remaining gap over histories gives $I(C_1;C_2\mid H)=\sum_h P(h)I(C_1;C_2\mid H=h)$. The table above treats history as constant.
+
+For a counterexample, let $H$ be a fair bit and $C_1=C_2=H$. Marginal mutual information is $\ln 2$, yet both heads know their outputs given $H$, so the conditional penalty is zero. A positive penalty measures extra cross-entropy. Audible artifacts require a separate listening test.
 
 #### 2. Generalized Delay Offsets $\Delta_q$: Causality Criterion and Step Arithmetic
 
@@ -188,7 +190,7 @@ How jarring is a single-frame codebook alignment bug or parallel harmonic mismat
 
 ### 4.1.5 Failure Boundary
 
-> **Section Failure Boundary**: At $Q \ge 16$ codebooks and $f_r = 12.5\ \mathrm{Hz}$, classic linear delay pushes frame-1 completion beyond $1.28\ \mathrm{s}$, breaking the ~$300\ \mathrm{ms}$ live-conversation threshold; switch to a depth subnetwork (RQ-Transformer / MTP) or a low-rate single codebook with a streaming decoder.
+> **Section Failure Boundary**: At $Q \ge 16$ codebooks and $f_r = 12.5\ \mathrm{Hz}$, classic linear delay pushes frame-1 completion to at least $1.28\ \mathrm{s}$, breaking the ~$300\ \mathrm{ms}$ live-conversation threshold; switch to a depth subnetwork (RQ-Transformer / MTP) or a low-rate single codebook with a streaming decoder.
 
 ---
 
@@ -266,8 +268,8 @@ Kimi-Audio's split heads cure one of multimodal training's sneakiest numerical b
 
 In a unified vocabulary, even when emitting text, the softmax denominator $Z_{\mathrm{uni}}$ sums exponentials over every audio token. Take target text token $y^* = 0$, text logits `[2.5, 1.0, 0.2, -0.5]`, and audio logits `[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]`:
 
-- **Separate parallel heads**: Only sums $Z_{\mathrm{txt}} \approx 16.720$, giving $p_{\mathrm{sep}}(y^*) \approx 0.7282$ and $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$—completely immune to audio logit drift.
-- **Unified vocab head**: Adding $Z_{\mathrm{aud}} \approx 9.662$ leaks $36.62\%$ mass to audio and lifts loss to $\mathbf{0.7732\ \mathrm{nats}}$. If dense audio gradients push audio logits up $+2.0$, $Z_{\mathrm{aud}}$ multiplies by $e^2 \approx 7.39\times$, audio steals **$81.02\%$** mass, and text loss spikes to **$1.9791\ \mathrm{nats}$**!
+- **Separate parallel heads**: Only sums $Z_{\mathrm{txt}} \approx 16.728709$, giving $p_{\mathrm{sep}}(y^*) \approx 0.7282$ and $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$—completely immune to audio logit drift.
+- **Unified vocab head**: Adding $Z_{\mathrm{aud}} \approx 9.667092$ leaks $36.62\%$ mass to audio and lifts loss to $\mathbf{0.7732\ \mathrm{nats}}$. If dense audio gradients push audio logits up $+2.0$, $Z_{\mathrm{aud}}$ multiplies by $e^2 \approx 7.39\times$, audio steals **$81.02\%$** mass, and text loss spikes to **$1.9791\ \mathrm{nats}$**!
 
 #### 2. Zero-Skip Derivation and `z-loss` Stabilization
 
@@ -465,7 +467,11 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \mathcal{L}_{\mathrm{aux}} &= E \sum_{e=1}^{E} f_e P_e
 \end{aligned} \tag{4-25}$$
 
-Uniform routing achieves the global lower bound $1.0$ and single-expert collapse hits $E$. Without shared experts, per-token FFN sparsity and speedup are:
+Uniform dispatch gives a reference value of 1. Each expert is selected at most once per token, so $f_e\le 1/k$ and $\mathcal{L}_{\mathrm{aux}}\le(E/k)\sum_eP_e=E/k$. For $k=1$, concentrating all probability on one expert approaches $E$.
+
+The identity $\mathbf f^\top\mathbf P=\|\mathbf f\|_2^2$ holds exactly when $\mathbf f^\top(\mathbf P-\mathbf f)=0$. Under that condition, Cauchy–Schwarz gives $E\|\mathbf f\|_2^2\ge(\sum_e f_e)^2=1$. Equality of the two vectors is sufficient. In general, a frequently selected expert can win by a small margin and have low average probability. See E04-13 for a value below 1.
+
+Holding the dispatch fixed, write $z_{i,j}$ for router logits. Substituting $\partial p_{i,e}/\partial z_{i,j}=p_{i,e}(\mathbb I[e=j]-p_{i,j})$ into Eq. (4-25) gives $\partial\mathcal L_{\mathrm{aux}}/\partial z_{i,j}=(E/N)p_{i,j}(f_j-\sum_e f_e p_{i,e})$. At a routing tie the selected set may change. Without shared experts, the ideal FFN compute ratio is
 
 $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{4-26}$$
 
@@ -478,7 +484,7 @@ For **Qwen3-Omni Thinker** (48 layers, $d=2048, E=128$, Top-8, $d_{\mathrm{ff}}=
 Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is non-commercial) to **Qwen3-Omni** (`2509.17765`, full Apache-2.0, **`234 ms`** theoretical cold-start TTFA) systematically cleared three real-time bottlenecks:
 
 1. **Bottleneck 1 (Whisper 30 s padding & ASR bias) $\to$ Native 12.5 Hz AuT (~0.6B)**: Pretrained from scratch on 20M hours of mixed audio, $8\times$ Conv2D emits $12.5\ \mathrm{Hz}$ directly with $1\text{–}8\ \mathrm{s}$ dynamic windows caching up to 40 minutes.
-2. **Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP**: Note for VRAM budgeting that `30.5B` counts Thinker alone; the full `Instruct` bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals **`~35.3B`** (`70+ GiB` in BF16).
+2. **Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP**: Note for VRAM budgeting that `30.5B` counts Thinker alone; the full `Instruct` bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals **`~35.3B`** (`65.75 GiB` in BF16).
 3. **Bottleneck 3 (Sliding DiT 48-token wait & 10-step ODE) $\to$ Causal Code2Wav (~200M)**: Replaces Qwen2.5-Omni's 22-layer sliding DiT with a single-pass zero-lookahead causal conv upsampler straight to 24 kHz:
    $$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$
 
@@ -594,7 +600,7 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 
 1. **Read total vs. active bars in panel (a)**: The lower four dense models (Moshi 7.7B to Qwen2.5-Omni 11B) have equal gray and blue bars (100% active); the upper four sparse MoEs wake only **`5%–15%`** per step (`LongCat` 27B/560B, `Qwen3` Thinker 3.3B/30.5B).
 2. **Read panel (b)'s axes and lower-right sweet spot**: **x-axis is BF16 static weight VRAM (proportional to total params)**; **y-axis is active params per decode step (governing latency)**! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into **`↘ Lower-right (high capacity + low decode latency)`**.
-3. **Remember full-bundle VRAM**: Panel (b) estimates `Qwen3-Omni-30B` from Thinker's `30.5B` (~`57 GiB`), yet serving the full `~35.3B` Instruct bundle takes `70+ GiB` in BF16—use FP8 or disaggregated serving on a single 80 GiB GPU.
+3. **Budget for the whole package.** Figure 23(b) counts 30.5 billion Thinker parameters, about 57 GiB at BF16. The 35.3 billion parameters of the full bundle use $35.3\times10^9\times2=70.6\times10^9$ bytes, or 65.75 GiB. An 80 GiB card leaves 14.25 GiB for KV caches, activations and runtime allocations. Extra usage of 10 GiB fits, while 16 GiB exceeds capacity. Both figures are hypothetical.
 
 Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 11).
 
@@ -602,7 +608,7 @@ Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audi
 
 ### 4.4.6 Failure Boundary
 
-> **Section Failure Boundary**: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds **all total weights** in VRAM (`Qwen3-Omni` ~35.3B needs `70+ GiB` BF16), and router jitter inflates token-level RL variance (requiring Chapter 10's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a `160 ms` buffering floor unsuitable for sub-100 ms duplex turns.
+> **Section Failure Boundary**: Even with sparse routing, keeping all BF16 weights on one device requires space for the full model. Measure peak allocations at the target concurrency. Routing jitter can also increase token-level training variance, discussed in Chapter 10. MiMo-Audio buffers four frames at 25 Hz, taking 160 ms before further processing.
 
 ---
 
@@ -663,7 +669,7 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 | Deployment Profile | Hard Constraints | Recommended Route & Models | Common Selection Pitfall |
 |---|---|---|---|
 | **On-device offline omni** | VRAM $<12\ \mathrm{GiB}$, commercial open, speech out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
-| **Private low-latency voice** | 80 GiB GPU, TTFA $<250\ \mathrm{ms}$, commercial open | **Qwen3-Omni-30B-A3B** (Apache-2.0) | Full 35.3B bundle (70+ GiB) needs FP8 or 2 GPUs |
+| **Private low-latency voice** | 80 GiB GPU, TTFA $<250\ \mathrm{ms}$, commercial open | **Qwen3-Omni-30B-A3B** (Apache-2.0) | BF16 weights 65.75 GiB. Measure KV and runtime peak separately. Consider FP8 or sharding if combined overhead exceeds 14.25 GiB. |
 | **Multi-hour AV QA (>2 h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** or pruning | Qwen3.5/3.8 are closed APIs with no public weights |
 | **On-device short-clip audio-to-text** | VRAM $<8\ \mathrm{GiB}$, clip $\le 30\ \mathrm{s}$, text/tools only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 caps clips at 30 s; 26B/31B and Llama 4 lack audio |
 
@@ -748,6 +754,7 @@ With frame period $1/f_r = 80.0\ \mathrm{ms}$:
 
 - **Causal attention pairs**: Flatten $800 \times 801 / 2 = 320{,}400$ vs. linear delay $107 \times 108 / 2 = 5{,}778$—just $0.018034$ ($1.80\%$, $55.45\times$ cheaper).
 - **Frame-1 completion latency**: Flatten and Parallel $80.0\ \mathrm{ms}$; linear delay $8 \times 80.0 = 640.0\ \mathrm{ms}$; RQ-Transformer $(1 + \Delta_{\mathrm{ac}})/f_r = 160.0\ \mathrm{ms}$.
+- The CLI reports this case under `worked_example`. The remaining fields describe the larger scheduling example.
 
 </details>
 
@@ -979,7 +986,7 @@ With $10\ \mathrm{bits}$ semantic and $12\ \mathrm{bits}$ acoustic per token:
 <details>
 <summary>🔑 Key Step</summary>
 
-Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$:
+Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.728709$:
 
 - **Separate-head invariance**: Text loss stays pinned at $\mathcal{L}_{\mathrm{sep}} = 0.317126\ \mathrm{nats}$ ($0.0$ drift).
 
@@ -990,6 +997,7 @@ Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$:
 
 - **Unified baseline (zero drift)**: Audio siphons $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$, raising text NLL to $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$.
 - **Audio drift $+2.0$**: Audio leakage jumps to $0.810245$, inflating text NLL to $1.979147\ \mathrm{nats}$ ($6.24\times$ separate loss) while injecting matching gradient interference into audio logits.
+- See `worked_example` for these logits. Other fields use three text logits and four audio logits.
 
 </details>
 
@@ -1147,7 +1155,7 @@ Per-token costs are $98{,}304\ \mathrm{B/tok}$ (Thinker), $49{,}152\ \mathrm{B/t
 <details>
 <summary>💡 Hint</summary>
 
-- **Why minimum is 1, not 0**: Since $\sum f_e = \sum P_e = 1$, Cauchy–Schwarz gives $\sum P_e^2 \ge 1/E$ when $f_e = P_e$; multiplying by $E$ pins the floor at $1.0$.
+- **Uniform reference.** With $f_e=P_e=1/8$, Eq. (4-25) sums eight identical products. For a different distribution, check the dot product before applying a sum-of-squares bound.
 - **Common pitfall**: $f_e$ is the non-differentiable hard dispatch fraction while $P_e$ is the differentiable mean softmax probability carrying gradients back to the router.
 
 </details>
@@ -1157,14 +1165,14 @@ Per-token costs are $98{,}304\ \mathrm{B/tok}$ (Thinker), $49{,}152\ \mathrm{B/t
 
 Evaluating $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$:
 
-- **Balanced minimum**: $8 \times 8 \times (1/64) = 1.000000$.
+- **Uniform routing** gives $8\times8\times(1/64)=1$. As a counterexample, rotate the winner among the first four experts. Each row assigns 0.2025 to the winner, 0.0005 to each of the other three and 0.199 to each of the last four. The first four have $f_e=0.25$ and $P_e=(0.2025+3\times0.0005)/4=0.051$. The loss is $8\times4\times0.25\times0.051=0.408$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Collapsed maximum**: $8 \times 1 \times 1 = 8.000000$ ($8\times$ penalty).
+- **Single-expert limit** gives $8\times1\times1=8$. The winning logit's derivative is $(8/N)p(1-p)$ for fixed dispatch to this expert. It tends to zero as $p\to1$.
 - **Gate conservation**: Local renormalization in Eq. (4-24) satisfies $\sum \tilde{g}_{i,e} = 1$ with $0.0$ error.
 
 </details>
@@ -1342,7 +1350,7 @@ Intersecting all five constraints leaves one exact match per profile:
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Single-GPU low-latency**: **Qwen3-Omni-30B-A3B** ($64\ \mathrm{GiB}, 234\ \mathrm{ms}, 0.67\ \mathrm{h}$).
+- **Single-GPU low-latency**: **Qwen3-Omni-30B-A3B** (hypothetical quantized footprint $64\ \mathrm{GiB}, 234\ \mathrm{ms}, 0.67\ \mathrm{h}$).
 - **10-hour analysis**: **Qwen3.5-Omni-Flash-API** ($235\ \mathrm{ms}$ TTFA), the sole candidate reaching $10.0\ \mathrm{h}$.
 - **Edge short-command audio-to-text**: **Gemma-4-E4B** ($6.5\ \mathrm{GiB}, 200\ \mathrm{ms}$, $30\ \mathrm{s} \approx 0.0083\ \mathrm{h}$ clip ceiling).
 

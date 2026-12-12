@@ -185,7 +185,8 @@ def sparse_topk_moe_forward(
 
     Shapes: ``x (N, d_model)``, ``w_router (E, d_model)``, ``expert_w1 (E, d_ff, d_model)``,
     ``expert_w2 (E, d_model, d_ff)``. Uniform routing gives ``L_aux = 1.0``; complete
-    collapse onto 1 expert yields ``L_aux = E``.
+    collapse onto 1 expert (top-1, limiting probability 1) yields ``L_aux = E``.
+    In general 1 is a reference, not a lower bound. Each dispatch fraction is at most 1/k.
     """
     x_arr = np.asarray(x, dtype=np.float64)
     wr = np.asarray(w_router, dtype=np.float64)
