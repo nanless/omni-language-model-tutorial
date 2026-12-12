@@ -610,7 +610,7 @@ def _run_e05_19(trace: bool = False, lang: str = "zh") -> dict:
     from codes.chapters.ch05.core.codeswitch_lal import code_switching_fertility_and_lid_drift
     res = code_switching_fertility_and_lid_drift()
     if trace:
-        print(format_trace_step(1, "BPE fertility & LAL margin flip", f"CMI={res['cmi_percent']:.1f}%, margin: {res['mono_lid_margin']:.3f} -> {res['lal_margin']:+.3f}"))
+        print(format_trace_step(1, "BPE fertility & LAL margin flip", f"CMI={res['cmi_zh_en_percent']:.1f}%, margin (EN minus ZH): {res['mono_lid_margin_en_minus_zh']:.3f} -> {res['lal_margin_en_minus_zh']:+.3f}"))
     return res
 
 
@@ -773,7 +773,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="Wait-k 调度表与 SOV→SVO 动词盲区算术",
         title_en="Wait-k Schedule and SOV-to-SVO Verb Blind-Spot Arithmetic",
-        equations=("Eq. 5-5-18",),
+        equations=("Eq. 5-18",),
         epistemic="exact",
         fn=_run_e05_12,
         section="§5.3.2",
@@ -786,7 +786,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="AL_hyp、AL_ref 负延迟漏洞与 LAAL 双向修复实证",
         title_en="AL_hyp and AL_ref Negative-Lagging Loopholes Versus LAAL",
-        equations=("Eq. 5-5-19",),
+        equations=("Eq. 5-19",),
         epistemic="exact",
         fn=_run_e05_13,
         section="§5.3.2",
@@ -799,7 +799,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="EMMA 无奇异点单调期望注意力与 Hibiki 延迟流时序",
         title_en="Singularity-Free EMMA Monotonic Attention and Hibiki Delayed Streams",
-        equations=("Eq. 5-5-20",),
+        equations=("Eq. 5-20",),
         epistemic="exact",
         fn=_run_e05_14,
         section="§5.3.3",
@@ -812,7 +812,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="声纹余弦验证、AAM-Softmax 角度间隔与 EER/minDCF",
         title_en="Cosine Verification, AAM-Softmax Angular Margin, and EER/minDCF",
-        equations=("Eq. 5-5-21", "Eq. 5-5-22"),
+        equations=("Eq. 5-21", "Eq. 5-22"),
         epistemic="exact",
         fn=_run_e05_15,
         section="§5.4.1",
@@ -825,7 +825,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="双说话人 PIT 置换不变损失对比固定顺序坍塌",
         title_en="Two-Speaker PIT Loss Versus Fixed-Order Channel Collapse",
-        equations=("Eq. 5-5-23",),
+        equations=("Eq. 5-23",),
         epistemic="exact",
         fn=_run_e05_16,
         section="§5.4.2",
@@ -851,7 +851,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="SOT 起始时间串行化与 cpWER vs. tcpWER 容差审计",
         title_en="SOT Chronological Serialization and cpWER vs. tcpWER Audit",
-        equations=("Eq. 5-5-24", "Eq. 5-5-25"),
+        equations=("Eq. 5-24", "Eq. 5-25"),
         epistemic="exact",
         fn=_run_e05_18,
         section="§5.4.3",
