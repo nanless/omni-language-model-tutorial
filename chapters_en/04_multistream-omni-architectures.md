@@ -706,7 +706,7 @@ Audit these five falsifiable engineering boundaries before diving into the exerc
 All 18 deterministic pure-NumPy exercises run from [`chapter04_experiments.py`](../codes/chapters/ch04/chapter04_experiments.py) using kernels [`delay_pattern.py`](../codes/chapters/ch04/core/delay_pattern.py), [`rope_tmrope.py`](../codes/chapters/ch04/core/rope_tmrope.py), and [`attention_kv_cache.py`](../codes/chapters/ch04/core/attention_kv_cache.py). Run from the repository root to verify all 18 outputs ($<0.05\ \mathrm{s}$) and check both listening WAVs:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch04.chapter04_experiments
+.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 ```
 

@@ -737,7 +737,7 @@ Balancing latency budgets, acoustic domains, and license compliance (registry in
 All 20 deterministic experiments (`seed = 202603`, runtime $< 0.3\ \mathrm{s}$) reside in [`vq_rvq_fsq.py`](../codes/chapters/ch03/core/vq_rvq_fsq.py) and [`vocoder_gan_flow.py`](../codes/chapters/ch03/core/vocoder_gan_flow.py), run via [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) from the repository root:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch03.chapter03_experiments
+.venv/bin/python -m codes.chapters.ch03.chapter03_experiments --lang en
 .venv/bin/python -m codes.chapters.ch03.examples.generate_ch03_audio --check
 ```
 

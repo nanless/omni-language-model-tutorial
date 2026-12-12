@@ -761,7 +761,7 @@ Before approving any dataset, leaderboard table, scoring script, or model select
 Run the command below from the repository root to reproduce all 16 deterministic experiments (`seed=2026`) in ~`0.2 s` on a standard laptop CPU (core algorithms in `codes/chapters/ch14/core/wer_normalizer_traps.py`):
 
 ```bash
-.venv/bin/python -m codes.chapters.ch14.chapter14_experiments
+.venv/bin/python -m codes.chapters.ch14.chapter14_experiments --lang en
 ```
 
 Follow the **four-tier exercise roadmap** below for progressive study (read the intuition hint first, work the math or run the script, then expand the reference answer):

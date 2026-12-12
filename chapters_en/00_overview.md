@@ -138,7 +138,7 @@ Use the compact table below to pick your track, then follow the matching steps u
 | [Synthesize a vowel](00a_quickstart.md) with NumPy, then read [§1.4](01_problem-definition.md#sec-1-4) | Pool two frames. The token hop is 20 ms and the first group needs 35 ms of audio. | Seeing 63 frames? Switch from `quickstart_demo` to `first_omni_lab`. | Pool eight. Does the first packet arrive at 80 ms? The first group needs 95 ms, and this offline fit cannot time delivery. |
 | [Interrupt an order lookup](11_full-duplex-dialogue.md) after Lab 4, then read [§12.1](12_voice-agent-engineering.md#sec-12-1) | Replace order A with B. Stop playback and advance the main task generation. | If A still plays, check both the playback queue and the generation on the callback. | A returns after B. Should the agent read it? Discard A even if the lookup succeeded. |
 | [Test sarcasm](01_problem-definition.md#sec-1-4-3) after Gate 1A, then revisit [audio reasoning](07_audio-understanding-reasoning.md) | In the independent XOR example, a 25% chance of sarcasm gives 75% best text-only accuracy. | Above 75%? Check speaker leakage and the assumed independence. | Raise sarcasm to 50%. Text alone now gives 50% accuracy and zero bits about intent. |
-| [Check birdsong](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3) after [sampling](00_math-foundations.md#sec-0-1-1) | Sample a 6412 Hz tone at 8 kHz without filtering. It folds to 1588 Hz. | If the peak vanishes, inspect the anti-alias filter. | Switch to 16 kHz. The tone is in band. Hold site and recorder fixed before attributing an accuracy change to bandwidth. |
+| [Check birdsong](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3) after [sampling](00_math-foundations.md#sec-0-1-1) | Change the tone to 6412 Hz and sample it at 8 kHz without filtering. It folds to 1588 Hz. | If the peak vanishes, inspect the anti-alias filter. | Switch to 16 kHz. The tone is in band. Hold site and recorder fixed before attributing an accuracy change to bandwidth. |
 
 | Track | Best For | Budget | Core Outcome |
 |---|---|---|---|
@@ -308,7 +308,7 @@ After setting up `.venv` via the [Quickstart](00a_quickstart.md), run these thre
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 ```
 

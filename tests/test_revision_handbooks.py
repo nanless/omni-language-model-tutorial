@@ -81,8 +81,7 @@ class TestCapstone(unittest.TestCase):
             x[32000:35200, 0] = .25
             self.assertFalse(audit()["passed"])
             x[32000:35200, 0] = .008
-            x[45440:49600, 0] = .25  # 260 ms is a backchannel, extend to 600 ms
-            x[49600:55040, 0] = .25
+            x[45440:55040, 0] = .25  # 600 ms true interruption
             x[52800:64000, 1] = 0
             x[58240:64000, 1] = .25
             self.assertEqual(audit()["barge_stop_p95_ms"], 160)
@@ -317,6 +316,8 @@ megatron() { echo "megatron $*" ; }
                                                 capture_output=True).returncode, 0)
 
     def test_lab_grid_and_chapter_totals(self):
+        import shlex
+        import sys
         import shutil
         import subprocess
         for guide in GUIDES:
@@ -327,6 +328,7 @@ megatron() { echo "megatron $*" ; }
             self.assertEqual(sum(int(y) for _, y in ranges), 338)
             if shutil.which("bash") and shutil.which("node"):
                 code = snippet(guide, 5, "steps_375_8", "bash")
+                code = code.replace(".venv/bin/python -c", shlex.quote(sys.executable) + " -B -c")
                 proc = subprocess.run(["bash", "-c", code], cwd=ROOT, text=True, capture_output=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 self.assertIn("(382, 8)", proc.stdout)

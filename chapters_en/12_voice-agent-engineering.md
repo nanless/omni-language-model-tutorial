@@ -833,7 +833,7 @@ The table below condenses all eight core mechanisms from this chapter into one-s
 All 18 exercises run deterministically in pure NumPy with zero GPU dependencies. Core algorithms live in [`latency_simulator.py`](../codes/chapters/ch12/core/latency_simulator.py) and [`turn_rollback_memory.py`](../codes/chapters/ch12/core/turn_rollback_memory.py), driven by [`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py), with 6 audio fixtures synthesized by [`generate_ch12_audio.py`](../codes/chapters/ch12/examples/generate_ch12_audio.py). Run from repository root to verify all 18 outputs and WAV checksums in `<0.5 s`:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch12.chapter12_experiments
+.venv/bin/python -m codes.chapters.ch12.chapter12_experiments --lang en
 .venv/bin/python -m codes.chapters.ch12.examples.generate_ch12_audio --check
 ```
 

@@ -774,8 +774,8 @@ Before running the 18 zero-GPU exercises, review this quick-reference audit of a
 All 18 exercises provide deterministic, pure-NumPy, zero-GPU verification via [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py), backed by kernels [`tts_align_prosody.py`](../codes/chapters/ch06/core/tts_align_prosody.py) and [`tts_flow_g2p.py`](../codes/chapters/ch06/core/tts_flow_g2p.py) and audio suite [`generate_ch06_audio.py`](../codes/chapters/ch06/examples/generate_ch06_audio.py). Run the following from the repository root to reproduce all 18 results and verify all 6 WAVs in under $0.3\ \mathrm{s}$:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch06.chapter06_experiments
-.venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
+.venv/bin/python -m codes.chapters.ch06.chapter06_experiments --lang en
+.venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check --lang en
 ```
 
 The table below organizes all $18$ exercises into a **4-tier progressive roadmap**; beginners should start with Tier 1 warm-ups and advance layer by layer:

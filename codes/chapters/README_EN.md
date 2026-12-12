@@ -45,9 +45,10 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 
 ```bash
 # 1. Starter demo, full chapter suite, and Appendix C theorem checks
+# This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
-.venv/bin/python -m codes.chapters.appendix_c.verify_gate3
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
+.venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en
 
 # 2. Unified CLI single-exercise, tier filter, step trace, JSON, and English output (ch09 example)
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
@@ -56,8 +57,11 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
 
 # 3. Blind audio audition guide (--guide), full unit tests, and portable CI gate
+# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
+# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
+# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/run_portable_ci.py

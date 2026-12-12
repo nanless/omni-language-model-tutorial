@@ -781,7 +781,7 @@ The ledger below condenses all six core physical and algorithmic failure boundar
 All 14 exercises run deterministically in pure NumPy with zero GPU. Core kernels live in [`spatial_foa_bridge.py`](../codes/chapters/ch15/core/spatial_foa_bridge.py), the runner is [`chapter15_experiments.py`](../codes/chapters/ch15/chapter15_experiments.py), and the 8 stereo/binaural WAV clips plus checksums are verified via [`generate_ch15_audio.py`](../codes/chapters/ch15/examples/generate_ch15_audio.py). Run from repository root (completes in `<0.5 s`):
 
 ```bash
-.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
+.venv/bin/python -m codes.chapters.ch15.chapter15_experiments --lang en
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 ```
 

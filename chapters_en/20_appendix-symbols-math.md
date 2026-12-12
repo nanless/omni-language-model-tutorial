@@ -1177,5 +1177,5 @@ Beyond the 15 code-level traps above, every quantitative performance claim acros
 To wire all 15 traps into continuous integration as a zero-GPU pre-merge gate, run the command below from the repository root to generate a full JSON verification report in under 0.1 seconds:
 
 ```bash
-.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a
+.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en
 ```

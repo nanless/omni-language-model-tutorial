@@ -730,7 +730,7 @@ All 8 deterministic 16 kHz mono WAV files (2.56 s each) are embedded in place wi
 All 18 deterministic pure-NumPy, zero-GPU exercises run through [`chapter13_experiments.py`](../codes/chapters/ch13/chapter13_experiments.py). Execute the commands below from the repository root to verify all 18 numerical checks and all 8 WAV digests in under `0.5 s`:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch13.chapter13_experiments
+.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --lang en
 .venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
 ```
 

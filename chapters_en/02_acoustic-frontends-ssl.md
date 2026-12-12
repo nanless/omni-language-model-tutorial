@@ -766,7 +766,7 @@ Combining the math and cost ledgers from §§2.1–2.4, the matrix below provide
 Run these commands from the repository root to reproduce all 16 deterministic experiments on a laptop CPU in ~0.2 s (all kernels live in `codes/chapters/ch02/core/`):
 
 ```bash
-.venv/bin/python -m codes.chapters.ch02.chapter02_experiments
+.venv/bin/python -m codes.chapters.ch02.chapter02_experiments --lang en
 .venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio --check
 ```
 

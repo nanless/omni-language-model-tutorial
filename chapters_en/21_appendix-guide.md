@@ -841,5 +841,5 @@ All capstone tracks share one **four-milestone delivery ladder**:
 Run the command below from the repository root to verify the six-layer fault attribution engine and all 12 diagnostics in one pass:
 
 ```bash
-.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b
+.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en
 ```

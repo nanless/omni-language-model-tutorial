@@ -55,7 +55,7 @@ On **macOS or Linux**, confirm `python3 --version` is `3.12+` (substitute `pytho
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 ```
 
 In **Windows PowerShell**, run the matching four commands from the repository root:
@@ -354,8 +354,9 @@ Run these four commands from the repository root anytime to confirm your local z
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+# This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 ```
 

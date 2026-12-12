@@ -761,7 +761,7 @@ The table below consolidates operating sweet spots, one-sentence falsifiable fai
 All 14 pure-NumPy, zero-GPU experiments live in [`chapter16_experiments.py`](../codes/chapters/ch16/chapter16_experiments.py) backed by [`discrete_diffusion_toy.py`](../codes/chapters/ch16/core/discrete_diffusion_toy.py). Running the commands below from the repository root verifies all numbers and all 6 WAVs in under `0.3 s`:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch16.chapter16_experiments
+.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en
 .venv/bin/python -m codes.chapters.ch16.examples.generate_ch16_audio --check
 ```
 

@@ -674,7 +674,7 @@ Review this quick-reference ledger of falsifiable failure boundaries across Chap
 All 16 exercises run deterministically in pure NumPy without a GPU via [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py), backed by [`flow_matching_dit.py`](../codes/chapters/ch08/core/flow_matching_dit.py), [`av_sync_sam_audio.py`](../codes/chapters/ch08/core/av_sync_sam_audio.py), and the 6-clip audio generator [`generate_ch08_audio.py`](../codes/chapters/ch08/examples/generate_ch08_audio.py). Run from the repository root to verify all 16 results in under $0.1\ \mathrm{s}$:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch08.chapter08_experiments
+.venv/bin/python -m codes.chapters.ch08.chapter08_experiments --lang en
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 ```
 

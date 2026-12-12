@@ -742,7 +742,7 @@ Finally, the table below condenses one-sentence falsifiable failure boundaries a
 All 18 exercises run deterministically in pure NumPy with zero GPU dependencies. Kernels live in [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) and [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py), the unified driver is [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py), and all 10 stereo demos are synthesized by [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py). Verify every numerical output and WAV file in `<0.5 s` from repository root:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
+.venv/bin/python -m codes.chapters.ch11.chapter11_experiments --lang en
 .venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio --check
 ```
 

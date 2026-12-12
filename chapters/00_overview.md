@@ -134,7 +134,7 @@
 | 装好 NumPy，先在[前哨](00a_quickstart.md)合成元音，再读[§1.4](01_problem-definition.md#sec-1-4) | 两帧一组，步进 20 ms，第一组需 35 ms 音频。 | 只见 63 帧？将 `quickstart_demo` 换成 `first_omni_lab`。 | 八帧一组，首包在 80 ms 到吗？第一组需 95 ms，离线拟合无法测出首包到达时刻。 |
 | 做完 Lab 4，沿[第 11 章](11_full-duplex-dialogue.md)和[§12.1](12_voice-agent-engineering.md#sec-12-1)复盘查单通话 | 用户打断并把订单 A 改成 B，停播并更新主任务代际。 | 还在播 A？同时查播放队列和回调携带的代际。 | A 比 B 晚返回，能念吗？即使 A 查单成功，也应丢弃过期结果。 |
 | 学完关卡 1A，用[§1.4.3](01_problem-definition.md#sec-1-4-3)的反讽语音检验[音频推理](07_audio-understanding-reasoning.md) | 独立异或例中，反讽概率为 25%，只看文字的最优准确率为 75%。 | 超过上限？查说话人泄漏和独立性假设。 | 若反讽概率升到 50% 呢？只看文字准确率降至 50%，与意图的互信息为零。 |
-| 学完[采样](00_math-foundations.md#sec-0-1-1)，检查[§19.3](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3)的鸟鸣 | 以 8 kHz 直接采样，未滤波的 6412 Hz 单音折回 1588 Hz。 | 找不到峰？先查抗混叠滤波器。 | 改为 16 kHz 呢？原频率落在通带内。比较识别率前还要固定地点和录音设备，排除混杂。 |
+| 学完[采样](00_math-foundations.md#sec-0-1-1)，检查[§19.3](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3)的鸟鸣 | 将单音改为 6412 Hz，以 8 kHz 直接采样，未滤波的信号折回 1588 Hz。 | 找不到峰？先查抗混叠滤波器。 | 改为 16 kHz 呢？原频率落在通带内。比较识别率前还要固定地点和录音设备，排除混杂。 |
 
 | 轨道编号 | 适合人群 | 预计投入 | 核心收获 |
 |---|---|---|---|

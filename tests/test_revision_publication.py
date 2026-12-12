@@ -220,3 +220,72 @@ class ComparisonTests(unittest.TestCase):
             (root / "figures/same.png").write_bytes(b"other")
             self.assertNotEqual(zh, calc(False))
             self.assertEqual(en, calc(True))
+
+
+class ConcurrentPrintTests(unittest.TestCase):
+    def test_interleaved_print_does_not_erase_another_input(self):
+        import hashlib
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scripts.pdf_input_identity import PDFInputIdentity
+
+        both_started = Barrier(2, timeout=20)
+        paths = []
+
+        def fake_chrome(html, pdf):
+            paths.append(html)
+            both_started.wait()
+            if html.read_text() == "en":
+                raise RuntimeError("interrupted")
+            pdf.write_bytes(b"sample")
+
+        def publish(lang):
+            digest = "a" * 12
+            identity = PDFInputIdentity(digest, hashlib.sha256(lang.encode()).hexdigest(), "2026-12-10")
+            args = SimpleNamespace(html_only=False, fast=True, skip_if_unchanged=False)
+            return build_pdf.publish_edition(args, {}, identity, lang, [], lang, lambda: digest)
+
+        with TemporaryDirectory() as tmp, patch("builtins.print"), patch.object(build_pdf, "OUT", Path(tmp)), \
+                patch.object(build_pdf, "print_pdf_with_chrome", side_effect=fake_chrome):
+            sentinel = Path(tmp) / "combined-notes.html"
+            sentinel.write_text("keep")
+            with ThreadPoolExecutor(2) as pool:
+                zh = pool.submit(publish, "zh")
+                en = pool.submit(publish, "en")
+                self.assertEqual(zh.result(), 0)
+                with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                    en.result()
+            self.assertEqual(len(set(paths)), 2)
+            self.assertFalse(any(f.exists() for f in paths))
+            self.assertEqual((Path(tmp) / "draft-zh.pdf").read_bytes(), b"sample")
+            self.assertFalse((Path(tmp) / "draft-en.pdf").exists())
+            self.assertEqual(sentinel.read_text(), "keep")
+
+    def test_unsuccessful_child_preserves_previous_pair(self):
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        from scripts import build_pdf_both as pair, build_pdf_en
+
+        def fake_run(_script, args, lang):
+            staged = Path(args[args.index("--stage-directory") + 1])
+            if lang == "en":
+                return lang, 1, 0, "interrupted"
+            (staged / "zh.pdf").write_text("new")
+            return lang, 0, 0, ""
+
+        with TemporaryDirectory() as tmp, patch("builtins.print"), ExitStack() as active:
+            for name in ("zh.pdf", "en.pdf"):
+                (Path(tmp) / name).write_text("original")
+            for module, attr, value in [
+                (pair, "DIST_DIR", Path(tmp)), (pair, "run", fake_run),
+                (build_pdf, "pdf_source_digest", lambda: "zh"),
+                (build_pdf_en, "pdf_en_source_digest", lambda: "en"),
+            ]:
+                active.enter_context(patch.object(module, attr, value))
+            active.enter_context(patch("scripts.manifest_utils.load_manifest", return_value={
+                "pdf_filename_zh": "zh.pdf", "pdf_filename_en": "en.pdf"}))
+            self.assertEqual(pair.main([]), 1)
+            self.assertEqual({f.name: f.read_text() for f in Path(tmp).iterdir()},
+                             {"zh.pdf": "original", "en.pdf": "original"})

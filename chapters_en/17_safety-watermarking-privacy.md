@@ -715,7 +715,7 @@ All eight `16 kHz`, `2.56 s` mono WAVs below are deterministically synthesized b
 All 14 deterministic pure-NumPy experiments run via [`chapter17_experiments.py`](../codes/chapters/ch17/chapter17_experiments.py) in under `0.5 s` (~`0.31 s` typical) from the repository root:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en
 .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
 ```
 

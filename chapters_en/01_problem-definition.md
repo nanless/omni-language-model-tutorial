@@ -491,7 +491,7 @@ Before Chapter 14's full selection decision tree, build preliminary intuition wi
 Work every problem by hand first, then verify against the deterministic pure-NumPy runner:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch01.chapter01_experiments
+.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --lang en
 ```
 
 The table below keeps every original `E01-01`–`E01-12` ID and anchor intact while organizing all 12 exercises into a **4-tier (T1–T4) progressive roadmap**. Both hints and full answers start collapsed to prevent spoilers—work each problem first before expanding:

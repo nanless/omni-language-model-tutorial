@@ -994,7 +994,7 @@ Before launching multimodal SFT, preference optimization, or audio RL at cluster
 Run the command below from the repository root to deterministically reproduce all 18 experiments in **`~0.19 s`** on a standard laptop CPU. Pure-NumPy kernels reside in [`data_curriculum_mixer.py`](../codes/chapters/ch10/core/data_curriculum_mixer.py) and [`grpo_dpo_diffro_toy.py`](../codes/chapters/ch10/core/grpo_dpo_diffro_toy.py), driven by [`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py); pair with interactive **[Browser Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)** and listening diagnostics in [`ch10/audio/MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json):
 
 ```bash
-.venv/bin/python -m codes.chapters.ch10.chapter10_experiments
+.venv/bin/python -m codes.chapters.ch10.chapter10_experiments --lang en
 ```
 
 All 18 exercises follow a **T1–T4 four-tier roadmap** aligned 1:1 with the chapter's dual-track structure:

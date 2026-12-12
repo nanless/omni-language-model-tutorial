@@ -439,8 +439,9 @@ Before executing the 11 zero-GPU experiments, review this concise ledger mapping
 All 11 exercises run deterministically in pure NumPy without a GPU via [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) and [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py), paired with 10 shared-gain deterministic WAVs from [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py). Run both commands from the repository root to verify every figure and audio checksum in under $0.1\ \mathrm{s}$:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch19.chapter19_experiments
+.venv/bin/python -m codes.chapters.ch19.chapter19_experiments --lang en
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --check
+# The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --guide
 ```
 

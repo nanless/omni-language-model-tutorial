@@ -749,7 +749,7 @@ Audit audio understanding, emotion, reasoning, and mechanistic steering modules 
 Run the following commands from the repository root to reproduce all 16 deterministic NumPy experiments (core kernels in `codes/chapters/ch07/core/`) and byte-verify all 6 listening clips in ~0.36 s on a laptop CPU:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch07.chapter07_experiments
+.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en
 .venv/bin/python -m codes.chapters.ch07.examples.generate_ch07_audio --check
 ```
 

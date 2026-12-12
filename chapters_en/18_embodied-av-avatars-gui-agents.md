@@ -592,7 +592,7 @@ Before running the zero-GPU suite, review this compact ledger capturing the appl
 All 12 exercises run deterministically in pure NumPy without a GPU via [`chapter18_experiments.py`](../codes/chapters/ch18/chapter18_experiments.py), backed by [`multiclock_avatar_vla.py`](../codes/chapters/ch18/core/multiclock_avatar_vla.py) and 4 deterministic WAVs from [`generate_ch18_audio.py`](../codes/chapters/ch18/examples/generate_ch18_audio.py). Run both commands from the repository root to verify all numerical results and audio hashes in under $0.25\ \mathrm{s}$:
 
 ```bash
-.venv/bin/python -m codes.chapters.ch18.chapter18_experiments
+.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en
 .venv/bin/python -m codes.chapters.ch18.examples.generate_ch18_audio --check
 ```
 
