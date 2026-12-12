@@ -33,7 +33,7 @@
 上线阻断门禁（任一未过即回滚）：
 
 - **实战一**：双声道 V2V `p50 <= 320 ms`、`p95 <= 400 ms`、`p99 <= 550 ms`，打断停播 `<= 250 ms`，回馈误打断 `< 5%`，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 `>= 80%`。
-- **实战二**：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 `>= -0.05`；红线 2 锁定归一化双语 `MER <= 8.0%`、纯文本退化 `<= 1.5 pp`、四声 $f_0 < 50\ \mathrm{cents}$ 且 `SIM-o >= 0.75`；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `TTFA p95 <= 400 ms`；红线 4 量化后 SER 降幅 `<= 2.0 pp`、SI-SDR 跌落 `<= 1.5 dB` 且声码器末层保 FP16/FP32；第五门禁零 `NC`/`GPL-3.0` 且重编码水印存活。
+- **实战二**：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 `>= -0.05`；红线 2 锁定归一化双语 `MER <= 8.0%` 且改善至少 1 个百分点、纯文本退化 `<= 1.5 pp`、四声 $f_0 < 50\ \mathrm{cents}$ 且 `SIM-o >= 0.75`；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `TTFA p95 <= 400 ms`；红线 4 量化后 SER 降幅 `<= 2.0 pp`、SI-SDR 跌落 `<= 1.5 dB` 且声码器末层保 FP16/FP32；第五门禁零 `NC`/`GPL-3.0` 且重编码水印存活。
 
 ---
 
@@ -45,7 +45,7 @@
 > - **Tier 1/2 真实 WebRTC 通话前置**：在独立 `uv` 环境中装齐 §2.1 依赖，在 `.env` 填齐 `DAILY_*` / `DEEPGRAM_*` / `OPENAI_*` / `CARTESIA_*`，并在终端 1 先启动本地 MCP Server（监听 `http://127.0.0.1:8765/mcp`），再在终端 2 运行 §2.2 `voice_agent_mcp.py`。
 > - **预期 PASS 关键输出核对（Tier 0 实测基线）**：
 >   - §2.3 回滚载荷：`generation_id = 1`，`truncate_event.audio_end_ms = 900`，`trimmed_assistant_turn` 含 `"[interrupted at 900 ms]"`；
->   - §2.4 双声道取证：`v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`，`barge_stop_p95_ms = 160.0`，`backchannel_fir = 0.0`，`erle_db = 29.92`，`cache_hit_ratio = 0.88`，`passed = true`；
+>   - §2.4 双声道取证：`v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`，`barge_stop_p95_ms = 160.0`，`backchannel_fir = 0.0`，`erle_db = 21.58`，`cache_hit_ratio = 0.88`，`passed = true`；
 >   - §2.5 干跑闭环：`fillers_emitted = ["Checking now."]`，`stale_mcp_result.status = "superseded"`，`fresh_mcp_result.status = "ok"`，`dry_run_passed = true`。
 
 本工坊采用 100% 商用宽松栈：`Pipecat`（BSD-2-Clause）+ `Silero VAD v5`（MIT）+ `Smart-Turn v3`（BSD-2-Clause，8 MB ONNX）+ `mcp`（MIT）。若团队已用 LiveKit SFU/SIP，可按 [HB-04](04_serving_edge_and_voice_agents.md) §7.1 切至 `livekit-agents`（注意 `livekit/turn-detector` 仅限 LiveKit 生态内使用）。
@@ -365,7 +365,11 @@ if __name__ == "__main__":
 
 ### 2.4 双声道取证、四层 QA 与前缀缓存核账（`[C-隔离环境复现配方]`）
 
-边缘录制双声道音频（`Ch0=用户上行`，`Ch1=智能体下行`），运行下方纯 NumPy 脚本（Tier 0 CPU 可直接执行，自动支持 `soundfile` 与标准库 `wave`）逐步核验 V2V `p50/p95/p99`、打断停播、回馈误打断率、已知远端单讲窗 `solo_windows_ms` 内 `ERLE` 及前缀缓存成本：
+用 20 ms 帧对齐上行消回声后麦克风和下行播放两路。每个非回馈语段需要一次独立响应。教学例按先后顺序消耗回复起点，超过 2500 ms 的间隔仍计入样本并阻止放行，缺失回复同样阻止放行。先按线性插值对未舍入间隔求分位，再逐项判定。空值表示未测。时长启发式无法识别意图或并发任务归属，实机需用标注事件复核。
+
+在已知用户静默且远端单讲的窗口内，另录同步、同增益的消除前麦克风回声。播放功率与残余功率比还含声路衰减。示例的消除前后幅度为 0.096 和 0.008，ERLE 为 20 log10(12)，约 21.58 dB。缺参照、残余静音或无有效窗时保留未验证状态。
+
+分别记录合成检查、实机回放、真人会话和辅助技术。每次登记输入、设备与声路、采样率、时钟、预热、网络、事件数、故障数与未测项。真人测试先获同意，仅留必要记录，指定删除责任人和期限。下例仅报告合成数据，两个交接点不足以推断线上尾延迟。
 
 ```python
 """Workshop 1: Dual-channel stereo forensics & prefix-cache cost auditor."""
@@ -373,7 +377,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import tempfile
 import wave
 
 import numpy as np
@@ -450,10 +453,51 @@ def audit_stereo_call(
     price_in_per_m: float = 32.0,
     price_cache_per_m: float = 0.40,
     price_out_per_m: float = 64.0,
+    *, pre_aec_echo: np.ndarray | None = None,
 ) -> dict[str, object]:
     """Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs."""
     # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
     wav, sample_rate = _read_stereo_wav(wav_path)
+    return audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms,
+                         price_in_per_m, price_cache_per_m, price_out_per_m,
+                         pre_aec_echo=pre_aec_echo)
+
+
+def handoff_gate(user_ends_ms, reply_starts_ms):
+    """FIFO matching for annotated, ordered events. Each onset can be used once."""
+    starts = iter(sorted(reply_starts_ms))
+    start = next(starts, None)
+    gaps, missing, late = [], 0, 0
+    for end in sorted(user_ends_ms):
+        while start is not None and start < end:
+            start = next(starts, None)
+        if start is None:
+            missing += 1
+            continue
+        gap = start - end
+        gaps.append(gap)
+        late += int(gap > 2500)
+        start = next(starts, None)
+    limits = {"p50": 320, "p95": 400, "p99": 550}
+    ranks = np.percentile(gaps, [50, 95, 99], method="linear") if gaps else [None] * 3
+    failed = [key for key, value in zip(limits, ranks)
+              if value is None or value > limits[key]]
+    return {
+        "expected": len(gaps) + missing, "paired": len(gaps), "late": late,
+        "missing": missing, "failed_percentiles": failed,
+        "v2v_ms": {k: None if v is None else round(float(v), 1)
+                   for k, v in zip(limits, ranks)},
+        "passed": not (failed or missing or late),
+    }
+
+
+def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
+                  price_in_per_m=32.0, price_cache_per_m=0.40, price_out_per_m=64.0,
+                  *, pre_aec_echo=None):
+    if wav.ndim != 2 or wav.shape[1] != 2 or not np.isfinite(wav).all():
+        raise ValueError("Expected finite (samples, 2) audio")
+    if sample_rate <= 0 or sample_rate % 50 or minutes <= 0:
+        raise ValueError("Need integral 20 ms frames and positive billing duration")
     hop_ms = 20.0
     hop_samples = int(sample_rate * 0.02)
     user_db = _frame_rms_db(wav[:, 0], hop_samples)
@@ -465,7 +509,7 @@ def audit_stereo_call(
 
     # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
     # and measure turn-handoff V2V latency only on non-backchannel user turns.
-    v2v_latencies_ms: list[float] = []
+    user_ends = []
     barge_in_stop_ms: list[float] = []
     backchannel_count = 0
     backchannel_false_stops = 0
@@ -492,28 +536,26 @@ def audit_stereo_call(
             stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
             barge_in_stop_ms.append(stop_delay_ms)
 
-        # Pair this completed user turn with the earliest agent reply within [0, 2500] ms.
-        candidate_gaps_ms = [
-            agent_start_ms - user_end_ms
-            for agent_start_ms, _ in agent_segments
-            if 0.0 <= (agent_start_ms - user_end_ms) <= 2500.0
-        ]
-        if candidate_gaps_ms:
-            v2v_latencies_ms.append(min(candidate_gaps_ms))
+        user_ends.append(user_end_ms)
 
-    # Step 3: Measure single-talk ERLE strictly on known quiet-user windows
-    # rather than gating on echo-contaminated ~user_active (which masks AEC failure).
-    if solo_windows_ms:
-        solo_mask = agent_active & _window_mask(len(agent_db), hop_ms, solo_windows_ms)
-    else:
-        solo_mask = agent_active
+    handoff = handoff_gate(user_ends, [start for start, _ in agent_segments])
 
-    if np.any(solo_mask):
-        agent_power_linear = float(np.mean(10.0 ** (agent_db[solo_mask] / 10.0))) + 1e-12
-        echo_power_linear = float(np.mean(10.0 ** (user_db[solo_mask] / 10.0))) + 1e-12
-        erle_db = float(10.0 * np.log10(agent_power_linear / echo_power_linear))
-    else:
-        erle_db = 0.0
+    # Step 3: use only independently annotated far-end solo windows.
+    solo = agent_active & _window_mask(len(agent_db), hop_ms, solo_windows_ms or [])
+    erle_db = playback_ratio_db = None
+    if np.any(solo):
+        samples = wav[:len(solo) * hop_samples].reshape(-1, hop_samples, 2)[solo]
+        residual, playback = (np.mean(samples[..., ch]**2) for ch in (0, 1))
+        if residual > 0 and playback > 0:
+            playback_ratio_db = float(10 * np.log10(playback / residual))
+            if pre_aec_echo is not None:
+                ref = np.asarray(pre_aec_echo, dtype=np.float64)
+                if ref.shape != (len(wav),) or not np.isfinite(ref).all():
+                    raise ValueError("Expected aligned pre-AEC microphone echo")
+                before = ref[:len(solo) * hop_samples].reshape(-1, hop_samples)[solo]
+                power = np.mean(before**2)
+                if power > 0:
+                    erle_db = float(10 * np.log10(power / residual))
 
     # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
     prompt_tokens = sum(turn.get("prompt_tokens", 0) for turn in usage)
@@ -529,37 +571,36 @@ def audit_stereo_call(
     ) / 1e6
     cost_per_min_usd = total_cost_usd / max(0.01, minutes)
 
-    # Step 5: Compute release-gate percentiles and overall pass/fail verdict.
-    latency_samples = v2v_latencies_ms if v2v_latencies_ms else [9999.0]
-    v2v_p50 = float(np.percentile(latency_samples, 50))
-    v2v_p95 = float(np.percentile(latency_samples, 95))
-    v2v_p99 = float(np.percentile(latency_samples, 99))
-    stop_p95 = float(np.percentile(barge_in_stop_ms if barge_in_stop_ms else [0.0], 95))
-    backchannel_fir = backchannel_false_stops / max(1, backchannel_count)
-
-    passed = (
-        v2v_p95 <= 400.0
-        and stop_p95 <= 250.0
-        and backchannel_fir < 0.05
-        and erle_db >= 20.0
-        and cache_hit_ratio >= 0.80
-    )
+    # Step 5: a missing probe cannot pass a release gate.
+    stop_p95 = (float(np.percentile(barge_in_stop_ms, 95, method="linear"))
+                if barge_in_stop_ms else None)
+    fir = backchannel_false_stops / backchannel_count if backchannel_count else None
+    gates = {
+        "handoff": handoff["passed"],
+        "barge": None if stop_p95 is None else stop_p95 <= 250,
+        "backchannel": None if fir is None else fir < 0.05,
+        "aec": None if erle_db is None else erle_db >= 20,
+        "cache": cache_hit_ratio >= 0.80,
+    }
+    passed = all(value is True for value in gates.values())
     return {
-        "v2v_ms": {"p50": round(v2v_p50, 1), "p95": round(v2v_p95, 1), "p99": round(v2v_p99, 1)},
-        "barge_stop_p95_ms": round(stop_p95, 1),
-        "backchannel_fir": round(backchannel_fir, 4),
-        "erle_db": round(erle_db, 2),
+        "handoff": handoff, "v2v_ms": handoff["v2v_ms"], "gates": gates,
+        "barge_count": len(barge_in_stop_ms), "backchannel_count": backchannel_count,
+        "barge_stop_p95_ms": None if stop_p95 is None else round(stop_p95, 1),
+        "backchannel_fir": None if fir is None else round(fir, 4),
+        "playback_residual_db": None if playback_ratio_db is None else round(playback_ratio_db, 2),
+        "erle_db": None if erle_db is None else round(erle_db, 2),
         "cache_hit_ratio": round(cache_hit_ratio, 4),
         "cost_per_min_usd": round(cost_per_min_usd, 4),
         "passed": passed,
     }
 
 
-def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -> list[tuple[float, float]]:
+def demo_samples(sample_rate: int = 16000):
     """Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification."""
     n_samples = int(6.0 * sample_rate)
     t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
-    stereo = np.full((n_samples, 2), 1e-4, dtype=np.float64)
+    stereo = np.zeros((n_samples, 2), dtype=np.float64)
 
     def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -> None:
         sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
@@ -568,7 +609,7 @@ def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -> lis
     # Turn 1: user speaks [0.20, 1.20]s -> agent replies [1.46, 2.80]s (V2V = 260 ms)
     add_tone(0, 0.20, 1.20, 320.0, 0.25)
     add_tone(1, 1.46, 2.80, 440.0, 0.25)
-    # Weak residual echo (~30 dB ERLE) on user mic during far-end solo windows
+    # Pre-AEC mic echo amplitude 0.096, post-AEC 0.008. No live device here.
     add_tone(0, 1.46, 2.80, 440.0, 0.008)
     # Short backchannel "uh-huh" [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
     add_tone(0, 2.00, 2.22, 300.0, 0.25)
@@ -578,8 +619,14 @@ def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -> lis
     # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
     add_tone(1, 4.94, 5.60, 440.0, 0.25)
 
+    pre_aec = 0.096 * np.sin(2 * np.pi * 440 * t_sec)
+    return stereo, pre_aec, [(1500.0, 1960.0), (2300.0, 2760.0)]
+
+
+def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000):
+    stereo, _, windows = demo_samples(sample_rate)
     _write_stereo_pcm16(wav_path, stereo, sample_rate)
-    return [(1500.0, 1960.0), (2300.0, 2760.0)]
+    return windows
 
 
 if __name__ == "__main__":
@@ -588,11 +635,19 @@ if __name__ == "__main__":
         {"prompt_tokens": 3000, "cached_tokens": 2640, "output_tokens": 120},
         {"prompt_tokens": 3000, "cached_tokens": 2640, "output_tokens": 120},
     ]
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        demo_wav = Path(tmp_dir) / "demo_stereo_call.wav"
-        solo_windows = synthesize_demo_stereo_call(demo_wav)
-        report = audit_stereo_call(demo_wav, demo_usage, minutes=1.0, solo_windows_ms=solo_windows)
+    stereo, before, windows = demo_samples()
+    report = audit_samples(stereo, 16000, demo_usage, 1.0, windows, pre_aec_echo=before)
+    report["validation"] = {
+        "simulation": {"passed": report["passed"], "source": "demo_samples",
+                       "device": "CPU", "sample_rate": 16000, "clock": "sample index",
+                       "warmup": "none", "network": "none",
+                       "faults": sum(v is False for v in report["gates"].values())},
+        "hardware_playback": "unverified", "human_conversation": "unverified",
+        "assistive_technology": "unverified",
+    }
     assert report["passed"] is True
+    assert not handoff_gate([1000, 4000], [1200, 6520])["passed"]
+    assert not audit_samples(stereo, 16000, demo_usage, 1.0, windows)["passed"]
     print(json.dumps(report, indent=2))
 ```
 
@@ -600,7 +655,7 @@ if __name__ == "__main__":
 
 ### 2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）
 
-无付费云端 Key（Daily / Deepgram / OpenAI / Cartesia）时，初学者可直接把下方 `tier0_ws1_dry_run.py` 复制到仓库根目录并用 `.venv/bin/python tier0_ws1_dry_run.py` 在纯 CPU 上 1 秒内跑通实战一全部核心机制——包括慢速异步 MCP 心跳垫话、用户打断触发 `PhantomRollbackController` 截断 85% 幻影文本、`GenerationFence` 丢弃迟到旧回调，以及双声道取证门禁：
+将下方代码保存为 `tier0_ws1_dry_run.py`，在根 `.venv` 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。
 
 ```python
 """Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy)."""
@@ -975,6 +1030,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 
 
 def tokenize_bilingual(text: str) -> list[str]:
@@ -1010,7 +1066,8 @@ def corpus_mer(pairs: list[tuple[str, str]]) -> float:
 
 
 def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -> bool:
-    return (sft_mer <= base_mer - 0.01) and ((base_txt - sft_txt) <= 0.015)
+    bm, sm, bt, st = [Decimal(str(x)) for x in (base_mer, sft_mer, base_txt, sft_txt)]
+    return bm - sm >= Decimal("0.01") and bt - st <= Decimal("0.015")
 
 
 if __name__ == "__main__":
@@ -1028,6 +1085,11 @@ if __name__ == "__main__":
     print(
         json.dumps(
             {
+                "retention": {
+                    "candidate": "demo-adapter", "suite": "demo-zh-en-v1",
+                    "base_mer": base_mer, "sft_mer": sft_mer,
+                    "base_txt": 0.812, "sft_txt": 0.804,
+                },
                 "base_mer": round(base_mer, 4),
                 "sft_mer": round(sft_mer, 4),
                 "text_drop_pp": round((0.812 - 0.804) * 100.0, 2),
@@ -1040,12 +1102,14 @@ if __name__ == "__main__":
 
 ### 3.3 上线前“四条评测红线”与第五合规门禁自动化审计（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-合并与量化后的 checkpoint 须严格按全书 `AGENTS.md §3`、第 14 章 `§14.1` 与第 20 章 `§21.4.3` 的统一顺序通过四条音频评测红线及独立的第五合规门禁；生产 CI 将第 20 章教学底线 `CMOS >= -0.10` / `SIM-o >= 0.70` 进一步收紧至 `-0.05` / `0.75`：
+把 §3.2 的未舍入 `retention` 对象传给 `four_red_lines_audit`。候选标识需绑定基线、模型及量化方案，评测标识需绑定音频与文本划分及归一化器。下例沿用 4/19 降至 0 的合成记录。输入均用比例，`mer_pct` 为最终比例乘 100。未提供记录、标识不符或口径矛盾均标为未验证并阻止放行。
+
+`approved` 仅按工坊要求判定。附录 B §21.4.3 另设 1.5 个百分点的 SER 通过线。两条线同时适用时查看 `workshop_plus_appendix_ser`，还需另核附录的端到端 V2V 等项目。未达附录通过线本身不能直接推出强制驳回。
 
 | 门禁编号（对齐全书四红线） | 核心验收指标 | 生产 CI 放行阈值 |
 | :--- | :--- | :--- |
 | **红线 1 · 配对盲听 CMOS** (`rl1_blind_cmos`) | 禁止跨面板拼凑绝对 MOS；同面板盲听配对 CMOS 95% 下界 | `same_panel_blind == True` 且 `cmos_ci_low >= -0.05` |
-| **红线 2 · 代理/ASR/MER/声调与 `SIM-o`** (`rl2_proxy_mer_sim_o`) | 锁定双边归一化器测双语 MER、四声 $f_0$、原始 `SIM-o`（非 `SIM-r`）与裁判翻转率 | `mer_pct <= 8.0`、$f_0 < 50\ \mathrm{cents}$、`sim_o >= 0.75`、`judge_flip <= 0.15` |
+| **红线 2 · 代理/ASR/MER/声调与 `SIM-o`** (`rl2_proxy_mer_sim_o`) | 锁定双边归一化器测双语 MER、四声 $f_0$、原始 `SIM-o`（非 `SIM-r`）与裁判翻转率 | `mer_pct <= 8.0` 且改善至少 1 个百分点、文本退化至多 1.5 个百分点、$f_0 < 50\ \mathrm{cents}$、`sim_o >= 0.75`、`judge_flip <= 0.15` |
 | **红线 3 · 帧移流式实时率与尾延迟** (`rl3_streaming_rtf`) | 严格区分因果/流式，按新增帧移归一化 $\mathrm{RTF}_{\mathrm{hop}}$ 与边缘 $p95$ TTFA | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `ttfa_p95_ms <= 400.0` |
 | **红线 4 · 量化与伪影探针** (`rl4_artifact_probes`) | 对照词义盲点（`2609.26823`）与 `T-Mimi`（`2601.20094`）核查声码器/LM INT4/INT8 量化 SI-SDR、SER 与擦音 | `ser_drop <= 2.0 pp`、`si_sdr_drop <= 1.5 dB`、擦音 `>= 90%`、末层 FP16/FP32 |
 | **第五门禁 · 四层许可与水印存活** (`gate5_compliance`) | 四层传递许可 SBOM 审计（零 `NC`/`GPL-3.0`）+ 内生 MIT 水印（`WavMark`/`SilentCipher`）重编码存活 | `sbom_violations == []` 且重编码后水印存活（EU AI Act 第 50 条 / GB 45438-2025） |
@@ -1055,12 +1119,40 @@ if __name__ == "__main__":
 from __future__ import annotations
 
 import json
+from decimal import Decimal, InvalidOperation
 from typing import Any
+
+
+def retention_gate(m):
+    # Ratios in the input record, percentage points in the policy.
+    rec = m.get("retention")
+    if not isinstance(rec, dict):
+        return None
+    for key in ("candidate", "suite"):
+        if not m.get(key) or m[key] != rec.get(key):
+            return None
+    try:
+        bm, sm, bt, st = [Decimal(str(rec[k])) for k in
+                          ("base_mer", "sft_mer", "base_txt", "sft_txt")]
+        pct = Decimal(str(m["mer_pct"]))
+        if not all(v.is_finite() for v in (bm, sm, bt, st, pct)):
+            return None
+        if min(bm, sm) < 0 or not (0 <= bt <= 1 and 0 <= st <= 1) or pct != 100 * sm:
+            return None
+        return 100 * (bm - sm) >= 1 and 100 * (bt - st) <= Decimal("1.5") and pct <= 8
+    except (KeyError, InvalidOperation):
+        return None
 
 
 def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
     rtf_hop = float(m["compute_ms"]) / max(1e-6, float(m["hop_ms"]))
-    ser_drop_pp = (float(m["fp16_ser"]) - float(m["quant_ser"])) * 100.0
+    fp, quant = [Decimal(str(m[key])) for key in ("fp16_ser", "quant_ser")]
+    if not all(v.is_finite() and 0 <= v <= 1 for v in (fp, quant)):
+        raise ValueError("SER accuracies must be fractions in [0, 1]")
+    ser_drop_pp = (fp - quant) * 100
+    workshop_ser = ser_drop_pp <= 2
+    appendix_ser = ser_drop_pp <= Decimal("1.5")
+    retention = retention_gate(m)
     si_sdr_drop_db = float(m["fp16_si_sdr_db"]) - float(m["quant_si_sdr_db"])
     gates = {
         "rl1_blind_cmos": (
@@ -1068,7 +1160,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
         ),
         "rl2_proxy_mer_sim_o": (
             bool(m["pinned_normalizer"])
-            and float(m["mer_pct"]) <= 8.0
+            and retention is True
             and float(m["tone_f0_cents"]) < 50.0
             and float(m["sim_o"]) >= 0.75
             and float(m["judge_flip"]) <= 0.15
@@ -1077,7 +1169,7 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
             rtf_hop < 0.70 and float(m["ttfa_p95_ms"]) <= 400.0
         ),
         "rl4_artifact_probes": (
-            ser_drop_pp <= 2.0
+            workshop_ser
             and si_sdr_drop_db <= 1.5
             and float(m["fricative_keep"]) >= 0.90
             and str(m["vocoder_tail_dtype"]).upper() in {"FP16", "FP32"}
@@ -1088,7 +1180,10 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
     }
     return {
         "rtf_hop": round(rtf_hop, 4),
-        "ser_drop_pp": round(ser_drop_pp, 2),
+        "ser_drop_pp": round(float(ser_drop_pp), 2),
+        "ser_limits": {"workshop": workshop_ser, "appendix_b": appendix_ser},
+        "retention": retention,
+        "workshop_plus_appendix_ser": all(gates.values()) and appendix_ser,
         "si_sdr_drop_db": round(si_sdr_drop_db, 2),
         "gates": gates,
         "approved": all(gates.values()),
@@ -1097,8 +1192,11 @@ def four_red_lines_audit(m: dict[str, Any]) -> dict[str, object]:
 
 if __name__ == "__main__":
     passing_candidate = {
+        "candidate": "demo-adapter", "suite": "demo-zh-en-v1",
+        "retention": {"candidate": "demo-adapter", "suite": "demo-zh-en-v1",
+                      "base_mer": 4 / 19, "sft_mer": 0, "base_txt": 0.812, "sft_txt": 0.804},
         "same_panel_blind": True, "cmos_ci_low": -0.02,
-        "pinned_normalizer": True, "mer_pct": 5.8, "tone_f0_cents": 31.5,
+        "pinned_normalizer": True, "mer_pct": 0.0, "tone_f0_cents": 31.5,
         "sim_o": 0.81, "judge_flip": 0.08,
         "compute_ms": 42.0, "hop_ms": 80.0, "ttfa_p95_ms": 340.0,
         "fp16_ser": 0.78, "quant_ser": 0.768,
@@ -1116,6 +1214,9 @@ if __name__ == "__main__":
     verdict_bad = four_red_lines_audit(blocked_candidate)
     assert verdict_ok["approved"] is True
     assert verdict_bad["approved"] is False
+    assert not four_red_lines_audit(dict(passing_candidate, retention=None))["approved"]
+    drop = dict(passing_candidate["retention"], base_txt=0.81, sft_txt=0.78)
+    assert not four_red_lines_audit(dict(passing_candidate, retention=drop))["approved"]
     print(json.dumps({"passing_candidate": verdict_ok, "blocked_candidate": verdict_bad}, indent=2))
 ```
 
