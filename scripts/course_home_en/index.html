@@ -414,7 +414,7 @@
           <span class="course-ab-badge">16 kHz Mono · Equal Gain</span>
         </div>
         <h3>Why Does 4-Bit Quantization Turn Speech Into Metallic Buzz?</h3>
-        <p class="course-ab-desc">To fit a speech model onto one GPU or phone, teams compress weights to low precision. The text backbone handles 4-bit math fine, but crushing the final waveform synthesizer (vocoder) to uniform INT4 injects harsh electrical buzzing (clarity SI-SDR drops to 10.10 dB). Protecting just the final output layer in FP32 restores clean speech (38.63 dB).</p>
+        <p class="course-ab-desc">This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. Holding internal precision fixed gives 14.62 dB at 4/32 and 12.33 dB at 8/4. The tail includes several operations.</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">

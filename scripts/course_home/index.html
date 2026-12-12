@@ -417,7 +417,7 @@
           <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
         <h3>为什么一压到 4 比特，人声就冒出刺耳电流声？</h3>
-        <p class="course-ab-desc">为了把大模型塞进单张显卡或手机，工程师常做低精度量化。文本主干压到 4 比特通常没问题，但若把负责合成波形的发声模块（声码器）一刀切压到全 INT4，高频立刻冒出刺耳金属蜂鸣（清晰度 SI-SDR 跌到 10.10 dB）；只保护最后一层留作高精度（FP32），杂音瞬间消失，SI-SDR 拉回 38.63 dB。</p>
+        <p class="course-ab-desc">这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
@@ -428,7 +428,7 @@
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case03-b">B · 修复效果：混合 INT8 + 末层 FP32 保护</h4>
+              <h4 id="case03-b">B · 修复效果：内部 INT8 + 尾段 FP32</h4>
               <span class="course-ab-metric">SI-SDR 38.63 dB（+28.5 dB）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"></audio>

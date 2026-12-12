@@ -4,7 +4,7 @@ Demonstrates:
 1. 16 kHz four-vowel formant waveform synthesis (/a/ -> /i/ -> /u/ -> /e/).
 2. 100 Hz HTK Log-Mel extraction + temporal average pooling (50 Hz default; 12.5 Hz with --pool 8).
 3. In-frame multi-stage Residual Vector Quantization (RVQ, Q=1..8) with zero cross-frame encoding delay,
-   reporting single-frame accumulation buffer `frame_buf_ms = 1000.0 / f_tok` (20.0 ms @ 50 Hz, 80.0 ms @ 12.5 Hz).
+   reporting nominal token hop `frame_buf_ms = 1000.0 / f_tok` (20.0 ms @ 50 Hz, 80.0 ms @ 12.5 Hz).
 4. Cascaded half-duplex (1150 ms) vs. native full-duplex (320 ms, 3.59x) TTFA turn-taking budget.
 """
 from __future__ import annotations
@@ -105,9 +105,13 @@ def run_first_omni_lab(
     residual = x.copy()
     recon = np.zeros_like(x)
     frame_buf_ms = 1000.0 / f_tok
+    first_group_samples = n_fft + (pool - 1) * hop
+    first_group_ms = 1000.0 * first_group_samples / fs
 
     if not quiet:
         print(f"Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})")
+
+        print(f"First group: {first_group_samples} samples ({first_group_ms:.1f} ms of audio)")
 
     stages: list[dict[str, float | int]] = []
     for q in range(1, q_max + 1):
@@ -158,6 +162,8 @@ def run_first_omni_lab(
         "token_frames": int(t_tok),
         "codebook_size": int(k_size),
         "frame_buf_ms": float(frame_buf_ms),
+        "first_group_samples": int(first_group_samples),
+        "first_group_ms": float(first_group_ms),
         "stages": stages,
         "cascaded_ms": float(cascaded_ms),
         "duplex_ms": float(duplex_ms),

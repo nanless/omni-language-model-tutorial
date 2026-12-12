@@ -32,7 +32,7 @@
 3. **首页 4 组精选 A/B 失效对照**：打开[在线反例展区](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)或本地 [`site/index.html#course-cases`](../site/index.html#course-cases)。每组 A/B 锁定完全相同的音量增益，方便直接听出四类真实线上毛病：
    - **Case 01（第 3 章）**：把流式音频切成 0.16 秒小块直接硬拼，接头处会发出刺耳的“咔哒”声（咔哒比衡量接缝突跳强度，高达 `57.38`）；改用淡入淡出重叠拼接（Hann OLA，让相邻块权重之和恒为 1）后，突跳降至 `3.06`（降 `18.7×`）。
    - **Case 02（第 11 章，建议戴耳机）**：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 `DUAL` 态流畅讲完，对比真正抢话时系统在 `150 ms` 内干脆收声让出话筒。
-   - **Case 03（第 13 章）**：把发声模块（声码器）一刀切压到 4 比特（INT4）时，声音冒出尖锐电流蜂鸣——衡量还原干净程度的清晰度指标 **SI-SDR**（越高越干净，低于 15 dB 通常已有明显杂音）跌到 `10.10 dB`；仅把最后一层留作高精度 FP32，清晰度立刻拉回 `38.63 dB`。
+   - **Case 03（第 13 章）**　这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。
    - **Case 04（第 19 章）**：同一段普通话 `/ma/` 四声，粗量化把音高起伏压成一条恒定 `192 Hz` 的直线后，“妈、麻、马、骂”四个词听起来混成同一个平调。
 
 ### 第二步：认清 5 个目录，5 分钟配好零 GPU 环境
@@ -67,7 +67,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
 ```
 
-最后一条命令会在半秒内运行第 0 章全部 8 道零 GPU 基础数学练习（`E00-01` ～ `E00-08`），以退出码 `0` 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：
+最后一条命令会运行第 0 章全部 8 道零 GPU 基础数学练习（`E00-01` ～ `E00-08`），以退出码 `0` 结束并打印各题确定性核对结果。首次配环境如果遇到报错，直接按下方四行速查表排查：
 
 | 常见现象 | 常见原因 | 一步解决办法 |
 |---|---|---|
@@ -102,7 +102,7 @@ py -3.13 -m venv .venv
    50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
         |
         v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
-  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与单帧积攒缓冲 (ms)
+  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与名义帧间隔 (ms)
         |
         v  端到端首响时间 (TTFA) 预算对比
   半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
@@ -111,16 +111,18 @@ py -3.13 -m venv .venv
 ### 运行前先用三步纸笔心算预测结果
 
 1. **奈奎斯特频率与帧率算术**：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，无混叠的最高频率是奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。
-2. **RVQ 码率、单帧积攒缓冲与原始 PCM 对比**：每级码本含 $V_q = 2^b = 2^3 = 8$ 个码字（需 $\log_2 V_q = 3\ \mathrm{bits}$）。纯声学 RVQ 在**同一时间帧内**顺次量化残差，跨帧附加延迟恒为 $0\ \mathrm{ms}$，流式编码的固有等待仅取决于凑满单帧所需的积攒缓冲时间 $L_{\mathrm{buf}} = 1 / f_r$（仅当下游自回归生成端选用对角交错排程且不配深度头时，才会额外产生 $(Q-1)/f_r$ 排程开销，详见第 4 章）：
+2. **RVQ 码率、帧移与原始 PCM 对比**。每级码本含 $V_q=8$ 个码字，每个索引占 3 位。码本固定后，各级只在同一帧内处理残差，无需等待下一帧。输出步进 $L_{\mathrm{buf}}$ 由帧率决定，下游自回归生成的排程另见第 4 章。
 
 $$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$
 
-代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，而 $50\ \mathrm{Hz}$ 下的单帧积攒缓冲恒为 **$20.0\ \mathrm{ms}$**（与级数 $Q$ 无关）。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。
+代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 **$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$**，而 $50\ \mathrm{Hz}$ 下的名义帧间隔恒为 **$20.0\ \mathrm{ms}$**（与级数 $Q$ 无关）。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。
 
-3. **半双工级联与原生全双工 TTFA 预算**：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）并行推进，总计 $320\ \mathrm{ms}$，理论提速比为：
+无填充时，首组 $P$ 帧共需 $400+(P-1)\times160$ 个采样点。在 16 kHz 下，池化 2 帧、8 帧各需 560、1520 点，即 35、95 ms。以后各组才按 20、80 ms 步进（`frame_buf_ms`）。脚本用整句保留下来的帧做中心化并离线拟合码本，这两个时间量都不能用作实测首响。
+
+3. **半双工级联与原生全双工 TTFA 预算**：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）按首包路径依次相加，总计 $320\ \mathrm{ms}$，理论提速比为：
 
 $$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
@@ -128,12 +130,15 @@ $$
 
 ### 完整可运行教学脚本（支持 `--save-wav` 导出亲耳试听）
 
-仓库已内置同源模块 `codes/chapters/ch00/first_omni_lab.py`，推荐直接在仓库根目录运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`（实验 B 加 `--pool 8`），自动用标准库 `wave` 导出 16 kHz 可播放的 `first_vowel.wav`；下方列出与该模块同源的完整平直纯 NumPy 代码供逐行对照阅读：
+命令行实验请在仓库根目录运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`，导出 16 kHz 的 `first_vowel.wav`。实验 B 在这条命令末尾加 `--pool 8`。下方独立脚本只接受 `--save-wav`，请另存到工作目录，直接修改顶部参数，例如把 `pool = 2` 改成 `pool = 8`。
 
 ```python
 import sys
 import wave
 import numpy as np
+
+if any(arg != "--save-wav" for arg in sys.argv[1:]):
+    raise SystemExit("Only --save-wav is supported. Edit pool in the script or use the module CLI.")
 
 # --- Core experiment parameters (edit one at a time to test!) ---
 fs = 16000          # Audio sampling rate (Hz): 16,000 samples per second
@@ -225,6 +230,8 @@ residual = x.copy()
 recon = np.zeros_like(x)
 
 print(f"Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})")
+first_group_samples = n_fft + (pool - 1) * hop
+print(f"First group: {first_group_samples} samples ({1000 * first_group_samples / fs:.1f} ms of audio)")
 for q in range(1, q_max + 1):
     # Initialize stage-q centroids from random frames of the current residual
     init_idx = rng.choice(t_tok, size=k_size, replace=False)
@@ -263,6 +270,7 @@ print(f"TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} ms | 
 
 ```text
 Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
+First group: 560 samples (35.0 ms of audio)
   Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | frame_buf=20.0 ms
   Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | frame_buf=20.0 ms
   Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | frame_buf=20.0 ms
@@ -287,14 +295,14 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 | 代码段 | 干了什么 | 新手读懂要点 |
 |---|---|---|
 | 第 1 段（`f0 / f1..f3 / wav`） | 合成 16 kHz 四元音共振峰波形 | 27 个谐波被三条平滑移动的共振峰包络调制，加轻量呼吸声，追加 `--save-wav` 即可播放 |
-| 第 2 段（`frames / fb / ref, x`） | 算 100 Hz 对数梅尔谱并池化为 50 Hz | 每 25 ms 加 Hann 窗做 `rfft` 取功率，经 40 组三角梅尔带压维；留住 `ref` 作统一评分标尺 |
+| 第 2 段（`frames / fb / ref, x`） | 算 100 Hz 对数梅尔谱并池化为 50 Hz | 每 10 ms 取 25 ms 加 Hann 窗做 `rfft` 取功率，经 40 组三角梅尔带压维；留住 `ref` 作统一评分标尺 |
 | 第 3 段（`cb / residual / recon`） | 逐级拟合 8 层残差码本并测 SNR | 每级只对上一级没拟合完的 `residual` 做 $k$-means，累加 `recon` 后复原至 100 Hz 算误差 |
 | 第 4 段（`cascaded_ms / duplex_ms`） | 汇总级联与原生全双工首响预算 | 把 5 段串行等待与 4 段因果双流相加算出 `3.59×` 提速比；下游生成端若用无深度头的对角排程才会另加跨帧开销（第 4 章） |
 
-对着屏幕上的六行输出，先收下贯穿全书的三条物理直觉：
+对着屏幕上的七行输出，先收下贯穿全书的三条物理直觉：
 
-1. **三阶速率压缩是音频大模型的共同起点**：同一段 $2.56\ \mathrm{s}$ 语音，从 $40960$ 个采样点压到 $254$ 帧梅尔谱，再汇成 $127$ 帧 $50\ \mathrm{Hz}$ token。帧率每降一档，后续 Transformer 注意力的二次方计算量就缩水一到两个数量级，但单帧积攒缓冲（$1/f_r$）也会成倍变长。
-2. **纯 RVQ 编码跨帧零延迟，且逐级提质边际收益递减**：从 $Q=1 \to 2$ 一口气涨了 `+2.13 dB`，从 $Q=2 \to 4$ 每级平均涨 `+1.62 dB`，到 $Q=4 \to 8$ 每级只剩 `+0.74 dB`，而同一时间帧内叠满 8 层残差并不会增加跨帧编码缓冲（恒为 `20.0 ms`）。如何让第一级挑大梁抓语义、并在下游自回归生成时避免跨帧排程拖慢首音，正是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
+1. **注意力计算与步进**。40960 点波形得到 254 帧梅尔谱，再汇成 127 帧 token。若其余参数相同，完整注意力矩阵的元素数降至 $(127/254)^2=1/4$，步进从 10 增至 20 ms。
+2. **纯 RVQ 编码跨帧零延迟，且逐级提质边际收益递减**：从 $Q=1 \to 2$ 一口气涨了 `+2.13 dB`，从 $Q=2 \to 4$ 每级平均涨 `+1.62 dB`，到 $Q=4 \to 8$ 每级只剩 `+0.74 dB`，而同一时间帧内叠满 8 层残差并不会增加名义帧间隔（恒为 `20.0 ms`）。如何让第一级挑大梁抓语义、并在下游自回归生成时避免跨帧排程拖慢首音，正是[第 3 章](03_neural-codecs-tokenizers.md)与[第 4 章](04_multistream-omni-architectures.md)的焦点。
 3. **半双工的延迟墙主要来自串行等待而非单次前向**：即便网络抖动同为 `80 ms`，级联管线单单一个静音等待（`300 ms`）就几乎追平了原生全双工整条链路的全部耗时（`320 ms`）。
 
 ### 动手改一行：四个亲自验证系统规律的小实验
@@ -303,13 +311,13 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 #### 实验 A：只用 1 层码本（将 `q_max = 8` 改为 `q_max = 1`）
 
-- **你会看到**：码率骤降 8 倍（`1.20` → `0.15 kbps`），单帧积攒缓冲仍为 `20.0 ms`，但 100 Hz 梅尔 SNR 猛跌 `-8.33 dB`（`15.19` → `6.86 dB`）。
+- **你会看到**：码率骤降 8 倍（`1.20` → `0.15 kbps`），名义帧间隔仍为 `20.0 ms`，但 100 Hz 梅尔 SNR 猛跌 `-8.33 dB`（`15.19` → `6.86 dB`）。
 - **为什么会这样**：单层量化最省比特，却留不住音色细节与汉语四声起伏（详见[第 3 章 §3.2](03_neural-codecs-tokenizers.md#sec-3-2)）。
 
 #### 实验 B：把帧率压到超低 12.5 Hz（将 `pool = 2` 改为 `pool = 8`）
 
-- **你会看到**：总帧数从 `127` 锐减到 `31` 帧，$Q=8$ 码率降 4 倍（`1.20` → `0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19` → `13.06 dB`），同时单帧积攒缓冲扩大 4 倍（`20.0` → `80.0 ms`）。
-- **为什么会这样**：`12.5 Hz` 超低帧率大幅减轻了主干长对话显存压力，但单帧已占去 `80 ms` 实时预算（对应原生全双工首段 `Codec 80 ms`），这就要求下游生成端在同一帧内并行或经轻量深度头一次吐齐多层码本（详见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)）。
+- **你会看到**：总帧数从 `127` 锐减到 `31` 帧，$Q=8$ 码率降 4 倍（`1.20` → `0.30 kbps`），SNR 仅微降 `-2.13 dB`（`15.19` → `13.06 dB`），同时名义帧间隔扩大 4 倍（`20.0` → `80.0 ms`）。
+- **解释**。输入步进为 80 ms，首组观测需 95 ms。下方延迟预算中的 `Codec 80 ms` 是另设的示例值。生成端如何按帧安排多层码本见[第 4 章 §4.1](04_multistream-omni-architectures.md#sec-4-1)。
 
 #### 实验 C：每级少给 1 比特（将 `bits = 3` 改为 `bits = 2`）
 
@@ -327,14 +335,14 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 本书把前置数学分成两层：主线必需的**关卡 1A → 1B → 2a → 2b** 严格按顺序排在[第 0 章](00_math-foundations.md)，零前向跳读；前沿专题所需的**关卡 3** 高阶证明独立收在[附录 C](22_appendix-advanced-math.md)，首遍放心跳过即可。
 
-根据你的背景与时间预算，直接从下方全站统一的四条轨道（**Track A–D**）中选一条起步，详细分周计划与双背景跳读表见[全书导读第 3 节](00_overview.md)：
+根据你的背景与时间预算，直接从下方全站统一的四条轨道（**Track A–D**）中选一条起步，详细分周计划与双背景跳读表见[全书导读第 3 节](00_overview.md#sec-3)：
 
 | 学习轨道 | 预计投入 | 推荐起点与主干 | 完成后你能做到 |
 |---|---|---|---|
-| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A → 第 1、9–10、10a.2、13 章 | 吃透六大范式、延迟成本与选型红线 |
-| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～13 章 + §19.1 + HB-07 | 复现核心算法并上线实时 Voice Agent |
-| **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
-| **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 14～18 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
+| **Track A · 周末全景速览** | `6～8 小时` | 关卡 1A → 第 1、11～12 章、§9.2、第 14 章 | 吃透六大范式、延迟成本与选型红线 |
+| **Track B · 核心算法与 Voice Agent 主线** | `约 6 周` | 关卡 1A→2b 线性通关第 0～13 章 + §3.3.4 + §5.2.5 + HB-07 | 复现核心算法并上线实时 Voice Agent |
+| **Track C · DSP / LLM 双背景直通** | `2～4 周` | 按[导读第 3 节](00_overview.md#sec-3)跳过已熟小节直攻盲区 | 快速补齐跨界声学或大模型短板 |
+| **Track D · 前沿深研与毕业实战** | `10～14 周` | Track B + 附录 C 关卡 3 + 第 15～19 章 + 8 篇手册 | 推导前沿方法并开展多卡源码复现 |
 
 阅读时建议养成三个省力习惯：先看插图与小数字手算例再顺推导；遇到陌生记号随手翻[附录 A（符号与词典）](20_appendix-symbols-math.md)；遇到延迟突增、爆音或量化掉质，直接翻[附录 B §21.3 六级排障树](21_appendix-guide.md#sec-21-3)。准备动手搭建真实亚 400 ms WebRTC Voice Agent 与全模态微调的读者，可直接进入 [HB-07 端到端毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -342,16 +350,18 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 
 > **试听安全提示**：打开全书 112 段 `.wav` 音频前请先调低音量，纯音、爆音与高频电流声的体感响度明显高于普通人声；双声道全双工（第 11 章）与双耳 3D 空间声场（第 15 章）建议佩戴耳机。
 
-在仓库根目录运行下方三条命令，即可随时确认本地零 GPU 实验台健康；Windows PowerShell 中请将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`：
+在仓库根目录运行下方四条命令，即可随时确认本地零 GPU 实验台健康；Windows PowerShell 中请将 `.venv/bin/python` 换为 `.\.venv\Scripts\python.exe`：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+.venv/bin/python -m codes.chapters.ch00.quickstart_demo
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-首次运行后，只需核对三项标志性读数即可放心继续：
+首次运行后，只需核对四项标志性读数即可放心继续：
 
+- **`first_omni_lab`** 默认输出 50 Hz、127 帧，首组需 35 ms。加 `--pool 8` 后变为 12.5 Hz、31 帧，首组需 95 ms。
 - **`quickstart_demo`（图 0 数据源）**：输出 `40960` 点波形、25 Hz 帧 `shape=(63, 40)`、$Q=1\text{–}4$ 梅尔 SNR 从 `3.35 dB` 升至 `9.43 dB`，以及级联 `1150 ms` 对比全双工 `320 ms`（`3.59×`）。
 - **`chapter00_exercises`（第 0 章 8 题）**：全部以退出码 `0` 结束，首题宽动态有效量化信噪比输出 `65.0184 / 137.2656 dB`，STFT 与 RoPE 误差均小于 `1e-13`。
 - **`unittest`（跨章单元测试）**：结尾打印 `OK`，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见[`scripts/README.md`](../scripts/README.md)。
