@@ -1,12 +1,12 @@
 """Chapter 19 core sub-module 3: Neuro/ECoG BCI, SPARC AAI, bioacoustics & DCASE.
 
-Textbook anchor: Chapter 19 §19.3 (Eq. 19-11..18-15) & §19.4 (Eq. 19-16..18-20)
-  - §19.3.3 Eq. (19-11)–(19-12): 80 ms causal streaming ECoG brain-to-voice latency
-  - §19.3.2–18.3.3 Eq. (19-13)–(19-15): SPARC Tikhonov-smooth AAI solver & Sylber 2.0 rate ladder
-  - §19.4.3 Eq. (19-16): HTK Mel high-frequency broadening & Nyquist aliasing foldover
-  - §19.4.2–18.4.3: Perch 2.0 "Bittern Lesson" fine-grained prototype transfer
-  - §19.4.3 Eq. (19-17): Rolling-bearing BPFO kinematics & Hilbert envelope-spectrum probe
-  - §19.4.3 Eq. (19-18)–(19-20): DCASE Task 2 domain-shift Mahalanobis/AE + dual-mic cancellation
+Textbook anchor: Chapter 19 §19.2 (Eq. 19-6..19-10) & §19.3 (Eq. 19-11..19-15)
+  - §19.2.3 Eq. (19-6)–(19-7): 80 ms causal streaming ECoG brain-to-voice latency
+  - §19.2.2–19.2.3 Eq. (19-8)–(19-10): SPARC Tikhonov-smooth AAI solver & Sylber 2.0 rate ladder
+  - §19.3.3 Eq. (19-11): HTK Mel high-frequency broadening & Nyquist aliasing foldover
+  - §19.3.2–19.3.3: Perch 2.0 "Bittern Lesson" fine-grained prototype transfer
+  - §19.3.3 Eq. (19-12): Rolling-bearing BPFO kinematics & Hilbert envelope-spectrum probe
+  - §19.3.3 Eq. (19-13)–(19-15): DCASE Task 2 domain-shift Mahalanobis/AE + dual-mic cancellation
 
 Epistemic classification:
   - [Exact Algorithm]: ecog_streaming_latency_budget, articulatory_inverse_mapping,
@@ -51,13 +51,13 @@ def ecog_streaming_latency_budget(
 ) -> dict[str, float | bool]:
     """[Exact Algorithm] 80 ms causal streaming ECoG latency vs. utterance batching.
 
-    Textbook anchor: Ch 19 §19.3.3, Eq. (19-11)–(19-12), Experiment E19-08.
+    Textbook anchor: Ch 19 §19.2.3, Eq. (19-6)–(19-7), Experiment E19-05.
     """
     vals = (increment_ms, encoder_ms, transducer_ms, vocoder_ms, playback_buf_ms, utterance_dur_ms)
     if any(v <= 0.0 or not math.isfinite(v) for v in vals):
         raise ValueError("all latency components must be finite and positive")
 
-    # Eq. (19-11) & Eq. (19-12): onset latency sum and step-wise causal RTF.
+    # Eq. (19-6) & Eq. (19-7): onset latency sum and step-wise causal RTF.
     streaming_onset_ms = increment_ms + encoder_ms + transducer_ms + vocoder_ms + playback_buf_ms
     utterance_batch_ms = utterance_dur_ms + encoder_ms + transducer_ms + vocoder_ms + playback_buf_ms
     compute_step_ms = encoder_ms + transducer_ms + vocoder_ms
@@ -80,7 +80,7 @@ def articulatory_inverse_mapping(
 ) -> dict[str, np.ndarray | float]:
     """[Exact Algorithm] Exact Tikhonov-smooth Acoustic-to-Articulatory Inversion (SPARC).
 
-    Textbook anchor: Ch 19 §19.3.3, Eq. (19-13)–(19-15), Experiment E19-09.
+    Textbook anchor: Ch 19 §19.2.3, Eq. (19-8)–(19-10), Experiment E19-06.
     Diagonalizing L = D_2^T D_2 decouples the (T*M) Sylvester system into T small (M, M)
     solves, achieving exact KKT optimality (||grad||_F < 1e-10) in O(T^2 M + T M^3).
     """
@@ -96,7 +96,7 @@ def articulatory_inverse_mapping(
     if t_steps < 3:
         raise ValueError("require at least T >= 3 frames for second-difference kinematics")
 
-    # Eq. (19-13): second-difference temporal acceleration penalty matrix D_2 (T-2, T).
+    # Eq. (19-8): second-difference temporal acceleration penalty matrix D_2 (T-2, T).
     d2 = np.zeros((t_steps - 2, t_steps), dtype=np.float64)
     idx = np.arange(t_steps - 2)
     d2[idx, idx] = 1.0
@@ -107,7 +107,7 @@ def articulatory_inverse_mapping(
     eigvals, q_mat = np.linalg.eigh(lap)  # (T,), (T, T)
     eigvals = np.maximum(eigvals, 0.0)
 
-    # Eq. (19-15): solve decoupled M x M linear systems in the temporal eigenbasis.
+    # Eq. (19-10): solve decoupled M x M linear systems in the temporal eigenbasis.
     ata = a_mat.T @ a_mat  # (M, M)
     rhs_tilde = q_mat.T @ (y @ a_mat)  # (T, M)
     u_tilde = np.empty((t_steps, m_art), dtype=np.float64)  # (T, M)
@@ -119,7 +119,7 @@ def articulatory_inverse_mapping(
 
     u_hat = q_mat @ u_tilde  # (T, M)
 
-    # Eq. (19-14): verify first-order KKT residual ||(U A^T - Y) A + lambda_kin L U||_F.
+    # Eq. (19-9): verify first-order KKT residual ||(U A^T - Y) A + lambda_kin L U||_F.
     grad_residual = (u_hat @ a_mat.T - y) @ a_mat + lambda_kin * (lap @ u_hat)
     data_loss = float(np.sum((u_hat @ a_mat.T - y) ** 2))
     smooth_loss = float(np.sum((d2 @ u_hat) ** 2))
@@ -136,7 +136,7 @@ def articulatory_inverse_mapping(
 def articulatory_rate_comparison(duration_s: float = 60.0) -> dict[str, dict[str, float]]:
     """[Exact Algorithm] Sequence length & bitrate ladder (PCM -> SSL -> SPARC -> Sylber 2.0).
 
-    Textbook anchor: Ch 19 §19.3.2, Experiment E19-10.
+    Textbook anchor: Ch 19 §19.2.2, Experiment E19-07.
     """
     if duration_s <= 0.0 or not math.isfinite(duration_s):
         raise ValueError("duration_s must be positive")
@@ -153,7 +153,7 @@ def articulatory_rate_comparison(duration_s: float = 60.0) -> dict[str, dict[str
 def htk_hz_to_mel(freq_hz: np.ndarray | float) -> np.ndarray:
     """[Exact Algorithm] Standard HTK Mel scale m(f) = 2595 log10(1 + f / 700).
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-16), Experiment E19-11.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-11), Experiment E19-08.
     """
     f = np.asarray(freq_hz, dtype=np.float64)
     if np.any(f < 0.0) or not np.all(np.isfinite(f)):
@@ -169,7 +169,7 @@ def mel_local_bandwidth_hz(
 ) -> np.ndarray:
     """[Exact Algorithm] Analytical local Mel bin width (Hz/bin): (df/dm) * delta_m.
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-16), Experiment E19-11 & Fig. 82.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-11), Experiment E19-08 & Fig. 82.
     Because df/dm grows linearly with (700 + f), high-frequency bioacoustic chirps at
     6 kHz suffer 6.7x coarser spectral binning than 300 Hz speech formants.
     """
@@ -185,7 +185,7 @@ def mel_local_bandwidth_hz(
 def nyquist_foldover_hz(freq_hz: float, sample_rate_hz: float) -> float:
     """[Exact Algorithm] Exact Nyquist aliased frequency |f - f_s * round(f / f_s)|.
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-16), Experiment E19-11.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-11), Experiment E19-08.
     """
     if freq_hz < 0.0 or sample_rate_hz <= 0.0 or not (math.isfinite(freq_hz) and math.isfinite(sample_rate_hz)):
         raise ValueError("freq_hz >= 0 and sample_rate_hz > 0 must be finite")
@@ -203,7 +203,7 @@ def perch_prototype_transfer_sim(
 ) -> dict[str, float | int]:
     """[Mechanistic Toy] Perch 2.0 'Bittern Lesson' fine-grained prototype transfer sim.
 
-    Textbook anchor: Ch 19 §19.4.2–18.4.3, Experiment E19-12 & Fig. 82.
+    Textbook anchor: Ch 19 §19.3.2–19.3.3, Experiment E19-09.
     Why fine-grained species supervision transfers better to unseen marine taxa: many
     fine labels keep the embedding singular spectrum high-rank, whereas coarse binary
     labels collapse unused acoustic dimensions into a narrow subspace.
@@ -245,6 +245,8 @@ def perch_prototype_transfer_sim(
     acc_fine = _eval_few_shot(proj_fine)
     acc_coarse = _eval_few_shot(proj_coarse)
 
+    # The participation ratio uses the singular values of each known projection,
+    # not the eigenvalues of a covariance estimated from the noisy queries.
     erank_fine = float((np.sum(sv_fine ** 2) ** 2) / np.sum(sv_fine ** 4))
     erank_coarse = float((np.sum(sv_coarse ** 2) ** 2) / np.sum(sv_coarse ** 4))
 
@@ -268,7 +270,7 @@ def bearing_bpfo_hz(
 ) -> float:
     """[Exact Algorithm] Ball Pass Frequency Outer-race (BPFO) kinematic formula (Hz).
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-17), Experiment E19-13.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-12), Experiment E19-10.
     """
     if n_balls < 3 or shaft_hz <= 0.0 or ball_diam_mm <= 0.0 or pitch_diam_mm <= ball_diam_mm:
         raise ValueError("invalid bearing geometry parameters")
@@ -288,7 +290,7 @@ def synthesize_bearing_signal(
 ) -> np.ndarray:
     """[Mechanistic Toy] Synthesize healthy or outer-race BPFO faulty rolling-bearing audio.
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-17), Experiment E19-13.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-12), Experiment E19-10.
     Each ball strike across the outer-race spall rings a high-frequency housing resonance
     at periodic spacing ~1/bpfo_hz (amplitude-modulated carrier invisible in raw LF FFT).
     """
@@ -338,7 +340,7 @@ def envelope_spectrum_bpfo_probe(
 ) -> dict[str, float]:
     """[Exact Algorithm] Bandpass Hilbert analytic envelope-spectrum BPFO detector.
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-17), Experiment E19-13.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-12), Experiment E19-10.
     Demodulating the high-frequency resonance envelope exposes the exact 1x/2x BPFO
     kinematic fault lines buried beneath low-frequency shaft hum.
     """
@@ -407,7 +409,7 @@ def dcase_domain_shift_anomaly_eval(
 ) -> dict[str, float]:
     """[Mechanistic Toy] DCASE Task 2 domain-shift Mahalanobis/AE + dual-mic cancellation.
 
-    Textbook anchor: Ch 19 §19.4.3, Eq. (19-18)–(19-20), Experiment E19-14 & Fig. 82b.
+    Textbook anchor: Ch 19 §19.3.3, Eq. (19-13)–(19-15), Experiment E19-11 & Fig. 82b.
     Verifies analytic domain-shift Mahalanobis inflation delta^T Sigma^{-1} delta,
     dual-center few-shot target adaptation, and DCASE 2026 near/far-field Wiener denoising.
     """
@@ -460,7 +462,7 @@ def dcase_domain_shift_anomaly_eval(
     inv_cov_src = np.linalg.inv(cov_src)
 
     def _mahal(x_mat: np.ndarray, mu: np.ndarray, inv_c: np.ndarray) -> np.ndarray:
-        # Eq. (19-18): regularized Mahalanobis anomaly score (x - mu)^T Sigma^{-1} (x - mu).
+        # Eq. (19-13): regularized Mahalanobis anomaly score (x - mu)^T Sigma^{-1} (x - mu).
         diff = x_mat - mu[None, :]
         return np.sum((diff @ inv_c) * diff, axis=1)
 
@@ -486,13 +488,13 @@ def dcase_domain_shift_anomaly_eval(
     res_mixed_m_unadapt = roc_auc_exact(y_mixed_test, m_mixed_unadapt, max_fpr=0.1)
     res_mixed_ae_unadapt = roc_auc_exact(y_mixed_test, ae_mixed_unadapt, max_fpr=0.1)
 
-    # Eq. (19-19): analytic Mahalanobis domain-shift score inflation delta_dom^T Sigma^{-1} delta_dom.
+    # Eq. (19-14): analytic Mahalanobis domain-shift score inflation delta_dom^T Sigma^{-1} delta_dom.
     analytic_inflation = float(delta_dom @ inv_cov_src @ delta_dom)
     empirical_inflation = float(
         np.mean(_mahal(x_tgt_norm, mu_src, inv_cov_src)) - np.mean(_mahal(x_src_norm, mu_src, inv_cov_src))
     )
 
-    # Eq. (19-20): dual-center minimum distance restores normal baseline across shifted machines.
+    # Eq. (19-15): dual-center minimum distance restores normal baseline across shifted machines.
     mu_tgt = np.mean(x_tgt_adapt, axis=0)
     m_mixed_adapt = np.minimum(_mahal(x_mixed_test, mu_src, inv_cov_src), _mahal(x_mixed_test, mu_tgt, inv_cov_src))
     ae_mixed_adapt = np.minimum(_ae_recon_err(x_mixed_test, mu_src), _ae_recon_err(x_mixed_test, mu_tgt))

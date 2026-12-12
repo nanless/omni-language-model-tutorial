@@ -614,7 +614,9 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
     x = rng.normal(0.0, 1.0, size=T)  # shape: (T=40,)
     x_perturbed = x.copy()  # shape: (40,)
     t0 = 20
-    x_perturbed[t0 + 1] += 5.0  # Perturb strictly future sample t0 + 1
+    x_perturbed[t0 + 1] += 5.0  # Single impulse
+    x_step = x.copy()
+    x_step[t0 + 1 :] += 5.0  # Sustained step, same onset and amplitude
 
     layers = [(3, 1), (3, 2), (3, 4)]  # (kernel_size, dilation)
     kernels = [rng.normal(0.0, 0.5, size=k) for k, _ in layers]  # list of 3 arrays, each shape: (k=3,)
@@ -643,6 +645,8 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
 
     causal_future_leak = float(np.max(np.abs(y_c1[: t0 + 1] - y_c2[: t0 + 1])))
     sym_future_leak = float(np.max(np.abs(y_s1[: t0 + 1] - y_s2[: t0 + 1])))
+    step_c = (run_conv_stack(x_step, causal=True) - y_c1)[: t0 + 1]
+    step_s = (run_conv_stack(x_step, causal=False) - y_s1)[: t0 + 1]
     # Exact symmetric lookahead radius = sum((k-1)*d/2) = 1 + 2 + 4 = 7 samples
     sym_lookahead_samples = sum(((k - 1) * d) // 2 for k, d in layers)
     # Count how many past/present indices <= t0 were contaminated
@@ -654,6 +658,9 @@ def trap_12_causal_vs_symmetric_conv1d() -> dict[str, Any]:
         "symmetric_future_leak_max": round(sym_future_leak, 6),
         "symmetric_lookahead_samples": sym_lookahead_samples,
         "symmetric_contaminated_past_steps": contaminated_indices,
+        "causal_step_leak_max": float(np.max(np.abs(step_c))),
+        "symmetric_step_leak_max": round(float(np.max(np.abs(step_s))), 6),
+        "symmetric_step_contaminated_past_steps": int(np.count_nonzero(np.abs(step_s) > 1e-12)),
     }
 
 

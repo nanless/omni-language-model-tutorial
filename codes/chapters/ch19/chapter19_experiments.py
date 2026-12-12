@@ -50,7 +50,7 @@ from codes.chapters.ch19.examples.generate_ch19_audio import (
 
 
 # ---------------------------------------------------------------------------
-# Individual exercise runners (E19-01 .. E19-14)
+# Exercise runners (E19-01 .. E19-11) and legacy tone helpers
 # ---------------------------------------------------------------------------
 
 def _run_e18_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
@@ -121,12 +121,16 @@ def _run_e18_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         blocks_ms, p_cont, s_disf, default_hangover_ms=600.0, adaptive_base_ms=600.0, adaptive_max_extra_ms=1400.0
     )
     theory_p_cut_600 = analytical_vad_cutoff_prob(600.0, mu_log=6.75, sigma_log=0.45)
+    theory_p_cut_1500 = analytical_vad_cutoff_prob(1500.0, mu_log=6.75, sigma_log=0.45)
     theory_p_cut_1800 = analytical_vad_cutoff_prob(1800.0, mu_log=6.75, sigma_log=0.45)
     if trace:
-        print(format_trace_step(1, "Analytic log-normal tail P(T>hang)", f"600 ms={theory_p_cut_600*100:.1f}% -> 1800 ms={theory_p_cut_1800*100:.1f}%"))
+        print(format_trace_step(1, "Analytic log-normal tail P(T>hang)", f"600 ms={theory_p_cut_600*100:.1f}% -> 1500 ms={theory_p_cut_1500*100:.2f}% (sample={np.mean(blocks_ms > 1500)*100:.1f}%) -> 1800 ms={theory_p_cut_1800*100:.1f}%"))
         print(format_trace_step(2, "Adaptive patient-hangover rescue", f"cutoff {vad_res['default_cutoff_rate']*100:.1f}% -> {vad_res['adaptive_cutoff_rate']*100:.1f}% (rescued {vad_res['rescued_fraction_of_cutoffs']*100:.1f}%, fluent end={vad_res['fluent_turn_end_hangover_ms']:.0f} ms)"))
     return {
         "theory_cutoff_prob_600ms": round(theory_p_cut_600, 4),
+        "theory_cutoff_prob_1500ms": round(theory_p_cut_1500, 6),
+        "fixed_1500ms_cutoff_rate": float(np.mean(blocks_ms > 1500.0)),
+        "mean_adaptive_hangover_ms": round(float(vad_res["mean_adaptive_hangover_ms"]), 2),
         "theory_cutoff_prob_1800ms": round(theory_p_cut_1800, 4),
         "default_600ms_cutoff_rate": round(float(vad_res["default_cutoff_rate"]), 4),
         "adaptive_cutoff_rate": round(float(vad_res["adaptive_cutoff_rate"]), 4),
@@ -162,12 +166,14 @@ def _run_e18_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     if trace:
         print(format_trace_step(1, "Naive classifier under device confounding", f"random={conf_res['naive_spurious_auc_random_split']:.4f}, balanced={conf_res['naive_auc_balanced_deconfounded']:.4f}, inverted={conf_res['naive_auc_device_inverted_site']:.4f} (device leak={conf_res['naive_device_leakage_auc']:.4f})"))
-        print(format_trace_step(2, "Orthogonal de-confounded projection", f"balanced={conf_res['deconfounded_auc_balanced']:.4f}, inverted={conf_res['deconfounded_auc_device_inverted']:.4f}"))
+        print(format_trace_step(2, "Orthogonal de-confounded projection", f"random={conf_res['deconfounded_auc_random_split']:.4f}, device leak={conf_res['deconfounded_device_leakage_auc']:.4f}, balanced={conf_res['deconfounded_auc_balanced']:.4f}, inverted={conf_res['deconfounded_auc_device_inverted']:.4f}"))
     return {
         "naive_spurious_auc_random": round(conf_res["naive_spurious_auc_random_split"], 4),
         "naive_auc_balanced_deconf": round(conf_res["naive_auc_balanced_deconfounded"], 4),
         "naive_auc_device_inverted": round(conf_res["naive_auc_device_inverted_site"], 4),
         "naive_device_leakage_auc": round(conf_res["naive_device_leakage_auc"], 4),
+        "deconf_proj_auc_random": round(conf_res["deconfounded_auc_random_split"], 4),
+        "deconf_proj_device_leakage_auc": round(conf_res["deconfounded_device_leakage_auc"], 4),
         "deconf_proj_auc_balanced": round(conf_res["deconfounded_auc_balanced"], 4),
         "deconf_proj_auc_inverted": round(conf_res["deconfounded_auc_device_inverted"], 4),
     }
@@ -280,7 +286,7 @@ def _run_e18_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         shots_per_class=5, n_query_per_class=25, seed=1812,
     )
     if trace:
-        print(format_trace_step(1, "Effective rank & unseen marine 5-shot acc", f"fine rank={perch['fine_grained_effective_rank']:.1f} (acc {perch['fine_grained_unseen_acc']*100:.1f}%) vs coarse rank={perch['coarse_effective_rank']:.1f} (acc {perch['coarse_unseen_acc']*100:.1f}%, gain=+{perch['transfer_gain_pp']:.1f} pp)"))
+        print(format_trace_step(1, "Projection effective rank & unseen marine 5-shot acc", f"fine rank={perch['fine_grained_effective_rank']:.1f} (acc {perch['fine_grained_unseen_acc']*100:.1f}%) vs coarse rank={perch['coarse_effective_rank']:.1f} (acc {perch['coarse_unseen_acc']*100:.1f}%, gain=+{perch['transfer_gain_pp']:.1f} pp)"))
     return {
         "fine_effective_rank": round(float(perch["fine_grained_effective_rank"]), 2),
         "coarse_effective_rank": round(float(perch["coarse_effective_rank"]), 2),
@@ -348,7 +354,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="构音障碍元音空间面积塌缩、FCR 抬升与 30 秒截断审计",
         title_en="Dysarthric Vowel Space Area Collapse, FCR Elevation, and 30 s Truncation",
         equations=("Eq. 19-3",), epistemic="exact",
-        section="§19.1.2–18.2.3", kernel="ch19/core/clinical_stutter_respiratory.py", fn=_run_e18_05,
+        section="§19.1.2–19.1.3", kernel="ch19/core/clinical_stutter_respiratory.py", fn=_run_e18_05,
         try_it_zh="将三元音共振峰全部收拢到中性央元音 (500, 1500) Hz，检验 VSA=0、FCR=2.0。",
         try_it_en="Collapse all three corner vowels to schwa (500, 1500) Hz to verify VSA=0, FCR=2.0.",
     ),
@@ -358,8 +364,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding",
         equations=("Eq. 19-4", "Eq. 19-5"), epistemic="mechanistic_toy",
         section="§19.1.3", kernel="ch19/core/clinical_stutter_respiratory.py", fn=_run_e18_06,
-        try_it_zh="将 confound_prob 降到 0.50（无混杂），确认随机拆分与平衡集 AUC 重合。",
-        try_it_en="Set confound_prob=0.50 (unconfounded) to confirm random and balanced AUCs agree.",
+        try_it_zh="将 confound_prob 降到 0.50（无混杂），观察随机集与均衡集 AUC 的有限样本差异。",
+        try_it_en="Set confound_prob=0.50 (unconfounded) to compare finite-sample AUCs across random and balanced splits.",
     ),
     ExerciseSpec(
         id="E19-04", tier=3,
@@ -411,7 +417,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="Perch 2.0“麻鳽教训”细粒度多物种原型嵌入跨类群迁移仿真",
         title_en="Perch 2.0 'Bittern Lesson' Cross-Taxa Prototype Transfer Simulation",
         equations=("§19.3.2",), epistemic="mechanistic_toy",
-        section="§19.3.2–18.4.3", kernel="ch19/core/neuro_bio_industrial.py", fn=_run_e18_12,
+        section="§19.3.2–19.3.3", kernel="ch19/core/neuro_bio_industrial.py", fn=_run_e18_12,
         try_it_zh="将 coarse_rank 设为 6，观察有效秩抬升如何逐步缩小跨类群迁移差距。",
         try_it_en="Raise coarse_rank to 6 to see higher effective rank narrow the transfer gap.",
     ),

@@ -8,7 +8,7 @@ Conversely, text-only LLM engineers know scaled dot-product attention and memory
 
 This appendix is an **asset quick-jump, on-call troubleshooting, and capstone specification handbook** for learners, researchers, and production engineers. Section 20.1 links back to the book's canonical reading-route hub (`00_overview.md`) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our **Six-Layer End-to-End Voice & Omni Fault Triage Tree** and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (`E21-01`–`E21-12`) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to `HB-07`.
 
-> **Zero-GPU Triage Engine & Verification Entry**: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) and verified in under 30 ms by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) with 12/12 attribution accuracy and full invariant checks. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.
+> **Zero-GPU Triage Engine & Verification Entry**: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) and verified by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) with separate layer and joint layer/code checks for 12 snapshots. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -126,7 +126,7 @@ The table below offers a concise domain map of the field's standard late-2026 ev
 | **Omni AV** | `OmniBench`, `WorldSense`, `OVO-Bench` | Cross-modal Acc↑, online memory↑ | Filter visual-only shortcut items |
 | **Safety & Bio** | `ASVspoof 5`, `PartialSpoof`, `BEANS-Next` | EER↓, tIoU↑, ASR↓, Watermark BER↓ | Report tIoU for partial spoofs; test codec survival |
 
-> **One-Line Metric Cheat Sheet**: `PESQ/STOI/UTMOS` measure speech quality and intelligibility while `dWER` tracks codec-induced ASR word error; `DER/cpWER` measure diarization and speaker-attributed recognition; `SIM-o` scores cosine similarity against raw prompt timbre while `DeSync/SI-SDRi` score AV alignment and separation gain; `TOR/BC` measure turn take-over and backchannel pass-through; `EER/tIoU/BER` track spoof equal error rate, tamper localization IoU, and watermark bit error rate.
+> **One-Line Metric Cheat Sheet**: `PESQ/STOI/UTMOS` measure speech quality and intelligibility while `dWER` tracks codec-induced ASR word error; `DER` measures diarization error. [`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) concatenates words per speaker on each side and divides the minimum total edits over one-to-one assignments by the reference word count; `SIM-o` scores cosine similarity against raw prompt timbre while `DeSync/SI-SDRi` score AV alignment and separation gain; `TOR/BC` measure turn take-over and backchannel pass-through; `EER/tIoU/BER` track spoof equal error rate, tamper localization IoU, and watermark bit error rate.
 
 <a name="sec-21-2-3"></a>
 
@@ -214,7 +214,7 @@ $$\begin{aligned}
 \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
 \end{aligned} \tag{21-5}$$
 
-6. **Layer 5 serial multi-stage V2V tail-latency variance decomposition**: For independent serial stages $L_{\mathrm{V2V}} = \sum_{m=1}^{M} L_m$, total median exceeds the sum of stage medians under right-skewed tails, whereas stage variance shares add cleanly:
+6. **Layer 5 serial V2V variance decomposition.** Sum stage latencies $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ within each trial before taking quantiles. Here the total median exceeds the sum of stage medians. Independent right-skewed variables need not give strict inequality. Suppose each of two independent stages takes $1$ with probability $90\%$ and $10$ otherwise. The total equals $2$ with probability $81\%$, so both calculations give $2$. Population variances add for independent stages with finite variance.
 
 $$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$
 
@@ -243,7 +243,7 @@ To keep Voice-to-Voice (V2V) latency figures strictly consistent across chapters
 |---|---|---|---|
 | **Scenario 1: 5-Stage Didactic Sum** | [Quickstart](00a_quickstart.md), [Ch 1](01_problem-definition.md) | Cascaded **`1,150 ms`** vs. Full-Duplex **`320 ms`** | Static 5-stage sum with zero streaming overlap; builds intuition for architectural gaps |
 | **Scenario 2: 8-Hop Production Median** | [Ch 12](12_voice-agent-engineering.md) `E12-01/02` | Median **`785.0 ms`** (`p95 = 927.6 ms`) | Full 8-hop production path subtracting concurrent streaming overlap $\Delta_{\mathrm{ovl}}$ |
-| **Scenario 3: Heavy-Tail Triage Regime** | Appendix B `E21-10`, `cascade_triage.py` | Cascaded median **`1,001.8 ms`** (**`p95 = 1,297.0 ms`**) vs. S2S **`363.3 ms`** | Log-normal heavy-tail network & queueing jitter for stage-variance triage |
+| **Scenario 3: Heavy-tail triage** | Appendix B `E21-10`, `cascade_triage.py` | Cascade `p50/p95 = 1025.7/1297.0 ms`, full duplex `p50/p95 = 322.8/363.3 ms` | Log-normal jitter. Cascade stage medians sum to `1001.8 ms` |
 
 <a name="sec-21-3-2"></a>
 
@@ -318,7 +318,9 @@ Follow this **four-step isolation protocol**, which mirrors the fault-attributio
 3. **Step 3: End-to-End OTel Span & TaskLedger Audit (Isolate Layers 4–5)**. Pull the OpenTelemetry waterfall for a failing session, decompose variance across `VAD → ASR → LLM → TTS → Net`, compare client playback stop timestamps against server truncation offsets ($\rho_{\mathrm{phantom}}$), and verify whether async callback generations $r$ match active `TaskLedger` $g_j$.
 4. **Step 4: Roofline, Paralinguistic Probes & Billing Audit (Isolate Layer 6)**. Recompute measured $\mathrm{RTF}_{\mathrm{hop}}$ using new hop duration and verify HBM concurrency ceiling $C_{\max}$. Gate every quantized checkpoint with SER and 4–7 kHz fricative probes, and audit monthly `cached_tokens` hit rates to stop quadratic billing drift early.
 
-Inside [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py), these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (`> +40 ms` audio lead or `< -60 ms` audio lag). Across 12 canonical fault snapshots spanning all six layers (two per layer), the engine achieves **`12 / 12` (`100.0%`) exact attribution** and cleanly reports a healthy no-fault state under nominal telemetry.
+Inside [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py), these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (`> +40 ms` audio lead or `< -60 ms` audio lag).
+
+The 12 snapshots cover two faults per layer. Both layer-only `accuracy` and `joint_accuracy` for layer and fault code are `12/12` here. Swapping just the two Layer 1 codes leaves the layer score unchanged and reduces joint hits to `10/12`. Nominal telemetry is a separate healthy control.
 
 > **On-Call Case Study: A Four-Alert Storm Triggered by Browser AEC Bypass**
 >
@@ -654,7 +656,7 @@ Without truncating server history to exact client playback timestamps, the LLM h
 <details>
 <summary>💡 Hint</summary>
 
-- **Key Hook**: Right-skewed log-normal variables have means above medians; independent sums add means and variances cleanly, never percentiles. Cross-check **Figure 84(b)** for both variance profiles.
+- **Key Hook**: Right-skewed log-normal variables have means above medians; independent sums add means and variances cleanly, while percentiles generally require the distribution of the sum. Cross-check **Figure 84(b)** for both variance profiles.
 - **Common Pitfall**: Misreading the `72.8%` full-duplex network bar in **Figure 84(b)** as worse networking—dropping silence VAD shrinks total variance by over $10\times$, turning constant network jitter into the largest remaining slice.
 
 </details>
@@ -758,7 +760,7 @@ Pin static system prefixes to protect cache hit rates, and defer dedicated self-
 
 </details>
 
-The table below summarizes all 12 diagnostic checks; run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to reproduce 12/12 six-layer attribution in 0.03 seconds:
+The table summarizes 12 diagnostic problems. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to also check the predicted layer and fault code on a separate set of 12 incident snapshots.
 
 | ID | Layer | Chapter Span | Core Quantitative Verification | Attributed Fault Code |
 |---|---|---|---|---|
@@ -789,7 +791,7 @@ After mastering the core spine and pure-NumPy experiments, practitioners face on
 
 > **First 30-Minute Cold-Start Checklist (Smooth Handoff to `HB-07`)**:
 >
-> 1. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to confirm all 12/12 six-layer triage checks pass green;
+> 1. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` and check that all 12 snapshots match both layer and fault code.
 > 2. Open **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** and complete Workshop 1's Tier 0 `$0` local dry-run loop (verifying `GenerationFence` and `PhantomRollbackController` state transitions);
 > 3. Branch by available hardware: wire a microphone + API key to launch a live Track 1 WebRTC call, or prepare a 24 GiB GPU to run Track 2's 10-clip local overfitting sanity check.
 

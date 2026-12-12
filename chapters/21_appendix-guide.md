@@ -6,7 +6,7 @@
 
 本附录是一份面向学习者、算法研究员与线上值班工程师的**资产速查、全栈排障与综合实战操作手册**。§21.1 回链全书唯一权威阅读路线基准（`00_overview.md`），提供 25 章与 8 篇源码手册速查索引及关卡口头自测；§21.2 绘制覆盖顶会期刊、评测生态、七年里程碑与五级开源许可政策的全景地图；§21.3 构建本书核心工程工具——**六级全链路语音与全模态系统排障归因表**，并统一三档 V2V 时延与 ITU-R BT.1359 口径；§21.4 给出 12 道跨章综合诊断题（`E21-01`～`E21-12`）与对接 `HB-07` 的 Layer-1 端到端综合实战架构蓝图及四红线验收量表。
 
-> **零 GPU 排障引擎与校验入口**：本附录的六级故障归因规则引擎与全部 12 道跨章诊断题均由纯 NumPy 核 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 实现，并由 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 在 30 毫秒内完成 12/12 归因准确率与全部定量不变量校验。遇到线上语音系统延迟突增、自我打断或量化掉分时，可直接对照 §21.3 逐级下钻定位。
+> **零 GPU 排障引擎与校验入口**：本附录的六级故障归因规则引擎与全部 12 道跨章诊断题均由纯 NumPy 核 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 实现，并由 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 核对 12 个快照的层级、故障码及各题定量结果。遇到线上语音系统延迟突增、自我打断或量化掉分时，可直接对照 §21.3 逐级下钻定位。
 
 ### 本章要点快速索引（要点 → 公式 / 配图 / 实验）
 
@@ -124,7 +124,7 @@
 | **音视频全模态** | `OmniBench`、`WorldSense`、`OVO-Bench` | 跨模态准确率↑、在线记忆↑ | 筛除仅看画面可猜的伪多模态题 |
 | **安全与生物声学** | `ASVspoof 5`、`PartialSpoof`、`BEANS-Next` | EER↓、tIoU↑、ASR↓、水印 BER↓ | 局部篡改报 tIoU；测重编码水印存活 |
 
-> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 测重建语音经 ASR 的错词增幅；`DER/cpWER` 测多说话人日志与最劣置换识别；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
+> **高频指标一句通**：`PESQ/STOI/UTMOS` 测语音质量与可懂度，`dWER` 测重建语音经 ASR 的错词增幅；`DER` 衡量说话人日志错误，[`cpWER`](05_asr-translation-speaker.md#sec-5-4-3) 将参考和假设分别按说话人拼接，遍历一一配对后取最小总编辑数，除以参考总词数；`SIM-o` 测相对原声的音色余弦相似，`DeSync/SI-SDRi` 测音画同步与分离增益；`TOR/BC` 测全双工轮次接管与短回馈穿越；`EER/tIoU/BER` 测伪造等错率、篡改定位交并比与水印误码率。
 
 <a name="sec-21-2-3"></a>
 
@@ -212,7 +212,7 @@ $$\begin{aligned}
 \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
 \end{aligned} \tag{21-5}$$
 
-6. **Layer 5 串联多阶段 V2V 尾延迟方差归因分解**：对独立串行阶段 $L_{\mathrm{V2V}} = \sum_{m=1}^{M} L_m$，总中位数超过各阶段中位数之和（右偏长尾叠加），而各阶段对尾延迟抖动的方差贡献精确可加：
+6. **Layer 5 串联多阶段 V2V 方差分解**。独立串行阶段的总时延 $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ 应先逐次相加，再取分位数。本次样本的总中位数超过各阶段中位数之和。独立且右偏并不保证严格大于。若两阶段各以 $90\%$ 概率取 $1$，否则取 $10$，则总时延以 $81\%$ 概率取 $2$，两种算法都得 $2$。独立且方差有限时，总体方差可加。
 
 $$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$
 
@@ -241,7 +241,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 |---|---|---|---|
 | **工况一：五段教学粗算基准** | [入门前哨](00a_quickstart.md)、[第 1 章](01_problem-definition.md) | 级联 **`1,150 ms`** vs. 全双工 **`320 ms`** | 无流式阶段重叠的五段静态加和，用于零门槛建立代差直觉 |
 | **工况二：八跳生产中位基准** | [第 12 章](12_voice-agent-engineering.md) `E12-01/02` | 中位 **`785.0 ms`**（`p95 = 927.6 ms`） | 计入真实八跳链路与跨阶段流式并发重叠掩盖 $\Delta_{\mathrm{ovl}}$ 的稳态生产中位线 |
-| **工况三：重尾抖动排障基准** | 本附录 `E21-10`、`cascade_triage.py` | 级联中位 **`1,001.8 ms`**（**`p95 = 1,297.0 ms`**）vs. 全双工 **`363.3 ms`** | 叠加对数正态网络/排队重尾抖动，专用于方差分解与线上尾延迟排障 |
+| **工况三：重尾抖动排障基准** | 本附录 `E21-10`、`cascade_triage.py` | 级联 `p50/p95 = 1025.7/1297.0 ms`，全双工 `p50/p95 = 322.8/363.3 ms` | 加入对数正态抖动。级联各阶段的中位数之和为 `1001.8 ms` |
 
 <a name="sec-21-3-2"></a>
 
@@ -316,7 +316,9 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 3. **第三步：全链路 OTel 时间跨度与任务账本审计（锁定 Layer 4～5）**。调取单通异常会话的开放遥测（OTel）瀑布图，核对 `VAD → ASR → LLM → TTS → Net` 五阶段方差贡献份额，比对客户端播放结束时间戳与服务端历史截断位置（核查 $\rho_{\mathrm{phantom}}$），并检查异步工具返回代际 $r$ 是否与任务账本 $g_j$ 一致。
 4. **第四步：算力 Roofline、副语言探针与账单 token 核账（锁定 Layer 6）**。用新增帧移时长重算实测 $\mathrm{RTF}_{\mathrm{hop}}$，核查 GPU HBM 带宽并发天花板 $C_{\max}$；上线任何量化权重前强制跑完情感识别与 4～7 kHz 擦音探针；每月按 `cached_tokens` 命中率复核多轮会话成本曲线，拦截前缀突变诱发的二次方账单雪崩。
 
-在 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 中，上述四步被形式化为确定性的分层裁决逻辑：Layer 1 物理层异常严格优先于下游 Layer 2～6 告警（无论下游严重度打分高低），同时口型失步监测严格执行非对称 ITU-R BT.1359 / EBU R37 窗口（音频超前 $>+40\ \mathrm{ms}$ 或滞后 $<-60\ \mathrm{ms}$）。在 12 组覆盖全部六层的标准故障快照测试集（每层 2 组）中，该引擎实现 **`12 / 12`（`100.0%`）精确归因**，且在正常 SLO 遥测输入下稳定返回健康无故障状态。
+在 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 中，上述四步被形式化为确定性的分层裁决逻辑：Layer 1 物理层异常严格优先于下游 Layer 2～6 告警（无论下游严重度打分高低），同时口型失步监测严格执行非对称 ITU-R BT.1359 / EBU R37 窗口（音频超前 $>+40\ \mathrm{ms}$ 或滞后 $<-60\ \mathrm{ms}$）。
+
+12 个标准故障快照每层各两个。`accuracy` 只核对层级，`joint_accuracy` 同时核对层级与具体故障码，本组两项均命中 `12/12`。若只互换第一层两个故障码，层级仍全对，联合命中降为 `10/12`。正常遥测另外检查，应返回健康状态。
 
 > **值班实录：一场由浏览器 AEC 旁路引发的四重告警风暴**
 >
@@ -778,7 +780,7 @@ $$
 
 </details>
 
-下表汇总全部 12 道综合诊断题的核验结果；执行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` 可在 0.03 秒内完整复现并验证 12/12 六级归因准确率：
+下表列出 12 道综合诊断题的结果。运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` 还会检查另一组 12 个故障快照的层级与故障码。
 
 | 题号 | 归属层级 | 跨章范围 | 核心定量核验结果 | 归因故障码 |
 |---|---|---|---|---|
@@ -809,7 +811,7 @@ $$
 
 > **前 30 分钟冷启动 Checklist（平滑交棒至 `HB-07`）**：
 >
-> 1. 运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b`——确认 12/12 六级归因引擎全绿通过；
+> 1. 运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b`，确认 12 个快照的层级与故障码全部命中。
 > 2. 打开 **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，先跑通 Workshop 1 的 Tier 0 零费用本地干跑闭环（验证 `GenerationFence` 与 `PhantomRollbackController` 状态流转）；
 > 3. 再按硬件条件二选一：配置麦克风与 API Key 拉起主线一真实 WebRTC 通话，或备齐 24 GiB 单卡启动主线二 10 条本地样本过拟合自检。
 

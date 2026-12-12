@@ -104,15 +104,15 @@ $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymb
 
 Experiment `E19-03` reproduces this exact failure cliff ($\rho_{\mathrm{conf}} = 0.90$, $\delta_{\mathrm{dev}} = 3.2$, $\delta_{\mathrm{bio}} = 0.55$). The naive classifier boasts a flashy phantom **$\mathrm{AUC} = 0.8646$** on random splits while leaking device identity at **$0.9850$** AUC.
 
-Moved to a device-balanced test split, its AUC drops to **$0.4786$**, and on a device-reversed hospital site it falls to **$0.1067$**. After Eq. `(19-5)` orthogonal deconfounding, random-split AUC ($0.534$) and device-leakage AUC ($0.576$) drop sharply once the mic shortcut is severed, yet balanced ($0.5879$) and reversed ($0.5559$) hospital sites hold steady above chance.
+The naive model scores $0.4786$ on the balanced split and $0.1067$ on the reversed split. After projection with Eq. `(19-5)`, random-split AUC falls to $0.5343$ and device-leakage AUC to $0.5763$. Balanced and reversed AUC rise to $0.5879$ and $0.5559$ respectively. The classifier relies less on device identity in this simulation.
 
 ![Figure 81: Stuttering Silent-Block Premature VAD Cutoffs with Adaptive Rescue and Inflated Clinical AUC Under Device Confounding](../figures_en/fig81_ch18_stutter_vad_and_clinical_confound.png)
 
 **How to Read Figure 81 in Three Steps**:
 
-1. **Read Panel `(a)` (`E19-01`)**: The blue histogram plots the log-normal silent-block distribution (median $854\ \mathrm{ms}$), while the rust-red curve shows theoretical cutoff rates. Default `600 ms` VAD (red dashed line) cuts off `75.0%` of blocks; relaxing passively to `1,500 ms` still leaves ~`8.2%` cutoffs; adaptive accessible EOT (green dash-dot, mean `1,989 ms`) drives cutoffs down to `4.5%` (`94.0%` rescued).
+1. **Panel (a), `E19-01`.** Blue bars show block durations. The rust curve gives theoretical cutoff probabilities of $78.3656\%$ and $10.5358\%$ at fixed thresholds of $600$ and $1{,}500\ \mathrm{ms}$. The two red dots show $150$ and $20$ cutoffs in the same $200$ simulated blocks, or $75\%$ and $10\%$. The green dot uses the mean adaptive threshold of $1{,}989.18\ \mathrm{ms}$ for its horizontal position. Its height, $9/200=4.5\%$, comes from applying each individual threshold. Substituting the mean into the fixed-threshold formula would change the calculation.
 2. **Audit the rust-red naive bars in Panel `(b)` (`E19-03`)**: Against the `AUC = 0.50` random dashed line, naive acoustic features inflate falsely on confounded splits (`0.865`) and device leakage (`0.985`), then crash on balanced (`0.479`) and device-flipped hospitals (`0.107`).
-3. **Verify the hatched teal deconfounded bars**: Within-class orthogonal projection drops confounded AUC to `0.534` (cutting the mic shortcut) while holding `0.588` on balanced sites and `0.556` on the hardest device-flipped site.
+3. **Compare the hatched teal bars with the baseline.** Device-leakage AUC remains above $0.5$. Bar labels show three decimal places. The solution to `E19-03` rounds the original estimates to four.
 
 > **Listening Comparison (Groups B & C Mechanism-Verification Synthetic Audio, Shared Gain Within Each Group; lower volume first, no autoplay)**: All four $16\ \mathrm{kHz}$ clips are deterministic pure-NumPy **mechanistic synthesis** (zero real patient recordings). Group C is ear-safe loudness-calibrated (shared gain `0.9171`) so dry cough ($-23.89\ \mathrm{dBFS}$) and expiratory wheeze ($-19.67\ \mathrm{dBFS}$) stay within a **`4.22 dB`** RMS window, preventing sudden headphone shock. Note that this chapter and `E19-04`/`E19-10` report **excess kurtosis** $\kappa - 3$ ($0.0$ for Gaussian), differing by constant $3$ from raw kurtosis in Chapter 18 Eq. `(18-18)`.
 >
@@ -328,11 +328,11 @@ Why do pure audio self-supervised representations often trail fine-grained super
 
 Combining fine-grained supervision across **14,597 species** with self-distillation, prototype learning, and source prediction yields an isotropic general-purpose acoustic manifold. Even with minimal marine training labels, frozen Perch 2.0 embeddings transfer zero/few-shot to marine mammals and coral reef soundscapes at state-of-the-art accuracy.
 
-Linear algebra explains why: given representation covariance singular values $\{\sigma_1, \dots, \sigma_D\}$, participation-ratio **Effective Rank** $r_{\mathrm{eff}} = \bigl(\sum_j \sigma_j^2\bigr)^2 / \sum_j \sigma_j^4$ tracks dimensional collapse.
+Exercise `E19-09` simulates two representations with prescribed linear projections. Given singular values $\{\sigma_1,\dots,\sigma_D\}$ of the **projection matrix**, define its effective rank by the participation ratio $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$. Equal nonzero values give $D$. A single nonzero value gives $1$.
 
-Check both limits directly: isotropic equal singular values ($\sigma_1 = \dots = \sigma_D = 1$) yield full rank $r_{\mathrm{eff}} = D^2 / D = D$, whereas collapse onto a 1D line ($\sigma_1 = 1, \sigma_{j>1} = 0$) gives $r_{\mathrm{eff}} = 1$. Coarse labels compress embeddings into a low-rank subspace ($r_{\mathrm{eff}} = 2.18$ in `E19-09`), overlapping unseen marine species and capping 5-shot accuracy at $55.33\%$.
+The coarse projection has two singular values of $1$ and fourteen of $0.08$, giving $r_{\mathrm{eff}}=(2+14\times 0.08^2)^2/(2+14\times 0.08^4)\approx2.18259$. For identity input covariance and no noise, the output covariance has spectrum $\sigma_j^2$. Substituting that spectrum into the same formula would give $2.00115$. Observed covariance also depends on the input distribution and additive noise.
 
-High-cardinality fine-grained species supervision forces the network to span every orthogonal acoustic direction ($r_{\mathrm{eff}} = 16.0$), lifting unseen marine 5-shot prototype accuracy to **$98.67\%$** (a net gain of $+43.33\ \mathrm{pp}$).
+The fine projection has $16$ equal nonzero singular values and effective rank $16$. In this simulation, 5-shot prototype accuracy on unseen marine taxa increases from $55.33\%$ to $98.67\%$, a difference of $43.33$ percentage points before rounding.
 
 Complementing Perch 2.0, Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) pairs a fine-tuned BEATs encoder with Llama-3.1-8B-Instruct across bioacoustics, speech, and music—releasing `BEANS-Zero` and confirming positive cross-domain transfer. In October 2026, **`BEANS-Next`** (`arXiv:2610.10663`, **45 tasks / 37,718 examples**) and the avian benchmark **`BirdSet`** (`arXiv:2403.10380`, >520k focal clips and 8 soundscapes) further unified multimodal bioacoustic evaluation.
 
@@ -418,7 +418,7 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 
 <a name="sec-19-4"></a>
 
-## 19.4 Four-Axis Failure-Boundary Ledger and 14 Zero-GPU Exercises (`E19-01` – `E19-11`)
+## 19.4 Four-Axis Failure-Boundary Ledger and 11 Zero-GPU Exercises (`E19-01` – `E19-11`)
 
 <a name="sec-19-4-1"></a>
 
@@ -434,7 +434,7 @@ Before executing the 11 zero-GPU experiments, review this concise ledger mapping
 
 <a name="sec-19-4-2"></a>
 
-### 19.4.2 Fourteen Zero-GPU Exercises (`E19-01` – `E19-11`)
+### 19.4.2 Eleven Zero-GPU Exercises (`E19-01` – `E19-11`)
 
 All 11 exercises run deterministically in pure NumPy without a GPU via [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) and [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py), paired with 10 shared-gain deterministic WAVs from [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py). Run both commands from the repository root to verify every figure and audio checksum in under $0.1\ \mathrm{s}$:
 
@@ -449,7 +449,7 @@ All 11 exercises are organized into a four-tier progression roadmap (IDs `E19-01
 | Tier | Exercise IDs | Core Training Focus & Prerequisite Topics |
 |---|---|---|
 | **`[T1 Warmup]` Warmup Intuition** | [E19-02](#e19-02), [E19-05](#e19-05) | Cross-speaker semitone invariance, dysarthric VSA/30 s truncation, ECoG streaming latency ledger |
-| **`[T2 Derive]` Hand Derivation** | [E19-01](#e19-01), [E19-07](#e19-07), [E19-08](#e19-08) | Code-switching BPE/LAL margins, stuttering `erfc` cutoffs, Sylber 2.0 rate ledger, Mel broadening & folding |
+| **`[T2 Derive]` Hand Derivation** | [E19-01](#e19-01), [E19-07](#e19-07), [E19-08](#e19-08) | Stuttering `erfc` cutoffs, Sylber 2.0 rate ledger, Mel broadening & folding |
 | **`[T3 Lab]` Coding Experiment** | [E19-03](#e19-03), [E19-04](#e19-04), [E19-09](#e19-09), [E19-10](#e19-10) | Semantic VQ collapse vs. ToneUnit, Coppock deconfounding, respiratory probes, Perch 2.0 transfer, BPFO envelope |
 | **`[T4 System]` System Design** | [E19-06](#e19-06), [E19-11](#e19-11) | SPARC ill-posed Sylvester smooth inversion, DCASE dual-center adaptation & dual-mic noise cancellation |
 
@@ -464,7 +464,7 @@ All 11 exercises are organized into a four-tier progression roadmap (IDs `E19-01
 
 - **Key Hook**: Compute $\ln 600 \approx 6.3969$ and $\ln 1800 \approx 7.4955$, form $z = (\ln T_{\mathrm{hang}} - 6.75)/0.45$, and evaluate right-tail probability $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z/\sqrt{2})$.
 - **Common Pitfall**: Omitting the $\sqrt{2}$ factor inside $\operatorname{erfc}(z/\sqrt{2})$, which throws off both $78.37\%$ and $4.88\%$.
-- **Try It Yourself**: Re-evaluate Eq. `(19-1)` at $T_{\mathrm{hang}} = 1{,}500\ \mathrm{ms}$ and confirm it lands near `8.2%` on the **Figure 81(a)** curve.
+- **Try It Yourself**: Evaluate Eq. `(19-1)` at $1{,}500\ \mathrm{ms}$ and compare the theoretical probability with the fraction $20/200$ in Figure 81(a).
 
 </details>
 
@@ -530,7 +530,7 @@ Dysarthria collapses acoustic vowel space by $(1 - 59700 / 308600) \times 100\% 
 <summary>💡 Hint</summary>
 
 - **Key Hook**: Run `chapter19_experiments.py` and compare all four AUC columns, noting how the naive model flips below $0.50$ into an anti-predictor on the device-inverted site.
-- **Common Pitfall**: Mistaking the lower random-split AUC (`0.5340`) after deconfounding for worse quality—it proves the hardware shortcut has been cleanly removed.
+- **Common Pitfall**: Judging projection by the lower random-split AUC alone. Check device leakage, balanced AUC and reversed AUC as well.
 - **Try It Yourself**: Consider what happens to genuine biological signal if you replace Eq. `(19-5)`'s within-class difference $\mathbf{v}_{\mathrm{within}}$ with a raw pooled device-mean difference.
 
 </details>
@@ -543,16 +543,16 @@ Classifier AUC across all four evaluation protocols (matching **Figure 81(b)** b
 | Classifier Pipeline | Random-Split AUC | Device Leakage AUC | Balanced-Site AUC | Inverted-Site AUC |
 |---|---|---|---|---|
 | Naive ridge classifier | $0.8646$ | $0.9850$ | $0.4786$ | $0.1067$ |
-| Within-class orthogonal projection | $0.5340$ | $0.5760$ | $0.5879$ | $0.5559$ |
+| Within-class orthogonal projection | $0.5343$ | $0.5763$ | $0.5879$ | $0.5559$ |
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-The naive model reports an inflated random-split AUC of $0.8646$ purely by fingerprinting microphone hardware (device leakage AUC $0.9850$). On a device-balanced test set it drops below chance ($0.4786$), and when hospital device assignments invert it plunges to $0.1067$.
+The naive model scores $0.8646$ on the random split, with device-leakage AUC of $0.9850$. Its AUC falls to $0.4786$ on the balanced split and $0.1067$ on the reversed split.
 
-Projecting out the within-class device direction $\hat{\mathbf{u}}_{\mathrm{dev}}$ via Eq. `(19-5)` strips away the phantom confounded gain and device leakage while restoring consistent above-chance generalization on both balanced ($0.5879$) and inverted ($0.5559$) sites. Clinical audio benchmarks must enforce subject-, device-, and site-disjoint evaluation splits.
+After projecting out the estimated within-class device direction with Eq. `(19-5)`, both balanced and reversed AUC exceed chance in this simulation. Testing transfer still requires subject-, device- and site-disjoint splits.
 
 </details>
 
@@ -738,14 +738,14 @@ Reusing $8\text{–}16\ \mathrm{kHz}$ speech Mel front ends in bioacoustics simu
 
 #### E19-09: `[T3 Lab]` ★ Perch 2.0 "Bittern Lesson" Cross-Taxa Prototype Transfer Simulation
 
-**Problem**: In a 16-D embedding space, compare two audio encoders on 5-shot prototype transfer to $6$ unseen marine taxa ($25$ queries per class): Encoder A trained with fine-grained 48-species labels versus Encoder B trained only with coarse high-level class labels (collapsing representation rank). Report effective rank, unseen marine accuracy, and transfer gain.
+**Problem**: Simulate two 16-D projections. A represents fine-grained supervision with 48 species and has equal nonzero singular values. B represents coarse supervision with two singular values of $1$ and fourteen of $0.08$. Use 5 support and 25 query samples per class for prototype classification over 6 unseen marine taxa. Report projection effective rank, accuracy and transfer gain.
 
 <details>
 <summary>💡 Hint</summary>
 
-- **Key Hook**: Use effective rank $r_{\mathrm{eff}} = (\sum \sigma_j^2)^2 / \sum \sigma_j^4$ to see how fine-grained supervision keeps all 16 orthogonal axes active for unseen underwater taxa.
-- **Common Pitfall**: Equating "supervised pretraining" with poor generalization—when label cardinality spans thousands of acoustically subtle species, fine supervision induces high-rank universal geometry.
-- **Try It Yourself**: Plug $\sigma = (1, 1, 0, \dots, 0)$ into $r_{\mathrm{eff}}$ by hand to verify $r_{\mathrm{eff}} = 2.0$, matching coarse supervision's $2.18$.
+- **Key Hook**: Substitute projection singular values into $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$, then count correct predictions across $150$ queries.
+- **Common Pitfall**: Treating the prescribed spectra as measurements from training on species data.
+- **Try It Yourself**: Replace all entries of $0.08$ by zero. Check that $r_{\mathrm{eff}}$ falls from $2.18259$ to $2$.
 
 </details>
 
@@ -754,7 +754,7 @@ Reusing $8\text{–}16\ \mathrm{kHz}$ speech Mel front ends in bioacoustics simu
 
 Evaluation across the $150$ unseen marine test queries highlights the geometric effect of supervision granularity:
 
-| Pretraining Supervision | Embedding Effective Rank | Unseen Marine 5-Shot Acc | Transfer Gain |
+| Simulated supervision | Projection effective rank | Unseen marine 5-shot accuracy | Transfer gain |
 |---|---|---|---|
 | Fine-grained 48-species labels | $16.00$ | $98.67\%$ | $+43.33\ \mathrm{pp}$ |
 | Coarse broad-class labels | $2.18$ | $55.33\%$ | Baseline |
@@ -764,7 +764,7 @@ Evaluation across the $150$ unseen marine test queries highlights the geometric 
 <details>
 <summary>✅ Final Answer</summary>
 
-Coarse supervision lets the encoder collapse into a low-rank subspace (effective rank $2.18$), discarding orthogonal acoustic dimensions needed to separate unfamiliar taxa. High-cardinality fine-grained supervision keeps all $16.00$ embedding dimensions active, enabling $98.67\%$ 5-shot accuracy even after crossing into underwater marine soundscapes—the core mechanism behind Perch 2.0's "Bittern Lesson."
+The coarse projection attenuates fourteen directions and yields $83/150$ correct predictions. The fine projection preserves relative scales across directions and yields $148/150$. This simulation illustrates one possible mechanism. Label count alone cannot predict a trained encoder’s spectrum or transfer accuracy.
 
 </details>
 

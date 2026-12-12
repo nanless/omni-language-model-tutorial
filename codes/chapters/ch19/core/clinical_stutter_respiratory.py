@@ -1,11 +1,11 @@
 """Chapter 19 core sub-module 2: Accessibility (stuttering, dysarthria) & clinical audio.
 
-Textbook anchor: Chapter 19 §19.2 (Eq. 19-6 through Eq. 19-10), Experiments E19-04..E19-07
-  - §19.2.3 Eq. (19-6)–(19-7): Log-normal stuttering silent-block VAD cutoff tail
+Textbook anchor: Chapter 19 §19.1 (Eq. 19-1 through Eq. 19-5), Experiments E19-01..E19-04
+  - §19.1.3 Eq. (19-1)–(19-2): Log-normal stuttering silent-block VAD cutoff tail
     probability and syntactic/SED-aware adaptive patient-hangover rescue
-  - §19.2.3 Eq. (19-8): Dysarthric triangular Vowel Space Area (VSA), Formant
+  - §19.1.3 Eq. (19-3): Dysarthric triangular Vowel Space Area (VSA), Formant
     Centralization Ratio (FCR), and Whisper 30 s fixed-chunk truncation audit
-  - §19.2.2–18.2.3 Eq. (19-9)–(19-10): Exact ROC-AUC / McClish pAUC, respiratory
+  - §19.1.2–19.1.3 Eq. (19-4)–(19-5): Exact ROC-AUC / McClish pAUC, respiratory
     cough vs. wheeze biomarkers, and Coppock (2024) device-confounding shortcut sim
 
 Epistemic classification:
@@ -41,7 +41,7 @@ def roc_auc_exact(
 ) -> dict[str, float]:
     """[Exact Algorithm] Exact trapezoidal ROC-AUC and DCASE-style McClish partial AUC.
 
-    Textbook anchor: Ch 19 §19.2.3 Eq. (19-9) & §19.4.3 (DCASE pAUC@0.1).
+    Textbook anchor: Ch 19 §19.1.3 Eq. (19-4) & §19.3.3 (DCASE pAUC@0.1).
     Grouping exact score ties into single ROC steps guarantees exact 0.5 AUC on ties.
     """
     y = np.asarray(y_true, dtype=np.int64)  # (N,)
@@ -71,7 +71,7 @@ def roc_auc_exact(
     fpr = np.r_[0.0, fps / float(n_neg)]  # (U+1,)
     tpr = np.r_[0.0, tps / float(n_pos)]  # (U+1,)
 
-    # Eq. (19-9): exact Mann-Whitney / trapezoidal area under ROC.
+    # Eq. (19-4): exact Mann-Whitney / trapezoidal area under ROC.
     full_auc = float(np.trapezoid(tpr, fpr))
 
     if max_fpr >= 1.0 - 1e-15:
@@ -109,7 +109,7 @@ def analytical_vad_cutoff_prob(
 ) -> float:
     """[Exact Algorithm] Tail probability P(T_block > hangover_ms) for log-normal blocks.
 
-    Textbook anchor: Ch 19 §19.2.3, Eq. (19-6), Experiment E19-04 & Fig. 81.
+    Textbook anchor: Ch 19 §19.1.3, Eq. (19-1), Experiment E19-01 & Fig. 81.
     """
     if hangover_ms <= 0.0 or sigma_log <= 0.0:
         raise ValueError("hangover_ms and sigma_log must be strictly positive")
@@ -129,7 +129,7 @@ def stuttering_vad_cutoff_simulator(
 ) -> dict[str, float | int]:
     """[Mechanistic Toy] Default acoustic VAD vs. syntactic/SED adaptive hangover rescue.
 
-    Textbook anchor: Ch 19 §19.2.3, Eq. (19-7), Experiment E19-04 & Fig. 81.
+    Textbook anchor: Ch 19 §19.1.3, Eq. (19-2), Experiment E19-01 & Fig. 81.
     Why gate by p_cont * (1 + sed_gain * s_disf): extends patience only during mid-clause
     stuttering blocks while keeping fluent turn-end latency near adaptive_base_ms.
     """
@@ -142,7 +142,7 @@ def stuttering_vad_cutoff_simulator(
         raise ValueError("blocks >= 0 and probabilities/scores must be in [0, 1]")
 
     default_cutoffs = blocks > default_hangover_ms  # (N,) bool
-    # Eq. (19-7): adaptive hangover expands up to adaptive_max_extra_ms during incomplete blocks.
+    # Eq. (19-2): adaptive hangover expands up to adaptive_max_extra_ms during incomplete blocks.
     gate = np.clip(p_cont * (1.0 + sed_gain * s_disf), 0.0, 1.0)  # (N,)
     adaptive_hangover = adaptive_base_ms + adaptive_max_extra_ms * gate  # (N,)
     adaptive_cutoffs = blocks > adaptive_hangover  # (N,) bool
@@ -175,7 +175,7 @@ def vowel_space_area_and_fcr(
 ) -> dict[str, float]:
     """[Exact Algorithm] Triangular Vowel Space Area (VSA, Hz^2) & Formant Centralization Ratio.
 
-    Textbook anchor: Ch 19 §19.2.3, Eq. (19-8), Experiment E19-05.
+    Textbook anchor: Ch 19 §19.1.3, Eq. (19-3), Experiment E19-02.
     In dysarthria, corner vowels /a, i, u/ shrink toward neutral schwa, collapsing VSA
     and pushing FCR toward its degenerate limit 2.0.
     """
@@ -183,7 +183,7 @@ def vowel_space_area_and_fcr(
     if any(v <= 0.0 or not math.isfinite(v) for v in vals):
         raise ValueError("all formant frequencies must be finite and positive")
 
-    # Eq. (19-8): shoelace triangle area in the (F1, F2) plane and Sapir FCR ratio.
+    # Eq. (19-3): shoelace triangle area in the (F1, F2) plane and Sapir FCR ratio.
     vsa_hz2 = 0.5 * abs(
         f1_i * (f2_a - f2_u) + f1_a * (f2_u - f2_i) + f1_u * (f2_i - f2_a)
     )
@@ -201,7 +201,7 @@ def whisper_chunk_truncation_audit(
 ) -> dict[str, float | bool]:
     """[Exact Algorithm] Fixed 30 s Whisper encoder window truncation audit for slow speech.
 
-    Textbook anchor: Ch 19 §19.2.2, Experiment E19-05.
+    Textbook anchor: Ch 19 §19.1.2, Experiment E19-02.
     """
     if n_words <= 0 or speaking_rate_wpm <= 0.0 or chunk_sec <= 0.0:
         raise ValueError("n_words, speaking_rate_wpm, and chunk_sec must be positive")
@@ -221,7 +221,7 @@ def respiratory_acoustic_features(
 ) -> dict[str, float]:
     """[Exact Algorithm] Interpretable acoustic probes separating dry cough vs. tonal wheeze.
 
-    Textbook anchor: Ch 19 §19.2.2, Experiment E19-07.
+    Textbook anchor: Ch 19 §19.1.2, Experiment E19-04.
     Dry cough is broadband & impulsive (high excess kurtosis + high spectral flatness),
     whereas expiratory wheeze is continuous & narrowband (high tonal peak-to-median dB).
     """
@@ -267,11 +267,11 @@ def clinical_confounding_shortcut_sim(
 ) -> dict[str, float]:
     """[Mechanistic Toy] Coppock et al. (2024) clinical audio device-confounding shortcut trap.
 
-    Textbook anchor: Ch 19 §19.2.3, Eq. (19-9)–(19-10), Experiment E19-06 & Fig. 81.
+    Textbook anchor: Ch 19 §19.1.3, Eq. (19-4)–(19-5), Experiment E19-03 & Fig. 81.
     When disease correlates with recording hardware in train/val splits, a naive classifier
     achieves inflated random-split AUC (>0.85) via microphone shortcuts and collapses under
     device-balanced or device-inverted cohorts; within-class orthogonal residualization
-    removes the device subspace and restores genuine biomarker generalization.
+    removes the estimated device direction and tests transfer across simulated cohorts.
     """
     if not (0.5 <= confound_prob <= 0.99):
         raise ValueError("confound_prob must be in [0.5, 0.99]")
@@ -314,7 +314,7 @@ def clinical_confounding_shortcut_sim(
     auc_device_inverted = roc_auc_exact(y_te_inv, x_te_inv @ w_naive - b_naive)["auc"]
     auc_device_leakage = roc_auc_exact(d_te_bal, x_te_bal @ w_naive - b_naive)["auc"]
 
-    # 2. Eq. (19-10): estimate pure device axis within each class so disease signal is not cancelled.
+    # 2. Eq. (19-5): estimate pure device axis within each class so disease signal is not cancelled.
     v_within = 0.5 * (
         (np.mean(x_tr[(d_tr == 1) & (y_tr == 1)], axis=0) - np.mean(x_tr[(d_tr == 0) & (y_tr == 1)], axis=0))
         + (np.mean(x_tr[(d_tr == 1) & (y_tr == 0)], axis=0) - np.mean(x_tr[(d_tr == 0) & (y_tr == 0)], axis=0))
@@ -323,6 +323,8 @@ def clinical_confounding_shortcut_sim(
     proj_orth = np.eye(x_tr.shape[1]) - np.outer(u_dev, u_dev)  # (8, 8)
 
     w_deconf, b_deconf = _fit_ridge_clf(x_tr @ proj_orth, y_tr)
+    auc_deconf_proj_random = roc_auc_exact(y_te_conf, (x_te_conf @ proj_orth) @ w_deconf - b_deconf)["auc"]
+    auc_deconf_proj_leak = roc_auc_exact(d_te_bal, (x_te_bal @ proj_orth) @ w_deconf - b_deconf)["auc"]
     auc_deconf_proj_balanced = roc_auc_exact(y_te_bal, (x_te_bal @ proj_orth) @ w_deconf - b_deconf)["auc"]
     auc_deconf_proj_inverted = roc_auc_exact(y_te_inv, (x_te_inv @ proj_orth) @ w_deconf - b_deconf)["auc"]
 
@@ -331,6 +333,8 @@ def clinical_confounding_shortcut_sim(
         "naive_auc_balanced_deconfounded": auc_deconf_balanced,
         "naive_auc_device_inverted_site": auc_device_inverted,
         "naive_device_leakage_auc": auc_device_leakage,
+        "deconfounded_auc_random_split": auc_deconf_proj_random,
+        "deconfounded_device_leakage_auc": auc_deconf_proj_leak,
         "deconfounded_auc_balanced": auc_deconf_proj_balanced,
         "deconfounded_auc_device_inverted": auc_deconf_proj_inverted,
         "spurious_inflation_gap": auc_conf_random - auc_deconf_balanced,

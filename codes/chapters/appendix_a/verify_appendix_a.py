@@ -95,7 +95,10 @@ def _assert_e19_11(r: dict[str, Any]) -> None:
 
 def _assert_e19_12(r: dict[str, Any]) -> None:
     assert r["causal_future_leak_max"] == 0.0
-    assert r["symmetric_future_leak_max"] > 0.1
+    assert r["symmetric_future_leak_max"] == 1.410685
+    assert r["causal_step_leak_max"] == 0.0
+    assert r["symmetric_step_leak_max"] == 5.450844
+    assert r["symmetric_step_contaminated_past_steps"] == 7
 
 
 def _assert_e19_13(r: dict[str, Any]) -> None:

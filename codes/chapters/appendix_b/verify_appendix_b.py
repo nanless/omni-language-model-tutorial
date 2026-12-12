@@ -147,9 +147,12 @@ def _card_08_l6_quadratic_billing_and_triage_closure() -> dict[str, Any]:
     triage = run_six_layer_triage_suite()
     assert econ["cache_miss_multiplier"] > 4.0 and econ["self_hosted_breakeven_min_mo"] == 450000.0
     assert triage["accuracy"] == 1.0 and triage["correct"] == 12
+    assert triage["joint_accuracy"] == 1.0 and triage["joint_correct"] == 12
     econ["id"] = "E21-08"
     econ["six_layer_triage_accuracy"] = triage["accuracy"]
     econ["six_layer_cases_passed"] = triage["correct"]
+    econ["six_layer_joint_accuracy"] = triage["joint_accuracy"]
+    econ["six_layer_joint_cases_passed"] = triage["joint_correct"]
     return econ
 
 
@@ -260,6 +263,7 @@ def verify_all() -> dict[str, Any]:
     t0 = time.perf_counter()
     triage = run_six_layer_triage_suite()
     assert triage["accuracy"] == 1.0 and triage["correct"] == 12
+    assert triage["joint_accuracy"] == 1.0 and triage["joint_correct"] == 12
     results = {eid: fn() for eid, fn in _CARD_FNS}
     elapsed = time.perf_counter() - t0
     return {"elapsed_s": round(elapsed, 4), "triage_suite": triage, "count": len(results), "results": results}

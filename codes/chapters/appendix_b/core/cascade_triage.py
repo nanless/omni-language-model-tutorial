@@ -706,30 +706,38 @@ def run_six_layer_triage_suite() -> dict[str, Any]:
     Textbook anchor: Appendix B §21.3.2–§21.3.3, Eq. (21-1)–(21-8).
     """
     incidents = [
-        ("L1_ACOUSTIC_CLIENT", {"erle_db": 2.5}),
-        ("L1_ACOUSTIC_CLIENT", {"effective_bw_hz": 3400.0}),
-        ("L2_FRONTEND_CODEC_VOCODER", {"vocoder_click_db": -6.0}),
-        ("L2_FRONTEND_CODEC_VOCODER", {"f0_err_cents": 190.0}),
-        ("L3_BACKBONE_KV_TMROPE", {"av_skew_ms": 140.0}),
-        ("L3_BACKBONE_KV_TMROPE", {"kv_vram_gib": 22.5, "gpu_vram_gib": 24.0}),
-        ("L4_ALIGNMENT_RL_HALLUCINATION", {"grpo_zero_var_frac": 0.66}),
-        ("L4_ALIGNMENT_RL_HALLUCINATION", {"wer_delta_pp": -12.0, "prosody_mos_drop": 0.85}),
-        ("L5_DUPLEX_ROLLBACK_TRANSPORT", {"barge_in_phantom_ratio": 0.78}),
-        ("L5_DUPLEX_ROLLBACK_TRANSPORT", {"bc_false_interrupt_rate": 0.55}),
-        ("L6_SERVING_QUANT_ECONOMICS", {"rtf_hop": 1.35}),
-        ("L6_SERVING_QUANT_ECONOMICS", {"cache_hit_rate": 0.05, "cost_per_min_usd": 0.42}),
+        ("L1_ACOUSTIC_CLIENT", "AEC_REFERENCE_BYPASS", {"erle_db": 2.5}),
+        ("L1_ACOUSTIC_CLIENT", "HFP_OR_PSTN_NARROWBAND", {"effective_bw_hz": 3400.0}),
+        ("L2_FRONTEND_CODEC_VOCODER", "VOCODER_CHUNK_BOUNDARY_CLICK", {"vocoder_click_db": -6.0}),
+        ("L2_FRONTEND_CODEC_VOCODER", "CODEC_TONAL_F0_COLLAPSE", {"f0_err_cents": 190.0}),
+        ("L3_BACKBONE_KV_TMROPE", "TMROPE_MULTICLOCK_DRIFT", {"av_skew_ms": 140.0}),
+        ("L3_BACKBONE_KV_TMROPE", "KV_PRESSURE_OR_ROPE_SHIFT_BUG", {"kv_vram_gib": 22.5, "gpu_vram_gib": 24.0}),
+        ("L4_ALIGNMENT_RL_HALLUCINATION", "GRPO_ZERO_VARIANCE_COLLAPSE", {"grpo_zero_var_frac": 0.66}),
+        ("L4_ALIGNMENT_RL_HALLUCINATION", "REWARD_HACKING_PROSODY_COLLAPSE", {"wer_delta_pp": -12.0, "prosody_mos_drop": 0.85}),
+        ("L5_DUPLEX_ROLLBACK_TRANSPORT", "BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE", {"barge_in_phantom_ratio": 0.78}),
+        ("L5_DUPLEX_ROLLBACK_TRANSPORT", "BACKCHANNEL_FALSE_INTERRUPTION", {"bc_false_interrupt_rate": 0.55}),
+        ("L6_SERVING_QUANT_ECONOMICS", "DECODE_BANDWIDTH_RTF_BREACH", {"rtf_hop": 1.35}),
+        ("L6_SERVING_QUANT_ECONOMICS", "QUADRATIC_PREFIX_CACHE_MISS_BILL_SHOCK", {"cache_hit_rate": 0.05, "cost_per_min_usd": 0.42}),
     ]
-    correct = 0
+    # Preserve the original layer-only score. Joint hits additionally require the expected fault.
+    correct = joint_correct = 0
     details = []
-    for expected_layer, tel in incidents:
+    for expected_layer, expected_code, tel in incidents:
         pred = diagnose_voice_fault(tel)
         ok = pred["layer"] == expected_layer
         correct += int(ok)
-        details.append({"expected": expected_layer, "predicted": pred["layer"], "fault_code": pred["fault_code"], "ok": ok})
+        joint_ok = ok and pred["fault_code"] == expected_code
+        joint_correct += int(joint_ok)
+        details.append({
+            "expected": expected_layer, "predicted": pred["layer"], "ok": ok,
+            "expected_fault_code": expected_code, "fault_code": pred["fault_code"], "joint_ok": joint_ok,
+        })
     return {
         "total": len(incidents),
         "correct": correct,
         "accuracy": round(correct / len(incidents), 4),
+        "joint_correct": joint_correct,
+        "joint_accuracy": round(joint_correct / len(incidents), 4),
         "details": details,
     }
 

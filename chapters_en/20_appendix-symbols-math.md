@@ -95,7 +95,7 @@ To make chapter-by-chapter lookup effortless, the core notation of the book is o
 |---|---|---|---|
 | $\mathbf{z}_t,\ \hat{\mathbf{z}}_t$ | Pre-quantization continuous latent vector and quantized reconstruction | $\mathbb{R}^{d_z}$ (typical $d_z\in\{128, 256, 512\}$) | Ch 0 §0.3, Ch 3 |
 | $\mathbf{e}_{q,k},\ a_{t,q}$ | Layer-$q$, entry-$k$ codebook vector and frame-$t$ discrete token ID | $\mathbb{R}^{d_z}$; $\{1,\dots,V_q\}$ (often $V_q=1024$ or $2048$) | Ch 0 §0.3, Ch 3 |
-| $\mathbf{r}_{t,q}$ | RVQ residual after stage $q$, $\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$ | $\mathbb{R}^{d_z}$ (expected residual energy decays with depth $q$) | Ch 0 §0.3, Ch 3 |
+| $\mathbf{r}_{t,q}$ | RVQ residual after stage $q$, $\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$ | $\mathbb{R}^{d_z}$, nonincreasing expected energy under optimal centroids, Eq. `(20-10)` | Ch 0 §0.3, Ch 3 |
 | $\beta_{\mathrm{cmt}},\ \operatorname{sg}[\cdot]$ | VQ commitment loss weight and straight-through stop-gradient operator | Typically $\beta_{\mathrm{cmt}}=0.25$ (range $[0.1, 1.0]$) | Ch 0 §0.3, Ch 3 |
 | $L_j,\ V_{\mathrm{FSQ}}$ | FSQ quantization levels in dimension $j$ and implicit vocabulary $\prod_{j=1}^{d_{\mathrm{fsq}}} L_j$ | Example: `[8, 5, 5, 5]` $\Rightarrow V_{\mathrm{FSQ}}=1000$ | Ch 0 §0.3, Ch 3 |
 | $R_{\mathrm{aud}}$ | Discrete audio token bitrate, $R_{\mathrm{aud}}=f_r\sum_{q=1}^Q \log_2 V_q$ | Mimi 8 books $\times 11\ \mathrm{bit}\times 12.5\ \mathrm{Hz} = 1.1\ \mathrm{kbps}$ (decimal) | Ch 0 §0.1, Ch 3 |
@@ -453,7 +453,9 @@ $$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \
 
 ### 20.4.2 Card 2: Neural Codecs, Multi-Stream Autoregression, GQA, and 3D TMRoPE
 
-1. **VQ-VAE straight-through estimator and monotone expected RVQ residual decay**: For continuous encoder latent $\mathbf{z}_t$, per-stage residual updates and the straight-through backward pass are (residual energy decays monotonically in expectation under optimal centroids, and pointwise if $\mathbf{0} \in \mathcal{E}_q$):
+1. **VQ-VAE straight-through estimator and RVQ residual energy.** For the current residual distribution, each cell’s conditional mean minimizes its squared error, so it does at least as well as zero reconstruction. Weighting by cell probabilities gives the expectation inequality in Eq. `(20-10)`. Including zero among nearest-neighbor candidates also guarantees nonincreasing energy for every sample.
+
+   Consider equiprobable residuals $0.1$ and $1.9$. With the sole centroid $1$, mean squared error falls from $(0.01+3.61)/2=1.81$ to $0.81$, yet the first squared error increases from $0.01$ to $0.81$. Adding a zero codeword keeps the first error at $0.01$.
 
 $$\begin{aligned}
 \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
@@ -542,7 +544,7 @@ This section examines 15 recurring real-world traps across omni-modal and speech
 **How to Read Figure 83 in Three Steps**:
 
 1. **Survey the three-color bar overview in Panel `(a)`**: The x-axis plots a relative harm index while each bar annotates the concrete physical or numerical failure magnitude. Rust-red Group 1 (`E20-01–05`) hits front-ends, quantization, and tensor memory (`NaN Crash`, `Grad` $10^{12}$, `68.4% Dead Codes`, `-2.2 dB`); gold Group 2 (`E20-06–10`) hits flow matching, RTF, units, and `SIM` (`2× Chord Rebound 7.21`, `10 s lag: 2500 ms`); navy Group 3 (`E20-11–15`) hits CTC, causal convs, RoPE, GQA, and WER (up to a `100 pp Phantom Swing`).
-2. **Trace the main backlog lines in Panel `(b)` (`E20-08` Hop RTF Backlog)**: The solid red curve divides `100 ms` by the `320 ms` overlapping window (`false RTF = 0.31`), masking `True RTF = 1.25` against the `80 ms` hop and causing live queueing backlog to climb linearly to `2500.0 ms` in `10 s`. By contrast, the dashed teal curve meeting the `80 ms` hop budget (`RTF = 0.81 < 1`) holds backlog bounded near `15 ms`.
+2. **Backlog in panel (b).** Exercise `E20-08` adds `80 ms` of audio per hop. Dividing `100 ms` of work by the `320 ms` window gives a misleading `0.31`. Actual RTF is `1.25`, so the red line accumulates $125\times(100-80)=2500\ \mathrm{ms}$ over `10 s`. With an initially empty queue and fixed `64.8 ms` service time, RTF is `0.81`. The dashed teal line stays at zero backlog with `15.2 ms` spare per hop.
 3. **Zoom into the top-left inset bar chart inside Panel `(b)` (`E20-04 Even-L FSQ Dead`)**: Skipping pre-shift in even-level FSQ drops only $1/4$ of levels in `1D`, yet dead-code rates compound as $1 - (3/4)^D$ from `1D` to `6D`, reaching the red-highlighted **`68.4%`** already at `4D`.
 
 Because Appendix A is an **on-demand reference manual**, these 15 convention-audit cards (retaining stable anchors `E20-01`–`E20-15` with collapsible hints and answers) are indexed for **targeted lookup** when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` to verify all 15 cards in one pass:
@@ -997,7 +999,7 @@ ok = "".join(c for c in dedup if c != "_")
 
 #### E20-12: `[T2 Derive]` 7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions
 
-**Problem**: Build a 3-layer dilated 1D convolution stack with `(kernel, dilation)` pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using Eq. `(20-9)`, compare symmetric `same` padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.
+**Problem**: Stack three dilated 1D convolutions with (kernel length, dilation) pairs $(3,1)$, $(3,2)$ and $(3,4)$. With seed `2026`, draw 40 standard normal inputs followed by three zero-mean Gaussian kernels with standard deviation $0.5$. Set $t_0=20$ and add a single impulse of $5.0$ at $t_0+1$ only. Use Eq. `(20-9)` to compare symmetric and causal left padding on lookahead, contaminated outputs through $t_0$ and peak leakage.
 
 <details>
 <summary>💡 Hint</summary>
@@ -1021,7 +1023,7 @@ $$
 <details>
 <summary>✅ Final Answer</summary>
 
-Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing Eq. `(20-9)`'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.
+With symmetric padding, the impulse affects $7$ outputs through $t_0$ with peak leakage $1.410685$. Adding $5.0$ at every sample from $t_0+1$ onward gives a sustained step that affects the same $7$ positions with peak leakage $5.450844$. Strict causal left padding in Eq. `(20-9)` gives zero leakage for both inputs.
 
 ```python
 # ❌ Bug: symmetric padding peeks 7 future samples across 3 dilated conv layers
