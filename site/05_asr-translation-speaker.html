@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -517,7 +532,7 @@ window.MathJax = {
 <p>在真实生产环境中，把声波变成可用文字远不止声学建模本身。静音段诱发的字幕幻觉、生僻品牌词漏识、流式字幕反复闪回、数字成语被误改写的逆文本归一化事故，以及多人重叠发言时的身份串轨，才是决定语音系统能否上线的真正瓶颈。</p>
 <blockquote>
 <p><strong>全章“由点及面”路线图</strong>：本章按真实信号流串联四大关卡——<code>§5.1 听清字</code>（从 CTC/RNN-T 格点到 LLM-ASR）→ <code>§5.2 稳流式</code>（分块端点、热词、静音防幻觉与后 ASR 文本层）→ <code>§5.3 边听边译</code>（Wait-$k$/LAAL、自适应读写与等时配音）→ <code>§5.4 分清谁在说</code>（声纹验证、日志与重叠转写）。</p>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已完成第 0 章 <code>§0.4.1</code> 的一维 CTC 与第 1～4 章基础。首遍阅读可先通读核心主干并跳过 <code>[★★ 进阶选读]</code>；纯 NumPy 零 GPU 核位于 <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> 与 <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>，18 道练习入口为 <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已完成第 0～4 章基础，一维 CTC 见<a href="#sec-5-1-1">§5.1.1</a>。首遍阅读可先通读核心主干并跳过 <code>[★★ 进阶选读]</code>；纯 NumPy 零 GPU 核位于 <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> 与 <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>，20 道练习入口为 <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>。</p>
 <p><strong>最小操作指标盒 #2（按需速查，详表与陷阱见第 14 章）</strong></p>
 <ul>
 <li><strong>词/字错误率（§5.1–5.2 立即用到）</strong>：$\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$、$\mathrm{CER}\ (\downarrow)$，由替换、删除、插入数除以参考长度 $N$ 定义（与第 3 章判别器 $\mathcal{D}_\phi$ 区分）。跨模型对比须锁定一致的大小写、标点与口语填充词归一化脚本（<code>→ 第 14 章</code>）。</li>
@@ -729,7 +744,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 \alpha_{\mathrm{TDT}}(t, u) &= \sum_{d=1}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u)\, P_{\mathrm{tok}}(\varnothing \mid t-d, u)\, P_{\mathrm{dur}}^{(\varnothing)}(d \mid t-d, u) \\
 &\quad + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\, P_{\mathrm{tok}}(y_u \mid t-d, u-1)\, P_{\mathrm{dur}}(d \mid t-d, u-1)
 \end{aligned} \tag{5-7}$$</p>
-<p><strong>退化极限自检</strong>：当令 $D_{\max}=1$，并强制非空白转移取 $P_{\mathrm{dur}}(d=0)=1$、空白转移取 $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ 时，<a class="eq-ref" href="#eq-5-7">式 (5-7)</a> 第一项仅留 $d=1$、第二项仅留 $d=0$，与标准 RNN-T 的<a class="eq-ref" href="#eq-5-4">式 (5-4)</a> 逐项重合。</p>
+<p><strong>退化极限自检</strong>。空白符必须单独指定时长分布。如果非空白时长的概率全在零步，直接剔除零步再归一会除以零。当令 $D_{\max}=1$，并强制非空白转移取 $P_{\mathrm{dur}}(d=0)=1$、空白转移取 $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ 时，<a class="eq-ref" href="#eq-5-7">式 (5-7)</a> 第一项仅留 $d=1$、第二项仅留 $d=0$，与标准 RNN-T 的<a class="eq-ref" href="#eq-5-4">式 (5-4)</a> 逐项重合。</p>
 <p>在 <code>E05-04</code> 中，该退化误差精确为 <code>0.0</code>。对一段 $T=100$ 帧、含 $16$ token 的话语，标准 RNN-T 需 $116$ 次联合网络求值，而 $D_{\max}=4$ 的 TDT 仅需 <strong>$33$ 次</strong>（减少 $71.55\%$、加速 <strong>$3.515\times$</strong>），且天然产出词级时间戳。这正是 NVIDIA <strong>Parakeet-TDT</strong> 吞吐领先的底层数学原因。</p>
 <h3 id="sec-5-1-4">5.1.4 AED、Whisper 解剖与 Encoder–Projector–LLM 架构</h3>
 <p>与强制单调对齐的 CTC / RNN-T 不同，<strong>注意力编码器-解码器（AED）</strong>直接通过全局交叉注意力自回归建模目标序列：</p>
@@ -830,7 +845,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <td><strong>Qwen3-ASR-1.7B</strong>（含 0.6B）</td>
 <td>AuT 编码器 + Qwen3</td>
 <td>8-Set: <strong>5.59</strong></td>
-<td>$836\times$（H200）</td>
+<td>八集未测，九集 $836\times$（H200）</td>
 <td>Apache-2.0；30 语与 22 中文方言（<code>2601.21337</code>）</td>
 </tr>
 <tr>
@@ -1022,9 +1037,9 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p>生产语音智能体的大量故障并不出在声学模型，而出在 ASR 输出与下游大语言模型之间的<strong>后 ASR 文本接口</strong>。这一薄层承担三项核心职责：</p>
 <ol>
 <li><strong>语义感知逆文本归一化（ITN）与禁转区间保护</strong>：声学识别天然输出口语形式（<code>"二零二六年十二月七日下午三点半"</code>），而下游工具调用、账单检索与字幕阅读需要规范书面形式（<code>"2026年12月7日下午3:30"</code>）。传统基于加权有限状态机（WFST，如 WeTextProcessing / NeMo Sparrowhawk）的规则引擎速度快、可解释，却难以分辨上下文歧义。<strong>DF-ASR</strong>（Zhang et al., <code>arXiv:2609.02901</code>）确立了 <strong><code>REQUIRE-ITN</code> 与 <code>FORBID-ITN</code> 协议</strong>：日期、金额、百分比与时刻必须格式化，而成语（<code>"一心一意"</code>）、约数（<code>"三五个人"</code>）与惯用词（<code>"万一"</code>）属于禁转保护区间。实验 <code>E05-11</code> 中，朴素数字转换器会把 <code>"三五个人花了三百五十元"</code> 错改成 <code>"35个人花了350元"</code>，开启 <code>FORBID-ITN</code> 门控后双指标均达 <strong><code>100%</code></strong>。面向实时场景，Read-Tag-Write 流式神经 ITN（<code>arXiv:2610.19492</code>）进一步实现了增量格式化。</li>
-<li><strong>流式部分结果稳定器（LocalAgreement-2 与 LCP + 重复投票）</strong>：流式 ASR 每 $100\ \mathrm{ms}$ 吐出一次中间假设，句尾常出现“今天天 → 今天甜气 → 今天天气”的回退闪回，直接送入下游大模型或 TTS 会引发重复触发。最简洁的工业基线是 <strong>LocalAgreement-2</strong>（连续两步解码输出的最长公共前缀一致才提交，对应 $W=2, m_{\mathrm{vote}}=2$）；更稳健的滑窗稳定器维护长度为 $W$（如 $W=4$）的队列 $\mathcal{Q}_t$，仅当某前缀在队列中出现至少 $m_{\mathrm{vote}}$ 次，或满窗最长公共前缀（LCP）严格长于已提交前缀 $\mathbf{c}_{t-1}$ 时，才单调向右推进 $\mathbf{c}_t$：</li>
+<li><strong>流式部分结果稳定器</strong>。在最近 $W$ 条识别假设组成的队列 $\mathcal Q_t$ 内，$\mathrm{cnt}_W$ 统计完整字符串出现次数。相同前缀、不同尾部的两条假设各自计票。某个整串达到 $m_{\mathrm{vote}}$ 票即可成为候选，窗口满后再加入按字符求得的最长公共前缀，空格也算字符。只考虑能延续已提交内容的候选，按长度、票数、最近出现位置依次择优。取 $W=m_{\mathrm{vote}}=2$ 就得到 LocalAgreement-2。</li>
 </ol>
-<p id="eq-5-15" class="equation-anchor">$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t)\right\} \tag{5-15}$$</p>
+<p id="eq-5-15" class="equation-anchor">$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$</p>
 <p>其中 $\preceq$ 表示前缀关系。下表以 <code>LocalAgreement-2</code>（$W=2, m_{\mathrm{vote}}=2$）视角追踪前 5 步真实流式抖动，直观展示“已提交区为何纹丝不动”：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（步 / 原始假设）"><table>
 <thead>
@@ -1147,7 +1162,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 </tbody>
 </table></div>
 <h2 id="sec-5-3">5.3 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0</h2>
-<p>跨语种实时交流要求系统把源语言语音翻译为目标语言文本（<strong>S2TT</strong>）或直接合成为目标语言语音（<strong>S2ST</strong>），并且在说话人尚未讲完一整句时即开始边听边译（<strong>同声传译，Simultaneous Interpretation</strong>）。本节系统展开同声传译策略、工业级旗舰架构、等时配音与跨语种音色保真，并与第 19 章 §19.1 的声调和语码转换核心专题建立直通桥接。</p>
+<p>跨语种实时交流要求系统把源语言语音翻译为目标语言文本（<strong>S2TT</strong>）或直接合成为目标语言语音（<strong>S2ST</strong>），并且在说话人尚未讲完一整句时即开始边听边译（<strong>同声传译，Simultaneous Interpretation</strong>）。本节系统展开同声传译策略、工业级旗舰架构、等时配音与跨语种音色保真，衔接<a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4 的声调坍塌</a>与<a href="#sec-5-2-5">§5.2.5 的语码转换</a>。</p>
 <h3 id="sec-5-3-1">5.3.1 级联瓶颈与端到端离散单元 / 延迟流演进</h3>
 <p>传统语音翻译采用三级级联 <code>ASR → 文本机器翻译（MT）→ TTS</code>，优势是模块化且能直接复用最强文本大模型，却存在三项结构性短板：</p>
 <ol>
@@ -1439,7 +1454,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </tbody>
 </table></div>
 <h3 id="sec-5-5-2">5.5.2 20 道零 GPU 练习（E05-01 ～ E05-20）</h3>
-<p>以下 18 道练习均由纯 NumPy 零 GPU 确定性脚本实现，算法核位于 <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> 与 <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>，统一入口为 <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>，试听资产由 <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> 确定性合成。在仓库根目录运行以下命令可在 $0.5\ \mathrm{s}$ 内完整核验全部 18 组数值结果与 6 段试听音频：</p>
+<p>以下 20 道练习均由纯 NumPy 零 GPU 确定性脚本实现，算法核位于 <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> 与 <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>，统一入口为 <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>，试听资产由 <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> 确定性合成。在仓库根目录运行以下命令可在 $0.5\ \mathrm{s}$ 内完整核验全部 20 组数值结果与 6 段试听音频：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch05.chapter05_experiments
 .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
 </code></pre>
@@ -1501,6 +1516,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <ul>
 <li><strong>Step 2（英文开启归一化）</strong>：统一小写并去除标点与填充词 <code>"uh"</code> 后，两句同为 $6$ 词序列 <code>["hello", "it", "costs", "twenty", "dollars", "today"]</code>，编辑数为 $0$，$\mathrm{WER} = \mathbf{0.0\%}$。</li>
 <li><strong>Step 3（中文 CER）</strong>：去句号后参考长 $8$ 字，<code>"三"→"四"</code> 与 <code>"会"→"回"</code> 计 $N_S=2, N_D=0, N_I=0$，得 $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$。</li>
+<li>命令行结果中的 <code>worked_example</code> 对应原句，其余字段演示货币与拼写变化。</li>
 </ul>
 </details>
 <p><a id="e05-02"></a></p>
@@ -1551,12 +1567,12 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </details>
 <p><a id="e05-04"></a></p>
 <h4 id="e05-04-heading">E05-04：<code>[核心手算]</code> TDT 跳帧加速比与 RNN-T 精确退化极限</h4>
-<p><strong>题目</strong>：（1）依据式 <a class="eq-ref" href="#eq-5-6">(5-6)</a> 与 <a class="eq-ref" href="#eq-5-7">(5-7)</a>，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个 token（每词起音位于 $t = 6i+2$ 且声学跨度为 $4$ 帧，词间有 $2$ 帧静音，末词结束后剩 $2$ 帧静音）的话语，对比标准 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的 TDT 联合网络求值次数、削减比例与加速比。</p>
+<p><strong>题目</strong>：（1）依据式 <a class="eq-ref" href="#eq-5-6">(5-6)</a> 与 <a class="eq-ref" href="#eq-5-7">(5-7)</a>，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个 token（每词起音位于 $t = 6i+2$ 且声学跨度为 $4$ 帧，词间有 $2$ 帧静音，末词结束后剩 $4$ 帧静音）的话语，对比标准 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的 TDT 联合网络求值次数、削减比例与加速比。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>破题直觉</strong>：对 $D_{\max}=4$ 逐段数一数步数：词前 2 帧静音用 1 次空白跳（$d=2$），16 个 4 帧词各用 1 次非空白跳（$d=4$），15 个 2 帧词间静音各用 1 次空白跳（$d=2$），尾端 2 帧静音再加 1 次空白跳！</li>
-<li><strong>常见误区</strong>：别漏算“首个词前的 2 帧前导静音”与“末词后的 2 帧尾随静音”；同时记住空白符禁止 $d=0$。</li>
+<li><strong>破题直觉</strong>：对 $D_{\max}=4$ 逐段数一数步数：词前 2 帧静音用 1 次空白跳（$d=2$），16 个 4 帧词各用 1 次非空白跳（$d=4$），15 个 2 帧词间静音各用 1 次空白跳（$d=2$），尾端 4 帧静音再加 1 次空白跳！</li>
+<li><strong>常见误区</strong>：别漏算“首个词前的 2 帧前导静音”与“末词后的 4 帧尾随静音”；同时记住空白符禁止 $d=0$。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1569,7 +1585,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>✅ 最终答案</summary>
 <ul>
 <li><strong>Step 2（标准 RNN-T 与 $D_{\max}=1$ 求值数）</strong>：标准 RNN-T 必须执行 $T=100$ 次横向空白与 $U=16$ 次纵向吐字，共 $100 + 16 = \mathbf{116}$ 次 Joiner 求值；$D_{\max}=1$ 允许发射非空白时同步前跳 $1$ 帧，每次吐字省下 $1$ 次空白，降至 $116 - 16 = \mathbf{100}$ 次。</li>
-<li><strong>Step 3（$D_{\max}=4$ 加速比核算）</strong>：$16$ 个跨度为 $4$ 帧的词各只需 $1$ 次斜跳（$d=4$，共 $16$ 次）；前导 $2$ 帧静音（$1$ 次）、$15$ 段 $2$ 帧词间静音（$15$ 次）与尾端 $2$ 帧静音（$1$ 次）各只需 $1$ 次空白横跳（$d=2$，共 $17$ 次）。合计仅 $16 + 17 = \mathbf{33}$ 次求值，削减 $(116-33)/116 = \mathbf{71.55\%}$，提速 $116/33 = \mathbf{3.515\times}$。</li>
+<li><strong>Step 3（$D_{\max}=4$ 加速比核算）</strong>：$16$ 个跨度为 $4$ 帧的词各只需 $1$ 次斜跳（$d=4$，共 $16$ 次）；前导 $2$ 帧静音（$1$ 次）、$15$ 段 $2$ 帧词间静音（$15$ 次）共需 16 次空白跳。末词占 $[92,96)$，剩余 4 帧静音再跳一次，空白共 17 次。合计仅 $16 + 17 = \mathbf{33}$ 次求值，削减 $(116-33)/116 = \mathbf{71.55\%}$，提速 $116/33 = \mathbf{3.515\times}$。</li>
+<li><code>worked_example</code> 对应本题 100 帧输入，其余字段保留 150 帧扩展例。</li>
 </ul>
 </details>
 <p><a id="e05-05"></a></p>
@@ -2062,7 +2079,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2752,6 +2769,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2853,6 +2872,26 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

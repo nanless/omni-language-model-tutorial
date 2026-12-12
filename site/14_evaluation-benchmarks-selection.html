@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -461,7 +476,7 @@ window.MathJax = {
 <li><a href="#sec-14-7">14.7 [★★ 进阶选读] Bradley-Terry 极大似然置信区间、代理校准与非半正定 FAD</a></li>
 <li><a href="#sec-14-7-1">14.7.1 Bradley-Terry 极大似然估计与自助法 95% 置信区间</a></li>
 <li><a href="#sec-14-7-2">14.7.2 代理指标的校准曲线与天花板失效诊断</a></li>
-<li><a href="#sec-14-7-3">14.7.3 无偏 $\mathrm{FAD}_\infty$ 外推与非半正定矩阵平方根陷阱</a></li>
+<li><a href="#sec-14-7-3">14.7.3 减偏 $\mathrm{FAD}_\infty$ 外推与非半正定矩阵平方根陷阱</a></li>
 <li><a href="#sec-14-8">14.8 本章失效边界总账与 16 道零 GPU 动手练习（E14-01 ～ E14-16）</a></li>
 <li><a href="#sec-14-8-1">14.8.1 本章核心机制的一句话可证伪失效边界总账</a></li>
 <li><a href="#sec-14-8-2">14.8.2 本章 16 道零 GPU 动手练习（E14-01 ～ E14-16）</a></li>
@@ -522,7 +537,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 14 章 数据集、定量榜单、评测红线与系统选型验收</h1>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b（Gate 1A+2b）</strong>，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>数据工程）的核心流程。本章是一门面向工程落地与初学者的<strong>评测与选型方法论课</strong>，聚焦“如何识破失真榜单、如何手算核心指标、如何穿透四层开源许可、如何用硬约束帕累托选型”；全书 88 项语料/基准全谱、完整 SOTA 细表与 247 仓许可台账统一归档于 Layer-2 参考手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a> 及快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。正文采用双轨编排：<strong>§14.1～§14.6</strong> 为工程必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§14.7</strong>。全部 16 道零 GPU 验证代码位于 <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 1A + 2b（Gate 1A+2b）</strong>，默认读者已了解第 0 章的基础概率、线性代数与信息论概念，并熟悉第 3～12 章（含<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>数据工程）的核心流程。本章是一门面向工程落地与初学者的<strong>评测与选型方法论课</strong>，聚焦“如何识破失真榜单、如何手算核心指标、如何穿透四层开源许可、如何用硬约束帕累托选型”；全书 88 项语料/基准全谱、完整 SOTA 细表与 251 仓许可台账统一归档于 Layer-2 参考手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a> 及快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。正文采用双轨编排：<strong>§14.1～§14.6</strong> 为工程必修主干，首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 <strong>§14.7</strong>。全部 16 道零 GPU 验证代码位于 <a href="../codes/chapters/ch14/chapter14_experiments.py"><code>chapter14_experiments.py</code></a>。</p>
 </blockquote>
 <p>在前十三章里（含第 9 章数据工程），我们依次拆解了听觉前端、神经编解码器、全模态主干、语音识别与合成、通用音频推理、全双工对话、强化学习与流式部署。当工程团队真正要把一套语音或全模态系统推向生产时，最棘手的问题往往不再是“能否跑通一次演示”，而是三个冷峻的现实追问：如何审计评测数据污染与分片泄漏、如何辨别真伪难分的榜单分数、以及怎样在延迟、成本、精度与法律合规的四重硬约束下做出经得起复盘的选型决策。</p>
 <p>在语音与音频人工智能领域，失真的评测比没有评测更具误导性。一份忽略文本归一化口径的词错率表格，能凭空抹掉数个百分点的格式错误；一段跨听测面板拼凑的绝对平均意见分（MOS），可能仅仅反映听评员的参考锚点漂移；一款仓库首页写着宽松代码许可的零样本合成模型，其权重可能因训练语料条款而无法合法商用。</p>
@@ -557,7 +572,7 @@ window.MathJax = {
 <td><a href="#e14-08"><code>E14-08</code></a> ～ <a href="#e14-13"><code>E14-13</code></a></td>
 </tr>
 <tr>
-<td>Bradley–Terry 置信区间、LLM 评审校准与无偏 $\mathrm{FAD}_\infty$ 外推（<a href="#sec-14-7">§14.7</a>）</td>
+<td>Bradley–Terry 置信区间、LLM 评审校准与减偏 $\mathrm{FAD}_\infty$ 外推（<a href="#sec-14-7">§14.7</a>）</td>
 <td><a class="eq-ref" href="#eq-14-11">式 (14-11)</a> ～ <a class="eq-ref" href="#eq-14-17">式 (14-17)</a></td>
 <td>—</td>
 <td><a href="#e14-14"><code>E14-14</code></a> ～ <a href="#e14-16"><code>E14-16</code></a></td>
@@ -704,7 +719,7 @@ $$</p>
 <blockquote>
 <p><strong>🎧 用耳朵验证红线四（跨章直连第 13 章探针音频）</strong>：为何“转写 WER 没变”不等于“声音没坏”？直接点听第 13 章的两组反例——<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">声码器全 INT4 金属蜂鸣</a><audio class="audio-sample" controls preload="none" aria-label="声码器全 INT4 金属蜂鸣" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">请使用上方 WAV 链接下载。</audio>（对照 <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">FP32 参考</a><audio class="audio-sample" controls preload="none" aria-label="FP32 参考" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">请使用上方 WAV 链接下载。</audio>）与 <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">编码器 W4A4 高频擦音糊化</a><audio class="audio-sample" controls preload="none" aria-label="编码器 W4A4 高频擦音糊化" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">请使用上方 WAV 链接下载。</audio>（对照 <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">W4A8 安全档</a><audio class="audio-sample" controls preload="none" aria-label="W4A8 安全档" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">请使用上方 WAV 链接下载。</audio>），几秒钟就能建立不可替代的听觉直觉。</p>
 </blockquote>
-<p>类似现象也出现在编解码与声调语言中：Meta T-Mimi（<code>arXiv:2601.20094</code>）证实全 4-bit 量化令 PESQ 从 <code>3.21</code> 骤降至 <code>2.32</code>，唯有将贴近波形输出端的末两层与线性头保留 FP32 方能保住 <code>3.16</code>；Osakuade 与 King（<code>arXiv:2604.07467</code>）证明离散 k-means 语音单元会系统性剥离普通话与约鲁巴语的声调信息。因此，任何前端降噪、压缩或量化改动在放行前，都必须同步通过<strong>副语言情感、声调基频轮廓与 4～8 kHz 高频擦音</strong>三类伪影探针核查。</p>
+<p>T-Mimi 报告（arXiv:2601.20094）中，收敛后的全精度和混合精度 PESQ 分别为 3.21 和 3.16。训练 50k 步时，8 位和 4 位结果为 2.74 和 2.32。位宽效应应在同一训练阶段比较。声调语言还需核对基频轨迹（arXiv:2604.07467）、高频擦音和副语言线索。</p>
 <hr />
 <h2 id="sec-14-3">14.3 客观指标数学内核、WER 归一化陷阱与相似度失真剖析</h2>
 <h3 id="sec-14-3-1">14.3.1 最小编辑距离 WER / CER / MER 与多说话人 cpWER</h3>
@@ -842,7 +857,7 @@ $$</p>
 <p>按“左看 5 句英文四档归一化 → 右看中英混读 CER vs. MER 校准 → 记住双边锁定铁律”三步读 <strong><a class="fig-ref" href="#fig-65">图 65</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 英文归一化四柱（<code>E14-02</code>，<code>↓ WER 越低越真实</code>）</strong>：上表 5 句里其实只有 <code>Boston → Austin</code> 这 <strong>1 处真错</strong>（绿虚线 <code>1/33 = 3.03%</code>）。但不做归一化直接逐词比对会算出 <strong><code>62.50%</code></strong>，仅做小写去标点仍高达 <strong><code>44.12%</code></strong>；双边同步运行 Whisper 规则精准还原出 <strong><code>3.03%</code></strong>；而一旦粗心只归一化假设句、漏掉参考句（最右红柱），错配反而炸出 <strong><code>71.88%</code></strong>（凭空制造 <strong><code>+68.85 pp</code></strong> 幽灵误差，<code>E14-02</code> 未舍入精确差 <code>68.84 pp</code>）。</li>
-<li><strong>再看右图 <code>(b)</code> 中英混读（Code-Switching）三组对照（<code>E14-03</code>）</strong>：蓝柱对应语义完全等价的混读句（理想 <code>0.00%</code>），红斜纹柱对应仅把 1 个英文词 <code>"Whisper"</code> 误识成 <code>"WavLM"</code> 的 6 单元句 <code>"请打开 Whisper 模型"</code>。不安全英文空格正则把全句无空格汉字黏在一起，等价句竟报 <code>40.00%</code>、单错词飙到 <strong><code>60.00%</code></strong>；纯字符 <code>CER</code> 则把 <code>Whisper → WavLM</code> 逐字母计成 6 处编辑，将 1 词错识夸大成 <code>6/12 =</code> <strong><code>50.00%</code></strong>；唯有推荐的 <strong><code>MER</code></strong>（汉字按字、英文按词）准确给出等价句 <strong><code>0.00%</code></strong> 与单错词 <code>1/6 =</code> <strong><code>16.67%</code></strong>！</li>
+<li><strong><a class="fig-ref" href="#fig-65">图 65</a>(b) 的混读例句（<code>E14-03</code>）</strong>。蓝柱为等价句，红柱把“请打开 Whisper 模型”的 Whisper 换成 WavLM。按空格切分，参考是“请打开、whisper、模型”三个单元，WER 为 1/3（33.33%）。按字符计，CER 为 6/12（50.00%）。汉字按字、英文按词，MER 为 1/6（16.67%）。</li>
 <li><strong>工程落地动作</strong>：任何 ASR 报告都须锁定“参考与假设双边同一脚本”，中英混读一律改报 <code>MER</code>，并同时披露原始与归一化两套读数。</li>
 </ol>
 <h3 id="sec-14-3-3">14.3.3 <code>SIM-o</code> 与 <code>SIM-r</code> 的超球面染色偏置与排名反转</h3>
@@ -873,7 +888,7 @@ $$</p>
 <p>严格按从左到右 <code>(a) → (b) → (c)</code> 三步读 <strong><a class="fig-ref" href="#fig-66">图 66</a></strong>，把主观与代理评测的三大陷阱一次钉牢：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 红线一（跨面板 MOS 漂移 vs. 同面板 CMOS）</strong>：中央竖虚线把两把独立标尺清晰隔开——左侧蓝刻度对应绝对 MOS（1～5），同一段音频在弱锚点面板拿 <code>3.818</code>、在强锚点面板骤降至 <code>2.989</code>，凭空造出 <strong><code>Δ = +0.83 分</code></strong> 的假落差；右侧青刻度对应配对 CMOS，以 <code>CMOS = 0 基线</code> 起步测得 <strong><code>+1.345 ± 0.091</code></strong>，彻底消除锚点漂移并大幅收窄置信区间。</li>
-<li><strong>再看中图 <code>(b)</code> 红线二（UTMOS 天花板压缩）</strong>：横轴为真人盲听 Bradley-Terry MOS，灰色点线是理想一致线 $y=x$。当语音质量进入右侧淡红 <strong><code>&gt;4.1 压缩区</code></strong> 时，红实线 <code>UTMOS</code> 不仅饱和，还在最右端向下拐头（过平滑语音反超自然真人声），而绿虚线 <code>TTSDS2</code>（$\rho = 0.67$）仍沿理想对角线稳健单调上升。</li>
+<li><strong>中图 (b)</strong> 用七个示意点展示饱和效应。绿线严格递增，这七点的秩相关为 1。标注的 0.67 来自另一项评测。E14-15 使用八个观测值，需另算。</li>
 <li><strong>最后看右图 <code>(c)</code> 红线三（SIM-o vs. SIM-r 染色排名反转）</strong>：绿色实柱（规范 <code>SIM-o</code>）清楚显示高保真编解码器 A（<code>0.7867</code>）大胜强染色编解码器 B（<code>0.6019</code>）；但切换到红斜纹柱（<code>SIM-r</code>）后，B 借共同染色项 <code>+0.26</code> 暴涨至 <strong><code>0.8609</code></strong> 反超 A（<code>0.7911</code>），造成排名彻底反转。</li>
 </ol>
 <blockquote>
@@ -906,7 +921,7 @@ $$</p>
 <tr>
 <td><strong>分布与同步指标</strong></td>
 <td><strong><code>fadtk</code> $\mathrm{FAD}_\infty$</strong>（$\downarrow$）、<strong>KLD</strong>（$\downarrow$）、<strong>CLAP</strong>（$\uparrow$）、<strong>TTSDS2</strong>（$\uparrow$）、<strong>DeSync</strong>（$\downarrow$）</td>
-<td><code>DeSync</code> <code>&lt;0.4 s</code> 音画紧锁；<code>TTSDS2</code> 跨五轴均 $\rho=0.67$ 稳健；$\mathrm{FAD}_\infty$ 须 $n \ge 5d$ 外推</td>
+<td><code>DeSync</code> <code>&lt;0.4 s</code> 音画紧锁；<code>TTSDS2</code> 跨五轴均 $\rho=0.67$ 稳健；$\mathrm{FAD}_\infty$ 须检查外推区间</td>
 <td>音频/音乐生成逼真度、图文匹配与音画同步；CLAP 缺乏事件顺序感知</td>
 </tr>
 <tr>
@@ -1004,7 +1019,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">7.41（EN-v1）</td>
 <td style="text-align: right;">11.79</td>
-<td style="text-align: right;">13,715 / <strong>21,435</strong></td>
+<td style="text-align: right;">七集 13,715 / 九集 21,435</td>
 <td>Apache-2.0（<code>2609.20104</code>）；超快非自回归</td>
 </tr>
 <tr>
@@ -1012,7 +1027,7 @@ $$</p>
 <td style="text-align: right;"><strong>5.59</strong></td>
 <td style="text-align: right;">6.15</td>
 <td style="text-align: right;">9.93</td>
-<td style="text-align: right;">836（0.6B 128 并发吞吐 <code>2,000×</code>）</td>
+<td style="text-align: right;">九集 H200 836（0.6B 128 并发吞吐 <code>2,000×</code>）</td>
 <td>Apache-2.0；30 语 + 22 方言</td>
 </tr>
 <tr>
@@ -1028,7 +1043,7 @@ $$</p>
 <td style="text-align: right;">6.05 / 6.32</td>
 <td style="text-align: right;">N/A / 6.95</td>
 <td style="text-align: right;">N/A / 11.50</td>
-<td style="text-align: right;">3,386 / <strong>14,320</strong></td>
+<td style="text-align: right;">八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320</td>
 <td><strong>CC-BY-4.0</strong>；高吞吐速度标杆</td>
 </tr>
 <tr>
@@ -1045,7 +1060,7 @@ $$</p>
 <ol>
 <li><strong>先看基线跨版位移</strong>：同一款 <code>Whisper-large-v3</code> 从经典 8 集换到 2026 9 集，WER 从 <code>7.44%</code> 涨到 <code>8.24%</code>（<code>+0.80 pp</code>），因为新加入的 <code>URGENT24</code> 含噪赛道高达 <code>13.73%</code>。因此绝不跨列把 8 集的 <code>5.63%</code> 和 9 集的 <code>4.97%</code> 直接相减。</li>
 <li><strong>盯紧 <code>N/A</code> 防臆测</strong>：表中未测交集标 <code>N/A</code>，表示论文未公布该口径，必须回看同列可比基线，例如同在 9 集下对比 <code>Cohere 4.97%</code>、<code>Qwen3-ASR 6.15%</code> 与 <code>Whisper-v3 8.24%</code>。</li>
-<li><strong>在速度-精度二维面圈出帕累托前沿</strong>：经典 8 集（单卡 H200 同口径）上 <code>Qwen3-ASR-1.7B</code>（<code>5.59%, 836×</code>）在精度与吞吐双维严格支配 <code>Canary-Qwen-2.5B</code>（<code>5.63%, 418×</code>），与 <code>Parakeet-TDT v2</code>（<code>6.05%, 3386×</code>）共同构成二维非支配前沿；2026 9 集上 <code>Cohere Transcribe 2</code> 与 <code>Granite 5.0 TurboCTC</code> 进一步把速度-抗噪前沿向外推。</li>
+<li><strong>比较有成对观测的系统</strong>。经典八集的 <a href="https://arxiv.org/html/2510.06961v1">Open ASR 实验</a> 使用 A100，显存允许时批量为 64。Canary 和 Parakeet v2 分别在错率和吞吐上占优。Qwen3-ASR 的八集错率为 5.59%，缺同条件速度。H200 上的 836× 对应九集记录，不能移到八集。</li>
 <li><strong>补看中文独立同口径分集</strong>：中文转写不能套英文 Open ASR，须查 <code>Qwen3-ASR</code> 表 3——AISHELL-2 <code>2.71%</code>、SpeechIO <code>2.88%</code> 全面领先 <code>Whisper-v3</code>（<code>5.06% / 7.56%</code>）——以及中文 4 集标杆 <strong><code>FireRedASR2S</code></strong>（均 CER <code>2.89%</code>，<code>2603.10420</code>；详表见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>）。</li>
 </ol>
 <h3 id="sec-14-4-2">14.4.2 矩阵 2：零样本 TTS 与前沿表现力锚点</h3>
@@ -1080,7 +1095,7 @@ $$</p>
 <td>12.5 Hz 双轨</td>
 <td style="text-align: right;"><strong><code>1.24</code></strong> / N/A</td>
 <td style="text-align: right;"><code>0.77</code> / N/A</td>
-<td>N/A；<strong>Apache-2.0</strong>，<code>97 ms</code> TTFA</td>
+<td>N/A；<strong>Apache-2.0</strong>，<a href="https://arxiv.org/html/2601.15621v1">101 ms</a> 首包（单并发，97 + 4 ms），并发 3/6 时为 195/333 ms</td>
 </tr>
 <tr>
 <td><strong>CosyVoice 3（RL, 1.5B）</strong></td>
@@ -1132,7 +1147,7 @@ $$</p>
 <tr>
 <td><strong>Qwen-TTS-Tokenizer-12Hz</strong>（因果 80 ms）</td>
 <td><code>12.5 Hz</code> / <code>2.20 kbps</code></td>
-<td style="text-align: right;"><code>3.21</code></td>
+<td style="text-align: right;"><a href="https://arxiv.org/html/2601.15621v1">3.21</a> （自报）</td>
 <td style="text-align: right;"><strong><code>0.96</code></strong></td>
 <td style="text-align: right;"><strong><code>4.16</code></strong> / <strong><code>0.95</code></strong></td>
 <td><strong>Apache-2.0</strong> 因果标杆</td>
@@ -1163,8 +1178,10 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<p>同表比较应查 <a href="https://arxiv.org/pdf/2602.10934#page=8">MOSS 表 2</a>。在英文测试上，16 级 MOSS 和 Qwen 的 PESQ-WB 分别为 3.41 与 3.19，差值为 0.22。中文测试对应为 2.96 与 2.62。</p>
 <p>另记两项独立极值：<strong>NeuCodec</strong>（<code>2509.09550</code>，Apache-2.0，50 Hz / 0.80 kbps FSQ，RTF <code>0.003</code>）与 <strong>TaDiCodec</strong>（<code>2508.16790</code>，6.25 Hz 文本感知扩散压至 <code>87.5 bps</code>）。</p>
 <h3 id="sec-14-4-4">14.4.4 矩阵 4：通用音频理解、副语言与声学推理前沿</h3>
+<p>复核 MMAU 时，记录评分器版本，将覆盖率和已评正确率分列。预测缺键和空字符串对分母的影响不同，见 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1B.1</a> 的两题示例。</p>
 <p>聚焦 <strong>MMAU</strong>（原版与 <code>v05.15.25</code> 差 5–6 pp）、<strong>MMAU-Pro</strong>（49 技能）、<strong>MMAR</strong>（四层推理）与 <strong>VoiceBench</strong>（需防 TTS 文本污染），压缩至 6 列。十项细分推理与幻觉基准如 <code>SAKURA</code>、<code>HalluAudio</code>、<code>WildSpeech-Bench</code> 与 <code>IFEval-Audio</code> 的全谱详见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（模型名称（开源与规模） / MMAU）"><table>
 <thead>
@@ -1278,7 +1295,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>另须警醒 <strong>VoiceAgentBench</strong>（<code>2510.07978</code>）揭露的 JSON 塌陷：<code>Qwen2.5-Omni-7B</code> 工具选择率达 <code>99.75%</code>，合法参数填充率却跌至 <strong><code>0.51%</code></strong>（保留率 <code>0.00511</code>，<code>E14-08</code>），上线必须配受限解码；UC Berkeley <code>Real-Time Audio Tool Bench</code> 也证实前沿实时 API 综合通过率仅 <code>38.7%</code>，远低于纯文本输入。</p>
+<p>在 <a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench 表 3</a> 的单工具任务中，Qwen2.5-Omni 7B 选择工具的得分为 99.75%，填写参数的得分为 1.25%。后者还考查参数内容是否符合真值。跨三类任务的填参均值为 0.51%。要判断选对工具后能否填对参数，还需要同一批查询的联合结果。</p>
 <h3 id="sec-14-4-6">14.4.6 矩阵 6：三模态音视频、超长音频与多轮口语记忆</h3>
 <p>下表浓缩 5 列全模态音视频前沿：<strong>Video-MME</strong> 必标 <code>w/ audio</code> 或 <code>w/o sub</code>，不与 <code>w/ sub</code> 混比；完整多集细表见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（全模态模型（规模） / WorldSense）"><table>
@@ -1310,7 +1327,7 @@ $$</p>
 <td><strong>MiniCPM-o 4.5</strong>（开源 9B）</td>
 <td style="text-align: right;"><code>55.7</code></td>
 <td style="text-align: right;"><strong><code>80.2</code></strong></td>
-<td><code>83.22</code>（Short <code>w/ audio</code>）</td>
+<td><a href="https://arxiv.org/html/2604.27393v1">84.7</a>（Short, simplex <code>w/ audio</code>）</td>
 <td>端侧 9B 级全双工高性价比标杆</td>
 </tr>
 <tr>
@@ -1371,10 +1388,10 @@ $$</p>
 <figure id="fig-67" class="book-figure"><a class="figure-original" href="../figures/fig67_ch13_sota_pareto_2026_12.png" title="点击查看原尺寸图"><img alt="图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图统一越右上越优）" src="../figures/fig67_ch13_sota_pareto_2026_12.png" /></a><figcaption>图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图统一越右上越优）</figcaption></figure>
 <p>按<strong>“四图统一 <code>↗ 右上更优</code> 肌肉记忆”</strong>四步读 <strong><a class="fig-ref" href="#fig-67">图 67</a></strong>：</p>
 <ol>
-<li><strong>左上 <code>(a)</code> Open ASR 8 集前沿</strong>：横轴对数 RTFx 越右越快、纵轴反转 WER 越上越准。按 Open ASR 单卡 H200 同口径，精度冠军 <code>Qwen3-ASR-1.7B</code>（<code>5.59%, 836×</code>）严格支配 <code>Canary-Qwen-2.5B</code>（<code>5.63%, 418×</code>），并与 <code>Parakeet-TDT-0.6B v2</code>（<code>6.05%, 3386×</code>）构成速度-精度帕累托前沿，远甩左下角的 <code>Whisper-large-v3</code>（<code>7.44%, 146×</code>）；注意 <code>arXiv:2601.21337</code> 摘要中的 <code>2,000×</code> 属于 <code>0.6B</code> 在 128 并发下的离线吞吐，不可混标为 <code>1.7B</code> 单卡 RTFx。</li>
+<li><strong>左上 (a)</strong> 横轴是对数 RTFx，纵轴为反向 WER。Canary 与 Parakeet v2 构成八集有完整记录的前沿。Qwen3-ASR 的水平线只标错率，不能从线上读出速度。</li>
 <li><strong>右上 <code>(b)</code> 通用音频理解与口语交互</strong>：横轴 <code>MMAU</code>、纵轴 <code>VoiceBench</code>。闭源 <code>Qwen3.5-Omni-Plus</code> 与 <code>Gemini 3.1 Pro</code> 占据右上顶峰；开源 <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> 在 <code>VoiceBench</code> 达 <code>88.8</code> 紧逼闭源 <code>Gemini 2.5 Pro</code>（<code>89.6</code>），并与 <code>Instruct</code>（<code>77.5%, 85.5</code>）构成直觉听觉与多步交互的开源双锚点（闭源 <code>Flash</code> 报 <code>77.6% / 89.5</code>）。</li>
 <li><strong>左下 <code>(c)</code> <code>Seed-TTS-Eval</code> 零样本克隆双语前沿</strong>：横纵双轴均反序（越右上错率越低）。留意带星标的 <strong><code>Human 真人</code></strong> 参考点与绿色箭头标注——<strong>开源零样本克隆已反超人类朗读基线</strong>，由最右上方的 Apache-2.0 双雄 <code>Qwen3-TTS-12Hz-1.7B</code> 与 <code>CosyVoice 3</code> 领跑前沿。</li>
-<li><strong>右下 <code>(d)</code> 神经音频 Codec 码率-保真前沿</strong>：<strong>横轴离散码率已反序（<code>6.0 → 0.6 kbps</code>，越右越省带宽）</strong>，从而使四张子图彻底统一为 <code>↗ 右上更优</code>！红点线串联 <code>Mimi (6/8/16-cb)</code> 三档吞吐轨迹，<code>Qwen-TTS-Tokenizer-12Hz (16-cb)</code> 与正文 <code>MOSS-Audio-Tokenizer</code> 领跑严格因果流式前沿，右侧蓝方块 <code>DualCodec / BigCodec / X-Codec2</code> 则展示非因果离线高压缩极值。</li>
+<li><strong>右下图 (d)</strong> 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。</li>
 </ol>
 <blockquote>
 <p><strong>七项已饱和基线速查盒（仅作健全性检查，勿作核心 SOTA 唯一依据；全 88 项见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B/1C</code></a>）</strong></p>
@@ -1440,7 +1457,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>这一趟四步追踪直观揭示了核心教训：两个仓库首页都挂着极其友善的 MIT / Apache-2.0 徽章，却分别在 L2/L3（Emilia 数据遗传）和 L2/L4（框架排他条款）双双触发商业阻断；换成 <code>Qwen3-TTS + smart-turn-v3</code> 后四层全归零，才真正具备商业签发资格。</p>
-<p>本教程已在 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 中为 <strong>247 个已钉选提交的开源音频仓库</strong>登记分层许可，按 <strong>5 级策略</strong>归类：<code>permissive</code>、<code>weak_copyleft</code>、<code>strong_copyleft</code>、<code>non_commercial_research</code>，以及不计入开源 247 仓的 <code>closed_api_metadata_only</code>。完整 247 仓与 <code>L01–L25</code> 逐仓台账归档于 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06 §3</code></strong></a>。</p>
+<p>本教程已在 <a href="../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 中为 <strong>251 个已钉选提交的开源音频仓库</strong>登记分层许可，按 <strong>5 级策略</strong>归类：<code>permissive</code>、<code>weak_copyleft</code>、<code>strong_copyleft</code>、<code>non_commercial_research</code>，以及不计入开源 251 仓的 <code>closed_api_metadata_only</code>。完整 251 仓与 <code>L01–L25</code> 逐仓台账归档于 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06 §3</code></strong></a>。</p>
 <h3 id="sec-14-5-2">14.5.2 四大许可风险原型总览（<code>L01–L25</code> 归类）与三项“误判非商用”纠偏</h3>
 <blockquote>
 <p><strong>三项重大“误判非商用”纠偏（一手模型卡核验：商用洁净确认，详见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.2</code></a>）</strong></p>
@@ -1487,11 +1504,11 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-68" class="book-figure"><a class="figure-original" href="../figures/fig68_ch13_license_4layer_risk.png" title="点击查看原尺寸图"><img alt="图68 开源音频栈四层许可合规风险矩阵与 247 仓审计分布" src="../figures/fig68_ch13_license_4layer_risk.png" /></a><figcaption>图68 开源音频栈四层许可合规风险矩阵与 247 仓审计分布</figcaption></figure>
-<p>按“左查 10 栈逐层红绿灯 → 右看全生态 247 仓底数 → 联动 CI 自动化闸门”三步读 <strong><a class="fig-ref" href="#fig-68">图 68</a></strong>：</p>
+<figure id="fig-68" class="book-figure"><a class="figure-original" href="../figures/fig68_ch13_license_4layer_risk.png" title="点击查看原尺寸图"><img alt="图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布" src="../figures/fig68_ch13_license_4layer_risk.png" /></a><figcaption>图68 开源音频栈四层许可合规风险矩阵与 251 仓审计分布</figcaption></figure>
+<p>按“左查 10 栈逐层红绿灯 → 右看全生态 251 仓底数 → 联动 CI 自动化闸门”三步读 <strong><a class="fig-ref" href="#fig-68">图 68</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 十大典型开源音频栈四层矩阵</strong>：顶部色块图例一目了然——<code>绿 PASS = 商用放行</code>，<code>红 BLOCK = 任一层阻断即整栈禁商</code>。前 4 行（<code>Qwen3-Omni</code>、<code>Gemma 4</code>、<code>PersonaPlex-7B</code> 与 <code>Pipecat</code>）四格全绿放行；后 6 行清晰示范 L1–L4 一票否决：例如 <code>F5-TTS</code> 命中 L2+L3 <code>Emilia</code>，<code>LiveKit Turn-Det</code> 脱离框架命中 L2「限LK用」，<code>LivePortrait</code> 命中 L4 <code>InsightFace</code>，<code>LTX-2</code> 超 <code>$10M</code> 命中 L2 营收限。</li>
-<li><strong>再看右图 <code>(b)</code> 247 个锁定开源音频仓库审计分布</strong>：宽松商用占 <code>181 (73.3%)</code>，弱传染占 <code>4 (1.6%)</code>，而<strong>非商用/研究阻断高达 <code>60 (24.3%)</code></strong>，强传染 GPL 占 <code>2 (0.8%)</code>——即 <code>24.3%</code> 非商用阻断加 <code>0.8%</code> 强传染（GPL 允许商用，但闭源商用须按开源合规处理），且逾半数 NC 仓表面挂着 MIT/Apache 代码徽章（注：第 5 级闭源 API 元数据不计入此 247 开源仓）。</li>
+<li><strong>右图 (b)</strong> 的 251 条记录中，宽松许可 184 条、弱著佐权 4 条、非商用或研究 61 条、强著佐权 2 条、仅元数据 0 条。获取脚本默认选择前两类共 188 条，其余 63 条需显式选择。实际使用时仍须核对四层条件。</li>
 <li><strong>对照自动化验证（<code>E14-10</code> 与 <code>E14-11</code>）</strong>：在商用 Pipecat 测试中 8 组常见搭配有 5 组被精确拦截（注：<code>E14-10</code> 拦截的是旧离线 <code>Sortformer v1</code>，升级 <code>v2/v2.1</code> 即放行）；策略扫参则证实 <code>LTX-2</code> 从 300 万美元（<code>WARN</code>）跨过 1,000 万美元（<code>BLOCK</code>）的动态翻转——把规则写进 CI 远比人工翻邮件可靠。</li>
 </ol>
 <hr />
@@ -1533,11 +1550,11 @@ $$</p>
 <td><strong>第二步划掉</strong>（被 <code>Parakeet-v2</code> 双指标严格压制）</td>
 </tr>
 <tr>
-<td><strong><code>Qwen3-ASR-1.7B</code></strong></td>
-<td>通过（本地 + Apache-2.0）</td>
+<td><strong>Qwen3-ASR-1.7B</strong></td>
+<td>通过</td>
 <td style="text-align: right;"><strong>5.59%</strong></td>
-<td style="text-align: right;">836×</td>
-<td><strong>保留入前沿 $\mathcal{P}^*$</strong>（精度最优）</td>
+<td style="text-align: right;">未测</td>
+<td>保留错率记录，暂不参加二维排序</td>
 </tr>
 <tr>
 <td><strong><code>Parakeet-TDT-0.6B v2</code></strong></td>
@@ -1579,7 +1596,7 @@ $$</p>
 <tr>
 <td><strong>高阶实时商用 API</strong></td>
 <td><code>gpt-live-1.1</code> 全栈缓存 <code>~0.058</code>（前端 <code>0.050</code> + 后端 token，暂停待机 <code>0.020</code>）；<code>gpt-realtime-2.1</code> 缓存 <code>0.043～0.110</code> / 失缓 <code>0.152+</code></td>
-<td>改动系统前缀即触发 $O(K^2)$ 重计费暴涨 3.5×～8×</td>
+<td>历史预算示例。报价前逐项复核模型版本、缓存命中比例、输入与输出单价和适用日期。</td>
 </tr>
 <tr>
 <td><strong>自建 GPU 集群（H100）</strong></td>
@@ -1618,20 +1635,20 @@ $$</p>
 <td><strong>C. 商用多语配音 TTS</strong>（<code>E14-13</code> S3）</td>
 <td>商用洁净（零 Emilia NC）、EN $\le 2.20\%$、ZH $\le 1.30\%$</td>
 <td>淘汰 NC <code>F5-TTS</code>/<code>Voxtral-4B-TTS</code>、<code>CosyVoice 2</code>；48 kHz 连续候选三维被支配</td>
-<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong>（97 ms）/ <strong><code>CosyVoice 3</code></strong>（ZH 0.71%, Hard 5.66%）</td>
+<td><strong><code>Qwen3-TTS-12Hz-1.7B</code></strong>（101 ms）/ <strong><code>CosyVoice 3</code></strong>（ZH 0.71%, Hard 5.66%）</td>
 <td>同面板 CMOS + <code>SIM-o</code> + 末端挂 MIT <strong><code>AudioSeal</code></strong> 水印</td>
 </tr>
 <tr>
-<td><strong>D. 私有企业会议转写</strong>（<code>E14-13</code> S4）</td>
-<td>本地私有化、商用合规、Open ASR WER $\le 7.50\%$</td>
-<td>淘汰云端 <code>GPT-4o</code>、旧 <code>Sortformer v1</code>；支配淘汰 <code>Canary-Qwen-2.5B</code>、<code>Whisper-v3</code></td>
-<td><strong><code>Qwen3-ASR-1.7B</code></strong> / <strong><code>Parakeet-TDT v2</code></strong> + <code>Sortformer v2/v2.1</code> 或 <code>pyannote</code></td>
-<td>MeetEval <strong><code>cpWER</code></strong> + 中英 <strong><code>MER</code></strong> + 声纹同意合规</td>
+<td><strong>D. 企业会议转写</strong>（E14-13 S4）</td>
+<td>本地、满足授权条件、八集 WER ≤ 7.50%</td>
+<td>排除云端和不满足授权条件的方案。Qwen 缺速度，Whisper 被支配</td>
+<td><strong>Canary-Qwen-2.5B、Parakeet-TDT v2</strong></td>
+<td>同条件测速度，另测 cpWER 和 MER</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p>注：场景 C 若产品额外增设“原生 48 kHz 广电输出”作为第四优化目标，才需在三维基础前沿之外考察 48 kHz 连续流匹配路线（详见第 16 章）；面向欧盟与国内商业分发须末端接入全 MIT 的 <strong><code>AudioSeal</code></strong> 水印以满足 EU AI Act 第 50 条与 GB 45438-2025（第 17 章）。场景 D 选用 <code>pyannote-audio</code>（3.1 MIT / <code>community-1</code> CC-BY-4.0）时须在 CI 托管 <code>HF_TOKEN</code> 并遵守 BIPA / GDPR 第 9 条。</p>
+<p>场景 C 可把原生 48 kHz 输出另列为第四目标。AudioSeal 仅作水印实验示例。实际发行前须另行核对适用范围、标识要求和验证材料，包括所引用的 GB 45438-2025。场景 D 采集录音前还要核对访问控制与说话人同意。</p>
 </blockquote>
 <h3 id="sec-14-6-3">14.6.3 实践者六类系统上线前最小必测清单</h3>
 <p>将上述基准、客观指标与盲听协议浓缩为六类系统的最小必测清单，便于团队直接贴入研发评审模板：</p>
@@ -1731,12 +1748,12 @@ $$</p>
 <p><strong>数值自检与连通性失效边界</strong>：在实验 <code>E14-14</code> 的 6 模型 600 场模拟竞技场中，阻尼牛顿法将梯度无穷范数压至 <strong><code>1.18e-14</code></strong>；6 模型 Elo 分别为 <code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code>，200 次自助法 95% 置信区间宽度约 <code>84.8～92.8</code> 分。榜首（<code>1177.3</code>）与第二名（<code>1068.0</code>）区间完全分离（统计显著领先），而刻意接近的二、三名（<code>1068.0</code> vs <code>1051.6</code>）区间大幅重叠（不可声称显著胜出）；若比较图不连通或存在全胜/全败孤立模型，必须开启岭正则 $\lambda > 0$。</p>
 <h3 id="sec-14-7-2">14.7.2 代理指标的校准曲线与天花板失效诊断</h3>
 <p>即便离线研发阶段必须使用 UTMOS、SCOREQ 或 Audiobox Aesthetics 做快速迭代，也应当在大版本评审前，用一小批（100～200 条）真实盲听结果检验代理分数 $\hat{y}$ 与人类真值 $y$ 的<strong>秩相关性</strong>——包括斯皮尔曼等级相关 $\rho_S$ 与肯德尔和谐系数 $\tau_a$（直观理解：随机抽两套系统，代理指标和真人排对顺序的比例减去排反顺序的比例，完全一致为 <code>+1</code>、完全颠倒为 <code>-1</code>）。</p>
-<p>在实验 <code>E14-15</code> 的 8 系统全区间测试中，UTMOS 看似拥有不错的全局相关性（$\rho_S = \mathbf{0.7619}$，线性校准 RMSE <code>0.2324</code>）。但把镜头拉近到最关键的前 4 名近真人高保真系统（MOS <code>4.06～4.65</code>），逆序现象暴露无遗：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（高保真 Top-4 系统（按真人盲听排序） / 真人盲听 MOS ()）"><table>
+<p><code>E14-15</code> 使用八个模拟系统和合成听评分。用全部八点拟合带截距的 UTMOS 到 MOS 直线，整体 Spearman 系数为 0.7619，校准 RMSE 为 0.2324。按模拟 MOS 取前四名，仍用同一直线计算子集误差。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（高保真 Top-4 系统（按模拟听评分排序） / 模拟 MOS ()）"><table>
 <thead>
 <tr>
-<th scope="col">高保真 Top-4 系统（按真人盲听排序）</th>
-<th scope="col" style="text-align: right;">真人盲听 MOS ($\uparrow$)</th>
+<th scope="col">高保真 Top-4 系统（按模拟听评分排序）</th>
+<th scope="col" style="text-align: right;">模拟 MOS ($\uparrow$)</th>
 <th scope="col" style="text-align: right;">UTMOS 代理分（排序颠倒！）</th>
 <th scope="col" style="text-align: right;">TTSDS2 分布分（排序严格一致）</th>
 </tr>
@@ -1750,14 +1767,14 @@ $$</p>
 </tr>
 <tr>
 <td><strong>#2 表现力前沿合成</strong></td>
-<td style="text-align: right;"><code>4.42</code></td>
+<td style="text-align: right;"><code>4.48</code></td>
 <td style="text-align: right;"><code>4.24</code>（排第 3）</td>
 <td style="text-align: right;">第 2</td>
 </tr>
 <tr>
 <td><strong>#3 均衡流式合成</strong></td>
-<td style="text-align: right;"><code>4.25</code></td>
-<td style="text-align: right;"><code>4.31</code>（排第 2）</td>
+<td style="text-align: right;"><code>4.28</code></td>
+<td style="text-align: right;"><code>4.29</code>（排第 2）</td>
 <td style="text-align: right;">第 3</td>
 </tr>
 <tr>
@@ -1769,7 +1786,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>前 4 名区间内 UTMOS 的 $\rho_S$ 与 $\tau_a$ 双双坍缩为 <strong><code>-1.0000</code></strong>（完全逆序），线性校准误差恶化至 <strong><code>0.3051</code></strong>；同期 <code>TTSDS2</code> 全局达 $\rho_S = \mathbf{0.9762}$，在前 4 名区间仍守住 <strong>$\rho_S = +1.0000$</strong>。对接近真人水准的系统做微调，只追 UTMOS 往往越调越“发闷发平”。</p>
-<h3 id="sec-14-7-3">14.7.3 无偏 $\mathrm{FAD}_\infty$ 外推与非半正定矩阵平方根陷阱</h3>
+<h3 id="sec-14-7-3">14.7.3 减偏 $\mathrm{FAD}_\infty$ 外推与非半正定矩阵平方根陷阱</h3>
 <p>Fréchet 音频距离（FAD，<code>arXiv:1812.08466</code>）将参考集与生成集的音频嵌入分布近似为两个 $d$ 维多元高斯分布 $\mathcal{N}(\boldsymbol{\mu}_r, \boldsymbol{\Sigma}_r)$ 与 $\mathcal{N}(\boldsymbol{\mu}_g, \boldsymbol{\Sigma}_g)$，度量二者之间的平方 2-Wasserstein 距离。</p>
 <p><strong>先看一维退化公式秒懂 FAD</strong>：当嵌入退化为 1 维标量（均值 $\mu$、标准差 $\sigma$）时，矩阵迹瞬间化简为极其亲切的初等公式：</p>
 <p>$$
@@ -1782,15 +1799,16 @@ $$</p>
 $$</p>
 <p>实际计算<a class="eq-ref" href="#eq-14-16">式 (14-16)</a> 时存在两项陷阱。第一项是<strong>非半正定矩阵平方根复数污染</strong>：当 $n \le d$ 或出现浮点舍入误差时，直接求非对称积 $\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g$ 的平方根会因 $-10^{-16}$ 级微负特征值吐出虚数。</p>
 <p>稳健做法是先对称特征分解求 $\boldsymbol{\Sigma}_r^{1/2}$，构造 $\mathbf{A} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}$ 与严格对称阵 $\mathbf{M} = \frac{1}{2}(\mathbf{A} + \mathbf{A}^\top)$，对特征值截断 $\lambda_k^+ = \max(\lambda_k, 0)$ 后以 $\sum_{k=1}^d \sqrt{\lambda_k^+}$ 取代朴素矩阵平方根迹（详见附录 C §22.3）。</p>
-<p>第二项是 <strong><code>fadtk</code>（<code>arXiv:2311.01616</code>）揭示的小样本 $O(d/n)$ 正偏陷阱</strong>：哪怕两批样本抽自<strong>完全相同的真分布</strong>，有限样本的经验均值也会随机抖动（方差 $\propto d/n$），平方项 $\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2$ 永远大于零，导致样本越少 FAD 读数虚高得越离谱。Gui 等人提出在递增子样本规模 $n_1 \lt  \dots \lt  n_K$（进入 $n \ge 5d$ 渐近线性区）上重算样本 FAD，对 $1/n$ 做线性回归并外推至 $1/n \to 0$ 得到无偏 $\mathrm{FAD}_\infty$：</p>
+<p>小样本的均值与协方差估计会引入偏差。参照 <code>fadtk</code>（<code>arXiv:2311.01616</code>），在多个样本量上拟合 FAD 与 $1/n$ 的关系，用截距估计大样本极限。该方法旨在减偏，有限样本截距和其非负修正都不保证无偏。</p>
 <p id="eq-14-17" class="equation-anchor">$$
 \widehat{\mathrm{FAD}}(n) \approx \mathrm{FAD}_\infty + \frac{c}{n}
 \tag{14-17}
 $$</p>
 <p>在实验 <code>E14-16</code>（12 维高斯真值 $\mathrm{FAD} = \mathbf{1.2500}$）中，仅用 40 条小样本计算的朴素 FAD 高达 <strong><code>3.9252</code></strong>（正偏 <strong><code>+2.6752</code></strong>，误差超 200%）；样本扩至 800 条时回落至 <code>1.4647</code>。</p>
+<p>参考和生成样本池各有 1,600 条。40 条一组的原始值取八个不重叠组的均值。外推时每档独立从两池无放回抽样，重复十次取均值。先拟合，再将负截距截为零。本例原截距与修正值均为 1.3058。若真值为零，仅报告绝对误差。</p>
 <p>沿 $n \in \{100, 160, 250, 400, 800\}$ 执行<a class="eq-ref" href="#eq-14-17">式 (14-17)</a> 外推（$R^2 = \mathbf{0.9975}$），$\mathrm{FAD}_\infty = \mathbf{1.3058}$ 将绝对误差压至 <strong><code>0.0558</code></strong>（降幅 98%）；在极端秩亏测试（$n = 8 \lt  d = 12$）中，对称半正定截断吸收 <code>-8.08e-16</code> 浮点负特征值，稳定输出实数 <code>12.1162</code>。</p>
 <blockquote>
-<p><strong>本节失效边界</strong>：比较图不连通时无正则 Bradley-Terry MLE 会发散至无穷大，必须加岭正则 $\lambda > 0$；在 $n \lt  5d$ 的强非线性小样本区套用 $1/n$ 直线外推 $\mathrm{FAD}_\infty$，高阶曲率会令截距低估真值。</p>
+<p><strong>失效边界</strong>。无正则 Bradley–Terry 模型中，不连通组之间的相对实力无法识别。FAD 对 1/n 的线性近似需检查拟合区间，样本不足可能使截距向任一方向偏移。</p>
 </blockquote>
 <hr />
 <h2 id="sec-14-8">14.8 本章失效边界总账与 16 道零 GPU 动手练习（E14-01 ～ E14-16）</h2>
@@ -1804,7 +1822,7 @@ $$</p>
 <li><strong>高保真区 UTMOS 失真与裁判声学盲区</strong>：MOS 跨过 4.1 逼近真人时 UTMOS 秩相关可翻负；文本主导的 Audio-LLM 裁判在冲突题上劫持率超 80%，且单向成对易受首位偏置扭曲。</li>
 <li><strong>按窗长而非帧移归一化 RTF 制造虚假实时</strong>：误用窗长 $D_{\mathrm{win}}$ 替代帧移 $D_{\mathrm{hop}}$ 作分母，会把真实负载低估 $D_{\mathrm{win}}/D_{\mathrm{hop}}$ 倍，掩盖高并发卡顿。</li>
 <li><strong>仅审代码根许可遗漏四层阻断</strong>：跳过权重、训练数据遗传（如 Emilia NC）或内嵌依赖（如 InsightFace NC、LiveKit 锁定、TEN 竞业）任一层检查，均会导致商用拒签。</li>
-<li><strong>小样本 FAD 正偏与主观加权掩盖硬约束</strong>：样本不足 $5d$ 时原始 FAD 正偏超 100%；跳过硬约束闸门直接做线性加权打分，会让超内存或不合规方案混入榜首。</li>
+<li><strong>小样本 FAD 与硬约束</strong>。本章 12 维实例的相对误差超过 100%，仅凭 $n\lt 5d$ 无法推出这个界。取方差均为 1、均值相距 10 的一维正态分布，各抽 2 点。真值 100，均值差平方期望 101，样本标准差差平方期望 $2-4/\pi$，相对正偏仅约 1.73%。选型仍要先查硬约束再加权。</li>
 </ol>
 <h3 id="sec-14-8-2">14.8.2 本章 16 道零 GPU 动手练习（<code>E14-01</code> ～ <code>E14-16</code>）</h3>
 <p>在仓库根目录执行以下命令，可在普通笔记本 CPU 上约 <code>0.2 s</code> 内一次性复现全部 16 道确定性实验（固定随机种子 <code>seed=2026</code>），核心算法位于 <code>codes/chapters/ch14/core/wer_normalizer_traps.py</code>：</p>
@@ -1889,7 +1907,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>英文空格正则无法切分无空格中文且漏滤全角 <code>，</code>/<code>。</code>，误报 <strong><code>40.00%</code></strong>；保留标点 CER 因全半角逗号与句号差异报 <strong><code>9.09%</code></strong>；标准 <code>MER</code> 精确给出 <strong><code>0.00%</code></strong>。</p>
+<p>等价句的空格 WER 为 2/5（40.00%）。去空格后 CER 保留大小写与标点，Python 的首字母大小写、全半角逗号、末尾句号缺失各算一次，共 3/33（9.09%）。MER 为 0/16。第二句按空格计为 1/3（33.33%）。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
@@ -1974,8 +1992,8 @@ $$</p>
 </ul>
 </details>
 <p><a id="e14-08"></a></p>
-<h4 id="e14-08-heading">E14-08 <code>[热身 · 纸笔手算]</code>：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 JSON 格式塌陷</h4>
-<p>依据<a class="eq-ref" href="#eq-14-8">式 (14-8)</a> 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另据 VoiceAgentBench 实测，<code>Qwen2.5-Omni 7B</code> 工具选择率 <code>99.75%</code> 但合法 JSON 参数填充率仅 <code>0.51%</code>，求其端到端保留率。</p>
+<h4 id="e14-08-heading">E14-08 <code>[热身 · 纸笔手算]</code>：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 填参得分的统计范围</h4>
+<p>依据<a class="eq-ref" href="#eq-14-8">式 (14-8)</a> 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p>直接把单轮成功率连乘 4 次或 8 次，立刻就能感受到为什么单轮 <code>79.6%</code> 听上去不低、放到 8 轮客服里却惨不忍睹！</p>
@@ -1990,7 +2008,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>$0.51 / 99.75 = \mathbf{0.00511\ (0.511\%)}$。</p>
+<p>三类任务的填参均值是 $(1.25+0+0.29)/3=0.5133$，单位为百分数。单工具的选择率只覆盖一类任务。用跨任务均值除以它会混淆分母。若要估算条件概率，请在同一批选对工具的查询中，数出参数也填对的查询占比。</p>
 <p><strong>⚠️ 常见错误陷阱</strong>：向客户承诺单轮 <code>80%</code> 成功率等于线上 80% 业务闭环率——忽略了真实客服常需连续 4～8 步工具调用零失误。</p>
 </details>
 <p><a id="e14-09"></a></p>
@@ -2087,23 +2105,23 @@ $$</p>
 <h4 id="e14-13-heading">E14-13 <code>[核心 · 纸笔 + 实验]</code>：硬约束帕累托选型 —— 商用多语配音（S3）与私有会议转写（S4）</h4>
 <p>按<a class="eq-ref" href="#eq-14-10">式 (14-10)</a> 审计以下两大场景各 6 个候选系统，区分硬约束淘汰项、被严格支配项与帕累托前沿 $\mathcal{P}^*$（可用 <code>chapter14_experiments.py</code> 核验）：</p>
 <ul>
-<li><strong>场景 S3</strong>：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① <code>Qwen3-TTS-12Hz-1.7B</code>（商、1.24%、0.77%、97 ms）；② <code>CosyVoice-3-RL</code>（商、1.45%、0.71%、150 ms）；③ <code>48 kHz 连续流匹配候选</code>（商、1.84%、0.97%、180 ms）；④ <code>F5-TTS-Emilia</code>（非商、1.83%、1.56%、320 ms）；⑤ <code>Voxtral-4B-TTS</code>（非商、1.60%、1.10%、140 ms）；⑥ <code>CosyVoice-2</code>（商、2.57%、1.45%、150 ms）。</li>
-<li><strong>场景 S4</strong>：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code>（商/本地、5.59%、836×）；② <code>Canary-Qwen-2.5B+Pyannote-MIT</code>（商/本地、5.63%、418.28×）；③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code>（商/本地、6.05%、3386.02×）；④ <code>Whisper-large-v3+Pyannote-MIT</code>（商/本地、7.44%、145.51×）；⑤ <code>Parakeet-v2+Sortformer-NC</code>（非商/本地、6.05%、2800×）；⑥ <code>GPT-4o-Transcribe-Cloud</code>（商/云端、5.80%、500×）。</li>
+<li><strong>场景 S3</strong>：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① <code>Qwen3-TTS-12Hz-1.7B</code>（商、1.24%、0.77%、101 ms）；② <code>CosyVoice-3-RL</code>（商、1.45%、0.71%、150 ms）；③ <code>48 kHz 连续流匹配候选</code>（商、1.84%、0.97%、180 ms）；④ <code>F5-TTS-Emilia</code>（非商、1.83%、1.56%、320 ms）；⑤ <code>Voxtral-4B-TTS</code>（非商、1.60%、1.10%、140 ms）；⑥ <code>CosyVoice-2</code>（商、2.57%、1.45%、150 ms）。</li>
+<li><strong>场景 S4</strong>：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code>（商/本地、5.59%、RTFx 未测）；② <code>Canary-Qwen-2.5B+Pyannote-MIT</code>（商/本地、5.63%、418.28×）；③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code>（商/本地、6.05%、3386.02×）；④ <code>Whisper-large-v3+Pyannote-MIT</code>（商/本地、7.44%、145.51×）；⑤ <code>Parakeet-v2+Sortformer-NC</code>（非商/本地、6.05%、2800×）；⑥ <code>GPT-4o-Transcribe-Cloud</code>（商/云端、5.80%、500×）。</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>本题重点演练<strong>第二步“严格支配淘汰”</strong>：过了硬约束的方案仍可能因为“每一项指标都比某个对手差”而被划掉（看看 S3 的第 ③ 项，以及 S4 的第 ②、④ 项！）。</p>
+<p>本题重点演练<strong>第二步“严格支配淘汰”</strong>：过了硬约束的方案仍可能因为“每一项指标都比某个对手差”而被划掉（看看 S3 的第 ③ 项，以及 S4 的第 ④ 项！）。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ul>
-<li><strong>场景 S3</strong>：硬约束淘汰 <strong><code>3</code> 项</strong>（<code>F5-TTS-Emilia</code> 与 <code>Voxtral-4B-TTS</code> 非商用，<code>CosyVoice-2</code> 英中双超限）。剩余 3 项中，第 ③ 项 48 kHz 连续流匹配候选（<code>1.84%, 0.97%, 180 ms</code>）在三个维度上全部劣于 <code>Qwen3-TTS-12Hz-1.7B</code>（<code>1.24%, 0.77%, 97 ms</code>）与 <code>CosyVoice-3-RL</code>（<code>1.45%, 0.71%, 150 ms</code>）而被严格支配淘汰，故三维帕累托前沿为 <strong><code>Qwen3-TTS-12Hz-1.7B</code> 与 <code>CosyVoice-3-RL</code></strong>（注：仅当业务显式追加“原生 48 kHz 带宽”作为第 4 维时，该候选方能入列）。</li>
+<li><strong>场景 S3</strong>：硬约束淘汰 <strong><code>3</code> 项</strong>（<code>F5-TTS-Emilia</code> 与 <code>Voxtral-4B-TTS</code> 非商用，<code>CosyVoice-2</code> 英中双超限）。剩余 3 项中，第 ③ 项 48 kHz 连续流匹配候选（<code>1.84%, 0.97%, 180 ms</code>）在三个维度上全部劣于 <code>Qwen3-TTS-12Hz-1.7B</code>（<code>1.24%, 0.77%, 101 ms</code>）与 <code>CosyVoice-3-RL</code>（<code>1.45%, 0.71%, 150 ms</code>）而被严格支配淘汰，故三维帕累托前沿为 <strong><code>Qwen3-TTS-12Hz-1.7B</code> 与 <code>CosyVoice-3-RL</code></strong>（注：仅当业务显式追加“原生 48 kHz 带宽”作为第 4 维时，该候选方能入列）。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>场景 S4</strong>：硬约束淘汰 <strong><code>2</code> 项</strong>（<code>Sortformer-NC</code> 非商用，<code>GPT-4o</code> 违背私有化）。剩余 4 项中，由于 <code>Qwen3-ASR-1.7B</code>（<code>5.59%, 836×</code>）统一至 Open ASR 单卡 H200 同口径 RTFx，它在精度与速度双维度严格支配 <code>Canary-Qwen-2.5B</code>（<code>5.63%, 418.28×</code>），且前三者共同严格支配 <code>Whisper-large-v3</code>（<code>7.44%, 145.51×</code>），故第二步共淘汰 <strong><code>2</code> 项</strong>，前沿 $\mathcal{P}^*$ 由 <strong><code>Qwen3-ASR-1.7B</code> 与 <code>Parakeet-TDT-0.6B-v2</code></strong>（配 MIT 版 Pyannote）构成。</li>
+<li><strong>场景 S4</strong> 先排除云端与不满足题设授权要求的两项。余下四项中，Qwen3-ASR 缺少同条件 RTFx，另列为待测。Whisper 同时被 Canary 和 Parakeet v2 支配，后两者构成完整记录的前沿。若改为只比较 WER，则 Qwen3-ASR 的 5.59% 最低。</li>
 </ul>
 </details>
 <p><a id="e14-14"></a></p>
@@ -2127,7 +2145,7 @@ $$</p>
 </details>
 <p><a id="e14-15"></a></p>
 <h4 id="e14-15-heading">E14-15 <code>[★ 进阶 · 零 GPU 实验]</code>：代理指标校准曲线与近真人高保真天花板秩反转</h4>
-<p>运行 <code>chapter14_experiments.py</code> 复现 <code>E14-15</code>：在横跨低质声码器至真人参考（人类盲听 MOS <code>2.45～4.65</code>）的 8 系统队列上，比较单轴预测器 UTMOS 与多轴分布指标 TTSDS2 与人类 MOS 的 Spearman $\rho_S$ 及 UTMOS 线性校准 RMSE；再将视野聚焦至 MOS 超过 <code>4.0</code> 的前 4 名高保真子集（见 §14.7.2 对照表），重算两者的 $\rho_S$ 与 Kendall $\tau_a$。</p>
+<p>运行 <code>chapter14_experiments.py</code> 复现 <code>E14-15</code>：在横跨低质声码器至真人参考（模拟 MOS <code>2.45～4.65</code>）的八个合成样本上，比较单轴预测器 UTMOS 与多轴分布指标 TTSDS2 与人类 MOS 的 Spearman $\rho_S$ 及 UTMOS 线性校准 RMSE；再将视野聚焦至 MOS 超过 <code>4.0</code> 的前 4 名高保真子集（见 §14.7.2 对照表），重算两者的 $\rho_S$ 与 Kendall $\tau_a$。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p>把全区间 8 系统看成一条先升后降的抛物线：低分段（2.45 → 4.0）单调上升把全局 $\rho_S$ 拉到了 <code>0.76</code>，但一放大右上角真正决胜的前 4 名，曲线向下掉头，秩相关瞬间翻成 <code>-1.0</code>！</p>
@@ -2144,7 +2162,7 @@ $$</p>
 <p><strong>⚠️ 常见错误陷阱</strong>：拿全局相关性 <code>0.76</code> 当免死金牌，把单轴 UTMOS 直接塞进高保真 TTS 的 RL 奖励函数，结果把模型越调越呆板。</p>
 </details>
 <p><a id="e14-16"></a></p>
-<h4 id="e14-16-heading">E14-16 <code>[★ 进阶 · 纸笔 + 实验]</code>：无偏 $\mathrm{FAD}_\infty$ 外推与秩亏协方差半正定截断</h4>
+<h4 id="e14-16-heading">E14-16 <code>[★ 进阶 · 纸笔 + 实验]</code>：减偏 $\mathrm{FAD}_\infty$ 外推与秩亏协方差半正定截断</h4>
 <p>在 $d = 12$ 维高斯嵌入空间中，参考分布为 $\mathcal{N}(\mathbf{0}, \mathbf{I}_{12})$，生成分布在前 4 维施加均值偏移 $\Delta\mu = 0.5$ 与标准差 $\sigma_g = 1.25$（其余 8 维与参考一致）。先按<a class="eq-ref" href="#eq-14-16">式 (14-16)</a> 与 1D 退化直觉<strong>纸笔手算</strong>理论真值 FAD；再运行 <code>chapter14_experiments.py</code> 复现 <code>E14-16</code>，比较 $n = 40$ 与 $n = 800$ 下的小样本 FAD、$1/n \to 0$ 外推 $\mathrm{FAD}_\infty$（<a class="eq-ref" href="#eq-14-17">式 (14-17)</a>）及 $n = 8 \lt  d$ 秩亏稳定值。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
@@ -2167,7 +2185,7 @@ $$</p>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
 <blockquote>
-<p>下方精选本章 20 篇核心基石文献供精读；全书 88 项语料/基准、完整 247 仓许可索引与 arXiv 勘误库统一归档于研究手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>。</p>
+<p>下方精选本章 20 篇核心基石文献供精读；全书 88 项语料/基准、完整 251 仓许可索引与 arXiv 勘误库统一归档于研究手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code></strong></a>。</p>
 </blockquote>
 <ol>
 <li>Srivastav, V. et al. (2025). <em>Open ASR Leaderboard: Towards Reproducible and Transparent Multilingual and Long-Form Speech Recognition Evaluation</em>. <a href="https://arxiv.org/abs/2510.06961">arXiv:2510.06961</a>.</li>
@@ -2195,7 +2213,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2885,6 +2903,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2986,6 +3006,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -554,19 +569,20 @@ window.MathJax = {
 <td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">数据清洗去重、抗遗忘微调与音频 RL（第 10a、11 章）</td>
+<td style="text-align: left;">数据清洗去重、抗遗忘微调与音频 RL（第 9～10 章）</td>
 <td style="text-align: left;"><code>ch09/core/data_pretraining.py</code>、<code>ch10/core/data_curriculum_mixer.py</code>、<code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;"><code>modelscope/ms-swift</code>、<code>verl-project/verl-omni</code>、<code>open-mmlab/Amphion</code>、<code>huggingface/trl</code></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">全双工状态机、Serving 与异构量化（第 9、10、12 章）</td>
+<td style="text-align: left;">全双工状态机、Serving 与异构量化（第 11～13 章）</td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code>、<code>ch12/core/turn_rollback_memory.py</code>、<code>ch13/core/hetero_quantization.py</code></td>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-V</code>、<code>OpenBMB/llama.cpp-omni</code>、<code>vllm-project/vllm-omni</code>、<code>pipecat-ai/pipecat</code></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a></td>
 </tr>
 </tbody>
 </table></div>
+<p>频谱计算见上表。用<a href="../../codes/chapters/ch02/core/receptive_field.py">感受野模块</a>的 <code>analyze_conv1d_chain</code> 分析卷积层链，再用 <code>mel_rf_to_waveform_samples</code> 换算波形样点数。窗长 400 点、帧移 160 点时，三帧覆盖 400 + 2 × 160 = 720 点。</p>
 <hr />
 <h2 id="sec-3">3. 8 篇手册总览（25 篇主文档 + 8 篇手册架构）</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编号 / 文件）"><table>
@@ -604,21 +620,21 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-03</strong></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>03_training_sft_and_rl_recipes.md</code></a></td>
-<td style="text-align: left;">第 10a、11 章</td>
+<td style="text-align: left;">第 9～10 章</td>
 <td style="text-align: left;">10 分钟过拟合预检、<code>ms-swift</code>（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、<code>verl-omni</code>、<code>Emilia-Pipe</code>/<code>Lhotse</code>、<code>TRL</code>、<code>OpenRLHF</code></td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-04</strong></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>04_serving_edge_and_voice_agents.md</code></a></td>
-<td style="text-align: left;">第 9、10、12 章</td>
+<td style="text-align: left;">第 11～13 章</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>、<code>vLLM-Omni</code>、<code>SGLang-Omni</code>、<code>VoxServe</code>、异构量化、端侧运行时与 <code>LiveKit</code>/<code>Pipecat</code>/MCP</td>
 <td style="text-align: center;">已发布</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
-<td style="text-align: left;">第 0～21 章</td>
+<td style="text-align: left;">第 0～22 章</td>
 <td style="text-align: left;">338 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南</td>
 <td style="text-align: center;">已发布</td>
 </tr>
@@ -632,7 +648,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-07</strong></td>
 <td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
-<td style="text-align: left;">第 10、10a、11、12、20 章</td>
+<td style="text-align: left;">第 9～14、21 章</td>
 <td style="text-align: left;">端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战</td>
 <td style="text-align: center;">已发布</td>
 </tr>
@@ -692,7 +708,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -1382,6 +1398,8 @@ source ~/venvs/omni-layer2/bin/activate
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1483,6 +1501,26 @@ source ~/venvs/omni-layer2/bin/activate
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

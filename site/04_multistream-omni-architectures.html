@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -568,7 +583,7 @@ window.MathJax = {
 <p>本节全程采用与<a class="fig-ref" href="#fig-101">图 101</a> 严格一致的 <strong>1-based 码本与帧号</strong>：$t \in \{1,\dots,T_a\}$ 表示离散帧步，$q \in \{1,\dots,Q\}$ 即 <code>CB1..CBQ</code> 表示从粗到细的码本层（<code>CB1</code> 为语义或粗轮廓，$V_q$ 为词表大小）。</p>
 <p>为统一刻画所有单阶段多码本自回归方案，Copet 等人在 MusicGen（<code>arXiv:2306.05284</code>）中引入<strong>模式映射（Pattern Map）</strong> $\mathcal{P}:\{1,\dots,S\} \to 2^{\{1,\dots,T_a\}\times\{1,\dots,Q\}}$，指定第 $s$ 步并行预测哪些 $(t,q)$ 坐标，将联合概率写为：</p>
 <p id="eq-4-2" class="equation-anchor">$$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(\lt s)}\right) \tag{4-2}$$</p>
-<p><a class="eq-ref" href="#eq-4-2">式 (4-2)</a> 揭示了多流自回归的核心张力：每步只吐 1 个码元依赖最精确，但序列拉长 $Q$ 倍；每步把整帧 $Q$ 个码元同时吐出最快，却被迫假设同帧各码本条件独立，导致谐波错配。下面用直观比喻、极小手算与完整推导依次拆解展平、并行、延迟模式与 RQ-Transformer。</p>
+<p><a class="eq-ref" href="#eq-4-2">式 (4-2)</a> 揭示了多流自回归的核心张力：每步只吐 1 个码元依赖最精确，但序列拉长 $Q$ 倍；每步把整帧 $Q$ 个码元同时吐出最快，却被迫假设同帧各码本条件独立，可能造成谐波错配。下面用直观比喻、极小手算与完整推导依次拆解展平、并行、延迟模式与 RQ-Transformer。</p>
 <h3 id="sec-4-1-1">4.1.1 物理与信息论直觉：步数、帧内耦合与首帧延迟的“不可能三角”</h3>
 <p>可以把 $Q$ 层 RVQ 码本（<code>CB1..CBQ</code>）想成一支 $Q$ 人室内乐队：首席乐手（<code>CB1</code>）定下当前拍的音高与语义骨架，其余乐手（<code>CB2..CBQ</code>）紧随首席填入残差泛音。</p>
 <ul>
@@ -680,7 +695,8 @@ window.MathJax = {
 &\quad = I(c_{t,1};\, c_{t,2}) + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right) \\
 &\quad \ge I(c_{t,1};\, c_{t,2})
 \end{aligned} \tag{4-4}$$</p>
-<p>后两项非负，故并行模式存在<strong>与模型容量无关的理论误差地板</strong> $I(c_{t,1}; c_{t,2})$——只要残差码本间存在强耦合，无论把参数扩多大都躲不开相位裂化与毛刺。</p>
+<p>先把两个输出头看到的共同历史固定为 $H=h$。每个头都拟合对应的条件边缘分布时，<a class="eq-ref" href="#eq-4-4">式 (4-4)</a> 的两项边缘 KL 都为零。按各段历史的概率取平均，最小额外交叉熵为 $I(C_1;C_2\mid H)=\sum_h P(h)I(C_1;C_2\mid H=h)$。上面的二元例把历史视为常量。</p>
+<p>例如令 $H$ 是等概率的一个比特，两个码本都复制该比特，即 $C_1=C_2=H$。不看历史时互信息为 $\ln 2$，给定历史后两个头都能确定输出，额外代价为零。即使代价为正，公式也只量化预测损失，听感是否受损还需另做试听对照。</p>
 <h4 id="sec-2">2. 广义延迟模式 $\Delta_q$ 的因果条件与步数算术</h4>
 <p>为每层码本 $q \in \{1,\dots,Q\}$ 分配偏移 $\Delta_q \in \mathbb{Z}_{\ge 0}$，规定 $(t, q)$ 在全局步 $s = t + \Delta_q$ 生成。总步数与首帧完整就绪算法延迟为：</p>
 <p id="eq-4-5" class="equation-anchor">$$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{delay}} = \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r} \tag{4-5}$$</p>
@@ -807,7 +823,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 </blockquote>
 <h3 id="sec-4-1-5">4.1.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：当编解码器码本深度增至 $Q \ge 16$ 且帧率固定在 $12.5\ \mathrm{Hz}$ 时，经典线性延迟模式的首帧就绪延迟将超过 $1.28\ \mathrm{s}$，越过实时对话约 $300\ \mathrm{ms}$ 阈值；此时须改用深度子网络（RQ-Transformer / MTP）或转向低帧率单码本 + 流式解码器。</p>
+<p><strong>本节失效边界</strong>：当编解码器码本深度增至 $Q \ge 16$ 且帧率固定在 $12.5\ \mathrm{Hz}$ 时，经典线性延迟模式的首帧就绪延迟至少为 $1.28\ \mathrm{s}$，越过实时对话约 $300\ \mathrm{ms}$ 阈值；此时须改用深度子网络（RQ-Transformer / MTP）或转向低帧率单码本 + 流式解码器。</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-2">4.2 单流与交错式语音-文本自回归架构：GLM-4-Voice、Step-Audio 与 Kimi-Audio</h2>
@@ -892,8 +908,8 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <h4 id="sec-1-2">1. 直觉与手算玩具例（<code>E04-08</code>）</h4>
 <p>在统一词表里，哪怕当前步只想吐一个文字，Softmax 分母 $Z_{\mathrm{uni}}$ 仍要把整个音频词表的指数全加进来。设真值为文本 token $y^* = 0$，文本 logits 为 <code>[2.5, 1.0, 0.2, -0.5]</code>，音频 logits 为 <code>[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]</code>：</p>
 <ul>
-<li><strong>分离并行头</strong>：分母仅算 $Z_{\mathrm{txt}} \approx 16.720$，正确概率 $p_{\mathrm{sep}}(y^*) \approx 0.7282$，损失 $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$，音频怎么漂移都纹丝不动。</li>
-<li><strong>统一词表头</strong>：加上音频分母 $Z_{\mathrm{aud}} \approx 9.662$ 后，$36.62\%$ 的概率泄漏给了音频词表，损失抬升至 $\mathbf{0.7732\ \mathrm{nats}}$；若音频 logits 受高频梯度牵引整体上漂 $+2.0$，$Z_{\mathrm{aud}}$ 骤增 $e^2 \approx 7.39$ 倍，音频吸走 <strong>$81.02\%$</strong> 概率，文本损失暴涨至 <strong>$1.9791\ \mathrm{nats}$</strong>！</li>
+<li><strong>分离并行头</strong>：分母仅算 $Z_{\mathrm{txt}} \approx 16.728709$，正确概率 $p_{\mathrm{sep}}(y^*) \approx 0.7282$，损失 $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$，音频怎么漂移都纹丝不动。</li>
+<li><strong>统一词表头</strong>：加上音频分母 $Z_{\mathrm{aud}} \approx 9.667092$ 后，$36.62\%$ 的概率泄漏给了音频词表，损失抬升至 $\mathbf{0.7732\ \mathrm{nats}}$；若音频 logits 受高频梯度牵引整体上漂 $+2.0$，$Z_{\mathrm{aud}}$ 骤增 $e^2 \approx 7.39$ 倍，音频吸走 <strong>$81.02\%$</strong> 概率，文本损失暴涨至 <strong>$1.9791\ \mathrm{nats}$</strong>！</li>
 </ul>
 <h4 id="sec-2-2">2. 零跳步推导与 <code>z-loss</code> 稳压直觉</h4>
 <p>令 $Z_{\mathrm{uni}} = Z_{\mathrm{txt}} + Z_{\mathrm{aud}}$。当目标为文本 token $y^* \in \mathcal{V}_{\mathrm{txt}}$ 时，统一词表损失增量与音频 logits 反向梯度精确为：</p>
@@ -1067,7 +1083,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <li><strong>加权输出</strong>：$\mathbf{y} = 0.625\,\mathrm{FFN}_0(\mathbf{x}) + 0.375\,\mathrm{FFN}_1(\mathbf{x})$。</li>
 </ul>
 <p>现代 LLM 专家普遍采用 <strong>SwiGLU</strong> 结构 $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$——因其包含门控、升维与降维<strong>三个矩阵</strong>，单个专家参数量为精确的 <strong>$3 \times d \times d_{\mathrm{ff}}$</strong>（在 <code>E04-14</code> 中为 $4.72\ \mathrm{M}$）。</p>
-<p>再核对负载均衡极值（<code>E04-13</code>，$E=8, k=1$）：8 个 token 均匀分给 8 专家时 $\mathcal{L}_{\mathrm{aux}} = 8\times 8\times (1/64) = \mathbf{1.0}$；全坍塌到 0 号专家时飙升至 $\mathbf{8.0}$。</p>
+<p>在 <code>E04-13</code> 中，8 个 token 各选一名专家。若 8 名专家各接收一个 token，辅助损失为 $1$。若全部选中 0 号专家，记它在重归一化前的平均路由概率为 $P_0$，则 $\mathcal{L}_{\mathrm{aux}}=8P_0$。例如 $P_0=0.20$ 时损失为 $1.60$。只有当 $P_0\to1$ 时，损失才趋近 $8$。</p>
 <h4 id="sec-2-4">2. 精确路由公式与稀疏算力加速</h4>
 <p>给定 token 隐状态 $\mathbf{x}_i \in \mathbb{R}^d$，路由概率 $\mathbf{p}_i = \operatorname{softmax}(\mathbf{W}_r \mathbf{x}_i)$，选中前 $k$ 大集合 $\mathcal{S}_k(\mathbf{x}_i)$ 并重归一求和：</p>
 <p id="eq-4-24" class="equation-anchor">$$\tilde{g}_{i,e} = \frac{p_{i,e}}{\sum_{j \in \mathcal{S}_k(\mathbf{x}_i)} p_{i,j}} \quad (e \in \mathcal{S}_k(\mathbf{x}_i)), \qquad \mathbf{y}_i = \sum_{e \in \mathcal{S}_k(\mathbf{x}_i)} \tilde{g}_{i,e}\,\mathrm{FFN}_e(\mathbf{x}_i) \tag{4-24}$$</p>
@@ -1078,14 +1094,16 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \sum_{e=1}^{E} f_e = \sum_{e=1}^{E} P_e = 1, \\
 \mathcal{L}_{\mathrm{aux}} &= E \sum_{e=1}^{E} f_e P_e
 \end{aligned} \tag{4-25}$$</p>
-<p>均匀路由取下界 $1.0$，单专家坍塌取上界 $E$。无共享专家时，FFN 每 token 活跃占比与理论加速比为：</p>
+<p>均匀派发时损失为 1，可作为比较基准。每个 token 最多选中同一专家一次，故 $f_e\le 1/k$，代入可得 $\mathcal{L}_{\mathrm{aux}}\le(E/k)\sum_eP_e=E/k$。当 $k=1$ 且全部概率集中到一个专家时，损失趋于 $E$。</p>
+<p>由内积展开，$\mathbf f^\top\mathbf P=\|\mathbf f\|_2^2$ 当且仅当 $\mathbf f^\top(\mathbf P-\mathbf f)=0$。此时柯西–施瓦茨不等式给出 $E\|\mathbf f\|_2^2\ge(\sum_e f_e)^2=1$。两向量相等是充分条件。一般情况下，某位专家可以多次以微弱优势胜出，平均概率却偏低，E04-13 给出了损失小于 1 的反例。</p>
+<p>固定派发集合，记路由打分为 $z_{i,j}$。把 $\partial p_{i,e}/\partial z_{i,j}=p_{i,e}(\mathbb I[e=j]-p_{i,j})$ 代入<a class="eq-ref" href="#eq-4-25">式 (4-25)</a>，得到 $\partial\mathcal L_{\mathrm{aux}}/\partial z_{i,j}=(E/N)p_{i,j}(f_j-\sum_e f_e p_{i,e})$。遇到并列打分，选中集合可能改变。无共享专家时，FFN 每 token 活跃占比与理想计算加速比为</p>
 <p id="eq-4-26" class="equation-anchor">$$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{4-26}$$</p>
 <p>代入 <strong>Qwen3-Omni Thinker</strong> 结构（48 层、$d=2048$、$E=128$、Top-8、$d_{\mathrm{ff}}=768$，<code>E04-14</code>）：算得总参 <strong>$30.53\ \mathrm{B}$</strong>、活跃参 <strong>$3.35\ \mathrm{B}$</strong>（FFN 稀疏比 $1/16$），与官方公布值高度吻合。</p>
 <h3 id="sec-4-4-2">4.4.2 Qwen2.5-Omni 与 Qwen3-Omni：解开三大工程死结的两代跃迁</h3>
 <p>从 <strong>Qwen2.5-Omni</strong>（<code>2503.20215</code>，7B 稠密 Apache-2.0，注意其 3B 为非商用许可）升级到 <strong>Qwen3-Omni</strong>（<code>2509.17765</code>，全系 Apache-2.0，冷启理论首包 <strong><code>234 ms</code></strong>），本质上是依次解开了三道实时全模态工程死结：</p>
 <ol>
 <li><strong>死结 1（Whisper 30 s 补零与 ASR 偏科）$\to$ AuT 原生 12.5 Hz（~0.6B）</strong>：放弃 Whisper，从零在 2,000 万小时混合音频上训出 AuT，以 $8\times$ Conv2D 直接输出 $12.5\ \mathrm{Hz}$ 并用 $1\text{–}8\ \mathrm{s}$ 动态滑窗支持最长 40 分钟流式缓存。</li>
-<li><strong>死结 2（稠密大参带宽瓶颈）$\to$ 全 MoE Thinker（30.5B-A3.3B）+ Talker（3B-A0.3B）+ 5L MTP</strong>：总参拆解需留意——<code>30.5B</code> 仅指 Thinker，完整 <code>Instruct</code> 整包（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 <strong><code>35.3B</code></strong>（BF16 权重占 <code>70+ GiB</code>）。</li>
+<li><strong>死结 2（稠密大参带宽瓶颈）$\to$ 全 MoE Thinker（30.5B-A3.3B）+ Talker（3B-A0.3B）+ 5L MTP</strong>：总参拆解需留意——<code>30.5B</code> 仅指 Thinker，完整 <code>Instruct</code> 整包（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 <strong><code>35.3B</code></strong>（BF16 权重占 <code>65.75 GiB</code>）。</li>
 <li><strong>死结 3（滑窗 DiT 48 token 缓冲与 10 步 ODE）$\to$ Code2Wav 因果卷积（~200M）</strong>：彻底砍掉 Qwen2.5-Omni 须攒满当前块加前瞻块的 22 层滑窗 DiT，改用两级零前瞻因果卷积一步直出 24 kHz 波形：
    <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
 </ol>
@@ -1279,12 +1297,12 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ol>
 <li><strong>先看左图 (a) 对数总参 vs 激活参</strong>：下部四款稠密模型（Moshi 7.7B 到 Qwen2.5-Omni 11B）灰蓝条等长（100% 激活）；上部四款稀疏 MoE 仅激活 <strong><code>5%～15%</code></strong>（如 <code>LongCat</code> 560B 激活 27B，<code>Qwen3</code> Thinker 30.5B 激活 3.3B）。</li>
 <li><strong>再看右图 (b) 的横纵轴与右下甜点</strong>：<strong>横轴是 BF16 权重静态显存（正比于总参数量）</strong>，<strong>纵轴是单步解码激活参数量（决定推理延迟）</strong>！稠密红圆全被锁死在红虚线斜对角上；稀疏 MoE 绿菱形则集体跃入 <strong><code>↘ 右下角（大容量 + 低解码延迟）</code></strong>！</li>
-<li><strong>核对整包静态显存提醒</strong>：<a class="fig-ref" href="#fig-23">图 23</a>(b) 中 <code>Qwen3-Omni-30B</code> 按 Thinker <code>30.5B</code> 估算约 <code>57 GiB</code>，但部署完整 Instruct 整包（约 <code>35.3B</code>）BF16 静态显存需 <code>70+ GiB</code>，单卡 80 GiB 建议开启 FP8 或解耦部署。</li>
+<li><strong>核对完整权重的占用</strong>。<a class="fig-ref" href="#fig-23">图 23</a>(b) 只计 Thinker 的 305 亿参数，BF16 约占 57 GiB。完整模型约 353 亿参数，裸权重为 $35.3\times10^9\times2=70.6\times10^9$ 字节，即 70.6 GB，约 65.75 GiB。80 GiB 卡给 KV 缓存、激活和运行时留下约 14.25 GiB。假设额外峰值合计 10 GiB 则能容纳，16 GiB 就会超限，实际开销须按目标并发实测。</li>
 </ol>
 <p>至于 <strong>Meta Llama 4</strong> 与 <strong>Chameleon / Emu3</strong> 等视觉统一模型为何未含原生音频，是因为把静态 2D 视觉架构直接迁入实时语音受制于三项结构差异：① <strong>严格 1D 因果时钟</strong>（语音按 40–80 ms 滴答推进而非全图双向可读）；② <strong>语义与连续韵律缠绕</strong>；③ <strong>边听边说全双工博弈</strong>（第 11 章）。</p>
 <h3 id="sec-4-4-6">4.4.6 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：稀疏 MoE 虽将单步算力压至 $5\%\sim 15\%$，但单并发本地推理仍须将<strong>全部总权重</strong>常驻显存（如 <code>Qwen3-Omni</code> 整包 <code>35.3B</code> 占 <code>70+ GiB</code>），且专家路由抖动会放大 token 级 RL 方差（需改用第 10 章的序列级 GSPO）；此外 MiMo-Audio 的 $P=4$ 块编码天然带来 <code>160 ms</code> 攒块延迟，不适用亚百毫秒全双工。</p>
+<p><strong>本节失效边界</strong>：即使每步只激活少量专家，单卡全量驻留仍须计入全部权重。路由抖动还可能放大 token 级训练方差，详见第 10 章。另一个延迟约束来自 MiMo-Audio 的块编码，25 Hz 下收集 4 帧就需 160 ms，无法满足低于 100 ms 的交互预算。</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-5">4.5 闭源商业全模态前沿（2026-12 快照）与架构选型边界</h2>
@@ -1402,7 +1420,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <td><strong>私有化低延迟客服</strong></td>
 <td>80 GiB 卡、TTFA $\lt 250\ \mathrm{ms}$、开源商用</td>
 <td><strong>Qwen3-Omni-30B-A3B</strong>（Apache-2.0）</td>
-<td>整包 35.3B（70+ GiB）须 FP8 或双卡</td>
+<td>BF16 裸权重约 65.75 GiB，KV 与运行时额外峰值待测。超过 14.25 GiB 再考虑 FP8 或分卡</td>
 </tr>
 <tr>
 <td><strong>超长会议/视频（&gt;2h）</strong></td>
@@ -1541,6 +1559,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ul>
 <li><strong>因果注意力对数</strong>：展平为 $800 \times 801 / 2 = 320{,}400$ 对，线性延迟为 $107 \times 108 / 2 = 5{,}778$ 对，占比仅 $5{,}778 / 320{,}400 = 0.018034$（约 $1.80\%$，二次注意力缩减约 $55.45\times$）。</li>
 <li><strong>首帧完整就绪延迟</strong>：展平与并行为 $80.0\ \mathrm{ms}$；线性延迟须待最末码本到达，达 $8 \times 80.0 = 640.0\ \mathrm{ms}$；RQ-Transformer 为 $(1 + \Delta_{\mathrm{ac}})/f_r = 160.0\ \mathrm{ms}$。</li>
+<li>命令行结果中的 <code>worked_example</code> 对应题面，其余字段保留 300 帧、16 层的扩展例。</li>
 </ul>
 </details>
 <p><a id="e04-02"></a></p>
@@ -1731,7 +1750,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>先算文本配分函数 $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$：</p>
+<p>先算文本配分函数 $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.728709$：</p>
 <ul>
 <li><strong>分离并行头不变性</strong>：文本损失恒为 $\mathcal{L}_{\mathrm{sep}} = -\ln(e^{2.5}/Z_T) = 0.317126\ \mathrm{nats}$，音频上漂前后差值严格为 $0.0$。</li>
 </ul>
@@ -1741,6 +1760,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ul>
 <li><strong>统一词表基准（无漂移）</strong>：音频子空间吸走总概率的 $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$，文本损失按<a class="eq-ref" href="#eq-4-16">式 (4-16)</a> 抬升至 $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$。</li>
 <li><strong>音频上漂 $+2.0$ 劣化</strong>：音频泄漏概率升至 $0.810245$，文本损失增至 $1.979147\ \mathrm{nats}$（为分离头的 $6.24\times$），且反向传播向音频维度灌入等量跨模态干扰梯度。</li>
+<li><code>worked_example</code> 对应题面的 4 个文本与 6 个音频打分，其余字段为 3 个文本与 4 个音频打分的扩展例。</li>
 </ul>
 </details>
 <p><a id="e04-09"></a></p>
@@ -1868,7 +1888,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>为何极小值是 1 而不是 0</strong>：因为 $\sum_e f_e = 1$ 且 $\sum_e P_e = 1$，当 $f_e = P_e$ 时由柯西–施瓦茨不等式得 $\sum_{e=1}^E P_e^2 \ge 1/E$，乘以前面的系数 $E$ 后下界恰为 $1.0$。</li>
+<li><strong>均匀参考值</strong>：$f_e=P_e=1/8$ 时<a class="eq-ref" href="#eq-4-25">式 (4-25)</a> 含八个相同的乘积。换一组分布后，先检查内积能否写成平方和。</li>
 <li><strong>易错点</strong>：别把<a class="eq-ref" href="#eq-4-25">式 (4-25)</a> 里的 $f_e$（硬派发计数比例，不可微）与 $P_e$（软 Softmax 概率均值，可微）混为一谈——训练梯度正是通过 $P_e$ 回传到路由器权重上的。</li>
 </ul>
 </details>
@@ -1876,13 +1896,13 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <summary>🔑 关键一步</summary>
 <p>代入 Switch 辅助损失定义 $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$：</p>
 <ul>
-<li><strong>完全均衡下界</strong>：各专家均分派发比例与平均路由概率 $1/8$，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 8 \times (1/64) = 1.000000$，达到柯西–施瓦茨不等式给出的理论下界 $1.0$。</li>
+<li><strong>完全均衡</strong>时得 $8\times8\times(1/64)=1$。作为反例，让前四名专家轮流胜出。每行胜者概率 0.2025，同组其余三人各 0.0005，后四人各 0.199。前四人各自的 $f_e=0.25$、$P_e=(0.2025+3\times0.0005)/4=0.051$，损失为 $8\times4\times0.25\times0.051=0.408$。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>单专家坍塌上界</strong>：全部概率与派发集中于单一专家，得 $\mathcal{L}_{\mathrm{aux}} = 8 \times 1 \times 1 = 8.000000$，触发 $8\times$ 惩罚梯度。</li>
+<li><strong>单专家集中极限</strong>：损失趋于 $8\times1\times1=8$。固定派发至这一专家时，胜者打分的导数为 $(8/N)p(1-p)$，其中 $p$ 为该 token 的胜者概率。当 $p\to1$ 时导数趋零。</li>
 <li><strong>权重归一化守恒</strong>：经<a class="eq-ref" href="#eq-4-24">式 (4-24)</a> 局部重归一化后，各 token Top-$k$ 权重之和与 $1.0$ 的最大误差严格为 $0.0$。</li>
 </ul>
 </details>
@@ -2074,7 +2094,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>单卡低延迟商用</strong>：仅 <strong>Qwen3-Omni-30B-A3B</strong>（$64\ \mathrm{GiB}$、$234\ \mathrm{ms}$、$0.67\ \mathrm{h}$）满足全部条件。</li>
+<li><strong>单卡低延迟商用</strong>：以 $64\ \mathrm{GiB}$ 量化占用、$234\ \mathrm{ms}$ 首包和 $0.67\ \mathrm{h}$ 输入上限为例，表中仅 <strong>Qwen3-Omni-30B-A3B</strong> 满足条件。</li>
 <li><strong>10 小时超长音频分析</strong>：仅 <strong>Qwen3.5-Omni-Flash-API</strong>（首包 $235\ \mathrm{ms}$）覆盖 $10.0\ \mathrm{h}$ 连续上下文。</li>
 <li><strong>端侧短指令听觉理解</strong>：仅 <strong>Gemma-4-E4B</strong>（$6.5\ \mathrm{GiB}$、$200\ \mathrm{ms}$、上限 $30\ \mathrm{s}$）同时过关。</li>
 </ul>
@@ -2092,7 +2112,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2782,6 +2802,8 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2883,6 +2905,26 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -462,9 +477,9 @@ window.MathJax = {
 <li><a href="#sec-19-3-3">19.3.3 零跳步数学推导：梅尔分辨率定律、Perch 2.0 迁移几何与 DCASE 域偏移异常检测</a></li>
 <li><a href="#sec-19-3-4">19.3.4 生物声学与工业异常检测基础模型演进表</a></li>
 <li><a href="#sec-19-3-5">19.3.5 失效边界</a></li>
-<li><a href="#sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-08）</a></li>
+<li><a href="#sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-11）</a></li>
 <li><a href="#sec-19-4-1">19.4.1 全章四轴域偏移工程选型与失效边界总表</a></li>
-<li><a href="#sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-08）</a></li>
+<li><a href="#sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-11）</a></li>
 <li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
 </ul>
 </li>
@@ -594,13 +609,13 @@ window.MathJax = {
 <p>为消除设备捷径，必须在<strong>同病种内部</strong>分别求设备均值差再平均，得到类内设备偏移方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$，再构造正交投影矩阵 $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ 剔除设备方向。如果跨病种直接拿全部设备 A 均值减设备 B 均值，由于 $d$ 与 $y$ 高度绑定，会把真实的病理方向 $\mathbf{z}_{\mathrm{bio}}$ 也一并投影擦除：</p>
 <p id="eq-19-5" class="equation-anchor">$$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{19-5}$$</p>
 <p>实验 <code>E19-03</code> 复现了这一完整链条：当 $\rho_{\mathrm{conf}} = 0.90$、$\delta_{\mathrm{dev}} = 3.2$、$\delta_{\mathrm{bio}} = 0.55$ 时，朴素分类器在随机划分测试集上取得耀眼的虚假 <strong>$\mathrm{AUC} = 0.8646$</strong>，但其对设备标签本身的泄漏检测 AUC 高达 <strong>$0.9850$</strong>。</p>
-<p>一旦移至设备均衡去混杂测试集，其 AUC 立刻跌至 <strong>$0.4786$</strong>，移至设备反转的新站点更跌至 <strong>$0.1067$</strong>。反观经<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 去混杂正交投影后训练的分类器，虽然随机混杂集分数（$0.534$）与设备泄漏分数（$0.576$）因失去捷径而大幅回落，却在设备均衡（$0.5879$）与设备反转（$0.5559$）站点上均稳健守住了真实生理信号下限。</p>
+<p>朴素模型在设备均衡集与反转集的 AUC 分别为 $0.4786$、$0.1067$。按<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 投影后，随机混杂集 AUC 降至 $0.5343$，设备泄漏 AUC 降至 $0.5763$，均衡集与反转集则升至 $0.5879$、$0.5559$。在这次仿真中，投影降低了设备信息对分类的影响。</p>
 <figure id="fig-81" class="book-figure"><a class="figure-original" href="../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" title="点击查看原尺寸图"><img alt="图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比" src="../figures/fig81_ch18_stutter_vad_and_clinical_confound.png" /></a><figcaption>图81 口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比</figcaption></figure>
 <p><strong>三步读<a class="fig-ref" href="#fig-81">图 81</a></strong>：</p>
 <ol>
-<li>先看左图 <code>(a)</code>（对应 <code>E19-01</code>）：左轴蓝色直方图呈现中位 $854\ \mathrm{ms}$ 的对数正态阻塞分布，右轴锈红曲线为理论误截断率——红虚线处的默认 $600\ \mathrm{ms}$ VAD 误截高达 $75.0\%$；若单纯延至 $1{,}500\ \mathrm{ms}$，曲线仍留存约 $8.2\%$ 截断风险；绿点划线处的自适应无障碍 EOT（均 $1{,}989\ \mathrm{ms}$）将误截压至 $4.5\%$（救援 $94.0\%$）。</li>
+<li>看左图 <code>(a)</code> 的 <code>E19-01</code>。蓝色直方图给出阻塞时长。锈红曲线为固定阈值下的理论误截率，在 $600$ 与 $1{,}500\ \mathrm{ms}$ 分别为 $78.3656\%$、$10.5358\%$。两个红点取自同一批 $200$ 次模拟，分别截断 $150$ 次和 $20$ 次，即 $75\%$ 和 $10\%$。绿点横坐标是逐次自适应门限的均值 $1{,}989.18\ \mathrm{ms}$，纵坐标按每次门限判定，得到 $9/200=4.5\%$。不能把均值代回固定门限公式。</li>
 <li>再看右图 <code>(b)</code>（对应 <code>E19-03</code>）：以虚线 $\mathrm{AUC} = 0.50$ 为随机基准对比四组柱子，锈红朴素模型在左侧混杂集（$0.865$）与设备泄漏（$0.985$）虚高，换到右侧均衡（$0.479$）与反转新医院（$0.107$）瞬间崩塌。</li>
-<li>最后留意四根斜纹青绿柱：正交投影在随机集降回 $0.534$（剪断麦克风捷径），却在反转新医院稳守 $0.556$，印证了去混杂的真实泛化价值。</li>
+<li>比较斜纹青绿柱与朴素模型。投影后设备泄漏 AUC 仍高于 $0.5$。图中标签保留三位小数，<code>E19-03</code> 题解直接从原始值保留四位。</li>
 </ol>
 <blockquote>
 <p><strong>试听对比（Groups B &amp; C 机制验证合成音频，各组内共享导出增益，请先调低音量，勿开自动播放）</strong>：以下四段 $16\ \mathrm{kHz}$ 音频均为纯 NumPy 确定性合成（不含任何真实患者录音）。需要说明的是，Group C 经听觉安全响度校准（共享增益 <code>0.9171</code>），将干咳（$-23.89\ \mathrm{dBFS}$）与呼气哮鸣（$-19.67\ \mathrm{dBFS}$）的 RMS 差值控制在仅 <strong><code>4.22 dB</code></strong> 的安全窗内，避免耳机连续试听时突发响度惊吓；另注本章与 <code>E19-04</code>/<code>E19-10</code> 统一采用<strong>超额峰度</strong> $\kappa - 3$（标准高斯为 $0.0$），与第 18 章式 <code>(18-18)</code> 的原始峰度（高斯为 $3.0$）相差常数 $3$。</p>
@@ -907,9 +922,9 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <h4 id="sec-2-3">2. Perch 2.0 “麻鳽教训”与细粒度原型跨类群迁移几何</h4>
 <p>为什么纯音频自监督表征在生物声学长尾物种上常常不及细粒度监督模型？Google 团队在 <strong>Perch 2.0</strong>（<code>arXiv:2508.04665</code> 与 <code>2512.03219</code>）中总结出了发人深省的<strong>“麻鳽教训（The Bittern Lesson）”</strong>——名称既致敬人工智能经典论述 <em>The Bitter Lesson</em>，又巧借隐蔽湿地鸟类麻鳽（Bittern）作双关。</p>
 <p>将覆盖 <strong>14,597 个物种</strong>的多类群细粒度分类监督与自蒸馏、原型学习及声源预测结合后，模型学到的并非窄域鸟类标签，而是各向同性的通用声学流形——即便训练集中几乎不含海洋生物标签，冻结嵌入仍能零/少样本迁移至海洋哺乳动物与水下珊瑚礁声景并刷新记录。</p>
-<p>从线性代数视角看，记表征投影协方差的奇异值为 $\{\sigma_1, \dots, \sigma_D\}$，可用参与率<strong>有效秩（Effective Rank）</strong> $r_{\mathrm{eff}} = \bigl(\sum_j \sigma_j^2\bigr)^2 / \sum_j \sigma_j^4$ 衡量嵌入空间的维度坍缩程度。</p>
-<p>可快速核对两个极端边界：当全部 $D$ 个方向各向同性相等（$\sigma_1 = \dots = \sigma_D = 1$）时，$r_{\mathrm{eff}} = D^2 / D = D$（满秩铺开）；当表示完全塌缩到 1 维直线（$\sigma_1 = 1,\ \sigma_{j>1} = 0$）时，$r_{\mathrm{eff}} = 1$。粗粒度监督容易把表征压塌到低秩子空间（实验 <code>E19-09</code> 中 $r_{\mathrm{eff}} = 2.18$），使未知海洋物种互相重叠，少样本准确率仅 $55.33\%$。</p>
-<p>而高基数细粒度物种监督迫使网络撑开全部正交方向（$r_{\mathrm{eff}} = 16.0$），未见海洋类群的 5-shot 原型分类准确率跃升至 <strong>$98.67\%$</strong>（净增 $+43.33\ \mathrm{pp}$）。</p>
+<p>实验 <code>E19-09</code> 用预设的线性投影模拟两类表征。记<strong>投影矩阵</strong>的奇异值为 $\{\sigma_1,\dots,\sigma_D\}$，用参与率 $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$ 表示其有效秩。全部奇异值相等且非零时得到 $D$，仅一个非零时得到 $1$。</p>
+<p>粗粒度模型有两个奇异值为 $1$，其余十四个为 $0.08$，故 $r_{\mathrm{eff}}=(2+14\times 0.08^2)^2/(2+14\times 0.08^4)\approx2.18259$。若输入协方差为单位阵且无噪声，输出协方差的谱为 $\sigma_j^2$。误将该谱代回同一式子只得 $2.00115$。实际观测的协方差还取决于输入分布与加性噪声。</p>
+<p>细粒度模型设定 $16$ 个相等的非零奇异值，有效秩为 $16$。在本次仿真中，未见海洋类群的 5-shot 原型分类准确率由粗粒度的 $55.33\%$ 升至 $98.67\%$，按未舍入结果相差 $43.33$ 个百分点。</p>
 <p>与之互补，地球物种计划推出的 <strong>NatureLM-audio</strong>（<code>arXiv:2411.07186</code>）把微调后的 BEATs 编码器接入 Llama-3.1-8B-Instruct，在生物声学、语音与音乐混合图文对上训练并发布 <code>BEANS-Zero</code>，证明人声与音乐知识向跨物种计数与生命阶段问答正向迁移；2026 年 10 月推出的 <strong><code>BEANS-Next</code></strong>（<code>arXiv:2610.10663</code>，<strong>45 项任务 / 37,718 条样本</strong>）与鸟类大规模开放评测集 <strong><code>BirdSet</code></strong>（<code>arXiv:2403.10380</code>，逾 52 万段焦距录音与 8 处声景）进一步统一了生物声学多模态评测标尺。</p>
 <h4 id="sec-3-2">3. 轴承 BPFO 域偏移反例与 DCASE Task 2 异常检测</h4>
 <p>工业旋转机械故障诊断的经典振动力学与包络解调全推导属于姊妹篇《麦克风阵列信号处理》（MASP 第 13 章）范畴；本节仅将其作为<strong>高频窄带域偏移的物理反例</strong>接入音频基础模型框架。工厂难以在停机前攒齐带标签故障录音，<strong>DCASE Task 2</strong> 因此界定为<strong>无监督异常声检测（UASD）</strong>：训练期仅给正常录音，测试期须在负载、转速或环境噪声<strong>域偏移</strong>下识别早期异常。</p>
@@ -1056,7 +1071,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p><strong>本节失效边界</strong>：对高于 $4\ \mathrm{kHz}$ 的高频鸟鸣、超声回声定位或工业金属高频共振信号，直接复用 $16\ \mathrm{kHz}$ / 80 维人声梅尔前端会引发不可逆混叠折叠或逾 $6.7\times$ 的高频带宽模糊；而在工业无监督异常检测中，若仅凭单一工况源域拟合马氏协方差且缺乏少样本目标域适配或远场环境参考通道，工厂换载、变速与邻机突噪造成的分布偏移将令 $\mathrm{pAUC}_{0.1}$ 迅速恶化。</p>
 </blockquote>
 <hr />
-<h2 id="sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-08）</h2>
+<h2 id="sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-11）</h2>
 <h3 id="sec-19-4-1">19.4.1 全章四轴域偏移工程选型与失效边界总表</h3>
 <p>在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束四条正交域偏移轴打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（域偏移轴 / 打破的洁净成人语音假设）"><table>
@@ -1089,7 +1104,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-08）</h3>
+<h3 id="sec-19-4-2">19.4.2 11 道零 GPU 练习（E19-01 ～ E19-11）</h3>
 <p>本章全部 11 道练习由纯 NumPy 零 GPU 算法核 <a href="../codes/chapters/ch19/core/tonal_clinical_bio_toy.py"><code>tonal_clinical_bio_toy.py</code></a> 驱动，统一实验入口为 <a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>，配套 10 段确定性合成 WAV 由 <a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a> 导出并经共享增益清单校验。在仓库根目录运行以下命令即可在 $0.1\ \mathrm{s}$ 内完整复现所有数值结果并核验音频字节摘要：</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch19.chapter19_experiments
 .venv/bin/python -m codes.chapters.ch19.examples.generate_ch19_audio --check
@@ -1113,7 +1128,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <tr>
 <td><strong>[T2 推导] 手算推导</strong></td>
 <td><a href="#e19-01">E19-01</a>、<a href="#e19-07">E19-07</a>、<a href="#e19-08">E19-08</a></td>
-<td>语码转换 BPE/LAL 边际、口吃 <code>erfc</code> 截断概率、Sylber 2.0 码率账本、梅尔展宽与折叠</td>
+<td>口吃 <code>erfc</code> 截断概率、Sylber 2.0 码率账本、梅尔展宽与折叠</td>
 </tr>
 <tr>
 <td><strong>[T3 实验] 代码实验</strong></td>
@@ -1136,7 +1151,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <ul>
 <li><strong>解题抓手</strong>：先算自然对数 $\ln 600 \approx 6.3969$ 与 $\ln 1800 \approx 7.4955$，代入 $z = (\ln T_{\mathrm{hang}} - 6.75)/0.45$ 再用 $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z/\sqrt{2})$ 求右尾概率。</li>
 <li><strong>常见误区</strong>：忘记 $\operatorname{erfc}$ 自变量自带分母 $\sqrt{2}$，导致求出的截断概率明显偏离 $78.37\%$ 与 $4.88\%$。</li>
-<li><strong>动手探究</strong>：把固定阈值设为 $1{,}500\ \mathrm{ms}$ 复算<a class="eq-ref" href="#eq-19-1">式 (19-1)</a>，核验其理论误截率是否恰好接近<strong><a class="fig-ref" href="#fig-81">图 81</a>(a)</strong> 曲线上的 $8.2\%$。</li>
+<li><strong>动手探究</strong>：由<a class="eq-ref" href="#eq-19-1">式 (19-1)</a> 算出 $1{,}500\ \mathrm{ms}$ 的理论误截率，再与<a class="fig-ref" href="#fig-81">图 81</a>(a) 中对应的样本比例 $20/200$ 比较。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1183,7 +1198,7 @@ $$</p>
 <summary>💡 提示</summary>
 <ul>
 <li><strong>解题抓手</strong>：运行 <code>chapter19_experiments.py</code> 核对四组 AUC，重点观察朴素模型在“设备反转”站点跌破 $0.50$ 变成反向分类器的现象。</li>
-<li><strong>常见误区</strong>：看到正交去混杂在随机混杂集上只有 $0.534$，误以为去混杂“变差了”——实际上这是成功剪断麦克风捷径的必然表现。</li>
+<li><strong>常见误区</strong>：仅凭随机集 AUC 下降判断投影效果。还要检查设备泄漏、设备均衡与反转三列。</li>
 <li><strong>动手探究</strong>：试想若用全集设备均值差替代<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 的类内均值差 $\mathbf{v}_{\mathrm{within}}$，真实病理信号会发生什么变化？</li>
 </ul>
 </details>
@@ -1210,8 +1225,8 @@ $$</p>
 </tr>
 <tr>
 <td>类内正交去混杂投影</td>
-<td>$0.5340$</td>
-<td>$0.5760$</td>
+<td>$0.5343$</td>
+<td>$0.5763$</td>
 <td>$0.5879$</td>
 <td>$0.5559$</td>
 </tr>
@@ -1220,8 +1235,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>朴素模型在随机拆分上取得了看似亮眼的 $0.8646$，实则几乎完全依赖设备声学指纹（设备泄漏 AUC 高达 $0.9850$）。一旦脱离混淆队列，均衡拆分 AUC 跌落至随机线以下的 $0.4786$，设备关系反转时更暴跌至 $0.1067$（系统性反向误判）。</p>
-<p>利用<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 估计类内设备方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$ 并作正交消去后，随机混杂集上的虚假红利与设备泄漏大幅回落，模型在均衡集（$0.5879$）与反转医院（$0.5559$）均恢复稳定高于随机线的真实泛化。这印证了临床音频研究必须坚持说话人、设备与医院三隔离验证。</p>
+<p>朴素模型在随机集上得到 $0.8646$，设备泄漏 AUC 为 $0.9850$。在均衡集与反转集上分别跌至 $0.4786$、$0.1067$。用<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 消去估计的类内设备方向后，均衡集与反转集的 AUC 均回到随机线以上。此处只有一次模拟，仍需用说话人、设备和站点隔离的测试集检验泛化。</p>
 </details>
 <p><a id="e19-04"></a></p>
 <h4 id="e19-04-heading">E19-04：<code>[T3 实验]</code> 干咳冲击与呼气哮鸣音窄带谐波声学特征探针</h4>
@@ -1411,23 +1425,23 @@ $$</p>
 </details>
 <p><a id="e19-09"></a></p>
 <h4 id="e19-09-heading">E19-09：<code>[T3 实验]</code> ★ Perch 2.0“麻鳽教训”细粒度多物种原型嵌入跨类群迁移仿真</h4>
-<p><strong>题目</strong>：在 16 维表征空间中，对比两类预训练音频编码器向 6 个未见海洋生物类群进行 5-shot 原型迁移分类的效果：编码器 A 经 48 个细粒度物种标签监督训练（全维展开），编码器 B 仅用粗粒度大类标签监督（表征坍缩到约 2 维子空间）。汇报两者的有效秩 $r_{\mathrm{eff}}$、未见海洋类群分类准确率与迁移净增益。</p>
+<p><strong>题目</strong>：在 16 维空间中用两组投影模拟迁移。A 代表 48 个物种细标签监督，奇异值全部相等且非零。B 代表粗粒度监督，奇异值中两个为 $1$，其余为 $0.08$。对 6 个未见海洋类群分别用 5 个支持样本与 25 个查询样本做原型分类。报告投影有效秩、准确率和迁移增益。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：结合有效秩公式 $r_{\mathrm{eff}} = (\sum \sigma_j^2)^2 / \sum \sigma_j^4$ 理解“为何细粒度分类迫使特征撑满 16 维，从而给从未见过的水下新物种留出可分坐标轴”。</li>
-<li><strong>常见误区</strong>：把“有监督预训练”等同于“死记训练集标签、泛化差”——当类别数高达万级且声学差异极细微时，细粒度监督反而会逼出极高有效秩的通用声学几何。</li>
-<li><strong>动手探究</strong>：在有效秩公式中代入 $\sigma = (1, 1, 0, \dots, 0)$（恰好 2 维等长），手算验证 $r_{\mathrm{eff}} = 2.0$，与粗粒度监督的 $2.18$ 相互印证。</li>
+<li><strong>解题抓手</strong>：先将投影奇异值代入 $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$，再统计 $150$ 次查询的命中数。</li>
+<li><strong>常见误区</strong>：把预设的谱当成用物种数据训练后测出的谱。</li>
+<li><strong>动手探究</strong>：把 $0.08$ 全改成零，核对 $r_{\mathrm{eff}}$ 从 $2.18259$ 降至 $2$。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>对两类编码器在未见海洋查询集（每类 25 样本，共 150 次评测）的实测结果汇总如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（预训练监督粒度 / 嵌入空间有效秩）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（模拟的监督粒度 / 投影有效秩）"><table>
 <thead>
 <tr>
-<th scope="col">预训练监督粒度</th>
-<th scope="col">嵌入空间有效秩</th>
+<th scope="col">模拟的监督粒度</th>
+<th scope="col">投影有效秩</th>
 <th scope="col">未见海洋 5-shot 准确率</th>
 <th scope="col">相对粗粒度增益</th>
 </tr>
@@ -1450,7 +1464,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>粗粒度监督只要求编码器区分少数宽泛大类，导致表示迅速发生维度坍缩（有效秩跌至 $2.18$），丢弃了未来区分新物种所需的正交声学特征。相反，高基数细粒度监督迫使主干在全部 $16.00$ 个正交维度上铺开声纹判别边界，即便跨出原生物类群迁往水下海洋声景，仅凭 5 个样本仍取得 $98.67\%$ 准确率。这正是 Perch 2.0“麻鳽教训”的核心几何启示。</p>
+<p>粗粒度投影削弱了十四个方向，命中 $83/150$。细粒度投影保留各方向的相对尺度，命中 $148/150$。这组结果展示了一种可能的迁移机制。单凭标签数量无法推断真实编码器的投影谱和迁移准确率。</p>
 </details>
 <p><a id="e19-10"></a></p>
 <h4 id="e19-10-heading">E19-10：<code>[T3 实验]</code> ★ 滚动轴承外圈故障频率（BPFO）解析计算与希尔伯特包络谱检出</h4>
@@ -1603,7 +1617,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2293,6 +2307,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2394,6 +2410,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

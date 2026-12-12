@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -672,13 +687,13 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav"><code>ch17_adv_hf_perturbation.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>对比音节内 <code>0.10–0.50 s</code> 与静音间隙 <code>0.50–0.58 s</code></td>
 <td style="text-align: right;">SNR <code>19.0 dB</code></td>
-<td><code>3.8–7.2 kHz</code> 扰动严格随语音能量包络起伏，躲在掩蔽曲线下仅呈微弱高频沙声</td>
+<td>以合成噪声示意高频沙声，未测试真实模型响应</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav"><code>ch17_ambient_prompt_injection.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>盯紧 <strong><code>0.45–2.05 s</code></strong> 背景浮现的高音调隐藏语流</td>
 <td style="text-align: right;">SIR <code>8.0 dB</code></td>
-<td>混音同时夹带 <code>218 Hz</code> 背景指令与 <code>660 Hz</code> 提示音，无 <code>CADV</code> 极易劫持智能体</td>
+<td>合成元音叠加提示音，仅演示前景与背景竞争</td>
 </tr>
 </tbody>
 </table></div>
@@ -848,7 +863,7 @@ window.MathJax = {
 <p>等错误率 $\mathrm{EER}$ 定义为两条单调曲线的交点值（有限样本下在符号翻转相邻阈值间线性插值）：</p>
 <p id="eq-17-6" class="equation-anchor">$$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{17-6}$$</p>
 <p>在串联门禁架构中（Kinnunen 等，IEEE TASLP 2020），一次验证请求必须同时通过 CM 与 ASV 才被放行。把合法本人（$P_{\mathrm{tar}}$）、非本人冒充（$P_{\mathrm{non}}$）与深伪攻击（$P_{\mathrm{spoof}}$）三类试次的期望风险加起来：</p>
-<p>$$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$</p>
+<p>$$\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$</p>
 <p>初学者常疑惑下式 $C_1$ 里为什么多了一个<strong>减号</strong>：合并上式里两项含 $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ 的因子即可明白——当 CM 把一名“非本人真人冒充者”误判成假声挡在门外时，反而顺手帮下游 ASV 省掉了一次错误放行！把三项按 $P_{\mathrm{miss}}^{\mathrm{cm}}$、$P_{\mathrm{fa}}^{\mathrm{cm}}$ 重新归并后，便得到 ASVspoof 2021 评测计划式 (1)(2)(3) 的精确仿射代价函数与它的归一化版本：</p>
 <p id="eq-17-7" class="equation-anchor">$$\begin{aligned}
 C_0 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\, P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
@@ -875,9 +890,10 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <li><strong>帧级 EER 掩盖跨域崩溃的惊人发现</strong>：2025 年 7 月的局部伪造鲁棒评测研究 <strong><code>arXiv:2507.03468</code></strong> 在 <strong>PartialSpoof</strong>、<strong><code>LlamaPartialSpoof</code></strong>（<code>arXiv:2409.14743</code>）与 Half-Truth（HAD）等跨域基准上证明：大量在域内 PartialSpoof 上取得接近 0% 帧级 EER 的模型，迁移到平滑神经编辑跨域数据时，<strong>排序型帧级 EER 依然颇为体面，但在真实部署锁定的固定工作阈值上，精确率、召回率与段级 F1 却断崖崩溃</strong>。</li>
 </ol>
 <p>原因在数学上十分清楚，一组极简数字就能看透：设域内真声得分服从 $\mathcal{N}(-2, 1)$、伪造帧得分服从 $\mathcal{N}(+2, 1)$，域内最优固定阈值是 $\theta_{\mathrm{id}} = 0$。迁移到平滑神经编辑域后，真伪两团分数仍隔得很开，但整体向左平移 <code>2.5</code> 个单位——真声落到 $\mathcal{N}(-4.5, 1)$、伪造帧落到 $\mathcal{N}(-0.5, 1)$。</p>
-<p>此时事后浮动找交点的排序型 EER 仍低至 <code>2.3%</code>，可一旦线上沿用固定阈值 $\theta_{\mathrm{id}} = 0$，近 <strong>70%</strong> 的伪造帧跌到 <code>0</code> 以下全数漏报，时间交并比（IoU）与段级 F1 瞬间断崖跌零。因此，权威协议要求同时报告固定工作点下的<strong>帧级精确率/召回率/F1、帧级时间 IoU、段级 F1@IoU 与边界绝对误差（Boundary-MAE）</strong>。</p>
+<p>两类均值相隔 4 个标准差，交点移至 $-2.5$，等错误率仍为 2.28%。固定阈值为 0 时，伪造帧的漏检率为 $\Phi(0.5)=69.15\%$，真实帧误报率为 $\Phi(-4.5)$。若编辑帧占 5%，大样本累计帧 IoU 趋近 $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$。这里 $\Phi$ 是标准正态分布函数。</p>
+<p>段级 F1 还取决于错误在时间上的位置。真实区间为 <code>[0,10)</code>，预测仅覆盖 <code>[0,6)</code> 或三段 <code>[0,2)、[4,6)、[8,10)</code>，两种结果都命中 6 帧且没有误报，帧 IoU 均为 0.6。按 §17.2.4 的 0.5 匹配阈值，前者段级 F1 为 1，后者为 0。</p>
 <blockquote>
-<p><strong>🎧 即学即听 16-B：在 <code>2.56 s</code> 录音里亲耳捉出 <code>440 ms</code> 局部拼接篡改（共享增益 <code>0.6335</code>）</strong></p>
+<p><strong>🎧 即学即听 16-B：在 <code>2.56 s</code> 合成波形里亲耳捉出 <code>440 ms</code> 局部拼接篡改（共享增益 <code>0.6335</code>）</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频 / 关键时间戳与盲听焦点）"><table>
 <thead>
 <tr>
@@ -889,13 +905,13 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>全程 <code>0.10–2.46 s</code> 五音节参考真声</td>
-<td>第 3 音节 <code>[1.06, 1.50] s</code> 为自然平滑元音 <code>/e/</code></td>
+<td>全程 <code>0.10–2.46 s</code> 五音节未修改合成参考</td>
+<td>第 3 音节 <code>[1.06, 1.50] s</code> 为合成平滑元音 <code>/e/</code></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>专注听第 3 音节 <strong><code>1.06–1.50 s</code></strong>（特别是 <code>1.06 s</code> 与 <code>1.50 s</code> 起止瞬间）</td>
-<td>前后 83% 均为真声，仅 <code>440 ms</code> 中段被替换为略高音高/微带声码器蜂鸣的假词，整句打分极易被稀释</td>
+<td>16 kHz 下替换第 3 音节 <code>[16960,24000)</code>，区间外 33920 点与参考相同，占 82.8125%。两段均为合成音频</td>
 </tr>
 </tbody>
 </table></div>
@@ -930,11 +946,11 @@ s_{t-1}, & \text{otherwise},
 <li><strong>滞回 FSM</strong>，取 $\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$：索引 <code>2</code> 的 <code>0.55 &lt; 0.65</code> 被直接忽略；索引 <code>4</code> 的 <code>0.72 \ge 0.65</code> 点亮状态 $s_4 = 1$；随后浅谷 <code>0.48</code> 与 <code>0.42</code> 均守在 $\ge 0.38$ 之上而平滑桥接；直到索引 <code>9</code> 的 <code>0.15 &lt; 0.38</code> 才干净关断，输出 <code>[0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0]</code>——精确收敛为 <strong>1 个完整片段</strong>！</li>
 </ul>
 <p><strong>退化极限自检</strong>：当 $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ 且 $L_{\min} = 1$ 时，<a class="eq-ref" href="#eq-17-12">式 (17-12)</a> 精确退化为普通逐帧单阈值判决 $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$；当预测掩码与真实掩码完全重合时，$\mathrm{IoU}_{\mathrm{frame}} = 1$、$\mathrm{Seg\text{-}F1} = 1$ 且 $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$。</p>
-<figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures/fig76_ch16_partial_spoof_tfl_iou.png" title="点击查看原尺寸图"><img alt="图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 SAL+Platt+FSM 修复，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 SAL+Platt+FSM 修复，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段</figcaption></figure>
+<figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures/fig76_ch16_partial_spoof_tfl_iou.png" title="点击查看原尺寸图"><img alt="图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 模拟 SAL 配合 FSM 定位，另测概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段" src="../figures/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>图76 PartialSpoof 局部伪造定位跨域崩溃与滞回 FSM 去抖动：左图揭示低帧级 EER 掩盖固定阈值 Seg-F1 归零及 模拟 SAL 配合 FSM 定位，另测概率校准，右图展示 50 帧轨迹上单阈值 4 碎片 vs. 滞回 FSM 精确单段</figcaption></figure>
 <p>读 <strong><a class="fig-ref" href="#fig-76">图 76</a></strong> 请按 <code>(a) → (b)</code> 三步拆解局部定位的跨域陷阱与去抖动方案：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 的指标反差（蓝/绿越高越准，红斜线 EER 越低越准）</strong>：域内捷径检测器录得 <code>Frame-IoU 93.3%</code>、<code>Seg-F1@0.5 82.9%</code> 与 <code>EER 2.0%</code>；迁至跨域平滑神经编辑后，帧级 EER 账面仅微升至 <strong><code>3.4%</code></strong>（精确 <code>3.36%</code>），但在旧固定阈值下 <code>Frame-IoU</code> 暴跌至 <strong><code>11.7%</code></strong>、<code>Seg-F1@0.5</code> 直接归 <strong><code>0.0%</code></strong>。</li>
-<li><strong>再看左图右侧修复组</strong>：换用段内建模 <code>SAL</code> + 4 句目标域 Platt 校准（ECE 从 <code>0.2019</code> 压至 <code>0.0172</code>，详见 §17.4.2）+ 滞回 FSM 后，<code>Frame-IoU</code> 回升至 <strong><code>98.7%</code></strong>、<code>Seg-F1@0.5</code> 恢复至 <strong><code>97.5%</code></strong>，边界 MAE 压低至 <strong><code>4.69 ms</code></strong>。</li>
+<li><strong>再看两条独立评测路径</strong>。模拟 <code>SAL</code> 打分配合滞回 FSM 在全部 16 句上获得帧 IoU 98.7%、段 F1 97.5% 与已匹配边界 MAE 4.69 ms。图中 ECE 注释使用另一组原始跨域分数，前 4 句做 Platt 校准，后 12 句评估。校准后的分数没有送入上述 FSM。</li>
 <li><strong>重点走查右图 <code>(b)</code> 的 50 帧轨迹与下方双掩码轨道</strong>：水平黑线 <code>y = 0.0</code> 上方画出蓝色帧级概率 $p_t$、红点线单阈值 $\tau = 0.50$ 与两条绿虚线滞回门限（$\tau_H = 0.65, \tau_L = 0.38$），阴影带标出真实篡改 <code>[0.40, 0.60] s</code>。黑线下方两条检出轨一目了然：红线单阈值在 <code>0.24 s</code>、<code>0.74 s</code> 触发两处孤立误报，又在 <code>0.48 s</code> 浅谷处把真段劈裂，碎成 <strong><code>4</code> 碎片</strong>；绿线滞回 FSM 则忽略双侧矮峰、稳健桥接段内浅谷，精确锁出 <strong><code>1</code> 个干净整段</strong>。</li>
 </ol>
 <blockquote>
@@ -1115,7 +1131,8 @@ s_{t-1}, & \text{otherwise},
 </ol>
 <p id="eq-17-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$</p>
 <p>直接左乘 $\mathbf{P}$ 即可检验无干扰恒等式：$\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$。</p>
-<p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。由于 $\mathbf{P}$ 将量化噪声方差投影压缩至 $K/L$ 倍，只要裕度 $\Delta$ 超过投影噪声标准差，便可在零原始音频参考下高置信还原载荷。</p>
+<p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。</p>
+<p>令零均值噪声的协方差为 $\boldsymbol{\Sigma}$，投影后为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$。若噪声为白噪声，代入 $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ 得 $\sigma^2\mathbf{I}_K$。期望总能量由 $L\sigma^2$ 降为 $K\sigma^2$，每个输出坐标的方差仍为 $\sigma^2$。对有色噪声，各投影的方差还取决于方向。给定噪声分布和目标误码率后，才能判断裕度是否足够。</p>
 <ol start="3">
 <li><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：</li>
 </ol>
@@ -1188,12 +1205,12 @@ s_{t-1}, & \text{otherwise},
 <p id="eq-17-21" class="equation-anchor">$$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{17-21}$$</p>
 <p>若要以误比特率 $P_e$ 稳定传输载荷速率 $R_{\mathrm{wm}}$（例如每秒 16 比特），根据费诺不等式与率失真下界，必然要求 $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$，其中 $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ 为二元熵函数。例如允许 $P_e = 1\%$ 时 $H_2(0.01) \approx 0.081$，仅带来不到 $9\%$ 的容错扩容。由此定量看清两类水印的命运分岔：</p>
 <ol>
-<li><strong>高频波形水印经 RVQ 重编码</strong>：神经声码器抛弃高频原始相位导致衰减因子 $\kappa \to 0.1$ 且再生干扰 $P_{\mathrm{voc}} \gg P_w$，等效信噪比骤降至 $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$（线性值 <code>0.0398</code>）。即便带宽 $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$，代入<a class="eq-ref" href="#eq-17-21">式 (17-21)</a> 得容量仅 <strong><code>112.64 bps</code></strong>，且无纠错编码的匹配滤波单比特等效信噪比远低于可靠判决门限。</li>
-<li><strong>低频编解码潜空间脏纸水印</strong>：由于脏纸嵌入预先消除了宿主残余 $P_{\mathrm{host,res}} \approx 0$，且编解码器为保语声可懂度必须维持 $\kappa \approx 0.9$，等效信噪比保持在 $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$（线性值 <code>3.981</code>）。尽管潜空间有效带宽较窄（$B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$），其信道容量依然高达 <strong><code>2,779.75 bps</code></strong>，是同编解码条件下波形水印容量的 <strong><code>24.68 倍</code></strong>（实验 <code>E17-11</code> 精确核验）。</li>
+<li><strong>波形通道假设</strong>。给定有效信噪比 −14 dB（线性值约 0.0398）和带宽 2000 Hz，按<a class="eq-ref" href="#eq-17-21">式 (17-21)</a> 得容量 112.64 bps。</li>
+<li><strong>潜空间通道假设</strong>。独立设定有效信噪比 +6 dB（线性值约 3.981）和带宽 1200 Hz，得容量 2779.75 bps，约为前例的 24.68 倍。两组信噪比均为教学输入，实际值需按<a class="eq-ref" href="#eq-17-20">式 (17-20)</a> 估算或测量。</li>
 </ol>
 <p>在时长 $T_{\mathrm{dur}}$ 内总计有 $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ 个实自由度，均分给 $K$ 比特双极性扩频载荷时，每比特匹配滤波等效信噪比为 $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$。由高斯尾函数 Chernoff 界 $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$，单比特误码率随积分时长 $T_{\mathrm{dur}}$ 指数衰减：</p>
 <p id="eq-17-22" class="equation-anchor">$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{17-22}$$</p>
-<p><a class="eq-ref" href="#eq-17-22">式 (17-22)</a> 直接给出了生产级音频水印设计的铁律：<strong>不可感知性（上限限制 $P_w$）、载荷位数（$K$）、最短可检片段时长（$T_{\mathrm{dur}}$）与抗重编码鲁棒性（$\mathrm{SNR}_{\mathrm{eff}}$）四者构成刚性守恒约束</strong>。试图在 0.5 秒极短音频里塞入 64 比特载荷同时要求完全不可听且扛住 1 kbps 神经编解码压缩，在信息论上是不可实现的。</p>
+<p>例如 0.5 秒承载 64 比特要求 128 bps。在第一组假设下，这超过趋近零误码时的容量。第二组容量虽足够大，也不能保证短码达标。<a class="eq-ref" href="#eq-17-22">式 (17-22)</a> 只给指定判决模型下的误码上界，若上界高于目标，尚不能断言目标无法达到。</p>
 <h3 id="sec-17-4-2">17.4.2 PartialSpoof 跨域边界分数的 Platt 校准与 ECE 收敛</h3>
 <p>回到 §17.2.3 遗留的跨域难题：如果生产线上已经部署了一套局部伪造定位器，面对新型神经编辑模型出现分数整体平移（排序 EER 尚可、固定阈值 F1 崩塌），是否一定要重新标注数万条数据从头微调？</p>
 <p>答案是先做<strong>低样本置信度校准（Platt Scaling）</strong>。设定位器对第 $t$ 帧输出的原始对数几率为 $z_t$，只需在目标编辑域上收集极少量带标注校准句（如实验 <code>E17-11</code> 中仅取前 4 句），拟合两个标量参数 $(a, b)$ 的一维逻辑斯谛映射：</p>
@@ -1203,7 +1220,7 @@ s_{t-1}, & \text{otherwise},
 <p>校准前后的概率可信度由 $B$ 分箱的<strong>期望校准误差（Expected Calibration Error, ECE）</strong>定量度量：</p>
 <p id="eq-17-25" class="equation-anchor">$$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{17-25}$$</p>
 <p>在实验 <code>E17-11</code> 中，严格在排除前 4 条校准句后的<strong>留出评估集（<code>[4:]</code>）</strong>上核验：未经校准直接沿用域内偏移阈值 $\theta_{\mathrm{id}}$ 映射概率时，跨域 ECE 高达 <strong><code>0.2019</code></strong>。</p>
-<p>仅用前 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，等效决策零点 $a^\star z + b^\star = 0$ 被精准拉回 $z^\star = -b^\star / a^\star \approx -2.10$（自动抵消域偏移），留出集跨域 ECE 骤降至 <strong><code>0.0172</code></strong>（降幅 <strong><code>11.7 倍</code></strong>），使后续滞回 FSM 的固定双阈值立即恢复锁定。</p>
+<p>仅用前 4 句目标域校准数据拟合出 $a^\star = 7.079, b^\star = 14.893$ 后，等效决策零点 $a^\star z + b^\star = 0$ 被精准拉回 $z^\star = -b^\star / a^\star \approx -2.10$（自动抵消域偏移），留出集跨域 ECE 骤降至 <strong><code>0.0172</code></strong>（降幅 <strong><code>11.7 倍</code></strong>）。定位性能若要单独归因于校准，须固定同一组分数、留出集和后处理，再比较校准前后的定位指标。</p>
 <blockquote>
 <p><strong>本节失效边界</strong>：Platt 校准是单调仿射变换，只能修复得分平移与尺度压缩导致的阈值失准，<strong>无法提升曲线下面积（AUC）或修复排序本身的崩溃</strong>；如果目标域编辑彻底消除了模型所依赖的声学特征（例如排序 EER 本身已恶化至 25% 以上），必须通过 <code>SAL</code>/<code>BISL</code> 等段内表征重训解决，不能依赖后处理校准。</p>
 </blockquote>
@@ -1401,13 +1418,13 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <td><strong>组 A · §17.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">ch17_adv_hf_perturbation.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;">$-19.34$ / $-5.89$</td>
-<td><code>0.10–2.46 s</code> 3.8–7.2 kHz 掩蔽 PGD（SNR <code>19.0 dB</code>），音节内仅微沙声</td>
+<td><code>0.10–2.46 s</code> 3.8–7.2 kHz 合成噪声示意（SNR <code>19.0 dB</code>），音节内仅微沙声</td>
 </tr>
 <tr>
 <td><strong>组 A · §17.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">ch17_ambient_prompt_injection.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;">$-18.77$ / $-4.14$</td>
-<td><strong><code>0.45–2.05 s</code></strong> 背景浮现高音调隐藏指令流（SIR <code>8.0 dB</code>）</td>
+<td><strong><code>0.45–2.05 s</code></strong> 背景合成元音和提示音（SIR <code>8.0 dB</code>）</td>
 </tr>
 <tr>
 <td><strong>组 B · §17.3.3</strong></td>
@@ -1915,7 +1932,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </details>
 <p><a id="e17-14"></a></p>
 <h4 id="e17-14-heading">E17-14：<code>[热身 · 纸笔与实验]</code> 2026 年底全球音频 AI 法规合规矩阵自动审计</h4>
-<p><strong>题目</strong>：对照 §17.5.3 截至 <strong>2026-12-07</strong> 的全球法规矩阵，先逐条人工判定、再运行 <code>chapter17_experiments.py</code> 的 <code>E17-14</code> 合规引擎核验以下五套配置的状态（可选 <code>PROHIBITED / NON_COMPLIANT / COMPLIANT</code>）与美国联邦 <code>NO FAKES Act (S.4591)</code> 的立法状态：</p>
+<p><strong>题目</strong>：对照 §17.5.3 截至 <strong>2026-12-07</strong> 的全球法规矩阵，先逐条人工判定、再运行 <code>chapter17_experiments.py</code> 的 <code>E17-14</code> 合规引擎核验以下五套配置的状态与美国联邦 <code>NO FAKES Act (S.4591)</code> 的立法状态：</p>
+<p>本题按书内快照核对程序输出。可选判定为 <code>PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT</code>。单层风险提示是独立判定，违规项数和资料状态分别记录，不计入判定选项。</p>
 <ol>
 <li>欧盟职场语音情感识别智能体；</li>
 <li>欧盟已过 <code>2026-12-02</code> 宽限期的旧合成对话代理（仅带 C2PA 元数据、缺鲁棒水印）；</li>
@@ -1991,7 +2009,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2681,6 +2699,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2782,6 +2802,26 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

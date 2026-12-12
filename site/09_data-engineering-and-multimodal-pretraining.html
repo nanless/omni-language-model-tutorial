@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -1131,7 +1146,7 @@ H_{\mathrm{clean}} = H_0 \prod_{k=1}^{6} r_k, \qquad
 \tag{9-3}
 $$</p>
 <p><a class="eq-ref" href="#eq-9-3">式 (9-3)</a> 说明级联漏斗的产出呈乘性衰减：即使每一级保留 85%，六级串联后也会落到 $0.85^6 \approx 37.7\%$。上面 10 片段算例逐级条件通过比为 $r_1 = 165/180 = 0.9167$、$r_2 = 149/165 = 0.9030$、$r_3 = 127/149 = 0.8523$、$r_4 = 125/127 = 0.9843$、$r_5 = 85/125 = 0.6800$、$r_6 = 65/85 = 0.7647$，连乘恰好精确等于 <code>0.361111</code>（<code>65.0 / 180.0</code>）。</p>
-<p>正因如此，生产管线按<a class="fig-ref" href="#fig-54">图 54</a> 与<a class="fig-ref" href="#fig-122">图 122</a> 所示先执行廉价声学门槛（<code>S5</code> DNSMOS）再运行重算力多引擎转写（<code>S6</code> ASR/WER）；而在配套第 10 章实验 <code>E10-05</code> 阈值扫描中，为隔离 DNSMOS 帕累托曲线则按 ASR→DNSMOS 顺序求值——因乘积 $\prod_{k=1}^{6} r_k$ 满足交换律，两者的最终联合留存时长与纯度完全等价。</p>
+<p>举例来说，生产时可先用 DNSMOS 与 SNR 筛选，再运行开销较大的 ASR。<a class="fig-ref" href="#fig-54">图 54</a> 与 <code>E10-04</code>、<code>E10-05</code> 的教学模拟先做 ASR，再扫描声学门槛。仅当每段输入及各自判据固定，两个通过集合的交集才与顺序无关。中间留存与开销仍会变化。</p>
 <h4 id="h4-对比试听组-1-野生配乐削波音轨-vs-emilia-s1-s6-精洗人">🎧 对比试听组 1：野生配乐削波音轨 vs. Emilia <code>S1–S6</code> 精洗人声</h4>
 <p>下表提供由 <a href="../codes/chapters/ch09/examples/generate_ch09_audio.py"><code>generate_ch09_audio.py</code></a> 确定性合成的两段 16 kHz 单声道试听音频（完整元数据与声学诊断见 <a href="../codes/chapters/ch09/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）。两段音频严格共用同一导出增益 <strong><code>1.465517</code></strong>，不做逐文件峰值归一化，以如实呈现清洗前后的信噪比与响度差异（<strong>试听安全提示：试听前请先将耳机或音箱音量调至适中位置，避免原始野生音轨中的硬削波毛刺造成耳部不适</strong>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（试听音频链接（16 kHz 单声道，共享增益 1.465517） / 时长）"><table>
@@ -1175,15 +1190,15 @@ $$</p>
 <li>当门槛取工业拐点 $\tau = 3.0$ 时，标准化余量 $z = (3.20 - 3.0) / 0.18 = +1.111$，通过概率 $\Phi(+1.111) = 86.67\%$，误删率仅为 <strong><code>13.33%</code></strong>；</li>
 <li>一旦把门槛苛求到 $\tau = 3.5$，余量翻负为 $z = (3.20 - 3.5) / 0.18 = -1.667$，通过概率暴跌至 $\Phi(-1.667) = 4.78\%$——高达 <strong><code>95.22%</code></strong> 的优质情绪语音会遭到系统性误杀。同步地，在 <code>E09-02</code> 的 10 片段扫描中，门槛从 <code>3.0</code> 升至 <code>3.5</code> 也直接让召回率从 <code>100.0%</code> 坠落至 <code>33.3%</code>。</li>
 </ul>
-<p><a class="eq-ref" href="#eq-9-4">式 (9-4)</a> 揭示了为何不能盲目追求 <code>3.8</code> 以上的高门槛：当 $\tau$ 逼近右尾，虽然分式比值 $\mathrm{Prec}(\tau)$ 接近 <code>100%</code>，但分子自身的绝对留存率呈高斯尾指数暴跌，最先被清空的往往不是噪音，而是富含戏剧停顿、气声、笑声与低沉磁性的高表现力说话人。</p>
-<p>下图整合了 4,000 条异构野生音频（原始 15.22 h，代理噪声 $\sigma_q = 0.18$）在六阶段漏斗上的留存轨迹与 DNSMOS 阈值权衡曲线，其数值与第 10 章 <code>E10-04</code>、<code>E10-05</code> 严格一致：</p>
-<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_emilia_data_funnel.png" title="点击查看原尺寸图"><img alt="图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线" src="../figures/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 黄金拐点曲线</figcaption></figure>
+<p><a class="eq-ref" href="#eq-9-4">式 (9-4)</a> 提示，应分别跟踪门槛升高时的留存和纯度。还要分声线与情感抽查被剔除样本，单看总量无法确定哪个群体受损。</p>
+<p><a class="fig-ref" href="#fig-54">图 54</a> 采用种子 2026，与第 10 章 <code>E10-04</code>、<code>E10-05</code> 共用 4,000 条模拟音频，原始总时长约 15.22 h。以初始总时长为留存的分母，以各阶段留下的条数为纯度的分母。</p>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures/fig54_ch11_emilia_data_funnel.png" title="点击查看原尺寸图"><img alt="图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 阈值扫描曲线" src="../figures/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>图54 Emilia-Pipe 六阶段野生音频清洗漏斗存活率、残余噪声衰减与 DNSMOS 阈值扫描曲线</figcaption></figure>
 <blockquote>
 <p><strong>三步读图指南（<a class="fig-ref" href="#fig-54">图 54</a>）</strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 上下双子带</strong>：上子带（蓝/绿柱）追踪时长存活率如何从 <code>100.0%</code> 经 <code>S1–S6</code> 逐级递减至 <code>36.2%</code>，下子带（红折线）追踪残余噪声率同步从 <code>49.2%</code> 压低至 <code>1.4%</code>。请特别盯住绿色高亮的 <strong><code>S2 源分离</code></strong>——它仅损耗 <code>3.6</code> 个百分点时长（<code>96.1% → 92.5%</code>），却一举把残余噪声从 <code>46.8%</code> 砍至 <code>18.5%</code>、均值 SNR 从 <code>13.1 dB</code> 推高至 <code>16.3 dB</code>，是整条管线性价比最高的“提纯杠杆”。</li>
-<li><strong>再看右栏 <code>(b)</code> 的红色虚线拐点</strong>：蓝实线（左轴）为有效时长留存率，绿虚线（右轴）为语料纯净度。两条曲线在 <strong><code>DNSMOS &gt;= 3.0</code></strong> 处的垂直红虚线交汇出黄金拐点：<strong>留存 <code>36.2%</code> 时长、纯净度跃升至 <code>98.6%</code></strong>。</li>
-<li><strong>最后看右端棕色警示框</strong>：若把门槛继续推高至 <code>&gt;= 4.0</code>，纯净度几乎见顶，时长留存却暴跌至 <strong><code>4.15%</code></strong>，且大量情感波动与低沉嗓音遭误删。因此工业预训练锁定 <code>3.0</code> 黄金拐点，仅在最终精品 TTS 微调时再局部提档至 <code>3.5+</code>。</li>
+<li><strong>左栏</strong>。S1 至 S2 留存从 95.42% 降至 92.47%，剩 3,702 条。按条污染率从 47.00% 降至 45.11%，平均 SNR 从 13.1 dB 升至 16.3 dB。</li>
+<li><strong>右栏</strong>。门槛从 2.5 升至 3.0，留存从 39.76% 降至 36.24%，纯度从 93.89% 升至 98.57%。两条线使用不同纵轴，交点没有最优性含义。</li>
+<li><strong>右端</strong>。3.5 时这批样本已达 100% 纯度。3.9 和 4.0 分别留下 311 条与 188 条，时长留存为 6.95% 和 4.15%。</li>
 </ol>
 </blockquote>
 <h3 id="sec-9-3-3">9.3.3 顺序分片流式加载、动态分桶与无填充序列打包</h3>
@@ -1335,9 +1350,10 @@ $$</p>
 <p>在通用环境声与音效分片上，还须直面 <strong><code>AudioSet</code> 链接衰减与弱标签噪声</strong>。原始 <code>AudioSet</code> 的 YouTube 音源在 2026 年已有逾 15%～25% 失效，且粗粒度本体标签缺少声学事件顺序与空间细节。现代方案采用<strong>强多模态字幕模型再标注 + CLAP 跨模态一致性核验</strong>，代表路线包括 <code>AudioSetCaps</code>（<code>arXiv:2411.18953</code>）与 <code>Qwen3-Omni-Captioner</code>，并同步过滤视觉诱导幻觉，避免仅凭画面物体臆造音轨中不存在的声响。</p>
 <h3 id="sec-9-4-3">9.4.3 递归合成数据模型塌缩与韵律同质化防线</h3>
 <p>由于真实世界缺乏大规模“语音助手多轮问答”与“自然打断恢复”录音，2024～2026 年的 SFT 与持续预训练广泛引入 TTS 合成语音，如 <code>VoiceAssistant-400K</code>、Moshi 2 万小时合成对话与 <code>GLM-4-Voice</code> 语音 token 合成流。但 Shumailov 等人（<em>Nature</em> 2024, DOI <code>10.1038/s41586-024-07566-y</code>）关于<strong>递归合成数据模型塌缩（Model Collapse）</strong>的理论与实证，在音频领域表现得尤为尖锐。</p>
-<p>语音是一种高维连续风格分布：基频（$f_0$）动态范围、语速微波动、气口停顿与非言语笑叹位于分布的长尾。每次用温度偏低（或带 Top-$p$ / 分类器无关引导截断）的 TTS 采样生成下一代训练语料，相当于把分布两端最具表现力的稀奇韵律都砍掉一圈：一是解码截断本身施加方差收缩因子 $\gamma_{\mathrm{dec}} \in (0, 1)$；二是从有限有效独立样本容量 $n_{\mathrm{eff}}$（即扣除重复句子与同一音色后的等效独立样本数）重新估计分布方差时，统计学上的样本方差无偏缩放还会额外乘上 $(1 - 1/n_{\mathrm{eff}})$。</p>
+<p>用解码因子 $\gamma_{\mathrm{dec}}\in(0,1)$ 模拟语速、气口等韵律变化的收缩。对 $n>1$ 个独立同分布样本，离均差平方和的期望是 $n\sigma^2-n\operatorname{Var}(\bar X)=(n-1)\sigma^2$。分母取 $n$ 才有 $1-1/n$ 的收缩，取 $n-1$ 则无偏。用有效样本量 $n_{\mathrm{eff}}$ 替代 $n$ 是建模假设。</p>
 <p>记综合单代衰减系数 $\alpha \triangleq \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) \lt  1$。设原始真人语音的韵律方差为 $\sigma_0^2$，每代训练语料中以比例 $\rho_{\mathrm{real}} \in [0, 1]$ 混入<strong>真实人类锚定语音</strong>（方差始终保持为 $\sigma_0^2$），再以比例 $1 - \rho_{\mathrm{real}}$ 混入上代合成语音（方差收缩为 $\alpha\,\mathbb{E}[\sigma_{g-1}^2]$）。</p>
-<p>按比例对两部分方差做凸组合加权，可得第 $g$ 代期望韵律方差递推式。令递推式两端在渐近稳态时满足 $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$，移项合并 $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$，便求出渐近不动点闭式解：</p>
+<p>令 $\rho=\rho_{\mathrm{real}}$，两组均值为 $m_1,m_2$，方差为 $V_1,V_2$。全方差公式给出 $V=\rho V_1+(1-\rho)V_2+\rho(1-\rho)(m_1-m_2)^2$。两组等权、均值 0 和 2、方差均为 1 时总方差为 2。</p>
+<p>下式假设均值相同，组间项才消失。按比例对两部分方差做凸组合加权，可得第 $g$ 代期望韵律方差递推式。令递推式两端在渐近稳态时满足 $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$，移项合并 $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$，便求出渐近不动点闭式解：</p>
 <p id="eq-9-7" class="equation-anchor">$$
 \begin{aligned}
 \mathbb{E}\!\left[\sigma_g^2\right] &= \rho_{\mathrm{real}}\,\sigma_0^2 + (1 - \rho_{\mathrm{real}})\,\gamma_{\mathrm{dec}}\!\left(1 - \frac{1}{n_{\mathrm{eff}}}\right)\mathbb{E}\!\left[\sigma_{g-1}^2\right], \\
@@ -1392,7 +1408,7 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Gen 10</strong></td>
-<td style="text-align: right;"><strong><code>0.1781</code>（<code>17.8%</code>）</strong></td>
+<td style="text-align: right;"><strong><code>0.1780</code>（<code>17.8%</code>）</strong></td>
 <td style="text-align: right;"><strong><code>0.6810</code>（<code>68.1%</code>）</strong></td>
 <td style="text-align: right;"><strong><code>0.8632</code>（<code>86.3%</code>）</strong></td>
 </tr>
@@ -1979,7 +1995,7 @@ $$</p>
 </details>
 <p><a id="e09-04"></a></p>
 <h4 id="e09-04-heading">E09-04：<code>[T2 手推]</code> 六源多模态预训练四层数据许可传染与评测防污审计</h4>
-<p>审核 §9.2.3 的六源混合入库清单，合计原始时长 <code>128,522.3 h</code>：包含 <code>LibriSpeech 960 h</code>、<code>Emilia 101,654 h</code>、<code>WenetSpeech 10,000 h</code>、<code>AudioSet 5,800 h</code>、<code>GigaSpeech 10,000 h</code>，以及 <code>FSD50K 108.3 h</code>（其中商用洁净占比 <code>78%</code>）。同时对一组 6 条候选训练音频做防污染审计：其中 1 条为评测集精确搬运，另 1 条为评测集同说话人不同句（声纹余弦 <code>0.999</code>，拦截门槛 <code>0.75</code>）。请核算：</p>
+<p>沿用 §9.2.3 的筛选规则，本题将 LibriSpeech 基底由 360 h 换为 960 h。六源分片仅按题设计量，合计原始时长 <code>128,522.3 h</code>：包含 <code>LibriSpeech 960 h</code>、<code>Emilia 101,654 h</code>、<code>WenetSpeech 10,000 h</code>、<code>AudioSet 5,800 h</code>、<code>GigaSpeech 10,000 h</code>，以及 <code>FSD50K 108.3 h</code>（其中商用洁净占比 <code>78%</code>）。同时对一组 6 条候选训练音频做防污染审计：其中 1 条为评测集精确搬运，另 1 条为评测集同说话人不同句（声纹余弦 <code>0.999</code>，拦截门槛 <code>0.75</code>）。请核算：</p>
 <ol>
 <li>按四层硬门禁统计直接混训是否商用安全，以及严格合规与按条目剥离后的商用洁净总时长与占比；</li>
 <li>对比原始泄露率、仅跑片段 LSH 后的残余泄露率，以及叠加说话人互斥切分后的残余泄露率。</li>
@@ -1996,7 +2012,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ol>
-<li><strong>四层许可传染总账</strong>：<code>naive_mix_commercial_safe = False</code>。六源门禁分布为 1 个 <code>PASS</code> 源（<code>LibriSpeech</code>）、1 个 <code>CONDITIONAL_FILTER</code> 源（<code>FSD50K</code>）与 4 个 <code>BLOCK</code> 源（<code>Emilia/WenetSpeech/AudioSet/GigaSpeech</code>）。严格免过滤洁净时长 <strong><code>960.0 h</code></strong>；加上 <code>FSD50K</code> 逐条剔除 22% NC 片段后的 <code>108.3 × 0.78 = 84.474 h</code>，总商用洁净时长为 <strong><code>1,044.474 h</code></strong>（仅占原始 <code>128,522.3 h</code> 的 <strong><code>0.8127%</code></strong>），拦下 <strong><code>127,477.826 h</code></strong> 污染源；六源抽样片段原始评测泄露率为 <code>2.50%</code>。</li>
+<li><strong>四层许可传染总账</strong>：<code>naive_mix_commercial_safe = False</code>。六源门禁分布为 1 个 <code>PASS</code> 源（<code>LibriSpeech</code>）、1 个 <code>CONDITIONAL_FILTER</code> 源（<code>FSD50K</code>）与 4 个 <code>BLOCK</code> 源（<code>Emilia/WenetSpeech/AudioSet/GigaSpeech</code>）。严格免过滤洁净时长 <strong><code>960.0 h</code></strong>；加上 <code>FSD50K</code> 逐条剔除 22% NC 片段后的 <code>108.3 × 0.78 = 84.474 h</code>，总商用洁净时长为 <strong><code>1,044.474 h</code></strong>（仅占原始 <code>128,522.3 h</code> 的 <strong><code>0.8127%</code></strong>），拦下 <strong><code>127,477.826 h</code></strong> 污染源。命令行 <code>exercise_six_sources</code> 对应本题。<code>extension_five_sources</code> 及原顶层时长字段另用五源，共 741,000 h，保留 49,400 + 44,144 + 2,490 = 96,034 h。独立的 <code>separate_six_clips</code> 只统计切片。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2066,7 +2082,7 @@ $$</p>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>0.00</code>（纯合成闭环）</strong></td>
-<td style="text-align: right;"><strong><code>0.178050</code></strong>（<code>17.81%</code>）</td>
+<td style="text-align: right;"><strong><code>0.178050</code></strong>（<code>17.80%</code>）</td>
 <td style="text-align: right;"><strong><code>0.000000</code></strong></td>
 <td style="text-align: right;">—（指数趋零）</td>
 </tr>
@@ -2183,7 +2199,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2873,6 +2889,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2974,6 +2992,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

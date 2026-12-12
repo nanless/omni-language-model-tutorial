@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -504,7 +519,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 0 章 全书数学、信号与深度学习预备</h1>
 <p>语音、通用音频与全模态语言模型之所以常常让初学者望而生畏，并非架构图本身复杂，而是横跨声学信号处理、信息论与序列深度学习的三套记号交替出现。本章聚焦<strong>读懂第 1～2 章及全书工程账本真正必需的最小数学与信号底座</strong>，按严格线性、零前向依赖的顺序分为两关推进：<strong>关卡 1A（实数采样、量化信噪比、分贝与离散概率）→ 关卡 1B（时频分析、1D 因果卷积感受野、最小缩放点积注意力与 1D 旋转位置编码）</strong>。</p>
-<p>为避免在尚未接触具体模型前一次性堆砌过多专用推导，离散向量量化、跨模态时钟 <code>TMRoPE</code>、连接主义时序分类 <code>CTC</code> 与流匹配 <code>OT-CFM</code> 等下游专题数学，全部遵循“<strong>用时即推、单一主讲</strong>”原则归口至第 3～6 章主线，映射见 <a href="#sec-0-3-1">§0.3.1</a>；强化学习对齐、离散扩散与海森量化等高阶定理统一收录于附录 C（<a href="22_appendix-advanced-math.html">第 21 章</a>，关卡 3）。读完本章前两节，即可无障碍进入第 1 章。</p>
+<p>为避免在尚未接触具体模型前一次性堆砌过多专用推导，离散向量量化、跨模态时钟 <code>TMRoPE</code>、连接主义时序分类 <code>CTC</code> 与流匹配 <code>OT-CFM</code> 等下游专题数学，全部遵循“<strong>用时即推、单一主讲</strong>”原则归口至第 3～6 章主线，映射见 <a href="#sec-0-3-1">§0.3.1</a>；强化学习对齐、离散扩散与海森量化等高阶定理统一收录于附录 C（<a href="22_appendix-advanced-math.html">第 22 章</a>，关卡 3）。读完本章前两节，即可无障碍进入第 1 章。</p>
 <blockquote>
 <p><strong>适用范围与复现提示</strong>：本章包含 2 组可纸笔复算的<strong>锚点手算</strong>（<code>锚点手算 0-1</code> ～ <code>0-2</code>）、8 张定量与概念配图、4 段固定增益合成试听 WAV 以及 8 道零 GPU 练习（<code>E00-01</code> ～ <code>E00-08</code>），全部由纯 NumPy 数学核 <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> 与练习入口 <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a> 确定性复现；试听音频由 <a href="../codes/chapters/ch00/examples/generate_ch00_audio.py"><code>generate_ch00_audio.py</code></a> 生成并支持 <code>--check</code> 校验。</p>
 <p><strong>全书公式速读约定盒（首次阅读记住这三条就够用）</strong></p>
@@ -675,7 +690,8 @@ window.MathJax = {
 f_{\max} &\lt  \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$</p>
-<p>当 $0 \le f \le f_s/2$ 时 $k=0$，$f_{\mathrm{alias}}=f$ 零混叠；当 $f=f_s$ 时 $k=1$，高频波退化为 $0\ \mathrm{Hz}$ 直流。对照<a class="fig-ref" href="#fig-1">图 1</a>(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。</p>
+<p>当 $0 \le f \lt  f_s/2$ 时，$k=0$，$f_{\mathrm{alias}}=f$。在临界点 $f=f_s/2$，无论半整数舍向哪边，折回频率都等于原频率，但无法恢复任意相位。零初相正弦的采样值为 $\sin(\pi n)=0$，换成余弦则为 $(-1)^n$。当 $f=f_s$ 时，$k=1$，所有采样值恒定。</p>
+<p>对照<a class="fig-ref" href="#fig-1">图 1</a>(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。</p>
 <p>前 4 个采样点 $n=0,1,2,3$ 取值 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波逐点重合。一旦欠采样完成，真假频率在数组内无法区分，故<strong>抗混叠低通滤波必须在采样或降采样之前施加</strong>。</p>
 <figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures/fig01_ch00_sampling_aliasing.png" title="点击查看原尺寸图"><img alt="图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比" src="../figures/fig01_ch00_sampling_aliasing.png" /></a><figcaption>图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-1">图 1</a> 时重点核对三处细节：（1）左图（a）深绿色采样点同时落在 $6.5\ \mathrm{kHz}$ 蓝实线与 $1.5\ \mathrm{kHz}$ 红虚线上，直观展示欠采样不可逆混叠；（2）右图（b）均匀 PCM 实测信噪比沿 $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ 理论蓝线每比特抬升 $+6.02\ \mathrm{dB}$；（3）最左端 $B_{\mathrm{bit}}=4$ 红方块略低于理论直线，预示低位深下均匀白噪声假设开始失效。</p>
@@ -770,7 +786,8 @@ G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\lef
 p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bigl((z_i - m)/T_{\mathrm{temp}}\bigr)}{\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr)}, \qquad m = \max_{1 \le k \le V} z_k,\\
 \operatorname{LSE}(\mathbf{z}; T_{\mathrm{temp}}) &= m + T_{\mathrm{temp}}\ln\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr).
 \end{aligned}\tag{0-5}$$</p>
-<p>减去最大值 $m$ 后，所有指数参数满足 $(z_j - m)/T_{\mathrm{temp}} \le 0$，各项值域被锁死在 $(0, 1]$，且最大项恒为 $\exp(0) = 1$，分母不低于 $1$，从根源上同时杜绝上溢与除零下溢。$T_{\mathrm{temp}} \to 0^+$ 时分布退化为独热 $\arg\max$；$T_{\mathrm{temp}} \to +\infty$ 时退化为 $1/V$ 均匀分布。</p>
+<p>对有限打分，减去最大值后每个指数都不超过 1，且至少有一项为 1。若有 $r$ 项并列最大，$T_{\mathrm{temp}}\to0^+$ 时每项获得 $1/r$，其余项趋于零。例如 $[2,2,1]$ 的极限为 $[0.5,0.5,0]$。只有最大项唯一时才得到独热分布。高温极限则是均匀分布。</p>
+<p>平移能限制单项大小。极小项在有限精度下仍可能舍入为零，求和也可能溢出。例如七万个相同打分平移后均为零，各项指数均为 1。用 <code>float16</code> 求和会超过 65504，改用 <code>np.sum(terms, dtype=np.float32)</code> 得 70000。</p>
 <h3 id="sec-0-1-4">0.1.4 信息熵、交叉熵、KL 散度、困惑度与锚点手算 0-1</h3>
 <p>给定真实分布 $\mathbf{p}$ 与模型预测分布 $\mathbf{q}$，取自然对数底，单位为 $\mathrm{nats}$（$1\ \mathrm{nat} \approx 1.4427\ \mathrm{bits}$），<strong>香农熵</strong> $H(\mathbf{p})$、<strong>交叉熵</strong> $H(\mathbf{p}, \mathbf{q})$、<strong>KL 散度</strong> $D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q})$ 与<strong>困惑度（Perplexity）</strong>定义为：</p>
 <p id="eq-0-6" class="equation-anchor">$$\begin{aligned}
@@ -845,7 +862,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </ul>
 </blockquote>
 <figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures/fig04_ch00_rope_kv_growth.png" title="点击查看原尺寸图"><img alt="图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存" src="../figures/fig04_ch00_rope_kv_growth.png" /></a><figcaption>图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-4">图 4</a> 左右联动：（a）增大旋转基频 $B_{\mathrm{rope}}$（从 $10^4$ 提至 $10^5\text{–}10^6$）可显著放缓长距离注意力上限衰减，支撑分钟级长音频上下文；（b）将特征帧率从 $100\ \mathrm{Hz}$ 压至 $12.5\ \mathrm{Hz}$ 并配合 GQA，可把小时级对话的 KV 显存从数十 GiB 压回消费级显卡容量之内。</p>
+<p><a class="fig-ref" href="#fig-4">图 4</a>(a) 用相同的 128 维等分量单位向量，观察相隔 0～255 步时的旋转点积。较大的基数能让部分分量转得更慢，但在 128 步处，基数从 $10^5$ 升到 $10^6$，点积却从 0.58218 降到 0.53751。这条曲线不能当作所有输入的注意力上界。</p>
+<p><a class="fig-ref" href="#fig-4">图 4</a>(b) 固定层数、头维、并发与精度。帧率从 50 Hz 降到 12.5 Hz，每小时缓存的时间步数减至四分之一。键值头数再从 32 降到 8，每步字节数也减至四分之一。两者合计使一小时 KV 缓存从 87.89 GiB 降到 5.49 GiB，缩小 16 倍。</p>
 <h2 id="sec-0-3">0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）</h2>
 <p>恭喜读完第 0 章！你已经掌握了进入第 1～2 章所需的全部数学与信号底座。为了彻底消除跨章重复推导，下表列出本章 12 条核心公式及迁入下游主讲章节的专用数学工具位置，遇到时再按需翻阅即可。</p>
 <h3 id="sec-0-3-1">0.3.1 本章公式与后续章节专用数学归口检索表</h3>
@@ -971,7 +989,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <summary>✅ 最终答案</summary>
 <ul>
 <li><strong>常温 $T_{\mathrm{temp}} = 1.0$</strong>：$\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$，$\mathrm{PPL} = \mathbf{1.068103}$。</li>
-<li><strong>高温 $T_{\mathrm{temp}} = 2.0$</strong>：$\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$，$\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$；整体平移 $+80.0$ 后最大绝对误差为 <strong><code>0.0</code></strong>。</li>
+<li><strong>高温 $T_{\mathrm{temp}}=2$</strong> 下，$\mathbf{p}_2=[0.736125,0.164252,0.099624]^\top$，交叉熵为 $0.306356\ \mathrm{nats}$，$\mathrm{PPL}=1/p_{2,0}\approx1.358465$。本题用 <code>float64</code> 检验平移 $+80$，最大绝对误差为 0。另用 <code>float16</code> 和 <code>float32</code> 分别累加七万个 1，比较两种求和精度。</li>
 </ul>
 </details>
 <p><a id="e00-03"></a></p>
@@ -994,7 +1012,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </details>
 <p><a id="e00-04"></a></p>
 <h4 id="e00-04-heading">E00-04：周期 Hann 窗 WOLA 在 60% 重叠（NOLA）与零重叠破裂下的重建对比</h4>
-<p><strong>题目</strong>：对 $16\ \mathrm{kHz}$ 下 $1{,}680$ 点双频测试信号（$N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$），对比标准 <code>hop_length = 160</code>（$60\%$ 重叠）与零重叠 <code>hop_length = 400</code> 下的平方窗包络下界 $\min W_2[n]$ 及内部区 $[400:-400]$ 最大重建绝对误差。</p>
+<p><strong>题目</strong>：取 $f_s=16000\ \mathrm{Hz}$，构造 1680 点信号 $x[n]=\sin(2\pi\,440n/f_s)+0.5\cos(2\pi\,1000n/f_s)$。采用 400 点周期 Hann 窗和 400 点 FFT。帧移 160 点时使用全段，帧移 400 点时只用前 1600 点以保留完整帧。两组各去掉首尾 400 点，比较剩余区间的平方窗和最小值和最大重建绝对误差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p>完美 WOLA 逆变换的充要条件是<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> 分母平方窗累加包络处处满足 NOLA（$W_2[n] > 0$），而非必须恒等于常数 COLA；重点检查周期 Hann 窗在帧起点 $m = 0$ 处的取值。</p>
@@ -1006,8 +1024,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong><code>H = 160</code>（满足 NOLA）</strong>：内部 $\min W_2[n] \approx \mathbf{0.9045} > 0$，最大绝对重建误差 <strong><code>&lt; 1e-13</code></strong>（约 <code>4.44e-16</code>）。</li>
-<li><strong><code>H = 400</code>（违背 NOLA）</strong>：帧交界处 $W_2[400k] = 0$，内部最大重建误差 <strong><code>&gt; 0.5</code></strong>。</li>
+<li><strong>帧移 160 点</strong>时，对每个样点累加覆盖它的各帧窗值的平方。内部区间 $400\le n\lt 1280$ 的最小值为 0.856762746，最大值为 1.018237254。满足 NOLA，最大重建误差小于 $10^{-13}$。</li>
+<li><strong>帧移 400 点</strong>时，内部区间 $400\le n\lt 1200$ 的接缝处 $W_2[400k]=0$。每 400 点恰有 11 个正弦周期与 25 个余弦周期，故 $x[400k]=0.5$。重建将这些点置零，最大绝对误差约为 0.5，取决于信号的接缝幅值。</li>
 </ul>
 </details>
 <p><a id="e00-05"></a></p>
@@ -1066,8 +1084,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </details>
 <p><a id="e00-08"></a></p>
 <h4 id="e00-08-heading">E00-08：非对称 $2\times 2$ 因果缩放点积注意力手算与 1D RoPE 相对位移不变性检验</h4>
-<p><strong>题目</strong>：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵</p>
-<p>；再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。</p>
+<p><strong>题目</strong>：设 $d_k = 2$，查询 $\mathbf{Q} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}$、键 $\mathbf{K} = \mathbf{I}_2$、值 $\mathbf{V} = \begin{bmatrix}4 & 0\\ 0 & 8\end{bmatrix}$，求施加因果掩码后的注意力权重矩阵 $\mathbf{A}$ 与输出矩阵 $\mathbf{A}\mathbf{V}$。</p>
+<p>再对四维向量 $\mathbf{a} = [1.0, 2.0, -1.0, 0.5]^\top, \mathbf{b} = [0.5, -1.5, 2.0, 1.0]^\top$ 验证 $\langle \mathbf{R}_0\mathbf{a}, \mathbf{R}_3\mathbf{b}\rangle = \langle \mathbf{R}_7\mathbf{a}, \mathbf{R}_{10}\mathbf{b}\rangle$。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p>因果掩码将上三角未来位置 $j > i$ 的打分置为 $-\infty$，使第 $0$ 行无需指数运算即可锁定权重；1D RoPE 利用正交旋转矩阵的群同态性质 $\mathbf{R}_m^\top \mathbf{R}_n = \mathbf{R}_{n-m}$。</p>
@@ -1080,14 +1098,14 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <summary>✅ 最终答案</summary>
 <ul>
 <li><strong>因果注意力</strong>：权重 $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$，输出矩阵 $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$。</li>
-<li><strong>1D RoPE 相对位移不变性</strong>：位置对 $(0, 3)$ 与 $(7, 10)$ 旋转内积均为 <strong><code>-1.454791009911</code></strong>（绝对误差 <strong><code>&lt; 1e-15</code></strong>）。</li>
+<li><strong>1D RoPE</strong> 以 10000 为基数，按相邻坐标配对。两组位置的相对位移均为 3，故两个平面分别转 3 和 0.03 弧度。第一对贡献 $-2.5\cos(3)+2.5\sin(3)$，第二对贡献 $-1.5\cos(0.03)+2\sin(0.03)$，相加得 <strong><code>1.388447211432</code></strong>。位置从 $(0,3)$ 平移至 $(7,10)$ 后点积不变。</li>
 </ul>
 </details>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -1777,6 +1795,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1878,6 +1898,26 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

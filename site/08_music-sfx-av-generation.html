@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -608,7 +623,7 @@ window.MathJax = {
 <ol>
 <li><strong>AdaLN-Zero 零初始化“恒等阀门”手算</strong>：把残差门控 $\boldsymbol{\alpha}$ 想象成装在每层支路出口的水阀——训练第 0 步时把水阀完全拧紧（$\boldsymbol{\alpha}=\mathbf{0}$），输入潜特征直接沿残差主干原封不动流向输出，数十层深网起步零梯度衰减。具体看一个二维向量 $\mathbf{h} = [1.0, 3.0]^\top$：无仿射层归一化先减均值 $2.0$、除标准差 $1.0$ 得 $\bar{\mathbf{h}} = [-1.0, 1.0]^\top$；零初始化下三组参数全为零，支路乘零关闭，整层严格输出 $\mathbf{x}_{\mathrm{out}} = \mathbf{x}$。待训练打开阀门后，若当前流时间给出 $\boldsymbol{\gamma} = [0.5, -0.5]^\top$ 与 $\boldsymbol{\beta} = [2.0, -1.0]^\top$，调制输出为：
    $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$</li>
-<li><strong>$v$-预测在极低信噪比下的稳健反演</strong>：设余弦调度满足 $\alpha_\tau = \sin(\tfrac{\pi}{2}\tau)$、$\sigma_\tau = \cos(\tfrac{\pi}{2}\tau)$，在噪声占主导的 $\tau = 0.05$ 处，有 $\alpha_{0.05} \approx 0.07846$、$\sigma_{0.05} \approx 0.99692$，信噪比低至 $-22.08\ \mathrm{dB}$。若采用经典 $\epsilon$-预测并通过 $\hat{\mathbf{z}}_1 = (\mathbf{z}_\tau - \sigma_\tau \hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原信号，网络预测误差会被放大 $1/\alpha_{0.05} \approx 12.75$ 倍；改用 $v$-预测 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \hat{\mathbf{v}}_\tau$ 后，误差放大系数仅为 $\sigma_{0.05} \approx 0.9969 \lt  1$，彻底消除极低信噪比处的梯度爆炸。</li>
+<li><strong>低信噪比下的反演</strong>。余弦调度取 $\alpha_\tau=\sin(\pi\tau/2)$、$\sigma_\tau=\cos(\pi\tau/2)$。当 $\tau=0.05$ 时，信噪比约为 $-22.08\ \mathrm{dB}$。固定带噪输入，给噪声预测和速度预测各加 $0.001$，还原信号分别变化约 $-0.012706$ 和 $-0.000997$。这只比较相同扰动对反演的影响。</li>
 <li><strong>Dual-CFG 独立双模态速度矢量加法</strong>：单标量 CFG 只能把视频节拍与文本音色按同一倍数一起拉扯；Dual-CFG 则像二维平面里的矢量分解，给视频节拍增量 $\Delta\mathbf{v}_v$ 和文本音色增量 $\Delta\mathbf{v}_t$ 分别配两只独立旋钮 $(w_v, w_t)$。设无条件速度为 $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$，仅给视频时为 $[0.8, 0.3]^\top$（故 $\Delta\mathbf{v}_v = [0.6, 0.4]^\top$），再叠加文本时为 $[0.9, 0.8]^\top$（故 $\Delta\mathbf{v}_t = [0.1, 0.5]^\top$）。取 $(w_v, w_t) = (2.0, 3.0)$ 直接相加：
    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
    当 $w_v = w_t = w_{\mathrm{cfg}}$ 时，中间项 $\mathbf{v}(\mathbf{c}_v,\varnothing)$ 正负相消，精确收缩为单条件 CFG。</li>
@@ -665,10 +680,10 @@ window.MathJax = {
 <p>若需对已生成音频的局部区间执行<strong>音频修复（Inpainting）或 DAW 重绘（Repainting）</strong>，记已知完整潜序列为 $\mathbf{z}_{\mathrm{known}} \in \mathbb{R}^{T\times D}$，二值生成掩码为 $\mathbf{m}_{\mathrm{bin}} \in \{0, 1\}^{T}$（<code>1</code> 表示待重绘区，<code>0</code> 表示保留上下文）。</p>
 <p>为什么保留区不能直接填干净的 $\mathbf{z}_{\mathrm{known}}$？因为在流时间 $\tau = 0.2$ 时，重绘区还浸泡在 80% 噪声里，若相邻上下文突然放进 100% 干净信号，巨大的信噪比断层会干扰 DiT 自注意力；因此必须将保留区钳位在同水位噪声的 OT-CFM 直线桥上：</p>
 <p id="eq-8-8" class="equation-anchor">$$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-8}$$</p>
-<p>当积分抵达 $\tau = 1$ 时，保留区域精确回到 $\mathbf{z}_{\mathrm{known}}$（误差 $0.0$），且待重绘区域在自注意力全局上下文约束下与边界平滑衔接。实验 <code>E08-06</code> 在 $32$ 帧潜序列中部重绘 $12$ 帧后，保留帧最大误差为 $0.0$，接缝跳变幅度较零截断拼接缩小 $74\%$。</p>
+<p>当 $\tau=1$ 时，<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 保证保留区精确回到 $\mathbf{z}_{\mathrm{known}}$。隐藏区质量还取决于速度场。实验 <code>E08-06</code> 单独检验钳位，再只用可见边界构造速度场，区分积分误差和修复误差。</p>
 <p>此外，高维音频 DiT 早期收敛缓慢且易受跨模态条件干扰。<strong>表征对齐损失（REPA，Yu 等，<code>arXiv:2410.06940</code>）</strong>将 DiT 中间第 $l$ 层隐状态 $\mathbf{h}_{t}^{(l)}$ 经轻量投影 $h_\phi$ 对齐到冻结自监督音频教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame）：</p>
 <p id="eq-8-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$</p>
-<p>实验 <code>E08-07</code> 验证了<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 解析梯度与中心有限差分的一致性（误差 $1.14\times 10^{-11}$），并观察到 $60$ 步优化后平均余弦对齐度由 $0.0420$ 单调攀升至 $0.5843$。</p>
+<p>实验 <code>E08-07</code> 对投影矩阵的一个元素验证<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 的梯度。60 步后平均余弦由 $0.0420$ 净升至 $0.5843$，其中 16 步出现回落。</p>
 <figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures/fig41_ch08_otcfm_vs_curved_dit.png" title="点击查看原尺寸图"><img alt="图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应" src="../figures/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-41">图 41</a></strong> 时，把前文推完的 OT-CFM 直线流与 REPA 加速两项核心机制合在一处对照：</p>
 <ol>
@@ -1284,6 +1299,7 @@ $$</p>
 <p>随后，系统引入<strong>测试时计算扩展（Test-Time Reranking）</strong>：利用冻结 <strong>CLAP</strong>（或视觉任务下的 ImageBind）与专用无参考感知裁判模型 <strong>SAM-Audio-Judge（SAJ）</strong> 对 $k = 8$ 组候选打分，择优输出最终分离结果。</p>
 <h3 id="sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</h3>
 <h4 id="sec-1-7">1. SI-SDR 精确推导与正尺度不变性证明</h4>
+<p><a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 直接作用于给定向量。实验 <code>E08-14</code> 先分别去均值，再各自除以其二范数。去均值后参考能量低于 $10^{-12}$ 时报错，估计或投影为零时返回 $-\infty$。残差能量下限为 $10^{-12}$，单位化后最高分为 $120\ \mathrm{dB}$。例如参考 $[1,-1]$、估计 $[2,0]$，原式得 $0\ \mathrm{dB}$，去均值后理论值为正无穷。仅加下限得 $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$，再按程序单位化得 $120\ \mathrm{dB}$。</p>
 <p>源分离中输出音量的轻微缩放不影响听感，因此评测采用<strong>尺度不变信噪失真比（SI-SDR）</strong>：把估计波形 $\hat{\mathbf{s}}$ 向真值 $\mathbf{s}$ 正交投影得影子 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 与垂线误差 $\mathbf{e}_{\mathrm{noise}}$，SI-SDR 即 $10\log_{10}(\|\mathbf{s}_{\mathrm{tgt}}\|_2^2 / \|\mathbf{e}_{\mathrm{noise}}\|_2^2)$；$\hat{\mathbf{s}}$ 乘任意正数 $c$ 时两直角边同比例缩放，比值严格不变：</p>
 <p id="eq-8-19" class="equation-anchor">$$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$</p>
 <p>下面逐步验证其<strong>严格正尺度不变性</strong>：将估计波形整体缩放任意正倍数 $c > 0$ 得到 $\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$，代入<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 计算新的投影系数与误差项：</p>
@@ -1494,10 +1510,10 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>按<a class="eq-ref" href="#eq-8-4">式 (8-4)</a> 反演 $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \mathbf{v}_\tau$，脚本 <code>E08-02</code> 在三处测得最大重建误差仅为浮点精度 <strong><code>2.22×10^-16</code></strong>。</p>
-<p>考察 $\tau = 0.05$ 的预测误差传播：$\epsilon$-预测通过 $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ 还原目标，误差放大 <strong>$1 / \alpha_{0.05} \approx 12.7455$ 倍</strong>；而 $v$-预测的放大系数仅为 <strong>$\sigma_{0.05} \approx 0.9969 \lt  1$</strong>。</p>
+<p>固定 $\mathbf{z}_\tau$，两种还原式分别给出 $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ 与 $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$。在 $\tau=0.05$ 处，绝对增益分别为 $12.7062$ 与 $0.9969$，二者之比才是 $1/\alpha_\tau\approx12.7455$，也等于整个分子受扰时的增益。到 $\tau=0.5$ 时噪声预测增益为 $1$。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：误把 $\mathrm{SNR}(\tau)$ 算成 $10\log_{10}(\alpha_\tau / \sigma_\tau)$ 忘记对幅值系数平方，导致 dB 值恰好少算一半（$-11.04\ \mathrm{dB}$）。</li>
-<li><strong>工程启示</strong>：$v$-预测在零信噪比端点无除零奇点，使 Stable Audio 等扩散模型可在完整噪声跨度内稳定训练与采样。</li>
+<li><strong>工程启示</strong>。$v$ 预测的反演式在零信噪比端点没有除零奇点，训练稳定性还取决于优化器与网络。</li>
 </ul>
 </details>
 <p><a id="e08-03"></a></p>
@@ -1642,7 +1658,7 @@ $$</p>
 <p>在 <code>chapter08_experiments.py</code> 中，脚本构造 $32$ 帧、$6$ 通道平滑正弦潜序列 $\mathbf{z}_{\mathrm{known}}$，掩蔽中部 $12$ 帧区间 $[10, 22)$，在初始高斯噪声（种子 <code>806</code>）上执行 $16$ 步中点法掩码 ODE 修复，遵循<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 在每步将保留区钳位在带噪直线桥上。</p>
 <ol>
 <li>结合 §8.1.3 回答：为什么保留区必须钳位在 $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ 上，而不是直接填干净的 $\mathbf{z}_{\mathrm{known}}$？</li>
-<li>运行实验脚本核验保留区最大误差、修复区 RMSE，以及边界帧 $9 \to 10$ 的接缝跳变相比零截断拼接的降幅。</li>
+<li>运行脚本比较保留区误差、积分与修复 RMSE，以及第 9 帧到第 10 帧的接缝跳变。</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
@@ -1650,14 +1666,14 @@ $$</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>若在 $\tau = 0.2$ 时把干净 $\mathbf{z}_{\mathrm{known}}$ 直接贴在 80% 噪声重绘区旁边，自注意力会被强烈的幅度与信噪比断层干扰；改用<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 直线桥钳位后，全序列始终处于同一 $\tau$ 的同质噪声流形，且到 $\tau = 1$ 时 $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ 精确还原。</p>
+<p>钳位自检可以使用已知终点。真正试修时先抹掉隐藏区，在第 9、22 帧间等距线性插值得到 $h$。逐分量求解 $dz/d\tau=h-z$，由 $d[e^\tau(z-h)]/d\tau=0$ 得 $z(1)=h+(z_0-h)/e$。令 $h=1,z_0=0$，一、二步欧拉法分别给出 $1$ 和 $0.75$。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p><strong>Step 2 · 零 GPU 修复与接缝审计</strong>（运行脚本核验 <code>E08-06</code>）：抵达 $\tau = 1$ 时，全部 $20$ 个保留帧最大绝对误差为精确 <strong><code>0.0</code></strong>，中部 $12$ 帧修复区 RMSE 亦收敛至 <strong><code>0.0</code></strong>。核查接缝跳变 $\|\mathbf{z}[10] - \mathbf{z}[9]\|_2$：朴素零截断拼接高达 <strong><code>1.5171</code></strong>（听感产生明显爆音），掩码 ODE 修复降至 <strong><code>0.3938</code></strong>，接缝跳变缩小 <strong><code>74.0%</code></strong>。</p>
+<p><strong>Step 2 · 误差比较</strong>。<code>E08-06</code> 中 20 帧保留区最大误差为零。隐藏区 16 步中点法相对解析解的 RMSE 为 $0.000303$，相对隐藏真值却为 $0.694878$。接缝跳变 $\|\mathbf{z}[10]-\mathbf{z}[9]\|_2$ 从零截断的 $1.5171$ 降至 $1.4831$，仅衡量潜向量变化。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：仅在最后一步 $\tau = 1$ 把保留区粘贴回去、中间步不钳位——这会让重绘区在去噪途中“看不见”上下文，最终仍在接缝处断层。</li>
-<li><strong>改参探究</strong>：试把 <code>n_steps</code> 从 <code>16</code> 减到 <code>2</code> 并切为 <code>euler</code>，观察带涡旋速度场下的修复区 RMSE 与接缝跳变如何恶化。</li>
+<li><strong>常见错误</strong>。若速度场直接读取隐藏真值，几乎完美的恢复也无法证明能修补缺失数据。</li>
+<li><strong>改参探究</strong>。两步欧拉法的积分 RMSE 增至 $0.142189$，修复 RMSE 反降至 $0.584875$。试解释积分偏差如何部分抵消模型偏差。</li>
 </ul>
 </details>
 <p><a id="e08-07"></a></p>
@@ -1677,7 +1693,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p><strong>Step 2 · 零 GPU 梯度与优化核验</strong>（运行脚本 <code>E08-07</code>）：<code>(2, 5)</code> 分量的解析梯度与中心有限差分绝对误差低至 <strong><code>1.14×10^-11</code></strong>；经过 $60$ 步梯度下降，24 帧平均余弦对齐度从随机初始的 <strong><code>0.0420</code></strong> 单调攀升至 <strong><code>0.5843</code></strong>。</p>
+<p><strong>Step 2 · 零 GPU 核验</strong>。<code>E08-07</code> 的 <code>(2, 5)</code> 分量中心差分误差约 $1.14\times10^{-11}$。固定种子 807、学习率 0.5，60 步后 24 帧平均余弦由 0.041993 增至 0.584331。跟踪模式记录了 16 次回落，最大一次在第 53～54 步，从 0.582974 降至 0.556709。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：把 REPA 损失加在 DiT 最末层而非早中层——最末层必须保留纯噪声/速度预测能力，强行拉向语义教师会损害波形高频细节（<a class="fig-ref" href="#fig-113">图 113</a> 阶段 ③ 与<a class="fig-ref" href="#fig-41">图 41</a>(b) 均从中间层引出）。</li>
 <li><strong>工程启示</strong>：REPA 以低成本把冻结 MERT/ATST 教师的声学语义注入中间层，体现<a class="fig-ref" href="#fig-41">图 41</a>(b) 示意曲线所示的收敛加速趋势（该图为教学示意，非实测）。</li>
@@ -2016,7 +2032,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2706,6 +2722,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2807,6 +2825,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

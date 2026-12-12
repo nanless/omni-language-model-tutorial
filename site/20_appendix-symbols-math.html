@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -640,91 +655,91 @@ window.MathJax = {
 <td>$T$</td>
 <td>音频帧长 vs. Softmax 温度 vs. 混响时间 vs. 文本集合</td>
 <td>$T$：音频 token 长度；$T_{\mathrm{temp}}$：采样温度；$T_g$：Gumbel 温度；$T_{\mathrm{mix}}$：混合温度；$T_{60}$：混响时间</td>
-<td>Ch 0, 4, 10a, 11, 14</td>
+<td>Ch 0, 4, 9, 10, 15</td>
 </tr>
 <tr>
 <td>$w,\ W,\ \mathbf{W}$</td>
 <td>文本 token vs. STFT 窗 vs. CFG 系数 vs. 投影权重 vs. FOA 压力</td>
 <td>$w_i$：文本 token；$w_{\mathrm{win}}[n]$：窗函数；$w_{\mathrm{cfg}}$：引导权重；$\mathbf{W}$：权重矩阵；$W_{\mathrm{FOA}}$：全景声压力</td>
-<td>Ch 0, 2, 6, 8, 14</td>
+<td>Ch 0, 2, 6, 8, 15</td>
 </tr>
 <tr>
 <td>$Q,\ \mathbf{Q}$</td>
 <td>RVQ 码本层数 vs. 注意力查询矩阵 vs. 马尔可夫生成元</td>
 <td>$Q$：码本层数；$\mathbf{Q}$：注意力查询矩阵；$\mathbf{Q}_{\mathrm{abs}}$：离散扩散生成元；$\mathbf{Q}_{\mathrm{ctmc}}$：轮次生成元</td>
-<td>Ch 0, 3, 4, 9, 15, App C</td>
+<td>Ch 0, 3, 4, 11, 16, App C</td>
 </tr>
 <tr>
 <td>$B,\ b$</td>
 <td>batch size vs. PCM 位深 vs. 梅尔带数 vs. 权重量化比特</td>
 <td>$B$：batch size；$B_{\mathrm{bit}}$：PCM 位深；$B_{\mathrm{mel}}$：梅尔频带数；$b_w,b_{\mathrm{kv}}$：权重与 KV 比特宽</td>
-<td>Ch 0, 2, 12</td>
+<td>Ch 0, 2, 13</td>
 </tr>
 <tr>
 <td>$L,\ \mathcal{L}$</td>
 <td>Transformer 层数 vs. 损失函数 vs. 延迟 vs. STFT 帧数 vs. FSQ 级数</td>
 <td>$L_{\mathrm{lyr}}$：网络层数；$\mathcal{L}$：损失函数；$L_{\mathrm{V2V}}$：端到端延迟；$L_{\mathrm{stft}}$：STFT 帧数；$L_j$：FSQ 第 $j$ 维级数</td>
-<td>Ch 0, 3, 10, 12</td>
+<td>Ch 0, 3, 10, 12, 13</td>
 </tr>
 <tr>
 <td>$\beta$</td>
 <td>VQ 承诺系数 vs. RL KL 惩罚 vs. DPO 逆温 vs. 噪声调度</td>
 <td>$\beta_{\mathrm{cmt}}$（VQ）、$\beta_{\mathrm{KL}}$（KL 正则）、$\beta_{\mathrm{DPO}}$（DPO）、$\beta_\tau$（扩散噪声率），从不裸写</td>
-<td>Ch 0, 3, 11, 15, App C</td>
+<td>Ch 3, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$D,\ \mathcal{D}$</td>
 <td>隐维度 vs. GAN 判别器 vs. 距离/散度 vs. WER 删除错误</td>
 <td>$d_{\mathrm{model}}$：模型维度；$\mathcal{D}_\phi$：判别器；$D_{\mathrm{KL}}$：KL 散度；$N_D$：WER 删除数；$D_{\mathrm{hop}}$：帧移时长</td>
-<td>Ch 0, 3, 5, 11, 12, 13</td>
+<td>Ch 0, 3, 5, 10, 13, 14</td>
 </tr>
 <tr>
 <td>$M,\ \mathbf{M}$</td>
 <td>梅尔谱 vs. 掩码矩阵 vs. 麦克风数 vs. 说话人数</td>
 <td>$\mathbf{M}_{\mathrm{mel}}$：梅尔谱；$\mathbf{m}_{\mathrm{bin}}$：二值掩码；$M_{\mathrm{mic}}$：阵元数；$M_{\mathrm{spk}}$：说话人数</td>
-<td>Ch 0, 2, 5, 8, 14</td>
+<td>Ch 0, 2, 5, 8, 15</td>
 </tr>
 <tr>
 <td>$f$</td>
 <td>连续频率 vs. 采样率 vs. token 帧率 vs. 语音基频</td>
 <td>$f$：频率（$\mathrm{Hz}$）；$f_s$：采样率；$f_{\mathrm{stft}}$：STFT 帧率；$f_r$：token 帧率；$f_0$：基频音高</td>
-<td>Ch 0, 1, 2, 3, 6, 18</td>
+<td>Ch 0, 1, 2, 3, 6, 19</td>
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
 <td>奖励 vs. 残差向量 vs. 重要性比率 vs. 文本回放比与利用率</td>
 <td>$r(x,y)$：奖励；$\mathbf{r}_{t,q}$：RVQ 残差；$\rho_{j,t}$：token 比率；$s_j$：GSPO 序列比率；$\rho_{\mathrm{txt}}$：文本回放比；$\rho_{\mathrm{util}}$：利用率</td>
-<td>Ch 3, 10, 10a, 11, App C</td>
+<td>Ch 3, 9, 10, 12, App C</td>
 </tr>
 <tr>
 <td>$\alpha$</td>
 <td>余弦调度信号幅值 vs. 存活概率 vs. CTC 前向变量 vs. 采样指数</td>
 <td>$\alpha_\tau,\bar{\alpha}_\tau$：扩散调度/存活率；$\alpha_t(s)$：CTC 前向概率；$\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$：偏移型引导；$\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
-<td>Ch 0, 5, 8, 10a, 11, 15, App C</td>
+<td>Ch 5, 6, 8, 9, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$H,\ \mathbf{H}$</td>
 <td>STFT 帧移 vs. 香农熵 vs. 海森矩阵 vs. 空间高度</td>
 <td>$H$：STFT 帧移采样点；$H(p)$：香农熵；$\mathbf{H}_l$：第 $l$ 层海森矩阵；$H_{\mathrm{img}}$：视频帧高</td>
-<td>Ch 0, 2, 4, 12, App C</td>
+<td>Ch 0, 2, 4, 13, App C</td>
 </tr>
 <tr>
 <td>$V,\ \mathcal{V}$</td>
 <td>码本/词表大小 vs. 注意力值矩阵 vs. 粒子速度</td>
 <td>$V_{\mathrm{txt}},V_q$：词表/码本大小；$\mathbf{V}$：注意力值矩阵；$\vec{V}$：声学粒子速度矢量</td>
-<td>Ch 0, 3, 4, 14, App C</td>
+<td>Ch 0, 3, 4, 15, App C</td>
 </tr>
 <tr>
 <td>$K,\ \mathbf{K}$</td>
 <td>卷积核宽 vs. 负样本数 vs. 迭代步数 vs. 注意力键矩阵</td>
 <td>$k_l$：第 $l$ 层卷积核宽；$K$：batch size/负例数或采样步数；$\mathbf{K}$：注意力键矩阵</td>
-<td>Ch 0, 2, 4, 7, 15, App C</td>
+<td>Ch 0, 2, 4, 7, 16, App C</td>
 </tr>
 <tr>
 <td>$u,\ \vec{u}$</td>
 <td>RNN-T 输出步 vs. 条件速度场 vs. 声源单位方向矢量</td>
 <td>$u$：RNN-T 文本标签步；$\mathbf{u}_\tau$：OT-CFM 条件速度；$\vec{u}$：三维声源单位方向矢量</td>
-<td>Ch 0, 5, 6, 8, 14, App C</td>
+<td>Ch 5, 6, 8, 15, App C</td>
 </tr>
 </tbody>
 </table></div>
@@ -806,31 +821,31 @@ window.MathJax = {
 <td>$\mathbf{z}_t,\ \hat{\mathbf{z}}_t$</td>
 <td>量化前连续隐向量与量化后重建隐向量</td>
 <td>$\mathbb{R}^{d_z}$（典型 $d_z\in\{128, 256, 512\}$）</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\mathbf{e}_{q,k},\ a_{t,q}$</td>
 <td>第 $q$ 层第 $k$ 号码本向量与第 $t$ 帧离散 token 编号</td>
 <td>$\mathbb{R}^{d_z}$；$\{1,\dots,V_q\}$（常见 $V_q=1024$ 或 $2048$）</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\mathbf{r}_{t,q}$</td>
 <td>RVQ 第 $q$ 级后残差，$\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$</td>
-<td>$\mathbb{R}^{d_z}$（随级数 $q$ 能量单调衰减）</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>$\mathbb{R}^{d_z}$，最优质心下期望能量不增，见<a class="eq-ref" href="#eq-20-10">式 (20-10)</a></td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\beta_{\mathrm{cmt}},\ \operatorname{sg}[\cdot]$</td>
 <td>VQ 承诺损失权重与直通估计停止梯度算子</td>
 <td>常见 $\beta_{\mathrm{cmt}}=0.25$（取值域 $[0.1, 1.0]$）</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$L_j,\ V_{\mathrm{FSQ}}$</td>
 <td>FSQ 第 $j$ 维量化级数与隐式总词表 $\prod_{j=1}^{d_{\mathrm{fsq}}} L_j$</td>
 <td>例：<code>[8, 5, 5, 5]</code> $\Rightarrow V_{\mathrm{FSQ}}=1000$</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$R_{\mathrm{aud}}$</td>
@@ -867,13 +882,13 @@ window.MathJax = {
 <td>$n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$</td>
 <td>查询头数、键值头数与 GQA 分组复用倍率 $n_h/n_{\mathrm{kv}}$</td>
 <td>例：Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td>$\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$</td>
 <td>RoPE 二维旋转矩阵与旋转频率基数</td>
 <td>$\mathrm{SO}(2)$ 矩阵；短窗 $10^4$，长音频上下文 $10^6$</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
@@ -885,7 +900,7 @@ window.MathJax = {
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
 <td>多流延迟模式中第 $q$ 层码本延迟偏移步数</td>
 <td>Moshi 声学流滞后 $\Delta_{\mathrm{ac}}=1$ 帧（$80\ \mathrm{ms}$）</td>
-<td>Ch 0 §0.4, Ch 4, 9</td>
+<td>Ch 4 §4.1, Ch 11</td>
 </tr>
 <tr>
 <td>$\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$</td>
@@ -897,13 +912,13 @@ window.MathJax = {
 <td>$\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$</td>
 <td>CTC 多对一路径折叠映射与空白符</td>
 <td>字符序列（先合并相邻重复，再移除空白符 $\varnothing$）</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>$\alpha_t(s),\ \beta_t(s)$</td>
 <td>CTC 前向与后向动态规划概率变量</td>
 <td>$[0, 1]$ 或对数域（<code>logsumexp</code> 防下溢）</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>$\mathrm{AL},\ \mathrm{LAAL}$</td>
@@ -913,7 +928,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-4">4. 生成式流匹配、对比学习与离散扩散（第 6、7、8、15 章）</h4>
+<h4 id="sec-4">4. 生成式流匹配、对比学习与离散扩散（第 6、7、8、16 章）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
@@ -928,19 +943,19 @@ window.MathJax = {
 <td>$\tau\in[0,1]$</td>
 <td>连续流匹配与扩散归一化时间（默认 $\tau=0$ 噪声，$\tau=1$ 数据）；Ch 16 MDLM 反向（$\tau=0$ 洁净 $\to \tau=1$ 掩码）</td>
 <td>无量纲 $[0, 1]$（Euler $4\sim 32$ 步离散积分）</td>
-<td>Ch 0 §0.5, Ch 6, 8, 15</td>
+<td>Ch 6, 8, 16</td>
 </tr>
 <tr>
 <td>$\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$</td>
 <td>OT-CFM 线性插值状态、条件速度与神经预测速度场</td>
 <td>$\mathbb{R}^{T\times D}$（$\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$ 恒定速度）</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>$w_{\mathrm{cfg}},\ (w_1, w_2)$</td>
 <td>单条件无分类器引导权重与 Dual-CFG 双模态权重</td>
 <td>$w_{\mathrm{cfg}}\ge 1$（语音/音效常用 $2.0\sim 4.5$）</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{len}},\ S_{\mathrm{curv}}$</td>
@@ -968,7 +983,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-5">5. 全双工对话、Voice Agent 工程与流式 Serving（第 9、10、12 章）</h4>
+<h4 id="sec-5">5. 全双工对话、Voice Agent 工程与流式 Serving（第 11、12、13 章）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
@@ -995,7 +1010,7 @@ window.MathJax = {
 <td>$L_{\mathrm{V2V}},\ \mathrm{TTFA},\ \mathrm{ITL}$</td>
 <td>端到端语音往返延迟、首音抵达延迟与块间延迟</td>
 <td>流畅交互红线：$L_{\mathrm{V2V}}\lt 500\ \mathrm{ms}$，$\mathrm{TTFA}\lt 250\ \mathrm{ms}$</td>
-<td>Ch 1, 9, 10, 12</td>
+<td>Ch 1, 11, 12, 13</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{phantom}},\ g_j$</td>
@@ -1029,7 +1044,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-6">6. 数据工程、强化学习、评测指标、空间声学与前沿专题（第 10a、11、13、14、16～18 章）</h4>
+<h4 id="sec-6">6. 数据工程、强化学习、评测指标、空间声学与前沿专题（第 9、10、14、15、17～19 章）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（符号 / 含义与数学定义）"><table>
 <thead>
 <tr>
@@ -1050,7 +1065,7 @@ window.MathJax = {
 <td>$\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$</td>
 <td>当前优化策略、冻结参考策略与采样旧策略</td>
 <td>条件概率分布（在线与离线 RL 锚点）</td>
-<td>Ch 10 §10.3–11.4, App C §22.1</td>
+<td>Ch 10 §10.3–10.4, App C §22.1</td>
 </tr>
 <tr>
 <td>$\hat{A}_j,\ \rho_{j,t},\ s_j(\theta)$</td>
@@ -1060,7 +1075,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\widehat{D}_{\mathrm{KL}}^{(k_3)}$</td>
-<td>Schulman 非负无偏 KL 估计量 $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$（$\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$）</td>
+<td>按策略采样、同支撑且对数比可积时无偏的非负 KL 估计量 $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$（$\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$）</td>
 <td>$\ge 0\ \mathrm{nats}$（$\rho_{\mathrm{ref}}=1$ 处精确归零）</td>
 <td>Ch 10 §10.4, App C §22.1</td>
 </tr>
@@ -1078,8 +1093,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\mathrm{FAD},\ \mathrm{FAD}_\infty$</td>
-<td>高斯嵌入 Fréchet 音频距离与 $1/n$ 外推无偏渐近估计</td>
-<td>$\ge 0$（$\downarrow$；分布完全一致时为 $0$）</td>
+<td>高斯嵌入 Fréchet 音频距离与总体极限，$1/n$ 外推需检验拟合</td>
+<td>$\ge 0$（$\downarrow$；同一总体自比为 $0$）</td>
 <td>Ch 8, Ch 14, App C §22.3</td>
 </tr>
 <tr>
@@ -1104,7 +1119,7 @@ window.MathJax = {
 <td>$\Delta_{\mathrm{sync}},\ \mathrm{LSE\text{-}D/C}$</td>
 <td>音画时间偏移与 SyncNet 唇形同步距离 / 置信度</td>
 <td>ITU-R BT.1359 安全窗 $[-125, +45]\ \mathrm{ms}$（EBU R37 $[-60, +40]\ \mathrm{ms}$）；$\mathrm{LSE\text{-}D}$ 越低越齐</td>
-<td>Ch 18 §18.1–17.2</td>
+<td>Ch 18 §18.1–18.2</td>
 </tr>
 <tr>
 <td>$\mathrm{TCR}$</td>
@@ -1116,19 +1131,19 @@ window.MathJax = {
 <td>$f_0,\ F_1 / F_2$</td>
 <td>语音基频音高与口腔声道第一、二元音共振峰频率</td>
 <td>男声 $f_0\approx 85\sim 180\ \mathrm{Hz}$；<code>/a/</code> $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$</td>
-<td>Ch 0, 6, 18 §19.1–18.2</td>
+<td>Ch 3 §3.3.4, Ch 6, Ch 19 §19.1</td>
 </tr>
 <tr>
 <td>$\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$</td>
 <td>元音三角形面积、共振峰集中比与语码转换混合指数</td>
 <td>健康 $\mathrm{FCR}\approx 1.0$（构音塌缩时升高）；$\mathrm{CMI}\in[0,50]$</td>
-<td>Ch 19 §19.1–18.2</td>
+<td>Ch 19 §19.1, Ch 5 §5.2.5</td>
 </tr>
 <tr>
 <td>$\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$</td>
 <td>滚动轴承外圈故障通过频率与低误报区局部 ROC 面积</td>
 <td>例：$\mathrm{BPFO}=107.3\ \mathrm{Hz}$；$\mathrm{pAUC}_{0.1}$ 仅积分 $\mathrm{FPR}\in[0,0.1]$</td>
-<td>Ch 19 §19.4</td>
+<td>Ch 19 §19.3</td>
 </tr>
 </tbody>
 </table></div>
@@ -1482,35 +1497,35 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Vector-Quantized Variational Autoencoder</td>
 <td>把连续音频特征在有限字典（码本）里找最近邻编号，从而把声波压缩成离散音频 token</td>
 <td>VQ-VAE</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>直通梯度估计器</td>
 <td>Straight-Through Estimator</td>
 <td>四舍五入或找最近邻本身没有导数；反向传播时直接把解码器梯度原样抄给编码器，打通端到端训练</td>
 <td>STE</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>指数滑动平均码本更新</td>
 <td>Exponential Moving Average Codebook Update</td>
 <td>用历史落入该码字的特征滑动平均来更新码本中心，比直接梯度下降更稳，大幅降低训练震荡</td>
 <td>EMA</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>码本坍塌 / 死码重启</td>
 <td>Codebook Collapse / Dead-Code Reset</td>
 <td>码本里大部分编号长期没人选中沦为“僵尸码”；把闲置码字重置到当前活跃特征附近即可复活利用率</td>
 <td>—</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>残差向量量化</td>
 <td>Residual Vector Quantization</td>
 <td>像先画粗轮廓再逐层精修细节：第 1 层码本抓主干，后续每层专门量化上一层剩下的误差残差</td>
 <td>RVQ</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>分裂残差向量量化</td>
@@ -1524,7 +1539,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Finite Scalar Quantization / Lookup-Free Quantization</td>
 <td>不再维护显式大码本，直接把每个维度压缩到固定整数格点拼成隐式词表，天然免疫码本坍塌</td>
 <td>FSQ / LFQ</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>二值球面量化</td>
@@ -1608,7 +1623,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Multi-Stream Delay Pattern</td>
 <td>故意把精细声学码本比粗粒度语义码本晚排几步，让模型每步并行吐全层时细层能因果看见粗层</td>
 <td>—</td>
-<td>Ch 0 §0.4, Ch 4</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>层次时间-深度变换器</td>
@@ -1650,7 +1665,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Connectionist Temporal Classification</td>
 <td>不需逐帧人工标字边界，借空白符把所有单调重复帧路径折叠相加来训练语音识别（如 <code>h_e_l_l_o</code>）</td>
 <td>CTC</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>循环神经网络换能器</td>
@@ -1685,14 +1700,14 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Optimal-Transport Conditional Flow Matching</td>
 <td>让随机噪声沿笔直匀速路线直奔目标声学特征，无需迭代采样即可回归速度场，推理仅需数步 ODE</td>
 <td>OT-CFM</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>无分类器引导 / 双条件引导</td>
 <td>Classifier-Free Guidance / Dual-CFG</td>
 <td>推理时把“有条件预测减去无条件预测”的方向放大 $w_{\mathrm{cfg}}$ 倍，让生成音频更紧贴文本或画面提示</td>
 <td>CFG / Dual-CFG</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>零样本音色克隆</td>
@@ -1818,7 +1833,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Barge-In &amp; Interruption Handling</td>
 <td>用户在系统还没说完时突然插话，系统须在百毫秒内立刻收声停播并顺畅切换回复新意图</td>
 <td>Barge-In</td>
-<td>Ch 11–10</td>
+<td>Ch 11–12</td>
 </tr>
 <tr>
 <td>时分复用全双工控制</td>
@@ -2154,21 +2169,21 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Tonal Pitch Collapse &amp; Code-Switching</td>
 <td>低码率编码磨平汉语等语言的音高声调曲线；语码转换则指说话人在一句话内自然夹杂多门语言</td>
 <td>CS</td>
-<td>Ch 3 §3.3, Ch 5 §5.2</td>
+<td>Ch 3 §3.3.4, Ch 5 §5.2.5</td>
 </tr>
 <tr>
 <td>神经语音解码与构音反演</td>
 <td>Neural Speech Decoding &amp; Articulatory Inversion</td>
 <td>从脑电或面部肌电信号重建无声意图，或从普通录音反推舌头、嘴唇等声道构音器官的物理轨迹</td>
 <td>ECoG / sEMG</td>
-<td>Ch 19 §19.3</td>
+<td>Ch 19 §19.2</td>
 </tr>
 <tr>
 <td>生物声学与工业声学异常检测</td>
 <td>Bioacoustics &amp; Industrial Anomaly Detection</td>
 <td>把音频基础模型拓展到人声之外，用于雨林鸟鸣鲸歌生态监测以及工厂轴承电机早期异响预警</td>
 <td>ASD</td>
-<td>Ch 19 §19.4</td>
+<td>Ch 19 §19.3</td>
 </tr>
 </tbody>
 </table></div>
@@ -2198,8 +2213,9 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <p id="eq-20-9" class="equation-anchor">$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$</p>
 <h3 id="sec-20-4-2">20.4.2 速查卡二：神经编解码、多流自回归、GQA 与 3D TMRoPE</h3>
 <ol>
-<li><strong>VQ-VAE 直通估计器与 RVQ 期望能量单调递减</strong>：给定编码潜向量 $\mathbf{z}_t$，每级残差更新与直通反向路径如下（在最优质心下残差二阶矩按级单调不增；仅当 $\mathbf{0}\in\mathcal{E}_q$ 时逐点不等式恒成立）：</li>
+<li><strong>VQ-VAE 直通估计器与 RVQ 残差能量</strong>。对该级残差分布，若每个分区的码字取条件均值，它最小化区内均方误差，因而不劣于用零向量重建。按分区概率加权，便得到<a class="eq-ref" href="#eq-20-10">式 (20-10)</a> 的期望不等式。若最近邻候选含零向量，每个样本也都可以选择零，故逐样本能量不增。</li>
 </ol>
+<p>例如，残差 $0.1$ 和 $1.9$ 等概率出现。只有一个质心 $1$ 时，均方从 $(0.01+3.61)/2=1.81$ 降为 $0.81$，第一项却由 $0.01$ 升至 $0.81$。若增添零码字，第一项选零，平方误差维持 $0.01$。</p>
 <p id="eq-20-10" class="equation-anchor">$$\begin{aligned}
 \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
 \hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
@@ -2237,6 +2253,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
 \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
 \end{aligned} \tag{20-15}$$</p>
+<p><a class="eq-ref" href="#eq-20-15">式 (20-15)</a> 最后一行在软输出处求损失导数。硬前向直通估计在独热输出处求损失导数，仍使用软雅可比，偏差反例见附录 C §22.1.6。</p>
 <h3 id="sec-20-4-4">20.4.4 速查卡四：流式 Serving、异构量化、延迟队列与评测口径</h3>
 <ol>
 <li><strong>Roofline 算术强度与 HBM 带宽并发上限</strong>：硬件拐点 $I^* = P_{\max}/B_{\mathrm{HBM}}$，权重与激活位宽 $b_w, b_a$ 均以比特（$\mathrm{bit}$）计（按 $b_w/8,\ b_a/8$ 折算字节），帧率 $f_r$ 下每路保持上下文长度 $S$：</li>
@@ -2269,7 +2286,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <p><strong>三步读<a class="fig-ref" href="#fig-83">图 83</a></strong>：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 三色分层全景</strong>：横轴标示相对危害指数，每条右侧明示真实物理/数值量级。锈红组（<code>E20-01–05</code>）覆盖前端、量化与张量内存（如 <code>NaN</code> 崩溃、梯度 $10^{12}$、<code>68.4%</code> 死码与 <code>-2.2 dB</code>）；土金组（<code>E20-06–10</code>）覆盖流匹配、RTF、单位与 <code>SIM</code>（如 <code>2×</code> 弦长反冲、<code>10 s</code> 积压 <code>2500 ms</code>）；深蓝组（<code>E20-11–15</code>）覆盖 CTC、因果卷积、RoPE、GQA 与 WER（高达 <code>100 pp</code> 幽灵波动）。</li>
-<li><strong>再看右图 <code>(b)</code> 主曲线（<code>E20-08</code> 帧移 RTF 积压）</strong>：红实线把单步 <code>100 ms</code> 误除以 <code>320 ms</code> 窗长，虚报 <code>RTF = 0.31</code>，实则按 <code>80 ms</code> 新增帧移已达 <code>RTF = 1.25 &gt; 1</code>，连续通话 <code>10 s</code> 排队死延迟线性攀升至 <code>2500.0 ms</code>；绿虚线展示按 <code>80 ms</code> 帧移严格达标（<code>RTF = 0.81 &lt; 1</code>）时，积压恒定有界（约 <code>15 ms</code>）。</li>
+<li><strong>右图 <code>(b)</code> 的排队曲线</strong>。<code>E20-08</code> 的新增帧移为 <code>80 ms</code>。单步耗时 <code>100 ms</code> 若误除以 <code>320 ms</code> 窗长，只得 <code>0.31</code>。实际 RTF 为 <code>1.25</code>，红线在 <code>10 s</code> 内积压 $125\times(100-80)=2500\ \mathrm{ms}$。设初始队列为空且单步固定耗时 <code>64.8 ms</code>，则 RTF 为 <code>0.81</code>，绿虚线积压始终为零，每步空余 <code>15.2 ms</code>。</li>
 <li><strong>最后放大右图 <code>(b)</code> 左上角嵌入式柱图（<code>E20-04</code> 偶数 FSQ 死码）</strong>：当偶数级 FSQ 漏掉预平移时，单维仅损失 $1/4$ 码点，但随维度从 <code>1D</code> 增至 <code>6D</code>，死码率按 $1 - (3/4)^D$ 迅速膨胀，在 <code>4D</code> 处即飙升至标红的 <code>68.4%</code>。</li>
 </ol>
 <p>作为<strong>查阅型附录</strong>，以下 15 张约定核对卡（保留稳定锚点 <code>E20-01</code>～<code>E20-15</code>，配“提示 / 关键一步 / 最终答案”三级折叠）面向跨仓移植或复核榜单时<strong>按需翻查</strong>，无需从头顺序通刷（高阶定理证明练习另见<a href="22_appendix-advanced-math.html">附录 C</a>）；运行 <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> 可一次性核验全部数值：</p>
@@ -2667,7 +2684,7 @@ ok = &quot;&quot;.join(c for c in dedup if c != &quot;_&quot;)
 </details>
 <p><a id="e20-12"></a></p>
 <h4 id="e20-12-heading">E20-12：<code>[T2 推导]</code> 对称 Same 填充 1D 卷积引发 7 采样点未来泄漏</h4>
-<p><strong>题目</strong>：构造三层膨胀 1D 卷积堆叠，各层卷积核尺寸与膨胀率依次为 $(k_1, d_1) = (3, 1)$、$(k_2, d_2) = (3, 2)$ 与 $(k_3, d_3) = (3, 4)$。在输入序列严格未来时刻 $t_0 + 1$ 处施加 $+5.0$ 的阶跃微扰。</p>
+<p><strong>题目</strong>：构造三层膨胀 1D 卷积，核长与膨胀率分别为 $(3,1)$、$(3,2)$、$(3,4)$。用种子 <code>2026</code> 先生成长度为 $40$ 的标准正态输入，再依次生成均值为零、标准差为 $0.5$ 的三个核。取 $t_0=20$，仅在 $t_0+1$ 处加 $5.0$，形成单点脉冲扰动。</p>
 <p>按<a class="eq-ref" href="#eq-20-9">式 (20-9)</a> 对比对称 <code>same</code> 填充与严格因果左填充在 $t \le t_0$ 区间内的未来前瞻采样数、受污染步数与最大泄漏幅值。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
@@ -2685,7 +2702,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>即三层累计向右前瞻 $7$ 个采样点。因此 $t_0 + 1$ 处的微扰会向过去反渗，精确污染 $t \le t_0$ 内的 $7$ 个历史与当前输出步，实测最大泄漏幅值高达 $1.410685$。这类网络在离线整句评估中表现虚高，切换为逐帧流式推理后会因看不到未来帧而严重失真。</p>
+<p>三层累计向右前瞻 $7$ 个采样点。本例中，单点脉冲影响 $t\le t_0$ 的 $7$ 个输出，泄漏峰值为 $1.410685$。若改成从 $t_0+1$ 到序列末尾每点都加 $5.0$ 的持续阶跃，受影响的位置仍有 $7$ 个，峰值变为 $5.450844$。</p>
 <p>改按<a class="eq-ref" href="#eq-20-9">式 (20-9)</a> 在每层施加严格左填充 $P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$、$P_{\mathrm{right}}^{(l)} = 0$ 后，未来脉冲无法跨越 $t_0$ 边界，$t \le t_0$ 上的最大泄漏严格为 $0.0$。</p>
 <pre><code class="language-python"># ❌ 错误：左右对称填充，三层膨胀卷积偷偷前瞻 7 个未来采样点
 x_bad = np.pad(x, (pad // 2, pad // 2))
@@ -2857,7 +2874,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>偶数 FSQ 取整</td>
 <td>仅 3 级（4D 死码 <code>68.36%</code>）或 5 级越界</td>
 <td>预平移 / Mentzer 精确 4 级，对称误差 <code>0.0</code></td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td><code>E20-05</code></td>
@@ -2871,14 +2888,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>OT-CFM 符号反转</td>
 <td>终点反冲，误差 <code>7.2111</code>（$2\times$ 弦长）</td>
 <td>统一 $\tau:0\to 1$ 方向，误差 <code>0.0</code></td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td><code>E20-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>隐式放大至 $w=4$，误差 <code>1.5621</code></td>
 <td>换算 $\alpha=w-1$，偏差 <code>8.88e-16</code></td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td><code>E20-08</code></td>
@@ -2892,21 +2909,21 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>GiB</code> vs. <code>GB</code> / <code>kbps</code></td>
 <td><code>23 GiB</code> 装 <code>24 GB</code> 爆 <code>-663.82 MiB</code>；<code>8.192×</code> 码率错</td>
 <td>二进制算显存、十进制算码率</td>
-<td>Ch 3, 12</td>
+<td>Ch 3, 13</td>
 </tr>
 <tr>
 <td><code>E20-10</code></td>
 <td><code>SIM-o</code> vs. <code>SIM-r</code></td>
 <td><code>SIM-r = 0.9437</code> 虚高 <code>+0.1168</code></td>
 <td>统一锁定原声参考 <code>SIM-o = 0.8269</code></td>
-<td>Ch 3, 6, 13</td>
+<td>Ch 3, 6, 14</td>
 </tr>
 <tr>
 <td><code>E20-11</code></td>
 <td>CTC 折叠顺序</td>
 <td>错删双字母（<code>"book"→"bok"</code>，<code>3/4</code> 错）</td>
 <td>先合并重复后去空白，<code>4/4</code> 精确</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td><code>E20-12</code></td>
@@ -2920,14 +2937,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>RoPE 基数混用</td>
 <td>滞后 3000 翻负 <code>-0.1646</code>，失平移不变</td>
 <td>同用 $\theta_{\mathrm{base}}=10^6$，误差 <code>0.0</code></td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td><code>E20-14</code></td>
 <td>GQA <code>tile</code> vs. <code>repeat</code></td>
 <td>污染 4/8 查询头，误差 <code>4.0</code></td>
 <td><code>np.repeat</code> 精确分组配对</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td><code>E20-15</code></td>
@@ -2983,7 +3000,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="19_clinical-neuro-and-scientific-acoustics.html">← 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -3673,6 +3690,8 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -3774,6 +3793,26 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -485,14 +500,14 @@ window.MathJax = {
     <div class="content">
       <h1>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南（HB-05）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册是全书 <strong>25 篇双语主章节</strong>（含独立代码与音频套件的 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>）与 <strong>8 篇 Layer-2 工程手册</strong>（<code>HB-00</code>～<code>HB-07</code>）对应 Layer-1 零 GPU 教学资产的实操指南与验收总账，涵盖 <strong>36 个纯 NumPy 核心模块</strong>、<strong>338 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 含 <code>E09-01</code>～<code>E09-08</code>）、<strong>330+ 项单元测试</strong>、<strong>2 × 158 张双语插图</strong>（91 份量化图 JSON 报告 + 67 张概念图）、附录 C 关卡 3 验证器、<strong>18 章 112 段确定性 WAV 与 <code>--guide</code>/<code>--check</code> 契约</strong>、<strong>16 段 CC0 / CC-BY-4.0 真实短语音锚点规范</strong>，以及 <strong>6 个升级版免安装离线浏览器实验室</strong>；完成零 GPU 实操后可直接衔接 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端生产实战</a>。</p>
+<p><strong>手册定位</strong>。从 338 道正文练习找到 23 套命令入口和 36 个 NumPy 计算核。112 段合成音频、另列的 9 段录音摘录和 6 个浏览器实验室分别承担不同验证任务。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部路径、练习编号、CLI 参数与音频清单均直接核验自本仓库当前代码树。</p>
 </blockquote>
 <hr />
 <h2 id="sec-1">1. 学习者起步：统一 CLI 速查卡与 30 分钟实操路线（<code>[A-一手源码核验]</code>）</h2>
 <p>本教材在 Layer 1 严格执行“<strong>零 GPU、零网络、纯 NumPy 确定性</strong>”承诺：读者只需在任意 macOS、Linux 或 Windows 笔记本上安装根目录 <a href="../../requirements.txt"><code>requirements.txt</code></a> 锁定的基础包，即可离线运行全部 <strong>338 道练习</strong>、盲听 <strong>112 段受控 WAV</strong>，并在浏览器中双击体验 <strong>6 个互动实验室</strong>。</p>
 <h3 id="sec-1-1">1.1 统一零 GPU 运行器 CLI 速查卡（Unified CLI Cheat Sheet）</h3>
-<p>共享无外部依赖运行框架 <a href="../../codes/chapters/ch00/cli_runner.py"><code>codes/chapters/ch00/cli_runner.py</code></a> 已在全书全部 <strong>23/23</strong> 套零 GPU 实验入口（<code>ch00</code>–<code>ch18</code> 含 <code>ch10a</code> 与 <code>appendix_a</code>–<code>appendix_c</code>）完整实装统一命令行接口，彻底告别运行单章即刷屏满页原始字典的困扰：</p>
+<p><a href="../../codes/chapters/ch00/cli_runner.py">统一命令入口</a>覆盖 <code>ch00</code>～<code>ch19</code> 与三篇附录。先用 <code>--list</code> 查当前套件使用的命令主键。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（统一标志 / 参数写法与含义）"><table>
 <thead>
 <tr>
@@ -558,6 +573,7 @@ pip install -r requirements.txt
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+.venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --guide
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <blockquote>
@@ -570,14 +586,15 @@ pip install -r requirements.txt
 <h3 id="sec-1-2">1.2 只有 30 分钟？初学者三步听觉与实验起步路线</h3>
 <ol>
 <li><strong>第 0～10 分钟（免安装双实验室）</strong>：浏览器双击打开 <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a> 拖动 <code>Q=1→8</code> 并勾选“普通话四声反例”；再打开 <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 勾选“咖啡馆噪声回馈词”，亲眼看清级联 1150 ms 误切与全双工 320 ms 续说。</li>
-<li><strong>第 10～20 分钟（<code>--guide</code> 盲听四组新旧典型失效）</strong>：运行上方 <code>--guide</code> 命令，按提示依次盲听 <code>ch04</code> 多流错位 80 ms 幽灵双回声、<code>ch10a</code> 野外音频清洗与 Gen-8 递归塌缩、<code>ch11</code> 冻结 ASR 诱发的机器人慢速顿读，以及 <code>ch12</code> 声码器全 INT4 金属蜂鸣。</li>
+<li><strong>第 10～20 分钟</strong>。按 <code>--guide</code> 提示试听 <code>ch04</code> 多流错位回声、<code>ch09</code> 递归塌缩、<code>ch10</code> 冻结 ASR 诱发的机械顿读与 <code>ch13</code> 声码器蜂鸣。</li>
 <li><strong>第 20～30 分钟（单题 <code>--trace</code> 亲手对拍）</strong>：执行 <code>chapter09_experiments --exercise E09-01 --trace</code> 与 <code>quickstart_demo</code>，把终端逐步打印的形状和分贝值与正文公式逐项对应。</li>
 </ol>
 <hr />
 <h2 id="sec-2">2. 全书 25 章 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
-<p>全书 <strong>25 篇双语章节</strong>中，除导读（<code>00_overview.md</code>）与入门前哨（<code>00a_quickstart.md</code>，对应 <code>quickstart_demo.py</code>）外，第 0～18 章（含独立套件 <strong>第 9 章</strong>）与附录 A、B 共编排 <strong>338 道稳定编号练习</strong>（<code>E00-01</code>～<code>E21-12</code> 与 <code>E09-01</code>～<code>E09-08</code>），附录 C 配有独立关卡 3 数值验证器 <code>verify_gate3.py</code>。</p>
+<p>下表按正文题号计数。正文题号与 CLI 主键各有 338 个，映射并非逐个同名。第 9 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E09-09</code>～<code>E09-12</code>。附录 B 的 CLI 主键 <code>E21-01</code>～<code>E21-04</code> 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。</p>
+<p>复现正文回滚题 <code>E21-09</code> 时，运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05</code>。附录 C 的 <code>E22-01</code>～<code>E22-06</code> 对应主键 <code>22.1</code>～<code>22.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
 <p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch13</code>–<code>ch18</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
-<h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 80 题）</h3>
+<h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 74 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
@@ -598,10 +615,10 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><code>00_math-foundations.md</code><br>第 0 章 · 数学与深度学习预备</td>
-<td style="text-align: center;"><code>E00-01</code>～<code>E00-16</code><br><strong>16 题</strong></td>
+<td style="text-align: center;"><code>E00-01</code>～<code>E00-08</code><br><strong>8 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
 <td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
-<td style="text-align: left;">混叠折叠、PCM SQNR、稳健 Softmax、RoPE、CTC、1D OT-CFM；<strong><code>E00-12</code> 核验 NeuCodec 8D FSQ <code>[4]*8</code>（$4^8=65{,}536$）</strong>与 S3 Tokenizer <code>[3]*8</code></td>
+<td style="text-align: left;">PCM SQNR, softmax, KL, STFT/WOLA, Log-Mel, DAC, Mimi, RoPE</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>01_problem-definition.md</code><br>第 1 章 · 问题定义与六大范式</td>
@@ -619,7 +636,7 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><code>03_neural-codecs-tokenizers.md</code><br>第 3 章 · 神经编解码器与声码器</td>
-<td style="text-align: center;"><code>E03-01</code>～<code>E03-18</code><br><strong>18 题</strong></td>
+<td style="text-align: center;"><code>E03-01</code>～<code>E03-20</code><br><strong>20 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch03.chapter03_experiments</code></td>
 <td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code></td>
 <td style="text-align: left;">STE 有限差分梯度、EMA 死码复活、RVQ 残差衰减、<strong><code>E03-09</code> FSQ 满利用率与 NeuCodec 8D <code>[4]*8</code>（800 bps @ 50 Hz，<code>2509.09550</code>）</strong>、棋盘格伪影与 OLA 消爆音</td>
@@ -633,7 +650,7 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 核心任务体系（第 5～8 章，共 68 题）</h3>
+<h3 id="sec-2-2">2.2 核心任务体系（第 5～8 章，共 70 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
@@ -647,7 +664,7 @@ pip install -r requirements.txt
 <tbody>
 <tr>
 <td style="text-align: left;"><code>05_asr-translation-speaker.md</code><br>第 5 章 · ASR、同传与说话人</td>
-<td style="text-align: center;"><code>E05-01</code>～<code>E05-18</code><br><strong>18 题</strong></td>
+<td style="text-align: center;"><code>E05-01</code>～<code>E05-20</code><br><strong>20 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch05.chapter05_experiments</code></td>
 <td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code></td>
 <td style="text-align: left;">对数域 CTC/RNN-T 前后向梯度、前缀束搜索反例、LCP 去闪烁稳定器、Wait-$k$ LAAL 与 DER/cpWER</td>
@@ -675,7 +692,7 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-3">2.3 实时对话、数据预训练、训练对齐、部署与评测（第 9～13 章含第 9 章，共 96 题）</h3>
+<h3 id="sec-2-3">2.3 实时对话、数据预训练、训练对齐、部署与评测（第 9～14 章，共 96 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
@@ -687,20 +704,6 @@ pip install -r requirements.txt
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align: left;"><code>11_full-duplex-dialogue.md</code><br>第 11 章 · 全双工对话与自然打断</td>
-<td style="text-align: center;"><code>E11-01</code>～<code>E11-18</code><br><strong>18 题</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
-<td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code></td>
-<td style="text-align: left;">五态机全双工轨迹、回馈词与真打断判别、VAD 拖尾 ROC 曲线、440 Hz Prefill 锚定防抢话</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>12_voice-agent-engineering.md</code><br>第 12 章 · Voice Agent 工程与经济学</td>
-<td style="text-align: center;"><code>E12-01</code>～<code>E12-18</code><br><strong>18 题</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
-<td style="text-align: left;"><code>ch12/core/latency_simulator.py</code><br><code>ch12/core/turn_rollback_memory.py</code></td>
-<td style="text-align: left;">蒙特卡洛 5 级 $p95/p99$ 尾延迟、打断毫秒截断防幻影上下文、代际围栏、$O(K^2)$ 缓存失效计费与盈亏平衡</td>
-</tr>
 <tr>
 <td style="text-align: left;"><code>09_data-engineering-and-multimodal-pretraining.md</code><br>第 9 章 · 音频数据工程与全模态预训练</td>
 <td style="text-align: center;"><strong><code>E09-01</code>～<code>E09-08</code></strong><br><strong>8 题</strong>（含 3 工作例题）</td>
@@ -714,6 +717,20 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
 <td style="text-align: left;"><code>ch10/core/data_curriculum_mixer.py</code><br><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;">温度采样与文本回放遗忘曲线、DPO/SimPO 梯度、GRPO 零方差坍塌、GSPO 序列比率与 DiffRO Gumbel 梯度</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>11_full-duplex-dialogue.md</code><br>第 11 章 · 全双工对话与自然打断</td>
+<td style="text-align: center;"><code>E11-01</code>～<code>E11-18</code><br><strong>18 题</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
+<td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code></td>
+<td style="text-align: left;">五态机全双工轨迹、回馈词与真打断判别、VAD 拖尾 ROC 曲线、440 Hz Prefill 锚定防抢话</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>12_voice-agent-engineering.md</code><br>第 12 章 · Voice Agent 工程与经济学</td>
+<td style="text-align: center;"><code>E12-01</code>～<code>E12-18</code><br><strong>18 题</strong></td>
+<td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
+<td style="text-align: left;"><code>ch12/core/latency_simulator.py</code><br><code>ch12/core/turn_rollback_memory.py</code></td>
+<td style="text-align: left;">蒙特卡洛 5 级 $p95/p99$ 尾延迟、打断毫秒截断防幻影上下文、代际围栏、$O(K^2)$ 缓存失效计费与盈亏平衡</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>13_streaming-serving-edge.md</code><br>第 13 章 · 流式推理、蒸馏与端侧</td>
@@ -731,7 +748,7 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-4">2.4 前沿扩展专题与三大附录（第 14～21 章，共 95 题 + 关卡 3 验证器）</h3>
+<h3 id="sec-2-4">2.4 前沿专题与附录（第 15～22 章，共 98 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
@@ -773,7 +790,7 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>第 19 章 · 声调、临床、神经与生物声学</td>
-<td style="text-align: center;"><code>E19-01</code>～<code>E19-14</code><br><strong>14 题</strong></td>
+<td style="text-align: center;"><code>E19-01</code>～<code>E19-11</code><br><strong>11 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
 <td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
 <td style="text-align: left;">普通话四声低码率 $f_0$ 坍塌、语码转换评估、口吃误截、临床混杂因素偏移、80 ms ECoG 解码与轴承 BPFO 故障频谱</td>
@@ -794,7 +811,7 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><code>22_appendix-advanced-math.md</code><br>附录 C（证明型）· 关卡 3 进阶数学工具箱</td>
-<td style="text-align: center;"><code>P21-01</code>～<code>P21-06</code> / <code>21.1</code>～<code>21.6</code><br><strong>6 组证明自测+核验</strong></td>
+<td style="text-align: center;"><code>E22-01</code>～<code>E22-06</code><br><strong>6 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
 <td style="text-align: left;"><code>appendix_c/verify_gate3.py</code>（含缩放平方 <code>expm</code> 与 PSD 安全 Bures FAD）</td>
 <td style="text-align: left;">DPO 配分函数消去、CTMC 反幂等半群、InfoNCE 下界与秩亏 PSD FAD、FOA $\mathrm{SO}(3)$ Wigner-D、Kingman G/G/1 与满 $2^B$ 电平 KKT 位宽分配</td>
@@ -803,7 +820,7 @@ pip install -r requirements.txt
 </table></div>
 <hr />
 <h2 id="sec-3">3. 全书 18 套确定性合成音频（112 段 WAV）与 <code>--guide</code> 盲听导览（<code>[A-一手源码核验]</code>）</h2>
-<p>语音与全模态教材中的关键失效机制——如混叠折返、多流错位回声、数据清洗与递归塌缩、WER reward hacking、INT4 声码器蜂鸣、FOA 空间坍缩与普通话四声拉平——仅看曲线难以形成感官直觉。全书已完成 <strong>18 章共 112 段确定性合成 WAV</strong> 与对应 <code>MANIFEST.json</code> 的全量落地（较前期新增 <strong><code>ch04</code> 2 段、<code>ch10a</code> 4 段、<code>ch11</code> 4 段</strong>），仅第 1、13 章、导读/前哨及三篇附录偏重理论或指标而不配独立合成音频。</p>
+<p>18 套清单共列出 112 段合成 WAV。第 1、14 章未设独立合成套件。请以较低且固定的播放音量做对比，无法试听时参照信号说明。</p>
 <p>下表列出全部 <strong>18 套 / 112 段 WAV</strong> 的清单、脚本路径与核心听觉对照；全部 <strong>18/18</strong> 套生成器均同时支持零写入 <strong><code>--check</code></strong> 只读校验与 <strong><code>--guide</code></strong> 三步盲听导览卡片：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（章节目录 / 音频数量）"><table>
 <thead>
@@ -926,12 +943,12 @@ pip install -r requirements.txt
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>听觉安全与盲听提示</strong>：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 <code>ch09</code>、<code>ch14</code>）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。</p>
+<p><strong>听觉安全与盲听提示</strong>：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 <code>ch11</code>、<code>ch15</code>）建议佩戴耳机核对声像，同一实验组内所有文件均共享显式导出增益，确保响度变化忠实反映物理机制而非播放器自动增益。</p>
 </blockquote>
 <hr />
 <h2 id="sec-4">4. 16 段 CC0 / CC-BY-4.0 真实短语音锚点治理规范（<code>[A-一手源码核验]</code>）</h2>
 <blockquote>
-<p><strong>当前落地状态透明说明</strong>：本仓库现已全量交付上述 <strong>112 段确定性纯 NumPy 合成 WAV</strong>；下列 <strong>16 段真实短语音锚点</strong>目前处于“<strong>六字段治理规范已锁定、第三方原音按合规流程分批待入库</strong>”状态，本地目录暂不含真实录音文件，便于初学者明确资产边界而不必在仓库内空搜。</p>
+<p><strong>音频清单</strong>。<a href="../../assets/audio/real_voice/MANIFEST.json">真人录音清单</a>另列 9 段 LibriVox 摘录，登记为 Public Domain Mark 1.0。与上述 112 段合成 WAV 分开核验。下述 16 段计划说明准入要求，不能再加到实有数量中。另见<a href="../../docs/audio-listening.md">听测记录规范</a>。</p>
 </blockquote>
 <p>按照 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 确立的双轨听觉架构，每段真实短语音锚点（2～4 秒，覆盖干净朗读、普通话声调、中英混说、背景噪声、自然回馈词与轻微混响）在合入仓库前须同时满足六项准入契约：</p>
 <ol>
@@ -1031,6 +1048,8 @@ const ctx = vm.createContext({ Math, Float64Array, Int32Array, Uint8Array, Array
 vm.runInContext(`${m[1]}; globalThis.__MODEL = Lab2;`, ctx);
 const res = {
   delay_30s: ctx.__MODEL.computeMetrics(&quot;delay&quot;, 30, false),
+  tiny: ctx.__MODEL.delayGrid(2, 3),
+  grid: ctx.__MODEL.delayGrid(375, 8),
   steps_375_8: ctx.__MODEL.delayScheduleSteps(375, 8),
 };
 console.log(JSON.stringify(res));
@@ -1040,6 +1059,9 @@ from codes.chapters.ch04.core.delay_pattern import generalized_delay_schedule, m
 js = json.load(sys.stdin)
 grid = generalized_delay_schedule(375, make_delay_offsets(8, mode=&quot;delay&quot;))
 assert js[&quot;steps_375_8&quot;] == js[&quot;delay_30s&quot;][&quot;steps&quot;] == grid.shape[0] == 382
+tiny = [[0,-1,-1], [1,0,-1], [-1,1,0], [-1,-1,1]]
+assert js[&quot;tiny&quot;] == tiny == generalized_delay_schedule(2, [0,1,2]).tolist()
+assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
@@ -1059,7 +1081,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 </ol>
 <h3 id="sec-6-2">6.2 全仓非循环单元测试与便携 CI 门禁命令</h3>
 <p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
-<pre><code class="language-bash"># 1. 运行全书 330+ 项单元测试（覆盖 ch00-ch18 含 ch10a、三篇附录与对抗门禁）
+<pre><code class="language-bash"># 1. 运行全书 330+ 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. 执行音频、91 份分图报告（158 张插图）、6 个实验室、语言栏、文风与双语质量门禁
@@ -1084,7 +1106,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -1774,6 +1796,8 @@ node assets/readme/lab/export-labs.mjs --check
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1875,6 +1899,26 @@ node assets/readme/lab/export-labs.mjs --check
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 11 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -784,7 +799,7 @@ window.MathJax = {
 <li><strong>再看中下栏现代联合判别器</strong>：并行融合“声学韵律线索（时长、$f_0$ 与能量）”与“语义语用线索（附和 vs. 新意图）”，实时输出打断置信度 $P_{\mathrm{barge}}$ 并送入 <code>DUAL</code> 窗口仲裁。</li>
 <li><strong>最关键的后果看右侧两条平行时间轴</strong>：<strong>分支 A（回馈词保流）</strong>在用户“嗯”的虚线框内保持系统绿波连续不中断（恢复率可达 <code>93%</code>）；<strong>分支 B（真实抢话退让）</strong>则在 <code>&lt;100 ms</code> 内立断播音队列并转入 <code>LISTEN</code>，顺接第 12 章的已播毫秒回滚（图 120）与任务升代（图 119）。</li>
 </ol>
-<p><strong>🎧 耳机试听提示（必戴立体声耳机！）</strong>：下表 <code>4</code> 段为 <code>Group A</code> 轮次与 EOT 对比试听（<code>3.20 s</code>、<code>16 kHz</code>，共享导出增益 <code>1.0667</code>，未做逐文件峰值归一，请先调低音量）。<strong>左耳 <code>Ch0</code> 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 <code>Ch1</code> 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）</strong>；PersonaPlex <code>440 Hz</code> 哨兵试听 <code>ch09_10</code> 安排在 <code>§11.3.2</code> 随原理解剖一并试听：</p>
+<p><strong>🎧 耳机试听提示（必戴立体声耳机！）</strong>：下表 <code>4</code> 段为 <code>Group A</code> 轮次与 EOT 对比试听（<code>3.20 s</code>、<code>16 kHz</code>，共享导出增益 <code>1.0667</code>，未做逐文件峰值归一，请先调低音量）。<strong>左耳 <code>Ch0</code> 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 <code>Ch1</code> 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）</strong>；PersonaPlex <code>440 Hz</code> 哨兵试听 <code>ch11_10</code> 安排在 <code>§11.3.2</code> 随原理解剖一并试听：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（立体声试听链接（Ch0 左耳用户 / Ch1 右耳系统） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
 <tr>
@@ -982,7 +997,7 @@ window.MathJax = {
 <li>极限二（刚说一半，$p_{\mathrm{eot}} = 0$）：$(1 - 0)^{1.5} = 1 \implies \tau_{\mathrm{end}} = 1200\ \mathrm{ms}$，充裕保护思考停顿。</li>
 <li>具体算例：完整问句取 $p_{\mathrm{sem}}=0.90,\ p_{\mathrm{pros}}=0.85 \implies p_{\mathrm{eot}}=0.8825$，算出 $\tau_{\mathrm{end}} = 180 + 1020 \times 0.1175^{1.5} = \mathbf{221.08\ \mathrm{ms}}$，在 <code>320 ms</code> 静音处早已果断接话；句中犹豫取 $p_{\mathrm{sem}}=0.15,\ p_{\mathrm{pros}}=0.20 \implies p_{\mathrm{eot}}=0.1675$，算出 $\tau_{\mathrm{end}} = 180 + 1020 \times 0.8325^{1.5} = \mathbf{954.78\ \mathrm{ms}}$，在 <code>420 ms</code> 停顿处稳稳静候。</li>
 </ul>
-<p>在 <code>E11-03</code> 的 $N = 400$ 样本对比基准中，真完整句均值停顿为 <code>460 ms</code>、句中犹豫均值停顿为 <code>410 ms</code>，二者高度重叠。纯声学静音计时器的 ROC 曲线下面积 <strong>AUC 仅 <code>0.5895</code></strong>，在 <code>400 ms</code> 工作点有高达 <strong><code>59.5%</code></strong> 的句中犹豫被误截断；引入<a class="eq-ref" href="#eq-11-7">式 (11-7)</a> 后 <strong>AUC 跃升至 <code>0.9918</code></strong>（<code>+0.4023</code>），误截断率压至 <strong><code>3.0%</code></strong>，同时真完整句平均等待反而从 <code>400.0 ms</code> 压缩至 <strong><code>269.69 ms</code></strong>。</p>
+<p>实验 <code>E11-03</code> 模拟 400 条停顿，完整句与句中犹豫的生成均值为 460、410 ms。固定 400 ms 与自适应 EOT 的 AUC 分别为 0.5895 和 0.9918，误截断率分别为 59.5% 和 3.0%。200 个真实正类的平均自适应配置门限为 269.69 ms，其中实际触发的 182 个真阳性平均为 261.19 ms。这里未计端到端响应延迟。</p>
 <figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures/fig47_ch09_vad_vs_eot_roc.png" title="点击查看原尺寸图"><img alt="图47 声学 VAD 静音计时与语义/韵律 EOT 端点检测 ROC 与延迟权衡曲线" src="../figures/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>图47 声学 VAD 静音计时与语义/韵律 EOT 端点检测 ROC 与延迟权衡曲线</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-47">图 47</a></strong>：</p>
 <ol>
@@ -991,7 +1006,7 @@ window.MathJax = {
 <li><strong>最关键的提速杠杆盯住绿色虚线</strong>：当 $p_{\mathrm{eot}}$ 跨过约 <code>0.45</code> 时，系统提前发出投机预生成事件（<code>EagerEndOfTurn</code>）在后台抢跑 LLM，把等效感知等待直线压向右下角，直至触及剩余确认与首包地板。</li>
 </ol>
 <p>在级联语音智能体中，Deepgram Flux 与 LiveKit Agents 正是靠这套 <code>EagerEndOfTurn</code> 机制在用户续说（<code>TurnResumed</code>）时静默取消草稿；其期望延迟收益与算力账本的完整推导归口<a href="12_voice-agent-engineering.html#sec-12-2-3">第 12 章 §12.2.3</a>（式 <code>(12-6)</code>），本章练习 <code>E11-04</code> 则从触发侧核验 <code>90.0～140.4 ms</code> 延迟削减。</p>
-<p>在分块交错式原生全双工模型中，对应的免训练无损版本是 <strong>Speculative Listening</strong>（<code>arXiv:2611.06982</code>）。它的核心直觉叫 <strong><code>95.3%</code> 静音一致性假说</strong>：在连续对话的大多数静默监听窗口里，下一秒用户大概率继续保持安静而非突然抢话，因此模型可放心预先起草下一块回复，等真实音频到达后做精确验证——无插话就直接采纳，将说话块加速 <code>2.6×～2.8×</code>、工具调用块加速至多 <code>23.4×</code>、解码延迟削减 <code>73%</code>（详见<a href="13_streaming-serving-edge.html#sec-13-1-4">第 13 章 §13.1.4</a>）。</p>
+<p><strong>Speculative Listening</strong>（<code>arXiv:2611.06982</code>）将真实入站音频换成静音，再比较目标输出。研究中 95.3% 的受测块输出一致。有声块也可能一致，因此不能把它当成下一块静默的概率。等待音频时可以预起草，真实输入到达后仍须校验。特定基准与配置下的分块提速和解码延迟见<a href="13_streaming-serving-edge.html#sec-13-1-4">第 13 章 §13.1.4</a>。</p>
 <p>理解单点机制后，再看当前工业与学术界八大 EOT 系统的紧凑对比（按输入模态分清“仅听文本”vs.“直听波形”，≤ 5 列速查）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（EOT / 轮次系统 / 输入与体量）"><table>
 <thead>
@@ -1070,8 +1085,8 @@ window.MathJax = {
 <p><strong>三步读懂<a class="fig-ref" href="#fig-150">图 150</a></strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 声学回声消除（AEC）闭环</strong>：智能体扬声器播放的参考信号 $x(t)$ 经房间脉冲响应 $h(t)$ 变成回声，与用户人声 $s(t)$ 混进麦克风形成 $y(t) = s(t) + h * x(t)$；自适应滤波器 $\hat{h}(t)$ 实时估计回声 $\hat{y}(t) = \hat{h} * x$ 并在 $\Sigma$ 节点相减，把干净残差 $e(t) \approx s(t)$ 送入 VAD（回声抑制比 <code>ERLE &gt; 25 dB</code>），再用误差反向更新 $\hat{h}(t)$，彻底斩断自打断死循环。</li>
-<li><strong>再看右栏 <code>(b)</code> VAP 未来 <code>2.0 s</code> 四窗口热图</strong>（四个递增窗 <code>0.2 s, 0.4 s, 0.6 s, 0.8 s</code>，双声道共 $2^8 = 256$ 联合态）：对比上下两组镜像走势——<strong>场景 1（用户句中犹豫/停顿 <code>"嗯..."</code>）</strong>中，用户未来四窗活跃概率一路走高 <code>[0.32, 0.76, 0.88, 0.91]</code> 而系统压低在 <code>[0.08, 0.06, 0.05, 0.04]</code>，系统果断 <strong><code>继续等（P_hold = 0.91）</code></strong>；<strong>场景 2（语义落尾停顿 TRP）</strong>中走势完全反转，用户跌至 <code>[0.10, 0.05, 0.04, 0.03]</code> 而系统飙至 <code>[0.44, 0.82, 0.91, 0.93]</code>，系统 <strong><code>立即接话（P_shift = 0.91）</code></strong>！</li>
-<li><strong>最关键的协同逻辑看底部总结栏</strong>：AEC 在入口先扣掉“智能体自己的声音”防止幻听自打断，VAP 再朝未来看 2 秒区分“犹豫等待（Hold）”与“轮次交接（Shift）”，二者缺一不可。本章练习 <code>E11-07</code> 与下方立体声示范 <code>ch09_08</code>/<code>ch09_09</code> 将直接用耳朵验证 AEC 的救场效果。</li>
+<li><strong>右栏 (b)</strong>。热图给出每位说话人在四个时间窗各自活跃的边际概率。标牌 0.91 是另设的联合事件示意值。按 §11.4 的时长判据，场景 1 若八位相互独立，保持概率约为 0.99347。若共用一个 $U\sim\mathrm{Uniform}(0,1)$，各位按 $U\lt p_i$ 激活，保持概率变为 $0.91-0.04=0.87$，而热图完全不变。</li>
+<li><strong>最关键的协同逻辑看底部总结栏</strong>：AEC 在入口先扣掉“智能体自己的声音”防止幻听自打断，VAP 再朝未来看 2 秒区分“犹豫等待（Hold）”与“轮次交接（Shift）”，二者缺一不可。本章练习 <code>E11-07</code> 与下方立体声示范 <code>ch11_08</code>/<code>ch11_09</code> 将直接用耳朵验证 AEC 的救场效果。</li>
 </ol>
 <p>在前端防线之后，生产框架（如 <strong>LiveKit Agents</strong> 与 <strong>Pipecat</strong>）还针对误打断设计了双重软保险：</p>
 <ul>
@@ -1270,21 +1285,22 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-11-3-3">11.3.3 <code>[★★ 进阶选读]</code> PersonaPlex KV 钉住与 440 Hz Prefill 定量剖析</h3>
 <p>为了透彻理解 PersonaPlex 这两项“看似朴素、实则决定成败”的底层技巧，下面从注意力预算分配出发给出定量数学剖析。</p>
-<p>在有限容量 $W$ 的滑动注意力窗口里，所有位置共同瓜分总和为 $1$ 的 Softmax 注意力预算。如果提示前缀 $[0, S_p)$ 随时间推进被 FIFO 挤出窗口，查询向量 $\mathbf{q}_t$ 在语义上再想回忆“我是谁、我该用什么嗓音说话”，也找不到对应的键值锚点，注意力质量瞬间归零。而 <code>440 Hz</code> 纯正弦哨兵的物理直觉恰好相反：自然人声是由基频与数十次谐波受共振峰调制而成的宽带频谱，环境静音是近似平坦的低能量白/粉噪，唯有单频正弦波把近乎 $100\%$ 的功率集中在一个极窄频带内，在编解码潜空间中与“静音”和“人声”均形成最大几何分离。</p>
+<p>在有限容量 $W$ 的滑动注意力窗口里，所有位置共同瓜分总和为 $1$ 的 Softmax 注意力预算。如果提示前缀 $[0, S_p)$ 随时间推进被 FIFO 挤出窗口，查询向量 $\mathbf{q}_t$ 在语义上再想回忆“我是谁、我该用什么嗓音说话”，也找不到对应的键值锚点，全部逐出后提示注意力归零。而 <code>440 Hz</code> 纯正弦哨兵的物理直觉恰好相反：自然人声是由基频与数十次谐波受共振峰调制而成的宽带频谱，环境静音是近似平坦的低能量白/粉噪，唯有单频正弦波把近乎 $100\%$ 的功率集中在一个极窄频带内，在编解码潜空间中与“静音”和“人声”均形成最大几何分离。</p>
 <p>设提示长度 $S_p = 16$ 帧、KV 滑窗容量 $W = 64$ 帧、注意力头维 $d_h = 32$。提示帧键值围绕单位音色/角色锚点方向 $\mathbf{u}_{\mathrm{p}}$ 分布，后续对话帧键值为零均值上下文向量，而每步查询 $\mathbf{q}_t$ 保留指向 $\mathbf{u}_{\mathrm{p}}$ 的对齐分量。</p>
 <ul>
 <li>当 $t = 24 \lt  64$ 与 $t = 63 \lt  64$ 时，窗口尚未溢出，FIFO 与 KV 钉住保留完全相同的索引集 $[0, t]$，提示注意力质量 $\alpha_{\mathrm{prompt}}$ 严格相等。实验 <code>E11-11</code> 测得两处注意力质量分别为 <code>0.718616</code> 与 <code>0.302610</code>，输出向量与锚点余弦达 <code>0.978935</code> 与 <code>0.870378</code>。</li>
-<li>一旦跨过溢出边界到达 $t = 80 \ge 64$：FIFO 滑窗仅保留 $[17, 80]$，提示区间 $[0, 15]$ <strong>全数被逐出</strong>，$\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ 断崖归零（<strong><code>0.0</code></strong>），输出向量与目标音色锚点的余弦瞬间塌缩至 <strong><code>-0.121553</code></strong>（$t = 239$ 时为 <code>0.014141</code>）；而 KV 钉住保留 $[0, 15] \cup [33, 80]$，提示注意力质量稳稳保持在 <strong><code>0.323659</code></strong>（$t = 239$ 时仍为 <strong><code>0.271385</code></strong>），音色锚点余弦高达 <strong><code>0.865233</code></strong> 与 <strong><code>0.877110</code></strong>。</li>
+<li>在完全逐出后的 $t = 80 \ge 64$：FIFO 滑窗仅保留 $[17, 80]$，提示区间 $[0, 15]$ <strong>全数被逐出</strong>，$\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ 断崖归零（<strong><code>0.0</code></strong>），输出向量与目标音色锚点的余弦瞬间塌缩至 <strong><code>-0.121553</code></strong>（$t = 239$ 时为 <code>0.014141</code>）；而 KV 钉住保留 $[0, 15] \cup [33, 80]$，提示注意力质量稳稳保持在 <strong><code>0.323659</code></strong>（$t = 239$ 时仍为 <strong><code>0.271385</code></strong>），音色锚点余弦高达 <strong><code>0.865233</code></strong> 与 <strong><code>0.877110</code></strong>。</li>
 </ul>
 <p>记第 $t$ 步的可见 KV 索引集合为 $\mathcal{I}_t$（满足 $|\mathcal{I}_t| \le W$）。FIFO 滑窗与 PersonaPlex KV 钉住的索引集合分别定义为：</p>
 <p id="eq-11-15" class="equation-anchor">$$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qquad \mathcal{I}_t^{\mathrm{pin}} = \underbrace{\{0,\dots, S_p - 1\}}_{\text{pinned prompt sink}} \cup \underbrace{\big\{\max(S_p,\, t - (W - S_p) + 1),\dots, t\big\}}_{\text{sliding dialogue window}} \tag{11-15}$$</p>
 <p>单头缩放点积注意力的权重与提示区总注意力质量为：</p>
 <p id="eq-11-16" class="equation-anchor">$$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\sum_{m \in \mathcal{I}_t} \exp\!\big(\mathbf{q}_t^\top \mathbf{k}_m / \sqrt{d_h}\big)}, \qquad \alpha_{\mathrm{prompt}}(t) = \sum_{j \in \mathcal{I}_t \cap [0, S_p)} a_{t,j} \tag{11-16}$$</p>
-<p>设提示区键与查询的平均缩放点积为 $\mu_p > 0$，常规对话区键与查询的平均缩放点积为 $\mu_d \approx 0$。当 $t \ge W$ 时：
+<p>从 0 开始计全局步 $t$，包含提示帧。FIFO 剩余提示槽数为 $\max(0,\min(t+1,S_p)-\max(0,t-W+1))$。当 $0\lt S_p\lt W$ 时，$t=W$ 首次逐出，$t=W+S_p-1$ 才全部逐出。</p>
+<p>取 $W=64,S_p=16$，第 63、64、78、79 步分别保留 16、15、1、0 槽。记提示与对话的平均缩放点积为 $\mu_p,\mu_d$，考虑完全逐出以后。
 - 在 FIFO 下，$\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, S_p) = \varnothing$，故精确有 $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}(t) \equiv 0$；
-- 在 KV 钉住下，提示区 $S_p$ 帧始终在列，与 $W - S_p$ 帧近期对话竞争分母，其渐近提示注意力质量存在严格正下界：</p>
+- KV 钉住保留 $S_p$ 个提示槽。以每组平均分数近似组内每项，估算提示注意力为</p>
 <p id="eq-11-17" class="equation-anchor">$$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{11-17}$$</p>
-<p>用两行心算把<a class="eq-ref" href="#eq-11-17">式 (11-17)</a> 落到实处：取玩具参数 $S_p = 16,\ W = 64$（近期对话占 $W - S_p = 48$ 槽），设查询对提示锚点的平均缩放点积 $\mu_p = 1.5$、对普通对话 $\mu_d = 0$，立刻算出 $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx \frac{16 \times e^{1.5}}{16 \times e^{1.5} + 48} = \frac{71.71}{119.71} \approx \mathbf{0.599}$——只要 $S_p$ 个锚点留在缓存里，不管对话拉长到 10 分钟还是 1 小时，模型永远把足够权重稳稳挂在目标人设上。</p>
+<p>用两行心算把<a class="eq-ref" href="#eq-11-17">式 (11-17)</a> 落到实处：取玩具参数 $S_p = 16,\ W = 64$（近期对话占 $W - S_p = 48$ 槽），设查询对提示锚点的平均缩放点积 $\mu_p = 1.5$、对普通对话 $\mu_d = 0$，立刻算出 $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx \frac{16 \times e^{1.5}}{16 \times e^{1.5} + 48} = \frac{71.71}{119.71} \approx \mathbf{0.599}$。若对话得分远高于提示得分，提示注意力仍可任意接近零，钉住只保证位置可见。</p>
 <p>接着剖析 <strong><code>440 Hz</code> 哨兵的频谱分离度</strong>。对用户通道信号 $x^{(\mathrm{usr})}[n]$ 施加汉宁窗做离散傅里叶变换得功率谱 $P(f)$，定义 $440\ \mathrm{Hz}$ 窄带能量集中度 $C_{440}$ 与<strong>维纳频谱平坦度 $\mathrm{SF}$</strong>（所有频点功率的几何均值除以算术均值，加微小保护项 $\epsilon > 0$ 防零功率取对数溢出）：</p>
 <p id="eq-11-18" class="equation-anchor">$$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln\bigl(P(f) + \epsilon\bigr)\right)}{\frac{1}{F}\sum_{f} P(f) + \epsilon} \tag{11-18}$$</p>
 <p>为什么 $\mathrm{SF}$ 恰好能把纯正弦波和静音白噪彻底拉开？根据基础的<strong>算术-几何均值不等式（AM-GM）</strong>，几何均值永远小于等于算术均值，当且仅当所有频点功率相等（如均匀白噪静音）时才逼近 <code>1</code>；一旦能量全压进 <code>440 Hz</code> 这一根尖峰而其余频点近乎为 <code>0</code>，几何均值立刻塌陷到 <code>0</code>，故 $\mathrm{SF} \to 0$。在实验 <code>E11-12</code> 中，我们实测了三类信号的 $(C_{440}, \mathrm{SF})$ 与 Prefill 期抢话概率：</p>
@@ -1293,13 +1309,13 @@ window.MathJax = {
 <li><strong>宽带共振峰人声</strong>：$C_{440} = 0.000272$、$\mathrm{SF} = 0.033996$（多谐波宽带分布）；</li>
 <li><strong><code>440 Hz</code> 纯正弦哨兵</strong>：$C_{440} = \mathbf{0.999999}$、$\mathrm{SF} \approx 0.0$，在窄带能量特征上与静音及人声拉开近三个数量级差距，将 Prefill 期抢话概率压低至 <strong><code>0.000611</code></strong>。</li>
 </ul>
-<p><strong>退化极限自检</strong>：在<a class="eq-ref" href="#eq-11-15">式 (11-15)</a> 中，若令 $S_p = 0$（无提示钉住），则 $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$，精确退化为普通滑动窗；若令 $W \to \infty$（无限上下文缓存），则两集合同样在有限 $t$ 内完全一致，说明 KV 钉住的本质是以可控的固定显存槽位 $S_p$ 换取有界窗口下的长程身份不衰减。</p>
+<p><strong>退化极限自检</strong>：在<a class="eq-ref" href="#eq-11-15">式 (11-15)</a> 中，若令 $S_p = 0$（无提示钉住），则 $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$，精确退化为普通滑动窗；若令 $W \to \infty$（无限上下文缓存），则两集合同样在有限 $t$ 内完全一致，说明 KV 钉住的本质是以可控的固定显存槽位 $S_p$ 换取有界窗口下的长期提示可见性。</p>
 <figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures/fig48_ch09_personaplex_kv_prefill.png" title="点击查看原尺寸图"><img alt="图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 正弦波防抢话机制" src="../figures/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>图48 PersonaPlex-7B 混合系统提示、KV Cache 永久钉住与 440 Hz 正弦波防抢话机制</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-48">图 48</a></strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 的 <code>139.84 s</code> 断崖遗忘曲线</strong>（滑窗 $W = 2{,}048$ 帧 @ <code>12.5 Hz</code>、提示 $S_p = 300$ 帧）：前 <code>2.33</code> 分钟（$(2048 - 300)/12.5 = 139.84\ \mathrm{s}$）内，普通 FIFO 与 KV 钉住完全重叠；一旦跨入浅红淘汰带 <code>139.84–163.84 s</code>，FIFO 逐帧将提示槽挤出窗口，音色相似度与人设遵循率瞬间断崖跌破 <code>0.55</code> 与 <code>0.42</code>，而顶部绿实线与蓝虚线（KV 钉住）聊满 <code>600 s</code> 仍稳锁 <code>0.93+</code>！</li>
+<li><strong>左栏 (a)</strong>。对话时间从提示结束起算。连续近似下，$W=2048,S_p=300$，帧率 12.5 Hz，逐出区间从 $(2048-300)/12.5=139.84$ 秒到 $2048/12.5=163.84$ 秒。阴影表示逐出过程，音色与人设曲线为模拟示意。</li>
 <li><strong>再看右栏 <code>(b)</code> 的双纵轴对比</strong>（蓝色左轴柱 = 平滑轮次延迟↓，绿斜纹右轴柱 = 平滑接管率 Smooth TOR↑）：<code>PersonaPlex</code> 纯合成版达 <strong><code>70 ms / 0.99</code></strong>，开源混训发布版达 <strong><code>170 ms / 0.91</code></strong>（均跑在 <code>200 ms</code> 红色人类停顿线之下），而 <code>Freeze-Omni</code>（<code>953 ms / 0.34</code>）与 <code>Gemini Live v1</code>（<code>1301 ms / 0.66</code>）明显滞后。</li>
-<li><strong>最关键的工程启示</strong>：永久 KV 钉住根治 $W = 2{,}048$ 滑窗 <code>139.84 s</code> 遗忘，<code>440 Hz</code> 哨兵消除冷启动抢话——二者合力才让 7B 双流开源模型兼得 <code>&lt;200 ms</code> 延迟与高接管率。</li>
+<li><strong>工程启示</strong>。提示位置可见性、音色保持与轮次延迟需要分别验证。</li>
 </ol>
 <blockquote>
 <p><strong>本节失效边界</strong>：若业务场景把极长的多页 SOP 规则硬塞入混合系统提示（导致 $S_p$ 逼近甚至超过滑窗容量 $W$ 的一半），由<a class="eq-ref" href="#eq-11-15">式 (11-15)</a> 可知留给实时对话上下文的有效窗口 $W - S_p$ 会被严重挤压，模型虽记住了音色与人设却会迅速遗忘用户两轮前刚说过的关键订单信息；此时应把长规则检索外移至异步后端大脑（第 12 章）。</p>
@@ -1470,22 +1486,22 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 \end{aligned} \tag{11-23}$$</p>
 <p>该线性常微分方程组（柯尔莫哥洛夫前向方程）的唯一矩阵指数解为：</p>
 <p id="eq-11-24" class="equation-anchor">$$\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q}) = \mathbf{p}(0)\sum_{m=0}^{\infty} \frac{t^m}{m!}\,\mathbf{Q}^m \tag{11-24}$$</p>
-<p>先把抽象的矩阵指数拉回纸笔心算：取一阶泰勒截断 $\mathbf{p}(t) \approx \mathbf{p}(0)(\mathbf{I} + t\mathbf{Q})$，代入刚进入静默 $\mathbf{p}(0) = [1, 0, 0, 0]$ 与极短间隔 $t = 0.10\ \mathrm{s}$，只需读取 $\mathbf{Q}$ 的第 1 行乘以 <code>0.1</code> 即可心算得出 $\mathbf{p}(0.10) \approx [1 - 0.45,\ 0.15,\ 0.30,\ 0] = [\mathbf{0.55},\ \mathbf{0.15},\ \mathbf{0.30},\ \mathbf{0}]$——短短 <code>100 ms</code> 内系统接话概率就已飙到 <code>30%</code>！</p>
+<p>从互静出发，一阶近似 $\mathbf p(0)(\mathbf I+0.1\mathbf Q)=[0.55,0.15,0.30,0]$，其中 0.30 仅为近似。矩阵指数给出 100 ms 时仅系统发声的占用概率 0.218172，包含可能的多次转移。100 ms 内首次离开互静且跳到系统的概率为 $\int_0^{0.1}3e^{-4.5u}du=(3/4.5)(1-e^{-0.45})=0.241581$。去掉时限，首次由系统接话的概率为 $3/4.5=2/3$。</p>
 <p>在实验 <code>E11-17</code> 中，我们进一步以纯 NumPy 缩放平方（scaling-and-squaring）泰勒展开精确求解<a class="eq-ref" href="#eq-11-24">式 (11-24)</a>，从 $\mathbf{p}(0) = [1, 0, 0, 0]$ 出发：</p>
 <ul>
-<li>$t = 0.20\ \mathrm{s}$ 时，$\mathbf{p}(0.20) = [0.4724,\ 0.1711,\ 0.3278,\ 0.0287]$（系统接话概率升至 <code>32.78%</code>）；</li>
+<li>$t = 0.20\ \mathrm{s}$ 时，$\mathbf{p}(0.20) = [0.4724,\ 0.1711,\ 0.3278,\ 0.0287]$（仅系统发声占用概率为 <code>32.78%</code>）；</li>
 <li>$t = 0.50\ \mathrm{s}$ 时，$\mathbf{p}(0.50) = [0.2739,\ 0.2420,\ 0.4146,\ 0.0695]$；</li>
 <li>$t = 2.00\ \mathrm{s}$ 时接近稳态分布 $[0.2295,\ 0.2908,\ 0.3933,\ 0.0863]$。</li>
 </ul>
-<p>全轨迹概率守恒最大误差仅 $3.77 \times 10^{-15}$，中心差分核验柯尔莫哥洛夫前向方程残差为 $8.04 \times 10^{-10}$。</p>
+<p>全轨迹概率守恒最大误差仅 $3.77 \times 10^{-15}$，中心差分核验柯尔莫哥洛夫前向方程残差为 $1.45\times 10^{-9}$。</p>
 <p><strong>退化极限自检</strong>：将四态简化为经典两态交替链 $\mathbf{Q}_2 = \begin{pmatrix}-a & a \\ b & -b\end{pmatrix}$，矩阵指数展开可闭式化简为 $p_0(t) = \frac{b + a e^{-(a+b)t}}{a + b}$；数值核验与闭式解析解在 $t = 0.40\ \mathrm{s}$ 处小数点后 6 位完全一致；且当 $t \to 0^+$ 时 $\exp(t\mathbf{Q}) = \mathbf{I} + t\mathbf{Q} + O(t^2)$，精确还原瞬时风险率定义。</p>
 <p><strong>连接神经网络——语音活动预测（VAP，<code>arXiv:2205.09812</code>）</strong>：真实对话的转移风险率 $\mathbf{Q}(t)$ 并非静态常数，而是强烈依赖当下语调、语速与语义上下文。Ekstedt 与 Skantze 将未来 $2.0\ \mathrm{s}$ 切分为 4 个递增非均匀时窗（<code>0.2 / 0.4 / 0.6 / 0.8 s</code>，总和恰好 <code>2.0 s</code>），把“用户 4 窗 + 系统 4 窗”共 8 个二值活跃位拼成一枚 <strong>8-bit 编码</strong>，于是穷尽得到 $2^8 = 256$ 个离散联合投影态。</p>
-<p>对照前文 <strong><a class="fig-ref" href="#fig-150">图 150</a>(b)</strong> 的热图，直接写出两枚具象的 8-bit 状态码就能彻底看透这 256 态到底装了什么：</p>
+<p>按本书程序，按时间先后将用户四窗放在低四位，系统四窗放在高四位。若两组活跃位为 $u_k,v_k$，则 $s=\sum_{k=0}^3 2^k(u_k+16v_k)$。解码第 $b$ 位用 <code>(s &gt;&gt; b) &amp; 1</code>。</p>
 <ul>
-<li><strong>用户句中犹豫保持态（<a class="fig-ref" href="#fig-150">图 150</a>(b) 场景 1）</strong>：用户在后三窗继续发声 <code>[0, 1, 1, 1]</code>、系统全程静默 <code>[0, 0, 0, 0]</code> $\to$ 二进制 <code>0111_0000</code>（状态 <code>#112</code> $\in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}$）；将所有这类“用户总活跃占优”的状态概率求和，便得出<a class="fig-ref" href="#fig-150">图 150</a>(b) 所示的 <strong><code>P_hold = 0.91</code>（继续等）</strong>。</li>
-<li><strong>句尾 TRP 轮次交接态（<a class="fig-ref" href="#fig-150">图 150</a>(b) 场景 2）</strong>：用户全程闭嘴 <code>[0, 0, 0, 0]</code>、系统立刻接管 <code>[0, 1, 1, 1]</code> 或 <code>[1, 1, 1, 1]</code> $\to$ 二进制 <code>0000_0111</code>（状态 <code>#7</code>）与 <code>0000_1111</code>（状态 <code>#15</code> $\in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}$）；将所有“系统总活跃占优”的状态概率求和，便得出 <strong><code>P_shift = 0.91</code>（立即接话）</strong>。</li>
+<li>用户后三窗活跃、系统静默的编号为 2 + 4 + 8 = 14，即 <code>0000_1110</code>。</li>
+<li>仅系统后三窗或全窗活跃对应 224、240。112 表示仅系统前三窗活跃。7 和 15 分别表示仅用户前三窗与全窗活跃。</li>
 </ul>
-<p>模型直接用自监督立体声对话音频训练因果 Transformer，预测 256 类后验分布 $\mathbf{p}_{\mathrm{VAP}}(t) \in \Delta^{255}$，再按上述划分聚合即可读出：</p>
+<p>本书用各窗时长加权，比较双方总活跃时长，把全部 256 态分成交接、保持和平局，再对模型后验 $p_{\mathrm{VAP},s}$ 求和。原论文图 4a 在静默期做 SHIFT/HOLD 二选一时，每组只取单方活跃、末两窗必开、前两窗任意的 4 态。仅用户首窗活跃在教学规则下属于保持，原二选一两组都不含它。</p>
 <p id="eq-11-25" class="equation-anchor">$$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{11-25}$$</p>
 <p>在实验 <code>E11-18</code> 中，对 256 态投影分布验证互斥穷尽划分后，概率守恒精确为 <strong><code>1.0</code></strong>；在句尾 TRP 场景下 $P_{\mathrm{shift}} = \mathbf{0.9074}$ 压倒 $P_{\mathrm{hold}} = 0.0570$，而在句中保持场景下二者精确镜像翻转。这一思想后来直接启发了 Smart-Turn 与多流全双工模型的无标注预训练。</p>
 <p>读者如需深入研读生成元 $\mathbf{Q}$ 的 Perron–Frobenius 平稳分布存在唯一性、半群性质 $\mathbf{P}(s+t)=\mathbf{P}(s)\mathbf{P}(t)$ 以及非齐次时变风险率（Inhomogeneous CTMC）的积分公式，详见<a href="22_appendix-advanced-math.html#sec-22-5">附录 C §22.5</a>。</p>
@@ -1745,7 +1761,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <tr>
 <td><strong>FIFO 滑窗双流模型</strong></td>
 <td>极短会话（总帧数 $\lt  W$）</td>
-<td>对话步数跨过滑窗上限 $W$ 后，系统提示注意力质量瞬间归零，音色与人设在后续轮次漂移消失</td>
+<td>全局步达到 $W+S_p-1$ 时完全逐出提示，提示注意力归零</td>
 <td>采用 PersonaPlex 永久 KV 钉住（<a class="eq-ref" href="#eq-11-15">式 (11-15)</a>）+ Prefill <code>440 Hz</code> 哨兵</td>
 </tr>
 <tr>
@@ -1889,7 +1905,7 @@ $$</p>
 <summary>✅ 最终答案</summary>
 <ol start="2">
 <li><strong>句中犹豫手算</strong>：$p_{\mathrm{eot}} = 0.65 \times 0.15 + 0.35 \times 0.20 = 0.0975 + 0.0700 = 0.1675$；$1 - p_{\mathrm{eot}} = 0.8325$；代入得 $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$。因 $420 \lt  954.78\ \mathrm{ms}$，稳健继续聆听。</li>
-<li><strong>400 样本基准对比</strong>：固定 <code>400 ms</code> 声学计时器 ROC AUC 仅 <code>0.5895</code>、误截断率高达 <code>59.5%</code>、真完整句均值等待 <code>400.0 ms</code>；自适应语义 EOT 将 <strong>AUC 推升至 <code>0.9918</code></strong>（<code>+0.4023</code>），误截断率压至 <strong><code>3.0%</code></strong>，同时真完整句平均等待反向压缩至 <strong><code>269.69 ms</code></strong>。</li>
+<li><strong>分母核对</strong>。旧 <code>eot_mean_tp_timeout_ms</code> 统计全部 200 个正类，269.69 ms 现归 <code>eot_mean_positive_timeout_ms</code>。前者现只统计实际触发的 182 个真阳性，均值 261.19 ms，空集返回 <code>None</code>。</li>
 </ol>
 </details>
 <p><a id="e11-04"></a></p>
@@ -2024,7 +2040,7 @@ $$</p>
 <summary>✅ 最终答案</summary>
 <ol start="2">
 <li><strong>开启 DTD-NLMS AEC 结果</strong>：$48$ 抽头滤波器追踪到延迟 18 样点的直达径及两条反射径，稳态纯回声段取得 <strong><code>27.76 dB</code> ERLE</strong>；虚假自打断帧数由 <code>32</code> 帧彻底清零至 <strong><code>0</code> 帧</strong>，同时在 $[1.09, 1.42]\ \mathrm{s}$ 完整保留 <strong><code>15</code> 帧</strong>近端真打断检出。</li>
-<li><strong>工程启示与常见误区</strong>：任何扬声器外放终端都必须在硬件同步边界部署 AEC，并配合试听 <code>ch09_08</code> vs <code>ch09_09</code> 切身体会 <code>30 dB</code> 级 ERLE 的差异。</li>
+<li><strong>工程启示与常见误区</strong>：任何扬声器外放终端都必须在硬件同步边界部署 AEC，并配合试听 <code>ch11_08</code> vs <code>ch11_09</code> 切身体会 <code>30 dB</code> 级 ERLE 的差异。</li>
 </ol>
 </details>
 <p><a id="e11-08"></a></p>
@@ -2188,7 +2204,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ol start="2">
-<li><strong>工程启示与常见误区</strong>：越窗后 FIFO 的 $\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, 15] = \varnothing$ 导致提示注意力瞬间归零、余弦跌至近零噪声；永久钉住仅占 <code>16</code> 槽就将长聊余弦稳居 $0.86$ 以上。<strong>动手一问</strong>：若把 <code>S_p</code> 扩大到 <code>56</code>（接近 <code>W = 64</code>），模型会保住音色却忘掉什么？（答：近期对话只剩 <code>8</code> 槽，刚说过的订单信息会被迅速覆盖！）</li>
+<li>第 64 步还剩 15 槽，第 79 步才全部逐出。钉住 16 槽后，第 80、239 步的音色余弦为 0.865233、0.877110。若钉住 56 槽，近期对话只剩 8 槽。</li>
 </ol>
 </details>
 <p><a id="e11-12"></a></p>
@@ -2341,7 +2357,7 @@ $$</p>
 <p><a id="e11-17"></a></p>
 <h4 id="e11-17-heading">E11-17：<code>[挑战 ★ · 纸笔+零 GPU 仿真]</code> 四态连续时间马尔可夫链（CTMC）轮次风险率演化</h4>
 <p>对四态联合发声空间（<code>0</code> 互静、<code>1</code> 仅用户、<code>2</code> 仅系统、<code>3</code> 双重叠）给定<a class="eq-ref" href="#eq-11-22">式 (11-22)</a> 生成元矩阵 $\mathbf{Q}$：各态离开率依次为 $4.5, 2.0, 2.2, 5.0\ \mathrm{s}^{-1}$，其中互静转向系统接话速率 $3.0\ \mathrm{s}^{-1}$，重叠转向用户打断获胜速率 $2.8\ \mathrm{s}^{-1}$。</p>
-<p>从互静初态 $\mathbf{p}(0) = (1, 0, 0, 0)$ 出发，按式 <a class="eq-ref" href="#eq-11-23">(11-23)</a>～<a class="eq-ref" href="#eq-11-24">(11-24)</a> 纸笔计算各态期望驻留时长与两项竞争风险概率，再运行 <code>ctmc_turn_hazard_evolution</code> 核验 $t \in \{0.20, 0.50, 2.00\}\ \mathrm{s}$ 的瞬态分布、概率守恒误差与柯尔莫哥洛夫前向 ODE 残差。</p>
+<p>从互静初态 $\mathbf{p}(0) = (1, 0, 0, 0)$ 出发，按式 <a class="eq-ref" href="#eq-11-23">(11-23)</a>～<a class="eq-ref" href="#eq-11-24">(11-24)</a> 纸笔计算各态期望驻留时长与两项竞争风险概率，再运行 <code>ctmc_turn_hazard_evolution</code> 核验 $t \in \{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$ 的瞬态分布、概率守恒误差与柯尔莫哥洛夫前向 ODE 残差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p>期望驻留时长等于对角离开率绝对值的倒数 $1 / (-Q_{ii})$；竞争风险首跳概率等于“那条出边速率 ÷ 该态总离开速率”；矩阵指数可用一阶近似 $\mathbf{p}(0)(\mathbf{I} + t\mathbf{Q})$ 在 $t = 0.1\ \mathrm{s}$ 心算校对方向！</p>
@@ -2351,7 +2367,7 @@ $$</p>
 <ol>
 <li><strong>纸笔手算驻留时长与竞争风险</strong>：<ul>
 <li>期望驻留时长：$\mathbb{E}[T_0] = 1/4.5 = \mathbf{0.222222\ \mathrm{s}}$、$\mathbb{E}[T_1] = 1/2.0 = \mathbf{0.500000\ \mathrm{s}}$、$\mathbb{E}[T_2] = 1/2.2 = \mathbf{0.454545\ \mathrm{s}}$、$\mathbb{E}[T_3] = 1/5.0 = \mathbf{0.200000\ \mathrm{s}}$；</li>
-<li>首跳竞争风险：互静由系统率先接话 $3.0 / 4.5 = \mathbf{0.666667}$；双重叠由用户打断获胜 $2.8 / 5.0 = \mathbf{0.560000}$。</li>
+<li>首跳竞争风险：互静由系统率先接话 $3.0 / 4.5 = \mathbf{0.666667}$；双重叠由用户打断获胜 $2.8 / 5.0 = \mathbf{0.560000}$。 另算 100 ms 内首次跳到仅系统态的概率 0.241581，和下表时点占用 0.218172 对照。</li>
 </ul>
 </li>
 <li><strong>矩阵指数演化（零 GPU 缩放平方法）</strong>：</li>
@@ -2370,6 +2386,13 @@ $$</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>$0.10\ \mathrm{s}$</td>
+<td>$0.660697$</td>
+<td>$0.110862$</td>
+<td>$0.218172$</td>
+<td>$0.010270$</td>
+</tr>
 <tr>
 <td>$0.20\ \mathrm{s}$</td>
 <td>$0.472378$</td>
@@ -2394,14 +2417,14 @@ $$</p>
 </tbody>
 </table></div>
 <ol start="3">
-<li><strong>数值精度与常见误区</strong>：全程概率守恒最大误差 $3.77\times 10^{-15}$，中心差分核验 ODE 残差 $8.04\times 10^{-10}$。常见误区是对矩阵指数逐元素取 $e^{t Q_{ij}}$——必须用矩阵幂级数 $\sum \frac{t^m}{m!} \mathbf{Q}^m$ 才能保证每行之和严格等于 <code>1</code>。</li>
+<li><strong>数值精度与常见误区</strong>：全程概率守恒最大误差 $3.77\times 10^{-15}$，中心差分核验 ODE 残差 $1.45\times 10^{-9}$。常见误区是对矩阵指数逐元素取 $e^{t Q_{ij}}$——必须用矩阵幂级数 $\sum \frac{t^m}{m!} \mathbf{Q}^m$ 才能保证每行之和严格等于 <code>1</code>。</li>
 </ol>
 </details>
 <p><a id="e11-18"></a></p>
 <h4 id="e11-18-heading">E11-18：<code>[挑战 ★ · 零 GPU 仿真+合规审计]</code> VAP 256 态投影边际守恒与全双工商用许可合规筛查</h4>
 <p>本题连接高阶轮次投影建模与工程合规选型（对应 <code>vap_projection_probabilities</code> 与表 §11.5.2）：</p>
 <ol>
-<li><strong>零 GPU 仿真</strong>：在覆盖未来 $2.0\ \mathrm{s}$（分箱 <code>0.2, 0.4, 0.6, 0.8 s</code>）的 $256$ 态双人发声投影空间上，分别输入 TRP 交权对数几率（$1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$）与句中保持对数几率（$1.2 S_{\mathrm{usr}} - 1.1 S_{\mathrm{sys}}$），按<a class="eq-ref" href="#eq-11-25">式 (11-25)</a> 验证交权概率 $P_{\mathrm{shift}}$、保持概率 $P_{\mathrm{hold}}$ 及全空间概率守恒。</li>
+<li><strong>零 GPU 仿真</strong>：在覆盖未来 $2.0\ \mathrm{s}$（分箱 <code>0.2, 0.4, 0.6, 0.8 s</code>）的 $256$ 态双人发声投影空间上，分别输入 TRP 交权对数几率（$1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$）与句中保持对数几率（$1.2 S_{\mathrm{usr}} - 1.1 S_{\mathrm{sys}}$），按<a class="eq-ref" href="#eq-11-25">式 (11-25)</a> 验证交权概率 $P_{\mathrm{shift}}$、保持概率 $P_{\mathrm{hold}}$ 及全空间概率守恒。 此处两项 $S$ 分别为双方活跃窗数。计算 logits 后再按活跃时长分类。</li>
 <li><strong>合规审计</strong>：从 6 项主流组件中筛选同时满足“OSI 洁净开源许可”且“无厂商平台锁死”的可独立商用组合：Silero-VAD（MIT）、TEN-VAD（含竞业限制条款）、LiveKit-Turn-Detector（仅限 LiveKit 平台）、Smart-Turn-v3（BSD-2-Clause）、PersonaPlex-7B（MIT + NVIDIA 开放模型）与 MiniCPM-o-4.5（Apache-2.0）。</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2467,7 +2490,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_sft-preference-and-audio-rl.html">← 第 10 章 · 多模态微调、偏好优化与音频强化学习</a><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -3157,6 +3180,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -3258,6 +3283,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

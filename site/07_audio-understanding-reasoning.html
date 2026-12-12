@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -615,7 +630,7 @@ window.MathJax = {
 -\ln\frac{e^{16/7}}{e^{16/7} + e^{12/7}} = \ln\!\left(1 + e^{-4/7}\right) \approx 0.447706\ \mathrm{nats}
 \tag{7-1}
 $$</p>
-<p>由于 $S$ 对称，文到音损失同样为 $0.447706\ \mathrm{nats}$，双向平均损失 $\mathcal{L}_{\mathrm{CLAP}} = 0.447706\ \mathrm{nats}$，相对随机猜测上限 $\ln 2 \approx 0.693147\ \mathrm{nats}$ 提取出 $0.245441\ \mathrm{nats}$ 的跨模态互信息下界。</p>
+<p>由于 $S$ 对称，双向损失均为 $0.447706$ nats。相对均匀猜测，单批估计值为 $\ln 2-0.447706=0.245441$ nats。</p>
 <p>现在保持同样的正负边距 $\Delta S = 0.20$（这与训练中段 <code>pos = 0.55</code> 对比 <code>hard-neg = 0.35</code> 的差值完全相同），把温度分别换成 <strong>$T_{\mathrm{temp}} = 1.0$</strong> 与 CLAP 经典值 <strong>$T_{\mathrm{temp}} = 0.07$</strong> 手算对比：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（温度 / 对数几率差）"><table>
 <thead>
@@ -651,11 +666,11 @@ $$</p>
 <td>$0.9457$</td>
 <td>$0.0543$</td>
 <td>$0.0558$</td>
-<td>$0.776$（聚焦难负例，峰值在 $T_{\mathrm{temp}} \approx 0.12$）</td>
+<td>$0.776$（聚焦难负例，峰值在 $T_{\mathrm{temp}} \approx 0.15644$）</td>
 </tr>
 </tbody>
 </table></div>
-<p>这张表直接解释了<strong>为何训练后期在 $T_{\mathrm{temp}} = 0.07$ 处梯度反而变小</strong>：中段正负边距尚窄（$\Delta S = 0.20$），$T_{\mathrm{temp}} \approx 0.07$～$0.12$ 把梯度精准放大到难负例上；后期边距拉开至 $\Delta S = 0.54$（<code>0.88</code> 对 <code>0.34</code>），$\Delta S / T_{\mathrm{temp}} = 7.71$ 使 $P_{12} \approx 0.00045$，梯度 $P_{12} / T_{\mathrm{temp}} \approx 0.006$ 自然回落，优化器遂转向其余更难的混淆对。</p>
+<p>记 $T=T_{\mathrm{temp}}$。两候选下，负例梯度权重为 $1/[T(1+\exp(0.20/T))]$。令 $x=0.20/T$，得到 $x/[0.20(1+e^x)]$。求导后令分子为零，得 $1+e^x-xe^x=0$，正根 $x\approx1.27846$，故峰温约为 $0.15644$。固定 $T=0.07$，边距增至 0.54 时权重降至约 0.006。<a class="fig-ref" href="#fig-35">图 35</a> 的分母另有四个候选。</p>
 <p>一般化推导如下：给定批内 $B$ 对音频嵌入 $\{\mathbf{a}_i\}_{i=1}^B \subset \mathbb{R}^d$ 与文本嵌入 $\{\mathbf{t}_j\}_{j=1}^B \subset \mathbb{R}^d$，先沿特征维度施加单位球面归一化，并由关卡 1A 的余弦相似度与温度 $T_{\mathrm{temp}} > 0$ 构造 $B\times B$ 对数几率矩阵 $\mathbf{L}$：</p>
 <p id="eq-7-2" class="equation-anchor">$$
 \hat{\mathbf{a}}_i = \frac{\mathbf{a}_i}{\|\mathbf{a}_i\|_2}, \qquad
@@ -696,7 +711,7 @@ $$</p>
 <p><strong>退化极限与互信息界自检</strong>：</p>
 <ol>
 <li><strong>正交或高温退化极限</strong>：当跨模态嵌入彼此正交（$S_{ij} \equiv 0$）或温度 $T_{\mathrm{temp}} \to +\infty$ 时，所有对数几率趋零，Softmax 退化为均匀分布 $1/B$，损失精确收敛至 $\mathcal{L}_{\mathrm{CLAP}} = \ln B$。在 <code>E07-01</code> 中，$B=4$ 正交批实测损失为 $1.386294$，与 $\ln 4$ 的绝对误差为精确 $0.0$。</li>
-<li><strong>batch size 与互信息下界</strong>：严格信息论证明表明，音频与文本随机变量之间的互信息满足 $I(A; T) \ge \ln B - \mathcal{L}_{\mathrm{CLAP}}$（完整测度论与变分证明详见附录 C §22.3）。由此可见，增大批内有效负例数量 $B$ 是抬高互信息估计上限的关键，也是 LAION-CLAP 与 MS-CLAP 依赖大批量训练的数学根源。</li>
+<li><strong>批量与互信息</strong>。当批内正配对独立同分布、负例来自相应边缘分布时，InfoNCE 给出 $I(A;T)\ge\ln B-\mathbb{E}[\mathcal{L}_{\mathrm{CLAP}}]$，详见附录 C §22.3。单个批次给出估计值。增大 $B$ 可抬高估计上限 $\ln B$，实际估计值却可能不变。例如所有候选同分时损失为 $\ln B$，两者之差始终为零。</li>
 <li><strong>温度锐度权衡</strong>：在对齐良好的批上（<code>E07-02</code>），将 $T_{\mathrm{temp}}$ 从 $0.50$ 收紧至 $0.07$ 再到 $0.02$，损失从 $0.364548$ 降至 $1.1\times 10^{-5}$ 乃至接近 $0$；但若训练初期 $T_{\mathrm{temp}}$ 过小，梯度会完全集中在极少数难负例上引发训练震荡，因此工程实现常把 $\ln(1/T_{\mathrm{temp}})$ 设为可学习标量并截断上限（如 $\le \ln 100$）。</li>
 </ol>
 <p>推理阶段，CLAP 无需任何微调即可执行<strong>零样本分类</strong>与跨模态检索：为 $C$ 个候选声音类别构造文本提示原型 $\{\hat{\mathbf{t}}_c\}_{c=1}^{C}$（如 <code>"a sound of {class}"</code>），对输入音频 $\hat{\mathbf{a}}$ 计算缩放后余弦 Softmax 后验：</p>
@@ -708,7 +723,7 @@ $$</p>
 <p>读<a class="fig-ref" href="#fig-35">图 35</a> 时，请按“看矩阵 → 看双期曲线 → 联系部署”三步走读：</p>
 <ol>
 <li><strong>左图 (a) 找难负例红框</strong>：6×6 矩阵展示了收敛后期“人声朗读、钢琴独奏、雨声环境、狗吠声、警笛长鸣、脚步声”的音文余弦相似度。深蓝主对角线（<code>0.84～0.91</code>）代表正配对被牢牢拉近，而 4 个红框标出最易混淆的难负例（雨声与脚步 <code>0.34 / 0.33</code>、狗吠与警笛 <code>0.31 / 0.30</code>），这正是训练中段决定分类边界的关键对抗对。</li>
-<li><strong>右图 (b) 区分训练中段（实线）与收敛后期（虚线）</strong>：蓝色曲线看左轴对称 InfoNCE 损失，红色曲线看右轴难负例梯度权重。训练中段正负边距尚窄（<code>pos = 0.55</code> 对 <code>hard-neg = 0.35</code>），红色实线在 <strong>$T_{\mathrm{temp}} \approx 0.12$</strong> 处达到梯度峰，CLAP 常用温标 <code>0.05～0.07</code> 正落在高梯度驱动带内；待收敛后期边距拉宽（<code>0.88</code> 对 <code>0.34</code>），红色虚线整体大幅回落并在 <code>0.07</code> 处趋近零，印证了手算表里的自适应退火效应。</li>
+<li><strong>右图 (b) 区分训练中段（实线）与收敛后期（虚线）</strong>：蓝色曲线看左轴对称 InfoNCE 损失，红色曲线看右轴难负例梯度权重。对 6 个候选，在 0.015～0.50 之间取 120 个对数等距温度。训练中段正负边距尚窄（<code>pos = 0.55</code> 对 <code>hard-neg = 0.35</code>），红色实线在 <strong>$T_{\mathrm{temp}} \approx 0.118$</strong> 处达到梯度峰，CLAP 常用温标 <code>0.05～0.07</code> 正落在高梯度驱动带内；待收敛后期边距拉宽（<code>0.88</code> 对 <code>0.34</code>），红色虚线整体大幅回落并在 <code>0.07</code> 处趋近零，印证了手算表里的自适应退火效应。</li>
 <li><strong>延伸到零样本边距验证（<code>E07-03</code>）</strong>：当把收敛后的 CLAP 用于零样本分类（式 7-6）时，声学近义概念的余弦边距会明显收窄。在实验 <code>E07-03</code> 的 6 类合成检索中，虽然 Top-1 准确率达 <code>1.0000</code>，但警报与警笛的最小边距被压至 <code>0.3608</code>（六类均值 <code>0.6341</code>），提示工程上应为近义事件编写更细致的声学描述模板。</li>
 </ol>
 <h3 id="sec-7-1-2">7.1.2 音频标签与事件检测的分辨率裂痕</h3>
@@ -1044,7 +1059,7 @@ $$</p>
   &lt;think&gt; “太棒了”尾音明显下沉 + 伴随重叹气 -&gt; 韵律线索与积极字面强烈冲突 -&gt; 判【反讽不满】 &lt;/think&gt; (对！)
 </code></pre>
 <p>笔记越堆越高，未加约束的模型看原始声谱卡片的比例越来越小，最终完全脱离声音、在自己编造的文本剧本里自圆其说。</p>
-<p>用一个极小算例核算注意力衰减：设一段 16 秒音频经 12.5 Hz 编码器压为 $T_a = 200$ 个音频 token。假设解码器在生成第 $s$ 个思考 token 时，历史文本键的平均注意力对数几率比跨模态音频键高出 $\Delta_{\mathrm{mod}} = 1.6$（因同模态内积天然更强），且自回归回声漂移系数 $\lambda_{\mathrm{echo}} = 0.004$。</p>
+<p>设一段 16 秒音频经 12.5 Hz 编码器得到 $T_a=200$ 个音频键。这个教学模型把音频键的打分全部设为零，第 $s$ 步的 $s$ 个文字键则都取 $\Delta_{\mathrm{mod}}+\lambda_{\mathrm{echo}}s$，其中 $\Delta_{\mathrm{mod}}=1.6$，$\lambda_{\mathrm{echo}}=0.004$。</p>
 <ul>
 <li>当 $s = 1$（刚开口思考）：文本权重项约为 $1 \times e^{1.604} \approx 4.97$，音频注意力占比仍高达 $200 / (200 + 4.97) \approx 97.6\%$。</li>
 <li>当 $s = 60$：文本权重项升至 $60 \times e^{1.84} \approx 377.8$，单步音频注意力占比跌至 $200 / (200 + 377.8) \approx 34.6\%$。</li>
@@ -1056,6 +1071,8 @@ A_{\mathrm{aud}}(s) = \frac{T_a}{T_a + s\,\exp\!\left(\Delta_{\mathrm{mod}} + \l
 \bar{A}_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{1}{L_{\mathrm{cot}}}\sum_{s=1}^{L_{\mathrm{cot}}} A_{\mathrm{aud}}(s)
 \tag{7-11}
 $$</p>
+<p>若同组打分各异，记组 $G$ 中第 $j$ 个键的打分为 $z_j$，定义 $m_G=\ln(\sum_{j\in G}e^{z_j})-\ln |G|$。该组指数和就是 $|G|e^{m_G}$。分子分母同除以 $e^{m_{\mathrm{aud}}}$，<a class="eq-ref" href="#eq-7-11">式 (7-11)</a> 的有效偏置变为 $m_{\mathrm{txt}}-m_{\mathrm{aud}}$。没有文字键时音频占比为 1。</p>
+<p>取音频打分 $(0,0)$ 和文字打分 $(-2,2)$。两组算术均值都为零，按算术均值替换会得到 0.5。直接求 Softmax 则得 $2/(2+e^{-2}+e^2)\approx0.2100$。</p>
 <p>与此同时，延长推理步数在纯逻辑维度上带来边际递减的多跳增益 $G(L_{\mathrm{cot}}) = 1 - \exp(-L_{\mathrm{cot}} / L_0)$。设充分锚定声音时的理想准确率为 $p_{\mathrm{ideal}}(L_{\mathrm{cot}}) = p_0 + \Delta p_{\mathrm{reason}}\, G(L_{\mathrm{cot}})$，而完全脱离声音、仅靠文本先验猜测的准确率跌落至 $p_{\mathrm{surr}} \lt  p_0$。综合声学锚定概率 $g(L_{\mathrm{cot}})$，期望问答准确率写作：</p>
 <p id="eq-7-12" class="equation-anchor">$$
 \mathrm{Acc}(L_{\mathrm{cot}}) = g(L_{\mathrm{cot}})\, p_{\mathrm{ideal}}(L_{\mathrm{cot}}) + \left(1 - g(L_{\mathrm{cot}})\right) p_{\mathrm{surr}}
@@ -1521,7 +1538,7 @@ $$</p>
 <h4 id="e07-01-heading">E07-01 <code>[热身 · 纸笔]</code>：CLAP 对称 InfoNCE 手算与正交退化极限</h4>
 <p>设 batch size $B = 2$，单位化音频嵌入为 $\hat{\mathbf{a}}_1 = (1, 0)^\top$、$\hat{\mathbf{a}}_2 = (0, 1)^\top$，单位化文本嵌入为 $\hat{\mathbf{t}}_1 = (0.8, 0.6)^\top$、$\hat{\mathbf{t}}_2 = (0.6, 0.8)^\top$，温度参数 $T_{\mathrm{temp}} = 0.5$。</p>
 <ol>
-<li>按式 <a class="eq-ref" href="#eq-7-1">(7-1)</a>～<a class="eq-ref" href="#eq-7-3">(7-3)</a> 分别手算音到文损失 $\mathcal{L}_{a\to t}$、文到音损失 $\mathcal{L}_{t\to a}$、对称总损失 $\mathcal{L}_{\mathrm{CLAP}}$ 及互信息下界 $\ln B - \mathcal{L}_{\mathrm{CLAP}}$。</li>
+<li>按式 <a class="eq-ref" href="#eq-7-1">(7-1)</a>～<a class="eq-ref" href="#eq-7-3">(7-3)</a> 分别手算音到文损失 $\mathcal{L}_{a\to t}$、文到音损失 $\mathcal{L}_{t\to a}$、对称总损失 $\mathcal{L}_{\mathrm{CLAP}}$ 及单批估计值 $\ln B - \mathcal{L}_{\mathrm{CLAP}}$。</li>
 <li>当 batch size 增至 $B = 4$ 且音频与文本子空间严格正交（$S_{ij} \equiv 0$，$T_{\mathrm{temp}} = 0.07$）时，求精确损失值并说明其物理含义。</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
@@ -1538,11 +1555,11 @@ $$</p>
 <p>$$
 \mathcal{L}_{a\to t} = \mathcal{L}_{t\to a} = -\ln\frac{e^{1.6}}{e^{1.6} + e^{1.2}} = \ln\!\left(1 + e^{-0.4}\right) \approx 0.513015\ \mathrm{nats}.
 $$</p>
-<p>因此对称差为精确 $0.0$，总损失 $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$，互信息下界为 $\ln 2 - 0.513015 = 0.693147 - 0.513015 = 0.180132\ \mathrm{nats}$。</p>
+<p>因此对称差为精确 $0.0$，总损失 $\mathcal{L}_{\mathrm{CLAP}} = 0.513015\ \mathrm{nats}$，单批估计值为 $\ln 2 - 0.513015 = 0.693147 - 0.513015 = 0.180132\ \mathrm{nats}$。</p>
 <p>当 $S_{ij} \equiv 0$ 时，无论温度 $T_{\mathrm{temp}}$ 取何正值，所有 $L_{ij} = 0$，Softmax 概率均为 $1/4$，故损失精确等于 $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$（与解析值误差为 $0.0$）。</p>
 <ul>
 <li><strong>常见错误陷阱</strong>：误把以 $2$ 为底的对数 $\log_2$ 代入 $\ln B$ 导致单位混用（<code>bits</code> 与 <code>nats</code> 相差 $\ln 2 \approx 0.693$ 倍）；或忘记除以 $T_{\mathrm{temp}}$ 直接对余弦做 Softmax。</li>
-<li><strong>工程启示</strong>：batch size $B$ 决定了随机猜测损失上限 $\ln B$，增大批内有效负例数是抬高互信息估计下界的关键。</li>
+<li><strong>工程启示</strong>。大批量能提高估计上限。<code>batch2</code> 对应本题，<code>batch3</code> 是温度为 0.10 的三对样本扩展例，<code>orth4</code> 对应四对正交极限。</li>
 <li><strong>代码复现</strong>：运行 <code>.venv/bin/python -m codes.chapters.ch07.chapter07_experiments</code> 核验 <code>E07-01</code> 输出。</li>
 </ul>
 </details>
@@ -2128,7 +2145,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2818,6 +2835,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2919,6 +2938,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

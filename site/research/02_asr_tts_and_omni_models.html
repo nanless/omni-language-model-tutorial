@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -595,19 +610,17 @@ print(
 <h2 id="sec-2">2. 核心源码逐行解剖：流式 ASR、投影器与 Thinker–Talker（<code>[A-一手源码核验]</code>）</h2>
 <p>黑盒 API 调用只能让你跑出结果，读懂关键源码才能定位线上故障。本节逐行解剖三处本地一手核验源码：流式 ASR 去闪烁稳定器、三类音频-LLM 跨模态投影器，以及全模态 Thinker–Talker 与 <code>CosyVoice 3</code> 的关键契约。</p>
 <h3 id="sec-2-1">2.1 流式 ASR 防闪烁稳定器与 VAD 静音门控（<code>qwen3-asr-streaming</code> &amp; <code>sherpa-asr-mic</code>）</h3>
-<p>核验 <code>qwen3-asr-streaming/server_mlx.py</code>（872 行）与 <code>sherpa-asr-mic/stream_asr.py</code>（263 行）可见，高质量实时字幕并非把麦克风块直接送给解码器，而是靠<strong>“流式 VAD 跳过静音 + 4 帧多数票/LCP 锁定 + 中文自然叠词白名单”</strong>三层协同实现（对应第 5 章与 <a href="../../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ch05/core/ctc_rnnt_beam.py</code></a>）：</p>
+<p>从教材根目录运行。这个教学适配器由 VAD 跳过静音，只提交连续四个语音假设全部共有的最长前缀。保留已消费原文与<a href="../../codes/chapters/ch05/core/ctc_rnnt_beam.py">去重后的展示文本</a>两份状态。若新假设与已提交原文冲突，清空待定窗口并保留已提交文字。下一句重新创建实例。</p>
 <pre><code class="language-python"># 源码解剖：qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
 # 对应 Layer-1 纯 NumPy 核：ch05/core/ctc_rnnt_beam.py (LCP 去闪烁与前缀稳定器)
 from collections import deque
-
-SAFE_REDUPLICATION_CHARS = frozenset(
-    &quot;爸妈哥姐弟妹爷奶叔婆看试想问说听笑走跑慢慢高高兴兴明明白白干干净净谢刚常轻轻好好小小大大&quot;
-)
+from codes.chapters.ch05.core.ctc_rnnt_beam import sanitize_cjk_reduplication
 
 
 class StreamingCaptionStabilizer:
     def __init__(self, vote_window: int = 4) -&gt; None:
         self.history: deque[str] = deque(maxlen=vote_window)
+        self.raw_prefix = &quot;&quot;
         self.committed = &quot;&quot;
 
     def step(self, chunk_pcm, vad, recognizer) -&gt; tuple[str, str]:
@@ -616,16 +629,16 @@ class StreamingCaptionStabilizer:
             return self.committed, &quot;&quot;
 
         partial = recognizer.decode_chunk(chunk_pcm)
+        if not partial.startswith(self.raw_prefix):
+            self.history.clear()
+            return self.committed, &quot;&quot;
         self.history.append(partial)
-
-        # 2) 4 帧滑动多数票 + 最长公共前缀 (LCP) 锁定，消除屏幕末尾汉字反复跳动
         if len(self.history) == self.history.maxlen:
-            lcp = self._longest_common_prefix(list(self.history))
-            if len(lcp) &gt; len(self.committed):
-                self.committed = self._dedup_zh_safe(lcp)
-
-        draft = partial[len(self.committed) :]
-        return self.committed, draft  # committed 不再回改，仅 draft 区域动态刷新
+            prefix = self._longest_common_prefix(list(self.history))
+            if prefix.startswith(self.raw_prefix) and len(prefix) &gt; len(self.raw_prefix):
+                self.raw_prefix = prefix
+                self.committed = sanitize_cjk_reduplication(prefix)
+        return self.committed, partial[len(self.raw_prefix):]
 
     @staticmethod
     def _longest_common_prefix(texts: list[str]) -&gt; str:
@@ -634,23 +647,6 @@ class StreamingCaptionStabilizer:
             while prefix and not s.startswith(prefix):
                 prefix = prefix[:-1]
         return prefix
-
-    @staticmethod
-    def _dedup_zh_safe(text: str) -&gt; str:
-        # 3) 仅对 CJK 汉字执行游程折叠（对齐 ch05/core/ctc_rnnt_beam.py），绝不误伤阿拉伯数字与英文拼写
-        out: list[str] = []
-        i, n = 0, len(text)
-        while i &lt; n:
-            ch = text[i]
-            j = i + 1
-            while j &lt; n and text[j] == ch:
-                j += 1
-            if &quot;\u4e00&quot; &lt;= ch &lt;= &quot;\u9fff&quot; and (j - i) &gt;= 2:
-                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
-            else:
-                out.append(text[i:j])
-            i = j
-        return &quot;&quot;.join(out)
 </code></pre>
 <h3 id="sec-2-2">2.2 三类音频-LLM 跨模态投影器维度对比（<code>funasr/models/llm_asr/adaptor.py</code>）</h3>
 <p>核验 <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code>（154 行）可见，短短百余行代码通过 <code>@tables.register</code> 实现了三套主流音频到 LLM 空间的降帧投影器（对应正文第 2 章与 <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>）：</p>
@@ -1278,7 +1274,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -1968,6 +1964,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2069,6 +2067,26 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

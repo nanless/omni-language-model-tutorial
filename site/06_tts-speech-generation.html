@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -758,6 +773,7 @@ window.MathJax = {
 <p>针对复读死循环，<strong>重复感知采样</strong>（VALL-E 2 思路）在采样前对最近滑窗 $\mathcal{W}_t$ 内已出现 token 施加线性频次惩罚，并对达到连续重复上限 $M_{\max}$ 的尾部 token 施加硬屏蔽：</p>
 <p id="eq-6-6" class="equation-anchor">$$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,\dots,k), \\ z_{t,k} - \lambda_{\mathrm{rep}}\,\mathrm{count}_{\mathcal{W}_t}(k), & \text{otherwise}, \end{cases} \qquad \tilde{p}_{t,k} = \frac{\exp(\tilde{z}_{t,k}/T_{\mathrm{temp}})}{\sum_{j} \exp(\tilde{z}_{t,j}/T_{\mathrm{temp}})} \tag{6-6}$$</p>
 <p>在实验 <code>E06-01</code> 中（$V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$），健康解码步熵为 $1.3512\ \mathrm{nats}$；第 4 步对齐松动时熵骤飙至 $\mathbf{2.7339\ \mathrm{nats}}$ 触发尖峰告警；第 $8\sim 11$ 步陷入二元环路时熵骤降至 $\mathbf{0.2763\ \mathrm{nats}}$。施加<a class="eq-ref" href="#eq-6-6">式 (6-6)</a> 后，连续重复两次的 token 1 概率由 $0.7305$ 直接压零（$0.0$）。</p>
+<p>命令行中的 <code>worked_example</code> 对应 16 词表题面。32 词表扩展例的峰值概率为 0.55、1/32 和 0.97。对照时同时检查词表规模和熵的单位。</p>
 <p>实验 <code>E06-02</code> 进一步在交叉注意力矩阵上验证：正常朗读对角聚焦度为 $0.9026$ 且漏词为空，跳词故障准确检出漏掉的 <code>[2, 3]</code> 号 token 与第 5 步跃迁，结巴故障准确检出第 <code>[5, 6, 7, 8]</code> 步停滞。用三行微型注意力矩阵直观对比光标轨迹（<code>*</code> 代表高权重）：</p>
 <pre><code class="language-text">健康对角: t0[* . . .] t1[. * . .] t2[. . * .] t3[. . . *]  → 光标稳步右移
 跳词漏字: t0[* . . .] t1[. . . *] (中间两列最大覆盖 ≈ 0!)  → 跃迁漏读
@@ -928,9 +944,10 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <p>由于 $u \in [0, 1]$ 时 $\sin(\frac{\pi}{2} u) \in [0, 1]$，括号内项 $g(u) = 1 - \frac{\pi}{2}\sin(\frac{\pi}{2}u)$ 严格单调递减，值域为 $[1 - \frac{\pi}{2},\, 1] \approx [-0.5708,\, 1]$。为保证全体 $u \in [0, 1]$ 均满足 $f'_{\mathrm{sway}}(u; s) \ge 0$，分正负号核查端点极值：</p>
 <ul>
 <li>当 $s \le 0$ 时，导数最小值在 $u=0$ 处取得：$f'(0; s) = 1 + s \ge 0 \iff s \ge -1$；</li>
-<li>当 $s > 0$ 时，导数最小值在 $u=1$ 处取得：$f'(1; s) = 1 + s(1 - \frac{\pi}{2}) > 0 \iff s \lt  \frac{2}{\pi - 2} \approx 1.7519$。</li>
+<li>当 $s > 0$ 时，导数最小值在 $u=1$ 处取得：$f'(1; s) = 1 + s(1 - \frac{\pi}{2}) \ge 0 \iff s \le \frac{2}{\pi - 2} \approx 1.7519$。</li>
 </ul>
-<p>因此时间网格不倒流的合法区间为 $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr)$。取论文推荐值 $s = -1.0$ 时，<a class="eq-ref" href="#eq-6-13">式 (6-13)</a> 化简为 $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$。</p>
+<p>因此时间网格不倒流的合法区间为 $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr]$。取论文推荐值 $s = -1.0$ 时，<a class="eq-ref" href="#eq-6-13">式 (6-13)</a> 化简为 $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$。</p>
+<p>在右端点，导数化为 $\pi(1-\sin(\pi u/2))/(\pi-2)$，只在 $u=1$ 时为零。左端点的导数只在 $u=0$ 时为零。两种情形在开区间内导数都为正，网格严格递增。网格过密时还要检查浮点舍入是否让相邻节点重合。</p>
 <p>实验 <code>E06-07</code> 表明，在 $N=8$ 步下第一步流时间从均匀网格的 $0.125$ 加密至 $\mathbf{0.01921}$，落在早期区间 $\tau \lt  0.30$ 的节点比例从 $28.57\%$ 翻倍至 $\mathbf{57.14\%}$，在早分叉多模态流场上把 8 步 Euler 平均误差降低了 <strong>$\mathbf{7.04\%}$</strong>（$0.36503 \to 0.33934$）。</p>
 <p><strong>退化极限自检</strong>：当 $s = 0$ 时，$f_{\mathrm{sway}}(u; 0) \equiv u$ 退化为标准均匀网格；当 $s \lt  -1$ 时，起点导数变负，流时间出现非法倒退。</p>
 <h4 id="sec-4">4. CFG 引导外推、多条件解耦与共振峰过冲失真</h4>
@@ -979,7 +996,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 未限幅引导对数谱包络</strong>：注意纵轴为“未限幅理论外推 dBFS”，横向锈红点线标出 <strong><code>0 dBFS 削波/过饱和警戒线</code></strong>（数字音频满刻度上限）。$w_{\mathrm{cfg}}=1.0$（灰点线）共振峰扁平发闷；$w_{\mathrm{cfg}}=2.0$（绿实线）峰谷清晰且安全留在 0 dBFS 下方；一旦拉到 $w_{\mathrm{cfg}}=5.0$ 或 $8.0$（红点划线），低频共振峰线性飙破警戒线（触发硬削波）且 $3\sim 8\ \mathrm{kHz}$ 高频纹波剧烈放大。</li>
 <li><strong>再看右栏 <code>(b)</code> 双纵轴倒 U 型权衡</strong>：左锈红轴为频谱过冲畸变 RMS（<code>↓ 越低越好</code>），右蓝轴为文本–语音对齐度（<code>↑ 越高越好</code>）。文本对齐度呈倒 U 形，畸变则在 $w>2$ 后单调陡升。</li>
-<li><strong>核对甜点区与下方试听参数</strong>：<a class="fig-ref" href="#fig-32">图 32</a>(b) 绿框在频谱代理模型上锁定 <strong><code>w ∈ [1.5, 2.5]</code></strong>；而在含 $40\%$ 条件模糊度的真实多语语音与下方 Group B 试听中，平衡甜点略微右移至 <strong><code>w_cfg ∈ [2.0, 3.0]</code></strong>（开源 F5-TTS 的 <code>cfg_strength = w_cfg - 1 ∈ [1.0, 2.0]</code>），超过 $3.5$ 均会显著引入金属削波。</li>
+<li><strong>区分频谱模型与合成试听</strong>。<a class="fig-ref" href="#fig-32">图 32</a>(b) 给出的 1.5～2.5 区间适用于该频谱代理。下方三段合成音频还同时改变了共振峰带宽、谐波衰减、振幅、气声与过驱动，只用于演示一种可能的失真。</li>
 </ol>
 <blockquote>
 <p><strong>⚠️ 音量安全警告与试听指南（Group B：CFG 过冲听觉对比，共享导出增益 <code>0.9565</code>）</strong>：播放第三段 <code>w8</code> 前请<strong>务必调低设备音量</strong>！三段 $16\ \mathrm{kHz}$ 单声道 WAV 由 <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> 依次合成 <code>0.0–0.6 s /a/</code>、<code>0.6–1.2 s /i/</code>、<code>1.2–1.8 s /e/</code> 与 <code>1.8–2.4 s /o/</code> 四元音，<strong>同组严格共享单一增益 <code>0.9565</code></strong>，以真实暴露 $w_{\mathrm{cfg}}=8.0$ 高出 $+7.3\ \mathrm{dB}$ 的能量抬升与削波失真：</p>
@@ -1019,7 +1036,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>听完带走什么</strong>：高 CFG 并非“把声音调大”，而是让共振峰外推撞破数字音频 <code>0 dBFS</code> 上限并把 <code>2.4 kHz</code> 以上高频杂波放大近 3 倍（<code>10.1% → 28.9%</code>）；线上调参若听出“罐头金属感”，第一排查项就是把 <code>w_cfg</code> 退回 <code>1.5–3.0</code> 甜点区间。</p>
+<p><strong>听辨提示</strong>。第三段额外施加 2.35 倍过驱动，限幅前约 14.35% 的样点超出 ±0.92。限幅并淡化两端后，导出增益前满足 $\lvert x\rvert\ge0.919$ 的比例为 14.36%。导出 PCM 的峰值为 −1.11 dBFS，满幅样点数为 0，先前的失真仍会保留。仅将过驱动改为 1，平均 ODE 过冲仍为 0.4822，阈值命中率降至 0.03%。</p>
 </blockquote>
 <figure id="fig-33" class="book-figure"><a class="figure-original" href="../figures/fig33_ch06_seed_tts_frontier.png" title="点击查看原尺寸图"><img alt="图33 Seed-TTS-Eval 零样本语音克隆可懂度与说话人相似度前沿帕累托图" src="../figures/fig33_ch06_seed_tts_frontier.png" /></a><figcaption>图33 Seed-TTS-Eval 零样本语音克隆可懂度与说话人相似度前沿帕累托图</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-33">图 33</a></strong>：</p>
@@ -1333,9 +1350,9 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 \end{aligned} \tag{6-24}$$</p>
 <p><strong>退化极限与可证伪性质自检</strong>：</p>
 <ol>
-<li><strong>严格非正性</strong>：因为 $\mathbf{y}$ 本身就是 $q = y_u$ 对应的求和项，故分母必不小于分子，$\mathrm{GOP}_{\mathrm{SF}} \le 0$ 恒成立，且越接近 $0$ 发音越标准；</li>
-<li><strong>自然错音诊断</strong>：使得 $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$ 最大的 $q^* = \arg\max_q \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$ 直接指明学习者把目标音素错发成了哪个音素；</li>
-<li><strong>边界漂移免疫性</strong>：无论音素 $y_u$ 在时间轴上提前、拖长还是后移，只要单调顺序仍在，CTC 路径求和都会自动覆盖其真实落点，彻底消除强制对齐错位导致的误杀。</li>
+<li><strong>分数符号</strong>。当标准序列有合法路径时，分母包含标准序列的似然，所以分数非正。它表示标准序列相对于可达竞争项的支持度。</li>
+<li><strong>竞争候选</strong>。最高分候选提供了复听线索。相邻重复标签之间需要空白，短录音中有些替换无法对齐。应同时报告可达替换数。若没有可达替换，且未启用删除，零分缺乏比较依据。</li>
+<li><strong>两帧反例</strong>。设两帧各给空白、A、B 分配概率 $(0.01,0.01,0.98)$。标准序列 AB 的概率为 $0.0098$，替换首音后 BB 不可达，所以首位评分为 0。允许删除时，分母额外计入 B 的概率 $0.98$，得 $\ln(0.0098/0.9898)\approx-4.61512$。路径求和可以缓解切分误差，却无法恢复不存在的路径。</li>
 </ol>
 <p><strong>极小 6 帧算例与实验核验（<code>E06-17</code>）</strong>：设词表含 4 个音素（1:<code>/k/</code>、2:<code>/ae/</code>、3:<code>/t/</code>、4:<code>/e/</code>）加空白符 0，标准词为 <code>/k/ /ae/ /t/</code>，共 $T=6$ 帧：</p>
 <ul>
@@ -1348,7 +1365,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 音素帧后验热图</strong>：横轴为 <code>t=0..15</code>（<code>20 ms/帧</code>），两条砖红竖虚线框出的 <code>t=7..10</code> 处深蓝亮格本应落在目标长元音 <code>/i:/</code>，却跑偏到了短元音 <code>/I/</code>（元音误读 <code>/i:/ → /I/</code>）。</li>
 <li><strong>再看右栏 <code>(b)</code> 绿柱（无切分 <code>GOP-SF</code>）</strong>：注意右上角标 <strong><code>↑ 越近 0 发音越准</code></strong> 与红点报警线 <code>GOP &lt; -1.0 nats</code>。<code>GOP-SF</code> 对正确发出的 <code>/s/</code>、<code>/p/</code>、<code>/tʃ/</code> 全部稳守 <code>0.00</code>，仅对真正读错的 <code>/i:/</code> 精准报出 <code>-2.22</code> 报警。</li>
-<li><strong>对比橙斜线柱（强对齐边界偏移 <code>+1</code> 帧）</strong>：一旦强制对齐窗哪怕只偏了 1 帧（<code>20 ms</code>），经典 <code>GOP_FA</code> 立刻把三个完全正确的辅音也拉跌至 <code>-1.84</code>、<code>-1.84</code>、<code>-1.23</code> 全部越过报警线触发假阳性误杀——直观印证 CTC 全路径边缘化为何能把“读错音”与“边界漂移”彻底解耦。</li>
+<li><strong>对比橙斜线柱（强对齐边界偏移 <code>+1</code> 帧）</strong>：一旦强制对齐窗哪怕只偏了 1 帧（<code>20 ms</code>），经典 <code>GOP_FA</code> 立刻把三个完全正确的辅音也拉跌至 <code>-1.84</code>、<code>-1.84</code>、<code>-1.23</code> 全部越过报警线触发假阳性误杀——本例说明 CTC 路径求和能降低对固定边界的敏感度。</li>
 </ol>
 <h4 id="sec-2-4">2. 零样本诊断式语言模型（TextPA）与歌唱质量评估（VocalCritic / VocalVerse）</h4>
 <p>标量 GOP 分数只能告诉学生“这个音扣了分”，却解释不清“舌位偏高还是气息不足”。2025～2026 年 CAPT 与自动歌唱评价（SQA）迅速迈向<strong>可解释多维诊断</strong>：</p>
@@ -1359,7 +1376,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </ul>
 <h3 id="sec-6-4-5">6.4.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：属性因子分解若缺少对抗或互信息惩罚，在跨性别、极端情绪迁移时仍会出现音色泄露；多人播客合成在超过 $10\sim 15$ 分钟的超长轮次后易发说话人角色漂移（需长上下文或持续状态锚定）；而无切分 <code>GOP-SF</code> 虽然彻底免疫帧边界偏移，但每次槽位替换需重跑一次 CTC 前向动态规划（复杂度与词表大小 $|\mathcal{V}|$ 线性成正比），在超长句子上需采用 Top-$K$ 竞争音素剪枝或对数格（lattice）复用以控制在线延迟。</p>
+<p><strong>本节失效边界</strong>：属性因子分解若缺少对抗或互信息惩罚，在跨性别、极端情绪迁移时仍会出现音色泄露；多人播客合成在超过 $10\sim 15$ 分钟的超长轮次后易发说话人角色漂移（需长上下文或持续状态锚定）；而无切分 <code>GOP-SF</code> 虽可减轻帧边界偏移的影响，但每次槽位替换需重跑一次 CTC 前向动态规划（复杂度与词表大小 $|\mathcal{V}|$ 线性成正比），在超长句子上需采用 Top-$K$ 竞争音素剪枝或对数格（lattice）复用以控制在线延迟。</p>
 </blockquote>
 <hr />
 <h2 id="sec-6-5">6.5 TTS 失效模式、奖励信号接口（零 RL 推导）与 18 道练习（E06-01 ～ E06-18）</h2>
@@ -1407,6 +1424,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li><strong>均衡健康候选</strong>（<code>WER=1.5%</code>、<code>SIM-o=0.78</code>、时长比 <code>1.03</code>、零循环）：在均衡权重 $(0.45, 0.30, 0.15, 0.10)$ 下得综合分 $\mathbf{0.9186}$；</li>
 <li><strong>机械拼读黑客候选</strong>：为刷低 WER 强行把语速拉长 $1.65\times$、音色崩塌至 <code>SIM-o=0.35</code>，虽换得 <code>WER=0.5%</code>，但在均衡权重下仅得 $0.7078$；若改用重 WER 偏置权重 $(0.90, 0.04, 0.03, 0.03)$，该劣质语音竟拿到 <strong>$\mathbf{0.9505}$</strong> 的虚假高分，与最差短板（$0.35$）之间的<strong>黑客裂口高达 $\mathbf{0.6005}$</strong>。</li>
 </ul>
+<p>比较排序时，三条语音要使用同一套权重。提高 WER 权重后均衡语音仍以 0.9760 领先。下文只考察 WER 时才会出现名次反转。</p>
 <p>因此，交付给第 10 章 §10.4 策略优化器的奖励接口必须同时上报<strong>各分项最小值监控与反作弊护栏</strong>，才能在压低 <code>test-hard</code> 难句错字率的同时保住真人质感。</p>
 <h3 id="sec-6-5-2">6.5.2 全章核心机制一句话可证伪失效边界总表</h3>
 <p>在运行 18 道零 GPU 练习前，先用一张速查表收束本章五组核心机制的适用前提、可证伪边界与工程补救方案：</p>
@@ -1952,7 +1970,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <summary>💡 提示</summary>
 <ul>
 <li><strong>破题直觉</strong>：第（1）问仅涉及帧 2 和帧 3！帧 2 中 <code>/ae/</code> 概率仅 <code>0.04</code> 而最大非空白音素 <code>/k/</code> 达 <code>0.82</code>（差 $\ln(0.04/0.82) = -3.0204$）；帧 3 中 <code>/ae/</code> 自身最大 <code>0.86</code>（差 $0.0$），两帧平均立刻出精确结果 <code>-1.5102</code>！</li>
-<li><strong>常见误区</strong>：<a class="eq-ref" href="#eq-6-22">式 (6-22)</a> 经典 <code>GOP_FA</code> 在非空白音素中取最大竞争者；而<a class="eq-ref" href="#eq-6-24">式 (6-24)</a> 的 <code>GOP-SF</code> 通过对全部合法 CTC 路径求和，把右移 1 帧的 <code>/ae/</code> 自动重新吸纳进来，彻底免疫边界偏移。</li>
+<li><strong>常见误区</strong>：<a class="eq-ref" href="#eq-6-22">式 (6-22)</a> 经典 <code>GOP_FA</code> 在非空白音素中取最大竞争者；而<a class="eq-ref" href="#eq-6-24">式 (6-24)</a> 的 <code>GOP-SF</code> 通过对全部合法 CTC 路径求和，把右移 1 帧的 <code>/ae/</code> 自动重新吸纳进来，在本例中减轻固定边界偏移的影响。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1971,7 +1989,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <h4 id="e06-18-heading">E06-18：<code>[进阶综合]</code> ★ TTS 多目标奖励接口与单指标 reward hacking 反例（零 RL 推导）</h4>
 <p><strong>题目</strong>：TTS 奖励接口将四项指标按显式公式归一至 $[0, 1]$ 并做凸组合 $R_{\mathrm{TTS}} = \sum_{j=1}^4 w_j r_j$：</p>
 <p>$$r_{\mathrm{intel}} = \mathrm{clip}(1-\mathrm{WER}, 0, 1),\quad r_{\mathrm{sim}} = \mathrm{clip}(\mathrm{SIM\text{-}o}, 0, 1),\quad r_{\mathrm{dur}} = \exp(-2|\ln\rho|),\quad r_{\mathrm{stab}} = \exp(-0.75\,N_{\mathrm{loop}})$$</p>
-<p>其中 $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$。手算比较均衡权重 <code>(0.45, 0.30, 0.15, 0.10)</code> 与重 WER 权重 <code>(0.90, 0.04, 0.03, 0.03)</code> 下三类候选的得分反转与黑客裂口：</p>
+<p>其中 $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$。对三类候选分别代入均衡权重 <code>(0.45, 0.30, 0.15, 0.10)</code>、重 WER 权重 <code>(0.90, 0.04, 0.03, 0.03)</code> 和仅 WER 权重 <code>(1, 0, 0, 0)</code>。检查哪一组出现排名反转。</p>
 <ul>
 <li><strong>均衡语音</strong>：$\mathrm{WER} = 1.5\%$、$\mathrm{SIM\text{-}o} = 0.78$、时长比 $\rho = 1.03$、$N_{\mathrm{loop}} = 0$；</li>
 <li><strong>机械崩音黑客样本</strong>：$\mathrm{WER} = 0.5\%$、$\mathrm{SIM\text{-}o} = 0.35$、$\rho = 1.65$、$N_{\mathrm{loop}} = 0$；</li>
@@ -2004,7 +2022,8 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li>复读样本：$0.45(0.78)+0.30(0.76)+0.15(0.5102)+0.10(0.1054) = \mathbf{0.6661}$。</li>
 </ul>
 </li>
-<li><strong>Step 3（重 WER 权重 <code>(0.90, 0.04, 0.03, 0.03)</code> 黑客反转）</strong>：机械崩音样本飙升至 $0.90(0.995)+0.04(0.35)+0.03(0.3673)+0.03(1.0) = \mathbf{0.9505}$（反超优质样本！），而其最弱音色分仅 <code>0.3500</code>，暴露出高达 $0.9505 - 0.3500 = \mathbf{0.6005}$ 的黑客裂口。</li>
+<li><strong>Step 3（重 WER）</strong>：均衡语音、机械样本、复读样本依次得 0.9760、0.9505、0.7509，排序不变。机械样本的综合分与自身最弱项相差 $0.9505-0.3500=0.6005$。</li>
+<li><strong>Step 4（仅 WER）</strong>：同样顺序下，$1-\mathrm{WER}$ 依次为 0.9850、0.9950、0.7800。此时机械样本才反超均衡语音。</li>
 </ul>
 </details>
 <hr />
@@ -2046,7 +2065,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2736,6 +2755,8 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2837,6 +2858,26 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

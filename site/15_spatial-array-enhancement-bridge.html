@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -625,7 +640,7 @@ window.MathJax = {
 <p id="eq-15-3" class="equation-anchor">$$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{15-3}$$</p>
 <p><a class="eq-ref" href="#eq-15-3">式 (15-3)</a> 揭示了相位失配的两重惩罚：第一项按 $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 衰减原本的精确零陷，第二项则按 $1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ 把整个干扰能量乘以权重范数平方 $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ 直接灌入输出端。</p>
 <p><strong>退化极限自检</strong>：当编解码绝对保相（$\sigma_\phi \to 0$）时，$\operatorname{sinc}_{\mathrm{rad}}(0) = 1$，第二项归零，完整恢复 <code>-57.254 dB</code> 零陷；当独立声码器彻底打乱相位（$\sigma_\phi \to \pi$）时，$\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$，零陷消失，空间滤波器退化为只按权重范数漏能量的无方向混合器。</p>
-<p>在实验 <code>E15-02</code> 的 300 次蒙特卡洛相位抖动扫描中，这一物理定律得到精确复现：</p>
+<p><a class="eq-ref" href="#eq-15-3">式 (15-3)</a> 预测线性功率的期望。以 <code>E15-02</code> 的同一批 300 次试验为例，令 $P$ 为干扰功率增益。在 <code>60°</code>、种子 1402 下，先平均再取对数得 $10\log_{10}\bar P=-10.0703$ dB，先逐次转成 dB 再平均得 $\overline{10\log_{10}P}=-12.3774$ dB。对数为凹函数，后者低 2.3071 dB。下表的泄漏与 SINR 均按逐次分贝取平均。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（独立通道编解码相位抖动 / MVDR 目标平均幅值）"><table>
 <thead>
 <tr>
@@ -699,7 +714,7 @@ window.MathJax = {
 </ol>
 <p><strong>神奇的 1 行解药（OA 回混手算）</strong>：现在把原始带噪观测 $\mathbf{y} = \mathbf{s} + \mathbf{n} = [1.2, 1.0, 0.0]^\top$（注意其第三维伪影严格为 <code>0</code>！）与增强输出 $\hat{\mathbf{s}}$ 按对半权重 $\alpha = 0.5$ 线性相加：</p>
 <p>$$\hat{\mathbf{y}}(0.5) = 0.5\,\hat{\mathbf{s}} + 0.5\,\mathbf{y} = [1.025,\ 0.625,\ 0.200]^\top.$$</p>
-<p>看清刚刚发生了什么：<strong>目标功率从 $0.85^2 = 0.7225$ 反而涨到 $1.025^2 = 1.0506$，而第三维伪影功率从 $0.40^2 = 0.1600$ 暴降四倍至 $0.20^2 = 0.0400$</strong>！目标信伪比（$\mathrm{SAR}_{\mathrm{tgt}}$）瞬间从 $6.55\ \mathrm{dB}$ 猛增 <code>+7.65 dB</code> 至 <strong><code>14.19 dB</code></strong>，$\mathrm{AB\text{-}SDR}$ 也从 <code>-3.619 dB</code> 逆转为 <strong><code>+1.233 dB</code></strong>——无需重训任何神经网络，一行加法就压死了 OOD 伪影。</p>
+<p>看清刚刚发生了什么：<strong>目标功率从 $0.85^2 = 0.7225$ 反而涨到 $1.025^2 = 1.0506$，而第三维伪影功率从 $0.40^2 = 0.1600$ 暴降四倍至 $0.20^2 = 0.0400$</strong>！目标信伪比（$\mathrm{SAR}_{\mathrm{tgt}}$）瞬间从 $6.55\ \mathrm{dB}$ 猛增 <code>+7.65 dB</code> 至 <strong><code>14.19 dB</code></strong>，$\mathrm{AB\text{-}SDR}$ 也从 <code>-3.619 dB</code> 逆转为 <strong><code>+1.235 dB</code></strong>——无需重训任何神经网络，一行加法就压死了 OOD 伪影。</p>
 <p>令原始带噪观测为 $\mathbf{y} = \mathbf{s} + \mathbf{n} \in \mathbb{R}^N$，矩阵 $\mathbf{A} = [\mathbf{s}, \mathbf{n}] \in \mathbb{R}^{N \times 2}$ 列满秩。定义一维语音正交投影 $\mathbf{P}_s = \frac{\mathbf{s}\mathbf{s}^\top}{\|\mathbf{s}\|_2^2}$ 与二维物理子空间正交投影 $\mathbf{P}_{sn} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1}\mathbf{A}^\top$。</p>
 <p>由于 $\operatorname{span}\{\mathbf{s}\} \subset \operatorname{col}(\mathbf{A})$，两算子满足复合恒等式 $\mathbf{P}_s \mathbf{P}_{sn} = \mathbf{P}_s$。对任意增强输出 $\hat{\mathbf{s}}$，OPD 正交分解为：</p>
 <p id="eq-15-4" class="equation-anchor">$$\begin{aligned}
@@ -729,14 +744,14 @@ window.MathJax = {
 </ol>
 <p id="eq-15-8" class="equation-anchor">$$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \alpha\,\mathbf{e}_{\mathrm{art}} \implies \|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2 = \alpha^2 \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-8}$$</p>
 <ol start="3">
-<li>同时检验目标语音分量；在近似正交 $\mathbf{s}^\top \mathbf{n} \approx 0$ 条件下，有 $\mathbf{P}_s \mathbf{y} \approx \mathbf{s}$，进而得到：</li>
+<li>令 $c=\mathbf{s}^\top\mathbf{n}/\|\mathbf{s}\|_2^2$。由投影的线性性，$\mathbf P_s\mathbf y=\mathbf s+\mathbf P_s\mathbf n=(1+c)\mathbf s$。上例 $c=0.2$，目标系数为 $0.5\times0.85+0.5\times1.2=1.025$，故加权分数为 $10\log_{10}(1.025^2/(0.625^2+10\times0.2^2))=1.235$ dB。仅在正交情形 $c=0$ 才简化为 $0.925$。一般情形为</li>
 </ol>
-<p id="eq-15-9" class="equation-anchor">$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)\bigr)\,\mathbf{s}. \tag{15-9}$$</p>
+<p id="eq-15-9" class="equation-anchor">$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)(1+c)\bigr)\,\mathbf{s}. \tag{15-9}$$</p>
 <ol start="4">
 <li>将<a class="eq-ref" href="#eq-15-8">式 (15-8)</a> 与<a class="eq-ref" href="#eq-15-9">式 (15-9)</a> 相除，得到目标信伪比的精确闭合解析式：</li>
 </ol>
-<p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + \frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
-<p>记原始观测回混比例为 $\omega = 1 - \alpha \in [0, 1]$（$\omega = 0$ 为纯增强、$\omega = 1$ 为原始带噪）。当 $\gamma_s > 0$ 且 $\omega$ 从 $0$ 向 $1$ 单调递增时，$\frac{\omega}{1-\omega} = \frac{1-\alpha}{\alpha}$ 从 $0$ 严格递增至 $+\infty$，因此 <strong>$\mathrm{SAR}_{\mathrm{tgt}}$ 随回混权重 $\omega$ 严格单调上升</strong>。同时，混回少量原始观测能以温和底噪填平频谱孔洞，令下游 Whisper 或全模态编码器脱离 OOD 伪影区。</p>
+<p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + (1+c)\frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
+<p>令原始观测权重 $\omega=1-\alpha$。在 $\gamma_s>0$、$1+c>0$、初始伪影功率非零时，$\omega/(1-\omega)$ 在 $[0,1)$ 上严格递增，<a class="eq-ref" href="#eq-15-10">式 (15-10)</a> 中的目标信伪比也严格递增。剩余噪声可能随之增加，词错率要另外测量。</p>
 <p><strong>退化极限与零 GPU 数字复算（<code>E15-03</code> 与 <code>E15-04</code>）</strong>：为在纯 CPU 环境下精确复现 ASR 失配曲线，实验 <code>E15-04</code> 采用对齐 Ochiai $\lambda_{\mathrm{art}} = 10$ 惩罚比的确定性代理词错率公式 $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0\,\frac{P_n}{P_t} + 260.0\,\frac{P_a}{P_t}$（以线性惩罚直观模拟真实 Whisper 对伪影 <code>10×</code> 于平稳底噪的敏感度）：</p>
 <ul>
 <li>$\alpha = 1$（$\omega = 0$，纯激进 SE）：残余噪声最低（<code>SNR_res = 19.1744 dB</code>），标准 $\mathrm{SDR} = 11.4455\ \mathrm{dB}$ 比原始带噪高出 <code>+8.37 dB</code>；但正交伪影令 <code>AB-SDR</code> 骤跌 <strong><code>-9.3 dB</code></strong> 至 <strong><code>2.1606 dB</code></strong>，代理 WER 从 <strong><code>17.810%</code></strong> 恶化至 <strong><code>20.809%</code></strong>。</li>
@@ -814,7 +829,7 @@ window.MathJax = {
 <li><strong>再看 <code>(b)</code> 右图（观测回混 OA 权衡曲线）</strong>：横轴为原始观测回混比例 $\omega = 1 - \alpha$（最左 <code>0.0</code> 为纯 SE、最右 <code>1.0</code> 为纯原声）。绿虚线信伪比 SAR 从左到右严格单调爬升；红实线 ASR 词错率走出清晰 U 型，两端分别因伪影重（<code>20.8%</code>）与噪声重（<code>17.8%</code>）而偏高，在连续细扫最优点 <code>ω* = 0.53 (α* = 0.47)</code> 触底 <strong><code>13.07%</code></strong>（对应上表 <code>E15-04</code> 步长 <code>0.1</code> 粗网格的 <code>α = 0.5 / 13.09%</code>）。</li>
 </ol>
 </blockquote>
-<p><strong>🎧 耳机试听实验室（Group A：4 段增强对比，先调低音量再播放）</strong>：四段 <code>3.20 s</code> 双声道音频（6 个元音音节位于 <code>0.18–3.04 s</code>）共享统一导出增益 <code>0.7506</code>（未做逐文件峰值归一化）。试听时请盯住<strong>片头 <code>0.00–0.18 s</code>、音节间隙（<code>0.58–0.64 s</code>、<code>1.56–1.68 s</code>）以及尾音 <code>3.04–3.20 s</code></strong>，亲耳捕捉 <code>ch14_02</code> 的“水泡状”音乐噪声与 <code>ch14_03</code> 回混后的瞬间平滑：</p>
+<p><strong>🎧 耳机试听实验室（Group A：4 段增强对比，先调低音量再播放）</strong>：四段 <code>3.20 s</code> 双声道音频（6 个元音音节位于 <code>0.18–3.04 s</code>）共享统一导出增益 <code>0.7506</code>（未做逐文件峰值归一化）。试听时请盯住<strong>片头 <code>0.00–0.18 s</code>、音节间隙（<code>0.58–0.64 s</code>、<code>1.56–1.68 s</code>）以及尾音 <code>3.04–3.20 s</code></strong>，亲耳捕捉 <code>ch15_02</code> 的“水泡状”音乐噪声与 <code>ch15_03</code> 回混后的瞬间平滑：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频链接（3.20 s，16 kHz 双声道，增益 0.7506） / 左/右耳电平（dBFS））"><table>
 <thead>
 <tr>
@@ -851,8 +866,8 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-15-2">15.2 生成式语音增强与通用语音修复</h2>
-<p>当单通道音频同时遭受极低信噪比（<code>&lt; 0 dB</code>）、重度混响、削波、丢包（PLC）与窄带截断等多重退化时，传统判别式掩码会暴露出根本的统计局限：<strong>均方误差（MSE / L1）回归在高度不确定区域输出后验条件均值，导致高频共振峰被抹平，语音发闷且带金属味</strong>。</p>
-<p>用一个 3 行玩具算例就能一眼看清这一机理：假设一段嘈杂擦音的真实干净对数梅尔帧，因基频微移有一半可能是频带 2 出现尖锐谐波峰 <code>[0, 10, 0]</code>，另一半可能是频带 3 出现尖锐峰 <code>[0, 0, 10]</code>。判别式 MSE 回归为使平方误差最小，只能输出两者的算术平均 <strong><code>[0, 5, 5]</code></strong>——能量摊平、峰值腰斩，听感瞬间闷糊；而生成式模型从语音先验流形采样，会果断落回其中一个清晰模态（<code>[0, 10, 0]</code> 或 <code>[0, 0, 10]</code>），重新合成清脆饱满的人声。</p>
+<p>固定一帧受损语音，令 $Y$ 为对应的干净频带值，以下概率和期望均以该观测为条件。平方风险 $\mathbb E[(Y-a)^2]=\operatorname{Var}(Y)+(a-\mathbb E Y)^2$ 在条件均值处最小。绝对风险 $\mathbb E|Y-a|$ 的左右导数是 $2P(Y\lt a)-1$ 和 $2P(Y\le a)-1$，两者夹住零时 $a$ 为条件中位数。逐频带 L1 取这种中位数。</p>
+<p>两种干净对数梅尔帧 <code>[0,10,0]</code> 和 <code>[0,0,10]</code> 等概率时，平方误差最优解 <code>[0,5,5]</code> 会摊平峰值。逐坐标绝对误差允许后两维各取 0～10 之间任意值，两个原峰也最优。若某维以 80% 概率取 0、20% 取 10，取均值 2 的绝对风险为 0.8×2+0.2×8=3.2，取中位数 0 则为 2。生成模型能从不同解释中采样，仍需检验语义保真。</p>
 <p>2024～2026 年，语音增强由此全面步入<strong>生成式语音增强与通用语音修复（Generative SE &amp; USR）</strong>时代。</p>
 <h3 id="sec-15-2-1">15.2.1 从判别式骨干到生成式修复：一条主问拆清三大路线</h3>
 <p>在进入生成式路线前，只需记住构成工业 Voice Agent 前端与 URGENT 强基线的四座<strong>判别式骨干里程碑</strong>：<strong>Conv-TasNet</strong>（<code>1809.07454</code>）以时域短窗打破幅度谱相位上限；<strong>SepFormer</strong>（<code>2010.13154</code>）与 <strong>BSRNN</strong>（<code>2212.00406</code>）将双路径注意力与感知子带推至 <code>48 kHz</code>。</p>
@@ -1052,7 +1067,7 @@ window.MathJax = {
 <ol>
 <li><strong>先看 <code>(a)</code> 左图（双耳 ITD 与 ILD 分工）</strong>：声源 $S$ 偏向右前方，近路 $d_R$ 直达右耳，远路 $d_L$ 须沿金色弧线绕过头颅到达左耳，多走的路程差 $\Delta d = d_L - d_R$ 产生低频时差 $\mathrm{ITD} = \Delta d / c$；同时左耳外侧的浅红阴影区阻挡短波高频，产生 <code>10–20 dB</code> 高频声级差 ILD。</li>
 <li><strong>再看 <code>(b)</code> 左半（前后混淆锥死结）</strong>：水平虚线为双耳轴，红色虚线双曲圆锥同时穿过前侧 $S_1$（侧向角 $45^\circ$）与后侧 $S_2$（$135^\circ$）——由于两点到左右耳的对称距离差完全相同（$\Delta d_1 = \Delta d_2$），纯双耳系统陷入前后盲区。</li>
-<li><strong>最后看 <code>(b)</code> 绿箭头右侧（4 通道 FOA 破局）</strong>：一阶全景声用 4 条共点正交通道——全向声压 $W$ 加三条带正负号的偶极子 $X$（前<code>+</code>/后<code>-</code>）、$Y$（左<code>+</code>/右<code>-</code>）、$Z$（上<code>+</code>/下<code>-</code>）——单凭 $X$ 通道的正负符号就能瞬间拆穿前侧（<code>+</code>）与后侧（<code>-</code>），彻底打破混淆锥！</li>
+<li><strong>图 (b) 的 FOA 线索。</strong> 水平面以正前为零点，此处方位角向左为正，与 §15.1 向右为正的阵列角换号。单一声源主导时，用 $\operatorname{Re}(W^* X)$ 区分前正后负，星号表示复共轭。前方采样 $-1$ 和后方采样 $+1$ 都会给出 $X=-1$，但 $W$ 符号相反。交叉项为零时不判前后。</li>
 </ol>
 </blockquote>
 <p>为了给全模态大模型提供<strong>设备无关、无个体耳廓失配、且单帧覆盖全三维球面</strong>的空间表征，工业界普遍采用 <strong>AmbiX 标准的一阶全景声（First-Order Ambisonics, FOA）</strong>。这里的两个术语极好记：<strong>ACN</strong>（Ambisonic Channel Number）规定四条通道固定按 $[W_{\mathrm{FOA}}, Y, Z, X]$ 编号排列；<strong>SN3D</strong>（Schmidt Semi-Normalized 3D）规定零阶与一阶球谐基函数峰值归一化系数恰好全为 <code>1</code>（不必像老式 FuMa 那样对 $W_{\mathrm{FOA}}$ 额外乘 $1/\sqrt{2}$）。下面剖析其空间编码数学机制。</p>
@@ -1106,7 +1121,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p id="eq-15-17" class="equation-anchor">$$\mathbb{E}\!\left[\operatorname{Re}\!\left(W_{\mathrm{FOA}}^* \mathbf{v} e^{\mathrm{j}(\Delta\phi_v - \Delta\phi_w)}\right)\right] = |S|^2 \mathbf{u}\,\mathbb{E}[\cos\Delta\phi_v]\,\mathbb{E}[\cos\Delta\phi_w] = |S|^2 \mathbf{u}\,\left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-17}$$</p>
 <p>由于声能密度 $\bar{E}$ 仅依赖幅值平方而不受相位抖动影响，独立通道相位失真不削减能量，却将有功声强缩小为 $(\sin\sigma_\phi / \sigma_\phi)^2$，凭空造出<strong>伪扩散度（Artificial Diffuseness）</strong>：</p>
 <p id="eq-15-18" class="equation-anchor">$$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-18}$$</p>
-<p>在实验 <code>E15-08</code> 中，理论<a class="eq-ref" href="#eq-15-18">式 (15-18)</a> 与纯 NumPy 仿真贴合至小数点后三位：</p>
+<p>在 <code>E15-08</code> 中，先跨时频点平均声强矢量再求范数，并除以平均能量。若先求各点范数再平均，会丢失不同方向的抵消。<a class="eq-ref" href="#eq-15-18">式 (15-18)</a> 对应前一种聚合在大量样本下的极限。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（独立 FOA 通道相位抖动 / 有功声强保留率）"><table>
 <thead>
 <tr>
@@ -1153,11 +1168,11 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-70">图 70</a> 两步导读（<code>(a) → (b)</code> 对照双耳音频看懂空间坍缩与伪扩散度）</strong>：</p>
 <ol>
-<li><strong>先看 <code>(a)</code> 左图（逆时针右手系极坐标声强箭头 vs. 圆心坍缩）</strong>：按 AmbiX 三维右手系约定（正前 <code>0°</code> 在顶、左半平面为正角），完整 4 通道 FOA 算出的有功声强矢量清晰指向左前 <code>+45°</code>、左后 <code>+135°</code> 与右前 <code>−60° (300°)</code>（模长贴近单位圆 <code>1.0</code>，与下方试听 <code>ch14_05</code> 左耳更响及 <code>Lab 6</code> 罗盘方位完全一致）；一旦执行单声道混缩仅留 $W_{\mathrm{FOA}}$，所有声强矢量瞬间塌缩到圆心红色叉号 <code>||I_a|| = 0</code>（对应 <code>ch14_07</code> 声音钻回大脑正中）。</li>
+<li><strong>先看 <code>(a)</code> 左图（逆时针右手系极坐标声强箭头 vs. 圆心坍缩）</strong>：按 AmbiX 三维右手系约定（正前 <code>0°</code> 在顶、左半平面为正角），完整 4 通道 FOA 算出的有功声强矢量清晰指向左前 <code>+45°</code>、左后 <code>+135°</code> 与右前 <code>−60° (300°)</code>（模长贴近单位圆 <code>1.0</code>，与下方试听 <code>ch15_05</code> 左耳更响及 <code>Lab 6</code> 罗盘方位完全一致）；一旦执行单声道混缩仅留 $W_{\mathrm{FOA}}$，所有声强矢量瞬间塌缩到圆心红色叉号 <code>||I_a|| = 0</code>（对应 <code>ch15_07</code> 声音钻回大脑正中）。</li>
 <li><strong>再看 <code>(b)</code> 右图（独立通道编码伪扩散度曲线）</strong>：横轴为单通道独立编解码引入的相位抖动 $\Delta\phi$（即正文 $\sigma_\phi$），纵轴为伪扩散度（<code>↓ 越接近 0 空间越保真</code>）。蓝色理论曲线 $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ 与 4 通道独立 RVQ 实测红点严丝合缝，到 <code>90°</code> 时飙升至 <strong><code>0.5947</code></strong>（$= 1 - 4/\pi^2$），把干声活生生变成强混响大厅！</li>
 </ol>
 </blockquote>
-<p><strong>🎧 耳机必戴试听（Group B：3 段 AmbiX FOA 双耳空间对比）</strong>：<strong>本组试听必须佩戴左右声道分明的立体声耳机</strong>（扬声器外放会因双耳串扰削弱空间感），试听前请先调低音量。三段 <code>3.20 s</code> 音频（6 个明亮音节分布在 <code>0.18–3.04 s</code>）由 AmbiX FOA 经 4 虚拟扬声器 Woodworth ITD + 球头 ILD 渲染，共享统一导出增益 <code>0.9566</code>。请按顺序先听 <code>ch14_05</code>（左前），立刻切 <code>ch14_06</code>（右前），最后切 <code>ch14_07</code> 亲耳感受整座三维声场“啪”地塌陷回颅内的震撼：</p>
+<p><strong>🎧 耳机必戴试听（Group B：3 段 AmbiX FOA 双耳空间对比）</strong>：<strong>本组试听必须佩戴左右声道分明的立体声耳机</strong>（扬声器外放会因双耳串扰削弱空间感），试听前请先调低音量。三段 <code>3.20 s</code> 音频（6 个明亮音节分布在 <code>0.18–3.04 s</code>）由 AmbiX FOA 经 4 虚拟扬声器 Woodworth ITD + 球头 ILD 渲染，共享统一导出增益 <code>0.9566</code>。请按顺序先听 <code>ch15_05</code>（左前），立刻切 <code>ch15_06</code>（右前），最后切 <code>ch15_07</code> 亲耳感受整座三维声场“啪”地塌陷回颅内的震撼：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（双耳试听链接（3.20 s，16 kHz，Ch0=左 / Ch1=右，增益 0.9566） / 左/右耳电平（dBFS））"><table>
 <thead>
 <tr>
@@ -1193,7 +1208,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <ol>
 <li>戴上耳机，切到 <strong>面板 B</strong>，把方位角滑块拖到 <strong><code>+45°</code>（左前）</strong> 并点击试听，观察四通道柱状图 $[W_{\mathrm{FOA}}, Y, Z, X]$ 的正负号变化；</li>
 <li>勾选 <strong>反例 B（Mono Downmix 单声道混缩）</strong>，亲眼看着声强保留率 $\|\bar{\mathbf{I}}_a\|/\bar{E}$ 从 <code>1.00</code> 瞬间归零 <code>0.00</code>，同时耳中的声音从左前方猛地缩回正中；</li>
-<li>再拖动相位抖动滑块至 <code>90°</code>，验证伪扩散度实时跳到 <code>0.595</code>，与上方 <code>图 70(b)</code> 及 <code>ch14_05 / ch14_07</code> 完全对应！</li>
+<li>再拖动相位抖动滑块至 <code>90°</code>，验证伪扩散度实时跳到 <code>0.595</code>，与上方 <code>图 70(b)</code> 及 <code>ch15_05 / ch15_07</code> 完全对应！</li>
 </ol>
 </blockquote>
 <h3 id="sec-15-3-3">15.3.3 空间音频大模型谱系与 SING 单麦物理微结构剖析</h3>
@@ -1288,10 +1303,10 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <td>宽带声完整照亮 3 条高频微结构凹口，单麦即可打破前后与左右混淆</td>
 </tr>
 <tr>
-<td><strong><code>8 kHz</code> 电话 / HFP 窄带截断</strong>（<code>&lt;= 3.4 kHz</code>）</td>
+<td><strong>电话频谱代理</strong>（<code>&lt;= 3.4 kHz</code>）</td>
 <td style="text-align: right;"><code>58.50%</code></td>
 <td style="text-align: right;"><code>39.60°</code></td>
-<td>切掉 <code>3.4 kHz</code> 以上频带直接抹去 3 条凹口中的 2 条，可辨识度骤降</td>
+<td>压低 <code>3.4 kHz</code> 以上幅度削弱 3 条凹口中的 2 条，可辨识度骤降</td>
 </tr>
 <tr>
 <td><strong><code>1 kHz</code> 纯音窄带声源</strong></td>
@@ -1301,7 +1316,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 </tbody>
 </table></div>
-<p>这组对照清晰划定了 <strong>FOA/多麦阵列</strong> 与 <strong>SING 单麦微结构</strong> 的物理选型边界：多麦阵列靠相位差对窄带与强混响稳健，但受孔径与多路功耗约束；SING 以零多麦硬件换来极低功耗与单麦编码器无缝兼容，但高度依赖 <code>2–7.5 kHz</code> 宽带高频（须避开第 12 章提到的蓝牙 HFP 窄带截断）。</p>
+<p>种子 1410 下，三组各 200 次依次命中 196、117、24 次。八选一随机基线为 12.5%，平均角误差为 90°。电话代理把 3.4 kHz 以上的源幅度设为 0.02，保留同一频率网格，未做完整电话编解码。宽带组按 15 dB 设噪声强度，电话与纯音组分别叠加系数为 0.18、0.08 的半正态噪声，差值不能全归因于带宽。</p>
 <figure id="fig-131" class="book-figure"><a class="figure-original" href="../figures/fig131_concept_foa_so3_sing_sensing.png" title="点击查看原尺寸图"><img alt="图131 FOA 一阶全景声 SO(3) 球谐旋转等变与 SING 单麦物理微结构频谱凹口传感对比" src="../figures/fig131_concept_foa_so3_sing_sensing.png" /></a><figcaption>图131 FOA 一阶全景声 SO(3) 球谐旋转等变与 SING 单麦物理微结构频谱凹口传感对比</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-131">图 131</a> 两步导读（左右对照看懂两条空间感知物理路线的硬件与算法边界）</strong>：</p>
@@ -1309,7 +1324,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <li><strong>先看 <code>(a)</code> 左蓝框（4 通道一阶 FOA + $\mathrm{SO}(3)$ 旋转等变）</strong>：左上标明球面方向 $(\phi, \theta)$（方位 $\phi$、俯仰 $\theta$）与来波向量 $\mathbf{u} = [\cos\theta\cos\phi, \cos\theta\sin\phi, \sin\theta]^\top$；右上绘出 AmbiX 一阶 4 通道 <code>W(0), Y(1), Z(2), X(3)</code> 极性；中绿框给出 $4\times 4$ 块对角正交阵 $\mathbf{b}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{b} = \operatorname{diag}(1, \mathbf{D}^{(1)}(\mathbf{R}))\mathbf{b}$，其中 ACN 序对应 $\mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$（见式 <code>15-21</code>）；底部指出 <strong>Sci-Phi / Spatial-Omni</strong> 等 4 路 FOA 同步系统（区别于 <strong>Spatial-AST / BAT</strong> 的 2 路双耳路线）强抗混响、适用会议室/VR/机器人，并须严防与旧 FuMa 通道序混用。</li>
 <li><strong>再看 <code>(b)</code> 右橙框（SING 单麦微结构频谱凹口传感）</strong>：单支麦克风加非对称微腔壳（仅 1 路 ADC、零多麦同步），不同入射方向 $(\phi_1, \theta_1)$ 与 $(\phi_2, \theta_2)$ 在 <strong><code>2–7.5 kHz</code></strong> 宽带频谱上刻出位置迥异的凹口指纹，直接以单通道梅尔谱送入 Whisper + LLM 联合解码 <code>[语义转写] + (φ, θ)</code>；底部红线强调须保留 <code>2–7.5 kHz</code> 高频、避开蓝牙 HFP 窄带截断，最适合超轻耳机与智能眼镜。</li>
 </ol>
-<p><strong>本节失效边界</strong>：FOA 的角分辨率受限于一阶宽主瓣，同一时频点存在超过 2 个等强并发声源或强早期镜面反射时，单一有功声强矢量会指向加权合成伪方向，需升级高阶全景声（HOA）或配时频稀疏掩码；而 SING 单麦微结构一旦遭遇窄带声源、<code>&lt; 4 kHz</code> 带宽截断或过度平滑编解码，定位即退化为随机猜测。</p>
+<p><strong>失效边界</strong>。多个强声源重叠时，单个声强矢量可能指向合成方向。在本例中，SING 电话代理仍有 58.5% 准确率，只有 1 kHz 纯音的 12% 接近随机水平。</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-4">15.4 [★★ 进阶选读] FOA 球谐 $\mathrm{SO}(3)$ 旋转等变与助听器 <code>&lt;5 ms</code> 声学延迟墙</h2>
@@ -1566,9 +1581,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </tr>
 <tr>
 <td><strong>SING 单麦物理微结构</strong></td>
-<td><code>16 kHz</code> 以上宽带发声目标与校准壳体</td>
-<td>面对 <code>1 kHz</code> 窄带纯音或 <code>8 kHz</code> 电话带宽截断（<code>&lt;= 3.4 kHz</code>），高频微结构凹口缺失使定位精度由 <code>98%</code> 骤降至 <code>12%</code>（随机水平）</td>
-<td>保障宽带采集链路（避开蓝牙 HFP），在强窄带工业监测场景改用多麦相位阵列</td>
+<td>校准壳体、宽带激励</td>
+<td>宽带 98%，电话频谱代理 58.5%，1 kHz 纯音 12%，随机基线 12.5%</td>
+<td>核查凹口频段的有效激励，强窄带环境可比较多麦阵列</td>
 </tr>
 <tr>
 <td><strong>开放式助听器神经增强</strong></td>
@@ -1584,7 +1599,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
 <ul>
-<li><strong>🎧 全章 8 段立体声试听快速回溯（请佩戴耳机）</strong>：① 增强与 OA 回混四连听（<code>§15.1.3</code>）：<code>ch14_01</code> 带噪 $\to$ <code>ch14_02</code> 水泡伪影 $\to$ <code>ch14_03</code> OA 回混救场 $\to$ <code>ch14_04</code> 生成式流形重建；② FOA 双耳与单声道坍缩三连听（<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 B</strong></a>）：<code>ch14_05</code> 左前 <code>+45°</code> $\to$ <code>ch14_06</code> 右前 <code>-45°</code> $\to$ <code>ch14_07</code> 单声道坍缩正中；③ 助听器梳状滤波墙 A/B（<code>§15.4.2</code>）：<code>ch14_08</code> 前半 <code>12 ms</code> 铁罐声 vs. 后半 <code>2 ms</code> 清澈声。</li>
+<li><strong>🎧 全章 8 段立体声试听快速回溯（请佩戴耳机）</strong>：① 增强与 OA 回混四连听（<code>§15.1.3</code>）：<code>ch15_01</code> 带噪 $\to$ <code>ch15_02</code> 水泡伪影 $\to$ <code>ch15_03</code> OA 回混救场 $\to$ <code>ch15_04</code> 生成式流形重建；② FOA 双耳与单声道坍缩三连听（<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 B</strong></a>）：<code>ch15_05</code> 左前 <code>+45°</code> $\to$ <code>ch15_06</code> 右前 <code>-45°</code> $\to$ <code>ch15_07</code> 单声道坍缩正中；③ 助听器梳状滤波墙 A/B（<code>§15.4.2</code>）：<code>ch15_08</code> 前半 <code>12 ms</code> 铁罐声 vs. 后半 <code>2 ms</code> 清澈声。</li>
 </ul>
 <h4 id="h4-本章-4-阶练习导览表-初学者推荐按阶梯由浅入深刷题">本章 4 阶练习导览表（初学者推荐按阶梯由浅入深刷题）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（阶梯层级 / 建议顺序与题号）"><table>
@@ -1681,7 +1696,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ol start="2">
-<li><strong><code>60°</code> 关键诊断</strong>：相较相干基线，输出 SINR 暴跌 <strong><code>14.721 dB</code></strong>，原本 <code>-57.254 dB</code> 的干扰深零陷抬升至 <strong><code>-12.377 dB</code></strong> 严重泄漏。</li>
+<li><strong>60° 诊断</strong>。平均 SINR 下降 14.721 dB。300 次泄漏功率先平均后转分贝为 −10.0703 dB，先转分贝后平均为 −12.3774 dB。与<a class="eq-ref" href="#eq-15-3">式 (15-3)</a> 对照应取前者。</li>
 <li><strong>工程结论</strong>：多麦系统必须坚持“相干 PCM 域先做 AEC/WPE/MVDR，再送入神经音频编解码器或大模型”。</li>
 </ol>
 </details>
@@ -1729,7 +1744,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>💡 提示</summary>
 <ol>
 <li>由<a class="eq-ref" href="#eq-15-8">式 (15-8)</a>，原始观测 $\mathbf{y}$ 伪影为零，因此混合后的伪影功率精确等于 $\alpha^2 P_a(1)$：当 $\alpha$ 从 <code>1.0</code> 降到 <code>0.5</code> 时，伪影功率立刻砍掉四分之三！</li>
-<li>同时目标增益变为 $\alpha\gamma_s + (1-\alpha)$，代入<a class="eq-ref" href="#eq-15-10">式 (15-10)</a> 可见 $\mathrm{SAR}_{\mathrm{tgt}}$ 随回混率 $\omega = 1 - \alpha$ 严格单调上升；而残余噪声比例随 $\omega$ 增大而回升，一降一升必然在中间形成 U 型 WER 谷底。</li>
+<li>目标增益为 $\alpha\gamma_s+(1-\alpha)(1+c)$。在本例中目标信伪比随回混率上升。中间出现的 WER 谷底取决于本题的识别代理。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1909,7 +1924,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p>前后时差严格为 <strong><code>0.0 ms</code></strong>，形成典型前后混淆锥；$-45^\circ$ 对称翻转至 <strong><code>-0.3807 ms</code></strong>。
 2. <strong>双耳声级差 ILD 与单声道坍缩</strong>：
     - FOA 双耳解码在 $+45^\circ$ 与 $-45^\circ$ 形成精确镜像头影声级差 <strong><code>+4.688 dB</code></strong> 与 <strong><code>-4.688 dB</code></strong>；单声道混缩后立刻归零至 <strong><code>0.000 dB</code></strong>。</p>
-<pre><code>- *跨节一致注记*：为何此处为 `+4.688 dB` 而 `§15.3.2` 试听表 `ch14_05` 为 `+3.169 dB`？因为本题输入是全频平坦宽带白噪声，受头影衰减最深的高频能量占比更高；而 `ch14_05` 是能量偏重中低频共振峰的语音短语，故宽带总 ILD 略小，两者完全出自同一物理头影滤波器！
+<pre><code>- *跨节一致注记*：为何此处为 `+4.688 dB` 而 `§15.3.2` 试听表 `ch15_05` 为 `+3.169 dB`？因为本题输入是全频平坦宽带白噪声，受头影衰减最深的高频能量占比更高；而 `ch15_05` 是能量偏重中低频共振峰的语音短语，故宽带总 ILD 略小，两者完全出自同一物理头影滤波器！
 </code></pre>
 <ol start="3">
 <li><strong>4 通道 FOA 破局</strong>：借助 $X$ 偶极子正负号（$+45^\circ$ 时 $X > 0$，$+135^\circ$ 时 $X \lt  0$），单帧无歧义还原 <strong><code>45.0°</code></strong> 与 <strong><code>135.0°</code></strong>。</li>
@@ -1917,13 +1932,13 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <p><a id="e15-10"></a></p>
 <h4 id="e15-10-heading">E15-10：SING 单麦物理微结构定位与窄带/电话带宽失效边界</h4>
-<p><strong>题目</strong>：依据<a class="eq-ref" href="#eq-15-19">式 (15-19)</a> 的单麦克风（$M_{\mathrm{mic}} = 1$）非对称微腔模型（3 条凹口分布在 <code>2.0–6.8 kHz</code>，8 扇区×25 次、<code>15 dB</code> SNR，<code>seed=1410</code>），运行 <code>chapter15_experiments.py</code> 统计以下三种声源的扇区准确率与平均绝对角误差（MAE），并解释失效机理：（1）<code>16 kHz</code> 宽带语音（<code>0.1–7.8 kHz</code>）；（2）<code>8 kHz</code> 电话/蓝牙 HFP 截断（<code>&lt;= 3.4 kHz</code>）；（3）<code>1 kHz</code> 窄带纯音。</p>
+<p><strong>题目</strong>。运行 <code>chapter15_experiments.py</code> 的 <code>E15-10</code>，按<a class="eq-ref" href="#eq-15-19">式 (15-19)</a> 的三凹口单麦模型，对照宽带、电话频谱代理及 1 kHz 纯音。种子 1410，每种条件各 8 个扇区，每区 25 次。只有宽带按 15 dB 设置噪声。参照 §15.3 的模拟条件，分别计算命中数、准确率和平均绝对角误差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
 <li>盯住 3 条微结构凹口的工作频带（<code>2.0–6.8 kHz</code>）：<ul>
 <li><code>16 kHz</code> 宽带（Nyquist <code>8 kHz</code>）完整覆盖全部 3 条凹口；</li>
-<li>电话 / 蓝牙 HFP 截断在 <code>3.4 kHz</code>，直接砍掉了 <code>4.45 kHz</code> 与 <code>6.15 kHz</code> 附近的两条凹口；</li>
+<li>电话代理将 3.4 kHz 以上源幅度降至 0.02，高频两条凹口的可辨性下降；</li>
 <li><code>1 kHz</code> 纯音在 <code>2.0 kHz</code> 以上几乎零能量，8 扇区随机瞎猜的基线准确率正是 $1/8 = 12.5\%$（平均角误差 $90^\circ$）。</li>
 </ul>
 </li>
@@ -1932,9 +1947,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ol>
-<li><strong>三档激励实测对照（<code>seed=1410</code>，总计 $8 \times 25 = 200$ 次试验）</strong>：<ul>
+<li><strong>三档激励实测对照（<code>seed=1410</code>，每组 $8 \times 25 = 200$ 次试验）</strong>：<ul>
 <li><strong><code>16 kHz</code> 宽带语音</strong>：准确率 <strong><code>98.0%</code></strong>，平均角误差 MAE 仅 <strong><code>1.57°</code></strong>——宽带频谱完整照亮全部 3 条非对称凹口，单麦即可打破前后与左右歧义；</li>
-<li><strong><code>8 kHz</code> 电话 / HFP 截断（<code>&lt;= 3.4 kHz</code>）</strong>：准确率骤跌至 <strong><code>58.5%</code></strong>，MAE 恶化至 <strong><code>39.60°</code></strong>——高频截断抹去了 3 条凹口中的 2 条；</li>
+<li><strong>电话频谱代理（<code>&lt;= 3.4 kHz</code>）</strong>：准确率骤跌至 <strong><code>58.5%</code></strong>，MAE 恶化至 <strong><code>39.60°</code></strong>——高频衰减削弱了 3 条凹口中的 2 条；</li>
 <li><strong><code>1 kHz</code> 窄带纯音</strong>：准确率坍塌至 <strong><code>12.0%</code></strong>（随机基线 <code>12.5%</code>），MAE 达 <strong><code>86.40°</code></strong>——声源未照亮任何微腔凹口，单麦彻底失明。</li>
 </ul>
 </li>
@@ -2005,7 +2020,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ul>
 </li>
 <li><strong>破墙失真区（$\tau_p > 5\,\mathrm{ms}$）</strong>：<ul>
-<li><strong><code>12 ms</code></strong>：$f_0 = 41.67\,\mathrm{Hz}$，$\Delta f = 83.33\,\mathrm{Hz}$，共 <strong><code>44</code></strong> 道密集深沟（强烈金属罐染色，见试听 <code>ch14_08</code>）；</li>
+<li><strong><code>12 ms</code></strong>：$f_0 = 41.67\,\mathrm{Hz}$，$\Delta f = 83.33\,\mathrm{Hz}$，共 <strong><code>44</code></strong> 道密集深沟（强烈金属罐染色，见试听 <code>ch15_08</code>）；</li>
 <li><strong><code>80 ms</code>（Mimi 单帧）</strong>：$f_0 = 6.25\,\mathrm{Hz}$，$\Delta f = 12.50\,\mathrm{Hz}$，共 <strong><code>296</code></strong> 道深沟，同时跨越 <code>20 ms</code> Haas 回声阈。开放式耳道直通必须采用 <code>1–2 ms</code> 非对称因果网络，大模型仅走慢速旁路。</li>
 </ul>
 </li>
@@ -2121,7 +2136,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2811,6 +2826,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2912,6 +2929,26 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

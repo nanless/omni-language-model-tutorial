@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -628,12 +643,20 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 <td style="text-align: center;">1,920 (@24 kHz)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>S3 Tokenizer (<code>CosyVoice 2/3</code>)</strong></td>
-<td style="text-align: left;"><code>(B, T_mel, 128)</code> 或 16k 波形</td>
-<td style="text-align: left;"><strong><code>(B, T)</code></strong>（单流）</td>
-<td style="text-align: left;">$Q = 1$，<code>0..6560</code> ($3^8$)</td>
-<td style="text-align: left;">流匹配+HiFTNet <code>(B, T_24k)</code></td>
-<td style="text-align: center;">640 (@16 kHz)</td>
+<td style="text-align: left;"><strong>CosyVoice 高层封装</strong></td>
+<td style="text-align: left;">16 kHz 单声道波形</td>
+<td style="text-align: left;"><code>(B,T)</code> 及有效 token 数</td>
+<td style="text-align: left;">单流，0..6560</td>
+<td style="text-align: left;">流匹配与 HiFT 解码</td>
+<td style="text-align: center;">25 Hz 时 640 点</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>S3Tokenizer C1-20</strong></td>
+<td style="text-align: left;"><code>(B,128,T_mel)</code> 与长度</td>
+<td style="text-align: left;">token 编号与有效长度</td>
+<td style="text-align: left;">单流</td>
+<td style="text-align: left;">仅提取 token</td>
+<td style="text-align: center;">以有效长度为准</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0 (<code>xcodec2</code>)</strong></td>
@@ -645,11 +668,11 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong></td>
-<td style="text-align: left;"><code>(B, T_wav)</code> / 列表封装</td>
-<td style="text-align: left;"><strong><code>(B, T, Q)</code></strong> 或 <code>(T, 16)</code></td>
-<td style="text-align: left;">$Q = 16$，<code>0..2047</code></td>
-<td style="text-align: left;"><code>(B, T_wav)</code> @24 kHz</td>
-<td style="text-align: center;">1,920 (@24 kHz)</td>
+<td style="text-align: left;">波形与掩码</td>
+<td style="text-align: left;"><code>(T_i,16)</code> 列表</td>
+<td style="text-align: left;">16 层，<code>0..2047</code></td>
+<td style="text-align: left;">批量解码由 <code>(B,T,16)</code> 还原波形</td>
+<td style="text-align: center;">24 kHz 时 1920 点</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>FocalCodec / -Stream</strong></td>
@@ -682,6 +705,37 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 <td style="text-align: left;">任意 $Q$</td>
 <td style="text-align: left;"><code>(T_wav,)</code></td>
 <td style="text-align: center;">可配置</td>
+</tr>
+</tbody>
+</table></div>
+<p>先拆封装，再查<a href="../20_appendix-symbols-math.html#sec-20-2">附录 A §20.2</a>。下列编号对应<a href="../../codes/chapters/ch00/SOURCES.lock.json">源码锁表</a>。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（接口位置 / 需要保留的信息）"><table>
+<thead>
+<tr>
+<th scope="col">接口位置</th>
+<th scope="col">需要保留的信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>波形</td>
+<td>CosyVoice 高层路径读取单声道样点。调用私有前端前须核对具体版本。</td>
+</tr>
+<tr>
+<td>梅尔谱与补齐</td>
+<td>C1-20 <code>9bf5d845</code> 的 <code>utils.py</code>。把每条 <code>(T_i,128)</code> 转置为 <code>(128,T_i)</code>，再沿时间轴右补齐。两条示例保留长度 <code>[250,173]</code>。</td>
+</tr>
+<tr>
+<td>量化</td>
+<td>C1-20 的 <code>model.py</code> 接收 <code>(2,128,250)</code> 和长度。遮去补齐帧，码序列按返回的有效长度读取。只做 reshape 会错位。</td>
+</tr>
+<tr>
+<td>分段</td>
+<td>C1-03 <code>0e2d0aed</code> 的 EnCodec 返回 <code>(codes,scale)</code> 列表。保留分段次序和各段可选缩放因子，段内码才是 <code>(B,Q,T)</code>。</td>
+</tr>
+<tr>
+<td>解码</td>
+<td>C3-02 <code>022e286b</code> 的 Qwen 按有效掩码裁剪并转置，编码返回逐条矩阵。高层解码保留列表封装，底层批量解码需沿时间补齐并保留裁剪长度。</td>
 </tr>
 </tbody>
 </table></div>
@@ -774,7 +828,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <hr />
 <h2 id="sec-3">3. 关键参数红线表：为什么设它与设错的故障后果</h2>
 <p>工程复现中超过一半的听感异常（变调、语速异常、高频刺耳、分块咔哒声或重建 WER 骤升）并非权重损坏，而是关键参数或契约错配所致。下表总结 8 条高频红线：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（参数 / 开关 / 为什么要设它）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（参数 / 开关 / 为什么要设它）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">参数 / 开关</th>
@@ -830,7 +884,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 </blockquote>
 <hr />
 <h2 id="sec-4">4. 七大编解码器隔离环境最小复现配方（<code>[C-隔离环境复现配方]</code>）</h2>
-<p>以下 7 段最小复现脚本均面向独立隔离环境设计，遵循“加载固定采样率波形 → 编码并核验形状与有效码率 → 解码重建 → 保存对比 WAV”四步闭环。可将默认路径 <code>"codes/chapters/ch00/audio/ch00_pcm_16bit.wav"</code> 替换为任意自有录音，并提前配置 <code>HF_HOME</code> 缓存路径。</p>
+<p>先在教材根目录执行 <code>export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"</code>，再切换目录。各段独立导入<a href="../../codes/chapters/ch00/handbook_inputs.py">输入模块</a>，在加载权重前解析随书 WAV 或 <code>OMNI_WAV</code> 指定的绝对路径。需要转换波形时，在隔离环境安装相配的 Torch 与 torchaudio。§4.2 仅提取 token。</p>
 <h3 id="sec-4-1">4.1 Mimi（Kyutai 12.5 Hz 因果 Split-RVQ）</h3>
 <ul>
 <li><strong>官方仓库</strong>：<a href="https://github.com/kyutai-labs/moshi"><code>kyutai-labs/moshi</code></a> · Hugging Face：<code>kyutai/mimi</code></li>
@@ -841,7 +895,10 @@ pip install &quot;transformers&gt;=4.49&quot; &quot;torch&gt;=2.4&quot; &quot;to
 # 方式 B：官方原生流式包（支持 streaming_forever 环形状态缓存）
 pip install moshi
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from transformers import MimiModel
 
@@ -849,7 +906,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = MimiModel.from_pretrained(&quot;kyutai/mimi&quot;).to(device).eval()
 
 # 输入严格为 24 kHz 单声道，长度截齐到 1920 样本整数倍
-wav_24k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=24000)
+wav_24k = load_mono_audio(audio_path, target_sr=24000)
 n_frames = wav_24k.shape[-1] // 1920
 wav_24k = wav_24k[:, :, : n_frames * 1920].to(device)
 
@@ -872,7 +929,10 @@ cd CosyVoice
 pip install -r requirements.txt
 # 仅提取 25 Hz S3 Tokenizer v2/v3 token 时，也可在隔离环境中安装社区独立封装 s3tokenizer
 </code></pre>
-<pre><code class="language-python">import sys
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import sys
 import torch
 
 # 在克隆的 CosyVoice 仓库根目录下运行
@@ -883,7 +943,7 @@ model_dir = &quot;pretrained_models/CosyVoice2-0.5B&quot;
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 # 16 kHz 输入特征提取 -&gt; 25 Hz 单流离散语义 token (B, T)
-prompt_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(0)
+prompt_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(0)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
 print(f&quot;[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, rate≈25 Hz&quot;)
 # 注：S3 Tokenizer 仅保留语言语义，需配合目标音色提示经流匹配模块还原 24 kHz 波形
@@ -895,14 +955,17 @@ print(f&quot;[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, r
 </ul>
 <pre><code class="language-bash">pip install xcodec2  # 建议单独环境，锁定与仓库 README 一致的 transformers 版本
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from xcodec2.modeling_xcodec2 import XCodec2Model
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = XCodec2Model.from_pretrained(&quot;HKUSTAudio/xcodec2&quot;).to(device).eval()
 
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     vq_code = model.encode_code(input_waveform=wav_16k)  # (B=1, 1, T_50hz)
     recon = model.decode_code(vq_code).squeeze().cpu().numpy()
@@ -917,19 +980,19 @@ sf.write(&quot;out_xcodec2.wav&quot;, recon, 16000)
 </ul>
 <pre><code class="language-bash">pip install -U qwen-tts soundfile
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, qwen_rows_to_bqt
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSTokenizer
 
 device = &quot;cuda:0&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 tokenizer = Qwen3TTSTokenizer.from_pretrained(&quot;Qwen/Qwen3-TTS-Tokenizer-12Hz&quot;, device_map=device)
 
-enc = tokenizer.encode(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
-# 官方接口返回按时间主轴排列的 16 码本张量 (T, 16) 或列表封装
-codes_tq = enc.audio_codes[0] if isinstance(enc.audio_codes, list) else enc.audio_codes
-layout = &quot;TQ&quot; if codes_tq.ndim == 2 else &quot;BTQ&quot;
-codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048, src_layout=layout)
-print(f&quot;[Qwen-TTS-12Hz] raw={tuple(codes_tq.shape)} -&gt; canonical={tuple(codes_bqt.shape)}, 2.20 kbps&quot;)
+enc = tokenizer.encode(audio_path)
+for item in qwen_rows_to_bqt(enc.audio_codes):
+    print(f&quot;[Qwen-TTS-12Hz] valid codes={tuple(item.shape)}, 2.20 kbps&quot;)
 
 wavs, sr = tokenizer.decode(enc)
 sf.write(&quot;out_qwen_12hz.wav&quot;, wavs[0], sr)  # sr == 24000
@@ -941,7 +1004,10 @@ sf.write(&quot;out_qwen_12hz.wav&quot;, wavs[0], sr)  # sr == 24000
 </ul>
 <pre><code class="language-bash">pip install focalcodec
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from focalcodec import FocalCodec
 
@@ -949,7 +1015,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 # 可选离线极低码率版 (12.5 Hz, 0.16 kbps) 或因果流式版 (FocalCodec-Stream)
 codec = FocalCodec.from_pretrained(&quot;lucadellalib/focalcodec_50hz&quot;).to(device).eval()
 
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     toks = codec.sig_to_toks(wav_16k)   # (B=1, T)
     recon = codec.toks_to_sig(toks).squeeze().cpu().numpy()
@@ -964,7 +1030,10 @@ sf.write(&quot;out_focalcodec.wav&quot;, recon, 16000)
 </ul>
 <pre><code class="language-bash">pip install &quot;torch&gt;=2.4&quot; &quot;torchaudio&gt;=2.4&quot; &quot;transformers&gt;=4.49&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 import torchaudio
 from transformers import AutoModel
@@ -974,7 +1043,7 @@ model = AutoModel.from_pretrained(
     &quot;OpenMOSS-Team/MOSS-Audio-Tokenizer&quot;, trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
 
-wav, sr = torchaudio.load(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
+wav, sr = torchaudio.load(audio_path)
 if sr != model.sampling_rate:
     wav = torchaudio.functional.resample(wav, sr, model.sampling_rate)
 n_ch = model.config.number_channels
@@ -997,7 +1066,10 @@ with torch.no_grad():
 </ul>
 <pre><code class="language-bash">pip install neucodec
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from neucodec import NeuCodec
 
@@ -1005,7 +1077,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 codec = NeuCodec.from_pretrained(&quot;neuphonic/neucodec&quot;).to(device).eval()
 
 # NeuCodec 编码侧接收 16 kHz (B, 1, T)，解码输出为 24 kHz 波形
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).to(device)
 with torch.no_grad():
     fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz), 8D FSQ [4]*8 -&gt; 0..65535
     recon_24k = codec.decode_code(fsq_codes).squeeze().cpu().numpy()
@@ -1017,7 +1089,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <h2 id="sec-5">5. 全景选型与四层开源许可字典（后置参考，核验日期：2026-12-08）</h2>
 <p>在语音与全模态开源生态中，仅看 GitHub 仓库根目录的 <code>LICENSE</code> 徽章容易遗漏商用合规风险。下表按<strong>代码许可 / 权重许可 / 上游数据与教师谱系 / 商业生产判定</strong>四层边界核验 7 个核心复现对象、拓展编解码器及 SSL 编码器（按需查表，不必通背）。</p>
 <h3 id="sec-5-1">5.1 七大核心复现对象（<code>[B-官方文档与论文]</code>）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（模型 / 仓库与主论文 / 采样率与帧率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库与主论文 / 采样率与帧率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型 / 仓库与主论文</th>
@@ -1089,7 +1161,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <h3 id="sec-5-2">5.2 旗舰拓展编解码器、连续 VAE、评测基准与底层量化库（<code>[B-官方文档与论文]</code>）</h3>
 <p>除上述 7 个核心复现脚本外，工程选型还应掌握以下 2023–2026 关键离散编解码器、连续声学 VAE、经典对照基线与统一评测框架：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型 / 仓库 / 论文与架构定位）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型 / 仓库 / 论文与架构定位）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型 / 仓库</th>
@@ -1193,7 +1265,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <h3 id="sec-5-3">5.3 SSL 编码器全景：音乐、超大规模多语、通用音频 JEPA 与音节编码（<code>[B-官方文档与论文]</code>）</h3>
 <p>与第 2 章前端理论衔接，下表补全除语音 <code>HuBERT</code>/<code>WavLM</code>/<code>Whisper</code> 之外的四类核心 SSL 编码器谱系：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（谱系分支 / 代表模型与核验论文）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（谱系分支 / 代表模型与核验论文）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">谱系分支</th>
@@ -1233,7 +1305,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <h2 id="sec-6">6. 复现对象 Pareto 锚点速览与权威榜单指针（<code>[B-官方文档与论文]</code>）</h2>
 <p>完整的多模型编解码器评测矩阵以 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>、<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（<strong>Matrix 3</strong>）及 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 <code>FocalCodec</code> 精简为 2 个 Pareto 锚点。</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> 信号级与感知锚点（对应 <code>2026-12.json</code> Matrix 3）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（Codec 与来源主表 / 流式帧率 / 码本配置与码率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（Codec 与来源主表 / 流式帧率 / 码本配置与码率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec 与来源主表</th>
@@ -1316,7 +1388,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </blockquote>
 <h3 id="sec-6-2">6.2 超低码率生成式解码 Pareto 双锚点（UTMOS / <code>Whisper-small</code> dWER / SIM）</h3>
 <p><code>FocalCodec</code> 系列在极低码率下放宽样本级相位对齐，下表精简保留<strong>离线极低码率</strong>与<strong>因果 80 ms 流式</strong>两个 Pareto 锚点（完整对照见 <code>2026-12.json</code> Matrix 3 与 <code>Codec-SUPERB</code> / <code>DASB</code>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（Codec 锚点与来源论文 / 流式延迟与帧率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（Codec 锚点与来源论文 / 流式延迟与帧率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec 锚点与来源论文</th>
@@ -1381,7 +1453,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2071,6 +2143,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2172,6 +2246,26 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -782,7 +782,7 @@ main.course .course-online-note {
   <section class="course-width course-cases" id="course-cases" aria-labelledby="course-cases-title">
     <p class="course-kicker">精选 4 组 A/B 失效对照 · 组内锁定统一音量</p>
     <h2 id="course-cases-title">先用耳朵听清“为什么会出问题”</h2>
-    <p class="course-section-intro">翻开公式之前，先花一分钟亲耳听四类最常见的真实语音事故。每组 A/B 音频都在同等音量增益下由纯 NumPy 确定性生成：先听 A 里的毛病，再切 B 感受修好后的变化。全书其余 104 段试听音频（共 18 章 112 段 WAV）内嵌于各章正文，总览见<a href="https://nanless.github.io/omni-language-model-tutorial/site/index.html#audio-assets">下方音频地图</a>。</p>
+    <p class="course-section-intro">四组声音均用 NumPy 合成，组内共用导出增益。先听接缝，再比较两种不同的对话响应，然后听量化伪影。最后一组先听原始声调，后听平调。</p>
     <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页禁用任何自动播放，一次仅播放一条音轨。第 2 组为左右耳双声道（左耳 = 你说话，右耳 = 助手播报），推荐佩戴耳机试听。</p>
     <div class="course-ab-grid">
       <article class="course-ab-card" data-accent="blue">
@@ -821,7 +821,7 @@ main.course .course-online-note {
           <span class="course-ab-badge">立体声 左=你 / 右=助手 · 推荐戴耳机</span>
         </div>
         <h3>边听边说时，助手怎么分辨“嗯”与真实插话？</h3>
-        <p class="course-ab-desc">同样是在助手讲话中途出声：A 轨里你只在 1.10–1.42 秒轻声附和一句“嗯”，助手听懂你在点头，保持流式播报不断开；B 轨里你在 1.30 秒真正开口插话，助手必须在 0.15 秒内干脆收声，再于 2.65 秒无缝切入新回答。</p>
+        <p class="course-ab-desc">左声道代表用户，右声道代表助手。A 轨中用户在 1.10～1.42 秒轻声附和，助手继续说。B 轨中用户在 1.30 秒插话，助手在 1.45 秒停下。两个片段分别演示预设的应答方式。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
@@ -841,7 +841,7 @@ main.course .course-online-note {
         <div class="course-ab-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_full-duplex-dialogue.html#sec-11-2">读第 11 章 · 轮次与打断回滚 →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html">打开 Lab 4</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch11/audio/MANIFEST.json">ch09 音频清单</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch11/audio/MANIFEST.json">ch11 音频清单</a>
         </div>
       </article>
 
@@ -851,7 +851,7 @@ main.course .course-online-note {
           <span class="course-ab-badge">16 kHz 单声道 · 组内等音量</span>
         </div>
         <h3>为什么一压到 4 比特，人声就冒出刺耳电流声？</h3>
-        <p class="course-ab-desc">为了把大模型塞进单张显卡或手机，工程师常做低精度量化。文本主干压到 4 比特通常没问题，但若把负责合成波形的发声模块（声码器）一刀切压到全 INT4，高频立刻冒出刺耳金属蜂鸣（清晰度 SI-SDR 跌到 10.10 dB）；只保护最后一层留作高精度（FP32），杂音瞬间消失，SI-SDR 拉回 38.63 dB。</p>
+        <p class="course-ab-desc">这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track">
             <div class="course-ab-track-head">
@@ -862,7 +862,7 @@ main.course .course-online-note {
           </div>
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
-              <h4 id="case03-b">B · 修复效果：混合 INT8 + 末层 FP32 保护</h4>
+              <h4 id="case03-b">B · 修复效果：内部 INT8 + 尾段 FP32</h4>
               <span class="course-ab-metric">SI-SDR 38.63 dB（+28.5 dB）</span>
             </div>
             <audio controls preload="none" aria-labelledby="case03-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav"></audio>
@@ -871,17 +871,17 @@ main.course .course-online-note {
         <div class="course-ab-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_streaming-serving-edge.html#sec-13-3">读第 13 章 · 三子系统异构量化 →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab06_quantization_vram_spatial.html">打开 Lab 6</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/MANIFEST.json">ch12 音频清单</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch13/audio/MANIFEST.json">ch13 音频清单</a>
         </div>
       </article>
 
       <article class="course-ab-card" data-accent="plum">
         <div class="course-ab-head">
-          <p class="course-ab-tag">CASE 04 · 第 19 章中文声调失真</p>
+          <p class="course-ab-tag">CASE 04 · 第 3 章中文声调线索</p>
           <span class="course-ab-badge">16 kHz 普通话 /ma/ 四声 · 组内等音量</span>
         </div>
-        <h3>为什么极低码率压缩会把“妈麻马骂”变成一个字？</h3>
-        <p class="course-ab-desc">在英文语料上训练出的超低码率压缩器，往往把省比特的代价转嫁到音高起伏上。先听 A 轨里清晰起伏的普通话四声（阴平 55、阳平 35、上声 214、去声 51）；再切 B 轨，一旦基频被粗量化压成恒定 192 Hz 的一条直线，四个截然不同的词义立刻混成同一个平调。</p>
+        <h3>去掉音高起伏，四声听起来有何变化？</h3>
+        <p class="course-ab-desc">先听 A 轨中四个音节的音高走向，再听 B 轨。合成器保留相同的元音共振峰，将基频设为恒定的 192 Hz。比较两轨可以分辨基频变化提供了哪些声调线索。</p>
         <div class="course-ab-pair">
           <div class="course-ab-track is-clean">
             <div class="course-ab-track-head">
@@ -892,16 +892,16 @@ main.course .course-online-note {
           </div>
           <div class="course-ab-track">
             <div class="course-ab-track-head">
-              <h4 id="case04-b">B · 出错现象：粗量化压平音高（恒定 192 Hz）</h4>
+              <h4 id="case04-b">B · 固定基频 192 Hz</h4>
               <span class="course-ab-metric">声调坍塌 · 词义丧失</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-b" src="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"></audio>
           </div>
         </div>
         <div class="course-ab-links">
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html#sec-3-3-4">读第 19 章 · 声调与多语域偏移 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html#sec-3-3-4">读第 3 章 · 声调线索 →</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab01_mel_rvq_codec.html">打开 Lab 1</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch19/audio/MANIFEST.json">ch18 音频清单</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/codes/chapters/ch19/audio/MANIFEST.json">ch19 音频清单</a>
         </div>
       </article>
     </div>
@@ -969,7 +969,7 @@ main.course .course-online-note {
         <p>建立四条评测红线、同口径选型决策树与四层开源许可边界，并延伸至麦克风阵列前端衔接、无 Tokenizer 连续与扩散模型、抗重编码潜空间水印、数字人具身控制与声调/临床声学。</p>
         <div class="course-task-links">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_evaluation-benchmarks-selection.html">第 14 章 · 评测选型 →</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">第 14～18 章前沿 →</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">第 15～19 章前沿 →</a>
         </div>
       </article>
     </div>
@@ -1044,23 +1044,23 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00a_quickstart.html">00a 上手</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-1">关卡 1A</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/01_problem-definition.html">01 范式</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_full-duplex-dialogue.html">09 全双工</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_voice-agent-engineering.html">10 Agent</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_evaluation-benchmarks-selection.html">13 评测选型</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/11_full-duplex-dialogue.html">11 全双工</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_voice-agent-engineering.html">12 Agent</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/14_evaluation-benchmarks-selection.html">14 评测选型</a>
         </div>
       </li>
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
         <h3>核心算法与 Voice Agent 主线</h3>
-        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～13 章（首遍跳过附录 C），联动研读第 19 章 §19.1 中文声调与第 5 章 §5.3，并用 HB-07 完成上线闭环。</p>
+        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（首遍跳过附录 C），联动研读第 3 章 §3.3.4 中文声调与第 5 章 §5.3，并用 HB-07 完成上线闭环。</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">00 四级数学</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">04 主干</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/05_asr-translation-speaker.html#sec-5-3">05–08 任务</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_data-engineering-and-multimodal-pretraining.html">09 数据/预训练</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_sft-preference-and-audio-rl.html">11–12 RL/Serving</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html#sec-3-3-4">18.1 声调/语码</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 声调</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
         </div>
       </li>
@@ -1072,22 +1072,22 @@ main.course .course-online-note {
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html">00 双背景自检</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/02_acoustic-frontends-ssl.html">02–03 声学补课</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/04_multistream-omni-architectures.html">04 多流主干</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_voice-agent-engineering.html">10 传输延迟</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_streaming-serving-edge.html">12 异构量化</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">14 阵列衔接</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/12_voice-agent-engineering.html">12 传输延迟</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/13_streaming-serving-edge.html">13 异构量化</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">15 阵列衔接</a>
         </div>
       </li>
       <li style="border-top-color:var(--plum);">
         <div class="course-route-meta"><span class="course-route-id">TRACK D</span><span class="course-route-time">全书深研 · 10～14 周</span></div>
         <h3>前沿深研与毕业实战</h3>
-        <p>适合科研人员与全栈主力：在 Track B 基础上精读附录 C 关卡 3 与第 14～18 章五大扩展专题，结合 8 篇源码与实战手册完成多卡复现、前沿探索与 HB-07 生产级部署。</p>
+        <p>适合科研人员与全栈主力：在 Track B 基础上精读附录 C 关卡 3 与第 15～19 章五大扩展专题，结合 8 篇源码与实战手册完成多卡复现、前沿探索与 HB-07 生产级部署。</p>
         <div class="course-route-chips">
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/22_appendix-advanced-math.html">附录 C 关卡 3</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">14 空间阵列</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_continuous-and-diffusion-audio-lm.html">15 连续/扩散</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/17_safety-watermarking-privacy.html">16 安全水印</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_embodied-av-avatars-gui-agents.html">17 具身 AV</a>
-          <a href="https://nanless.github.io/omni-language-model-tutorial/site/19_clinical-neuro-and-scientific-acoustics.html">18 声调临床</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/15_spatial-array-enhancement-bridge.html">15 空间阵列</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/16_continuous-and-diffusion-audio-lm.html">16 连续/扩散</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/17_safety-watermarking-privacy.html">17 安全水印</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/18_embodied-av-avatars-gui-agents.html">18 具身 AV</a>
+          <a href="https://nanless.github.io/omni-language-model-tutorial/site/19_clinical-neuro-and-scientific-acoustics.html">19 临床与生物声学</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/07_capstone_voice_agent_and_omni_sft.html">HB-07 毕业实战</a>
           <a href="https://nanless.github.io/omni-language-model-tutorial/site/research/index.html">8 篇实战手册</a>
         </div>
@@ -1095,7 +1095,7 @@ main.course .course-online-note {
     </ol>
     <p class="course-extra">
       <span>常备检索工具箱：</span>
-      <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-6">§0.6 全书数学检索表</a>
+      <a href="https://nanless.github.io/omni-language-model-tutorial/site/00_math-foundations.html#sec-0-3-1">§0.3.1 全书数学检索表</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 数据工程与预训练</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/20_appendix-symbols-math.html">附录 A · 全局符号与张量轴序</a>
       <a href="https://nanless.github.io/omni-language-model-tutorial/site/21_appendix-guide.html">附录 B · 学习路线与六级排障树</a>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -1299,10 +1314,21 @@ docker compose up --build
 <li><strong>LiveKit Agents 原生 MCP</strong>：在 <code>AgentSession(..., mcp_servers=[mcp.MCPServerHTTP(url=...)])</code> 中直接挂载 Streamable HTTP 或 SSE MCP 端点，由编排层自动暴露给实时模型。</li>
 <li><strong>Pipecat MCP</strong>：借助 <code>MCPClient</code> 与官方 <code>pipecat-ai-mcp-server</code> 将远程工具动态注入 <code>LLMContext</code> 与 <code>ToolsSchema</code>，兼容打断取消与帧级日志追踪。</li>
 </ul>
+<p>在独立环境安装 <code>mcp==1.27.0</code> 和 <code>python-dotenv</code>。与 HB-07 §2.1 共用本地 <code>.env</code>，写入 <code>MCP_SERVER_URL=http://127.0.0.1:8765/mcp</code>。在同目录保存示例为 <code>orders.py</code> 并运行 <code>python orders.py</code>。下方远端 HTTPS 配置单独展示，云端服务无法直达本机回环地址。</p>
 <pre><code class="language-python"># 最小可运行 Voice MCP 工具服务端（MIT: modelcontextprotocol/python-sdk）与双框架挂载示例
 from mcp.server.fastmcp import FastMCP
 
-mcp_srv = FastMCP(&quot;voice-order-tools&quot;)
+import os
+from urllib.parse import urlsplit
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+MCP_URL = os.environ[&quot;MCP_SERVER_URL&quot;]
+endpoint = urlsplit(MCP_URL)
+if (endpoint.scheme, endpoint.hostname, endpoint.path) != (&quot;http&quot;, &quot;127.0.0.1&quot;, &quot;/mcp&quot;) or not endpoint.port:
+    raise ValueError(&quot;Expected http://127.0.0.1:PORT/mcp&quot;)
+mcp_srv = FastMCP(&quot;voice-order-tools&quot;, host=endpoint.hostname, port=endpoint.port,
+                  streamable_http_path=endpoint.path)
 
 
 @mcp_srv.tool()
@@ -1316,7 +1342,7 @@ async def lookup_order_status(order_id: str) -&gt; dict:
 # session = AgentSession(
 #     vad=silero.VAD.load(),
 #     llm=openai.realtime.RealtimeModel(),
-#     mcp_servers=[mcp.MCPServerHTTP(url=&quot;http://127.0.0.1:8080/mcp&quot;)],
+#     mcp_servers=[mcp.MCPServerHTTP(url=MCP_URL)],
 # )
 
 # 2) OpenAI Realtime Remote MCP session.update 负载（服务端直连）
@@ -1416,7 +1442,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2106,6 +2132,8 @@ async def test_barge_in_backchannel_and_generation_fence():
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2207,6 +2235,26 @@ async def test_barge_in_backchannel_and_generation_fence():
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -536,7 +551,7 @@ window.MathJax = {
 <td style="text-align: left;"><code>Full-Duplex-Bench v3</code> + $\tau^3$-Voice</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code> + <code>Pipecat</code> + <code>Silero VAD v5</code> + <code>Smart-Turn v3</code></td>
 <td style="text-align: left;"><code>gpt-live-1.1</code> / <code>gemini-4-live</code> / <code>Ava Zero</code></td>
-<td style="text-align: left;">必测 $\mathrm{pass}^k$ 与 JSON 参数填充率防 0.51% 塌陷</td>
+<td style="text-align: left;">按任务分别报告参数填写得分</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>音视频 / 增强</strong></td>
@@ -590,6 +605,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<p><strong>怎样估算可用时长。</strong> D11（Common Voice v25.0）总量 41,792 小时，已核验 28,377 小时。只用已核验片段时，可计入总量的约 67.9%。D40 的 415,357 小时是时间戳覆盖范围，单独下载该清单获得的音频为零小时。</p>
 <h3 id="sec-0-3">0.3 30 秒商用合规红绿灯自查（四层核验：代码 × 权重 × 上游数据 × 内嵌依赖）</h3>
 <blockquote>
 <p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L25</code> 详表见 §3.3）。</p>
@@ -1478,7 +1494,38 @@ window.MathJax = {
 <h2 id="h2-1b-权威评测基准与挑战赛全谱-严格单行单实体-b-官方文档与论文">1B. 权威评测基准与挑战赛全谱（严格单行单实体，<code>[B-官方文档与论文]</code>）</h2>
 <p>本节将全书跨任务评测体系严格按单行单实体拆包为 <strong>88 项核验基准</strong>（完整覆盖 62 组核心前沿基准族并拆离全部复合条目），覆盖全模态推理、长上下文、全双工、智能体工具调用、语音识别与日志、语音合成、音频增强与安全防伪。</p>
 <h3 id="h3-1b-1-全模态-语音理解-声学推理-幻觉与长上下文基准-27-项">1B.1 全模态 / 语音理解、声学推理、幻觉与长上下文基准（27 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（编号 / 基准名称）"><table>
+<p><strong>B01 评分诊断。</strong> 除测试划分外，一并记录 <a href="https://github.com/Sakshi113/MMAU/blob/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py#L8">MMAU 评分器提交</a>。保留原协议分数，另报总题数、受评题数、答对数。缺预测键会跳过该题，空字符串仍计入分母。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（两道合成题 / 覆盖率）"><table>
+<thead>
+<tr>
+<th scope="col">两道合成题</th>
+<th scope="col">覆盖率</th>
+<th scope="col">已评正确率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首题正确，次题缺键</td>
+<td>1/2</td>
+<td>1/1</td>
+</tr>
+<tr>
+<td>首题正确，次题空串</td>
+<td>2/2</td>
+<td>1/2</td>
+</tr>
+</tbody>
+</table></div>
+<p>正确答案为 <code>rain</code>、干扰项为 <code>wind</code> 时，词集规则可能接受 <code>not rain</code>。颠倒 <code>rain thunder</code> 的顺序也会保留相同词集。应另查否定和时序，不能用这些构造题推断公开成绩偏差。</p>
+<p>将原评分器的单题判定作为 <code>correct</code> 传入。此函数仅补记覆盖率，保留每道题原来的判定。</p>
+<pre><code class="language-python">def coverage_diagnostic(item_ids, predictions, correct):
+    evaluated = [k for k in item_ids if k in predictions]
+    hits = sum(bool(correct(k, predictions[k])) for k in evaluated)
+    return {&quot;total&quot;: len(item_ids), &quot;evaluated&quot;: len(evaluated), &quot;correct&quot;: hits,
+            &quot;coverage&quot;: len(evaluated) / len(item_ids) if item_ids else None,
+            &quot;accuracy_scored&quot;: hits / len(evaluated) if evaluated else None}
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1737,7 +1784,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-2-三模态音视频全模态基准-7-项">1B.2 三模态音视频全模态基准（7 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1816,7 +1863,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-3-全双工对话-轮次预测与-voice-agent-工具调用基准-">1B.3 全双工对话、轮次预测与 Voice Agent 工具调用基准（15 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -1908,7 +1955,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>&gt;6,000</strong> 条口语查询；<strong>EN + 6 印度语种</strong></td>
 <td style="text-align: left;">企业单/多轮工具选择（TS）、结构（TCS）、<strong>参数填充（PF %）</strong>与拒答</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">揭露 <code>Qwen2.5-Omni 7B</code> 工具选择 <strong>99.75%</strong> 但 JSON 参数填充崩塌至 <strong>0.51%</strong></td>
+<td style="text-align: left;">Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B44</strong></td>
@@ -1967,7 +2014,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-4-asr-说话人日志与同声传译基准-9-项">1B.4 ASR、说话人日志与同声传译基准（9 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2064,7 +2111,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-5-tts-美学与语音质量评估基准-7-项">1B.5 TTS、美学与语音质量评估基准（7 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2143,7 +2190,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-6-音乐推理与语音增强-分离基准-5-项">1B.6 音乐推理与语音增强 / 分离基准（5 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2204,7 +2251,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-7-安全越狱-深伪反欺骗与语音隐私基准-14-项">1B.7 安全越狱、深伪反欺骗与语音隐私基准（14 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2346,7 +2393,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-8-临床-生物声学与工业边缘基准-4-项">1B.8 临床、生物声学与工业边缘基准（4 项）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（编号 / 基准名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（编号 / 基准名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -2399,7 +2446,7 @@ window.MathJax = {
 </table></div>
 <h3 id="h3-1c-七项饱和-历史基线警示表-historical-sanity-ba">1C. 七项饱和/历史基线警示表（<code>[Historical / Sanity Baseline Only]</code>）</h3>
 <p>下列 7 项经典数据集或基准在 2026 年已高度饱和或存在结构性缺陷，<strong>不得再作为核心 SOTA 主张的唯一依据</strong>，仅保留作健全性检验或历史对照：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（序号 / 饱和 / 历史基线）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（序号 / 饱和 / 历史基线）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -2457,7 +2504,7 @@ window.MathJax = {
 <h2 id="sec-2">2. 闭源技术报告、系统卡、2026 前沿实证与定量榜单快照（<code>[B-官方文档与论文]</code>）</h2>
 <p>商业模型版本、系统卡机制与公开榜单随时间快速演进。本节汇总<strong>十大闭源体系（17 套生产系统）</strong>的架构、安全护栏与协议细节，并将全部时间敏感定量数字与定价锁定在 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（核验基准日 <strong><code>2026-12-08</code></strong>），严格遵守正文第 14 章八要素披露标准与四条音频评测红线。</p>
 <h3 id="sec-2-1">2.1 十大闭源语音与全模态技术报告及系统卡总账（10 家族 / 17 系统）</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（家族 / 代表系统 / 报告编号）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（家族 / 代表系统 / 报告编号）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">家族</th>
@@ -2542,7 +2589,7 @@ window.MathJax = {
 <h3 id="sec-2-3">2.3 核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
 <h4 id="h4-矩阵-a-asr-开源榜单-hf-open-asr-经典-8-集-vs-">矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 集 vs. 2026 9 集与中英同框）</h4>
 <p>下表严格区分<strong>经典 8 集</strong>（<code>arXiv:2510.06961</code>）与 <strong>2026 修订 9 集</strong>（<code>v1.18.0</code>，新增 <code>URGENT24</code> 含噪赛道，同模型均 WER 普遍上移 <code>+0.5–1.8 pp</code>），未公布交集标 <code>—</code>，同步 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（模型（参数量） / 架构）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（模型（参数量） / 架构）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型（参数量）</th>
@@ -2567,7 +2614,7 @@ window.MathJax = {
 <td style="text-align: left;">Conformer / TurboCTC</td>
 <td style="text-align: center;">—（7 语版 7 集 <strong>5.51</strong>）</td>
 <td style="text-align: center;">7.41 / 11.79（EN-v1 上榜版）</td>
-<td style="text-align: center;">13,715 / <strong>21,435</strong></td>
+<td style="text-align: center;">七集 13,715 / 九集 21,435</td>
 <td style="text-align: left;"><code>arXiv:2609.20104</code>，Apache-2.0；论文 7 集 robust FT 5.72%</td>
 </tr>
 <tr>
@@ -2575,7 +2622,7 @@ window.MathJax = {
 <td style="text-align: left;">AuT / Qwen3 LLM</td>
 <td style="text-align: center;"><strong>5.59</strong></td>
 <td style="text-align: center;">6.15 / 9.93</td>
-<td style="text-align: center;">836（0.6B 达 2,000×）</td>
+<td style="text-align: center;">九集 H200 836（0.6B 达 2,000×）</td>
 <td style="text-align: left;">Apache-2.0；LS-other <strong>3.38%</strong> / AISHELL-2 <strong>2.71%</strong> / SpeechIO <strong>2.88%</strong>（<code>2601.21337</code>）</td>
 </tr>
 <tr>
@@ -2599,7 +2646,7 @@ window.MathJax = {
 <td style="text-align: left;">FastConformer / TDT</td>
 <td style="text-align: center;">6.05 / 6.32</td>
 <td style="text-align: center;">— / 6.95（<code>URGENT24</code> 11.50）</td>
-<td style="text-align: center;">3,386 / <strong>14,320</strong></td>
+<td style="text-align: center;">八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong>；v3 扩至 25 欧语（H200 实测 <code>14,320×</code>）</td>
 </tr>
 <tr>
@@ -2623,7 +2670,7 @@ window.MathJax = {
 <p>中文四集同框架按 AISHELL-1/2 与 WenetSpeech 两子集均值 CER 计（源 <code>2501.14350</code> 与 <code>2603.10420</code>）：<strong><code>FireRedASR2-LLM</code> 2.89%</strong>、<code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>、<code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>、<code>Seed-ASR</code> <strong>3.33%</strong>、<code>SenseVoice-L</code> <strong>4.47%</strong>、<code>Paraformer-Large</code> <strong>4.56%</strong>、<code>Whisper-large-v3</code> <strong>9.86%</strong>。</p>
 <h4 id="h4-矩阵-b-零样本-tts-seed-tts-eval-与神经编解码器重建">矩阵 B：零样本 TTS（<code>Seed-TTS-Eval</code>）与神经编解码器重建（<code>LibriSpeech test-clean</code>）</h4>
 <p>下两表将原先 8 列宽表合并为 5～6 列紧凑视图，零信息损失且适配离线网页与 PDF 排版：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（零样本 TTS 模型（规模 / 开源） / test-en WER / SIM-o）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（零样本 TTS 模型（规模 / 开源） / test-en WER / SIM-o）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">零样本 TTS 模型（规模 / 开源）</th>
@@ -2685,7 +2732,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（神经编解码器（因果性） / 帧率 / 码率）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（神经编解码器（因果性） / 帧率 / 码率）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">神经编解码器（因果性）</th>
@@ -2708,7 +2755,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz (16-cb)</strong>（因果）</td>
 <td style="text-align: center;">12.5 Hz / 2.20 kbps</td>
-<td style="text-align: center;">3.21</td>
+<td style="text-align: center;">自报 3.21，<a href="https://arxiv.org/pdf/2602.10934#page=8">MOSS 表 2 重测 3.19</a></td>
 <td style="text-align: center;"><strong>0.96</strong></td>
 <td style="text-align: center;"><strong>4.16</strong> / <strong>0.95</strong></td>
 <td style="text-align: center;">—（Apache-2.0）</td>
@@ -2757,7 +2804,7 @@ window.MathJax = {
 </table></div>
 <h4 id="h4-矩阵-c-音频理解推理-全双工-voice-agent-与全模态基准快照">矩阵 C：音频理解推理、全双工 Voice Agent 与全模态基准快照</h4>
 <p>下表由原先 9 列精简为 6 列高可读视图，完整保留全部核验数值与版本口径标注：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（模型（开源状态） / MMAU / MMAR (%)）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（模型（开源状态） / MMAU / MMAR (%)）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">模型（开源状态）</th>
@@ -2815,7 +2862,7 @@ window.MathJax = {
 <td style="text-align: center;">— / —</td>
 <td style="text-align: center;">55.7</td>
 <td style="text-align: center;"><strong>80.2</strong></td>
-<td style="text-align: left;">83.22（Short w/ audio）；端侧全双工主力</td>
+<td style="text-align: left;"><a href="https://arxiv.org/html/2604.27393v1">84.7</a>（Short w/ audio）；端侧全双工主力</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>LongCat-Flash-Omni (560B/27B)</strong>（开源）</td>
@@ -2862,13 +2909,13 @@ window.MathJax = {
 <p>全双工、Voice Agent 与长音频核心锚点：</p>
 <ul>
 <li><strong>Full-Duplex-Bench v1 / v1.5 / v2 / v3</strong>：v1 中 <code>NVIDIA PersonaPlex</code> 平滑轮次延迟低至 <strong>0.070 s</strong>（Smooth TOR <code>0.992</code>），<code>NemotronLabs VoiceChat (11B)</code> 停顿误抢压至 <strong>0.153</strong>（合成）/ <strong>0.255</strong>（CANDOR）并在 v1.5 达 <strong>93.0%</strong> 恢复率；v2 引入流式多轮自动考官；v3 实测 <code>GPT-Realtime</code> Pass@1 <strong>0.600</strong> / 工具选择 <strong>0.876</strong>，对比级联基线 <strong>0.450</strong> / 10.12 s / 33.0% 打断率。</li>
-<li><strong>VoiceAgentBench</strong>（<code>2510.07978</code>）：揭露 <strong><code>Qwen2.5-Omni 7B</code></strong> 工具选择达 <strong>99.75%</strong> 但 JSON 参数填充崩塌至 <strong>0.51%</strong>，对比级联 <code>Whisper-v3 + Qwen3-8B</code>（<strong>82.52%</strong>）与 <code>Kimi-Audio 7B</code>（<strong>79.81%</strong>）。</li>
+<li><a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench Table 3</a> · Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。</li>
 <li><strong>$\tau^3$-Voice（2026 年底）</strong>：<code>Ava Zero</code> <strong>91.0%</strong>（EN）/ <strong>86.0%</strong>（6 语）、<code>phonic-1.1</code> <strong>89.9%</strong>、<code>gpt-live-1</code> <strong>81.7%</strong>、<code>gemini-4-live</code> 官方 Tau Voice v2 <strong>79.6%</strong>、<code>grok-voice-think-fast-1.0</code> <strong>67.3%</strong>、<code>Qwen3.5-Omni-Plus-Realtime</code> <strong>53.7%</strong>，大幅领先早期级联基线（<strong>31.2%</strong>）。</li>
 <li><strong>长音频理解 vs 多轮口语记忆分工</strong>：小时级未剪辑音频理解统一采用 <strong><code>BLAB</code></strong>（<code>2505.03054</code>）、<strong><code>AudioMarathon</code></strong>（<code>2510.07293</code>）与 <strong><code>VoiceGiraffe</code></strong>（<code>2605.27976</code>，113.1 h / 均长 55.2 min）；多轮口语对话记忆统一归口 <strong><code>Audio MultiChallenge</code></strong>（<code>2512.14865</code>）与 <strong><code>Full-Duplex-Bench v2</code></strong>（<code>2510.07838</code>）。</li>
 </ul>
 <h3 id="sec-2-4">2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
 <p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 token 系统提示词：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（架构与代表栈 / 传输层）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（架构与代表栈 / 传输层）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">架构与代表栈</th>
@@ -2924,7 +2971,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（前缀缓存命中）</strong></td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.043–$0.110</code></strong></td>
-<td style="text-align: left;">缓存音频入参享 98.75% 折扣（<code>$0.40/1M</code>）</td>
+<td style="text-align: left;">历史预算示例。报价前逐项复核模型版本、缓存命中比例、输入与输出单价和适用日期。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（缓存击穿反模式）</strong></td>
@@ -2952,7 +2999,7 @@ window.MathJax = {
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构与五级许可拉取策略</h3>
 <p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。同步实施<strong>五级许可门禁</strong>：<code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code></strong>（默认拒绝稀疏检出，专防 GPL-3.0 强传染）、<code>non_commercial_research</code> 与 <code>closed_api_metadata_only</code>。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
 <p>须严格区分“源码只读检出许可”与“商业生产部署许可”：<code>open-mmlab/Amphion</code> 与 <code>KwaiVGI/LivePortrait</code> 的源码树本身均为 MIT，因此在只读源码检出层归属 <code>permissive</code>；但若商用其配套 <code>Emilia</code> 权重（见 <code>L05</code>）或内嵌 <code>InsightFace</code> 检测器（见 <code>L11</code>），仍将触发非商用传染陷阱。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（分类编号 / 领域分类）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（分类编号 / 领域分类）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">分类编号</th>
@@ -3017,7 +3064,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-3">3.3 二十五类高危四层开源许可陷阱总账（<code>L01</code>–<code>L25</code>）</h3>
 <p>下表涵盖语音、全模态、音乐音效、端侧运行时与临床生物声学全栈，作为项目立项前的强制合规自查清单：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（编号 / 涉及项目 / 仓库）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（编号 / 涉及项目 / 仓库）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">编号</th>
@@ -3207,7 +3254,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-3-4">3.4 已核验的 18 组上游规范仓库迁移路径</h3>
 <p>撰文与自动化拉取脚本应统一采用下表右侧的规范权威地址，避免沿用旧组织名、废弃客户端包或论文简称导致 404：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 25（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（常见旧简称 / 迁移前路径 / 核验规范权威地址（写入 SOURCES.lock.json））"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">常见旧简称 / 迁移前路径</th>
@@ -3312,7 +3359,7 @@ window.MathJax = {
 <h2 id="sec-4">4. 全书取证级引用勘误与永久 CI 禁用门禁总账（<code>[B-官方文档与论文]</code>）</h2>
 <p>全书经 <code>2026-12-08</code> 对全仓与审校报告共计 901 个唯一 arXiv 编号实施 100% 官方页面直连核验，确立零容忍 CI 引用门禁。以下正文与表格仅列<strong>经一手源核验的唯一权威正解</strong>；全部 21 项禁用编号与 6 项退役/虚构缩写按 <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> 门禁规则单独收录于 §4.3 机器可读围栏块中，确保正文中零触发。</p>
 <h3 id="sec-4-1">4.1 高易错论文编号、误映射真实论文与规范基准名权威正解表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 26（研究对象 / 权威核验编号 / 规范名称）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（研究对象 / 权威核验编号 / 规范名称）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">研究对象</th>
@@ -3429,7 +3476,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-4-2">4.2 关键技术规格、作者归属与同名文献消歧真值表</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 27（序号 / 模型 / 文献）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 28（序号 / 模型 / 文献）"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">序号</th>
@@ -3549,7 +3596,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -4239,6 +4286,8 @@ window.MathJax = {
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -4340,6 +4389,26 @@ window.MathJax = {
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

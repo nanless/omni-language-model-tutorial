@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ac1368b3c86f">
+<meta name="tutorial-source-digest" content="4cbe3d90444c">
 <title>第 2 章 · 听觉前端、自监督编码器与跨模态投影 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -691,13 +706,13 @@ $$</p>
 \Delta^2 \mathbf{c}_\ell = \frac{\sum_{d=1}^{W_\Delta} d\left(\Delta \mathbf{c}_{\ell + d} - \Delta \mathbf{c}_{\ell - d}\right)}{2 \sum_{d=1}^{W_\Delta} d^2}
 \tag{2-7}
 $$</p>
-<p>用跨帧中心化样本协方差 $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ 量化去相关效果。满秩正交旋转 $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ 严格保持弗罗贝尼乌斯范数不变，据此定义非对角协方差能量占比：</p>
+<p>用跨帧中心化样本协方差 $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ 量化去相关效果。满秩正交旋转 $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ 严格保持弗罗贝尼乌斯范数不变，据此定义非对角协方差范数比：</p>
 <p id="eq-2-8" class="equation-anchor">$$
 \|\mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top\|_F = \|\mathbf{\Sigma}\|_F, \qquad
 \rho_{\mathrm{off}}(\mathbf{\Sigma}) = \frac{\|\mathbf{\Sigma} - \operatorname{diag}(\mathbf{\Sigma})\|_F}{\|\mathbf{\Sigma}\|_F} \in [0, 1)
 \tag{2-8}
 $$</p>
-<p>在 <code>E02-03</code> 的 $40$ 通道合成元音实验上，原始对数梅尔谱的非对角能量占比高达 $0.9225$，经正交 DCT-II 旋转后在总能量守恒下直接降至 $0.7821$。这正是 HuBERT 第 1 轮离线聚类采用 39 维 MFCC 作为欧氏 $k$-means 初始特征的深层数学动因。</p>
+<p>在 <code>E02-03</code> 的 40 通道合成元音上，<a class="eq-ref" href="#eq-2-8">式 (2-8)</a> 的非对角范数比从 0.9225 降至 0.7821。它只对非零协方差有定义。保留全部系数时，正交变换保留欧氏距离，改变的是坐标；仅靠旋转无法改进欧氏聚类目标。试取两个独立通道，方差分别为 1、4。二带 DCT-II 输出为和与差各除以 $\sqrt{2}$，互协方差从 0 变为 $(1-4)/2=-1.5$，总范数仍为 $\sqrt{17}$。可见能否去相关取决于输入分布，截取前 13 维又是另一项操作。</p>
 <p>然而，现代二维卷积网络（AuT、FastConformer）与视觉 Transformer（Audio-MAE、BEATs）却几乎全部放弃 MFCC，直接输入对数梅尔谱。原因在于 DCT-II 是全局频率轴混合：当说话人音高或共振峰沿频率轴上移 $2$ 格时，梅尔谱上只是<strong>局部像素平移</strong>（小卷积核和 2D 频谱块极易捕获），而在 MFCC 中却会引发全部 $13$ 维系数的全局震荡，彻底破坏局部频域平移等变性。</p>
 <h3 id="sec-2-1-4">2.1.4 物理信息保留探针：帧能量、自相关 $f_0$ 与梅尔伪逆重建</h3>
 <p>梅尔滤波器组通过加权平均丢弃了相位 $\phi[k, \ell]$，也在高频区域抹平了单个谐波峰。那么基频音高 $f_0$、响度包络与共振峰究竟留下了多少？我们用三把可复算的物理探针逐一验证。</p>
@@ -965,7 +980,7 @@ $$</p>
 \mathrm{Purity}(z, y) = \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t \in \{1,\dots,T\} : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
 \tag{2-20}
 $$</p>
-<p>纯度越近 $1$，说明该层特征对目标属性越容易线性或欧氏可分。在 <code>E02-09</code> 的原始梅尔谱上四元音纯度为 $0.7000$，证明低层声学谱仍受基频与过渡帧干扰，需要深层 Transformer 继续提纯。</p>
+<p>纯度衡量给定分簇的多数票命中率。<code>E02-09</code> 的四元音纯度 0.7000 只描述这批样本与这次聚类。取正方形四个顶点，给同一对角线上的两点同一个标签，两对标签不同。每点单独成簇，纯度就是 1，但两条对角线交于中心，两类凸包相交，任何一条直线都无法分开两类。比较层间纯度要固定样本、簇数和聚类协议。</p>
 <h3 id="sec-2-3-2">2.3.2 wav2vec 2.0 对比 InfoNCE 与 HuBERT 掩码离散预测</h3>
 <blockquote>
 <p><strong>前置微桥接：InfoNCE 与 Gumbel-Softmax 直觉</strong>。<strong>InfoNCE</strong> 把无标注表征学习变成一场“$1$ 个正例对 $N_{\mathrm{neg}}$ 个干扰项”的分类竞赛，温度 $\kappa$ 控制分数尖锐度（跨模态对比对齐详见第 7 章 §7.1）；<strong>Gumbel-Softmax</strong>（<code>arXiv:1611.01144</code>）在离散对数几率上叠加 Gumbel 噪声并用退火 Softmax 近似离散选码，使前向近似挑词、反向仍可传梯（量化梯度流详见第 3 章 §3.1）。</p>
@@ -1088,7 +1103,7 @@ $$</p>
 <li><strong>最后看右图 (b) 的双纵轴（词表数 $K$ 扫描）</strong>：横轴为对数刻度 $K \in \{4, 8, 16, 32, 64, 128\}$（对应码率 $50 \log_2 K\ \mathrm{bps}$）。绿实线（左轴音素纯度）从 $K=4$ 的 <code>33.2%</code> 跃升至 $K=16$ 的 <code>76.4%</code> 后迅速进入平缓饱和平台（覆盖全部 $12$ 类合成音素后继续扩 $K$ 收益递减）；而金虚线（右轴量化 MSE）则持续从 <code>0.80</code> 降至 <code>0.10</code>，说明继续增大 $K$ 主要是在刻画声学细粒度而非语义类别。</li>
 </ol>
 <blockquote>
-<p><strong>口径区分提示</strong>：<a class="fig-ref" href="#fig-11">图 11</a> 展示的是 12 层、12 音素的全程层深扫描；而章末练习 <code>E02-11</code> 是一个便于零 GPU 手工核验的 3 层、4 音素最小探针，其浅→中→顶三层音素纯度依次为 <code>0.2500 → 1.0000 → 0.7969</code>，说话人纯度从浅层 <code>1.0000</code> 骤降至中层 <code>0.2500</code>，二者验证了同一倒 U 形物理规律。</p>
+<p><a class="fig-ref" href="#fig-11">图 11</a> 扫描 12 层、12 个音素。<code>E02-11</code> 另用 3 层和 4 个音素，浅、中、顶层的音素纯度为 <code>0.2500 → 1.0000 → 0.7969</code>，说话人纯度为 <code>1.0000 → 0.2500 → 0.390625</code>。这是两套模拟，不能据此推断真实网络必然呈同样的层间变化。</p>
 </blockquote>
 <p>因此，下游若需要语义蒸馏或识别，应锁定中高层特征；若需兼顾说话人识别、情感与内容，可采用 SUPERB 的可学习层加权融合（仅新增 $L$ 个标量参数，例如 24 个浮点数）：</p>
 <p id="eq-2-24" class="equation-anchor">$$
@@ -1183,6 +1198,7 @@ $$</p>
 \tag{2-28}
 $$</p>
 <p>在我们的 $10\ \mathrm{s}$ 锚点上，设定因果左填充 $p_L = k - 1, p_R = 0$ 与 $r = 4$，输出同样为精确的 <strong><code>125 token</code>（$12.5\ \mathrm{Hz}$）</strong>，且 <code>E02-12</code> 实测对未来位置注入 $+10.0$ 强扰动后，前 $11$ 帧变化为精确的 <strong>$0.0$</strong>。</p>
+<p><strong>有限序列的末端</strong>。核宽 5 时，第 124 步读 492～496，500 帧中的末三帧未用。若需覆盖尾帧，可在流结束时指定 <code>flush_tail=True</code>，右补一个零使第 125 步覆盖 496～500，共 126 步。一般在核宽不小于步长时，右补 $(1-T')\bmod r$ 个零即可。连续分块须保存前 4 帧与全局步幅相位，逐块独立调用会重置两者。仅在流结束时补齐。</p>
 <p><strong>长音频序列膨胀瓶颈</strong>：$12.5\ \mathrm{Hz}$ 虽然流式友好，但在 $10$ 分钟长音频上仍占 $7{,}500$ token，比纯文本长 $5$ 倍。能否把每段局部音频摘要成更少的 token？</p>
 <h3 id="sec-2-4-3">2.4.3 第三类：窗口级 Q-Former 交叉注意力重采样（Window Q-Former）</h3>
 <p><strong>用“固定问题清单”做局部摘要</strong>。源于 <strong>BLIP-2</strong>（<code>arXiv:2301.12597</code>）与 <strong>Flamingo</strong>（<code>arXiv:2204.14198</code>）的全局重采样器，其直觉极其好懂：训练一组可学习的查询向量 $\mathbf{Q}$（就像提前拟好 $N_q$ 个固定问题：“这段里说了什么内容？情绪如何？”），让它们用交叉注意力去检索音频帧并带回定长摘要。但如果全局共享一套查询，遇到比训练时更长的音频，查询会被严重稀释而崩溃。</p>
@@ -1367,7 +1383,7 @@ $$</p>
 <td>Voxtral Realtime 因果编码器 / 因果 FastConformer</td>
 <td><code>4×</code> 帧拼接 MLP（<code>1280×4→3072</code>）/ 因果步幅 Conv</td>
 <td>12.5 Hz（80 ms）</td>
-<td>零未来前瞻，严守流式因果底线；全双工调度见第 9～10 章</td>
+<td>按组末帧标时可避免使用未来帧，全双工调度见第 11～12 章</td>
 </tr>
 <tr>
 <td><strong>超长录音（10 分钟～数小时）问答</strong></td>
@@ -1435,7 +1451,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
-<li>每个三角滤波器横跨<strong>两段</strong>梅尔步长 $(f_b, f_{b+2})$，由抽屉原理：仅当完整开区间宽度 $W_b = f_{b+2} - f_b > \Delta f = f_s / N_{\mathrm{fft}}$ 时，才保证至少落入 $1$ 个内部非零频点；一旦 $W_b \lt  \Delta f$，开区间就会卡在相邻频点缝隙里坍缩为全零行！</li>
+<li>对第 $b$ 带，若存在整数频点 $k$ 满足 $f_b\lt k\Delta f\lt f_{b+2}$，该行就非空。底宽大于网格间距足以保证非空。宽度更小时看位置，例如间距 40 Hz，开区间 (39, 41) Hz 仍含 40 Hz，(0, 40) Hz 只有端点落在网格上。</li>
 <li>HTK 在 $8{,}000\ \mathrm{Hz}$ 为 $2840.0237\ \mathrm{mel}$（$\Delta m \approx 22.0157\ \mathrm{mel}$），首节点 $f_1 \approx 13.81\ \mathrm{Hz}$、第二节点 $f_2 \approx 27.89\ \mathrm{Hz}$；而 Slaney 在 $1\ \mathrm{kHz}$ 以下恒定线性，每步 $\approx 23.3828\ \mathrm{Hz}$。</li>
 </ol>
 </details>
@@ -1448,7 +1464,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>（2）抽屉原理空带实测</strong>：在 <code>N_fft = 400</code>（$\Delta f = 40.0\ \mathrm{Hz}$）下，HTK 因 $27.89 \lt  40.0$ 出现 <strong>$4$ 个全零空带</strong>即便升到 <code>N_fft = 512</code>、$\Delta f = 31.25\ \mathrm{Hz}$，仍残留 <strong>$1$ 个空带</strong>。，而 Slaney 因 $46.77 > 40.0$ 在 <code>N_fft = 400</code> 下恰好 <strong><code>0</code> 个空带</strong>；但若改用 $16\ \mathrm{ms}$ 短窗 <code>N_fft = 256</code>（$\Delta f = 62.5\ \mathrm{Hz} > 46.77\ \mathrm{Hz}$），Slaney 同样爆发 <strong>$13$ 个全零空带</strong>！</li>
+<li><strong>（2）逐带枚举</strong>。按 <code>N_fft = 256 / 400 / 512 / 1024</code> 排列，HTK 空带数为 <strong>14 / 4 / 1 / 0</strong>，Slaney 为 <strong>13 / 0 / 0 / 0</strong>。400 点时首个 HTK 三角形止于 27.89 Hz，未及首个正频点 40 Hz，Slaney 最窄底宽 46.77 Hz 已跨过一步。</li>
 <li><strong>（3）<code>N_fft = 1024</code> 零填充修复</strong>：$\Delta f_{1024} = \mathbf{15.625\ \mathrm{Hz}} \lt  27.8901\ \mathrm{Hz}$，两套标度空滤波器全部归零（<strong>$0$ 个</strong>）；平坦白噪声下 Slaney 顶/底 $1/4$ 通道均值比为 <strong>$1.001\times$</strong>，而 HTK 等峰高高达 <strong>$6.525\times$</strong>。</li>
 </ul>
 </details>
@@ -1476,7 +1492,7 @@ $$</p>
 </details>
 <p><a id="e02-03"></a></p>
 <h4 id="e02-03-heading">E02-03：正交 DCT-II 矩阵与 39 维 MFCC 协方差去相关验证</h4>
-<p><strong>题目</strong>（零 GPU 代码实验）：在 <code>E02-02</code> 的 $80$ 帧 $16\ \mathrm{kHz}$ 语音上提取 $40$ 频带对数梅尔谱（$N_{\mathrm{fft}} = 400, H = 160$），按<a class="eq-ref" href="#eq-2-6">式 (2-6)</a> 构造 $40 \times 40$ 正交 DCT-II 矩阵 $\mathbf{C}$，按<a class="eq-ref" href="#eq-2-7">式 (2-7)</a> 取 $W_\Delta = 2$ 拼接前 $13$ 维静态倒谱及其 $\Delta$、$\Delta^2$ 构成 39 维 MFCC。验证 $\|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}\|_\infty$、39 维矩阵形状，以及<a class="eq-ref" href="#eq-2-8">式 (2-8)</a> 非对角协方差能量比的变化。</p>
+<p><strong>题目</strong>（零 GPU 代码实验）：在 <code>E02-02</code> 的 $80$ 帧 $16\ \mathrm{kHz}$ 语音上提取 $40$ 频带对数梅尔谱（$N_{\mathrm{fft}} = 400, H = 160$），按<a class="eq-ref" href="#eq-2-6">式 (2-6)</a> 构造 $40 \times 40$ 正交 DCT-II 矩阵 $\mathbf{C}$，按<a class="eq-ref" href="#eq-2-7">式 (2-7)</a> 取 $W_\Delta = 2$ 拼接前 $13$ 维静态倒谱及其 $\Delta$、$\Delta^2$ 构成 39 维 MFCC。验证 $\|\mathbf{C}\mathbf{C}^\top - \mathbf{I}_{40}\|_\infty$、39 维矩阵形状，以及<a class="eq-ref" href="#eq-2-8">式 (2-8)</a> 非对角协方差范数比的变化。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1493,7 +1509,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>去相关效果</strong>：非对角协方差能量占比从原始对数梅尔谱的 <strong>$0.9225$</strong> 降至 DCT-II 旋转后的 <strong>$0.7821$</strong>（总弗罗贝尼乌斯能量严格守恒）。</li>
+<li><strong>去相关效果</strong>：非对角协方差范数比从原始对数梅尔谱的 <strong>$0.9225$</strong> 降至 DCT-II 旋转后的 <strong>$0.7821$</strong>（弗罗贝尼乌斯范数严格守恒）。</li>
 </ul>
 </details>
 <p><a id="e02-04"></a></p>
@@ -1660,7 +1676,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
-<li>$4$ 类均匀随机猜测的纯度下界为 $1/4 = 0.25$；对比中层音素纯度上升与说话人纯度下降的此消彼长关系。</li>
+<li>四类标签的最大占比至少为 0.25。逐簇求最大值再累加，随机分簇的样本纯度也可能高于这个下界。</li>
 <li><strong>易错点</strong>：本题是 3 层 4 音素最小可控探针，不要把本题数值与<a class="fig-ref" href="#fig-11">图 11</a>（12 层 12 音素仿真，<code>89.2%→40.6%</code>）混淆。</li>
 </ol>
 </details>
@@ -1673,12 +1689,12 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>层级演化</strong>：浅→中→顶三层<strong>音素纯度</strong>依次为 <strong><code>0.2500 → 1.0000 → 0.7969</code></strong>（倒 U 形）；<strong>说话人纯度</strong>从浅层 <strong><code>1.0000</code></strong> 骤降至中层 <strong><code>0.2500</code></strong>。</li>
+<li><strong>层级演化</strong>。以种子 2026 合成 64 帧，各层以种子 7 分四簇。复用同一层的指派，浅、中、顶层音素多数票为 16、64、51，纯度为 <code>0.2500 → 1.0000 → 0.7969</code>。说话人多数票为 64、16、25，纯度为 <code>1.0000 → 0.2500 → 0.390625</code>。</li>
 </ul>
 </details>
 <p><a id="e02-12"></a></p>
 <h4 id="e02-12-heading">E02-12：帧堆叠 MLP 与严格因果步幅 Conv1D 的未来泄漏测试</h4>
-<p><strong>题目</strong>（手算 + 零 GPU 单测）：输入特征形状为 $(B = 2, T' = 100, d_a = 16)$，目标维度 $d_{\mathrm{llm}} = 24$、下采样倍率 $r = 4$。（1）按<a class="eq-ref" href="#eq-2-27">式 (2-27)</a> 的帧堆叠 MLP（隐层 $32$ 维）与<a class="eq-ref" href="#eq-2-28">式 (2-28)</a> 的严格因果卷积（核宽 $k = 5$、步幅 $r = 4$），求两者输出形状；（2）在原始输入 $t \ge 41$ 处全部注入 $+10.0$ 强扰动，检验因果卷积前 $11$ 个输出步（下标 $0 \sim 10$）的最大绝对变化量。</p>
+<p><strong>题目</strong>（手算 + 零 GPU 单测）：输入特征形状为 $(B = 2, T' = 100, d_a = 16)$，目标维度 $d_{\mathrm{llm}} = 24$、下采样倍率 $r = 4$。（1）按<a class="eq-ref" href="#eq-2-27">式 (2-27)</a> 的帧堆叠 MLP（隐层 $32$ 维）与<a class="eq-ref" href="#eq-2-28">式 (2-28)</a> 的严格因果卷积（核宽 $k = 5$、步幅 $r = 4$），求两者输出形状；（2）在原始输入 $t \ge 41$ 处全部注入 $+10.0$ 强扰动，检验因果卷积前 $11$ 个输出步（下标 $0 \sim 10$）的最大绝对变化量。（3）若需保留尾帧，流结束时应补几个零？</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1689,7 +1705,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ul>
-<li><strong>（1）输出形状</strong>：帧堆叠 MLP 与因果步幅卷积均输出 <strong><code>(2, 25, 24)</code></strong>（因果卷积 $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$）。</li>
+<li><strong>（1）输出形状</strong>：帧堆叠 MLP 与因果步幅卷积均输出 <strong><code>(2, 25, 24)</code></strong>（因果卷积 $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$）。（3）最后一步只读到第 96 号输入。结束时右补 1 帧零，形状变为 <code>(2, 26, 24)</code>。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1801,7 +1817,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="01_problem-definition.html">← 第 1 章 · 从波形到全模态智能：问题定义与六大范式</a><a href="03_neural-codecs-tokenizers.html">第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ac1368b3c86f</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
     </footer>
   </main>
 </div>
@@ -2491,6 +2507,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2592,6 +2610,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");
