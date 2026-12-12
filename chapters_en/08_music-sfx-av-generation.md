@@ -715,7 +715,7 @@ Setting $\mathbf{W}_{\mathrm{mod}} = \mathbf{0}$ and $\mathbf{b}_{\mathrm{mod}} 
 <details>
 <summary>✅ Final Answer</summary>
 
-Running `.venv/bin/python -m codes.chapters.ch08.chapter08_experiments` for `E08-01` confirms:
+Running `.venv/bin/python -m codes.chapters.ch08.chapter08_experiments --lang en` for `E08-01` confirms:
 
 - Zero-init max output error is exact **`0.0`**, with central finite-difference $8\times 8$ Jacobian deviation from $\mathbf{I}_8$ at just **`1.4×10^-10`**;
 - Switching to random $\sigma = 0.25$ modulation weights opens the gate to $\|\boldsymbol{\alpha}_1\|_2 = \mathbf{0.410798}$ and displaces latents by $\|\mathbf{Z} - \mathbf{X}\|_2 = \mathbf{1.791313}$.

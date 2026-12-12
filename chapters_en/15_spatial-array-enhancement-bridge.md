@@ -811,7 +811,7 @@ Using Eqs. `(15-1)`–`(15-2)` (MVDR diagonal loading $10^{-6}$), compute output
 
 1. Construct far-field steering vectors as $a_m(\theta) = \exp\!\bigl(-\mathrm{j}2\pi f m d \sin\theta / c\bigr)$: $\theta_s = 0^\circ$ gives $\mathbf{a}_s = [1, 1, 1, 1]^\top$, while $\theta_i = +45^\circ$ gives an inter-element phase step of roughly $1.036\,\mathrm{rad}$.
 2. Form interference-plus-noise covariance $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_4$, then solve Eq. `(15-2)` for $\mathbf{w}_{\mathrm{MVDR}}$.
-3. Any weight vector $\mathbf{w}$ achieves $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2 |\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2 |\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2 \|\mathbf{w}\|_2^2}$. Run `.venv/bin/python -m codes.chapters.ch15.chapter15_experiments` to verify `E15-01`.
+3. Any weight vector $\mathbf{w}$ achieves $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2 |\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2 |\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2 \|\mathbf{w}\|_2^2}$. Run `.venv/bin/python -m codes.chapters.ch15.chapter15_experiments --lang en` to verify `E15-01`.
 
 </details>
 

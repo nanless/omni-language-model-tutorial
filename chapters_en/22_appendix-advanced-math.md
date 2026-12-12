@@ -154,7 +154,7 @@ With common support, finite second moments and $\operatorname{Var}(X)>0$, expand
 
 In the four-outcome example in `verify_gate3.py`, KL is `0.123622` and variance falls from `0.251042` to `0.004016`, a factor of `62.5`. With policy $[0.99,0.01]$ and uniform reference, both estimators remain unbiased while variance rises from about $0.209$ to $19.958$.
 
-For GRPO group-relative advantages $\hat{A}_j = (r_j - \mu_R)/(\sigma_R + \delta)$, within-group advantages always sum to zero ($\sum_{j=1}^G \hat{A}_j = 0$, verified to `1.11e-16`). Whenever all $G$ rollouts tie on reward (all right or all wrong), every numerator vanishes and gradients freeze completely (zero-variance collapse, with maximum absolute advantage strictly $0.0$).
+For GRPO group-relative advantages $\hat{A}_j = (r_j - \mu_R)/(\sigma_R + \delta)$, within-group advantages always sum to zero ($\sum_{j=1}^G \hat{A}_j = 0$, verified to `1.11e-16`). Whenever all $G$ rollouts tie on reward (all right or all wrong), every numerator vanishes and the advantage term has zero gradient. The KL penalty can still contribute a gradient, as in E10-11.
 
 In sparse MoE omni models, router-boundary flips inject independent log-probability spikes $\Delta_{j,t} = \ln\frac{\pi_\theta(y_{j,t}\mid\cdot)}{\pi_{\mathrm{old}}(y_{j,t}\mid\cdot)}$ on individual tokens. Under $\Delta_{j,t} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_{\mathrm{jit}}^2)$, use the Gaussian moment-generating function $\mathbb{E}[e^{tX}] = \exp(t^2\sigma^2/2)$ for $X \sim \mathcal{N}(0,\sigma^2)$ at $t=1, 2$ to get the exact log-normal variance:
 
@@ -365,7 +365,7 @@ $$\begin{aligned}
 \operatorname{Var}(h) &= \operatorname{Var}(g_w) + \operatorname{Var}(g_l) - 2\,\operatorname{Cov}(g_w, g_l).
 \end{aligned} \tag{22-22}$$
 
-Think of antithetic pairing as a seesaw: whenever loss rises monotonically with mask rate, $u=0.2$ (below mean) and $1-u=0.8$ (above mean) sit on opposite sides and cancel linear slope noise identically when averaged.
+A linear loss has a constant pair average at $u$ and $1-u$. A nonlinear monotone loss need not straddle its mean at every pair. For $h(u)=u^{20}$, both $h(0.2)$ and $h(0.8)$ are below $1/21$.
 
 Take linear loss curves $g_w(\tau) = -(0.30 + 1.0\tau)$ and $g_l(\tau) = -(0.65 + 1.1\tau)$, whose true margin is $+0.40$. A hand-worked $K=2$ example shows both variance hedges immediately:
 
@@ -375,7 +375,9 @@ Take linear loss curves $g_w(\tau) = -(0.30 + 1.0\tau)$ and $g_l(\tau) = -(0.65 
 | Shared times (no antithetic pairing) | $(0.20,\ 0.85)$ | $(0.20,\ 0.85)$ | $+0.4025$ | $+0.0025$ (sharp drop) |
 | **VRPO shared + antithetic pair** | $(0.20,\ 0.80)$ | $(0.20,\ 0.80)$ | **`+0.4000`** | **`0.0000` (linear trend cancels)** |
 
-Whenever $h(\tau)$ is nearly monotone, $\operatorname{Cov}(h(u), h(1-u)) < 0$. For linear $h(\tau)$, antithetic variance collapses to machine zero (`3.36e-32` in `verify_gate3.py`). Even with nonlinear quadratic curvature (true margin `0.416667`), VRPO stays unbiased (**`0.416665`**) while slashing variance from **`0.086902`** down to **`6.97e-06`**—a **`12,475.0×`** reduction.
+For square-integrable monotone $h$ and independent uniform $U,V$, the product $(h(U)-h(V))(h(1-U)-h(1-V))$ is nonpositive. Its expectation equals twice the covariance by expansion. The covariance is strictly negative if $h$ is not almost surely constant. Near-monotonicity alone gives no such guarantee. With $h(u)=(u-0.5)^2$ the pair repeats one value and has twice the variance of the mean of two independent draws.
+
+For linear $h(\tau)$, antithetic variance collapses to machine zero (`3.36e-32` in `verify_gate3.py`). Even with nonlinear quadratic curvature (true margin `0.416667`), VRPO stays unbiased (**`0.416665`**) while slashing variance from **`0.086902`** down to **`6.97e-06`**—a **`12,475.0×`** reduction.
 
 > **Section Failure Boundary**: Eq. `(22-20)` approximates multi-token parallel unmasking with a conditionally independent factorized reverse step. Unmasking too many strongly correlated neighboring audio tokens simultaneously opens a joint entropy gap that causes timbre jitter, requiring confidence-guided multi-step schedules or block-diffusion hybrids.
 
@@ -732,7 +734,7 @@ $$\begin{aligned}
 \Longrightarrow\quad \mathbb{E}[W] &= \frac{\mathbb{E}[U^2] - \mathbb{E}[I^2]}{-2\,\mathbb{E}[U]} = \frac{\sigma_U^2 + (\mathbb{E}[U])^2 - \mathbb{E}[I^2]}{2\,(1/\lambda - \mathbb{E}[S])}.
 \end{aligned} \tag{22-46}$$
 
-**Key bridge (`(21-46) → (21-47)`): why does Kingman calibrate $c_a^2 / \rho_{\mathrm{util}}$ to $\rho_{\mathrm{util}}\,c_a^2$?** Plugging $\sigma_U^2 = (c_s^2 + c_a^2 / \rho_{\mathrm{util}}^2)\mathbb{E}[S]^2$ and $1/\lambda - \mathbb{E}[S] = \frac{1-\rho_{\mathrm{util}}}{\rho_{\mathrm{util}}}\mathbb{E}[S]$ into Eq. `(22-46)` and naively dropping $(\mathbb{E}[U])^2 - \mathbb{E}[I^2]$ gives:
+**Key bridge (`(22-46) → (22-47)`): why does Kingman calibrate $c_a^2 / \rho_{\mathrm{util}}$ to $\rho_{\mathrm{util}}\,c_a^2$?** Plugging $\sigma_U^2 = (c_s^2 + c_a^2 / \rho_{\mathrm{util}}^2)\mathbb{E}[S]^2$ and $1/\lambda - \mathbb{E}[S] = \frac{1-\rho_{\mathrm{util}}}{\rho_{\mathrm{util}}}\mathbb{E}[S]$ into Eq. `(22-46)` and naively dropping $(\mathbb{E}[U])^2 - \mathbb{E}[I^2]$ gives:
 
 $$\frac{\sigma_U^2}{2\,(1/\lambda - \mathbb{E}[S])} = \frac{\rho_{\mathrm{util}}\, c_s^2 + c_a^2 / \rho_{\mathrm{util}}}{2\,(1 - \rho_{\mathrm{util}})}\,\mathbb{E}[S].$$
 

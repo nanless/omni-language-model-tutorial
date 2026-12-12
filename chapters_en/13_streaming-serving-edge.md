@@ -955,7 +955,7 @@ Balanced partitioning lifts 99% SLO goodput by `47.3%` over unpartitioned serial
 
 #### E13-07 `[Zero-GPU Lab]`: Symmetric/Asymmetric Uniform Quantization and Per-Channel Outlier Rescue
 
-Run `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments` to reproduce `E13-07` (seed `1207`) per Eqs. `(13-9)`–`(13-11)` and hand-check the first sinusoid law:
+Run `.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --lang en` to reproduce `E13-07` (seed `1207`) per Eqs. `(13-9)`–`(13-11)` and hand-check the first sinusoid law:
 
 1. Symmetric INT8 and INT4 SQNR on a 4096-sample sinusoid $\sin(7t)$ vs. theory $6.02 B + 1.76\ \mathrm{dB}$;
 2. Symmetric vs. asymmetric INT4 SQNR on 2048 positive-skewed ReLU activations $\max(0, \mathcal{N}(0.5, 1))$;

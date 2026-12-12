@@ -801,7 +801,7 @@ Thus directional asymmetry is exact $0.0$, total loss is $\mathcal{L}_{\mathrm{C
 When $S_{ij} \equiv 0$, every $L_{ij} = 0$ for any $T_{\mathrm{temp}} > 0$ and Softmax becomes uniform $1/4$, yielding exact $-\ln(1/4) = \ln 4 \approx 1.386294\ \mathrm{nats}$ ($0.0$ error).
 
 - **Engineering takeaway**. A larger batch raises the ceiling on the estimate. Use `batch2` for this exercise, `batch3` for the three-pair extension at temperature 0.10 and `orth4` for the orthogonal limit.
-- **Reproduce**: Run `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` to verify `E07-01`.
+- **Reproduce**: Run `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en` to verify `E07-01`.
 
 </details>
 
@@ -833,7 +833,7 @@ From Eq. (7-5), $\nabla_{\mathbf{a}_i}\mathcal{L}_{\mathrm{CLAP}} = \left(\mathb
 <details>
 <summary>✅ Final Answer</summary>
 
-Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-02` gives a maximum elementwise audio gradient error of **$1.62\times 10^{-9}$** and temperature gradient error of **$3.75\times 10^{-8}$**, confirming Eq. (7-5):
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en` for `E07-02` gives a maximum elementwise audio gradient error of **$1.62\times 10^{-9}$** and temperature gradient error of **$3.75\times 10^{-8}$**, confirming Eq. (7-5):
 
 | Temperature $T_{\mathrm{temp}}$ | Symmetric InfoNCE Loss (nats) | Softmax Regime & Gradient Behavior |
 |---|---|---|
@@ -873,7 +873,7 @@ Since $\mathbf{q}_1 \perp \mathbf{q}_6$, $\|\mathbf{t}_6\|_2 = \sqrt{0.85^2 + 0.
 <details>
 <summary>✅ Final Answer</summary>
 
-Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-03` confirms both zero-shot top-1 accuracy and bidirectional Recall@1 reach **`1.0000`**. Across the six classes, the mean top-1 cosine margin is **`0.6341`**, whereas the minimum margin shrinks to **`0.3608`** between the coupled *alarm* and *siren* classes.
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en` for `E07-03` confirms both zero-shot top-1 accuracy and bidirectional Recall@1 reach **`1.0000`**. Across the six classes, the mean top-1 cosine margin is **`0.6341`**, whereas the minimum margin shrinks to **`0.3608`** between the coupled *alarm* and *siren* classes.
 
 - **Parameter exploration**: Raise the siren blend coefficient from `0.35` to `0.65` in code to watch the minimum margin and top-1 accuracy break down. In practice, write finer acoustic prompt templates (e.g., pulsed beep vs. continuous pitch-sweeping wail) for confusable classes.
 
@@ -946,7 +946,7 @@ Because the two halves contain the same local acoustic frames permuted in time (
 <details>
 <summary>✅ Final Answer</summary>
 
-Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-05` gives global mean-pooled cosine **`1.000000`**, whereas flattening the time-ordered spectrogram drops cosine to **`0.0001`** (nearly orthogonal). The energy centroid delay $\Delta t = t_{\mathrm{low}} - t_{\mathrm{high}}$ reads **`+0.4112 s`** in Half 1 (alarm then chime) and flips sign to **`-0.6488 s`** in Half 2 (chime then alarm).
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en` for `E07-05` gives global mean-pooled cosine **`1.000000`**, whereas flattening the time-ordered spectrogram drops cosine to **`0.0001`** (nearly orthogonal). The energy centroid delay $\Delta t = t_{\mathrm{low}} - t_{\mathrm{high}}$ reads **`+0.4112 s`** in Half 1 (alarm then chime) and flips sign to **`-0.6488 s`** in Half 2 (chime then alarm).
 
 - **Engineering takeaway**: Audio QA and localization adapters must preserve strict temporal frame grids (as in Figure 110 Stage ③) with positional encodings.
 
@@ -1014,7 +1014,7 @@ High-arousal excited phonation combines tighter vocal folds with stronger high-f
 <details>
 <summary>🔑 Key Step</summary>
 
-Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments` for `E07-07` extracts the following acoustic fingerprints:
+Running `.venv/bin/python -m codes.chapters.ch07.chapter07_experiments --lang en` for `E07-07` extracts the following acoustic fingerprints:
 
 | Listening Clip | Mean Pitch $\bar{f}_0$ | Speaking Rate | Pause Ratio | Active Spectral Centroid | Relative Jitter |
 |---|---|---|---|---|---|

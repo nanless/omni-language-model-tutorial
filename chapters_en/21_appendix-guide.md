@@ -336,7 +336,7 @@ The 12 snapshots cover two faults per layer. Both layer-only `accuracy` and `joi
 
 This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py), followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.
 
-Because Appendix B serves as an **on-call triage reference**, these 12 incident-diagnostic cards (stable anchors `E21-01`–`E21-12` with collapsible hints and answers) are cross-indexed by fault layer (`L1`–`L6`) and analytical depth for **targeted lookup** during live debugging rather than sequential drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to reproduce every number in 0.03 seconds:
+Because Appendix B serves as an **on-call triage reference**, these 12 incident-diagnostic cards (stable anchors `E21-01`–`E21-12` with collapsible hints and answers) are cross-indexed by fault layer (`L1`–`L6`) and analytical depth for **targeted lookup** during live debugging rather than sequential drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` to reproduce every number in 0.03 seconds:
 
 | Tier | Exercise IDs | Core Triage Topics & Cross-Chapter Links |
 |---|---|---|
@@ -760,7 +760,7 @@ Pin static system prefixes to protect cache hit rates, and defer dedicated self-
 
 </details>
 
-The table summarizes 12 diagnostic problems. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` to also check the predicted layer and fault code on a separate set of 12 incident snapshots.
+The table summarizes 12 diagnostic problems. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` to also check the predicted layer and fault code on a separate set of 12 incident snapshots.
 
 | ID | Layer | Chapter Span | Core Quantitative Verification | Attributed Fault Code |
 |---|---|---|---|---|
@@ -791,7 +791,7 @@ After mastering the core spine and pure-NumPy experiments, practitioners face on
 
 > **First 30-Minute Cold-Start Checklist (Smooth Handoff to `HB-07`)**:
 >
-> 1. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` and check that all 12 snapshots match both layer and fault code.
+> 1. Run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` and check that all 12 snapshots match both layer and fault code.
 > 2. Open **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** and complete Workshop 1's Tier 0 `$0` local dry-run loop (verifying `GenerationFence` and `PhantomRollbackController` state transitions);
 > 3. Branch by available hardware: wire a microphone + API key to launch a live Track 1 WebRTC call, or prepare a 24 GiB GPU to run Track 2's 10-clip local overfitting sanity check.
 

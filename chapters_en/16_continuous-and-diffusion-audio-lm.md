@@ -617,7 +617,7 @@ At fixed budget $N_{\mathrm{mc}} = 8$ in `E16-13`, naive $1 \times 8$ allocation
 Read **Figure 74** from `(a)` to `(b)` in three steps:
 
 1. **Left panel `(a)` (same 8-forward budget; lower is better)**: Solid blue/teal bars read the left axis (`ELBO Adv. Variance`); hatched red bars read the right axis (`Jensen bias × 10^-3`). Moving from `Naive Budget Split` (`3.419` / `22.84`) to `VRPO Optimal Split` (`0.950` / `8.20`) and **VRPO Antithetic Pairing** (`0.575` / `3.56`, $\rho = -0.477$) cuts variance `5.94×` and Jensen bias `6.4×` at zero extra compute.
-2. **Right panel `(b)` (log-scale TTFA vs. duration)**: Across `2.5 s` to `30 s` audio (`12.5 Hz`), full-sequence discrete diffusion (red triangles) grows quadratically, crossing the `200 ms Real-Time Threshold` near `4 s` and surging past `2,240 ms` at `30 s`.
+2. **Panel (b)** starts at 2 s. With $L$ target frames at 12.5 Hz the full-sequence cost is $32[4+0.0004(32+L)^2]$ ms. It reaches 200 ms at 43 frames (3.44 s). At 4 s the model predicts 214.07 ms. These intermediate durations are calculated from the formula, not plotted samples.
 3. **Flat teal line (`Block Diffusion`, `17.2 ms`)**: Inter-block causal KV caching keeps TTFA invariant to total length—**`26.4×`** faster at **`10.24 s`** and **`130×`** faster at **`30 s`**—staying safely below the **`200 ms`** real-time line near the pure causal AR compute baseline (`4.0 ms`).
 
 <a name="sec-16-3-4"></a>
@@ -806,7 +806,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Continuous latents pack higher acoustic information density into compact single-stream sequences, preventing quadratic self-attention bloat.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-01`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-01`).
 
 </details>
 
@@ -852,7 +852,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Explicit negative flux supplies a gradient push for frame-to-frame change, breaking the lazy copying local minimum in continuous AR.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-02`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-02`).
 
 </details>
 
@@ -892,7 +892,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: $\sigma$-VAE noise must sit strictly inside $(\sigma_{\min}, \sigma_{\max}]$—too small triggers drift blow-up, too large erases acoustic information.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-03`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-03`).
 
 </details>
 
@@ -929,7 +929,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Ultra-low-frame-rate continuous latents directly unlock hour-scale multi-speaker podcasts inside standard 64k LLM contexts.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-04`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-04`).
 
 </details>
 
@@ -967,7 +967,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Self-distilling a two-time flow map collapses curved multi-step ODE integration into a single forward pass with zero curvature error.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-05`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-05`).
 
 </details>
 
@@ -1002,7 +1002,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Single-step LSD removes the per-frame NFE bottleneck, letting ~100M Pocket-TTS stream at ~`6×` real-time on laptop CPUs.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-06`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-06`).
 
 </details>
 
@@ -1037,7 +1037,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Asymmetric decoding absorbs bandwidth extension natively into AudioVAE V2, though $8\text{–}24\,\mathrm{kHz}$ highs are generative priors rather than physical sensor measurements.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-07`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-07`).
 
 </details>
 
@@ -1075,7 +1075,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Cosine scheduling lowers mask density and raises ELBO weight in the low-noise tail, allocating finer steps to final acoustic polishing.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-08`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-08`).
 
 </details>
 
@@ -1108,7 +1108,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Pairing 4–8+ parallel steps with uncertainty-aware ordering unlocks near-100% local acoustic coherence at a fraction of autoregressive step counts.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-09`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-09`).
 
 </details>
 
@@ -1143,7 +1143,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Freezing both flanks with coarticulation margins gives discrete diffusion native seamless in-place editing that causal AR cannot match.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-10`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-10`).
 
 </details>
 
@@ -1179,7 +1179,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: A single block-size knob $B_{\mathrm{blk}}$ continuously interpolates between streaming causal AR and bidirectional parallel diffusion.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-11`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-11`).
 
 </details>
 
@@ -1213,7 +1213,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Exact gradient verification secures a reliable backpropagation path before layering VRPO variance reduction on top.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-12`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-12`).
 
 </details>
 
@@ -1251,7 +1251,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Maximizing distinct timesteps and pairing antithetic draws stabilizes discrete-diffusion preference optimization at zero extra compute.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-13`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-13`).
 
 </details>
 
@@ -1285,7 +1285,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Continuous-time absorbing diffusion has zero variational slack in theory—practical quality hinges entirely on how well the bidirectional backbone captures cross-token mutual information.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments` (check key `E16-14`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-14`).
 
 </details>
 

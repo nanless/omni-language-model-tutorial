@@ -395,7 +395,7 @@ Keep the repository directory layout intact when opening Markdown files locally 
 - [ ] **Day 1**: Lower your volume, listen to all 4 A/B homepage contrasts, and trigger "Mandarin tone collapse" in Lab 1 and "cafe false barge-in" in Lab 4.
 - [ ] **Day 2**: Follow the [Quickstart (`00a`)](00a_quickstart.md) to set up `.venv` in 5 minutes and run `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav` to export and hear your own NumPy-synthesized `first_vowel.wav`.
 - [ ] **Day 3**: Run all four "Change One Line" experiments in the Quickstart and pick your canonical study track (**Track A, B, C, or D**) from Section 3 above.
-- [ ] **Day 4**: Complete [Chapter 0 Gate 1A (§0.1)](00_math-foundations.md#sec-0-1) and run `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises` to verify your setup.
+- [ ] **Day 4**: Complete [Chapter 0 Gate 1A (§0.1)](00_math-foundations.md#sec-0-1) and run `.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en` to verify your setup.
 - [ ] **Day 5**: Read [Chapter 1](01_problem-definition.md) and explain the 6,000× rate gap, the six paradigms, and the "voice tax" in your own words.
 - [ ] **Day 6**: On Track A, jump directly to Chapters 11–12 and 14; on Tracks B or C, advance to [Gate 1B (§0.2)](00_math-foundations.md#sec-0-2) and [Chapter 2](02_acoustic-frontends-ssl.md).
 - [ ] **Day 7**: Bookmark [Appendix A (Symbols)](20_appendix-symbols-math.md) and [Appendix B (Fault Triage)](21_appendix-guide.md) as permanent desk references as you progress.

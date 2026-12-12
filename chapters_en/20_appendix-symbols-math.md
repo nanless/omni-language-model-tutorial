@@ -549,7 +549,7 @@ This section examines 15 recurring real-world traps across omni-modal and speech
 2. **Backlog in panel (b).** Exercise `E20-08` adds `80 ms` of audio per hop. Dividing `100 ms` of work by the `320 ms` window gives a misleading `0.31`. Actual RTF is `1.25`, so the red line accumulates $125\times(100-80)=2500\ \mathrm{ms}$ over `10 s`. With an initially empty queue and fixed `64.8 ms` service time, RTF is `0.81`. The dashed teal line stays at zero backlog with `15.2 ms` spare per hop.
 3. **Zoom into the top-left inset bar chart inside Panel `(b)` (`E20-04 Even-L FSQ Dead`)**: Skipping pre-shift in even-level FSQ drops only $1/4$ of levels in `1D`, yet dead-code rates compound as $1 - (3/4)^D$ from `1D` to `6D`, reaching the red-highlighted **`68.4%`** already at `4D`.
 
-Because Appendix A is an **on-demand reference manual**, these 15 convention-audit cards (retaining stable anchors `E20-01`–`E20-15` with collapsible hints and answers) are indexed for **targeted lookup** when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` to verify all 15 cards in one pass:
+Because Appendix A is an **on-demand reference manual**, these 15 convention-audit cards (retaining stable anchors `E20-01`–`E20-15` with collapsible hints and answers) are indexed for **targeted lookup** when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en` to verify all 15 cards in one pass:
 
 | Tier | Exercise IDs | Core Triage Topics & Cross-Chapter Spiral Links |
 |---|---|---|
@@ -1142,7 +1142,7 @@ The $0.00\%$ figure comes solely from seven rules written line by line for this 
 
 </details>
 
-The summary table below gathers all 15 verification benchmarks; run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a` to audit every number locally:
+The summary table below gathers all 15 verification benchmarks; run `.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en` to audit every number locally:
 
 | Exercise | Trap Category | Flawed Baseline Measurement | Canonical Fix Measurement | Related Chapters |
 |---|---|---|---|---|

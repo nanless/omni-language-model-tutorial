@@ -487,7 +487,7 @@ Third, for every contiguous active segment exceeding $z[\ell] \ge z_{\mathrm{th}
 
 $$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}{\left(\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^2\right)^2} \tag{18-18}$$
 
-**Physical Criterion & Cross-Chapter Convention**: Eq. `(18-18)` uses **raw fourth-order kurtosis** (Gaussian frictional noise $= 3.0$), differing by constant `3` from Chapter 19 (`E19-07/E19-13` excess kurtosis $\kappa - 3$, Gaussian $= 0.0$). Sustained slip lasts hundreds of milliseconds with $\kappa \approx 3\text{–}4$, whereas a `10–40 ms` snap-fit click spikes well above `5.0` (up to `10.37`).
+**Physical Criterion & Cross-Chapter Convention**: Eq. `(18-18)` uses **raw fourth-order kurtosis** (Gaussian frictional noise $= 3.0$), differing by constant `3` from Chapter 19 (`E19-04/E19-10` excess kurtosis $\kappa - 3$, Gaussian $= 0.0$). Sustained slip lasts hundreds of milliseconds with $\kappa \approx 3\text{–}4$, whereas a `10–40 ms` snap-fit click spikes well above `5.0` (up to `10.37`).
 
 `E18-09` overlays a snap and a slip on synthetic motor hum at 16 kHz. The true snap starts at 0.800 s. Its first active window starts at 0.795 s, giving a 5 ms offline onset error. This 10 ms window needs data through 0.805 s. Two active 5 ms hops count as 10 ms, with the last window ending at 0.810 s.
 
@@ -658,7 +658,7 @@ $$\mathrm{TTFA}_{\mathrm{AV}} = 140.0 + 250.0 + 15.0 = 405.0\ \mathrm{ms}.$$
 
 🔧 **Engineering Takeaway**: Trading $250\ \mathrm{ms}$ of deterministic audio holding for locked $\pm 20\ \mathrm{ms}$ lip-sync always outperforms letting fast TTS audio outrun video into detached ventriloquism.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-01`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-01`).
 
 </details>
 
@@ -714,7 +714,7 @@ $$\hat{\Delta}_{\mathrm{sync}} = -(3 + 0.0122)\times 40 \approx -120.49\ \mathrm
 
 🔧 **Engineering Takeaway**: Production lip-sync gates must jointly enforce high $\mathrm{LSE\text{-}C}$, low $\mathrm{LSE\text{-}D}$, and signed offset compliance inside $[-60, +40]\ \mathrm{ms}$.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-02`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-02`).
 
 </details>
 
@@ -770,7 +770,7 @@ Spending one $40.0\ \mathrm{ms}$ source frame of lookahead slashes reconstructio
 
 🔧 **Engineering Takeaway**: Spend 1 frame of lookahead for smooth high-refresh articulation whenever latency budget allows, and fall back to clamped causal FOH only on tight zero-lookahead edges.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-03`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-03`).
 
 </details>
 
@@ -818,7 +818,7 @@ The theoretical drift-compression factor at $60\ \mathrm{s}$ is $0.9682 / 0.0437
 
 🔧 **Engineering Takeaway**: Preventing melting portraits over multi-hour streams requires turning unit-root random walks into mean-reverting Ornstein–Uhlenbeck dynamics while keeping $\alpha$ small enough for expressive head motion.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-04`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-04`).
 
 </details>
 
@@ -868,7 +868,7 @@ Causal prosody-driven nodding (`200 ms` lag behind caller energy) achieves peak 
 
 🔧 **Engineering Takeaway**: Crossing the full-duplex uncanny valley requires pairing $100\text{–}150\ \mathrm{ms}$ raised-cosine mouth closure with caller-coupled listening micro-expressions.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-05`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-05`).
 
 </details>
 
@@ -926,7 +926,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{eff}}(0.20) = \frac{1}{0.30}\ln\left(\frac{1 - 0.
 
 🔧 **Engineering Takeaway**: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance yet saturates at the `36%` `/p,b,m/` homophene floor, making Chapter 15 array beamforming essential in extreme cocktail-party noise.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-06`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-06`).
 
 </details>
 
@@ -975,7 +975,7 @@ which costs $0.44118 \times \text{USD } 1.00 \approx \mathbf{\text{USD } 0.4412/
 
 🔧 **Engineering Takeaway**: Combining dual-rate frame throttling with Drop-Stale-Frame queuing cuts live-vision token costs an order of magnitude while preventing stale-screen hallucinations.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-07`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-07`).
 
 </details>
 
@@ -1022,7 +1022,7 @@ Following §18.4.2's two-tier privilege model and rollback state machine, determ
 
 🔧 **Engineering Takeaway**: Production Voice-to-GUI agents enforce four invariants: DOM/a11y tree first, pixel grounding strictly as fallback, explicit confirmation gates on irreversible writes, and LIFO compensating rollbacks on reversible steps.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-08`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-08`).
 
 </details>
 
@@ -1071,7 +1071,7 @@ A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ w
 
 🔧 **Engineering Takeaway**: The example classifies offline segments. For live evaluation, time the calibration, gap filling and complete-event classification from the sampling clock.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-09`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-09`).
 
 </details>
 
@@ -1121,7 +1121,7 @@ Reaction coasting therefore determines whether the arm stops inside the $15.0\ \
 
 🔧 **Engineering Takeaway**: Voice emergency stops must short-circuit cloud LLMs and open-loop VLA action-chunk queues directly at the local real-time control bus.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-10`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-10`).
 
 </details>
 
@@ -1175,7 +1175,7 @@ of hazardous forward travel.
 
 🔧 **Engineering Takeaway**: Bayesian log-likelihood-ratio fusion over involuntary gasps and posture flinches halts robot motion hundreds of milliseconds before ASR decodes a spoken command.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-11`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-11`).
 
 </details>
 
@@ -1223,7 +1223,7 @@ Average power stays safely below the $800\ \mathrm{mW}$ thermal ceiling (`479 mW
 
 🔧 **Engineering Takeaway**: Smart-glasses assistants are thermally bounded at `800 mW`; milliwatt-class local VAD and scene-change gating are mandatory to keep cloud radios asleep over `90%` of the day.
 
-💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments` (inspect `E18-12`).
+💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-12`).
 
 </details>
 

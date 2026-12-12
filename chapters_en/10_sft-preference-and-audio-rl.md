@@ -654,7 +654,7 @@ $$
 
 Equation `(10-20)` exposes the classic **bias–variance trade-off controlled by $T_g$** (reparameterization vs. score-function variance proofs appear in Appendix C §22.1):
 
-- **Cold limit ($T_g \to 0^+$)**: $\tilde{\mathbf{y}}_t$ sharpens toward true one-hot reducing bias, yet the $1/T_g$ Jacobian factor blows gradient variance up at $O(1/T_g^2)$, destabilizing training.
+- **Cold limit ($T_g \to 0^+$)**: $\tilde{\mathbf{y}}_t$ approaches a one-hot vector. The straight-through gradient can remain biased, yet the $1/T_g$ Jacobian factor blows gradient variance up at $O(1/T_g^2)$, destabilizing training.
 - **Hot limit ($T_g \gg 1$)**: $\tilde{\mathbf{y}}_t$ flattens toward uniform cutting variance sharply, yet divergence between the soft backward Jacobian and hard forward selection widens bias.
 
 Experiment `E10-14` enumerates the exact discrete expected gradient on a 6-token vocabulary to verify Eq. `(10-20)`: analytical soft-branch gradients match central finite differences to `1.03e-10`. Against unbiased REINFORCE (variance `0.51733`), sweeping $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ cleanly separates **pure soft relaxation** from **straight-through (ST)** variance reduction:
@@ -673,7 +673,7 @@ Experiment `E10-14` enumerates the exact discrete expected gradient on a 6-token
 
 > **Three-Step Figure Guide (Figure 57)**:
 >
-> 1. **Spot the scissors crossing in panel `(a)`**: Left-axis variance curves (solid blue Soft, dashed green ST) plunge rapidly as $T_g$ rises, while right-axis brown ST $L_2$ bias climbs monotonically; at ultra-low `T_g = 0.1`, ST variance exceeds the red dashed REINFORCE baseline by **`23×`** (`12.08 / 0.517`).
+> 1. **Spot the scissors crossing in panel `(a)`**: Left-axis variance curves (solid blue Soft, dashed green ST) plunge rapidly as $T_g$ rises, while right-axis brown ST $L_2$ bias first falls and then rises (0.17856, 0.10326, 0.12416); at ultra-low `T_g = 0.1`, ST variance exceeds the red dashed REINFORCE baseline by **`23×`** (`12.08 / 0.517`).
 > 2. **Check the variance-reduction ratio in panel `(b)`**: Red dashed `1.0×` marks equal variance to REINFORCE, and the pale red region below is worse than black-box policy gradients. Both curves cross safely above `1.0×` only past the `T_g ∈ [0.5, 1.0]` operating band.
 > 3. **Lock onto the `T_g = 1.0` sweet spot**: Pure Soft achieves **`5.11×`** variance reduction, whereas hard-forward ST achieves **`1.31×`** reduction while holding **`cos = 0.971`** directional alignment (never misattribute Soft's `5.11×` to ST; verify live in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)).
 

@@ -763,7 +763,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Full-duplex voice agents must separate foreground speech at the acoustic front end rather than relying solely on back-end LLM refusal.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-01`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-01`).
 
 </details>
 
@@ -794,7 +794,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Spectral damping paired with randomized smoothing neutralizes gradient acoustic jailbreaks at minimal perceptual cost.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-02`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-02`).
 
 </details>
 
@@ -829,7 +829,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Native audio-language models must run parallel acoustic and semantic safety gates joined by logical OR to block compositional harm.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-03`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-03`).
 
 </details>
 
@@ -869,7 +869,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Production anti-spoofing models must train across modern neural-codec resynthesis proxies and calibrate operating points to business `min-tDCF` costs.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-04`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-04`).
 
 </details>
 
@@ -904,7 +904,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Always report frame IoU, segment F1, and millisecond Boundary-MAE together so single-metric blind spots cannot hide localization drift.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-05`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-05`).
 
 </details>
 
@@ -943,7 +943,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Out-of-domain deployment requires intra-segment modeling (`SAL`), calibrated fixed thresholds, and hysteresis FSM debouncing.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-06`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-06`).
 
 </details>
 
@@ -976,7 +976,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Linear DSP noise rarely breaks spread-spectrum waveform watermarks; the real killer is nonlinear neural resynthesis in [E17-08](#e17-08).
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-07`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-07`).
 
 </details>
 
@@ -1009,7 +1009,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Neural codecs discard off-manifold high-band residuals as noise, making post-hoc waveform watermarks fragile across generative re-encoding.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-08`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-08`).
 
 </details>
 
@@ -1043,7 +1043,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Anchoring dirty-paper marks inside codec-preserved low-band perceptual latents defeats neural re-encoding washout at its root.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-09`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-09`).
 
 </details>
 
@@ -1077,7 +1077,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Partitioning greenlists along the Fiedler basis of the acoustic substitution graph preserves token watermarks even when over 80% of token IDs change.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-10`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-10`).
 
 </details>
 
@@ -1116,7 +1116,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Interpretation**. The experiment evaluates calibration using held-out ECE. Localization in Figure 76 uses separate simulated scores.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-11`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-11`).
 
 </details>
 
@@ -1154,7 +1154,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: Replacing absolute coordinate differences with dimensionless geometric ratios lets audio fingerprints survive extreme remix speed changes.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-12`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-12`).
 
 </details>
 
@@ -1193,7 +1193,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <summary>✅ Final Answer</summary>
 
 - **Physical takeaway**: McAdams warping delivers microsecond vocal-tract anonymization; randomize $\alpha \in [0.76, 0.90]$ per session or upgrade to neural disentanglement against adaptive attackers.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-13`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-13`).
 
 </details>
 
@@ -1235,7 +1235,7 @@ Use the book’s dated simulation. A single-layer warning is a separate verdict.
 <summary>✅ Final Answer</summary>
 
 - **Governance takeaway**: Encoding statutory rules into automated CI/CD pre-launch gates prevents costly cross-jurisdiction regulatory failures.
-- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments` (check key `E17-14`).
+- **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en` (check key `E17-14`).
 
 </details>
 
