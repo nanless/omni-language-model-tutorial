@@ -64,7 +64,7 @@ In **Windows PowerShell**, run the matching four commands from the repository ro
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises --lang en
 ```
 
 The final command runs all 8 zero-GPU foundational math exercises in Chapter 0 (`E00-01` through `E00-08`), exiting with code `0`. If setup hits a snag, check these four common fixes:

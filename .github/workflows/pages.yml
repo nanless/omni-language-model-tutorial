@@ -12,6 +12,7 @@ on:
       - 'scripts/style_lint.py'
       - 'docs/glossary.md'
       - 'docs/source-authority.md'
+      - 'docs/audio-listening.md'
       - 'THIRD_PARTY.md'
       - 'assets/audio/real_voice/MANIFEST.json'
       - 'site/**'

@@ -82,9 +82,9 @@ def stage(directory: Path) -> None:
     for item in ("site", "site_en", "figures", "figures_en", "scripts/vendor/mathjax-3.2.2"):
         shutil.copytree(ROOT / item, directory / item)
     patterns = (
-        "requirements.txt", "THIRD_PARTY.md", "docs/glossary.md", "docs/source-authority.md",
+        "requirements.txt", "THIRD_PARTY.md", "docs/glossary.md", "docs/source-authority.md", "docs/audio-listening.md",
         "assets/audio/real_voice/MANIFEST.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
-        "assets/readme/lab/*.html", "assets/readme/lab/export-labs.mjs", "assets/readme/lab/README*.md",
+        "assets/readme/lab/*.html", "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
         "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/README*.md",
         "scripts/quality_check.py", "scripts/style_lint.py", "reports/snapshots/2026-12.json",
         "codes/chapters/README*.md", "codes/chapters/ch00/SOURCES.lock.json",
