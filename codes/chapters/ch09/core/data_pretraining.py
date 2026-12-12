@@ -901,6 +901,8 @@ def multimodal_license_and_contamination_audit(
         "raw_clip_leakage_rate": raw_clip_leakage_rate,
         "speaker_cos_threshold": float(speaker_cos_threshold),
         "toy_max_eval_cos": max_eval_cos.tolist(),
+        "toy_lsh_hits": lsh_clip_hit.tolist(),
+        "toy_speaker_hits": speaker_leak_hit.tolist(),
         "toy_lsh_flagged_count": int(np.sum(lsh_clip_hit)),
         "toy_speaker_flagged_count": int(np.sum(speaker_leak_hit)),
         "toy_combined_flagged_count": int(np.sum(combined_decontam_drop)),
@@ -1109,7 +1111,11 @@ def recursive_model_collapse_evolution(
     Implements Ch 9 Eq. (9-7):
         E[sigma_g^2] = rho_real * sigma_0^2 + (1 - rho_real) * alpha * E[sigma_{g-1}^2]
         sigma_inf^2  = (rho_real / (1 - (1 - rho_real) * alpha)) * sigma_0^2
-    where alpha = gamma_dec * (1 - 1 / n_eff) is the per-generation variance contraction.
+    The two groups must have equal means. Otherwise add the between-group
+    variance rho_real * (1-rho_real) * (mean_real - mean_synthetic)**2.
+    For iid samples with denominator n, the expected empirical variance is
+    (1 - 1/n) times population variance. Denominator n-1 removes this bias.
+    Substituting n_eff is a modeling choice. alpha = gamma_dec * (1 - 1/n_eff).
 
     Epistemic badge: [Exact Algorithm].
     """
@@ -1120,7 +1126,7 @@ def recursive_model_collapse_evolution(
     if n_generations < 1:
         raise ValueError("n_generations must be >= 1.")
 
-    # Finite-sample estimation shrinks empirical variance by Bessel factor (1 - 1/n_eff).
+    # The toy uses denominator n before replacing n by n_eff.
     finite_sample_factor = 1.0 if n_eff is None else (1.0 - 1.0 / float(n_eff))
     alpha = float(gamma_dec) * finite_sample_factor
 

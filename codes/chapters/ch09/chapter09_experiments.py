@@ -267,7 +267,7 @@ def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E09-04 [Tier 2 Hand Derivation]: 2026 5-Source 741,000 h Commercial & Decontamination Audit."""
+    """E09-04 [Tier 2 Hand Derivation]: Six-source exercise, five-source extension and separate clip audit."""
     from codes.chapters.ch09.core.data_pretraining import CorpusSourceRecord
     sources_2026 = (
         CorpusSourceRecord(
@@ -338,7 +338,28 @@ def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     audit = multimodal_license_and_contamination_audit(sources=sources_2026, speaker_cos_threshold=0.75)
 
+    # Fractions are the exercise assumptions for these shards alone.
+    six = [
+        ("LibriSpeech", 960., 1.), ("Emilia", 101654., 0.),
+        ("WenetSpeech", 10000., 0.), ("AudioSet", 5800., 0.),
+        ("GigaSpeech", 10000., 0.), ("FSD50K", 108.3, .78),
+    ]
+    raw = sum(h for _, h, _ in six)
+    clean = sum(h * share for _, h, share in six)
+    exercise = {
+        "source_hours": {name: hours for name, hours, _ in six},
+        "retained_hours": {name: h * share for name, h, share in six},
+        "total_raw_hours": raw, "commercial_clean_hours_after_filter": clean,
+        "clean_hour_fraction": clean / raw,
+    }
+    extension = {
+        "source_hours": {r["name"]: r["raw_hours"] for r in audit["source_reports"]},
+        "retained_hours": {r["name"]: r["commercial_clean_hours"] for r in audit["source_reports"]},
+        **{k: audit[k] for k in ("total_raw_hours", "commercial_clean_hours_after_filter", "clean_hour_fraction")},
+    }
     if trace:
+        print("Six-source exercise" if lang == "en" else "六源题面", exercise)
+        print("Five-source extension" if lang == "en" else "五源扩展", extension)
         hdr = (
             "  Source          | Raw(h)   | L3 Audio License               | L4 Ok | Decision           | Clean(h) | Leak%"
             if lang == "en"
@@ -374,6 +395,10 @@ def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         )
 
     return {
+        "exercise_six_sources": exercise,
+        "extension_five_sources": extension,
+        "separate_six_clips": {k: v for k, v in audit.items() if k.startswith("toy_")},
+        # Stable top-level hour fields refer to the five-source extension.
         "total_raw_hours": round(audit["total_raw_hours"], 1),
         "commercial_clean_hours_after_filter": round(audit["commercial_clean_hours_after_filter"], 1),
         "blocked_hours": round(audit["blocked_hours"], 1),
@@ -893,8 +918,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E09-04",
         "tier": 2,
-        "title_zh": "2026 五源 74.1 万小时四层许可传染与评测防污审计",
-        "title_en": "2026 5-Source 741k-Hour 4-Layer License & Decontamination Audit",
+        "title_zh": "六源许可题、五源扩展与独立切片防污染练习",
+        "title_en": "Six-Source Exercise, Five-Source Extension and Separate Clip Audit",
         "equations": ("§9.2.3", "§9.4.1"),
         "epistemic": "exact",
         "section": "§9.2.3",

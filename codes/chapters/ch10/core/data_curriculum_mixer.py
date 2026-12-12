@@ -409,6 +409,7 @@ def emilia_threshold_sweep(
         rows.append(
             {
                 "dnsmos_threshold": float(thr),
+                "clips": res["stages"][-1]["clips"],
                 "hour_retention_ratio": res["hour_retention_ratio"],
                 "final_clean_precision": res["final_clean_precision"],
                 "final_noise_contamination": res["final_noise_contamination"],

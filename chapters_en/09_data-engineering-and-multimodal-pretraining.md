@@ -30,9 +30,9 @@ Feeding millions to hundreds of millions of hours of wild audio and video into a
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Speech & Multimodal Scaling Laws and Token Allocation ([§9.1](#sec-9-1)) | Eq. (9-1)–Eq. (9-2) | — | [`E09-01`](#e09-01) |
-| 4-Layer License Gate, Wild-Audio Funnel & Varlen Packing ([§9.2–§9.3](#sec-9-2)) | Eq. (9-3)–Eq. (9-4) | Fig. 55, Fig. 148 | [`E09-02`](#e09-02), [`E09-04`](#e09-04), [`E09-08`](#e09-08) |
+| 4-Layer License Gate, Wild-Audio Funnel & Varlen Packing ([§9.2–§9.3](#sec-9-2)) | Eq. (9-3)–Eq. (9-4) | Fig. 54, Fig. 148 | [`E09-02`](#e09-02), [`E09-04`](#e09-04), [`E09-08`](#e09-08) |
 | Acoustic MinHash+LSH Dedup, Decontamination & AV Sync ([§9.4](#sec-9-4)) | Eq. (9-5)–Eq. (9-7) | — | [`E09-03`](#e09-03)–[`E09-06`](#e09-06) |
-| 4-Modality Pretraining, Temperature Mixing & Anti-Forgetting ([§9.5](#sec-9-5)) | Eq. (9-8)–Eq. (9-10) | Fig. 122, Fig. 54 | [`E09-07`](#e09-07), [`E09-08`](#e09-08) |
+| 4-Modality Pretraining, Temperature Mixing & Anti-Forgetting ([§9.5](#sec-9-5)) | Eq. (9-8)–Eq. (9-10) | Fig. 122, Fig. 55 | [`E09-07`](#e09-07), [`E09-08`](#e09-08) |
 
 ---
 
@@ -287,7 +287,7 @@ $$
 
 Equation `(9-3)` highlights multiplicative attrition: retaining `85%` per stage yields $0.85^6 \approx 37.7\%$ overall. In the 10-clip example above, the conditional pass ratios are $r_1 = 165/180 = 0.9167$, $r_2 = 149/165 = 0.9030$, $r_3 = 127/149 = 0.8523$, $r_4 = 125/127 = 0.9843$, $r_5 = 85/125 = 0.6800$, and $r_6 = 65/85 = 0.7647$, whose product equals `0.361111` (`65.0 / 180.0`) exactly.
 
-Production pipelines therefore run cheap acoustic gates (`S5` DNSMOS) ahead of GPU-heavy multi-ASR verification (`S6` ASR/WER), matching Figures 55 and 122. Because $\prod_{k=1}^{6} r_k$ is commutative, Chapter 10's `E10-05` threshold sweep evaluates the identical joint retention in ASR→DNSMOS order to isolate the Pareto curve.
+A production pipeline can apply DNSMOS and SNR before expensive ASR. Figure 54 and `E10-04` and `E10-05` run ASR first and then vary the acoustic gate. Only fixed inputs and predicates yield the same intersection in either order. Intermediate counts and costs still differ.
 
 #### 🎧 Comparison Audio Group 1: Wild Clipped BGM Track vs. Emilia `S1–S6` Cleaned Speech
 
@@ -322,17 +322,17 @@ Plug `C09` ($q_i = 3.20, \sigma_q = 0.18$) directly into the top line of Eq. `(9
 - At the industrial knee $\tau = 3.0$, standardized margin $z = (3.20 - 3.0) / 0.18 = +1.111$ gives pass probability $\Phi(+1.111) = 86.67\%$ (only **`13.33%`** false rejection).
 - Raising the gate to $\tau = 3.5$ flips the margin negative to $z = (3.20 - 3.5) / 0.18 = -1.667$, crashing pass probability to $\Phi(-1.667) = 4.78\%$—falsely discarding **`95.22%`** of valid expressive speech. Consistently, in `E09-02`'s 10-clip sweep, moving $\tau$ from `3.0` to `3.5` drops recall from `100.0%` to `33.3%`.
 
-Equation `(9-4)` explains why blindly chasing thresholds above `3.8` backfires. As $\tau$ moves into the upper tail, precision nears `100%`, yet numerator retention collapses along a Gaussian tail—erasing dramatic pauses, breathiness, laughter, and deep voices first.
+Eq. `(9-4)` suggests tracking retention and purity separately. Inspect rejected clips by voice and emotion to identify groups at risk.
 
-The figure below aggregates `4,000` heterogeneous wild clips (`15.22 h` raw, proxy jitter $\sigma_q = 0.18$) across all six stages alongside the DNSMOS Pareto sweep, matching Chapter 10 `E10-04` and `E10-05` identically:
+Figure 54 shares 4,000 simulated clips with Chapter 10 `E10-04` and `E10-05` (seed 2026, about 15.22 h). Retention uses initial hours as its denominator. Purity uses the number of surviving clips at each stage.
 
-![Figure 54 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS golden-elbow curves](../figures_en/fig54_ch11_emilia_data_funnel.png)
+![Figure 54 Six-stage Emilia-Pipe wild-audio curation survival, residual noise decay, and DNSMOS threshold sweep curves](../figures_en/fig54_ch11_emilia_data_funnel.png)
 
 > **Three-Step Figure Reading Guide (Figure 54)**:
 >
-> 1. **Start with left panel `(a)` dual bands**: The upper bars track duration survival stepping down from `100.0%` across `S1–S6` to `36.2%`, while the lower red curve tracks residual contamination dropping from `49.2%` to `1.4%`. Highlighted green **`S2 Source Separation`** sacrifices only `3.6` percentage points of duration (`96.1% → 92.5%`) yet slashes noise from `46.8%` to `18.5%` and lifts mean SNR from `13.1 dB` to `16.3 dB`—the pipeline's highest-leverage purification step.
-> 2. **Move to the dashed red elbow in right panel `(b)`**: Solid blue (left axis) plots duration retention; dashed green (right axis) plots corpus purity. Both intersect at the **`DNSMOS >= 3.0`** golden knee: **`36.2%` duration retained at `98.6%` purity**.
-> 3. **Inspect the far-right warning callout**: Pushing the threshold to `>= 4.0` barely improves purity while collapsing duration survival to **`4.15%`** and pruning expressive voices. Lock pretraining at `3.0`, reserving `3.5+` strictly for boutique TTS fine-tuning.
+> 1. **Left**. From S1 to S2 duration retention falls from 95.42% to 92.47%, leaving 3,702 clips. Contamination by clip falls from 47.00% to 45.11% and mean SNR rises from 13.1 to 16.3 dB.
+> 2. **Right**. Raising the threshold from 2.5 to 3.0 reduces retention from 39.76% to 36.24% and increases purity from 93.89% to 98.57%. The curves use different axes. Crossing has no optimality interpretation.
+> 3. **Right tail**. Purity reaches 100% at 3.5 in this sample. Thresholds 3.9 and 4.0 retain 311 and 188 clips, or 6.95% and 4.15% of the original duration.
 
 <a name="sec-9-3-3"></a>
 
@@ -462,9 +462,9 @@ For general audio events, pipelines must also counter **`AudioSet` link rot (`15
 
 Because organic archives lack massive multi-turn voice-assistant dialogues and interruption recoveries, modern recipes rely heavily on TTS-generated speech (`VoiceAssistant-400K`, Moshi's `20k+ h` synthetic chats, `GLM-4-Voice` token streams). Yet **recursive synthetic model collapse** (Shumailov et al., *Nature* 2024, DOI `10.1038/s41586-024-07566-y`) strikes audio with particular severity.
 
-Spoken prosody lives in the distribution's long tails: $f_0$ excursions, tempo micro-variations, breath pauses, and laughter. Sampling each generation from low-temperature, Top-$p$, or CFG-truncated TTS trims those tails via two compounding factors: a decoding variance contraction $\gamma_{\mathrm{dec}} \in (0, 1)$, and finite-sample variance shrinkage $(1 - 1/n_{\mathrm{eff}})$ over effective independent sample size $n_{\mathrm{eff}}$.
+Model shrinking variation in tempo and breath pauses with $\gamma_{\mathrm{dec}}\in(0,1)$. For $n>1$ iid draws, the expected sum of squared deviations is $n\sigma^2-n\operatorname{Var}(\bar X)=(n-1)\sigma^2$. Dividing by $n$ gives shrinkage $1-1/n$. Dividing by $n-1$ is unbiased. Substitution of $n_{\mathrm{eff}}$ is a modeling assumption.
 
-Define per-generation contraction $\alpha \triangleq \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) < 1$ and original human prosodic variance $\sigma_0^2$. Mixing a fraction $\rho_{\mathrm{real}} \in [0, 1]$ of **real human anchor speech** (variance $\sigma_0^2$) with $1 - \rho_{\mathrm{real}}$ recursive synthetic speech (variance $\alpha\,\mathbb{E}[\sigma_{g-1}^2]$) forms a convex combination at generation $g$. Setting $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$ and solving $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$ yields the steady-state fixed point:
+Write $\rho=\rho_{\mathrm{real}}$. For means $m_1,m_2$ and variances $V_1,V_2$, total variance is $V=\rho V_1+(1-\rho)V_2+\rho(1-\rho)(m_1-m_2)^2$. Equal weights, means 0 and 2, and unit variances give total variance 2. The next equation assumes equal means, so the last term vanishes. Define per-generation contraction $\alpha \triangleq \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) < 1$ and original human prosodic variance $\sigma_0^2$. Mixing a fraction $\rho_{\mathrm{real}} \in [0, 1]$ of **real human anchor speech** (variance $\sigma_0^2$) with $1 - \rho_{\mathrm{real}}$ recursive synthetic speech (variance $\alpha\,\mathbb{E}[\sigma_{g-1}^2]$) forms a convex combination at generation $g$. Setting $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$ and solving $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$ yields the steady-state fixed point:
 
 $$
 \begin{aligned}
@@ -489,7 +489,7 @@ The table below tracks `E09-06` across ten generations with $\sigma_0^2 = 1.0$, 
 | **Gen 2** | `0.7081` (`70.8%`) | `0.8061` (`80.6%`) | `0.8874` (`88.7%`) |
 | **Gen 5** | `0.4220` (`42.2%`) | `0.7100` (`71.0%`) | `0.8650` (`86.5%`) |
 | **Gen 8** | **`0.2514` (`25.1%`)** | `0.6858` (`68.6%`) | `0.8633` (`86.3%`) |
-| **Gen 10** | **`0.1781` (`17.8%`)** | **`0.6810` (`68.1%`)** | **`0.8632` (`86.3%`)** |
+| **Gen 10** | **`0.1780` (`17.8%`)** | **`0.6810` (`68.1%`)** | **`0.8632` (`86.3%`)** |
 | **Fixed Point $\sigma_\infty^2$** | **`0.0000` (Complete collapse)** | **`0.6777` (Holds `67.8%`)** | **`0.8632` (Holds `86.3%`)** |
 
 Equation `(9-7)` and the trajectory above establish two sharp engineering laws:
@@ -839,7 +839,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 
 #### E09-04: `[T2 Derivation]` 6-Source Multimodal 4-Layer Licensing & Contamination Audit
 
-Audit the six-source training manifest in §9.2.3 totaling `128,522.3 h`: `LibriSpeech 960 h`, `Emilia 101,654 h`, `WenetSpeech 10,000 h`, `AudioSet 5,800 h`, `GigaSpeech 10,000 h`, and `FSD50K 108.3 h` (`78%` commercially clean). Also audit six candidate training clips containing one exact test copy and one different utterance from the same test speaker (voiceprint cosine `0.999`, cutoff `0.75`). Compute:
+Apply §9.2.3 rules to these six exercise shards, changing LibriSpeech from 360 h to 960 h, totaling `128,522.3 h`: `LibriSpeech 960 h`, `Emilia 101,654 h`, `WenetSpeech 10,000 h`, `AudioSet 5,800 h`, `GigaSpeech 10,000 h`, and `FSD50K 108.3 h` (`78%` commercially clean). Also audit six candidate training clips containing one exact test copy and one different utterance from the same test speaker (voiceprint cosine `0.999`, cutoff `0.75`). Compute:
 
 1. Whether naive mixing is commercially safe under the four-layer gate, plus strictly clean hours, filtered commercial clean hours, and clean fraction.
 2. Raw contamination rate, residual leakage after clip-level LSH alone, and residual leakage after adding speaker-disjoint clustering.
@@ -858,7 +858,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>🔑 Key Step</summary>
 
-1. **Four-layer license taint ledger**: Naive mixing is **not commercially safe** (`naive_mix_commercial_safe = False`). The six sources break down into `1` `PASS` (`LibriSpeech`), `1` `CONDITIONAL_FILTER` (`FSD50K`), and `4` `BLOCK` (`Emilia`, `WenetSpeech`, `AudioSet`, `GigaSpeech`). Unfiltered clean hours total **`960.0 h`**; adding `FSD50K`'s clean `78%` (`108.3 × 0.78 = 84.474 h`) yields **`1,044.474 h`** (**`0.8127%`** of `128,522.3 h`), blocking **`127,477.826 h`**; raw sampled clip leakage across the six pools is `2.50%`.
+1. **Four-layer license taint ledger**: Naive mixing is **not commercially safe** (`naive_mix_commercial_safe = False`). The six sources break down into `1` `PASS` (`LibriSpeech`), `1` `CONDITIONAL_FILTER` (`FSD50K`), and `4` `BLOCK` (`Emilia`, `WenetSpeech`, `AudioSet`, `GigaSpeech`). Unfiltered clean hours total **`960.0 h`**; adding `FSD50K`'s clean `78%` (`108.3 × 0.78 = 84.474 h`) yields **`1,044.474 h`** (**`0.8127%`** of `128,522.3 h`), blocking **`127,477.826 h`**. The CLI returns this as `exercise_six_sources`. The separate `extension_five_sources` and legacy top-level hour fields use 741,000 h and retain 49,400 + 44,144 + 2,490 = 96,034 h. The `separate_six_clips` group counts clips independently.
 
 </details>
 
@@ -930,7 +930,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 
 | Human Anchor Ratio $\rho_{\mathrm{real}}$ | Gen 10 Residual Variance | Fixed Point $\sigma_\infty^2$ | Gen 10 Gap to Fixed Point |
 |---:|---:|---:|---:|
-| **`0.00` (Closed synthetic loop)** | **`0.178050`** (`17.81%`) | **`0.000000`** | — (exponential collapse) |
+| **`0.00` (Closed synthetic loop)** | **`0.178050`** (`17.80%`) | **`0.000000`** | — (exponential collapse) |
 | **`0.25` (Engineering floor)** | **`0.680968`** (`68.10%`) | **`0.677736`** (`67.77%`) | `0.003231` |
 | **`0.50` (Strong human anchor)** | **`0.863209`** (`86.32%`) | **`0.863185`** (`86.32%`) | `2.40e-05` |
 
