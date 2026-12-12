@@ -68,6 +68,15 @@ def _e05_03_fixtures() -> tuple[np.ndarray, np.ndarray, float]:
 
 def _run_e05_01(*, trace: bool = False, lang: str = "zh") -> dict:
     import re
+    pair = ("Hello, uh, it costs twenty dollars today.", "hello it costs twenty dollars today")
+    paper = {
+        "raw": compute_wer(*pair, normalize=False),
+        "normalized": compute_wer(*pair, normalize=True),
+        "mandarin": compute_cer("今天下午三点开会。", "今天下午四点开回。"),
+    }
+    if trace:
+        print("题面" if lang == "zh" else "Worked example", paper)
+        print("扩展：拼写与金额" if lang == "zh" else "Extension: spelling and currency")
     ref_en = "Dr. Smith paid $45 for 3 colour kits."
     hyp_en = "doctor smith uh paid forty five dollars for three color kits"
     wer_raw = compute_wer(ref_en, hyp_en, normalize=False)
@@ -93,10 +102,11 @@ def _run_e05_01(*, trace: bool = False, lang: str = "zh") -> dict:
             print(format_trace_step(2, "ITN+US/UK normalized (keeping vs stripping 'uh')", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
             print(format_trace_step(3, "Chinese 10-char CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} chars)"))
         else:
-            print(format_trace_step(1, "未归一化原始 WER（跨过 100% 上限！）", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
+            print(format_trace_step(1, "未归一化原始 WER（插入使 WER 超过 100%）", f"{100.0 * float(wer_raw['wer']):.2f}% (S={wer_raw['n_sub']}, D={wer_raw['n_del']}, I={wer_raw['n_ins']} / N={wer_raw['n_ref']})"))
             print(format_trace_step(2, "ITN+美英拼写对齐（保留 vs 剔除口语词 'uh'）", f"{100.0 * float(wer_itn_keep_filler['wer']):.2f}% (1/9) -> {100.0 * float(wer_norm['wer']):.2f}%"))
             print(format_trace_step(3, "中文 10 字 CER", f"{100.0 * float(cer_zh['cer']):.2f}% (S={cer_zh['n_sub']}, D={cer_zh['n_del']}, I={cer_zh['n_ins']} / {cer_zh['n_ref']} 字)"))
     return {
+        "worked_example": paper,
         "wer_raw_pct": round(100.0 * float(wer_raw["wer"]), 2),
         "wer_itn_keep_filler_pct": round(100.0 * float(wer_itn_keep_filler["wer"]), 2),
         "wer_norm_pct": round(100.0 * float(wer_norm["wer"]), 2),
@@ -163,6 +173,20 @@ def _run_e05_04(*, trace: bool = False, lang: str = "zh") -> dict:
     tdt_degen_lp = tdt_forward_logprob(
         lp_3x2, dur_nb, [1, 2], durations=[0, 1], blank=0, blank_dur_log_probs=dur_bl
     )
+    spans = [(i + 1, 6 * i + 2, 4) for i in range(16)]
+    one = tdt_greedy_decode_stats(spans, n_frames=100, max_dur=1)
+    four = tdt_greedy_decode_stats(spans, n_frames=100, max_dur=4)
+    paper = {
+        "rnnt_joint_evals": four["rnnt_joint_evals"],
+        "tdt_d1_evals": one["tdt_joint_evals"],
+        "tdt_d4_evals": four["tdt_joint_evals"],
+        "trailing_silence_frames": 100 - four["tdt_timestamps"][-1][2],
+        "tdt_d4_speedup_x": round(four["skip_speedup_x"], 3),
+        "tdt_d4_reduction_pct": round(four["eval_reduction_pct"], 2),
+    }
+    if trace:
+        print("题面" if lang == "zh" else "Worked example", "T=100, U=16", paper)
+        print("扩展" if lang == "zh" else "Extension", "T=150, U=20")
     events = [(i + 1, i * 7 + 3, 1) for i in range(20)]
     skip_d3 = tdt_greedy_decode_stats(events, n_frames=150, max_dur=3)
     skip_d1 = tdt_greedy_decode_stats(events, n_frames=150, max_dur=1)
@@ -174,6 +198,7 @@ def _run_e05_04(*, trace: bool = False, lang: str = "zh") -> dict:
             print(format_trace_step(1, "退化极限（非空 d=0、空白 d=1）", f"|TDT - RNN-T| = {abs(tdt_degen_lp - dp_lp):.2e}"))
             print(format_trace_step(2, "25 Hz 6.0 秒（T=150, U=20）联合网调用", f"RNN-T={skip_d3['rnnt_joint_evals']} -> TDT(D=1)={skip_d1['tdt_joint_evals']} -> TDT(D=3)={skip_d3['tdt_joint_evals']}（加速 {skip_d3['skip_speedup_x']:.3f}x，减载 {skip_d3['eval_reduction_pct']:.2f}%）"))
     return {
+        "worked_example": paper,
         "tdt_rnnt_degen_err": abs(tdt_degen_lp - dp_lp),
         "rnnt_joint_evals": skip_d3["rnnt_joint_evals"],
         "tdt_d3_joint_evals": skip_d3["tdt_joint_evals"],

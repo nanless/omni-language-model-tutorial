@@ -367,6 +367,19 @@ class TestChapter05S2stAndSpeakerCore(unittest.TestCase):
 
 
 class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
+    def test_complete_hypothesis_votes_and_character_lcp(self):
+        s = StreamingPartialStabilizer(4, 2)
+        self.assertEqual([s.update(x)["committed"] for x in ("今天", "今日", "明天", "昨天")], [""] * 4)
+        s = StreamingPartialStabilizer(2, 2)
+        self.assertEqual(s.update("today the")["committed"], "")
+        self.assertEqual(s.update("today tea")["committed"], "today t")
+        self.assertEqual(s.update("today the wea")["unstable_tail"], "he wea")
+        # A complete hypothesis can win even before the LCP window fills.
+        s = StreamingPartialStabilizer(4, 2)
+        for x in ("甲", "乙", "甲"):
+            s.update(x)
+        self.assertEqual(s.committed, "甲")
+
     def test_all_18_experiments_fast_and_complete(self):
         t0 = time.perf_counter()
         results = run_all_experiments()
@@ -376,6 +389,19 @@ class TestChapter05ExperimentsAndAudioAssets(unittest.TestCase):
         self.assertLess(elapsed, 0.5, f"Chapter 5 experiments exceeded 0.5 s budget: {elapsed:.3f} s")
 
         # Key numerical assertions (non-tautological physical & algebraic invariants)
+        example = results["E05-01"]["worked_example"]
+        for key, counts, rate in (("raw", (2, 1, 0), 3/7), ("normalized", (0, 0, 0), 0),
+                                  ("mandarin", (2, 0, 0), .25)):
+            self.assertEqual(tuple(example[key][k] for k in ("n_sub", "n_del", "n_ins")), counts)
+            self.assertAlmostEqual(example[key]["error_rate"], rate)
+        self.assertEqual(results["E05-01"]["wer_raw_pct"], 112.5)
+        self.assertEqual(results["E05-01"]["cer_zh_pct"], 20)
+        tdt = results["E05-04"]["worked_example"]
+        self.assertEqual(tdt["trailing_silence_frames"], 4)
+        self.assertEqual(tdt["rnnt_joint_evals"], 116)
+        self.assertEqual(tdt["tdt_d1_evals"], 100)
+        self.assertEqual(tdt["tdt_d4_evals"], 16 + 1 + 15 + 1)
+        self.assertEqual(results["E05-04"]["tdt_d3_joint_evals"], 64)
         self.assertGreater(results["E05-01"]["wer_raw_pct"], 100.0)
         self.assertLess(results["E05-01"]["wer_itn_keep_filler_pct"], 15.0)
         self.assertEqual(results["E05-01"]["wer_norm_pct"], 0.0)

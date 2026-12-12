@@ -748,9 +748,9 @@ class StreamingPartialStabilizer:
     """[Exact Algorithm] Monotonic LCP + frequency-vote streaming partial-hypothesis stabilizer.
 
     Textbook anchor: Ch 05 §5.2.4, Eq. (5-15) (E05-09).
-    Maintains a sliding window of recent partial transcripts. A candidate prefix
-    is committed when it either repeats >= min_votes times or equals the LCP of
-    the full window, guaranteeing the committed prefix never shrinks or reverts.
+    Maintains a sliding window of recent partial transcripts. Votes count complete hypotheses,
+    not partial matches. Among extensions, prefer length, vote count, then recency.
+    A full window also contributes its character-level longest common prefix.
     """
 
     def __init__(self, window_size: int = 4, min_votes: int = 2) -> None:

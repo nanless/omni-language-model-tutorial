@@ -169,7 +169,7 @@ $$\begin{aligned}
 &\quad + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\, P_{\mathrm{tok}}(y_u \mid t-d, u-1)\, P_{\mathrm{dur}}(d \mid t-d, u-1)
 \end{aligned} \tag{5-7}$$
 
-**退化极限自检**：当令 $D_{\max}=1$，并强制非空白转移取 $P_{\mathrm{dur}}(d=0)=1$、空白转移取 $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ 时，式 (5-7) 第一项仅留 $d=1$、第二项仅留 $d=0$，与标准 RNN-T 的式 (5-4) 逐项重合。
+**退化极限自检**。空白符必须单独指定时长分布。如果非空白时长的概率全在零步，直接剔除零步再归一会除以零。当令 $D_{\max}=1$，并强制非空白转移取 $P_{\mathrm{dur}}(d=0)=1$、空白转移取 $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ 时，式 (5-7) 第一项仅留 $d=1$、第二项仅留 $d=0$，与标准 RNN-T 的式 (5-4) 逐项重合。
 
 在 `E05-04` 中，该退化误差精确为 `0.0`。对一段 $T=100$ 帧、含 $16$ token 的话语，标准 RNN-T 需 $116$ 次联合网络求值，而 $D_{\max}=4$ 的 TDT 仅需 **$33$ 次**（减少 $71.55\%$、加速 **$3.515\times$**），且天然产出词级时间戳。这正是 NVIDIA **Parakeet-TDT** 吞吐领先的底层数学原因。
 
@@ -241,7 +241,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 |---|---|---|---|---|
 | **Cohere Transcribe 2**（2B / 450M） | FastConformer + 轻 AED | 9-Set: **4.97** | $8{,}718\times$（H200） | Apache-2.0；14 语新协议榜首 |
 | **Granite 5.0 TurboCTC**（470M） | 金字塔 Conformer + CTC | 9-Set: 7.41 | **$21{,}435\times$**（H200） | Apache-2.0；极速非自回归（`2609.20104`） |
-| **Qwen3-ASR-1.7B**（含 0.6B） | AuT 编码器 + Qwen3 | 8-Set: **5.59** | $836\times$（H200） | Apache-2.0；30 语与 22 中文方言（`2601.21337`） |
+| **Qwen3-ASR-1.7B**（含 0.6B） | AuT 编码器 + Qwen3 | 8-Set: **5.59** | 八集未测，九集 $836\times$（H200） | Apache-2.0；30 语与 22 中文方言（`2601.21337`） |
 | **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$（A100） | CC-BY-4.0；历史 8-Set 前沿（`L04`） |
 | **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$（A100） | Apache-2.0；旧代大模型对照（`2505.08699`） |
 | **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$（A100） | CC-BY-4.0；无幻觉跳帧英文标杆（`2304.06795`） |
@@ -385,9 +385,9 @@ $$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{
 生产语音智能体的大量故障并不出在声学模型，而出在 ASR 输出与下游大语言模型之间的**后 ASR 文本接口**。这一薄层承担三项核心职责：
 
 1. **语义感知逆文本归一化（ITN）与禁转区间保护**：声学识别天然输出口语形式（`"二零二六年十二月七日下午三点半"`），而下游工具调用、账单检索与字幕阅读需要规范书面形式（`"2026年12月7日下午3:30"`）。传统基于加权有限状态机（WFST，如 WeTextProcessing / NeMo Sparrowhawk）的规则引擎速度快、可解释，却难以分辨上下文歧义。**DF-ASR**（Zhang et al., `arXiv:2609.02901`）确立了 **`REQUIRE-ITN` 与 `FORBID-ITN` 协议**：日期、金额、百分比与时刻必须格式化，而成语（`"一心一意"`）、约数（`"三五个人"`）与惯用词（`"万一"`）属于禁转保护区间。实验 `E05-11` 中，朴素数字转换器会把 `"三五个人花了三百五十元"` 错改成 `"35个人花了350元"`，开启 `FORBID-ITN` 门控后双指标均达 **`100%`**。面向实时场景，Read-Tag-Write 流式神经 ITN（`arXiv:2610.19492`）进一步实现了增量格式化。
-2. **流式部分结果稳定器（LocalAgreement-2 与 LCP + 重复投票）**：流式 ASR 每 $100\ \mathrm{ms}$ 吐出一次中间假设，句尾常出现“今天天 → 今天甜气 → 今天天气”的回退闪回，直接送入下游大模型或 TTS 会引发重复触发。最简洁的工业基线是 **LocalAgreement-2**（连续两步解码输出的最长公共前缀一致才提交，对应 $W=2, m_{\mathrm{vote}}=2$）；更稳健的滑窗稳定器维护长度为 $W$（如 $W=4$）的队列 $\mathcal{Q}_t$，仅当某前缀在队列中出现至少 $m_{\mathrm{vote}}$ 次，或满窗最长公共前缀（LCP）严格长于已提交前缀 $\mathbf{c}_{t-1}$ 时，才单调向右推进 $\mathbf{c}_t$：
+2. **流式部分结果稳定器**。在最近 $W$ 条识别假设组成的队列 $\mathcal Q_t$ 内，$\mathrm{cnt}_W$ 统计完整字符串出现次数。相同前缀、不同尾部的两条假设各自计票。某个整串达到 $m_{\mathrm{vote}}$ 票即可成为候选，窗口满后再加入按字符求得的最长公共前缀，空格也算字符。只考虑能延续已提交内容的候选，按长度、票数、最近出现位置依次择优。取 $W=m_{\mathrm{vote}}=2$ 就得到 LocalAgreement-2。
 
-$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t)\right\} \tag{5-15}$$
+$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$
 
 其中 $\preceq$ 表示前缀关系。下表以 `LocalAgreement-2`（$W=2, m_{\mathrm{vote}}=2$）视角追踪前 5 步真实流式抖动，直观展示“已提交区为何纹丝不动”：
 
@@ -759,6 +759,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 - **Step 2（英文开启归一化）**：统一小写并去除标点与填充词 `"uh"` 后，两句同为 $6$ 词序列 `["hello", "it", "costs", "twenty", "dollars", "today"]`，编辑数为 $0$，$\mathrm{WER} = \mathbf{0.0\%}$。
 - **Step 3（中文 CER）**：去句号后参考长 $8$ 字，`"三"→"四"` 与 `"会"→"回"` 计 $N_S=2, N_D=0, N_I=0$，得 $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$。
+- 命令行结果中的 `worked_example` 对应原句，其余字段演示货币与拼写变化。
 
 </details>
 
@@ -824,13 +825,13 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 #### E05-04：`[核心手算]` TDT 跳帧加速比与 RNN-T 精确退化极限
 
-**题目**：（1）依据式 (5-6) 与 (5-7)，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个 token（每词起音位于 $t = 6i+2$ 且声学跨度为 $4$ 帧，词间有 $2$ 帧静音，末词结束后剩 $2$ 帧静音）的话语，对比标准 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的 TDT 联合网络求值次数、削减比例与加速比。
+**题目**：（1）依据式 (5-6) 与 (5-7)，验证在 $D_{\max} = 1$、非空白强制 $d = 0$ 且空白强制 $d = 1$ 时，TDT 前向对数似然与标准 RNN-T 的偏差；（2）对一段 $T = 100$ 帧（$8.0\ \mathrm{s}$、$12.5\ \mathrm{Hz}$）、含 $U = 16$ 个 token（每词起音位于 $t = 6i+2$ 且声学跨度为 $4$ 帧，词间有 $2$ 帧静音，末词结束后剩 $4$ 帧静音）的话语，对比标准 RNN-T、$D_{\max}=1$ 与 $D_{\max}=4$ 的 TDT 联合网络求值次数、削减比例与加速比。
 
 <details>
 <summary>💡 提示</summary>
 
-- **破题直觉**：对 $D_{\max}=4$ 逐段数一数步数：词前 2 帧静音用 1 次空白跳（$d=2$），16 个 4 帧词各用 1 次非空白跳（$d=4$），15 个 2 帧词间静音各用 1 次空白跳（$d=2$），尾端 2 帧静音再加 1 次空白跳！
-- **常见误区**：别漏算“首个词前的 2 帧前导静音”与“末词后的 2 帧尾随静音”；同时记住空白符禁止 $d=0$。
+- **破题直觉**：对 $D_{\max}=4$ 逐段数一数步数：词前 2 帧静音用 1 次空白跳（$d=2$），16 个 4 帧词各用 1 次非空白跳（$d=4$），15 个 2 帧词间静音各用 1 次空白跳（$d=2$），尾端 4 帧静音再加 1 次空白跳！
+- **常见误区**：别漏算“首个词前的 2 帧前导静音”与“末词后的 4 帧尾随静音”；同时记住空白符禁止 $d=0$。
 
 </details>
 
@@ -845,7 +846,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>✅ 最终答案</summary>
 
 - **Step 2（标准 RNN-T 与 $D_{\max}=1$ 求值数）**：标准 RNN-T 必须执行 $T=100$ 次横向空白与 $U=16$ 次纵向吐字，共 $100 + 16 = \mathbf{116}$ 次 Joiner 求值；$D_{\max}=1$ 允许发射非空白时同步前跳 $1$ 帧，每次吐字省下 $1$ 次空白，降至 $116 - 16 = \mathbf{100}$ 次。
-- **Step 3（$D_{\max}=4$ 加速比核算）**：$16$ 个跨度为 $4$ 帧的词各只需 $1$ 次斜跳（$d=4$，共 $16$ 次）；前导 $2$ 帧静音（$1$ 次）、$15$ 段 $2$ 帧词间静音（$15$ 次）与尾端 $2$ 帧静音（$1$ 次）各只需 $1$ 次空白横跳（$d=2$，共 $17$ 次）。合计仅 $16 + 17 = \mathbf{33}$ 次求值，削减 $(116-33)/116 = \mathbf{71.55\%}$，提速 $116/33 = \mathbf{3.515\times}$。
+- **Step 3（$D_{\max}=4$ 加速比核算）**：$16$ 个跨度为 $4$ 帧的词各只需 $1$ 次斜跳（$d=4$，共 $16$ 次）；前导 $2$ 帧静音（$1$ 次）、$15$ 段 $2$ 帧词间静音（$15$ 次）共需 16 次空白跳。末词占 $[92,96)$，剩余 4 帧静音再跳一次，空白共 17 次。合计仅 $16 + 17 = \mathbf{33}$ 次求值，削减 $(116-33)/116 = \mathbf{71.55\%}$，提速 $116/33 = \mathbf{3.515\times}$。
+- `worked_example` 对应本题 100 帧输入，其余字段保留 150 帧扩展例。
 
 </details>
 

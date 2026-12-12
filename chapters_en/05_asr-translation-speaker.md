@@ -171,7 +171,7 @@ $$\begin{aligned}
 &\quad + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\, P_{\mathrm{tok}}(y_u \mid t-d, u-1)\, P_{\mathrm{dur}}(d \mid t-d, u-1)
 \end{aligned} \tag{5-7}$$
 
-**Degenerate-limit check**: Setting $D_{\max}=1$ with $P_{\mathrm{dur}}(d=0)=1$ for non-blank emissions and $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ for blank emissions collapses Eq. (5-7) term-for-term back to standard RNN-T Eq. (5-4).
+**Degenerate-limit check**. Give blanks their own duration distribution. If the non-blank head puts all mass at zero, conditioning it on positive duration would divide by zero. Setting $D_{\max}=1$ with $P_{\mathrm{dur}}(d=0)=1$ for non-blank emissions and $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ for blank emissions collapses Eq. (5-7) term-for-term back to standard RNN-T Eq. (5-4).
 
 In `E05-04`, this exact reduction yields `0.0` error. On a $T=100$-frame, $16$-token utterance, standard RNN-T needs $116$ joint evaluations, whereas $D_{\max}=4$ TDT needs only **$33$**—a $71.55\%$ reduction and **$3.515\times$** speedup—while producing word timestamps natively. This mechanism is the mathematical engine behind NVIDIA **Parakeet-TDT**'s leading throughput.
 
@@ -243,7 +243,7 @@ Following a strict one-headline-metric rule (matched-protocol WER + primary $\ma
 |---|---|---|---|---|
 | **Cohere Transcribe 2** (2B / 450M) | FastConformer + light AED | 9-Set: **4.97** | $8{,}718\times$ (H200) | Apache-2.0; 14-lang new-protocol leader |
 | **Granite 5.0 TurboCTC** (470M) | Pyramidal Conformer + CTC | 9-Set: 7.41 | **$21{,}435\times$** (H200) | Apache-2.0; ultra-fast non-AR (`2609.20104`) |
-| **Qwen3-ASR-1.7B** (and 0.6B) | AuT Encoder + Qwen3 | 8-Set: **5.59** | $836\times$ (H200) | Apache-2.0; 30 langs + 22 ZH dialects (`2601.21337`) |
+| **Qwen3-ASR-1.7B** (and 0.6B) | AuT Encoder + Qwen3 | 8-Set: **5.59** | 8-set N/A, 9-set $836\times$ (H200) | Apache-2.0; 30 langs + 22 ZH dialects (`2601.21337`) |
 | **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$ (A100) | CC-BY-4.0; legacy 8-Set frontier (`L04`) |
 | **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$ (A100) | Apache-2.0; legacy 8B LLM baseline (`2505.08699`) |
 | **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$ (A100) | CC-BY-4.0; hallucination-free skip benchmark (`2304.06795`) |
@@ -387,9 +387,9 @@ Three deterministic listening clips synthesized by [`generate_ch05_audio.py`](..
 Many production Voice Agent failures arise not inside the acoustic model, but across the **post-ASR text interface** linking ASR to downstream LLMs. This thin layer shoulders three critical duties:
 
 1. **Semantics-aware Inverse Text Normalization (ITN) and forbidden-span protection**: Acoustic models emit spoken words (`"December seventh, twenty twenty-six, three thirty p.m."`, `"twenty twenty-six dollars"`, `"three point one four"`), whereas tool calls, billing lookups, and captions require written forms (`"2026-12-07 3:30 PM"`, `"$2026"`, `"3.14"`). Traditional WFST engines (WeTextProcessing, NeMo Sparrowhawk) are fast and auditable but struggle with contextual ambiguity. **DF-ASR** (Zhang et al., `arXiv:2609.02901`) formalizes the **`REQUIRE-ITN` vs. `FORBID-ITN` protocol**: objective dates, currencies, percentages, and decimals must convert, whereas idioms (`"one in a million"`, `"back to square one"`), approximate phrases (`"three to five people"`), and quoted titles (`"One Two Three"` in **Figure 104**, or spoken `"twenty twenty-six"` in a brand/title span) must stay verbatim. Without `FORBID-ITN` gating, a naive numeral converter corrupts `"three to five people"` into `"35 people"` (`0%` protection, `3` errors in `E05-11`), whereas guarded ITN hits **`100%`** on both metrics. For streaming pipelines, Read-Tag-Write neural ITN (`arXiv:2610.19492`) performs incremental formatting on the fly.
-2. **Streaming partial-hypothesis stabilizer (LocalAgreement-2 & LCP + majority voting)**: Streaming ASR emits partials every $100\ \mathrm{ms}$ whose trailing words flicker (`"today the → today tea → today the weather"`), causing duplicate LLM or TTS triggers if forwarded raw. The simplest production baseline is **LocalAgreement-2** (commit the longest common prefix of two consecutive steps, $W=2, m_{\mathrm{vote}}=2$). A general sliding stabilizer holds a window $\mathcal{Q}_t$ of length $W$ (e.g., $W=4$) and advances the **strictly monotonic committed prefix** $\mathbf{c}_t$ whenever a prefix gains at least $m_{\mathrm{vote}}$ votes or the full-window **Longest Common Prefix (LCP)** extends $\mathbf{c}_{t-1}$:
+2. **Streaming partial-hypothesis stabilizer**. In a queue $\mathcal Q_t$ of at most $W$ partials, $\mathrm{cnt}_W$ counts exact occurrences of each complete string. A string with at least $m_{\mathrm{vote}}$ votes can extend the committed prefix even before the window fills. Only a full window contributes its longest common prefix (LCP), computed character by character including spaces. Choose the longest extension, breaking ties by vote count and then by recency. At $W=m_{\mathrm{vote}}=2$ this gives LocalAgreement-2.
 
-$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t)\right\} \tag{5-15}$$
+$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$
 
 Here $\preceq$ denotes the prefix relation. Tracing 5 steps of live flicker under `LocalAgreement-2` ($W=2, m_{\mathrm{vote}}=2$) shows why the committed zone never steps backward:
 
@@ -397,8 +397,8 @@ Here $\preceq$ denotes the prefix relation. Tracing 5 steps of live flicker unde
 |---|---|---|---|---|---|
 | 1 | `today` | `[today]` | Queue not full | `""` | `today` |
 | 2 | `today the` | `[today, today the]` | `today` | **`today`** | `the` |
-| 3 | `today tea` (flicker!) | `[today the, today tea]` | `today` | **`today`** (zero rollback!) | `tea` |
-| 4 | `today the wea` | `[today tea, today the wea]` | `today` | **`today`** | `the wea` |
+| 3 | `today tea` (flicker!) | `[today the, today tea]` | `today t` | **`today t`** | `ea` |
+| 4 | `today the wea` | `[today tea, today the wea]` | `today t` | **`today t`** | `he wea` |
 | 5 | `today the weather` | `[today the wea, today the weather]` | `today the wea` | **`today the wea`** | `ther` |
 
 In `E05-09`, running the $W=4, m_{\mathrm{vote}}=2$ stabilizer on an 11-step jittery stream reduces raw flicker ($4$ rollbacks, $7$ erased characters) to exactly `0` rollbacks and `0` erasures.
@@ -739,7 +739,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 
 #### E05-01: `[Warm-Up]` Exact WER/CER Edit Distance and the Text Normalization Trap
 
-**Problem**: Compare English reference `"Hello, uh, it costs twenty dollars today."` against hypothesis `"hello it costs twenty dollars today"`, plus an 8-character Mandarin utterance (*jīntiān xiàwǔ sān diǎn kāihuì.*) against a hypothesis substituting two characters (*sān* → *sì* and *huì* → *huí*). Compute: (1) English $(N_S, N_D, N_I)$ and WER with normalization off versus on (lowercasing and stripping punctuation and `"uh"`); (2) exact punctuation-stripped Mandarin CER.
+**Problem**. Compare `Hello, uh, it costs twenty dollars today.` against `hello it costs twenty dollars today`. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler `uh`. For Mandarin, compare `今天下午三点开会。` against `今天下午四点开回。` and compute CER after removing punctuation.
 
 <details>
 <summary>💡 Hint</summary>
@@ -761,6 +761,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 
 - **Step 2 (Normalized English)**: Lowercasing and removing punctuation plus filler `"uh"` yields identical 6-word sequences `["hello", "it", "costs", "twenty", "dollars", "today"]`, giving $0$ edits and $\mathrm{WER} = \mathbf{0.0\%}$.
 - **Step 3 (Mandarin CER)**: After stripping the period, the 8-character reference incurs $N_S=2, N_D=0, N_I=0$, yielding exact $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$.
+- See `worked_example` for the given sentences. The extension adds currency and spelling changes.
 
 </details>
 
@@ -826,13 +827,13 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 
 #### E05-04: `[Core Calculation]` TDT Frame-Skipping Speedup and Exact RNN-T Degenerate Limit
 
-**Problem**: (1) Verify from Eqs. (5-6) and (5-7) that setting $D_{\max} = 1$, non-blank $d = 0$, and blank $d = 1$ reduces TDT log-likelihood identically to RNN-T. (2) On a $T = 100$-frame ($8.0\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$) utterance with $U = 16$ tokens (each starting at $t = 6i+2$ and spanning $4$ frames, separated by $2$ silent frames plus $2$ trailing silent frames), compare joint evaluations, reduction percentage, and speedup across RNN-T, TDT ($D_{\max}=1$), and TDT ($D_{\max}=4$).
+**Problem**: (1) Verify from Eqs. (5-6) and (5-7) that setting $D_{\max} = 1$, non-blank $d = 0$, and blank $d = 1$ reduces TDT log-likelihood identically to RNN-T. (2) On a $T = 100$-frame ($8.0\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$) utterance with $U = 16$ tokens (each starting at $t = 6i+2$ and spanning $4$ frames, separated by $2$ silent frames plus $4$ trailing silent frames), compare joint evaluations, reduction percentage, and speedup across RNN-T, TDT ($D_{\max}=1$), and TDT ($D_{\max}=4$).
 
 <details>
 <summary>💡 Hint</summary>
 
-- **Intuition**: Count $D_{\max}=4$ moves segment by segment: 1 leading blank jump ($d=2$), 16 diagonal word jumps ($d=4$), 15 inter-word blank jumps ($d=2$), and 1 trailing blank jump ($d=2$).
-- **Common Pitfall**: Do not forget the 2 leading silent frames before token 0 and the 2 trailing silent frames after token 15; also remember blanks forbid $d=0$.
+- **Intuition**: Count $D_{\max}=4$ moves segment by segment: 1 leading blank jump ($d=2$), 16 diagonal word jumps ($d=4$), 15 inter-word blank jumps ($d=2$), and 1 trailing blank jump ($d=4$).
+- **Common Pitfall**: Do not forget the 2 leading silent frames before token 0 and the 4 trailing silent frames after token 15; also remember blanks forbid $d=0$.
 
 </details>
 
@@ -847,7 +848,8 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 <summary>✅ Final Answer</summary>
 
 - **Step 2 (RNN-T and $D_{\max}=1$ counts)**: Standard RNN-T runs $T + U = 100 + 16 = \mathbf{116}$ Joiner evaluations; $D_{\max}=1$ advances 1 frame during each token emission, dropping to $116 - 16 = \mathbf{100}$.
-- **Step 3 ($D_{\max}=4$ speedup)**: Sixteen 4-frame tokens take $16$ diagonal jumps ($d=4$), while 1 leading, 15 inter-word, and 1 trailing 2-frame silences take $17$ blank jumps ($d=2$). Total evaluations drop to $16 + 17 = \mathbf{33}$—a **`71.55%`** reduction and **`3.515×`** speedup.
+- **Step 3 ($D_{\max}=4$ speedup)**: Sixteen 4-frame tokens take $16$ diagonal jumps ($d=4$), while 1 leading and 15 inter-word gaps take 16 two-frame blank jumps. The last word spans $[92,96)$, leaving one four-frame jump and $17$ blank jumps in total. Total evaluations drop to $16 + 17 = \mathbf{33}$—a **`71.55%`** reduction and **`3.515×`** speedup.
+- See `worked_example` for these 100 frames and the remaining fields for the 150-frame extension.
 
 </details>
 
