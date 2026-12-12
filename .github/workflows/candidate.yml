@@ -1,0 +1,75 @@
+name: Verify course candidate
+
+# A candidate build is separate from the Pages deployment workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['improve/**']
+    paths:
+      - 'figures_en/**'
+      - '.github/workflows/candidate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check core lessons and callbacks
+        run: |
+          python scripts/check_exercise_catalog.py --run
+          python scripts/review_evidence.py --check
+          python scripts/benchmark_evidence.py
+          python scripts/audit_audio_inventory.py
+      - name: Verify both sets of numbered figures and raw reports
+        run: python scripts/portable_figure_report_checks.py
+      - name: Rebuild site and portable introductions from sources
+        run: |
+          python scripts/build_site.py
+          python scripts/build_site_en.py
+          python scripts/course_home/export_portable.py
+          python scripts/course_home_en/export_portable.py
+      - name: Compile both tagged books from the same revision
+        run: |
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python scripts/build_pdf_both.py
+      - name: Preserve validated print pair for cross-host comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilingual-print-${{ github.sha }}
+          path: dist/omni-lm-tutorial*.pdf
+          if-no-files-found: error
+          retention-days: 7
+      - name: Run unmodified publication gates
+        run: python scripts/run_portable_ci.py
+      - name: Verify the exact offline bundle without deploying
+        run: |
+          python scripts/stage_pages.py _pages
+          python scripts/release_record.py _pages release-record.json --create
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-candidate-${{ github.sha }}
+          path: release-record.json
+          retention-days: 7
+          if-no-files-found: error
