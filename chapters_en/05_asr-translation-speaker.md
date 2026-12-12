@@ -739,7 +739,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 
 #### E05-01: `[Warm-Up]` Exact WER/CER Edit Distance and the Text Normalization Trap
 
-**Problem**. Compare `Hello, uh, it costs twenty dollars today.` against `hello it costs twenty dollars today`. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler `uh`. For Mandarin, compare `今天下午三点开会。` against `今天下午四点开回。` and compute CER after removing punctuation.
+**Problem**. Compare `Hello, uh, it costs twenty dollars today.` against `hello it costs twenty dollars today`. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler `uh`. For Mandarin, use the eight characters of “meeting at three this afternoon” (Unicode code points in hex: `4ECA 5929 4E0B 5348 4E09 70B9 5F00 4F1A`). In the hypothesis, replace character 5 with `56DB` (four) and character 8 with `56DE` (same syllable, different tone). Both strings end in `3002`. Remove this punctuation and compute CER.
 
 <details>
 <summary>💡 Hint</summary>

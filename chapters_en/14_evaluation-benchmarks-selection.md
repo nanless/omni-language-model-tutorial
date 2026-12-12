@@ -241,7 +241,7 @@ Hugging Face's Open ASR Leaderboard runs OpenAI's Whisper English text normalize
 Read **Figure 65** in three steps—English normalization bars on the left, code-switching calibration on the right, then the bilateral lock rule:
 
 1. **Panel `(a)` Four English normalization modes (`E14-02`, `↓ Lower WER (real)`)**: Across those 5 sentences, only `Boston → Austin` is genuine (green dashed line `1/33 = 3.03%`). Raw unnormalized scoring inflates error to **`62.50%`**, basic punctuation/case stripping still sits at **`44.12%`**, bilateral Whisper normalization isolates **`3.03%`**, and asymmetric hypothesis-only normalization (rightmost red bar) explodes to **`71.88%`** (**`+68.85 pp`** ghost error; unrounded `68.84 pp` in `E14-02`).
-2. **Figure 65(b), `E14-03`.** Blue bars show the equivalent pair. In red, “请打开 Whisper 模型” becomes “请打开 WavLM 模型”. Whitespace WER counts three reference units (请打开, whisper, 模型), giving 1/3 (33.33%). CER counts 6/12 (50.00%). MER treats each Han character and each English word as one unit, giving 1/6 (16.67%).
+2. **Figure 65(b), `E14-03`.** Blue bars show the equivalent pair. In the red pair (“please open the Whisper model”), only `Whisper` changes to `WavLM`. The Mandarin text has three Han characters before the name and two after it. Whitespace separates the two groups from the name, so WER counts three reference units and gives 1/3 (33.33%). CER counts 6/12 (50.00%). MER treats each Han character and each English word as one unit, giving 1/6 (16.67%).
 3. **Production rule**: Always run the identical version-pinned normalizer on both reference and hypothesis, use `MER` for CJK–Latin code-switching, and report raw alongside normalized scores.
 
 <a name="sec-14-3-3"></a>

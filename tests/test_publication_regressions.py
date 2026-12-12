@@ -422,13 +422,13 @@ class TestRound3Regressions(unittest.TestCase):
                 f"Missing exact Geng et al. arXiv:2609.26823 reference in {path.relative_to(ROOT)}",
             )
 
-    def test_ch09_zh_e09_11_says_0p86_never_contradicts_0p865233_with_0p87(self) -> None:
+    def test_ch11_zh_e11_11_pinned_cosines_and_eviction_boundary(self) -> None:
         text = (CHAPTERS_ZH / "11_full-duplex-dialogue.md").read_text(encoding="utf-8")
         m = re.search(r'<a id="e11-11"></a>.*?(?=<a id="e11-12"></a>|\Z)', text, re.S)
         self.assertIsNotNone(m)
         sec = m.group(0)
-        self.assertIn("0.865233", sec)
-        self.assertIn("稳居 $0.86$ 以上", sec)
+        self.assertIn("第 64 步还剩 15 槽，第 79 步才全部逐出", sec)
+        self.assertIn("第 80、239 步的音色余弦为 0.865233、0.877110", sec)
         self.assertNotIn("稳居 $0.87$ 以上", sec)
 
     def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
