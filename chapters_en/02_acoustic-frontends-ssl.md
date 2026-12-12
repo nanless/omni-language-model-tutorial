@@ -781,7 +781,11 @@ The $16$ exercises below follow a **4-tier progressive roadmap**. Try working ea
 
 #### E02-01: 128-Band HTK/Slaney Mel Empty-Filter Trap (`N_fft=256/400/512`) and `N_fft=1024` Rescue
 
-**Problem** (hand math + zero-GPU check): Modern audio foundations (Audio-MAE, Whisper v3, Qwen3-Omni AuT) expand Mel resolution to $K_{\mathrm{mel}} = 128$ bands over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$. Using Eqs. `(2-2)`–`(2-4)`, calculate: (1) the **full base width** $W_0 = f_2 - f_0$ of the 0th triangular filter $(f_0, f_2)$ under both the all-log HTK scale and the piecewise-linear Slaney scale; (2) across $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5,\; 40.0,\; 31.25\}\ \mathrm{Hz}$), how many **all-zero empty triangular filters** appear in HTK vs. Slaney, and why does `N_fft=400` leave 4 empty bands in HTK vs. 0 in Slaney while a $16\ \mathrm{ms}$ window (`N_fft=256`) leaves 13 empty bands even in Slaney? (3) After zero-padding to $N_{\mathrm{fft}} = 1{,}024$, what do the empty-filter counts and flat white-noise top-quarter to bottom-quarter ratios (Slaney vs. HTK) become?
+**Problem** (hand math + zero-GPU check): Modern audio foundations (Audio-MAE, Whisper v3, Qwen3-Omni AuT) expand Mel resolution to $K_{\mathrm{mel}} = 128$ bands over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$. Use Eqs. `(2-2)`–`(2-4)` for the following calculations.
+
+1. Find the **full base width** $W_0 = f_2 - f_0$ of the 0th triangular filter $(f_0, f_2)$ under both the all-log HTK scale and the piecewise-linear Slaney scale.
+2. Across $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5,\; 40.0,\; 31.25\}\ \mathrm{Hz}$), how many **all-zero empty triangular filters** appear in HTK vs. Slaney, and why does `N_fft=400` leave 4 empty bands in HTK vs. 0 in Slaney while a $16\ \mathrm{ms}$ window (`N_fft=256`) leaves 13 empty bands even in Slaney?
+3. After zero-padding to $N_{\mathrm{fft}} = 1{,}024$, what do the empty-filter counts and flat white-noise top-quarter to bottom-quarter ratios (Slaney vs. HTK) become?
 
 <details>
 <summary>💡 Hint</summary>

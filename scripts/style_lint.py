@@ -146,7 +146,7 @@ def _check_global_notation_rules(body: str, display_path: str, report: "FileRepo
             )
 
     for idx, line in enumerate(body.splitlines(), 1):
-        if "\ell" in line and r"\ell_{\mathrm{lyr}}" not in line:
+        if r"\ell" in line and r"\ell_{\mathrm{lyr}}" not in line:
             m_n1 = N1_LAYER_ELL_RE.search(line)
             if m_n1:
                 report.hard_fails.append(
