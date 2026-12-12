@@ -19,6 +19,8 @@
 | **BigCodec**（单码本 80 Hz，159M） | 非流式 · `80.0 Hz` · `1.04 kbps`（16 kHz） | **`2.68`** / `3.27` | `0.93` | — | `0.84` | `arXiv:2409.05377` LibriSpeech `test-clean` |
 | **NeuCodec / Distill-NeuCodec**（8D FSQ） | 非流式 · `50.0 Hz` · `0.80 kbps`（24 kHz） | **`2.04` / `2.12`**$^{\dagger}$ / — | `0.90` / `0.91` | — | — | $^{\dagger}$`arXiv:2509.09550` Tab. 2 在 **CMU-Arctic 子集**评测（Apache-2.0，仅训洁净 `Emilia-YODAS`），因测试集不同严禁与 LibriSpeech 主表混排 |
 
+Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [MOSS 表 2](https://arxiv.org/pdf/2602.10934#page=8) 的复测值 3.19，英文测试差 3.41 − 3.19 = 0.22。
+
 ## 二、Meta `T-Mimi` 神经声码器逐层异构量化权威表（`arXiv:2601.20094` Table 2 vs. Table 3）
 
 Meta 在 ICASSP 2026 发表的 **`T-Mimi`**（Wu, Do, Suda et al., `arXiv:2601.20094`）在 100 条随机采样 24 kHz 语音重建集上包含**两张不同训练步数的官方表**：**Table 2 为 `50k` 步中间消融**（用于横向对比逐层释放 FP32 的相对增益），**Table 3 为完整收敛最终评测**。全书第 13 章 §13.3.4、第 14 章 §14.2、图 61c、图 126、`HB-04` 与 `Lab 6` 必须严格标注所属训练阶段，严禁混造无出处的插值（如旧 `Lab 6` 画布中的 `2.86`）。

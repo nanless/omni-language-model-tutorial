@@ -370,11 +370,11 @@ This matrix separates the **Legacy 8-Set** (`arXiv:2510.06961`) from the **2026 
 | Model (Params) | Architecture | Legacy 8-Set WER (%) $\downarrow$ | 2026 9-Set / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | License & EN/ZH Unified Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77** (7-set 4.39) | 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
-| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — (7-lang 7-set **5.51**) | 7.41 / 11.79 (EN-v1 board) | 13,715 / **21,435** | `arXiv:2609.20104`, Apache-2.0; paper 7-set robust FT 5.72% |
+| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — (7-lang 7-set **5.51**) | 7.41 / 11.79 (EN-v1 board) | 7-set 13,715 / 9-set 21,435 | `arXiv:2609.20104`, Apache-2.0; paper 7-set robust FT 5.72% |
 | **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 9-set H200 836 (0.6B hits 2,000x) | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
 | **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
 | **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.85 | — | 31.0 | Earlier LLM-decoder anchor superseded by Granite 5.0 TurboCTC |
-| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | 3,386 / **14,320** | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
+| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | 8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320 | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
 | **Microsoft Phi-4-Multimodal** (5.6B) | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
 | **OpenAI Whisper-large-v3 / turbo** (1.55B / 809M) | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73 (v3) | 146 / 471 (turbo 200) | **MIT**; v3 unified LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
@@ -397,7 +397,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 | Neural Codec (Causality) | Frame Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **MOSS-Audio-Tokenizer** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
-| **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
+| **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 self-report, [3.19 in MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
 | **Mimi (16 / 8 / 6-cb)** (Causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / — (CC-BY-4.0) |
 | **X-Codec 2.0 (FSQ 65536)** (Non-causal) | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | 2.47 (HuBERT-L; NC weights `L05`) |
 | **XY-Tokenizer (8-RVQ)** (Non-causal) | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | Author subset `2.49`; Seed-EN/ZH `2.14/2.24` (`source-authority.md`) |
@@ -442,7 +442,7 @@ All rows normalize to a **5.0-minute, 10-turn workload**: 40% user speech, 40% a
 | **Google `gemini-3.8-live` / AWS `Nova 2.5 Sonic`** | WebRTC/SIP | **`$0.025–$0.0423`** | Audio pricing converges at `$3 in / $12 out` per 1M tokens; Nova 2.5 keeps price at 256K ctx |
 | **OpenAI `gpt-live-1.1`** (2026-11-19) | WebRTC/SIP | **Cached all-in `~$0.058`** (`$0.050` front + backend) | `$0.050/min` covers voice frontend only (`$0.020` paused standby); delegated backend LLM tokens billed separately |
 | **xAI `Grok Voice 3.0`** | WS (Realtime-compat) | **`$0.080`** | Includes Web/X Search & Remote MCP; +10% US regional surcharge where applicable |
-| **OpenAI `gpt-realtime-2.1` (prefix cache hit)** | WebRTC | **`$0.043–$0.110`** | Cached audio input receives a 98.75% discount (`$0.40/1M`) |
+| **OpenAI `gpt-realtime-2.1` (prefix cache hit)** | WebRTC | **`$0.043–$0.110`** | Dated budget assumption only. Verify the model, cache fraction, input and output token rates and current offer before quoting a cost. |
 | **OpenAI `gpt-realtime-2.1` (cache-busting anti-pattern)** | WebRTC | **`$0.152–$0.470+`** | **Mutating `instructions` mid-call triggers $O(K^2)$ full-price re-billing, spiking cost 3.5x–8x** |
 | **Self-hosted PersonaPlex-7B FP16** (1xH100, 35% util.) | WebRTC | **`$0.033–$0.042`** | HBM bandwidth caps concurrency at 4–5 calls/GPU; unquantized offers no savings |
 | **Self-hosted `vLLM-Omni` FP8 disaggregated** (1xH100, 35% util., excl. staff) | WebRTC | **`$0.0033–$0.0048`** | Sustains 35–50 streams/GPU; adding `$15,000/mo` MLOps labor sets breakeven at **278k / 517k / 1.071M min/mo** |

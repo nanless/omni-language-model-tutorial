@@ -57,7 +57,7 @@ CUDA_VISIBLE_DEVICES=0 swift sft \
 
 ### 1.2 Isolated GPU Training Environments & Hardware VRAM Baselines (`[C-Isolated GPU Recipe]`)
 
-The root `.venv` locks six zero-GPU packages so all 339 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting `transformers` versions: modern `Qwen3-ASR`, `Qwen2.5-Omni`, and `Qwen3-Omni` need `transformers>=4.50`, whereas legacy `Qwen2-Audio-7B` pins `transformers==4.48.*`. Split environments by model family with `uv`:
+The root `.venv` locks six zero-GPU packages so all 338 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting `transformers` versions: modern `Qwen3-ASR`, `Qwen2.5-Omni`, and `Qwen3-Omni` need `transformers>=4.50`, whereas legacy `Qwen2-Audio-7B` pins `transformers==4.48.*`. Split environments by model family with `uv`:
 
 ```bash
 # Env A (Modern Flagship): Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral (transformers>=4.50)

@@ -1414,9 +1414,9 @@ For $G = 8$, Eq. `(10-15)` yields $P_{\mathrm{collapse}} = p^8 + (1-p)^8 = 66.34
 
 #### E10-12: `[T3 Mechanism]` WER-Only Reward Hacking vs. Multi-Metric Prosody Guardrails
 
-Track 90 gradient-ascent steps ($\eta = 0.45$, initial $\mathrm{WER} = 17.73\%$) of Eq. `(10-16)` over the 2D speech style policy (clarity vs. robotic drawl). Contrast WER-only optimization ($w_{\mathrm{wer}} = 1.0, w_{\mathrm{pro}} = 0.0, \beta_{\mathrm{KL}} = 0.001$) against a prosody-guardrailed objective ($w_{\mathrm{wer}} = 1.0, w_{\mathrm{pro}} = 0.8, \beta_{\mathrm{KL}} = 0.025$) on final WER, drawl intensity, and simulated naturalness score.
+For both runs, start at $\boldsymbol{\theta}^{(0)}=(u_c,u_d)=(0.10,0)$ and hold the quadratic penalty anchor fixed at $\boldsymbol{\theta}_0=(0.10,0)$. Eq. `(10-16)` gives an initial $\mathrm{WER}\approx17.73\%$. Apply 90 simultaneous gradient-ascent updates to both coordinates with $\eta=0.45$. Compare the WER proxy with weak KL ($w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\mathrm{KL}}=0.001$) against the combined intervention ($w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0.8,\beta_{\mathrm{KL}}=0.025$). Track WER, drawl and the simulated naturalness score.
 
-**Try Changing Parameters**: Keep $w_{\mathrm{pro}} = 0$ while raising $\beta_{\mathrm{KL}}$ to `0.15` in `audio_reward_hacking_sim()` and test whether strong KL anchoring alone preserves natural MOS or freezes WER gains too.
+**Try Changing Parameters**: Keep $w_{\mathrm{pro}} = 0$ while raising $\beta_{\mathrm{KL}}$ to `0.15` in `audio_reward_hacking_sim()` and test whether strong KL anchoring alone preserves the simulated naturalness score or also slows WER improvement.
 
 <details>
 <summary>💡 Hint</summary>

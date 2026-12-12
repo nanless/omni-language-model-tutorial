@@ -755,7 +755,7 @@ Combining the math and cost ledgers from §§2.1–2.4, the matrix below provide
 |---|---|---|---|---|
 | **High-accuracy multilingual ASR & LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ or $r=5$) or LFR | 10–16.7 Hz | Frame-aligned, simple and stable training; decoding & post-ASR in Chapter 5 |
 | **General audio understanding (speech + music + SFX)** | Qwen3-Omni AuT or Whisper + BEATs / EAT dual-path | Lightweight MLP / Strided Conv (or Window Q-Former for long clips) | 3–12.5 Hz | 2D spectrogram patches close polyphonic ambient blind spots; reasoning in Chapter 7 |
-| **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Zero future lookahead holds strict causal streaming floor; full-duplex in Chapters 9–10 |
+| **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling. |
 | **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13 |
 | **Semantic teacher for discrete audio codecs** | Frozen WavLM (mid-upper layers) or w2v-BERT 2.0 / SenseVoice | Layer-weighted fusion or direct mid-layer tap | 25–50 Hz | Tap the 60%–80% phoneme-purity peak; codec distillation in Chapter 3 |
 

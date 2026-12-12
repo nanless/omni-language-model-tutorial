@@ -370,11 +370,11 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | 模型（参数量） | 架构 | 经典 8 集 WER (%) $\downarrow$ | 2026 9 集 / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | 许可与中英同框备注 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**（7 集 4.39） | 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
-| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | —（7 语版 7 集 **5.51**） | 7.41 / 11.79（EN-v1 上榜版） | 13,715 / **21,435** | `arXiv:2609.20104`，Apache-2.0；论文 7 集 robust FT 5.72% |
+| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | —（7 语版 7 集 **5.51**） | 7.41 / 11.79（EN-v1 上榜版） | 七集 13,715 / 九集 21,435 | `arXiv:2609.20104`，Apache-2.0；论文 7 集 robust FT 5.72% |
 | **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 九集 H200 836（0.6B 达 2,000×） | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
 | **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
 | **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.85 | — | 31.0 | 早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越 |
-| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | 3,386 / **14,320** | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
+| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | 八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320 | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
 | **Microsoft Phi-4-Multimodal**（5.6B） | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
 | **OpenAI Whisper-large-v3 / turbo**（1.55B / 809M） | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73（v3） | 146 / 471（turbo 200） | **MIT**；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
@@ -397,7 +397,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | 神经编解码器（因果性） | 帧率 / 码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **MOSS-Audio-Tokenizer**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
-| **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 3.21 | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
+| **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 自报 3.21，[MOSS 表 2 重测 3.19](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
 | **Mimi (16 / 8 / 6-cb 三口径)**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / —（CC-BY-4.0） |
 | **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | 2.47（HuBERT-L；权重 NC `L05`） |
 | **XY-Tokenizer (8-RVQ)**（非因果） | 12.5 Hz / 1.00 kbps | 2.41 | 0.91 | 3.98 / 0.83 | 原论文子集 `2.49`；Seed-EN/ZH `2.14/2.24`（见 `source-authority.md`） |
@@ -442,7 +442,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **Google `gemini-3.8-live` / AWS `Nova 2.5 Sonic`** | WebRTC/SIP | **`$0.025–$0.0423`** | 音频单价收敛至 `$3 入 / $12 出` 每百万 token；Nova 2.5 扩至 256K 仍维持同价 |
 | **OpenAI `gpt-live-1.1`**（2026-11-19） | WebRTC/SIP | **全栈缓存 `~$0.058`**（前端 `$0.050` + 后端 token） | 前端仅含语音层（仅静音暂停态切 `$0.020` 待机）；后端委派 LLM 另按多轮 token 计费 |
 | **xAI `Grok Voice 3.0`** | WS（Realtime 兼容） | **`$0.080`** | 含 Web/X 搜索与 Remote MCP；特定美国区另加 10% 附加费 |
-| **OpenAI `gpt-realtime-2.1`（前缀缓存命中）** | WebRTC | **`$0.043–$0.110`** | 缓存音频入参享 98.75% 折扣（`$0.40/1M`） |
+| **OpenAI `gpt-realtime-2.1`（前缀缓存命中）** | WebRTC | **`$0.043–$0.110`** | 历史预算示例。报价前逐项复核模型版本、缓存命中比例、输入与输出单价和适用日期。 |
 | **OpenAI `gpt-realtime-2.1`（缓存击穿反模式）** | WebRTC | **`$0.152–$0.470+`** | **中途改动 `instructions` 前缀触发 $O(K^2)$ 全价重计费，瞬时暴涨 3.5×–8×** |
 | **自建 PersonaPlex-7B FP16**（1×H100，35% 利用率） | WebRTC | **`$0.033–$0.042`** | HBM 带宽锁死单卡仅 4–5 路并发；不量化则无成本优势 |
 | **自建 `vLLM-Omni` FP8 解耦**（1×H100，35% 利用率，不含人力） | WebRTC | **`$0.0033–$0.0048`** | 单卡可扛 35–50 路并发；计入 `$15,000/月` 人力后，月通话量须跨过 **27.8 万 / 51.7 万 / 107.1 万分钟** 盈亏线 |

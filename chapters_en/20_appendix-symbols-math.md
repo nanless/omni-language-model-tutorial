@@ -54,21 +54,21 @@ The table below catalogs the 16 Latin and Greek symbol families that collide mos
 | Colliding Symbol | Conflicting Meanings in Literature | Unified Book Disambiguation | Primary Chapters |
 |---|---|---|---|
 | $t,\ \tau$ | Diffusion time vs. discrete token step vs. physical seconds vs. inter-mic delay | $t$: discrete token step; $\tau\in[0,1]$: flow/diffusion time; $t_{\mathrm{c}}$: continuous seconds; $\tau_{ij}$: pairwise TDOA | All; Ch 15 |
-| $T$ | Audio frame length vs. Softmax temperature vs. reverberation time vs. text set | $T$: audio token length; $T_{\mathrm{temp}}$: sampling temp; $T_g$: Gumbel temp; $T_{\mathrm{mix}}$: mixing temp; $T_{60}$: reverb time | Ch 0, 4, 10a, 11, 14 |
-| $w,\ W,\ \mathbf{W}$ | Text token vs. STFT window vs. CFG scale vs. weight matrix vs. FOA pressure | $w_i$: text token; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance weight; $\mathbf{W}$: weight matrix; $W_{\mathrm{FOA}}$: Ambisonics pressure | Ch 0, 2, 6, 8, 14 |
-| $Q,\ \mathbf{Q}$ | RVQ codebook count vs. attention query matrix vs. Markov generator | $Q$: codebook layers; $\mathbf{Q}$: query matrix; $\mathbf{Q}_{\mathrm{abs}}$: discrete diffusion generator; $\mathbf{Q}_{\mathrm{ctmc}}$: turn generator | Ch 0, 3, 4, 9, 15, App C |
-| $B,\ b$ | Batch size vs. PCM bit depth vs. Mel bands vs. quantization bit width | $B$: batch size; $B_{\mathrm{bit}}$: PCM bit depth; $B_{\mathrm{mel}}$: Mel bands; $b_w,b_{\mathrm{kv}}$: weight & KV bit widths | Ch 0, 2, 12 |
-| $L,\ \mathcal{L}$ | Transformer layers vs. loss function vs. latency vs. STFT frames vs. FSQ levels | $L_{\mathrm{lyr}}$: layers; $\mathcal{L}$: loss; $L_{\mathrm{V2V}}$: end-to-end latency; $L_{\mathrm{stft}}$: STFT frames; $L_j$: FSQ levels in dim $j$ | Ch 0, 3, 10, 12 |
-| $\beta$ | VQ commitment weight vs. RL KL penalty vs. DPO inverse temp vs. noise schedule | $\beta_{\mathrm{cmt}}$ (VQ), $\beta_{\mathrm{KL}}$ (KL reg), $\beta_{\mathrm{DPO}}$ (DPO), $\beta_\tau$ (diffusion noise rate); never bare | Ch 0, 3, 11, 15, App C |
-| $D,\ \mathcal{D}$ | Hidden dim vs. GAN discriminator vs. divergence vs. WER deletions | $d_{\mathrm{model}}$: model dim; $\mathcal{D}_\phi$: discriminator; $D_{\mathrm{KL}}$: KL divergence; $N_D$: WER deletions; $D_{\mathrm{hop}}$: hop duration | Ch 0, 3, 5, 11, 12, 13 |
-| $M,\ \mathbf{M}$ | Mel spectrogram vs. mask matrix vs. microphone count vs. speaker count | $\mathbf{M}_{\mathrm{mel}}$: Mel spec; $\mathbf{m}_{\mathrm{bin}}$: binary mask; $M_{\mathrm{mic}}$: mic count; $M_{\mathrm{spk}}$: speaker count | Ch 0, 2, 5, 8, 14 |
-| $f$ | Continuous frequency vs. sampling rate vs. token rate vs. vocal pitch | $f$: frequency ($\mathrm{Hz}$); $f_s$: sampling rate; $f_{\mathrm{stft}}$: STFT rate; $f_r$: token frame rate; $f_0$: pitch | Ch 0, 1, 2, 3, 6, 18 |
-| $r,\ \rho,\ s$ | Reward vs. residual vector vs. importance ratio vs. replay ratio & utilization | $r(x,y)$: reward; $\mathbf{r}_{t,q}$: RVQ residual; $\rho_{j,t}$: token ratio; $s_j$: GSPO ratio; $\rho_{\mathrm{txt}}$: text replay; $\rho_{\mathrm{util}}$: utilization | Ch 3, 10, 10a, 11, App C |
-| $\alpha$ | Cosine signal amplitude vs. survival prob vs. CTC forward var vs. sampling exponent | $\alpha_\tau,\bar{\alpha}_\tau$: schedule/survival; $\alpha_t(s)$: CTC forward prob; $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$: offset CFG; $\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$ | Ch 0, 5, 8, 10a, 11, 15, App C |
-| $H,\ \mathbf{H}$ | STFT hop size vs. Shannon entropy vs. Hessian matrix vs. frame height | $H$: STFT hop samples; $H(p)$: Shannon entropy; $\mathbf{H}_l$: layer-$l$ Hessian; $H_{\mathrm{img}}$: video height | Ch 0, 2, 4, 12, App C |
-| $V,\ \mathcal{V}$ | Codebook/vocab size vs. attention value matrix vs. particle velocity | $V_{\mathrm{txt}},V_q$: vocab/codebook size; $\mathbf{V}$: value matrix; $\vec{V}$: acoustic particle velocity vector | Ch 0, 3, 4, 14, App C |
-| $K,\ \mathbf{K}$ | Kernel width vs. negative count vs. iteration steps vs. attention key matrix | $k_l$: layer-$l$ conv kernel; $K$: batch/negatives or sampling steps; $\mathbf{K}$: attention key matrix | Ch 0, 2, 4, 7, 15, App C |
-| $u,\ \vec{u}$ | RNN-T output step vs. conditional velocity field vs. unit DOA vector | $u$: RNN-T label step; $\mathbf{u}_\tau$: OT-CFM conditional velocity; $\vec{u}$: 3D unit source direction vector | Ch 0, 5, 6, 8, 14, App C |
+| $T$ | Audio frame length vs. Softmax temperature vs. reverberation time vs. text set | $T$: audio token length; $T_{\mathrm{temp}}$: sampling temp; $T_g$: Gumbel temp; $T_{\mathrm{mix}}$: mixing temp; $T_{60}$: reverb time | Ch 0, 4, 9, 10, 15 |
+| $w,\ W,\ \mathbf{W}$ | Text token vs. STFT window vs. CFG scale vs. weight matrix vs. FOA pressure | $w_i$: text token; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance weight; $\mathbf{W}$: weight matrix; $W_{\mathrm{FOA}}$: Ambisonics pressure | Ch 0, 2, 6, 8, 15 |
+| $Q,\ \mathbf{Q}$ | RVQ codebook count vs. attention query matrix vs. Markov generator | $Q$: codebook layers; $\mathbf{Q}$: query matrix; $\mathbf{Q}_{\mathrm{abs}}$: discrete diffusion generator; $\mathbf{Q}_{\mathrm{ctmc}}$: turn generator | Ch 0, 3, 4, 11, 16, App C |
+| $B,\ b$ | Batch size vs. PCM bit depth vs. Mel bands vs. quantization bit width | $B$: batch size; $B_{\mathrm{bit}}$: PCM bit depth; $B_{\mathrm{mel}}$: Mel bands; $b_w,b_{\mathrm{kv}}$: weight & KV bit widths | Ch 0, 2, 13 |
+| $L,\ \mathcal{L}$ | Transformer layers vs. loss function vs. latency vs. STFT frames vs. FSQ levels | $L_{\mathrm{lyr}}$: layers; $\mathcal{L}$: loss; $L_{\mathrm{V2V}}$: end-to-end latency; $L_{\mathrm{stft}}$: STFT frames; $L_j$: FSQ levels in dim $j$ | Ch 0, 3, 10, 12, 13 |
+| $\beta$ | VQ commitment weight vs. RL KL penalty vs. DPO inverse temp vs. noise schedule | $\beta_{\mathrm{cmt}}$ (VQ), $\beta_{\mathrm{KL}}$ (KL reg), $\beta_{\mathrm{DPO}}$ (DPO), $\beta_\tau$ (diffusion noise rate); never bare | Ch 3, 10, 16, App C |
+| $D,\ \mathcal{D}$ | Hidden dim vs. GAN discriminator vs. divergence vs. WER deletions | $d_{\mathrm{model}}$: model dim; $\mathcal{D}_\phi$: discriminator; $D_{\mathrm{KL}}$: KL divergence; $N_D$: WER deletions; $D_{\mathrm{hop}}$: hop duration | Ch 0, 3, 5, 10, 13, 14 |
+| $M,\ \mathbf{M}$ | Mel spectrogram vs. mask matrix vs. microphone count vs. speaker count | $\mathbf{M}_{\mathrm{mel}}$: Mel spec; $\mathbf{m}_{\mathrm{bin}}$: binary mask; $M_{\mathrm{mic}}$: mic count; $M_{\mathrm{spk}}$: speaker count | Ch 0, 2, 5, 8, 15 |
+| $f$ | Continuous frequency vs. sampling rate vs. token rate vs. vocal pitch | $f$: frequency ($\mathrm{Hz}$); $f_s$: sampling rate; $f_{\mathrm{stft}}$: STFT rate; $f_r$: token frame rate; $f_0$: pitch | Ch 0, 1, 2, 3, 6, 19 |
+| $r,\ \rho,\ s$ | Reward vs. residual vector vs. importance ratio vs. replay ratio & utilization | $r(x,y)$: reward; $\mathbf{r}_{t,q}$: RVQ residual; $\rho_{j,t}$: token ratio; $s_j$: GSPO ratio; $\rho_{\mathrm{txt}}$: text replay; $\rho_{\mathrm{util}}$: utilization | Ch 3, 9, 10, 12, App C |
+| $\alpha$ | Cosine signal amplitude vs. survival prob vs. CTC forward var vs. sampling exponent | $\alpha_\tau,\bar{\alpha}_\tau$: schedule/survival; $\alpha_t(s)$: CTC forward prob; $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$: offset CFG; $\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$ | Ch 5, 6, 8, 9, 10, 16, App C |
+| $H,\ \mathbf{H}$ | STFT hop size vs. Shannon entropy vs. Hessian matrix vs. frame height | $H$: STFT hop samples; $H(p)$: Shannon entropy; $\mathbf{H}_l$: layer-$l$ Hessian; $H_{\mathrm{img}}$: video height | Ch 0, 2, 4, 13, App C |
+| $V,\ \mathcal{V}$ | Codebook/vocab size vs. attention value matrix vs. particle velocity | $V_{\mathrm{txt}},V_q$: vocab/codebook size; $\mathbf{V}$: value matrix; $\vec{V}$: acoustic particle velocity vector | Ch 0, 3, 4, 15, App C |
+| $K,\ \mathbf{K}$ | Kernel width vs. negative count vs. iteration steps vs. attention key matrix | $k_l$: layer-$l$ conv kernel; $K$: batch/negatives or sampling steps; $\mathbf{K}$: attention key matrix | Ch 0, 2, 4, 7, 16, App C |
+| $u,\ \vec{u}$ | RNN-T output step vs. conditional velocity field vs. unit DOA vector | $u$: RNN-T label step; $\mathbf{u}_\tau$: OT-CFM conditional velocity; $\vec{u}$: 3D unit source direction vector | Ch 5, 6, 8, 15, App C |
 
 <a name="sec-20-1-3"></a>
 
@@ -93,11 +93,11 @@ To make chapter-by-chapter lookup effortless, the core notation of the book is o
 
 | Symbol | Meaning & Mathematical Definition | Unit & Real-World Anchor | Home Chapter |
 |---|---|---|---|
-| $\mathbf{z}_t,\ \hat{\mathbf{z}}_t$ | Pre-quantization continuous latent vector and quantized reconstruction | $\mathbb{R}^{d_z}$ (typical $d_z\in\{128, 256, 512\}$) | Ch 0 §0.3, Ch 3 |
-| $\mathbf{e}_{q,k},\ a_{t,q}$ | Layer-$q$, entry-$k$ codebook vector and frame-$t$ discrete token ID | $\mathbb{R}^{d_z}$; $\{1,\dots,V_q\}$ (often $V_q=1024$ or $2048$) | Ch 0 §0.3, Ch 3 |
-| $\mathbf{r}_{t,q}$ | RVQ residual after stage $q$, $\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$ | $\mathbb{R}^{d_z}$, nonincreasing expected energy under optimal centroids, Eq. `(20-10)` | Ch 0 §0.3, Ch 3 |
-| $\beta_{\mathrm{cmt}},\ \operatorname{sg}[\cdot]$ | VQ commitment loss weight and straight-through stop-gradient operator | Typically $\beta_{\mathrm{cmt}}=0.25$ (range $[0.1, 1.0]$) | Ch 0 §0.3, Ch 3 |
-| $L_j,\ V_{\mathrm{FSQ}}$ | FSQ quantization levels in dimension $j$ and implicit vocabulary $\prod_{j=1}^{d_{\mathrm{fsq}}} L_j$ | Example: `[8, 5, 5, 5]` $\Rightarrow V_{\mathrm{FSQ}}=1000$ | Ch 0 §0.3, Ch 3 |
+| $\mathbf{z}_t,\ \hat{\mathbf{z}}_t$ | Pre-quantization continuous latent vector and quantized reconstruction | $\mathbb{R}^{d_z}$ (typical $d_z\in\{128, 256, 512\}$) | Ch 3 §3.1–3.2 |
+| $\mathbf{e}_{q,k},\ a_{t,q}$ | Layer-$q$, entry-$k$ codebook vector and frame-$t$ discrete token ID | $\mathbb{R}^{d_z}$; $\{1,\dots,V_q\}$ (often $V_q=1024$ or $2048$) | Ch 3 §3.1–3.2 |
+| $\mathbf{r}_{t,q}$ | RVQ residual after stage $q$, $\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$ | $\mathbb{R}^{d_z}$, nonincreasing expected energy under optimal centroids, Eq. `(20-10)` | Ch 3 §3.1–3.2 |
+| $\beta_{\mathrm{cmt}},\ \operatorname{sg}[\cdot]$ | VQ commitment loss weight and straight-through stop-gradient operator | Typically $\beta_{\mathrm{cmt}}=0.25$ (range $[0.1, 1.0]$) | Ch 3 §3.1–3.2 |
+| $L_j,\ V_{\mathrm{FSQ}}$ | FSQ quantization levels in dimension $j$ and implicit vocabulary $\prod_{j=1}^{d_{\mathrm{fsq}}} L_j$ | Example: `[8, 5, 5, 5]` $\Rightarrow V_{\mathrm{FSQ}}=1000$ | Ch 3 §3.1–3.2 |
 | $R_{\mathrm{aud}}$ | Discrete audio token bitrate, $R_{\mathrm{aud}}=f_r\sum_{q=1}^Q \log_2 V_q$ | Mimi 8 books $\times 11\ \mathrm{bit}\times 12.5\ \mathrm{Hz} = 1.1\ \mathrm{kbps}$ (decimal) | Ch 0 §0.1, Ch 3 |
 | $\mathcal{D}_\phi,\ \mathrm{Snake}_\alpha(x)$ | Multi-scale/multi-period GAN discriminator and periodic activation $x+\alpha^{-1}\sin^2(\alpha x)$ | Scalar score / periodic waveform activation (BigVGAN, DAC) | Ch 3, Ch 13 |
 
@@ -106,59 +106,59 @@ To make chapter-by-chapter lookup effortless, the core notation of the book is o
 | Symbol | Meaning & Mathematical Definition | Unit & Real-World Anchor | Home Chapter |
 |---|---|---|---|
 | $\mathbf{Q},\mathbf{K},\mathbf{V},\ d_k$ | Attention query, key, and value matrices and per-head dimension $d_{\mathrm{model}}/n_h$ | $\mathbb{R}^{T\times d_k}$ (7B backbones commonly use $d_k=128$) | Ch 0 §0.2, Ch 4 |
-| $n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$ | Query head count, KV head count, and GQA sharing ratio $n_h/n_{\mathrm{kv}}$ | Example: Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$ | Ch 0 §0.2, Ch 4, 12 |
-| $\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$ | RoPE 2D rotation matrix and rotary base frequency | $\mathrm{SO}(2)$ matrix; short context $10^4$, long audio context $10^6$ | Ch 0 §0.2, Ch 4, 12 |
+| $n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$ | Query head count, KV head count, and GQA sharing ratio $n_h/n_{\mathrm{kv}}$ | Example: Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$ | Ch 0 §0.2, Ch 4, 13 |
+| $\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$ | RoPE 2D rotation matrix and rotary base frequency | $\mathrm{SO}(2)$ matrix; short context $10^4$, long audio context $10^6$ | Ch 0 §0.2, Ch 4, 13 |
 | $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$ | 3D TMRoPE shared physical clock coordinate and spatial coordinates | Non-negative integer triple (Qwen2.5-Omni: $40\ \mathrm{ms}$/tick) | Ch 0 §0.2, Ch 4 |
-| $\Delta_q,\ \Delta_{\mathrm{ac}}$ | Codebook-$q$ delay offset steps in multi-stream delay patterns | Moshi delays acoustic streams by $\Delta_{\mathrm{ac}}=1$ frame ($80\ \mathrm{ms}$) | Ch 0 §0.4, Ch 4, 9 |
+| $\Delta_q,\ \Delta_{\mathrm{ac}}$ | Codebook-$q$ delay offset steps in multi-stream delay patterns | Moshi delays acoustic streams by $\Delta_{\mathrm{ac}}=1$ frame ($80\ \mathrm{ms}$) | Ch 4 §4.1, Ch 11 |
 | $\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$ | Thinker semantic-reasoning hidden state and Talker acoustic-generation state | $\mathbb{R}^{d_{\mathrm{model}}}$ (decoupled semantic conditioning) | Ch 4, Ch 12, Ch 13 |
-| $\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$ | CTC many-to-one path collapsing map and blank symbol | Symbol sequence (merge adjacent repeats first, then strip $\varnothing$) | Ch 0 §0.4, Ch 5 |
-| $\alpha_t(s),\ \beta_t(s)$ | CTC forward and backward dynamic-programming probability variables | $[0, 1]$ or log domain (`logsumexp` to prevent underflow) | Ch 0 §0.4, Ch 5 |
+| $\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$ | CTC many-to-one path collapsing map and blank symbol | Symbol sequence (merge adjacent repeats first, then strip $\varnothing$) | Ch 5 §5.1 |
+| $\alpha_t(s),\ \beta_t(s)$ | CTC forward and backward dynamic-programming probability variables | $[0, 1]$ or log domain (`logsumexp` to prevent underflow) | Ch 5 §5.1 |
 | $\mathrm{AL},\ \mathrm{LAAL}$ | Simultaneous translation Average Lagging and Length-Adaptive Average Lagging | Words or $\mathrm{ms}$ (live interpretation typically $1.5\text{–}3.0\ \mathrm{s}$) | Ch 5 §5.3 |
 
-#### 4. Flow Matching, Contrastive Learning & Discrete Diffusion (Chapters 6, 7, 8, 15)
+#### 4. Flow Matching, Contrastive Learning & Discrete Diffusion (Chapters 6, 7, 8, 16)
 
 | Symbol | Meaning & Mathematical Definition | Unit & Real-World Anchor | Home Chapter |
 |---|---|---|---|
-| $\tau\in[0,1]$ | Normalized continuous flow and diffusion time (default $\tau=0$ noise, $\tau=1$ data; Ch 16 MDLM reverses: $\tau=0$ clean $\to \tau=1$ masked) | Dimensionless $[0, 1]$ (typically $4\text{–}32$ Euler ODE steps) | Ch 0 §0.5, Ch 6, 8, 15 |
-| $\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$ | OT-CFM linear interpolation state, conditional velocity, and learned velocity field | $\mathbb{R}^{T\times D}$ (constant velocity $\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$) | Ch 0 §0.5, Ch 6, 8 |
-| $w_{\mathrm{cfg}},\ (w_1, w_2)$ | Single-condition CFG weight and Dual-CFG two-modality guidance weights | $w_{\mathrm{cfg}}\ge 1$ (speech/SFX typically $2.0\text{–}4.5$) | Ch 0 §0.5, Ch 6, 8 |
+| $\tau\in[0,1]$ | Normalized continuous flow and diffusion time (default $\tau=0$ noise, $\tau=1$ data; Ch 16 MDLM reverses: $\tau=0$ clean $\to \tau=1$ masked) | Dimensionless $[0, 1]$ (typically $4\text{–}32$ Euler ODE steps) | Ch 6, 8, 16 |
+| $\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$ | OT-CFM linear interpolation state, conditional velocity, and learned velocity field | $\mathbb{R}^{T\times D}$ (constant velocity $\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$) | Ch 6, 8 |
+| $w_{\mathrm{cfg}},\ (w_1, w_2)$ | Single-condition CFG weight and Dual-CFG two-modality guidance weights | $w_{\mathrm{cfg}}\ge 1$ (speech/SFX typically $2.0\text{–}4.5$) | Ch 6, 8 |
 | $\rho_{\mathrm{len}},\ S_{\mathrm{curv}}$ | ODE trajectory tortuosity ratio and Rectified Flow velocity curvature functional | Straight line $\rho_{\mathrm{len}}=1.0,\ S_{\mathrm{curv}}=0$; higher means curvier | Ch 8 §8.1 |
 | $\tau_{\mathrm{src}},\ \tau_{\mathrm{dst}}$ | Source and destination flow times in few-step distillation (MeanFlow / Shortcut) | $0\le \tau_{\mathrm{src}}\le \tau_{\mathrm{dst}}\le 1$ (1–4 steps straight to data) | Ch 13 §13.4 |
 | $\mathcal{L}_{\mathrm{InfoNCE}},\ I(A;T)$ | Cross-modal contrastive loss (CLAP) and audio–text mutual information | $\mathrm{nats}$; lower bound capped at $\ln K$ (e.g., $K=64 \Rightarrow \le 4.16$) | Ch 7 §7.1, App C §22.3 |
 | $\mathbf{Q}_{\mathrm{abs}},\ \bar{\alpha}_\tau$ | Absorbing-state discrete diffusion rate generator and clean-token survival probability | $\mathbf{Q}_{\mathrm{abs}}^2=-\mathbf{Q}_{\mathrm{abs}}$ (anti-idempotent); $\bar{\alpha}_\tau\in[0,1]$ | Ch 16 §16.3, App C §22.2 |
 
-#### 5. Full-Duplex Dialogue, Voice Agent Systems & Streaming Serving (Chapters 9, 10, 12)
+#### 5. Full-Duplex Dialogue, Voice Agent Systems & Streaming Serving (Chapters 11, 12, 13)
 
 | Symbol | Meaning & Mathematical Definition | Unit & Real-World Anchor | Home Chapter |
 |---|---|---|---|
 | $a_{t,q}^{(\mathrm{usr})},\ a_{t,q}^{(\mathrm{sys})}$ | Synchronized user and system audio tokens under a shared full-duplex clock | Discrete token IDs (Moshi runs on a $12.5\ \mathrm{Hz}$ shared clock) | Ch 11 §11.3 |
 | $\Delta_{\mathrm{TRP}},\ T_{\mathrm{plan}},\ T_{\mathrm{lead}}$ | Human inter-turn gap, speech-planning latency, and anticipatory lead time | Human mean $\Delta_{\mathrm{TRP}}\approx 200\ \mathrm{ms}$, $T_{\mathrm{plan}}\approx 600\ \mathrm{ms}$ | Ch 11 §11.1 |
-| $L_{\mathrm{V2V}},\ \mathrm{TTFA},\ \mathrm{ITL}$ | End-to-end voice-to-voice latency, time-to-first-audio, and inter-chunk latency | Smooth interaction target: $L_{\mathrm{V2V}}<500\ \mathrm{ms}$, $\mathrm{TTFA}<250\ \mathrm{ms}$ | Ch 1, 9, 10, 12 |
+| $L_{\mathrm{V2V}},\ \mathrm{TTFA},\ \mathrm{ITL}$ | End-to-end voice-to-voice latency, time-to-first-audio, and inter-chunk latency | Smooth interaction target: $L_{\mathrm{V2V}}<500\ \mathrm{ms}$, $\mathrm{TTFA}<250\ \mathrm{ms}$ | Ch 1, 11, 12, 13 |
 | $\rho_{\mathrm{phantom}},\ g_j$ | Unplayed phantom token ratio on barge-in and `TaskLedger` execution generation | $[0, 1]$; $\mathbb{Z}_+$ (generation increments $+1$ on each barge-in) | Ch 12 §12.1, §12.3 |
 | $\mathrm{ERLE},\ c_{\mathrm{min}},\ M^*$ | Echo Return Loss Enhancement, unit per-minute cost, and self-host breakeven volume | Production AEC needs $\mathrm{ERLE}>15\text{–}20\ \mathrm{dB}$; $\mathrm{USD/min}$ | Ch 12 §12.3, §12.4 |
 | $I,\ I^*,\ B_{\mathrm{HBM}}$ | Arithmetic intensity, hardware roofline ridge point, and peak HBM bandwidth | H100 SXM: $B_{\mathrm{HBM}}=3.35\ \mathrm{TB/s}$, FP16 $I^*\approx 295\ \mathrm{FLOP/B}$ | Ch 13 §13.1 |
 | $C_{\max},\ \mathrm{RTF},\ \mathrm{RTFx}$ | HBM real-time concurrency ceiling, hop-normalized real-time factor, and inverse RTF | Real-time floor: $\mathrm{RTF}_{\mathrm{hop}}<1.0$ ($\mathrm{RTFx}>1.0$) | Ch 13 §13.1, Ch 14 |
 | $\mathbf{H}_l,\ \operatorname{Tr}(\mathbf{H}_l),\ \kappa$ | Layer-$l$ loss Hessian matrix, Hessian trace, and activation kurtosis | Gaussian baseline $\kappa=3$; encoder outlier activations often $\kappa>30$ | Ch 13 §13.3, App C §22.6 |
 
-#### 6. Data Engineering, RL Alignment, Evaluation, Spatial Acoustics & Frontier Topics (Chapters 10a, 11, 13, 14, 16–18)
+#### 6. Data Engineering, RL Alignment, Evaluation, Spatial Acoustics & Frontier Topics (Chapters 9, 10, 14, 15, 17–19)
 
 | Symbol | Meaning & Mathematical Definition | Unit & Real-World Anchor | Home Chapter |
 |---|---|---|---|
 | $\rho_{\mathrm{txt}},\ J(A,B),\ P_{\mathrm{cand}}$ | Text replay ratio, acoustic shingle Jaccard similarity, and LSH collision prob $1-(1-s^r)^b$ | $[0, 1]$ (anti-forgetting typically $\rho_{\mathrm{txt}}\in[0.15, 0.30]$) | Ch 9, Ch 10 |
-| $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$ | Optimized policy, frozen reference policy, and rollout behavior policy | Conditional distributions (online & offline RL anchors) | Ch 10 §10.3–11.4, App C §22.1 |
+| $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$ | Optimized policy, frozen reference policy, and rollout behavior policy | Conditional distributions (online & offline RL anchors) | Ch 10 §10.3–10.4, App C §22.1 |
 | $\hat{A}_j,\ \rho_{j,t},\ s_j(\theta)$ | GRPO group advantage, token importance ratio, and GSPO sequence geometric ratio | GSPO clip radius $\varepsilon_{\mathrm{GSPO}}\approx 3\times 10^{-4}\text{–}4\times 10^{-4}$ | Ch 10 §10.4, App C §22.1 |
-| $\widehat{D}_{\mathrm{KL}}^{(k_3)}$ | Schulman non-negative unbiased KL estimator $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$ ($\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$) | $\ge 0\ \mathrm{nats}$ (vanishes identically at $\rho_{\mathrm{ref}}=1$) | Ch 10 §10.4, App C §22.1 |
+| $\widehat{D}_{\mathrm{KL}}^{(k_3)}$ | Nonnegative KL estimator, unbiased under policy sampling with common support and integrable log ratio $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$ ($\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$) | $\ge 0\ \mathrm{nats}$ (vanishes identically at $\rho_{\mathrm{ref}}=1$) | Ch 10 §10.4, App C §22.1 |
 | $\mathrm{WER},\ \mathrm{CER},\ \mathrm{cpWER}$ | Word Error Rate, Character Error Rate, and concatenated minimum-permutation WER | $\%$ ($\downarrow$; LibriSpeech clean SOTA $<2\%$) | Ch 5, Ch 14 |
 | $\mathrm{SIM\text{-}o},\ \mathrm{SIM\text{-}r}$ | Speaker cosine similarity against original prompt vs. codec-reconstructed prompt | $[-1, 1]$ ($\uparrow$; lock on $\mathrm{SIM\text{-}o}$ across models) | Ch 3, Ch 6, Ch 14 |
-| $\mathrm{FAD},\ \mathrm{FAD}_\infty$ | Gaussian-embedding Fréchet Audio Distance and $1/n$-extrapolated unbiased limit | $\ge 0$ ($\downarrow$; identically $0$ for matched distributions) | Ch 8, Ch 14, App C §22.3 |
+| $\mathrm{FAD},\ \mathrm{FAD}_\infty$ | Gaussian-embedding Fréchet Audio Distance and population limit, subject to checking any $1/n$ fit | $\ge 0$ ($\downarrow$; $0$ for population self-comparison) | Ch 8, Ch 14, App C §22.3 |
 | $[W_{\mathrm{FOA}}, Y, Z, X]^\top,\ \vec{I}_a,\ \psi$ | AmbiX ACN/SN3D FOA channels, active sound intensity vector, and diffuseness | Free field $\psi=0$, isotropic diffuse field $\psi=1$ | Ch 15, App C §22.4 |
 | $\mathbf{D}^{(1)}(\mathbf{R}),\ \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}),\ \mathrm{SO}(3)$ | First-order Wigner-D dipole rotation ($3\times 3$) and AmbiX 4-channel operator $\operatorname{diag}(1,\mathbf{D}^{(1)}(\mathbf{R}))$ | $3\times 3$ / $4\times 4$ orthogonal ($\det=+1$) | Ch 15, App C §22.4 |
 | $\mathrm{EER},\ \mathrm{tIoU}$ | Anti-spoofing Equal Error Rate ($\mathrm{FAR}=\mathrm{FRR}$) and temporal forgery IoU | $\%$ ($\downarrow$); $[0,1]$ ($\uparrow$) | Ch 17 |
-| $\Delta_{\mathrm{sync}},\ \mathrm{LSE\text{-}D/C}$ | Audio–video sync offset and SyncNet lip-sync error distance / confidence | ITU-R BT.1359 window $[-125, +45]\ \mathrm{ms}$ (EBU R37 $[-60, +40]\ \mathrm{ms}$); lower $\mathrm{LSE\text{-}D}$ is tighter | Ch 18 §18.1–17.2 |
+| $\Delta_{\mathrm{sync}},\ \mathrm{LSE\text{-}D/C}$ | Audio–video sync offset and SyncNet lip-sync error distance / confidence | ITU-R BT.1359 window $[-125, +45]\ \mathrm{ms}$ (EBU R37 $[-60, +40]\ \mathrm{ms}$); lower $\mathrm{LSE\text{-}D}$ is tighter | Ch 18 §18.1–18.2 |
 | $\mathrm{TCR}$ | Embodied Audio-VLA contact-manipulation Task Completion Rate | $\%$ ($\uparrow$; physical end-state success on occluded assembly/capping) | Ch 18 §18.5 |
-| $f_0,\ F_1 / F_2$ | Vocal pitch fundamental frequency and first two vocal-tract vowel formants | Male $f_0\approx 85\text{–}180\ \mathrm{Hz}$; `/a/` $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$ | Ch 0, 6, 18 §19.1–18.2 |
-| $\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$ | Vowel Space Area, Formant Centralization Ratio, and Code-Mixing Index | Healthy $\mathrm{FCR}\approx 1.0$ (rises in dysarthria); $\mathrm{CMI}\in[0,50]$ | Ch 19 §19.1–18.2 |
-| $\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$ | Bearing outer-race ball-pass frequency and partial ROC AUC at low false alarms | Example: $\mathrm{BPFO}=107.3\ \mathrm{Hz}$; $\mathrm{pAUC}_{0.1}$ integrates $\mathrm{FPR}\in[0,0.1]$ | Ch 19 §19.4 |
+| $f_0,\ F_1 / F_2$ | Vocal pitch fundamental frequency and first two vocal-tract vowel formants | Male $f_0\approx 85\text{–}180\ \mathrm{Hz}$; `/a/` $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$ | Ch 3 §3.3.4, Ch 6, Ch 19 §19.1 |
+| $\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$ | Vowel Space Area, Formant Centralization Ratio, and Code-Mixing Index | Healthy $\mathrm{FCR}\approx 1.0$ (rises in dysarthria); $\mathrm{CMI}\in[0,50]$ | Ch 19 §19.1, Ch 5 §5.2.5 |
+| $\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$ | Bearing outer-race ball-pass frequency and partial ROC AUC at low false alarms | Example: $\mathrm{BPFO}=107.3\ \mathrm{Hz}$; $\mathrm{pAUC}_{0.1}$ integrates $\mathrm{FPR}\in[0,0.1]$ | Ch 19 §19.3 |
 
 #### Quick A–Z & Greek Symbol Reverse-Lookup Index
 
@@ -305,13 +305,13 @@ This section pairs plain-language engineering intuition cards with a direct them
 
 | Canonical English Term | Plain-Language Definition & Engineering Intuition | Abbrev. | Home Chapter |
 |---|---|---|---|
-| Vector-Quantized Variational Autoencoder | Compresses continuous audio latents by snapping each frame to its nearest entry in a finite lookup dictionary (codebook) to emit discrete tokens | VQ-VAE | Ch 0 §0.3, Ch 3 |
-| Straight-Through Estimator | Because argmin/rounding has zero gradient, backprop copies the decoder's input gradient straight back to the encoder unchanged | STE | Ch 0 §0.3, Ch 3 |
-| Exponential Moving Average Codebook Update | Moves each codebook centroid smoothly toward the running average of assigned encoder vectors—far steadier than raw gradient updates | EMA | Ch 0 §0.3, Ch 3 |
-| Codebook Collapse / Dead-Code Reset | Most codebook entries go unused ("dead codes"); re-seeding idle centroids near active batch features restores full vocabulary entropy | — | Ch 0 §0.3, Ch 3 |
-| Residual Vector Quantization | Like sketching a rough outline first then refining details layer by layer: each quantizer encodes the leftover residual error from previous stages | RVQ | Ch 0 §0.3, Ch 3 |
+| Vector-Quantized Variational Autoencoder | Compresses continuous audio latents by snapping each frame to its nearest entry in a finite lookup dictionary (codebook) to emit discrete tokens | VQ-VAE | Ch 3 §3.1–3.2 |
+| Straight-Through Estimator | Because argmin/rounding has zero gradient, backprop copies the decoder's input gradient straight back to the encoder unchanged | STE | Ch 3 §3.1–3.2 |
+| Exponential Moving Average Codebook Update | Moves each codebook centroid smoothly toward the running average of assigned encoder vectors—far steadier than raw gradient updates | EMA | Ch 3 §3.1–3.2 |
+| Codebook Collapse / Dead-Code Reset | Most codebook entries go unused ("dead codes"); re-seeding idle centroids near active batch features restores full vocabulary entropy | — | Ch 3 §3.1–3.2 |
+| Residual Vector Quantization | Like sketching a rough outline first then refining details layer by layer: each quantizer encodes the leftover residual error from previous stages | RVQ | Ch 3 §3.1–3.2 |
 | Split Residual Vector Quantization | Splits off stream 1 purely for semantic content while deeper residual streams encode timbre and acoustic texture (signature design of Mimi) | Split-RVQ | Ch 3 §3.3 |
-| Finite Scalar Quantization / Lookup-Free Quantization | Replaces lookup tables with rounding each bounded coordinate onto a fixed integer hypercube grid—naturally immune to codebook collapse | FSQ / LFQ | Ch 0 §0.3, Ch 3 |
+| Finite Scalar Quantization / Lookup-Free Quantization | Replaces lookup tables with rounding each bounded coordinate onto a fixed integer hypercube grid—naturally immune to codebook collapse | FSQ / LFQ | Ch 3 §3.1–3.2 |
 | Binary Spherical Quantization | Projects latents onto the unit hypersphere and keeps only per-dimension signs (`±1`), bounding distortion with ultra-compact bitstreams | BSQ | Ch 3 §3.2 |
 | Semantic-Acoustic Distillation | Trains early codec layers to mimic SSL semantic teachers (e.g., WavLM) for "what was said," leaving deeper layers for speaker timbre | — | Ch 3 §3.3 |
 | Multi-Resolution STFT Loss | Evaluates spectral error across multiple FFT window lengths at once, balancing crisp frequency pitch (long windows) with sharp transients (short windows) | MR-STFT | Ch 3 §3.1 |
@@ -326,19 +326,19 @@ This section pairs plain-language engineering intuition cards with a direct them
 | Grouped-Query Attention | Shares one key–value head across a group of $g_{\mathrm{gqa}}$ query heads, slashing streaming KV-cache memory and bandwidth with minimal quality loss | GQA | Ch 0 §0.2, Ch 4 |
 | Rotary Position Embedding | Rotates paired feature dimensions in the complex plane by position-proportional angles so attention dot products depend solely on relative distance | RoPE | Ch 0 §0.2, Ch 4 |
 | Time-Aligned Multimodal RoPE | Anchors text, audio, and video tokens onto one shared physical wall-clock grid (e.g., `40 ms`/tick) so cross-modal events stay synchronized | TMRoPE | Ch 0 §0.2, Ch 4 |
-| Multi-Stream Delay Pattern | Shifts finer acoustic codebooks later by $\Delta_q$ frames so parallel per-step generation lets fine layers causally condition on coarse ones | — | Ch 0 §0.4, Ch 4 |
+| Multi-Stream Delay Pattern | Shifts finer acoustic codebooks later by $\Delta_q$ frames so parallel per-step generation lets fine layers causally condition on coarse ones | — | Ch 4 §4.1 |
 | Residual Quantization Transformer (Temporal + Depth) | Two-level hierarchy pairing a slow temporal Transformer across frames with a fast depth Transformer inside each frame to shorten sequence length | RQ-Transformer | Ch 4 §4.1 |
 | Inner Monologue Text Prefix | Generates silent aligned text tokens just ahead of speech tokens, stabilizing semantics, spelling, and factual accuracy during spoken replies | — | Ch 4 §4.2, Ch 11 §11.3 |
 | Thinker–Talker Decoupled Architecture | Splits high-level reasoning ("Thinker" brain) from low-latency speech generation ("Talker" mouth) so both intelligence and speed scale cleanly | Thinker–Talker | Ch 4 §4.3 |
 | Sparse Mixture-of-Experts Routing | Per-token router activates only a few feed-forward experts per step, multiplying model capacity while holding per-token FLOPs nearly flat | MoE | Ch 4 §4.4, Ch 10 |
 | Gated DeltaNet Hybrid Attention | Interleaves linear-time gated delta-rule recurrence layers with occasional full attention layers, slashing KV-cache growth on long streams | — | Ch 4 §4.4 |
-| Connectionist Temporal Classification | Alignment-free ASR loss summing all monotonic frame-to-label paths using blanks (e.g., `h_e_l_l_o`) without manual frame timestamps | CTC | Ch 0 §0.4, Ch 5 |
+| Connectionist Temporal Classification | Alignment-free ASR loss summing all monotonic frame-to-label paths using blanks (e.g., `h_e_l_l_o`) without manual frame timestamps | CTC | Ch 5 §5.1 |
 | Recurrent Neural Network Transducer | Classic on-device streaming ASR architecture combining encoder, text predictor, and joint lattice to emit words live while listening | RNN-T | Ch 5 §5.1 |
 | Inverse Text Normalization | Formats raw spoken ASR words into written conventions—turning "twenty twenty six twenty dollars" into `2026 $20` | ITN | Ch 5 §5.2 |
 | Permutation Invariant / Serialized Output Training | Solves multi-speaker label ambiguity by picking the best speaker permutation (PIT) or serializing overlapping utterances in start-time order (SOT) | PIT / SOT | Ch 5 §5.4 |
 | Speaker Diarization / Speaker Verification | Diarization segments audio by "who spoke when," whereas verification compares voiceprints to decide "is this the same speaker?" | SD / SV | Ch 5 §5.4 |
-| Optimal-Transport Conditional Flow Matching | Regresses constant-velocity straight-line paths from Gaussian noise to target audio features, enabling high-quality synthesis in only a few ODE steps | OT-CFM | Ch 0 §0.5, Ch 6, 8 |
-| Classifier-Free Guidance / Dual-CFG | Extrapolates along the conditional-minus-unconditional velocity direction by weight $w_{\mathrm{cfg}}$ at inference to sharpen prompt adherence | CFG / Dual-CFG | Ch 0 §0.5, Ch 6, 8 |
+| Optimal-Transport Conditional Flow Matching | Regresses constant-velocity straight-line paths from Gaussian noise to target audio features, enabling high-quality synthesis in only a few ODE steps | OT-CFM | Ch 6, 8 |
+| Classifier-Free Guidance / Dual-CFG | Extrapolates along the conditional-minus-unconditional velocity direction by weight $w_{\mathrm{cfg}}$ at inference to sharpen prompt adherence | CFG / Dual-CFG | Ch 6, 8 |
 | Zero-Shot Voice Cloning | Synthesizes speech in an unseen person's voice from just `3–10 s` of reference audio with zero gradient updates | — | Ch 6 §6.1–6.2 |
 | Grapheme-to-Phoneme Conversion | Translates written spelling into phonetic pronunciation to disambiguate heteronyms and polyphones (e.g., "read" present vs. past) | G2P | Ch 6 §6.3 |
 | Computer-Assisted Pronunciation Training | Acts like an automated language coach, using forced alignment and phoneme posteriors (GOP) to score pronunciation error phoneme by phoneme | CAPT / GOP | Ch 6 §6.4 |
@@ -359,7 +359,7 @@ This section pairs plain-language engineering intuition cards with a direct them
 | Voice Activity Detection | Fast frame-level acoustic gatekeeper deciding whether the microphone currently hears human speech versus silence or background noise | VAD | Ch 11 §11.2 |
 | Semantic End-of-Turn Prediction | Distinguishes a mid-thought breath pause from a finished question using meaning and prosody, slashing premature interruptions | EOT | Ch 11 §11.2 |
 | Backchanneling | Short listener cues ("uh-huh", "got it") signaling attention without stealing the conversational floor | BC | Ch 11 §11.1 |
-| Barge-In & Interruption Handling | Detects when a user talks over the agent, stops audio playback within ~100 ms, and pivots cleanly to the new request | Barge-In | Ch 11–10 |
+| Barge-In & Interruption Handling | Detects when a user talks over the agent, stops audio playback within ~100 ms, and pivots cleanly to the new request | Barge-In | Ch 11–12 |
 | Time-Division Multiplexing Full-Duplex | Interleaves user and system audio frames in alternating slots on one causal timeline so a single autoregressive backbone can listen while speaking | TDM | Ch 11 §11.3 |
 | Continuous-Time Markov Chain Turn Hazard | Rate-matrix stochastic model capturing continuous-time transition probabilities across silence, user, system, and double-talk states | CTMC | Ch 11 §11.4, App C §22.5 |
 | Real-Time Voice Agent | Production system uniting low-latency transport, speech intelligence, async tool calling, and barge-in recovery | Voice Agent | Ch 1, Ch 12 |
@@ -413,9 +413,9 @@ This section pairs plain-language engineering intuition cards with a direct them
 | Codec-Latent / Token-Intrinsic Watermarking | Embeds imperceptible provenance marks directly inside codec latents or token sampling so ownership survives compression and cropping | — | Ch 17 §17.3 |
 | Real-Time Audio-Driven Talking Avatar | Animates lip motion, blinking, and listening micro-expressions causally from live streaming speech within tens of milliseconds | — | Ch 18 §18.2 |
 | Embodied Audio-Vision-Language-Action Model | Robot control policy combining contact clicks, pouring pitch, and verbal stop commands with vision to overcome visual occlusion blind spots | Audio-VLA | Ch 18 §18.5 |
-| Tonal Pitch Collapse & Code-Switching | Low-bitrate codecs flattening lexical tones (e.g., Mandarin pitch contours), and speakers switching languages smoothly mid-sentence | CS | Ch 19 §19.1 |
-| Neural Speech Decoding & Articulatory Inversion | Reconstructing intended speech from brain/muscle signals (ECoG/sEMG), or inferring tongue and lip trajectories from ordinary audio | ECoG / sEMG | Ch 19 §19.3 |
-| Bioacoustics & Industrial Anomaly Detection | Extending audio foundation models beyond human voice to monitor bird/whale ecosystems and catch early bearing faults in factory machinery | ASD | Ch 19 §19.4 |
+| Tonal Pitch Collapse & Code-Switching | Low-bitrate codecs flattening lexical tones (e.g., Mandarin pitch contours), and speakers switching languages smoothly mid-sentence | CS | Ch 3 §3.3.4, Ch 5 §5.2.5 |
+| Neural Speech Decoding & Articulatory Inversion | Reconstructing intended speech from brain/muscle signals (ECoG/sEMG), or inferring tongue and lip trajectories from ordinary audio | ECoG / sEMG | Ch 19 §19.2 |
+| Bioacoustics & Industrial Anomaly Detection | Extending audio foundation models beyond human voice to monitor bird/whale ecosystems and catch early bearing faults in factory machinery | ASD | Ch 19 §19.3 |
 
 ---
 
@@ -499,6 +499,8 @@ $$\begin{aligned}
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
 \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
 \end{aligned} \tag{20-15}$$
+
+The last line of Eq. `(20-15)` differentiates the loss at the soft output. The straight-through variant evaluates that derivative at the hard one-hot output and uses the same soft Jacobian. See Appendix C §22.1.6 for a bias counterexample.
 
 <a name="sec-20-4-4"></a>
 
@@ -1147,17 +1149,17 @@ The summary table below gathers all 15 verification benchmarks; run `.venv/bin/p
 | `E20-01` | Softmax overflow | `NaN` in `fp16/fp64` (limit `11.09`) | Error `0.0`, probs `[0.6652, 0.2447, 0.0900]` | Ch 0 §0.1 |
 | `E20-02` | Log-Mel silence underflow | `log(0)=-inf`; `+1e-12` deriv `1e12` | `max(E,1e-5)` floor `-11.51`, deriv `0.0` | Ch 0 §0.2, Ch 2 |
 | `E20-03` | HTK vs. Slaney | Max bin shift `262.15 Hz`, MAE `3.45 nats` | Matched scale & area norm, peaks aligned | Ch 0 §0.2, Ch 2 |
-| `E20-04` | Even-level FSQ rounding | Only 3 levels (4D `68.36%` dead) or 5 OOB | Pre-shift / Mentzer exact 4 levels, err `0.0` | Ch 0 §0.3, Ch 3 |
+| `E20-04` | Even-level FSQ rounding | Only 3 levels (4D `68.36%` dead) or 5 OOB | Pre-shift / Mentzer exact 4 levels, err `0.0` | Ch 3 §3.1–3.2 |
 | `E20-05` | `(B,Q,T)` `reshape` | Silent mismatch `82.81%`, SNR `-2.23 dB` | `swapaxes(1, 2)` lossless restore (`0.0`) | Ch 3–4 |
-| `E20-06` | OT-CFM sign flip | Reversed endpoint, error `7.2111` ($2\times$ chord) | Unified $\tau:0\to 1$ direction, error `0.0` | Ch 0 §0.5, Ch 6, 8 |
-| `E20-07` | CFG $w$ vs. $w-1$ | Implicit boost to $w=4$, error `1.5621` | Map $\alpha=w-1$, diff `8.88e-16` | Ch 0 §0.5, Ch 6, 8 |
+| `E20-06` | OT-CFM sign flip | Reversed endpoint, error `7.2111` ($2\times$ chord) | Unified $\tau:0\to 1$ direction, error `0.0` | Ch 6, 8 |
+| `E20-07` | CFG $w$ vs. $w-1$ | Implicit boost to $w=4$, error `1.5621` | Map $\alpha=w-1$, diff `8.88e-16` | Ch 6, 8 |
 | `E20-08` | Window vs. hop RTF | Fake `0.3125` (`3.2×` real time) | True `1.2500`, 10 s backlog `2500 ms` | Ch 1, 12, 13 |
-| `E20-09` | `GiB` vs. `GB` / `kbps` | `23 GiB` in `24 GB` OOM `-663.82 MiB`; `8.192×` rate err | Binary for memory, decimal for bitrate | Ch 3, 12 |
-| `E20-10` | `SIM-o` vs. `SIM-r` | `SIM-r = 0.9437` inflated `+0.1168` | Pin original prompt `SIM-o = 0.8269` | Ch 3, 6, 13 |
-| `E20-11` | CTC collapse order | Deletes double letters (`"book"→"bok"`, `3/4` fail) | Deduplicate then strip blanks, `4/4` exact | Ch 0 §0.4, Ch 5 |
+| `E20-09` | `GiB` vs. `GB` / `kbps` | `23 GiB` in `24 GB` OOM `-663.82 MiB`; `8.192×` rate err | Binary for memory, decimal for bitrate | Ch 3, 13 |
+| `E20-10` | `SIM-o` vs. `SIM-r` | `SIM-r = 0.9437` inflated `+0.1168` | Pin original prompt `SIM-o = 0.8269` | Ch 3, 6, 14 |
+| `E20-11` | CTC collapse order | Deletes double letters (`"book"→"bok"`, `3/4` fail) | Deduplicate then strip blanks, `4/4` exact | Ch 5 §5.1 |
 | `E20-12` | Causal vs. same conv | Symmetric leaks 7 future steps, mag `1.4107` | Strict left padding, future leak `0.0` | Ch 0 §0.2, Ch 2–3 |
-| `E20-13` | RoPE base mismatch | Lag 3000 flips to `-0.1646`, breaks invariance | Shared $\theta_{\mathrm{base}}=10^6$, error `0.0` | Ch 0 §0.2, Ch 4, 12 |
-| `E20-14` | GQA `tile` vs. `repeat` | Corrupts 4/8 query heads, error `4.0` | `np.repeat` exact group pairing | Ch 0 §0.2, Ch 4, 12 |
+| `E20-13` | RoPE base mismatch | Lag 3000 flips to `-0.1646`, breaks invariance | Shared $\theta_{\mathrm{base}}=10^6$, error `0.0` | Ch 0 §0.2, Ch 4, 13 |
+| `E20-14` | GQA `tile` vs. `repeat` | Corrupts 4/8 query heads, error `4.0` | `np.repeat` exact group pairing | Ch 0 §0.2, Ch 4, 13 |
 | `E20-15` | WER normalization | Raw `100.0%` vs. basic `84.62%` | Generic rules `28.57%`; custom 7 regexes `0.0%` (anti-pattern only, `100 pp` swing) | Ch 5, Ch 14 |
 
 <a name="sec-20-5-4"></a>

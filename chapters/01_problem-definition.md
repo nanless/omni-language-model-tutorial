@@ -394,7 +394,7 @@ $$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L
 
 ### 1.4.3 数据处理不等式玩具证明：为何 0% 词错率仍会丢掉语气？
 
-> **`[前瞻预览]` 仅凭关卡 1A 二元熵即可理解的信息守恒**：**数据处理不等式（DPI）**讲的是一条直白规律——下游任何模型都不可能凭空找回上游已经扔掉的声学线索。本节只用关卡 1A 的离散熵 $H(Y)$ 与条件不确定度 $H(Y \mid \hat{W})$ 就能手算出精确比特损失，一般 KL 散度证明见[附录 C §22.3](22_appendix-advanced-math.md#sec-22-3)。
+> **纯文本通道的信息损失**。设 $Y$ 为意图、$X$ 为声音、$\hat W$ 为转写。若转写只依赖声音，数据处理不等式（DPI）给出 $I(Y;\hat W)\le I(Y;X)$。将联合互信息 $I(Y;X,\hat W)$ 按两种顺序作链式展开。由假设，给定声音后转写不再提供额外意图信息，即 $I(Y;\hat W\mid X)=0$，故两者的差为非负的条件互信息 $I(Y;X\mid\hat W)$。若下游另接声音输入，纯文本通道假设就变了。
 
 构造极小二元玩具例（`E01-11`）：设真实意图 $Y \in \{0, 1\}$ 由字面词极性 $W \in \{0, 1\}$ 与独立反讽韵律 $S \in \{0, 1\}$ 通过异或决定，即 $Y = W \oplus S$，并取 $P(W = 1) = 0.5$、反讽概率 $P(S = 1) = p_{\mathrm{irony}} = 0.25$。把抽象异或放进四句日常对话真值表，立刻秒懂：
 
@@ -450,7 +450,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 
 1. **左图（a）看两组经典纯文本 vs. 语音断崖**：左侧 **VERA 竞赛数学**从蓝柱 $74.8\%$ 暴跌至红斜纹柱 $6.1\%$（**$-68.7\ \mathrm{pp}$**），左侧金色点线同时标出 **VERA 低延迟流式基线（$\approx 10\%$）**；右侧 **Big-Bench Audio GPT-4o（2024 基线）**从 $92.0\%$ 跌至 $66.0\%$（**$-26.0\ \mathrm{pp}$**），可见即便通用大模型也难逃跨模态折损。
 2. **右图（b）剥离第二层“开口发声税”（S2T → S2S）**：在同评测框架的 Big-Bench Audio 上，同一模型只把输出从文字（绿柱）切换为语音（棕斜纹柱），`MiMo-Audio 7B` 从 `72.9%` 掉至 `60.2%`（`-12.7 pp`），`Kimi-Audio 7B` 掉 `-8.4 pp`，`Step-Audio 2-mini-7B` 掉 `-3.4 pp`，`Gemini 2.5 Flash` 掉 `-3.0 pp`，而采用 Thinker–Talker 解耦架构的 `Qwen2.5 Omni-7B`（`54.2% → 53.6%`）仅微跌 **`-0.6 pp`**！
-3. **对照 §1.4.3 与图 8 把握全书张力**：纯文本级联会因 DPI 在反讽副语言上蒸发 $81.13\%$ 信息，而原生端到端发声又会在深层推理上付出 $26\text{–}69\ \mathrm{pp}$ 语音税——化解这一两难正是第 4、7、10a、11 章的核心主线。
+3. **对照 §1.4.3 与图 8 把握全书张力**：在上述异或例中，纯文本级联损失了与意图相关的 $81.13\%$ 互信息。另一组评测中的语音模型在深层推理上则付出 $26\text{–}69\ \mathrm{pp}$ 语音税——化解这一两难正是第 4、7、9、10 章的核心主线。
 
 工程界据此演化出四条核心缓解路线：Thinker–Talker 解耦或冻结主干（Qwen3-Omni、Freeze-Omni），内心独白与文本交错脚手架（Moshi、GLM-4-Voice），表征与行为联合强化学习——如 TARS（`arXiv:2601.05543`）、R1-AQA 与 Audio-Reasoner（见第 7、11 章），以及快慢双速异步思考（快通道先自然应答、慢通道后台推理，见第 12 章）。
 
@@ -478,7 +478,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 | **端侧实时看图听音多模态助手** | 范式 E（端侧 Thinker–Talker TDM） | 音画文同步，解耦保智力，内存预算可控 | 帧移口径 $\mathrm{RTF} \le 0.8$，音画双工不掉帧 |
 | **播客级高保真合成与局部音频编辑** | 范式 F（连续潜块 / 离散扩散） | 免除低码率失真，双向视野支持无缝改词 | 接缝无咔哒伪影，原说话人音色韵律一致 |
 
-> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 9～10 章）、**[第 9 章（数据工程、去重防污染与四模态预训练）](09_data-engineering-and-multimodal-pretraining.md)**、[第 10 章（多模态 SFT、偏好优化与音频 RL）](10_sft-preference-and-audio-rl.md)及推理评测（第 12～13 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
+> **全书 25 章与实战路标**：后续章节将逐层拆解上述六大范式——前端与编解码（第 2～3 章）、多流主干与核心任务（第 4～8 章）、全双工与 Voice Agent 工程（第 11～12 章）、**[第 9 章（数据工程、去重防污染与四模态预训练）](09_data-engineering-and-multimodal-pretraining.md)**、[第 10 章（多模态 SFT、偏好优化与音频 RL）](10_sft-preference-and-audio-rl.md)及推理评测（第 13～14 章）。学完第三部分准备上手生产部署的读者，可衔接 [HB-07 端到端综合实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)与[开源仓库索引](../codes/chapters/ch00/upstream/README.md)。
 
 <a name="sec-1-5-2"></a>
 

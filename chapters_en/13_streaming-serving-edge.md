@@ -564,6 +564,7 @@ Long-form understanding, meeting transcription, and full-duplex video calls cont
    **Reported result.** Triage reports an increase from 22 to 62 minutes for Qwen2.5-Omni-3B.
 
    **Teaching simulation.** `E13-14` retains 79.38% of synthetic importance. At fixed token capacity the estimated window is 22/0.355≈61.97 minutes.
+
 2. **Acoustic geometric transition pruning — `AudioTETRIS` (`arXiv:2610.13600`)**: Uniform frame striding or text-style attention pruning discards speech's highest-information events—brief 20–40 ms **consonant bursts and phoneme transitions**. `AudioTETRIS` scores each encoder frame by its first-order geometric transition norm as a training-free acoustic prior, progressively pruning flat steady-state frames inside the decoder:
    $$g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{13-20}$$
    On **Qwen2-Audio-7B** and **Phi-4-Multimodal**, pruning **`75%`** of audio tokens drops accuracy by only ~`1.7 pp`. On a 120-frame sequence with 10 consonant bursts (`E13-15`, 75% pruned), uniform $4\times$ striding recalls only **`30.0%`** of bursts (`31.62%` transition energy), whereas `AudioTETRIS` achieves **`100.0%`** burst recall (**`88.09%`** energy). Query-aware pruning (`AudioScorer` `2610.26258`), regime-aware merge-pruning (`RAMP`), and audiovisual deferred pruning (`A-PACK` `2608.08794`) are detailed in [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md).

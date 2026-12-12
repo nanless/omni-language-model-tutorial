@@ -458,7 +458,9 @@ $$
 
 记综合单代衰减系数 $\alpha \triangleq \gamma_{\mathrm{dec}}(1 - 1/n_{\mathrm{eff}}) < 1$。设原始真人语音的韵律方差为 $\sigma_0^2$，每代训练语料中以比例 $\rho_{\mathrm{real}} \in [0, 1]$ 混入**真实人类锚定语音**（方差始终保持为 $\sigma_0^2$），再以比例 $1 - \rho_{\mathrm{real}}$ 混入上代合成语音（方差收缩为 $\alpha\,\mathbb{E}[\sigma_{g-1}^2]$）。
 
-令 $\rho=\rho_{\mathrm{real}}$，两组均值为 $m_1,m_2$，方差为 $V_1,V_2$。全方差公式给出 $V=\rho V_1+(1-\rho)V_2+\rho(1-\rho)(m_1-m_2)^2$。两组等权、均值 0 和 2、方差均为 1 时总方差为 2。下式假设均值相同，组间项才消失。按比例对两部分方差做凸组合加权，可得第 $g$ 代期望韵律方差递推式。令递推式两端在渐近稳态时满足 $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$，移项合并 $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$，便求出渐近不动点闭式解：
+令 $\rho=\rho_{\mathrm{real}}$，两组均值为 $m_1,m_2$，方差为 $V_1,V_2$。全方差公式给出 $V=\rho V_1+(1-\rho)V_2+\rho(1-\rho)(m_1-m_2)^2$。两组等权、均值 0 和 2、方差均为 1 时总方差为 2。
+
+下式假设均值相同，组间项才消失。按比例对两部分方差做凸组合加权，可得第 $g$ 代期望韵律方差递推式。令递推式两端在渐近稳态时满足 $\mathbb{E}[\sigma_g^2] = \mathbb{E}[\sigma_{g-1}^2] = \sigma_\infty^2$，移项合并 $[1 - (1 - \rho_{\mathrm{real}})\alpha]\sigma_\infty^2 = \rho_{\mathrm{real}}\sigma_0^2$，便求出渐近不动点闭式解：
 
 $$
 \begin{aligned}

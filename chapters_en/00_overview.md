@@ -114,7 +114,7 @@ For easy scanning, all 25 chapters are grouped into five progressive stages belo
 | Ch. 19 | [`19_clinical-neuro-and-scientific-acoustics.md`](19_clinical-neuro-and-scientific-acoustics.md) (Gate 2b+3) | 5 | Clinical, neural & bioacoustics |
 | App. A | [`20_appendix-symbols-math.md`](20_appendix-symbols-math.md) (Reference Lookup) | 2 | Global notation, tensor axis bridge, glossary & 15 convention trap cards |
 | App. B | [`21_appendix-guide.md`](21_appendix-guide.md) (Reference Triage) | 2 | Field map, 6-layer fault triage tree, 12 on-call cards & capstones |
-| App. C | [`22_appendix-advanced-math.md`](22_appendix-advanced-math.md) (Gate 3 Proofs) | 4 | Proof toolbox: 6 derivations, boundary checks `P21-01..06` & verifiers |
+| App. C | [`22_appendix-advanced-math.md`](22_appendix-advanced-math.md) (Gate 3 Proofs) | 4 | Proof toolbox: 6 derivations, boundary checks `E22-01..06` & verifiers |
 
 All **8 source and capstone handbooks** live in [HB-00](../codes/chapters/ch00/research_en/README.md), covering codecs (`HB-01`), inference (`HB-02`), GPU training & RL (`HB-03`), serving & Voice Agents (`HB-04`), all 338 exercises & 112 WAVs (`HB-05`), benchmark & license ledgers (`HB-06`), and the [HB-07 End-to-End Full-Duplex Voice Agent & Omni LoRA Capstone](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
 

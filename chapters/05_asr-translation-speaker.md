@@ -8,7 +8,7 @@
 
 > **全章“由点及面”路线图**：本章按真实信号流串联四大关卡——`§5.1 听清字`（从 CTC/RNN-T 格点到 LLM-ASR）→ `§5.2 稳流式`（分块端点、热词、静音防幻觉与后 ASR 文本层）→ `§5.3 边听边译`（Wait-$k$/LAAL、自适应读写与等时配音）→ `§5.4 分清谁在说`（声纹验证、日志与重叠转写）。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 0 章 `§0.4.1` 的一维 CTC 与第 1～4 章基础。首遍阅读可先通读核心主干并跳过 `[★★ 进阶选读]`；纯 NumPy 零 GPU 核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，18 道练习入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已完成第 0～4 章基础，一维 CTC 见[§5.1.1](#sec-5-1-1)。首遍阅读可先通读核心主干并跳过 `[★★ 进阶选读]`；纯 NumPy 零 GPU 核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，20 道练习入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)。
 
 > **最小操作指标盒 #2（按需速查，详表与陷阱见第 14 章）**
 >
@@ -453,7 +453,7 @@ $$s_{\mathrm{LAL}}(y_u) = \ln P_{\mathrm{ac}}(y_u \mid \mathbf{X}) + \gamma \ln 
 
 ## 5.3 语音翻译、同声传译与等时配音：SeamlessM4T、AlignAtt、Hibiki 与 Seed-LiveInterpret 2.0
 
-跨语种实时交流要求系统把源语言语音翻译为目标语言文本（**S2TT**）或直接合成为目标语言语音（**S2ST**），并且在说话人尚未讲完一整句时即开始边听边译（**同声传译，Simultaneous Interpretation**）。本节系统展开同声传译策略、工业级旗舰架构、等时配音与跨语种音色保真，并与第 19 章 §19.1 的声调和语码转换核心专题建立直通桥接。
+跨语种实时交流要求系统把源语言语音翻译为目标语言文本（**S2TT**）或直接合成为目标语言语音（**S2ST**），并且在说话人尚未讲完一整句时即开始边听边译（**同声传译，Simultaneous Interpretation**）。本节系统展开同声传译策略、工业级旗舰架构、等时配音与跨语种音色保真，衔接[第 3 章 §3.3.4 的声调坍塌](03_neural-codecs-tokenizers.md#sec-3-3-4)与[§5.2.5 的语码转换](#sec-5-2-5)。
 
 <a name="sec-5-3-1"></a>
 
@@ -717,7 +717,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 ### 5.5.2 20 道零 GPU 练习（E05-01 ～ E05-20）
 
-以下 18 道练习均由纯 NumPy 零 GPU 确定性脚本实现，算法核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，统一入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)，试听资产由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 确定性合成。在仓库根目录运行以下命令可在 $0.5\ \mathrm{s}$ 内完整核验全部 18 组数值结果与 6 段试听音频：
+以下 20 道练习均由纯 NumPy 零 GPU 确定性脚本实现，算法核位于 [`ctc_rnnt_beam.py`](../codes/chapters/ch05/core/ctc_rnnt_beam.py) 与 [`s2st_waitk_diarize.py`](../codes/chapters/ch05/core/s2st_waitk_diarize.py)，统一入口为 [`chapter05_experiments.py`](../codes/chapters/ch05/chapter05_experiments.py)，试听资产由 [`generate_ch05_audio.py`](../codes/chapters/ch05/examples/generate_ch05_audio.py) 确定性合成。在仓库根目录运行以下命令可在 $0.5\ \mathrm{s}$ 内完整核验全部 20 组数值结果与 6 段试听音频：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch05.chapter05_experiments

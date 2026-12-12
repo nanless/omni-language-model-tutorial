@@ -110,7 +110,7 @@
 | 第 19 章 | [`19_clinical-neuro-and-scientific-acoustics.md`](19_clinical-neuro-and-scientific-acoustics.md)（关卡 2b+3） | 5 张 | 临床、神经与生物声学 |
 | 附录 A | [`20_appendix-symbols-math.md`](20_appendix-symbols-math.md)（查阅型） | 2 张 | 全局符号表、跨仓轴序桥接、双语词典与 15 张约定核对卡 |
 | 附录 B | [`21_appendix-guide.md`](21_appendix-guide.md)（查阅型） | 2 张 | 领域地图、六级故障排障树、12 张值班诊断卡与实战规格 |
-| 附录 C | [`22_appendix-advanced-math.md`](22_appendix-advanced-math.md)（关卡 3 证明型） | 4 张 | 高阶证明工具箱：6 组零跳步推导、边界自测 `P21-01..06` 与机器核验 |
+| 附录 C | [`22_appendix-advanced-math.md`](22_appendix-advanced-math.md)（关卡 3 证明型） | 4 张 | 高阶证明工具箱：6 组零跳步推导、边界自测 `E22-01..06` 与机器核验 |
 
 配套 **8 篇源码与实战手册**全部收录在 [HB-00 总索引](../codes/chapters/ch00/research/README.md)中：编解码源码（`HB-01`）、主流模型推理（`HB-02`）、多卡训练与 RL 配方（`HB-03`）、流式 Serving 与 Voice Agent（`HB-04`）、338 题与 112 段音频总表（`HB-05`）、榜单快照与许可审计（`HB-06`），以及 [HB-07 端到端全双工 Voice Agent 与全模态微调毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 

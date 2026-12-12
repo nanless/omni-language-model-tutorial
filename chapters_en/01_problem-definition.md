@@ -398,7 +398,7 @@ Evaluating the book's unified three-scenario V2V latency baseline (reconciled ac
 
 ### 1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone
 
-> **`[Forward Preview]` Information Conservation Using Only Gate 1A Entropy**: The **Data Processing Inequality (DPI)** states a simple rule—no downstream model can invent acoustic cues already discarded by an upstream text bottleneck. This subsection uses only Gate 1A binary entropy $H(Y)$ and conditional uncertainty $H(Y \mid \hat{W})$ to compute exact bit loss; the general KL-divergence proof lives in [Appendix C §22.3](22_appendix-advanced-math.md#sec-22-3).
+> **Information loss in a text bottleneck.** Let $Y$ denote intent, $X$ the audio and $\hat W$ the transcript. If the transcript uses only $X$, the data processing inequality gives $I(Y;\hat W)\le I(Y;X)$. The chain rule expands $I(Y;X,\hat W)$ in either order. The term $I(Y;\hat W\mid X)$ vanishes by assumption, so the gap is $I(Y;X\mid\hat W)\ge0$. A separate audio input to the downstream model would change the premise.
 
 Construct a minimal binary model (Exercise `E01-11`): true intent $Y \in \{0, 1\}$ is the XOR of literal word polarity $W \in \{0, 1\}$ and independent sarcastic prosody $S \in \{0, 1\}$, i.e., $Y = W \oplus S$, with $P(W = 1) = 0.5$ and sarcasm rate $P(S = 1) = p_{\mathrm{irony}} = 0.25$. Four everyday replies turn that XOR into plain intuition:
 
@@ -452,7 +452,7 @@ Read Figure 8 in three steps to see how both layers compound on hard reasoning:
 
 1. **Panel (a) two classic text-vs.-speech cliffs**: On **VERA Competition Math**, accuracy plunges from blue $74.8\%$ to hatched red $6.1\%$ (**$-68.7\ \mathrm{pp}$**), with the gold dotted line marking the **VERA low-latency streaming base ($\approx 10\%$)**; on **Big-Bench Audio**, GPT-4o (2024 baseline) still drops from $92.0\%$ to $66.0\%$ (**$-26.0\ \mathrm{pp}$**).
 2. **Panel (b) isolating the second "speaking tax" (S2T → S2S)**: Switching only the output from text (green) to speech (hatched tan) on Big-Bench Audio drops `MiMo-Audio 7B` from `72.9%` to `60.2%` (`-12.7 pp`), `Kimi-Audio 7B` by `-8.4 pp`, `Step-Audio 2-mini-7B` by `-3.4 pp`, and `Gemini 2.5 Flash` by `-3.0 pp`, whereas decoupled Thinker–Talker `Qwen2.5 Omni-7B` (`54.2% → 53.6%`) loses only **`-0.6 pp`**!
-3. **Connect §1.4.3 and Figure 8**: Plain text cascades lose $81.13\%$ of sarcastic intent via DPI, while naive end-to-end voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 10a, and 11.
+3. **Connect §1.4.3 and Figure 8**: In the XOR example the transcript loses $81.13\%$ of the mutual information about intent. On a separate evaluation, voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 9, and 10.
 
 Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 11)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).
 
@@ -482,7 +482,7 @@ Before Chapter 14's full selection decision tree, build preliminary intuition wi
 | **On-device real-time audiovisual assistant** | Paradigm E (edge Thinker–Talker TDM) | Audio–video–text sync, decoupled reasoning retention, bounded memory | Hop-normalized $\mathrm{RTF} \le 0.8$; zero dropped AV duplex frames |
 | **Podcast-grade synthesis & seamless local audio editing** | Paradigm F (continuous patches / discrete diffusion) | Avoids low-bitrate codec artifacts; bidirectional context edits cleanly | Click-free boundaries; consistent speaker timbre and prosody |
 
-> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 9–10), **[Chapter 9 (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](09_data-engineering-and-multimodal-pretraining.md)**, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md), and serving/evaluation (Chapters 12–13). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
+> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 11–12), **[Chapter 9 (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](09_data-engineering-and-multimodal-pretraining.md)**, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md), and serving/evaluation (Chapters 13–14). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
 
 <a name="sec-1-5-2"></a>
 

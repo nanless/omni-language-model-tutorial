@@ -27,37 +27,37 @@
 
 | 学习者画像与目标 | 建议主轨（详表见 `00_overview.md` §3） | 优先直奔核心章节 | 预计上手周期 |
 |---|---|---|---|
-| **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 1 → Ch 11–10 → Ch 14 选型红线 | `6～8 小时` |
-| **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–13 核心主干 → Ch 19 §19.1 → `HB-07` | `约 6 周` |
+| **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 1 → Ch 11–12 → Ch 14 选型红线 | `6～8 小时` |
+| **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–14 核心主干 → `HB-07` | `约 6 周` |
 | **传统语音 DSP 或纯文本 LLM 背景** | **Track C（双背景跨界速通轨）** | 跳过已熟基础，直攻 Ch 2–4 / 7–12 盲区 | `2～4 周` |
-| **算法研究员 / 全栈技术主力** | **Track D（前沿科研深潜轨）** | 完整主干 + Ch 15–18 + 附录 C + `HB-06` | `10～14 周` |
+| **算法研究员 / 全栈技术主力** | **Track D（前沿科研深潜轨）** | 完整主干 + Ch 15–19 + 附录 C + `HB-06` | `10～14 周` |
 
 <a name="sec-21-1-1"></a>
 
 ### 21.1.1 25 章、8 篇源码手册与全仓实证资产速查索引
 
-> **全仓权威资产计数基线（2026-12 定版）**：**25** 篇主教材文档（含第 9 章）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**247** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`）、**112** 段确定性机制验证 WAV、**158** 张静态/概念插图、**91** 份机器核验 JSON 报告、**36** 个零 GPU 纯 NumPy 核心算法核、**339** 道可运行练习、**6** 个零安装浏览器交互实验室、**7** 张同口径 SOTA 基准矩阵（`HB-06` 与 `2026-12.json`）及 **25** 条许可暗礁条目（`L01–L25`）。
+> **全仓权威资产计数基线（2026-12 定版）**：**25** 篇主教材文档（含第 9 章）、**8** 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）、**251** 个跨 **9** 大类别锁定的上游开源仓库（`SOURCES.lock.json`）、**112** 段确定性机制验证 WAV、**158** 张静态/概念插图、**91** 份机器核验 JSON 报告、**36** 个零 GPU 纯 NumPy 核心算法核、**338** 道可运行练习、**6** 个零安装浏览器交互实验室、**7** 张同口径 SOTA 基准矩阵（`HB-06` 与 `2026-12.json`）及 **25** 条许可暗礁条目（`L01–L25`）。
 
 为避免超宽表格折行，下按六大教学模块列出全部 25 篇主文档、前置关卡与配套实验入口：
 
 - **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
 - **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
 - **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
-- **模块 4 · 全双工、智能体与数据工程**（关卡 2b）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 `E09`–`E10`、`E09-01`–`E09-08`。
-- **模块 5 · 后训练、Serving 与评测选型**（关卡 2b + 3）：[第 10 章](10_sft-preference-and-audio-rl.md)（音频 RL）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E13`。
-- **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 15 章](15_spatial-array-enhancement-bridge.md)（空间阵列）、[第 16 章](16_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 17 章](17_safety-watermarking-privacy.md)（安全水印）、[第 18 章](18_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 19 章](19_clinical-neuro-and-scientific-acoustics.md)（`§19.1` Track B 必读延伸 + 临床/生物）、[附录 A](20_appendix-symbols-math.md) / 本附录 / [附录 C](22_appendix-advanced-math.md)；配套 `E14`–`E20`、`verify_appendix_a/b.py` 与 `verify_gate3.py`。
+- **模块 4 · 全双工、智能体与数据工程**（关卡 2b）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 `E11`、`E12` 两章练习，数据工程另做 `E09-01`～`E09-08`。
+- **模块 5 · 后训练、Serving 与评测选型**（关卡 2b + 3）：[第 10 章](10_sft-preference-and-audio-rl.md)（音频 RL）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E10`、`E13`、`E14`。
+- **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 15 章](15_spatial-array-enhancement-bridge.md)（空间阵列）、[第 16 章](16_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 17 章](17_safety-watermarking-privacy.md)（安全水印）、[第 18 章](18_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 19 章](19_clinical-neuro-and-scientific-acoustics.md)（临床、神经与科学声学）、[附录 A](20_appendix-symbols-math.md) / 本附录 / [附录 C](22_appendix-advanced-math.md)；配套 `E15`–`E19`、`verify_appendix_a.py`、`verify_appendix_b.py` 与 `verify_gate3.py`。
 
 下表将全部 **8 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）**绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：
 
 | 手册编号与直达链接 | 触发学习节点 | 核心覆盖仓库与生产落地内容 |
 |---|---|---|
-| **[HB-00](../codes/chapters/ch00/research/README.md)**（总目与分类） | 入门与全书选型 | 247 仓 9 大分类全景索引、五级许可政策与环境搭建基准 |
+| **[HB-00](../codes/chapters/ch00/research/README.md)**（总目与分类） | 入门与全书选型 | 251 仓 9 大分类全景索引、五级许可政策与环境搭建基准 |
 | **[HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md)**（前端与 Codec） | 通关第 2～3 章后 | Mimi、S3、Qwen-TTS-12Hz、DualCodec、NeuCodec 与声码器轴序剖析 |
 | **[HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)**（理解与生成模型） | 通关第 4～8 章后 | Qwen3-ASR/Omni、FunASR、CosyVoice 3、F5-TTS、SAM Audio 与 LTX-2 |
-| **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**（数据、训练与 RL） | 通关第 10a、11 章后 | Emilia/YODAS 清洗、MinHash 去重、`ms-swift` ZeRO-2/3、MoE EP 与 GRPO/GSPO |
-| **[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)**（Serving 与 Agent） | 通关第 9～10、12、14 章后 | `vLLM-Omni`、`SGLang-Omni`、`llama.cpp-omni`、Pipecat/LiveKit 与 `Gander` |
+| **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**（数据、训练与 RL） | 通关第 9～10 章后 | Emilia/YODAS 清洗、MinHash 去重、`ms-swift` ZeRO-2/3、MoE EP 与 GRPO/GSPO |
+| **[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)**（Serving 与 Agent） | 通关第 11～14 章后 | `vLLM-Omni`、`SGLang-Omni`、`llama.cpp-omni`、Pipecat/LiveKit 与 `Gander` |
 | **[HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)**（练习与音频索引） | 复现全仓实验时 | 338 道练习、112 段确定性 WAV、158 张图与 36 个纯 NumPy 内核全映射 |
-| **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 通关第 14 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L25` 许可暗礁与 247 仓审计台账 |
+| **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**（榜单与许可锁表） | 通关第 14 章及上线前 | 2026-12 快照 7 大 SOTA 矩阵、`L01–L25` 许可暗礁与 251 仓审计台账 |
 | **[HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**（端到端综合实战） | 完成主干后冲刺上线 | **Workshop 1**（亚 400 ms WebRTC Voice Agent + MCP）与 **Workshop 2**（双语 Omni LoRA SFT + 部署） |
 
 <a name="sec-21-1-2"></a>
@@ -145,7 +145,7 @@
 
 商业上线前切忌仅凭 GitHub 根目录徽章放行依赖。本书在[第 14 章 §14.5.2](14_evaluation-benchmarks-selection.md#sec-14-5-2)与 [HB-06 §3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 中统一维护**五级开源许可政策**，依次涵盖 `permissive`、`weak_copyleft`、**`strong_copyleft`（`GPL-3.0`）**、`non_commercial` 与 `custom_commercial_terms`，并叠加代码/模型权重/语料/内嵌依赖四层正交审计及商业 API 停服与合成水印合规（EU AI Act 第 50 条与国标 GB 45438-2025）。
 
-完整台账精确锁定 **9 大类别、247 个上游仓库**（`SOURCES.lock.json`）及 **25 条许可暗礁（`L01–L25`）**；日常技术选型与发布评审请直接查阅上述两处唯一权威源，避免重复维护导致条款滞后。
+完整台账精确锁定 **9 大类别、251 个上游仓库**（`SOURCES.lock.json`）及 **25 条许可暗礁（`L01–L25`）**；日常技术选型与发布评审请直接查阅上述两处唯一权威源，避免重复维护导致条款滞后。
 
 <a name="sec-21-2-5"></a>
 
@@ -159,9 +159,9 @@
 | **编解码与量化** | FSQ（`2309.15505`）、Mimi/Moshi（`2410.00037`）、SimVQ（`2411.02038`）、Qwen-TTS-12Hz（`2601.15621`）、ZipCodec（`2609.11642`） | Ch 3 | 偶数级预平移 FSQ、Split-RVQ 语义蒸馏与 6.25～12.5 Hz 因果压缩边界 |
 | **全模态主干** | Qwen2.5-Omni（`2503.20215`）、Phi-4-Multimodal（`2503.01743`）、Qwen3-Omni（`2509.17765`）、MiMo-Audio（`2512.23808`）、Qwen3.5-Omni（`2604.15804`） | Ch 4 | Thinker–Talker 解耦、3D TMRoPE 时钟、MoLoRA、Patch-ICL 与 3:1 混合注意力 |
 | **识别、合成与生成** | CosyVoice 3（`2505.17589`）、Hibiki-Zero（`2602.11072`）、Audio Flamingo 3（`2507.08128`）、Step-Audio-R1（`2511.15848`）、Meta SAM Audio（`2512.18099`）、AudioSAE（`2602.05027`）、LTX-2（`2601.03233`） | Ch 5–8 | 同传无词级对齐、倒置扩展 MGRD、双轨提示分离、音频稀疏自编码器与音画联合扩散 |
-| **全双工与智能体** | SyncLLM（`2409.15594`）、SALMONN-omni（`2505.17060`）、PersonaPlex-7B（`2602.06053`）、全双工 L0–L3 综述（`2606.19453`）、Gander（`2609.08977`） | Ch 11–10 | 440 Hz Prefill KV 钉住、五态交互本体论与小脑-大脑代际围栏 |
-| **数据、音频 RL 与 Serving** | YODAS（`2406.00899`）、DiffRO（`2507.05911`）、GSPO（`2507.18071`）、T-Mimi（`2601.20094`）、VoxServe（`2602.00269`）、DuplexPO（`2607.07148`）、量化副语言退化实证（`2609.26823`） | Ch 9, 11–12 | 百万小时数据清洗去重、Gumbel-Softmax token 梯度、序列级 MoE 稳定、SM 切分与异构量化边界 |
-| **评测与前沿专题** | SELM（`2312.09747`）、*Mind the Gap!*（`2502.15919`）、AudioSafetyBench（`2604.08867`）、Redwing（`2609.33774`）、BEANS-Next（`2610.10663`） | Ch 14–18 | 交互式竞技场偏差、生成式增强衔接、token 内生水印与跨类群生物声学评测 |
+| **全双工与智能体** | SyncLLM（`2409.15594`）、SALMONN-omni（`2505.17060`）、PersonaPlex-7B（`2602.06053`）、全双工 L0–L3 综述（`2606.19453`）、Gander（`2609.08977`） | Ch 11–12 | 440 Hz Prefill KV 钉住、五态交互本体论与小脑-大脑代际围栏 |
+| **数据、音频 RL 与 Serving** | YODAS（`2406.00899`）、DiffRO（`2507.05911`）、GSPO（`2507.18071`）、T-Mimi（`2601.20094`）、VoxServe（`2602.00269`）、DuplexPO（`2607.07148`）、量化副语言退化实证（`2609.26823`） | Ch 9–10, 13 | 百万小时数据清洗去重、Gumbel-Softmax token 梯度、序列级 MoE 稳定、SM 切分与异构量化边界 |
+| **评测与前沿专题** | SELM（`2312.09747`）、*Mind the Gap!*（`2502.15919`）、AudioSafetyBench（`2604.08867`）、Redwing（`2609.33774`）、BEANS-Next（`2610.10663`） | Ch 14–19 | 交互式竞技场偏差、生成式增强衔接、token 内生水印与跨类群生物声学评测 |
 
 阅读上述论文时，建议养成“先查附录 A 对齐符号与张量轴序、再查第 14 章核对四条评测红线、最后对照本书纯 NumPy 内核拆解极小玩具例”的三步法。这样即便面对新发表的高复杂度架构，也能在半小时内剥离包装外衣，直击真正的速率、延迟、信息瓶颈或优化创新点。
 
@@ -817,7 +817,7 @@ $$
 
 #### 实战主线一：亚 400 ms WebRTC 全双工语音智能体（含远程 MCP 工具与幻影回滚）
 
-本主线直连 **[HB-07 Workshop 1](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，对应第 9～10 章与 Lab 4。核心目标是在浏览器真实麦克风与扬声器闭环下，实现高自然度打断、短回馈词穿越以及不阻塞对话流的异步工具调用。
+本主线直连 **[HB-07 Workshop 1](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，对应第 11～12 章与 Lab 4。核心目标是在浏览器真实麦克风与扬声器闭环下，实现高自然度打断、短回馈词穿越以及不阻塞对话流的异步工具调用。
 
 - **端到端参考数据流**：浏览器端通过 `AudioWorklet` 采集 PCM，并将下行合成音频经 `MediaStreamAudioDestinationNode` 绑定至 DOM `<audio>` 元素激活浏览器 AEC3 回声参考；经 WebRTC SFU 接入 `Pipecat`（BSD-2）或 `LiveKit` 编排器；音频流并行送入 `Silero VAD v5`（MIT）与 7.6 MiB ONNX 语义轮次检测 `Smart-Turn v3`（BSD-2）；主对话由冻结静态前缀的 Thinker–Talker 或 Realtime API 驱动。
 - **异步工具与幻影回滚**：慢速业务查询下沉至异步 **Remote MCP** 工作线程，配置 $350\ \mathrm{ms}$ 过渡填充音、$3.0\ \mathrm{s}$ 心跳与 `Gander`（`2609.08977`）风格的 `GenerationFence` 执行代际围栏；一旦用户真实打断，客户端立即回报已播毫秒戳，触发 `conversation.item.truncate` 精确截断服务端幻影未播上下文并清空播放队列。
@@ -831,14 +831,14 @@ $$
 
 #### 实战主线二：双语数据清洗 → `ms-swift` 全模态 LoRA SFT → 四红线审计 → 异构量化部署
 
-本主线直连 **[HB-07 Workshop 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，打通第 10a、11、12、13 与第 19 章 §19.1，将原始中英双语原始录音演进为可在云端高并发服务并支持端侧降级运行的专业域全模态模型。
+本主线直连 **[HB-07 Workshop 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**，打通第 9～10 章、第 13～14 章与第 3、5 章的声调和语码转换专题，将中英双语原始录音演进为可在云端高并发服务并支持端侧降级运行的专业域全模态模型。
 
 1. **阶段一 · 数据工程与合规门禁（第 9 章）**：构建 500 条中英双语垂直领域对话语料；执行 SNR 与 DNSMOS 声学质检、声学 shingle **MinHash 近似去重**（清除 Jaccard $\ge 0.80$ 重复段）及**四层许可门禁**，从源头拦截所有 `NC` 与 `strong_copyleft`（`GPL-3.0`）污染样本。
 2. **阶段二 · `ms-swift` 两阶段全模态 LoRA SFT（第 10 章）**：基于商用合规基座 `Qwen2.5-Omni-7B`（Apache-2.0，LoRA $r=16$，BF16）或 `Qwen3-ASR-1.7B`，按 **$\rho_{\mathrm{txt}} \approx 0.50$ 文本回放比例**实施持续微调，守住基础文本推理能力不发生灾难性遗忘；若启用 DeepSpeed ZeRO-3 须显式设置 `ENABLE_AUDIO_OUTPUT=0` 防止 Talker 挂起。
-3. **阶段三 · 四红线与声调上线前审计（第 14 章、第 19 章 §19.1）**：在隔离测试集与普通话四声探针上联合验收双语混合错误率（MER）、文本退化上限、四声基频精度、配对 CMOS 盲听置信区间及零样本说话人相似度 `SIM-o`。
+3. **阶段三 · 四红线与声调上线前审计（第 14 章、第 3 章 §3.3.4 与第 5 章 §5.2.5）**：在隔离测试集与普通话四声探针上联合验收双语混合错误率（MER）、文本退化上限、四声基频精度、配对 CMOS 盲听置信区间及零样本说话人相似度 `SIM-o`。
 4. **阶段四 · 异构量化与双端流式 Serving（第 13 章）**：云端使用 **`vLLM-Omni`** / **`SGLang-Omni`** 启用 FP8 权重与 Thinker–Talker 解耦服务；端侧使用 **`llama.cpp-omni`** / **`sherpa-onnx`** 降级运行，严格锁死声码器末两层为 FP16/FP32，并在 10 分钟连续流压测中核验帧移实时率与副语言情感不掉分。
 
-> **可选专项分支（编解码与安全水印审计台）**：偏好底层表征与安全方向的读者，可将主线二微调阶段替换为跨至少 3 款开源 Codec（如 Mimi、Qwen-TTS-12Hz、FSQ 系列）的声调 $f_0$、FOA 空间保真与神经重编码水印存活全维度审计（第 3、14、16、18 章与 `HB-01`/`HB-06`），同样适用下方统一验收量表。
+> **可选专项分支（编解码与安全水印审计台）**：偏好底层表征与安全方向的读者，可将主线二微调阶段替换为跨至少 3 款开源 Codec（如 Mimi、Qwen-TTS-12Hz、FSQ 系列）的声调 $f_0$、FOA 空间保真与神经重编码水印存活全维度审计（第 3、14、15、17 章与 `HB-01`/`HB-06`），同样适用下方统一验收量表。
 
 #### 统一四红线 Pass/Fail 综合实战验收量表
 

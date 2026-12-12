@@ -52,7 +52,7 @@ Landing-page templates, CSS, and interactive scripts live in [`course_home/`](co
 
 All **158 numbered figures** are generated deterministically by seven self-contained plotting scripts sharing a 6-color palette, fixed seeds, [`quant_style.py`](quant_style.py) typography helpers, and embedded `SourceScript` / `SourceScriptDigest` metadata.
 
-The two quantitative scripts emit **91 JSON numerical reports** and 160 DPI opaque RGB PNGs, while the five concept scripts apply 256-color adaptive quantization:
+The two quantitative scripts emit **91 JSON numerical reports** and 160 DPI opaque RGB or indexed PNGs, while the five concept scripts apply 256-color adaptive quantization:
 
 | Script | Assigned Figures (Count) | Target Chapters | Generated Outputs |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Four additional scripts and tables complete the visual pipeline:
 
 | File | Role | Flags / Outputs |
 |---|---|---|
-| [`quant_style.py`](quant_style.py) | Shared quantitative figure styling & saver: takeaway suptitles, color-coded dual axes, `better_corner` badges, minimum-font guards, and compact 160 DPI opaque RGB PNG output | Imported by `make_quant_part1.py` & `make_quant_part2.py` |
+| [`quant_style.py`](quant_style.py) | Shared quantitative figure styling & saver: takeaway suptitles, color-coded dual axes, `better_corner` badges, minimum-font guards, and compact 160 DPI opaque RGB or indexed PNG output | Imported by `make_quant_part1.py` & `make_quant_part2.py` |
 | [`make_figures_en.py`](make_figures_en.py) | Non-destructive English figure pipeline: runs all seven plotting scripts in-process, redirects PNGs to `figures_en/`, isolates report writes to a temp dir, enforces zero CJK/fullwidth characters, and checks text-box overflow | Optional script subset; `--check-layout`, `--strict-layout`, `--extract-missing` |
 | [`figure_en_translations.json`](figure_en_translations.json) | Translation dictionary for all 158 English figures; its digest is embedded into every English PNG as `TranslationTableDigest` | Re-run full `make_figures_en.py` after any edit |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | Deterministic generator and verifier for the six README architecture SVGs (4 animated/static covers + 2 duplex timing schematics) with `prefers-reduced-motion` support | Default builds; `--check` verifies byte-exact identity |
@@ -91,8 +91,8 @@ Four additional scripts and tables complete the visual pipeline:
 
 | Script | Verification Scope | Hard Failure Conditions |
 |---|---|---|
-| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | Independent hardcoded-baseline verifier for all 158 ZH PNGs, 158 EN PNGs, and 91 JSON reports (600 numeric schema paths + 41 physics/regression oracles) | Stale PNG provenance or translation digests, EN CJK leaks, concept palette `> 256` colors, duplicate JSON keys/non-finite floats, or oracle drift |
-| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py) (`--verify --report`) | Offline verifier for `SOURCES.lock.json` covering 251 upstream repos (9 categories, 5 tiers incl. `strong_copyleft`; 185 default + 62 opt-in), 251/251 pinned 40-hex SHAs, four-layer license fields, and any local `_downloads/` checkouts | Malformed lockfile JSON, repo or pinned-SHA count below baseline, missing license fields, or checkout SHA drift |
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | Independent hardcoded-baseline verifier for all 158 ZH PNGs, 158 EN PNGs, and 91 JSON reports (635 numeric schema paths + 43 physics/regression oracles) | Stale PNG provenance or translation digests, EN CJK leaks, concept palette `> 256` colors, duplicate JSON keys/non-finite floats, or oracle drift |
+| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py) (`--verify --report`) | Offline verifier for `SOURCES.lock.json` covering 251 upstream repos (9 categories, 5 tiers incl. `strong_copyleft`; 188 default + 63 opt-in), 251/251 pinned 40-hex SHAs, four-layer license fields, and any local `_downloads/` checkouts | Malformed lockfile JSON, repo or pinned-SHA count below baseline, missing license fields, or checkout SHA drift |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs) (`node ... --check`) | Zero-dependency Node contract verifier for all 6 bilingual browser labs: offline policy, zero autoplay, VM numerical/WAV invariants, and `?lang=en` DOM/Canvas text | External CDN URLs, autoplay attributes, missing volume notices, numerical/WAV mismatches, or stray CJK in English DOM/Canvas |
 | [`quality_check.py`](quality_check.py) | Chinese and core release gate: 25 chapters + 8 handbooks, monotonic `\tag{c-k}`, relative links, 158 ZH figs + 91 reports, 6 labs, 251-repo `SOURCES.lock.json`, 33 `site/` pages, and ZH PDF/UA-1 | Broken links, non-monotonic tags, stale PNG/site digests, autoplay, missing `/StructTreeRoot`, `/Formula`, `/ActualText`, `/LBody`, or XMP, CTM `< 0.74`, PDF `>= 50 MiB` |
 | [`quality_check_en.py`](quality_check_en.py) | English and bilingual release gate: 82 language bars, 25 EN chapters + 8 EN handbooks, ZH-EN `\tag`/exercise parity, 158 `figures_en/` PNGs, 33 `site_en/` pages, and EN PDF/UA-1 | Stale language bars, stray CJK, unconverted `../figures/` links, broken links, stale translation digests, missing `/Formula`/`/ActualText`/`/LBody`/XMP, or CTM `< 0.74` |

@@ -473,7 +473,9 @@ $$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qq
 
 $$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\sum_{m \in \mathcal{I}_t} \exp\!\big(\mathbf{q}_t^\top \mathbf{k}_m / \sqrt{d_h}\big)}, \qquad \alpha_{\mathrm{prompt}}(t) = \sum_{j \in \mathcal{I}_t \cap [0, S_p)} a_{t,j} \tag{11-16}$$
 
-从 0 开始计全局步 $t$，包含提示帧。FIFO 剩余提示槽数为 $\max(0,\min(t+1,S_p)-\max(0,t-W+1))$。当 $0<S_p<W$ 时，$t=W$ 首次逐出，$t=W+S_p-1$ 才全部逐出。取 $W=64,S_p=16$，第 63、64、78、79 步分别保留 16、15、1、0 槽。记提示与对话的平均缩放点积为 $\mu_p,\mu_d$，考虑完全逐出以后。
+从 0 开始计全局步 $t$，包含提示帧。FIFO 剩余提示槽数为 $\max(0,\min(t+1,S_p)-\max(0,t-W+1))$。当 $0<S_p<W$ 时，$t=W$ 首次逐出，$t=W+S_p-1$ 才全部逐出。
+
+取 $W=64,S_p=16$，第 63、64、78、79 步分别保留 16、15、1、0 槽。记提示与对话的平均缩放点积为 $\mu_p,\mu_d$，考虑完全逐出以后。
 - 在 FIFO 下，$\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, S_p) = \varnothing$，故精确有 $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}(t) \equiv 0$；
 - KV 钉住保留 $S_p$ 个提示槽。以每组平均分数近似组内每项，估算提示注意力为
 

@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/03_neural-codecs-tokenizers.md)
 
-> **前置知识与复现提示**：本章承接[第 0 章](00_math-foundations.md)的信号与卷积感受野底座以及[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，从零完整推导离散量化数学，系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav**。多码本自回归排布见第 4 章，全双工调度见第 11 章，评测总账见第 14 章，无离散化的连续方案见第 16 章。全章 18 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，强烈推荐配合交互实验室 **[Lab 1：梅尔、RVQ 与神经编解码器](../assets/readme/lab/lab01_mel_rvq_codec.html)** 边调参数边试听。
+> **前置知识与复现提示**：本章承接[第 0 章](00_math-foundations.md)的信号与卷积感受野底座以及[第 2 章](02_acoustic-frontends-ssl.md)听觉前端，从零完整推导离散量化数学，系统剖析 **Mimi、Qwen-TTS-Tokenizer-12Hz、S3Tokenizer、X-Codec 2.0 与 Code2Wav**。多码本自回归排布见第 4 章，全双工调度见第 11 章，评测总账见第 14 章，无离散化的连续方案见第 16 章。全章 20 道零 GPU 实验与 8 段音频见 [`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py) 与 [`MANIFEST.json`](../codes/chapters/ch03/audio/MANIFEST.json)，强烈推荐配合交互实验室 **[Lab 1：梅尔、RVQ 与神经编解码器](../assets/readme/lab/lab01_mel_rvq_codec.html)** 边调参数边试听。
 
 第 2 章解决了让大模型“听懂声波”的问题；可一旦模型需要**开口说话，或在统一离散词表里同时听写与发声**，就必须打通双向离散链路——编码器把连续波形压成极低码率的整数编号，解码器或声码器再在数十毫秒内无咔哒地还原为高保真波形。
 
@@ -436,7 +436,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 3. **流派三：单码本语义-声学融合（X-Codec 2.0 & DualCodec）**。**X-Codec 2.0**（Llasa，`2502.04128`）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 `xcodec2-25TPS-24k` 25 Hz 变体，`2601.20185`）。**DualCodec**（`2505.13000`）以 $12.5\ \mathrm{Hz}$ 双流 RVQ 在 $0.93\ \mathrm{kbps}$ 取得 `MUSHRA` $88.2$ 与更低的下游 TTS 词错率。
 4. **流派四：全局音色解耦与连续统一表征桥接**。**BiCodec**（`2503.01710`）用 32 个全局音色 token 拼接 50 Hz 语义流；**SemantiCodec**（`2405.00233`）借 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`2511.05516`）与 **DashengTokenizer**（`2602.23765`）采用连续潜空间，直接衔接第 16 章连续音频主干。
 
-需要警惕的是，过度语义蒸馏可能削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，跨语声调保真评测详见第 19 章 §19.1。
+需要警惕的是，过度语义蒸馏可能削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，普通话合成探针见[§3.3.4](#sec-3-3-4)。
 
 <a name="sec-3-3-3"></a>
 

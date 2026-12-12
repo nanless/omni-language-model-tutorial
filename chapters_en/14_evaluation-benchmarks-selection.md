@@ -142,7 +142,7 @@ Its true $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$ guarantees playback
 
 > **🎧 Hear Red Line 4 Yourself (Direct Cross-Link to Chapter 13 Probe Audios)**: Why does "unchanged WER" not prove "unharmed audio"? Listen to Chapter 13's two counterexamples—[Full-INT4 Vocoder Metallic Buzz](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) (vs. [FP32 Clean Reference](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)) and [Encoder W4A4 Smeared Fricatives](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) (vs. [Safe W4A8](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav))—to lock in instant auditory intuition.
 
-The same cliff strikes codecs and tonal languages. Meta T-Mimi (`arXiv:2601.20094`) showed full 4-bit quantization plunges PESQ from `3.21` to `2.32` unless the final two layers and linear head stay FP32 (`3.16`); Osakuade & King (`arXiv:2604.07467`) proved discrete k-means units systematically strip lexical tones in Mandarin and Yoruba. Every front-end denoising, compression, or quantization change must therefore clear **paralinguistic emotion, tonal pitch-contour, and 4–8 kHz fricative** artifact probes before release.
+The T-Mimi report (arXiv:2601.20094) gives PESQ of 3.21 and 3.16 for converged full and mixed precision. At 50k steps the 8-bit and 4-bit scores are 2.74 and 2.32. Compare within each stage. For tonal languages also inspect pitch contours (arXiv:2604.07467), fricatives and paralinguistic cues.
 
 ---
 
@@ -290,7 +290,7 @@ In `E14-06`'s 64-dim noisy hypersphere simulation (120 utterances), Codec A scor
 Read **Figure 66** strictly left to right `(a) → (b) → (c)` to lock in all three subjective and proxy red lines:
 
 1. **Panel `(a)` Red Line 1 (Cross-Panel MOS vs. Same-Panel CMOS)**: The center dashed divider separates two independent axes—left blue `Absolute MOS (1–5)` shows identical audio scoring `3.818` in a weak-anchor panel yet dropping to `2.989` in a strong-anchor panel (**`Δ = +0.83 pts`** fake drift), while right teal `Paired CMOS` starts from `CMOS = 0 Base` and measures **`+1.345 ± 0.091`** with zero anchor drift and tight confidence bounds.
-2. **Panel `(b)` Red Line 2 (UTMOS Ceiling & Oversmoothing)**: Against human blind Bradley-Terry MOS and ideal line $y=x$, once quality enters the pink **`>4.1 Ceiling`** zone, red `UTMOS Proxy` saturates and bends downward (over-smoothed speech outranks natural human voices), whereas green dashed `TTSDS2` ($\rho = 0.67$) climbs monotonically along $y=x$.
+2. **Panel (b)** uses seven illustrative points to show saturation. The green series is strictly increasing, so its rank correlation is 1. The label 0.67 refers to a separate evaluation. E14-15 uses eight observations and must be computed independently.
 3. **Panel `(c)` Red Line 3 (`SIM-o` vs. `SIM-r` Rank Inversion)**: Solid green `SIM-o` clearly shows faithful Codec A (`0.7867`) beating colored Codec B (`0.6019`). Switching to hatched red `SIM-r` injects `+0.26` shared coloration, vaulting Codec B to **`0.8609`** ahead of Codec A (`0.7911`)—a complete rank inversion.
 
 > **Failure Boundary**: Stitching WER or similarity numbers across papers without verifying text-normalization rules and `SIM-o`/`SIM-r` reference sources can manufacture over 5 percentage points of fake WER gaps and invert speaker-similarity rankings outright.
@@ -344,10 +344,10 @@ Let us dissect the **Open ASR Leaderboard** as a complete worked example of the 
 | Model (Params) | Legacy 8-Set $\downarrow$ | 2026 9-Set $\downarrow$ | `URGENT24` $\downarrow$ | RTFx $\uparrow$ | License & Frontier Role |
 |---|---:|---:|---:|---:|---|
 | **Cohere Transcribe 2** (2.0B / Nano) | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0; 2026 noisy-speech leader |
-| **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | 13,715 / **21,435** | Apache-2.0 (`2609.20104`); ultra-fast NAR |
+| **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | 7-set 13,715 / 9-set 21,435 | Apache-2.0 (`2609.20104`); ultra-fast NAR |
 | **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 9-set H200 836 (0.6B `2,000×` @ conc 128) | Apache-2.0; 30 langs + 22 ZH dialects |
 | **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**; Legacy 8-set accuracy anchor |
-| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 3,386 / **14,320** | **CC-BY-4.0**; high-throughput speed anchor |
+| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320 | **CC-BY-4.0**; high-throughput speed anchor |
 | **OpenAI Whisper-large-v3** (Baseline) | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT; classic 99-lang reference baseline |
 
 **Four-Step Leaderboard Audit Method (Reusable on Any New Board)**:
@@ -367,7 +367,7 @@ The five-column table below summarizes **Seed-TTS-Eval** (`2406.02430`) using `W
 |---|---|---:|---:|---|
 | **Human (Ground Truth)** | Real speech | `2.14` / `0.734` | `1.26` / `0.755` | N/A; includes natural reading slips |
 | **Seed-TTS / MiniMax-Speech** | Closed ref | `2.25/0.762` · `1.65/0.692` | `1.12/0.796` · `0.83/0.783` | `7.59` / N/A; closed commercial baselines |
-| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, [101 ms](https://arxiv.org/html/2601.15621v1) TTFA (1 request, 97 + 4 ms) |
+| **Qwen3-TTS-12Hz-1.7B** | 12.5 Hz dual-track | **`1.24`** / N/A | `0.77` / N/A | N/A; **Apache-2.0**, [101 ms](https://arxiv.org/html/2601.15621v1) TTFA (1 request, 97 + 4 ms), 195/333 ms at concurrency 3/6 |
 | **CosyVoice 3 (RL, 1.5B)** | LLM+CFM+DiffRO | `1.45` / `0.695` | **`0.71`** / `0.775` | **`5.66`**; **Apache-2.0** (`2505.17589`) |
 | **F5-TTS / Voxtral-4B-TTS** | NAR-CFM / AR+FM | `1.83/0.647` · **`1.23`**/`0.628` | `1.56/0.741` · N/A | `8.67` / N/A; **blocked by `L05/L03` NC** |
 
@@ -435,7 +435,7 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 |---|---:|---:|---|---|
 | **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | `Qwen3.8-Omni-Flash` hits Daily-Omni `85.10` |
 | **Gemini 3.1 / 3 Pro** (Closed) | **`65.5`** | `82.79` | **`88.6`** (3 Pro `w/o sub`) | Native audiovisual closed leader |
-| **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | `[84.7](https://arxiv.org/html/2604.27393v1)` (Short, simplex `w/ audio`) | Cost-effective 9B on-device duplex anchor |
+| **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | [84.7](https://arxiv.org/html/2604.27393v1) (Short, simplex `w/ audio`) | Cost-effective 9B on-device duplex anchor |
 | **Qwen3-Omni-30B-A3B** (Open) | `54.1` (Inst `54.0`) | `73.60` (Inst `71.85`) | N/A (Think; Inst `70.5` `w/o sub`) | Apache-2.0 cloud open omni workhorse |
 | **LongCat-Flash-Omni** (560B/27B) | **`60.89`** | N/A | `78.2` (`w/ audio`) | OmniBench `61.38` open frontier |
 
@@ -461,7 +461,7 @@ Read **Figure 67** with one unified visual rule—**all four panels place better
 1. **Top left (a).** Read the log RTFx axis and the inverted WER axis together. Canary and Parakeet v2 define the frontier for complete eight-set observations. The horizontal Qwen3-ASR line supplies only an error rate.
 2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; open **`Qwen3-Omni-30B-A3B-Thinking`** reaches `88.8` on `VoiceBench` right beside closed `Gemini 2.5 Pro` (`89.6`), pairing with `Instruct` (`77.5%, 85.5`) across perception vs. reasoning (closed `Flash` reports `77.6% / 89.5`).
 3. **Bottom-left `(c)` `Seed-TTS-Eval` zero-shot cloning**: Both axes invert so lower error sits upper-right. Notice the starred **`Human`** reference and green arrow (`★ Open zero-shot cloning beats human baseline!`), led top-right by Apache-2.0 `Qwen3-TTS-12Hz-1.7B` and `CosyVoice 3`.
-4. **Bottom-right `(d)` Neural audio codec bitrate-fidelity frontier**: **Discrete bitrate is reversed (`6.0 → 0.6 kbps`, right = lower bandwidth)** so all four panels share `↗ Upper-right is better`! Red dotted `Mimi (6/8/16-cb)` traces matched scaling, `Qwen-TTS-Tokenizer-12Hz (16-cb)` and Matrix 3's `MOSS-Audio-Tokenizer` lead causal streaming, while blue squares (`DualCodec`, `BigCodec`, `X-Codec2`) mark non-causal offline compression extremes.
+4. **Panel (d)** reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.
 
 > **Seven Saturated Legacy Baselines Quick-Box (Sanity Checks Only—Never Sole SOTA Proof; All 88 Rows in [`HB-06 §1B/1C`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md))**
 >
@@ -578,7 +578,7 @@ Before comparing scenarios, anchor December 2026 unit economics on a standard 5-
 |---|---|---|
 | **Cascaded Voice Stacks** | Budget WebRTC `0.016–0.020`; Standard SIP/PSTN `0.035–0.046` | High serial latency; barge-in over-synthesis adds 15%–35% |
 | **Token-Billed Native S2S** | `gemini-4-live` / `3.8-live` slide `~0.029`, raw `0.0423` (1-turn floor `~0.023`); `Nova 2/2.5 Sonic` `0.025–0.042` | No prefix cache on Live API; enable sliding compression |
-| **Flagship Realtime APIs** | `gpt-live-1.1` cached all-in `~0.058` (`0.050` front + backend tokens; `0.020` paused idle); `gpt-realtime-2.1` cached `0.043–0.110` / busted `0.152+` | Prefix mutations trigger $O(K^2)$ rebilling spikes (`3.5×–8×`) |
+| **Flagship Realtime APIs** | `gpt-live-1.1` cached all-in `~0.058` (`0.050` front + backend tokens; `0.020` paused idle); `gpt-realtime-2.1` cached `0.043–0.110` / busted `0.152+` | Dated budget assumption only. Verify the model, cache fraction, input and output token rates and current offer before quoting a cost. |
 | **Self-Hosted GPU (H100)** | `vLLM-Omni` FP8 compute `0.0033–0.0048` (`~0.006` w/ transport); `PersonaPlex-7B` `0.033–0.042` | Including MLOps staffing requires **278K–1.071M min/mo** break-even |
 
 Combining Figure 129 with our hard-constraint Pareto solver (`E14-12`, `E14-13`) summarizes all four real-world scenarios side by side:
@@ -590,7 +590,7 @@ Combining Figure 129 with our hard-constraint Pareto solver (`E14-12`, `E14-13`)
 | **C. Commercial Multilingual Dubbing TTS** (`E14-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`101 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
 | **D. Enterprise meeting ASR** (E14-13 S4) | On-premises, eligible license, eight-set WER ≤ 7.50% | Exclude cloud and ineligible models. Qwen lacks speed data and Whisper is dominated. | **Canary-Qwen-2.5B and Parakeet-TDT v2** | Measure matched throughput, cpWER and MER |
 
-> Note: In Scenario C, a 48 kHz continuous flow-matching candidate enters the frontier only when a fourth explicit objective—"native 48 kHz broadcast bandwidth"—is added (Chapter 16); EU/CN commercial distribution must append pure-MIT **`AudioSeal`** watermarking for EU AI Act Article 50 and GB 45438-2025 (Chapter 17). In Scenario D, shipping `pyannote-audio` (`3.1` MIT / `community-1` CC-BY-4.0) requires CI `HF_TOKEN` management and BIPA / GDPR Article 9 compliance.
+> Scenario C can add native 48 kHz output as a fourth objective. AudioSeal is one possible watermarking experiment. Review applicability, disclosure requirements and verification evidence separately for each release, including any reference to GB 45438-2025. For Scenario D, review access controls and speaker consent before collecting recordings.
 
 <a name="sec-14-6-3"></a>
 

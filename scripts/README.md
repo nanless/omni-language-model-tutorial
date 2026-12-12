@@ -64,7 +64,7 @@
 
 | 文件 | 作用 | 参数 / 产出 |
 |---|---|---|
-| [`quant_style.py`](quant_style.py) | 定量图共享排版与保存引擎：提供结论型总标题、双轴配色、`better_corner` 方向角标、最小字号自检与 160 DPI 不透明 RGB 无损写出 | 供 `make_quant_part1.py`、`make_quant_part2.py` 导入 |
+| [`quant_style.py`](quant_style.py) | 定量图共享排版与保存引擎：提供结论型总标题、双轴配色、`better_corner` 方向角标、最小字号自检与 160 DPI 不透明 RGB 或调色板写出 | 供 `make_quant_part1.py`、`make_quant_part2.py` 导入 |
 | [`make_figures_en.py`](make_figures_en.py) | 无损英文插图流水线：在进程内运行全部 7 个绘图脚本并将输出重定向至 `figures_en/`，将报告隔离至临时目录，校验零残留中文/全角字符并执行版面溢出检测 | 可指定子脚本；支持 `--check-layout`、`--strict-layout`、`--extract-missing` |
 | [`figure_en_translations.json`](figure_en_translations.json) | 全部 158 张英文图的图题、图例、轴标与注释词表；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | 确定性生成并校验 6 张主页架构 SVG（中英动静封面图 4 张 + 双工时序对比图 2 张），支持 `prefers-reduced-motion` | 无参重建；`--check` 只读逐字节比对 |
@@ -87,8 +87,8 @@
 
 | 脚本 | 核验范围 | 失败阻断条件 |
 |---|---|---|
-| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 158 张中文图、158 张英文图与 91 份分图 JSON 报告（600 项数值模式与 41 条物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
-| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，185 默认可拉取 + 62 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 158 张中文图、158 张英文图与 91 份分图 JSON 报告（635 项数值模式与 43 条物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
+| [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`） | 零依赖 Node 契约核验全部 6 个双语浏览器实验室：离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配或英文界面/Canvas 残留 CJK |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、158 张中文图与 91 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
 | [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：82 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、158 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |

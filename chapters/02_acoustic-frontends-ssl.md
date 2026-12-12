@@ -752,7 +752,7 @@ $$
 |---|---|---|---|---|
 | **高精多语种语音转写与 LLM-ASR** | Whisper-v3-turbo / SenseVoice / FastConformer | Frame-Stack MLP ($r=4$ 或 $r=5$) 或 LFR | 10～16.7 Hz | 保持帧级对齐、训练简单稳定；解码与后处理见第 5 章 |
 | **通用音频理解（语音+音乐+音效）** | Qwen3-Omni AuT 或 Whisper + BEATs / EAT 双路 | 轻量 MLP / 步幅 Conv（或超长音频用窗口 Q-Former） | 3～12.5 Hz | 二维频谱块补齐多声部环境音盲区；推理与 CoT 见第 7 章 |
-| **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | `4×` 帧拼接 MLP（`1280×4→3072`）/ 因果步幅 Conv | 12.5 Hz（80 ms） | 零未来前瞻，严守流式因果底线；全双工调度见第 9～10 章 |
+| **低延迟流式转写与全双工语音交互** | Voxtral Realtime 因果编码器 / 因果 FastConformer | `4×` 帧拼接 MLP（`1280×4→3072`）/ 因果步幅 Conv | 12.5 Hz（80 ms） | 按组末帧标时可避免使用未来帧，全双工调度见第 11～12 章 |
 | **超长录音（10 分钟～数小时）问答** | AuT 动态窗口 / 滑窗 CLAP / Whisper 分块 | 高倍率 MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9～6.25 Hz | 控制 KV 缓存与平方注意力爆炸；服务期优化见第 13 章 |
 | **离散神经音频编解码器的语义教师** | 冻结 WavLM（中高层）或 w2v-BERT 2.0 / SenseVoice | 层加权融合或中间层直接抽特征 | 25～50 Hz | 优先取 60%～80% 音素纯度峰值层；蒸馏细节见第 3 章 |
 
