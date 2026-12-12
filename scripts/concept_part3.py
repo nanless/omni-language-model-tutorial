@@ -83,7 +83,7 @@ def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_R
         meta.add_text("SourceScriptDigest", digest16)
         meta.add_text("SourceScriptSHA256", script_sha256)
         meta.add_text("GeneratorInputs", json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")))
-        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta)
+        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta, dpi=(160, 160))
     return out_path
 
 

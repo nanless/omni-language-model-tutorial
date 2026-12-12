@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import math
@@ -209,7 +209,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(52, 'fig52_ch10_quadratic_billing_curves.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure52_ch10_quadratic_billing_curves.json', None, PART2_SNAPSHOT_INPUTS),
     FigureContract(53, 'fig53_ch10_selfhost_breakeven_scale.png', 'quant', 'scripts/make_quant_part2.py', 'ch12', 'codes/chapters/ch12/reports/figure53_ch10_selfhost_breakeven_scale.json', None, PART2_SNAPSHOT_INPUTS),
     FigureContract(55, 'fig55_ch11_multistage_curriculum_mix.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure55_ch11_multistage_curriculum_mix.json', None, PART2_INPUTS),
-    FigureContract(54, 'fig54_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json', None, PART2_INPUTS),
+    FigureContract(54, 'fig54_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json', 2026, tuple(sorted((*PART2_INPUTS, 'codes/chapters/ch10/core/data_curriculum_mixer.py')))),
     FigureContract(56, 'fig56_ch11_grpo_zero_variance_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json', None, PART2_INPUTS),
     FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json', 2026, PART2_INPUTS),
     FigureContract('57b', 'fig57b_ch11_diffro_skip_vocoder.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57b_ch11_diffro_skip_vocoder.json', None, PART2_INPUTS),
@@ -314,6 +314,13 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(154, 'fig154_concept_psychoacoustic_masking_tdcf.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
 )
 
+from scripts.figure_dependencies import chart_inputs
+
+FIGURE_CONTRACTS = tuple(
+    replace(c, expected_inputs=tuple(sorted(set(c.expected_inputs) | set(chart_inputs(ROOT, c.filename)))))
+    if c.source_script == "scripts/make_quant_part2.py" else c
+    for c in FIGURE_CONTRACTS
+)
 QUANT_CONTRACTS: tuple[FigureContract, ...] = tuple(
     c for c in FIGURE_CONTRACTS if c.kind == "quant"
 )
@@ -847,6 +854,11 @@ def _oracle_fig50(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig52(m: dict[str, Any], _root: Path) -> None:
+    _require(len(m["gemini_uncompressed"]) == 3, "fig52: missing uncompressed anchors")
+    for k, actual in zip((1, 10, 40), m["gemini_uncompressed"]):
+        _close(actual, .01392 + .00315 * (k-1), f"fig52/uncompressed/{k}")
+    _close(m["gemini_tight_10"], .02904, "fig52/tight")
+    _close(m["gemini_wide_40"], .0930375, "fig52/wide")
     _close(m["gemini_comp_10turn_usd_min"], 0.0423, "fig52/gemini_usd_min")
     _close(m["oai_10turn_cached_usd_min"], 0.0431, "fig52/oai_cached_usd_min")
     _close(m["oai_10turn_busted_usd_min"], 0.152, "fig52/oai_busted_usd_min")
@@ -951,6 +963,11 @@ def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
     snap = strict_json_loads(snap_path.read_bytes())
     _close(snap["snapshot_date"], m["snapshot_date"], "fig67/live_snapshot_date")
     matrices = snap["sota_matrices"]
+    legacy = matrices["matrix_1_open_asr_leaderboard"]["entries"]
+    qwen = [row for row in legacy if row["model"] == "Qwen3-ASR-1.7B"]
+    _require(len(qwen) == 1 and qwen[0]["suite"] == "legacy_8set" and qwen[0]["rtfx"] is None,
+             "fig67: missing eight-set speed cannot be replaced with a different suite")
+    _close(sum(row["rtfx"] is not None for row in legacy), m["asr_count"], "fig67/measured_pairs")
     _require(
         0 < m["asr_count"] <= len(matrices["matrix_1_open_asr_leaderboard"]["entries"]),
         "fig67: asr_count exceeds live snapshot entries",
@@ -982,7 +999,7 @@ def _oracle_fig68(m: dict[str, Any], root: Path) -> None:
         + tier_counts.get("strong_copyleft", 0)
         + tier_counts.get("closed_api_metadata_only", 0)
     )
-    min_pinned = 247
+    min_pinned = 251
     manifest_candidate = root / BOOK_MANIFEST_REL
     if manifest_candidate.is_file():
         manifest_obj = strict_json_loads(validate_parent_chain(manifest_candidate).read_bytes())
@@ -997,6 +1014,9 @@ def _oracle_fig68(m: dict[str, Any], root: Path) -> None:
     _close(m["clean_pass_repos"], expected_clean, "fig68/clean_pass_repos")
     _close(m["conditional_warn_repos"], expected_warn, "fig68/conditional_warn_repos")
     _close(m["blocked_repos"], expected_blocked, "fig68/blocked_repos")
+    for tier in ("non_commercial_research", "strong_copyleft", "closed_api_metadata_only"):
+        _close(m[tier], tier_counts[tier], f"fig68/{tier}")
+    _close(m["default_fetch"], sum(r["fetch_enabled"] is True for r in repos), "fig68/default_fetch")
     _close(
         m["clean_pass_repos"] + m["conditional_warn_repos"] + m["blocked_repos"],
         m["total_repos_audited"],
@@ -1018,6 +1038,17 @@ def _oracle_fig72(m: dict[str, Any], _root: Path) -> None:
         m["rms_120_sigma035"] < m["rms_120_no_noise"] / 100.0,
         "fig72: sigma-VAE noise floor must suppress drift RMS by >100x",
     )
+
+
+def _oracle_fig74(m: dict[str, Any], root: Path) -> None:
+    # Independent latency budget: fixed overhead plus the number of attention pairs.
+    ratio = 32 * (4 + 0.0004 * 160**2) / (4 * (4 + 0.0004 * 16 * 48))
+    _close(m["block_vs_full_ttfa_10s_x"], round(ratio, 2), "fig74/block_vs_full_ttfa_10s_x")
+    for lang in ("chapters", "chapters_en"):
+        path = root / lang / "16_continuous-and-diffusion-audio-lm.md"
+        if path.is_file():
+            _require(f"{ratio:.2f}" in path.read_text(encoding="utf-8"),
+                     f"fig74: stale first-packet example in {lang}")
 
 
 def _oracle_fig75(m: dict[str, Any], _root: Path) -> None:
@@ -1105,6 +1136,20 @@ def _oracle_fig80b(m: dict[str, Any], _root: Path) -> None:
     )
 
 
+def _oracle_fig81(m: dict[str, Any], _root: Path) -> None:
+    for timeout, count in ((600, 150), (1500, 20)):
+        z = (math.log(timeout) - 6.75) / 0.45
+        _close(m[f"stutter_{timeout}ms_theory_pct"], round(50.0 * math.erfc(z / math.sqrt(2.0)), 4),
+               f"fig81/theory_{timeout}")
+        _close(m[f"stutter_{timeout}ms_cutoff_pct"], count / 2.0, f"fig81/sample_{timeout}")
+    _close(m["stutter_adaptive_cutoff_pct"], 4.5, "fig81/adaptive_cutoff")
+    _close(m["stutter_adaptive_mean_ms"], 1989.18, "fig81/adaptive_mean")
+    _close(m["stutter_rescued_pct"], 94.0, "fig81/rescued")
+    keys = ("random", "device_leak", "balanced", "inverted")
+    _close(m["naive_auc"], dict(zip(keys, (0.8646, 0.9850, 0.4786, 0.1067))), "fig81/naive")
+    _close(m["deconf_auc"], dict(zip(keys, (0.5343, 0.5763, 0.5879, 0.5559))), "fig81/deconf")
+
+
 def _oracle_fig82(m: dict[str, Any], _root: Path) -> None:
     _close(m["ecog_chunk_step_ms"], 80.0, "fig82/ecog_chunk_step_ms")
     _close(m["ecog_streaming_ms"], 210.0, "fig82/ecog_streaming_ms")
@@ -1169,6 +1214,8 @@ def _oracle_fig83(m: dict[str, Any], _root: Path) -> None:
         rtol=1e-4,
         atol=1e-3,
     )
+    _close(m["rtf_safe_10s_backlog_ms"], 0.0, "fig83/rtf_safe_10s_backlog_ms")
+    _close(m["rtf_safe_slack_ms"], 15.2, "fig83/rtf_safe_slack_ms")
     _close(m["rtf_10s_backlog_ms"], 2500.0, "fig83/rtf_10s_backlog_ms")
     _close(m["wer_norm_swing_pp"], 100.0, "fig83/wer_norm_swing_pp")
 
@@ -1197,6 +1244,13 @@ def _oracle_fig86(m: dict[str, Any], _root: Path) -> None:
 
 
 def _oracle_fig87(m: dict[str, Any], _root: Path) -> None:
+    # Independent per-sample error powers at seed 2026, from 2 to 8 bits.
+    _close(m["sqnr_gauss_2to8_db"], [2.501808, 9.528903, 16.130898, 22.467140, 28.621377, 34.687058, 40.775017],
+           "fig87/gaussian_sweep")
+    _close(m["sqnr_heavy_2to8_db"], [1.608921, 2.691929, 4.899420, 10.645797, 16.819444, 22.901711, 28.958028],
+           "fig87/heavy_sweep")
+    _close(m["sqnr_drop_2to8_db"], [0.892887, 6.836975, 11.231478, 11.821343, 11.801932, 11.785347, 11.816990],
+           "fig87/drop_sweep")
     bits = m["kkt_optimal_bits"]
     _close(bits, [5.8856, 7.8856, 11.8856], "fig87/kkt_optimal_bits")
     # Independent KKT equal-sensitivity bit-spacing invariant: delta_b = 0.5 * log2(H_i / H_j)
@@ -1266,11 +1320,13 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     68: _oracle_fig68,
     70: _oracle_fig70,
     72: _oracle_fig72,
+    74: _oracle_fig74,
     75: _oracle_fig75,
     77: _oracle_fig77,
     78: _oracle_fig78,
     80: _oracle_fig80,
     "80b": _oracle_fig80b,
+    81: _oracle_fig81,
     82: _oracle_fig82,
     "82b": _oracle_fig82b,
     83: _oracle_fig83,
@@ -2332,6 +2388,9 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/zero_pesq_at_10pct_loss
     """,
     52: """
+        f:/gemini_uncompressed/*
+        f:/gemini_tight_10
+        f:/gemini_wide_40
         f:/gemini_comp_10turn_usd_min
         f:/oai_10turn_busted_usd_min
         f:/oai_10turn_cached_usd_min
@@ -2351,6 +2410,21 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/fte_usd_per_month
     """,
     54: """
+        i:/stages/*/clips
+        f:/stages/*/clip_survival
+        f:/stages/*/hours
+        f:/stages/*/hour_survival
+        f:/stages/*/clean_precision
+        f:/stages/*/noise_contamination
+        f:/stages/*/mean_dnsmos
+        f:/stages/*/mean_snr_db
+        f:/stages/*/mean_wer
+        i:/sweep/*/clips
+        f:/sweep/*/dnsmos_threshold
+        f:/sweep/*/hour_retention_ratio
+        f:/sweep/*/final_clean_precision
+        f:/sweep/*/final_noise_contamination
+        f:/sweep/*/final_mean_dnsmos
         f:/dnsmos_3p0_purity_pct
         f:/dnsmos_4p0_survival_pct
         f:/final_survival_pct
@@ -2404,6 +2478,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     61: """
         f:/llm_6bit_chrf_delta
         f:/llm_6bit_ser_delta_pp
+        i:/toy_samples
+        f:/toy_si_sdr_db/*
         f:/tmimi_fp32_pesq
         f:/tmimi_full4bit_pesq
         f:/tmimi_mixed_pesq
@@ -2431,6 +2507,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/e13_02_wer_pct/raw
         f:/e13_02_wer_pct/unilateral_mismatch
         f:/e13_02_wer_pct/whisper_bilateral
+        i:/edit_counts/*/*/*
+        f:/e13_03_cs_1word_pct/unsafe_regex
         f:/e13_03_cs_1word_pct/cer
         f:/e13_03_cs_1word_pct/mer
         f:/e13_03_cs_equiv_pct/cer
@@ -2452,6 +2530,10 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     """,
     68: """
         i:/blocked_repos
+        i:/non_commercial_research
+        i:/strong_copyleft
+        i:/closed_api_metadata_only
+        i:/default_fetch
         i:/clean_pass_repos
         i:/conditional_warn_repos
         i:/total_repos_audited
@@ -2566,6 +2648,10 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/naive_auc/device_leak
         f:/naive_auc/inverted
         f:/naive_auc/random
+        f:/stutter_1500ms_cutoff_pct
+        f:/stutter_600ms_theory_pct
+        f:/stutter_1500ms_theory_pct
+        f:/stutter_adaptive_mean_ms
         f:/stutter_600ms_cutoff_pct
         f:/stutter_adaptive_cutoff_pct
         f:/stutter_rescued_pct
@@ -2593,6 +2679,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     83: """
         f:/fsq_4d_dead_code_pct
         i:/n_traps
+        f:/rtf_safe_10s_backlog_ms
+        f:/rtf_safe_slack_ms
         f:/rtf_10s_backlog_ms
         f:/wer_norm_swing_pp
     """,
@@ -2624,6 +2712,9 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/kkt_optimal_bits/*
         f:/kurtosis_gauss
         f:/kurtosis_heavy
+        f:/sqnr_gauss_2to8_db/*
+        f:/sqnr_heavy_2to8_db/*
+        f:/sqnr_drop_2to8_db/*
         f:/sqnr_4bit_drop_db
         f:/sqnr_4bit_gauss_db
         f:/sqnr_4bit_heavy_db

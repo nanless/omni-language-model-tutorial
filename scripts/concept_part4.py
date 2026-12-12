@@ -83,7 +83,7 @@ def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_R
         meta.add_text("SourceScriptDigest", digest16)
         meta.add_text("SourceScriptSHA256", script_sha256)
         meta.add_text("GeneratorInputs", json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")))
-        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta)
+        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta, dpi=(160, 160))
     return out_path
 
 
@@ -1172,9 +1172,9 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
     sx_p = px0 + pw * (t_min / 30.0)
     ax.plot(sx_p, py0 + ph * ((t_min * 3.6) / 120.0), color=PALETTE["rust"], lw=1.6, zorder=6)
     ax.plot(sx_p, py0 + ph * ((6.0 + 3.0 * np.sin(t_min * 0.6)) / 120.0), color=PALETTE["teal"], lw=1.65, zorder=6)
-    ax.text(px0 + 0.42 * pw, py0 + 0.84 * ph, "未补偿 30m 漂 >100ms", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=7)
-    ax.text(px0 + 0.68 * pw, py0 + 0.16 * ph, "PLL 稳守安全带", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=7)
-    ax.text(px0 + pw / 2, 0.42, "连续通话 0–30 min (SRO 20–100 ppm)", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
+    ax.text(px0 + 0.42 * pw, py0 + 0.84 * ph, "60 ppm，30 分钟漂移 108 ms", ha="center", va="center", fontsize=7.5, color=PALETTE["rust"], fontweight=600, zorder=7)
+    ax.text(px0 + 0.68 * pw, py0 + 0.16 * ph, "PLL 补偿示意", ha="center", va="center", fontsize=7.5, color=PALETTE["teal"], fontweight=600, zorder=7)
+    ax.text(px0 + pw / 2, 0.42, "连续通话 0～30 分钟（相对频偏 +60 ppm）", ha="center", va="center", fontsize=7.5, color=PALETTE["muted"], zorder=5)
 
     draw_box(ax, 8.38, 0.34, 4.88, 1.18,
              "跨帧率动作插值要点：\n"

@@ -2,7 +2,7 @@
 
 Covers:
 1. `scripts/portable_figure_report_checks.py` positive baseline (manifest-driven ZH/EN figures,
-   strict reports, 41 oracles, 600 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   strict reports, 43 oracles, 635 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -86,12 +86,14 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(verified["en_quant_figures"], expected_quant_figs)
         self.assertEqual(verified["en_concept_figures"], expected_concept_figs)
         self.assertEqual(verified["reports"], expected_quant_figs)
-        self.assertEqual(verified["report_oracles"], 41)
-        self.assertEqual(verified["numeric_schema_paths"], 600)
+        self.assertEqual(verified["report_oracles"], 43)
+        self.assertEqual(verified["numeric_schema_paths"], 635)
         self.assertGreaterEqual(verified["live_digests_checked"], 2000)
 
     def test_negative_rejects_corrupted_split_fig_and_fig43_oracles(self) -> None:
         cases: tuple[tuple[int | str, str, object, str], ...] = (
+            (68, "strong_copyleft", 3, r"fig68/strong_copyleft"),
+            (74, "block_vs_full_ttfa_10s_x", 22.97, r"fig74/block_vs_full_ttfa_10s_x"),
             (43, "xcorr_peak_drift_ms", -10.0, r"fig43/xcorr_peak_drift_ms"),
             (43, "itu_bt1359_window_ms", [-100.0, 45.0], r"fig43/itu_bt1359_window_ms"),
             ("57b", "diffro_speedup_vs_waveform_rl_x", 2.0, r"fig57b/diffro_speedup_vs_waveform_rl_x"),

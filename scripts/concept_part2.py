@@ -85,7 +85,7 @@ def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_R
             "GeneratorInputs",
             json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")),
         )
-        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta)
+        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta, dpi=(160, 160))
     return out_path
 
 

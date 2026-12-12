@@ -620,7 +620,7 @@ def make_fig03_ch00_conv_rf_scaling() -> Path:
 def make_fig04_ch00_rope_kv_growth() -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.85))
     fig.subplots_adjust(wspace=0.32, top=0.81)
-    add_takeaway_suptitle(fig, "拉高 RoPE 基数减缓长距衰减，降帧率与 GQA 联合将 1 小时显存压低 16 倍")
+    add_takeaway_suptitle(fig, "固定向量的 RoPE 内积随距离起伏，降帧率与 GQA 联合将 KV 缓存压至 1/16")
 
     # (a) 1D RoPE relative inner product decay vs distance Delta m
     ax = axes[0]
@@ -643,7 +643,7 @@ def make_fig04_ch00_rope_kv_growth() -> Path:
     ax.axhline(0.0, color="#666666", linewidth=0.8, linestyle=":")
     ax.axvline(250, color=PALETTE["slate"], linewidth=1.0, linestyle=":")
     ax.text(246, -0.14, "250 步 ≈ 20 s\n(@ 12.5 Hz)", ha="right", va="bottom", fontsize=8.0, color=PALETTE["slate"])
-    ax.text(118, 0.14, r"基数 $\theta$ 越大，长距衰减越慢", ha="center", fontsize=8.2, color=PALETTE["blue"],
+    ax.text(118, 0.14, r"128 步处，增大基数也可降低内积", ha="center", fontsize=8.2, color=PALETTE["blue"],
             bbox={"boxstyle": "round,pad=0.20", "facecolor": "#F2F6FA", "edgecolor": PALETTE["blue"], "lw": 0.65})
     ax.set_xlabel(r"相对位置距离 $\Delta m$（token 步）")
     ax.set_ylabel(r"归一化旋转内积 $(\mathbf{R}(0)\mathbf{q})^\top (\mathbf{R}(\Delta m)\mathbf{k})$")
@@ -1729,11 +1729,20 @@ def make_fig16_ch03_mimi_three_bitrates() -> Path:
     return save_with_provenance(fig, FIG_DIR / "fig16_ch03_mimi_three_bitrates.png", metrics)
 
 
+def _codec_pareto_frontier(pairs):
+    """Minimize bitrate and maximize score, using the displayed precision."""
+    frontier = []
+    for rate, score in sorted(pairs, key=lambda pair: (pair[0], -pair[1])):
+        if not frontier or score > frontier[-1][1]:
+            frontier.append((rate, score))
+    return frontier
+
+
 def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
     """Exact verified Table 3-1 LibriSpeech test-clean Bitrate vs PESQ-WB Pareto."""
     fig, ax = plt.subplots(figsize=(11.8, 5.6))
     fig.subplots_adjust(top=0.84)
-    add_takeaway_suptitle(fig, "2.0～2.2 kbps 因果流式编解码器已在音质上全面反超早期 4～6 kbps 离线模型")
+    add_takeaway_suptitle(fig, "按图中 17 个配置筛选，码率与 PESQ-WB 的前沿包含 4 个点")
 
     points = [
         ("MOSS-Audio-Tokenizer (16-cb)", 2.00, 3.41, True, (14, 6), PALETTE["teal"]),
@@ -1755,10 +1764,9 @@ def make_fig17_ch03_codec_bitrate_pesq_pareto() -> Path:
         ("DAC-1k (低码率退化)", 1.00, 1.25, False, (14, -4), PALETTE["ochre"]),
     ]
 
-    pf_x = [0.80, 0.93, 1.04, 2.00]
-    pf_y = [2.43, 2.54, 2.68, 3.41]
+    pf_x, pf_y = zip(*_codec_pareto_frontier((p[1], p[2]) for p in points))
     ax.axhspan(2.5, 3.72, color=PALETTE["teal"], alpha=0.055, zorder=0)
-    ax.text(7.35, 3.62, "PESQ > 2.5 清晰通话带", ha="right", va="top", fontsize=8.3, color=PALETTE["teal"])
+    ax.text(7.35, 3.62, "PESQ-WB > 2.5 参考区", ha="right", va="top", fontsize=8.3, color=PALETTE["teal"])
     ax.plot(pf_x, pf_y, color=PALETTE["teal"], linestyle="--", linewidth=1.8, alpha=0.85,
             label="LibriSpeech test-clean 码率–PESQ 帕累托前沿", zorder=2)
 
@@ -1901,7 +1909,7 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
 
     ax = axes[0]
     systems = [
-        "Qwen3-TTS-12Hz\nCode2Wav (因果)",
+        "单步解码示意\n(因果)",
         "Mimi + Moshi\n" + r"(因果 $\Delta=1$)",
         "CosyVoice 2\nChunk OT-CFM",
         "Qwen2.5-Omni\n滑窗 DiT (blk=24)",
@@ -1918,7 +1926,7 @@ def make_fig19_ch03_causal_vs_dit_latency() -> Path:
             label=r"ODE / 声码计算 $L_{\mathrm{compute}}$")
 
     totals = l_frame + l_look + l_comp
-    tags = ["97 ms (TTS)", "160 ms 理论 / 200 ms 实测", "≈150 ms (TTS)", "≈1040 ms (48 token 窗)"]
+    tags = ["97 ms (80 + 17)", "160 ms 理论 / 200 ms 实测", "≈150 ms (TTS)", "≈1040 ms (48 token 窗)"]
     for yi, tot, tag in zip(y, totals, tags):
         ax.text(tot + 18, yi, tag, va="center", fontsize=8.2, color="#1C1E21")
 

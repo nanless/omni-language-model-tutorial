@@ -84,7 +84,7 @@ def save_concept_png(fig: plt.Figure, out_path: Path, script_rel: str = SCRIPT_R
         meta.add_text("SourceScriptDigest", digest16)
         meta.add_text("SourceScriptSHA256", script_sha256)
         meta.add_text("GeneratorInputs", json.dumps(gen_inputs, sort_keys=True, separators=(",", ":")))
-        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta)
+        quantized.save(out_path, format="PNG", optimize=True, pnginfo=meta, dpi=(160, 160))
     return out_path
 
 
@@ -276,8 +276,8 @@ def make_fig143_concept_quickstart_tracks_map() -> Path:
         (4.20, "Ch1 问题定义\n六大范式"),
         (5.78, "Ch2 声学前端\nMel 与 SSL"),
         (7.50, "Ch3–4 编解码\n与多流主干"),
-        (9.35, "Ch5–13 任务\n双工/RL/部署"),
-        (11.05, "Ch14–18 空间\n安全/具身专题"),
+        (9.35, "Ch5–14 任务\n双工/RL/部署"),
+        (11.05, "Ch15–19 空间\n安全/具身专题"),
         (12.40, "HB-07 实战\n与附录 C 核验"),
     ]
     for sx, sname in stations:
@@ -330,7 +330,7 @@ def make_fig143_concept_quickstart_tracks_map() -> Path:
             ax.add_patch(Circle((sx, ty), 0.08, facecolor="#FFFFFF", edgecolor=tcol, lw=1.1, ls="--", zorder=5))
 
     # Special Track A terminal callout on Ch9/10/13 (neatly inside Gate 2a/2b, zero border crossing)
-    draw_box(ax, 7.86, 4.42, 2.20, 0.42, "精读 Ch9/10/13 选型账本",
+    draw_box(ax, 7.86, 4.42, 2.20, 0.42, "Ch11/12、9.2 与 14",
              fc="#FFFFFF", ec=PALETTE["rust"], lw=0.95, fontsize=7.8, text_color=PALETTE["rust"], fontweight=600, rounding=0.05, zorder=6)
 
     # Bottom concise legend bar
@@ -1224,7 +1224,7 @@ def make_fig150_concept_aec_loop_vap_heatmap() -> Path:
             3.36,
             [0.32, 0.76, 0.88, 0.91],
             [0.08, 0.06, 0.05, 0.04],
-            "继续等\n$P_{\\mathrm{hold}}=0.91$",
+            "另设保持\n$P_{\\mathrm{hold}}=0.91$",
             PALETTE["ochre"], TINTS["ochre"],
         ),
         (
@@ -1232,7 +1232,7 @@ def make_fig150_concept_aec_loop_vap_heatmap() -> Path:
             1.44,
             [0.10, 0.05, 0.04, 0.03],
             [0.44, 0.82, 0.91, 0.93],
-            "立即接话!\n$P_{\\mathrm{shift}}=0.91$",
+            "另设交接\n$P_{\\mathrm{shift}}=0.91$",
             PALETTE["teal"], TINTS["teal"],
         ),
     ]
