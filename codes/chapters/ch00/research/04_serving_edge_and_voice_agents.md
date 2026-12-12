@@ -652,11 +652,23 @@ docker compose up --build
 - **LiveKit Agents 原生 MCP**：在 `AgentSession(..., mcp_servers=[mcp.MCPServerHTTP(url=...)])` 中直接挂载 Streamable HTTP 或 SSE MCP 端点，由编排层自动暴露给实时模型。
 - **Pipecat MCP**：借助 `MCPClient` 与官方 `pipecat-ai-mcp-server` 将远程工具动态注入 `LLMContext` 与 `ToolsSchema`，兼容打断取消与帧级日志追踪。
 
+在独立环境安装 `mcp==1.27.0` 和 `python-dotenv`。与 HB-07 §2.1 共用本地 `.env`，写入 `MCP_SERVER_URL=http://127.0.0.1:8765/mcp`。在同目录保存示例为 `orders.py` 并运行 `python orders.py`。下方远端 HTTPS 配置单独展示，云端服务无法直达本机回环地址。
+
 ```python
 # 最小可运行 Voice MCP 工具服务端（MIT: modelcontextprotocol/python-sdk）与双框架挂载示例
 from mcp.server.fastmcp import FastMCP
 
-mcp_srv = FastMCP("voice-order-tools")
+import os
+from urllib.parse import urlsplit
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+MCP_URL = os.environ["MCP_SERVER_URL"]
+endpoint = urlsplit(MCP_URL)
+if (endpoint.scheme, endpoint.hostname, endpoint.path) != ("http", "127.0.0.1", "/mcp") or not endpoint.port:
+    raise ValueError("Expected http://127.0.0.1:PORT/mcp")
+mcp_srv = FastMCP("voice-order-tools", host=endpoint.hostname, port=endpoint.port,
+                  streamable_http_path=endpoint.path)
 
 
 @mcp_srv.tool()
@@ -670,7 +682,7 @@ async def lookup_order_status(order_id: str) -> dict:
 # session = AgentSession(
 #     vad=silero.VAD.load(),
 #     llm=openai.realtime.RealtimeModel(),
-#     mcp_servers=[mcp.MCPServerHTTP(url="http://127.0.0.1:8080/mcp")],
+#     mcp_servers=[mcp.MCPServerHTTP(url=MCP_URL)],
 # )
 
 # 2) OpenAI Realtime Remote MCP session.update 负载（服务端直连）

@@ -656,11 +656,23 @@ docker compose up --build
 - **LiveKit Agents Native MCP**: Attach Streamable HTTP or SSE endpoints directly via `AgentSession(..., mcp_servers=[mcp.MCPServerHTTP(url=...)])`.
 - **Pipecat MCP**: Use `MCPClient` and `pipecat-ai-mcp-server` to register remote tools into `LLMContext` and `ToolsSchema` with full barge-in cancellation support.
 
+Run the local fixture in a separate environment with `mcp==1.27.0` and `python-dotenv`. Put `MCP_SERVER_URL=http://127.0.0.1:8765/mcp` in the same local `.env` as HB-07 §2.1. Save the example as `orders.py` there and run `python orders.py`. The remote HTTPS configuration below is a separate illustration. A hosted service cannot reach this loopback address.
+
 ```python
 # Minimal runnable Voice MCP server (MIT: modelcontextprotocol/python-sdk) & framework wiring
 from mcp.server.fastmcp import FastMCP
 
-mcp_srv = FastMCP("voice-order-tools")
+import os
+from urllib.parse import urlsplit
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+MCP_URL = os.environ["MCP_SERVER_URL"]
+endpoint = urlsplit(MCP_URL)
+if (endpoint.scheme, endpoint.hostname, endpoint.path) != ("http", "127.0.0.1", "/mcp") or not endpoint.port:
+    raise ValueError("Expected http://127.0.0.1:PORT/mcp")
+mcp_srv = FastMCP("voice-order-tools", host=endpoint.hostname, port=endpoint.port,
+                  streamable_http_path=endpoint.path)
 
 
 @mcp_srv.tool()
@@ -674,7 +686,7 @@ async def lookup_order_status(order_id: str) -> dict:
 # session = AgentSession(
 #     vad=silero.VAD.load(),
 #     llm=openai.realtime.RealtimeModel(),
-#     mcp_servers=[mcp.MCPServerHTTP(url="http://127.0.0.1:8080/mcp")],
+#     mcp_servers=[mcp.MCPServerHTTP(url=MCP_URL)],
 # )
 
 # 2) OpenAI Realtime Remote MCP session.update payload (server-side execution)

@@ -121,3 +121,78 @@ class TestCapstone(unittest.TestCase):
                 report = audit(dict(m, fp16_ser=.78, quant_ser=value))
                 self.assertEqual(report["approved"], local)
                 self.assertEqual(report["workshop_plus_appendix_ser"], joint)
+
+    def test_quality_and_approximate_retrieval(self):
+        for guide in GUIDES:
+            ns, result = run_example(guide, "def curate_manifest")
+            self.assertEqual(result["recall_probe"], {"actual": 2, "missed": [1]})
+            self.assertEqual(result["curation_stats"],
+                             dict(kept=2, quality=1, license=1, eval_leak=1, dup=1))
+            for count, ok in ((99, True), (100, False), (101, False), (-1, False), (None, False)):
+                self.assertEqual(ns["clip_ok"](dict(clipped_count=count, sample_count=100000)), ok)
+            self.assertFalse(ns["clip_ok"]({}))
+            self.assertFalse(ns["clip_ok"](dict(clipped_count=0, sample_count=0)))
+            ref = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
+            a = ns["grams"](ref)
+            index = ns["build_index"]([ref])
+            for last, count in [(88, 3), (101, 0)]:
+                tokens = ref[:-1] + [last]
+                b = ns["grams"](tokens)
+                self.assertEqual((len(a & b), len(a | b)), (6, 8))
+                keys = ns["lsh_keys"](ns["minhash_sig"](tokens))
+                self.assertEqual(len(set(keys) & index.keys()), count)
+            self.assertFalse(ns["confirmed"](list(index), ns["grams"]([1, 2, 3, 4]), index))
+
+    def test_bridge(self):
+        for guide in GUIDES:
+            tree = ast.parse(snippet(guide, 7, "class BargeInFenceProcessor"))
+            names = {"_sync_truncated_assistant_message", "bind_playback", "handle_tool", "_heartbeat"}
+            body = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and n.name in names]
+            # Load only the local control flow. No audio, credentials or external SDK required.
+            methods = {"asyncio": asyncio, "logging": __import__("logging"),
+                       "FunctionCallParams": object, "Any": object}
+            exec(compile(ast.Module(body, []), "<bridge>", "exec"), methods)
+            entries = [dict(role="assistant", content=ch) for ch in "AB"]
+            for msg in entries:
+                frame = SimpleNamespace()
+                methods["bind_playback"](msg, frame, msg["content"])
+                self.assertEqual(frame.item_id, msg["item_id"])
+            ctx = SimpleNamespace(context=SimpleNamespace(messages=entries),
+                                  rollback=SimpleNamespace(history=[dict(item_id="A", content="cut")]))
+            sync = methods["_sync_truncated_assistant_message"]
+            for _ in range(2):
+                self.assertTrue(sync(ctx, {"item_id": "A"}))
+            with self.assertLogs(level="WARNING"):
+                self.assertFalse(sync(ctx, {}))
+                self.assertFalse(sync(ctx, {"item_id": "X"}))
+            self.assertEqual([m["content"] for m in entries], ["cut", "B"])
+
+            async def exercise(mode):
+                callbacks = []
+                fence = SimpleNamespace(gen=1)
+
+                async def invoke(*args):
+                    await asyncio.sleep(0)
+                    if mode == "superseded":
+                        fence.gen = 2
+                    if mode == "error":
+                        raise RuntimeError()
+                    if mode == "timeout":
+                        raise asyncio.TimeoutError()
+                    return "order"
+
+                async def callback(value):
+                    callbacks.append(value)
+
+                bridge = SimpleNamespace(fence=fence, _invoke=invoke, task=None)
+                bridge._heartbeat = lambda *a: methods["_heartbeat"](bridge, *a)
+                params = SimpleNamespace(function_name="fake", arguments={}, result_callback=callback)
+                await methods["handle_tool"](bridge, params)
+                self.assertEqual(len(callbacks), 1)
+                self.assertEqual(callbacks[0]["status"], mode)
+                self.assertEqual(callbacks[0]["data"], "order" if mode == "ok" else "")
+                self.assertEqual(len(asyncio.all_tasks()), 1)
+
+            for status in ("ok", "timeout", "superseded", "error"):
+                asyncio.run(exercise(status))

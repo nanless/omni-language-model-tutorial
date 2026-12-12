@@ -56,7 +56,7 @@
 mkdir -p ~/omni-capstone/ws1 && cd ~/omni-capstone/ws1
 uv venv --python 3.11 .venv && source .venv/bin/activate
 uv pip install "pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]==0.0.68" \
-  "mcp==1.9.4" "onnxruntime==1.21.1" "numpy==2.2.4" "soundfile==0.13.1" \
+  "mcp==1.27.0" "onnxruntime==1.21.1" "numpy==2.2.4" "soundfile==0.13.1" \
   "opentelemetry-sdk==1.33.1" "python-dotenv==1.1.0" "pytest==8.3.5" "pytest-asyncio==0.26.0"
 
 cat <<'EOF' > .env
@@ -71,20 +71,25 @@ EOF
 
 ### 2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（`[C-隔离环境复现配方]`）
 
-外部查单 API 常耗时 1～4 秒。下方 `voice_agent_mcp.py` 串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3`、§2.3 的 `PhantomRollbackController` 与异步 Remote MCP：工具超过 `350 ms` 自动播报安抚，每 `3.0 s` 输出心跳；用户打断时同步递增 `GenerationFence` 丢弃旧回调，并按客户端已播毫秒 `played_ms` 截断本地对话历史与远端音频。
+先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。
+
+接线示例需要适配器。生成回复时分配唯一 `item_id`，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断时传入客户端 `played_ms`。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。
 
 ```python
 """Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback & non-blocking MCP."""
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 import os
 from dataclasses import dataclass
 from typing import Any
 
 from dotenv import load_dotenv
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+import httpx
+from mcp.client.streamable_http import streamable_http_client
 from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
@@ -143,35 +148,51 @@ class NonBlockingMCPBridge:
         return new_gen, truncate_event
 
     async def _invoke(self, name: str, args: dict[str, Any]) -> str:
-        async with streamablehttp_client(self.url) as (read_stream, write_stream, _):
+        async with (httpx.AsyncClient(trust_env=False) as http,
+                    streamable_http_client(self.url, http_client=http) as (read_stream, write_stream, _)):
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 result = await session.call_tool(name, arguments=args)
+                if getattr(result, "isError", False):
+                    raise RuntimeError("MCP tool failed")
                 return " ".join(getattr(chunk, "text", str(chunk)) for chunk in result.content).strip()
 
     async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -> None:
-        for wait_s, filler in ((0.35, "Checking now."), (3.0, "Still fetching.")):
-            await asyncio.sleep(wait_s)
-            if not tool_task.done() and call_gen == self.fence.gen and self.task is not None:
+        await asyncio.sleep(0.35)
+        filler = "Checking now."
+        while not tool_task.done() and call_gen == self.fence.gen:
+            if self.task is not None:
                 await self.task.queue_frame(TTSSpeakFrame(filler))
+            filler = "Still fetching."
+            await asyncio.sleep(3.0)
+
+    async def check_fixture(self) -> None:
+        # Only against HB-04's isolated loopback mock.
+        data = await asyncio.wait_for(self._invoke("lookup_order_status", {"order_id": "demo"}), 8.0)
+        result = json.loads(data)
+        if result.get("order_id") != "demo" or result.get("eta_minutes") != 18:
+            raise RuntimeError("Unexpected response from order fixture")
 
     async def handle_tool(self, params: FunctionCallParams) -> None:
         call_gen = self.fence.gen
         tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
         heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
+        outcome, data = "ok", ""
         try:
             data = await asyncio.wait_for(tool_task, timeout=8.0)
         except asyncio.TimeoutError:
-            data = "Tool timed out; ask user to retry."
+            outcome = "timeout"
+        except Exception:
+            outcome = "error"
         finally:
             heartbeat_task.cancel()
-        still_current = call_gen == self.fence.gen
-        await params.result_callback(
-            {
-                "status": "ok" if still_current else "superseded",
-                "data": data if still_current else "",
-            }
-        )
+            await asyncio.gather(heartbeat_task, return_exceptions=True)
+        current = call_gen == self.fence.gen
+        await params.result_callback({
+            "generation_id": call_gen, "outcome": outcome,
+            "status": outcome if current else "superseded",
+            "data": data if current and outcome == "ok" else "",
+        })
 
 
 class BargeInFenceProcessor(FrameProcessor):
@@ -188,25 +209,38 @@ class BargeInFenceProcessor(FrameProcessor):
         self.rollback = rollback
         self.context = context
 
-    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -> None:
-        item_id = truncate_event["item_id"]
-        rolled_back = next(
-            (m["content"] for m in reversed(self.rollback.history) if m.get("item_id") == item_id),
-            None,
-        )
-        if rolled_back is None:
-            return
-        for msg in reversed(self.context.messages):
-            if msg.get("role") == "assistant":
-                msg["content"] = rolled_back
-                break
+    @staticmethod
+    def bind_playback(message, frame, item_id):
+        """Call from the response adapter before dispatching the whole-reply frame."""
+        if not item_id or message.get("role") != "assistant":
+            raise ValueError("Expected an assistant message and stable playback ID")
+        if message.get("item_id") not in (None, item_id) or getattr(frame, "item_id", None) not in (None, item_id):
+            raise ValueError("Conflicting playback ID")
+        frame.item_id = item_id
+        message["item_id"] = item_id
+
+    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -> bool:
+        item_id = truncate_event.get("item_id")
+        history = [m for m in self.rollback.history if m.get("item_id") == item_id]
+        targets = [m for m in self.context.messages
+                   if m.get("role") == "assistant" and m.get("item_id") == item_id]
+        if not item_id or len(history) != 1 or len(targets) != 1:
+            logging.warning("Missing or ambiguous playback binding; context unchanged")
+            return False
+        targets[0]["content"] = history[0]["content"]
+        return True
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
         await super().process_frame(frame, direction)
         if isinstance(frame, TTSSpeakFrame) and frame.text:
             est_ms = max(400, int(len(frame.text) * 65))
-            turn_id = f"asst_{len(self.rollback.history) + 1}"
-            self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
+            # The response adapter must place the same stable ID on message and frame.
+            turn_id = getattr(frame, "item_id", None)
+            if not turn_id or any(m.get("item_id") == turn_id for m in self.rollback.history):
+                self.rollback.active = None
+                logging.warning("Missing or duplicate playback ID; cannot bind this turn")
+            else:
+                self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
         elif isinstance(frame, StartInterruptionFrame):
             played_ms = getattr(frame, "played_ms", None)
             if played_ms is None:
@@ -222,6 +256,7 @@ async def main() -> None:
     fence = GenerationFence()
     rollback = PhantomRollbackController()
     bridge = NonBlockingMCPBridge(os.environ["MCP_SERVER_URL"], fence, rollback)
+    await bridge.check_fixture()  # Fail before opening audio if the local fixture is unavailable.
     transport = DailyTransport(
         os.environ["DAILY_ROOM_URL"],
         os.environ["DAILY_TOKEN"],
@@ -794,7 +829,7 @@ if __name__ == "__main__":
 >
 > | 若出现以下现象（If X Fails） | 优先排查项与立即修复动作（Check Y） |
 > | :--- | :--- |
-> | MCP 报连接拒绝或返回 `"Tool timed out"` | 确认终端 1 已启动本地 MCP Server 且 `.env` 中 `MCP_SERVER_URL` 包含完整 `/mcp` 路径后缀，放宽 `timeout` 前先用 `curl` 探活 |
+> | MCP 报连接拒绝或返回 `"timeout"` | 确认终端 1 已启动本地 MCP Server 且 `.env` 中 `MCP_SERVER_URL` 包含完整 `/mcp` 路径后缀，放宽 `timeout` 前先用 `curl` 探活 |
 > | 助手播音 200 ms 即自打断，且 `erle_db < 20 dB` | 浏览器直接输出 WebAudio 绕过了 AEC3（Chromium Bug 687574）；按 [HB-04](04_serving_edge_and_voice_agents.md) §7.3 补隐藏 `<audio>` 路由，或先戴耳机隔离验证 |
 > | `backchannel_fir >= 0.05`（说“嗯/对”即误停播） | 检查 `SileroVADAnalyzer` 是否把 `stop_secs` 调过大或遗漏挂载 `LocalSmartTurnAnalyzerV3` 语义轮次停止策略 |
 > | 打断后下一轮助手坚称念完或旧 MCP 结果插播 | 核对 `BargeInFenceProcessor` 是否位于 `agg.user()` 之后、是否把客户端 `played_ms` 传入 `on_user_barge_in` 并同步递增 `fence.gen` |
@@ -822,7 +857,8 @@ if __name__ == "__main__":
 - **切片**：统一 16/24 kHz WAV，以 `silero-vad`（MIT）配 `pyannote/speaker-diarization-3.1`（MIT）或 `Streaming Sortformer v2`（CC-BY-4.0，`arXiv:2507.18446`）切 3～30 s 单人段。
 - **对齐**：用 `Qwen3-ASR-1.7B`（Apache-2.0，`arXiv:2601.21337`）或 `faster-whisper`（MIT）转写并滤掉复读。
 - **质量**：卡死 `DNSMOS OVRL >= 3.0`、`SNR >= 15 dB` 与削波 `< 0.1%`。
-- **去重防污**：对 4-gram 声学 token 做 $b=16, r=8$（128 哈希）MinHash LSH 去重（$s^* \approx 0.71$），阻断 `LibriSpeech`/`AISHELL`/`Seed-TTS-Eval`/`MMAU`/`VoiceBench` 泄漏。
+- **候选检索**。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录分词器版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。`build_index` 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回。
+- **覆盖检查**。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。
 - **四层许可**：隔离商用 **`Emilia-YODAS`**（CC-BY-4.0，`arXiv:2501.15907`）与非商用 `Emilia`/`WenetSpeech`/`Qwen2.5-Omni-3B`，封禁 **`GPL-3.0`**（如 `Seed-VC`，`arXiv:2411.09943`）。
 
 ```python
@@ -845,6 +881,23 @@ BANNED_LICENSE_RE = re.compile(
 )
 
 
+def grams(tokens):
+    if len(tokens) < 4:
+        raise ValueError("Expected at least four acoustic tokens")
+    return frozenset(tuple(tokens[i:i + 4]) for i in range(len(tokens) - 3))
+
+
+def clip_ok(rec):
+    n, clipped = rec.get("sample_count"), rec.get("clipped_count")
+    return (type(n) is int and type(clipped) is int and
+            0 <= clipped <= n and 1000 * clipped < n)
+
+
+def near(a, b):
+    # Exact Jaccard >= 3/4 for this exercise, independent of the LSH knee.
+    return 4 * len(a & b) >= 3 * len(a | b)
+
+
 def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -> np.ndarray:
     shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
     sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
@@ -860,7 +913,31 @@ def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -> np.nd
 
 
 def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -> list[tuple[int, bytes]]:
-    return [(band, sig[band * rows : (band + 1) * rows].tobytes()) for band in range(bands)]
+    return [(band, sig[band * rows : (band + 1) * rows].astype("<u8").tobytes()) for band in range(bands)]
+
+
+def build_index(sequences):
+    index = {}
+    for tokens in sequences:
+        group = grams(tokens)
+        for key in lsh_keys(minhash_sig(tokens)):
+            index.setdefault(key, set()).add(group)
+    return index
+
+
+def confirmed(keys, group, index):
+    return any(near(group, other) for key in keys for other in index.get(key, ()))
+
+
+def recall_probe(reference, probes):
+    index = build_index([reference])
+    actual, missed = 0, []
+    for pos, tokens in enumerate(probes):
+        if near(grams(reference), grams(tokens)):
+            actual += 1
+            if not confirmed(lsh_keys(minhash_sig(tokens)), grams(tokens), index):
+                missed.append(pos)
+    return {"actual": actual, "missed": missed}
 
 
 def license_violations(layers: dict[str, str]) -> list[str]:
@@ -874,31 +951,37 @@ def license_violations(layers: dict[str, str]) -> list[str]:
 
 def curate_manifest(
     records: list[dict[str, Any]],
-    eval_bands: set[tuple[int, bytes]],
+    eval_bands: dict[tuple[int, bytes], set] | set[tuple[int, bytes]],
     out_jsonl: Path,
     limit: int = 500,
 ) -> dict[str, int]:
-    seen_bands: set[tuple[int, bytes]] = set()
+    if isinstance(eval_bands, set):
+        if eval_bands:
+            raise ValueError("Bare keys cannot verify similarity; use build_index(tokens)")
+        eval_bands = {}
+    seen_bands = {}
     kept_lines: list[str] = []
     stats = {"kept": 0, "quality": 0, "license": 0, "eval_leak": 0, "dup": 0}
     for rec in records:
         if len(kept_lines) >= limit:
             break
         quality_ok = 3.0 <= rec["duration_s"] <= 30.0 and rec["dnsmos_ovrl"] >= 3.0 and rec["snr_db"] >= 15.0
-        if not quality_ok:
+        if not quality_ok or not clip_ok(rec):
             stats["quality"] += 1
             continue
         if license_violations(rec["license_layers"]):
             stats["license"] += 1
             continue
         keys = lsh_keys(minhash_sig(rec["acoustic_tokens"]))
-        if any(key in eval_bands for key in keys):
+        group = grams(rec["acoustic_tokens"])
+        if confirmed(keys, group, eval_bands):
             stats["eval_leak"] += 1
             continue
-        if any(key in seen_bands for key in keys):
+        if confirmed(keys, group, seen_bands):
             stats["dup"] += 1
             continue
-        seen_bands.update(keys)
+        for key in keys:
+            seen_bands.setdefault(key, set()).add(group)
         kept_lines.append(
             json.dumps(
                 {
@@ -927,41 +1010,50 @@ if __name__ == "__main__":
     }
     nc_lic = dict(clean_lic, upstream_data="CC-BY-NC-4.0")
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
-    eval_index = set(lsh_keys(minhash_sig(eval_tokens)))
+    eval_index = build_index([eval_tokens])
+    a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
+    probe = recall_probe(a, [a[:-1] + [88], a[:-1] + [101]])
+    assert probe == {"actual": 2, "missed": [1]}
 
     demo_records = [
         {
             "clip_id": "zh_001", "lang": "zh", "wav_path": "wav/zh_001.wav",
+            "sample_count": 83200, "clipped_count": 0,
             "duration_s": 5.2, "dnsmos_ovrl": 3.6, "snr_db": 22.0,
             "license_layers": clean_lic, "acoustic_tokens": [11, 12, 13, 14, 15, 16, 17, 18],
             "transcript": "Check delivery status for order forty-two.",
         },
         {
             "clip_id": "en_002", "lang": "en", "wav_path": "wav/en_002.wav",
+            "sample_count": 76800, "clipped_count": 0,
             "duration_s": 4.8, "dnsmos_ovrl": 3.8, "snr_db": 24.5,
             "license_layers": clean_lic, "acoustic_tokens": [31, 32, 33, 34, 35, 36, 37, 38],
             "transcript": "Please schedule a callback tomorrow at ten.",
         },
         {
             "clip_id": "low_snr_003", "lang": "zh", "wav_path": "wav/low_003.wav",
+            "sample_count": 96000, "clipped_count": 0,
             "duration_s": 6.0, "dnsmos_ovrl": 2.4, "snr_db": 9.5,
             "license_layers": clean_lic, "acoustic_tokens": [51, 52, 53, 54, 55, 56, 57, 58],
             "transcript": "High-noise rejected clip",
         },
         {
             "clip_id": "nc_taint_004", "lang": "en", "wav_path": "wav/nc_004.wav",
+            "sample_count": 80000, "clipped_count": 0,
             "duration_s": 5.0, "dnsmos_ovrl": 3.9, "snr_db": 25.0,
             "license_layers": nc_lic, "acoustic_tokens": [61, 62, 63, 64, 65, 66, 67, 68],
             "transcript": "Non-commercial corpus sample",
         },
         {
             "clip_id": "eval_leak_005", "lang": "en", "wav_path": "wav/leak_005.wav",
+            "sample_count": 88000, "clipped_count": 0,
             "duration_s": 5.5, "dnsmos_ovrl": 3.7, "snr_db": 23.0,
             "license_layers": clean_lic, "acoustic_tokens": list(eval_tokens),
             "transcript": "Leaked benchmark utterance",
         },
         {
             "clip_id": "dup_006", "lang": "zh", "wav_path": "wav/dup_006.wav",
+            "sample_count": 83200, "clipped_count": 0,
             "duration_s": 5.2, "dnsmos_ovrl": 3.6, "snr_db": 22.0,
             "license_layers": clean_lic, "acoustic_tokens": [11, 12, 13, 14, 15, 16, 17, 18],
             "transcript": "Check delivery status for order forty-two.",
@@ -971,7 +1063,7 @@ if __name__ == "__main__":
         out_path = Path(tmp_dir) / "curated_bilingual.jsonl"
         summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
         assert summary == {"kept": 2, "quality": 1, "license": 1, "eval_leak": 1, "dup": 1}
-        print(json.dumps({"curation_stats": summary, "jsonl_lines": len(out_path.read_text(encoding="utf-8").splitlines())}, indent=2))
+        print(json.dumps({"recall_probe": probe, "curation_stats": summary, "jsonl_lines": len(out_path.read_text(encoding="utf-8").splitlines())}, indent=2))
 ```
 
 ### 3.2 `ms-swift` 多阶段 LoRA SFT 与文本回放防遗忘（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
