@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eae1d769e1d4">
+<meta name="tutorial-source-digest" content="9f3342f45a31">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -608,7 +608,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 \end{aligned} \tag{16-1}$$</p>
 <p>在不增加语言模型步数、也不引入多码本延迟的前提下，单个 $32$ 维连续潜向量已拥有 $1.211\times$ 于 8 码本 RVQ 的信息容量，并且保留了端到端可微的平滑流形几何。</p>
 <blockquote>
-<p><strong>🎧 即学即听 15-A：亲耳对比“连续平滑轨迹 vs. 低码率离散量化蜂鸣”（共享导出增益 <code>1.3255</code>，请先调低音量）</strong></p>
+<p><strong>🎧 即学即听 16-A：亲耳对比“连续平滑轨迹 vs. 低码率离散量化蜂鸣”（共享导出增益 <code>1.3255</code>，请先调低音量）</strong></p>
 <p>两段 $2.56\ \mathrm{s}$ 音频由同一条 <code>/a/-/i/-/e/-/u/-/o/</code> 五音节共振峰轨迹合成，五个音节分别位于 <code>0.08–0.52</code>、<code>0.58–1.02</code>、<code>1.08–1.52</code>、<code>1.58–2.02</code> 与 <code>2.08–2.48 s</code>，直观展示低码率单码本离散化的听觉代价：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（试听音频 / 关键时间戳与听觉定位）"><table>
 <thead>
@@ -808,7 +808,7 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <li><strong>锁定中间绿色安全走廊</strong>：左红区（$\sigma \lt  0.1414$）是暴露偏差失稳区，右米黄区（本玩具标定 $\sigma > 0.55$）是重建模糊的后验坍缩区；唯有中间绿色区间（VibeVoice 等系统的安全设计走廊，深绿圆点标出 $\sigma=0.35$）兼得长程稳定与清晰重构。</li>
 </ol>
 <blockquote>
-<p><strong>🎧 即学即听 15-B：听见暴露偏差在 <code>1.28 s</code> 后如何爆发，以及 $\sigma$-VAE 如何一键稳场（共享增益 <code>1.3255</code>）</strong></p>
+<p><strong>🎧 即学即听 16-B：听见暴露偏差在 <code>1.28 s</code> 后如何爆发，以及 $\sigma$-VAE 如何一键稳场（共享增益 <code>1.3255</code>）</strong></p>
 <p>两段音频共享同一 <code>2.56 s</code> 五元音潜轨迹与初始步噪，唯一差异是训练期是否开启 $\sigma=0.40$ 噪声注入：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音频 / 关键时间戳与听觉变化）"><table>
 <thead>
@@ -1104,7 +1104,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>聚焦最左绿色阴影带（$\tau \lt  0.25$ 低噪声收尾区）</strong>：余弦留存曲线（绿实线）在此段比线性（蓝虚线）更平缓、ELBO 权重（红点划线）抬得更高，把更多精修步数留给最后的声学细节打磨。</li>
 </ol>
 <blockquote>
-<p><strong>🎧 即学即听 15-C：亲耳分辨“2 步并行拼缝毛刺 vs. 8 步迭代平滑精修”（共享增益 <code>1.3255</code>）</strong></p>
+<p><strong>🎧 即学即听 16-C：亲耳分辨“2 步并行拼缝毛刺 vs. 8 步迭代平滑精修”（共享增益 <code>1.3255</code>）</strong></p>
 <p>两段音频均由同一 12 簇余弦置信度离散扩散器解码，仅将并行步数从 $S=2$ 增至 $S=8$：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（试听音频 / 关键时间戳与听觉定位）"><table>
 <thead>
@@ -1126,7 +1126,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav"><code>ch16_discrete_diff_8step.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch16_discrete_diff_8step.wav" src="../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>同段 <strong><code>0.58–2.02 s</code></strong> 音节过渡彻底丝滑，再对照 15-B 的 <code>sigma_vae_stable</code></td>
+<td>同段 <strong><code>0.58–2.02 s</code></strong> 音节过渡彻底丝滑，再对照 16-B 的 <code>sigma_vae_stable</code></td>
 <td style="text-align: right;"><strong><code>100%</code></strong> / <strong><code>100%</code></strong></td>
 <td style="text-align: right;">$0.7307$</td>
 <td>8 步完全消除拼缝；残余 <code>0.7307</code>（略高于连续 $\sigma$-VAE 的 <code>0.6136</code>）即离散词表的不可约量化地板</td>
@@ -1461,7 +1461,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </table></div>
 <h3 id="sec-16-5-2">16.5.2 6 段确定性试听音频总索引（已内嵌至对应原理小节）</h3>
 <blockquote>
-<p><strong>机制验证合成音频总账（六轨共用导出增益 <code>1.3255</code>，禁用逐文件峰值归一化，完整元数据见 <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）</strong>：全部 6 段 $16\ \mathrm{kHz}$、$2.56\ \mathrm{s}$ 音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 从同一五元音共振峰潜轨迹确定性合成，并已按机理拆入正文三处“即学即听”盒（<strong>15-A</strong> 见 §16.1.1、<strong>15-B</strong> 见 §16.2.2、<strong>15-C</strong> 见 §16.3.1）。下表保留总索引以便一键复听对比：</p>
+<p><strong>机制验证合成音频总账（六轨共用导出增益 <code>1.3255</code>，禁用逐文件峰值归一化，完整元数据见 <a href="../codes/chapters/ch16/audio/MANIFEST.json"><code>MANIFEST.json</code></a>）</strong>：全部 6 段 $16\ \mathrm{kHz}$、$2.56\ \mathrm{s}$ 音频由 <a href="../codes/chapters/ch16/examples/generate_ch16_audio.py"><code>generate_ch16_audio.py</code></a> 从同一五元音共振峰潜轨迹确定性合成，并已按机理拆入正文三处“即学即听”盒（<strong>16-A</strong> 见 §16.1.1、<strong>16-B</strong> 见 §16.2.2、<strong>16-C</strong> 见 §16.3.1）。下表保留总索引以便一键复听对比：</p>
 </blockquote>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（音频文件与归属小节 / RMS / Peak (dBFS)）"><table>
 <thead>
@@ -1871,7 +1871,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>⚠️ 常见错误陷阱</strong>：误以为“离散扩散可以像单步流蒸馏一样强压到 $S=1$”——没有条件耦合传递的 $S=1$ 会直接跌回 <code>47.8%</code> 并引发严重音素拼缝（回听 15-C 音频对照）。</li>
+<li><strong>⚠️ 常见错误陷阱</strong>：误以为“离散扩散可以像单步流蒸馏一样强压到 $S=1$”——没有条件耦合传递的 $S=1$ 会直接跌回 <code>47.8%</code> 并引发严重音素拼缝（回听 16-C 音频对照）。</li>
 <li><strong>物理启示</strong>：在 4–8 步以上配合确定性引导顺序，才能以少量双向迭代换取接近 $100\%$ 的局部声学一致。</li>
 <li><strong>💻 零 GPU 复现</strong>：<code>.venv/bin/python -m codes.chapters.ch16.chapter16_experiments</code>（核对输出键 <code>E16-09</code>）。</li>
 </ul>
@@ -2084,7 +2084,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>eae1d769e1d4</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
     </footer>
   </main>
 </div>
