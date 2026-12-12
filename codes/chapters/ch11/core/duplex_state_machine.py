@@ -444,13 +444,11 @@ def personaplex_kv_pinning_attention(
     Epistemic badge: [Mechanistic Toy] (synthetic single-head attention with persona anchor).
 
     Models a Temporal Transformer attention head with fixed KV budget W over
-    long conversations (t = 1 .. total_steps):
-      - FIFO sliding window keeps [max(0, t-W), t], completely evicting prompt
-        frames [0, n_prompt) once t >= W -> prompt attention mass drops to 0.0
-        and voice/role anchor cosine similarity collapses.
-      - PersonaPlex KV pinning retains [0, n_prompt) permanently alongside the
-        most recent (W - n_prompt) dialogue frames -> prompt attention mass and
-        persona-aligned value readout remain stably anchored at t >> W.
+    long conversations (global positions start at 0):
+      - FIFO keeps [max(0,t-W+1), t]. The first prompt frame leaves at W,
+        the final one at W+n_prompt-1.
+      - Pinning preserves prompt positions but imposes no positive lower
+        bound on their attention mass across arbitrary queries.
     """
     rng = np.random.default_rng(seed)
     # Prompt spans a coherent speaker/persona anchor direction u_persona
@@ -503,6 +501,10 @@ def personaplex_kv_pinning_attention(
         "n_prompt": int(n_prompt),
         "window_capacity": int(window_capacity),
         "checkpoints": checkpoints,
+        "fifo_prompt_counts": [
+            max(0, min(t + 1, n_prompt) - max(0, t - window_capacity + 1))
+            for t in range(total_steps)
+        ],
         "fifo_prompt_attn_mass": fifo_mass,
         "pinned_prompt_attn_mass": pin_mass,
         "fifo_persona_cosine": fifo_cos,
@@ -849,11 +851,15 @@ def ctmc_turn_hazard_evolution(
                     competing_risk[i, j] = q[i, j] / exit_rates[i]
 
     trajectories: dict[str, list[float]] = {}
+    first_jump_by: dict[str, list[list[float]]] = {}
     max_cons_err = 0.0
     max_ode_err = 0.0
     dt_probe = 1e-5
 
     for h in horizons_s:
+        # Row i gives the probability of first exiting i into j by h,
+        # integrating exp(-exit_rate_i * t) * q_ij over [0, h].
+        first_jump_by[f"{h:.2f}s"] = (-np.expm1(-exit_rates[:, None]*h) * competing_risk).tolist()
         p_t = p_init @ _matrix_exp_scaling_squaring(h * q)
         p_t_plus = p_init @ _matrix_exp_scaling_squaring((h + dt_probe) * q)
         p_t_minus = p_init @ _matrix_exp_scaling_squaring(max(0.0, h - dt_probe) * q)
@@ -868,11 +874,29 @@ def ctmc_turn_hazard_evolution(
 
     return {
         "holding_times_s": [round(float(x), 6) for x in holding_times],
+        "first_jump_by": first_jump_by,
         "competing_risk_matrix": np.round(competing_risk, 6).tolist(),
         "trajectories": trajectories,
         "max_conservation_err": max_cons_err,
         "max_kolmogorov_ode_err": max_ode_err,
     }
+
+
+def pack_vap_state(user: Sequence[int], system: Sequence[int]) -> int:
+    """Pack chronological user bits into the low nibble and system bits above."""
+    bits = tuple(user) + tuple(system)
+    if len(user) != 4 or len(system) != 4 or any(b not in (0, 1) for b in bits):
+        raise ValueError("VAP needs four binary bins per speaker")
+    return sum(int(b) << k for k, b in enumerate(bits))
+
+
+def unpack_vap_states(states):
+    """Return user and system activity along a final axis ordered near to far."""
+    ids = np.asarray(states)
+    if ids.dtype.kind not in "iu" or np.any((ids < 0) | (ids > 255)):
+        raise ValueError("VAP indices must be integers in [0,255]")
+    bits = (ids.astype(int)[..., None] >> np.arange(8)) & 1
+    return bits[..., :4], bits[..., 4:]
 
 
 def vap_projection_probabilities(
@@ -888,19 +912,16 @@ def vap_projection_probabilities(
     Each state index s in {0..255} encodes 8 binary bits:
       - bits 0..3: speaker A (user) activity across 4 future bins (0.2, 0.4, 0.6, 0.8 s -> 2.0 s)
       - bits 4..7: speaker B (sys)  activity across 4 future bins
-    Aggregates posterior probability mass into:
-      - p_now_shift: sys active more than usr in near bins (0..1)
-      - p_future_shift: sys active more than usr in far bins (2..3)
-      - p_hold_usr: usr remains dominant without sys takeover
-      - p_overlap_bc: both active briefly in near bins
+    Our teaching rule partitions all states by total weighted speaking time.
+    The paper's static SHIFT/HOLD comparison selects only two subsets.
+    Near activity by both parties can occur in different bins.
     """
     logits = np.asarray(bin_logits_256, dtype=np.float64)  # (256,)
     if logits.shape != (256,):
         raise ValueError("VAP projection requires exactly 256 state logits (2^(2*4))")
     probs = stable_softmax(logits)  # (256,)
     idx = np.arange(256, dtype=int)  # (256,)
-    usr_bits = np.stack([(idx >> b) & 1 for b in range(4)], axis=1).astype(np.float64)  # (256, 4)
-    sys_bits = np.stack([(idx >> (b + 4)) & 1 for b in range(4)], axis=1).astype(np.float64)  # (256, 4)
+    usr_bits, sys_bits = unpack_vap_states(idx)
     w = np.asarray(bin_weights_s, dtype=np.float64)  # (4,)
     w = w / np.sum(w)
 

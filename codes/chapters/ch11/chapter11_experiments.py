@@ -36,6 +36,8 @@ from codes.chapters.ch11.core.duplex_state_machine import (
     simulate_human_trp_gap_stats,
     syncllm_chunk_lookahead_schedule,
     vap_projection_probabilities,
+    unpack_vap_states,
+    pack_vap_state,
     voicechat_parallel_tool_timeline,
 )
 from codes.chapters.ch11.core.vad_eot_hangover import (
@@ -132,6 +134,9 @@ def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "auc_gain": roc["auc_gain"],
         "vad_400ms_false_cutoff": roc["vad_400ms_false_cutoff_rate"],
         "eot_false_cutoff": roc["eot_false_cutoff_rate"],
+        "eot_positive_count": roc["eot_positive_count"],
+        "eot_tp_count": roc["eot_tp_count"],
+        "eot_mean_positive_timeout_ms": roc["eot_mean_positive_timeout_ms"],
         "eot_mean_tp_timeout_ms": roc["eot_mean_tp_timeout_ms"],
     }
 
@@ -341,6 +346,7 @@ def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     return {
         "checkpoints": kv["checkpoints"],
+        "fifo_edge_counts": {str(t): kv["fifo_prompt_counts"][t] for t in (63, 64, 78, 79)},
         "fifo_prompt_attn_mass": kv["fifo_prompt_attn_mass"],
         "pinned_prompt_attn_mass": kv["pinned_prompt_attn_mass"],
         "fifo_persona_cosine": kv["fifo_persona_cosine"],
@@ -482,15 +488,20 @@ def _run_e09_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         ],
         dtype=np.float64,
     )
-    ctmc = ctmc_turn_hazard_evolution(q_mat, p0=[1.0, 0.0, 0.0, 0.0], horizons_s=(0.20, 0.50, 2.00))
+    ctmc = ctmc_turn_hazard_evolution(q_mat, p0=[1.0, 0.0, 0.0, 0.0], horizons_s=(0.10, 0.20, 0.50, 2.00))
 
     if trace:
         print(format_trace_step(1, "Expected holding times 1/(-Q_ii)", ctmc["holding_times_s"], unit="s"))
         print(format_trace_step(2, "Competing risks from silence & overlap", f"P(00->sys)={ctmc['competing_risk_matrix'][0][2]}, P(11->usr)={ctmc['competing_risk_matrix'][3][1]}"))
         print(format_trace_step(3, "p(t) = p(0) exp(tQ) at 0.20s / 0.50s / 2.00s", f"0.20s={ctmc['trajectories']['0.20s']}, 2.00s={ctmc['trajectories']['2.00s']}, ode_err={ctmc['max_kolmogorov_ode_err']:.2e}"))
 
+        print(format_trace_step(4, "100 ms occupancy vs first jump",
+                                f"sys only={ctmc['trajectories']['0.10s'][2]}, first exit to sys={ctmc['first_jump_by']['0.10s'][0][2]:.6f}"))
+
     return {
         "holding_times_s": ctmc["holding_times_s"],
+        "sys_only_at_100ms": ctmc["trajectories"]["0.10s"][2],
+        "first_jump_silence_to_sys_by_100ms": ctmc["first_jump_by"]["0.10s"][0][2],
         "silence_to_sys_competing_prob": ctmc["competing_risk_matrix"][0][2],
         "overlap_to_usr_bargein_prob": ctmc["competing_risk_matrix"][3][1],
         "p_at_0p20s": ctmc["trajectories"]["0.20s"],
@@ -504,8 +515,8 @@ def _run_e09_17(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 def _run_e09_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E11-18 [T4]: VAP 256-state projection marginals & VAD/EOT 4-layer license filter."""
     idx = np.arange(256, dtype=int)
-    usr_sum = sum(((idx >> b) & 1) for b in range(4)).astype(np.float64)
-    sys_sum = sum(((idx >> (b + 4)) & 1) for b in range(4)).astype(np.float64)
+    usr, sys = unpack_vap_states(idx)
+    usr_sum, sys_sum = usr.sum(axis=1), sys.sum(axis=1)
     vap_trp = vap_projection_probabilities(1.1 * sys_sum - 1.2 * usr_sum)
     vap_hold = vap_projection_probabilities(1.2 * usr_sum - 1.1 * sys_sum)
 
@@ -525,6 +536,9 @@ def _run_e09_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(format_trace_step(3, "Unrestricted commercial duplex stack", unrestricted))
 
     return {
+        "vap_user_last_three": pack_vap_state([0, 1, 1, 1], [0]*4),
+        "vap_system_last_three": pack_vap_state([0]*4, [0, 1, 1, 1]),
+        "vap_system_all": pack_vap_state([0]*4, [1]*4),
         "vap_trp_p_shift": vap_trp["p_shift_to_sys"],
         "vap_trp_p_hold": vap_trp["p_hold_usr"],
         "vap_hold_p_shift": vap_hold["p_shift_to_sys"],

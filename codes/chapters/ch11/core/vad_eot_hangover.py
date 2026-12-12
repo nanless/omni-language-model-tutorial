@@ -199,6 +199,30 @@ def _compute_roc_auc(labels: np.ndarray, scores: np.ndarray) -> tuple[list[float
     return fpr.tolist(), tpr.tolist(), auc
 
 
+def eot_timeout_summary(labels, triggered, thresholds_ms) -> dict[str, int | float | None]:
+    """Configured timeouts for all completions and for triggered completions only.
+
+    Older releases named the positive-class mean eot_mean_tp_timeout_ms.
+    That quantity now lives in eot_mean_positive_timeout_ms.
+    """
+    positive = np.asarray(labels) == 1
+    triggered = np.asarray(triggered, dtype=bool)
+    timeouts = np.asarray(thresholds_ms, dtype=float)
+    if positive.ndim != 1 or positive.shape != triggered.shape or positive.shape != timeouts.shape:
+        raise ValueError("labels, triggered and thresholds_ms must be matching vectors")
+    tp = positive & triggered
+
+    def mean(mask):
+        return round(float(timeouts[mask].mean()), 2) if mask.any() else None
+
+    return {
+        "eot_positive_count": int(positive.sum()),
+        "eot_tp_count": int(tp.sum()),
+        "eot_mean_positive_timeout_ms": mean(positive),
+        "eot_mean_tp_timeout_ms": mean(tp),
+    }
+
+
 def evaluate_vad_vs_eot_roc(n_samples: int = 400, seed: int = 903) -> dict[str, object]:
     """Benchmark acoustic-only silence timer vs semantic+prosodic EOT on complete turns
     (y=1) vs mid-turn hesitations (y=0) whose pause durations heavily overlap.
@@ -224,10 +248,8 @@ def evaluate_vad_vs_eot_roc(n_samples: int = 400, seed: int = 903) -> dict[str, 
 
     p_eot_all = 0.65 * np.concatenate([p_sem_pos, p_sem_neg]) + 0.35 * np.concatenate([p_pros_pos, p_pros_neg])
     # Effective EOT decision score: silence minus adaptive threshold (higher => trigger)
-    eot_scores = np.array(
-        [sil_all[i] - adaptive_eot_timeout_ms(p_eot_all[i]) for i in range(n_samples)],
-        dtype=np.float64,
-    )
+    timeouts = np.array([adaptive_eot_timeout_ms(p) for p in p_eot_all])
+    eot_scores = sil_all - timeouts
 
     _, _, auc_vad = _compute_roc_auc(labels, sil_all)
     _, _, auc_eot = _compute_roc_auc(labels, eot_scores)
@@ -240,9 +262,8 @@ def evaluate_vad_vs_eot_roc(n_samples: int = 400, seed: int = 903) -> dict[str, 
     eot_fpr = float(np.mean(eot_pred[labels == 0]))
     eot_tpr = float(np.mean(eot_pred[labels == 1]))
 
-    # Mean detection delay on true positives
+    # Configured thresholds, not end-to-end latency
     vad_mean_delay_ms = 400.0
-    eot_mean_delay_ms = float(np.mean([adaptive_eot_timeout_ms(p) for p in p_eot_all[labels == 1]]))
 
     return {
         "n_samples": int(n_samples),
@@ -254,7 +275,7 @@ def evaluate_vad_vs_eot_roc(n_samples: int = 400, seed: int = 903) -> dict[str, 
         "eot_false_cutoff_rate": round(eot_fpr, 4),
         "eot_recall": round(eot_tpr, 4),
         "vad_400ms_delay_ms": round(vad_mean_delay_ms, 2),
-        "eot_mean_tp_timeout_ms": round(eot_mean_delay_ms, 2),
+        **eot_timeout_summary(labels, eot_pred, timeouts),
     }
 
 
