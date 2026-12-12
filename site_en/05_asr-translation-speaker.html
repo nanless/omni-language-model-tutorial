@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -523,7 +538,7 @@ window.MathJax = {
 <p>Turning waveforms into production-ready text demands far more than acoustic modeling alone. Silence-induced caption hallucinations, missed rare brand names, flickering streaming hypotheses, inverse text normalization (ITN) errors on numeric idioms, and speaker track swaps during overlapped speech are the real bottlenecks that decide whether a speech system survives production deployment.</p>
 <blockquote>
 <p><strong>Chapter Roadmap ("From Point to Plane")</strong>: This chapter traces the live speech-understanding signal chain across four stages—<code>§5.1 Hear the Words</code> (from CTC/RNN-T lattices to LLM-ASR) → <code>§5.2 Stabilize Streaming</code> (chunked endpointing, hotwords, silence hallucination defenses, and the post-ASR text layer) → <code>§5.3 Translate Live</code> (Wait-$k$/LAAL, adaptive read/write, and isochronic dubbing) → <code>§5.4 Track Who Spoke</code> (speaker verification, diarization, and overlapped transcription).</p>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes familiarity with 1D CTC from Chapter 0 (<code>§0.4.1</code>) and Chapters 1–4. On a first pass, read the core track and skip subsections marked <code>[★★ Advanced]</code>. All pure-NumPy, zero-GPU kernels live in <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> and <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>, with 18 runnable exercises in <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 2b</strong> and assumes familiarity with Chapters 0–4. <a href="#sec-5-1-1">§5.1.1</a> introduces CTC. On a first pass, read the core track and skip subsections marked <code>[★★ Advanced]</code>. All pure-NumPy, zero-GPU kernels live in <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> and <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>, with 20 runnable exercises in <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>.</p>
 <p><strong>Minimal Operational Metric Box #2 (Quick Lookup; Full Tables &amp; Pitfalls in Chapter 14)</strong></p>
 <ul>
 <li><strong>Word / Character Error Rate (used immediately in §§5.1–5.2)</strong>: $\mathrm{WER} = (N_S + N_D + N_I)/N\ (\downarrow)$ and $\mathrm{CER}\ (\downarrow)$, defined from substitutions, deletions, and insertions divided by reference length $N$ (kept distinct from Chapter 3 discriminator $\mathcal{D}_\phi$). Cross-model comparisons require identical casing, punctuation, and disfluency normalizers (<code>→ Chapter 14</code>).</li>
@@ -736,7 +751,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 \alpha_{\mathrm{TDT}}(t, u) &= \sum_{d=1}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u)\, P_{\mathrm{tok}}(\varnothing \mid t-d, u)\, P_{\mathrm{dur}}^{(\varnothing)}(d \mid t-d, u) \\
 &\quad + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\, P_{\mathrm{tok}}(y_u \mid t-d, u-1)\, P_{\mathrm{dur}}(d \mid t-d, u-1)
 \end{aligned} \tag{5-7}$$</p>
-<p><strong>Degenerate-limit check</strong>: Setting $D_{\max}=1$ with $P_{\mathrm{dur}}(d=0)=1$ for non-blank emissions and $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ for blank emissions collapses <a class="eq-ref" href="#eq-5-7">Eq. (5-7)</a> term-for-term back to standard RNN-T <a class="eq-ref" href="#eq-5-4">Eq. (5-4)</a>.</p>
+<p><strong>Degenerate-limit check</strong>. Give blanks their own duration distribution. If the non-blank head puts all mass at zero, conditioning it on positive duration would divide by zero. Setting $D_{\max}=1$ with $P_{\mathrm{dur}}(d=0)=1$ for non-blank emissions and $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ for blank emissions collapses <a class="eq-ref" href="#eq-5-7">Eq. (5-7)</a> term-for-term back to standard RNN-T <a class="eq-ref" href="#eq-5-4">Eq. (5-4)</a>.</p>
 <p>In <code>E05-04</code>, this exact reduction yields <code>0.0</code> error. On a $T=100$-frame, $16$-token utterance, standard RNN-T needs $116$ joint evaluations, whereas $D_{\max}=4$ TDT needs only <strong>$33$</strong>—a $71.55\%$ reduction and <strong>$3.515\times$</strong> speedup—while producing word timestamps natively. This mechanism is the mathematical engine behind NVIDIA <strong>Parakeet-TDT</strong>'s leading throughput.</p>
 <h3 id="sec-5-1-4">5.1.4 AED, Whisper Anatomy, and Encoder–Projector–LLM Architectures</h3>
 <p>Unlike monotonic CTC and RNN-T models, <strong>Attention Encoder–Decoder (AED)</strong> architectures generate the target text autoregressively via global cross-attention over encoder states:</p>
@@ -837,7 +852,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <td><strong>Qwen3-ASR-1.7B</strong> (and 0.6B)</td>
 <td>AuT Encoder + Qwen3</td>
 <td>8-Set: <strong>5.59</strong></td>
-<td>$836\times$ (H200)</td>
+<td>8-set N/A, 9-set $836\times$ (H200)</td>
 <td>Apache-2.0; 30 langs + 22 ZH dialects (<code>2601.21337</code>)</td>
 </tr>
 <tr>
@@ -1029,9 +1044,9 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 <p>Many production Voice Agent failures arise not inside the acoustic model, but across the <strong>post-ASR text interface</strong> linking ASR to downstream LLMs. This thin layer shoulders three critical duties:</p>
 <ol>
 <li><strong>Semantics-aware Inverse Text Normalization (ITN) and forbidden-span protection</strong>: Acoustic models emit spoken words (<code>"December seventh, twenty twenty-six, three thirty p.m."</code>, <code>"twenty twenty-six dollars"</code>, <code>"three point one four"</code>), whereas tool calls, billing lookups, and captions require written forms (<code>"2026-12-07 3:30 PM"</code>, <code>"$2026"</code>, <code>"3.14"</code>). Traditional WFST engines (WeTextProcessing, NeMo Sparrowhawk) are fast and auditable but struggle with contextual ambiguity. <strong>DF-ASR</strong> (Zhang et al., <code>arXiv:2609.02901</code>) formalizes the <strong><code>REQUIRE-ITN</code> vs. <code>FORBID-ITN</code> protocol</strong>: objective dates, currencies, percentages, and decimals must convert, whereas idioms (<code>"one in a million"</code>, <code>"back to square one"</code>), approximate phrases (<code>"three to five people"</code>), and quoted titles (<code>"One Two Three"</code> in <strong><a class="fig-ref" href="#fig-104">Figure 104</a></strong>, or spoken <code>"twenty twenty-six"</code> in a brand/title span) must stay verbatim. Without <code>FORBID-ITN</code> gating, a naive numeral converter corrupts <code>"three to five people"</code> into <code>"35 people"</code> (<code>0%</code> protection, <code>3</code> errors in <code>E05-11</code>), whereas guarded ITN hits <strong><code>100%</code></strong> on both metrics. For streaming pipelines, Read-Tag-Write neural ITN (<code>arXiv:2610.19492</code>) performs incremental formatting on the fly.</li>
-<li><strong>Streaming partial-hypothesis stabilizer (LocalAgreement-2 &amp; LCP + majority voting)</strong>: Streaming ASR emits partials every $100\ \mathrm{ms}$ whose trailing words flicker (<code>"today the → today tea → today the weather"</code>), causing duplicate LLM or TTS triggers if forwarded raw. The simplest production baseline is <strong>LocalAgreement-2</strong> (commit the longest common prefix of two consecutive steps, $W=2, m_{\mathrm{vote}}=2$). A general sliding stabilizer holds a window $\mathcal{Q}_t$ of length $W$ (e.g., $W=4$) and advances the <strong>strictly monotonic committed prefix</strong> $\mathbf{c}_t$ whenever a prefix gains at least $m_{\mathrm{vote}}$ votes or the full-window <strong>Longest Common Prefix (LCP)</strong> extends $\mathbf{c}_{t-1}$:</li>
+<li><strong>Streaming partial-hypothesis stabilizer</strong>. In a queue $\mathcal Q_t$ of at most $W$ partials, $\mathrm{cnt}_W$ counts exact occurrences of each complete string. A string with at least $m_{\mathrm{vote}}$ votes can extend the committed prefix even before the window fills. Only a full window contributes its longest common prefix (LCP), computed character by character including spaces. Choose the longest extension, breaking ties by vote count and then by recency. At $W=m_{\mathrm{vote}}=2$ this gives LocalAgreement-2.</li>
 </ol>
-<p id="eq-5-15" class="equation-anchor">$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t)\right\} \tag{5-15}$$</p>
+<p id="eq-5-15" class="equation-anchor">$$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \preceq \mathbf{p}} |\mathbf{p}|, \qquad \mathcal{C}_t = \left\{\mathbf{c}_{t-1}\right\} \cup \left\{\mathbf{s} : \mathrm{cnt}_W(\mathbf{s}) \ge m_{\mathrm{vote}}\right\} \cup \left\{\mathrm{LCP}(\mathcal{Q}_t) : |\mathcal Q_t|=W\right\} \tag{5-15}$$</p>
 <p>Here $\preceq$ denotes the prefix relation. Tracing 5 steps of live flicker under <code>LocalAgreement-2</code> ($W=2, m_{\mathrm{vote}}=2$) shows why the committed zone never steps backward:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Step / Raw Hypothesis)"><table>
 <thead>
@@ -1065,17 +1080,17 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 <td>3</td>
 <td><code>today tea</code> (flicker!)</td>
 <td><code>[today the, today tea]</code></td>
-<td><code>today</code></td>
-<td><strong><code>today</code></strong> (zero rollback!)</td>
-<td><code>tea</code></td>
+<td><code>today t</code></td>
+<td><strong><code>today t</code></strong></td>
+<td><code>ea</code></td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>today the wea</code></td>
 <td><code>[today tea, today the wea]</code></td>
-<td><code>today</code></td>
-<td><strong><code>today</code></strong></td>
-<td><code>the wea</code></td>
+<td><code>today t</code></td>
+<td><strong><code>today t</code></strong></td>
+<td><code>he wea</code></td>
 </tr>
 <tr>
 <td>5</td>
@@ -1154,7 +1169,7 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 </tbody>
 </table></div>
 <h2 id="sec-5-3">5.3 Speech Translation, Simultaneous Interpretation &amp; Isochronic Dubbing: SeamlessM4T, AlignAtt, Hibiki &amp; Seed-LiveInterpret 2.0</h2>
-<p>Cross-lingual real-time communication translates source speech into target text (<strong>S2TT</strong>) or directly synthesizes target speech (<strong>S2ST</strong>) while the speaker is still mid-sentence (<strong>simultaneous interpretation</strong>). This section develops simultaneous read/write policies, flagship S2ST systems, isochronic dubbing, and cross-lingual timbre fidelity, bridging directly to Chapter 19 §19.1 on tonal collapse and code-switching.</p>
+<p>Cross-lingual real-time communication translates source speech into target text (<strong>S2TT</strong>) or directly synthesizes target speech (<strong>S2ST</strong>) while the speaker is still mid-sentence (<strong>simultaneous interpretation</strong>). This section develops simultaneous read/write policies, flagship S2ST systems, isochronic dubbing, and cross-lingual timbre fidelity, connecting <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">tonal collapse in §3.3.4</a> to <a href="#sec-5-2-5">code-switching in §5.2.5</a>.</p>
 <h3 id="sec-5-3-1">5.3.1 Cascade Bottlenecks and the Evolution of End-to-End Discrete-Unit &amp; Delayed-Stream Paradigms</h3>
 <p>Classical speech translation cascades three independent stages (<code>ASR → Machine Translation (MT) → TTS</code>). Although modular and able to leverage top text LLMs, cascades suffer from three structural bottlenecks:</p>
 <ol>
@@ -1446,9 +1461,9 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </tbody>
 </table></div>
 <h3 id="sec-5-5-2">5.5.2 20 Zero-GPU Exercises (E05-01 to E05-20)</h3>
-<p>All 18 exercises run as deterministic, pure-NumPy, zero-GPU scripts. Core kernels reside in <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> and <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>, the unified runner is <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>, and all 6 listening clips are generated by <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a>. Run the following from the repository root to verify all 18 numerical results and 6 audio assets in under $0.5\ \mathrm{s}$:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch05.chapter05_experiments
-.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
+<p>All 20 exercises run as deterministic, pure-NumPy, zero-GPU scripts. Core kernels reside in <a href="../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ctc_rnnt_beam.py</code></a> and <a href="../codes/chapters/ch05/core/s2st_waitk_diarize.py"><code>s2st_waitk_diarize.py</code></a>, the unified runner is <a href="../codes/chapters/ch05/chapter05_experiments.py"><code>chapter05_experiments.py</code></a>, and all 6 listening clips are generated by <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a>. Run the following from the repository root to verify all 20 numerical results and 6 audio assets in under $0.5\ \mathrm{s}$:</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch05.chapter05_experiments --lang en
+.venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check --lang en
 </code></pre>
 <p>The table below organizes all $18$ exercises into a <strong>4-tier progressive roadmap</strong>; beginners should start with Tier 1 warm-ups and advance layer by layer:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Learning Tier / Exercise IDs)"><table>
@@ -1489,7 +1504,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </table></div>
 <p><a id="e05-01"></a></p>
 <h4 id="e05-01-heading">E05-01: <code>[Warm-Up]</code> Exact WER/CER Edit Distance and the Text Normalization Trap</h4>
-<p><strong>Problem</strong>: Compare English reference <code>"Hello, uh, it costs twenty dollars today."</code> against hypothesis <code>"hello it costs twenty dollars today"</code>, plus an 8-character Mandarin utterance (<em>jīntiān xiàwǔ sān diǎn kāihuì.</em>) against a hypothesis substituting two characters (<em>sān</em> → <em>sì</em> and <em>huì</em> → <em>huí</em>). Compute: (1) English $(N_S, N_D, N_I)$ and WER with normalization off versus on (lowercasing and stripping punctuation and <code>"uh"</code>); (2) exact punctuation-stripped Mandarin CER.</p>
+<p><strong>Problem</strong>. Compare <code>Hello, uh, it costs twenty dollars today.</code> against <code>hello it costs twenty dollars today</code>. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler <code>uh</code>. For Mandarin, compare <code>今天下午三点开会。</code> against <code>今天下午四点开回。</code> and compute CER after removing punctuation.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
@@ -1508,6 +1523,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <ul>
 <li><strong>Step 2 (Normalized English)</strong>: Lowercasing and removing punctuation plus filler <code>"uh"</code> yields identical 6-word sequences <code>["hello", "it", "costs", "twenty", "dollars", "today"]</code>, giving $0$ edits and $\mathrm{WER} = \mathbf{0.0\%}$.</li>
 <li><strong>Step 3 (Mandarin CER)</strong>: After stripping the period, the 8-character reference incurs $N_S=2, N_D=0, N_I=0$, yielding exact $\mathrm{CER} = 2/8 = \mathbf{25.0\%}$.</li>
+<li>See <code>worked_example</code> for the given sentences. The extension adds currency and spelling changes.</li>
 </ul>
 </details>
 <p><a id="e05-02"></a></p>
@@ -1558,12 +1574,12 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </details>
 <p><a id="e05-04"></a></p>
 <h4 id="e05-04-heading">E05-04: <code>[Core Calculation]</code> TDT Frame-Skipping Speedup and Exact RNN-T Degenerate Limit</h4>
-<p><strong>Problem</strong>: (1) Verify from Eqs. <a class="eq-ref" href="#eq-5-6">(5-6)</a> and <a class="eq-ref" href="#eq-5-7">(5-7)</a> that setting $D_{\max} = 1$, non-blank $d = 0$, and blank $d = 1$ reduces TDT log-likelihood identically to RNN-T. (2) On a $T = 100$-frame ($8.0\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$) utterance with $U = 16$ tokens (each starting at $t = 6i+2$ and spanning $4$ frames, separated by $2$ silent frames plus $2$ trailing silent frames), compare joint evaluations, reduction percentage, and speedup across RNN-T, TDT ($D_{\max}=1$), and TDT ($D_{\max}=4$).</p>
+<p><strong>Problem</strong>: (1) Verify from Eqs. <a class="eq-ref" href="#eq-5-6">(5-6)</a> and <a class="eq-ref" href="#eq-5-7">(5-7)</a> that setting $D_{\max} = 1$, non-blank $d = 0$, and blank $d = 1$ reduces TDT log-likelihood identically to RNN-T. (2) On a $T = 100$-frame ($8.0\ \mathrm{s}$ at $12.5\ \mathrm{Hz}$) utterance with $U = 16$ tokens (each starting at $t = 6i+2$ and spanning $4$ frames, separated by $2$ silent frames plus $4$ trailing silent frames), compare joint evaluations, reduction percentage, and speedup across RNN-T, TDT ($D_{\max}=1$), and TDT ($D_{\max}=4$).</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Intuition</strong>: Count $D_{\max}=4$ moves segment by segment: 1 leading blank jump ($d=2$), 16 diagonal word jumps ($d=4$), 15 inter-word blank jumps ($d=2$), and 1 trailing blank jump ($d=2$).</li>
-<li><strong>Common Pitfall</strong>: Do not forget the 2 leading silent frames before token 0 and the 2 trailing silent frames after token 15; also remember blanks forbid $d=0$.</li>
+<li><strong>Intuition</strong>: Count $D_{\max}=4$ moves segment by segment: 1 leading blank jump ($d=2$), 16 diagonal word jumps ($d=4$), 15 inter-word blank jumps ($d=2$), and 1 trailing blank jump ($d=4$).</li>
+<li><strong>Common Pitfall</strong>: Do not forget the 2 leading silent frames before token 0 and the 4 trailing silent frames after token 15; also remember blanks forbid $d=0$.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1576,7 +1592,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Step 2 (RNN-T and $D_{\max}=1$ counts)</strong>: Standard RNN-T runs $T + U = 100 + 16 = \mathbf{116}$ Joiner evaluations; $D_{\max}=1$ advances 1 frame during each token emission, dropping to $116 - 16 = \mathbf{100}$.</li>
-<li><strong>Step 3 ($D_{\max}=4$ speedup)</strong>: Sixteen 4-frame tokens take $16$ diagonal jumps ($d=4$), while 1 leading, 15 inter-word, and 1 trailing 2-frame silences take $17$ blank jumps ($d=2$). Total evaluations drop to $16 + 17 = \mathbf{33}$—a <strong><code>71.55%</code></strong> reduction and <strong><code>3.515×</code></strong> speedup.</li>
+<li><strong>Step 3 ($D_{\max}=4$ speedup)</strong>: Sixteen 4-frame tokens take $16$ diagonal jumps ($d=4$), while 1 leading and 15 inter-word gaps take 16 two-frame blank jumps. The last word spans $[92,96)$, leaving one four-frame jump and $17$ blank jumps in total. Total evaluations drop to $16 + 17 = \mathbf{33}$—a <strong><code>71.55%</code></strong> reduction and <strong><code>3.515×</code></strong> speedup.</li>
+<li>See <code>worked_example</code> for these 100 frames and the remaining fields for the 150-frame extension.</li>
 </ul>
 </details>
 <p><a id="e05-05"></a></p>
@@ -2070,7 +2087,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2759,6 +2776,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2860,6 +2879,26 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

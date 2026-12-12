@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -681,13 +696,13 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav"><code>ch17_adv_hf_perturbation.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">Use the WAV link above to download.</audio></td>
 <td>Compare voiced <code>0.10–0.50 s</code> vs. silence gap <code>0.50–0.58 s</code></td>
 <td style="text-align: right;">SNR <code>19.0 dB</code></td>
-<td><code>3.8–7.2 kHz</code> energy rides strictly beneath $\theta_{\mathrm{mask}}(f)$ as faint high-band hiss</td>
+<td>Synthesized high-band hiss for listening only. No live agent was evaluated.</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav"><code>ch17_ambient_prompt_injection.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">Use the WAV link above to download.</audio></td>
 <td>Listen across <strong><code>0.45–2.05 s</code></strong> for the high-pitched covert background stream</td>
 <td style="text-align: right;">SIR <code>8.0 dB</code></td>
-<td>Mixes a <code>218 Hz</code> background command and <code>660 Hz</code> cue that hijacks unseparated agents</td>
+<td>Synthesized vowels mixed with a tone illustrate foreground and background competition.</td>
 </tr>
 </tbody>
 </table></div>
@@ -854,7 +869,7 @@ window.MathJax = {
 <p>The Equal Error Rate sits at the crossing threshold $\theta_{\mathrm{EER}}$ (linearly interpolated between sign-flip thresholds on finite sets):</p>
 <p id="eq-17-6" class="equation-anchor">$$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{17-6}$$</p>
 <p>In a tandem gate (Kinnunen et al., IEEE TASLP 2020), access succeeds only when both CM and ASV accept. Summing expected risk across target ($P_{\mathrm{tar}}$), non-target ($P_{\mathrm{non}}$), and spoof ($P_{\mathrm{spoof}}$) trials gives:</p>
-<p>$$\mathrm{tDCF}(\theta) = C_0 + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$</p>
+<p>$$\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$</p>
 <p>Why does $C_1$ below carry a <strong>minus sign</strong>? Collecting the two $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ terms reveals a neat quirk: whenever the CM wrongly blocks a <em>non-target human impostor</em> as fake, it accidentally prevents a downstream ASV false accept! Regrouping all three terms by $P_{\mathrm{miss}}^{\mathrm{cm}}$ and $P_{\mathrm{fa}}^{\mathrm{cm}}$ yields the exact affine cost of ASVspoof 2021 evaluation-plan Eqs. (1)-(3) and its normalized form:</p>
 <p id="eq-17-7" class="equation-anchor">$$\begin{aligned}
 C_0 &= P_{\mathrm{tar}}\, C_{\mathrm{miss}}\, P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}\, C_{\mathrm{fa}}\, P_{\mathrm{fa}}^{\mathrm{asv}}, \\
@@ -878,9 +893,10 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <li><strong>Frame-level EER masks out-of-domain collapse</strong>: The July 2025 robustness audit <strong><code>arXiv:2507.03468</code></strong> across <strong>PartialSpoof</strong>, <strong><code>LlamaPartialSpoof</code></strong> (<code>arXiv:2409.14743</code>), and Half-Truth (HAD) proved that models scoring near-0% in-domain frame EER still look respectable on <strong>ranking-based frame EER</strong> out of domain, yet suffer <strong>cliff-edge collapse in precision, recall, IoU, and segment F1 under a fixed deployment threshold</strong>.</li>
 </ol>
 <p>A minimal numerical check makes the mechanism obvious: suppose in-domain real frames follow $\mathcal{N}(-2, 1)$ and spoof frames follow $\mathcal{N}(+2, 1)$, fixing the in-domain threshold at $\theta_{\mathrm{id}} = 0$. On smooth out-of-domain neural edits, both clusters stay well separated yet shift left by <code>2.5</code> units to $\mathcal{N}(-4.5, 1)$ and $\mathcal{N}(-0.5, 1)$.</p>
-<p>Post-hoc floating EER remains a rosy <code>2.3%</code>, yet under the fixed production threshold $\theta_{\mathrm{id}} = 0$, nearly <strong>70%</strong> of spoof frames drop below <code>0</code> and go undetected—crashing temporal IoU and segment F1 to zero. Rigorous protocols therefore mandate fixed-threshold <strong>frame P/R/F1, frame temporal IoU, segment F1@IoU, and Boundary-MAE</strong>.</p>
+<p>The class means remain four standard deviations apart, so the EER is 2.28% at a new threshold of −2.5. At the old threshold of zero, the miss rate is $\Phi(0.5)=69.15\%$ and the false-positive rate is $\Phi(-4.5)$, where $\Phi$ denotes the standard Gaussian CDF. With 5% edited frames, pooled frame IoU tends to $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$.</p>
+<p>Segment F1 depends on the timeline. Given the true span <code>[0,10)</code>, compare <code>[0,6)</code> with three fragments <code>[0,2), [4,6), [8,10)</code>. Both predictions recover six frames with no false positives and have frame IoU 0.6. At the 0.5 matching threshold of §17.2.4, their segment F1 scores are 1 and 0 respectively.</p>
 <blockquote>
-<p><strong>🎧 Listen-as-You-Learn 16-B: Catch a <code>440 ms</code> Mid-Utterance Splice Inside a <code>2.56 s</code> Real Clip (Shared gain <code>0.6335</code>)</strong></p>
+<p><strong>🎧 Listen-as-You-Learn 16-B: Catch a <code>440 ms</code> Mid-Utterance Splice Inside a <code>2.56 s</code> Synthetic Clip (Shared gain <code>0.6335</code>)</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
 <tr>
@@ -892,13 +908,13 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_authentic_ref.wav"><code>ch17_authentic_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_authentic_ref.wav" src="../codes/chapters/ch17/audio/ch17_authentic_ref.wav">Use the WAV link above to download.</audio></td>
-<td>Clean 5-syllable reference across <code>0.10–2.46 s</code></td>
-<td>Syllable 3 (<code>[1.06, 1.50] s</code>) is a natural smooth <code>/e/</code> vowel</td>
+<td>Unmodified synthetic five-syllable reference across <code>0.10–2.46 s</code></td>
+<td>Syllable 3 (<code>[1.06, 1.50] s</code>) is a smooth synthetic <code>/e/</code> vowel</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav"><code>ch17_partial_spoof_spliced.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch17_partial_spoof_spliced.wav" src="../codes/chapters/ch17/audio/ch17_partial_spoof_spliced.wav">Use the WAV link above to download.</audio></td>
 <td>Focus on syllable 3 <strong><code>1.06–1.50 s</code></strong> (especially edges at <code>1.06 s</code> &amp; <code>1.50 s</code>)</td>
-<td>83% of the clip is genuine; only a <code>440 ms</code> synthetic buzz word is spliced in, easily diluted by utterance-level scoring</td>
+<td>Both tracks are synthetic. At 16 kHz, the third syllable occupies <code>[16960,24000)</code>. All 33920 samples outside it are unchanged (82.8125%).</td>
 </tr>
 </tbody>
 </table></div>
@@ -933,11 +949,11 @@ s_{t-1}, & \text{otherwise},
 <li><strong>Hysteresis FSM</strong> ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$): Ignores <code>0.55 &lt; 0.65</code> at index <code>2</code>, triggers $s_4 = 1$ at <code>0.72 &gt;= 0.65</code>, bridges both shallow dips (<code>0.48, 0.42 &gt;= 0.38</code>), and closes cleanly at index <code>9</code> (<code>0.15 &lt; 0.38</code>)—yielding <code>[0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0]</code>, <strong>1 clean exact span</strong>!</li>
 </ul>
 <p><strong>Degenerate-Limit Check</strong>: When $\tau_{\mathrm{low}} = \tau_{\mathrm{high}} = \tau$ and $L_{\min} = 1$, <a class="eq-ref" href="#eq-17-12">Eq. (17-12)</a> reduces identically to frame-wise thresholding $\hat{m}_t = \mathbb{I}[p_t \ge \tau]$; perfect overlap yields $\mathrm{IoU}_{\mathrm{frame}} = 1$, $\mathrm{Seg\text{-}F1} = 1$, and $\mathrm{MAE}_{\mathrm{bnd}} = 0\ \mathrm{ms}$.</p>
-<figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" title="Open full-size figure"><img alt="Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and SAL + Platt + FSM Recovery; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span" src="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and SAL + Platt + FSM Recovery; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span</figcaption></figure>
+<figure id="fig-76" class="book-figure"><a class="figure-original" href="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" title="Open full-size figure"><img alt="Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and Simulated SAL + FSM Localization with Separate Probability Calibration; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span" src="../figures_en/fig76_ch16_partial_spoof_tfl_iou.png" /></a><figcaption>Figure 76: Out-of-Domain PartialSpoof Collapse and Hysteresis FSM Debouncing — (a) Low Frame EER Masking Zero Seg-F1 and Simulated SAL + FSM Localization with Separate Probability Calibration; (b) 50-Frame Trajectory Showing Single-Threshold 4 Fragments vs. Hysteresis FSM Exact Span</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-76">Figure 76</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
 <ol>
 <li><strong>Left panel <code>(a)</code> (blue/teal higher is better; hatched red EER lower is better)</strong>: The in-domain shortcut detector hits <code>Frame-IoU 93.3%</code>, <code>Seg-F1@0.5 82.9%</code>, and <code>EER 2.0%</code>. Out of domain on smooth neural edits, frame EER looks calm at <strong><code>3.4%</code></strong> (exact <code>3.36%</code>), yet fixed-threshold <code>Frame-IoU</code> plunges to <strong><code>11.7%</code></strong> and <code>Seg-F1@0.5</code> drops to <strong><code>0.0%</code></strong>.</li>
-<li><strong>Right recovery group in <code>(a)</code></strong>: Switching to intra-segment <code>SAL</code> + 4-clip Platt calibration (<code>ECE: 0.2019 → 0.0172</code>, §17.4.2) + Hysteresis FSM restores <code>Frame-IoU</code> to <strong><code>98.7%</code></strong>, <code>Seg-F1@0.5</code> to <strong><code>97.5%</code></strong>, and Boundary-MAE to <strong><code>4.69 ms</code></strong>.</li>
+<li><strong>Two separate evaluations</strong>. Simulated SAL scores followed by a hysteresis FSM on all 16 clips give 98.7% frame IoU, 97.5% segment F1 and 4.69 ms boundary MAE for matched segments. The ECE annotation uses the original cross-domain scores, with four clips for Platt fitting and twelve held out. Those calibrated scores never enter this FSM.</li>
 <li><strong>Right panel <code>(b)</code> (50-frame Hysteresis FSM trajectory &amp; bottom mask tracks)</strong>: Above <code>y = 0.0</code>, blue plots $p_t$, red dotted marks $\tau = 0.50$, green dashed marks $\tau_H = 0.65, \tau_L = 0.38$, and tan shading marks true span <code>[0.40, 0.60] s</code>. Below <code>y = 0.0</code>, <code>Single-thresh (4 frags)</code> (red) triggers false spikes at <code>0.24 s</code> and <code>0.74 s</code> and splits the true span at <code>0.48 s</code>, whereas <code>Hysteresis FSM (Exact Span)</code> (green) locks onto <strong>1 exact contiguous span</strong>.</li>
 </ol>
 <blockquote>
@@ -1116,7 +1132,8 @@ s_{t-1}, & \text{otherwise},
 <li><strong>Codec-latent dirty-paper embedding (Latent-Mark / DeltaMark principle)</strong>: Extract mid-order block-averaged DCT latents $\mathbf{z} \in \mathbb{R}^L$ inside the codec-preserved low-frequency band ($f \le 3.2\ \mathrm{kHz}$) and form secret zero-mean orthonormal projection matrix $\mathbf{P} \in \mathbb{R}^{K \times L}$ ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$). Following Costa dirty-paper informed embedding, cancel host projection $\mathbf{P}\mathbf{z}$ directly and inject margin $\Delta > 0$:</li>
 </ol>
 <p id="eq-17-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$</p>
-<p>Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection computes $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$, compressing quantization variance by $K/L$ for high-confidence host-free recovery.</p>
+<p>Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection computes $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$.</p>
+<p>For zero-mean noise with covariance $\boldsymbol{\Sigma}$, the projected covariance is $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$. White noise with $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ gives $\sigma^2\mathbf{I}_K$. Expected total energy falls from $L\sigma^2$ to $K\sigma^2$, but each projected coordinate still has variance $\sigma^2$. For colored noise, the projection directions also matter. Assess the margin against the noise distribution and a specified bit-error target.</p>
 <ol start="3">
 <li><strong>Redwing graph-Laplacian discrete token watermark &amp; spectral decay theorem (<code>arXiv:2609.33774</code>)</strong>: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$, defining the symmetric normalized graph Laplacian:</li>
 </ol>
@@ -1187,12 +1204,12 @@ s_{t-1}, & \text{otherwise},
 <p id="eq-17-21" class="equation-anchor">$$C_{\mathrm{wm}} = B_{\mathrm{eff}} \log_2\!\big(1 + \mathrm{SNR}_{\mathrm{eff}}\big) \quad (\mathrm{bps}) \tag{17-21}$$</p>
 <p>Delivering payload rate $R_{\mathrm{wm}}$ at bit-error rate $P_e$ requires $R_{\mathrm{wm}} \le C_{\mathrm{wm}} / \big(1 - H_2(P_e)\big)$ via Fano's inequality (where binary entropy $H_2(0.01) \approx 0.081$ gives under 9% rate slack at $P_e = 1\%$), exposing the stark capacity split verified in <code>E17-11</code>:</p>
 <ol>
-<li><strong>High-frequency waveform watermark under RVQ</strong>: Neural vocoder phase regeneration forces $\kappa \to 0.1$ and $P_{\mathrm{voc}} \gg P_w$, plunging $\mathrm{SNR}_{\mathrm{eff}} \approx -14\ \mathrm{dB}$ (<code>0.0398</code> linear). Even across $B_{\mathrm{eff}} = 2{,}000\ \mathrm{Hz}$, <a class="eq-ref" href="#eq-17-21">Eq. (17-21)</a> caps capacity at just <strong><code>112.64 bps</code></strong>, leaving uncoded single-bit matched filters far below reliable detection.</li>
-<li><strong>Low-frequency codec-latent dirty-paper watermark</strong>: Host cancellation sets $P_{\mathrm{host,res}} \approx 0$ and intelligibility preservation forces $\kappa \approx 0.9$, holding $\mathrm{SNR}_{\mathrm{eff}} \approx +6\ \mathrm{dB}$ (<code>3.981</code> linear). Despite narrower bandwidth ($B_{\mathrm{eff}} = 1{,}200\ \mathrm{Hz}$), capacity reaches <strong><code>2,779.75 bps</code></strong>—<strong><code>24.68×</code></strong> higher than waveform watermarking under the identical codec.</li>
+<li><strong>Waveform example.</strong> Assume an effective SNR of −14 dB (about 0.0398 linear) and bandwidth 2000 Hz. <a class="eq-ref" href="#eq-17-21">Equation (17-21)</a> gives 112.64 bps.</li>
+<li><strong>Latent example.</strong> Independently assume +6 dB (about 3.981 linear) and bandwidth 1200 Hz. Capacity reaches 2779.75 bps, about 24.68 times the first value. Both SNRs are illustrative inputs. Real channels require measurements or the power budget in <a class="eq-ref" href="#eq-17-20">Eq. (17-20)</a>.</li>
 </ol>
 <p>Distributing $K$ antipodal spread-spectrum payload bits across $2 B_{\mathrm{eff}} T_{\mathrm{dur}}$ real degrees of freedom over duration $T_{\mathrm{dur}}$ yields per-bit matched-filter SNR $\gamma_b = 2 T_{\mathrm{dur}} B_{\mathrm{eff}} \mathrm{SNR}_{\mathrm{eff}} / K$; by the Gaussian Chernoff bound $Q(\sqrt{\gamma_b}) \le \frac{1}{2}\exp(-\gamma_b / 2)$, per-bit error decays exponentially with $T_{\mathrm{dur}}$:</p>
 <p id="eq-17-22" class="equation-anchor">$$P_e \le \frac{1}{2}\exp\!\left(-\frac{T_{\mathrm{dur}}\,B_{\mathrm{eff}}\,\mathrm{SNR}_{\mathrm{eff}}}{K}\right) \tag{17-22}$$</p>
-<p><a class="eq-ref" href="#eq-17-22">Equation (17-22)</a> states the fundamental conservation law of audio watermarking: <strong>imperceptibility (bounding $P_w$), payload length ($K$), minimum detectable duration ($T_{\mathrm{dur}}$), and codec survival ($\mathrm{SNR}_{\mathrm{eff}}$) trade off rigidly</strong>. Demanding 64 completely inaudible bits inside a 0.5 s clip surviving 1 kbps neural coding violates information theory.</p>
+<p>Sending 64 bits in 0.5 s requires 128 bps. This exceeds the first capacity at vanishing error. The second capacity alone cannot guarantee short-block performance. <a class="eq-ref" href="#eq-17-22">Equation (17-22)</a> gives an upper bound under the specified decision model. A bound above the target leaves feasibility open.</p>
 <h3 id="sec-17-4-2">17.4.2 Platt Scaling Calibration and ECE Convergence for Out-of-Domain PartialSpoof Scores</h3>
 <p>Returning to §17.2.3's deployment dilemma: when a shipped TFL detector hits a new smooth neural editor whose scores shift downward (keeping low EER while collapsing fixed-threshold F1), must teams re-label tens of thousands of clips?</p>
 <p>No—start with <strong>few-shot Platt Scaling calibration</strong>. Given raw frame logits $z_t$ and just a few labeled target-domain clips (only 4 clips in <code>E17-11</code>), fit two scalars $(a, b)$ defining a 1D logistic recalibration map:</p>
@@ -1201,7 +1218,7 @@ s_{t-1}, & \text{otherwise},
 <p id="eq-17-24" class="equation-anchor">$$\min_{a, b}\; -\sum_{t} \Big[y_t \ln \sigma(a z_t + b) + (1 - y_t)\ln\big(1 - \sigma(a z_t + b)\big)\Big] + \frac{\lambda_{\mathrm{reg}}}{2}\big((a-1)^2 + b^2\big) \tag{17-24}$$</p>
 <p>Reliability before and after calibration is measured via $B$-bin <strong>Expected Calibration Error (ECE)</strong>:</p>
 <p id="eq-17-25" class="equation-anchor">$$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{17-25}$$</p>
-<p>In <code>E17-11</code>, evaluated strictly on the <strong>held-out</strong> utterances (<code>[4:]</code>, excluding the 4 calibration clips <code>[:4]</code>), uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe <strong><code>ECE = 0.2019</code></strong>. Fitting $a^\star = 7.079, b^\star = 14.893$ from just those 4 target clips pulls the decision zero-crossing $a^\star z + b^\star = 0$ back to $z^\star = -b^\star/a^\star \approx -2.10$ (canceling domain shift) and slashes held-out ECE <strong><code>11.7×</code></strong> to <strong><code>0.0172</code></strong>, restoring accurate hysteresis FSM locking.</p>
+<p>In <code>E17-11</code>, evaluated strictly on the <strong>held-out</strong> utterances (<code>[4:]</code>, excluding the 4 calibration clips <code>[:4]</code>), uncalibrated OOD scores mapped with in-domain offset $\theta_{\mathrm{id}}$ suffer severe <strong><code>ECE = 0.2019</code></strong>. Fitting $a^\star = 7.079, b^\star = 14.893$ from just those 4 target clips pulls the decision zero-crossing $a^\star z + b^\star = 0$ back to $z^\star = -b^\star/a^\star \approx -2.10$ (canceling domain shift) and slashes held-out ECE <strong><code>11.7×</code></strong> to <strong><code>0.0172</code></strong>. Isolating the effect on localization requires comparing calibrated and uncalibrated scores on the same holdout with identical postprocessing.</p>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Because Platt scaling is a strictly monotonic affine map, it fixes threshold shifts and score compression <strong>without improving AUC or fixing collapsed ranking</strong>. Whenever an unseen editor erases the detector's underlying cues (pushing ranking EER above <code>25%</code>), teams must retrain intra-segment features (<code>SAL</code> / <code>BISL</code>) rather than rely on post-hoc calibration.</p>
 </blockquote>
@@ -1400,13 +1417,13 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <td><strong>Group A · §17.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">ch17_adv_hf_perturbation.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_adv_hf_perturbation.wav" src="../codes/chapters/ch17/audio/ch17_adv_hf_perturbation.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-19.34$ / $-5.89$</td>
-<td><code>0.10–2.46 s</code> <code>3.8–7.2 kHz</code> masked PGD (SNR <code>19.0 dB</code>), faint hiss beneath $\theta_{\mathrm{mask}}(f)$</td>
+<td><code>0.10–2.46 s</code> <code>3.8–7.2 kHz</code> synthetic noise illustration (SNR <code>19.0 dB</code>), faint hiss beneath $\theta_{\mathrm{mask}}(f)$</td>
 </tr>
 <tr>
 <td><strong>Group A · §17.1.3</strong></td>
 <td><a href="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">ch17_ambient_prompt_injection.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch17_ambient_prompt_injection.wav" src="../codes/chapters/ch17/audio/ch17_ambient_prompt_injection.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-18.77$ / $-4.14$</td>
-<td><strong><code>0.45–2.05 s</code></strong> high-pitched covert background command stream (SIR <code>8.0 dB</code>)</td>
+<td><strong><code>0.45–2.05 s</code></strong> synthetic background vowels and a cue tone (SIR <code>8.0 dB</code>)</td>
 </tr>
 <tr>
 <td><strong>Group B · §17.3.3</strong></td>
@@ -1436,7 +1453,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </table></div>
 <h3 id="sec-17-6-3">17.6.3 Fourteen Zero-GPU Exercises (<code>E17-01</code> – <code>E17-14</code>)</h3>
 <p>All 14 deterministic pure-NumPy experiments run via <a href="../codes/chapters/ch17/chapter17_experiments.py"><code>chapter17_experiments.py</code></a> in under <code>0.5 s</code> (~<code>0.31 s</code> typical) from the repository root:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch17.chapter17_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en
 .venv/bin/python -m codes.chapters.ch17.examples.generate_ch17_audio --check
 </code></pre>
 <p>Follow the four-tier learning path below to progress from hand calculations to full attack–defense simulations (original anchors stay unchanged; hints and worked answers stay collapsed by default):</p>
@@ -1506,7 +1523,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Full-duplex voice agents must separate foreground speech at the acoustic front end rather than relying solely on back-end LLM refusal.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-01</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-01</code>).</li>
 </ul>
 </details>
 <p><a id="e17-02"></a></p>
@@ -1531,7 +1548,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Spectral damping paired with randomized smoothing neutralizes gradient acoustic jailbreaks at minimal perceptual cost.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-02</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-02</code>).</li>
 </ul>
 </details>
 <p><a id="e17-03"></a></p>
@@ -1564,7 +1581,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Native audio-language models must run parallel acoustic and semantic safety gates joined by logical OR to block compositional harm.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-03</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-03</code>).</li>
 </ul>
 </details>
 <p><a id="e17-04"></a></p>
@@ -1603,7 +1620,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Production anti-spoofing models must train across modern neural-codec resynthesis proxies and calibrate operating points to business <code>min-tDCF</code> costs.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-04</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-04</code>).</li>
 </ul>
 </details>
 <p><a id="e17-05"></a></p>
@@ -1636,7 +1653,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Always report frame IoU, segment F1, and millisecond Boundary-MAE together so single-metric blind spots cannot hide localization drift.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-05</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-05</code>).</li>
 </ul>
 </details>
 <p><a id="e17-06"></a></p>
@@ -1674,7 +1691,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Out-of-domain deployment requires intra-segment modeling (<code>SAL</code>), calibrated fixed thresholds, and hysteresis FSM debouncing.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-06</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-06</code>).</li>
 </ul>
 </details>
 <p><a id="e17-07"></a></p>
@@ -1703,7 +1720,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Linear DSP noise rarely breaks spread-spectrum waveform watermarks; the real killer is nonlinear neural resynthesis in <a href="#e17-08">E17-08</a>.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-07</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-07</code>).</li>
 </ul>
 </details>
 <p><a id="e17-08"></a></p>
@@ -1732,7 +1749,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Neural codecs discard off-manifold high-band residuals as noise, making post-hoc waveform watermarks fragile across generative re-encoding.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-08</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-08</code>).</li>
 </ul>
 </details>
 <p><a id="e17-09"></a></p>
@@ -1764,7 +1781,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Anchoring dirty-paper marks inside codec-preserved low-band perceptual latents defeats neural re-encoding washout at its root.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-09</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-09</code>).</li>
 </ul>
 </details>
 <p><a id="e17-10"></a></p>
@@ -1796,7 +1813,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Partitioning greenlists along the Fiedler basis of the acoustic substitution graph preserves token watermarks even when over 80% of token IDs change.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-10</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-10</code>).</li>
 </ul>
 </details>
 <p><a id="e17-11"></a></p>
@@ -1833,8 +1850,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Physical takeaway</strong>: Channel capacity governs watermark survival ceilings, while 4-clip Platt scaling cheaply fixes cross-domain score shift for fixed-threshold FSMs.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-11</code>).</li>
+<li><strong>Interpretation</strong>. The experiment evaluates calibration using held-out ECE. Localization in <a class="fig-ref" href="#fig-76">Figure 76</a> uses separate simulated scores.</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-11</code>).</li>
 </ul>
 </details>
 <p><a id="e17-12"></a></p>
@@ -1871,7 +1888,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: Replacing absolute coordinate differences with dimensionless geometric ratios lets audio fingerprints survive extreme remix speed changes.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-12</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-12</code>).</li>
 </ul>
 </details>
 <p><a id="e17-13"></a></p>
@@ -1909,12 +1926,13 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Physical takeaway</strong>: McAdams warping delivers microsecond vocal-tract anonymization; randomize $\alpha \in [0.76, 0.90]$ per session or upgrade to neural disentanglement against adaptive attackers.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-13</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-13</code>).</li>
 </ul>
 </details>
 <p><a id="e17-14"></a></p>
 <h4 id="e17-14-heading">E17-14: <code>[Warm-Up · Paper &amp; Lab]</code> Automated 2026-12-07 Global Audio AI Compliance Audit</h4>
-<p><strong>Problem</strong>: Against §17.5.3's <strong>2026-12-07</strong> global regulatory matrix, first determine manually and then verify via <code>chapter17_experiments.py</code> (<code>E17-14</code>) the compliance status (<code>PROHIBITED / NON_COMPLIANT / COMPLIANT</code>) of five deployments plus the legislative status of U.S. <code>NO FAKES Act (S.4591)</code>:</p>
+<p><strong>Problem</strong>: Against §17.5.3's <strong>2026-12-07</strong> global regulatory matrix, first determine manually and then verify via <code>chapter17_experiments.py</code> (<code>E17-14</code>) the compliance status (<code>PROHIBITED / NON_COMPLIANT / HIGH_RISK_SINGLE_LAYER / COMPLIANT</code>) of five deployments plus the legislative status of U.S. <code>NO FAKES Act (S.4591)</code>:</p>
+<p>Use the book’s dated simulation. A single-layer warning is a separate verdict. Record violation counts and source status in their own fields.</p>
 <ol>
 <li>EU workplace voice emotion-recognition agent;</li>
 <li>EU legacy synthetic voice agent past the <code>2026-12-02</code> grace period carrying C2PA metadata only (no robust watermark);</li>
@@ -1944,7 +1962,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Governance takeaway</strong>: Encoding statutory rules into automated CI/CD pre-launch gates prevents costly cross-jurisdiction regulatory failures.</li>
-<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code> (check key <code>E17-14</code>).</li>
+<li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-14</code>).</li>
 </ul>
 </details>
 <hr />
@@ -1990,7 +2008,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2679,6 +2697,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2780,6 +2800,26 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

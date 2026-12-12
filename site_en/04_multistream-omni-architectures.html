@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -574,7 +589,7 @@ window.MathJax = {
 <p>Throughout this section we use <strong>1-based codebook and frame indices</strong> matching <a class="fig-ref" href="#fig-101">Figure 101</a> identically: $t \in \{1,\dots,T_a\}$ indexes frames at rate $f_r$, while $q \in \{1,\dots,Q\}$ (<code>CB1..CBQ</code>) indexes coarse-to-fine codebooks (<code>CB1</code> carries semantics or coarse structure; $V_q$ is vocabulary size).</p>
 <p>To unify all single-stage multi-codebook autoregressive schemes, Copet et al. in MusicGen (<code>arXiv:2306.05284</code>) define a <strong>Pattern Map</strong> $\mathcal{P}:\{1,\dots,S\} \to 2^{\{1,\dots,T_a\}\times\{1,\dots,Q\}}$ specifying which $(t,q)$ cells are predicted together at step $s$:</p>
 <p id="eq-4-2" class="equation-anchor">$$P(\mathbf{C}) = \prod_{s=1}^{S} \prod_{(t,q)\in\mathcal{P}(s)} P_{\theta}\!\left(c_{t,q} \;\middle|\; \mathbf{C}_{\mathcal{P}(\lt s)}\right) \tag{4-2}$$</p>
-<p><a class="eq-ref" href="#eq-4-2">Eq. (4-2)</a> exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, fracturing harmonics. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.</p>
+<p><a class="eq-ref" href="#eq-4-2">Eq. (4-2)</a> exposes the core tension of multi-stream modeling: emitting one code per step preserves exact dependencies yet stretches length $Q$-fold; emitting all $Q$ codes together maximizes speed yet assumes intra-frame independence, potentially affecting harmonic detail. Below we dissect flattening, parallel, delay pattern, and RQ-Transformer in turn.</p>
 <h3 id="sec-4-1-1">4.1.1 Physical and Information-Theoretic Intuition: The Step-Coupling-Latency Trilemma</h3>
 <p>Think of the $Q$ RVQ codebooks (<code>CB1..CBQ</code>) as a $Q$-piece chamber ensemble: the principal player (<code>CB1</code>) sets pitch and semantics on each beat, while players <code>CB2..CBQ</code> add residual harmonics.</p>
 <ul>
@@ -686,7 +701,8 @@ window.MathJax = {
 &\quad = I(c_{t,1};\, c_{t,2}) + D_{\mathrm{KL}}\!\left(P(c_{t,1}) \,\|\, Q_1(c_{t,1})\right) + D_{\mathrm{KL}}\!\left(P(c_{t,2}) \,\|\, Q_2(c_{t,2})\right) \\
 &\quad \ge I(c_{t,1};\, c_{t,2})
 \end{aligned} \tag{4-4}$$</p>
-<p>Because both marginal KL terms are non-negative, parallel heads hit a <strong>capacity-independent error floor</strong> $I(c_{t,1}; c_{t,2})$—no amount of parameter scaling can prevent harmonic phase clashing when residual codebooks are coupled.</p>
+<p>For a fixed shared history $H=h$, the two marginal KL terms vanish when the heads match the conditional marginals. Averaging the remaining gap over histories gives $I(C_1;C_2\mid H)=\sum_h P(h)I(C_1;C_2\mid H=h)$. The table above treats history as constant.</p>
+<p>For a counterexample, let $H$ be a fair bit and $C_1=C_2=H$. Marginal mutual information is $\ln 2$, yet both heads know their outputs given $H$, so the conditional penalty is zero. A positive penalty measures extra cross-entropy. Audible artifacts require a separate listening test.</p>
 <h4 id="sec-2">2. Generalized Delay Offsets $\Delta_q$: Causality Criterion and Step Arithmetic</h4>
 <p>Assigning offset $\Delta_q \in \mathbb{Z}_{\ge 0}$ to codebook $q$ generates $(t, q)$ at step $s = t + \Delta_q$, with total steps and frame-1 completion latency:</p>
 <p id="eq-4-5" class="equation-anchor">$$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{delay}} = \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r} \tag{4-5}$$</p>
@@ -813,7 +829,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 </blockquote>
 <h3 id="sec-4-1-5">4.1.5 Failure Boundary</h3>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: At $Q \ge 16$ codebooks and $f_r = 12.5\ \mathrm{Hz}$, classic linear delay pushes frame-1 completion beyond $1.28\ \mathrm{s}$, breaking the ~$300\ \mathrm{ms}$ live-conversation threshold; switch to a depth subnetwork (RQ-Transformer / MTP) or a low-rate single codebook with a streaming decoder.</p>
+<p><strong>Section Failure Boundary</strong>: At $Q \ge 16$ codebooks and $f_r = 12.5\ \mathrm{Hz}$, classic linear delay pushes frame-1 completion to at least $1.28\ \mathrm{s}$, breaking the ~$300\ \mathrm{ms}$ live-conversation threshold; switch to a depth subnetwork (RQ-Transformer / MTP) or a low-rate single codebook with a streaming decoder.</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-2">4.2 Single-Stream and Interleaved Speech-Text Autoregression: GLM-4-Voice, Step-Audio, and Kimi-Audio</h2>
@@ -898,8 +914,8 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <h4 id="sec-1-2">1. Intuition and Hand Example (<code>E04-08</code>)</h4>
 <p>In a unified vocabulary, even when emitting text, the softmax denominator $Z_{\mathrm{uni}}$ sums exponentials over every audio token. Take target text token $y^* = 0$, text logits <code>[2.5, 1.0, 0.2, -0.5]</code>, and audio logits <code>[1.2, 0.8, 0.5, 0.1, -0.2, -0.6]</code>:</p>
 <ul>
-<li><strong>Separate parallel heads</strong>: Only sums $Z_{\mathrm{txt}} \approx 16.720$, giving $p_{\mathrm{sep}}(y^*) \approx 0.7282$ and $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$—completely immune to audio logit drift.</li>
-<li><strong>Unified vocab head</strong>: Adding $Z_{\mathrm{aud}} \approx 9.662$ leaks $36.62\%$ mass to audio and lifts loss to $\mathbf{0.7732\ \mathrm{nats}}$. If dense audio gradients push audio logits up $+2.0$, $Z_{\mathrm{aud}}$ multiplies by $e^2 \approx 7.39\times$, audio steals <strong>$81.02\%$</strong> mass, and text loss spikes to <strong>$1.9791\ \mathrm{nats}$</strong>!</li>
+<li><strong>Separate parallel heads</strong>: Only sums $Z_{\mathrm{txt}} \approx 16.728709$, giving $p_{\mathrm{sep}}(y^*) \approx 0.7282$ and $\mathcal{L}_{\mathrm{sep}} \approx \mathbf{0.3171\ \mathrm{nats}}$—completely immune to audio logit drift.</li>
+<li><strong>Unified vocab head</strong>: Adding $Z_{\mathrm{aud}} \approx 9.667092$ leaks $36.62\%$ mass to audio and lifts loss to $\mathbf{0.7732\ \mathrm{nats}}$. If dense audio gradients push audio logits up $+2.0$, $Z_{\mathrm{aud}}$ multiplies by $e^2 \approx 7.39\times$, audio steals <strong>$81.02\%$</strong> mass, and text loss spikes to <strong>$1.9791\ \mathrm{nats}$</strong>!</li>
 </ul>
 <h4 id="sec-2-2">2. Zero-Skip Derivation and <code>z-loss</code> Stabilization</h4>
 <p>Writing $Z_{\mathrm{uni}} = Z_{\mathrm{txt}} + Z_{\mathrm{aud}}$ for text target $y^* \in \mathcal{V}_{\mathrm{txt}}$, the excess loss and cross-modal gradient leakage into audio logits are exact:</p>
@@ -1072,7 +1088,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <li><strong>Weighted sum</strong>: $\mathbf{y} = 0.625\,\mathrm{FFN}_0(\mathbf{x}) + 0.375\,\mathrm{FFN}_1(\mathbf{x})$.</li>
 </ul>
 <p>Modern experts use <strong>SwiGLU</strong> $\mathrm{FFN}(\mathbf{x}) = \mathbf{W}_{\mathrm{down}}\!\left(\mathrm{SiLU}(\mathbf{W}_{\mathrm{gate}}\mathbf{x}) \odot (\mathbf{W}_{\mathrm{up}}\mathbf{x})\right)$—with <strong>three matrices</strong> (Gate, Up, Down), one expert holds exact <strong>$3 \times d \times d_{\mathrm{ff}}$</strong> parameters ($4.72\ \mathrm{M}$ in <code>E04-14</code>).</p>
-<p>Load-balancing bounds (<code>E04-13</code>, $E=8, k=1$): splitting 8 tokens evenly across 8 experts gives $\mathcal{L}_{\mathrm{aux}} = 8\times 8\times (1/64) = \mathbf{1.0}$; collapsing all 8 onto expert 0 jumps to $\mathbf{8.0}$.</p>
+<p>In <code>E04-13</code>, each of eight tokens picks one expert. If each of the eight experts receives one token, the auxiliary loss is $1$. If all tokens pick expert 0, let $P_0$ denote its mean routing probability before local renormalization. Then $\mathcal{L}_{\mathrm{aux}}=8P_0$. For example, $P_0=0.20$ gives a loss of $1.60$. The loss approaches $8$ only as $P_0\to1$.</p>
 <h4 id="sec-2-4">2. Exact Routing Formulation and Sparse FFN Speedup</h4>
 <p>For token $\mathbf{x}_i \in \mathbb{R}^d$, compute $\mathbf{p}_i = \operatorname{softmax}(\mathbf{W}_r \mathbf{x}_i)$, pick top-$k$ set $\mathcal{S}_k(\mathbf{x}_i)$, renormalize, and sum:</p>
 <p id="eq-4-24" class="equation-anchor">$$\tilde{g}_{i,e} = \frac{p_{i,e}}{\sum_{j \in \mathcal{S}_k(\mathbf{x}_i)} p_{i,j}} \quad (e \in \mathcal{S}_k(\mathbf{x}_i)), \qquad \mathbf{y}_i = \sum_{e \in \mathcal{S}_k(\mathbf{x}_i)} \tilde{g}_{i,e}\,\mathrm{FFN}_e(\mathbf{x}_i) \tag{4-24}$$</p>
@@ -1083,14 +1099,16 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 \sum_{e=1}^{E} f_e = \sum_{e=1}^{E} P_e = 1, \\
 \mathcal{L}_{\mathrm{aux}} &= E \sum_{e=1}^{E} f_e P_e
 \end{aligned} \tag{4-25}$$</p>
-<p>Uniform routing achieves the global lower bound $1.0$ and single-expert collapse hits $E$. Without shared experts, per-token FFN sparsity and speedup are:</p>
+<p>Uniform dispatch gives a reference value of 1. Each expert is selected at most once per token, so $f_e\le 1/k$ and $\mathcal{L}_{\mathrm{aux}}\le(E/k)\sum_eP_e=E/k$. For $k=1$, concentrating all probability on one expert approaches $E$.</p>
+<p>The identity $\mathbf f^\top\mathbf P=\|\mathbf f\|_2^2$ holds exactly when $\mathbf f^\top(\mathbf P-\mathbf f)=0$. Under that condition, Cauchy–Schwarz gives $E\|\mathbf f\|_2^2\ge(\sum_e f_e)^2=1$. Equality of the two vectors is sufficient. In general, a frequently selected expert can win by a small margin and have low average probability. See E04-13 for a value below 1.</p>
+<p>Holding the dispatch fixed, write $z_{i,j}$ for router logits. Substituting $\partial p_{i,e}/\partial z_{i,j}=p_{i,e}(\mathbb I[e=j]-p_{i,j})$ into <a class="eq-ref" href="#eq-4-25">Eq. (4-25)</a> gives $\partial\mathcal L_{\mathrm{aux}}/\partial z_{i,j}=(E/N)p_{i,j}(f_j-\sum_e f_e p_{i,e})$. At a routing tie the selected set may change. Without shared experts, the ideal FFN compute ratio is</p>
 <p id="eq-4-26" class="equation-anchor">$$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \frac{E}{k} \tag{4-26}$$</p>
 <p>For <strong>Qwen3-Omni Thinker</strong> (48 layers, $d=2048, E=128$, Top-8, $d_{\mathrm{ff}}=768$, <code>E04-14</code>), this yields <strong>$30.53\ \mathrm{B}$</strong> total and <strong>$3.35\ \mathrm{B}$</strong> active parameters ($1/16$ FFN sparsity), closely matching official figures.</p>
 <h3 id="sec-4-4-2">4.4.2 Qwen2.5-Omni to Qwen3-Omni: Two Generations Breaking Three Engineering Bottlenecks</h3>
 <p>Upgrading from <strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>, 7B dense Apache-2.0; note 3B is non-commercial) to <strong>Qwen3-Omni</strong> (<code>2509.17765</code>, full Apache-2.0, <strong><code>234 ms</code></strong> theoretical cold-start TTFA) systematically cleared three real-time bottlenecks:</p>
 <ol>
 <li><strong>Bottleneck 1 (Whisper 30 s padding &amp; ASR bias) $\to$ Native 12.5 Hz AuT (~0.6B)</strong>: Pretrained from scratch on 20M hours of mixed audio, $8\times$ Conv2D emits $12.5\ \mathrm{Hz}$ directly with $1\text{–}8\ \mathrm{s}$ dynamic windows caching up to 40 minutes.</li>
-<li><strong>Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP</strong>: Note for VRAM budgeting that <code>30.5B</code> counts Thinker alone; the full <code>Instruct</code> bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals <strong><code>~35.3B</code></strong> (<code>70+ GiB</code> in BF16).</li>
+<li><strong>Bottleneck 2 (Dense decode bandwidth) $\to$ All-MoE Thinker (30.5B-A3.3B) + Talker (3B-A0.3B) + 5L MTP</strong>: Note for VRAM budgeting that <code>30.5B</code> counts Thinker alone; the full <code>Instruct</code> bundle (Thinker + Talker + AuT + ViT + MTP + Code2Wav) totals <strong><code>~35.3B</code></strong> (<code>65.75 GiB</code> in BF16).</li>
 <li><strong>Bottleneck 3 (Sliding DiT 48-token wait &amp; 10-step ODE) $\to$ Causal Code2Wav (~200M)</strong>: Replaces Qwen2.5-Omni's 22-layer sliding DiT with a single-pass zero-lookahead causal conv upsampler straight to 24 kHz:
    <span id="eq-4-27" class="equation-anchor">$$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$</span></li>
 </ol>
@@ -1284,12 +1302,12 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ol>
 <li><strong>Read total vs. active bars in panel (a)</strong>: The lower four dense models (Moshi 7.7B to Qwen2.5-Omni 11B) have equal gray and blue bars (100% active); the upper four sparse MoEs wake only <strong><code>5%–15%</code></strong> per step (<code>LongCat</code> 27B/560B, <code>Qwen3</code> Thinker 3.3B/30.5B).</li>
 <li><strong>Read panel (b)'s axes and lower-right sweet spot</strong>: <strong>x-axis is BF16 static weight VRAM (proportional to total params)</strong>; <strong>y-axis is active params per decode step (governing latency)</strong>! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into <strong><code>↘ Lower-right (high capacity + low decode latency)</code></strong>.</li>
-<li><strong>Remember full-bundle VRAM</strong>: Panel (b) estimates <code>Qwen3-Omni-30B</code> from Thinker's <code>30.5B</code> (~<code>57 GiB</code>), yet serving the full <code>~35.3B</code> Instruct bundle takes <code>70+ GiB</code> in BF16—use FP8 or disaggregated serving on a single 80 GiB GPU.</li>
+<li><strong>Budget for the whole package.</strong> <a class="fig-ref" href="#fig-23">Figure 23</a>(b) counts 30.5 billion Thinker parameters, about 57 GiB at BF16. The 35.3 billion parameters of the full bundle use $35.3\times10^9\times2=70.6\times10^9$ bytes, or 65.75 GiB. An 80 GiB card leaves 14.25 GiB for KV caches, activations and runtime allocations. Extra usage of 10 GiB fits, while 16 GiB exceeds capacity. Both figures are hypothetical.</li>
 </ol>
 <p>Why did <strong>Meta Llama 4</strong> (alongside <strong>Chameleon</strong> and <strong>Emu3</strong>) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a <strong>strict 1D causal clock</strong> ticking every 40–80 ms; (2) <strong>intertwined discrete semantics and continuous prosody</strong>; and (3) <strong>full-duplex simultaneous listen-and-speak dynamics</strong> (Chapter 11).</p>
 <h3 id="sec-4-4-6">4.4.6 Failure Boundary</h3>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Sparse MoE trims per-step compute to $5\%\sim 15\%$, yet local single-stream serving still holds <strong>all total weights</strong> in VRAM (<code>Qwen3-Omni</code> ~35.3B needs <code>70+ GiB</code> BF16), and router jitter inflates token-level RL variance (requiring Chapter 10's sequence-level GSPO). Meanwhile, MiMo-Audio's $P=4$ patch encoding imposes a <code>160 ms</code> buffering floor unsuitable for sub-100 ms duplex turns.</p>
+<p><strong>Section Failure Boundary</strong>: Even with sparse routing, keeping all BF16 weights on one device requires space for the full model. Measure peak allocations at the target concurrency. Routing jitter can also increase token-level training variance, discussed in Chapter 10. MiMo-Audio buffers four frames at 25 Hz, taking 160 ms before further processing.</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-5">4.5 Closed Commercial Omni Frontiers (2026-12 Snapshot) and Architectural Selection Boundaries</h2>
@@ -1407,7 +1425,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <td><strong>Private low-latency voice</strong></td>
 <td>80 GiB GPU, TTFA $\lt 250\ \mathrm{ms}$, commercial open</td>
 <td><strong>Qwen3-Omni-30B-A3B</strong> (Apache-2.0)</td>
-<td>Full 35.3B bundle (70+ GiB) needs FP8 or 2 GPUs</td>
+<td>BF16 weights 65.75 GiB. Measure KV and runtime peak separately. Consider FP8 or sharding if combined overhead exceeds 14.25 GiB.</td>
 </tr>
 <tr>
 <td><strong>Multi-hour AV QA (&gt;2 h)</strong></td>
@@ -1475,7 +1493,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </table></div>
 <h3 id="sec-4-6-2">4.6.2 Eighteen Zero-GPU Exercises (E04-01 to E04-18)</h3>
 <p>All 18 deterministic pure-NumPy exercises run from <a href="../codes/chapters/ch04/chapter04_experiments.py"><code>chapter04_experiments.py</code></a> using kernels <a href="../codes/chapters/ch04/core/delay_pattern.py"><code>delay_pattern.py</code></a>, <a href="../codes/chapters/ch04/core/rope_tmrope.py"><code>rope_tmrope.py</code></a>, and <a href="../codes/chapters/ch04/core/attention_kv_cache.py"><code>attention_kv_cache.py</code></a>. Run from the repository root to verify all 18 outputs ($\lt 0.05\ \mathrm{s}$) and check both listening WAVs:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch04.chapter04_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch04.chapter04_experiments --lang en
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --check
 </code></pre>
 <p>Follow this <strong>4-tier progressive roadmap</strong> from warmups to frontier audits—feel free to drag sliders alongside <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a></strong> while verifying:</p>
@@ -1546,6 +1564,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ul>
 <li><strong>Causal attention pairs</strong>: Flatten $800 \times 801 / 2 = 320{,}400$ vs. linear delay $107 \times 108 / 2 = 5{,}778$—just $0.018034$ ($1.80\%$, $55.45\times$ cheaper).</li>
 <li><strong>Frame-1 completion latency</strong>: Flatten and Parallel $80.0\ \mathrm{ms}$; linear delay $8 \times 80.0 = 640.0\ \mathrm{ms}$; RQ-Transformer $(1 + \Delta_{\mathrm{ac}})/f_r = 160.0\ \mathrm{ms}$.</li>
+<li>The CLI reports this case under <code>worked_example</code>. The remaining fields describe the larger scheduling example.</li>
 </ul>
 </details>
 <p><a id="e04-02"></a></p>
@@ -1736,7 +1755,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.7294$:</p>
+<p>Computing $Z_T = e^{2.5} + e^{1.0} + e^{0.2} + e^{-0.5} \approx 16.728709$:</p>
 <ul>
 <li><strong>Separate-head invariance</strong>: Text loss stays pinned at $\mathcal{L}_{\mathrm{sep}} = 0.317126\ \mathrm{nats}$ ($0.0$ drift).</li>
 </ul>
@@ -1746,6 +1765,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <ul>
 <li><strong>Unified baseline (zero drift)</strong>: Audio siphons $P_{\mathrm{leak}}^{\mathrm{aud}} = 0.366236$, raising text NLL to $0.317126 - \ln(1 - 0.366236) = 0.773205\ \mathrm{nats}$.</li>
 <li><strong>Audio drift $+2.0$</strong>: Audio leakage jumps to $0.810245$, inflating text NLL to $1.979147\ \mathrm{nats}$ ($6.24\times$ separate loss) while injecting matching gradient interference into audio logits.</li>
+<li>See <code>worked_example</code> for these logits. Other fields use three text logits and four audio logits.</li>
 </ul>
 </details>
 <p><a id="e04-09"></a></p>
@@ -1873,7 +1893,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Why minimum is 1, not 0</strong>: Since $\sum f_e = \sum P_e = 1$, Cauchy–Schwarz gives $\sum P_e^2 \ge 1/E$ when $f_e = P_e$; multiplying by $E$ pins the floor at $1.0$.</li>
+<li><strong>Uniform reference.</strong> With $f_e=P_e=1/8$, <a class="eq-ref" href="#eq-4-25">Eq. (4-25)</a> sums eight identical products. For a different distribution, check the dot product before applying a sum-of-squares bound.</li>
 <li><strong>Common pitfall</strong>: $f_e$ is the non-differentiable hard dispatch fraction while $P_e$ is the differentiable mean softmax probability carrying gradients back to the router.</li>
 </ul>
 </details>
@@ -1881,13 +1901,13 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <summary>🔑 Key Step</summary>
 <p>Evaluating $\mathcal{L}_{\mathrm{aux}} = E \sum_{e=1}^{E} f_e P_e$:</p>
 <ul>
-<li><strong>Balanced minimum</strong>: $8 \times 8 \times (1/64) = 1.000000$.</li>
+<li><strong>Uniform routing</strong> gives $8\times8\times(1/64)=1$. As a counterexample, rotate the winner among the first four experts. Each row assigns 0.2025 to the winner, 0.0005 to each of the other three and 0.199 to each of the last four. The first four have $f_e=0.25$ and $P_e=(0.2025+3\times0.0005)/4=0.051$. The loss is $8\times4\times0.25\times0.051=0.408$.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Collapsed maximum</strong>: $8 \times 1 \times 1 = 8.000000$ ($8\times$ penalty).</li>
+<li><strong>Single-expert limit</strong> gives $8\times1\times1=8$. The winning logit's derivative is $(8/N)p(1-p)$ for fixed dispatch to this expert. It tends to zero as $p\to1$.</li>
 <li><strong>Gate conservation</strong>: Local renormalization in <a class="eq-ref" href="#eq-4-24">Eq. (4-24)</a> satisfies $\sum \tilde{g}_{i,e} = 1$ with $0.0$ error.</li>
 </ul>
 </details>
@@ -2079,7 +2099,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Single-GPU low-latency</strong>: <strong>Qwen3-Omni-30B-A3B</strong> ($64\ \mathrm{GiB}, 234\ \mathrm{ms}, 0.67\ \mathrm{h}$).</li>
+<li><strong>Single-GPU low-latency</strong>: <strong>Qwen3-Omni-30B-A3B</strong> (hypothetical quantized footprint $64\ \mathrm{GiB}, 234\ \mathrm{ms}, 0.67\ \mathrm{h}$).</li>
 <li><strong>10-hour analysis</strong>: <strong>Qwen3.5-Omni-Flash-API</strong> ($235\ \mathrm{ms}$ TTFA), the sole candidate reaching $10.0\ \mathrm{h}$.</li>
 <li><strong>Edge short-command audio-to-text</strong>: <strong>Gemma-4-E4B</strong> ($6.5\ \mathrm{GiB}, 200\ \mathrm{ms}$, $30\ \mathrm{s} \approx 0.0083\ \mathrm{h}$ clip ceiling).</li>
 </ul>
@@ -2097,7 +2117,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2786,6 +2806,8 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2887,6 +2909,26 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

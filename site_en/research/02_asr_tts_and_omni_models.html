@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -601,20 +616,17 @@ print(
 <h2 id="sec-2">2. Core Upstream Source Anatomy: Streaming ASR, Projectors &amp; Thinker–Talker (<code>[A-Source Verified]</code>)</h2>
 <p>Black-box API calls produce outputs, but reading core upstream code is how you diagnose production failures. This section walks line by line through three locally audited mechanisms: a streaming ASR anti-flicker stabilizer, three audio-to-LLM cross-modal projectors, and the <code>Qwen3-Omni</code> / <code>CosyVoice 3</code> front-end contracts.</p>
 <h3 id="sec-2-1">2.1 Streaming ASR Anti-Flicker Stabilizer &amp; VAD Silence Gate (<code>qwen3-asr-streaming</code> &amp; <code>sherpa-asr-mic</code>)</h3>
-<p>Auditing <code>qwen3-asr-streaming/server_mlx.py</code> (872 lines) and <code>sherpa-asr-mic/stream_asr.py</code> (263 lines) reveals that clean live captions never dump raw microphone chunks straight into a decoder. Instead, three cooperating layers run together—<strong>streaming VAD silence skipping + 4-frame majority/LCP locking + lexical reduplication protection</strong> (companion to Chapter 5 and <a href="../../codes/chapters/ch05/core/ctc_rnnt_beam.py"><code>ch05/core/ctc_rnnt_beam.py</code></a>):</p>
+<p>Run from the tutorial root. This teaching adapter skips silence and commits only the longest prefix shared by all four speech hypotheses. Keep the consumed raw prefix apart from its <a href="../../codes/chapters/ch05/core/ctc_rnnt_beam.py">display normalization</a>. A conflicting hypothesis clears the pending window and preserves committed text. Start a fresh instance for the next utterance.</p>
 <pre><code class="language-python"># Source anatomy: qwen3-asr-streaming (server_mlx.py) + sherpa-asr-mic (stream_asr.py)
 # Layer-1 pure-NumPy twin: ch05/core/ctc_rnnt_beam.py (LCP anti-flicker &amp; prefix stabilizer)
 from collections import deque
-
-# Whitelist valid Mandarin reduplicated characters (matched to ch05/core/ctc_rnnt_beam.py)
-SAFE_REDUPLICATION_CHARS = frozenset(
-    &quot;\u7238\u5988\u54e5\u59d0\u5f1f\u59b9\u770b\u6162\u597d\u521a\u5e38\u8f7b\u8bd5\u60f3\u95ee\u8bf4\u542c\u7b11\u8d70\u8dd1&quot;
-)
+from codes.chapters.ch05.core.ctc_rnnt_beam import sanitize_cjk_reduplication
 
 
 class StreamingCaptionStabilizer:
     def __init__(self, vote_window: int = 4) -&gt; None:
         self.history: deque[str] = deque(maxlen=vote_window)
+        self.raw_prefix = &quot;&quot;
         self.committed = &quot;&quot;
 
     def step(self, chunk_pcm, vad, recognizer) -&gt; tuple[str, str]:
@@ -623,16 +635,16 @@ class StreamingCaptionStabilizer:
             return self.committed, &quot;&quot;
 
         partial = recognizer.decode_chunk(chunk_pcm)
+        if not partial.startswith(self.raw_prefix):
+            self.history.clear()
+            return self.committed, &quot;&quot;
         self.history.append(partial)
-
-        # 2) 4-frame sliding majority vote + Longest Common Prefix (LCP) lock to stop trailing jitter
         if len(self.history) == self.history.maxlen:
-            lcp = self._longest_common_prefix(list(self.history))
-            if len(lcp) &gt; len(self.committed):
-                self.committed = self._dedup_zh_safe(lcp)
-
-        draft = partial[len(self.committed) :]
-        return self.committed, draft  # committed text stays frozen; only draft updates dynamically
+            prefix = self._longest_common_prefix(list(self.history))
+            if prefix.startswith(self.raw_prefix) and len(prefix) &gt; len(self.raw_prefix):
+                self.raw_prefix = prefix
+                self.committed = sanitize_cjk_reduplication(prefix)
+        return self.committed, partial[len(self.raw_prefix):]
 
     @staticmethod
     def _longest_common_prefix(texts: list[str]) -&gt; str:
@@ -641,23 +653,6 @@ class StreamingCaptionStabilizer:
             while prefix and not s.startswith(prefix):
                 prefix = prefix[:-1]
         return prefix
-
-    @staticmethod
-    def _dedup_zh_safe(text: str) -&gt; str:
-        # 3) Run-length fold CJK stutters only, leaving ASCII digits and Latin words untouched
-        out: list[str] = []
-        i, n = 0, len(text)
-        while i &lt; n:
-            ch = text[i]
-            j = i + 1
-            while j &lt; n and text[j] == ch:
-                j += 1
-            if &quot;\u4e00&quot; &lt;= ch &lt;= &quot;\u9fff&quot; and (j - i) &gt;= 2:
-                out.append(ch * (2 if ch in SAFE_REDUPLICATION_CHARS else 1))
-            else:
-                out.append(text[i:j])
-            i = j
-        return &quot;&quot;.join(out)
 </code></pre>
 <h3 id="sec-2-2">2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (<code>funasr/models/llm_asr/adaptor.py</code>)</h3>
 <p>Auditing <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code> (154 lines) shows how <code>@tables.register</code> implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>):</p>
@@ -1285,7 +1280,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -1974,6 +1969,8 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2075,6 +2072,26 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -791,7 +806,7 @@ window.MathJax = {
 <li><strong>Inspect the modern joint classifier in the center</strong>: It fuses prosodic cues (duration, $f_0$, energy) with semantic cues (backchannel vs. new intent, TRP) to output live probability $P_{\mathrm{barge}}$ for the <code>DUAL</code> double-talk arbiter.</li>
 <li><strong>Follow the two right-hand outcomes</strong>: <strong>Branch A (<code>Backchannel</code>)</strong> holds <code>DUAL</code> across <code>"Uh-huh"</code> for nonstop playback (<code>93%</code> recovery); <strong>Branch B (<code>True Barge-In</code>)</strong> fires <code>CLEAR &lt;100 ms</code> to mute playback and enter <code>LISTEN</code>, handing off directly to Chapter 12's played-millisecond rollback (Figure 120) and task generation fencing (Figure 119).</li>
 </ol>
-<p><strong>🎧 Headphone Listening Guide (Stereo Headphones Required!)</strong>: The 4 clips below form <code>Group A</code> turn-taking and EOT demos (<code>3.20 s</code>, <code>16 kHz</code>, shared export gain <code>1.0667</code>, zero per-file peak normalization—lower your volume first). <strong>Left ear <code>Ch0</code> carries the low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right ear <code>Ch1</code> carries the brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$)</strong>; PersonaPlex's <code>440 Hz</code> sentinel demo <code>ch09_10</code> sits directly inside <code>§11.3.2</code>:</p>
+<p><strong>🎧 Headphone Listening Guide (Stereo Headphones Required!)</strong>: The 4 clips below form <code>Group A</code> turn-taking and EOT demos (<code>3.20 s</code>, <code>16 kHz</code>, shared export gain <code>1.0667</code>, zero per-file peak normalization—lower your volume first). <strong>Left ear <code>Ch0</code> carries the low male user voice ($f_0 \approx 125\ \mathrm{Hz}$) and right ear <code>Ch1</code> carries the brighter female system voice ($f_0 \approx 225\ \mathrm{Hz}$)</strong>; PersonaPlex's <code>440 Hz</code> sentinel demo <code>ch11_10</code> sits directly inside <code>§11.3.2</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Stereo Demo Link (Ch0 Left User / Ch1 Right System) / Timestamped Listening Cues)"><table>
 <thead>
 <tr>
@@ -989,7 +1004,7 @@ window.MathJax = {
 <li>Limit 2 (mid-clause pause, $p_{\mathrm{eot}} = 0$): $(1 - 0)^{1.5} = 1 \implies \tau_{\mathrm{end}} = 1200\ \mathrm{ms}$, shielding thinking pauses.</li>
 <li>Worked cases: For a complete question ($p_{\mathrm{sem}}=0.90,\ p_{\mathrm{pros}}=0.85 \implies p_{\mathrm{eot}}=0.8825$), $\tau_{\mathrm{end}} = 180 + 1020 \times 0.1175^{1.5} = \mathbf{221.08\ \mathrm{ms}}$, triggering decisively by <code>320 ms</code>. For a mid-turn hesitation ($p_{\mathrm{sem}}=0.15,\ p_{\mathrm{pros}}=0.20 \implies p_{\mathrm{eot}}=0.1675$), $\tau_{\mathrm{end}} = 180 + 1020 \times 0.8325^{1.5} = \mathbf{954.78\ \mathrm{ms}}$, holding quietly through <code>420 ms</code>.</li>
 </ul>
-<p>On <code>E11-03</code>'s $N = 400$ benchmark (true completions averaging <code>460 ms</code>, hesitations <code>410 ms</code>), a fixed acoustic timer scores <strong>ROC AUC <code>0.5895</code></strong> and falsely cuts <strong><code>59.5%</code></strong> of hesitations at <code>400 ms</code>. Adding <a class="eq-ref" href="#eq-11-7">Eq. (11-7)</a> boosts <strong>AUC to <code>0.9918</code></strong> (<code>+0.4023</code>), drops false cutoffs to <strong><code>3.0%</code></strong>, and shrinks average completion wait from <code>400.0 ms</code> to <strong><code>269.69 ms</code></strong>.</p>
+<p>Experiment <code>E11-03</code> simulates 400 pauses with generation means of 460 and 410 ms for completions and hesitations. Fixed 400 ms and adaptive EOT give AUCs of 0.5895 and 0.9918 and false cutoffs of 59.5% and 3.0%. The configured adaptive threshold averages 269.69 ms across 200 positives and 261.19 ms across the 182 triggered true positives. End-to-end latency is outside this measurement.</p>
 <figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures_en/fig47_ch09_vad_vs_eot_roc.png" title="Open full-size figure"><img alt="Figure 47 ROC and latency trade-off curves comparing acoustic VAD silence timers against semantic/prosodic EOT" src="../figures_en/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>Figure 47 ROC and latency trade-off curves comparing acoustic VAD silence timers against semantic/prosodic EOT</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-47">Figure 47</a> in three steps</strong>:</p>
 <ol>
@@ -998,7 +1013,7 @@ window.MathJax = {
 <li><strong>Spot the extra speedup lever on the dashed green curve</strong>: Past $p_{\mathrm{eot}} \approx 0.45$, emitting speculative pre-generation (<code>EagerEndOfTurn</code>) launches LLM prefill early, pulling effective perceived wait straight toward the lower-right floor.</li>
 </ol>
 <p>In cascaded agents, Deepgram Flux and LiveKit Agents emit <code>EagerEndOfTurn</code> to pre-launch LLM generation and cancel silently on <code>TurnResumed</code>. Its expected latency saving and compute ledger reside in <a href="12_voice-agent-engineering.html#sec-12-2-3">Chapter 12 §12.2.3</a> (Eq. <code>(12-6)</code>), while <code>E11-04</code> audits the <code>90.0–140.4 ms</code> reduction from the EOT side.</p>
-<p>For chunk-interleaved native full-duplex models, the lossless training-free counterpart is <strong>Speculative Listening</strong> (<code>arXiv:2611.06982</code>). Exploiting the <strong><code>95.3%</code> silence-consistency hypothesis</strong>—that a quiet listening window usually stays quiet over the next chunk—it pre-drafts outputs and verifies exact equivalence once audio arrives, accelerating speech chunks <code>2.6×–2.8×</code>, tool chunks up to <code>23.4×</code>, and trimming decode latency <code>73%</code> (<a href="13_streaming-serving-edge.html#sec-13-1-4">Chapter 13 §13.1.4</a>).</p>
+<p><strong>Speculative Listening</strong> (<code>arXiv:2611.06982</code>) compares target outputs under actual input and a silence substitution. Outputs agree on 95.3% of the evaluated chunks. A voiced chunk can agree too, so this fraction cannot estimate next-chunk silence. Drafts produced while waiting still require verification when actual audio arrives. For chunk speedups and decoding delay under the evaluated conditions see <a href="13_streaming-serving-edge.html#sec-13-1-4">Chapter 13 §13.1.4</a>.</p>
 <p>With the mechanics clear, compare eight foundational and production EOT systems (<code>≤ 5</code>-column quick reference):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (EOT / Turn System / Input &amp; Footprint)"><table>
 <thead>
@@ -1077,8 +1092,8 @@ window.MathJax = {
 <p><strong>How to read <a class="fig-ref" href="#fig-150">Figure 150</a> in three steps</strong>:</p>
 <ol>
 <li><strong>Trace panel <code>(a)</code>'s AEC closed loop</strong>: Agent playback reference $x(t)$ reflects through room impulse response $h(t)$ and mixes with user speech $s(t)$ into mic input $y(t) = s(t) + h * x(t)$. Adaptive filter $\hat{h}(t)$ estimates echo $\hat{y}(t) = \hat{h} * x$, subtracts it at $\Sigma$ to pass clean residual $e(t) \approx s(t)$ to VAD (<code>ERLE &gt; 25 dB</code>), and feeds the error back to update $\hat{h}(t)$—breaking self-barge-in loops.</li>
-<li><strong>Compare panel <code>(b)</code>'s mirrored VAP <code>2.0 s</code> four-window heatmaps</strong> (<code>0.2 s, 0.4 s, 0.6 s, 0.8 s</code>, <code>4 Wins × 2 Ch = 2^8 = 256 Joint States</code>): In <strong>Case 1 (Mid-utterance hesitation / <code>'uh...'</code>)</strong>, User activity climbs across <code>[0.32, 0.76, 0.88, 0.91]</code> while System stays flat at <code>[0.08, 0.06, 0.05, 0.04]</code>, signaling <strong><code>Keep waiting (P_hold = 0.91)</code></strong>. In <strong>Case 2 (Turn-end pause TRP)</strong>, the pattern flips cleanly—User drops across <code>[0.10, 0.05, 0.04, 0.03]</code> while System surges <code>[0.44, 0.82, 0.91, 0.93]</code>, triggering <strong><code>Take turn now! (P_shift = 0.91)</code></strong>.</li>
-<li><strong>Note the bottom synergy rule</strong>: AEC first subtracts the agent's own echo at the input boundary to stop self-interruption, and VAP then looks <code>2.0 s</code> ahead to separate hesitation (<code>Hold</code>) from turn transfer (<code>Shift</code>). Exercise <code>E11-07</code> and demos <code>ch09_08</code>/<code>ch09_09</code> let you hear AEC's rescue directly.</li>
+<li><strong>Panel (b)</strong>. Each heatmap cell is a marginal activity probability. The badges assume illustrative joint-event probabilities of 0.91 separately. Under the §11.4 duration rule, independent bits in scene 1 yield hold probability 0.99347. Using a single $U\sim\mathrm{Uniform}(0,1)$ and setting each bit when $U\lt p_i$ gives $0.91-0.04=0.87$ with identical marginals.</li>
+<li><strong>Note the bottom synergy rule</strong>: AEC first subtracts the agent's own echo at the input boundary to stop self-interruption, and VAP then looks <code>2.0 s</code> ahead to separate hesitation (<code>Hold</code>) from turn transfer (<code>Shift</code>). Exercise <code>E11-07</code> and demos <code>ch11_08</code>/<code>ch11_09</code> let you hear AEC's rescue directly.</li>
 </ol>
 <p>Downstream of acoustic front ends, production orchestrators add two software safety nets against false halts:</p>
 <ul>
@@ -1277,24 +1292,24 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-11-3-3">11.3.3 <code>[★★ Advanced]</code> Mathematical Anatomy of PersonaPlex KV Pinning &amp; 440 Hz Prefill</h3>
 <p>To understand why these two deceptively simple mechanisms govern long-horizon full-duplex reliability, we trace their attention-budget mechanics quantitatively below.</p>
-<p>Inside a bounded sliding window of size $W$, visible positions compete for a unit Softmax probability budget. Once FIFO pushes prompt prefix $[0, S_p)$ off the cliff, query $\mathbf{q}_t$ loses every key-value anchor defining "who I am and how I sound," dropping prompt attention mass to zero.</p>
+<p>Inside a bounded sliding window of size $W$, visible positions compete for a unit Softmax probability budget. Once FIFO pushes prompt prefix $[0, S_p)$ completely outside the window, query $\mathbf{q}_t$ loses every key-value anchor defining "who I am and how I sound," dropping prompt attention mass to zero.</p>
 <p>The <code>440 Hz</code> sentinel exploits complementary spectral geometry: human speech spreads power across harmonics shaped by broad vocal-tract formants, and room silence looks like flat low-level white/pink noise. Only a pure sinusoid concentrates nearly $100\%$ of power into one narrow bin, creating maximal latent separation from both silence and speech.</p>
 <p>Consider prompt length $S_p = 16$ frames, KV window $W = 64$ frames, and head dimension $d_h = 32$. Prompt keys cluster around unit persona/timbre anchor $\mathbf{u}_{\mathrm{p}}$, dialogue keys are zero-mean contextual vectors, and queries $\mathbf{q}_t$ retain an alignment component toward $\mathbf{u}_{\mathrm{p}}$.</p>
 <ul>
 <li>Before overflow ($t = 24 \lt  64$ and $t = 63 \lt  64$), FIFO and KV pinning share identical index sets $[0, t]$ and identical prompt attention mass $\alpha_{\mathrm{prompt}}$. Experiment <code>E11-11</code> records <code>0.718616</code> and <code>0.302610</code>, with output cosine similarity to $\mathbf{u}_{\mathrm{p}}$ at <code>0.978935</code> and <code>0.870378</code>.</li>
-<li>Past overflow ($t = 80 \ge 64$), FIFO keeps only $[17, 80]$, <strong>evicting every prompt slot $[0, 15]$</strong>: $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ drops to <strong><code>0.0</code></strong> and anchor cosine collapses to <strong><code>-0.121553</code></strong> (<code>0.014141</code> at $t = 239$). KV pinning retains $[0, 15] \cup [33, 80]$, keeping prompt mass steady at <strong><code>0.323659</code></strong> (<strong><code>0.271385</code></strong> at $t = 239$) and preserving timbre anchor cosine at <strong><code>0.865233</code></strong> and <strong><code>0.877110</code></strong>.</li>
+<li>After complete eviction ($t = 80 \ge 64$), FIFO keeps only $[17, 80]$, <strong>evicting every prompt slot $[0, 15]$</strong>: $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ drops to <strong><code>0.0</code></strong> and anchor cosine collapses to <strong><code>-0.121553</code></strong> (<code>0.014141</code> at $t = 239$). KV pinning retains $[0, 15] \cup [33, 80]$, keeping prompt mass steady at <strong><code>0.323659</code></strong> (<strong><code>0.271385</code></strong> at $t = 239$) and preserving timbre anchor cosine at <strong><code>0.865233</code></strong> and <strong><code>0.877110</code></strong>.</li>
 </ul>
 <p>Let $\mathcal{I}_t$ ($|\mathcal{I}_t| \le W$) be the visible KV index set at tick $t$. FIFO sliding window and PersonaPlex KV pinning define:</p>
 <p id="eq-11-15" class="equation-anchor">$$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qquad \mathcal{I}_t^{\mathrm{pin}} = \underbrace{\{0,\dots, S_p - 1\}}_{\text{pinned prompt sink}} \cup \underbrace{\big\{\max(S_p,\, t - (W - S_p) + 1),\dots, t\big\}}_{\text{sliding dialogue window}} \tag{11-15}$$</p>
 <p>Single-head scaled dot-product weights and total prompt attention mass are:</p>
 <p id="eq-11-16" class="equation-anchor">$$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\sum_{m \in \mathcal{I}_t} \exp\!\big(\mathbf{q}_t^\top \mathbf{k}_m / \sqrt{d_h}\big)}, \qquad \alpha_{\mathrm{prompt}}(t) = \sum_{j \in \mathcal{I}_t \cap [0, S_p)} a_{t,j} \tag{11-16}$$</p>
-<p>Let $\mu_p > 0$ be the mean scaled dot product on prompt keys and $\mu_d \approx 0$ on dialogue keys. For $t \ge W$:</p>
+<p>Global step $t$ starts at 0 and includes prompt frames. FIFO retains $\max(0,\min(t+1,S_p)-\max(0,t-W+1))$ prompt slots. For $0\lt S_p\lt W$, eviction begins at $t=W$ and completes at $t=W+S_p-1$. With $W=64,S_p=16$, steps 63, 64, 78 and 79 retain 16, 15, 1 and 0 slots. Denote mean scaled logits by $\mu_p,\mu_d$ for prompt and dialogue. After complete eviction we have the following cases.</p>
 <ul>
 <li>Under FIFO, $\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, S_p) = \varnothing$, forcing $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}(t) \equiv 0$.</li>
-<li>Under KV pinning, all $S_p$ prompt frames remain alongside $W - S_p$ recent dialogue frames, yielding a strictly positive asymptotic attention floor:</li>
+<li>Pinning retains $S_p$ prompt slots. Replacing individual logits by their group means gives this approximation</li>
 </ul>
 <p id="eq-11-17" class="equation-anchor">$$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{11-17}$$</p>
-<p>Verify <a class="eq-ref" href="#eq-11-17">Eq. (11-17)</a> mentally: with $S_p = 16$, $W = 64$ ($W - S_p = 48$ dialogue slots), $\mu_p = 1.5$, and $\mu_d = 0$, we obtain $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx \frac{16 e^{1.5}}{16 e^{1.5} + 48} = \frac{71.71}{119.71} \approx \mathbf{0.599}$—whether a call lasts 10 minutes or an hour, attention remains firmly anchored to the target persona.</p>
+<p>Verify <a class="eq-ref" href="#eq-11-17">Eq. (11-17)</a> mentally: with $S_p = 16$, $W = 64$ ($W - S_p = 48$ dialogue slots), $\mu_p = 1.5$, and $\mu_d = 0$, we obtain $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx \frac{16 e^{1.5}}{16 e^{1.5} + 48} = \frac{71.71}{119.71} \approx \mathbf{0.599}$. Arbitrarily large dialogue logits can drive prompt mass arbitrarily close to zero. Pinning guarantees visibility alone.</p>
 <p>Next quantify <strong><code>440 Hz</code> sentinel spectral separation</strong>. Applying a Hann-windowed DFT to $x^{(\mathrm{usr})}[n]$ yields power spectrum $P(f)$, defining narrowband $440\ \mathrm{Hz}$ concentration $C_{440}$ and <strong>Wiener spectral flatness $\mathrm{SF}$</strong> (geometric mean divided by arithmetic mean, guarded by $\epsilon > 0$ against $\ln 0$):</p>
 <p id="eq-11-18" class="equation-anchor">$$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln\bigl(P(f) + \epsilon\bigr)\right)}{\frac{1}{F}\sum_{f} P(f) + \epsilon} \tag{11-18}$$</p>
 <p>Why does $\mathrm{SF}$ cleanly split a pure tone from quiet room noise? By the <strong>AM–GM inequality</strong>, the geometric mean never exceeds the arithmetic mean and approaches <code>1</code> only for flat power spectra (white noise); cramming energy into one <code>440 Hz</code> spike while leaving other bins near <code>0</code> drives the geometric mean—and hence $\mathrm{SF}$—straight to <code>0</code>. Experiment <code>E11-12</code> confirms:</p>
@@ -1303,13 +1318,13 @@ window.MathJax = {
 <li><strong>Broadband formant speech</strong>: $C_{440} = 0.000272$, $\mathrm{SF} = 0.033996$ (multi-harmonic broadband).</li>
 <li><strong><code>440 Hz</code> pure-sine sentinel</strong>: $C_{440} = \mathbf{0.999999}$, $\mathrm{SF} \approx 0.0$—nearly three orders of magnitude apart from silence and speech—suppressing premature prefill speech down to <strong><code>0.000611</code></strong>.</li>
 </ul>
-<p><strong>Degenerate-limit check</strong>: Setting $S_p = 0$ in <a class="eq-ref" href="#eq-11-15">Eq. (11-15)</a> collapses $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$ to a standard sliding window, while letting $W \to \infty$ makes both identical at finite $t$. KV pinning trades a fixed slot budget $S_p$ for non-decaying identity anchoring.</p>
+<p><strong>Degenerate-limit check</strong>: Setting $S_p = 0$ in <a class="eq-ref" href="#eq-11-15">Eq. (11-15)</a> collapses $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$ to a standard sliding window, while letting $W \to \infty$ makes both identical at finite $t$. KV pinning trades a fixed slot budget $S_p$ for continued prompt visibility.</p>
 <figure id="fig-48" class="book-figure"><a class="figure-original" href="../figures_en/fig48_ch09_personaplex_kv_prefill.png" title="Open full-size figure"><img alt="Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism" src="../figures_en/fig48_ch09_personaplex_kv_prefill.png" /></a><figcaption>Figure 48 PersonaPlex-7B hybrid system prompt, permanent KV-cache pinning, and 440 Hz sine-wave anti-cut-in prefill mechanism</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-48">Figure 48</a> in three steps</strong>:</p>
 <ol>
-<li><strong>Inspect panel <code>(a)</code>'s <code>139.84 s</code> eviction cliff</strong> (true window $W = 2{,}048$ frames at <code>12.5 Hz</code> = <code>163.84 s</code>, prompt $S_p = 300$ frames): For the opening <code>2.33 min</code> ($(2048 - 300)/12.5 = 139.84\ \mathrm{s}$), plain FIFO overlaps pinned KV. Entering the shaded <code>139.84–163.84 s</code> eviction band flushes prompt slots, collapsing FIFO timbre similarity and persona adherence below <code>0.55</code> and <code>0.42</code>, whereas pinned KV holds <code>~0.93+</code> through <code>600 s</code>.</li>
+<li><strong>Panel (a)</strong>. Dialogue time starts after the prompt. With $W=2048,S_p=300$ at 12.5 Hz, eviction spans $(2048-300)/12.5=139.84$ to $2048/12.5=163.84$ seconds in continuous time. Shading denotes eviction. Timbre and persona curves are illustrative simulations.</li>
 <li><strong>Read panel <code>(b)</code>'s dual y-axis bars</strong> (blue left bars = Smooth Turn Latency $\downarrow$; hatched green right bars = Smooth TOR $\uparrow$): <code>PersonaPlex</code> synthetic hits <strong><code>70 ms / 0.99</code></strong> and the open Fisher-mixed checkpoint hits <strong><code>170 ms / 0.91</code></strong> (both beneath the <code>200 ms</code> human pause line), outpacing <code>Freeze-Omni</code> (<code>953 ms / 0.34</code>) and <code>Gemini Live v1</code> (<code>1301 ms / 0.66</code>).</li>
-<li><strong>Take away the joint lesson</strong>: Permanent KV pinning cures the $W = 2{,}048$ (<code>139.84 s</code>) sliding-window cliff while the <code>440 Hz</code> sentinel prevents cold-start cut-ins, keeping the open 7B dual-stream checkpoint under <code>200 ms</code>.</li>
+<li><strong>Engineering takeaway</strong>. Test prompt visibility, timbre retention and turn latency separately.</li>
 </ol>
 <blockquote>
 <p><strong>Section Failure Boundary</strong>: Packing multi-page SOP manuals into the hybrid prompt so $S_p$ approaches half of $W$ starves the live dialogue window $W - S_p$ in <a class="eq-ref" href="#eq-11-15">Eq. (11-15)</a>. The agent keeps its voice yet forgets order details spoken two turns ago; lengthy policy lookup belongs in an asynchronous backend brain (Chapter 12).</p>
@@ -1481,22 +1496,22 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 \end{aligned} \tag{11-23}$$</p>
 <p>This Kolmogorov forward ODE system has the unique matrix-exponential solution:</p>
 <p id="eq-11-24" class="equation-anchor">$$\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q}) = \mathbf{p}(0)\sum_{m=0}^{\infty} \frac{t^m}{m!}\,\mathbf{Q}^m \tag{11-24}$$</p>
-<p>Ground the abstract matrix exponential with a first-order mental check: $\mathbf{p}(t) \approx \mathbf{p}(0)(\mathbf{I} + t\mathbf{Q})$. Starting from silence $\mathbf{p}(0) = [1, 0, 0, 0]$ at $t = 0.10\ \mathrm{s}$, simply scale Row 1 of $\mathbf{Q}$ by <code>0.1</code> to get $\mathbf{p}(0.10) \approx [1 - 0.45,\ 0.15,\ 0.30,\ 0] = [\mathbf{0.55},\ \mathbf{0.15},\ \mathbf{0.30},\ \mathbf{0}]$—within just <code>100 ms</code>, system takeover already hits <code>30%</code>.</p>
+<p>From silence, the first-order approximation $\mathbf p(0)(\mathbf I+0.1\mathbf Q)=[0.55,0.15,0.30,0]$ gives only an estimate of 0.30. Matrix exponentiation gives system-only occupancy 0.218172 at 100 ms, allowing multiple transitions. The probability of first exiting silence into system-only by 100 ms is $\int_0^{0.1}3e^{-4.5u}du=(3/4.5)(1-e^{-0.45})=0.241581$. With no deadline the first-exit probability is $3/4.5=2/3$.</p>
 <p>In experiment <code>E11-17</code>, pure-NumPy scaling-and-squaring solves <a class="eq-ref" href="#eq-11-24">Eq. (11-24)</a> precisely from $\mathbf{p}(0) = [1, 0, 0, 0]$:</p>
 <ul>
-<li>At $t = 0.20\ \mathrm{s}$: $\mathbf{p}(0.20) = [0.4724,\ 0.1711,\ 0.3278,\ 0.0287]$ (system takeover climbs to <code>32.78%</code>).</li>
+<li>At $t = 0.20\ \mathrm{s}$: $\mathbf{p}(0.20) = [0.4724,\ 0.1711,\ 0.3278,\ 0.0287]$ (system-only occupancy is <code>32.78%</code>).</li>
 <li>At $t = 0.50\ \mathrm{s}$: $\mathbf{p}(0.50) = [0.2739,\ 0.2420,\ 0.4146,\ 0.0695]$.</li>
 <li>At $t = 2.00\ \mathrm{s}$: approaches the stationary distribution $[0.2295,\ 0.2908,\ 0.3933,\ 0.0863]$.</li>
 </ul>
-<p>Maximum probability-conservation error is $3.77 \times 10^{-15}$, and centered finite-difference verification of the ODE leaves residual $8.04 \times 10^{-10}$.</p>
+<p>Maximum probability-conservation error is $3.77 \times 10^{-15}$, and centered finite-difference verification of the ODE leaves residual $1.45\times 10^{-9}$.</p>
 <p><strong>Degenerate-limit check</strong>: Collapsing to a two-state alternating chain $\mathbf{Q}_2 = \begin{pmatrix}-a & a \\ b & -b\end{pmatrix}$ yields $p_0(t) = \frac{b + a e^{-(a+b)t}}{a + b}$, matching our numerical solver to six decimals at $t = 0.40\ \mathrm{s}$. As $t \to 0^+$, $\exp(t\mathbf{Q}) = \mathbf{I} + t\mathbf{Q} + O(t^2)$ recovers instantaneous hazards exactly.</p>
 <p><strong>Bridging to neural models — Voice Activity Projection (VAP, <code>arXiv:2205.09812</code>)</strong>: In real dialogue, hazards $\mathbf{Q}(t)$ vary constantly with pitch, rhythm, and syntax. Ekstedt and Skantze slice the upcoming $2.0\ \mathrm{s}$ into 4 growing bins (<code>0.2 / 0.4 / 0.6 / 0.8 s</code>, summing to <code>2.0 s</code>) and pack "4 user bits + 4 system bits" into one <strong>8-bit code</strong>, enumerating all $2^8 = 256$ discrete joint projection states.</p>
-<p>Look back at <strong><a class="fig-ref" href="#fig-150">Figure 150</a>(b)</strong> and write down two concrete 8-bit state codes to see exactly what lives inside those 256 classes:</p>
+<p>Our implementation puts chronological user bins in the low four bits and system bins in the high four. For activity bits $u_k,v_k$, pack $s=\sum_{k=0}^3 2^k(u_k+16v_k)$. Read bit $b$ with <code>(s &gt;&gt; b) &amp; 1</code>.</p>
 <ul>
-<li><strong>Mid-utterance hesitation hold (<a class="fig-ref" href="#fig-150">Figure 150</a>(b) Case 1)</strong>: User stays active across the last three bins <code>[0, 1, 1, 1]</code> while System stays silent <code>[0, 0, 0, 0]</code> $\to$ binary <code>0111_0000</code> (state <code>#112</code> $\in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}$). Summing all user-dominant states produces <strong><code>P_hold = 0.91</code> (<code>Keep waiting</code>)</strong>.</li>
-<li><strong>Phrase-final TRP shift (<a class="fig-ref" href="#fig-150">Figure 150</a>(b) Case 2)</strong>: User stays quiet <code>[0, 0, 0, 0]</code> while System takes over <code>[0, 1, 1, 1]</code> or <code>[1, 1, 1, 1]</code> $\to$ binary <code>0000_0111</code> (state <code>#7</code>) and <code>0000_1111</code> (state <code>#15</code> $\in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}$). Summing all system-dominant states yields <strong><code>P_shift = 0.91</code> (<code>Take turn now!</code>)</strong>.</li>
+<li>User activity in the last three bins alone gives 2 + 4 + 8 = 14, or <code>0000_1110</code>.</li>
+<li>Only the system active in the last three bins or all four yields 224 or 240. State 112 has only the system in the first three bins. States 7 and 15 have only the user in the first three or all four.</li>
 </ul>
-<p>A causal Transformer trained self-supervised on stereo dialogue outputs the 256-class posterior $\mathbf{p}_{\mathrm{VAP}}(t) \in \Delta^{255}$, from which we aggregate:</p>
+<p>Our teaching rule weights each bin by duration, partitions all 256 states into shift, hold and tie by total activity, and sums posterior mass $p_{\mathrm{VAP},s}$. The paper’s silence-time SHIFT/HOLD comparison (Fig. 4a) selects four states per side, with just one speaker active, the last two bins required and the first two optional. User-only activity in the first bin is a teaching hold but lies outside both paper subsets.</p>
 <p id="eq-11-25" class="equation-anchor">$$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{11-25}$$</p>
 <p>In <code>E11-18</code>, partitioning all 256 states mutually exclusively conserves probability to exact <strong><code>1.0</code></strong>. At a TRP, $P_{\mathrm{shift}} = \mathbf{0.9074}$ dominates $P_{\mathrm{hold}} = 0.0570$, flipping symmetrically during a hesitation hold—an approach that directly inspired Smart-Turn and label-free pre-training of multi-stream duplex models.</p>
 <p>Formal proofs of Perron–Frobenius stationary uniqueness for $\mathbf{Q}$, semigroup composition $\mathbf{P}(s+t)=\mathbf{P}(s)\mathbf{P}(t)$, and inhomogeneous time-varying hazard integrals reside in <a href="22_appendix-advanced-math.html#sec-22-5">Appendix C §22.5</a>.</p>
@@ -1757,7 +1772,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <tr>
 <td><strong>FIFO sliding-window dual-stream LM</strong></td>
 <td>Short sessions with total frames $\lt  W$</td>
-<td>Once turns pass window cap $W$, prompt attention collapses to zero and speaker voice/persona drift away</td>
+<td>All prompt frames leave by global step $W+S_p-1$, forcing prompt attention to zero</td>
 <td>Apply PersonaPlex permanent KV pinning (<a class="eq-ref" href="#eq-11-15">Eq. (11-15)</a>) + <code>440 Hz</code> prefill sentinel</td>
 </tr>
 <tr>
@@ -1770,7 +1785,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 </table></div>
 <h3 id="sec-11-5-3">11.5.3 18 Zero-GPU Exercises (E11-01 – E11-18)</h3>
 <p>All 18 exercises run deterministically in pure NumPy with zero GPU dependencies. Kernels live in <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> and <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, the unified driver is <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>, and all 10 stereo demos are synthesized by <a href="../codes/chapters/ch11/examples/generate_ch11_audio.py"><code>generate_ch11_audio.py</code></a>. Verify every numerical output and WAV file in <code>&lt;0.5 s</code> from repository root:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch11.chapter11_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch11.chapter11_experiments --lang en
 .venv/bin/python -m codes.chapters.ch11.examples.generate_ch11_audio --check
 </code></pre>
 <p>The 18 exercises follow a progressive four-tier roadmap from pencil-and-paper intuition to frontier simulations. Every item provides a self-contained problem statement paired with spoiler-free collapsible hints and worked solutions—try solving or running the script before expanding:</p>
@@ -1901,7 +1916,7 @@ $$</p>
 <summary>✅ Final Answer</summary>
 <ol start="2">
 <li><strong>Mid-turn hesitation</strong>: $p_{\mathrm{eot}} = 0.65(0.15) + 0.35(0.20) = 0.1675$; $1 - p_{\mathrm{eot}} = 0.8325$; $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$. Since $420 \lt  954.78\ \mathrm{ms}$, the system holds quietly.</li>
-<li><strong>400-sample benchmark</strong>: The fixed <code>400 ms</code> acoustic timer manages only <strong>AUC <code>0.5895</code></strong>, <code>59.5%</code> false cutoffs, and <code>400.0 ms</code> mean completion wait. Adaptive semantic EOT lifts <strong>AUC to <code>0.9918</code></strong> (<code>+0.4023</code>), cuts false cutoffs to <strong><code>3.0%</code></strong>, and lowers mean completion wait to <strong><code>269.69 ms</code></strong>.</li>
+<li><strong>Check the denominators</strong>. The former <code>eot_mean_tp_timeout_ms</code> covered all 200 positives. Its 269.69 ms is now <code>eot_mean_positive_timeout_ms</code>. The former key now measures the 182 triggered true positives, averaging 261.19 ms, or <code>None</code> if empty.</li>
 </ol>
 </details>
 <p><a id="e11-04"></a></p>
@@ -2199,7 +2214,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ol start="2">
-<li><strong>Takeaway &amp; quick check</strong>: Past window overflow, $\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, 15] = \varnothing$ zeroes prompt attention and collapses cosine similarity into noise; reserving <code>16</code> sink slots keeps long-call persona consistency firmly <strong><code>&gt; 0.86</code></strong> (<code>0.865233</code> at $t=80$, <code>0.877110</code> at $t=239$). <strong>Quick check</strong>: expanding $S_p$ to <code>56</code> (near $W = 64$) keeps timbre locked, yet shrinks live conversation history to just <code>8</code> slots so recent order details vanish immediately.</li>
+<li>Step 64 leaves 15 prompt slots. Eviction completes at step 79. Pinning 16 slots gives cosines 0.865233 and 0.877110 at steps 80 and 239. Pinning 56 leaves only eight dialogue slots.</li>
 </ol>
 </details>
 <p><a id="e11-12"></a></p>
@@ -2351,7 +2366,7 @@ $$</p>
 </details>
 <p><a id="e11-17"></a></p>
 <h4 id="e11-17-heading">E11-17: <code>[Challenge ★ · Hand + Zero-GPU Simulation]</code> Four-State CTMC Turn-Taking Hazard Evolution</h4>
-<p>Given generator $\mathbf{Q}$ in <a class="eq-ref" href="#eq-11-22">Eq. (11-22)</a> over states <code>0</code> silence, <code>1</code> user, <code>2</code> system, <code>3</code> overlap (exit rates $4.5, 2.0, 2.2, 5.0\ \mathrm{s}^{-1}$; silence-to-sys $3.0\ \mathrm{s}^{-1}$; overlap-to-user $2.8\ \mathrm{s}^{-1}$), start from $\mathbf{p}(0) = (1, 0, 0, 0)$. Compute sojourn times and competing-risk probabilities by hand, then run <code>ctmc_turn_hazard_evolution</code> to verify Eqs. <a class="eq-ref" href="#eq-11-23">(11-23)</a>–<a class="eq-ref" href="#eq-11-24">(11-24)</a> at $t \in \{0.20, 0.50, 2.00\}\ \mathrm{s}$, conservation error, and ODE residual.</p>
+<p>Given generator $\mathbf{Q}$ in <a class="eq-ref" href="#eq-11-22">Eq. (11-22)</a> over states <code>0</code> silence, <code>1</code> user, <code>2</code> system, <code>3</code> overlap (exit rates $4.5, 2.0, 2.2, 5.0\ \mathrm{s}^{-1}$; silence-to-sys $3.0\ \mathrm{s}^{-1}$; overlap-to-user $2.8\ \mathrm{s}^{-1}$), start from $\mathbf{p}(0) = (1, 0, 0, 0)$. Compute sojourn times and competing-risk probabilities by hand, then run <code>ctmc_turn_hazard_evolution</code> to verify Eqs. <a class="eq-ref" href="#eq-11-23">(11-23)</a>–<a class="eq-ref" href="#eq-11-24">(11-24)</a> at $t \in \{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$, conservation error, and ODE residual.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <p>Expected sojourn time is $1 / (-Q_{ii})$; first-jump competing-risk probability is outgoing rate divided by total exit rate; sanity-check direction at $t = 0.1\ \mathrm{s}$ via $\mathbf{p}(0)(\mathbf{I} + t\mathbf{Q})$.</p>
@@ -2361,7 +2376,7 @@ $$</p>
 <ol>
 <li><strong>Hand-computed sojourns &amp; competing risks</strong>:<ul>
 <li>Expected sojourn times: $\mathbb{E}[T_0] = 1/4.5 = \mathbf{0.222222\ \mathrm{s}}$, $\mathbb{E}[T_1] = 1/2.0 = \mathbf{0.500000\ \mathrm{s}}$, $\mathbb{E}[T_2] = 1/2.2 = \mathbf{0.454545\ \mathrm{s}}$, $\mathbb{E}[T_3] = 1/5.0 = \mathbf{0.200000\ \mathrm{s}}$.</li>
-<li>First-jump competing risks: silence-to-system $3.0 / 4.5 = \mathbf{0.666667}$; overlap-to-user barge-in $2.8 / 5.0 = \mathbf{0.560000}$.</li>
+<li>First-jump competing risks: silence-to-system $3.0 / 4.5 = \mathbf{0.666667}$; overlap-to-user barge-in $2.8 / 5.0 = \mathbf{0.560000}$. Compare first exit to system-only by 100 ms (0.241581) with occupancy in the table (0.218172).</li>
 </ul>
 </li>
 <li><strong>Matrix-exponential evolution (zero-GPU scaling-and-squaring)</strong>:</li>
@@ -2380,6 +2395,13 @@ $$</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>$0.10\ \mathrm{s}$</td>
+<td>$0.660697$</td>
+<td>$0.110862$</td>
+<td>$0.218172$</td>
+<td>$0.010270$</td>
+</tr>
 <tr>
 <td>$0.20\ \mathrm{s}$</td>
 <td>$0.472378$</td>
@@ -2404,14 +2426,14 @@ $$</p>
 </tbody>
 </table></div>
 <ol start="3">
-<li><strong>Precision &amp; common pitfall</strong>: Max probability conservation error is $3.77\times 10^{-15}$ and centered-difference ODE residual is $8.04\times 10^{-10}$. Never exponentiate $\mathbf{Q}$ entrywise ($e^{t Q_{ij}}$)—only the matrix power series $\sum \frac{t^m}{m!}\mathbf{Q}^m$ preserves stochastic rows summing to <code>1</code>.</li>
+<li><strong>Precision &amp; common pitfall</strong>: Max probability conservation error is $3.77\times 10^{-15}$ and centered-difference ODE residual is $1.45\times 10^{-9}$. Never exponentiate $\mathbf{Q}$ entrywise ($e^{t Q_{ij}}$)—only the matrix power series $\sum \frac{t^m}{m!}\mathbf{Q}^m$ preserves stochastic rows summing to <code>1</code>.</li>
 </ol>
 </details>
 <p><a id="e11-18"></a></p>
 <h4 id="e11-18-heading">E11-18: <code>[Challenge ★ · Zero-GPU Lab + Compliance Audit]</code> VAP 256-State Marginal Conservation &amp; License Screening</h4>
 <p>Solve two complementary checks via <code>vap_projection_probabilities</code> and <code>§11.5.2</code>:</p>
 <ol>
-<li><strong>Zero-GPU lab</strong>: Over the 256-state future-<code>2.0 s</code> VAP space (<code>0.2, 0.4, 0.6, 0.8 s</code> bins, <a class="eq-ref" href="#eq-11-25">Eq. (11-25)</a>), evaluate $P_{\mathrm{shift}}$, $P_{\mathrm{hold}}$, and total probability conservation for TRP logits ($1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$) vs. hold logits ($1.2 S_{\mathrm{usr}} - 1.1 S_{\mathrm{sys}}$).</li>
+<li><strong>Zero-GPU lab</strong>: Over the 256-state future-<code>2.0 s</code> VAP space (<code>0.2, 0.4, 0.6, 0.8 s</code> bins, <a class="eq-ref" href="#eq-11-25">Eq. (11-25)</a>), evaluate $P_{\mathrm{shift}}$, $P_{\mathrm{hold}}$, and total probability conservation for TRP logits ($1.1 S_{\mathrm{sys}} - 1.2 S_{\mathrm{usr}}$) vs. hold logits ($1.2 S_{\mathrm{usr}} - 1.1 S_{\mathrm{sys}}$). Here each $S$ counts active bins for one speaker. After computing logits, classify by active duration.</li>
 <li><strong>Compliance audit</strong>: Screen six major components for OSI-clean, vendor-lock-free commercial deployment: Silero-VAD (MIT), TEN-VAD (anti-compete rider), LiveKit-Turn-Detector (platform-locked), Smart-Turn-v3 (BSD-2-Clause), PersonaPlex-7B (MIT + NVIDIA Open Model), and MiniCPM-o-4.5 (Apache-2.0).</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2477,7 +2499,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -3166,6 +3188,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -3267,6 +3291,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

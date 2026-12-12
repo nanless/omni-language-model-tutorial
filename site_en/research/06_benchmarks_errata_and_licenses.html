@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -542,7 +557,7 @@ window.MathJax = {
 <td style="text-align: left;"><code>Full-Duplex-Bench v3</code> + $\tau^3$-Voice</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code> + <code>Pipecat</code> + <code>Silero VAD v5</code> + <code>Smart-Turn v3</code></td>
 <td style="text-align: left;"><code>gpt-live-1.1</code> / <code>gemini-4-live</code> / <code>Ava Zero</code></td>
-<td style="text-align: left;">Measure $\mathrm{pass}^k$ and JSON argument fill rate to catch 0.51% collapse</td>
+<td style="text-align: left;">Report PF by task</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>AV / Enhancement</strong></td>
@@ -596,6 +611,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<p><strong>Budgeting audio hours.</strong> D11 (Common Voice v25.0) reports 41,792 total hours and 28,377 validated hours. Only 67.9% enter a validated-only estimate. D40 indexes 415,357 hours but ships no audio. Count zero delivered hours for the manifest alone.</p>
 <h3 id="sec-0-3">0.3 30-Second Commercial Compliance Traffic-Light Check (4 Layers: Code × Weights × Data × Embedded Deps)</h3>
 <blockquote>
 <p><strong>30-Second Pre-Launch Rule</strong>: A root <code>MIT</code> or <code>Apache-2.0</code> badge covers code only; commercial launches must clear all four layers (full <code>L01</code>–<code>L25</code> ledger in §3.3).</p>
@@ -1484,7 +1500,38 @@ window.MathJax = {
 <h2 id="h2-1b-master-benchmarks-challenges-ency">1B. Master Benchmarks &amp; Challenges Encyclopedia (Strict 1-Entity-Per-Row, <code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>This section unpacks the full cross-domain evaluation stack into <strong>88 single-entity verified benchmarks</strong> (covering all 62 core frontier benchmark families with zero bundled rows), spanning omni reasoning, long-context audio, full-duplex dialogue, voice-agent tool use, ASR/diarization, TTS, enhancement, safety, and bioacoustics.</p>
 <h3 id="h3-1b-1-omni-speech-understanding-audio">1B.1 Omni / Speech Understanding, Audio Reasoning, Hallucination &amp; Long-Context Benchmarks (27 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (ID / Benchmark Name)"><table>
+<p><strong>B01 scorer diagnostics.</strong> Pin <a href="https://github.com/Sakshi113/MMAU/blob/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py#L8">MMAU evaluation.py</a> alongside the test split. Keep the reported protocol score. Separately record total questions, evaluated questions and correct answers. A missing prediction key skips the item. An empty prediction counts toward the denominator.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Synthetic two-item case / Coverage)"><table>
+<thead>
+<tr>
+<th scope="col">Synthetic two-item case</th>
+<th scope="col">Coverage</th>
+<th scope="col">Accuracy on evaluated items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First correct, second key missing</td>
+<td>1/2</td>
+<td>1/1</td>
+</tr>
+<tr>
+<td>First correct, second empty</td>
+<td>2/2</td>
+<td>1/2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The word-set rule can accept <code>not rain</code> for <code>rain</code> against <code>wind</code>. Reversing <code>rain thunder</code> preserves its word set. Flag negation and order for manual review. These examples do not quantify the effect on published results.</p>
+<p>Use the original scorer as <code>correct</code>. This diagnostic only counts coverage. It leaves every scored judgment intact.</p>
+<pre><code class="language-python">def coverage_diagnostic(item_ids, predictions, correct):
+    evaluated = [k for k in item_ids if k in predictions]
+    hits = sum(bool(correct(k, predictions[k])) for k in evaluated)
+    return {&quot;total&quot;: len(item_ids), &quot;evaluated&quot;: len(evaluated), &quot;correct&quot;: hits,
+            &quot;coverage&quot;: len(evaluated) / len(item_ids) if item_ids else None,
+            &quot;accuracy_scored&quot;: hits / len(evaluated) if evaluated else None}
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -1743,7 +1790,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-2-tri-modal-audio-visual-omni-ben">1B.2 Tri-Modal Audio-Visual Omni Benchmarks (7 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -1822,7 +1869,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-3-full-duplex-dialogue-turn-takin">1B.3 Full-Duplex Dialogue, Turn-Taking &amp; Voice Agent Tool-Use Benchmarks (15 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -1914,7 +1961,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>&gt;6,000</strong> spoken queries; <strong>EN + 6 Indic langs</strong></td>
 <td style="text-align: left;">Single/multi-turn Tool Selection (TS), Structure (TCS), <strong>Parameter Filling (PF %)</strong> &amp; refusal</td>
 <td style="text-align: left;">Open research</td>
-<td style="text-align: left;">Famous diagnostic: <code>Qwen2.5-Omni 7B</code> hits <strong>99.75% TS</strong> yet collapses to <strong>0.51% PF</strong> on JSON args</td>
+<td style="text-align: left;">Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B44</strong></td>
@@ -1973,7 +2020,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-4-asr-speaker-diarization-simulta">1B.4 ASR, Speaker Diarization &amp; Simultaneous Speech Translation Benchmarks (9 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2070,7 +2117,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-5-tts-aesthetics-speech-quality-a">1B.5 TTS, Aesthetics &amp; Speech Quality Assessment Benchmarks (7 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2149,7 +2196,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-6-music-reasoning-speech-enhancem">1B.6 Music Reasoning &amp; Speech Enhancement / Separation Benchmarks (5 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2210,7 +2257,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-7-safety-deepfake-anti-spoofing-v">1B.7 Safety, Deepfake Anti-Spoofing &amp; Voice Privacy Benchmarks (14 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2352,7 +2399,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="h3-1b-8-clinical-bioacoustics-industria">1B.8 Clinical, Bioacoustics &amp; Industrial Edge Benchmarks (4 Benchmarks)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (ID / Benchmark Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (ID / Benchmark Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -2405,7 +2452,7 @@ window.MathJax = {
 </table></div>
 <h3 id="h3-1c-seven-saturated-legacy-baselines-">1C. Seven Saturated Legacy Baselines (<code>[Historical / Sanity Baseline Only]</code>)</h3>
 <p>The seven legacy corpora and benchmarks below are saturated or structurally obsolete by late 2026. Never cite them as primary SOTA proof; retain them only for sanity checks or historical comparisons:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (# / Saturated / Legacy Baseline)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (# / Saturated / Legacy Baseline)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">#</th>
@@ -2463,7 +2510,7 @@ window.MathJax = {
 <h2 id="sec-2">2. Closed-Source Technical Reports, System Cards, 2026 Frontier Dossiers &amp; SOTA Snapshots (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Commercial model revisions, safety protocols, and leaderboard standings drift rapidly. This section summarizes the architectural paradigms and guardrails of <strong>10 closed-source families (17 systems)</strong>, while pinning volatile metrics and pricing in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (reference date <strong><code>2026-12-08</code></strong>) under Chapter 14's disclosure rules.</p>
 <h3 id="sec-2-1">2.1 Closed-Source Technical Reports &amp; System Cards Ledger (10 Families / 17 Systems)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Family / Flagship Systems / Primary Citations)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Family / Flagship Systems / Primary Citations)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Family</th>
@@ -2548,7 +2595,7 @@ window.MathJax = {
 <h3 id="sec-2-3">2.3 Core Like-for-Like SOTA Matrices (<code>reports/snapshots/2026-12.json</code>)</h3>
 <h4 id="h4-matrix-a-open-asr-leaderboard-legacy">Matrix A: Open ASR Leaderboard (Legacy 8-Set vs. 2026 9-Set &amp; EN/ZH Unified Frame)</h4>
 <p>This matrix separates the <strong>Legacy 8-Set</strong> (<code>arXiv:2510.06961</code>) from the <strong>2026 Revised 9-Set</strong> (<code>v1.18.0</code>, adding noisy <code>URGENT24</code>, which raises average WER by <code>+0.5–1.8 pp</code> for identical weights). Unmeasured cells stay <code>—</code>, synced to <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Model (Params) / Architecture)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Model (Params) / Architecture)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model (Params)</th>
@@ -2573,7 +2620,7 @@ window.MathJax = {
 <td style="text-align: left;">Conformer / TurboCTC</td>
 <td style="text-align: center;">— (7-lang 7-set <strong>5.51</strong>)</td>
 <td style="text-align: center;">7.41 / 11.79 (EN-v1 board)</td>
-<td style="text-align: center;">13,715 / <strong>21,435</strong></td>
+<td style="text-align: center;">7-set 13,715 / 9-set 21,435</td>
 <td style="text-align: left;"><code>arXiv:2609.20104</code>, Apache-2.0; paper 7-set robust FT 5.72%</td>
 </tr>
 <tr>
@@ -2581,7 +2628,7 @@ window.MathJax = {
 <td style="text-align: left;">AuT / Qwen3 LLM</td>
 <td style="text-align: center;"><strong>5.59</strong></td>
 <td style="text-align: center;">6.15 / 9.93</td>
-<td style="text-align: center;">836 (0.6B hits 2,000x)</td>
+<td style="text-align: center;">9-set H200 836 (0.6B hits 2,000x)</td>
 <td style="text-align: left;">Apache-2.0; LS-other <strong>3.38%</strong> / AISHELL-2 <strong>2.71%</strong> / SpeechIO <strong>2.88%</strong> (<code>2601.21337</code>)</td>
 </tr>
 <tr>
@@ -2605,7 +2652,7 @@ window.MathJax = {
 <td style="text-align: left;">FastConformer / TDT</td>
 <td style="text-align: center;">6.05 / 6.32</td>
 <td style="text-align: center;">— / 6.95 (<code>URGENT24</code> 11.50)</td>
-<td style="text-align: center;">3,386 / <strong>14,320</strong></td>
+<td style="text-align: center;">8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong>; v3 spans 25 EU langs (H200 measured <code>14,320x</code>)</td>
 </tr>
 <tr>
@@ -2629,7 +2676,7 @@ window.MathJax = {
 <p>Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits; <code>2501.14350</code> &amp; <code>2603.10420</code>): <strong><code>FireRedASR2-LLM</code> 2.89%</strong>, <code>FireRedASR-LLM (8.3B)</code> <strong>3.05%</strong>, <code>FireRedASR-AED (1.1B)</code> <strong>3.18%</strong>, <code>Seed-ASR</code> <strong>3.33%</strong>, <code>SenseVoice-L</code> <strong>4.47%</strong>, <code>Paraformer-Large</code> <strong>4.56%</strong>, <code>Whisper-large-v3</code> <strong>9.86%</strong>.</p>
 <h4 id="h4-matrix-b-zero-shot-tts-seed-tts-eval">Matrix B: Zero-Shot TTS (<code>Seed-TTS-Eval</code>) &amp; Neural Codec Reconstruction (<code>LibriSpeech test-clean</code>)</h4>
 <p>Both tables below consolidate former 8-column layouts into compact 5- to 6-column views with zero data loss for clean web and PDF rendering:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Zero-Shot TTS Model (Scale / Open) / test-en WER / SIM-o)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Zero-Shot TTS Model (Scale / Open) / test-en WER / SIM-o)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Zero-Shot TTS Model (Scale / Open)</th>
@@ -2691,7 +2738,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Neural Codec (Causality) / Frame Rate / Bitrate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Neural Codec (Causality) / Frame Rate / Bitrate)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Neural Codec (Causality)</th>
@@ -2714,7 +2761,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz (16-cb)</strong> (Causal)</td>
 <td style="text-align: center;">12.5 Hz / 2.20 kbps</td>
-<td style="text-align: center;">3.21</td>
+<td style="text-align: center;">3.21 self-report, <a href="https://arxiv.org/pdf/2602.10934#page=8">3.19 in MOSS Table 2</a></td>
 <td style="text-align: center;"><strong>0.96</strong></td>
 <td style="text-align: center;"><strong>4.16</strong> / <strong>0.95</strong></td>
 <td style="text-align: center;">— (Apache-2.0)</td>
@@ -2763,7 +2810,7 @@ window.MathJax = {
 </table></div>
 <h4 id="h4-matrix-c-audio-reasoning-full-duplex">Matrix C: Audio Reasoning, Full-Duplex Voice Agents &amp; Omni Benchmarks</h4>
 <p>The table below slims the former 9-column grid to 6 readable columns while retaining every verified score and explicit evaluation mode:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Model (Open Status) / MMAU / MMAR (%))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Model (Open Status) / MMAU / MMAR (%))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model (Open Status)</th>
@@ -2821,7 +2868,7 @@ window.MathJax = {
 <td style="text-align: center;">— / —</td>
 <td style="text-align: center;">55.7</td>
 <td style="text-align: center;"><strong>80.2</strong></td>
-<td style="text-align: left;">83.22 (Short w/ audio); edge full-duplex anchor</td>
+<td style="text-align: left;"><a href="https://arxiv.org/html/2604.27393v1">84.7</a> (Short w/ audio); edge full-duplex anchor</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>LongCat-Flash-Omni (560B/27B)</strong> (Open)</td>
@@ -2868,13 +2915,13 @@ window.MathJax = {
 <p>Key Full-Duplex, Voice Agent &amp; Long-Audio anchors:</p>
 <ul>
 <li><strong>Full-Duplex-Bench v1 / v1.5 / v2 / v3</strong>: In v1, <code>NVIDIA PersonaPlex</code> achieves <strong>0.070 s</strong> smooth latency (Smooth TOR <code>0.992</code>), while <code>NemotronLabs VoiceChat (11B)</code> lowers pause false takeover to <strong>0.153</strong> (synth) / <strong>0.255</strong> (CANDOR) and hits <strong>93.0%</strong> v1.5 backchannel resumption; v2 adds streaming multi-turn automated examination; v3 shows <code>GPT-Realtime</code> at <strong>0.600</strong> Pass@1 / <strong>0.876</strong> tool selection vs cascaded <strong>0.450</strong> / 10.12 s / 33.0% interruption.</li>
-<li><strong>VoiceAgentBench</strong> (<code>2510.07978</code>): Exposes <strong><code>Qwen2.5-Omni 7B</code></strong> achieving <strong>99.75%</strong> tool selection yet collapsing to <strong>0.51%</strong> JSON parameter filling, vs cascaded <code>Whisper-v3 + Qwen3-8B</code> (<strong>82.52%</strong>) and <code>Kimi-Audio 7B</code> (<strong>79.81%</strong>).</li>
+<li><a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench Table 3</a> · Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%.</li>
 <li><strong>$\tau^3$-Voice (late 2026)</strong>: <code>Ava Zero</code> <strong>91.0%</strong> (EN) / <strong>86.0%</strong> (6-lang), <code>phonic-1.1</code> <strong>89.9%</strong>, <code>gpt-live-1</code> <strong>81.7%</strong>, <code>gemini-4-live</code> official Tau Voice v2 <strong>79.6%</strong>, <code>grok-voice-think-fast-1.0</code> <strong>67.3%</strong>, <code>Qwen3.5-Omni-Plus-Realtime</code> <strong>53.7%</strong>, far ahead of early cascaded baselines (<strong>31.2%</strong>).</li>
 <li><strong>Long-Audio Understanding vs Multi-Turn Dialogue Memory</strong>: Standardize hour-scale unedited audio QA on <strong><code>BLAB</code></strong> (<code>2505.03054</code>), <strong><code>AudioMarathon</code></strong> (<code>2510.07293</code>), and <strong><code>VoiceGiraffe</code></strong> (<code>2605.27976</code>, 113.1 h / avg 55.2 min); route multi-turn spoken dialogue memory strictly to <strong><code>Audio MultiChallenge</code></strong> (<code>2512.14865</code>) and <strong><code>Full-Duplex-Bench v2</code></strong> (<code>2510.07838</code>).</li>
 </ul>
 <h3 id="sec-2-4">2.4 Commercial Voice API vs. Self-Hosted GPU Unit Economics (<code>2026-12</code>)</h3>
 <p>All rows normalize to a <strong>5.0-minute, 10-turn workload</strong>: 40% user speech, 40% agent speech, 20% silence, 20% barge-in TTS waste, 2,040 synthesized characters, and a 1,000-token system prompt:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Architecture &amp; Representative Stack / Transport)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Architecture &amp; Representative Stack / Transport)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Architecture &amp; Representative Stack</th>
@@ -2930,7 +2977,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code> (prefix cache hit)</strong></td>
 <td style="text-align: left;">WebRTC</td>
 <td style="text-align: center;"><strong><code>$0.043–$0.110</code></strong></td>
-<td style="text-align: left;">Cached audio input receives a 98.75% discount (<code>$0.40/1M</code>)</td>
+<td style="text-align: left;">Dated budget assumption only. Verify the model, cache fraction, input and output token rates and current offer before quoting a cost.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code> (cache-busting anti-pattern)</strong></td>
@@ -2959,7 +3006,7 @@ window.MathJax = {
 <p>The lockfile <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> spans nine domains (Cat 1–Cat 9), with live counts and 40-hex SHAs authoritative in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</p>
 <p>Its fetcher enforces a <strong>five-tier gate</strong>: <code>permissive</code>, <code>weak_copyleft</code>, <strong><code>strong_copyleft</code></strong> (refused by default to block GPL-3.0 contagion), <code>non_commercial_research</code>, and <code>closed_api_metadata_only</code>, checking out source code only while excluding 42 binary suffixes.</p>
 <p>Distinguish read-only source checkout clearance from production deployment rights. Repositories such as <code>open-mmlab/Amphion</code> and <code>KwaiVGI/LivePortrait</code> hold MIT source trees (<code>permissive</code> for source inspection), yet shipping companion <code>Emilia</code> weights (<code>L05</code>) or bundled <code>InsightFace</code> detectors (<code>L11</code>) still triggers non-commercial traps.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Category / Domain)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Category / Domain)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">Category</th>
@@ -3024,7 +3071,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-3-3">3.3 Complete 25 High-Risk Four-Layer License Traps (<code>L01</code>–<code>L25</code>)</h3>
 <p>Use this checklist as a mandatory pre-launch legal gate across speech, omni, audio generation, edge TTS, and vertical clinical/bioacoustic stacks:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (ID / Project / Repository)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (ID / Project / Repository)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">ID</th>
@@ -3214,7 +3261,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-3-4">3.4 Eighteen Verified Canonical Upstream Repository Migrations</h3>
 <p>Use the verified canonical URLs on the right in all documentation and automation scripts to avoid stale organization names, deprecated clients, or 404 errors:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Stale Shorthand / Old Path / Verified Canonical URL (in SOURCES.lock.json))"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Stale Shorthand / Old Path / Verified Canonical URL (in SOURCES.lock.json))"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Stale Shorthand / Old Path</th>
@@ -3320,7 +3367,7 @@ window.MathJax = {
 <p>On <code>2026-12-08</code>, all 901 unique arXiv identifiers across the repository and audit reports were live-verified against official <code>arxiv.org/abs</code> records. The tables below list only <strong>verified canonical citations</strong>.</p>
 <p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
 <h3 id="sec-4-1">4.1 High-Confusion arXiv IDs, Mis-Mapped Papers &amp; Canonical Benchmark Names</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (Target / Verified Canonical Citation / Name)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Target / Verified Canonical Citation / Name)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Target</th>
@@ -3437,7 +3484,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-4-2">4.2 Key Technical Specifications, Author Attributions &amp; Homonym Disambiguations</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (No. / Model / Paper)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (No. / Model / Paper)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: center;">No.</th>
@@ -3558,7 +3605,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -4247,6 +4294,8 @@ window.MathJax = {
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -4348,6 +4397,26 @@ window.MathJax = {
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -764,6 +779,7 @@ window.MathJax = {
 <p>To suppress loops, <strong>Repetition-Aware Sampling</strong> (following VALL-E 2) penalizes tokens recently seen in window $\mathcal{W}_t$ linearly by count and hard-masks any token hitting the consecutive run cap $M_{\max}$:</p>
 <p id="eq-6-6" class="equation-anchor">$$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,\dots,k), \\ z_{t,k} - \lambda_{\mathrm{rep}}\,\mathrm{count}_{\mathcal{W}_t}(k), & \text{otherwise}, \end{cases} \qquad \tilde{p}_{t,k} = \frac{\exp(\tilde{z}_{t,k}/T_{\mathrm{temp}})}{\sum_{j} \exp(\tilde{z}_{t,j}/T_{\mathrm{temp}})} \tag{6-6}$$</p>
 <p>In <code>E06-01</code> ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{–}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying <a class="eq-ref" href="#eq-6-6">Eq. (6-6)</a> zeroes the twice-repeated token 1's probability from $0.7305$ to <code>0.0</code>.</p>
+<p>The 16-token case is <code>worked_example</code>. The 32-token extension uses peaks 0.55, 1/32 and 0.97.</p>
 <p>In <code>E06-02</code>, cross-attention probing confirms healthy speech maintains $0.9026$ diagonal focus with zero skips, while the skip failure cleanly flags omitted tokens <code>[2, 3]</code> at step 5 and the stutter failure flags stalled steps <code>[5, 6, 7, 8]</code>. Three miniature attention rows visualize these cursor signatures (<code>*</code> denotes peak weight):</p>
 <pre><code class="language-text">Healthy diagonal: t0[* . . .] t1[. * . .] t2[. . * .] t3[. . . *]  → steady rightward cursor
 Word skip / jump: t0[* . . .] t1[. . . *] (middle cols max ≈ 0!)   → omitted tokens
@@ -932,9 +948,10 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <p>On $u \in [0, 1]$, $g(u) = 1 - \frac{\pi}{2}\sin(\frac{\pi}{2}u)$ decreases monotonically across $[1 - \frac{\pi}{2},\, 1] \approx [-0.5708,\, 1]$. Enforcing $f'_{\mathrm{sway}}(u; s) \ge 0$ everywhere by checking both sign regimes gives:</p>
 <ul>
 <li>For $s \le 0$, the minimum occurs at $u=0$: $f'(0; s) = 1 + s \ge 0 \iff s \ge -1$.</li>
-<li>For $s > 0$, the minimum occurs at $u=1$: $f'(1; s) = 1 + s(1 - \frac{\pi}{2}) > 0 \iff s \lt  \frac{2}{\pi - 2} \approx 1.7519$.</li>
+<li>For $s > 0$, the minimum occurs at $u=1$: $f'(1; s) = 1 + s(1 - \frac{\pi}{2}) \ge 0 \iff s \le \frac{2}{\pi - 2} \approx 1.7519$.</li>
 </ul>
-<p>Thus the valid non-reversing domain is $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr)$. At the recommended $s = -1.0$, <a class="eq-ref" href="#eq-6-13">Eq. (6-13)</a> simplifies to $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$.</p>
+<p>Thus the valid non-reversing domain is $s \in \bigl[-1,\, \frac{2}{\pi - 2}\bigr]$. At the recommended $s = -1.0$, <a class="eq-ref" href="#eq-6-13">Eq. (6-13)</a> simplifies to $f_{\mathrm{sway}}(u; -1) = 1 - \cos(\frac{\pi}{2} u)$.</p>
+<p>At the upper endpoint the derivative is $\pi(1-\sin(\pi u/2))/(\pi-2)$, positive inside the interval and zero only at $u=1$. At the lower endpoint it vanishes only at $u=0$. Both grids increase strictly. Very dense grids may lose distinct nodes to rounding.</p>
 <p>In <code>E06-07</code> ($N=8$), the first step tightens from uniform $0.125$ to $\mathbf{0.01921}$, nodes inside $\tau \lt  0.30$ double from $28.57\%$ to $\mathbf{57.14\%}$, and 8-step Euler error on an early-branching multimodal field drops by <strong>$\mathbf{7.04\%}$</strong> ($0.36503 \to 0.33934$).</p>
 <p><strong>Degenerate-limit check</strong>: At $s = 0$, $f_{\mathrm{sway}}(u; 0) \equiv u$ recovers the uniform grid; for $s \lt  -1$, the derivative turns negative at $u=0$, causing illegal time reversal.</p>
 <h4 id="sec-4">4. CFG Extrapolation, Multi-Condition Decoupling, and Formant Overshoot Distortion</h4>
@@ -983,7 +1000,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <ol>
 <li><strong>Read panel <code>(a)</code> unclipped guided log-spectral envelope</strong>: The horizontal dotted line marks the <strong><code>0 dBFS Clipping / Saturation Redline</code></strong> (digital full-scale ceiling). At $w_{\mathrm{cfg}}=1.0$ (dotted gray), formants stay flat and muffled; at $w_{\mathrm{cfg}}=2.0$ (solid green), peaks stay crisp beneath <code>0 dBFS</code>; pushing to $w_{\mathrm{cfg}}=5.0$ or $8.0$ (rust dash-dot) blows low-frequency formants far past <code>0 dBFS</code> (hard clipping) and amplifies <code>3–8 kHz</code> high-frequency ripples.</li>
 <li><strong>Trace panel <code>(b)</code> dual-axis inverted-U trade-off</strong>: Left rust axis plots spectral overshoot RMS error (<code>↓ lower better</code>); right blue axis plots text–speech alignment (<code>↑ higher better</code>). Alignment follows an inverted U while spectral distortion climbs monotonically past $w > 2$.</li>
-<li><strong>Match the sweet spot to the audition table below</strong>: Panel <code>(b)</code> shades <strong><code>w ∈ [1.5, 2.5]</code></strong> on the spectral proxy; under $40\%$ conditioning ambiguity in real speech and Group B clips below, the balanced sweet spot shifts slightly to <strong><code>w_cfg ∈ [2.0, 3.0]</code></strong> (<code>cfg_strength = w_cfg - 1 ∈ [1.0, 2.0]</code> in F5-TTS), with metallic clipping emerging rapidly above $3.5$.</li>
+<li><strong>Separate the spectral approximation from the clips.</strong> <a class="fig-ref" href="#fig-32">Figure 32</a>(b) highlights 1.5–2.5 for its proxy. The three synthetic clips also vary formant bandwidth, harmonic decay, amplitude, breath and overdrive. They illustrate a possible failure without establishing a universal CFG threshold.</li>
 </ol>
 <blockquote>
 <p><strong>⚠️ Volume Safety Warning &amp; Audition Guide (Group B: CFG Overshoot Comparison, Shared Gain <code>0.9565</code>)</strong>: <strong>Lower your playback volume before playing the third clip (<code>w8</code>)!</strong> Rendered by <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a> as four sequential vowels (<code>0.0–0.6 s /a/</code>, <code>0.6–1.2 s /i/</code>, <code>1.2–1.8 s /e/</code>, <code>1.8–2.4 s /o/</code>), all three $16\ \mathrm{kHz}$ mono WAVs <strong>strictly share export gain <code>0.9565</code></strong> (zero per-file peak normalization) to expose the true <code>+7.3 dB</code> surge and clipping at $w_{\mathrm{cfg}}=8.0$:</p>
@@ -1023,7 +1040,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listening Takeaway</strong>: Excessive CFG does not merely "turn up the volume"—it pushes formant peaks above <code>0 dBFS</code> and nearly triples high-frequency buzz above <code>2.4 kHz</code> (<code>10.1% → 28.9%</code>). Whenever production TTS sounds tinny or metallic, first dial <code>w_cfg</code> back into the <code>1.5–3.0</code> sweet spot.</p>
+<p><strong>Listening takeaway.</strong> In clip 3, 2.35× overdrive pushes 14.35% of samples outside ±0.92 before limiting. After limiting and edge fades, 14.36% meet $\lvert x\rvert\ge0.919$ before export gain. PCM peaks at −1.11 dBFS, with zero full-scale samples. A paired control using unit drive keeps the ODE overshoot at 0.4822 and reduces the threshold fraction to 0.03%. The file can retain distortion despite peak headroom.</p>
 </blockquote>
 <figure id="fig-33" class="book-figure"><a class="figure-original" href="../figures_en/fig33_ch06_seed_tts_frontier.png" title="Open full-size figure"><img alt="Figure 33: Seed-TTS-Eval zero-shot voice cloning intelligibility and speaker-similarity Pareto frontier" src="../figures_en/fig33_ch06_seed_tts_frontier.png" /></a><figcaption>Figure 33: Seed-TTS-Eval zero-shot voice cloning intelligibility and speaker-similarity Pareto frontier</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-33">Figure 33</a></strong>:</p>
@@ -1336,9 +1353,9 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 \end{aligned} \tag{6-24}$$</p>
 <p><strong>Degenerate-limit and falsifiable checks</strong>:</p>
 <ol>
-<li><strong>Strict non-positivity</strong>: Because $q = y_u$ appears inside the denominator sum, $\mathrm{GOP}_{\mathrm{SF}} \le 0$ always holds, with values closer to $0$ indicating cleaner pronunciation.</li>
-<li><strong>Automatic substitution diagnosis</strong>: The winning competitor $q^* = \arg\max_q \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$ directly identifies which phoneme the learner substituted.</li>
-<li><strong>Boundary-shift immunity</strong>: Whether phoneme $y_u$ arrives early, stretches, or shifts late, monotonic CTC path summation automatically tracks its true location, eliminating alignment-drift false alarms.</li>
+<li><strong>Sign.</strong> If the canonical sequence has a valid path, its likelihood occurs in the denominator. The score is non-positive and measures support relative to reachable competitors.</li>
+<li><strong>Competition.</strong> The best alternative is a diagnostic hypothesis. Repeated adjacent labels require an intervening blank. Report the number of reachable substitutions. If none are reachable and deletion is disabled, a zero score is inconclusive.</li>
+<li><strong>Counterexample.</strong> With two frames, each assigning $(0.01,0.01,0.98)$ to blank, A and B, the canonical AB has probability $0.0098$. BB is impossible, so the first score is 0. Allowing deletion adds the probability of B, $0.98$, giving $\ln(0.0098/0.9898)\approx-4.61512$. Summing alignments reduces sensitivity to fixed boundaries but cannot restore missing paths.</li>
 </ol>
 <p><strong>Minimal 6-frame verification (<code>E06-17</code>)</strong>: Over 4 phonemes (1:<code>/k/</code>, 2:<code>/ae/</code>, 3:<code>/t/</code>, 4:<code>/e/</code>) plus blank 0, target <code>/k/ /ae/ /t/</code>, $T=6$ frames:</p>
 <ul>
@@ -1351,7 +1368,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <ol>
 <li><strong>Read panel <code>(a)</code> phoneme frame-posterior heatmap</strong>: Across <code>t=0..15</code> (<code>20 ms/frame</code>), the dark-blue energy inside the dashed rust window <code>t=7..10</code> shifts off target <code>/i:/</code> onto <code>/I/</code> (<code>Vowel Misread (/i:/ → /I/)</code>).</li>
 <li><strong>Check the green <code>GOP-SF</code> bars in panel <code>(b)</code></strong>: Note <strong><code>↑ Near 0 = accurate pron.</code></strong> and the dotted red alert line <code>GOP &lt; -1.0 nats</code>. Alignment-free <code>GOP-SF</code> keeps all three correctly spoken consonants <code>/s/</code>, <code>/p/</code>, and <code>/tʃ/</code> at <code>0.00</code>, flagging only the misread vowel <code>/i:/</code> at <code>-2.22</code>.</li>
-<li><strong>Compare the hatched amber <code>+1 Frame Shift</code> bars</strong>: Shifting forced-alignment boundaries by just <code>1</code> frame (<code>20 ms</code>) drags all three valid consonants down to <code>-1.84</code>, <code>-1.84</code>, and <code>-1.23</code> past the alert threshold—proving why full CTC path marginalization cleanly decouples mispronunciations from boundary drift.</li>
+<li><strong>Compare the hatched amber <code>+1 Frame Shift</code> bars</strong>: Shifting forced-alignment boundaries by just <code>1</code> frame (<code>20 ms</code>) drags all three valid consonants down to <code>-1.84</code>, <code>-1.84</code>, and <code>-1.23</code> past the alert threshold—illustrating reduced sensitivity to a shifted boundary in this example.</li>
 </ol>
 <h4 id="sec-2-4">2. Zero-Shot Diagnostic LLMs (<code>TextPA</code>) and Automatic Singing Quality Assessment (<code>VocalCritic</code> / <code>VocalVerse</code>)</h4>
 <p>Scalar GOP scores tell students a phoneme lost points, not whether tongue height or breath support caused the error. Recent CAPT and automatic singing quality assessment (SQA) systems therefore target <strong>interpretable multi-dimensional feedback</strong>:</p>
@@ -1362,7 +1379,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </ul>
 <h3 id="sec-6-4-5">6.4.5 Failure Boundary</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free <code>GOP-SF</code> eliminates boundary drift at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.</p>
+<p><strong>Failure Boundary</strong>: Attribute factorization without adversarial or mutual-information penalties still leaks speaker timbre during cross-gender or extreme-emotion transfer. Multi-speaker podcast synthesis drifts in speaker identity beyond $10\text{–}15$ minutes without long-context anchors. Meanwhile, segmentation-free <code>GOP-SF</code> can reduce sensitivity to boundary shifts at a cost linear in vocabulary size $|\mathcal{V}|$ per slot, requiring Top-$K$ competitor pruning or lattice reuse on long utterances to meet interactive latency budgets.</p>
 </blockquote>
 <hr />
 <h2 id="sec-6-5">6.5 TTS Failure Modes, Reward Signal Interfaces (Zero RL Derivation), and 18 Exercises (E06-01 to E06-18)</h2>
@@ -1410,6 +1427,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <li><strong>Balanced healthy candidate</strong> (<code>WER=1.5%</code>, <code>SIM-o=0.78</code>, duration ratio <code>1.03</code>, zero loops): scores $\mathbf{0.9186}$ under balanced weights $(0.45, 0.30, 0.15, 0.10)$.</li>
 <li><strong>Robotic-spelling hacker candidate</strong>: stretches duration $1.65\times$ and collapses timbre to <code>SIM-o=0.35</code> to shave <code>WER=0.5%</code>. Balanced weights correctly penalize it to $0.7078$, yet WER-heavy weights $(0.90, 0.04, 0.03, 0.03)$ award it a deceptive <strong>$\mathbf{0.9505}$</strong>—opening a <strong>$\mathbf{0.6005}$ hacking gap</strong> above its worst component ($0.35$).</li>
 </ul>
+<p>With WER-heavy weights the healthy sample still leads at 0.9760. Only the WER-only comparison below reverses this ranking.</p>
 <p>Reward interfaces handed to Chapter 10 §10.4 policy optimizers must therefore report <strong>minimum-component guards and anti-hacking constraints</strong> alongside scalar totals so reducing <code>test-hard</code> CER never sacrifices natural voice quality.</p>
 <h3 id="sec-6-5-2">6.5.2 Master Table of Falsifiable One-Sentence Failure Boundaries</h3>
 <p>Before running the 18 zero-GPU exercises, review this quick-reference audit of all five core mechanisms in Chapter 6:</p>
@@ -1457,8 +1475,8 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 </table></div>
 <h3 id="sec-6-5-3">6.5.3 18 Zero-GPU Exercises (E06-01 to E06-18)</h3>
 <p>All 18 exercises provide deterministic, pure-NumPy, zero-GPU verification via <a href="../codes/chapters/ch06/chapter06_experiments.py"><code>chapter06_experiments.py</code></a>, backed by kernels <a href="../codes/chapters/ch06/core/tts_align_prosody.py"><code>tts_align_prosody.py</code></a> and <a href="../codes/chapters/ch06/core/tts_flow_g2p.py"><code>tts_flow_g2p.py</code></a> and audio suite <a href="../codes/chapters/ch06/examples/generate_ch06_audio.py"><code>generate_ch06_audio.py</code></a>. Run the following from the repository root to reproduce all 18 results and verify all 6 WAVs in under $0.3\ \mathrm{s}$:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch06.chapter06_experiments
-.venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch06.chapter06_experiments --lang en
+.venv/bin/python -m codes.chapters.ch06.examples.generate_ch06_audio --check --lang en
 </code></pre>
 <p>The table below organizes all $18$ exercises into a <strong>4-tier progressive roadmap</strong>; beginners should start with Tier 1 warm-ups and advance layer by layer:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Learning Tier / Exercise IDs)"><table>
@@ -1967,7 +1985,7 @@ Details at https://example.com/docs/tts.
 <h4 id="e06-18-heading">E06-18: <code>[Advanced Synthesis]</code> ★ Multi-Objective TTS Reward Interface and Single-Metric Reward Hacking (Zero RL Derivation)</h4>
 <p><strong>Problem</strong>: A scalar TTS reward interface normalizes four signals into $[0, 1]$ and combines them via $R_{\mathrm{TTS}} = \sum_{j=1}^4 w_j r_j$:</p>
 <p>$$r_{\mathrm{intel}} = \mathrm{clip}(1-\mathrm{WER}, 0, 1),\quad r_{\mathrm{sim}} = \mathrm{clip}(\mathrm{SIM\text{-}o}, 0, 1),\quad r_{\mathrm{dur}} = \exp(-2|\ln\rho|),\quad r_{\mathrm{stab}} = \exp(-0.75\,N_{\mathrm{loop}})$$</p>
-<p>where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compute and compare scores under balanced weights <code>(0.45, 0.30, 0.15, 0.10)</code> versus WER-heavy weights <code>(0.90, 0.04, 0.03, 0.03)</code> across three candidates:</p>
+<p>where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compare all three candidates under balanced weights <code>(0.45, 0.30, 0.15, 0.10)</code>, WER-heavy weights <code>(0.90, 0.04, 0.03, 0.03)</code> and WER alone <code>(1, 0, 0, 0)</code>.</p>
 <ul>
 <li><strong>Balanced healthy speech</strong>: $\mathrm{WER} = 1.5\%$, $\mathrm{SIM\text{-}o} = 0.78$, $\rho = 1.03$, $N_{\mathrm{loop}} = 0$;</li>
 <li><strong>Robotic-spelling hacker</strong>: $\mathrm{WER} = 0.5\%$, $\mathrm{SIM\text{-}o} = 0.35$, $\rho = 1.65$, $N_{\mathrm{loop}} = 0$;</li>
@@ -2000,7 +2018,8 @@ Details at https://example.com/docs/tts.
 <li>Looping: <strong><code>0.6661</code></strong>.</li>
 </ul>
 </li>
-<li><strong>Step 3 (WER-heavy <code>(0.90, 0.04, 0.03, 0.03)</code> inversion)</strong>: The robotic hacker jumps to <strong><code>0.9505</code></strong>—overtaking healthy speech despite its <code>0.3500</code> timbre collapse—opening a <strong><code>0.6005</code></strong> hacking gap (<code>0.9505 - 0.3500</code>).</li>
+<li><strong>Step 3. WER-heavy scores</strong> for healthy, robotic and looping speech are 0.9760, 0.9505 and 0.7509. The robotic sample still trails. Its gap $0.9505-0.3500=0.6005$ compares its own composite and weakest component.</li>
+<li><strong>Step 4. WER alone</strong> gives 0.9850, 0.9950 and 0.7800 in the same order. Only here does robotic speech overtake healthy speech.</li>
 </ul>
 </details>
 <hr />
@@ -2042,7 +2061,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2731,6 +2750,8 @@ Details at https://example.com/docs/tts.
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2832,6 +2853,26 @@ Details at https://example.com/docs/tts.
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

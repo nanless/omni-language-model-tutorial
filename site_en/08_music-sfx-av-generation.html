@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -614,7 +629,7 @@ window.MathJax = {
 <ol>
 <li><strong>AdaLN-Zero identity "water valve" by hand</strong>: Picture residual gate $\boldsymbol{\alpha}$ as a valve at each sub-block outlet—tightly shut at step 0 ($\boldsymbol{\alpha}=\mathbf{0}$) so latents stream untouched along the residual trunk with zero gradient decay across dozens of layers. For $\mathbf{h} = [1.0, 3.0]^\top$, affine-free LayerNorm subtracts mean $2.0$ and divides by standard deviation $1.0$, yielding $\bar{\mathbf{h}} = [-1.0, 1.0]^\top$; zero-initialized gates turn the block into exact identity $\mathbf{x}_{\mathrm{out}} = \mathbf{x}$. Once trained, given $\boldsymbol{\gamma} = [0.5, -0.5]^\top$ and $\boldsymbol{\beta} = [2.0, -1.0]^\top$:
    $$\tilde{\mathbf{h}} = (1 + \boldsymbol{\gamma}) \odot \bar{\mathbf{h}} + \boldsymbol{\beta} = \begin{bmatrix} 1.5 \times (-1.0) + 2.0 \\ 0.5 \times 1.0 + (-1.0) \end{bmatrix} = \begin{bmatrix} 0.5 \\ -0.5 \end{bmatrix}$$</li>
-<li><strong>Low-SNR robustness of $v$-prediction</strong>: Under cosine schedule $\alpha_\tau = \sin(\tfrac{\pi}{2}\tau)$ and $\sigma_\tau = \cos(\tfrac{\pi}{2}\tau)$, noisy time $\tau = 0.05$ gives $\alpha_{0.05} \approx 0.07846$ and $\sigma_{0.05} \approx 0.99692$ ($-22.08\ \mathrm{dB}$ SNR). Inverting classic $\epsilon$-prediction via $\hat{\mathbf{z}}_1 = (\mathbf{z}_\tau - \sigma_\tau \hat{\boldsymbol{\epsilon}})/\alpha_\tau$ amplifies prediction error by $1/\alpha_{0.05} \approx 12.75\times$; inverting $v$-prediction via $\hat{\mathbf{z}}_1 = \alpha_\tau \mathbf{z}_\tau - \sigma_\tau \hat{\mathbf{v}}_\tau$ scales error by only $\sigma_{0.05} \approx 0.9969 \lt  1$, eliminating low-SNR gradient explosions.</li>
+<li><strong>Low-SNR inversion</strong>. Let $\alpha_\tau=\sin(\pi\tau/2)$ and $\sigma_\tau=\cos(\pi\tau/2)$. At $\tau=0.05$ the SNR is about $-22.08\ \mathrm{dB}$. Holding the noisy input fixed, adding $0.001$ to each prediction changes the reconstructed signal by about $-0.012706$ for noise and $-0.000997$ for velocity. This comparison concerns inversion alone.</li>
 <li><strong>Dual-CFG independent two-modality velocity addition</strong>: Single-scalar CFG pulls visual rhythm and textual timbre together with one knob; Dual-CFG decomposes them on a 2D plane, giving visual increment $\Delta\mathbf{v}_v$ and text increment $\Delta\mathbf{v}_t$ separate knobs $(w_v, w_t)$. With unconditional $\mathbf{v}(\varnothing,\varnothing) = [0.2, -0.1]^\top$, video-only $[0.8, 0.3]^\top$ ($\Delta\mathbf{v}_v = [0.6, 0.4]^\top$), and video+text $[0.9, 0.8]^\top$ ($\Delta\mathbf{v}_t = [0.1, 0.5]^\top$), setting $(w_v, w_t) = (2.0, 3.0)$ adds directly:
    $$\tilde{\mathbf{v}} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix} + 2.0\begin{bmatrix} 0.6 \\ 0.4 \end{bmatrix} + 3.0\begin{bmatrix} 0.1 \\ 0.5 \end{bmatrix} = \begin{bmatrix} 1.7 \\ 2.2 \end{bmatrix}$$
    Whenever $w_v = w_t = w_{\mathrm{cfg}}$, the intermediate $\mathbf{v}(\mathbf{c}_v,\varnothing)$ cancels identically, collapsing cleanly to single-condition CFG.</li>
@@ -670,10 +685,10 @@ window.MathJax = {
 <p>For local <strong>audio inpainting or DAW repainting</strong>, let $\mathbf{z}_{\mathrm{known}} \in \mathbb{R}^{T\times D}$ be the original latent and $\mathbf{m}_{\mathrm{bin}} \in \{0, 1\}^{T}$ mark edited frames (<code>1</code>) vs. preserved context (<code>0</code>).</p>
 <p>Why not paste clean $\mathbf{z}_{\mathrm{known}}$ directly into preserved frames? At $\tau = 0.2$, masked frames sit in 80% noise; pasting 100% clean context right beside them creates a jarring SNR cliff that disrupts DiT self-attention. Preserved frames must therefore be clamped onto the matching-SNR OT-CFM linear bridge at every step:</p>
 <p id="eq-8-8" class="equation-anchor">$$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-8}$$</p>
-<p>At $\tau = 1$, preserved frames return exactly to $\mathbf{z}_{\mathrm{known}}$ (<code>0.0</code> error) while repainted regions blend smoothly under global self-attention. In <code>E08-06</code>, repainting 12 central frames inside a 32-frame latent gives <code>0.0</code> context error and cuts seam discontinuity by $74\%$ vs. zero-cut splicing.</p>
+<p>At $\tau=1$, <a class="eq-ref" href="#eq-8-8">Eq. (8-8)</a> restores visible frames exactly. Recovery inside the mask depends on the velocity field. <code>E08-06</code> checks clamping separately, then uses visible boundaries to distinguish integration error from recovery error.</p>
 <p>Because high-dimensional audio DiTs converge slowly under cross-modal conditioning, <strong>Representation Alignment (REPA)</strong> (Yu et al., <code>arXiv:2410.06940</code>) aligns intermediate DiT layer-$l$ states $\mathbf{h}_{t}^{(l)}$ via lightweight projector $h_\phi$ to frozen SSL audio teacher features $\mathbf{y}_t^*$ (such as MERT or ATST-Frame):</p>
 <p id="eq-8-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$</p>
-<p>In <code>E08-07</code>, analytic gradients of <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> match central finite differences to $1.14\times 10^{-11}$, and 60 optimization steps raise mean cosine alignment monotonically from $0.0420$ to $0.5843$.</p>
+<p>In <code>E08-07</code>, a finite difference checks one projector weight in <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a>. Mean cosine rises from $0.0420$ to $0.5843$ over 60 updates despite 16 decreases.</p>
 <figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" title="Open full-size figure"><img alt="Figure 41: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup" src="../figures_en/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>Figure 41: 2D vector-field comparison of straight OT-CFM vs. curved diffusion truncation drift and REPA intermediate-layer training speedup</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-41">Figure 41</a></strong> in three steps to pair OT-CFM inference speed with REPA training speed:</p>
 <ol>
@@ -969,7 +984,7 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>EBU R37 (Strict Lip-Sync)</strong></td>
-<td><strong>$[-60,\; +40]\ \mathrm{ms}$</strong> (matches Eq. <code>17-4</code>)</td>
+<td><strong>$[-60,\; +40]\ \mathrm{ms}$</strong> (matches Eq. <code>18-4</code>)</td>
 <td>$[-40,\; +60]\ \mathrm{ms}$</td>
 <td>Close-up talking avatars, hard transient Foley</td>
 </tr>
@@ -1291,6 +1306,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <p>It then applies <strong>test-time compute scaling (Best-of-$k$ reranking)</strong>: frozen <strong>CLAP</strong> (or ImageBind for visual prompts) paired with reference-free <strong>SAM-Audio-Judge (SAJ)</strong> scores all $k = 8$ candidates and outputs the highest-ranked separation.</p>
 <h3 id="sec-8-4-3">8.4.3 Dual-Stem Energy Conservation, SI-SDR Scale Invariance, and Best-of-k Reranking</h3>
 <h4 id="sec-1-7">1. SI-SDR Derivation and Positive Scale-Invariance Proof</h4>
+<p><a class="eq-ref" href="#eq-8-19">Eq. (8-19)</a> acts on the supplied vectors. <code>E08-14</code> centers each signal and normalizes each to unit norm. A centered reference energy below $10^{-12}$ raises an error. Zero estimate or projection gives $-\infty$. A residual power floor of $10^{-12}$ caps the normalized score at $120\ \mathrm{dB}$. For reference $[1,-1]$ and estimate $[2,0]$, the raw score is $0\ \mathrm{dB}$ and centering gives positive infinity. The floor alone after centering gives $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$, or $120\ \mathrm{dB}$ with normalization.</p>
 <p>Because mild overall gain differences do not affect perceived separation quality, evaluation uses <strong>Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)</strong>. A 2D right triangle gives immediate geometric intuition: project estimate $\hat{\mathbf{s}}$ orthogonally onto true target $\mathbf{s}$ to get shadow $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ and perpendicular error $\mathbf{e}_{\mathrm{noise}}$, so SI-SDR is $10\log_{10}(\text{shadow}^2 / \text{error}^2)$. Scaling $\hat{\mathbf{s}}$ by any $c > 0$ scales both legs of similar triangles identically, leaving the ratio untouched:</p>
 <p id="eq-8-19" class="equation-anchor">$$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$</p>
 <p>Verify <strong>strict positive scale invariance</strong> step by step for any scalar gain $c > 0$ ($\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$):</p>
@@ -1410,7 +1426,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 </table></div>
 <h3 id="sec-8-5-2">8.5.2 16 Zero-GPU Exercises (E08-01 to E08-16)</h3>
 <p>All 16 exercises run deterministically in pure NumPy without a GPU via <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>, backed by <a href="../codes/chapters/ch08/core/flow_matching_dit.py"><code>flow_matching_dit.py</code></a>, <a href="../codes/chapters/ch08/core/av_sync_sam_audio.py"><code>av_sync_sam_audio.py</code></a>, and the 6-clip audio generator <a href="../codes/chapters/ch08/examples/generate_ch08_audio.py"><code>generate_ch08_audio.py</code></a>. Run from the repository root to verify all 16 results in under $0.1\ \mathrm{s}$:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch08.chapter08_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch08.chapter08_experiments --lang en
 .venv/bin/python -m codes.chapters.ch08.examples.generate_ch08_audio --check
 </code></pre>
 <p>All 16 exercises keep stable IDs (preserving cross-chapter anchors) and follow a <strong>four-tier progressive roadmap</strong>. Start with the 5-minute pencil-and-paper warm-ups, then step through core derivations, zero-GPU labs, and frontier audio-visual separation challenges:</p>
@@ -1468,7 +1484,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Running <code>.venv/bin/python -m codes.chapters.ch08.chapter08_experiments</code> for <code>E08-01</code> confirms:</p>
+<p>Running <code>.venv/bin/python -m codes.chapters.ch08.chapter08_experiments --lang en</code> for <code>E08-01</code> confirms:</p>
 <ul>
 <li>Zero-init max output error is exact <strong><code>0.0</code></strong>, with central finite-difference $8\times 8$ Jacobian deviation from $\mathbf{I}_8$ at just <strong><code>1.4×10^-10</code></strong>;</li>
 <li>
@@ -1501,9 +1517,9 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p><a class="eq-ref" href="#eq-8-4">Eq. (8-4)</a> ($\hat{\mathbf{z}}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau$) reconstructs $\mathbf{z}_1$ to floating-point machine zero (<strong><code>2.22×10^-16</code></strong> in <code>E08-02</code>). At $\tau = 0.05$, inverting $\epsilon$-prediction via $(\mathbf{z}_\tau - \sigma_\tau\hat{\boldsymbol{\epsilon}})/\alpha_\tau$ amplifies error by <strong>$1/\alpha_{0.05} \approx 12.7455\times$</strong>, whereas $v$-prediction scales error by only <strong>$\sigma_{0.05} \approx 0.9969 \lt  1$</strong>.</p>
+<p><a class="eq-ref" href="#eq-8-4">Eq. (8-4)</a> ($\hat{\mathbf{z}}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau$) reconstructs $\mathbf{z}_1$ to floating-point machine zero (<strong><code>2.22×10^-16</code></strong> in <code>E08-02</code>). Holding $\mathbf{z}_\tau$ fixed gives $\delta\hat{\mathbf{z}}_1=-(\sigma_\tau/\alpha_\tau)\delta\hat{\boldsymbol{\epsilon}}$ and $\delta\hat{\mathbf{z}}_1=-\sigma_\tau\delta\hat{\mathbf{v}}$. At $\tau=0.05$ the gains are $12.7062$ and $0.9969$. Their ratio $1/\alpha_\tau\approx12.7455$ also describes perturbations to the entire numerator. At $\tau=0.5$ the noise gain is $1$.</p>
 <ul>
-<li><strong>Engineering takeaway</strong>: Eliminating the $1/\alpha_\tau$ singularity near pure noise lets diffusion models such as Stable Audio train stably across the entire SNR span.</li>
+<li><strong>Engineering takeaway</strong>. Velocity inversion stays finite at zero SNR. Training stability also depends on the optimizer and network.</li>
 </ul>
 </details>
 <p><a id="e08-03"></a></p>
@@ -1641,22 +1657,22 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <p>In <code>chapter08_experiments.py</code>, a smooth $32$-frame, $6$-channel sinusoidal latent $\mathbf{z}_{\mathrm{known}}$ has its central $12$ frames $[10, 22)$ masked and repainted from noise (seed <code>806</code>) via 16-step Midpoint masked-ODE clamping preserved frames to <a class="eq-ref" href="#eq-8-8">Eq. (8-8)</a>.</p>
 <ol>
 <li>Explain from §8.1.3 why preserved frames must be clamped to $(1-\tau)\mathbf{z}_0 + \tau\mathbf{z}_{\mathrm{known}}$ rather than pasting clean $\mathbf{z}_{\mathrm{known}}$ directly.</li>
-<li>Run the script to verify unmasked context error, inpainted RMSE, and seam jump reduction across frames $9 \to 10$ vs. a zero-cut splice.</li>
+<li>Compare preservation, integration and recovery errors and the jump between frames 9 and 10.</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <p>At flow time $\tau$, the DiT expects the entire input sequence to sit at one uniform SNR level; clamping known frames onto the same-$\tau$ linear bridge prevents an SNR cliff while returning exactly to $\mathbf{z}_{\mathrm{known}}$ at $\tau = 1$.</p>
-<p><strong>Common pitfall</strong>: Pasting preserved context back only at the final step $\tau = 1$ without intermediate bridge clamping—leaving the repainted span blind to boundary context and creating an audible click.</p>
+<p><strong>Common pitfall</strong>. A velocity field with access to hidden ground truth cannot establish recovery from missing data.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>Pasting clean $\mathbf{z}_{\mathrm{known}}$ next to 80% noise at $\tau = 0.2$ introduces an artificial amplitude and SNR cliff that disrupts self-attention. <a class="eq-ref" href="#eq-8-8">Eq. (8-8)</a> keeps all frames on a uniform-$\tau$ manifold while guaranteeing $(1-1)\mathbf{z}_0 + 1\cdot\mathbf{z}_{\mathrm{known}} = \mathbf{z}_{\mathrm{known}}$ at $\tau = 1$.</p>
+<p>Use a known endpoint to check clamping. For recovery, erase the masked frames and linearly interpolate $h$ between frames 9 and 22. Solving $dz/d\tau=h-z$ gives $d[e^\tau(z-h)]/d\tau=0$, hence $z(1)=h+(z_0-h)/e$. For $h=1,z_0=0$, Euler gives $1$ in one step and $0.75$ in two.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p><strong>Step 2 · Zero-GPU Seam Audit</strong> (verified via <code>E08-06</code>): At $\tau = 1$, all 20 preserved frames hold exact <strong><code>0.0</code></strong> max error and the 12 repainted frames converge to <strong><code>0.0</code></strong> RMSE. Seam jump $\|\mathbf{z}[10] - \mathbf{z}[9]\|_2$ drops from <strong><code>1.5171</code></strong> (zero-cut splice click) to <strong><code>0.3938</code></strong>—a <strong><code>74.0%</code></strong> reduction.</p>
+<p><strong>Step 2 · Error comparison</strong>. In <code>E08-06</code> all 20 preserved frames are exact. Inside the mask, 16 midpoint steps give RMSE $0.000303$ against the analytic solution and $0.694878$ against hidden truth. The seam jump $\|\mathbf{z}[10]-\mathbf{z}[9]\|_2$ drops from $1.5171$ with a zero cut to $1.4831$. This measures only latent displacement.</p>
 <ul>
-<li><strong>Parameter exploration</strong>: Reduce <code>n_steps</code> to <code>2</code> with <code>euler</code> in code to watch inpainted RMSE and boundary clicks grow under rotational velocity fields.</li>
+<li><strong>Parameter exploration</strong>. Two Euler steps raise integration RMSE to $0.142189$ but reduce recovery RMSE to $0.584875$. How might discretization partly offset model bias?</li>
 </ul>
 </details>
 <p><a id="e08-07"></a></p>
@@ -1677,7 +1693,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p><strong>Step 2 · Zero-GPU Check</strong> (verified via <code>E08-07</code>): Entry <code>(2, 5)</code> analytic gradient matches central finite differences to <strong><code>1.14×10^-11</code></strong>, and 60 optimization steps lift 24-frame mean cosine alignment monotonically from <strong><code>0.0420</code></strong> to <strong><code>0.5843</code></strong>.</p>
+<p><strong>Step 2 · Zero-GPU check</strong>. In <code>E08-07</code>, the finite difference error at <code>(2, 5)</code> is about $1.14\times10^{-11}$. With seed 807 and learning rate 0.5, 24-frame mean cosine rises from 0.041993 to 0.584331 over 60 updates. The trace shows 16 decreases, the largest from 0.582974 at step 53 to 0.556709 at step 54.</p>
 <ul>
 <li><strong>Engineering takeaway</strong>: Injecting frozen MERT/ATST semantics into intermediate layers produces the convergence-acceleration trend sketched in <a class="fig-ref" href="#fig-41">Figure 41</a>(b)'s schematic (that figure is a pedagogical illustration, not a measurement).</li>
 </ul>
@@ -2006,7 +2022,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2695,6 +2711,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2796,6 +2814,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -1310,10 +1325,21 @@ docker compose up --build
 <li><strong>LiveKit Agents Native MCP</strong>: Attach Streamable HTTP or SSE endpoints directly via <code>AgentSession(..., mcp_servers=[mcp.MCPServerHTTP(url=...)])</code>.</li>
 <li><strong>Pipecat MCP</strong>: Use <code>MCPClient</code> and <code>pipecat-ai-mcp-server</code> to register remote tools into <code>LLMContext</code> and <code>ToolsSchema</code> with full barge-in cancellation support.</li>
 </ul>
+<p>Run the local fixture in a separate environment with <code>mcp==1.27.0</code> and <code>python-dotenv</code>. Put <code>MCP_SERVER_URL=http://127.0.0.1:8765/mcp</code> in the same local <code>.env</code> as HB-07 §2.1. Save the example as <code>orders.py</code> there and run <code>python orders.py</code>. The remote HTTPS configuration below is a separate illustration. A hosted service cannot reach this loopback address.</p>
 <pre><code class="language-python"># Minimal runnable Voice MCP server (MIT: modelcontextprotocol/python-sdk) &amp; framework wiring
 from mcp.server.fastmcp import FastMCP
 
-mcp_srv = FastMCP(&quot;voice-order-tools&quot;)
+import os
+from urllib.parse import urlsplit
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+MCP_URL = os.environ[&quot;MCP_SERVER_URL&quot;]
+endpoint = urlsplit(MCP_URL)
+if (endpoint.scheme, endpoint.hostname, endpoint.path) != (&quot;http&quot;, &quot;127.0.0.1&quot;, &quot;/mcp&quot;) or not endpoint.port:
+    raise ValueError(&quot;Expected http://127.0.0.1:PORT/mcp&quot;)
+mcp_srv = FastMCP(&quot;voice-order-tools&quot;, host=endpoint.hostname, port=endpoint.port,
+                  streamable_http_path=endpoint.path)
 
 
 @mcp_srv.tool()
@@ -1327,7 +1353,7 @@ async def lookup_order_status(order_id: str) -&gt; dict:
 # session = AgentSession(
 #     vad=silero.VAD.load(),
 #     llm=openai.realtime.RealtimeModel(),
-#     mcp_servers=[mcp.MCPServerHTTP(url=&quot;http://127.0.0.1:8080/mcp&quot;)],
+#     mcp_servers=[mcp.MCPServerHTTP(url=MCP_URL)],
 # )
 
 # 2) OpenAI Realtime Remote MCP session.update payload (server-side execution)
@@ -1427,7 +1453,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2116,6 +2142,8 @@ async def test_barge_in_backchannel_and_generation_fence():
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2217,6 +2245,26 @@ async def test_barge_in_backchannel_and_generation_fence():
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

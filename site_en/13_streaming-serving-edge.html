@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -527,7 +542,7 @@ window.MathJax = {
 <p>Second, why do omni models obey a three-subsystem heterogeneous quantization law? Finally, how do few-step flow distillation, dynamic pruning, and edge runtimes with sliding KV windows and RoPE suffix shifting sustain real-time dialogue within 12 GiB of RAM?</p>
 <blockquote>
 <p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter spans <strong>Gate 1B + 2b + 3</strong>. Readers should know Chapter 0's PCM quantization SQNR, KV-cache byte arithmetic, 1D RoPE, and OT-CFM straight-flow basics, plus Chapters 3–4's neural codecs and Thinker–Talker dual-system architectures. Under our dual-track layout, the <strong>core track</strong> covers §13.1–§13.3 and §13.5–§13.6; on a first pass you may skip the <code>[★★ Advanced]</code> sections (§13.4 on few-step flow-matching distillation and long-audio dynamic compute, plus second-order Hessian sensitivity at the end of §13.3.1). The three pure-NumPy, zero-GPU kernels reside in <a href="../codes/chapters/ch13/core/kv_cache_vram.py"><code>kv_cache_vram.py</code></a>, <a href="../codes/chapters/ch13/core/hetero_quantization.py"><code>hetero_quantization.py</code></a>, and <a href="../codes/chapters/ch13/core/consistency_pruning_toy.py"><code>consistency_pruning_toy.py</code></a>, with all 18 exercises in <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>.</p>
-<p><strong>🧪 Interactive Companion Lab (Recommended While Reading)</strong>: This chapter pairs directly with the zero-install offline browser lab <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6: Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator</strong></a>. In Tab 6A (Panel A), drag the concurrency and three-subsystem bit-width sliders to see exactly when H100 VRAM caps out, and click one button to drop the vocoder to INT4 and hear the metallic buzz counterexample firsthand.</p>
+<p><strong>🧪 Interactive Companion Lab (Recommended While Reading)</strong>: This chapter pairs directly with the zero-install offline browser lab <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6: Heterogeneous Quantization Vocoder Audition &amp; VRAM Concurrency Calculator</strong></a>. Select a model and subsystem precisions in tab 6A. Read VRAM use and estimated concurrency as outputs. Lower the volume before trying the INT4 vocoder.</p>
 <p><strong>Beginner Four-Yardstick Quick-Scan Card (Establish These Four Rulers First; Full Specs in Chapter 14)</strong></p>
 <ul>
 <li><strong>① Speed Yardstick (<code>RTF</code> &amp; <code>TTFA</code>)</strong>: Streaming Real-Time Factor $\mathrm{RTF} = T_{\mathrm{comp}} / D_{\mathrm{hop}}\ (\downarrow)$ normalizes by <strong>new frame-hop duration</strong> $D_{\mathrm{hop}}$ (inverse $\mathrm{RTFx} = 1/\mathrm{RTF}\ (\uparrow)$). Time-to-First-Audio $\mathrm{TTFA}\ (\downarrow)$ counts until the first playable PCM sample arrives—not a premature 44-byte WAV header flush ($\mathrm{TTFB}$).</li>
@@ -562,13 +577,13 @@ window.MathJax = {
 <tr>
 <td>3-Subsystem Heterogeneous Quantization &amp; Lexical Blindspot (<a href="#sec-13-3">§13.3</a>)</td>
 <td><a class="eq-ref" href="#eq-13-9">Eq. (13-9)</a>–<a class="eq-ref" href="#eq-13-13">Eq. (13-13)</a></td>
-<td><a class="fig-ref" href="#fig-126">Fig. 126</a>, <a class="fig-ref" href="#fig-63">Fig. 63</a></td>
+<td><a class="fig-ref" href="#fig-126">Fig. 126</a>, <a class="fig-ref" href="#fig-61">Fig. 61</a></td>
 <td><a href="#e13-07"><code>E13-07</code></a>–<a href="#e13-11"><code>E13-11</code></a></td>
 </tr>
 <tr>
 <td>Few-Step MeanFlow Distillation &amp; Edge Sliding-KV RoPE Shift (<a href="#sec-13-4">§13.4–§13.5</a>)</td>
 <td><a class="eq-ref" href="#eq-13-14">Eq. (13-14)</a>–<a class="eq-ref" href="#eq-13-23">Eq. (13-23)</a></td>
-<td><a class="fig-ref" href="#fig-61">Fig. 61</a>, <a class="fig-ref" href="#fig-62">Fig. 62</a>, <a class="fig-ref" href="#fig-127">Fig. 127</a>, <a class="fig-ref" href="#fig-64">Fig. 64</a></td>
+<td><a class="fig-ref" href="#fig-62">Fig. 62</a>, <a class="fig-ref" href="#fig-63">Fig. 63</a>, <a class="fig-ref" href="#fig-127">Fig. 127</a>, <a class="fig-ref" href="#fig-64">Fig. 64</a></td>
 <td><a href="#e13-12"><code>E13-12</code></a>–<a href="#e13-18"><code>E13-18</code></a></td>
 </tr>
 </tbody>
@@ -720,7 +735,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </ol>
 <p>Regarding audio's own "context tax," <code>E13-03</code> also quantifies 10-minute token accumulation: single-stream $12.5\ \mathrm{Hz}$ adds <strong>7,500</strong> audio tokens, full-duplex dual-track caching doubles that to <strong>15,000</strong> tokens, and reverting to a $50\ \mathrm{Hz}$ codec inflates even half-duplex 10-minute audio to <strong>30,000</strong> tokens.</p>
 <blockquote>
-<p><strong>🧪 Verify the VRAM Ledger Interactively in Lab 6</strong>: Open <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Tab 6A</strong></a> and sweep concurrency from <code>1</code> up to <code>64</code>. Compare KV VRAM share between a 7B dense FP16 model and a 30B-A3B sparse FP8 model to locate the exact single-H100 80 GiB ceiling yourself.</p>
+<p><strong>🧪 Verify the VRAM Ledger Interactively in Lab 6</strong>: Open <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Tab 6A</strong></a>. Select a model and subsystem precisions in tab 6A. Read VRAM use and estimated concurrency as outputs. Lower the volume before trying the INT4 vocoder.</p>
 </blockquote>
 <h3 id="sec-13-1-4">13.1.4 Real-Time Factor, First-Audio Latency Traps, and Codec-Level Speculative Decoding</h3>
 <p>Three streaming metrics are frequently confused or dressed up in production benchmarks. Let chunk $i$ take compute time $T_{\mathrm{comp}, i}$, advance playable audio by hop duration $D_{\mathrm{hop}}$, arrive at the client at time $t_{\mathrm{arr}, i}$, and deliver the first audible PCM frame at $\mathrm{TTFA}$:</p>
@@ -732,7 +747,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>Experiment <code>E13-04</code> exposes two pervasive engineering illusions:</p>
 <ol>
 <li><strong>The 44-byte WAV header TTFB illusion</strong>: A streaming HTTP endpoint flushes its 44-byte RIFF/WAV header <code>14.0 ms</code> after receiving the request, making dashboard $\mathrm{TTFB}$ look blazing fast. Yet the first playable PCM frame does not arrive until <code>218.0 ms</code>, hiding a <strong><code>204.0 ms</code></strong> silent gap inside the real $\mathrm{TTFA}$.</li>
-<li><strong>Why average $\mathrm{RTF} \lt  1$ still stalls 3 consecutive chunks (chunk-by-chunk timeline)</strong>: For 80 ms hop audio, suppose chunk 0 arrives and plays at <code>218 ms</code>, the speaker demands each next chunk every 80 ms, and compute times for 8 chunks are <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>. Although mean time is $73.0\ \mathrm{ms}$ ($\mathrm{RTF} = \mathbf{0.9125} \lt  1$, $\mathrm{RTFx} = 1.096\times$), watch how one <code>146 ms</code> spike on chunk 3 snowballs across the next two chunks:</li>
+<li><strong>Why average $\mathrm{RTF} \lt  1$ still delays 3 consecutive chunks (chunk-by-chunk timeline)</strong>: For 80 ms hop audio, suppose chunk 0 arrives and plays at <code>218 ms</code>, the speaker demands each next chunk every 80 ms, and compute times for 8 chunks are <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>. Although mean time is $73.0\ \mathrm{ms}$ ($\mathrm{RTF} = \mathbf{0.9125} \lt  1$, $\mathrm{RTFx} = 1.096\times$), watch how one <code>146 ms</code> spike on chunk 3 snowballs across the next two chunks:</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Chunk / Compute Time)"><table>
 <thead>
@@ -776,7 +791,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td style="text-align: right;"><strong><code>498 ms</code></strong></td>
 <td style="text-align: right;"><code>458 ms</code></td>
 <td style="text-align: right;"><strong><code>+40 ms</code> (late)</strong></td>
-<td><strong>Stall #1</strong></td>
+<td><strong>Late block #1</strong></td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong>4</strong></td>
@@ -784,7 +799,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td style="text-align: right;"><strong><code>560 ms</code></strong></td>
 <td style="text-align: right;"><code>538 ms</code></td>
 <td style="text-align: right;"><strong><code>+22 ms</code> (late)</strong></td>
-<td><strong>Stall #2 (repays 18 ms)</strong></td>
+<td><strong>Late block #2 (repays 18 ms)</strong></td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong>5</strong></td>
@@ -792,7 +807,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <td style="text-align: right;"><strong><code>620 ms</code></strong></td>
 <td style="text-align: right;"><code>618 ms</code></td>
 <td style="text-align: right;"><strong><code>+2 ms</code> (late)</strong></td>
-<td><strong>Stall #3 (repays 20 ms)</strong></td>
+<td><strong>Late block #3 (repays 20 ms)</strong></td>
 </tr>
 <tr>
 <td style="text-align: right;">6</td>
@@ -812,7 +827,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </tr>
 </tbody>
 </table></div>
-<p>One <code>146 ms</code> scheduling spike ($\mathrm{Jitter}_{\mathrm{MAD}} = 20.408\ \mathrm{ms}$) drags <strong>3 consecutive chunks</strong> late under zero buffering (max lateness <code>40.0 ms</code>). Eliminating stalls requires at least a <code>45 ms</code> pre-roll jitter buffer, adding <code>45 ms</code> directly onto end-to-end conversational latency.</p>
+<p>Against the original clock, chunks 3–5 are late by 40, 22 and 2 ms. A player that shifts later deadlines when it pauses stops once for 40 ms. A 40 ms buffer just suffices. At 45 ms both counts are zero with 5 ms to spare.</p>
 <p>Beyond Chapter 4's delay patterns, Depth Transformers, and Multi-Token Prediction (MTP), 2025–2026 decoding acceleration expanded to <strong>Codec-Level Speculative Decoding</strong>. Beginners often ask: why does verifying $K+1$ draft tokens in parallel cost roughly <code>1</code> target step instead of <code>K+1</code> steps?</p>
 <p>The answer returns straight to §13.1.2's Roofline model: in the $B=1$ memory-bound regime ($I \approx 1 \ll 295$), raising parallel verification rows from $M=1$ to $M=5$ ($K=4$) still streams weights from HBM only once. Idle Tensor Cores compute all five passes almost for free—trading spare compute for fewer serial steps.</p>
 <p>Suppose a lightweight draft model proposes $K$ tokens at relative per-step cost $\gamma$ (e.g., $\gamma = 0.12$), and parallel target verification accepts each step with geometric rate $\alpha \in [0, 1)$. Expected accepted tokens and effective speedup are:</p>
@@ -821,7 +836,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>Across 2025–2026, speech speculative decoding advanced along three complementary tracks—<strong>acoustic codecs, full-duplex listening, and ASR</strong>:</p>
 <ul>
 <li><strong>Perceptual and retrieval codec drafting</strong>: Yanuka et al. (Apple &amp; Tel Aviv Univ., ICASSP 2026, <code>arXiv:2511.13732</code>) introduce <strong>Principled Coarse-Grained acceptance (PCG)</strong> over <strong>Acoustic Similarity Groups (ASG)</strong>, clustering perceptually equivalent codewords with group-level distribution guarantees. Lee et al. (CUHK, ICASSP 2026) introduce <strong>Retrieval-Based Speculative Decoding for Autoregressive Speech Synthesis</strong>, drafting candidate continuations from an acoustic retrieval store rather than relying on coarse-to-fine cross-depth guessing. In <code>E13-04</code> ($K = 4, \gamma = 0.12$), exact matching at $\alpha = 0.35$ yields only <code>1.034×</code> speedup, whereas lifting acceptance to $\alpha = 0.78$ via ASG emits <code>3.23</code> expected tokens per verification—reaching <strong><code>2.185×</code></strong> real speedup.</li>
-<li><strong>Full-duplex silence pre-drafting — <code>Speculative Listening</code> (Bian et al., CUHK-SZ / Amphion, <code>arXiv:2611.06982</code>)</strong>: Chunk-interleaved full-duplex SLMs leave GPUs idle while awaiting incoming audio chunks. Auditing real vs. simulated-silence continuations uncovered the <strong>"Silence Hypothesis"</strong>: incoming audio leaves the target output unchanged in <strong><code>95.3%</code></strong> of chunks, and when divergence happens, <strong><code>88%</code></strong> occurs immediately at the <strong>very first output token</strong>. Pre-drafting during idle listen windows assuming silence—paired with a runner-up first-token branch in a cross-chunk hypothesis pool and exact lossless verification upon audio arrival—delivers <strong><code>2.6–2.8×</code></strong> speak-chunk speedup, up to <strong><code>23.4×</code></strong> tool-call-chunk speedup, <strong><code>-73%</code></strong> decoding delay (down to <code>74–241 ms</code>), and <strong><code>-94.4%</code></strong> max real-time lag on <code>TickTock-Bench</code> with zero retraining.</li>
+<li><strong>Full-duplex silence pre-drafting — <code>Speculative Listening</code> (Bian et al., CUHK-SZ / Amphion, <code>arXiv:2611.06982</code>)</strong>: Chunk-interleaved full-duplex SLMs leave GPUs idle while awaiting incoming audio chunks. Auditing real vs. simulated-silence continuations uncovered the <strong>"Silence Hypothesis"</strong>: incoming audio leaves the target output unchanged in <strong><code>95.3%</code></strong> of chunks, and when divergence happens, <strong><code>88%</code></strong> occurs immediately at the <strong>very first output token</strong>. Pre-drafting during idle listen windows assuming silence—paired with a runner-up first-token branch in a cross-chunk hypothesis pool and exact lossless verification upon audio arrival—delivers <strong><code>2.6–2.8×</code></strong> speak-chunk speedup, up to <strong><code>23.4×</code></strong> tool-call-chunk speedup, <strong><code>-73%</code></strong> decoding delay (down to <code>74–241 ms</code>), and <strong><code>-94.4%</code></strong> max real-time lag on <code>TickTock-Bench</code> with zero retraining. The agreement numerator includes voiced chunks whose outputs survive silence substitution. They do not count as silent inputs. Speedup depends on overlap with waiting, verification cost and chunk type.</li>
 <li><strong>ASR speculative decoding stack</strong>: <strong><code>EAGLE-ASR</code></strong> (<code>arXiv:2610.13506</code>) adds a feature-level <code>Speech-Draft</code> head conditioned on acoustic encoder features and target decoder hidden states for lossless <strong><code>1.9×–2.4×</code></strong> Whisper/Conformer speedup. <strong><code>Whisper-Medusa</code></strong> (<code>arXiv:2409.15869</code>) drafts multiple tokens in parallel via auxiliary heads, <strong><code>Distil-Whisper</code></strong> (<code>arXiv:2311.00430</code>) serves as a standard lightweight draft model, and <strong><code>SpecASR</code></strong> (<code>arXiv:2507.18181</code>) adapts draft length dynamically for LLM-based ASR.</li>
 </ul>
 <hr />
@@ -941,7 +956,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>When compressing omni models for fewer GPUs or edge memory, engineers routinely import text-LLM intuition and apply blanket 4-bit quantization across the entire checkpoint. Yet an omni model stitches together <strong>three mathematically distinct subsystems</strong>—the LLM backbone, the continuous audio encoder, and the neural codec/vocoder—whose tolerances to quantization noise differ by orders of magnitude.</p>
 <h3 id="sec-13-3-1">13.3.1 Uniform Quantization Math: Symmetric/Asymmetric Mapping and Per-Tensor vs. Per-Channel SQNR</h3>
 <p>Let us first ground the arithmetic and outlier-channel intuition of uniform integer quantization (INT8 / INT4).</p>
-<p>Uniform quantization replaces a vernier caliper with a coarse wooden ruler. A signed $B$-bit integer provides only $2^B$ discrete ticks—255 symmetric levels for INT8, but merely <strong>15</strong> non-zero symmetric levels $\{-7, \dots, +7\}$ for INT4.</p>
+<p>Uniform quantization replaces a vernier caliper with a coarse wooden ruler. A signed $B$-bit integer provides only $2^B$ discrete ticks—255 symmetric levels for INT8, but merely <strong>15</strong> symmetric levels including zero $\{-7, \dots, +7\}$ for INT4.</p>
 <p>If an entire weight matrix shares one ruler (<strong>per-tensor quantization</strong>), a single outlier channel with $12\times$ larger magnitude stretches the scale by $12\times$, collapsing normal channels into $\{-1, 0, +1\}$.</p>
 <p><strong>Spot the outlier disaster by hand on four numbers</strong>: Take four weights <code>[0.10, -0.30, 0.50, 6.00]</code> under symmetric INT4 ($q_{\max} = 7$). Sharing one ruler stretches the step to $\Delta = 6.00 / 7 \approx \mathbf{0.857}$:</p>
 <ul>
@@ -953,7 +968,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h4 id="h4-uniform-quantization-error-degenerat">Uniform Quantization Error, Degenerate Limits, and <code>[★★ Advanced]</code> Second-Order Hessian Sensitivity</h4>
 <p>For a real tensor $\mathbf{X}$ and bit-width $B \ge 2$, <strong>symmetric uniform quantization</strong> sets $q_{\max} = 2^{B-1} - 1$ and step size $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$:</p>
 <p id="eq-13-9" class="equation-anchor">$$\mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil,\; -q_{\max},\; q_{\max}\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{sym}}\,\mathbf{Q} \tag{13-9}$$</p>
-<p><strong>Asymmetric affine quantization</strong> maps $[x_{\min}, x_{\max}]$ onto $[0, 2^B - 1]$ using step $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ and integer zero-point $z_p = \mathrm{clip}(\lfloor -x_{\min} / \Delta_{\mathrm{asym}} \rceil, 0, 2^B - 1)$:</p>
+<p><strong>Asymmetric affine quantization</strong> maps $[x_{\min}, x_{\max}]$ onto $[0, 2^B - 1]$ using step $\Delta_{\mathrm{asym}} = (x_{\max} - x_{\min}) / (2^B - 1)$ and integer zero-point $z_p = \mathrm{clip}(\lfloor -x_{\min} / \Delta_{\mathrm{asym}} \rceil, 0, 2^B - 1)$. Include zero in every tensor or channel range by taking the smaller of zero and the observed minimum and the larger of zero and the maximum. For all-zero groups use scale 1 and offset 0. Round to nearest (ties to even) before adding the offset.</p>
 <p id="eq-13-10" class="equation-anchor">$$\mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{asym}}} \right\rceil + z_p,\; 0,\; 2^B - 1\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{asym}}\,(\mathbf{Q} - z_p) \tag{13-10}$$</p>
 <p>Assuming rounding error $e = \widehat{x} - x$ is approximately uniform over $[-\Delta_B/2, +\Delta_B/2]$, mean-squared quantization noise and per-channel SQNR satisfy (echoing Chapter 0's PCM formula $6.02B + 1.76\ \mathrm{dB}$):</p>
 <p id="eq-13-11" class="equation-anchor">$$\mathbb{E}\bigl[e^2\bigr] = \frac{1}{\Delta_B}\int_{-\Delta_B/2}^{\Delta_B/2} u^2\,\mathrm{d}u = \frac{\Delta_B^2}{12}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\sum_j x_j^2}{\sum_j (\hat{x}_j - x_j)^2}\right) \tag{13-11}$$</p>
@@ -1037,7 +1052,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h3 id="sec-13-3-4">13.3.4 Subsystem III: The Neural Codec and Vocoder Cliff (Meta <code>T-Mimi</code> and <code>BitTTS</code>)</h3>
 <p>The most fragile subsystem of all is the <strong>neural audio codec decoder and vocoder</strong> (HiFi-GAN, BigVGAN, Mimi, Code2Wav) emitting raw 24 kHz waveform samples. Blanket INT4 quantization of the vocoder—even though it represents just 1%–6% of total omni model weights—triggers catastrophic metallic buzzing from four compounding causes:</p>
 <ol>
-<li><strong>16-level discretization erases upper harmonics</strong>: Vocoders have narrow channels without an LLM's billion-parameter redundancy; INT4 leaves only $\{-7, \dots, +7\}$ non-zero levels, zeroing small weights that shape upper overtone envelopes.</li>
+<li><strong>15-level symmetric discretization erases upper harmonics</strong>: Vocoders have narrow channels without an LLM's billion-parameter redundancy; INT4 leaves only $\{-7, \dots, +7\}$ levels including zero, zeroing small weights that shape upper overtone envelopes.</li>
 <li><strong>Transposed-convolution polyphase imbalance and checkerboard aliasing</strong>: Upsampling from $12.5\ \mathrm{Hz}$ to $24{,}000\ \mathrm{Hz}$ ($1920\times$) relies on delicate even/odd polyphase kernel cancellation; 4-bit rounding breaks symmetry and injects periodic checkerboard aliasing near Nyquist.</li>
 <li><strong>Phase-error amplification in <code>Snake</code> periodic activations</strong>: Modern high-fidelity vocoders like BigVGAN (<code>arXiv:2206.04658</code>) model vocal-fold periodicity with:
    <span id="eq-13-13" class="equation-anchor">$$\mathrm{Snake}_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{Snake}_\alpha(x) = 1 + \sin(2\alpha x) \in [0, 2] \tag{13-13}$$</span>
@@ -1119,7 +1134,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p>Mobile libraries like XNNPACK heavily vectorize dense matrix multiplications (GEMM, the core of Transformer linear layers) across ARM NEON SIMD registers, whereas multi-stage 1D transposed convolutions incur scattered memory accesses that underutilize SIMD lanes.</p>
 <p>Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary QAT for end-to-end JETS + HiFi-GAN in <strong><code>BitTTS</code></strong> (<code>arXiv:2506.03515</code>). While cutting size <code>83%</code> to <strong><code>4.19 MiB</code></strong> (<code>4.39 MB</code> decimal), human blind MOS still fell from $3.75 \pm 0.09$ (FP32) to <code>3.09–3.34</code> (whereas a size-matched narrow FP32 model collapsed to <code>~1.20</code>), reaffirming the perceptual floor on low-bit waveform layers.</p>
 <blockquote>
-<p><strong>🎧 In-Place Listening Comparison (Group A · 2.56 s Multi-Syllable Synthetic Speech WAV, 16 kHz, Shared Gain <code>1.0482</code> — Distinct Signal Scope from Paper 24 kHz Utterances and <code>E13-10</code> 0.4 s Toy Kernel)</strong></p>
+<p><strong>🎧 In-Place Listening Comparison (Group A · 2.56 s Multi-Syllable Synthetic Speech WAV, 16 kHz, Shared Gain <code>1.0482</code> — Distinct Signal Scope from Paper 24 kHz Utterances and <code>E13-10</code> 0.512 s Toy Kernel)</strong></p>
 <ul>
 <li><strong>Clean FP32 Reference</strong>: <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">ch13_ref_fp32_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_ref_fp32_speech.wav" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio> (crisp fundamental harmonics and 4.3–5.7 kHz fricatives)</li>
 <li><strong><code>T-Mimi</code> Hybrid (Inner INT8 + Tail FP32)</strong>: <a href="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">ch13_vocoder_mixed_int8_fp32tail.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_vocoder_mixed_int8_fp32tail.wav" src="../codes/chapters/ch13/audio/ch13_vocoder_mixed_int8_fp32tail.wav">Use the WAV link above to download.</audio> (SI-SDR <strong><code>38.63 dB</code></strong>, HF spurs <code>-10.66 dB</code>)</li>
@@ -1133,7 +1148,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <ol>
 <li><strong>Panel <code>(a)</code> LLM lexical blind spot</strong>: Read the bars against the table above: the 6-bit curated allocation has FLEURS $\Delta\mathrm{chrF}$ <code>-0.13</code> and the 7-bit allocation <code>-0.05</code>, with both 95% intervals crossing zero, while RAVDESS emotion falls <strong><code>-3.71 pp</code></strong> at 6 bits (interval excludes zero) and <code>-1.17 pp</code> at 7 bits (interval includes zero). Text scores cannot substitute for an emotion probe.</li>
 <li><strong>Panel <code>(b)</code> Audio encoder activation cliff</strong>: Inside the green safe band (<code>FP16 → Dyn INT8 → W4A8</code>), both clean (green solid) and noisy (red dashed) WER stay nearly flat; stepping rightward into <code>Coarse NF4</code> and <code>W4A4</code> drives noisy WER steeply upward, matching Conformer-L/S and <code>E13-09</code>.</li>
-<li><strong>Panel <code>(c)</code> <code>T-Mimi</code> dual-axis cliff</strong>: Left-axis bars track <code>T-Mimi 24 kHz PESQ-WB</code> (converged <code>3.21 → 3.16</code> vs. 50k-step ablations <code>2.74 → 2.32</code>), highlighting <code>T-Mimi Mixed Precision: S22 CPU 4.4 ms (9.6× faster)</code> in green. Right-axis gold diamonds align each bar with <code>E13-10</code> 0.4 s toy vocoder SI-SDR (<strong><code>44.2 → 41.5 → 37.3 → 12.4 dB</code></strong>, exact <code>41.54 / 37.33 / 12.45 dB</code>). Both metrics plunge simultaneously under <code>All Layers 4-bit</code> (<code>2.32 PESQ</code>, HF spurs <code>+6.37 dB</code>).</li>
+<li><strong>Panel (c)</strong> compares 24 kHz PESQ-WB within each stage. FP32 and mixed precision score 3.21 and 3.16 at convergence. All-INT8 and all-INT4 score 2.74 and 2.32 at 50k steps. The right axis shows only three simulated <code>E13-10</code> SI-SDR values (16 kHz, 8192 samples), 41.54, 37.33 and 12.45 dB. The FP32 self-comparison is omitted.</li>
 </ol>
 <p>This yields our book-wide <strong>Three-Subsystem Heterogeneous Quantization Production Law</strong>:</p>
 <ol>
@@ -1263,7 +1278,10 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <ol>
 <li><strong>Pre-LLM closed-form linear pruning — <code>Triage</code> (Park et al., <code>arXiv:2609.38878</code>)</strong>: Remarkably, each audio token's aggregated cross-layer attention importance $a_t$ inside the LLM can be predicted accurately by a linear probe on the audio encoder's output vector $\mathbf{h}_t$ <em>before the LLM even runs</em>. Fitting one closed-form ridge regression on a tiny unlabeled calibration set drops redundant tokens prior to prefill:
    <span id="eq-13-19" class="equation-anchor">$$\mathbf{w}^* = \bigl(\mathbf{H}^\top \mathbf{H} + \lambda \mathbf{I}\bigr)^{-1}\mathbf{H}^\top \mathbf{a}, \qquad \hat{a}_t = \mathbf{h}_t^\top \mathbf{w}^*, \qquad \Delta \mathrm{FLOP}_{\mathrm{attn}} = 1 - \rho_{\mathrm{keep}}^2 \tag{13-19}$$</span>
-   In evaluation, <code>Triage</code> expanded <strong>Qwen2.5-Omni-3B</strong>'s effective audio window from <strong>22 minutes to 62 minutes</strong> (~$2.8\times$). Experiment <code>E13-14</code> reproduces this closed-form probe at keep ratio $\rho_{\mathrm{keep}} = 0.355$: test $R^2 = \mathbf{0.809}$, capturing <strong><code>79.38%</code></strong> of true attention mass (near the <code>79.63%</code> oracle ceiling), extending the window from <code>22.0 min</code> to <strong><code>61.97 min</code></strong>, and cutting quadratic prefill attention FLOPs by <strong><code>87.4%</code></strong>.</li>
+   <strong>Reported result.</strong> Triage reports an increase from 22 to 62 minutes for Qwen2.5-Omni-3B.</li>
+</ol>
+<p><strong>Teaching simulation.</strong> <code>E13-14</code> retains 79.38% of synthetic importance. At fixed token capacity the estimated window is 22/0.355≈61.97 minutes.</p>
+<ol start="2">
 <li><strong>Acoustic geometric transition pruning — <code>AudioTETRIS</code> (<code>arXiv:2610.13600</code>)</strong>: Uniform frame striding or text-style attention pruning discards speech's highest-information events—brief 20–40 ms <strong>consonant bursts and phoneme transitions</strong>. <code>AudioTETRIS</code> scores each encoder frame by its first-order geometric transition norm as a training-free acoustic prior, progressively pruning flat steady-state frames inside the decoder:
    <span id="eq-13-20" class="equation-anchor">$$g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{13-20}$$</span>
    On <strong>Qwen2-Audio-7B</strong> and <strong>Phi-4-Multimodal</strong>, pruning <strong><code>75%</code></strong> of audio tokens drops accuracy by only ~<code>1.7 pp</code>. On a 120-frame sequence with 10 consonant bursts (<code>E13-15</code>, 75% pruned), uniform $4\times$ striding recalls only <strong><code>30.0%</code></strong> of bursts (<code>31.62%</code> transition energy), whereas <code>AudioTETRIS</code> achieves <strong><code>100.0%</code></strong> burst recall (<strong><code>88.09%</code></strong> energy). Query-aware pruning (<code>AudioScorer</code> <code>2610.26258</code>), regime-aware merge-pruning (<code>RAMP</code>), and audiovisual deferred pruning (<code>A-PACK</code> <code>2608.08794</code>) are detailed in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>.</li>
@@ -1278,7 +1296,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <figure id="fig-63" class="book-figure"><a class="figure-original" href="../figures_en/fig63_ch12_dynamic_token_pruning.png" title="Open full-size figure"><img alt="Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)" src="../figures_en/fig63_ch12_dynamic_token_pruning.png" /></a><figcaption>Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-63">Figure 63</a></strong> in three steps—temporal pruning divergence on the left, depth-axis sawtooth stability on the right, then orthogonal composition:</p>
 <ol>
-<li><strong>Panel <code>(a)</code> Temporal token pruning (<code>↗ Upper-right is better</code>)</strong>: Sweeping audio token pruning from <code>0%</code> to <code>90%</code>, red dotted <code>Naive Uniform Downsampling</code> plunges past <code>40%</code> and collapses <strong><code>-28.3 pp</code></strong> at <code>75%</code> pruning. Both <code>AudioTETRIS</code> (green solid) and <code>Triage</code> (blue dashed) lose only <strong><code>-1.7 pp</code></strong> at <code>75%</code> pruning, completely avoiding the consonant-loss cliff.</li>
+<li><strong><a class="fig-ref" href="#fig-63">Figure 63</a>(a)</strong> compares proxy accuracy at 75% pruning. All curves start at 76.5%. Uniform sampling reaches 48.2% (down 28.3 percentage points), Triage 73.9% (down 2.6 points) and AudioTETRIS 74.8% (down 1.7 points).</li>
 <li><strong>Panel <code>(b)</code> Depth-axis <code>SPAR-K</code> periodic anchoring (<code>↓ Lower drift = stable</code>)</strong>: Across 120 streaming frames (<code>9.6 s</code> at <code>12.5 Hz</code>), red dashed naive continuous early exit drifts up to <code>0.999</code> and collapses audibly. Green solid <code>SPAR-K</code> ($P = 4$ full 32-layer refresh) produces a bounded low-amplitude sawtooth clamped at <strong><code>0.1815</code></strong> (<strong><code>5.51×</code></strong> lower) while saving <code>37.5%</code> of layer FLOPs.</li>
 <li><strong>Orthogonal stacking</strong>: Temporal pruning cuts sequence length $S$, depth-axis <code>SPAR-K</code> cuts active layers $L_{\mathrm{lyr}}$, and <code>AudioKV</code> trims historical KV memory—combining cleanly across understanding and streaming generation.</li>
 </ol>
@@ -1551,7 +1569,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </table></div>
 <h3 id="sec-13-6-3">13.6.3 Eighteen Zero-GPU Exercises (E13-01 – E13-18)</h3>
 <p>All 18 deterministic pure-NumPy, zero-GPU exercises run through <a href="../codes/chapters/ch13/chapter13_experiments.py"><code>chapter13_experiments.py</code></a>. Execute the commands below from the repository root to verify all 18 numerical checks and all 8 WAV digests in under <code>0.5 s</code>:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch13.chapter13_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --lang en
 .venv/bin/python -m codes.chapters.ch13.examples.generate_ch13_audio --check
 </code></pre>
 <p>To support progressive self-study while preserving stable cross-chapter anchor IDs, follow the <strong>four-tier exercise roadmap</strong> below (expand the intuition hint first, work the math or run the script, then check the worked solution):</p>
@@ -1679,7 +1697,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Accumulate chunk arrival times $t_{\mathrm{arr}, i}$ starting from $t_{\mathrm{arr}, 0} = 218\ \mathrm{ms}$, and compare against playback deadlines $218 + 80i + J_{\mathrm{buf}}$ to count late stalls.</li>
+<li>Accumulate chunk arrival times $t_{\mathrm{arr}, i}$ starting from $t_{\mathrm{arr}, 0} = 218\ \mathrm{ms}$, and compare against playback deadlines $218 + 80i + J_{\mathrm{buf}}$ to count late blocks.</li>
 <li>Inter-chunk latencies $\mathrm{ICL}_i$ equal the compute times of chunks 1–7 (<code>[68, 66, 146, 62, 60, 60, 60]</code>); compute their mean and mean absolute deviation (MAD).</li>
 <li><strong>Common Pitfall</strong>: Assuming <code>max_lateness = 40 ms</code> implies only <code>1</code> stall—chunks 4 and 5 also miss their deadlines while paying down chunk 3's <code>40 ms</code> debt.</li>
 </ol>
@@ -1690,7 +1708,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li>Silent header-trap gap: $\mathrm{TTFA} - \mathrm{TTFB} = 218.0 - 14.0 = \mathbf{204.0\ \mathrm{ms}}$.</li>
 <li>Mean chunk compute: $(62+68+66+146+62+60+60+60)/8 = 73.0\ \mathrm{ms}$, giving $\mathrm{RTF} = 73.0/80.0 = \mathbf{0.9125}$ and $\mathrm{RTFx} = \mathbf{1.096\times}$.</li>
 <li>Across the 7 intervals, $\overline{\mathrm{ICL}} = 522/7 = 74.571\ \mathrm{ms}$ and $\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$.</li>
-<li>At zero jitter buffer, chunks 3, 4, and 5 arrive late by <code>+40.0 / +22.0 / +2.0 ms</code>, triggering <strong><code>3</code> stalls</strong> (max lateness <code>40.0 ms</code>); a <code>45 ms</code> pre-roll buffer brings stalls to <strong><code>0</code></strong>.</li>
+<li>Against the original clock, chunks 3–5 are late by 40, 22 and 2 ms. A player that shifts later deadlines when it pauses stops once for 40 ms. A 40 ms buffer just suffices. At 45 ms both counts are zero with 5 ms to spare.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1749,7 +1767,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <p><a id="e13-07"></a></p>
 <h4 id="e13-07-heading">E13-07 <code>[Zero-GPU Lab]</code>: Symmetric/Asymmetric Uniform Quantization and Per-Channel Outlier Rescue</h4>
-<p>Run <code>.venv/bin/python -m codes.chapters.ch13.chapter13_experiments</code> to reproduce <code>E13-07</code> (seed <code>1207</code>) per Eqs. <a class="eq-ref" href="#eq-13-9">(13-9)</a>–<a class="eq-ref" href="#eq-13-11">(13-11)</a> and hand-check the first sinusoid law:</p>
+<p>Run <code>.venv/bin/python -m codes.chapters.ch13.chapter13_experiments --lang en</code> to reproduce <code>E13-07</code> (seed <code>1207</code>) per Eqs. <a class="eq-ref" href="#eq-13-9">(13-9)</a>–<a class="eq-ref" href="#eq-13-11">(13-11)</a> and hand-check the first sinusoid law:</p>
 <ol>
 <li>Symmetric INT8 and INT4 SQNR on a 4096-sample sinusoid $\sin(7t)$ vs. theory $6.02 B + 1.76\ \mathrm{dB}$;</li>
 <li>Symmetric vs. asymmetric INT4 SQNR on 2048 positive-skewed ReLU activations $\max(0, \mathcal{N}(0.5, 1))$;</li>
@@ -1829,7 +1847,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Loud vowels exceed weak fricatives by over 10 dB; squeezing activations into 15 non-zero 4-bit levels dedicates dynamic range to vowels and buries faint fricatives in the noise floor.</li>
+<li>Loud vowels exceed weak fricatives by over 10 dB; squeezing activations into 15 symmetric 4-bit levels dedicates dynamic range to vowels and buries faint fricatives in the noise floor.</li>
 <li><strong>Common Pitfall</strong>: Enabling full INT4 activations after seeing minimal loss on clean lab speech—consonants disintegrate immediately under realistic <code>8 dB</code> background noise.</li>
 </ol>
 </details>
@@ -1927,7 +1945,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>Giving layer 4 (<code>2000</code> curvature) <code>16 bits</code> leaves <code>32 - 16 = 16 bits</code> for the other three layers, uniquely selecting <strong><code>[4, 4, 8, 16]</code></strong> (mean $(4+4+8+16)/4 = 8.0\ \mathrm{bits}$).</p>
+<p>Of 81 assignments, 32 fit the budget. With 16 bits in the last layer, the first three layers can use <code>4/4/8, 4/8/4, 8/4/4, 4/4/4</code>. The losses are 0.408216, 9.890205, 10.037552 and 10.151668 respectively. The first three spend the full budget. The first minimizes loss. Uniform 8-bit is second overall.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
@@ -2035,7 +2053,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <p><a id="e13-14"></a></p>
 <h4 id="e13-14-heading">E13-14 <code>[★ Advanced · Lab + Hand Check]</code>: <code>Triage</code> Pre-Prefill Closed-Form Linear Attention Pruning</h4>
-<p>Run <code>chapter13_experiments.py</code> to reproduce <code>E13-14</code> (<code>triage_closed_form_pruner</code>): fit closed-form ridge regression <code>(13-19)</code> ($\lambda = 0.01$) from 12-dim encoder states (300 calibration, 200 test frames) to LLM attention mass, retaining only the top $\rho_{\mathrm{keep}} = 35.5\%$ before LLM prefill (baseline window $22.0\ \mathrm{min}$). Check test $R^2$ and retained attention mass, then <strong>hand-calculate</strong> the expanded audio window and quadratic prefill attention FLOP reduction.</p>
+<p>Run <code>chapter13_experiments.py</code> to reproduce <code>E13-14</code> (<code>triage_closed_form_pruner</code>): fit closed-form ridge regression <code>(13-19)</code> ($\lambda = 0.01$) from 12-dim encoder states (300 calibration, 200 test frames) to synthetic importance scores, retaining only the top $\rho_{\mathrm{keep}} = 35.5\%$ before LLM prefill (baseline window $22.0\ \mathrm{min}$). Check test $R^2$ and retained attention mass, then <strong>hand-calculate</strong> the expanded audio window and quadratic prefill attention FLOP reduction.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -2045,7 +2063,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>Out-of-sample $R^2 = \mathbf{0.809}$; retaining just <code>35.5%</code> of frames captures <strong><code>79.38%</code></strong> of true LLM attention mass—within <code>0.25 pp</code> of the post-hoc oracle ceiling (<code>79.63%</code>).</p>
+<p>With seed 1214, draw 12 independent standard normal features. Use synthetic labels $\max(0.05,0.8+1.8x_1-1.1x_2+0.9x_3+0.6x_4+0.15Z)$ with independent standard normal $Z$. Leave the intercept unpenalized. Keeping 71 of 200 frames gives $R^2=0.809$ and retains 79.38% of synthetic mass. Reversing only test labels yields −0.942 and 34.62% with unchanged predictions.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
@@ -2210,7 +2228,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_voice-agent-engineering.html">← Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2899,6 +2917,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -3000,6 +3020,26 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

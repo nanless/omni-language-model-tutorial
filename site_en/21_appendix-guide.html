@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -514,7 +529,7 @@ window.MathJax = {
 <p>Conversely, text-only LLM engineers know scaled dot-product attention and memory rooflines well, yet routinely stumble over Bluetooth HFP narrowband cutoff, Log-Mel phase erasure, vocoder checkerboard aliasing, and full-duplex barge-in rollback.</p>
 <p>This appendix is an <strong>asset quick-jump, on-call troubleshooting, and capstone specification handbook</strong> for learners, researchers, and production engineers. Section 20.1 links back to the book's canonical reading-route hub (<code>00_overview.md</code>) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our <strong>Six-Layer End-to-End Voice &amp; Omni Fault Triage Tree</strong> and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (<code>E21-01</code>–<code>E21-12</code>) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to <code>HB-07</code>.</p>
 <blockquote>
-<p><strong>Zero-GPU Triage Engine &amp; Verification Entry</strong>: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> and verified in under 30 ms by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> with 12/12 attribution accuracy and full invariant checks. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.</p>
+<p><strong>Zero-GPU Triage Engine &amp; Verification Entry</strong>: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> and verified by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> with separate layer and joint layer/code checks for 12 snapshots. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.</p>
 </blockquote>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
@@ -569,13 +584,13 @@ window.MathJax = {
 <tr>
 <td><strong>Product Architect / Big-Picture Sprint</strong></td>
 <td><strong>Track A (Weekend Architecture Sprint)</strong></td>
-<td><code>00a</code> → Ch 1 → Ch 11–10 → Ch 14 Red Lines</td>
+<td><code>00a</code> → Ch 1 → Ch 11–12 → Ch 14 Red Lines</td>
 <td><code>6–8 hours</code></td>
 </tr>
 <tr>
 <td><strong>Beginner / Speech &amp; Voice Engineer</strong></td>
 <td><strong>Track B (Full Core Spine Track)</strong></td>
-<td>Ch 0–13 core spine → Ch 19 §19.1 → <code>HB-07</code></td>
+<td>Ch 0–14 core spine → <code>HB-07</code></td>
 <td><code>~6 weeks</code></td>
 </tr>
 <tr>
@@ -587,23 +602,23 @@ window.MathJax = {
 <tr>
 <td><strong>Researcher / Full-Stack Technical Lead</strong></td>
 <td><strong>Track D (Frontier Research Track)</strong></td>
-<td>Full spine + Ch 15–18 + App C + <code>HB-06</code></td>
+<td>Full spine + Ch 15–19 + App C + <code>HB-06</code></td>
 <td><code>10–14 weeks</code></td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-21-1-1">21.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets</h3>
 <blockquote>
-<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>25</strong> main chapters (<code>+10a</code>), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>247</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>112</strong> deterministic mechanism-verification WAVs, <strong>158</strong> static/conceptual figures, <strong>91</strong> machine-verified JSON reports, <strong>36</strong> zero-GPU pure-NumPy core algorithm kernels, <strong>339</strong> runnable exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
+<p><strong>Canonical Repository Truth Counts (2026-12 Freeze)</strong>: <strong>25</strong> main documents (including Chapter 9), <strong>8</strong> Layer-2 source &amp; capstone handbooks (<code>HB-00</code>–<code>HB-07</code>), <strong>251</strong> pinned upstream repositories across <strong>9</strong> categories (<code>SOURCES.lock.json</code>), <strong>112</strong> deterministic mechanism-verification WAVs, <strong>158</strong> static/conceptual figures, <strong>91</strong> machine-verified JSON reports, <strong>36</strong> zero-GPU pure-NumPy core algorithm kernels, <strong>338</strong> runnable exercises, <strong>6</strong> zero-install browser labs, <strong>7</strong> apples-to-apples SOTA matrices (<code>HB-06</code> &amp; <code>2026-12.json</code>), and <strong>25</strong> documented license traps (<code>L01–L25</code>).</p>
 </blockquote>
 <p>To keep navigation scannable without wide multi-link table wrapping, all 25 core chapters, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:</p>
 <ul>
 <li><strong>Module 1 · Onboarding &amp; Math Bedrock</strong> (Zero-Barrier → Gate 1A): <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–2b), <a href="01_problem-definition.html">Ch 1</a>; paired with <code>quickstart_demo.py</code> and <code>E00</code>–<code>E01</code>.</li>
 <li><strong>Module 2 · Front-Ends, Codecs &amp; Omni Backbones</strong> (Gate 1B → 2b): <a href="02_acoustic-frontends-ssl.html">Ch 2</a> (Front-Ends/SSL), <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (Codecs), <a href="04_multistream-omni-architectures.html">Ch 4</a> (Multi-Stream Backbones); paired with <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>, and <code>E02</code>–<code>E04</code>.</li>
 <li><strong>Module 3 · Core Speech &amp; Audio-Visual Tasks</strong> (Gate 2b): <a href="05_asr-translation-speaker.html">Ch 5</a> (ASR/S2ST), <a href="06_tts-speech-generation.html">Ch 6</a> (TTS/Cloning), <a href="07_audio-understanding-reasoning.html">Ch 7</a> (Understanding/Reasoning), <a href="08_music-sfx-av-generation.html">Ch 8</a> (Music/SFX/AV); paired with <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a> and <code>E05</code>–<code>E08</code>.</li>
-<li><strong>Module 4 · Full-Duplex, Agents &amp; Data Engineering</strong> (Gate 2b): <a href="11_full-duplex-dialogue.html">Ch 11</a> (Full-Duplex), <a href="12_voice-agent-engineering.html">Ch 12</a> (Voice Agents &amp; Unit Economics), <a href="09_data-engineering-and-multimodal-pretraining.html">Ch 9</a> (Data &amp; Pretraining); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <code>E09</code>–<code>E10</code>, and <code>E09-01</code>–<code>E09-08</code>.</li>
-<li><strong>Module 5 · Post-Training, Serving &amp; Evaluation</strong> (Gate 2b + Gate 3): <a href="10_sft-preference-and-audio-rl.html">Ch 10</a> (Audio RL), <a href="13_streaming-serving-edge.html">Ch 13</a> (Serving/Quantization), <a href="14_evaluation-benchmarks-selection.html">Ch 14</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and <code>E11</code>–<code>E13</code>.</li>
-<li><strong>Module 6 · Five Frontier Extensions &amp; Three Appendices</strong> (Gate 3 on-demand): <a href="15_spatial-array-enhancement-bridge.html">Ch 15</a> (Spatial Arrays), <a href="16_continuous-and-diffusion-audio-lm.html">Ch 16</a> (Continuous/Diffusion LM), <a href="17_safety-watermarking-privacy.html">Ch 17</a> (Safety/Watermarking), <a href="18_embodied-av-avatars-gui-agents.html">Ch 18</a> (Embodied AV), <a href="19_clinical-neuro-and-scientific-acoustics.html">Ch 19</a> (<code>§19.1</code> Track B core extension + Clinical/Bio), <a href="20_appendix-symbols-math.html">App A</a> / App B / <a href="22_appendix-advanced-math.html">App C</a>; paired with <code>E14</code>–<code>E20</code>, <code>verify_appendix_a/b.py</code>, and <code>verify_gate3.py</code>.</li>
+<li><strong>Module 4 · Full-Duplex, Agents &amp; Data Engineering</strong> (Gate 2b): <a href="11_full-duplex-dialogue.html">Ch 11</a> (Full-Duplex), <a href="12_voice-agent-engineering.html">Ch 12</a> (Voice Agents &amp; Unit Economics), <a href="09_data-engineering-and-multimodal-pretraining.html">Ch 9</a> (Data &amp; Pretraining); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, the <code>E11</code> and <code>E12</code> exercises, plus <code>E09-01</code>–<code>E09-08</code> for data engineering.</li>
+<li><strong>Module 5 · Post-Training, Serving &amp; Evaluation</strong> (Gate 2b + Gate 3): <a href="10_sft-preference-and-audio-rl.html">Ch 10</a> (Audio RL), <a href="13_streaming-serving-edge.html">Ch 13</a> (Serving/Quantization), <a href="14_evaluation-benchmarks-selection.html">Ch 14</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and <code>E10</code>, <code>E13</code> and <code>E14</code>.</li>
+<li><strong>Module 6 · Five Frontier Extensions &amp; Three Appendices</strong> (Gate 3 on-demand): <a href="15_spatial-array-enhancement-bridge.html">Ch 15</a> (Spatial Arrays), <a href="16_continuous-and-diffusion-audio-lm.html">Ch 16</a> (Continuous/Diffusion LM), <a href="17_safety-watermarking-privacy.html">Ch 17</a> (Safety/Watermarking), <a href="18_embodied-av-avatars-gui-agents.html">Ch 18</a> (Embodied AV), <a href="19_clinical-neuro-and-scientific-acoustics.html">Ch 19</a> (Clinical, Neural and Scientific Acoustics), <a href="20_appendix-symbols-math.html">App A</a> / App B / <a href="22_appendix-advanced-math.html">App C</a>; paired with <code>E15</code>–<code>E19</code>, <code>verify_appendix_a.py</code>, <code>verify_appendix_b.py</code>, and <code>verify_gate3.py</code>.</li>
 </ul>
 <p>The table below pairs all <strong>8 Layer-2 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> with study milestones to bridge pure-NumPy educational kernels straight into live GPU production stacks:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Handbook &amp; Direct Link / Recommended Trigger Point)"><table>
@@ -618,7 +633,7 @@ window.MathJax = {
 <tr>
 <td><strong><a href="research/index.html">HB-00</a></strong> (Index &amp; Taxonomy)</td>
 <td>Onboarding &amp; architecture planning</td>
-<td>Master map of 247 pinned repos across 9 categories, 5-tier license policy &amp; setup</td>
+<td>Master map of 251 pinned repos across 9 categories, 5-tier license policy &amp; setup</td>
 </tr>
 <tr>
 <td><strong><a href="research/01_codecs_and_tokenizers.html">HB-01</a></strong> (Front-Ends &amp; Codecs)</td>
@@ -632,12 +647,12 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong><a href="research/03_training_sft_and_rl_recipes.html">HB-03</a></strong> (Data, Training &amp; RL)</td>
-<td>After Chapters 10a &amp; 11</td>
+<td>After Chapters 9–10</td>
 <td>Emilia/YODAS curation, MinHash dedup, <code>ms-swift</code> ZeRO-2/3, MoE EP &amp; GRPO/GSPO</td>
 </tr>
 <tr>
 <td><strong><a href="research/04_serving_edge_and_voice_agents.html">HB-04</a></strong> (Serving &amp; Agents)</td>
-<td>After Chapters 9–10, 12, 14</td>
+<td>After Chapters 11–14</td>
 <td><code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>llama.cpp-omni</code>, Pipecat/LiveKit &amp; <code>Gander</code></td>
 </tr>
 <tr>
@@ -648,7 +663,7 @@ window.MathJax = {
 <tr>
 <td><strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06</a></strong> (SOTA &amp; License Ledger)</td>
 <td>After Chapter 14 &amp; pre-launch</td>
-<td>2026-12 snapshot with 7 SOTA matrices, <code>L01–L25</code> traps &amp; 247-repo license audit</td>
+<td>2026-12 snapshot with 7 SOTA matrices, <code>L01–L25</code> traps &amp; 251-repo license audit</td>
 </tr>
 <tr>
 <td><strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> (End-to-End Capstone)</td>
@@ -799,7 +814,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>One-Line Metric Cheat Sheet</strong>: <code>PESQ/STOI/UTMOS</code> measure speech quality and intelligibility while <code>dWER</code> tracks codec-induced ASR word error; <code>DER/cpWER</code> measure diarization and speaker-attributed recognition; <code>SIM-o</code> scores cosine similarity against raw prompt timbre while <code>DeSync/SI-SDRi</code> score AV alignment and separation gain; <code>TOR/BC</code> measure turn take-over and backchannel pass-through; <code>EER/tIoU/BER</code> track spoof equal error rate, tamper localization IoU, and watermark bit error rate.</p>
+<p><strong>One-Line Metric Cheat Sheet</strong>: <code>PESQ/STOI/UTMOS</code> measure speech quality and intelligibility while <code>dWER</code> tracks codec-induced ASR word error; <code>DER</code> measures diarization error. <a href="05_asr-translation-speaker.html#sec-5-4-3"><code>cpWER</code></a> concatenates words per speaker on each side and divides the minimum total edits over one-to-one assignments by the reference word count; <code>SIM-o</code> scores cosine similarity against raw prompt timbre while <code>DeSync/SI-SDRi</code> score AV alignment and separation gain; <code>TOR/BC</code> measure turn take-over and backchannel pass-through; <code>EER/tIoU/BER</code> track spoof equal error rate, tamper localization IoU, and watermark bit error rate.</p>
 </blockquote>
 <h3 id="sec-21-2-3">21.2.3 Seven-Year Technical Evolution Timeline (2020–2026)</h3>
 <p>Across seven years, speech and audio modeling moved through four major paradigm shifts—from isolated front-end task models to unified continuous and discrete native omni-modal agents.</p>
@@ -840,7 +855,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <h3 id="sec-21-2-4">21.2.4 Five-Tier Open-Source License Policy and Commercial API Compliance Pointer</h3>
-<p>Checking only a GitHub root <code>LICENSE</code> badge risks severe commercial launch blockers. Instead of duplicating a second license matrix here, this monograph maintains one authoritative <strong>five-tier open-source policy</strong> (<code>permissive</code>, <code>weak_copyleft</code>, <strong><code>strong_copyleft</code> such as <code>GPL-3.0</code></strong>, <code>non_commercial</code>, and <code>custom_commercial_terms</code>) paired with four-layer code/weight/data/dependency auditing and commercial API sunset/watermarking compliance (EU AI Act Art. 50, China GB 45438-2025) across <strong>247 pinned repositories in 9 categories</strong> (<code>SOURCES.lock.json</code>) and <strong>25 license traps (<code>L01–L25</code>)</strong>. Consult <strong><a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Chapter 14 §14.5.2</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a></strong> directly for every pre-launch clearance review.</p>
+<p>Checking only a GitHub root <code>LICENSE</code> badge risks severe commercial launch blockers. Instead of duplicating a second license matrix here, this monograph maintains one authoritative <strong>five-tier open-source policy</strong> (<code>permissive</code>, <code>weak_copyleft</code>, <strong><code>strong_copyleft</code> such as <code>GPL-3.0</code></strong>, <code>non_commercial</code>, and <code>custom_commercial_terms</code>) paired with four-layer code/weight/data/dependency auditing and commercial API sunset/watermarking compliance (EU AI Act Art. 50, China GB 45438-2025) across <strong>251 pinned repositories in 9 categories</strong> (<code>SOURCES.lock.json</code>) and <strong>25 license traps (<code>L01–L25</code>)</strong>. Consult <strong><a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Chapter 14 §14.5.2</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a></strong> directly for every pre-launch clearance review.</p>
 <h3 id="sec-21-2-5">21.2.5 Curated Primary Reading List (Stratified Across Seven Pillars)</h3>
 <p>For Track C researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the <strong><code>[Starter Top-5]</code></strong> (<code>HuBERT</code>, <code>FSQ</code>, <code>Mimi/Moshi</code>, <code>Qwen2.5-Omni</code>, <code>Gander</code>) before expanding across all seven pillars:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Topic Pillar / Essential Primary Papers &amp; Verified arXiv IDs)"><table>
@@ -880,19 +895,19 @@ window.MathJax = {
 <tr>
 <td><strong>Full-Duplex &amp; Agents</strong></td>
 <td>SyncLLM (<code>2409.15594</code>), SALMONN-omni (<code>2505.17060</code>), PersonaPlex-7B (<code>2602.06053</code>), Full-Duplex L0–L3 Survey (<code>2606.19453</code>), Gander (<code>2609.08977</code>)</td>
-<td>Ch 11–10</td>
+<td>Ch 11–12</td>
 <td>440 Hz prefill KV pinning, five-state interaction ontology, and dual-brain generation fencing</td>
 </tr>
 <tr>
 <td><strong>Data, Audio RL &amp; Serving</strong></td>
 <td>YODAS (<code>2406.00899</code>), DiffRO (<code>2507.05911</code>), GSPO (<code>2507.18071</code>), T-Mimi (<code>2601.20094</code>), VoxServe (<code>2602.00269</code>), DuplexPO (<code>2607.07148</code>), Quantization Paralinguistic Degradation Study (<code>2609.26823</code>)</td>
-<td>Ch 9, 11–12</td>
+<td>Ch 9–10, 13</td>
 <td>Web-scale curation &amp; dedup, Gumbel-Softmax token gradients, MoE GSPO stability, SM partitioning, and quantization bounds</td>
 </tr>
 <tr>
 <td><strong>Evaluation &amp; Frontiers</strong></td>
 <td>SELM (<code>2312.09747</code>), <em>Mind the Gap!</em> (<code>2502.15919</code>), AudioSafetyBench (<code>2604.08867</code>), Redwing (<code>2609.33774</code>), BEANS-Next (<code>2610.10663</code>)</td>
-<td>Ch 14–18</td>
+<td>Ch 14–19</td>
 <td>Interactive arena bias, generative SE bridging, token-intrinsic watermarks, and multi-taxa bioacoustic evaluation</td>
 </tr>
 </tbody>
@@ -938,7 +953,7 @@ window.MathJax = {
 \mathrm{Accept}(e) &\iff \bigl(\sigma_j \neq \mathrm{cancelled}\bigr) \land \Bigl(\bigl(b_{\mathrm{fork}} = 1\bigr) \lor \bigl(r = g_j\bigr)\Bigr)
 \end{aligned} \tag{21-5}$$</p>
 <ol start="6">
-<li><strong>Layer 5 serial multi-stage V2V tail-latency variance decomposition</strong>: For independent serial stages $L_{\mathrm{V2V}} = \sum_{m=1}^{M} L_m$, total median exceeds the sum of stage medians under right-skewed tails, whereas stage variance shares add cleanly:</li>
+<li><strong>Layer 5 serial V2V variance decomposition.</strong> Sum stage latencies $L_{\mathrm{V2V}}=\sum_{m=1}^{M} L_m$ within each trial before taking quantiles. Here the total median exceeds the sum of stage medians. Independent right-skewed variables need not give strict inequality. Suppose each of two independent stages takes $1$ with probability $90\%$ and $10$ otherwise. The total equals $2$ with probability $81\%$, so both calculations give $2$. Population variances add for independent stages with finite variance.</li>
 </ol>
 <p id="eq-21-6" class="equation-anchor">$$\operatorname{Var}(L_{\mathrm{V2V}}) = \sum_{m=1}^{M}\operatorname{Var}(L_m), \qquad s_m^{\mathrm{var}} = \frac{\operatorname{Var}(L_m)}{\operatorname{Var}(L_{\mathrm{V2V}})} \tag{21-6}$$</p>
 <ol start="7">
@@ -983,10 +998,10 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>Full 8-hop production path subtracting concurrent streaming overlap $\Delta_{\mathrm{ovl}}$</td>
 </tr>
 <tr>
-<td><strong>Scenario 3: Heavy-Tail Triage Regime</strong></td>
+<td><strong>Scenario 3: Heavy-tail triage</strong></td>
 <td>Appendix B <code>E21-10</code>, <code>cascade_triage.py</code></td>
-<td>Cascaded median <strong><code>1,001.8 ms</code></strong> (<strong><code>p95 = 1,297.0 ms</code></strong>) vs. S2S <strong><code>363.3 ms</code></strong></td>
-<td>Log-normal heavy-tail network &amp; queueing jitter for stage-variance triage</td>
+<td>Cascade <code>p50/p95 = 1025.7/1297.0 ms</code>, full duplex <code>p50/p95 = 322.8/363.3 ms</code></td>
+<td>Log-normal jitter. Cascade stage medians sum to <code>1001.8 ms</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1223,7 +1238,8 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <li><strong>Step 3: End-to-End OTel Span &amp; TaskLedger Audit (Isolate Layers 4–5)</strong>. Pull the OpenTelemetry waterfall for a failing session, decompose variance across <code>VAD → ASR → LLM → TTS → Net</code>, compare client playback stop timestamps against server truncation offsets ($\rho_{\mathrm{phantom}}$), and verify whether async callback generations $r$ match active <code>TaskLedger</code> $g_j$.</li>
 <li><strong>Step 4: Roofline, Paralinguistic Probes &amp; Billing Audit (Isolate Layer 6)</strong>. Recompute measured $\mathrm{RTF}_{\mathrm{hop}}$ using new hop duration and verify HBM concurrency ceiling $C_{\max}$. Gate every quantized checkpoint with SER and 4–7 kHz fricative probes, and audit monthly <code>cached_tokens</code> hit rates to stop quadratic billing drift early.</li>
 </ol>
-<p>Inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (<code>&gt; +40 ms</code> audio lead or <code>&lt; -60 ms</code> audio lag). Across 12 canonical fault snapshots spanning all six layers (two per layer), the engine achieves <strong><code>12 / 12</code> (<code>100.0%</code>) exact attribution</strong> and cleanly reports a healthy no-fault state under nominal telemetry.</p>
+<p>Inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (<code>&gt; +40 ms</code> audio lead or <code>&lt; -60 ms</code> audio lag).</p>
+<p>The 12 snapshots cover two faults per layer. Both layer-only <code>accuracy</code> and <code>joint_accuracy</code> for layer and fault code are <code>12/12</code> here. Swapping just the two Layer 1 codes leaves the layer score unchanged and reduces joint hits to <code>10/12</code>. Nominal telemetry is a separate healthy control.</p>
 <blockquote>
 <p><strong>On-Call Case Study: A Four-Alert Storm Triggered by Browser AEC Bypass</strong></p>
 <ol>
@@ -1235,7 +1251,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <hr />
 <h2 id="sec-21-4">21.4 Twelve Cross-Chapter Diagnostic Exercises and Capstone Blueprints (E21-01–E21-12)</h2>
 <p>This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a>, followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.</p>
-<p>Because Appendix B serves as an <strong>on-call triage reference</strong>, these 12 incident-diagnostic cards (stable anchors <code>E21-01</code>–<code>E21-12</code> with collapsible hints and answers) are cross-indexed by fault layer (<code>L1</code>–<code>L6</code>) and analytical depth for <strong>targeted lookup</strong> during live debugging rather than sequential drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to reproduce every number in 0.03 seconds:</p>
+<p>Because Appendix B serves as an <strong>on-call triage reference</strong>, these 12 incident-diagnostic cards (stable anchors <code>E21-01</code>–<code>E21-12</code> with collapsible hints and answers) are cross-indexed by fault layer (<code>L1</code>–<code>L6</code>) and analytical depth for <strong>targeted lookup</strong> during live debugging rather than sequential drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en</code> to reproduce every number in 0.03 seconds:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
@@ -1514,7 +1530,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Key Hook</strong>: Right-skewed log-normal variables have means above medians; independent sums add means and variances cleanly, never percentiles. Cross-check <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong> for both variance profiles.</li>
+<li><strong>Key Hook</strong>: Right-skewed log-normal variables have means above medians; independent sums add means and variances cleanly, while percentiles generally require the distribution of the sum. Cross-check <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong> for both variance profiles.</li>
 <li><strong>Common Pitfall</strong>: Misreading the <code>72.8%</code> full-duplex network bar in <strong><a class="fig-ref" href="#fig-84">Figure 84</a>(b)</strong> as worse networking—dropping silence VAD shrinks total variance by over $10\times$, turning constant network jitter into the largest remaining slice.</li>
 </ul>
 </details>
@@ -1609,7 +1625,7 @@ M^* = \frac{18{,}000}{0.045 - 0.005} = 450{,}000.0\ \mathrm{min/month}.
 $$</p>
 <p>Pin static system prefixes to protect cache hit rates, and defer dedicated self-hosted GPU clusters until sustained monthly traffic crosses the $450\text{k}\ \mathrm{min}$ breakeven floor.</p>
 </details>
-<p>The table below summarizes all 12 diagnostic checks; run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to reproduce 12/12 six-layer attribution in 0.03 seconds:</p>
+<p>The table summarizes 12 diagnostic problems. Run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en</code> to also check the predicted layer and fault code on a separate set of 12 incident snapshots.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (ID / Layer)"><table>
 <thead>
 <tr>
@@ -1742,13 +1758,13 @@ $$</p>
 <blockquote>
 <p><strong>First 30-Minute Cold-Start Checklist (Smooth Handoff to <code>HB-07</code>)</strong>:</p>
 <ol>
-<li>Run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> to confirm all 12/12 six-layer triage checks pass green;</li>
+<li>Run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en</code> and check that all 12 snapshots match both layer and fault code.</li>
 <li>Open <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07</a></strong> and complete Workshop 1's Tier 0 <code>$0</code> local dry-run loop (verifying <code>GenerationFence</code> and <code>PhantomRollbackController</code> state transitions);</li>
 <li>Branch by available hardware: wire a microphone + API key to launch a live Track 1 WebRTC call, or prepare a 24 GiB GPU to run Track 2's 10-clip local overfitting sanity check.</li>
 </ol>
 </blockquote>
 <h4 id="h4-capstone-track-1-sub-400-ms-webrtc-f">Capstone Track 1: Sub-400 ms WebRTC Full-Duplex Voice Agent with Remote MCP &amp; Phantom Context Rollback</h4>
-<p>This track links directly to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 1</a></strong> (integrating Chapters 9–10 and Lab 4). Its goal is shipping a live browser voice agent that handles rapid barge-in, passes short backchannels without halting, and runs slow tools asynchronously without corrupting dialogue state.</p>
+<p>This track links directly to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 1</a></strong> (integrating Chapters 11–12 and Lab 4). Its goal is shipping a live browser voice agent that handles rapid barge-in, passes short backchannels without halting, and runs slow tools asynchronously without corrupting dialogue state.</p>
 <ul>
 <li><strong>End-to-End Reference Dataflow</strong>: Capture browser PCM via off-thread <code>AudioWorklet</code> while routing downlink playback through <code>MediaStreamAudioDestinationNode</code> attached to a DOM <code>&lt;audio&gt;</code> element to preserve Chrome AEC3 reference. Stream over WebRTC SFU into <code>Pipecat</code> (BSD-2) or <code>LiveKit</code>; run <code>Silero VAD v5</code> (MIT) plus 7.6 MiB ONNX <code>Smart-Turn v3</code> (BSD-2) semantic EOT in parallel; serve dialogue from a prefix-pinned Thinker–Talker or Realtime API; offload slow lookups to an async <strong>Remote MCP</strong> worker ($350\ \mathrm{ms}$ filler, $3.0\ \mathrm{s}$ heartbeat, and <code>Gander</code>-style <code>GenerationFence</code> from <code>2609.08977</code>); on verified barge-in, send client played-ms immediately to trigger <code>conversation.item.truncate</code> rollback and flush queued audio.</li>
 </ul>
@@ -1789,15 +1805,15 @@ $$</p>
 </tbody>
 </table></div>
 <h4 id="h4-capstone-track-2-bilingual-data-cura">Capstone Track 2: Bilingual Data Curation → <code>ms-swift</code> Omni LoRA SFT → Four-Red-Lines Audit → Quantized Serving</h4>
-<p>This track links directly to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a></strong> (integrating Chapters 10a, 11, 12, 13, and 18 §19.1), taking raw bilingual speech from curation all the way to cloud FP8 and edge quantized serving.</p>
+<p>This track links directly to <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Workshop 2</a></strong> (integrating Chapters 9–10 and 13–14 with the tone and code-switching sections in Chapters 3 and 5), taking raw bilingual speech from curation all the way to cloud FP8 and edge quantized serving.</p>
 <ol>
 <li><strong>Stage 1 · Curation &amp; License Gate (Ch 9)</strong>: Assemble a 500-clip ZH–EN domain corpus; enforce SNR/DNSMOS filtering, acoustic shingle <strong>MinHash near-deduplication</strong> (removing Jaccard $\ge 0.80$ duplicates), and a <strong>four-layer license gate</strong> rejecting every <code>NC</code> and <code>strong_copyleft</code> (<code>GPL-3.0</code>) asset upfront.</li>
 <li><strong>Stage 2 · Two-Stage <code>ms-swift</code> Omni LoRA SFT (Ch 10)</strong>: Fine-tune commercially cleared <code>Qwen2.5-Omni-7B</code> (Apache-2.0, LoRA $r=16$, BF16; set <code>ENABLE_AUDIO_OUTPUT=0</code> under DeepSpeed ZeRO-3) or <code>Qwen3-ASR-1.7B</code>, mixing <strong>$\rho_{\mathrm{txt}} \approx 0.50$ text replay</strong> to prevent catastrophic text forgetting.</li>
-<li><strong>Stage 3 · Four-Red-Lines &amp; Tonal Pre-Launch Audit (Ch 14 &amp; Ch 19 §19.1)</strong>: Benchmark bilingual MER gains, text retention, Mandarin four-tone $f_0$ accuracy, paired blind CMOS lower CI, and zero-shot <code>SIM-o</code> on isolated test splits.</li>
+<li><strong>Stage 3 · Four-Red-Lines &amp; Tonal Pre-Launch Audit (Ch 14, §3.3.4 and §5.2.5)</strong>: Benchmark bilingual MER gains, text retention, Mandarin four-tone $f_0$ accuracy, paired blind CMOS lower CI, and zero-shot <code>SIM-o</code> on isolated test splits.</li>
 <li><strong>Stage 4 · Heterogeneous Quantized Serving (Ch 13)</strong>: Deploy disaggregated Thinker–Talker FP8 serving on <strong><code>vLLM-Omni</code></strong> / <strong><code>SGLang-Omni</code></strong> with edge fallback via <strong><code>llama.cpp-omni</code></strong> / <strong><code>sherpa-onnx</code></strong>, locking final vocoder layers at FP16/FP32 and verifying 10-minute continuous streaming RTF and SER stability.</li>
 </ol>
 <blockquote>
-<p><strong>Optional Audit Track (Codec &amp; Provenance Workbench)</strong>: Readers focusing on audio representation or forensics may substitute Stage 2 fine-tuning with a cross-codec audit across $\ge 3$ open codecs (e.g., Mimi, Qwen-TTS-12Hz, FSQ) evaluating Mandarin tone $f_0$, FOA azimuth preservation, and re-encoding watermark survival (Chapters 3, 14, 16, 18 &amp; <code>HB-01</code>/<code>HB-06</code>), graded under the identical rubric below.</p>
+<p><strong>Optional Audit Track (Codec &amp; Provenance Workbench)</strong>: Readers focusing on audio representation or forensics may substitute Stage 2 fine-tuning with a cross-codec audit across $\ge 3$ open codecs (e.g., Mimi, Qwen-TTS-12Hz, FSQ) evaluating Mandarin tone $f_0$, FOA azimuth preservation, and re-encoding watermark survival (Chapters 3, 14, 15, 17 &amp; <code>HB-01</code>/<code>HB-06</code>), graded under the identical rubric below.</p>
 </blockquote>
 <h4 id="h4-unified-four-red-lines-pass-fail-cap">Unified Four-Red-Lines Pass/Fail Capstone Grading Rubric</h4>
 <p>Both academic courses and production launch reviews must enforce every gate below as a hard release blocker—any single Hard Fail disqualifies deployment:</p>
@@ -1857,13 +1873,13 @@ $$</p>
 <li><strong>Milestone M4 (Four-Red-Lines &amp; Economics Launch Review)</strong>: Sign off every row of the Pass/Fail rubric and <code>L01–L25</code> license ledger alongside realistic per-minute cost and self-host breakeven curves (Eqs. <a class="eq-ref" href="#eq-21-7">(21-7)</a>–<a class="eq-ref" href="#eq-21-8">(21-8)</a>).</li>
 </ul>
 <p>Run the command below from the repository root to verify the six-layer fault attribution engine and all 12 diagnostics in one pass:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en
 </code></pre>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2552,6 +2568,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2653,6 +2671,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

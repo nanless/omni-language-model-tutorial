@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -491,7 +506,7 @@ window.MathJax = {
     <div class="content">
       <h1>Handbook 07: End-to-End Full-Duplex Voice Agent &amp; Omni SFT Capstone (HB-07)</h1>
 <blockquote>
-<p><strong>Handbook Scope</strong>: Ties together all 25 chapters (<code>Ch 00–21</code> plus <code>Ch 9</code>) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, <code>ms-swift</code> LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.</p>
+<p><strong>Handbook Scope</strong>: Ties together all 25 chapters (<code>Ch 00–22</code>) via two runnable production builds: Workshop 1 builds a sub-400 ms WebRTC Voice Agent with non-blocking Remote MCP; Workshop 2 runs 500-clip bilingual curation, <code>ms-swift</code> LoRA SFT, Four Red Lines auditing, and cloud/edge quantized serving.</p>
 <p><strong>Environment &amp; Evidence</strong>: Run commands inside isolated <code>uv</code> envs without modifying root zero-GPU <code>.venv</code>. Badges follow <a href="index.html"><code>README.md</code></a> (<code>[A-Source Verified]</code>, <code>[B-Official Docs &amp; Paper]</code>, <code>[C-Isolated GPU Recipe]</code>); licenses align with <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>.</p>
 </blockquote>
 <hr />
@@ -509,12 +524,12 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Workshop 1 · 2.1–2.2</strong> WebRTC + VAD/EOT + MCP</td>
-<td style="text-align: left;"><code>Ch 00–02</code>, <code>Ch 05–06</code>, <code>Ch 11–10</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
+<td style="text-align: left;"><code>Ch 00–02</code>, <code>Ch 05–06</code>, <code>Ch 11–12</code>, <a href="04_serving_edge_and_voice_agents.html">HB-04</a></td>
 <td style="text-align: left;">20 ms Opus/UDP avoids HoL blocking; Smart-Turn EOT; async MCP heartbeat</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 1 · 2.3–2.4</strong> Rollback, AEC3 &amp; QA</td>
-<td style="text-align: left;"><code>Ch 11–10</code>, <code>Ch 14</code>, <code>Ch 17–17</code>, <code>Ch 20</code></td>
+<td style="text-align: left;"><code>Ch 11–12</code>, <code>Ch 14</code>, <code>Ch 17</code>, <code>Ch 21</code></td>
 <td style="text-align: left;"><code>conversation.item.truncate</code> sync; ERLE check; prefix cache vs $O(K^2)$ cost</td>
 </tr>
 <tr>
@@ -529,7 +544,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Workshop 2 · 3.3–3.4</strong> Red Lines &amp; Serving</td>
-<td style="text-align: left;"><code>Ch 07–08</code>, <code>Ch 13–13</code>, <code>Ch 17</code>, <code>Ch 19 §19.1</code>, <code>Ch 19–21</code></td>
+<td style="text-align: left;"><code>Ch 07–08</code>, <code>Ch 13–14</code>, <code>Ch 17</code>, <code>Ch 19 §19.1</code>, <code>Ch 19–21</code></td>
 <td style="text-align: left;">Lexical-blindspot SER; tonal $f_0$ &amp; fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 &amp; edge</td>
 </tr>
 </tbody>
@@ -568,7 +583,7 @@ window.MathJax = {
 <p>Hard release gates (any single failure blocks launch):</p>
 <ul>
 <li><strong>Workshop 1</strong>: Edge stereo V2V <code>p50 &lt;= 320 ms</code>, <code>p95 &lt;= 400 ms</code>, <code>p99 &lt;= 550 ms</code>, barge-in stop <code>&lt;= 250 ms</code>, backchannel false-interruption <code>&lt; 5%</code>, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit <code>&gt;= 80%</code>.</li>
-<li><strong>Workshop 2</strong>: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI <code>&gt;= -0.05</code>; Red Line 2 pinned-normalizer bilingual <code>MER &lt;= 8.0%</code>, text drop <code>&lt;= 1.5 pp</code>, Mandarin $f_0 \lt  50\ \mathrm{cents}$, and <code>SIM-o &gt;= 0.75</code>; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>TTFA p95 &lt;= 400 ms</code>; Red Line 4 quantized SER drop <code>&lt;= 2.0 pp</code>, SI-SDR drop <code>&lt;= 1.5 dB</code>, and FP16/FP32 vocoder tails; Gate 5 zero <code>NC</code>/<code>GPL-3.0</code> and watermark survives transcoding.</li>
+<li><strong>Workshop 2</strong>: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI <code>&gt;= -0.05</code>; Red Line 2 pinned-normalizer bilingual <code>MER &lt;= 8.0%</code> and a gain of at least 1 pp, text drop <code>&lt;= 1.5 pp</code>, Mandarin $f_0 \lt  50\ \mathrm{cents}$, and <code>SIM-o &gt;= 0.75</code>; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>TTFA p95 &lt;= 400 ms</code>; Red Line 4 quantized SER drop <code>&lt;= 2.0 pp</code>, SI-SDR drop <code>&lt;= 1.5 dB</code>, and FP16/FP32 vocoder tails; Gate 5 zero <code>NC</code>/<code>GPL-3.0</code> and watermark survives transcoding.</li>
 </ul>
 <hr />
 <h2 id="sec-2">2. Workshop 1: Sub-400 ms Full-Duplex WebRTC Voice Agent with MCP</h2>
@@ -579,7 +594,7 @@ window.MathJax = {
 <li><strong>Tier 1/2 Live WebRTC Call Pre-Flight</strong>: Install §2.1 dependencies in an isolated <code>uv</code> venv, populate <code>DAILY_*</code> / <code>DEEPGRAM_*</code> / <code>OPENAI_*</code> / <code>CARTESIA_*</code> in <code>.env</code>, start the local MCP server in Terminal 1 (<code>http://127.0.0.1:8765/mcp</code>), then run §2.2 <code>voice_agent_mcp.py</code> in Terminal 2.</li>
 <li><strong>Expected PASS Outputs (Verified Tier-0 Baselines)</strong>:</li>
 <li>§2.3 rollback payload: <code>generation_id = 1</code>, <code>truncate_event.audio_end_ms = 900</code>, <code>trimmed_assistant_turn</code> includes <code>"[interrupted at 900 ms]"</code>;</li>
-<li>§2.4 stereo forensics: <code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>erle_db = 29.92</code>, <code>cache_hit_ratio = 0.88</code>, <code>passed = true</code>;</li>
+<li>§2.4 stereo forensics: <code>v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}</code>, <code>barge_stop_p95_ms = 160.0</code>, <code>backchannel_fir = 0.0</code>, <code>erle_db = 21.58</code>, <code>cache_hit_ratio = 0.88</code>, <code>passed = true</code>;</li>
 <li>§2.5 dry-run harness: <code>fillers_emitted = ["Checking now."]</code>, <code>stale_mcp_result.status = "superseded"</code>, <code>fresh_mcp_result.status = "ok"</code>, <code>dry_run_passed = true</code>.</li>
 </ul>
 </blockquote>
@@ -588,7 +603,7 @@ window.MathJax = {
 <pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
 uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
 uv pip install &quot;pipecat-ai[daily,silero,local-smart-turn-v3,deepgram,openai,cartesia]==0.0.68&quot; \
-  &quot;mcp==1.9.4&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
+  &quot;mcp==1.27.0&quot; &quot;onnxruntime==1.21.1&quot; &quot;numpy==2.2.4&quot; &quot;soundfile==0.13.1&quot; \
   &quot;opentelemetry-sdk==1.33.1&quot; &quot;python-dotenv==1.1.0&quot; &quot;pytest==8.3.5&quot; &quot;pytest-asyncio==0.26.0&quot;
 
 cat &lt;&lt;'EOF' &gt; .env
@@ -602,18 +617,22 @@ EOF
 </code></pre>
 <h3 id="sec-2-2">2.2 Full-Duplex Pipeline, Wired Rollback &amp; Non-Blocking MCP (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP.</p>
-<p>Slow calls emit a <code>350 ms</code> filler and <code>3.0 s</code> heartbeat; on barge-in, <code>GenerationFence</code> (<code>Gander</code>, <code>arXiv:2609.08977</code>) drops stale callbacks while <code>PhantomRollbackController</code> trims unspoken text at <code>played_ms</code>.</p>
+<p>Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback.</p>
+<p>The integration sketch requires an adapter. Assign one unique <code>item_id</code> when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client <code>played_ms</code> on the interruption frame. Reject stale <code>filler_generation</code> values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
 from __future__ import annotations
 
 import asyncio
+import json
+import logging
 import os
 from dataclasses import dataclass
 from typing import Any
 
 from dotenv import load_dotenv
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+import httpx
+from mcp.client.streamable_http import streamable_http_client
 from phantom_rollback import PhantomRollbackController
 from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnalyzerV3
 from pipecat.audio.vad.silero import SileroVADAnalyzer
@@ -664,43 +683,67 @@ class NonBlockingMCPBridge:
         self.rollback = rollback
         self.task: PipelineTask | None = None
 
-    def on_user_barge_in(self, played_ms: int | None = None) -&gt; tuple[int, dict[str, Any] | None]:
+    def on_user_barge_in(self, played_ms: int | None = None, *, item_id: str | None = None) -&gt; tuple[int, dict[str, Any] | None]:
         &quot;&quot;&quot;Truncate unspoken phantom text at played_ms and invalidate in-flight MCP replies.&quot;&quot;&quot;
-        truncate_event = self.rollback.on_barge_in(played_ms=played_ms)
+        if not item_id or item_id not in self.rollback.turns:
+            # A trusted interruption invalidates tools even before the first audio frame.
+            self.rollback.generation_id = self.fence.bump()
+            return self.fence.gen, None
+        truncate_event = self.rollback.on_barge_in(played_ms=played_ms, item_id=item_id)
+        if truncate_event is None:
+            return self.fence.gen, None
         new_gen = self.fence.bump()
         self.rollback.generation_id = new_gen
         return new_gen, truncate_event
 
     async def _invoke(self, name: str, args: dict[str, Any]) -&gt; str:
-        async with streamablehttp_client(self.url) as (read_stream, write_stream, _):
+        async with (httpx.AsyncClient(trust_env=False) as http,
+                    streamable_http_client(self.url, http_client=http) as (read_stream, write_stream, _)):
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 result = await session.call_tool(name, arguments=args)
+                if getattr(result, &quot;isError&quot;, False):
+                    raise RuntimeError(&quot;MCP tool failed&quot;)
                 return &quot; &quot;.join(getattr(chunk, &quot;text&quot;, str(chunk)) for chunk in result.content).strip()
 
     async def _heartbeat(self, tool_task: asyncio.Task[str], call_gen: int) -&gt; None:
-        for wait_s, filler in ((0.35, &quot;Checking now.&quot;), (3.0, &quot;Still fetching.&quot;)):
-            await asyncio.sleep(wait_s)
-            if not tool_task.done() and call_gen == self.fence.gen and self.task is not None:
-                await self.task.queue_frame(TTSSpeakFrame(filler))
+        await asyncio.sleep(0.35)
+        filler = &quot;Checking now.&quot;
+        while not tool_task.done() and call_gen == self.fence.gen:
+            if self.task is not None:
+                frame = TTSSpeakFrame(filler)
+                frame.filler_generation = call_gen
+                await self.task.queue_frame(frame)
+            filler = &quot;Still fetching.&quot;
+            await asyncio.sleep(3.0)
+
+    async def check_fixture(self) -&gt; None:
+        # Only against HB-04's isolated loopback mock.
+        data = await asyncio.wait_for(self._invoke(&quot;lookup_order_status&quot;, {&quot;order_id&quot;: &quot;demo&quot;}), 8.0)
+        result = json.loads(data)
+        if result.get(&quot;order_id&quot;) != &quot;demo&quot; or result.get(&quot;eta_minutes&quot;) != 18:
+            raise RuntimeError(&quot;Unexpected response from order fixture&quot;)
 
     async def handle_tool(self, params: FunctionCallParams) -&gt; None:
         call_gen = self.fence.gen
         tool_task = asyncio.create_task(self._invoke(params.function_name, dict(params.arguments)))
         heartbeat_task = asyncio.create_task(self._heartbeat(tool_task, call_gen))
+        outcome, data = &quot;ok&quot;, &quot;&quot;
         try:
             data = await asyncio.wait_for(tool_task, timeout=8.0)
         except asyncio.TimeoutError:
-            data = &quot;Tool timed out; ask user to retry.&quot;
+            outcome = &quot;timeout&quot;
+        except Exception:
+            outcome = &quot;error&quot;
         finally:
             heartbeat_task.cancel()
-        still_current = call_gen == self.fence.gen
-        await params.result_callback(
-            {
-                &quot;status&quot;: &quot;ok&quot; if still_current else &quot;superseded&quot;,
-                &quot;data&quot;: data if still_current else &quot;&quot;,
-            }
-        )
+            await asyncio.gather(heartbeat_task, return_exceptions=True)
+        current = call_gen == self.fence.gen
+        await params.result_callback({
+            &quot;generation_id&quot;: call_gen, &quot;outcome&quot;: outcome,
+            &quot;status&quot;: outcome if current else &quot;superseded&quot;,
+            &quot;data&quot;: data if current and outcome == &quot;ok&quot; else &quot;&quot;,
+        })
 
 
 class BargeInFenceProcessor(FrameProcessor):
@@ -717,32 +760,54 @@ class BargeInFenceProcessor(FrameProcessor):
         self.rollback = rollback
         self.context = context
 
-    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -&gt; None:
-        item_id = truncate_event[&quot;item_id&quot;]
-        rolled_back = next(
-            (m[&quot;content&quot;] for m in reversed(self.rollback.history) if m.get(&quot;item_id&quot;) == item_id),
-            None,
-        )
-        if rolled_back is None:
-            return
-        for msg in reversed(self.context.messages):
-            if msg.get(&quot;role&quot;) == &quot;assistant&quot;:
-                msg[&quot;content&quot;] = rolled_back
-                break
+    @staticmethod
+    def bind_playback(message, frame, item_id):
+        &quot;&quot;&quot;Call from the response adapter before dispatching the whole-reply frame.&quot;&quot;&quot;
+        if not item_id or message.get(&quot;role&quot;) != &quot;assistant&quot;:
+            raise ValueError(&quot;Expected an assistant message and stable playback ID&quot;)
+        if message.get(&quot;item_id&quot;) not in (None, item_id) or getattr(frame, &quot;item_id&quot;, None) not in (None, item_id):
+            raise ValueError(&quot;Conflicting playback ID&quot;)
+        frame.item_id = item_id
+        message[&quot;item_id&quot;] = item_id
+
+    def _sync_truncated_assistant_message(self, truncate_event: dict[str, Any]) -&gt; bool:
+        item_id = truncate_event.get(&quot;item_id&quot;)
+        history = [m for m in self.rollback.history if m.get(&quot;item_id&quot;) == item_id]
+        targets = [m for m in self.context.messages
+                   if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
+        if not item_id or len(history) != 1 or len(targets) != 1:
+            logging.warning(&quot;Missing or ambiguous playback binding; context unchanged&quot;)
+            return False
+        targets[0][&quot;content&quot;] = history[0][&quot;content&quot;]
+        return True
 
     async def process_frame(self, frame: Frame, direction: FrameDirection) -&gt; None:
         await super().process_frame(frame, direction)
+        if isinstance(frame, TTSSpeakFrame) and hasattr(frame, &quot;filler_generation&quot;):
+            if frame.filler_generation == self.bridge.fence.gen:
+                await self.push_frame(frame, direction)
+            return
         if isinstance(frame, TTSSpeakFrame) and frame.text:
             est_ms = max(400, int(len(frame.text) * 65))
-            turn_id = f&quot;asst_{len(self.rollback.history) + 1}&quot;
-            self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
+            # The response adapter must place the same stable ID on message and frame.
+            turn_id = getattr(frame, &quot;item_id&quot;, None)
+            if not isinstance(turn_id, str) or not turn_id or any(m.get(&quot;item_id&quot;) == turn_id for m in self.rollback.history):
+                logging.warning(&quot;Missing or duplicate playback ID; cannot bind this turn&quot;)
+            else:
+                self.rollback.start_turn(turn_id, frame.text, total_ms=est_ms)
         elif isinstance(frame, StartInterruptionFrame):
+            item_id = getattr(frame, &quot;item_id&quot;, None)
             played_ms = getattr(frame, &quot;played_ms&quot;, None)
-            if played_ms is None:
-                played_ms = self.rollback.elapsed_played_ms()
-            _, truncate_event = self.bridge.on_user_barge_in(played_ms=played_ms)
-            if truncate_event is not None:
-                self._sync_truncated_assistant_message(truncate_event)
+            targets = [m for m in self.context.messages
+                       if m.get(&quot;role&quot;) == &quot;assistant&quot; and m.get(&quot;item_id&quot;) == item_id]
+            if (not isinstance(item_id, str) or item_id not in self.rollback.turns
+                    or len(targets) != 1 or type(played_ms) is not int or played_ms &lt; 0):
+                self.bridge.on_user_barge_in()
+                logging.warning(&quot;Tools invalidated; no unique playback event and clock for truncation&quot;)
+            else:
+                _, event = self.bridge.on_user_barge_in(played_ms=played_ms, item_id=item_id)
+                if event is not None:
+                    self._sync_truncated_assistant_message(event)
         await self.push_frame(frame, direction)
 
 
@@ -751,6 +816,7 @@ async def main() -&gt; None:
     fence = GenerationFence()
     rollback = PhantomRollbackController()
     bridge = NonBlockingMCPBridge(os.environ[&quot;MCP_SERVER_URL&quot;], fence, rollback)
+    await bridge.check_fixture()  # Fail before opening audio if the local fixture is unavailable.
     transport = DailyTransport(
         os.environ[&quot;DAILY_ROOM_URL&quot;],
         os.environ[&quot;DAILY_TOKEN&quot;],
@@ -791,7 +857,7 @@ if __name__ == &quot;__main__&quot;:
     asyncio.run(main())
 </code></pre>
 <h3 id="sec-2-3">2.3 Phantom Context Rollback &amp; Client AEC / Barge-In (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, <code>E21-09</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
+<p>At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, <code>E21-09</code> / CLI <code>E21-05</code>). Save the module below as <code>phantom_rollback.py</code> (imported by §2.2), or run <code>python phantom_rollback.py</code> directly on CPU to inspect the truncation event:</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -806,6 +872,7 @@ class PhantomRollbackController:
     history: list[dict[str, Any]] = field(default_factory=list)
     active: dict[str, Any] | None = None
     generation_id: int = 0
+    turns: dict[str, dict[str, Any]] = field(default_factory=dict)
     pending_truncations: list[dict[str, Any]] = field(default_factory=list)
 
     def start_turn(
@@ -815,6 +882,8 @@ class PhantomRollbackController:
         total_ms: int,
         started_at_s: float | None = None,
     ) -&gt; None:
+        if not item_id or item_id in self.turns:
+            raise ValueError(&quot;Playback IDs must be unique&quot;)
         self.active = {
             &quot;id&quot;: item_id,
             &quot;text&quot;: text,
@@ -822,6 +891,7 @@ class PhantomRollbackController:
             &quot;started_at_s&quot;: time.monotonic() if started_at_s is None else started_at_s,
             &quot;cut&quot;: False,
         }
+        self.turns[item_id] = self.active
         self.history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;item_id&quot;: item_id, &quot;content&quot;: text})
 
     def elapsed_played_ms(self, now_s: float | None = None) -&gt; int:
@@ -835,28 +905,35 @@ class PhantomRollbackController:
         self,
         played_ms: int | None = None,
         now_s: float | None = None,
+        *, item_id: str | None = None,
     ) -&gt; dict[str, Any] | None:
-        self.generation_id += 1
-        if not self.active or self.active[&quot;cut&quot;]:
+        # Only the single-turn standalone example can omit the ID.
+        turn = self.active if item_id is None and len(self.turns) == 1 else self.turns.get(item_id)
+        if not turn or turn[&quot;cut&quot;]:
             return None
-        resolved_ms = self.elapsed_played_ms(now_s) if played_ms is None else played_ms
-        clamped_ms = max(0, min(int(resolved_ms), self.active[&quot;ms&quot;]))
-        self.active[&quot;cut&quot;] = True
+        if played_ms is None:
+            if turn is not self.active:
+                return None
+            played_ms = self.elapsed_played_ms(now_s)
+        self.generation_id += 1
+        resolved_ms = played_ms
+        clamped_ms = max(0, min(int(resolved_ms), turn[&quot;ms&quot;]))
+        turn[&quot;cut&quot;] = True
 
-        total_chars = len(self.active[&quot;text&quot;])
-        keep_chars = int(round(total_chars * (clamped_ms / float(self.active[&quot;ms&quot;]))))
-        spoken_prefix = self.active[&quot;text&quot;][:keep_chars].rstrip()
+        total_chars = len(turn[&quot;text&quot;])
+        keep_chars = int(round(total_chars * (clamped_ms / float(turn[&quot;ms&quot;]))))
+        spoken_prefix = turn[&quot;text&quot;][:keep_chars].rstrip()
         if keep_chars &lt; total_chars:
             spoken_prefix = f&quot;{spoken_prefix} [interrupted at {clamped_ms} ms]&quot;.strip()
 
         for msg in reversed(self.history):
-            if msg.get(&quot;item_id&quot;) == self.active[&quot;id&quot;]:
+            if msg.get(&quot;item_id&quot;) == turn[&quot;id&quot;]:
                 msg[&quot;content&quot;] = spoken_prefix
                 break
 
         truncate_event = {
             &quot;type&quot;: &quot;conversation.item.truncate&quot;,
-            &quot;item_id&quot;: self.active[&quot;id&quot;],
+            &quot;item_id&quot;: turn[&quot;id&quot;],
             &quot;content_index&quot;: 0,
             &quot;audio_end_ms&quot;: clamped_ms,
         }
@@ -893,13 +970,14 @@ if __name__ == &quot;__main__&quot;:
 </ul>
 <h3 id="sec-2-4">2.4 Stereo Forensics, 4-Tier QA &amp; Prefix-Cache Billing (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Server logs miss downlink transit and client audio buffers. Record dual-channel edge audio (<code>Ch0=user uplink</code>, <code>Ch1=agent downlink</code>) and run the Tier-0 CPU script below (uses <code>soundfile</code> when installed, with stdlib <code>wave</code> fallback).</p>
-<p>It verifies V2V <code>p50/p95/p99</code> TTFA, barge-in stop latency, backchannel false-interruption rate, single-talk <code>ERLE</code> over known quiet-user windows <code>solo_windows_ms</code>, and prefix-cache cost.</p>
+<p>Use 20 ms frames on aligned uplink (post-AEC mic) and playback channels. Each non-backchannel segment needs a separate response. The teaching rule consumes reply onsets in time order. A gap over 2500 ms stays in the sample and blocks acceptance. Missing replies also block it. Linear percentiles use unrounded gaps. A null gate means untested. The duration heuristic cannot identify intent or match overlapping tasks. Replay with labeled events before interpreting live traffic.</p>
+<p>Measure ERLE with a synchronized pre-AEC microphone signal at the same gain in known quiet-user windows. Playback divided by residual power includes acoustic coupling. With tone amplitudes 0.096 and 0.008, ERLE is 20 log10(12), about 21.58 dB. Missing reference, silent residual or no valid window leaves ERLE unverified.</p>
+<p>Keep four separate records for synthetic checks, device replay, human calls and assistive technology. Each run needs the input, device and route, sample rate, clock, warm-up, network, event counts, failures and untested conditions. Obtain consent before human sessions, minimize retention, and set an owner and deadline for deletion. Only the synthetic fixture below has a local result. Two handoffs cannot establish production tail latency.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Dual-channel stereo forensics &amp; prefix-cache cost auditor.&quot;&quot;&quot;
 from __future__ import annotations
 
 import json
 from pathlib import Path
-import tempfile
 import wave
 
 import numpy as np
@@ -976,10 +1054,57 @@ def audit_stereo_call(
     price_in_per_m: float = 32.0,
     price_cache_per_m: float = 0.40,
     price_out_per_m: float = 64.0,
+    *, pre_aec_echo: np.ndarray | None = None,
 ) -&gt; dict[str, object]:
     &quot;&quot;&quot;Audit edge-recorded stereo audio (Ch0=user, Ch1=agent) plus token-billing logs.&quot;&quot;&quot;
     # Step 1: Load dual-channel audio and detect 20 ms speech segments above -38 dBFS.
     wav, sample_rate = _read_stereo_wav(wav_path)
+    return audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms,
+                         price_in_per_m, price_cache_per_m, price_out_per_m,
+                         pre_aec_echo=pre_aec_echo)
+
+
+def handoff_gate(user_ends_ms, reply_starts_ms):
+    &quot;&quot;&quot;FIFO matching for annotated, ordered events. Each onset can be used once.&quot;&quot;&quot;
+    ends, replies = list(user_ends_ms), list(reply_starts_ms)
+    if any(isinstance(t, (bool, np.bool_)) or not isinstance(t, (int, float, np.integer, np.floating))
+           or not np.isfinite(t) or t &lt; 0 for t in ends + replies):
+        return {&quot;expected&quot;: len(ends), &quot;paired&quot;: 0, &quot;late&quot;: 0, &quot;missing&quot;: len(ends),
+                &quot;failed_percentiles&quot;: [&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;], &quot;error&quot;: &quot;invalid_timestamp&quot;,
+                &quot;v2v_ms&quot;: dict.fromkeys((&quot;p50&quot;, &quot;p95&quot;, &quot;p99&quot;)), &quot;passed&quot;: False}
+    starts = iter(sorted(replies))
+    start = next(starts, None)
+    gaps, missing, late = [], 0, 0
+    for end in sorted(ends):
+        while start is not None and start &lt; end:
+            start = next(starts, None)
+        if start is None:
+            missing += 1
+            continue
+        gap = start - end
+        gaps.append(gap)
+        late += int(gap &gt; 2500)
+        start = next(starts, None)
+    limits = {&quot;p50&quot;: 320, &quot;p95&quot;: 400, &quot;p99&quot;: 550}
+    ranks = np.percentile(gaps, [50, 95, 99], method=&quot;linear&quot;) if gaps else [None] * 3
+    failed = [key for key, value in zip(limits, ranks)
+              if value is None or value &gt; limits[key]]
+    return {
+        &quot;expected&quot;: len(gaps) + missing, &quot;paired&quot;: len(gaps), &quot;late&quot;: late,
+        &quot;missing&quot;: missing, &quot;failed_percentiles&quot;: failed,
+        &quot;v2v_ms&quot;: {k: None if v is None else round(float(v), 1)
+                   for k, v in zip(limits, ranks)},
+        &quot;passed&quot;: not (failed or missing or late),
+    }
+
+
+def audit_samples(wav, sample_rate, usage, minutes, solo_windows_ms=None,
+                  price_in_per_m=32.0, price_cache_per_m=0.40, price_out_per_m=64.0,
+                  *, pre_aec_echo=None):
+    if wav.ndim != 2 or wav.shape[1] != 2 or not np.isfinite(wav).all():
+        raise ValueError(&quot;Expected finite (samples, 2) audio&quot;)
+    if sample_rate &lt;= 0 or sample_rate % 50 or not np.isfinite(minutes) or minutes &lt;= 0:
+        raise ValueError(&quot;Need integral 20 ms frames and positive billing duration&quot;)
     hop_ms = 20.0
     hop_samples = int(sample_rate * 0.02)
     user_db = _frame_rms_db(wav[:, 0], hop_samples)
@@ -991,7 +1116,7 @@ def audit_stereo_call(
 
     # Step 2: Classify overlapping user speech into short backchannels vs. true barge-ins,
     # and measure turn-handoff V2V latency only on non-backchannel user turns.
-    v2v_latencies_ms: list[float] = []
+    user_ends = []
     barge_in_stop_ms: list[float] = []
     backchannel_count = 0
     backchannel_false_stops = 0
@@ -1018,74 +1143,73 @@ def audit_stereo_call(
             stop_delay_ms = max(0.0, overlapping_agent_ends[0] - user_start_ms)
             barge_in_stop_ms.append(stop_delay_ms)
 
-        # Pair this completed user turn with the earliest agent reply within [0, 2500] ms.
-        candidate_gaps_ms = [
-            agent_start_ms - user_end_ms
-            for agent_start_ms, _ in agent_segments
-            if 0.0 &lt;= (agent_start_ms - user_end_ms) &lt;= 2500.0
-        ]
-        if candidate_gaps_ms:
-            v2v_latencies_ms.append(min(candidate_gaps_ms))
+        user_ends.append(user_end_ms)
 
-    # Step 3: Measure single-talk ERLE strictly on known quiet-user windows
-    # rather than gating on echo-contaminated ~user_active (which masks AEC failure).
-    if solo_windows_ms:
-        solo_mask = agent_active &amp; _window_mask(len(agent_db), hop_ms, solo_windows_ms)
-    else:
-        solo_mask = agent_active
+    handoff = handoff_gate(user_ends, [start for start, _ in agent_segments])
 
-    if np.any(solo_mask):
-        agent_power_linear = float(np.mean(10.0 ** (agent_db[solo_mask] / 10.0))) + 1e-12
-        echo_power_linear = float(np.mean(10.0 ** (user_db[solo_mask] / 10.0))) + 1e-12
-        erle_db = float(10.0 * np.log10(agent_power_linear / echo_power_linear))
-    else:
-        erle_db = 0.0
+    # Step 3: use only independently annotated far-end solo windows.
+    solo = agent_active &amp; _window_mask(len(agent_db), hop_ms, solo_windows_ms or [])
+    erle_db = playback_ratio_db = None
+    if np.any(solo):
+        samples = wav[:len(solo) * hop_samples].reshape(-1, hop_samples, 2)[solo]
+        residual, playback = (np.mean(samples[..., ch]**2) for ch in (0, 1))
+        if residual &gt; 0 and playback &gt; 0:
+            playback_ratio_db = float(10 * np.log10(playback / residual))
+            if pre_aec_echo is not None:
+                ref = np.asarray(pre_aec_echo, dtype=np.float64)
+                if ref.shape != (len(wav),) or not np.isfinite(ref).all():
+                    raise ValueError(&quot;Expected aligned pre-AEC microphone echo&quot;)
+                before = ref[:len(solo) * hop_samples].reshape(-1, hop_samples)[solo]
+                power = np.mean(before**2)
+                if power &gt; 0:
+                    erle_db = float(10 * np.log10(power / residual))
 
     # Step 4: Audit prefix-cache hit ratio and per-minute LLM token spend.
-    prompt_tokens = sum(turn.get(&quot;prompt_tokens&quot;, 0) for turn in usage)
-    cached_tokens = sum(turn.get(&quot;cached_tokens&quot;, 0) for turn in usage)
-    output_tokens = sum(turn.get(&quot;output_tokens&quot;, 0) for turn in usage)
-    uncached_prompt_tokens = max(0, prompt_tokens - cached_tokens)
-    cache_hit_ratio = cached_tokens / max(1, prompt_tokens)
-
-    total_cost_usd = (
-        uncached_prompt_tokens * price_in_per_m
-        + cached_tokens * price_cache_per_m
-        + output_tokens * price_out_per_m
-    ) / 1e6
-    cost_per_min_usd = total_cost_usd / max(0.01, minutes)
-
-    # Step 5: Compute release-gate percentiles and overall pass/fail verdict.
-    latency_samples = v2v_latencies_ms if v2v_latencies_ms else [9999.0]
-    v2v_p50 = float(np.percentile(latency_samples, 50))
-    v2v_p95 = float(np.percentile(latency_samples, 95))
-    v2v_p99 = float(np.percentile(latency_samples, 99))
-    stop_p95 = float(np.percentile(barge_in_stop_ms if barge_in_stop_ms else [0.0], 95))
-    backchannel_fir = backchannel_false_stops / max(1, backchannel_count)
-
-    passed = (
-        v2v_p95 &lt;= 400.0
-        and stop_p95 &lt;= 250.0
-        and backchannel_fir &lt; 0.05
-        and erle_db &gt;= 20.0
-        and cache_hit_ratio &gt;= 0.80
+    valid_usage = isinstance(usage, list) and bool(usage) and all(
+        isinstance(t, dict) and all(type(t.get(k)) is int and t[k] &gt;= 0
+                                   for k in (&quot;prompt_tokens&quot;, &quot;cached_tokens&quot;, &quot;output_tokens&quot;))
+        and t[&quot;cached_tokens&quot;] &lt;= t[&quot;prompt_tokens&quot;] for t in usage
     )
+    cache_hit_ratio = cost_per_min_usd = None
+    if valid_usage:
+        prompt = sum(t[&quot;prompt_tokens&quot;] for t in usage)
+        cached = sum(t[&quot;cached_tokens&quot;] for t in usage)
+        output = sum(t[&quot;output_tokens&quot;] for t in usage)
+        if prompt:
+            cache_hit_ratio = cached / prompt
+            cost_per_min_usd = ((prompt - cached) * price_in_per_m + cached * price_cache_per_m
+                                + output * price_out_per_m) / (1e6 * minutes)
+
+    # Step 5: a missing probe cannot pass a release gate.
+    stop_p95 = (float(np.percentile(barge_in_stop_ms, 95, method=&quot;linear&quot;))
+                if barge_in_stop_ms else None)
+    fir = backchannel_false_stops / backchannel_count if backchannel_count else None
+    gates = {
+        &quot;handoff&quot;: handoff[&quot;passed&quot;],
+        &quot;barge&quot;: None if stop_p95 is None else stop_p95 &lt;= 250,
+        &quot;backchannel&quot;: None if fir is None else fir &lt; 0.05,
+        &quot;aec&quot;: None if erle_db is None else erle_db &gt;= 20,
+        &quot;cache&quot;: None if cache_hit_ratio is None else cache_hit_ratio &gt;= 0.80,
+    }
+    passed = all(value is True for value in gates.values())
     return {
-        &quot;v2v_ms&quot;: {&quot;p50&quot;: round(v2v_p50, 1), &quot;p95&quot;: round(v2v_p95, 1), &quot;p99&quot;: round(v2v_p99, 1)},
-        &quot;barge_stop_p95_ms&quot;: round(stop_p95, 1),
-        &quot;backchannel_fir&quot;: round(backchannel_fir, 4),
-        &quot;erle_db&quot;: round(erle_db, 2),
-        &quot;cache_hit_ratio&quot;: round(cache_hit_ratio, 4),
-        &quot;cost_per_min_usd&quot;: round(cost_per_min_usd, 4),
+        &quot;handoff&quot;: handoff, &quot;v2v_ms&quot;: handoff[&quot;v2v_ms&quot;], &quot;gates&quot;: gates,
+        &quot;barge_count&quot;: len(barge_in_stop_ms), &quot;backchannel_count&quot;: backchannel_count,
+        &quot;barge_stop_p95_ms&quot;: None if stop_p95 is None else round(stop_p95, 1),
+        &quot;backchannel_fir&quot;: None if fir is None else round(fir, 4),
+        &quot;playback_residual_db&quot;: None if playback_ratio_db is None else round(playback_ratio_db, 2),
+        &quot;erle_db&quot;: None if erle_db is None else round(erle_db, 2),
+        &quot;cache_hit_ratio&quot;: None if cache_hit_ratio is None else round(cache_hit_ratio, 4),
+        &quot;cost_per_min_usd&quot;: None if cost_per_min_usd is None else round(cost_per_min_usd, 4),
         &quot;passed&quot;: passed,
     }
 
 
-def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -&gt; list[tuple[float, float]]:
+def demo_samples(sample_rate: int = 16000):
     &quot;&quot;&quot;Generate a deterministic 6 s stereo call WAV on CPU for zero-API-key QA verification.&quot;&quot;&quot;
     n_samples = int(6.0 * sample_rate)
     t_sec = np.arange(n_samples, dtype=np.float64) / sample_rate
-    stereo = np.full((n_samples, 2), 1e-4, dtype=np.float64)
+    stereo = np.zeros((n_samples, 2), dtype=np.float64)
 
     def add_tone(ch: int, start_s: float, end_s: float, freq_hz: float, amp: float) -&gt; None:
         sl = slice(int(start_s * sample_rate), int(end_s * sample_rate))
@@ -1094,7 +1218,7 @@ def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -&gt; 
     # Turn 1: user speaks [0.20, 1.20]s -&gt; agent replies [1.46, 2.80]s (V2V = 260 ms)
     add_tone(0, 0.20, 1.20, 320.0, 0.25)
     add_tone(1, 1.46, 2.80, 440.0, 0.25)
-    # Weak residual echo (~30 dB ERLE) on user mic during far-end solo windows
+    # Pre-AEC mic echo amplitude 0.096, post-AEC 0.008. No live device here.
     add_tone(0, 1.46, 2.80, 440.0, 0.008)
     # Short backchannel &quot;uh-huh&quot; [2.00, 2.22]s (220 ms); agent keeps talking until 2.80s
     add_tone(0, 2.00, 2.22, 300.0, 0.25)
@@ -1104,8 +1228,14 @@ def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000) -&gt; 
     # Post-barge-in reply [4.94, 5.60]s (V2V = 240 ms)
     add_tone(1, 4.94, 5.60, 440.0, 0.25)
 
+    pre_aec = 0.096 * np.sin(2 * np.pi * 440 * t_sec)
+    return stereo, pre_aec, [(1500.0, 1960.0), (2300.0, 2760.0)]
+
+
+def synthesize_demo_stereo_call(wav_path: Path, sample_rate: int = 16000):
+    stereo, _, windows = demo_samples(sample_rate)
     _write_stereo_pcm16(wav_path, stereo, sample_rate)
-    return [(1500.0, 1960.0), (2300.0, 2760.0)]
+    return windows
 
 
 if __name__ == &quot;__main__&quot;:
@@ -1114,11 +1244,19 @@ if __name__ == &quot;__main__&quot;:
         {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
         {&quot;prompt_tokens&quot;: 3000, &quot;cached_tokens&quot;: 2640, &quot;output_tokens&quot;: 120},
     ]
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        demo_wav = Path(tmp_dir) / &quot;demo_stereo_call.wav&quot;
-        solo_windows = synthesize_demo_stereo_call(demo_wav)
-        report = audit_stereo_call(demo_wav, demo_usage, minutes=1.0, solo_windows_ms=solo_windows)
+    stereo, before, windows = demo_samples()
+    report = audit_samples(stereo, 16000, demo_usage, 1.0, windows, pre_aec_echo=before)
+    report[&quot;validation&quot;] = {
+        &quot;simulation&quot;: {&quot;passed&quot;: report[&quot;passed&quot;], &quot;source&quot;: &quot;demo_samples&quot;,
+                       &quot;device&quot;: &quot;CPU&quot;, &quot;sample_rate&quot;: 16000, &quot;clock&quot;: &quot;sample index&quot;,
+                       &quot;warmup&quot;: &quot;none&quot;, &quot;network&quot;: &quot;none&quot;,
+                       &quot;faults&quot;: sum(v is False for v in report[&quot;gates&quot;].values())},
+        &quot;hardware_playback&quot;: &quot;unverified&quot;, &quot;human_conversation&quot;: &quot;unverified&quot;,
+        &quot;assistive_technology&quot;: &quot;unverified&quot;,
+    }
     assert report[&quot;passed&quot;] is True
+    assert not handoff_gate([1000, 4000], [1200, 6520])[&quot;passed&quot;]
+    assert not audit_samples(stereo, 16000, demo_usage, 1.0, windows)[&quot;passed&quot;]
     print(json.dumps(report, indent=2))
 </code></pre>
 <p>Wire this auditor into a 4-tier QA pyramid:</p>
@@ -1128,7 +1266,7 @@ if __name__ == &quot;__main__&quot;:
 </ul>
 <h3 id="sec-2-5">2.5 Tier-0 Zero-API-Key Local Dry-Run Harness (Workshop 1 CPU Verification)</h3>
 <p>Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save <code>tier0_ws1_dry_run.py</code> below and run <code>.venv/bin/python tier0_ws1_dry_run.py</code> on CPU.</p>
-<p>In under one second, it exercises slow async MCP heartbeats, barge-in phantom rollback at <code>played_ms=900</code>, and <code>GenerationFence</code> stale-reply rejection:</p>
+<p>This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -1271,7 +1409,7 @@ if __name__ == &quot;__main__&quot;:
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">MCP connection refused or returns <code>"Tool timed out"</code></td>
+<td style="text-align: left;">MCP connection refused or returns <code>"timeout"</code></td>
 <td style="text-align: left;">Verify Terminal 1 is running the local MCP server and <code>MCP_SERVER_URL</code> in <code>.env</code> includes the <code>/mcp</code> suffix; probe with <code>curl</code> before raising <code>timeout</code></td>
 </tr>
 <tr>
@@ -1313,7 +1451,8 @@ if __name__ == &quot;__main__&quot;:
 <li><strong>Segmentation</strong>: 16/24 kHz mono WAV; slice 3–30 s single-speaker spans via <code>silero-vad</code> (MIT) plus <code>pyannote/speaker-diarization-3.1</code> (MIT) or <code>Streaming Sortformer v2</code> (CC-BY-4.0, <code>arXiv:2507.18446</code>).</li>
 <li><strong>ASR Alignment</strong>: Transcribe with <code>Qwen3-ASR-1.7B</code> (Apache-2.0, <code>arXiv:2601.21337</code>) or <code>faster-whisper</code> (MIT), dropping repetition loops.</li>
 <li><strong>Quality Gate</strong>: Enforce <code>DNSMOS OVRL &gt;= 3.0</code>, <code>SNR &gt;= 15 dB</code>, and clipping <code>&lt; 0.1%</code>.</li>
-<li><strong>Acoustic MinHash &amp; Leak Block</strong>: Run $b=16, r=8$ (128-hash) MinHash LSH on 4-gram acoustic tokens ($s^* \approx 0.71$) to dedup and block <code>LibriSpeech</code>/<code>AISHELL</code>/<code>Seed-TTS-Eval</code>/<code>MMAU</code>/<code>VoiceBench</code> leaks.</li>
+<li><strong>Candidate retrieval</strong>. Use 4-gram MinHash (16 bands of 8) to propose pairs. Record tokenizer revision, split checksum and hash configuration for both sources. This fixed integer fixture uses the listed tokens, BLAKE2b-64, the multipliers below and little-endian keys. Store the original sets with <code>build_index</code>. Confirm a candidate at exact Jaccard ≥0.75. The approximate knee of 0.71 cannot guarantee recall.</li>
+<li><strong>Coverage</strong>. Compare every pair in a small labeled fixture. Of two probes with exact similarity 6/8, only the one ending in 88 matches. The one ending in 101 is missed. Report misses separately for each held-out suite. For 16-bit mono PCM count both rails (−32768 and 32767) over all original samples before gain changes. Missing counts fail quality screening.</li>
 <li><strong>4-Layer License Gate</strong>: Isolate commercial <strong><code>Emilia-YODAS</code></strong> (CC-BY-4.0, <code>arXiv:2501.15907</code>) from NC <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code> and reject <strong><code>GPL-3.0</code></strong> deps like <code>Seed-VC</code> (<code>arXiv:2411.09943</code>).</li>
 </ul>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Acoustic MinHash dedup, eval-leak block &amp; 4-layer license gate.&quot;&quot;&quot;
@@ -1335,6 +1474,23 @@ BANNED_LICENSE_RE = re.compile(
 )
 
 
+def grams(tokens):
+    if len(tokens) &lt; 4:
+        raise ValueError(&quot;Expected at least four acoustic tokens&quot;)
+    return frozenset(tuple(tokens[i:i + 4]) for i in range(len(tokens) - 3))
+
+
+def clip_ok(rec):
+    n, clipped = rec.get(&quot;sample_count&quot;), rec.get(&quot;clipped_count&quot;)
+    return (type(n) is int and type(clipped) is int and
+            0 &lt;= clipped &lt;= n and 1000 * clipped &lt; n)
+
+
+def near(a, b):
+    # Exact Jaccard &gt;= 3/4 for this exercise, independent of the LSH knee.
+    return 4 * len(a &amp; b) &gt;= 3 * len(a | b)
+
+
 def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np.ndarray:
     shingles = {tuple(tokens[i : i + ngram]) for i in range(max(1, len(tokens) - ngram + 1))}
     sig = np.full(num_perm, np.iinfo(np.uint64).max, dtype=np.uint64)
@@ -1350,7 +1506,31 @@ def minhash_sig(tokens: list[int], num_perm: int = 128, ngram: int = 4) -&gt; np
 
 
 def lsh_keys(sig: np.ndarray, bands: int = 16, rows: int = 8) -&gt; list[tuple[int, bytes]]:
-    return [(band, sig[band * rows : (band + 1) * rows].tobytes()) for band in range(bands)]
+    return [(band, sig[band * rows : (band + 1) * rows].astype(&quot;&lt;u8&quot;).tobytes()) for band in range(bands)]
+
+
+def build_index(sequences):
+    index = {}
+    for tokens in sequences:
+        group = grams(tokens)
+        for key in lsh_keys(minhash_sig(tokens)):
+            index.setdefault(key, set()).add(group)
+    return index
+
+
+def confirmed(keys, group, index):
+    return any(near(group, other) for key in keys for other in index.get(key, ()))
+
+
+def recall_probe(reference, probes):
+    index = build_index([reference])
+    actual, missed = 0, []
+    for pos, tokens in enumerate(probes):
+        if near(grams(reference), grams(tokens)):
+            actual += 1
+            if not confirmed(lsh_keys(minhash_sig(tokens)), grams(tokens), index):
+                missed.append(pos)
+    return {&quot;actual&quot;: actual, &quot;missed&quot;: missed}
 
 
 def license_violations(layers: dict[str, str]) -&gt; list[str]:
@@ -1364,31 +1544,37 @@ def license_violations(layers: dict[str, str]) -&gt; list[str]:
 
 def curate_manifest(
     records: list[dict[str, Any]],
-    eval_bands: set[tuple[int, bytes]],
+    eval_bands: dict[tuple[int, bytes], set] | set[tuple[int, bytes]],
     out_jsonl: Path,
     limit: int = 500,
 ) -&gt; dict[str, int]:
-    seen_bands: set[tuple[int, bytes]] = set()
+    if isinstance(eval_bands, set):
+        if eval_bands:
+            raise ValueError(&quot;Bare keys cannot verify similarity; use build_index(tokens)&quot;)
+        eval_bands = {}
+    seen_bands = {}
     kept_lines: list[str] = []
     stats = {&quot;kept&quot;: 0, &quot;quality&quot;: 0, &quot;license&quot;: 0, &quot;eval_leak&quot;: 0, &quot;dup&quot;: 0}
     for rec in records:
         if len(kept_lines) &gt;= limit:
             break
         quality_ok = 3.0 &lt;= rec[&quot;duration_s&quot;] &lt;= 30.0 and rec[&quot;dnsmos_ovrl&quot;] &gt;= 3.0 and rec[&quot;snr_db&quot;] &gt;= 15.0
-        if not quality_ok:
+        if not quality_ok or not clip_ok(rec):
             stats[&quot;quality&quot;] += 1
             continue
         if license_violations(rec[&quot;license_layers&quot;]):
             stats[&quot;license&quot;] += 1
             continue
         keys = lsh_keys(minhash_sig(rec[&quot;acoustic_tokens&quot;]))
-        if any(key in eval_bands for key in keys):
+        group = grams(rec[&quot;acoustic_tokens&quot;])
+        if confirmed(keys, group, eval_bands):
             stats[&quot;eval_leak&quot;] += 1
             continue
-        if any(key in seen_bands for key in keys):
+        if confirmed(keys, group, seen_bands):
             stats[&quot;dup&quot;] += 1
             continue
-        seen_bands.update(keys)
+        for key in keys:
+            seen_bands.setdefault(key, set()).add(group)
         kept_lines.append(
             json.dumps(
                 {
@@ -1417,41 +1603,50 @@ if __name__ == &quot;__main__&quot;:
     }
     nc_lic = dict(clean_lic, upstream_data=&quot;CC-BY-NC-4.0&quot;)
     eval_tokens = [901, 902, 903, 904, 905, 906, 907, 908]
-    eval_index = set(lsh_keys(minhash_sig(eval_tokens)))
+    eval_index = build_index([eval_tokens])
+    a = [12, 45, 7, 99, 3, 18, 42, 7, 55, 11]
+    probe = recall_probe(a, [a[:-1] + [88], a[:-1] + [101]])
+    assert probe == {&quot;actual&quot;: 2, &quot;missed&quot;: [1]}
 
     demo_records = [
         {
             &quot;clip_id&quot;: &quot;zh_001&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/zh_001.wav&quot;,
+            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
             &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
             &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
         },
         {
             &quot;clip_id&quot;: &quot;en_002&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/en_002.wav&quot;,
+            &quot;sample_count&quot;: 76800, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 4.8, &quot;dnsmos_ovrl&quot;: 3.8, &quot;snr_db&quot;: 24.5,
             &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [31, 32, 33, 34, 35, 36, 37, 38],
             &quot;transcript&quot;: &quot;Please schedule a callback tomorrow at ten.&quot;,
         },
         {
             &quot;clip_id&quot;: &quot;low_snr_003&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/low_003.wav&quot;,
+            &quot;sample_count&quot;: 96000, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 6.0, &quot;dnsmos_ovrl&quot;: 2.4, &quot;snr_db&quot;: 9.5,
             &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [51, 52, 53, 54, 55, 56, 57, 58],
             &quot;transcript&quot;: &quot;High-noise rejected clip&quot;,
         },
         {
             &quot;clip_id&quot;: &quot;nc_taint_004&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/nc_004.wav&quot;,
+            &quot;sample_count&quot;: 80000, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 5.0, &quot;dnsmos_ovrl&quot;: 3.9, &quot;snr_db&quot;: 25.0,
             &quot;license_layers&quot;: nc_lic, &quot;acoustic_tokens&quot;: [61, 62, 63, 64, 65, 66, 67, 68],
             &quot;transcript&quot;: &quot;Non-commercial corpus sample&quot;,
         },
         {
             &quot;clip_id&quot;: &quot;eval_leak_005&quot;, &quot;lang&quot;: &quot;en&quot;, &quot;wav_path&quot;: &quot;wav/leak_005.wav&quot;,
+            &quot;sample_count&quot;: 88000, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 5.5, &quot;dnsmos_ovrl&quot;: 3.7, &quot;snr_db&quot;: 23.0,
             &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: list(eval_tokens),
             &quot;transcript&quot;: &quot;Leaked benchmark utterance&quot;,
         },
         {
             &quot;clip_id&quot;: &quot;dup_006&quot;, &quot;lang&quot;: &quot;zh&quot;, &quot;wav_path&quot;: &quot;wav/dup_006.wav&quot;,
+            &quot;sample_count&quot;: 83200, &quot;clipped_count&quot;: 0,
             &quot;duration_s&quot;: 5.2, &quot;dnsmos_ovrl&quot;: 3.6, &quot;snr_db&quot;: 22.0,
             &quot;license_layers&quot;: clean_lic, &quot;acoustic_tokens&quot;: [11, 12, 13, 14, 15, 16, 17, 18],
             &quot;transcript&quot;: &quot;Check delivery status for order forty-two.&quot;,
@@ -1461,7 +1656,7 @@ if __name__ == &quot;__main__&quot;:
         out_path = Path(tmp_dir) / &quot;curated_bilingual.jsonl&quot;
         summary = curate_manifest(demo_records, eval_index, out_path, limit=500)
         assert summary == {&quot;kept&quot;: 2, &quot;quality&quot;: 1, &quot;license&quot;: 1, &quot;eval_leak&quot;: 1, &quot;dup&quot;: 1}
-        print(json.dumps({&quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
+        print(json.dumps({&quot;recall_probe&quot;: probe, &quot;curation_stats&quot;: summary, &quot;jsonl_lines&quot;: len(out_path.read_text(encoding=&quot;utf-8&quot;).splitlines())}, indent=2))
 </code></pre>
 <h3 id="sec-3-2">3.2 Multi-Stage <code>ms-swift</code> LoRA SFT &amp; Anti-Forgetting Text Replay (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Audio-only tuning ($\rho_{\mathrm{txt}}=0$) triggers <code>E10-02</code> voice-tax forgetting. Matching the <code>Ch 9</code>/<code>Ch 10</code> Pareto knee ($\rho_{\mathrm{txt}} \in [0.45, 0.55]$), mix 500 curated clips 1:1 with 500 commercial text replay items ($\rho_{\mathrm{txt}}=0.50$).</p>
@@ -1511,6 +1706,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 
 
 def tokenize_bilingual(text: str) -&gt; list[str]:
@@ -1534,7 +1730,7 @@ def levenshtein_distance(ref_tokens: list[str], hyp_tokens: list[str]) -&gt; int
     return prev_row[-1]
 
 
-def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float:
+def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float | None:
     total_edits = 0
     total_ref_tokens = 0
     for ref_text, hyp_text in pairs:
@@ -1542,11 +1738,14 @@ def corpus_mer(pairs: list[tuple[str, str]]) -&gt; float:
         hyp_tokens = tokenize_bilingual(hyp_text)
         total_edits += levenshtein_distance(ref_tokens, hyp_tokens)
         total_ref_tokens += len(ref_tokens)
-    return total_edits / max(1, total_ref_tokens)
+    return total_edits / total_ref_tokens if total_ref_tokens else None
 
 
 def sft_passed(base_mer: float, sft_mer: float, base_txt: float, sft_txt: float) -&gt; bool:
-    return (sft_mer &lt;= base_mer - 0.01) and ((base_txt - sft_txt) &lt;= 0.015)
+    if any(v is None for v in (base_mer, sft_mer, base_txt, sft_txt)):
+        return False
+    bm, sm, bt, st = [Decimal(str(x)) for x in (base_mer, sft_mer, base_txt, sft_txt)]
+    return bm - sm &gt;= Decimal(&quot;0.01&quot;) and bt - st &lt;= Decimal(&quot;0.015&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
@@ -1564,6 +1763,11 @@ if __name__ == &quot;__main__&quot;:
     print(
         json.dumps(
             {
+                &quot;retention&quot;: {
+                    &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
+                    &quot;base_mer&quot;: base_mer, &quot;sft_mer&quot;: sft_mer,
+                    &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804,
+                },
                 &quot;base_mer&quot;: round(base_mer, 4),
                 &quot;sft_mer&quot;: round(sft_mer, 4),
                 &quot;text_drop_pp&quot;: round((0.812 - 0.804) * 100.0, 2),
@@ -1574,7 +1778,8 @@ if __name__ == &quot;__main__&quot;:
     )
 </code></pre>
 <h3 id="sec-3-3">3.3 Pre-Launch Four Red Lines &amp; Gate 5 Compliance Automated Audit (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Merged and quantized checkpoints must pass the Four Audio Evaluation Red Lines in the exact canonical order of <code>AGENTS_EN.md §3</code>, Chapter 14 <code>§14.1</code>, and Chapter 20 <code>§21.4.3</code>, plus a separate fifth compliance gate (tightening Chapter 20's academic floor <code>CMOS &gt;= -0.10</code> / <code>SIM-o &gt;= 0.70</code> to production CI defaults <code>-0.05</code> / <code>0.75</code>):</p>
+<p>Supply the unrounded <code>retention</code> object from §3.2 to <code>four_red_lines_audit</code>. Pin the candidate (including its baseline and quantization recipe) and suite (including both splits and normalizer) to the same IDs. Here the synthetic 4/19 to 0 case is reused. Rates are fractions, <code>mer_pct</code> is 100 times the final rate. A missing or mismatched record is unverified and blocks approval.</p>
+<p><code>approved</code> covers this workshop. Appendix B §21.4.3 has a separate 1.5 pp SER limit. If both limits apply, check <code>workshop_plus_appendix_ser</code> and assess the other appendix criteria separately, including end-to-end V2V. Missing the appendix pass line alone does not establish a mandatory rejection.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Gate (Canonical Book Order) / Required Quantitative Audit)"><table>
 <thead>
 <tr>
@@ -1592,7 +1797,7 @@ if __name__ == &quot;__main__&quot;:
 <tr>
 <td style="text-align: left;"><strong>Red Line 2 · Proxy / ASR / MER / Tonal &amp; <code>SIM-o</code></strong> (<code>rl2_proxy_mer_sim_o</code>)</td>
 <td style="text-align: left;">Pinned normalizer bilingual MER, Mandarin 4-tone $f_0$, raw <code>SIM-o</code> (never <code>SIM-r</code>), and judge flip</td>
-<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code>, $f_0 \lt  50\ \mathrm{cents}$, <code>sim_o &gt;= 0.75</code>, <code>judge_flip &lt;= 0.15</code></td>
+<td style="text-align: left;"><code>mer_pct &lt;= 8.0</code> with ≥1 pp gain and ≤1.5 pp text loss, $f_0 \lt  50\ \mathrm{cents}$, <code>sim_o &gt;= 0.75</code>, <code>judge_flip &lt;= 0.15</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Red Line 3 · Hop Streaming RTF &amp; Tail</strong> (<code>rl3_streaming_rtf</code>)</td>
@@ -1615,20 +1820,74 @@ if __name__ == &quot;__main__&quot;:
 from __future__ import annotations
 
 import json
+import math
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 
+def retention_gate(m):
+    # Ratios in the input record, percentage points in the policy.
+    rec = m.get(&quot;retention&quot;)
+    if not isinstance(rec, dict):
+        return None
+    for key in (&quot;candidate&quot;, &quot;suite&quot;):
+        if not isinstance(m.get(key), str) or not m[key].strip() or m[key] != rec.get(key):
+            return None
+    try:
+        if any(type(rec[k]) not in (int, float) for k in (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)):
+            return None
+        bm, sm, bt, st = [Decimal(str(rec[k])) for k in
+                          (&quot;base_mer&quot;, &quot;sft_mer&quot;, &quot;base_txt&quot;, &quot;sft_txt&quot;)]
+        pct = Decimal(str(m[&quot;mer_pct&quot;]))
+        if not all(v.is_finite() for v in (bm, sm, bt, st, pct)):
+            return None
+        if min(bm, sm) &lt; 0 or not (0 &lt;= bt &lt;= 1 and 0 &lt;= st &lt;= 1):
+            return None
+        # Permit only floating conversion noise in the redundant display field.
+        canonical_pct = 100 * sm
+        if abs(pct - canonical_pct) &gt; Decimal(&quot;1e-14&quot;):
+            return None
+        return 100 * (bm - sm) &gt;= 1 and 100 * (bt - st) &lt;= Decimal(&quot;1.5&quot;) and canonical_pct &lt;= 8
+    except (KeyError, InvalidOperation):
+        return None
+
+
 def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
-    rtf_hop = float(m[&quot;compute_ms&quot;]) / max(1e-6, float(m[&quot;hop_ms&quot;]))
-    ser_drop_pp = (float(m[&quot;fp16_ser&quot;]) - float(m[&quot;quant_ser&quot;])) * 100.0
-    si_sdr_drop_db = float(m[&quot;fp16_si_sdr_db&quot;]) - float(m[&quot;quant_si_sdr_db&quot;])
+    limits = {
+        &quot;cmos_ci_low&quot;: (-3, 3), &quot;mer_pct&quot;: (0, math.inf), &quot;tone_f0_cents&quot;: (0, math.inf),
+        &quot;sim_o&quot;: (-1, 1), &quot;judge_flip&quot;: (0, 1), &quot;compute_ms&quot;: (0, math.inf),
+        &quot;hop_ms&quot;: (0, math.inf), &quot;ttfa_p95_ms&quot;: (0, math.inf),
+        &quot;fp16_ser&quot;: (0, 1), &quot;quant_ser&quot;: (0, 1), &quot;fricative_keep&quot;: (0, 1),
+        &quot;fp16_si_sdr_db&quot;: (-math.inf, math.inf), &quot;quant_si_sdr_db&quot;: (-math.inf, math.inf),
+    }
+    invalid = [k for k, (lo, hi) in limits.items()
+               if type(m.get(k)) not in (int, float) or not math.isfinite(m[k])
+               or not lo &lt;= m[k] &lt;= hi or (k == &quot;hop_ms&quot; and m[k] == 0)]
+    invalid.extend(k for k in (&quot;same_panel_blind&quot;, &quot;watermark_survived&quot;, &quot;pinned_normalizer&quot;)
+                   if type(m.get(k)) is not bool)
+    if not isinstance(m.get(&quot;sbom_violations&quot;), list):
+        invalid.append(&quot;sbom_violations&quot;)
+    if not isinstance(m.get(&quot;vocoder_tail_dtype&quot;), str):
+        invalid.append(&quot;vocoder_tail_dtype&quot;)
+    if invalid:
+        return {&quot;approved&quot;: False, &quot;workshop_plus_appendix_ser&quot;: False,
+                &quot;invalid_fields&quot;: invalid, &quot;retention&quot;: None, &quot;gates&quot;: {}}
+    rtf_hop = float(m[&quot;compute_ms&quot;]) / float(m[&quot;hop_ms&quot;])
+    fp, quant = [Decimal(str(m[key])) for key in (&quot;fp16_ser&quot;, &quot;quant_ser&quot;)]
+    if not all(v.is_finite() and 0 &lt;= v &lt;= 1 for v in (fp, quant)):
+        raise ValueError(&quot;SER accuracies must be fractions in [0, 1]&quot;)
+    ser_drop_pp = (fp - quant) * 100
+    workshop_ser = ser_drop_pp &lt;= 2
+    appendix_ser = ser_drop_pp &lt;= Decimal(&quot;1.5&quot;)
+    retention = retention_gate(m)
+    si_sdr_drop_db = Decimal(str(m[&quot;fp16_si_sdr_db&quot;])) - Decimal(str(m[&quot;quant_si_sdr_db&quot;]))
     gates = {
         &quot;rl1_blind_cmos&quot;: (
-            bool(m[&quot;same_panel_blind&quot;]) and float(m[&quot;cmos_ci_low&quot;]) &gt;= -0.05
+            m[&quot;same_panel_blind&quot;] is True and float(m[&quot;cmos_ci_low&quot;]) &gt;= -0.05
         ),
         &quot;rl2_proxy_mer_sim_o&quot;: (
-            bool(m[&quot;pinned_normalizer&quot;])
-            and float(m[&quot;mer_pct&quot;]) &lt;= 8.0
+            m[&quot;pinned_normalizer&quot;] is True
+            and retention is True
             and float(m[&quot;tone_f0_cents&quot;]) &lt; 50.0
             and float(m[&quot;sim_o&quot;]) &gt;= 0.75
             and float(m[&quot;judge_flip&quot;]) &lt;= 0.15
@@ -1637,19 +1896,22 @@ def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
             rtf_hop &lt; 0.70 and float(m[&quot;ttfa_p95_ms&quot;]) &lt;= 400.0
         ),
         &quot;rl4_artifact_probes&quot;: (
-            ser_drop_pp &lt;= 2.0
+            workshop_ser
             and si_sdr_drop_db &lt;= 1.5
             and float(m[&quot;fricative_keep&quot;]) &gt;= 0.90
             and str(m[&quot;vocoder_tail_dtype&quot;]).upper() in {&quot;FP16&quot;, &quot;FP32&quot;}
         ),
         &quot;gate5_compliance&quot;: (
-            (not m[&quot;sbom_violations&quot;]) and bool(m[&quot;watermark_survived&quot;])
+            m[&quot;sbom_violations&quot;] == [] and m[&quot;watermark_survived&quot;] is True
         ),
     }
     return {
         &quot;rtf_hop&quot;: round(rtf_hop, 4),
-        &quot;ser_drop_pp&quot;: round(ser_drop_pp, 2),
-        &quot;si_sdr_drop_db&quot;: round(si_sdr_drop_db, 2),
+        &quot;ser_drop_pp&quot;: round(float(ser_drop_pp), 2),
+        &quot;ser_limits&quot;: {&quot;workshop&quot;: workshop_ser, &quot;appendix_b&quot;: appendix_ser},
+        &quot;retention&quot;: retention,
+        &quot;workshop_plus_appendix_ser&quot;: all(gates.values()) and appendix_ser,
+        &quot;si_sdr_drop_db&quot;: round(float(si_sdr_drop_db), 2),
         &quot;gates&quot;: gates,
         &quot;approved&quot;: all(gates.values()),
     }
@@ -1657,8 +1919,11 @@ def four_red_lines_audit(m: dict[str, Any]) -&gt; dict[str, object]:
 
 if __name__ == &quot;__main__&quot;:
     passing_candidate = {
+        &quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
+        &quot;retention&quot;: {&quot;candidate&quot;: &quot;demo-adapter&quot;, &quot;suite&quot;: &quot;demo-zh-en-v1&quot;,
+                      &quot;base_mer&quot;: 4 / 19, &quot;sft_mer&quot;: 0, &quot;base_txt&quot;: 0.812, &quot;sft_txt&quot;: 0.804},
         &quot;same_panel_blind&quot;: True, &quot;cmos_ci_low&quot;: -0.02,
-        &quot;pinned_normalizer&quot;: True, &quot;mer_pct&quot;: 5.8, &quot;tone_f0_cents&quot;: 31.5,
+        &quot;pinned_normalizer&quot;: True, &quot;mer_pct&quot;: 0.0, &quot;tone_f0_cents&quot;: 31.5,
         &quot;sim_o&quot;: 0.81, &quot;judge_flip&quot;: 0.08,
         &quot;compute_ms&quot;: 42.0, &quot;hop_ms&quot;: 80.0, &quot;ttfa_p95_ms&quot;: 340.0,
         &quot;fp16_ser&quot;: 0.78, &quot;quant_ser&quot;: 0.768,
@@ -1676,6 +1941,9 @@ if __name__ == &quot;__main__&quot;:
     verdict_bad = four_red_lines_audit(blocked_candidate)
     assert verdict_ok[&quot;approved&quot;] is True
     assert verdict_bad[&quot;approved&quot;] is False
+    assert not four_red_lines_audit(dict(passing_candidate, retention=None))[&quot;approved&quot;]
+    drop = dict(passing_candidate[&quot;retention&quot;], base_txt=0.81, sft_txt=0.78)
+    assert not four_red_lines_audit(dict(passing_candidate, retention=drop))[&quot;approved&quot;]
     print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
 </code></pre>
 <h3 id="sec-3-4">3.4 Production Quantized Deployment: Cloud FP8 &amp; Edge Fallback (<code>[C-Isolated GPU Recipe]</code>)</h3>
@@ -1794,14 +2062,14 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 339 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
+<li>Training recipes, ZeRO-3 internals, and <code>verl-omni</code>: <a href="03_training_sft_and_rl_recipes.html">HB-03</a>; serving, edge runtimes, and AEC fixes: <a href="04_serving_edge_and_voice_agents.html">HB-04</a>; 338 zero-GPU exercises and Labs 1–6: <a href="05_exercises_audio_and_labs.html">HB-05</a>; benchmarks and 4-layer license ledger: <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> and <a href="index.html">HB-00</a>.</li>
 <li>Companion core chapters: <code>12_voice-agent-engineering.md</code>, <code>09_data-engineering-and-multimodal-pretraining.md</code>, <code>10_sft-preference-and-audio-rl.md</code>, <code>13_streaming-serving-edge.md</code>, <code>14_evaluation-benchmarks-selection.md</code>, <code>21_appendix-guide.md</code>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2490,6 +2758,8 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2591,6 +2861,26 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

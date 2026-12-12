@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -636,12 +651,20 @@ codes_wrong = codes_mimi.transpose(1, 2)          # Broken: (1, 25, 8) -&gt; mis
 <td style="text-align: center;">1,920 (@24 kHz)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>S3 Tokenizer (<code>CosyVoice 2/3</code>)</strong></td>
-<td style="text-align: left;"><code>(B, T_mel, 128)</code> or 16k wav</td>
-<td style="text-align: left;"><strong><code>(B, T)</code></strong> (single stream)</td>
-<td style="text-align: left;">$Q = 1$, <code>0..6560</code> ($3^8$)</td>
-<td style="text-align: left;">Flow matching + HiFTNet <code>(B, T_24k)</code></td>
-<td style="text-align: center;">640 (@16 kHz)</td>
+<td style="text-align: left;"><strong>CosyVoice wrapper</strong></td>
+<td style="text-align: left;">16 kHz mono waveform</td>
+<td style="text-align: left;"><code>(B,T)</code>, valid token lengths</td>
+<td style="text-align: left;">1 stream, 0..6560</td>
+<td style="text-align: left;">Flow + HiFT decoder</td>
+<td style="text-align: center;">640 samples at 25 Hz</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>S3Tokenizer C1-20</strong></td>
+<td style="text-align: left;"><code>(B,128,T_mel)</code> + lengths</td>
+<td style="text-align: left;">token IDs + valid lengths</td>
+<td style="text-align: left;">1 stream</td>
+<td style="text-align: left;">Token extraction only</td>
+<td style="text-align: center;">See lengths</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0 (<code>xcodec2</code>)</strong></td>
@@ -653,11 +676,11 @@ codes_wrong = codes_mimi.transpose(1, 2)          # Broken: (1, 25, 8) -&gt; mis
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen-TTS-Tokenizer-12Hz</strong></td>
-<td style="text-align: left;"><code>(B, T_wav)</code> / list wrapper</td>
-<td style="text-align: left;"><strong><code>(B, T, Q)</code></strong> or <code>(T, 16)</code></td>
-<td style="text-align: left;">$Q = 16$, <code>0..2047</code></td>
-<td style="text-align: left;"><code>(B, T_wav)</code> @24 kHz</td>
-<td style="text-align: center;">1,920 (@24 kHz)</td>
+<td style="text-align: left;">Waveforms + masks</td>
+<td style="text-align: left;">List of <code>(T_i,16)</code></td>
+<td style="text-align: left;">16, <code>0..2047</code></td>
+<td style="text-align: left;">Batch decode <code>(B,T,16)</code> to waves</td>
+<td style="text-align: center;">1920 at 24 kHz</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>FocalCodec / -Stream</strong></td>
@@ -690,6 +713,37 @@ codes_wrong = codes_mimi.transpose(1, 2)          # Broken: (1, 25, 8) -&gt; mis
 <td style="text-align: left;">Arbitrary $Q$</td>
 <td style="text-align: left;"><code>(T_wav,)</code></td>
 <td style="text-align: center;">Configurable</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <a href="../20_appendix-symbols-math.html#sec-20-2">Appendix A §20.2</a> after unpacking the wrapper. IDs below reference <a href="../../codes/chapters/ch00/SOURCES.lock.json">the source lock</a>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Boundary / What to keep)"><table>
+<thead>
+<tr>
+<th scope="col">Boundary</th>
+<th scope="col">What to keep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waveform</td>
+<td>CosyVoice accepts mono samples. Check the frontend version before invoking its private interface.</td>
+</tr>
+<tr>
+<td>Mel and padding</td>
+<td>C1-20 <code>9bf5d845</code>, <code>utils.py</code>. Transpose each <code>(T_i,128)</code> to <code>(128,T_i)</code> before right-padding time. Keep lengths <code>[250,173]</code> for two clips.</td>
+</tr>
+<tr>
+<td>Quantization</td>
+<td>C1-20 <code>model.py</code> expects <code>(2,128,250)</code> plus lengths. Mask padded frames and use the returned token lengths. A reshape does not transpose values.</td>
+</tr>
+<tr>
+<td>Segments</td>
+<td>C1-03 <code>0e2d0aed</code>, EnCodec returns a list of <code>(codes,scale)</code> pairs. Keep each optional scale and segment order, with <code>(B,Q,T)</code> inside each pair.</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td>C3-02 <code>022e286b</code>, Qwen crops by valid mask, transposes and returns one matrix per clip. Retain the list for the wrapper. A batched decoder requires padding on the time axis and valid lengths for trimming.</td>
 </tr>
 </tbody>
 </table></div>
@@ -782,7 +836,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 <hr />
 <h2 id="sec-3">3. Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h2>
 <p>Over half of auditory reproduction failures—pitch shifts, wrong playback speed, harsh highs, chunk clicks, or sudden reconstruction WER spikes—stem from parameter or contract mismatches rather than corrupted checkpoints. Guard these eight red lines:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Flag / Contract / Why Set It)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Flag / Contract / Why Set It)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Flag / Contract</th>
@@ -838,7 +892,7 @@ def bqt_to_btq(codes_bqt: torch.Tensor) -&gt; torch.Tensor:
 </blockquote>
 <hr />
 <h2 id="sec-4">4. Minimal Isolated-Environment Recipes for Seven Codecs (<code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Each script below targets an isolated environment and runs a four-step loop: load a fixed-rate waveform, encode and verify shape and effective bitrate, decode to audio, and save a comparison WAV. Replace <code>"codes/chapters/ch00/audio/ch00_pcm_16bit.wav"</code> with any local recording and configure <code>HF_HOME</code> beforehand.</p>
+<p>Start at the tutorial root. Run <code>export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"</code> before changing directories. Each recipe imports its own <a href="../../codes/chapters/ch00/handbook_inputs.py">input helpers</a>, resolves the bundled file or an absolute path in <code>OMNI_WAV</code> before loading weights, and reads no state from §1. Install matching Torch and torchaudio builds for waveform conversion. §4.2 stops at tokens.</p>
 <h3 id="sec-4-1">4.1 Mimi (Kyutai 12.5 Hz Causal Split-RVQ)</h3>
 <ul>
 <li><strong>Official Repo</strong>: <a href="https://github.com/kyutai-labs/moshi"><code>kyutai-labs/moshi</code></a> · Hugging Face: <code>kyutai/mimi</code></li>
@@ -849,7 +903,10 @@ pip install &quot;transformers&gt;=4.49&quot; &quot;torch&gt;=2.4&quot; &quot;to
 # Option B: official native streaming package (supports streaming_forever ring state)
 pip install moshi
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from transformers import MimiModel
 
@@ -857,7 +914,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = MimiModel.from_pretrained(&quot;kyutai/mimi&quot;).to(device).eval()
 
 # Strictly 24 kHz mono input, truncated to an integer multiple of 1920 samples
-wav_24k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=24000)
+wav_24k = load_mono_audio(audio_path, target_sr=24000)
 n_frames = wav_24k.shape[-1] // 1920
 wav_24k = wav_24k[:, :, : n_frames * 1920].to(device)
 
@@ -880,7 +937,10 @@ cd CosyVoice
 pip install -r requirements.txt
 # To extract 25 Hz S3 Tokenizer v2/v3 tokens standalone, you may also install community wrapper s3tokenizer
 </code></pre>
-<pre><code class="language-python">import sys
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import sys
 import torch
 
 # Run from the root of the cloned CosyVoice repository
@@ -891,7 +951,7 @@ model_dir = &quot;pretrained_models/CosyVoice2-0.5B&quot;
 cosy = CosyVoice2(model_dir, load_jit=False, load_trt=False, fp16=torch.cuda.is_available())
 
 # 16 kHz input feature extraction -&gt; 25 Hz single-stream discrete semantic tokens (B, T)
-prompt_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(0)
+prompt_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(0)
 speech_token, token_len = cosy.frontend._extract_speech_token(prompt_16k)
 print(f&quot;[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, rate~25 Hz&quot;)
 # Note: S3 Tokenizer retains linguistic semantics only; pair with a speaker prompt in flow matching for 24 kHz wav
@@ -903,14 +963,17 @@ print(f&quot;[S3 Tokenizer] codes={tuple(speech_token.shape)}, vocab&lt;=6561, r
 </ul>
 <pre><code class="language-bash">pip install xcodec2  # Use an isolated venv pinned to the transformers version specified in the repo README
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from xcodec2.modeling_xcodec2 import XCodec2Model
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 model = XCodec2Model.from_pretrained(&quot;HKUSTAudio/xcodec2&quot;).to(device).eval()
 
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     vq_code = model.encode_code(input_waveform=wav_16k)  # (B=1, 1, T_50hz)
     recon = model.decode_code(vq_code).squeeze().cpu().numpy()
@@ -925,19 +988,19 @@ sf.write(&quot;out_xcodec2.wav&quot;, recon, 16000)
 </ul>
 <pre><code class="language-bash">pip install -U qwen-tts soundfile
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, qwen_rows_to_bqt
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSTokenizer
 
 device = &quot;cuda:0&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 tokenizer = Qwen3TTSTokenizer.from_pretrained(&quot;Qwen/Qwen3-TTS-Tokenizer-12Hz&quot;, device_map=device)
 
-enc = tokenizer.encode(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
-# Official API returns time-major 16-codebook tensor (T, 16) or a list wrapper
-codes_tq = enc.audio_codes[0] if isinstance(enc.audio_codes, list) else enc.audio_codes
-layout = &quot;TQ&quot; if codes_tq.ndim == 2 else &quot;BTQ&quot;
-codes_bqt = to_canonical_bqt(codes_tq, expected_q=16, vocab_size=2048, src_layout=layout)
-print(f&quot;[Qwen-TTS-12Hz] raw={tuple(codes_tq.shape)} -&gt; canonical={tuple(codes_bqt.shape)}, 2.20 kbps&quot;)
+enc = tokenizer.encode(audio_path)
+for item in qwen_rows_to_bqt(enc.audio_codes):
+    print(f&quot;[Qwen-TTS-12Hz] valid codes={tuple(item.shape)}, 2.20 kbps&quot;)
 
 wavs, sr = tokenizer.decode(enc)
 sf.write(&quot;out_qwen_12hz.wav&quot;, wavs[0], sr)  # sr == 24000
@@ -949,7 +1012,10 @@ sf.write(&quot;out_qwen_12hz.wav&quot;, wavs[0], sr)  # sr == 24000
 </ul>
 <pre><code class="language-bash">pip install focalcodec
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from focalcodec import FocalCodec
 
@@ -957,7 +1023,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 # Choose ultra-low-bitrate offline variant (12.5 Hz, 0.16 kbps) or causal FocalCodec-Stream
 codec = FocalCodec.from_pretrained(&quot;lucadellalib/focalcodec_50hz&quot;).to(device).eval()
 
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).squeeze(1).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).squeeze(1).to(device)
 with torch.no_grad():
     toks = codec.sig_to_toks(wav_16k)   # (B=1, T)
     recon = codec.toks_to_sig(toks).squeeze().cpu().numpy()
@@ -972,7 +1038,10 @@ sf.write(&quot;out_focalcodec.wav&quot;, recon, 16000)
 </ul>
 <pre><code class="language-bash">pip install &quot;torch&gt;=2.4&quot; &quot;torchaudio&gt;=2.4&quot; &quot;transformers&gt;=4.49&quot; &quot;accelerate&quot; &quot;soundfile&quot;
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 import torchaudio
 from transformers import AutoModel
@@ -982,7 +1051,7 @@ model = AutoModel.from_pretrained(
     &quot;OpenMOSS-Team/MOSS-Audio-Tokenizer&quot;, trust_remote_code=True, low_cpu_mem_usage=True
 ).eval().to(device)
 
-wav, sr = torchaudio.load(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;)
+wav, sr = torchaudio.load(audio_path)
 if sr != model.sampling_rate:
     wav = torchaudio.functional.resample(wav, sr, model.sampling_rate)
 n_ch = model.config.number_channels
@@ -1005,7 +1074,10 @@ with torch.no_grad():
 </ul>
 <pre><code class="language-bash">pip install neucodec
 </code></pre>
-<pre><code class="language-python">import soundfile as sf
+<pre><code class="language-python">from codes.chapters.ch00.handbook_inputs import resolve_audio, load_mono_audio
+audio_path = resolve_audio()
+
+import soundfile as sf
 import torch
 from neucodec import NeuCodec
 
@@ -1013,7 +1085,7 @@ device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
 codec = NeuCodec.from_pretrained(&quot;neuphonic/neucodec&quot;).to(device).eval()
 
 # NeuCodec encodes 16 kHz (B, 1, T) and decodes 24 kHz waveforms
-wav_16k = load_mono_audio(&quot;codes/chapters/ch00/audio/ch00_pcm_16bit.wav&quot;, target_sr=16000).to(device)
+wav_16k = load_mono_audio(audio_path, target_sr=16000).to(device)
 with torch.no_grad():
     fsq_codes = codec.encode_code(wav_16k)  # (1, 1, T_50hz), 8D FSQ [4]*8 -&gt; 0..65535
     recon_24k = codec.decode_code(fsq_codes).squeeze().cpu().numpy()
@@ -1025,7 +1097,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <h2 id="sec-5">5. Postponed Reference Catalog: Flagship Selection &amp; Four-Layer License Audit (Verified: 2026-12-08)</h2>
 <p>In open-source speech and omni audio, inspecting only a GitHub root <code>LICENSE</code> badge misses major commercial risks. Use these lookup tables on demand to audit <strong>code license, weight license, upstream data/teacher lineage, and commercial verdict</strong> across seven core targets, extended codecs, continuous VAEs, and SSL encoders.</p>
 <h3 id="sec-5-1">5.1 Seven Core Reproduction Targets (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Model / Repo &amp; Primary Paper / Sample &amp; Frame Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repo &amp; Primary Paper / Sample &amp; Frame Rate)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repo &amp; Primary Paper</th>
@@ -1097,7 +1169,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <h3 id="sec-5-2">5.2 Extended Codecs, Continuous VAEs, Benchmarks &amp; Quantization Libraries (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <p>Beyond the seven core reproduction scripts, production selection benefits from tracking these 2023–2026 discrete codecs, continuous VAEs, classic baselines, and standardized evaluation suites:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model / Repository / Paper &amp; Architectural Role)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model / Repository / Paper &amp; Architectural Role)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Model / Repository</th>
@@ -1201,7 +1273,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <h3 id="sec-5-3">5.3 SSL Encoder Taxonomy: Music, Massively Multilingual, JEPA &amp; Syllabic (<code>[B-Official Docs &amp; Paper]</code>)</h3>
 <p>Complementing Chapter 2's speech SSL coverage (<code>HuBERT</code>, <code>WavLM</code>, <code>Whisper</code>), the table below indexes four essential encoder lineages:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Encoder Lineage / Landmark Models &amp; Verified Papers)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Encoder Lineage / Landmark Models &amp; Verified Papers)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Encoder Lineage</th>
@@ -1241,7 +1313,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <h2 id="sec-6">6. Reproduction Pareto Anchors &amp; Canonical Benchmark Pointer (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Exhaustive codec comparisons live canonically in <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
 <h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Synced to <code>2026-12.json</code> Matrix 3)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Codec &amp; Primary Source Table / Streaming Rate / Codebook Config &amp; Bitrate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Codec &amp; Primary Source Table / Streaming Rate / Codebook Config &amp; Bitrate)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec &amp; Primary Source Table</th>
@@ -1324,7 +1396,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </blockquote>
 <h3 id="sec-6-2">6.2 Ultra-Low-Bitrate Generative Pareto Pair (UTMOS / <code>Whisper-small</code> dWER / SIM)</h3>
 <p>At ultra-low bitrates, <code>FocalCodec</code> relaxes sample-level phase alignment. We retain strictly two Pareto anchors—the <strong>offline extreme</strong> and <strong>80 ms causal streaming</strong> checkpoints (see <code>2026-12.json</code> Matrix 3, <code>Codec-SUPERB</code>, and <code>DASB</code> for full sweeps):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Codec Anchor &amp; Source Paper / Streaming Delay &amp; Frame Rate)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Codec Anchor &amp; Source Paper / Streaming Delay &amp; Frame Rate)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Codec Anchor &amp; Source Paper</th>
@@ -1389,7 +1461,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2078,6 +2150,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2179,6 +2253,26 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

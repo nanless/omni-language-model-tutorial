@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -698,13 +713,13 @@ $$</p>
 \Delta^2 \mathbf{c}_\ell = \frac{\sum_{d=1}^{W_\Delta} d\left(\Delta \mathbf{c}_{\ell + d} - \Delta \mathbf{c}_{\ell - d}\right)}{2 \sum_{d=1}^{W_\Delta} d^2}
 \tag{2-7}
 $$</p>
-<p>Let $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ be the centered sample covariance across frames. Because full-rank orthogonal rotation $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ strictly conserves the Frobenius norm, we quantify decorrelation via the off-diagonal covariance energy ratio:</p>
+<p>Let $\mathbf{\Sigma} \in \mathbb{R}^{K_{\mathrm{mel}} \times K_{\mathrm{mel}}}$ be the centered sample covariance across frames. Because full-rank orthogonal rotation $\tilde{\mathbf{\Sigma}} = \mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top$ strictly conserves the Frobenius norm, we quantify decorrelation via the off-diagonal covariance norm ratio:</p>
 <p id="eq-2-8" class="equation-anchor">$$
 \|\mathbf{C}\mathbf{\Sigma}\mathbf{C}^\top\|_F = \|\mathbf{\Sigma}\|_F, \qquad
 \rho_{\mathrm{off}}(\mathbf{\Sigma}) = \frac{\|\mathbf{\Sigma} - \operatorname{diag}(\mathbf{\Sigma})\|_F}{\|\mathbf{\Sigma}\|_F} \in [0, 1)
 \tag{2-8}
 $$</p>
-<p>In <code>E02-03</code>'s 40-band synthetic vowel test, raw log-Mel features have off-diagonal ratio $0.9225$, dropping to $0.7821$ after orthonormal DCT-II rotation while conserving total energy. That exact decorrelation property explains why HuBERT chose 39-dimensional MFCCs to bootstrap its Iteration-1 offline Euclidean $k$-means clustering.</p>
+<p>On the 40-band synthetic vowels in <code>E02-03</code> the off-diagonal norm ratio falls from 0.9225 to 0.7821. <a class="eq-ref" href="#eq-2-8">Eq. (2-8)</a> requires nonzero covariance. A full orthonormal transform changes coordinates but preserves Euclidean distances and hence the clustering objective for fixed assignments. For independent bands of variance 1 and 4, two-band DCT-II divides their sum and difference by $\sqrt{2}$. Cross-covariance rises in magnitude from zero to $(1-4)/2=-1.5$ while the Frobenius norm stays at $\sqrt{17}$. Decorrelation depends on the input distribution. Retaining only the first 13 coefficients is a separate operation.</p>
 <p>Yet modern 2D convolutional encoders (AuT, FastConformer) and vision-style Transformers (Audio-MAE, BEATs) almost universally discard MFCCs and ingest log-Mel spectrograms directly. Because DCT-II mixes all frequencies globally, shifting a speaker's formants up by $2$ bins stays a <strong>local pixel shift</strong> on a Mel spectrogram—ideal for small kernels and 2D patches—but triggers a global oscillation across all $13$ MFCC coordinates, destroying local frequency translation equivariance.</p>
 <h3 id="sec-2-1-4">2.1.4 Physical Information Probes: Frame Energy, Autocorrelation $f_0$, and Mel Pseudoinverse Reconstruction</h3>
 <p>A Mel filterbank discards phase $\phi[k, \ell]$ via weighted averaging and merges individual high-frequency harmonics. How much fundamental pitch $f_0$, loudness envelope, and formant geometry actually survives? We test all three attributes with reproducible physical probes.</p>
@@ -972,7 +987,7 @@ $$</p>
 \mathrm{Purity}(z, y) = \frac{1}{T}\sum_{c=1}^{K} \max_{a \in \{1,\dots,C\}} \left|\{t \in \{1,\dots,T\} : z_t = c \;\land\; y_t = a\}\right| \in \left[\frac{1}{C},\; 1\right]
 \tag{2-20}
 $$</p>
-<p>Purity near $1$ signals strong Euclidean separability of the target attribute at that layer. Raw Mel spectrograms in <code>E02-09</code> achieve four-vowel purity of only $0.7000$, confirming that pitch and transition dynamics still confound raw acoustics and require deeper Transformer layers to purify.</p>
+<p>Purity measures majority-label accuracy for a given clustering. The four-vowel score of 0.7000 in <code>E02-09</code> concerns one sample and clustering. Label opposite corners of a square alike and the other pair differently. Four singleton clusters give purity 1, yet the two class hulls intersect at the center, precluding a linear separator. Hold samples, cluster count and clustering protocol fixed across layers.</p>
 <h3 id="sec-2-3-2">2.3.2 wav2vec 2.0 Contrastive InfoNCE and HuBERT Masked Discrete Prediction</h3>
 <blockquote>
 <p><strong>Prerequisite Micro-Bridge: InfoNCE and Gumbel-Softmax Intuition</strong>. <strong>InfoNCE</strong> frames unlabeled representation learning as a "$1$ positive vs. $N_{\mathrm{neg}}$ distractors" classification contest scaled by temperature $\kappa$ (cross-modal alignment proofs live in Chapter 7 §7.1). <strong>Gumbel-Softmax</strong> (<code>arXiv:1611.01144</code>) perturbs discrete logits with Gumbel noise and applies an annealed softmax so forward passes approximate hard selection while gradients still flow backward (quantization gradient flow follows in Chapter 3 §3.1).</p>
@@ -1095,7 +1110,7 @@ $$</p>
 <li><strong>Read the dual y-axes in panel (b) (vocabulary size $K$ sweep)</strong>: Log-scaled $K \in \{4, 8, 16, 32, 64, 128\}$ corresponds to bitrate $50 \log_2 K\ \mathrm{bps}$. Solid green phoneme purity (left axis) jumps from <code>33.2%</code> ($K=4$) to <code>76.4%</code> ($K=16$) and plateaus once all $12$ synthetic phonemes are covered, while dashed gold quantization MSE (right axis) keeps dropping from <code>0.80</code> to <code>0.10</code>—showing larger $K$ refines acoustic detail rather than phonetic categories.</li>
 </ol>
 <blockquote>
-<p><strong>Metric-Scope Distinction</strong>: <a class="fig-ref" href="#fig-11">Figure 11</a> scans all 12 layers on a 12-phoneme synthetic probe, whereas end-of-chapter exercise <code>E02-11</code> provides a compact 3-layer, 4-phoneme zero-GPU probe whose early $\to$ mid $\to$ top phoneme purities follow <code>0.2500 → 1.0000 → 0.7969</code> while speaker purity plunges <code>1.0000 → 0.2500</code>. Both demonstrate the exact same inverted-U law.</p>
+<p><a class="fig-ref" href="#fig-11">Figure 11</a> scans 12 layers and 12 phonemes. A separate three-layer, four-phoneme simulation in <code>E02-11</code> gives phoneme purities of <code>0.2500 → 1.0000 → 0.7969</code> and speaker purities of <code>1.0000 → 0.2500 → 0.390625</code>. Real networks need not follow either pattern.</p>
 </blockquote>
 <p>Accordingly, tap mid-to-upper layers for semantic distillation or ASR, and use SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:</p>
 <p id="eq-2-24" class="equation-anchor">$$
@@ -1190,6 +1205,7 @@ $$</p>
 \tag{2-28}
 $$</p>
 <p>On our $10\ \mathrm{s}$ anchor, setting strictly causal left padding $p_L = k - 1, p_R = 0$ with $r = 4$ again produces <strong><code>125 tokens</code> ($12.5\ \mathrm{Hz}$)</strong>, and <code>E02-12</code> confirms exact <strong>$0.0$</strong> leakage across the first $11$ output steps when a $+10.0$ perturbation hits future frames.</p>
+<p><strong>Finite sequences.</strong> With kernel width 5, step 124 reads indices 492–496, missing the last three of 500 inputs. At end of stream, <code>flush_tail=True</code> pads one zero on the right so step 125 covers 496–500, for 126 outputs. If the kernel is at least as wide as the stride, append $(1-T')\bmod r$ zeros. Across chunks, carry four frames of history and the global stride phase. Independent calls reset both. Flush only after the last chunk.</p>
 <p><strong>Long-context token inflation</strong>: Although $12.5\ \mathrm{Hz}$ is streaming-friendly, a 10-minute recording still takes $7{,}500$ tokens—$5\times$ longer than text. Can we summarize each local stretch of audio into far fewer tokens?</p>
 <h3 id="sec-2-4-3">2.4.3 Type 3: Window-Level Q-Former Cross-Attention Resampling (Window Q-Former)</h3>
 <p><strong>Summarizing locally with a fixed checklist of questions</strong>. Inspired by <strong>BLIP-2</strong> (<code>arXiv:2301.12597</code>) and <strong>Flamingo</strong> (<code>arXiv:2204.14198</code>), a query resampler trains $N_q$ learnable query vectors $\mathbf{Q}$—like a fixed shortlist of questions ("what was said here? what is the tone?")—that cross-attend over audio frames and return compact summaries. Sharing one global query set over arbitrarily long audio, however, dilutes attention and fails to generalize beyond training durations.</p>
@@ -1374,7 +1390,7 @@ $$</p>
 <td>Voxtral Realtime causal encoder / causal FastConformer</td>
 <td><code>4×</code> Frame-Stack MLP (<code>1280×4→3072</code>) / causal Strided Conv</td>
 <td>12.5 Hz (80 ms)</td>
-<td>Zero future lookahead holds strict causal streaming floor; full-duplex in Chapters 9–10</td>
+<td>Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling.</td>
 </tr>
 <tr>
 <td><strong>Ultra-long audio QA (10 min to multi-hour)</strong></td>
@@ -1394,7 +1410,7 @@ $$</p>
 </table></div>
 <h3 id="sec-2-5-3">2.5.3 Sixteen Zero-GPU Hands-On Exercises (<code>E02-01</code> to <code>E02-16</code>)</h3>
 <p>Run these commands from the repository root to reproduce all 16 deterministic experiments on a laptop CPU in ~0.2 s (all kernels live in <code>codes/chapters/ch02/core/</code>):</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch02.chapter02_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch02.chapter02_experiments --lang en
 .venv/bin/python -m codes.chapters.ch02.examples.generate_ch02_audio --check
 </code></pre>
 <p>The $16$ exercises below follow a <strong>4-tier progressive roadmap</strong>. Try working each problem on paper for $2$ minutes before opening the intuition hint and reference answer:</p>
@@ -1436,11 +1452,16 @@ $$</p>
 </table></div>
 <p><a id="e02-01"></a></p>
 <h4 id="e02-01-heading">E02-01: 128-Band HTK/Slaney Mel Empty-Filter Trap (<code>N_fft=256/400/512</code>) and <code>N_fft=1024</code> Rescue</h4>
-<p><strong>Problem</strong> (hand math + zero-GPU check): Modern audio foundations (Audio-MAE, Whisper v3, Qwen3-Omni AuT) expand Mel resolution to $K_{\mathrm{mel}} = 128$ bands over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$. Using Eqs. <a class="eq-ref" href="#eq-2-2">(2-2)</a>–<a class="eq-ref" href="#eq-2-4">(2-4)</a>, calculate: (1) the <strong>full base width</strong> $W_0 = f_2 - f_0$ of the 0th triangular filter $(f_0, f_2)$ under both the all-log HTK scale and the piecewise-linear Slaney scale; (2) across $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5,\; 40.0,\; 31.25\}\ \mathrm{Hz}$), how many <strong>all-zero empty triangular filters</strong> appear in HTK vs. Slaney, and why does <code>N_fft=400</code> leave 4 empty bands in HTK vs. 0 in Slaney while a $16\ \mathrm{ms}$ window (<code>N_fft=256</code>) leaves 13 empty bands even in Slaney? (3) After zero-padding to $N_{\mathrm{fft}} = 1{,}024$, what do the empty-filter counts and flat white-noise top-quarter to bottom-quarter ratios (Slaney vs. HTK) become?</p>
+<p><strong>Problem</strong> (hand math + zero-GPU check): Modern audio foundations (Audio-MAE, Whisper v3, Qwen3-Omni AuT) expand Mel resolution to $K_{\mathrm{mel}} = 128$ bands over $[0, 8{,}000]\ \mathrm{Hz}$ at $f_s = 16\ \mathrm{kHz}$. Use Eqs. <a class="eq-ref" href="#eq-2-2">(2-2)</a>–<a class="eq-ref" href="#eq-2-4">(2-4)</a> for the following calculations.</p>
+<ol>
+<li>Find the <strong>full base width</strong> $W_0 = f_2 - f_0$ of the 0th triangular filter $(f_0, f_2)$ under both the all-log HTK scale and the piecewise-linear Slaney scale.</li>
+<li>Across $N_{\mathrm{fft}} \in \{256, 400, 512\}$ ($\Delta f \in \{62.5,\; 40.0,\; 31.25\}\ \mathrm{Hz}$), how many <strong>all-zero empty triangular filters</strong> appear in HTK vs. Slaney, and why does <code>N_fft=400</code> leave 4 empty bands in HTK vs. 0 in Slaney while a $16\ \mathrm{ms}$ window (<code>N_fft=256</code>) leaves 13 empty bands even in Slaney?</li>
+<li>After zero-padding to $N_{\mathrm{fft}} = 1{,}024$, what do the empty-filter counts and flat white-noise top-quarter to bottom-quarter ratios (Slaney vs. HTK) become?</li>
+</ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Each triangle spans <strong>two</strong> Mel steps $(f_b, f_{b+2})$. By the Pigeonhole Principle, an open interval of full width $W_b = f_{b+2} - f_b$ is guaranteed to capture at least one interior DFT bin only when $W_b > \Delta f = f_s / N_{\mathrm{fft}}$; whenever $W_b \lt  \Delta f$, triangles can straddle adjacent DFT bins with zero interior points!</li>
+<li>Band $b$ is nonempty exactly when an integer bin $k$ satisfies $f_b\lt k\Delta f\lt f_{b+2}$. A base wider than the spacing suffices. Narrower triangles depend on position. On a 40 Hz grid, (39, 41) Hz still contains 40 Hz, while (0, 40) Hz hits the grid only at its endpoints.</li>
 <li>At $8{,}000\ \mathrm{Hz}$, HTK reaches $2840.0237\ \mathrm{mel}$ ($\Delta m \approx 22.0157\ \mathrm{mel}$, $f_1 \approx 13.81\ \mathrm{Hz}$, $f_2 \approx 27.89\ \mathrm{Hz}$), whereas Slaney's sub-$1\ \mathrm{kHz}$ linear floor maintains a wider step of $\approx 23.3828\ \mathrm{Hz}$.</li>
 </ol>
 </details>
@@ -1453,7 +1474,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>(2) Pigeonhole empty-band counts</strong>: At <code>N_fft = 400</code> ($\Delta f = 40.0\ \mathrm{Hz}$), HTK ($27.89 \lt  40.0$) suffers <strong>$4$ completely empty zero-sum bands</strong> (and still leaves <strong>$1$ empty band</strong> at <code>N_fft = 512</code>, $\Delta f = 31.25\ \mathrm{Hz}$), while Slaney ($46.77 > 40.0$) has <strong><code>0</code> empty bands</strong>; however, under a $16\ \mathrm{ms}$ window <code>N_fft = 256</code> ($\Delta f = 62.5\ \mathrm{Hz} > 46.77\ \mathrm{Hz}$), Slaney likewise suffers <strong>$13$ empty zero-sum bands</strong>!</li>
+<li><strong>(2) Count each open interval.</strong> For <code>N_fft = 256 / 400 / 512 / 1024</code> the empty counts are <strong>14 / 4 / 1 / 0</strong> for HTK and <strong>13 / 0 / 0 / 0</strong> for Slaney. At 400 points the first HTK base ends at 27.89 Hz, before the first positive bin at 40 Hz. Even the narrowest Slaney base spans 46.77 Hz.</li>
 <li><strong>(3) <code>N_fft = 1024</code> zero-padding rescue</strong>: $\Delta f_{1024} = \mathbf{15.625\ \mathrm{Hz}} \lt  27.8901\ \mathrm{Hz}$, eliminating empty filters across both scales (<strong>$0$</strong>); under flat white noise, Slaney's top-quarter to bottom-quarter ratio stays flat at <strong>$1.001\times$</strong> versus <strong>$6.525\times$</strong> for unnormalized HTK.</li>
 </ul>
 </details>
@@ -1663,7 +1684,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Random chance purity for $4$ balanced classes is $1/4 = 0.25$; watch phoneme purity rise while speaker purity falls at the middle layer.</li>
+<li>With four classes the largest fraction in each cluster is at least 0.25. Even random clusters can exceed this lower bound on a finite sample.</li>
 <li><strong>Common pitfall</strong>: This is a 3-layer, 4-phoneme minimal probe—do not confuse its numbers with <a class="fig-ref" href="#fig-11">Figure 11</a>'s 12-layer, 12-phoneme sweep (<code>89.2% → 40.6%</code>).</li>
 </ol>
 </details>
@@ -1676,12 +1697,12 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Layerwise evolution</strong>: Early $\to$ mid $\to$ top <strong>phoneme purity</strong> follows <strong><code>0.2500 → 1.0000 → 0.7969</code></strong> (inverted U), while <strong>speaker purity</strong> drops from <strong><code>1.0000</code></strong> early to <strong><code>0.2500</code></strong> mid-network.</li>
+<li><strong>Layerwise change.</strong> Generate 64 frames with seed 2026 and fit four clusters per layer with seed 7. Reuse each assignment for both labels. Phoneme majority counts of 16, 64 and 51 yield <code>0.2500 → 1.0000 → 0.7969</code>. Speaker counts of 64, 16 and 25 yield <code>1.0000 → 0.2500 → 0.390625</code>.</li>
 </ul>
 </details>
 <p><a id="e02-12"></a></p>
 <h4 id="e02-12-heading">E02-12: Frame-Stack MLP and Strictly Causal Strided Conv1D Leakage Test</h4>
-<p><strong>Problem</strong> (hand math + zero-GPU unit test): Given features of shape $(B = 2, T' = 100, d_a = 16)$, target dimension $d_{\mathrm{llm}} = 24$, and stride $r = 4$: (1) find output shapes for a Frame-Stack MLP (hidden width $32$, Eq. 2-27) and a strictly causal strided Conv1D ($k = 5, r = 4$, Eq. 2-28); (2) add $+10.0$ strictly to future input indices $t \ge 41$ and find the maximum absolute change across causal output steps $0\text{–}10$.</p>
+<p><strong>Problem</strong> (hand math + zero-GPU unit test): Given features of shape $(B = 2, T' = 100, d_a = 16)$, target dimension $d_{\mathrm{llm}} = 24$, and stride $r = 4$: (1) find output shapes for a Frame-Stack MLP (hidden width $32$, Eq. 2-27) and a strictly causal strided Conv1D ($k = 5, r = 4$, Eq. 2-28); (2) add $+10.0$ strictly to future input indices $t \ge 41$ and find the maximum absolute change across causal output steps $0\text{–}10$. (3) How many zeros at end of stream give complete coverage?</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -1692,7 +1713,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ul>
-<li><strong>(1) Output shapes</strong>: Both Frame-Stack MLP and strictly causal Conv1D emit <strong><code>(2, 25, 24)</code></strong> (causal length $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$).</li>
+<li><strong>(1) Output shapes</strong>: Both Frame-Stack MLP and strictly causal Conv1D emit <strong><code>(2, 25, 24)</code></strong> (causal length $\lfloor (100 + 4 - 5)/4 \rfloor + 1 = 25$). (3) The last step reaches index 96. Right-pad one zero frame at end of stream for <code>(2, 26, 24)</code>.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1804,7 +1825,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2493,6 +2514,8 @@ $$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2594,6 +2617,26 @@ $$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

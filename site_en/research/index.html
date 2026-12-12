@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -490,7 +505,7 @@ window.MathJax = {
     </nav>
     <div class="content">
       <h1>Layer-2 Source Analysis &amp; GPU Reproduction Handbooks Index (HB-00)</h1>
-<p>This directory hosts all <strong>8 Layer-2 source-code and engineering reproduction handbooks</strong>, accompanying the book's <strong>25 core chapters, 158 bilingual architecture figures, 339 runnable exercises, 112 listening WAV clips (spanning 18 chapters), and 36 pure-NumPy kernels</strong>. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream open-source code anatomies, single- and multi-GPU training and inference recipes, four-layer open-source license audits, and end-to-end production delivery.</p>
+<p>This directory hosts all <strong>8 Layer-2 source-code and engineering reproduction handbooks</strong>, accompanying the book's <strong>25 core chapters, 158 bilingual architecture figures, 338 runnable exercises, 112 listening WAV clips (spanning 18 chapters), and 36 pure-NumPy kernels</strong>. Layer-1 chapters focus on durable theory and zero-GPU deterministic experiments, whereas Layer-2 handbooks cover upstream open-source code anatomies, single- and multi-GPU training and inference recipes, four-layer open-source license audits, and end-to-end production delivery.</p>
 <blockquote>
 <p><strong>Information Cutoff: 2026-12-08</strong>. This tutorial incorporates only papers, models, benchmarks, pinned repository snapshots, and commercial pricing published on or before 2026-12-08; releases, API changes, or price updates after this date are not covered.</p>
 <p><strong>Beginner Reading Convention</strong>: <a href="01_codecs_and_tokenizers.html"><code>HB-01</code></a>–<a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> follow a uniform <strong>four-step progressive structure</strong>: start with a <strong>20-line minimal runnable Hello-World</strong>, walk through a <strong>line-by-line core upstream source anatomy</strong>, review a <strong>critical flag red-line table</strong> (why each flag exists and what breaks when misconfigured), and keep full model-selection and license catalogs at the end as lookup dictionaries so beginners never hit a wall of tables up front.</p>
@@ -560,19 +575,20 @@ window.MathJax = {
 <td style="text-align: left;"><a href="02_asr_tts_and_omni_models.html"><code>HB-02</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">Data curation, anti-forgetting SFT &amp; audio RL (Ch. 9, 11)</td>
+<td style="text-align: left;">Data curation, anti-forgetting SFT &amp; audio RL (Ch. 9–10)</td>
 <td style="text-align: left;"><code>ch09/core/data_pretraining.py</code>, <code>ch10/core/data_curriculum_mixer.py</code>, <code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 <td style="text-align: left;"><code>modelscope/ms-swift</code>, <code>verl-project/verl-omni</code>, <code>open-mmlab/Amphion</code>, <code>huggingface/trl</code></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a></td>
 </tr>
 <tr>
-<td style="text-align: left;">Full-duplex state machines, serving &amp; heterogeneous quantization (Ch. 11, 10, 12)</td>
+<td style="text-align: left;">Full-duplex state machines, serving &amp; heterogeneous quantization (Ch. 11–13)</td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code>, <code>ch12/core/turn_rollback_memory.py</code>, <code>ch13/core/hetero_quantization.py</code></td>
 <td style="text-align: left;"><code>OpenBMB/MiniCPM-V</code>, <code>OpenBMB/llama.cpp-omni</code>, <code>vllm-project/vllm-omni</code>, <code>pipecat-ai/pipecat</code></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>HB-04</code></a></td>
 </tr>
 </tbody>
 </table></div>
+<p><a href="../../codes/chapters/ch02/core/receptive_field.py">Analyze the layer chain</a> with <code>analyze_conv1d_chain</code>. Convert a span of three Mel frames using <code>mel_rf_to_waveform_samples</code>. A 400-sample window and 160-sample hop cover 400 + 2 × 160 = 720 samples.</p>
 <hr />
 <h2 id="sec-3">3. Overview of All 8 Handbooks (25 Core Chapters + 8 Handbooks)</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (ID / File)"><table>
@@ -610,22 +626,22 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-03</strong></td>
 <td style="text-align: left;"><a href="03_training_sft_and_rl_recipes.html"><code>03_training_sft_and_rl_recipes.md</code></a></td>
-<td style="text-align: left;">Ch. 9, 11</td>
+<td style="text-align: left;">Ch. 9–10</td>
 <td style="text-align: left;">10-minute overfit check, <code>ms-swift</code> (LoRA / ZeRO-3 deadlock anatomy / Megatron MoE / GRPO / GSPO), <code>verl-omni</code>, <code>Emilia-Pipe</code>/<code>Lhotse</code>, <code>TRL</code>, <code>OpenRLHF</code></td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-04</strong></td>
 <td style="text-align: left;"><a href="04_serving_edge_and_voice_agents.html"><code>04_serving_edge_and_voice_agents.md</code></a></td>
-<td style="text-align: left;">Ch. 11, 10, 12</td>
+<td style="text-align: left;">Ch. 11–13</td>
 <td style="text-align: left;"><code>MiniCPM-o 4.5</code>, <code>llama.cpp-omni</code>, <code>Gander</code>, <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, <code>VoxServe</code>, heterogeneous quantization, edge runtimes &amp; <code>LiveKit</code>/<code>Pipecat</code>/MCP</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>HB-05</strong></td>
 <td style="text-align: left;"><a href="05_exercises_audio_and_labs.html"><code>05_exercises_audio_and_labs.md</code></a></td>
-<td style="text-align: left;">Ch. 0–21</td>
-<td style="text-align: left;">339 zero-GPU exercises, 36 pure-NumPy kernels, 112 deterministic listening WAVs across 18 chapters, 158 bilingual figures &amp; 6 browser labs</td>
+<td style="text-align: left;">Ch. 0–22</td>
+<td style="text-align: left;">338 zero-GPU exercises, 36 pure-NumPy kernels, 112 deterministic listening WAVs across 18 chapters, 158 bilingual figures &amp; 6 browser labs</td>
 <td style="text-align: center;">Published</td>
 </tr>
 <tr>
@@ -638,7 +654,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>HB-07</strong></td>
 <td style="text-align: left;"><a href="07_capstone_voice_agent_and_omni_sft.html"><code>07_capstone_voice_agent_and_omni_sft.md</code></a></td>
-<td style="text-align: left;">Ch. 12, 10a, 11, 12, 20</td>
+<td style="text-align: left;">Ch. 9–14, 21</td>
 <td style="text-align: left;">End-to-End WebRTC Voice Agent (Pipecat/LiveKit + MCP + phantom rollback) &amp; bilingual Omni LoRA fine-tuning and deployment capstones</td>
 <td style="text-align: center;">Published</td>
 </tr>
@@ -698,7 +714,7 @@ source ~/venvs/omni-layer2/bin/activate
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -1387,6 +1403,8 @@ source ~/venvs/omni-layer2/bin/activate
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1488,6 +1506,26 @@ source ~/venvs/omni-layer2/bin/activate
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

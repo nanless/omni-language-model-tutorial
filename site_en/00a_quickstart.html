@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Quickstart: 15-Minute Zero-GPU Lab · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -556,8 +571,8 @@ window.MathJax = {
 <li><strong>4 Featured A/B Failure Contrasts</strong>: Open the <a href="https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases">online showcase</a> or local <a href="../site_en/index.html#course-cases"><code>site_en/index.html#course-cases</code></a>. Export gain is locked equally inside every pair so four production failures stand out immediately:<ul>
 <li><strong>Case 01 (Ch. 3)</strong>: Gluing 0.16 s streaming chunks end-to-end produces sharp seam pops (click ratio measures boundary spikes: <code>57.38</code>); blending seams with a complementary crossfade (Hann OLA, where adjacent window weights sum to 1) lowers clicks to <code>3.06</code> (<code>18.7×</code> smoother).</li>
 <li><strong>Case 02 (Ch. 11, headphones recommended)</strong>: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in <code>DUAL</code> mode without stopping, versus a real barge-in where the assistant yields within <code>150 ms</code>.</li>
-<li><strong>Case 03 (Ch. 13)</strong>: Crushing the waveform synthesizer (vocoder) to uniform 4-bit (INT4) adds loud electrical buzz—clarity score <strong>SI-SDR</strong> (higher is cleaner; below 15 dB sounds visibly noisy) drops to <code>10.10 dB</code>. Protecting just the final layer in FP32 restores clean speech at <code>38.63 dB</code>.</li>
-<li><strong>Case 04 (Ch. 19)</strong>: Four Mandarin <code>/ma/</code> tones carry four distinct meanings; flattening their pitch contour to a constant <code>192 Hz</code> collapses all four words into one monotone.</li>
+<li><strong>Case 03 (Ch. 13)</strong> This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. With 4-bit internals, compare 4/4 to 4/32 (14.62 dB). With 8-bit internals, compare 8/4 (12.33 dB) to 8/32. The tail includes several operations.</li>
+<li><strong>Case 04 (§3.3.4)</strong> Listen for the missing pitch cue. The simulation keeps the vowel formants of Mandarin <code>/ma/</code> while setting the fundamental frequency of all four tones to <code>192 Hz</code>.</li>
 </ul>
 </li>
 </ol>
@@ -604,15 +619,15 @@ window.MathJax = {
 <pre><code class="language-bash">python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 </code></pre>
 <p>In <strong>Windows PowerShell</strong>, run the matching four commands from the repository root:</p>
 <pre><code class="language-powershell">py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises
+.\.venv\Scripts\python.exe -m codes.chapters.ch00.chapter00_exercises --lang en
 </code></pre>
-<p>The final command runs all 16 zero-GPU foundational math exercises in Chapter 0 (<code>E00-01</code> through <code>E00-16</code>) in under half a second, exiting with code <code>0</code>. If setup hits a snag, check these four common fixes:</p>
+<p>The final command runs all 8 zero-GPU foundational math exercises in Chapter 0 (<code>E00-01</code> through <code>E00-08</code>), exiting with code <code>0</code>. If setup hits a snag, check these four common fixes:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Common Symptom / Likely Cause)"><table>
 <thead>
 <tr>
@@ -664,32 +679,36 @@ window.MathJax = {
    50 Hz Acoustic Frames (127 frames x 40 dims, zero-mean centered)
         |
         v  Q = 1..8 Residual Vector Quantization stages (codebook size K = 2^3 = 8)
-  Multi-Stage Token Stream ----&gt; Bitrate (kbps), 100 Hz Mel SNR (dB), single-frame buffer (ms)
+  Multi-Stage Token Stream ----&gt; Bitrate (kbps), 100 Hz Mel SNR (dB), nominal token hop (ms)
         |
         v  End-to-End Time-to-First-Audio (TTFA) Turn-Taking Budget
   Cascaded Pipeline (1150 ms)  vs.  Native Full-Duplex Dual-Stream (320 ms, 3.59x faster)
 </code></pre>
 <h3 id="h3-predict-the-numbers-by-hand-before-r">Predict the Numbers by Hand Before Running</h3>
 <ol>
-<li><strong>Nyquist frequency and frame rate</strong>: At sampling rate $f_s = 16000\ \mathrm{Hz}$, the highest alias-free frequency is the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).</li>
-<li><strong>RVQ bitrate, single-frame buffer, and PCM baseline</strong>: Each codebook holds $V_q = 2^b = 2^3 = 8$ centroids ($\log_2 V_q = 3\ \mathrm{bits}$). Pure acoustic RVQ quantizes residuals sequentially <strong>within the same time frame</strong> with $0\ \mathrm{ms}$ of cross-frame algorithmic lookahead, so streaming encoding waits only for one frame's accumulation buffer $L_{\mathrm{buf}} = 1 / f_r$ (an extra $(Q-1)/f_r$ scheduling span arises only if a downstream autoregressive generator adopts a diagonal delay pattern without a depth head, covered in Chapter 4):</li>
+<li><strong>Nyquist frequency and frame rate</strong>: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).</li>
+<li><strong>RVQ bitrate, hop and PCM baseline</strong>. Each codebook has $V_q=8$ entries, so an index takes 3 bits. With fixed codebooks, RVQ stages process residuals within the same frame without waiting for another frame. Frame rate sets the token hop $L_{\mathrm{buf}}$. Chapter 4 covers the separate generation schedule.</li>
 </ol>
 <p>$$
 R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$</p>
-<p>For $Q \in \{1, 2, 4, 8\}$, bitrates should equal <strong>$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$</strong>, while the single-frame accumulation buffer at $50\ \mathrm{Hz}$ stays a constant <strong>$20.0\ \mathrm{ms}$</strong> regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.</p>
+<p>For $Q \in \{1, 2, 4, 8\}$, bitrates should equal <strong>$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$</strong>, while the nominal token hop at $50\ \mathrm{Hz}$ stays a constant <strong>$20.0\ \mathrm{ms}$</strong> regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.</p>
+<p>With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms). Subsequent groups advance by 20 or 80 ms (<code>frame_buf_ms</code>). The script centers the entire retained sequence and fits its codebooks offline. Neither interval measures time to the first audible reply.</p>
 <ol start="3">
-<li><strong>Cascaded vs. native full-duplex TTFA budget</strong>: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. Native full-duplex pipelines causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:</li>
+<li><strong>Cascaded vs. native full-duplex TTFA budget</strong>: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. For the first packet, add causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:</li>
 </ol>
 <p>$$
 \frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
 $$</p>
 <h3 id="h3-complete-readable-teaching-script-pa">Complete Readable Teaching Script (Pass <code>--save-wav</code> to Hear Your Vowel!)</h3>
-<p>The repository bundles this module at <code>codes/chapters/ch00/first_omni_lab.py</code>—run <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav</code> directly from the repository root (or pass <code>--pool 8</code> for Experiment B) to export a playable 16 kHz <code>first_vowel.wav</code>, and read the byte-identical standalone NumPy script below line by line:</p>
+<p>Run <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav</code> at the repository root to export <code>first_vowel.wav</code> at 16 kHz. Append <code>--pool 8</code> for Experiment B. Save the standalone script below in a separate working directory. It accepts only <code>--save-wav</code>. Edit parameters at the top, for example by changing <code>pool = 2</code> to <code>pool = 8</code>.</p>
 <pre><code class="language-python">import sys
 import wave
 import numpy as np
+
+if any(arg != &quot;--save-wav&quot; for arg in sys.argv[1:]):
+    raise SystemExit(&quot;Only --save-wav is supported. Edit pool in the script or use the module CLI.&quot;)
 
 # --- Core experiment parameters (edit one at a time to test!) ---
 fs = 16000          # Audio sampling rate (Hz): 16,000 samples per second
@@ -781,6 +800,8 @@ residual = x.copy()
 recon = np.zeros_like(x)
 
 print(f&quot;Waveform: {n} samples ({dur:.2f} s @ {fs} Hz) | Token rate: {f_tok:.1f} Hz ({t_tok} frames, K={k_size})&quot;)
+first_group_samples = n_fft + (pool - 1) * hop
+print(f&quot;First group: {first_group_samples} samples ({1000 * first_group_samples / fs:.1f} ms of audio)&quot;)
 for q in range(1, q_max + 1):
     # Initialize stage-q centroids from random frames of the current residual
     init_idx = rng.choice(t_tok, size=k_size, replace=False)
@@ -816,6 +837,7 @@ print(f&quot;TTFA | Cascaded={cascaded_ms:.0f} ms | Full-Duplex={duplex_ms:.0f} 
 </code></pre>
 <p>With the default parameters and fixed seed (<code>2026</code>), your terminal prints the exact verified output below:</p>
 <pre><code class="language-text">Waveform: 40960 samples (2.56 s @ 16000 Hz) | Token rate: 50.0 Hz (127 frames, K=8)
+First group: 560 samples (35.0 ms of audio)
   Q=1 | bitrate= 0.15 kbps | 100 Hz Mel SNR= 6.86 dB | frame_buf=20.0 ms
   Q=2 | bitrate= 0.30 kbps | 100 Hz Mel SNR= 8.99 dB | frame_buf=20.0 ms
   Q=4 | bitrate= 0.60 kbps | 100 Hz Mel SNR=12.22 dB | frame_buf=20.0 ms
@@ -865,23 +887,23 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </tr>
 </tbody>
 </table></div>
-<p>Take away three core physical intuitions from these six lines of output:</p>
+<p>Take away three core physical intuitions from these seven lines of output:</p>
 <ol>
-<li><strong>Three-stage rate convergence anchors every audio LM</strong>: The same $2.56\ \mathrm{s}$ clip shrinks from $40960$ samples at $16\ \mathrm{kHz}$ to $254$ Mel frames at $100\ \mathrm{Hz}$ and $127$ tokens at $50\ \mathrm{Hz}$. Each reduction slashes quadratic Transformer cost while lengthening the single-frame accumulation buffer ($1/f_r$).</li>
-<li><strong>Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns</strong>: Jumping from $Q=1 \to 2$ gains <code>+2.13 dB</code>, $Q=2 \to 4$ averages <code>+1.62 dB</code>/stage, and $Q=4 \to 8$ averages only <code>+0.74 dB</code>/stage—while stacking all 8 residual stages inside the same frame keeps the encoding buffer fixed at <code>20.0 ms</code>. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="04_multistream-omni-architectures.html">Chapter 4</a>.</li>
+<li><strong>Attention and hop size</strong>. The 40960 samples yield 254 Mel frames and then 127 tokens. Holding all else fixed reduces the full attention matrix to $(127/254)^2=1/4$ as many entries and doubles the hop from 10 to 20 ms.</li>
+<li><strong>Pure RVQ encoding adds zero cross-frame delay with diminishing SNR returns</strong>: Jumping from $Q=1 \to 2$ gains <code>+2.13 dB</code>, $Q=2 \to 4$ averages <code>+1.62 dB</code>/stage, and $Q=4 \to 8$ averages only <code>+0.74 dB</code>/stage—while stacking all 8 residual stages inside the same frame keeps the token hop fixed at <code>20.0 ms</code>. Routing semantic content into stage 1 while avoiding cross-frame scheduling lag during downstream generation is the heart of <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="04_multistream-omni-architectures.html">Chapter 4</a>.</li>
 <li><strong>Serial waiting—not single-step compute—builds the half-duplex wall</strong>: Even with an identical <code>80 ms</code> network buffer, the cascaded silence wait alone (<code>300 ms</code>) nearly equals the entire native full-duplex budget (<code>320 ms</code>).</li>
 </ol>
 <h3 id="h3-change-one-line-four-verified-intuit">Change One Line: Four Verified Intuition Experiments</h3>
 <p>Starting from your original <code>first_omni_lab.py</code> each time, edit <strong>one parameter line</strong> at the top of the file and re-run to verify four fundamental system laws firsthand:</p>
 <h4 id="h4-experiment-a-keep-only-one-codebook-">Experiment A: Keep Only One Codebook Stage (<code>q_max = 8</code> → <code>q_max = 1</code>)</h4>
 <ul>
-<li><strong>What you see</strong>: Bitrate drops 8× (<code>1.20</code> → <code>0.15 kbps</code>), the single-frame buffer stays <code>20.0 ms</code>, yet 100 Hz Mel SNR plunges <code>-8.33 dB</code> (<code>15.19</code> → <code>6.86 dB</code>).</li>
+<li><strong>What you see</strong>: Bitrate drops 8× (<code>1.20</code> → <code>0.15 kbps</code>), the nominal token hop stays <code>20.0 ms</code>, yet 100 Hz Mel SNR plunges <code>-8.33 dB</code> (<code>15.19</code> → <code>6.86 dB</code>).</li>
 <li><strong>Why it matters</strong>: Single-stage VQ maximizes compression, but strips speaker timbre and tonal pitch detail (see <a href="03_neural-codecs-tokenizers.html#sec-3-2">Ch. 3 §3.2</a>).</li>
 </ul>
 <h4 id="h4-experiment-b-squeeze-to-ultra-low-12">Experiment B: Squeeze to Ultra-Low 12.5 Hz (<code>pool = 2</code> → <code>pool = 8</code>)</h4>
 <ul>
-<li><strong>What you see</strong>: Frame count falls from <code>127</code> to <code>31</code>, $Q=8$ bitrate drops 4× (<code>1.20</code> → <code>0.30 kbps</code>), SNR dips only <code>-2.13 dB</code> (<code>15.19</code> → <code>13.06 dB</code>), while the single-frame accumulation buffer quadruples (<code>20.0</code> → <code>80.0 ms</code>).</li>
-<li><strong>Why it matters</strong>: Ultra-low <code>12.5 Hz</code> frame rates save huge backbone context memory, but a single frame already consumes <code>80 ms</code> of the real-time budget (<code>Codec 80 ms</code> in native full-duplex), motivating same-frame parallel or lightweight Depth Transformer heads during generation (see <a href="04_multistream-omni-architectures.html#sec-4-1">Ch. 4 §4.1</a>).</li>
+<li><strong>What you see</strong>: Frame count falls from <code>127</code> to <code>31</code>, $Q=8$ bitrate drops 4× (<code>1.20</code> → <code>0.30 kbps</code>), SNR dips only <code>-2.13 dB</code> (<code>15.19</code> → <code>13.06 dB</code>), while the nominal token hop quadruples (<code>20.0</code> → <code>80.0 ms</code>).</li>
+<li><strong>Interpretation</strong>. The input hop is 80 ms, but the first group requires 95 ms of audio. The TTFA budget assumes a separate <code>Codec 80 ms</code>. See <a href="04_multistream-omni-architectures.html#sec-4-1">§4.1</a> for scheduling across codebooks during generation.</li>
 </ul>
 <h4 id="h4-experiment-c-drop-one-bit-per-stage-">Experiment C: Drop One Bit Per Stage (<code>bits = 3</code> → <code>bits = 2</code>)</h4>
 <ul>
@@ -910,25 +932,25 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Track A · Weekend Architecture Sprint</strong></td>
 <td><code>6–8 hours</code></td>
-<td>Gate 1A → Ch. 1, 9–10, 10a.2, 13</td>
+<td>Gate 1A → Ch. 1, 11–12, §9.2, Ch. 14</td>
 <td>Six paradigms, latency/cost math &amp; red lines</td>
 </tr>
 <tr>
 <td><strong>Track B · Core Algorithms &amp; Voice Agent Spine</strong></td>
 <td><code>~6 weeks</code></td>
-<td>Gates 1A–2b → Ch. 0–13 + §19.1 + HB-07</td>
+<td>Gates 1A–2b → Ch. 0–13 + §3.3.4 + §5.2.5 + HB-07</td>
 <td>Full core mastery &amp; a live Voice Agent</td>
 </tr>
 <tr>
 <td><strong>Track C · DSP &amp; LLM Background Fast-Track</strong></td>
 <td><code>2–4 weeks</code></td>
-<td>Skip familiar basics via <a href="index.html">Overview §3</a></td>
+<td>Skip familiar basics via <a href="index.html#sec-3">Overview §3</a></td>
 <td>Close acoustic or LLM blind spots fast</td>
 </tr>
 <tr>
 <td><strong>Track D · Frontier Research &amp; Capstone Deployment</strong></td>
 <td><code>10–14 weeks</code></td>
-<td>Track B + App. C Gate 3 + Ch. 15–18 + 8 HBs</td>
+<td>Track B + App. C Gate 3 + Ch. 15–19 + 8 HBs</td>
 <td>Gate 3 proofs, frontiers &amp; GPU runs</td>
 </tr>
 </tbody>
@@ -938,15 +960,18 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <blockquote>
 <p><strong>Listening Safety Notice</strong>: Lower your playback volume before opening any of the 112 companion <code>.wav</code> clips—pure tones, clicks, and buzzing counterexamples sound louder than speech. Headphones are recommended for stereo full-duplex (Ch. 11) and binaural spatial clips (Ch. 15).</p>
 </blockquote>
-<p>Run these three commands from the repository root anytime to confirm your local zero-GPU workbench is healthy (substitute <code>.\.venv\Scripts\python.exe</code> on Windows PowerShell):</p>
+<p>Run these four commands from the repository root anytime to confirm your local zero-GPU workbench is healthy (substitute <code>.\.venv\Scripts\python.exe</code> on Windows PowerShell):</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+# This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
+.venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m unittest discover -s tests -v
 </code></pre>
-<p>Check three quick landmarks on your first run:</p>
+<p>Check four quick landmarks on your first run:</p>
 <ul>
+<li><strong><code>first_omni_lab</code></strong> prints 127 frames at 50 Hz and a 35 ms first group. Add <code>--pool 8</code> for 31 frames at 12.5 Hz and a 95 ms first group.</li>
 <li><strong><code>quickstart_demo</code> (Figure 0 source)</strong>: Prints <code>40960</code> waveform samples, 25 Hz frames <code>shape=(63, 40)</code>, $Q=1\text{–}4$ Mel SNR rising <code>3.35</code> → <code>9.43 dB</code>, and cascaded <code>1150 ms</code> vs. full-duplex <code>320 ms</code> (<code>3.59×</code>).</li>
-<li><strong><code>chapter00_exercises</code> (16 Chapter 0 problems)</strong>: Exits with code <code>0</code>, prints <code>65.0184 / 137.2656 dB</code> for <code>E00-01</code>, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.</li>
+<li><strong><code>chapter00_exercises</code> (8 Chapter 0 problems)</strong>: Exits with code <code>0</code>, prints <code>65.0184 / 137.2656 dB</code> for <code>E00-01</code>, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.</li>
 <li><strong><code>unittest</code> (cross-chapter test suite)</strong>: Ends with <code>OK</code>, confirming all 36 pure-NumPy teaching kernels and cross-chapter checks pass. For full site/PDF rebuilds or repository automation commands, see <a href="../scripts/README_EN.md"><code>scripts/README_EN.md</code></a>.</li>
 </ul>
 <p>Indexes for all 338 exercises, 112 WAV clips, and 6 browser labs live in <a href="research/05_exercises_audio_and_labs.html">HB-05 Exercises &amp; Audio Manual</a>, and all 8 source handbooks are indexed in <a href="research/index.html">HB-00</a>.</p>
@@ -966,7 +991,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -1655,6 +1680,8 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1756,6 +1783,26 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

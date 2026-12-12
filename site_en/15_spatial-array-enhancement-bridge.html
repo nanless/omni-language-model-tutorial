@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -635,7 +650,7 @@ window.MathJax = {
 <p id="eq-15-3" class="equation-anchor">$$\mathbb{E}\!\left[\bigl|\mathbf{w}_{\mathrm{MVDR}}^H \tilde{\mathbf{a}}_i\bigr|^2\right] = \left|\mathbf{w}_{\mathrm{MVDR}}^H \mathbf{a}_i\right|^2 \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi) + \bigl(1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)\bigr)\,\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2 \tag{15-3}$$</p>
 <p><a class="eq-ref" href="#eq-15-3">Equation (15-3)</a> reveals a double penalty: the first term scales the original deep null by $\operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$, while the second term injects unattenuated interferer power weighted by $1 - \operatorname{sinc}_{\mathrm{rad}}^2(\sigma_\phi)$ times $\|\mathbf{w}_{\mathrm{MVDR}}\|_2^2$ directly into the output.</p>
 <p><strong>Degenerate-Limit Check</strong>: When coding is phase-exact ($\sigma_\phi \to 0$), $\operatorname{sinc}_{\mathrm{rad}}(0) = 1$, the leakage term vanishes, and the <code>-57.254 dB</code> null returns intact. When independent vocoders randomize absolute phase ($\sigma_\phi \to \pi$), $\operatorname{sinc}_{\mathrm{rad}}(\pi) = 0$, the null disappears completely, and the spatial filter degrades into a direction-blind mixer leaking noise proportional to weight norm.</p>
-<p>A 300-trial Monte Carlo phase-jitter sweep in experiment <code>E15-02</code> confirms this exact physical law:</p>
+<p><a class="eq-ref" href="#eq-15-3">Equation (15-3)</a> predicts expected linear power. For interference power gain $P$ in the same 300 trials at <code>60°</code> (<code>E15-02</code>, seed 1402), $10\log_{10}\bar P=-10.0703$ dB, while $\overline{10\log_{10}P}=-12.3774$ dB. The second value is 2.3071 dB lower because the logarithm is concave. The table averages per-trial dB values for leakage and SINR.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Per-Channel Codec Phase Jitter / Mean MVDR Target Gain)"><table>
 <thead>
 <tr>
@@ -711,7 +726,7 @@ window.MathJax = {
 </ol>
 <p><strong>The One-Line Remedy (Hand-Worked OA Remix)</strong>: Now take raw noisy input $\mathbf{y} = \mathbf{s} + \mathbf{n} = [1.2, 1.0, 0.0]^\top$ (notice its third-axis artifact is strictly <code>0</code>!) and linearly blend it 50/50 ($\alpha = 0.5$) with $\hat{\mathbf{s}}$:</p>
 <p>$$\hat{\mathbf{y}}(0.5) = 0.5\,\hat{\mathbf{s}} + 0.5\,\mathbf{y} = [1.025,\ 0.625,\ 0.200]^\top.$$</p>
-<p>Watch what just happened: <strong>target power actually rises from $0.85^2 = 0.7225$ to $1.025^2 = 1.0506$, while orthogonal artifact power drops fourfold from $0.40^2 = 0.1600$ to $0.20^2 = 0.0400$</strong>! Target $\mathrm{SAR}_{\mathrm{tgt}}$ jumps <code>+7.65 dB</code> from <code>6.55 dB</code> to <strong><code>14.19 dB</code></strong>, and $\mathrm{AB\text{-}SDR}$ rebounds from <code>-3.619 dB</code> to <strong><code>+1.233 dB</code></strong>—crushing OOD artifacts with a single addition and zero retraining.</p>
+<p>Watch what just happened: <strong>target power actually rises from $0.85^2 = 0.7225$ to $1.025^2 = 1.0506$, while orthogonal artifact power drops fourfold from $0.40^2 = 0.1600$ to $0.20^2 = 0.0400$</strong>! Target $\mathrm{SAR}_{\mathrm{tgt}}$ jumps <code>+7.65 dB</code> from <code>6.55 dB</code> to <strong><code>14.19 dB</code></strong>, and $\mathrm{AB\text{-}SDR}$ rebounds from <code>-3.619 dB</code> to <strong><code>+1.235 dB</code></strong>—crushing OOD artifacts with a single addition and zero retraining.</p>
 <p>Let raw noisy speech be $\mathbf{y} = \mathbf{s} + \mathbf{n} \in \mathbb{R}^N$ with full-column-rank matrix $\mathbf{A} = [\mathbf{s}, \mathbf{n}] \in \mathbb{R}^{N \times 2}$. Define the 1D speech orthogonal projector $\mathbf{P}_s = \frac{\mathbf{s}\mathbf{s}^\top}{\|\mathbf{s}\|_2^2}$ and the 2D physical-subspace projector $\mathbf{P}_{sn} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1}\mathbf{A}^\top$.</p>
 <p>Because $\operatorname{span}\{\mathbf{s}\} \subset \operatorname{col}(\mathbf{A})$, the two projectors satisfy $\mathbf{P}_s \mathbf{P}_{sn} = \mathbf{P}_s$. For any enhanced estimate $\hat{\mathbf{s}}$, OPD decomposes it into:</p>
 <p id="eq-15-4" class="equation-anchor">$$\begin{aligned}
@@ -741,14 +756,14 @@ window.MathJax = {
 </ol>
 <p id="eq-15-8" class="equation-anchor">$$\mathbf{e}_{\mathrm{art}}(\alpha) = (\mathbf{I}_N - \mathbf{P}_{sn})\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \alpha\,\mathbf{e}_{\mathrm{art}} \implies \|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2 = \alpha^2 \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-8}$$</p>
 <ol start="3">
-<li>Under approximate orthogonality $\mathbf{s}^\top \mathbf{n} \approx 0$, we have $\mathbf{P}_s \mathbf{y} \approx \mathbf{s}$, so the target component becomes:</li>
+<li>Define $c=\mathbf{s}^\top\mathbf{n}/\|\mathbf{s}\|_2^2$. Linearity gives $\mathbf P_s\mathbf y=(1+c)\mathbf s$. In the example $c=0.2$, so the target coefficient is $0.5\times0.85+0.5\times1.2=1.025$. Hence AB-SDR is $10\log_{10}(1.025^2/(0.625^2+10\times0.2^2))=1.235$ dB. Orthogonal noise ($c=0$) would yield a coefficient of $0.925$. In general,</li>
 </ol>
-<p id="eq-15-9" class="equation-anchor">$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)\bigr)\,\mathbf{s}. \tag{15-9}$$</p>
+<p id="eq-15-9" class="equation-anchor">$$\mathbf{s}_{\mathrm{target}}(\alpha) = \mathbf{P}_s\bigl(\alpha\hat{\mathbf{s}} + (1 - \alpha)\mathbf{y}\bigr) = \bigl(\alpha\gamma_s + (1 - \alpha)(1+c)\bigr)\,\mathbf{s}. \tag{15-9}$$</p>
 <ol start="4">
 <li>Dividing <a class="eq-ref" href="#eq-15-9">Eq. (15-9)</a> by <a class="eq-ref" href="#eq-15-8">Eq. (15-8)</a> yields the exact closed-form target signal-to-artifact ratio:</li>
 </ol>
-<p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + \frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
-<p>Define the raw-observation mix-back weight $\omega = 1 - \alpha \in [0, 1]$ ($\omega = 0$ is pure SE; $\omega = 1$ is raw noisy input). Whenever $\gamma_s > 0$, increasing $\omega$ from $0$ toward $1$ pushes $\frac{\omega}{1-\omega} = \frac{1-\alpha}{\alpha}$ strictly monotonically from $0$ to $+\infty$, so <strong>$\mathrm{SAR}_{\mathrm{tgt}}$ rises strictly monotonically with $\omega$</strong>. Mixing back raw observation fills spectral holes with gentle stationary noise, returning Whisper or an omni encoder to its training distribution.</p>
+<p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + (1+c)\frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
+<p>Let $\omega=1-\alpha$ be the raw mix weight. For $\gamma_s>0$, $1+c>0$ and nonzero initial artifact power, $\omega/(1-\omega)$ increases strictly on $[0,1)$, so target SAR increases too. Residual noise may also rise. WER needs a separate measurement.</p>
 <p><strong>Degenerate Limits &amp; Zero-GPU Numerical Verification (<code>E15-03</code> &amp; <code>E15-04</code>)</strong>: To reproduce the SE-ASR mismatch curve deterministically on CPU, experiment <code>E15-04</code> uses a proxy WER formula aligned with Ochiai's $\lambda_{\mathrm{art}} = 10$ penalty ratio, $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0\,\frac{P_n}{P_t} + 260.0\,\frac{P_a}{P_t}$, capturing Whisper's roughly <code>10×</code> higher sensitivity to nonlinear artifacts over stationary noise:</p>
 <ul>
 <li>At $\alpha = 1$ ($\omega = 0$, pure enhanced $\hat{\mathbf{s}}$), residual noise is lowest (<code>SNR_res = 19.1744 dB</code>) and standard $\mathrm{SDR} = 11.4455\ \mathrm{dB}$ beats raw noisy audio (<code>3.0742 dB</code>) by <code>+8.37 dB</code>, yet orthogonal artifacts drop <code>AB-SDR</code> ($\lambda_{\mathrm{art}} = 10$) by <strong><code>-9.3 dB</code></strong> down to <strong><code>2.1606 dB</code></strong> (worse than raw audio), degrading proxy ASR WER from <strong><code>17.810%</code></strong> to <strong><code>20.809%</code></strong>.</li>
@@ -827,7 +842,7 @@ window.MathJax = {
 <li><strong>Move to <code>(b)</code> on the right (Observation Adding Trade-Off Curve)</strong>: The horizontal axis sweeps raw mix-back weight $\omega = 1 - \alpha$ (<code>0.0</code> = pure SE on the left, <code>1.0</code> = raw input on the right). Dashed green SAR climbs strictly monotonically left-to-right, while solid red WER carves a crisp U-shaped valley—high on the left from artifacts (<code>20.8%</code>) and high on the right from noise (<code>17.8%</code>), hitting a fine-grid minimum of <strong><code>13.07%</code></strong> at <code>ω* = 0.53 (α* = 0.47)</code> (matching <code>α = 0.5 / 13.09%</code> on our <code>0.1</code>-step <code>E15-04</code> grid).</li>
 </ol>
 </blockquote>
-<p><strong>🎧 Headphone Audition Lab (Group A: 4-Clip Enhancement Comparison — Lower Volume First)</strong>: All four <code>3.20 s</code> stereo clips (six vowel syllables across <code>0.18–3.04 s</code>) share a fixed export gain of <code>0.7506</code> with no per-file peak normalization. Listen closely to the <strong>lead-in (<code>0.00–0.18 s</code>), inter-syllable pauses (<code>0.58–0.64 s</code>, <code>1.56–1.68 s</code>), and tail (<code>3.04–3.20 s</code>)</strong> to hear <code>ch14_02</code>'s watery musical-noise bubbles vanish immediately in <code>ch14_03</code>:</p>
+<p><strong>🎧 Headphone Audition Lab (Group A: 4-Clip Enhancement Comparison — Lower Volume First)</strong>: All four <code>3.20 s</code> stereo clips (six vowel syllables across <code>0.18–3.04 s</code>) share a fixed export gain of <code>0.7506</code> with no per-file peak normalization. Listen closely to the <strong>lead-in (<code>0.00–0.18 s</code>), inter-syllable pauses (<code>0.58–0.64 s</code>, <code>1.56–1.68 s</code>), and tail (<code>3.04–3.20 s</code>)</strong> to hear <code>ch15_02</code>'s watery musical-noise bubbles vanish immediately in <code>ch15_03</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition WAV (3.20 s, 16 kHz stereo, shared gain 0.7506) / L / R RMS (dBFS))"><table>
 <thead>
 <tr>
@@ -864,8 +879,8 @@ window.MathJax = {
 </blockquote>
 <hr />
 <h2 id="sec-15-2">15.2 Generative Speech Enhancement and Universal Speech Restoration</h2>
-<p>When single-channel speech suffers simultaneous severe degradations—negative SNR (<code>&lt; 0 dB</code>), heavy reverberation, clipping, packet loss (PLC), and narrowband truncation—discriminative masking models encounter a fundamental statistical limitation: <strong>minimizing MSE or L1 loss under high uncertainty forces regression to the posterior conditional mean, smearing high-frequency formants into muffled, metallic speech</strong>.</p>
-<p>A three-line toy calculation exposes this wall instantly. Suppose a noisy fricative frame has an equal 50/50 chance—due to slight pitch shift—of placing a sharp harmonic peak in band 2 (<code>[0, 10, 0]</code>) or in band 3 (<code>[0, 0, 10]</code>). To minimize squared error, a discriminative MSE regressor must output their arithmetic average <strong><code>[0, 5, 5]</code></strong>—flattening energy, halving peak height, and making the voice sound muffled. A generative model sampling from the clean speech manifold commits cleanly to one crisp mode (<code>[0, 10, 0]</code> or <code>[0, 0, 10]</code>), resynthesizing bright, natural speech.</p>
+<p>Fix the degraded frame and let $Y$ be a clean band value conditional on that observation. Squared risk $\mathbb E[(Y-a)^2]=\operatorname{Var}(Y)+(a-\mathbb E Y)^2$ is minimized by the conditional mean. For absolute risk $\mathbb E|Y-a|$, the left and right derivatives are $2P(Y\lt a)-1$ and $2P(Y\le a)-1$. They bracket zero at a conditional median. Coordinatewise L1 chooses such a median in each band.</p>
+<p>For equally likely log-mel frames <code>[0,10,0]</code> and <code>[0,0,10]</code>, MSE yields <code>[0,5,5]</code>. L1 allows any values from 0 to 10 in each of the last two coordinates, including either original peak. If a band takes 0 with probability 0.8 and 10 with probability 0.2, the mean 2 gives absolute risk 0.8×2+0.2×8=3.2. The median 0 gives 2. Generative sampling can preserve a peak but still needs a content check.</p>
 <p>Since 2024, speech enhancement has therefore shifted decisively into <strong>Generative Speech Enhancement and Universal Speech Restoration (Generative SE &amp; USR)</strong>.</p>
 <h3 id="sec-15-2-1">15.2.1 From Discriminative Backbones to Generative Restoration: One Design Question, Three Tracks</h3>
 <p>Before entering generative restoration, keep four <strong>discriminative backbone milestones</strong> in mind—they still power production voice-agent front-ends and strong URGENT baselines. <strong>Conv-TasNet</strong> (<code>arXiv:1809.07454</code>) broke STFT magnitude-phase limits via short time-domain windows, while <strong>SepFormer</strong> (<code>arXiv:2010.13154</code>) and <strong>BSRNN</strong> (<code>arXiv:2212.00406</code>) scaled dual-path attention and perceptual band splitting to <code>48 kHz</code>.</p>
@@ -1068,7 +1083,7 @@ window.MathJax = {
 <ol>
 <li><strong>Start with <code>(a)</code> on the left (ITD &amp; ILD Division of Labor)</strong>: Source $S$ sits front-right; the direct path $d_R$ hits the right ear immediately, while the longer path $d_L$ wraps around the head along the gold arc to the left ear. The extra distance $\Delta d = d_L - d_R$ creates low-frequency $\mathrm{ITD} = \Delta d / c$, while the shaded high-frequency head shadow attenuates the far ear by <code>10–20 dB</code> (ILD).</li>
 <li><strong>Inspect the left side of <code>(b)</code> (Cone of Confusion Knot)</strong>: The horizontal dashed line is the interaural axis; the red dashed cone intersects both front source $S_1$ (<code>+45°</code>) and rear source $S_2$ (<code>+135°</code>). Because both share identical left-right path differences ($\Delta d_1 = \Delta d_2$), bare binaural ITD/ILD enters a front-back blind spot.</li>
-<li><strong>Follow the green arrow on <code>(b)</code> right (4-Channel FOA Fix)</strong>: First-Order Ambisonics captures four coincident orthogonal channels—omnidirectional pressure $W$ plus signed dipoles $X$ (<code>Front+ / Back−</code>), $Y$ (<code>Left+ / Right−</code>), and $Z$ (<code>Up+ / Down−</code>). The sign of $X$ alone separates front (<code>+</code>) from back (<code>−</code>) in a single frame, breaking the cone of confusion permanently!</li>
+<li><strong>FOA in panel (b).</strong> With front at zero, left-positive azimuth negates the right-positive horizontal array angle in §15.1. For one dominant source, $\operatorname{Re}(W^* X)$ is positive in front and negative behind. The star denotes conjugation. A front sample of $-1$ and a rear sample of $+1$ both give $X=-1$, with opposite signs of $W$. A zero cross term leaves front versus back unresolved.</li>
 </ol>
 </blockquote>
 <p>To give omni-modal LLMs a <strong>device-agnostic, non-individualized, full-sphere single-frame</strong> representation, industry standardizes on <strong>AmbiX First-Order Ambisonics (FOA)</strong>. Its two conventions are easy to remember: <strong>ACN</strong> (Ambisonic Channel Number) fixes channel order strictly as $[W_{\mathrm{FOA}}, Y, Z, X]$; <strong>SN3D</strong> (Schmidt Semi-Normalized 3D) sets both zeroth- and first-order peak normalization gains to exact <code>1</code> (eliminating legacy FuMa's extra $1/\sqrt{2}$ factor on $W_{\mathrm{FOA}}$). We derive its spatial encoding physics below.</p>
@@ -1124,7 +1139,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p id="eq-15-17" class="equation-anchor">$$\mathbb{E}\!\left[\operatorname{Re}\!\left(W_{\mathrm{FOA}}^* \mathbf{v} e^{\mathrm{j}(\Delta\phi_v - \Delta\phi_w)}\right)\right] = |S|^2 \mathbf{u}\,\mathbb{E}[\cos\Delta\phi_v]\,\mathbb{E}[\cos\Delta\phi_w] = |S|^2 \mathbf{u}\,\left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-17}$$</p>
 <p>Because energy density $\bar{E}$ depends only on squared magnitudes, phase jitter leaves $\bar{E}$ unchanged while shrinking active intensity by $(\sin\sigma_\phi / \sigma_\phi)^2$, fabricating <strong>Artificial Diffuseness</strong>:</p>
 <p id="eq-15-18" class="equation-anchor">$$\psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}. \tag{15-18}$$</p>
-<p>Experiment <code>E15-08</code> verifies <a class="eq-ref" href="#eq-15-18">Eq. (15-18)</a> against pure-NumPy simulation to three decimal places:</p>
+<p>In <code>E15-08</code> take the norm of the mean intensity vector across time-frequency bins, then divide by mean energy. Averaging individual norms would lose directional cancellation. <a class="eq-ref" href="#eq-15-18">Equation (15-18)</a> describes the large-sample limit of the first procedure.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Independent FOA Phase Jitter / Intensity Retention)"><table>
 <thead>
 <tr>
@@ -1171,11 +1186,11 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-70">Figure 70</a> Two-Step Walkthrough (<code>(a) → (b)</code> Pairing Polar Intensity Collapse with Binaural Audio)</strong>:</p>
 <ol>
-<li><strong>Start with <code>(a)</code> on the left (Right-Handed Polar Active Intensity vs. Origin Collapse)</strong>: Plotted in the right-handed counterclockwise AmbiX convention (<code>0°</code> straight ahead at top, positive angles on the left), full 4-channel FOA active-intensity arrows point crisply to front-left <code>+45°</code>, rear-left <code>+135°</code>, and front-right <code>-60° (300°)</code> near the unit circle <code>1.0</code>—matching both the louder left-ear image in <code>ch14_05</code> and the <code>Lab 6</code> compass. Downmixing to mono $W_{\mathrm{FOA}}$ instantly collapses every arrow onto the red origin cross ($\|\bar{\mathbf{I}}_a\| = 0$), pulling the sound straight inside the center of your head (<code>ch14_07</code>).</li>
+<li><strong>Start with <code>(a)</code> on the left (Right-Handed Polar Active Intensity vs. Origin Collapse)</strong>: Plotted in the right-handed counterclockwise AmbiX convention (<code>0°</code> straight ahead at top, positive angles on the left), full 4-channel FOA active-intensity arrows point crisply to front-left <code>+45°</code>, rear-left <code>+135°</code>, and front-right <code>-60° (300°)</code> near the unit circle <code>1.0</code>—matching both the louder left-ear image in <code>ch15_05</code> and the <code>Lab 6</code> compass. Downmixing to mono $W_{\mathrm{FOA}}$ instantly collapses every arrow onto the red origin cross ($\|\bar{\mathbf{I}}_a\| = 0$), pulling the sound straight inside the center of your head (<code>ch15_07</code>).</li>
 <li><strong>Move to <code>(b)</code> on the right (Independent-Coding Artificial Diffuseness)</strong>: The horizontal axis sweeps independent per-channel phase jitter $\Delta\phi$ (our text's $\sigma_\phi$), while the vertical axis plots artificial diffuseness (<code>↓ closer to 0 preserves spatial cues</code>). The blue analytic curve $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ tracks the simulated 4-channel independent-RVQ red dots tightly, surging to <strong><code>0.5947</code></strong> ($= 1 - 4/\pi^2$) at <code>90°</code> and turning dry speech into a reverberant hall!</li>
 </ol>
 </blockquote>
-<p><strong>🎧 Headphones Required (Group B: 3-Clip AmbiX FOA Binaural Spatial Comparison)</strong>: <strong>Wear stereo headphones with clear left/right channel separation</strong> (loudspeaker crosstalk blurs binaural ITD/ILD cues) and lower your volume first. All three <code>3.20 s</code> clips (six bright syllables across <code>0.18–3.04 s</code>) are rendered from AmbiX FOA via 4 virtual speakers using Woodworth ITD and spherical-head ILD at fixed export gain <code>0.9566</code>. Play <code>ch14_05</code> (front-left), switch immediately to <code>ch14_06</code> (front-right), then play <code>ch14_07</code> to feel the entire 3D soundstage snap abruptly inside the middle of your skull:</p>
+<p><strong>🎧 Headphones Required (Group B: 3-Clip AmbiX FOA Binaural Spatial Comparison)</strong>: <strong>Wear stereo headphones with clear left/right channel separation</strong> (loudspeaker crosstalk blurs binaural ITD/ILD cues) and lower your volume first. All three <code>3.20 s</code> clips (six bright syllables across <code>0.18–3.04 s</code>) are rendered from AmbiX FOA via 4 virtual speakers using Woodworth ITD and spherical-head ILD at fixed export gain <code>0.9566</code>. Play <code>ch15_05</code> (front-left), switch immediately to <code>ch15_06</code> (front-right), then play <code>ch15_07</code> to feel the entire 3D soundstage snap abruptly inside the middle of your skull:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Binaural Audition Link (3.20 s, 16 kHz, Ch0=L / Ch1=R, gain 0.9566) / L / R RMS (dBFS))"><table>
 <thead>
 <tr>
@@ -1211,7 +1226,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <ol>
 <li>Put on headphones, switch to <strong>Panel B (Tab 6B)</strong>, drag the azimuth compass to <strong><code>+45°</code> (front-left)</strong>, and press Play while watching the signs of all four AmbiX bars $[W_{\mathrm{FOA}}, Y, Z, X]$.</li>
 <li>Toggle <strong>Counterexample B (Mono Downmix)</strong> and watch intensity retention $\|\bar{\mathbf{I}}_a\|/\bar{E}$ drop instantaneously from <code>1.00</code> to <code>0.00</code> as the sound snaps from front-left straight into the center of your head.</li>
-<li>Drag the independent phase-jitter slider to <code>90°</code> to verify artificial diffuseness jumping live to <code>0.595</code>—matching <code>Figure 70(b)</code> and <code>ch14_05 / ch14_07</code> above!</li>
+<li>Drag the independent phase-jitter slider to <code>90°</code> to verify artificial diffuseness jumping live to <code>0.595</code>—matching <code>Figure 70(b)</code> and <code>ch15_05 / ch15_07</code> above!</li>
 </ol>
 </blockquote>
 <h3 id="sec-15-3-3">15.3.3 Spatial Audio LLM Taxonomy and Anatomy of SING Monaural Microstructure Sensing</h3>
@@ -1306,10 +1321,10 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <td>Broadband energy illuminates all 3 high-frequency notches, breaking front/back and left/right ambiguity with 1 mic</td>
 </tr>
 <tr>
-<td><strong><code>8 kHz</code> telephony / HFP cutoff</strong> (<code>&lt;= 3.4 kHz</code>)</td>
+<td><strong>Phone spectral proxy</strong> (<code>&lt;= 3.4 kHz</code>)</td>
 <td style="text-align: right;"><code>58.50%</code></td>
 <td style="text-align: right;"><code>39.60°</code></td>
-<td>Stripping frequencies above <code>3.4 kHz</code> erases 2 of 3 directional notches, severely degrading azimuth identifiability</td>
+<td>Attenuating frequencies above <code>3.4 kHz</code> weakens 2 of 3 directional notches, severely degrading azimuth identifiability</td>
 </tr>
 <tr>
 <td><strong><code>1 kHz</code> narrowband pure tone</strong></td>
@@ -1319,15 +1334,15 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 </tbody>
 </table></div>
-<p>This contrast draws the exact hardware boundary between <strong>FOA / multi-mic arrays</strong> and <strong>SING monaural microstructures</strong>. Multi-mic arrays rely on cross-channel phase differences and remain robust to narrowband tones and heavy reverb at the cost of aperture and multi-ADC power; SING achieves near-zero hardware overhead and native mono-encoder compatibility, yet demands intact <code>2–7.5 kHz</code> wideband energy (avoiding Ch. 12 Bluetooth HFP bandwidth truncation).</p>
+<p>With seed 1410 the three groups score 196, 117 and 24 hits out of 200 each. Uniform guessing gives 12.5% and 90° mean angular error. The phone proxy sets source magnitude above 3.4 kHz to 0.02 on the same frequency grid, without telephone encoding or decoding. Broadband noise uses 15 dB. Phone and tone conditions add half-normal noise scaled by 0.18 and 0.08 respectively, so bandwidth alone cannot explain the differences.</p>
 <figure id="fig-131" class="book-figure"><a class="figure-original" href="../figures_en/fig131_concept_foa_so3_sing_sensing.png" title="Open full-size figure"><img alt="Figure 131: Comparison Between FOA First-Order Ambisonics SO(3) Spherical-Harmonic Rotation Equivariance and SING Single-Mic Physical Microstructure Spectral-Notch Sensing" src="../figures_en/fig131_concept_foa_so3_sing_sensing.png" /></a><figcaption>Figure 131: Comparison Between FOA First-Order Ambisonics SO(3) Spherical-Harmonic Rotation Equivariance and SING Single-Mic Physical Microstructure Spectral-Notch Sensing</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-131">Figure 131</a> Two-Step Walkthrough (Side-by-Side Hardware &amp; Physics Boundaries of Spatial Sensing)</strong>:</p>
 <ol>
-<li><strong>Start with <code>(a)</code> blue left panel (4-Ch 1st-Order FOA &amp; $\mathrm{SO}(3)$ Rotation Equivariance)</strong>: Top-left defines spherical direction $(\phi, \theta)$ (azimuth $\phi$, elevation $\theta$) and arrival unit vector $\mathbf{u} = [\cos\theta\cos\phi, \cos\theta\sin\phi, \sin\theta]^\top$. Top-right shows the four AmbiX channels <code>W (0), Y (1), Z (2), X (3)</code>, while the green center box writes the $4\times 4$ orthogonal block-diagonal rotation $\mathbf{b}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{b} = \operatorname{diag}(1, \mathbf{D}^{(1)}(\mathbf{R}))\mathbf{b}$, where ACN ordering sets $\mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$ (Eq. <code>14-21</code>). The lower boxes distinguish 4-channel synchronized FOA systems (<strong>Sci-Phi / Spatial-Omni</strong>, never mixing legacy FuMa) from 2-channel binaural routes (<strong>Spatial-AST / BAT</strong>), excelling in reverberant rooms, VR, and robotics.</li>
+<li><strong>Start with <code>(a)</code> blue left panel (4-Ch 1st-Order FOA &amp; $\mathrm{SO}(3)$ Rotation Equivariance)</strong>: Top-left defines spherical direction $(\phi, \theta)$ (azimuth $\phi$, elevation $\theta$) and arrival unit vector $\mathbf{u} = [\cos\theta\cos\phi, \cos\theta\sin\phi, \sin\theta]^\top$. Top-right shows the four AmbiX channels <code>W (0), Y (1), Z (2), X (3)</code>, while the green center box writes the $4\times 4$ orthogonal block-diagonal rotation $\mathbf{b}' = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\mathbf{b} = \operatorname{diag}(1, \mathbf{D}^{(1)}(\mathbf{R}))\mathbf{b}$, where ACN ordering sets $\mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$ (Eq. <code>15-21</code>). The lower boxes distinguish 4-channel synchronized FOA systems (<strong>Sci-Phi / Spatial-Omni</strong>, never mixing legacy FuMa) from 2-channel binaural routes (<strong>Spatial-AST / BAT</strong>), excelling in reverberant rooms, VR, and robotics.</li>
 <li><strong>Move to <code>(b)</code> orange right panel (SING Single-Mic Physical Notch Sensing)</strong>: One microphone inside an asymmetric cavity shell (1 ADC only, zero multi-mic sync) maps distinct directions $(\phi_1, \theta_1)$ and $(\phi_2, \theta_2)$ onto shifted spectral notches across <strong><code>2–7.5 kHz</code></strong>, feeding standard 1-channel Mel frames into Whisper + LLM to output <code>[transcript]</code> and $(\phi, \theta)$ jointly. The bottom boundary warns to preserve <code>2–7.5 kHz</code> high frequencies (no narrowband Bluetooth HFP), making SING ideal for ultra-light earbuds and smart glasses.</li>
 </ol>
-<p><strong>Section Failure Boundary</strong>: FOA angular resolution is bounded by wide first-order mainlobes; when more than two equal-power sources or strong early specular reflections overlap in the same time-frequency bin, a single active intensity vector points to an averaged phantom direction, requiring Higher-Order Ambisonics (HOA) or frame-level sparse masks (SAIL / Spatial-Omni). Meanwhile, SING collapses immediately to chance accuracy under narrowband tones, high-frequency cutoffs (<code>&lt; 4 kHz</code>), or aggressive low-bitrate codecs that smooth out spectral notches.</p>
+<p><strong>Failure boundary.</strong> With overlapping strong sources a single intensity vector can point between them. SING retains 58.5% accuracy under the phone proxy. Only the 1 kHz tone approaches chance at 12%.</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-4">15.4 [★★ Advanced] FOA Spherical-Harmonic $\mathrm{SO}(3)$ Rotation Equivariance and the Hearing-Aid <code>&lt;5 ms</code> Acoustic Latency Wall</h2>
@@ -1341,7 +1356,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p>Holding omnidirectional pressure fixed at $W'_{\mathrm{FOA}} = W_{\mathrm{FOA}} = 1$ and repacking into ACN order gives $\mathbf{b}' = [1, 1, 0, 0]^\top$—matching the due-left plane wave from <code>§15.3.1</code> exactly.</p>
 <p>Any 3D rigid rotation is parameterized by intrinsic Z-Y-X Euler angles (yaw $\alpha_{\mathrm{yaw}}$, pitch $\beta_{\mathrm{pitch}}$, roll $\gamma_{\mathrm{roll}}$) as an element $\mathbf{R} \in \mathrm{SO}(3)$:</p>
 <p id="eq-15-20" class="equation-anchor">$$\mathbf{R}(\alpha_{\mathrm{yaw}}, \beta_{\mathrm{pitch}}, \gamma_{\mathrm{roll}}) = \mathbf{R}_z(\alpha_{\mathrm{yaw}})\,\mathbf{R}_y(\beta_{\mathrm{pitch}})\,\mathbf{R}_x(\gamma_{\mathrm{roll}}), \qquad \mathbf{R}^\top \mathbf{R} = \mathbf{I}_3, \quad \det(\mathbf{R}) = +1. \tag{15-20}$$</p>
-<p>Under real spherical harmonics, each order-$n$ subspace is closed under 3D rotation via the <strong>real Wigner-D matrix</strong> $\mathbf{D}^{(n)}(\mathbf{R}) \in \mathrm{SO}(2n+1)$ (higher orders $n \ge 2$ are proven in <a href="22_appendix-advanced-math.html#sec-22-4">Appendix C §22.4</a>). For First-Order Ambisonics ($n \in \{0, 1\}$):</p>
+<p>Under real spherical harmonics, each order-$n$ subspace is closed under 3D rotation via the <strong>real Wigner-D matrix</strong> $\mathbf{D}^{(n)}(\mathbf{R}) \in \mathrm{SO}(2n+1)$ (higher orders $n \ge 2$ are summarized in <a href="22_appendix-advanced-math.html#sec-22-4">Appendix C §22.4</a>). For First-Order Ambisonics ($n \in \{0, 1\}$):</p>
 <ul>
 <li>Zeroth-order pressure $W_{\mathrm{FOA}}$ (isotropic $Y_0^0 = 1$) is strictly invariant under all rotations: $\mathbf{D}^{(0)}(\mathbf{R}) = [1]$;</li>
 <li>First-order dipoles in Cartesian order $\mathbf{v}_{\mathrm{xyz}} = [X, Y, Z]^\top$ transform identically to physical 3D vectors: $\mathbf{v}'_{\mathrm{xyz}} = \mathbf{R}\mathbf{v}_{\mathrm{xyz}}$.</li>
@@ -1589,9 +1604,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </tr>
 <tr>
 <td><strong>SING monaural microstructure</strong></td>
-<td><code>&gt;= 16 kHz</code> wideband emitters with calibrated asymmetric housing</td>
-<td>Under <code>1 kHz</code> pure tones or <code>8 kHz</code> telephony cutoffs (<code>&lt;= 3.4 kHz</code>), missing high-frequency notches crash accuracy from <code>98%</code> down to <code>12%</code> (chance)</td>
-<td>Guarantee wideband capture (bypass Bluetooth HFP); use multi-mic phase arrays for narrowband industrial scenes</td>
+<td>Calibrated housing and broadband excitation</td>
+<td>Broadband 98%, phone spectral proxy 58.5%, 1 kHz tone 12%, chance 12.5%</td>
+<td>Check excitation in the notch bands and compare arrays under narrowband conditions</td>
 </tr>
 <tr>
 <td><strong>Open-fit hearing-aid neural SE</strong></td>
@@ -1603,11 +1618,11 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </table></div>
 <h3 id="sec-15-5-2">15.5.2 Fourteen Zero-GPU Exercises (<code>E15-01</code> – <code>E15-14</code>) and Eight Stereo Audition Clips</h3>
 <p>All 14 exercises run deterministically in pure NumPy with zero GPU. Core kernels live in <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>, the runner is <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>, and the 8 stereo/binaural WAV clips plus checksums are verified via <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>. Run from repository root (completes in <code>&lt;0.5 s</code>):</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch15.chapter15_experiments --lang en
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
 <ul>
-<li><strong>🎧 Quick Recap of All 8 Stereo Audition Clips (Headphones Recommended)</strong>: ① Enhancement &amp; OA 4-clip set (<code>§15.1.3</code>): <code>ch14_01</code> raw noisy $\to$ <code>ch14_02</code> watery artifacts $\to$ <code>ch14_03</code> OA remix recovery $\to$ <code>ch14_04</code> generative clean manifold; ② FOA binaural &amp; mono collapse 3-clip set (<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Panel B</strong></a>): <code>ch14_05</code> front-left <code>+45°</code> $\to$ <code>ch14_06</code> front-right <code>-45°</code> $\to$ <code>ch14_07</code> mono in-head collapse; ③ Hearing-aid comb-filter A/B (<code>§15.4.2</code>): <code>ch14_08</code> opening <code>12 ms</code> tin-can sound vs. closing <code>2 ms</code> transparent speech.</li>
+<li><strong>🎧 Quick Recap of All 8 Stereo Audition Clips (Headphones Recommended)</strong>: ① Enhancement &amp; OA 4-clip set (<code>§15.1.3</code>): <code>ch15_01</code> raw noisy $\to$ <code>ch15_02</code> watery artifacts $\to$ <code>ch15_03</code> OA remix recovery $\to$ <code>ch15_04</code> generative clean manifold; ② FOA binaural &amp; mono collapse 3-clip set (<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Panel B</strong></a>): <code>ch15_05</code> front-left <code>+45°</code> $\to$ <code>ch15_06</code> front-right <code>-45°</code> $\to$ <code>ch15_07</code> mono in-head collapse; ③ Hearing-aid comb-filter A/B (<code>§15.4.2</code>): <code>ch15_08</code> opening <code>12 ms</code> tin-can sound vs. closing <code>2 ms</code> transparent speech.</li>
 </ul>
 <h4 id="h4-four-tier-exercise-roadmap-recommend">Four-Tier Exercise Roadmap (Recommended Progression from Intuition to Frontier)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Tier / Recommended Order &amp; IDs)"><table>
@@ -1658,7 +1673,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <ol>
 <li>Construct far-field steering vectors as $a_m(\theta) = \exp\!\bigl(-\mathrm{j}2\pi f m d \sin\theta / c\bigr)$: $\theta_s = 0^\circ$ gives $\mathbf{a}_s = [1, 1, 1, 1]^\top$, while $\theta_i = +45^\circ$ gives an inter-element phase step of roughly $1.036\,\mathrm{rad}$.</li>
 <li>Form interference-plus-noise covariance $\mathbf{R}_n = \sigma_i^2 \mathbf{a}_i \mathbf{a}_i^H + \sigma_n^2 \mathbf{I}_4$, then solve <a class="eq-ref" href="#eq-15-2">Eq. (15-2)</a> for $\mathbf{w}_{\mathrm{MVDR}}$.</li>
-<li>Any weight vector $\mathbf{w}$ achieves $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2 |\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2 |\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2 \|\mathbf{w}\|_2^2}$. Run <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments</code> to verify <code>E15-01</code>.</li>
+<li>Any weight vector $\mathbf{w}$ achieves $\mathrm{SINR} = 10\log_{10}\frac{\sigma_s^2 |\mathbf{w}^H\mathbf{a}_s|^2}{\sigma_i^2 |\mathbf{w}^H\mathbf{a}_i|^2 + \sigma_n^2 \|\mathbf{w}\|_2^2}$. Run <code>.venv/bin/python -m codes.chapters.ch15.chapter15_experiments --lang en</code> to verify <code>E15-01</code>.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1704,7 +1719,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ol start="2">
-<li><strong><code>60°</code> Diagnosis</strong>: Output SINR plunges by <strong><code>14.721 dB</code></strong> relative to coherent PCM while the <code>-57.254 dB</code> spatial null collapses to <strong><code>-12.377 dB</code></strong> of severe leakage.</li>
+<li><strong>60° diagnosis.</strong> Mean SINR drops by 14.721 dB. Across 300 trials the mean leakage power expressed in dB is −10.0703 dB. Averaging individual dB values gives −12.3774 dB. Compare the first statistic with <a class="eq-ref" href="#eq-15-3">Eq. (15-3)</a>.</li>
 <li><strong>Engineering Rule</strong>: Multi-microphone systems must strictly execute AEC → WPE → linear MVDR in coherent PCM before neural audio coding or LLM tokenization.</li>
 </ol>
 </details>
@@ -1752,7 +1767,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>💡 Hint</summary>
 <ol>
 <li>By <a class="eq-ref" href="#eq-15-8">Eq. (15-8)</a>, raw observation $\mathbf{y}$ carries zero artifact, so mixed artifact power equals $\alpha^2 P_a(1)$ exactly: halving $\alpha$ from <code>1.0</code> to <code>0.5</code> immediately cuts artifact energy by <code>75%</code>!</li>
-<li>Meanwhile target gain shifts to $\alpha\gamma_s + (1 - \alpha)$; plugging into <a class="eq-ref" href="#eq-15-10">Eq. (15-10)</a> shows $\mathrm{SAR}_{\mathrm{tgt}}$ climbs strictly monotonically with raw mix-back $\omega = 1 - \alpha$, while residual noise rises—guaranteeing an interior U-shaped WER minimum.</li>
+<li>Target gain is $\alpha\gamma_s+(1-\alpha)(1+c)$. Target SAR rises with the raw mix in this example. The interior WER minimum depends on the particular recognition proxy.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1931,18 +1946,18 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p>with exact <strong><code>0.0 ms</code></strong> front-back difference; $-45^\circ$ mirrors cleanly to <strong><code>-0.3807 ms</code></strong>.
 2. <strong>Binaural ILD &amp; Mono Collapse</strong>:
     - FOA binaural decoding yields exact mirror head-shadow ILDs of <strong><code>+4.688 dB</code></strong> ($+45^\circ$) and <strong><code>-4.688 dB</code></strong> ($-45^\circ$), collapsing to <strong><code>0.000 dB</code></strong> under mono input.
-    - <em>Cross-section consistency note</em>: Why <code>+4.688 dB</code> here versus <code>+3.169 dB</code> for <code>ch14_05</code> in <code>§15.3.2</code>? Flat wideband white noise carries much more high-frequency power (where head shadowing is deepest) than vowel-dominated speech—both numbers come from the exact same physical head-shadow filter!
+    - <em>Cross-section consistency note</em>: Why <code>+4.688 dB</code> here versus <code>+3.169 dB</code> for <code>ch15_05</code> in <code>§15.3.2</code>? Flat wideband white noise carries much more high-frequency power (where head shadowing is deepest) than vowel-dominated speech—both numbers come from the exact same physical head-shadow filter!
 3. <strong>4-Channel FOA Resolution</strong>: Using the $X$ dipole sign ($X > 0$ at $+45^\circ$, $X \lt  0$ at $+135^\circ$), FOA separates <strong><code>45.0°</code></strong> and <strong><code>135.0°</code></strong> unambiguously in a single frame.</p>
 </details>
 <p><a id="e15-10"></a></p>
 <h4 id="e15-10-heading">E15-10: SING Monaural Physical Microstructure and Narrowband Failure Boundary</h4>
-<p><strong>Problem</strong>: Using <a class="eq-ref" href="#eq-15-19">Eq. (15-19)</a> for a single monaural microphone ($M_{\mathrm{mic}} = 1$) inside an asymmetric 3-notch micro-cavity (<code>2.0–6.8 kHz</code>, 8 sectors $\times$ 25 trials, <code>15 dB</code> SNR, <code>seed=1410</code>), run <code>chapter15_experiments.py</code> to measure sector accuracy and MAE under (1) <code>16 kHz</code> wideband speech (<code>0.1–7.8 kHz</code>), (2) <code>8 kHz</code> telephony / Bluetooth HFP cutoff (<code>&lt;= 3.4 kHz</code>), and (3) a <code>1 kHz</code> narrowband pure tone, and explain the failure physics.</p>
+<p><strong>Problem.</strong> Run <code>E15-10</code> in <code>chapter15_experiments.py</code> for the three-notch single-mic model in <a class="eq-ref" href="#eq-15-19">Eq. (15-19)</a>. Use seed 1410 and 25 trials per sector across eight sectors for each of broadband, phone spectral proxy and 1 kHz narrowband tone. Only broadband sets noise by a 15 dB SNR. See §15.3 for the other noise models. Compute hits, accuracy and mean absolute angle error.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
 <li>Track the operating band of all three cavity notches (<code>2.0–6.8 kHz</code>):<ul>
 <li><code>16 kHz</code> wideband audio (Nyquist <code>8 kHz</code>) illuminates all three notches cleanly;</li>
-<li>Telephony / HFP cuts off at <code>3.4 kHz</code>, erasing the two upper notches near <code>4.45 kHz</code> and <code>6.15 kHz</code>;</li>
+<li>Above 3.4 kHz the phone proxy sets source magnitude to 0.02, weakening two high-frequency notches.</li>
 <li>A <code>1 kHz</code> pure tone puts virtually zero energy above <code>2.0 kHz</code>, dropping accuracy to 8-sector uniform chance ($1/8 = 12.5\%$, ~<code>90°</code> MAE).</li>
 </ul>
 </li>
@@ -1951,9 +1966,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ol>
-<li><strong>Three-Condition Benchmark (<code>seed=1410</code>, $8 \times 25 = 200$ trials)</strong>:<ul>
+<li><strong>Three-Condition Benchmark (<code>seed=1410</code>, $8 \times 25 = 200$ trials per condition)</strong>:<ul>
 <li><strong><code>16 kHz</code> wideband speech</strong>: <strong><code>98.0%</code></strong> sector accuracy and <strong><code>1.57°</code></strong> MAE—broadband spectrum illuminates all three directional notches, resolving left/right and front/back with 1 mic;</li>
-<li><strong><code>8 kHz</code> telephony / HFP (<code>&lt;= 3.4 kHz</code>)</strong>: accuracy drops to <strong><code>58.5%</code></strong> and MAE worsens to <strong><code>39.60°</code></strong>—truncation wipes out 2 of 3 diagnostic notches;</li>
+<li><strong>Phone spectral proxy (<code>&lt;= 3.4 kHz</code>)</strong>: accuracy drops to <strong><code>58.5%</code></strong> and MAE worsens to <strong><code>39.60°</code></strong>—attenuation weakens 2 of 3 diagnostic notches;</li>
 <li><strong><code>1 kHz</code> narrowband pure tone</strong>: accuracy collapses to chance <strong><code>12.0%</code></strong> (baseline <code>12.5%</code>) with <strong><code>86.40°</code></strong> MAE—zero energy reaches the notch band, blinding single-mic spectral sensing.</li>
 </ul>
 </li>
@@ -1972,7 +1987,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Never paste $\mathbf{R}$ directly into the lower-right $3 \times 3$ block of $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$! Because AmbiX ACN orders channels as $[W_{\mathrm{FOA}}, Y, Z, X]$ rather than $[W_{\mathrm{FOA}}, X, Y, Z]$, you must conjugate by the permutation matrix $\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$ (Eq. <code>14-21</code>).</li>
+<li>Never paste $\mathbf{R}$ directly into the lower-right $3 \times 3$ block of $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$! Because AmbiX ACN orders channels as $[W_{\mathrm{FOA}}, Y, Z, X]$ rather than $[W_{\mathrm{FOA}}, X, Y, Z]$, you must conjugate by the permutation matrix $\mathbf{P}_{\mathrm{ACN}}\mathbf{R}\mathbf{P}_{\mathrm{ACN}}^\top$ (Eq. <code>15-21</code>).</li>
 <li>Since orthogonal matrices preserve norms and inner products, every algebraic and physical invariance error is theoretically exact <code>0</code>—landing around $10^{-16}$ in float64 arithmetic.</li>
 </ol>
 </details>
@@ -2024,7 +2039,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ul>
 </li>
 <li><strong>Beyond the Wall ($\tau_p > 5\,\mathrm{ms}$)</strong>:<ul>
-<li><strong><code>12 ms</code></strong>: $f_0 = 41.67\,\mathrm{Hz}$, $\Delta f = 83.33\,\mathrm{Hz}$ → <strong><code>44</code></strong> dense trenches (hollow metallic coloration, hear <code>ch14_08</code>);</li>
+<li><strong><code>12 ms</code></strong>: $f_0 = 41.67\,\mathrm{Hz}$, $\Delta f = 83.33\,\mathrm{Hz}$ → <strong><code>44</code></strong> dense trenches (hollow metallic coloration, hear <code>ch15_08</code>);</li>
 <li><strong><code>80 ms</code> (Mimi single frame)</strong>: $f_0 = 6.25\,\mathrm{Hz}$, $\Delta f = 12.50\,\mathrm{Hz}$ → <strong><code>296</code></strong> notches while also breaching the <code>20 ms</code> Haas echo limit. Open-fit hearing aids must keep inline audio in <code>1–2 ms</code> causal front-ends and relegate LLMs to a slow side-channel.</li>
 </ul>
 </li>
@@ -2140,7 +2155,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2829,6 +2844,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2930,6 +2947,26 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

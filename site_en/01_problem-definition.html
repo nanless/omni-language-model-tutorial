@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -1088,7 +1103,7 @@ window.MathJax = {
 <h2 id="sec-1-4">1.4 Real-Time Metrics (RTF, TTFA, V2V) and the "Voice Tax"</h2>
 <p>Bringing speech and omni-modal models into real interaction requires clearing two hard barriers: a <strong>time wall</strong> defined by real-time throughput and response latency, and an <strong>intelligence wall</strong> where models transcribe words accurately yet reason far worse than on text.</p>
 <h3 id="sec-1-4-1">1.4.1 Hop-Normalized RTF, RTFx &amp; the "Window-Length Normalization Trap"</h3>
-<p><strong>Physical intuition</strong>: A streaming pipeline sustains steady-state real-time execution if and only if the compute time spent per chunk never exceeds the <strong>new audio duration</strong> arriving in that chunk. Falling behind audio arrival causes queue backlog to grow without bound.</p>
+<p>Assume one worker serving frames in arrival order, with a constant processing time and fixed spacing. If processing exceeds that spacing, each new frame adds work that the worker cannot clear before the next arrival. With variable processing times, a late frame can miss its deadline even if the queue later empties.</p>
 <p>Let $T_{\mathrm{hop}} > 0$ be the new audio duration per streaming step (hop / chunk stride) and $T_{\mathrm{proc}} \ge 0$ be the processing time for that step. Under Red Line 3 of the book's audio evaluation rules, <strong>Real-Time Factor (RTF)</strong> and <strong>Real-Time Speedup (RTFx)</strong> are defined strictly as:</p>
 <p id="eq-1-9" class="equation-anchor">$$\mathrm{RTF} = \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \qquad \mathrm{RTFx} = \frac{1}{\mathrm{RTF}} = \frac{T_{\mathrm{hop}}}{T_{\mathrm{proc}}}. \tag{1-9}$$</p>
 <p>Sustainable real-time operation requires $\mathrm{RTF} \le 1$ (equivalently $\mathrm{RTFx} \ge 1\times$); multi-tenant production services typically target $\mathrm{RTF} \le 0.5$ for headroom.</p>
@@ -1101,6 +1116,8 @@ window.MathJax = {
 <p id="eq-1-10" class="equation-anchor">$$\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} = \frac{T_{\mathrm{win}}}{T_{\mathrm{hop}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right). \tag{1-10}$$</p>
 <p>Boundary check: without overlap ($T_{\mathrm{win}} = T_{\mathrm{hop}}$) both definitions coincide; with $2.5\times$ overlap ($25 / 10$), window normalization hides a severe overload. After 60 seconds of streaming, this system falls behind by $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$.</p>
+<p>Let $W_i$ be the wait before frame $i$ starts, $C_i$ its service time and $H$ the time between arrivals, all in ms. Start with $W_1=0$. At the next arrival the remaining work is $W_{i+1}=\max(0,W_i+C_i-H)$. Meeting every one-hop deadline requires $W_i+C_i\le H$ for every frame.</p>
+<p>For $H=10$ and alternating service times of 15 and 4 ms, waits repeat 0, 5, 0, 5 ms. The slow frames miss their deadlines, but each pair takes only 19 ms per 20 ms of arrivals. In contrast, constant 12 ms service adds 2 ms of waiting per step.</p>
 <p>Likewise, always distinguish <strong><code>streaming</code> (chunked)</strong> from <strong><code>strictly causal</code></strong>. If a streaming module requires $N_{\mathrm{look}} \ge 0$ future hops before emitting the current step, its algorithmic latency and Time-to-First-Audio (TTFA) lower bound are:</p>
 <p id="eq-1-11" class="equation-anchor">$$L_{\mathrm{alg}} = (1 + N_{\mathrm{look}})\, T_{\mathrm{hop}}, \qquad
 L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \tag{1-11}$$</p>
@@ -1121,7 +1138,7 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 </ul>
 <h3 id="sec-1-4-3">1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone</h3>
 <blockquote>
-<p><strong><code>[Forward Preview]</code> Information Conservation Using Only Gate 1A Entropy</strong>: The <strong>Data Processing Inequality (DPI)</strong> states a simple rule—no downstream model can invent acoustic cues already discarded by an upstream text bottleneck. This subsection uses only Gate 1A binary entropy $H(Y)$ and conditional uncertainty $H(Y \mid \hat{W})$ to compute exact bit loss; the general KL-divergence proof lives in <a href="22_appendix-advanced-math.html#sec-22-3">Appendix C §22.3</a>.</p>
+<p><strong>Information loss in a text bottleneck.</strong> Let $Y$ denote intent, $X$ the audio and $\hat W$ the transcript. If the transcript uses only $X$, the data processing inequality gives $I(Y;\hat W)\le I(Y;X)$. The chain rule expands $I(Y;X,\hat W)$ in either order. The term $I(Y;\hat W\mid X)$ vanishes by assumption, so the gap is $I(Y;X\mid\hat W)\ge0$. A separate audio input to the downstream model would change the premise.</p>
 </blockquote>
 <p>Construct a minimal binary model (Exercise <code>E01-11</code>): true intent $Y \in \{0, 1\}$ is the XOR of literal word polarity $W \in \{0, 1\}$ and independent sarcastic prosody $S \in \{0, 1\}$, i.e., $Y = W \oplus S$, with $P(W = 1) = 0.5$ and sarcasm rate $P(S = 1) = p_{\mathrm{irony}} = 0.25$. Four everyday replies turn that XOR into plain intuition:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Literal Words / Sarcastic Prosody)"><table>
@@ -1193,7 +1210,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <ol>
 <li><strong>Panel (a) two classic text-vs.-speech cliffs</strong>: On <strong>VERA Competition Math</strong>, accuracy plunges from blue $74.8\%$ to hatched red $6.1\%$ (<strong>$-68.7\ \mathrm{pp}$</strong>), with the gold dotted line marking the <strong>VERA low-latency streaming base ($\approx 10\%$)</strong>; on <strong>Big-Bench Audio</strong>, GPT-4o (2024 baseline) still drops from $92.0\%$ to $66.0\%$ (<strong>$-26.0\ \mathrm{pp}$</strong>).</li>
 <li><strong>Panel (b) isolating the second "speaking tax" (S2T → S2S)</strong>: Switching only the output from text (green) to speech (hatched tan) on Big-Bench Audio drops <code>MiMo-Audio 7B</code> from <code>72.9%</code> to <code>60.2%</code> (<code>-12.7 pp</code>), <code>Kimi-Audio 7B</code> by <code>-8.4 pp</code>, <code>Step-Audio 2-mini-7B</code> by <code>-3.4 pp</code>, and <code>Gemini 2.5 Flash</code> by <code>-3.0 pp</code>, whereas decoupled Thinker–Talker <code>Qwen2.5 Omni-7B</code> (<code>54.2% → 53.6%</code>) loses only <strong><code>-0.6 pp</code></strong>!</li>
-<li><strong>Connect §1.4.3 and <a class="fig-ref" href="#fig-8">Figure 8</a></strong>: Plain text cascades lose $81.13\%$ of sarcastic intent via DPI, while naive end-to-end voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 10a, and 11.</li>
+<li><strong>Connect §1.4.3 and <a class="fig-ref" href="#fig-8">Figure 8</a></strong>: In the XOR example the transcript loses $81.13\%$ of the mutual information about intent. On a separate evaluation, voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 9, and 10.</li>
 </ol>
 <p>Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (<code>arXiv:2601.05543</code>), R1-AQA, and Audio-Reasoner (Chapters 7 &amp; 11)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).</p>
 <blockquote>
@@ -1248,11 +1265,11 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>25-Chapter &amp; Capstone Roadmap</strong>: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 9–10), <strong><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9 (Data Engineering, MinHash Dedup &amp; 4-Modality Pretraining)</a></strong>, <a href="10_sft-preference-and-audio-rl.html">Chapter 10 (Multimodal SFT, Preference Optimization &amp; Audio RL)</a>, and serving/evaluation (Chapters 12–13). After Part III, bridge directly to production via <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a> and the <a href="../codes/chapters/ch00/upstream/README_EN.md">Upstream Repository Guide</a>.</p>
+<p><strong>25-Chapter &amp; Capstone Roadmap</strong>: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 11–12), <strong><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9 (Data Engineering, MinHash Dedup &amp; 4-Modality Pretraining)</a></strong>, <a href="10_sft-preference-and-audio-rl.html">Chapter 10 (Multimodal SFT, Preference Optimization &amp; Audio RL)</a>, and serving/evaluation (Chapters 13–14). After Part III, bridge directly to production via <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a> and the <a href="../codes/chapters/ch00/upstream/README_EN.md">Upstream Repository Guide</a>.</p>
 </blockquote>
 <h3 id="sec-1-5-2">1.5.2 12 Zero-GPU Exercises &amp; Complete Solutions (E01-01 to E01-12)</h3>
 <p>Work every problem by hand first, then verify against the deterministic pure-NumPy runner:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch01.chapter01_experiments --lang en
 </code></pre>
 <p>The table below keeps every original <code>E01-01</code>–<code>E01-12</code> ID and anchor intact while organizing all 12 exercises into a <strong>4-tier (T1–T4) progressive roadmap</strong>. Both hints and full answers start collapsed to prevent spoilers—work each problem first before expanding:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Tier / Recommended Exercises)"><table>
@@ -1577,7 +1594,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -2266,6 +2283,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -2367,6 +2386,26 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

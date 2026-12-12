@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -510,7 +525,7 @@ window.MathJax = {
     <div class="content">
       <h1>Chapter 0: Math, Signal &amp; Deep Learning Foundations</h1>
 <p>What slows newcomers down in speech, general-audio, and omni-modal language models is rarely the block diagram itself—it is the constant context-switching across acoustic signal processing, information theory, and sequence deep learning notation. This chapter distills the <strong>minimal signal and attention bedrock truly required to read Chapters 1–2 and every engineering budget in the book</strong>, organized in a strictly linear, zero-forward-dependency sequence across two foundational gates: <strong>Gate 1A (real sampling, quantization SQNR, decibels, and discrete probability) → Gate 1B (time–frequency analysis, 1D causal convolution receptive fields, minimal scaled dot-product attention, and 1D rotary positional embeddings)</strong>.</p>
-<p>Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (<code>VQ/RVQ/FSQ</code>), 3D cross-modal clocks (<code>TMRoPE</code>) and <code>GQA</code> dual-stream KV memory, Connectionist Temporal Classification (<code>CTC</code>) and multi-stream delay grids, and Optimal-Transport Conditional Flow Matching (<code>OT-CFM</code>) with <code>CFG</code>—are derived <strong>just in time, once and completely</strong> in Chapters 3–6 (indexed in <a href="#sec-0-3-1">§0.3.1</a>). Advanced proofs for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C (<a href="22_appendix-advanced-math.html">Chapter 21</a>, Gate 3). Finishing <code>§0.1–§0.2</code> unlocks Chapter 1 immediately.</p>
+<p>Rather than front-loading specialized paradigm derivations before you meet the models that motivate them, downstream mathematical tools—discrete vector quantization (<code>VQ/RVQ/FSQ</code>), 3D cross-modal clocks (<code>TMRoPE</code>) and <code>GQA</code> dual-stream KV memory, Connectionist Temporal Classification (<code>CTC</code>) and multi-stream delay grids, and Optimal-Transport Conditional Flow Matching (<code>OT-CFM</code>) with <code>CFG</code>—are derived <strong>just in time, once and completely</strong> in Chapters 3–6 (indexed in <a href="#sec-0-3-1">§0.3.1</a>). Advanced proofs for audio RL, discrete diffusion, spatial spherical harmonics, queueing tail latency, and Hessian quantization live on demand in Appendix C (<a href="22_appendix-advanced-math.html">Chapter 22</a>, Gate 3). Finishing <code>§0.1–§0.2</code> unlocks Chapter 1 immediately.</p>
 <blockquote>
 <p><strong>Scope &amp; Reproducibility Note</strong>: This chapter provides 2 pencil-and-paper <strong>Anchor Calculations</strong> (<code>Anchor Calculation 0-1</code> and <code>0-2</code>), 8 quantitative and conceptual figures, 4 fixed-gain synthetic audition WAV clips, and 8 zero-GPU exercises (<code>E00-01</code> through <code>E00-08</code>). All calculations and exercises are deterministically reproduced by <a href="../codes/chapters/ch00/core/math_foundations.py"><code>math_foundations.py</code></a> and <a href="../codes/chapters/ch00/chapter00_exercises.py"><code>chapter00_exercises.py</code></a>; audition WAVs are generated and checked (<code>--check</code>) by <a href="../codes/chapters/ch00/examples/generate_ch00_audio.py"><code>generate_ch00_audio.py</code></a>.</p>
 <p><strong>Book-Wide Formula Quick-Reading Box (Three Conventions for Your First Pass)</strong></p>
@@ -681,7 +696,8 @@ window.MathJax = {
 f_{\max} &\lt  \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$</p>
-<p>When $0 \le f \le f_s/2$, $k=0$ and $f_{\mathrm{alias}} = f$ (zero aliasing); when $f = f_s$, $k=1$ and the wave collapses to $0\ \mathrm{Hz}$ DC. Matching <a class="fig-ref" href="#fig-1">Figure 1</a>(a), sampling a $f = 6.5\ \mathrm{kHz}$ tone at telephony rate $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = \operatorname{round}(6.5/8) = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$; the first four samples $n=0,1,2,3$ evaluate to $0, -0.9239, -0.7071, +0.3827$, identical sample-for-sample to an inverted $1.5\ \mathrm{kHz}$ sine wave. Because true and aliased components fuse permanently once sampled, <strong>an anti-aliasing low-pass filter below $f_s'/2$ must always precede sampling or decimation</strong>.</p>
+<p>For $0 \le f \lt  f_s/2$, $k=0$ and $f_{\mathrm{alias}} = f$. At $f=f_s/2$, either tie-breaking convention yields the original frequency, but arbitrary phase cannot be recovered. A zero-phase sine gives $\sin(\pi n)=0$ at every sample while a cosine gives $(-1)^n$. At $f=f_s$, $k=1$ and all samples are constant.</p>
+<p>Matching <a class="fig-ref" href="#fig-1">Figure 1</a>(a), sampling a $f = 6.5\ \mathrm{kHz}$ tone at telephony rate $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = \operatorname{round}(6.5/8) = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$; the first four samples $n=0,1,2,3$ evaluate to $0, -0.9239, -0.7071, +0.3827$, identical sample-for-sample to an inverted $1.5\ \mathrm{kHz}$ sine wave. Because true and aliased components fuse permanently once sampled, <strong>an anti-aliasing low-pass filter below $f_s'/2$ must always precede sampling or decimation</strong>.</p>
 <figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures_en/fig01_ch00_sampling_aliasing.png" title="Open full-size figure"><img alt="Figure 1: Nyquist undersampling time-domain aliasing fold-back and uniform PCM bit-depth SQNR scaling" src="../figures_en/fig01_ch00_sampling_aliasing.png" /></a><figcaption>Figure 1: Nyquist undersampling time-domain aliasing fold-back and uniform PCM bit-depth SQNR scaling</figcaption></figure>
 <p>Check three visual takeaways in <a class="fig-ref" href="#fig-1">Figure 1</a>: (1) in panel (a), dark-green sample dots lie simultaneously on the $6.5\ \mathrm{kHz}$ solid blue wave and the $1.5\ \mathrm{kHz}$ dashed rust alias; (2) in panel (b), measured uniform PCM SQNR climbs $+6.02\ \mathrm{dB}$ per bit along the $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ line; (3) the leftmost $B_{\mathrm{bit}}=4$ square dips slightly below the line where the uniform uncorrelated error model begins to break down.</p>
 <h3 id="sec-0-1-2">0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic &amp; Decibel Scale</h3>
@@ -773,7 +789,8 @@ G_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{P_2}{P_1}\right) = 20\log_{10}\!\lef
 p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bigl((z_i - m)/T_{\mathrm{temp}}\bigr)}{\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr)}, \qquad m = \max_{1 \le k \le V} z_k,\\
 \operatorname{LSE}(\mathbf{z}; T_{\mathrm{temp}}) &= m + T_{\mathrm{temp}}\ln\sum_{j=1}^{V}\exp\!\bigl((z_j - m)/T_{\mathrm{temp}}\bigr).
 \end{aligned}\tag{0-5}$$</p>
-<p>After subtracting $m$, every exponent satisfies $(z_j - m)/T_{\mathrm{temp}} \le 0$ so terms lie safely in $(0, 1]$, and at least one term equals $\exp(0) = 1$ so the denominator is at least $1$. As $T_{\mathrm{temp}} \to 0^+$, Softmax sharpens to one-hot $\arg\max$; as $T_{\mathrm{temp}} \to +\infty$, it flattens to uniform $1/V$.</p>
+<p>For finite scores, subtracting the maximum bounds each exponential by 1 and leaves at least one term equal to 1. If $r$ entries share the maximum, each gets probability $1/r$ as $T_{\mathrm{temp}}\to0^+$. For example, $[2,2,1]$ tends to $[0.5,0.5,0]$. Only a unique maximum yields a one-hot limit. At infinite temperature the distribution becomes uniform.</p>
+<p>Small terms can still round to zero. Even when all terms equal 1, adding 70,000 of them in <code>float16</code> exceeds 65,504. Using <code>np.sum(terms, dtype=np.float32)</code> gives 70,000.</p>
 <h3 id="sec-0-1-4">0.1.4 Entropy, Cross-Entropy, KL Divergence, Perplexity &amp; Anchor Calculation 0-1</h3>
 <p>For ground-truth distribution $\mathbf{p}$ and model prediction $\mathbf{q}$ (natural logs measure information in $\mathrm{nats}$, where $1\ \mathrm{nat} = \log_2 e \approx 1.4427\ \mathrm{bits}$), <strong>Shannon entropy</strong> $H(\mathbf{p})$, <strong>cross-entropy</strong> $H(\mathbf{p}, \mathbf{q})$, <strong>KL divergence</strong> $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$, and <strong>perplexity</strong> are:</p>
 <p id="eq-0-6" class="equation-anchor">$$\begin{aligned}
@@ -844,7 +861,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </ul>
 </blockquote>
 <figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures_en/fig04_ch00_rope_kv_growth.png" title="Open full-size figure"><img alt="Figure 4: 1D RoPE relative-distance decay across rotary bases and joint frame-rate/GQA KV-memory reduction" src="../figures_en/fig04_ch00_rope_kv_growth.png" /></a><figcaption>Figure 4: 1D RoPE relative-distance decay across rotary bases and joint frame-rate/GQA KV-memory reduction</figcaption></figure>
-<p>In <a class="fig-ref" href="#fig-4">Figure 4</a>, (a) raising rotary base $B_{\mathrm{rope}}$ from $10^4$ to $10^5\text{–}10^6$ slows long-range upper-bound decay for multi-minute audio contexts, while (b) lowering token rate from $100\ \mathrm{Hz}$ to $12.5\ \mathrm{Hz}$ alongside GQA shrinks hour-long dialogue KV memory from tens of GiB into consumer-GPU headroom.</p>
+<p><a class="fig-ref" href="#fig-4">Figure 4</a>(a) uses identical 128-dimensional unit vectors with equal entries over lags of 0–255 steps. A larger base slows some rotations, but at lag 128 the dot product falls from 0.58218 to 0.53751 as the base increases from $10^5$ to $10^6$. This example does not bound attention for arbitrary inputs.</p>
+<p><a class="fig-ref" href="#fig-4">Figure 4</a>(b) holds layer count, head dimension, concurrency and precision fixed. Moving from 50 Hz to 12.5 Hz divides the step count by four. Reducing KV heads from 32 to 8 divides the bytes per step by four again. Over one hour the KV cache falls from 87.89 GiB to 5.49 GiB, a factor of 16.</p>
 <h2 id="sec-0-3">0.3 Just-in-Time Downstream Math Index &amp; 8 Zero-GPU Exercises (E00-01 to E00-08)</h2>
 <p>Completing <code>§0.1–§0.2</code> equips you for Chapters 1 and 2 right away. To eliminate cross-chapter derivation bloat, the table below indexes this chapter's 12 bedrock equations alongside the exact downstream sections where specialized paradigm math is derived once in full.</p>
 <h3 id="sec-0-3-1">0.3.1 Bedrock Equations &amp; Downstream Just-in-Time Math Migration Table</h3>
@@ -970,7 +988,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>$T_{\mathrm{temp}} = 1.0$</strong>: $\mathbf{p}_1 = [\mathbf{0.936240},\ 0.046613,\ 0.017148]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.065884\ \mathrm{nats}}$, $\mathrm{PPL} = \mathbf{1.068103}$.</li>
-<li><strong>$T_{\mathrm{temp}} = 2.0$</strong>: $\mathbf{p}_2 = [\mathbf{0.736125},\ 0.164252,\ 0.099623]^\top$, $\mathcal{L}_{\mathrm{CE}} = \mathbf{0.306356\ \mathrm{nats}}$; <code>+80.0</code> shift error equals exact <strong><code>0.0</code></strong>.</li>
+<li>At <strong>$T_{\mathrm{temp}}=2$</strong>, $\mathbf{p}_2=[0.736125,0.164252,0.099624]^\top$, cross-entropy is $0.306356\ \mathrm{nats}$ and $\mathrm{PPL}=1/p_{2,0}\approx1.358465$. The <code>float64</code> shift test gives zero maximum error after adding 80. A separate sum of 70,000 ones compares <code>float16</code> with <code>float32</code> accumulation.</li>
 </ul>
 </details>
 <p><a id="e00-03"></a></p>
@@ -993,7 +1011,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </details>
 <p><a id="e00-04"></a></p>
 <h4 id="e00-04-heading">E00-04: Periodic Hann WOLA Reconstruction at 60% Overlap (NOLA) vs. Zero-Overlap Breakdown</h4>
-<p><strong>Problem</strong>: On a $1{,}680$-sample $16\ \mathrm{kHz}$ two-tone waveform ($N_{\mathrm{fft}} = N_{\mathrm{win}} = 400$), compare $\min W_2[n]$ and interior $[400:-400]$ max reconstruction error between standard <code>hop_length = 160</code> ($60\%$ overlap) and zero-overlap <code>hop_length = 400</code>.</p>
+<p><strong>Problem</strong>: At $f_s=16000\ \mathrm{Hz}$, generate 1,680 samples of $x[n]=\sin(2\pi\,440n/f_s)+0.5\cos(2\pi\,1000n/f_s)$. Use a 400-point periodic Hann window and a 400-point FFT. For hop 160 use the whole clip. For hop 400 keep only the first 1,600 samples to obtain complete frames. Exclude 400 samples at each end of each signal and compare the minimum squared-window sum and maximum absolute reconstruction error.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <p>Exact WOLA inversion requires the NOLA denominator condition $W_2[n] > 0$ everywhere (Eq. 0-8), not constant COLA; inspect the periodic Hann window at endpoint $m = 0$.</p>
@@ -1005,8 +1023,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong><code>H = 160</code> (NOLA satisfied)</strong>: interior $\min W_2[n] \approx \mathbf{0.9045} > 0$, max reconstruction error <strong><code>&lt; 1e-13</code></strong> (<code>~4.44e-16</code>).</li>
-<li><strong><code>H = 400</code> (NOLA violated)</strong>: $W_2[400k] = 0$ erases boundary samples, driving interior max error <strong><code>&gt; 0.5</code></strong>.</li>
+<li><strong>Hop 160</strong>. Sum the squared window values of all frames covering each sample. For $400\le n\lt 1280$ the minimum is 0.856762746 and the maximum is 1.018237254. NOLA holds and the maximum reconstruction error is below $10^{-13}$.</li>
+<li><strong>Hop 400</strong>. Within $400\le n\lt 1200$, seams have $W_2[400k]=0$. Every 400 samples span 11 sine periods and 25 cosine periods, giving $x[400k]=0.5$. Reconstruction sets these samples to zero. The maximum absolute error is about 0.5 for this signal and depends on the seam amplitude.</li>
 </ul>
 </details>
 <p><a id="e00-05"></a></p>
@@ -1078,14 +1096,14 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Causal attention</strong>: weights $\mathbf{A} \approx \begin{bmatrix}\mathbf{1.0} & \mathbf{0.0}\\ \mathbf{0.330238} & \mathbf{0.669762}\end{bmatrix}$, output $\approx \begin{bmatrix}\mathbf{4.0000} & \mathbf{0.0000}\\ \mathbf{1.3210} & \mathbf{5.3581}\end{bmatrix}$.</li>
-<li><strong>1D RoPE shift invariance</strong>: inner products at $(0, 3)$ and $(7, 10)$ both equal <strong><code>-1.454791009911</code></strong> (error <strong><code>&lt; 1e-15</code></strong>).</li>
+<li><strong>1D RoPE</strong> pairs adjacent coordinates with base 10,000. Both position pairs have relative offset 3, so the planes rotate by 3 and 0.03 radians. The first contributes $-2.5\cos(3)+2.5\sin(3)$ and the second $-1.5\cos(0.03)+2\sin(0.03)$. Their sum is <strong><code>1.388447211432</code></strong> at both $(0,3)$ and $(7,10)$.</li>
 </ul>
 </details>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -1774,6 +1792,8 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -1875,6 +1895,26 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");

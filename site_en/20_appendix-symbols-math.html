@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="76c8842ace2c">
+<meta name="tutorial-source-digest" content="630764f723d2">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -21,6 +21,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html:has(:target) { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--bg);
@@ -144,6 +146,19 @@ mjx-container[display="true"] {
 mjx-container[display="true"] > svg {
   flex: 0 0 auto;
   max-width: none;
+}
+@media screen {
+  .equation-anchor[data-stacked-tag] mjx-container[display="true"] > svg {
+    min-width: 0 !important;
+  }
+  .equation-anchor[data-stacked-tag] svg[data-labels="true"] { visibility: hidden; }
+  .equation-anchor[data-stacked-tag]::after {
+    display: block;
+    text-align: right;
+    content: attr(data-stacked-tag);
+    margin-top: -.5em;
+    font-variant-numeric: tabular-nums;
+  }
 }
 mjx-container[display="true"].math-scrollable {
   justify-content: flex-start;
@@ -647,91 +662,91 @@ window.MathJax = {
 <td>$T$</td>
 <td>Audio frame length vs. Softmax temperature vs. reverberation time vs. text set</td>
 <td>$T$: audio token length; $T_{\mathrm{temp}}$: sampling temp; $T_g$: Gumbel temp; $T_{\mathrm{mix}}$: mixing temp; $T_{60}$: reverb time</td>
-<td>Ch 0, 4, 10a, 11, 14</td>
+<td>Ch 0, 4, 9, 10, 15</td>
 </tr>
 <tr>
 <td>$w,\ W,\ \mathbf{W}$</td>
 <td>Text token vs. STFT window vs. CFG scale vs. weight matrix vs. FOA pressure</td>
 <td>$w_i$: text token; $w_{\mathrm{win}}[n]$: window; $w_{\mathrm{cfg}}$: guidance weight; $\mathbf{W}$: weight matrix; $W_{\mathrm{FOA}}$: Ambisonics pressure</td>
-<td>Ch 0, 2, 6, 8, 14</td>
+<td>Ch 0, 2, 6, 8, 15</td>
 </tr>
 <tr>
 <td>$Q,\ \mathbf{Q}$</td>
 <td>RVQ codebook count vs. attention query matrix vs. Markov generator</td>
 <td>$Q$: codebook layers; $\mathbf{Q}$: query matrix; $\mathbf{Q}_{\mathrm{abs}}$: discrete diffusion generator; $\mathbf{Q}_{\mathrm{ctmc}}$: turn generator</td>
-<td>Ch 0, 3, 4, 9, 15, App C</td>
+<td>Ch 0, 3, 4, 11, 16, App C</td>
 </tr>
 <tr>
 <td>$B,\ b$</td>
 <td>Batch size vs. PCM bit depth vs. Mel bands vs. quantization bit width</td>
 <td>$B$: batch size; $B_{\mathrm{bit}}$: PCM bit depth; $B_{\mathrm{mel}}$: Mel bands; $b_w,b_{\mathrm{kv}}$: weight &amp; KV bit widths</td>
-<td>Ch 0, 2, 12</td>
+<td>Ch 0, 2, 13</td>
 </tr>
 <tr>
 <td>$L,\ \mathcal{L}$</td>
 <td>Transformer layers vs. loss function vs. latency vs. STFT frames vs. FSQ levels</td>
 <td>$L_{\mathrm{lyr}}$: layers; $\mathcal{L}$: loss; $L_{\mathrm{V2V}}$: end-to-end latency; $L_{\mathrm{stft}}$: STFT frames; $L_j$: FSQ levels in dim $j$</td>
-<td>Ch 0, 3, 10, 12</td>
+<td>Ch 0, 3, 10, 12, 13</td>
 </tr>
 <tr>
 <td>$\beta$</td>
 <td>VQ commitment weight vs. RL KL penalty vs. DPO inverse temp vs. noise schedule</td>
 <td>$\beta_{\mathrm{cmt}}$ (VQ), $\beta_{\mathrm{KL}}$ (KL reg), $\beta_{\mathrm{DPO}}$ (DPO), $\beta_\tau$ (diffusion noise rate); never bare</td>
-<td>Ch 0, 3, 11, 15, App C</td>
+<td>Ch 3, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$D,\ \mathcal{D}$</td>
 <td>Hidden dim vs. GAN discriminator vs. divergence vs. WER deletions</td>
 <td>$d_{\mathrm{model}}$: model dim; $\mathcal{D}_\phi$: discriminator; $D_{\mathrm{KL}}$: KL divergence; $N_D$: WER deletions; $D_{\mathrm{hop}}$: hop duration</td>
-<td>Ch 0, 3, 5, 11, 12, 13</td>
+<td>Ch 0, 3, 5, 10, 13, 14</td>
 </tr>
 <tr>
 <td>$M,\ \mathbf{M}$</td>
 <td>Mel spectrogram vs. mask matrix vs. microphone count vs. speaker count</td>
 <td>$\mathbf{M}_{\mathrm{mel}}$: Mel spec; $\mathbf{m}_{\mathrm{bin}}$: binary mask; $M_{\mathrm{mic}}$: mic count; $M_{\mathrm{spk}}$: speaker count</td>
-<td>Ch 0, 2, 5, 8, 14</td>
+<td>Ch 0, 2, 5, 8, 15</td>
 </tr>
 <tr>
 <td>$f$</td>
 <td>Continuous frequency vs. sampling rate vs. token rate vs. vocal pitch</td>
 <td>$f$: frequency ($\mathrm{Hz}$); $f_s$: sampling rate; $f_{\mathrm{stft}}$: STFT rate; $f_r$: token frame rate; $f_0$: pitch</td>
-<td>Ch 0, 1, 2, 3, 6, 18</td>
+<td>Ch 0, 1, 2, 3, 6, 19</td>
 </tr>
 <tr>
 <td>$r,\ \rho,\ s$</td>
 <td>Reward vs. residual vector vs. importance ratio vs. replay ratio &amp; utilization</td>
 <td>$r(x,y)$: reward; $\mathbf{r}_{t,q}$: RVQ residual; $\rho_{j,t}$: token ratio; $s_j$: GSPO ratio; $\rho_{\mathrm{txt}}$: text replay; $\rho_{\mathrm{util}}$: utilization</td>
-<td>Ch 3, 10, 10a, 11, App C</td>
+<td>Ch 3, 9, 10, 12, App C</td>
 </tr>
 <tr>
 <td>$\alpha$</td>
 <td>Cosine signal amplitude vs. survival prob vs. CTC forward var vs. sampling exponent</td>
 <td>$\alpha_\tau,\bar{\alpha}_\tau$: schedule/survival; $\alpha_t(s)$: CTC forward prob; $\alpha_{\mathrm{cfg}}=w_{\mathrm{cfg}}-1$: offset CFG; $\alpha_{\mathrm{mix}}=1/T_{\mathrm{mix}}$</td>
-<td>Ch 0, 5, 8, 10a, 11, 15, App C</td>
+<td>Ch 5, 6, 8, 9, 10, 16, App C</td>
 </tr>
 <tr>
 <td>$H,\ \mathbf{H}$</td>
 <td>STFT hop size vs. Shannon entropy vs. Hessian matrix vs. frame height</td>
 <td>$H$: STFT hop samples; $H(p)$: Shannon entropy; $\mathbf{H}_l$: layer-$l$ Hessian; $H_{\mathrm{img}}$: video height</td>
-<td>Ch 0, 2, 4, 12, App C</td>
+<td>Ch 0, 2, 4, 13, App C</td>
 </tr>
 <tr>
 <td>$V,\ \mathcal{V}$</td>
 <td>Codebook/vocab size vs. attention value matrix vs. particle velocity</td>
 <td>$V_{\mathrm{txt}},V_q$: vocab/codebook size; $\mathbf{V}$: value matrix; $\vec{V}$: acoustic particle velocity vector</td>
-<td>Ch 0, 3, 4, 14, App C</td>
+<td>Ch 0, 3, 4, 15, App C</td>
 </tr>
 <tr>
 <td>$K,\ \mathbf{K}$</td>
 <td>Kernel width vs. negative count vs. iteration steps vs. attention key matrix</td>
 <td>$k_l$: layer-$l$ conv kernel; $K$: batch/negatives or sampling steps; $\mathbf{K}$: attention key matrix</td>
-<td>Ch 0, 2, 4, 7, 15, App C</td>
+<td>Ch 0, 2, 4, 7, 16, App C</td>
 </tr>
 <tr>
 <td>$u,\ \vec{u}$</td>
 <td>RNN-T output step vs. conditional velocity field vs. unit DOA vector</td>
 <td>$u$: RNN-T label step; $\mathbf{u}_\tau$: OT-CFM conditional velocity; $\vec{u}$: 3D unit source direction vector</td>
-<td>Ch 0, 5, 6, 8, 14, App C</td>
+<td>Ch 5, 6, 8, 15, App C</td>
 </tr>
 </tbody>
 </table></div>
@@ -813,31 +828,31 @@ window.MathJax = {
 <td>$\mathbf{z}_t,\ \hat{\mathbf{z}}_t$</td>
 <td>Pre-quantization continuous latent vector and quantized reconstruction</td>
 <td>$\mathbb{R}^{d_z}$ (typical $d_z\in\{128, 256, 512\}$)</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\mathbf{e}_{q,k},\ a_{t,q}$</td>
 <td>Layer-$q$, entry-$k$ codebook vector and frame-$t$ discrete token ID</td>
 <td>$\mathbb{R}^{d_z}$; $\{1,\dots,V_q\}$ (often $V_q=1024$ or $2048$)</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\mathbf{r}_{t,q}$</td>
 <td>RVQ residual after stage $q$, $\mathbf{r}_{t,q}=\mathbf{r}_{t,q-1}-\mathbf{e}_{q,a_{t,q}}$</td>
-<td>$\mathbb{R}^{d_z}$ (expected residual energy decays with depth $q$)</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>$\mathbb{R}^{d_z}$, nonincreasing expected energy under optimal centroids, <a class="eq-ref" href="#eq-20-10">Eq. (20-10)</a></td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$\beta_{\mathrm{cmt}},\ \operatorname{sg}[\cdot]$</td>
 <td>VQ commitment loss weight and straight-through stop-gradient operator</td>
 <td>Typically $\beta_{\mathrm{cmt}}=0.25$ (range $[0.1, 1.0]$)</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$L_j,\ V_{\mathrm{FSQ}}$</td>
 <td>FSQ quantization levels in dimension $j$ and implicit vocabulary $\prod_{j=1}^{d_{\mathrm{fsq}}} L_j$</td>
 <td>Example: <code>[8, 5, 5, 5]</code> $\Rightarrow V_{\mathrm{FSQ}}=1000$</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>$R_{\mathrm{aud}}$</td>
@@ -874,13 +889,13 @@ window.MathJax = {
 <td>$n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$</td>
 <td>Query head count, KV head count, and GQA sharing ratio $n_h/n_{\mathrm{kv}}$</td>
 <td>Example: Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td>$\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$</td>
 <td>RoPE 2D rotation matrix and rotary base frequency</td>
 <td>$\mathrm{SO}(2)$ matrix; short context $10^4$, long audio context $10^6$</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
@@ -892,7 +907,7 @@ window.MathJax = {
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
 <td>Codebook-$q$ delay offset steps in multi-stream delay patterns</td>
 <td>Moshi delays acoustic streams by $\Delta_{\mathrm{ac}}=1$ frame ($80\ \mathrm{ms}$)</td>
-<td>Ch 0 §0.4, Ch 4, 9</td>
+<td>Ch 4 §4.1, Ch 11</td>
 </tr>
 <tr>
 <td>$\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$</td>
@@ -904,13 +919,13 @@ window.MathJax = {
 <td>$\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$</td>
 <td>CTC many-to-one path collapsing map and blank symbol</td>
 <td>Symbol sequence (merge adjacent repeats first, then strip $\varnothing$)</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>$\alpha_t(s),\ \beta_t(s)$</td>
 <td>CTC forward and backward dynamic-programming probability variables</td>
 <td>$[0, 1]$ or log domain (<code>logsumexp</code> to prevent underflow)</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>$\mathrm{AL},\ \mathrm{LAAL}$</td>
@@ -920,7 +935,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-4">4. Flow Matching, Contrastive Learning &amp; Discrete Diffusion (Chapters 6, 7, 8, 15)</h4>
+<h4 id="sec-4">4. Flow Matching, Contrastive Learning &amp; Discrete Diffusion (Chapters 6, 7, 8, 16)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
@@ -935,19 +950,19 @@ window.MathJax = {
 <td>$\tau\in[0,1]$</td>
 <td>Normalized continuous flow and diffusion time (default $\tau=0$ noise, $\tau=1$ data; Ch 16 MDLM reverses: $\tau=0$ clean $\to \tau=1$ masked)</td>
 <td>Dimensionless $[0, 1]$ (typically $4\text{–}32$ Euler ODE steps)</td>
-<td>Ch 0 §0.5, Ch 6, 8, 15</td>
+<td>Ch 6, 8, 16</td>
 </tr>
 <tr>
 <td>$\mathbf{x}_\tau,\ \mathbf{u}_\tau,\ \mathbf{v}_\theta$</td>
 <td>OT-CFM linear interpolation state, conditional velocity, and learned velocity field</td>
 <td>$\mathbb{R}^{T\times D}$ (constant velocity $\mathbf{u}_\tau=\mathbf{x}_1-\mathbf{x}_0$)</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>$w_{\mathrm{cfg}},\ (w_1, w_2)$</td>
 <td>Single-condition CFG weight and Dual-CFG two-modality guidance weights</td>
 <td>$w_{\mathrm{cfg}}\ge 1$ (speech/SFX typically $2.0\text{–}4.5$)</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{len}},\ S_{\mathrm{curv}}$</td>
@@ -975,7 +990,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-5">5. Full-Duplex Dialogue, Voice Agent Systems &amp; Streaming Serving (Chapters 9, 10, 12)</h4>
+<h4 id="sec-5">5. Full-Duplex Dialogue, Voice Agent Systems &amp; Streaming Serving (Chapters 11, 12, 13)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
@@ -1002,7 +1017,7 @@ window.MathJax = {
 <td>$L_{\mathrm{V2V}},\ \mathrm{TTFA},\ \mathrm{ITL}$</td>
 <td>End-to-end voice-to-voice latency, time-to-first-audio, and inter-chunk latency</td>
 <td>Smooth interaction target: $L_{\mathrm{V2V}}\lt 500\ \mathrm{ms}$, $\mathrm{TTFA}\lt 250\ \mathrm{ms}$</td>
-<td>Ch 1, 9, 10, 12</td>
+<td>Ch 1, 11, 12, 13</td>
 </tr>
 <tr>
 <td>$\rho_{\mathrm{phantom}},\ g_j$</td>
@@ -1036,7 +1051,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<h4 id="sec-6">6. Data Engineering, RL Alignment, Evaluation, Spatial Acoustics &amp; Frontier Topics (Chapters 10a, 11, 13, 14, 16–18)</h4>
+<h4 id="sec-6">6. Data Engineering, RL Alignment, Evaluation, Spatial Acoustics &amp; Frontier Topics (Chapters 9, 10, 14, 15, 17–19)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Symbol / Meaning &amp; Mathematical Definition)"><table>
 <thead>
 <tr>
@@ -1057,7 +1072,7 @@ window.MathJax = {
 <td>$\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$</td>
 <td>Optimized policy, frozen reference policy, and rollout behavior policy</td>
 <td>Conditional distributions (online &amp; offline RL anchors)</td>
-<td>Ch 10 §10.3–11.4, App C §22.1</td>
+<td>Ch 10 §10.3–10.4, App C §22.1</td>
 </tr>
 <tr>
 <td>$\hat{A}_j,\ \rho_{j,t},\ s_j(\theta)$</td>
@@ -1067,7 +1082,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\widehat{D}_{\mathrm{KL}}^{(k_3)}$</td>
-<td>Schulman non-negative unbiased KL estimator $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$ ($\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$)</td>
+<td>Nonnegative KL estimator, unbiased under policy sampling with common support and integrable log ratio $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$ ($\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$)</td>
 <td>$\ge 0\ \mathrm{nats}$ (vanishes identically at $\rho_{\mathrm{ref}}=1$)</td>
 <td>Ch 10 §10.4, App C §22.1</td>
 </tr>
@@ -1085,8 +1100,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td>$\mathrm{FAD},\ \mathrm{FAD}_\infty$</td>
-<td>Gaussian-embedding Fréchet Audio Distance and $1/n$-extrapolated unbiased limit</td>
-<td>$\ge 0$ ($\downarrow$; identically $0$ for matched distributions)</td>
+<td>Gaussian-embedding Fréchet Audio Distance and population limit, subject to checking any $1/n$ fit</td>
+<td>$\ge 0$ ($\downarrow$; $0$ for population self-comparison)</td>
 <td>Ch 8, Ch 14, App C §22.3</td>
 </tr>
 <tr>
@@ -1111,7 +1126,7 @@ window.MathJax = {
 <td>$\Delta_{\mathrm{sync}},\ \mathrm{LSE\text{-}D/C}$</td>
 <td>Audio–video sync offset and SyncNet lip-sync error distance / confidence</td>
 <td>ITU-R BT.1359 window $[-125, +45]\ \mathrm{ms}$ (EBU R37 $[-60, +40]\ \mathrm{ms}$); lower $\mathrm{LSE\text{-}D}$ is tighter</td>
-<td>Ch 18 §18.1–17.2</td>
+<td>Ch 18 §18.1–18.2</td>
 </tr>
 <tr>
 <td>$\mathrm{TCR}$</td>
@@ -1123,19 +1138,19 @@ window.MathJax = {
 <td>$f_0,\ F_1 / F_2$</td>
 <td>Vocal pitch fundamental frequency and first two vocal-tract vowel formants</td>
 <td>Male $f_0\approx 85\text{–}180\ \mathrm{Hz}$; <code>/a/</code> $(F_1,F_2)\approx(730,1090)\ \mathrm{Hz}$</td>
-<td>Ch 0, 6, 18 §19.1–18.2</td>
+<td>Ch 3 §3.3.4, Ch 6, Ch 19 §19.1</td>
 </tr>
 <tr>
 <td>$\mathrm{VSA},\ \mathrm{FCR},\ \mathrm{CMI}$</td>
 <td>Vowel Space Area, Formant Centralization Ratio, and Code-Mixing Index</td>
 <td>Healthy $\mathrm{FCR}\approx 1.0$ (rises in dysarthria); $\mathrm{CMI}\in[0,50]$</td>
-<td>Ch 19 §19.1–18.2</td>
+<td>Ch 19 §19.1, Ch 5 §5.2.5</td>
 </tr>
 <tr>
 <td>$\mathrm{BPFO},\ \mathrm{pAUC}_{0.1}$</td>
 <td>Bearing outer-race ball-pass frequency and partial ROC AUC at low false alarms</td>
 <td>Example: $\mathrm{BPFO}=107.3\ \mathrm{Hz}$; $\mathrm{pAUC}_{0.1}$ integrates $\mathrm{FPR}\in[0,0.1]$</td>
-<td>Ch 19 §19.4</td>
+<td>Ch 19 §19.3</td>
 </tr>
 </tbody>
 </table></div>
@@ -1473,31 +1488,31 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Vector-Quantized Variational Autoencoder</td>
 <td>Compresses continuous audio latents by snapping each frame to its nearest entry in a finite lookup dictionary (codebook) to emit discrete tokens</td>
 <td>VQ-VAE</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Straight-Through Estimator</td>
 <td>Because argmin/rounding has zero gradient, backprop copies the decoder's input gradient straight back to the encoder unchanged</td>
 <td>STE</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Exponential Moving Average Codebook Update</td>
 <td>Moves each codebook centroid smoothly toward the running average of assigned encoder vectors—far steadier than raw gradient updates</td>
 <td>EMA</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Codebook Collapse / Dead-Code Reset</td>
 <td>Most codebook entries go unused ("dead codes"); re-seeding idle centroids near active batch features restores full vocabulary entropy</td>
 <td>—</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Residual Vector Quantization</td>
 <td>Like sketching a rough outline first then refining details layer by layer: each quantizer encodes the leftover residual error from previous stages</td>
 <td>RVQ</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Split Residual Vector Quantization</td>
@@ -1509,7 +1524,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Finite Scalar Quantization / Lookup-Free Quantization</td>
 <td>Replaces lookup tables with rounding each bounded coordinate onto a fixed integer hypercube grid—naturally immune to codebook collapse</td>
 <td>FSQ / LFQ</td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td>Binary Spherical Quantization</td>
@@ -1582,7 +1597,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Multi-Stream Delay Pattern</td>
 <td>Shifts finer acoustic codebooks later by $\Delta_q$ frames so parallel per-step generation lets fine layers causally condition on coarse ones</td>
 <td>—</td>
-<td>Ch 0 §0.4, Ch 4</td>
+<td>Ch 4 §4.1</td>
 </tr>
 <tr>
 <td>Residual Quantization Transformer (Temporal + Depth)</td>
@@ -1618,7 +1633,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Connectionist Temporal Classification</td>
 <td>Alignment-free ASR loss summing all monotonic frame-to-label paths using blanks (e.g., <code>h_e_l_l_o</code>) without manual frame timestamps</td>
 <td>CTC</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td>Recurrent Neural Network Transducer</td>
@@ -1648,13 +1663,13 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Optimal-Transport Conditional Flow Matching</td>
 <td>Regresses constant-velocity straight-line paths from Gaussian noise to target audio features, enabling high-quality synthesis in only a few ODE steps</td>
 <td>OT-CFM</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>Classifier-Free Guidance / Dual-CFG</td>
 <td>Extrapolates along the conditional-minus-unconditional velocity direction by weight $w_{\mathrm{cfg}}$ at inference to sharpen prompt adherence</td>
 <td>CFG / Dual-CFG</td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td>Zero-Shot Voice Cloning</td>
@@ -1763,7 +1778,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Barge-In &amp; Interruption Handling</td>
 <td>Detects when a user talks over the agent, stops audio playback within ~100 ms, and pivots cleanly to the new request</td>
 <td>Barge-In</td>
-<td>Ch 11–10</td>
+<td>Ch 11–12</td>
 </tr>
 <tr>
 <td>Time-Division Multiplexing Full-Duplex</td>
@@ -2053,19 +2068,19 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Tonal Pitch Collapse &amp; Code-Switching</td>
 <td>Low-bitrate codecs flattening lexical tones (e.g., Mandarin pitch contours), and speakers switching languages smoothly mid-sentence</td>
 <td>CS</td>
-<td>Ch 19 §19.1</td>
+<td>Ch 3 §3.3.4, Ch 5 §5.2.5</td>
 </tr>
 <tr>
 <td>Neural Speech Decoding &amp; Articulatory Inversion</td>
 <td>Reconstructing intended speech from brain/muscle signals (ECoG/sEMG), or inferring tongue and lip trajectories from ordinary audio</td>
 <td>ECoG / sEMG</td>
-<td>Ch 19 §19.3</td>
+<td>Ch 19 §19.2</td>
 </tr>
 <tr>
 <td>Bioacoustics &amp; Industrial Anomaly Detection</td>
 <td>Extending audio foundation models beyond human voice to monitor bird/whale ecosystems and catch early bearing faults in factory machinery</td>
 <td>ASD</td>
-<td>Ch 19 §19.4</td>
+<td>Ch 19 §19.3</td>
 </tr>
 </tbody>
 </table></div>
@@ -2095,8 +2110,9 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <p id="eq-20-9" class="equation-anchor">$$S_l = \prod_{j=1}^{l} s_j, \qquad R_l = R_{l-1} + (k_l - 1)\, d_l\, S_{l-1}, \qquad P_{\mathrm{left}}^{(l)} = (k_l - 1)\, d_l, \qquad P_{\mathrm{right}}^{(l)} = 0 \tag{20-9}$$</p>
 <h3 id="sec-20-4-2">20.4.2 Card 2: Neural Codecs, Multi-Stream Autoregression, GQA, and 3D TMRoPE</h3>
 <ol>
-<li><strong>VQ-VAE straight-through estimator and monotone expected RVQ residual decay</strong>: For continuous encoder latent $\mathbf{z}_t$, per-stage residual updates and the straight-through backward pass are (residual energy decays monotonically in expectation under optimal centroids, and pointwise if $\mathbf{0} \in \mathcal{E}_q$):</li>
+<li><strong>VQ-VAE straight-through estimator and RVQ residual energy.</strong> For the current residual distribution, each cell’s conditional mean minimizes its squared error, so it does at least as well as zero reconstruction. Weighting by cell probabilities gives the expectation inequality in <a class="eq-ref" href="#eq-20-10">Eq. (20-10)</a>. Including zero among nearest-neighbor candidates also guarantees nonincreasing energy for every sample.</li>
 </ol>
+<p>Consider equiprobable residuals $0.1$ and $1.9$. With the sole centroid $1$, mean squared error falls from $(0.01+3.61)/2=1.81$ to $0.81$, yet the first squared error increases from $0.01$ to $0.81$. Adding a zero codeword keeps the first error at $0.01$.</p>
 <p id="eq-20-10" class="equation-anchor">$$\begin{aligned}
 \mathbf{r}_{t,0} &= \mathbf{z}_t, \qquad a_{t,q} = \arg\min_{k} \|\mathbf{r}_{t,q-1} - \mathbf{e}_{q,k}\|_2^2, \qquad \mathbf{r}_{t,q} = \mathbf{r}_{t,q-1} - \mathbf{e}_{q,a_{t,q}}, \\
 \hat{\mathbf{z}}_t &= \mathbf{z}_t + \operatorname{sg}\!\left[\sum_{q=1}^{Q}\mathbf{e}_{q,a_{t,q}} - \mathbf{z}_t\right], \qquad \mathbb{E}\!\left[\|\mathbf{r}_{t,q}\|_2^2\right] \le \mathbb{E}\!\left[\|\mathbf{r}_{t,q-1}\|_2^2\right].
@@ -2134,6 +2150,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 \hat{A}_j &= \frac{r_j - \mu_R}{\sigma_R + \delta}, \qquad s_j(\theta) = \left(\frac{\pi_\theta(y_j\mid x)}{\pi_{\mathrm{old}}(y_j\mid x)}\right)^{1/|y_j|}, \\
 \frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} &= \frac{1}{T_g}\,\tilde{y}_{t,k}\!\left(\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,k}} - \sum_{v=1}^{V}\tilde{y}_{t,v}\,\frac{\partial \mathcal{L}_{\mathrm{MTR}}}{\partial \tilde{y}_{t,v}}\right).
 \end{aligned} \tag{20-15}$$</p>
+<p>The last line of <a class="eq-ref" href="#eq-20-15">Eq. (20-15)</a> differentiates the loss at the soft output. The straight-through variant evaluates that derivative at the hard one-hot output and uses the same soft Jacobian. See Appendix C §22.1.6 for a bias counterexample.</p>
 <h3 id="sec-20-4-4">20.4.4 Card 4: Streaming Serving, Heterogeneous Quantization, Queueing Latency, and Evaluation Protocols</h3>
 <ol>
 <li><strong>Roofline arithmetic intensity and HBM-bandwidth concurrency ceiling</strong>: With ridge point $I^* = P_{\max}/B_{\mathrm{HBM}}$, bit widths $b_w, b_a$ (converted to bytes via $b_w/8,\ b_a/8$), and context length $S$ per stream at frame rate $f_r$:</li>
@@ -2167,10 +2184,10 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <p><strong>How to Read <a class="fig-ref" href="#fig-83">Figure 83</a> in Three Steps</strong>:</p>
 <ol>
 <li><strong>Survey the three-color bar overview in Panel <code>(a)</code></strong>: The x-axis plots a relative harm index while each bar annotates the concrete physical or numerical failure magnitude. Rust-red Group 1 (<code>E20-01–05</code>) hits front-ends, quantization, and tensor memory (<code>NaN Crash</code>, <code>Grad</code> $10^{12}$, <code>68.4% Dead Codes</code>, <code>-2.2 dB</code>); gold Group 2 (<code>E20-06–10</code>) hits flow matching, RTF, units, and <code>SIM</code> (<code>2× Chord Rebound 7.21</code>, <code>10 s lag: 2500 ms</code>); navy Group 3 (<code>E20-11–15</code>) hits CTC, causal convs, RoPE, GQA, and WER (up to a <code>100 pp Phantom Swing</code>).</li>
-<li><strong>Trace the main backlog lines in Panel <code>(b)</code> (<code>E20-08</code> Hop RTF Backlog)</strong>: The solid red curve divides <code>100 ms</code> by the <code>320 ms</code> overlapping window (<code>false RTF = 0.31</code>), masking <code>True RTF = 1.25</code> against the <code>80 ms</code> hop and causing live queueing backlog to climb linearly to <code>2500.0 ms</code> in <code>10 s</code>. By contrast, the dashed teal curve meeting the <code>80 ms</code> hop budget (<code>RTF = 0.81 &lt; 1</code>) holds backlog bounded near <code>15 ms</code>.</li>
+<li><strong>Backlog in panel (b).</strong> Exercise <code>E20-08</code> adds <code>80 ms</code> of audio per hop. Dividing <code>100 ms</code> of work by the <code>320 ms</code> window gives a misleading <code>0.31</code>. Actual RTF is <code>1.25</code>, so the red line accumulates $125\times(100-80)=2500\ \mathrm{ms}$ over <code>10 s</code>. With an initially empty queue and fixed <code>64.8 ms</code> service time, RTF is <code>0.81</code>. The dashed teal line stays at zero backlog with <code>15.2 ms</code> spare per hop.</li>
 <li><strong>Zoom into the top-left inset bar chart inside Panel <code>(b)</code> (<code>E20-04 Even-L FSQ Dead</code>)</strong>: Skipping pre-shift in even-level FSQ drops only $1/4$ of levels in <code>1D</code>, yet dead-code rates compound as $1 - (3/4)^D$ from <code>1D</code> to <code>6D</code>, reaching the red-highlighted <strong><code>68.4%</code></strong> already at <code>4D</code>.</li>
 </ol>
-<p>Because Appendix A is an <strong>on-demand reference manual</strong>, these 15 convention-audit cards (retaining stable anchors <code>E20-01</code>–<code>E20-15</code> with collapsible hints and answers) are indexed for <strong>targeted lookup</strong> when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> to verify all 15 cards in one pass:</p>
+<p>Because Appendix A is an <strong>on-demand reference manual</strong>, these 15 convention-audit cards (retaining stable anchors <code>E20-01</code>–<code>E20-15</code> with collapsible hints and answers) are indexed for <strong>targeted lookup</strong> when porting external repos or auditing leaderboards rather than sequential cover-to-cover drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en</code> to verify all 15 cards in one pass:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
@@ -2555,7 +2572,7 @@ ok = &quot;&quot;.join(c for c in dedup if c != &quot;_&quot;)
 </details>
 <p><a id="e20-12"></a></p>
 <h4 id="e20-12-heading">E20-12: <code>[T2 Derive]</code> 7-Sample Future Leakage in Symmetric Same-Padded 1D Convolutions</h4>
-<p><strong>Problem</strong>: Build a 3-layer dilated 1D convolution stack with <code>(kernel, dilation)</code> pairs $(3, 1)$, $(3, 2)$, and $(3, 4)$, and add a $+5.0$ step perturbation strictly at future time $t_0 + 1$. Using <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a>, compare symmetric <code>same</code> padding against strict causal left padding on right lookahead, contaminated past/present indices ($t \le t_0$), and maximum leakage amplitude.</p>
+<p><strong>Problem</strong>: Stack three dilated 1D convolutions with (kernel length, dilation) pairs $(3,1)$, $(3,2)$ and $(3,4)$. With seed <code>2026</code>, draw 40 standard normal inputs followed by three zero-mean Gaussian kernels with standard deviation $0.5$. Set $t_0=20$ and add a single impulse of $5.0$ at $t_0+1$ only. Use <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a> to compare symmetric and causal left padding on lookahead, contaminated outputs through $t_0$ and peak leakage.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
@@ -2572,7 +2589,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Consequently, the perturbation at $t_0 + 1$ leaks backward into exactly $7$ past/present outputs ($t \le t_0$) with maximum magnitude $1.410685$. Such encoders score well offline yet collapse when deployed frame-by-frame. Enforcing <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a>'s strict left padding ($P_{\mathrm{left}}^{(l)} = (k_l - 1)d_l$, $P_{\mathrm{right}}^{(l)} = 0$) reduces future leakage across $t \le t_0$ identically to $0.0$.</p>
+<p>With symmetric padding, the impulse affects $7$ outputs through $t_0$ with peak leakage $1.410685$. Adding $5.0$ at every sample from $t_0+1$ onward gives a sustained step that affects the same $7$ positions with peak leakage $5.450844$. Strict causal left padding in <a class="eq-ref" href="#eq-20-9">Eq. (20-9)</a> gives zero leakage for both inputs.</p>
 <pre><code class="language-python"># ❌ Bug: symmetric padding peeks 7 future samples across 3 dilated conv layers
 x_bad = np.pad(x, (pad // 2, pad // 2))
 # ✅ Fix: strict causal left padding P_left = (k - 1) * d, right=0 -&gt; 0.0 future leak
@@ -2702,7 +2719,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <summary>✅ Final Answer</summary>
 <p>The $0.00\%$ figure comes solely from seven rules written line by line for this pair; it is neither Whisper's official normalization rule set nor the book's generic Chapter 14 rule set. Under the latter, four residual edits remain, WER $= 4/14 = 28.57\%$. Relative to the raw $100.00\%$, the tailored pipeline manufactures a $100.00\ \mathrm{pp}$ phantom swing, while the generic pipeline still shows $71.43\ \mathrm{pp}$. Cross-paper ASR comparisons must pin and disclose one normalizer version and must never tune rules per sentence pair.</p>
 </details>
-<p>The summary table below gathers all 15 verification benchmarks; run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a</code> to audit every number locally:</p>
+<p>The summary table below gathers all 15 verification benchmarks; run <code>.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en</code> to audit every number locally:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Exercise / Trap Category)"><table>
 <thead>
 <tr>
@@ -2740,7 +2757,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>Even-level FSQ rounding</td>
 <td>Only 3 levels (4D <code>68.36%</code> dead) or 5 OOB</td>
 <td>Pre-shift / Mentzer exact 4 levels, err <code>0.0</code></td>
-<td>Ch 0 §0.3, Ch 3</td>
+<td>Ch 3 §3.1–3.2</td>
 </tr>
 <tr>
 <td><code>E20-05</code></td>
@@ -2754,14 +2771,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>OT-CFM sign flip</td>
 <td>Reversed endpoint, error <code>7.2111</code> ($2\times$ chord)</td>
 <td>Unified $\tau:0\to 1$ direction, error <code>0.0</code></td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td><code>E20-07</code></td>
 <td>CFG $w$ vs. $w-1$</td>
 <td>Implicit boost to $w=4$, error <code>1.5621</code></td>
 <td>Map $\alpha=w-1$, diff <code>8.88e-16</code></td>
-<td>Ch 0 §0.5, Ch 6, 8</td>
+<td>Ch 6, 8</td>
 </tr>
 <tr>
 <td><code>E20-08</code></td>
@@ -2775,21 +2792,21 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td><code>GiB</code> vs. <code>GB</code> / <code>kbps</code></td>
 <td><code>23 GiB</code> in <code>24 GB</code> OOM <code>-663.82 MiB</code>; <code>8.192×</code> rate err</td>
 <td>Binary for memory, decimal for bitrate</td>
-<td>Ch 3, 12</td>
+<td>Ch 3, 13</td>
 </tr>
 <tr>
 <td><code>E20-10</code></td>
 <td><code>SIM-o</code> vs. <code>SIM-r</code></td>
 <td><code>SIM-r = 0.9437</code> inflated <code>+0.1168</code></td>
 <td>Pin original prompt <code>SIM-o = 0.8269</code></td>
-<td>Ch 3, 6, 13</td>
+<td>Ch 3, 6, 14</td>
 </tr>
 <tr>
 <td><code>E20-11</code></td>
 <td>CTC collapse order</td>
 <td>Deletes double letters (<code>"book"→"bok"</code>, <code>3/4</code> fail)</td>
 <td>Deduplicate then strip blanks, <code>4/4</code> exact</td>
-<td>Ch 0 §0.4, Ch 5</td>
+<td>Ch 5 §5.1</td>
 </tr>
 <tr>
 <td><code>E20-12</code></td>
@@ -2803,14 +2820,14 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <td>RoPE base mismatch</td>
 <td>Lag 3000 flips to <code>-0.1646</code>, breaks invariance</td>
 <td>Shared $\theta_{\mathrm{base}}=10^6$, error <code>0.0</code></td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td><code>E20-14</code></td>
 <td>GQA <code>tile</code> vs. <code>repeat</code></td>
 <td>Corrupts 4/8 query heads, error <code>4.0</code></td>
 <td><code>np.repeat</code> exact group pairing</td>
-<td>Ch 0 §0.2, Ch 4, 12</td>
+<td>Ch 0 §0.2, Ch 4, 13</td>
 </tr>
 <tr>
 <td><code>E20-15</code></td>
@@ -2860,13 +2877,13 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 </tbody>
 </table></div>
 <p>To wire all 15 traps into continuous integration as a zero-GPU pre-merge gate, run the command below from the repository root to generate a full JSON verification report in under 0.1 seconds:</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.appendix_a.verify_appendix_a --lang en
 </code></pre>
     </div>
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_clinical-neuro-and-scientific-acoustics.html">← Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>76c8842ace2c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
     </footer>
   </main>
 </div>
@@ -3555,6 +3572,8 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     for (const c of containers) {
       const svg = c.querySelector(":scope > svg");
       if (!svg) continue;
+      const anchor = c.closest(".equation-anchor");
+      if (anchor) delete anchor.dataset.stackedTag;
       c.style.removeProperty("font-size");
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
@@ -3656,6 +3675,26 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
       }
     }
 
+    // Preserve MathJax's own label (including the assistive tree). If only
+    // reserving the side columns causes overflow, show its tag on a second line.
+    for (const {c, svg} of items) {
+      const anchor = c.closest(".equation-anchor");
+      const pair = anchor && measureLabeledEquation(svg);
+      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+$/.test(anchor.id)) continue;
+      const width = c.clientWidth;
+      if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      const oldWidth = svg.style.width;
+      const oldBox = pair.tblSvg.getAttribute("viewBox");
+      restoreLabeledViewBoxes(svg);
+      anchor.dataset.stackedTag = "(" + anchor.id.slice(3) + ")";
+      svg.style.width = (width - 6) + "px";
+      const box = pair.tblSvg.getBoundingClientRect(), bounds = c.getBoundingClientRect();
+      if (box.left < bounds.left || box.right > bounds.right) {
+        delete anchor.dataset.stackedTag;
+        svg.style.width = oldWidth;
+        if (oldBox) pair.tblSvg.setAttribute("viewBox", oldBox);
+      }
+    }
     for (const {c} of items) {
       if (c.scrollWidth > c.clientWidth + 2) {
         c.classList.add("math-scrollable");
