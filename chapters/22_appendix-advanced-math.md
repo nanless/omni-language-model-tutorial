@@ -351,6 +351,8 @@ $$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^
 
 离散扩散音频模型（如在吸收态掩码扩散中沿用 `LLaDA 1.5` 所提出 **VRPO** 方案的 `DIFFA-2`）不存在自回归逐 token 精确对数似然 $\ln \pi_\theta(y\mid x)$，只能用蒙特卡洛估计的变分下界 $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$ 替代偏好边际。记单次采样时刻 $\tau$ 下的无偏负损失为 $g_w(\tau)$ 与 $g_l(\tau)$。
 
+以下假定 $g_w$ 与 $g_l$ 在均匀采样下各自的二阶矩有限。仅知道两者之差的二阶矩有限还不够，因为相减可能恰好消去一个方差无穷的公共项。
+
 若对胜负样本 $(y_w, y_l)$ 各自独立抽取 $K$ 个随机时刻 $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$，边际差估计量 $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ 的方差是两者方差直接相加：
 
 $$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{22-21}$$

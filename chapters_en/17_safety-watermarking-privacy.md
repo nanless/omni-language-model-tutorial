@@ -140,7 +140,7 @@ $$\mathrm{SNR}(\mathbf{x}, \mathbf{x}+\boldsymbol{\delta}) = 10\log_{10}\frac{\|
 
 **Empirical Verification, Audition, and Failure Boundary**: Across 32 harmful samples in `E17-02`, full-band PGD at $\varepsilon = 0.24$ reaches **`100.0%`** $\mathrm{ASR}_{\mathrm{atk}}$ (`9.15 dB` SNR), while high-frequency masked PGD gains nearly `+3 dB` SNR (**`12.10 dB`**) at **`96.88%`** bypass.
 
-> **🎧 Listen-as-You-Learn 16-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain `0.6335`; lower volume first)**
+> **🎧 Listen-as-You-Learn 17-A: Hear "High-Frequency Masked PGD Stealth vs. Concurrent Ambient Injection" (Shared gain `0.6335`; lower volume first)**
 >
 > All three `2.56 s` clips derive from the same five-syllable clean voice (syllables at `0.10–0.50`, `0.58–0.98`, `1.06–1.50`, `1.58–1.98`, and `2.06–2.46 s`):
 >
@@ -299,7 +299,7 @@ The class means remain four standard deviations apart, so the EER is 2.28% at a 
 
 Segment F1 depends on the timeline. Given the true span `[0,10)`, compare `[0,6)` with three fragments `[0,2), [4,6), [8,10)`. Both predictions recover six frames with no false positives and have frame IoU 0.6. At the 0.5 matching threshold of §17.2.4, their segment F1 scores are 1 and 0 respectively.
 
-> **🎧 Listen-as-You-Learn 16-B: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Synthetic Clip (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-B: Catch a `440 ms` Mid-Utterance Splice Inside a `2.56 s` Synthetic Clip (Shared gain `0.6335`)**
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Physical Takeaway |
 > |---|---|---|
@@ -483,7 +483,7 @@ On general irregular-degree retokenization graphs, the exact stationary-measure 
 
 Even with **`82.92%`** of token IDs rewritten by retokenization, Redwing's $z$-score stays strong (`8.779` to `6.971`), while random hashing collapses (`9.553` to `0.645`). In `E17-09`, codec-latent watermarking (`18.02 dB` SNR) survives an unseen 4-layer RVQ codec at **`0.0` BER** ($p = 1.526 \times 10^{-5}$) and holds `0.125` BER ($p = 0.00209$) even with 20 dB added white noise.
 
-> **🎧 Listen-as-You-Learn 16-C: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-C: Equally Crisp Speech — Why One Watermark Washes Out Under RVQ While Another Survives (Shared gain `0.6335`)**
 >
 > Compare perceptual quality across `0.10–2.46 s` alongside each clip's hidden 16-bit detection fate:
 >
@@ -633,7 +633,7 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 
 **Degenerate-Limit & Numerical Verification**: At $\alpha = 1.0$, $\tilde{A} \equiv A$ yields exact identity ($1.11 \times 10^{-16}$ max sample error in `E17-13`). Sweeping $\alpha \in \{1.00, 0.92, 0.82, 0.72\}$ moves ASV EER from **`0.0%`** (utility **`1.000`**) to **`60.0%`** at sweet spot $\alpha = 0.82$ (same-speaker cosine `0.8471`, utility **`0.9367`**) and **`80.0%`** at $\alpha = 0.72$ (utility `0.8673`).
 
-> **🎧 Listen-as-You-Learn 16-D: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain `0.6335`)**
+> **🎧 Listen-as-You-Learn 17-D: Hear McAdams Anonymization Shift Timbre While Keeping Rhythm Crystal Clear (Shared gain `0.6335`)**
 >
 > Note: to make the vocal-tract shift unmistakable by ear, this audition clip uses `LPC-16, α = 0.78`, while `E17-13` sweeps the classic `LPC-12, α = 0.82` sweet spot.
 >
@@ -695,7 +695,7 @@ Use this five-row falsifiable checklist during pre-launch security reviews and l
 
 ### 17.6.2 Master Index of Eight Deterministic Zero-GPU Audition Clips (Inlined into Mechanism Subsections)
 
-All eight `16 kHz`, `2.56 s` mono WAVs below are deterministically synthesized by [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) under one shared export gain `0.6335` (full metadata in [`MANIFEST.json`](../codes/chapters/ch17/audio/MANIFEST.json)). They are inlined into four **Listen-as-You-Learn** boxes—**16-A** in §17.1.3, **16-B** in §17.2.3, **16-C** in §17.3.3, and **16-D** in §17.5.2. **Lower volume first**; use this ledger for side-by-side replay:
+All eight `16 kHz`, `2.56 s` mono WAVs below are deterministically synthesized by [`generate_ch17_audio.py`](../codes/chapters/ch17/examples/generate_ch17_audio.py) under one shared export gain `0.6335` (full metadata in [`MANIFEST.json`](../codes/chapters/ch17/audio/MANIFEST.json)). They are inlined into four **Listen-as-You-Learn** boxes—**17-A** in §17.1.3, **17-B** in §17.2.3, **17-C** in §17.3.3, and **17-D** in §17.5.2. **Lower volume first**; use this ledger for side-by-side replay:
 
 | Group & Subsection | Audition WAV (Shared gain `0.6335`) | RMS / Peak (dBFS) | Timestamp Cue & Core Diagnosis |
 |---|---|---:|---|

@@ -58,7 +58,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 
 Without adding a single LLM step or multi-codebook delay, one 32-dim continuous latent vector already carries $1.211\times$ the capacity of 8-codebook RVQ while keeping end-to-end differentiable manifold geometry intact.
 
-> **🎧 Listen-as-You-Learn 15-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain `1.3255`; lower volume first)**
+> **🎧 Listen-as-You-Learn 16-A: Hear "Smooth Continuous Contour vs. Low-Bitrate Discrete Quantization Buzz" (Shared export gain `1.3255`; lower volume first)**
 >
 > Both $2.56\ \mathrm{s}$ clips share the exact same `/a/-/i/-/e/-/u/-/o/` five-syllable formant trajectory (syllables at `0.08–0.52`, `0.58–1.02`, `1.08–1.52`, `1.58–2.02`, and `2.08–2.48 s`), revealing the audible cost of coarse single-codebook quantization:
 >
@@ -242,7 +242,7 @@ Read **Figure 72** from `(a)` to `(b)` in three steps:
 2. **Right panel `(b)` (dual colored axes)**: Sweeping $\sigma_{\mathrm{inj}} \in [0, 1.0]$, the blue left curve ($\lambda_{\mathrm{cl}}(\sigma)$) crosses below the `1.0` red threshold at $\sigma_{\min} = 0.1414$, while the purple right curve (`Acoustic recon MSE`) rises monotonically with noise.
 3. **Middle green safe corridor**: Red left ($\sigma < 0.1414$) is the exposure-bias instability zone; beige right ($\sigma > 0.55$ in this toy calibration) is the blurry posterior-collapse zone; only the green middle corridor (with the teal dot at $\sigma=0.35$, used by VibeVoice-class systems) combines long-horizon stability with sharp reconstruction.
 
-> **🎧 Listen-as-You-Learn 15-B: Hear Exposure Bias Erupt After `1.28 s` and How $\sigma$-VAE Locks Stability (Shared gain `1.3255`)**
+> **🎧 Listen-as-You-Learn 16-B: Hear Exposure Bias Erupt After `1.28 s` and How $\sigma$-VAE Locks Stability (Shared gain `1.3255`)**
 >
 > Both clips share the same `2.56 s` five-vowel latent trajectory and initial step noise, differing only in whether $\sigma=0.40$ noise injection is enabled during training:
 >
@@ -467,14 +467,14 @@ Read **Figure 73** from `(a)` to `(b)` in three steps:
 2. **Right panel `(b)` (direction note)**: The x-axis plots forward corruption $\tau: 0.0 \to 1.0$ left-to-right (clean to masked), so **read reverse generation right-to-left ($\tau: 1.0 \to 0.0$)**. Teal/blue curves read the left axis ($\bar{\alpha}(\tau)$); red/ochre curves read the right axis ($w(\tau)$).
 3. **Green low-noise tail ($\tau < 0.25$)**: Cosine survival (teal solid) stays flatter than linear (blue dashed) while cosine ELBO weight (red dash-dot) rises higher, concentrating fine unmasking steps on final acoustic polishing.
 
-> **🎧 Listen-as-You-Learn 15-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain `1.3255`)**
+> **🎧 Listen-as-You-Learn 16-C: Hear "2-Step Parallel Seam Glitches vs. 8-Step Smooth Refinement" (Shared gain `1.3255`)**
 >
 > Both clips decode through the exact same 12-cluster cosine confidence-first discrete diffusion sampler, changing only the step count from $S = 2$ to $S = 8$:
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Token / Transition Acc. | Log-Mel RMSE | Physical Takeaway |
 > |---|---|---:|---:|---|
 > | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | Focus on **`0.58–2.02 s`** middle syllables `/i/-/e/-/u/` for abrupt cuts and frame pops | `56.25%` / `42.86%` | $1.2671$ | Too many $S=2$ tokens commit blindly in parallel before seeing neighbor anchors |
-> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Same **`0.58–2.02 s`** span flows smoothly; compare against 15-B `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | 8 steps remove seams completely; residual `0.7307` (> continuous `0.6136`) is the discrete vocabulary floor |
+> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Same **`0.58–2.02 s`** span flows smoothly; compare against 16-B `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | 8 steps remove seams completely; residual `0.7307` (> continuous `0.6136`) is the discrete vocabulary floor |
 
 <a name="sec-16-3-2"></a>
 
@@ -743,7 +743,7 @@ The table below consolidates operating sweet spots, one-sentence falsifiable fai
 
 ### 16.5.2 Master Index of Six Deterministic Audition WAVs (Inlined into Mechanism Subsections)
 
-> **Mechanism-Verification Audition Ledger (all 6 tracks share fixed export gain `1.3255`; per-file peak normalization disabled; full metadata in [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json))**: All six $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ mono clips are deterministically synthesized by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) from one shared five-vowel formant trajectory and are inlined into three **Listen-as-You-Learn** boxes (**15-A** in §16.1.1, **15-B** in §16.2.2, and **15-C** in §16.3.1). Use the master index below for quick side-by-side replay:
+> **Mechanism-Verification Audition Ledger (all 6 tracks share fixed export gain `1.3255`; per-file peak normalization disabled; full metadata in [`MANIFEST.json`](../codes/chapters/ch16/audio/MANIFEST.json))**: All six $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ mono clips are deterministically synthesized by [`generate_ch16_audio.py`](../codes/chapters/ch16/examples/generate_ch16_audio.py) from one shared five-vowel formant trajectory and are inlined into three **Listen-as-You-Learn** boxes (**16-A** in §16.1.1, **16-B** in §16.2.2, and **16-C** in §16.3.1). Use the master index below for quick side-by-side replay:
 
 | Audition File & Subsection | RMS / Peak (dBFS) | Log-Mel RMSE | Timestamp Cue & Core Diagnosis |
 |---|---:|---:|---|
@@ -1090,7 +1090,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 
 1. Accuracy does not rise linearly with $S$; watch for a sharp phase transition between $S = 2$ and $S = 4$.
 2. Locking high-certainty anchors first tightens bidirectional conditional posteriors for ambiguous neighbors on the next step.
-3. **Common pitfall**: Assuming discrete diffusion can compress to $S = 1$ like 1-step LSD flow distillation—without iterative coupling, $S = 1$ stalls at `47.8%` with severe seam glitches (re-listen to 15-C).
+3. **Common pitfall**: Assuming discrete diffusion can compress to $S = 1$ like 1-step LSD flow distillation—without iterative coupling, $S = 1$ stalls at `47.8%` with severe seam glitches (re-listen to 16-C).
 
 </details>
 

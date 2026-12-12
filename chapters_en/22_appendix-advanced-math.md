@@ -347,6 +347,8 @@ For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, Eq. `(22-20)` integrates
 
 Discrete diffusion audio models—such as `DIFFA-2`, which adopts **VRPO** originally introduced by `LLaDA 1.5` for masked diffusion LMs—lack exact autoregressive log-likelihoods $\ln \pi_\theta(y\mid x)$, relying instead on Monte Carlo ELBO estimates $\widehat{\mathrm{ELBO}}_\theta(y\mid x) = -\widehat{\mathcal{L}}_{\mathrm{NELBO}}(\theta; y)$. Denote the single-time unbiased negative loss on preferred and dispreferred outputs by $g_w(\tau)$ and $g_l(\tau)$.
 
+Assume $g_w$ and $g_l$ each have a finite second moment under uniform sampling. Their difference alone can have a finite variance even when a shared term with infinite variance cancels out.
+
 Drawing $K$ independent uniform times $\tau_k^{(w)}, \tau_k^{(l)} \sim \mathcal{U}(0,1)$ for each response makes the variance of $\widehat{\Delta}_{\mathrm{ind}} = \frac{1}{K}\sum_{k=1}^K g_w(\tau_k^{(w)}) - \frac{1}{K}\sum_{k=1}^K g_l(\tau_k^{(l)})$ the direct sum of both variances:
 
 $$\operatorname{Var}\!\left(\widehat{\Delta}_{\mathrm{ind}}\right) = \frac{1}{K}\Bigl(\operatorname{Var}(g_w) + \operatorname{Var}(g_l)\Bigr) \tag{22-21}$$
