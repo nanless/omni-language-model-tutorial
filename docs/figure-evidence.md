@@ -2,6 +2,8 @@
 
 本页按图号连接中英正文、图像、绘图函数和数值报告。每行最后一栏是人工整理的读图条件。先看两组数能否比较，再沿连线核对信息或时间方向。插图文件名中的旧章号只用来定位文件，所属章节以正文中的实际插图为准。
 
+打印或缩小后难以分辨线条时，可查[十张图的灰度读法](figure-grayscale.md)。[Reading ten figures in grayscale](figure-grayscale.md#english) gives the same cues in English.
+
 ## 怎样复查
 
 在仓库根目录运行以下命令。第一条做全量结构检查，第二条展开图 81 的数据来源，第三条独立核对 PNG 来源摘要与数值报告。
