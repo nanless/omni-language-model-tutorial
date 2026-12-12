@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="630764f723d2">
+<meta name="tutorial-source-digest" content="e073e4ed2726">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1504,7 +1504,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </table></div>
 <p><a id="e05-01"></a></p>
 <h4 id="e05-01-heading">E05-01: <code>[Warm-Up]</code> Exact WER/CER Edit Distance and the Text Normalization Trap</h4>
-<p><strong>Problem</strong>. Compare <code>Hello, uh, it costs twenty dollars today.</code> against <code>hello it costs twenty dollars today</code>. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler <code>uh</code>. For Mandarin, compare <code>今天下午三点开会。</code> against <code>今天下午四点开回。</code> and compute CER after removing punctuation.</p>
+<p><strong>Problem</strong>. Compare <code>Hello, uh, it costs twenty dollars today.</code> against <code>hello it costs twenty dollars today</code>. Count substitutions, deletions and insertions and compute WER before and after lowercasing and removing punctuation and the filler <code>uh</code>. For Mandarin, use the eight characters of “meeting at three this afternoon” (Unicode code points in hex: <code>4ECA 5929 4E0B 5348 4E09 70B9 5F00 4F1A</code>). In the hypothesis, replace character 5 with <code>56DB</code> (four) and character 8 with <code>56DE</code> (same syllable, different tone). Both strings end in <code>3002</code>. Remove this punctuation and compute CER.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
@@ -2087,7 +2087,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e073e4ed2726</code></div>
     </footer>
   </main>
 </div>

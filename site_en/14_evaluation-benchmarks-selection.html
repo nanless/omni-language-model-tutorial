@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="630764f723d2">
+<meta name="tutorial-source-digest" content="e073e4ed2726">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -866,7 +866,7 @@ $$</p>
 <p>Read <strong><a class="fig-ref" href="#fig-65">Figure 65</a></strong> in three steps—English normalization bars on the left, code-switching calibration on the right, then the bilateral lock rule:</p>
 <ol>
 <li><strong>Panel <code>(a)</code> Four English normalization modes (<code>E14-02</code>, <code>↓ Lower WER (real)</code>)</strong>: Across those 5 sentences, only <code>Boston → Austin</code> is genuine (green dashed line <code>1/33 = 3.03%</code>). Raw unnormalized scoring inflates error to <strong><code>62.50%</code></strong>, basic punctuation/case stripping still sits at <strong><code>44.12%</code></strong>, bilateral Whisper normalization isolates <strong><code>3.03%</code></strong>, and asymmetric hypothesis-only normalization (rightmost red bar) explodes to <strong><code>71.88%</code></strong> (<strong><code>+68.85 pp</code></strong> ghost error; unrounded <code>68.84 pp</code> in <code>E14-02</code>).</li>
-<li><strong><a class="fig-ref" href="#fig-65">Figure 65</a>(b), <code>E14-03</code>.</strong> Blue bars show the equivalent pair. In red, “请打开 Whisper 模型” becomes “请打开 WavLM 模型”. Whitespace WER counts three reference units (请打开, whisper, 模型), giving 1/3 (33.33%). CER counts 6/12 (50.00%). MER treats each Han character and each English word as one unit, giving 1/6 (16.67%).</li>
+<li><strong><a class="fig-ref" href="#fig-65">Figure 65</a>(b), <code>E14-03</code>.</strong> Blue bars show the equivalent pair. In the red pair (“please open the Whisper model”), only <code>Whisper</code> changes to <code>WavLM</code>. The Mandarin text has three Han characters before the name and two after it. Whitespace separates the two groups from the name, so WER counts three reference units and gives 1/3 (33.33%). CER counts 6/12 (50.00%). MER treats each Han character and each English word as one unit, giving 1/6 (16.67%).</li>
 <li><strong>Production rule</strong>: Always run the identical version-pinned normalizer on both reference and hypothesis, use <code>MER</code> for CJK–Latin code-switching, and report raw alongside normalized scores.</li>
 </ol>
 <h3 id="sec-14-3-3">14.3.3 Hyperspherical Coloration Bias and Rank Inversion Between <code>SIM-o</code> and <code>SIM-r</code></h3>
@@ -2266,7 +2266,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>630764f723d2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>e073e4ed2726</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4cbe3d90444c">
+<meta name="tutorial-source-digest" content="eae1d769e1d4">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1280,7 +1280,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \end{aligned} \tag{16-21}$$</p>
 <p>实验 <code>E16-12</code> 用中心差分抽查<a class="eq-ref" href="#eq-16-21">式 (16-21)</a> 胜出分支的三个坐标和落败分支的两个坐标，最大偏差为 <code>8.79e-11</code>。</p>
 <p><strong>按时间与掩码拆解方差</strong>。固定等成本前向预算 $N_{\mathrm{mc}}=n_\tau n_{\mathrm{mask}}$，各时间独立抽取，各组互相独立，每组掩码在给定时间后条件独立同分布。下面的方差比较要求估计量有有限二阶矩。</p>
-<p>考虑一个词元，被掩时对数概率恒为 $-\ln 2$。在线性调度下，掩码 $M$ 给定 $\tau$ 后为参数 $\tau$ 的伯努利变量。单次贡献 $-M\ln 2/\tau$ 的条件均值恒为 $-\ln 2$，但条件二阶矩为 $(\ln 2)^2/\tau$。均匀时间若一直取到零附近，积分 $\int_0^1\mathrm{d}\tau/\tau$ 发散。<code>E16-13</code> 在 $[0.02,1]$ 上采样，比较基准也使用同一区间。</p>
+<p>考虑一个 token。它被掩盖时，模型为正确答案给出的对数概率恒为 $-\ln 2$。在线性调度下，掩码 $M$ 给定 $\tau$ 后为参数 $\tau$ 的伯努利变量。单次贡献 $-M\ln 2/\tau$ 的条件均值恒为 $-\ln 2$，但条件二阶矩为 $(\ln 2)^2/\tau$。均匀时间若一直取到零附近，积分 $\int_0^1\mathrm{d}\tau/\tau$ 发散。<code>E16-13</code> 在 $[0.02,1]$ 上采样，比较基准也使用同一区间。</p>
 <p>记条件期望 $\mu(\tau) = \mathbb{E}[Z \mid \tau]$、条件方差 $v(\tau) = \mathrm{Var}(Z \mid \tau)$，应用全方差定律展开样本均值 $\bar{Z}_{n_\tau, n_{\mathrm{mask}}}$ 的总方差：</p>
 <p id="eq-16-22" class="equation-anchor">$$\mathrm{Var}\!\bigl(\bar{Z}_{n_\tau, n_{\mathrm{mask}}}\bigr) = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{n_\tau\, n_{\mathrm{mask}}} = \frac{\mathrm{Var}_\tau\bigl(\mu(\tau)\bigr)}{n_\tau} + \frac{\mathbb{E}_\tau\bigl[v(\tau)\bigr]}{N_{\mathrm{mc}}} \tag{16-22}$$</p>
 <p>仔细审视<a class="eq-ref" href="#eq-16-22">式 (16-22)</a> 的物理含义：外层 $\mathrm{Var}_\tau(\mu(\tau))$ 衡量“抽到轻掩码（简单）还是重掩码（极难）带来的难度跨度”，内层 $\mathbb{E}_\tau[v(\tau)]$ 衡量“固定掩码比例下随机挑哪几个词被盖住的抖动”。</p>
@@ -2084,7 +2084,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>eae1d769e1d4</code></div>
     </footer>
   </main>
 </div>

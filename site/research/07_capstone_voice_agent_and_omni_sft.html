@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4cbe3d90444c">
+<meta name="tutorial-source-digest" content="eae1d769e1d4">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1433,7 +1433,7 @@ if __name__ == &quot;__main__&quot;:
 <li><strong>切片</strong>：统一 16/24 kHz WAV，以 <code>silero-vad</code>（MIT）配 <code>pyannote/speaker-diarization-3.1</code>（MIT）或 <code>Streaming Sortformer v2</code>（CC-BY-4.0，<code>arXiv:2507.18446</code>）切 3～30 s 单人段。</li>
 <li><strong>对齐</strong>：用 <code>Qwen3-ASR-1.7B</code>（Apache-2.0，<code>arXiv:2601.21337</code>）或 <code>faster-whisper</code>（MIT）转写并滤掉复读。</li>
 <li><strong>质量</strong>：卡死 <code>DNSMOS OVRL &gt;= 3.0</code>、<code>SNR &gt;= 15 dB</code> 与削波 <code>&lt; 0.1%</code>。</li>
-<li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录分词器版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回。</li>
+<li><strong>候选检索</strong>。对 4-gram 用 16 带、每带 8 行的 MinHash 提名候选。两侧记录 tokenizer 版本、划分校验值与哈希配置。此处锁定示例整数序列、BLAKE2b-64、下方乘数及小端带键。<code>build_index</code> 保留原集合，候选精确 Jaccard 达 0.75 才剔除。约 0.71 的拐点无法保证召回。</li>
 <li><strong>覆盖检查</strong>。对小型标注集穷举。两个精确相似度均为 6/8 的探针中，尾项 88 命中，101 漏检。各留出集须分别报告漏检。单声道 PCM16 削波以调整增益前取到 −32768 或 32767 的样点数除以全部样点数，缺计数不通过质量筛选。</li>
 <li><strong>四层许可</strong>：隔离商用 <strong><code>Emilia-YODAS</code></strong>（CC-BY-4.0，<code>arXiv:2501.15907</code>）与非商用 <code>Emilia</code>/<code>WenetSpeech</code>/<code>Qwen2.5-Omni-3B</code>，封禁 <strong><code>GPL-3.0</code></strong>（如 <code>Seed-VC</code>，<code>arXiv:2411.09943</code>）。</li>
 </ul>
@@ -2050,7 +2050,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>4cbe3d90444c</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>eae1d769e1d4</code></div>
     </footer>
   </main>
 </div>
