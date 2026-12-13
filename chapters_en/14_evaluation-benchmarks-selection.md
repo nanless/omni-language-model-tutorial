@@ -533,7 +533,7 @@ Read **Figure 68** in three steps—per-layer traffic lights on the left, ecosys
 
 1. **Panel `(a)` 4-layer blocking matrix across 10 open stacks**: As the top legend states, `Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack`. The top 4 stacks (`Qwen3-Omni / Qwen2.5-7B`, `Gemma 4`, `PersonaPlex-7B`, `Pipecat + Smart-Turn v3`) pass all four layers. The bottom 6 show exact single-layer vetoes: `F5-TTS` fails L2+L3 (`Emilia`), `LiveKit Turn-Det (External)` fails **L2 (`LK Only`)**, `TEN-VAD (Commercial Edge)` fails L1 (`Non-OSI`) and L2 (`No Compete`), `LivePortrait` fails L4 (`InsFace`), and `LTX-2 (>$10M Annual Rev)` fails **L2 (`Rev Cap`)**.
 2. **Panel (b)** counts 251 records. The inventory includes 184 permissive, 4 weak copyleft, 61 noncommercial or research, 2 strong copyleft and 0 metadata-only entries. The fetcher selects 188 by default and requires explicit selection for 63. Review all four layers for the intended use.
-3. **CI gate validation (`E14-10`, `E14-11`)**: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline `Sortformer v1`, cleared upon upgrading to `v2/v2.1`); policy sweeps confirm `LTX-2` flips dynamically from `WARN` (USD 3M ARR) to `BLOCK` (>USD 10M ARR).
+3. **CI gate validation (`E14-10`, `E14-11`)**: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline `Sortformer v1`, cleared upon upgrading to `v2/v2.1`). The `LTX-2` exercise returns `WARN` at USD 3M ARR and `BLOCK` at USD 25M ARR.
 
 ---
 
@@ -753,7 +753,7 @@ Before approving any dataset, leaderboard table, scoring script, or model select
 
 1. **Asymmetric or unsafe text normalization corrupts WER**: Normalizing only one side—or applying English whitespace regexes to code-switched speech—can inject over 40 percentage points of fake WER onto semantically identical transcripts (always apply bilateral normalization and report MER).
 2. **Speaker label permutations destroy multi-speaker WER**: Scoring multi-speaker meetings by raw channel ID without minimum-permutation search can inflate a 4% real error above 70% from a single label swap (always use MeetEval `cpWER`).
-3. **Cross-panel absolute MOS comparisons fail**: Placing the same system inside weaker vs. stronger listening panels induces 0.5–0.8 points of phantom MOS drift from Range-Equalizing Bias (restrict cross-system tests to within-panel CMOS / MUSHRA or arena CIs).
+3. **Cross-panel absolute MOS comparisons fail**: Placing the same system inside weaker vs. stronger listening panels induces 0.5–0.8 points of phantom MOS drift from Range-Equalizing Bias (compare systems using CMOS or MUSHRA within the same listening panel).
 4. **`SIM-r` codec coloration causes rank inversion**: Comparing generated speech against codec-resynthesized prompts inflates lossy codecs via shared $\beta_{\mathrm{col}}^2$ coloration, letting weaker codecs outscore faithful ones (compare models only via `SIM-o`).
 5. **High-fidelity UTMOS inversion & Audio-LLM acoustic blindness**: Above MOS `4.1`, UTMOS rank correlation with humans can invert negative; text-dominated Audio-LLM judges suffer >80% text hijacking on audio-text conflicts and heavy first-position bias.
 6. **Window-normalized RTF fabricates fake real-time**: Dividing streaming compute by window duration $D_{\mathrm{win}}$ instead of hop duration $D_{\mathrm{hop}}$ understates load by $D_{\mathrm{win}} / D_{\mathrm{hop}}$, letting stalling systems ($\mathrm{RTF}_{\mathrm{hop}} > 1$) falsely pass.

@@ -54,7 +54,7 @@ X[k, \ell] = \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w[n]\, \exp\!\left(
 \tag{2-1}
 $$
 
-The number of non-negative bins is $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 + 1$ with bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$. At $f_s = 16{,}000\ \mathrm{Hz}$, larger $N_{\mathrm{fft}}$ sharpens frequency resolution: $256$ points give $\Delta f = 62.50\ \mathrm{Hz}$, $512$ give $31.25\ \mathrm{Hz}$, and $1024$ give $15.62\ \mathrm{Hz}$. Wider windows, however, smear brief plosive bursts (`/p/`, `/t/`, `/k/` last ~10 ms) across time—the **time-frequency uncertainty trade-off**.
+The number of non-negative bins is $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 + 1$ with bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$. At $f_s = 16{,}000\ \mathrm{Hz}$, larger $N_{\mathrm{fft}}$ reduces the spacing between frequency bins: $256$ points give $\Delta f = 62.50\ \mathrm{Hz}$, $512$ give $31.25\ \mathrm{Hz}$, and $1024$ give $15.62\ \mathrm{Hz}$. Wider windows, however, smear brief plosive bursts (`/p/`, `/t/`, `/k/` last ~10 ms) across time—the **time-frequency uncertainty trade-off**.
 
 Under the classic $N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and $H = 160$ ($10\ \mathrm{ms}$), calling Chapter 0's `stft_1d` and squared-window inverse `istft_1d` on $16\ \mathrm{kHz}$ speech reconstructs the interior via **weighted overlap-add (WOLA)** with pointwise normalization. In `E02-02`, maximum interior reconstruction error is just $3.33 \times 10^{-16}$ (double-precision machine zero), proving **the complex STFT itself is lossless**; irreversible loss starts only when phase is dropped and Mel bands merge.
 

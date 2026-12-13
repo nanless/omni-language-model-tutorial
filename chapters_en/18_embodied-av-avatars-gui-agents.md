@@ -1049,7 +1049,7 @@ A fingertip contact mic at $f_s = 16\ \mathrm{kHz}$ ($2.56\ \mathrm{s}$, seed `1
 
 **(1) Motor-Hum Rejection and Dual-Event Separation (`E18-09`)**:
 
-High-pass isolation above $2\ \mathrm{kHz}$ suppresses low-frequency servo hum by **`37.48 dB`** and localizes the $0.800\ \mathrm{s}$ snap onset at $0.795\ \mathrm{s}$ (**`5.0 ms`** single-hop resolution):
+The high band includes bins at or above $2\ \mathrm{kHz}$. Over the baseline frames, mean energy per bin in the low band exceeds that in the high band by **`37.48 dB`**. The detector places the $0.800\ \mathrm{s}$ snap onset at $0.795\ \mathrm{s}$, one hop (**`5.0 ms`**) early.
 
 </details>
 

@@ -405,7 +405,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 ### 3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (`[B-Official Docs & Paper]`)
 
-Coarse rule rewards trigger inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`) and the Verifiable Reward Trap (`Step-Audio-R1.5` `arXiv:2604.25719`). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (`DiffRO`) in `ms-swift` `--external_plugins` or `verl-omni` `reward_manager`:
+Relying solely on coarse rule-based rewards can lead to inverted scaling (`Step-Audio-R1` `arXiv:2511.15848`) and the Verifiable Reward Trap (`Step-Audio-R1.5` `arXiv:2604.25719`). Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (`DiffRO`) in `ms-swift` `--external_plugins` or `verl-omni` `reward_manager`:
 
 | Task Family | Primary Verifiable Accuracy Reward $R_{\mathrm{acc}}$ | Auxiliary Format / Rubric Generative Judge | Anti-Hacking Safeguards |
 | :--- | :--- | :--- | :--- |

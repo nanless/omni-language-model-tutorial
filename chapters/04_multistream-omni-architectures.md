@@ -674,7 +674,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 | **端侧离线全模态** | 内存 $<12\ \mathrm{GiB}$、商用开源、语音输出 | **MiniCPM-o 4.5**（Apache-2.0, 9B） | 避开仅科研许可的 Qwen2.5-Omni-3B |
 | **私有化低延迟客服** | 80 GiB 卡、TTFA $<250\ \mathrm{ms}$、开源商用 | **Qwen3-Omni-30B-A3B**（Apache-2.0） | BF16 裸权重约 65.75 GiB，KV 与运行时额外峰值待测。超过 14.25 GiB 再考虑 FP8 或分卡 |
 | **超长会议/视频（>2h）** | 连续音频 $\ge 10\ \mathrm{h}$、256K–1M | **Qwen3.5 / 3.8-Omni API** 或剪枝 | Qwen3.5/3.8 仅闭源 API，无公开权重 |
-| **端侧短句理解转文本** | 内存 $<8\ \mathrm{GiB}$、短音频 $\le 30\ \mathrm{s}$、仅文本 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | Gemma 4 单段上限 30 s；26B/31B 与 Llama 4 无音频 |
+| **端侧短句理解转文本** | 显存 $<8\ \mathrm{GiB}$、短音频 $\le 30\ \mathrm{s}$、仅文本 | **Gemma 4 E2B/E4B**、**Phi-4-MM** | Gemma 4 单段上限 30 s；26B/31B 与 Llama 4 无音频 |
 
 <a name="sec-4-5-3"></a>
 

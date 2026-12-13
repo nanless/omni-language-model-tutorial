@@ -350,7 +350,7 @@ Koenecke 等人在 **Careless Whisper**（`arXiv:2402.08021`，ACM FAccT 2024）
 
 针对上述机理，生产与前沿界形成了三层递进防线：
 
-1. **前端 VAD 门控与局部头微调**：在一切 AED / LLM-ASR 之前串联轻量化神经 VAD（如 Silero VAD、FSMN-VAD 或 FireRedVAD）切除长静音，并在噪声段关闭跨窗历史提示 `condition_on_previous_text=False`。若需保留单模型能力，Calm-Whisper 冻结 $99\%$ 以上参数，仅对定位出的 3 个异常自注意力头用平衡非语音数据微调，在几乎不损正常 WER 的前提下消除静音幻觉。
+1. **前端 VAD 门控与局部头微调**：在一切 AED / LLM-ASR 之前串联轻量化神经 VAD（如 Silero VAD、FSMN-VAD 或 FireRedVAD）切除长静音，并在噪声段关闭跨窗历史提示 `condition_on_previous_text=False`。若需保留单模型能力，Calm-Whisper 冻结 $99\%$ 以上参数，仅对定位出的 3 个异常自注意力头用平衡非语音数据微调，在正常语音 WER 变化很小的情况下抑制静音幻觉。
 2. **推理期注意力探针与噪声置信度校准**：Waldendorf 等人（Findings ACL 2026）基于解码期实时注意力分布构造轻量探针，包括落于音频键上的注意力质量占比 $\mathrm{AUDIORATIO}$ 与归一化音频注意力熵 $\mathrm{AUDIOENTROPY}$：
 
 $$\begin{aligned}
@@ -710,7 +710,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 | **热词提示与浅融合** | 中小词库（$<500$ 条）或配声学检索过滤 | 朴素提示词塞入 $>500$ 条引发注意力稀释；浅融合权重过大压倒声学对数似然差即触发大量假阳性 | 前缀树失败回滚、TCPGen、GLCLAP 检索 + GRPO 或 CTC 声学检词 |
 | **未门控 AED / LLM-ASR** | 搭配前端 VAD 与静音标定防护 | 连续 $>1.5\ \mathrm{s}$ 静音底噪下交叉注意力逃离音频（`AUDIORATIO` 跌破 $0.2$），诱发字幕套话或归纳头复读循环 | 串联神经 VAD + 禁用噪声段历史续写 + Calm-Whisper 或幻觉空间投影 |
 | **朴素规则 ITN 与原样流式字幕** | 仅用于纯数字报读或离线批处理 | 缺乏 `FORBID-ITN` 保护会把“三五个人 / 一心一意”误改数字；无 LCP 稳定器与叠字白名单导致字幕反复回退或删伤合法叠词 | 采用 `REQUIRE/FORBID-ITN` 协议、LCP 单调提交与中文叠字白名单 |
-| **固定 Wait-$k$、跨语配音与标准 AL** | 语序相近语言对且译文等长 | SOV↔SVO 语对上低 $k$ 必诱发动词盲猜；`AL_ref/AL_hyp` 可被译文长度操纵出负滞后；无等时与解耦控制的配音会出现音画错位或口音泄漏 | 改用 AlignAtt、EMMA、Hibiki-Zero 或 Seed-LiveInterpret 2.0，配合等时长度控制与内容-音色解耦；统一以 `SimulEval` + `LAAL` + `BLASER 2.0` 评测 |
+| **固定 Wait-$k$、跨语配音与标准 AL** | 语序相近语言对且译文等长 | 从 SOV 译向 SVO 时，若 $k$ 太小，可能在听到源句动词前就要译出动词；`AL_ref/AL_hyp` 可被译文长度操纵出负滞后；无等时与解耦控制的配音会出现音画错位或口音泄漏 | 改用 AlignAtt、EMMA、Hibiki-Zero 或 Seed-LiveInterpret 2.0，配合等时长度控制与内容-音色解耦；统一以 `SimulEval` + `LAAL` + `BLASER 2.0` 评测 |
 | **单人聚类日志与无时间 cpWER** | 严格交替发言、零重叠短对话 | 当重叠发言占总参考说话人时长 $D_{\mathrm{ref}}$ 的 $r\%$ 时，单人聚类存在不可突破的 $r\%$ 漏检 DER 地板（如 `E05-17` 中 $20\%$ 时钟重叠对应 $16.67\%$）；无时间 `cpWER` 会把跨时段幻觉误判为 `0%` 错误 | 采用 Powerset EEND + VBx（`pyannote` / `DiariZen`）、商用友好 `Streaming Sortformer v2/v2.1` 或 SOT，并以 `tcpWER` 强制时间容差审计 |
 
 <a name="sec-5-5-2"></a>

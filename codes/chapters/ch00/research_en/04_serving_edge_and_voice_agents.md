@@ -332,7 +332,7 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 | **DuplexSLA**<br>`arXiv:2605.20755` | Research design (7B `Step-Audio-2-mini` base) | Shared **160 ms chunk clock** unifying 3 channels: user audio, assistant audio, and rate-limited textual action channel ($\le 10$ tok/chunk) | `DuplexSLA-Bench` **85.56% tool acc @ 0.64 s** (4.3× faster than cascade 2.77 s); **98.33%** backchannel acc |
 | **AdaptDuplex**<br>`arXiv:2609.29217` | Research design (extends `Qwen3-Omni`) | Exposes listen/speak/backchannel/reasoning actions as protocol tokens for **training-free runtime logit-bias steering** | FDB-v1 interruption TOR **0.985 @ 0.131 s**; HumDial-FDBench **69.6–72.9** |
 | **Self-Listening**<br>`arXiv:2609.05592` | `LoopSpeech` ecosystem (`Qwen2.5-Omni-7B` base) | Feeds the model's **actually played** audio waveform back into its input timeline | Closes the asynchronous anchoring gap natively: `AnchorSpeech` rises **7.8% → 73.0%** |
-| **Speculative Listening**<br>`arXiv:2611.06982` | Research design (CUHK-SZ / Amphion) | Exploits the Silence Hypothesis (**95.3%** chunks unchanged by new audio; 88% diverge at token 1) to pre-draft during listen slots with cross-chunk runner-up verification | Zero-retraining **2.6×–2.8×** speak-chunk and up to **23.4×** tool-chunk speedup; **-73%** decode delay (74–241 ms) |
+| **Speculative Listening**<br>`arXiv:2611.06982` | Research design (CUHK-SZ / Amphion) | Exploits the Silence Hypothesis (new audio leaves **95.3%** of chunk outputs unchanged, and 88% of divergences occur at the first token) to pre-draft during listen slots with cross-chunk runner-up verification | Zero-retraining **2.6×–2.8×** speak-chunk and up to **23.4×** tool-chunk speedup; **-73%** decode delay (74–241 ms) |
 | **DTLN-aec** & **DeepFilterNet 3**<br>`2010.14337` / `2305.08227` | [`breizhn/DTLN-aec`](https://github.com/breizhn/DTLN-aec) (**MIT**); [`Rikorose/DeepFilterNet`](https://github.com/Rikorose/DeepFilterNet) (MIT/Apache) | `DTLN-aec`: dual-signal LSTM neural AEC; `DeepFilterNet 3`: ultra-low-latency ERB perceptual deep-filtering denoiser | Cascades cleanly with WebRTC AEC3 in real time on Raspberry Pi or laptop CPUs |
 
 > **License Alert (Open Full-Duplex Weights)**: `NVIDIA NemotronLabs VoiceChat (11B)` (`arXiv:2609.21967`) uses the **OpenMDW License Agreement v1.1**, which is distinct from `PersonaPlex`'s NVIDIA Open Model License; review terms separately prior to commercial deployment.
@@ -710,7 +710,7 @@ if __name__ == "__main__":
 
 ### 7.3 Client AEC Fix, Voice/Audio RAG & Automated QA Harness (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 `§12.3.3`. Below is the browser fix for Bug 687574 (pair edge CPUs with `DTLN-aec` and `DeepFilterNet 3` from `§4.3`):
+Root-cause tables for the five client traps (`AudioWorklet` + `SharedArrayBuffer`, Chromium Bug 687574, Bluetooth HFP 8 kHz cliff, iOS `VoiceProcessingIO`, PSTN G.711 / RFC 4733 DTMF) live in Chapter 12 `§12.3.3`. The script below addresses browser Bug 687574. If you also need neural echo cancellation on an edge CPU, you can chain `DTLN-aec` and `DeepFilterNet 3` from `§4.3`.
 
 ```javascript
 // Production fix for Chromium Bug 687574: bridge WebAudio into libwebrtc AEC3 reference path

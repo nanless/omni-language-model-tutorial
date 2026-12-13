@@ -30,7 +30,7 @@
 | **Tier 1 · 单卡 24 GiB** | 1×RTX 4090 / L4 / A10G | 本地 ASR/TTS 节点 + 实战一闭环 | `Qwen2.5-Omni-7B` LoRA（`r=16`, BF16）或 `Qwen3-ASR-1.7B` 单卡微调与 FP8 |
 | **Tier 2 · 多卡集群** | 2×48 GiB L40S / 2×80 GiB H100 | 多路压测与双脑解耦部署 | `Qwen2.5-Omni-7B` / `Fun-Audio-Chat-8B` ZeRO-2/3 + 解耦 `vLLM-Omni`/`SGLang-Omni` |
 
-上线阻断门禁（任一未过即回滚）：
+任一上线门禁未通过时，暂停发布。若该版本已部署，则回滚。
 
 - **实战一**：双声道 V2V `p50 <= 320 ms`、`p95 <= 400 ms`、`p99 <= 550 ms`，打断停播 `<= 250 ms`，回馈误打断 `< 5%`，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 `>= 80%`。
 - **实战二**：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 `>= -0.05`；红线 2 锁定归一化双语 `MER <= 8.0%` 且改善至少 1 个百分点、纯文本退化 `<= 1.5 pp`、四声 $f_0 < 50\ \mathrm{cents}$ 且 `SIM-o >= 0.75`；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ 且 `TTFA p95 <= 400 ms`；红线 4 量化后 SER 降幅 `<= 2.0 pp`、SI-SDR 跌落 `<= 1.5 dB` 且声码器末层保 FP16/FP32；第五门禁零 `NC`/`GPL-3.0` 且重编码水印存活。
@@ -48,7 +48,7 @@
 >   - §2.4 双声道取证：`v2v_ms = {"p50": 250.0, "p95": 259.0, "p99": 259.8}`，`barge_stop_p95_ms = 160.0`，`backchannel_fir = 0.0`，`erle_db = 21.58`，`cache_hit_ratio = 0.88`，`passed = true`；
 >   - §2.5 干跑闭环：`fillers_emitted = ["Checking now."]`，`stale_mcp_result.status = "superseded"`，`fresh_mcp_result.status = "ok"`，`dry_run_passed = true`。
 
-本工坊采用 100% 商用宽松栈：`Pipecat`（BSD-2-Clause）+ `Silero VAD v5`（MIT）+ `Smart-Turn v3`（BSD-2-Clause，8 MB ONNX）+ `mcp`（MIT）。若团队已用 LiveKit SFU/SIP，可按 [HB-04](04_serving_edge_and_voice_agents.md) §7.1 切至 `livekit-agents`（注意 `livekit/turn-detector` 仅限 LiveKit 生态内使用）。
+本工坊采用 100% 商用宽松栈：`Pipecat`（BSD-2-Clause）+ `Silero VAD v5`（MIT）+ `Smart-Turn v3`（BSD-2-Clause，8 MB ONNX）+ `mcp`（MIT）。若团队已用 LiveKit SFU/SIP，可按 [HB-04](04_serving_edge_and_voice_agents.md) §7.1 切至 `livekit-agents`（注意 `livekit/turn-detector` 权重仅限在 LiveKit Agents 框架内使用）。
 
 ### 2.1 隔离环境搭建与版本锁定（`[C-隔离环境复现配方]`）
 

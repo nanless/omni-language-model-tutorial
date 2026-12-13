@@ -298,7 +298,7 @@ With this 2D map and six knobs in hand, we start in the cleanest bottom-left qua
 
 ### 10.3.1 DPO Implicit Rewards & the Audio Duration-Bias Trap
 
-**Direct Preference Optimization (DPO, Rafailov et al., `arXiv:2305.18290`)** became the standard starting point for offline audio alignment. Without training a separate reward model or running online rollouts, it converts paired preferences $(x, y_w, y_l)$ ($y_w \succ y_l$) into closed-form supervised updates, inspiring major audio adaptations:
+In 2024–2025, **Direct Preference Optimization (DPO, Rafailov et al., `arXiv:2305.18290`)** was used for offline audio preference alignment. Without training a separate reward model or running online rollouts, it converts paired preferences $(x, y_w, y_l)$ ($y_w \succ y_l$) into closed-form supervised updates, inspiring major audio adaptations:
 
 - **SpeechAlign (`arXiv:2404.05600`)**: Pairs codec tokens from real speech ($y_w$) with model-generated tokens ($y_l$) for iterative preference optimization to narrow the gap between training and inference.
 - **Tango 2 (`arXiv:2404.09956`)**: Applies **Diffusion-DPO** on synthetic `Audio-alpaca` pairs to fix missing sound events and inverted temporal order in text-to-audio diffusion.
@@ -499,7 +499,7 @@ Plugging in $G = 8$ (`E10-11`, verified via 2,000 Monte Carlo draws within `0.02
 
 Three remedies fix this in practice: easy-to-hard dynamic curriculum filtering (discarding all-tie groups as in SARI and DAPO), replacing binary thresholds with smooth continuous scores (`1 - WER` or continuous `tIoU`), and enlarging $G$ or dropping standard-deviation division to prevent noisy blowups.
 
-2. **Single-metric risk**. If elongated syllables improve recognition scores, a model may sacrifice prosody for reward. The next example illustrates the possibility with designed functions. Actual perception requires listening tests.
+2. **Single-metric risk**. If elongated syllables improve recognition scores, a model may sacrifice prosody for reward. The next example illustrates the possibility with designed functions. Assess perceived quality separately in blind listening tests.
 
 In 2D speaking-style space $\boldsymbol{\theta} = (u_c, u_d)$ ($u_c \ge 0$ genuine articulation clarity, $u_d \ge 0$ robotic drawl), experiment `E10-12` tracks this analytically:
 
@@ -544,7 +544,7 @@ When omni backbones scale from dense 7B models to sparse Mixture-of-Experts arch
 
 Inside sparse MoE, a `0.01%` router weight tweak can flip boundary tokens from Expert A to Expert B, jolting single-token log-probabilities by `±1.5+` and launching token ratios $\rho_{j,t} = e^{\Delta \ln \pi}$ into the dozens.
 
-Across a 128-token reply, isolated positive and negative flips largely cancel out. By a quick Central Limit Theorem check, `10%` independent flips (`~12.8` steps) with std `1.15` have summed log-std $\sqrt{12.8} \times 1.15 \approx 4.11$; dividing by `128` via the geometric mean collapses per-step log-diff std down to **`4.11 / 128 ≈ 0.032`**! GSPO moves both importance ratios and clipping to this **length-normalized sequence geometric mean**.
+Model the routing contributions to successive log-probability differences as independent. At each step a flip occurs with probability 10%. Conditional on a flip, the contribution has mean zero and standard deviation 1.15. Otherwise it is zero. Over 128 steps we expect 12.8 flips, giving a sum with standard deviation $\sqrt{12.8}\times 1.15\approx4.11$. Averaging reduces this to $4.11/128\approx0.032$. GSPO clips at the sequence level using a geometric mean of ratios. This dampens isolated fluctuations without guaranteeing the same sequence distribution as $\pi_{\mathrm{old}}$.
 
 **Minimal Router-Flip Example**: Take two 5-token replies whose old log-probabilities sit at `0`, with MoE routing-flip log-differences $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0.0, 0.0)$ and $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0.0, 0.0)$.
 
@@ -575,9 +575,9 @@ $$
 \tag{10-18}
 $$
 
-Readers often ask: **why must $\varepsilon_{\mathrm{GSPO}}$ shrink three orders of magnitude from PPO/GRPO's `0.2` down to `3e-4–4e-4`?** Check two lines of math: on an $L = 500$-token audio reply, a tiny `+0.001` per-token log-shift already pushes joint sequence likelihood up by $e^{500 \times 0.001} = e^{0.5} = \mathbf{1.65\times}$ (`65%` drift).
+**Why use a narrower clipping interval for the sequence ratio in this example?** Consider an audio reply of $L=500$ tokens. If every token gains $0.001$ in log probability, the joint likelihood ratio reaches $e^{500\times 0.001}=e^{0.5}\approx 1.65$, an increase of about $65\%$.
 
-Taking the 500th root makes $s_j = e^{0.001} = \mathbf{1.001}$ look deceptively tiny! Leaving $\varepsilon = 0.2$ on $s_j$ would permit joint sequence drift up to $e^{0.2 \times 500} = e^{100}$—disabling the trust region completely. Hence GSPO tightens $\varepsilon_{\mathrm{GSPO}}$ as $O(1/L)$ to the $10^{-4}$ scale (asymptotic variance proof in Appendix C §22.1).
+The 500th root gives $s_j=e^{0.001}\approx 1.001$. With $\varepsilon=0.2$, the upper clipping endpoint $s_j=1.2$ corresponds to a joint sequence ratio of $1.2^{500}=e^{500\ln 1.2}\approx e^{91.16}$. Clipping the surrogate does not impose a hard bound on the actual ratio. To keep the log ratio at this endpoint of constant order, one can scale $\varepsilon_{\mathrm{GSPO}}$ as $O(1/L)$. The $10^{-4}$ scale below is one choice. See Appendix C §22.1.
 
 **Degenerate-limit & simulation check (`E10-13`)**: At sequence length $|y_j| = 1$, $s_j(\theta) \equiv \rho_{j,1}(\theta)$, recovering single-step GRPO identically.
 
@@ -603,7 +603,7 @@ Both 16 kHz mono clips below share explicit export gain **`0.737657`** (diagnost
 | [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `2.56 s` | `-15.964` / `-1.412` | Unguarded GRPO / DiffRO instability: frame-to-frame $f_0$ jump RMS surges to **`63.31 Hz`** (**`18.09×`** roughness inflation) with severe warble and rhythmic stutter glitches at **`0.86–1.06 s`** and **`1.62–1.82 s`** |
 | [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `2.56 s` | `-15.789` / `-4.965` | Sequence-level GSPO + tuned DiffRO aligned speech: frame-to-frame $f_0$ delta RMS holds steady at **`3.50 Hz`** with smooth formants, zero warble, and zero stutter glitches |
 
-> **Failure Boundary**: Running token-level GRPO on sparse MoE omni models without routing replay triggers routing-flip spikes, heavy spurious clipping, and divergence; conversely, leaving GSPO's clip bound at PPO's `0.2` instead of tightening to $10^{-4}$ disables trust-region protection and causes catastrophic off-policy drift.
+> **Failure boundary.** With routing replay disabled on a sparse MoE model, expert switches can cause spikes in individual token ratios. With GSPO and a fixed $\varepsilon=0.2$, the joint ratio corresponding to the same clipping endpoint changes exponentially with length. Compare sequence length distributions alongside clipping rates.
 
 <a name="sec-10-4-3"></a>
 
@@ -738,7 +738,7 @@ The decision matrix below aligns every preference and RL method from §10.3–§
 | **SimPO** (`2405.14734`) | Offline pairs, **no $\pi_{\mathrm{ref}}$** | Length normalization fixes duration bias; saves VRAM | No reference anchor; high $\beta_{\mathrm{SimPO}}$ causes drift | Expressive TTS / podcasts with wide duration spread |
 | **KTO / TKTO** (`2402.01306` / `2510.05799`) | **Unpaired** binary feedback + $\pi_{\mathrm{ref}}$ | Directly mines production thumbs-down logs; token-level fixes | Sensitive to class balance and $z_0$ estimation | Live TTS telemetry error correction & rare-word repair |
 | **GRPO** (R1-AQA / Audio-R1 / Hibiki-Zero) | Online $G$ rollouts + verifier + $\pi_{\mathrm{ref}}$ | Eliminates Critic VRAM; optimizes WER/tIoU directly | All-tie zero-variance collapse, length bias, MoE jitter | Dense-backbone audio QA, timestamping, translation |
-| **DAPO / Dr. GRPO / SAPO / CISPO** | Online $G$ rollouts + dynamic filter/soft gate | Fixes tie waste, length bias & clipped reflection grads | Needs tuned clip-high or dynamic batch throughput | Long-CoT acoustic reasoning & multi-step voice tools |
+| **DAPO / Dr. GRPO / SAPO / CISPO** | Online $G$ rollouts + dynamic filter/soft gate | Address stalled updates on ties, length bias or zero surrogate gradients from hard clipping | Needs tuned clip-high or dynamic batch throughput | Long-CoT acoustic reasoning & multi-step voice tools |
 | **GSPO** (Qwen3-Omni, `2507.18071`) | Online $G$ rollouts + sequence ratio | Eliminates sparse MoE routing-flip variance spikes | Clip bound must tighten to $10^{-4}$ (never `0.2`) | Post-training large sparse MoE omni models |
 | **Flow-GRPO / DanceGRPO / DMOSpeech 2** | ODE→SDE flow rollouts + acoustic metrics | Enables online RL on continuous flow & few-step TTS | Over-large SDE noise erodes high-frequency fidelity | Rectified Flow / CFM speech and SFX synthesis |
 | **DiffRO** (CosyVoice 3, `2507.05911`) | Frozen token MTR + Gumbel-Softmax | Bypasses vocoder decoding; low-variance analytical grads | Cold $T_g$ explodes; frozen MTR adversarial blind spots | Multi-objective discrete-token TTS alignment |
@@ -969,7 +969,7 @@ Before launching multimodal SFT, preference optimization, or audio RL at cluster
 5. **DPO length risk**. A negative margin indicates a current ranking error. Check post-training duration distributions on matched content at different speaking rates.
 6. **GRPO ties**. Ties zero the surrogate derivative. The total gradient also depends on KL.
 7. **Proxy risk**. WER may miss robotic drawl. Check human listening scores separately.
-8. **Token-level GRPO on MoE or mismatched GSPO clipping**: Token-level GRPO without routing replay suffers `60×` routing-flip spikes on sparse MoE, while GSPO using `0.2` instead of $3\times 10^{-4}\text{–}4\times 10^{-4}$ disables trust-region stability.
+8. **Sparse MoE ratio spikes and GSPO clipping.** Check whether routing changes produce token-level spikes. In the long-sequence example above, compare the joint ratios corresponding to $\varepsilon=0.2$ and $\varepsilon=4\times 10^{-4}$ alongside the averaged ratios.
 9. **Cold DiffRO variance blowup & ZeRO-3 Talker deadlocks**: Setting $T_g \le 0.1$ in DiffRO sends variance past REINFORCE into divergence; running DeepSpeed ZeRO-3 without disabling conditional audio output heads risks cross-rank communication deadlocks.
 10. **Pure RLVR "answering-machine" trap & noisy Flow-GRPO SDE**: Over-optimizing closed-form RLVR in open spoken chat strips prosody and empathy via the Verifiable Reward Trap; excessive SDE noise in Flow-GRPO degrades high-frequency acoustic fidelity.
 
@@ -1163,7 +1163,7 @@ Cascading source separation with progressive acoustic and text gates dramaticall
 
 Holding stages 1–5 of `E10-04` fixed over the same $4,000$ wild clips, sweep the final DNSMOS gate across $2.0$, $2.5$, $3.0$, $3.5$, and $4.0$. Compare duration retention, clean precision, and mean retained DNSMOS across all five points, explaining why $3.0$ marks the industrial knee.
 
-**Try Changing Parameters**: Compare marginal cost (hours lost per `+1%` precision gained) between `3.0` and `3.5` in `emilia_threshold_sweep()`, and decide which stage justifies `3.5`.
+**Try Changing Parameters**. Compare thresholds `3.0` and `3.5` in `emilia_threshold_sweep()`. How many hours of speech are lost on average per percentage point of purity gained? For which use cases is raising the threshold to `3.5` worthwhile?
 
 <details>
 <summary>💡 Hint</summary>

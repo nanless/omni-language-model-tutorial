@@ -357,7 +357,7 @@ $$\mathrm{RTF} = \frac{T_{\mathrm{proc}}}{T_{\mathrm{hop}}}, \qquad \mathrm{RTFx
 $$\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} = \frac{T_{\mathrm{win}}}{T_{\mathrm{hop}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right). \tag{1-10}$$
 
-退化极限自检：无窗重叠（$T_{\mathrm{win}} = T_{\mathrm{hop}}$）时两种口径重合；存在重叠时（本例 $25 / 10 = 2.5\times$）必致严重误判。推流 60 秒后，本例队列将真实积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后。
+退化极限自检：无窗重叠（$T_{\mathrm{win}} = T_{\mathrm{hop}}$）时两种口径重合；有重叠时，按窗长归一化会低估负载。本例中，低估倍数为 $25 / 10 = 2.5\times$，掩盖了处理超时。推流 60 秒后，本例队列将真实积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后。
 
 设第 $i$ 帧开工前的等待为 $W_i$，处理耗时为 $C_i$，到达间隔为 $H$，单位均为 ms。令 $W_1=0$。下一帧到达时，尚未完成的工作量为 $W_{i+1}=\max(0,W_i+C_i-H)$。若规定每帧在下一帧到达前完成，则每一步都要满足 $W_i+C_i\le H$。
 
@@ -378,7 +378,7 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 
 ### 1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布
 
-Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 **$200\ \mathrm{ms}$**。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身就需要超过 $600\ \mathrm{ms}$——为什么准备一个词要 $600\ \mathrm{ms}$，接话停顿却只有 $200\ \mathrm{ms}$？答案在于人脑在对方话音未落前约 $400\ \mathrm{ms}$ 就已经提前猜出句尾并悄悄起跑；而级联系统被迫等对方彻底闭嘴、再干等 $300\ \mathrm{ms}$ 静音确认后才开跑，从机制上就慢了一大拍。
+Stivers 等人（2009）对十种语言的实证研究显示，人类自然对话的典型轮次停顿集中在约 **$200\ \mathrm{ms}$**。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身就需要超过 $600\ \mathrm{ms}$——为什么准备一个词要 $600\ \mathrm{ms}$，接话停顿却只有 $200\ \mathrm{ms}$？答案在于人脑在对方话音未落前约 $400\ \mathrm{ms}$ 就已经提前猜出句尾并悄悄起跑；而级联系统被迫等对方彻底闭嘴、再干等 $300\ \mathrm{ms}$ 静音确认后才开跑，从机制上就慢了一大拍。
 
 反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和（依次为语音活动与话轮终点检测 VAD/EOT、ASR、LLM、TTS 与网络传输）：
 
@@ -749,7 +749,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 <details>
 <summary>✅ 最终答案</summary>
 
-**失效边界**：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会在上线后引发不可逆的延迟雪崩。
+**失效边界**：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会低估负载，可能掩盖持续超时造成的队列积压。
 
 </details>
 

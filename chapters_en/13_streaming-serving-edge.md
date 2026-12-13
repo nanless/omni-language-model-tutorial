@@ -235,7 +235,7 @@ Before diverging on topology, modern speech and omni serving engines build on th
 
 Cross-GPU disaggregation splits an omni pipeline into independently scaled stage pools, matching each stage to its ideal parallelism and GPU count. Yet it introduces an inter-stage transport problem text-only engines never faced.
 
-In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker passes the Talker not 4-byte integer token IDs, but **high-dimensional continuous hidden states** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to discrete token-ID bandwidth is:
+In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker sends the Talker **high-dimensional continuous hidden states** $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:
 
 $$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$
 
@@ -705,7 +705,7 @@ The table below condenses each engineering module in this chapter into a one-sen
 | **Serial Single-GPU Co-Location or Imbalanced SM Split** | Ultra-low concurrency ($C = 1\text{–}2$) lab tests | Serial LM + vocoder sharing halves p99 goodput under HoL blocking at high concurrency; starving the Codec partition (e.g., `116/16 SM`) triggers vocoder starvation | Use `vLLM-Omni` / `SGLang-Omni` cross-GPU disaggregation for large clusters; use `VoxServe` balanced SM splits (e.g., `100/32 SM`) + full-GPU urgent preemption on single GPUs |
 | **Uniform Full-Model INT4 & Text-Only Acceptance** | Text-only QA LLMs with no waveform synthesis | The LLM hits the lexical blindspot at 6-bit (text-score interval includes zero while emotion drops `-3.71 pp`); encoder `W4A4` destroys fricatives; full-INT4 vocoders drop PESQ from `3.21` to `2.32` with metallic buzz | Enforce the three-subsystem law: LLM quantized with paralinguistic probes; encoder in FP16/INT8/`W4A8`; vocoder in FP16/FP32 or `T-Mimi` (last 2 layers + head FP32) |
 | **Aggressive 1-Step Distillation & Naive Early Exit** | Straight flows and short steady-state utterances | Undistilled 2-step Euler flies off curved flows; unrefreshed text-style early exit snowballs autoregressive speech KV drift | Target the 2–4 NFE sweet spot with MeanFlow / `IntMeanFlow` / Shortcut / LSD; pair early exit with `SPAR-K` periodic full refresh and `Triage` / `AudioTETRIS` pruning |
-| **Unshifted Sliding KV & Blind ANE 4-bit Offload** | Very short single-turn prompts or pure CPU/Metal runs | Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; Apple ANE silently falls back to GPU on INT4 weights | Use `4000/3500` hysteresis eviction + synchronized RoPE suffix left-shift; keep ANE offloads in FP16/INT8 and explicitly partition STFT/Mel off Qualcomm NPU |
+| **Unshifted Sliding KV & Blind ANE 4-bit Offload** | Very short single-turn prompts or pure CPU/Metal runs | Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; INT4 workloads assigned to Apple ANE can silently fall back to the GPU | Use `4000/3500` hysteresis eviction + synchronized RoPE suffix left-shift; keep ANE offloads in FP16/INT8 and explicitly partition STFT/Mel off Qualcomm NPU |
 
 <a name="sec-13-6-2"></a>
 
@@ -1250,7 +1250,7 @@ Run `chapter13_experiments.py` to reproduce `E13-15` (seed `1215`, `audiotetris_
 
 Evaluate both dynamic mechanisms in Eq. `(13-21)` (cross-check via `chapter13_experiments.py`):
 
-1. Over 120 streaming frames on a 32-layer model exiting at layer $L_{\mathrm{exit}} = 16$ (shallow drift $\delta_{\mathrm{sh}} = 0.06$, coupling $\lambda_{\mathrm{kv}} = 0.94$, refresh reset $\kappa_{\mathrm{ref}} = 0.08$), compare continuous early exit against `SPAR-K` full-depth refresh every $P = 4$ frames on peak drift and layer compute saved;
+1. Over 120 streaming frames on a 32-layer model exiting at layer $L_{\mathrm{exit}} = 16$ (shallow drift $\delta_{\mathrm{sh}} = 0.06$, coupling $\lambda_{\mathrm{kv}} = 0.94$, refresh reset $\kappa_{\mathrm{ref}} = 0.08$), compare continuous early exit after a full-depth first frame against `SPAR-K` full-depth refresh every $P = 4$ frames on peak drift and layer compute saved;
 2. Consider a 32-layer FP16 cache with 8 KV heads, $d_k = 128$ and $S = 16384$. Approximate per-head allocation with two budgets. Keep $25\%$ in the first 12 layers and $60\%$ in the remaining 20. Calculate the resulting memory usage and percentage saved.
 
 <details>

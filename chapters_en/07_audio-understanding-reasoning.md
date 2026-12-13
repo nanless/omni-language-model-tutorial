@@ -465,7 +465,7 @@ By contrast, **Step-Audio-R1.5** (`arXiv:2604.25719`, 32B **closed weights**; Ap
 
 To escape this trap, Step-Audio-R1.5 shifts to rubric-based **Generative-RM Audio RLHF** (Chapter 10 §10.5), achieving a **`77.97`** 8-benchmark average—including **`79.03`** on **`MMSU`**, **`98.30`** on **`Big Bench Audio`**, **`77.90`** on **`MMAU`**, and **`41.15%`** on **`Audio MultiChallenge`** (`arXiv:2512.14865`). Note that `77.97` is an 8-benchmark average, whereas Step-Audio-R1's `83.6` above is a 5-task speech-to-text reasoning average; the two use different scopes and must not be subtracted.
 
-2. **Audio-DeepThinker (`arXiv:2604.18187`) — Progressive emergence without CoT cold start**. Avoiding expensive synthetic CoT SFT cold starts, Audio-DeepThinker uses a two-stage progressive verifiable-reward curriculum (black-box RL interface in Chapter 10) to elicit acoustic thinking from **zero synthetic CoT SFT**. Internal circuit analysis further reveals that alignment preserves lower acoustic perception while reshaping upper-layer MoE expert routing.
+2. **Audio-DeepThinker (`arXiv:2604.18187`) and two-stage reasoning training**. The authors start with an instruction-tuned model and apply no additional supervised fine-tuning on chains of thought. Stage 1 uses a hybrid reward comparing generated and reference reasoning chains on basic audio QA. Stage 2 uses only a language model as the judge on harder acoustic examples. Chapter 10 covers optimization. The authors find that the main changes occur in upper-layer MoE routing.
 3. **Audio-R1 (`arXiv:2610.34609`) — Self-supervised acoustics as free verifiable rewards**. Because labeled acoustic reasoning data is scarce, Audio-R1 turns three classic self-supervised acoustic tasks—**Identity Detection**, **Masked Region Inpainting**, and **Temporal Ordering**—into zero-annotation, zero-judge verifiable QA rewards. Forced to inspect raw physical signals to solve these hard tasks, the model transfers acoustic reasoning zero-shot to unseen AQA benchmarks.
 
 <a name="sec-7-4-4"></a>
@@ -522,7 +522,7 @@ As `E07-06` proved, compressing 100 Hz spectra to 12.5 Hz merges 110 ms pulses i
 
 - **High-rate segment replay (`replay_segment(t1, t2)`)**: scan globally at low frame rate, then re-encode `[t1, t2]` at 50–100 Hz to recover fast pulse counts and note attacks.
 - **Spectrogram cropping & bandpass zoom (`spectrogram_crop(t1, t2, f_lo, f_hi)`)**: isolate narrowband alarms, whistles, or harmonics masked by broadband ambience.
-- **Acoustic probes & prompted separation (`pitch_onset_probe` / Ch. 8 §8.4 handoff)**: extract exact $f_0$ contours or invoke prompted separation (such as SAM Audio) to strip interferers before answering, converting test-time compute from text rumination into signal re-inspection.
+- **Acoustic probes & prompted separation (`pitch_onset_probe` / Ch. 8 §8.4 handoff)**: extract $f_0$ contours or onset envelopes, or invoke prompted separation (such as SAM Audio) to strip interferers before answering, converting test-time compute from text rumination into signal re-inspection.
 
 The 4-step tool-augmented trace below illustrates how active inspection bypasses 12.5 Hz front-end counting collapse:
 
@@ -543,7 +543,7 @@ Modern audio reasoning now splits cleanly into three complementary regimes match
 | **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 10 §10.5) | Unifies deep reasoning (`MMSU 79.03`, `Big Bench Audio 98.30`, 8-bench `77.97`) with natural prosodic dialogue |
 | **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Measure TTFA and audio multiple-choice accuracy separately. Chapters 11–12 cover asynchronous integration of tool results and longer reasoning |
 
-> **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—induces textual surrogate drift and visual dominance past ~100 tokens, hurts long-audio multi-hop accuracy, and degrades natural prosody via the Verifiable Reward Trap.
+> **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—can lead to textual surrogate drift and visual dominance as reasoning grows longer, hurting multi-hop accuracy on long audio and degrading natural prosody via the Verifiable Reward Trap.
 
 ---
 
@@ -693,7 +693,7 @@ $$
 \tag{7-19}
 $$
 
-This restores harmful-audio refusal with zero perturbation on benign audio representations (noise-robust hardening appears in `Rebellion` `arXiv:2511.09682`; full safety and deepfake governance live in Chapter 17). Complementarily, **`Steering Where to Listen`** (`arXiv:2606.11400`) holds audio fixed and contrasts text prompts to steer temporal cross-attention directly onto target event spans without weight updates.
+When its denominator is nonzero, Eq. (7-19) preserves the component of the hidden state in the selected benign subspace. Effects on ordinary audio understanding still need evaluation. For noise robustness, see `Rebellion` `arXiv:2511.09682` and see Chapter 17 for safety and deepfake governance. Complementarily, **`Steering Where to Listen`** (`arXiv:2606.11400`) holds audio fixed and contrasts text prompts to steer temporal cross-attention directly onto target event spans without weight updates.
 
 In `E07-16`, training a 20D overcomplete `AudioSAE` on 12 superposed acoustic concepts in 8D space achieves reconstruction $R^2 = 0.9628$, mean sparsity $L_0 = 3.638$, and monosemantic recovery **`MCC = 0.9660`**. Steering one hallucination latent via Eq. (7-18) ($\alpha = -0.15$) slashes hallucination rate from `1.000` to **`0.050`** (**`95.0%`** cut) while maintaining clean speech retention at **`1.000 → 1.000`**; `SARSteer` Eq. (7-19) drops benign safe-subspace drift from naive `0.6802` to exact **`0.000000`**.
 
@@ -704,10 +704,10 @@ In `E07-16`, training a 20D overcomplete `AudioSAE` on 12 superposed acoustic co
 Connect **Figure 39** and **Figure 112** as a three-step surgical workflow—locate the layer, prove causation, then steer cleanly:
 
 1. **Figure 39 left panel (a) — read the 12-layer probing gradient**: Shallow layers (1–4, peaking at Layer 2) encode low-level acoustics and pitch; middle layers (6–9) encode phoneme identity and boundaries; deep layers (9–11) encode lexical meaning and syntax. The Layer 12 blue dashed dip reflects final-layer regression back toward the masked pretraining target (U-shaped speaker re-emergence is verified separately in `E07-13`).
-2. **Figure 39 right panel (b) — track suppression strength $\gamma = 1 - \alpha$ in Eq. (7-18)**: Horizontal $\gamma = 0$ is no steering, and the vertical dotted line $\gamma = 1.0$ marks hard zeroing ($\alpha = 0$). Non-speech hallucination rate (solid green, left axis) drops steeply while clean-speech $\Delta\mathrm{WER}$ (dashed red, right axis) stays nearly flat through $\gamma \approx 1.3$. The marked operating point **`γ = 1.25 (Eq. 7-18 α = -0.25)`** cancels Eq. (7-17)'s $L_1$ shrinkage residual—cutting hallucinations ~**70%** with WER intact—whereas over-steering past $\gamma > 1.8$ degrades clean speech.
+2. **Figure 39 right panel (b) — track suppression strength $\gamma = 1 - \alpha$ in Eq. (7-18)**: Horizontal $\gamma = 0$ is no steering, and the vertical dotted line $\gamma = 1.0$ marks hard zeroing ($\alpha = 0$). Non-speech hallucination rate (solid green, left axis) drops steeply while clean-speech $\Delta\mathrm{WER}$ (dashed red, right axis) stays nearly flat through $\gamma \approx 1.3$. The marked operating point **`γ = 1.25 (Eq. 7-18 α = -0.25)`** cancels Eq. (7-17)'s $L_1$ shrinkage residual—cutting hallucinations ~**70%** with almost no change in WER—whereas over-steering past $\gamma > 1.8$ degrades clean speech.
 3. **Figure 112 — walk the three-stage closed loop**: **① Layer Probing & Logit Lens** maps attribute depth → **② Activation Patching** overwrites corrupted states with clean activations and measures $\Delta\mathrm{Logit}$ to separate probe correlation from causal routing → **③ AudioSAE & Monosemantic Steering** splits polysemantic $\mathbf{x}$ via Eq. (7-17) $\mathbf{z} = \operatorname{ReLU}(\mathbf{W}_{\mathrm{enc}}(\mathbf{x}-\mathbf{b}_{\mathrm{dec}})+\mathbf{b}_{\mathrm{enc}})$ into distinct latents (laugh, whisper, hallucination) and applies Eq. (7-18) $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$ (paired with `SARSteer` orthogonal ablation) for surgical, low-side-effect edits.
 
-> **Failure Boundary**: Intervening directly on a layer solely because of high linear-probe accuracy without verifying causal $\mathrm{IE}(\ell) > 0$—or applying hard zero-clamping under excessive $L_1$ sparsity causing dead latents and shrinkage residue—fails to suppress hallucinations reliably and degrades phonetic and paralinguistic fidelity.
+> **Failure Boundary**: Intervening directly on a layer solely because of high linear-probe accuracy without checking whether patching improves the target logit margin in this comparison ($\mathrm{IE}(l)>0$)—or applying hard zero-clamping under excessive $L_1$ sparsity causing dead latents and shrinkage residue—fails to suppress hallucinations reliably and degrades phonetic and paralinguistic fidelity.
 
 ---
 

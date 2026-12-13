@@ -183,7 +183,7 @@ $$\begin{aligned}
 
 When $\mathbf{z}_e = \mathbf{z}_q$, $\lambda = 1$ and $\mathbf{R} = \mathbf{I}$, collapsing back to standard STE. `E03-06` verifies orthogonality and forward errors of **$4.44 \times 10^{-16}$** on `[2.0, 0, 0]` vs. `[0, 1.5, 0]`, with backward gradient exact **`[0.0, -0.75, 0.0]`**.
 
-> **Section Failure Boundary**: Multi-discriminator training without gradient balancing and with excessive adversarial weight induces high-frequency hiss; naive VQ at large vocabulary sizes ($V \ge 4096$) without EMA resets, SimVQ, or spherical normalization routinely collapses below $25\%$ utilization within thousands of steps.
+> **Section Failure Boundary**: Multi-discriminator training without gradient balancing and with excessive adversarial weight can induce high-frequency hiss; naive VQ at large vocabulary sizes ($V \ge 4096$) without EMA resets, SimVQ, or spherical normalization routinely collapses below $25\%$ utilization within thousands of steps.
 
 ---
 
@@ -545,7 +545,7 @@ Because ultra-low-rate generative decoders intentionally relax sample-exact phas
 
 ### 3.4.3 Variable Frame Rate (VFR), the RDPP Quadrilemma, and Acoustic BPE
 
-**An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE**: Take 8 consecutive acoustic tokens `[a, a, a, a, b, c, c, d]`. A fixed grid consumes 8 slots. **Variable Frame Rate (VFR)** merges steady runs into `[a×4, b×1, c×2, d×1]` (4 units, $2\times$ shorter), while **Acoustic BPE** merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the encoder emits the first `a`, **it must wait until frame 5 (`b`) arrives to know whether the run was four `a`s or five `a`s**—injecting variable lookahead jitter proportional to vowel length!
+**An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE**: Take 8 consecutive acoustic tokens `[a, a, a, a, b, c, c, d]`. A fixed grid consumes 8 slots. **Variable Frame Rate (VFR)** merges steady runs into `[a×4, b×1, c×2, d×1]` (4 units, $2\times$ shorter), while **Acoustic BPE** merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the run-length encoder receives the first `a`, **it must wait until frame 5 (`b`) arrives to know whether the run was four `a`s or five `a`s**—injecting variable lookahead jitter proportional to vowel length!
 
 Non-uniform compression therefore shines mostly in offline long-context audio and high-throughput synthesis:
 
@@ -672,7 +672,7 @@ These $2$ deterministic $16\ \mathrm{kHz}$, $2.56\ \mathrm{s}$ harmonic vowel st
 | [`ch03_chunk_hard_click.wav`](../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav) | $-8.28$ / $-1.41$ | **`1.0580`** / **`57.38×`** | Harsh periodic "tick, tick" pops every `0.16 s` (`0.16 / 0.32 / 0.48 s...`) |
 | [`ch03_chunk_ola_smooth.wav`](../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav) | $-8.45$ / $-1.41$ | **`0.0555`** / **`3.06×`** | `16 ms` complementary Hann OLA removes pops, cutting seam jump $19\times$ |
 
-> **Auditory Takeaway**: Offline vocoder weights can never be shipped with stateless hard chunking. Prefer zero-overhead ring caches whenever weights are natively causal (Mimi / Code2Wav), and reserve overlap plus complementary Hann OLA for non-causal checkpoints.
+> **Auditory Takeaway**: Offline vocoder weights can never be shipped with stateless hard chunking. Prefer ring buffers that reuse convolution states to avoid redundant computation when the model is natively causal (Mimi / Code2Wav), and reserve overlap plus complementary Hann OLA for non-causal checkpoints.
 
 <a name="sec-3-5-4"></a>
 
@@ -845,7 +845,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 <details>
 <summary>💡 Hint</summary>
 
-1. Shifting $28$ entries to $+6.0$ prevents them from winning any nearest-neighbor lookup, leaving only $4/32 = 12.5\%$ active initially.
+1. Shifting $28$ entries to $+6.0$ makes them unlikely to be selected. This batch has an initial utilization of $4/32 = 12.5\%$.
 2. Track how dead-code resets respawn cold entries onto active batch vectors across the 4 steps.
 
 </details>

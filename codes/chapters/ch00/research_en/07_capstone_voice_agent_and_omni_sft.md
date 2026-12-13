@@ -30,7 +30,7 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 | **Tier 1 · Single 24 GiB** | 1×RTX 4090 / L4 / A10G | Local ASR/TTS + full Workshop 1 loop | `Qwen2.5-Omni-7B` LoRA (`r=16`, BF16) or `Qwen3-ASR-1.7B` SFT & FP8 |
 | **Tier 2 · Multi-GPU** | 2×48 GiB L40S / 2×80 GiB H100 | Multi-stream load & dual-brain serving | `Qwen2.5-Omni-7B` / `Fun-Audio-Chat-8B` ZeRO-2/3 + `vLLM-Omni`/`SGLang-Omni` |
 
-Hard release gates (any single failure blocks launch):
+If any release gate fails, block the launch. If the version is already deployed, roll it back.
 
 - **Workshop 1**: Edge stereo V2V `p50 <= 320 ms`, `p95 <= 400 ms`, `p99 <= 550 ms`, barge-in stop `<= 250 ms`, backchannel false-interruption `< 5%`, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit `>= 80%`.
 - **Workshop 2**: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI `>= -0.05`; Red Line 2 pinned-normalizer bilingual `MER <= 8.0%` and a gain of at least 1 pp, text drop `<= 1.5 pp`, Mandarin $f_0 < 50\ \mathrm{cents}$, and `SIM-o >= 0.75`; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} < 0.70$ and `TTFA p95 <= 400 ms`; Red Line 4 quantized SER drop `<= 2.0 pp`, SI-SDR drop `<= 1.5 dB`, and FP16/FP32 vocoder tails; Gate 5 zero `NC`/`GPL-3.0` and watermark survives transcoding.
@@ -1393,7 +1393,7 @@ if __name__ == "__main__":
 
 ### 3.4 Production Quantized Deployment: Cloud FP8 & Edge Fallback (`[C-Isolated GPU Recipe]`)
 
-Deploy Thinker linear layers in FP8 while keeping audio encoders and vocoder tail layers in BF16/FP16, paired with local edge failover for WAN jitter or quota trips:
+After the audit passes, use FP8 only for the Thinker’s linear layers in the cloud. Keep the audio encoder and final vocoder layers in BF16/FP16 and provide local fallback for network jitter.
 
 ```bash
 # Cloud A: vLLM-Omni FP8 server + Prometheus SLO check (alert if TTFA p95 > 400 ms)

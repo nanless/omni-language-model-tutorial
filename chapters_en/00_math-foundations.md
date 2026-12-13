@@ -127,7 +127,7 @@ Beware the **multi-frame decibel averaging trap**: because $\log_{10}$ is strict
 
 ### 0.1.3 Real Dot Products, Cosine Similarity & Numerically Stable Softmax
 
-Encoders and language models represent every acoustic frame or token as a vector $\mathbf{a}, \mathbf{b} \in \mathbb{R}^d$. Directional alignment independent of vector norm is measured by **cosine similarity**:
+Encoders and language models represent every acoustic frame or token as a vector $\mathbf{a}, \mathbf{b} \in \mathbb{R}^d$. For two nonzero vectors, **cosine similarity** measures directional alignment independently of their lengths:
 
 $$\langle \mathbf{a}, \mathbf{b}\rangle = \mathbf{a}^\top \mathbf{b} = \sum_{i=1}^{d} a_i b_i, \qquad \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a}^\top \mathbf{b}}{\lVert\mathbf{a}\rVert_2\,\lVert\mathbf{b}\rVert_2} \in [-1, 1], \qquad \lVert\mathbf{a}\rVert_2 = \sqrt{\sum_{i=1}^{d} a_i^2}.\tag{0-4}$$
 
@@ -344,7 +344,7 @@ Each extra bit adds $20\log_{10} 2 \approx 6.0206\ \mathrm{dB}$, while $\mathrm{
 <details>
 <summary>💡 Hint</summary>
 
-Subtract the maximum logit $m = \max_k z_k = 4.0$ before exponentiating to prevent `float16` overflow, then scale by $T_{\mathrm{temp}}$ to form partition function $Z_T$.
+Subtract the maximum logit $m = \max_k z_k = 4.0$ and divide the differences by $T_{\mathrm{temp}}$. Then exponentiate and sum to form $Z_T$. The shift prevents `float16` exponential overflow.
 
 </details>
 

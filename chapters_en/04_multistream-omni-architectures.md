@@ -602,7 +602,7 @@ Organized across **compact edge, cloud sparse MoE, and vision-only control**, th
 
 1. **Read total vs. active bars in panel (a)**: The lower four dense models (Moshi 7.7B to Qwen2.5-Omni 11B) have equal gray and blue bars (100% active); the upper four sparse MoEs wake only **`5%–15%`** per step (`LongCat` 27B/560B, `Qwen3` Thinker 3.3B/30.5B).
 2. **Read panel (b)'s axes and lower-right sweet spot**: **x-axis is BF16 static weight VRAM (proportional to total params)**; **y-axis is active params per decode step (governing latency)**! Red dense circles sit trapped along the diagonal, while green sparse MoE diamonds leap into **`↘ Lower-right (high capacity + low decode latency)`**.
-3. **Budget for the whole package.** Figure 23(b) counts 30.5 billion Thinker parameters, about 57 GiB at BF16. The 35.3 billion parameters of the full bundle use $35.3\times10^9\times2=70.6\times10^9$ bytes, or 65.75 GiB. An 80 GiB card leaves 14.25 GiB for KV caches, activations and runtime allocations. Extra usage of 10 GiB fits, while 16 GiB exceeds capacity. Both figures are hypothetical.
+3. **Budget for the whole package.** Figure 23(b) counts 30.5 billion Thinker parameters, about 57 GiB at BF16. The 35.3 billion parameters of the full bundle use $35.3\times10^9\times2=70.6\times10^9$ bytes, or 65.75 GiB. An 80 GiB card leaves 14.25 GiB for KV caches, activations and runtime allocations. Extra usage of 10 GiB fits, while 16 GiB exceeds capacity. Both figures are hypothetical. Measure peak overhead at the target number of concurrent sessions.
 
 Why did **Meta Llama 4** (alongside **Chameleon** and **Emu3**) omit native audio from open weights? Porting 2D vision architectures to live speech faces three structural mismatches: (1) a **strict 1D causal clock** ticking every 40–80 ms; (2) **intertwined discrete semantics and continuous prosody**; and (3) **full-duplex simultaneous listen-and-speak dynamics** (Chapter 11).
 
@@ -673,7 +673,7 @@ Its four gates audit VRAM ceiling $V_{\max}$, first-audio latency $L_{\max}$, co
 | **On-device offline omni** | VRAM $<12\ \mathrm{GiB}$, commercial open, speech out | **MiniCPM-o 4.5** (Apache-2.0, 9B) | Avoid research-only Qwen2.5-Omni-3B |
 | **Private low-latency voice** | 80 GiB GPU, TTFA $<250\ \mathrm{ms}$, commercial open | **Qwen3-Omni-30B-A3B** (Apache-2.0) | BF16 weights 65.75 GiB. Measure KV and runtime peak separately. Consider FP8 or sharding if combined overhead exceeds 14.25 GiB. |
 | **Multi-hour AV QA (>2 h)** | Continuous audio $\ge 10\ \mathrm{h}$, 256K–1M | **Qwen3.5 / 3.8-Omni API** or pruning | Qwen3.5/3.8 are closed APIs with no public weights |
-| **On-device short-clip audio-to-text** | VRAM $<8\ \mathrm{GiB}$, clip $\le 30\ \mathrm{s}$, text/tools only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 caps clips at 30 s; 26B/31B and Llama 4 lack audio |
+| **On-device short-clip audio-to-text** | VRAM $<8\ \mathrm{GiB}$, clip $\le 30\ \mathrm{s}$, text output only | **Gemma 4 E2B/E4B**, **Phi-4-MM** | Gemma 4 caps clips at 30 s; 26B/31B and Llama 4 lack audio |
 
 <a name="sec-4-5-3"></a>
 

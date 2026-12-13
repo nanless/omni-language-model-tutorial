@@ -190,7 +190,7 @@ For engineers assembling general-audio pipelines for the first time, the table b
 
 ### 9.2.3 Four-Layer Data Licensing & Voice-Consent Provenance Gates
 
-The most frequent commercial compliance failure in open audio occurs when a repository ships under Apache-2.0 or MIT code while inheriting non-commercial or copyleft restrictions from upstream audio or teacher weights. Following the **Four-Layer Licensing Framework** in Chapter 14 §14.5 and `HB-06 §3`, every shard must compile four provenance fields into a hard CI gate before tokenization:
+A commercial compliance risk can be easy to miss when a repository ships under Apache-2.0 or MIT code while inheriting non-commercial or copyleft restrictions from upstream audio or teacher weights. Following the **Four-Layer Licensing Framework** in Chapter 14 §14.5 and `HB-06 §3`, every shard must compile four provenance fields into a hard CI gate before tokenization:
 
 1. **Layer 1 (Curation & Training Code License)**: Tools such as `Emilia-Pipe` (MIT), `ms-swift` (Apache-2.0), and `Lhotse` (Apache-2.0). Permissive tooling never grants commercial rights over output data.
 2. **Layer 2 (Teacher Pseudo-Labeler & Preprocessor Weights)**: Verify whether diarization, separation, or ASR teachers restrict commercial training on synthetic outputs. **`Streaming Sortformer v2`** (`arXiv:2507.18446`) is **CC-BY-4.0** (`v2.1` uses the NVIDIA Open Model License) and `pyannote/speaker-diarization-3.1` is **MIT** (`community-1` is CC-BY-4.0)—both commercially clean, unlike non-commercial offline `Sortformer v1`.
@@ -338,7 +338,7 @@ Figure 54 shares 4,000 simulated clips with Chapter 10 `E10-04` and `E10-05` (se
 
 ### 9.3.3 Sharded Streaming I/O, Dynamic Bucketing & Leak-Free Packing
 
-Curated million-hour corpora span tens to hundreds of terabytes. Feeding millions of loose `.wav` files straight into a PyTorch `DataLoader` immediately triggers two throughput bottlenecks: **filesystem metadata IOPS starvation** from random opens, and **quadratic attention padding waste** from mixing 4-second and 40-second clips inside fixed batches.
+Curated million-hour corpora span tens to hundreds of tebibytes (TiB). Feeding millions of loose `.wav` files straight into a PyTorch `DataLoader` immediately triggers two throughput bottlenecks: **filesystem metadata IOPS starvation** from random opens, and **quadratic attention padding waste** from mixing 4-second and 40-second clips inside fixed batches.
 
 For the I/O budget in `E09-08`, 100,000 clips averaging 256 KiB each occupy 25,000 MiB, about 24.41 GiB. Three random metadata operations per file give 300,000 operations. A volume sustaining 3,000 operations per second needs 100 s for metadata alone. Even ignoring payload transfer time, the effective rate cannot exceed 25,000 / 100 = 250 MiB/s.
 
@@ -532,7 +532,7 @@ Breaking down each stage's freeze/unfreeze boundary clarifies how the curriculum
 
 1. **Stage 1 (Encoder–Projector Alignment Warmup)**: Freeze the text LLM backbone completely and train audio encoders, vision encoders, and cross-modal projectors on ASR, audio captions, and image-text pairs. Computing cross-entropy strictly on text tokens aligns acoustic geometry before unfreezing prevents gradient shock.
 2. **Stage 2 (Four-Modality Interleaved Continual Pretraining)**: Unfreeze the backbone (or route via sparse MoE / MoLoRA adapters), combining unsupervised audio, synchronized A/V streams, interleaved speech-text, and **`45%–55%` pure text replay** while expanding context from `8k` toward `32k`, `256k`, or `1M+` tokens.
-3. **Stage 3 (Talker & Acoustic Codec LM Pretraining)**: For native speech output, train a decoupled Talker or Depth Transformer under a frozen Thinker to predict discrete acoustic codebooks from semantic hidden states or Inner Monologue prefixes.
+3. **Stage 3 (Talker & Acoustic Codec LM Pretraining)**: For native speech output, freeze the Thinker or decouple it from speech-output training. Train the Talker or Depth Transformer independently to predict discrete acoustic codebooks from semantic hidden states or Inner Monologue prefixes.
 4. **Stages 4–5 (Multimodal/Duplex SFT & RL Alignment)**: Covered in Chapter 10—establishing spoken chat conventions and turn boundaries before aligning reasoning and prosody via offline preference optimization, verifiable RL, and Rubric generative-RM Audio RLHF.
 
 Beginners often ask which modules stay frozen and what learning rates apply in each stage. The quick-reference matrix below summarizes standard industrial settings:

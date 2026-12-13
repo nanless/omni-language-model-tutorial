@@ -409,7 +409,7 @@ Across 2023–2026, audio watermarking progressed through **three distinct gener
 
 Read **Figure 135** across `(a) → (b) → bottom compliance bar`:
 
-1. **Left panel `(a)` (Post-hoc waveform watermark: `AudioSeal / WavMark / SynthID`)**: An external encoder adds weak high-frequency residuals without touching TTS weights. The red center box exposes the `AudioMarkBench` failure—EnCodec/Mimi quantization erases jagged residuals into a smooth curve, collapsing detection from the high teal bar to the washed red bar.
+1. **Left panel `(a)` (Post-hoc waveform watermark: `AudioSeal / WavMark / SynthID`)**: An external encoder can watermark the waveform without changing TTS weights. The red box and bars illustrate a possible drop in detection after re-encoding. `AudioMarkBench` reports high false-negative rates for some EnCodec configurations. Mimi requires separate testing.
 2. **Right panel `(b)` (Latent / token-native watermark: `Latent-Mark / NeuMark / Redwing`)**: Generation-time red-green biases or graph-Laplacian partitions embed marks inside core speech tokens and latent manifolds; after MP3/Opus or neural codec re-encoding, manifold statistics and $z$-tests still pass robustly (blue bar closely tracks teal).
 3. **Bottom compliance capsule**: EU (`EU AI Act`), California (`CA SB 942`), and China (`GB 45438`) all converge on dual-layer provenance (`C2PA metadata + robust WM`); full dates and penalty ceilings follow in §17.5.3.
 

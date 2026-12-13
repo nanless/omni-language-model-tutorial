@@ -151,7 +151,7 @@ Between 2024 and 2025, masked autoencoders (MAEs), contrastive self-supervision,
 
 ### 19.1.5 Failure Boundaries
 
-> **Failure Boundary**: Standard Voice Agents using fixed $500\text{–}800\ \mathrm{ms}$ silence cutoffs prematurely interrupt $>70\%$ of stuttering blocks exceeding $1\ \mathrm{s}$; fixed $30\ \mathrm{s}$ encoder windows clip trailing semantics on slow dysarthric speech below $60\ \mathrm{WPM}$; and in clinical respiratory modeling, random-split AUCs above $0.85$ routinely reflect hardware or site confounding unless subject, device, and hospital splits are strictly disjoint.
+> **Failure Boundary**. With fixed $500\text{–}800\ \mathrm{ms}$ silence cutoffs, premature interruption rates can exceed $70\%$ for speakers with mid-utterance blocks longer than $1\ \mathrm{s}$. At speaking rates below $60\ \mathrm{WPM}$, long dysarthric utterances can outlast a fixed $30\ \mathrm{s}$ encoding window and lose trailing words. In clinical respiratory modeling, random-split AUCs above $0.85$ may reflect hardware or site confounding. Check generalization with separate speakers, devices, and hospitals.
 
 ---
 
@@ -339,7 +339,7 @@ Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) connects a fine-
 
 #### 3. Bearing BPFO Domain-Shift Counterexample and DCASE Task 2 Anomaly Detection
 
-Full vibration-mechanics and Hilbert-envelope derivations for rotating machinery belong to the sister monograph *Microphone Array Signal Processing* (MASP Chapter 13); here we retain bearing acoustics strictly as a **high-frequency narrowband domain-shift counterexample** for audio foundation models. Because factories rarely gather labeled breakdown audio before failure, **DCASE Task 2** formalizes **Unsupervised Anomalous Sound Detection (UASD)** across load, RPM, and workshop-noise shifts.
+Full vibration-mechanics and Hilbert-envelope derivations for rotating machinery belong to the sister monograph *Microphone Array Signal Processing* (MASP Chapter 13). Here we retain bearing acoustics strictly as a **high-frequency narrowband domain-shift counterexample** for audio foundation models. In **DCASE Task 2**, **Unsupervised Anomalous Sound Detection (UASD)** uses only normal machine sounds to train the anomaly detector. At test time, it must detect faults despite changes in load, RPM, or workshop noise.
 
 > **Cross-Disciplinary First-Principles Physics: The "AM Radio" Analogy for Bearing BPFO and $\mathrm{pAUC}_{0.1}$**
 >

@@ -451,9 +451,9 @@
       "boundary": "本版不含原始录音。仅核公开说明，未访问受限数据，未评估诊断效力或监管适用性。",
       "text_sha256": {
         "zh": "a933a9b3d3f938f7cbf8699f317003685c03b9ff220f983bbba961d9b8357141",
-        "en": "08a0178c79492eef1bd3e0431f920805c648544833e193a987f8a9a13641cb17"
+        "en": "9ebe2fe6fa7953fba9065e74f7d98280d6534c67d0cc8b0989e4d671925edc53"
       },
-      "reading_sha256": "59cf2e03004b9fbce9a1b1f4745c6f7676fcf3062af6492178263d24991ae486"
+      "reading_sha256": "c7bde3b9374a4c1747b2e8c25894aba9c9d8ac9f0fccda2e112967cc9b94aefc"
     },
     {
       "id": "cache-price",
@@ -1551,10 +1551,10 @@
       "statement": "借助成对偏好和参考策略构造二分类目标，直接优化策略。",
       "boundary": "原论文讨论语言模型。音频序列的粒度和长度归一化属于附加设计。",
       "text_sha256": {
-        "zh": "f75995dd918debebd0d1d6947b7a684f78baaeb0eb69f3a2673781bb6ec5a0f7",
-        "en": "d10ddcb434e64061d03050736325e1b196984b83b374a77f09db9dd3774ebae4"
+        "zh": "395c89389423c5aa1415ba04dbfb53d65553813ae862563d6f63f13ffb928c0c",
+        "en": "9d57422ea31ce9bff718fc49f158c975e52a9ac77808830d58daf3dc10161300"
       },
-      "reading_sha256": "33961941927890ba52a11407c37e722cd8b943b87354232d8fc1b2a041f04805"
+      "reading_sha256": "1fea6257fdbd567c5d96494900a867a960ca4e00506efcdce7cd116be5d3f76b"
     },
     {
       "id": "grpo-outcome",

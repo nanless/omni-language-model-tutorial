@@ -745,7 +745,7 @@ Separating hop arrival period from overlapping window duration:
 <details>
 <summary>✅ Final Answer</summary>
 
-**Failure boundary**: Whenever streaming frames overlap, real-time audits must normalize by hop stride $T_{\mathrm{hop}}$; normalizing by window length hides runaway queue buildup until production deployment.
+**Failure boundary**: Whenever streaming frames overlap, real-time audits must normalize by hop stride $T_{\mathrm{hop}}$; using window length understates the load and can hide queue growth during sustained overload.
 
 </details>
 
