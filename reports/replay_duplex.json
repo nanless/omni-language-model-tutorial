@@ -1,0 +1,172 @@
+{
+  "browser": {
+    "status": "matched",
+    "recorded_utc": "2026-12-13T03:27:46+00:00",
+    "host": "Darwin",
+    "device": "none",
+    "route": "OfflineAudioContext",
+    "version": "Chrome/158.0.8127.108",
+    "driver_sha256": "bcdafb5f4ac0e52783b05cd5fc565ae0b95651d4ef3f8bff216c90b91ec0dfde",
+    "clock": "rendered PCM frames",
+    "sample_rate_hz": 16000,
+    "network": "offline page",
+    "warmup_clips": 1,
+    "events": 20,
+    "faults": 0,
+    "calibration_codes": 65536,
+    "negative_scale": 32768,
+    "positive_scale": 32767,
+    "last_code": 1,
+    "warmup": {
+      "through": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa",
+      "gated": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa"
+    },
+    "rows": [
+      {
+        "through": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa",
+        "gated": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa"
+      },
+      {
+        "through": "fb73a562b583a6b36c297d0da26dc878d3676cf73ea69d61767b1e9a44050248",
+        "gated": "fb73a562b583a6b36c297d0da26dc878d3676cf73ea69d61767b1e9a44050248"
+      },
+      {
+        "through": "f0e850b45ce7eb5124f0f91a4668a96a40b705fdf1a8901991b6a52f79f0e22f",
+        "gated": "cc2f1772adc612f14c490e9101bcd6dffa5dc72b9bde6d202f83df20d831cee5"
+      },
+      {
+        "through": "a040dc256c8d31a38abe452259a03f6c5c8865dc248f40299393af3845df5076",
+        "gated": "a040dc256c8d31a38abe452259a03f6c5c8865dc248f40299393af3845df5076"
+      },
+      {
+        "through": "8e0b7275ad27aa138df6dd5b33793e34a7391cdba7e91f2191e394ee1a3662e0",
+        "gated": "ebd69e4104a0dd5486be6cd434c2aec4dcaf1ba38947f3cd69cb9ef576f924ba"
+      },
+      {
+        "through": "a349c782b41c545285a369168ef62202c411d65c8a92eeac13f84fef75887597",
+        "gated": "a349c782b41c545285a369168ef62202c411d65c8a92eeac13f84fef75887597"
+      },
+      {
+        "through": "f288ade49f94a782990abf0e37fd594551af1d63fbb6603e3ad548e407fe2b07",
+        "gated": "7992425b3b3267daf4ab7758169f53026fc0b2c474444128e34ed20954a4d4ef"
+      },
+      {
+        "through": "e9045438ce9237f9389266f6a73f1dbefe566b7acdee12dee54993da3b8d6bb1",
+        "gated": "e9045438ce9237f9389266f6a73f1dbefe566b7acdee12dee54993da3b8d6bb1"
+      },
+      {
+        "through": "d5f7b139f4473f479d1da547834dcd3667ab59d3b9d728d8950329e164d0fe2c",
+        "gated": "2843d2eb1c44eff349f0b7277e9476f7a28957800fea7862ae866f971bfb4ee9"
+      },
+      {
+        "through": "cf911d10d820bf6ee1b8c00b7ca02f31d4034376c4d912577990f531c46c01f6",
+        "gated": "cf911d10d820bf6ee1b8c00b7ca02f31d4034376c4d912577990f531c46c01f6"
+      }
+    ]
+  },
+  "hardware_playback": {
+    "status": "unverified",
+    "events": null,
+    "faults": null
+  },
+  "human_conversation": {
+    "status": "unverified",
+    "events": null,
+    "faults": null
+  },
+  "assistive_technology": {
+    "status": "unverified",
+    "events": null,
+    "faults": null
+  },
+  "schema": 1,
+  "simulation": {
+    "status": "computed",
+    "device": "none",
+    "clock": "source PCM frames",
+    "network": "none",
+    "warmup_clips": 0,
+    "sample_rate_hz": 16000,
+    "channels": 2,
+    "source_frames": 51200,
+    "lead_frames": 320,
+    "mute_system_frames": [
+      20800,
+      24000
+    ],
+    "events": 20,
+    "faults": null,
+    "inputs": [
+      {
+        "file": "ch11_01_smooth_trp_200ms.wav",
+        "wav_sha256": "f105833a64452ec3e13a1c5f2dead3cfde61a6039fbb080ce2bfe816ab4d610e",
+        "changed_system_samples": 0,
+        "through": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa",
+        "gated": "1b284a7c6129aac1d62636cf5ed264d165fb88419b4d21ee1ee3aa19ad3f5daa"
+      },
+      {
+        "file": "ch11_02_sluggish_vad_1200ms.wav",
+        "wav_sha256": "f2c35e58d6b34165ba43df5b3f273e5e9345d3ef4ac0dac6a3ce819e70fb3a0c",
+        "changed_system_samples": 0,
+        "through": "fb73a562b583a6b36c297d0da26dc878d3676cf73ea69d61767b1e9a44050248",
+        "gated": "fb73a562b583a6b36c297d0da26dc878d3676cf73ea69d61767b1e9a44050248"
+      },
+      {
+        "file": "ch11_03_hesitation_premature_cutoff.wav",
+        "wav_sha256": "65c0e6d2845f132d009c8d49a21cdc18285b8e81740f34bbf698b7e26a3f7930",
+        "changed_system_samples": 3200,
+        "through": "f0e850b45ce7eb5124f0f91a4668a96a40b705fdf1a8901991b6a52f79f0e22f",
+        "gated": "cc2f1772adc612f14c490e9101bcd6dffa5dc72b9bde6d202f83df20d831cee5"
+      },
+      {
+        "file": "ch11_04_hesitation_eot_hold.wav",
+        "wav_sha256": "4a5d2cfdd77345b26d23edc694a29f64456c9bbcf579439e5af52b4bfa3f9646",
+        "changed_system_samples": 0,
+        "through": "a040dc256c8d31a38abe452259a03f6c5c8865dc248f40299393af3845df5076",
+        "gated": "a040dc256c8d31a38abe452259a03f6c5c8865dc248f40299393af3845df5076"
+      },
+      {
+        "file": "ch11_05_backchannel_through_dual.wav",
+        "wav_sha256": "8286f3a99a5cd8c48a207aeb2272cb731ee8a83ac8a44d2462b27f00eae51b25",
+        "changed_system_samples": 3200,
+        "through": "8e0b7275ad27aa138df6dd5b33793e34a7391cdba7e91f2191e394ee1a3662e0",
+        "gated": "ebd69e4104a0dd5486be6cd434c2aec4dcaf1ba38947f3cd69cb9ef576f924ba"
+      },
+      {
+        "file": "ch11_06_backchannel_false_halt.wav",
+        "wav_sha256": "fc449dfe6670ae5ded2214eee3dec07a6915a0384bb112e0b97f4c57f8dd660c",
+        "changed_system_samples": 0,
+        "through": "a349c782b41c545285a369168ef62202c411d65c8a92eeac13f84fef75887597",
+        "gated": "a349c782b41c545285a369168ef62202c411d65c8a92eeac13f84fef75887597"
+      },
+      {
+        "file": "ch11_07_true_bargein_yield.wav",
+        "wav_sha256": "7dd16b722dfac1aa4e9f00ab3904bfcf29fb18fa232c2494c2aeacc89fca2f59",
+        "changed_system_samples": 2398,
+        "through": "f288ade49f94a782990abf0e37fd594551af1d63fbb6603e3ad548e407fe2b07",
+        "gated": "7992425b3b3267daf4ab7758169f53026fc0b2c474444128e34ed20954a4d4ef"
+      },
+      {
+        "file": "ch11_08_echo_self_interrupt_loop.wav",
+        "wav_sha256": "567e94462696c6b6c5d4ab0e5f456070b43e0a359a1cae491812e00834005c05",
+        "changed_system_samples": 0,
+        "through": "e9045438ce9237f9389266f6a73f1dbefe566b7acdee12dee54993da3b8d6bb1",
+        "gated": "e9045438ce9237f9389266f6a73f1dbefe566b7acdee12dee54993da3b8d6bb1"
+      },
+      {
+        "file": "ch11_09_aec_clean_bargein.wav",
+        "wav_sha256": "2de95c6a85a83dfbdb1120dde6bcb02a84e19fca640ee652241c20f79af8abd2",
+        "changed_system_samples": 3200,
+        "through": "d5f7b139f4473f479d1da547834dcd3667ab59d3b9d728d8950329e164d0fe2c",
+        "gated": "2843d2eb1c44eff349f0b7277e9476f7a28957800fea7862ae866f971bfb4ee9"
+      },
+      {
+        "file": "ch11_10_personaplex_440hz_prefill.wav",
+        "wav_sha256": "fe2bcbe3a45d7cd6ca3f2a9eea41b966ba8e9af48b1cbc5e2401936464aa1cc4",
+        "changed_system_samples": 0,
+        "through": "cf911d10d820bf6ee1b8c00b7ca02f31d4034376c4d912577990f531c46c01f6",
+        "gated": "cf911d10d820bf6ee1b8c00b7ca02f31d4034376c4d912577990f531c46c01f6"
+      }
+    ]
+  }
+}
