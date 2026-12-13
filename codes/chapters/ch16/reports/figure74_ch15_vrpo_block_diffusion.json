@@ -4,7 +4,7 @@
   "chapter": "ch16",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+  "source_script_sha256": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch16/core/absorbing_mdlm_block.py": "f96bf1ce173cab7faba44b24f9867d5d3e003a02e956ad8b6c63bf378af4c636",
@@ -12,7 +12,7 @@
     "codes/chapters/ch16/core/discrete_diffusion_toy.py": "28bd7327d5dc9a98e4bcc006dd199a4c33cf50ac7920227a1c0971085ffb8db5",
     "codes/chapters/ch16/core/vrpo_antithetic.py": "b2f59d083027110ecb07f47d6e9b00540e24c408911ba09bfcb98f6d59729a43",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+    "scripts/make_quant_part2.py": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {

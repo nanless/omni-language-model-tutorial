@@ -4,17 +4,53 @@
   "chapter": "ch14",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+  "source_script_sha256": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "reports/benchmark_sources.json": "76b615b190ab125cc63cd6eeb9743e8cc06fd90b18a360be3b441654485abe4d",
     "reports/snapshots/2026-12.json": "ba36586df0559b5e479068ba500de090e7daa9c9b35b618255edad8144c3384b",
+    "scripts/asr_plot_data.py": "df776084fc1316638b0626e95789a5ee05e607ea982a72b523fcfa63137ed7cd",
+    "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
+    "scripts/book_manifest.json": "87fa20137407f83bd5da128576e4edd3ee50e8a9548e33c5015294d5bb69681b",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+    "scripts/make_quant_part2.py": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
     "snapshot_date": "2026-12-08",
     "asr_count": 6,
+    "asr_pairs": [
+      {
+        "model": "Canary-Qwen-2.5B",
+        "rtfx": 418.28,
+        "macro_wer_pct": 5.63
+      },
+      {
+        "model": "Granite-Speech-3.3-8B",
+        "rtfx": 145.42,
+        "macro_wer_pct": 5.74
+      },
+      {
+        "model": "Phi 4 Multimodal Instruct",
+        "rtfx": 151.1,
+        "macro_wer_pct": 6.02
+      },
+      {
+        "model": "Parakeet-TDT v2",
+        "rtfx": 3386.02,
+        "macro_wer_pct": 6.05
+      },
+      {
+        "model": "Parakeet-TDT v3",
+        "rtfx": 3332.74,
+        "macro_wer_pct": 6.32
+      },
+      {
+        "model": "Whisper-large-v3",
+        "rtfx": 145.51,
+        "macro_wer_pct": 7.44
+      }
+    ],
     "understanding_count": 11,
     "tts_count": 10,
     "codec_count": 11

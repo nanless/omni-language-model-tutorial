@@ -4,7 +4,7 @@
   "chapter": "ch18",
   "seed": 1709,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+  "source_script_sha256": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch18/core/avatar_rendering.py": "8a5e055d564554c97d329340fc0296d86b9af2d360eb1751cab3f547dac3cb02",
@@ -12,7 +12,7 @@
     "codes/chapters/ch18/core/multiclock_avatar_vla.py": "5b99713743b8b96d64a7ad4bd49161c9ff939a86b1f3931c7160fea2803e91cd",
     "codes/chapters/ch18/core/multiclock_sync.py": "316091cb9a2f4c06538232b04b6ab17fe76f9d563317c585bb06c13bc1ffa7ea",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "4fe5c9c7616c1991a76c7c802121959d253491546b675c2ff82e779dc39e44b9",
+    "scripts/make_quant_part2.py": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
