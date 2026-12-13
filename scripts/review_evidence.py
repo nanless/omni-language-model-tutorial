@@ -4,10 +4,12 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from datetime import date
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
@@ -18,6 +20,11 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 CH00 = Path("codes/chapters/ch00")
 ARXIV = re.compile(r"(?<![\d.])(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(v[1-9]\d*)?(?!\d|v\d)")
 SHA = re.compile(r"[a-f0-9]{40}")
+STANDARD = re.compile(
+    r"\b(?:RFC[ -]?\d{3,5}|GB(?:/T)?\s*\d{4,6}[-–]\d{4}|AES\d{2,3}-\d{4}|"
+    r"(?:ITU-[TR](?:\s+Recommendation)?\s+)?(?:BT\.1359(?:-1)?|G\.711|P\.(?:800|808|862)(?:\.\d+)?)|EBU\s+R\s?37)\b"
+)
+WEB_LINK = re.compile(r"""https?://[^\s)\]<>\x60'"\u3000-\u303f\u4e00-\u9fff\uff01-\uff60]+""")
 
 
 def read_json(path):
@@ -99,19 +106,37 @@ def documents(manifest):
                 yield (doc["id"], language), (path.as_posix(), (ROOT / path).read_text(encoding="utf-8").splitlines())
 
 
+def line_contexts(doc, lines):
+    """Identify where an ID occurs without treating a code comment as a heading."""
+    context, fence = "body", None
+    for number, line in enumerate(lines, 1):
+        if fence:
+            if re.fullmatch(r" {0,3}" + fence + r"\s*", line):
+                fence = None
+            yield number, line, "code"
+            continue
+        marker = re.match(r" {0,3}([~\x60])\1{2,}", line)
+        if marker:
+            fence = marker[1] + "{%d,}" % len(marker[0].strip())
+            yield number, line, "code"
+            continue
+        if line.startswith("## "):
+            if doc == "hb06" and line.startswith("## 4."):
+                context = "errata"
+            elif re.search(r"参考文献|延伸阅读|参考资料|\breferences\b|further reading", line, re.I):
+                context = "reading_list"
+            else:
+                context = "body"
+        elif doc == "appendix_b" and line.startswith("### "):
+            context = "reading_list" if line.startswith("### 21.2.5 ") else "body"
+        yield number, line, context
+
+
 def index_references(docs, denylist):
-    """Classify occurrence context only. Repeated links on the same line count once per spelling."""
+    """Repeated links on the same line count once per spelling."""
     hits = defaultdict(list)
     for (doc, language), (path, lines) in docs.items():
-        context = "body"
-        for number, line in enumerate(lines, 1):
-            if line.startswith("## "):
-                if doc == "hb06" and line.startswith("## 4."):
-                    context = "errata"
-                elif re.search(r"参考文献|延伸阅读|参考资料|references|further reading", line, re.I):
-                    context = "reading_list"
-                else:
-                    context = "body"
+        for number, line, context in line_contexts(doc, lines):
             for base, version in dict.fromkeys(ARXIV.findall(line)):
                 if base not in denylist:
                     hits[base].append(dict(reference=base + version, context=context,
@@ -119,19 +144,87 @@ def index_references(docs, denylist):
     return hits
 
 
-def claim_rows(ledger, docs, titles):
+def check_pin(row, repos):
+    """Check against the existing lock and reading, without fetching a repository."""
+    key, source = row["id"], row["source"]
+    repo = repos.get(row.get("upstream"))
+    require(repo and source, f"{key}: missing upstream link")
+    url, _, lines = source.partition("#")
+    files = [f for f in repo["files"] if f["url"].split("#")[0] == url]
+    require(files, f"{key}: stale or unread source path")
+    limits = re.fullmatch(r"L([1-9]\d*)(?:-L([1-9]\d*))?", lines)
+    require(limits and int(limits[1]) <= int(limits[2] or limits[1]), f"{key}: invalid source lines")
+    start, end = int(limits[1]), int(limits[2] or limits[1])
+    require(any(start <= int(f["lines"].split("-")[0]) and end >= int(f["lines"].split("-")[-1])
+                and f["blob_sha"] == row.get("blob_sha") for f in files),
+            f"{key}: source range or blob mismatch")
+
+
+def check_submission(row):
+    """A voice benchmark submission is a data citation, not a source-code checkout."""
+    key, record = row["id"], row["submission"]
+    require("upstream" not in row and "blob_sha" not in row and
+            re.fullmatch(r"https://github\.com/sierra-research/tau2-bench/blob/[a-f0-9]{40}/"
+                         r"web/leaderboard/public/submissions/[\w.-]+/submission\.json#L2-L[1-9]\d+",
+                         row["source"] or "") and SHA.fullmatch(record["blob_sha"]),
+            f"{key}: invalid submission reference")
+    scores = record["pass_1_pct"]
+    require(set(scores) == {"airline", "retail", "telecom"} and
+            all(type(v) in (float, int) and 0 <= v <= 100 for v in scores.values()),
+            f"{key}: invalid domain scores")
+    require(record["simulator"] in row["same_line"] and
+            f"{sum(scores.values()) / 3:.1f}%" in row["same_line"],
+            f"{key}: simulator or macro average mismatch")
+
+
+def terms_match(line, terms, patterns, ordered):
+    if not all(t in line for t in terms):
+        return False
+    offset = 0
+    for pattern in patterns:
+        match = pattern.search(line, offset)
+        if not match:
+            return False
+        if ordered:
+            offset = match.end()
+    return True
+
+
+def reading_digest(row):
+    """Fingerprint the evidence, including the reviewed wording on both sides."""
+    payload = {k: v for k, v in row.items() if k not in ("reading_sha256", "locations", "recorded_on")}
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def claim_rows(ledger, docs, titles, repos=None):
     date.fromisoformat(ledger["recorded_on"])
     claims = {}
+    body = {}
     for row in ledger["claims"]:
         key = row["id"]
         require(key and key not in claims, f"{key}: duplicate claim")
         require_text(row, ("statement", "boundary", "locator", "document"), key)
-        require(row["review"] in ("source_read", "prior_reading", "pending"), f"{key}: invalid review")
+        require(row["review"] in ("source_read", "prior_reading", "pending", "exercise_assumption"),
+                f"{key}: invalid review")
         source = row["source"]
-        if row["review"] != "pending":
+        require(source is None or isinstance(source, str), f"{key}: invalid primary source type")
+        if row["review"] == "exercise_assumption":
+            require(source is None and row.get("reference") is None, f"{key}: exercise cannot certify a source")
+        elif row["review"] != "pending":
             require(source and source.startswith("https://"), f"{key}: missing primary source")
-        if source and "arxiv.org/" in source:
+        host = urlsplit(source).hostname if source else None
+        if source:
+            require(source.startswith("https://") and host, f"{key}: invalid source URL")
+        if "submission" in row:
+            check_submission(row)
+        elif host == "github.com" or "upstream" in row or "blob_sha" in row:
+            if repos is None:
+                repos = upstream_rows(read_json(CH00 / "SOURCES.lock.json"), read_json("reports/upstream_readings.json"))
+            check_pin(row, repos)
+        if host == "arxiv.org" or (host and host.endswith(".arxiv.org")):
             require(row.get("reference"), f"{key}: missing arXiv reference")
+        ref = None
         if row.get("reference"):
             ref = ARXIV.fullmatch(row["reference"])
             require(ref and ref[1] in titles, f"{key}: invalid reference")
@@ -139,13 +232,43 @@ def claim_rows(ledger, docs, titles):
                                             re.escape(ref[0]) + r"(?:#.*)?", source),
                     f"{key}: source and version disagree")
         terms = row["same_line"]
-        require(terms and all(isinstance(t, str) and t.strip() for t in terms), f"{key}: missing terms")
+        require(isinstance(terms, list) and terms and all(isinstance(t, str) and t.strip() for t in terms),
+                f"{key}: missing terms")
+        ordered = row.get("ordered", False)
+        require(isinstance(ordered, bool), f"{key}: expected boolean ordered flag")
+        # A changed score such as 16.89 must not silently match a checked 6.89.
+        patterns = [re.compile((r"(?<![\d.\-−])" if t[0].isdigit() else "") + re.escape(t) +
+                               (r"(?!\d|\.\d)" if t[-1].isdigit() else "")) for t in terms]
+        digests = row.get("text_sha256")
+        if ledger.get("schema") == 2 or "text_sha256" in row:
+            require(isinstance(digests, dict) and set(digests) == {"zh", "en"},
+                    f"{key}: missing bilingual text digests")
         locations = []
         for lang in ("zh", "en"):
             path, lines = docs[row["document"], lang]
-            matching = [f"{path}:{i}" for i, line in enumerate(lines, 1) if all(t in line for t in terms)]
+            if path not in body:
+                body[path] = [(i, line) for i, line, context in line_contexts(row["document"], lines)
+                              if context == "body"]
+            matching = []
+            for i, line in body[path]:
+                if not terms_match(line, terms, patterns, ordered):
+                    continue
+                if ref and ref[2]:
+                    versions = {v for base, v in ARXIV.findall(line) if base == ref[1] and v}
+                    require(not versions or versions == {ref[2]}, f"{key}: conflicting version in {path}:{i}")
+                matching.append((i, line))
             require(matching, f"{key}: cannot locate {terms} in {path}")
-            locations.extend(matching)
+            require(len(matching) == 1, f"{key}: ambiguous location in {path}: {[i for i, _ in matching]}")
+            line_number, passage = matching[0]
+            location = f"{path}:{line_number}"
+            if digests:
+                # Freeze only the cited line. Moving the passage or converting
+                # line endings is harmless. Changed wording needs a new reading.
+                current = sha256(passage.encode("utf-8")).hexdigest()
+                require(current == digests[lang], f"{key}: review changed text at {location}")
+            locations.append(location)
+        if digests:
+            require(row.get("reading_sha256") == reading_digest(row), f"{key}: changed evidence record")
         claims[key] = {**row, "locations": locations, "recorded_on": ledger["recorded_on"]}
     require(claims, "empty claim ledger")
     return claims
@@ -163,6 +286,65 @@ def lookup(query, titles, hits, claims):
                 claims=evidence, unlisted_claims="unassessed")
 
 
+def coverage(docs, hits, claims):
+    """Produce a review queue. A row can contain multiple assertions or multiple works."""
+    by_reference, by_location = defaultdict(list), defaultdict(list)
+    for key, row in claims.items():
+        if row["reference"]:
+            by_reference[ARXIV.fullmatch(row["reference"])[1]].append(key)
+        for loc in row["locations"]:
+            by_location[loc].append(key)
+
+    papers = {}
+    for base, occurrences in sorted(hits.items()):
+        papers[base] = dict(
+            spellings=sorted({o["reference"] for o in occurrences}),
+            contexts=Counter(o["context"] for o in occurrences),
+            languages=sorted({o["language"] for o in occurrences}),
+            claim_ids=by_reference.get(base, []),
+        )
+    rows = []
+    for (doc, lang), (path, lines) in docs.items():
+        for number, line, context in line_contexts(doc, lines):
+            if context == "code":
+                continue
+            kinds = []
+            standards = sorted(set(STANDARD.findall(line)))
+            if standards:
+                kinds.append("standard")
+            urls = []
+            for url in WEB_LINK.findall(line):
+                url = url.rstrip(".,:")
+                host = urlsplit(url).hostname
+                if (not host or host in {"arxiv.org", "nanless.github.io", "localhost", "127.0.0.1",
+                                         "example.com", "...", "…"} or host.endswith(".example.com")):
+                    continue
+                if url not in urls:
+                    urls.append(url)
+            if urls:
+                kinds.append("external_link")
+            if context == "reading_list" and re.match(r"^\d+[.)]\s", line) and not ARXIV.search(line):
+                kinds.append("reading_without_arxiv")
+            if kinds:
+                location = f"{path}:{number}"
+                rows.append(dict(location=location, language=lang, context=context, kinds=kinds,
+                                 standards=standards, urls=urls, line_claim_ids=by_location.get(location, [])))
+    scoped = {base for base, ids in by_reference.items() if any(claims[k]["review"] == "source_read" for k in ids)}
+    return dict(
+        counts=dict(indexed_titles=len(papers), titles_with_source_read_claims=len(scoped),
+                    locations_by_kind=Counter(k for r in rows for k in r["kinds"])),
+        papers=papers, other_locations=rows,
+        claim_status={key: row["review"] for key, row in claims.items()}, unlisted_claims="unassessed",
+    )
+
+
+def check_title_index(hits, titles):
+    require(set(hits) == set(titles) and all(t.strip() for t in titles.values()),
+            f"review title index changes: {sorted(set(hits) ^ set(titles))}")
+    one_sided = [base for base, rows in hits.items() if {r["language"] for r in rows} != {"zh", "en"}]
+    require(not one_sided, f"one-sided reference IDs: {sorted(one_sided)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -172,6 +354,7 @@ def main():
     group.add_argument("--reference", metavar="ARXIV_ID")
     group.add_argument("--claim", metavar="ID")
     group.add_argument("--list-claims", action="store_true")
+    group.add_argument("--coverage", action="store_true", help="List arXiv coverage and other source locations")
     try:
         args = parser.parse_args()
         repos = upstream_rows(read_json(CH00 / "SOURCES.lock.json"), read_json("reports/upstream_readings.json"))
@@ -182,13 +365,16 @@ def main():
             docs = dict(documents(manifest))
             hits = index_references(docs, set(manifest["denylisted_arxiv_ids"]))
             titles = read_json("reports/reference_titles.json")
-            require(set(hits) == set(titles) and all(t.strip() for t in titles.values()),
-                    f"review title index changes: {sorted(set(hits) ^ set(titles))}")
-            claims = claim_rows(read_json("reports/claim_readings.json"), docs, titles)
+            check_title_index(hits, titles)
+            ledger = read_json("reports/claim_readings.json")
+            require(ledger.get("schema") == 2, "expected claim ledger schema 2")
+            claims = claim_rows(ledger, docs, titles, repos)
             if args.reference:
                 result = lookup(args.reference, titles, hits, claims)
             elif args.claim or args.list_claims:
                 result = claims if args.list_claims else claims[args.claim]
+            elif args.coverage:
+                result = coverage(docs, hits, claims)
             else:
                 result = dict(offline_consistency="ok", upstreams=len(repos),
                               readings=Counter(r["source_review"] for r in repos.values()),

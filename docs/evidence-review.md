@@ -12,6 +12,9 @@
 .venv/bin/python scripts/review_evidence.py --reference 2510.07978v1
 .venv/bin/python scripts/review_evidence.py --claim E14-08
 .venv/bin/python scripts/review_evidence.py --list-claims
+.venv/bin/python scripts/review_evidence.py --coverage
+.venv/bin/python scripts/review_evidence.py --claim card-calibration
+.venv/bin/python scripts/review_evidence.py --claim rt-cap
 ```
 
 ## 从固定版本到复现实验
@@ -44,6 +47,36 @@
 
 `--check` 检查本地表格、锁定提交、题名集合、版本和双语定位。它不访问远端，不复算论文实验，也不判断命题是否从原文推出。价格、许可和临床用途需要在采用前重新核对相应版本、时间与适用范围。
 
+### 哪些地方还要查
+
+`--coverage` 按基础编号列出实际拼写、出现语境、语种和已登记的命题 ID。查到某篇论文时，先看 `claim_ids`，再用 `--claim` 阅读具体断言和边界。即使一篇论文已有核对记录，其他段落引用同一篇时也应单独审查。`--check` 要求中英文都能找到每个基础编号，允许不同语种的重复次数不同。
+
+`other_locations` 另列可检出的外部链接、标准编号及延伸阅读中无 arXiv 编号的数字列表行。它排除围栏代码、本地地址和部分示例域名。一行可能有多个来源，或者只是一条安装链接，多类线索也能重叠。`line_claim_ids` 只表示该行已有命题记录。无链接、无编号的自然语言引述仍需人工阅读。
+
+### 三个容易误读的例子
+
+| 命题 | 能核对的结论 | 容易越过的边界 |
+| --- | --- | --- |
+| `gap-panel` | [论文第 2 页](https://aclanthology.org/2025.acl-long.428.pdf#page=2)说明用户在说话后比较文字回答。 | 不能据此估计语音音质与通话满意度的相关性。 |
+| `card-calibration` | [Card 等的结果](https://www.nejm.org/doi/10.1056/NEJMoa2314132)分别描述首日 50 词、次日追加训练后的 125,000 词和后续交流速度。 | 把三者合并会让读者误以为半小时校准已产生最终表现。 |
+| `rt-hit`、`rt-miss`、`rt-cap` | [型号价目](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)给出每百万 token 的价格。第 12 章在固定用量下分别估算命中和失效时的通话费用。 | 图 52 的每分钟 0.470 美元预算上界缺少逐轮用量记录，保留为 `pending`。 |
+
+另看第 14 章矩阵 5。按 [Full-Duplex-Bench v3 第 4 节、表 2 和表 6](https://arxiv.org/html/2604.04847v1)，脚注中的 `gpt-realtime-1.5` 与 `gemini-3.1-flash-live-preview` 分别对应 GPT-Realtime 与 Gemini Live 3.1。后者的任务完成时间 4.25 秒需与接话率 78% 同读。HB-06 中 4-live 的 0.39 秒、79.6% 和 gpt-live-1 的 81.7% 来自其他记录，不能从这篇文章推断。
+
+[四份 τ³-Voice 提交](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions)用另一种方法核对。先看 `methodology.user_simulator`，再对零售、航空和电信的三个 `pass_1` 百分数做等权平均，最后才保留一位小数。v1.1 的 `tau-ava` 和 `tau-phonic` 与 v1.0 的 `tau-gpt` 和 `tau-livekit` 分开。LiveKit 这条使用 Nova-3、GPT-4.1 和 Aura。第 14 章单独列出的 FDB-v3 级联使用 Whisper、GPT-4o 和 TTS。上述数据文件只作为榜单出处，未将其纳入源码复现清单。
+
+`tau-repeat` 与 `tau-macro` 对应[原始 τ-bench](https://arxiv.org/html/2406.12045v1)。固定单个任务，独立重跑四次全部成功的概率为单次概率的四次方。若两个任务的单次成功概率为 0 和 1，逐任务乘方再平均得到 1/2，先平均再乘方只有 1/16。另见[语音论文](https://arxiv.org/html/2603.13686v1)的 pass@1。场景 `selection-s1` 与 `selection-s2` 标为 `exercise_assumption`，仅记录练习输入，不能拿去给实际系统排名。
+
+**MMAU 的检查点限定**。第 7 章与 HB-06 对应[固定榜单数据](https://github.com/Sakshi113/mmau_homepage/blob/6406a071c037a37213bf445fd8cc7b0aace9cda5/leaderboard_data_v15_parsed.json#L651-L673)。在 7B 的 MiMo-Audio 行，Test-mini 的 Sound 和 Avg 分别为 81.68% 与 74.70%。该条没有写明 Instruct 后缀，不能仅由榜单确认正文所用完整检查点名称。[作者报告表 8](https://arxiv.org/html/2512.23808v1)另列 MiMo-Audio-7B-Instruct 的 82.58 与 74.90，不应将两行合并。类似地，[Daily-Omni 榜单](https://lliar-liar.github.io/Daily-Omni/)在 Qwen3.5-Omni-Plus 脚注中限定了有效回答分母。
+
+### 如何复核改过的句子
+
+每条记录的 `same_line` 应在两语正文各命中一行。勘误、代码和参考书目不能替代正文。对表格中的指标和对应数字，设 `ordered` 为真可检出列序变化。固定仓库的链接还要核对提交、已读文件、行段和已有的 Git 文件标识。
+
+第二版记录格式用 `text_sha256` 绑定两种语言的原句。对命中行本身按 UTF-8 求 SHA-256，排除换行符，保留空格和标点。上下段插入文字不会改变该行摘要。若方向、措辞、数字或出处变化，先查原文版本和上下文，必要时修改命题与边界，再更新对应语言的摘要。摘要相同只能说明句子未变。命题已被删除、评级变更或段落之间的逻辑关系改变时，仍须人工确认。
+
+`reading_sha256` 再把原句摘要与命题、出处、版本、阅读状态和适用条件绑定。维护者复核后可用 [`reading_digest(row)`](../scripts/review_evidence.py) 计算该条记录的新摘要。它能提示误换论文、误改版本或误升评级。能同时改动记录与摘要的人也能生成新的匹配值，故此检查不能替代独立复核或来源认证。
+
 ## English
 
 Run the commands at the top from the repository root. Queries and checks are offline. The upstream list joins every lock entry with [reading notes and experiment records](../reports/upstream_readings.json). A passage may cover only the license header. A missing experiment means `not_run`, with data and dependencies assessed separately. An installation or a successful run cannot establish metric agreement. Use the fetcher's `--verify` to inspect local pins and `--dry-run` to preview selection. The C9-08 example above must fail without the required opt-in.
@@ -51,3 +84,21 @@ Run the commands at the top from the repository root. Queries and checks are off
 The [title index](../reports/reference_titles.json) supports discovery. Search a base arXiv ID for all versions or a suffixed ID for that specific revision. Other spellings are listed separately. The [claim ledger](../reports/claim_readings.json) distinguishes a passage read during this review (`source_read`), an earlier reading (`prior_reading`), and insufficient evidence (`pending`). Unlisted assertions remain unassessed. Follow `--claim E14-08` to [Table 3](https://arxiv.org/html/2510.07978v1) to compare the three parameter-filling scores with the single-task selection score. Their denominators differ.
 
 The checker validates local records and bilingual text locations. It cannot confirm external content, clinical suitability, license compliance, pricing or experiment results.
+
+### Reading the coverage report
+
+`--coverage` lists spellings, contexts, languages and claim IDs for each base identifier. Read each claim and its scope separately. One verified passage cannot validate every use of the same paper. The checker requires each indexed base ID to appear in both languages.
+
+`other_locations` flags external links, selected standard identifiers and numbered reading-list lines without an arXiv ID. Categories overlap. A line may contain several works or just an installation link. The scan skips fenced code and selected local or example hosts. It misses some unlinked prose references.
+
+For example, the [interaction study](https://aclanthology.org/2025.acl-long.428.pdf#page=2) asked participants to compare written answers. [Card et al.](https://www.nejm.org/doi/10.1056/NEJMoa2314132) reported separate stages of calibration, vocabulary expansion and later conversation. The [model pricing page](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) supplies token prices. Figure 52's upper budget assumption of USD 0.470 per minute remains pending because its per-turn usage is unavailable.
+
+In [Full-Duplex-Bench v3](https://arxiv.org/html/2604.04847v1), Section 4 identifies `gpt-realtime-1.5` and `gemini-3.1-flash-live-preview`. Read the latter's 4.25-second task completion time alongside its 78% turn-take rate in Tables 2 and 6. Values in HB-06 for 4-live and gpt-live-1 come from other records.
+
+In the [τ³-Voice submissions](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions), first hold the user simulator constant. Ava Zero and phonic-1.1 used v1.1, while gpt-live-1 and LiveKit used v1.0 for these rows. Average the three domain percentages before rounding. The LiveKit and FDB-v3 cascades use different components. The [original τ-bench definition](https://arxiv.org/html/2406.12045v1) averages all-success probabilities across tasks after exponentiation. The S1 and S2 selection exercises carry the separate status `exercise_assumption`, with no product validation implied.
+
+The [pinned MMAU leaderboard](https://github.com/Sakshi113/mmau_homepage/blob/6406a071c037a37213bf445fd8cc7b0aace9cda5/leaderboard_data_v15_parsed.json#L651-L673) names MiMo-Audio (7B). It gives 81.68% for Sound and 74.70% overall on Test-mini. It does not specify the Instruct suffix used in the chapter. [Table 8 of the model report](https://arxiv.org/html/2512.23808v1) separately lists 82.58 and 74.90 for MiMo-Audio-7B-Instruct. Do not merge these entries.
+
+Each claim must match one body line per language. The optional `ordered` flag also checks term order. For source code, compare the pinned repository, file, lines and available blob ID. Schema 2 records SHA-256 over each matching UTF-8 line, excluding its line ending. A changed hash calls for rereading the primary passage before updating the claim, its scope and the affected language's hash. A matching hash confirms only that the line itself is unchanged.
+
+`reading_sha256` binds the two text hashes to the claim, source, revision, status and scope. After reviewing an edit, use `reading_digest(row)` to compute the updated record hash. Someone changing both the record and its hash can still create a match. The check detects unintended changes and cannot authenticate a source.
