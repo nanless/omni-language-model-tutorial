@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -942,7 +942,7 @@ window.MathJax = {
 <p><strong>Unified ITU-R BT.1359 vs. EBU R37 Sign Convention</strong>: <a href="08_music-sfx-av-generation.html#sec-8-3">Chapter 8 §8.3</a> Eq. <code>(8-12)</code>, <a href="18_embodied-av-avatars-gui-agents.html#sec-18-2-1">Chapter 18 §18.2.1</a> Eq. <code>(18-4)</code>, and this appendix all adopt the identical <strong>ITU-R BT.1359 / EBU R37 audio-lead convention</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.</p>
 </blockquote>
 <ol start="4">
-<li><strong>Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution</strong>: For binary pass rate $p$ and group size $G$, and for $N_{\mathrm{aud}}$ audio tokens competing against a verbose text chain of length $L_{\mathrm{cot}}$:</li>
+<li><strong>Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution</strong>: For independent rollouts with binary pass rate $p$ and group size $G$, the first expression gives the probability of zero reward variance. For $N_{\mathrm{aud}}$ audio tokens competing against a text chain of length $L_{\mathrm{cot}}$, the equal-weight audio share provides a baseline. Learned attention can assign a smaller share:</li>
 </ol>
 <p id="eq-21-4" class="equation-anchor">$$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$</p>
 <ol start="5">
@@ -1356,12 +1356,13 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </details>
 <p><a id="e21-03"></a></p>
 <h4 id="e21-03-heading">E21-03: <code>[T3 Lab]</code> Layer 2 · Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse</h4>
-<p><strong>Problem</strong>: Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the $185\ \mathrm{Hz}$ speaker mean) against an acoustic Split-RVQ codec using <a class="eq-ref" href="#eq-21-2">Eq. (21-2)</a> for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.</p>
+<p><strong>Problem</strong>: Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the sample mean) against an acoustic Split-RVQ codec using <a class="eq-ref" href="#eq-21-2">Eq. (21-2)</a> for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.</p>
+<p>Use $u=n/19$ for $n=0,\ldots,19$. In Hz, the four trajectories are $220$, $150+85u$, $165-65\sin(\pi u)+15u$ and $250-120u$. Average all 80 samples to obtain $\bar f_0\approx183.9446\ \mathrm{Hz}$. The single-codebook reconstruction is $0.85\bar f_0+0.15 f_0$. Select the second CLI card, <code>E21-02</code>, for this exercise and the next.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Key Hook</strong>: Recall the tonal collapse mechanism from Chapter 19 <code>E19-02</code> and use $1\ \mathrm{semitone} = 100\ \mathrm{cents}$, $1\ \mathrm{octave} = 1{,}200\ \mathrm{cents}$; errors past $300\ \mathrm{cents}$ (&gt;3 semitones) inevitably merge lexical tone contours.</li>
-<li><strong>Common Pitfall</strong>: Signing off a single-codebook tokenizer based solely on English LibriSpeech WER or UTMOS, only to collapse on Mandarin/Cantonese four-tone probes.</li>
+<li><strong>Key Hook</strong>: Revisit <a href="03_neural-codecs-tokenizers.html#e03-20">Chapter 3 <code>E03-20</code></a>. A semitone spans $100$ cents and an octave $1{,}200$ cents. Raising a whole contour by $300$ cents preserves its shape. Flattening it loses the direction of pitch changes. Check these distortions separately.</li>
+<li><strong>Common Pitfall</strong>: Relying only on English LibriSpeech WER or UTMOS can hide confusion among the four Mandarin tone templates.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1394,7 +1395,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>A $357.96\ \mathrm{cents}$ error spans nearly $3.6$ semitones, collapsing half the four-tone templates into wrong neighbors. Split-RVQ shrinks error by $16.80\times$ to $21.31\ \mathrm{cents}$ ($\sim 0.2$ semitones). Triage raises <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code>, confirming tonal languages require explicit pitch or acoustic RVQ preservation.</p>
+<p>In this example the single-codebook error is $357.96$ cents, nearly $3.6$ semitones. Two of four contours match the wrong template. Split-RVQ yields $21.31$ cents, a factor of $16.80$ lower. The <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code> flag directs us to inspect the pitch path. Template matches alone cannot establish a human perception threshold.</p>
 </details>
 <p><a id="e21-04"></a></p>
 <h4 id="e21-04-heading">E21-04: <code>[T2 Derive]</code> Layer 2 · Streaming Vocoder Chunk-Boundary Click and Hann OLA Fix</h4>
@@ -1654,7 +1655,7 @@ $$</p>
 <tr>
 <td><code>E21-03</code></td>
 <td>Layer 2</td>
-<td>Ch 3 + Ch 19</td>
+<td>Ch 3 §3.3.4</td>
 <td>Four-tone $f_0$ RMSE: <code>357.96</code> vs. <code>21.31 cents</code> (<code>16.8×</code>)</td>
 <td><code>CODEC_TONAL_F0_COLLAPSE</code></td>
 </tr>
@@ -1879,7 +1880,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

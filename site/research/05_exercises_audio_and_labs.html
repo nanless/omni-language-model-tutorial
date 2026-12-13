@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -789,11 +789,11 @@ pip install -r requirements.txt
 <td style="text-align: left;">24 kHz 音频主时钟 × 25–30 fps 动作 × 10 Hz 机器人同步、EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 口型窗与 VoiceGuard &lt;100 ms 急停</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>第 19 章 · 声调、临床、神经与生物声学</td>
+<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>第 19 章 · 临床、神经与生物工业声学</td>
 <td style="text-align: center;"><code>E19-01</code>～<code>E19-11</code><br><strong>11 题</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
 <td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
-<td style="text-align: left;">普通话四声低码率 $f_0$ 坍塌、语码转换评估、口吃误截、临床混杂因素偏移、80 ms ECoG 解码与轴承 BPFO 故障频谱</td>
+<td style="text-align: left;">口吃误截、临床混杂因素偏移、80 ms ECoG 解码与轴承 BPFO 故障频谱</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>20_appendix-symbols-math.md</code><br>附录 A（查阅型）· 全局符号与数值陷阱</td>
@@ -896,7 +896,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;"><strong>新增数据清洗与塌缩对照</strong>：<code>ch09_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch09_emilia_cleaned_speech.wav</code>（46.9 dB 清洗语音）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（$f_0$ 33.57 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（8 代塌缩至 1.44 Hz、方差降 99.82%）</td>
+<td style="text-align: left;"><strong>新增数据清洗与塌缩对照</strong>：<code>ch09_wild_noisy_bgm_clipped.wav</code>（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs <code>ch09_emilia_cleaned_speech.wav</code>（46.9 dB 清洗语音）；<code>ch09_collapse_gen0_natural_prosody.wav</code>（$f_0$ 标准差为 33.57 Hz）vs <code>ch09_collapse_gen8_monotone.wav</code>（第 8 代标准差为 1.44 Hz，方差降 99.82%）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch10/audio/</code></strong></td>
@@ -979,7 +979,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 1</strong><br><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html"><code>lab01_mel_rvq_codec.html</code></a></td>
 <td style="text-align: center;"><code>★ 入门必做</code><br>单页交互</td>
-<td style="text-align: center;"><code>00a</code>、第 2、3、18 章</td>
+<td style="text-align: center;"><code>00a</code>、第 2、3、19 章</td>
 <td style="text-align: left;"><code>原始参考 (PCM) / Q=1 / Q=2 / Q=4 / Q=8</code> 切换 + <code>toneToggle</code> 普通话四声复选框；固定增益 <code>0.28</code> 本地 16 kHz WAV 试听；$f_0$/$F_1$ 量化轨迹画布与码率 / SNR 指标</td>
 <td style="text-align: left;"><strong>普通话四声轮廓反例</strong>：在 <code>Q=1 (75 bps)</code> 极低码率下，连续上升/全降基频被压成 2 档粗糙阶梯（<code>F0=26.9%</code>），听感声调明显拉平</td>
 <td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
@@ -995,7 +995,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 3</strong><br><a href="../../assets/readme/lab/lab03_flow_matching_ode.html"><code>lab03_flow_matching_ode.html</code></a></td>
 <td style="text-align: center;"><code>★★ 架构进阶</code><br>单页交互</td>
-<td style="text-align: center;">第 6、8、12 章</td>
+<td style="text-align: center;">第 6、8 章，少步蒸馏见第 13 章</td>
 <td style="text-align: left;"><code>OT-CFM / VP-SDE / 2-step MeanFlow</code> 三范式 + NFE 滑块（<code>1–32</code>）+ CFG 滑块（<code>1.0–8.0</code>）+ Oracle 参考音开关；2D 共振峰 $(F_1, F_2)$ 轨线与频谱双画布 + 固定增益 <code>0.24</code> 试听</td>
 <td style="text-align: left;"><strong>双反例</strong>：A. <strong>CFG $w_{\mathrm{cfg}}=8.0$ 过冲</strong>诱发刺耳金属削波（<code>clip=42.0%</code>）；B. <strong>2 步朴素 Euler 弯曲扩散坍缩</strong>（切至 2 步 MeanFlow 即时对照）</td>
 <td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch13/core/consistency_pruning_toy.py</code></td>
@@ -1003,7 +1003,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 4</strong><br><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html"><code>lab04_duplex_latency_bargein.html</code></a></td>
 <td style="text-align: center;"><code>★ 入门必做</code><br>单页交互</td>
-<td style="text-align: center;"><code>00a</code>、第 9、10 章</td>
+<td style="text-align: center;"><code>00a</code>、第 11、12 章</td>
 <td style="text-align: left;"><code>级联管线 (1150 ms)</code> vs <code>原生全双工 (320 ms)</code> 架构切换 + <code>发送提问 / 立即打断 / 重置</code> + <code>cafeToggle</code>；五态机面板、V2V 延迟瀑布（标示 200 ms 人类轮次间隔）与回滚事件日志</td>
 <td style="text-align: left;"><strong>咖啡馆回馈词误打断反例</strong>：用户在背景噪中说“嗯/对”，级联能量 VAD 触发 <code>false_barge_in</code> 误切 620 ms，原生全双工保持 <code>DUAL</code> 平滑续说</td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code><br><code>ch12/core/latency_simulator.py</code></td>
@@ -1012,14 +1012,14 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 5</strong><br><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html"><code>lab05_grpo_diffro_alignment.html</code></a></td>
 <td style="text-align: center;"><code>★★★ 算法深潜</code><br><strong>4 个聚焦标签页</strong></td>
 <td style="text-align: center;">第 10 章、附录 C</td>
-<td style="text-align: left;">拆分为 <strong>4 个聚焦标签页</strong>：① <strong>Tab 1</strong> WER reward hacking 盲听与韵律护栏（<code>w_pro</code>）；② <strong>Tab 2</strong> GRPO 零方差坍塌与 GSPO 序列级 MoE 稳态（<code>G, p, σ_R</code>）；③ <strong>Tab 3</strong> DiffRO 温度旋钮（<code>T_g</code>）偏差–方差曲线；④ <strong>Tab 4</strong> DuplexPO 手术掩码（<code>λ_FCDR, W_i</code>）防语音税</td>
+<td style="text-align: left;"><strong>Tab 1</strong> WER 奖励投机 A/B 试听与 DuplexPO 掩码 · <strong>Tab 2</strong> GRPO 零方差 · <strong>Tab 3</strong> GSPO 与 GRPO 的路由稳定性 · <strong>Tab 4</strong> DiffRO 温度与直通方差</td>
 <td style="text-align: left;"><strong>双反例</strong>：A. <strong>全相同奖励组零方差坍塌</strong>（$\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$）；B. <strong>单指标 WER reward hacking</strong>（实听平调机械腔）</td>
 <td style="text-align: left;"><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Lab 6</strong><br><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><code>lab06_quantization_vram_spatial.html</code></a></td>
 <td style="text-align: center;"><code>★★★ 部署深潜</code><br><strong>2 个聚焦标签页（<code>6A / 6B</code>）</strong></td>
-<td style="text-align: center;">第 12、14 章</td>
+<td style="text-align: center;">第 13、15 章、附录 C</td>
 <td style="text-align: left;">拆分为 <strong><code>6A / 6B</code> 双聚焦标签页</strong>：<strong><code>6A</code>（第 13 章）</strong> 7B / 30B-A3B 三子系统独立精度与 H100 显存并发计算器；<strong><code>6B</code>（第 15 章）</strong> 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听</td>
 <td style="text-align: left;"><strong>双反例</strong>：A（<code>6A</code>）. <strong>声码器全 INT4 量化</strong>（PESQ 跌至 2.32 并实听金属电流底噪）；B（<code>6B</code>）. <strong>FOA 单声道混缩</strong>（有功声强归零、声像坍缩正中）</td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch15/core/spatial_foa_bridge.py</code></td>
@@ -1106,7 +1106,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

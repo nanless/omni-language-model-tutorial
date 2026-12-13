@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -667,7 +667,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 <tr>
 <td style="text-align: left;"><strong><code>--freeze_vit true --freeze_aligner true</code></strong></td>
 <td style="text-align: left;">Protects pretrained visual and audio-alignment towers during small-sample cold starts</td>
-<td style="text-align: left;">Unfreezing everything with &lt;1k clips corrupts general perception; unfreeze <code>freeze_aligner=false</code> plus text replay only for new dialects/domains</td>
+<td style="text-align: left;">On a small cold-start dataset, unfreezing all layers may degrade general perception. For new dialects or acoustic domains, try <code>freeze_aligner=false</code> with text replay.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Text replay ratio $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
@@ -950,7 +950,7 @@ swift rlhf \
 </tbody>
 </table></div>
 <h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
-<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 <code>§10.4–11.5</code>):</p>
+<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 <code>§10.4–10.5</code>):</p>
 <ul>
 <li><strong>Continuous Flow-Matching Online RL (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code>)</strong>: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying <code>F5R-TTS</code> <code>arXiv:2504.02407</code>).</li>
 <li><strong>Few-Step Distillation + Metric RL (<code>DMOSpeech</code> <code>arXiv:2410.11097</code> / <code>DMOSpeech 2</code> <code>arXiv:2507.14988</code>)</strong>: Combines <code>DMD2</code> distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.</li>
@@ -1443,7 +1443,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

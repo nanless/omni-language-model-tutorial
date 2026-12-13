@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -750,10 +750,10 @@ $$</p>
 <h3 id="sec-7-2-1">7.2.1 From Point to Landscape: Four Representative Architectural Milestones (Full Lineages in HB-02 &amp; HB-06)</h3>
 <p>Early pioneers (<strong>LTU / LTU-AS</strong> and <strong>Pengi</strong>) established the end-to-end "audio encoder + lightweight projector + instruct LLM" recipe. Subsequent 2023–2026 advances did not merely scale parameters—they systematically solved four engineering bottlenecks (<strong>missing non-speech</strong>, <strong>brittle task tags</strong>, <strong>short windows</strong>, and <strong>text forgetting</strong>) across four milestone tracks:</p>
 <ol>
-<li><strong>SALMONN (<code>arXiv:2310.13289</code>) — Curing speech bias and task overfitting</strong>. Pairs Whisper and BEATs frame-by-frame through a window-level Q-Former ($0.34\ \mathrm{s}$ windows, see Chapter 2 §2.4.3) into a LoRA-tuned backbone. Equally influential is its diagnosis of <strong>task overfitting</strong>: after standard multitask SFT, models default to rote transcription on unseen instructions; brief <strong>activation tuning</strong> on a small set of long-story and cross-modal reasoning samples lifts LoRA suppression and restores open generalization.</li>
+<li><strong>SALMONN (<code>arXiv:2310.13289</code>) — Curing speech bias and task overfitting</strong>. Pairs Whisper and BEATs frame-by-frame through a window-level Q-Former (about $0.33\ \mathrm{s}$ per window in the paper, or $0.34\ \mathrm{s}$ for $17$ frames at $50\ \mathrm{Hz}$ in Chapter 2 §2.4.3) into a LoRA-tuned backbone. Equally influential is its diagnosis of <strong>task overfitting</strong>: after standard multitask SFT, models default to rote transcription on unseen instructions; brief <strong>activation tuning</strong> on a small set of long-story and cross-modal reasoning samples lifts LoRA suppression and restores open generalization.</li>
 <li><strong>Qwen2-Audio &amp; Qwen3-Omni-Captioner (<code>arXiv:2407.10759</code>, <code>2509.17765</code>) — Natural instructions and low-hallucination captioning</strong>. Qwen2-Audio (8.2B) dropped manual task tags to unify voice chat and acoustic analysis under natural language. Open-weight <strong>Qwen3-Omni-30B-A3B-Captioner</strong> (Apache-2.0) specializes in low-hallucination fine-grained audio captioning, serving as a core synthetic caption teacher in Chapters 10a and 11.</li>
 <li><strong>Audio Flamingo 3 &amp; AF-Next (<code>arXiv:2507.08128</code>, <code>2604.10905</code>) — 30-minute long audio and temporal grounding</strong>. Evolving from sliding-window CLAP to unified single-tower <strong>AF-Whisper + lightweight MLP</strong>, <strong>AF-Next</strong> extends continuous comprehension to <strong>30 minutes</strong> with timestamp-anchored <strong>Temporal Audio CoT</strong> (note its noncommercial weights license <code>L12</code>; see Chapter 14 for commercial auditing).</li>
-<li><strong>Anti-forgetting &amp; efficient 5 Hz open tracks (DeSTA2.5-Audio, MiDashengLM-7B, Fun-Audio-Chat)</strong>. <strong>DeSTA2.5-Audio</strong> (<code>2507.02768</code>) lets the base LLM self-generate 5M <code>DeSTA-AQA5M</code> alignment targets to prevent external labels from eroding text reasoning. <strong>MiDashengLM-7B</strong> (<code>2508.03983</code>, Apache-2.0) combines a 5 Hz <code>Dasheng</code> encoder with general-caption pretraining for ~<code>4x</code> faster TTFT and <code>20x</code> throughput, while <strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>, Apache-2.0) uses 5 Hz dual-resolution tokens for high-efficiency audio QA and voice chat.</li>
+<li><strong>Anti-forgetting &amp; efficient 5 Hz open tracks (DeSTA2.5-Audio, MiDashengLM-7B, Fun-Audio-Chat)</strong>. <strong>DeSTA2.5-Audio</strong> (<code>2507.02768</code>) lets the base LLM self-generate 5M <code>DeSTA-AQA5M</code> alignment targets to help preserve text reasoning. <strong>MiDashengLM-7B</strong> (<code>2508.03983</code>, Apache-2.0) downsamples audio tokens to 5 Hz and speeds up first-token generation by up to <code>4x</code> over Qwen2.5-Omni-7B. In Table 13 throughput is <code>3.2x</code> at equal batch size 8. The 20.2x figure compares batch sizes 512 and 8. Meanwhile, <strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>, Apache-2.0) uses 5 Hz dual-resolution tokens for high-efficiency audio QA and voice chat.</li>
 </ol>
 <p>Full backbone architectures for <strong>Kimi-Audio</strong>, <strong>Mistral Voxtral</strong> (40-min window), <strong>Qwen3.5-Omni</strong> (256K hybrid MoE), and <strong>MiMo-Audio</strong> reside in Chapter 4. For local recipes covering additional models (<code>GAMA</code>, <code>MiDashengLM-Gen/Spatial</code>) plus the complete 20+ model selection matrix and license ledger, consult <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>; the milestone card below summarizes the main text:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Milestone Track / Representative Systems (Access))"><table>
@@ -799,7 +799,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-7-2-2">7.2.2 General Audio Understanding and Reasoning Leaderboards (2025–2026 Snapshot)</h3>
-<p>When reading audio understanding leaderboards, the first pitfall to avoid is <strong>MMAU version and mode drift</strong>. Original MMAU (<code>arXiv:2410.19168</code>) contains 1,000 four-way <code>test-mini</code> questions; label corrections later produced <strong><code>MMAU-v05.15.25</code></strong>, and direct decoding differs sharply from <code>+Think</code> mode—for example, <code>MiMo-Audio-7B-Instruct</code> spans over 20 percentage points across original vs. <code>v05.15.25</code> splits, so never compare raw scores across versions.</p>
+<p>Check the version, column and decoding mode of each MMAU score (<code>arXiv:2410.19168</code>). The <a href="https://sakshi113.github.io/mmau_homepage/">MMAU leaderboard</a> lists MiMo-Audio (7B) at 81.68% on Sound and 74.70% overall for <code>v05.15.25</code> test-mini. A subscore cannot establish overall improvement. Keep direct decoding and <code>+Think</code> results separate.</p>
 <p>The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>matrix_4</code>, Chapter 14 §14.2, and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Representative Model (Access) / MMAU (%))"><table>
 <thead>
@@ -866,11 +866,11 @@ $$</p>
 <figure id="fig-36" class="book-figure"><a class="figure-original" href="../figures_en/fig36_ch07_mmau_mmar_leaderboard.png" title="Open full-size figure"><img alt="Figure 36: 2025–2026 LALM capabilities on MMAU vs. MMAR and Step-Audio-R1's five-task reasoning jump" src="../figures_en/fig36_ch07_mmau_mmar_leaderboard.png" /></a><figcaption>Figure 36: 2025–2026 LALM capabilities on MMAU vs. MMAR and Step-Audio-R1&#x27;s five-task reasoning jump</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-36">Figure 36</a></strong> across its two panels to trace the gap from surface perception to grounded multi-hop reasoning:</p>
 <ol>
-<li><strong>Left panel (a) — MMAU vs. MMAR</strong>: Blue bars show general understanding (MMAU), while hatched ochre bars show 1,000-question multi-hop reasoning <strong>MMAR</strong> (<code>arXiv:2505.13032</code>). Smaller or earlier models drop 10–14 percentage points on MMAR—Audio Flamingo 3 falls from <code>74.3%</code> to <code>60.1%</code>, and Qwen2.5-Omni-7B drops from <code>65.6%</code> to <code>56.7%</code>—whereas strong cross-modal reasoners <strong>Gemini 3.1 Pro (<code>83.7%</code>)</strong> and <strong>Qwen3.5-Omni-Plus (<code>80.0%</code>)</strong> hold above 80%.</li>
+<li><strong>Left panel (a), MMAU and MMAR</strong>. Blue bars show MMAU, and ochre bars show <strong>MMAR</strong> (<code>arXiv:2505.13032</code>), a 1,000-question benchmark for multi-step reasoning. Audio Flamingo 3 scores <code>74.3%</code> and <code>60.1%</code>, a gap of 14.2 percentage points. Qwen2.5-Omni-7B scores <code>65.6%</code> and <code>56.7%</code>, a gap of 8.9 points. <strong>Gemini 3.1 Pro (<code>83.7%</code>)</strong> and <strong>Qwen3.5-Omni-Plus (<code>80.0%</code>)</strong> both reach at least 80% on MMAR. The two benchmarks use different questions, so these gaps are descriptive.</li>
 <li><strong>Right panel (b) — cross-task lift from acoustic-grounded reasoning</strong>: Under an identical S2T harness, this panel contrasts the non-reasoning baseline <strong>Step-Audio 2</strong> with open <strong>Step-Audio-R1</strong> trained via MGRD grounding distillation (mechanisms in §7.4.3). On <strong>Big-Bench Audio</strong>, Step-Audio-R1 surges <strong><code>+39.6 pp</code></strong> (<code>59.1% → 98.7%</code>), lifting its 5-task mean from <code>68.3%</code> to <code>83.6%</code>—passing Gemini 2.5 Pro and closing in on Gemini 3 Pro.</li>
 </ol>
 <h3 id="sec-7-2-3">7.2.3 Three Structural Perception Blind Spots: Temporal Blindness, Counting Collapse, and Polyphonic Hallucination</h3>
-<p>Even LALMs clearing 75% on MMAU routinely stumble on three basic physical perception tests, prompting targeted diagnostic suites such as <strong>TEMPO</strong> (<code>arXiv:2608.29999</code>, atomic timestamp tokens and wall-clock encoding), <strong>TAG-Bench</strong> (<code>arXiv:2609.01542</code>, fine onset/offset grounding), and <strong>TEROS</strong> (event reference reasoning with silence controls):</p>
+<p>Even above 75% on MMAU, models still need separate checks for ordering, counting and polyphonic perception. <strong>TEMPO</strong> (<code>arXiv:2608.29999</code>) trains a grounding model with atomic timestamp tokens and wall-clock encodings and provides a 10,000-example evaluation set. <strong>TAG-Bench</strong> (<code>arXiv:2609.01542</code>) asks for every interval matching the query. <strong>TEROS</strong> examines event-reference reasoning with silence controls.</p>
 <ol>
 <li><strong>Temporal Ordering Blindness</strong>. Consider one clip with event $A$ (high-frequency alarm) followed by event $B$ (low-mid chime), and a reversed clip $B \to A$. Any front-end applying global temporal average pooling ("acoustic bag of frames") produces identical representations by commutativity of addition:</li>
 </ol>
@@ -996,8 +996,8 @@ $$</p>
 <ol>
 <li><strong>emotion2vec &amp; emotion2vec+ (<code>arXiv:2312.15185</code>) — Universal self-supervised emotion representation</strong>. Its online teacher–student distillation works intuitively: the teacher sees full unmasked speech, while the student sees randomly masked speech and must reconstruct both the teacher's <strong>utterance-level emotional summary</strong> and <strong>frame-level local features</strong>. Unlike phoneme-focused HuBERT or WavLM, emotion2vec emphasizes utterance-wide paralinguistic dynamics; scaled to 40k+ hours, <strong>emotion2vec+</strong> serves as the standard open backbone for SER, sarcasm, and laughter detection.</li>
 <li><strong>SECap (<code>arXiv:2312.10381</code>) — Lexical-disentangled speech emotion captioning</strong>. To prevent the LLM from peeking at literal words, SECap inserts a <strong>Q-Former Bridge-Net</strong> between HuBERT and LLaMA with an upper-bound mutual-information constraint against text: information predictive of lexical words is stripped out of the bridge vectors, leaving pure acoustic affect for open-ended natural-language emotion captioning.</li>
-<li><strong>Emotion-LLaMA &amp; Emotion-LLaMA v2 (<code>arXiv:2406.11161</code>, <code>arXiv:2601.16449</code>) — Multimodal emotional reasoning</strong>. Projects speech encoders (HuBERT / Qwen-Audio) alongside multi-view visual encoders (MAE / VideoMAE / FaceXFormer) into an instruction-tuned LLaMA, outputting both emotion labels and causal explanations linking vocal urgency and furrowed brows to anger rather than surprise.</li>
-<li><strong>Omni-Emotion (<code>arXiv:2501.09502</code>) — Micro-expression and paralinguistic dialogue understanding</strong>. Integrates a dedicated paralinguistic encoder and FaceXFormer micro-expression encoder inside a video MLLM to infer speaker intent, implicit attitude, and subtle affective shifts in natural conversational video.</li>
+<li><strong>Emotion-LLaMA &amp; Emotion-LLaMA v2 (<code>arXiv:2406.11161</code>, <code>arXiv:2601.16449</code>) — Multimodal emotional reasoning</strong>. The first model combines HuBERT audio features with visual features from MAE, VideoMAE and EVA. The second uses Whisper for audio and two EVA branches for global and temporal frames. Instruction tuning teaches it to classify emotions and explain its predictions in free form.</li>
+<li><strong>Omni-Emotion (<code>arXiv:2501.09502</code>) — Combining audio and facial cues</strong>. The model initializes its audio encoder from Whisper-large-v3 and adds FaceXFormer alongside the general visual encoder to extract facial features at multiple scales. It uses sound and images to recognize and explain emotions.</li>
 </ol>
 <p>General omni models—including Qwen2-Audio (<code>arXiv:2407.10759</code>), SenseVoice (<code>arXiv:2407.04051</code>), OSUM (<code>arXiv:2501.13306</code>), and Step-Audio (<code>arXiv:2502.11946</code>)—likewise incorporate emotion, gender, age, laughter, and crying tags natively (their primary backbones and ASR details reside in Chapters 4 and 5).</p>
 <h3 id="sec-7-3-3">7.3.3 Two Core Engineering Traps: Cross-Corpus Domain Shift and Text-Shortcut Dominance</h3>
@@ -1041,8 +1041,8 @@ $$</p>
 </ol>
 <p>Early audio chain-of-thought and verifiable-reward explorations mapped out this terrain:</p>
 <ul>
-<li><strong>Audio-CoT (<code>arXiv:2501.07246</code>)</strong>: systematically tested zero-shot and structured audio CoT, finding gains on multi-hop problems alongside added hallucinations on simple perceptual questions.</li>
-<li><strong>Audio-Reasoner (<code>arXiv:2503.02318</code>)</strong>: built the 1.2M-sample <strong>CoTA</strong> corpus on <code>Qwen2-Audio-Instruct</code>, enforcing a four-stage structured trace (plan → detailed auditory caption → reasoning → summary) with early test-time scaling gains on MMAU and AIR-Bench.</li>
+<li><strong>Audio-CoT (<code>arXiv:2501.07246</code>)</strong> compared several chain-of-thought prompts. For both information extraction and reasoning, accuracy improved on easy and medium questions. On hard questions, accuracy failed to improve and sometimes declined.</li>
+<li><strong>Audio-Reasoner (<code>arXiv:2503.02318</code>)</strong> used secondary labeling, QA generation and structured reasoning to construct <strong>CoTA</strong>, a corpus of 1.2 million examples for supervised fine-tuning of <code>Qwen2-Audio-Instruct</code>. The model follows four steps (plan → caption → reason → summarize) and outperformed its base model on MMAU-mini and AIR-Bench.</li>
 <li><strong>R1-AQA (<code>arXiv:2503.11197</code>)</strong>: connected a verifiable-answer RL black-box interface (Chapter 10 §10.4) to <code>Qwen2-Audio-7B-Instruct</code> using only ~38k QA pairs, jumping to <strong><code>64.5%</code></strong> on MMAU <code>test-mini</code> above SFT—yet carefully noting that <strong>longer free-form reasoning traces did not reliably beat concise direct answers</strong>.</li>
 <li><strong>Ke-Omni-R &amp; Audio-Thinker (<code>arXiv:2508.08039</code>)</strong>: Ke-Omni-R capped internal thinking on Qwen2.5-Omni-7B around ~50 words to curb drift; Audio-Thinker introduced adaptive gating to skip thinking on trivial perception while engaging deep reasoning on multi-hop questions.</li>
 <li><strong>Disambiguating three <code>Omni-R1</code> papers</strong>: <code>arXiv:2505.09439</code> revealed that pure text-only verifiable RL transfers substantial gains to audio LMs, exposing heavy text-shortcut reliance; <code>arXiv:2505.20256</code> pairs global-coarse and local-fine dual systems for audio-visual reasoning; <code>arXiv:2601.09536</code> explores unified multimodal generative reasoning.</li>
@@ -1155,8 +1155,8 @@ $$</p>
 <p>Across half-hour to hour-long audio, unanchored text CoT quickly loses track of exact event windows. Frontier systems attack this along three axes:</p>
 <ul>
 <li><strong>Timestamp-anchored CoT (Temporal Audio CoT)</strong>: <strong>Audio Flamingo Next (AF-Next, <code>arXiv:2604.10905</code>)</strong> extends context to <strong>30 minutes</strong> and anchors every <code>&lt;think&gt;</code> hop to explicit <code>[t_start, t_end]</code> timestamps, reaching <strong><code>75.76%</code></strong> on <code>MMAU-v05.15.25</code> (Captioner), <strong><code>63.0%</code></strong> on <code>MMAR</code>, and <strong><code>58.7%</code></strong> on <code>MMAU-Pro</code> (Think).</li>
-<li><strong>Hour-scale unedited AQA</strong>: <strong>VoiceGiraffe</strong> (<code>arXiv:2605.27976</code>) pairs 123 unedited EN/ZH recordings averaging <code>55.2</code> minutes with 1,500 QA triplets—evaluating extreme long-context audio understanding rather than multi-turn dialogue (which belongs to <code>Audio MultiChallenge</code>). Together with <strong>BLAB</strong> (<code>arXiv:2505.03054</code>) and <strong>AudioMarathon</strong> (<code>arXiv:2510.07293</code>), it exposes severe degradation under 30 s windowing and naive KV eviction.</li>
-<li><strong>256K hybrid backbones &amp; open-weight roles</strong>: <strong>Qwen3.5-Omni</strong> (<code>arXiv:2604.15804</code>) combines a 3:1 Gated DeltaNet hybrid MoE with ARIA rate alignment across 256K AV context (<code>MMAU 82.2%</code>, <code>MMAR 80.0%</code>, <code>WorldSense 62.8%</code>, <code>Daily-Omni 84.68%</code>). On the open side, <strong>Qwen3-Omni-Captioner</strong>, <strong>MiDashengLM</strong> (<code>2508.03983</code> / <code>2608.11804</code> / <code>2610.11156</code>), <strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>), and <strong>DeSTA2.5-Audio</strong> (<code>2507.02768</code>) cover low-hallucination captioning, high-throughput understanding, low-rate speech interaction, and anti-forgetting alignment.</li>
+<li><strong>Hour-scale unedited AQA</strong>: <strong>VoiceGiraffe</strong> (<code>arXiv:2605.27976</code>) pairs 123 unedited EN/ZH recordings averaging <code>55.2</code> minutes with 1,500 QA triplets—evaluating extreme long-context audio understanding rather than multi-turn dialogue (which belongs to <code>Audio MultiChallenge</code>). <strong>BLAB</strong> (<code>arXiv:2505.03054</code>) tests tasks such as localization and counting on recordings averaging 51 minutes. Performance generally declines with duration. <strong>AudioMarathon</strong> (<code>arXiv:2510.07293</code>) uses 90–300 s clips and separately evaluates how token pruning and KV cache eviction affect efficiency and accuracy.</li>
+<li><strong>256K hybrid backbones &amp; open-weight roles</strong>: <strong>Qwen3.5-Omni</strong> (<code>arXiv:2604.15804</code>) combines a 3:1 Gated DeltaNet hybrid MoE with ARIA rate alignment across 256K AV context (<code>MMAU 82.2%</code>, <code>MMAR 80.0%</code>, <code>WorldSense 62.8%</code>, <code>Daily-Omni 84.68%</code> for Plus on 1,175 valid answers on the leaderboard). On the open side, <strong>Qwen3-Omni-Captioner</strong>, <strong>MiDashengLM</strong> (<code>2508.03983</code> / <code>2608.11804</code> / <code>2610.11156</code>), <strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>), and <strong>DeSTA2.5-Audio</strong> (<code>2507.02768</code>) cover low-hallucination captioning, high-throughput understanding, low-rate speech interaction, and anti-forgetting alignment.</li>
 <li><strong>Single-hop perception vs. multi-hop propagation &amp; hallucination audits</strong>: <strong>SAKURA</strong> (<code>arXiv:2505.13237</code>) proves LALMs frequently recognize an attribute (emotion, language, animal) in single-hop QA yet fail to propagate that acoustic fact into multi-hop world-knowledge reasoning. <strong>HalluAudio</strong> (<code>arXiv:2604.19300</code>, 5,720 human-verified speech/sound/music pairs) quantifies event fabrication, false-premise compliance, and temporal inversion.</li>
 </ul>
 <h4 id="sec-2">2. Audio-Visual Conflict Reasoning and Modality-Grounding Failure</h4>
@@ -1170,7 +1170,7 @@ $$</p>
 <p>Four core audio-visual benchmarks explicitly block visual-only shortcuts:</p>
 <ul>
 <li><strong>WorldSense (<code>arXiv:2502.04326</code>)</strong>: 3,172 QA pairs over 1,662 videos across 8 real-world domains; even Qwen3.5-Omni-Plus scores <code>62.8%</code>.</li>
-<li><strong>Daily-Omni (<code>arXiv:2505.17862</code>)</strong>: 1,197 daily-event AV temporal-alignment questions (25% random chance), where Qwen3.5-Omni-Plus reaches <code>84.68%</code>.</li>
+<li><strong>Daily-Omni (<code>arXiv:2505.17862</code>)</strong>: 1,197 daily-event AV temporal-alignment questions (25% random chance), with <code>84.68%</code> for Qwen3.5-Omni-Plus on the 1,175 valid answers scored on the <a href="https://lliar-liar.github.io/Daily-Omni/">leaderboard</a>.</li>
 <li><strong>OmniVideoBench (<code>arXiv:2510.10689</code>)</strong>: 1,000 QA pairs on videos up to 30 minutes with CoT traces auditing cross-modal complementarity.</li>
 <li><strong>AV-Odyssey Bench (<code>arXiv:2412.02611</code>)</strong>: 4,555 MCQs tightly coupling pitch, loudness, timbre, and duration to video so visual-only models drop to chance.</li>
 </ul>
@@ -1220,7 +1220,7 @@ Step 4 [Answer]  There are 5 rapid door knocks between 1.0 s and 1.5 s in the cl
 <td><strong>Low-Latency Streaming Thinking</strong></td>
 <td><strong>Step-Audio-R1.1</strong>, <strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>), <strong>Gemini 3.8 / 4 Live</strong></td>
 <td>Dual-Brain decoupling or tiered <code>thinking_level</code> (<code>MINIMAL</code>–<code>HIGH</code>) + non-blocking background reasoning</td>
-<td>Delivers sub-second TTFA (<code>0.39 s</code> on Gemini 4 Live; <code>49.3%</code> Audio MC on StepAudio 3); relies on Ch. 11–10 async backfill</td>
+<td>Measure TTFA and audio multiple-choice accuracy separately. Chapters 11–12 cover asynchronous integration of tool results and longer reasoning</td>
 </tr>
 </tbody>
 </table></div>
@@ -1261,8 +1261,8 @@ $$</p>
 d_{\mathrm{KL}}^{(l)} = D_{\mathrm{KL}}\!\left(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(l)}\right)
 \tag{7-15}
 $$</p>
-<p>In mechanistic ASR studies (<code>arXiv:2508.15882</code>), Logit Lens and patching isolated the encoder-decoder cross-attention routes driving Whisper repetition loops. Building on the vision-LLM precursor <strong><code>LatentLens</code></strong> (Krojer et al., <code>arXiv:2602.00462</code>), <strong>Sun et al. (2026, <code>arXiv:2611.25789</code>)</strong> adapted latent semantic decoding to detect and mitigate sound-event hallucinations in Qwen2-Audio and Audio Flamingo 3, uncovering a striking insight: when an LALM hallucinates a sound event (e.g., calling an alarm "music"), <strong>cross-attention has often not looked at the wrong frame at all</strong>.</p>
-<p>Its key bridge translates each continuous audio frame vector $\mathbf{h}_t$ via nearest-neighbor LLM word embeddings or the unembedding matrix into a readable text-concept distribution $\mathbf{q}_t$. Even when attention peaks cleanly on the true event frames, comparing the attention-weighted concept distribution $\mathbf{q}_{\mathrm{att}} = \sum_{t} \alpha_t \mathbf{q}_t$ against the decoded distribution $\mathbf{p}_{\mathrm{dec}}$ exposes sharp <strong>semantic mismatch</strong>—proving deep language priors overrode accurate front-end evidence.</p>
+<p>In ASR experiments (<code>arXiv:2508.15882</code>), activation patching identified decoder cross-attention heads that affect repetition in Whisper. <strong><code>LatentLens</code></strong> (Krojer et al., <code>arXiv:2602.00462</code>) retrieves contextualized text representations to interpret visual tokens. <strong>Sun et al. (2026, <code>arXiv:2611.25789</code>)</strong> adapted this approach to detect and mitigate sound-event hallucinations in Audio Flamingo 3, Qwen2.5-Omni-7B and Step-Audio 2 mini. In Audio Flamingo 3, <strong>real and hallucinated events could receive similar total audio attention while focusing on different temporal positions</strong>.</p>
+<p>The following simplified example separates attention from semantic support. Assign a text-concept distribution $\mathbf{q}_t$ to each audio frame vector $\mathbf{h}_t$. Compare the attention-weighted distribution $\mathbf{q}_{\mathrm{att}} = \sum_{t} \alpha_t \mathbf{q}_t$ with the decoded distribution $\mathbf{p}_{\mathrm{dec}}$. Even if attention peaks on frames containing the event, the two distributions can show a <strong>semantic mismatch</strong>. The mismatch alone cannot establish its cause.</p>
 <p>Experiment <code>E07-14</code> quantifies this diagnostic directly: true-alarm frame attention reaches <code>0.8000</code>, yet decoded-vs-attended cosine consistency is just <code>0.1848</code> with <code>0.3642 nats</code> Jensen-Shannon divergence.</p>
 <h3 id="sec-7-5-3">7.5.3 Causal Activation Patching and Indirect Effect $\mathrm{IE}(l)$</h3>
 <p>Linear probes measure correlation ("layer $l$ contains the information"), not causation ("the final prediction actually uses it"). <strong>Causal Activation Patching</strong> establishes causal necessity via counterfactual intervention.</p>
@@ -1275,7 +1275,7 @@ $$</p>
 \Delta\mathrm{IE}(l) = \mathrm{IE}(l) - \mathrm{IE}(l - 1)
 \tag{7-16}
 $$</p>
-<p><strong>Degenerate-limit check</strong>: When clean and corrupted inputs match identically, $\mathrm{IE}(l) \equiv 0$ at every layer; patching the complete residual stream at final layer $l = L$ gives $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$. Cross-modal patching in neural speech decoders (<code>arXiv:2602.01247</code>, <code>arXiv:2609.31992</code>) even shows overt, mimed, and imagined speech share a compact hierarchical causal manifold.</p>
+<p><strong>Degenerate-limit check</strong>. Identical clean and corrupted inputs give $\mathrm{IE}(l) \equiv 0$ at every layer. Normalized recovery in <a class="eq-ref" href="#eq-7-16">Eq. (7-16)</a> is undefined because its denominator is zero. If $m_{\mathrm{clean}}\ne m_{\mathrm{corrupt}}$ and the complete final residual stream determines the output, patching that stream at $l=L$ yields $m_{\mathrm{patch}}^{(L)}=m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L)=1.0$. Neural speech decoding studies (<code>arXiv:2602.01247</code>, <code>arXiv:2609.31992</code>) used activation patching across vocalized, mimed and imagined speech to identify small groups of decoder neurons involved in cross-mode transfer.</p>
 <p>To see how $\mathrm{IE}_{\mathrm{norm}}(l)$ pinpoints the routing hub, inspect a minimal 3-layer patch sweep with total causal gap $m_{\mathrm{clean}} - m_{\mathrm{corrupt}} = (+2.0) - (-1.0) = 3.0$:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Forward Pass Mode / Output Logit Gap)"><table>
 <thead>
@@ -1346,7 +1346,7 @@ $$</p>
 <td><strong>Mariotte et al.</strong></td>
 <td>arXiv 2025 / ICASSP 2026, <code>arXiv:2509.24793</code></td>
 <td>SSL speech/audio models</td>
-<td>First systematic proof that SAEs disentangle vocal techniques better than linear probes</td>
+<td>In a singing-technique study, SAEs concentrated information predictive of vocal attributes in fewer dimensions than the original representations</td>
 </tr>
 <tr>
 <td><strong><code>AudioSAE</code></strong> (Aparin et al.)</td>
@@ -1485,7 +1485,7 @@ $$</p>
 <td><strong>Multi-hop reasoning, long CoT &amp; streaming thinking</strong></td>
 <td>Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live</td>
 <td>Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or <code>thinking_level</code> live</td>
-<td>Ch. 11–10 duplex; Ch. 10 §10.4–11.5</td>
+<td>Chapters 11–12 for duplex dialogue and tools, Chapter 10 §10.4–10.5 for training</td>
 </tr>
 <tr>
 <td><strong>Hallucination diagnosis &amp; training-free steering</strong></td>
@@ -2067,24 +2067,24 @@ $$</p>
 <li>Against $\mathbf{p}_{\mathrm{dec}} = (0.08, 0.07, 0.80, 0.05)$, the dot product is $0.11176$, $\|\mathbf{q}_{\mathrm{att}}\|_2 \approx 0.7478$, and $\|\mathbf{p}_{\mathrm{dec}}\|_2 \approx 0.8086$, giving cosine alignment $0.11176/(0.7478 \times 0.8086) \approx \mathbf{0.1848}$; the script reports Jensen–Shannon divergence <strong><code>0.3642 nats</code></strong>.</li>
 </ol>
 <ul>
-<li><strong>Engineering takeaway</strong>: Hallucinating despite <code>80%</code> attention on the true alarm frames proves many LALM sound hallucinations stem from deep text priors overriding accurate acoustic features, not misdirected attention.</li>
+<li><strong>Engineering takeaway</strong>. In this example, alarm frames receive <code>80%</code> of attention, yet the decoded result conflicts with the acoustic evidence. Check the attended time spans and the extracted meaning separately.</li>
 </ul>
 </details>
 <p><a id="e07-15"></a></p>
 <h4 id="e07-15-heading">E07-15 <code>[Challenge ★ · Mech-Interp Lab]</code>: ★ Causal Activation Patching and Indirect Effect $\mathrm{IE}(l)$</h4>
 <p>On <code>chapter07_experiments.py</code>'s deterministic 6-layer audio residual circuit ($d = 12$, seed <code>2026</code>, Layer-3 audio gain <code>1.65</code>), feed clean audio $\mathbf{e}_1$, corrupt audio $\mathbf{e}_2$, and text prompt $0.3\mathbf{e}_3$, scoring the logit margin $m$ between target and foil classes.</p>
 <ol>
-<li>Prove both degenerate limits of <a class="eq-ref" href="#eq-7-16">Eq. (7-16)</a>: why $\mathrm{IE}(l) \equiv 0$ when $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, and why $\mathrm{IE}_{\mathrm{norm}}(L) = 1$ when patching the full final-layer stream.</li>
+<li>Prove both degenerate limits of <a class="eq-ref" href="#eq-7-16">Eq. (7-16)</a>: why $\mathrm{IE}(l) \equiv 0$ when $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, and why $\mathrm{IE}_{\mathrm{norm}}(L) = 1$ when the clean and corrupt scores differ and the full final-layer stream is patched.</li>
 <li>Run the script to record $m_{\mathrm{clean}}$, $m_{\mathrm{corrupt}}$, and $\mathrm{IE}_{\mathrm{norm}}(1\text{–}6)$, using marginal jumps $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ to pinpoint the core causal layer.</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
-<p>Because $\mathrm{IE}_{\mathrm{norm}}(l)$ is cumulative, the final layer always reaches <code>1.0</code>. The layer that truly writes audio evidence into the residual stream is identified by the <strong>largest marginal jump</strong> $\Delta\mathrm{IE}_{\mathrm{norm}}(l) = \mathrm{IE}_{\mathrm{norm}}(l) - \mathrm{IE}_{\mathrm{norm}}(l-1)$.</p>
-<p><strong>Common pitfall</strong>: Treating Layer 6 as the critical causal hub just because $\mathrm{IE}_{\mathrm{norm}}(6) = 1.0000$—always inspect first differences $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$.</p>
+<p>Because $\mathrm{IE}_{\mathrm{norm}}(l)$ is cumulative, the final layer reaches <code>1.0</code> in this example with a nonzero total effect. The layer that truly writes audio evidence into the residual stream is identified by the <strong>largest marginal jump</strong> $\Delta\mathrm{IE}_{\mathrm{norm}}(l) = \mathrm{IE}_{\mathrm{norm}}(l) - \mathrm{IE}_{\mathrm{norm}}(l-1)$.</p>
+<p>If the total effect is zero, normalized recovery is undefined. The code returns <code>0.0</code> for denominators with magnitude at most <code>1e-12</code>. <strong>Common pitfall</strong>: Treating Layer 6 as the critical causal hub just because $\mathrm{IE}_{\mathrm{norm}}(6) = 1.0000$—always inspect first differences $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(l) \equiv 0$. Overwriting the complete residual stream at final layer $l = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.</p>
+<p>When $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$, every hidden state is identical across both passes, so overwriting changes nothing: $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ and $\mathrm{IE}(l) \equiv 0$. When the total effect is nonzero, overwriting the complete residual stream at final layer $l = L$ feeds the output head the exact clean activation, forcing $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$ and $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$.</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
@@ -2140,7 +2140,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

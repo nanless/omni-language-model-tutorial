@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -747,10 +747,10 @@ $$</p>
 <h3 id="sec-7-2-1">7.2.1 由点及面：四类代表架构里程碑（全量模型谱系见手册 02 与手册 06）</h3>
 <p>早期先驱（如 <strong>LTU / LTU-AS</strong> 与 <strong>Pengi</strong>）首先验证了“音频编码器 + 轻量投影 + 指令大模型”的端到端范式。随后 2023～2026 年的演进并非堆叠参数，而是依次攻克了<strong>“听不全、听不顺、听不长、忘文本”</strong>四个工程瓶颈，凝练为四类关键里程碑：</p>
 <ol>
-<li><strong>SALMONN（<code>arXiv:2310.13289</code>）——破解“语音偏置”与“任务过拟合”</strong>。它首次将擅长口语的 Whisper 与擅长非人声的 BEATs 帧级拼接，经窗口 Q-Former（窗口 $0.34\ \mathrm{s}$，见第 2 章 §2.4.3）送入 LoRA 微调主干。更具普遍启发的是它揭示的<strong>任务过拟合</strong>：常规多任务 SFT 后，模型面对开放新指令只会退化为机械转写；仅补入极少量长故事与跨模态推理样本做<strong>激活微调</strong>，即可打破 LoRA 对语言泛化能力的压制。</li>
+<li><strong>SALMONN（<code>arXiv:2310.13289</code>）——破解“语音偏置”与“任务过拟合”</strong>。它首次将擅长口语的 Whisper 与擅长非人声的 BEATs 帧级拼接，经窗口 Q-Former 送入 LoRA 微调主干。论文报告每窗约 $0.33\ \mathrm{s}$，第 2 章 §2.4.3 按 $50\ \mathrm{Hz}$ 复算 $17$ 帧为 $0.34\ \mathrm{s}$。更具普遍启发的是它揭示的<strong>任务过拟合</strong>：常规多任务 SFT 后，模型面对开放新指令只会退化为机械转写；仅补入极少量长故事与跨模态推理样本做<strong>激活微调</strong>，即可打破 LoRA 对语言泛化能力的压制。</li>
 <li><strong>Qwen2-Audio 与 Qwen3-Omni-Captioner（<code>arXiv:2407.10759</code>、<code>2509.17765</code>）——告别手工任务标签，统一自然语言交互</strong>。Qwen2-Audio（8.2B）以纯自然语言指令统一语音聊天与声学分析；2025 年末开源的 <strong>Qwen3-Omni-30B-A3B-Captioner</strong>（Apache-2.0）则专攻低幻觉细粒度音频字幕，成为第 9 章与第 10 章合成字幕教师标注的核心底座。</li>
 <li><strong>Audio Flamingo 3 与 AF-Next（<code>arXiv:2507.08128</code>、<code>2604.10905</code>）——突破 30 分钟长音频与时间锚定</strong>。该系列从早期滑窗 CLAP 演进至统一单塔 <strong>AF-Whisper + 轻量 MLP</strong>，<strong>AF-Next</strong> 将连续理解推至 <strong>30 分钟</strong>并引入锚定时间戳的 <strong>Temporal Audio CoT</strong>（须留意其非商用权重许可 <code>L12</code>，商用审计见第 14 章）。</li>
-<li><strong>防遗忘与高效 5 Hz 开源路线（DeSTA2.5-Audio、MiDashengLM-7B、Fun-Audio-Chat）</strong>。<strong>DeSTA2.5-Audio</strong>（<code>2507.02768</code>）让基座 LLM 自生成 500 万条 <code>DeSTA-AQA5M</code> 对齐数据，避免外部标注破坏文本能力；<strong>MiDashengLM-7B</strong>（<code>2508.03983</code>，Apache-2.0）以 5 Hz <code>Dasheng</code> 编码器加通用字幕预热实现约 $4\times$ 首包加速与 $20\times$ 吞吐提升；<strong>Fun-Audio-Chat</strong>（<code>2512.20156</code>，Apache-2.0）则以 5 Hz 双分辨率支撑高效音频理解与语音对话。</li>
+<li><strong>防遗忘与高效 5 Hz 开源路线（DeSTA2.5-Audio、MiDashengLM-7B、Fun-Audio-Chat）</strong>。<strong>DeSTA2.5-Audio</strong>（<code>2507.02768</code>）让基座 LLM 自生成 500 万条 <code>DeSTA-AQA5M</code> 对齐数据，以减少文本能力遗忘；<strong>MiDashengLM-7B</strong>（<code>2508.03983</code>，Apache-2.0）将音频 token 降至 5 Hz，相对 Qwen2.5-Omni-7B 首词生成最高加速 $4\times$。表 13 同批量 8 时吞吐为对照的 $3.2\times$，20.2 倍对应批量 512 对 8；<strong>Fun-Audio-Chat</strong>（<code>2512.20156</code>，Apache-2.0）则以 5 Hz 双分辨率支撑高效音频理解与语音对话。</li>
 </ol>
 <p>上述四类里程碑之外，<strong>Kimi-Audio</strong>、<strong>Mistral Voxtral</strong>（40 min 窗）、<strong>Qwen3.5-Omni</strong>（256K 混合 MoE）与 <strong>MiMo-Audio</strong> 等全模态主干详解归口第 4 章；更多前沿型号（含 <code>GAMA</code>、<code>MiDashengLM-Gen/Spatial</code> 等）的本地部署配方与全量 20+ 模型选型矩阵、许可清单，请查阅 <a href="research/02_asr_tts_and_omni_models.html"><code>HB-02</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>，正文仅留下方里程碑对比卡作总览：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（里程碑路线 / 代表系统（开放度））"><table>
@@ -796,7 +796,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-7-2-2">7.2.2 通用音频理解与推理定量榜单（2025～2026 锚点快照）</h3>
-<p>横向读取音频理解榜单时，初学者最先要避开的陷阱是 <strong>MMAU 版本与模式漂移</strong>。初代 MMAU（<code>arXiv:2410.19168</code>）<code>test-mini</code> 含 1000 道四选一题，修正标注后发布 <strong><code>MMAU-v05.15.25</code></strong>，且直接解码与 <code>+Think</code> 模式得分差异显著——例如 <code>MiMo-Audio-7B-Instruct</code> 在原版与 <code>v05.15.25</code> 间跨度超过 20 个百分点，绝不宜跨版本裸比。</p>
+<p>读 MMAU（<code>arXiv:2410.19168</code>）榜单时，先检查版本、列名与解码方式。<a href="https://sakshi113.github.io/mmau_homepage/">官方榜单</a>中，标为 MiMo-Audio（7B）的模型在 <code>v05.15.25</code> 的 test-mini 声音子集上为 81.68%，总体为 74.70%。用子集分数和另一版的总分相减，无法推断模型进步了多少。直接解码与 <code>+Think</code> 的结果也要分开。</p>
 <p>下表浓缩 2026 年 12 月快照中的 7 个代表帕累托锚点；完整 20 模型明细、AudioBench/AIR-Bench 子项及许可证核查详见机器真源 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>matrix_4</code>、第 14 章 §14.2 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（代表模型（开放度） / MMAU (%)）"><table>
 <thead>
@@ -863,11 +863,11 @@ $$</p>
 <figure id="fig-36" class="book-figure"><a class="figure-original" href="../figures/fig36_ch07_mmau_mmar_leaderboard.png" title="点击查看原尺寸图"><img alt="图36 2025～2026 主流音频语言模型在 MMAU 与 MMAR 上的能力对比及 Step-Audio-R1 五项推理跃升" src="../figures/fig36_ch07_mmau_mmar_leaderboard.png" /></a><figcaption>图36 2025～2026 主流音频语言模型在 MMAU 与 MMAR 上的能力对比及 Step-Audio-R1 五项推理跃升</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-36">图 36</a> 时，请分两栏把握从“浅层听懂”到“深层锚定推理”的差距：</p>
 <ol>
-<li><strong>左图 (a) 对比 MMAU 与 MMAR</strong>：蓝条代表常规综合理解 MMAU，棕条代表千题多跳深度推理 <strong>MMAR</strong>（<code>arXiv:2505.13032</code>）。多数早期或小模型在 MMAR 上跌落 10～14 个百分点，例如 Audio Flamingo 3 从 <code>74.3%</code> 降至 <code>60.1%</code>，Qwen2.5-Omni-7B 从 <code>65.6%</code> 降至 <code>56.7%</code>；唯有具备强跨模态多跳能力的 <strong>Gemini 3.1 Pro（<code>83.7%</code>）</strong> 与 <strong>Qwen3.5-Omni-Plus（<code>80.0%</code>）</strong> 能在深层推理上守住 80% 以上高地。</li>
+<li><strong>左图 (a) 对比 MMAU 与 MMAR</strong>：蓝条代表综合理解 MMAU，棕条代表千题多步推理 <strong>MMAR</strong>（<code>arXiv:2505.13032</code>）。Audio Flamingo 3 的两项分数为 <code>74.3%</code> 和 <code>60.1%</code>，相差 14.2 个百分点。Qwen2.5-Omni-7B 的 <code>65.6%</code> 和 <code>56.7%</code> 相差 8.9 个百分点。<strong>Gemini 3.1 Pro（<code>83.7%</code>）</strong> 与 <strong>Qwen3.5-Omni-Plus（<code>80.0%</code>）</strong> 的 MMAR 得分均达到或超过 80%。两项基准的题目不同，分差只作描述性对照。</li>
 <li><strong>右图 (b) 预告声学锚定推理的跨任务跃升</strong>：该栏在统一 S2T 评测框架下对比无推理基线 <strong>Step-Audio 2</strong> 与采用 MGRD 模态锚定蒸馏的开源 <strong>Step-Audio-R1</strong>（详细机理将在 §7.4.3 展开）。在最考验听觉细察的 <strong>Big-Bench Audio</strong> 上，Step-Audio-R1 暴涨 <strong><code>+39.6 pp</code></strong>（<code>59.1% → 98.7%</code>），并将五项均分从 <code>68.3%</code> 推升至 <code>83.6%</code>，超越 Gemini 2.5 Pro 并紧追 Gemini 3 Pro。</li>
 </ol>
 <h3 id="sec-7-2-3">7.2.3 三大结构性感知盲区：时序盲、计数塌陷与复调幻觉</h3>
-<p>即便在 MMAU 总分突破 75% 的大型音频语言模型上，三类基础物理感知问题依然频频失手，催生了 2026 年的 <strong>TEMPO</strong>（<code>arXiv:2608.29999</code>，原子时间戳 token 与真实时钟编码）、<strong>TAG-Bench</strong>（<code>arXiv:2609.01542</code>，起止边界定位）与 <strong>TEROS</strong>（事件参照关系推理及静音对照测试）等专项诊断基准。</p>
+<p>即便 MMAU 总分超过 75%，仍应单独检查事件顺序、计数与复调感知。<strong>TEMPO</strong>（<code>arXiv:2608.29999</code>）以原子时间戳 token 和真实时钟编码训练定位模型，并配套一万条评测样本。<strong>TAG-Bench</strong>（<code>arXiv:2609.01542</code>）要求找出查询对应的全部起止区间，<strong>TEROS</strong> 则考查事件参照关系并设置静音对照。</p>
 <ol>
 <li><strong>时序顺序盲（Temporal Ordering Blindness）</strong>。设一段录音仅包含先后发生的两个独立声音事件 $A$（高频警报）与 $B$（低中频风铃），另一段录音将二者顺序对调为 $B \to A$。若前端对整段声谱做时间平均池化（即“声学词袋”），由于加法满足交换律，两段顺序完全相反的音频产生完全相同的平均谱向量：</li>
 </ol>
@@ -993,8 +993,8 @@ $$</p>
 <ol>
 <li><strong>emotion2vec 与 emotion2vec+（<code>arXiv:2312.15185</code>）——通用自监督语音情感表示</strong>。其在线师生蒸馏的直观做法是：教师网看完整未掩码语音并输出表征，学生网只看被随机遮住一部分的语音，同时被迫复现教师的<strong>整句情绪摘要</strong>与<strong>逐帧局部特征</strong>。相比偏向音素对齐的 HuBERT 或 WavLM，emotion2vec 显式强化了整句副语言动态统计；扩展至 4 万余小时的 <strong>emotion2vec+</strong> 已成为情绪、反讽与笑声检测的通用底座。</li>
 <li><strong>SECap（<code>arXiv:2312.10381</code>）——去词义化的语音情感字幕</strong>。为了阻止语言模型“偷看说话字面意思”，SECap 在 HuBERT 与 LLaMA 之间插入 <strong>Q-Former Bridge-Net</strong>，并外接一个文本互信息上界最小化约束：专门把能预测文本词义的信息从桥接向量里抹掉，只留纯粹的声学情感特征，从而生成开放式自然语言情感描述。</li>
-<li><strong>Emotion-LLaMA 与 Emotion-LLaMA v2（<code>arXiv:2406.11161</code>、<code>arXiv:2601.16449</code>）——多模态情感推理</strong>。将语音编码器（HuBERT / Qwen-Audio）与多视角面部视觉编码器（MAE / VideoMAE / FaceXFormer）投影至指令微调 LLaMA，不仅输出情绪类别，还给出可解释的情感因果链，说明“为何说话人的语调急促配合皱眉表达了愤怒而非惊喜”。</li>
-<li><strong>Omni-Emotion（<code>arXiv:2501.09502</code>）——微表情与副语言联合对话理解</strong>。在视频多模态大模型中集成专用音频副语言编码器与 FaceXFormer 细粒度微表情编码器，面向真实对话视频联合推断说话人意图、隐含态度与微情绪转折。</li>
+<li><strong>Emotion-LLaMA 与 Emotion-LLaMA v2（<code>arXiv:2406.11161</code>、<code>arXiv:2601.16449</code>）——多模态情感推理</strong>。初代用 HuBERT 编码音频，结合 MAE、VideoMAE 和 EVA 的视觉特征。第二代用 Whisper 编码音频，用两个 EVA 分支分别处理全局帧和时序帧，再通过指令微调学习情绪分类与开放式解释。</li>
+<li><strong>Omni-Emotion（<code>arXiv:2501.09502</code>）——音频与面部线索联合建模</strong>。模型用 Whisper-large-v3 初始化音频编码器，在通用视觉编码器之外加入 FaceXFormer 提取多尺度面部特征，结合声音与画面识别情绪并给出解释。</li>
 </ol>
 <p>在通用语音全模态家族中，Qwen2-Audio（<code>arXiv:2407.10759</code>）、SenseVoice（<code>arXiv:2407.04051</code>）、OSUM（<code>arXiv:2501.13306</code>）与 Step-Audio（<code>arXiv:2502.11946</code>）也已将情绪、性别、年龄、笑声与哭泣事件纳入统一多任务指令或富文本标签（其完整主干与 ASR 细节分别归口第 4 章与第 5 章）。</p>
 <h3 id="sec-7-3-3">7.3.3 两大核心工程陷阱：跨语料域漂移与文本捷径主导</h3>
@@ -1038,8 +1038,8 @@ $$</p>
 </ol>
 <p>围绕这些难题，2025 年上半叶涌现出第一波声学思维链与可验证奖励探索：</p>
 <ul>
-<li><strong>Audio-CoT（<code>arXiv:2501.07246</code>）</strong>：首次系统测试零样本与结构化音频思维链，发现思维链有助于复杂多跳推理，却在简单基础感知题上引入额外幻觉。</li>
-<li><strong>Audio-Reasoner（<code>arXiv:2503.02318</code>）</strong>：基于 <code>Qwen2-Audio-Instruct</code> 构造含 120 万条样本的 <strong>CoTA</strong> 数据集，强制模型遵循“规划 → 详细听觉描述 → 推理 → 总结”四段式结构化思维链，在 MMAU 与 AIR-Bench 上初步展现测试时计算收益。</li>
+<li><strong>Audio-CoT（<code>arXiv:2501.07246</code>）</strong>：比较多种音频思维链提示后发现，在信息抽取和推理两类任务中，简单题和中等题的准确率均有提升，困难题的准确率未提高，有时还会下降。</li>
+<li><strong>Audio-Reasoner（<code>arXiv:2503.02318</code>）</strong>：研究者通过二次标注、问答生成和结构化推理构建含 120 万条样本的 <strong>CoTA</strong>，用它监督微调 <code>Qwen2-Audio-Instruct</code>。模型按“规划 → 描述 → 推理 → 总结”四步作答，在 MMAU-mini 与 AIR-Bench 上优于微调前的底座。</li>
 <li><strong>R1-AQA（<code>arXiv:2503.11197</code>）</strong>：仅用约 3.8 万条带标准答案的问答样本，将可验证答案强化学习黑箱接口（详见第 10 章 §10.4）直接接入 <code>Qwen2-Audio-7B-Instruct</code>，在 MMAU <code>test-mini</code> 上跃升至 <strong><code>64.5%</code></strong> 并显著超越监督微调；但作者敏锐地记录了一个反常现象——<strong>放任模型生成更长的思维链，结果并未稳定优于简短直接作答</strong>。</li>
 <li><strong>Ke-Omni-R 与 Audio-Thinker（<code>arXiv:2508.08039</code>）</strong>：前者在 Qwen2.5-Omni-7B 上将内部思考预算严控在约 50 词以躲避推理漂移；后者引入自适应思考门控，让模型学会区分“简单感知题跳过思考”与“复杂多跳题深度思考”。</li>
 <li><strong>Omni-R1 辨析</strong>：2025～2026 年共有三篇同名论文须明确区分——<code>arXiv:2505.09439</code> 令人警醒地发现仅用纯文本可验证奖励微调竟能把大量推理收益迁移给音频大模型，反面暴露了现有模型严重依赖文本推理捷径；<code>arXiv:2505.20256</code> 主打全局粗粒度加局部细粒度音视频双系统协作；<code>arXiv:2601.09536</code> 探索多模态统一生成式推理范式。</li>
@@ -1152,8 +1152,8 @@ $$</p>
 <p>当输入跨度拉长至半小时甚至一小时，纯文本式无时间坐标的思维链极易迷失具体事件区间。2026 年的前沿工作沿着“显式时间锚定 + 高效长窗主干 + 细粒度防幻觉评测”三路并进：</p>
 <ul>
 <li><strong>时间锚定思维链（Temporal Audio CoT）</strong>：<strong>Audio Flamingo Next（AF-Next，<code>arXiv:2604.10905</code>）</strong>将连续理解延展至 <strong>30 分钟</strong>，要求模型在 <code>&lt;think&gt;</code> 阶段显式写下 <code>[t_start, t_end]</code> 时间坐标并将每步推理绑定回具体音频区间，一举将 <code>MMAU-v05.15.25</code> 推至 <strong><code>75.76%</code></strong>（Captioner）、<code>MMAR</code> 推至 <strong><code>63.0%</code></strong>、<code>MMAU-Pro</code> 推至 <strong><code>58.7%</code></strong>（Think）。</li>
-<li><strong>小时级未剪辑长音频理解</strong>：<strong>VoiceGiraffe</strong>（<code>arXiv:2605.27976</code>）涵盖 123 条均长 <code>55.2</code> 分钟的未剪辑中英录音与 1500 组问答，专门评测超长音频理解而非多轮口语对话（后者归口 <code>Audio MultiChallenge</code>）。它与 <strong>BLAB</strong>（<code>arXiv:2505.03054</code>）、<strong>AudioMarathon</strong>（<code>arXiv:2510.07293</code>）共同暴露出 30 秒滑窗与粗暴 KV 淘汰在跨段计数和远距检索上的剧烈滑坡。</li>
-<li><strong>高效开源生态与 256K 混合主干</strong>：在实用效率与长窗能力之间，<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）以 3:1 Gated DeltaNet 混合 MoE 配 ARIA 速率对齐支撑 256K 音视频上下文，取得 <code>MMAU 82.2%</code>、<code>MMAR 80.0%</code>、<code>WorldSense 62.8%</code> 与 <code>Daily-Omni 84.68%</code>。开源侧则由 <strong>Qwen3-Omni-Captioner</strong>、<strong>MiDashengLM</strong>（<code>2508.03983</code> / <code>2608.11804</code> / <code>2610.11156</code>）、<strong>Fun-Audio-Chat</strong>（<code>2512.20156</code>）与 <strong>DeSTA2.5-Audio</strong>（<code>2507.02768</code>）分别把守低幻觉字幕、高吞吐理解、低帧率交互与防遗忘对齐四个生态位。</li>
+<li><strong>小时级未剪辑长音频理解</strong>：<strong>VoiceGiraffe</strong>（<code>arXiv:2605.27976</code>）涵盖 123 条均长 <code>55.2</code> 分钟的未剪辑中英录音与 1500 组问答，专门评测超长音频理解而非多轮口语对话（后者归口 <code>Audio MultiChallenge</code>）。<strong>BLAB</strong>（<code>arXiv:2505.03054</code>）用平均 51 分钟的音频考察定位、计数等任务，模型表现总体随时长增加而下降。<strong>AudioMarathon</strong>（<code>arXiv:2510.07293</code>）采用 90～300 秒的音频，另行评估令牌剪枝和 KV 缓存淘汰对效率与准确率的影响。</li>
+<li><strong>高效开源生态与 256K 混合主干</strong>：在实用效率与长窗能力之间，<strong>Qwen3.5-Omni</strong>（<code>arXiv:2604.15804</code>）以 3:1 Gated DeltaNet 混合 MoE 配 ARIA 速率对齐支撑 256K 音视频上下文，取得 <code>MMAU 82.2%</code>、<code>MMAR 80.0%</code>、<code>WorldSense 62.8%</code> 与 <code>Daily-Omni 84.68%</code>（Plus 榜单，按 1,175 个有效回答计）。开源侧则由 <strong>Qwen3-Omni-Captioner</strong>、<strong>MiDashengLM</strong>（<code>2508.03983</code> / <code>2608.11804</code> / <code>2610.11156</code>）、<strong>Fun-Audio-Chat</strong>（<code>2512.20156</code>）与 <strong>DeSTA2.5-Audio</strong>（<code>2507.02768</code>）分别把守低幻觉字幕、高吞吐理解、低帧率交互与防遗忘对齐四个生态位。</li>
 <li><strong>单跳可听懂但多跳失配，与三模态幻觉审计</strong>：<strong>SAKURA</strong>（<code>arXiv:2505.13237</code>）把声学属性识别与世界知识多跳推理彻底拆开，实证许多 LALM 虽在单跳题中正确听出语种、情绪或动物种类，却无法把该声学事实传递到第二步知识推理中；<strong>HalluAudio</strong>（<code>arXiv:2604.19300</code>，5720 条人工核验问答，覆盖语音、音效与音乐）则系统揭示了声音凭空编造、顺从错误前提提问与时序倒置三类高频幻觉。</li>
 </ul>
 <h4 id="sec-2">2. 音视频冲突推理与模态锚定失效</h4>
@@ -1167,7 +1167,7 @@ $$</p>
 <p>2025～2026 年四套核心音视频基准专门围堵此类视觉捷径：</p>
 <ul>
 <li><strong>WorldSense</strong>（<code>arXiv:2502.04326</code>）：包含 1662 段视频与 3172 题，覆盖 8 领域真实音视频协同，Qwen3.5-Omni-Plus 仍仅 <code>62.8%</code>。</li>
-<li><strong>Daily-Omni</strong>（<code>arXiv:2505.17862</code>）：提供 1197 题日常音画时序对齐问答（随机基准 25%），Qwen3.5-Omni-Plus 达 <code>84.68%</code>。</li>
+<li><strong>Daily-Omni</strong>（<code>arXiv:2505.17862</code>）：提供 1197 题日常音画时序对齐问答（随机基准 25%），<a href="https://lliar-liar.github.io/Daily-Omni/">榜单</a>对 Qwen3.5-Omni-Plus 的 1,175 个有效回答计分，得 <code>84.68%</code>。</li>
 <li><strong>OmniVideoBench</strong>（<code>arXiv:2510.10689</code>）：涵盖最长 30 分钟视频与思维链轨迹，专门审查音画互补与逻辑一致性。</li>
 <li><strong>AV-Odyssey Bench</strong>（<code>arXiv:2412.02611</code>）：设计 4555 题将音高、响度、音色与时长物理线索耦合进画面推理，使纯视觉模型跌回随机水平。</li>
 </ul>
@@ -1217,7 +1217,7 @@ Step 4 [Answer]  录音中 1.0–1.5 s 区间共出现 5 次快速敲门声。
 <td><strong>低延迟流式边想边说</strong></td>
 <td><strong>Step-Audio-R1.1</strong>、<strong>StepAudio 3 Realtime</strong>（<code>2609.14005</code>）、<strong>Gemini 3.8 / 4 Live</strong></td>
 <td>双脑解耦或分级 <code>thinking_level</code>（<code>MINIMAL</code>～<code>HIGH</code>）+ 后台非阻塞推理与即时回应</td>
-<td>满足亚秒级首包（如 Gemini 4 Live <code>0.39 s</code> TTFA、StepAudio 3 <code>Audio MC 49.3%</code>），但复杂工具与长程推理需靠第 9～10 章异步回填</td>
+<td>分别测量首包时间与音频选择题准确率。工具回包与长程推理结果的异步回填见第 11～12 章</td>
 </tr>
 </tbody>
 </table></div>
@@ -1258,8 +1258,8 @@ $$</p>
 d_{\mathrm{KL}}^{(l)} = D_{\mathrm{KL}}\!\left(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(l)}\right)
 \tag{7-15}
 $$</p>
-<p>在 ASR 机理分析（<code>arXiv:2508.15882</code>）中，Logit Lens 与激活修补定位了驱动 Whisper 复读循环的特定编码器解码器交叉注意力路径。而在视觉大模型先驱 <strong><code>LatentLens</code></strong>（Krojer 等，<code>arXiv:2602.00462</code>）提出潜在 token 语义解码之后，<strong>Sun 等人（2026，<code>arXiv:2611.25789</code>）</strong>将其完整迁移并深化至 Qwen2-Audio 与 Audio Flamingo 3 的声音事件幻觉检测与缓解中，揭开了一个反直觉真相：大型音频语言模型发生声音事件幻觉（例如把警报说成音乐）时，<strong>并不一定是因为注意力没看对帧</strong>。</p>
-<p>其核心桥梁是把每个连续音频帧向量 $\mathbf{h}_t$ 通过语言模型的词嵌入近邻或解嵌入矩阵投影，翻译成一个可读的文本概念概率分布 $\mathbf{q}_t$。即使交叉注意力权重峰值精准落在真实声音事件所在帧上，将加权后的被关注音频概念 $\mathbf{q}_{\mathrm{att}} = \sum_{t} \alpha_t \mathbf{q}_t$ 与模型最终解码出的 token 分布 $\mathbf{p}_{\mathrm{dec}}$ 对照，二者却呈现剧烈的<strong>语义错配</strong>——说明深层语言先验直接压倒了前端正确提取的声学证据。</p>
+<p>在 ASR 机理分析（<code>arXiv:2508.15882</code>）中，研究者通过激活修补定位了影响 Whisper 重复生成的解码器交叉注意力头。<strong><code>LatentLens</code></strong>（Krojer 等，<code>arXiv:2602.00462</code>）通过检索带上下文的文本表示来解释视觉 token。<strong>Sun 等人（2026，<code>arXiv:2611.25789</code>）</strong>将这一方法用于 Audio Flamingo 3、Qwen2.5-Omni-7B 和 Step-Audio 2 mini 的声音事件幻觉检测与缓解。他们在 Audio Flamingo 3 上观察到，<strong>真实事件与幻觉事件分到的音频注意力总量可能相近，关注的时间位置却可能不同</strong>。</p>
+<p>下面用一个简化算例区分注意力和语义支持。设音频帧向量 $\mathbf{h}_t$ 对应一个文本概念概率分布 $\mathbf{q}_t$。计算注意力加权后的概念分布 $\mathbf{q}_{\mathrm{att}} = \sum_{t} \alpha_t \mathbf{q}_t$，再与解码分布 $\mathbf{p}_{\mathrm{dec}}$ 对照。即使注意力峰值落在真实事件所在的帧上，两种分布也可能出现<strong>语义错配</strong>。仅凭错配无法判定原因。</p>
 <p>实验 <code>E07-14</code> 精确演示了这一诊断指标：交叉注意力落在真实警报帧上的质量高达 <code>0.8000</code>，但解码分布与被关注概念的余弦一致性仅 <code>0.1848</code>，詹森-香农散度错配达 <code>0.3642 nats</code>。</p>
 <h3 id="sec-7-5-3">7.5.3 因果激活修补与间接效应 $\mathrm{IE}(l)$</h3>
 <p>线性探针只能证明“第 $l$ 层存有该信息”（相关性），不能证明“模型最终决策真的用了它”（因果性）。<strong>因果激活修补（Causal Activation Patching）</strong> 用反事实干预建立严格的因果证据。</p>
@@ -1272,7 +1272,7 @@ $$</p>
 \Delta\mathrm{IE}(l) = \mathrm{IE}(l) - \mathrm{IE}(l - 1)
 \tag{7-16}
 $$</p>
-<p><strong>退化极限自检</strong>：当干净输入与受损输入完全相同时，每层激活无差异，所有层的 $\mathrm{IE}(l) \equiv 0$；而在末层 $l = L$ 修补完整残差流时，$m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$，因此 $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$。在脑电/神经解码研究（<code>arXiv:2602.01247</code>、<code>arXiv:2609.31992</code>）中，跨模式因果激活修补甚至证实发声、默读与想象语音共享紧凑的层级因果流形。</p>
+<p><strong>退化极限自检</strong>：干净输入与受损输入完全相同时，各层 $\mathrm{IE}(l) \equiv 0$，<a class="eq-ref" href="#eq-7-16">式 (7-16)</a> 的归一化恢复度因分母为零而无定义。若 $m_{\mathrm{clean}}\ne m_{\mathrm{corrupt}}$，且末层 $l=L$ 完整残差流决定输出，修补该残差流后 $m_{\mathrm{patch}}^{(L)}=m_{\mathrm{clean}}$，故 $\mathrm{IE}_{\mathrm{norm}}(L)=1.0$。神经语音解码研究（<code>arXiv:2602.01247</code>、<code>arXiv:2609.31992</code>）在发声、做无声口型与想象语音之间进行激活修补，发现解码器中少量神经元参与跨模式迁移。</p>
 <p>先看一个极简 3 层网络的 3 次修补跑数，设总因果差 $m_{\mathrm{clean}} - m_{\mathrm{corrupt}} = (+2.0) - (-1.0) = 3.0$，直观感受 $\mathrm{IE}_{\mathrm{norm}}(l)$ 如何锁死关键层：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（前向运行方式 / 输出对数几率差）"><table>
 <thead>
@@ -1343,7 +1343,7 @@ $$</p>
 <td><strong>Mariotte et al.</strong></td>
 <td>arXiv 2025 / ICASSP 2026，<code>arXiv:2509.24793</code></td>
 <td>自监督语音/音频模型</td>
-<td>首次系统验证 SAE 解耦歌唱技巧等声乐属性优于线性探针</td>
+<td>在歌唱技巧案例中，SAE 相比原始表示把声乐属性的预测信息集中到更少维度</td>
 </tr>
 <tr>
 <td><strong><code>AudioSAE</code></strong>（Aparin et al.）</td>
@@ -1482,7 +1482,7 @@ $$</p>
 <td><strong>多跳声学推理、长程 CoT 与流式思考</strong></td>
 <td>Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live</td>
 <td>用 MGRD、声学反事实验证或工具放大回听防文本替身；实时场景启用双脑或 <code>thinking_level</code></td>
-<td>第 9～10 章双工；第 10 章 §10.4～11.5</td>
+<td>第 11～12 章双工与工具调用，训练见第 10 章 §10.4～10.5</td>
 </tr>
 <tr>
 <td><strong>音频模型幻觉诊断与免重训治理</strong></td>
@@ -2071,27 +2071,27 @@ $$</p>
 </ol>
 <ul>
 <li><strong>常见错误陷阱</strong>：误按 1-based 将索引 2～4 帧当成第 2～4 个数去加，或忘记计算 $\mathbf{q}_{\mathrm{att}}$ 的背景帧 <code>0.20</code> 贡献。</li>
-<li><strong>工程启示</strong>：注意力质量高达 <code>80%</code> 依然输出幻觉，证实许多声音事件幻觉并非“没听见”，而是深层语言先验强行覆盖了正确提取的声学表征。</li>
+<li><strong>工程启示</strong>：本例中，警报帧占 <code>80%</code> 的注意力，解码结果仍与声学证据不符。诊断时要分别检查关注的时间位置和所提取的语义。</li>
 </ul>
 </details>
 <p><a id="e07-15"></a></p>
 <h4 id="e07-15-heading">E07-15 <code>[挑战 ★ · 机理实验]</code>：★ 因果激活修补与精确间接效应 $\mathrm{IE}(\ell)$ 定位</h4>
 <p>在 <code>chapter07_experiments.py</code> 的 6 层确定性音频残差回路（$d = 12$，种子 <code>2026</code>，第 3 层音频增益 <code>1.65</code>）上，输入干净音频 $\mathbf{e}_1$、干扰音频 $\mathbf{e}_2$ 与文本提示 $0.3\mathbf{e}_3$，以真实类与干扰类的对数几率差 $m$ 为指标。</p>
 <ol>
-<li>依据<a class="eq-ref" href="#eq-7-16">式 (7-16)</a> 证明两个退化边界：当 $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$ 时 $\mathrm{IE}(\ell)$ 为何恒零？在末层 $\ell = L$ 修补完整残差流时 $\mathrm{IE}_{\mathrm{norm}}(L)$ 为何恒等于 $1$？</li>
+<li>依据<a class="eq-ref" href="#eq-7-16">式 (7-16)</a> 证明两个退化边界：当 $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$ 时 $\mathrm{IE}(\ell)$ 为何恒零？若两次运行的输出分数不同，在末层 $\ell = L$ 修补完整残差流时 $\mathrm{IE}_{\mathrm{norm}}(L)$ 为何恒等于 $1$？</li>
 <li>运行实验脚本记录 $m_{\mathrm{clean}}$、$m_{\mathrm{corrupt}}$ 与 6 层归一化恢复度序列 $\mathrm{IE}_{\mathrm{norm}}(1\text{–}6)$，用边际增量 $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell)$ 锁定核心因果层。</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>$\mathrm{IE}_{\mathrm{norm}}(\ell)$ 是累积恢复度曲线，决定“哪一层真正把音频信息写入了残差流”的不是最高点（末层永远是 1.0），而是相邻两层之间的<strong>最大跳变</strong> $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell) = \mathrm{IE}_{\mathrm{norm}}(\ell) - \mathrm{IE}_{\mathrm{norm}}(\ell-1)$。</p>
+<p>$\mathrm{IE}_{\mathrm{norm}}(\ell)$ 是累积恢复度曲线，决定“哪一层真正把音频信息写入了残差流”的不是最高点（本例总效应非零，末层为 1.0），而是相邻两层之间的<strong>最大跳变</strong> $\Delta\mathrm{IE}_{\mathrm{norm}}(\ell) = \mathrm{IE}_{\mathrm{norm}}(\ell) - \mathrm{IE}_{\mathrm{norm}}(\ell-1)$。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>当 $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$ 时，两路前向每层激活完全相同，覆写前后无任何变化，故 $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ 且 $\mathrm{IE}(l) \equiv 0$。</p>
+<p>当 $\mathbf{x}_{\mathrm{corrupt}} = \mathbf{x}_{\mathrm{clean}}$ 时，两路前向每层激活完全相同，覆写前后无任何变化，故 $m_{\mathrm{patch}}^{(l)} \equiv m_{\mathrm{corrupt}}$ 且 $\mathrm{IE}(l) \equiv 0$。此时归一化恢复度无定义，代码在分母绝对值不超过 <code>1e-12</code> 时返回保护值 <code>0.0</code>。</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>当在末层 $l = L$ 覆写完整残差流时，输出头接收到的就是洁净末层激活，故 $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$，从而 $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$。</p>
+<p>若总效应非零，在末层 $l = L$ 覆写完整残差流时，输出头接收到的就是洁净末层激活，故 $m_{\mathrm{patch}}^{(L)} = m_{\mathrm{clean}}$，从而 $\mathrm{IE}_{\mathrm{norm}}(L) = 1.0$。</p>
 <p><strong>Step 2 · 零 GPU 6 层修补定位</strong>（运行脚本核验 <code>E07-15</code>）：测得 $m_{\mathrm{clean}} = +1.9693$、$m_{\mathrm{corrupt}} = -1.3541$（总效应 $3.3234$），六层归一化恢复度序列为：</p>
 <p>$$
 \mathrm{IE}_{\mathrm{norm}}(1\text{–}6) = [0.0246,\; 0.0546,\; \mathbf{0.7191},\; 0.9346,\; 0.9646,\; 1.0000].
@@ -2145,7 +2145,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

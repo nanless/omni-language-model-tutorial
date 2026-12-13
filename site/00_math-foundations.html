@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -816,13 +816,13 @@ X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}}-1} x[\ell H + m]\,w[m]\,e^{-\mathrm{j
 <p>由于实信号的傅里叶谱满足共轭对称 $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$，工程上只需保留前 $N_{\mathrm{fft}}/2 + 1$ 个非负频点（<code>rfft</code>）。时间分辨率 $\Delta t = N_{\mathrm{win}}/f_s$ 与频率间隔 $\Delta f = f_s/N_{\mathrm{fft}}$ 受 <strong>Gabor 时频不确定性原理</strong>制约，无法同时无限加细（<a class="fig-ref" href="#fig-89">图 89</a>）。</p>
 <figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures/fig89_concept_stft_uncertainty.png" title="点击查看原尺寸图"><img alt="图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机" src="../figures/fig89_concept_stft_uncertainty.png" /></a><figcaption>图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-89">图 89</a> 可见：左栏 <code>5 ms</code> 极短窗精确定位爆破音瞬态却在频域糊成宽带；中栏 <code>25 ms / 10 ms</code> 在 $16\ \mathrm{kHz}$ 下取 $N_{\mathrm{win}}=400, H=160$（$100\ \mathrm{Hz}$ 帧流），兼顾清辅音瞬态与共振峰包络，成为语音识别与大模型前端的黄金默认配置；右栏 <code>64 ms</code> 长窗看清密集谐波却模糊了时间边界——这正是第 3、6 章声码器采用<strong>多分辨率 STFT 损失</strong>同时架设三把标尺的原因。</p>
-<p>要把复数谱 $X[k, \ell]$ 无损还原为时域波形（如语音增强掩码或 ISTFTNet 声码器），需采用与 FFT 周期匹配的<strong>周期型（DFT-even）Hann 窗</strong>，先对每帧做逆 DFT，再乘一次合成窗并除以平方窗重叠包络 $W_2[n]$ 完成<strong>加权重叠相加（WOLA）</strong>：</p>
+<p>以<strong>周期型（DFT-even）Hann 窗</strong>为例，分析和合成都用同一实窗 $w$。对未经修改的复数谱补齐共轭频点，逐帧逆变换得到 $\tilde{x}_\ell[m]=x[\ell H+m]w[m]$。再乘一次窗并将重叠帧相加，每个采样点就带上了平方窗之和 $W_2[n]$。<strong>加权重叠相加（WOLA）</strong>用这个和做归一化。</p>
 <p id="eq-0-8" class="equation-anchor">$$\begin{aligned}
 w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m \in \{0, \dots, N_{\mathrm{win}}-1\},\\
 \hat{x}[n] &= \frac{\sum_{\ell} \tilde{x}_\ell[n - \ell H]\,w[n - \ell H]}{W_2[n]}, \qquad W_2[n] = \sum_{\ell} w^2[n - \ell H] > 0.
 \end{aligned}\tag{0-8}$$</p>
-<p>需严格区分两条重建条件：<strong>带平方和除法的<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> WOLA 只需满足非零重叠相加（NOLA，$W_2[n] > 0$），内部区间重建误差即低于 $10^{-13}$</strong>；例如标准 $60\%$ 重叠（$N_{\mathrm{win}}=400, H=160$）下 $W_2[n] \in [0.85, 1.02] > 0$ 完全无损。</p>
-<p>而<strong>恒定重叠相加（COLA）</strong>是令 $W_2[n]$ 恒为常数以免除法的特例，如周期 Hann 平方窗在 $75\%$ 重叠（$H = 100$）时恒等于 $1.5$。若取零重叠 $H = 400$，接缝处 $w_{\mathrm{Hann}}[0] = 0$ 令 $W_2[n]$ 触零，NOLA 失效并丢失边界采样。</p>
+<p>在要重建的区间内，<strong>非零重叠相加（NOLA）</strong>要求 $W_2[n]>0$。此时<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> 的分子为 $x[n]W_2[n]$，精确运算可还原 $x[n]$。<code>E00-04</code> 取 $N_{\mathrm{win}}=400,H=160$（重叠 $60\%$），内部区间 $W_2[n]\in[0.85,1.02]$，最大重建误差小于 $10^{-13}$。该误差取决于数值精度和窗的覆盖情况。</p>
+<p>这里把<strong>恒定重叠相加（COLA）</strong>条件施加在分析窗与合成窗的乘积 $w^2$ 上。取 $H=100$（重叠 $75\%$）时，完整覆盖的内部区间有 $W_2[n]=1.5$。可将常数增益 $2/3$ 预乘到合成窗中，否则直接叠加会得到 $1.5x[n]$。零重叠 $H=400$ 时，接缝处 $w[0]=0$，NOLA 失效，采样值丢失。</p>
 <h3 id="sec-0-2-2">0.2.2 梅尔三角滤波器组聚合与不可逆相位抹除</h3>
 <p>人耳耳蜗对低频音高极其敏锐、对高频则呈对数钝化。通过非线性<strong>梅尔频率映射</strong> $m(f) = 2595\log_{10}(1 + f/700)$（<code>HTK</code> 与 <code>Slaney</code> 跨库差异见<a href="02_acoustic-frontends-ssl.html#sec-2-1">第 2 章 §2.1</a>），在梅尔轴等距布设 $B_{\mathrm{mel}}$ 个三角形构成矩阵 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2+1)}$，左乘功率谱并取对数便得到<strong>对数梅尔谱</strong>：</p>
 <p id="eq-0-9" class="equation-anchor">$$\mathbf{M}_{\mathrm{mel}} = \ln\!\Bigl(\max\!\bigl(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\bigr)\Bigr) \in \mathbb{R}^{B_{\mathrm{mel}} \times L_{\mathrm{frm}}}, \qquad \varepsilon > 0.\tag{0-9}$$</p>
@@ -1105,7 +1105,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

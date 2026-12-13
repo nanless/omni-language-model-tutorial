@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1964,7 +1964,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <tr>
 <td>群体序列策略优化</td>
 <td>Group Sequence Policy Optimization</td>
-<td>把 GRPO 的逐 token 比率改成整句几何平均比率，在长语音和 MoE 路由抖动下把梯度方差压低百倍</td>
+<td>把 GRPO 的逐 token 比率改成整句几何平均比率，在 E22-01 的路由抖动仿真中，线性比率方差降至原来的 1/249.5</td>
 <td>GSPO</td>
 <td>Ch 10 §10.4, App C §22.1</td>
 </tr>
@@ -2125,7 +2125,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <tr>
 <td>方差缩减离散扩散偏好优化</td>
 <td>Variance-Reduced Preference Optimization</td>
-<td>给离散扩散的胜负样本共享相同随机掩码时刻并配对偶对 $(u, 1-u)$，把偏好梯度方差压低上万倍</td>
+<td>给离散扩散的胜负样本共享相同随机掩码时刻并配对偶对 $(u, 1-u)$，在 E22-02 的二次曲线算例中，偏好差估计量方差降至原来的 1/12,475</td>
 <td>VRPO</td>
 <td>Ch 16 §16.3, App C §22.2</td>
 </tr>
@@ -2388,7 +2388,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 <td>$-11.5129\ \mathrm{nats}$</td>
 <td>$11.5129\ \mathrm{nats}$</td>
 <td>$0.0$</td>
-<td>动态范围收窄逾 $2.4\times$，静音死区零梯度</td>
+<td>两种有限对数跨度之比约为 $2.4\times$，静音死区零梯度</td>
 </tr>
 </tbody>
 </table></div>
@@ -2433,7 +2433,7 @@ log_ok = np.log(np.maximum(mel_energy, 1e-5))
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：注意 $\tanh(z)$ 严格位于开区间 $(-1, +1)$，乘以 $1.5$ 后永远达不到 $\pm 1.5$ 的半整数取整阈值；单维活码比例 $3/4$ 在 $D$ 维直积下按 $(3/4)^D$ 指数衰减（对照<strong><a class="fig-ref" href="#fig-83">图 83</a>(b)</strong> 嵌入式子图与第 19 章 <code>E19-02</code>）。</li>
+<li><strong>解题抓手</strong>：对有限实数 $z$，$\tanh(z)$ 严格落在 $(-1,1)$，所以 $1.5\tanh(z)$ 达不到 $\pm1.5$。单维可达格点比例为 $3/4$，$D$ 维直积的可达比例为 $(3/4)^D$。对照<strong><a class="fig-ref" href="#fig-83">图 83</a>(b)</strong> 的插图与<a href="03_neural-codecs-tokenizers.html#sec-3-2-4">第 3 章 §3.2.4</a>。</li>
 <li><strong>常见误区</strong>：为凑齐 4 级而把乘数随手改成 $L/2 = 2.0$，结果在 $(-2, +2)$ 上取整吐出 $5$ 个整数，直接击穿词表索引上界。</li>
 </ul>
 </details>
@@ -2851,7 +2851,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
 <tr>
 <td><code>E20-01</code></td>
 <td>Softmax 上溢</td>
-<td><code>fp16/fp64</code> 均 <code>NaN</code>（上限 <code>11.09</code>）</td>
+<td><code>fp16/fp64</code> 均 <code>NaN</code>（指数自变量上限约 <code>11.09/709.78</code>）</td>
 <td>误差 <code>0.0</code>，概率 <code>[0.6652, 0.2447, 0.0900]</code></td>
 <td>Ch 0 §0.1</td>
 </tr>
@@ -3000,7 +3000,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="19_clinical-neuro-and-scientific-acoustics.html">← 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

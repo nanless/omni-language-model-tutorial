@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -534,7 +534,7 @@ window.MathJax = {
 <p><strong><code>[★★ Interdisciplinary Scientific Acoustics Elective]</code> &amp; Core-Spine Routing Note</strong>: Two core multilingual speech modules have graduated directly into the main curriculum—<strong>tonal $f_0$ collapse and <code>ToneUnit</code> pitch-preserving quantization</strong> now live in <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Chapter 3 §3.3.4</a></strong> (Figure 80, <code>E03-19..20</code>), and <strong>intra-sentential code-switching BPE fertility with frame-level LAL alignment</strong> lives in <strong><a href="05_asr-translation-speaker.html#sec-5-2-5">Chapter 5 §5.2.5</a></strong> (Figure 80b, <code>E05-19..20</code>). This chapter focuses cleanly on <strong>three scientific and clinical acoustic frontiers</strong> beyond fluent adult airborne speech: (1) accessible stuttering/dysarthria interfaces and deconfounded clinical auscultation biomarkers; (2) invasive cortical ECoG and SPARC articulatory speech neuroprostheses; and (3) ultrasonic bioacoustics and DCASE industrial rotating-machinery anomaly detection.</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures_en/fig138_concept_four_domain_shift_axes.png" title="Open full-size figure"><img alt="Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases" src="../figures_en/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases</figcaption></figure>
-<p><a class="fig-ref" href="#fig-138">Figure 138</a> anchors the governing physical law of cross-domain transfer: foundation-model generalization is bounded by whether sample rate $f_s$, filterbank resolution, endpointing hangover, and sensor physics match the physical carrier—default <code>600 ms</code> VAD truncates stuttered blocks, utterance buffering stalls neural prostheses, and <code>16 kHz / 80-Mel</code> speech front-ends alias ultrasonic birdsong and smear bearing fault envelopes. All 11 zero-GPU experiments run via <a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a> with deterministic WAVs in <a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>.</p>
+<p><a class="fig-ref" href="#fig-138">Figure 138</a> anchors the governing physical law of cross-domain transfer: foundation-model generalization is bounded by whether sample rate $f_s$, filterbank resolution, endpointing hangover, and sensor physics match the physical carrier—default <code>600 ms</code> VAD truncates stuttered blocks, utterance buffering stalls neural prostheses, <code>8 kHz</code> sampling without anti-aliasing folds a <code>6.2 kHz</code> bird call, and broad high-frequency bins in a <code>16 kHz / 80-Mel</code> front end blur bearing modulation sidebands. All 11 zero-GPU experiments run via <a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a> with deterministic WAVs in <a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>.</p>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
 <thead>
@@ -579,7 +579,7 @@ window.MathJax = {
 </blockquote>
 <p>Three landmark accessibility programs directly address this structural exclusion:</p>
 <ul>
-<li><strong>Google Project Euphonia (<code>arXiv:2409.09190</code>, Jiang et al.)</strong>: Collected over <strong>1.5 million atypical utterances across ~3,000 speakers with speech impairments</strong> (expanding into Spanish, Japanese, French, and Hindi), demonstrating that lightweight per-user personalization (10–30 minutes of personal audio and feedback) cuts WER dramatically on severe dysarthria, far outperforming zero-shot generalist models.</li>
+<li><strong>Google Project Euphonia (<code>arXiv:2409.09190</code>, Jiang et al.)</strong> reports <strong>about 1.2 million recordings of atypical English speech from roughly 2,000 participants</strong>, including 352,130 recordings with human-reviewed transcripts. For nine speakers with Down syndrome, switching to corrected evaluation references lowered WER for seven speakers and raised it for two. Training on corrected transcripts yielded no statistically significant overall gain across the nine speakers. Check whether a reported change in WER follows a change to the training data or to the evaluation references.</li>
 <li><strong>UIUC Speech Accessibility Project (SAP) &amp; Interspeech 2025 Challenge (<code>arXiv:2507.22047</code>, Zheng et al.)</strong>: Built a <strong>415-hour, 524-speaker, 5-etiology</strong> shared corpus with five tech partners (partnering with AImpower.org for authentic stuttering speech) and paired verbatim WER with <strong>SemScore (semantic intent preservation)</strong> to capture true assistive utility.</li>
 <li><strong>Unified Stuttering ASR + SED LLM (<code>arXiv:2505.22005</code>) &amp; Clinical Corpora</strong>: Fuses CTC soft prompts with a <strong>Stuttering Event Detection (SED)</strong> branch on AS-70 to localize blocks, prolongations, and repetitions while cutting hallucination. Open research benchmarks further include <strong><code>SEP-28k</code></strong> (<code>arXiv:2102.12394</code>, 28k labeled stuttering clips), dysarthria suites <strong><code>TORGO</code></strong> and <strong><code>UASpeech</code></strong>, aphasia archive <strong><code>AphasiaBank</code></strong>, and respiratory auscultation benchmark <strong><code>ICBHI 2017</code></strong>.</li>
 </ul>
@@ -590,7 +590,7 @@ window.MathJax = {
 <li><strong>Vowel Space Area (VSA) Collapse</strong>: On the $(F_1, F_2)$ plane (in Hz), take healthy adult corner vowels <code>/a/=(730, 1090)</code>, <code>/i/=(270, 2290)</code>, and <code>/u/=(300, 870)</code>. The 2D shoelace determinant yields:
    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
    When dysarthria contracts the triangle to <code>/a/=(560, 1280)</code>, <code>/i/=(390, 1760)</code>, and <code>/u/=(410, 1160)</code>, area collapses to $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$—losing <strong>$85.03\%$</strong> of discriminative vowel space.</li>
-<li><strong>Clinical Confounding Shortcut (Coppock 2024 Mechanism)</strong>: Suppose 85% of positive hospital patients record on clinic microphone A (high-frequency roll-off, higher noise floor) while 85% of healthy controls record at home on phone B. Even if cough acoustics carry zero pathological signal, a classifier that merely detects "microphone A" scores nearly $0.85$ ROC-AUC on a random split—yet collapses immediately on a balanced or reversed-hardware hospital cohort.</li>
+<li><strong>Simulated device confounding</strong>: Suppose 85% of positive hospital patients record on clinic microphone A (high-frequency roll-off, higher noise floor) while 85% of healthy controls record at home on phone B. Even if cough acoustics carry zero pathological signal, a classifier that merely detects "microphone A" scores nearly $0.85$ ROC-AUC on a random split—yet collapses immediately on a balanced or reversed-hardware hospital cohort.</li>
 </ol>
 <h3 id="sec-19-1-3">19.1.3 Zero-Skip Mathematical Derivation: Adaptive Endpointing Hold, Formant Centralization, and Confounded AUC Auditing</h3>
 <h4 id="sec-1">1. Stuttering Block Cutoff Probability and Syntax–Disfluency Adaptive Hangover</h4>
@@ -697,13 +697,13 @@ window.MathJax = {
 <td><strong>RespLLM</strong></td>
 <td>2024, <code>arXiv:2410.05361</code></td>
 <td>Cross-attention + instruction-tuned clinical audio LLM fusing respiratory audio with demographics &amp; history</td>
-<td>Empirically proves <strong>audio-only inference lags far behind joint audio + clinical context reasoning</strong></td>
+<td>On the seven source tasks in Table 2, mean AUROC was 0.8072 for jointly trained RespLLM and 0.6597 for task-specific audio baselines. Both input and training differed</td>
 </tr>
 <tr>
 <td><strong>Cardiopulmonary FM Probes</strong></td>
 <td>2025, <code>arXiv:2504.18004</code> / <code>2505.20745</code></td>
-<td>Systematic layer probing of HuBERT, wav2vec 2.0, WavLM, and Whisper on PCG heart and lung auscultation</td>
-<td>Maps which hidden layers best preserve cardiac cycles, murmurs, wheezes, and crackles</td>
+<td>The first study compares frozen AST, BYOL-A, M2D, BEATs and OPERA-CT on four heart and respiratory sound tasks</td>
+<td>The second probes layers of HuBERT, wav2vec 2.0, WavLM, Whisper and two CLAP models for heart-rate estimation from phonocardiograms (PCG)</td>
 </tr>
 <tr>
 <td><strong>Bridge2AI-Voice &amp; MARVEL</strong></td>
@@ -722,9 +722,9 @@ window.MathJax = {
 <blockquote>
 <p><strong>Scientific Rigor &amp; Medical Compliance Warning Box (Coppock et al. 2024 Confounding Audit &amp; Non-Diagnostic Disclaimer)</strong>:</p>
 <ol>
-<li><strong>The "Clever Hans" Confounding Shortcut (Coppock et al., <em>Nature Machine Intelligence</em>, 2024)</strong>: Auditing over <strong>67,000</strong> UK government real-world recordings showed that widely publicized $>85\%$ AUC COVID-19 cough classifiers largely learned <strong>recruitment bias, self-reported symptom confounding, ambient noise, and smartphone microphone fingerprints</strong> rather than viral respiratory pathology. Once confounders were strictly controlled, audio classifiers failed to beat a simple symptom questionnaire. Every clinical acoustic study must enforce <strong>Subject-Disjoint, Device-Disjoint, and Site-Disjoint</strong> splits, audit device/noise predictability via Eqs. <a class="eq-ref" href="#eq-19-4">(19-4)</a>–<a class="eq-ref" href="#eq-19-5">(19-5)</a>, and benchmark against non-audio clinical baselines.</li>
-<li><strong>Dual Biometric Privacy Boundary (PII + PHI)</strong>: Raw human speech—and even brief coughs or breaths—simultaneously carries <strong>speaker-reidentifying voiceprint traits (PII)</strong> and <strong>Protected Health Information (PHI)</strong>, triggering both US HIPAA and EU GDPR biometric provisions (see Chapter 17 §17.5). Production architectures should extract irreversible on-device embeddings or derived features (<code>MARVEL</code> style) rather than storing plaintext raw respiratory audio in the cloud.</li>
-<li><strong>Explicit Non-Diagnostic Disclaimer &amp; FDA SaMD Floor</strong>: All clinical acoustic models, statistical probes, and zero-GPU simulations in this chapter are <strong>strictly for academic research, mechanistic education, and exploratory pre-screening—they do not constitute medical diagnosis, treatment advice, or clinical decision-making, and must never replace licensed physician evaluation</strong>. Any clinical deployment requires multi-center prospective trials, cross-demographic/hardware calibration, and Software as a Medical Device regulatory clearance (e.g., FDA SaMD with a Predetermined Change Control Plan, PCCP), scoped strictly to clinician-in-the-loop triage.</li>
+<li><strong>Confounding and prediction.</strong> <a href="https://www.nature.com/articles/s42256-023-00773-8">Coppock et al. (2024)</a> analyzed recordings and PCR results from 67,842 people in the UK. Matching on age, gender and self-reported symptoms reduced discrimination of COVID-19 status. Audio classifiers did not outperform symptom checkers in the practical screening comparison. Recording conditions could still confound the results. The device shift in <code>E19-03</code> is a teaching assumption. The study did not attribute the residual difference to a particular microphone.</li>
+<li><strong>Validation and privacy.</strong> Hold out speakers, devices and sites separately. Check device leakage with Eqs. <a class="eq-ref" href="#eq-19-4">(19-4)</a> and <a class="eq-ref" href="#eq-19-5">(19-5)</a> and compare with a non-audio baseline. Assess re-identification risk for both recordings and derived features. Check whether HIPAA covers the parties involved. Under GDPR Article 9, distinguish health data from biometric data used to uniquely identify a person.</li>
+<li><strong>Scope of use.</strong> The simulations support teaching and research only. Do not use them for diagnosis or treatment decisions. Before clinical use, assess risk and regulatory requirements for the intended purpose. In the US, separately check medical device status and whether an FDA predetermined change control plan (PCCP) applies.</li>
 </ol>
 </blockquote>
 <h3 id="sec-19-1-5">19.1.5 Failure Boundaries</h3>
@@ -764,7 +764,7 @@ window.MathJax = {
 <td>Placed on cortical surface</td>
 <td>Invasive craniotomy</td>
 <td>High (mm-scale local field potentials)</td>
-<td><code>80 ms</code> streaming onset <code>~210 ms</code></td>
+<td><code>80 ms</code> step, <code>210 ms</code> onset budget in <code>E19-05</code></td>
 </tr>
 <tr>
 <td><strong>MEG</strong></td>
@@ -793,9 +793,10 @@ window.MathJax = {
 <p>This single physical insight links invasive/non-invasive neural interfaces directly to ultra-low-bitrate articulatory speech codecs:</p>
 <ul>
 <li><strong>Shared 2023 origin of both routes</strong>: Willett et al. (<em>Nature</em> 620, 1031–1036, 2023), archived as <code>doi:10.1038/s41586-023-06377-x</code> decoded attempted speech from intracortical microelectrode arrays at <strong>62 words/min</strong>, establishing the "single-neuron signal to large-vocabulary text" route; Metzger et al. (<em>Nature</em> 620, 1037–1046, 2023), archived as <code>doi:10.1038/s41586-023-06443-4</code> reached <strong>78 words/min</strong> with high-density ECoG while driving a talking avatar with lip and expression control. Together they fix the microelectrode-vs-ECoG coordinate origin that every later neural speech system has to state, and they anchor the rate references used in this section.</li>
-<li><strong>Invasive Neuroprostheses Breaking the Streaming Latency Wall</strong>: Card et al. (<em>NEJM</em>, 2024) decoded speech from intracortical microelectrode arrays in a participant with severe ALS after ~30 min of calibration, achieving a <strong>125,000-word vocabulary at ~32 WPM</strong>. Early brain-to-voice synthesizers, however, buffered entire utterances for several seconds before speaking. In 2025, Littlejohn, Anumanchipalli, Chang et al. (<em>Nature Neuroscience</em>, 2025) introduced a <strong>Recurrent Neural Transducer</strong> over high-density ECoG streaming personalized open-vocabulary voice in <strong>$80\ \mathrm{ms}$ causal increments</strong>, bringing brain-to-voice latency <strong>under 1 second</strong> for natural conversation.</li>
-<li><strong>Non-Invasive MEG/EEG Scaling and Shared Causal Subspaces</strong>: Meta researchers d'Ascoli et al. (<code>arXiv:2412.17829</code>) established log-linear cross-subject scaling over <strong>723 participants and &gt;5M words</strong>, showing MEG carries far higher information density than scalp EEG. The follow-up typing-based Brain2Qwerty v1 by Lévy et al. (<code>2502.17480</code>) reached MEG mean CER $32\%$ (best $19\%$), vs. EEG $67\%$; natural-sentence decoding by Zhang et al. (<code>2608.18114</code>, Brain2Qwerty v2, MEG only, nine participants) reports mean WER $39\%$ (best $22\%$), a different metric from v1's CER. Notably, 2026 mechanistic interpretability studies (<code>2602.01247</code>, <code>2609.31992</code>) used cross-mode activation patching to prove <strong>overt, mimed, and imagined speech share one compact continuous causal manifold</strong>.</li>
-<li><strong>Surface EMG (sEMG) Silent Speech Interfaces</strong>: Placed on face and neck muscles without surgery, sEMG captures silent articulation at far higher SNR than scalp EEG. <strong><code>emg2speech</code></strong> (Gowda et al., <code>2510.23969</code>) maps sEMG directly into self-supervised S3 speech units (validated on ALS participants); <strong><code>EMG-to-Speech with Fewer Channels</code></strong> (<code>2602.06460</code>) applies random channel dropout during pre-training for minimal wearables; and <code>arXiv:2603.11877</code> surveys how LLMs compensate for sparse EMG via latent semantic alignment.</li>
+<li><strong>From brain signals to text.</strong> <a href="https://www.nejm.org/doi/10.1056/NEJMoa2314132">Card et al. (2024)</a> studied one participant with severe dysarthria due to ALS. On day one, 30 minutes of cortical recordings supported calibration for a 50-word vocabulary. On day two, an additional 1.4 hours of training data supported expansion to 125,000 words. The participant later communicated at about 32 WPM in self-paced conversation.</li>
+<li><strong>From brain signals to speech.</strong> <a href="https://www.nature.com/articles/s41593-025-01905-6">Littlejohn et al. (2025)</a> used a recurrent neural transducer on high-density electrocorticography (ECoG) signals from another participant. The model decoded every 80 ms to stream personalized speech. This step specifies the update interval. The next example estimates onset latency with separate assumptions about processing time.</li>
+<li><strong>Noninvasive MEG and EEG decoding</strong>. In recordings from <strong>723 participants exposed to about five million words</strong>, d'Ascoli et al. (<code>arXiv:2412.17829</code>) found roughly log-linear improvement with training data volume and easier word decoding from MEG than EEG. In a typing task, Brain2Qwerty v1 (<code>2502.17480</code>) achieved mean CER of $32\%$ on MEG (best $19\%$) and $67\%$ on EEG. Version 2 (<code>2608.18114</code>) reported mean WER of $39\%$ (best $22\%$) on nine participants' MEG, a different metric. Two studies (<code>2602.01247</code>, <code>2609.31992</code>) used activation patching to probe shared representations of vocalized, mimed and imagined speech within decoders.</li>
+<li><strong>Surface EMG (sEMG) silent speech interfaces</strong>. <strong><code>emg2speech</code></strong> (Gowda et al., <code>2510.23969</code>) maps orofacial EMG to self-supervised speech representations (S3). The authors demonstrated synthesis from silent articulation by one participant with amyotrophic lateral sclerosis (ALS). <strong><code>EMG-to-Speech with Fewer Channels</code></strong> (<code>2602.06460</code>) used random channel dropout during eight-channel pretraining. Fine-tuning on four to six channels outperformed training from scratch. The survey <code>arXiv:2603.11877</code> discusses language models as priors for sparse physiological signals.</li>
 <li><strong>Articulatory Kinematic Speech Coding (<code>SPARC</code> &amp; <code>Sylber 2.0</code>)</strong>: UC Berkeley's <strong>SPARC</strong> (Cho et al., <code>arXiv:2406.12998</code>, <em>IEEE JSTSP</em> 2024) inverts raw speech into <strong>12 EMA-like physical vocal-tract trajectories</strong> ($50\ \mathrm{Hz}$) plus <strong>2 primary source tracks</strong> (pitch and loudness, forming 14 canonical channels alongside auxiliary periodicity) and a disentangled speaker embedding for zero-shot cross-speaker and cross-lingual resynthesis. Follow-up <strong>Sylber</strong> (<code>2410.07168</code>) and <strong>Sylber 2.0</strong> (<code>2601.22306</code>) push articulatory smoothness down to <strong>~4–5 Hz syllabic units</strong>, cutting speech sequence length by an order of magnitude without sacrificing coherence.</li>
 </ul>
 <h3 id="sec-19-2-2">19.2.2 Minimal Hand-Worked Toy Examples: 80 ms Streaming ECoG Latency Budget and SPARC/Sylber Rate Ledger</h3>
@@ -831,7 +832,7 @@ window.MathJax = {
 <p><strong>How to Read <a class="fig-ref" href="#fig-139">Figure 139</a> in Three Steps (Bridging §19.2 and §19.3)</strong>:</p>
 <ol>
 <li><strong>Inspect the top of Panel <code>(a)</code></strong>: SPARC disentangles vocal tract and source into 14-D articulatory trajectories at $50\ \mathrm{Hz}$, and Sylber 2.0 compresses them <code>11×</code> further down to $4.5\ \mathrm{Hz}$ syllabic units.</li>
-<li><strong>Compare the three-bar latency ruler at the bottom of Panel <code>(a)</code></strong>: Littlejohn et al. (2025)'s <code>80 ms</code> causal step drives BCI onset down to <strong><code>~210 ms TTFA</code></strong> (<code>&lt;1 s</code> dialogue window, <code>17×</code> faster than 2–5 s utterance buffering), while remaining strictly distinct from the <strong><code>&lt;5 ms</code> hearing-aid feedback wall</strong> (<code>~42×</code> tighter, a separate acoustic feedback loop).</li>
+<li><a class="fig-ref" href="#fig-139">Figure 139</a>(a) uses the <code>80 ms</code> decoding step reported by Littlejohn et al. Adding the assumed <code>130 ms</code> pipeline gives a <code>210 ms</code> onset budget. The <code>5 ms</code> hearing-aid reference concerns a different feedback loop.</li>
 <li><strong>Transition right into Panel <code>(b)</code></strong>: Previews how §19.3 widens the <code>0–8 kHz</code> human speech gate to <code>32–96 kHz</code> (paired with PCEN against field wind noise) to unlock Perch 2.0 bioacoustics and DCASE industrial anomaly monitoring.</li>
 </ol>
 <h3 id="sec-19-2-4">19.2.4 Comparative Summary of Neural Speech, sEMG, and Articulatory Coding</h3>
@@ -846,16 +847,16 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td><strong>Intracortical Microelectrode Array</strong></td>
+<td><strong>Intracortical microelectrode array</strong></td>
 <td>Card et al. (<em>NEJM</em>, 2024)</td>
-<td>Invasive high-SNR single-neuron spiking</td>
-<td>~30 min ALS calibration; <strong>125,000-word</strong> vocabulary at ~32 WPM</td>
+<td>Intracortical activity</td>
+<td>Day one used 30 minutes of calibration data for 50 words. Day two added 1.4 hours for 125,000 words. Later conversations averaged about 32 WPM.</td>
 </tr>
 <tr>
-<td><strong>High-Density Streaming ECoG</strong></td>
-<td>Littlejohn, Anumanchipalli, Chang et al. (<em>Nature Neuroscience</em>, 2025)</td>
-<td>Cortical surface array + Recurrent Neural Transducer</td>
-<td><strong>$80\ \mathrm{ms}$ causal increments</strong> streaming personalized voice at <strong>$\lt 1\ \mathrm{s}$</strong> latency</td>
+<td><strong>High-density streaming ECoG</strong></td>
+<td>Littlejohn et al. (<em>Nature Neuroscience</em>, 2025)</td>
+<td>Cortical surface array and recurrent neural transducer</td>
+<td>Personalized speech decoding updates every 80 ms. See <code>E19-05</code> for the separate onset budget.</td>
 </tr>
 <tr>
 <td><strong>Non-Invasive MEG / EEG Decoding</strong></td>
@@ -885,7 +886,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-19-2-5">19.2.5 Failure Boundaries</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Non-invasive scalp EEG suffers skull low-pass attenuation and spatial volume conduction, leaving a wide open-vocabulary error gap (<code>~67%</code> EEG CER vs. <code>32%</code> MEG in Brain2Qwerty); sEMG silent interfaces degrade rapidly under electrode displacement and sweat-induced impedance drift; and low-frequency articulatory codecs (<code>SPARC</code>/<code>Sylber</code>) excel at human speech compression yet cannot faithfully represent broadband non-vocal sound effects or polyphonic music outside human vocal-tract physics.</p>
+<p><strong>Failure boundary</strong>. Skull attenuation and volume conduction affect scalp EEG. In the Brain2Qwerty typing task, the mean character error rate was about $67\%$ for EEG and $32\%$ for MEG. These figures do not measure spontaneous speech decoding. Silent sEMG interfaces are sensitive to electrode displacement and changes in impedance due to sweat. Low-frequency articulatory codecs (<code>SPARC</code>/<code>Sylber</code>) compress speech well but struggle to represent broadband non-vocal effects and polyphonic music.</p>
 </blockquote>
 <hr />
 <h2 id="sec-19-3">19.3 <code>[★★ Advanced]</code> Domain-Shift Axis 4: Bioacoustics and Industrial Rotating-Machinery Anomaly Detection</h2>
@@ -919,17 +920,17 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <figure id="fig-82" class="book-figure"><a class="figure-original" href="../figures_en/fig82_ch18_neuro_bio_domain_shift.png" title="Open full-size figure"><img alt="Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back" src="../figures_en/fig82_ch18_neuro_bio_domain_shift.png" /></a><figcaption>Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back</figcaption></figure>
 <p><strong>How to Read <a class="fig-ref" href="#fig-82">Figure 82</a> in Three Steps</strong>: This figure pairs two hard physical thresholds spanning §19.2 and §19.3.</p>
 <ol>
-<li><strong>Read the BCI latency bars in Panel <code>(a)</code> (<code>E19-05</code>)</strong>: Against the <code>1000 ms</code> sub-second dialogue dashed line, offline utterance batching (<code>3630 ms</code>) breaks conversational flow, a <code>500 ms</code> quasi-streaming window drops to <code>630 ms</code>, and Littlejohn et al. (2025)'s <code>80 ms</code> causal step plus <code>130 ms</code> pipeline hits <strong><code>210 ms</code></strong> (<code>17.3×</code> below offline).</li>
+<li><a class="fig-ref" href="#fig-82">Figure 82</a>(a) shows the <code>E19-05</code> simulation. Relative to the <code>1,000 ms</code> dashed line, utterance buffering takes <code>3,630 ms</code> and a <code>500 ms</code> window takes <code>630 ms</code>. An <code>80 ms</code> step plus the assumed <code>130 ms</code> pipeline takes <code>210 ms</code>. The ratio of the first and last budgets is about <code>17.3×</code> for these waiting strategies.</li>
 <li><strong>Trace the mirror reflection across the <code>4 kHz</code> dashed fold line in Panel <code>(b)</code> (<code>E19-08</code>)</strong>: Above <code>4 kHz</code>, the solid teal curve is true <code>32 kHz</code> birdsong (<code>4.2–6.2 kHz</code>); inside the shaded telephony band below <code>4 kHz</code>, the dash-dot rust-red curve is its <code>8 kHz</code> narrowband ghost mirror (<code>1.8–3.8 kHz</code>).</li>
 <li><strong>Follow the red callout arrow</strong>: The <code>6.2 kHz</code> peak folds directly down into a <code>1.8 kHz</code> trough—compounded by <code>6.7×</code> 80-Mel broadening at <code>6 kHz</code>, explaining why speech front-ends fail ecoacoustics.</li>
 </ol>
 <h4 id="sec-2-3">2. Perch 2.0's "Bittern Lesson" and Fine-Grained Prototype Cross-Taxa Transfer Geometry</h4>
-<p>Why do pure audio self-supervised representations often trail fine-grained supervised models on long-tail wildlife taxa? Google's <strong>Perch 2.0</strong> (<code>arXiv:2508.04665</code> and <code>2512.03219</code>) crystallizes this into <strong>"The Bittern Lesson"</strong>—a double nod to <em>The Bitter Lesson</em> and the secretive wetland bird (<em>bittern</em>).</p>
-<p>Combining fine-grained supervision across <strong>14,597 species</strong> with self-distillation, prototype learning, and source prediction yields an isotropic general-purpose acoustic manifold. Even with minimal marine training labels, frozen Perch 2.0 embeddings transfer zero/few-shot to marine mammals and coral reef soundscapes at state-of-the-art accuracy.</p>
+<p>The <strong>Perch 2.0</strong> paper (<code>arXiv:2508.04665</code>) calls its observations on fine-grained species classification <strong>“The Bittern Lesson.”</strong> One way to test transfer is to ask whether features learned mostly from terrestrial animals also help with underwater recordings. A follow-up study (<code>2512.03219</code>) examines that question directly.</p>
+<p>Perch 2.0 combines supervised pretraining on <strong>14,597 species</strong> with self-distillation, prototype learning and source prediction. Its training data contain almost no marine mammal audio. The follow-up study trained linear classifiers with a few labeled underwater examples. Perch 2.0 embeddings outperformed alternatives on most tasks tested. This supports few-shot transfer. Isotropy requires a separate measurement.</p>
 <p>Exercise <code>E19-09</code> simulates two representations with prescribed linear projections. Given singular values $\{\sigma_1,\dots,\sigma_D\}$ of the <strong>projection matrix</strong>, define its effective rank by the participation ratio $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$. Equal nonzero values give $D$. A single nonzero value gives $1$.</p>
 <p>The coarse projection has two singular values of $1$ and fourteen of $0.08$, giving $r_{\mathrm{eff}}=(2+14\times 0.08^2)^2/(2+14\times 0.08^4)\approx2.18259$. For identity input covariance and no noise, the output covariance has spectrum $\sigma_j^2$. Substituting that spectrum into the same formula would give $2.00115$. Observed covariance also depends on the input distribution and additive noise.</p>
 <p>The fine projection has $16$ equal nonzero singular values and effective rank $16$. In this simulation, 5-shot prototype accuracy on unseen marine taxa increases from $55.33\%$ to $98.67\%$, a difference of $43.33$ percentage points before rounding.</p>
-<p>Complementing Perch 2.0, Earth Species Project's <strong>NatureLM-audio</strong> (<code>arXiv:2411.07186</code>) pairs a fine-tuned BEATs encoder with Llama-3.1-8B-Instruct across bioacoustics, speech, and music—releasing <code>BEANS-Zero</code> and confirming positive cross-domain transfer. In October 2026, <strong><code>BEANS-Next</code></strong> (<code>arXiv:2610.10663</code>, <strong>45 tasks / 37,718 examples</strong>) and the avian benchmark <strong><code>BirdSet</code></strong> (<code>arXiv:2403.10380</code>, &gt;520k focal clips and 8 soundscapes) further unified multimodal bioacoustic evaluation.</p>
+<p>Earth Species Project's <strong>NatureLM-audio</strong> (<code>arXiv:2411.07186</code>) connects a fine-tuned BEATs encoder to Llama-3.1-8B-Instruct. Training uses audio–text pairs from bioacoustics, speech and music. <code>BEANS-Zero</code> tests generalization to unseen species. The <strong><code>BEANS-Next</code></strong> (<code>arXiv:2610.10663</code>) <a href="https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next">test set</a> contains 37,718 examples across 45 tasks. The avian benchmark <strong><code>BirdSet</code></strong> (<code>arXiv:2403.10380</code>) uses over 520,000 focal recordings for training and eight soundscape datasets for evaluation.</p>
 <h4 id="sec-3-2">3. Bearing BPFO Domain-Shift Counterexample and DCASE Task 2 Anomaly Detection</h4>
 <p>Full vibration-mechanics and Hilbert-envelope derivations for rotating machinery belong to the sister monograph <em>Microphone Array Signal Processing</em> (MASP Chapter 13); here we retain bearing acoustics strictly as a <strong>high-frequency narrowband domain-shift counterexample</strong> for audio foundation models. Because factories rarely gather labeled breakdown audio before failure, <strong>DCASE Task 2</strong> formalizes <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> across load, RPM, and workshop-noise shifts.</p>
 <blockquote>
@@ -950,15 +951,15 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 &= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{19-14}$$</p>
 <p>Alongside baseline source score $d_{\mathrm{base}}^2$, the third term $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ explodes whenever regime shift projects onto low-variance source directions. Target-domain normal clips then score higher than source faults, degrading shared-threshold $\mathrm{pAUC}_{0.1}$.</p>
-<p>To overcome this without per-machine manual tuning, the <strong>DCASE 2024–2025 "First-Shot" track (<code>2406.07250</code>, <code>2506.10097</code>)</strong> popularized few-shot dual-center minimum-distance adaptation:</p>
+<p>The <strong>DCASE 2024–2025 First-Shot track (<code>2406.07250</code>, <code>2506.10097</code>)</strong> targets deployment on new machine types without machine-specific hyperparameter tuning. As an example, use a few normal target-domain samples to estimate a second center. Share the source covariance and take the smaller of the two squared Mahalanobis distances.</p>
 <p id="eq-19-15" class="equation-anchor">$$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{19-15}$$</p>
-<p><strong>DCASE 2026's "Noise-Aware" dual-channel track (<code>arXiv:2606.01578</code>)</strong> advances further by pairing a <strong>near-field machine mic with a far-field workshop reference mic</strong>. Echoing Chapter 15's microphone-array front-ends directly, subtracting the ambient reference noise subspace eliminates false alarms triggered by neighboring machines.</p>
+<p><strong>DCASE 2026's noise-aware track</strong> (<code>arXiv:2606.01578</code>) allows two synchronized audio channels recorded near and far from the target machine. The distant microphone usually picks up more ambient noise and less direct machine sound, making it a potential noise reference for the front ends in Chapter 15. If the reference also captures an anomalous sound, subtraction can weaken the very cue we need. Compare both false alarms and misses against a single-microphone baseline under the same operating conditions and at the same threshold.</p>
 <p>Experiment <code>E19-11</code> verifies Eqs. <a class="eq-ref" href="#eq-19-14">(19-14)</a> and <a class="eq-ref" href="#eq-19-15">(19-15)</a> end to end. Source Mahalanobis $\mathrm{pAUC}_{0.1} = 1.0000$ plunges to <strong>$0.6957$</strong> under mixed domain shift (analytic $\Delta_{\mathrm{shift}} = 62.58$, empirical $60.17$; PCA-AE AUC drops to $0.7175$).</p>
 <p>Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ to <strong>$0.9997$</strong> and PCA-AE AUC to $1.0000$. Under intense workshop noise bursts, DCASE 2026 dual-mic cancellation lifts crashed single-mic $\mathrm{pAUC}_{0.1}$ from <strong>$0.5432$</strong> all the way to <strong>$0.9937$</strong>.</p>
 <figure id="fig-82b" class="book-figure"><a class="figure-original" href="../figures_en/fig82b_ch18_industrial_dcase_shift.png" title="Open full-size figure"><img alt="Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC" src="../figures_en/fig82b_ch18_industrial_dcase_shift.png" /></a><figcaption>Figure 82b: DCASE 2025 Bearing Operating-Regime Domain Shift with 16-Shot Dual-Center Adaptation and DCASE 2026 Dual-Mic Noise Cancellation pAUC</figcaption></figure>
 <p><strong>How to Read <a class="fig-ref" href="#fig-82b">Figure 82b</a> in Three Steps</strong>: This split figure isolates two industrial field failures from <code>E19-11</code>, both anchored on the dashed <code>Random 0.50</code> floor.</p>
 <ol>
-<li><strong>Inspect DCASE 2025 regime shift in Panel <code>(a)</code></strong>: In-domain source $\mathrm{pAUC}_{0.1}$ reaches <code>1.0000</code>; mixing load/RPM shifts without adaptation drops performance by <code>-0.3043</code> down to <code>0.6957</code>; building a 16-shot dual-center minimum distance restores <code>0.9997</code>.</li>
+<li><strong>Inspect DCASE 2025 regime shift in Panel <code>(a)</code></strong>: In-domain source $\mathrm{pAUC}_{0.1}$ reaches <code>1.0000</code>; mixing load/RPM shifts without adaptation lowers this score by <code>0.3043</code> to <code>0.6957</code>; building a 16-shot dual-center minimum distance restores <code>0.9997</code>.</li>
 <li><strong>Inspect DCASE 2026 workshop noise in Panel <code>(b)</code></strong>: Under loud ambient factory noise, a single near-field mic collapses near chance (<code>0.5432</code>); adding a far-field reference mic for spatial cancellation rescues <code>+0.4505</code> to <code>0.9937</code>.</li>
 <li><strong>Combine both halves into the industrial rule</strong>: Few-shot recalibration handles <em>intrinsic machine regime shift</em>, whereas dual-mic cancellation handles <em>extrinsic ambient workshop bursts</em>.</li>
 </ol>
@@ -1053,7 +1054,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <td><strong>Google Perch 2.0</strong></td>
 <td>Google Research / DeepMind (<code>2508.04665</code> / <code>2512.03219</code>)</td>
 <td><strong>14,597-species</strong> fine-grained supervision + self-distillation + prototypes + source prediction</td>
-<td>"The Bittern Lesson": ultra-fine supervision yields isotropic embeddings strongly outperforming baselines on unseen marine &amp; reef tasks</td>
+<td>With linear classifiers trained on a few labeled underwater recordings, Perch 2.0 embeddings outperformed alternatives on most tasks tested</td>
 </tr>
 <tr>
 <td><strong>DCASE 2024–2026 Task 2</strong></td>
@@ -1071,7 +1072,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </table></div>
 <h3 id="sec-19-3-5">19.3.5 Failure Boundaries</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Reusing $16\ \mathrm{kHz}$ / 80-bin human speech Mel front-ends on birdsong above $4\ \mathrm{kHz}$, ultrasonic echolocation, or high-frequency metallic resonances causes irreversible Nyquist folding or $>6.7\times$ high-frequency bandwidth blur. In industrial UASD, fitting source-only Mahalanobis covariance without few-shot target adaptation or far-field reference mics lets load, RPM, or adjacent-machine noise shifts collapse $\mathrm{pAUC}_{0.1}$ rapidly.</p>
+<p><strong>Failure Boundary</strong>: At $16\ \mathrm{kHz}$ sampling, a 6.2 kHz bird call lies within the passband. Downsampling to 8 kHz without anti-aliasing folds energy above $4\ \mathrm{kHz}$. Even before downsampling, an 80-bin Mel front end can blur details because bins at 6 kHz are $6.7\times$ as wide as those at 300 Hz. In industrial UASD, fitting source-only Mahalanobis covariance without few-shot target adaptation or far-field reference mics lets load, RPM, or adjacent-machine noise shifts collapse $\mathrm{pAUC}_{0.1}$ rapidly.</p>
 </blockquote>
 <hr />
 <h2 id="sec-19-4">19.4 Four-Axis Failure-Boundary Ledger and 11 Zero-GPU Exercises (<code>E19-01</code> – <code>E19-11</code>)</h2>
@@ -1137,7 +1138,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <tr>
 <td><strong><code>[T3 Lab]</code> Coding Experiment</strong></td>
 <td><a href="#e19-03">E19-03</a>, <a href="#e19-04">E19-04</a>, <a href="#e19-09">E19-09</a>, <a href="#e19-10">E19-10</a></td>
-<td>Semantic VQ collapse vs. ToneUnit, Coppock deconfounding, respiratory probes, Perch 2.0 transfer, BPFO envelope</td>
+<td>Simulated device confounding, respiratory probes, Perch 2.0 transfer, BPFO envelope</td>
 </tr>
 <tr>
 <td><strong><code>[T4 System]</code> System Design</strong></td>
@@ -1193,7 +1194,7 @@ $$</p>
 <p>(2) A $35$-word sentence takes $35 / 140 \times 60 = 15.0\ \mathrm{s}$ at $140\ \mathrm{WPM}$ (fitting cleanly inside $30\ \mathrm{s}$), but stretches to $43.75\ \mathrm{s}$ at $48\ \mathrm{WPM}$, causing a $30\ \mathrm{s}$ encoder window to truncate $(43.75 - 30) / 43.75 = 31.43\%$ of the utterance. Accessible ASR must avoid hard $30\ \mathrm{s}$ clipping and personalize acoustic adaptation.</p>
 </details>
 <p><a id="e19-03"></a></p>
-<h4 id="e19-03-heading">E19-03: <code>[T3 Lab]</code> Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding</h4>
+<h4 id="e19-03-heading">E19-03: <code>[T3 Lab]</code> Simulated Device Confounding and Orthogonal Deconfounding</h4>
 <p><strong>Problem</strong>: In a simulated respiratory cohort ($400$ train, $400$ test), true biological signal is modest (effect $0.55$), whereas recording device correlates with positive diagnosis at probability $0.90$ in training (device shift $3.2$). Using <a class="eq-ref" href="#eq-19-4">Eq. (19-4)</a>, evaluate a naive ridge classifier and <a class="eq-ref" href="#eq-19-5">Eq. (19-5)</a> within-class orthogonal deconfounding on random-split, device-balanced, and device-inverted hospital splits, alongside device-leakage AUC.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -1293,7 +1294,7 @@ $$</p>
 <ul>
 <li><strong>Key Hook</strong>: Sum the four fixed downstream stages first ($130\ \mathrm{ms}$), then add each mode's wait ($80 / 500 / 3500\ \mathrm{ms}$). Remember $\mathrm{RTF}_{\mathrm{causal}}$ includes only the three compute stages (excluding the $35\ \mathrm{ms}$ playout buffer).</li>
 <li><strong>Common Pitfall</strong>: Assuming $\mathrm{RTF}_{\mathrm{causal}} = 1.1875 > 1$ makes streaming impossible—pipelining the three stages across overlapping steps prevents backlog as long as the slowest single stage ($45\ \mathrm{ms}$) is under $80\ \mathrm{ms}$.</li>
-<li><strong>Try It Yourself</strong>: Compare <strong><a class="fig-ref" href="#fig-139">Figure 139</a>(a)</strong> and <strong><a class="fig-ref" href="#fig-82">Figure 82</a>(a)</strong> to see why <code>210 ms</code> unlocks natural BCI conversation yet sits $42\times$ outside a hearing aid's <code>5 ms</code> acoustic comb wall.</li>
+<li><strong>Try it yourself.</strong> Compare <strong><a class="fig-ref" href="#fig-139">Figure 139</a>(a)</strong> and <strong><a class="fig-ref" href="#fig-82">Figure 82</a>(a)</strong>. Identify the waiting and processing terms in the <code>210 ms</code> onset budget and the feedback path constrained by the <code>5 ms</code> hearing-aid reference.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1307,7 +1308,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Causal streaming cuts onset latency by $3630.0 / 210.0 = 17.29\times$, restoring sub-second conversational voice synthesis. Nevertheless, $210.0\ \mathrm{ms}$ remains $42.0\times$ above the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.</p>
+<p>The estimated onset latency ratio is $3630.0 / 210.0 \approx 17.29\times$. This ratio alone cannot predict the participant’s communication ability. Nevertheless, $210.0\ \mathrm{ms}$ is $42.0\times$ the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.</p>
 </details>
 <p><a id="e19-06"></a></p>
 <h4 id="e19-06-heading">E19-06: <code>[T4 System]</code> ★ SPARC Ill-Posed Acoustic-to-Articulatory Inversion and Kinematic Smoothing</h4>
@@ -1613,7 +1614,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_embodied-av-avatars-gui-agents.html">← Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

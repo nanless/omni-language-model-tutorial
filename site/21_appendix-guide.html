@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -935,7 +935,7 @@ window.MathJax = {
 <p><strong>全书 ITU-R BT.1359 vs. EBU R37 符号统一对照</strong>：<a href="08_music-sfx-av-generation.html#sec-8-3">第 8 章 §8.3</a>式 <code>(8-12)</code> 与<a href="18_embodied-av-avatars-gui-agents.html#sec-18-2-1">第 18 章 §18.2.1</a>式 <code>(18-4)</code> 及本附录均采用完全一致的 <strong>ITU-R BT.1359 / EBU R37 音频提前量口径</strong> $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。</p>
 </blockquote>
 <ol start="4">
-<li><strong>Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释</strong>：二元通过率 $p$、组规模 $G$ 时的梯度冻结率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比下界：</li>
+<li><strong>Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释</strong>：独立采样、二元通过率 $p$、组规模 $G$ 时的组内奖励零方差概率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比。后者是等权假设下的基准值，实际占比可以更低：</li>
 </ol>
 <p id="eq-21-4" class="equation-anchor">$$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$</p>
 <ol start="5">
@@ -1236,7 +1236,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <blockquote>
 <p><strong>值班实录：一场由浏览器 AEC 旁路引发的四重告警风暴</strong></p>
 <ol>
-<li><strong>现象风暴</strong>：网页端客服上线后同时爆出 4 条告警——打断率飙升至 <code>60%</code>、ASR 反复识别出助手自己的话、上下文截断回滚频发、端到端响应跌破 <code>1.5 s</code>。</li>
+<li><strong>现象风暴</strong>：网页端客服上线后同时爆出 4 条告警——打断率飙升至 <code>60%</code>、ASR 反复识别出助手自己的话、上下文截断回滚频发、端到端时延超过 <code>1.5 s</code>。</li>
 <li><strong>按<a class="fig-ref" href="#fig-141">图 141</a> 从 <code>L1</code> 首站起测</strong>：值班工程师先按住修改 <code>L5</code> 打断阈值的冲动，在网关抓取 30 秒双声道波形，测得单讲 $\mathrm{ERLE} = 3\ \mathrm{dB} \lt  10\ \mathrm{dB}$——菱形闸门 <code>探针正常?</code> 立即判红！</li>
 <li><strong>靶向根治与复测</strong>：排查前端代码发现 <code>WebAudio</code> 直接输出到 <code>audioContext.destination</code> 绕过了 Chromium AEC3 参考支路；改经 <code>MediaStreamAudioDestinationNode</code> 绑定至 DOM <code>&lt;audio&gt;</code> 元素后，ERLE 恢复至 <code>24 dB</code>，四条下游告警同步归零。</li>
 </ol>
@@ -1350,13 +1350,14 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </details>
 <p><a id="e21-03"></a></p>
 <h4 id="e21-03-heading">E21-03：<code>[T3 实验]</code> Layer 2 · 超低码率单码本声调基频坍塌诊断</h4>
-<p><strong>题目</strong>：模拟普通话阴平（55）、阳平（35）、上声（214）与去声（51）四条标准 $f_0$ 轨迹（覆盖 $100\sim 250\ \mathrm{Hz}$）。对比 1 码本语义瓶颈（将基频强烈拉向说话人均值 $185\ \mathrm{Hz}$）与 Split-RVQ 声学保真编解码。</p>
+<p><strong>题目</strong>：模拟普通话阴平（55）、阳平（35）、上声（214）与去声（51）四条标准 $f_0$ 轨迹（覆盖 $100\sim 250\ \mathrm{Hz}$）。对比 1 码本语义瓶颈（将基频拉向样本均值）与 Split-RVQ 声学保真编解码。</p>
 <p>按<a class="eq-ref" href="#eq-21-2">式 (21-2)</a> 比较两者的基频音分均方根误差 $\mathrm{RMSE}_{\mathrm{cents}}$、误差放大倍数、四声模板近邻自匹配数及引擎归因故障码。</p>
+<p>取 $u=n/19$，其中 $n=0,\ldots,19$。四条轨迹以 Hz 计，依次为 $220$、$150+85u$、$165-65\sin(\pi u)+15u$、$250-120u$。对全部 80 个点求均值，得 $\bar f_0\approx183.9446\ \mathrm{Hz}$。单码本重构为 $0.85\bar f_0+0.15 f_0$。运行本题与下一题时，选取第二张合并卡 <code>E21-02</code>。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：回忆第 19 章 <code>E19-02</code> 的声调坍塌机理，并记住 $1\ \mathrm{st} = 100\ \mathrm{cents}$、1 个八度（$1\ \mathrm{oct}$）$= 1{,}200\ \mathrm{cents}$；若误差超 $300\ \mathrm{cents}$（逾 3 个半音），高平与降升调必然大面积串义。</li>
-<li><strong>常见误区</strong>：单看英语 LibriSpeech 的 WER 或 UTMOS 放行单码本编解码器，却在普通话/粤语四声探针上直接溃败。</li>
+<li><strong>解题抓手</strong>：回顾<a href="03_neural-codecs-tokenizers.html#e03-20">第 3 章 <code>E03-20</code></a>。每个半音为 $100$ 音分，每个八度为 $1{,}200$ 音分。若整条曲线上移 $300$ 音分，轮廓仍在。把曲线拉平则会失去走向信息。两种失真须分开检查。</li>
+<li><strong>常见误区</strong>：只看英语 LibriSpeech 的 WER 或 UTMOS，漏掉普通话四声模板的混淆。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1389,7 +1390,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>单码本语义瓶颈产生的 $357.96\ \mathrm{cents}$ 误差接近 $3.6$ 个半音，导致半数声调落入错误模板邻域，远超临床与声调语言可辨门槛；Split-RVQ 将误差压缩 $16.80\times$ 至 $21.31\ \mathrm{cents}$（约 $1/5$ 半音）。排障引擎准确锁定 <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code>，提示低码率部署必须保留声调或残差声学支路。</p>
+<p>本例中单码本的 $357.96$ 音分误差约为 $3.6$ 个半音，四条轨迹中有两条匹配了错误模板。Split-RVQ 的误差为 $21.31$ 音分，前者是后者的 $16.80$ 倍。故障码 <code>L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE</code> 提示复查基频支路。模板匹配结果不能直接给出人耳辨识阈值。</p>
 </details>
 <p><a id="e21-04"></a></p>
 <h4 id="e21-04-heading">E21-04：<code>[T2 推导]</code> Layer 2 · 流式声码器块边界爆音与互补 Hann OLA 消噪</h4>
@@ -1658,7 +1659,7 @@ $$</p>
 <tr>
 <td><code>E21-03</code></td>
 <td>Layer 2</td>
-<td>Ch 3 + Ch 19</td>
+<td>Ch 3 §3.3.4</td>
 <td>四声 $f_0$ 误差：<code>357.96</code> vs. <code>21.31 cents</code>（<code>16.8×</code>）</td>
 <td><code>CODEC_TONAL_F0_COLLAPSE</code></td>
 </tr>
@@ -1884,7 +1885,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="20_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

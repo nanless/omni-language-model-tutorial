@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -712,7 +712,7 @@ window.MathJax = {
 <li><strong>UTMOS ceiling compression</strong>: Once TTS approaches human quality (MOS $> 4.1$), UTMOS rewards overly smooth, flat prosody while penalizing natural human recordings with breathiness, laughter, or vivid pitch contours (<code>E14-15</code> shows UTMOS rank correlation inverting to <code>-1.0</code> among the top 4 systems).</li>
 <li><strong>VGGish-FAD high-frequency deafness &amp; small-sample positive bias</strong>: Legacy FAD uses a 16 kHz mono VGGish encoder completely blind above 8 kHz (missing sibilants and cymbal air), and suffers steep positive bias at small $N$ (switch to <code>fadtk</code> CLAP/EnCodec embeddings with $\mathrm{FAD}_\infty$ extrapolation).</li>
 <li><strong>Never conflate <code>SIM-o</code> with <code>SIM-r</code></strong>: Comparing generated speech against a prompt resynthesized through the model's <em>own</em> codec (<code>SIM-r</code>) counts shared codec artifacts as "speaker similarity," allowing lossy codecs to outscore faithful ones (derived in §14.3.3 and <code>E14-06</code>).</li>
-<li><strong>Audio-LLM judge acoustic blindness &amp; position bias</strong>: Multiple 2025–2026 audits—<strong>DEAF</strong> (<code>arXiv:2603.18048</code>), <strong>AudioJudge</strong> (<code>arXiv:2507.12705</code>), <strong>ParaPairAudioBench</strong> (<code>arXiv:2606.24648</code>, Jeon et al., NAVER Cloud, 5,175 pairwise paralinguistic clips across Style, Rate, Emphasis, Age, and Gender), and <strong>LALM-as-a-Judge</strong> (<code>arXiv:2602.04796</code>)—show that when tone or background sound conflicts with the transcript, audio LLM judges let text hijack their verdict (<code>84.0%</code> text-hijack rate in <code>E14-07</code>). In pairwise A/B judging, first-position bias triggers up to <strong><code>52.0%</code></strong> flip rates when swapping <code>(A, B)</code> to <code>(B, A)</code>. Always split semantic, acoustic, and temporal axes, run dual-order swap checks, and calibrate rank correlation against 100–200 human anchors.</li>
+<li><strong>Reliability of audio model judges.</strong> DEAF (<code>arXiv:2603.18048</code>) tests text dominance with conflicting cues. AudioJudge (<code>arXiv:2507.12705</code>) reports position bias. ParaPairAudioBench (<code>arXiv:2606.24648</code>) tests paralinguistic judgments on 5,175 audio pairs. LALM-as-a-Judge (<code>arXiv:2602.04796</code>) examines safety judgments in multi-turn dialogues. In the teaching simulation <code>E14-07</code>, text overrides audio in 84.0% of conflicts and swapping playback order reverses 52.0% of pairwise verdicts. Run both orders and compare against human judgments.</li>
 </ul>
 <p><strong>Red Line 3: Strictly separate <code>streaming</code>, <code>strictly causal</code>, and measured real-time</strong>. Many "streaming" models hide several frames or hundreds of milliseconds of <strong>future lookahead</strong> inside encoders or vocoders, making them chunked-streaming rather than strictly causal (zero lookahead). An even subtler distortion hides in the denominator of Real-Time Factor (RTF).</p>
 <p>For a sliding-window streaming model with receptive-field window duration $D_{\mathrm{win}}$, newly advanced hop duration $D_{\mathrm{hop}}$ (following Appendix A Eq. <code>(20-5)</code> and Chapter 13 to avoid colliding with entropy $H$ or waiting time $W$), and single-pass compute time $T_{\mathrm{compute}}$, true real-time factor must normalize by the <strong>hop duration</strong> $D_{\mathrm{hop}}$:</p>
@@ -936,17 +936,17 @@ $$</p>
 <tr>
 <td><strong>Full-Duplex &amp; Agent</strong></td>
 <td><strong>TOR / FIR / JSD</strong> ($\downarrow$), <strong>Stop Latency</strong> ($\downarrow$), <strong>TS / PF</strong> ($\uparrow$), <strong>$\mathrm{pass}^k$</strong> ($\uparrow$)</td>
-<td>Single-turn <code>80%</code> drops to <code>40%</code> over 4 turns ($\mathrm{pass}^4$); inspect both p50 and p95/p99 tails</td>
-<td>Real-time dialogue &amp; tool-calling voice agents; never mistake single-turn <code>pass@1</code> for multi-turn SLA</td>
+<td>At fixed success probability 0.8, all four independent trials succeed with probability 0.4096 ($\mathrm{pass}^4$); inspect both p50 and p95/p99 tails</td>
+<td>Real-time dialogue &amp; tool-calling voice agents; distinguish a trial from a dialogue turn</td>
 </tr>
 </tbody>
 </table></div>
-<p>Notice the compounding effect of $\mathrm{pass}^k$ (from $\tau$-Voice, <code>arXiv:2603.13686</code>): if single-trial success probability is $p$, succeeding across $k$ consecutive independent trials occurs with probability:</p>
+<p><a href="https://arxiv.org/html/2406.12045v1">The original $\tau$-bench definition</a> repeats a complete task $k$ times. A task succeeds only if every trial succeeds. For one task, let $p$ be the fixed probability of a successful call. Under independent, identically distributed trials, multiplying the $k$ probabilities gives</p>
 <p id="eq-14-8" class="equation-anchor">$$
 \mathrm{pass}^k = p^k
 \tag{14-8}
 $$</p>
-<p>In <code>E14-08</code>, a text agent at <code>85.0%</code> per-trial accuracy yields $\mathrm{pass}^4 = \mathbf{52.20\%}$. A late-2026 frontier native voice model (<code>gemini-4-live</code> at <code>79.6%</code> on Tau Voice v2) reaches $\mathrm{pass}^4 = \mathbf{40.15\%}$ and $\mathrm{pass}^8 = \mathbf{16.12\%}$. Once accents, noise, and mid-turn revisions drag a mid-tier voice agent down to <code>38.0%</code>, $\mathrm{pass}^4$ collapses to <strong><code>2.09%</code></strong>—showing why enterprise voice acceptance can never rely on <code>pass@1</code> alone.</p>
+<p>For $N$ equally weighted tasks with probabilities $p_i$, average the individual results: $\mathrm{pass}^k=N^{-1}\sum_{i=1}^N p_i^k$. For two tasks with $p_1=1$ and $p_2=0$, this gives $\mathrm{pass}^4=1/2$. Raising their mean to the fourth power gives $1/16$. A reported average alone cannot identify repeat reliability. <code>E14-08</code> uses hypothetical fixed probabilities.</p>
 <hr />
 <h2 id="sec-14-4">14.4 From Dissecting One Leaderboard to Seven Frontier Anchors (2026-12 Snapshot)</h2>
 <p>Live leaderboards and commercial API prices shift quarterly, so stuffing dozens of rapidly expiring mega-tables into a textbook exhausts readers without building intuition. This section takes the opposite path: <strong>memorize 1 compact Top-10 quick-card → dissect 1 Open ASR board step by step → survey the remaining six tracks through lean Pareto tables</strong>. All 88 benchmarks, complete seven-matrix tables, and quarterly logs reside in Layer-2 Reference Handbook <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code> (Benchmarks, Errata, and Licenses)</strong></a> and snapshot <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>.</p>
@@ -968,7 +968,7 @@ $$</p>
 <td>Open ASR (9-Set w/ <code>URGENT24</code>)</td>
 <td><code>Qwen3-ASR-1.7B</code> / <code>Parakeet-TDT v2/v3</code> / <code>Cohere Transcribe 2</code></td>
 <td><code>Voxtral Transcribe 3</code></td>
-<td>8-set vs. 9-set shifts <code>+0.5–1.8 pp</code>; never mix</td>
+<td>Keep June and December results separate from the original eight sets</td>
 </tr>
 <tr>
 <td><strong>Zero-Shot TTS</strong></td>
@@ -1002,7 +1002,9 @@ $$</p>
 </table></div>
 </blockquote>
 <h3 id="sec-14-4-1">14.4.1 Leaderboard Forensics Demo (Matrix 1): Dissecting Open ASR Legacy 8-Set vs. 2026 <code>URGENT24</code></h3>
-<p>Let us dissect the <strong>Open ASR Leaderboard</strong> as a complete worked example of the eight-element protocol. Lock the split boundary first: Legacy 8-Set (<code>arXiv:2510.06961</code>) covers AMI, Earnings22, GigaSpeech, LibriSpeech <code>clean/other</code>, SPGISpeech, TED-LIUM v3, and VoxPopuli; <strong>2026 Revised 9-Set (v1.18.0)</strong> adds noisy <code>URGENT24</code> plus 2 private splits. All columns report Whisper English-normalized mean WER ($\downarrow$) and RTFx ($\uparrow$), leaving unmeasured cells strictly <code>N/A</code>:</p>
+<p>The legacy eight-set evaluation (<code>arXiv:2510.06961</code>) includes AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli. In the revised suite, URGENT24 and Voice Arena Monsoon replace some of these splits.</p>
+<p>On <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py">20 May 2026</a>, the board removed TED-LIUM v3. The <a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf card</a> reports <code>5.59%</code> over seven sets on 26 June. This mean belongs to neither the eight-set nor the nine-set ranking. The seven public sets used for December throughput also differ from the June sets.</p>
+<p><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Open ASR v1.18.0</a> averages WER over nine sets, including two hidden sets. The H200 RTFx column pools only the seven public sets. <a href="https://arxiv.org/html/2609.20104v1">IBM Table 6</a> reports a separate H100 run with batch size 128, greedy decoding and a first-stage checkpoint. The two Granite speeds do not isolate a hardware effect.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Model (Params) / Legacy 8-Set)"><table>
 <thead>
 <tr>
@@ -1020,7 +1022,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><strong>4.97</strong> / 5.77</td>
 <td style="text-align: right;"><strong>6.77</strong> / 9.82</td>
-<td style="text-align: right;">8,718 / <strong>20,472</strong></td>
+<td style="text-align: right;">H200 8,718 / <strong>20,472</strong></td>
 <td>Apache-2.0; 2026 noisy-speech leader</td>
 </tr>
 <tr>
@@ -1028,15 +1030,15 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">7.41 (EN-v1)</td>
 <td style="text-align: right;">11.79</td>
-<td style="text-align: right;">7-set 13,715 / 9-set 21,435</td>
+<td style="text-align: right;">H100 13,715 / H200 21,435</td>
 <td>Apache-2.0 (<code>2609.20104</code>); ultra-fast NAR</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong> (AuT+LLM)</td>
-<td style="text-align: right;"><strong>5.59</strong></td>
+<td style="text-align: right;">N/A</td>
 <td style="text-align: right;">6.15</td>
 <td style="text-align: right;">9.93</td>
-<td style="text-align: right;">9-set H200 836 (0.6B <code>2,000×</code> @ conc 128)</td>
+<td style="text-align: right;">H200 836</td>
 <td>Apache-2.0; 30 langs + 22 ZH dialects</td>
 </tr>
 <tr>
@@ -1044,7 +1046,7 @@ $$</p>
 <td style="text-align: right;">5.63</td>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
-<td style="text-align: right;">418</td>
+<td style="text-align: right;">A100 418.28</td>
 <td><strong>CC-BY-4.0</strong>; Legacy 8-set accuracy anchor</td>
 </tr>
 <tr>
@@ -1052,7 +1054,7 @@ $$</p>
 <td style="text-align: right;">6.05 / 6.32</td>
 <td style="text-align: right;">N/A / 6.95</td>
 <td style="text-align: right;">N/A / 11.50</td>
-<td style="text-align: right;">8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320</td>
+<td style="text-align: right;">A100 v2 3,386.02, v3 3,332.74 / H200 v3 14,320</td>
 <td><strong>CC-BY-4.0</strong>; high-throughput speed anchor</td>
 </tr>
 <tr>
@@ -1060,16 +1062,16 @@ $$</p>
 <td style="text-align: right;">7.44</td>
 <td style="text-align: right;">8.24</td>
 <td style="text-align: right;">13.73</td>
-<td style="text-align: right;">146 / 471</td>
+<td style="text-align: right;">A100 145.51 / H200 471</td>
 <td>MIT; classic 99-lang reference baseline</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Four-Step Leaderboard Audit Method (Reusable on Any New Board)</strong>:</p>
+<p><strong>Reading the table in four steps</strong>:</p>
 <ol>
-<li><strong>Check the baseline's cross-suite shift</strong>: Identical <code>Whisper-large-v3</code> rises from <code>7.44%</code> (Legacy 8-set) to <code>8.24%</code> (2026 9-set, <code>+0.80 pp</code>) because <code>URGENT24</code> noise scores <code>13.73%</code>. Never subtract 8-set <code>5.63%</code> from 9-set <code>4.97%</code> across columns.</li>
-<li><strong>Respect <code>N/A</code> cells</strong>: <code>N/A</code> means unmeasured under that split—compare only within matching columns (e.g., 9-set <code>Cohere 4.97%</code>, <code>Qwen3-ASR 6.15%</code>, and <code>Whisper-v3 8.24%</code>).</li>
-<li><strong>Compare paired measurements.</strong> The original <a href="https://arxiv.org/html/2510.06961v1">Open ASR experiment</a> used an A100 with batch size 64 when memory allowed. Canary and Parakeet v2 trade accuracy for throughput. Qwen3-ASR has an eight-set WER of 5.59% without matched speed. The 836× H200 result belongs to the nine-set record.</li>
+<li><strong>Check the baseline.</strong> Whisper-large-v3 moves from <code>7.44%</code> to <code>8.24%</code> (+0.80 percentage points). Its <code>13.73%</code> on URGENT24 is just one component. The other splits also changed, so this difference alone cannot identify the effect of noise.</li>
+<li><strong>Respect <code>N/A</code> cells</strong>: <code>N/A</code> indicates that this table lacks a matched result—compare only within matching columns (e.g., 9-set <code>Cohere 4.97%</code>, <code>Qwen3-ASR 6.15%</code>, and <code>Whisper-v3 8.24%</code>).</li>
+<li><strong>Compare paired measurements.</strong> The <a href="https://arxiv.org/html/2510.06961v1">original study</a> used an A100 and batches of 64 when memory allowed. Among the six systems in <a class="fig-ref" href="#fig-67">Figure 67</a>(a), Canary has the lowest WER and Parakeet v2 the highest throughput. Qwen3-ASR lacks both eight-set values here. The <code>836×</code> speed covers only the seven public sets of the December suite.</li>
 <li><strong>Check dedicated Mandarin splits separately</strong>: English Open ASR never substitutes for Mandarin evaluation—in <code>Qwen3-ASR</code> Table 3, AISHELL-2 (<code>2.71%</code>) and SpeechIO (<code>2.88%</code>) decisively beat <code>Whisper-v3</code> (<code>5.06% / 7.56%</code>), alongside 4-set Mandarin anchor <strong><code>FireRedASR2S</code></strong> (<code>2.89%</code> mean CER, <code>2603.10420</code>; full breakdown in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>).</li>
 </ol>
 <h3 id="sec-14-4-2">14.4.2 Matrix 2: Zero-Shot TTS and Expressive Frontier Anchors</h3>
@@ -1255,52 +1257,66 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-14-4-5">14.4.5 Matrix 5: Full-Duplex Dialogue and Voice Agent Tool-Use Anchors</h3>
-<p>Full-duplex evaluation progressed across <strong>Full-Duplex-Bench v1 → v2 → v3</strong> (<code>2604.04847</code>, testing real disfluencies and mid-turn multi-step tool calls) alongside enterprise policy suite <strong>$\tau^3$-Voice</strong> (<code>2603.13686</code>). The 5-column table below condenses headline leaders; full domain splits, <code>Real-Time Audio Tool Bench</code>, <code>Audio2Tool</code>, and <code>AudioTrust</code> live in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Real-Time System / Pipeline / FDB-v3 Pass@1)"><table>
+<p>Keep the <a href="https://arxiv.org/html/2604.04847v1">Full-Duplex-Bench v3</a> tool-use results and the <a href="https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions">$\tau^3$-Voice submissions</a> on separate rows. The latter average three domains. Compare only runs with the same user simulator version. See <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §2.3</a> for the other protocols.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (System / FDB-v3 Pass@1)"><table>
 <thead>
 <tr>
-<th scope="col">Real-Time System / Pipeline</th>
+<th scope="col">System</th>
 <th scope="col" style="text-align: right;">FDB-v3 Pass@1 $\uparrow$</th>
-<th scope="col" style="text-align: right;">FDB-v3 Latency / Interruption $\downarrow$</th>
-<th scope="col" style="text-align: right;">$\tau^3$-Voice Mean $\uparrow$</th>
-<th scope="col">Key Operational Profile</th>
+<th scope="col" style="text-align: right;">FDB-v3 task time / interruption $\downarrow$</th>
+<th scope="col" style="text-align: right;">$\tau^3$-Voice mean $\uparrow$</th>
+<th scope="col">Condition</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Ava Zero (Modular)</strong></td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><strong><code>91.0%</code></strong> (6-lang <code>86%</code>)</td>
-<td><code>Qwen-ASR+DeepSeek+Fish</code> policy leader</td>
+<td><strong>GPT-Realtime</strong></td>
+<td style="text-align: right;"><code>0.600</code></td>
+<td style="text-align: right;"><code>6.89 s</code> / <code>13.5%</code></td>
+<td style="text-align: right;">—</td>
+<td>Argument accuracy <code>0.680</code></td>
+</tr>
+<tr>
+<td><strong>Gemini Live 3.1</strong></td>
+<td style="text-align: right;"><code>0.540</code></td>
+<td style="text-align: right;"><code>4.25 s</code> / <code>19.2%</code></td>
+<td style="text-align: right;">—</td>
+<td>Turn-take rate <code>78.0%</code></td>
+</tr>
+<tr>
+<td><strong>Whisper + GPT-4o + TTS</strong></td>
+<td style="text-align: right;"><code>0.450</code></td>
+<td style="text-align: right;"><code>10.12 s</code> / <code>33.0%</code></td>
+<td style="text-align: right;">—</td>
+<td>First word at <code>8.78 s</code></td>
+</tr>
+<tr>
+<td><strong>Ava Zero</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>91.0%</code></td>
+<td>Simulator v1.1, English</td>
 </tr>
 <tr>
 <td><strong>phonic-1.1</strong></td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><code>89.9%</code> (Telecom <code>97.4%</code>)</td>
-<td>Strongest multi-step telecom rules</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>89.9%</code></td>
+<td>Simulator v1.1</td>
 </tr>
 <tr>
-<td><strong>GPT-Realtime / <code>gpt-live-1</code></strong></td>
-<td style="text-align: right;"><strong><code>0.600</code></strong></td>
-<td style="text-align: right;"><code>6.89 s</code> / <strong><code>13.5%</code></strong></td>
+<td><strong>gpt-live-1</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
 <td style="text-align: right;"><code>81.7%</code></td>
-<td>Arg acc <code>0.680</code>; balanced duplex + policy</td>
+<td>Simulator v1.0</td>
 </tr>
 <tr>
-<td><strong>Gemini Live 3.1 / <code>4-live</code></strong></td>
-<td style="text-align: right;"><code>0.540</code></td>
-<td style="text-align: right;"><strong><code>4.25 s</code></strong> / <code>19.2%</code></td>
-<td style="text-align: right;"><code>79.6%</code> (Tau v2)</td>
-<td>Fastest task latency; <code>390 ms</code> TTFA</td>
-</tr>
-<tr>
-<td><strong>Cascaded (Whisper+GPT-4o+TTS)</strong></td>
-<td style="text-align: right;"><code>0.450</code></td>
-<td style="text-align: right;"><code>10.12 s</code> / <code>33.0%</code></td>
-<td style="text-align: right;"><code>31.2%</code> (early)</td>
-<td>High serial lag and false-interrupt rate</td>
+<td><strong>LiveKit cascade</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>31.2%</code></td>
+<td>Simulator v1.0, Nova-3 + GPT-4.1 + Aura</td>
 </tr>
 </tbody>
 </table></div>
@@ -1323,7 +1339,7 @@ $$</p>
 <td style="text-align: right;"><code>62.8</code></td>
 <td style="text-align: right;"><code>84.68</code></td>
 <td><strong><code>83.7</code></strong> (<code>w/ audio</code>)</td>
-<td><code>Qwen3.8-Omni-Flash</code> hits Daily-Omni <code>85.10</code></td>
+<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> uses 1,175 valid answers out of 1,197 items</td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 / 3 Pro</strong> (Closed)</td>
@@ -1341,10 +1357,10 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Qwen3-Omni-30B-A3B</strong> (Open)</td>
-<td style="text-align: right;"><code>54.1</code> (Inst <code>54.0</code>)</td>
+<td style="text-align: right;">Think —, Inst <code>54.0</code></td>
 <td style="text-align: right;"><code>73.60</code> (Inst <code>71.85</code>)</td>
-<td>N/A (Think; Inst <code>70.5</code> <code>w/o sub</code>)</td>
-<td>Apache-2.0 cloud open omni workhorse</td>
+<td>Think 69.7, Inst 70.5 (w/o sub)</td>
+<td>The 54.1 in <a href="https://arxiv.org/html/2509.17765v1">Table 11</a> belongs to Flash-Instruct</td>
 </tr>
 <tr>
 <td><strong>LongCat-Flash-Omni</strong> (560B/27B)</td>
@@ -1355,7 +1371,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Separating hour-scale retrieval from multi-turn spoken memory</strong>: Hour-scale unedited audio uses <strong><code>BLAB</code></strong>, <strong><code>AudioMarathon</code></strong>, and <strong><code>VoiceGiraffe</code></strong> (123 recordings averaging <code>55.2 min</code> for single-clip multi-hop QA), whereas genuine multi-turn spoken memory and instruction tracking belong to <strong><code>Audio MultiChallenge</code></strong> (<code>2512.14865</code>, 452 dialogues / 1,712 rubrics).</p>
+<p><strong>Choosing the duration and task.</strong> <a href="https://arxiv.org/abs/2510.07293">AudioMarathon</a> uses clips lasting 90–300 s. For material on the scale of an hour, see BLAB (<code>2505.03054</code>) and VoiceGiraffe (<code>2605.27976</code>, 55.2 min on average). To test whether a system retains instructions over several spoken turns, use Audio MultiChallenge (<code>2512.14865</code>).</p>
 <h3 id="sec-14-4-7">14.4.7 Matrix 7: V2A Foley, Full-Song Music, Separation, and Cross-Task Pareto Panorama</h3>
 <p>Four columns condense V2A foley, full-song music, separation/enhancement, and vertical challenges (<code>URGENT 2026</code>, <code>ASVspoof 5</code>, <code>BEANS-Next</code>; full specs in <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Track &amp; Primary Benchmark / Frontier Models)"><table>
@@ -1397,7 +1413,7 @@ $$</p>
 <figure id="fig-67" class="book-figure"><a class="figure-original" href="../figures_en/fig67_ch13_sota_pareto_2026_12.png" title="Open full-size figure"><img alt="Figure 67: 2026-12 Cross-Task SOTA Pareto Frontiers (All Four Panels Unified Upper-Right Is Better)" src="../figures_en/fig67_ch13_sota_pareto_2026_12.png" /></a><figcaption>Figure 67: 2026-12 Cross-Task SOTA Pareto Frontiers (All Four Panels Unified Upper-Right Is Better)</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-67">Figure 67</a></strong> with one unified visual rule—<strong>all four panels place better models toward the upper-right (<code>↗ Upper-right is better</code>)</strong>:</p>
 <ol>
-<li><strong>Top left (a).</strong> Read the log RTFx axis and the inverted WER axis together. Canary and Parakeet v2 define the frontier for complete eight-set observations. The horizontal Qwen3-ASR line supplies only an error rate.</li>
+<li><strong>Top left (a).</strong> The log RTFx axis runs to the right and the WER axis is inverted. Compare only the six models with matching eight-set results. Canary and Parakeet v2 define their frontier. Qwen3-ASR is outside this comparison.</li>
 <li><strong>Top-right <code>(b)</code> Audio understanding &amp; spoken interaction</strong>: <code>MMAU</code> (x) vs. <code>VoiceBench</code> (y). Closed <code>Qwen3.5-Omni-Plus</code> and <code>Gemini 3.1 Pro</code> lead top-right; open <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> reaches <code>88.8</code> on <code>VoiceBench</code> right beside closed <code>Gemini 2.5 Pro</code> (<code>89.6</code>), pairing with <code>Instruct</code> (<code>77.5%, 85.5</code>) across perception vs. reasoning (closed <code>Flash</code> reports <code>77.6% / 89.5</code>).</li>
 <li><strong>Bottom-left <code>(c)</code> <code>Seed-TTS-Eval</code> zero-shot cloning</strong>: Both axes invert so lower error sits upper-right. Notice the starred <strong><code>Human</code></strong> reference and green arrow (<code>★ Open zero-shot cloning beats human baseline!</code>), led top-right by Apache-2.0 <code>Qwen3-TTS-12Hz-1.7B</code> and <code>CosyVoice 3</code>.</li>
 <li><strong>Panel (d)</strong> reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.</li>
@@ -1532,7 +1548,7 @@ $$</p>
 \end{aligned}
 \tag{14-10}
 $$</p>
-<p><strong>Hand-Worked 4-Candidate Mini-Drill</strong>: Take Scenario D (on-prem meeting ASR; hard gates: on-prem + commercial-clean + WER $\le 7.5\%$; objectives: minimize WER, maximize RTFx):</p>
+<p><strong>Hand-Worked 4-Candidate Mini-Drill</strong>: Take Scenario D (on-prem meeting ASR; hard gates: on-prem + commercial-clean + eight-set WER $\le 7.5\%$; objectives: minimize WER, maximize RTFx):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Candidate Stack / Stage 1 Hard-Gate Check)"><table>
 <thead>
 <tr>
@@ -1555,21 +1571,21 @@ $$</p>
 <td><code>Whisper-large-v3</code></td>
 <td>Pass (on-prem + MIT)</td>
 <td style="text-align: right;">7.44%</td>
-<td style="text-align: right;">146×</td>
+<td style="text-align: right;">145.51×</td>
 <td><strong>Pruned in Stage 2</strong> (dominated by <code>Parakeet-v2</code>)</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong></td>
-<td>Pass</td>
-<td style="text-align: right;"><strong>5.59%</strong></td>
-<td style="text-align: right;">Unavailable</td>
-<td>Retain WER and defer the two-objective comparison</td>
+<td>Eight-set WER pending</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">N/A</td>
+<td>Defer the hard gate and both rankings</td>
 </tr>
 <tr>
 <td><strong><code>Parakeet-TDT-0.6B v2</code></strong></td>
 <td>Pass (on-prem + CC-BY-4.0)</td>
 <td style="text-align: right;">6.05%</td>
-<td style="text-align: right;"><strong>3,386×</strong></td>
+<td style="text-align: right;"><strong>3,386.02×</strong></td>
 <td><strong>Kept on Frontier $\mathcal{P}^*$</strong> (best throughput)</td>
 </tr>
 </tbody>
@@ -1650,7 +1666,7 @@ $$</p>
 <tr>
 <td><strong>D. Enterprise meeting ASR</strong> (E14-13 S4)</td>
 <td>On-premises, eligible license, eight-set WER ≤ 7.50%</td>
-<td>Exclude cloud and ineligible models. Qwen lacks speed data and Whisper is dominated.</td>
+<td>Exclude cloud and ineligible models. Qwen lacks matched WER and speed. Whisper is dominated.</td>
 <td><strong>Canary-Qwen-2.5B and Parakeet-TDT v2</strong></td>
 <td>Measure matched throughput, cpWER and MER</td>
 </tr>
@@ -1720,7 +1736,7 @@ $$</p>
 </blockquote>
 <h3 id="sec-14-7-1">14.7.1 Bradley-Terry MLE and Bootstrap 95% Confidence Intervals</h3>
 <p>Chess-style sequential online Elo suffers from a fatal flaw: shuffling the exact same match history changes the final ratings. Modern blind audio arenas (Talk Arena, Speech Arena) instead fit a <strong>Bradley-Terry pairwise comparison model</strong> via Maximum Likelihood Estimation (MLE) across all votes at once.</p>
-<p>This yields order-invariant latent strengths, while non-parametric bootstrap resampling constructs 95% confidence intervals that distinguish statistically separated leaders from overlapping ties.</p>
+<p>This yields order-invariant latent strengths. Nonparametric bootstrap 95% intervals describe uncertainty in each rating. To compare two specific models, also retain their rating difference within each resample.</p>
 <p>Consider two models ($M = 2$) competing across $N_{01} = 40$ blind matches: model 0 wins $W_{01} = 30$, model 1 wins $W_{10} = 10$.</p>
 <p>Under zero-sum constraint $\beta_0 + \beta_1 = 0$, equating predicted and empirical win rates $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$ gives $\beta_0 - \beta_1 = \ln 3 \approx 1.098612$, so $\hat{\beta}_0 = +0.549306$ and $\hat{\beta}_1 = -0.549306$. Mapping onto the 400-point Elo scale gives $\hat{R}_0 - \hat{R}_1 = \frac{400}{\ln 10}\ln 3 \approx \mathbf{190.85}$ points (<code>1095.4</code> vs. <code>904.6</code> around anchor 1000).</p>
 <p><strong>Log-Likelihood Derivation &amp; Strict Concavity Proof</strong>: For $M$ models with latent strength vector $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$, model $i$'s probability of beating model $j$ follows the logistic link, mapped bijectively to 400-point Elo $R_i$:</p>
@@ -1755,7 +1771,7 @@ $$</p>
 \mathrm{CI}_{1-\alpha}(R_i) = \left[Q_{\alpha/2}\!\left(\{\hat{R}_i^{(b)}\}_{b=1}^{B}\right),\;\; Q_{1-\alpha/2}\!\left(\{\hat{R}_i^{(b)}\}_{b=1}^{B}\right)\right]
 \tag{14-15}
 $$</p>
-<p><strong>Numerical Verification &amp; Connectivity Failure Boundary</strong>: In <code>E14-14</code>'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to <strong><code>1.18e-14</code></strong>, yielding Elo scores <code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code> with 200-sample 95% CI widths of <code>84.8–92.8</code> points. The #1 model (<code>1177.3</code>) separates cleanly from #2 (<code>1068.0</code>), whereas closely matched #2 and #3 (<code>1068.0</code> vs. <code>1051.6</code>, a 16.4-point gap) overlap heavily; if the comparison graph is disconnected or a model is undefeated, ridge regularization $\lambda > 0$ is required to prevent divergence.</p>
+<p><strong>Numerical Verification &amp; Connectivity Failure Boundary</strong>: In <code>E14-14</code>'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to <strong><code>1.18e-14</code></strong>, yielding Elo scores <code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code> with 200-sample 95% CI widths of <code>84.8–92.8</code> points. The intervals for first (<code>1177.3</code>) and second (<code>1068.0</code>) place are disjoint. Those for second and third (<code>1051.6</code>) overlap. If the directed winner-to-loser graph lacks strong connectivity, the unregularized global fit can be nonunique or diverge. Ridge regularization $\lambda > 0$ yields finite estimates but provides no evidence across disconnected groups.</p>
 <h3 id="sec-14-7-2">14.7.2 Proxy-Metric Calibration Curves and Ceiling-Failure Diagnostics</h3>
 <p>Even when rapid offline iteration relies on UTMOS, SCOREQ, or Audiobox Aesthetics, every major release review should test proxy predictions $\hat{y}$ against 100–200 real blind human scores $y$ using <strong>rank correlations</strong>—Spearman $\rho_S$ and Kendall $\tau_a$ (the fraction of model pairs ranked concordantly minus pairs ranked discordantly: <code>+1</code> for perfect agreement, <code>-1</code> for complete inversion).</p>
 <p><code>E14-15</code> uses eight synthetic systems and simulated listening scores. Fit a line with an intercept from UTMOS to MOS on all eight points. Global Spearman correlation is 0.7619 and calibrated RMSE is 0.2324. Select the top four by simulated MOS and evaluate the same line without refitting.</p>
@@ -2002,7 +2018,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Because $w_{\mathrm{text}} = 0.68 > 0.5$, contradictory text hijacks judge verdicts; under first-slot bias, whoever plays first wins disproportionately unless both orderings agree.</li>
+<li>With $w_{\mathrm{text}} = 0.68 > 0.5$, the expected score favors text on conflict probes. Reverse the order of each pair and retain it in the consensus subset only if the judge picks the same candidate twice. Both votes can still be wrong.</li>
 <li><strong>Common Pitfall</strong>: Shipping models chosen by single-pass Audio-LLM judging with neither order-swapping nor audio-text conflict checks.</li>
 </ol>
 </details>
@@ -2019,21 +2035,21 @@ $$</p>
 </ul>
 </details>
 <p><a id="e14-08"></a></p>
-<h4 id="e14-08-heading">E14-08 <code>[Warm-Up · Paper &amp; Pencil]</code>: Enterprise Multi-Turn $\mathrm{pass}^k$ Decay and Parameter-Filling Denominators</h4>
-<p>Using <a class="eq-ref" href="#eq-14-8">Eq. (14-8)</a> ($\mathrm{pass}^k = p^k$), hand-compute 4-turn reliability $\mathrm{pass}^4$ for a text backbone ($p = 0.85$), frontier real-time voice ($p = 0.796$), and mid-tier full-duplex voice ($p = 0.38$), plus 8-turn $\mathrm{pass}^8$ for frontier voice. Average the single-tool, retrieval and parallel parameter-filling scores of 1.25%, 0% and 0.29%. Why can the single-tool selection score of 99.75% alone not supply a conditional success rate?</p>
+<h4 id="e14-08-heading">E14-08 <code>[Warm-Up · Paper &amp; Pencil]</code> Repeated-task reliability and parameter-filling denominators</h4>
+<p>Use <a class="eq-ref" href="#eq-14-8">Eq. (14-8)</a> for three hypothetical tasks with fixed call success probabilities $0.85$, $0.796$ and $0.38$. Compute the probability of all four independent trials succeeding in each case. Repeat with eight trials for the second task. Average the single-tool, retrieval and parallel parameter-filling scores of 1.25%, 0% and 0.29%. Why can the single-tool selection score of 99.75% alone not supply a conditional success rate?</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Raise each single-turn probability to the 4th or 8th power to see why <code>79.6%</code> per turn falls sharply over an 8-step enterprise call.</li>
-<li><strong>Common Pitfall</strong>: Promising customers an 80% end-to-end resolution SLA from an 80% single-turn benchmark when real calls require 4–8 error-free tool steps.</li>
+<li>Multiply the same probability four times. Square that result to obtain the eight-trial value.</li>
+<li>Each trial starts a fresh call. Turns inside one conversation share history and may depend on one another.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ul>
-<li>Text baseline ($p=0.85$): $\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$.</li>
-<li>Frontier voice ($p=0.796$): $\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$; $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$.</li>
-<li>Mid-tier duplex ($p=0.38$): $\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$.</li>
+<li>Task A ($p=0.85$): $\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$.</li>
+<li>Task B ($p=0.796$): $\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$; $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$.</li>
+<li>Task C ($p=0.38$): $\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2118,8 +2134,9 @@ $$</p>
 <p><a id="e14-12"></a></p>
 <h4 id="e14-12-heading">E14-12 <code>[Core · Paper &amp; Lab]</code>: Hard-Constraint Pareto Selection — Support Agent (S1) and Offline Smartphone Edge (S2)</h4>
 <p>Apply <a class="eq-ref" href="#eq-14-10">Eq. (14-10)</a> to six candidates each in S1 and S2 (first apply hard gates, then prune dominated options, then list frontier $\mathcal{P}^*$; check via <code>chapter14_experiments.py</code>):</p>
+<p>The options in S1 and S2 use hypothetical values and eligibility flags for practicing selection. The scores do not come from one shared evaluation and cannot rank the named products.</p>
 <ul>
-<li><strong>Scenario S1</strong>: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates (matched 10-turn basis): ① <code>gemini-4-live</code> (com, 390 ms, 0.029, 79.6); ② <code>gpt-live-1.1</code> (com, 320 ms, 0.058, 81.7); ③ <code>gpt-realtime-2.1-uncached</code> (com, 340 ms, 0.152, 76.0); ④ <code>SelfHost-vLLM-Omni-FP8</code> (com, 234 ms, 0.006, 74.0); ⑤ <code>Cascaded-PSTN</code> (com, 580 ms, 0.040, 78.0); ⑥ <code>Freeze-Omni-Local</code> (NC, 280 ms, 0.010, 68.0).</li>
+<li><strong>Scenario S1</strong>: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates (assumed ten-turn inputs): ① <code>gemini-4-live</code> (com, 390 ms, 0.029, 79.6); ② <code>gpt-live-1.1</code> (com, 320 ms, 0.058, 81.7); ③ <code>gpt-realtime-2.1-uncached</code> (com, 340 ms, 0.152, 76.0); ④ <code>SelfHost-vLLM-Omni-FP8</code> (com, 234 ms, 0.006, 74.0); ⑤ <code>Cascaded-PSTN</code> (com, 580 ms, 0.040, 78.0); ⑥ <code>Freeze-Omni-Local</code> (NC, 280 ms, 0.010, 68.0).</li>
 <li><strong>Scenario S2</strong>: Hard gates: commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$; optimize RAM $\downarrow$, chunk $\downarrow$, quality $\uparrow$. Candidates: ① <code>Gemma-3n-E2B-LiteRT</code> (com/off, 2.0 GiB, 49 ms, 82); ② <code>Gemma-4-Edge-INT4</code> (com/off, 2.6 GiB, 55 ms, 86); ③ <code>Sherpa-Parakeet+Kokoro82M</code> (com/off, 0.9 GiB, 28 ms, 78); ④ <code>MiniCPM-o-4.5-Q4</code> (com/off, 6.5 GiB, 85 ms, 89); ⑤ <code>Qwen2.5-Omni-3B-Mobile</code> (NC/off, 2.4 GiB, 60 ms, 80); ⑥ <code>Cloud-Gemini-Live</code> (com/cloud, 0.1 GiB, 390 ms, 92).</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2132,7 +2149,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <ul>
-<li><strong>Scenario S1</strong>: Stage 1 prunes <strong><code>3</code> options</strong>—<code>gpt-realtime-2.1-uncached</code> (<code>0.152 &gt; 0.08</code>), <code>Cascaded-PSTN</code> (<code>580 &gt; 400</code>), and <code>Freeze-Omni-Local</code> (NC &amp; <code>68 &lt; 70</code>). The remaining 3 each lead a different pole (<code>SelfHost</code> fastest/cheapest, <code>gpt-live-1.1</code> highest accuracy, <code>gemini-4-live</code> balanced), so all 3 form frontier $\mathcal{P}^*$.</li>
+<li><strong>Scenario S1</strong>: Stage 1 prunes <strong><code>3</code> options</strong>—<code>gpt-realtime-2.1-uncached</code> (<code>0.152 &gt; 0.08</code>), <code>Cascaded-PSTN</code> (<code>580 &gt; 400</code>), and <code>Freeze-Omni-Local</code> (NC &amp; <code>68 &lt; 70</code>). SelfHost minimizes latency and cost. GPT has the highest task score. Gemini costs less than GPT and scores higher than SelfHost. It leads no single objective, yet neither rival dominates it. All three form the frontier $\mathcal{P}^*$.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2146,7 +2163,7 @@ $$</p>
 <p>Apply <a class="eq-ref" href="#eq-14-10">Eq. (14-10)</a> to six candidates each in S3 and S4, distinguishing Stage-1 rejections, Stage-2 dominated candidates, and exact frontier $\mathcal{P}^*$ (check via <code>chapter14_experiments.py</code>):</p>
 <ul>
 <li><strong>Scenario S3</strong>: Hard gates: commercial-clean, EN WER $\le 2.20\%$, ZH CER $\le 1.30\%$; optimize EN $\downarrow$, ZH $\downarrow$, TTFA $\downarrow$. Candidates: ① <code>Qwen3-TTS-12Hz-1.7B</code> (com, 1.24%, 0.77%, 101 ms); ② <code>CosyVoice-3-RL</code> (com, 1.45%, 0.71%, 150 ms); ③ <code>48 kHz continuous flow-matching candidate</code> (com, 1.84%, 0.97%, 180 ms); ④ <code>F5-TTS-Emilia</code> (NC, 1.83%, 1.56%, 320 ms); ⑤ <code>Voxtral-4B-TTS</code> (NC, 1.60%, 1.10%, 140 ms); ⑥ <code>CosyVoice-2</code> (com, 2.57%, 1.45%, 150 ms).</li>
-<li><strong>Scenario S4</strong>: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code> (com/loc, 5.59%, RTFx unavailable); ② <code>Canary-Qwen-2.5B+Pyannote-MIT</code> (com/loc, 5.63%, 418.28×); ③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code> (com/loc, 6.05%, 3386.02×); ④ <code>Whisper-large-v3+Pyannote-MIT</code> (com/loc, 7.44%, 145.51×); ⑤ <code>Parakeet-v2+Sortformer-NC</code> (NC/loc, 6.05%, 2800×); ⑥ <code>GPT-4o-Transcribe-Cloud</code> (com/cloud, 5.80%, 500×).</li>
+<li><strong>Scenario S4</strong>: Hard gates: commercial-clean, on-prem, eight-set Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code> (com/loc, eight-set WER and RTFx unavailable); ② <code>Canary-Qwen-2.5B+Pyannote-MIT</code> (com/loc, 5.63%, 418.28×); ③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code> (com/loc, 6.05%, 3386.02×); ④ <code>Whisper-large-v3+Pyannote-MIT</code> (com/loc, 7.44%, 145.51×); ⑤ <code>Parakeet-v2+Sortformer-NC</code> (NC/loc, 6.05%, 2800×); ⑥ <code>GPT-4o-Transcribe-Cloud</code> (com/cloud, 5.80%, 500×).</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -2164,16 +2181,16 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Scenario S4.</strong> Remove the cloud and ineligible candidates. Four remain feasible. Set Qwen3-ASR aside because matched RTFx is missing. Both Canary and Parakeet v2 dominate Whisper and form the complete-case frontier. If WER alone is the objective, Qwen3-ASR leads at 5.59%.</li>
+<li><strong>Scenario S4.</strong> Remove the cloud and ineligible candidates. Qwen3-ASR lacks matched WER and RTFx, so its eligibility remains unknown. Three pass. Canary and Parakeet v2 both dominate Whisper and form the frontier. For WER alone, Canary wins with 5.63%.</li>
 </ul>
 </details>
 <p><a id="e14-14"></a></p>
 <h4 id="e14-14-heading">E14-14 <code>[★ Advanced · Zero-GPU Lab]</code>: Bradley-Terry MLE and 200-Resample Bootstrap 95% Confidence Intervals</h4>
-<p>Run <code>chapter14_experiments.py</code> to reproduce <code>E14-14</code> (<code>seed=2026</code>): on a 6-model, 600-match blind arena (40 matches/pair) with true strengths $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$ (Models 1 and 2 intentionally close), solve unregularized damped-Newton MLE via Eqs. <a class="eq-ref" href="#eq-14-11">(14-11)</a>–<a class="eq-ref" href="#eq-14-15">(14-15)</a>, run 200 bootstrap resamples, report gradient infinity norm, Elo scores, 95% CI widths, and test significance for #1 vs. #2 and #2 vs. #3.</p>
+<p>Run <code>chapter14_experiments.py</code> to reproduce <code>E14-14</code> (<code>seed=2026</code>): on a 6-model, 600-match blind arena (40 matches/pair) with true strengths $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$ (Models 1 and 2 intentionally close), solve unregularized damped-Newton MLE via Eqs. <a class="eq-ref" href="#eq-14-11">(14-11)</a>–<a class="eq-ref" href="#eq-14-15">(14-15)</a>, run 200 bootstrap resamples, report gradient infinity norm, Elo scores, 95% CI widths, and compare the intervals for ranks 1 and 2, then 2 and 3. Does overlap alone determine whether a difference is significant?</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Mentally estimate true Elo gaps via <a class="eq-ref" href="#eq-14-12">Eq. (14-12)</a> ($400 / \ln 10 \approx 173.72$): #1 vs. #2 differs by $(1.10 - 0.42)\times 173.72 \approx 118$ points (exceeds CI width → separated), while Models 1 &amp; 2 differ by just $0.07 \times 173.72 \approx 12$ points (far smaller than CI → overlapping and prone to sampling swaps).</li>
+<li>Mentally estimate true Elo gaps via <a class="eq-ref" href="#eq-14-12">Eq. (14-12)</a> ($400 / \ln 10 \approx 173.72$): #1 vs. #2 differs by $(1.10 - 0.42)\times 173.72 \approx 118$ points, while Models 1 &amp; 2 differ by just $0.07 \times 173.72 \approx 12$ points. Both estimated gaps and interval endpoints vary across samples.</li>
 <li><strong>Common Pitfall</strong>: Declaring SOTA victory from a 10–15 point arena lead while ignoring ~85-point 95% CI widths.</li>
 </ol>
 </details>
@@ -2187,7 +2204,7 @@ $$</p>
 <summary>✅ Final Answer</summary>
 <ul>
 <li><strong>Elo &amp; 95% CI widths</strong>: Estimated Elo scores are <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong> (sampling noise edges Model 2 slightly ahead of Model 1), with 200-resample 95% CI widths <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>.</li>
-<li><strong>Significance</strong>: Rank #1 (<code>1177.3</code>) separates cleanly from Rank #2 (<code>1068.0</code>, gap <code>109.3</code>), whereas Rank #2 and Rank #3 (<code>1051.6</code>, gap <code>16.4</code>) overlap heavily (statistically tied).</li>
+<li><strong>Reading the intervals.</strong> Ranks 1 and 2 (<code>1177.3</code> and <code>1068.0</code>) differ by <code>109.3</code> points and have disjoint intervals. Ranks 2 and 3 (<code>1068.0</code> and <code>1051.6</code>) differ by <code>16.4</code> points and have overlapping intervals. Overlap alone cannot establish a tie. For a prespecified pair, subtract ratings within each resample and check whether the 95% interval for the difference contains zero.</li>
 </ul>
 </details>
 <p><a id="e14-15"></a></p>
@@ -2266,7 +2283,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

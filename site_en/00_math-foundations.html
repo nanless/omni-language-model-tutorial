@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 0: Math, Signal &amp; Deep Learning Foundations · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -818,12 +818,13 @@ X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}}-1} x[\ell H + m]\,w[m]\,e^{-\mathrm{j
 <p>Conjugate symmetry $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$ for real audio lets <code>rfft</code> store only $N_{\mathrm{fft}}/2 + 1$ non-negative bins. Time resolution $\Delta t = N_{\mathrm{win}}/f_s$ and bin spacing $\Delta f = f_s/N_{\mathrm{fft}}$ obey the <strong>Gabor time–frequency uncertainty trade-off</strong> (<a class="fig-ref" href="#fig-89">Figure 89</a>).</p>
 <figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures_en/fig89_concept_stft_uncertainty.png" title="Open full-size figure"><img alt="Figure 89: Gabor time-frequency uncertainty across short, standard, and long windows motivating multi-resolution STFT losses" src="../figures_en/fig89_concept_stft_uncertainty.png" /></a><figcaption>Figure 89: Gabor time-frequency uncertainty across short, standard, and long windows motivating multi-resolution STFT losses</figcaption></figure>
 <p>In <a class="fig-ref" href="#fig-89">Figure 89</a>, a <code>5 ms</code> window pinpoints plosive bursts at poor frequency resolution; the speech-AI default <code>25 ms / 10 ms</code> ($N_{\mathrm{win}}=400, H=160$ at $16\ \mathrm{kHz}$, yielding $100\ \mathrm{Hz}$ frames) balances consonant transients with formant envelopes; a <code>64 ms</code> window resolves fine harmonics while blurring onset timing—motivating <strong>multi-resolution STFT losses</strong> in Chapters 3 and 6.</p>
-<p>Invertibility back to waveform (for enhancement masks or ISTFTNet vocoders) uses the FFT-matched <strong>periodic (DFT-even) Hann window</strong>, applying inverse DFT per frame, re-windowing, and dividing by the squared-window envelope $W_2[n]$ via <strong>Weighted Overlap-Add (WOLA)</strong>:</p>
+<p>Take the <strong>periodic (DFT-even) Hann window</strong> as an example, using the same real window $w$ for analysis and synthesis. Restore conjugate bins of the unmodified spectrum and invert each frame to obtain $\tilde{x}_\ell[m]=x[\ell H+m]w[m]$. Applying the window again and adding overlapping frames weights each sample by the sum of squared windows $W_2[n]$. <strong>Weighted Overlap-Add (WOLA)</strong> normalizes by this sum.</p>
 <p id="eq-0-8" class="equation-anchor">$$\begin{aligned}
 w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m \in \{0, \dots, N_{\mathrm{win}}-1\},\\
 \hat{x}[n] &= \frac{\sum_{\ell} \tilde{x}_\ell[n - \ell H]\,w[n - \ell H]}{W_2[n]}, \qquad W_2[n] = \sum_{\ell} w^2[n - \ell H] > 0.
 \end{aligned}\tag{0-8}$$</p>
-<p>Keep two reconstruction conditions distinct: <strong><a class="eq-ref" href="#eq-0-8">Eq. (0-8)</a> WOLA with division requires only Nonzero Overlap-Add (NOLA, $W_2[n] > 0$) for machine-zero interior reconstruction ($\lt  10^{-13}$)</strong>—satisfied at standard $60\%$ speech overlap ($N_{\mathrm{win}}=400, H=160$, where $W_2[n] \in [0.85, 1.02] > 0$). <strong>Constant Overlap-Add (COLA, $W_2[n] \equiv \text{const}$)</strong> is the stricter special case that makes $W_2[n]$ constant so division can be omitted (periodic squared Hann equals exact $1.5$ at $75\%$ overlap, $H = N_{\mathrm{win}}/4 = 100$). At zero overlap $H = N_{\mathrm{win}} = 400$, $w_{\mathrm{Hann}}[0] = 0$ drives $W_2[n]$ to zero at frame boundaries, violating NOLA and destroying boundary samples.</p>
+<p><strong>Nonzero Overlap-Add (NOLA)</strong> requires $W_2[n]>0$ on the reconstruction interval. The numerator in <a class="eq-ref" href="#eq-0-8">Eq. (0-8)</a> is $x[n]W_2[n]$, so exact arithmetic recovers $x[n]$. In <code>E00-04</code>, $N_{\mathrm{win}}=400,H=160$ ($60\%$ overlap) gives interior $W_2[n]\in[0.85,1.02]$ and maximum error below $10^{-13}$. The error depends on numerical precision and window coverage.</p>
+<p>Here <strong>Constant Overlap-Add (COLA)</strong> applies to the product $w^2$ of the analysis and synthesis windows. At $H=100$ ($75\%$ overlap), $W_2[n]=1.5$ in the fully covered interior. Fold a gain of $2/3$ into the synthesis window or the unnormalized sum will give $1.5x[n]$. At zero overlap ($H=400$), $w[0]=0$ breaks NOLA at frame boundaries and loses those samples.</p>
 <h3 id="sec-0-2-2">0.2.2 Triangular Mel Filterbank Aggregation &amp; Irreversible Phase Erasure</h3>
 <p>Human pitch resolution is fine at low frequencies and logarithmic at high frequencies. Placing $B_{\mathrm{mel}}$ overlapping triangles evenly along a nonlinear <strong>Mel warp</strong> (e.g., $m(f) = 2595\log_{10}(1 + f/700)$; ecosystem differences between <code>HTK</code> and area-normalized <code>Slaney</code> filterbanks are analyzed in <a href="02_acoustic-frontends-ssl.html#sec-2-1">Chapter 2 §2.1</a>) builds a projection matrix $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2+1)}$ that maps power spectra to the <strong>log-Mel spectrogram</strong>:</p>
 <p id="eq-0-9" class="equation-anchor">$$\mathbf{M}_{\mathrm{mel}} = \ln\!\Bigl(\max\!\bigl(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\bigr)\Bigr) \in \mathbb{R}^{B_{\mathrm{mel}} \times L_{\mathrm{frm}}}, \qquad \varepsilon > 0.\tag{0-9}$$</p>
@@ -1103,7 +1104,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
     <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: 15-Minute Zero-GPU Lab</a><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

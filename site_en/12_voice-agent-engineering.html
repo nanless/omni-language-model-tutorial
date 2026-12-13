@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 12: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -652,7 +652,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>Late-2026 voice tool-use benchmarks reinforce this pragmatic split. On the policy-strict enterprise <strong><code>τ-Voice</code> / <code>τ³-Voice</code></strong> suite (<code>arXiv:2603.13686</code>), Avartha's modular orchestrator <strong><code>Ava Zero</code></strong> (<code>Qwen-ASR</code> + <code>DeepSeek-V4.1-Flash</code> + <code>Fish Audio</code> TTS) reaches <strong><code>91.0%</code></strong> Pass@1 on the English 3-domain split (<strong><code>86.0%</code></strong> across 6 languages), outscoring monolithic <code>gpt-live-1</code> (<code>81.7%</code>), <code>gemini-4-live</code> (<code>79.6%</code> Tau Voice v2), and <code>grok-voice-think-fast-1.0</code> (<code>67.3%</code>).</p>
-<p>Meanwhile, UC Berkeley's <strong>Real-Time Audio Tool Bench</strong> (ICLR 2026, <code>1,040</code> live streaming tasks) finds that the best live frontier API reaches only <strong><code>38.7%</code></strong> overall, while swapping audio input to text boosts reactive pass rates by <strong><code>+30–65 pp</code></strong>. Paired with <strong>VoiceAgentBench</strong> (<code>arXiv:2510.07978</code>, evaluating tool choice, structure and argument content separately) and edge/IoT <strong>Audio2Tool</strong> (<code>arXiv:2604.22821</code>, ~30k noisy commands, <code>CC-BY-4.0</code>), the evidence confirms that strict tool workflows still rely heavily on modular or dual-brain boundaries.</p>
+<p><strong>VoiceAgentBench</strong> (<code>arXiv:2510.07978</code>) scores tool selection, call structure and argument content separately. <strong>Audio2Tool</strong> (<code>arXiv:2604.22821</code>) lets us test spoken device commands under noise. For streaming calls, also check what happens when the user changes a parameter mid-sentence. Does the system cancel the earlier request before execution? The <a href="https://openreview.net/forum?id=Ik1wWn6iIr">withdrawn Real-Time Audio Tool Bench submission</a> illustrates this test design. We exclude its scores from API comparisons.</p>
 <h3 id="sec-12-1-2">12.1.2 Architectural Invariants of Production Orchestrators: LiveKit, Pipecat &amp; TEN</h3>
 <p>Dozens of open-source voice orchestration frameworks surround these topologies. Before comparing them, clarify two systems terms that often trip up newcomers: an <strong>SFU (Selective Forwarding Unit)</strong> acts like a smart AV switch that forwards encrypted audio packets between room participants without expensive transcoding; <strong>Backpressure</strong> is the flow-control signal a slower downstream link or speaker sends upstream to throttle TTS synthesis whenever audio is produced faster than it can be played.</p>
 <p>Rather than getting lost in transient SDK boilerplate (code recipes live in <a href="research/04_serving_edge_and_voice_agents.html">HB-04</a>), evaluate <strong>four underlying architectural invariants</strong> that govern production reliability: <strong>media transport topology</strong>, <strong>frame streaming and backpressure semantics</strong>, <strong>barge-in flush consistency</strong>, and <strong>open-source licensing boundaries</strong>.</p>
@@ -1013,7 +1013,7 @@ window.MathJax = {
 </blockquote>
 <p>During capacity reviews, teams often sum vendor-advertised medians, conclude they comfortably beat an <code>800 ms</code> SLA, and then suffer severe SLA breaches in production. Below we derive <strong>serial right-skewed tail amplification</strong> quantitatively (see Appendix C §22.5 for formal queueing and $p_{99}$ tail convergence bounds).</p>
 <p>Single-hop network transit or GPU inference never follows a symmetric Gaussian bell curve. Every hop has a hard physical floor (speed of light plus minimum matrix-multiply time, strictly positive) paired with a heavy right tail (one packet retry, garbage-collection pause, or GPU batch queue spike multiplies latency severalfold).</p>
-<p>When $M$ right-skewed hops sit in series, even if every hop runs fast <code>95%</code> of the time, any single hop hitting its tail delays the whole turn. Consequently, the sum of medians systematically underestimates both the median of the sum and its upper quantiles.</p>
+<p>Even for independent hops, adding medians does not in general give the end-to-end median. Suppose each of two independent hops takes 1 ms with probability 95% and 100 ms otherwise. Both are fast with probability 90.25%, so in this case the total median equals the sum of the two medians. Yet the total P95 is 101 ms.</p>
 <p>Consider a 2-hop independent pipeline where each hop follows a shifted log-normal distribution $L_i = f_i + m_i \exp(Z_i)$ with $Z_i \sim \mathcal{N}(0, \sigma_i^2)$, deterministic floor $f_i$, and excess median $m_i$. Set $f_1=f_2=50\ \mathrm{ms}$, $m_1=m_2=100\ \mathrm{ms}$, and $\sigma_1=\sigma_2=0.5$:</p>
 <ul>
 <li><strong>Naive sum of medians</strong>: $\mathrm{P50}(L_1) + \mathrm{P50}(L_2) = 150 + 150 = \mathbf{300.0\ \mathrm{ms}}$.</li>
@@ -1026,14 +1026,14 @@ window.MathJax = {
 \mu_i &= \mathbb{E}[L_i] = f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right), \\
 \operatorname{Var}(L_i) &= m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
 \end{aligned} \tag{12-3}$$</p>
-<p>Define end-to-end critical-path latency as $L_{\mathrm{V2V}} = \max\!\left(0,\; \sum_{i=1}^{M} L_i - \Delta_{\mathrm{ovl}}\right)$, where $\Delta_{\mathrm{ovl}} \ge 0$ captures hidden latency via streaming overlap (unified CSR or speculative prefill). Under independence on positive support—plus an optional correlated congestion shock $S_{\mathrm{corr}}$ firing with probability $p_s$ and magnitude $\delta_s$—mean and independent variance obey:</p>
+<p>Let the fixed overlap satisfy $0\le\Delta_{\mathrm{ovl}}\le\sum_i f_i$. Add one shared congestion delay $S_{\mathrm{corr}}$ independent of the hops, equal to $\delta_s\ge0$ with probability $p_s$ and zero otherwise. Then $L_{\mathrm{V2V}}=\sum_i L_i-\Delta_{\mathrm{ovl}}+S_{\mathrm{corr}}$ needs no clipping at zero. For independent hops the second line gives only the variance of their sum. Add $p_s(1-p_s)\delta_s^2$ for the variance of total latency.</p>
 <p id="eq-12-4" class="equation-anchor">$$\begin{aligned}
 \mathbb{E}[L_{\mathrm{V2V}}] &= \sum_{i=1}^{M}\left[f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right)\right] - \Delta_{\mathrm{ovl}} + p_s \delta_s, \\
 \operatorname{Var}\!\left(\sum_{i=1}^{M} L_i\right) &= \sum_{i=1}^{M} m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
 \end{aligned} \tag{12-4}$$</p>
 <p>Moreover, if each independent hop breaches its own <code>P95</code> tail with probability $\alpha = 0.05$, the probability that at least one hop in an $M$-hop chain suffers a tail spike grows rapidly with $M$:</p>
 <p id="eq-12-5" class="equation-anchor">$$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$</p>
-<p><strong>Degenerate-limit check</strong>: Letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a> identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in <a class="eq-ref" href="#eq-12-5">Eq. (12-5)</a> exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.</p>
+<p><strong>Degenerate-limit check</strong>: Without an additional congestion shock, letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a> identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in <a class="eq-ref" href="#eq-12-5">Eq. (12-5)</a> exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.</p>
 <p>In experiment <code>E12-02</code> (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade's closed-form mean (<code>810.0 ms</code>) matches simulation (<code>809.5 ms</code>). Even though summed medians sit at <code>785.0 ms</code> (seemingly under <code>800 ms</code>), actual quantiles expose severe tail risk:</p>
 <ul>
 <li><strong>Typical 8-hop cascade</strong>: <code>P50 = 802.8 ms</code>, <code>P95 = 927.6 ms</code> (<strong><code>1.182×</code></strong> summed medians), <code>P99 = 995.8 ms</code>, and <code>800 ms</code> SLA pass rate drops to <strong><code>48.25%</code></strong>.</li>
@@ -1048,7 +1048,7 @@ window.MathJax = {
 <li><strong>Focus on the highest-leverage lever</strong>: Eliminating serial hop count $M$ (removing inter-module serialization) and tightening per-hop variance $\sigma_i$ delivers far larger user-facing gains than shaving <code>10 ms</code> off one hop's median.</li>
 </ol>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: <a class="eq-ref" href="#eq-12-4">Equation (12-4)</a> assumes independent hops. During regional cloud network jitter or co-located GPU memory-bandwidth contention, positive covariance $\operatorname{Cov}(L_i, L_j) > 0$ multiplies total variance far above the independent sum, driving measured <code>P99</code> well past independent Monte Carlo estimates.</p>
+<p><strong>Failure boundary.</strong> For correlated hops, add $2\sum_{i\lt j}\operatorname{Cov}(L_i,L_j)$ to the right side of the second line of <a class="eq-ref" href="#eq-12-4">Eq. (12-4)</a>. Positive covariance increases variance. Assess P99 using the joint distribution or end-to-end samples. If subtracting overlap requires clipping at zero, the first line no longer gives the mean directly.</p>
 </blockquote>
 <h3 id="sec-12-2-3">12.2.3 Speculative Pre-Generation (<code>EagerEndOfTurn</code>) &amp; Adaptive Clause Chunking</h3>
 <p>Without sacrificing cascaded text control, production stacks reclaim <code>250–400 ms</code> from the critical path via two temporal-overlap techniques. <a class="eq-ref" href="#eq-12-6">Equation (12-6)</a> below serves as the book's sole derivation for <code>EagerEndOfTurn</code> speculative pre-generation (see <a href="11_full-duplex-dialogue.html#sec-11-2-2">Chapter 11 §11.2.2</a> and <code>E11-04</code> for EOT trigger calibration):</p>
@@ -1078,7 +1078,7 @@ window.MathJax = {
 <h4 id="sec-2-2">2. PSTN G.711 $\mu$-law Companding &amp; the 3.4 kHz Fricative Brick Wall</h4>
 <p>PSTN telephony applies two cascading degradations: bandpass filtering to <code>300–3400 Hz</code> at <code>8 kHz</code>, followed by <strong>ITU-T G.711 $\mu$-law</strong> ($\mu = 255$) logarithmic companding into 8-bit codewords (<code>64 kbps</code>):</p>
 <p id="eq-12-9" class="equation-anchor">$$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat{x} = F^{-1}(Q_8[F(x)]) = \operatorname{sgn}(\hat{y})\frac{(1 + \mu)^{|\hat{y}|} - 1}{\mu} \tag{12-9}$$</p>
-<p>Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (<code>-32 dBFS</code>) into <a class="eq-ref" href="#eq-12-9">Eq. (12-9)</a> by hand: linearly it spans only <code>2.5%</code> of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$—devoting <code>36%</code> of all quantization levels to quiet speech, or <strong><code>14.4×</code></strong> the resolution of linear PCM!</p>
+<p>Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (<code>-32 dBFS</code>) into <a class="eq-ref" href="#eq-12-9">Eq. (12-9)</a> by hand: linearly it spans only <code>2.5%</code> of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$. The interval $[0,0.025]$ therefore spans about $0.360/0.025=14.4$ times its linear width. This ratio describes an interval, whereas the derivative gives the local slope.</p>
 <p>Across human speech's <code>40 dB</code> dynamic range, linear 8-bit PCM collapses to <code>18.74 dB</code> SQNR on quiet consonants (<code>-32 dBFS</code>), whereas <a class="eq-ref" href="#eq-12-9">Eq. (12-9)</a> lifts <code>-32 dBFS</code> SQNR to <strong><code>36.23 dB</code></strong>—a <strong><code>+17.48 dB</code></strong> gain (<code>E12-07</code>).</p>
 <p>Companding rescues dynamic range, yet nothing can undo the <strong><code>3400 Hz</code> Nyquist brick wall</strong>. Core acoustic energy distinguishing voiceless fricatives <code>/s/</code>, <code>/f/</code>, <code>/θ/</code>, and <code>/ʃ/</code>—along with vocal brightness and tension cues—resides in <strong><code>4.0–8.0 kHz</code></strong>.</p>
 <p>Experiment <code>E12-06</code> tests <code>16 kHz</code> wideband speech carrying <code>18.86%</code> total energy in <code>4.5–6.6 kHz</code> fricatives. While <code>16 kHz</code> HFP mSBC (<code>7 kHz</code> cutoff) preserves <strong><code>100.0%</code></strong> of fricative energy, both PSTN G.711 and Bluetooth HFP 1.5 CVSD (<code>3.4 kHz</code> cutoff) drop fricative retention to <strong><code>0.0%</code></strong> (<code>-112.76 dB</code>).</p>
@@ -1355,8 +1355,8 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 </ul>
 <h3 id="sec-12-4-2">12.4.2 Native S2S Quadratic Billing $O(K^2)$ &amp; Cache-Busting Spikes</h3>
 <p>Cascaded pipelines compress speech down to sparse text (<code>~2.5 tok/s</code>) before reaching the LLM. Native S2S models retain <code>10–25</code> audio tokens per second (<code>4×–10×</code> denser than text) in session history to preserve vocal nuance—unlocking the quadratic billing exposure derived below.</p>
-<p>Autoregressive Transformers possess no free short-term memory. On turn $k$, self-attention must re-read every audio token accumulated across turns $1$ through $k-1$. As calls lengthen, each new turn re-processes an ever-longer audio history, making cumulative input tokens grow as an arithmetic series—scaling quadratically as <strong>$O(K^2)$</strong>.</p>
-<p>Using <code>2026-12-08</code> verified rates, OpenAI <code>gpt-realtime-2.1</code> tokenizes audio input at <strong>10 tok/s</strong> (<code>600 tok/min</code>) and audio output at <strong>20 tok/s</strong> (<code>1,200 tok/min</code>), billed at <strong><code>$32.00/M</code></strong> uncached audio input, <strong><code>$0.40/M</code> cached audio input</strong> (<code>98.75%</code> discount), and <strong><code>$64.00/M</code></strong> audio output (text: <code>$4.00 / $0.40 / $24.00</code> per million).</p>
+<p>Assume that the service bills all retained audio history on each turn. With a fixed number of new tokens per turn and no truncation, the billed history grows as $O(K^2)$ over $K$ turns. This is an accounting model. A provider may reuse cached keys and values, charge a different rate for cached inputs or limit the history window.</p>
+<p>This budget example uses <a href="https://developers.openai.com/api/docs/models/gpt-realtime-2.1">OpenAI <code>gpt-realtime-2.1</code> rates</a> from the <code>2026-12-08</code> snapshot. Audio input, cached input and output cost <code>$32.00</code>, <code>$0.40</code> and <code>$64.00</code> per million tokens. The corresponding text rates are <code>$4.00</code>, <code>$0.40</code> and <code>$24.00</code>. Assume 10 input and 20 output audio tokens per second. Check actual usage for each turn.</p>
 <p>On our standard 5-minute 10-turn call, each turn adds $\delta_{\mathrm{in}} = 120$ user audio tokens and $\delta_{\mathrm{out}} = 240$ agent audio tokens ($\Delta_{\mathrm{hist}} = 360$ history audio tokens/turn). Laying out turns 1–3 and turn 10 as an arithmetic triangle reveals exactly where the <strong><code>16,200</code> re-sent history tokens</strong> come from:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Turn / Re-Sent Audio History (tokens))"><table>
 <thead>
@@ -1406,10 +1406,10 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 </tr>
 </tbody>
 </table></div>
-<p>Summing all four cost terms (fresh audio input <code>$0.0384</code>, audio output <code>$0.1536</code>, history audio, and text) exposes a stark split:</p>
+<p>Add fresh audio input (<code>$0.0384</code>), audio output (<code>$0.1536</code>), audio history and text. Count a 1,000-token prompt and 40 text output tokens each turn, excluding any later reuse of previous text replies. Charge the first prompt at full price and consider two extremes for the nine repeats.</p>
 <ul>
-<li><strong>Healthy prefix cache hits</strong>: Re-sent history costs only <code>$0.00648</code>, plus <code>$0.0172</code> text, totaling <strong><code>$0.21568</code></strong> over 5 minutes or <strong><code>$0.0431/min</code></strong> (live deployments with higher talk ratios and tool retries typically span <code>$0.043–$0.11/min</code>).</li>
-<li><strong>Prefix mutation cache bust</strong>: Injecting a wall-clock timestamp or live RAG snippet into the system prompt <strong>prefix</strong> breaks prefix hashes every turn. All <code>16,200</code> history tokens jump <code>80×</code> to <strong><code>$0.5184</code></strong> (<code>68.2%</code> of the bill), text rises to <code>$0.0496</code> (<code>+$0.0324</code>), and the 5-minute call jumps to <strong><code>$0.7600</code></strong> (<strong><code>$0.1520/min</code></strong>)—a <strong><code>3.52×</code></strong> surge!</li>
+<li><strong>All hits.</strong> Audio history costs <code>$0.00648</code>. Text costs <code>(1000 × 4 + 9000 × 0.40 + 400 × 24) / 1000000</code>, or <code>$0.0172</code>. The 5-minute call costs <strong><code>$0.21568</code></strong> or <code>$0.043136/min</code>.</li>
+<li><strong>All misses.</strong> At the full rate, 16,200 historical audio tokens cost <code>$0.5184</code>. Text costs <code>(10000 × 4 + 400 × 24) / 1000000</code>, or <code>$0.0496</code>. The 5-minute total is <strong><code>$0.7600</code></strong> or <code>$0.1520/min</code>, <strong><code>3.52×</code></strong> the cached total. Changing the prompt prefix can reduce reuse. The impact depends on the amount of history.</li>
 </ul>
 <p>Across $K$ turns with fresh audio input $\delta_{\mathrm{in}}$, output $\delta_{\mathrm{out}}$, and per-turn history growth $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$, uncompressed cumulative audio input tokens obey:</p>
 <p id="eq-12-14" class="equation-anchor">$$I_{\mathrm{audio}}(K) = \underbrace{K\,\delta_{\mathrm{in}}}_{\text{fresh audio in}} + \underbrace{\sum_{k=1}^{K}(k-1)\,\Delta_{\mathrm{hist}}}_{\text{re-sent audio history}} = K\,\delta_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}} \tag{12-14}$$</p>
@@ -1420,9 +1420,9 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <p>Letting $K_c = \lfloor (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$ denote the pre-trigger turns, every turn for $K > K_c$ is strictly bounded above by $(W_{\mathrm{trig}} - P_0)$ with steady-state sawtooth mean $\bar{W}_{\mathrm{saw}} \approx \frac{1}{2}(W_{\mathrm{win}} + W_{\mathrm{trig}}) - P_0$, reducing history growth from <strong>$O(K^2)$</strong> to bounded linear <strong>$O(K)$</strong>:</p>
 <p id="eq-12-16" class="equation-anchor">$$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{12-16}$$</p>
 <p>On <code>E12-14</code> ($P_0=1{,}000,\ \Delta_{\mathrm{hist}}=1{,}050,\ W_{\mathrm{trig}}=25{,}000,\ W_{\mathrm{win}}=8{,}000,\ K=40,\ K_c=23$), the sawtooth mean predicts $265{,}650 + 17\times 15{,}500 = 529{,}150$ tokens—matching simulated <code>527,450</code> closely and staying well beneath the <a class="eq-ref" href="#eq-12-16">Eq. (12-16)</a> upper bound <code>673,650</code>.</p>
-<p><strong>Degenerate limits &amp; live API benchmarks (<code>E12-13</code> &amp; <code>E12-14</code>)</strong>:</p>
+<p><strong>Boundary cases and cost estimates (<code>E12-13</code> &amp; <code>E12-14</code>)</strong>:</p>
 <ol>
-<li><strong>Quadratic turn-count penalty &amp; two-tier billing boundary (<code>E12-13</code>)</strong>: Splitting the same 5-minute call into <strong>25 fast turns</strong> under cache busting drives re-sent audio history to <code>43,200</code> tokens (<code>$1.3824</code>) plus <code>$0.1096</code> uncached text, pushing cost to <strong><code>$0.3368/min</code></strong>—<strong><code>7.81×</code></strong> the healthy 10-turn cached rate. By contrast, decoupled <code>gpt-live-1.1</code> is <strong>not</strong> an all-inclusive flat rate, but a <strong>two-tier bill</strong>: a <strong><code>$0.0500/min</code> active full-duplex speech frontend</strong> (entering <code>$0.0200/min</code> standby <em>only</em> when WebRTC pauses inference across <code>session.idle_timeout_s</code> of <code>5–60 s</code>, so continuous 10-turn <code>30 s</code> dialogue never drops to standby) <strong>plus a separate multi-turn text-token bill</strong> for its delegated reasoning model (such as GPT-6 Astra, adding <code>+$0.0080/min</code> when prefix-cached for <strong><code>~$0.0580/min</code></strong> all-in, or rising linearly with turns if backend text prefix caching misses).</li>
+<li><strong>Split a fixed call (<code>E12-13</code>).</strong> Distribute 3,600 audio tokens evenly across $K$ turns. The history term becomes $K(K-1)(3{,}600/K)/2=1{,}800(K-1)$, linear in $K$. At 25 turns, each adds 48 input and 96 output audio tokens plus 16 output text tokens. With no cache hits, history costs <code>$1.3824</code> for 43,200 tokens. Fresh audio and text add <code>$0.1920</code> and <code>$0.1096</code>. Dividing the sum by five gives <code>$0.3368/min</code>. The <code>7.81×</code> ratio to the cached 10-turn case changes both the turn count and caching. With misses in both cases the ratio is <code>0.3368 / 0.1520 ≈ 2.22</code>. The separate <code>gpt-live-1.1</code> example adds frontend time and backend text charges.</li>
 <li><strong>Uncached S2S 10-turn parity, sliding compression &amp; video surcharge (<code>E12-14</code>)</strong>: On uncached interfaces—<code>gemini-4-live</code> and <code>gemini-3.8-live</code> carry identical official audio token pricing (<code>$3/$12</code> per 1M tokens at <code>25 tok/s</code>, matching <code>Nova 2 / 2.5 Sonic</code>)—the 30-second first turn with no history costs <code>$0.01392/min</code> under these assumptions. Aligned to our standard <strong>5-minute, 10-turn workload</strong>, both cost <strong><code>$0.0423/min</code></strong> uncompressed (or <strong><code>~$0.029/min</code></strong> under tight sliding compression) and climb to <strong><code>$0.1368/min</code></strong> over 40 uncompressed turns (<code>20 min</code>); enabling <code>contextWindowCompression</code> (<code>trigger=25,000, window=8,000</code>) pulls 40-turn cost back to <strong><code>$0.0930/min</code></strong> (<strong><code>31.98%</code></strong> saved). Adding <code>1 FPS</code> low-resolution video—officially <strong><code>70 tokens/frame</code></strong> under <code>Video (General) low/medium</code> (<code>2,100</code> video tokens per <code>30 s</code> turn)—accumulates <code>115,500</code> fresh plus re-sent tokens (<code>$0.1155</code>) over 10 turns, adding a <strong><code>+$0.0231/min</code></strong> video surcharge.</li>
 </ol>
 <p>The compact table below condenses the five <code>2026-12-08</code> pricing archetypes on our 5-minute, 10-turn ruler (full per-vendor SKU schedules reside in <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>):</p>
@@ -1452,11 +1452,11 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <td>TTS (<code>~45%</code>) + PSTN (<code>~30%</code>)</td>
 </tr>
 <tr>
-<td><strong>Token-Billed S2S (Prefix-Cached)</strong></td>
-<td><code>gpt-realtime-2.1</code> (incl. <code>mini</code>)</td>
-<td>Hit <code>$0.067–$0.55</code> / Miss <strong><code>$0.76+</code></strong></td>
-<td>Hit <code>$0.013–$0.11</code> / Miss <strong><code>$0.152–$0.47+</code></strong></td>
-<td>Prefix cache hit rate is the financial lifeline</td>
+<td><strong>Token-billed S2S</strong></td>
+<td><code>gpt-realtime-2.1</code></td>
+<td>Hit <code>$0.21568</code> / miss <code>$0.7600</code></td>
+<td>Hit <code>$0.043136</code> / miss <code>$0.1520</code></td>
+<td>Ten turns with fixed new usage and two caching assumptions</td>
 </tr>
 <tr>
 <td><strong>Two-Tier / Uncached Native S2S</strong></td>
@@ -1477,8 +1477,8 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <figure id="fig-52" class="book-figure"><a class="figure-original" href="../figures_en/fig52_ch10_quadratic_billing_curves.png" title="Open full-size figure"><img alt="Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression" src="../figures_en/fig52_ch10_quadratic_billing_curves.png" /></a><figcaption>Figure 52 Multi-turn cost curves across cascades, OpenAI Realtime cache hits vs. cache busting, and Gemini Live compression</figcaption></figure>
 <p><strong>How to read <a class="fig-ref" href="#fig-52">Figure 52</a> in three steps</strong> (unpacking why an $O(K^2)$ heading plots as a straight line):</p>
 <ol>
-<li><strong>Inspect panel <code>(a)</code>'s y-axis (<code>Unit Call Cost ($ / min)</code>)</strong>: Because the <strong>total bill</strong> grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes <strong>per-minute unit cost surge linearly ($\propto K$)</strong>! Red solid (<code>OpenAI Realtime Prefix Miss</code>) already reaches <code>$0.1520/min</code> at <code>10 Turns (5 min)</code> (<code>3.52×</code> gold-dashed cache hit at <code>$0.0431/min</code>) and nears <code>$0.50/min</code> by turn <code>40</code>. Purple dash-dot (<code>gpt-live-1.1</code> two-tier billing) anchors continuous dialogue at <strong><code>$0.050/min</code> frontend floor + cached backend tokens <code>≈ $0.058/min</code></strong>, with a pale-purple slope band showing linear growth if backend text caching misses; blue dotted (<code>Gemini 3.8 / 4 Live Raw</code>) climbs from <code>$0.01392/min</code> at turn 1 through <strong><code>$0.0423/min</code></strong> at turn 10 up to <code>$0.1368/min</code>, before green solid (<code>Slide 25k→8k</code>) bends flatter around turn <code>23</code>.</li>
-<li><strong>Scan panel <code>(b)</code>'s matched <code>2026-12</code> 10-turn unit-price ranges (<code>← Lower cost</code>)</strong>: <code>Budget WebRTC Cascade ($0.016–$0.020)</code> leads on the left; <code>Gemini 3.8 / 4 Live</code> aligned to the same 10-turn workload spans <strong><code>$0.029–$0.0423/min</code></strong> (tight sliding window to uncompressed, whereas <code>$0.01392</code> is a 1-turn floor); two-tier <code>gpt-live-1.1</code> sits at <strong><code>$0.058–$0.070/min</code></strong>; and the bottom red bar <code>gpt-realtime-2.1 Miss ($0.152–$0.470)</code> exposes audio cache-busting risk immediately.</li>
+<li><strong>Check the time axis in panel (a).</strong> Here each turn lasts 30 seconds and adds the same audio load. The uncompressed history grows quadratically in total, so its cost per minute grows linearly in $K-1$. At 10 turns, a prefix miss costs <code>$0.1520/min</code> versus <code>$0.0431/min</code> for a hit. The blue Gemini curve reaches <code>$0.1368/min</code> at 40 turns. The green curve limits the history window after about 23 turns. This experiment lengthens the call, unlike the fixed five-minute comparison above.</li>
+<li><strong>Read the budget ranges in panel <code>(b)</code>.</strong> The budget WebRTC cascade spans <code>$0.016–$0.020/min</code>, Gemini with two compression settings spans <code>$0.029–$0.0423/min</code>, and the two-tier <code>gpt-live-1.1</code> budget spans <code>$0.058–$0.070/min</code>. Only the left endpoint of the red <code>gpt-realtime-2.1</code> miss bar (<code>$0.152/min</code>) follows from the 10-turn example. The <code>$0.470/min</code> ceiling is a budget assumption. The per-turn usage needed for a matched comparison is unavailable.</li>
 <li><strong>Wire the production billing alarm</strong>: Promote per-turn <code>cached_input_tokens</code> hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.</li>
 </ol>
 <blockquote>
@@ -1528,41 +1528,41 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 <h2 id="sec-12-5">12.5 <code>[★★ Advanced]</code> <code>&lt;100 ms</code> Persistent Memory, 4-Tier QA &amp; Dual-Channel Forensics</h2>
 <p>The first four sections ensure single calls run fast, handle interruptions cleanly, and stay financially viable. Turning a prototype into an enterprise service that remembers returning callers, ships without regressions, and attributes latency down to the millisecond requires two final building blocks: <strong>sub-100 ms persistent memory</strong> and <strong>automated voice QA paired with edge stereo forensics</strong>.</p>
 <h3 id="sec-12-5-1">12.5.1 <code>&lt;100 ms</code> Hybrid Persistent Memory, Speculative Prefetch &amp; Biometric Red Lines</h3>
-<p>When an entire turn's V2V budget sits at <code>500–800 ms</code> and ASR, LLM TTFT, and TTS already consume <code>450–650 ms</code>, synchronous critical-path memory lookup has strictly <strong><code>&lt;50–100 ms</code></strong> left—and ideally <strong><code>0 ms</code> synchronous wait</strong>.</p>
-<p>Open-source memory frameworks diverge sharply under this voice latency ceiling:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Memory Framework / Core Data Model &amp; Mechanism)"><table>
+<p>Subtract the other critical-path costs of the same turn from its end-to-end budget. A 600 ms budget with 520 ms already spent leaves 80 ms. With only the ranges 500–800 ms and 450–650 ms, a turn may be 150 ms over budget or have 350 ms left. Move retrieval off the critical path to target zero synchronous wait.</p>
+<p>Separate retrieval time, model resumption time and the time to answer a question. The following three memory designs place different operations on the critical path.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Memory framework / Mechanism)"><table>
 <thead>
 <tr>
-<th scope="col">Memory Framework</th>
-<th scope="col">Core Data Model &amp; Mechanism</th>
-<th scope="col">Latency Reality vs. <code>&lt;100 ms</code> Voice Budget</th>
-<th scope="col">Production Voice Integration Pattern</th>
+<th scope="col">Memory framework</th>
+<th scope="col">Mechanism</th>
+<th scope="col">What to time</th>
+<th scope="col">Scheduling for voice agents</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Mem0</strong></td>
-<td>Hybrid vector store + lightweight entity graph; single-pass async fact updates (<code>~7k</code> stable tokens over huge histories)</td>
-<td>In-region self-hosted Redis + Qdrant hot path hits <strong><code>30–80 ms</code></strong>; public cloud API adds WAN RTT</td>
-<td>Strictly async writes; co-located reads or speculative prefetch</td>
+<td>Retrieve relevant memories by vector similarity, optionally with an entity graph</td>
+<td>Time local lookup, reranking and cross-region round trips separately</td>
+<td>Update asynchronously and compare local reads with prefetching</td>
 </tr>
 <tr>
 <td><strong>Zep / Graphiti</strong> (<code>arXiv:2501.13956</code>)</td>
-<td><strong>Bi-temporal knowledge graph</strong> tracking fact validity intervals to cleanly resolve state changes (e.g., moving cities)</td>
-<td>Optimized LoCoMo / LongMemEval benchmarks reach <strong><code>p95 = 155–162 ms</code></strong>; naive multi-hop traversals exceed <code>100 ms</code></td>
-<td>Strong temporal accuracy; never block generation synchronously—warm on call setup and prefetch speculatively</td>
+<td>The temporal graph tracks validity intervals, such as addresses before and after a move</td>
+<td><a href="https://arxiv.org/html/2501.13956v1">Table 2</a> reports LongMemEval answer latency. Graph lookup p95 needs a separate measurement</td>
+<td>Warm up at call setup and time prefetch hits and misses separately</td>
 </tr>
 <tr>
 <td><strong>Letta</strong> (formerly MemGPT, <code>arXiv:2310.08560</code>)</td>
-<td>OS-style tiered memory: resident <strong>Core Memory</strong> blocks + tool-paged archival search</td>
-<td>Tool-paged archival lookup adds a full extra LLM round-trip (<strong><code>+500–1,500 ms</code></strong>), breaking conversational rhythm</td>
-<td>Pre-warm Core Memory at call setup; avoid mid-turn archival paging unless paired with explicit fillers</td>
+<td><a href="https://arxiv.org/abs/2310.08560v1">MemGPT</a> uses OS-style memory tiers to bring archived information into context on demand</td>
+<td>Time tool round trips and resumed generation separately. Count calls per turn</td>
+<td>Preload frequent facts and wait for archival retrieval only when needed</td>
 </tr>
 </tbody>
 </table></div>
-<p>To fit a high-accuracy <code>155 ms</code> temporal graph lookup comfortably inside a <code>&lt;100 ms</code> voice budget, production stacks combine <strong>four latency-hiding patterns</strong>:</p>
+<p>Assume a graph lookup takes <code>155 ms</code>. Can the synchronous wait stay below <code>100 ms</code>? The following four strategies shift when work happens. The timings are budget assumptions to verify in the target deployment.</p>
 <ol>
-<li><strong>Call-Setup Core Pre-Warming (<code>0 ms</code> per-turn overhead + prefix-cache protection)</strong>: Use the <code>500–1,500 ms</code> SIP ring or WebRTC ICE handshake to preload user profiles, open tickets, and core temporal facts into a read-only <strong>Core Memory prefix block</strong> before the opening greeting—achieving <code>0 ms</code> turn delay while keeping OpenAI Realtime prefix cache hits intact.</li>
+<li><strong>Preload core memory at call setup.</strong> Assume SIP ringing or a WebRTC ICE handshake leaves <code>500–1,500 ms</code> to load the profile, open tickets and frequent facts into a read-only prefix. If preloading finishes and the facts remain current, the turn can skip that lookup. Check server-reported cached usage separately.</li>
 <li><strong>Edge KV Fast Preference Slots (<code>&lt;5 ms</code>)</strong>: Keep speaking-rate preferences (e.g., <code>0.85×</code> for older callers, <code>1.15×</code> for power users), locale, pronunciation tables, and VIP flags out of semantic graphs inside edge Redis or DynamoDB DAX.</li>
 <li><strong>Async Post-Turn Fact Extraction (<code>0 ms</code> blocking)</strong>: LLM fact extraction and deduplication take <code>1–4 s</code>; enqueue finalized transcripts onto Kafka or Redis Streams for asynchronous ingestion after each turn or hang-up.</li>
 <li><strong>Speculative Prefetch on Partial Transcripts</strong>: Rather than waiting for EOT, fire async vector/graph lookups as soon as streaming ASR stabilizes the opening clause (e.g., "Can you check my refund from last..."). Given query latency $L_{\mathrm{query}}$, speculative lead time $T_{\mathrm{lead}}$ (<code>400–800 ms</code>), partial-to-final intent hit rate $p_{\mathrm{hit}}$, and local RAM read time $L_{\mathrm{ram}} \approx 1\ \mathrm{ms}$, expected critical-path wait is:</li>
@@ -1572,7 +1572,7 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 <h4 id="h4-native-voice-audio-rag">Native Voice &amp; Audio RAG</h4>
 <p>Partial-transcript prefetch is now evolving into dedicated <strong>Voice and Audio RAG</strong> pipelines along two complementary tracks:</p>
 <ul>
-<li><strong>Dual-Agent Memory Router (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>: Generalizes single-turn <a class="eq-ref" href="#eq-12-19">Eq. (12-19)</a> prefetching by decoupling a continuous background <em>Slow Thinker</em>—which anticipates upcoming queries and pre-populates a sub-millisecond semantic cache—from a foreground <em>Fast Talker</em> that reads only from that hot cache.</li>
+<li><strong>Dual-Agent Memory Router (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>. Extend the single-turn prefetch in <a class="eq-ref" href="#eq-12-19">Eq. (12-19)</a> across turns. The background <em>Slow Thinker</em> anticipates follow-up topics and prefetches relevant chunks. The foreground <em>Fast Talker</em> checks the semantic cache first. On a miss it queries the vector store and caches the result. The sub-millisecond figure covers only cache lookup.</li>
 <li><strong>ASR-Free Native Audio RAG (<code>SpeechRAG</code> / <code>WavRAG</code> / <code>Step-Audio 2</code>)</strong>: Running ASR before retrieval adds latency and propagates proper-noun transcription errors. <strong>SpeechRAG</strong> (<code>arXiv:2412.16500</code>) aligns speech embeddings directly to a frozen LLM retriever; <strong>WavRAG</strong> (<code>arXiv:2502.14727</code>, ACL 2025) introduces <code>WavRetriever</code> to embed raw audio into a shared semantic retrieval space; and open-weight <strong>Step-Audio 2</strong> (<code>arXiv:2507.16632</code>, Apache-2.0) integrates audio RAG and timbre search natively inside S2S dialogue.</li>
 </ul>
 <h4 id="h4-acoustic-speaker-memory-biometric-pr">Acoustic Speaker Memory &amp; Biometric Privacy Red Lines</h4>
@@ -1585,8 +1585,8 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 </ul>
 <p>When live voice agents further fuse cameras or screen sharing (<code>gemini-4-live</code> and LiveKit adaptive <code>1.0 / 0.3 FPS</code> sampling), desktop Voice-to-GUI actions, or embodied acoustic contact feedback (Audio-VLA models like VITA-E, SocialVLA, and VoiceGuard), their audiovisual clock alignment, avatar rendering, and safety E-stop architectures are dedicated to <strong>Chapter 18</strong>.</p>
 <h3 id="sec-12-5-2">12.5.2 Four-Tier Voice QA Pyramid, OTel Tracing &amp; Edge Dual-Channel Stereo Forensics</h3>
-<p>Classical unit tests checking deterministic $f(x) = y$ fail along four coupled axes in live voice loops: <strong>triple non-determinism</strong> (channel noise $\to$ sampling $\to$ TTS pacing shifts), <strong>async tool races</strong>, the <strong>backchannel vs. barge-in paradox</strong>, and <strong>phantom transcript illusions</strong>.</p>
-<p><em>Mind the Gap!</em> (Li, M. et al., 2025, <code>arXiv:2502.15919</code>) confirms empirically that static offline WER and MOS correlate weakly with live human interactive preference, motivating interactive multi-turn suites like <strong>Full-Duplex-Bench v1/v2/v3</strong> (<code>arXiv:2503.04721</code>, <code>2510.07838</code>, <code>2604.04847</code>).</p>
+<p>Deterministic unit tests can check state updates. Live calls also involve random variations in transcription, sampling and speech rate, asynchronous tool results, ambiguity between backchannels and interruptions, and the risk of storing unplayed replies in history.</p>
+<p><em>Mind the Gap!</em> (Li et al., 2025, <code>arXiv:2502.15919</code>) collected 7,500 interactions from 484 participants across 6 speech-in, text-out systems. The 20 static benchmarks predicted preferences for written answers poorly. The study did not measure the relationship between synthesized speech MOS and call satisfaction. Test turn transitions and tool calls under disfluency separately, as in <strong>Full-Duplex-Bench v1/v2/v3</strong> (<code>arXiv:2503.04721</code>, <code>2510.07838</code>, <code>2604.04847</code>).</p>
 <p>Production teams organize voice QA into a <strong>4-tier automated testing pyramid</strong> (<strong><a class="fig-ref" href="#fig-121">Figure 121</a></strong>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (QA Tier / Cadence &amp; Speed)"><table>
 <thead>
@@ -1709,10 +1709,10 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <td>Enforce Gander <code>TaskLedger</code> execution-generation fencing (<a class="eq-ref" href="#eq-12-2">Eq. (12-2)</a>) plus write-operation approval gates</td>
 </tr>
 <tr>
-<td><strong>Dynamic prompt prefixes or uncompressed S2S</strong></td>
-<td>Short single-turn voice commands only</td>
-<td>Mutating timestamps/RAG in the prefix spikes OpenAI Realtime cost <code>3.5×–8×</code>; uncached 40-turn Gemini Live triples per-minute cost</td>
-<td>Pin static prompts/profiles at prefix, alarm on cache-hit drops, and enable sliding-window compression</td>
+<td><strong>Dynamic prefixes or uncompressed S2S</strong></td>
+<td>Little history to resend in short calls</td>
+<td>In <code>E12-13</code> the 10-turn cost with all misses is <code>3.52×</code> the cached cost. Recalculate if the turn count changes.</td>
+<td>Keep shared prefixes stable, monitor actual hit rates and compress history when needed</td>
 </tr>
 <tr>
 <td><strong>Self-hosting FP16 duplex GPUs below break-even</strong></td>
@@ -2072,7 +2072,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <p>Trace the scheduler's exact action at each callback, at $t = 2800\ \mathrm{ms}$ filler polling, and at $t = 3000\ \mathrm{ms}$ utterance completion.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
-<p>Map <code>SILENT</code> (write quietly to context), <code>WHEN_IDLE</code> (queue until end-of-sentence), and <code>INTERRUPT</code> (preempt speech immediately) onto the timeline, then check each in-flight tool's elapsed wait against <code>1500 ms</code> at <code>t = 2800 ms</code>.</p>
+<p>Map <code>SILENT</code> (write quietly to context), <code>WHEN_IDLE</code> (queue until end-of-sentence), and <code>INTERRUPT</code> (preempt speech immediately) onto the timeline, then check whether each in-flight tool has waited at least <code>1500 ms</code> at <code>t = 2800 ms</code>.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
@@ -2386,13 +2386,13 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <li>Cui, J., Xu, B., Wang, C., et al. (OpenBMB) (2026). <em>MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</em>. <code>arXiv:2604.27393</code>.</li>
 <li>Lin, G.-T., Lian, J., Li, T., et al. (2025–2026). <em>Full-Duplex-Bench</em> (<code>arXiv:2503.04721</code>); <em>Full-Duplex-Bench-v2</em> (ACL 2026, <code>arXiv:2510.07838</code>); <em>Full-Duplex-Bench-v3</em> (<code>arXiv:2604.04847</code>).</li>
 <li>Li, M., Held, W. B., Ryan, M. J., et al. (2025). <em>Mind the Gap! Static and Interactive Evaluations of Large Audio Models</em>. ACL 2025, <code>arXiv:2502.15919</code>.</li>
-<li>Ray, S., Dhandhania, K., Barres, V., et al. (2026). <em>$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains</em> (<code>arXiv:2603.13686</code>); Jain, D., et al. (2025). <em>VoiceAgentBench</em> (<code>arXiv:2510.07978</code>); Pahwa, R., et al. (2026). <em>Audio2Tool</em> (<code>arXiv:2604.22821</code>); Mao, Sun, Liu, &amp; Gonzalez (UC Berkeley, ICLR 2026). <em>Real-Time Audio Tool Bench</em>.</li>
+<li>Ray, S., Dhandhania, K., Barres, V., et al. (2026). <em>$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains</em> (<code>arXiv:2603.13686</code>); Jain, D., et al. (2025). <em>VoiceAgentBench</em> (<code>arXiv:2510.07978</code>); Pahwa, R., et al. (2026). <em>Audio2Tool</em> (<code>arXiv:2604.22821</code>); <a href="https://openreview.net/forum?id=Ik1wWn6iIr"><em>Real-Time Audio Tool Bench: Evaluating Tool Use in Multi-Turn Voice Interaction</em></a> (withdrawn submission).</li>
 <li>Zhou, X., Ao, J., Liu, X., et al. (2026). <em>What Did I Just Say? Self-Listening for Full-Duplex Speech Models</em>. <code>arXiv:2609.05592</code>.</li>
 <li>Westhausen, N. L., &amp; Meyer, B. T. (2020). <em>Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network</em> (DTLN-aec). <code>arXiv:2010.14337</code>.</li>
 <li>Stivers, T., Enfield, N. J., Brown, P., et al. (2009). <em>Universals and Cultural Variation in Turn-Taking in Conversation</em>. PNAS, 106(26), 10587–10592.</li>
 <li>Levinson, S. C. (2016). <em>Turn-Taking in Human Communication — Origins and Implications for Language Processing</em>. Trends in Cognitive Sciences, 20(1), 6–14.</li>
 <li>Rasmussen, P., Paliychuk, P., Beauvais, T., et al. (2025). <em>Zep: A Temporal Knowledge Graph Architecture for Agent Memory</em> (Graphiti). <code>arXiv:2501.13956</code>.</li>
-<li>Packer, C., Wooders, S., Lin, K., et al. (2023). <em>MemGPT: Towards LLMs as Operating Systems</em> (Letta). <code>arXiv:2310.08560</code>.</li>
+<li>Packer, C., Fang, V., Patil, S. G., et al. (2023). <em>MemGPT: Towards LLMs as Operating Systems</em> (Letta). <code>arXiv:2310.08560</code>.</li>
 <li>Qiu, J., Zhang, J., Chen, Z., et al. (2026). <em>VoiceAgentRAG: Solving the RAG Latency Bottleneck in Real-Time Voice Agents Using Dual-Agent Architectures</em> (<code>arXiv:2603.02206</code>); Chen, Y., et al. (2025). <em>WavRAG</em> (<code>arXiv:2502.14727</code>); Min, D. J., et al. (2024). <em>SpeechRAG</em> (<code>arXiv:2412.16500</code>); Wu, B., et al. (2025). <em>Step-Audio 2 Technical Report</em> (<code>arXiv:2507.16632</code>).</li>
 <li>Valin, J.-M., Vos, K., &amp; Terriberry, T. (2012). <em>Definition of the Opus Audio Codec</em>. IETF RFC 6716.</li>
 <li>Schulzrinne, H., &amp; Taylor, T. (2006). <em>RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals</em>. IETF RFC 4733.</li>
@@ -2412,7 +2412,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_full-duplex-dialogue.html">← Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

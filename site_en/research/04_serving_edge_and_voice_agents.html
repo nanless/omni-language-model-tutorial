@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1397,7 +1397,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 </code></pre>
 <p><strong>Voice &amp; Native Audio RAG Recipes (Chapter 12 <code>§12.5.1</code>)</strong>: Keeping synchronous V2V retrieval under <code>&lt; 50–100 ms</code> pairs ring-time <code>Mem0</code> / <code>Zep/Graphiti</code> (<code>arXiv:2501.13956</code>) pre-warming with two 2025–2026 retrieval paradigms:</p>
 <ul>
-<li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>: A background <em>Slow Thinker</em> continuously listens and prefetches candidate chunks into a sub-millisecond semantic cache read exclusively by the foreground <em>Fast Talker</em>, removing retrieval stalls from the live turn loop.</li>
+<li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>. The background <em>Slow Thinker</em> predicts follow-up topics and prefetches chunks. The foreground <em>Fast Talker</em> checks the semantic cache. A hit bypasses the vector store. A miss triggers a synchronous search and a cache update.</li>
 <li><strong>ASR-Free Native Audio RAG (<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>)</strong>: <code>SpeechRAG</code> aligns speech embeddings directly to a frozen LLM retriever, while <code>WavRAG</code> introduces <code>WavRetriever</code> to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (<code>Step-Audio 2</code> <code>arXiv:2507.16632</code> likewise integrates native audio RAG and timbre search).</li>
 </ul>
 <p><strong>Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid &amp; Stereo Forensics in Chapter 12 <code>§12.5.2</code>)</strong>: Save the script below as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:</p>
@@ -1453,7 +1453,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

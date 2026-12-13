@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -794,11 +794,11 @@ pip install -r requirements.txt
 <td style="text-align: left;">24 kHz audio master clock x 25–30 fps motion x 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, &lt;100 ms VoiceGuard e-stop</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>Ch. 19: Tonal, Clinical, Neural &amp; Bio</td>
+<td style="text-align: left;"><code>19_clinical-neuro-and-scientific-acoustics.md</code><br>Ch. 19: Clinical, Neural, Bio &amp; Industrial</td>
 <td style="text-align: center;"><code>E19-01</code>–<code>E19-11</code><br><strong>11 items</strong></td>
 <td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
 <td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
-<td style="text-align: left;">Mandarin low-bitrate $f_0$ collapse, code-switching eval, stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra</td>
+<td style="text-align: left;">Stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>20_appendix-symbols-math.md</code><br>App. A (Reference): Notation, Axes &amp; Traps</td>
@@ -901,7 +901,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;"><strong>New curation &amp; collapse contrasts</strong>: <code>ch09_wild_noisy_bgm_clipped.wav</code> (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. <code>ch09_emilia_cleaned_speech.wav</code> (46.9 dB cleaned); <code>ch09_collapse_gen0_natural_prosody.wav</code> ($f_0$ 33.57 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (Gen-8 collapse to 1.44 Hz, variance <code>-99.82%</code>)</td>
+<td style="text-align: left;"><strong>New curation &amp; collapse contrasts</strong>: <code>ch09_wild_noisy_bgm_clipped.wav</code> (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. <code>ch09_emilia_cleaned_speech.wav</code> (46.9 dB cleaned); <code>ch09_collapse_gen0_natural_prosody.wav</code> (standard deviation of $f_0$ at 33.57 Hz) vs. <code>ch09_collapse_gen8_monotone.wav</code> (generation 8 standard deviation of 1.44 Hz, variance down 99.82%)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ch10/audio/</code></strong></td>
@@ -984,7 +984,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 1</strong><br><a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en"><code>lab01_mel_rvq_codec.html</code></a></td>
 <td style="text-align: center;"><code>★ Beginner Essential</code><br>Single page</td>
-<td style="text-align: center;"><code>00a</code>, Ch. 2, 3, 18</td>
+<td style="text-align: center;"><code>00a</code>, Ch. 2, 3, 19</td>
 <td style="text-align: left;"><code>PCM / Q=1 / Q=2 / Q=4 / Q=8</code> switches + <code>toneToggle</code> Mandarin four-tone checkbox; local 16 kHz WAV playback (fixed gain <code>0.28</code>); $f_0$/$F_1$ quantization canvas &amp; bitrate/SNR readouts</td>
 <td style="text-align: left;"><strong>Mandarin four-tone contour</strong>: at <code>Q=1 (75 bps)</code>, smooth rising/falling pitch contours flatten into 2 coarse steps (<code>F0=26.9%</code>), collapsing lexical tones</td>
 <td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
@@ -1000,7 +1000,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 3</strong><br><a href="../../assets/readme/lab/lab03_flow_matching_ode.html?lang=en"><code>lab03_flow_matching_ode.html</code></a></td>
 <td style="text-align: center;"><code>★★ Architecture</code><br>Single page</td>
-<td style="text-align: center;">Ch. 6, 8, 12</td>
+<td style="text-align: center;">Ch. 6, 8, with few-step distillation in Ch. 13</td>
 <td style="text-align: left;"><code>OT-CFM / VP-SDE / 2-step MeanFlow</code> modes + NFE slider (<code>1–32</code>) + CFG slider (<code>1.0–8.0</code>) + Oracle toggle; 2D $(F_1, F_2)$ formant trajectory &amp; spectrum canvases + fixed-gain (<code>0.24</code>) vowel audio</td>
 <td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>CFG $w_{\mathrm{cfg}}=8.0$ overshoot</strong> triggers harsh metallic clipping (<code>clip=42.0%</code>); B. <strong>2-step naive Euler</strong> collapses on curved diffusion (compare 2-step MeanFlow)</td>
 <td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch13/core/consistency_pruning_toy.py</code></td>
@@ -1008,7 +1008,7 @@ pip install -r requirements.txt
 <tr>
 <td style="text-align: left;"><strong>Lab 4</strong><br><a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en"><code>lab04_duplex_latency_bargein.html</code></a></td>
 <td style="text-align: center;"><code>★ Beginner Essential</code><br>Single page</td>
-<td style="text-align: center;"><code>00a</code>, Ch. 11, 10</td>
+<td style="text-align: center;"><code>00a</code>, Ch. 11, 12</td>
 <td style="text-align: left;"><code>Cascade (1150 ms)</code> vs. <code>Native Full-Duplex (320 ms)</code> switch + Send / Barge-In / Reset + <code>cafeToggle</code>; five-state FSM readout, V2V waterfall (200 ms human gap), and rollback event log</td>
 <td style="text-align: left;"><strong>Cafe-noise backchannel false cutoff</strong>: user says "uh-huh / yeah" in cafe noise; cascaded energy VAD fires <code>false_barge_in</code> and truncates 620 ms, while native full-duplex holds <code>DUAL</code> smoothly</td>
 <td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code><br><code>ch12/core/latency_simulator.py</code></td>
@@ -1017,14 +1017,14 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 5</strong><br><a href="../../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en"><code>lab05_grpo_diffro_alignment.html</code></a></td>
 <td style="text-align: center;"><code>★★★ Deep Dive</code><br><strong>4 Focused Tabs</strong></td>
 <td style="text-align: center;">Ch. 10, App. C</td>
-<td style="text-align: left;"><strong>4 focused tabs</strong>: (1) <strong>Tab 1</strong> WER reward hacking A/B audition &amp; prosody guard (<code>w_pro</code>) + DuplexPO mask; (2) <strong>Tab 2</strong> GRPO zero-variance collapse (<code>G, p, σ_R</code>); (3) <strong>Tab 3</strong> GSPO sequence-level MoE routing stability; (4) <strong>Tab 4</strong> DiffRO Gumbel temperature (<code>T_g</code>) bias–variance curves</td>
+<td style="text-align: left;"><strong>Tab 1</strong> WER reward hacking A/B listening and DuplexPO masking · <strong>Tab 2</strong> GRPO zero variance · <strong>Tab 3</strong> GSPO and GRPO routing stability · <strong>Tab 4</strong> DiffRO temperature and straight-through variance</td>
 <td style="text-align: left;"><strong>Dual counterexamples</strong>: A. <strong>All-identical reward group zero-variance collapse</strong> ($\sigma_R=0 \Rightarrow \hat{A}_j \equiv 0$); B. <strong>Single-metric WER reward hacking</strong> (audible flat robotic monotone)</td>
 <td style="text-align: left;"><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Lab 6</strong><br><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><code>lab06_quantization_vram_spatial.html</code></a></td>
 <td style="text-align: center;"><code>★★★ Serving Deep Dive</code><br><strong>2 Focused Tabs (<code>6A / 6B</code>)</strong></td>
-<td style="text-align: center;">Ch. 13, 14</td>
+<td style="text-align: center;">Ch. 13, 15, App. C</td>
 <td style="text-align: left;"><strong><code>6A / 6B</code> split tabs</strong>: <strong><code>6A</code> (Ch. 13)</strong> 7B / 30B-A3B per-subsystem precision &amp; H100 VRAM concurrency calculator + activation kurtosis slider; <strong><code>6B</code> (Ch. 15)</strong> draggable 2D azimuth compass, AmbiX FOA active intensity, and binaural stereo playback</td>
 <td style="text-align: left;"><strong>Dual counterexamples</strong>: A (<code>6A</code>). <strong>All-INT4 vocoder</strong> (PESQ plunges to 2.32 with audible metallic buzz); B (<code>6B</code>). <strong>FOA mono downmix</strong> (active intensity collapses to zero; azimuth vanishes)</td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch15/core/spatial_foa_bridge.py</code></td>
@@ -1111,7 +1111,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

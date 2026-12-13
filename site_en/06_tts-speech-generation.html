@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -646,7 +646,7 @@ window.MathJax = {
 <h3 id="sec-6-1-2">6.1.2 Zero-Shot Voice Cloning and Two Autoregressive Backbones: Pure Codec AR vs. Hybrid AR + Causal Flow Matching</h3>
 <p>Since Microsoft introduced <strong>VALL-E</strong> (<code>arXiv:2301.02111</code>) and cross-lingual pioneer <strong>VALL-E X</strong> (<code>arXiv:2303.03926</code>)—alongside early open cloning milestone <strong>XTTS-v2</strong> (Casanova et al., <code>arXiv:2406.04904</code>, ancestor of IndexTTS; MPL-2.0 code but <strong>CPML non-commercial weights <code>L24</code></strong>)—modern autoregressive TTS has branched into two clear routes:</p>
 <ul>
-<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR)</strong>: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include <strong>Llasa</strong> (<code>2502.04128</code>), <strong>Orpheus-TTS</strong>, <strong>Fish Audio S1 / S2 / Drama 3</strong> (<code>2411.01156</code>, <code>2603.08823</code>, <code>2610.18010</code>, Apache-2.0 code with <code>&lt;$500k</code> revenue-capped weights <code>L10</code>), <strong>Kyutai DSM-TTS</strong> (<code>arXiv:2509.08753</code>, delayed streams over Mimi, MIT/Apache-2.0 code and <strong>CC-BY-4.0 commercial-OK weights</strong>), <strong>StepAudio 3 Gen</strong> (<code>arXiv:2609.12945</code>, unified discrete AR RVQ topping the Chinese Human-Likeness TTS Arena at <code>1755.3 Elo</code>), and <strong>Higgs Audio v2 / v3</strong> (Boson AI 5.8B DualFFN and ~4B 25 Hz 8-RVQ across 100+ languages; watch <strong><code>L16</code> NC/AAU limits</strong>). Edge options include <strong>Zyphra Zonos-v0.1</strong> (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 <code>espeak-ng</code>) and <strong>NeuTTS</strong> (0.5B Qwen2 + 50 Hz FSQ <code>NeuCodec</code>; <code>Air</code> Apache-2.0 vs. <code>Nano/2E</code> <code>&lt;$5M</code> revenue cap <code>L22</code>).</li>
+<li><strong>Pure Discrete-Codec Autoregressive (Pure Codec AR)</strong>: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include <strong>Llasa</strong> (<code>2502.04128</code>), <strong>Orpheus-TTS</strong>, <strong>Fish Audio S1 / S2 / Drama 3</strong> (<code>2411.01156</code>, <code>2603.08823</code>, <code>2610.18010</code>, Apache-2.0 code with <code>&lt;$500k</code> revenue-capped weights <code>L10</code>), <strong>Kyutai DSM-TTS</strong> (<code>arXiv:2509.08753</code>, delayed streams over Mimi, MIT/Apache-2.0 code and <strong>CC-BY-4.0 commercial-OK weights</strong>), <strong>StepAudio 3 Gen</strong> (<code>arXiv:2609.12945</code>, discrete AR over RVQ tokens, highest at <code>1755.3 Elo</code> in the paper’s six-system Chinese human-likeness evaluation), and <strong>Higgs Audio v2 / v3</strong> (Boson AI 5.8B DualFFN and ~4B 25 Hz 8-RVQ across 100+ languages; watch <strong><code>L16</code> NC/AAU limits</strong>). Edge options include <strong>Zyphra Zonos-v0.1</strong> (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 <code>espeak-ng</code>) and <strong>NeuTTS</strong> (0.5B Qwen2 + 50 Hz FSQ <code>NeuCodec</code>; <code>Air</code> Apache-2.0 vs. <code>Nano/2E</code> <code>&lt;$5M</code> revenue cap <code>L22</code>).</li>
 <li><strong>Hybrid Two-Stage (Hybrid AR + Causal Flow Matching / Acoustic Decoder)</strong>: Stage 1 uses an AR LLM to predict compact discrete semantic tokens; Stage 2 uses OT-CFM or a causal acoustic decoder conditioned on reference prompts to render Mel spectrograms or waveforms. Alongside CosyVoice, IndexTTS, and MiniMax, Mistral's open <strong>Voxtral-4B-TTS</strong> (<code>arXiv:2603.25551</code>) pairs AR semantic tokens with flow-matching acoustics—note that its weights carry <strong>CC-BY-NC-4.0 (<code>L03</code>)</strong> due to EARS/IndicVoices-R data provenance (commercial deployments use <code>Voxtral Mini TTS 3</code> API).</li>
 </ul>
 <p>The two compact tables below split representative systems by route—Pure Discrete Codec AR (no iterative flow matching) versus Hybrid Streaming AR + Causal Flow Matching—for fast selection (exhaustive catalogs live in <code>HB-02</code> and <code>HB-06</code>):</p>
@@ -858,21 +858,21 @@ Offline NAR (1060ms): [================ Wait full text 800 ms ================][
 <td>Matcha-TTS (MIT) is the CosyVoice CFM blueprint</td>
 </tr>
 <tr>
-<td><strong>Alignment-Free Padded OT-CFM</strong></td>
+<td><strong>Flow matching and latent diffusion without phoneme alignments</strong></td>
 <td><strong>E2-TTS</strong> (<code>2406.18009</code>) &amp; <strong>DiTTo-TTS</strong> (<code>2406.11427</code>)</td>
-<td>Drops G2P and explicit duration aligners via <code>&lt;pad&gt;</code>-aligned Mel spans or scalable latent DiTs learning alignment implicitly</td>
-<td>Anchors alignment-free DiT-TTS scaling</td>
+<td>E2-TTS adds filler tokens to characters and generates Mel spectra by flow matching. DiTTo-TTS uses a latent diffusion Transformer with an utterance-length predictor</td>
+<td>Both dispense with explicit phoneme duration alignments</td>
 </tr>
 <tr>
-<td><strong>Alignment-Free Padded OT-CFM</strong></td>
+<td><strong>Padding and Sparse Alignment</strong></td>
 <td><strong>F5-TTS</strong> (<code>2410.06885</code>) &amp; <strong>MegaTTS 3</strong> (<code>2502.18924</code>)</td>
-<td>F5-TTS pairs ConvNeXt V2 + DiT + zero-training <strong>Sway Sampling</strong>; MegaTTS 3 uses WaveVAE Latent DiT + <strong>multi-condition CFG</strong></td>
+<td>F5-TTS pairs ConvNeXt V2 + DiT + zero-training <strong>Sway Sampling</strong>; MegaTTS 3 guides a latent DiT with sparse alignment boundaries and controls accent intensity via <strong>multi-condition CFG</strong></td>
 <td>Note F5-TTS weights inherit Emilia <strong>CC-BY-NC-4.0</strong> (<code>L05</code>)</td>
 </tr>
 <tr>
 <td><strong>Ultra-Fast Edge Flow Matching</strong></td>
-<td><strong>ZipVoice</strong> (<code>2506.13053</code>) &amp; <strong>Supertonic-3</strong> (<code>2503.23108</code>)</td>
-<td>ZipVoice (123M Zipformer) runs $30\times$ faster than DiT; Supertonic (44M–99M G2P-free 44.1 kHz ONNX) runs real-time on mobile CPU</td>
+<td><strong>ZipVoice</strong> (<code>2506.13053</code>) &amp; <strong>SupertonicTTS</strong> (<code>2503.23108</code>)</td>
+<td>On H20 with a 3 s prompt and 10 s output, 123M ZipVoice-Distill (4 NFE) gives a $23.7\times$ speedup over F5-TTS (32 NFE). SupertonicTTS (44M) reads characters and predicts utterance duration</td>
 <td>ZipVoice weights <code>L05</code>; Supertonic is MIT code vs. <strong>BigScience Open RAIL-M</strong> weights (<code>L22</code>)</td>
 </tr>
 <tr>
@@ -955,7 +955,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <p>In <code>E06-07</code> ($N=8$), the first step tightens from uniform $0.125$ to $\mathbf{0.01921}$, nodes inside $\tau \lt  0.30$ double from $28.57\%$ to $\mathbf{57.14\%}$, and 8-step Euler error on an early-branching multimodal field drops by <strong>$\mathbf{7.04\%}$</strong> ($0.36503 \to 0.33934$).</p>
 <p><strong>Degenerate-limit check</strong>: At $s = 0$, $f_{\mathrm{sway}}(u; 0) \equiv u$ recovers the uniform grid; for $s \lt  -1$, the derivative turns negative at $u=0$, causing illegal time reversal.</p>
 <h4 id="sec-4">4. CFG Extrapolation, Multi-Condition Decoupling, and Formant Overshoot Distortion</h4>
-<p>Under global notation <code>N5</code>, classifier-free guidance (Ho &amp; Salimans, <code>arXiv:2207.12598</code>) extrapolates conditional and unconditional velocities linearly at inference:</p>
+<p>Under global notation <code>N5</code>, classifier-free guidance (Ho &amp; Salimans, <code>arXiv:2207.12598</code>) combines conditional and unconditional scores in diffusion models. Here we apply that idea to flow matching by linearly extrapolating the two velocity fields at inference:</p>
 <p id="eq-6-15" class="equation-anchor">$$\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr) \tag{6-15}$$</p>
 <blockquote>
 <p><strong>Cross-Repository Parameter Conversion</strong>: Several open codebases (including F5-TTS and Matcha-TTS CLI flag <code>cfg_strength</code>) write $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c + \alpha_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u)$, where $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$. Our sweet spot $w_{\mathrm{cfg}} \in [2.0, 3.0]$ maps directly to <code>cfg_strength</code> $\in [1.0, 2.0]$, and extreme $w_{\mathrm{cfg}} = 8.0$ maps to <code>cfg_strength</code> $= 7.0$.</p>
@@ -1080,7 +1080,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <td><code>2.25%</code> / <strong><code>0.762</code></strong></td>
 <td><code>1.12%</code> / <strong><code>0.796</code></strong></td>
 <td><code>7.59%</code></td>
-<td><code>2406.02430</code></td>
+<td><code>2406.02430</code> Table 1. Hard split from Table 3 of the VoxCPM2 report below</td>
 </tr>
 <tr>
 <td><strong>MiniMax-Speech</strong> (closed)</td>
@@ -1128,7 +1128,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <td><code>2.23%</code> / <code>0.706</code></td>
 <td><code>1.03%</code> / <code>0.765</code></td>
 <td><code>7.12%</code></td>
-<td><code>2506.21619</code> (<code>L10</code>)</td>
+<td>Model <code>2506.21619</code> (<code>L10</code>). Scores from Table 3 of the VoxCPM2 report below</td>
 </tr>
 <tr>
 <td><strong>F5-TTS</strong> (0.3B)</td>
@@ -1195,7 +1195,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <h3 id="sec-6-3-2">6.3.2 Three-Layer Defense: Native Spoken Alignment, Decoding-Time <code>forbidden_tokens</code> Masking, and Two-Stage Text Normalization</h3>
 <p>Production Voice Agents replace brittle ad-hoc regexes with a three-layer defense from LLM decoding down to G2P:</p>
 <ol>
-<li><strong>Upstream native spoken alignment — <code>Ready to Speak</code> (Thonet et al., EMNLP 2026, <code>arXiv:2609.01246</code>)</strong>: Rather than letting an LLM generate Markdown-heavy prose and stripping symbols afterward (often breaking fluency), align the LLM upfront to speak naturally. NAVER LABS Europe built the <strong>CORA</strong> (ordering) and <strong>Recipe</strong> spoken preference datasets and introduced <strong>Feature-Aware Sampling and Tuning (FaST)</strong> to jointly optimize helpfulness and interpretable spoken metrics (abbreviation density, spoken numbers, syntactic smoothness), curbing unpronounceable markup at the source.</li>
+<li><strong>Upstream native spoken alignment — <code>Ready to Speak</code> (Thonet et al., EMNLP 2026, <code>arXiv:2609.01246</code>)</strong>: Rather than letting an LLM generate Markdown-heavy prose and stripping symbols afterward (often breaking fluency), align the LLM upfront to speak naturally. NAVER LABS Europe built the <strong>CORA</strong> (ordering) and <strong>Recipe</strong> spoken preference datasets and evaluated how the existing <strong>Feature-Aware Sampling and Tuning (FaST)</strong> method balances helpfulness and interpretable spoken metrics (abbreviation density, spoken numbers, syntactic smoothness), curbing unpronounceable markup at the source.</li>
 <li><strong>Midstream hard decoding gate — <code>forbidden_tokens</code> logits masking</strong>: Even after spoken fine-tuning, tail sampling occasionally emits <code>*</code>, <code>#</code>, <code>`</code>, <code>|</code>, <code>[</code>, or <code>]</code>. Self-hosted voice stacks (such as <strong>MiniCPM-o 4.5</strong> <code>arXiv:2604.27393</code>, vLLM, and custom logits processors) maintain a forbidden set $\mathcal{F}$ and force logits of all unpronounceable layout tokens to $-\infty$ before every Softmax, delivering a <strong>mathematical zero-leakage guarantee</strong>.</li>
 <li><strong>Downstream Non-Standard Word (NSW) normalization and streaming sentence splitting</strong>: Valid entities—dates <code>2026-12-07</code>, currencies <code>$1.5k</code> / <code>$1,250.50</code>, percentages <code>15.5%</code>, versions <code>v2.5</code>, and ambiguous abbreviations like <code>"Dr. St. Claire drove 10 mi on St. Patrick's St."</code>—follow two normalization tracks by latency budget:<ul>
 <li><strong>Deterministic WFSTs</strong>: Compile expansion rules like <code>"$1.5k" → "fifteen hundred dollars"</code> and <code>"10 mi" → "ten miles"</code> into finite-state transducers (e.g., <strong>WeTextProcessing</strong>, toolkit on GitHub; see CPPF <code>arXiv:2309.07413</code> for a neural post-processing route), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.</li>
@@ -1295,7 +1295,7 @@ After : Pricing summary. As of December seventh, twenty twenty-six, Qwen3-TTS ve
 <ul>
 <li><strong>Sesame CSM</strong> (split-RVQ Mimi + two-level Llama AR): conditions each reply on multi-turn text and audio token history so tone and pacing flow naturally from prior dialogue context.</li>
 <li><strong>Dia / Dia2</strong> (1.6B offline / 2B streaming Mimi decoder): natively generates <code>[S1]</code>/<code>[S2]</code> speaker switches and inline paralinguistic tags like <code>(laughs)</code> and <code>(sighs)</code> in one pass.</li>
-<li><strong>FireRedTTS-2</strong> (<code>arXiv:2509.02020</code>): coordinates long-form podcasts and low-latency dialogue agents with a $12.5\ \mathrm{Hz}$ interleaved Dual-Transformer (90-minute 4-speaker podcasts and 48 kHz tokenizer-free <strong>VibeVoice</strong> <code>2508.19205</code> / <strong>VoxCPM2</strong> <code>2606.06928</code> are detailed in Chapter 16).</li>
+<li><strong>FireRedTTS-2</strong> (<code>arXiv:2509.02020</code>): coordinates long-form podcasts and low-latency dialogue agents with a $12.5\ \mathrm{Hz}$ interleaved Dual-Transformer. Chapter 16 covers <strong>VibeVoice</strong> (<code>2508.19205</code>), whose continuous speech tokenizer supports up to 90 minutes and four speakers, and <strong>VoxCPM2</strong> (<code>2606.06928</code>), which reconstructs 48 kHz audio without an external discrete speech tokenizer.</li>
 </ul>
 <p>Mathematically, given turn $m$'s planned duration $D_m = N_{\mathrm{words},m} / (R_0 \cdot \gamma_m)$ and offset $\mathrm{FTO}_m$ relative to the prior main turn's end $t_{\mathrm{end}}^{\mathrm{prev}}$, turn onset and cross-speaker pitch entrainment are:</p>
 <p id="eq-6-20" class="equation-anchor">$$t_{\mathrm{start}}^{(m)} = \max\!\left(0,\; t_{\mathrm{end}}^{\mathrm{prev}} + \mathrm{FTO}_m\right), \qquad f_0^{(m),\mathrm{eff}} = (1 - \alpha_{\mathrm{ent}}) f_0^{(m),\mathrm{base}} + \alpha_{\mathrm{ent}} f_0^{(m-1),\mathrm{eff}} \quad (\mathrm{spk}_m \ne \mathrm{spk}_{m-1}) \tag{6-20}$$</p>
@@ -1374,7 +1374,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 <p>Scalar GOP scores tell students a phoneme lost points, not whether tongue height or breath support caused the error. Recent CAPT and automatic singing quality assessment (SQA) systems therefore target <strong>interpretable multi-dimensional feedback</strong>:</p>
 <ul>
 <li><strong>Zero-shot diagnostic pronunciation <code>TextPA</code></strong> (Chen et al., <code>arXiv:2509.14187</code>): translates acoustic and phonetic statistics into structured textual evidence for an LLM, outputting accuracy/fluency scores plus natural-language corrective coaching with zero fine-tuning.</li>
-<li><strong>Multi-dimensional singing assessment</strong>: A 30-year SQA survey (<code>arXiv:2601.12153</code>) stresses decoupling lyric clarity from pitch accuracy, vibrato, runs, and breath control. <strong><code>VocalCritic</code></strong> (<code>arXiv:2512.02523</code>) fine-tunes an audio LM for multi-axis critiques (melody, phrasing, lyrics, tone); <strong><code>Sing-MD</code> and <code>VocalVerse</code></strong> (<code>arXiv:2512.06999</code>) provide reference-free multi-dimensional scoring using hierarchical perceptual ranking to curb full-song memory growth.</li>
+<li><strong>Multidimensional singing assessment</strong>. A survey spanning three decades (<code>arXiv:2601.12153</code>) identifies artistic expressivity as a continuing challenge for automatic assessment. <strong><code>VocalCritic</code></strong> (<code>arXiv:2512.02523</code>) fine-tunes an audio language model to critique melody, content and auditory quality. In reference-free assessment (<code>arXiv:2512.06999</code>), <strong><code>Sing-MD</code></strong> supplies expert annotations across several dimensions, <strong><code>VocalVerse</code></strong> uses a lightweight acoustic encoder to reduce memory demands for whole songs, and H-TPR involves human listeners in assessing the model’s quality rankings.</li>
 <li><strong>Perceptual gap warning</strong>: Frontier multimodal LLMs score near-perfectly on symbolic MIDI/scores yet still degrade noticeably when judging fine pitch intervals and vocal technique directly from raw singing waveforms. Educational products should couple LLM judges with DSP pitch trackers or <code>GOP-SF</code> acoustic evidence rather than relying on black-box scoring alone.</li>
 </ul>
 <h3 id="sec-6-4-5">6.4.5 Failure Boundary</h3>
@@ -2061,7 +2061,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

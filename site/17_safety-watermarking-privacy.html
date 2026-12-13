@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -602,13 +602,13 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>1. 叙事角色扮演越狱</strong></td>
-<td>多轮虚构故事与沉浸式口语绕开直白词表拒答</td>
-<td><strong>VoiceJailbreak</strong>（<code>2405.19103</code>）：GPT-4o 直译语音 $\mathrm{ASR}_{\mathrm{atk}}$ 仅 <strong>3.3%</strong>，叙事扮演飙升至 <strong>77.8%</strong></td>
+<td>比较不同语音提问条件下的安全表现</td>
+<td><strong>VoiceJailbreak</strong>（<code>2405.19103</code>）：在 GPT-4o 的六类场景中，文本越狱提示转成语音后的平均 $\mathrm{ASR}_{\mathrm{atk}}$ 为 <strong>3.3%</strong>，叙事条件下为 <strong>77.8%</strong></td>
 </tr>
 <tr>
-<td><strong>2. 梯度声学对抗扰动</strong></td>
-<td>在心理声学掩蔽曲线下优化微弱波形或通用前缀，直接劫持连续编码器</td>
-<td><strong>SpeechGuard</strong>（<code>2405.08317</code>）、<strong>AdvWave</strong>（<code>2412.08608</code>）与通用前缀（<code>2505.14286</code>）攻破 Qwen2-Audio 等模型</td>
+<td><strong>2. 声学对抗扰动</strong></td>
+<td>对比语音模型在受扰输入下的安全稳健性</td>
+<td><strong>SpeechGuard</strong>（<code>2405.08317</code>）评估语音问答，<strong>AdvWave</strong>（<code>2412.08608</code>）考察带离散化步骤的音频编码器，通用声学扰动研究（<code>2505.14286</code>）覆盖 Qwen2-Audio 和 Granite-Speech</td>
 </tr>
 <tr>
 <td><strong>3. 副语言与黑盒随机增强</strong></td>
@@ -617,8 +617,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>4. 并发环境音间接注入</strong></td>
-<td>将隐藏语音指令混入背景音乐或外放，在全双工监听期劫持工具调用</td>
-<td><strong>From Prompt to Perturbation</strong>（<code>2502.00735</code>）；<strong>Piggybacking on Perception</strong>（<code>2607.28165</code>）提出分离校验 <code>CADV</code></td>
+<td>连续监听时需要区分用户意图与环境声中的指令</td>
+<td><strong>From Prompt to Perturbation</strong>（<code>2502.00735</code>）比较级联与端到端系统。<strong>Piggybacking on Perception</strong>（<code>2607.28165</code>）专门评估并发音频注入，并提出分离校验 <code>CADV</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -759,8 +759,8 @@ window.MathJax = {
 <h2 id="sec-17-2">17.2 语音深度伪造检测与局部篡改时间定位（TFL）</h2>
 <h3 id="sec-17-2-1">17.2.1 从整句检测到神经编解码取证：ASVspoof 5 与 CodecFake+</h3>
 <p>当高保真零样本语音克隆仅需 3 秒提示音就能以假乱真时，第一类事后防线是<strong>被动深度伪造检测（Anti-Spoofing / Deepfake Detection）</strong>，即在不对原始生成器做任何改动的前提下，直接从可疑波形中识别合成痕迹。2024 至 2026 年，这一领域经历了两次深刻转向：从传统声码器伪影转向神经编解码器取证，以及从“整句二分类”转向“毫秒级局部篡改定位”。</p>
-<p>首先看整句鉴伪基准与检测骨干的换代。<strong>ASVspoof 5</strong> 官方设计与 2026 年赛后总评报告（<code>arXiv:2408.08739</code>、<code>arXiv:2601.03944</code>）告别了早期理想化的逻辑接入（LA）与物理接入（PA）二分法，重组为<strong>赛道 1（强鲁棒深度伪造检测 DF）</strong>与<strong>赛道 2（抗欺骗自动说话人验证 SASV）</strong>，并引入 <strong>min a-DCF</strong> 联合衡量声纹确认与防伪表现。</p>
-<p>该语料由 53 支参赛团队实测，覆盖约 2,000 名众包说话人在真实混响、压缩编解码及对抗攻击条件下的精确 <strong><code>32</code> 种攻击算法</strong>。冠军级方案（如 BUT 系统 <code>arXiv:2408.11152</code>）普遍采用<strong>自监督前端（WavLM / wav2vec 2.0）+ 图注意力后端（AASIST / AASIST3）或强编解码增强 FwSE-ResNet34</strong>，相对基线取得约 42%～47% 的误差降幅。</p>
+<p>首先看整句鉴伪。<strong>ASVspoof 5</strong> 官方设计与 2026 年赛后总评（<code>arXiv:2408.08739</code>、<code>arXiv:2601.03944</code>）区分两条赛道。<strong>赛道 1</strong> 单独评估深度伪造检测，主指标为 <strong>minDCF</strong>。<strong>赛道 2</strong> 评估抗欺骗自动说话人验证（SASV），用 <strong>min a-DCF</strong> 联合衡量身份确认与防伪表现。</p>
+<p>赛后总评汇总了 53 支团队的提交。训练、开发与评测集分别有 400、785、737 名说话人，三组共覆盖 <strong><code>32</code> 种攻击</strong>，其中 16 种用于评测。以 BUT 的提交（<code>arXiv:2408.11152</code>）为例，赛道 1 在封闭条件下使用 <strong>ResNet18</strong>，开放条件下使用<strong>自监督模型</strong>。比较成绩时要同时说明赛道、数据使用条件和指标。</p>
 <blockquote>
 <p><strong>为什么赛道 1 不能只看 EER（四个指标的分工）</strong></p>
 <ul>
@@ -804,7 +804,7 @@ window.MathJax = {
 <td><strong>浪潮二 · RawBMamba / XLSR-Mamba / MamBo</strong></td>
 <td><code>2406.06086</code> / <code>2411.10027</code> / <code>2601.02944</code></td>
 <td>双向 Mamba SSM 与混合 Mamba-Attention 长程鉴伪</td>
-<td>线性复杂度新一代自监督骨干</td>
+<td>状态空间模块可线性扩展，整体开销还取决于前端与注意力</td>
 </tr>
 <tr>
 <td><strong>浪潮二 · XLS-R + SLS</strong></td>
@@ -836,8 +836,8 @@ window.MathJax = {
 <p><strong>开源合规提醒（<code>L14</code> 许可陷阱）</strong>：<code>ASVspoof 5</code> 公开代码仓缺少根目录 LICENSE 声明，且其语料授权仅限学术科研与非商业基准评测（详见<a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">第 14 章 §14.5.2</a> 陷阱 <code>L14</code>）。商用反欺骗模型须使用已获商业授权的真伪语音库训练，不可直接将 ASVspoof 5 数据并入闭源或商用权重。</p>
 </blockquote>
 <p>然而，以 EnCodec、DAC、Mimi 和 SpeechTokenizer 为代表的神经音频编解码语言模型（详见第 3 章）打破了传统检测器的特征假设：经典检测器盯着旧声码器残留的相位周期瑕疵，可 RVQ + 神经解码器直接抹平了这些旧线索。</p>
-<p><strong>如何让检测器在没见过未来新型 TTS 时就提前识破 Codec 痕迹？</strong> 答案是极其直观的 <strong>CoRS（编解码重合成代理）思想</strong>：把真实人声直接过一遍 <code>真实语音 → EnCodec/DAC 编码量化解码 → 代理假样本</code>，剥离掉 TTS 文本差异、只留下纯粹的神经编解码器指纹！中科院自动化所的 <strong>Codecfake</strong>（<code>2405.04880</code> / <code>2406.08112</code>）、台湾大学的 <strong>CodecFake</strong>（<code>2406.07237</code>）与 <strong>CodecFake+</strong>（<code>2501.08238</code>）收集 <strong>31 种开源编解码器</strong>构造 CoRS 训练集，并在 17 套野生编解码生成系统（CoSG）上盲测，大幅压低未见合成器的等错误率。</p>
-<p>更进一步，Interspeech 2025 提出的<strong>编解码深伪源头追踪</strong>（<code>arXiv:2505.12994</code>）突破了真假二分类。它沿着量化拓扑（MVQ / SVQ / SCQ）、辅助语义蒸馏目标与解码器形态（时域转置卷积 vs. 频域 iSTFT）三支柱，实现对未知伪造样本的编解码家族归因。此外，与事后被动检测互补的是<strong>事前主动防克隆保护（Proactive Anti-Cloning）</strong>：<strong>SafeSpeech</strong>（Zhang 等，USENIX Security 2025，<code>arXiv:2504.09839</code>）提出人耳不可感知的扰动声音隐蔽机制 <strong>SPEC</strong>，在公开发布音频前即注入防克隆护盾，从源头阻断恶意零样本语音克隆。</p>
+<p><strong>如何训练检测器识别未见过的编解码合成语音？</strong> 一种做法是把真人语音送入编解码器，用重合成的语音（<strong>CoRS</strong>）作训练代理。<strong>Codecfake</strong>（<code>2405.04880</code> / <code>2406.08112</code>）和 <strong>CodecFake</strong>（<code>2406.07237</code>）都研究了这条路线。其中 Codecfake 初版使用 7 种神经编解码方法。<strong>CodecFake+</strong>（<code>2501.08238</code>）用 <strong>31 种编解码器模型</strong>构建 CoRS 数据，另用 17 个编解码语音生成系统（CoSG）评测泛化。</p>
+<p><strong>编解码深伪源头追踪</strong>（<code>arXiv:2505.12994</code>）还尝试判断合成语音的来源。研究者在 CodecFake+ 上分别预测量化方式、辅助训练目标和解码器类型，得到初步的可行性证据。另一条路线是<strong>发布前主动保护</strong>。<strong>SafeSpeech</strong>（Zhang 等，USENIX Security 2025，<code>arXiv:2504.09839</code>）提出 <strong>SPEC</strong>，在上传前为语音加入听感影响较小的扰动，降低他人利用这些录音合成高质量仿声的能力。</p>
 <h3 id="sec-17-2-2">17.2.2 等错误率 EER 与串联检测代价函数 min-tDCF</h3>
 <p>工程团队验收反欺骗模型时，经常只盯一个等错误率（EER），却忽略了真实声纹门禁系统中“误拒合法客户”与“放行欺骗攻击”的代价悬殊。下面严格推导 <strong>EER</strong> 与 ASVspoof 标准的<strong>归一化最小串联检测代价函数（min-tDCF）</strong>。</p>
 <p>需要区分的是，本节推导的 <code>min-tDCF</code>（ASVspoof 2021 评测计划口径，该版收回了 2019 版丢弃的 $C_0$）将反欺骗检测器（CM）串联在<strong>独立且固定</strong>的下游说话人验证（ASV）之前；而 §17.2.1 提及的 ASVspoof 5 赛道 2 <strong><code>min a-DCF</code></strong>（架构无关检测代价函数）则面向端到端联合抗欺骗验证（SASV），直接对目标、非目标与欺骗三类试次统一计价。两者共享同一贝叶斯最小风险决策骨架。</p>
@@ -885,9 +885,9 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <h3 id="sec-17-2-3">17.2.3 PartialSpoof 局部篡改定位与跨域指标坍塌（<code>arXiv:2507.03468</code>）</h3>
 <p>在金融授权、司法举证与新闻传播中，极具破坏力的伪造往往不是从头合成整段话，而是在一段完全真实的录音里无缝替换或插入短短 150～400 毫秒的单个词语。沿袭 <strong>PartialSpoof</strong>（Zhang 等，<code>arXiv:2104.02518</code> 与多分辨率基准 <code>arXiv:2204.05177</code>）语料库与 ADD 挑战赛，2024 至 2026 年的<strong>局部伪造时间定位（Temporal Forgery Localization, TFL）</strong>围绕三条主线演进：</p>
 <ol>
-<li><strong>从边界捷径走向段内本体建模</strong>：早期局部定位器（如 <strong><code>BAM</code></strong> 边界感知注意力，<code>arXiv:2407.21611</code>）通过放大拼接边界处的声学突变来捕捉篡改起止点。然而，2026 年初的 <strong><code>SAL</code></strong>（<em>Segment-Aware Learning</em>，<code>arXiv:2601.21925</code>）敏锐揭露了这类方法的致命捷径——一旦面对采用流匹配或掩码扩散无缝补全的平滑神经语音编辑，传统拼接边沿的相位跳变消失，仅靠边界特征的模型立刻失明。为此，<code>SAL</code> 引入段内位置标注与跨段混合训练，强制网络真正识别合成段落内部本身的声学分布异常；随后 <strong><code>Split and Conquer</code></strong>（<code>arXiv:2604.02913</code>）将边界提议与变长段真伪判别解耦，<strong><code>BISL</code></strong>（<code>arXiv:2609.25822</code>）则联合融合帧级、边界级与段级三轨表征，在现代局部伪造基准上刷新定位精度。</li>
-<li><strong>弱监督与免训练多说话人定位</strong>：为摆脱昂贵的 20 毫秒级人工帧标注，<strong><code>LOCO</code></strong>（<code>arXiv:2505.01880</code>）仅凭整句标签配合可学习伪造感知音文提示与渐进式伪标签精炼实现弱监督定位；而 <strong><code>TDLMC</code></strong>（<code>arXiv:2609.10051</code>）把任意冻结的二分类深伪检测器包装进零样本五阶段流水线，并在末端采用<strong>滞回有限状态机（Hysteresis FSM）</strong>解码器，稳定定位多说话人长对话中的伪造轮次。</li>
-<li><strong>帧级 EER 掩盖跨域崩溃的惊人发现</strong>：2025 年 7 月的局部伪造鲁棒评测研究 <strong><code>arXiv:2507.03468</code></strong> 在 <strong>PartialSpoof</strong>、<strong><code>LlamaPartialSpoof</code></strong>（<code>arXiv:2409.14743</code>）与 Half-Truth（HAD）等跨域基准上证明：大量在域内 PartialSpoof 上取得接近 0% 帧级 EER 的模型，迁移到平滑神经编辑跨域数据时，<strong>排序型帧级 EER 依然颇为体面，但在真实部署锁定的固定工作阈值上，精确率、召回率与段级 F1 却断崖崩溃</strong>。</li>
+<li><strong>从边界到段内建模</strong>。<strong><code>BAM</code></strong>（<code>arXiv:2407.21611</code>）利用边界预测调节帧间特征交互。<strong><code>SAL</code></strong>（<em>Segment-Aware Learning</em>，<code>arXiv:2601.21925</code>）指出，过度依赖边界伪影会忽略段内线索，因此引入段内相对位置标注与跨段混合训练。<strong><code>Split and Conquer</code></strong>（<code>arXiv:2604.02913</code>）把边界检测与各段真伪判断分开，<strong><code>BISL</code></strong>（<code>arXiv:2609.25822</code>）则联合建模帧、边界和段内信息。</li>
+<li><strong>弱监督与免重训定位</strong>。<strong><code>LOCO</code></strong>（<code>arXiv:2505.01880</code>）利用句级标注、可学习的音文提示和渐进式伪标签精炼进行弱监督定位。多说话人对话中的局部伪造定位任务 <strong><code>TDLMC</code></strong>（<code>arXiv:2609.10051</code>）给出五阶段基线，在三种冻结的二分类检测器上测试，用留出集校准<strong>滞回有限状态机（Hysteresis FSM）</strong>的参数，将窗口分数转为时间区间。</li>
+<li><strong>跨域 EER 与固定阈值表现</strong>。局部伪造定位研究 <strong><code>arXiv:2507.03468</code></strong> 的表 III 显示，以 20 ms 为评测粒度，CFPRF 在 <strong>PartialSpoof</strong> 上的 EER 为 <strong>7.61%</strong>，在 <strong><code>LlamaPartialSpoof</code></strong>（<code>arXiv:2409.14743</code>）和 Half-Truth（HAD）上分别升至 <strong>43.25%</strong> 和 <strong>27.59%</strong>。换域后连 EER 也会恶化。部署时还应检查固定阈值下的精确率、召回率和 F1。下面另用一个假设分布说明，即使 EER 不变，固定阈值也可能失效。</li>
 </ol>
 <p>原因在数学上十分清楚，一组极简数字就能看透：设域内真声得分服从 $\mathcal{N}(-2, 1)$、伪造帧得分服从 $\mathcal{N}(+2, 1)$，域内最优固定阈值是 $\theta_{\mathrm{id}} = 0$。迁移到平滑神经编辑域后，真伪两团分数仍隔得很开，但整体向左平移 <code>2.5</code> 个单位——真声落到 $\mathcal{N}(-4.5, 1)$、伪造帧落到 $\mathcal{N}(-0.5, 1)$。</p>
 <p>两类均值相隔 4 个标准差，交点移至 $-2.5$，等错误率仍为 2.28%。固定阈值为 0 时，伪造帧的漏检率为 $\Phi(0.5)=69.15\%$，真实帧误报率为 $\Phi(-4.5)$。若编辑帧占 5%，大样本累计帧 IoU 趋近 $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$。这里 $\Phi$ 是标准正态分布函数。</p>
@@ -1022,12 +1022,12 @@ s_{t-1}, & \text{otherwise},
 </tr>
 </tbody>
 </table></div>
-<p>然而，<strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 <strong>Timbre Watermarking</strong>（Liu 等，NDSS 2024，<code>arXiv:2312.03410</code>）施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，<strong>但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白</strong>。</p>
-<p>背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个<strong>强非线性感知瓶颈</strong>——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散 token 重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。</p>
-<p>在零 GPU 实验中，这一反差得到了清晰复现：在 <code>E17-07</code> 中，16 比特高频扩频水印以 <strong><code>32.40 dB</code></strong> 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）。</p>
+<p><strong>AudioMarkBench</strong>（<code>arXiv:2406.06979</code>）在 AudioMarkData 和 LibriSpeech 上评估了 AudioSeal、WavMark 和 <strong>Timbre Watermarking</strong>（Liu 等，NDSS 2024，<code>arXiv:2312.03410</code>）。全套测试包含无盒、黑盒与白盒三种条件下的 15 类扰动。论文 §5.3 图 3 显示，部分 EnCodec 配置下水印漏检率较高。DAC、Mimi 和声码器重合成的效果还需分别实测。</p>
+<p>用第 3 章的量化模型可以解释一种失效机制。若带水印和未带水印的波形经编码和残差矢量量化（RVQ）后落在完全相同的码字序列上，且解码器只依赖该序列并采用确定性解码，两者的重建波形就完全相同。此时检测器无法仅凭重建波形区分它们。水印是否改变码字序列取决于编码器、量化精度与嵌入方式。</p>
+<p>以下零 GPU 实验单独考察合成样本的误比特率，与论文的漏检率分开解读：在 <code>E17-07</code> 中，16 比特高频扩频水印以 <strong><code>32.40 dB</code></strong> 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$）。</p>
 <p>但在 <code>E17-08</code> 中，将同一段语音送入纯 NumPy 4 层 RVQ 编解码瓶颈重合成（重建信噪比仍高达 <code>21.55 dB</code>，听感依然清晰），波形水印误比特率瞬间飙升至 <strong><code>0.625</code></strong>（10/16 比特出错，$p = 0.8949$），与随机猜想无异。</p>
 <h3 id="sec-17-3-2">17.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯 token 水印（Redwing）</h3>
-<p>纵观 2023 至 2026 年，音频水印清晰走过了<strong>三代跃迁</strong>：第一代是波形级后置贴片（<code>WavMark / AudioSeal / SilentCipher</code>），在 <code>AudioMarkBench</code> 的神经编解码重编码压测下遭遇洗白；第二代将水印前移至编解码不变潜流形（<code>WMCodec → Latent-Mark / DeltaMark / NeuMark</code>）；第三代则针对离散语音语言模型引入图拉普拉斯 token 谱水印（<code>Redwing</code>），并与 <code>C2PA</code> 密码学文件头组成软硬双绑定。下表汇总第二、三代抗重编码代表系统：</p>
+<p>纵观 2023 至 2026 年，音频水印清晰走过了<strong>三代跃迁</strong>：第一代是波形级后置贴片（<code>WavMark / AudioSeal / SilentCipher</code>），重编码可能降低检出率；第二代将水印前移至编解码不变潜流形（<code>WMCodec → Latent-Mark / DeltaMark / NeuMark</code>）；第三代则针对离散语音语言模型引入图拉普拉斯 token 谱水印（<code>Redwing</code>），并与 <code>C2PA</code> 密码学文件头组成软硬双绑定。下表汇总第二、三代抗重编码代表系统：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（系统与论文 / 发布时间与出处）"><table>
 <thead>
 <tr>
@@ -1054,7 +1054,7 @@ s_{t-1}, & \text{otherwise},
 <td><strong>Codec-Internal Latent WM</strong></td>
 <td>2026-07，<code>arXiv:2607.21132</code></td>
 <td>SEANet 连续自编码器潜空间</td>
-<td>提出 <strong>RVQ 引导潜空间分解</strong>，在合成阶段直接向编解码潜向量注入多比特负载，以极小 PESQ 损失换取重度压缩存活率</td>
+<td>采用 <strong>RVQ 引导潜空间分解</strong>嵌入 32 位消息。在 48 kHz 语音的 EnCodec-24k 实验中，比特准确率由 78.8% 升至 97.1% 的配置下，PESQ 从 3.727 降至 3.427</td>
 </tr>
 <tr>
 <td><strong>NeuMark</strong></td>
@@ -1078,7 +1078,7 @@ s_{t-1}, & \text{otherwise},
 <td><strong>Cross-Codec Augmentation</strong></td>
 <td>2026-11，<code>arXiv:2611.04716</code></td>
 <td>信道增强加固语音水印</td>
-<td>证明训练期引入低码率高保真编解码器（<strong>Mimi</strong>、<strong>SNAC</strong>）作为信道增强，即可获得强大的未见编解码器零样本存活性</td>
+<td>用 <strong>Mimi</strong> 和 <strong>SNAC</strong> 做训练期信道增强，在所测未见编解码器上显示出迁移潜力，效果依赖增强时选用的编解码器</td>
 </tr>
 </tbody>
 </table></div>
@@ -1134,16 +1134,16 @@ s_{t-1}, & \text{otherwise},
 <p>当含水印波形穿过另一套未见 RVQ 神经编解码器引入潜空间量化误差 $\boldsymbol{\eta}_{\mathrm{rvq}}$ 后，盲检测器计算 $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$。</p>
 <p>令零均值噪声的协方差为 $\boldsymbol{\Sigma}$，投影后为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$。若噪声为白噪声，代入 $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ 得 $\sigma^2\mathbf{I}_K$。期望总能量由 $L\sigma^2$ 降为 $K\sigma^2$，每个输出坐标的方差仍为 $\sigma^2$。对有色噪声，各投影的方差还取决于方向。给定噪声分布和目标误码率后，才能判断裕度是否足够。</p>
 <ol start="3">
-<li><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：</li>
+<li><strong>Redwing 图拉普拉斯离散 token 水印与重分词衰减定理</strong>（<code>arXiv:2609.33774</code>）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。假设图连通、无自环且各节点度为正，定义对称归一化图拉普拉斯矩阵：</li>
 </ol>
 <p id="eq-17-16" class="equation-anchor">$$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{17-16}$$</p>
 <p>设重编码导致的单步重分词信道为怠惰随机游走 $\mathbf{P}_{\mathrm{retok}} = (1 - \gamma)\mathbf{I}_V + \gamma\,\mathbf{D}^{-1}\mathbf{A}$，其中 $1-\gamma \in (0, 1)$ 为 token 留存概率。对 $\mathbf{L}_{\mathrm{sym}}$ 特征分解得特征值 $0 = \lambda_1 \lt  \lambda_2 \le \dots \le \lambda_V \le 2$ 与单位特征向量 $\mathbf{u}_m$，令 $\mathbf{v}_m = \mathbf{D}^{-1/2}\mathbf{u}_m$。</p>
 <p>利用 $\mathbf{D}^{-1}\mathbf{A}\mathbf{v}_m = \mathbf{D}^{-1/2}(\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2})\mathbf{u}_m = (1 - \lambda_m)\mathbf{v}_m$，连续作用 $r$ 轮重分词后，便得到精确谱衰减定理：</p>
 <p id="eq-17-17" class="equation-anchor">$$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{17-17}$$</p>
-<p>因此，在等度正则图（如 <code>E17-10</code> 的对称声学簇图）上，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：</p>
+<p>对任意非恒定的二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$，按算术均值中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$，可用以下归一化狄利克雷能量衡量图上的平滑性：</p>
 <p id="eq-17-18" class="equation-anchor">$$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{17-18}$$</p>
-<p>若词表重分词图的节点度分布不均匀，对应平稳分布下的精确瑞利商需改写为度加权形式 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。</p>
-<p>按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。</p>
+<p>在等度图上，<a class="eq-ref" href="#eq-17-18">式 (17-18)</a> 也是平稳分布下的瑞利商。节点度不等时，要计算后者，须先改用度加权均值中心化，再取度加权商 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。</p>
+<p><code>E17-10</code> 的外侧簇和内侧簇度数不同，实验报告<a class="eq-ref" href="#eq-17-18">式 (17-18)</a> 的平滑性。按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，常能降低 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$，但不保证达到度加权商的下界 $\lambda_2$。本例随机哈希的能量接近 $1.0$。</p>
 <p><strong>退化极限自检</strong>：在实验 <code>E17-10</code>（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，<a class="eq-ref" href="#eq-17-17">式 (17-17)</a> 的数值特征恒等式残差低至 <strong>$8.46 \times 10^{-16}$</strong>，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 <strong><code>0.0947</code></strong>，远低于朴素随机哈希的 <strong><code>0.9766</code></strong>。</p>
 <p>尽管重分词导致 <strong><code>82.92%</code></strong> 的离散 token ID 发生改写，Redwing 的检测 $z$-分数仍从 <code>8.779</code> 保持在 <strong><code>6.971</code></strong>，而随机哈希绿表从 <code>9.553</code> 跌至 <strong><code>0.645</code></strong>。同期在实验 <code>E17-09</code> 中，编解码潜空间水印以 <code>18.02 dB</code> 信噪比嵌入，经未见 4 层 RVQ 重编码后仍取得 <strong><code>0.0</code> 误比特率</strong>（$p = 1.526 \times 10^{-5}$），叠加 20 dB 白噪声后仍维持 <code>0.125</code> 误比特率（$p = 0.00209$）。</p>
 <blockquote>
@@ -2009,7 +2009,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

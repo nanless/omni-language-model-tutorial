@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -623,13 +623,13 @@ window.MathJax = {
 \mathcal{U}_{\mathrm{tool}} = \text{external tools and actions}.
 \end{aligned} \tag{1-1}$$</p>
 <p>In <a class="eq-ref" href="#eq-1-1">Eq. (1-1)</a>, $\mathcal{T}$ denotes discrete token sequences over a text vocabulary, $\mathcal{S}$ denotes spoken human waveforms (carrying words, timbre, and prosody), and $\mathcal{A}$ denotes general acoustic waveforms spanning speech $\mathcal{S}$, music $\mathcal{M}$, and environmental sound $\mathcal{E}$. Still images $\mathcal{I}$, timestamped video streams $\mathcal{V}$, and external tool/state actions $\mathcal{U}_{\mathrm{tool}}$ complete the contract.</p>
-<p>These six spaces cleanly separate five distinct system families (internal architectures are unpacked in Chapters 2–10):</p>
+<p>These six spaces cleanly separate five distinct system families (internal architectures are unpacked in Chapters 2–12):</p>
 <ol>
 <li><strong>Audio Language Model (ALM / LALM)</strong>: Operates over the general acoustic domain $\mathcal{A}$ for understanding or generation. Understanding LALMs follow $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$ (SALMONN, Qwen2-Audio, Audio Flamingo 3), whereas generative ALMs follow $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$ (AudioLM, MusicGen). Their acoustic scope is strictly wider than speech-only models, and most understanding LALMs run offline in turn-based mode.</li>
 <li><strong>Speech Language Model (SLM / SpeechLM)</strong>: Focuses on spoken language $\mathcal{S}$ while bypassing an explicit transcribe-then-synthesize text bottleneck. Following Arora et al. (<code>arXiv:2504.08528</code>) and Cui et al. (<code>arXiv:2410.03751</code>), SLMs include textless speech-only models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).</li>
 <li><strong>Spoken Dialogue Model (SDM)</strong>: A real-time, multi-turn conversational branch of SLMs or omni models that explicitly handles turn-taking, pauses, backchannels, and interruptions. <strong>Half-duplex SDMs</strong> alternate listening and speaking (e.g., LLaMA-Omni), whereas <strong>full-duplex SDMs</strong> simultaneously process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see Chapter 11).</li>
 <li><strong>Omni-Modal Language Model (OLM / Omni-MLLM)</strong>: A single unified architecture natively ingesting at least three heterogeneous modalities—such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$—and natively outputting at least two (typically synchronized streaming text and speech). Representatives include GPT-4o, Gemini Live, Qwen2.5/3/3.5-Omni, and MiniCPM-o 4.5, adding visual perception and audiovisual time alignment (see Chapter 4).</li>
-<li><strong>Voice Agent</strong>: A system-level software and model loop rather than a standalone checkpoint. Following Negi et al. (<code>arXiv:2609.30798</code>), whether built from streaming cascaded orchestration (LiveKit, Pipecat) or native speech APIs (OpenAI / Gemini Live API), a complete Voice Agent requires real-time transport, acoustic echo cancellation (AEC), interruption state management, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).</li>
+<li><strong>Voice Agent</strong>. We study voice agents as systems. Negi et al. (<code>arXiv:2609.30798</code>) focus on when to speak, how to recover from interruption, and how to verify task outcomes. Agents can use streaming cascades (LiveKit, Pipecat) or native speech interfaces (OpenAI / Gemini Live API). Deployment needs determine how to configure real-time transport, acoustic echo cancellation (AEC), interruption handling, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).</li>
 </ol>
 <p>The table below summarizes the formal I/O contracts of all five families:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Class / Input Modality Domain)"><table>
@@ -686,10 +686,10 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Voice Agent</strong></td>
-<td>Live AV + observations</td>
-<td>Live speech + tool calls</td>
-<td>Transport + AEC loop</td>
-<td><strong>Essential</strong></td>
+<td>Live speech and optional observations</td>
+<td>Speech and optional tool calls</td>
+<td>Live interaction and state management</td>
+<td><strong>Task-dependent</strong></td>
 <td>LiveKit/Pipecat cascades, OpenAI/Gemini Live API</td>
 </tr>
 </tbody>
@@ -706,7 +706,7 @@ window.MathJax = {
 <figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures_en/fig93_concept_five_model_boundaries.png" title="Open full-size figure"><img alt="Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy" src="../figures_en/fig93_concept_five_model_boundaries.png" /></a><figcaption>Figure 93: Concept boundaries across five model classes and the L0-L3 full-duplex hierarchy</figcaption></figure>
 <p>Read <a class="fig-ref" href="#fig-93">Figure 93</a> in three quick steps to lock in all five boundaries:</p>
 <ol>
-<li><strong>Outermost red dashed frame (<code>⑤ Voice Agent</code>)</strong>: Marks the system-engineering boundary—whether the inner brain is an L0 cascade or native omni model, it becomes a Voice Agent only after adding WebRTC/AEC, barge-in logic, external tools $\mathcal{U}_{\mathrm{tool}}$, and guardrails.</li>
+<li><strong>Outermost red dashed frame (<code>⑤ Voice Agent</code>)</strong>. The frame marks the engineering boundary of this example. Consider transport, echo and interruption handling for both L0 cascades and native omni models. The tool-using task shown here also needs external tools $\mathcal{U}_{\mathrm{tool}}$ and suitable guardrails.</li>
 <li><strong>Left nested boxes (<code>② SLM → ③ SDM</code> inside <code>① ALM</code> inside <code>④ OLM</code>)</strong>: Speech-focused <code>② SLM</code> evolves via dual-stream concurrency into <code>③ SDM</code>; both sit inside general-audio <code>① ALM</code>, which <code>④ OLM</code> expands with images and video ($\mathcal{I}/\mathcal{V}$) to stream synchronized text and speech.</li>
 <li><strong>Right vertical ladder (<code>L0 → L3</code>)</strong>: Control sinks steadily deeper—from external VAD scripts (L0), hidden-state sidecars (L1), and fixed-clock dual streams or TDM (L2) down to frontier continuous shared latent states (L3).</li>
 </ol>
@@ -812,7 +812,7 @@ window.MathJax = {
 <p>Read <a class="fig-ref" href="#fig-6">Figure 6</a> in three steps to connect the ladder with the physical latency hyperbola:</p>
 <ol>
 <li><strong>Panel (a) 9-tier log-scale rate ladder ($6{,}000\times$ span)</strong>: Each major tick marks a $10\times$ drop from $24\ \mathrm{kHz}$ raw PCM (<code>24000 /s</code>) down to spoken BPE text (<code>4 /s</code>). Notice the second purple bar: naively flattening 8-RVQ $75\ \mathrm{Hz}$ EnCodec rebounds to <code>600 /s</code>—$6\times$ denser than $100\ \mathrm{Hz}$ Mel!</li>
-<li><strong>Panel (b) the latency hyperbola $T_{\mathrm{frame}} = 1 / f_r$</strong>: Why not squeeze audio down to $1\ \mathrm{Hz}$? Every streaming frame must finish recording $1 / f_r$ seconds before departing. Pushing down to <code>U-Codec (5 Hz)</code> requires $200\ \mathrm{ms}$ just to fill one frame—colliding head-on with the red dotted <strong>natural human turn pause ($\approx 200\ \mathrm{ms}$)</strong>—and <code>ZipCodec (6.25 Hz)</code> still buffers $160\ \mathrm{ms}$.</li>
+<li><strong>Panel (b) shows the frame period $T_{\mathrm{frame}} = 1 / f_r$</strong>. A system that buffers a full hop of new audio before each output waits $1 / f_r$ seconds, a whole second at $1\ \mathrm{Hz}$. At <code>U-Codec (5 Hz)</code> this takes $200\ \mathrm{ms}$, matching the red dotted <strong>reference gap between conversational turns ($\approx 200\ \mathrm{ms}$)</strong>. At <code>ZipCodec (6.25 Hz)</code> it takes $160\ \mathrm{ms}$.</li>
 <li><strong>Green shaded <code>10–15 Hz Sweet spot</code></strong>: Mainstream <strong>$12.5\ \mathrm{Hz}$</strong> codecs (<code>Mimi / Qwen3-Omni</code>) sit right at the hyperbolic knee, pairing an $80\ \mathrm{ms}$ frame buffer with compact $3.125\times$ sequence length.</li>
 </ol>
 <h3 id="sec-1-2-2">1.2.2 Discrete Bitrate Formula and 1-Minute / 10-Minute / 1-Hour Expansion</h3>
@@ -986,19 +986,19 @@ window.MathJax = {
 <li><strong>Failure boundary</strong>: Ultra-low single-codebook bitrates (e.g., 175 bps) struggle with rich timbre and complex backgrounds, and full-parameter joint training risks text-reasoning degradation without massive text replay.</li>
 </ul>
 <p><strong>Paradigm D: Multi-Stream, Hierarchical &amp; Temporal–Depth Autoregressive Models</strong></p>
-<p>When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 4 &amp; 9).</p>
+<p>When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 4 &amp; 11).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Locks backbone length to 12.5 Hz while retaining multi-codebook fidelity, enabling native L2 synchronous full-duplex dialogue at 160–250 ms latency.</li>
 <li><strong>Failure boundary</strong>: Rigid frame-synchronous ticking executes forward passes and consumes KV cache even during silence, and lockstep speaking leaves little room for extended chain-of-thought reasoning.</li>
 </ul>
 <p><strong>Paradigm E: Decoupled Thinker–Talker Dual-System Architecture</strong></p>
-<p>Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (<strong>Thinker</strong>) from a streaming acoustic backbone (<strong>Talker</strong>), bridging them via continuous hidden states for semantic and prosodic context (Chapters 4, 9 &amp; 12).</p>
+<p>Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (<strong>Thinker</strong>) from a streaming acoustic backbone (<strong>Talker</strong>), bridging them via continuous hidden states for semantic and prosodic context (Chapters 4, 11 &amp; 13).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Decoupling or freezing the text backbone (as in Freeze-Omni) nearly eliminates Voice Tax; paired with a causal vocoder (such as Qwen3-Omni's Code2Wav), it delivers 210–250 ms cold-start streaming and supports L1 sidecar or L2 time-division-multiplexed full-duplex control.</li>
 <li><strong>Failure boundary</strong>: Serving must manage dual KV caches and cross-module scheduling, complicating memory and batching; if interrupted speech progress from Talker is not written back to Thinker, dialogue state drifts.</li>
 </ul>
 <p><strong>Paradigm F: Tokenizer-Free Continuous Latent &amp; Non-AR / Discrete Diffusion Models</strong></p>
-<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 &amp; 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).</p>
+<p>Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 &amp; 16), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).</p>
 <ul>
 <li><strong>Contract &amp; strengths</strong>: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.</li>
 <li><strong>Failure boundary</strong>: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.</li>
@@ -1090,12 +1090,12 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Owning Chapters</strong></td>
-<td>Chapters 5, 6, 10</td>
+<td>Chapters 5, 6, 12</td>
 <td>Chapters 2, 7</td>
 <td>Chapters 3, 4</td>
-<td>Chapters 4, 9</td>
-<td>Chapters 4, 9, 12</td>
-<td>Chapters 6, 15</td>
+<td>Chapters 4, 11</td>
+<td>Chapters 4, 11, 13</td>
+<td>Chapters 6, 16</td>
 </tr>
 </tbody>
 </table></div>
@@ -1200,8 +1200,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <p>Four primary empirical findings establish both the magnitude and mechanistic origin of the Voice Tax:</p>
 <ol>
 <li><strong>Empirical cliff (VERA, <code>arXiv:2509.26542</code>)</strong>: Across 2,931 voice-native reasoning items, frontier text models hit <strong>$74.8\%$</strong> on competition math while voice-native models plunge to <strong>$6.1\%$</strong>—an absolute drop $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ points, intelligence retention of just <strong>$8.16\%$</strong>, and relative Voice Tax of <strong>$91.84\%$</strong>, with fast streaming models clustering near a <strong>$10\%$</strong> low-latency plateau.</li>
-<li><strong>Stage-wise quantification (S2SBench, <code>arXiv:2505.14438</code>)</strong>: Uses paired perplexity shifts $\Delta\mathrm{PPL}$ between speech and matched text to measure knowledge forgetting across training stages.</li>
-<li><strong>Direction alignment vs. norm collapse (<code>arXiv:2510.12116</code> &amp; Hsu et al., <code>arXiv:2603.01502</code>)</strong>: Probes show the fault is not front-end mishearing; deep speech and text hidden states align closely in cosine direction yet diverge in Euclidean norm, shrinking final-layer logit margins. Test a <strong>2D Softmax toy example</strong>: with target weight $[1, 0]$, text state $[10, 0]$ and shrunken speech state $[1, 0]$ have cosine similarity <strong><code>1.00</code></strong>, yet Softmax drops from $\frac{e^{10}}{e^{10}+1} = \mathbf{99.995\%}$ to $\frac{e^{1}}{e^{1}+1} = \mathbf{73.1\%}$—over $5$ reasoning steps, $0.731^5 \approx \mathbf{20.9\%}$ collapses!</li>
+<li><strong>Stage-wise quantification (S2SBench, <code>arXiv:2505.14438</code>)</strong>. For each speech or matched text prompt, S2SBench compares the perplexities of a plausible and an implausible text continuation ($\Delta\mathrm{PPL}$). A lower perplexity for the plausible continuation counts as correct. The study compares accuracy and losses across training stages.</li>
+<li><strong>Direction and distance (<code>arXiv:2510.12116</code>) and the limits of geometric alignment (Hsu et al., <code>arXiv:2603.01502</code>)</strong>. Cosine similarity and Euclidean distance between speech and text representations can both increase with depth. Qwen2.5-Omni and MiniCPM-o show geometric alignment in middle layers yet differ in late-layer answer margins. A <strong>2D Softmax example</strong> illustrates one possible mechanism. Let the two class weights be $[1,0]$ and $[0,0]$, with no bias and the first class correct. Text and speech states $[10,0]$ and $[1,0]$ have cosine similarity <strong><code>1.00</code></strong> but assign the correct class probabilities of $e^{10}/(e^{10}+1)\approx99.995\%$ and $e/(e+1)\approx73.1\%$, respectively. If each step succeeds with probability $0.731$ given that all preceding steps succeeded, the probability of five correct steps is $0.731^5\approx20.9\%$.</li>
 <li><strong>Two-layer empirical gap (Big-Bench Audio &amp; <code>arXiv:2512.23808</code>)</strong>: Voice Tax hits twice—first on speech input (text $\to$ S2T), and again on speech output (S2T $\to$ S2S). On Big-Bench Audio, the 2024 GPT-4o baseline drops from <strong>$92.0\%$</strong> text to <strong>$66.0\%$</strong> speech (<strong>$-26.0\ \mathrm{pp}$</strong>), and even strong open 7B models lose an extra $0.6\text{–}12.7\ \mathrm{pp}$ when switching their reply from text (S2T) to speech (S2S).</li>
 </ol>
 <p><a class="fig-ref" href="#fig-8">Figure 8</a> places both layers of the Voice Tax—"text vs. native speech" and "S2T vs. S2S"—side by side:</p>
@@ -1313,7 +1313,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 <p><strong>Problem</strong>: Classify five systems using <a class="eq-ref" href="#eq-1-1">Eq. (1-1)</a> and the L0–L3 duplex hierarchy. The systems are: (1) environmental sound plus text in, offline text out; (2) human speech waveform in, offline speech waveform out; (3) continuous bidirectional speech streams tracked synchronously on one fixed frame clock outputting text and speech; (4) text, audio, image, and video in with synchronized text and speech out plus an L1 duplex head; (5) bidirectional speech paired with external L0 VAD and a flight-rebooking API callback.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
-<p>Check three boundary tests in order: (1) does audio extend beyond speech $\mathcal{S}$ to general acoustics $\mathcal{A}$? (2) does the model add vision $\mathcal{I}/\mathcal{V}$ or a shared dual-stream clock? (3) does it close the loop with external tools $\mathcal{U}_{\mathrm{tool}}$? Avoid calling every conversational model a Voice Agent without external tools and live transport.</p>
+<p>Check three boundary tests in order: (1) does audio extend beyond speech $\mathcal{S}$ to general acoustics $\mathcal{A}$? (2) does the model add vision $\mathcal{I}/\mathcal{V}$ or a shared dual-stream clock? (3) does it close the loop with external tools $\mathcal{U}_{\mathrm{tool}}$? In this exercise, the rebooking service executes an external action as a system. Whether another voice agent needs tools depends on its task.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
@@ -1594,7 +1594,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="00_math-foundations.html">← Chapter 0: Math, Signal &amp; Deep Learning Foundations</a><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

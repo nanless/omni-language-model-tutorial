@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -452,7 +452,7 @@ window.MathJax = {
 <li><a href="#sec-8-4">8.4 指令音频编辑与通用提示分离（深度解剖：Meta SAM Audio）</a></li>
 <li><a href="#sec-8-4-1">8.4.1 从判别掩码到生成式流匹配编辑：AUDIT、AudioSep、FlowSep 与 InstructAudio</a></li>
 <li><a href="#sec-8-4-2">8.4.2 Meta SAM Audio 深度架构解剖：DAC-VAE 双轨潜空间与三模态提示</a></li>
-<li><a href="#sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</a></li>
+<li><a href="#sec-8-4-3">8.4.3 双轨混音一致性、SI-SDR 尺度不变性与 Best-of-k 重排推导</a></li>
 <li><a href="#sec-8-4-4">8.4.4 失效边界</a></li>
 <li><a href="#sec-8-5">8.5 失效边界与 16 道练习（E08-01 ～ E08-16）</a></li>
 <li><a href="#sec-8-5-1">8.5.1 全章核心机制失效边界总表</a></li>
@@ -528,7 +528,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 8 章 音乐、音效、原生音视频生成与指令分离</h1>
 <p>推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。</p>
-<p>第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——<strong>音乐、音效、原生音视频生成与指令分离</strong>。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 <code>AdaLN-Zero</code> 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨能量守恒分离。</p>
+<p>第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——<strong>音乐、音效、原生音视频生成与指令分离</strong>。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 <code>AdaLN-Zero</code> 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。</p>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b（Gate 2b）</strong>，默认读者已掌握第 0 章的 STFT/梅尔谱、注意力/RoPE、OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：<strong>核心必修主干</strong>覆盖 §8.1、§8.2.1～§8.2.2、<strong>§8.3（V2A 拟音与原生音视频联合生成）</strong>、§8.4 与 §8.5；首遍阅读仅需跳过标有 <code>[★★ 进阶选读]</code> 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 <a href="../codes/chapters/ch08/chapter08_experiments.py"><code>chapter08_experiments.py</code></a>。</p>
 <p><strong>最小操作指标盒 #3（音乐、音效、音视频生成与分离核心口径）</strong>：在进入各节算法前，先锚定本章反复出现的五项最小操作指标。完整数学定义、语料划分与四条音频评测红线见 <strong>第 14 章</strong> 与 <strong>附录 C §22.3</strong>。</p>
@@ -676,12 +676,12 @@ window.MathJax = {
 <li><strong>右图 (b) 用同参数矢量几何印证左图</strong>：从原点无条件速度 $\mathbf{v}(0,0)$ 出发，紫色单 CFG 箭头 <strong><code>(w = 3.6)</code></strong> 绑定两模态同比例拉伸；绿色 Dual-CFG 箭头采用与左图完全一致的 <strong><code>(w_v = 4.4, w_t = 2.7)</code></strong>，在不推高音色过饱和的前提下独立放大了横轴的视觉节拍牵引力。</li>
 <li><strong>工程调参守则</strong>：在视频配音或人声伴奏场景中，守住 $w_v + w_t \le 9$ 的动态余量上限，并优先给需要精确卡点的时序模态分配略高权重。</li>
 </ol>
-<p>为解决定长生成窗口“音乐被拦腰截断”的顽疾，<strong>Stable Audio</strong>（<code>arXiv:2402.04825</code>）引入了<strong>时长条件嵌入（Timing Conditioning）</strong>：将当前窗口起点 <code>seconds_start</code> 与整曲总时长 <code>seconds_total</code> 映射为傅里叶特征并拼入 DiT 条件序列。实验 <code>E08-04</code> 验证，同样 $10\ \mathrm{s}$ 的窗口置于前奏 <code>(0, 180)</code> 与尾奏 <code>(170, 180)</code> 时，条件向量余弦相似度仅 $0.3009$，模型因此能自主在前奏渐入、在尾奏自然收束。</p>
+<p><strong>Stable Audio</strong>（<code>arXiv:2402.04825</code>）采用<strong>时长条件嵌入（Timing Conditioning）</strong>。模型为窗口起点 <code>seconds_start</code> 与整段时长 <code>seconds_total</code> 学习时间嵌入，将其与文本特征拼接后送入扩散 U-Net 的交叉注意力层。实验 <code>E08-04</code> 用傅里叶特征演示位置差异。同样长 $10\ \mathrm{s}$ 的窗口置于前奏 <code>(0, 180)</code> 与尾奏 <code>(170, 180)</code> 时，条件向量的余弦相似度为 $0.3009$。该数值只反映编码的差别，未测量音乐是否自然收束。</p>
 <p>若需对已生成音频的局部区间执行<strong>音频修复（Inpainting）或 DAW 重绘（Repainting）</strong>，记已知完整潜序列为 $\mathbf{z}_{\mathrm{known}} \in \mathbb{R}^{T\times D}$，二值生成掩码为 $\mathbf{m}_{\mathrm{bin}} \in \{0, 1\}^{T}$（<code>1</code> 表示待重绘区，<code>0</code> 表示保留上下文）。</p>
 <p>为什么保留区不能直接填干净的 $\mathbf{z}_{\mathrm{known}}$？因为在流时间 $\tau = 0.2$ 时，重绘区还浸泡在 80% 噪声里，若相邻上下文突然放进 100% 干净信号，巨大的信噪比断层会干扰 DiT 自注意力；因此必须将保留区钳位在同水位噪声的 OT-CFM 直线桥上：</p>
 <p id="eq-8-8" class="equation-anchor">$$\mathbf{z}_\tau^{\mathrm{clamp}} = \mathbf{m}_{\mathrm{bin}} \odot \mathbf{z}_\tau + (\mathbf{1} - \mathbf{m}_{\mathrm{bin}}) \odot \bigl((1-\tau)\mathbf{z}_0 + \tau \mathbf{z}_{\mathrm{known}}\bigr) \tag{8-8}$$</p>
 <p>当 $\tau=1$ 时，<a class="eq-ref" href="#eq-8-8">式 (8-8)</a> 保证保留区精确回到 $\mathbf{z}_{\mathrm{known}}$。隐藏区质量还取决于速度场。实验 <code>E08-06</code> 单独检验钳位，再只用可见边界构造速度场，区分积分误差和修复误差。</p>
-<p>此外，高维音频 DiT 早期收敛缓慢且易受跨模态条件干扰。<strong>表征对齐损失（REPA，Yu 等，<code>arXiv:2410.06940</code>）</strong>将 DiT 中间第 $l$ 层隐状态 $\mathbf{h}_{t}^{(l)}$ 经轻量投影 $h_\phi$ 对齐到冻结自监督音频教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame）：</p>
+<p><strong>表征对齐损失（REPA，Yu 等，<code>arXiv:2410.06940</code>）</strong>原用于图像生成，将去噪网络中的带噪输入表征投影后与视觉教师的干净图像表征对齐。下面把这一思路用于音频算例。用轻量投影 $h_\phi$ 把 DiT 中间第 $l$ 层隐状态 $\mathbf{h}_{t}^{(l)}$ 对齐到冻结的自监督音频教师特征 $\mathbf{y}_t^*$（如 MERT 或 ATST-Frame）。</p>
 <p id="eq-8-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{REPA}} = -\frac{1}{T}\sum_{t=1}^{T} \frac{\big\langle h_\phi(\mathbf{h}_t^{(l)}),\; \mathbf{y}_t^* \big\rangle}{\big\|h_\phi(\mathbf{h}_t^{(l)})\big\|_2\,\big\|\mathbf{y}_t^*\big\|_2}, \qquad \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{CFM}} + \lambda_{\mathrm{REPA}}\,\mathcal{L}_{\mathrm{REPA}} \tag{8-9}$$</p>
 <p>实验 <code>E08-07</code> 对投影矩阵的一个元素验证<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 的梯度。60 步后平均余弦由 $0.0420$ 净升至 $0.5843$，其中 16 步出现回落。</p>
 <figure id="fig-41" class="book-figure"><a class="figure-original" href="../figures/fig41_ch08_otcfm_vs_curved_dit.png" title="点击查看原尺寸图"><img alt="图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应" src="../figures/fig41_ch08_otcfm_vs_curved_dit.png" /></a><figcaption>图41 二维向量场 OT-CFM 直线流对比弯曲扩散截断漂移及 REPA 中间层表征对齐收敛加速效应</figcaption></figure>
@@ -738,7 +738,7 @@ window.MathJax = {
 <tr>
 <td><strong>Tango 1/2</strong>（<code>2304.13731</code>/<code>2404.09956</code>）</td>
 <td>梅尔 VAE + FLAN-T5 条件 LDM + Diffusion-DPO</td>
-<td>证明指令文本塔强于纯 CLAP；v2 用偏好优化增强时序</td>
+<td>初代在 AudioCaps 多数指标上优于所比 AudioLDM，v2 用偏好对训练事件覆盖与顺序</td>
 </tr>
 </tbody>
 </table></div>
@@ -764,8 +764,8 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>GenAu / EzAudio</strong>（<code>2406.19388</code>/<code>2409.10819</code>）</td>
-<td>1D 波形/音频 VAE + DiT（重标注字幕 / QK-Norm）</td>
-<td>实证高质量重写字幕与 1D DiT 的极高性价比</td>
+<td>GenAu 用一维 VAE 编码梅尔谱，EzAudio 用波形 VAE 与 DiT</td>
+<td>GenAu 用 AutoCap 重写字幕，EzAudio 以 AdaLN-SOLA 和长跳连改进训练效率</td>
 </tr>
 <tr>
 <td><strong>TangoFlux / AudioX / ThinkSound</strong>（<code>2412.21037</code>/<code>2503.10522</code>/<code>2506.21448</code>）</td>
@@ -821,15 +821,15 @@ window.MathJax = {
 <ul>
 <li><strong>MusicLM</strong>（Google, <code>arXiv:2301.11325</code>）：沿袭 AudioLM 三级层次自回归框架，借助 <strong>MuLan</strong> 音乐-文本联合嵌入桥接 w2v-BERT 语义 token 与 24 kHz SoundStream 声学 token，开启了文本生成长程器乐的先河。</li>
 <li><strong>MusicGen 与 MAGNeT</strong>（Meta, <code>arXiv:2306.05284</code> / <code>arXiv:2401.04577</code>）：MusicGen 用单阶段 Transformer 建模 32 kHz、4 码本 EnCodec 序列并提出<strong>码本延迟模式</strong>（详见第 4 章 §4.1）与色度图旋律引导；同门 <strong>MAGNeT</strong> 改用单阶段非自回归掩码预测，成为迈向并行扩散/流匹配的过渡桥梁。</li>
-<li><strong>JASCO</strong>（Meta, <code>arXiv:2406.10970</code>）与 <strong>Stable Audio 2</strong>（Stability AI, <code>arXiv:2404.10301</code>）：JASCO 在连续 EnCodec 潜空间用 CFM 联合注入和弦、旋律与鼓点轨道；Stable Audio 2 在 $21.5\ \mathrm{Hz}$ 立体声 VAE 上以带时长条件的 DiT 首次实现 3 分钟完整曲式器乐。</li>
+<li><strong>JASCO</strong>（Meta, <code>arXiv:2406.10970</code>）与 <strong>Stable Audio 2</strong>（Stability AI, <code>arXiv:2404.10301</code>）：JASCO 在连续 EnCodec 潜空间用 CFM 联合注入和弦、旋律与鼓点轨道；Stable Audio 2 在 $21.5\ \mathrm{Hz}$ 的 VAE 潜序列上用带时长条件的 DiT 生成立体声音乐，最长 4 分 45 秒。</li>
 </ul>
 <h4 id="h4-第二代全曲浪潮-一个解剖锚点看懂混合-lm-dit-2025-2026">第二代全曲浪潮：一个解剖锚点看懂混合 LM–DiT（2025～2026）</h4>
-<p>纯自回归擅长复杂歌词咬字但推理极慢；纯扩散快十余倍但早期常依赖手工时间戳且易吐字糊。2025～2026 年，全曲人声+伴奏模型全面收敛为<strong>混合 LM–DiT 范式</strong>。以 MIT 开源的 <strong>ACE-Step 1.5</strong>（或符号规划代表 <strong>YuE2</strong>）为唯一解剖“点”，一首带歌词的 4 分钟歌曲按四步流水线诞生：</p>
+<p>下面以 <strong>ACE-Step 1.5</strong> 为例，考察<strong>混合 LM–DiT</strong> 如何分配规划与合成任务。假设要生成一首带歌词的 4 分钟歌曲，可以按四步理解模型的处理过程。</p>
 <pre><code class="language-text">[歌词文本 + 风格/乐器提示]
-  -&gt; ① 规划 LM（Planner）：先输出宏观曲式蓝图（Intro/V1/C1/V2/C2）、BPM、调性或可读符号总谱
-  -&gt; ② 歌词-乐段对齐条件：把逐句歌词与结构锚点绑定到统一时间网格，不再靠手工 LRC 逐句打轴
-  -&gt; ③ 低帧率流匹配 DiT（5~21.5 Hz）：按 OT-CFM 并行去噪整曲潜序列，兼顾副歌复现与局部 DAW 重绘
-  -&gt; ④ 48 kHz 立体声 VAE 解码与分轨：直接吐出母带级立体声或人声/伴奏独立分轨（A100 全曲 &lt; 2 s）
+  -&gt; ① 规划 LM 生成速度、调性、时长和曲式等元数据，再生成音频码
+  -&gt; ② 以 5 Hz 离散码提供结构条件，结合音乐描述、音色和歌词特征
+  -&gt; ③ DiT 把 25 Hz 的潜序列分块，以 12.5 Hz 处理。局部重绘时用掩码指定区域
+  -&gt; ④ VAE 将生成的潜序列解码为 48 kHz 立体声。提取单独音轨是另一项任务
 </code></pre>
 <p>看懂这条四步主线后，再横向扫览 2025～2026 年主流全曲系统的差异化分支；全量同口径指标、SongBench 与许可细项详见 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>Matrix 7</code> 子表 B 及 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（旗舰全曲模型 / 年份与 arXiv）"><table>
@@ -853,16 +853,16 @@ window.MathJax = {
 <tr>
 <td><strong>ACE-Step 1.5</strong></td>
 <td><code>2506.00045</code> / <code>2602.00744</code></td>
-<td>规划 LM + 4B 线性 DiT + REPA</td>
+<td>规划 LM + 约 2B DiT，滑窗与全局注意力交替</td>
 <td>曲式 CoT + DAW 重绘</td>
-<td><strong>MIT 全开源</strong>；A100 <code>&lt;2 s</code>、显存 <code>&lt;3.7 GiB</code>（论文 <code>&lt;4 GB</code>）</td>
+<td>MIT 代码。论文报告 A100 每首 <code>&lt;2 s</code>，本地设备耗时需另测</td>
 </tr>
 <tr>
 <td><strong>DiffRhythm 2</strong></td>
 <td><code>2503.01183</code> / <code>2510.22950</code></td>
 <td><strong>5 Hz</strong> 超压缩 VAE + 块流匹配</td>
 <td>免手工 LRC 对齐</td>
-<td>极速整曲（<code>RTF 0.213</code>），低显存稳定</td>
+<td>RTX 4090 耗时 25.6 秒（<code>RTF 0.213</code>）</td>
 </tr>
 <tr>
 <td><strong>StepAudio 3 Music</strong></td>
@@ -943,7 +943,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>用实验 <code>E08-09</code> 的极小手算即可直观量化音频前端的时间坍缩陷阱：一首 $160\ \mathrm{BPM}$ 的快节奏乐曲中，十六分音符起始间隔（IOI）为 $60{,}000/(160\times 4) = 93.75\ \mathrm{ms}$，而三十二分音符装饰音或高速琶音的间隔仅 $46.875\ \mathrm{ms}$。</p>
-<p>当音频送入 $12.5\ \mathrm{Hz}$（每帧 $80.0\ \mathrm{ms}$）的低帧率编码器时，连续 $8$ 个三十二分音符会落入仅仅 $5$ 个离散帧槽，<strong>碰撞坍缩率高达 $37.5\%$</strong>——相邻音符被压进同一特征向量，下游 LLM 无论规模多大都难以准确计数或记谱。这正是 JASCO、ACE-Step 1.5 走向“符号条件引导 + 连续声学渲染”混合路线，以及细粒度时间戳基准 <strong>MusTBench</strong>（<code>arXiv:2605.29300</code>）兴起的根本原因。</p>
+<p>在 <code>E08-09</code> 中，让首音落在帧边界，把各起音时刻除以 $80$ 毫秒的帧移并向下取整。八个起音的帧号为 <code>0、0、1、1、2、2、3、4</code>，碰撞率为 $1-5/8=37.5\%$。仅凭帧号无法还原同一帧内的先后顺序，学习得到的特征向量仍有可能保留更细的时间信息。可以对照 JASCO、ACE-Step 1.5 的符号条件与 <strong>MusTBench</strong>（<code>arXiv:2605.29300</code>）的细粒度时间任务。</p>
 <h4 id="sec-3-2">3. 生成后的混音、动态余量与分轨后处理</h4>
 <p>端到端生成模型输出的立体声母带往往并非直接可用于商业发行的终点。工程落地通常在生成主干之后接入三项后处理工序：</p>
 <ol>
@@ -953,7 +953,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-8-2-4">8.2.4 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：纯自回归长曲模型在无周期结构锚点时，节拍相位误差按<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 累积，超过 3 分钟后易出现拍速漂移、副歌旋律走样或伴奏吞噬人声；而低帧率音乐理解编码器（$\le 12.5\ \mathrm{Hz}$）在遭遇高于 $12.5$ 音符/秒的高速琶音、密集鼓滚奏或复杂复调转位时，物理采样分辨率不足会直接导致不可逆的音符碰撞与计数失准。</p>
+<p><strong>本节失效边界</strong>。<a class="eq-ref" href="#eq-8-11">式 (8-11)</a> 中，缺少周期锚点时，持续同向的时间误差可以逐步累积。再把起音算例的速度降到 $100$ BPM。三十二分音符间隔变为 $75$ 毫秒，每秒仍超过 $12.5$ 个音符，但八个起音占七个帧槽，碰撞率降至 $12.5\%$。碰撞比例取决于起音间隔及其与帧网格的对齐方式。</p>
 </blockquote>
 <hr />
 <h2 id="sec-8-3">8.3 视频配音（V2A Foley）与原生音视频联合生成（MMAudio、Veo 3、LTX-2 与 Ovi）</h2>
@@ -1011,11 +1011,11 @@ window.MathJax = {
 <h4 id="sec-3-3">3. 异构帧率缩放 RoPE 与流式音频汇聚 token（Audio Sink Token）</h4>
 <p>在神经网络内部同步视频与音频面临一个基础几何矛盾：视频潜帧通常运行在 $r_v \in \{8, 24, 25\}\ \mathrm{FPS}$，而音频潜序列运行在 $r_a \in \{21.5, 25, 43.07\}\ \mathrm{Hz}$。</p>
 <p>先看一个 3 行具体算术例：设物理时刻 $t = 2.0\ \mathrm{s}$，<code>24 fps</code> 视频走到第 <strong><code>48</code></strong> 帧，<code>25 Hz</code> 音频却走到第 <strong><code>50</code></strong> 帧；若共用相同基频 $\theta_j$，10 秒后就会错开 <code>10</code> 格彻底失锁。把音频角频率乘以帧率比 $24 / 25 = 0.96$ 后，音频第 50 帧的旋转角变成 $50 \times 0.96\theta = \mathbf{48\theta}$，与视频第 48 帧严丝合缝锁死。</p>
-<p><strong>MMAudio</strong>（<code>2412.15322</code>）与 <strong>Ovi</strong>（<code>2510.01284</code>）采用上述<strong>缩放 RoPE（Scaled RoPE）</strong>完美消除跨模态相位漂移：</p>
+<p><strong>MMAudio</strong>（<code>2412.15322</code>）与 <strong>Ovi</strong>（<code>2510.01284</code>）都使用<strong>缩放 RoPE（Scaled RoPE）</strong>。当两种模态从同一起点按固定帧率计时，同一物理时刻的连续位置坐标经缩放后对应相同的旋转角。</p>
 <p id="eq-8-16" class="equation-anchor">$$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a} \implies \theta_j^{(\mathrm{aud})}\, p_a = \left(\theta_j^{(\mathrm{vid})} \frac{r_v}{r_a}\right)\!(r_a t_{\mathrm{sec}}) = \theta_j^{(\mathrm{vid})}\, p_v \tag{8-16}$$</p>
 <p>实验 <code>E08-11</code> 对比 $r_v = 25\ \mathrm{Hz}$ 与 $r_a = 43.0664\ \mathrm{Hz}$：在 $t_{\mathrm{sec}} = 1.0\ \mathrm{s}$ 时，未缩放 RoPE 的最大包裹相位误差高达 $3.0705\ \mathrm{rad}$（几乎完全反相），而<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放后在 $1.0\ \mathrm{s}$ 与 $3.5\ \mathrm{s}$ 处相位误差均压至机器精度 $10^{-15}\ \mathrm{rad}$。</p>
-<p>在流式块因果音视频联合生成（如 <strong>OmniForcing</strong>，<code>2603.11647</code>）中，还存在另一类数值隐患：Softmax 强制所有注意力权重之和必须等于 $1$。当画面安静无声时，视觉查询找不到对应发声事件，就被迫把 $100\%$ 权重硬挤到弱相关背景噪声音频键上，反而把底噪越放越大。</p>
-<p>OmniForcing 的解法极富巧思：在音频流最前面放一个<strong>“注意力垃圾桶”</strong>——即采用<strong>单位矩阵 RoPE（零旋转，随时零距离待命）</strong>、值向量近乎为零的可学习<strong>音频汇聚 token（Audio Sink Token）</strong> $(\mathbf{k}_{\mathrm{sink}}, \mathbf{v}_{\mathrm{sink}})$。安静画面便可把无处安放的注意力权重倾倒进这个零输出槽位；实验 <code>E08-11</code> 显示，汇聚 token 自动吸收了 $74.08\%$ 冗余权重，将噪声输出范数从 $2.0799$ 压降至 $0.5390$。</p>
+<p>流式块因果音视频生成还要处理可见历史过短的问题。<strong>OmniForcing</strong>（<code>2603.11647</code>）把双向注意力改为块因果注意力时，早期音频 token 只能看到很少的键。作者观察到 Softmax 权重过度集中，训练出现梯度不稳定。</p>
+<p>OmniForcing 在全局前缀加入可学习的<strong>音频汇聚 token（Audio Sink Token）</strong>。这些 token 的 RoPE 采用恒等映射，避免引入位置旋转。实验 <code>E08-11</code> 另设一个汇聚键值对 $(\mathbf{k}_{\mathrm{sink}}, \mathbf{v}_{\mathrm{sink}})$，固定 $\mathbf{v}_{\mathrm{sink}}=\mathbf{0}$，单独考察分流权重的效果。该槽位吸收 $74.08\%$ 的注意力，噪声输出范数从 $2.0799$ 降至 $0.5390$。</p>
 <figure id="fig-43" class="book-figure"><a class="figure-original" href="../figures/fig43_ch08_av_sync_offset_curve.png" title="点击查看原尺寸图"><img alt="图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）" src="../figures/fig43_ch08_av_sync_offset_curve.png" /></a><figcaption>图43 ITU-R BT.1359 与 EBU R37 非对称音画同步容忍窗及跨模态起音互相关曲线（机理仿真）</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-43">图 43</a></strong>（机理仿真）时，请按以下三步把国际标准容忍窗、机理偏移分布与互相关检测贯通起来：</p>
 <ol>
@@ -1053,15 +1053,15 @@ window.MathJax = {
 <h3 id="sec-8-3-2">8.3.2 同步 V2A Foley 配音：从语义适配器到 MMAudio、ThinkSound、Kling-Foley 与 HunyuanVideo-Foley</h3>
 <p>视频配音（V2A）在 2023～2026 年完成了从“语义级粗配乐”到“帧级锁相拟音 + 思维链声场规划”的三代跃迁，已成为影视后期与短视频生产的核心基础设施：</p>
 <ol>
-<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>：<strong>V2A-Mapper</strong>（<code>2308.09300</code>）把 CLIP 视频向量线性映射到 AudioLDM 的 CLAP 文本空间，仅保语义不保同步；<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）在推理期借 ImageBind 分类器引导桥接冻结音视频模型；<strong>FoleyCrafter</strong>（<code>arXiv:2407.01494</code>）首次在预训练 T2A 潜扩散中并行注入语义适配器与时间起始点控制器；<strong>MultiFoley</strong>（<code>2411.17698</code>）进一步支持“无声视频 + 文本 + 参考材质音频”三条件 48 kHz 可控拟音。</li>
+<li><strong>早期语义桥接与适配器阶段（2023～2024）</strong>。<strong>V2A-Mapper</strong>（<code>2308.09300</code>）用回归式或生成式映射器把 CLIP 视觉表示转换为伪 CLAP 音频嵌入，再由 AudioLDM 生成声音。<strong>Seeing and Hearing</strong>（<code>2402.17723</code>）借 ImageBind 在推理时引导音视频潜表示对齐。<strong>FoleyCrafter</strong>（<code>arXiv:2407.01494</code>）给预训练 T2A 模型加入语义适配器和含起音检测器的时间控制器。<strong>MultiFoley</strong>（<code>2411.17698</code>）支持用视频、文本和可选的参考音频控制 48 kHz 拟音。</li>
 <li><strong>多模态联合流匹配与通用条件融合（2024 末～2025）</strong>：<ul>
-<li><strong>MMAudio</strong>（Cheng 等，<code>arXiv:2412.15322</code>）：打破“音视频配对语料过小”的瓶颈，用 <strong>MM-DiT</strong> 在海量音频-文本与音视频数据上从零联合训练 OT-CFM。视觉端采用双速编码：<strong>8 FPS CLIP</strong> 捕获全局语义，<strong>25 FPS Synchformer</strong>（<code>arXiv:2401.16423</code>）提取高帧率运动同步特征，经逐帧 AdaLN 与<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放 RoPE 注入音频潜网格。在 <code>VGGSound</code> 上，<code>MMAudio-L-44.1kHz</code>（1.03B）将 <code>DeSync</code> 从 FoleyCrafter 的 <code>1.225 s</code> 压低至 <strong><code>0.442 s</code></strong>、<code>FD_PaSST</code> 由 <code>140.09</code> 降至 <strong><code>60.6</code></strong>（耗时 <code>1.96 s</code>；权重属 <strong><code>L06</code> CC-BY-NC-4.0</strong>）。</li>
+<li><strong>MMAudio</strong>（Cheng 等，<code>arXiv:2412.15322</code>）：打破“音视频配对语料过小”的瓶颈，用 <strong>MM-DiT</strong> 在海量音频-文本与音视频数据上从零联合训练 OT-CFM。视觉端采用双速编码：<strong>8 FPS CLIP</strong> 捕获全局语义，<strong>Synchformer</strong>（<code>arXiv:2401.16423</code>）接收 25 FPS 视频，在论文的 8 秒和 10 秒片段上输出 24 Hz 同步特征，经逐帧 AdaLN 与<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放 RoPE 注入音频潜网格。在 <code>VGGSound</code> 上，<code>MMAudio-L-44.1kHz</code>（1.03B）将 <code>DeSync</code> 从 FoleyCrafter 的 <code>1.225 s</code> 压低至 <strong><code>0.442 s</code></strong>、<code>FD_PaSST</code> 由 <code>140.09</code> 降至 <strong><code>60.6</code></strong>（H100 预热后单样本耗时 <code>1.96 s</code>，不含磁盘读写；权重属 <strong><code>L06</code> CC-BY-NC-4.0</strong>）。</li>
 <li><strong>AudioX</strong>（Tian 等，<code>arXiv:2503.10522</code>）：以多模态自适应融合（MAF）统一文本、视频、图像、音乐与音频任意组合条件生成音效与配乐，在 <code>VGGSound</code> V2A 取得 <code>FAD 1.15 / IS 11.69</code>（TV2A <code>IS 12.90</code>；须留意 <strong><code>L19</code> CC-BY-NC-4.0</strong> 许可限制）。</li>
-<li><strong>DeepSound-V1</strong>（<code>arXiv:2503.22208</code>）与 <strong>ThinkSound</strong>（Liu 等，<code>arXiv:2506.21448</code>）：引入多模态大模型思维链（CoT）前置声学剧本拆解，先辨别画外音、镜头切换与发声材质再驱动流匹配渲染与对象级局部编辑。ThinkSound 表 1 消融表明，开启 CoT 将 <code>FD</code> 从 <code>39.84</code> 压至 <strong><code>34.56</code></strong>、主观音质 <code>MOS-Q</code> 从 <code>3.91</code> 升至 <strong><code>4.02</code></strong>、音画对齐 <code>MOS-A</code> 达 <strong><code>4.18</code></strong>（单段耗时 <code>1.07 s</code>；受 <strong><code>L19</code> 非商用及 Stability VAE 许可</strong>约束）。</li>
+<li><strong>DeepSound-V1</strong>（<code>arXiv:2503.22208</code>）用多模态推理判断画外音，研究去除不匹配人声对视频拟音的影响。<strong>ThinkSound</strong>（Liu 等，<code>arXiv:2506.21448</code>）以思维链（CoT）指导基础拟音、对象级交互细化和定向编辑。其表 1 在 VGGSound 测试集上对比关闭与开启 CoT 的结果，<code>FD</code> 从 <code>39.84</code> 降至 <strong><code>34.56</code></strong>，同组 <code>MOS-Q</code> 均值从 <code>3.91</code> 升至 <strong><code>4.02</code></strong>，<code>MOS-A</code> 从 <code>4.04</code> 升至 <strong><code>4.18</code></strong>（开启后单段耗时 <code>1.07 s</code>，留意 <code>L19</code> 非商用及 Stability VAE 许可）。</li>
 </ul>
 </li>
 <li><strong>工业级任意长度锁帧拟音与表征对齐（2025 下半～2026）</strong>：<ul>
-<li><strong>Kling-Foley</strong>（Wang 等，快手，<code>arXiv:2506.19774</code>）：构建面向任意时长视频的 MM-DiT 条件流匹配拟音引擎，并开源高难度工业评测集 <strong><code>Kling-Audio-Eval</code></strong>，成为衡量复杂多动作同步拟音的重要公开标尺。</li>
+<li><strong>Kling-Foley</strong>（Wang 等，快手，<code>arXiv:2506.19774</code>）：用 MM-DiT 和条件流匹配生成拟音，以片段起点和时长控制输出，并公开评测集 <strong><code>Kling-Audio-Eval</code></strong>。作者指出，超过 20 秒的视频可能出现音画漂移。</li>
 <li><strong>HunyuanVideo-Foley</strong>（Shan 等，腾讯，<code>arXiv:2508.16930</code>）：在 48 kHz 连续 <strong>DAC-VAE</strong> 潜空间上构建“$N_1$ 层多模态融合块 + $N_2$ 层单模态音频块”混合 DiT，以 SigLIP-2 编码视频、CLAP 编码文本，并关键性引入<a class="eq-ref" href="#eq-8-9">式 (8-9)</a> 的 <strong>ATST-Frame REPA 对齐损失</strong>抑制视觉梯度淹没声学细节。在 <code>Kling-Audio-Eval</code> 上取得 <code>FD_PANNs 6.07</code>、<code>PQ 6.12</code> 与 <code>DeSync 0.54 s</code>，并在 <code>MovieGen-Audio-Bench</code> 上以 <code>MOS-Q 4.14 / MOS-T 4.15</code> 显著超越基线。<strong>合规红线（<code>L18</code>）</strong>：其社区许可<strong>明确禁止在欧盟、英国与韩国使用</strong>并设 100M MAU 上限。</li>
 <li><strong>Mirelo SFX 2.0（商业制作注记，2026-10）</strong>：无公开论文，代表工业级 10 分钟长镜头锁帧拟音形态，支持<strong>保留原片人声（Preserve Speech）</strong>、负向提示抑制与 DAW 分轨导出。</li>
 </ul>
@@ -1131,7 +1131,7 @@ window.MathJax = {
 <ol>
 <li><strong>阶段 ① 异构潜态体量悬殊</strong>：同样 2 秒素材，24 fps 3D 因果视频 VAE 产生 <code>[48×16×28] ≈ 21k</code> 个时空视觉块，而 25 Hz 1D 立体声音频 VAE 仅有 <code>[50, 128] = 50</code> 帧——视觉 token 数是音频的 <strong>420 倍</strong>！若不隔离权重，视频梯度会瞬间吞没音频。</li>
 <li><strong>阶段 ② 同步联合 DiT 主干</strong>：视频支路与音频支路各自持有独立的 QKV 与 AdaLN-Zero；中间的双向交叉注意力借助物理时钟 <strong>Scaled-RoPE</strong>，把跨模态同步牢牢收束在 <strong>ITU-R BT.1359 统一符号窗口（负值 = 声滞后 <code>[-125 ms]</code>，正值 = 声超前 <code>[+45 ms]</code>）</strong> 内。</li>
-<li><strong>阶段 ③ 离线精修 vs. 流式蒸馏</strong>：右上蓝框为 <strong>LTX-2 / Ovi</strong> 的全双向 4×4 注意力解码（画质音质最高但需整段生成完毕）；右下红框为 <strong>OmniForcing</strong> 流式蒸馏方案，改用块因果矩阵加左侧金色 <strong>Audio Sink Token</strong> 吸收静默权重，单卡即可跑出 <code>25 FPS</code>、首块延迟约 <code>0.7 s</code> 的实时音画流。</li>
+<li><strong>阶段 ③ 离线生成与流式蒸馏</strong>。右上蓝框中，<strong>LTX-2 / Ovi</strong> 的双向注意力可以访问整段序列。右下红框中，<strong>OmniForcing</strong> 使用块因果注意力，左侧金色的 <strong>Audio Sink Token</strong> 扩充早期音频块可见的键。论文报告单卡持续吞吐约 <code>25 FPS</code>，首块延迟约 <code>0.7 s</code>。</li>
 </ol>
 <h4 id="sec-1-5">1. 统一音视频 DiT 的三项核心工程机制</h4>
 <p>结合<a class="fig-ref" href="#fig-114">图 114</a>，要把三维视频潜张量（$T_v \times H_v \times W_v$）与一维音频潜序列（$T_a$）放进同一 DiT 共同去噪，必须同时攻克三项底层机制：</p>
@@ -1145,7 +1145,7 @@ window.MathJax = {
 $$</p>
 <p>这一恒等式确保音频帧与对应物理时刻的全部空间像素块保持零相位漂移，无需额外人脸框或光流检测器即可在纯数据驱动下涌现多人自然口型同步与乐器击打对齐。</p>
 <ol start="3">
-<li><strong>异构信噪比噪声调度与流式音频汇聚 token</strong>：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。<code>LTX-2</code> 与 <code>Ovi</code> 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（<code>OmniForcing</code>）中，则叠加 §8.3.1 的零旋转 <strong>Audio Sink Token</strong> 吸收无声画面下的冗余视觉交叉注意力。</li>
+<li><strong>异构信噪比噪声调度与流式音频汇聚 token</strong>：三维视频相邻像素高度冗余，在高噪声阶段仍能辨认轮廓；一维高压缩音频潜帧信息密度更高，同噪声水平下信噪比衰减更快。<code>LTX-2</code> 与 <code>Ovi</code> 因此为音视频分配解耦的流时间步偏移或独立速度损失权重；而在实时块因果流式化（<code>OmniForcing</code>）中，则叠加 §8.3.1 的零旋转 <strong>Audio Sink Token</strong> 缓解早期音频块因可见历史过短而出现的注意力过度集中。</li>
 </ol>
 <h4 id="sec-2-5">2. 2025～2026 商业与开源 JAVG 旗舰谱系</h4>
 <p>下表系统对照商业闭源先驱与开源生产级 JAVG 底座，突出各自架构、同步机制与商用许可边界：</p>
@@ -1205,13 +1205,13 @@ $$</p>
 <td><strong>OmniForcing</strong></td>
 <td>2026-03, <code>2603.11647</code></td>
 <td>将离线双向 JAVG 教师（LTX-2）经<strong>联合自强迫蒸馏</strong>转为流式块因果 + <strong>音频汇聚 token</strong></td>
-<td>单卡实现约 <strong>25 FPS 实时流式</strong>音视频联合生成（首帧延迟约 $0.7\ \mathrm{s}$）</td>
+<td>单卡持续吞吐约 <strong>25 FPS</strong>，前缀与首块生成及解码约 $0.7\ \mathrm{s}$</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="sec-8-3-4">8.3.4 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：<strong>AV-Phys Bench</strong>（<code>arXiv:2605.07061</code>，2026-05）的系统评测表明，无论是闭源旗舰还是开源 JAVG 模型，在面对<strong>反物理常识提示（Anti-AV-Physics）</strong>（例如“羽毛落在棉花上发出沉重铁锤撞击声”）或跨房间声学环境突变时，仍会频繁屈服于视觉先验而违背指令，或在超过 10 秒的长流式滚动中出现暴露偏差引发的音画缓漂；此外，当画面主体被遮挡、离开视野或多人同时低声交谈时，基于 2D 视觉特征的对齐信号会迅速退化。</p>
+<p><strong>本节失效边界</strong>：<strong>AV-Phys Bench</strong>（<code>arXiv:2605.07061</code>，2026-05）评测了 3 个闭源和 4 个开源音视频联合生成模型。事件或环境突变时，模型得分下降。即使表现较好的闭源模型也难以遵循<strong>反物理常识提示（Anti-AV-Physics）</strong>，例如要求羽毛落在棉花上时发出铁锤撞击声。测试提示按 8 秒片段设计，超过 10 秒的流式生成是否出现音画漂移仍需另测。</p>
 </blockquote>
 <hr />
 <h2 id="sec-8-4">8.4 指令音频编辑与通用提示分离（深度解剖：Meta SAM Audio）</h2>
@@ -1219,16 +1219,16 @@ $$</p>
 <h3 id="sec-8-4-1">8.4.1 从判别掩码到生成式流匹配编辑：AUDIT、AudioSep、FlowSep 与 InstructAudio</h3>
 <p>早期的文本查询源分离与指令编辑沿着两条互补路径演进：</p>
 <ol>
-<li><strong>判别式时频掩码（AudioSep 与 CLAPSep，<code>arXiv:2308.05037</code>、<code>arXiv:2402.17455</code>）</strong>：<strong>AudioSep</strong> 用冻结 CLAP 文本编码器引导 ResUNet 在复数/幅度 STFT 上预测连续软掩码 $M(k,\ell) \in [0, 1]$，再乘以混音谱图得到目标源；<strong>CLAPSep</strong>（Ma 等，<code>arXiv:2402.17455</code>）进一步支持文本与音频正负混合查询，增强目标声源抽取精确度。这类判别方法天然满足能量守恒、计算极快，但在<strong>高密度重叠混音</strong>中面临根本局限——当目标与干扰在同一时频格上能量完全重叠且相位搅混时，纯乘法掩码要么残留串音（Bleed），要么挖空频谱造成“水下金属音”音乐噪声。</li>
+<li><strong>判别式时频掩码（AudioSep 与 CLAPSep，<code>arXiv:2308.05037</code>、<code>arXiv:2402.17455</code>）</strong>：<strong>AudioSep</strong> 用冻结 CLAP 文本编码器引导 ResUNet 从混音复谱预测幅度掩码 $M(k,\ell)$ 和相位残差，分别调整幅度与相位来估计目标源；<strong>CLAPSep</strong>（Ma 等，<code>arXiv:2402.17455</code>）进一步支持文本与音频正负混合查询，增强目标声源抽取精确度。若简化为不校正相位，在同一复谱上使用互补实掩码 $M$ 与 $1-M$，两轨复谱可相加还原混音谱。两轨能量却未必相加等于混音能量，例如 $M=0.5$ 时两轨各有原能量的四分之一。在<strong>高密度重叠混音</strong>中，目标与干扰相位纠缠，纯乘法掩码易残留串音或挖空频谱，产生水下金属音。</li>
 <li><strong>生成式潜扩散与流匹配编辑（AUDIT、AudioEditor、FlowSep、InstructAudio 与 Audio-Omni）</strong>：<ul>
 <li><strong>AUDIT</strong>（<code>arXiv:2304.00830</code>）：将待编辑输入音频潜变量与 T5 指令（增、删、替、补、超分）同时送入潜扩散模型，免去了用户撰写完整目标长字幕的繁琐。</li>
-<li><strong>AudioEditor</strong>（<code>arXiv:2409.12466</code>）：探索无需重训的零样本编辑，通过 DDIM 零文本反演与交叉注意力图替换实现局部声源修改。</li>
+<li><strong>AudioEditor</strong>（<code>arXiv:2409.12466</code>）：无需重训模型，先做 DDIM 反演和空文本优化，再抑制结束标记（EOT）的影响，用交叉注意力图的差异更新提示嵌入。</li>
 <li><strong>FlowSep</strong>（<code>arXiv:2409.07614</code>）：用梅尔 VAE 潜空间的<strong>生成式 OT-CFM 流匹配</strong>取代判别掩码，利用生成先验直接重绘被遮蔽的谐波细节，显著缓解密集混音中的串音与挖空伪影。</li>
 <li><strong>InstructAudio</strong>（<code>arXiv:2511.18487</code>）与 <strong>Audio-Omni</strong>（<code>arXiv:2604.10708</code>）：统一自然语言对话式指令理解与跨语音/音乐/音效的通用生成编辑。</li>
 </ul>
 </li>
 </ol>
-<p>然而，上述模型仍存在两大缺口：<strong>第一，提示模态单一</strong>——纯文本难以区分“画面左边那个穿红衣的说话人”或“仅在第 1.2～2.8 秒响起的那一声咳嗽”；<strong>第二，单轨生成缺乏守恒约束</strong>——纯生成式分离器若只输出目标音轨，容易凭空幻觉出原混音里并不存在的音符或丢掉微弱背景细节。<strong>Meta SAM Audio</strong> 正是为一次性填补这两大缺口而生。</p>
+<p>分离与编辑还需考虑两个问题。<strong>第一，提示能否定位到具体对象和时段</strong>。有些系统支持文本与音频联合查询，但只给文本时仍难以定位“画面左边那个穿红衣的说话人”或“仅在第 1.2～2.8 秒响起的那一声咳嗽”；<strong>第二，单轨生成缺乏守恒约束</strong>——纯生成式分离器若只输出目标音轨，容易凭空幻觉出原混音里并不存在的音符或丢掉微弱背景细节。<strong>Meta SAM Audio</strong> 正是为一次性填补这两大缺口而生。</p>
 <h3 id="sec-8-4-2">8.4.2 Meta SAM Audio 深度架构解剖：DAC-VAE 双轨潜空间与三模态提示</h3>
 <p><strong>Meta SAM Audio</strong>（<code>arXiv:2512.18099</code>，2025-12）将计算机视觉中“万物分割（Segment Anything）”的交互范式完整迁移到了 $48\ \mathrm{kHz}$ 通用音频世界，以单一流匹配 DiT 底座统一语音、音乐与环境声分离。其底层设计可拆解为四项精妙的工程架构：</p>
 <h4 id="sec-1-6">1. 48 kHz DAC-VAE 连续潜空间与双轨通道拼接玩具例</h4>
@@ -1241,7 +1241,7 @@ $$</p>
 </code></pre>
 <p>这背后是一条极通用的多模态架构法则：<strong>与音频帧逐点同步的信号走通道拼接，变长全局语义走交叉注意力</strong>。写为标准 OT-CFM 双轨流匹配方程：</p>
 <p id="eq-8-17" class="equation-anchor">$$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$</p>
-<p>这一双轨联合输出结构迫使模型在每一步去噪中同时对“留下什么”和“剥离什么”负责，在 DAC-VAE 解码后的波形域施加软能量守恒约束，即 $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$，显著抑制跨轨串音泄漏与无中生有的生成幻觉。</p>
+<p>双轨联合输出可同时检查目标与残余。解码后的波形若满足 $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$，就近似满足混音一致性。联合预测本身并不保证相加后严格还原混音，<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 将给出显式修正。</p>
 <figure id="fig-115" class="book-figure"><a class="figure-original" href="../figures/fig115_concept_sam_audio_dual_stem.png" title="点击查看原尺寸图"><img alt="图115 Meta SAM Audio 三模态统一分离架构：左到右三步走通多模态编码、双轨流匹配与双路解码重排" src="../figures/fig115_concept_sam_audio_dual_stem.png" /></a><figcaption>图115 Meta SAM Audio 三模态统一分离架构：左到右三步走通多模态编码、双轨流匹配与双路解码重排</figcaption></figure>
 <h4 id="sec-2-6">2. 图 115 左到右三步走读与三模态提示注入拓扑</h4>
 <p>沿<strong><a class="fig-ref" href="#fig-115">图 115</a></strong> 的严格 <strong><code>① → ② → ③</code></strong> 左到右顺序核对全部数据流：</p>
@@ -1297,18 +1297,18 @@ $$</p>
 <h4 id="sec-4">4. 推理管线：无 CFG 的 16 步中点 ODE 与 $k=8$ 感知重排（SAJ）</h4>
 <p>推理阶段，SAM Audio 并行采样 $k = 8$ 条高斯起点 $\mathbf{x}_0^{(j)} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$，每条轨迹执行 <strong>$N = 16$ 步二阶中点 ODE 积分</strong>；按一手论文 §6.1，<strong>不启用无分类器引导（CFG）</strong>——作者报告 CFG 在其设定下未带来增益。因此每条候选只需 $16 \times 2 = 32$ 次 DiT 前向（见实验 <code>E08-13</code>），再拆分为 $\hat{\mathbf{z}}_{\mathrm{tgt}}^{(j)}, \hat{\mathbf{z}}_{\mathrm{res}}^{(j)}$ 解码为 $48\ \mathrm{kHz}$ 双轨波形。</p>
 <p>随后，系统引入<strong>测试时计算扩展（Test-Time Reranking）</strong>：利用冻结 <strong>CLAP</strong>（或视觉任务下的 ImageBind）与专用无参考感知裁判模型 <strong>SAM-Audio-Judge（SAJ）</strong> 对 $k = 8$ 组候选打分，择优输出最终分离结果。</p>
-<h3 id="sec-8-4-3">8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导</h3>
-<h4 id="sec-1-7">1. SI-SDR 精确推导与正尺度不变性证明</h4>
+<h3 id="sec-8-4-3">8.4.3 双轨混音一致性、SI-SDR 尺度不变性与 Best-of-k 重排推导</h3>
+<h4 id="sec-1-7">1. SI-SDR 精确推导与非零尺度不变性证明</h4>
 <p><a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 直接作用于给定向量。实验 <code>E08-14</code> 先分别去均值，再各自除以其二范数。去均值后参考能量低于 $10^{-12}$ 时报错，估计或投影为零时返回 $-\infty$。残差能量下限为 $10^{-12}$，单位化后最高分为 $120\ \mathrm{dB}$。例如参考 $[1,-1]$、估计 $[2,0]$，原式得 $0\ \mathrm{dB}$，去均值后理论值为正无穷。仅加下限得 $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$，再按程序单位化得 $120\ \mathrm{dB}$。</p>
-<p>源分离中输出音量的轻微缩放不影响听感，因此评测采用<strong>尺度不变信噪失真比（SI-SDR）</strong>：把估计波形 $\hat{\mathbf{s}}$ 向真值 $\mathbf{s}$ 正交投影得影子 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 与垂线误差 $\mathbf{e}_{\mathrm{noise}}$，SI-SDR 即 $10\log_{10}(\|\mathbf{s}_{\mathrm{tgt}}\|_2^2 / \|\mathbf{e}_{\mathrm{noise}}\|_2^2)$；$\hat{\mathbf{s}}$ 乘任意正数 $c$ 时两直角边同比例缩放，比值严格不变：</p>
+<p><strong>尺度不变信号失真比（SI-SDR）</strong>只衡量与参考信号方向对齐的能量相对于正交误差能量的大小。把估计波形 $\hat{\mathbf{s}}$ 向非零参考 $\mathbf{s}$ 正交投影，得到目标分量 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 和残差 $\mathbf{e}_{\mathrm{noise}}$。两者的能量之比取常用对数再乘 $10$，即为以分贝计的 SI-SDR。</p>
 <p id="eq-8-19" class="equation-anchor">$$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$</p>
-<p>下面逐步验证其<strong>严格正尺度不变性</strong>：将估计波形整体缩放任意正倍数 $c > 0$ 得到 $\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$，代入<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 计算新的投影系数与误差项：</p>
+<p><strong>任意非零实数增益均保持分数不变</strong>。令 $\hat{\mathbf{s}}'=c\hat{\mathbf{s}}$，其中 $c\ne 0$。代入<a class="eq-ref" href="#eq-8-19">式 (8-19)</a>，投影系数和残差都乘以 $c$，两项能量都乘以 $c^2$，因此原来有定义的比值不变。</p>
 <p id="eq-8-20" class="equation-anchor">$$\begin{aligned}
 \alpha' &= \frac{\langle c\hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2} = c\,\alpha^*, \qquad
 \mathbf{e}_{\mathrm{noise}}' = c\hat{\mathbf{s}} - (c\alpha^*)\mathbf{s} = c\,\mathbf{e}_{\mathrm{noise}}, \\
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) &= 10\log_{10}\frac{\|c\alpha^*\mathbf{s}\|_2^2}{\|c\mathbf{e}_{\mathrm{noise}}\|_2^2} = 10\log_{10}\frac{c^2\|\alpha^*\mathbf{s}\|_2^2}{c^2\|\mathbf{e}_{\mathrm{noise}}\|_2^2} = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})
 \end{aligned} \tag{8-20}$$</p>
-<p><strong>退化极限与数值验证</strong>：由投影正交性 $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$，若 $\hat{\mathbf{s}}$ 含与 $\mathbf{s}$ 正交且功率为目标 $1/100$ 的噪声，无论缩放几倍，<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 均严格给出 $10\log_{10}(100) = 20.00\ \mathrm{dB}$；实验 <code>E08-14</code> 将估计波形放大 $3.7\times$ 后，SI-SDR 差异小于 $4\times 10^{-13}\ \mathrm{dB}$。</p>
+<p><strong>退化极限与数值验证</strong>：由投影正交性 $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$，若 $\hat{\mathbf{s}}$ 含与 $\mathbf{s}$ 正交且功率为目标 $1/100$ 的噪声，对任意非零增益，<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 均严格给出 $10\log_{10}(100) = 20.00\ \mathrm{dB}$；实验 <code>E08-14</code> 将估计波形放大 $3.7\times$ 后，SI-SDR 差异小于 $4\times 10^{-13}\ \mathrm{dB}$。</p>
 <h4 id="sec-2-7">2. 双轨线性混音守恒投影与 Best-of-$k$ 重排收益边界</h4>
 <p>对于双轨分离输出 $(\hat{\mathbf{s}}_{\mathrm{tgt}}, \hat{\mathbf{s}}_{\mathrm{res}})$，定义混音一致性残差 $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_{\mathrm{mix}} - (\hat{\mathbf{s}}_{\mathrm{tgt}} + \hat{\mathbf{s}}_{\mathrm{res}})$ 及相对守恒误差 $\epsilon_{\mathrm{cons}} = \|\mathbf{e}_{\mathrm{cons}}\|_2 / \|\mathbf{x}_{\mathrm{mix}}\|_2$。</p>
 <p>若工程需要硬性保证双轨求和与原混音严格零失真重合（例如电影母带单轨替换），只需对无约束估计施加正交最小二乘守恒投影：</p>
@@ -1406,7 +1406,7 @@ $$</p>
 <tr>
 <td><strong>低帧率音乐 MLLM 与 V2A/JAVG</strong></td>
 <td>常规节奏乐曲理解与单镜头清晰音画同步</td>
-<td>$12.5\ \mathrm{Hz}$ 编码遇高速三十二分音符触发 $\ge 37\%$ 帧碰撞坍缩；反物理常识提示易屈服视觉先验</td>
+<td>$160$ BPM 且首音对齐时，八个三十二分音符的起音在 $12.5\ \mathrm{Hz}$ 网格中占五个帧槽；反物理常识提示易屈服视觉先验</td>
 <td>融合符号乐谱或高帧率前端；配 25 FPS Synchformer + REPA + 缩放 RoPE 与音频汇聚 token，核查 <code>L10/L18</code> 商用限制</td>
 </tr>
 <tr>
@@ -1869,7 +1869,7 @@ $$</p>
 </ul>
 </details>
 <p><a id="e08-14"></a></p>
-<h4 id="e08-14-heading">E08-14 <code>[挑战 ★ · 综合实验]</code>：★ 双轨能量守恒投影审计与 SI-SDR 正尺度不变性</h4>
+<h4 id="e08-14-heading">E08-14 <code>[挑战 ★ · 综合实验]</code>：★ 双轨混音一致性投影与 SI-SDR 非零尺度不变性</h4>
 <p>在 <code>chapter08_experiments.py</code> 中，脚本在 $16\ \mathrm{kHz}$ 下构造 $2{,}048$ 样点合成混音 $\mathbf{x}_{\mathrm{mix}} = \mathbf{s}_{\mathrm{tgt}} + \mathbf{s}_{\mathrm{res}}$（种子 <code>814</code>），并给出带串音和幅度偏差的无约束估计。</p>
 <ol>
 <li><strong>纸笔证明</strong>：利用<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 代数验证 $\tilde{\mathbf{s}}_{\mathrm{tgt}} + \tilde{\mathbf{s}}_{\mathrm{res}} \equiv \mathbf{x}_{\mathrm{mix}}$ 严格成立，并说明为什么<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 恰好是满足守恒约束的最小二乘修改；</li>
@@ -1888,8 +1888,8 @@ $$</p>
 <p>记两轨修补量为 $\boldsymbol{\delta}_1, \boldsymbol{\delta}_2$ 且约束 $\boldsymbol{\delta}_1 + \boldsymbol{\delta}_2 = \mathbf{e}_{\mathrm{cons}}$，极小化平方代价 $\|\boldsymbol{\delta}_1\|_2^2 + \|\boldsymbol{\delta}_2\|_2^2$ 得唯一解 $\boldsymbol{\delta}_1 = \boldsymbol{\delta}_2 = \frac{1}{2}\mathbf{e}_{\mathrm{cons}}$。</p>
 <p><strong>Step 2 · 零 GPU 守恒与尺度不变性核验</strong>（运行脚本 <code>E08-14</code>）：波形放大 <code>3.7×</code> 后 SI-SDR 变化量仅 <strong><code>3.62×10^-13 dB</code></strong>；无约束双轨相对混音误差为 <strong><code>0.098479</code></strong>（<code>9.85%</code>），施加<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 后骤降至 <strong><code>6.71×10^-17</code></strong>（机器零），同时目标轨 SI-SDR 由输入混音的 <code>1.007 dB</code> 跃升至 <strong><code>16.618 dB</code></strong>（净增益 <strong><code>SI-SDRi = +15.611 dB</code></strong>）。</p>
 <ul>
-<li><strong>常见错误陷阱</strong>：把<a class="eq-ref" href="#eq-8-20">式 (8-20)</a> 的正尺度不变性误推广到<strong>负</strong>缩放 $c \lt  0$（波形反相）——当 $c = -1$ 时，投影系数 $\alpha^* = -1$ 导致 $\|\alpha^*\mathbf{s}\|^2$ 仍不变，工程上反相不会改变标准无符号 SI-SDR，却会在多轨重新混音时触发相位抵消！</li>
-<li><strong>工程启示</strong>：零参数线性守恒投影可在影视母带替换中彻底消除音量漂移，且零画质/音质损伤。</li>
+<li><strong>极性检查</strong>。取 $c=-1$，投影系数变为 $-\alpha^*$。例如<a class="eq-ref" href="#eq-8-19">式 (8-19)</a> 中参考为 $[1,0]$、估计为 $[2,1]$，反相使系数从 $2$ 变为 $-2$，能量比仍为 $4$。SI-SDR 检不出这次反相，混音时相关分量却可能抵消。若 $c=0$，原式为 $0/0$，程序约定返回 $-\infty$。</li>
+<li><strong>混音检查</strong>。<a class="eq-ref" href="#eq-8-21">式 (8-21)</a> 保证两轨相加还原原混音。若给一轨加上任意波形、给另一轨减去同一波形，总和仍然正确，因此还需分别检查单轨失真。</li>
 </ul>
 </details>
 <p><a id="e08-15"></a></p>
@@ -2032,7 +2032,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

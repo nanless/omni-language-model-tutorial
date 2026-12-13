@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -605,7 +605,7 @@ window.MathJax = {
 <p><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9 §9.5 (including Figure 122)</a> already detailed Stages 1–3 of the five-stage pretraining curriculum across Moshi, GLM-4-Voice, Qwen2.5/3/3.5-Omni, Phi-4-Multimodal, MiniCPM-o 4.5, and MiMo-Audio. This section picks up directly at Stage 4 (multimodal and full-duplex SFT), focusing on shaping a hearing-and-speaking base model into an instruction-following conversational assistant without erasing text intelligence.</p>
 <p>Post-training audits from 2025–2026 exposed a pervasive failure mode: models scoring strongly on ASR and audio MCQs often fail spoken prompts carrying strict constraints such as word limits, JSON slots, or multi-turn persona shifts. Two diagnostic benchmarks and two sample-efficient SFT paradigms now anchor Stage 4:</p>
 <ul>
-<li><strong>Quantitative adherence &amp; forgetting probes</strong>: <strong>IFEval-Audio</strong> (Gao et al., <code>arXiv:2505.16774</code>) tests verifiable spoken formatting constraints directly; <strong>Speech-IFEval</strong> (Lu et al., <code>arXiv:2505.19037</code>) pairs identical instructions across text and speech modalities to quantify SFT-induced catastrophic forgetting.</li>
+<li><strong>Quantitative adherence &amp; forgetting probes</strong>: <strong>IFEval-Audio</strong> (Gao et al., <code>arXiv:2505.16774</code>) pairs audio with written instructions and checks output format, length and other constraints. <strong>Speech-IFEval</strong> (Lu et al., <code>arXiv:2505.19037</code>) compares a speech model with a cascade using its original text model and measures forgetting by the relative difference in instruction-following rates.</li>
 <li><strong>Sample-efficient self-distilled SFT</strong>: <strong>SALAD</strong> (Cuervo et al., <code>arXiv:2510.13632</code>) combines active uncertainty sampling with cross-modal teacher distillation to narrow the speech-text gap using <strong>over <code>10×</code> less speech data</strong>; <strong>DeSTA2.5-Audio</strong> (Lu et al., <code>arXiv:2507.02768</code>) aligns general hearing on <code>5M</code> self-generated QA pairs without external style mismatch; <strong>MiniCPM-o 4.5</strong> (Cui et al., <code>arXiv:2604.27393</code>) jointly fine-tunes live audiovisual instructions over <code>1 Hz</code> TDM frames.</li>
 </ul>
 <h3 id="sec-10-1-2">10.1.2 Five Engineering Defenses Against the "Voice Tax" &amp; Catastrophic Forgetting</h3>
@@ -865,7 +865,7 @@ $$</p>
 <h3 id="sec-10-3-1">10.3.1 DPO Implicit Rewards &amp; the Audio Duration-Bias Trap</h3>
 <p><strong>Direct Preference Optimization (DPO, Rafailov et al., <code>arXiv:2305.18290</code>)</strong> became the standard starting point for offline audio alignment. Without training a separate reward model or running online rollouts, it converts paired preferences $(x, y_w, y_l)$ ($y_w \succ y_l$) into closed-form supervised updates, inspiring major audio adaptations:</p>
 <ul>
-<li><strong>SpeechAlign (<code>arXiv:2404.05600</code>)</strong>: Pairs ground-truth "golden" codec tokens ($y_w$) against artifact-prone model outputs ($y_l$) under iterative DPO to eliminate neural-codec TTS exposure bias.</li>
+<li><strong>SpeechAlign (<code>arXiv:2404.05600</code>)</strong>: Pairs codec tokens from real speech ($y_w$) with model-generated tokens ($y_l$) for iterative preference optimization to narrow the gap between training and inference.</li>
 <li><strong>Tango 2 (<code>arXiv:2404.09956</code>)</strong>: Applies <strong>Diffusion-DPO</strong> on synthetic <code>Audio-alpaca</code> pairs to fix missing sound events and inverted temporal order in text-to-audio diffusion.</li>
 <li><strong>Emo-DPO (<code>arXiv:2409.10157</code>)</strong>: Contrasts target-emotion renditions against neutral or mismatched ones for fine-grained paralinguistic intensity control beyond discrete emotion labels.</li>
 <li><strong>INTP (<code>arXiv:2505.04113</code>) &amp; FPO (<code>arXiv:2502.02950</code>)</strong>: INTP targets out-of-distribution tongue twisters, repeats, and code-switching on CosyVoice 2, F5-TTS, and MaskGCT; FPO performs fine-grained segment/token preference optimization so one mispronounced word does not penalize an otherwise flawless utterance.</li>
@@ -972,9 +972,9 @@ $$</p>
 <p>Feel loss aversion via a <strong>2-sample KTO hand calculation</strong>: set $\beta_{\mathrm{KTO}} = 0.2$, $z_0 = 0.25$, $\lambda_D = 1.0$, and $\lambda_U = 1.33$ on one thumbs-up clip ($s=+1, r_{\mathrm{KL}}=+1.0$) and one thumbs-down glitchy clip ($s=-1, r_{\mathrm{KL}}=-1.0$):</p>
 <ul>
 <li><strong>Positive loss</strong>: $1.0 \times \bigl(1 - \sigma(0.2 \times (1.0 - 0.25))\bigr) = 1 - \sigma(0.15) = \mathbf{0.4626}$;</li>
-<li><strong>Negative loss</strong>: $1.33 \times \bigl(1 - \sigma(0.2 \times (0.25 - (-1.0)))\bigr) = 1.33 \times (1 - \sigma(0.25)) = 1.33 \times 0.4378 = \mathbf{0.5823}$! Even though the raw symmetric negative loss (<code>0.4378</code>) is smaller, the <code>1.33</code> factor amplifies penalty pressure by one-third so the policy eliminates audio glitches and mispronunciations first.</li>
+<li><strong>Negative loss</strong>: $1.33 \times \bigl(1 - \sigma(0.2 \times (0.25 - (-1.0)))\bigr) = 1.33 \times (1 - \sigma(0.25)) = 1.33 \times 0.4378 = \mathbf{0.5823}$. The coefficient 1.33 increases this term’s gradient magnitude by 33%. The resulting error rate also depends on the other examples and shared parameters.</li>
 </ul>
-<p>In speech synthesis, <strong>TKTO</strong> (<code>arXiv:2510.05799</code>) refines KTO to token-level updates, slashing Japanese LLM-TTS character error rate by <code>54%</code> using unpaired mispronunciation flags alone. Related extensions address rater noise and multi-objective balance: <strong>UNO</strong> (<code>arXiv:2406.00654</code>, uncertainty-aware), <strong>RIO</strong> (<code>arXiv:2407.02243</code>, inverse Bayesian consistency), and <strong>MPO</strong> (<code>arXiv:2509.00685</code>, multi-dimensional preference optimization).</p>
+<p>In speech synthesis, <strong>TKTO</strong> (<code>arXiv:2510.05799</code>) estimates token weights from unpaired preference data for targeted KTO updates. The authors report a <code>54%</code> relative reduction in character error rate in their Japanese pronunciation experiment. Related extensions address rater noise and multi-objective balance: <strong>UNO</strong> (<code>arXiv:2406.00654</code>, uncertainty-aware), <strong>RIO</strong> (<code>arXiv:2407.02243</code>, inverse Bayesian consistency), and <strong>MPO</strong> (<code>arXiv:2509.00685</code>, multi-dimensional preference optimization).</p>
 <p>Earlier milestones—<strong>MusicRL</strong> (<code>arXiv:2402.04229</code>, <code>300k</code> music preference RLHF) and <strong>Seed-TTS</strong> (<code>arXiv:2406.02430</code>, RL plus self-distillation)—likewise proved perceptual alignment's leverage. Experiment <code>E10-10</code> verifies KTO loss (<code>0.583765</code>) and analytical gradients across 6 imbalanced unpaired clips to <code>3.70e-11</code> finite-difference accuracy.</p>
 <p>Offline preference optimization is clean and stable, yet capped by static datasets—the policy cannot explore better reasoning chains or prosodic pacing online. Next, we cross into the right and upper quadrants of <a class="fig-ref" href="#fig-123">Figure 123</a>: online verifiable RL and differentiable token optimization (§10.4).</p>
 <hr />
@@ -1142,7 +1142,7 @@ $$</p>
 <p>Across a 128-token reply, isolated positive and negative flips largely cancel out. By a quick Central Limit Theorem check, <code>10%</code> independent flips (<code>~12.8</code> steps) with std <code>1.15</code> have summed log-std $\sqrt{12.8} \times 1.15 \approx 4.11$; dividing by <code>128</code> via the geometric mean collapses per-step log-diff std down to <strong><code>4.11 / 128 ≈ 0.032</code></strong>! GSPO moves both importance ratios and clipping to this <strong>length-normalized sequence geometric mean</strong>.</p>
 <p><strong>Minimal Router-Flip Example</strong>: Take two 5-token replies whose old log-probabilities sit at <code>0</code>, with MoE routing-flip log-differences $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0.0, 0.0)$ and $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0.0, 0.0)$.</p>
 <ul>
-<li>Under <strong>token-level GRPO</strong>: Reply 1's opening token ratio spikes to $\rho_{1,1} = e^{1.50} \approx 4.4817$, smashing past <code>1.2</code> clipping and skewing sequence gradients.</li>
+<li><strong>Token-level GRPO.</strong> The first token of reply 1 has ratio $\rho_{1,1}=e^{1.50}\approx4.4817$, above $1+0.2=1.2$. With positive advantage the clipped surrogate has zero derivative with respect to the ratio. With negative advantage the minimum selects the original branch and the derivative equals the advantage.</li>
 <li>Under <strong>sequence-level GSPO</strong>: Reply 1's average log-difference is just $(1.50 - 1.50 + 0.0005 + 0 + 0)/5 = +0.0001$, keeping its sequence ratio safely at $s_1 = e^{0.0001} \approx 1.0001$ inside the trust region.</li>
 </ul>
 <p><strong>Sequence-Level Clipping &amp; Why $\varepsilon_{\mathrm{GSPO}}$ Tightens by $10^3\times$</strong>: Define the length-normalized sequence importance ratio $s_j(\theta)$ and plug it directly into the sequence-clipped objective:</p>
@@ -1346,9 +1346,9 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Dr. GRPO</strong> (<code>2503.20783</code>)</td>
-<td>Replace $1/\lvert y_j\rvert$ with fixed $L_{\max}$; drop $1/\sigma_R$ for centered $A_j = r_j - \mu_R$</td>
+<td>Replace $1/\lvert y_j\rvert$ with a fixed $1/L_{\max}$ and drop $1/\sigma_R$ for centered $A_j = r_j - \mu_R$</td>
 <td>Verbose wrong answers diluting penalties; tiny-std noise spikes</td>
-<td>Eliminates length cheating and extreme-prompt gradient spikes</td>
+<td>Reduces length bias and avoids amplification by a small standard deviation</td>
 </tr>
 <tr>
 <td><strong>SAPO</strong> (<code>2511.20347</code>)</td>
@@ -1359,8 +1359,8 @@ $$</p>
 <tr>
 <td><strong>CISPO</strong> (<code>2506.13585</code>)</td>
 <td>Use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$</td>
-<td>PPO/GRPO clipping killing gradients on rare reflection/tool tokens</td>
-<td>Caps ratio weight while keeping $\nabla \ln\pi_\theta$ non-zero</td>
+<td>The constant branch of PPO/GRPO can suppress gradients on corrective tokens</td>
+<td>Caps the ratio weight while retaining the gradient path through $\nabla \ln\pi_\theta$</td>
 </tr>
 </tbody>
 </table></div>
@@ -1374,10 +1374,10 @@ $$</p>
 <p>$$
 d\mathbf{x}_t = \left[\mathbf{v}_\theta(\mathbf{x}_t, t) - \frac{\sigma_t^2}{2}\,\nabla_{\mathbf{x}_t}\ln p_t(\mathbf{x}_t)\right]dt + \sigma_t\, d\bar{\mathbf{w}}_t
 $$</p>
-<p>Here $\nabla_{\mathbf{x}_t}\ln p_t$ maps linearly from the velocity field $\mathbf{v}_\theta$, turning every discrete step $\mathbf{x}_t \to \mathbf{x}_{t-\Delta t}$ into a closed-form Gaussian $\mathcal{N}(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \Delta t\,\mathbf{I})$.</p>
-<p>Its log-likelihood reduces to a simple squared error $-\frac{\|\mathbf{x}_{t-\Delta t} - \boldsymbol{\mu}_\theta\|^2}{2\sigma_t^2 \Delta t} + \text{const}$—letting GRPO (and <code>F5R-TTS</code>, <code>arXiv:2504.02407</code>) optimize <code>1 - WER</code>, speaker similarity, and audio aesthetics directly through continuous flow velocity fields.</p>
+<p>Under the Flow-GRPO rectified-flow convention, the estimated score for $0 \lt  t \lt  1$ is $\nabla_{\mathbf{x}_t}\ln p_t=-[\mathbf{x}_t+(1-t)\mathbf{v}_\theta(\mathbf{x}_t,t)]/t$. One reverse-time Euler–Maruyama step of size $\Delta t>0$ approximates the transition from $\mathbf{x}_t$ to $\mathbf{x}_{t-\Delta t}$ by $\mathcal{N}(\boldsymbol{\mu}_\theta(\mathbf{x}_t,t),\,\sigma_t^2\Delta t\,\mathbf{I})$.</p>
+<p>For fixed $\sigma_t>0$, the log likelihood of this discrete transition is $-\frac{\|\mathbf{x}_{t-\Delta t} - \boldsymbol{\mu}_\theta\|^2}{2\sigma_t^2 \Delta t} + \text{const}$. <code>F5R-TTS</code> (<code>arXiv:2504.02407</code>) instead predicts the Gaussian parameters of the flow target and uses a weighted sum of <code>1 - WER</code> and speaker similarity as its GRPO reward.</p>
 <ul>
-<li><strong>DMOSpeech (Li et al., <code>arXiv:2410.11097</code>) &amp; DMOSpeech 2 (Li et al., <code>arXiv:2507.14988</code>)</strong>: Pair DMD2 distribution-matching distillation (compressing multi-step diffusion teachers into few-step students via two-sided score matching) with direct perceptual metric optimization, reaching <strong><code>2–4</code> steps</strong> while adding online RL over duration predictors to surpass teacher naturalness and intelligibility.</li>
+<li><strong>DMOSpeech (Li et al., <code>arXiv:2410.11097</code>) &amp; DMOSpeech 2 (Li et al., <code>arXiv:2507.14988</code>)</strong>. DMOSpeech combines distribution matching distillation (DMD2) with CTC and speaker verification losses for four-step synthesis. DMOSpeech 2 also uses GRPO to optimize its duration predictor. The student normally takes four steps. Teacher-guided sampling uses about 6–14 teacher steps followed by 2–3 student steps.</li>
 </ul>
 <h3 id="sec-10-4-5">10.4.5 Audio RL Algorithm Selection Matrix &amp; Scope Boundary Notice</h3>
 <p>The decision matrix below aligns every preference and RL method from §10.3–§10.4 by data format, compute footprint, and failure profile (see <code>HB-03 §2.6</code> for multi-GPU <code>ms-swift</code>, <code>verl-omni</code>, and <code>TRL</code> flags):</p>
@@ -1474,9 +1474,9 @@ $$</p>
 </blockquote>
 <p>Pushing RL from single-turn QA and static TTS to <strong>live full-duplex dialogue</strong>, <strong>open-ended multi-turn voice chat</strong>, and <strong>30B+ sparse MoE clusters</strong> surfaces four obstacles: timing gradients eroding text IQ, shortcut text-surrogate reasoning, pure verifiable rules flattening models into robotic "answering machines," and heterogeneous audio heads deadlocking under ZeRO sharding. Below we unpack all four 2025–2026 breakthroughs.</p>
 <h3 id="sec-10-5-1">10.5.1 DuplexPO &amp; FCDR Decoupling on Dynamics-Critical Windows</h3>
-<p>Chapter 11 framed full-duplex turn-taking via five-state dynamics. Full-duplex RL efforts—<strong>WavReward</strong> (<code>2505.09558</code>, scoring IQ and interaction EQ), <strong>ORISE</strong> (COLM 2025, online auto-labeling), <strong>Dual-Axis GRM</strong> (<code>2604.14920</code>, splitting content and timing), and <strong>Multi-Faceted Interactivity Alignment</strong> (Ohashi et al., <code>arXiv:2606.11167</code>, jointly aligning responsiveness, non-intrusiveness, and engagement)—all exposed an <strong>Intelligence–Dynamics Trade-Off</strong>: backpropagating interruption rewards across every dialogue token degrades OpenBookQA and MMSU reasoning scores.</p>
-<p><strong>DuplexPO</strong> (Li et al., NeurIPS 2026, <code>arXiv:2607.07148</code>) resolves this surgically by separating <em>when to speak</em> from <em>what to say</em> along both time and gradient flow.</p>
-<p>Over 90% of a five-minute conversation consists of steady semantic exposition. Interactive polish is determined almost entirely inside brief <strong>Dynamics-Critical Windows $W_i$</strong>—turn boundaries, backchannel slots, and milliseconds following user barge-in. DuplexPO activates RL gradients exclusively inside $W_i$, zeroing gradients on every semantic token outside $W_i$ under reference KL anchoring.</p>
+<p>Chapter 11 introduced five interaction states. <strong>WavReward</strong> (<code>2505.09558</code>) scores dialogue quality, <strong>ORISE</strong> (COLM 2025) automates online labeling, and <strong>Dual-Axis GRM</strong> (<code>2604.14920</code>) separates content from timing. <strong>Multi-Faceted Interactivity Alignment</strong> (Ohashi et al., <code>arXiv:2606.11167</code>) targets pauses, turn-taking, backchannels and interruptions. To study the <strong>Intelligence–Dynamics Trade-Off</strong>, track both interaction and OpenBookQA or MMSU scores. Cross-system differences alone cannot establish that rewarding interruptions across all tokens harms reasoning.</p>
+<p><strong>DuplexPO</strong> (Li et al., <code>arXiv:2607.07148</code>) optimizes <em>when to speak</em> separately from <em>what to say</em>. The window limits which positions contribute directly to the policy loss. Updates to shared parameters can still affect other positions.</p>
+<p>In a five-minute conversation, select <strong>Dynamics-Critical Windows $W_i$</strong> around turn boundaries, backchannels and user interruptions. DuplexPO computes the policy loss only on sampled tokens inside these windows. A KL term limits deviations from the rollout behavior policy. In Table 4, the SFT baseline and DuplexPO scored 72.2% and 73.7% on OpenBookQA, respectively, and 54.9% and 56.2% on MMSU.</p>
 <p><strong>Critical-Window Hand Example</strong>: Suppose an interruption window $W_i$ spans steps <code>3, 4, 5</code> of a 12-token reply (leaving 9 plain semantic steps outside), with $G = 4$ rollouts and active event gates $(m_{\mathrm{on}}, m_{\mathrm{bc}}, m_{\mathrm{off}}) = (1, 0, 1)$.</p>
 <p>In the illustrative structure, onset reward is $R_{\mathrm{on}} = e^{-0.35|e|}$, tail penalty $R_{\mathrm{off}} = -n_{\mathrm{tail}}$, and chatter penalty $R_{\mathrm{reg}} = -c$, with weights <code>(1.0, 0.8, 0.5, 0.25)</code>. Across four rollouts with onset errors <code>[0, 2, 4, 7]</code>, stop-tail leaks <code>[0, 1, 3, 6]</code>, and chatter counts <code>[0, 0, 1, 2]</code>, Rollout 2 ($e = 2, n_{\mathrm{tail}} = 1, c = 0$) evaluates to:</p>
 <p>$$
@@ -1494,7 +1494,7 @@ R_{\mathrm{FCD}}^{(i,k)}
 $$</p>
 <p>Event gates $m_{\mathrm{on}}^{(i)}, m_{\mathrm{bc}}^{(i)}, m_{\mathrm{off}}^{(i)} \in \{0, 1\}$ enable active clauses: $R_{\mathrm{on}}^{(i,k)}$ applies exponential decay over onset lag $e_{i,k} = \Delta(\hat{g}_{i,k} - g_i)$ against human turn timing $g_i$.</p>
 <p>Meanwhile, $R_{\mathrm{bc}}^{(i,k)}$ rewards concise non-intrusive backchannels, $R_{\mathrm{off}}^{(i,k)}$ penalizes lingering frames past barge-in before <code>&lt;EOS&gt;</code> or silence, and $R_{\mathrm{reg}}^{(i,k)}$ discourages fragmented cut-ins. Primary-source boundary: exact $(\lambda_{\mathrm{on}}, \lambda_{\mathrm{bc}}, \lambda_{\mathrm{off}}, \lambda_{\mathrm{reg}})$ and kernel bandwidths are <code>[not disclosed in paper]</code>; <code>E10-15</code> uses illustrative weights matching the published structure.</p>
-<p>Group-normalized advantages clip to $[-5, 5]$ to tame long-tail outliers, and policy updates sum strictly over $t \in W_i$:</p>
+<p><a class="eq-ref" href="#eq-10-22">Equation (10-22)</a> illustrates this update using the rollout behavior policy as the reference. Group-normalized advantages clip to $[-5, 5]$ to tame long-tail outliers, and policy updates sum strictly over $t \in W_i$:</p>
 <p id="eq-10-22" class="equation-anchor">$$
 \begin{aligned}
 &A_{i,k} = \operatorname{clip}\!\left(\frac{R_{\mathrm{FCD}}^{(i,k)} - \mu_i}{\sigma_i + \delta},\; -5,\; 5\right), \\
@@ -1508,7 +1508,7 @@ $$</p>
 \tag{10-22}
 $$</p>
 <p><a class="eq-ref" href="#eq-10-22">Equation (10-22)</a> guarantees an exact algebraic invariant: for every outside semantic token $t \notin W_i$, the surrogate derivative is strictly zero. Experiment <code>E10-15</code> confirms exact <code>0.0</code> outside-window semantic gradient leakage versus <code>0.08571</code> in-window gradient norm. This holds other log probabilities fixed. With separate global KL and an outside binary prediction $p=0.8,q=0.5$, unit-weight KL has current-logit derivative $p(1-p)\ln 4=0.16\ln4$. Shared parameters can also change predictions elsewhere.</p>
-<p>In <code>arXiv:2607.07148</code>, DuplexPO boosts interruption yielding on Fisher and Full-Duplex-Bench v3 to <strong><code>98.7%–100%</code></strong> with near-zero OpenBookQA/MMSU drop. In <code>E10-15</code>'s simulation, naive global RL lifts yielding from <code>76.0%</code> to <code>97.09%</code> while dragging reasoning down to <code>69.08%</code>, whereas DuplexPO reaches <strong><code>99.38%</code></strong> yielding and <strong><code>78.12%</code></strong> reasoning retention (<strong><code>+9.04</code></strong> percentage points saved).</p>
+<p>Table 2 in <code>arXiv:2607.07148</code> reports Fisher yield rates of 98.7% for full turns and 100% for backchannels with DuplexPO. Full-Duplex-Bench v3 measures whether the agent yields before the user resumes speaking. Table 3 reports 100% on that metric. In <code>E10-15</code>'s simulation, naive global RL lifts yielding from <code>76.0%</code> to <code>97.09%</code> while dragging reasoning down to <code>69.08%</code>, whereas DuplexPO reaches <strong><code>99.38%</code></strong> yielding and <strong><code>78.12%</code></strong> reasoning retention (<strong><code>+9.04</code></strong> percentage points saved).</p>
 <figure id="fig-58" class="book-figure"><a class="figure-original" href="../figures_en/fig58_ch11_duplexpo_fcdr_pareto.png" title="Open full-size figure"><img alt="Figure 58 Pareto frontier of interruption yielding vs. semantic reasoning retention under DuplexPO critical-window FCDR optimization and key-window gradient masking" src="../figures_en/fig58_ch11_duplexpo_fcdr_pareto.png" /></a><figcaption>Figure 58 Pareto frontier of interruption yielding vs. semantic reasoning retention under DuplexPO critical-window FCDR optimization and key-window gradient masking</figcaption></figure>
 <blockquote>
 <p><strong>Three-Step Figure Guide (<a class="fig-ref" href="#fig-58">Figure 58</a>)</strong>:</p>
@@ -1550,7 +1550,7 @@ $$</p>
 <blockquote>
 <p><strong>Three-Step Figure Guide (<a class="fig-ref" href="#fig-124">Figure 124</a>)</strong>:</p>
 <ol>
-<li><strong>Read panel <code>(a)</code>'s temporal surgery (DuplexPO)</strong>: Three tracks align <code>User Ch</code>, <code>System Ch</code>, and <code>FCDR Mask</code>. Only inside the dashed barge-in box—where the user interrupts and the system must emit <code>Yield &lt;sil&gt;</code>—does the mask flip to <code>m_t = 1 (update)</code>; surrounding semantic replies remain locked at <code>m_t = 0</code> for zero knowledge regression.</li>
+<li><strong>Read panel <code>(a)</code>'s temporal surgery (DuplexPO)</strong>: Three tracks align <code>User Ch</code>, <code>System Ch</code>, and <code>FCDR Mask</code>. Only inside the dashed barge-in box—where the user interrupts and the system must emit <code>Yield &lt;sil&gt;</code>—does the mask flip to <code>m_t = 1 (update)</code>; surrounding semantic replies remain locked at <code>m_t = 0</code> with no direct gradient contribution to the windowed surrogate. Shared parameters still change, so semantic performance needs a separate check.</li>
 <li><strong>Read panel <code>(b)</code>'s trajectory filter (MGRD)</strong>: On the sarcastic <code>"Great"</code> clip with siren and prosodic stress, red dashed Path A (text shortcut STT) is discarded outright, while green Path B (acoustic-anchored ATT citing drawl and scoff) passes into self-distillation and RLVR.</li>
 <li><strong>Synthesize their shared law</strong>: DuplexPO isolates gradient noise along the <strong>time axis</strong>, while MGRD prunes spurious shortcuts along the <strong>trajectory axis</strong>—audio RL succeeds only when credit assignment locks onto physical acoustic causality.</li>
 </ol>
@@ -1563,7 +1563,7 @@ $$</p>
 <p>Frontier 2026 pipelines escaped this trap by pivoting toward <strong>Post-RLVR Rubric Audio RLHF and a three-pillar post-training stack</strong>:</p>
 <ol>
 <li><strong>Rubric-Based Generative-RM Audio RLHF (<code>Step-Audio-R1.5</code>, Text-Output <code>AQTA</code>)</strong>: Operating in audio-in / text-out (<code>AQTA</code>, <code>arXiv:2604.25719</code>) mode, a rubric-guided generative reward model scores acoustic correctness, multi-turn empathy, and conversational text phrasing (<code>R1.5</code> itself emits text rather than speech waveforms). <code>Step-Audio-R1.5</code> attains a <strong><code>77.97</code></strong> 8-benchmark average—including <strong><code>79.03</code> on <code>MMSU</code></strong>, <strong><code>98.30</code> on <code>Big Bench Audio</code></strong>, <strong><code>77.90</code> on <code>MMAU</code></strong>, and <strong><code>41.15</code></strong> on <strong>Audio MultiChallenge</strong> (<code>arXiv:2512.14865</code>).</li>
-<li><strong>Task-Tailored Acoustic RLHF + Verifiable Multi-Token Prediction (<code>StepAudio 2.5</code> Speech-Out)</strong>: <strong>StepAudio 2.5</strong> (Lin et al., <code>arXiv:2605.23463</code>) routes objectives dynamically inside one unified ASR, TTS, and Realtime speech-output backbone—preserving verifiable accuracy on transcription while letting acoustic Audio RLHF directly sculpt speaking rate, breath pauses, and vocal persona.</li>
+<li><strong>Task-specific acoustic RLHF and multi-token decoding</strong>. <strong>StepAudio 2.5</strong> (Lin et al., <code>arXiv:2605.23463</code>) shares an audio-language backbone. ASR uses verifiable multi-token decoding to improve transcription efficiency. TTS combines preference-based RLHF with contextual supervision. Realtime dialogue uses a generative reward model and interaction criteria.</li>
 <li><strong>The 2026 Audio Post-Training Triad</strong>: Production stacks combine three engines—<strong>RLVR (<code>DAPO</code> / <code>GSPO</code> / <code>MGRD</code>)</strong> for objective localization, reasoning, and tool accuracy; <strong>Rubric Generative-RM Audio RLHF</strong> for empathetic text replies (<code>R1.5</code>) and live vocal prosody (<code>StepAudio 2.5</code>); and <strong><code>DiffRO</code> / <code>Flow-GRPO</code> / <code>DMOSpeech 2</code></strong> for direct token and flow waveform fidelity.</li>
 </ol>
 <p>What does a practical <strong>Spoken Output Rubric</strong> (for speech-emitting branches such as <code>StepAudio 2.5</code> Realtime) look like? Below is a four-axis acoustic scorecard for an anxious user saying <em>"I have an exam tomorrow and I'm too stressed to sleep"</em>:</p>
@@ -2620,7 +2620,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_data-engineering-and-multimodal-pretraining.html">← Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

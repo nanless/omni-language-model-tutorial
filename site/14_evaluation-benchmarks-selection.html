@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -704,7 +704,7 @@ window.MathJax = {
 <li><strong>UTMOS 天花板压缩</strong>：当语音合成质量逼近真人（MOS $> 4.1$）时，UTMOS 倾向奖励过度平滑、语调平淡的合成声音，反而惩罚带有自然气声、笑声或强韵律起伏的真人参考（<code>E14-15</code> 将展示前 4 名高质量系统的 UTMOS 秩相关性可反转为 <code>-1.0</code>）。</li>
 <li><strong>VGGish-FAD 高频失聪与小样本正偏</strong>：传统 FAD 依赖 16 kHz 单声道 VGGish 编码器，对 8 kHz 以上高频（齿音、镲片空气感）完全盲区；且样本数 $N$ 偏小时存在显著正偏（须改用 <code>fadtk</code> 的 CLAP/EnCodec 特征与 $\mathrm{FAD}_\infty$ 外推）。</li>
 <li><strong><code>SIM-o</code> 与 <code>SIM-r</code> 不可混用</strong>：将生成语音与经过自身编解码器重合成的提示音比较（<code>SIM-r</code>），会把编解码器的失真染色误算成“说话人相似”，导致高失真编解码器反而击败高保真编解码器（详见 §14.3.3 与 <code>E14-06</code>）。</li>
-<li><strong>Audio-LLM 裁判的声学盲区与顺序偏置</strong>：<strong>DEAF</strong>（<code>2603.18048</code>）、<strong>AudioJudge</strong>（<code>2507.12705</code>）、<strong>ParaPairAudioBench</strong>（<code>2606.24648</code>，5,175 对副语言音频）与 <strong>LALM-as-a-Judge</strong>（<code>2602.04796</code>）共同证实：当语调情绪或背景声与文字冲突时，模型裁判易被文字语义劫持（<code>E14-07</code> 文本劫持率达 <strong><code>84.0%</code></strong>）；成对 A/B 评测存在显著首位偏好，交换顺序后翻转率可达 <strong><code>52.0%</code></strong>。工程上必须拆分语义、声学与时序三轴独立打分，执行双顺序互换检验，并用 100～200 条真人锚点校准。</li>
+<li><strong>音频模型裁判的可靠性</strong>。DEAF（<code>2603.18048</code>）用冲突刺激检验模型是否偏向文字，AudioJudge（<code>2507.12705</code>）观察到位置偏差。ParaPairAudioBench（<code>2606.24648</code>）用 5,175 对音频评估副语言辨别能力，LALM-as-a-Judge（<code>2602.04796</code>）考察多轮对话的安全评判。教学模拟 <code>E14-07</code> 得到的文本劫持率为 84.0%，互换顺序后判决翻转率为 52.0%。实际评测需交换播放顺序，并对照人工判断。</li>
 </ul>
 <p><strong>红线三：严格区分 <code>streaming</code>、<code>strictly causal</code> 与实测实时</strong>。许多模型宣称支持“流式推理”，实际却在编码器或声码器里藏了数帧甚至数百毫秒的<strong>未来前瞻（Lookahead）</strong>，属于分块流式而非严格因果（前瞻帧数为 0）。更隐蔽的口径陷阱发生在实时率（Real-Time Factor，RTF）的分母选择上。</p>
 <p>设流式滑窗处理的感受野窗长为 $D_{\mathrm{win}}$、每次前进的新增音频帧移时长为 $D_{\mathrm{hop}}$（沿用附录 A 式 <code>(20-5)</code> 与第 13 章的流式时延符号，避免与熵 $H$ 或排队等待时间 $W$ 混淆）、单次前向耗时为 $T_{\mathrm{compute}}$，则按<strong>新增音频帧移时长</strong>归一化的真实实时率应为：</p>
@@ -927,17 +927,17 @@ $$</p>
 <tr>
 <td><strong>全双工与智能体</strong></td>
 <td><strong>TOR / FIR / JSD</strong>（$\downarrow$）、<strong>止语延迟</strong>（$\downarrow$）、<strong>TS / PF</strong>（$\uparrow$）、<strong>$\mathrm{pass}^k$</strong>（$\uparrow$）</td>
-<td>单轮 <code>80%</code> 经 4 轮 $\mathrm{pass}^4$ 仅剩 <code>40%</code>；须同时看 p50 与 p95/p99 尾延迟</td>
-<td>实时对话与工具调用语音智能体；不可拿单轮 <code>pass@1</code> 代替多轮 SLA</td>
+<td>固定成功率 0.8 时，四次独立试验均成功的概率为 0.4096；须同时看 p50 与 p95/p99 尾延迟</td>
+<td>实时对话与工具调用语音智能体；区分完整试验与通话内的轮次</td>
 </tr>
 </tbody>
 </table></div>
-<p>特别值得强调 $\mathrm{pass}^k$ 的乘法放大效应（源自 $\tau$-Voice <code>arXiv:2603.13686</code>）：假设单次通话任务成功率为 $p$，则连续 $k$ 次独立重复测试全部达标的概率为：</p>
+<p><a href="https://arxiv.org/html/2406.12045v1">原始 $\tau$-bench 定义</a>要求同一任务完整执行 $k$ 次，只有全部成功才记为通过。先看一个任务。若每次通话的成功概率固定为 $p$，且各次试验独立同分布，则把 $k$ 个概率相乘可得</p>
 <p id="eq-14-8" class="equation-anchor">$$
 \mathrm{pass}^k = p^k
 \tag{14-8}
 $$</p>
-<p>在实验 <code>E14-08</code> 中，文本客服模型单次成功率 <code>85.0%</code> 对应 $\mathrm{pass}^4 = \mathbf{52.20\%}$；前沿原生语音模型（如 <code>gemini-4-live</code> 在 Tau Voice v2 达 <code>79.6%</code>）的 $\mathrm{pass}^4 = \mathbf{40.15\%}$、$\mathrm{pass}^8 = \mathbf{16.12\%}$；而一旦在口音、噪声与中途改口下退化到中档语音模型的 <code>38.0%</code>，其 $\mathrm{pass}^4$ 直接塌缩至 <strong><code>2.09%</code></strong>。这解释了为何企业级语音智能体上线验收不能只盯着单次 <code>pass@1</code>。</p>
+<p>对 $N$ 个等权任务，记各自成功概率为 $p_i$。先按任务乘方，再取平均，得到 $\mathrm{pass}^k=N^{-1}\sum_{i=1}^N p_i^k$。若两个任务的成功概率分别为 $1$ 和 $0$，则 $\mathrm{pass}^4=1/2$。若先平均再乘方，会得到 $1/16$。仅凭榜单均值无法确定重复通过率。<code>E14-08</code> 采用假设的固定概率。</p>
 <hr />
 <h2 id="sec-14-4">14.4 从拆解 1 张榜到七赛道前沿锚点（2026-12 快照）</h2>
 <p>动态榜单与商业 API 定价每季度都会刷新，把十几张易过期的长榜单直接塞满正文只会让初学者精力耗尽。本节反其道而行之，采用<strong>“先拿 1 张卡记牢 Top-10 → 再手把手解剖 1 张 Open ASR 榜 → 最后用紧致前沿表总览六大赛道”</strong>的由点及面学法。全部 88 项基准全谱、完整七大明细表与季度更新记录统一归档于参考手册 <a href="research/06_benchmarks_errata_and_licenses.html"><strong><code>HB-06</code>（基准、勘误与许可总账）</strong></a> 及快照 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>。</p>
@@ -959,7 +959,7 @@ $$</p>
 <td>Open ASR（9 集含 <code>URGENT24</code>）</td>
 <td><code>Qwen3-ASR-1.7B</code> / <code>Parakeet-TDT v2/v3</code> / <code>Cohere Transcribe 2</code></td>
 <td><code>Voxtral Transcribe 3</code></td>
-<td>8 集与 9 集差 <code>+0.5–1.8 pp</code>，勿混比</td>
+<td>经典八集、6 月七集与 12 月九集分开比较</td>
 </tr>
 <tr>
 <td><strong>零样本 TTS</strong></td>
@@ -993,7 +993,9 @@ $$</p>
 </table></div>
 </blockquote>
 <h3 id="sec-14-4-1">14.4.1 榜单取证示范（矩阵 1）：手把手拆解 Open ASR 经典 8 集 vs. 2026 <code>URGENT24</code></h3>
-<p>下面拿 <strong>Open ASR Leaderboard</strong> 作为完整解剖示范，演示如何用八要素协议读透一张陌生榜单。先锁死口径：经典 8 集（<code>arXiv:2510.06961</code>）含 AMI、Earnings22、GigaSpeech、LibriSpeech <code>clean/other</code>、SPGISpeech、TED-LIUM v3 与 VoxPopuli；<strong>2026 修订 9 集（v1.18.0）</strong> 新增 <code>URGENT24</code> 含噪赛道与 2 项私有集，统一采用 Whisper 英文归一化均 WER（$\downarrow$）与 RTFx（$\uparrow$），跨版未测项一律标 <code>N/A</code>：</p>
+<p>经典八集（<code>arXiv:2510.06961</code>）包括 AMI、Earnings22、GigaSpeech、LibriSpeech 的 clean 与 other、SPGISpeech、TED-LIUM v3 和 VoxPopuli。新版替换了部分集合，引入 URGENT24 与 Voice Arena Monsoon。</p>
+<p>榜单于 <a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py">2026 年 5 月 20 日</a>移除 TED-LIUM v3。<a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf 模型卡</a>中 6 月 26 日的 <code>5.59%</code> 是七集均值，不纳入经典八集或新版九集排名。12 月用于测速的七个公开集与 6 月的七集也不同。</p>
+<p><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Open ASR v1.18.0</a> 的 WER 均值覆盖九个集合，其中两个不公开。单卡 H200 的 RTFx 只合并七个公开集计速。<a href="https://arxiv.org/html/2609.20104v1">IBM 表 6</a> 另用单卡 H100、批量 128、贪心解码和第一阶段检查点。两条 Granite 速度记录的差异不能单独归因于硬件。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（模型名称（参数） / 经典 8 集）"><table>
 <thead>
 <tr>
@@ -1011,7 +1013,7 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;"><strong>4.97</strong> / 5.77</td>
 <td style="text-align: right;"><strong>6.77</strong> / 9.82</td>
-<td style="text-align: right;">8,718 / <strong>20,472</strong></td>
+<td style="text-align: right;">H200 8,718 / <strong>20,472</strong></td>
 <td>Apache-2.0；2026 抗噪前沿</td>
 </tr>
 <tr>
@@ -1019,15 +1021,15 @@ $$</p>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">7.41（EN-v1）</td>
 <td style="text-align: right;">11.79</td>
-<td style="text-align: right;">七集 13,715 / 九集 21,435</td>
+<td style="text-align: right;">H100 13,715 / H200 21,435</td>
 <td>Apache-2.0（<code>2609.20104</code>）；超快非自回归</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong>（AuT+LLM）</td>
-<td style="text-align: right;"><strong>5.59</strong></td>
+<td style="text-align: right;">N/A</td>
 <td style="text-align: right;">6.15</td>
 <td style="text-align: right;">9.93</td>
-<td style="text-align: right;">九集 H200 836（0.6B 128 并发吞吐 <code>2,000×</code>）</td>
+<td style="text-align: right;">H200 836</td>
 <td>Apache-2.0；30 语 + 22 方言</td>
 </tr>
 <tr>
@@ -1035,7 +1037,7 @@ $$</p>
 <td style="text-align: right;">5.63</td>
 <td style="text-align: right;">N/A</td>
 <td style="text-align: right;">N/A</td>
-<td style="text-align: right;">418</td>
+<td style="text-align: right;">A100 418.28</td>
 <td><strong>CC-BY-4.0</strong>；8 集高精度标杆</td>
 </tr>
 <tr>
@@ -1043,7 +1045,7 @@ $$</p>
 <td style="text-align: right;">6.05 / 6.32</td>
 <td style="text-align: right;">N/A / 6.95</td>
 <td style="text-align: right;">N/A / 11.50</td>
-<td style="text-align: right;">八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320</td>
+<td style="text-align: right;">A100 v2 3,386.02、v3 3,332.74 / H200 v3 14,320</td>
 <td><strong>CC-BY-4.0</strong>；高吞吐速度标杆</td>
 </tr>
 <tr>
@@ -1051,16 +1053,16 @@ $$</p>
 <td style="text-align: right;">7.44</td>
 <td style="text-align: right;">8.24</td>
 <td style="text-align: right;">13.73</td>
-<td style="text-align: right;">146 / 471</td>
+<td style="text-align: right;">A100 145.51 / H200 471</td>
 <td>MIT；99 语种经典参照基线</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>四步拆榜示范（学会这四步，就能审阅任何一张新榜单）</strong>：</p>
+<p><strong>分四步核对这张表</strong>：</p>
 <ol>
-<li><strong>先看基线跨版位移</strong>：同一款 <code>Whisper-large-v3</code> 从经典 8 集换到 2026 9 集，WER 从 <code>7.44%</code> 涨到 <code>8.24%</code>（<code>+0.80 pp</code>），因为新加入的 <code>URGENT24</code> 含噪赛道高达 <code>13.73%</code>。因此绝不跨列把 8 集的 <code>5.63%</code> 和 9 集的 <code>4.97%</code> 直接相减。</li>
-<li><strong>盯紧 <code>N/A</code> 防臆测</strong>：表中未测交集标 <code>N/A</code>，表示论文未公布该口径，必须回看同列可比基线，例如同在 9 集下对比 <code>Cohere 4.97%</code>、<code>Qwen3-ASR 6.15%</code> 与 <code>Whisper-v3 8.24%</code>。</li>
-<li><strong>比较有成对观测的系统</strong>。经典八集的 <a href="https://arxiv.org/html/2510.06961v1">Open ASR 实验</a> 使用 A100，显存允许时批量为 64。Canary 和 Parakeet v2 分别在错率和吞吐上占优。Qwen3-ASR 的八集错率为 5.59%，缺同条件速度。H200 上的 836× 对应九集记录，不能移到八集。</li>
+<li><strong>先看基线</strong>。Whisper-large-v3 的平均 WER 从 <code>7.44%</code> 变到 <code>8.24%</code>，相差 0.80 个百分点。URGENT24 上的 <code>13.73%</code> 只是其中一项。其他集合也有调整，仅靠均值差无法分离噪声的影响。</li>
+<li><strong>盯紧 <code>N/A</code> 防臆测</strong>：表中 <code>N/A</code> 表示这里没有同口径测量值，必须回看同列可比基线，例如同在 9 集下对比 <code>Cohere 4.97%</code>、<code>Qwen3-ASR 6.15%</code> 与 <code>Whisper-v3 8.24%</code>。</li>
+<li><strong>比较有成对观测的系统</strong>。<a href="https://arxiv.org/html/2510.06961v1">经典八集实验</a>使用 A100，显存允许时批量为 64。在<a class="fig-ref" href="#fig-67">图 67</a>(a) 的六款模型中，Canary 的 WER 最低，Parakeet v2 的吞吐最高。这里缺少 Qwen3-ASR 同口径的两项数据。<code>836×</code> 只覆盖 12 月版的七个公开集。</li>
 <li><strong>补看中文独立同口径分集</strong>：中文转写不能套英文 Open ASR，须查 <code>Qwen3-ASR</code> 表 3——AISHELL-2 <code>2.71%</code>、SpeechIO <code>2.88%</code> 全面领先 <code>Whisper-v3</code>（<code>5.06% / 7.56%</code>）——以及中文 4 集标杆 <strong><code>FireRedASR2S</code></strong>（均 CER <code>2.89%</code>，<code>2603.10420</code>；详表见 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>）。</li>
 </ol>
 <h3 id="sec-14-4-2">14.4.2 矩阵 2：零样本 TTS 与前沿表现力锚点</h3>
@@ -1246,52 +1248,66 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-14-4-5">14.4.5 矩阵 5：全双工对话与 Voice Agent 工具调用锚点</h3>
-<p>全双工评测沿 <strong>Full-Duplex-Bench v1 → v2 → v3</strong>（<code>2604.04847</code>，含真实口误与中途打断多步工具调用）与企业策略榜 <strong>$\tau^3$-Voice</strong>（<code>2603.13686</code>）演进。下表浓缩 5 列核心对比；完整分域与 <code>Real-Time Audio Tool Bench</code>、<code>Audio2Tool</code> 及 <code>AudioTrust</code> 细表归 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（实时系统 / 管线 / FDB-v3 Pass@1）"><table>
+<p><a href="https://arxiv.org/html/2604.04847v1">Full-Duplex-Bench v3</a> 测试多步工具调用。<a href="https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions">$\tau^3$-Voice 提交记录</a>按三个业务域求平均。两套测试的模型版本与级联组件不同，表中分行列出。比较策略得分时还要固定用户模拟器版本。其他协议见 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §2.3</a>。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（实时系统 / FDB-v3 Pass@1）"><table>
 <thead>
 <tr>
-<th scope="col">实时系统 / 管线</th>
+<th scope="col">实时系统</th>
 <th scope="col" style="text-align: right;">FDB-v3 Pass@1 $\uparrow$</th>
-<th scope="col" style="text-align: right;">FDB-v3 延迟 / 误打断 $\downarrow$</th>
+<th scope="col" style="text-align: right;">FDB-v3 任务耗时 / 误打断 $\downarrow$</th>
 <th scope="col" style="text-align: right;">$\tau^3$-Voice 均分 $\uparrow$</th>
-<th scope="col">代表场景特点</th>
+<th scope="col">测试条件</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Ava Zero（模块化）</strong></td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><strong><code>91.0%</code></strong>（6 语 <code>86%</code>）</td>
-<td><code>Qwen-ASR+DeepSeek+Fish</code> 策略精度王</td>
+<td><strong>GPT-Realtime</strong></td>
+<td style="text-align: right;"><code>0.600</code></td>
+<td style="text-align: right;"><code>6.89 s</code> / <code>13.5%</code></td>
+<td style="text-align: right;">—</td>
+<td>工具参数准确率 <code>0.680</code></td>
+</tr>
+<tr>
+<td><strong>Gemini Live 3.1</strong></td>
+<td style="text-align: right;"><code>0.540</code></td>
+<td style="text-align: right;"><code>4.25 s</code> / <code>19.2%</code></td>
+<td style="text-align: right;">—</td>
+<td>接话率 <code>78.0%</code></td>
+</tr>
+<tr>
+<td><strong>Whisper + GPT-4o + TTS</strong></td>
+<td style="text-align: right;"><code>0.450</code></td>
+<td style="text-align: right;"><code>10.12 s</code> / <code>33.0%</code></td>
+<td style="text-align: right;">—</td>
+<td>首词 <code>8.78 s</code></td>
+</tr>
+<tr>
+<td><strong>Ava Zero</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>91.0%</code></td>
+<td>模拟器 v1.1，英语</td>
 </tr>
 <tr>
 <td><strong>phonic-1.1</strong></td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;"><code>89.9%</code>（电信 <code>97.4%</code>）</td>
-<td>复杂多步电信业务规则领先</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>89.9%</code></td>
+<td>模拟器 v1.1</td>
 </tr>
 <tr>
-<td><strong>GPT-Realtime / <code>gpt-live-1</code></strong></td>
-<td style="text-align: right;"><strong><code>0.600</code></strong></td>
-<td style="text-align: right;"><code>6.89 s</code> / <strong><code>13.5%</code></strong></td>
+<td><strong>gpt-live-1</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
 <td style="text-align: right;"><code>81.7%</code></td>
-<td>工具参数 <code>0.680</code>，双工与策略均衡</td>
+<td>模拟器 v1.0</td>
 </tr>
 <tr>
-<td><strong>Gemini Live 3.1 / <code>4-live</code></strong></td>
-<td style="text-align: right;"><code>0.540</code></td>
-<td style="text-align: right;"><strong><code>4.25 s</code></strong> / <code>19.2%</code></td>
-<td style="text-align: right;"><code>79.6%</code>（Tau v2）</td>
-<td>任务延迟最快，TTFA <code>390 ms</code></td>
-</tr>
-<tr>
-<td><strong>级联基线（Whisper+GPT-4o+TTS）</strong></td>
-<td style="text-align: right;"><code>0.450</code></td>
-<td style="text-align: right;"><code>10.12 s</code> / <code>33.0%</code></td>
-<td style="text-align: right;"><code>31.2%</code>（早期）</td>
-<td>串行高延迟且误打断率偏高</td>
+<td><strong>LiveKit 级联</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>31.2%</code></td>
+<td>模拟器 v1.0，Nova-3 + GPT-4.1 + Aura</td>
 </tr>
 </tbody>
 </table></div>
@@ -1314,7 +1330,7 @@ $$</p>
 <td style="text-align: right;"><code>62.8</code></td>
 <td style="text-align: right;"><code>84.68</code></td>
 <td><strong><code>83.7</code></strong>（<code>w/ audio</code>）</td>
-<td><code>Qwen3.8-Omni-Flash</code> 达 Daily-Omni <code>85.10</code></td>
+<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> 按 1,197 题中的 1,175 个有效回答计分</td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 / 3 Pro</strong>（闭源）</td>
@@ -1332,10 +1348,10 @@ $$</p>
 </tr>
 <tr>
 <td><strong>Qwen3-Omni-30B-A3B</strong>（开源）</td>
-<td style="text-align: right;"><code>54.1</code>（Inst <code>54.0</code>）</td>
+<td style="text-align: right;">Think —，Inst <code>54.0</code></td>
 <td style="text-align: right;"><code>73.60</code>（Inst <code>71.85</code>）</td>
-<td>N/A（Think；Inst <code>70.5</code> <code>w/o sub</code>）</td>
-<td>Apache-2.0 云端开源全模态主力</td>
+<td>Think 69.7，Inst 70.5（w/o sub）</td>
+<td><a href="https://arxiv.org/html/2509.17765v1">表 11</a> 中的 54.1 属于 Flash-Instruct</td>
 </tr>
 <tr>
 <td><strong>LongCat-Flash-Omni</strong>（560B/27B）</td>
@@ -1346,7 +1362,7 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>长音频检索 vs. 多轮对话记忆的职责切分</strong>：小时级未剪辑音频理解采用 <strong><code>BLAB</code></strong>、<strong><code>AudioMarathon</code></strong> 与 <strong><code>VoiceGiraffe</code></strong>（123 段均长 <code>55.2 min</code> 单段多跳检索）；而多轮口语记忆与指令保持须采用 <strong><code>Audio MultiChallenge</code></strong>（<code>2512.14865</code>，452 场对话 / 1,712 准则）。</p>
+<p><strong>按时长和任务选基准。</strong> <a href="https://arxiv.org/abs/2510.07293">AudioMarathon</a> 的输入为 90～300 s。要考查小时级录音的理解能力，可查阅 BLAB（<code>2505.03054</code>）和 VoiceGiraffe（<code>2605.27976</code>，平均时长 55.2 min）。要检查系统经过多轮口语对话能否记住指令，可用 Audio MultiChallenge（<code>2512.14865</code>）。</p>
 <h3 id="sec-14-4-7">14.4.7 矩阵 7：音效拟音、全曲音乐、指令分离与跨任务全景图</h3>
 <p>将 V2A 拟音、全曲音乐、分离增强及三大垂直挑战赛（<code>URGENT 2026</code>、<code>ASVspoof 5</code>、<code>BEANS-Next</code>）压缩为 4 列清晰选型锚点（详归 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（赛道与权威基准 / 前沿标杆模型）"><table>
@@ -1388,7 +1404,7 @@ $$</p>
 <figure id="fig-67" class="book-figure"><a class="figure-original" href="../figures/fig67_ch13_sota_pareto_2026_12.png" title="点击查看原尺寸图"><img alt="图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图统一越右上越优）" src="../figures/fig67_ch13_sota_pareto_2026_12.png" /></a><figcaption>图67 2026-12 跨任务 SOTA 帕累托前沿全景图（四图统一越右上越优）</figcaption></figure>
 <p>按<strong>“四图统一 <code>↗ 右上更优</code> 肌肉记忆”</strong>四步读 <strong><a class="fig-ref" href="#fig-67">图 67</a></strong>：</p>
 <ol>
-<li><strong>左上 (a)</strong> 横轴是对数 RTFx，纵轴为反向 WER。Canary 与 Parakeet v2 构成八集有完整记录的前沿。Qwen3-ASR 的水平线只标错率，不能从线上读出速度。</li>
+<li><strong>左上 (a)</strong> 横轴为对数 RTFx，纵轴为反向 WER。只比较有同口径八集记录的六款模型。Canary 与 Parakeet v2 构成这六款的前沿。Qwen3-ASR 不参加这项比较。</li>
 <li><strong>右上 <code>(b)</code> 通用音频理解与口语交互</strong>：横轴 <code>MMAU</code>、纵轴 <code>VoiceBench</code>。闭源 <code>Qwen3.5-Omni-Plus</code> 与 <code>Gemini 3.1 Pro</code> 占据右上顶峰；开源 <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> 在 <code>VoiceBench</code> 达 <code>88.8</code> 紧逼闭源 <code>Gemini 2.5 Pro</code>（<code>89.6</code>），并与 <code>Instruct</code>（<code>77.5%, 85.5</code>）构成直觉听觉与多步交互的开源双锚点（闭源 <code>Flash</code> 报 <code>77.6% / 89.5</code>）。</li>
 <li><strong>左下 <code>(c)</code> <code>Seed-TTS-Eval</code> 零样本克隆双语前沿</strong>：横纵双轴均反序（越右上错率越低）。留意带星标的 <strong><code>Human 真人</code></strong> 参考点与绿色箭头标注——<strong>开源零样本克隆已反超人类朗读基线</strong>，由最右上方的 Apache-2.0 双雄 <code>Qwen3-TTS-12Hz-1.7B</code> 与 <code>CosyVoice 3</code> 领跑前沿。</li>
 <li><strong>右下图 (d)</strong> 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。</li>
@@ -1523,7 +1539,7 @@ $$</p>
 \end{aligned}
 \tag{14-10}
 $$</p>
-<p><strong>4 候选手算微型演练</strong>：以场景 D 会议转写为例，硬约束为私有化 + 商用合规 + WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx：</p>
+<p><strong>4 候选手算微型演练</strong>：以场景 D 会议转写为例，硬约束为私有化 + 商用合规 + 八集 WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（候选方案 / 硬约束门禁检查）"><table>
 <thead>
 <tr>
@@ -1546,21 +1562,21 @@ $$</p>
 <td><code>Whisper-large-v3</code></td>
 <td>通过（本地 + MIT）</td>
 <td style="text-align: right;">7.44%</td>
-<td style="text-align: right;">146×</td>
+<td style="text-align: right;">145.51×</td>
 <td><strong>第二步划掉</strong>（被 <code>Parakeet-v2</code> 双指标严格压制）</td>
 </tr>
 <tr>
 <td><strong>Qwen3-ASR-1.7B</strong></td>
-<td>通过</td>
-<td style="text-align: right;"><strong>5.59%</strong></td>
-<td style="text-align: right;">未测</td>
-<td>保留错率记录，暂不参加二维排序</td>
+<td>八集 WER 待测</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">N/A</td>
+<td>暂不判定通过，不参加两种排名</td>
 </tr>
 <tr>
 <td><strong><code>Parakeet-TDT-0.6B v2</code></strong></td>
 <td>通过（本地 + CC-BY-4.0）</td>
 <td style="text-align: right;">6.05%</td>
-<td style="text-align: right;"><strong>3,386×</strong></td>
+<td style="text-align: right;"><strong>3,386.02×</strong></td>
 <td><strong>保留入前沿 $\mathcal{P}^*$</strong>（吞吐最优）</td>
 </tr>
 </tbody>
@@ -1570,7 +1586,7 @@ $$</p>
 <ol>
 <li><strong>先过顶部深灰硬约束门禁</strong>：四层许可、时延红线、显存上限与预算任意一项不达标即一票否决，不进入后续比较。</li>
 <li><strong>再沿左侧 <code>Yes</code> 支路（实时全双工 <code>TTFA &lt; 350 ms</code>）下探</strong>：问是否需要<code>端侧离线内存 &lt; 8 GiB</code>？选 <code>Yes</code> 直接落入 <strong><code>Gemma 3n/4 Edge</code> / <code>MiniCPM-o + Mimi</code> 端侧实时方案</strong>；选 <code>No</code> 再问<code>月呼量 &gt; 30 万分是否自建</code>？选 <code>Yes</code> 走 <strong>云端自建全双工（<code>Qwen2.5/3-Omni</code> 或 <code>Moshi + Mimi</code>，配 <code>vLLM-Omni</code> 解耦）</strong>，选 <code>No</code> 走 <strong>托管实时 API</strong>（低量免运维起步，严查前缀缓存防 $O(K^2)$ 账单）。</li>
-<li><strong>最后看右侧 <code>No</code> 支路（专用离线/单任务）</strong>：问核心任务是否为<code>流式 TTS 合成</code>？选 <code>Yes</code> 紧接着过<code>严格商用许可 Apache/MIT</code> 菱形——通过则落入 <strong><code>CosyVoice 3 / Qwen3-TTS</code> 配 MIT 水印 <code>AudioSeal</code>（零 Emilia-NC 污染）</strong>，未通过则直接打入红框警示区（NC / 学术模型不可直接商用）；若非 TTS（转写/日志），直接落入最右叶 <strong><code>Qwen3-ASR</code>（精度王）/ <code>Parakeet-TDT</code>（吞吐王）/ <code>Whisper + pyannote</code> 私有化企业转写栈</strong>。</li>
+<li><strong>最后看右侧 <code>No</code> 支路（专用离线/单任务）</strong>：问核心任务是否为<code>流式 TTS 合成</code>？选 <code>Yes</code> 紧接着过<code>严格商用许可 Apache/MIT</code> 菱形——通过则落入 <strong><code>CosyVoice 3 / Qwen3-TTS</code> 配 MIT 水印 <code>AudioSeal</code>（零 Emilia-NC 污染）</strong>，未通过则直接打入红框警示区（NC / 学术模型不可直接商用）；若非 TTS（转写/日志），直接落入最右叶 <strong><code>Qwen3-ASR</code> / <code>Parakeet-TDT</code>/ <code>Whisper + pyannote</code> 私有化企业转写栈</strong>。</li>
 </ol>
 <h3 id="sec-14-6-2">14.6.2 四大真实工程场景的帕累托选型与 2026-12 成本验收</h3>
 <p>在进入具体场景前，先摘取 2026 年 12 月生产级语音架构在 5 分钟 10 轮标准通话下的四档帕累托成本锚点。完整价目与 $O(K^2)$ 复利推导见<a href="12_voice-agent-engineering.html#sec-12-4">第 12 章 §12.4</a>及 <a href="../reports/snapshots/2026-12.json"><code>2026-12.json</code></a>（Hume AI EVI/Octave 已于 2026-11-13 停服退出选型）：</p>
@@ -1641,7 +1657,7 @@ $$</p>
 <tr>
 <td><strong>D. 企业会议转写</strong>（E14-13 S4）</td>
 <td>本地、满足授权条件、八集 WER ≤ 7.50%</td>
-<td>排除云端和不满足授权条件的方案。Qwen 缺速度，Whisper 被支配</td>
+<td>排除云端和不满足授权条件的方案。Qwen 缺同口径错率和速度，Whisper 被支配</td>
 <td><strong>Canary-Qwen-2.5B、Parakeet-TDT v2</strong></td>
 <td>同条件测速度，另测 cpWER 和 MER</td>
 </tr>
@@ -1710,7 +1726,7 @@ $$</p>
 <p>本节面向算法研究员与评测平台构建者，深入补全在线竞技场（TTS-Arena-V2、Speech Arena、Talk Arena）、代理指标校准以及高维分布指标 $\mathrm{FAD}_\infty$ 的底层数学推导与数值避坑细节。工程读者首遍可跳过，待自建内部盲听排行榜或生成评测管线时按需回查。</p>
 </blockquote>
 <h3 id="sec-14-7-1">14.7.1 Bradley-Terry 极大似然估计与自助法 95% 置信区间</h3>
-<p>国际象棋式的在线动态 Elo 排名存在一个致命弱点：同一批胜负记录如果打乱先后顺序输入，算出的分数就会不同。现代语音盲听竞技场（如 Talk Arena 与 Speech Arena）改用 <strong>Bradley-Terry 成对比较模型</strong>，将全部历史盲听投票一次性投入极大似然估计（MLE），求出顺序无关的全局最优隐含实力值，再通过自助法（Bootstrap）重采样给出 95% 置信区间，明确标出哪两个模型真正拉开了统计差距、哪两个模型仍处于统计并列区。</p>
+<p>国际象棋式的在线动态 Elo 排名存在一个致命弱点：同一批胜负记录如果打乱先后顺序输入，算出的分数就会不同。现代语音盲听竞技场（如 Talk Arena 与 Speech Arena）改用 <strong>Bradley-Terry 成对比较模型</strong>，将全部历史盲听投票一次性投入极大似然估计（MLE），求出顺序无关的全局最优隐含实力值，再通过自助法（Bootstrap）重采样给出 95% 置信区间，描述各模型评分的抽样波动。若要比较两个指定模型，需在每轮重采样中保留两者的分差。</p>
 <p>考虑最简单的双模型盲听对决（$M = 2$）：模型 0 胜模型 1 计 $W_{01} = 30$ 场，模型 1 胜模型 0 计 $W_{10} = 10$ 场，总场次 $N_{01} = 40$。</p>
 <p>设零和约束 $\beta_0 + \beta_1 = 0$，令预测胜率等于经验胜率 $\sigma(\beta_0 - \beta_1) = 30/40 = 0.75$，解得 $\beta_0 - \beta_1 = \ln 3 \approx 1.098612$，故 $\hat{\beta}_0 = +0.549306$、$\hat{\beta}_1 = -0.549306$。代入 400 分制 Elo 映射得 $\hat{R}_0 - \hat{R}_1 = \frac{400}{\ln 10}\ln 3 \approx \mathbf{190.85}$ 分（基准 1000 下为 <code>1095.4</code> 与 <code>904.6</code>）。</p>
 <p><strong>对数似然推导与严格凹性证明</strong>：设共有 $M$ 个待评模型，隐含实力向量为 $\boldsymbol{\beta} = (\beta_1, \dots, \beta_M)^\top \in \mathbb{R}^M$。模型 $i$ 在盲听中击败模型 $j$ 的概率由逻辑斯蒂函数定义，并与传统 400 分制 Elo $R_i$ 建立精确的一一线性映射：</p>
@@ -1745,7 +1761,7 @@ $$</p>
 \mathrm{CI}_{1-\alpha}(R_i) = \left[Q_{\alpha/2}\!\left(\{\hat{R}_i^{(b)}\}_{b=1}^{B}\right),\;\; Q_{1-\alpha/2}\!\left(\{\hat{R}_i^{(b)}\}_{b=1}^{B}\right)\right]
 \tag{14-15}
 $$</p>
-<p><strong>数值自检与连通性失效边界</strong>：在实验 <code>E14-14</code> 的 6 模型 600 场模拟竞技场中，阻尼牛顿法将梯度无穷范数压至 <strong><code>1.18e-14</code></strong>；6 模型 Elo 分别为 <code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code>，200 次自助法 95% 置信区间宽度约 <code>84.8～92.8</code> 分。榜首（<code>1177.3</code>）与第二名（<code>1068.0</code>）区间完全分离（统计显著领先），而刻意接近的二、三名（<code>1068.0</code> vs <code>1051.6</code>）区间大幅重叠（不可声称显著胜出）；若比较图不连通或存在全胜/全败孤立模型，必须开启岭正则 $\lambda > 0$。</p>
+<p><strong>数值自检与连通性失效边界</strong>：在实验 <code>E14-14</code> 的 6 模型 600 场模拟竞技场中，阻尼牛顿法将梯度无穷范数压至 <strong><code>1.18e-14</code></strong>；6 模型 Elo 分别为 <code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code>，200 次自助法 95% 置信区间宽度约 <code>84.8～92.8</code> 分。榜首（<code>1177.3</code>）与第二名（<code>1068.0</code>）的区间分离，第二、三名（<code>1068.0</code> 与 <code>1051.6</code>）的区间重叠。若从胜者向败者连边后图不强连通，全局无正则估计可能不唯一或发散。可用岭正则 $\lambda > 0$ 得到有限估计，但缺少交手的独立组之间仍缺比较证据。</p>
 <h3 id="sec-14-7-2">14.7.2 代理指标的校准曲线与天花板失效诊断</h3>
 <p>即便离线研发阶段必须使用 UTMOS、SCOREQ 或 Audiobox Aesthetics 做快速迭代，也应当在大版本评审前，用一小批（100～200 条）真实盲听结果检验代理分数 $\hat{y}$ 与人类真值 $y$ 的<strong>秩相关性</strong>——包括斯皮尔曼等级相关 $\rho_S$ 与肯德尔和谐系数 $\tau_a$（直观理解：随机抽两套系统，代理指标和真人排对顺序的比例减去排反顺序的比例，完全一致为 <code>+1</code>、完全颠倒为 <code>-1</code>）。</p>
 <p><code>E14-15</code> 使用八个模拟系统和合成听评分。用全部八点拟合带截距的 UTMOS 到 MOS 直线，整体 Spearman 系数为 0.7619，校准 RMSE 为 0.2324。按模拟 MOS 取前四名，仍用同一直线计算子集误差。</p>
@@ -1977,7 +1993,7 @@ $$</p>
 <p>运行 <code>chapter14_experiments.py</code> 复现 <code>E14-07</code>（种子 <code>2026</code>，200 对样本，<code>deaf_and_order_bias_audit</code>）：一是在 DEAF 声学-文本冲突题中设文本主导权重 $w_{\mathrm{text}} = 0.68$，求声学忠实率与文本劫持率；二是在成对质量比较中设首位先验偏置为 $0.42$，求单向评测的首位选中率与准确率，以及执行 $(A, B)$ 与 $(B, A)$ 互换后的翻转率和一致子集准确率。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>由于 $w_{\mathrm{text}} = 0.68 > 0.5$，每当文字与真实声音冲突，裁判打分会被文本拉偏；而成对比较时首位偏置导致“谁先播谁赢”，只有正反两遍都赢才代表真实实力胜出。</p>
+<p>这里 $w_{\mathrm{text}} = 0.68 > 0.5$，冲突时平均得分偏向文字。每对样本都交换顺序再评一次，只在两次选中同一候选时计入一致子集。即使两次一致，裁判也可能选错。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
@@ -1992,24 +2008,24 @@ $$</p>
 </ul>
 </details>
 <p><a id="e14-08"></a></p>
-<h4 id="e14-08-heading">E14-08 <code>[热身 · 纸笔手算]</code>：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 填参得分的统计范围</h4>
-<p>依据<a class="eq-ref" href="#eq-14-8">式 (14-8)</a> 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。</p>
+<h4 id="e14-08-heading">E14-08 <code>[热身 · 纸笔手算]</code> 重复执行任务的可靠性与填参得分的统计范围</h4>
+<p>按<a class="eq-ref" href="#eq-14-8">式 (14-8)</a>，设三个任务的单次通话成功率分别固定为 $0.85$、$0.796$ 和 $0.38$。分别计算独立重复四次都成功的概率。再计算第二个任务独立重复八次都成功的概率。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>直接把单轮成功率连乘 4 次或 8 次，立刻就能感受到为什么单轮 <code>79.6%</code> 听上去不低、放到 8 轮客服里却惨不忍睹！</p>
+<p>先把同一概率连乘四次。将结果平方，就得到独立重复八次都成功的概率。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ul>
-<li>文本基线（$p=0.85$）：$\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$。</li>
-<li>前沿实时语音（$p=0.796$）：$\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$；8 轮更是跌至 $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$。</li>
-<li>中档全双工语音（$p=0.38$）：$\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$。</li>
+<li>任务 A（$p=0.85$）：$\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$。</li>
+<li>任务 B（$p=0.796$）：$\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$；独立重复八次得 $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$。</li>
+<li>任务 C（$p=0.38$）：$\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>三类任务的填参均值是 $(1.25+0+0.29)/3=0.5133$，单位为百分数。单工具的选择率只覆盖一类任务。用跨任务均值除以它会混淆分母。若要估算条件概率，请在同一批选对工具的查询中，数出参数也填对的查询占比。</p>
-<p><strong>⚠️ 常见错误陷阱</strong>：向客户承诺单轮 <code>80%</code> 成功率等于线上 80% 业务闭环率——忽略了真实客服常需连续 4～8 步工具调用零失误。</p>
+<p>每次试验都重新发起一次完整通话。同一通话中的多个话轮共享历史，成功与否可能相互依赖。</p>
 </details>
 <p><a id="e14-09"></a></p>
 <h4 id="e14-09-heading">E14-09 <code>[热身 · 纸笔手算]</code>：红线三 —— 流式前瞻因果性与帧移归一化 RTF 审计</h4>
@@ -2082,8 +2098,9 @@ $$</p>
 <p><a id="e14-12"></a></p>
 <h4 id="e14-12-heading">E14-12 <code>[核心 · 纸笔 + 实验]</code>：硬约束帕累托选型 —— 实时客服（S1）与离线手机端侧（S2）</h4>
 <p>按<a class="eq-ref" href="#eq-14-10">式 (14-10)</a> 对两大场景各 6 个候选执行两步选型：先过硬约束闸门，再划掉被严格支配项，最后列出帕累托前沿 $\mathcal{P}^*$（可用 <code>chapter14_experiments.py</code> 核验）：</p>
+<p>场景 S1 和 S2 的数值与准入标记均为练习假设。只按题设练习筛选。各产品并未在同一批通话中取得这些分数，不能据此给产品排名。</p>
 <ul>
-<li><strong>场景 S1</strong>：硬约束为商业合规、TTFA $\le 400\,\mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$。候选（10 轮同口径）：① <code>gemini-4-live</code>（商、390 ms、0.029、79.6）；② <code>gpt-live-1.1</code>（商、320 ms、0.058、81.7）；③ <code>gpt-realtime-2.1-uncached</code>（商、340 ms、0.152、76.0）；④ <code>SelfHost-vLLM-Omni-FP8</code>（商、234 ms、0.006、74.0）；⑤ <code>Cascaded-PSTN</code>（商、580 ms、0.040、78.0）；⑥ <code>Freeze-Omni-Local</code>（非商、280 ms、0.010、68.0）。</li>
+<li><strong>场景 S1</strong>：硬约束为商业合规、TTFA $\le 400\,\mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$。候选（本题假设的 10 轮输入）：① <code>gemini-4-live</code>（商、390 ms、0.029、79.6）；② <code>gpt-live-1.1</code>（商、320 ms、0.058、81.7）；③ <code>gpt-realtime-2.1-uncached</code>（商、340 ms、0.152、76.0）；④ <code>SelfHost-vLLM-Omni-FP8</code>（商、234 ms、0.006、74.0）；⑤ <code>Cascaded-PSTN</code>（商、580 ms、0.040、78.0）；⑥ <code>Freeze-Omni-Local</code>（非商、280 ms、0.010、68.0）。</li>
 <li><strong>场景 S2</strong>：硬约束为商业合规、纯离线、内存 $\le 3.0\,\mathrm{GiB}$、单块 $\le 100\,\mathrm{ms}$；优化内存 $\downarrow$、单块 $\downarrow$、质量 $\uparrow$。候选：① <code>Gemma-3n-E2B-LiteRT</code>（商/离、2.0 GiB、49 ms、82）；② <code>Gemma-4-Edge-INT4</code>（商/离、2.6 GiB、55 ms、86）；③ <code>Sherpa-Parakeet+Kokoro82M</code>（商/离、0.9 GiB、28 ms、78）；④ <code>MiniCPM-o-4.5-Q4</code>（商/离、6.5 GiB、85 ms、89）；⑤ <code>Qwen2.5-Omni-3B-Mobile</code>（非商/离、2.4 GiB、60 ms、80）；⑥ <code>Cloud-Gemini-Live</code>（商/云、0.1 GiB、390 ms、92）。</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2093,7 +2110,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ul>
-<li><strong>场景 S1</strong>：第一步闸门淘汰 <strong><code>3</code> 项</strong>——<code>gpt-realtime-2.1-uncached</code>（成本 <code>0.152 &gt; 0.08</code>）、<code>Cascaded-PSTN</code>（延迟 <code>580 &gt; 400</code>）、<code>Freeze-Omni-Local</code>（非商且任务 <code>68 &lt; 70</code>）。剩余 3 项各有单项第一（<code>SelfHost</code> 最快最省、<code>gpt-live-1.1</code> 精度最高、<code>gemini-4-live</code> 折中平衡），互不支配，全部进入前沿 $\mathcal{P}^*$。</li>
+<li><strong>场景 S1</strong>：第一步闸门淘汰 <strong><code>3</code> 项</strong>——<code>gpt-realtime-2.1-uncached</code>（成本 <code>0.152 &gt; 0.08</code>）、<code>Cascaded-PSTN</code>（延迟 <code>580 &gt; 400</code>）、<code>Freeze-Omni-Local</code>（非商且任务 <code>68 &lt; 70</code>）。SelfHost 最快且成本最低，GPT 任务分最高。Gemini 的成本低于 GPT，任务分高于 SelfHost。它没有单项第一，仍不被另两项支配，三者都进入前沿 $\mathcal{P}^*$。</li>
 <li><strong>场景 S2</strong>：第一步闸门淘汰 <strong><code>3</code> 项</strong>——<code>MiniCPM-o-4.5-Q4</code>（<code>6.5 &gt; 3.0 GiB</code>）、<code>Qwen2.5-Omni-3B-Mobile</code>（非商）、<code>Cloud-Gemini-Live</code>（非离线且延迟超限）。剩余 3 项构成严格递增的内存-质量阶梯（<code>Sherpa 0.9G/78</code> → <code>Gemma-3n 2.0G/82</code> → <code>Gemma-4 2.6G/86</code>），全部进入前沿 $\mathcal{P}^*$。</li>
 </ul>
 </details>
@@ -2106,7 +2123,7 @@ $$</p>
 <p>按<a class="eq-ref" href="#eq-14-10">式 (14-10)</a> 审计以下两大场景各 6 个候选系统，区分硬约束淘汰项、被严格支配项与帕累托前沿 $\mathcal{P}^*$（可用 <code>chapter14_experiments.py</code> 核验）：</p>
 <ul>
 <li><strong>场景 S3</strong>：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① <code>Qwen3-TTS-12Hz-1.7B</code>（商、1.24%、0.77%、101 ms）；② <code>CosyVoice-3-RL</code>（商、1.45%、0.71%、150 ms）；③ <code>48 kHz 连续流匹配候选</code>（商、1.84%、0.97%、180 ms）；④ <code>F5-TTS-Emilia</code>（非商、1.83%、1.56%、320 ms）；⑤ <code>Voxtral-4B-TTS</code>（非商、1.60%、1.10%、140 ms）；⑥ <code>CosyVoice-2</code>（商、2.57%、1.45%、150 ms）。</li>
-<li><strong>场景 S4</strong>：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code>（商/本地、5.59%、RTFx 未测）；② <code>Canary-Qwen-2.5B+Pyannote-MIT</code>（商/本地、5.63%、418.28×）；③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code>（商/本地、6.05%、3386.02×）；④ <code>Whisper-large-v3+Pyannote-MIT</code>（商/本地、7.44%、145.51×）；⑤ <code>Parakeet-v2+Sortformer-NC</code>（非商/本地、6.05%、2800×）；⑥ <code>GPT-4o-Transcribe-Cloud</code>（商/云端、5.80%、500×）。</li>
+<li><strong>场景 S4</strong>：硬约束为商用合规、本地私有化、Open ASR 八集 WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① <code>Qwen3-ASR-1.7B+Pyannote-MIT</code>（商/本地、八集 WER 与 RTFx 均待测）；② <code>Canary-Qwen-2.5B+Pyannote-MIT</code>（商/本地、5.63%、418.28×）；③ <code>Parakeet-TDT-0.6B-v2+Pyannote-MIT</code>（商/本地、6.05%、3386.02×）；④ <code>Whisper-large-v3+Pyannote-MIT</code>（商/本地、7.44%、145.51×）；⑤ <code>Parakeet-v2+Sortformer-NC</code>（非商/本地、6.05%、2800×）；⑥ <code>GPT-4o-Transcribe-Cloud</code>（商/云端、5.80%、500×）。</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
@@ -2121,22 +2138,22 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ul>
-<li><strong>场景 S4</strong> 先排除云端与不满足题设授权要求的两项。余下四项中，Qwen3-ASR 缺少同条件 RTFx，另列为待测。Whisper 同时被 Canary 和 Parakeet v2 支配，后两者构成完整记录的前沿。若改为只比较 WER，则 Qwen3-ASR 的 5.59% 最低。</li>
+<li><strong>场景 S4</strong>。先排除云端与不满足题设授权要求的两项。Qwen3-ASR 缺少同口径的 WER 与 RTFx，无法确认是否满足八集错率约束。其余三项通过。Canary 和 Parakeet v2 都支配 Whisper，构成前沿。只比 WER 时，Canary 的 5.63% 最低。</li>
 </ul>
 </details>
 <p><a id="e14-14"></a></p>
 <h4 id="e14-14-heading">E14-14 <code>[★ 进阶 · 零 GPU 实验]</code>：Bradley-Terry 极大似然与 200 次自助法 95% 置信区间</h4>
-<p>运行 <code>chapter14_experiments.py</code> 复现 <code>E14-14</code>（种子 <code>2026</code>）：在 6 模型、共 600 场（每对 40 场）的盲听竞技场数据上，设真实实力 $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$，其中模型 1 与模型 2 刻意接近。按式 <a class="eq-ref" href="#eq-14-11">(14-11)</a>～<a class="eq-ref" href="#eq-14-15">(14-15)</a> 以阻尼牛顿法求无正则 MLE 及其梯度无穷范数，再执行 200 次非参数自助法重采样，给出各模型 Elo 评分与 95% CI 宽度，并判定第 1/2 名与第 2/3 名是否统计显著分离。</p>
+<p>运行 <code>chapter14_experiments.py</code> 复现 <code>E14-14</code>（种子 <code>2026</code>）：在 6 模型、共 600 场（每对 40 场）的盲听竞技场数据上，设真实实力 $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$，其中模型 1 与模型 2 刻意接近。按式 <a class="eq-ref" href="#eq-14-11">(14-11)</a>～<a class="eq-ref" href="#eq-14-15">(14-15)</a> 以阻尼牛顿法求无正则 MLE 及其梯度无穷范数，再执行 200 次非参数自助法重采样，给出各模型 Elo 评分与 95% CI 宽度，比较第 1、2 名与第 2、3 名各自的区间，说明仅凭区间是否重叠能否判定分差显著。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>先按<a class="eq-ref" href="#eq-14-12">式 (14-12)</a> 心算真实 Elo 差距：$400 / \ln 10 \approx 173.72$，故榜首与次名真差 $(1.10 - 0.42)\times 173.72 \approx 118$ 分（大于 CI 宽度，必分离），而模型 1 与模型 2 真差仅 $0.07 \times 173.72 \approx 12$ 分（远小于 CI 宽度，必然重叠且可能因抽样互换名次！）。</p>
+<p>先按<a class="eq-ref" href="#eq-14-12">式 (14-12)</a> 心算真实 Elo 差距：$400 / \ln 10 \approx 173.72$，故榜首与次名真差 $(1.10 - 0.42)\times 173.72 \approx 118$ 分，而模型 1 与模型 2 真差仅 $0.07 \times 173.72 \approx 12$ 分。有限样本下，估计分差和区间端点都会随抽样改变。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ul>
 <li><strong>收敛精度</strong>：阻尼牛顿法中心化梯度无穷范数达 <strong><code>1.18e-14</code></strong>，满足 KKT 一阶最优条件。</li>
 <li><strong>6 模型 Elo 估值与 CI 宽度</strong>：Elo 依次为 <strong><code>[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]</code></strong>（有限样本下模型 2 略反超模型 1）；200 次自助法 95% CI 宽度为 <code>[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]</code>。</li>
-<li><strong>显著性判定</strong>：第 1 名（<code>1177.3</code>）与第 2 名（<code>1068.0</code>）相差 <code>109.3</code> 分，区间完全分离（显著领先）；第 2 名与第 3 名（<code>1051.6</code>）仅差 <code>16.4</code> 分，区间大幅重叠（统计并列）。</li>
+<li><strong>区间判读</strong>。第 1、2 名（<code>1177.3</code>、<code>1068.0</code>）差 <code>109.3</code> 分，各自区间分离。第 2、3 名（<code>1068.0</code>、<code>1051.6</code>）差 <code>16.4</code> 分，各自区间重叠。仅凭重叠无法判定统计并列。对预先指定的一对模型，逐轮相减后看分差的 95% 区间是否包含零。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2213,7 +2230,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

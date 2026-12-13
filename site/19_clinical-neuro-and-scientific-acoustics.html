@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -528,7 +528,7 @@ window.MathJax = {
 <p><strong><code>[★★ 跨学科科学声学选修]</code> 与核心主线分工提示</strong>：原专题中的中文工程师核心必读模块——<strong>声调语言低码率 $f_0$ 坍塌与 <code>ToneUnit</code> 保调量化</strong>已前移归入 <strong><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">第 3 章 §3.3.4</a></strong>（图 80，<code>E03-19..20</code>），<strong>中英句内语码转换 BPE 膨胀与帧级 LAL 对齐</strong>已前移归入 <strong><a href="05_asr-translation-speaker.html#sec-5-2-5">第 5 章 §5.2.5</a></strong>（图 80b，<code>E05-19..20</code>）。本章纯粹聚焦打破“流利青年成人空气可听语音”温室假设的<strong>三大跨学科科学声学前沿</strong>：（1）无障碍口吃/构音障碍与临床呼吸听诊去混杂；（2）侵入式皮层脑电（ECoG）与 SPARC 构音运动学神经语音假体；（3）高频鸟鸣超声生物声学与 DCASE 工业旋转轴承故障检测。</p>
 </blockquote>
 <figure id="fig-138" class="book-figure"><a class="figure-original" href="../figures/fig138_concept_four_domain_shift_axes.png" title="点击查看原尺寸图"><img alt="图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景" src="../figures/fig138_concept_four_domain_shift_axes.png" /></a><figcaption>图138 打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-138">图 138</a> 把握跨学科声学迁移的物理诊断铁律：任何语音基础模型的跨界上限，取决于采样率 $f_s$、滤波频带、端点挂起窗与物理传感器载体是否同构——默认 <code>600 ms</code> VAD 会误截口吃静默阻塞，整句缓冲会令脑机语音失去对话交互感，而 <code>16 kHz / 80-Mel</code> 语音前端则会直接混叠高频鸟鸣并抹平轴承外圈冲击包络。本章包含 11 道零 GPU 实验（<a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>）与配套合成试听 WAV（<a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>）。</p>
+<p>读<a class="fig-ref" href="#fig-138">图 138</a> 把握跨学科声学迁移的物理诊断铁律：任何语音基础模型的跨界上限，取决于采样率 $f_s$、滤波频带、端点挂起窗与物理传感器载体是否同构——默认 <code>600 ms</code> VAD 会误截口吃静默阻塞，整句缓冲会令脑机语音失去对话交互感，未经抗混叠滤波就采样到 <code>8 kHz</code> 会让 <code>6.2 kHz</code> 鸟鸣折返，而 <code>16 kHz / 80-Mel</code> 前端的高频通道过宽，会模糊轴承调制边带。本章包含 11 道零 GPU 实验（<a href="../codes/chapters/ch19/chapter19_experiments.py"><code>chapter19_experiments.py</code></a>）与配套合成试听 WAV（<a href="../codes/chapters/ch19/examples/generate_ch19_audio.py"><code>generate_ch19_audio.py</code></a>）。</p>
 <h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 对应公式）"><table>
 <thead>
@@ -573,7 +573,7 @@ window.MathJax = {
 </blockquote>
 <p>面向上述系统性排斥，学术界与工业界推动了三项里程碑式无障碍工程：</p>
 <ul>
-<li><strong>Google Project Euphonia（<code>arXiv:2409.09190</code>，Jiang 等）</strong>：累计采集超过 <strong>150 万条非典型语音、覆盖约 3,000 名言语障碍说话人</strong>并扩展至西/日/法/印地语，实证证明仅需针对单名用户的轻量个性化微调（10～30 分钟个人语音与纠错回流），便能在重度构音障碍场景大幅压低词错率，远胜零样本通用大模型。</li>
+<li><strong>Google Project Euphonia（<code>arXiv:2409.09190</code>，Jiang 等）</strong>报告收录了<strong>约 2,000 名参与者的 120 万条非典型英语语音</strong>，其中 352,130 条的转录经过人工复核。研究者以 9 名唐氏综合征说话人为例，改用复核后的参考转录评测时，7 人的词错率下降，2 人上升。用复核后的转录训练模型时，9 人的总体改善未达统计显著。读这类结果时，要分清训练数据和评测参考分别发生了什么变化。</li>
 <li><strong>UIUC Speech Accessibility Project（SAP）与 Interspeech 2025 挑战赛（<code>arXiv:2507.22047</code>，Zheng 等）</strong>：联合五大科技机构构建涵盖 <strong>5 类病因的 415 小时、524 名说话人</strong>共享语料（携手 AImpower.org 纳入口吃数据），并将 <strong>SemScore（语义意图保留分）</strong> 与逐字 WER 并列评测，衡量辅助沟通中的真实意图理解。</li>
 <li><strong>口吃识别与事件检测统一 LLM（<code>arXiv:2505.22005</code>）与经典临床评测语料</strong>：前者在 AS-70 上融合 CTC 软提示与<strong>口吃事件检测（SED）</strong>分支，显著压低阻塞与重复幻觉；研究端常用开放评测底座还包括 <strong><code>SEP-28k</code></strong>（<code>arXiv:2102.12394</code>，2.8 万段口吃事件标注）、构音障碍基准 <strong><code>TORGO</code></strong> 与 <strong><code>UASpeech</code></strong>、失语症语料 <strong><code>AphasiaBank</code></strong>，以及呼吸肺音基准 <strong><code>ICBHI 2017</code></strong>。</li>
 </ul>
@@ -584,7 +584,7 @@ window.MathJax = {
 <li><strong>元音三角形面积（VSA）塌缩手算</strong>：在 $(F_1, F_2)$ 共振峰平面上取健康成人三顶点 <code>/a/=(730, 1090)</code>、<code>/i/=(270, 2290)</code>、<code>/u/=(300, 870)</code>（单位 Hz）。用二维鞋带行列式公式计算面积：
    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
    当构音障碍使三顶点收缩至 <code>/a/=(560, 1280)</code>、<code>/i/=(390, 1760)</code>、<code>/u/=(410, 1160)</code>，同一公式算得 $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$，可用发音辨识空间骤缩 <strong>$85.03\%$</strong>。</li>
-<li><strong>临床混杂捷径（Coppock 2024 机制）极简直观例</strong>：设医院队列中 $85\%$ 的阳性患者使用诊室麦克风 A 录音（高频衰减、底噪高），而 $85\%$ 的健康对照在家使用手机 B 录音。即使两类人的咳嗽声本身毫无病理区别，一台只识别“是不是麦克风 A”的分类器在随机拆分测试集上依然能轻松拿走接近 $0.85$ 的高 ROC-AUC；一旦换到设备均衡或设备反转的新医院，该分类器瞬间失明。</li>
+<li><strong>设备混杂的模拟算例</strong>：设医院队列中 $85\%$ 的阳性患者使用诊室麦克风 A 录音（高频衰减、底噪高），而 $85\%$ 的健康对照在家使用手机 B 录音。即使两类人的咳嗽声本身毫无病理区别，一台只识别“是不是麦克风 A”的分类器在随机拆分测试集上依然能轻松拿走接近 $0.85$ 的高 ROC-AUC；一旦换到设备均衡或设备反转的新医院，该分类器瞬间失明。</li>
 </ol>
 <h3 id="sec-19-1-3">19.1.3 零跳步数学推导：自适应端点保持、构音中心化比率与混杂 AUC 审计</h3>
 <h4 id="sec-1">1. 口吃阻塞截断概率与句法—障碍联合自适应挂起</h4>
@@ -691,13 +691,13 @@ window.MathJax = {
 <td><strong>RespLLM</strong></td>
 <td>2024, <code>arXiv:2410.05361</code></td>
 <td>跨模态注意力＋指令微调临床音频 LLM，联合输入呼吸音频与患者人口学/症状病史</td>
-<td>实证揭示<strong>纯音频单独输入明显弱于“音频＋临床上下文”多模态联合推理</strong></td>
+<td>表 2 的七个源任务上，跨任务训练的 RespLLM 平均 AUROC 为 0.8072，逐任务训练的纯音频基线为 0.6597。输入与训练方式均不同</td>
 </tr>
 <tr>
 <td><strong>心肺声学基础模型探针</strong></td>
 <td>2025, <code>arXiv:2504.18004</code> / <code>2505.20745</code></td>
-<td>在心音图（PCG）与肺部听诊上系统探测 HuBERT、wav2vec 2.0、WavLM、Whisper 等语音基础模型</td>
-<td>定位哪些隐藏层最完整地保留心率周期、心脏杂音与哮鸣/湿啰音等心肺声学线索</td>
+<td>前者冻结 AST、BYOL-A、M2D、BEATs、OPERA-CT，在四项心音和呼吸音任务上比较表征</td>
+<td>后者逐层探测 HuBERT、wav2vec 2.0、WavLM、Whisper 和两种 CLAP，用心音图（PCG）估计心率</td>
 </tr>
 <tr>
 <td><strong>Bridge2AI-Voice &amp; MARVEL</strong></td>
@@ -716,9 +716,9 @@ window.MathJax = {
 <blockquote>
 <p><strong>科学严谨性与医疗合规警示盒（Coppock 等 2024 混杂审计与非诊断声明）</strong>：</p>
 <ol>
-<li><strong>“聪明汉斯”混杂快捷学习陷阱（Coppock 等，<em>Nature Machine Intelligence</em>, 2024）</strong>：对英国政府逾 <strong>67,000 条</strong>真实人群录音的大规模审计表明，此前文献中广受赞誉的 $>85\%$ AUC 咳嗽新冠分类器大多学到了<strong>招募偏置、自报症状混杂、环境背景噪声与智能手机麦克风硬件指纹</strong>，而非真正的呼吸道病毒声学病理特征。一旦严格控制上述混杂变量，音频分类器的筛查性能反而不如简单的症状问询表。任何临床声学研发都须强制执行<strong>说话人隔离（Subject-Disjoint）、设备隔离（Device-Disjoint）与医疗机构隔离（Site-Disjoint）</strong>测试划分，使用式 <a class="eq-ref" href="#eq-19-4">(19-4)</a> 与 <a class="eq-ref" href="#eq-19-5">(19-5)</a> 审计嵌入特征对设备/噪声的可预测性，并始终以非音频临床基线作对照。</li>
-<li><strong>双重生物识别隐私边界（PII + PHI）</strong>：原始人类语音乃至短促的咳嗽与呼吸声，同时具备<strong>声纹身份重识别能力（PII）</strong>与<strong>受保护健康状态敏感属性（PHI）</strong>，双重触及美国 HIPAA 与欧盟 GDPR 生物特征条款（合规与声纹脱敏机制详见第 17 章 §17.5）。工程系统应优先在端侧提取不可逆嵌入或采用 MARVEL 式的派生特征接口，避免云端明文留存原始呼吸录音。</li>
-<li><strong>明确非诊断免责与 FDA SaMD 监管底线</strong>：本章介绍的全部临床声学模型、统计探针与零 GPU 仿真代码<strong>仅限学术研究、教学机理演示与早期筛查辅助探索，不构成任何医疗诊断、治疗建议或临床决策依据，不得替代执业医师的正式检查与诊断</strong>。任何试图进入临床实践的产品均须通过医疗器械软件（如 FDA SaMD 与预设变更控制计划 PCCP）的多中心前瞻性临床试验、跨年龄/性别/口音/手机型号校准与监管审批，且应明确限定在临床医生辅助分诊定位之内。</li>
+<li><strong>混杂与预测</strong>。<a href="https://www.nature.com/articles/s42256-023-00773-8">Coppock 等（2024）</a>分析了英国 67,842 人的录音和 PCR 结果。按年龄、性别和自报症状匹配后，音频分类器区分新冠感染状态的能力下降，实际筛查比较中未优于症状问卷。录音环境仍可能混杂结果。<code>E19-03</code> 的设备偏移是教学假设，原研究没有把剩余差异归因于某种麦克风。</li>
+<li><strong>验证与隐私</strong>。分别留出说话人、设备和机构，用式 <a class="eq-ref" href="#eq-19-4">(19-4)</a> 与 <a class="eq-ref" href="#eq-19-5">(19-5)</a> 检查设备信息泄漏，并与非音频基线比较。录音和派生特征都需评估再识别风险。核对 HIPAA 时先确认适用主体，核对 GDPR 第 9 条时区分健康数据和用于唯一识别个人的生物识别数据。</li>
+<li><strong>使用边界</strong>。本章仿真仅供教学和研究，不能用来诊断或指导治疗。临床转化前需按预期用途评估风险与适用监管路径。在美国，应分别核查软件是否属于医疗器械及预设变更控制计划（FDA PCCP）的适用性。</li>
 </ol>
 </blockquote>
 <h3 id="sec-19-1-5">19.1.5 失效边界</h3>
@@ -758,7 +758,7 @@ window.MathJax = {
 <td>贴附于大脑皮层表面</td>
 <td>有创开颅</td>
 <td>高（毫米级皮层局部电位）</td>
-<td><code>80 ms</code> 流式发声首包 <code>~210 ms</code></td>
+<td>解码步长 <code>80 ms</code>，<code>E19-05</code> 首音预算 <code>210 ms</code></td>
 </tr>
 <tr>
 <td><strong>脑磁图（MEG）</strong></td>
@@ -787,9 +787,10 @@ window.MathJax = {
 <p>这一物理事实直接连接了神经语音接口与下一代超低码率语音编码器两条前沿支线：</p>
 <ul>
 <li><strong>两条路线的共同原点（2023）</strong>：Willett 等（<em>Nature</em> 620, 1031–1036, 2023）以 <code>doi:10.1038/s41586-023-06377-x</code> 存档在皮层内微电极上把瘫痪受试者的意图语音解码到 <strong>62 词/分</strong>，确立了"高信噪比单神经元 → 大词表文本"路线；同期的 Metzger 等（<em>Nature</em> 620, 1037–1046, 2023）以 <code>doi:10.1038/s41586-023-06443-4</code> 存档用高密度 ECoG 达到 <strong>78 词/分</strong>，并同时驱动口型与表情的数字人。两篇工作把"微电极 vs ECoG"作为后续所有神经语音系统必须交代的坐标原点，也给出了本节的速率参照。</li>
-<li><strong>有创神经假体突破流式延迟墙</strong>：Card 等（<em>NEJM</em>, 2024）在重度 ALS 患者运动皮层植入微电极阵列，仅需约 $30\ \mathrm{min}$ 校准即支持 <strong>125,000 词大词表、约 $32\ \mathrm{WPM}$</strong> 的高精度文本解码。然而，早期脑机语音合成往往需要等待整句说完才能输出声音，带来长达数秒的交互停滞。2025 年，Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）在高密度皮层脑电（ECoG）上引入<strong>循环神经换能器（Recurrent Neural Transducer）</strong>，以 <strong>$80\ \mathrm{ms}$ 因果增量</strong>把意图言语实时流式解码为连续、大词表、个性化的合成语音，首次将脑机发声延迟压入 <strong>1 秒以内</strong>，彻底打通了实时自然对话的可能。</li>
-<li><strong>无创脑磁/脑电与共享因果子空间</strong>：Meta 团队 d'Ascoli 等（<code>arXiv:2412.17829</code>）在 <strong>723 名受试者、逾 500 万词</strong>的无创记录上验证了跨人群对数线性缩放规律，并证实 MEG 信息密度远高于头皮 EEG；随后 Lévy 等（<code>2502.17480</code>）的 Brain2Qwerty v1 打字式脑转文模型在 MEG 上取得平均 CER $32\%$（最优 $19\%$），EEG 为 $67\%$；Zhang 等（<code>2608.18114</code>）的 Brain2Qwerty v2 自然句解码（仅 MEG，9 名受试者）报告平均 WER $39\%$（最优 $22\%$），与 v1 的 CER 口径不同。2026 年的机理可解释性研究（<code>2602.01247</code>、<code>2609.31992</code>）进一步借跨模式激活修补证明，<strong>有声朗读、无声口型默念与纯想象言语共享紧凑的连续因果流形</strong>。</li>
-<li><strong>表面肌电（sEMG）无声语音接口</strong>：相比头皮 EEG，贴附于面部和颈部的 sEMG 传感器无需开颅，却能以高得多的信噪比捕捉无声口型运动时的肌肉电势。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）直接把 sEMG 映射到自监督语音表征（S3）实现端到端无声语音合成（已在 ALS 受试者上验证）；<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）通过预训练期随机通道丢弃让极简穿戴阵列保持清晰可懂度；<code>arXiv:2603.11877</code> 则系统梳理了大语言模型如何借潜语义对齐弥补肌电信号稀疏性。</li>
+<li><strong>从脑信号到文字</strong>。<a href="https://www.nejm.org/doi/10.1056/NEJMoa2314132">Card 等（2024）</a>研究了 1 位因 ALS 出现重度构音障碍的参与者。首日采集 30 分钟皮层信号用于校准，测试词表有 50 词。次日再增加 1.4 小时训练数据，词表才扩至 125,000 词。约 32 WPM 是后续自主对话时的交流速率。</li>
+<li><strong>从脑信号到语音</strong>。<a href="https://www.nature.com/articles/s41593-025-01905-6">Littlejohn 等（2025）</a>在另一位参与者的高密度皮层脑电（ECoG）信号上使用循环神经换能器，每隔 80 ms 解码一次，连续合成个性化语音。这个步长只说明更新频率。下文另设各模块耗时来估算首音延迟。</li>
+<li><strong>无创脑磁与脑电解码</strong>。d'Ascoli 等（<code>arXiv:2412.17829</code>）分析了 <strong>723 名受试者、约 500 万词</strong>的记录，发现单词解码表现随训练数据量近似对数线性增长，MEG 比 EEG 更容易解码。打字任务中，Brain2Qwerty v1（<code>2502.17480</code>）的 MEG 平均 CER 为 $32\%$（最佳 $19\%$），EEG 为 $67\%$。v2（<code>2608.18114</code>）对 9 人 MEG 报告平均 WER $39\%$（最佳 $22\%$），计量单位不同。另两项研究（<code>2602.01247</code>、<code>2609.31992</code>）用激活修补探查解码器内部有声、无声口型与想象言语的共享表征。</li>
+<li><strong>表面肌电（sEMG）无声语音接口</strong>。<strong><code>emg2speech</code></strong>（Gowda 等，<code>2510.23969</code>）将口面部肌电映射至自监督语音表征（S3），展示了一名肌萎缩侧索硬化症（ALS）参与者无声构音时的语音合成。<strong><code>EMG-to-Speech with Fewer Channels</code></strong>（<code>2602.06460</code>）在 8 通道预训练时随机丢弃通道，再用 4～6 通道微调，表现优于从头训练。综述 <code>arXiv:2603.11877</code> 讨论如何用语言模型提供先验，缓解生理信号稀疏问题。</li>
 <li><strong>从构音物理出发的语音编码（SPARC 与 Sylber 2.0）</strong>：UC Berkeley 团队提出的 <strong>SPARC</strong>（Cho 等，<code>arXiv:2406.12998</code>，<em>IEEE JSTSP</em> 2024）直接从原始语音反演 <strong>12 路类似电磁构音仪（EMA）的物理声道运动轨迹</strong>（$50\ \mathrm{Hz}$）外加 <strong>2 路主声源特征</strong>（基频与响度，合共 14 维标准构音特征，另可附周期性辅助声源）与解耦说话人嵌入，再用构音声码器零样本跨说话人、跨语种高保真重建语音。紧随其后的 <strong>Sylber</strong>（<code>2410.07168</code>）与 <strong>Sylber 2.0</strong>（<code>2601.22306</code>）进一步将构音平滑归纳偏置推进至<strong>约 $4\sim 5\ \mathrm{Hz}$ 的音节级速率</strong>，在不牺牲发音连贯性的前提下把语音 token 序列压缩了一个数量级。</li>
 </ul>
 <h3 id="sec-19-2-2">19.2.2 极小手算玩具例：80 ms 流式 ECoG 延迟预算与 SPARC/Sylber 速率对比</h3>
@@ -827,7 +828,7 @@ window.MathJax = {
 <p><strong>三步读<a class="fig-ref" href="#fig-139">图 139</a>（承上启下总览 §19.2 与 §19.3）</strong>：</p>
 <ol>
 <li>先看左栏 <code>(a)</code> 上部：SPARC 将声道与声源解耦为 $50\ \mathrm{Hz}$ 14 维构音轨迹，Sylber 2.0 进一步沿音节边界压缩 $11\times$ 至 $4.5\ \mathrm{Hz}$。</li>
-<li>再看左栏 <code>(a)</code> 下部与三色延迟尺：Littlejohn 2025 的 $80\ \mathrm{ms}$ 因果步进将首包压至 <code>~210 ms</code>（跨入 <code>&lt;1 s</code> 对话窗，较整句快 <code>17×</code>），并与 <code>&lt;5 ms</code> 助听器声学反馈墙严格区隔（相差 <code>~42×</code>，属不同生理闭环）。</li>
+<li><a class="fig-ref" href="#fig-139">图 139</a>(a) 下方用 Littlejohn 等的 <code>80 ms</code> 解码步长做算例。再加本节假设的 <code>130 ms</code> 管线耗时，首音预算是 <code>210 ms</code>。与助听器的 <code>5 ms</code> 参考值比较时，注意两者对应不同的反馈回路。</li>
 <li>最后顺势向右过渡到右栏 <code>(b)</code>：预告下一节如何将 <code>0–8 kHz</code> 人声窄门拓宽至 <code>32–96 kHz</code>（辅以逐通道能量归一化 PCEN 抗野外风噪），分别支撑生物声学 Perch 2.0 与工业 DCASE 异常监测。</li>
 </ol>
 <h3 id="sec-19-2-4">19.2.4 神经语音、sEMG 与构音编码前沿对照表</h3>
@@ -844,14 +845,14 @@ window.MathJax = {
 <tr>
 <td><strong>皮层内微电极阵列</strong></td>
 <td>Card 等（<em>NEJM</em>, 2024）</td>
-<td>有创高信噪比单神经元尖峰脉冲</td>
-<td>ALS 患者约 30 min 校准，支持 <strong>125,000 词</strong>词表与约 $32\ \mathrm{WPM}$ 对话速度</td>
+<td>皮层内神经活动</td>
+<td>首日 30 分钟校准数据对应 50 词。次日另加 1.4 小时，扩至 125,000 词。后续对话约 32 WPM</td>
 </tr>
 <tr>
 <td><strong>高密度 ECoG 流式脑机语音</strong></td>
-<td>Littlejohn、Anumanchipalli、Chang 等（<em>Nature Neuroscience</em>, 2025）</td>
-<td>皮层表面高密度阵列＋循环神经换能器</td>
-<td><strong>$80\ \mathrm{ms}$ 因果增量</strong>连续流式输出个性化语音，端到端延迟压至 <strong>$\lt 1\ \mathrm{s}$</strong></td>
+<td>Littlejohn 等（<em>Nature Neuroscience</em>, 2025）</td>
+<td>皮层表面高密度阵列与循环神经换能器</td>
+<td>每隔 80 ms 更新一次个性化语音解码，首音预算另见 <code>E19-05</code></td>
 </tr>
 <tr>
 <td><strong>无创 MEG / EEG 跨人群解码</strong></td>
@@ -881,7 +882,7 @@ window.MathJax = {
 </table></div>
 <h3 id="sec-19-2-5">19.2.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：无创头皮 EEG 受到颅骨低通衰减与空间容积传导的物理制约，在开放词表连续自然发声上仍存在显著字符错率鸿沟（Brain2Qwerty 中 EEG 约 $67\%$ CER 远弱于 MEG 的 $32\%$）；sEMG 无声接口对电极位移、出汗阻抗变化高度敏感；而纯低频构音编码（如 SPARC/Sylber）虽擅长压缩人类发音，却无法忠实表达超出人类声道物理模型的非语音宽带音效与复调音乐。</p>
+<p><strong>本节失效边界</strong>。头皮 EEG 受到颅骨低通衰减与容积传导的影响。在 Brain2Qwerty 的打字任务中，EEG 的平均字符错误率约为 $67\%$，MEG 约为 $32\%$。这组数据无法说明自主发声的解码效果。sEMG 无声接口对电极位移和出汗引起的阻抗变化敏感。低频构音编码（如 SPARC/Sylber）适于压缩人类发音，难以忠实表达非语音宽带音效与复调音乐。</p>
 </blockquote>
 <hr />
 <h2 id="sec-19-3">19.3 <code>[★★ 进阶选读]</code> 域偏移轴四：生物声学与工业旋转机械声学异常检测</h2>
@@ -915,17 +916,17 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <figure id="fig-82" class="book-figure"><a class="figure-original" href="../figures/fig82_ch18_neuro_bio_domain_shift.png" title="点击查看原尺寸图"><img alt="图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠" src="../figures/fig82_ch18_neuro_bio_domain_shift.png" /></a><figcaption>图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠</figcaption></figure>
 <p><strong>三步读<a class="fig-ref" href="#fig-82">图 82</a></strong>：本图串联 §19.2 与 §19.3 的两道核心物理门槛。</p>
 <ol>
-<li>先看左图 <code>(a)</code>（对应 <code>E19-05</code>）：对照 $1{,}000\ \mathrm{ms}$ 亚秒级自然对话红虚线，离线整句批处理（$3{,}630\ \mathrm{ms}$）远超阈值，滑窗 $500\ \mathrm{ms}$ 准流式降至 $630\ \mathrm{ms}$，而 Littlejohn 2025 的 $80\ \mathrm{ms}$ 因果步进叠加 $130\ \mathrm{ms}$ 管线仅耗时 $210\ \mathrm{ms}$（较整句压低 $17.3\times$）。</li>
+<li>先看<a class="fig-ref" href="#fig-82">图 82</a>(a) 的 <code>E19-05</code> 仿真。以 <code>1,000 ms</code> 虚线为参考，整句缓存需 <code>3,630 ms</code>，<code>500 ms</code> 滑窗需 <code>630 ms</code>，<code>80 ms</code> 步进加假设的 <code>130 ms</code> 管线需 <code>210 ms</code>。首尾两项的比值约为 <code>17.3×</code>，这里比较的是三种等待策略。</li>
 <li>再看右图 <code>(b)</code>（对应 <code>E19-08</code>）：以 $4\ \mathrm{kHz}$ 折叠临界红虚线为镜面，上方青绿实线是 $32\ \mathrm{kHz}$ 真值鸟鸣（$4.2\sim 6.2\ \mathrm{kHz}$），下方灰带中的锈红点划线则是 $8\ \mathrm{kHz}$ 窄带采样折叠出的“幽灵倒影”（$1.8\sim 3.8\ \mathrm{kHz}$）。</li>
 <li>最后盯住红箭头：最高频点 $6.2\ \mathrm{kHz}$ 恰好镜像翻折为最低谷 $1.8\ \mathrm{kHz}$，叠加 80 维梅尔在 $6\ \mathrm{kHz}$ 处 $6.7\times$ 的带宽展宽，直接说明为何不能照搬人声前端做生态声学。</li>
 </ol>
 <h4 id="sec-2-3">2. Perch 2.0 “麻鳽教训”与细粒度原型跨类群迁移几何</h4>
-<p>为什么纯音频自监督表征在生物声学长尾物种上常常不及细粒度监督模型？Google 团队在 <strong>Perch 2.0</strong>（<code>arXiv:2508.04665</code> 与 <code>2512.03219</code>）中总结出了发人深省的<strong>“麻鳽教训（The Bittern Lesson）”</strong>——名称既致敬人工智能经典论述 <em>The Bitter Lesson</em>，又巧借隐蔽湿地鸟类麻鳽（Bittern）作双关。</p>
-<p>将覆盖 <strong>14,597 个物种</strong>的多类群细粒度分类监督与自蒸馏、原型学习及声源预测结合后，模型学到的并非窄域鸟类标签，而是各向同性的通用声学流形——即便训练集中几乎不含海洋生物标签，冻结嵌入仍能零/少样本迁移至海洋哺乳动物与水下珊瑚礁声景并刷新记录。</p>
+<p><strong>Perch 2.0</strong> 的论文（<code>arXiv:2508.04665</code>）把细粒度物种分类对生物声学迁移的启发称作<strong>“麻鳽教训（The Bittern Lesson）”</strong>。一个检验办法是看陆生动物录音上训练的特征能否迁移到水下录音。后续研究（<code>2512.03219</code>）直接考察了这种迁移。</p>
+<p>Perch 2.0 在 <strong>14,597 个物种</strong>上做有监督预训练，并结合自蒸馏、原型学习和声源预测。训练数据里几乎没有海洋哺乳动物录音。后续研究用少量带标签的水下录音训练线性分类器，在所测多数任务上，Perch 2.0 嵌入优于比较对象。这支持少样本迁移，表征是否各向同性还需另测。</p>
 <p>实验 <code>E19-09</code> 用预设的线性投影模拟两类表征。记<strong>投影矩阵</strong>的奇异值为 $\{\sigma_1,\dots,\sigma_D\}$，用参与率 $r_{\mathrm{eff}}=(\sum_j \sigma_j^2)^2/\sum_j \sigma_j^4$ 表示其有效秩。全部奇异值相等且非零时得到 $D$，仅一个非零时得到 $1$。</p>
 <p>粗粒度模型有两个奇异值为 $1$，其余十四个为 $0.08$，故 $r_{\mathrm{eff}}=(2+14\times 0.08^2)^2/(2+14\times 0.08^4)\approx2.18259$。若输入协方差为单位阵且无噪声，输出协方差的谱为 $\sigma_j^2$。误将该谱代回同一式子只得 $2.00115$。实际观测的协方差还取决于输入分布与加性噪声。</p>
 <p>细粒度模型设定 $16$ 个相等的非零奇异值，有效秩为 $16$。在本次仿真中，未见海洋类群的 5-shot 原型分类准确率由粗粒度的 $55.33\%$ 升至 $98.67\%$，按未舍入结果相差 $43.33$ 个百分点。</p>
-<p>与之互补，地球物种计划推出的 <strong>NatureLM-audio</strong>（<code>arXiv:2411.07186</code>）把微调后的 BEATs 编码器接入 Llama-3.1-8B-Instruct，在生物声学、语音与音乐混合图文对上训练并发布 <code>BEANS-Zero</code>，证明人声与音乐知识向跨物种计数与生命阶段问答正向迁移；2026 年 10 月推出的 <strong><code>BEANS-Next</code></strong>（<code>arXiv:2610.10663</code>，<strong>45 项任务 / 37,718 条样本</strong>）与鸟类大规模开放评测集 <strong><code>BirdSet</code></strong>（<code>arXiv:2403.10380</code>，逾 52 万段焦距录音与 8 处声景）进一步统一了生物声学多模态评测标尺。</p>
+<p>地球物种计划的 <strong>NatureLM-audio</strong>（<code>arXiv:2411.07186</code>）将微调的 BEATs 编码器接入 Llama-3.1-8B-Instruct，用生物声学、语音与音乐的音频和文本配对训练，再用 <code>BEANS-Zero</code> 检验对未见物种的泛化能力。<strong><code>BEANS-Next</code></strong>（<code>arXiv:2610.10663</code>）的<a href="https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next">测试集</a>包含 45 项任务、37,718 条样本。鸟声基准 <strong><code>BirdSet</code></strong>（<code>arXiv:2403.10380</code>）则用超过 52 万段聚焦录音训练，在 8 个声景数据集上评测。</p>
 <h4 id="sec-3-2">3. 轴承 BPFO 域偏移反例与 DCASE Task 2 异常检测</h4>
 <p>工业旋转机械故障诊断的经典振动力学与包络解调全推导属于姊妹篇《麦克风阵列信号处理》（MASP 第 13 章）范畴；本节仅将其作为<strong>高频窄带域偏移的物理反例</strong>接入音频基础模型框架。工厂难以在停机前攒齐带标签故障录音，<strong>DCASE Task 2</strong> 因此界定为<strong>无监督异常声检测（UASD）</strong>：训练期仅给正常录音，测试期须在负载、转速或环境噪声<strong>域偏移</strong>下识别早期异常。</p>
 <blockquote>
@@ -947,15 +948,15 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 &= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{19-14}$$</p>
 <p>上式第一项 $d_{\mathrm{base}}^2$ 为源域正常基准分，第三项 $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ 则是域偏移膨胀惩罚项。只要工况偏移在正常方差较小的特征轴上具有非零分量，$\Delta_{\mathrm{shift}}$ 就会急剧放大，把大批目标域正常样本的异常分推高至源域故障样本之上，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。</p>
-<p>针对这一痛点，<strong>DCASE 2024–2025（<code>2406.07250</code>、<code>2506.10097</code>）“First-Shot”赛道</strong>推动了无需针对单台机器人工调参的子簇/目标少样本双中心最小距离适配：</p>
+<p><strong>DCASE 2024–2025（<code>2406.07250</code>、<code>2506.10097</code>）“First-Shot”赛道</strong>要求模型面对新机器类型时无需逐类调节超参数。下面用一种双中心方法说明怎样利用少量目标域正常样本。源域与目标域各估计一个中心，共用源域协方差，取两个平方马氏距离的较小值。</p>
 <p id="eq-19-15" class="equation-anchor">$$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{19-15}$$</p>
-<p>而 <strong>DCASE 2026（<code>arXiv:2606.01578</code>）“噪声感知（Noise-Aware）”双通道赛道</strong>更进一步引入了<strong>近场目标麦＋远场车间环境参考麦</strong>的同步采集架构。这恰与第 15 章的多麦克风阵列前端无缝呼应：利用远场参考麦抵消突发车间环境噪声子空间，即可从根源消除外部干扰引发的误报。</p>
+<p><strong>DCASE 2026 噪声感知赛道</strong>（<code>arXiv:2606.01578</code>）允许使用在目标机器近处和远处同步采集的双通道音频。远端通常拾取更多环境噪声、较弱的机器直达声，可用作第 15 章多麦克风前端的噪声参考。若异常声也进入参考通道，相减可能削弱异常线索。应在相同工况和相同阈值下，与单麦基线同时比较误报和漏报。</p>
 <p>实验 <code>E19-11</code> 完整验证了式 <a class="eq-ref" href="#eq-19-14">(19-14)</a> 与 <a class="eq-ref" href="#eq-19-15">(19-15)</a>：源域马氏检测 $\mathrm{pAUC}_{0.1} = 1.0000$，在混合工况域偏移下因解析膨胀项 $\Delta_{\mathrm{shift}} = 62.58$（实测 $60.17$）骤跌至 <strong>$0.6957$</strong>，PCA-AE AUC 同步跌至 $0.7175$。</p>
 <p>引入 16 条目标域正常参考执行双中心适配后，马氏 $\mathrm{pAUC}_{0.1}$ 立即回升至 <strong>$0.9997$</strong>，PCA-AE AUC 恢复 $1.0000$；在高强车间噪声突袭下，DCASE 2026 双麦噪声抵消更将单麦崩溃的 $\mathrm{pAUC}_{0.1}$ 由 <strong>$0.5432$</strong> 拉升至 <strong>$0.9937$</strong>。</p>
 <figure id="fig-82b" class="book-figure"><a class="figure-original" href="../figures/fig82b_ch18_industrial_dcase_shift.png" title="点击查看原尺寸图"><img alt="图82b DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比" src="../figures/fig82b_ch18_industrial_dcase_shift.png" /></a><figcaption>图82b DCASE 2025 轴承工况域偏移与 16 样本双中心适配及 DCASE 2026 双麦空间抵消 pAUC 对比</figcaption></figure>
 <p><strong>三步读<a class="fig-ref" href="#fig-82b">图 82b</a></strong>：本图独立聚焦工业轴承异常检测的两类现场失效（对应 <code>E19-11</code>，均以虚线 <code>随机 0.50</code> 为底线）。</p>
 <ol>
-<li>先看左图 <code>(a)</code>（DCASE 2025 工况偏移）：无偏移源域 $\mathrm{pAUC}_{0.1}$ 达 $1.0000$；混入负载/转速偏移且未适配时，检测率骤跌 $-0.3043$ 至 $0.6957$；仅用 $16$ 条目标正常样本建立双中心最小距离，即可拉回 $0.9997$。</li>
+<li>先看左图 <code>(a)</code>（DCASE 2025 工况偏移）：无偏移源域 $\mathrm{pAUC}_{0.1}$ 达 $1.0000$；混入负载/转速偏移且未适配时，该指标下降 $0.3043$ 至 $0.6957$；仅用 $16$ 条目标正常样本建立双中心最小距离，即可拉回 $0.9997$。</li>
 <li>再看右图 <code>(b)</code>（DCASE 2026 强车间噪声）：强环境噪声下单一近场麦的 $\mathrm{pAUC}_{0.1}$ 崩塌至近乎随机的 $0.5432$；接入远场参考麦作空间噪声抵消后净救 $+0.4505$，跃升至 $0.9937$。</li>
 <li>最后综合左右两图得出工业落地铁律：少样本工况重校准解决“机器自身变工况”，双麦参考抵消解决“周围环境突降强噪”。</li>
 </ol>
@@ -1050,7 +1051,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <td><strong>Google Perch 2.0</strong></td>
 <td>Google Research / DeepMind（<code>2508.04665</code> / <code>2512.03219</code>）</td>
 <td><strong>14,597 物种</strong>细粒度监督＋自蒸馏＋原型学习＋声源预测</td>
-<td>“麻鳽教训”：极细粒度监督表征在零/少样本水下珊瑚礁与海洋哺乳动物任务上显著领先</td>
+<td>用少量带标签的水下录音训练线性分类器后，Perch 2.0 嵌入在多数受测任务上优于对照</td>
 </tr>
 <tr>
 <td><strong>DCASE 2024–2026 Task 2</strong></td>
@@ -1068,7 +1069,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 </table></div>
 <h3 id="sec-19-3-5">19.3.5 失效边界</h3>
 <blockquote>
-<p><strong>本节失效边界</strong>：对高于 $4\ \mathrm{kHz}$ 的高频鸟鸣、超声回声定位或工业金属高频共振信号，直接复用 $16\ \mathrm{kHz}$ / 80 维人声梅尔前端会引发不可逆混叠折叠或逾 $6.7\times$ 的高频带宽模糊；而在工业无监督异常检测中，若仅凭单一工况源域拟合马氏协方差且缺乏少样本目标域适配或远场环境参考通道，工厂换载、变速与邻机突噪造成的分布偏移将令 $\mathrm{pAUC}_{0.1}$ 迅速恶化。</p>
+<p><strong>本节失效边界</strong>：未经抗混叠滤波降采样到 8 kHz 时，超过 $4\ \mathrm{kHz}$ 的鸟鸣会折返。以 $16\ \mathrm{kHz}$ 采样时，6.2 kHz 鸟鸣仍在带内，但 80 维梅尔前端在 6 kHz 处的带宽约为 300 Hz 处的 $6.7\times$，可能掩盖细节。在工业无监督异常检测中，若仅凭单一工况源域拟合马氏协方差且缺乏少样本目标域适配或远场环境参考通道，工厂换载、变速与邻机突噪造成的分布偏移将令 $\mathrm{pAUC}_{0.1}$ 迅速恶化。</p>
 </blockquote>
 <hr />
 <h2 id="sec-19-4">19.4 四轴域偏移失效边界总表与 11 道零 GPU 练习（E19-01 ～ E19-11）</h2>
@@ -1133,7 +1134,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <tr>
 <td><strong>[T3 实验] 代码实验</strong></td>
 <td><a href="#e19-03">E19-03</a>、<a href="#e19-04">E19-04</a>、<a href="#e19-09">E19-09</a>、<a href="#e19-10">E19-10</a></td>
-<td>语义 VQ 坍塌 vs ToneUnit、Coppock 混杂去偏、呼吸特征探针、Perch 2.0 迁移、BPFO 包络谱</td>
+<td>设备混杂模拟、呼吸特征探针、Perch 2.0 迁移、BPFO 包络谱</td>
 </tr>
 <tr>
 <td><strong>[T4 系统] 系统设计</strong></td>
@@ -1191,7 +1192,7 @@ $$</p>
 <p>（2）$35$ 词在 $140\ \mathrm{WPM}$ 下仅需 $35 / 140 \times 60 = 15.0\ \mathrm{s}$，可完整装入 $30\ \mathrm{s}$ 窗口；而在 $48\ \mathrm{WPM}$ 下持续 $35 / 48 \times 60 = 43.75\ \mathrm{s}$，硬切 $30\ \mathrm{s}$ 会丢弃 $(43.75 - 30) / 43.75 \approx 31.43\%$ 的句尾内容。无障碍语音识别必须解除刚性固定窗并适配个性化声学分布。</p>
 </details>
 <p><a id="e19-03"></a></p>
-<h4 id="e19-03-heading">E19-03：<code>[T3 实验]</code> Coppock（2024）临床设备混杂捷径复现与正交去混杂</h4>
+<h4 id="e19-03-heading">E19-03：<code>[T3 实验]</code> 临床设备混杂模拟与正交去混杂</h4>
 <p><strong>题目</strong>：在 $400$ 训练样本与 $400$ 测试样本的临床呼吸声学仿真中，真实病理效应较弱（效应量 $0.55$），但训练集内设备型号与阳性标签以 $0.90$ 概率强绑定（设备偏移幅度 $3.2$）。</p>
 <p>分别在随机同分布测试集、设备均衡测试集与设备标签反转医院测试集上，按<a class="eq-ref" href="#eq-19-4">式 (19-4)</a> 评估朴素岭分类器与<a class="eq-ref" href="#eq-19-5">式 (19-5)</a> 类内正交投影去混杂后的 AUC，同时测算两模型预测设备型号的泄漏 AUC。</p>
 <details class="tutorial-disclosure tutorial-hint">
@@ -1292,7 +1293,7 @@ $$</p>
 <ul>
 <li><strong>解题抓手</strong>：先把固定后段四项相加得 $130\ \mathrm{ms}$，再分别加上各模式的等待增量（$80 / 500 / 3500\ \mathrm{ms}$）。计算 $\mathrm{RTF}_{\mathrm{causal}}$ 时只含三项计算耗时（不含播放缓冲 $35\ \mathrm{ms}$）。</li>
 <li><strong>常见误区</strong>：误以为 $\mathrm{RTF}_{\mathrm{causal}} = 1.1875 > 1$ 就一定无法流式运行——只要三模块采用流水线并行重叠且最慢单级（$45\ \mathrm{ms}$）小于步进（$80\ \mathrm{ms}$），就不会积压！</li>
-<li><strong>动手探究</strong>：对照<strong><a class="fig-ref" href="#fig-139">图 139</a>(a)</strong> 与<strong><a class="fig-ref" href="#fig-82">图 82</a>(a)</strong>，思考为什么脑机接口的 $210\ \mathrm{ms}$ 已足以支撑自然对话，却依然远高于助听器 $5\ \mathrm{ms}$ 上限。</li>
+<li><strong>动手探究</strong>：对照<strong><a class="fig-ref" href="#fig-139">图 139</a>(a)</strong> 与<strong><a class="fig-ref" href="#fig-82">图 82</a>(a)</strong>，列出脑机接口首音预算 $210\ \mathrm{ms}$ 所含的等待与计算项，比较助听器 $5\ \mathrm{ms}$ 参考值约束的反馈路径。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -1306,7 +1307,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>流式架构带来 $3630.0 / 210.0 \approx 17.29\times$ 的起音加速，使失语患者恢复接近实时的对话能力。然而 $210.0\ \mathrm{ms}$ 仍达助听器 $5.0\ \mathrm{ms}$ 声学梳状滤波上限的 $42.0\times$，表明不同神经与声学假体遵循截然不同的延迟量级约束。</p>
+<p>本例的起音延迟之比为 $3630.0 / 210.0 \approx 17.29\times$。这个比值不能推断参与者的交流能力。然而 $210.0\ \mathrm{ms}$ 仍达助听器 $5.0\ \mathrm{ms}$ 声学梳状滤波上限的 $42.0\times$，表明不同神经与声学假体遵循截然不同的延迟量级约束。</p>
 </details>
 <p><a id="e19-06"></a></p>
 <h4 id="e19-06-heading">E19-06：<code>[T4 系统]</code> ★ SPARC 病态声学—构音反演（AAI）与二阶差分运动学平滑解</h4>
@@ -1617,7 +1618,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="18_embodied-av-avatars-gui-agents.html">← 第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a><a href="20_appendix-symbols-math.html">附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

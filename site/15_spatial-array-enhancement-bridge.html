@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -702,9 +702,9 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-15-1-3">15.1.3 SE-ASR 失配悖论：Iwamoto 正交投影分解（OPD）与观测回混（OA）</h3>
 <p>多麦阵列并非总能配备；在手机或单麦录音中，工程师常在 Whisper 或语音大模型前端串联 Conv-TasNet（<code>arXiv:1809.07454</code>）、Demucs 或 DeepFilterNet3（<code>arXiv:2305.08227</code>）等单通道降噪模型。然而业界反复遇到一个反直觉现象——<strong>SE-ASR 失配悖论（SE-ASR Mismatch）</strong>：单通道降噪明明把听感和 PESQ / SI-SDR 提高了许多分贝，下游 ASR 或 Speech LLM 的词错率却不降反升。</p>
-<p>Iwamoto 等人（Interspeech 2022，<code>arXiv:2201.06685</code>）提出的<strong>正交投影分解（OPD）</strong>与 Ochiai 等人（2024，<code>arXiv:2404.14860</code>）发展的<strong>伪影加权信噪失真比（AB-SDR）</strong>，用极简的线性代数揭开了真相。</p>
+<p>Iwamoto 等人（Interspeech 2022，<code>arXiv:2201.06685</code>）以正交投影分解（OPD）分析增强误差。Ochiai 等人（2024，<code>arXiv:2404.14860</code>）提出伪影加权信号失真比（AB-SDR），在训练目标中加大对伪影的惩罚。</p>
 <p>把一段 $16{,}000$ 采样的 1 秒语音想象成 $16{,}000$ 维空间里的一根箭。原始带噪观测 $\mathbf{y} = \mathbf{s} + \mathbf{n}$ 虽然吵杂，但它完全躺在“干净语音 $\mathbf{s}$”与“自然背景噪声 $\mathbf{n}$”张成的<strong>二维物理平面</strong>里——就像画纸本身。经过海量多条件噪声预训练的现代语音编码器（Whisper、WavLM、Qwen-AuT）早已见过这张画纸上的平稳底噪，抗噪韧性极强。</p>
-<p>然而，单通道非线性时频掩码在强压低信噪比频点时，会凭空雕凿出自然界从未出现过的<strong>非线性处理伪影</strong>——孤立跳动的“水泡状”音乐噪声、被硬切空的清辅音擦音孔洞与相位撕裂。从几何上看，这些伪影垂直刺出画纸平面，落在信号与噪声子空间的<strong>正交补空间</strong>里。对后端大模型而言，这种垂直刺出的陌生畸变属于分布外（OOD）攻击，对词错率的杀伤力往往是残余平稳噪声的十倍左右。</p>
+<p>然而，单通道非线性时频掩码在强压低信噪比频点时，会凭空雕凿出自然界从未出现过的<strong>非线性处理伪影</strong>——孤立跳动的“水泡状”音乐噪声、被硬切空的清辅音擦音孔洞与相位撕裂。从几何上看，这些伪影垂直刺出画纸平面，落在信号与噪声子空间的<strong>正交补空间</strong>里。这类畸变可能影响语音识别。下文的模拟词错率给伪影功率分配了残余噪声功率十倍的权重，真实影响需要用识别实验测量。</p>
 <p>把 $16{,}000$ 维空间浓缩为 3 维便于手算：设干净语音 $\mathbf{s} = [1.0, 0.0, 0.0]^\top$，噪声 $\mathbf{n} = [0.2, 1.0, 0.0]^\top$；此处特意令 $\mathbf{s}^\top \mathbf{n} = 0.2 \ne 0$ 以检验非正交样本，二者仍张成前两维“地面” $x\text{-}y$ 平面。设非线性单麦增强器输出 $\hat{\mathbf{s}} = 0.8\mathbf{s} + 0.25\mathbf{n} + [0, 0, 0.4]^\top = [0.85, 0.25, 0.40]^\top$，第三维 <code>[0, 0, 0.4]</code> 就是刺出地面的刺耳音乐噪声伪影：</p>
 <ol>
 <li><strong>投影到语音轴</strong> $\operatorname{span}\{\mathbf{s}\}$：$\mathbf{s}_{\mathrm{target}} = \frac{\mathbf{s}^\top \hat{\mathbf{s}}}{\|\mathbf{s}\|_2^2}\mathbf{s} = [0.85, 0.0, 0.0]^\top$，目标功率 $P_t = 0.7225$。</li>
@@ -729,7 +729,7 @@ window.MathJax = {
 </ul>
 <p>由此即使在有限长非正交样本上，<strong>勾股能量守恒恒精确成立</strong>：</p>
 <p id="eq-15-5" class="equation-anchor">$$\|\hat{\mathbf{s}}\|_2^2 = \|\mathbf{s}_{\mathrm{target}}\|_2^2 + \|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-5}$$</p>
-<p>据此定义残余信噪比 $\mathrm{SNR}_{\mathrm{res}}$、纯目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$，以及 Ochiai 等人（<code>arXiv:2404.14860</code>）专门对齐 ASR 性能的伪影加权 $\mathrm{AB\text{-}SDR}(\lambda_{\mathrm{art}})$（$\lambda_{\mathrm{art}} > 1$）：</p>
+<p>以下给出残余信噪比 $\mathrm{SNR}_{\mathrm{res}}$、目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$ 和伪影加权分数 $\mathrm{AB\text{-}SDR}$。Ochiai 等（<code>arXiv:2404.14860</code>）的式 (18) 最小化分数的相反数。把原文的伪影幅度系数记作 $b>1$，在本例正交分解下，伪影功率系数为 $\lambda_{\mathrm{art}}=b^2$。</p>
 <p id="eq-15-6" class="equation-anchor">$$\begin{aligned}
 \mathrm{SNR}_{\mathrm{res}} &= 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2}, \qquad
 \mathrm{SAR}_{\mathrm{tgt}} = 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \\
@@ -752,7 +752,7 @@ window.MathJax = {
 </ol>
 <p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + (1+c)\frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
 <p>令原始观测权重 $\omega=1-\alpha$。在 $\gamma_s>0$、$1+c>0$、初始伪影功率非零时，$\omega/(1-\omega)$ 在 $[0,1)$ 上严格递增，<a class="eq-ref" href="#eq-15-10">式 (15-10)</a> 中的目标信伪比也严格递增。剩余噪声可能随之增加，词错率要另外测量。</p>
-<p><strong>退化极限与零 GPU 数字复算（<code>E15-03</code> 与 <code>E15-04</code>）</strong>：为在纯 CPU 环境下精确复现 ASR 失配曲线，实验 <code>E15-04</code> 采用对齐 Ochiai $\lambda_{\mathrm{art}} = 10$ 惩罚比的确定性代理词错率公式 $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0\,\frac{P_n}{P_t} + 260.0\,\frac{P_a}{P_t}$（以线性惩罚直观模拟真实 Whisper 对伪影 <code>10×</code> 于平稳底噪的敏感度）：</p>
+<p><strong>数值复算（<code>E15-03</code> 与 <code>E15-04</code>）</strong>。原论文在单人和多人场景选用的幅度系数分别为 1.5 和 2.0。为演示伪影惩罚如何改变排序，<code>E15-04</code> 自设功率权重 $\lambda_{\mathrm{art}}=10$。本例用 $\mathrm{WER}_{\mathrm{proxy}}=5.0+26.0\,P_n/P_t+260.0\,P_a/P_t$ 计算模拟词错率（%）。十倍权重来自算例设定，不能据此推断 Whisper 的实际敏感度。</p>
 <ul>
 <li>$\alpha = 1$（$\omega = 0$，纯激进 SE）：残余噪声最低（<code>SNR_res = 19.1744 dB</code>），标准 $\mathrm{SDR} = 11.4455\ \mathrm{dB}$ 比原始带噪高出 <code>+8.37 dB</code>；但正交伪影令 <code>AB-SDR</code> 骤跌 <strong><code>-9.3 dB</code></strong> 至 <strong><code>2.1606 dB</code></strong>，代理 WER 从 <strong><code>17.810%</code></strong> 恶化至 <strong><code>20.809%</code></strong>。</li>
 <li>$\alpha = 0$（$\omega = 1$，纯原始带噪）：伪影功率精确归零（<code>0.0</code>），但残余噪声保持高位（<code>WER = 17.810%</code>）。</li>
@@ -765,7 +765,7 @@ window.MathJax = {
 <th scope="col" style="text-align: right;">标准 SDR（dB）</th>
 <th scope="col" style="text-align: right;">残余信噪比 $\mathrm{SNR}_{\mathrm{res}}$（dB）</th>
 <th scope="col" style="text-align: right;">目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$（dB）</th>
-<th scope="col" style="text-align: right;">伪影加权 AB-SDR（dB）</th>
+<th scope="col" style="text-align: right;">AB-SDR（dB）</th>
 <th scope="col" style="text-align: right;">ASR 代理 WER（%）</th>
 </tr>
 </thead>
@@ -820,7 +820,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>对比同场景下线性 MVDR 波束形成（<code>E15-03</code>）：MVDR 在保持伪影功率精确为 <strong><code>0.0</code></strong> 的前提下，将标准 SDR 与 AB-SDR 同步推高至 <strong><code>13.030 dB</code></strong>。这印证了 CHiME-8 / NOTSOFAR-1（<code>arXiv:2401.08887</code>、<code>2407.16447</code>）远场会议竞赛的铁律：<strong>能用多麦线性空间滤波解决的干扰，优先交给线性前端；必须使用单麦非线性增强时，若后端模型未联合微调，则务必加挂观测回混（OA）或端到端联合训练（如 ESPnet-SE++，<code>arXiv:2207.09514</code>）</strong>。</p>
+<p>对比同场景下线性 MVDR 波束形成（<code>E15-03</code>）：MVDR 在保持伪影功率精确为 <strong><code>0.0</code></strong> 的前提下，将标准 SDR 与 AB-SDR 同步推高至 <strong><code>13.030 dB</code></strong>。NOTSOFAR-1 和 CHiME-8（<code>arXiv:2401.08887</code>、<code>2407.16447</code>）都评测远场会议转写。工程上可先试多麦线性空间滤波。若只能用单麦非线性增强，可比较观测回混（OA）与前后端联合训练（如 ESPnet-SE++，<code>arXiv:2207.09514</code>）的下游词错率。</p>
 <figure id="fig-69" class="book-figure"><a class="figure-original" href="../figures/fig69_ch14_se_asr_opd_oa.png" title="点击查看原尺寸图"><img alt="图69 SE-ASR 失配悖论：Iwamoto 正交投影分解、观测回混（OA）单调增 SAR 与 U 型 WER 曲线" src="../figures/fig69_ch14_se_asr_opd_oa.png" /></a><figcaption>图69 SE-ASR 失配悖论：Iwamoto 正交投影分解、观测回混（OA）单调增 SAR 与 U 型 WER 曲线</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-69">图 69</a> 两步导读（<code>(a) → (b)</code> 完整拆解 SE-ASR 失配与 OA 挽救机制）</strong>：</p>
@@ -862,7 +862,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>本节失效边界</strong>：观测回混（OA）假设增强输出与原始观测严格时间对齐且无相位反转（$\gamma_s > 0$）；若非线性前端引入未对齐群延迟或频带级相位翻转，线性相加会反过来触发梳状抵消；此外，在极低信噪比（<code>SNR &lt; -5 dB</code>）或强竞争人声干扰下，混回原声也会淹没目标词义，此时需转向空间分离或条件生成式提取。</p>
+<p><strong>本节失效边界</strong>：观测回混（OA）假设增强输出与原始观测严格时间对齐且无相位反转（$\gamma_s > 0$）；若非线性前端引入未对齐群延迟或频带级相位翻转，线性相加可能导致部分频率的分量相互抵消；此外，在极低信噪比（<code>SNR &lt; -5 dB</code>）或强竞争人声干扰下，混回原声也会淹没目标词义，此时需转向空间分离或条件生成式提取。</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-2">15.2 生成式语音增强与通用语音修复</h2>
@@ -870,11 +870,11 @@ window.MathJax = {
 <p>两种干净对数梅尔帧 <code>[0,10,0]</code> 和 <code>[0,0,10]</code> 等概率时，平方误差最优解 <code>[0,5,5]</code> 会摊平峰值。逐坐标绝对误差允许后两维各取 0～10 之间任意值，两个原峰也最优。若某维以 80% 概率取 0、20% 取 10，取均值 2 的绝对风险为 0.8×2+0.2×8=3.2，取中位数 0 则为 2。生成模型能从不同解释中采样，仍需检验语义保真。</p>
 <p>2024～2026 年，语音增强由此全面步入<strong>生成式语音增强与通用语音修复（Generative SE &amp; USR）</strong>时代。</p>
 <h3 id="sec-15-2-1">15.2.1 从判别式骨干到生成式修复：一条主问拆清三大路线</h3>
-<p>在进入生成式路线前，只需记住构成工业 Voice Agent 前端与 URGENT 强基线的四座<strong>判别式骨干里程碑</strong>：<strong>Conv-TasNet</strong>（<code>1809.07454</code>）以时域短窗打破幅度谱相位上限；<strong>SepFormer</strong>（<code>2010.13154</code>）与 <strong>BSRNN</strong>（<code>2212.00406</code>）将双路径注意力与感知子带推至 <code>48 kHz</code>。</p>
-<p>随后，<strong>TF-GridNet</strong>（<code>2211.12433</code>，Apache-2.0）凭全带/子带复数扫描称霸 URGENT 判别式基线；<strong>MossFormer2</strong>（<code>2312.11825</code>，<code>ClearerVoice-Studio</code>）与 <strong>TIGER</strong>（<code>2410.01469</code>，参数与 MACs 锐减 <strong><code>94–95%</code></strong>）则把判别式分离推进轻量化生产。</p>
+<p>三类判别式前端处理时间和频率的方式不同。<strong>Conv-TasNet</strong>（<code>1809.07454</code>）直接处理时域短窗。<strong>SepFormer</strong>（<code>2010.13154</code>）用双路径注意力处理长短期依赖，其 WSJ0 混音实验采用 8 kHz 波形。<strong>BSRNN</strong>（<code>2212.00406</code>）则按子带建模，语音增强实验包含 48 kHz 全带设置。</p>
+<p><strong>TF-GridNet</strong>（<code>2211.12433</code>）在复数时频域结合全带、子带和跨帧注意力模块。<strong>MossFormer2</strong>（<code>2312.11825</code>，<code>ClearerVoice-Studio</code>）结合自注意力与序列记忆模块。<strong>TIGER</strong>（<code>2410.01469</code>）在 EchoSet 与真实录音实验中以 TF-GridNet 为对照，参数量和乘加次数分别减少 94.3% 与 95.3%。</p>
 <p>面对负信噪比与多退化叠加，生成式语音增强的所有架构创新都在回答同一个设计问题：<strong>如何在避开 MSE 均值模糊的同时，不让语言模型在强噪声下乱编词（音素幻觉）且跑得够快？</strong> 顺着这一问题，业界分化出三条清晰路线：</p>
 <ul>
-<li><strong>路线 A · 连续扩散与流匹配（保细腻声学纹理）</strong>：由早期的 <strong>VoiceFixer</strong>（<code>2109.13731</code>）与复数谱扩散 <strong>SGMSE+ / StoRM</strong>（<code>2208.05830</code> / <code>2212.11851</code>，MIT）起步，经 <strong>AudioSR</strong>（<code>2309.07314</code>）与 6 万小时预训练的 <strong>SpeechFlow</strong>（<code>2310.16338</code>），演进至基于 OT-CFM 的少步高保真 <strong>FlowSE</strong>（<code>2505.19476</code> / <code>2508.06840</code>）。</li>
+<li><strong>路线 A · 连续表示的生成式修复</strong>。VoiceFixer（<code>2109.13731</code>）先分析再用声码器合成。扩散方法包括 SGMSE+ 和 StoRM（<code>2208.05830</code>、<code>2212.11851</code>）以及 AudioSR（<code>2309.07314</code>）。流匹配方法包括 SpeechFlow（<code>2310.16338</code>）和两项同名的 FlowSE 工作。Wang 等（<code>2505.19476</code>）使用梅尔谱及可选转写，Lee 等（<code>2508.06840</code>）则处理复数频谱。</li>
 <li><strong>路线 B · 并行掩码生成 LM（兼顾语义先验与并行速度）</strong>：<strong>MaskSR</strong>（<code>2406.02092</code>）在离散编解码 token 上并行反掩蔽，<strong>AnyEnhance</strong>（<code>2501.15417</code>）加入音色提示与自评判精修，<strong>Metis</strong>（<code>2502.03128</code>）进一步把增强、提取与 TTS 统一到同一掩码基础模型。</li>
 <li><strong>路线 C · 离散/混合语音大模型（统一多任务与百万小时清洗）</strong>：从离散输入先驱 <strong>SELM</strong>（<code>2312.09747</code>）、编解码改进 <strong>Genhancer</strong> / <strong>TSELM</strong> / <strong>LauraTSE</strong> / <strong>GenSE</strong>（<code>2502.02942</code>），跃迁至<strong>连续特征输入</strong>的四大工业旗舰——<strong>LLaSE-G1</strong>、<strong>UniSE</strong>、<strong>Miipher-2</strong> 与 <strong>UniPASE</strong>。</li>
 </ul>
@@ -900,9 +900,9 @@ window.MathJax = {
 <tr>
 <td><strong>FlowSE</strong>（<code>2505.19476</code> / <code>2508.06840</code>）</td>
 <td>A · 流匹配</td>
-<td>连续频谱/潜特征 $\to$ 干净连续潜变量</td>
-<td>OT-CFM 常微分方程少步求解</td>
-<td>高保真低步数连续增强</td>
+<td>带噪谱 $\to$ 增强谱</td>
+<td>Wang 等用梅尔谱和可选转写，Lee 等用复数 STFT</td>
+<td>两种条件流匹配增强方案</td>
 </tr>
 <tr>
 <td><strong>MaskSR / AnyEnhance</strong>（<code>2406.02092</code> / <code>2501.15417</code>）</td>
@@ -928,22 +928,22 @@ window.MathJax = {
 <tr>
 <td><strong>Miipher-2</strong>（<code>2505.04457</code>，DeepMind）</td>
 <td>C · 并行适配器</td>
-<td>冻结 300 语种 <strong>USM</strong> $\to$ WaveFit 声码器</td>
-<td>轻量并行适配器，免条件 <strong><code>RTF ≈ 0.0078</code></strong></td>
-<td>百万小时预训练语料清洗</td>
+<td>冻结 <strong>USM</strong> $\to$ WaveFit 声码器</td>
+<td>TPU v4i 每批 8 段，离线 <code>RTF = 0.0078</code></td>
+<td>大规模语料清洗</td>
 </tr>
 <tr>
 <td><strong>UniSE</strong>（<code>2510.20441</code>，阿里巴巴）</td>
 <td>C · 自回归 + RL</td>
 <td><strong>连续 WavLM</strong> $\to$ <strong>BiCodec</strong> token</td>
-<td>无提示自回归 LM + <strong>渐进式强化学习</strong></td>
+<td>按模式自回归生成 + <strong>渐进式强化学习</strong></td>
 <td>通用修复（SR）、TSE、SS</td>
 </tr>
 <tr>
 <td><strong>UniPASE</strong>（<code>2604.14606</code>，南京大学）</td>
 <td>C · 低幻觉保真</td>
 <td>多采样率连续特征 $\to$ 保真生成重建</td>
-<td>连续声学锚定抑幻觉（URGENT 2026 第一）</td>
+<td>扩展系统获 URGENT 2026 客观评估第一</td>
 <td>多采样率高保真低幻觉增强</td>
 </tr>
 </tbody>
@@ -962,17 +962,17 @@ window.MathJax = {
 <p><strong>商用许可提醒</strong>：尽管 LLaSE-G1 代码仓采用 Apache-2.0，其上游 X-Codec2 权重附带 <strong>CC-BY-NC-4.0</strong> 非商用限制（详见第 14 章四层许可传染律），商用落地须替换为合规声学编解码器。</p>
 </blockquote>
 <p>其次，LLaSE-G1 引入极简的<strong>双通道统一输入输出（Dual-Channel I/O）</strong>，彻底取消人工任务 ID：去噪（SE）或丢包隐藏（PLC）时第二参考通道置零；目标说话人提取（TSE）时第二通道传入目标注册语音；回声消除（AEC）时第二通道传入远端扬声器参考；双人分离（SS）时双输出通道同步生成两位说话人。单一模型不靠任务提示词即可展现跨任务泛化。</p>
-<h4 id="sec-3">3. UniSE（<code>arXiv:2510.20441</code>，阿里巴巴）：无提示自回归统一与渐进式强化学习</h4>
-<p><strong>UniSE</strong> 在连续 WavLM 输入与 <strong>BiCodec</strong> 离散输出的基础上，用单一无提示（prompt-free）解码器自回归语言模型统一了语音修复（SR）、目标提取（TSE）与语音分离（SS）。</p>
-<p>更具启发的是它的后训练策略：纯最大似然交叉熵难以直接对齐人耳主观听感与说话人相似度，因此 UniSE 引入<strong>渐进式强化学习（Progressive RL）</strong>微调（音频 RL 推导见第 10 章 <code>§10.4</code> 与附录 C <code>§22.1</code>），把感知质量与内容保真转化为序列级奖励信号，大幅缩小了自回归增强与真人盲听偏好的差距。</p>
+<h4 id="sec-3">3. UniSE（<code>arXiv:2510.20441</code>，阿里巴巴）：多任务自回归建模与渐进式强化学习</h4>
+<p>这里的“无提示”指无需自然语言指令。<strong>UniSE</strong> 以 WavLM 连续特征为条件，自回归预测 <strong>BiCodec</strong> 离散码。语音修复（SR）和目标提取（TSE）使用不同模式标记，后者还要输入参考语音。双人分离（SS）依次调用修复、目标提取和反向目标提取模式。</p>
+<p>UniSE 的<strong>渐进式强化学习</strong>分两阶段构造偏好。先按 DNSMOS 对候选语音排序，再加入 WavLM 特征距离，偏好更接近目标语音的候选。两者都属于代理信号，仍需同组盲听验证。偏好优化的推导见第 10 章 <code>§10.4</code> 和附录 C <code>§22.1</code>。</p>
 <h4 id="sec-4">4. Miipher-2（<code>arXiv:2505.04457</code>，Google DeepMind）：面向百万小时语料清洗的超高速工业引擎</h4>
 <p>前三款模型主要面向推理增强，而全模态预训练还有一个同等庞大的工程难题：<strong>如何在开训前把百万小时野生带噪多语语音洗干净，同时不拖垮 GPU 预算</strong>？Google DeepMind 的 <strong>Miipher-2</strong> 正是为此打造的工业引擎。</p>
-<p>Miipher-2 冻结覆盖 <strong>300 余种语言</strong>的通用语音模型（USM）作为特征提取器，仅在层间插入轻量<strong>并行适配器（Parallel Adapters）</strong>映射出干净表征，再交给高速非自回归声码器 <strong>WaveFit</strong> 还原波形。它无需文本或音色提示，单卡实测实时因子低至 <strong><code>RTF ≈ 0.0078</code></strong>（约为实时的 <code>128×</code>）。</p>
-<p>在实验 <code>E15-06</code> 中，我们核算了清洗 <strong><code>1,000,000</code> 小时</strong>多语预训练语料的真实算力账本：
-- 若使用 <code>RTF = 0.15</code> 的自回归离散语音大模型增强器，累计需 <code>150,000</code> 加速器小时，即便 <code>64</code> 卡并行满载也需整整 <strong><code>97.66</code> 天</strong>（超过三个月）；
-- 改用 <code>RTF = 0.0078</code> 的 <strong>Miipher-2</strong>，总消耗骤降至 <strong><code>7,800</code> 加速器小时</strong>，<code>64</code> 卡集群仅需 <strong><code>5.08</code> 天</strong>即可全部洗完，实现 <strong><code>19.23×</code></strong> 吞吐跃升。</p>
+<p>Miipher-2 冻结覆盖 300 余种语言的通用语音模型（USM），用并行适配器估计干净特征，再由 WaveFit 还原波形。它无需文本或音色提示。<a href="https://arxiv.org/html/2505.04457v1">论文表 1</a>在单颗 TPU v4i 上用 bfloat16 激活处理 16 kHz、30 秒语音，每批 1 段的 RTF 为 0.0555，每批 8 段为 0.0078。后者按一批共 240 秒音频核算，只描述离线吞吐。</p>
+<p>在实验 <code>E15-06</code> 中，假设每台加速器都保持给定的批处理吞吐，64 台均匀分工，忽略读写和调度开销。清洗 1,000,000 小时语料的预算如下。
+- 假设自回归增强器的 <code>RTF = 0.15</code>，需 150,000 加速器小时。除以 64 和每天 24 小时，得到 97.66 天。
+- 取 Miipher-2 每批 8 段时的 <code>RTF = 0.0078</code>，需 7,800 加速器小时，约为 5.08 天。两项预算之比为 19.23，实际集群加速比还要计入数据传输与负载不均。</p>
 <h4 id="sec-5">5. UniPASE（<code>arXiv:2604.14606</code>，南京大学）：直面多采样率与低幻觉挑战</h4>
-<p>针对生成式增强在严苛场景下容易编造音素的顽疾，2026 年 4 月发布的 <strong>UniPASE</strong> 聚焦高保真、跨采样率通用性与低幻觉生成，在 ICASSP 2026 URGENT 挑战赛客观综合指标上斩获第一名。它证明“听感自然”与“词义忠实”不必二选一——关键在于用连续声学证据锚定生成轨迹，抑制语言先验在低信噪比下越界接管。</p>
+<p>针对多采样率语音，<strong>UniPASE</strong> 先估计语音表征，由适配器和声码器合成 16 kHz 波形，再由 PostNet 提升到 48 kHz，最后重采样到输入采样率。以 UniPASE 为主干的扩展系统在 ICASSP 2026 URGENT 挑战赛客观评估中获得第一。</p>
 <h3 id="sec-15-2-3">15.2.3 低信噪比音素幻觉边界与 URGENT 指标—感知裂谷</h3>
 <p>生成式语音增强绝非无条件银弹。想象一个真实场景：用户在 <code>-5 dB</code> 街头车流中对着语音助手报出人名 <strong><code>"Kobe"</code></strong> 或验证码 <strong><code>"3-7-2"</code></strong>。如果前端用 $k$-means 把嘈杂帧硬压成一个离散编号，原本微弱的声学置信度被一刀切光；后端语言模型只看见一个“模糊但和常见词沾边”的 token，便凭高频二元语法先验自信地合成出清晰悦耳却南辕北辙的 <strong><code>"code"</code></strong>——听起来像录音棚直出，实则把关键信息彻底篡改！</p>
 <p>为定量刻画这一边界，零 GPU 实验 <code>E15-05</code> 构建了严格可控的声学—语言解码模型：设定 $V = 8$ 个单位球面上的干净音素原型 $\mathbf{c}_k \in \mathbb{R}^4$ 与强二元语法转移先验 $\mathbf{T}_{\mathrm{LM}}$，测试语句混入 $35\%$ 偏离高频习惯的“专有名词/数字”跳转，在 $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\ \mathrm{dB}$ 下对比三条路线：</p>
@@ -1037,8 +1037,8 @@ window.MathJax = {
 </ul>
 <p>这一机制也精准呼应了 <strong>URGENT 2024～2026 挑战赛</strong>（<code>2506.01611</code>、<code>2505.23212</code>、<code>2601.13531</code>）揭示的<strong>指标—感知裂谷</strong>：</p>
 <ul>
-<li><strong>侵入式波形指标（PESQ、SI-SDR、STOI）由判别式与混合模型领跑</strong>，因为生成式重合成微调了波形相位，在逐点减法的 SI-SDR 上天然吃亏；</li>
-<li><strong>真人主观盲听却压倒性偏好生成式与混合模型</strong>，因为人耳更反感判别式模型的闷糊感与残余金属伪影。在 <code>E15-06</code> 的六系统 URGENT 风格面板中，SI-SDR 与人类主观评分的 Spearman 秩相关甚至跌至负值 <strong><code>-0.4857</code></strong>。</li>
+<li><strong>客观评估</strong>。URGENT 2025 报告表现最佳的系统采用判别式模型，多数其他有竞争力的系统采用混合方案。2026 年第一赛道的领先方案多结合判别与生成分支。</li>
+<li><strong>主观评估</strong>。2025 年有些生成式或混合系统比排名靠前的判别式系统更受听者偏好。<code>E15-06</code> 另设六个系统，用模拟 MOS 演示排序差异，得到 SI-SDR 与模拟 MOS 的 Spearman 秩相关系数 <strong><code>−0.4857</code></strong>。</li>
 </ul>
 <p>严格对照全书四条音频评测红线（第 14 章）：评价生成式语音增强模型，既不可只凭 SI-SDR 抹杀生成式听感突破，也不可只凭无参考代理分（DNSMOS、UTMOS）放行高幻觉模型——<strong>必须将内容保真（同口径 WER / PER）、说话人相似度（区分 <code>SIM-o</code> 与 <code>SIM-r</code>）与同组盲听三线并查</strong>。在法庭取证、医疗问诊与金融报数场景中，须加挂保真门控后再上线生成式增强。</p>
 <hr />
@@ -1106,10 +1106,10 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 - <strong>混缩方式 B（4 通道求平均）</strong>：$\bar{x}(0^\circ) = \frac{s + 0 + 0 + s}{4} = 0.5\,s[n]$，而 $\bar{x}(90^\circ) = \frac{s + s + 0 + 0}{4} = 0.5\,s[n]$——相距整整 $90^\circ$ 的两个说话人，混缩完连振幅都一模一样！</p>
 <p>这个触目惊心的算术事实，在信息论与信号处理中对应三条严格的<strong>空间坍缩（Spatial Collapse）</strong>定律：</p>
 <ol>
-<li><strong>取 $W_{\mathrm{FOA}}$ 单通道混缩（零 Fisher 信息）</strong>：仅保留 ACN 0 通道时，观测信号 $W_{\mathrm{FOA}}[n] = s[n]$ 对方位角 $\phi$ 与仰角 $\theta$ 的偏导数恒等于零：</li>
+<li><strong>取 $W_{\mathrm{FOA}}$ 单通道混缩（零 Fisher 信息）</strong>：在本例自由场中，设声源信号与方向独立，观测噪声的分布固定且与方向无关。仅保留 ACN 0 通道时，观测信号 $W_{\mathrm{FOA}}[n] = s[n]$ 对方位角 $\phi$ 与仰角 $\theta$ 的偏导数恒等于零：</li>
 </ol>
 <p id="eq-15-16" class="equation-anchor">$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$</p>
-<p>由数据加工不等式与 Cramér–Rao 下界，任何下游神经网络（哪怕万亿参数）从单通道 $W_{\mathrm{FOA}}$ 提取的三维方向互信息恒为零，估计只能退化为盲猜（水平面均值绝对误差 $90^\circ$）。实验 <code>E15-08</code> 验证了相距逾 $115^\circ$ 且仰角相反的两声源在单声道下的波形 $L_2$ 差精确为 <strong><code>0.0</code></strong>。</p>
+<p>此时 $W_{\mathrm{FOA}}$ 的条件分布对所有方向相同，方向互信息为零。由数据处理不等式，任何只读此通道的网络都无法恢复方向。若方位角在整圆上均匀分布，最短圆弧绝对误差的期望为 $90^\circ$。实验 <code>E15-08</code> 验证了相距逾 $115^\circ$ 且仰角相反的两声源在单声道下的波形 $L_2$ 差精确为 <strong><code>0.0</code></strong>。</p>
 <ol start="2">
 <li>
 <p><strong>四通道标量平均混缩（二维球面塌缩为一维等值锥）</strong>：算术平均 $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$ 将二维球面压成单一标量增益，不仅与未知响度耦合，还在球面上留下无穷多组不可区分的等值圆锥——如实验 <code>E15-08</code> 中 $(30^\circ, 15^\circ)$ 与 $(60^\circ, 15^\circ)$ 共享相同 $u_x + u_y$，混缩波形 $L_2$ 差仍精确为 <strong><code>0.0</code></strong>。</p>
@@ -1216,7 +1216,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <ul>
 <li><strong>传感器输入形态</strong>：从 2 通道双耳（<code>Spatial-AST/BAT</code>）扩展到 4 通道 FOA（<code>Sci-Phi/Spatial-Omni</code>）与单麦物理微结构（<code>SING</code>）；</li>
 <li><strong>语义—空间融合方式</strong>：从早期特征适配器演进至语义—空间解耦双流 Q-Former（<code>SAIL</code>）与分层推理（<code>HLR-LLM</code>）；</li>
-<li><strong>空间音频生成</strong>：从双耳流匹配（<code>BinauralGrad/BinauralFlow</code>）与 <code>SpatialSonic</code>，跃迁至全景 <code>OmniAudio</code> 与 <code>Audible World Models</code>。</li>
+<li><strong>空间音频生成</strong>：从双耳扩散与流匹配（<code>BinauralGrad/BinauralFlow</code>）与 <code>SpatialSonic</code>，跃迁至全景 <code>OmniAudio</code> 与 <code>Audible World Models</code>。</li>
 </ul>
 <p>下表按“传感器形态 $\to$ 融合机制”梳理最核心的 8 个空间音频大模型坐标：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（代表模型 / 论文（核验出处） / 空间输入形态）"><table>
@@ -1232,18 +1232,18 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <tr>
 <td><strong>Spatial-AST &amp; BAT</strong>（<code>2402.01591</code>，ICML 2024）</td>
 <td>双耳 2 通道音频</td>
-<td>双耳谱 + IPD/ILD $\to$ <strong>Spatial-AST</strong> $\to$ LLaMA-2-7B</td>
-<td>首个空间音频 LLM：联合预测类别、方位、仰角、距离与问答</td>
+<td><a href="https://arxiv.org/html/2402.01591v1">式 (5)</a> 的左右耳梅尔谱与 IPD 正余弦的梅尔投影 $\to$ <strong>Spatial-AST</strong> $\to$ LLaMA-2-7B</td>
+<td>声音类别、方向、距离与空间问答</td>
 </tr>
 <tr>
 <td><em>Can LLMs Understand Spatial Audio?</em>（<code>2406.07914</code>）</td>
 <td>多通道 / FOA</td>
 <td>向听觉 LLM 显式注入有功声强与空间适配器</td>
-<td>证实单声道 LLM 零空间能力；解锁 DOA 与方向提示提取</td>
+<td>比较有无声强矢量时的定位误差，并按方向提示提取语音</td>
 </tr>
 <tr>
 <td><strong>ELSA</strong>（<code>2409.11369</code>）</td>
-<td>双耳 / FOA 多通道</td>
+<td>空间音频用四通道 FOA，另支持单声道</td>
 <td>空间感知对比学习（Spatial CLAP）+ DOA 回归</td>
 <td>在音频—文本超球面同步编码语义、3D 方向、距离与混响</td>
 </tr>
@@ -1262,8 +1262,8 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <tr>
 <td><strong>Sci-Phi</strong>（<code>2510.05542</code>）</td>
 <td>4 通道 FOA</td>
-<td>双路空间 + 频谱编码器 $\to$ LLM</td>
-<td>单次前向估计声源数、3D 方位、距离、响度与 $T_{60}$ / DRR</td>
+<td>空间和频谱双编码器 $\to$ LLM</td>
+<td>一次描述至多四个方向性声源，包括方位、距离、响度和清晰度 $C_{50}$，并估计房间体积与混响时间 $T_{60}$</td>
 </tr>
 <tr>
 <td><strong>Spatial-Omni</strong>（<code>2606.10738</code>）</td>
@@ -1273,13 +1273,13 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 <tr>
 <td><strong>SAIL</strong> / <strong>HLR-LLM</strong>（<code>2609.34347</code>、<code>2610.21588</code>）</td>
-<td>FOA / 双耳 + 视觉</td>
-<td>语义—空间解耦双流 Q-Former（SAIL）；听 $\to$ 定位 $\to$ 推理（HLR）</td>
-<td>消除“是什么”与“在哪里”的注意力互扰，支持动态轨迹推理</td>
+<td>双耳音频 / 视听输入与双耳分支</td>
+<td>声学与空间双流 Q-Former（SAIL），听辨 $\to$ 定位 $\to$ 推理（HLR）</td>
+<td>SAIL 按声源关联事件和空间属性，HLR 跨视角推理场景关系</td>
 </tr>
 </tbody>
 </table></div>
-<p>在空间音频生成侧，技术也已形成闭环：<strong>BinauralGrad</strong>（<code>2205.14807</code>，MIT）与流式条件流匹配 <strong>BinauralFlow</strong>（<code>2505.22865</code>）打通单声道转双耳实时合成；<strong>SpatialSonic</strong>（<code>2410.10676</code>）借方位状态矩阵实现语言驱动立体声潜扩散；面向三维物理世界，<strong>OmniAudio</strong>（<code>2504.14906</code>）由 $360^\circ$ 视频直接生成 4 通道 FOA，<strong>Audible World Models</strong>（<code>2609.38444</code>）更将三维场景生成与声学传播耦合，使混响与遮挡随听者移动实时演化。</p>
+<p>从单声道合成双耳语音时，<strong>BinauralGrad</strong>（<code>2205.14807</code>）分两阶段扩散生成，<strong>BinauralFlow</strong>（<code>2505.22865</code>）用因果网络和条件流匹配支持流式推理。<strong>SpatialSonic</strong>（<code>2410.10676</code>）用方位状态矩阵引导文本生成立体声。<strong>OmniAudio</strong>（<code>2504.14906</code>）从 $360^\circ$ 视频生成四通道 FOA。<strong>Audible World Models</strong>（<code>2609.38444</code>）把声源固定在重建的三维几何上，沿听者轨迹离线渲染空间声。</p>
 <h4 id="h4-深度解剖-sing-arxiv-2504-08907-如何用-单麦-物理">深度解剖：SING（<code>arXiv:2504.08907</code>）如何用“单麦 + 物理微结构”实现空间定位？</h4>
 <p>在超轻智能眼镜或胸针上，部署 4～8 支同步麦克风受限于厘米级孔径下限与多路 ADC 功耗。Mishra、Roy 等人提出的可穿戴空间音频大模型 <strong>SING</strong>（<code>arXiv:2504.08907</code>）另辟蹊径：<strong>它只用 1 支单声道麦克风，但在外部包裹一枚 3D 打印的非对称声学微腔壳体</strong>，用无源声学物理直接代替多通道硬件。</p>
 <p>其灵感来自人耳廓 HRTF，物理机制只需一行四分之一波长公式就能看懂：当声波从不同水平方位角 $\phi$ 射入非对称微腔，内部不同长度的亚厘米通道（典型程差 $\Delta L \approx 1\text{–}4\ \mathrm{cm}$）引发角度相关的多径干涉与谐振，在 $f \approx c / (2\Delta L)$ 到 $c / (4\Delta L)$ 对应的中高频段（约 <strong><code>2～7.5 kHz</code></strong>）刻出随方位角唯一漂移的<strong>方向性频谱凹口（Spectral Notches）</strong>：</p>
@@ -1368,7 +1368,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p><strong>本小节失效边界</strong>：<a class="eq-ref" href="#eq-15-21">式 (15-21)</a> 要求 4 通道 FOA 物理共点且频率低于四面体胶囊的<strong>空间混叠截止频率</strong>；半径 $r \approx 1.5\ \mathrm{cm}$ 的小型胶囊在 <code>&gt; 4～5 kHz</code> 会出现有限差分偏差。若 IMU 与音频帧时间戳失步超过 <code>30～50 ms</code>，快速甩头期间的滞后逆旋会反向引入方向拖影。</p>
 </blockquote>
 <h3 id="sec-15-4-2">15.4.2 [★★ 进阶选读] 开放式助听器 <code>&lt;5 ms</code> 声学梳状滤波墙与超低延迟神经增强</h3>
-<p>在第 9～10 章中，我们习惯把 <code>200～300 ms</code> 视为语音对话的黄金延迟门槛，第 3 章的 Mimi 编解码器 <code>80 ms</code> 帧步已属极速。然而，只要把神经增强或听觉模型塞进<strong>开放式助听器（Open-Fit Hearing Aid）</strong>或<strong>通透模式可穿戴耳机</strong>，工程师必须面对全音频界最严苛的物理红线——<strong><code>&lt;5 ms</code> 声学梳状滤波墙（Acoustic Comb-Filtering Wall）</strong>。</p>
+<p>第 11～12 章关注话轮交接的等待时间，第 3 章 Mimi 的 <code>80 ms</code> 是相邻帧之间的时间。<strong>开放式助听器（Open-Fit Hearing Aid）</strong>与<strong>通透模式耳机</strong>还要考虑耳膜处直达声与处理声的相对延迟。以下用梳状滤波模型解释为什么这里要考察 <code>&lt;5 ms</code> 的处理预算。</p>
 <p>为消除堵塞耳道引发的“自身说话轰鸣感（堵耳效应）”，轻中度听损助听器多采用开放式耳塞或留通气孔。这样外界环境声以 <code>&lt; 0.1 ms</code> 延迟直接漏进耳膜；经麦克风、ADC、神经网络增强再由受话器播出的处理声则晚到 $\tau_p$ 毫秒。两路同源却错开 $\tau_p$ 毫秒的声波在鼓膜前发生线性干涉：凡是半波长奇数倍的频率两两反相抵消，在语音频带挖出一排密密麻麻的深沟——形似钢梳，人耳立刻听到刺耳空洞的“铁罐回音”。</p>
 <p>设直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$。手算三档延迟在人类语音核心频带 <code>[300, 4000] Hz</code> 内刻出的干涉凹口：</p>
 <ul>
@@ -1451,12 +1451,12 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </tr>
 </tbody>
 </table></div>
-<p>这清楚解释了为何 <code>20～80 ms</code> 神经编解码器和自回归大模型不能直接串进助听器直通声学链路。为压入 <code>1～2 ms</code> 区间，Wu 与 Braun（<code>arXiv:2409.10358</code>）梳理出四项核心底层技术：</p>
+<p>若耳道直通路径的预算小于 5 ms，仅一个 20～80 ms 的编解码帧就会超出预算。Wu 与 Braun（<code>arXiv:2409.10358</code>）比较了非对称窗、可学习窗、自适应时域滤波器组和未来帧预测。以下把研究观察与本书的工程设想分开。</p>
 <ol>
-<li><strong>非对称分析/合成 STFT 窗</strong>：分析窗保留 <code>16～32 ms</code> 历史以维持频率分辨率，重构合成窗紧缩到尾部 <code>1～2 ms</code>，把算法延迟与频率分辨率解耦。</li>
-<li><strong>最小相位超短滤波器组</strong>：放弃对称线性相位（必然付出半滤长群延迟），将脉冲能量集中在因果前沿。</li>
-<li><strong>严格因果轻量循环/状态空间网络（Causal RNN / Mamba）</strong>：部署在超低功耗 MCU / DSP 上，把算法延迟压低至 <strong><code>0.3～1.3 ms</code></strong>。</li>
-<li><strong>双轨异构协同（快前端 + 慢大模型）</strong>：耳道直通仅跑 <code>&lt;2 ms</code> 多麦波束与掩码，重型多模态大模型放在旁路（延迟 <code>200～500 ms</code>）负责场景识别与目标说话人意图切换，以慢速控制参数调控高速前端。</li>
+<li><strong>非对称分析与合成窗</strong>。让分析窗保留较长的历史，用较短的合成窗降低算法延迟。论文实验中，小模型得到的收益比强基线更明显。</li>
+<li><strong>可学习窗和未来帧预测</strong>。可学习窗允许模型调整分析与重建方式。若用预测补偿延迟，还需检查真实录音，论文在相同延迟下没有观察到预测带来一致改善。</li>
+<li><strong>低延迟网络</strong>。Wu 与 Braun 的 Mamba 模型在 20 ms 时表现较好，缩短延迟后性能下降。比较不同网络时要固定延迟，并在目标设备上另测处理时间。</li>
+<li><strong>工程示例</strong>。在耳道直通路径上只运行低延迟波束形成与掩码处理。把场景识别和说话人选择放在旁路，较慢的模型只更新控制参数，前端不等待它返回。</li>
 </ol>
 <figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures/fig71_ch14_hearing_aid_comb_wall.png" title="点击查看原尺寸图"><img alt="图71 开放式助听器 &lt;5 ms 声学梳状滤波墙：1/2/5/12 ms 幅频凹口密度与神经编解码延迟对比" src="../figures/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>图71 开放式助听器 &lt;5 ms 声学梳状滤波墙：1/2/5/12 ms 幅频凹口密度与神经编解码延迟对比</figcaption></figure>
 <blockquote>
@@ -1480,7 +1480,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p>目标声源在左右耳之间的<strong>双耳传递函数比（ITF）</strong>定义为：</p>
 <p id="eq-15-28" class="equation-anchor">$$\mathrm{ITF}_{\mathrm{tgt}}[k, \ell] = \frac{S_L[k, \ell]}{S_R[k, \ell]} \implies \mathrm{ILD}_{\mathrm{tgt}}[k, \ell] = 20\log_{10}\left|\frac{S_L[k, \ell]}{S_R[k, \ell]}\right|, \quad \mathrm{IPD}_{\mathrm{tgt}}[k, \ell] = \angle\!\left(\frac{S_L[k, \ell]}{S_R[k, \ell]}\right). \tag{15-28}$$</p>
 <ol>
-<li><strong>共享双耳实数掩码（Semantic Hearing 准则）</strong>：融合双耳特征预测<strong>同一份非负实数掩码</strong> $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$，同步乘以左右耳频谱得到 $\hat{S}_L = M_{\mathrm{shared}} X_L$ 与 $\hat{S}_R = M_{\mathrm{shared}} X_R$；分子分母的 $M_{\mathrm{shared}}[k, \ell]$ 精确约去，每个时频点的 ILD 与 IPD 均零畸变保全：</li>
+<li><strong>共享双耳实数掩码（Semantic Hearing 准则）</strong>：融合双耳特征预测<strong>同一份非负实数掩码</strong> $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$，同步乘以左右耳频谱得到 $\hat{S}_L = M_{\mathrm{shared}} X_L$ 与 $\hat{S}_R = M_{\mathrm{shared}} X_R$。考察其中的目标分量。只有在 $M_{\mathrm{shared}}[k,\ell]>0$ 且目标双耳频谱均非零时，才能约去掩码并比较 ILD 与 IPD。掩码为零时两耳都静音，比值无定义。对保留的有效点有</li>
 </ol>
 <p id="eq-15-29" class="equation-anchor">$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$</p>
 <ol start="2">
@@ -1490,7 +1490,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 - <strong>共享双耳实数掩码</strong>：输出 SINR 从 <code>-3.582 dB</code> 升至 <code>+4.741 dB</code>（净增 <strong><code>+8.32 dB</code></strong>），时频点加权 ILD 误差低至 <strong><code>7.46e-8 dB</code></strong>（机器零畸变），全局 ILD 误差仅 <code>0.365 dB</code>（仅来自宽带频率重加权）；
 - <strong>独立分耳掩码</strong>：虽多换得 <code>1.34 dB</code> 局部 SINR（<code>+6.082 dB</code>），却把时频点 ILD 严重拉偏 <strong><code>5.238 dB</code></strong>（全局 ILD 偏离 <strong><code>2.095 dB</code></strong>），令佩戴者在街头听错警笛方向。</p>
 <blockquote>
-<p><strong>本小节失效边界</strong>：共享实数掩码虽然保住目标声源 ITF 零畸变，但也按相同比例保留了残余干扰的相位，且在目标与强干扰完全时频重叠时降噪上限弱于双耳多通道维纳滤波器（Binaural MWF-ITF，见姊妹书第 15 章）；高要求助听系统常将“共享掩码 + 双耳多麦复数波束”组合使用。</p>
+<p><strong>本小节失效边界</strong>：共享实数掩码虽然在保留的有效点保持目标声源 ITF，但也按相同比例保留了残余干扰的相位，且在目标与强干扰完全时频重叠时降噪上限弱于双耳多通道维纳滤波器（Binaural MWF-ITF，见姊妹书第 15 章）；高要求助听系统常将“共享掩码 + 双耳多麦复数波束”组合使用。</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-5">15.5 系统选型验收矩阵、全章失效边界与 14 道零 GPU 练习</h2>
@@ -1539,7 +1539,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td><strong>5. 百万小时预训练语料清洗</strong></td>
 <td>离线多卡 GPU/TPU 集群</td>
 <td>离线吞吐优先（极低 RTF）</td>
-<td><code>MIIPHER2_CORPUS_CLEANER</code>：Miipher-2（冻结 300 语种 USM + 并行适配器 + WaveFit，<code>RTF = 0.0078</code>）</td>
+<td><code>MIIPHER2_CORPUS_CLEANER</code>：Miipher-2（冻结 300 余语种 USM + 并行适配器 + WaveFit，TPU v4i 批量 8，<code>RTF = 0.0078</code>）</td>
 <td>不可使用高 RTF 自回归增强器拖垮集群，须配音素保真抽检</td>
 </tr>
 </tbody>
@@ -1706,7 +1706,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <ul>
 <li>（1）原始带噪 $\mathbf{y} = \mathbf{s} + \mathbf{n}$；（2）线性 MVDR 输出 $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$；（3）激进非线性增强输出 $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$，其中 $\mathbf{a}_\perp$ 为正交于 $\operatorname{span}\{\mathbf{s}, \mathbf{n}\}$ 的单位均方根伪影。</li>
 </ul>
-<p>按式 <a class="eq-ref" href="#eq-15-4">(15-4)</a>～<a class="eq-ref" href="#eq-15-6">(15-6)</a> 计算三者的标准 SDR、残余 $\mathrm{SNR}_{\mathrm{res}}$、信伪比 $\mathrm{SAR}$ 及 $\lambda_{\mathrm{art}} = 10.0$ 下的伪影加权 AB-SDR，并校验非线性输出的勾股守恒与正交误差。</p>
+<p>按式 <a class="eq-ref" href="#eq-15-4">(15-4)</a>～<a class="eq-ref" href="#eq-15-6">(15-6)</a> 计算三者的标准 SDR、残余 $\mathrm{SNR}_{\mathrm{res}}$、目标信伪比 $\mathrm{SAR}_{\mathrm{tgt}}$ 及 $\lambda_{\mathrm{art}} = 10.0$ 下的 AB-SDR，并校验非线性输出的勾股守恒与正交误差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1729,7 +1729,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>✅ 最终答案</summary>
 <ol start="2">
 <li><strong>激进非线性单麦 SE</strong>：<ul>
-<li>残余信噪比 $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$，标准 $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$（高出原始 <code>+8.37 dB</code>），$\mathrm{SAR} = \mathbf{12.3001\,\mathrm{dB}}$；</li>
+<li>残余信噪比 $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$，标准 $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$（高出原始 <code>+8.37 dB</code>），$\mathrm{SAR}_{\mathrm{tgt}} = \mathbf{12.2479\,\mathrm{dB}}$。脚本另报的 <code>nonlin_sar_db</code> 为 12.3001 dB，分子把残余噪声功率也计入了。</li>
 <li>施加 $\lambda_{\mathrm{art}} = 10.0$ 伪影惩罚后，$\mathrm{AB\text{-}SDR}$ 骤跌 <code>-9.28 dB</code> 至 <strong><code>2.1606 dB</code></strong>，反而低于原始带噪输入（<code>3.0742 dB</code>）！</li>
 </ul>
 </li>
@@ -1799,7 +1799,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <p><a id="e15-06"></a></p>
 <h4 id="e15-06-heading">E15-06：Miipher-2 百万小时语料清洗预算与 URGENT 指标裂谷</h4>
-<p><strong>题目</strong>：（1）在 <code>64</code> 张加速卡集群上离线清洗 $1{,}000{,}000$ 小时多语预训练语料，手算对比 Miipher-2（$\mathrm{RTF} = 0.0078$）与典型自回归离散语音增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与端到端加速比。（2）在一个 6 系统 URGENT 风格对照面板上，侵入式波形指标 SI-SDR 依次为 $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$，对应真人盲听 MOS 为 $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$，计算二者的 Spearman 秩相关系数 $\rho_S$ 并解释为何出现负相关。</p>
+<p><strong>题目</strong>：（1）用 <code>64</code> 卡清洗 $1{,}000{,}000$ 小时语料，假设满载且无额外开销。对比每批 8 段的 Miipher-2（$\mathrm{RTF} = 0.0078$）与假设的自回归离散语音增强模型（$\mathrm{RTF} = 0.15$）的总加速器小时、64 卡墙钟天数与端到端加速比。（2）用一组自设的 6 系统 URGENT 风格算例，侵入式波形指标 SI-SDR 依次为 $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$，对应的模拟 MOS 为 $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$，计算二者的 Spearman 秩相关系数 $\rho_S$ 并解释为何出现负相关。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1822,12 +1822,12 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>✅ 最终答案</summary>
 <ol start="2">
 <li><strong>URGENT 指标—感知裂谷手算（$n = 6$）</strong>：<ul>
-<li>SI-SDR 升序秩 $r_x = [6, 5, 4, 3, 2, 1]$；人类 MOS 升序秩 $r_y = [1, 2, 5, 6, 4, 3]$；</li>
+<li>SI-SDR 升序秩 $r_x = [6, 5, 4, 3, 2, 1]$，模拟 MOS 升序秩 $r_y = [1, 2, 5, 6, 4, 3]$。</li>
 <li>秩差 $d = [5, 3, -1, -3, -2, -2]$，平方和 $\sum d_i^2 = 25 + 9 + 1 + 9 + 4 + 4 = 52$；</li>
 <li>代入公式得 $\rho_S = 1 - \frac{6 \times 52}{6 \times 35} = 1 - \frac{52}{35} = -\frac{17}{35} = \mathbf{-0.4857}$！</li>
 </ul>
 </li>
-<li><strong>物理解释</strong>：判别式模型靠保相位刷高逐点减法的 SI-SDR 却残留发闷粗糙感；生成式重合成微调了波形相位导致 SI-SDR 下滑，却大幅拉高真人自然度偏好。离线清洗必须执行“低 RTF + 音素保真 + 主观抽检”三轨验收。</li>
+<li><strong>解释</strong>。这组模拟值中，SI-SDR 最高的系统在模拟 MOS 中排名最低。波形重合成可能改变相位，降低与参考波形的逐点一致性。实际听感和内容保真度仍须另测。</li>
 </ol>
 </details>
 <p><a id="e15-07"></a></p>
@@ -1899,6 +1899,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <h4 id="e15-09-heading">E15-09：双耳混淆锥（ITD / ILD）对比 4 通道 FOA 单帧无歧义定位</h4>
 <p><strong>题目</strong>：按<a class="eq-ref" href="#eq-15-11">式 (15-11)</a> 的 Woodworth 球头衍射公式，取头半径 $a_{\mathrm{head}} = 0.0875\,\mathrm{m}$、声速 $c = 343\,\mathrm{m/s}$，手算方位角 $+45^\circ$、$+135^\circ$ 与 $-45^\circ$ 处的双耳时间差 ITD 及其前后混淆差。</p>
 <p>再利用 4 虚拟扬声器（$\pm 45^\circ, \pm 135^\circ$）将 <code>seed=1409</code> 的 4096 点 $16\,\mathrm{kHz}$ 宽带白噪声 FOA 解码为双耳立体声，对比 $+45^\circ$、$-45^\circ$ 与单声道混缩下的 ILD，以及 4 通道 FOA 区分 $+45^\circ$ 和 $+135^\circ$ 的结果。</p>
+<p>同号配套实验另取 $+30^\circ$、$+150^\circ$ 与 $-60^\circ$ 计算 ITD，取 $\pm30^\circ$ 计算 ILD。两组都可检查前后混淆，复算下列数值时须用本题给出的角度。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1927,7 +1928,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <pre><code>- *跨节一致注记*：为何此处为 `+4.688 dB` 而 `§15.3.2` 试听表 `ch15_05` 为 `+3.169 dB`？因为本题输入是全频平坦宽带白噪声，受头影衰减最深的高频能量占比更高；而 `ch15_05` 是能量偏重中低频共振峰的语音短语，故宽带总 ILD 略小，两者完全出自同一物理头影滤波器！
 </code></pre>
 <ol start="3">
-<li><strong>4 通道 FOA 破局</strong>：借助 $X$ 偶极子正负号（$+45^\circ$ 时 $X > 0$，$+135^\circ$ 时 $X \lt  0$），单帧无歧义还原 <strong><code>45.0°</code></strong> 与 <strong><code>135.0°</code></strong>。</li>
+<li><strong>4 通道 FOA 定位</strong>。在本题的单声源非静音帧上，对 $\operatorname{Re}(W_{\mathrm{FOA}}^*X)$ 跨频点求和。$+45^\circ$ 时和为正，$+135^\circ$ 时和为负。结合水平声强的两个分量，用<a class="eq-ref" href="#eq-15-15">式 (15-15)</a> 得 <strong><code>45.0°</code></strong> 与 <strong><code>135.0°</code></strong>。</li>
 </ol>
 </details>
 <p><a id="e15-10"></a></p>
@@ -2033,7 +2034,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
-<li>由<a class="eq-ref" href="#eq-15-29">式 (15-29)</a>，在任意单个时频点上，共享掩码同时乘在分子与分母上会精确约去，因此时频点加权 ILD 畸变理论上必须等于精确 <strong><code>0.0 dB</code></strong>（浮点下仅 <code>10^-8</code> 量级）。</li>
+<li>由<a class="eq-ref" href="#eq-15-29">式 (15-29)</a>，在掩码为正且目标双耳频谱均非零的时频点上，共享掩码同时乘在分子与分母上会精确约去，因此时频点加权 ILD 畸变理论上必须等于精确 <strong><code>0.0 dB</code></strong>（浮点下仅 <code>10^-8</code> 量级）。</li>
 <li>独立掩码在右耳干扰更强的频点会给出 $M_R \ll M_L$，必然叠加人为声级差偏移 $20\log_{10}(M_L/M_R)$，以微小局部 SNR 换取惨重声像撕裂。</li>
 </ol>
 </details>
@@ -2075,7 +2076,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li><strong>远场会议室</strong>（<code>40 ms</code>, 4 麦, 需定位）：路由至 <strong><code>FOA_OR_ARRAY_SPATIAL_OMNI</code></strong>（<strong><code>20.0 ms</code></strong> $\le 40\,\mathrm{ms}$，可行），在相干 PCM 域串联 AEC → WPE → MVDR/FOA 声强编码接入空间全模态模型。</li>
 <li><strong>单麦可穿戴眼镜</strong>（<code>50 ms</code>, 1 麦, 需定位）：路由至 <strong><code>SING_MONAURAL_MICROSTRUCTURE</code></strong>（<strong><code>30.0 ms</code></strong> $\le 50\,\mathrm{ms}$，可行），依托 <code>16 kHz</code> 宽带非对称壳体凹口解码空间方向。</li>
 <li><strong>免提手机全双工智能体</strong>（<code>40 ms</code>, 1 麦, 非空间）：路由至 <strong><code>SINGLE_MIC_CONTINUOUS_GEN_SE_OA</code></strong>（<strong><code>32.0 ms</code></strong> $\le 40\,\mathrm{ms}$，可行），线性 AEC 衔接连续输入增强与观测回混保护后端识别。</li>
-<li><strong>百万小时离线清洗</strong>：路由至 <strong><code>MIIPHER2_CORPUS_CLEANER</code></strong>（离线 <strong><code>0.0 ms</code></strong> 实时约束，可行），凭冻结 300 语种 USM + 并行适配器以 <code>RTF = 0.0078</code> 完成万倍吞吐清洗。</li>
+<li><strong>百万小时离线清洗</strong>。选择 <code>MIIPHER2_CORPUS_CLEANER</code>。此处 <code>0.0 ms</code> 表示没有在线时延约束。按 TPU v4i 每批 8 段的 <code>RTF = 0.0078</code> 估算离线预算。</li>
 </ol>
 </details>
 <hr />
@@ -2087,7 +2088,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li>Leng, Y., Chen, Z., Guo, J., Liu, H., Chen, J., et al. (2022). <em>BinauralGrad: A Two-Stage Conditional Diffusion Probabilistic Model for Binaural Audio Synthesis</em>. NeurIPS 2022, <code>arXiv:2205.14807</code>.</li>
 <li>Lu, Y.-J., Chang, X., Li, C., Zhang, W., Cornell, S., Ni, Z., Wang, Z.-Q., &amp; Watanabe, S. (2022). <em>ESPnet-SE++: Speech Enhancement for Robust Speech Recognition, Translation, and Understanding</em>. <code>arXiv:2207.09514</code>.</li>
 <li>Richter, J., Welker, S., Lemercier, J.-M., Lay, B., &amp; Gerkmann, T. (2023). <em>Speech Enhancement and Dereverberation with Diffusion-based Generative Models</em> (SGMSE+, MIT). IEEE/ACM TASLP, <code>arXiv:2208.05830</code>; Lemercier, J.-M., Richter, J., Welker, S., &amp; Gerkmann, T. (2023), <em>StoRM: A Diffusion-based Stochastic Regeneration Model for Speech Enhancement and Dereverberation</em>, <code>arXiv:2212.11851</code>.</li>
-<li>Liu, H., Kong, Q., Tian, Q., Zhao, Y., Wang, D., Huang, C., &amp; Wang, Y. (2022). <em>VoiceFixer: Toward General Speech Restoration with Neural Vocoder</em>. <code>arXiv:2109.13731</code>; <code>arXiv:2204.05841</code>.</li>
+<li>Liu, H., et al. <em>VoiceFixer: Toward General Speech Restoration with Neural Vocoder</em>. <code>arXiv:2109.13731</code>. Liu, H., Liu, X., et al. <em>VoiceFixer: A Unified Framework for High-Fidelity Speech Restoration</em>. <code>arXiv:2204.05841</code>.</li>
 <li>Wang, Z.-Q., Cornell, S., Choi, S., Lee, Y., Kim, B.-Y., &amp; Watanabe, S. (2023). <em>TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation</em>. IEEE/ACM TASLP, <code>arXiv:2211.12433</code>.</li>
 <li>Yu, J., Luo, Y., Chen, H., Gu, R., &amp; Weng, C. (2023). <em>High Fidelity Speech Enhancement with Band-split RNN</em> (BSRNN). <code>arXiv:2212.00406</code>; Luo, Y., &amp; Yu, J. (2023), <em>Music Source Separation with Band-split RNN</em>, <code>arXiv:2209.15174</code>.</li>
 <li>Audio Engineering Society (2022). <em>AES69-2022: AES Standard for File Exchange — Spatial Acoustic Data File Format (SOFA 2.1)</em>.</li>
@@ -2136,7 +2137,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

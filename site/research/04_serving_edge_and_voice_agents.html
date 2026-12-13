@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1386,7 +1386,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 </code></pre>
 <p><strong>语音与原生音频 RAG 配方（对应第 12 章 <code>§12.5.1</code>）</strong>：在同步 V2V 关键路径预算 <code>&lt; 50–100 ms</code> 约束下，除配合 <code>Mem0</code> / <code>Zep/Graphiti</code>（<code>arXiv:2501.13956</code>）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：</p>
 <ul>
-<li><strong>双智能体投机语音 RAG（<code>VoiceAgentRAG</code>，<code>arXiv:2603.02206</code>）</strong>：后台 <em>Slow Thinker</em> 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 <em>Fast Talker</em> 仅读取该缓存，把检索延迟完全移出实时说话环路。</li>
+<li><strong>双智能体投机语音 RAG（<code>VoiceAgentRAG</code>，<code>arXiv:2603.02206</code>）</strong>：后台 <em>Slow Thinker</em> 根据对话预测后续问题，预取相关片段。前台 <em>Fast Talker</em> 先查语义缓存。命中时可跳过向量库，未命中时仍需同步检索，并将结果写回缓存。</li>
 <li><strong>免 ASR 原生音频检索（<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>）</strong>：<code>SpeechRAG</code> 将语音嵌入直接对齐至冻结 LLM 检索器；<code>WavRAG</code> 通过 <code>WavRetriever</code> 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；<code>Step-Audio 2</code>（<code>arXiv:2507.16632</code>）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。</li>
 </ul>
 <p><strong>Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 <code>§12.5.2</code>）</strong>：将下方脚本保存为 <code>test_duplex_qa.py</code> 并运行 <code>pytest -q test_duplex_qa.py</code>，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：</p>
@@ -1442,7 +1442,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

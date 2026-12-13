@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -500,8 +500,8 @@ window.MathJax = {
     <div class="content">
       <h1>手册 06 · 权威数据集与基准全谱、闭源技术报告、四层许可陷阱与勘误总账（HB-06）</h1>
 <blockquote>
-<p><strong>手册定位与信息截止日（<code>2026-12-08</code>）</strong>：本手册对应正文第 14 章、第 17 章与全书数据/选型体系，采用 <strong><code>2026-12-08</code></strong> 核验截止口径，集中托管五项全书唯一权威查阅资产：<strong>§0 初学者 60 秒速查入口</strong>、严格单行单实体拆包的 <strong>§1A 88 项权威语料</strong>与 <strong>§1B 88 项评测基准</strong>、<strong>§2 十大闭源技术报告与 2026-12 定量榜单快照</strong>、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>§3 四层许可审计与 <code>L01</code>–<code>L25</code> 高危陷阱</strong>，以及 <strong>§4 全书取证级勘误与 21 项 CI 禁用门禁总账</strong>。</p>
-<p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong> 与 <strong><code>[B-官方文档与论文]</code></strong>；全部编号经 <code>2026-12-08</code> 官方 arXiv/DOI/模型卡一手核验，未公开商业参数标注“未公开”，跨文献未覆盖格统一留 <code>—</code>。</p>
+<p><strong>手册定位与信息截止日（<code>2026-12-08</code>）</strong>：本手册对应正文第 14 章、第 17 章与全书数据/选型体系，采用 <strong><code>2026-12-08</code></strong> 核验截止口径，集中托管五项全书唯一权威查阅资产：<strong>§0 初学者 60 秒速查入口</strong>、严格单行单实体拆包的 <strong>§1A 88 项权威语料</strong>与 <strong>§1B 88 项评测基准</strong>、<strong>§2 十个闭源家族（17 套系统）与 2026-12 定量榜单快照</strong>、绑定 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 的 <strong>§3 四层许可审计与 <code>L01</code>–<code>L25</code> 高危陷阱</strong>，以及 <strong>§4 全书取证级勘误与 21 项 CI 禁用门禁总账</strong>。</p>
+<p><strong>证据说明</strong>。按<a href="index.html">索引</a>区分源码、报告与官方文档。编号用于定位文献。复核具体结论时，还要检查对应表格、版本和评测条件。未报告的结果标为 <code>—</code>。</p>
 </blockquote>
 <hr />
 <h2 id="sec-0">0. 初学者 60 秒速查入口：Top-10 SOTA、必识基准与商用安全选型卡（<code>2026-12-08</code>）</h2>
@@ -523,7 +523,7 @@ window.MathJax = {
 <td style="text-align: left;">Open ASR（2026 9 集含 <code>URGENT24</code>）+ 中文 4 集</td>
 <td style="text-align: left;"><code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code></td>
 <td style="text-align: left;"><code>Voxtral Transcribe 3</code> / <code>Scribe v3</code></td>
-<td style="text-align: left;">8 集与 9 集差 <code>+0.5–1.8 pp</code>，不跨版混比</td>
+<td style="text-align: left;">经典八集、6 月七集与 12 月九集分开比较</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>零样本 TTS</strong></td>
@@ -644,29 +644,29 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D02</strong></td>
 <td style="text-align: left;"><strong>YODAS v1 / v2</strong></td>
-<td style="text-align: left;"><code>arXiv:2406.00899</code>（ASRU 2023）；HF <code>espnet/yodas</code></td>
-<td style="text-align: left;"><strong>~500,000 h</strong>（370k+ 人工/自动）；<strong>149 语种</strong>；16 kHz</td>
+<td style="text-align: left;"><code>arXiv:2406.00899</code>（ASRU 2023）；HF <a href="https://huggingface.co/datasets/espnet/yodas">espnet/yodas</a></td>
+<td style="text-align: left;"><strong>&gt;500,000 h</strong>（论文全量） / HF 用户上传与自动字幕子集 <strong>369,510 h</strong>，149 语种，16 kHz</td>
 <td style="text-align: left;">CC 协议网络视频语音与字幕，亦为 <code>Emilia-YODAS</code> 上游源</td>
 <td style="text-align: left;"><strong>CC-BY-3.0</strong>（署名可商用）</td>
-<td style="text-align: left;">自动字幕时间戳存在抖动；核验编号归档月份为 <code>2406</code></td>
+<td style="text-align: left;">数据卡中的 manual 表示用户上传，不能据此推断为人工转写</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D03</strong></td>
 <td style="text-align: left;"><strong>Granary</strong>（NVIDIA）</td>
-<td style="text-align: left;"><code>arXiv:2505.13404</code>；HF <code>nvidia/Granary</code></td>
-<td style="text-align: left;"><strong>~1,000,000 h</strong>（~650k+ h 高质量伪标）；<strong>25 欧洲语种</strong>；16 kHz</td>
+<td style="text-align: left;"><code>arXiv:2505.13404</code>；HF <a href="https://huggingface.co/datasets/nvidia/Granary">nvidia/Granary</a></td>
+<td style="text-align: left;">数据卡按任务统计，ASR 约 <strong>643k h</strong>（25 语种），译至英语约 <strong>351k h</strong>（24 源语种）</td>
 <td style="text-align: left;">大规模多语 ASR 与语音翻译（支撑 <code>Canary-1B-v2</code> 与 <code>Parakeet-v3</code>）</td>
-<td style="text-align: left;"><strong>CC-BY-4.0</strong>（继承 YODAS CC-BY-3.0 与 MOSEL CC-BY-4.0）</td>
-<td style="text-align: left;">伪标签继承教师模型偏置；须核验 <code>2505.13404</code> 防误引</td>
+<td style="text-align: left;">YODAS-Granary 为 <strong>CC-BY-3.0</strong>，MOSEL 为 <strong>CC-BY-4.0</strong>，原音频另核</td>
+<td style="text-align: left;">同段音频可承载多项任务，任务时数相加不能用于音频去重计数</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D04</strong></td>
 <td style="text-align: left;"><strong>VoxPopuli</strong></td>
-<td style="text-align: left;"><code>arXiv:2101.00390</code>；GH <code>facebookresearch/voxpopuli</code></td>
+<td style="text-align: left;"><code>arXiv:2101.00390</code>；GH <a href="https://github.com/facebookresearch/voxpopuli#license">facebookresearch/voxpopuli</a></td>
 <td style="text-align: left;"><strong>~400k h</strong> 无标 / <strong>1.8k h</strong> ASR / <strong>17.3k h</strong> S2ST；23/16/15 语种；16 kHz</td>
 <td style="text-align: left;">欧洲议会演讲、口音 ASR、SSL 与同声传译语料</td>
-<td style="text-align: left;"><strong>CC0</strong>（议会公域音视频）/ <strong>CC-BY-4.0</strong>（脚本，可商用）</td>
-<td style="text-align: left;">偏正式议会语体；位列 HF Open ASR 8 集，防训练泄露</td>
+<td style="text-align: left;">数据 <strong>CC0</strong>，代码和预训练模型 <strong>CC-BY-NC-4.0</strong>，原音视频另核议会条款</td>
+<td style="text-align: left;">正式议会语体，使用 Open ASR 时需排查训练集与测试集重合</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D05</strong></td>
@@ -708,7 +708,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D09</strong></td>
 <td style="text-align: left;"><strong>LibriSpeech-PC</strong></td>
 <td style="text-align: left;"><code>arXiv:2310.02943</code>；OpenSLR <code>SLR145</code></td>
-<td style="text-align: left;">~960 h 对应子集；EN；16 kHz</td>
+<td style="text-align: left;">标点与大小写恢复后，训练划分合计 873.84 h；EN；16 kHz</td>
 <td style="text-align: left;">在 LibriSpeech 上恢复大小写与标点的高质量转录变体</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong>（可商用）</td>
 <td style="text-align: left;">专用于测试端到端 ASR 标点与大小写恢复能力</td>
@@ -718,24 +718,24 @@ window.MathJax = {
 <td style="text-align: left;"><strong>The People's Speech</strong></td>
 <td style="text-align: left;"><code>arXiv:2111.09344</code>（NeurIPS 2021 D&amp;B）；MLCommons</td>
 <td style="text-align: left;"><strong>~30,000+ h</strong> 对齐语音；EN（多域）；16 kHz</td>
-<td style="text-align: left;">源自听证会、播客与 archive.org 的商业洁净 ASR 语料</td>
+<td style="text-align: left;">听证会、播客和 archive.org 等来源的多域英语 ASR</td>
 <td style="text-align: left;"><strong>CC-BY-4.0 与 CC-BY-SA-4.0</strong>（<strong>并非 CC0</strong>）</td>
-<td style="text-align: left;">商业训练须剥离 <code>CC-BY-SA-4.0</code> 相同方式共享子集；切记编号末位为 <code>44</code></td>
+<td style="text-align: left;">按子集保留许可与署名记录，发布改编材料前核查相同方式共享条款</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D11</strong></td>
 <td style="text-align: left;"><strong>Mozilla Common Voice</strong></td>
 <td style="text-align: left;"><code>arXiv:1912.06670</code>；Mozilla Data Collective（v25.0+）</td>
-<td style="text-align: left;"><strong>41,792 总 h / 28,377 已核验 h</strong>（v25.0）；<strong>290→300+ 语种</strong>；48 kHz MP3</td>
+<td style="text-align: left;"><a href="https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md">朗读版 v25.0</a> 共 <strong>41,792 h</strong>，其中 <strong>28,377 h</strong> 已核验，290 语种</td>
 <td style="text-align: left;">众包朗读 ASR、语种识别、口音公平性及 <code>Seed-TTS-Eval</code> EN 源</td>
 <td style="text-align: left;"><strong>CC0-1.0（公共领域，可商用）</strong></td>
-<td style="text-align: left;">旧文献“100+ 语种”已过时；众包麦克风音质方差大</td>
+<td style="text-align: left;">按版本区分总时长与核验时长，众包录音设备差异大</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D12</strong></td>
 <td style="text-align: left;"><strong>GigaSpeech (v1)</strong></td>
 <td style="text-align: left;"><code>arXiv:2106.06909</code>；GH <code>SpeechColab/GigaSpeech</code></td>
-<td style="text-align: left;"><strong>10,000 h</strong> 标注（<code>XS</code>–<code>XL</code>）+ 30k h 无标；EN；16 kHz</td>
+<td style="text-align: left;">共 <strong>40,000 h</strong>，其中 <strong>10,000 h</strong> 为高质量标注（XS～XL），EN，16 kHz</td>
 <td style="text-align: left;">播客、有声书与视频多域 ASR 语料</td>
 <td style="text-align: left;">脚本 <strong>Apache-2.0</strong>；<strong>底层音源为非商用/学术研究条款</strong></td>
 <td style="text-align: left;"><code>test</code> 集位列 HF Open ASR 榜单，商用须排除且复核音源版权</td>
@@ -743,10 +743,10 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D13</strong></td>
 <td style="text-align: left;"><strong>GigaSpeech 2</strong></td>
-<td style="text-align: left;"><code>arXiv:2406.11546</code>；HF <code>speechcolab/gigaspeech2</code></td>
-<td style="text-align: left;"><strong>~30,000 h</strong> 原始（~28k h 精修伪标）；<strong>泰/印尼/越</strong>；16 kHz</td>
+<td style="text-align: left;"><code>arXiv:2406.11546</code>；HF <a href="https://huggingface.co/datasets/speechcolab/gigaspeech2">speechcolab/gigaspeech2</a></td>
+<td style="text-align: left;">原始转写 28,338.7 h，其中精修伪标 <strong>22,015 h</strong>；<strong>泰/印尼/越</strong>；16 kHz</td>
 <td style="text-align: left;">东南亚低资源多语自动爬取与多阶段伪标签精炼 ASR</td>
-<td style="text-align: left;"><strong>CC-BY-NC-4.0 / 研究条款</strong>（另核 YouTube 音源）</td>
+<td style="text-align: left;">数据卡限定非商业研究和教学，音源版权另核</td>
 <td style="text-align: left;">有效补足 Whisper/MLS 东南亚短板；原始分片含伪标噪声</td>
 </tr>
 <tr>
@@ -755,8 +755,8 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2110.03370</code>；GH <code>wenet-e2e/WenetSpeech</code></td>
 <td style="text-align: left;"><strong>10,000+ h</strong> 强标 + 2,400 h 弱标 + 10k h 无标；ZH；16 kHz</td>
 <td style="text-align: left;">普通话 10 域网络视频、播客与会议 ASR（<code>Test_Net</code>/<code>Test_Meeting</code>）</td>
-<td style="text-align: left;"><strong>CC-BY-NC-4.0（严格非商用）</strong></td>
-<td style="text-align: left;">中文商业 ASR 与全模态模型高频非商用传染源</td>
+<td style="text-align: left;"><a href="https://wenet-e2e.github.io/WenetSpeech/">项目许可页</a>链接 <strong>CC-BY-4.0</strong>，另列非商业下载条件</td>
+<td style="text-align: left;">音频版权归原权利人，须另核授权范围</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D15</strong></td>
@@ -771,8 +771,8 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D16</strong></td>
 <td style="text-align: left;"><strong>AISHELL-2</strong></td>
 <td style="text-align: left;"><code>arXiv:1808.10583</code>；AISHELL 官方申请</td>
-<td style="text-align: left;"><strong>1,000 h</strong>（1,991 人）；ZH；16 kHz</td>
-<td style="text-align: left;">多设备多声学环境工业级普通话 ASR</td>
+<td style="text-align: left;"><strong>1,000 h</strong> 普通话干净朗读，论文发布的 iOS 子集</td>
+<td style="text-align: left;">普通话朗读 ASR 与工业识别流程研究</td>
 <td style="text-align: left;"><strong>仅限非商用学术研究</strong></td>
 <td style="text-align: left;">不可与 AISHELL-1 混淆商用许可</td>
 </tr>
@@ -782,8 +782,8 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2104.03603</code>；OpenSLR <code>SLR111</code></td>
 <td style="text-align: left;"><strong>120 h</strong>（8 通道麦克风阵列）；ZH；16 kHz</td>
 <td style="text-align: left;">远场多说话人重叠会议转写与说话人日志</td>
-<td style="text-align: left;"><strong>仅限非商用学术研究</strong></td>
-<td style="text-align: left;">适合远场会议评估，商用模型训练须隔离</td>
+<td style="text-align: left;"><a href="https://www.openslr.org/111/">OpenSLR 111</a> <strong>CC-BY-SA-4.0</strong></td>
+<td style="text-align: left;">会议分离和日志评测须保留通道与会议划分，发布改编材料时核查相同方式共享条款</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D18</strong></td>
@@ -798,9 +798,9 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D19</strong></td>
 <td style="text-align: left;"><strong>CVSS (-C &amp; -T)</strong></td>
 <td style="text-align: left;"><code>arXiv:2201.03713</code>；GH <code>google-research-datasets/cvss</code></td>
-<td style="text-align: left;"><strong>~1,900 h</strong>（21 语种→EN）；24 kHz</td>
+<td style="text-align: left;">两版各约 <strong>1,900 h</strong>，21 语种译至英语，含共享源语音</td>
 <td style="text-align: left;">直接语音到语音翻译（<code>-C</code> 规范音色 / <code>-T</code> 跨语音色迁移）</td>
-<td style="text-align: left;"><strong>CC0 / CC-BY-4.0</strong>（复核合成目标语音条款）</td>
+<td style="text-align: left;"><a href="https://github.com/google-research-datasets/cvss">CVSS</a> 为 <strong>CC-BY-4.0</strong>，另核 Common Voice 源语音</td>
 <td style="text-align: left;">英文目标语音由合成生成，缺乏自然口语韵律波动</td>
 </tr>
 </tbody>
@@ -822,26 +822,26 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D20</strong></td>
 <td style="text-align: left;"><strong>Emilia（原版 101k）</strong></td>
-<td style="text-align: left;"><code>arXiv:2407.05361</code>；HF <code>amphion/Emilia-Dataset</code>（<code>Emilia</code> 分片）</td>
+<td style="text-align: left;"><code>arXiv:2407.05361</code>；HF <a href="https://huggingface.co/datasets/amphion/Emilia-Dataset">amphion/Emilia-Dataset</a>（<code>Emilia</code> 分片）</td>
 <td style="text-align: left;"><strong>101,654 h</strong>；6 语种（EN/ZH/DE/FR/JA/KO）；<strong>24 kHz</strong></td>
 <td style="text-align: left;">经 6 阶段 <code>Emilia-Pipe</code> 清洗的野外自发语音，供零样本 TTS</td>
-<td style="text-align: left;"><strong>CC-BY-NC-4.0（最高频 NC 传染源）</strong></td>
-<td style="text-align: left;">直接传染 <code>F5-TTS</code>/<code>Spark-TTS</code>/<code>X-Codec 2.0</code> 权重（见 <code>L05</code>）；商用须剥离</td>
+<td style="text-align: left;"><strong>CC-BY-NC-4.0</strong>（原版 Emilia 分片）</td>
+<td style="text-align: left;">记录训练所用分片，另核下游权重条款（见 L05）</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D21</strong></td>
 <td style="text-align: left;"><strong>Emilia-YODAS</strong></td>
-<td style="text-align: left;"><code>arXiv:2501.15907</code>；HF <code>amphion/Emilia-Dataset</code>（<code>Emilia-YODAS</code>）</td>
-<td style="text-align: left;"><strong>114,000+ h</strong>（隶属 216k h Emilia-Large）；6 语种；<strong>24 kHz</strong></td>
+<td style="text-align: left;"><code>arXiv:2501.15907</code>；HF <a href="https://huggingface.co/datasets/amphion/Emilia-Dataset">amphion/Emilia-Dataset</a>（<code>Emilia-YODAS</code>）</td>
+<td style="text-align: left;">约 <strong>113.9k h</strong>（Emilia-Large 共 215.6k h），6 语种，<strong>24 kHz</strong></td>
 <td style="text-align: left;">经 <code>Emilia-Pipe</code> 精洗的 YODAS2 CC 协议网络口语</td>
-<td style="text-align: left;"><strong>CC-BY-4.0（仅在严格隔离原版 Emilia 时可商用）</strong></td>
-<td style="text-align: left;">直接加载整包 <code>Emilia-Dataset</code> 未剔除原版分片将静默触发 NC 传染</td>
+<td style="text-align: left;"><strong>CC-BY-4.0</strong>（仅 Emilia-YODAS 分片）</td>
+<td style="text-align: left;">整包含原版 Emilia，使用前按分片核查许可与音频权属</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D22</strong></td>
 <td style="text-align: left;"><strong>Emilia2</strong></td>
 <td style="text-align: left;"><code>arXiv:2611.13614</code></td>
-<td style="text-align: left;"><strong>229,000 h</strong>；多语种；24 kHz</td>
+<td style="text-align: left;"><strong>229,000 h</strong>；多语种。筛除低于 24 kHz 的音源，解码为 44.1 kHz 单声道</td>
 <td style="text-align: left;">可控<strong>长程语音与多人对话</strong>语料及 <code>Emilia2-Pipe</code> 流水线</td>
 <td style="text-align: left;">流水线代码 <strong>Apache-2.0</strong>；<strong>数据集 CC-BY-NC-4.0</strong></td>
 <td style="text-align: left;">突破 Emilia v1 短句（&lt;30 s）局限，但数据集仍受 NC 约束</td>
@@ -870,7 +870,7 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2010.11567</code>；OpenSLR <code>SLR93</code></td>
 <td style="text-align: left;"><strong>~85 h</strong>（88,035 句，218 人）；ZH；<strong>44.1 kHz</strong></td>
 <td style="text-align: left;">棚录高保真多说话人普通话 TTS 含拼音与韵律标注</td>
-<td style="text-align: left;"><strong>Apache-2.0 / CC-BY-4.0（可商用）</strong></td>
+<td style="text-align: left;"><a href="https://www.openslr.org/93/">OpenSLR 93</a> <strong>Apache-2.0</strong></td>
 <td style="text-align: left;">棚录朗读风格；说话人数远小于十万小时零样本语料</td>
 </tr>
 <tr>
@@ -912,8 +912,8 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D30</strong></td>
 <td style="text-align: left;"><strong>ParaSpeechCaps</strong></td>
-<td style="text-align: left;"><code>arXiv:2503.04713</code>（ACL 2025）；HF</td>
-<td style="text-align: left;"><strong>~2,800+ h</strong>（~342–382 h 人工 + 2,427 h 自动标注）；EN</td>
+<td style="text-align: left;"><code>arXiv:2503.04713</code>（EMNLP 2025）；HF</td>
+<td style="text-align: left;">论文第 2 版正文列 PSC-Base 人工标注 <strong>282 h</strong>，PSC-Scaled 自动标注 <strong>2,427 h</strong>，EN</td>
 <td style="text-align: left;"><strong>59 类风格标签</strong>与自然语言描述，面向指令可控 TTS</td>
 <td style="text-align: left;">代码 <strong>MIT</strong>；<strong>数据集与模型 CC-BY-NC-SA-4.0</strong></td>
 <td style="text-align: left;">非商用+相同方式共享双重约束；Parler-TTS 谱系代表集</td>
@@ -922,8 +922,8 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D31</strong></td>
 <td style="text-align: left;"><strong>SynParaSpeech</strong></td>
 <td style="text-align: left;"><code>arXiv:2509.14946</code>（ICASSP 2026）</td>
-<td style="text-align: left;"><strong>118.75 h</strong> 毫秒级时间戳对话语音；EN、ZH</td>
-<td style="text-align: left;">自动化合成叹息、咳嗽、笑声、停顿、吸气等副语言对话库</td>
+<td style="text-align: left;"><strong>118.75 h</strong> 带时间戳的中文对话语音</td>
+<td style="text-align: left;">自动构建含叹息、清嗓、笑声、停顿、倒吸气和咂舌的副语言对话库</td>
 <td style="text-align: left;">开放研究（核验各发布卡片条款）</td>
 <td style="text-align: left;"><strong>独立建账</strong>：曾被误映射至 <code>NonSpeech7k</code>，二者完全独立</td>
 </tr>
@@ -931,9 +931,9 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D32</strong></td>
 <td style="text-align: left;"><strong>NonSpeech7k</strong></td>
 <td style="text-align: left;">Rashid, Li, &amp; Du (2023), <em>IET Signal Processing</em> 17(6):e12233；DOI <code>10.1049/sil2.12233</code></td>
-<td style="text-align: left;"><strong>7,014</strong> 条（~6.7 h）；非言语人声；32 kHz 单声道</td>
+<td style="text-align: left;"><strong>7,014</strong> 条，6,289 条训练和 725 条测试，32 kHz 单声道</td>
 <td style="text-align: left;">7 类非言语人声：呼吸、咳嗽、哭泣、笑声、尖叫、喷嚏、哈欠</td>
-<td style="text-align: left;"><strong>CC-BY-4.0</strong>（Zenodo <code>6967442</code>；核验上游 Freesound）</td>
+<td style="text-align: left;"><a href="https://zenodo.org/records/6967442">Zenodo 说明</a>列 <strong>CC-BY-NC-SA-4.0</strong>，限定非商业学术研究，另核音源</td>
 <td style="text-align: left;">无 arXiv 编号；与 <code>SynParaSpeech</code>（<code>2509.14946</code>）严格拆离</td>
 </tr>
 <tr>
@@ -942,8 +942,8 @@ window.MathJax = {
 <td style="text-align: left;"><code>arXiv:2205.03433</code>（ICASSP 2022）</td>
 <td style="text-align: left;"><strong>21,024</strong> 条众包片段（3,365 受试者）；非言语人声；44.1 kHz</td>
 <td style="text-align: left;">6 类人声发声（笑、叹、咳、清嗓、喷嚏、吸鼻）含年龄/母语元数据</td>
-<td style="text-align: left;"><strong>CC0-1.0 / 开放学术</strong>（复核发布页条款）</td>
-<td style="text-align: left;">与 <code>NonSpeech7k</code> 互补的最洁净众包非言语人声语料</td>
+<td style="text-align: left;"><a href="https://github.com/YuanGongND/vocalsound">VocalSound</a> <strong>CC-BY-SA-4.0</strong></td>
+<td style="text-align: left;">与 NonSpeech7k 的类别和许可均有差异，合并前核对标签和来源</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D34</strong></td>
@@ -1019,7 +1019,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D40</strong></td>
 <td style="text-align: left;"><strong>DuplexChat</strong></td>
 <td style="text-align: left;"><code>arXiv:2607.04941</code>（东京大学 / AIST）</td>
-<td style="text-align: left;"><strong>415,357 h</strong>（282k EN + 132k JA）；EN、JA</td>
+<td style="text-align: left;"><strong>415,357 h</strong>（EN 282,634 h + JA 132,723 h）</td>
 <td style="text-align: left;">野生播客说话人分离构造的超大规模双轨全双工时间戳清单</td>
 <td style="text-align: left;"><strong>时间戳清单 MIT（不分发音频；底层播客须逐源核验商用权）</strong></td>
 <td style="text-align: left;">规模达 Fisher 200 倍；仅分发元数据指针且分离偶有串音</td>
@@ -1045,7 +1045,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D43</strong></td>
 <td style="text-align: left;"><strong>Fisher English</strong></td>
-<td style="text-align: left;">Cieri et al., LREC 2004（<code>LDC2004S13</code>）</td>
+<td style="text-align: left;">Cieri et al., LREC 2004 (<a href="https://catalog.ldc.upenn.edu/LDC2004S13">LDC2004S13</a> + <a href="https://catalog.ldc.upenn.edu/LDC2005S13">LDC2005S13</a>)</td>
 <td style="text-align: left;"><strong>~1,960 h</strong>（~11,699 通双轨电话）；EN；<strong>8 kHz</strong></td>
 <td style="text-align: left;">自发双轨电话对话；<code>Moshi</code> 与 <code>dGSLM</code> 奠基预训练语料</td>
 <td style="text-align: left;"><strong>LDC 付费成员许可（受限）</strong></td>
@@ -1064,7 +1064,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D45</strong></td>
 <td style="text-align: left;"><strong>CANDOR Corpus</strong></td>
 <td style="text-align: left;">Reece et al., <em>Science Advances</em> 2023（BetterUp）</td>
-<td style="text-align: left;"><strong>&gt;850 h</strong>（1,656 场视频聊天）；EN</td>
+<td style="text-align: left;">约 <strong>850 h</strong>（1,656 场视频聊天），EN</td>
 <td style="text-align: left;">无剧本双人网络摄像头音视频对话及心理情感量表</td>
 <td style="text-align: left;"><strong>研究申请制（BetterUp，非商用）</strong></td>
 <td style="text-align: left;">用作 <code>Full-Duplex-Bench v1</code> 停顿误抢话真实测试集（<code>pause_tor_candor</code>）</td>
@@ -1073,7 +1073,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D46</strong></td>
 <td style="text-align: left;"><strong>MultiDialog</strong></td>
 <td style="text-align: left;"><code>arXiv:2406.07867</code>；HF <code>IVLLab/MultiDialog</code></td>
-<td style="text-align: left;"><strong>~340 h</strong>（~9,000 组音视频对话）；EN</td>
+<td style="text-align: left;"><strong>~340 h</strong>（表 2 合计 8,733 场视听对话）；EN</td>
 <td style="text-align: left;">棚录面对面多轮口语视听对话，含轮次级情绪标注</td>
 <td style="text-align: left;"><strong>CC-BY-NC-4.0（非商用）</strong></td>
 <td style="text-align: left;">高价值学术视听对话微调集，与 Seamless Interaction 互补</td>
@@ -1099,8 +1099,8 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D49</strong></td>
 <td style="text-align: left;"><strong>VoiceAssistant-400K</strong></td>
-<td style="text-align: left;"><code>arXiv:2408.16725</code>（<em>Mini-Omni</em>）；HF <code>gpt-omni/VoiceAssistant-400K</code></td>
-<td style="text-align: left;"><strong>400,000</strong> 条口语指令-回复对；EN</td>
+<td style="text-align: left;"><code>arXiv:2408.16725</code>（<em>Mini-Omni</em>）；HF <a href="https://huggingface.co/datasets/gpt-omni/VoiceAssistant-400K">gpt-omni/VoiceAssistant-400K</a></td>
+<td style="text-align: left;">HF 训练集约 <strong>470k 行</strong>，EN，按记录计数，未按指令去重</td>
 <td style="text-align: left;">口语化改写文本经 TTS 渲染的语音助手 SFT 语料</td>
 <td style="text-align: left;"><strong>Apache-2.0（可商用）</strong></td>
 <td style="text-align: left;">纯合成 TTS 音频，须混入真实人声以防合成韵律塌缩</td>
@@ -1136,7 +1136,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D53</strong></td>
 <td style="text-align: left;"><strong>PodcastFillers</strong></td>
 <td style="text-align: left;"><code>arXiv:2203.15135</code></td>
-<td style="text-align: left;"><strong>~145 h</strong>（~85,000 个填充词与呼吸事件）；EN</td>
+<td style="text-align: left;">约 <strong>35,000</strong> 个填充词和 <strong>50,000</strong> 个其他声音标注，EN</td>
 <td style="text-align: left;">真实播客口语填充词（uh/um）、笑声与呼吸时间戳标注</td>
 <td style="text-align: left;">开放研究 / CC（核验播客源音频条款）</td>
 <td style="text-align: left;">适合训练真实口语填充词与自然停顿检测器</td>
@@ -1189,15 +1189,15 @@ window.MathJax = {
 <td style="text-align: left;"><strong>FSD50K</strong></td>
 <td style="text-align: left;"><code>arXiv:2010.00475</code>（IEEE TASLP 2021）；Zenodo</td>
 <td style="text-align: left;"><strong>51,197</strong> 条（~108.3 h）；200 类；44.1 kHz</td>
-<td style="text-align: left;">人工强标注通用声音事件（自托管 Freesound，零链接衰减）</td>
+<td style="text-align: left;">通用声音事件的片段级人工弱标签，未标事件起止时间，含 Freesound 波形</td>
 <td style="text-align: left;"><strong>逐条混合</strong>：CC0 / CC-BY / <strong>CC-BY-NC</strong>（商用须按条剔除 NC）</td>
-<td style="text-align: left;">替代 AudioSet 的无衰减首选，但未做逐条过滤将混入 NC 片段</td>
+<td style="text-align: left;">使用时区分片段分类与事件定位，并逐条核对音频许可</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D58</strong></td>
 <td style="text-align: left;"><strong>AudioCaps</strong></td>
-<td style="text-align: left;">Kim et al., NAACL 2019</td>
-<td style="text-align: left;"><strong>~46k</strong> 存续对（初始 ~51k）；EN 音频字幕</td>
+<td style="text-align: left;">Kim et al., <a href="https://aclanthology.org/N19-1011/">NAACL 2019</a></td>
+<td style="text-align: left;">原论文约 <strong>46k</strong> 段音频，EN 字幕</td>
 <td style="text-align: left;">人工撰写通用音频字幕与文本到音效核心评测集</td>
 <td style="text-align: left;">元数据 <strong>MIT / CC-BY</strong>；<strong>依赖 YouTube 音源</strong></td>
 <td style="text-align: left;">独立于 Clotho 拆行；受 YouTube 下架影响各研究复现分母不一</td>
@@ -1206,10 +1206,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D59</strong></td>
 <td style="text-align: left;"><strong>Clotho v2.1</strong></td>
 <td style="text-align: left;"><code>arXiv:1910.09387</code>；Zenodo</td>
-<td style="text-align: left;"><strong>6,972</strong> 条（5,929 公开，每条 5 句描述）；EN</td>
+<td style="text-align: left;">公开描述表共 <strong>5,929</strong> 段（开发 3,839、验证 1,045、评测 1,045），每段 5 句，EN</td>
 <td style="text-align: left;">人工音频字幕与文本到音频评估（Freesound 自托管）</td>
-<td style="text-align: left;"><strong>Zenodo 非商用研究许可</strong></td>
-<td style="text-align: left;">音频稳定无衰减，但商用模型训练须严格剔除</td>
+<td style="text-align: left;"><a href="https://zenodo.org/records/4783391">Zenodo v2.1</a> 的描述文本限非商业使用并要求署名，音频逐条核查 Freesound 许可</td>
+<td style="text-align: left;">报告采用的划分，未公开参考描述的测试集单列</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D60</strong></td>
@@ -1224,7 +1224,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D61</strong></td>
 <td style="text-align: left;"><strong>Auto-ACD</strong></td>
 <td style="text-align: left;"><code>arXiv:2309.11500</code>（ACM MM 2024）</td>
-<td style="text-align: left;"><strong>&gt;1.9M</strong> 音文对；EN（AudioSet + VGGSound）</td>
+<td style="text-align: left;">论文 <strong>&gt;1.5M</strong> 音文对，<a href="https://huggingface.co/datasets/Loie/Auto-ACD">数据卡</a> <strong>&gt;1.9M</strong>，EN</td>
 <td style="text-align: left;">结合视觉与音频元数据生成的视听融合音频字幕</td>
 <td style="text-align: left;">开放研究元数据（受 YouTube 音源与衰减约束）</td>
 <td style="text-align: left;">独立于 <code>AudioSetCaps</code> 拆行；屏幕外发声体易诱发视觉向音频幻觉</td>
@@ -1241,7 +1241,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>D63</strong></td>
 <td style="text-align: left;"><strong>AudioSkills &amp; AudioSkills-XL</strong></td>
-<td style="text-align: left;">AF2 <code>2503.03983</code>；AF3 <code>2507.08128</code>；HF <code>nvidia/AudioSkills-XL</code></td>
+<td style="text-align: left;">AF2 <code>2503.03983</code> / AF3 <code>2507.08128</code> / HF <a href="https://huggingface.co/datasets/nvidia/AudioSkills">nvidia/AudioSkills</a></td>
 <td style="text-align: left;"><strong>~10,000,000</strong> QA 对（<code>-XL</code> 新增 4.5M）；EN 音/语/乐</td>
 <td style="text-align: left;">面向时间、计数、归因与乐理的技能定向声学推理问答</td>
 <td style="text-align: left;"><strong>NVIDIA OneWay Noncommercial</strong>（含合成 ToS 与上游音源条款）</td>
@@ -1251,7 +1251,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D64</strong></td>
 <td style="text-align: left;"><strong>OpenAQA-5M</strong></td>
 <td style="text-align: left;"><code>arXiv:2305.10790</code>（<em>LTU</em>）</td>
-<td style="text-align: left;"><strong>5,000,000</strong> 开放式音频问答对；EN</td>
+<td style="text-align: left;"><strong>1.9M</strong> 封闭式与 <strong>3.7M</strong> 开放式音频问答三元组，EN</td>
 <td style="text-align: left;">通用音频理解与指令微调基座语料</td>
 <td style="text-align: left;">开放研究（底层聚合多套公有/NC 音频集）</td>
 <td style="text-align: left;">与 <code>OpenAudioBench</code> 及 <code>OpenAudio-S1</code> 严格区分，勿统称“OpenAudio”</td>
@@ -1296,10 +1296,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D69</strong></td>
 <td style="text-align: left;"><strong>VGGSound</strong></td>
 <td style="text-align: left;"><code>arXiv:2004.14368</code>（ICASSP 2020）</td>
-<td style="text-align: left;"><strong>~200,000</strong> 条 10 s 音视频（309 类）</td>
+<td style="text-align: left;">原论文 <strong>&gt;210,000</strong> 段视频，310 类</td>
 <td style="text-align: left;">视觉可见发声体音画对应与视频配音（V2A Foley）核心基准</td>
 <td style="text-align: left;">元数据 <strong>CC-BY-4.0</strong>；<strong>YouTube 音视频版权与链接衰减</strong></td>
-<td style="text-align: left;">与 <code>Kling-Audio-Eval</code> 并列主流 V2A 基准；约 15%–20% 链接衰减</td>
+<td style="text-align: left;">复现时记录下载日期、有效视频 ID 与类别数</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D70</strong></td>
@@ -1323,7 +1323,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D72</strong></td>
 <td style="text-align: left;"><strong>FMA</strong></td>
 <td style="text-align: left;"><code>arXiv:1612.01840</code>（ISMIR 2017）；GH <code>mdeff/fma</code></td>
-<td style="text-align: left;"><strong>106,574</strong> 首（917 h，161 流派）；44.1 kHz MP3</td>
+<td style="text-align: left;"><strong>106,574</strong> 首，音频共 <strong>343 天</strong>，存储量 <strong>917 GiB</strong>，161 流派</td>
 <td style="text-align: left;">大规模开源原始波形音乐信息检索（MIR）与理解</td>
 <td style="text-align: left;"><strong>逐曲 Creative Commons</strong>（含大量 <strong>CC-BY-NC / ND</strong>）</td>
 <td style="text-align: left;">直接托管波形优于无音频的 MSD；商用须严格过滤曲目级协议</td>
@@ -1377,7 +1377,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D78</strong></td>
 <td style="text-align: left;"><strong>VALOR</strong></td>
 <td style="text-align: left;"><code>arXiv:2304.08345</code></td>
-<td style="text-align: left;"><strong>32k</strong> 强标 + <strong>1M</strong> 弱标视听视频；EN</td>
+<td style="text-align: left;">VALOR-1M 预训练 <strong>1.18M</strong> 条，VALOR-32K 评测 <strong>32k</strong> 条，均为人工视听描述，EN</td>
 <td style="text-align: left;">视-听-文三模态联合字幕与检索预训练</td>
 <td style="text-align: left;">脚本 <strong>MIT</strong>；<strong>YouTube 音视频源另核</strong></td>
 <td style="text-align: left;">与 <code>MUSIC-AVQA</code> 协议不同，须分账管理</td>
@@ -1386,7 +1386,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D79</strong></td>
 <td style="text-align: left;"><strong>Ego4D</strong></td>
 <td style="text-align: left;"><code>arXiv:2110.07058</code>（CVPR 2022）</td>
-<td style="text-align: left;"><strong>3,670 h</strong> 第一视角佩戴式音视频</td>
+<td style="text-align: left;"><strong>3,670 h</strong> 第一视角视频，其中部分带音频</td>
 <td style="text-align: left;">第一视角说话人日志、活跃说话人检测与视听长程记忆</td>
 <td style="text-align: left;"><strong>门控非商用协议（须签署授权）</strong></td>
 <td style="text-align: left;">极佳具身与智能眼镜场景基准，严格不可直接商用</td>
@@ -1420,7 +1420,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D81</strong></td>
 <td style="text-align: left;"><strong>Bridge2AI-Voice v2.0</strong></td>
 <td style="text-align: left;">NIH Bridge2AI-Voice；评测见 MARVEL <code>2508.20717</code></td>
-<td style="text-align: left;">多任务临床声学生物标志物库；EN 临床语音</td>
+<td style="text-align: left;"><a href="https://physionet.org/content/b2ai-voice/2.0.0/">v2.0.0</a> 含 442 名参与者、19,271 段录音的衍生特征</td>
 <td style="text-align: left;">覆盖神经退行（帕金森）、抑郁、喉部与呼吸病理筛查</td>
 <td style="text-align: left;"><strong>严格 NIH / PhysioNet 临床伦理 DUA</strong></td>
 <td style="text-align: left;">涉及医疗器械法规边界（见正文第 16、18 章），不可越权诊断</td>
@@ -1456,16 +1456,16 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D85</strong></td>
 <td style="text-align: left;"><strong>AfriSpeech-Dialog</strong></td>
 <td style="text-align: left;"><code>arXiv:2502.03945</code></td>
-<td style="text-align: left;">非洲口音自发英语对话集；EN（多非洲口音）</td>
-<td style="text-align: left;">医疗与日常场景非洲口音自发对话 ASR 与理解</td>
+<td style="text-align: left;"><strong>50 场</strong>非洲口音英语模拟对话</td>
+<td style="text-align: left;">医疗与非医疗场景下的口音 ASR、说话人日志与摘要</td>
 <td style="text-align: left;">开放研究（核验 CC/研究条款）</td>
-<td style="text-align: left;">独立于 <code>AfriSpeech-MultiBench</code> 拆行，专测自发对话口音鲁棒性</td>
+<td style="text-align: left;">评测时区分模拟场景与自然采集的临床会话</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D86</strong></td>
 <td style="text-align: left;"><strong>AfriSpeech-MultiBench</strong></td>
 <td style="text-align: left;"><code>arXiv:2511.14255</code></td>
-<td style="text-align: left;">垂直多域多国非洲语音综合基准；多非洲口音/语种</td>
+<td style="text-align: left;"><strong>100 多种非洲英语口音</strong>，覆盖 10 多个国家和 7 个应用领域</td>
 <td style="text-align: left;">涵盖临床、金融、泛域的多国口音 ASR 综合鲁棒评测</td>
 <td style="text-align: left;">开放研究（核验发布页条款）</td>
 <td style="text-align: left;">弥补欧美主导榜单在非洲口音上的系统性盲区</td>
@@ -1474,7 +1474,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>D87</strong></td>
 <td style="text-align: left;"><strong>OmniTalk (SING)</strong></td>
 <td style="text-align: left;"><code>arXiv:2504.08907</code></td>
-<td style="text-align: left;">合成与真实可穿戴方位口语；EN</td>
+<td style="text-align: left;">以 LibriSpeech 为基础合成的方位语音，EN</td>
 <td style="text-align: left;">单麦物理微结构方位角估计（DoA）与方向性语音转写</td>
 <td style="text-align: left;">开放研究</td>
 <td style="text-align: left;">物理单麦微结构路线，非多麦阵列波束形成</td>
@@ -1554,7 +1554,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>5,305</strong> 问答对 / <strong>49</strong> 技能；多语/空间/长音频</td>
 <td style="text-align: left;">空间、长时、多音频、开放式与多语推理；准确率 / LLM 裁判</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">消除 MMAU 饱和，前沿模型仅 ~60%–72%，空间子分暴露严重盲区</td>
+<td style="text-align: left;">按题型分报选择题和开放题成绩，单列空间推理子集</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B03</strong></td>
@@ -1568,7 +1568,7 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>B04</strong></td>
 <td style="text-align: left;"><strong>MMSU</strong></td>
-<td style="text-align: left;"><code>arXiv:2506.04779</code>；GH <code>dingdongwang/MMSU_Bench</code></td>
+<td style="text-align: left;"><code>arXiv:2506.04779</code>；GH <code>dingdongwang/MMSU</code></td>
 <td style="text-align: left;"><strong>5,000</strong> 三元组 / <strong>47</strong> 任务；EN 自然语音</td>
 <td style="text-align: left;">语言学理论驱动：语音学、韵律、修辞、句法、语义与副语言；准确率</td>
 <td style="text-align: left;">开放研究</td>
@@ -1588,9 +1588,9 @@ window.MathJax = {
 <td style="text-align: left;"><strong>HalluAudio</strong></td>
 <td style="text-align: left;"><code>arXiv:2604.19300</code>；GH <code>Feiyuzhao25/halluaudio</code></td>
 <td style="text-align: left;"><strong>5,720</strong> 人工核验 QA（2,200 语音 / 1,958 音效 / 1,562 音乐）；EN</td>
-<td style="text-align: left;">幻觉系统评测：对象/事件/语音/音乐捏造、伪前提与时序错乱；幻觉率 / F1</td>
+<td style="text-align: left;">按语音、环境声、音乐分列准确率、肯定回答占比和误拒率</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">规模最大的三模态音频幻觉专测基准（呼应正文第 7、13、16 章）</td>
+<td style="text-align: left;">区分答案错误、缺少声学证据和过度拒答</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B07</strong></td>
@@ -1605,19 +1605,19 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B08</strong></td>
 <td style="text-align: left;"><strong>BLAB</strong></td>
 <td style="text-align: left;"><code>arXiv:2505.03054</code></td>
-<td style="text-align: left;">小时级长音频任务（最长约 1 h）；EN</td>
-<td style="text-align: left;">粗粒度长音频定位、时长估计、情绪与计数；准确率 / MAE / F1</td>
+<td style="text-align: left;">长对话超过 15 min，最长 2 h；EN</td>
+<td style="text-align: left;">定位、时长估计、情绪与计数，按任务分别评分</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">暴露 30 s 滑窗编码器与朴素音频 KV 驱逐的崩塌边界</td>
+<td style="text-align: left;">区分完整长对话和短片段嵌入噪声的对照实验</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B09</strong></td>
 <td style="text-align: left;"><strong>AudioMarathon</strong></td>
 <td style="text-align: left;"><code>arXiv:2510.07293</code></td>
-<td style="text-align: left;">长上下文声学理解与时序检索套件；EN / 通用音频</td>
-<td style="text-align: left;">长程事件检索、跨片段聚合与流式语境保持；准确率 / 检索 F1</td>
+<td style="text-align: left;">90～300 s 的语音、环境声和音乐</td>
+<td style="text-align: left;">内容提取、音频分类和说话人信息建模，以 F1 和 ASR 词准确率评分</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">与 <code>BLAB</code>、<code>VoiceGiraffe</code> 共同构成小时级长音频三基准</td>
+<td style="text-align: left;">另报时延与显存峰值。小时级样本见 <code>BLAB</code> 和 <code>VoiceGiraffe</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B10</strong></td>
@@ -1677,10 +1677,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B16</strong></td>
 <td style="text-align: left;"><strong>VoiceBench</strong></td>
 <td style="text-align: left;"><code>arXiv:2410.17196</code>；GH <code>MatthewCYM/VoiceBench</code></td>
-<td style="text-align: left;"><strong>6,783</strong> 条口语查询（9 集：AlpacaEval/SD-QA/MMSU/AdvBench 等）；EN</td>
+<td style="text-align: left;">按<a href="https://github.com/MatthewCYM/VoiceBench">仓库清单</a>选取子集。<code>mmsu</code> 含 3,074 条合成问题；EN</td>
 <td style="text-align: left;">口语助手指令遵循、知识问答、噪声鲁棒与拒答；0–100 综合分</td>
 <td style="text-align: left;">代码 <strong>Apache-2.0</strong></td>
-<td style="text-align: left;">含 TTS 重录文本题具记忆泄露风险；业界广泛采纳（<code>Qwen3.5-Omni-Plus</code> 93.1）</td>
+<td style="text-align: left;">该子集改编自 MMLU-Pro。另见 B04 的 5,000 条自然语音，二者需分列</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B17</strong></td>
@@ -1705,7 +1705,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>SD-Eval</strong></td>
 <td style="text-align: left;"><code>arXiv:2406.13340</code>（NeurIPS 2024）；GH <code>amphionspace/SD-Eval</code></td>
 <td style="text-align: left;"><strong>7,303</strong> 句 / <strong>8.76 h</strong>（8 上游集）；EN</td>
-<td style="text-align: left;">“言外之意”口语对话响应：情绪、口音、年龄、背景声；声学裁判 / 人工</td>
+<td style="text-align: left;">“言外之意”口语对话响应：情绪、口音、年龄、背景声；文本指标、LLM 裁判与人工评分</td>
 <td style="text-align: left;">封装 <strong>Apache-2.0</strong>；混合上游音频</td>
 <td style="text-align: left;">单轮评估；建议在最小声学对比对上测验以防文本捷径</td>
 </tr>
@@ -1722,10 +1722,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B21</strong></td>
 <td style="text-align: left;"><strong>WildSpeech-Bench</strong></td>
 <td style="text-align: left;"><code>arXiv:2506.21875</code>（Tencent）</td>
-<td style="text-align: left;"><strong>1,100</strong> 条多级真实噪声查询；EN、ZH</td>
+<td style="text-align: left;"><strong>1,100</strong> 条英语查询，含合成语音和真人录音，另做噪声增强</td>
 <td style="text-align: left;">5 类意图含<strong>副语言主导型</strong>（停顿/重音/语气/口吃/近音词）；准则裁判</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong></td>
-<td style="text-align: left;">精准暴露级联 ASR 在近音词与韵律消歧场景的溃败</td>
+<td style="text-align: left;">按查询核对评分准则，单列 100 条副语言查询</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B22</strong></td>
@@ -1740,17 +1740,17 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B23</strong></td>
 <td style="text-align: left;"><strong>S2S-Arena</strong></td>
 <td style="text-align: left;"><code>arXiv:2503.05085</code></td>
-<td style="text-align: left;"><strong>1,243</strong> 组样本；EN、ZH</td>
-<td style="text-align: left;">端到端语音对语音音频原生人工成对偏好；Audio Elo</td>
+<td style="text-align: left;"><strong>1,243</strong> 条口语查询，4 级交互</td>
+<td style="text-align: left;">比较两段匿名语音回应对语义和副语言指令的遵循，按胜负更新 Elo</td>
 <td style="text-align: left;">学术研究</td>
-<td style="text-align: left;">独立拆行；专注直接听感偏好而非纯转写文本对比</td>
+<td style="text-align: left;">区分人工偏好与自动裁判评分，另报一致性</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B24</strong></td>
 <td style="text-align: left;"><strong>IFEval-Audio</strong></td>
 <td style="text-align: left;"><code>arXiv:2505.16774</code></td>
 <td style="text-align: left;"><strong>280</strong> 组结构化约束三元组；EN</td>
-<td style="text-align: left;">可程序化验证的语音指令格式与约束遵循；规则通过率（%）</td>
+<td style="text-align: left;">音频配文字指令，自动核对输出格式和其他约束；规则通过率（%）</td>
 <td style="text-align: left;"><strong>Apache-2.0</strong></td>
 <td style="text-align: left;">与 <code>Speech-IFEval</code> 共同替代不存在的社区拼接基准名</td>
 </tr>
@@ -1758,8 +1758,8 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B25</strong></td>
 <td style="text-align: left;"><strong>Speech-IFEval</strong></td>
 <td style="text-align: left;"><code>arXiv:2505.19037</code></td>
-<td style="text-align: left;">文本-语音配对指令遵循评测集；EN</td>
-<td style="text-align: left;">量化语音微调前后文本指令能力衰减的<strong>遗忘差值</strong>；通过率差</td>
+<td style="text-align: left;">语音任务附加文字输出约束；EN</td>
+<td style="text-align: left;">对照语音模型与原文本模型的级联系统，以指令遵循率的相对差计算<strong>遗忘率</strong></td>
 <td style="text-align: left;">开放研究</td>
 <td style="text-align: left;">第 10 章防灾难性遗忘对齐实验的标准标尺</td>
 </tr>
@@ -1767,7 +1767,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B26</strong></td>
 <td style="text-align: left;"><strong>Dynamic-SUPERB v1</strong></td>
 <td style="text-align: left;"><code>arXiv:2309.09510</code>（ICASSP 2024）</td>
-<td style="text-align: left;">55 项协同式语音指令任务；EN / 多语</td>
+<td style="text-align: left;">33 项任务和 22 套数据集组成 55 个评测实例；多语</td>
 <td style="text-align: left;">早期开放式语音指令微调动态协同基准；分任务准确率</td>
 <td style="text-align: left;"><strong>无根目录 LICENSE（见 <code>L14</code>）</strong></td>
 <td style="text-align: left;">权威编号为 <code>2309.09510</code>；迭代主力已迁移至 Phase-2</td>
@@ -1776,7 +1776,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B27</strong></td>
 <td style="text-align: left;"><strong>Dynamic-SUPERB Phase-2</strong></td>
 <td style="text-align: left;"><code>arXiv:2411.05361</code>（ICLR 2025）；GH <code>dynamic-superb/dynamic-superb</code></td>
-<td style="text-align: left;"><strong>180 项</strong>多模态音频与语音开放任务；多语种</td>
+<td style="text-align: left;"><strong>180 项</strong>语音、音乐与环境声任务，含分类、回归及序列生成；多语种</td>
 <td style="text-align: left;">面向通用音频大模型的广泛开放任务泛化评估；分任务指标</td>
 <td style="text-align: left;"><strong>无根目录 LICENSE（混合多源，<code>L14</code>）</strong></td>
 <td style="text-align: left;">仅限内部学术评估，不可直接打包进商业发行物</td>
@@ -1804,7 +1804,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1,142</strong> 组三模态问答；EN</td>
 <td style="text-align: left;">强制联合图-音-文三模态推理；多选准确率（%）</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">早期三模态基准参考（<code>GPT-4o</code> 57.62%，<code>LongCat-Flash-Omni</code> 61.38%）</td>
+<td style="text-align: left;">GPT-4o 的 57.62% 使用图像与音频转写文本（<a href="https://arxiv.org/html/2409.15272v6">表 4</a>）。原始音频输入见表 3。</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B29</strong></td>
@@ -1849,16 +1849,16 @@ window.MathJax = {
 <td style="text-align: left;"><strong>2,700</strong> 题（Short / Medium / Long）；EN 视听</td>
 <td style="text-align: left;">综合多时长视频与音画理解；准确率（%）</td>
 <td style="text-align: left;">开放研究（YouTube 源）</td>
-<td style="text-align: left;"><strong>口径红线</strong>：不可混比 <strong><code>w/ sub</code></strong>（真值字幕）、<strong><code>w/ audio</code></strong> 与 <strong><code>w/o sub</code></strong></td>
+<td style="text-align: left;"><strong>口径红线</strong>：不可混比 <strong><code>w/ sub</code></strong>（提供可用字幕）、<strong><code>w/ audio</code></strong> 与 <strong><code>w/o sub</code></strong></td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B34</strong></td>
 <td style="text-align: left;"><strong>OVO-Bench</strong></td>
 <td style="text-align: left;"><code>arXiv:2501.05510</code></td>
-<td style="text-align: left;"><strong>~2,800–3,100</strong> 流式在线问答；EN 视听</td>
-<td style="text-align: left;">严格因果在线视频流感知（实时记忆与前瞻响应）；准确率</td>
+<td style="text-align: left;">644 段视频，2,814 对问答</td>
+<td style="text-align: left;">在线理解视频，区分回溯、当前时刻感知和等待信息后主动响应</td>
 <td style="text-align: left;">开放研究（YouTube 源）</td>
-<td style="text-align: left;">独立于 Video-MME 拆行，专测实时流式因果音视频能力</td>
+<td style="text-align: left;">按查询时间点限制可用画面。单列模型是否读取音频</td>
 </tr>
 </tbody>
 </table></div>
@@ -1961,10 +1961,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B44</strong></td>
 <td style="text-align: left;"><strong>$\tau$-Voice / $\tau^3$-Voice</strong></td>
 <td style="text-align: left;"><code>arXiv:2603.13686</code>（Sierra AI / Princeton；谱系 <code>2406.12045</code>/<code>2506.07982</code>）；<code>taubench.com</code></td>
-<td style="text-align: left;">Retail / Airline / 双控 Telecom 仿真环境（含 6 语多语集）；EN + 6 语</td>
-<td style="text-align: left;">严格合规政策下的多轮客服语音工具智能体；<strong>$\mathrm{pass}^k$</strong>、数据库哈希精匹配</td>
+<td style="text-align: left;">原论文 278 项任务，覆盖零售、航空和电信</td>
+<td style="text-align: left;">按 <code>pass@1</code> 统计单次任务成功率，另报语音交互质量</td>
 <td style="text-align: left;">代码 <strong>MIT</strong></td>
-<td style="text-align: left;">明确谱系：<code>2603.13686</code> 为 $\tau$-Voice；<code>taubench.com</code> 榜单为 $\tau^3$-Voice（<code>Ava Zero</code> 91.0% EN / 86.0% 6 语）；Google <code>gemini-4-live</code> 报 Tau Voice v2 79.6%</td>
+<td style="text-align: left;">区分论文中的 $\tau$-Voice 和榜单 $\tau^3$-Voice，跨版本需重新核对任务和语种</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B45</strong></td>
@@ -1978,11 +1978,11 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>B46</strong></td>
 <td style="text-align: left;"><strong>Real-Time Audio Tool Bench</strong></td>
-<td style="text-align: left;">Mao, Sun, Liu, &amp; Gonzalez（UC Berkeley，ICLR 2026 OpenReview）</td>
+<td style="text-align: left;">Mao 等，<a href="https://openreview.net/forum?id=Ik1wWn6iIr">OpenReview 撤回稿</a></td>
 <td style="text-align: left;"><strong>1,040</strong> 实时流式任务（<strong>7 域 / 44 工具</strong>）；EN</td>
-<td style="text-align: left;">实测商业实时 API 在被动、主动与打断三套场景的确定性工具/时机通过率</td>
-<td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">无 LLM 裁判；最强实时 API 综合仅 <strong>38.7%</strong>，改纯文本后被动任务跳升 <strong>+30–65 pp</strong></td>
+<td style="text-align: left;">按规则检查显式请求、隐式意图和中途改变主意时的工具、参数和时机</td>
+<td style="text-align: left;">按来源核验</td>
+<td style="text-align: left;">撤回稿仅供了解评测设计，不据此给接口排名</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B47</strong></td>
@@ -1996,18 +1996,18 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;"><strong>B48</strong></td>
 <td style="text-align: left;"><strong>Talk Arena（<em>Mind the Gap!</em>）</strong></td>
-<td style="text-align: left;"><code>arXiv:2502.15919</code>（ACL 2025，一作 M. Li）；<code>talkarena.org</code></td>
-<td style="text-align: left;">在线真人语音助手对战平台与静动差距分析；EN</td>
-<td style="text-align: left;">真实人机语音交互盲测 Elo 及静态基准与在线交互排名偏移分析</td>
+<td style="text-align: left;"><code>arXiv:2502.15919</code>（ACL 2025，一作 M. Li）</td>
+<td style="text-align: left;">6 套语音输入、文字输出系统</td>
+<td style="text-align: left;">484 位参与者，7,500 次交互，按文字回答做配对偏好判断</td>
 <td style="text-align: left;">开放学术</td>
-<td style="text-align: left;">与 <code>CAVA</code> 严格拆行：<code>2502.15919</code> 为 ACL 论文 <em>Mind the Gap!</em></td>
+<td style="text-align: left;">另见 <code>CAVA</code>。这项试验未评合成语音听感。</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B49</strong></td>
 <td style="text-align: left;"><strong>CAVA</strong></td>
-<td style="text-align: left;">GH <code>SALT-NLP/CAVA</code>（非 arXiv）</td>
+<td style="text-align: left;"><a href="https://github.com/SALT-NLP/CAVA">官方仓库</a></td>
 <td style="text-align: left;">六维语音助手综合评测套件；EN</td>
-<td style="text-align: left;">轮次转换、指令遵循、安全、语气、事实性与工具使用六维打分</td>
+<td style="text-align: left;">轮次转换、指令遵循、函数调用、语气感知、安全与延迟</td>
 <td style="text-align: left;">开放学术（GH）</td>
 <td style="text-align: left;">同团队独立发布的非 arXiv 评测套件，勿与 <code>2502.15919</code> 混为一篇</td>
 </tr>
@@ -2059,7 +2059,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>AliMeeting</strong></td>
 <td style="text-align: left;"><code>arXiv:2110.07393</code>（ICASSP 2022）</td>
 <td style="text-align: left;"><strong>120 h</strong>（8 通道麦克风阵列）；ZH</td>
-<td style="text-align: left;">中文远场多说话人高重叠会议 ASR 与说话人日志；CER / cpWER / DER</td>
+<td style="text-align: left;">中文远场多说话人高重叠会议 ASR 与说话人日志；语音识别用 CER，日志用 DER</td>
 <td style="text-align: left;"><strong>非商用学术研究</strong></td>
 <td style="text-align: left;">独立拆行避免与 AMI 商用许可混淆</td>
 </tr>
@@ -2067,7 +2067,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B54</strong></td>
 <td style="text-align: left;"><strong>VoxConverse</strong></td>
 <td style="text-align: left;"><code>arXiv:2007.01216</code>（Chung 等，Interspeech 2020）；GH <code>joonson/voxconverse</code></td>
-<td style="text-align: left;"><strong>~74 h</strong>（448 条 YouTube 视频：216 dev / 232 test）；EN 为主</td>
+<td style="text-align: left;">原论文表 2 共 448 段视频，开发集 216 段、1,218 min，测试集 232 段、2,612 min</td>
 <td style="text-align: left;">野外音视频说话人日志（含掌声、笑声与串讲）；DER / JER</td>
 <td style="text-align: left;">标注 <strong>CC-BY-4.0</strong>；YouTube 链接衰减</td>
 <td style="text-align: left;"><code>pyannote</code> 与 <code>Sortformer</code> 核心标尺；权威编号为 <code>2007.01216</code>（非 UCSD 论文）</td>
@@ -2079,13 +2079,13 @@ window.MathJax = {
 <td style="text-align: left;"><strong>~67 h</strong> 覆盖 <strong>11 类高难域</strong>（临床/法庭/儿童/餐厅等）；EN + 中文</td>
 <td style="text-align: left;"><strong>0.0 s 零宽容边距</strong>多域高难说话人日志；DER（0.0 s）/ JER</td>
 <td style="text-align: left;"><strong>LDC 付费成员许可</strong></td>
-<td style="text-align: left;">零宽容边距导致 DER 显著高于 AMI/VoxConverse，横向对比须锁定 collar</td>
+<td style="text-align: left;">横向比较 DER 前，须对齐容错边界、重叠计分和语音活动检测条件</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B56</strong></td>
 <td style="text-align: left;"><strong>FLEURS</strong></td>
 <td style="text-align: left;"><code>arXiv:2205.12446</code>（SLT 2022）</td>
-<td style="text-align: left;"><strong>~2,000+ h</strong> 平行朗读语音；<strong>102 语种</strong></td>
+<td style="text-align: left;">论文表 2 约 1,400 h 平行朗读语音，<strong>102 语种</strong></td>
 <td style="text-align: left;">大规模多语 ASR、语种识别（LID）与 N 向语音翻译；WER / CER / BLEU</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong></td>
 <td style="text-align: left;">原始录音跨语种麦克风音质波动较大，不宜直接测高保真 TTS</td>
@@ -2128,10 +2128,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B59</strong></td>
 <td style="text-align: left;"><strong>SEED-TTS-Eval</strong></td>
 <td style="text-align: left;"><code>arXiv:2406.02430</code>；GH <code>BytedanceSpeech/seed-tts-eval</code></td>
-<td style="text-align: left;"><code>test-en</code> <strong>1,088</strong> / <code>test-zh</code> <strong>~2,000</strong> / <code>test-hard</code> <strong>400</strong>；EN、ZH</td>
+<td style="text-align: left;">原论文客观评测含英文 1,000 条、中文 2,000 条，另设 400 句难例</td>
 <td style="text-align: left;">零样本克隆清晰度与相似度；WER（Whisper-v3）/ CER（Paraformer）/ <strong>SIM-o</strong></td>
 <td style="text-align: left;">脚本 <strong>MIT</strong>；核验上游音频</td>
-<td style="text-align: left;"><strong>洁净 EN/ZH 已逼近饱和</strong>（顶尖模型低于人类 2.14%/1.26%），须配 <code>CV3-Eval</code>/<code>TTSDS2</code></td>
+<td style="text-align: left;">下载版须另核划分与条数。难例重在重复词与绕口令</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B60</strong></td>
@@ -2210,14 +2210,14 @@ window.MathJax = {
 <td style="text-align: left;"><strong>1,187</strong> 人工核验多选题 / <strong>644</strong> 曲；EN 音乐</td>
 <td style="text-align: left;">细粒度音乐推理（和声、配器、情绪、文化历史）；多选准确率</td>
 <td style="text-align: left;">代码 <strong>MIT</strong>；标注 <strong>CC-BY-SA-4.0</strong></td>
-<td style="text-align: left;">阻断纯文本盲猜，取代早期合成 <code>MusicQA</code>（<code>2308.11276</code>）</td>
+<td style="text-align: left;">与早期合成题集分别评测，用纯文本对照检查语言依赖。早期题集见 <code>MusicQA</code>（<code>2308.11276</code>）</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B67</strong></td>
 <td style="text-align: left;"><strong>URGENT 2024–2026 Challenge</strong></td>
 <td style="text-align: left;"><code>2506.01611</code>（24）/ <code>2505.23212</code>（25）/ <code>2601.13531</code>（<strong>26</strong>）</td>
 <td style="text-align: left;">多库聚合，<strong>8–48 kHz</strong> 变采样率，<strong>7+ 类退化</strong>；多语</td>
-<td style="text-align: left;">通用语音增强（降噪/去混响/带宽扩展/去削波/丢包/编解码）；<strong>12 指标面板</strong></td>
+<td style="text-align: left;">2026 赛道 1 对七类失真先做多指标筛选，再用真人 MOS 和 CMOS 排名</td>
 <td style="text-align: left;">开放竞赛（MIT / CC-BY-4.0 资产）</td>
 <td style="text-align: left;">现代 SE 唯一主力标尺，取代 <code>VoiceBank+DEMAND</code>；2026 客观第一 <strong><code>UniPASE</code></strong>（<code>2604.14606</code>）</td>
 </tr>
@@ -2225,16 +2225,16 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B68</strong></td>
 <td style="text-align: left;"><strong>DNS Challenge (2020–2023)</strong></td>
 <td style="text-align: left;"><code>2001.08662</code> / <code>2101.01902</code>；GH <code>microsoft/DNS-Challenge</code></td>
-<td style="text-align: left;">数百小时洁净语音 + 150+ 噪声 + RIR（16/48 kHz）；多语</td>
+<td style="text-align: left;">数百小时洁净语音 + 约 150 类噪声 + RIR（16/48 kHz）；多语</td>
 <td style="text-align: left;">实时深度降噪、耳机/免提与个性化降噪；<strong>DNSMOS P.835</strong>（<code>2110.01763</code>）/ WER</td>
-<td style="text-align: left;">代码 <strong>MIT</strong>；脚本 <strong>CC-BY-4.0</strong></td>
+<td style="text-align: left;">代码及脚本 <strong>MIT</strong>，文档等内容 <strong>CC-BY-4.0</strong>，数据逐源核查</td>
 <td style="text-align: left;"><code>URGENT</code> 前驱标尺，侧重加性降噪而较少覆盖复合编解码退化</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B69</strong></td>
 <td style="text-align: left;"><strong>WHAM! / WHAMR!</strong></td>
 <td style="text-align: left;"><code>1907.01160</code>（WHAM!）/ <code>1910.10279</code>（WHAMR!）</td>
-<td style="text-align: left;">~58 h 带噪/混响双说话人混合；EN</td>
+<td style="text-align: left;">训练、验证、测试分别含 20,000、5,000、3,000 条混合音频，区分长短两种裁剪规则；EN</td>
 <td style="text-align: left;">带噪与混响双人语音分离与增强；SI-SDRi（dB）/ PESQ / STOI</td>
 <td style="text-align: left;"><strong>噪声 CC-BY-NC-4.0 + 付费 LDC WSJ0</strong></td>
 <td style="text-align: left;">独立拆行自 LibriMix；兼具付费 LDC 与非商用噪声双重门槛</td>
@@ -2243,7 +2243,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B70</strong></td>
 <td style="text-align: left;"><strong>LibriMix</strong></td>
 <td style="text-align: left;"><code>arXiv:2005.11262</code>；GH <code>JorisCos/LibriMix</code></td>
-<td style="text-align: left;">Libri2Mix <strong>270 h</strong> / Libri3Mix <strong>186 h</strong>；EN</td>
+<td style="text-align: left;">训练集时长合计为 Libri2Mix <strong>270 h</strong>、Libri3Mix <strong>186 h</strong>；EN</td>
 <td style="text-align: left;">开源 2/3 说话人语音分离与带噪分离；SI-SDRi / PESQ / WER</td>
 <td style="text-align: left;">脚本 <strong>MIT</strong>；洁净集 CC-BY；<strong>带噪版继承 WHAM! NC</strong></td>
 <td style="text-align: left;"><strong>许可陷阱</strong>：使用带噪 WHAM! 混合变体将直接继承 <strong>CC-BY-NC-4.0</strong></td>
@@ -2295,7 +2295,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B74</strong></td>
 <td style="text-align: left;"><strong>In-The-Wild</strong></td>
 <td style="text-align: left;"><code>arXiv:2203.16263</code></td>
-<td style="text-align: left;"><strong>31,800</strong> 片段，58 位公众人物真实与网络深伪；EN</td>
+<td style="text-align: left;">论文报告 58 位公众人物的约 37.9 h 真实与伪造录音</td>
 <td style="text-align: left;">跨分布真实野外音频深伪泛化检测；EER（%）</td>
 <td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
 <td style="text-align: left;">极严苛的域外泛化试金石，众多 ASVspoof 高分模型在此失效</td>
@@ -2322,7 +2322,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B77</strong></td>
 <td style="text-align: left;"><strong>MLAAD</strong></td>
 <td style="text-align: left;"><code>arXiv:2401.09512</code></td>
-<td style="text-align: left;"><strong>50+ 语种</strong>，100–175+ TTS 架构跨语深伪；多语</td>
+<td style="text-align: left;">论文第 12 版报告 82 种语言、242 个 TTS 模型、1,565.7 h 合成语音</td>
 <td style="text-align: left;">多语种跨架构音频深伪泛化与来源归因；EER / 多语均值</td>
 <td style="text-align: left;"><strong>CC-BY-NC-4.0</strong></td>
 <td style="text-align: left;">弥补纯英文反欺骗评测的跨语种盲区</td>
@@ -2350,7 +2350,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>SACRED-Bench</strong></td>
 <td style="text-align: left;"><code>arXiv:2511.10222</code></td>
 <td style="text-align: left;">跨模态声学安全与红队攻击评测套件；EN</td>
-<td style="text-align: left;">声学对抗扰动、角色诱导与安全策略依从性；攻击成功率 ASR</td>
+<td style="text-align: left;">考查语音与音效组合及多人对话中的安全性，报告攻击成功率</td>
 <td style="text-align: left;">开放研究</td>
 <td style="text-align: left;">独立拆行，聚焦系统级语音对话越狱攻防</td>
 </tr>
@@ -2367,8 +2367,8 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B82</strong></td>
 <td style="text-align: left;"><strong>AJailBench</strong></td>
 <td style="text-align: left;"><code>arXiv:2505.15406</code></td>
-<td style="text-align: left;">对抗音频扰动越狱评测集；EN</td>
-<td style="text-align: left;">梯度优化与黑盒声学扰动诱导有害输出；越狱成功率</td>
+<td style="text-align: left;">基础集 1,495 条音频提示，覆盖 10 类风险</td>
+<td style="text-align: left;">分列基础集和扰动扩展集的越狱成功率</td>
 <td style="text-align: left;">开放研究</td>
 <td style="text-align: left;">与 <code>JALMBench</code> 互补，聚焦波形级对抗攻击</td>
 </tr>
@@ -2376,17 +2376,17 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B83</strong></td>
 <td style="text-align: left;"><strong>Omni-SafetyBench</strong></td>
 <td style="text-align: left;"><code>arXiv:2508.07173</code></td>
-<td style="text-align: left;">音视频文本全模态跨模态安全基准；多模态</td>
-<td style="text-align: left;">测验有害意图分散至音频+图像+文本多模态组合时的安全失效</td>
+<td style="text-align: left;">972 个种子样本，24 种模态配置，共 23,328 例</td>
+<td style="text-align: left;">评估条件安全分数与跨模态安全一致性</td>
 <td style="text-align: left;">开放研究</td>
 <td style="text-align: left;">揭露单模态护栏在跨模态拆分攻击下的防御漏洞</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B84</strong></td>
-<td style="text-align: left;"><strong>VoicePrivacy Challenge (2020–2026)</strong></td>
-<td style="text-align: left;">奠基 <code>2005.01387</code>；<strong>第 3 届（2026）</strong> <code>2601.11846</code></td>
+<td style="text-align: left;"><strong>VoicePrivacy Challenge</strong></td>
+<td style="text-align: left;">奠基 <code>2005.01387</code>，第 3 届（2024）报告 <code>2601.11846</code></td>
 <td style="text-align: left;">多攻击者声纹匿名化基准（LibriSpeech/VCTK/IEMOCAP）；EN</td>
-<td style="text-align: left;">隐私 <strong>EER ↑</strong>、可用性 <strong>WER ↓</strong> 与 <strong>2026 新增情绪保持 UAR ↑</strong></td>
+<td style="text-align: left;">说话人隐私 <strong>EER ↑</strong>、语言内容保持 <strong>WER ↓</strong>、情绪保持 <strong>UAR ↑</strong></td>
 <td style="text-align: left;">开放挑战赛（含门控 IEMOCAP）</td>
 <td style="text-align: left;">第 17 章 §17.4 语音隐私-效用帕累托边界标准基准</td>
 </tr>
@@ -2437,10 +2437,10 @@ window.MathJax = {
 <td style="text-align: center;"><strong>B88</strong></td>
 <td style="text-align: left;"><strong>MARVEL (Bridge2AI-Voice v2.0)</strong></td>
 <td style="text-align: left;"><code>arXiv:2508.20717</code>（NIH Bridge2AI-Voice v2.0）</td>
-<td style="text-align: left;">临床多任务病理声学基准；EN 临床语音</td>
-<td style="text-align: left;">帕金森、抑郁、喉部与呼吸病理生物标志物筛查；AUROC / 敏感度 / F1</td>
-<td style="text-align: left;">严格 NIH / PhysioNet 伦理 DUA</td>
-<td style="text-align: left;">仅作辅助筛查研究，须附 FDA / EU AI Act 医疗器械合规声明</td>
+<td style="text-align: left;">基于 Bridge2AI-Voice v2.0 子集的 9 项二分类任务</td>
+<td style="text-align: left;">以 AUROC 分别评估呼吸、嗓音与神经系统任务</td>
+<td style="text-align: left;">按数据访问协议核验</td>
+<td style="text-align: left;">MARVEL 是多任务研究模型，结果仅限该研究样本</td>
 </tr>
 </tbody>
 </table></div>
@@ -2588,7 +2588,9 @@ window.MathJax = {
 </ol>
 <h3 id="sec-2-3">2.3 核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
 <h4 id="h4-矩阵-a-asr-开源榜单-hf-open-asr-经典-8-集-vs-">矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 集 vs. 2026 9 集与中英同框）</h4>
-<p>下表严格区分<strong>经典 8 集</strong>（<code>arXiv:2510.06961</code>）与 <strong>2026 修订 9 集</strong>（<code>v1.18.0</code>，新增 <code>URGENT24</code> 含噪赛道，同模型均 WER 普遍上移 <code>+0.5–1.8 pp</code>），未公布交集标 <code>—</code>，同步 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>：</p>
+<p>经典八集（<a href="https://arxiv.org/html/2510.06961v1">表 3</a>）包括 AMI、Earnings22、GigaSpeech、LibriSpeech 的 clean 与 other、SPGISpeech、TED-LIUM v3 和 VoxPopuli。新版替换了部分集合，引入 URGENT24 与 Voice Arena Monsoon。</p>
+<p><a href="https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py">移除 TED-LIUM v3</a>后，<a href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf">Qwen3-ASR-1.7B-hf 模型卡</a>在 2026 年 6 月 26 日列出七项 WER。按 AMI、Earnings22、GigaSpeech、LibriSpeech clean 与 other、SPGISpeech、VoxPopuli 的顺序，<code>(9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7 ≈ 5.59%</code>。这个均值不参加两版排名。新版测速用的七个公开集也不同。</p>
+<p><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Open ASR v1.18.0</a> 的 WER 均值覆盖九个集合，其中两个不公开。单卡 H200 的 RTFx 只合并七个公开集计速。<a href="https://arxiv.org/html/2609.20104v1">IBM 表 6</a> 另用单卡 H100、批量 128、贪心解码和第一阶段检查点。两条 Granite 速度记录的差异不能单独归因于硬件。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（模型（参数量） / 架构）"><table>
 <thead>
 <tr>
@@ -2605,24 +2607,24 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Cohere Transcribe 2</strong>（2.0B / Nano）</td>
 <td style="text-align: left;">Enc-Dec</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;"><strong>4.97</strong> / <strong>6.77</strong>（7 集 4.39）</td>
-<td style="text-align: center;">8,718 / <strong>20,472</strong></td>
+<td style="text-align: center;"><strong>4.97</strong> / <strong>6.77</strong>，Nano 5.77 / 9.82</td>
+<td style="text-align: center;">H200 8,718 / <strong>20,472</strong></td>
 <td style="text-align: left;">Apache-2.0；2026 9 集与抗噪前沿领跑</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>IBM Granite Speech 5.0 TurboCTC</strong>（470M）</td>
 <td style="text-align: left;">Conformer / TurboCTC</td>
-<td style="text-align: center;">—（7 语版 7 集 <strong>5.51</strong>）</td>
+<td style="text-align: center;">—</td>
 <td style="text-align: center;">7.41 / 11.79（EN-v1 上榜版）</td>
-<td style="text-align: center;">七集 13,715 / 九集 21,435</td>
-<td style="text-align: left;"><code>arXiv:2609.20104</code>，Apache-2.0；论文 7 集 robust FT 5.72%</td>
+<td style="text-align: center;">H100 13,715 / H200 21,435</td>
+<td style="text-align: left;"><code>arXiv:2609.20104</code>，Apache-2.0；<a href="https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc">七语版</a>10 月九公开集均值 5.51%，论文表 3 稳健微调 5.72%</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen3-ASR-1.7B</strong>（1.7B）</td>
 <td style="text-align: left;">AuT / Qwen3 LLM</td>
-<td style="text-align: center;"><strong>5.59</strong></td>
+<td style="text-align: center;">—</td>
 <td style="text-align: center;">6.15 / 9.93</td>
-<td style="text-align: center;">九集 H200 836（0.6B 达 2,000×）</td>
+<td style="text-align: center;">H200 836</td>
 <td style="text-align: left;">Apache-2.0；LS-other <strong>3.38%</strong> / AISHELL-2 <strong>2.71%</strong> / SpeechIO <strong>2.88%</strong>（<code>2601.21337</code>）</td>
 </tr>
 <tr>
@@ -2630,39 +2632,39 @@ window.MathJax = {
 <td style="text-align: left;">FastConformer / Qwen</td>
 <td style="text-align: center;">5.63</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">418.28</td>
+<td style="text-align: center;">A100 418.28</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong>（商用洁净 8 集 LLM 混合 ASR 标杆）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>IBM Granite-Speech-3.3-8B</strong>（8B）</td>
 <td style="text-align: left;">Conformer / Granite</td>
-<td style="text-align: center;">5.85</td>
+<td style="text-align: center;">5.74</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">31.0</td>
-<td style="text-align: left;">早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越</td>
+<td style="text-align: center;">A100 145.42</td>
+<td style="text-align: left;">经典八集记录</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>NVIDIA Parakeet-TDT-0.6B</strong>（v2 / v3）</td>
 <td style="text-align: left;">FastConformer / TDT</td>
 <td style="text-align: center;">6.05 / 6.32</td>
 <td style="text-align: center;">— / 6.95（<code>URGENT24</code> 11.50）</td>
-<td style="text-align: center;">八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320</td>
+<td style="text-align: center;">A100 v2 3,386.02、v3 3,332.74 / H200 v3 14,320</td>
 <td style="text-align: left;"><strong>CC-BY-4.0</strong>；v3 扩至 25 欧语（H200 实测 <code>14,320×</code>）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Microsoft Phi-4-Multimodal</strong>（5.6B）</td>
+<td style="text-align: left;"><strong>Microsoft Phi 4 Multimodal Instruct</strong>（5.6B）</td>
 <td style="text-align: left;">Conformer / MoLoRA</td>
-<td style="text-align: center;">6.14</td>
+<td style="text-align: center;">6.02</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: center;">—</td>
+<td style="text-align: center;">A100 151.1</td>
 <td style="text-align: left;"><strong>MIT</strong></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>OpenAI Whisper-large-v3 / turbo</strong>（1.55B / 809M）</td>
+<td style="text-align: left;"><strong>OpenAI Whisper-large-v3</strong>（1.55B）</td>
 <td style="text-align: left;">Transformer Enc-Dec</td>
-<td style="text-align: center;">7.44 / 7.83</td>
-<td style="text-align: center;">8.24 / 13.73（v3）</td>
-<td style="text-align: center;">146 / 471（turbo 200）</td>
+<td style="text-align: center;">7.44</td>
+<td style="text-align: center;">8.24 / 13.73</td>
+<td style="text-align: center;">A100 145.51 / H200 471</td>
 <td style="text-align: left;"><strong>MIT</strong>；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56%</td>
 </tr>
 </tbody>
@@ -2852,7 +2854,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>Qwen3-Omni-30B-A3B-Thinking</strong>（开源）</td>
 <td style="text-align: center;">75.4（Inst 77.5）/ 66.4</td>
 <td style="text-align: center;">88.8（Inst 85.5）/ —</td>
-<td style="text-align: center;">54.1</td>
+<td style="text-align: center;">Think —, Inst 54.0</td>
 <td style="text-align: center;">73.60</td>
 <td style="text-align: left;">Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0</td>
 </tr>
@@ -2890,11 +2892,11 @@ window.MathJax = {
 </tr>
 <tr>
 <td style="text-align: left;"><strong>MiMo-Audio-7B-Instruct</strong>（开源）</td>
-<td style="text-align: center;">81.68（v05.15.25）/ —</td>
+<td style="text-align: center;">74.70（v05.15.25 test-mini）/ —</td>
 <td style="text-align: center;">— / 72.9</td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;">原划分 59.2，凸显 MMAU 划分漂移</td>
+<td style="text-align: left;"><a href="https://sakshi113.github.io/mmau_homepage/">声音子集</a>为 81.68，不能用作总体均值</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Qwen2.5-Omni-7B</strong>（开源）</td>
@@ -2910,8 +2912,8 @@ window.MathJax = {
 <ul>
 <li><strong>Full-Duplex-Bench v1 / v1.5 / v2 / v3</strong>：v1 中 <code>NVIDIA PersonaPlex</code> 平滑轮次延迟低至 <strong>0.070 s</strong>（Smooth TOR <code>0.992</code>），<code>NemotronLabs VoiceChat (11B)</code> 停顿误抢压至 <strong>0.153</strong>（合成）/ <strong>0.255</strong>（CANDOR）并在 v1.5 达 <strong>93.0%</strong> 恢复率；v2 引入流式多轮自动考官；v3 实测 <code>GPT-Realtime</code> Pass@1 <strong>0.600</strong> / 工具选择 <strong>0.876</strong>，对比级联基线 <strong>0.450</strong> / 10.12 s / 33.0% 打断率。</li>
 <li><a href="https://arxiv.org/html/2510.07978v1">VoiceAgentBench Table 3</a> · Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。</li>
-<li><strong>$\tau^3$-Voice（2026 年底）</strong>：<code>Ava Zero</code> <strong>91.0%</strong>（EN）/ <strong>86.0%</strong>（6 语）、<code>phonic-1.1</code> <strong>89.9%</strong>、<code>gpt-live-1</code> <strong>81.7%</strong>、<code>gemini-4-live</code> 官方 Tau Voice v2 <strong>79.6%</strong>、<code>grok-voice-think-fast-1.0</code> <strong>67.3%</strong>、<code>Qwen3.5-Omni-Plus-Realtime</code> <strong>53.7%</strong>，大幅领先早期级联基线（<strong>31.2%</strong>）。</li>
-<li><strong>长音频理解 vs 多轮口语记忆分工</strong>：小时级未剪辑音频理解统一采用 <strong><code>BLAB</code></strong>（<code>2505.03054</code>）、<strong><code>AudioMarathon</code></strong>（<code>2510.07293</code>）与 <strong><code>VoiceGiraffe</code></strong>（<code>2605.27976</code>，113.1 h / 均长 55.2 min）；多轮口语对话记忆统一归口 <strong><code>Audio MultiChallenge</code></strong>（<code>2512.14865</code>）与 <strong><code>Full-Duplex-Bench v2</code></strong>（<code>2510.07838</code>）。</li>
+<li><strong>$\tau^3$-Voice</strong>。先按用户模拟器版本拆分<a href="https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions">提交记录</a>。v1.1 下，Ava Zero 英语与 phonic-1.1 分别为 91.0% 和 89.9%。v1.0 下，gpt-live-1 与 LiveKit 级联分别为 81.7% 和 31.2%。后者使用 Nova-3、GPT-4.1 与 Aura，不能套用 FDB-v3 的级联配置。</li>
+<li><strong>按时长和任务选基准。</strong> <a href="https://arxiv.org/abs/2510.07293">AudioMarathon</a> 的输入为 90～300 s。要考查小时级录音的理解能力，可查阅 BLAB（<code>2505.03054</code>）和 VoiceGiraffe（<code>2605.27976</code>，平均时长 55.2 min）。要检查系统经过多轮口语对话能否记住指令，可用 Audio MultiChallenge（<code>2512.14865</code>）。全双工对话另见 Full-Duplex-Bench v2（<code>2510.07838</code>）。</li>
 </ul>
 <h3 id="sec-2-4">2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（<code>2026-12</code>）</h3>
 <p>下表采用标准化 <strong>5.0 分钟、10 轮通话负载</strong>进行同口径换算：用户与智能体各发言 40%、静音占 20%，含 20% 打断引起的 TTS 预合成丢弃，总计合成 2,040 字符并附带 1,000 token 系统提示词：</p>
@@ -2970,14 +2972,14 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（前缀缓存命中）</strong></td>
 <td style="text-align: left;">WebRTC</td>
-<td style="text-align: center;"><strong><code>$0.043–$0.110</code></strong></td>
-<td style="text-align: left;">历史预算示例。报价前逐项复核模型版本、缓存命中比例、输入与输出单价和适用日期。</td>
+<td style="text-align: center;"><strong><code>$0.043136</code></strong></td>
+<td style="text-align: left;"><code>E12-13</code> 的 5 分钟 10 轮算例，假定历史音频和重复系统提示全部命中。实际用量另计。</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（缓存击穿反模式）</strong></td>
+<td style="text-align: left;"><strong>OpenAI <code>gpt-realtime-2.1</code>（缓存全部失效）</strong></td>
 <td style="text-align: left;">WebRTC</td>
-<td style="text-align: center;"><strong><code>$0.152–$0.470+</code></strong></td>
-<td style="text-align: left;"><strong>中途改动 <code>instructions</code> 前缀触发 $O(K^2)$ 全价重计费，瞬时暴涨 3.5×–8×</strong></td>
+<td style="text-align: center;"><strong><code>$0.1520</code></strong></td>
+<td style="text-align: left;">同一算例按全价计入 16,200 个历史音频 token。总费用为命中情形的 <code>3.52×</code>，随轮数和用量改变。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>自建 PersonaPlex-7B FP16</strong>（1×H100，35% 利用率）</td>
@@ -3596,7 +3598,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -750,9 +750,9 @@ window.MathJax = {
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" title="Open full-size figure"><img alt="Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet −120 ms Audio-Lag Blind-Spot Warning" src="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet −120 ms Audio-Lag Blind-Spot Warning</figcaption></figure>
 <p>Check the top blue unified sign banner on <strong><a class="fig-ref" href="#fig-78">Figure 78</a></strong> first—<strong><code>Neg = Audio Lag [-125 ms] | Pos = Audio Lead [+45 ms] (Ch. 8 Fig. 43)</code></strong>—then read <code>(a) → (b)</code> in three steps:</p>
 <ol>
-<li><strong>Left panel <code>(a)</code> (per-frame render lag / audio lead; <code>← Faster real-time render</code>)</strong>: Green marks EBU R37 strict audio lead (<code>≤ +40 ms</code>) and brown dash-dot marks ITU-R BT.1359 (<code>+45 ms</code>). <code>TaoAvatar (11.1 ms)</code>, <code>LivePortrait (18.0 ms)</code>, and <strong><code>AvatarForcing (1-step 28 ms)</code></strong> sit comfortably inside green, <code>Ditto (45.0 ms)</code> touches the limit, while <code>Non-streaming full DiT (420 ms)</code> and <strong><code>Avatar Forcing (chunk ~500 ms)</code></strong> overflow past the <code>//</code> break (see §18.2.3 for dual-paper disambiguation).</li>
+<li><strong>Left panel <code>(a)</code></strong>. Read each bar as extra time spent on video relative to audio. The green band and brown dash-dot line mark the <code>+40 ms</code> and <code>+45 ms</code> limits. <code>Ditto (45.0 ms)</code> sits on the latter. The <code>28 ms</code> bar for <code>AvatarForcing</code> is a classroom assumption for one step. The paper reports <code>34 ms/frame</code> at steady state and <code>0.51 s</code> from audio embedding to video frame output including lookahead under the settings tabulated below. The assumed value is neither a paper measurement nor end-to-end latency. See §18.2.3 for the separate <code>Avatar Forcing</code> model.</li>
 <li><strong>Right panel <code>(b)</code> (signed offset curve $\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$; lower is tighter)</strong>: Teal marks <code>Perfect sync</code> (rendered with light realistic noise at <code>LSE-D = 0.22</code>, versus noiseless <code>0.0</code> in <code>E18-02</code>); dotted gray marks <code>Random lips</code> (flat near <code>1.37</code>).</li>
-<li><strong>Brown dash-dot <code>-120 ms Audio-Lag Trap</code></strong>: Even with a sharp dip (<code>LSE-C = 1.10</code>), the trough sits <code>60 ms</code> outside green EBU <code>[-60, +40] ms</code>—auditing <code>LSE-C</code> without checking $\hat{\Delta}_{\mathrm{sync}}$ approves severely lagged video.</li>
+<li><strong>Brown dash-dot <code>-120 ms Audio-Lag Trap</code></strong>: Even with a sharp dip (<code>LSE-C = 1.10</code>), the trough sits <code>60 ms</code> outside green EBU <code>[-60, +40] ms</code>—auditing <code>LSE-C</code> without checking $\hat{\Delta}_{\mathrm{sync}}$ can pass a clip whose audio lags the picture by 120 ms.</li>
 </ol>
 <blockquote>
 <p><strong>🎧 Listening Comparison A: Zero-Offset Sync Anchor vs. <code>120 ms</code> Audio-Lag Detachment (Shared gain <code>0.9731</code>; lower volume first)</strong></p>
@@ -900,9 +900,9 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>VASA-1</strong> (<code>2404.10667</code>)</td>
-<td>Holistic facial dynamics &amp; head-pose latent diffusion</td>
-<td>Real-time <code>40–45 FPS</code>; portrait motion</td>
-<td>Closed MSR weights; catalyzed latent-space real-time avatars</td>
+<td>Separate facial dynamics and head pose in latent space</td>
+<td>One RTX 4090, 512×512 video, up to <code>40 FPS</code> online and <code>45 FPS</code> in offline batches</td>
+<td>Microsoft Research has not released the weights</td>
 </tr>
 <tr>
 <td><strong>OmniHuman-1.5</strong> (<code>2508.19209</code>)</td>
@@ -924,9 +924,9 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>AvatarForcing</strong> (<code>2603.14331</code>)</td>
-<td>One-step local-future window + Dual-Anchor Forcing</td>
-<td>Real-time 1-step (<code>28 ms</code>); zero drift</td>
-<td>ZJU / Kuaishou Kling; targets 1-step speed &amp; minute-scale lock</td>
+<td>1.3B student with one-step windowed denoising. At 25 FPS, 12 frames of look-ahead take 0.48 s</td>
+<td>One GPU, BF16, batch size 1. Steady-state cost is <code>34 ms/frame</code>. Including look-ahead, the delay from audio embedding to aligned video frame is <code>0.51 s</code></td>
+<td>ZJU / Kuaishou Kling. <a href="https://arxiv.org/html/2603.14331v2">Table 2</a> defines the streaming simulation</td>
 </tr>
 </tbody>
 </table></div>
@@ -1029,7 +1029,7 @@ window.MathJax = {
 <p>Experiment <code>E18-06</code> evaluates $p_{\mathrm{vis}} = 0.36$, $p_{a0} = 0.03$, $\beta_{\mathrm{snr}} = 0.30$, and $\gamma_0 = -2.0\ \mathrm{dB}$. At $-5\ \mathrm{dB}$, audio-only WER hits <strong><code>71.96%</code></strong>, whereas AV-ASR drops it to <strong><code>26.46%</code></strong>, yielding <strong><code>+5.36 dB</code></strong> effective SNR gain at a $20\%$ WER target. At $-15\ \mathrm{dB}$, however, AV-ASR still stalls at <strong><code>35.35%</code></strong> against the $36\%$ homophene ceiling—confirming vision cannot replace close-talk microphones or array beamforming.</p>
 <h3 id="sec-18-3-3">18.3.3 Co-Speech Gestures and Full-Body Semantic Synergy</h3>
 <p>Human speech pairs articulation with rhythmic <strong>Beat Gestures</strong> and directional or size-depicting <strong>Iconic / Deictic Gestures</strong>. Classical models regressing skeletons solely from low-level Mel spectrograms produce mechanical energy-synced waving, yet fail to point left or indicate size when saying "open the small box on the left."</p>
-<p>Modern half-body and full-body avatar systems—notably hand-pose-guided <strong>EMO2</strong> (<code>2501.10687</code>), <strong>EchoMimic V2/V3</strong> (<code>2411.10061</code> / <code>2507.03905</code>), and <strong>OmniHuman-1.5</strong> (<code>2508.19209</code>)—adopt hierarchical coupling. Low-level audio prosody drives $25\ \mathrm{Hz}$ wrist accelerations in lockstep with vocal stress, while a higher-level multimodal LLM cognitive planner schedules phrase-scale intent and torso orientation, upgrading beat gestures into semantically grounded body language.</p>
+<p>Half-body and full-body avatar models handle gestures in different ways. <strong>EMO2</strong> (<code>2501.10687</code>) predicts hand poses from audio before synthesizing video. <strong>EchoMimic V2/V3</strong> (<code>2411.10061</code> / <code>2507.03905</code>) explore audio–pose coordination and multitask multimodal generation, respectively. <strong>OmniHuman-1.5</strong> (<code>2508.19209</code>) uses a multimodal language model to provide semantic guidance for contextually and emotionally appropriate motion. Evaluate beat alignment and semantic consistency separately.</p>
 <hr />
 <h2 id="sec-18-4">18.4 Real-Time Camera / Screen Streaming and Voice-to-GUI Agents</h2>
 <p>Connecting an omni-modal model to a smartphone camera or desktop screen share creates the second major multi-clock interaction pattern: <strong>live screen-watching voice assistants and Voice-to-GUI computer-use agents</strong>. Here vision flows <em>inward</em> rather than outward—combining continuous $16\text{–}24\ \mathrm{kHz}$ dialogue with frugal high-resolution frame sampling and safe execution of multi-second browser or OS actions.</p>
@@ -1194,12 +1194,12 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>With consent already granted, the four steps take 2.60 s. Pixel grounding uses 1.40 s or 53.8% of execution time. Adding a two-second confirmation wait reduces its share of wall time to 30.4%. The simulator logs compensations. A real executor would also need to verify each reversal.</p>
-<figure id="fig-137" class="book-figure"><a class="figure-original" href="../figures_en/fig137_concept_voice_gui_audiovla.png" title="Open full-size figure"><img alt="Figure 137: Screen Voice-to-GUI Digital Confirm Gate &amp; Smart-Glasses Power Comparison vs. Embodied Audio-VLA Local &lt;50 ms Hardware E-Stop Bypass" src="../figures_en/fig137_concept_voice_gui_audiovla.png" /></a><figcaption>Figure 137: Screen Voice-to-GUI Digital Confirm Gate &amp; Smart-Glasses Power Comparison vs. Embodied Audio-VLA Local &lt;50 ms Hardware E-Stop Bypass</figcaption></figure>
+<figure id="fig-137" class="book-figure"><a class="figure-original" href="../figures_en/fig137_concept_voice_gui_audiovla.png" title="Open full-size figure"><img alt="Figure 137: Screen Voice-to-GUI Digital Confirm Gate &amp; Smart-Glasses Power Comparison vs. Embodied Audio-VLA Illustrative Local Detection Budget (&lt;50 ms)" src="../figures_en/fig137_concept_voice_gui_audiovla.png" /></a><figcaption>Figure 137: Screen Voice-to-GUI Digital Confirm Gate &amp; Smart-Glasses Power Comparison vs. Embodied Audio-VLA Illustrative Local Detection Budget (&lt;50 ms)</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-137">Figure 137</a></strong> across <code>(a) → (b)</code> in three steps to compare identical fast/slow safety architecture in digital and physical worlds:</p>
 <ol>
 <li><strong>Top <code>(a)</code> command flow ("Pay USD 200" — shown as "Pay 200 CNY for me" in the diagram)</strong>: The edge fast loop wakes the cloud GUI brain at an <code>8%</code> duty cycle to plan <code>click(Pay)</code>, hitting the red <strong>Digital Confirm Gate</strong>—read/scroll actions pass silently, while pay/delete writes pause for explicit spoken confirmation before OS execution.</li>
 <li><strong>Smart-glasses <code>770 mWh</code> power bars in <code>(a)</code> (linking §18.5.4)</strong>: Always-on cloud streaming draws <code>1,655 mW</code> (breaching the <code>800 mW Thermal Cap</code> and draining in <code>27.9 min</code>); <code>8%</code> edge gating filters <code>92%</code> of frames, dropping power to <code>321 mW</code> and extending wear time <code>5.16×</code> to <code>143.9 min</code>.</li>
-<li><strong>Bottom <code>(b)</code> embodied <code>Audio-VLA</code> red E-stop bypass</strong>: Because slow semantic VLA (<code>5–10 Hz</code>) and motor servos (<code>50–200 Hz</code>) suffer open-loop chunk lag, <strong><code>VoiceGuard</code> Hardware E-Stop Bypass</strong> runs on-device DSP listening for <strong><code>"Stop!" / screams / glass shatter</code></strong> (<code>glass break</code>), cutting joint torque in a <strong><code>&lt; 50 ms</code> reflex</strong> bypassing cloud and VLA (<code>65 ms</code> total budget in <code>E18-10</code> once <code>20 ms</code> framing and <code>10 ms</code> bus actuation are included).</li>
+<li><strong>Lower panel <code>(b)</code> shows the embodied <code>Audio-VLA</code> path</strong>. The semantic VLA (<code>5–10 Hz</code>) and motor servo (<code>50–200 Hz</code>) illustrate different clocks. Read <strong><code>&lt; 50 ms</code></strong> as an illustrative local detection budget. In <code>E18-10</code>, assumed detection time of <code>35 ms</code> plus <code>20 ms</code> framing and <code>10 ms</code> bus delay gives <code>65 ms</code> reaction time. Stopping also takes deceleration time. The next section reports the separate <code>VoiceGuard</code> prototype measurement.</li>
 </ol>
 <hr />
 <h2 id="sec-18-5">18.5 Embodied Audio-VLA Robotics and Smart-Glasses Edge–Cloud Synergy</h2>
@@ -1225,7 +1225,7 @@ window.MathJax = {
 <td><strong><code>VITA-E</code></strong></td>
 <td><code>arXiv:2510.21817</code> (2025-10)</td>
 <td>Active/Standby dual-model streaming embodied VLA supporting concurrent seeing, hearing, speaking, and acting</td>
-<td>Breaks serial "listen-then-act, deaf-while-moving" blocking; enables mid-motion voice interruption and live replies</td>
+<td>Breaks serial "listen-then-act, deaf-while-moving" blocking; supports near-real-time interruption during motion and spoken replies</td>
 </tr>
 <tr>
 <td><strong><code>Audio-VLA</code></strong></td>
@@ -1237,25 +1237,25 @@ window.MathJax = {
 <td><strong><code>HEAR</code></strong> (VSLA Paradigm)</td>
 <td><code>arXiv:2603.16086</code> (2026-03, <strong>IJRR</strong>)</td>
 <td>Formalizes the <strong>VSLA (Vision-Sound-Language-Action)</strong> paradigm using continuous audio as closed-loop physical feedback</td>
-<td>Elevates sound from one-off ASR text into continuous closed-loop force/phase state estimation</td>
+<td>Retains causal audio history across execution gaps and predicts near-future audio codes to learn temporal dynamics</td>
 </tr>
 <tr>
 <td><strong><code>SocialVLA</code></strong></td>
 <td><code>arXiv:2610.02360</code> (2026-10)</td>
-<td>Policy-agnostic <strong>Social Perception Gateway</strong> causally fusing human gasps/hesitations, visual flinching, and spoken stop cues</td>
-<td>Halts VLA motion from micro-reactions <em>before</em> a full stop word finishes, then routes spoken recovery</td>
+<td>A social perception gateway combines paralinguistic, visual and spoken cues to request a hold and accept verbal corrections</td>
+<td>Prospective evaluation found a median 47.9 ms from detector output to fusion request and 1.021 s from reaction onset to physical hold across 14 matched events</td>
 </tr>
 <tr>
 <td><strong><code>ListenVLA</code></strong></td>
 <td><code>arXiv:2610.16313</code> (2026-10)</td>
 <td>Built on <strong>GR00T N1.7</strong>; combines causal semantic audio history with <strong>raw-waveform cues</strong> and audio–action binding; releases 8-task <strong>LIBERO-Audio</strong></td>
-<td>Proves semantic embeddings alone erase fine timing; raw causal waveform history drives continuous trajectory correction</td>
+<td>Audio swaps affect action predictions. Ablations support the contributions of audio modulation and binding supervision</td>
 </tr>
 <tr>
 <td><strong><code>VoiceGuard</code></strong></td>
 <td><code>arXiv:2611.19984</code> (2026-11)</td>
-<td>Audio-native LLM–VLA pipeline for wheelchair-mounted assistive arms decoupling a <strong>deterministic local hardware E-stop bypass</strong> and structured safety checks</td>
-<td>Pushes voice emergency-stop latency below <code>&lt;100 ms</code>, completely bypassing cloud inference and open-loop action chunks</td>
+<td>Wheelchair-mounted assistive arm prototype combining an audio-native LLM, structured request validation, a VLA and a local stop mechanism</td>
+<td>The arm halted in all 20 stop trials on a fixed tray setup. Median latency from the end of the utterance to the last joint motion was <strong>210 ms</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -1290,24 +1290,24 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav"><code>ch18_robot_contact_slip_impact.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_robot_contact_slip_impact.wav" src="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-12.71$ / $-4.34$</td>
 <td><code>0.00–0.80 s</code> servo hum → <strong><code>0.80 s</code></strong> snap ($\kappa=11.22$) → <strong><code>1.55–2.00 s</code></strong> slip ($\kappa=4.34$)</td>
-<td><code>&gt;2 kHz</code> rejects hum by <code>38.28 dB</code>; contrast crisp <code>0.80 s</code> click vs. gritty broadband scrape</td>
+<td><code>≥2 kHz</code> bins give a hum rejection of <code>38.28 dB</code>; contrast crisp <code>0.80 s</code> click vs. gritty broadband scrape</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav"><code>ch18_voiceguard_estop_workshop.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_voiceguard_estop_workshop.wav" src="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;">$-17.27$ / $-1.41$</td>
 <td><code>0.00–1.20 s</code> fan rumble → <strong><code>1.20–1.56 s</code></strong> <code>+3.0 dB</code> E-stop (<code>/s/</code> <code>1.20–1.275 s</code> + <code>/o/</code> <code>1.285–1.53 s</code>)</td>
-<td>Urgent high-pitched <code>"STOP!"</code> pierces workshop noise at <code>1.20 s</code> for <code>&lt; 65 ms</code> local bypass</td>
+<td>Listen for the stop word at <code>1.20 s</code>. This clip contains only the noisy input and cannot establish device response time</td>
 </tr>
 </tbody>
 </table></div>
 </blockquote>
 <h3 id="sec-18-5-3">18.5.3 <code>VoiceGuard</code> E-Stop Kinematics Budget and <code>SocialVLA</code> Early Intervention</h3>
-<p>On wheelchair-mounted assistive arms (<code>VoiceGuard</code>, <code>2611.19984</code>) and desktop human–robot collaboration cells, end-to-end latency ceases to be a soft UX metric. Every millisecond translates directly into centimeters of physical collision travel.</p>
+<p>Distinguish <strong>reaction time</strong> from <strong>time to stop</strong>. The wheelchair-mounted <code>VoiceGuard</code> prototype (<code>2611.19984</code>) measured a median of 210 ms from the end of the stop command to the last joint motion across 20 trials. The teaching model below ends the reaction phase at the start of braking and accounts for deceleration separately. It compares latency assumptions and cannot certify a safe operating speed.</p>
 <p>A moving car does not freeze the instant a driver hears a horn; it rolls forward at full speed throughout human reaction time, then decelerates across a braking distance. A robotic arm obeys identical Newtonian kinematics: if a voice E-stop waits for a cloud LLM round-trip plus an unfinished 1-second open-loop action chunk, the end-effector collides with the user or fragile objects long before brakes engage.</p>
 <p>Suppose an assistive end-effector approaches a user's face or mug at $v_0 = 0.35\ \mathrm{m/s}$, maximum safe braking deceleration is $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$, and available physical clearance is $d_{\mathrm{clear}} = 0.15\ \mathrm{m}$ ($15\ \mathrm{cm}$). Pure mechanical deceleration requires $d_{\mathrm{decel}} = 0.35^2 / (2 \times 2.5) = 0.0245\ \mathrm{m} = 2.45\ \mathrm{cm}$.</p>
 <p>Now compare the two emergency-stop pathways from experiment <code>E18-10</code>:</p>
 <ul>
-<li><strong><code>VoiceGuard</code> Deterministic Local E-Stop Bypass</strong>: Combining a $20\ \mathrm{ms}$ audio frame, $35\ \mathrm{ms}$ lightweight on-device acoustic detector, and $10\ \mathrm{ms}$ bus brake command gives total reaction time $t_{\mathrm{react}} = 65\ \mathrm{ms}$. Reaction travel is $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$, yielding total stopping distance $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$ (conservatively rounded to $4.73\ \mathrm{cm}$)—preserving over $10\ \mathrm{cm}$ of safety margin.</li>
+<li><strong>Assumed budget for a local stop request</strong>: Combining a $20\ \mathrm{ms}$ audio frame, $35\ \mathrm{ms}$ lightweight on-device acoustic detector, and $10\ \mathrm{ms}$ bus brake command gives total reaction time $t_{\mathrm{react}} = 65\ \mathrm{ms}$. Reaction travel is $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$, yielding total stopping distance $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$ (conservatively rounded to $4.73\ \mathrm{cm}$)—preserving over $10\ \mathrm{cm}$ of safety margin.</li>
 <li><strong>Standard Cloud-LLM + 1.0 s Action-Chunk VLA</strong>: Adding $320\ \mathrm{ms}$ cloud inference and a $500\ \mathrm{ms}$ average half-chunk delay on top of the same $65\ \mathrm{ms}$ local overhead inflates total reaction time to $885\ \mathrm{ms}$. Reaction coasting alone burns $30.975\ \mathrm{cm}$, driving total braking distance to <strong>$\mathbf{33.425\ \mathrm{cm}}$</strong> (more than double the clearance), while worst-case full-chunk blocking ($1{,}385\ \mathrm{ms}$) reaches <strong>$50.925\ \mathrm{cm}$</strong>.</li>
 </ul>
 <p>Writing this braking law in general closed form, let total reaction latency $t_{\mathrm{react}}$ (in $\mathrm{s}$) sum audio framing, edge detection, control bus, high-level inference, and uninterruptible action-chunk delay. Coasting at constant speed $v_0 \ge 0$ for $t_{\mathrm{react}}$ before applying maximum deceleration $a_{\mathrm{brake}} > 0$ gives total stopping distance:</p>
@@ -1316,19 +1316,19 @@ window.MathJax = {
 <p id="eq-18-20" class="equation-anchor">$$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{18-20}$$</p>
 <p><strong>Degenerate Limit Checks</strong>: As $t_{\mathrm{react}} \to 0$, <a class="eq-ref" href="#eq-18-20">Eq. (18-20)</a> collapses exactly to the textbook uniform-deceleration speed limit $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$.</p>
 <p>In the opposite limit $t_{\mathrm{react}} \gg \sqrt{2 d_{\mathrm{clear}} / a_{\mathrm{brake}}}$, first-order Taylor expansion $\sqrt{1 + u} \approx 1 + u/2$ gives $v_{\max} \approx d_{\mathrm{clear}} / t_{\mathrm{react}}$. Here communication and chunking latency completely dominate, so stronger motor brakes barely improve safety.</p>
-<p>Experiment <code>E18-10</code> quantifies this productivity gap directly: inside a $15\ \mathrm{cm}$ clearance, <code>VoiceGuard</code>'s local bypass permits safe operation up to <strong><code>0.719 m/s</code></strong>, whereas an un-decoupled $1.0\ \mathrm{s}$ action chunk under worst-case blocking forces speed down to <strong><code>0.107 m/s</code></strong>—a <strong>$6.7\times$</strong> operating-speed penalty.</p>
-<p>Going one step earlier, <strong><code>SocialVLA</code></strong> (<code>arXiv:2610.02360</code>) moves trigger onset ahead of completed stop words to <strong>involuntary human micro-reactions</strong>—people typically gasp and recoil $200\text{–}400\ \mathrm{ms}$ before finishing "Stop!". Why subtract prior log-odds $\ln\frac{\pi_0}{1-\pi_0}$ below? By Bayes' rule, posterior odds divided by prior odds equal modality likelihood ratio $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$; under conditional independence, multiplying likelihood ratios turns into summing log-likelihood ratios across gasp $g$, visual flinch $v$, and verbal stop $s$:</p>
+<p>Under the assumptions of <code>E18-10</code>, a $15\ \mathrm{cm}$ clearance gives a speed bound in <a class="eq-ref" href="#eq-18-20">Eq. (18-20)</a> of <strong><code>0.719 m/s</code></strong> for the local path and <strong><code>0.107 m/s</code></strong> with a full $1.0\ \mathrm{s}$ chunk of blocking. The ratio of about $6.7$ depends on the assumed latencies and constant deceleration.</p>
+<p><strong><code>SocialVLA</code></strong> (<code>arXiv:2610.02360</code>) issues an asynchronous hold request on the first sufficiently confident cue. We use a separate <strong>teaching model</strong> to compare multimodal and single-channel trigger times. By Bayes’ rule the posterior odds divided by prior odds give $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$ for modality $c$. Assuming conditional independence within each class, multiply the three likelihood ratios. In log space each term subtracts the prior log-odds $\ln\frac{\pi_0}{1-\pi_0}$.</p>
 <p id="eq-18-21" class="equation-anchor">$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{18-21}$$</p>
-<p>Once the fused log-likelihood ratio crosses threshold $\theta_{\mathrm{hold}}$, the gateway issues an immediate low-level pause-and-hold command. In experiment <code>E18-11</code> at <code>25 FPS</code>, the multimodal gateway halts motion at <strong><code>240.0 ms</code></strong> versus <strong><code>560.0 ms</code></strong> for verbal ASR confirmation—gaining <strong><code>320.0 ms</code></strong> and avoiding <strong><code>11.20 cm</code></strong> of extra travel at <code>0.35 m/s</code>.</p>
-<figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures_en/fig79_ch17_audiovla_multiclock_control.png" title="Open full-size figure"><img alt="Figure 79: Embodied Audio-VLA &gt;2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and 65 ms Local VoiceGuard Kinematic Braking Envelope" src="../figures_en/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>Figure 79: Embodied Audio-VLA &gt;2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and 65 ms Local VoiceGuard Kinematic Braking Envelope</figcaption></figure>
+<p>In the simulation, reaching $\theta_{\mathrm{hold}}$ triggers a request. In the <code>25 FPS</code> example in <code>E18-11</code>, the multimodal request occurs at <strong><code>240.0 ms</code></strong> and verbal ASR triggers at <strong><code>560.0 ms</code></strong>, a <strong><code>320.0 ms</code></strong> difference. Assuming the same subsequent delay and deceleration, a constant speed of <code>0.35 m/s</code> gives <strong><code>11.20 cm</code></strong> less travel during the reaction phase.</p>
+<figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures_en/fig79_ch17_audiovla_multiclock_control.png" title="Open full-size figure"><img alt="Figure 79: Embodied Audio-VLA &gt;2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and Local Braking Envelope Assuming a 65 ms Reaction Time" src="../figures_en/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>Figure 79: Embodied Audio-VLA &gt;2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and Local Braking Envelope Assuming a 65 ms Reaction Time</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-79">Figure 79</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps:</p>
 <ol>
 <li><strong>Left panel <code>(a)</code> (high-pass isolation &amp; distinct units)</strong>: Hardware tactile mics often sample at the top badge's <code>48 kHz</code> (<code>E18-09</code> runs zero-GPU at <code>16 kHz</code> spanning <code>2–8 kHz</code>). Unfiltered gray $z$-scores stay crushed near <code>0</code> by motor hum; blue <code>&gt; 2 kHz HPF</code> (<code>37.5 dB</code> rejection) spikes far above red <code>z = 5.5</code> at <code>t = 0.80 s</code> (<strong><code>kurtosis κ = 10.37 (z ≈ 30)</code></strong>, snap impact) and <code>[1.55, 2.00] s</code> (<strong><code>kurtosis κ = 3.71 (z ≈ 29)</code></strong>, sustained slip)—keeping energy $z$-score and dimensionless kurtosis $\kappa$ strictly distinct.</li>
-<li><strong>Right panel <code>(b)</code> (four braking envelopes; <code>↓ Shorter stopping = safer</code>)</strong>: Against arm speed $v_0$ ($a_{\max} = 2.5\ \mathrm{m/s^2}$) and the <code>15 cm Collision Limit</code>, four curves descend from <code>Cloud LLM + Action Chunk Mean (885 ms)</code> (red) and <code>Wait for full ASR stop word (560 ms)</code> (purple) to <code>SocialVLA Alert Gateway (240 ms)</code> (brown) and <code>Local VoiceGuard (65 ms)</code> (teal; worst-case full chunk <code>1,385 ms</code> is covered in <code>E18-10</code>).</li>
-<li><strong>Two safety anchors</strong>: At $v_0 = 0.35\ \mathrm{m/s}$, the blue double arrow marks <code>SocialVLA</code>'s <strong><code>320 ms Earlier, 11.2 cm Less Coast</code></strong> advantage over verbal ASR; the teal <code>VoiceGuard</code> curve stays inside <code>15 cm</code> all the way to <strong><code>v_max = 0.719 m/s</code></strong>, proving local bypass is mandatory for fast safe manipulation.</li>
+<li><strong>Panel <code>(b)</code> compares four simulated braking curves</strong>. The horizontal axis shows initial arm speed $v_0$, with deceleration magnitude $a_{\max} = 2.5\ \mathrm{m/s^2}$. The dashed red line marks <code>15 cm</code> of clearance. From top to bottom the curves are <code>Cloud LLM + Action Chunk Mean (885 ms)</code> (solid red), <code>Wait for full ASR stop word (560 ms)</code> (dotted purple), <code>SocialVLA Alert Gateway (240 ms)</code> (dash-dotted brown) and <code>Assumed local delay (65 ms)</code> (solid teal). See <code>E18-10</code> for the worst case of <code>1,385 ms</code> including a full chunk of waiting.</li>
+<li><strong>Read the distance difference and speed bound</strong>. At $v_0 = 0.35\ \mathrm{m/s}$, a request issued <code>320 ms</code> earlier saves <code>11.2 cm</code> of travel if subsequent delays and deceleration are the same, as the blue double arrow shows. The teal curve reaches the <code>15 cm</code> reference line near <code>0.719 m/s</code>. These are simulated values. The label <code>SocialVLA</code> denotes a simulated multimodal trigger. The plot cannot compare actual stopping times across prototypes.</li>
 </ol>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Although <code>VoiceGuard</code>'s local bypass and <code>SocialVLA</code>'s gateway break through cloud and action-chunk latency walls, both remain bounded by local acoustic recall–false-alarm trade-offs. In extreme factory noise ($\mathrm{SNR} \lt  -5\ \mathrm{dB}$) or high-inertia heavy industrial arms, acoustic E-stops can miss triggers or false-trip on background exclamations, so engineering deployments must wire them in series with physical E-stop buttons, torque limits, and electronic safety light curtains.</p>
+<p><strong>Failure boundary</strong>. <code>VoiceGuard</code> used a fixed tray setup in preliminary testing. The prospective <code>SocialVLA</code> trial involved one previously unseen participant. Noise, payload and motion can affect detection and stopping time. Simulated budgets and voice detection cannot substitute for safety validation of physical equipment.</p>
 </blockquote>
 <h3 id="sec-18-5-4">18.5.4 Smart Glasses and Wearable Edge–Cloud Partitioning</h3>
 <p>Across 2025–2026, all-day egocentric multimodal voice agents moved from lab prototypes into two distinct wearable categories—<strong>audio-first AI glasses</strong> and <strong>waveguide HUD AR glasses</strong>:</p>
@@ -1376,8 +1376,8 @@ window.MathJax = {
 <tr>
 <td><strong>Embodied Audio-VLA &amp; Smart Glasses</strong></td>
 <td>Contact-sensitive manipulation, assistive arms, all-day wearables</td>
-<td>Open-loop $0.5\text{–}2.0\ \mathrm{s}$ action chunks plus cloud latency stretch braking past $30\ \mathrm{cm}$ beyond clearance; always-on glass streaming exceeds $1.6\ \mathrm{W}$ and dies under 30 min</td>
-<td>Decouple a $\lt 100\ \mathrm{ms}$ local hardware E-stop bypass (<code>VoiceGuard</code>) with <code>SocialVLA</code> and physical light curtains; gate cloud streaming with low-power on-glass triggers</td>
+<td>In this example, cloud inference plus the mean half-chunk wait for 1 s actions gives about 33.4 cm total stopping distance. Continuous streaming lasts about 27.9 minutes on a 770 mWh battery</td>
+<td>Distinguish local stop requests (<code>VoiceGuard</code>) from reaction detection (<code>SocialVLA</code>). Measure time to physical hold separately. Gate cloud streaming with low-power on-device triggers</td>
 </tr>
 </tbody>
 </table></div>
@@ -1438,7 +1438,7 @@ window.MathJax = {
 <p><strong>(1) Six-Probe Classification (Tightest to Widest Nested Tiers)</strong>:</p>
 <ul>
 <li><strong>Strict close-up avatar window $[-60, +40]\ \mathrm{ms}$</strong>: $-60\ \mathrm{ms}$, $0\ \mathrm{ms}$, and $+40\ \mathrm{ms}$ (inclusive boundary endpoints).</li>
-<li><strong>Detectable on close-up face, passes general BT.1359 $[-125, -60)\ \mathrm{ms}$</strong>: $-120\ \mathrm{ms}$ (noticeable lip lag on portraits, yet tolerable for distant Foley scenes).</li>
+<li><strong>Detectable on close-up face, passes general BT.1359 $[-125, -60)\ \mathrm{ms}$</strong>: $-120\ \mathrm{ms}$ (audio arrives 120 ms after the visible mouth movement).</li>
 <li><strong>Detectable but acceptable broadcast lag $[-185, -125)\ \mathrm{ms}$</strong>: $-150\ \mathrm{ms}$.</li>
 <li><strong>Detectable but acceptable broadcast lead $(+45, +90]\ \mathrm{ms}$</strong>: $+60\ \mathrm{ms}$ (breaches both $+40\ \mathrm{ms}$ strict sync and $+45\ \mathrm{ms}$ general detectability).</li>
 </ul>
@@ -1534,7 +1534,7 @@ window.MathJax = {
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p><strong>(1) Clock Ratio, 1-Hour Drift, and Three ZOH Staleness Metrics ($T_k = 40.0\ \mathrm{ms}$)</strong>:</p>
-<p>The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$ (a non-integer ratio causing $3\text{–}2$ frame cadence judder under naive frame repetition). Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, <a class="eq-ref" href="#eq-18-1">Eq. (18-1)</a> yields:</p>
+<p>The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$. With simple frame repetition, each motion frame lasts $3\text{ or }4$ render periods, so five motion frames span 18 periods. Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, <a class="eq-ref" href="#eq-18-1">Eq. (18-1)</a> yields:</p>
 <p>$$\delta_{\mathrm{drift}} = 10^{-3} \times 3600 \times 100 = 360.0\ \mathrm{ms},$$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1703,7 +1703,7 @@ window.MathJax = {
 <p>giving $\mathrm{WER}_{\mathrm{A}}(-5) = 0.03 + 0.97 \times 0.7109 \approx \mathbf{71.96\%}$ and $\mathrm{WER}_{\mathrm{AV}}(-5) = 0.03 + 0.33 \times 0.7109 \approx \mathbf{26.46\%}$. At $\gamma = -15\ \mathrm{dB}$, $p_{\mathrm{exc}}(-15) = (1 + e^{-3.90})^{-1} \approx 0.9802$, yielding $\mathrm{WER}_{\mathrm{A}}(-15) \approx \mathbf{98.08\%}$ while $\mathrm{WER}_{\mathrm{AV}}(-15) \approx \mathbf{35.35\%}$ saturates against the $36\%$ homophene ceiling. At $e^* = 0.20$, <a class="eq-ref" href="#eq-18-14">Eq. (18-14)</a> gives:</p>
 <p>$$\Delta \mathrm{SNR}_{\mathrm{eff}}(0.20) = \frac{1}{0.30}\ln\left(\frac{1 - 0.20}{0.36 - 0.20}\right) = \frac{1}{0.30}\ln 5 \approx +5.36\ \mathrm{dB}.$$</p>
 <p>⚠️ <strong>Common Pitfall</strong>: Computing Shannon bits with natural logarithm $\ln$ instead of $\log_2$, or plugging $e^* > p_{\mathrm{vis}}$ into <a class="eq-ref" href="#eq-18-14">Eq. (18-14)</a> and taking the logarithm of a negative number.</p>
-<p>🔧 <strong>Engineering Takeaway</strong>: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance yet saturates at the <code>36%</code> <code>/p,b,m/</code> homophene floor, making Chapter 15 array beamforming essential in extreme cocktail-party noise.</p>
+<p>🔧 <strong>Engineering Takeaway</strong>: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance. As noise rises, fused WER approaches its <code>36%</code> upper limit in this model because sounds such as <code>/p,b,m/</code> look alike. In extreme noise, combine visual cues with the array beamforming of Chapter 15.</p>
 <p>💻 <strong>Zero-GPU Reproduction</strong>: <code>.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en</code> (inspect <code>E18-06</code>).</p>
 </details>
 <p><a id="e18-07"></a></p>
@@ -1891,7 +1891,7 @@ window.MathJax = {
 </details>
 <p><a id="e18-10"></a></p>
 <h4 id="e18-10-heading">E18-10: <code>[Core · Derivation]</code> <code>VoiceGuard</code> Local E-Stop Kinematic Envelope vs. Action-Chunk Latency Wall</h4>
-<p>An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. <a class="eq-ref" href="#eq-18-19">(18-19)</a>–<a class="eq-ref" href="#eq-18-20">(18-20)</a>, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:</p>
+<p>Use hypothetical timing values for this exercise, independent of the prototype measurements. An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. <a class="eq-ref" href="#eq-18-19">(18-19)</a>–<a class="eq-ref" href="#eq-18-20">(18-20)</a>, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:</p>
 <ul>
 <li>(a) local hardware E-stop bypass ($t_{\mathrm{react}} = 65\ \mathrm{ms}$);</li>
 <li>(b) the same $65\ \mathrm{ms}$ local cost + cloud inference ($320\ \mathrm{ms}$) + average half-chunk block ($500\ \mathrm{ms}$);</li>
@@ -1961,7 +1961,7 @@ window.MathJax = {
 </details>
 <p><a id="e18-11"></a></p>
 <h4 id="e18-11-heading">E18-11: <code>[Challenge ★ · Derivation]</code> <code>SocialVLA</code> Paralinguistic Gasp and Visual Recoil Early Intervention</h4>
-<p>In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using <a class="eq-ref" href="#eq-18-21">Eq. (18-21)</a>, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.</p>
+<p>Use the teaching model with conditionally independent modalities. In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using <a class="eq-ref" href="#eq-18-21">Eq. (18-21)</a>, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
@@ -2035,7 +2035,7 @@ window.MathJax = {
 <li>Zheng, L., Zhang, Y., Guo, H., Pan, J., et al. (2024). <em>MEMO: Memory-Guided Diffusion for Expressive Talking Video Generation</em>. <code>arXiv:2412.04448</code>.</li>
 <li>Wang, M., Wang, Q., Jiang, F., et al. (2025). <em>FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis</em> &amp; <em>FantasyTalking2: Timestep-Layer Adaptive Preference Optimization for Audio-Driven Portrait Animation</em>. <code>arXiv:2504.04842</code>; <code>arXiv:2508.11255</code>.</li>
 <li>Ji, X., Hu, X., Xu, Z., et al. (2024). <em>Sonic: Shifting Focus to Global Audio Perception in Portrait Animation</em>. <code>arXiv:2411.16331</code>.</li>
-<li>Chen, Z., Cao, J., Chen, Z., Li, Y., &amp; Ma, C. (2024). <em>EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions</em>. <code>arXiv:2407.08136</code>; Meng, R., Zhang, X., Wang, Y., et al. (2024/2025). <em>EchoMimicV2</em> &amp; <em>EchoMimicV3</em>. <code>arXiv:2411.10061</code>; <code>arXiv:2507.03905</code>.</li>
+<li>Chen, Z., Cao, J., Chen, Z., Li, Y., &amp; Ma, C. (2024). <em>EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions</em>. <code>arXiv:2407.08136</code>; Meng, R., Zhang, X., Li, Y., &amp; Ma, C. (2024). <em>EchoMimicV2</em>. <code>arXiv:2411.10061</code>. Meng, R., Wang, Y., Wu, W., et al. (2025). <em>EchoMimicV3</em>. <code>arXiv:2507.03905</code>.</li>
 <li>Zhu, Y., Zhang, L., et al. (2024). <em>INFP: Audio-Driven Interactive Head Generation in Dyadic Conversations</em>. <code>arXiv:2412.04037</code>.</li>
 <li>Lin, G., Jiang, J., Yang, J., et al. (2025). <em>OmniHuman-1</em>. <code>arXiv:2502.01061</code>; Jiang, J., Zeng, W., et al. (2025). <em>OmniHuman-1.5: Instilling an Active Mind in Avatars via Cognitive Simulation</em>. <code>arXiv:2508.19209</code>.</li>
 <li>Agrawal, V., Akinyemi, A., Alvero, K., et al. (2025). <em>Seamless Interaction: Dyadic Audiovisual Motion Modeling and Large-Scale Dataset</em>. <code>arXiv:2506.22554</code>.</li>
@@ -2063,7 +2063,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_safety-watermarking-privacy.html">← Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

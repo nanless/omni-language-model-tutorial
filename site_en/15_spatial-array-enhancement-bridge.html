@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -714,9 +714,9 @@ window.MathJax = {
 <h3 id="sec-15-1-3">15.1.3 The SE-ASR Mismatch Paradox: Iwamoto Orthogonal Projection Decomposition (OPD) and Observation Adding (OA)</h3>
 <p>Multi-microphone arrays are not always available. On smartphones, earbuds, or single-mic recordings, engineers frequently cascade single-channel neural denoisers such as Conv-TasNet (<code>arXiv:1809.07454</code>), Demucs, or DeepFilterNet3 (<code>arXiv:2305.08227</code>) in front of Whisper or a speech LLM.</p>
 <p>Yet researchers and production teams repeatedly hit the <strong>SE-ASR Mismatch Paradox</strong>: single-channel neural speech enhancement improves subjective listening comfort and raises PESQ or SI-SDR by many decibels, while downstream ASR or speech LLM word error rate gets worse rather than better.</p>
-<p>Iwamoto et al. (Interspeech 2022, <code>arXiv:2201.06685</code>) introduced <strong>Orthogonal Projection-Based Decomposition (OPD)</strong>, later extended by Ochiai et al. (2024, <code>arXiv:2404.14860</code>) into the <strong>Artifact-Biased SDR (AB-SDR)</strong> metric, exposing the exact linear-algebraic mechanism behind this paradox.</p>
+<p>Iwamoto et al. (Interspeech 2022, <code>arXiv:2201.06685</code>) analyzed enhancement errors using orthogonal projection-based decomposition (OPD). Ochiai et al. (2024, <code>arXiv:2404.14860</code>) proposed the artifact-boosted signal-to-distortion ratio (AB-SDR) to penalize artifacts more heavily during training.</p>
 <p>Picture a 1-second <code>16,000</code>-sample waveform as a single arrow inside <code>16,000</code>-dimensional space. Raw noisy speech $\mathbf{y} = \mathbf{s} + \mathbf{n}$ sounds rough, yet it lies completely inside the flat two-dimensional <strong>physical plane</strong> spanned by clean speech $\mathbf{s}$ and natural ambient noise $\mathbf{n}$—like drawing strictly on a sheet of paper. Modern speech encoders pretrained on massive multi-condition corpora (Whisper, WavLM, Qwen-AuT) have seen this flat plane millions of times and tolerate stationary ambient noise well.</p>
-<p>Aggressive single-channel nonlinear time-frequency masks, by contrast, carve out <strong>nonlinear processing artifacts</strong> that never exist in natural acoustics—isolated watery "musical-noise" peaks, punctured voiceless fricatives, and phase tears. Geometrically, these artifacts stab perpendicularly off the flat sheet into the <strong>orthogonal complement</strong>. To downstream LLMs, perpendicular artifacts are out-of-distribution (OOD) attacks roughly ten times more destructive to WER than residual stationary noise.</p>
+<p>Aggressive single-channel nonlinear time-frequency masks, by contrast, carve out <strong>nonlinear processing artifacts</strong> that never exist in natural acoustics—isolated watery "musical-noise" peaks, punctured voiceless fricatives, and phase tears. Geometrically, these artifacts stab perpendicularly off the flat sheet into the <strong>orthogonal complement</strong>. Such distortions can affect speech recognition. The WER simulation below gives artifact power ten times the weight of residual noise power. Measuring the actual effect requires recognition tests.</p>
 <p>Shrink <code>16,000</code> dimensions down to 3 for hand calculation: let clean speech be $\mathbf{s} = [1.0, 0.0, 0.0]^\top$ and noise be $\mathbf{n} = [0.2, 1.0, 0.0]^\top$. We intentionally keep $\mathbf{s}^\top \mathbf{n} = 0.2 \ne 0$ to test non-orthogonal finite signals; together they still span the horizontal $x\text{-}y$ floor. Suppose a nonlinear single-mic enhancer outputs $\hat{\mathbf{s}} = 0.8\mathbf{s} + 0.25\mathbf{n} + [0, 0, 0.4]^\top = [0.85, 0.25, 0.40]^\top$, where the vertical third entry <code>[0, 0, 0.4]</code> is harsh musical-noise artifact:</p>
 <ol>
 <li><strong>Project onto the speech axis</strong> $\operatorname{span}\{\mathbf{s}\}$: $\mathbf{s}_{\mathrm{target}} = \frac{\mathbf{s}^\top \hat{\mathbf{s}}}{\|\mathbf{s}\|_2^2}\mathbf{s} = [0.85, 0.0, 0.0]^\top$, target power $P_t = 0.7225$.</li>
@@ -741,7 +741,7 @@ window.MathJax = {
 </ul>
 <p>Consequently, even on finite-length non-orthogonal signals, <strong>Pythagorean energy conservation holds identically</strong>:</p>
 <p id="eq-15-5" class="equation-anchor">$$\|\hat{\mathbf{s}}\|_2^2 = \|\mathbf{s}_{\mathrm{target}}\|_2^2 + \|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-5}$$</p>
-<p>From this split we define residual SNR ($\mathrm{SNR}_{\mathrm{res}}$), target signal-to-artifact ratio ($\mathrm{SAR}_{\mathrm{tgt}}$), and Ochiai et al.'s ASR-aligned artifact-weighted $\mathrm{AB\text{-}SDR}(\lambda_{\mathrm{art}})$ (<code>arXiv:2404.14860</code>, $\lambda_{\mathrm{art}} > 1$):</p>
+<p>The following scores are residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}_{\mathrm{tgt}}$ and artifact-boosted $\mathrm{AB\text{-}SDR}$. Ochiai et al. (<code>arXiv:2404.14860</code>, Eq. 18) minimize the negative of the last score. Denote their artifact amplitude multiplier by $b>1$. Under the orthogonal decomposition here, the corresponding power weight is $\lambda_{\mathrm{art}}=b^2$.</p>
 <p id="eq-15-6" class="equation-anchor">$$\begin{aligned}
 \mathrm{SNR}_{\mathrm{res}} &= 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2}, \qquad
 \mathrm{SAR}_{\mathrm{tgt}} = 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \\
@@ -764,7 +764,7 @@ window.MathJax = {
 </ol>
 <p id="eq-15-10" class="equation-anchor">$$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}}(\alpha)\|_2^2} = \left(\gamma_s + (1+c)\frac{1 - \alpha}{\alpha}\right)^{\!2}\,\frac{\|\mathbf{s}\|_2^2}{\|\mathbf{e}_{\mathrm{art}}\|_2^2}, \qquad \alpha \in (0, 1]. \tag{15-10}$$</p>
 <p>Let $\omega=1-\alpha$ be the raw mix weight. For $\gamma_s>0$, $1+c>0$ and nonzero initial artifact power, $\omega/(1-\omega)$ increases strictly on $[0,1)$, so target SAR increases too. Residual noise may also rise. WER needs a separate measurement.</p>
-<p><strong>Degenerate Limits &amp; Zero-GPU Numerical Verification (<code>E15-03</code> &amp; <code>E15-04</code>)</strong>: To reproduce the SE-ASR mismatch curve deterministically on CPU, experiment <code>E15-04</code> uses a proxy WER formula aligned with Ochiai's $\lambda_{\mathrm{art}} = 10$ penalty ratio, $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0\,\frac{P_n}{P_t} + 260.0\,\frac{P_a}{P_t}$, capturing Whisper's roughly <code>10×</code> higher sensitivity to nonlinear artifacts over stationary noise:</p>
+<p><strong>Numerical check (<code>E15-03</code> and <code>E15-04</code>).</strong> The original study chose amplitude multipliers of 1.5 and 2.0 for the single- and multi-talker settings, respectively. To illustrate how artifact penalties change rankings, <code>E15-04</code> sets the power weight to $\lambda_{\mathrm{art}}=10$ and models WER (%) as $\mathrm{WER}_{\mathrm{proxy}}=5.0+26.0\,P_n/P_t+260.0\,P_a/P_t$. This assumed tenfold weight tells us nothing about Whisper’s measured sensitivity.</p>
 <ul>
 <li>At $\alpha = 1$ ($\omega = 0$, pure enhanced $\hat{\mathbf{s}}$), residual noise is lowest (<code>SNR_res = 19.1744 dB</code>) and standard $\mathrm{SDR} = 11.4455\ \mathrm{dB}$ beats raw noisy audio (<code>3.0742 dB</code>) by <code>+8.37 dB</code>, yet orthogonal artifacts drop <code>AB-SDR</code> ($\lambda_{\mathrm{art}} = 10$) by <strong><code>-9.3 dB</code></strong> down to <strong><code>2.1606 dB</code></strong> (worse than raw audio), degrading proxy ASR WER from <strong><code>17.810%</code></strong> to <strong><code>20.809%</code></strong>.</li>
 <li>At $\alpha = 0$ ($\omega = 1$, raw noisy $\mathbf{y}$), artifact power vanishes identically (<code>0.0</code>), leaving background noise untouched (<code>WER = 17.810%</code>).</li>
@@ -777,7 +777,7 @@ window.MathJax = {
 <th scope="col" style="text-align: right;">Standard SDR (dB)</th>
 <th scope="col" style="text-align: right;">Residual SNR $\mathrm{SNR}_{\mathrm{res}}$ (dB)</th>
 <th scope="col" style="text-align: right;">Target SAR $\mathrm{SAR}_{\mathrm{tgt}}$ (dB)</th>
-<th scope="col" style="text-align: right;">Artifact-Biased AB-SDR (dB)</th>
+<th scope="col" style="text-align: right;">AB-SDR (dB)</th>
 <th scope="col" style="text-align: right;">Proxy ASR WER (%)</th>
 </tr>
 </thead>
@@ -833,7 +833,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>Compare linear MVDR beamforming on the same scene (<code>E15-03</code>): MVDR maintains exact <strong><code>0.0</code></strong> artifact power while lifting both standard SDR and AB-SDR together to <strong><code>13.030 dB</code></strong>.</p>
-<p>This explains a core rule from far-field meeting benchmarks such as CHiME-8 and NOTSOFAR-1 (<code>arXiv:2401.08887</code>, <code>2407.16447</code>): <strong>delegate spatially separable interference to linear multi-mic front-ends first; when single-mic nonlinear SE is unavoidable without back-end fine-tuning, apply Observation Adding (OA) or end-to-end joint training (e.g., ESPnet-SE++, <code>arXiv:2207.09514</code>)</strong>.</p>
+<p>NOTSOFAR-1 and CHiME-8 (<code>arXiv:2401.08887</code>, <code>2407.16447</code>) evaluate distant meeting transcription. In a multi-mic system, try linear spatial filtering first. For single-mic nonlinear enhancement, compare downstream WER with observation adding (OA) and with joint front-end and back-end training (e.g., ESPnet-SE++, <code>arXiv:2207.09514</code>).</p>
 <figure id="fig-69" class="book-figure"><a class="figure-original" href="../figures_en/fig69_ch14_se_asr_opd_oa.png" title="Open full-size figure"><img alt="Figure 69: The SE-ASR Mismatch Paradox — Iwamoto Orthogonal Projection Decomposition, Monotonic SAR Gain Under Observation Adding, and the U-Shaped WER Curve" src="../figures_en/fig69_ch14_se_asr_opd_oa.png" /></a><figcaption>Figure 69: The SE-ASR Mismatch Paradox — Iwamoto Orthogonal Projection Decomposition, Monotonic SAR Gain Under Observation Adding, and the U-Shaped WER Curve</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-69">Figure 69</a> Two-Step Walkthrough (<code>(a) → (b)</code> Dissecting SE-ASR Mismatch &amp; OA Recovery)</strong>:</p>
@@ -875,7 +875,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Observation Adding (OA) assumes strict sample alignment and non-inverted target phase ($\gamma_s > 0$) between enhanced and raw streams; uncompensated group delay exceeding half a sample period or bandwise phase inversion turns linear mixing into comb cancellation. Moreover, at extreme negative SNR (<code>&lt; -5 dB</code>) or severe overlapping-talker interference, adding back raw interference drowns out target words, requiring spatial separation or conditional generative target extraction instead.</p>
+<p><strong>Section Failure Boundary</strong>: Observation Adding (OA) assumes strict sample alignment and non-inverted target phase ($\gamma_s > 0$) between enhanced and raw streams; uncompensated group delay or bandwise phase inversion can cause cancellation at some frequencies during linear mixing. Moreover, at extreme negative SNR (<code>&lt; -5 dB</code>) or severe overlapping-talker interference, adding back raw interference drowns out target words, requiring spatial separation or conditional generative target extraction instead.</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-2">15.2 Generative Speech Enhancement and Universal Speech Restoration</h2>
@@ -883,11 +883,11 @@ window.MathJax = {
 <p>For equally likely log-mel frames <code>[0,10,0]</code> and <code>[0,0,10]</code>, MSE yields <code>[0,5,5]</code>. L1 allows any values from 0 to 10 in each of the last two coordinates, including either original peak. If a band takes 0 with probability 0.8 and 10 with probability 0.2, the mean 2 gives absolute risk 0.8×2+0.2×8=3.2. The median 0 gives 2. Generative sampling can preserve a peak but still needs a content check.</p>
 <p>Since 2024, speech enhancement has therefore shifted decisively into <strong>Generative Speech Enhancement and Universal Speech Restoration (Generative SE &amp; USR)</strong>.</p>
 <h3 id="sec-15-2-1">15.2.1 From Discriminative Backbones to Generative Restoration: One Design Question, Three Tracks</h3>
-<p>Before entering generative restoration, keep four <strong>discriminative backbone milestones</strong> in mind—they still power production voice-agent front-ends and strong URGENT baselines. <strong>Conv-TasNet</strong> (<code>arXiv:1809.07454</code>) broke STFT magnitude-phase limits via short time-domain windows, while <strong>SepFormer</strong> (<code>arXiv:2010.13154</code>) and <strong>BSRNN</strong> (<code>arXiv:2212.00406</code>) scaled dual-path attention and perceptual band splitting to <code>48 kHz</code>.</p>
-<p><strong>TF-GridNet</strong> (<code>arXiv:2211.12433</code>, Apache-2.0) then established the dominant discriminative URGENT baseline via interleaved full-band and sub-band complex scanning. For lightweight industrial deployment, <strong>MossFormer2</strong> (<code>arXiv:2312.11825</code>, powering <code>ClearerVoice-Studio</code>) and <strong>TIGER</strong> (<code>arXiv:2410.01469</code>, cutting parameters and MACs by <strong><code>94–95%</code></strong>) brought discriminative separation down to edge compute budgets.</p>
+<p>Three discriminative front-ends handle time and frequency differently. <strong>Conv-TasNet</strong> (<code>arXiv:1809.07454</code>) operates on short waveform segments. <strong>SepFormer</strong> (<code>arXiv:2010.13154</code>) uses dual-path attention for short- and long-range dependencies. Its WSJ0 mixtures use 8 kHz audio. <strong>BSRNN</strong> (<code>arXiv:2212.00406</code>) models subbands, including a 48 kHz full-band speech enhancement setup.</p>
+<p><strong>TF-GridNet</strong> (<code>arXiv:2211.12433</code>) combines full-band, sub-band and cross-frame attention modules for complex spectral mapping. <strong>MossFormer2</strong> (<code>arXiv:2312.11825</code>, <code>ClearerVoice-Studio</code>) combines self-attention with sequential memory. In comparisons with TF-GridNet on EchoSet and real recordings, <strong>TIGER</strong> (<code>arXiv:2410.01469</code>) reduced parameter count by 94.3% and multiply-accumulate operations by 95.3%.</p>
 <p>Under negative SNR and stacked degradations, every generative SE architecture answers the same core design question: <strong>how do we escape MSE posterior-mean blurring without letting the language model invent fake words (phoneme hallucinations) or run too slowly?</strong> Answering this question split the field into three clear tracks:</p>
 <ul>
-<li><strong>Track A · Continuous Diffusion &amp; Flow Matching (Fine Acoustic Texture)</strong>: Starting from <strong>VoiceFixer</strong> (<code>arXiv:2109.13731</code>) and complex-STFT score diffusion <strong>SGMSE+ / StoRM</strong> (<code>arXiv:2208.05830</code> / <code>2212.11851</code>, MIT), extending through <strong>AudioSR</strong> (<code>arXiv:2309.07314</code>) and 60k-hour pretrained <strong>SpeechFlow</strong> (<code>arXiv:2310.16338</code>), and converging on few-step OT-CFM <strong>FlowSE</strong> (<code>arXiv:2505.19476</code> / <code>2508.06840</code>).</li>
+<li><strong>Track A · Restoration with continuous representations.</strong> VoiceFixer (<code>arXiv:2109.13731</code>) uses analysis followed by vocoder synthesis. Diffusion approaches include SGMSE+ and StoRM (<code>arXiv:2208.05830</code>, <code>2212.11851</code>) and AudioSR (<code>arXiv:2309.07314</code>). Flow matching appears in SpeechFlow (<code>arXiv:2310.16338</code>) and two works named FlowSE. Wang et al. (<code>arXiv:2505.19476</code>) use Mel spectra with optional transcripts. Lee et al. (<code>arXiv:2508.06840</code>) operate on complex spectra.</li>
 <li><strong>Track B · Parallel Masked Generative LMs (Semantic Priors + Parallel Speed)</strong>: <strong>MaskSR</strong> (<code>arXiv:2406.02092</code>) runs iterative parallel unmasking over discrete codec tokens, <strong>AnyEnhance</strong> (<code>arXiv:2501.15417</code>) adds timbre prompts and self-critic refinement, and <strong>Metis</strong> (<code>arXiv:2502.03128</code>) unifies enhancement, target extraction, and TTS in one masked foundation model.</li>
 <li><strong>Track C · Discrete &amp; Hybrid Speech LMs (Multi-Task Unification &amp; Million-Hour Cleaning)</strong>: Evolving from discrete-input pioneer <strong>SELM</strong> (<code>arXiv:2312.09747</code>) and codec-token refinements <strong>Genhancer / TSELM / LauraTSE / GenSE</strong> (<code>arXiv:2502.02942</code>) to four continuous-feature industrial flagships—<strong>LLaSE-G1</strong>, <strong>UniSE</strong>, <strong>Miipher-2</strong>, and <strong>UniPASE</strong>.</li>
 </ul>
@@ -912,10 +912,10 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>FlowSE</strong> (<code>2505.19476</code> / <code>2508.06840</code>)</td>
-<td>A · Flow Matching</td>
-<td>Continuous spectra / latents $\to$ clean continuous latents</td>
-<td>Few-step OT-CFM ODE integration</td>
-<td>High-fidelity few-step continuous SE</td>
+<td>A · Flow matching</td>
+<td>Noisy spectra $\to$ enhanced spectra</td>
+<td>Mel spectra and optional transcripts (Wang et al.) or complex STFT (Lee et al.)</td>
+<td>Two conditional flow matching approaches</td>
 </tr>
 <tr>
 <td><strong>MaskSR / AnyEnhance</strong> (<code>2406.02092</code> / <code>2501.15417</code>)</td>
@@ -940,23 +940,23 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>Miipher-2</strong> (<code>2505.04457</code>, DeepMind)</td>
-<td>C · Parallel Adapters</td>
-<td>Frozen 300-lang <strong>USM</strong> $\to$ WaveFit vocoder</td>
-<td>Lightweight parallel adapters, prompt-free <strong><code>RTF ≈ 0.0078</code></strong></td>
-<td>Million-hour pre-training corpus cleaning</td>
+<td>C · Parallel adapters</td>
+<td>Frozen <strong>USM</strong> $\to$ WaveFit vocoder</td>
+<td>Offline <code>RTF = 0.0078</code> on TPU v4i at batch size 8</td>
+<td>Large-scale corpus cleaning</td>
 </tr>
 <tr>
 <td><strong>UniSE</strong> (<code>2510.20441</code>, Alibaba)</td>
 <td>C · AR + RL</td>
 <td><strong>Continuous WavLM</strong> $\to$ <strong>BiCodec</strong> tokens</td>
-<td>Prompt-free decoder-only AR LM + <strong>Progressive RL</strong></td>
+<td>Mode-conditioned decoder-only AR LM + <strong>Progressive RL</strong></td>
 <td>Universal restoration (SR), TSE, separation (SS)</td>
 </tr>
 <tr>
 <td><strong>UniPASE</strong> (<code>2604.14606</code>, Nanjing Univ.)</td>
 <td>C · Low-Hallucination</td>
 <td>Multi-rate continuous features $\to$ faithful generative recon</td>
-<td>Continuous acoustic anchoring (URGENT 2026 #1 objective)</td>
+<td>Extended system placed first in URGENT 2026 objective evaluation</td>
 <td>Multi-sample-rate high-fidelity low-hallucination SE</td>
 </tr>
 </tbody>
@@ -975,20 +975,20 @@ window.MathJax = {
 <p><strong>Commercial License Notice</strong>: Although the <code>LLaSE-G1</code> code repository is Apache-2.0, its upstream X-Codec2 weights carry <strong>CC-BY-NC-4.0</strong> non-commercial terms (see Chapter 14's four-tier license propagation rule); commercial deployments must substitute a cleared acoustic codec.</p>
 </blockquote>
 <p>Equally elegant is its <strong>Dual-Channel I/O</strong> interface, which eliminates manual task IDs altogether. For denoising (SE) or packet-loss concealment (PLC), channel 2 is zeroed; for target speaker extraction (TSE), channel 2 carries the enrollment prompt; for acoustic echo cancellation (AEC), channel 2 carries the far-end loudspeaker reference; for two-speaker separation (SS), dual output heads emit both speakers simultaneously, unlocking cross-task generalization without task prompts.</p>
-<h4 id="sec-3">3. UniSE (<code>arXiv:2510.20441</code>, Alibaba): Prompt-Free AR Unification and Progressive RL</h4>
-<p>Building on continuous WavLM inputs and discrete <strong>BiCodec</strong> outputs, <strong>UniSE</strong> unifies universal speech restoration (SR), target speaker extraction (TSE), and speech separation (SS) inside a single prompt-free decoder-only autoregressive LM.</p>
-<p>Its post-training recipe is particularly instructive: pure maximum-likelihood cross-entropy poorly aligns with human listening preference and speaker similarity, so UniSE adds <strong>Progressive Reinforcement Learning</strong> fine-tuning (audio RL derivations reside in Chapter 10 <code>§10.4</code> and Appendix C <code>§22.1</code>), turning perceptual quality and content fidelity directly into sequence-level rewards.</p>
+<h4 id="sec-3">3. UniSE (<code>arXiv:2510.20441</code>, Alibaba): Multitask AR Modeling and Progressive RL</h4>
+<p>“Prompt-free” here means that no natural-language instruction is required. <strong>UniSE</strong> conditions autoregressive <strong>BiCodec</strong> token prediction on continuous WavLM features. Speech restoration (SR) and target speaker extraction (TSE) use different mode tokens. TSE also takes a reference recording. Two-speaker separation (SS) combines restoration, target extraction and reverse target extraction in sequence.</p>
+<p>UniSE uses <strong>progressive reinforcement learning</strong>. It first ranks candidate waveforms by DNSMOS and then adds a preference for smaller WavLM feature distance to the target. Both criteria are proxies. Assess perceived gains with a common listening panel. See Chapter 10 <code>§10.4</code> and Appendix C <code>§22.1</code> for preference optimization.</p>
 <h4 id="sec-4">4. Miipher-2 (<code>arXiv:2505.04457</code>, Google DeepMind): Million-Hour Multilingual Corpus Cleaning</h4>
 <p>While the three models above target inference-time enhancement, omni-modal pre-training faces an equally massive offline challenge: cleaning millions of hours of noisy web speech across hundreds of languages without blowing up accelerator budgets. Google DeepMind built <strong>Miipher-2</strong> specifically as an industrial pre-training cleaner.</p>
-<p>Miipher-2 freezes a <strong>300+ language</strong> Universal Speech Model (USM) backbone, inserts lightweight <strong>Parallel Adapters</strong> between layers to map degraded features straight to clean representations, and reconstructs waveforms with the fast non-autoregressive <strong>WaveFit</strong> vocoder. Requiring zero text transcripts or speaker prompts, it achieves an astonishing real-time factor of <strong><code>RTF ≈ 0.0078</code></strong> (~<code>128×</code> faster than real time).</p>
-<p>Experiment <code>E15-06</code> audits the exact compute ledger for cleaning <strong><code>1,000,000</code> hours</strong> of multilingual pre-training audio:</p>
+<p>Miipher-2 freezes a Universal Speech Model (USM) covering over 300 languages. Parallel adapters predict clean features and WaveFit synthesizes speech without text or speaker prompts. <a href="https://arxiv.org/html/2505.04457v1">Table 1</a> reports 30-second, 16 kHz segments on one TPU v4i with bfloat16 activations. RTF drops from 0.0555 for one segment to 0.0078 for eight. The latter measures offline throughput over 240 seconds of audio per batch.</p>
+<p>In <code>E15-06</code>, assume 64 accelerators maintain the specified batch throughput and share the work equally, with no I/O or scheduling overhead. Consider a corpus of 1,000,000 hours.</p>
 <ul>
-<li>An autoregressive discrete speech-LM enhancer running at <code>RTF = 0.15</code> requires <code>150,000</code> accelerator-hours—even across <code>64</code> accelerators at full utilization, cleaning takes <strong><code>97.66</code> days</strong> (over three months).</li>
-<li>Switching to <strong>Miipher-2</strong> at <code>RTF = 0.0078</code> cuts total compute to <strong><code>7,800</code> accelerator-hours</strong>, finishing on <code>64</code> accelerators in just <strong><code>5.08</code> days</strong>—a <strong><code>19.23×</code></strong> end-to-end throughput jump.</li>
+<li>At an assumed <code>RTF = 0.15</code>, the autoregressive enhancer needs 150,000 accelerator-hours. Dividing by 64 and by 24 hours per day gives 97.66 days.</li>
+<li>Using the batch-of-eight Miipher-2 result (<code>RTF = 0.0078</code>) gives 7,800 accelerator-hours, or 5.08 days. The two budgets differ by a factor of 19.23. Data transfer and load imbalance affect the actual speedup.</li>
 </ul>
 <h4 id="sec-5">5. UniPASE (<code>arXiv:2604.14606</code>, Nanjing University): Multi-Sample-Rate Fidelity and Low Hallucination</h4>
-<p>Targeting generative enhancement's most dangerous flaw—invented phonemes under harsh noise—<strong>UniPASE</strong> (released April 2026) focuses on universal multi-sample-rate fidelity with low hallucination, ranking first on overall objective metrics in the ICASSP 2026 URGENT Challenge.</p>
-<p>Its design proves that teams do not have to choose blindly between natural listening quality and lexical accuracy: anchoring generative trajectories firmly to continuous acoustic evidence prevents the language prior from taking over at low SNR.</p>
+<p><strong>UniPASE</strong> estimates phonetic representations, then uses an adapter and vocoder to synthesize a 16 kHz waveform. A PostNet converts it to 48 kHz before resampling to the original rate. The extended system built on UniPASE placed first in the objective evaluation of the ICASSP 2026 URGENT Challenge.</p>
+<p>Assess lexical fidelity separately on noisy recordings. High perceptual scores alone cannot establish whether the model preserved every word.</p>
 <h3 id="sec-15-2-3">15.2.3 The Low-SNR Phoneme Hallucination Cliff and the URGENT Metric–Perception Gap</h3>
 <p>Generative speech enhancement is never an unconditional silver bullet. Picture a real scenario: a user standing in <code>-5 dB</code> street traffic tells a voice assistant the name <strong><code>"Kobe"</code></strong> or a verification code <strong><code>"3-7-2"</code></strong>. If the front-end hard-quantizes noisy frames with $k$-means into a single discrete index, weak acoustic confidence is discarded at once; seeing only an ambiguous token near common vocabulary, the LM's high-frequency bigram prior confidently synthesizes a crystal-clear, studio-grade <strong><code>"code"</code></strong>—sounding spotless while silently corrupting critical facts!</p>
 <p>To pin down this failure boundary quantitatively, zero-GPU experiment <code>E15-05</code> builds a controlled acoustic-linguistic decoding benchmark with $V = 8$ unit-sphere clean phoneme prototypes $\mathbf{c}_k \in \mathbb{R}^4$ and a strong bigram speech-LM prior $\mathbf{T}_{\mathrm{LM}}$. Test utterances inject $35\%$ atypical transitions mimicking proper nouns or digits, comparing three routes across $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\ \mathrm{dB}$:</p>
@@ -1053,8 +1053,8 @@ window.MathJax = {
 </ul>
 <p>This behavior aligns directly with the <strong>metric–perception gap</strong> documented across the <strong>URGENT 2024–2026 Universal Speech Enhancement Challenges</strong> (<code>arXiv:2506.01611</code>, <code>2505.23212</code>, <code>2601.13531</code>):</p>
 <ul>
-<li><strong>Intrusive waveform metrics (PESQ, SI-SDR, STOI) remain dominated by discriminative and hybrid models</strong>, because generative resynthesis slightly shifts microsecond phase, heavily penalizing sample-by-sample subtraction metrics like SI-SDR.</li>
-<li><strong>Blind human listening tests overwhelmingly favor generative and hybrid models</strong>, as listeners strongly dislike discriminative muffling and metallic residual artifacts. On the six-system URGENT-style panel in <code>E15-06</code>, Spearman rank correlation between SI-SDR and human preference even flips negative to <strong><code>-0.4857</code></strong>.</li>
+<li><strong>Objective evaluation.</strong> URGENT 2025 reports that the strongest system was discriminative and most other competitive systems were hybrids. Leading systems in the 2026 enhancement track often combined discriminative and generative components.</li>
+<li><strong>Subjective evaluation.</strong> In 2025, listeners preferred some generative or hybrid systems to the top discriminative system. A separate six-system example in <code>E15-06</code> uses simulated MOS values. Their Spearman rank correlation with SI-SDR is <strong><code>−0.4857</code></strong>.</li>
 </ul>
 <p>Applying Chapter 14's four audio evaluation red lines: never reject generative restorers on SI-SDR alone, and never ship a high-hallucination enhancer on non-intrusive proxies (DNSMOS, UTMOS) alone. Always audit three pillars jointly—<strong>lexical fidelity (normalized downstream WER / PER), speaker similarity (<code>SIM-o</code> vs. <code>SIM-r</code>), and within-panel blind listening</strong>—and gate generative SE with strict fidelity checks before shipping to forensic, clinical, or financial voice pipelines.</p>
 <hr />
@@ -1124,10 +1124,10 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </ul>
 <p>This stark arithmetic translates into three exact <strong>Spatial Collapse</strong> laws:</p>
 <ol>
-<li><strong>Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)</strong>: Retaining only ACN 0 yields $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:</li>
+<li><strong>Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)</strong>: Assume a free field with source signal and observation noise jointly independent of direction. Retaining only ACN 0 yields $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:</li>
 </ol>
 <p id="eq-15-16" class="equation-anchor">$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$</p>
-<p>By the data-processing inequality and Cramér–Rao bound, any downstream neural network—even with a trillion parameters—extracts zero mutual information $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$ and collapses to chance guessing (<code>90°</code> mean horizontal error). Experiment <code>E15-08</code> confirms exact <strong><code>0.0</code></strong> $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.</p>
+<p>The conditional distribution of this channel is the same for all directions, so $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$. By the data-processing inequality, no network using this channel alone can recover direction. For uniform azimuth on the full circle, the expected absolute error along the shorter arc is <code>90°</code>. Experiment <code>E15-08</code> confirms exact <strong><code>0.0</code></strong> $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.</p>
 <ol start="2">
 <li>
 <p><strong>Scalar 4-channel average downmix (2D sphere collapses to 1D iso-cones)</strong>: Averaging all four channels gives $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$, folding 3D direction into one scalar gain entangled with unknown source loudness and producing infinite indistinguishable cones. In <code>E15-08</code>, $(30^\circ, 15^\circ)$ and $(60^\circ, 15^\circ)$—$30^\circ$ apart in azimuth—share identical $u_x + u_y$ and produce exact <strong><code>0.0</code></strong> waveform difference.</p>
@@ -1234,7 +1234,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <ul>
 <li><strong>Sensor input form</strong>: expanding from 2-channel binaural (<code>Spatial-AST/BAT</code>) to 4-channel FOA (<code>Sci-Phi/Spatial-Omni</code>) and single-mic physical microstructures (<code>SING</code>);</li>
 <li><strong>Semantic–spatial fusion</strong>: progressing from early feature adapters to semantic–spatial disentangled dual-stream Q-Formers (<code>SAIL</code>) and staged reasoning (<code>HLR-LLM</code>);</li>
-<li><strong>Spatial audio generation</strong>: advancing from binaural diffusion/flow matching (<code>BinauralGrad/BinauralFlow</code>) and <code>SpatialSonic</code> to 4-channel <code>OmniAudio</code> and <code>Audible World Models</code>.</li>
+<li><strong>Spatial audio generation</strong>: advancing from binaural diffusion and flow matching (<code>BinauralGrad/BinauralFlow</code>) and <code>SpatialSonic</code> to 4-channel <code>OmniAudio</code> and <code>Audible World Models</code>.</li>
 </ul>
 <p>The table below organizes the eight core spatial audio LLM coordinates by sensor input and fusion mechanism:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Representative Model / Paper (Verified Source) / Spatial Sensor Input)"><table>
@@ -1249,19 +1249,19 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <tbody>
 <tr>
 <td><strong>Spatial-AST &amp; BAT</strong> (<code>arXiv:2402.01591</code>, ICML 2024)</td>
-<td>2-channel binaural audio</td>
-<td>Binaural spectra + IPD / ILD $\to$ <strong>Spatial-AST</strong> $\to$ LLaMA-2-7B</td>
-<td>First spatial audio LLM: joint class, azimuth, elevation, distance, &amp; spatial QA</td>
+<td>Binaural audio</td>
+<td><a href="https://arxiv.org/html/2402.01591v1">Eq. (5)</a> concatenates left and right mel spectra with mel projections of the IPD cosine and sine $\to$ <strong>Spatial-AST</strong> $\to$ LLaMA-2-7B</td>
+<td>Sound class, direction, distance and spatial QA</td>
 </tr>
 <tr>
 <td><em>Can LLMs Understand Spatial Audio?</em> (<code>arXiv:2406.07914</code>)</td>
 <td>Multi-channel / FOA</td>
 <td>Explicit active-intensity &amp; spatial feature adapters injected into auditory LLMs</td>
-<td>Proves zero spatial skill in mono LLMs; unlocks DOA &amp; directional extraction</td>
+<td>Compares localization with and without intensity vectors and extracts speech by direction</td>
 </tr>
 <tr>
 <td><strong>ELSA</strong> (<code>arXiv:2409.11369</code>)</td>
-<td>Binaural / FOA multi-ch</td>
+<td>Four-channel FOA for spatial audio, mono for non-spatial audio</td>
 <td>Spatially-Aware CLAP contrastive training + DOA regression</td>
 <td>Jointly encodes semantics, 3D direction, distance, &amp; reverb in one audio–text space</td>
 </tr>
@@ -1280,8 +1280,8 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <tr>
 <td><strong>Sci-Phi</strong> (<code>arXiv:2510.05542</code>)</td>
 <td>4-channel FOA</td>
-<td>Dual spatial + spectral encoders $\to$ LLM</td>
-<td>Single-pass estimation of source count, 3D DOA, distance, loudness, $T_{60}$, &amp; DRR</td>
+<td>Spatial and spectral encoders $\to$ LLM</td>
+<td>Describes up to four directional sources in one pass, including direction, distance, loudness and clarity $C_{50}$, plus room volume and reverberation time $T_{60}$</td>
 </tr>
 <tr>
 <td><strong>Spatial-Omni</strong> (<code>arXiv:2606.10738</code>)</td>
@@ -1291,13 +1291,13 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </tr>
 <tr>
 <td><strong>SAIL</strong> / <strong>HLR-LLM</strong> (<code>2609.34347</code>, <code>2610.21588</code>)</td>
-<td>FOA / binaural + vision</td>
-<td>Disentangled dual-stream Q-Former (SAIL); Hear-Localize-Reason (HLR)</td>
-<td>Eliminates what/where attention conflict; dynamic tracking &amp; cross-view reasoning</td>
+<td>Binaural audio / audiovisual input with a binaural branch</td>
+<td>Acoustic and spatial dual-stream Q-Former (SAIL), hearing $\to$ localization $\to$ reasoning (HLR)</td>
+<td>SAIL links events to spatial attributes by source. HLR reasons across viewpoints.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Spatial audio generation has closed the loop as well. <strong>BinauralGrad</strong> (<code>arXiv:2205.14807</code>, MIT) and causal streaming flow-matching <strong>BinauralFlow</strong> (<code>arXiv:2505.22865</code>) enable real-time mono-to-binaural synthesis, while <strong>SpatialSonic</strong> (<code>arXiv:2410.10676</code>) drives stereo latent diffusion from natural language via azimuth state matrices. Scaling to full 3D worlds, <strong>OmniAudio</strong> (<code>arXiv:2504.14906</code>) synthesizes 4-channel FOA directly from $360^\circ$ video, and <strong>Audible World Models</strong> (<code>arXiv:2609.38444</code>) couple 3D scene generation with geometric acoustic propagation so reverberation and occlusion evolve smoothly as the listener moves.</p>
+<p>For mono-to-binaural synthesis, <strong>BinauralGrad</strong> (<code>arXiv:2205.14807</code>) uses two diffusion stages. <strong>BinauralFlow</strong> (<code>arXiv:2505.22865</code>) combines a causal network with conditional flow matching for streaming inference. <strong>SpatialSonic</strong> (<code>arXiv:2410.10676</code>) uses azimuth state matrices to guide text-to-stereo generation. <strong>OmniAudio</strong> (<code>arXiv:2504.14906</code>) generates four-channel FOA from $360^\circ$ video. <strong>Audible World Models</strong> (<code>arXiv:2609.38444</code>) anchors sources to reconstructed geometry and renders spatial audio offline along a listener trajectory.</p>
 <h4 id="h4-deep-dive-how-sing-arxiv-2504-08907-">Deep Dive: How SING (<code>arXiv:2504.08907</code>) Achieves Spatial Localization with a Single Monaural Mic + Physical Microstructure</h4>
 <p>Fitting a 4–8 microphone synchronized array onto ultra-light glasses or wearable pins hits centimeter-aperture limits and multi-ADC power budgets. Mishra, Roy, et al.'s wearable spatial LLM <strong>SING</strong> (<code>arXiv:2504.08907</code>) takes a radically different approach: <strong>it uses a single monaural microphone enclosed inside a 3D-printed asymmetric acoustic micro-cavity shell</strong>, replacing multi-channel hardware with passive wave physics.</p>
 <p>Inspired by the human pinna, its mechanism reduces to one quarter-wavelength relation. Sound waves arriving from horizontal azimuth $\phi$ enter asymmetric sub-centimeter cavity paths (typical path differences $\Delta L \approx 1\text{–}4\ \mathrm{cm}$), triggering angle-dependent multipath interference and resonances around $f \approx c/(2\Delta L)$ to $c/(4\Delta L)$ across mid-to-high frequencies (<strong><code>2–7.5 kHz</code></strong>) that imprint unique <strong>directional spectral notches</strong> onto the mono spectrum:</p>
@@ -1388,7 +1388,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p><strong>Subsection Failure Boundary</strong>: <a class="eq-ref" href="#eq-15-21">Eq. (15-21)</a> assumes physically coincident FOA channels below the tetrahedral capsule's <strong>spatial aliasing frequency</strong>; a capsule of radius $r \approx 1.5\ \mathrm{cm}$ develops finite-difference errors above <code>4–5 kHz</code>. Furthermore, IMU-to-audio timestamp skew above <code>30–50 ms</code> creates lagging inverse rotations and directional smearing during rapid head turns.</p>
 </blockquote>
 <h3 id="sec-15-4-2">15.4.2 [★★ Advanced] The Open-Fit Hearing-Aid <code>&lt;5 ms</code> Acoustic Comb-Filtering Wall and Ultra-Low-Latency Neural SE</h3>
-<p>In Chapters 9–10, <code>200–300 ms</code> stood as the gold latency threshold for conversational agents, and Chapter 3's <code>80 ms</code> Mimi frame hop felt brisk. Yet dropping the exact same neural denoiser or codec into an <strong>open-fit / vented hearing aid</strong> or <strong>transparency-mode hearable</strong> collides head-on with audio engineering's harshest physical law: the <strong><code>&lt;5 ms</code> Acoustic Comb-Filtering Wall</strong>.</p>
+<p>Chapters 11–12 consider the wait between turns. The <code>80 ms</code> Mimi hop in Chapter 3 measures the time between frames. <strong>Open-fit hearing aids</strong> and <strong>transparency-mode headphones</strong> also require attention to the relative delay between direct and processed sound at the eardrum. The following comb-filtering model motivates a processing budget of <code>&lt;5 ms</code> for this example.</p>
 <p>To eliminate the booming "occlusion effect" of one's own voice, most mild-to-moderate hearing aids use open domes or acoustic vents. Ambient sound therefore leaks directly through the vent to the eardrum with near-zero delay (<code>&lt; 0.1 ms</code>), while processed audio passing through mic, ADC, STFT framing, neural enhancement, DAC, and receiver arrives $\tau_p$ milliseconds later.</p>
 <p>These two coherent acoustic paths sum linearly at the eardrum. Every odd half-wavelength frequency cancels destructively, slicing dense, sharp spectral troughs across speech formants like the teeth of a steel comb—producing an unmistakable hollow "tin-can echo" and rapid listening fatigue.</p>
 <p>Set direct leakage gain $g_d = 1.0$ and hearing-aid processed gain $g_p = 0.85$, and count interference notches inside the core speech band <code>[300, 4000] Hz</code>:</p>
@@ -1472,12 +1472,12 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </tr>
 </tbody>
 </table></div>
-<p>This table shows unambiguously why standard <code>20–80 ms</code> neural codecs and autoregressive speech LLMs cannot sit inline inside a hearing aid's direct acoustic path. To break below <code>&lt;5 ms</code> into the <code>1–2 ms</code> zone, Wu and Braun's (NTU / Microsoft) comprehensive ultra-low-latency SE study (<code>arXiv:2409.10358</code>) identifies four foundational techniques:</p>
+<p>For an inline audio budget below 5 ms, waiting for a single 20–80 ms codec frame would already exceed the budget. Wu and Braun (<code>arXiv:2409.10358</code>) compared asymmetric windows, learnable windows, adaptive time-domain filterbanks and future-frame prediction. The following design examples draw on those comparisons.</p>
 <ol>
-<li><strong>Asymmetric Analysis/Synthesis STFT Windows</strong>: Retain a long past analysis window (<code>16–32 ms</code>) for frequency resolution while compressing the synthesis window into the trailing <code>1–2 ms</code>, decoupling algorithmic frame latency from spectral resolution.</li>
-<li><strong>Learnable Ultra-Short Filterbanks &amp; Minimum-Phase FIR Filters</strong>: Replace symmetric linear-phase filters (which inevitably pay half-length group delay) with minimum-phase impulse responses concentrating energy at the causal leading edge.</li>
-<li><strong>Strictly Causal Lightweight Recurrent / State-Space Networks (Causal RNN / Mamba)</strong>: Run directly on ultra-low-power MCU / DSP silicon to push end-to-end algorithmic latency down to <strong><code>0.3–1.3 ms</code></strong>.</li>
-<li><strong>Dual-Track Heterogeneous Control (Fast Front-End + Slow LLM)</strong>: Run only <code>&lt;2 ms</code> ultra-low-latency beamforming and masking on the inline ear-canal audio path, while placing heavy multimodal LLMs on a <strong>slow side-channel (<code>200–500 ms</code>)</strong> that recognizes scenes, parses user voice commands, and adjusts low-rate steering controls for the fast front-end without ever touching the comb-filtering wall.</li>
+<li><strong>Asymmetric windows.</strong> Retain more history in the analysis window and shorten the synthesis window to reduce algorithmic delay. Smaller models in the study benefited more than the stronger baseline.</li>
+<li><strong>Learnable windows and future-frame prediction.</strong> Learned windows adapt analysis and reconstruction. Check future-frame prediction on real recordings as well. The study found no consistent gain at equal latency.</li>
+<li><strong>Low-latency networks.</strong> Mamba performed well at 20 ms in the study and lost accuracy as latency fell. Compare models at a fixed delay and measure processing time separately on the target device.</li>
+<li><strong>Design example.</strong> Keep low-latency beamforming and masking on the inline path. Run scene recognition and speaker selection separately. The slower model updates control parameters while the audio front-end continues processing.</li>
 </ol>
 <figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" title="Open full-size figure"><img alt="Figure 71: The Open-Fit Hearing-Aid &lt;5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies" src="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>Figure 71: The Open-Fit Hearing-Aid &lt;5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies</figcaption></figure>
 <blockquote>
@@ -1501,7 +1501,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <p>The math takes just two lines. Define the target's <strong>Interaural Transfer Function (ITF)</strong> across left and right ears:</p>
 <p id="eq-15-28" class="equation-anchor">$$\mathrm{ITF}_{\mathrm{tgt}}[k, \ell] = \frac{S_L[k, \ell]}{S_R[k, \ell]} \implies \mathrm{ILD}_{\mathrm{tgt}}[k, \ell] = 20\log_{10}\left|\frac{S_L[k, \ell]}{S_R[k, \ell]}\right|, \quad \mathrm{IPD}_{\mathrm{tgt}}[k, \ell] = \angle\!\left(\frac{S_L[k, \ell]}{S_R[k, \ell]}\right). \tag{15-28}$$</p>
 <ol>
-<li><strong>Shared real binaural mask (Semantic Hearing rule)</strong>: Fuse binaural inputs to predict a <strong>single shared non-negative real mask</strong> $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$ applied identically to both ears ($\hat{S}_L = M_{\mathrm{shared}} X_L$, $\hat{S}_R = M_{\mathrm{shared}} X_R$). The scalar $M_{\mathrm{shared}}[k, \ell]$ cancels identically between numerator and denominator—preserving exact target ILD and IPD at every time-frequency bin:</li>
+<li><strong>Shared real binaural mask (Semantic Hearing rule)</strong>: Fuse binaural inputs to predict a <strong>single shared non-negative real mask</strong> $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$ applied identically to both ears ($\hat{S}_L = M_{\mathrm{shared}} X_L$, $\hat{S}_R = M_{\mathrm{shared}} X_R$). Consider the target component in each output. For $M_{\mathrm{shared}}[k,\ell]>0$ and nonzero target spectra at both ears, the mask cancels in the ratio. A zero mask silences both ears and leaves the ratio undefined. At retained valid bins,</li>
 </ol>
 <p id="eq-15-29" class="equation-anchor">$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$</p>
 <ol start="2">
@@ -1513,7 +1513,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li><strong>Independent per-ear masks</strong>: Trade <code>1.34 dB</code> extra local SINR (<code>+6.082 dB</code>) for severe <strong><code>5.238 dB</code></strong> bin-level ILD skew (<strong><code>2.095 dB</code></strong> global drift), misdirecting wearers about where sirens or companions actually stand.</li>
 </ul>
 <blockquote>
-<p><strong>Subsection Failure Boundary</strong>: Although a shared real mask preserves target ITF with zero distortion, it also preserves residual interference phase equally and achieves a lower interference-cancellation ceiling when target and interferer overlap completely in time and frequency compared with spatially constrained Binaural MWF-ITF beamformers (companion book Ch. 15). High-end hearables therefore pair shared masking with binaural multi-mic complex beamforming.</p>
+<p><strong>Subsection Failure Boundary</strong>: Although a shared real mask preserves target ITF at retained valid bins, it also preserves residual interference phase equally and achieves a lower interference-cancellation ceiling when target and interferer overlap completely in time and frequency compared with spatially constrained Binaural MWF-ITF beamformers (companion book Ch. 15). High-end hearables therefore pair shared masking with binaural multi-mic complex beamforming.</p>
 </blockquote>
 <hr />
 <h2 id="sec-15-5">15.5 Hard-Constraint Selection Matrix, Failure-Boundary Ledger, and 14 Zero-GPU Exercises</h2>
@@ -1562,7 +1562,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td><strong>5. Million-hour pre-training corpus cleaning</strong></td>
 <td>Offline multi-GPU / TPU cluster</td>
 <td>Offline throughput priority (ultra-low RTF)</td>
-<td><code>MIIPHER2_CORPUS_CLEANER</code>: Miipher-2 (frozen 300-lang USM + parallel adapters + WaveFit, <code>RTF = 0.0078</code>)</td>
+<td><code>MIIPHER2_CORPUS_CLEANER</code>: Miipher-2 (frozen USM + parallel adapters + WaveFit, TPU v4i batch size 8, <code>RTF = 0.0078</code>)</td>
 <td>Never run high-RTF AR enhancers at million-hour scale; audit phoneme fidelity to avoid corpus pollution</td>
 </tr>
 </tbody>
@@ -1729,7 +1729,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <ul>
 <li>(1) Raw noisy $\mathbf{y} = \mathbf{s} + \mathbf{n}$; (2) linear MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$; (3) aggressive nonlinear SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$, where $\mathbf{a}_\perp$ is unit-RMS artifact orthogonal to $\operatorname{span}\{\mathbf{s}, \mathbf{n}\}$.</li>
 </ul>
-<p>Apply Eqs. <a class="eq-ref" href="#eq-15-4">(15-4)</a>–<a class="eq-ref" href="#eq-15-6">(15-6)</a> to compute standard SDR, residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}$, and Artifact-Biased AB-SDR ($\lambda_{\mathrm{art}} = 10.0$), and verify Pythagorean energy and orthogonality residuals for the nonlinear SE output.</p>
+<p>Apply Eqs. <a class="eq-ref" href="#eq-15-4">(15-4)</a>–<a class="eq-ref" href="#eq-15-6">(15-6)</a> to compute standard SDR, residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}_{\mathrm{tgt}}$, and AB-SDR ($\lambda_{\mathrm{art}} = 10.0$), and verify Pythagorean energy and orthogonality residuals for the nonlinear SE output.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -1752,7 +1752,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>✅ Final Answer</summary>
 <ol start="2">
 <li><strong>Aggressive Nonlinear Single-Mic SE</strong>:<ul>
-<li>Residual $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$, standard $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$ (<code>+8.37 dB</code> over raw), $\mathrm{SAR} = \mathbf{12.3001\,\mathrm{dB}}$;</li>
+<li>Residual $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$, standard $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$ (<code>+8.37 dB</code> over raw), $\mathrm{SAR}_{\mathrm{tgt}} = \mathbf{12.2479\,\mathrm{dB}}$. The script also reports <code>nonlin_sar_db</code> of 12.3001 dB, which includes residual noise power in the numerator.</li>
 <li>Under $\lambda_{\mathrm{art}} = 10.0$, $\mathrm{AB\text{-}SDR}$ drops <code>-9.28 dB</code> to <strong><code>2.1606 dB</code></strong>—worse than raw noisy audio (<code>3.0742 dB</code>)!</li>
 </ul>
 </li>
@@ -1821,7 +1821,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <p><a id="e15-06"></a></p>
 <h4 id="e15-06-heading">E15-06: Miipher-2 Million-Hour Corpus Budget and the URGENT Metric–Perception Rift</h4>
-<p><strong>Problem</strong>: (1) On a <code>64</code>-accelerator cluster cleaning $1{,}000{,}000$ hours of multilingual pre-training audio offline, compute by hand total accelerator-hours, wall-clock days, and speedup for Miipher-2 ($\mathrm{RTF} = 0.0078$) versus a typical autoregressive discrete SELM ($\mathrm{RTF} = 0.15$). (2) On a 6-system URGENT-style panel pairing intrusive SI-SDR $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$ against human MOS $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$, calculate Spearman's rank correlation $\rho_S$ and explain the sign flip.</p>
+<p><strong>Problem</strong>: (1) On a <code>64</code>-accelerator cluster cleaning $1{,}000{,}000$ hours of multilingual pre-training audio offline, assume full utilization and no overhead. Compute accelerator-hours, days and speedup for Miipher-2 at batch size 8 ($\mathrm{RTF} = 0.0078$) versus a hypothetical autoregressive discrete SELM ($\mathrm{RTF} = 0.15$). (2) For a 6-system URGENT-style example pairing intrusive SI-SDR $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$ against simulated MOS $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$, calculate Spearman's rank correlation $\rho_S$ and explain the sign flip.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -1844,12 +1844,12 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <summary>✅ Final Answer</summary>
 <ol start="2">
 <li><strong>URGENT Metric–Perception Rift ($n = 6$)</strong>:<ul>
-<li>Ascending SI-SDR ranks $r_x = [6, 5, 4, 3, 2, 1]$; ascending MOS ranks $r_y = [1, 2, 5, 6, 4, 3]$;</li>
+<li>Ascending SI-SDR ranks $r_x = [6, 5, 4, 3, 2, 1]$, ascending simulated MOS ranks $r_y = [1, 2, 5, 6, 4, 3]$;</li>
 <li>Rank differences $d = [5, 3, -1, -3, -2, -2]$, so $\sum d_i^2 = 25 + 9 + 1 + 9 + 4 + 4 = 52$;</li>
 <li>$\rho_S = 1 - \frac{6 \times 52}{6 \times 35} = 1 - \frac{52}{35} = -\frac{17}{35} = \mathbf{-0.4857}$!</li>
 </ul>
 </li>
-<li><strong>Physical Explanation</strong>: Discriminative models preserve phase to score high on sample-subtraction SI-SDR yet sound muffled; generative models shift micro-phase slightly (hurting SI-SDR) while lifting perceived naturalness. Offline cleaning requires tri-gate auditing: ultra-low RTF + phonetic fidelity + blind listening.</li>
+<li><strong>Interpretation.</strong> The system with the highest SI-SDR ranks last on simulated MOS. Resynthesis can shift phase and reduce sample-level agreement with the reference. Perceived quality and content fidelity still need separate evaluation.</li>
 </ol>
 </details>
 <p><a id="e15-07"></a></p>
@@ -1921,6 +1921,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <h4 id="e15-09-heading">E15-09: Binaural Cone of Confusion Versus Single-Frame FOA Localization</h4>
 <p><strong>Problem</strong>: Using Woodworth's spherical-head ITD <a class="eq-ref" href="#eq-15-11">Eq. (15-11)</a> ($a_{\mathrm{head}} = 0.0875\,\mathrm{m}, c = 343\,\mathrm{m/s}$), calculate by hand ITD at $+45^\circ$, $+135^\circ$, and $-45^\circ$ plus the front-back ITD difference.</p>
 <p>Then decode 4096 samples of $16\,\mathrm{kHz}$ wideband white noise (<code>seed=1409</code>) from AmbiX FOA via four virtual loudspeakers ($\pm 45^\circ, \pm 135^\circ$) to binaural stereo, comparing ILD at $+45^\circ$, $-45^\circ$, and mono downmix, alongside 4-channel FOA azimuth recovery for $+45^\circ$ vs. $+135^\circ$.</p>
+<p>The companion uses $+30^\circ$, $+150^\circ$ and $-60^\circ$ for ITD and $\pm30^\circ$ for ILD. Compare the front/back ambiguity across the two setups. Use the angles in this problem to reproduce the numerical answers.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -1943,11 +1944,11 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>with exact <strong><code>0.0 ms</code></strong> front-back difference; $-45^\circ$ mirrors cleanly to <strong><code>-0.3807 ms</code></strong>.
+<p>The front-back difference is <strong><code>0.0 ms</code></strong>. $-45^\circ$ gives <strong><code>-0.3807 ms</code></strong>.
 2. <strong>Binaural ILD &amp; Mono Collapse</strong>:
     - FOA binaural decoding yields exact mirror head-shadow ILDs of <strong><code>+4.688 dB</code></strong> ($+45^\circ$) and <strong><code>-4.688 dB</code></strong> ($-45^\circ$), collapsing to <strong><code>0.000 dB</code></strong> under mono input.
-    - <em>Cross-section consistency note</em>: Why <code>+4.688 dB</code> here versus <code>+3.169 dB</code> for <code>ch15_05</code> in <code>§15.3.2</code>? Flat wideband white noise carries much more high-frequency power (where head shadowing is deepest) than vowel-dominated speech—both numbers come from the exact same physical head-shadow filter!
-3. <strong>4-Channel FOA Resolution</strong>: Using the $X$ dipole sign ($X > 0$ at $+45^\circ$, $X \lt  0$ at $+135^\circ$), FOA separates <strong><code>45.0°</code></strong> and <strong><code>135.0°</code></strong> unambiguously in a single frame.</p>
+    - The same head-shadow filter yields <code>+4.688 dB</code> for white noise and <code>+3.169 dB</code> for <code>ch15_05</code> in §15.3.2 because speech carries less high-frequency energy.
+3. <strong>4-channel FOA localization.</strong> Sum $\operatorname{Re}(W_{\mathrm{FOA}}^*X)$ over this nonsilent frame, giving a positive sum at $+45^\circ$ and a negative sum at $+135^\circ$. Using both horizontal intensity components in <a class="eq-ref" href="#eq-15-15">Eq. (15-15)</a> recovers <strong><code>45.0°</code></strong> and <strong><code>135.0°</code></strong>.</p>
 </details>
 <p><a id="e15-10"></a></p>
 <h4 id="e15-10-heading">E15-10: SING Monaural Physical Microstructure and Narrowband Failure Boundary</h4>
@@ -2052,7 +2053,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>By <a class="eq-ref" href="#eq-15-29">Eq. (15-29)</a>, multiplying both numerator and denominator by the same real scalar $M_{\mathrm{shared}}[k, \ell]$ cancels identically at every bin, forcing bin-level ILD distortion to exact <strong><code>0.0 dB</code></strong> (around $10^{-8}\,\mathrm{dB}$ numerically).</li>
+<li>By <a class="eq-ref" href="#eq-15-29">Eq. (15-29)</a>, multiplying both numerator and denominator by the same real scalar $M_{\mathrm{shared}}[k, \ell]$ cancels at bins where the mask is positive and both target spectra are nonzero, forcing bin-level ILD distortion to exact <strong><code>0.0 dB</code></strong> (around $10^{-8}\,\mathrm{dB}$ numerically).</li>
 <li>Independent masks pick $M_R \ll M_L$ wherever right-ear interference dominates, injecting an artificial level skew of $20\log_{10}(M_L / M_R)$ that trades minor local SNR for severe spatial tearing.</li>
 </ol>
 </details>
@@ -2094,7 +2095,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li><strong>Far-field conference room</strong> (<code>40 ms</code>, 4 mics, spatial): <strong><code>FOA_OR_ARRAY_SPATIAL_OMNI</code></strong> (<strong><code>20.0 ms</code></strong> $\le 40\,\mathrm{ms}$, feasible)—coherent PCM AEC → WPE → MVDR/FOA intensity feeding a spatial omni LLM.</li>
 <li><strong>Single-mic wearable glasses</strong> (<code>50 ms</code>, 1 mic, spatial): <strong><code>SING_MONAURAL_MICROSTRUCTURE</code></strong> (<strong><code>30.0 ms</code></strong> $\le 50\,\mathrm{ms}$, feasible)—<code>16 kHz</code> wideband asymmetric micro-cavity decoding direction via spectral notches.</li>
 <li><strong>Hands-free smartphone agent</strong> (<code>40 ms</code>, 1 mic, non-spatial): <strong><code>SINGLE_MIC_CONTINUOUS_GEN_SE_OA</code></strong> (<strong><code>32.0 ms</code></strong> $\le 40\,\mathrm{ms}$, feasible)—linear AEC + continuous-input generative SE + Observation Adding.</li>
-<li><strong>Million-hour offline corpus cleaner</strong>: <strong><code>MIIPHER2_CORPUS_CLEANER</code></strong> (<strong><code>0.0 ms</code></strong> offline latency constraint, feasible)—frozen 300-language USM + parallel adapters at <code>RTF = 0.0078</code> for cluster-scale throughput.</li>
+<li><strong>Million-hour offline corpus cleaner.</strong> Choose <code>MIIPHER2_CORPUS_CLEANER</code>. Here <code>0.0 ms</code> indicates no online latency requirement. Estimate the offline budget with <code>RTF = 0.0078</code> for batches of eight on TPU v4i.</li>
 </ol>
 </details>
 <hr />
@@ -2106,7 +2107,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li>Leng, Y., Chen, Z., Guo, J., Liu, H., Chen, J., et al. (2022). <em>BinauralGrad: A Two-Stage Conditional Diffusion Probabilistic Model for Binaural Audio Synthesis</em>. NeurIPS 2022, <code>arXiv:2205.14807</code>.</li>
 <li>Lu, Y.-J., Chang, X., Li, C., Zhang, W., Cornell, S., Ni, Z., Wang, Z.-Q., &amp; Watanabe, S. (2022). <em>ESPnet-SE++: Speech Enhancement for Robust Speech Recognition, Translation, and Understanding</em>. <code>arXiv:2207.09514</code>.</li>
 <li>Richter, J., Welker, S., Lemercier, J.-M., Lay, B., &amp; Gerkmann, T. (2023). <em>Speech Enhancement and Dereverberation with Diffusion-based Generative Models</em> (SGMSE+, MIT). IEEE/ACM TASLP, <code>arXiv:2208.05830</code>; Lemercier, J.-M., Richter, J., Welker, S., &amp; Gerkmann, T. (2023), <em>StoRM: A Diffusion-based Stochastic Regeneration Model for Speech Enhancement and Dereverberation</em>, <code>arXiv:2212.11851</code>.</li>
-<li>Liu, H., Kong, Q., Tian, Q., Zhao, Y., Wang, D., Huang, C., &amp; Wang, Y. (2022). <em>VoiceFixer: Toward General Speech Restoration with Neural Vocoder</em>. <code>arXiv:2109.13731</code>; <code>arXiv:2204.05841</code>.</li>
+<li>Liu, H., et al. <em>VoiceFixer: Toward General Speech Restoration with Neural Vocoder</em>. <code>arXiv:2109.13731</code>. Liu, H., Liu, X., et al. <em>VoiceFixer: A Unified Framework for High-Fidelity Speech Restoration</em>. <code>arXiv:2204.05841</code>.</li>
 <li>Wang, Z.-Q., Cornell, S., Choi, S., Lee, Y., Kim, B.-Y., &amp; Watanabe, S. (2023). <em>TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation</em>. IEEE/ACM TASLP, <code>arXiv:2211.12433</code>.</li>
 <li>Yu, J., Luo, Y., Chen, H., Gu, R., &amp; Weng, C. (2023). <em>High Fidelity Speech Enhancement with Band-split RNN</em> (BSRNN). <code>arXiv:2212.00406</code>; Luo, Y., &amp; Yu, J. (2023), <em>Music Source Separation with Band-split RNN</em>, <code>arXiv:2209.15174</code>.</li>
 <li>Audio Engineering Society (2022). <em>AES69-2022: AES Standard for File Exchange — Spatial Acoustic Data File Format (SOFA 2.1)</em>.</li>
@@ -2155,7 +2156,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>

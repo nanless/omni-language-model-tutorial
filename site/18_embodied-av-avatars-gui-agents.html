@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="9f3342f45a31">
+<meta name="tutorial-source-digest" content="ef52d019698a">
 <title>第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -745,7 +745,7 @@ window.MathJax = {
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures/fig78_ch17_lipsync_itu_bt1359.png" title="点击查看原尺寸图"><img alt="图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示" src="../figures/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-78">图 78</a></strong> 请先看顶部蓝色统一符号声明条：<strong><code>负值 = 声滞后 [-125 ms] | 正值 = 声超前 [+45 ms]</code></strong>（与第 8 章图 43 及图 114 严格统一），再按 <code>(a) → (b)</code> 三步拆解：</p>
 <ol>
-<li><strong>先看左图 <code>(a)</code>（正半轴渲染滞后 / 音超前延迟，<code>← 越左越实时</code>）</strong>：绿带标出 EBU R37 严苛音超前上限（<code>≤ +40 ms</code>），棕色点划线标出 ITU-R BT.1359 上限（<code>+45 ms</code>）。<code>TaoAvatar (11.1 ms)</code>、<code>LivePortrait (18.0 ms)</code> 与 <strong><code>AvatarForcing（单步流式 28 ms）</code></strong> 稳居绿带内，<code>Ditto (45.0 ms)</code> 紧贴红线；而 <code>非流式整段 DiT (420 ms)</code> 与 <strong><code>Avatar Forcing（块级规划 ~500 ms）</code></strong> 两条红柱右端以 <code>//</code> 截断，说明未经 PTS 持音或单步流式化会严重破窗（同名双论文区别详见 §18.2.3）。</li>
+<li><strong>先看左图 <code>(a)</code></strong>。把各柱当作画面比声音多用的时间，绿带和棕色点划线分别标出 <code>+40 ms</code> 和 <code>+45 ms</code> 上限。<code>Ditto (45.0 ms)</code> 恰在后者边界。图中 <code>AvatarForcing</code> 的 <code>28 ms</code> 是课堂假设的单步耗时。论文在下文表格所列配置下报告稳态 <code>34 ms/帧</code>，含前瞻的音频嵌入至视频帧输出延迟为 <code>0.51 s</code>。图中假设值不能当作论文实测或端到端延迟。另一个 <code>Avatar Forcing</code> 见 §18.2.3。</li>
 <li><strong>再看右图 <code>(b)</code> 的双向有符号曲线（$\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$）</strong>：纵轴越低越对齐。青绿实线代表 <code>0 ms</code> 完美同步（图中含轻度写实噪声，谷底 <code>LSE-D = 0.22</code>，理论无噪极限如 <code>E18-02</code> 为 <code>0.0</code>），灰点线代表随机嘴型（平坦在 <code>LSE-D = 1.37</code>）。</li>
 <li><strong>盯紧棕色点划线（<code>-120 ms</code> 声滞后陷阱）</strong>：尽管谷底依然尖锐（<code>LSE-C = 1.10</code>），红框直指致命评测盲点——谷底早已滑出绿色 EBU <code>[-60, +40] ms</code> 严格窗整整 <code>60 ms</code>！单独报 <code>LSE-C</code> 而不核查最优偏移 $\hat{\Delta}_{\mathrm{sync}}$ 会把严重失步误判为合格。</li>
 </ol>
@@ -895,9 +895,9 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>VASA-1</strong>（<code>2404.10667</code>）</td>
-<td>全脸动态与头部姿态解耦潜空间扩散</td>
-<td>实时 <code>40–45 FPS</code>；肖像微表情</td>
-<td>微软研究院闭源权重，确立潜空间实时范式</td>
+<td>在潜空间中分离面部动态与头部姿态</td>
+<td>单张 RTX 4090，512×512 视频，在线最高 <code>40 FPS</code>，离线批处理 <code>45 FPS</code></td>
+<td>微软研究院未公开权重</td>
 </tr>
 <tr>
 <td><strong>OmniHuman-1.5</strong>（<code>2508.19209</code>）</td>
@@ -919,9 +919,9 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>AvatarForcing</strong>（<code>2603.14331</code>）</td>
-<td>单步局部未来滑窗去噪 + 双锚点时间强制</td>
-<td>实时单步推流（<code>28 ms</code>）；分钟级防漂移</td>
-<td>浙大 / 快手可灵，聚焦单步提速与身份锁死</td>
+<td>1.3B 学生模型单步滑窗去噪。25 FPS 下前瞻 12 帧，即 0.48 s</td>
+<td>单卡 BF16、批量 1，稳态 <code>34 ms/帧</code>。含前瞻的音频嵌入至对应视频帧输出延迟为 <code>0.51 s</code></td>
+<td>浙大 / 快手可灵。<a href="https://arxiv.org/html/2603.14331v2">表 2</a> 给出流式仿真口径</td>
 </tr>
 </tbody>
 </table></div>
@@ -1018,7 +1018,7 @@ window.MathJax = {
 <p>在餐厅、工厂或车厢等低信噪比环境（$\mathrm{SNR} \in [-10, +5]\ \mathrm{dB}$），纯声学 ASR 词错率急剧攀升。<strong>音视频语音识别（AV-ASR）</strong>在编码器或融合层把唇部视觉特征与音频特征拼接或交叉注意，借助唇齿运动不受声学噪声干扰的物理独立性显著挽回可懂度。</p>
 <p>然而，视觉唇读存在一道由构音解剖学决定的不可逾越物理上限——<strong>同口型音素冲突（Homophene / Viseme Ambiguity）</strong>。双唇音 <code>/p/</code>、<code>/b/</code>、<code>/m/</code> 在嘴唇外观上呈现完全相同的闭唇再张开动作，其清浊声带振动与软腭鼻腔开合藏在口腔与喉部深处，RGB 摄像头根本看不见。</p>
 <p>记纯音频通道在信噪比 $\gamma$（单位 $\mathrm{dB}$）下的超额错率曲线为 $p_{\mathrm{exc}}(\gamma) = \bigl(1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))\bigr)^{-1}$，纯音频底限错率为 $p_{a0}$，视觉同口型不可区分下限为 $p_{\mathrm{vis}} \in (p_{a0}, 1)$。</p>
-<p>把一条词的错误拆成两分支概率树：要么音频本身犯下底限错（概率 $p_{a0}$），要么没犯底限错却被噪声淹没（概率 $(1-p_{a0})p_{\mathrm{exc}}$）；开启视觉后，被噪声淹没的部分中只有同口型也分不清的比例 $(p_{\mathrm{vis}}-p_{a0})/(1-p_{a0})$ 依然出错，由此导出两条解析上界：</p>
+<p>把一条词的错误拆成两分支概率树：要么音频本身犯下底限错（概率 $p_{a0}$），要么没犯底限错却被噪声淹没（概率 $(1-p_{a0})p_{\mathrm{exc}}$）；开启视觉后，被噪声淹没的部分中只有同口型也分不清的比例 $(p_{\mathrm{vis}}-p_{a0})/(1-p_{a0})$ 依然出错，由此得到模型中的两条错率曲线：</p>
 <p id="eq-18-13" class="equation-anchor">$$\mathrm{WER}_{\mathrm{A}}(\gamma) = p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad \mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma) \tag{18-13}$$</p>
 <p><strong>退化极限与等效信噪比增益</strong>：当 $\gamma \to +\infty$（安静环境）时，$p_{\mathrm{exc}} \to 0$，两者共同收敛至声学底限 $p_{a0}$，表明干净环境下开启视频唇读几乎没有收益却徒增算力；当 $\gamma \to -\infty$（声音被彻底淹没）时，$\mathrm{WER}_{\mathrm{A}} \to 1.0$，而 $\mathrm{WER}_{\mathrm{AV}} \to p_{\mathrm{vis}}$，直指无法仅靠唇读突破的同口型天花板。</p>
 <p>把 Sigmoid 反解写作 $\gamma = \gamma_0 + \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - p_{\mathrm{exc}}}{p_{\mathrm{exc}}}$，再令<a class="eq-ref" href="#eq-18-13">式 (18-13)</a> 两条错率等于同一目标 $e^* \in (p_{a0}, p_{\mathrm{vis}})$ 相减，即可得到视觉唇动提供的<strong>等效信噪比增益</strong>：</p>
@@ -1026,7 +1026,7 @@ window.MathJax = {
 <p>在实验 <code>E18-06</code> 中，我们取 $p_{\mathrm{vis}} = 0.36$、$p_{a0} = 0.03$、$\beta_{\mathrm{snr}} = 0.30$、$\gamma_0 = -2.0\ \mathrm{dB}$。在 $-5\ \mathrm{dB}$ 强噪下，纯音频错率高达 <strong><code>71.96%</code></strong>，AV-ASR 融合将其压低至 <strong><code>26.46%</code></strong>；按 $20\%$ 目标错率核算，视觉融合带来 <strong><code>+5.36 dB</code></strong> 等效信噪比增益；但在 $-15\ \mathrm{dB}$ 极噪下，AV-ASR 错率依然卡在 <strong><code>35.35%</code></strong>，紧贴 $36\%$ 同口型天花板，无法替代近讲麦或阵列波束成形。</p>
 <h3 id="sec-18-3-3">18.3.3 伴随语音手势与全身语义协同</h3>
 <p>人类口头表达不仅动嘴，还伴随节奏性<strong>节拍手势（Beat Gestures）</strong>与指向性<strong>象似手势（Iconic / Deictic Gestures）</strong>。传统仅凭低层梅尔谱回归骨架的模型只能生成与能量包络对齐的机械挥手，无法在说出“打开左边那个小盒子”时准确比划方位与尺寸。</p>
-<p>半身与全身数字人架构采取分层耦合方案，代表作包括末端执行器手势引导的 <strong>EMO2</strong>（<code>2501.10687</code>）、<strong>EchoMimic V2/V3</strong>（<code>2411.10061</code> / <code>2507.03905</code>）与 <strong>OmniHuman-1.5</strong>（<code>2508.19209</code>）。它们让低层音频韵律以 $25\ \mathrm{Hz}$ 驱动手腕加速度与重音节拍对齐，同时由高层多模态大模型认知模块以词组级节拍规划动作意图与躯干朝向，从而把纯声学伴随手势提升为语义扎根的身体表达。</p>
+<p>半身与全身数字人处理手势的方式各有不同。<strong>EMO2</strong>（<code>2501.10687</code>）先从声音预测手部姿态，再据此合成视频。<strong>EchoMimic V2/V3</strong>（<code>2411.10061</code> / <code>2507.03905</code>）分别研究音频与姿态协调、多任务多条件生成。<strong>OmniHuman-1.5</strong>（<code>2508.19209</code>）则由多模态大模型提供高层语义条件，让动作与语境、情绪相配。比较这些模型时，应分别检查手势的节拍对齐和语义一致性。</p>
 <hr />
 <h2 id="sec-18-4">18.4 实时摄像头 / 屏幕流与 Voice-to-GUI 智能体</h2>
 <p>将全模态模型接入手机摄像头或电脑桌面共享，就诞生了第二类高频多时钟交互形态：<strong>实时看屏语音助手与 Voice-to-GUI 电脑操控智能体</strong>。与数字人不同，这里的视觉流是输入端而非输出端——系统要在“连续 $16\sim 24\ \mathrm{kHz}$ 语音通话”的同时，“节制地采样高分辨率画面”，并安全操控耗时数秒至数十秒的浏览器或操作系统界面。</p>
@@ -1191,12 +1191,12 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>示例把授权作为已知条件，四步执行耗时合计 2.60 s，像素定位占 1.40 s，即 53.8%。若另等 2 s 确认，墙钟占比降至 30.4%。打断分支仅生成补偿日志，实际恢复还需界面执行器逐步核验。</p>
-<figure id="fig-137" class="book-figure"><a class="figure-original" href="../figures/fig137_concept_voice_gui_audiovla.png" title="点击查看原尺寸图"><img alt="图137 看屏 Voice-to-GUI 数字确认闸门与智能眼镜功耗对比，以及具身 Audio-VLA 本地 &lt;50 ms 硬件急停旁路拓扑" src="../figures/fig137_concept_voice_gui_audiovla.png" /></a><figcaption>图137 看屏 Voice-to-GUI 数字确认闸门与智能眼镜功耗对比，以及具身 Audio-VLA 本地 &lt;50 ms 硬件急停旁路拓扑</figcaption></figure>
+<figure id="fig-137" class="book-figure"><a class="figure-original" href="../figures/fig137_concept_voice_gui_audiovla.png" title="点击查看原尺寸图"><img alt="图137 看屏 Voice-to-GUI 数字确认闸门与智能眼镜功耗对比，以及具身 Audio-VLA 本地检测预算示意（&lt;50 ms）" src="../figures/fig137_concept_voice_gui_audiovla.png" /></a><figcaption>图137 看屏 Voice-to-GUI 数字确认闸门与智能眼镜功耗对比，以及具身 Audio-VLA 本地检测预算示意（&lt;50 ms）</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-137">图 137</a></strong> 请按 <code>(a) → (b)</code> 三步对照“数字世界”与“物理世界”的同一套快慢双环安全哲学：</p>
 <ol>
 <li><strong>先看上半 <code>(a)</code> 的具体指令流（<code>“帮我付 200 元”</code>）</strong>：端侧快环靠 VAD 与帧差以 <code>8%</code> 占空比按需唤醒云端 GUI 大脑规划 <code>click(支付)</code>，随后撞上红色<strong>数字世界确认闸门</strong>——只读翻页静默放行，而支付/删档强制挂起并等待口语确认后再回 OS 执行。</li>
 <li><strong>再看 <code>(a)</code> 底部智能眼镜 <code>770 mWh</code> 功耗条（衔接 §18.5.4）</strong>：全时云推流飙至 <code>1,655 mW</code>（击穿 <code>800 mW</code> 太阳穴热红线，仅撑 <code>27.9 min</code>）；启用 <code>8%</code> 端侧门控过滤 <code>92%</code> 冗余帧后骤降至 <code>321 mW</code>，续航拉长 <code>5.16×</code> 至 <code>143.9 min</code>。</li>
-<li><strong>最后看下半 <code>(b)</code> 的具身 <code>Audio-VLA</code> 红色急停旁路</strong>：顶行语义 VLA（<code>5–10 Hz</code>）与运动伺服（<code>50–200 Hz</code>）之间存在开环动作块延迟，因此底部专门架设 <strong><code>VoiceGuard</code> 本地硬件急停旁路</strong>——端侧轻量 DSP 监听 <strong><code>「停下！/ 尖叫 / 玻璃碎裂声」</code></strong>，以 <strong><code>&lt; 50 ms</code> 反射弧</strong>绕过云端与慢环 VLA 直接硬连线切断关节力矩（下节 <code>E18-10</code> 叠加 <code>20 ms</code> 采帧与 <code>10 ms</code> 总线制动后的全链路预算为 <code>65 ms</code>）。</li>
+<li><strong>下半图 <code>(b)</code> 的具身 <code>Audio-VLA</code> 红色旁路</strong>。图中以语义 VLA（<code>5–10 Hz</code>）与运动伺服（<code>50–200 Hz</code>）说明多时钟系统。这里把 <strong><code>&lt; 50 ms</code></strong> 作为本地检测的示例预算。<code>E18-10</code> 假定检测耗时 <code>35 ms</code>，加上 <code>20 ms</code> 采帧与 <code>10 ms</code> 总线延迟，得到 <code>65 ms</code> 反应时间。实际停止还需减速，下一节另列 <code>VoiceGuard</code> 原型实测。</li>
 </ol>
 <hr />
 <h2 id="sec-18-5">18.5 具身 Audio-VLA 机器人与智能眼镜端云协同</h2>
@@ -1221,7 +1221,7 @@ window.MathJax = {
 <td><strong><code>VITA-E</code></strong></td>
 <td><code>arXiv:2510.21817</code>（2025-10）</td>
 <td>双模型主备（Active/Standby）流式具身 VLA，实现看、听、说、做四行为并发</td>
-<td>打破“听完再动、动时变聋”的串行阻塞，支持动作执行期实时打断与口语回应</td>
+<td>打破“听完再动、动时变聋”的串行阻塞，支持动作执行期近实时打断与口语回应</td>
 </tr>
 <tr>
 <td><strong><code>Audio-VLA</code></strong></td>
@@ -1233,25 +1233,25 @@ window.MathJax = {
 <td><strong><code>HEAR</code></strong>（VSLA 范式）</td>
 <td><code>arXiv:2603.16086</code>（2026-03，<strong>IJRR</strong> 录用）</td>
 <td>正式形式化 <strong>VSLA（Vision-Sound-Language-Action）</strong>范式，将连续声学流作为低层闭环物理反馈</td>
-<td>不再把声音当一次性转写文本，而是耦合进连续闭环力位与操作阶段判定</td>
+<td>用因果音频历史保留执行间隔的声音事件，并预测近期音频码以学习时序变化</td>
 </tr>
 <tr>
 <td><strong><code>SocialVLA</code></strong></td>
 <td><code>arXiv:2610.02360</code>（2026-10）</td>
-<td>策略无关的<strong>社交感知网关</strong>，因果融合人类倒吸气/犹豫等副语言声学信号、视觉退缩反应与口头停止指令</td>
-<td>在完整停顿词说完之前就借微表情与惊呼提前拉停 VLA，并路由口语纠偏</td>
+<td>社交感知网关综合副语言、视觉反应与口头停止信号，触发暂停请求并接收口语纠偏</td>
+<td>前瞻试验中，从检测输出到融合请求的中位时延为 47.9 ms，从反应开始到实体停住的 14 次匹配记录中位为 1.021 s</td>
 </tr>
 <tr>
 <td><strong><code>ListenVLA</code></strong></td>
 <td><code>arXiv:2610.16313</code>（2026-10）</td>
 <td>基于 <strong>GR00T N1.7</strong>，联合因果历史上的语义音频嵌入与<strong>原始波形声学线索</strong>及音频–动作绑定，发布 8 任务 <strong>LIBERO-Audio</strong></td>
-<td>证明仅靠高层语义嵌入会丢弃微时序细节，波形级因果历史可直接驱动连续轨迹修正</td>
+<td>换音对照显示声音会影响动作预测，消融实验支持音频调制与绑定监督的作用</td>
 </tr>
 <tr>
 <td><strong><code>VoiceGuard</code></strong></td>
 <td><code>arXiv:2611.19984</code>（2026-11）</td>
-<td>面向轮椅搭载助残机械臂的音频原生 LLM–VLA 管线，解耦<strong>确定性本地硬件急停旁路</strong>与结构化安全校验</td>
-<td>将语音急停反应压入 $\lt 100\ \mathrm{ms}$，彻底绕过云端推理与开环动作块延迟</td>
+<td>轮椅搭载的助残机械臂原型，结合音频原生 LLM、结构化请求校验、VLA 和本地停止机制</td>
+<td>固定托盘初测中，20 次停止口令均使手臂停住。从口令结束到最后一次关节运动的中位时延为 <strong>210 ms</strong></td>
 </tr>
 </tbody>
 </table></div>
@@ -1286,24 +1286,24 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav"><code>ch18_robot_contact_slip_impact.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_robot_contact_slip_impact.wav" src="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;">$-12.71$ / $-4.34$</td>
 <td><code>0.00–0.80 s</code> 电机嗡鸣 → <strong><code>0.80 s</code></strong> 卡扣冲击（$\kappa=11.22$）→ <strong><code>1.55–2.00 s</code></strong> 打滑（$\kappa=4.34$）</td>
-<td><code>2 kHz</code> 以上抑嗡 <code>38.28 dB</code>；亲耳对比 <code>0.80 s</code> 清脆高频“咔哒”与后段持续沙沙擦刮</td>
+<td>保留不低于 <code>2 kHz</code> 的频点，抑嗡 <code>38.28 dB</code>；亲耳对比 <code>0.80 s</code> 清脆高频“咔哒”与后段持续沙沙擦刮</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav"><code>ch18_voiceguard_estop_workshop.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_voiceguard_estop_workshop.wav" src="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;">$-17.27$ / $-1.41$</td>
 <td><code>0.00–1.20 s</code> 车间风扇底噪 → <strong><code>1.20–1.56 s</code></strong> 突发 <code>+3.0 dB</code> 急停词（<code>/s/</code> <code>1.20–1.275 s</code> + <code>/o/</code> <code>1.285–1.53 s</code>）</td>
-<td>急促高音调 <code>"STOP!"</code> 在 <code>1.20 s</code> 刺穿风扇嗡鸣，须由端侧 <code>&lt; 65 ms</code> 旁路瞬时捕获</td>
+<td>注意 <code>1.20 s</code> 出现的急停词。录音只呈现含噪输入，不能据此测定设备响应时间</td>
 </tr>
 </tbody>
 </table></div>
 </blockquote>
 <h3 id="sec-18-5-3">18.5.3 <code>VoiceGuard</code> 急停运动学预算与 <code>SocialVLA</code> 提前干预</h3>
-<p>在轮椅搭载助残机械臂（<code>VoiceGuard</code> <code>2611.19984</code>）或桌面人机协作场景中，端到端延迟不再只是“体验好不好”的软指标，而是直接转化为厘米级物理碰撞距离的硬安全边界。</p>
+<p>先区分<strong>反应时间</strong>和<strong>停止时间</strong>。轮椅机械臂原型 <code>VoiceGuard</code>（<code>2611.19984</code>）记录从停止口令结束到最后一次关节运动的时延，20 次试验中位数为 210 ms。下文的教学模型把反应阶段计到开始制动，再单独计算减速距离。它用于比较时延假设，不提供实机安全速度。</p>
 <p>行驶中的汽车在司机听见鸣笛后不会原地静止，而是先在“反应时间内匀速前冲一段”，踩死刹车后再在“匀减速阶段滑行一段”。机械臂的语音急停服从同一条牛顿运动学规律：若急停命令还要上传云端 LLM 思考、再等机械臂把当前 1 秒开环动作块跑完才生效，机械臂末端早就撞上人体或脆弱器皿了。</p>
 <p>设助残机械臂末端以 $v_0 = 0.35\ \mathrm{m/s}$ 接近用户面部或杯具，最大安全制动减速度 $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$，可用安全净空 $d_{\mathrm{clear}} = 0.15\ \mathrm{m}$（$15\ \mathrm{cm}$）。先算纯机械减速段：$d_{\mathrm{decel}} = 0.35^2 / (2 \times 2.5) = 0.0245\ \mathrm{m} = 2.45\ \mathrm{cm}$。</p>
 <p>现在对比实验 <code>E18-10</code> 中的两条急停通路：</p>
 <ul>
-<li><strong><code>VoiceGuard</code> 本地确定性急停旁路</strong>：音频帧 $20\ \mathrm{ms}$ 加本地轻量声学检测 $35\ \mathrm{ms}$ 加总线制动 $10\ \mathrm{ms}$，总反应时延 $t_{\mathrm{react}} = 65\ \mathrm{ms}$。反应滑行 $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$，总制动距离 $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$（工程保守取整 $4.73\ \mathrm{cm}$），留有逾 $10\ \mathrm{cm}$ 安全余量。</li>
+<li><strong>本地停止通路的假设预算</strong>：音频帧 $20\ \mathrm{ms}$ 加本地轻量声学检测 $35\ \mathrm{ms}$ 加总线制动 $10\ \mathrm{ms}$，总反应时延 $t_{\mathrm{react}} = 65\ \mathrm{ms}$。反应滑行 $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$，总制动距离 $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$（工程保守取整 $4.73\ \mathrm{cm}$），留有逾 $10\ \mathrm{cm}$ 安全余量。</li>
 <li><strong>经云端 LLM 加 1.0 s 动作块阻塞的常规 VLA</strong>：在同等 $65\ \mathrm{ms}$ 本地开销上叠加 $320\ \mathrm{ms}$ 云端推理与平均半块残余 $500\ \mathrm{ms}$，总反应时延膨胀至 $885\ \mathrm{ms}$。反应滑行冲出 $30.975\ \mathrm{cm}$，总制动距离达 <strong>$\mathbf{33.425\ \mathrm{cm}}$</strong>，超出安全净空逾两倍；最坏满块阻塞（$1{,}385\ \mathrm{ms}$）更达 <strong>$50.925\ \mathrm{cm}$</strong>。</li>
 </ul>
 <p>把这一制动过程写成一般运动学闭式解：记声学采帧、端侧检测、控制总线、高层推理与未中断动作块残余延迟之和为总反应时间 $t_{\mathrm{react}}$（单位 $\mathrm{s}$）。以恒定初速度 $v_0 \ge 0$ 匀速前冲 $t_{\mathrm{react}}$ 后施加最大制动减速度 $a_{\mathrm{brake}} > 0$，总停车距离为：</p>
@@ -1312,19 +1312,19 @@ window.MathJax = {
 <p id="eq-18-20" class="equation-anchor">$$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{18-20}$$</p>
 <p><strong>退化极限自检</strong>：当 $t_{\mathrm{react}} \to 0$ 时，<a class="eq-ref" href="#eq-18-20">式 (18-20)</a> 精确退化为经典匀减速公式 $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$。</p>
 <p>反之，当 $t_{\mathrm{react}} \gg \sqrt{2 d_{\mathrm{clear}} / a_{\mathrm{brake}}}$ 时，对根号项作一阶泰勒展开 $\sqrt{1 + u} \approx 1 + u/2$，可得 $v_{\max} \approx d_{\mathrm{clear}} / t_{\mathrm{react}}$；此时系统完全被通信与动作块延迟锁死，单纯加大电机刹车扭矩已无济于事。</p>
-<p>实验 <code>E18-10</code> 精准量化了这一作业效率差距：<code>VoiceGuard</code> 本地旁路允许机械臂在 $15\ \mathrm{cm}$ 净空下以 <strong><code>0.719 m/s</code></strong> 安全运行，而未解耦的 1.0 s 动作块最坏工况被迫将速度压死在 <strong><code>0.107 m/s</code></strong>，作业速度骤降 <strong>$6.7\times$</strong>。</p>
-<p>进一步地，<strong><code>SocialVLA</code></strong>（<code>arXiv:2610.02360</code>）把触发起点从“完整说出停止词”再次前移至<strong>人类下意识的微反应瞬间</strong>：看到机械臂快碰倒水杯时，人往往在吐出“停下”之前 $200\sim 400\ \mathrm{ms}$ 就已发出倒吸气声并身体后仰。为什么下式每项都要减去先验对数几率 $\ln\frac{\pi_0}{1-\pi_0}$？由贝叶斯公式可见：单个模态 $c$ 的后验几率除以先验几率恰好等于该模态的似然比 $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$；在给定故障状态条件独立时，三模态总似然比等于三者乘积，取自然对数便化为各模态对数似然比相加：</p>
+<p>在实验 <code>E18-10</code> 的假设下，取 $15\ \mathrm{cm}$ 净空，<a class="eq-ref" href="#eq-18-20">式 (18-20)</a> 给出的速度上界在本地通路为 <strong><code>0.719 m/s</code></strong>，在 1.0 s 动作块满块阻塞时为 <strong><code>0.107 m/s</code></strong>。两者相差约 $6.7$ 倍。该比值依赖设定的时延与匀减速模型。</p>
+<p><strong><code>SocialVLA</code></strong>（<code>arXiv:2610.02360</code>）根据最早达到置信条件的反应异步发出暂停请求。下面用另一种<strong>教学模型</strong>比较多模态和单通道触发。按贝叶斯公式，模态 $c$ 的后验几率除以先验几率得到似然比 $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$。若两种类别下各模态分别条件独立，总似然比是三者乘积，取对数后每项要减去先验对数几率 $\ln\frac{\pi_0}{1-\pi_0}$。</p>
 <p id="eq-18-21" class="equation-anchor">$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{18-21}$$</p>
-<p>一旦累加对数似然比越过门限 $\theta_{\mathrm{hold}}$，网关即刻向底层控制器下发暂停保持指令。实验 <code>E18-11</code> 显示，在 <code>25 FPS</code> 帧步下，多模态社交网关在 <strong><code>240.0 ms</code></strong> 便触发暂停，而等待完整口头停止词经 ASR 确认需到 <strong><code>560.0 ms</code></strong>，整整提前 <strong><code>320.0 ms</code></strong>，在 <code>0.35 m/s</code> 臂速下直接少滑行 <strong><code>11.20 cm</code></strong>。</p>
-<figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures/fig79_ch17_audiovla_multiclock_control.png" title="点击查看原尺寸图"><img alt="图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 65 ms 本地 VoiceGuard 急停制动运动学包络" src="../figures/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 65 ms 本地 VoiceGuard 急停制动运动学包络</figcaption></figure>
+<p>模拟中对数似然比达到门限 $\theta_{\mathrm{hold}}$ 时发出请求。<code>E18-11</code> 在 <code>25 FPS</code> 的示例序列中，多模态请求在 <strong><code>240.0 ms</code></strong> 触发，纯口头 ASR 在 <strong><code>560.0 ms</code></strong> 触发，相差 <strong><code>320.0 ms</code></strong>。若两条路径的后续延迟和减速过程相同，按 <code>0.35 m/s</code> 匀速估算，反应阶段的位移相差 <strong><code>11.20 cm</code></strong>。</p>
+<figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures/fig79_ch17_audiovla_multiclock_control.png" title="点击查看原尺寸图"><img alt="图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络" src="../figures/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-79">图 79</a></strong> 请按 <code>(a) → (b)</code> 三步把握接触触觉检测与急停制动安全线：</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 的高频隔离对比与清晰量纲标定</strong>：工业接触麦常跑至顶部标注的 <code>48 kHz</code>（<code>E18-09</code> 零 GPU 仿真按 <code>16 kHz</code> 覆盖 <code>2–8 kHz</code> 高频带）。灰色未滤波 $z$-score 被伺服嗡鸣彻底按平在 <code>0</code> 附近；蓝色 <code>&gt; 2 kHz</code> 高通曲线（抑嗡 <code>37.5 dB</code>）在红点门限 <code>z = 5.5</code> 上方清晰跳出两处事件——<code>t = 0.80 s</code> 尖针 <strong><code>峰度 κ = 10.37 (z ≈ 30)</code></strong>（瞬态卡扣撞击）与 <code>[1.55, 2.00] s</code> 宽峰 <strong><code>峰度 κ = 3.71 (z ≈ 29)</code></strong>（持续工件打滑），纵轴 <code>z</code> 值与无量纲峰度 <code>κ</code> 泾渭分明。</li>
-<li><strong>再看右图 <code>(b)</code> 的四条制动包络曲线（<code>↓ 制动距离越短越安全</code>）</strong>：横轴为机械臂初速 $v_0$（$a_{\max} = 2.5\ \mathrm{m/s^2}$），红虚线为 <code>15 cm</code> 碰撞安全红线。四条曲线自上而下依次对应：<code>云端 LLM + 动作块均值 (885 ms)</code>（红实线）、<code>等完整 ASR 停止词 (560 ms)</code>（紫点线）、<code>SocialVLA 预警网关 (240 ms)</code>（棕点划线）与 <code>本地 VoiceGuard (65 ms)</code>（青绿实线；最坏满块 <code>1,385 ms</code> 另见正文与 <code>E18-10</code>）。</li>
-<li><strong>锁定两处关键安全锚点</strong>：在 $v_0 = 0.35\ \mathrm{m/s}$ 处，双向蓝箭标出 <code>SocialVLA</code> 比纯口头 ASR <strong><code>提前 320 ms、少滑行 11.2 cm</code></strong>；最下方青绿线直到 <strong><code>v_max = 0.719 m/s</code></strong> 才触碰 <code>15 cm</code> 红线，证明唯有绕过慢环的本地急停才能在高速作业下守住物理安全净空。</li>
+<li><strong>右图 <code>(b)</code> 比较四条仿真制动曲线</strong>。横轴为机械臂初速 $v_0$，设减速度大小 $a_{\max} = 2.5\ \mathrm{m/s^2}$，红虚线表示 <code>15 cm</code> 净空。四条曲线自上而下为 <code>云端 LLM + 动作块均值 (885 ms)</code>（红实线）、<code>等完整 ASR 停止词 (560 ms)</code>（紫点线）、<code>SocialVLA 预警网关 (240 ms)</code>（棕点划线）和 <code>本地假设 (65 ms)</code>（青绿实线）。最坏满块等待的 <code>1,385 ms</code> 情形另见 <code>E18-10</code>。</li>
+<li><strong>读出位移差和速度上界</strong>。在 $v_0 = 0.35\ \mathrm{m/s}$ 处，若后续延迟与减速过程相同，提前 <code>320 ms</code> 发出请求可少滑行 <code>11.2 cm</code>，见蓝色双箭头。青绿线在 <code>0.719 m/s</code> 附近与 <code>15 cm</code> 参考线相交。这些数值取自教学模型。图中 <code>SocialVLA</code> 表示模拟的多模态触发通路，不能据图比较原型的实际停止时间。</li>
 </ol>
 <blockquote>
-<p><strong>本节失效边界</strong>：<code>VoiceGuard</code> 局部急停旁路与 <code>SocialVLA</code> 网关虽然突破了云端推理与动作块延迟墙，但仍受限于本地声学与副语言检测的召回–误报权衡；在极端高噪工厂（$\mathrm{SNR} \lt  -5\ \mathrm{dB}$）或高惯量重载工业臂场景中，声学急停可能漏检或受背景惊呼误触，工程上必须与物理急停按钮、力矩限幅及电子安全光幕串联构成硬件冗余层。</p>
+<p><strong>本节失效边界</strong>。<code>VoiceGuard</code> 的初测采用固定托盘布置，<code>SocialVLA</code> 的前瞻试验只涉及一名此前未见的参与者。噪声、负载和运动状态变化都可能影响检测与实际停止时间。示例计算和语音检测不能代替实体设备的安全验证。</p>
 </blockquote>
 <h3 id="sec-18-5-4">18.5.4 智能眼镜与可穿戴端云协同切分</h3>
 <p>2025～2026 年，全天候第一视角（Egocentric）多模态语音智能体正式走出实验室，分化出<strong>纯音频 AI 眼镜</strong>与<strong>带波导平视显示的 AR 眼镜</strong>两条产品线：</p>
@@ -1372,8 +1372,8 @@ window.MathJax = {
 <tr>
 <td><strong>具身 Audio-VLA 与智能眼镜端云</strong></td>
 <td>接触敏感装配、人机协作助残机械臂与全天候可穿戴设备</td>
-<td>开环 $0.5\sim 2.0\ \mathrm{s}$ 动作块叠加云端推理会将急停距离拉长至 $>30\ \mathrm{cm}$ 击穿安全净空；智能眼镜全时云推流功耗超 $1.6\ \mathrm{W}$ 在 30 分钟内耗尽电池</td>
-<td>解耦 $\lt 100\ \mathrm{ms}$ 本地硬件急停旁路（VoiceGuard）叠加副语言网关（SocialVLA）与硬件光幕；智能眼镜改用端侧低功耗门控按需唤醒云端</td>
+<td>本章算例中，1 秒动作块按平均半块等待计，叠加云端推理后的停车距离约 33.4 厘米。眼镜用 770 mWh 电池全时推流约 27.9 分钟</td>
+<td>区分 VoiceGuard 的本地停止请求与 SocialVLA 的反应检测，另测实体停止时间。智能眼镜改用端侧低功耗门控按需唤醒云端</td>
 </tr>
 </tbody>
 </table></div>
@@ -1421,7 +1421,7 @@ window.MathJax = {
 <h4 id="e18-01-heading">E18-01：[热身 · 纸笔] ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用</h4>
 <p>某特写数字人遵循<a class="eq-ref" href="#eq-18-4">式 (18-4)</a> 的三级同步容忍窗（沿用 ITU-R BT.1359 符号：负值表示音频滞后于画面，正值表示音频超前于画面）：严格窗 $[-60, +40]\ \mathrm{ms}$、通用可察觉窗 $[-125, +45]\ \mathrm{ms}$ 与可接受窗 $[-185, +90]\ \mathrm{ms}$。</p>
 <p>（1）判定六组偏移探针 $\Delta_{\mathrm{sync}} \in \{-150, -120, -60, 0, +40, +60\}\ \mathrm{ms}$ 各自落入哪一分区。</p>
-<p>（2）设 TTS 首包耗时 $t_{\mathrm{aud}}^{(0)} = 140\ \mathrm{ms}$、数字人渲染耗时 $\tau_{\mathrm{ren}} = 130\ \mathrm{ms}$，在 $25\ \mathrm{FPS}$ 下需 $N_{\mathrm{la}} = 3$ 帧前瞻、网络传输抖动 $\tau_{\mathrm{net}} = 15\ \mathrm{ms}$。求未复用时的音频超前量，以及经 Avatar Worker 持音复用后的残差上界与音画首包时延 $\mathrm{TTFA}_{\mathrm{AV}}$。</p>
+<p>（2）设 TTS 首包耗时 $t_{\mathrm{aud}}^{(0)} = 140\ \mathrm{ms}$、数字人渲染耗时 $\tau_{\mathrm{ren}} = 130\ \mathrm{ms}$，在 $25\ \mathrm{FPS}$ 下需 $L_{\mathrm{la}} = 3$ 帧前瞻、网络传输抖动 $\tau_{\mathrm{net}} = 15\ \mathrm{ms}$。求未复用时的音频超前量，以及经 Avatar Worker 持音复用后的残差上界与音画首包时延 $\mathrm{TTFA}_{\mathrm{AV}}$。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1437,7 +1437,7 @@ window.MathJax = {
 <summary>✅ 最终答案</summary>
 <ul>
 <li><strong>严格不可察觉区</strong> $[-60, +40]\ \mathrm{ms}$：$-60\ \mathrm{ms}$、$0\ \mathrm{ms}$ 与 $+40\ \mathrm{ms}$ 均位于区间内（含边界），特写镜头下观众无感知。</li>
-<li><strong>特写可察觉但通用达标区</strong> $[-125, -60)\ \mathrm{ms}$：$-120\ \mathrm{ms}$ 越过特写下界 $-60\ \mathrm{ms}$，但仍在 BT.1359 通用可察觉窗 $[-125, +45]\ \mathrm{ms}$ 内。</li>
+<li><strong>特写可察觉但通用达标区</strong> $[-125, -60)\ \mathrm{ms}$：$-120\ \mathrm{ms}$ 表示声音比画面晚到 120 ms，越过特写下界 $-60\ \mathrm{ms}$，但仍在 BT.1359 通用可察觉窗 $[-125, +45]\ \mathrm{ms}$ 内。</li>
 <li><strong>可察觉但可接受滞后区</strong> $[-185, -125)\ \mathrm{ms}$：$-150\ \mathrm{ms}$ 落入该区，声音已明显慢半拍但尚可忍受。</li>
 <li><strong>可察觉但可接受超前区</strong> $(+45, +90]\ \mathrm{ms}$：$+60\ \mathrm{ms}$ 落入该区，声音提前于嘴型到达，容易触发违和感。</li>
 </ul>
@@ -1523,7 +1523,7 @@ $$</p>
 <p>$$
 \hat{\Delta}_{\mathrm{sync}} = -(3 + 0.0122) \times 40 \approx -120.49\ \mathrm{ms}.
 $$</p>
-<p><strong>为何单看高 $\mathrm{LSE\text{-}C}$ 存在盲点</strong>：工况 B 早已越过特写严格下界 $-60\ \mathrm{ms}$，却依然拿到高达 $1.1015$ 的 $\mathrm{LSE\text{-}C}$。因为 $\mathrm{LSE\text{-}C}$ 度量的是<strong>全局平移对齐之后</strong>的节拍谷底尖锐度，它只说明“口型与声音确实来自同一句话”，完全看不出整段画面是否恒定滞后了半拍。</p>
+<p><strong>为何单看高 $\mathrm{LSE\text{-}C}$ 存在盲点</strong>：工况 B 早已越过特写严格下界 $-60\ \mathrm{ms}$，却依然拿到高达 $1.1015$ 的 $\mathrm{LSE\text{-}C}$。因为 $\mathrm{LSE\text{-}C}$ 度量的是<strong>全局平移对齐之后</strong>的节拍谷底尖锐度，高分说明在某个平移量下口型与声音很匹配。单凭这个分数，无法判断声音相对画面提前或滞后了多少。</p>
 <p>⚠️ <strong>常见错误陷阱</strong>：在上线验收脚本里只写 <code>assert lse_c &gt; 1.0</code>，结果放行了延迟 $120\ \mathrm{ms}$ 的“声画错位但节奏一致”故障流。</p>
 <p>🔧 <strong>工程启示</strong>：线上质量门禁必须采用双联判据，同时要求高置信度（高 $\mathrm{LSE\text{-}C}$、低 $\mathrm{LSE\text{-}D}$）与偏移量落窗（$-60 \le \hat{\Delta}_{\mathrm{sync}} \le +40\ \mathrm{ms}$）。</p>
 <p>💻 <strong>零 GPU 复现</strong>：<code>.venv/bin/python -m codes.chapters.ch18.chapter18_experiments</code>（查看 <code>E18-02</code> 输出）。</p>
@@ -1542,7 +1542,7 @@ $$</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>（1）<strong>时钟比与晶振漂移</strong>：渲染与口型时钟比为 $90 / 25 = 3.6$，属于非整数倍异构时钟，每一渲染帧的相位都在周期性滑动。将 $T = 60 \times 60 = 3{,}600\ \mathrm{s}$ 与 $\epsilon_k - \epsilon_{\mathrm{ref}} = 100\ \mathrm{ppm}$ 代入<a class="eq-ref" href="#eq-18-1">式 (18-1)</a>：</p>
+<p>（1）<strong>时钟比与晶振漂移</strong>：渲染与口型时钟比为 $90 / 25 = 3.6$。直接重复口型帧时，每帧占 3 或 4 个渲染周期，5 帧共占 18 个周期。将 $T = 60 \times 60 = 3{,}600\ \mathrm{s}$ 与 $\epsilon_k - \epsilon_{\mathrm{ref}} = 100\ \mathrm{ppm}$ 代入<a class="eq-ref" href="#eq-18-1">式 (18-1)</a>：</p>
 <p>$$
 \delta_{\mathrm{drift}} = 10^{-3} \times 3600 \times 100 = 360.0\ \mathrm{ms}.
 $$</p>
@@ -1688,7 +1688,7 @@ $$</p>
 <p><a id="e18-06"></a></p>
 <h4 id="e18-06-heading">E18-06：[挑战 ★ · 推导] 三人脸主动说话人检测（ASD）与 AV-ASR 同口型天花板</h4>
 <p>（1）三人同框画面中，语音活动概率 $p_{\mathrm{vad}} = 0.92$，三张人脸音唇包络相关度为 $c = (0.08, 0.78, 0.14)$，温度 $T_{\mathrm{temp}} = 0.18$。按<a class="eq-ref" href="#eq-18-12">式 (18-12)</a> 求纯音频与音视频融合的目标后验，以及归属香农熵的下降量（信息增益 $\Delta H_{\mathrm{ASD}}$，单位为比特）。</p>
-<p>（2）在式 <a class="eq-ref" href="#eq-18-13">(18-13)</a>～<a class="eq-ref" href="#eq-18-14">(18-14)</a> 的 AV-ASR 噪声模型中，取底噪错率 $p_{a0} = 0.03$、同口型下限 $p_{\mathrm{vis}} = 0.36$、声学中点 $\gamma_0 = -2\ \mathrm{dB}$、斜率 $\beta_{\mathrm{snr}} = 0.30$。手算 $\gamma = -5\ \mathrm{dB}$ 与 $-15\ \mathrm{dB}$ 时的纯音频及 AV-ASR 词错率，并求目标错率 $e^* = 20\%$ 处的等效 SNR 增益。</p>
+<p>（2）在式 <a class="eq-ref" href="#eq-18-13">(18-13)</a>～<a class="eq-ref" href="#eq-18-14">(18-14)</a> 的 AV-ASR 噪声模型中，取底噪错率 $p_{a0} = 0.03$、纯视觉同口型错率下限 $p_{\mathrm{vis}} = 0.36$、声学中点 $\gamma_0 = -2\ \mathrm{dB}$、斜率 $\beta_{\mathrm{snr}} = 0.30$。手算 $\gamma = -5\ \mathrm{dB}$ 与 $-15\ \mathrm{dB}$ 时的纯音频及 AV-ASR 词错率，并求目标错率 $e^* = 20\%$ 处的等效 SNR 增益。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -1722,7 +1722,7 @@ p_{\mathrm{exc}}(-5) = \frac{1}{1 + e^{0.30 \times (-5 + 2)}} = \frac{1}{1 + e^{
 $$</p>
 <p>代入<a class="eq-ref" href="#eq-18-13">式 (18-13)</a> 得纯音频词错率为 $0.03 + (1 - 0.03) \times 0.7109 = 71.96\%$，融合视觉唇读后大幅压低至 $0.03 + (0.36 - 0.03) \times 0.7109 = 26.46\%$。</p>
 <ul>
-<li>在 $\gamma = -15\ \mathrm{dB}$ 时，$p_{\mathrm{exc}}(-15) = (1 + e^{-3.90})^{-1} \approx 0.9802$，纯音频几乎失效（$98.08\%$），而 AV-ASR 词错率升至 $0.03 + 0.33 \times 0.9802 = 35.35\%$，紧紧贴在 $36\%$ 同口型物理下限下方。</li>
+<li>在 $\gamma = -15\ \mathrm{dB}$ 时，$p_{\mathrm{exc}}(-15) = (1 + e^{-3.90})^{-1} \approx 0.9802$，纯音频几乎失效（$98.08\%$），而 AV-ASR 词错率升至 $0.03 + 0.33 \times 0.9802 = 35.35\%$，从下方逼近本模型的融合错率上界 $36\%$。</li>
 <li>在目标错率 $e^* = 0.20$ 处，代入<a class="eq-ref" href="#eq-18-14">式 (18-14)</a> 得等效信噪比增益：</li>
 </ul>
 <p>$$
@@ -1918,7 +1918,7 @@ $$</p>
 </details>
 <p><a id="e18-10"></a></p>
 <h4 id="e18-10-heading">E18-10：[核心 · 推导] <code>VoiceGuard</code> 本地急停运动学包络 vs. 动作块延迟墙</h4>
-<p>助残机械臂以初速度 $v_0 = 0.35\ \mathrm{m/s}$ 接近用户，安全净空 $d_{\mathrm{clear}} = 15\ \mathrm{cm}$，最大制动减速度 $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$。本地硬件旁路包含音频分帧 $20\ \mathrm{ms}$、关键词检测 $35\ \mathrm{ms}$ 与总线制动下发 $10\ \mathrm{ms}$（合计 $65\ \mathrm{ms}$）。</p>
+<p>以下为教学假设，时延不取自原型实测。助残机械臂以初速度 $v_0 = 0.35\ \mathrm{m/s}$ 接近用户，安全净空 $d_{\mathrm{clear}} = 15\ \mathrm{cm}$，最大制动减速度 $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$。本地硬件旁路包含音频分帧 $20\ \mathrm{ms}$、关键词检测 $35\ \mathrm{ms}$ 与总线制动下发 $10\ \mathrm{ms}$（合计 $65\ \mathrm{ms}$）。</p>
 <p>按式 <a class="eq-ref" href="#eq-18-19">(18-19)</a>～<a class="eq-ref" href="#eq-18-20">(18-20)</a> 对比以下三种控制架构的反应时间 $t_{\mathrm{react}}$、总制动距离 $d_{\mathrm{stop}}$、是否击穿 $15\ \mathrm{cm}$ 安全净空以及最高安全运行速度 $v_{\max}$：</p>
 <ul>
 <li>（a）本地急停旁路（$t_{\mathrm{react}} = 65\ \mathrm{ms}$）；</li>
@@ -1993,7 +1993,7 @@ $$</p>
 </details>
 <p><a id="e18-11"></a></p>
 <h4 id="e18-11-heading">E18-11：[挑战 ★ · 推导] <code>SocialVLA</code> 副语言惊呼与视觉退缩多模态提前干预</h4>
-<p>在 $25\ \mathrm{FPS}$（每帧 $40\ \mathrm{ms}$，$0$ 基帧索引 $k$ 对应时刻 $40k\ \mathrm{ms}$）的社交感知网关中，故障先验 $\pi_0 = 0.05$，暂停门限 $\theta_{\mathrm{hold}} = 3.5$，所有未激活通道均维持先验概率 $\pi_0 = 0.05$（对数似然比贡献为 $0$）。</p>
+<p>本题采用独立模态的教学模型。设在 $25\ \mathrm{FPS}$（每帧 $40\ \mathrm{ms}$，$0$ 基帧索引 $k$ 对应时刻 $40k\ \mathrm{ms}$）的社交感知网关中，故障先验 $\pi_0 = 0.05$，暂停门限 $\theta_{\mathrm{hold}} = 3.5$，所有未激活通道均维持先验概率 $\pi_0 = 0.05$（对数似然比贡献为 $0$）。</p>
 <p>实验观测序列如下：用户在第 $5$ 帧发出副语言惊呼（$p_g = 0.42$），第 $6$ 帧惊呼升至 $p_g = 0.68$ 且身体明显退缩（$p_v = 0.35$）；而完整口头“停下”直到第 $13$ 帧升至 $p_s = 0.48$，第 $14$ 帧（$560\ \mathrm{ms}$）才达到 $p_s = 0.88$。</p>
 <p>按<a class="eq-ref" href="#eq-18-21">式 (18-21)</a> 分别计算多模态融合网关与纯口头通道的触发时刻，并换算在 $v_0 = 0.35\ \mathrm{m/s}$ 臂速下避免的额外危险滑行距离。</p>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2106,7 +2106,7 @@ $$</p>
 <li>Zheng, L., Zhang, Y., Guo, H., Pan, J., et al. (2024). <em>MEMO: Memory-Guided Diffusion for Expressive Talking Video Generation</em>. <code>arXiv:2412.04448</code>.</li>
 <li>Wang, M., Wang, Q., Jiang, F., et al. (2025). <em>FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis</em> &amp; <em>FantasyTalking2: Timestep-Layer Adaptive Preference Optimization for Audio-Driven Portrait Animation</em>. <code>arXiv:2504.04842</code>; <code>arXiv:2508.11255</code>.</li>
 <li>Ji, X., Hu, X., Xu, Z., et al. (2024). <em>Sonic: Shifting Focus to Global Audio Perception in Portrait Animation</em>. <code>arXiv:2411.16331</code>.</li>
-<li>Chen, Z., Cao, J., Chen, Z., Li, Y., &amp; Ma, C. (2024). <em>EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions</em>. <code>arXiv:2407.08136</code>; Meng, R., Zhang, X., Wang, Y., et al. (2024/2025). <em>EchoMimicV2</em> &amp; <em>EchoMimicV3</em>. <code>arXiv:2411.10061</code>; <code>arXiv:2507.03905</code>.</li>
+<li>Chen, Z., Cao, J., Chen, Z., Li, Y., &amp; Ma, C. (2024). <em>EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions</em>. <code>arXiv:2407.08136</code>; Meng, R., Zhang, X., Li, Y., &amp; Ma, C. (2024). <em>EchoMimicV2</em>. <code>arXiv:2411.10061</code>. Meng, R., Wang, Y., Wu, W., et al. (2025). <em>EchoMimicV3</em>. <code>arXiv:2507.03905</code>.</li>
 <li>Zhu, Y., Zhang, L., et al. (2024). <em>INFP: Audio-Driven Interactive Head Generation in Dyadic Conversations</em>. <code>arXiv:2412.04037</code>.</li>
 <li>Lin, G., Jiang, J., Yang, J., et al. (2025). <em>OmniHuman-1</em>. <code>arXiv:2502.01061</code>; Jiang, J., Zeng, W., et al. (2025). <em>OmniHuman-1.5: Instilling an Active Mind in Avatars via Cognitive Simulation</em>. <code>arXiv:2508.19209</code>.</li>
 <li>Agrawal, V., Akinyemi, A., Alvero, K., et al. (2025). <em>Seamless Interaction: Dyadic Audiovisual Motion Modeling and Large-Scale Dataset</em>. <code>arXiv:2506.22554</code>.</li>
@@ -2134,7 +2134,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_safety-watermarking-privacy.html">← 第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>9f3342f45a31</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
     </footer>
   </main>
 </div>

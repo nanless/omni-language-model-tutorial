@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="8751c5983f55">
+<meta name="tutorial-source-digest" content="eb3f39d4aae3">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -726,7 +726,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p id="eq-4-10" class="equation-anchor">$$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$</p>
 <p><strong>Complete single-frame walkthrough at $t = 3$ ($\Delta_{\mathrm{ac}} = 1$)</strong>: When beat $t = 3$ ($240\ \mathrm{ms}$) arrives, summing all $17$ prior embeddings feeds $1$ vector into the 7B Temporal Transformer to produce $\mathbf{h}_3$, which predicts Inner Monologue token $W_3$.</p>
 <p>Next, the 6-layer Depth Transformer executes $8$ rapid micro-steps inside the frame—emitting <strong>frame 3's semantic code $c_{3,1}$ (<code>CB1</code>)</strong>, followed by <strong>frame 2's acoustic residuals $c_{2,2..8}$ (<code>CB2..CB8</code>)</strong>. First-frame latency drops to $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$ ($480\ \mathrm{ms}$ faster than linear delay). Keep this motif in mind: §4.3.1's <strong>Qwen3-Omni 5-layer MTP head</strong> is a direct descendant of Moshi's Depth Transformer!</p>
-<p>The trade-off is weight-streaming bandwidth (<code>E04-04</code>): 8 depth-specific weight sets expand a shared 6-layer stack from $75.5\ \mathrm{M}$ to $604.0\ \mathrm{M}$. Extending Moshi to vision, <strong>MoshiVis</strong> (<code>2503.15633</code>) attaches a frozen SigLIP encoder through 206M gated cross-attention layers for full-duplex visual chat.</p>
+<p>The trade-off is weight-streaming bandwidth (<code>E04-04</code>): 8 depth-specific weight sets expand a shared 6-layer stack from $75.5\ \mathrm{M}$ to $604.0\ \mathrm{M}$. Extending Moshi to vision, <strong>MoshiVis</strong> (<code>2503.15633</code>) freezes the PaliGemma image encoder and Moshi speech backbone. Its adaptation modules use about 206M parameters and fuse visual information through gated cross-attention.</p>
 <p>The table below compares all five schemes at $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ (<code>E04-01</code>, <code>E04-05</code>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Factorization Scheme / Global Steps)"><table>
 <thead>
@@ -836,7 +836,7 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <p>A minimalist alternative asks: if we compress speech into a <strong>single codebook (or small pair)</strong>, can we merge audio IDs directly into a text LLM vocabulary and unify listening, thinking, and speaking inside one standard causal Transformer?</p>
 <p>Forming $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V}_{\mathrm{aud}} \cup \mathcal{V}_{\mathrm{ctrl}}$, a single-stream model optimizes standard next-token cross-entropy over sequence $\mathbf{u} = (u_1,\dots,u_N)$:</p>
 <p id="eq-4-11" class="equation-anchor">$$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{\lt m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$</p>
-<p>Early systems—<strong>Unified-IO 2</strong> (<code>2312.17172</code>), <strong>SpeechGPT</strong> (<code>2305.11000</code>), and <strong>AnyGPT</strong> (<code>2402.12226</code>)—switched modalities sentence by sentence, causing multi-second lag. Subsequent designs (alongside <strong>SpeechGPT 2.0</strong> and <strong>MOSS-Speech</strong> <code>2510.00499</code>) climbed a clean <strong>bottleneck chain</strong>:
+<p><strong>Unified-IO 2</strong> (<code>2312.17172</code>) encodes modalities in a shared space. <strong>SpeechGPT</strong> (<code>2305.11000</code>) and <strong>AnyGPT</strong> (<code>2402.12226</code>) use discrete speech representations. If a system completes a text response before generating speech, the first audio packet must wait for that response. <strong>MOSS-Speech</strong> (<code>2510.00499</code>) explores direct speech generation. Alongside <strong>SpeechGPT 2.0</strong>, consider the following three designs.
 <strong>GLM-4-Voice (short <code>13:26</code> interleave cuts onset lag) $\to$ Step-Audio (<code>2:3</code> dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)</strong>.</p>
 <h3 id="sec-4-2-1">4.2.1 GLM-4-Voice: 12.5 Hz Ultra-Low-Bitrate Single Codebook and 13:26 Interleaving</h3>
 <p>Zhipu AI's <strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>, <code>zai-org/GLM-4-Voice</code>) launched practical single-stream voice chat via two crisp choices:</p>
@@ -856,9 +856,9 @@ P_{\mathrm{delay}}(\mathbf{C}) &= \prod_{s=1}^{T_a + Q - 1} \prod_{q=1}^{Q} P_{\
 <li><strong>Notice the purple unified KV pointer and schedule attribution</strong>: Text and speech share <strong>one causal attention chain and unified KV cache append pointer</strong>; note that the fixed <code>13:26</code> chunk schedule belongs specifically to <strong>GLM-4-Voice</strong> (<code>arXiv:2412.02612</code>), whereas <strong>Step-Audio-2</strong> and <strong>Qwen3.5 ARIA</strong> evolve toward semantic-adaptive dynamic interleaving.</li>
 </ol>
 <h3 id="sec-4-2-2">4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks</h3>
-<p><strong>Single-codebook prosody bottleneck</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to <strong><code>2:3</code></strong>? Check block durations (<code>E04-07</code>):</p>
+<p><strong>Single-codebook prosody bottleneck</strong>: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. <strong>Step-Audio</strong> (<code>arXiv:2502.11946</code>, 130B backbone + 3B TTS) keeps a single stream using <strong>dual-rate <code>2:3</code> interleaving</strong>: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). In <a class="eq-ref" href="#eq-4-14">Eq. (4-14)</a> and <code>E04-07</code> the subscripts $\mathrm{sem}$ and $\mathrm{ac}$ refer to the first and second streams, respectively. Compare their block durations in that order.</p>
 <p id="eq-4-14" class="equation-anchor">$$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$</p>
-<p>Every $120\ \mathrm{ms}$ aligns $2$ semantic + $3$ acoustic tokens with zero long-term drift (~$467\ \mathrm{bps}$), though combined rate climbs to $41.7\ \mathrm{tok/s}$ ($14\times$ text). Later generations evolved through <strong>Step-Audio-AQAA</strong> (<code>2506.08967</code>) and 8B latent-encoder <strong>Step-Audio 2</strong> (<code>2507.16632</code>) up to full-duplex Think-While-Speaking <strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>; reasoning Step-Audio-R1 in Chapters 7 and 11).</p>
+<p>Every $120\ \mathrm{ms}$ aligns $2$ linguistic and $3$ semantic tokens at roughly $467\ \mathrm{bps}$. The combined rate is $41.7\ \mathrm{tok/s}$, about $14\times$ the example text rate. <strong>Step-Audio-AQAA</strong> (<code>2506.08967</code>) retains two codebooks. <strong>Step-Audio 2</strong> (<code>2507.16632</code>) downsamples the encoder’s 25 Hz features to 12.5 Hz in an adapter before the LLM and supports tool calls. <strong>StepAudio 3 Realtime</strong> (<code>2609.14005</code>) supports full-duplex interaction and concurrent reasoning during speech. See Chapters 7 and 11 for Step-Audio-R1.</p>
 <h3 id="sec-4-2-3">4.2.3 Kimi-Audio: Hybrid Continuous+Discrete Inputs and Dual Parallel Output Heads</h3>
 <p><strong>Input quantization loss and shared-softmax competition</strong>: Quantizing inputs drops ambient cues and sighs permanently, while sharing one softmax causes cross-modal competition. <strong>Kimi-Audio</strong> (<code>arXiv:2504.18425</code>, Qwen2.5-7B base, ~9.8B total) performs an asymmetric upgrade:</p>
 <ol>
@@ -929,10 +929,10 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 &= \frac{e^{\ell_u}}{Z_{\mathrm{txt}} + Z_{\mathrm{aud}}} = P_{\mathrm{uni}}(u) > 0 \quad \forall\, u \in \mathcal{V}_{\mathrm{aud}}, \qquad
 \sum_{u \in \mathcal{V}_{\mathrm{aud}}} \left|\frac{\partial \mathcal{L}_{\mathrm{uni}}}{\partial \ell_u}\right| = P_{\mathrm{leak}}^{\mathrm{aud}}
 \end{aligned} \tag{4-16}$$</p>
-<p><strong>Why did Chameleon (<code>2405.09818</code>) add <code>QK-Norm</code> and <code>z-loss</code>?</strong> Softmax is shift-invariant—adding $+50$ to all logits leaves probabilities unchanged, yet lets $\log Z_{\mathrm{uni}}$ drift until BF16 overflows and modalities destabilize. Adding <strong>$\lambda_z \log^2 Z_{\mathrm{uni}}$ (<code>z-loss</code>)</strong> anchors $\log Z_{\mathrm{uni}}$ near $0$. Split parallel heads sever partition competition structurally and allow separate text/audio sampling temperatures.</p>
+<p><strong>Why did Chameleon (<code>2405.09818</code>) add <code>QK-Norm</code> and <code>z-loss</code>?</strong> The former normalizes queries and keys inside attention. Adding $+50$ to every output logit leaves softmax probabilities unchanged but increases $\log Z_{\mathrm{uni}}$ by $50$. Probabilities alone cannot constrain this common shift. The <strong><code>z-loss</code></strong> term $\lambda_z \log^2 Z_{\mathrm{uni}}$ penalizes deviations from $0$ without enforcing equality. Separate heads allow text and speech to use independent normalization and sampling temperatures.</p>
 <h3 id="sec-4-2-5">4.2.5 Failure Boundary</h3>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: When audio rate exceeds text rate by $>4\times$ inside a unified vocabulary without massive text replay (or QK-Norm and z-loss), partition competition causes text degradation ("speech tax"); meanwhile, ultra-low single codebooks (e.g., $175\ \mathrm{bps}$) fail on overlapping speech, music, and rich ambient scenes.</p>
+<p><strong>Section Failure Boundary</strong>: In a unified vocabulary, if the audio frame rate exceeds $4$ times the text token rate and text replay is scarce, compare text perplexity before and after training to check whether partition competition coincides with text degradation ("speech tax"). The multiplier describes the example rate gap. Ultra-low single codebooks (e.g., $175\ \mathrm{bps}$) fail on overlapping speech, music, and rich ambient scenes.</p>
 </blockquote>
 <hr />
 <h2 id="sec-4-3">4.3 Decoupled Thinker–Talker Dual Systems and 3D Time-Aligned RoPE (TMRoPE)</h2>
@@ -950,7 +950,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <figure id="fig-102" class="book-figure"><a class="figure-original" href="../figures_en/fig102_concept_thinker_talker_qwen3.png" title="Open full-size figure"><img alt="Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning" src="../figures_en/fig102_concept_thinker_talker_qwen3.png" /></a><figcaption>Figure 102: Qwen3-Omni sparse MoE Thinker-Talker omni architecture with discrete text plus direct bottom multimodal conditioning</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-102">Figure 102</a></strong>:</p>
 <ol>
-<li><strong>Follow the three left-hand front-ends</strong>: ①a Audio enters <strong>AuT (~0.6B)</strong> ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision upgrades to <strong>SigLIP2-So400m (~543M)</strong> dynamic-resolution patches (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② <strong>interleaved TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> (dropping fixed 2 s chunking) into ③ <strong>Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)</strong>, emitting pure text with zero speech tax.</li>
+<li><strong>Follow the three left-hand front-ends</strong>: ①a Audio enters <strong>AuT (~0.6B)</strong> ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision uses the <strong>Qwen3-VL vision encoder (~543M)</strong> initialized from SigLIP2-So400m (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② <strong>interleaved TM-RoPE <code>[24, 20, 20]</code> · <code>80 ms</code></strong> (dropping fixed 2 s chunking) into ③ <strong>Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)</strong>, emitting pure text with zero speech tax.</li>
 <li><strong>Inspect Qwen3-Omni's decoupled bridge</strong>: Upper dashed blue passes <strong>only discrete text tokens $w_i$</strong> from Thinker (severing Qwen2.5-Omni's top text hidden-state link), while lower solid green routes <strong>bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$</strong> directly into Talker for prosody and acoustic grounding.</li>
 <li><strong>Trace the right-hand speech pipeline</strong>: ④ <strong>Talker (3B-A0.3B MoE)</strong> predicts <code>CB0</code> at $12.5\ \mathrm{Hz}$ $\to$ ⑤ <strong>5L Light MTP (~80M)</strong> fills <code>CB1..15</code> in 15 micro-steps ($2.2\ \mathrm{kbps}$) $\to$ ⑥ <strong>Code2Wav (~200M causal conv)</strong> upsamples $1{,}920\times$ with zero lookahead for <code>234 ms</code> TTFA at 24 kHz.</li>
 </ol>
@@ -965,14 +965,14 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 </thead>
 <tbody>
 <tr>
-<td><strong>Frozen brain (zero forgetting)</strong></td>
+<td><strong>Freezing the backbone by stage</strong></td>
 <td><strong>Freeze-Omni</strong> (<code>2411.00774</code>), <strong>LLaMA-Omni 2</strong> (<code>2505.02625</code>)</td>
-<td>Freezes Thinker ($\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$) with plug-in streaming speech heads</td>
+<td>LLaMA-Omni 2 trains the language backbone in I(a) and freezes it ($\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$) in Stage II while fitting streaming speech components</td>
 </tr>
 <tr>
 <td><strong>Dual-res &amp; long-audio split</strong></td>
 <td><strong>Fun-Audio-Chat</strong> (<code>2512.20156</code>, Apache-2.0), <strong>MGM-Omni</strong> (<code>2509.25131</code>)</td>
-<td>Dual-resolution speech eases rate gap; brain–mouth split scales $>1\ \mathrm{h}$</td>
+<td>The former uses two speech rates. The latter reports understanding over one hour of input and generating over ten minutes of speech</td>
 </tr>
 <tr>
 <td><strong>Compact on-device duplex</strong></td>
@@ -988,7 +988,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 <p>Standard 1D RoPE rotates strictly by sequence index $m = 0, 1, 2, \dots$. Yet $2\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio takes only $50$ tokens, while $2\ \mathrm{fps}$, $16\times 16$ video takes $4 \times 256 = 1{,}024$ tokens! In Qwen2.5-Omni's $4\ \mathrm{s}$ stream split into two $2\ \mathrm{s}$ chunks (1,024 video followed by 50 audio per chunk), check wall-clock instant $t_{\mathrm{c}} = 1.0\ \mathrm{s}$:</p>
 <ul>
 <li><strong>1D RoPE view</strong>: Video frame 2's top-left patch lands at index <strong><code>#512</code></strong>, while co-occurring audio token 25 lands at <strong><code>#1049</code></strong> ($1024 + 25$)—ripping simultaneous sight and sound <strong><code>537</code> tokens apart</strong> (<code>1,024</code> apart at $t_{\mathrm{c}} = 0$)!</li>
-<li><strong>3D TMRoPE evolution</strong>: <strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>, contiguous <code>[16, 24, 24]</code>) locks time onto a <strong><code>40 ms</code> clock</strong> $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ (<code>p_t = 25</code> for both at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, skew <code>0</code>); <strong>Qwen3-Omni</strong> (<code>2509.17765</code> §2.2) upgrades to <strong>frequency-interleaved <code>[24, 20, 20]</code></strong> at <strong><code>80 ms</code> per temporal unit</strong> (matching $12.5\ \mathrm{Hz}$ AuT 1:1 without fixed $2\ \mathrm{s}$ chunks); and <strong>Qwen3.5-Omni</strong> (<code>2604.15804</code>) steps down to $6.25\ \mathrm{Hz}$ (<strong><code>160 ms</code></strong>).</li>
+<li><strong>3D TMRoPE evolution</strong>: <strong>Qwen2.5-Omni</strong> (<code>2503.20215</code>, contiguous <code>[16, 24, 24]</code>) locks time onto a <strong><code>40 ms</code> clock</strong> $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ (<code>p_t = 25</code> for both at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, skew <code>0</code>); <strong>Qwen3-Omni</strong> (<code>2509.17765</code> §2.2–2.3) upgrades to <strong>frequency-interleaved <code>[24, 20, 20]</code></strong> at <strong><code>80 ms</code> per temporal unit</strong> (matching $12.5\ \mathrm{Hz}$ AuT 1:1 without fixed $2\ \mathrm{s}$ chunks); and <strong>Qwen3.5-Omni</strong> (<code>2604.15804</code>) steps down to $6.25\ \mathrm{Hz}$ (<strong><code>160 ms</code></strong>).</li>
 </ul>
 <h4 id="sec-2-3">2. Tiny 4D Rotation Check and <code>[16, 24, 24]</code> Split Derivation</h4>
 <p>Check a tiny 4D vector $\mathbf{q} = [1, 0, 1, 0]^\top$ split into 2D time + 2D space with frequencies $\theta_t = \frac{\pi}{2}, \theta_h = \frac{\pi}{4}$ at $\mathbf{p} = (p_t=1, p_h=2)$: the first pair rotates by $p_t \theta_t = 90^\circ$ ($[1,0] \to [0,1]$) and the second pair independently rotates by $p_h \theta_h = 90^\circ$ ($[1,0] \to [0,1]$), with zero cross-talk!</p>
@@ -1011,7 +1011,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}(p_{q,a})^\top \mathbf{R}_{\Theta^{(a)}}(p_{k,a}) \mathbf{k}^{(a)} \\
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
 \end{aligned} \tag{4-22}$$</p>
-<p>Under broadcast standards <strong>ITU-R BT.1359-1</strong> ($[-125, +45]\ \mathrm{ms}$) and <strong>EBU R37</strong> (tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$ with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 17), Qwen2.5-Omni's <code>40 ms</code> baseline tick matches the $+40\ \mathrm{ms}$ bound while Qwen3-Omni's <code>80 ms</code> tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a></strong> to toggle live between the <code>Qwen2.5-Omni (40 ms)</code> and <code>Qwen3-Omni (80 ms)</code> presets!</p>
+<p>Under broadcast standards <strong>ITU-R BT.1359-1</strong> ($[-125, +45]\ \mathrm{ms}$) and <strong>EBU R37</strong> (tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$ with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 18), Qwen2.5-Omni's <code>40 ms</code> tick equals the $+40\ \mathrm{ms}$ bound in magnitude. This tick is a unit of positional encoding. The actual AV offset requires separate measurement. Qwen3-Omni's <code>80 ms</code> tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open <strong><a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a></strong> to toggle live between the <code>Qwen2.5-Omni (40 ms)</code> and <code>Qwen3-Omni (80 ms)</code> presets!</p>
 <figure id="fig-21" class="book-figure"><a class="figure-original" href="../figures_en/fig21_ch04_tmrope_40ms_timeline.png" title="Open full-size figure"><img alt="Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum" src="../figures_en/fig21_ch04_tmrope_40ms_timeline.png" /></a><figcaption>Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-21">Figure 21</a> (Qwen2.5-Omni <code>40 ms</code> Baseline vs. Qwen3 <code>80 ms</code>)</strong>:</p>
 <ol>
@@ -1140,7 +1140,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <tr>
 <td><strong>AV Front-Ends</strong></td>
 <td>Whisper(25Hz) + Qwen-ViT</td>
-<td>AuT(12.5Hz) + <strong>SigLIP2(543M)</strong></td>
+<td>AuT(12.5Hz) + <strong>Qwen3-VL vision encoder (~543M)</strong></td>
 <td>4×Conv2D <strong>6.25 Hz(160ms)</strong></td>
 <td>Native multi-ch spatial AV</td>
 </tr>
@@ -1175,9 +1175,9 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <p><strong>How does attention shrink into a constant $O(1)$ matrix?</strong> Drop the Softmax exponential and apply matrix-multiplication <strong>associativity</strong>:</p>
 <p>$$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf{q}_t) = \left(\sum_{\tau \le t} \mathbf{v}_\tau \mathbf{k}_\tau^\top\right)\mathbf{q}_t = \mathbf{S}_t \mathbf{q}_t$$</p>
 <p>Computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!</p>
-<p>Plain additive accumulation $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$, however, behaves like an un-wiped whiteboard and smears overlapping keys. <strong>Gated DeltaNet</strong> (<code>2412.06464</code>) adds a decay gate $\alpha_t \in (0,1)$ and erase/write step $\beta_t \in (0,1)$ that erases old value along $\mathbf{k}_t$ before writing—cutting <code>E04-16</code>'s unit-key $\mathbf{k}=[0.6,0.8,0,0]^\top$ overwrite error from <strong><code>3.7749</code></strong> down to <strong>$1.1 \times 10^{-16}$</strong>:</p>
+<p>Plain additive updates $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ accumulate both old and new values when writing repeatedly to the same key. <strong>Gated DeltaNet</strong> (<code>2412.06464</code>) applies global decay $\alpha_t$ and controls the update along the current key with $\beta_t$. We include both endpoints of $[0,1]$ in the examples. Inference stores $O(d_k d_v)$ state per head.</p>
 <p id="eq-4-28" class="equation-anchor">$$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$</p>
-<p>Expanding shows <strong>global decay $-$ targeted erase $+$ new write</strong>, with zero disturbance to any orthogonal key $\mathbf{k}_\perp$ (chunk-parallel training, constant $O(d_k d_v)$ inference):</p>
+<p>Expanding gives global decay, erasure along the key, and a new write. If $\mathbf{k}_t^\top\mathbf{k}_\perp=0$, multiplying the last two terms on the right by $\mathbf{k}_\perp$ gives zero. Thus $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$ still reflects global decay. Now read along the current key:</p>
 <p id="eq-4-29" class="equation-anchor">$$\begin{aligned}
 \mathbf{S}_t
 &= \underbrace{\alpha_t \mathbf{S}_{t-1}}_{\mathrm{global\ decay}} - \underbrace{\alpha_t \beta_t (\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top}_{\mathrm{erase\ old\ value\ along\ }\mathbf{k}_t} + \underbrace{\beta_t \mathbf{v}_t \mathbf{k}_t^\top}_{\mathrm{write\ new\ value}}, \\
@@ -1185,6 +1185,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 &= \alpha_t (\mathbf{S}_{t-1}\mathbf{k}_t)\!\left(1 - \beta_t \|\mathbf{k}_t\|_2^2\right) + \beta_t \|\mathbf{k}_t\|_2^2\,\mathbf{v}_t
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
 \end{aligned} \tag{4-29}$$</p>
+<p>For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of <code>E04-16</code>, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of <code>3.7749</code> to $1.1\times10^{-16}$.</p>
 <p>Arranging every 4 layers as <strong>3 Gated DeltaNet layers + 1 full Softmax GQA layer</strong> combines constant-memory compression with periodic exact cross-span lookup:</p>
 <p id="eq-4-30" class="equation-anchor">$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$</p>
 <p>At 256k context (<code>E04-16</code>), 48-layer full GQA takes <code>24.00 GiB</code>, whereas a 3:1 hybrid—including all 36 fixed FP32 states (<code>36.00 MiB</code> $\approx 0.0352\ \mathrm{GiB}$)—needs only <strong><code>6.0352 GiB</code></strong>, saving <strong><code>74.85%</code></strong>!</p>
@@ -1193,7 +1194,7 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <ol>
 <li><strong>Inspect the "3 green + 1 blue" block in panel (a)</strong>: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d\times d}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.</li>
 <li><strong>Read panel (b)'s single-stream 60-minute audio bars (32L, BF16, 12.5 Hz)</strong>: State VRAM drops from <strong><code>0.92 GiB → 0.24 GiB</code></strong> at 10 min, <strong><code>2.75 GiB → 0.70 GiB</code></strong> at 30 min, and <strong><code>5.49 GiB → 1.38 GiB</code></strong> (−75%) at 60 min (45k tokens)!</li>
-<li><strong>Translate to cluster throughput</strong>: Cutting per-session state by three-quarters multiplies <strong>long-call concurrency per GPU by $4\times$</strong>.</li>
+<li><strong>Estimate concurrency from the state budget</strong>. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from <code>E04-16</code>, a dedicated <code>24 GiB</code> state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.</li>
 </ol>
 <p>Zooming out to <strong>$C = 8$ concurrent omni calls</strong>, compare full attention, sliding windows, and 3:1 hybrid attention against a 24 GiB VRAM ceiling:</p>
 <figure id="fig-22" class="book-figure"><a class="figure-original" href="../figures_en/fig22_ch04_dual_kv_memory.png" title="Open full-size figure"><img alt="Figure 22: Dual-stream KV memory scaling for MHA, dual full GQA, Moshi 4-min sliding cap, and 3:1 hybrid linear attention at C = 8 concurrent streams plus 30-min breakdown" src="../figures_en/fig22_ch04_dual_kv_memory.png" /></a><figcaption>Figure 22: Dual-stream KV memory scaling for MHA, dual full GQA, Moshi 4-min sliding cap, and 3:1 hybrid linear attention at C = 8 concurrent streams plus 30-min breakdown</figcaption></figure>
@@ -1206,9 +1207,9 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <h4 id="sec-2-5">2. ARIA Adaptive Rate Interleave Alignment and 7-Step Hand Trace</h4>
 <p>Fixed <code>1:2</code> interleaving overshoots on digit/code bursts and piles up long tails during slow speech. <strong>ARIA</strong> (Qwen3.5-Omni) adapts globally using one monotonic prefix inequality:</p>
 <p id="eq-4-31" class="equation-anchor">$$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{4-31}$$</p>
-<p><strong>Tiny 7-step hand trace</strong>: Given $3$ text tokens (<code>T1, T2, T3</code>) and $4$ audio frames (<code>A1..A4</code>), $R_{\mathrm{global}} = 4/3 \approx 1.333$. Emit audio whenever adding one frame stays $\le 1.333$, else emit text:</p>
+<p><strong>Seven-step hand trace</strong>. With $3$ text tokens (<code>T1, T2, T3</code>) and $4$ audio frames (<code>A1..A4</code>), the global ratio is $R_{\mathrm{global}}=4/3$. Emit <code>T1</code> first. Then test $3(N_{\mathrm{sp}}+1)\le 4N_{\mathrm{txt}}$ with integers. Emit audio if true and text otherwise. Truncating the threshold to $1.333$ would reject the final frame.</p>
 <ul>
-<li>Start <strong><code>T1</code></strong> (<code>0/1</code>) $\to$ test <code>A1</code>: <code>1/1 = 1.0 ≤ 1.333</code> emit <strong><code>A1</code></strong> $\to$ test <code>A2</code>: <code>2/1 = 2.0 &gt; 1.333</code> emit <strong><code>T2</code></strong> $\to$ test <code>A2</code>: <code>2/2 = 1.0 ≤ 1.333</code> emit <strong><code>A2</code></strong> $\to$ test <code>A3</code>: <code>3/2 = 1.5 &gt; 1.333</code> emit <strong><code>T3</code></strong> $\to$ finish <strong><code>A3, A4</code></strong> (<code>3/3 = 1.0</code>, <code>4/3 = 1.333</code>)! The schedule <strong><code>T1 → A1 → T2 → A2 → T3 → A3 → A4</code></strong> distributes seamlessly with zero overshoot (<code>E04-17</code>: <code>0.0</code> digit overshoot; slow tail cut from <code>47</code> down to <code>5</code> frames).</li>
+<li>After <code>T1</code>, the successive tests give <code>3 ≤ 4</code> for <code>A1</code>, <code>6 &gt; 4</code> for <code>T2</code>, <code>6 ≤ 8</code> for <code>A2</code>, <code>9 &gt; 8</code> for <code>T3</code> and <code>9 ≤ 12</code> for <code>A3</code>. The final test <code>12 ≤ 12</code> admits <code>A4</code> by equality. The sequence is <strong><code>T1 → A1 → T2 → A2 → T3 → A3 → A4</code></strong>. In the two examples in <code>E04-17</code>, digit-stream overshoot peaks at <code>0.0</code> and the slow speech tail falls from <code>47</code> to <code>5</code> frames.</li>
 </ul>
 <p>Following Qwen3.5-Omni, <strong>Qwen3.8-Omni-Flash</strong> (<code>2609.25611</code>) adopts an ~<code>125B / 6B active</code> sparse MoE layout with native <strong>1M multimodal context</strong>, integrating spatial audio localization and video-agent planning alongside open <code>Qwen-Live-Harness</code> and <code>Qwen-MM-Plugins</code>.</p>
 <h3 id="sec-4-4-4">4.4.4 <code>[★★ Advanced]</code> MiMo-Audio: 20-RVQ, 4× Patch Encoding, and Emergent Audio ICL</h3>
@@ -1475,7 +1476,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <td><strong>Thinker–Talker + 40 ms TMRoPE</strong></td>
 <td>Half-duplex or state-synced live AV</td>
 <td>Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients</td>
-<td>Add interruption write-back (Ch. 11–10) or finer clock ticks</td>
+<td>Add interruption write-back (Ch. 11–12) or finer clock ticks</td>
 </tr>
 <tr>
 <td><strong>Sparse Top-$k$ MoE + 3:1 DeltaNet</strong></td>
@@ -1712,7 +1713,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 </details>
 <p><a id="e04-07"></a></p>
 <h4 id="e04-07-heading">E04-07: Step-Audio <code>2:3</code> Dual-Codebook Harmonic Alignment and Bitrate Audit</h4>
-<p><strong>Problem</strong> <code>[hand math + check]</code>: Step-Audio interleaves a semantic codebook ($V_{\mathrm{sem}} = 1{,}024$) and an acoustic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a <code>2:3</code> cadence. Using <a class="eq-ref" href="#eq-4-14">Eq. (4-14)</a>:</p>
+<p><strong>Problem</strong> <code>[hand math + check]</code>. Step-Audio interleaves the linguistic codebook ($V_{\mathrm{sem}} = 1{,}024$) and semantic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a <code>2:3</code> cadence. Use the subscript convention of <a class="eq-ref" href="#eq-4-14">Eq. (4-14)</a>.</p>
 <ol>
 <li>Verify block duration and temporal skew at the exact harmonic rate $50/3\ \mathrm{Hz}$;</li>
 <li>Compute combined token rate at the rounded nominal rate $16.7\ \mathrm{Hz}$;</li>
@@ -1721,15 +1722,15 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Sync rule</strong>: Set $2 / f_{\mathrm{sem}} = 3 / f_{\mathrm{ac}}$ to solve for $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$.</li>
+<li><strong>Synchronization</strong>. Two linguistic tokens take $2 / f_{\mathrm{sem}}$ seconds and three semantic tokens take $3 / f_{\mathrm{ac}}$ seconds. Equating these durations gives $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$.</li>
 <li><strong>Common pitfall</strong>: Do not swap vocabulary bit widths—$1{,}024 = 2^{10}$ ($10\ \mathrm{bits}$) and $4{,}096 = 2^{12}$ ($12\ \mathrm{bits}$).</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>With $10\ \mathrm{bits}$ semantic and $12\ \mathrm{bits}$ acoustic per token:</p>
+<p>Each linguistic token uses $10\ \mathrm{bits}$ and each semantic token uses $12\ \mathrm{bits}$.</p>
 <ul>
-<li><strong>Zero harmonic skew</strong>: $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 120.0\ \mathrm{ms}$ and $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$, yielding $0.0\ \mathrm{ms}$ mismatch.</li>
+<li><strong>Zero harmonic skew</strong>. The linguistic block takes $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 120.0\ \mathrm{ms}$ and the semantic block takes $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$, a difference of $0.0\ \mathrm{ms}$.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1987,7 +1988,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Overwrite precision</strong>: Additive linear attention suffers crosstalk $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$, whereas Gated DeltaNet erases $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ first and drops error to $1.11 \times 10^{-16}$.</li>
+<li><strong>Overwrite precision</strong>: Additive linear attention suffers crosstalk $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$. At $\alpha_t=\beta_t=1$, Gated DeltaNet erases $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ first and drops error to $1.11 \times 10^{-16}$.</li>
 <li><strong>256k VRAM ledger</strong>: Full 48-layer GQA takes $24.0000\ \mathrm{GiB}$; 3:1 hybrid takes $6.0000\ \mathrm{GiB}$ (12 full layers) + $0.0352\ \mathrm{GiB}$ (<code>36.00 MiB</code>, 36 FP32 states) $= 6.0352\ \mathrm{GiB}$, saving $74.85\%$.</li>
 </ul>
 </details>
@@ -2117,7 +2118,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>8751c5983f55</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
     </footer>
   </main>
 </div>
