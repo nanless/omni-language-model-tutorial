@@ -4009,7 +4009,7 @@ def make_fig78_ch17_lipsync_itu_bt1359() -> tuple[Path, dict[str, Any]]:
     systems = [
         "TaoAvatar\n(3DGS 90 FPS)",
         "LivePortrait\n(流式重演)",
-        "AvatarForcing\n(单步流式 28 ms)",
+        "AvatarForcing\n(假设单步 28 ms)",
         "Ditto\n(流式扩散)",
         "非流式整段 DiT\n(离线禁区)",
         "Avatar Forcing\n(块级规划 ~500 ms)",

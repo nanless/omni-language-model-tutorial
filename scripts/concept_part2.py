@@ -1603,7 +1603,7 @@ def make_fig114_concept_joint_av_ltx2() -> Path:
     ax.text(
         9.52, 1.26,
         "• 块因果 + Audio Sink Token\n"
-        "• 零旋转 RoPE 吸无声冗余权重\n"
+        "• 恒等 RoPE 不引入位置偏差\n"
         "• 单卡 25 FPS，首块 ≈ 0.7 s",
         ha="left", va="center", fontsize=7.5, color=PALETTE["ink"], linespacing=1.45, zorder=5,
     )

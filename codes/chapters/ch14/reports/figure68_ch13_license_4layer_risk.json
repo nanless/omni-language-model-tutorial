@@ -4,12 +4,12 @@
   "chapter": "ch14",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
+  "source_script_sha256": "e186e95e5f63e652ef4eb757d1ff5ce42d82b6fb774253b68f0f1088a2e23d5f",
   "generator_inputs": {
     "codes/chapters/ch00/SOURCES.lock.json": "efeaf262ea7bb64a7d6b903b48813edb15673a309df2652e37be60ed6aea0a77",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "c8c6003504d657ad4085185b8da44fb6ab2a71733187c2c884e5cb5a4d5c30f0",
+    "scripts/make_quant_part2.py": "e186e95e5f63e652ef4eb757d1ff5ce42d82b6fb774253b68f0f1088a2e23d5f",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
