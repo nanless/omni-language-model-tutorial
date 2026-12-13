@@ -536,7 +536,7 @@ $$P_{\mathrm{g2pW}}\!\left(p \;\middle|\; \mathbf{h}_i, c_i\right) = \frac{\math
 
 In `E06-12`, contextual disambiguation resolves all 10 polyphone occurrences cleanly—just as a context-aware English G2P distinguishes *read* (`/riːd/` vs. `/rɛd/`) and *lead* (`/liːd/` vs. `/lɛd/`) across clauses.
 
-In this example with six possible syllable readings, the unconstrained Softmax assigns its highest logit ($3.6$) to the invalid reading at index 4. All invalid readings together receive **$74.85\%$** of the probability mass. The candidate mask in Eq. (6-18) sets their probabilities to zero and selects the valid reading `háng` (index 2).
+In this example with six possible syllable readings, the highest logit ($3.6$) belongs to the invalid reading at index 4 before Softmax normalization. All invalid readings together receive **$74.85\%$** of the probability mass. The candidate mask in Eq. (6-18) sets their probabilities to zero and selects the valid reading `háng` (index 2).
 
 Still, newly coined brand names, rare surnames, or idiosyncratic readings defeat any statistical or LLM G2P. Production engines like CosyVoice 3 and IndexTTS therefore support **hybrid grapheme + inline phoneme inpainting**—embedding explicit CMU-ARPAbet or pinyin tags such as `lead[L EH1 D]`, `bass[B AE1 S]`, or Mandarin brand overrides `[chóng]` / `[zhǎng]` (`E06-13`) so screen captions stay untouched while acoustic slots override cleanly with zero retraining.
 

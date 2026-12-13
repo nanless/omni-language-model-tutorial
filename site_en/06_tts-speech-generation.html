@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="4a23907ecd90">
+<meta name="tutorial-source-digest" content="37d6cbe93c17">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1222,7 +1222,7 @@ P_{\mathrm{masked}}(k)
 <p><strong><code>g2pW</code></strong> (Chen et al., <code>arXiv:2203.10430</code>) equips pretrained BERT contextual states $\mathbf{h}_i$ with a word- or character-specific <strong>valid-candidate mask</strong> $\mathcal{C}(c_i) \subseteq \mathcal{P}_{\mathrm{all}}$ and conditional prior weights $w_{c_i, p} \ge 0$, confining the posterior strictly to legal dictionary readings:</p>
 <p id="eq-6-18" class="equation-anchor">$$P_{\mathrm{g2pW}}\!\left(p \;\middle|\; \mathbf{h}_i, c_i\right) = \frac{\mathbb{I}[p \in \mathcal{C}(c_i)]\, w_{c_i, p}\exp\!\left(\mathbf{u}_p^\top \mathbf{h}_i\right)}{\sum_{q \in \mathcal{C}(c_i)} w_{c_i, q}\exp\!\left(\mathbf{u}_q^\top \mathbf{h}_i\right)} \tag{6-18}$$</p>
 <p>In <code>E06-12</code>, contextual disambiguation resolves all 10 polyphone occurrences cleanly—just as a context-aware English G2P distinguishes <em>read</em> (<code>/riːd/</code> vs. <code>/rɛd/</code>) and <em>lead</em> (<code>/liːd/</code> vs. <code>/lɛd/</code>) across clauses.</p>
-<p>In this example with six possible syllable readings, the unconstrained Softmax assigns its highest logit ($3.6$) to the invalid reading at index 4. All invalid readings together receive <strong>$74.85\%$</strong> of the probability mass. The candidate mask in <a class="eq-ref" href="#eq-6-18">Eq. (6-18)</a> sets their probabilities to zero and selects the valid reading <code>háng</code> (index 2).</p>
+<p>In this example with six possible syllable readings, the highest logit ($3.6$) belongs to the invalid reading at index 4 before Softmax normalization. All invalid readings together receive <strong>$74.85\%$</strong> of the probability mass. The candidate mask in <a class="eq-ref" href="#eq-6-18">Eq. (6-18)</a> sets their probabilities to zero and selects the valid reading <code>háng</code> (index 2).</p>
 <p>Still, newly coined brand names, rare surnames, or idiosyncratic readings defeat any statistical or LLM G2P. Production engines like CosyVoice 3 and IndexTTS therefore support <strong>hybrid grapheme + inline phoneme inpainting</strong>—embedding explicit CMU-ARPAbet or pinyin tags such as <code>lead[L EH1 D]</code>, <code>bass[B AE1 S]</code>, or Mandarin brand overrides <code>[chóng]</code> / <code>[zhǎng]</code> (<code>E06-13</code>) so screen captions stay untouched while acoustic slots override cleanly with zero retraining.</p>
 <h3 id="sec-6-3-4">6.3.4 Visual Guide and End-to-End Cleaning Verification</h3>
 <figure id="fig-108" class="book-figure"><a class="figure-original" href="../figures_en/fig108_concept_pre_tts_text_hygiene.png" title="Open full-size figure"><img alt="Figure 108: Four-stage pre-TTS text hygiene pipeline combining ban-list masking, NSW normalization, polyphone disambiguation, and streaming chunking" src="../figures_en/fig108_concept_pre_tts_text_hygiene.png" /></a><figcaption>Figure 108: Four-stage pre-TTS text hygiene pipeline combining ban-list masking, NSW normalization, polyphone disambiguation, and streaming chunking</figcaption></figure>
@@ -2061,7 +2061,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
     </footer>
   </main>
 </div>
