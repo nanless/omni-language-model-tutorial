@@ -683,7 +683,7 @@ HTK follows $2595\log_{10}(1 + f / 700)$ across the entire band, whereas Slaney 
 <details>
 <summary>💡 Hint</summary>
 
-- **Key Hook**: Since $\tanh(z)$ lies strictly in the open interval $(-1, +1)$, $1.5\tanh(z)$ never reaches $\pm 1.5$; surviving codes shrink as $(3/4)^D$ across $D$ dimensions (compare the **Figure 83(b)** inset and Chapter 19 `E19-02`).
+- **Key Hook**: For finite real $z$, $\tanh(z)$ lies strictly in $(-1,1)$, so $1.5\tanh(z)$ never reaches $\pm1.5$. The fraction of reachable codes falls from $3/4$ in one dimension to $(3/4)^D$ in $D$ dimensions. See the **Figure 83(b)** inset and [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4).
 - **Common Pitfall**: Changing the multiplier casually to $L/2 = 2.0$ to "recover" 4 levels—rounding on $(-2, +2)$ emits 5 integers and causes out-of-bounds codebook index crashes.
 
 </details>

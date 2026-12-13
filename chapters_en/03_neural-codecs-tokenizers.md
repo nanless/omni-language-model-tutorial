@@ -268,11 +268,13 @@ To avoid multi-codebook flattening or delay patterns inside an LLM (Chapter 4), 
 
 ### 3.2.4 Lookup-Free Implicit Scalar Quantization (FSQ, LFQ, BSQ) and NeuCodec
 
-EMA resets and SimVQ still patch an explicit table. Modern single-codebook tokenizers drop lookup tables altogether: **squash each scalar coordinate into a bounded interval and round straight onto fixed integer ticks**—zero table parameters and structural immunity to collapse.
+EMA resets and SimVQ both keep an explicit lookup table. An alternative maps each scalar to a bounded interval and rounds it onto a fixed grid. This removes learned codebook vectors. The encoder can still concentrate inputs on just a few grid points.
 
 #### 1. Finite Scalar Quantization (FSQ, `arXiv:2309.15505`) and Two Must-Know Hand Checks
 
-**Check 1 — the banker's-rounding trap**: Suppose coordinate $j$ needs $L_j = 4$ levels (half-width $h_j = (4-1)/2 = 1.5$). Calling `round(u_j)` directly on $u_j \in (-1.5, +1.5)$ maps $(-1.5, -0.5) \to -1$, $(-0.5, 0.5) \to 0$, and $(0.5, 1.5) \to +1$, collapsing 4 levels into 3! The fix is simple: **add half-width $h_j = 1.5$ first to shift into $(0, 3)$**, then call `round(u_j + 1.5)` to produce four clean integers `{0, 1, 2, 3}` mapping back to evenly spaced grid points `{-1, -1/3, +1/3, +1}`.
+**Check 1. Even numbers of levels.** Coordinate $j$ needs $L_j=4$ levels with half-width $h_j=1.5$. Calling `round(u_j)` on $u_j\in(-1.5,1.5)$ yields only `-1, 0, 1`. Changing how ties are broken cannot reach either endpoint. Shift first and apply `round(u_j + 1.5)` to obtain `0, 1, 2, 3`, which map to the equally spaced grid points `-1, -1/3, 1/3, 1`.
+
+Output spacing and input bin width differ. On $(0,3)$ the thresholds $0.5,1.5,2.5$ give widths $0.5,1,1,0.5$. With uniform input, each outer point receives probability $1/6$ and each inner point receives $1/3$. At an exact threshold, Python’s `round` selects the nearest even integer.
 
 **Check 2 — 3D mixed-radix round-trip**: Set per-axis levels $L = [3, 4, 3]$ for implicit vocabulary $V = 3 \times 4 \times 3 = 36$ (zero table weights!). If one frame rounds to $\mathbf{d} = (2, 1, 2)$:
 

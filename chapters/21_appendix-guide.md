@@ -425,8 +425,8 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 <details>
 <summary>💡 提示</summary>
 
-- **解题抓手**：回忆第 19 章 `E19-02` 的声调坍塌机理，并记住 $1\ \mathrm{st} = 100\ \mathrm{cents}$、1 个八度（$1\ \mathrm{oct}$）$= 1{,}200\ \mathrm{cents}$；若误差超 $300\ \mathrm{cents}$（逾 3 个半音），高平与降升调必然大面积串义。
-- **常见误区**：单看英语 LibriSpeech 的 WER 或 UTMOS 放行单码本编解码器，却在普通话/粤语四声探针上直接溃败。
+- **解题抓手**：回顾[第 3 章 `E03-20`](03_neural-codecs-tokenizers.md#e03-20)。每个半音为 $100$ 音分，每个八度为 $1{,}200$ 音分。若整条曲线上移 $300$ 音分，轮廓仍在。把曲线拉平则会失去走向信息。两种失真须分开检查。
+- **常见误区**：只看英语 LibriSpeech 的 WER 或 UTMOS，漏掉普通话四声模板的混淆。
 
 </details>
 
@@ -445,7 +445,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 <details>
 <summary>✅ 最终答案</summary>
 
-单码本语义瓶颈产生的 $357.96\ \mathrm{cents}$ 误差接近 $3.6$ 个半音，导致半数声调落入错误模板邻域，远超临床与声调语言可辨门槛；Split-RVQ 将误差压缩 $16.80\times$ 至 $21.31\ \mathrm{cents}$（约 $1/5$ 半音）。排障引擎准确锁定 `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE`，提示低码率部署必须保留声调或残差声学支路。
+本例中单码本的 $357.96$ 音分误差约为 $3.6$ 个半音，四条轨迹中有两条匹配了错误模板。Split-RVQ 的误差为 $21.31$ 音分，前者是后者的 $16.80$ 倍。故障码 `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE` 提示复查基频支路。模板匹配结果不能直接给出人耳辨识阈值。
 
 </details>
 
@@ -786,7 +786,7 @@ $$
 |---|---|---|---|---|
 | `E21-01` | Layer 1 | Ch 12 + Ch 15 | 残余回声 `0.0040` vs. `0.5012`（越门限自打断） | `AEC_REFERENCE_BYPASS` |
 | `E21-02` | Layer 1 | Ch 5/7/10 | 擦音保留比：WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
-| `E21-03` | Layer 2 | Ch 3 + Ch 19 | 四声 $f_0$ 误差：`357.96` vs. `21.31 cents`（`16.8×`） | `CODEC_TONAL_F0_COLLAPSE` |
+| `E21-03` | Layer 2 | Ch 3 §3.3.4 | 四声 $f_0$ 误差：`357.96` vs. `21.31 cents`（`16.8×`） | `CODEC_TONAL_F0_COLLAPSE` |
 | `E21-04` | Layer 2 | Ch 3 + Ch 13 | 边界跳变 `1.70` → OLA `0.047`（降幅 `36.19×`） | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E21-05` | Layer 3 | Ch 4 + Ch 18 | TMRoPE 截断 5 s 漂移 `180 ms` vs. 四舍五入 `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
 | `E21-06` | Layer 3 | Ch 4 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差 `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |

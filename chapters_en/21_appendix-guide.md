@@ -423,8 +423,8 @@ Because the $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, 
 <details>
 <summary>💡 Hint</summary>
 
-- **Key Hook**: Recall the tonal collapse mechanism from Chapter 19 `E19-02` and use $1\ \mathrm{semitone} = 100\ \mathrm{cents}$, $1\ \mathrm{octave} = 1{,}200\ \mathrm{cents}$; errors past $300\ \mathrm{cents}$ (>3 semitones) inevitably merge lexical tone contours.
-- **Common Pitfall**: Signing off a single-codebook tokenizer based solely on English LibriSpeech WER or UTMOS, only to collapse on Mandarin/Cantonese four-tone probes.
+- **Key Hook**: Revisit [Chapter 3 `E03-20`](03_neural-codecs-tokenizers.md#e03-20). A semitone spans $100$ cents and an octave $1{,}200$ cents. Raising a whole contour by $300$ cents preserves its shape. Flattening it loses the direction of pitch changes. Check these distortions separately.
+- **Common Pitfall**: Relying only on English LibriSpeech WER or UTMOS can hide confusion among the four Mandarin tone templates.
 
 </details>
 
@@ -443,7 +443,7 @@ Auditing pitch reconstruction in logarithmic cents ($1{,}200$ cents per octave, 
 <details>
 <summary>✅ Final Answer</summary>
 
-A $357.96\ \mathrm{cents}$ error spans nearly $3.6$ semitones, collapsing half the four-tone templates into wrong neighbors. Split-RVQ shrinks error by $16.80\times$ to $21.31\ \mathrm{cents}$ ($\sim 0.2$ semitones). Triage raises `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE`, confirming tonal languages require explicit pitch or acoustic RVQ preservation.
+In this example the single-codebook error is $357.96$ cents, nearly $3.6$ semitones. Two of four contours match the wrong template. Split-RVQ yields $21.31$ cents, a factor of $16.80$ lower. The `L2_FRONTEND_CODEC_VOCODER / CODEC_TONAL_F0_COLLAPSE` flag directs us to inspect the pitch path. Template matches alone cannot establish a human perception threshold.
 
 </details>
 
@@ -766,7 +766,7 @@ The table summarizes 12 diagnostic problems. Run `.venv/bin/python -m codes.chap
 |---|---|---|---|---|
 | `E21-01` | Layer 1 | Ch 12 + Ch 15 | Residual echo `0.0040` vs. `0.5012` (crosses VAD) | `AEC_REFERENCE_BYPASS` |
 | `E21-02` | Layer 1 | Ch 5/7/10 | Fricative share: WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
-| `E21-03` | Layer 2 | Ch 3 + Ch 19 | Four-tone $f_0$ RMSE: `357.96` vs. `21.31 cents` (`16.8×`) | `CODEC_TONAL_F0_COLLAPSE` |
+| `E21-03` | Layer 2 | Ch 3 §3.3.4 | Four-tone $f_0$ RMSE: `357.96` vs. `21.31 cents` (`16.8×`) | `CODEC_TONAL_F0_COLLAPSE` |
 | `E21-04` | Layer 2 | Ch 3 + Ch 13 | Edge click `1.70` → OLA `0.047` (`36.19×` cut) | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E21-05` | Layer 3 | Ch 4 + Ch 18 | TMRoPE floor 5 s skew `180 ms` vs. round `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
 | `E21-06` | Layer 3 | Ch 4 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`; RoPE shift err `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
