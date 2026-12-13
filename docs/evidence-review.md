@@ -17,6 +17,16 @@
 .venv/bin/python scripts/review_evidence.py --claim rt-cap
 ```
 
+## 从论文到具体命题
+
+离线课程站的“查找原始依据”入口支持输入 `2510.07978`、`B46`、`WorldSense` 或 `rt-cap`。用空格组合多个检索词。离线检索不请求外部网站，打开论文或项目链接需要联网。
+
+原有命题记录涉及 29 个 arXiv 基础编号。[补充核读表](../reports/paper_readings.tsv)为其余 840 个编号各选一处中英文语境，列出原文版本、段落位置、可支持的命题和适用边界。摘要只能支持其实际披露的内容。查找指定版本时，其他版本的摘记不会自动并入。
+
+`verdict_at_review` 表示核读时的判定。`supported` 限于所列命题，`limited` 表示仅有部分支持，`contradicted` 表示与核读时的稿件冲突，`bibliography` 仅记录书目主题。`passage` 标明这段教材相对 `c4af676` 有无改动。改动标志无法证明同一文献在全书的每处引用均正确。一段也可能引用多篇论文，改动未必针对某个特定编号。
+
+核对评测条件时，另读[语料和基准登记](../reports/catalog_readings.tsv)和[评测矩阵说明](benchmark-sources.md)。`review_benchmark_cells.py --catalog D11` 查阅数据集，`--catalog B46` 查阅基准。用 `--tsv reviewed.tsv` 导出分列保留历史值与核读值的完整矩阵。
+
 ## 从固定版本到复现实验
 
 [锁表](../codes/chapters/ch00/SOURCES.lock.json)给出九类项目的固定提交、锁定日期、入口、代码和权重许可说明。`--list-upstreams` 按锁表逐仓补入[阅读与实验记录](../reports/upstream_readings.json)。例如 C1-20 的张量轴序可追到该提交的两个函数。`recorded_on` 是整理日期。没有单独取得 Git 文件标识时，`blob_sha` 保持为空，仍可按提交、路径和行号复查。
@@ -78,6 +88,10 @@
 `reading_sha256` 再把原句摘要与命题、出处、版本、阅读状态和适用条件绑定。维护者复核后可用 [`reading_digest(row)`](../scripts/review_evidence.py) 计算该条记录的新摘要。它能提示误换论文、误改版本或误升评级。能同时改动记录与摘要的人也能生成新的匹配值，故此检查不能替代独立复核或来源认证。
 
 ## English
+
+Use **Source finder** in the offline course to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) cover one bilingual passage for each of the 840 IDs outside the 29 arXiv papers represented in the claim ledger. The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
+
+Read `verdict_at_review` against the passage at review time. A record can support a narrow assertion, limit it, contradict the earlier text, or describe a bibliography entry only. The `passage` flag describes a textual change since `c4af676`. Check the source before extending any conclusion to other passages. For benchmark conditions, see the [catalog](../reports/catalog_readings.tsv) and [matrix guide](benchmark-sources.md).
 
 Run the commands at the top from the repository root. Queries and checks are offline. The upstream list joins every lock entry with [reading notes and experiment records](../reports/upstream_readings.json). A passage may cover only the license header. A missing experiment means `not_run`, with data and dependencies assessed separately. An installation or a successful run cannot establish metric agreement. Use the fetcher's `--verify` to inspect local pins and `--dry-run` to preview selection. The C9-08 example above must fail without the required opt-in.
 

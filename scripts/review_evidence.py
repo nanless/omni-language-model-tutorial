@@ -369,18 +369,31 @@ def main():
             ledger = read_json("reports/claim_readings.json")
             require(ledger.get("schema") == 2, "expected claim ledger schema 2")
             claims = claim_rows(ledger, docs, titles, repos)
+            from scripts.paper_readings import load_readings
+            primary_ids = {ARXIV.fullmatch(r["reference"])[1] for r in claims.values()
+                           if r["reference"] and r["review"] == "source_read"}
+            extra = load_readings(docs, titles, primary_ids)
             if args.reference:
                 result = lookup(args.reference, titles, hits, claims)
+                ref = ARXIV.fullmatch(result["reference"])
+                item = extra.get(ref[1])
+                if item and (not ref[2] or item["reference"] == ref[0]):
+                    result["paper_reading"] = item
             elif args.claim or args.list_claims:
                 result = claims if args.list_claims else claims[args.claim]
             elif args.coverage:
                 result = coverage(docs, hits, claims)
+                for base, reading in extra.items():
+                    result["papers"][base]["paper_reading"] = reading
+                result["counts"]["additional_readings"] = Counter(r["verdict_at_review"] for r in extra.values())
             else:
                 result = dict(offline_consistency="ok", upstreams=len(repos),
                               readings=Counter(r["source_review"] for r in repos.values()),
                               reproductions=Counter(r["reproduction"] for r in repos.values()),
                               files_read_in_part=sum(len(r["files"]) for r in repos.values()),
-                              indexed_titles=len(titles), claims=Counter(r["review"] for r in claims.values()))
+                              indexed_titles=len(titles), claims=Counter(r["review"] for r in claims.values()),
+                              primary_papers=len(primary_ids),
+                              additional_readings=Counter(r["verdict_at_review"] for r in extra.values()))
         print(json.dumps(result, ensure_ascii=False, indent=None if args.check else 2))
     except (KeyError, ValueError, TypeError, OSError) as exc:
         parser.error(str(exc))
