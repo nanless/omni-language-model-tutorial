@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1007,7 +1007,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <th scope="col">试听文件（2.40 s）</th>
 <th scope="col">$w_{\mathrm{cfg}}$</th>
 <th scope="col">RMS / Peak（dBFS）</th>
-<th scope="col">削波 / 高频占比</th>
+<th scope="col">削波 / 高频能量占比（≥ 2.4 kHz）</th>
 <th scope="col">精确时间段听辨提示</th>
 </tr>
 </thead>
@@ -1307,7 +1307,7 @@ P_{\mathrm{masked}}(k)
 <h3 id="sec-6-4-3">6.4.3 零样本声音转换与文本引导语音编辑（Vevo / Seed-VC / Step-Audio-EditX / VoiceCraft）</h3>
 <p>生产录音中经常出现“只改一句话里的两个词”“保留演员节奏但更换音色或情绪”的需求，演化出零样本声音转换（VC）与文本/指令语音编辑两条主线：</p>
 <ul>
-<li><strong>零样本声音转换（Voice Conversion, VC）</strong>：保留源语音内容与韵律，仅置换说话人音色。<strong>FreeVC</strong>（<code>arXiv:2210.15418</code>）借 WavLM 信息瓶颈与频谱缩放增强剥离源说话人特征；<strong>kNN-VC</strong>（Baas 等，<code>arXiv:2305.18975</code>，MIT）给出极简免训练对照——直接把源语音 WavLM 第 6 层帧向量替换为目标说话人特征库中的 $k$ 近邻平均再送入 HiFi-GAN；<strong>OpenVoice</strong>（<code>arXiv:2312.01479</code>）以可逆流音色转换器实现瞬时跨语种换声；<strong>Vevo / Vevo2</strong>（<code>arXiv:2502.07243</code>、<code>arXiv:2508.16332</code>）以自监督码本信息瓶颈统一口音转换、情绪模仿与歌声换声。<strong>Seed-VC</strong>（Liu，<code>arXiv:2411.09943</code>）结合扩散 Transformer 与条件流匹配实现低延迟语音/歌声转换，但<strong>商业合规硬预警（<code>L23</code>）</strong>：<code>Plachtaa/seed-vc</code> 采用 <strong><code>GPL-3.0</code> 强传染 Copyleft 许可</strong>，直接静态链接或打包进闭源商业产品将触发整包开源传染义务，须严格进程隔离或替换许可清晰底座。</li>
+<li><strong>零样本声音转换（Voice Conversion, VC）</strong>：保留源语音内容与韵律，仅置换说话人音色。<strong>FreeVC</strong>（<code>arXiv:2210.15418</code>）借 WavLM 信息瓶颈与频谱缩放增强剥离源说话人特征；<strong>kNN-VC</strong>（Baas 等，<code>arXiv:2305.18975</code>，MIT）给出极简免训练对照——直接把源语音 WavLM 第 6 层帧向量替换为目标说话人特征库中的 $k$ 近邻平均再送入 HiFi-GAN；<strong>OpenVoice</strong>（<code>arXiv:2312.01479</code>）以可逆流音色转换器实现瞬时跨语种换声；<strong>Vevo / Vevo2</strong>（<code>arXiv:2502.07243</code>、<code>arXiv:2508.16332</code>）以自监督码本信息瓶颈统一口音转换、情绪模仿与歌声换声。<strong>Seed-VC</strong>（Liu，<code>arXiv:2411.09943</code>）结合扩散 Transformer 与条件流匹配实现低延迟语音/歌声转换，但<strong>商业合规硬预警（<code>L23</code>）</strong>：<code>Plachtaa/seed-vc</code> 采用 <strong><code>GPL-3.0</code> 强 Copyleft 许可</strong>。用于闭源产品前，要按具体链接和分发方式核查许可义务，另行评估进程隔离或替换组件的方案。</li>
 <li><strong>文本引导与指令式语音编辑</strong>：传统严格因果 AR 模型只能看到编辑区左侧历史，无法看见右侧延续波形，导致编辑区右边界出现突兀音高断层。<strong>VoiceCraft</strong>（Peng 等，<code>arXiv:2403.16973</code>；注意其预训练权重为 <strong>CPML 非商用许可 <code>L24</code></strong>）提出巧妙的<strong>token 重排（Token Rearrangement）</strong>机制：把原声学网格 $\mathbf{C}_{0:T}$ 拆为左上下文 $\mathbf{L} = \mathbf{C}_{0:a}$、待改区间 $\mathbf{E} = \mathbf{C}_{a:b}$ 与右上下文 $\mathbf{R} = \mathbf{C}_{b:T}$，推理前将待改区间挪到序列最末尾：</li>
 </ul>
 <p id="eq-6-21" class="equation-anchor">$$\tilde{\mathbf{C}}_{\mathrm{VC}} = \bigl[\,\mathbf{L},\; \langle\mathrm{MASK}\rangle,\; \mathbf{R},\; \langle\mathrm{MASK}\rangle,\; \mathbf{E}_{\mathrm{new}},\; \langle\mathrm{END}\rangle\,\bigr] \tag{6-21}$$</p>
@@ -2065,7 +2065,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

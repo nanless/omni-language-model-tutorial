@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1525,7 +1525,7 @@ $$</p>
 <ol>
 <li><strong>先看左图 <code>(a)</code> 十大典型开源音频栈四层矩阵</strong>：顶部色块图例一目了然——<code>绿 PASS = 商用放行</code>，<code>红 BLOCK = 任一层阻断即整栈禁商</code>。前 4 行（<code>Qwen3-Omni</code>、<code>Gemma 4</code>、<code>PersonaPlex-7B</code> 与 <code>Pipecat</code>）四格全绿放行；后 6 行清晰示范 L1–L4 一票否决：例如 <code>F5-TTS</code> 命中 L2+L3 <code>Emilia</code>，<code>LiveKit Turn-Det</code> 脱离框架命中 L2「限LK用」，<code>LivePortrait</code> 命中 L4 <code>InsightFace</code>，<code>LTX-2</code> 超 <code>$10M</code> 命中 L2 营收限。</li>
 <li><strong>右图 (b)</strong> 的 251 条记录中，宽松许可 184 条、弱著佐权 4 条、非商用或研究 61 条、强著佐权 2 条、仅元数据 0 条。获取脚本默认选择前两类共 188 条，其余 63 条需显式选择。实际使用时仍须核对四层条件。</li>
-<li><strong>对照自动化验证（<code>E14-10</code> 与 <code>E14-11</code>）</strong>：在商用 Pipecat 测试中 8 组常见搭配有 5 组被精确拦截（注：<code>E14-10</code> 拦截的是旧离线 <code>Sortformer v1</code>，升级 <code>v2/v2.1</code> 即放行）；策略扫参则证实 <code>LTX-2</code> 从 300 万美元（<code>WARN</code>）跨过 1,000 万美元（<code>BLOCK</code>）的动态翻转——把规则写进 CI 远比人工翻邮件可靠。</li>
+<li><strong>对照自动化验证（<code>E14-10</code> 与 <code>E14-11</code>）</strong>：在商用 Pipecat 测试中 8 组常见搭配有 5 组被精确拦截（注：<code>E14-10</code> 拦截的是旧离线 <code>Sortformer v1</code>，升级 <code>v2/v2.1</code> 即放行）。在 <code>LTX-2</code> 教学规则下，年营收取 300 万美元时返回 <code>WARN</code>，取 2,500 万美元时返回 <code>BLOCK</code>。</li>
 </ol>
 <hr />
 <h2 id="sec-14-6">14.6 硬约束帕累托选型树与四大真实工程场景验收</h2>
@@ -2230,7 +2230,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

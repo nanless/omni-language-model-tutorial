@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -574,7 +574,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>上线阻断门禁（任一未过即回滚）：</p>
+<p>任一上线门禁未通过时，暂停发布。若该版本已部署，则回滚。</p>
 <ul>
 <li><strong>实战一</strong>：双声道 V2V <code>p50 &lt;= 320 ms</code>、<code>p95 &lt;= 400 ms</code>、<code>p99 &lt;= 550 ms</code>，打断停播 <code>&lt;= 250 ms</code>，回馈误打断 <code>&lt; 5%</code>，$\mathrm{ERLE} \ge 20\ \mathrm{dB}$，前缀缓存命中 <code>&gt;= 80%</code>。</li>
 <li><strong>实战二</strong>：四红线 + 第五合规门禁全通——红线 1 配对盲听 CMOS 下界 <code>&gt;= -0.05</code>；红线 2 锁定归一化双语 <code>MER &lt;= 8.0%</code> 且改善至少 1 个百分点、纯文本退化 <code>&lt;= 1.5 pp</code>、四声 $f_0 \lt  50\ \mathrm{cents}$ 且 <code>SIM-o &gt;= 0.75</code>；红线 3 帧移 $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ 且 <code>TTFA p95 &lt;= 400 ms</code>；红线 4 量化后 SER 降幅 <code>&lt;= 2.0 pp</code>、SI-SDR 跌落 <code>&lt;= 1.5 dB</code> 且声码器末层保 FP16/FP32；第五门禁零 <code>NC</code>/<code>GPL-3.0</code> 且重编码水印存活。</li>
@@ -592,7 +592,7 @@ window.MathJax = {
 <li>§2.5 干跑闭环：<code>fillers_emitted = ["Checking now."]</code>，<code>stale_mcp_result.status = "superseded"</code>，<code>fresh_mcp_result.status = "ok"</code>，<code>dry_run_passed = true</code>。</li>
 </ul>
 </blockquote>
-<p>本工坊采用 100% 商用宽松栈：<code>Pipecat</code>（BSD-2-Clause）+ <code>Silero VAD v5</code>（MIT）+ <code>Smart-Turn v3</code>（BSD-2-Clause，8 MB ONNX）+ <code>mcp</code>（MIT）。若团队已用 LiveKit SFU/SIP，可按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1 切至 <code>livekit-agents</code>（注意 <code>livekit/turn-detector</code> 仅限 LiveKit 生态内使用）。</p>
+<p>本工坊采用 100% 商用宽松栈：<code>Pipecat</code>（BSD-2-Clause）+ <code>Silero VAD v5</code>（MIT）+ <code>Smart-Turn v3</code>（BSD-2-Clause，8 MB ONNX）+ <code>mcp</code>（MIT）。若团队已用 LiveKit SFU/SIP，可按 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.1 切至 <code>livekit-agents</code>（注意 <code>livekit/turn-detector</code> 权重仅限在 LiveKit Agents 框架内使用）。</p>
 <h3 id="sec-2-1">2.1 隔离环境搭建与版本锁定（<code>[C-隔离环境复现配方]</code>）</h3>
 <pre><code class="language-bash">mkdir -p ~/omni-capstone/ws1 &amp;&amp; cd ~/omni-capstone/ws1
 uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
@@ -2050,7 +2050,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

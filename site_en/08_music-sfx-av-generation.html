@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1069,7 +1069,7 @@ window.MathJax = {
 </li>
 <li><strong>Industrial arbitrary-length Foley and representation alignment (late 2025–2026)</strong>:<ul>
 <li><strong>Kling-Foley</strong> (Wang et al., Kuaishou, <code>arXiv:2506.19774</code>): uses MM-DiT and conditional flow matching for Foley generation, conditioned on clip start time and duration. The team released <strong><code>Kling-Audio-Eval</code></strong> and notes that clips over 20 seconds can drift out of sync.</li>
-<li><strong>HunyuanVideo-Foley</strong> (Shan et al., Tencent, <code>arXiv:2508.16930</code>): builds a hybrid DiT ($N_1$ multimodal + $N_2$ audio-only blocks) over 48 kHz <strong>DAC-VAE</strong> latents using SigLIP-2 and CLAP, adding <strong>ATST-Frame REPA</strong> alignment <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> so visual gradients never drown acoustic detail. It achieves <code>FD_PANNs 6.07</code> / <code>PQ 6.12</code> / <code>DeSync 0.54 s</code> on <code>Kling-Audio-Eval</code> and <code>MOS-Q 4.14</code> / <code>MOS-T 4.15</code> on <code>MovieGen-Audio-Bench</code>. <strong>Compliance Alert (<code>L18</code>)</strong>: its license <strong>explicitly prohibits use in the EU, UK, and South Korea</strong> plus a 100M MAU cap.</li>
+<li><strong>HunyuanVideo-Foley</strong> (Shan et al., Tencent, <code>arXiv:2508.16930</code>): builds a hybrid DiT ($N_1$ multimodal + $N_2$ audio-only blocks) over 48 kHz <strong>DAC-VAE</strong> latents using SigLIP-2 and CLAP, adding <strong>ATST-Frame REPA</strong> alignment <a class="eq-ref" href="#eq-8-9">Eq. (8-9)</a> to reduce the risk of visual gradients overwhelming acoustic detail. It achieves <code>FD_PANNs 6.07</code> / <code>PQ 6.12</code> / <code>DeSync 0.54 s</code> on <code>Kling-Audio-Eval</code> and <code>MOS-Q 4.14</code> / <code>MOS-T 4.15</code> on <code>MovieGen-Audio-Bench</code>. <strong>Compliance Alert (<code>L18</code>)</strong>: its license <strong>explicitly prohibits use in the EU, UK, and South Korea</strong> plus a 100M MAU cap.</li>
 <li><strong>Mirelo SFX 2.0 (Commercial Production Note, Oct 2026)</strong>: no public paper; exemplifies studio 10-minute frame-locked Foley with <strong>Preserve Speech</strong>, negative prompting, and multi-stem DAW export.</li>
 </ul>
 </li>
@@ -1401,7 +1401,7 @@ Variable-length unaligned modality -&gt; route via Cross-Attention:
 <tr>
 <td><strong>OT-CFM + AdaLN-Zero + Dual-CFG</strong></td>
 <td>$10\text{–}25$ step NAR full-band SFX &amp; music generation</td>
-<td>Pushing $w_{\mathrm{cfg}} > 7$ drives latents off manifold into VAE clipping; $>3$ precisely timed overlapping events trigger omissions or swaps</td>
+<td>Pushing $w_{\mathrm{cfg}} > 7$ drives latents off manifold into VAE clipping; $>3$ precisely timed overlapping events can trigger omissions or swaps</td>
 <td>Lock $w_{\mathrm{cfg}} \in [2.5, 5.0]$ sweet spot; add ThinkSound CoT scripts or explicit timestamps, and audit <code>L17/L19</code> licenses</td>
 </tr>
 <tr>
@@ -2023,7 +2023,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

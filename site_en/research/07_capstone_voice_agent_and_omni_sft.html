@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -580,7 +580,7 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>Hard release gates (any single failure blocks launch):</p>
+<p>If any release gate fails, block the launch. If the version is already deployed, roll it back.</p>
 <ul>
 <li><strong>Workshop 1</strong>: Edge stereo V2V <code>p50 &lt;= 320 ms</code>, <code>p95 &lt;= 400 ms</code>, <code>p99 &lt;= 550 ms</code>, barge-in stop <code>&lt;= 250 ms</code>, backchannel false-interruption <code>&lt; 5%</code>, single-talk $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, and prefix-cache hit <code>&gt;= 80%</code>.</li>
 <li><strong>Workshop 2</strong>: All Four Red Lines plus Gate 5 pass—Red Line 1 blind paired CMOS lower CI <code>&gt;= -0.05</code>; Red Line 2 pinned-normalizer bilingual <code>MER &lt;= 8.0%</code> and a gain of at least 1 pp, text drop <code>&lt;= 1.5 pp</code>, Mandarin $f_0 \lt  50\ \mathrm{cents}$, and <code>SIM-o &gt;= 0.75</code>; Red Line 3 hop $\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$ and <code>TTFA p95 &lt;= 400 ms</code>; Red Line 4 quantized SER drop <code>&lt;= 2.0 pp</code>, SI-SDR drop <code>&lt;= 1.5 dB</code>, and FP16/FP32 vocoder tails; Gate 5 zero <code>NC</code>/<code>GPL-3.0</code> and watermark survives transcoding.</li>
@@ -1947,7 +1947,7 @@ if __name__ == &quot;__main__&quot;:
     print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
 </code></pre>
 <h3 id="sec-3-4">3.4 Production Quantized Deployment: Cloud FP8 &amp; Edge Fallback (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Deploy Thinker linear layers in FP8 while keeping audio encoders and vocoder tail layers in BF16/FP16, paired with local edge failover for WAN jitter or quota trips:</p>
+<p>After the audit passes, use FP8 only for the Thinker’s linear layers in the cloud. Keep the audio encoder and final vocoder layers in BF16/FP16 and provide local fallback for network jitter.</p>
 <pre><code class="language-bash"># Cloud A: vLLM-Omni FP8 server + Prometheus SLO check (alert if TTFA p95 &gt; 400 ms)
 CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_merged \
   --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
@@ -2069,7 +2069,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

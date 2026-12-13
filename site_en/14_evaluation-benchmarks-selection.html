@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1534,7 +1534,7 @@ $$</p>
 <ol>
 <li><strong>Panel <code>(a)</code> 4-layer blocking matrix across 10 open stacks</strong>: As the top legend states, <code>Green PASS = commercial-OK | Red BLOCK = any layer blocks full stack</code>. The top 4 stacks (<code>Qwen3-Omni / Qwen2.5-7B</code>, <code>Gemma 4</code>, <code>PersonaPlex-7B</code>, <code>Pipecat + Smart-Turn v3</code>) pass all four layers. The bottom 6 show exact single-layer vetoes: <code>F5-TTS</code> fails L2+L3 (<code>Emilia</code>), <code>LiveKit Turn-Det (External)</code> fails <strong>L2 (<code>LK Only</code>)</strong>, <code>TEN-VAD (Commercial Edge)</code> fails L1 (<code>Non-OSI</code>) and L2 (<code>No Compete</code>), <code>LivePortrait</code> fails L4 (<code>InsFace</code>), and <code>LTX-2 (&gt;$10M Annual Rev)</code> fails <strong>L2 (<code>Rev Cap</code>)</strong>.</li>
 <li><strong>Panel (b)</strong> counts 251 records. The inventory includes 184 permissive, 4 weak copyleft, 61 noncommercial or research, 2 strong copyleft and 0 metadata-only entries. The fetcher selects 188 by default and requires explicit selection for 63. Review all four layers for the intended use.</li>
-<li><strong>CI gate validation (<code>E14-10</code>, <code>E14-11</code>)</strong>: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline <code>Sortformer v1</code>, cleared upon upgrading to <code>v2/v2.1</code>); policy sweeps confirm <code>LTX-2</code> flips dynamically from <code>WARN</code> (USD 3M ARR) to <code>BLOCK</code> (&gt;USD 10M ARR).</li>
+<li><strong>CI gate validation (<code>E14-10</code>, <code>E14-11</code>)</strong>: In commercial Pipecat tests, 5 of 8 common stacks are blocked (specifically legacy offline <code>Sortformer v1</code>, cleared upon upgrading to <code>v2/v2.1</code>). The <code>LTX-2</code> exercise returns <code>WARN</code> at USD 3M ARR and <code>BLOCK</code> at USD 25M ARR.</li>
 </ol>
 <hr />
 <h2 id="sec-14-6">14.6 Hard-Constraint Pareto Selection Tree and Four Real-World Engineering Acceptance Scenarios</h2>
@@ -1843,7 +1843,7 @@ $$</p>
 <ol>
 <li><strong>Asymmetric or unsafe text normalization corrupts WER</strong>: Normalizing only one side—or applying English whitespace regexes to code-switched speech—can inject over 40 percentage points of fake WER onto semantically identical transcripts (always apply bilateral normalization and report MER).</li>
 <li><strong>Speaker label permutations destroy multi-speaker WER</strong>: Scoring multi-speaker meetings by raw channel ID without minimum-permutation search can inflate a 4% real error above 70% from a single label swap (always use MeetEval <code>cpWER</code>).</li>
-<li><strong>Cross-panel absolute MOS comparisons fail</strong>: Placing the same system inside weaker vs. stronger listening panels induces 0.5–0.8 points of phantom MOS drift from Range-Equalizing Bias (restrict cross-system tests to within-panel CMOS / MUSHRA or arena CIs).</li>
+<li><strong>Cross-panel absolute MOS comparisons fail</strong>: Placing the same system inside weaker vs. stronger listening panels induces 0.5–0.8 points of phantom MOS drift from Range-Equalizing Bias (compare systems using CMOS or MUSHRA within the same listening panel).</li>
 <li><strong><code>SIM-r</code> codec coloration causes rank inversion</strong>: Comparing generated speech against codec-resynthesized prompts inflates lossy codecs via shared $\beta_{\mathrm{col}}^2$ coloration, letting weaker codecs outscore faithful ones (compare models only via <code>SIM-o</code>).</li>
 <li><strong>High-fidelity UTMOS inversion &amp; Audio-LLM acoustic blindness</strong>: Above MOS <code>4.1</code>, UTMOS rank correlation with humans can invert negative; text-dominated Audio-LLM judges suffer &gt;80% text hijacking on audio-text conflicts and heavy first-position bias.</li>
 <li><strong>Window-normalized RTF fabricates fake real-time</strong>: Dividing streaming compute by window duration $D_{\mathrm{win}}$ instead of hop duration $D_{\mathrm{hop}}$ understates load by $D_{\mathrm{win}} / D_{\mathrm{hop}}$, letting stalling systems ($\mathrm{RTF}_{\mathrm{hop}} > 1$) falsely pass.</li>
@@ -2283,7 +2283,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

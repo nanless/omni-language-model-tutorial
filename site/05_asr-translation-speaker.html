@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -989,7 +989,7 @@ P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothi
 <p>可以从三个角度排查非语音幻觉。首先，声学依据薄弱时，可检查解码器是否过度依赖已生成文本。其次，<strong>Calm-Whisper</strong>（Wang et al., <code>arXiv:2505.12969</code>）在 Whisper-large-v3 的 20 个解码器自注意力头编号中选出 1、6、11。联合屏蔽后，UrbanSound8K 幻觉率从 $99.97\%$ 降至 $24.10\%$，但 LibriSpeech test-clean 词错率从 $2.12\%$ 升至 $3.57\%$。最后，若静音被编码成高度重复的帧，可检查<strong>归纳头</strong>是否在按 <code>[A][B]…[A] → 预测 [B]</code> 的模式续写。</p>
 <p>针对上述机理，生产与前沿界形成了三层递进防线：</p>
 <ol>
-<li><strong>前端 VAD 门控与局部头微调</strong>：在一切 AED / LLM-ASR 之前串联轻量化神经 VAD（如 Silero VAD、FSMN-VAD 或 FireRedVAD）切除长静音，并在噪声段关闭跨窗历史提示 <code>condition_on_previous_text=False</code>。若需保留单模型能力，Calm-Whisper 冻结 $99\%$ 以上参数，仅对定位出的 3 个异常自注意力头用平衡非语音数据微调，在几乎不损正常 WER 的前提下消除静音幻觉。</li>
+<li><strong>前端 VAD 门控与局部头微调</strong>：在一切 AED / LLM-ASR 之前串联轻量化神经 VAD（如 Silero VAD、FSMN-VAD 或 FireRedVAD）切除长静音，并在噪声段关闭跨窗历史提示 <code>condition_on_previous_text=False</code>。若需保留单模型能力，Calm-Whisper 冻结 $99\%$ 以上参数，仅对定位出的 3 个异常自注意力头用平衡非语音数据微调，在正常语音 WER 变化很小的情况下抑制静音幻觉。</li>
 <li><strong>推理期注意力探针与噪声置信度校准</strong>：Waldendorf 等人（Findings ACL 2026）基于解码期实时注意力分布构造轻量探针，包括落于音频键上的注意力质量占比 $\mathrm{AUDIORATIO}$ 与归一化音频注意力熵 $\mathrm{AUDIOENTROPY}$：</li>
 </ol>
 <p id="eq-5-13" class="equation-anchor">$$\begin{aligned}
@@ -1442,7 +1442,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <tr>
 <td><strong>固定 Wait-$k$、跨语配音与标准 AL</strong></td>
 <td>语序相近语言对且译文等长</td>
-<td>SOV↔SVO 语对上低 $k$ 必诱发动词盲猜；<code>AL_ref/AL_hyp</code> 可被译文长度操纵出负滞后；无等时与解耦控制的配音会出现音画错位或口音泄漏</td>
+<td>从 SOV 译向 SVO 时，若 $k$ 太小，可能在听到源句动词前就要译出动词；<code>AL_ref/AL_hyp</code> 可被译文长度操纵出负滞后；无等时与解耦控制的配音会出现音画错位或口音泄漏</td>
 <td>改用 AlignAtt、EMMA、Hibiki-Zero 或 Seed-LiveInterpret 2.0，配合等时长度控制与内容-音色解耦；统一以 <code>SimulEval</code> + <code>LAAL</code> + <code>BLASER 2.0</code> 评测</td>
 </tr>
 <tr>
@@ -2079,7 +2079,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="04_multistream-omni-architectures.html">← 第 4 章 · 多流自回归与全模态主干架构</a><a href="06_tts-speech-generation.html">第 6 章 · 语音合成、零样本克隆与对话式发声 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

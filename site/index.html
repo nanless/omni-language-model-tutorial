@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>导读与导航 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -2181,10 +2181,10 @@ window.MathJax = {
 </ul>
 <h3 id="h3-五大前沿专题与附录工具箱-第-15-19-章-附录-a-b-c">五大前沿专题与附录工具箱（第 15 ～ 19 章、附录 A/B/C）</h3>
 <ul>
-<li><strong><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 空间音频、麦克风阵列前端衔接与生成式语音增强</a></strong>：回答“前端降噪为何反而让识别率变差”。读完后，你能用观测回混兼顾听感与识别，理解一阶全景声（FOA）三维方位与单声道坍缩，并看清助听器 5 ms 梳状滤波红线。</li>
+<li><strong><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 空间音频、麦克风阵列前端衔接与生成式语音增强</a></strong>：回答“前端降噪为何反而让识别率变差”。读完后，你能评估观测回混对听感与识别的影响，理解一阶全景声（FOA）三维方位与单声道坍缩，并用梳状滤波模型解释开放式助听器示例中小于 5 ms 的处理预算。</li>
 <li><strong><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 无 Tokenizer 连续潜空间与离散扩散音频语言模型</a></strong>：探索离散量化之外的下一代路线。读完后，你能明白为何连续自回归需要噪声注入稳态，以及离散掩码扩散与块扩散如何兼顾并行编辑与流式输出。</li>
 <li><strong><a href="17_safety-watermarking-privacy.html">第 17 章 · 安全越狱、局部伪造定位、神经水印与合规治理</a></strong>：守护语音 AI 的安全底线。读完后，你能辨识声学越狱与局部拼接伪造，理解波形水印为何会被编解码洗白而潜空间水印能存活，并对照全球音频合规要点。</li>
-<li><strong><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></strong>：把声音接入画面、屏幕操控与物理机器人。读完后，你能掌握唇形同步容差窗口、长时音画时钟漂移校准，以及机械臂接触听觉与 50 ms 语音急停安全环。</li>
+<li><strong><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</a></strong>：把声音接入画面、屏幕操控与物理机器人。读完后，你能掌握唇形同步容差窗口、长时音画时钟漂移校准，以及机械臂接触听觉与语音急停。在第 18 章的算例中，小于 50 ms 的预算只用于本地检测，实际停止还需计入采帧、控制总线与减速时间。</li>
 <li><strong><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 临床、神经与科学声学</a></strong>。检查静音端点会不会误切口吃停顿，讨论脑机无声语音、鸟鸣混叠与工业轴承异响诊断的证据边界。</li>
 <li><strong><a href="20_appendix-symbols-math.html">附录 A · 全局符号、张量轴序、双语词典与数值陷阱</a></strong>：常备案头词典。遇到陌生记号、跨开源仓张量维度转置或归一化公式打架时，直接翻表对照。</li>
 <li><strong><a href="21_appendix-guide.html">附录 B · 领域地图、六级排障树与综合实战规格</a></strong>：线上值班救火手册。出现首响飙升、回声自打断、金属电流声或识别掉点时，按六级排障树逐层定位根因。</li>
@@ -2375,7 +2375,7 @@ window.MathJax = {
 <li><strong>多模态时空对齐主线</strong>：不同模态帧率各异时怎么放进同一条序列？第 4 章对比展平、并行、Delay Pattern、RQ-Transformer 与 3D TMRoPE，第 8 章与第 18 章进一步延伸至音画同步与多时钟锁相。</li>
 <li><strong>生成范式演化主线</strong>：语音与音频生成沿着“离散自回归 → OT-CFM 直线流匹配 → 少步蒸馏 → 无 Tokenizer 连续与离散扩散”持续演进，贯穿第 6、8、13、16 章。</li>
 <li><strong>全双工时序与状态回滚主线</strong>：让 AI 像人一样聊天，需要“前端 AEC 压回声 → 语义端点判断说完没有 → DUAL 态放行附和词 → 真实插话 150 ms 收声并按已播毫秒裁剪历史”四环紧扣（第 11～12 章）。</li>
-<li><strong>数据治理与奖励对齐主线</strong>：模型上限先由数据纯度决定（第 9 章清洗去重），再靠后训练对齐补齐表达力与克制感（第 10 章化解 GRPO 零方差坍塌、DiffRO 温度震荡与单 WER reward hacking）。</li>
+<li><strong>数据治理与奖励对齐主线</strong>：模型上限先由数据纯度决定（第 9 章清洗去重），再靠后训练对齐补齐表达力与克制感（第 10 章讨论 GRPO 零方差坍塌、DiffRO 在低温下的梯度方差增大与单 WER reward hacking）。</li>
 <li><strong>评测红线与工程经济主线</strong>：任何漂亮分数都要先过四条评测红线与四层许可审查（第 14 章），再代入每分钟通话成本、GPU 显存带宽与盈亏平衡公式检验能否真正上线（第 12、13 章）。</li>
 <li><strong>物理世界与长尾人群边界主线</strong>：真实语音不在安静录音棚里。第 15、17、18、19 章把模型拉回混响房间、对抗伪造、物理机器人、口吃病理与自然界声景，补全真实落地的最后一公里。</li>
 </ol>
@@ -2586,7 +2586,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

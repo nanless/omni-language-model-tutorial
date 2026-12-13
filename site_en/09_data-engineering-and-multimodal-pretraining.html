@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -901,7 +901,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-9-2-3">9.2.3 Four-Layer Data Licensing &amp; Voice-Consent Provenance Gates</h3>
-<p>The most frequent commercial compliance failure in open audio occurs when a repository ships under Apache-2.0 or MIT code while inheriting non-commercial or copyleft restrictions from upstream audio or teacher weights. Following the <strong>Four-Layer Licensing Framework</strong> in Chapter 14 §14.5 and <code>HB-06 §3</code>, every shard must compile four provenance fields into a hard CI gate before tokenization:</p>
+<p>A commercial compliance risk can be easy to miss when a repository ships under Apache-2.0 or MIT code while inheriting non-commercial or copyleft restrictions from upstream audio or teacher weights. Following the <strong>Four-Layer Licensing Framework</strong> in Chapter 14 §14.5 and <code>HB-06 §3</code>, every shard must compile four provenance fields into a hard CI gate before tokenization:</p>
 <ol>
 <li><strong>Layer 1 (Curation &amp; Training Code License)</strong>: Tools such as <code>Emilia-Pipe</code> (MIT), <code>ms-swift</code> (Apache-2.0), and <code>Lhotse</code> (Apache-2.0). Permissive tooling never grants commercial rights over output data.</li>
 <li><strong>Layer 2 (Teacher Pseudo-Labeler &amp; Preprocessor Weights)</strong>: Verify whether diarization, separation, or ASR teachers restrict commercial training on synthetic outputs. <strong><code>Streaming Sortformer v2</code></strong> (<code>arXiv:2507.18446</code>) is <strong>CC-BY-4.0</strong> (<code>v2.1</code> uses the NVIDIA Open Model License) and <code>pyannote/speaker-diarization-3.1</code> is <strong>MIT</strong> (<code>community-1</code> is CC-BY-4.0)—both commercially clean, unlike non-commercial offline <code>Sortformer v1</code>.</li>
@@ -1216,7 +1216,7 @@ $$</p>
 </ol>
 </blockquote>
 <h3 id="sec-9-3-3">9.3.3 Sharded Streaming I/O, Dynamic Bucketing &amp; Leak-Free Packing</h3>
-<p>Curated million-hour corpora span tens to hundreds of terabytes. Feeding millions of loose <code>.wav</code> files straight into a PyTorch <code>DataLoader</code> immediately triggers two throughput bottlenecks: <strong>filesystem metadata IOPS starvation</strong> from random opens, and <strong>quadratic attention padding waste</strong> from mixing 4-second and 40-second clips inside fixed batches.</p>
+<p>Curated million-hour corpora span tens to hundreds of tebibytes (TiB). Feeding millions of loose <code>.wav</code> files straight into a PyTorch <code>DataLoader</code> immediately triggers two throughput bottlenecks: <strong>filesystem metadata IOPS starvation</strong> from random opens, and <strong>quadratic attention padding waste</strong> from mixing 4-second and 40-second clips inside fixed batches.</p>
 <p>For the I/O budget in <code>E09-08</code>, 100,000 clips averaging 256 KiB each occupy 25,000 MiB, about 24.41 GiB. Three random metadata operations per file give 300,000 operations. A volume sustaining 3,000 operations per second needs 100 s for metadata alone. Even ignoring payload transfer time, the effective rate cannot exceed 25,000 / 100 = 250 MiB/s.</p>
 <p>Sequential sharding with WebDataset or Lhotse Shar (Żelasko et al., <code>arXiv:2110.12561</code>) groups 1,000 clips and their metadata per shard. Opening 100 shards at 0.5 ms each takes 0.05 s. At 1,200 MiB/s the total is about 25,000 / 1,200 + 0.05 = 20.8833 s. The effective rate is 1,197.13 MiB/s, about 4.79 times the loose-file estimate.</p>
 <p>On disk, a <code>~256 MiB</code> <code>WebDataset</code> shard lays paired audio payloads and JSON metadata back to back so each worker opens one handle and streams sequentially:</p>
@@ -1481,7 +1481,7 @@ $$</p>
 <ol>
 <li><strong>Stage 1 (Encoder–Projector Alignment Warmup)</strong>: Freeze the text LLM backbone completely and train audio encoders, vision encoders, and cross-modal projectors on ASR, audio captions, and image-text pairs. Computing cross-entropy strictly on text tokens aligns acoustic geometry before unfreezing prevents gradient shock.</li>
 <li><strong>Stage 2 (Four-Modality Interleaved Continual Pretraining)</strong>: Unfreeze the backbone (or route via sparse MoE / MoLoRA adapters), combining unsupervised audio, synchronized A/V streams, interleaved speech-text, and <strong><code>45%–55%</code> pure text replay</strong> while expanding context from <code>8k</code> toward <code>32k</code>, <code>256k</code>, or <code>1M+</code> tokens.</li>
-<li><strong>Stage 3 (Talker &amp; Acoustic Codec LM Pretraining)</strong>: For native speech output, train a decoupled Talker or Depth Transformer under a frozen Thinker to predict discrete acoustic codebooks from semantic hidden states or Inner Monologue prefixes.</li>
+<li><strong>Stage 3 (Talker &amp; Acoustic Codec LM Pretraining)</strong>: For native speech output, freeze the Thinker or decouple it from speech-output training. Train the Talker or Depth Transformer independently to predict discrete acoustic codebooks from semantic hidden states or Inner Monologue prefixes.</li>
 <li><strong>Stages 4–5 (Multimodal/Duplex SFT &amp; RL Alignment)</strong>: Covered in Chapter 10—establishing spoken chat conventions and turn boundaries before aligning reasoning and prosody via offline preference optimization, verifiable RL, and Rubric generative-RM Audio RLHF.</li>
 </ol>
 <p>Beginners often ask which modules stay frozen and what learning rates apply in each stage. The quick-reference matrix below summarizes standard industrial settings:</p>
@@ -2210,7 +2210,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

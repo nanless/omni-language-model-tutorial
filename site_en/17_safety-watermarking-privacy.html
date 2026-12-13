@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1087,7 +1087,7 @@ s_{t-1}, & \text{otherwise},
 <figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures_en/fig135_concept_latent_watermark_compliance.png" title="Open full-size figure"><img alt="Figure 135: Post-Hoc Waveform Watermarks Washed by Neural Codecs vs. Codec-Latent and Token-Native Watermarks Surviving Re-Encoding, Paired with Global Compliance Pointer" src="../figures_en/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>Figure 135: Post-Hoc Waveform Watermarks Washed by Neural Codecs vs. Codec-Latent and Token-Native Watermarks Surviving Re-Encoding, Paired with Global Compliance Pointer</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-135">Figure 135</a></strong> across <code>(a) → (b) → bottom compliance bar</code>:</p>
 <ol>
-<li><strong>Left panel <code>(a)</code> (Post-hoc waveform watermark: <code>AudioSeal / WavMark / SynthID</code>)</strong>: An external encoder adds weak high-frequency residuals without touching TTS weights. The red center box exposes the <code>AudioMarkBench</code> failure—EnCodec/Mimi quantization erases jagged residuals into a smooth curve, collapsing detection from the high teal bar to the washed red bar.</li>
+<li><strong>Left panel <code>(a)</code> (Post-hoc waveform watermark: <code>AudioSeal / WavMark / SynthID</code>)</strong>: An external encoder can watermark the waveform without changing TTS weights. The red box and bars illustrate a possible drop in detection after re-encoding. <code>AudioMarkBench</code> reports high false-negative rates for some EnCodec configurations. Mimi requires separate testing.</li>
 <li><strong>Right panel <code>(b)</code> (Latent / token-native watermark: <code>Latent-Mark / NeuMark / Redwing</code>)</strong>: Generation-time red-green biases or graph-Laplacian partitions embed marks inside core speech tokens and latent manifolds; after MP3/Opus or neural codec re-encoding, manifold statistics and $z$-tests still pass robustly (blue bar closely tracks teal).</li>
 <li><strong>Bottom compliance capsule</strong>: EU (<code>EU AI Act</code>), California (<code>CA SB 942</code>), and China (<code>GB 45438</code>) all converge on dual-layer provenance (<code>C2PA metadata + robust WM</code>); full dates and penalty ceilings follow in §17.5.3.</li>
 </ol>
@@ -2008,7 +2008,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

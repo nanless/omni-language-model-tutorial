@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1143,7 +1143,7 @@ $$</p>
 <p>与之不同，<strong>Step-Audio-R1.5</strong>（<code>arXiv:2604.25719</code>，32B 闭源权重；仅代码与评测集采用 Apache-2.0）直击纯 RLVR 的<strong>“可验证奖励陷阱”</strong>：当奖励函数只考核客观标准答案时，模型会把连续丰富的声学语境压扁为僵硬文本标签，退化为缺乏韵律温度与多轮沉浸感的“机械答题器”。</p>
 <p>为此，Step-Audio-R1.5 转向基于评分细则的<strong>生成式奖励模型音频 RLHF</strong>（算法归口第 10 章 §10.5），在 8 项推理与感知套件上取得 <strong><code>77.97</code></strong> 综合均分，其中 <strong><code>MMSU</code></strong> 达 <strong><code>79.03</code></strong>、<strong><code>Big Bench Audio</code></strong> 达 <strong><code>98.30</code></strong>、<strong><code>MMAU</code></strong> 达 <strong><code>77.90</code></strong>、<strong><code>Audio MultiChallenge</code></strong>（<code>arXiv:2512.14865</code>）达 <strong><code>41.15%</code></strong>。需要说明，<code>77.97</code> 是 8 榜均分，与前文 Step-Audio-R1 在 5 项语音到文本推理套件上的 <code>83.6</code> 属于不同口径，二者不可相减。</p>
 <ol start="2">
-<li><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）——免推理冷启动的渐进涌现</strong>。传统音频推理模型往往先依赖昂贵的合成思维链做监督冷启动。Audio-DeepThinker 设计了两阶段渐进可验证奖励课程（外接混合推理相似度与答案判别信号，优化算法归口第 10 章），在<strong>零人工或合成思维链 SFT 数据</strong>的前提下诱导出高质量声学思考过程；更值得注意的是，其内部机理分析发现，这种对齐并非改写底层声学感知，而是精准重塑了高层稀疏专家（MoE）的门控路由。</li>
+<li><strong>Audio-DeepThinker（<code>arXiv:2604.18187</code>）与两阶段推理训练</strong>。研究者从已做指令微调的模型出发，无需另做思维链监督微调。第一阶段在基础音频问答中用混合奖励比较生成推理链与参考推理链，第二阶段在更难的声学样本上仅用语言模型评分。优化算法见第 10 章。作者的分析显示，主要变化集中在高层稀疏专家（MoE）的门控路由。</li>
 <li><strong>Audio-R1（<code>arXiv:2610.34609</code>）——把自监督声学任务转化为免费可验证奖励</strong>。高质量音频推理标注稀缺且昂贵，而 Audio-R1 提出了一个巧妙的闭环：直接把三项经典自监督声学构造任务——<strong>声音身份辨别（Identity Detection）</strong>、<strong>掩码声学区域修复（Region Inpainting）</strong>与<strong>片段时序重排（Temporal Ordering）</strong>——改造成零人工标注、零裁判大模型成本的自动可验证问答奖励。模型在攻克这些纯声学硬任务的过程中被迫紧盯物理信号本身，所习得的声学推理能力直接零样本泛化至未见过的下游音频问答榜单。</li>
 </ol>
 <h3 id="sec-7-4-4">7.4.4 长时序音频 CoT、多跳失配与音视频冲突推理</h3>
@@ -1422,7 +1422,7 @@ $$</p>
 \mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_{\perp}
 \tag{7-19}
 $$</p>
-<p>即可在几乎零扰动良性音频表征的前提下恢复对有害音频指令的安全校准；配套噪声鲁棒推理加固见 <code>Rebellion</code>（<code>arXiv:2511.09682</code>），更完整的语音安全与深度伪造治理归口第 17 章。而 <strong><code>Steering Where to Listen</code></strong>（<code>arXiv:2606.11400</code>）则保持同一段音频不变、仅对比不同文本指令的隐状态差值作为干预向量，在不更新任何权重的情况下直接牵引解码器时间注意力对准正确声音事件区间。</p>
+<p><a class="eq-ref" href="#eq-7-19">式 (7-19)</a> 的投影在分母非零时保留隐状态在所选良性子空间上的分量。对正常音频理解的实际影响仍需评测。配套噪声鲁棒推理加固见 <code>Rebellion</code>（<code>arXiv:2511.09682</code>），更完整的语音安全与深度伪造治理归口第 17 章。而 <strong><code>Steering Where to Listen</code></strong>（<code>arXiv:2606.11400</code>）则保持同一段音频不变、仅对比不同文本指令的隐状态差值作为干预向量，在不更新任何权重的情况下直接牵引解码器时间注意力对准正确声音事件区间。</p>
 <p>实验 <code>E07-16</code> 在 8 维空间中叠加 12 个稀疏声学概念，训练 20 维过完备 <code>AudioSAE</code>：重构解释方差 $R^2 = 0.9628$，平均活跃特征数 $L_0 = 3.638$，单义方向恢复平均余弦相关性 <strong><code>MCC = 0.9660</code></strong>。仅对单条幻觉潜变量施加<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> 干预（$\alpha = -0.15$），非人声幻觉触发率从 <code>1.000</code> 骤降至 <strong><code>0.050</code></strong>（相对降幅 <strong><code>95.0%</code></strong>），同时干净语音保留率维持 <strong><code>1.000 → 1.000</code></strong>；同实验验证<a class="eq-ref" href="#eq-7-19">式 (7-19)</a> 的 <code>SARSteer</code> 正交消融，将良性安全子空间漂移从朴素干预的 <code>0.6802</code> 精确归零至 <strong><code>0.000000</code></strong>。</p>
 <figure id="fig-39" class="book-figure"><a class="figure-original" href="../figures/fig39_ch07_mech_interp_probing_sae.png" title="点击查看原尺寸图"><img alt="图39 12 层音频编码器表征探测梯度与 AudioSAE 式 7-17/7-18 推理期去幻觉干预权衡" src="../figures/fig39_ch07_mech_interp_probing_sae.png" /></a><figcaption>图39 12 层音频编码器表征探测梯度与 AudioSAE 式 7-17/7-18 推理期去幻觉干预权衡</figcaption></figure>
 <figure id="fig-112" class="book-figure"><a class="figure-original" href="../figures/fig112_concept_audio_sae_patching.png" title="点击查看原尺寸图"><img alt="图112 音频大模型机理可解释性闭环：逐层探测、激活因果修补与 AudioSAE 单义干预" src="../figures/fig112_concept_audio_sae_patching.png" /></a><figcaption>图112 音频大模型机理可解释性闭环：逐层探测、激活因果修补与 AudioSAE 单义干预</figcaption></figure>
@@ -1433,7 +1433,7 @@ $$</p>
 <li><strong><a class="fig-ref" href="#fig-112">图 112</a> 走通三阶段手术闭环</strong>：<strong>① 逐层探测与 Logit Lens</strong> 定位属性富集深度 → <strong>② 激活因果修补</strong> 用洁净激活覆写受损前向并度量 $\Delta\mathrm{Logit}$，把“探针高相关”和“真实因果路由层”严格分开 → <strong>③ AudioSAE 单义干预</strong> 用<a class="eq-ref" href="#eq-7-17">式 (7-17)</a> $\mathbf{z} = \operatorname{ReLU}(\mathbf{W}_{\mathrm{enc}}(\mathbf{x}-\mathbf{b}_{\mathrm{dec}})+\mathbf{b}_{\mathrm{enc}})$ 拆出笑声、耳语、幻觉等独立基元，再沿<a class="eq-ref" href="#eq-7-18">式 (7-18)</a> $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$（配 <code>SARSteer</code> 正交消融）实现低副作用外科干预。</li>
 </ol>
 <blockquote>
-<p><strong>本节失效边界</strong>：若在未验证激活修补因果效应之前仅凭探针准确率高就粗暴修改某层隐状态，或在 $L_1$ 稀疏系数过大引发严重死亡特征与收缩残余时直接实施单步硬置零干预，不仅无法稳定消除非人声幻觉，还会破坏正常语音音素与副语言保真度。</p>
+<p><strong>本节失效边界</strong>：若只看探针准确率就修改隐状态，未先检验修补能否提高本例的目标对数几率差（$\mathrm{IE}(l)>0$），或在 $L_1$ 稀疏系数过大引发严重死亡特征与收缩残余时直接实施单步硬置零干预，不仅无法稳定消除非人声幻觉，还会破坏正常语音音素与副语言保真度。</p>
 </blockquote>
 <hr />
 <h2 id="sec-7-6">7.6 失效边界与 16 道练习（E07-01 ～ E07-16）</h2>
@@ -2016,7 +2016,7 @@ $$</p>
 <li>
 <p><strong>常见错误陷阱</strong>：误把 8 条错误轨迹（其中甚至可能含 1 条锚定分 <code>0.68</code> 但答错的轨迹）也计入分子；MGRD 是<strong>与门（AND）</strong>双控，必须同时满足答案正确与高声学锚定。</p>
 </li>
-<li><strong>工程启示</strong>：在自蒸馏或可验证奖励训练中，混入“蒙对却未听声”的假阳性轨迹会直接把模型训回倒置扩展老路。</li>
+<li><strong>工程启示</strong>。在本例的 12 条正确轨迹中，5 条的声学锚定度未达门限。为自蒸馏筛选样本时，只检查答案会把这 5 条也保留下来。</li>
 </ul>
 </details>
 <p><a id="e07-13"></a></p>
@@ -2145,7 +2145,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

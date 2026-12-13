@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -852,7 +852,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 </ol>
 <h3 id="sec-13-2-2">13.2.2 Cross-GPU Stage Disaggregation: <code>vLLM-Omni</code>, <code>SGLang-Omni</code>, and <code>TRT-LLM + Triton</code></h3>
 <p>Cross-GPU disaggregation splits an omni pipeline into independently scaled stage pools, matching each stage to its ideal parallelism and GPU count. Yet it introduces an inter-stage transport problem text-only engines never faced.</p>
-<p>In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker passes the Talker not 4-byte integer token IDs, but <strong>high-dimensional continuous hidden states</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to discrete token-ID bandwidth is:</p>
+<p>In decoupled dual-system models like Qwen2.5/3-Omni (Chapter 4), the Thinker sends the Talker <strong>high-dimensional continuous hidden states</strong> $\mathbf{h}_t \in \mathbb{R}^{d_{\mathrm{think}}}$ carrying prosody, emphasis, and emotion. At batch size $B$, sync rate $f_r$, width $d_{\mathrm{think}}$, and byte width $b_h$, hidden-state bandwidth relative to a baseline of 4-byte integer token IDs is:</p>
 <p id="eq-13-7" class="equation-anchor">$$\mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad \frac{\mathrm{BW}_{\mathrm{hid}}}{\mathrm{BW}_{\mathrm{id}}} = \frac{d_{\mathrm{think}} \cdot b_h}{4} \tag{13-7}$$</p>
 <p>For $d_{\mathrm{think}} = 4096$ in FP16 ($b_h = 2$), <code>E13-05</code> verifies an exact <strong><code>2048.0×</code></strong> inflation factor. At 32 streams and $12.5\ \mathrm{Hz}$, hidden-state traffic reaches <code>3.277 MB/s</code> versus <code>1.6 KB/s</code> for token IDs. At thousand-stream scale—or when transferring multimodal visual features—traffic hits GB/s, demanding zero-copy shared memory (SHM), NVLink/NCCL, or RDMA (NIXL / Mooncake) data planes instead of JSON/HTTP serialization.</p>
 <figure id="fig-125" class="book-figure"><a class="figure-original" href="../figures_en/fig125_concept_disaggregated_serving.png" title="Open full-size figure"><img alt="Figure 125: Multi-Stage Disaggregated Omni Serving and VoxServe Single-H100 132-SM Spatial Partitioning Topology" src="../figures_en/fig125_concept_disaggregated_serving.png" /></a><figcaption>Figure 125: Multi-Stage Disaggregated Omni Serving and VoxServe Single-H100 132-SM Spatial Partitioning Topology</figcaption></figure>
@@ -1500,7 +1500,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <tr>
 <td><strong>Unshifted Sliding KV &amp; Blind ANE 4-bit Offload</strong></td>
 <td>Very short single-turn prompts or pure CPU/Metal runs</td>
-<td>Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; Apple ANE silently falls back to GPU on INT4 weights</td>
+<td>Evicting old KV blocks without $-N_{\mathrm{disc}}$ suffix shifting creates a RoPE phase hole causing repetition collapse; INT4 workloads assigned to Apple ANE can silently fall back to the GPU</td>
 <td>Use <code>4000/3500</code> hysteresis eviction + synchronized RoPE suffix left-shift; keep ANE offloads in FP16/INT8 and explicitly partition STFT/Mel off Qualcomm NPU</td>
 </tr>
 </tbody>
@@ -2115,7 +2115,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <h4 id="e13-16-heading">E13-16 <code>[★ Advanced · Paper &amp; Lab]</code>: <code>SPAR-K</code> Periodic Early Exit and a Layered Cache Compression Example</h4>
 <p>Evaluate both dynamic mechanisms in <a class="eq-ref" href="#eq-13-21">Eq. (13-21)</a> (cross-check via <code>chapter13_experiments.py</code>):</p>
 <ol>
-<li>Over 120 streaming frames on a 32-layer model exiting at layer $L_{\mathrm{exit}} = 16$ (shallow drift $\delta_{\mathrm{sh}} = 0.06$, coupling $\lambda_{\mathrm{kv}} = 0.94$, refresh reset $\kappa_{\mathrm{ref}} = 0.08$), compare continuous early exit against <code>SPAR-K</code> full-depth refresh every $P = 4$ frames on peak drift and layer compute saved;</li>
+<li>Over 120 streaming frames on a 32-layer model exiting at layer $L_{\mathrm{exit}} = 16$ (shallow drift $\delta_{\mathrm{sh}} = 0.06$, coupling $\lambda_{\mathrm{kv}} = 0.94$, refresh reset $\kappa_{\mathrm{ref}} = 0.08$), compare continuous early exit after a full-depth first frame against <code>SPAR-K</code> full-depth refresh every $P = 4$ frames on peak drift and layer compute saved;</li>
 <li>Consider a 32-layer FP16 cache with 8 KV heads, $d_k = 128$ and $S = 16384$. Approximate per-head allocation with two budgets. Keep $25\%$ in the first 12 layers and $60\%$ in the remaining 20. Calculate the resulting memory usage and percentage saved.</li>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
@@ -2229,7 +2229,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_voice-agent-engineering.html">← Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

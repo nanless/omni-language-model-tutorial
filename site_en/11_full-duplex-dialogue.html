@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1677,7 +1677,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <p><strong>How to read <a class="fig-ref" href="#fig-49">Figure 49</a> in three steps</strong>:</p>
 <ol>
 <li><strong>Read panel <code>(a)</code>'s speed-vs.-restraint Pareto bubble chart (<code>↖ Upper-left + big bubble</code>)</strong>: Moving left cuts turn latency (green band marks <code>&lt;300 ms Human</code>), moving up improves pause restraint ($1 - \mathrm{Pause\ TOR}$), and larger bubbles denote higher post-barge-in quality. The dashed green <code>2026 Pareto Frontier</code> connects <strong><code>PersonaPlex</code></strong> (<code>&lt;300 ms</code> human band, <code>4.21/5</code>) and <strong><code>NemotronLabs VoiceChat</code></strong> (<code>0.85</code> restraint, <code>4.33/5</code>), leaving early <code>Moshi (7B)</code> (<code>0.77/5</code>) and sluggish <code>Freeze-Omni</code>/<code>Gemini Live v1</code> strictly dominated.</li>
-<li><strong>Compare panel <code>(b)</code>'s 4D grouped bars across six models</strong>: From left to right in each cluster—<code>CANDOR Pause Hold</code> (gold), <code>Smooth TOR</code> (blue), <code>Interrupt TOR</code> (green), and <code>Post-barge-in semantic quality (/5)</code> (rust). Early <code>dGSLM</code> and <code>Moshi 7B</code> tower on blue/green bars while collapsing on gold/rust; <code>PersonaPlex</code> and <code>NemotronLabs VoiceChat</code> lift all four bars together for the first time.</li>
+<li><strong>Compare the six groups in panel <code>(b)</code>.</strong> Each group represents one model, with <code>NemotronLabs VoiceChat</code> at the far right. From left to right, gold shows one minus CANDOR Pause TOR, blue shows Smooth TOR, green shows Interrupt TOR, and red shows post-interruption semantic quality divided by 5. For <code>dGSLM</code> and <code>Moshi 7B</code>, the blue and green bars are high but the gold and red bars are low. Compare all four measures for <code>PersonaPlex</code> and <code>NemotronLabs VoiceChat</code> as well.</li>
 <li><strong>Apply <code>E11-16</code>'s Pareto takeaway</strong>: No single model wins every axis—choose <code>PersonaPlex-7B</code> for sub-100 ms responsiveness, or <code>NemotronLabs VoiceChat-11B</code> for maximal pause restraint and <code>93.0%</code> backchannel resumption.</li>
 </ol>
 <p>When reading the two tables and <strong><a class="fig-ref" href="#fig-49">Figure 49</a></strong>, consider the <strong>Realization Gap</strong> alongside the work of Lu et al. (<code>2606.19453</code>). ICASSP HumDial (<code>arXiv:2604.21406</code>) evaluates overlaps and interruptions in real dual-channel conversations. <em>ConversationalVoice</em> (<code>arXiv:2609.08147</code>) evaluates data properties after separation, reconstruction and expansion. Its downstream training effects remain untested.</p>
@@ -1770,7 +1770,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <tr>
 <td><strong>Writing generated speech into dialogue history</strong></td>
 <td>Valid only when generated and played content coincide</td>
-<td>Faster-than-real-time synthesis (<code>RTF &lt; 1</code>) can build an unplayed queue. At <code>RTF = 0.15</code> synthesizing <code>8 s</code> ahead, a <code>2 s</code> barge-in leaves <code>&gt;70%</code> phantom text, inducing false "as I just said" replies</td>
+<td>Faster-than-real-time synthesis (<code>RTF &lt; 1</code>) can build an unplayed queue. In this example, TTS generates 8 s of speech at <code>RTF = 0.15</code>. The user interrupts at 2 s and flushing the buffer takes 80 ms. Using the midpoint of each word as the cutoff test, the listener heard only 5 words. Recording all 18 would add 13 unheard words, or 72.22% of the total.</td>
 <td>Invoke <code>conversation.item.truncate</code> (<a href="12_voice-agent-engineering.html#sec-12-3-2">Chapter 12 §12.3.2</a>) or neural Self-Listening (<a class="eq-ref" href="#eq-11-8">Eq. (11-8)</a>)</td>
 </tr>
 <tr>
@@ -2503,7 +2503,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

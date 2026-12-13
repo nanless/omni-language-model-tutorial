@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -889,7 +889,7 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <li><strong>弱监督与免重训定位</strong>。<strong><code>LOCO</code></strong>（<code>arXiv:2505.01880</code>）利用句级标注、可学习的音文提示和渐进式伪标签精炼进行弱监督定位。多说话人对话中的局部伪造定位任务 <strong><code>TDLMC</code></strong>（<code>arXiv:2609.10051</code>）给出五阶段基线，在三种冻结的二分类检测器上测试，用留出集校准<strong>滞回有限状态机（Hysteresis FSM）</strong>的参数，将窗口分数转为时间区间。</li>
 <li><strong>跨域 EER 与固定阈值表现</strong>。局部伪造定位研究 <strong><code>arXiv:2507.03468</code></strong> 的表 III 显示，以 20 ms 为评测粒度，CFPRF 在 <strong>PartialSpoof</strong> 上的 EER 为 <strong>7.61%</strong>，在 <strong><code>LlamaPartialSpoof</code></strong>（<code>arXiv:2409.14743</code>）和 Half-Truth（HAD）上分别升至 <strong>43.25%</strong> 和 <strong>27.59%</strong>。换域后连 EER 也会恶化。部署时还应检查固定阈值下的精确率、召回率和 F1。下面另用一个假设分布说明，即使 EER 不变，固定阈值也可能失效。</li>
 </ol>
-<p>原因在数学上十分清楚，一组极简数字就能看透：设域内真声得分服从 $\mathcal{N}(-2, 1)$、伪造帧得分服从 $\mathcal{N}(+2, 1)$，域内最优固定阈值是 $\theta_{\mathrm{id}} = 0$。迁移到平滑神经编辑域后，真伪两团分数仍隔得很开，但整体向左平移 <code>2.5</code> 个单位——真声落到 $\mathcal{N}(-4.5, 1)$、伪造帧落到 $\mathcal{N}(-0.5, 1)$。</p>
+<p>用一个假设分布检验固定阈值的效果。设域内真声得分服从 $\mathcal{N}(-2, 1)$、伪造帧得分服从 $\mathcal{N}(+2, 1)$，将域内等错误率对应的阈值固定为 $\theta_{\mathrm{id}} = 0$。迁移到平滑神经编辑域后，真伪两团分数仍隔得很开，但整体向左平移 <code>2.5</code> 个单位——真声落到 $\mathcal{N}(-4.5, 1)$、伪造帧落到 $\mathcal{N}(-0.5, 1)$。</p>
 <p>两类均值相隔 4 个标准差，交点移至 $-2.5$，等错误率仍为 2.28%。固定阈值为 0 时，伪造帧的漏检率为 $\Phi(0.5)=69.15\%$，真实帧误报率为 $\Phi(-4.5)$。若编辑帧占 5%，大样本累计帧 IoU 趋近 $\Phi(-0.5)/(1+19\Phi(-4.5))\approx0.30852$。这里 $\Phi$ 是标准正态分布函数。</p>
 <p>段级 F1 还取决于错误在时间上的位置。真实区间为 <code>[0,10)</code>，预测仅覆盖 <code>[0,6)</code> 或三段 <code>[0,2)、[4,6)、[8,10)</code>，两种结果都命中 6 帧且没有误报，帧 IoU 均为 0.6。按 §17.2.4 的 0.5 匹配阈值，前者段级 F1 为 1，后者为 0。</p>
 <blockquote>
@@ -1085,7 +1085,7 @@ s_{t-1}, & \text{otherwise},
 <figure id="fig-135" class="book-figure"><a class="figure-original" href="../figures/fig135_concept_latent_watermark_compliance.png" title="点击查看原尺寸图"><img alt="图135 后置波形水印遭神经 Codec 洗白 vs. 潜空间及 Token 内生水印抗重编码存活对照，底部附全球法规落点指引" src="../figures/fig135_concept_latent_watermark_compliance.png" /></a><figcaption>图135 后置波形水印遭神经 Codec 洗白 vs. 潜空间及 Token 内生水印抗重编码存活对照，底部附全球法规落点指引</figcaption></figure>
 <p>读 <strong><a class="fig-ref" href="#fig-135">图 135</a></strong> 请按 <code>(a) → (b) → 底部合规条</code> 三步看清两代水印的结构分野：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code>（后置波形水印：<code>AudioSeal / WavMark / SynthID Audio</code>）</strong>：在任意 TTS 波形外挂编码器叠加高频微弱残差，零改权重、即插即用；但中间红框点出致命脆弱点——一旦经 EnCodec / Mimi 重编码量化，锯齿状高频残差被抹成光滑曲线，检出率从原音频高绿条骤降至洗白红条。</li>
+<li><strong>先看左栏 <code>(a)</code>（后置波形水印：<code>AudioSeal / WavMark / SynthID Audio</code>）</strong>：外置编码器可在不改动 TTS 权重的情况下给波形添加水印。中间红框和条形图示意重编码后检出率可能下降。前文基准报告了部分 EnCodec 配置下的高漏检率，Mimi 的效果须另测。</li>
 <li><strong>再看右栏 <code>(b)</code>（潜空间 / Token 内生水印：<code>Latent-Mark / NeuMark / Redwing</code>）</strong>：在生成期把红绿表或图拉普拉斯偏置深植于语音 token 与低频潜流形主干，经 MP3 / Opus / 神经 Codec 二次重合成后，流形统计与 $z$ 检验依然稳健过关（蓝条紧追绿条）。</li>
 <li><strong>扫一眼底部单行合规胶囊</strong>：欧中美三法域（<code>EU AI Act</code>、<code>CA SB 942</code>、中国 <code>GB 45438</code>）均收敛向“C2PA 元数据 + 鲁棒水印”双层标识，完整生效日与罚则详见 §17.5.3 权威法规矩阵。</li>
 </ol>
@@ -1343,7 +1343,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>[ ] <strong>门禁 5 · 克隆权与待决法案预留</strong>：严控音色克隆权利证明（应对 ELVIS Act），前置声音版权核验与快速下架 API（平滑承接美国待决 <code>NO FAKES Act S.4591</code>）。</li>
 </ul>
 <p>在实验 <code>E17-14</code> 中，自动化合规审计引擎对典型跨区部署场景完成了确定性核验：欧盟职场情感识别智能体直接触发 <strong><code>PROHIBITED</code></strong> 否决；欧盟旧模型在 2026-12-02 届满后若完全无标记则判 <strong><code>NON_COMPLIANT</code></strong>，若仅具易被剥离的单层 C2PA 而缺抗重编码水印则按欧盟《AI 透明度行为准则》分层告警为 <strong><code>HIGH_RISK_SINGLE_LAYER</code></strong>；中国合成播客缺少 <code>GB 45438-2025</code> 隐式元数据同样判定为 <strong><code>NON_COMPLIANT</code></strong>。</p>
-<p>同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆检出 <strong><code>3</code> 项现行法违规</strong>，月活超百万却未开放免费检测器的合成服务触发加州 <code>SB 942 / AB 853</code>（<code>2026-08-02</code> 生效）<strong><code>NON_COMPLIANT</code></strong>，并准确将 <code>NO FAKES Act (S.4591)</code> 标注为 <strong><code>PENDING_NOT_ENACTED</code></strong>；唯有配齐双层标识、免费检测接口、首句披露与前置同意的跨区系统方能通过 <strong><code>COMPLIANT</code></strong> 验收。</p>
+<p>同时，美国无同意 AI 外呼兼无授权声纹留存与声音克隆检出 <strong><code>3</code> 项现行法违规</strong>，本例已纳入监管范围但未提供免费检测器的合成服务触发加州 <code>SB 942 / AB 853</code>（<code>2026-08-02</code> 生效）<strong><code>NON_COMPLIANT</code></strong>，并准确将 <code>NO FAKES Act (S.4591)</code> 标注为 <strong><code>PENDING_NOT_ENACTED</code></strong>；唯有配齐双层标识、免费检测接口、首句披露与前置同意的跨区系统方能通过 <strong><code>COMPLIANT</code></strong> 验收。</p>
 <hr />
 <h2 id="sec-17-6">17.6 失效边界、8 段确定性试听音频与 14 道零 GPU 练习（E17-01 ～ E17-14）</h2>
 <h3 id="sec-17-6-1">17.6.1 全章核心机制失效边界总表</h3>
@@ -1851,7 +1851,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <summary>✅ 最终答案</summary>
 <ul>
 <li><strong>⚠️ 常见错误陷阱</strong>：在包含校准句的训练集上评估校准后 ECE（数据泄漏），或在香农公式里误把实带限信号容量错除以 $2$。</li>
-<li><strong>物理启示</strong>：信息论容量决定水印存亡上限；少量目标域 Platt 校准则是修补跨域得分平移的高性价比利器。</li>
+<li><strong>物理启示</strong>。香农容量给出假设信道下的可靠传输速率上界。Platt 校准的效果用留出集上的 ECE 评估，<a class="fig-ref" href="#fig-76">图 76</a> 的定位结果另用一组模拟分数。</li>
 <li><strong>💻 零 GPU 复现</strong>：<code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments</code>（核对输出键 <code>E17-11</code>）。</li>
 </ul>
 </details>
@@ -2009,7 +2009,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

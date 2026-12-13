@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 1 章 · 从波形到全模态智能：问题定义与六大范式 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1107,7 +1107,7 @@ window.MathJax = {
 </ol>
 <p id="eq-1-10" class="equation-anchor">$$\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} = \frac{T_{\mathrm{win}}}{T_{\mathrm{hop}}}, \qquad
 \Delta_{\mathrm{q}}(D) = D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right). \tag{1-10}$$</p>
-<p>退化极限自检：无窗重叠（$T_{\mathrm{win}} = T_{\mathrm{hop}}$）时两种口径重合；存在重叠时（本例 $25 / 10 = 2.5\times$）必致严重误判。推流 60 秒后，本例队列将真实积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后。</p>
+<p>退化极限自检：无窗重叠（$T_{\mathrm{win}} = T_{\mathrm{hop}}$）时两种口径重合；有重叠时，按窗长归一化会低估负载。本例中，低估倍数为 $25 / 10 = 2.5\times$，掩盖了处理超时。推流 60 秒后，本例队列将真实积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后。</p>
 <p>设第 $i$ 帧开工前的等待为 $W_i$，处理耗时为 $C_i$，到达间隔为 $H$，单位均为 ms。令 $W_1=0$。下一帧到达时，尚未完成的工作量为 $W_{i+1}=\max(0,W_i+C_i-H)$。若规定每帧在下一帧到达前完成，则每一步都要满足 $W_i+C_i\le H$。</p>
 <p>取 $H=10$，处理耗时在 15 和 4 ms 之间交替，等待时间依次为 0、5、0、5 ms。慢帧会超时，但每 20 ms 到达的两帧只需 19 ms 处理，队列不会无限增长。若恒为 12 ms，每步等待就增加 2 ms。</p>
 <p>同理，还须区分 <strong><code>streaming</code>（流式分块）</strong> 与 <strong><code>strictly causal</code>（严格因果）</strong>。若流式模块输出当前步前需依赖未来 $N_{\mathrm{look}} \ge 0$ 个帧移，则算法延迟与首包延迟（TTFA）下界满足：</p>
@@ -1119,7 +1119,7 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 <p><strong>失效边界</strong>：任何仅报 $\mathrm{RTF} \lt  1$ 而未同步注明帧移口径、前瞻帧数 $N_{\mathrm{look}}$、硬件型号与并发路数的实时性声明，均不具备工程可复现性。</p>
 </blockquote>
 <h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
-<p>Stivers 等人（2009）跨十种语系的实证研究显示，人类自然对话的典型轮次停顿集中在约 <strong>$200\ \mathrm{ms}$</strong>。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身就需要超过 $600\ \mathrm{ms}$——为什么准备一个词要 $600\ \mathrm{ms}$，接话停顿却只有 $200\ \mathrm{ms}$？答案在于人脑在对方话音未落前约 $400\ \mathrm{ms}$ 就已经提前猜出句尾并悄悄起跑；而级联系统被迫等对方彻底闭嘴、再干等 $300\ \mathrm{ms}$ 静音确认后才开跑，从机制上就慢了一大拍。</p>
+<p>Stivers 等人（2009）对十种语言的实证研究显示，人类自然对话的典型轮次停顿集中在约 <strong>$200\ \mathrm{ms}$</strong>。Levinson（2016）进一步指出，人脑启动组织一个词的发声本身就需要超过 $600\ \mathrm{ms}$——为什么准备一个词要 $600\ \mathrm{ms}$，接话停顿却只有 $200\ \mathrm{ms}$？答案在于人脑在对方话音未落前约 $400\ \mathrm{ms}$ 就已经提前猜出句尾并悄悄起跑；而级联系统被迫等对方彻底闭嘴、再干等 $300\ \mathrm{ms}$ 静音确认后才开跑，从机制上就慢了一大拍。</p>
 <p>反观范式 A 级联管线，各模块被迫串行等待，端到端语音到语音延迟（V2V）等于关键路径五阶段之和（依次为语音活动与话轮终点检测 VAD/EOT、ASR、LLM、TTS 与网络传输）：</p>
 <p id="eq-1-12" class="equation-anchor">$$L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}. \tag{1-12}$$</p>
 <p>代入全书统一三档 V2V 延迟基线（与<a href="index.html">全书导读</a>、<code>E01-10</code> 及第 12 章 <code>E12-01</code> 逐位对齐）：</p>
@@ -1469,7 +1469,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p><strong>失效边界</strong>：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会在上线后引发不可逆的延迟雪崩。</p>
+<p><strong>失效边界</strong>：凡存在重叠分帧的流式模块，实时性审计必须以帧移步进时间 $T_{\mathrm{hop}}$ 归一化；误用窗长会低估负载，可能掩盖持续超时造成的队列积压。</p>
 </details>
 <p><a id="e01-09"></a></p>
 <h4 id="e01-09-heading">E01-09：严格因果与 3 帧前瞻的算法延迟和 TTFA 核算</h4>
@@ -1591,7 +1591,7 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00_math-foundations.html">← 第 0 章 · 全书数学、信号与深度学习预备</a><a href="02_acoustic-frontends-ssl.html">第 2 章 · 听觉前端、自监督编码器与跨模态投影 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

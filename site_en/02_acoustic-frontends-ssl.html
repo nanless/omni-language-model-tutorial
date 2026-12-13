@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -602,7 +602,7 @@ window.MathJax = {
 X[k, \ell] = \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w[n]\, \exp\!\left(-\mathrm{j}\frac{2\pi k n}{N_{\mathrm{fft}}}\right), \qquad k \in \{0, 1, \dots, N_{\mathrm{fft}}/2\}
 \tag{2-1}
 $$</p>
-<p>The number of non-negative bins is $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 + 1$ with bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$. At $f_s = 16{,}000\ \mathrm{Hz}$, larger $N_{\mathrm{fft}}$ sharpens frequency resolution: $256$ points give $\Delta f = 62.50\ \mathrm{Hz}$, $512$ give $31.25\ \mathrm{Hz}$, and $1024$ give $15.62\ \mathrm{Hz}$. Wider windows, however, smear brief plosive bursts (<code>/p/</code>, <code>/t/</code>, <code>/k/</code> last ~10 ms) across time—the <strong>time-frequency uncertainty trade-off</strong>.</p>
+<p>The number of non-negative bins is $N_{\mathrm{bins}} = N_{\mathrm{fft}}/2 + 1$ with bin spacing $\Delta f = f_s / N_{\mathrm{fft}}$. At $f_s = 16{,}000\ \mathrm{Hz}$, larger $N_{\mathrm{fft}}$ reduces the spacing between frequency bins: $256$ points give $\Delta f = 62.50\ \mathrm{Hz}$, $512$ give $31.25\ \mathrm{Hz}$, and $1024$ give $15.62\ \mathrm{Hz}$. Wider windows, however, smear brief plosive bursts (<code>/p/</code>, <code>/t/</code>, <code>/k/</code> last ~10 ms) across time—the <strong>time-frequency uncertainty trade-off</strong>.</p>
 <p>Under the classic $N_{\mathrm{win}} = N_{\mathrm{fft}} = 400$ ($25\ \mathrm{ms}$) and $H = 160$ ($10\ \mathrm{ms}$), calling Chapter 0's <code>stft_1d</code> and squared-window inverse <code>istft_1d</code> on $16\ \mathrm{kHz}$ speech reconstructs the interior via <strong>weighted overlap-add (WOLA)</strong> with pointwise normalization. In <code>E02-02</code>, maximum interior reconstruction error is just $3.33 \times 10^{-16}$ (double-precision machine zero), proving <strong>the complex STFT itself is lossless</strong>; irreversible loss starts only when phase is dropped and Mel bands merge.</p>
 <p>A periodic Hann window satisfies strict linear COLA at $50\%$ overlap ($H = N_{\mathrm{win}}/2$), where $\sum_\ell w[n - \ell H] \equiv 1$. This repository uses $H = 160 = 0.4 N_{\mathrm{win}}$ ($60\%$ overlap), for which neither $\sum_\ell w[n - \ell H]$ nor $\sum_\ell w^2[n - \ell H]$ is constant, so COLA does not hold. <code>istft_1d</code> still reconstructs exactly because it divides pointwise by the actual $\sum_\ell w^2[n - \ell H]$: that is WOLA normalization, not COLA.</p>
 <h3 id="sec-2-1-2">2.1.2 HTK vs. Slaney Scales: Frequency Mapping and White-Noise Spectral Tilt</h3>
@@ -1825,7 +1825,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

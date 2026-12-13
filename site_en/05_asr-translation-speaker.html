@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1239,7 +1239,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-29">Figure 29</a></strong>:</p>
 <ol>
 <li><strong>Inspect panel <code>(a)</code> for the <code>AL</code> length loophole</strong>: The x-axis sweeps fixed Wait-$k$ lookahead (<code>0.32 s</code> per chunk), and the y-axis plots mean lag (seconds). When output is truncated ($|Y|=0.7|X|$), dashed red <code>AL_hyp</code> plunges below <code>0 s</code> at $k=1,2$ (<code>AL loophole: Short hyp &lt; 0 s!</code>), whereas verbose output ($|Y|=1.3|X|$, dotted gold) inflates lag systematically.</li>
-<li><strong>Verify how green-diamond <code>LAAL</code> closes the exploit</strong>: Replacing the reference slope with $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ (<a class="eq-ref" href="#eq-5-19">Eq. (5-19)</a>) snaps the short-hypothesis <code>LAAL</code> curve straight onto the equal-length <code>AL = LAAL</code> line (blue circles), eliminating negative-lag gaming.</li>
+<li><strong>Verify how green-diamond <code>LAAL</code> closes the exploit</strong>: Using the target rate $\gamma^*=\max(|\mathbf{y}|,|\mathbf{y}^*|)/|\mathbf{X}|$ (<a class="eq-ref" href="#eq-5-19">Eq. (5-19)</a>) snaps the short-hypothesis <code>LAAL</code> curve straight onto the equal-length <code>AL = LAAL</code> line (blue circles), eliminating negative-lag gaming.</li>
 <li><strong>Read panel <code>(b)</code> quality–latency Pareto frontier</strong>: Notice <strong><code>↖ Upper-left (low delay + high quality)</code></strong>. At equal <code>≈ 1.5 s</code> LAAL lag, adaptive monotonic attention (<code>EMMA / SeamlessStreaming</code>, solid green) decisively outperforms fixed Wait-$k$ (dashed amber) in BLEU and approaches the dotted offline full-sentence ceiling much faster.</li>
 </ol>
 <h3 id="sec-5-3-4">5.3.4 Flagship Anatomy: SeamlessM4T, StreamSpeech, Hibiki, and Seed-LiveInterpret 2.0</h3>
@@ -1449,7 +1449,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <tr>
 <td><strong>Fixed Wait-$k$, Dubbing &amp; Standard AL</strong></td>
 <td>Similar word-order language pairs and matched lengths</td>
-<td>Low $k$ on SOV-to-SVO pairs forces blind verb guessing; <code>AL_ref/AL_hyp</code> output spurious negative lags under length shifts; unconstrained dubbing causes lip desync or accent bleed</td>
+<td>In SOV-to-SVO translation, a small $k$ may force the system to predict the verb before hearing it; <code>AL_ref/AL_hyp</code> output spurious negative lags under length shifts; unconstrained dubbing causes lip desync or accent bleed</td>
 <td>Switch to AlignAtt, EMMA, Hibiki-Zero, or Seed-LiveInterpret 2.0 with isochronic length control and timbre factorization; evaluate via <code>SimulEval</code>, <code>LAAL</code>, and <code>BLASER 2.0</code></td>
 </tr>
 <tr>
@@ -2087,7 +2087,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -692,7 +692,7 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 \end{aligned} \tag{3-10}$$</p>
 <p>When $\mathbf{z}_e = \mathbf{z}_q$, $\lambda = 1$ and $\mathbf{R} = \mathbf{I}$, collapsing back to standard STE. <code>E03-06</code> verifies orthogonality and forward errors of <strong>$4.44 \times 10^{-16}$</strong> on <code>[2.0, 0, 0]</code> vs. <code>[0, 1.5, 0]</code>, with backward gradient exact <strong><code>[0.0, -0.75, 0.0]</code></strong>.</p>
 <blockquote>
-<p><strong>Section Failure Boundary</strong>: Multi-discriminator training without gradient balancing and with excessive adversarial weight induces high-frequency hiss; naive VQ at large vocabulary sizes ($V \ge 4096$) without EMA resets, SimVQ, or spherical normalization routinely collapses below $25\%$ utilization within thousands of steps.</p>
+<p><strong>Section Failure Boundary</strong>: Multi-discriminator training without gradient balancing and with excessive adversarial weight can induce high-frequency hiss; naive VQ at large vocabulary sizes ($V \ge 4096$) without EMA resets, SimVQ, or spherical normalization routinely collapses below $25\%$ utilization within thousands of steps.</p>
 </blockquote>
 <hr />
 <h2 id="sec-3-2">3.2 Acoustic Codec Taxonomy: RVQ, Quantizer Dropout, and Lookup-Free Scalar Quantization</h2>
@@ -1152,7 +1152,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p>Note: The <code>SIM-o</code> column is measured against the original reference audio; the cited papers report only <code>SIM</code>/<code>Sim</code> without distinguishing <code>SIM-o</code> from <code>SIM-r</code>.</p>
 </blockquote>
 <h3 id="sec-3-4-3">3.4.3 Variable Frame Rate (VFR), the RDPP Quadrilemma, and Acoustic BPE</h3>
-<p><strong>An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE</strong>: Take 8 consecutive acoustic tokens <code>[a, a, a, a, b, c, c, d]</code>. A fixed grid consumes 8 slots. <strong>Variable Frame Rate (VFR)</strong> merges steady runs into <code>[a×4, b×1, c×2, d×1]</code> (4 units, $2\times$ shorter), while <strong>Acoustic BPE</strong> merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the encoder emits the first <code>a</code>, <strong>it must wait until frame 5 (<code>b</code>) arrives to know whether the run was four <code>a</code>s or five <code>a</code>s</strong>—injecting variable lookahead jitter proportional to vowel length!</p>
+<p><strong>An 8-frame toy shows both the gain and the streaming jitter trap of VFR / Acoustic BPE</strong>: Take 8 consecutive acoustic tokens <code>[a, a, a, a, b, c, c, d]</code>. A fixed grid consumes 8 slots. <strong>Variable Frame Rate (VFR)</strong> merges steady runs into <code>[a×4, b×1, c×2, d×1]</code> (4 units, $2\times$ shorter), while <strong>Acoustic BPE</strong> merges frequent adjacent pairs into new subword-like IDs ($2\sim 5\times$ shorter). In live streaming, however, once the run-length encoder receives the first <code>a</code>, <strong>it must wait until frame 5 (<code>b</code>) arrives to know whether the run was four <code>a</code>s or five <code>a</code>s</strong>—injecting variable lookahead jitter proportional to vowel length!</p>
 <p>Non-uniform compression therefore shines mostly in offline long-context audio and high-throughput synthesis:</p>
 <ul>
 <li><strong>Dynamic VFR</strong>: <strong>FlexiCodec</strong> (<code>2510.00981</code>) merges similar frames down to $3\sim 12.5\ \mathrm{Hz}$; <strong>VARSTok</strong> (<code>2509.04685</code>) and <strong>DyCAST</strong> (<code>2601.23174</code>) compress via density clustering and soft character alignment.</li>
@@ -1257,7 +1257,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Auditory Takeaway</strong>: Offline vocoder weights can never be shipped with stateless hard chunking. Prefer zero-overhead ring caches whenever weights are natively causal (Mimi / Code2Wav), and reserve overlap plus complementary Hann OLA for non-causal checkpoints.</p>
+<p><strong>Auditory Takeaway</strong>: Offline vocoder weights can never be shipped with stateless hard chunking. Prefer ring buffers that reuse convolution states to avoid redundant computation when the model is natively causal (Mimi / Code2Wav), and reserve overlap plus complementary Hann OLA for non-causal checkpoints.</p>
 </blockquote>
 <h3 id="sec-3-5-4">3.5.4 First-Packet Streaming Latency Decomposition and NFE / CFG Compute Scaling</h3>
 <p>Summing chunk buffering, lookahead, acoustic offset, and compute yields total first-packet latency alongside Code2Wav's upsampling chain:</p>
@@ -1495,7 +1495,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Shifting $28$ entries to $+6.0$ prevents them from winning any nearest-neighbor lookup, leaving only $4/32 = 12.5\%$ active initially.</li>
+<li>Shifting $28$ entries to $+6.0$ makes them unlikely to be selected. This batch has an initial utilization of $4/32 = 12.5\%$.</li>
 <li>Track how dead-code resets respawn cold entries onto active batch vectors across the 4 steps.</li>
 </ol>
 </details>
@@ -1881,7 +1881,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

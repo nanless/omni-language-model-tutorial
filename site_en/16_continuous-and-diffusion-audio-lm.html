@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1398,7 +1398,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>In <code>E16-14</code>, 400-point Gauss-Legendre quadrature on a strongly coupled $4 \times 4$ distribution ($H = 2.044659$, $I = 0.521609$ nats) verifies machine-zero gaps (<code>0.0</code> linear, <code>8.88e-16</code> cosine). The factorized negative ELBO rises to <code>2.566268 nats</code>, an increase of <code>0.521609 nats</code> equal to the mutual information at the displayed precision.</p>
 <h3 id="sec-16-4-2">16.4.2 Lyapunov Lower Stability Bound and Posterior-Collapse Upper Bound for $\sigma$-VAE</h3>
 <p>As seen intuitively in §16.2.2, we now derive the exact closed-form engineering corridor for $\sigma$-VAE from linear-Gaussian dynamics and Shannon's rate–distortion inequality.</p>
-<p>Let stationary continuous latents follow $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$ with per-dimension variance $\sigma_z^2$. Without noise regularization, OOD prediction feedback $\eta > 0$ creates an unstable closed-loop gain $a + \eta > 1$. Injecting $\sigma$-VAE noise of variance $\sigma_{\mathrm{inj}}^2$ yields expected ridge shrinkage $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$ and, assuming the feedback shrinks by the same factor, error dynamics $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$ with $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$.</p>
+<p>Let the continuous latents follow the isotropic, stationary linear Gaussian process $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$ with per-dimension variance $\sigma_z^2$. Without noise regularization, OOD prediction feedback $\eta > 0$ creates an unstable closed-loop gain $a + \eta > 1$. Injecting independent $\sigma$-VAE noise of variance $\sigma_{\mathrm{inj}}^2$ yields expected ridge shrinkage $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$ and, assuming the feedback shrinks by the same factor, error dynamics $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$ with $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$.</p>
 <ol>
 <li><strong>Lower bound for long-run stability.</strong> Assume finite initial error variance. Each innovation is independent of the past with zero mean and fixed, finite, positive variance. Contributions to the variance form a geometric series with ratio $|\lambda_{\mathrm{cl}}|^2$. Hence the variance remains bounded as $T \to \infty$ if and only if $|\lambda_{\mathrm{cl}}| \lt  1$. This gives</li>
 </ol>
@@ -2078,7 +2078,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_spatial-array-enhancement-bridge.html">← Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

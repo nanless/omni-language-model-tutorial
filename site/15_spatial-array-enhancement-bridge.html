@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1106,7 +1106,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 - <strong>混缩方式 B（4 通道求平均）</strong>：$\bar{x}(0^\circ) = \frac{s + 0 + 0 + s}{4} = 0.5\,s[n]$，而 $\bar{x}(90^\circ) = \frac{s + s + 0 + 0}{4} = 0.5\,s[n]$——相距整整 $90^\circ$ 的两个说话人，混缩完连振幅都一模一样！</p>
 <p>这个触目惊心的算术事实，在信息论与信号处理中对应三条严格的<strong>空间坍缩（Spatial Collapse）</strong>定律：</p>
 <ol>
-<li><strong>取 $W_{\mathrm{FOA}}$ 单通道混缩（零 Fisher 信息）</strong>：在本例自由场中，设声源信号与方向独立，观测噪声的分布固定且与方向无关。仅保留 ACN 0 通道时，观测信号 $W_{\mathrm{FOA}}[n] = s[n]$ 对方位角 $\phi$ 与仰角 $\theta$ 的偏导数恒等于零：</li>
+<li><strong>取 $W_{\mathrm{FOA}}$ 单通道混缩（零 Fisher 信息）</strong>：在本例自由场中，设声源信号与观测噪声的联合分布不随方向改变。仅保留 ACN 0 通道时，无噪信号 $W_{\mathrm{FOA}}[n] = s[n]$ 对方位角 $\phi$ 与仰角 $\theta$ 的偏导数恒等于零：</li>
 </ol>
 <p id="eq-15-16" class="equation-anchor">$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$</p>
 <p>此时 $W_{\mathrm{FOA}}$ 的条件分布对所有方向相同，方向互信息为零。由数据处理不等式，任何只读此通道的网络都无法恢复方向。若方位角在整圆上均匀分布，最短圆弧绝对误差的期望为 $90^\circ$。实验 <code>E15-08</code> 验证了相距逾 $115^\circ$ 且仰角相反的两声源在单声道下的波形 $L_2$ 差精确为 <strong><code>0.0</code></strong>。</p>
@@ -1169,7 +1169,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p><strong><a class="fig-ref" href="#fig-70">图 70</a> 两步导读（<code>(a) → (b)</code> 对照双耳音频看懂空间坍缩与伪扩散度）</strong>：</p>
 <ol>
 <li><strong>先看 <code>(a)</code> 左图（逆时针右手系极坐标声强箭头 vs. 圆心坍缩）</strong>：按 AmbiX 三维右手系约定（正前 <code>0°</code> 在顶、左半平面为正角），完整 4 通道 FOA 算出的有功声强矢量清晰指向左前 <code>+45°</code>、左后 <code>+135°</code> 与右前 <code>−60° (300°)</code>（模长贴近单位圆 <code>1.0</code>，与下方试听 <code>ch15_05</code> 左耳更响及 <code>Lab 6</code> 罗盘方位完全一致）；一旦执行单声道混缩仅留 $W_{\mathrm{FOA}}$，所有声强矢量瞬间塌缩到圆心红色叉号 <code>||I_a|| = 0</code>（对应 <code>ch15_07</code> 声音钻回大脑正中）。</li>
-<li><strong>再看 <code>(b)</code> 右图（独立通道编码伪扩散度曲线）</strong>：横轴为单通道独立编解码引入的相位抖动 $\Delta\phi$（即正文 $\sigma_\phi$），纵轴为伪扩散度（<code>↓ 越接近 0 空间越保真</code>）。蓝色理论曲线 $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ 与 4 通道独立 RVQ 实测红点严丝合缝，到 <code>90°</code> 时飙升至 <strong><code>0.5947</code></strong>（$= 1 - 4/\pi^2$），把干声活生生变成强混响大厅！</li>
+<li><strong>再看 <code>(b)</code> 右图（独立通道编码伪扩散度曲线）</strong>：横轴为单通道独立编解码引入的相位抖动 $\Delta\phi$（即正文 $\sigma_\phi$），纵轴为伪扩散度（<code>↓ 越接近 0 空间越保真</code>）。蓝线按公式 $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ 计算。红点用独立相位扰动模拟 RVQ 的影响，每个非零抖动幅度抽样 4,000 次。在 <code>90°</code> 处，蓝线为 <strong><code>0.5947</code></strong>（$= 1 - 4/\pi^2$），红点为 <code>0.5965</code>。</li>
 </ol>
 </blockquote>
 <p><strong>🎧 耳机必戴试听（Group B：3 段 AmbiX FOA 双耳空间对比）</strong>：<strong>本组试听必须佩戴左右声道分明的立体声耳机</strong>（扬声器外放会因双耳串扰削弱空间感），试听前请先调低音量。三段 <code>3.20 s</code> 音频（6 个明亮音节分布在 <code>0.18–3.04 s</code>）由 AmbiX FOA 经 4 虚拟扬声器 Woodworth ITD + 球头 ILD 渲染，共享统一导出增益 <code>0.9566</code>。请按顺序先听 <code>ch15_05</code>（左前），立刻切 <code>ch15_06</code>（右前），最后切 <code>ch15_07</code> 亲耳感受整座三维声场“啪”地塌陷回颅内的震撼：</p>
@@ -1484,7 +1484,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ol>
 <p id="eq-15-29" class="equation-anchor">$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$</p>
 <ol start="2">
-<li><strong>独立分耳掩码的 ILD 畸变（2 组数字手算看清）</strong>：设左前 <code>+45°</code> 目标在某时频点的真实双耳幅值为 $|S_L| = 1.0, |S_R| = 0.5$，真实声级差 $\mathrm{ILD}_{\mathrm{true}} = 20\log_{10}(1.0/0.5) = \mathbf{+6.02\ \mathrm{dB}}$。此时右前方出现强干扰，独立掩码按本侧局部信干比给出 $M_L = 0.9, M_R = 0.3$，导致透过后的幅值比变成 $\frac{0.9 \times 1.0}{0.3 \times 0.5} = 6.0$，声级差瞬间扭曲为 <strong><code>+15.56 dB</code></strong>——凭空叠出 <strong><code>+9.54 dB</code></strong> 的假偏置，把说话人硬生生拽贴到左耳外侧！反观共享掩码 $M_{\mathrm{shared}} = 0.6$，透过后的幅值比为 $\frac{0.6 \times 1.0}{0.6 \times 0.5} = 2.0$，声级差保持分毫不差的 <strong><code>+6.02 dB</code></strong>。</li>
+<li><strong>独立分耳掩码的 ILD 畸变（2 组数字手算看清）</strong>：设左前 <code>+45°</code> 目标在某时频点的真实双耳幅值为 $|S_L| = 1.0, |S_R| = 0.5$，真实声级差 $\mathrm{ILD}_{\mathrm{true}} = 20\log_{10}(1.0/0.5) = \mathbf{+6.02\ \mathrm{dB}}$。设右前方有强干扰，手算中不另加噪声。根据左右耳各自的信干比，取掩码 $M_L = 0.9, M_R = 0.3$，导致透过后的幅值比变成 $\frac{0.9 \times 1.0}{0.3 \times 0.5} = 6.0$，声级差瞬间扭曲为 <strong><code>+15.56 dB</code></strong>——凭空叠出 <strong><code>+9.54 dB</code></strong> 的假偏置，把说话人硬生生拽贴到左耳外侧！反观共享掩码 $M_{\mathrm{shared}} = 0.6$，透过后的幅值比为 $\frac{0.6 \times 1.0}{0.6 \times 0.5} = 2.0$，声级差保持分毫不差的 <strong><code>+6.02 dB</code></strong>。</li>
 </ol>
 <p>实验 <code>E15-13</code> 在 <code>-3.582 dB</code> 恶劣双耳鸡尾酒会中复现了这一定理：
 - <strong>共享双耳实数掩码</strong>：输出 SINR 从 <code>-3.582 dB</code> 升至 <code>+4.741 dB</code>（净增 <strong><code>+8.32 dB</code></strong>），时频点加权 ILD 误差低至 <strong><code>7.46e-8 dB</code></strong>（机器零畸变），全局 ILD 误差仅 <code>0.365 dB</code>（仅来自宽带频率重加权）；
@@ -2137,7 +2137,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Overview &amp; Navigation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -2186,10 +2186,10 @@ window.MathJax = {
 </ul>
 <h3 id="h3-frontier-extensions-appendices-ch-15">Frontier Extensions &amp; Appendices (Ch. 15–19, App. A/B/C)</h3>
 <ul>
-<li><strong><a href="15_spatial-array-enhancement-bridge.html">Ch. 15 · Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></strong>: Explains why aggressive denoising can hurt ASR, fixes it with observation adding, models 3D FOA sound fields, and derives the &lt;5 ms hearing-aid comb-filtering wall.</li>
+<li><strong><a href="15_spatial-array-enhancement-bridge.html">Ch. 15 · Spatial Audio, Mic-Array Bridge &amp; Generative SE</a></strong>: Explores how denoising can affect ASR and how to evaluate observation adding. It also covers 3D FOA sound fields and the directional information lost in mono, and uses comb filtering to explain the processing budget of under 5 ms in an open-fit hearing aid example.</li>
 <li><strong><a href="16_continuous-and-diffusion-audio-lm.html">Ch. 16 · Tokenizer-Free Continuous &amp; Discrete Diffusion Audio LMs</a></strong>: Explores next-generation alternatives beyond RVQ: noise-stabilized continuous latent AR plus parallel masked and block-causal discrete diffusion.</li>
 <li><strong><a href="17_safety-watermarking-privacy.html">Ch. 17 · Safety, Forgery Localization, Watermarking &amp; Privacy</a></strong>: Protects voice systems against audio jailbreaks and partial splices, contrasts washed-out waveform watermarks with surviving latent watermarks, and maps global compliance rules.</li>
-<li><strong><a href="18_embodied-av-avatars-gui-agents.html">Ch. 18 · Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></strong>: Connects speech to live faces, screens, and physical robots via ITU lip-sync tolerances, long-session clock drift control, tactile audio sensing, and &lt;50 ms safety stops.</li>
+<li><strong><a href="18_embodied-av-avatars-gui-agents.html">Ch. 18 · Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a></strong>: Connects speech to live faces, screens, and physical robots via ITU lip-sync tolerances, long-session clock drift control, tactile audio sensing and spoken stop commands. The example budgets under 50 ms for local detection alone. Stopping also takes time for audio framing, control-bus communication and deceleration.</li>
 <li><strong><a href="19_clinical-neuro-and-scientific-acoustics.html">Ch. 19 · Clinical, Neural &amp; Scientific Acoustics</a></strong>. Examine how endpoints can cut off a stutter, and how bandwidth and recording conditions affect silent speech, birdsong and bearing diagnostics.</li>
 <li><strong><a href="20_appendix-symbols-math.html">Appendix A · Global Symbols, Tensor Axes, Glossary &amp; Traps</a></strong>: Quick desktop lookup for unifying notation, fixing cross-repo tensor axis transposes, and avoiding 15 common numerical bugs.</li>
 <li><strong><a href="21_appendix-guide.html">Appendix B · Study Paths, Field Map, Fault Triage &amp; Projects</a></strong>: On-call playbook for tracing live latency spikes, echo loops, clicks, or quantization drops top-down through six system layers.</li>
@@ -2380,7 +2380,7 @@ window.MathJax = {
 <li><strong>Multi-Modal Spatiotemporal Alignment</strong>: How do mismatched rates share one backbone? Ch. 4 contrasts Flatten, Parallel, Delay Pattern, RQ-Transformer, and 3D TMRoPE; Ch. 8 and Ch. 18 extend sync to live video and avatars.</li>
 <li><strong>Evolution of Generative Modeling</strong>: Audio generation progresses from discrete autoregressive tokens to straight-line OT-CFM flow matching, few-step distillation, and tokenizer-free continuous and discrete diffusion (Ch. 6, 8, 13, 16).</li>
 <li><strong>Full-Duplex Timing &amp; Rollback</strong>: Natural conversation demands four tight links: echo cancellation (AEC), semantic endpointing, <code>DUAL</code> hold for backchannels, and 150 ms barge-in with millisecond-exact history rollback (Ch. 11–12).</li>
-<li><strong>Data Curation &amp; Reward Alignment</strong>: Model ceilings start with clean deduplicated corpora (Ch. 9) and finish with audio-aware post-training that cures GRPO zero-variance collapse, DiffRO variance spikes, and WER reward hacking (Ch. 10).</li>
+<li><strong>Data Curation &amp; Reward Alignment</strong>: Model ceilings start with clean deduplicated corpora (Ch. 9) and finish with audio-aware post-training addressing GRPO zero-variance collapse, spikes in DiffRO gradient variance at low temperatures, and WER reward hacking (Ch. 10).</li>
 <li><strong>Evaluation Red Lines &amp; Unit Economics</strong>: Every leaderboard claim must pass four evaluation red lines and four-layer license checks (Ch. 14), then survive Roofline VRAM and per-minute cost math (Ch. 13, 12).</li>
 <li><strong>Real-World Physical &amp; Clinical Boundaries</strong>: Real audio lives outside quiet studios. Ch. 15 and 17–19 extend models to reverberant rooms, adversarial spoofing, embodied robots, stuttering, and bioacoustics.</li>
 </ol>
@@ -2591,7 +2591,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

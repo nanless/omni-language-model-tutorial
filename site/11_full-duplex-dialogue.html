@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 11 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1667,7 +1667,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <p><strong>三步读懂<a class="fig-ref" href="#fig-49">图 49</a></strong>：</p>
 <ol>
 <li><strong>先看左栏 <code>(a)</code> 的速度-克制帕累托气泡图（<code>↖ 左上+大气泡更优</code>）</strong>：横轴越左接话越快（左侧淡绿带标出 <strong><code>&lt;300 ms 类人区</code></strong>），纵轴越高越不会在用户思考停顿时乱抢话，气泡越大表示打断后回答质量越高；绿虚线 <strong><code>2026 帕累托前沿</code></strong> 清晰连接起 <strong><code>PersonaPlex</code></strong>（极速进入 <code>&lt;300 ms</code> 类人区，质量 <code>4.21/5</code>）与 <strong><code>NemotronLabs VoiceChat</code></strong>（超高克制度 <code>0.85</code>，质量 <code>4.33/5</code>），把早期的 <code>Moshi (7B)</code>（左下小气泡，质量 <code>0.77/5</code>）与滞后的 <code>Freeze-Omni</code>/<code>Gemini Live v1</code> 甩在右下方。</li>
-<li><strong>再看右栏 <code>(b)</code> 六大模型的四维分组柱图</strong>：横轴统一标注 <strong><code>NemotronLabs VoiceChat</code></strong>，四个色柱自左向右依次是停顿克制（金）、平滑接管（蓝）、打断退让（绿）与打断语义分（红）；一眼可见 <code>dGSLM</code> 与 <code>Moshi 7B</code> 虽有高蓝/绿柱，金柱与红柱却几乎塌底，而右端 <code>PersonaPlex</code> 与 <code>NemotronLabs VoiceChat</code> 首次把四根柱子整体托起。</li>
+<li><strong>再看右栏 <code>(b)</code> 的六组柱图</strong>。横轴每组代表一个模型，最右一组是 <code>NemotronLabs VoiceChat</code>。从左到右，金柱是 CANDOR 真人停顿克制率（1 减停顿接管率），蓝柱是平滑接管率，绿柱是打断退让率，红柱是打断后语义分除以 5。<code>dGSLM</code> 与 <code>Moshi 7B</code> 的蓝柱和绿柱较高，金柱和红柱却很低。比较 <code>PersonaPlex</code> 与 <code>NemotronLabs VoiceChat</code> 时，也要同时看这四项。</li>
 <li><strong>最关键的架构洞察</strong>（结合实验 <code>E11-16</code> 审计）：全双工选型没有“全项唯一冠军”，业务团队应按场景在绿色帕累托前沿上取舍——追求极限真人抢答选 <code>PersonaPlex-7B</code>，追求沉稳不误抢与高回馈恢复选 <code>NemotronLabs VoiceChat-11B</code>。</li>
 </ol>
 <p>读两张表与<strong><a class="fig-ref" href="#fig-49">图 49</a></strong>，可结合 Lu 等人（<code>2606.19453</code>）的工作考察<strong>实现鸿沟（Realization Gap）</strong>。应区分系统测试与训练数据分析。ICASSP HumDial（<code>arXiv:2604.21406</code>）用真人双通道对话评测重叠与打断。<em>ConversationalVoice</em>（<code>arXiv:2609.08147</code>）研究对话分离、重构与扩展后的数据属性，尚未验证下游模型的训练收益。</p>
@@ -1760,7 +1760,7 @@ p_j(t + \delta t) &= p_j(t)\big(1 + Q_{jj}\delta t\big) + \sum_{i \ne j} p_i(t)\
 <tr>
 <td><strong>按生成进度写入对话历史</strong></td>
 <td>只有已生成与已播放的内容完全一致时才适用</td>
-<td>快于实时合成（<code>RTF &lt; 1</code>）可积累未播音频。当 <code>RTF = 0.15</code> 提前合成 <code>8 s</code> 语音而用户在 <code>2 s</code> 打断时，超过 <code>70%</code> 的未播内容会成为幻影上下文诱发模型编造“我刚说过”</td>
+<td>快于实时合成（<code>RTF &lt; 1</code>）可积累未播音频。本例以 <code>RTF = 0.15</code> 合成 8 s 播报。用户在 2 s 打断，清缓冲耗时 80 ms。按词中点计，用户只听到 5 词。若将 18 词全部写入历史，未听到的 13 词就会成为幻影上下文，占总词数的 72.22%</td>
 <td>客户端执行 <code>conversation.item.truncate</code>（<a href="12_voice-agent-engineering.html#sec-12-3-2">第 12 章 §12.3.2</a>），或采用神经自监听（<a class="eq-ref" href="#eq-11-8">式 (11-8)</a>）</td>
 </tr>
 <tr>
@@ -2495,7 +2495,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_sft-preference-and-audio-rl.html">← 第 10 章 · 多模态微调、偏好优化与音频强化学习</a><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

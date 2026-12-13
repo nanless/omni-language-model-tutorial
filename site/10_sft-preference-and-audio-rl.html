@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -857,7 +857,7 @@ $$</p>
 </blockquote>
 <p>有了这幅二维地图与六枚旋钮，下面我们从左下象限最简洁的离线偏好家族出发，逐一拧动每一枚旋钮。</p>
 <h3 id="sec-10-3-1">10.3.1 DPO 隐式奖励与音频时长偏差陷阱</h3>
-<p>2024～2025 年，<strong>直接偏好优化（DPO，Rafailov et al., <code>arXiv:2305.18290</code>）</strong> 成为离线音频对齐最普及的起点。它在无需独立奖励模型与在线采样的前提下，直接把成对偏好样本 $(x, y_w, y_l)$（$y_w$ 优于 $y_l$）转化为监督式闭式损失，并在音频领域催生了一批高影响力变体：</p>
+<p>2024～2025 年，<strong>直接偏好优化（DPO，Rafailov et al., <code>arXiv:2305.18290</code>）</strong> 被用于离线音频偏好对齐。它在无需独立奖励模型与在线采样的前提下，直接把成对偏好样本 $(x, y_w, y_l)$（$y_w$ 优于 $y_l$）转化为监督式闭式损失，并在音频领域有多种变体：</p>
 <ul>
 <li><strong>SpeechAlign（<code>arXiv:2404.05600</code>）</strong>：将真实语音的编码单元序列作为胜出样本 $y_w$，把模型合成的序列作为落败样本 $y_l$，通过迭代偏好优化缩小训练与推理的分布差距。</li>
 <li><strong>Tango 2（<code>arXiv:2404.09956</code>）</strong>：在合成的 <code>Audio-alpaca</code> 偏好对上推行 <strong>Diffusion-DPO</strong>，修复文本到音频扩散模型中的声音事件缺失与先后顺序倒置。</li>
@@ -1133,7 +1133,7 @@ $$</p>
 <h3 id="sec-10-4-2">10.4.2 GSPO 长度归一化序列级重要性比率与 MoE 路由稳定</h3>
 <p>当全模态主干从稠密 7B 迈向稀疏混合专家架构（如 <strong>Qwen3-Omni-30B-A3B</strong>，48 层、128 专家每次激活 Top-8）时，token 级 GRPO 暴露出一项隐蔽而致命的数值灾难——<strong>专家路由抖动方差爆炸</strong>。<strong>组序列策略优化（GSPO，Zheng et al., <code>arXiv:2507.18071</code>）</strong> 拧动主方程的<strong>旋钮 3</strong>，正是 Qwen3-Omni 后训练解决这一难题的核心算法。</p>
 <p>在稀疏 MoE 中，哪怕梯度更新只把门控权重微调万分之一，处于路由边界的 token 也会突然从专家 A 跳槽到专家 B，令单步对数概率瞬间跳变 $\pm 1.5$ 以上，token 级比率 $\rho_{j,t} = e^{\Delta \ln \pi}$ 飙升到数十倍。</p>
-<p>然而在整条 128 token 的回复里，零星 token 的正负路由跳变大多彼此独立、正负抵消，整句分布并未偏离 $\pi_{\mathrm{old}}$。按中心极限定理粗算一下：128 步里有 10%（约 <code>12.8</code> 步）发生标准差 <code>1.15</code> 的独立跳变，总对数和的标准差为 $\sqrt{12.8} \times 1.15 \approx 4.11$，除以长度 <code>128</code> 做几何平均后，每步平均对数差标准差立刻骤降至 <strong><code>4.11 / 128 ≈ 0.032</code></strong>！GSPO 正是将比率与裁剪整体提升到<strong>长度归一化的序列级几何均值</strong>，天然滤除单步路由毛刺。</p>
+<p>把路由跳变对每步对数概率差的贡献视作独立扰动。假设每步有 10% 的概率发生跳变，发生时均值为零、标准差为 1.15，其余时候贡献为零。128 步预计有 12.8 次跳变，对数差之和的标准差为 $\sqrt{12.8}\times 1.15\approx4.11$。取每步平均后，标准差降至 $4.11/128\approx0.032$。GSPO 用比率的几何平均做序列级裁剪，能减小孤立跳变的影响，但这不保证整句分布与 $\pi_{\mathrm{old}}$ 相同。</p>
 <p><strong>极小路由跳变手算例</strong>。设 2 条长度各为 5 token 的回复，旧策略对数概率均记作基准 <code>0</code>，受 MoE 边界路由切换影响，新旧对数概率差为 $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0.0, 0.0)$ 与 $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0.0, 0.0)$。</p>
 <ul>
 <li><strong>GRPO 逐 token 计算</strong>。第 1 句首 token 的比率 $\rho_{1,1}=e^{1.50}\approx4.4817$，超过上界 $1+0.2=1.2$。若优势为正，裁剪代理项对比率的导数为零。若优势为负，取最小值时选中原分支，导数仍为该优势。</li>
@@ -1159,8 +1159,8 @@ $$</p>
 = s_j(\theta)\, \hat{A}_j \cdot \frac{1}{|y_j|}\sum_{t=1}^{|y_j|} \nabla_\theta \ln\pi_\theta\!\left(y_{j,t}\mid x, y_{j,\lt t}\right)
 \tag{10-18}
 $$</p>
-<p>初学者读到这里常有一个直击灵魂的疑问：<strong>“为什么 GSPO 的裁剪阈值 $\varepsilon_{\mathrm{GSPO}}$ 要从 PPO/GRPO 的 <code>0.2</code> 猛缩三个数量级到 <code>3e-4 ~ 4e-4</code>？”</strong> 算一笔 2 行账就恍然大悟：假设一条长 <code>L = 500</code> token 的音频回复里，每个 token 对数概率仅微偏 <code>+0.001</code>，整句联合似然比其实已经偏移了 $e^{500 \times 0.001} = e^{0.5} = \mathbf{1.65\times}$（整句漂移 <code>65%</code>）。</p>
-<p>但开 500 次方取几何平均后，$s_j$ 却只有看似不起眼的 $e^{0.001} = \mathbf{1.001}$。反过来，如果错误沿用 PPO 的 $\varepsilon = 0.2$ 去卡 $s_j$，就等价于放任整句策略联合似然比飙到 $e^{0.2 \times 500} = e^{100}$ 级——信任域形同虚设！因此 GSPO 必须按 $O(1/L)$ 把 $\varepsilon_{\mathrm{GSPO}}$ 锁紧到 $10^{-4}$ 量级（完整渐近方差分析见附录 C §22.1）。</p>
+<p><strong>为什么本例给序列比率的裁剪区间比单个 token 的窄？</strong> 一条音频回复含 $L=500$ 个 token。如果每个 token 的对数概率都增加 $0.001$，整句的联合似然比就达到 $e^{500\times 0.001}=e^{0.5}\approx 1.65$，相当于增加约 $65\%$。</p>
+<p>取 500 次方根后，$s_j=e^{0.001}\approx 1.001$。若沿用 $\varepsilon=0.2$，则裁剪区间的上端点 $s_j=1.2$ 对应整句联合似然比 $1.2^{500}=e^{500\ln 1.2}\approx e^{91.16}$。裁剪代理项并不能硬性限制实际比率。若要让这个端点对应的对数比率保持常数量级，可令 $\varepsilon_{\mathrm{GSPO}}=O(1/L)$。下文的 $10^{-4}$ 量级只是一种选择，另见附录 C §22.1。</p>
 <p><strong>退化极限与实验自检（<code>E10-13</code>）</strong>：当序列长度 $|y_j| = 1$ 时，$s_j(\theta) \equiv \rho_{j,1}(\theta)$，GSPO 精确退化为单步 GRPO。</p>
 <p>在 <code>E10-13</code> 的稀疏 MoE 独立路由抖动仿真中（$G = 8$、序列长 $L = 128$、10% token 独立发生标准差 <code>1.15</code> 翻跳），GRPO token 比率标准差达 <strong><code>0.9761</code></strong>、极端尖峰冲至 <strong><code>63.69</code></strong>、平均 <code>4.31%</code> token 遭硬裁剪；而 GSPO 将序列比率标准差稳定压缩 <strong><code>32.8×</code></strong> 至 <strong><code>0.029723</code></strong>，极端尖峰驯服至 <strong><code>1.120405</code></strong>。</p>
 <p>在严格信任域 $\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$ 下，虽有 <code>55.94%</code> 序列触发整体裁剪，但每条序列共享同一受控标量权重，不再被单个 <code>63.69×</code> token 离群尖峰撕碎句内梯度方向。</p>
@@ -1200,7 +1200,7 @@ $$</p>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>本节失效边界</strong>：在稀疏 MoE 全模态模型上使用 token 级 GRPO 且关闭路由回放时，边界路由切换诱发的单步重要性比率尖峰将触发高频无效裁剪与训练发散；反之，若将 GSPO 的裁剪阈值错误沿用 PPO 惯例（$\varepsilon = 0.2$）而非收紧至 $10^{-4}$ 量级，序列级信任域将彻底失效，策略会在少数离策略步内发生灾难性偏离。</p>
+<p><strong>本节失效边界</strong>。在稀疏 MoE 模型上，关闭路由回放后，专家切换可能使个别 token 的重要性比率突增。若用 GSPO 而让不同长度的序列都采用 $\varepsilon=0.2$，同一裁剪端点对应的整句比率会随长度呈指数变化。比较裁剪率时应同时检查序列长度分布。</p>
 </blockquote>
 <h3 id="sec-10-4-3">10.4.3 DiffRO 直通 Gumbel-Softmax 可微 token 奖励优化</h3>
 <p>在神经编解码器 TTS（如 <strong>CosyVoice 3</strong>，<code>2505.17589</code>，25 Hz 6,561 码表 FSQ）中，传统在线强化学习面临双重瓶颈：每次采样完语音 token 都须跑完流匹配与声码器解码再送入外部 Whisper 算分，吞吐极低；且离散 token $\arg\max$ 抽样不可微，只能靠高方差黑箱梯度。<strong>可微奖励优化（DiffRO，Gao et al., <code>arXiv:2507.05911</code>）</strong> 拧动主方程的<strong>旋钮 6</strong>，同步击穿了这两道瓶颈。</p>
@@ -1418,7 +1418,7 @@ $$</p>
 <tr>
 <td><strong>DAPO / Dr. GRPO / SAPO / CISPO</strong></td>
 <td>在线组采样 $G$ + 动态过滤/软门控</td>
-<td>根治零方差空转、长度偏置与罕见 token 截断</td>
+<td>缓解同奖组更新停滞、长度偏置或硬裁剪引起的代理梯度消失</td>
 <td>需精细调校裁剪上界或动态批次吞吐</td>
 <td>长思维链声学推理与多步语音工具调用</td>
 </tr>
@@ -1762,7 +1762,7 @@ $$</p>
 <li><strong>DPO 长度风险</strong>。负边距说明当前偏好排序有误。用同内容、不同语速的样本检验训练后的时长分布。</li>
 <li><strong>GRPO 平局</strong>。全平局时纯代理项梯度为零，总梯度还取决于 KL。</li>
 <li><strong>代理奖励风险</strong>。单看 WER 可能漏掉机械拖腔，还需真人盲听。</li>
-<li><strong>稀疏 MoE 沿用 token 级 GRPO 或错配 GSPO 裁剪阈值</strong>：在稀疏 MoE 主干上直接运行 token 级 GRPO 易受专家边界翻跳诱发数十倍比率尖峰；改用序列级 GSPO 时若未将裁剪阈值从 <code>0.2</code> 收紧至 $3\times 10^{-4}\sim 4\times 10^{-4}$，信任域保护将完全失效。</li>
+<li><strong>稀疏 MoE 的比率尖峰与 GSPO 裁剪尺度</strong>。检查路由变化是否引起单个 token 的比率突增。在上述长序列算例里，对比 $\varepsilon=0.2$ 和 $\varepsilon=4\times 10^{-4}$ 对应的整句比率，不能只看平均后的数值。</li>
 <li><strong>DiffRO 极低温爆炸与 ZeRO-3 音频头死锁</strong>：在 DiffRO 中直接采用极低 Gumbel 温度（$T_g \le 0.1$）会导致反向方差反超 REINFORCE 引发发散；在全模态多卡训练中未关闭音频输出分支而强开 DeepSpeed ZeRO-3 易触发条件子图跨卡通信死锁。</li>
 <li><strong>纯 RLVR “答题机”陷阱与过噪流匹配 SDE</strong>：在开放式多轮语音对话中只用封闭客观题 RLVR 施压会诱发“可验证奖励陷阱”，丧失韵律自然度与情感共鸣；在 Flow-GRPO 中将 SDE 扩散噪声调得过高则会破坏高频声学保真度。</li>
 </ol>
@@ -2068,7 +2068,7 @@ $$</p>
 <p><a id="e10-05"></a></p>
 <h4 id="e10-05-heading">E10-05：<code>[T1 热身]</code> DNSMOS 质量门槛的产出率-纯度帕累托扫描</h4>
 <p>在 <code>E10-04</code> 的同一批 4,000 条野生音频上，保持其余五道关卡不变，将第 6 阶段 DNSMOS 门槛依次扫描为 $2.0$、$2.5$、$3.0$、$3.5$ 与 $4.0$。对比五档门槛下的时长留存率、干净纯度与留存均 DNSMOS，解释为何工业界常选 $3.0$ 作为拐点。</p>
-<p><strong>动手改参数预测</strong>：在 <code>emilia_threshold_sweep()</code> 中对比 <code>3.0</code> 与 <code>3.5</code> 的边际增益比（每多换 <code>1%</code> 纯度需要牺牲多少时长），判断哪个场景才值得上调至 <code>3.5</code>。</p>
+<p><strong>动手改参数预测</strong>。用 <code>emilia_threshold_sweep()</code> 比较门槛 <code>3.0</code> 与 <code>3.5</code>。每提高 1 个百分点的纯度，平均损失多少小时语音？在哪些应用场景下值得上调至 <code>3.5</code>？</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -2617,7 +2617,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

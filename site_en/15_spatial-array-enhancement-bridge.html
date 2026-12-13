@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1124,7 +1124,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </ul>
 <p>This stark arithmetic translates into three exact <strong>Spatial Collapse</strong> laws:</p>
 <ol>
-<li><strong>Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)</strong>: Assume a free field with source signal and observation noise jointly independent of direction. Retaining only ACN 0 yields $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:</li>
+<li><strong>Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)</strong>: Assume a free field with source signal and observation noise jointly independent of direction. The noise-free signal on ACN 0 is $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:</li>
 </ol>
 <p id="eq-15-16" class="equation-anchor">$$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$</p>
 <p>The conditional distribution of this channel is the same for all directions, so $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$. By the data-processing inequality, no network using this channel alone can recover direction. For uniform azimuth on the full circle, the expected absolute error along the shorter arc is <code>90°</code>. Experiment <code>E15-08</code> confirms exact <strong><code>0.0</code></strong> $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.</p>
@@ -1187,7 +1187,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <p><strong><a class="fig-ref" href="#fig-70">Figure 70</a> Two-Step Walkthrough (<code>(a) → (b)</code> Pairing Polar Intensity Collapse with Binaural Audio)</strong>:</p>
 <ol>
 <li><strong>Start with <code>(a)</code> on the left (Right-Handed Polar Active Intensity vs. Origin Collapse)</strong>: Plotted in the right-handed counterclockwise AmbiX convention (<code>0°</code> straight ahead at top, positive angles on the left), full 4-channel FOA active-intensity arrows point crisply to front-left <code>+45°</code>, rear-left <code>+135°</code>, and front-right <code>-60° (300°)</code> near the unit circle <code>1.0</code>—matching both the louder left-ear image in <code>ch15_05</code> and the <code>Lab 6</code> compass. Downmixing to mono $W_{\mathrm{FOA}}$ instantly collapses every arrow onto the red origin cross ($\|\bar{\mathbf{I}}_a\| = 0$), pulling the sound straight inside the center of your head (<code>ch15_07</code>).</li>
-<li><strong>Move to <code>(b)</code> on the right (Independent-Coding Artificial Diffuseness)</strong>: The horizontal axis sweeps independent per-channel phase jitter $\Delta\phi$ (our text's $\sigma_\phi$), while the vertical axis plots artificial diffuseness (<code>↓ closer to 0 preserves spatial cues</code>). The blue analytic curve $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ tracks the simulated 4-channel independent-RVQ red dots tightly, surging to <strong><code>0.5947</code></strong> ($= 1 - 4/\pi^2$) at <code>90°</code> and turning dry speech into a reverberant hall!</li>
+<li><strong>Move to <code>(b)</code> on the right (Independent-Coding Artificial Diffuseness)</strong>: The horizontal axis sweeps independent per-channel phase jitter $\Delta\phi$ (our text's $\sigma_\phi$), while the vertical axis plots artificial diffuseness (<code>↓ closer to 0 preserves spatial cues</code>). The blue analytic curve $\psi = 1 - \operatorname{sinc}^2(\Delta\phi)$ gives the theoretical value. Red dots simulate the effect of RVQ on channel phases using 4,000 independent phase-jitter draws at each nonzero amplitude. At <code>90°</code> the blue curve gives <strong><code>0.5947</code></strong> ($= 1 - 4/\pi^2$) and the red dot gives <code>0.5965</code>.</li>
 </ol>
 </blockquote>
 <p><strong>🎧 Headphones Required (Group B: 3-Clip AmbiX FOA Binaural Spatial Comparison)</strong>: <strong>Wear stereo headphones with clear left/right channel separation</strong> (loudspeaker crosstalk blurs binaural ITD/ILD cues) and lower your volume first. All three <code>3.20 s</code> clips (six bright syllables across <code>0.18–3.04 s</code>) are rendered from AmbiX FOA via 4 virtual speakers using Woodworth ITD and spherical-head ILD at fixed export gain <code>0.9566</code>. Play <code>ch15_05</code> (front-left), switch immediately to <code>ch15_06</code> (front-right), then play <code>ch15_07</code> to feel the entire 3D soundstage snap abruptly inside the middle of your skull:</p>
@@ -1505,7 +1505,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ol>
 <p id="eq-15-29" class="equation-anchor">$$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$</p>
 <ol start="2">
-<li><strong>Independent per-ear mask ILD distortion (2-Number Hand Check)</strong>: Suppose a front-left <code>+45°</code> target has true binaural magnitudes $|S_L| = 1.0, |S_R| = 0.5$ at a bin, giving $\mathrm{ILD}_{\mathrm{true}} = 20\log_{10}(1.0 / 0.5) = \mathbf{+6.02\ \mathrm{dB}}$. With a strong front-right interferer, independent masks choose $M_L = 0.9$ and $M_R = 0.3$ based on per-ear local SINR—warping the output magnitude ratio to $\frac{0.9 \times 1.0}{0.3 \times 0.5} = 6.0$ and inflating ILD to <strong><code>+15.56 dB</code></strong> (injecting <strong><code>+9.54 dB</code></strong> of false bias that yanks the talker hard left!). Applying a shared mask $M_{\mathrm{shared}} = 0.6$ keeps the ratio at $\frac{0.6 \times 1.0}{0.6 \times 0.5} = 2.0$ and holds ILD at exact <strong><code>+6.02 dB</code></strong>.</li>
+<li><strong>Independent per-ear mask ILD distortion (2-Number Hand Check)</strong>: Suppose a front-left <code>+45°</code> target has true binaural magnitudes $|S_L| = 1.0, |S_R| = 0.5$ at a bin, giving $\mathrm{ILD}_{\mathrm{true}} = 20\log_{10}(1.0 / 0.5) = \mathbf{+6.02\ \mathrm{dB}}$. Assume a strong front-right interferer and no additional noise, so local SINR equals the signal-to-interference ratio. Let the two masks be $M_L = 0.9$ and $M_R = 0.3$. This changes the output magnitude ratio to $\frac{0.9 \times 1.0}{0.3 \times 0.5} = 6.0$ and inflates ILD to <strong><code>+15.56 dB</code></strong> (injecting <strong><code>+9.54 dB</code></strong> of false bias that yanks the talker hard left!). Applying a shared mask $M_{\mathrm{shared}} = 0.6$ keeps the ratio at $\frac{0.6 \times 1.0}{0.6 \times 0.5} = 2.0$ and holds ILD at exact <strong><code>+6.02 dB</code></strong>.</li>
 </ol>
 <p>Experiment <code>E15-13</code> verifies this theorem on a harsh <code>-3.582 dB</code> binaural cocktail-party mixture:</p>
 <ul>
@@ -2156,7 +2156,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>

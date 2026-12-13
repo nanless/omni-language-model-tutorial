@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="ef52d019698a">
+<meta name="tutorial-source-digest" content="db76f07c46ca">
 <title>第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -820,7 +820,7 @@ window.MathJax = {
 <ol>
 <li><strong>先看左右两翼分工</strong>：左侧绿框<strong>小脑（快环 <code>1 s</code>）</strong>专管全双工听看、回馈与 <code>200 ms</code> 退让，立刻用“好的，马上帮您查”稳住通话；右侧紫框<strong>大脑（慢环异步）</strong>专管耗时 <code>2–15 s</code> 的强推理、航班 API 与百毫秒记忆旁路，绝不阻塞前台主循环。</li>
 <li><strong>再盯住中栏 <code>TaskLedger</code> 顶部三原语与围栏公式</strong>：<code>task_start</code> 创建任务绑定代际 $r$、<code>task_send</code> 负责改口升代 $g_j + 1$ 或 <code>fork</code> 旁路、<code>task_resolve</code> 专门负责<strong>取消任务、权限审批与澄清回复</strong>；正中红框即<a class="eq-ref" href="#eq-12-2">式 (12-2)</a> 围栏准入判据。</li>
-<li><strong>最关键的实战走查在中下端到端时序图</strong>：<code>t = 0 s</code> 发起 <code>① 查周二 (r=1)</code> $\to$ <code>t = 1.2 s</code> 旅客插话 <code>② 改口周三</code> 将权威代际升为 <code>g_j: 1→2</code> 并启动 <code>③ 查周三 (r=2)</code> $\to$ 迟到的旧回包在红框 <code>× r &lt; g_j 拦截</code> 处被静默丢弃，唯有新回包走绿框 <code>④ 放行播报</code>；底部失效提醒则强调不可逆扣款写操作仍须配权限确认与幂等键。</li>
+<li><strong>最关键的实战走查在中下端到端时序图</strong>：<code>t = 0 s</code> 发起 <code>① 查周二 (r=1)</code> $\to$ <code>t = 1.2 s</code> 旅客插话 <code>② 改口周三</code> 将权威代际升为 <code>g_j: 1→2</code> 并启动 <code>③ 查周三 (r=2)</code> $\to$ 迟到的旧回包在红框 <code>× r &lt; g_j 拦截</code> 处被静默丢弃，唯有新回包走绿框 <code>④ 放行播报</code>。图底提醒，扣款等不可逆写操作仍须配合权限确认、幂等键与补偿事务。</li>
 </ol>
 <p><strong>失效边界</strong>：若外部工具本身具备不可逆副作用（例如已向支付网关发出扣款请求），代际围栏只能阻止过期的结果被播报给用户，而无法自动撤销已经落库的外部写操作——因此所有写操作仍须经权限闸门与幂等键保护。</p>
 <p>下表汇总 <code>Gander</code>（<code>arXiv:2609.08977</code>）在 2,052 条全双工流式评测话语及多模态基准上的官方公开成绩（八要素口径：2026-09 开源发布版、全双工流式推理、2.7M 样本多阶段后训练）：</p>
@@ -1485,7 +1485,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <p>自回归大模型的 GPU 推理分为两种物理机制：<strong>Prefill</strong> 并行处理整段提示词，乘加运算量极大，速度受限于张量核心峰值算力（<strong>算力受限</strong>）；而流式语音<strong>解码（Decode）</strong>每步仅推进一个时间帧，却必须把整套数十亿权重与活跃 KV 缓存从高带宽显存（HBM）完整搬入计算单元，乘加极少而搬运极重（<strong>显存带宽受限</strong>）。在解码阶段，绝大多数 GPU 算力单元都在空闲等待数据沿 HBM 总线送达，因此单步下限耗时由字节搬运量除以有效带宽决定。由此推导出并发规模的核心标度律：$C_{\max} \propto B_{\mathrm{HBM}} / M_{\mathrm{active}}$（有效带宽除以单路活跃显存搬运量）——这也解释了为何 FP8 量化减半权重字节数与空闲监听批处理比单纯提升峰值 TFLOPS 更能拉升并发数（完整运算强度与 Roofline 数学模型详见<a href="13_streaming-serving-edge.html#sec-13-1">第 13 章 §13.1</a>）。</p>
 </blockquote>
 <h4 id="sec-1-4">1. HBM 带宽墙：连续全双工（4～5 路）vs 解耦 FP8（35～50 路）</h4>
-<p>语音流式解码属于典型的 <strong>显存带宽受限（Memory-Bandwidth Bound）</strong> 负载。以单张 NVIDIA H100 80 GiB SXM 为例：其峰值 HBM3 带宽 $B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$，实测有效带宽利用率 $\eta_{\mathrm{bw}} \approx 0.65$，云上按需均价 $C_{\mathrm{GPU}} \approx \$3.50/\mathrm{hr}$。模型每步自回归解码都需将整套权重 $W_{\mathrm{model}}$ 与活跃 KV 缓存从 HBM 搬入计算单元，单次权重读取下限耗时为：</p>
+<p>语音流式解码属于典型的 <strong>显存带宽受限（Memory-Bandwidth Bound）</strong> 负载。以单张 NVIDIA H100 80 GiB SXM 为例：其峰值 HBM3 带宽 $B_{\mathrm{HBM}} = 3.35\ \mathrm{TB/s}$，本例取有效带宽利用率 $\eta_{\mathrm{bw}} \approx 0.65$，云上按需均价 $C_{\mathrm{GPU}} \approx \$3.50/\mathrm{hr}$。模型每步自回归解码都需将整套权重 $W_{\mathrm{model}}$ 与活跃 KV 缓存从 HBM 搬入计算单元，单次权重读取下限耗时为：</p>
 <p id="eq-12-17" class="equation-anchor">$$t_{\mathrm{read}} = \frac{W_{\mathrm{model}}}{\eta_{\mathrm{bw}}\, B_{\mathrm{HBM}}} \tag{12-17}$$</p>
 <p>代入 <strong>PersonaPlex-7B / Moshi-7B（FP16，二进制 <code>13.69 GiB</code> / 十进制 <code>14.7 GB</code> 权重）</strong>：单次读权重即占 <code>6.75 ms</code>（实验 <code>E12-15</code>）。为什么 <code>80 ms</code> 帧预算除以 <code>6.75 ms</code> 看似有 <code>11.8</code> 倍余量，单卡 H100 FP16 却只扛得住 <strong><code>4～5 路</code></strong>？因为连续全双工即使在静默期也必须在每 <code>80 ms</code> 步同时搬运主干权重 + 16 步深度码本解码 + 双流 KV 缓存，再留出 <code>&lt;170 ms</code> 尾部 SLA 缓冲，安全上限便被锁在 <code>4～5 路</code>（开启 <strong>INT8 KV 缓存量化</strong>可抬至约 <code>12 路</code>，L40S 需 4-bit Q4 才升至 <code>8～10 路</code>）。</p>
 <p>相比之下，采用 <strong>解耦 Thinker/Talker 流水线图 + FP8 量化 + 跨空闲监听连续批处理</strong> 的 <strong><code>vLLM-Omni</code></strong>（Serving 架构与异构量化细节详见第 13 章），只在智能体真正需要发声的窗口调度解码槽位，让单张 H100 的活跃会话并发密度跃升 <strong><code>5×～10×</code></strong>，达到 <strong><code>35～50 路</code></strong>。</p>
@@ -2399,7 +2399,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_full-duplex-dialogue.html">← 第 11 章 · 全双工对话、轮次预测与自然打断</a><a href="13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>ef52d019698a</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
     </footer>
   </main>
 </div>

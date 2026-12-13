@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="eb3f39d4aae3">
+<meta name="tutorial-source-digest" content="4a23907ecd90">
 <title>Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -729,7 +729,7 @@ window.MathJax = {
 </blockquote>
 <h3 id="sec-19-1-5">19.1.5 Failure Boundaries</h3>
 <blockquote>
-<p><strong>Failure Boundary</strong>: Standard Voice Agents using fixed $500\text{–}800\ \mathrm{ms}$ silence cutoffs prematurely interrupt $>70\%$ of stuttering blocks exceeding $1\ \mathrm{s}$; fixed $30\ \mathrm{s}$ encoder windows clip trailing semantics on slow dysarthric speech below $60\ \mathrm{WPM}$; and in clinical respiratory modeling, random-split AUCs above $0.85$ routinely reflect hardware or site confounding unless subject, device, and hospital splits are strictly disjoint.</p>
+<p><strong>Failure Boundary</strong>. With fixed $500\text{–}800\ \mathrm{ms}$ silence cutoffs, premature interruption rates can exceed $70\%$ for speakers with mid-utterance blocks longer than $1\ \mathrm{s}$. At speaking rates below $60\ \mathrm{WPM}$, long dysarthric utterances can outlast a fixed $30\ \mathrm{s}$ encoding window and lose trailing words. In clinical respiratory modeling, random-split AUCs above $0.85$ may reflect hardware or site confounding. Check generalization with separate speakers, devices, and hospitals.</p>
 </blockquote>
 <hr />
 <h2 id="sec-19-2">19.2 <code>[★★ Advanced]</code> Domain-Shift Axis 3: Neural/Silent Speech Decoding and Articulatory Kinematic Coding</h2>
@@ -932,7 +932,7 @@ f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{
 <p>The fine projection has $16$ equal nonzero singular values and effective rank $16$. In this simulation, 5-shot prototype accuracy on unseen marine taxa increases from $55.33\%$ to $98.67\%$, a difference of $43.33$ percentage points before rounding.</p>
 <p>Earth Species Project's <strong>NatureLM-audio</strong> (<code>arXiv:2411.07186</code>) connects a fine-tuned BEATs encoder to Llama-3.1-8B-Instruct. Training uses audio–text pairs from bioacoustics, speech and music. <code>BEANS-Zero</code> tests generalization to unseen species. The <strong><code>BEANS-Next</code></strong> (<code>arXiv:2610.10663</code>) <a href="https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next">test set</a> contains 37,718 examples across 45 tasks. The avian benchmark <strong><code>BirdSet</code></strong> (<code>arXiv:2403.10380</code>) uses over 520,000 focal recordings for training and eight soundscape datasets for evaluation.</p>
 <h4 id="sec-3-2">3. Bearing BPFO Domain-Shift Counterexample and DCASE Task 2 Anomaly Detection</h4>
-<p>Full vibration-mechanics and Hilbert-envelope derivations for rotating machinery belong to the sister monograph <em>Microphone Array Signal Processing</em> (MASP Chapter 13); here we retain bearing acoustics strictly as a <strong>high-frequency narrowband domain-shift counterexample</strong> for audio foundation models. Because factories rarely gather labeled breakdown audio before failure, <strong>DCASE Task 2</strong> formalizes <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> across load, RPM, and workshop-noise shifts.</p>
+<p>Full vibration-mechanics and Hilbert-envelope derivations for rotating machinery belong to the sister monograph <em>Microphone Array Signal Processing</em> (MASP Chapter 13). Here we retain bearing acoustics strictly as a <strong>high-frequency narrowband domain-shift counterexample</strong> for audio foundation models. In <strong>DCASE Task 2</strong>, <strong>Unsupervised Anomalous Sound Detection (UASD)</strong> uses only normal machine sounds to train the anomaly detector. At test time, it must detect faults despite changes in load, RPM, or workshop noise.</p>
 <blockquote>
 <p><strong>Cross-Disciplinary First-Principles Physics: The "AM Radio" Analogy for Bearing BPFO and $\mathrm{pAUC}_{0.1}$</strong></p>
 <ul>
@@ -1614,7 +1614,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="18_embodied-av-avatars-gui-agents.html">← Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a><a href="20_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>eb3f39d4aae3</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>4a23907ecd90</code></div>
     </footer>
   </main>
 </div>
