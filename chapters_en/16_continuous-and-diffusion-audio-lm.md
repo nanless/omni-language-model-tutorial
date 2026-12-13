@@ -1073,7 +1073,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
    - Cosine $\tau = 0.25$: mask rate $1 - \cos(\pi/8) = \mathbf{0.0761}$; $-\bar{\alpha}'_{0.25} = \frac{\pi}{2}\sin(\pi/8) \approx 0.60111 \implies w_{\mathrm{cos}}(0.25) = \mathbf{7.8969}$.
    - Cosine $\tau = 0.50$: mask rate $1 - \cos(\pi/4) = \mathbf{0.2929}$.
 2. **20,000-token empirical check**:
-   - Linear ($\tau = 0.40$): **`0.4037`** (theory `0.4000`); cosine ($\tau = 0.50$): **`0.2946`** (theory `0.2929`), both within Monte Carlo standard error.
+   - Linear ($\tau = 0.40$): **`0.4037`** (theory `0.4000`); cosine ($\tau = 0.50$): **`0.2946`** (theory `0.2929`), about 1.07 and 0.53 standard errors from theory, respectively. For independent draws with mask probability $p$, the standard error of the sample proportion is $\sqrt{p(1-p)/20000}$.
 
 </details>
 

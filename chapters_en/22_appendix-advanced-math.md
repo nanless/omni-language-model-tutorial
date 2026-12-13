@@ -822,6 +822,8 @@ This formula lets architects estimate $p95$ budgets for arbitrary cascaded stack
 
 **Question**: A streaming vocoder has mean service time $\mathbb{E}[S] = 20\ \mathrm{ms}$ under Poisson arrivals ($c_a^2 = 1$) at utilization $\rho_{\mathrm{util}} = 0.75$. Enabling CUDA Graphs turns exponential service jitter ($c_s^2 = 1$) into fixed deterministic runtime ($c_s^2 = 0$). What is the new mean queueing wait $W_q$?
 
+The section verifier uses $\rho_{\mathrm{util}}=0.8$ as a separate control. With the same service time it gives 80 and 40 ms. For the paper calculation below, keep $\rho_{\mathrm{util}}=0.75$ throughout.
+
 <details>
 <summary>💡 Hint</summary>
 
@@ -949,15 +951,17 @@ The continuous row uses unrounded values for storage and loss. The `20.42×` rat
 
 ### 22.6.4 Equivalent Outlier-Channel Smoothing (SmoothQuant) and Group Dynamic-Range Compression
 
-Beyond raising bit width for heavy-tailed audio encoder activations ($\kappa = 34.14$ in §22.6.2), diagonal per-channel rescaling $\mathbf{S} = \operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$ migrates outlier difficulty from activations into smoother weights without altering floating-point outputs:
+In §22.6.2, heavy-tailed activations ($\kappa=34.14$) make a shared quantization range inefficient. For each channel with positive activation and weight peaks, divide the activation by $s_j>0$ and multiply the weight by $s_j$. In exact arithmetic the factors cancel. Floating-point rounding can still affect the output. Collect the factors in $\mathbf{S}=\operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$.
 
 $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)\bigl(\mathbf{S}\mathbf{W}^\top\bigr) = \widehat{\mathbf{X}}\widehat{\mathbf{W}}^\top, \qquad s_j = \frac{\max_t \lvert X_{t,j}\rvert^{\alpha_{\mathrm{sq}}}}{\max_o \lvert W_{o,j}\rvert^{1 - \alpha_{\mathrm{sq}}}} \tag{22-60}$$
 
-**AM–GM proof of the optimal migration factor $s_j^*$**: Let $M_X = \max_t \lvert X_{t,j}\rvert$ and $M_W = \max_o \lvert W_{o,j}\rvert$. Rescaling gives $\widehat{M}_X = M_X / s_j$ and $\widehat{M}_W = s_j M_W$, whose product $\widehat{M}_X \widehat{M}_W \equiv M_X M_W$ is invariant to $s_j > 0$. By AM–GM:
+**Balancing two peaks.** Let $M_X=\max_t\lvert X_{t,j}\rvert>0$ and $M_W=\max_o\lvert W_{o,j}\rvert>0$. For $M_X=64$ and $M_W=1$, choosing $s_j=8$ gives $64/8=8$ and $8\times1=8$. For any $s_j>0$, the rescaled peaks $\widehat{M}_X=M_X/s_j$ and $\widehat{M}_W=s_jM_W$ have product $M_X M_W$. The larger peak is at least their arithmetic mean, which is at least their geometric mean. Thus
 
 $$\widehat{M}_X + \widehat{M}_W = \frac{M_X}{s_j} + s_j M_W \ge 2\sqrt{M_X M_W}, \qquad \max\!\bigl(\widehat{M}_X, \widehat{M}_W\bigr) \ge \sqrt{M_X M_W}.$$
 
-Both lower bounds are achieved simultaneously if and only if $\widehat{M}_X = \widehat{M}_W \iff s_j^* = \sqrt{M_X / M_W} = M_X^{0.5} / M_W^{0.5}$ ($\alpha_{\mathrm{sq}} = 0.5$). Combining SmoothQuant with fine-grained group quantization ($G_{\mathrm{grp}} = 64$ or $128$) shrinks per-group span $R_l$ several-fold, keeping Conformer and Whisper encoders nearly lossless under `W4A8` or dynamic `INT8`.
+Both bounds hold with equality if and only if $M_X/s_j=s_jM_W$. Multiply by $s_j$, divide by $M_W$, and take the positive square root to get $s_j^*=\sqrt{M_X/M_W}$. This is Eq. (22-60) with $\alpha_{\mathrm{sq}}=0.5$. It minimizes the sum of the two peaks and their maximum, with equal weight on both sides.
+
+If exactly one peak is zero, a positive finite scale cannot equalize the two peaks. If both vanish, every positive scale works. In either case one can skip rescaling by setting $s_j=1$. With groups of $G_{\mathrm{grp}}=64$ or $128$ channels, another channel can set the group range $R_l$. Measure the resulting task error for `W4A8` or dynamic `INT8` separately.
 
 <a id="e22-06"></a>
 

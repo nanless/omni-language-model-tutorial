@@ -198,7 +198,7 @@ CLAP 把声音与文本映射到同一向量点，适合检索和打分，却无
 
 ### 7.2.2 通用音频理解与推理定量榜单（2025～2026 锚点快照）
 
-横向读取音频理解榜单时，初学者最先要避开的陷阱是 **MMAU 版本与模式漂移**。初代 MMAU（`arXiv:2410.19168`）`test-mini` 含 1000 道四选一题，修正标注后发布 **`MMAU-v05.15.25`**，且直接解码与 `+Think` 模式得分差异显著——例如 `MiMo-Audio-7B-Instruct` 在原版与 `v05.15.25` 间跨度超过 20 个百分点，绝不宜跨版本裸比。
+读 MMAU（`arXiv:2410.19168`）榜单时，先检查版本、列名与解码方式。[官方榜单](https://sakshi113.github.io/mmau_homepage/)中，MiMo-Audio-7B-Instruct 在 `v05.15.25` 的 test-mini 声音子集上为 81.68%，总体为 74.70%。用子集分数和另一版的总分相减，无法推断模型进步了多少。直接解码与 `+Think` 的结果也要分开。
 
 下表浓缩 2026 年 12 月快照中的 7 个代表帕累托锚点；完整 20 模型明细、AudioBench/AIR-Bench 子项及许可证核查详见机器真源 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) `matrix_4`、第 14 章 §14.2 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)：
 
@@ -546,7 +546,7 @@ Step 4 [Answer]  录音中 1.0–1.5 s 区间共出现 5 次快速敲门声。
 |---|---|---|---|
 | **可验证奖励离线 CoT（RLVR + MGRD）** | **Step-Audio-R1**（`2511.15848`）、**Audio-R1**（`2610.34609`）、**Audio-DeepThinker**（`2604.18187`） | MGRD 模态锚定过滤或自监督免费可验证奖励 + 离线多跳思维链 | 闭式声学推理、计数与多跳 QA 极强；过度单一优化易落入“可验证奖励陷阱”，语调僵硬 |
 | **生成式裁判音频 RLHF** | **Step-Audio-R1.5**（`2604.25719`，32B 闭源权重） | 评分细则驱动的 Generative-RM Audio RLHF（详见第 10 章 §10.5） | 兼顾深度分析（`MMSU 79.03`、`Big Bench Audio 98.30`、8 榜均 `77.97`）与自然情感对话，避免机械答题腔 |
-| **低延迟流式边想边说** | **Step-Audio-R1.1**、**StepAudio 3 Realtime**（`2609.14005`）、**Gemini 3.8 / 4 Live** | 双脑解耦或分级 `thinking_level`（`MINIMAL`～`HIGH`）+ 后台非阻塞推理与即时回应 | 满足亚秒级首包（如 Gemini 4 Live `0.39 s` TTFA、StepAudio 3 `Audio MC 49.3%`），但复杂工具与长程推理需靠第 9～10 章异步回填 |
+| **低延迟流式边想边说** | **Step-Audio-R1.1**、**StepAudio 3 Realtime**（`2609.14005`）、**Gemini 3.8 / 4 Live** | 双脑解耦或分级 `thinking_level`（`MINIMAL`～`HIGH`）+ 后台非阻塞推理与即时回应 | 分别测量首包时间与音频选择题准确率。工具回包与长程推理结果的异步回填见第 11～12 章 |
 
 > **本节失效边界**：若仅依据最终选项正误优化音频思维链、而不施加声学锚定过滤或音画冲突反事实检验，测试时延长 `<think>` 将触发文本替代漂移与视觉劫持，在长音频多跳题上反逊于短思考基线，并因“可验证奖励陷阱”丧失自然口语韵律。
 
@@ -744,7 +744,7 @@ $$
 | **零样本音频检索、标签与生成打分** | LAION-CLAP / MS-CLAP | 保持大批量负例与可学习截断温度；近义类细化提示模板 | 第 8 章生成重排 |
 | **开放音频字幕与长录音问答（至 30 min）** | Audio Flamingo Next（NC）/ MiDashengLM-7B（Apache-2.0）/ Qwen3-Omni-Captioner / Fun-Audio-Chat | 复杂计数与时序任务保留 $\ge 12.5\ \mathrm{Hz}$ 帧率并配时间戳 token；商用项目规避 NC 权重 `L12` | 第 2 章适配器；第 14 章榜单 |
 | **语音情感识别与反讽副语言理解** | emotion2vec+（特征）+ SECap / Emotion-LLaMA v2 / Omni-Emotion | 强制同步监控 UA 与 Macro-F1；部署期启用说话人 z-norm | 第 5 章 ASR+X；第 14 章评测 |
-| **多跳声学推理、长程 CoT 与流式思考** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | 用 MGRD、声学反事实验证或工具放大回听防文本替身；实时场景启用双脑或 `thinking_level` | 第 9～10 章双工；第 10 章 §10.4～11.5 |
+| **多跳声学推理、长程 CoT 与流式思考** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | 用 MGRD、声学反事实验证或工具放大回听防文本替身；实时场景启用双脑或 `thinking_level` | 第 11～12 章双工与工具调用，训练见第 10 章 §10.4～10.5 |
 | **音频模型幻觉诊断与免重训治理** | 岭回归探针 + LatentLens / Sun 等（`2611.25789`）+ AudioSAE + SARSteer | 先因果修补定位核心层，再保留残差实施 SAE 或正交干预 | 第 5 章 Whisper 幻觉；第 17 章安全 |
 
 <a name="sec-7-6-3"></a>

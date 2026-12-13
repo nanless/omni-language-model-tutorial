@@ -363,7 +363,7 @@ The table below maps each variant to its exact flags across `ms-swift`, `verl`, 
 
 #### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation & 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
 
-Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 `§10.4–11.5`):
+Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 `§10.4–10.5`):
 
 - **Continuous Flow-Matching Online RL (`Flow-GRPO` `arXiv:2505.05470` / `DanceGRPO` `arXiv:2505.07818`)**: Reformulates deterministic flow-matching ODEs as equivalent stochastic SDEs so exact step log-probabilities become tractable for online GRPO updates on Rectified Flow / CFM speech models (underlying `F5R-TTS` `arXiv:2504.02407`).
 - **Few-Step Distillation + Metric RL (`DMOSpeech` `arXiv:2410.11097` / `DMOSpeech 2` `arXiv:2507.14988`)**: Combines `DMD2` distribution-matching distillation with Direct Metric Optimization and GRPO duration control, surpassing multi-step diffusion TTS teachers in 2–4 steps.

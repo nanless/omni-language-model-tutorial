@@ -57,7 +57,7 @@ $$\begin{aligned}
 
 In Eq. (1-1), $\mathcal{T}$ denotes discrete token sequences over a text vocabulary, $\mathcal{S}$ denotes spoken human waveforms (carrying words, timbre, and prosody), and $\mathcal{A}$ denotes general acoustic waveforms spanning speech $\mathcal{S}$, music $\mathcal{M}$, and environmental sound $\mathcal{E}$. Still images $\mathcal{I}$, timestamped video streams $\mathcal{V}$, and external tool/state actions $\mathcal{U}_{\mathrm{tool}}$ complete the contract.
 
-These six spaces cleanly separate five distinct system families (internal architectures are unpacked in Chapters 2–10):
+These six spaces cleanly separate five distinct system families (internal architectures are unpacked in Chapters 2–12):
 
 1. **Audio Language Model (ALM / LALM)**: Operates over the general acoustic domain $\mathcal{A}$ for understanding or generation. Understanding LALMs follow $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$ (SALMONN, Qwen2-Audio, Audio Flamingo 3), whereas generative ALMs follow $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$ (AudioLM, MusicGen). Their acoustic scope is strictly wider than speech-only models, and most understanding LALMs run offline in turn-based mode.
 2. **Speech Language Model (SLM / SpeechLM)**: Focuses on spoken language $\mathcal{S}$ while bypassing an explicit transcribe-then-synthesize text bottleneck. Following Arora et al. (`arXiv:2504.08528`) and Cui et al. (`arXiv:2410.03751`), SLMs include textless speech-only models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).
@@ -290,21 +290,21 @@ Paradigm C appends discrete audio tokens to the text vocabulary under one unifie
 
 **Paradigm D: Multi-Stream, Hierarchical & Temporal–Depth Autoregressive Models**
 
-When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 4 & 9).
+When high-fidelity speech, music, or full-duplex audio requires $Q \in \{4, 8, 16\}$ parallel codebooks per frame, Paradigm D avoids flattening by using multi-stage cascades (AudioLM, VALL-E), diagonal delay patterns (MusicGen, Mini-Omni, adding only $Q - 1$ steps), or Temporal–Depth hierarchies. Moshi's temporal backbone, for instance, merges 8 user codebooks, 8 system codebooks, and 1 Inner Monologue text token (17 streams) every 80 ms before a lightweight depth network decodes layers sequentially (Chapters 4 & 11).
 
 - **Contract & strengths**: Locks backbone length to 12.5 Hz while retaining multi-codebook fidelity, enabling native L2 synchronous full-duplex dialogue at 160–250 ms latency.
 - **Failure boundary**: Rigid frame-synchronous ticking executes forward passes and consumes KV cache even during silence, and lockstep speaking leaves little room for extended chain-of-thought reasoning.
 
 **Paradigm E: Decoupled Thinker–Talker Dual-System Architecture**
 
-Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (**Thinker**) from a streaming acoustic backbone (**Talker**), bridging them via continuous hidden states for semantic and prosodic context (Chapters 4, 9 & 12).
+Paradigm E has become the dominant industrial omni-modal design, represented by Qwen2.5/3/3.5-Omni, Freeze-Omni, LLaMA-Omni 2, MinMo, and the on-device 9B full-duplex MiniCPM-o 4.5. It decouples a multimodal reasoning backbone (**Thinker**) from a streaming acoustic backbone (**Talker**), bridging them via continuous hidden states for semantic and prosodic context (Chapters 4, 11 & 13).
 
 - **Contract & strengths**: Decoupling or freezing the text backbone (as in Freeze-Omni) nearly eliminates Voice Tax; paired with a causal vocoder (such as Qwen3-Omni's Code2Wav), it delivers 210–250 ms cold-start streaming and supports L1 sidecar or L2 time-division-multiplexed full-duplex control.
 - **Failure boundary**: Serving must manage dual KV caches and cross-module scheduling, complicating memory and batching; if interrupted speech progress from Talker is not written back to Thinker, dialogue state drifts.
 
 **Paradigm F: Tokenizer-Free Continuous Latent & Non-AR / Discrete Diffusion Models**
 
-Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 15), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).
+Paradigm F breaks either discrete quantization or strict left-to-right frame autoregression. Continuous approaches predict Mel spectrograms or continuous autoencoder patches either autoregressively or via whole-utterance or local flow matching (MELLE, SALAD, DiTAR, F5-TTS, Kyutai CALM, VibeVoice, VoxCPM2; Chapters 6 & 16), while discrete diffusion LMs recover audio or text via few-step parallel denoising (MaskGCT, DIFFA-2, Whisper-LLaDA, LLaDA-TTS; Chapter 16).
 
 - **Contract & strengths**: Continuous models eliminate quantization distortion and shrink sequence lengths through patching; bidirectional diffusion leverages both past and future context natively for seamless local audio editing and parallel decoding.
 - **Failure boundary**: Whole-utterance non-AR and global diffusion typically require specifying total length upfront, complicating open-ended streaming dialogue (mitigated via chunked flow matching or block diffusion); iterative denoising also raises per-chunk compute latency.
@@ -330,7 +330,7 @@ The comparison matrix below aligns all six paradigms across key engineering axes
 | **Text Intelligence Retention** | **Near-zero loss** | Robust | Needs massive text replay | Constrained by lockstep clock | **Near-zero loss (decoupled/frozen)** | Depends on backbone freezing |
 | **Cold-Start TTFA** | 700–1,500 ms | N/A | 300–800 ms | **160–250 ms** | **210–250 ms** | 150 ms (chunked) to >1 s |
 | **Native Full-Duplex** | L0 external truncation only | No | Requires L2 time-slice interleaving | **Native L2** | **L1 or L2 TDM** | Active frontier |
-| **Owning Chapters** | Chapters 5, 6, 10 | Chapters 2, 7 | Chapters 3, 4 | Chapters 4, 9 | Chapters 4, 9, 12 | Chapters 6, 15 |
+| **Owning Chapters** | Chapters 5, 6, 12 | Chapters 2, 7 | Chapters 3, 4 | Chapters 4, 11 | Chapters 4, 11, 13 | Chapters 6, 16 |
 
 ---
 

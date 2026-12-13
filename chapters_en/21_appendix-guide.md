@@ -418,7 +418,9 @@ Because the $3.4\ \mathrm{kHz}$ cutoff sits strictly below $4.0\ \mathrm{kHz}$, 
 
 #### E21-03: `[T3 Lab]` Layer 2 · Ultra-Low-Rate Single-Codebook Tonal $f_0$ Collapse
 
-**Problem**: Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the $185\ \mathrm{Hz}$ speaker mean) against an acoustic Split-RVQ codec using Eq. `(21-2)` for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.
+**Problem**: Simulate canonical Mandarin Tone 1 (55), Tone 2 (35), Tone 3 (214), and Tone 4 (51) contours spanning $100\text{–}250\ \mathrm{Hz}$. Compare a 1-codebook semantic bottleneck (pulling pitch toward the sample mean) against an acoustic Split-RVQ codec using Eq. `(21-2)` for pitch $\mathrm{RMSE}_{\mathrm{cents}}$, error ratio, nearest-template self-matches, and attributed fault code.
+
+Use $u=n/19$ for $n=0,\ldots,19$. In Hz, the four trajectories are $220$, $150+85u$, $165-65\sin(\pi u)+15u$ and $250-120u$. Average all 80 samples to obtain $\bar f_0\approx183.9446\ \mathrm{Hz}$. The single-codebook reconstruction is $0.85\bar f_0+0.15 f_0$. Select the second CLI card, `E21-02`, for this exercise and the next.
 
 <details>
 <summary>💡 Hint</summary>

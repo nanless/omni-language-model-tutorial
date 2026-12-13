@@ -54,7 +54,7 @@ Three crisp calculations expose the mathematical mechanics behind accessibility 
 2. **Vowel Space Area (VSA) Collapse**: On the $(F_1, F_2)$ plane (in Hz), take healthy adult corner vowels `/a/=(730, 1090)`, `/i/=(270, 2290)`, and `/u/=(300, 870)`. The 2D shoelace determinant yields:
    $$\mathrm{VSA}_{\mathrm{healthy}} = \frac{1}{2}\big|270(1090 - 870) + 730(870 - 2290) + 300(2290 - 1090)\big| = \frac{1}{2}|59{,}400 - 1{,}036{,}600 + 360{,}000| = 308{,}600\ \mathrm{Hz}^2$$
    When dysarthria contracts the triangle to `/a/=(560, 1280)`, `/i/=(390, 1760)`, and `/u/=(410, 1160)`, area collapses to $\mathrm{VSA}_{\mathrm{dys}} = 46{,}200\ \mathrm{Hz}^2$—losing **$85.03\%$** of discriminative vowel space.
-3. **Clinical Confounding Shortcut (Coppock 2024 Mechanism)**: Suppose 85% of positive hospital patients record on clinic microphone A (high-frequency roll-off, higher noise floor) while 85% of healthy controls record at home on phone B. Even if cough acoustics carry zero pathological signal, a classifier that merely detects "microphone A" scores nearly $0.85$ ROC-AUC on a random split—yet collapses immediately on a balanced or reversed-hardware hospital cohort.
+3. **Simulated device confounding**: Suppose 85% of positive hospital patients record on clinic microphone A (high-frequency roll-off, higher noise floor) while 85% of healthy controls record at home on phone B. Even if cough acoustics carry zero pathological signal, a classifier that merely detects "microphone A" scores nearly $0.85$ ROC-AUC on a random split—yet collapses immediately on a balanced or reversed-hardware hospital cohort.
 
 <a name="sec-19-1-3"></a>
 
@@ -143,9 +143,9 @@ Between 2024 and 2025, masked autoencoders (MAEs), contrastive self-supervision,
 
 > **Scientific Rigor & Medical Compliance Warning Box (Coppock et al. 2024 Confounding Audit & Non-Diagnostic Disclaimer)**:
 >
-> 1. **The "Clever Hans" Confounding Shortcut (Coppock et al., *Nature Machine Intelligence*, 2024)**: Auditing over **67,000** UK government real-world recordings showed that widely publicized $>85\%$ AUC COVID-19 cough classifiers largely learned **recruitment bias, self-reported symptom confounding, ambient noise, and smartphone microphone fingerprints** rather than viral respiratory pathology. Once confounders were strictly controlled, audio classifiers failed to beat a simple symptom questionnaire. Every clinical acoustic study must enforce **Subject-Disjoint, Device-Disjoint, and Site-Disjoint** splits, audit device/noise predictability via Eqs. `(19-4)`–`(19-5)`, and benchmark against non-audio clinical baselines.
-> 2. **Dual Biometric Privacy Boundary (PII + PHI)**: Raw human speech—and even brief coughs or breaths—simultaneously carries **speaker-reidentifying voiceprint traits (PII)** and **Protected Health Information (PHI)**, triggering both US HIPAA and EU GDPR biometric provisions (see Chapter 17 §17.5). Production architectures should extract irreversible on-device embeddings or derived features (`MARVEL` style) rather than storing plaintext raw respiratory audio in the cloud.
-> 3. **Explicit Non-Diagnostic Disclaimer & FDA SaMD Floor**: All clinical acoustic models, statistical probes, and zero-GPU simulations in this chapter are **strictly for academic research, mechanistic education, and exploratory pre-screening—they do not constitute medical diagnosis, treatment advice, or clinical decision-making, and must never replace licensed physician evaluation**. Any clinical deployment requires multi-center prospective trials, cross-demographic/hardware calibration, and Software as a Medical Device regulatory clearance (e.g., FDA SaMD with a Predetermined Change Control Plan, PCCP), scoped strictly to clinician-in-the-loop triage.
+> 1. **Confounding and prediction.** [Coppock et al. (2024)](https://www.nature.com/articles/s42256-023-00773-8) analyzed recordings and PCR results from 67,842 people in the UK. Matching on age, gender and self-reported symptoms reduced discrimination of COVID-19 status. Audio classifiers did not outperform symptom checkers in the practical screening comparison. Recording conditions could still confound the results. The device shift in `E19-03` is a teaching assumption. The study did not attribute the residual difference to a particular microphone.
+> 2. **Validation and privacy.** Hold out speakers, devices and sites separately. Check device leakage with Eqs. `(19-4)` and `(19-5)` and compare with a non-audio baseline. Assess re-identification risk for both recordings and derived features. Check whether HIPAA covers the parties involved. Under GDPR Article 9, distinguish health data from biometric data used to uniquely identify a person.
+> 3. **Scope of use.** The simulations support teaching and research only. Do not use them for diagnosis or treatment decisions. Before clinical use, assess risk and regulatory requirements for the intended purpose. In the US, separately check medical device status and whether an FDA predetermined change control plan (PCCP) applies.
 
 <a name="sec-19-1-5"></a>
 
@@ -174,7 +174,7 @@ Although acoustic pressure oscillates tens of thousands of times per second, its
 > | Signal Carrier | Sensor Placement | Invasiveness | Spatial Resolution & SNR | Typical Interaction Frontier |
 > |---|---|---|---|---|
 > | **Intracortical Microelectrodes** | Implanted inside motor cortex | Invasive craniotomy | Ultra-high (single-neuron spikes) | 125k-word real-time BCI decoding |
-> | **High-Density ECoG** | Placed on cortical surface | Invasive craniotomy | High (mm-scale local field potentials) | `80 ms` streaming onset `~210 ms` |
+> | **High-Density ECoG** | Placed on cortical surface | Invasive craniotomy | High (mm-scale local field potentials) | `80 ms` step, `210 ms` onset budget in `E19-05` |
 > | **MEG** | External superconducting shield | Non-invasive | Moderate–high (no skull attenuation) | Typing-task open-vocab MEG CER `32%` (best `19%`) |
 > | **Scalp EEG** | Placed on outer scalp | Non-invasive | Low (skull low-pass & volume conduction) | Lowest cost; open-vocab CER `~67%` |
 > | **Surface EMG (sEMG)** | Facial & neck skin electrodes | Non-invasive | Moderate–high (direct muscle potentials) | Silent speech; sensitive to sweat/shift |
@@ -182,7 +182,8 @@ Although acoustic pressure oscillates tens of thousands of times per second, its
 This single physical insight links invasive/non-invasive neural interfaces directly to ultra-low-bitrate articulatory speech codecs:
 
 - **Shared 2023 origin of both routes**: Willett et al. (*Nature* 620, 1031–1036, 2023), archived as `doi:10.1038/s41586-023-06377-x` decoded attempted speech from intracortical microelectrode arrays at **62 words/min**, establishing the "single-neuron signal to large-vocabulary text" route; Metzger et al. (*Nature* 620, 1037–1046, 2023), archived as `doi:10.1038/s41586-023-06443-4` reached **78 words/min** with high-density ECoG while driving a talking avatar with lip and expression control. Together they fix the microelectrode-vs-ECoG coordinate origin that every later neural speech system has to state, and they anchor the rate references used in this section.
-- **Invasive Neuroprostheses Breaking the Streaming Latency Wall**: Card et al. (*NEJM*, 2024) decoded speech from intracortical microelectrode arrays in a participant with severe ALS after ~30 min of calibration, achieving a **125,000-word vocabulary at ~32 WPM**. Early brain-to-voice synthesizers, however, buffered entire utterances for several seconds before speaking. In 2025, Littlejohn, Anumanchipalli, Chang et al. (*Nature Neuroscience*, 2025) introduced a **Recurrent Neural Transducer** over high-density ECoG streaming personalized open-vocabulary voice in **$80\ \mathrm{ms}$ causal increments**, bringing brain-to-voice latency **under 1 second** for natural conversation.
+- **From brain signals to text.** [Card et al. (2024)](https://www.nejm.org/doi/10.1056/NEJMoa2314132) studied one participant with severe dysarthria due to ALS. On day one, 30 minutes of cortical recordings supported calibration for a 50-word vocabulary. On day two, an additional 1.4 hours of training data supported expansion to 125,000 words. The participant later communicated at about 32 WPM in self-paced conversation.
+- **From brain signals to speech.** [Littlejohn et al. (2025)](https://www.nature.com/articles/s41593-025-01905-6) used a recurrent neural transducer on high-density electrocorticography (ECoG) signals from another participant. The model decoded every 80 ms to stream personalized speech. This step specifies the update interval. The next example estimates onset latency with separate assumptions about processing time.
 - **Non-Invasive MEG/EEG Scaling and Shared Causal Subspaces**: Meta researchers d'Ascoli et al. (`arXiv:2412.17829`) established log-linear cross-subject scaling over **723 participants and >5M words**, showing MEG carries far higher information density than scalp EEG. The follow-up typing-based Brain2Qwerty v1 by Lévy et al. (`2502.17480`) reached MEG mean CER $32\%$ (best $19\%$), vs. EEG $67\%$; natural-sentence decoding by Zhang et al. (`2608.18114`, Brain2Qwerty v2, MEG only, nine participants) reports mean WER $39\%$ (best $22\%$), a different metric from v1's CER. Notably, 2026 mechanistic interpretability studies (`2602.01247`, `2609.31992`) used cross-mode activation patching to prove **overt, mimed, and imagined speech share one compact continuous causal manifold**.
 - **Surface EMG (sEMG) Silent Speech Interfaces**: Placed on face and neck muscles without surgery, sEMG captures silent articulation at far higher SNR than scalp EEG. **`emg2speech`** (Gowda et al., `2510.23969`) maps sEMG directly into self-supervised S3 speech units (validated on ALS participants); **`EMG-to-Speech with Fewer Channels`** (`2602.06460`) applies random channel dropout during pre-training for minimal wearables; and `arXiv:2603.11877` surveys how LLMs compensate for sparse EMG via latent semantic alignment.
 - **Articulatory Kinematic Speech Coding (`SPARC` & `Sylber 2.0`)**: UC Berkeley's **SPARC** (Cho et al., `arXiv:2406.12998`, *IEEE JSTSP* 2024) inverts raw speech into **12 EMA-like physical vocal-tract trajectories** ($50\ \mathrm{Hz}$) plus **2 primary source tracks** (pitch and loudness, forming 14 canonical channels alongside auxiliary periodicity) and a disentangled speaker embedding for zero-shot cross-speaker and cross-lingual resynthesis. Follow-up **Sylber** (`2410.07168`) and **Sylber 2.0** (`2601.22306`) push articulatory smoothness down to **~4–5 Hz syllabic units**, cutting speech sequence length by an order of magnitude without sacrificing coherence.
@@ -244,7 +245,7 @@ Solving Eq. `(19-10)` in experiment `E19-06` ($\kappa(\mathbf{A}) = 25.0$, noise
 **How to Read Figure 139 in Three Steps (Bridging §19.2 and §19.3)**:
 
 1. **Inspect the top of Panel `(a)`**: SPARC disentangles vocal tract and source into 14-D articulatory trajectories at $50\ \mathrm{Hz}$, and Sylber 2.0 compresses them `11×` further down to $4.5\ \mathrm{Hz}$ syllabic units.
-2. **Compare the three-bar latency ruler at the bottom of Panel `(a)`**: Littlejohn et al. (2025)'s `80 ms` causal step drives BCI onset down to **`~210 ms TTFA`** (`<1 s` dialogue window, `17×` faster than 2–5 s utterance buffering), while remaining strictly distinct from the **`<5 ms` hearing-aid feedback wall** (`~42×` tighter, a separate acoustic feedback loop).
+2. Figure 139(a) uses the `80 ms` decoding step reported by Littlejohn et al. Adding the assumed `130 ms` pipeline gives a `210 ms` onset budget. The `5 ms` hearing-aid reference concerns a different feedback loop.
 3. **Transition right into Panel `(b)`**: Previews how §19.3 widens the `0–8 kHz` human speech gate to `32–96 kHz` (paired with PCEN against field wind noise) to unlock Perch 2.0 bioacoustics and DCASE industrial anomaly monitoring.
 
 <a name="sec-19-2-4"></a>
@@ -253,8 +254,8 @@ Solving Eq. `(19-10)` in experiment `E19-06` ($\kappa(\mathbf{A}) = 25.0$, noise
 
 | Signal Carrier or Coding Paradigm | Primary Work & Verified Source | Acquisition & Representation Traits | Quantitative Milestones & Engineering Boundaries |
 |---|---|---|---|
-| **Intracortical Microelectrode Array** | Card et al. (*NEJM*, 2024) | Invasive high-SNR single-neuron spiking | ~30 min ALS calibration; **125,000-word** vocabulary at ~32 WPM |
-| **High-Density Streaming ECoG** | Littlejohn, Anumanchipalli, Chang et al. (*Nature Neuroscience*, 2025) | Cortical surface array + Recurrent Neural Transducer | **$80\ \mathrm{ms}$ causal increments** streaming personalized voice at **$<1\ \mathrm{s}$** latency |
+| **Intracortical microelectrode array** | Card et al. (*NEJM*, 2024) | Intracortical activity | Day one used 30 minutes of calibration data for 50 words. Day two added 1.4 hours for 125,000 words. Later conversations averaged about 32 WPM. |
+| **High-density streaming ECoG** | Littlejohn et al. (*Nature Neuroscience*, 2025) | Cortical surface array and recurrent neural transducer | Personalized speech decoding updates every 80 ms. See `E19-05` for the separate onset budget. |
 | **Non-Invasive MEG / EEG Decoding** | d'Ascoli et al. (`2412.17829`); Lévy et al. (`2502.17480`); Zhang et al. (`2608.18114`) | Non-invasive MEG/EEG aligned to speech, typing & sentence spaces | Log-linear scaling over **723 participants**; v1 typing MEG mean CER $32\%$ (best $19\%$) vs. EEG $67\%$; v2 natural-sentence (MEG) mean WER $39\%$ (best $22\%$) |
 | **Surface EMG (sEMG) Silent Speech** | `emg2speech` (`2510.23969`), fewer-channel dropout (`2602.06460`), LLM survey (`2603.11877`) | Non-invasive facial/neck muscle potentials, far higher SNR than EEG | End-to-end mapping to S3 speech tokens (ALS tested); sensitive to electrode shift & cross-user drift |
 | **Articulatory Coding (`SPARC`)** | Cho et al. (UC Berkeley, `2406.12998`, *IEEE JSTSP* 2024) | 12 EMA vocal-tract + 2 primary source tracks (14 ch @ $50\ \mathrm{Hz}$) + speaker embedding | Compact, continuous, physically editable; zero-shot cross-speaker & cross-lingual synthesis |
@@ -318,7 +319,7 @@ Modern bioacoustic models (**BirdNET**, **Perch 2.0**) therefore upgrade front-e
 
 **How to Read Figure 82 in Three Steps**: This figure pairs two hard physical thresholds spanning §19.2 and §19.3.
 
-1. **Read the BCI latency bars in Panel `(a)` (`E19-05`)**: Against the `1000 ms` sub-second dialogue dashed line, offline utterance batching (`3630 ms`) breaks conversational flow, a `500 ms` quasi-streaming window drops to `630 ms`, and Littlejohn et al. (2025)'s `80 ms` causal step plus `130 ms` pipeline hits **`210 ms`** (`17.3×` below offline).
+1. Figure 82(a) shows the `E19-05` simulation. Relative to the `1,000 ms` dashed line, utterance buffering takes `3,630 ms` and a `500 ms` window takes `630 ms`. An `80 ms` step plus the assumed `130 ms` pipeline takes `210 ms`. The ratio of the first and last budgets is about `17.3×` for these waiting strategies.
 2. **Trace the mirror reflection across the `4 kHz` dashed fold line in Panel `(b)` (`E19-08`)**: Above `4 kHz`, the solid teal curve is true `32 kHz` birdsong (`4.2–6.2 kHz`); inside the shaded telephony band below `4 kHz`, the dash-dot rust-red curve is its `8 kHz` narrowband ghost mirror (`1.8–3.8 kHz`).
 3. **Follow the red callout arrow**: The `6.2 kHz` peak folds directly down into a `1.8 kHz` trough—compounded by `6.7×` 80-Mel broadening at `6 kHz`, explaining why speech front-ends fail ecoacoustics.
 
@@ -451,7 +452,7 @@ All 11 exercises are organized into a four-tier progression roadmap (IDs `E19-01
 |---|---|---|
 | **`[T1 Warmup]` Warmup Intuition** | [E19-02](#e19-02), [E19-05](#e19-05) | Cross-speaker semitone invariance, dysarthric VSA/30 s truncation, ECoG streaming latency ledger |
 | **`[T2 Derive]` Hand Derivation** | [E19-01](#e19-01), [E19-07](#e19-07), [E19-08](#e19-08) | Stuttering `erfc` cutoffs, Sylber 2.0 rate ledger, Mel broadening & folding |
-| **`[T3 Lab]` Coding Experiment** | [E19-03](#e19-03), [E19-04](#e19-04), [E19-09](#e19-09), [E19-10](#e19-10) | Semantic VQ collapse vs. ToneUnit, Coppock deconfounding, respiratory probes, Perch 2.0 transfer, BPFO envelope |
+| **`[T3 Lab]` Coding Experiment** | [E19-03](#e19-03), [E19-04](#e19-04), [E19-09](#e19-09), [E19-10](#e19-10) | Simulated device confounding, respiratory probes, Perch 2.0 transfer, BPFO envelope |
 | **`[T4 System]` System Design** | [E19-06](#e19-06), [E19-11](#e19-11) | SPARC ill-posed Sylvester smooth inversion, DCASE dual-center adaptation & dual-mic noise cancellation |
 
 <a id="e19-01"></a>
@@ -523,7 +524,7 @@ Dysarthria collapses acoustic vowel space by $(1 - 59700 / 308600) \times 100\% 
 
 <a id="e19-03"></a>
 
-#### E19-03: `[T3 Lab]` Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding
+#### E19-03: `[T3 Lab]` Simulated Device Confounding and Orthogonal Deconfounding
 
 **Problem**: In a simulated respiratory cohort ($400$ train, $400$ test), true biological signal is modest (effect $0.55$), whereas recording device correlates with positive diagnosis at probability $0.90$ in training (device shift $3.2$). Using Eq. `(19-4)`, evaluate a naive ridge classifier and Eq. `(19-5)` within-class orthogonal deconfounding on random-split, device-balanced, and device-inverted hospital splits, alongside device-leakage AUC.
 
@@ -602,7 +603,7 @@ Dry cough releases an explosive glottal burst with broadband noise energy, drivi
 
 - **Key Hook**: Sum the four fixed downstream stages first ($130\ \mathrm{ms}$), then add each mode's wait ($80 / 500 / 3500\ \mathrm{ms}$). Remember $\mathrm{RTF}_{\mathrm{causal}}$ includes only the three compute stages (excluding the $35\ \mathrm{ms}$ playout buffer).
 - **Common Pitfall**: Assuming $\mathrm{RTF}_{\mathrm{causal}} = 1.1875 > 1$ makes streaming impossible—pipelining the three stages across overlapping steps prevents backlog as long as the slowest single stage ($45\ \mathrm{ms}$) is under $80\ \mathrm{ms}$.
-- **Try It Yourself**: Compare **Figure 139(a)** and **Figure 82(a)** to see why `210 ms` unlocks natural BCI conversation yet sits $42\times$ outside a hearing aid's `5 ms` acoustic comb wall.
+- **Try it yourself.** Compare **Figure 139(a)** and **Figure 82(a)**. Identify the waiting and processing terms in the `210 ms` onset budget and the feedback path constrained by the `5 ms` hearing-aid reference.
 
 </details>
 
@@ -620,7 +621,7 @@ Fixed compute and buffering stages sum to $28 + 22 + 45 + 35 = 130.0\ \mathrm{ms
 <details>
 <summary>✅ Final Answer</summary>
 
-Causal streaming cuts onset latency by $3630.0 / 210.0 = 17.29\times$, restoring sub-second conversational voice synthesis. Nevertheless, $210.0\ \mathrm{ms}$ remains $42.0\times$ above the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.
+The estimated onset latency ratio is $3630.0 / 210.0 = 17.29\times$. This ratio alone cannot predict the participant’s communication ability. Nevertheless, $210.0\ \mathrm{ms}$ remains $42.0\times$ above the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.
 
 </details>
 

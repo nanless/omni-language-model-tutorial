@@ -750,6 +750,8 @@ To support progressive self-study while preserving stable cross-chapter anchor I
 
 An H100 SXM provides $3.35\ \mathrm{TB/s}$ HBM3 bandwidth with $989\ \mathrm{TFLOPS}$ dense FP16 and $1979\ \mathrm{TFLOPS}$ FP8 peak compute. Using Eqs. `(13-1)` and `(13-2)`, compute both hardware ridge points $I^*$, then evaluate arithmetic intensity, Tensor Core utilization, and regime for a $4096 \times 4096$ FP16 linear projection ($b_w = b_a = 2\ \mathrm{B}$) under single-stream decode ($B=1, T=1$), batched decode ($B=32, T=1$), and prefill ($B=1, S=2048$).
 
+The default companion uses an RTX 4090 and an M4 Max. Keep the same layer shape, but substitute the two H100 peak rates and HBM bandwidth above when computing the ridge points for this exercise.
+
 <details>
 <summary>💡 Hint</summary>
 

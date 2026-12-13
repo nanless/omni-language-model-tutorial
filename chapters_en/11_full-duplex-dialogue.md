@@ -396,7 +396,7 @@ Between 2022 and 2026, labs explored dozens of ways to unify concurrent listenin
 | **Prototype B · L2 Lockstep Dual-Stream** | **Moshi / PersonaPlex-7B** | `12.5 Hz` (`80 ms`) dual audio streams + Inner Monologue | **`70–200 ms`** | Phone-grade instant barge-in; heavy for high-FPS video |
 | **Prototype C · L2 Active TDM** | **MiniCPM-o 4.5 (9B)** | `1 Hz` audiovisual slices + `<SPEAK>/<LISTEN>` gate | `~300–500 ms` | `<12 GiB` edge see-listen-speak; coarser sub-second cut-in |
 
-In experiment `E11-09`, we audit end-to-end voice-to-voice (V2V) latency floors across tiers. A typical 8-hop L0 cascade totals **`785.0 ms`** (or **`425.0 ms`** with aggressive speculative prefill); an L1 chunked sidecar reaches **`370.0 ms`**; L2 lockstep Moshi hits a **`160.0 ms`** theoretical floor (`~200.0 ms` measured), delivering a **`3.925×`** speedup over the typical cascade.
+The latency budget in `E11-09` sums eight L0 stages, from capture and uplink through endpoint detection, final transcription, first text, sentence buffering, first speech packet and downlink playout. The total is **`785.0 ms`**. Speculation brings the budget to **`425.0 ms`** and L1 chunking to **`370.0 ms`**. For L2 Moshi, adding an assumed `40.0 ms` to the **`160.0 ms`** theoretical floor gives **`200.0 ms`**. The L0/L2 budget ratio is **`3.925×`**.
 
 <a name="sec-11-3-1"></a>
 
@@ -431,7 +431,9 @@ $$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{<t}\right) =
 
 $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{11-14}$$
 
-Adding one GPU step and transport (~$40\ \mathrm{ms}$), Moshi achieves **`~200 ms`** end-to-end latency on a single NVIDIA L4—matching human TRP cadence. In `E11-10`, a toy RQ-Transformer confirms Eq. (11-13) exactly: text log-probability `-5.860649` plus the 8-codebook sum `-21.886163` equals joint log-likelihood `-27.746813` (residual `0.0`). Because $\mathbf{h}_t$ observes live user audio every $80\ \mathrm{ms}$, Moshi handles barge-in and backchannels natively without external VAD.
+The [Moshi project](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/README.md#L37-L41) reports latency as low as **`200 ms`** on an NVIDIA L4. This is `40 ms` above the theoretical `160 ms`. The project description gives no separate timing for GPU computation and network transport.
+
+In `E11-10`, Eq. (11-13) gives zero residual before rounding. The displayed text and audio terms add to `-5.860649 - 21.886163 = -27.746812`. Rounding the joint log-probability separately gives `-27.746813`. The displayed values differ by one unit in the last decimal place.
 
 <a name="sec-11-3-2"></a>
 
@@ -439,9 +441,9 @@ Adding one GPU step and transport (~$40\ \mathrm{ms}$), Moshi achieves **`~200 m
 
 Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blocking runtime customization of enterprise agent roles or target voices. NVIDIA's **PersonaPlex-7B** (`personaplex-7b-v1`, `MIT` code, NVIDIA Open Model License weights) inherits the Moshi-7B + Mimi backbone (`dep_q = 16`, unrolling 8 system and 8 user depth micro-steps while sampling only system codebooks and teacher-forcing user codebooks) and unlocks zero-shot persona and voice control via three mechanisms:
 
-1. **Multi-stream Hybrid System Prompt**: Let total prompt length be $S_p = S_v + S_t$. During one pre-call prefill, $S_v$ frames of Mimi reference-speaker tokens load into the system audio channel (Voice Prompt), followed by $S_t$ frames of `<system> ... </system>` role rules in the system text channel (Text Role Prompt), crossing a delimiter into live dialogue (voice-first and text-first perform equivalently; voice-first enables reusing pre-encoded voice caches).
-2. **`440 Hz` pure-sine sentinel on the user channel**. During prefill $[0,S_p)$, the user channel carries a Mimi-encoded `440 Hz` sine wave. A silent user channel can resemble a turn boundary. The distinctive tone marks prompt loading, reducing the risk that the system starts speaking before prefill ends.
-3. **Permanent KV-Cache Pinning**. With a sliding window of size $W$, FIFO eviction eventually removes all prompt frames in $[0,S_p)$. PersonaPlex reserves those $S_p$ slots and slides over the remaining $W-S_p$ dialogue frames. The prompt stays visible. The model can still assign it very little attention.
+1. **Multi-stream hybrid system prompt**. The system audio channel carries the reference voice and the system text channel carries the role instructions. Ignoring separators, $S_v$ voice frames and $S_t$ text frames give $S_p=S_v+S_t$. The actual prefill processes voice, silence, text and silence in sequence. For cache budgeting, use the number of prompt frames actually written as $S_p$.
+2. **A `440 Hz` tone on the user channel**. The paper replaces user audio during prompting with a `440 Hz` sine wave for stable conditioning. During batched prefill, the program specifies all input streams and skips free response generation. This setup alone cannot quantify any reduction in premature speech attributable to the tone.
+3. **KV-cache pinning**. [NVIDIA’s implementation notes](https://github.com/NVIDIA/personaplex#endless-conversations) describe how the server pins the prompt prefix by default. With window capacity $W$ and $0<S_p<W$, the remaining $W-S_p$ slots hold recent dialogue. The prompt stays visible. The model can still assign it very little attention.
 
 PersonaPlex fine-tunes Moshi-7B on **1,217 hours of real full-duplex calls** (7,303 Fisher English calls augmented with silence and negative-offset perturbations) blended with LLM+TTS role-play dialogues at learning rates `LR = 2e-6 / 4e-6` (`2602.06053` Appendix Table 6). On Full-Duplex-Bench v1, its pure-synthetic variant hits **`70 ms`** smooth turn latency (`Smooth TOR = 0.992`), while the open Fisher-mixed release (`personaplex-7b-v1`) measures **`170 ms`** (`Smooth TOR = 0.908`), **`1.000`** interruption yielding, and **`4.210`** post-barge-in GPT-4o coherence (up from Moshi's `0.765`).
 
@@ -468,7 +470,7 @@ Consider prompt length $S_p = 16$ frames, KV window $W = 64$ frames, and head di
 - After complete eviction ($t = 80 \ge 64$), FIFO keeps only $[17, 80]$, **evicting every prompt slot $[0, 15]$**: $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}$ drops to **`0.0`** and anchor cosine collapses to **`-0.121553`** (`0.014141` at $t = 239$). KV pinning retains $[0, 15] \cup [33, 80]$, keeping prompt mass steady at **`0.323659`** (**`0.271385`** at $t = 239$) and preserving timbre anchor cosine at **`0.865233`** and **`0.877110`**.
 
 
-Let $\mathcal{I}_t$ ($|\mathcal{I}_t| \le W$) be the visible KV index set at tick $t$. FIFO sliding window and PersonaPlex KV pinning define:
+Let $\mathcal{I}_t$ be the visible KV index set at step $t$, with $|\mathcal{I}_t|\le W$. Steps start at zero. During prefill only positions already written are visible. After prefill ($t\ge S_p$), the FIFO and pinned windows take the following forms.
 
 $$\mathcal{I}_t^{\mathrm{FIFO}} = \big\{\max(0,\, t - W + 1),\dots, t\big\}, \qquad \mathcal{I}_t^{\mathrm{pin}} = \underbrace{\{0,\dots, S_p - 1\}}_{\text{pinned prompt sink}} \cup \underbrace{\big\{\max(S_p,\, t - (W - S_p) + 1),\dots, t\big\}}_{\text{sliding dialogue window}} \tag{11-15}$$
 
@@ -510,7 +512,7 @@ The following premature-speech probabilities come from a toy gate. It uses RMS a
 2. **Read panel `(b)`'s dual y-axis bars** (blue left bars = Smooth Turn Latency $\downarrow$; hatched green right bars = Smooth TOR $\uparrow$): `PersonaPlex` synthetic hits **`70 ms / 0.99`** and the open Fisher-mixed checkpoint hits **`170 ms / 0.91`** (both beneath the `200 ms` human pause line), outpacing `Freeze-Omni` (`953 ms / 0.34`) and `Gemini Live v1` (`1301 ms / 0.66`).
 3. **Engineering takeaway**. Test prompt visibility, timbre retention and turn latency separately.
 
-> **Section Failure Boundary**: Packing multi-page SOP manuals into the hybrid prompt so $S_p$ approaches half of $W$ starves the live dialogue window $W - S_p$ in Eq. (11-15). The agent keeps its voice yet forgets order details spoken two turns ago; lengthy policy lookup belongs in an asynchronous backend brain (Chapter 12).
+> **Section failure boundary**. A longer pinned prefix leaves less room for dialogue. In Figure 48, the dialogue window holds $2048-300=1748$ frames. Writing another 1,748 frames after the last frame of an order number evicts that frame. Consider storing order state separately and retrieving policies on demand (Chapter 12).
 
 <a name="sec-11-3-4"></a>
 
@@ -567,7 +569,7 @@ Four specialized architectures complement the three mainlines above by tackling 
 
 **Closing the landscape: compact grouped landmark tables**. Rather than a 20-row wall, the two `≤ 5`-column tables below anchor the major paradigms; the exhaustive 20-system archive—including `LSLM`, `OmniFlatten`, `Mini-Omni2`, `VITA-1.5`, `Hibiki`, `MoshiVis`, `Voila`, `Stream-Omni`, and `DuplexMamba`—lives in Layer-2 Handbooks [`HB-02`](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md) and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
-**Table 9-1a: L1 Hidden-State Sidecars & L2 Codec-Free Continuous Block Streams**
+**Table 11-1a: L1 Hidden-State Sidecars & L2 Codec-Free Continuous Block Streams**
 
 | Model (Source) | Level & Backbone | Core Duplex Control Mechanism | Key Metric / Feature | Open Status |
 |---|---|---|---|---|
@@ -575,7 +577,7 @@ Four specialized architectures complement the three mainlines above by tackling 
 | **FlexDuo** (`2502.13472`) | L1 · Pluggable module | Explicit `Idle` state + semantic buffer | Cuts Fisher false cuts `24.9%` | Research open |
 | **SALMONN-omni** (`2505.17060`) | **L2** · Codec-free Llama-3-8B | Continuous block encoder/synth + `thinking` | Unifies echo & barge-in (`L3` has no published system) | Open repo |
 
-**Table 9-1b: L2 Synchronous Dual-Stream, Active TDM & Parallel Tool Models**
+**Table 11-1b: L2 Synchronous Dual-Stream, Active TDM & Parallel Tool Models**
 
 | Model (Source) | Duplex Route & Backbone | Core Clock / Channel Mechanism | Key Metric / Feature | Open Status |
 |---|---|---|---|---|
@@ -674,9 +676,9 @@ Following the book's eight-element reporting standard (split, condition, setup, 
 Full multi-turn streaming examiner **Full-Duplex-Bench v2** (`arXiv:2510.07838`, ACL 2026) and hesitant multi-step tool-use **Full-Duplex-Bench v3** (`arXiv:2604.04847`) matrices reside in [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) and [Chapter 14](14_evaluation-benchmarks-selection.md).
 
 - **Splits & Protocol**: FDB v1 evaluates 4 single-turn axes (synthetic and CANDOR human pauses, backchannels, smooth turns, user interruptions); FDB v1.5 adds overlap stress tests (`BC-Through` / `BC Resumption`, `Int. Ans.`).
-- **How to read the split `≤ 6`-column tables**: Check **Table 9-2a** first for pause restraint and backchannel fluency, then **Table 9-2b** for handoff speed and post-barge-in quality.
+- **How to read the split `≤ 6`-column tables**: Check **Table 11-2a** first for pause restraint and backchannel fluency, then **Table 11-2b** for handoff speed and post-barge-in quality.
 
-**Table 9-2a: Pause Restraint & Backchannel Naturalness (Lower TOR/JSD, Higher Pass-Through)**
+**Table 11-2a: Pause Restraint & Backchannel Naturalness (Lower TOR/JSD, Higher Pass-Through)**
 
 | Model | Primary Source & Version | Synth Pause TOR $\downarrow$ | CANDOR Pause TOR $\downarrow$ | BC TOR $\downarrow$ / BC JSD $\downarrow$ | FDB v1.5 BC Pass-Through $\uparrow$ |
 |---|---|---|---|---|---|
@@ -688,7 +690,7 @@ Full multi-turn streaming examiner **Full-Duplex-Bench v2** (`arXiv:2510.07838`,
 | **NemotronLabs VoiceChat (11B)** | `2609.21967` (H100) | **`0.153`** | **`0.255`** | — / — | BC Resumption **`93.0%`** |
 | **MiniCPM-o 4.5 (9B)** | FDB v1.5 (third-party) | — | — | — / — | BC-through **`52.0%`** |
 
-**Table 9-2b: Smooth Turn-Taking, Interruption Yield & Post-Barge-In Quality**
+**Table 11-2b: Smooth Turn-Taking, Interruption Yield & Post-Barge-In Quality**
 
 | Model | Smooth Turn TOR $\uparrow$ | Smooth Lat. (s) $\downarrow$ | Int. TOR $\uparrow$ | Int. GPT-4o (0–5) $\uparrow$ | Int. Lat. (s) $\downarrow$ / v1.5 |
 |---|---|---|---|---|---|
@@ -697,8 +699,10 @@ Full multi-turn streaming examiner **Full-Duplex-Bench v2** (`arXiv:2510.07838`,
 | **Freeze-Omni** | `0.336` | `0.953` | `0.867` | `3.615` | `1.409` |
 | **Gemini Live** (v1 baseline) | `0.655` | `1.301` | `0.891` | `3.376` | `1.183` |
 | **NVIDIA PersonaPlex-7B** | **`0.992`** | **`0.070`** | **`1.000`** | `4.210` | `0.400` / Int. Ans. `71.0%` |
-| **NemotronLabs VoiceChat (11B)** | `0.820` | `0.448` | **`1.000`** | **`4.330`** | `0.480` |
+| **NemotronLabs VoiceChat (11B)** | `0.815` | `0.448` | **`1.000`** | **`4.330`** | `0.480` |
 | **MiniCPM-o 4.5 (9B)** | — | — | — | — | Int. Ans. `66.0%` |
+
+The [VoiceChat report, Table 1](https://arxiv.org/html/2609.21967v1) gives 81.5% for smooth turn-taking, or 0.815. Figure 49 uses the snapshot rounded to 0.82. The same report measures PersonaPlex at 90.8% and 170 ms. The PersonaPlex row above comes from a different evaluation. Use figures from the same table for a direct comparison.
 
 ![Figure 49 Full-Duplex-Bench Pareto frontier across turn latency, pause restraint (Pause TOR), and interruption response](../figures_en/fig49_ch09_fullduplex_bench_frontier.png)
 
@@ -1031,14 +1035,14 @@ Compare end-to-end voice-to-voice (V2V) response latency across four architectur
 1. Typical L0 cascade: capture $20 +$ uplink $35 +$ hangover $180 +$ ASR $140 +$ LLM $180 +$ chunking $60 +$ TTS $120 +$ playback $50\ \mathrm{ms}$.
 2. Speculative L0 cascade: $20 + 25 + 90 + 60 + 95 + 30 + 65 + 40\ \mathrm{ms}$.
 3. L1 frozen-LLM chunk sidecar: $80 + 120 + 110 + 60\ \mathrm{ms}$.
-4. L2 lockstep dual-stream Moshi: $f_r = 12.5\ \mathrm{Hz}$, $\Delta_a = 1$ (Eq. (11-14)), plus $40.0\ \mathrm{ms}$ compute/transport overhead.
+4. L2 lockstep dual-stream Moshi: $f_r = 12.5\ \mathrm{Hz}$, $\Delta_a = 1$ (Eq. (11-14)), plus an assumed $40.0\ \mathrm{ms}$ system overhead.
 
 Report every tier's total and L2's speedup over the typical L0 cascade.
 
 <details>
 <summary>💡 Hint</summary>
 
-Sum the first three directly; for Moshi, convert $f_r = 12.5\ \mathrm{Hz}$ to an `80 ms` frame period, evaluate $(1 + \Delta_a)/f_r$, and add `40 ms` system overhead.
+Sum the first three directly; for Moshi, convert $f_r = 12.5\ \mathrm{Hz}$ to an `80 ms` frame period, evaluate $(1 + \Delta_a)/f_r$, and add the assumed `40 ms` system overhead.
 
 </details>
 
@@ -1049,7 +1053,7 @@ Sum the first three directly; for Moshi, convert $f_r = 12.5\ \mathrm{Hz}$ to an
    - Typical L0 cascade: $20 + 35 + 180 + 140 + 180 + 60 + 120 + 50 = \mathbf{785.0\ \mathrm{ms}}$.
    - Speculative L0 cascade: $20 + 25 + 90 + 60 + 95 + 30 + 65 + 40 = \mathbf{425.0\ \mathrm{ms}}$.
    - L1 sidecar chunking: $80 + 120 + 110 + 60 = \mathbf{370.0\ \mathrm{ms}}$.
-   - L2 Moshi: theoretical floor $(1 + 1)/12.5 = \mathbf{160.0\ \mathrm{ms}}$, plus `40.0 ms` overhead = **`200.0 ms`** measured.
+   - L2 Moshi: theoretical floor $(1 + 1)/12.5 = \mathbf{160.0\ \mathrm{ms}}$, plus the assumed `40.0 ms` overhead gives a **`200.0 ms`** budget.
 2. **Speedup ratio**: $785.0 / 200.0 = \mathbf{3.925\times} \approx 3.93\times$.
 
 </details>
@@ -1062,9 +1066,9 @@ Sum the first three directly; for Moshi, convert $f_r = 12.5\ \mathrm{Hz}$ to an
 | Typical L0 cascade | $785.0\ \mathrm{ms}$ | Sluggish ($\approx 4\times$ human rhythm) |
 | Speculative L0 cascade | $425.0\ \mathrm{ms}$ | Usable, noticeable half-second lag |
 | L1 sidecar chunking | $370.0\ \mathrm{ms}$ | Cuts module hops, preserves frozen LLM |
-| L2 Moshi dual-stream | $160.0\ \mathrm{ms}$ floor / $200.0\ \mathrm{ms}$ live | Matches human turn rhythm ($3.925\times$ faster than L0) |
+| L2 Moshi dual-stream | $160.0\ \mathrm{ms}$ floor / $200.0\ \mathrm{ms}$ budget | L0/L2 budget ratio of $3.925\times$ |
 
-3. **Takeaway**: Native dual-stream models win almost `4×` by eliminating inter-module serialization and silence timeouts, not merely via faster single-GPU kernels.
+3. **Takeaway.** The difference in this example includes sequential waits between modules and the fixed silence timeout. Measure each component again if endpointing or network conditions change.
 
 </details>
 

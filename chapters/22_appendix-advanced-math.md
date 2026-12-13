@@ -836,6 +836,8 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 
 **问题**：某流式声码器平均服务耗时 $\mathbb{E}[S] = 20\ \mathrm{ms}$，在泊松到达（$c_a^2 = 1$）、利用率 $\rho_{\mathrm{util}} = 0.75$ 下运行。启用 CUDA Graph 把服务抖动从指数分布（$c_s^2 = 1$）压成确定性定长（$c_s^2 = 0$）后，平均排队等待 $W_q$ 降为多少？
 
+本节程序另用 $\rho_{\mathrm{util}}=0.8$ 做对照。在相同服务耗时下，对照组的两种平均等待分别为 80 和 40 ms。下列手算全程保持题设的 $\rho_{\mathrm{util}}=0.75$。
+
 <details>
 <summary>💡 提示</summary>
 
@@ -967,15 +969,17 @@ $$B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L} \rho_
 
 ### 22.6.4 离群通道等价平滑（SmoothQuant）与分组动态范围压缩
 
-针对 §22.6.2 揭示的音频编码器重尾离群激活（$\kappa = 34.14$），除提高位宽外，还可在不改变浮点前向输出的前提下通过逐通道对角缩放矩阵 $\mathbf{S} = \operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$ 把激活侧的极端离群难度平滑迁移至较平坦的权重侧：
+在 §22.6.2 的重尾激活算例中，峰度 $\kappa=34.14$，少数离群值就能撑大共享量化范围。对于激活峰值与权重峰值都为正的通道，将激活除以 $s_j>0$，再将对应权重乘以 $s_j$。精确算术下两因子相消，浮点运算仍可能产生舍入误差。把各通道因子排成对角矩阵 $\mathbf{S}=\operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$，可写成
 
 $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)\bigl(\mathbf{S}\mathbf{W}^\top\bigr) = \widehat{\mathbf{X}}\widehat{\mathbf{W}}^\top, \qquad s_j = \frac{\max_t \lvert X_{t,j}\rvert^{\alpha_{\mathrm{sq}}}}{\max_o \lvert W_{o,j}\rvert^{1 - \alpha_{\mathrm{sq}}}} \tag{22-60}$$
 
-**最优迁移因子 $s_j^*$ 的均值不等式（AM–GM）推导**：记第 $j$ 通道缩放前的激活与权重极值为 $M_X = \max_t \lvert X_{t,j}\rvert$ 与 $M_W = \max_o \lvert W_{o,j}\rvert$。缩放后极值变为 $\widehat{M}_X = M_X / s_j$ 与 $\widehat{M}_W = s_j M_W$，乘积 $\widehat{M}_X \widehat{M}_W \equiv M_X M_W$ 对一切 $s_j > 0$ 恒不变。由算术-几何均值不等式（AM–GM）：
+**两侧峰值的平衡**。记 $M_X=\max_t\lvert X_{t,j}\rvert>0$、$M_W=\max_o\lvert W_{o,j}\rvert>0$。若 $M_X=64$、$M_W=1$，取 $s_j=8$，两侧分别为 $64/8=8$ 和 $8\times1=8$。对任意 $s_j>0$，缩放后峰值 $\widehat{M}_X=M_X/s_j$ 与 $\widehat{M}_W=s_jM_W$ 的乘积恒为 $M_X M_W$。两者的最大值不小于算术均值，算术均值又不小于几何均值，故有
 
 $$\widehat{M}_X + \widehat{M}_W = \frac{M_X}{s_j} + s_j M_W \ge 2\sqrt{M_X M_W}, \qquad \max\!\bigl(\widehat{M}_X, \widehat{M}_W\bigr) \ge \sqrt{M_X M_W},$$
 
-两式当且仅当 $\widehat{M}_X = \widehat{M}_W \iff s_j^* = \sqrt{M_X / M_W} = M_X^{0.5} / M_W^{0.5}$（即 $\alpha_{\mathrm{sq}} = 0.5$）时同时取到全局最小！将该等价变换与 $G_{\mathrm{grp}} = 64$ 或 $128$ 的细粒度分组量化叠加，能把单组区间宽 $R_l$ 压低数倍，使 Conformer 与 Whisper 编码器在 `W4A8` 甚至 `INT8` 动态激活下保持近无损精度。
+两式同时取等号当且仅当 $M_X/s_j=s_jM_W$。两边乘以 $s_j$，再除以 $M_W$，取正平方根得 $s_j^*=\sqrt{M_X/M_W}$，对应式 (22-60) 的 $\alpha_{\mathrm{sq}}=0.5$。两侧等权时，这个选择同时最小化两侧峰值之和与最大值。
+
+若恰有一个峰值为零，任何有限正缩放因子都无法使两侧相等。若两者均为零，任意正因子都可取。两种情况都可令 $s_j=1$，跳过该通道的缩放。按 $G_{\mathrm{grp}}=64$ 或 $128$ 个通道分组时，同组其他通道也可能决定区间宽度 $R_l$。采用 `W4A8` 或动态 `INT8` 时还需实测任务误差。
 
 <a id="e22-06"></a>
 

@@ -649,7 +649,7 @@ Spatial audio LLMs (such as Spatial-Omni and wearable headsets) exploit Eq. `(15
 
 ### 15.4.2 [★★ Advanced] The Open-Fit Hearing-Aid `<5 ms` Acoustic Comb-Filtering Wall and Ultra-Low-Latency Neural SE
 
-In Chapters 9–10, `200–300 ms` stood as the gold latency threshold for conversational agents, and Chapter 3's `80 ms` Mimi frame hop felt brisk. Yet dropping the exact same neural denoiser or codec into an **open-fit / vented hearing aid** or **transparency-mode hearable** collides head-on with audio engineering's harshest physical law: the **`<5 ms` Acoustic Comb-Filtering Wall**.
+Chapters 11–12 consider the wait between turns. The `80 ms` Mimi hop in Chapter 3 measures the time between frames. **Open-fit hearing aids** and **transparency-mode headphones** also require attention to the relative delay between direct and processed sound at the eardrum. The following comb-filtering model motivates a processing budget of `<5 ms` for this example.
 
 
 To eliminate the booming "occlusion effect" of one's own voice, most mild-to-moderate hearing aids use open domes or acoustic vents. Ambient sound therefore leaks directly through the vent to the eardrum with near-zero delay (`< 0.1 ms`), while processed audio passing through mic, ADC, STFT framing, neural enhancement, DAC, and receiver arrives $\tau_p$ milliseconds later.
@@ -1089,6 +1089,8 @@ Then synthesize an isotropic diffuse field from `24` uncorrelated Fibonacci-sphe
 **Problem**: Using Woodworth's spherical-head ITD Eq. `(15-11)` ($a_{\mathrm{head}} = 0.0875\,\mathrm{m}, c = 343\,\mathrm{m/s}$), calculate by hand ITD at $+45^\circ$, $+135^\circ$, and $-45^\circ$ plus the front-back ITD difference.
 
 Then decode 4096 samples of $16\,\mathrm{kHz}$ wideband white noise (`seed=1409`) from AmbiX FOA via four virtual loudspeakers ($\pm 45^\circ, \pm 135^\circ$) to binaural stereo, comparing ILD at $+45^\circ$, $-45^\circ$, and mono downmix, alongside 4-channel FOA azimuth recovery for $+45^\circ$ vs. $+135^\circ$.
+
+The companion uses $+30^\circ$, $+150^\circ$ and $-60^\circ$ for ITD and $\pm30^\circ$ for ILD. Compare the front/back ambiguity across the two setups. Use the angles in this problem to reproduce the numerical answers.
 
 <details>
 <summary>💡 Hint</summary>

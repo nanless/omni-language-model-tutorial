@@ -455,7 +455,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 | **F5-TTS**（0.3B） | NAR DiT + OT-CFM | `1.83%` / `0.647` | `1.56%` / `0.741` | `8.67%` | `2410.06885`（**NC `L05`**） |
 | **Chatterbox-Flash**（0.5B） | 8 步块扩散 | `1.96%` / `0.704` | `N/A` | `N/A` | `2605.30748`（MIT 谱系） |
 | **MaskGCT**（~1.0B） | 两阶段掩码生成 | `2.62%` / `0.714` | `2.27%` / `0.774` | `N/A` | `2409.00750` |
-| **VoxCPM2**（2.0B，§15） | 无 Tokenizer 48k DiT | `1.84%` / `0.753` | `0.97%` / `0.795` | `8.13%` | `2606.06928`（**Apache-2.0**） |
+| **VoxCPM2**（2.0B，第 16 章） | 无 Tokenizer 48k DiT | `1.84%` / `0.753` | `0.97%` / `0.795` | `8.13%` | `2606.06928`（**Apache-2.0**） |
 
 > 注：`CosyVoice 3` 两行同取自 `2505.17589` 表 4（SEED test-zh / test-en / test-hard，`SIM-o` 为 WavLM 口径），未标 RL 者为 1.5B 原始 checkpoint；`2601.15621` 表 5 的 `CosyVoice 3` 列（ZH `0.71%` / EN `1.45%`）与本表 RL 行一致。`Chatterbox-Flash` 流式模式 EN WER 达 `1.73%`。
 

@@ -193,7 +193,7 @@ Full backbone architectures for **Kimi-Audio**, **Mistral Voxtral** (40-min wind
 
 ### 7.2.2 General Audio Understanding and Reasoning Leaderboards (2025–2026 Snapshot)
 
-When reading audio understanding leaderboards, the first pitfall to avoid is **MMAU version and mode drift**. Original MMAU (`arXiv:2410.19168`) contains 1,000 four-way `test-mini` questions; label corrections later produced **`MMAU-v05.15.25`**, and direct decoding differs sharply from `+Think` mode—for example, `MiMo-Audio-7B-Instruct` spans over 20 percentage points across original vs. `v05.15.25` splits, so never compare raw scores across versions.
+Check the version, column and decoding mode of each MMAU score (`arXiv:2410.19168`). The [MMAU leaderboard](https://sakshi113.github.io/mmau_homepage/) lists MiMo-Audio-7B-Instruct at 81.68% on Sound and 74.70% overall for `v05.15.25` test-mini. A subscore cannot establish overall improvement. Keep direct decoding and `+Think` results separate.
 
 The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) `matrix_4`, Chapter 14 §14.2, and [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
 
@@ -541,7 +541,7 @@ Modern audio reasoning now splits cleanly into three complementary regimes match
 |---|---|---|---|
 | **Verifiable-Reward Offline CoT (RLVR + MGRD)** | **Step-Audio-R1** (`2511.15848`), **Audio-R1** (`2610.34609`), **Audio-DeepThinker** (`2604.18187`) | MGRD grounding filters or free self-supervised verifiable rewards + offline multi-hop CoT | Excels at closed-form counting and multi-hop QA; over-optimizing alone triggers the Verifiable Reward Trap |
 | **Generative-RM Audio RLHF** | **Step-Audio-R1.5** (`2604.25719`, 32B closed weights) | Rubric-based Generative-RM Audio RLHF (Chapter 10 §10.5) | Unifies deep reasoning (`MMSU 79.03`, `Big Bench Audio 98.30`, 8-bench `77.97`) with natural prosodic dialogue |
-| **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Delivers sub-second TTFA (`0.39 s` on Gemini 4 Live; `49.3%` Audio MC on StepAudio 3); relies on Ch. 11–10 async backfill |
+| **Low-Latency Streaming Thinking** | **Step-Audio-R1.1**, **StepAudio 3 Realtime** (`2609.14005`), **Gemini 3.8 / 4 Live** | Dual-Brain decoupling or tiered `thinking_level` (`MINIMAL`–`HIGH`) + non-blocking background reasoning | Measure TTFA and audio multiple-choice accuracy separately. Chapters 11–12 cover asynchronous integration of tool results and longer reasoning |
 
 > **Failure Boundary**: Optimizing audio CoT purely on final-answer correctness—without acoustic-grounding filters or audio-visual counterfactual checks—induces textual surrogate drift and visual dominance past ~100 tokens, hurts long-audio multi-hop accuracy, and degrades natural prosody via the Verifiable Reward Trap.
 
@@ -739,7 +739,7 @@ Audit audio understanding, emotion, reasoning, and mechanistic steering modules 
 | **Zero-shot retrieval, tagging & generative scoring** | LAION-CLAP / MS-CLAP | Large negative batches + clamped learnable temperature; fine prompts for confusable classes | Ch. 8 generative reranking |
 | **Open audio captioning & long-form QA (up to 30 min)** | Audio Flamingo Next (NC) / MiDashengLM-7B (Apache-2.0) / Qwen3-Omni-Captioner / Fun-Audio-Chat | Retain $\ge 12.5\ \mathrm{Hz}$ frame rate + timestamp tokens; avoid NC weights `L12` commercially | Ch. 2 adapters; Ch. 14 boards |
 | **Speech emotion recognition & sarcasm understanding** | emotion2vec+ (features) + SECap / Emotion-LLaMA v2 / Omni-Emotion | Track UA & Macro-F1 jointly; enforce deployment speaker z-norm | Ch. 5 ASR+X; Ch. 14 eval |
-| **Multi-hop reasoning, long CoT & streaming thinking** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or `thinking_level` live | Ch. 11–10 duplex; Ch. 10 §10.4–11.5 |
+| **Multi-hop reasoning, long CoT & streaming thinking** | Step-Audio-R1 / R1.5 / Audio-R1 / StepAudio 3 Realtime / Gemini 4 Live | Use MGRD, counterfactual verification, or tool zoom-in; Dual-Brain or `thinking_level` live | Chapters 11–12 for duplex dialogue and tools, Chapter 10 §10.4–10.5 for training |
 | **Hallucination diagnosis & training-free steering** | Ridge probes + LatentLens / Sun et al. (`2611.25789`) + AudioSAE + SARSteer | Patch causally before intervening; preserve residual for SAE/orthogonal steering | Ch. 5 Whisper loops; Ch. 17 safety |
 
 <a name="sec-7-6-3"></a>

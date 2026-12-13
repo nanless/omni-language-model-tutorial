@@ -53,7 +53,7 @@ $$\begin{aligned}
 
 式 (1-1) 中，$\mathcal{T}$ 为文本词表上的离散序列；$\mathcal{S}$ 为人类口语波形，兼含词汇、音色与韵律；$\mathcal{A}$ 为广义声学波形，涵盖口语 $\mathcal{S}$、音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$；$\mathcal{I}$、$\mathcal{V}$ 为静态图像与带时间戳的视频流；$\mathcal{U}_{\mathrm{tool}}$ 为外部函数调用与状态读写动作。
 
-据此可将五类系统严格区分（各具体模型的内部细节留待第 2～10 章主责章节逐一剖析）：
+据此可将五类系统严格区分（各具体模型的内部细节留待第 2～12 章主责章节逐一剖析）：
 
 1. **音频语言模型（ALM / LALM）**：面向广义声学域 $\mathcal{A}$ 的理解或生成模型。理解型 LALM 签名为 $\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，代表如 SALMONN、Qwen2-Audio 与 Audio Flamingo 3；通用生成型 ALM 签名为 $\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM 与 MusicGen。其声学范围严格宽于纯语音模型，多数理解型 LALM 以离线回合制运行。
 2. **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 Spirit-LM、GLM-4-Voice 与 MiMo-Audio）。
@@ -326,7 +326,7 @@ $$\hat{\mathbf{w}}_{\mathrm{in}} = \arg\max_{\mathbf{w}} P_{\mathrm{ASR}}(\mathb
 | **文本智力保持** | **几乎零损耗** | 较稳健 | 需海量文本回放 | 受锁步时钟制约 | **近零损耗（解耦/冻结）** | 视主干是否冻结而定 |
 | **冷启动 TTFA** | 700～1,500 ms | 不适用 | 300～800 ms | **160～250 ms** | **210～250 ms** | 150 ms（分块）～>1 s |
 | **原生全双工** | 仅 L0 外部截断 | 否 | 需时间片交错 L2 | **原生 L2** | **L1 或 L2 时分复用** | 前沿探索中 |
-| **深入主责章节** | 第 5、6、10 章 | 第 2、7 章 | 第 3、4 章 | 第 4、9 章 | 第 4、9、12 章 | 第 6、15 章 |
+| **深入主责章节** | 第 5、6、12 章 | 第 2、7 章 | 第 3、4 章 | 第 4、11 章 | 第 4、11、13 章 | 第 6、16 章 |
 
 ---
 

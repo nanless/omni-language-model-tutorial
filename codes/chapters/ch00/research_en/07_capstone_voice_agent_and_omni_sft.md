@@ -20,7 +20,7 @@ This handbook assembles the standalone modules of Handbooks 01–06 into two shi
 | **Workshop 1 · 2.3–2.4** Rollback, AEC3 & QA | `Ch 11–12`, `Ch 14`, `Ch 17`, `Ch 21` | `conversation.item.truncate` sync; ERLE check; prefix cache vs $O(K^2)$ cost |
 | **Workshop 2 · 3.1** Curation, MinHash & License | `Ch 02`, `Ch 05`, `Ch 9`, `Ch 14`, [HB-06](06_benchmarks_errata_and_licenses.md) | DNSMOS/SNR knee; acoustic MinHash leak block; 4-layer zero `NC`/`GPL-3.0` |
 | **Workshop 2 · 3.2** `ms-swift` LoRA & Replay | `Ch 03–04`, `Ch 9`, `Ch 10`, [HB-03](03_training_sft_and_rl_recipes.md) | `ρ_txt ≈ 0.50` Pareto knee curbs voice tax; `ENABLE_AUDIO_OUTPUT=0` |
-| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–14`, `Ch 17`, `Ch 19 §19.1`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
+| **Workshop 2 · 3.3–3.4** Red Lines & Serving | `Ch 07–08`, `Ch 13–14`, `Ch 17`, `Ch 03 §3.3.4`, `Ch 19–21` | Lexical-blindspot SER; tonal $f_0$ & fricatives; $\mathrm{RTF}_{\mathrm{hop}}$; FP8 & edge |
 
 ### 1.2 Hardware Tiers & Hard Release Gates
 

@@ -353,7 +353,7 @@ When Thinker ingests text, audio, and video together, standard 1D RoPE hits a **
 Standard 1D RoPE rotates strictly by sequence index $m = 0, 1, 2, \dots$. Yet $2\ \mathrm{s}$ of $25\ \mathrm{Hz}$ audio takes only $50$ tokens, while $2\ \mathrm{fps}$, $16\times 16$ video takes $4 \times 256 = 1{,}024$ tokens! In Qwen2.5-Omni's $4\ \mathrm{s}$ stream split into two $2\ \mathrm{s}$ chunks (1,024 video followed by 50 audio per chunk), check wall-clock instant $t_{\mathrm{c}} = 1.0\ \mathrm{s}$:
 
 - **1D RoPE view**: Video frame 2's top-left patch lands at index **`#512`**, while co-occurring audio token 25 lands at **`#1049`** ($1024 + 25$)—ripping simultaneous sight and sound **`537` tokens apart** (`1,024` apart at $t_{\mathrm{c}} = 0$)!
-- **3D TMRoPE evolution**: **Qwen2.5-Omni** (`2503.20215`, contiguous `[16, 24, 24]`) locks time onto a **`40 ms` clock** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ (`p_t = 25` for both at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, skew `0`); **Qwen3-Omni** (`2509.17765` §2.2) upgrades to **frequency-interleaved `[24, 20, 20]`** at **`80 ms` per temporal unit** (matching $12.5\ \mathrm{Hz}$ AuT 1:1 without fixed $2\ \mathrm{s}$ chunks); and **Qwen3.5-Omni** (`2604.15804`) steps down to $6.25\ \mathrm{Hz}$ (**`160 ms`**).
+- **3D TMRoPE evolution**: **Qwen2.5-Omni** (`2503.20215`, contiguous `[16, 24, 24]`) locks time onto a **`40 ms` clock** $p_t = \lfloor t_{\mathrm{c}} / 40\ \mathrm{ms} \rfloor$ (`p_t = 25` for both at $t_{\mathrm{c}} = 1.0\ \mathrm{s}$, skew `0`); **Qwen3-Omni** (`2509.17765` §2.2–2.3) upgrades to **frequency-interleaved `[24, 20, 20]`** at **`80 ms` per temporal unit** (matching $12.5\ \mathrm{Hz}$ AuT 1:1 without fixed $2\ \mathrm{s}$ chunks); and **Qwen3.5-Omni** (`2604.15804`) steps down to $6.25\ \mathrm{Hz}$ (**`160 ms`**).
 
 #### 2. Tiny 4D Rotation Check and `[16, 24, 24]` Split Derivation
 
@@ -697,7 +697,7 @@ Audit these five falsifiable engineering boundaries before diving into the exerc
 |---|---|---|---|
 | **Linear delay $\Delta_q=q-1$** | Offline or moderate-lag multi-cb ($Q \le 4$) | At $Q \ge 16$ and $f_r=12.5\ \mathrm{Hz}$, frame-1 latency hits $\ge 1.28\ \mathrm{s}$, breaking the 300 ms live-chat budget | Switch to a depth subnetwork (RQ-Transformer / 5L MTP) |
 | **Unified-vocab interleave** | Heavy text replay + strong normalization | When audio rate vastly outstrips text without QK-Norm/z-loss, partition competition causes text drift and speech tax | Split parallel heads (Kimi-Audio) or decouple Thinker–Talker |
-| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 11–10) or finer clock ticks |
+| **Thinker–Talker + 40 ms TMRoPE** | Half-duplex or state-synced live AV | Not writing Talker barge-in cutoffs back to Thinker causes feedback blindness; 40 ms ticks miss sub-frame transients | Add interruption write-back (Ch. 11–12) or finer clock ticks |
 | **Sparse Top-$k$ MoE + 3:1 DeltaNet** | High-concurrency serving or 256k+ context | Single-stream local serving still holds all total weights in VRAM; linear state recall degrades on dense key collisions | Keep 1/4 full-attention refresh layers + quantization (Ch. 13) |
 | **Fixed-ratio interleave (1:2)** | Uniform-rate read speech | Digit/code bursts cause speech overshoot; slow expressive delivery strands long audio tails | Adopt ARIA monotonic prefix-rate interleaving |
 

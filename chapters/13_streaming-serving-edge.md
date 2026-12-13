@@ -726,6 +726,8 @@ $$\begin{aligned}
 
 H100 SXM 的 HBM3 带宽为 $3.35\ \mathrm{TB/s}$，FP16 与 FP8 稠密峰值算力分别为 $989\ \mathrm{TFLOPS}$ 与 $1979\ \mathrm{TFLOPS}$。请按式 `(13-1)` 与 `(13-2)` 计算两档精度下的硬件拐点 $I^*$，再核算一个 $4096 \times 4096$ FP16 线性层（$b_w = b_a = 2\ \mathrm{B}$）在单路解码（$B = 1, T = 1$）、批解码（$B = 32, T = 1$）与 Prefill（$B = 1, S = 2048$）下的算术强度、Tensor Core 利用率及受限区。
 
+同号配套实验另用 RTX 4090 和 M4 Max。核对本题时保留相同的层形状，改用上面给出的 H100 两档峰值算力与显存带宽计算拐点。
+
 <details>
 <summary>💡 提示</summary>
 
