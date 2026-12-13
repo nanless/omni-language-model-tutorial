@@ -95,8 +95,8 @@ One way to reduce cold-start costs is to start with a **pretrained text model** 
 
 Seeing `[TXT: weather]` alternate with its spoken span `[AUD: u_12, u_05]` inside the same attention stream forces reading and listening to share one reasoning circuit.
 
-- **SpeLangy (Udandarao et al., `arXiv:2510.20860`)**: Systematically ablated web-audio filtering, synthetic augmentation, and interleaving ratios, enabling a `3.8B` SpeechLM to outperform models `3×` larger by **`+10.2` percentage points** on Spoken QA.
-- **SALAD (Cuervo et al., `arXiv:2510.13632`)**: Combined active sample selection with cross-modal teacher distillation, cutting required speech data by **over `10×`** while suppressing catastrophic text forgetting.
+- **SpeLangy (Udandarao et al., `arXiv:2510.20860`)**: The authors varied web-audio filtering, synthetic augmentation and interleaving. Across three spoken QA benchmarks, SpeLangy (`3.8B`) averaged 51.8% accuracy and Kimi-Audio (`10.5B`) averaged 41.6%, a gap of **`10.2` percentage points**.
+- **SALAD (Cuervo et al., `arXiv:2510.13632`)**: The method combines active sample selection with cross-modal teacher distillation. It uses **less than one tenth** as much public speech data as the comparator and aims to reduce forgetting of text capabilities. The 3B and 7B models were competitive on a range of understanding and reasoning benchmarks.
 
 Why does cross-modal KL distillation save an order of magnitude over standard cross-entropy? Consider `"The capital of France is ___"` over candidate tokens `[Paris, Lyon, located, other]`. A one-hot label gives only sparse hard supervision `[1.0, 0, 0, 0]`, whereas a frozen text LLM teacher outputs a rich soft distribution ("dark knowledge") $\mathbf{p}_{\mathrm{LLM}} = [0.92, 0.04, 0.02, 0.02]$.
 
@@ -148,7 +148,7 @@ Open speech corpora span weakly supervised million-hour web harvests through dua
 | Corpus & Verified Source | Scale, Languages & Sample Rate | Acoustic Profile & Engineering Role | Exact License & Commercial Boundary |
 |---|---|---|---|
 | **CoVoST 2** (`2007.10310`) | **`~2,880` h**; `22` langs (`21→EN` / `EN→15`); `48 kHz` | Massively multilingual speech-to-text translation (AST) | Translations **CC-BY-4.0** + audio **CC0** (commercial OK) |
-| **Emilia2** (`2611.13614`) | **`229k` h**; multilingual long audio (`>50%` **`>5 min`**); **`44.1 kHz`** | Long-form podcasts & multi-speaker dialogues w/ `4.77M` prompts | Code **Apache-2.0**; **dataset CC-BY-NC-4.0** |
+| **Emilia2** (`2611.13614`) | **`229k` h**; clips over 5 min account for 50.0% of single-speaker long-form hours and 66.8% of dialogue hours; **`44.1 kHz`** | `4.77M` examples with instructions and `933k` with nonverbal tags | Code **Apache-2.0**; **dataset CC-BY-NC-4.0** |
 | **WenetSpeech / 4TTS** (`2110.03370` / `2406.05763`) | `22.4k` h (ASR) / `12.8k` h (tiered TTS); ZH | 10-domain Mandarin ASR & quality-tiered TTS | **CC-BY-NC-4.0** (strictly non-commercial) |
 | **DuplexChat** (`2607.04941`) | **`415k` h** (`282k` EN + `132k` JA) | Speaker-separated dual-track podcast timestamp manifests | **Manifest MIT** (**no audio redistributed**; verify per-podcast rights) |
 | **Seamless Interaction** (`2506.22554`) | **`4,000+` h** (`4,000+` participants); EN | Studio face-to-face HD AV dyadic dialogue w/ gaze & turn tags | **Meta Research License** (non-commercial, gated) |
@@ -171,7 +171,7 @@ True omni models must go beyond read speech and conversation to understand envir
 | **AudioSetCaps** (`2411.18953`) | `1.9M` AudioSet (`~6.0M` w/ VGGSound & YT-8M) | CLAP-filtered fine-grained captions cutting hallucination | Distinguish `1.9M` vs. `6.0M` scope; YouTube link decay |
 | **AudioSkills-XL** (`2507.08128`) | `~10M` skill-targeted QA pairs (Audio Flamingo 3) | Temporal, counting, attribution, and music-theory QA | **NVIDIA OneWay Noncommercial** (text QA only) |
 | **NonSpeech7k** (DOI `10.1049/sil2.12233`) | Rashid et al. 2023; `7,014` clips (`~6.7` h, `32 kHz`) | `7` real human non-speech classes (cough, laugh, cry, etc.) | **CC-BY-4.0** (Zenodo self-hosted; no arXiv ID) |
-| **SynParaSpeech** (`2509.14946`) | ICASSP 2026; `118.75` h (EN/ZH, ms timestamps) | Automated synthesis of sighs, laughter, pauses, gasps | Open research terms; keep strictly separate from `NonSpeech7k` |
+| **SynParaSpeech** (`2509.14946`) | ICASSP 2026; `118.75` h (Chinese, timestamped) | Automated synthesis of sighs, laughter, pauses, gasps | Open research terms; keep strictly separate from `NonSpeech7k` |
 | **SAP** (`2507.22047`) | UIUC 2025; `415` h, `524` speakers, **`5` etiologies** | Dysarthric ASR (Parkinson's, ALS, CP, Stroke, Down) | **Strict ethics DUA**; no redistribution or biometric misuse |
 | **BirdSet** (`2403.10380`) | `6,800+` h train + `400+` h eval (`~10k` taxa) | Focal-to-soundscape covariate shift in bioacoustics | Data **CC-BY-NC-4.0** (CC-ND removed); code BSD-3 |
 
@@ -553,7 +553,7 @@ The table below compares verified pretraining recipes across eleven flagship ope
 | **GLM-4-Voice** (`2412.02612`) | GLM-4-9B continual pretraining to **`1T` tokens** mixing speech & synthetic interleaved streams | Lightweight text-to-token synthesizer skips neural vocoding |
 | **Gemini 1.5 / 2.5** (`2403.05530` / `2507.06261`) | Native four-modality sparse MoE spanning **`1M–2M` tokens** (`~11–19 h` audio) | Unified native audio I/O; `>99%` multi-hour audio NIAH |
 | **VITA-1.5 / Ola** (`2501.01957` / `2502.04328`) | Progressive modality onboarding (text+image → video → speech) | Staged alignment suppresses early cross-modal gradient clash |
-| **Phi-4-Multimodal** (`2503.01743`) | Strictly frozen `3.8B` text base; Stage 1 trains encoder & $\mathrm{LoRA}_A$ on **`~2M` h** 8-lang ASR | **MoLoRA** modality routing guarantees exact zero text drift |
+| **Phi-4-Multimodal** (`2503.01743`) | Freeze the `3.8B` text backbone and pretrain the audio encoder and projector on **`~2M` h** of ASR data in eight languages | **MoLoRA** routes by modality. Speech post-training freezes the encoder and updates the projector and $\mathrm{LoRA}_A$ |
 | **Qwen2.5-Omni** (`2503.20215`) | Over **`1.2T` multimodal tokens** (`~300B` audio, `~100B` AV); align → interleave → `32k` | Thinker–Talker decoupling blocks acoustic residual interference |
 | **Kimi-Audio** (`2504.18425`) | Over **`13M` h** speech, music, SFX; unimodal → audio-text map → interleaved streams | `12.5 Hz` discrete semantic tokens + continuous Whisper features |
 | **Qwen3-Omni** (`2509.17765`) | Text-first + mixed four-modality pretraining; 16-codebook streaming Talker + MTP | `30B-A3B` sparse MoE partitions capacity (token counts undisclosed) |

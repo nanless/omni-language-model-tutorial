@@ -7,7 +7,7 @@ Epistemic scope:
     Midpoint (RK2) solvers, forward lower-endpoint MeanFlow average velocity & PDE identity
     (Eq. 13-17, 12-18), Shortcut binary self-consistency (Eq. 13-16), few-step NFE/RTFx table
     (Eq. 13-14..12-18), Triage closed-form pre-prefill ridge attention pruner (Eq. 13-19),
-    AudioTETRIS geometric transition pruner (Eq. 13-20), and AudioKV layered compression
+    AudioTETRIS geometric transition pruner (Eq. 13-20), and a two-group layer budget
     memory ratio (Eq. 13-21).
   - [Mechanistic Toy]: SPAR-K periodic alternating early-exit vs. naive early-exit KV drift
     recurrence (`spark_periodic_early_exit_sim`, §13.4.2).
@@ -442,10 +442,11 @@ def audiokv_layered_compression_budget(
     deep_keep_ratio: float = 0.60,
     bytes_per_elem: int = 2,
 ) -> dict[str, float]:
-    """[Exact Algorithm] AudioKV (arXiv:2604.06694) layer-aware acoustic/semantic KV retention budget (Ch. 13 §13.4.2, Eq. 13-21).
+    """Illustrative two-group KV retention budget (Ch. 13 §13.4.2, Eq. 13-21).
 
-    Shallow acoustic layers exhibit high local temporal redundancy and compress aggressively,
-    while deeper semantic layers retain broader contextual keys.
+    The example fixes one retention fraction per layer group for a hand calculation.
+    AudioKV (arXiv:2604.06694) allocates across attention heads. This simplified
+    budget retains the historical function name and result keys for compatibility.
     """
     if not (0 <= shallow_layers <= n_layers):
         raise ValueError("shallow_layers must lie in [0, n_layers]")

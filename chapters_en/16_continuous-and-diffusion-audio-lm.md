@@ -184,7 +184,7 @@ On a $24 \times 16$ evolving spectrogram in `E16-02` ($T = 24$, per-frame means)
 While MELLE proved VQ-free synthesis works, unimodal diagonal Gaussians still struggle to fit complex multimodal acoustic posteriors. Two rapid architectural bridges soon connected MELLE to modern continuous speech LMs:
 
 - **Per-token flow matching**: MELLE's direct successor **FELLE** (`arXiv:2502.11128`) replaces the Gaussian head with token-wise coarse-to-fine flow matching; in parallel, latent diffusion matured via **DiffVoice** (`arXiv:2304.11750`) and alignment-free **DiTTo-TTS** (`arXiv:2406.11427`, ICLR 2025).
-- **Macro AR + micro conditional diffusion**: **SALAD** (`arXiv:2410.16048`), **DiTAR** (`arXiv:2502.03930`), and multimodal **Transfusion** (`arXiv:2408.11039`) established the winning split—a causal backbone builds context $\mathbf{h}_m$ while a tiny diffusion head samples multimodal continuous patches—setting the stage for VibeVoice and CALM.
+- **Combining autoregression and diffusion.** SALAD (`arXiv:2410.16048`) predicts the next continuous speech representation through per-token diffusion. DiTAR (`arXiv:2502.03930`) processes patch embeddings with a language model and conditions a diffusion Transformer on the context $\mathbf{h}_m$ to generate the next patch. Transfusion (`arXiv:2408.11039`) jointly trains a single Transformer for next-token text prediction and image diffusion.
 
 <a name="sec-16-2-2"></a>
 
@@ -515,23 +515,23 @@ Full-sequence diffusion must finish all $819{,}200$ attention pairs before emitt
 #### 2. Architectural Anatomy of Three Discrete Diffusion Flagships
 
 1. **DIFFA (`arXiv:2507.18452`) & DIFFA-2 (`arXiv:2601.23161`) — Discrete Diffusion General Audio Understanding**:
-   - Connects a frozen **Whisper-Large-V3** encoder to the **LLaDA-8B** bidirectional masked diffusion backbone.
+   - **Encoders.** DIFFA freezes Whisper-small and LLaDA-8B-Instruct. DIFFA-2 switches to a frozen Whisper-Large-V3 encoder.
    - **Dual-adapter disentanglement**: A *semantic adapter* projects top Whisper layers for lexical ASR alignment, while an *acoustic adapter* uses Q-Former queries over intermediate Whisper layers to capture paralinguistics, emotion, and ambient sound—fixing standard ASR encoders' tendency to discard non-lexical acoustics.
-   - **Four-stage curriculum**: Stage 1 trains the semantic adapter on ASR → Stage 2 trains both adapters jointly on captioning and paralinguistics → Stage 3 LoRA-adapts LLaDA-8B on large-scale audio instructions via Eq. `(16-14)` → Stage 4 applies **VRPO** (§16.3.3) for diffusion preference alignment.
+   - **Training stages.** DIFFA first trains its semantic adapter on ASR and then trains both adapters on synthetic instructions. DIFFA-2 adds two stages after alignment. Stage 3 performs supervised fine-tuning with LoRA under Eq. `(16-14)`. Stage 4 applies **VRPO** for preference alignment (§16.3.3).
 2. **LLaDA-TTS (`arXiv:2603.26364`, BRVoice) — Fixed-Step Parallel Synthesis & Zero-Shot Word-Level Editing**:
    - **Seamless AR-to-dLLM adaptation**: Initializes directly from autoregressive **CosyVoice 3 (`Qwen2-0.5B`)** over $25\ \mathrm{Hz}$ single-codebook FSQ speech tokens ($3^8 = 6{,}561$ vocab), replacing the lower-triangular causal mask with full bidirectional attention (masking only padding) to avoid pre-training from scratch.
    - **Fixed $S = 64$ steps decouple duration from latency**: Whether generating 3 s or 15 s of speech, generation finishes in a fixed $64$ parallel unmasking steps (linear schedule, temperature nucleus sampling, top-$K$ confidence selection) before CosyVoice vocoding to $24\ \mathrm{kHz}$.
    - **Native zero-shot word-level editing (insert/delete/replace with zero retraining)**: Specific internal attention heads (e.g., `L16-H2` and `L11-H5`) track exact text-to-speech alignment. To edit a word, the model locates its speech token span, expands **coarticulation margins** on both sides (**$C = 5$ tokens** per side for replacement; **$S = 3$ tokens** per side for insertion/deletion), freezes all outer tokens, and runs standard bidirectional unmasking inside the masked window. Experiment `E16-10` verifies editing span $[40, 52)$ with $C = 5$ (`22` masked tokens): exact **`0`** edits outside the window and **`100%`** infilling accuracy inside.
 3. **Omni-Diffusion (`arXiv:2603.06577`) — First Unified Text–Speech–Image Discrete Diffusion Omni Model**:
    - Builds on **Dream-7B-Instruct** as a shared bidirectional dLLM unifying text BPE, visual **MAGViT-v2** discrete tokens, **SenseVoiceSmall** speech understanding, and **GLM-4-Voice** speech generation tokens—forming the first any-to-any omni-modal model completely free of autoregressive decoders.
-   - **Attenuated Tail-Pad Masking**: To prevent overfitting trailing `[PAD]` tokens across variable-length multimodal sequences, masked loss on tail pads is multiplied by explicit attenuation factor **$\gamma = 0.6$**.
-   - **Negative-entropy decoding with tail position penalty**: On long sequences, bidirectional diffusion tends to unmask simultaneously from both start and end inward, colliding into prosodic or grammatical seams in the middle. Omni-Diffusion pairs special-token pre-infilling with a tail **position penalty** (using 0-based indices $i \in \{0, \dots, L-1\}$, with base weight **$\gamma_p = 0.5$** over the last $N^T = L - 100$ tokens):
+   - **Attenuated tail-pad masking.** To limit overfitting to `[PAD]`, training scales the masking ratio of trailing padding positions by $\gamma=0.6$. Fewer padding positions become prediction targets.
+   - **Position penalty.** Early in image generation, the paper scales logits at the last $N^T=L-100$ sites by a factor that decreases with position to a minimum of 0.5, reducing repeated patterns. Spoken dialogue uses a separate special-token prefill. To isolate unmasking order, the teaching example below subtracts a position term directly from negative entropy using zero-based index $i$ and $\gamma_p=0.5$.
 
 $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L}, \qquad i \in \{0, \dots, L - 1\} \tag{16-17}$$
 
-In `E16-10` on length $L = 140$, enabling $\gamma_p = 0.5$ shifts the mean unmasking step of the final 40 tokens cleanly from **`4.725`** back to **`7.900`**, suppressing premature tail unmasking and mid-sequence collisions.
+In the `E16-10` teaching example with $L=140$, the last 40 tokens move from a mean unmasking step of **`4.725`** without a penalty to **`7.900`** with $\gamma_p=0.5$. This experiment measures only the change in order.
 
-On the ASR and efficient-backbone side, **Whisper-LLaDA** (Wang et al., `arXiv:2509.16622`) explores audio-conditioned masked diffusion for ASR and deliberation processing. Meanwhile, Google DeepMind's **DiffusionGemma** (`arXiv:2608.00146`) introduces a **25.2B-total / 3.8B-active MoE** discrete-diffusion backbone (~`1,500 tok/s` on H100), which Khurdula et al. (`arXiv:2607.13013`) adapt while frozen into an audio-native ASR system (`diffusion-gemma-asr-small`).
+**Whisper-LLaDA** (Wang et al., `arXiv:2509.16622`) studies audio-conditioned masked diffusion for recognition and transcript refinement. Google DeepMind’s **DiffusionGemma** (`arXiv:2608.00146`) uses a 25.2B-total, 3.8B-active MoE backbone. The base model averages about 1,500 output text tokens/s on one H100. Khurdula et al. (`arXiv:2607.13013`) freeze that backbone for ASR (`diffusion-gemma-asr-small`). Its diffusion process uses uniform random token replacement.
 
 The master table below consolidates all seven Paradigm F flagship systems covered in this chapter (every parameter verified from primary papers):
 
@@ -541,9 +541,9 @@ The master table below consolidates all seven Paradigm F flagship systems covere
 | **CALM / Pocket-TTS** (`2509.06926`) | 24 kHz → **12.5 Hz** speech / 25 Hz music | Continuous Mimi-VAE ($\mathbb{R}^{32}$ / $\mathbb{R}^{128}$) | Causal Transformer (Pocket-TTS ~100M) | **1-step MLP flow-map head (LSD)** | **Lagrangian Self-Distillation (LSD)** + latent CFG |
 | **VibeVoice** (`2508.19205`) | 24 kHz → **7.5 Hz** ($3{,}200\times$) | Dual continuous **$\sigma$-VAE** + semantic enc ($\mathbb{R}^{64}$) | Qwen2.5 (1.5B / 7B, 64k $\approx 90\ \mathrm{min}$) | 4-layer **Next-Token Diffusion** (123M / 40M) | DDPM / DPM-Solver + CFG |
 | **VoxCPM2** (`2606.06928`) | **16 kHz in / 48 kHz out**; 25 Hz → 6.25 Hz | **Asymmetric AudioVAE V2** ($\mathbb{R}^{64}$) + 512d 9-lvl FSQ | LocEnc → TSLM (28L) → RALM (8L) | **LocDiT** (12L, $d=1024$) CFM Euler + CFG | End-to-end CFM + FSQ STE |
-| **DIFFA / DIFFA-2** (`2507.18452` / `2601.23161`) | 16 kHz Whisper frames | Whisper-Large-V3 + dual sem/acoust Q-Former | **LLaDA-8B** bidirectional masked dLLM | Iterative confidence parallel unmasking (text out) | 4-stage curriculum + **VRPO antithetic ELBO** |
+| **DIFFA / DIFFA-2** (`2507.18452` / `2601.23161`) | 16 kHz input | Whisper-small / Whisper-Large-V3, semantic projection and acoustic Q-Former | **LLaDA-8B** masked diffusion | Iterative unmasking for text output | Two-stage adaptation / four stages including **VRPO** |
 | **LLaDA-TTS** (`2603.26364`) | 24 kHz → **25 Hz** | CosyVoice 3 single-CB FSQ ($3^8 = 6{,}561$) | **Qwen2-0.5B** bidirectional transfer | Fixed $64$-step parallel unmasking + CosyVoice vocoder | Masked diffusion ELBO + **zero-shot alignment-head edit** |
-| **Omni-Diffusion** (`2603.06577`) | 16/24 kHz unified multimodal | SenseVoice + GLM-4-Voice + MAGViT-v2 + BPE | **Dream-7B-Instruct** bidirectional dLLM | **Neg-entropy decode** + pos penalty ($\gamma_p=0.5$) | Attenuated tail-pad masking ($\gamma=0.6$) |
+| **Omni-Diffusion** (`2603.06577`) | 12.5 speech tokens/s | SenseVoiceSmall + GLM-4-Voice + MAGViT-v2 + BPE | **Dream-7B-Instruct** bidirectional dLLM | Negative entropy, image tail scaling factor $\gamma_p\ge 0.5$ | Multiply pad masking ratio by $\gamma=0.6$ |
 
 <a name="sec-16-3-3"></a>
 
@@ -741,7 +741,7 @@ The table below consolidates operating sweet spots, one-sentence falsifiable fai
 | **Variational Gaussian continuous AR (MELLE)** | Lightweight single-stage VQ-free short/medium TTS | Pure $L_2$ regression causes spectral blur and frame stagnation; unimodal Gaussians struggle with complex prosody and long-horizon stability | Add Spectrogram Flux Loss $\mathcal{L}_{\mathrm{flux}}$; upgrade long-form synthesis to $\sigma$-VAE + per-frame diffusion |
 | **$\sigma$-VAE + Next-Token Diffusion / LSD (VibeVoice, CALM / Pocket-TTS)** | 90-minute multi-speaker podcasts or edge high-fidelity continuous streaming | Zero noise injection leaves $\lambda_{\mathrm{cl}} > 1$ blowing up within tens of seconds; excessive $\sigma_{\mathrm{inj}} > \sigma_{\max}$ leaves insufficient channel capacity in this example; undistilled multi-step heads exceed CPU $\mathrm{RTF} = 1$ | Anchor $\sigma_{\mathrm{inj}} \in (\sigma_{\min}, \sigma_{\max}]$; deploy 1-step LSD flow-map heads (CALM / Pocket-TTS) on edge CPUs |
 | **Asymmetric 16→48 kHz VAE + patch CFM (VoxCPM2)** | Studio-grade 48 kHz zero-shot high-similarity TTS | Asymmetric super-resolution relies on generative priors and cannot guarantee physical fidelity on OOD instrument overtones or forensic highs | Stabilize semantics via semi-discrete FSQ ($512 \times 9$); keep native $48\ \mathrm{kHz}$ inputs for acoustic forensics |
-| **Absorbing-mask discrete diffusion, Block Diffusion, & VRPO (DIFFA-2, LLaDA-TTS, Omni-Diffusion)** | Native zero-shot word editing, unified text-speech-image generation, & parallel understanding | Full-sequence diffusion breaks KV caching and locks TTFA to full utterance length; $S \le 2$ parallel steps create seams; naive low-budget DPO-ELBO suffers high variance and Jensen bias | Use Block Diffusion ($B_{\mathrm{blk}} = 16$) for streaming; align with VRPO ($n_{\mathrm{mask}}=1$ + antithetic pairing); add tail penalty $\gamma_p = 0.5$ |
+| **Absorbing-mask discrete diffusion, Block Diffusion, & VRPO (DIFFA-2, LLaDA-TTS, Omni-Diffusion)** | Native zero-shot word editing, unified text-speech-image generation, & parallel understanding | Full-sequence diffusion breaks KV caching and locks TTFA to full utterance length; $S \le 2$ parallel steps create seams; naive low-budget DPO-ELBO suffers high variance and Jensen bias | Use Block Diffusion ($B_{\mathrm{blk}} = 16$) for streaming; align with VRPO ($n_{\mathrm{mask}}=1$ + antithetic pairing); simulate tail unmasking order with $\gamma_p = 0.5$ in Eq. (16-17) |
 
 <a name="sec-16-5-2"></a>
 
@@ -1122,7 +1122,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 
 #### E16-10: `[Lab · Zero-GPU]` Omni-Diffusion Tail Position Penalty and LLaDA-TTS Zero-Shot Editing
 
-**Problem**: Run two discrete-diffusion control tests via `chapter16_experiments.py`: (1) on $L = 140$ (10 linear neg-entropy steps, tail $i \ge 100$), test how Eq. `(16-17)`'s penalty $\gamma_p = 0.5$ shifts mean unmasking step of the last 40 tokens; (2) on $L = 100$, hand-calculate the masked token count for LLaDA-TTS replacement of $[40, 52)$ with margin $C = 5$ on both sides, then verify outside edits and infill accuracy after 8 bidirectional steps.
+**Problem.** Run two controlled experiments with `chapter16_experiments.py`. (1) For $L=140$, use ten linear steps of negative-entropy unmasking. Measure how the illustrative penalty in Eq. `(16-17)` with $\gamma_p=0.5$ and $i\ge100$ changes the mean unmasking step of the final 40 tokens. (2) For $L=100$, use the LLaDA-TTS replacement margin $C=5$ on both sides of $[40,52)$. Calculate the masked token count and check outside edits and infill accuracy after eight steps.
 
 <details>
 <summary>💡 Hint</summary>
@@ -1136,9 +1136,9 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <details>
 <summary>🔑 Key Step</summary>
 
-1. **Omni-Diffusion tail position penalty**:
-   - Without penalty ($\gamma_p = 0.0$): final 40 tokens unmask early at mean step **`4.725`**, risking mid-utterance prosody collisions.
-   - With $\gamma_p = 0.5$: tail mean unmasking shifts back to step **`7.900`**, enforcing healthy global-to-local rollout.
+1. **Illustrative tail penalty in Eq. `(16-17)`.**
+   - Without the penalty ($\gamma_p=0.0$), the final 40 tokens unmask at mean step **`4.725`**.
+   - With $\gamma_p=0.5$, the mean unmasking step is **`7.900`**, a delay of 3.175 steps.
 2. **LLaDA-TTS zero-shot word replacement**:
    - Padded interval $[40-5,\, 52+5) = [35, 57)$ masks **$12 + 2 \times 5 = 22$** tokens while freezing all $78$ exterior tokens.
    - After 8 bidirectional steps: outside changes equal exact **`0`** and edit-span accuracy hits **`1.0` ($100\%$)**.

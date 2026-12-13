@@ -152,12 +152,12 @@ Multi-microphone arrays are not always available. On smartphones, earbuds, or si
 
 Yet researchers and production teams repeatedly hit the **SE-ASR Mismatch Paradox**: single-channel neural speech enhancement improves subjective listening comfort and raises PESQ or SI-SDR by many decibels, while downstream ASR or speech LLM word error rate gets worse rather than better.
 
-Iwamoto et al. (Interspeech 2022, `arXiv:2201.06685`) introduced **Orthogonal Projection-Based Decomposition (OPD)**, later extended by Ochiai et al. (2024, `arXiv:2404.14860`) into the **Artifact-Biased SDR (AB-SDR)** metric, exposing the exact linear-algebraic mechanism behind this paradox.
+Iwamoto et al. (Interspeech 2022, `arXiv:2201.06685`) analyzed enhancement errors using orthogonal projection-based decomposition (OPD). Ochiai et al. (2024, `arXiv:2404.14860`) proposed the artifact-boosted signal-to-distortion ratio (AB-SDR) to penalize artifacts more heavily during training.
 
 
 Picture a 1-second `16,000`-sample waveform as a single arrow inside `16,000`-dimensional space. Raw noisy speech $\mathbf{y} = \mathbf{s} + \mathbf{n}$ sounds rough, yet it lies completely inside the flat two-dimensional **physical plane** spanned by clean speech $\mathbf{s}$ and natural ambient noise $\mathbf{n}$—like drawing strictly on a sheet of paper. Modern speech encoders pretrained on massive multi-condition corpora (Whisper, WavLM, Qwen-AuT) have seen this flat plane millions of times and tolerate stationary ambient noise well.
 
-Aggressive single-channel nonlinear time-frequency masks, by contrast, carve out **nonlinear processing artifacts** that never exist in natural acoustics—isolated watery "musical-noise" peaks, punctured voiceless fricatives, and phase tears. Geometrically, these artifacts stab perpendicularly off the flat sheet into the **orthogonal complement**. To downstream LLMs, perpendicular artifacts are out-of-distribution (OOD) attacks roughly ten times more destructive to WER than residual stationary noise.
+Aggressive single-channel nonlinear time-frequency masks, by contrast, carve out **nonlinear processing artifacts** that never exist in natural acoustics—isolated watery "musical-noise" peaks, punctured voiceless fricatives, and phase tears. Geometrically, these artifacts stab perpendicularly off the flat sheet into the **orthogonal complement**. Such distortions can affect speech recognition. The WER simulation below gives artifact power ten times the weight of residual noise power. Measuring the actual effect requires recognition tests.
 
 
 Shrink `16,000` dimensions down to 3 for hand calculation: let clean speech be $\mathbf{s} = [1.0, 0.0, 0.0]^\top$ and noise be $\mathbf{n} = [0.2, 1.0, 0.0]^\top$. We intentionally keep $\mathbf{s}^\top \mathbf{n} = 0.2 \ne 0$ to test non-orthogonal finite signals; together they still span the horizontal $x\text{-}y$ floor. Suppose a nonlinear single-mic enhancer outputs $\hat{\mathbf{s}} = 0.8\mathbf{s} + 0.25\mathbf{n} + [0, 0, 0.4]^\top = [0.85, 0.25, 0.40]^\top$, where the vertical third entry `[0, 0, 0.4]` is harsh musical-noise artifact:
@@ -193,7 +193,7 @@ Consequently, even on finite-length non-orthogonal signals, **Pythagorean energy
 
 $$\|\hat{\mathbf{s}}\|_2^2 = \|\mathbf{s}_{\mathrm{target}}\|_2^2 + \|\mathbf{e}_{\mathrm{noise}}\|_2^2 + \|\mathbf{e}_{\mathrm{art}}\|_2^2. \tag{15-5}$$
 
-From this split we define residual SNR ($\mathrm{SNR}_{\mathrm{res}}$), target signal-to-artifact ratio ($\mathrm{SAR}_{\mathrm{tgt}}$), and Ochiai et al.'s ASR-aligned artifact-weighted $\mathrm{AB\text{-}SDR}(\lambda_{\mathrm{art}})$ (`arXiv:2404.14860`, $\lambda_{\mathrm{art}} > 1$):
+The following scores are residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}_{\mathrm{tgt}}$ and artifact-boosted $\mathrm{AB\text{-}SDR}$. Ochiai et al. (`arXiv:2404.14860`, Eq. 18) minimize the negative of the last score. Denote their artifact amplitude multiplier by $b>1$. Under the orthogonal decomposition here, the corresponding power weight is $\lambda_{\mathrm{art}}=b^2$.
 
 $$\begin{aligned}
 \mathrm{SNR}_{\mathrm{res}} &= 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2}, \qquad
@@ -222,13 +222,13 @@ $$\frac{\|\mathbf{s}_{\mathrm{target}}(\alpha)\|_2^2}{\|\mathbf{e}_{\mathrm{art}
 
 Let $\omega=1-\alpha$ be the raw mix weight. For $\gamma_s>0$, $1+c>0$ and nonzero initial artifact power, $\omega/(1-\omega)$ increases strictly on $[0,1)$, so target SAR increases too. Residual noise may also rise. WER needs a separate measurement.
 
-**Degenerate Limits & Zero-GPU Numerical Verification (`E15-03` & `E15-04`)**: To reproduce the SE-ASR mismatch curve deterministically on CPU, experiment `E15-04` uses a proxy WER formula aligned with Ochiai's $\lambda_{\mathrm{art}} = 10$ penalty ratio, $\mathrm{WER}_{\mathrm{proxy}} = 5.0 + 26.0\,\frac{P_n}{P_t} + 260.0\,\frac{P_a}{P_t}$, capturing Whisper's roughly `10×` higher sensitivity to nonlinear artifacts over stationary noise:
+**Numerical check (`E15-03` and `E15-04`).** The original study chose amplitude multipliers of 1.5 and 2.0 for the single- and multi-talker settings, respectively. To illustrate how artifact penalties change rankings, `E15-04` sets the power weight to $\lambda_{\mathrm{art}}=10$ and models WER (%) as $\mathrm{WER}_{\mathrm{proxy}}=5.0+26.0\,P_n/P_t+260.0\,P_a/P_t$. This assumed tenfold weight tells us nothing about Whisper’s measured sensitivity.
 
 - At $\alpha = 1$ ($\omega = 0$, pure enhanced $\hat{\mathbf{s}}$), residual noise is lowest (`SNR_res = 19.1744 dB`) and standard $\mathrm{SDR} = 11.4455\ \mathrm{dB}$ beats raw noisy audio (`3.0742 dB`) by `+8.37 dB`, yet orthogonal artifacts drop `AB-SDR` ($\lambda_{\mathrm{art}} = 10$) by **`-9.3 dB`** down to **`2.1606 dB`** (worse than raw audio), degrading proxy ASR WER from **`17.810%`** to **`20.809%`**.
 - At $\alpha = 0$ ($\omega = 1$, raw noisy $\mathbf{y}$), artifact power vanishes identically (`0.0`), leaving background noise untouched (`WER = 17.810%`).
 - Across intermediate $\alpha \in [0, 1]$ (raw mix-back $\omega = 1 - \alpha$, `E15-04`), proxy WER traces a clear **U-shaped curve** (with quadratic artifact scaling error at most `1.42e-14`):
 
-| SE Weight $\alpha$ (OA Weight $\omega = 1 - \alpha$) | Standard SDR (dB) | Residual SNR $\mathrm{SNR}_{\mathrm{res}}$ (dB) | Target SAR $\mathrm{SAR}_{\mathrm{tgt}}$ (dB) | Artifact-Biased AB-SDR (dB) | Proxy ASR WER (%) |
+| SE Weight $\alpha$ (OA Weight $\omega = 1 - \alpha$) | Standard SDR (dB) | Residual SNR $\mathrm{SNR}_{\mathrm{res}}$ (dB) | Target SAR $\mathrm{SAR}_{\mathrm{tgt}}$ (dB) | AB-SDR (dB) | Proxy ASR WER (%) |
 |---:|---:|---:|---:|---:|---:|
 | `0.0` ($\omega = 1.0$, raw noisy input) | `3.074` | `3.074` | $+\infty$ (zero artifact) | `3.074` | `17.810` |
 | `0.4` ($\omega = 0.6$, conservative mix) | `6.205` | `6.358` | `20.806` | `5.026` | `13.173` |
@@ -239,7 +239,7 @@ Let $\omega=1-\alpha$ be the raw mix weight. For $\gamma_s>0$, $1+c>0$ and nonze
 
 Compare linear MVDR beamforming on the same scene (`E15-03`): MVDR maintains exact **`0.0`** artifact power while lifting both standard SDR and AB-SDR together to **`13.030 dB`**.
 
-This explains a core rule from far-field meeting benchmarks such as CHiME-8 and NOTSOFAR-1 (`arXiv:2401.08887`, `2407.16447`): **delegate spatially separable interference to linear multi-mic front-ends first; when single-mic nonlinear SE is unavoidable without back-end fine-tuning, apply Observation Adding (OA) or end-to-end joint training (e.g., ESPnet-SE++, `arXiv:2207.09514`)**.
+NOTSOFAR-1 and CHiME-8 (`arXiv:2401.08887`, `2407.16447`) evaluate distant meeting transcription. In a multi-mic system, try linear spatial filtering first. For single-mic nonlinear enhancement, compare downstream WER with observation adding (OA) and with joint front-end and back-end training (e.g., ESPnet-SE++, `arXiv:2207.09514`).
 
 
 ![Figure 69: The SE-ASR Mismatch Paradox — Iwamoto Orthogonal Projection Decomposition, Monotonic SAR Gain Under Observation Adding, and the U-Shaped WER Curve](../figures_en/fig69_ch14_se_asr_opd_oa.png)
@@ -276,13 +276,13 @@ Since 2024, speech enhancement has therefore shifted decisively into **Generativ
 
 ### 15.2.1 From Discriminative Backbones to Generative Restoration: One Design Question, Three Tracks
 
-Before entering generative restoration, keep four **discriminative backbone milestones** in mind—they still power production voice-agent front-ends and strong URGENT baselines. **Conv-TasNet** (`arXiv:1809.07454`) broke STFT magnitude-phase limits via short time-domain windows, while **SepFormer** (`arXiv:2010.13154`) and **BSRNN** (`arXiv:2212.00406`) scaled dual-path attention and perceptual band splitting to `48 kHz`.
+Three discriminative front-ends handle time and frequency differently. **Conv-TasNet** (`arXiv:1809.07454`) operates on short waveform segments. **SepFormer** (`arXiv:2010.13154`) uses dual-path attention for short- and long-range dependencies. Its WSJ0 mixtures use 8 kHz audio. **BSRNN** (`arXiv:2212.00406`) models subbands, including a 48 kHz full-band speech enhancement setup.
 
-**TF-GridNet** (`arXiv:2211.12433`, Apache-2.0) then established the dominant discriminative URGENT baseline via interleaved full-band and sub-band complex scanning. For lightweight industrial deployment, **MossFormer2** (`arXiv:2312.11825`, powering `ClearerVoice-Studio`) and **TIGER** (`arXiv:2410.01469`, cutting parameters and MACs by **`94–95%`**) brought discriminative separation down to edge compute budgets.
+**TF-GridNet** (`arXiv:2211.12433`) combines full-band, sub-band and cross-frame attention modules for complex spectral mapping. **MossFormer2** (`arXiv:2312.11825`, `ClearerVoice-Studio`) combines self-attention with sequential memory. In comparisons with TF-GridNet on EchoSet and real recordings, **TIGER** (`arXiv:2410.01469`) reduced parameter count by 94.3% and multiply-accumulate operations by 95.3%.
 
 Under negative SNR and stacked degradations, every generative SE architecture answers the same core design question: **how do we escape MSE posterior-mean blurring without letting the language model invent fake words (phoneme hallucinations) or run too slowly?** Answering this question split the field into three clear tracks:
 
-- **Track A · Continuous Diffusion & Flow Matching (Fine Acoustic Texture)**: Starting from **VoiceFixer** (`arXiv:2109.13731`) and complex-STFT score diffusion **SGMSE+ / StoRM** (`arXiv:2208.05830` / `2212.11851`, MIT), extending through **AudioSR** (`arXiv:2309.07314`) and 60k-hour pretrained **SpeechFlow** (`arXiv:2310.16338`), and converging on few-step OT-CFM **FlowSE** (`arXiv:2505.19476` / `2508.06840`).
+- **Track A · Restoration with continuous representations.** VoiceFixer (`arXiv:2109.13731`) uses analysis followed by vocoder synthesis. Diffusion approaches include SGMSE+ and StoRM (`arXiv:2208.05830`, `2212.11851`) and AudioSR (`arXiv:2309.07314`). Flow matching appears in SpeechFlow (`arXiv:2310.16338`) and two works named FlowSE. Wang et al. (`arXiv:2505.19476`) use Mel spectra with optional transcripts. Lee et al. (`arXiv:2508.06840`) operate on complex spectra.
 - **Track B · Parallel Masked Generative LMs (Semantic Priors + Parallel Speed)**: **MaskSR** (`arXiv:2406.02092`) runs iterative parallel unmasking over discrete codec tokens, **AnyEnhance** (`arXiv:2501.15417`) adds timbre prompts and self-critic refinement, and **Metis** (`arXiv:2502.03128`) unifies enhancement, target extraction, and TTS in one masked foundation model.
 - **Track C · Discrete & Hybrid Speech LMs (Multi-Task Unification & Million-Hour Cleaning)**: Evolving from discrete-input pioneer **SELM** (`arXiv:2312.09747`) and codec-token refinements **Genhancer / TSELM / LauraTSE / GenSE** (`arXiv:2502.02942`) to four continuous-feature industrial flagships—**LLaSE-G1**, **UniSE**, **Miipher-2**, and **UniPASE**.
 
@@ -291,13 +291,13 @@ The table below condenses the eight core generative restoration milestones worth
 | Representative Model (Verified Source) | Track | Input Representation $\to$ Output Carrier | Core Innovation | Typical Deployment Scope |
 |---|---|---|---|---|
 | **SGMSE+ / StoRM** (`2208.05830` / `2212.11851`) | A · Continuous Diffusion | Complex STFT $\to$ complex STFT (MIT) | Complex-spectrum score SDE / predictive-generative regen | Continuous denoising & dereverberation |
-| **FlowSE** (`2505.19476` / `2508.06840`) | A · Flow Matching | Continuous spectra / latents $\to$ clean continuous latents | Few-step OT-CFM ODE integration | High-fidelity few-step continuous SE |
+| **FlowSE** (`2505.19476` / `2508.06840`) | A · Flow matching | Noisy spectra $\to$ enhanced spectra | Mel spectra and optional transcripts (Wang et al.) or complex STFT (Lee et al.) | Two conditional flow matching approaches |
 | **MaskSR / AnyEnhance** (`2406.02092` / `2501.15417`) | B · Masked LM | Degraded features (+ prompt) $\to$ discrete codec tokens | Parallel iterative unmasking + self-critic refinement | Denoising, dereverb, declip, BWE, singing |
 | **SELM** (`2312.09747`, ICASSP 2024) | C · Discrete LM | WavLM $k$-means tokens $\to$ clean tokens | Pioneering 3-stage discrete speech-LM SE | Pedagogical baseline (timbre drift / hallucination risk) |
 | **LLaSE-G1** (`2503.00493`, ASLP-Lab) | C · Cont.-in, Disc.-out | **Continuous WavLM** $\to$ discrete **X-Codec2** | LLaMA backbone + dual-channel I/O, **zero task IDs** | **SE / TSE / PLC / AEC / SS (5-in-1)** |
 | **Miipher-2** (`2505.04457`, DeepMind) | C · Parallel adapters | Frozen **USM** $\to$ WaveFit vocoder | Offline `RTF = 0.0078` on TPU v4i at batch size 8 | Large-scale corpus cleaning |
-| **UniSE** (`2510.20441`, Alibaba) | C · AR + RL | **Continuous WavLM** $\to$ **BiCodec** tokens | Prompt-free decoder-only AR LM + **Progressive RL** | Universal restoration (SR), TSE, separation (SS) |
-| **UniPASE** (`2604.14606`, Nanjing Univ.) | C · Low-Hallucination | Multi-rate continuous features $\to$ faithful generative recon | Continuous acoustic anchoring (URGENT 2026 #1 objective) | Multi-sample-rate high-fidelity low-hallucination SE |
+| **UniSE** (`2510.20441`, Alibaba) | C · AR + RL | **Continuous WavLM** $\to$ **BiCodec** tokens | Mode-conditioned decoder-only AR LM + **Progressive RL** | Universal restoration (SR), TSE, separation (SS) |
+| **UniPASE** (`2604.14606`, Nanjing Univ.) | C · Low-Hallucination | Multi-rate continuous features $\to$ faithful generative recon | Extended system placed first in URGENT 2026 objective evaluation | Multi-sample-rate high-fidelity low-hallucination SE |
 
 > **Cross-Chapter Bridge (→ [Chapter 8 §8.4](08_music-sfx-av-generation.md#sec-8-4))**: This section focuses on speech restoration and speaker extraction. When tasks expand to separating arbitrary sound events or instruments via text, visual masks, or time spans, the lineage transitions cleanly from **AudioSep** (`arXiv:2308.05037`) and **CLAPSep** (`arXiv:2402.17455`) to **Meta SAM Audio** (`arXiv:2512.18099`)—see Chapter 8 §8.4.
 
@@ -321,11 +321,11 @@ To fix SELM's input distortion and single-task scope, **LLaSE-G1** (official rep
 
 Equally elegant is its **Dual-Channel I/O** interface, which eliminates manual task IDs altogether. For denoising (SE) or packet-loss concealment (PLC), channel 2 is zeroed; for target speaker extraction (TSE), channel 2 carries the enrollment prompt; for acoustic echo cancellation (AEC), channel 2 carries the far-end loudspeaker reference; for two-speaker separation (SS), dual output heads emit both speakers simultaneously, unlocking cross-task generalization without task prompts.
 
-#### 3. UniSE (`arXiv:2510.20441`, Alibaba): Prompt-Free AR Unification and Progressive RL
+#### 3. UniSE (`arXiv:2510.20441`, Alibaba): Multitask AR Modeling and Progressive RL
 
-Building on continuous WavLM inputs and discrete **BiCodec** outputs, **UniSE** unifies universal speech restoration (SR), target speaker extraction (TSE), and speech separation (SS) inside a single prompt-free decoder-only autoregressive LM.
+“Prompt-free” here means that no natural-language instruction is required. **UniSE** conditions autoregressive **BiCodec** token prediction on continuous WavLM features. Speech restoration (SR) and target speaker extraction (TSE) use different mode tokens. TSE also takes a reference recording. Two-speaker separation (SS) combines restoration, target extraction and reverse target extraction in sequence.
 
-Its post-training recipe is particularly instructive: pure maximum-likelihood cross-entropy poorly aligns with human listening preference and speaker similarity, so UniSE adds **Progressive Reinforcement Learning** fine-tuning (audio RL derivations reside in Chapter 10 `§10.4` and Appendix C `§22.1`), turning perceptual quality and content fidelity directly into sequence-level rewards.
+UniSE uses **progressive reinforcement learning**. It first ranks candidate waveforms by DNSMOS and then adds a preference for smaller WavLM feature distance to the target. Both criteria are proxies. Assess perceived gains with a common listening panel. See Chapter 10 `§10.4` and Appendix C `§22.1` for preference optimization.
 
 #### 4. Miipher-2 (`arXiv:2505.04457`, Google DeepMind): Million-Hour Multilingual Corpus Cleaning
 
@@ -340,9 +340,9 @@ In `E15-06`, assume 64 accelerators maintain the specified batch throughput and 
 
 #### 5. UniPASE (`arXiv:2604.14606`, Nanjing University): Multi-Sample-Rate Fidelity and Low Hallucination
 
-Targeting generative enhancement's most dangerous flaw—invented phonemes under harsh noise—**UniPASE** (released April 2026) focuses on universal multi-sample-rate fidelity with low hallucination, ranking first on overall objective metrics in the ICASSP 2026 URGENT Challenge.
+**UniPASE** estimates phonetic representations, then uses an adapter and vocoder to synthesize a 16 kHz waveform. A PostNet converts it to 48 kHz before resampling to the original rate. The extended system built on UniPASE placed first in the objective evaluation of the ICASSP 2026 URGENT Challenge.
 
-Its design proves that teams do not have to choose blindly between natural listening quality and lexical accuracy: anchoring generative trajectories firmly to continuous acoustic evidence prevents the language prior from taking over at low SNR.
+Assess lexical fidelity separately on noisy recordings. High perceptual scores alone cannot establish whether the model preserved every word.
 
 <a name="sec-15-2-3"></a>
 
@@ -373,8 +373,8 @@ Reading this table clarifies both the danger and the engineering cure:
 
 This behavior aligns directly with the **metric–perception gap** documented across the **URGENT 2024–2026 Universal Speech Enhancement Challenges** (`arXiv:2506.01611`, `2505.23212`, `2601.13531`):
 
-- **Intrusive waveform metrics (PESQ, SI-SDR, STOI) remain dominated by discriminative and hybrid models**, because generative resynthesis slightly shifts microsecond phase, heavily penalizing sample-by-sample subtraction metrics like SI-SDR.
-- **Blind human listening tests overwhelmingly favor generative and hybrid models**, as listeners strongly dislike discriminative muffling and metallic residual artifacts. On the six-system URGENT-style panel in `E15-06`, Spearman rank correlation between SI-SDR and human preference even flips negative to **`-0.4857`**.
+- **Objective evaluation.** URGENT 2025 reports that the strongest system was discriminative and most other competitive systems were hybrids. Leading systems in the 2026 enhancement track often combined discriminative and generative components.
+- **Subjective evaluation.** In 2025, listeners preferred some generative or hybrid systems to the top discriminative system. A separate six-system example in `E15-06` uses simulated MOS values. Their Spearman rank correlation with SI-SDR is **`−0.4857`**.
 
 Applying Chapter 14's four audio evaluation red lines: never reject generative restorers on SI-SDR alone, and never ship a high-hallucination enhancer on non-intrusive proxies (DNSMOS, UTMOS) alone. Always audit three pillars jointly—**lexical fidelity (normalized downstream WER / PER), speaker similarity (`SIM-o` vs. `SIM-r`), and within-panel blind listening**—and gate generative SE with strict fidelity checks before shipping to forensic, clinical, or financial voice pipelines.
 
@@ -530,22 +530,22 @@ To avoid mono collapse and give LLMs joint "what + where" 3D auditory intelligen
 
 - **Sensor input form**: expanding from 2-channel binaural (`Spatial-AST/BAT`) to 4-channel FOA (`Sci-Phi/Spatial-Omni`) and single-mic physical microstructures (`SING`);
 - **Semantic–spatial fusion**: progressing from early feature adapters to semantic–spatial disentangled dual-stream Q-Formers (`SAIL`) and staged reasoning (`HLR-LLM`);
-- **Spatial audio generation**: advancing from binaural diffusion/flow matching (`BinauralGrad/BinauralFlow`) and `SpatialSonic` to 4-channel `OmniAudio` and `Audible World Models`.
+- **Spatial audio generation**: advancing from binaural diffusion and flow matching (`BinauralGrad/BinauralFlow`) and `SpatialSonic` to 4-channel `OmniAudio` and `Audible World Models`.
 
 The table below organizes the eight core spatial audio LLM coordinates by sensor input and fusion mechanism:
 
 | Representative Model / Paper (Verified Source) | Spatial Sensor Input | Core Architecture & Spatial Encoding | Unlocked Capabilities |
 |---|---|---|---|
 | **Spatial-AST & BAT** (`arXiv:2402.01591`, ICML 2024) | Binaural audio | [Eq. (5)](https://arxiv.org/html/2402.01591v1) concatenates left and right mel spectra with mel projections of the IPD cosine and sine $\to$ **Spatial-AST** $\to$ LLaMA-2-7B | Sound class, direction, distance and spatial QA |
-| *Can LLMs Understand Spatial Audio?* (`arXiv:2406.07914`) | Multi-channel / FOA | Explicit active-intensity & spatial feature adapters injected into auditory LLMs | Proves zero spatial skill in mono LLMs; unlocks DOA & directional extraction |
-| **ELSA** (`arXiv:2409.11369`) | Binaural / FOA multi-ch | Spatially-Aware CLAP contrastive training + DOA regression | Jointly encodes semantics, 3D direction, distance, & reverb in one audio–text space |
+| *Can LLMs Understand Spatial Audio?* (`arXiv:2406.07914`) | Multi-channel / FOA | Explicit active-intensity & spatial feature adapters injected into auditory LLMs | Compares localization with and without intensity vectors and extracts speech by direction |
+| **ELSA** (`arXiv:2409.11369`) | Four-channel FOA for spatial audio, mono for non-spatial audio | Spatially-Aware CLAP contrastive training + DOA regression | Jointly encodes semantics, 3D direction, distance, & reverb in one audio–text space |
 | **SING** (`arXiv:2504.08907`) | **1 mono mic + microstructure** | Asymmetric cavity directional notches + Whisper + LoRA `LLaMA-3.2-3B` | **Array-free** wearable localization & ASR (*OmniTalk* `25.72°` MAE, `5.3` WER) |
 | **SAVVY** / Directional Multi-Talker LLMs (`2506.05414`, `2506.14973`, `2602.07211`) | Audiovisual / glasses array | Egocentric AV 3D spatial reasoning or array directivity + SOT decoding | Off-screen 3D sound localization; direction-selective cocktail-party ASR & ST |
-| **Sci-Phi** (`arXiv:2510.05542`) | 4-channel FOA | Dual spatial + spectral encoders $\to$ LLM | Single-pass estimation of source count, 3D DOA, distance, loudness, $T_{60}$, & DRR |
+| **Sci-Phi** (`arXiv:2510.05542`) | 4-channel FOA | Spatial and spectral encoders $\to$ LLM | Describes up to four directional sources in one pass, including direction, distance, loudness and clarity $C_{50}$, plus room volume and reverberation time $T_{60}$ |
 | **Spatial-Omni** (`arXiv:2606.10738`) | 4-channel FOA (AmbiX) | Plug-and-play lightweight FOA intensity encoder (**SO-Encoder**) on omni LLMs | Adds 3D spatial perception without retraining the omni backbone from scratch |
-| **SAIL** / **HLR-LLM** (`2609.34347`, `2610.21588`) | FOA / binaural + vision | Disentangled dual-stream Q-Former (SAIL); Hear-Localize-Reason (HLR) | Eliminates what/where attention conflict; dynamic tracking & cross-view reasoning |
+| **SAIL** / **HLR-LLM** (`2609.34347`, `2610.21588`) | Binaural audio / audiovisual input with a binaural branch | Acoustic and spatial dual-stream Q-Former (SAIL), hearing $\to$ localization $\to$ reasoning (HLR) | SAIL links events to spatial attributes by source. HLR reasons across viewpoints. |
 
-Spatial audio generation has closed the loop as well. **BinauralGrad** (`arXiv:2205.14807`, MIT) and causal streaming flow-matching **BinauralFlow** (`arXiv:2505.22865`) enable real-time mono-to-binaural synthesis, while **SpatialSonic** (`arXiv:2410.10676`) drives stereo latent diffusion from natural language via azimuth state matrices. Scaling to full 3D worlds, **OmniAudio** (`arXiv:2504.14906`) synthesizes 4-channel FOA directly from $360^\circ$ video, and **Audible World Models** (`arXiv:2609.38444`) couple 3D scene generation with geometric acoustic propagation so reverberation and occlusion evolve smoothly as the listener moves.
+For mono-to-binaural synthesis, **BinauralGrad** (`arXiv:2205.14807`) uses two diffusion stages. **BinauralFlow** (`arXiv:2505.22865`) combines a causal network with conditional flow matching for streaming inference. **SpatialSonic** (`arXiv:2410.10676`) uses azimuth state matrices to guide text-to-stereo generation. **OmniAudio** (`arXiv:2504.14906`) generates four-channel FOA from $360^\circ$ video. **Audible World Models** (`arXiv:2609.38444`) anchors sources to reconstructed geometry and renders spatial audio offline along a listener trajectory.
 
 #### Deep Dive: How SING (`arXiv:2504.08907`) Achieves Spatial Localization with a Single Monaural Mic + Physical Microstructure
 
@@ -693,12 +693,12 @@ For $g_d = 1.0, g_p = 0.85$, peak-to-valley depth stays fixed at $20\log_{10}(1.
 | **`12.0 ms`** | Standard short-frame STFT denoiser / 10 ms hop | `41.67` | `83.33` | **`44`** | **No (severe hollow metallic coloration)** |
 | **`80.0 ms`** | Mimi `12.5 Hz` streaming neural codec frame | `6.25` | `12.50` | **`296`** | **No (far beyond `20 ms` Haas echo limit)** |
 
-This table shows unambiguously why standard `20–80 ms` neural codecs and autoregressive speech LLMs cannot sit inline inside a hearing aid's direct acoustic path. To break below `<5 ms` into the `1–2 ms` zone, Wu and Braun's (NTU / Microsoft) comprehensive ultra-low-latency SE study (`arXiv:2409.10358`) identifies four foundational techniques:
+For an inline audio budget below 5 ms, waiting for a single 20–80 ms codec frame would already exceed the budget. Wu and Braun (`arXiv:2409.10358`) compared asymmetric windows, learnable windows, adaptive time-domain filterbanks and future-frame prediction. The following design examples draw on those comparisons.
 
-1. **Asymmetric Analysis/Synthesis STFT Windows**: Retain a long past analysis window (`16–32 ms`) for frequency resolution while compressing the synthesis window into the trailing `1–2 ms`, decoupling algorithmic frame latency from spectral resolution.
-2. **Learnable Ultra-Short Filterbanks & Minimum-Phase FIR Filters**: Replace symmetric linear-phase filters (which inevitably pay half-length group delay) with minimum-phase impulse responses concentrating energy at the causal leading edge.
-3. **Strictly Causal Lightweight Recurrent / State-Space Networks (Causal RNN / Mamba)**: Run directly on ultra-low-power MCU / DSP silicon to push end-to-end algorithmic latency down to **`0.3–1.3 ms`**.
-4. **Dual-Track Heterogeneous Control (Fast Front-End + Slow LLM)**: Run only `<2 ms` ultra-low-latency beamforming and masking on the inline ear-canal audio path, while placing heavy multimodal LLMs on a **slow side-channel (`200–500 ms`)** that recognizes scenes, parses user voice commands, and adjusts low-rate steering controls for the fast front-end without ever touching the comb-filtering wall.
+1. **Asymmetric windows.** Retain more history in the analysis window and shorten the synthesis window to reduce algorithmic delay. Smaller models in the study benefited more than the stronger baseline.
+2. **Learnable windows and future-frame prediction.** Learned windows adapt analysis and reconstruction. Check future-frame prediction on real recordings as well. The study found no consistent gain at equal latency.
+3. **Low-latency networks.** Mamba performed well at 20 ms in the study and lost accuracy as latency fell. Compare models at a fixed delay and measure processing time separately on the target device.
+4. **Design example.** Keep low-latency beamforming and masking on the inline path. Run scene recognition and speaker selection separately. The slower model updates control parameters while the audio front-end continues processing.
 
 
 ![Figure 71: The Open-Fit Hearing-Aid <5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies](../figures_en/fig71_ch14_hearing_aid_comb_wall.png)
@@ -878,7 +878,7 @@ Sweep $\sigma_\phi \in \{0^\circ, 15^\circ, 30^\circ, 60^\circ, 90^\circ\}$ acro
 
 - (1) Raw noisy $\mathbf{y} = \mathbf{s} + \mathbf{n}$; (2) linear MVDR $\hat{\mathbf{s}}_{\mathrm{MVDR}} = \mathbf{s} + 0.316\mathbf{n}$; (3) aggressive nonlinear SE $\hat{\mathbf{s}}_{\mathrm{SE}} = 0.90\mathbf{s} + 0.14\mathbf{n} + 0.22\mathbf{a}_\perp$, where $\mathbf{a}_\perp$ is unit-RMS artifact orthogonal to $\operatorname{span}\{\mathbf{s}, \mathbf{n}\}$.
 
-Apply Eqs. `(15-4)`–`(15-6)` to compute standard SDR, residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}$, and Artifact-Biased AB-SDR ($\lambda_{\mathrm{art}} = 10.0$), and verify Pythagorean energy and orthogonality residuals for the nonlinear SE output.
+Apply Eqs. `(15-4)`–`(15-6)` to compute standard SDR, residual $\mathrm{SNR}_{\mathrm{res}}$, target $\mathrm{SAR}_{\mathrm{tgt}}$, and AB-SDR ($\lambda_{\mathrm{art}} = 10.0$), and verify Pythagorean energy and orthogonality residuals for the nonlinear SE output.
 
 <details>
 <summary>💡 Hint</summary>
@@ -902,7 +902,7 @@ Apply Eqs. `(15-4)`–`(15-6)` to compute standard SDR, residual $\mathrm{SNR}_{
 <summary>✅ Final Answer</summary>
 
 2. **Aggressive Nonlinear Single-Mic SE**:
-   - Residual $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$, standard $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$ (`+8.37 dB` over raw), $\mathrm{SAR} = \mathbf{12.3001\,\mathrm{dB}}$;
+   - Residual $\mathrm{SNR}_{\mathrm{res}} = \mathbf{19.1744\,\mathrm{dB}}$, standard $\mathrm{SDR} = \mathbf{11.4455\,\mathrm{dB}}$ (`+8.37 dB` over raw), $\mathrm{SAR}_{\mathrm{tgt}} = \mathbf{12.2479\,\mathrm{dB}}$. The script also reports `nonlin_sar_db` of 12.3001 dB, which includes residual noise power in the numerator.
    - Under $\lambda_{\mathrm{art}} = 10.0$, $\mathrm{AB\text{-}SDR}$ drops `-9.28 dB` to **`2.1606 dB`**—worse than raw noisy audio (`3.0742 dB`)!
 3. **Orthogonality & Conservation Check**: Pythagorean energy residual is $9.09 \times 10^{-13}$ and max pairwise inner-product residual is $8.35 \times 10^{-13}$ (double-precision machine zero), geometrically resolving the "high SDR, high WER" SE-ASR paradox.
 
@@ -1004,10 +1004,10 @@ Across $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$, run `chapter15_e
 <summary>✅ Final Answer</summary>
 
 2. **URGENT Metric–Perception Rift ($n = 6$)**:
-   - Ascending SI-SDR ranks $r_x = [6, 5, 4, 3, 2, 1]$; ascending MOS ranks $r_y = [1, 2, 5, 6, 4, 3]$;
+   - Ascending SI-SDR ranks $r_x = [6, 5, 4, 3, 2, 1]$, ascending simulated MOS ranks $r_y = [1, 2, 5, 6, 4, 3]$;
    - Rank differences $d = [5, 3, -1, -3, -2, -2]$, so $\sum d_i^2 = 25 + 9 + 1 + 9 + 4 + 4 = 52$;
    - $\rho_S = 1 - \frac{6 \times 52}{6 \times 35} = 1 - \frac{52}{35} = -\frac{17}{35} = \mathbf{-0.4857}$!
-3. **Physical Explanation**: Discriminative models preserve phase to score high on sample-subtraction SI-SDR yet sound muffled; generative models shift micro-phase slightly (hurting SI-SDR) while lifting perceived naturalness. Offline cleaning requires tri-gate auditing: ultra-low RTF + phonetic fidelity + blind listening.
+3. **Interpretation.** The system with the highest SI-SDR ranks last on simulated MOS. Resynthesis can shift phase and reduce sample-level agreement with the reference. Perceived quality and content fidelity still need separate evaluation.
 
 </details>
 
@@ -1300,7 +1300,7 @@ All five scenarios pass hard-constraint feasibility with a unique valid stack:
 4. Leng, Y., Chen, Z., Guo, J., Liu, H., Chen, J., et al. (2022). *BinauralGrad: A Two-Stage Conditional Diffusion Probabilistic Model for Binaural Audio Synthesis*. NeurIPS 2022, `arXiv:2205.14807`.
 5. Lu, Y.-J., Chang, X., Li, C., Zhang, W., Cornell, S., Ni, Z., Wang, Z.-Q., & Watanabe, S. (2022). *ESPnet-SE++: Speech Enhancement for Robust Speech Recognition, Translation, and Understanding*. `arXiv:2207.09514`.
 6. Richter, J., Welker, S., Lemercier, J.-M., Lay, B., & Gerkmann, T. (2023). *Speech Enhancement and Dereverberation with Diffusion-based Generative Models* (SGMSE+, MIT). IEEE/ACM TASLP, `arXiv:2208.05830`; Lemercier, J.-M., Richter, J., Welker, S., & Gerkmann, T. (2023), *StoRM: A Diffusion-based Stochastic Regeneration Model for Speech Enhancement and Dereverberation*, `arXiv:2212.11851`.
-7. Liu, H., Kong, Q., Tian, Q., Zhao, Y., Wang, D., Huang, C., & Wang, Y. (2022). *VoiceFixer: Toward General Speech Restoration with Neural Vocoder*. `arXiv:2109.13731`; `arXiv:2204.05841`.
+7. Liu, H., et al. *VoiceFixer: Toward General Speech Restoration with Neural Vocoder*. `arXiv:2109.13731`. Liu, H., Liu, X., et al. *VoiceFixer: A Unified Framework for High-Fidelity Speech Restoration*. `arXiv:2204.05841`.
 8. Wang, Z.-Q., Cornell, S., Choi, S., Lee, Y., Kim, B.-Y., & Watanabe, S. (2023). *TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation*. IEEE/ACM TASLP, `arXiv:2211.12433`.
 9. Yu, J., Luo, Y., Chen, H., Gu, R., & Weng, C. (2023). *High Fidelity Speech Enhancement with Band-split RNN* (BSRNN). `arXiv:2212.00406`; Luo, Y., & Yu, J. (2023), *Music Source Separation with Band-split RNN*, `arXiv:2209.15174`.
 10. Audio Engineering Society (2022). *AES69-2022: AES Standard for File Exchange — Spatial Acoustic Data File Format (SOFA 2.1)*.

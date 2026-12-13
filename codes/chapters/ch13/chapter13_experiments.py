@@ -650,8 +650,8 @@ def _run_e12_16(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(
             format_trace_step(
                 2,
-                "AudioKV 浅声学/深语义分层缓存压缩" if lang == "zh" else "AudioKV shallow-acoustic / deep-semantic KV compression",
-                f"full={res['audiokv_full_mib']:.1f} MiB -> AudioKV={res['audiokv_compressed_mib']:.1f} MiB (-{res['audiokv_saving_pct']:.2f}%)",
+                "两组分层缓存预算示例" if lang == "zh" else "Illustrative two-group KV budget",
+                f"full={res['audiokv_full_mib']:.1f} MiB -> grouped={res['audiokv_compressed_mib']:.1f} MiB (-{res['audiokv_saving_pct']:.2f}%)",
             )
         )
     return res
@@ -914,8 +914,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E13-16",
         tier=4,
-        title_zh="★ SPAR-K 周期交替早退与 AudioKV 分层缓存压缩",
-        title_en="★ SPAR-K Periodic Early Exit and AudioKV Layered Compression",
+        title_zh="★ SPAR-K 周期交替早退与分层缓存压缩算例",
+        title_en="★ SPAR-K Periodic Early Exit and a Layered Cache Compression Example",
         equations=("Eq. 13-21",),
         epistemic="mechanistic_toy",
         fn=_run_e12_16,

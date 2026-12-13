@@ -188,7 +188,7 @@ $$L_{\mathrm{demo}}=\frac{R+\lambda_{\mathrm{KL}}K}{T}+\lambda_{\mathrm{flux}}\f
 尽管 MELLE 证明了无 VQ 语音合成的可行性，单峰对角高斯仍难以拟合复杂多峰声学后验。随后的演化沿两条桥梁迅速通向现代连续大模型：
 
 - **单帧升级为流匹配**：MELLE 继任者 **FELLE**（`arXiv:2502.11128`）把高斯头换为逐 token 粗到细流匹配；同期潜扩散路线诞生了 **DiffVoice**（`arXiv:2304.11750`）与零对齐 **DiTTo-TTS**（`arXiv:2406.11427`）。
-- **宏观自回归 + 微观条件扩散**：**SALAD**（`arXiv:2410.16048`）、**DiTAR**（`arXiv:2502.03930`）与多模态 **Transfusion**（`arXiv:2408.11039`）确立了“宏观因果主干提特征 $\mathbf{h}_m$ + 微观小扩散头生成多峰潜块”的黄金分工，直接开启了下文 VibeVoice 与 CALM 的工程爆发。
+- **自回归与扩散的分工**。SALAD（`arXiv:2410.16048`）通过逐 token 扩散预测下一时刻的连续语音表示。DiTAR（`arXiv:2502.03930`）先由语言模型处理块嵌入，再由扩散 Transformer 根据上下文 $\mathbf{h}_m$ 生成下一块。跨模态的 Transfusion（`arXiv:2408.11039`）在同一 Transformer 中联合训练文本下一词预测与图像扩散。
 
 <a name="sec-16-2-2"></a>
 
@@ -517,23 +517,23 @@ $$\begin{aligned}
 #### 2. 三大离散扩散旗舰架构剖析
 
 1. **DIFFA（`arXiv:2507.18452`）与 DIFFA-2（`arXiv:2601.23161`）——离散扩散通用音频理解**：
-   - 将冻结的 **Whisper-Large-V3** 编码器接入 **LLaDA-8B** 双向掩码离散扩散骨干。
+   - **两代编码器**。初代 DIFFA 冻结 Whisper-small 和 LLaDA-8B-Instruct。DIFFA-2 换用冻结的 Whisper-Large-V3 编码器。
    - **双适配器解耦设计**：一支*语义适配器*投影 Whisper 顶层特征以对齐语音识别与词义；另一支*声学适配器*利用 Q-Former 查询向量从 Whisper 中间层抽取副语言、情感与环境声线索，克服纯 ASR 编码器抑制非言语声学的老毛病。
-   - **四阶段训练课程**：Stage 1 在 ASR 上仅训语义适配器 → Stage 2 在音频描述与副语言指令上联合训双适配器 → Stage 3 通过 LoRA 解冻 LLaDA-8B 在大规模音频指令上以式 `(16-14)` 执行 SFT → Stage 4 引入 **VRPO**（见 §16.3.3）执行扩散偏好对齐。
+   - **训练阶段**。初代 DIFFA 先用 ASR 训练语义适配器，再用合成指令数据联训双适配器。DIFFA-2 在这两类对齐之后增加两步。第三阶段按式 `(16-14)` 用 LoRA 做监督微调，第四阶段用 **VRPO** 做偏好对齐（见 §16.3.3）。
 2. **LLaDA-TTS（`arXiv:2603.26364`，BRVoice）——固定步数并行合成与零样本词级语音编辑**：
    - **AR 到 dLLM 无缝迁移**：直接以自回归 **CosyVoice 3（`Qwen2-0.5B`）** 权重初始化，工作于 $25\ \mathrm{Hz}$ 单码本 FSQ 语音 token（$3^8 = 6{,}561$ 词表），把下三角因果掩码替换为全双向自注意力（仅掩蔽填充位），大幅降低从零预训练成本。
    - **固定 $S = 64$ 步解耦时长与延迟**：无论合成 3 秒短句还是 15 秒长句，均在固定 $64$ 步并行解蔽内经线性调度、温度核采样与 top-$K$ 置信度选择收束，再送入 CosyVoice 声码器还原 $24\ \mathrm{kHz}$ 波形。
    - **原生零样本词级语音编辑（插、删、替零重训）**：研究发现特定内部注意力头（如 `L16-H2` 与 `L11-H5`）精确承载了文本词与语音 token 的跨模态对齐。执行编辑时，系统先借这些对齐头定位目标词的语音 token 跨度，再向外各扩展一段**协同发音边界裕量**——替换任务两侧各扩 **$C = 5$ 个 token**，插入与删除任务各扩 **$S = 3$ 个 token**——随后冻结区间外全部声学 token，仅对带裕量的掩码区间跑常规双向解蔽，实现零接缝原位换词。实验 `E16-10` 复现了 $[40, 52)$ 词跨度配 $C=5$ 裕量（共 $22$ 个掩码 token）的编辑流程，外部改动数严格为 **`0`**，区间填充准确率达 **`100%`**。
 3. **Omni-Diffusion（`arXiv:2603.06577`）——首个统一图文音多模态离散扩散全模态模型**：
    - 以 **Dream-7B-Instruct** 双向 dLLM 为共享底座，统一接管文本 BPE、视觉 **MAGViT-v2** 离散 token，以及语音理解 **SenseVoiceSmall** 与语音生成 **GLM-4-Voice** 离散 token，成为首个完全无自回归解码器的任意到任意（Any-to-Any）离散扩散全模态模型。
-   - **衰减尾填充掩码（Attenuated Tail-Pad Masking）**：为防止变长多模态序列在训练期过度拟合尾部 `[PAD]` token，系统对尾部填充位的掩码损失显式乘以精确衰减系数 **$\gamma = 0.6$**。
-   - **负熵解码与防两端向内坍缩的位置惩罚**：双向扩散在长序列上极易同时从句首和句尾向中间推进解蔽，导致两股生成流在序列中段碰撞出语法或韵律接缝。Omni-Diffusion 在负熵得分上叠加尾段**位置惩罚**，采用零基索引 $i \in \{0, \dots, L-1\}$ 并以权重 **$\gamma_p = 0.5$** 作用于末尾 $N^T = L - 100$ 个 token，配合对话控制符 Prefill（Special Token Pre-Infilling），引导序列呈现健康的全局到局部展开：
+   - **尾部填充位的掩码比例**。为减少对填充符 `[PAD]` 的过拟合，训练时将尾部填充位的掩码比例乘以 $\gamma=0.6$，使这些位置较少成为预测目标。
+   - **位置惩罚**。图像生成初期，论文把末尾 $N^T=L-100$ 个位置的 logits 乘以随索引递减的因子，最小值为 0.5，以减少重复图案。口语对话另用特殊 token 的预填来安排文本和语音。为单独观察尾部解蔽顺序，下面的教学算例按零基索引 $i$ 直接从负熵分数中减去位置项，取 $\gamma_p=0.5$。
 
 $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\gamma_p\,\frac{i}{L}, \qquad i \in \{0, \dots, L - 1\} \tag{16-17}$$
 
-实验 `E16-10` 在 $L = 140$ 序列上实测：启用 $\gamma_p = 0.5$ 后，末尾 40 个 token 的平均解蔽轮次由无惩罚时的第 **`4.725`** 步平稳后移至第 **`7.900`** 步，有效抑制了尾端抢跑与中段碰撞。
+在 `E16-10` 的教学序列 $L=140$ 中，末尾 40 个 token 的平均解蔽轮次从无惩罚时的 **`4.725`** 移到 $\gamma_p=0.5$ 时的 **`7.900`**。该实验只测顺序变化。
 
-在语音识别与高效离散扩散主干侧，有两项需明确区分的前沿进展：其一是剑桥大学提出的音频条件掩码扩散语音识别与反思精炼模型 **Whisper-LLaDA**（Wang 等，`arXiv:2509.16622`）；其二是 Google DeepMind 发布的 **DiffusionGemma**（`arXiv:2608.00146`），采用总参 **25.2B / 激活 3.8B** MoE 离散扩散主干，单张 H100 推理吞吐约 `1,500 tok/s`，而 Khurdula 等人（`arXiv:2607.13013`）在此冻结离散扩散主干之上构建了音频原生语音识别适配模型 `diffusion-gemma-asr-small`。
+**Whisper-LLaDA**（Wang 等，`arXiv:2509.16622`）研究音频条件下的掩码扩散识别与转写精炼。Google DeepMind 的 **DiffusionGemma**（`arXiv:2608.00146`）采用总参 25.2B、激活 3.8B 的 MoE 主干，原模型在单张 H100 上平均每秒生成约 1,500 个文本 token。Khurdula 等（`arXiv:2607.13013`）冻结这一主干并适配语音识别（`diffusion-gemma-asr-small`），其扩散过程使用均匀随机 token 替换。
 
 为便于横向查阅，下表收束本章归口的七大范式 F 代表系统规格总账（所有参数均经一手论文核验）：
 
@@ -543,9 +543,9 @@ $$\mathrm{Score}_i^{\mathrm{omni}} = -H_i - \mathbb{I}\!\bigl[i \ge 100\bigr]\,\
 | **CALM / Pocket-TTS**（`2509.06926`） | 24 kHz → **12.5 Hz** 语音 / 25 Hz 音乐 | 连续 Mimi-VAE（$\mathbb{R}^{32}$ / $\mathbb{R}^{128}$） | 因果 Transformer（Pocket-TTS 约 100M） | **1 步 MLP 流映射头（LSD）** | **拉格朗日自蒸馏（LSD）** + 潜 CFG |
 | **VibeVoice**（`2508.19205`） | 24 kHz → **7.5 Hz**（$3{,}200\times$） | 双路连续 **$\sigma$-VAE** + 语义编码器（$\mathbb{R}^{64}$） | Qwen2.5（1.5B / 7B，64k $\approx 90\ \mathrm{min}$） | 4 层 **Next-Token Diffusion**（123M / 40M） | DDPM / DPM-Solver + CFG |
 | **VoxCPM2**（`2606.06928`） | **16 kHz 入 / 48 kHz 出**；25 Hz → 6.25 Hz | **非对称 AudioVAE V2**（$\mathbb{R}^{64}$）+ 512 维 9 级 FSQ | LocEnc → TSLM（28L）→ RALM（8L） | **LocDiT**（12L，$d=1024$）CFM 欧拉 + CFG | 端到端 CFM + FSQ 直通估计 |
-| **DIFFA / DIFFA-2**（`2507.18452` / `2601.23161`） | 16 kHz Whisper 特征帧 | Whisper-Large-V3 + 双语义/声学 Q-Former | **LLaDA-8B** 双向掩码 dLLM | 迭代置信度并行解蔽（文本输出） | 四阶段课程 + **VRPO 对偶 ELBO** |
+| **DIFFA / DIFFA-2**（`2507.18452` / `2601.23161`） | 16 kHz 输入 | Whisper-small / Whisper-Large-V3，语义投影与声学 Q-Former | **LLaDA-8B** 双向掩码模型 | 迭代解蔽输出文本 | 两阶段适配 / 四阶段训练含 **VRPO** |
 | **LLaDA-TTS**（`2603.26364`） | 24 kHz → **25 Hz** | CosyVoice 3 单码本 FSQ（$3^8=6{,}561$） | **Qwen2-0.5B** 双向注意力迁移 | 固定 $64$ 步并行解蔽 + CosyVoice 声码器 | 掩码扩散 ELBO + **零样本对齐头编辑** |
-| **Omni-Diffusion**（`2603.06577`） | 16/24 kHz 统一多模态 | SenseVoice + GLM-4-Voice + MAGViT-v2 + BPE | **Dream-7B-Instruct** 双向 dLLM | **负熵解码** + 位置惩罚（$\gamma_p=0.5$） | 衰减尾填充掩码（$\gamma=0.6$） |
+| **Omni-Diffusion**（`2603.06577`） | 每秒 12.5 个语音 token | SenseVoiceSmall + GLM-4-Voice + MAGViT-v2 + BPE | **Dream-7B-Instruct** 双向模型 | 负熵排序，图像尾段缩放因子 $\gamma_p\ge 0.5$ | 填充位掩码比例乘以 $\gamma=0.6$ |
 
 <a name="sec-16-3-3"></a>
 
@@ -755,7 +755,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 | **变分高斯连续 AR（MELLE）** | 轻量单阶段无 VQ 短中句语音合成 | 纯 $L_2$ 回归引发频谱模糊与帧停滞；单峰高斯难以表达复杂多峰韵律与长时稳定 | 加入频谱通量损失 $\mathcal{L}_{\mathrm{flux}}$；长句升级为 $\sigma$-VAE + 逐帧扩散头 |
 | **$\sigma$-VAE + 逐 token 扩散 / LSD（VibeVoice、CALM/Pocket-TTS）** | 90 分钟超长多人播客或端侧高保真连续语音流 | 无 $\sigma$-VAE 噪声注入时 $\lambda_{\mathrm{cl}} > 1$ 在数十秒后漂移崩溃；过度注入（$\sigma_{\mathrm{inj}} > \sigma_{\max}$）使本例信道容量低于需求；未蒸馏多步头令 CPU 实时率超 $1$ | 将 $\sigma_{\mathrm{inj}}$ 锚定在 $(\sigma_{\min}, \sigma_{\max}]$ 稳定窗；端侧部署采用 CALM / LSD 单步流映射头 |
 | **非对称 16→48 kHz VAE + 块流匹配（VoxCPM2）** | 录音室级 48 kHz 零样本高相似度语音合成 | 非对称超分本质是先验补全，对分布外高频乐器泛音或特殊声学指纹无法保证物理保真 | 结合半离散 FSQ（$512\times 9$）稳定语义骨架，工业声学检测场景仍保留原始 $48\ \mathrm{kHz}$ 输入 |
-| **吸收掩码离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、Omni-Diffusion）** | 原生零样本词级语音编辑、图文音统一生成与并行音频理解 | 全序列扩散无法复用 KV 缓存且 TTFA 等于全句时长；$S \le 2$ 步并行解蔽引发拼缝毛刺；朴素 DPO-ELBO 在低预算下高方差且有琴生偏差 | 流式部署采用块扩散（$B_{\mathrm{blk}} = 16$）；对齐采用 VRPO（$n_{\mathrm{mask}}=1$ + 对偶采样）；长句叠加尾段位置惩罚 $\gamma_p = 0.5$ |
+| **吸收掩码离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、Omni-Diffusion）** | 原生零样本词级语音编辑、图文音统一生成与并行音频理解 | 全序列扩散无法复用 KV 缓存且 TTFA 等于全句时长；$S \le 2$ 步并行解蔽引发拼缝毛刺；朴素 DPO-ELBO 在低预算下高方差且有琴生偏差 | 流式部署采用块扩散（$B_{\mathrm{blk}} = 16$）；对齐采用 VRPO（$n_{\mathrm{mask}}=1$ + 对偶采样）；用式 (16-17) 的 $\gamma_p = 0.5$ 模拟尾段解蔽顺序 |
 
 <a name="sec-16-5-2"></a>
 
@@ -1136,7 +1136,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 
 #### E16-10：`[实验 · 零 GPU]` Omni-Diffusion 尾段位置惩罚与 LLaDA-TTS 零样本词级编辑
 
-**题目**：运行 `chapter16_experiments.py` 完成两项离散扩散控制实验：（1）在 $L = 140$ 序列（线性 10 步负熵解蔽、尾段起始 $i \ge 100$）上，验证式 `(16-17)` 的位置惩罚 $\gamma_p = 0.5$ 对末尾 40 token 平均解蔽步序的影响；（2）在 $L = 100$ 序列上按 LLaDA-TTS 替换协议，先手算词跨度 $[40, 52)$ 加左右各 $C = 5$ 过渡裕量后的掩码总 token 数，再用脚本验证 8 步局部重绘后的外部改动数与编辑区准确率。
+**题目**。运行 `chapter16_experiments.py` 比较两例。（1）对 $L=140$ 的序列执行线性 10 步负熵解蔽。采用式 `(16-17)` 的教学模型，在 $i\ge100$ 处使用 $\gamma_p=0.5$ 的惩罚，测量末尾 40 个 token 的平均解蔽轮次变化。（2）对 $L=100$ 的序列，按 LLaDA-TTS 替换协议在词跨度 $[40,52)$ 左右各留 $C=5$ 个 token。手算掩码总数，再核对 8 步局部重绘后的外部改动数和编辑区准确率。
 
 <details>
 <summary>💡 提示</summary>
@@ -1149,9 +1149,9 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 <details>
 <summary>🔑 关键一步</summary>
 
-1. **Omni-Diffusion 尾段位置惩罚**：
-   - 无惩罚（$\gamma_p = 0.0$）：末尾 40 token 平均在第 **`4.725`** 步解蔽，易与中段碰撞产生韵律接缝。
-   - 启用 $\gamma_p = 0.5$：末尾平均解蔽步序后移至第 **`7.900`** 步，引导生成沿全局到局部健康推进。
+1. **式 `(16-17)` 的教学版尾段惩罚**。
+   - 无惩罚（$\gamma_p = 0.0$）时，末尾 40 个 token 平均在第 **`4.725`** 步解蔽。
+   - 取 $\gamma_p = 0.5$ 后，平均解蔽轮次为 **`7.900`**，比无惩罚时晚 3.175 步。
 2. **LLaDA-TTS 零样本替换编辑**：
    - 掩码区间扩展为 $[40-5,\, 52+5) = [35, 57)$，共 **$12 + 2 \times 5 = 22$** 个掩码 token；其余 $78$ 个上下文完全冻结。
    - 8 步双向重绘后：外部改动数精确为 **`0`**，编辑区还原准确率达 **`1.0`（$100\%$）**。

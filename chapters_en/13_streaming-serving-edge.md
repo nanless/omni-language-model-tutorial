@@ -205,9 +205,9 @@ On discrete acoustic codebooks, text-style **exact index matching** suffers dism
 
 Across 2025–2026, speech speculative decoding advanced along three complementary tracks—**acoustic codecs, full-duplex listening, and ASR**:
 
-- **Perceptual and retrieval codec drafting**: Yanuka et al. (Apple & Tel Aviv Univ., ICASSP 2026, `arXiv:2511.13732`) introduce **Principled Coarse-Grained acceptance (PCG)** over **Acoustic Similarity Groups (ASG)**, clustering perceptually equivalent codewords with group-level distribution guarantees. Lee et al. (CUHK, ICASSP 2026) introduce **Retrieval-Based Speculative Decoding for Autoregressive Speech Synthesis**, drafting candidate continuations from an acoustic retrieval store rather than relying on coarse-to-fine cross-depth guessing. In `E13-04` ($K = 4, \gamma = 0.12$), exact matching at $\alpha = 0.35$ yields only `1.034×` speedup, whereas lifting acceptance to $\alpha = 0.78$ via ASG emits `3.23` expected tokens per verification—reaching **`2.185×`** real speedup.
+- **Perceptual and retrieval codec drafting**: Yanuka et al. (Apple & Tel Aviv Univ., ICASSP 2026, `arXiv:2511.13732`) introduce **Principled Coarse-Grained acceptance (PCG)** over **Acoustic Similarity Groups (ASG)**, splitting each token’s mass across overlapping groups in embedding space to preserve the group-level distribution. Lee et al. (CUHK, ICASSP 2026) introduce **Retrieval-Based Speculative Decoding for Autoregressive Speech Synthesis**, drafting candidate continuations from an acoustic retrieval store rather than relying on coarse-to-fine cross-depth guessing. In `E13-04` ($K = 4, \gamma = 0.12$), assume acceptance rates of $\alpha = 0.35$ for exact matching and $\alpha = 0.78$ for ASG. The cost model predicts a `1.034×` speedup for exact matching and `3.23` expected tokens per verification for ASG, giving an estimated **`2.185×`** speedup.
 - **Full-duplex silence pre-drafting — `Speculative Listening` (Bian et al., CUHK-SZ / Amphion, `arXiv:2611.06982`)**: Chunk-interleaved full-duplex SLMs leave GPUs idle while awaiting incoming audio chunks. Auditing real vs. simulated-silence continuations uncovered the **"Silence Hypothesis"**: incoming audio leaves the target output unchanged in **`95.3%`** of chunks, and when divergence happens, **`88%`** occurs immediately at the **very first output token**. Pre-drafting during idle listen windows assuming silence—paired with a runner-up first-token branch in a cross-chunk hypothesis pool and exact lossless verification upon audio arrival—delivers **`2.6–2.8×`** speak-chunk speedup, up to **`23.4×`** tool-call-chunk speedup, **`-73%`** decoding delay (down to `74–241 ms`), and **`-94.4%`** max real-time lag on `TickTock-Bench` with zero retraining. The agreement numerator includes voiced chunks whose outputs survive silence substitution. They do not count as silent inputs. Speedup depends on overlap with waiting, verification cost and chunk type.
-- **ASR speculative decoding stack**: **`EAGLE-ASR`** (`arXiv:2610.13506`) adds a feature-level `Speech-Draft` head conditioned on acoustic encoder features and target decoder hidden states for lossless **`1.9×–2.4×`** Whisper/Conformer speedup. **`Whisper-Medusa`** (`arXiv:2409.15869`) drafts multiple tokens in parallel via auxiliary heads, **`Distil-Whisper`** (`arXiv:2311.00430`) serves as a standard lightweight draft model, and **`SpecASR`** (`arXiv:2507.18181`) adapts draft length dynamically for LLM-based ASR.
+- **ASR speculative decoding stack**: **`EAGLE-ASR`** (`arXiv:2610.13506`) adds a feature-level `Speech-Draft` head conditioned on acoustic encoder features and target decoder hidden states with lossless speedups of up to **`1.9×`** on Whisper and **`2.4×`** on Conformer AED. **`Whisper-Medusa`** (`arXiv:2409.15869`) drafts multiple tokens in parallel via auxiliary heads, **`Distil-Whisper`** (`arXiv:2311.00430`) serves as a standard lightweight draft model, and **`SpecASR`** (`arXiv:2507.18181`) adapts draft length dynamically for LLM-based ASR.
 
 ---
 
@@ -263,7 +263,7 @@ Cross-GPU disaggregation excels for multi-tens-of-billions clusters. For 1B–7B
 
 Picture the hardware in plain terms: one H100 die contains **132 independent Streaming Multiprocessors (SMs)**—like 132 separate stoves lined up in one kitchen. By default, a single kernel claims all 132 stoves, forcing any other workload to wait outside in line.
 
-**`VoxServe`** (`arXiv:2602.00269`) uses CUDA Green Contexts (or MPS SM partitions) to divide those 132 stoves spatially into two persistent zones—an **LM Lane (100 SMs)** and a **Background Codec Lane (32 SMs)**—overlaid with a **Full-GPU Urgent Lane (132 SMs)** (recall Figure 125 `(b)`):
+**`VoxServe`** (`arXiv:2602.00269`) uses CUDA Green Contexts in its default single-H100 setup to divide those 132 stoves spatially into two persistent zones—an **LM Lane (100 SMs)** and a **Background Codec Lane (32 SMs)**—overlaid with a **Full-GPU Urgent Lane (132 SMs)** (recall Figure 125 `(b)`):
 
 - **Steady-state spatial overlap**: The LM lane continuously batches speech-token decoding across 100 SMs while the background Codec lane concurrently synthesizes ready acoustic chunks into PCM across 32 SMs, without blocking one another's queues.
 - **Urgent full-GPU preemption**: Whenever two high-risk tasks arrive—(1) a new request's **first audio chunk (the TTFA critical path)**, or (2) a **deadline-imminent chunk** nearing client buffer exhaustion—the urgent lane immediately preempts all 132 SMs to protect p99 tail latency.
@@ -400,7 +400,7 @@ Audio encoders (Conformer, Whisper Encoder, Qwen3-Omni AuT) ingest continuous lo
 
 Two primary ablation studies pin down the encoder's safe quantization envelope:
 
-1. **Conformer QAT ablation (Ding et al., Google Research, `arXiv:2203.15952`, Table 1)**: On LibriSpeech, **Conformer-L** (FP32 baseline `2.0% test-clean / 4.6% test-other`) holds exact **`2.0% / 4.6%`** zero-loss WER when weights are INT4 and activations stay **INT8 (`W4A8 / I4WI8A`)**. Dropping activations to **INT4 (`W4A4 / I4WA`)** spikes `test-other` WER by **`+3.6 pp`** to **`8.2%`**, and small-capacity **Conformer-S** doubles its error (`6.1% → 12.1%`, `+6.0 pp`).
+1. **Conformer QAT ablation (Ding et al., Google, `arXiv:2203.15952`, Table 1).** On LibriSpeech `test-clean / test-other`, the Conformer-L FP32 baseline has `2.0% / 4.4%` WER. INT4 weights and INT8 activations (`W4A8 / I4WI8A`) give `2.1% / 4.4%`, a 0.1 percentage point increase on the clean split only. With INT4 activations (`W4A4 / I4WA`), WER reaches `3.1% / 8.2%`, up **3.8 percentage points** on `test-other`. Conformer-S rises from `6.1%` to `12.1%` on that split.
 2. **Whisper-small PTQ ablation (Söhler et al., `arXiv:2511.08093`, Table 2)**: Against the FP32 baseline (`3.48% test-clean / 11.88% test-other`), GPU **dynamic INT8** (Optimum-Quanto) cuts model size by `-57%` while keeping `test-other` at **`10.65%`** (avoiding static PTQ drift at LayerNorm/Softmax). Coarse 4-bit schemes (GPU bitsandbytes NF4 and CPU HQQ INT4) trim ~70% size but raise noisy `test-other` WER by **`+1.61` to `+2.21 pp`** (to `13.49% / 14.09%`).
 
 Experiment `E13-09` replicates this boundary on $8\ \mathrm{dB}$-SNR synthetic speech containing 4.5–6.5 kHz fricatives. Under `W4A8`, encoder activation SQNR stays at **`26.71 dB`**, reconstructed SI-SDR reaches **`26.57 dB`**, and fricative-band error remains low at **`-18.84 dB`**.
@@ -444,7 +444,7 @@ Meta's ICASSP 2026 **`T-Mimi`** (Wu et al., `arXiv:2601.20094`, Tables 2–3) su
 
 Mobile libraries like XNNPACK heavily vectorize dense matrix multiplications (GEMM, the core of Transformer linear layers) across ARM NEON SIMD registers, whereas multi-stage 1D transposed convolutions incur scattered memory accesses that underutilize SIMD lanes.
 
-Echoing this floor, Kawamura et al. (Interspeech 2025) explored 1.58-bit ternary QAT for end-to-end JETS + HiFi-GAN in **`BitTTS`** (`arXiv:2506.03515`). While cutting size `83%` to **`4.19 MiB`** (`4.39 MB` decimal), human blind MOS still fell from $3.75 \pm 0.09$ (FP32) to `3.09–3.34` (whereas a size-matched narrow FP32 model collapsed to `~1.20`), reaffirming the perceptual floor on low-bit waveform layers.
+Kawamura et al. applied 1.58-bit ternary QAT and weight indexing to a modified JETS system in **`BitTTS`** (`arXiv:2506.03515`, Table 1). Quantizing both the acoustic model and vocoder reduced storage from `25.66 MB` to **`4.39 MB`**, about 83%. In the same naturalness test, MOS fell from $3.75 \pm 0.09$ to $3.09 \pm 0.11$. A separate 32-bit model with fewer channels occupied `12.78 MB` and scored $1.20 \pm 0.04$.
 
 > **🎧 In-Place Listening Comparison (Group A · 2.56 s Multi-Syllable Synthetic Speech WAV, 16 kHz, Shared Gain `1.0482` — Distinct Signal Scope from Paper 24 kHz Utterances and `E13-10` 0.512 s Toy Kernel)**
 >
@@ -514,7 +514,7 @@ Few-step audio flow and diffusion distillation across 2023–2026 forms a five-s
 2. **Rectified Flow Straightening & CFG-Elimination Distillation (e.g., VoiceFlow `2309.05027`, ZipVoice `2506.13053`)**: First reflow pairs $(\mathbf{z}_0, \mathbf{z}_1)$ straighten curved paths; then a single-pass student $\mathbf{v}_\phi(\mathbf{z}_\tau, \tau, \mathbf{c}, w_{\mathrm{cfg}})$ distills the teacher's two-pass classifier-free-guided velocity using Rule N5 Form A ($w_{\mathrm{cfg}} \ge 1$, with $w_{\mathrm{cfg}} = 1$ giving unguided conditional flow):
    $$\mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{13-15}$$
    Paired with a compact Zipformer backbone, **ZipVoice-Distill** eliminates the $2\times$ CFG tax and reaches up to **$30\times$ speedup** over DiT flow-matching baselines.
-3. **Shortcut Models (Frans et al., `arXiv:2410.12557`)**: Condition the velocity field on both current flow time $\tau$ and step size $\delta$, written $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$. As $\delta \to 0$, it reduces to instantaneous flow matching $\mathbf{v}_\theta$; for finite $\delta > 0$, it enforces a clean **binary step-doubling self-consistency**—one stride of $2\delta$ must equal the average of two $\delta$ strides:
+3. **Shortcut Models (Frans et al., `arXiv:2410.12557`)**: Condition the velocity field on both current flow time $\tau$ and step size $\delta$, written $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$. As $\delta \to 0$, it reduces to instantaneous flow matching $\mathbf{v}_\theta$; for finite $\delta > 0$, it enforces a clean **binary step-doubling self-consistency**—the average velocity over $2\delta$ must equal the mean of the velocities on two consecutive $\delta$ steps:
    $$\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{13-16}$$
    Experiment `E13-13` verifies an exact residual of **`0.0`** on the analytic flow.
 4. **MeanFlow Average-Velocity Identity (Geng et al., `arXiv:2505.13447`)**: Before touching high-dimensional Jacobian-vector products (JVP), **verify the MeanFlow identity by hand on a 1D parabola**: let $z(\tau) = \tau^2$ with instantaneous velocity $v(\tau) = 2\tau$. The exact chord velocity from $\tau_{\mathrm{src}}$ to $\tau_{\mathrm{dst}}$ is $u = (\tau_{\mathrm{dst}}^2 - \tau_{\mathrm{src}}^2)/(\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}) = \tau_{\mathrm{src}} + \tau_{\mathrm{dst}}$, whose total derivative with respect to $\tau_{\mathrm{src}}$ is $\mathrm{d}u/\mathrm{d}\tau_{\mathrm{src}} = 1$. Substituting into the right-hand side yields $v(\tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\cdot 1 = 2\tau_{\mathrm{src}} + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}) = \tau_{\mathrm{src}} + \tau_{\mathrm{dst}} = u$, matching identically.
@@ -526,7 +526,7 @@ Few-step audio flow and diffusion distillation across 2023–2026 forms a five-s
    &\qquad = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}) + (\tau_{\mathrm{dst}} - \tau_{\mathrm{src}})\!\left(\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v} + \frac{\partial \mathbf{u}}{\partial \tau_{\mathrm{src}}}\right)
    \end{aligned} \tag{13-17}$$
    **Degenerate Limit Check**: As $\tau_{\mathrm{dst}} \to \tau_{\mathrm{src}}$, the product term vanishes and Eq. `(13-17)` reduces to instantaneous flow matching $\mathbf{u} = \mathbf{v}(\mathbf{z}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}})$. At inference, one forward step from noise $\mathbf{z}_0$ gives exact data generation $\mathbf{z}_1 = \mathbf{z}_0 + \mathbf{u}_\theta(\mathbf{z}_0, 0, 1)$; under the original paper's reverse upper-endpoint convention, differentiating with respect to $\tau_{\mathrm{dst}}$ flips the sign to `-` and generates backward via $\mathbf{z}_0 = \mathbf{z}_1 - \mathbf{u}_\theta(\mathbf{z}_1, 0, 1)$. Experiment `E13-13` confirms Eq. `(13-17)` via centered differences with residual **`6.36e-11`**.
-5. **JVP-Free Integral MeanFlow (`IntMeanFlow`) & Teacher-Free Lagrangian Self-Distillation (`LSD`)**: Computing the Jacobian-vector product $\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ in Eq. `(13-17)` on large speech networks can spike VRAM. Two JVP-free paths emerged: **`IntMeanFlow`** (`2510.07979`) builds average-velocity targets by sub-interval numerical integration—powering `Latent MeanFlow` (`2606.18072`, `17×` 1-step latent vocoding) and `dots.tts` (`2606.07080`, 2B autoregressive synthesis)—while Boffi et al. (NeurIPS 2025, `arXiv:2505.18825`) formulate teacher-free **Lagrangian Self-Distillation (LSD)** constraining two-time flow maps $\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) = \mathbf{z}_{\tau_{\mathrm{dst}}}$ via:
+5. **Average velocity and flow maps.** The spatial Jacobian-vector product $\frac{\partial \mathbf{u}}{\partial \mathbf{z}}\mathbf{v}$ in Eq. `(13-17)` costs memory. `IntMeanFlow` (`2510.07979`) avoids JVPs by integrating teacher velocities. Latent MeanFlow (`2606.18072`) uses JVPs during training and improves one-step waveform RTF by up to `17×` over multistep baselines. The 2B autoregressive `dots.tts` (`2606.07080`) uses CFG-aware MeanFlow distillation. Lagrangian self-distillation (LSD, Boffi et al., `arXiv:2505.18825`) avoids pretrained teachers and spatial derivatives but still differentiates the flow map $\mathbf{X}_{\tau_{\mathrm{src}},\tau_{\mathrm{dst}}}$ with respect to destination time.
    $$\begin{aligned}
    \mathbf{u}_{\mathrm{int}}(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}) &= \frac{1}{\tau_{\mathrm{dst}} - \tau_{\mathrm{src}}}\int_{\tau_{\mathrm{src}}}^{\tau_{\mathrm{dst}}}\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_s, s)\,\mathrm{d}s, \\
    \frac{\partial}{\partial \tau_{\mathrm{dst}}}\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}) &= \mathbf{v}\!\left(\mathbf{X}_{\tau_{\mathrm{src}}, \tau_{\mathrm{dst}}}(\mathbf{z}_{\tau_{\mathrm{src}}}),\, \tau_{\mathrm{dst}}\right)
@@ -539,7 +539,7 @@ Few-step audio flow and diffusion distillation across 2023–2026 forms a five-s
 | **Consistency FM / Align Your Flow** | `2407.02398` / `2506.14603` | Straight-flow velocity consistency & continuous-time flow-map distillation | 1–4 steps | Unifies straight flows and continuous-time flow maps |
 | **ZipVoice-Distill** | `arXiv:2506.13053` | Zipformer velocity field + CFG-elimination distillation | 4–8 steps (single-pass) | Eliminates $2\times$ CFG tax; up to **`30×`** faster than DiT CFM |
 | **DMD2 → DMOSpeech 1 / 2** | `2405.14867` / `2507.14988` | Distribution matching distillation + metric opt / GRPO duration | 2–4 steps | Few-step zero-shot TTS surpassing multi-step diffusion teachers |
-| **IntMeanFlow / Latent MeanFlow** | `2510.07979` / `2606.18072` | JVP-free integral velocity / 1-step codec-latent MeanFlow | **1–3 steps** | Avoids JVP VRAM spikes; **`17×` RTF speedup** token-to-waveform |
+| **IntMeanFlow / Latent MeanFlow** | `2510.07979` / `2606.18072` | JVP-free integral velocity / 1-step codec-latent MeanFlow | **1–3 steps** | IntMeanFlow avoids JVPs. Latent MeanFlow improves RTF by up to **`17×`** over multistep baselines. |
 | **CALM / Pocket-TTS** | `2509.06926` / `2505.18825` | Continuous VAE + compact MLP Lagrangian Self-Distillation (LSD) | **1–few steps** | 100M model hits **`6×` real time** and ~`200 ms` TTFA on 2 M4 CPU cores |
 
 
@@ -565,16 +565,16 @@ Long-form understanding, meeting transcription, and full-duplex video calls cont
 
    **Teaching simulation.** `E13-14` retains 79.38% of synthetic importance. At fixed token capacity the estimated window is 22/0.355≈61.97 minutes.
 
-2. **Acoustic geometric transition pruning — `AudioTETRIS` (`arXiv:2610.13600`)**: Uniform frame striding or text-style attention pruning discards speech's highest-information events—brief 20–40 ms **consonant bursts and phoneme transitions**. `AudioTETRIS` scores each encoder frame by its first-order geometric transition norm as a training-free acoustic prior, progressively pruning flat steady-state frames inside the decoder:
+2. **Audio transitions and pruning.** `AudioTETRIS` (`arXiv:2610.13600`) uses changes between adjacent encoder states as an acoustic prior, combines it with decoder attention and selects tokens progressively. Uniform sampling can miss brief consonant bursts. To isolate that risk, Eq. `(13-20)` uses only the sum of distances to the two neighboring frames.
    $$g_t = \bigl\|\mathbf{h}_t - \mathbf{h}_{t-1}\bigr\|_2 + \bigl\|\mathbf{h}_{t+1} - \mathbf{h}_t\bigr\|_2 \tag{13-20}$$
-   On **Qwen2-Audio-7B** and **Phi-4-Multimodal**, pruning **`75%`** of audio tokens drops accuracy by only ~`1.7 pp`. On a 120-frame sequence with 10 consonant bursts (`E13-15`, 75% pruned), uniform $4\times$ striding recalls only **`30.0%`** of bursts (`31.62%` transition energy), whereas `AudioTETRIS` achieves **`100.0%`** burst recall (**`88.09%`** energy). Query-aware pruning (`AudioScorer` `2610.26258`), regime-aware merge-pruning (`RAMP`), and audiovisual deferred pruning (`A-PACK` `2608.08794`) are detailed in [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md).
-3. **Scheduled periodic early exit — `SPAR-K` (`arXiv:2603.09215`) & hierarchical KV budgeting — `AudioKV` (`arXiv:2604.06694`)**: Naively porting text early-exit to autoregressive speech triggers snowballing **acoustic KV drift** because skipped upper layers leave missing or stale KV entries for future frames. `SPAR-K` instead applies modality-aware **periodic alternating early exit**: most acoustic frames exit at intermediate layer $L_{\mathrm{exit}}$, while every $P$-th frame executes full depth $L_{\mathrm{lyr}}$ to refresh and recalibrate KV state. Complementarily, **`AudioKV`** exploits strong local redundancy in shallow audio layers versus global semantics in deep layers, pruning shallow layers aggressively ($\rho_{\mathrm{sh}}$) while preserving deep layers ($\rho_{\mathrm{dp}}$):
+   In Table 1, dropping 75% of Qwen2-Audio-7B audio tokens raises LibriSpeech WER from 4.61% to 8.50% and IEMOCAP accuracy from 55.11% to 55.34%. In a separate simulation of ten bursts across 120 frames (`E13-15`), uniform fourfold striding recovers 30.0% of bursts and 31.62% of transition energy. Keeping the same token count with Eq. `(13-20)` recovers 100.0% and 88.09%, respectively. Query-aware pruning (`AudioScorer` `2610.26258`), regime-aware merge-pruning (`RAMP`), and audiovisual deferred pruning (`A-PACK` `2608.08794`) are detailed in [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md).
+3. **Early exit and cache budgets.** `SPAR-K` (`arXiv:2603.09215`) exits most speech positions at layer $L_{\mathrm{exit}}$ and runs all $L_{\mathrm{lyr}}$ layers every $P$ positions to limit distribution shift. `AudioKV` (`arXiv:2604.06694`) prioritizes heads identified by ASR alignment statistics and smooths importance scores spectrally. The following equation models early-exit drift and cache size. Its right side simplifies per-head allocation to two retention rates, $\rho_{\mathrm{sh}}$ for shallow layers and $\rho_{\mathrm{dp}}$ for deep layers.
    $$e_t = \begin{cases}
    \kappa_{\mathrm{ref}}\, e_{t-1}, & t \equiv 0 \pmod{P} \text{ (full refresh)}, \\
    \lambda_{\mathrm{kv}}\, e_{t-1} + \delta_{\mathrm{sh}}, & \text{otherwise (exit at } L_{\mathrm{exit}}\text{)},
    \end{cases} \qquad
    \frac{M_{\mathrm{AudioKV}}}{M_{\mathrm{full}}} = \frac{L_{\mathrm{sh}}\rho_{\mathrm{sh}} + (L_{\mathrm{lyr}} - L_{\mathrm{sh}})\rho_{\mathrm{dp}}}{L_{\mathrm{lyr}}} \tag{13-21}$$
-   Experiment `E13-16` simulates 120 streaming frames on a 32-layer backbone ($L_{\mathrm{exit}} = 16, P = 4$). Naive continuous early exit drifts up to **`0.9994`**, whereas `SPAR-K`'s periodic refresh clamps peak drift to **`0.1815`** (**`5.51×`** lower) while still saving **`37.5%`** layer compute. Pairing this with `AudioKV` (25% retention in the first 12 layers, 60% in the last 20) shrinks a 16K KV cache from `2048.0 MiB` to **`960.0 MiB`** (**`53.12%`** saved).
+   Experiment `E13-16` simulates 120 streaming frames on a 32-layer backbone ($L_{\mathrm{exit}} = 16, P = 4$). Naive continuous early exit drifts up to **`0.9994`**, whereas `SPAR-K`'s periodic refresh clamps peak drift to **`0.1815`** (**`5.51×`** lower) while still saving **`37.5%`** layer compute. Pairing this with the two-group budget (25% retention in the first 12 layers, 60% in the last 20) shrinks a 16K KV cache from `2048.0 MiB` to **`960.0 MiB`** (**`53.12%`** saved).
 
 ![Figure 63: Temporal Dynamic Token Pruning (AudioTETRIS / Triage) vs. Depth-Axis Periodic Early Exit (SPAR-K)](../figures_en/fig63_ch12_dynamic_token_pruning.png)
 
@@ -1232,7 +1232,7 @@ Run `chapter13_experiments.py` to reproduce `E13-15` (seed `1215`, `audiotetris_
 
 | Pruning Strategy at $75\%$ Elimination | Consonant-Burst Recall ($\uparrow$) | Transition Energy Retained ($\uparrow$) |
 |---|---:|---:|
-| **`AudioTETRIS` geometric transition** | **$100.0\%$** (10/10) | **$88.09\%$** |
+| **Local transitions in Eq. (13-20)** | **$100.0\%$** (10/10) | **$88.09\%$** |
 | **Uniform $4\times$ striding** | $30.0\%$ (only 16/52/88) | $31.62\%$ |
 
 </details>
@@ -1240,24 +1240,24 @@ Run `chapter13_experiments.py` to reproduce `E13-15` (seed `1215`, `audiotetris_
 <details>
 <summary>✅ Final Answer</summary>
 
-**Mechanism**: Adjacent steady vowel frames nearly coincide ($g_t \approx 0$), whereas brief consonant bursts produce sharp spikes in $g_t$, letting training-free `AudioTETRIS` beat uniform striding by `+70 pp`.
+**Mechanism**: Adjacent steady vowel frames nearly coincide ($g_t \approx 0$), whereas brief consonant bursts produce sharp spikes in $g_t$, so local transition scoring recovers seven more bursts than uniform striding. The 70 percentage point gain in recall belongs to this example. It does not measure the full `AudioTETRIS` algorithm.
 
 </details>
 
 <a id="e13-16"></a>
 
-#### E13-16 `[★ Advanced · Paper & Lab]`: `SPAR-K` Periodic Early Exit and `AudioKV` Layered Cache Compression
+#### E13-16 `[★ Advanced · Paper & Lab]`: `SPAR-K` Periodic Early Exit and a Layered Cache Compression Example
 
 Evaluate both dynamic mechanisms in Eq. `(13-21)` (cross-check via `chapter13_experiments.py`):
 
 1. Over 120 streaming frames on a 32-layer model exiting at layer $L_{\mathrm{exit}} = 16$ (shallow drift $\delta_{\mathrm{sh}} = 0.06$, coupling $\lambda_{\mathrm{kv}} = 0.94$, refresh reset $\kappa_{\mathrm{ref}} = 0.08$), compare continuous early exit against `SPAR-K` full-depth refresh every $P = 4$ frames on peak drift and layer compute saved;
-2. For a 32-layer, 8-KV-head ($d_k = 128, S = 16{,}384$, FP16) cache, hand-compute `AudioKV` memory when 12 shallow layers keep $25\%$ and 20 deep layers keep $60\%$.
+2. Consider a 32-layer FP16 cache with 8 KV heads, $d_k = 128$ and $S = 16384$. Approximate per-head allocation with two budgets. Keep $25\%$ in the first 12 layers and $60\%$ in the remaining 20. Calculate the resulting memory usage and percentage saved.
 
 <details>
 <summary>💡 Hint</summary>
 
 1. Continuous shallow exit follows $e_t = 0.94 e_{t-1} + 0.06$, converging monotonically to fixed point $e_\infty = 0.06/(1 - 0.94) = 1.0$.
-2. `SPAR-K` runs half depth on 3 of every 4 frames, saving $(3/4)\times(16/32)$; `AudioKV` retains $12\times 0.25 + 20\times 0.60$ effective layers.
+2. `SPAR-K` runs half depth on 3 of every 4 frames, saving $(3/4)\times(16/32)$. The two-group model retains $12\times 0.25 + 20\times 0.60$ effective layers.
 3. **Common Pitfall**: Inverting the shallow/deep ratio—shallow audio layers need only local acoustic windows, whereas deep layers carry long-range semantics and speaker identity.
 
 </details>

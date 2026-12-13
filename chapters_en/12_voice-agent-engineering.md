@@ -728,7 +728,7 @@ Equation `(12-19)` fixes query duration at 155 ms. With 450 ms of lead time the 
 
 Partial-transcript prefetch is now evolving into dedicated **Voice and Audio RAG** pipelines along two complementary tracks:
 
-- **Dual-Agent Memory Router (`VoiceAgentRAG`, `arXiv:2603.02206`)**: Generalizes single-turn Eq. `(12-19)` prefetching by decoupling a continuous background *Slow Thinker*—which anticipates upcoming queries and pre-populates a sub-millisecond semantic cache—from a foreground *Fast Talker* that reads only from that hot cache.
+- **Dual-Agent Memory Router (`VoiceAgentRAG`, `arXiv:2603.02206`)**. Extend the single-turn prefetch in Eq. `(12-19)` across turns. The background *Slow Thinker* anticipates follow-up topics and prefetches relevant chunks. The foreground *Fast Talker* checks the semantic cache first. On a miss it queries the vector store and caches the result. The sub-millisecond figure covers only cache lookup.
 - **ASR-Free Native Audio RAG (`SpeechRAG` / `WavRAG` / `Step-Audio 2`)**: Running ASR before retrieval adds latency and propagates proper-noun transcription errors. **SpeechRAG** (`arXiv:2412.16500`) aligns speech embeddings directly to a frozen LLM retriever; **WavRAG** (`arXiv:2502.14727`, ACL 2025) introduces `WavRetriever` to embed raw audio into a shared semantic retrieval space; and open-weight **Step-Audio 2** (`arXiv:2507.16632`, Apache-2.0) integrates audio RAG and timbre search natively inside S2S dialogue.
 
 #### Acoustic Speaker Memory & Biometric Privacy Red Lines

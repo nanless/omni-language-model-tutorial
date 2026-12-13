@@ -95,7 +95,7 @@ $$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TR
 
 1. **L0～L3 架构层级（Architectural Hierarchy）**：定位“何时说、何时停”的双工决策到底落在软件栈的哪一层。
    - **L0（外置工程控制层）**：语言模型本身保持纯半双工，全双工体验完全由外挂 VAD、EOT 分类器、回声消除与流式管道清队列拼接而成（如经典 LiveKit / Pipecat 级联智能体）。优点是可观测性强、合规护栏确定，缺点是声学副语言丢失且跨模块跳数多。
-   - **L1（隐状态边车预测层）**：冻结或轻调 LLM 主干，在流式音频分块隐状态上挂载专用双工状态预测头，代表为 **Freeze-Omni**（`2411.00774`）与可插拔模块 **FlexDuo**（`2502.13472`）。它既保留冻结大模型的文本智商，又把轮次决策推进到模型内部表征层。
+   - **L1（专用状态预测层）**：**Freeze-Omni**（`2411.00774`）在模型隐状态上接入分类头。可插拔模块 **FlexDuo**（`2502.13472`）则在外部根据历史上下文、当前状态和音频滑窗预测动作，再把控制信号和过滤后的音频交给半双工系统。
    - **L2（token/块级同步双流层）**：系统在同一时钟步 $t$ 上把用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统输出流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 同步并排建模，无需外置 VAD。代表架构有高频锁步的 **Moshi**、**PersonaPlex-7B**、`1 Hz` 时分复用的 **MiniCPM-o 4.5**，以及免码本连续块流 **SALMONN-omni**（`2505.17060`，按 Lu et al. `2606.19453` 归属 `L2`）。
    - **L3（连续共享对话潜状态层）**：绕开显式状态标签与分流切块，在单一共享双人连续潜空间中以耦合动力学同步演化双方声学与意图轨迹；据 Lu et al. 综述（`2606.19453`），截至 2026 年底尚无已发表系统落入 `L3`。
 2. **$T \times I \times R$ 交互本体论（Interaction Ontology）**：把每次人机互动编码为“时序 $T \times$ 意图 $I \times$ 响应 $R$”三元组。例如：系统播报时用户轻声应“嗯”，对应 `(overlap, backchannel, keep_speaking)`；用户急促插话“等等，改成周三”，对应 `(overlap, barge_in, yield_and_rollback)`；用户句中犹豫停顿，对应 `(gap, hesitation, hold_wait)`。
@@ -340,21 +340,21 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 #### 1. 神经自监听锚定（Self-Listening，`arXiv:2609.05592`）
 
-客户端 `conversation.item.truncate` 依赖外部文本时间戳对齐，而 **Self-Listening**（Zhou 等人，2026，`arXiv:2609.05592`）基于 `Qwen2.5-Omni-7B` 与 LoopSpeech 生态，借鉴人类听觉骨传导反馈，从神经输入层根治异步播报“锚定鸿沟”。
+客户端 `conversation.item.truncate` 用于截断未播完的回复。**Self-Listening**（Zhou 等人，2026，`arXiv:2609.05592`）在 LoopSpeech 实现中采用 `Qwen2.5-Omni-7B` 的 Thinker 和冻结的流式 MOSS-TTS-Realtime，把已经播放的音频反馈给模型，帮助它在被打断后找准进度。
 
 设想一个报数例子：模型提前生成 `"1, 2, 3, 4, 5"`，但扬声器只播到 `"1, 2"` 就被用户插话问“下一个数是几？”。没有自监听的模型以为自己已经说完 `"5"` 而答 `"6"`；Self-Listening 只把**真实已播出的扬声器音频流** $\mathbf{a}^{(\mathrm{play})}_t$ 与用户音频 $\mathbf{a}^{(\mathrm{usr})}_t$、模型文本 $w_t$ 沿回放因果时间线交错回馈：
 
 $$P\!\left(w_t,\, \mathbf{a}^{(\mathrm{sys})}_t \mid \mathcal{H}^{\mathrm{play}}_{<t}\right), \qquad \mathcal{H}^{\mathrm{play}}_{<t} = \Big\{\big(\mathbf{a}^{(\mathrm{usr})}_{\tau},\; \mathbf{a}^{(\mathrm{play})}_{\tau},\; w_{\tau}\big)\Big\}_{\tau=1}^{t-1} \tag{11-8}$$
 
-由于 $\mathbf{a}^{(\mathrm{play})}_{\tau}$ 精确停在 `"2"`，未播出的 `"3, 4, 5"` 从未污染 $\mathcal{H}^{\mathrm{play}}_{<t}$，模型稳稳接答 `"3"`。在专门检验打断锚定的 **AnchorSpeech** 基准（报数、倒计时、拼写中途插话）上，该机制使准确度从 **`7.8%`** 跃升至 **`73.0%`**（`+65.2 pp`），领先商业 `GPT-Realtime-2.1` 超 `29` 个百分点。
+即使 $\mathcal{H}^{\mathrm{play}}_{<t}$ 的文本通道已含 `"3, 4, 5"`，回放通道 $\mathbf{a}^{(\mathrm{play})}_{\tau}$ 仍停在 `"2"`，正确的接答是 `"3"`。在专门检验打断锚定的 **AnchorSpeech** 基准（报数、倒计时、拼写中途插话）上，该机制使准确度从 **`7.8%`** 跃升至 **`73.0%`**（`+65.2 pp`），领先商业 `GPT-Realtime-2.1` 超 `29` 个百分点。
 
 #### 2. 同步语音-语言-动作三通道（DuplexSLA，`arXiv:2605.20755`）
 
-传统原生全双工模型一旦插入外部工具调用便会撕裂语音节奏。**DuplexSLA**（Zhang 等人，2026，`arXiv:2605.20755`，约 7B 主干）在统一的 **`160 ms`** 分块时钟上同步调度三路通道——离散助手语音 $\mathbf{s}_t$、内部文本 $\mathbf{w}_t$ 与限速文本动作/工具流 $\mathbf{u}^{\mathrm{act}}_t$（每块至多 `10` token，零外置 VAD），其单块同步发射分布分解为：
+**DuplexSLA**（Zhang 等人，2026，`arXiv:2605.20755`，约 7B 主干）每 **`160 ms`** 处理三路信号。用户通道输入两个连续音频特征。助手通道输出一个文本锚点 $\mathbf{w}_t$ 和四个离散语音单元 $\mathbf{s}_t$。动作通道 $\mathbf{u}^{\mathrm{act}}_t$ 每块最多输出 `10` 个文本 token。将本块用户输入并入已知上下文，按概率链式法则可分解输出分布，分解顺序不指定实际解码顺序。
 
 $$p\!\left(\mathbf{s}_t,\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{<t}\right) = p\!\left(\mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{<t}\right)\,p\!\left(\mathbf{s}_t \mid \mathbf{h}_{<t},\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t\right) \tag{11-9}$$
 
-看一个具体的 `160 ms` 分块瞬间就能懂：当用户刚说完“查一下明天去东京的航班”，当前块先联合吐出 `[w_t="查东京航班", u_act=search_flight("Tokyo")]`，紧接着在同一拍条件生成发声块 `s_t="好，我帮您查"`——既启动了后台检索，又零冷场接住了话头。在 `DuplexSLA-Bench`（`2,100` 例）上，其话中工具准确度达 **`85.56%`**、平均延迟仅 **`0.64 s`**（较级联基线 `91.33% @ 2.77 s` 提速 **`4.3×`**），回馈词准确度达 **`98.33%`**。
+例如，用户说“查一下明天去东京的航班”后，助手可以边说“好，我帮您查”，边输出工具调用。若调用超过本块预算，余下内容在后续块继续发送。`DuplexSLA-Bench`（`2,100` 例）的 900 个工具用例中，准确率为 **`85.56%`**，平均延迟为 **`0.64 s`**。级联基线为 `91.33% @ 2.77 s`，两者延迟之比约为 **`4.3×`**。在另一项有上下文预填的轮次测试中，回馈词处理准确率为 **`98.33%`**。
 
 #### 3. 免训练运行时动态双工控制（AdaptDuplex，`arXiv:2609.29217`）
 
@@ -708,7 +708,7 @@ $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p
 2. **再看右栏 `(b)` 六大模型的四维分组柱图**：横轴统一标注 **`NemotronLabs VoiceChat`**，四个色柱自左向右依次是停顿克制（金）、平滑接管（蓝）、打断退让（绿）与打断语义分（红）；一眼可见 `dGSLM` 与 `Moshi 7B` 虽有高蓝/绿柱，金柱与红柱却几乎塌底，而右端 `PersonaPlex` 与 `NemotronLabs VoiceChat` 首次把四根柱子整体托起。
 3. **最关键的架构洞察**（结合实验 `E11-16` 审计）：全双工选型没有“全项唯一冠军”，业务团队应按场景在绿色帕累托前沿上取舍——追求极限真人抢答选 `PersonaPlex-7B`，追求沉稳不误抢与高回馈恢复选 `NemotronLabs VoiceChat-11B`。
 
-进一步审视两表与 **图 49**，还能看清 2026 年的**“实现鸿沟（Realization Gap）”诊断**：Lu 等人（`2606.19453`）、ICASSP HumDial（`arXiv:2604.21406`）与 *ConversationalVoice*（`arXiv:2609.08147`）指出，许多标榜全双工的模型在真实微妙重叠与内容驱动插话上依然脆弱，瓶颈在于高纯净双声道自然重叠语料稀缺。
+读两张表与**图 49**，可结合 Lu 等人（`2606.19453`）的工作考察**实现鸿沟（Realization Gap）**。应区分系统测试与训练数据分析。ICASSP HumDial（`arXiv:2604.21406`）用真人双通道对话评测重叠与打断。*ConversationalVoice*（`arXiv:2609.08147`）研究对话分离、重构与扩展后的数据属性，尚未验证下游模型的训练收益。
 
 针对这一短板，**Talking Turns**（`arXiv:2503.01174`）以监督裁判评估轮次衔接与尴尬静默，**WildTurn**（`arXiv:2608.28630`）发布约 `2,981` 小时真实立体声对话与主动轮次控制器，推动评测从合成切片迈向真实野外交互。
 

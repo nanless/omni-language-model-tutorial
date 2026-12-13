@@ -95,7 +95,7 @@ Industry teams often lump VAD-interruptible cascades and native dual-stream mode
 
 1. **L0–L3 Architectural Hierarchy**: Pinpoints which stack layer owns the "when to speak, when to stop" decision.
    - **L0 (External Engineering Control)**: The language model remains half-duplex; full-duplex behavior comes entirely from external VAD, EOT classifiers, AEC, and queue flushes (classic LiveKit / Pipecat cascades). High observability and strict guardrails, at the cost of lost prosody and multi-hop latency.
-   - **L1 (Hidden-State Sidecar Prediction)**: Freezes or lightly tunes the LLM backbone and attaches a duplex state classifier to streaming chunk hidden states—exemplified by **Freeze-Omni** (`2411.00774`) and pluggable **FlexDuo** (`2502.13472`). Preserves text intelligence while pulling turn control into model representations.
+   - **L1 (Dedicated State Prediction)**. **Freeze-Omni** (`2411.00774`) attaches a classifier to model hidden states. The pluggable **FlexDuo** (`2502.13472`) controller instead predicts actions externally from the dialogue history, current state and sliding audio window. It sends control signals and filtered audio to the half-duplex system.
    - **L2 (Token/Chunk-Level Synchronous Dual-Stream)**: User audio $\mathbf{c}^{(\mathrm{usr})}_t$ and system outputs $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ advance together on one clock $t$ without external VAD. Anchor designs include `12.5 Hz` lockstep **Moshi** and **PersonaPlex-7B**, `1 Hz` TDM **MiniCPM-o 4.5**, and codec-free block-streaming **SALMONN-omni** (`2505.17060`, classified as `L2` in Lu et al. `2606.19453`).
    - **L3 (Continuous Shared Dialogue Latent State)**: Skips explicit turn switches and chunking, evolving both speakers continuously inside one shared dyadic latent space; per Lu et al. (`2606.19453`), no published system yet occupies `L3` as of late 2026.
 2. **$T \times I \times R$ Interaction Ontology**: Encodes each conversational event as Timing $T \times$ Intent $I \times$ Response $R$. A soft "mm-hmm" during agent speech maps to `(overlap, backchannel, keep_speaking)`; an urgent "Wait—make it Wednesday" maps to `(overlap, barge_in, yield_and_rollback)`; a mid-clause pause maps to `(gap, hesitation, hold_wait)`.
@@ -342,21 +342,21 @@ In 2026, native full-duplex neural models internalized three of these system pat
 
 #### 1. Neural Self-Listening Anchoring (`arXiv:2609.05592`)
 
-Client-side `conversation.item.truncate` relies on external timestamp alignment. **Self-Listening** (Zhou et al., 2026, `arXiv:2609.05592`, LoopSpeech / `Qwen2.5-Omni-7B`) borrows human bone-conduction auditory feedback to solve the asynchronous anchoring gap natively.
+The client can truncate an unfinished reply with `conversation.item.truncate`. **Self-Listening** (Zhou et al., 2026, `arXiv:2609.05592`) uses the `Qwen2.5-Omni-7B` Thinker and a frozen MOSS-TTS-Realtime synthesizer in LoopSpeech. The model receives playback audio to track how far it got before the interruption.
 
 Consider counting aloud: the model pre-generates `"1, 2, 3, 4, 5"`, yet the speaker plays only `"1, 2"` before the user interrupts asking "What comes next?" Without self-listening, the model believes it finished `"5"` and answers `"6"`. Self-Listening conditions generation strictly on the **actually played speaker stream** $\mathbf{a}^{(\mathrm{play})}_t$ interleaved with user audio $\mathbf{a}^{(\mathrm{usr})}_t$ and text $w_t$:
 
 $$P\!\left(w_t,\, \mathbf{a}^{(\mathrm{sys})}_t \mid \mathcal{H}^{\mathrm{play}}_{<t}\right), \qquad \mathcal{H}^{\mathrm{play}}_{<t} = \Big\{\big(\mathbf{a}^{(\mathrm{usr})}_{\tau},\; \mathbf{a}^{(\mathrm{play})}_{\tau},\; w_{\tau}\big)\Big\}_{\tau=1}^{t-1} \tag{11-8}$$
 
-Because $\mathbf{a}^{(\mathrm{play})}_{\tau}$ stops cleanly at `"2"`, unplayed `"3, 4, 5"` never enter $\mathcal{H}^{\mathrm{play}}_{<t}$ and the model answers `"3"`. On **AnchorSpeech** (counting, countdowns, and spelling under interruption), anchoring accuracy leaps from **`7.8%` to `73.0%`** (`+65.2 pp`), beating commercial `GPT-Realtime-2.1` by over `29` percentage points.
+Even if the text channel in $\mathcal{H}^{\mathrm{play}}_{<t}$ already contains `"3, 4, 5"`, playback $\mathbf{a}^{(\mathrm{play})}_{\tau}$ stops at `"2"`. The correct reply is `"3"`. On **AnchorSpeech** (counting, countdowns, and spelling under interruption), anchoring accuracy leaps from **`7.8%` to `73.0%`** (`+65.2 pp`), beating commercial `GPT-Realtime-2.1` by over `29` percentage points.
 
 #### 2. Synchronized Speech-Language-Action Channels (`DuplexSLA`, `arXiv:2605.20755`)
 
-Splicing external tool calls into a clock-locked audio stream traditionally shatters cadence. **DuplexSLA** (Zhang et al., 2026, `arXiv:2605.20755`, ~7B backbone) aligns three output tracks on one **`160 ms`** chunk clock—assistant speech $\mathbf{s}_t$, internal text $\mathbf{w}_t$, and a rate-limited textual tool/action stream $\mathbf{u}^{\mathrm{act}}_t$ ($\le 10$ tokens/chunk, zero external VAD):
+**DuplexSLA** (Zhang et al., 2026, `arXiv:2605.20755`, ~7B backbone) processes three channels every **`160 ms`**. The user supplies two continuous audio features. The assistant emits one text anchor $\mathbf{w}_t$ and four discrete audio tokens $\mathbf{s}_t$. The action channel $\mathbf{u}^{\mathrm{act}}_t$ emits at most `10` text tokens per chunk. Include the current user input in the known context. The probability chain rule below factors the joint output distribution without specifying the decoding order.
 
 $$p\!\left(\mathbf{s}_t,\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{<t}\right) = p\!\left(\mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t \mid \mathbf{h}_{<t}\right)\,p\!\left(\mathbf{s}_t \mid \mathbf{h}_{<t},\, \mathbf{w}_t,\, \mathbf{u}^{\mathrm{act}}_t\right) \tag{11-9}$$
 
-Watch one `160 ms` chunk in action: as the user finishes "Check tomorrow's flights to Tokyo," the chunk jointly emits `[w_t="check Tokyo flights", u_act=search_flight("Tokyo")]` and immediately conditions speech `s_t="Sure, checking now"` on the same beat—launching backend search with zero dead air. On `DuplexSLA-Bench` (`2,100` cases), it hits **`85.56%`** tool accuracy at **`0.64 s`** latency (**`4.3×`** faster than cascaded `91.33% @ 2.77 s`) and **`98.33%`** backchannel accuracy.
+For example, the assistant can start saying “Sure, I’ll check” while emitting a tool call for tomorrow’s flights to Tokyo. Calls that exceed the chunk budget continue in later chunks. On the 900 tool cases in `DuplexSLA-Bench` (`2,100` cases overall), accuracy was **`85.56%`** with **`0.64 s`** average delay. The cascade scored `91.33% @ 2.77 s`, taking about **`4.3×`** as long. A separate turn-taking test with context prefill reported **`98.33%`** backchannel accuracy.
 
 #### 3. Training-Free Runtime Logit-Bias Control (`AdaptDuplex`, `arXiv:2609.29217`)
 
@@ -712,7 +712,7 @@ The [VoiceChat report, Table 1](https://arxiv.org/html/2609.21967v1) gives 81.5%
 2. **Compare panel `(b)`'s 4D grouped bars across six models**: From left to right in each cluster—`CANDOR Pause Hold` (gold), `Smooth TOR` (blue), `Interrupt TOR` (green), and `Post-barge-in semantic quality (/5)` (rust). Early `dGSLM` and `Moshi 7B` tower on blue/green bars while collapsing on gold/rust; `PersonaPlex` and `NemotronLabs VoiceChat` lift all four bars together for the first time.
 3. **Apply `E11-16`'s Pareto takeaway**: No single model wins every axis—choose `PersonaPlex-7B` for sub-100 ms responsiveness, or `NemotronLabs VoiceChat-11B` for maximal pause restraint and `93.0%` backchannel resumption.
 
-Looking past benchmarks, Lu et al. (`2606.19453`), ICASSP HumDial (`arXiv:2604.21406`), and *ConversationalVoice* (`arXiv:2609.08147`) diagnose a 2026 **"Realization Gap"**: many full-duplex models remain brittle under subtle real overlaps and content-driven barge-ins because clean stereo natural-overlap training data is scarce.
+When reading the two tables and **Figure 49**, consider the **Realization Gap** alongside the work of Lu et al. (`2606.19453`). ICASSP HumDial (`arXiv:2604.21406`) evaluates overlaps and interruptions in real dual-channel conversations. *ConversationalVoice* (`arXiv:2609.08147`) evaluates data properties after separation, reconstruction and expansion. Its downstream training effects remain untested.
 
 To close that gap, **Talking Turns** (`arXiv:2503.01174`) scores turn transitions and awkward silences via a supervised judge, while **WildTurn** (`arXiv:2608.28630`) releases ~`2,981` hours of real stereo dialogues plus a proactive turn controller.
 
