@@ -171,6 +171,9 @@ def save_with_provenance(
 
     chapter, report_rel = _report_rel_for_png(out_path.name)
     gen_inputs = _compute_generator_inputs()
+    if out_path.name.startswith("fig26_"):
+        from scripts.asr_plot_data import INPUTS
+        gen_inputs.update({rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in INPUTS})
     script_sha256 = gen_inputs[script_rel]
     script_digest16 = script_sha256[:16]
 
@@ -2585,16 +2588,9 @@ def make_fig26_ch05_open_asr_frontier() -> Path:
     add_takeaway_suptitle(fig, "开源 ASR 呈现精度–吞吐双极前沿，轻量 TDT/CTC 吞吐领先大模型数十倍")
 
     ax = axes[0]
-    entries = [
-        ("Qwen3-ASR-1.7B", 5.59, PALETTE["teal"]),
-        ("Canary-Qwen-2.5B", 5.63, PALETTE["blue"]),
-        ("Granite-Speech-3.3-8B", 5.85, PALETTE["blue"]),
-        ("Parakeet-TDT-0.6B v2", 6.05, PALETTE["ochre"]),
-        ("Phi-4-Multimodal (5.6B)", 6.14, PALETTE["plum"]),
-        ("Parakeet-TDT-0.6B v3", 6.32, PALETTE["ochre"]),
-        ("Whisper-large-v3 (1.55B)", 7.44, PALETTE["slate"]),
-        ("Whisper-v3-turbo (809M)", 7.83, PALETTE["rust"]),
-    ]
+    from scripts.asr_plot_data import points
+    series = points()
+    entries = [(name, wer, PALETTE[color]) for name, _, wer, color, _, _ in series]
     names = [e[0] for e in entries][::-1]
     wers = [e[1] for e in entries][::-1]
     cols = [e[2] for e in entries][::-1]
@@ -2608,30 +2604,22 @@ def make_fig26_ch05_open_asr_frontier() -> Path:
     ax.grid(True, axis="x")
 
     ax = axes[1]
-    pareto_pts = [
-        ("Parakeet-TDT v2 (0.6B)", 3386.02, 6.05, PALETTE["ochre"], "D", (-94, 40)),
-        ("Parakeet-TDT v3 (0.6B)", 3332.74, 6.32, PALETTE["ochre"], "s", (-134, -22)),
-        ("Canary-Qwen-2.5B", 418.28, 5.63, PALETTE["blue"], "o", (-46, -34)),
-        ("Whisper-v3-turbo", 200.0, 7.83, PALETTE["rust"], "^", (12, -2)),
-        ("Whisper-large-v3", 145.51, 7.44, PALETTE["slate"], "v", (12, -4)),
-        ("Granite-Speech-3.3-8B", 31.0, 5.85, PALETTE["plum"], "P", (10, -4)),
-    ]
+    pareto_pts = [(name, speed, wer, PALETTE[color], marker, offset)
+                  for name, speed, wer, color, marker, offset in series]
     for lbl, rtfx, wer, col, mk, offs in pareto_pts:
         ax.scatter([rtfx], [wer], color=col, marker=mk, s=86, edgecolor="#111111", zorder=5)
         ax.annotate(lbl, (rtfx, wer), textcoords="offset points", xytext=offs, fontsize=8.1,
                     arrowprops={"arrowstyle": "-", "color": "#666666", "lw": 0.65})
     ax.plot([418.28, 3386.02], [5.63, 6.05], color=PALETTE["teal"], linestyle="--", linewidth=1.8,
             label="Legacy 8-Set 精度–吞吐前沿")
-    ax.axhline(5.59, color=PALETTE["teal"], linestyle=":", linewidth=1.35,
-               label="Qwen3-ASR-1.7B (5.59%, 另报批吞吐)")
     ax.text(0.025, 0.965,
-            "2026 9-Set 新协议（不可跨口径直比）：\nCohere Transcribe 2 (4.97%, 8,718×)\nGranite 5.0 TurboCTC (21,435×)",
+            "新版：九集 WER，七公开集 H200 吞吐\nCohere Transcribe 2 (4.97%, 8,718×)\nGranite 5.0 TurboCTC (21,435×)",
             transform=ax.transAxes, ha="left", va="top", fontsize=8.0, color=PALETTE["slate"],
             bbox={"boxstyle": "round,pad=0.22", "facecolor": "#F6F4EE", "edgecolor": PALETTE["slate"], "lw": 0.65})
     add_better_corner(ax, "up-right", "↗ 右上更优（更快 + 更准）")
     ax.set_xscale("log")
-    ax.set_xlim(20, 7200)
-    ax.set_ylim(4.78, 8.60)
+    ax.set_xlim(30, 7200)
+    ax.set_ylim(4.10, 8.60)
     ax.invert_yaxis()
     ax.set_xlabel("推理速度倍率 RTFx（越高越快，对数刻度）")
     ax.set_ylabel("Legacy 8-Set 宏平均 WER（%，向上更优）")
@@ -2640,7 +2628,7 @@ def make_fig26_ch05_open_asr_frontier() -> Path:
     ax.legend(loc="lower left", fontsize=8.0, frameon=True)
 
     fig.text(0.5, 0.01,
-             "注：主图严格采用 Hugging Face Open ASR Legacy 8-Set 同口径历史基准；2026-12 新 9-Set 协议（含 URGENT24）见第 5 章表 5-2。",
+             "主图：Open ASR 经典八集，A100，论文表 3 中的六个模型。灰框列出另一套协议，不参与排序。",
              ha="center", fontsize=8.0, color="#5A554D")
 
     metrics = {

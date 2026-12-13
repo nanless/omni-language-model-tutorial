@@ -2744,31 +2744,19 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
 
     # (a) Open ASR Leaderboard: RTFx (log x, higher better) vs Avg WER % (lower better -> inverted y!)
     ax = axes[0, 0]
-    asr_entries = [e for e in snap["matrix_1_open_asr_leaderboard"]["entries"] if e["rtfx"] is not None]
-    asr_offsets = {
-        "NVIDIA Canary-Qwen-2.5B": (-132, 16),
-        "IBM Granite-Speech-3.3-8B": (10, -26),
-        "NVIDIA Parakeet-TDT-0.6B v2": (-138, 34),
-        "NVIDIA Parakeet-TDT-0.6B v3": (-140, -26),
-        "OpenAI Whisper-large-v3": (-118, -4),
-        "OpenAI Whisper-large-v3-turbo": (10, -4),
-    }
-    for e in asr_entries:
-        is_tdt = "Parakeet" in e["model"]
-        col = PALETTE["teal"] if is_tdt else (PALETTE["blue"] if "Canary" in e["model"] else PALETTE["slate"])
-        ax.scatter([e["rtfx"]], [e["avg_wer_pct"]], s=90, color=col, edgecolor="#111111", zorder=5)
-        dx, dy = asr_offsets.get(e["model"], (8, 6))
-        short = e["model"].replace("NVIDIA ", "").replace("OpenAI ", "").replace("IBM ", "")
-        ax.annotate(f"{short}\n({e['avg_wer_pct']:.2f}%, {e['rtfx']:.0f}×)",
-                    xy=(e["rtfx"], e["avg_wer_pct"]), textcoords="offset points", xytext=(dx, dy),
+    from scripts.asr_plot_data import INPUTS, points
+    asr_entries = points(snap_root)
+    for name, speed, wer, color, marker, offset in asr_entries:
+        col = PALETTE[color]
+        ax.scatter([speed], [wer], s=90, color=col, marker=marker, edgecolor="#111111", zorder=5)
+        ax.annotate(f"{name}\n({wer:.2f}%, {speed:g}×)",
+                    xy=(speed, wer), textcoords="offset points", xytext=offset,
                     fontsize=8.2, color=col,
                     arrowprops={"arrowstyle": "-", "color": col, "lw": 0.65, "alpha": 0.7})
     ax.plot([418.28, 3386.02], [5.63, 6.05], color=PALETTE["teal"], linestyle="--", linewidth=1.7, label="ASR 速度-精度帕累托前沿")
-    ax.axhline(5.59, color=PALETTE["rust"], linestyle=":", linewidth=1.4,
-               label="Qwen3-ASR-1.7B (5.59%, 速度未测)")
     add_better_corner(ax, "up-right", "↗ 右上更优")
     ax.set_xscale("log")
-    ax.set_xlim(18, 7200)
+    ax.set_xlim(30, 7200)
     ax.set_ylim(4.65, 8.65)
     ax.invert_yaxis()
     ax.set_xlabel("推理加速比 RTFx（对数刻度，越右越快）")
@@ -2916,12 +2904,14 @@ def make_fig67_ch13_sota_pareto_2026_12() -> tuple[Path, dict[str, Any]]:
         {
             "snapshot_date": snap_root["snapshot_date"],
             "asr_count": len(asr_entries),
+            "asr_pairs": [{"model": name, "rtfx": speed, "macro_wer_pct": wer}
+                          for name, speed, wer, *_ in asr_entries],
             "understanding_count": len(u_entries),
             "tts_count": len(tts_pick),
             "codec_count": len(cod_entries),
         },
         seed=None,
-        extra_inputs=(SNAPSHOT_REL,),
+        extra_inputs=INPUTS,
     )
 
 

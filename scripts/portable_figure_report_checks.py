@@ -6,7 +6,7 @@ Design philosophy (modeled on the sister microphone-array-signal-processing tuto
   quantitative fig00-fig87 + fig57b/fig80b/fig82b + 67 palette-quantized concept
   fig88-fig154; 158 EN PNGs; 91 strict per-figure JSON numerical reports), exact
   filenames, exact source scripts, exact dependency input sets, exact deterministic
-  seeds, and all 600 per-report numeric field/type schema paths are hardcoded
+  seeds, and all 642 per-report numeric field/type schema paths are hardcoded
   publication baselines rather than inferred from directory globs.
 - End-to-end cryptographic provenance verification: verifies PNG headers, Pillow
   integrity, dimensions, palette quantization, exact tEXt provenance keys, and
@@ -153,6 +153,14 @@ class FigureContract:
     expected_inputs: tuple[str, ...]
 
 
+ASR_TABLE_INPUTS = (
+    "reports/benchmark_sources.json",
+    "reports/snapshots/2026-12.json",
+    "scripts/asr_plot_data.py",
+    "scripts/benchmark_evidence.py",
+    "scripts/book_manifest.json",
+)
+
 FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(0, 'fig00_omni_overview.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure00_omni_overview.json', 2026, PART1_INPUTS),
     FigureContract(1, 'fig01_ch00_sampling_aliasing.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure01_ch00_sampling_aliasing.json', None, PART1_INPUTS),
@@ -180,7 +188,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(23, 'fig23_ch04_moe_active_params.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure23_ch04_moe_active_params.json', None, PART1_INPUTS),
     FigureContract(24, 'fig24_ch04_omni_model_landscape.png', 'quant', 'scripts/make_quant_part1.py', 'ch04', 'codes/chapters/ch04/reports/figure24_ch04_omni_model_landscape.json', None, PART1_INPUTS),
     FigureContract(25, 'fig25_ch05_ctc_vs_aed_wer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure25_ch05_ctc_vs_aed_wer.json', None, PART1_INPUTS),
-    FigureContract(26, 'fig26_ch05_open_asr_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json', None, PART1_INPUTS),
+    FigureContract(26, 'fig26_ch05_open_asr_frontier.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure26_ch05_open_asr_frontier.json', None, tuple(sorted((*PART1_INPUTS, *ASR_TABLE_INPUTS)))),
     FigureContract(27, 'fig27_ch05_rnnt_streaming_latency.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure27_ch05_rnnt_streaming_latency.json', None, PART1_INPUTS),
     FigureContract(28, 'fig28_ch05_post_asr_stabilizer.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure28_ch05_post_asr_stabilizer.json', 2026, PART1_INPUTS),
     FigureContract(29, 'fig29_ch05_s2st_waitk_lagging.png', 'quant', 'scripts/make_quant_part1.py', 'ch05', 'codes/chapters/ch05/reports/figure29_ch05_s2st_waitk_lagging.json', None, PART1_INPUTS),
@@ -222,7 +230,7 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(64, 'fig64_ch12_edge_llamacpp_ram_latency.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure64_ch12_edge_llamacpp_ram_latency.json', None, PART2_INPUTS),
     FigureContract(65, 'fig65_ch13_wer_normalizer_bias.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure65_ch13_wer_normalizer_bias.json', None, PART2_INPUTS),
     FigureContract(66, 'fig66_ch13_proxy_vs_human_mos.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure66_ch13_proxy_vs_human_mos.json', None, PART2_INPUTS),
-    FigureContract(67, 'fig67_ch13_sota_pareto_2026_12.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json', None, PART2_SNAPSHOT_INPUTS),
+    FigureContract(67, 'fig67_ch13_sota_pareto_2026_12.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure67_ch13_sota_pareto_2026_12.json', None, tuple(sorted((*PART2_INPUTS, *ASR_TABLE_INPUTS)))),
     FigureContract(68, 'fig68_ch13_license_4layer_risk.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json', None, PART2_LOCKFILE_INPUTS),
     FigureContract(69, 'fig69_ch14_se_asr_opd_oa.png', 'quant', 'scripts/make_quant_part2.py', 'ch15', 'codes/chapters/ch15/reports/figure69_ch14_se_asr_opd_oa.json', 1403, PART2_INPUTS),
     FigureContract(70, 'fig70_ch14_foa_spatial_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch15', 'codes/chapters/ch15/reports/figure70_ch14_foa_spatial_collapse.json', 1408, PART2_INPUTS),
@@ -699,6 +707,27 @@ def _oracle_fig22(m: dict[str, Any], _root: Path) -> None:
     )
 
 
+# Independent transcription of Table 3, https://arxiv.org/html/2510.06961v1.
+# The June model card and the December H200 results use different test suites.
+_ASR_TABLE_3 = [
+    {"model": name, "macro_wer_pct": wer, "rtfx": speed}
+    for name, wer, speed in (
+        ("Canary-Qwen-2.5B", 5.63, 418.28),
+        ("Granite-Speech-3.3-8B", 5.74, 145.42),
+        ("Phi 4 Multimodal Instruct", 6.02, 151.1),
+        ("Parakeet-TDT v2", 6.05, 3386.02),
+        ("Parakeet-TDT v3", 6.32, 3332.74),
+        ("Whisper-large-v3", 7.44, 145.51),
+    )
+]
+
+
+def _oracle_fig26(m: dict[str, Any], _root: Path) -> None:
+    _close(m["rtfx_pareto"], _ASR_TABLE_3, "fig26/rtfx_pareto")
+    ranking = [{k: row[k] for k in ("model", "macro_wer_pct")} for row in _ASR_TABLE_3]
+    _close(m["open_asr_ranking"], ranking, "fig26/open_asr_ranking")
+
+
 def _oracle_fig27(m: dict[str, Any], _root: Path) -> None:
     rows = m["x_asr_chunk_eval"]
     _require(len(rows) == 5, "fig27: expected 5 chunk sizes")
@@ -979,7 +1008,8 @@ def _oracle_fig67(m: dict[str, Any], root: Path) -> None:
     qwen = [row for row in legacy if row["model"] == "Qwen3-ASR-1.7B"]
     _require(len(qwen) == 1 and qwen[0]["suite"] == "legacy_8set" and qwen[0]["rtfx"] is None,
              "fig67: missing eight-set speed cannot be replaced with a different suite")
-    _close(sum(row["rtfx"] is not None for row in legacy), m["asr_count"], "fig67/measured_pairs")
+    _close(m["asr_pairs"], _ASR_TABLE_3, "fig67/asr_pairs")
+    _close(len(m["asr_pairs"]), m["asr_count"], "fig67/measured_pairs")
     _require(
         0 < m["asr_count"] <= len(matrices["matrix_1_open_asr_leaderboard"]["entries"]),
         "fig67: asr_count exceeds live snapshot entries",
@@ -1313,6 +1343,7 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     18: _oracle_fig18,
     20: _oracle_fig20,
     22: _oracle_fig22,
+    26: _oracle_fig26,
     27: _oracle_fig27,
     31: _oracle_fig31,
     37: _oracle_fig37,
@@ -2542,6 +2573,8 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     """,
     67: """
         i:/asr_count
+        f:/asr_pairs/*/macro_wer_pct
+        f:/asr_pairs/*/rtfx
         i:/codec_count
         i:/tts_count
         i:/understanding_count
