@@ -1,7 +1,8 @@
-"""Build a bilingual reading list for exercise review, without running answers.
+"""Build a bilingual reading list. Run answers only when explicitly requested.
 
 The source prompt pins the paper input. A CLI command is a companion and may
-include additional inputs. --transfer runs independent changes of conditions.
+include additional inputs. --verify checks named companion fields against
+independent expectations. --transfer runs independent changes of conditions.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.check_exercise_catalog import suites
+from scripts.check_exercise_catalog import suites, to_jsonable
 from scripts.manifest_utils import authored_chapters
 
 ANCHOR = re.compile(r'<a id="(e\d+-\d+)"></a>')
@@ -84,17 +85,52 @@ def exercises():
         raise ValueError(f"Unmapped prompts: {sorted(set(zh) | set(en))}")
 
 
+def verified_exercises(selected=None):
+    """Run each selected callback once, including merged Appendix B cases."""
+    from scripts.exercise_numeric_checks import CASES, verify_result
+
+    cards = list(exercises())
+    by_key = {card["book"] or card["cli"]: card for card in cards}
+    mismatch = set(by_key) ^ set(CASES)
+    if mismatch or len(by_key) != len(cards):
+        raise ValueError(f"Duplicate exercise or checkpoint set mismatch: {sorted(mismatch)}")
+    if selected is not None and selected not in by_key:
+        raise ValueError(f"No checkpoint for {selected}")
+    needed = {selected} if selected is not None else set(by_key)
+    for _, cli in suites():
+        for spec in cli.specs:
+            keys = [key for key in spec.textbook_ids or (spec.id,) if key in needed]
+            if not keys:
+                continue
+            result, _ = cli.run_spec(spec)
+            result = to_jsonable(result)
+            for key in keys:
+                card = by_key[key]
+                if card["cli"] != spec.id:
+                    raise ValueError(f"Exercise {key} mapped to the wrong CLI")
+                yield {
+                    "id": key, "book": card["book"], "cli": card["cli"],
+                    "mode": card["mode"], "shared_cli": card["shared_cli"],
+                    "source": {lang: card[lang]["source"] for lang in ("zh", "en")} if card["book"] else None,
+                    "command": card["primary_command"] or card["extension_command"],
+                    **verify_result(key, result),
+                }
+                needed.remove(key)
+    if needed:
+        raise ValueError(f"Unverified exercises: {sorted(needed)}")
+
+
 def transfer_cases():
     """Analytic controls. Each row gives inputs, observation and external expectation."""
     from codes.chapters.ch01.core.rate_mismatch import dpi_prosody_bottleneck_loss
     from codes.chapters.ch03.core.vq_rvq_fsq import codec_bitrate_bps
     from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
+    from scripts.exercise_transfer_checks import alternate_inputs
 
-    baseline = run_first_omni_lab(pool=2, quiet=True)
     for pool in (1, 3, 8):
         actual = run_first_omni_lab(pool=pool, quiet=True)
         yield ("00a", f"pool={pool}", "first_group_ms", actual["first_group_ms"], 25 + 10 * (pool - 1))
-        yield ("00a", f"pool={pool}", "frame_buf_ms", actual["frame_buf_ms"], baseline["frame_buf_ms"] * pool / 2)
+        yield ("00a", f"pool={pool}", "frame_buf_ms", actual["frame_buf_ms"], 10 * pool)
     for p in (.25, .5, .75):
         actual = dpi_prosody_bottleneck_loss(p_irony=p, acoustic_error=0, asr_error=0)
         # The Bayes text-only decoder flips its decision when sarcasm becomes more likely.
@@ -107,13 +143,31 @@ def transfer_cases():
         yield ("E03-11", f"V={vocabulary}", "fixed_bps", 25 * math.ceil(actual / 25),
                25 * (vocabulary - 1).bit_length())
 
+    yield from alternate_inputs()
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Include bilingual inputs and review provenance.")
-    parser.add_argument("--transfer", action="store_true", help="Run independent transfer probes only.")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--transfer", action="store_true", help="Run independent transfer probes only.")
+    action.add_argument("--verify", action="store_true", help="Execute named field checks for every book and CLI-only key.")
     parser.add_argument("--id", help="Select a book ID, or a CLI-only key for an extension.")
     args = parser.parse_args()
+    if args.verify:
+        try:
+            rows = list(verified_exercises(args.id))
+        except ValueError as error:
+            parser.error(str(error))
+        if args.json:
+            print(json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False))
+        else:
+            print(f"{len(rows)} rows, {len({r['cli'] for r in rows})} CLI keys, "
+                  f"{sum(len(r['checks']) for r in rows)} field checks")
+            print(dict(Counter(row["basis"] for row in rows)))
+            if args.id:
+                print(json.dumps(rows[0], ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
     if args.transfer:
         cases = [case for case in transfer_cases() if not args.id or case[0] == args.id]
         if not cases:

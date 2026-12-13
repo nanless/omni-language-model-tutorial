@@ -1,0 +1,123 @@
+"""Validate the complete exercise ledger and reject plausible false matches."""
+from collections import Counter
+import json
+import math
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+
+from codes.chapters.ch04 import chapter04_experiments as schedule
+from scripts.exercise_numeric_checks import CASES, verify_result
+from scripts.review_exercises import transfer_cases, verified_exercises
+
+
+class ExerciseChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = list(verified_exercises())
+
+    def test_complete_registry_and_distinct_merged_fields(self):
+        self.assertEqual(len(self.rows), 342)
+        self.assertEqual(len({r["cli"] for r in self.rows}), 338)
+        by_id = {r["id"]: r for r in self.rows}
+        self.assertEqual(len(by_id), len(self.rows))
+        self.assertEqual(set(by_id), set(CASES))
+        self.assertEqual({r["id"] for r in self.rows if r["source"] is None},
+                         {f"E09-{i:02}" for i in range(9, 13)})
+        self.assertEqual(by_id["E21-10"]["cli"], "E21-06")
+        self.assertEqual(by_id["E22-06"]["cli"], "22.6")
+        seen = set()
+        for row in self.rows:
+            self.assertTrue(row["checks"])
+            for evidence in row["checks"]:
+                pair = row["cli"], evidence["field"]
+                self.assertNotIn(pair, seen)
+                seen.add(pair)
+        self.assertGreaterEqual(len(seen), 751)
+        json.dumps(self.rows, ensure_ascii=False, allow_nan=False)
+
+    def test_misplaced_fields_wrong_units_and_missing_data(self):
+        for key, invalid in [
+            ("E01-08", dict(true_rtf=12/25, fake_window_rtf=12/10, backlog_after_60s_s=12)),
+            ("E03-11", dict(mimi_6cb_kbps=.825, mimi_16cb_kbps=2.2, qwen3_tts_12hz_bps=2.2)),
+            ("E04-01", dict(worked_example={"flatten": {"global_steps": 4800}, "delay": {"global_steps": 315}},
+                            flatten_steps=4800, delay_steps=315)),
+            ("E11-15", dict(voicechat_serial_dead_air_ms=1580)),
+            ("E17-07", dict(clean_ber=False, clean_p_value=2**-16)),
+            ("E20-01", dict(ref_probs=[math.nan, .244728, .090031])),
+            ("E21-02", dict(echo_healthy_power=10**(-2.4), echo_bypass_power=10**(-.3))),
+        ]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                verify_result(key, invalid)
+
+    def test_wrong_input_cannot_pass_just_by_matching_the_first_frame_lag(self):
+        fn = schedule.compare_ar_patterns
+        with patch.object(schedule, "compare_ar_patterns", wraps=fn) as spy:
+            default = schedule._run_e04_01()
+        self.assertEqual(spy.call_args_list[0].kwargs, dict(n_frames=100, n_codebooks=8, frame_rate_hz=12.5))
+        self.assertEqual(spy.call_args_list[1].kwargs["n_frames"], 300)
+        verify_result("E04-01", default)
+
+        def injected(**kwargs):
+            if kwargs["n_frames"] == 100:
+                kwargs["n_frames"] = 101
+            return fn(**kwargs)
+
+        with patch.object(schedule, "compare_ar_patterns", injected):
+            mutated = schedule._run_e04_01()
+        # The altered input must propagate. A constant answer would not detect the extra frame.
+        self.assertEqual(mutated["worked_example"]["delay"]["global_steps"], 108)
+        with self.assertRaisesRegex(ValueError, "E04-01"):
+            verify_result("E04-01", mutated)
+
+    def test_transfer_includes_all_designated_rows(self):
+        counts = Counter()
+        for key, scenario, field, actual, expected in transfer_cases():
+            with self.subTest(key=key, scenario=scenario, field=field):
+                self.assertAlmostEqual(actual, expected, places=9)
+            counts[key] += 1
+        self.assertTrue({"E13-01", "E15-09"} <= counts.keys())
+        self.assertTrue({r["id"] for r in self.rows if r["mode"] == "transfer"} <= counts.keys())
+
+    def test_prompt_inputs_are_distinct_from_default_companions(self):
+        values = {key: [] for key in ("E13-01", "E15-09")}
+        for key, _, _, observed, _ in transfer_cases():
+            if key in values:
+                values[key].append(observed)
+        self.assertAlmostEqual(values["E13-01"][0], 295.22, places=2)
+        self.assertAlmostEqual(values["E15-09"][0] * 1000, .3807, places=4)
+
+    def test_mask_rate_deviation(self):
+        row = next(row for row in self.rows if row["id"] == "E16-08")
+        cosine = next(r["observed"] for r in row["checks"] if r["field"] == "cosine_tau050_mask_prob")
+        self.assertAlmostEqual(cosine, 1 - math.sqrt(.5), places=4)
+        # A 0.0037 discrepancy is just over one standard error for 20,000 draws.
+        z = (.4037 - .4) / math.sqrt(.4 * .6 / 20000)
+        self.assertAlmostEqual(z, 1.07, places=2)
+        z_cos = (.2946 - cosine) / math.sqrt(cosine * (1 - cosine) / 20000)
+        self.assertAlmostEqual(z_cos, .53, places=2)
+        for folder in ("chapters", "chapters_en"):
+            path = next((Path(__file__).resolve().parents[1] / folder).glob("16_*.md"))
+            section = path.read_text(encoding="utf-8").split('id="e16-08"')[1].split('id="e16-09"')[0]
+            self.assertIn("1.07", section)
+            self.assertIn("0.53", section)
+
+    def test_pooled_pitch_mean_not_rounded_speaker_prior(self):
+        tones = []
+        for i in range(20):
+            u = i / 19
+            tones.extend([220., 150 + 85*u, 165 - 65*math.sin(math.pi*u) + 15*u, 250 - 120*u])
+        mean = math.fsum(tones) / 80
+        self.assertAlmostEqual(mean, 183.9446, places=4)
+
+        def error(hz):
+            residuals = [1200 * math.log2(.15 + .85 * hz / f) for f in tones]
+            return math.sqrt(math.fsum(x*x for x in residuals) / 80)
+
+        observed = next(row for row in self.rows if row["id"] == "E21-03")["checks"][0]["observed"]
+        self.assertAlmostEqual(error(mean), observed, places=2)
+        self.assertGreater(error(185) - observed, 1)
+        for folder in ("chapters", "chapters_en"):
+            path = next((Path(__file__).resolve().parents[1] / folder).glob("21_*.md"))
+            section = path.read_text(encoding="utf-8").split('id="e21-03"')[1].split('id="e21-04"')[0]
+            self.assertIn("183.9446", section)
