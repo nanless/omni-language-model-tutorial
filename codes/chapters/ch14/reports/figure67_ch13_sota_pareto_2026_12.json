@@ -4,7 +4,7 @@
   "chapter": "ch14",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
+  "source_script_sha256": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "reports/benchmark_sources.json": "76b615b190ab125cc63cd6eeb9743e8cc06fd90b18a360be3b441654485abe4d",
@@ -13,7 +13,7 @@
     "scripts/benchmark_evidence.py": "f93fe76920d008a1b1493e890804765c5572dacb46edcb4f865c188a8b6b92ec",
     "scripts/book_manifest.json": "87fa20137407f83bd5da128576e4edd3ee50e8a9548e33c5015294d5bb69681b",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
+    "scripts/make_quant_part2.py": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {

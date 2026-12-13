@@ -3217,7 +3217,7 @@ def make_fig70_ch14_foa_spatial_collapse() -> tuple[Path, dict[str, Any]]:
     ax_r.plot(jit_deg, psi_theory, color=PALETTE["blue"], linewidth=2.4,
               label="理论伪扩散度 $\\psi(\\Delta\\phi) = 1 - \\mathrm{sinc}^2(\\Delta\\phi)$")
     ax_r.scatter(jit_pts, psi_emp, color=PALETTE["rust"], s=76, edgecolor="#111111", zorder=6,
-                 label="4 通道独立 RVQ 编码实测")
+                 label="独立相位扰动仿真（4,000 次）")
     psi_90 = 1.0 - (2.0 / math.pi) ** 2
     ax_r.annotate(f"90° 独立相位抖动：\n$\\psi = 1 - 4/\\pi^2 = {psi_90:.4f}$\n干声被扭曲成“强混响大厅”!",
                   xy=(90.0, psi_90), xytext=(22.0, 0.42), fontsize=8.2, color=PALETTE["rust"],

@@ -907,7 +907,7 @@
     "4 轮": "4 Passes",
     "4 通道 FOA (AmbiX)": "4-Ch FOA (AmbiX)",
     "4 通道一阶 (W, Y, Z, X) · AmbiX": "4-Ch 1st-Order (W, Y, Z, X) · AmbiX",
-    "4 通道独立 RVQ 编码实测": "Measured 4-Channel Independent RVQ Coding",
+    "独立相位扰动仿真（4,000 次）": "Simulated phase jitter (4,000 draws)",
     "4 麦同源时钟 ULA": "4-Mic Sync ULA",
     "4-bit\n量化": "4-bit\nQuant",
     "4. C-Former (CIF)\n(自适应变长压缩)": "4. C-Former (CIF)\n(Adaptive Variable-Length)",

@@ -4,7 +4,7 @@
   "chapter": "ch17",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
+  "source_script_sha256": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "5d962642b7ca973a8daf23750702f867cb76db4dcc4ebe7b2c9a880af583a1c2",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
@@ -14,7 +14,7 @@
     "codes/chapters/ch17/core/spoof_tdcf_hysteresis.py": "a2c906d79855912f6122436ded312cb7ffe532303e0c5493dc4a461b2049798e",
     "codes/chapters/ch17/core/watermark_forgery_toy.py": "248b513f29555112f5e7bcbab63d45b22540d9a4e9d2841949dda195d8d1b53f",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
+    "scripts/make_quant_part2.py": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {
