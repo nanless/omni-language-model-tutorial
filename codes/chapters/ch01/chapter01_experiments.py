@@ -430,8 +430,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e01_05,
         section="§1.2.2",
         kernel="ch01/core/rate_mismatch.py",
-        try_it_zh="对比同为 800 bps 的 WavTokenizer（40 Hz 单码本）与 DualCodec（12.5 Hz 6 码本）的时间步开销差异。",
-        try_it_en="Compare 800 bps WavTokenizer (40 Hz 1-cb) vs. DualCodec (12.5 Hz 6-cb) temporal step counts.",
+        try_it_zh="WavTokenizer 每秒 40 帧，单码本为 480 bps。DualCodec 每秒 12.5 帧，六码本合计 800 bps。比较 2 秒音频各需多少个时间步。",
+        try_it_en="Compare the time steps for two seconds of audio with WavTokenizer (40 Hz, one codebook, 480 bps) and DualCodec (12.5 Hz, six codebooks, 800 bps).",
     ),
     ExerciseSpec(
         id="E01-06",

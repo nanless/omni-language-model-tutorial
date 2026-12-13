@@ -141,7 +141,7 @@ $$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 
 紧接着，6 层深度主干在帧内串行跑 $8$ 微步——先预测**第 3 帧的语义码 `c_{3,1}`（`CB1`）**，再预测**第 2 帧的声学残差 `c_{2,2..8}`（`CB2..CB8`）**，首帧完整等待仅 $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$（比线性延迟直省 $480\ \mathrm{ms}$）。记下这个结构：§4.3.1 中 **Qwen3-Omni 的 5 层 MTP 子网**本质上就是 Moshi Depth Transformer 的直系近亲！
 
-独立权重的代价是带宽压力（`E04-04`）：6 层网络从共享的 $75.5\ \mathrm{M}$ 膨胀为 8 路独立的 $604.0\ \mathrm{M}$。此外，**MoshiVis**（`2503.15633`）以 206M 门控交叉注意力把 SigLIP 视觉编码器挂入冻结 Moshi，拓展至实时视觉全双工。
+独立权重的代价是带宽压力（`E04-04`）：6 层网络从共享的 $75.5\ \mathrm{M}$ 膨胀为 8 路独立的 $604.0\ \mathrm{M}$。此外，**MoshiVis**（`2503.15633`）冻结取自 PaliGemma 的视觉编码器和 Moshi 语音主干，用约 206M 参数的适配模块经门控交叉注意力融合图像信息。
 
 下表汇总五种方案在 $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ 下的精确对比（`E04-01`、`E04-05`）：
 
@@ -204,7 +204,7 @@ $$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 
 $$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
 
-早期工作如 **Unified-IO 2**（`2312.17172`）、**SpeechGPT**（`2305.11000`）与 **AnyGPT**（`2402.12226`）大多采用整段切换——先吐完一整段文字再吐整段语音，首包拖到数秒。随后的演进（同期还有 **SpeechGPT 2.0** 与 **MOSS-Speech** `2510.00499`）沿一条清晰的**瓶颈破解链**展开：
+**Unified-IO 2**（`2312.17172`）把不同模态编码到共享空间。**SpeechGPT**（`2305.11000`）与 **AnyGPT**（`2402.12226`）用离散表示处理语音。若系统必须先生成整段文字才开始发声，首包就要等到这段文字完成。也有模型尝试直接生成语音，如 **MOSS-Speech**（`2510.00499`）。除 **SpeechGPT 2.0** 外，还可对照下面三种设计。
 **GLM-4-Voice（短块 13:26 交错压低首包）$\to$ Step-Audio（2:3 双码本补回歌唱韵律）$\to$ Kimi-Audio（输入加连续特征 + 输出拆双头根治词表竞争）**。
 
 <a name="sec-4-2-1"></a>
@@ -232,11 +232,11 @@ Zhipu AI（`zai-org/GLM-4-Voice`）的 **GLM-4-Voice**（`arXiv:2412.02612`）�
 
 ### 4.2.2 Step-Audio：16.7 Hz 与 25 Hz 双码本的 2:3 节拍对齐
 
-**单码本在精细韵律上的容量局限**：$175\ \mathrm{bps}$ 单码本虽省事，但在唱歌、说唱与复杂方言韵律上力不从心。**Step-Audio**（`arXiv:2502.11946`，130B 主干 + 3B TTS）保留单流框架，改为**异频双码本 `2:3` 交错**：语言学码本（源论文称 linguistic）$50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与语义码本（源论文称 semantic）$25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。为什么正好锁死 **`2:3`**？核对两路周期（`E04-07`）：
+$175\ \mathrm{bps}$ 单码本难以表现唱歌、说唱与复杂方言的韵律。**Step-Audio**（`arXiv:2502.11946`，130B 主干 + 3B TTS）保留单流框架，改为**异频双码本 `2:3` 交错**：语言学码本（linguistic）$50/3 \approx 16.7\ \mathrm{Hz}$（$V = 1{,}024$，$10\ \mathrm{bits}$）与语义码本（semantic）$25\ \mathrm{Hz}$（$V = 4{,}096$，$12\ \mathrm{bits}$）。式 (4-14) 与 `E04-07` 约定下标 $\mathrm{sem}$ 指前一路，$\mathrm{ac}$ 指后一路。按这个顺序核对周期。
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 
-每 $120\ \mathrm{ms}$ 恰好齐平 2 语义 + 3 声学，长期零漂移，总码率约 $467\ \mathrm{bps}$。但代价是合并速率高达 $41.7\ \mathrm{tok/s}$（文本的 $14\times$），迅速吃满上下文。此后 Step 家族持续演进：经 **Step-Audio-AQAA**（`2506.08967`）与转向 8B 潜在编码+工具调用的 **Step-Audio 2**（`2507.16632`），一路升级至支持并行“边说边想”全双工的 **StepAudio 3 Realtime**（`2609.14005`；声学推理 Step-Audio-R1 见第 7、11 章）。
+每 $120\ \mathrm{ms}$ 对齐 2 个语言学符号与 3 个语义符号，总码率约 $467\ \mathrm{bps}$。合并速率为 $41.7\ \mathrm{tok/s}$，约是示例文本速率的 $14\times$。**Step-Audio-AQAA**（`2506.08967`）沿用双码本。**Step-Audio 2**（`2507.16632`）用适配器把编码器的 25 Hz 特征降至 12.5 Hz，再输入语言模型，另支持工具调用。**StepAudio 3 Realtime**（`2609.14005`）支持全双工交互和边说边想。声学推理 Step-Audio-R1 见第 7、11 章。
 
 <a name="sec-4-2-3"></a>
 
@@ -286,7 +286,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 \sum_{u \in \mathcal{V}_{\mathrm{aud}}} \left|\frac{\partial \mathcal{L}_{\mathrm{uni}}}{\partial \ell_u}\right| = P_{\mathrm{leak}}^{\mathrm{aud}}
 \end{aligned} \tag{4-16}$$
 
-**为什么 Chameleon（`2405.09818`）要加 `QK-Norm` 与 `z-loss`？** Softmax 具有平移不变性——给所有 logits 同时加上 $+50$ 概率不变，但 $\log Z_{\mathrm{uni}}$ 会一路漂移直至撑爆 BF16 精度，并在多模态间制造剧烈配分震荡。**`z-loss`** 只需加上极简的辅助惩罚 $\lambda_z \log^2 Z_{\mathrm{uni}}$，就能把 $\log Z_{\mathrm{uni}}$ 钉死在 $0$ 附近稳住数值！而分离并行头干脆从结构上割断配分竞争，还能为文本与语音独立设置采样温度。
+**为什么 Chameleon（`2405.09818`）要加 `QK-Norm` 与 `z-loss`？** 前者在注意力内部归一化查询和键。输出端所有 logits 同时加上 $+50$ 时，Softmax 概率不变，$\log Z_{\mathrm{uni}}$ 却增加 $50$。这说明概率本身无法约束共同漂移。**`z-loss`** 在损失中加入 $\lambda_z \log^2 Z_{\mathrm{uni}}$，惩罚对数配分函数偏离 $0$，但不强制它等于 $0$。分离并行头则让文本与语音分别归一化并独立设置采样温度。
 
 <a name="sec-4-2-5"></a>
 
@@ -328,7 +328,7 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 
 **三步读懂图 102**：
 
-1. **从左侧三模态前端汇入**：①a 音频经 **AuT（约 0.6B）** $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视觉升级为 **SigLIP2-So400m（约 543M）** 动态分辨率编码（取代 Qwen2.5-Omni 的 Qwen-ViT）、①c 文本走 BPE 对角坐标，三路经 ② **交错 TM-RoPE `[24, 20, 20]` · `80 ms`** 时钟融合（废除固定 2 秒分块）后送入 ③ **Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）**；纯文本任务直接向下输出，实现零语音税。
+1. **从左侧三模态前端汇入**：①a 音频经 **AuT（约 0.6B）** $8\times$ 降采为 $12.5\ \mathrm{Hz}$、①b 视觉采用以 SigLIP2-So400m 初始化的 **Qwen3-VL 视觉编码器（约 543M）**（取代 Qwen2.5-Omni 的 Qwen-ViT）、①c 文本走 BPE 对角坐标，三路经 ② **交错 TM-RoPE `[24, 20, 20]` · `80 ms`** 时钟融合（废除固定 2 秒分块）后送入 ③ **Thinker（30.5B-A3.3B 稀疏 MoE，128 专家 Top-8）**；纯文本任务直接向下输出，实现零语音税。
 2. **看清中间 Qwen3-Omni 的解耦桥接**：上方蓝虚线仅传递 Thinker 输出的**离散文本 token $w_i$**（切断了 Qwen2.5-Omni 的顶层文本连续隐态依赖），下方绿实线从前端**直连底层多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$** 提供韵律与声学语境，根除声道训练对大脑推理的反向干扰。
 3. **追踪右侧发声流水线**：④ **Talker（3B-A0.3B MoE）** 以 $12.5\ \mathrm{Hz}$ 预测主码 `CB0` $\to$ ⑤ **5L 轻量 MTP（~80M）** 同帧 15 微步补全 `CB1..15`（$2.2\ \mathrm{kbps}$）$\to$ ⑥ **Code2Wav（~200M 因果卷积）** 零前瞻上采样 $1{,}920\times$，首包 `234 ms` 输出 24 kHz 波形。
 
@@ -336,8 +336,8 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 
 | 开源工程变体路线 | 代表模型与许可 | 核心差异化设计 |
 |---|---|---|
-| **冻结大脑零遗忘** | **Freeze-Omni**（`2411.00774`）、**LLaMA-Omni 2**（`2505.02625`） | 冻结 Thinker 权重（$\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$），外挂流式语音头 |
-| **双分辨与长音频解耦** | **Fun-Audio-Chat**（`2512.20156`, Apache-2.0）、**MGM-Omni**（`2509.25131`） | 双分辨语音表征缓解语-文失配；解耦脑-口拓展至 1 小时量级 |
+| **分阶段冻结主干** | **Freeze-Omni**（`2411.00774`）、**LLaMA-Omni 2**（`2505.02625`） | LLaMA-Omni 2 在 I(a) 训练语言主干，阶段 II 将其冻结（$\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$）并训练流式语音侧模块 |
+| **双分辨与长音频解耦** | **Fun-Audio-Chat**（`2512.20156`, Apache-2.0）、**MGM-Omni**（`2509.25131`） | 前者用双分辨表征缓解语音与文字的速率差。后者报告可理解超过 1 小时的输入、生成超过 10 分钟的语音 |
 | **端侧轻量全双工** | **MiniCPM-o 4.5**（`2604.27393`, 9B） | 升级 SigLIP 2 + Qwen3-8B + CosyVoice2 语音头，支持端侧全双工 |
 
 注：**MiniCPM-o 2.6**（8B，SigLIP-400M + Qwen2.5-7B + ChatTTS）与 **4.5**（9B）为两代不同结构，选型时须区分（Omni-Flow 全双工见第 11 章）。
@@ -493,7 +493,7 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 |---|---|---|---|---|
 | **权重开放性** | 7B Apache-2.0 / 3B NC | 开源（Apache-2.0） | 闭源 API（公开报告） | 闭源 API（开源 Harness） |
 | **参数规模** | 7B 稠密（整包 ~11B） | 30.5B-A3.3B（整包 ~35.3B） | 数千亿级 MoE（未披露） | 约 125B / 6B 活跃布局 |
-| **音视前端** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | 原生多通道空间音视频 |
+| **音视前端** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **Qwen3-VL 视觉编码器（约 543M）** | 4×Conv2D **6.25 Hz(160ms)** | 原生多通道空间音视频 |
 | **主干与时钟** | 全 GQA · 40ms `[16,24,24]` | MoE · **80ms 交错 `[24,20,20]`** | **3:1 DeltaNet + GQA** | 稀疏 MoE（原生 **1M**） |
 | **桥接与声码** | 隐态+文本 $\to$ DiT+BigVGAN | **仅离散词+多模态** $\to$ **Code2Wav** | 单流异步 **ARIA** | 低延迟流式 + 智能体规划 |
 | **后训练 RL** | SFT / RLHF | **GSPO 序列级 RL**（第 10 章） | GSPO 家族 RL | 多模态智能体推理 RL |
@@ -938,7 +938,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 
 #### E04-07：Step-Audio `2:3` 双码本谐频对齐与总码率核算
 
-**题目** `[纯手算 + 核验]`：Step-Audio 将语言学码本（源论文 linguistic，$V_{\mathrm{sem}} = 1{,}024$）与语义码本（源论文 semantic，$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。依据式 (4-14)：
+**题目** `[纯手算 + 核验]`。Step-Audio 将语言学码本（$V_{\mathrm{sem}} = 1{,}024$）与语义码本（$25\ \mathrm{Hz}$，$V_{\mathrm{ac}} = 4{,}096$）按 `2:3` 交错。按式 (4-14) 的下标约定完成以下核算。
 
 1. 以精确谐频 $50/3\ \mathrm{Hz}$ 代入，验证单块周期与两流时间错位；
 2. 以论文标称四舍五入值 $16.7\ \mathrm{Hz}$ 计算合并 token 速率；
@@ -947,7 +947,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 <details>
 <summary>💡 提示</summary>
 
-- **两股绳子如何同步**：每 2 帧语义耗费 $2 / f_{\mathrm{sem}}$ 秒，每 3 帧声学耗费 $3 / f_{\mathrm{ac}}$ 秒；让两者严格相等即可反解出 $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$。
+- **同步条件**。每 2 个语言学符号用时 $2 / f_{\mathrm{sem}}$ 秒，每 3 个语义符号用时 $3 / f_{\mathrm{ac}}$ 秒。令两者相等，得到 $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$。
 - **易错点**：计算比特率时别把两个词表大小混用——$1{,}024 = 2^{10}$（$10\ \mathrm{bits}$），$4{,}096 = 2^{12}$（$12\ \mathrm{bits}$），分别乘各自帧率后再相加。
 
 </details>
@@ -955,9 +955,9 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 <details>
 <summary>🔑 关键一步</summary>
 
-语义与声学码元分别承载 $\log_2 1{,}024 = 10\ \mathrm{bits}$ 与 $\log_2 4{,}096 = 12\ \mathrm{bits}$：
+语言学与语义码元分别承载 $\log_2 1{,}024 = 10\ \mathrm{bits}$ 与 $\log_2 4{,}096 = 12\ \mathrm{bits}$：
 
-- **谐频零错位**：精确语义周期 $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 0.12\ \mathrm{s} = 120.0\ \mathrm{ms}$，声学周期 $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$，两流周期错位严格为 $0.0\ \mathrm{ms}$。
+- **谐频零错位**。语言学流的块周期 $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 0.12\ \mathrm{s} = 120.0\ \mathrm{ms}$，语义流的块周期 $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$，两路相差 $0.0\ \mathrm{ms}$。
 
 </details>
 

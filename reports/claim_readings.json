@@ -1775,10 +1775,10 @@
       "statement": "v05.15.25 的 Test-mini，Sound 为 81.68%，Avg 为 74.70%。",
       "boundary": "该榜单标识为 MiMo-Audio、7B，未注明 Instruct 后缀。不能据此确认完整检查点或解码方式。",
       "text_sha256": {
-        "zh": "21a45585f159baabb0638d05fdfef96726bc53ccc35613059b522fa8284600ab",
-        "en": "25323de6dfa254a6c561e92090582c55b334048813253b729b5235f151394776"
+        "zh": "29bc23aaef0ad9072b3d1cf2dc1e87ad8115c86f9df54a5df1091f11ade226d5",
+        "en": "87aadacaa73f286b25a7b8bc4118ed32a150f05c18b1923abf84cd08bc73c14c"
       },
-      "reading_sha256": "d14e2acf8abddb773d45a031440b19dcbc08beae254123e77e891bfaaaafa501"
+      "reading_sha256": "8268a0894ec629f4843e6dafded814dea6b73c117db69f58ac631d77ab2f8557"
     },
     {
       "id": "mmau-handbook",
@@ -1817,10 +1817,10 @@
       "statement": "论文表 8 在 MMAU 报告 Sound 82.58 和 Overall 74.90。",
       "boundary": "这项记录用于区分论文和榜单。论文表 8 不支持榜单 81.68 与 74.70 两数，不能根据相近名称对齐两个检查点。",
       "text_sha256": {
-        "zh": "21a45585f159baabb0638d05fdfef96726bc53ccc35613059b522fa8284600ab",
-        "en": "25323de6dfa254a6c561e92090582c55b334048813253b729b5235f151394776"
+        "zh": "29bc23aaef0ad9072b3d1cf2dc1e87ad8115c86f9df54a5df1091f11ade226d5",
+        "en": "87aadacaa73f286b25a7b8bc4118ed32a150f05c18b1923abf84cd08bc73c14c"
       },
-      "reading_sha256": "0409d27053781701e14ded17a436cbe6193cd594d1d28903cc6104e95fdbc55b"
+      "reading_sha256": "f256b3f65b0076089bc725ce836e5fb1b8fcb40fecc0411b99d0555de7644b5c"
     },
     {
       "id": "daily-denominator",

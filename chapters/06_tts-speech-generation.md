@@ -68,7 +68,7 @@
 
 自 Microsoft 提出 **VALL-E**（`arXiv:2301.02111`）与跨语种先驱 **VALL-E X**（`arXiv:2303.03926`），以及早期开源多语克隆里程碑 **XTTS-v2**（`arXiv:2406.04904`，代码 MPL-2.0 而权重为 **CPML 非商用 `L24`**）以来，现代自回归 TTS 围绕**零样本声音克隆**分化出两条清晰路线：
 
-- **纯离散编解码自回归（Pure Codec AR）**：文本 token 经大语言模型直接预测离散音频 token，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。代表体系涵盖 **Llasa**（`2502.04128`）、**Orpheus-TTS**、**Fish Audio S1 / S2 / Drama 3**（`2411.01156`、`2603.08823`、`2610.18010`，营收低于 50 万美元许可 `L10`）、**Kyutai DSM-TTS**（`arXiv:2509.08753`，MIT 代码配 **CC-BY-4.0 商用权重**）、**StepAudio 3 Gen**（`arXiv:2609.12945`，中文拟人 TTS 榜单榜首 `1755.3 Elo`），以及 **Higgs Audio v2 / v3**——Boson AI 5.8B DualFFN 与 ~4B 25 Hz 8-RVQ 100+ 语种表现力路线，但须警惕 **`L16` 非商用与活跃用户上限**。端侧轻量路线则有 **Zyphra Zonos-v0.1**（1.6B Transformer/Mamba，Apache-2.0，须隔离 GPLv3 `espeak-ng`）与 **NeuTTS**（0.5B Qwen2 配 `NeuCodec`），后者 `Air` 为 Apache-2.0 而 `Nano/2E` 受 `L22` 营收条款约束。
+- **纯离散编解码自回归（Pure Codec AR）**：文本 token 经大语言模型直接预测离散音频 token，再由因果声码解码器还原波形，跳过迭代流匹配，天然适配低延迟流式与标准 LLM 推理栈。代表体系涵盖 **Llasa**（`2502.04128`）、**Orpheus-TTS**、**Fish Audio S1 / S2 / Drama 3**（`2411.01156`、`2603.08823`、`2610.18010`，营收低于 50 万美元许可 `L10`）、**Kyutai DSM-TTS**（`arXiv:2509.08753`，MIT 代码配 **CC-BY-4.0 商用权重**）、**StepAudio 3 Gen**（`arXiv:2609.12945`，论文六系统中文拟人度配对评测最高 `1755.3 Elo`），以及 **Higgs Audio v2 / v3**——Boson AI 5.8B DualFFN 与 ~4B 25 Hz 8-RVQ 100+ 语种表现力路线，但须警惕 **`L16` 非商用与活跃用户上限**。端侧轻量路线则有 **Zyphra Zonos-v0.1**（1.6B Transformer/Mamba，Apache-2.0，须隔离 GPLv3 `espeak-ng`）与 **NeuTTS**（0.5B Qwen2 配 `NeuCodec`），后者 `Air` 为 Apache-2.0 而 `Nano/2E` 受 `L22` 营收条款约束。
 - **混合两阶段（Hybrid AR + 因果流匹配 / 声学解码）**：第一阶段由 AR LLM 只预测高语义密度、低冗余的离散语义 token；第二阶段由条件流匹配（OT-CFM）或流式声学模块结合参考声学提示渲染梅尔谱与波形，兼顾长句稳健度与高音色保真。除 CosyVoice、IndexTTS 与 MiniMax 外，Mistral 开源的 **Voxtral-4B-TTS**（`arXiv:2603.25551`）同样采用 AR 语义 + 流匹配声学，但权重受 EARS/IndicVoices-R 数据血统限制为 **CC-BY-NC-4.0**（`L03`），商用须改用商业 API `Voxtral Mini TTS 3`。
 
 下表按“纯离散 Codec AR（跳过迭代流匹配）”与“混合流式 AR + 因果流匹配”两代路线拆分汇总代表体系，便于按场景选型（完整扩展谱系见 `HB-02` / `HB-06`）：
@@ -251,9 +251,9 @@ CosyVoice (150 ms) : [等字 50][LM 60][CFM 30][OLA 10]▶ 发声!
 |---|---|---|---|
 | **潜扩散 / 风格扩散先驱** | **NaturalSpeech 2**（`2304.09116`）& **StyleTTS 2**（`2306.07691`） | 前者首将 RVQ 编解码与潜扩散结合实现零样本语音/歌声；后者以风格扩散 + WavLM 对抗判别器达人类级自然度 | **StyleTTS 2**（MIT）是 `Kokoro-82M` 的直接架构前身 |
 | **对齐引导 OT-CFM** | **Voicebox**（`2306.15687`）& **Matcha-TTS**（`2309.03199`） | Voicebox 以二值掩码 $\mathbf{m}_{\mathrm{bin}}$ 统一填空与去噪；Matcha 以 RoPE + MAS + 1D U-Net 实现 $2\sim 10$ 步合成 | Matcha-TTS（MIT）为 CosyVoice CFM 蓝本 |
-| **零对齐填充 OT-CFM** | **E2-TTS**（`2406.18009`）& **DiTTo-TTS**（`2406.11427`） | 取消 G2P 与显式时长对齐器，以 `<pad>` 填齐梅尔帧数或潜空间 DiT 隐式学习音素边界 | 奠定对齐自由 DiT-TTS 路线 |
-| **零对齐填充 OT-CFM** | **F5-TTS**（`2410.06885`）& **MegaTTS 3**（`2502.18924`） | F5-TTS 用 ConvNeXt V2 + DiT + 零训练 **Sway Sampling**；MegaTTS 3 用 WaveVAE 潜 DiT + **多条件 CFG** | 注意 F5-TTS 权重继承 Emilia **CC-BY-NC-4.0**（`L05`） |
-| **极速端侧流匹配** | **ZipVoice**（`2506.13053`）& **Supertonic-3**（`2503.23108`） | ZipVoice（123M Zipformer）提速 DiT $30\times$；Supertonic（44M～99M G2P-free 44.1 kHz ONNX）实现手机 CPU 实时合成 | ZipVoice 权重 `L05`；Supertonic 代码 MIT 而权重受 **BigScience Open RAIL-M** 约束（`L22`） |
+| **免音素对齐的流匹配与潜扩散** | **E2-TTS**（`2406.18009`）& **DiTTo-TTS**（`2406.11427`） | E2-TTS 给字符序列添加填充单元，以流匹配生成梅尔谱。DiTTo-TTS 用潜空间扩散 Transformer，并预测整句语音长度 | 两者均可省去显式音素时长对齐 |
+| **填充与稀疏对齐** | **F5-TTS**（`2410.06885`）& **MegaTTS 3**（`2502.18924`） | F5-TTS 用 ConvNeXt V2 + DiT + 零训练 **Sway Sampling**；MegaTTS 3 以稀疏对齐边界引导潜空间 DiT，用**多条件 CFG** 调节口音强度 | 注意 F5-TTS 权重继承 Emilia **CC-BY-NC-4.0**（`L05`） |
+| **极速端侧流匹配** | **ZipVoice**（`2506.13053`）& **SupertonicTTS**（`2503.23108`） | H20 上以 3 s 提示生成 10 s，123M ZipVoice-Distill（4 NFE）相对 F5-TTS（32 NFE）加速约 $23.7\times$。SupertonicTTS（44M）直接处理字符并预测整句时长 | ZipVoice 权重 `L05`；Supertonic 代码 MIT 而权重受 **BigScience Open RAIL-M** 约束（`L22`） |
 | **离散掩码 / 块扩散** | **SoundStorm**（`2305.09636`）、**MaskGCT**（`2409.00750`）& **Chatterbox-Flash**（`2605.30748`） | SoundStorm 与 MaskGCT 以余弦比例并行解蔽离散 token；Chatterbox-Flash 在 0.5B MIT Chatterbox（已归档，内嵌 PerTh 水印）上提出**先验校准块扩散**实现流式零样本合成 | MaskGCT 免显式对齐；Chatterbox-Flash 8 步 EN WER `1.96%`（流式 `1.73%`） |
 | **无扩散超轻量端侧** | **Kokoro-82M**（Apache-2.0，基于 `2306.07691` / `2203.02395`） | 82M 参数 StyleTTS 2 + ISTFTNet 声码器，无扩散/无多步 ODE | 纯 CPU 远快于实时，商用干净的边缘常青基线 |
 
@@ -354,7 +354,7 @@ $$f'_{\mathrm{sway}}(u; s) = 1 + s\left(1 - \frac{\pi}{2}\sin\!\left(\frac{\pi}{
 
 #### 4. CFG 引导外推、多条件解耦与共振峰过冲失真
 
-沿用全书 `N5` 记法，无分类器引导（Ho & Salimans，`arXiv:2207.12598`）在推理时把条件速度与无条件速度线性外推：
+沿用全书 `N5` 记法，无分类器引导（Ho & Salimans，`arXiv:2207.12598`）在扩散模型中组合条件得分和无条件得分。本节把这一思路用于流匹配，推理时对两个速度场做线性外推：
 
 $$\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr) \tag{6-15}$$
 
@@ -445,13 +445,13 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 | 模型（参数） | 架构路线 | EN（WER / SIM-o） | ZH（CER / SIM-o） | `test-hard` CER | 出处与许可要点 |
 |---|---|---|---|---|---|
 | **Human（真人参考）** | 真实录音基线 | `2.14%` / `0.734` | `1.26%` / `0.755` | `N/A` | 官方基线 |
-| **Seed-TTS**（闭源） | AR + Diffusion | `2.25%` / **`0.762`** | `1.12%` / **`0.796`** | `7.59%` | `2406.02430` |
+| **Seed-TTS**（闭源） | AR + Diffusion | `2.25%` / **`0.762`** | `1.12%` / **`0.796`** | `7.59%` | `2406.02430` 表 1，困难集见下方 VoxCPM2 报告表 3 |
 | **MiniMax-Speech**（闭源） | AR + Flow-VAE | `1.65%` / `0.692` | `0.83%` / `0.783` | `N/A` | `2505.07916` |
 | **Voxtral-4B-TTS**（4.0B） | AR 语义 + 流匹配 | **`1.23%`** / `0.628` | `N/A` | `N/A` | `2603.25551`（**NC `L03`**） |
 | **Qwen3-TTS-12Hz**（1.7B） | 12.5 Hz 双轨 AR | `1.24%` / `N/A` | `0.77%` / `N/A` | `N/A` | `2601.15621`（**Apache-2.0**） |
 | **CosyVoice 3**（1.5B） | AR + 因果 CFM | `2.21%` / `0.720` | `1.12%` / `0.781` | `5.83%` | `2505.17589`（表 4；**Apache-2.0**）；另见 `2601.15621` 表 5 |
 | **CosyVoice 3**（1.5B，RL） | AR + 因果 CFM + RL | **`1.45%`** / `0.695` | **`0.71%`** / `0.775` | **`5.66%`** | `2505.17589`（表 4；**Apache-2.0**） |
-| **IndexTTS 2**（1.5B） | AR T2S + NAR S2M | `2.23%` / `0.706` | `1.03%` / `0.765` | `7.12%` | `2506.21619`（`L10`） |
+| **IndexTTS 2**（1.5B） | AR T2S + NAR S2M | `2.23%` / `0.706` | `1.03%` / `0.765` | `7.12%` | 模型 `2506.21619`（`L10`），分数见下方 VoxCPM2 报告表 3 |
 | **F5-TTS**（0.3B） | NAR DiT + OT-CFM | `1.83%` / `0.647` | `1.56%` / `0.741` | `8.67%` | `2410.06885`（**NC `L05`**） |
 | **Chatterbox-Flash**（0.5B） | 8 步块扩散 | `1.96%` / `0.704` | `N/A` | `N/A` | `2605.30748`（MIT 谱系） |
 | **MaskGCT**（~1.0B） | 两阶段掩码生成 | `2.62%` / `0.714` | `2.27%` / `0.774` | `N/A` | `2409.00750` |
@@ -499,7 +499,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}_\theta(\varnothing, \varnothing) + w_{\
 
 现代工业 Voice Agent 不再把文本清理寄托在脆弱的几行正则表达式上，而是自上游到下游构建三层纵深防御：
 
-1. **上游原生口语对齐——`Ready to Speak`（Thonet et al., EMNLP 2026，`arXiv:2609.01246`）**：与其让 LLM 先写出满屏 Markdown 再由后处理硬砍（经常破坏语义连贯性），不如在对齐阶段直接教会 LLM 生成“天生适合朗读”的口语回答。NAVER LABS Europe 提出 **CORA**（点单）与 **Recipe**（菜谱）口语偏好数据集，并通过**特征感知采样与微调（FaST）**联合优化回答有用性与可解释口语特征（缩写密度、数字口语化、句式流畅度），从源头压低非口语文本比例。
+1. **上游原生口语对齐——`Ready to Speak`（Thonet et al., EMNLP 2026，`arXiv:2609.01246`）**：与其让 LLM 先写出满屏 Markdown 再由后处理硬砍（经常破坏语义连贯性），不如在对齐阶段直接教会 LLM 生成“天生适合朗读”的口语回答。NAVER LABS Europe 提出 **CORA**（点单）与 **Recipe**（菜谱）口语偏好数据集，并评估已有的**特征感知采样与微调（FaST）**如何兼顾回答有用性与可解释口语特征（缩写密度、数字口语化、句式流畅度），从源头压低非口语文本比例。
 2. **中游解码期硬门禁——`forbidden_tokens` Logits 屏蔽**：即使做了口语提示或微调，长尾采样下 LLM 仍可能偶发吐出 `*`、`#`、`` ` ``、`|`、`[`、`]` 等排版符号。在开源与自托管语音助手推理栈（如 **MiniCPM-o 4.5** `arXiv:2604.27393`、vLLM 与自定义 logits 处理器）中，工程标配是在每步 Softmax 之前维护一张禁用 token 表 $\mathcal{F}$，把全部不可发声排版 token 的 logits 强制置为 $-\infty$，在数学上实现**零泄漏硬保证**。
 3. **下游非标准词规整（TN）与流式切句**：面对合法数字与实体——如日期 `2026-12-07`、货币 `$1,250.50` / `¥98.5`、百分比 `15.5%`、版本号 `v2.5` 与代码段——系统按延迟预算选择两条规整路线：
    - **确定性加权有限状态机（WFST）**：把 `$1.5k → 一千五百美元` 这类展开规则编译成状态转移图，输入字符逐格查表输出，如开源 **WeTextProcessing**（工具包见 GitHub；同类神经化路线见 CPPF `arXiv:2309.07413`），微秒级延迟且完全可审计，但歧义缩写维护成本高；
@@ -611,7 +611,7 @@ $$\|\mathbf{R}_{ab}\|_F^{\mathrm{norm}} = \frac{1}{\sqrt{d_a d_b}}\left\|\frac{1
 
 - **Sesame CSM**（基于 Mimi 分离 RVQ 与双层 Llama AR）：将过去多轮的文本转写与历史音频 token 一并送入上下文，使当前回复的语气停顿自然承接前文对话氛围；
 - **Dia / Dia2**（1.6B 离线 / 2B 流式 Mimi 解码器）：在单次生成序列内原生支持 `[S1]`、`[S2]` 角色切换与 `(laughs)`、`(sighs)` 等副语言标记；
-- **FireRedTTS-2**（`arXiv:2509.02020`）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；超长 90 分钟 4 人连续播客与 48 kHz 无 Tokenizer 路线（**VibeVoice** `2508.19205` 与 **VoxCPM2** `2606.06928`）详见第 16 章。
+- **FireRedTTS-2**（`arXiv:2509.02020`）：以 $12.5\ \mathrm{Hz}$ 文本-语音交错双 Transformer 统筹长时多说话人播客与低延迟对话机器人；第 16 章分别介绍 **VibeVoice**（`2508.19205`）的连续语音 tokenizer 与最长 90 分钟、最多 4 人的播客，以及 **VoxCPM2**（`2606.06928`）无需外部离散语音 tokenizer 的 48 kHz 重建路线。
 
 在数学上，记第 $m$ 轮的计划时长为 $D_m = N_{\mathrm{words},m} / (R_0 \cdot \gamma_m)$，相对前一主话轮结束时刻 $t_{\mathrm{end}}^{\mathrm{prev}}$ 的话轮偏移为 $\mathrm{FTO}_m$，则第 $m$ 轮起止时刻与跨说话人基频协同模型可写为：
 
@@ -720,7 +720,7 @@ $$\begin{aligned}
 标量 GOP 分数只能告诉学生“这个音扣了分”，却解释不清“舌位偏高还是气息不足”。2025～2026 年 CAPT 与自动歌唱评价（SQA）迅速迈向**可解释多维诊断**：
 
 - **零样本可解释发音诊断 `TextPA`**（Chen et al., `arXiv:2509.14187`）：将声学与音素统计特征转译为结构化文本描述送入大语言模型，在零微调下同步输出准确度/流利度评分与自然语言纠音建议。
-- **多维歌唱评价框架**：30 年自动歌唱评估综述（`arXiv:2601.12153`）指出，歌唱评测须将歌词清晰度与音准、颤音、转音、呼吸控制解耦。**`VocalCritic`**（`arXiv:2512.02523`）微调音频语言模型输出旋律、乐句、歌词与音质多维点评；**`Sing-MD` 与 `VocalVerse`**（`arXiv:2512.06999`）实现无参考多维歌唱评估，并以人机分层感知排序缓解整曲长上下文显存压力。
+- **多维歌唱评价框架**：30 年自动歌唱评估综述（`arXiv:2601.12153`）指出，自动评测仍难刻画艺术表现力。**`VocalCritic`**（`arXiv:2512.02523`）微调音频语言模型，点评旋律、内容与听觉质量。无参考评估研究（`arXiv:2512.06999`）中，**`Sing-MD`** 提供专家多维标注，**`VocalVerse`** 用轻量声学编码器减轻处理整曲的内存负担，H-TPR 则请人参与评判模型给出的质量排序。
 - **感知鸿沟警示**：前沿多模态模型在符号化 MIDI/乐谱上表现接近满分，但直接听取原始歌声判断精细音程与声乐技巧时仍明显退化——教学评分产品中，多模态裁判须与专业 DSP 基频提取或 `GOP-SF` 声学证据耦合，不宜纯凭黑箱生成打分。
 
 <a name="sec-6-4-5"></a>

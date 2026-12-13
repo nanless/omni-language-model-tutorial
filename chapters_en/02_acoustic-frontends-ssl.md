@@ -467,8 +467,8 @@ Anchored on HuBERT, the past five years of production speech encoders are not a 
 - **Wall B (Offline multi-round $k$-means is too slow on 10M+ hours) $\to$ Conformer + BEST-RQ / w2v-BERT 2.0**.
   - **Conformer** (`arXiv:2005.08100`) sandwiches self-attention and depthwise-separable convolution between feed-forward blocks to capture both global context and local spectral structure.
   - **BEST-RQ** (`arXiv:2202.01855`) bypasses offline $k$-means with a counterintuitive trick: initialize a random projection $\mathbf{R}$ and codebook $\mathbf{C}$ and **keep both frozen forever**. Why can random partitions train top-tier encoders? Because masked SSL truly requires **target consistency** (similar acoustic frames always land in the same bucket), not pre-baked phonetic semantics! **Google USM** (`arXiv:2303.01037`, 2B) used 12M hours of unlabeled audio in over $300$ languages to pretrain its encoder. After fine-tuning, it performed ASR in over $100$ languages.
-  - Two companion scalable lines are **w2v-BERT 2.0** (`arXiv:2312.05187`, 600M, $143+$ languages, semantic trunk of X-Codec 2.0), unifying contrastive and masked objectives, and **Data2Vec 2.0** (`arXiv:2212.07525`), which regresses continuous EMA teacher targets while encoding only visible frames for a $2\text{–}16\times$ speedup.
-- **Wall C (Out-of-domain generalization and the $50\ \mathrm{Hz}$ rate bottleneck) $\to$ Weakly supervised Whisper and native $12.5\ \mathrm{Hz}$ AuT**. **Whisper** (`arXiv:2212.04356`) achieves high noise robustness via massive weak transcription supervision (`v3-turbo` keeps 32 encoder layers with a 4-layer decoder, 809M), and **Whisper-AT** (`arXiv:2307.03183`) showed its frozen encoder still retains ambient cues filtered mostly by the top ASR bottleneck. To eliminate 30 s padding and $50\ \mathrm{Hz}$ bloat altogether, Qwen3-Omni's **AuT** (`arXiv:2509.17765`, ~0.6B) pretrains from scratch on 20M hours of speech and general audio to emit native $12.5\ \mathrm{Hz}$ features with dynamic chunked windows.
+  - Two companion scalable lines are **w2v-BERT 2.0** (`arXiv:2312.05187`, 600M, $143+$ languages, semantic trunk of X-Codec 2.0), unifying contrastive and masked objectives, and **Data2Vec 2.0** (`arXiv:2212.07525`), which regresses continuous EMA teacher targets while encoding only visible frames. With a convolutional decoder and reused teacher representations, Data2Vec 2.0 matched wav2vec 2.0 on LibriSpeech with a $10.6\times$ pretraining speedup.
+- **Wall C (Out-of-domain generalization and the $50\ \mathrm{Hz}$ rate bottleneck) $\to$ Weakly supervised Whisper and native $12.5\ \mathrm{Hz}$ AuT**. **Whisper** (`arXiv:2212.04356`) achieves high noise robustness via massive weak transcription supervision (`v3-turbo` keeps 32 encoder layers with a 4-layer decoder, 809M), and **Whisper-AT** (`arXiv:2307.03183`) showed its frozen encoder retains ambient cues that a lightweight classifier can use to identify background sounds. To eliminate 30 s padding and $50\ \mathrm{Hz}$ bloat altogether, Qwen3-Omni's **AuT** (`arXiv:2509.17765`, ~0.6B) pretrains from scratch on 20M hours of speech and general audio to emit native $12.5\ \mathrm{Hz}$ features with dynamic chunked windows.
 
 For massively multilingual scaling (Meta XLS-R, MMS, Omnilingual ASR 7B, mHuBERT-147, XEUS) and articulatory/syllabic frontiers (SPARC, Sylber), use the quick-reference matrix below:
 
@@ -486,12 +486,12 @@ For massively multilingual scaling (Meta XLS-R, MMS, Omnilingual ASR 7B, mHuBERT
 
 ### 2.3.4 Layerwise Evolution: From Low-Level Acoustics to Mid-to-Upper-Level Linguistics
 
-When first working with a pretrained speech encoder, most engineers instinctively extract the Transformer's **final layer**. Yet **SUPERB** (`arXiv:2105.01051`) and **Pasad et al.**'s layerwise probing (`arXiv:2107.04734`, `2211.03929`) across wav2vec 2.0, HuBERT, and WavLM consistently uncover an **inverted-U phoneme curve crossed by a U-shaped speaker curve**.
+How should we decide whether to use the **final layer** of a pretrained speech encoder? **SUPERB** (`arXiv:2105.01051`) uses a weighted sum of layers. Layerwise probes by **Pasad et al.** (`arXiv:2107.04734`, `2211.03929`) find that the layers richest in phonetic information vary with the model and pretraining objective. The synthetic encoder in Figure 11 illustrates one possible pattern, an **inverted-U phoneme curve crossed by a U-shaped speaker curve**.
 
-A **two-way information bottleneck** explains why the final layer underperforms mid-to-upper layers:
+A **two-way information bottleneck** offers one intuition for the drop in phoneme purity at the final layer of this simulation.
 
 1. **Early layers (layers 1–3)**: Close to the waveform CNN, these layers preserve speaker timbre, pitch $f_0$, and channel acoustics while leaving phonemes tangled together.
-2. **Mid-to-upper layers (60%–80% depth, e.g., layers 6–9 of a 12-layer model)**: Cross-frame attention denoises context and intentionally flattens content-irrelevant speaker differences, **pushing phoneme purity to its peak**.
+2. **Mid-to-upper layers (layers 6–9 of this 12-layer example)**: Cross-frame attention denoises context and intentionally flattens content-irrelevant speaker differences, **pushing phoneme purity to its peak**.
 3. **Topmost layers (layers 10–12)**: Sitting right next to the masked reconstruction head, representations bend back from abstract phonemes toward local acoustic cluster IDs to satisfy the pre-training loss—dropping phoneme purity while letting speaker acoustics rebound.
 
 ![Figure 11: Inverted-U phoneme purity curve, U-shaped speaker purity curve, and vocabulary-size K saturation trade-off in a 12-phoneme synthetic encoder](../figures_en/fig11_ch02_kmeans_purity_layers.png)
@@ -504,7 +504,7 @@ A **two-way information bottleneck** explains why the final layer underperforms 
 
 > Figure 11 scans 12 layers and 12 phonemes. A separate three-layer, four-phoneme simulation in `E02-11` gives phoneme purities of `0.2500 → 1.0000 → 0.7969` and speaker purities of `1.0000 → 0.2500 → 0.390625`. Real networks need not follow either pattern.
 
-Accordingly, tap mid-to-upper layers for semantic distillation or ASR, and use SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:
+For semantic distillation or ASR, include mid-to-upper layers in a layerwise comparison on a validation set. Consider SUPERB's learnable layer-weighted fusion (adding only $L$ scalar weights, e.g., 24 floats) when downstream tasks span speaker, emotion, and content:
 
 $$
 \tilde{\mathbf{h}}_t = \sum_{l=1}^{L} w_l\, \mathbf{h}_t^{(l)}, \qquad w_l = \frac{\exp(\lambda_l)}{\sum_{j=1}^{L}\exp(\lambda_j)}
@@ -577,7 +577,7 @@ All five modules are implemented in pure NumPy inside `ssl_kmeans_projector.py`.
 
 ### 2.4.1 Type 1: Frame-Stack MLP
 
-**Starting point and simplest tensor operation**. What is the most direct way to shrink `(B, 500, d_a)` by $r = 4$? Concatenate every $4$ consecutive frames end-to-end into one $4 d_a$-wide vector (zero-padding any remainder) and map it to $d_{\mathrm{llm}}$ through a two-layer GELU or SwiGLU MLP. That is the dominant baseline in SLAM-ASR (`arXiv:2402.08846`), LTU (`arXiv:2305.10790`), Ultravox, and Audio Flamingo 3 (`arXiv:2507.08128`):
+**Starting point and simplest tensor operation**. To shorten `(B, 500, d_a)` by $r=4$ along the time axis, concatenate every four frames into a $4d_a$-dimensional vector, pad the last group with zeros if needed, and use a two-layer MLP with GELU to project to $d_{\mathrm{llm}}$. This example uses four frames. SLAM-ASR (`arXiv:2402.08846`) used five and ReLU. The next example also gives the stacking factor for Ultravox. LTU (`arXiv:2305.10790`) averages across frequency and downsamples in time by two. Audio Flamingo 3 (`arXiv:2507.08128`) uses stride-two pooling on audio features. We can write stacking and projection as
 
 $$
 \tilde{\mathbf{H}} = \operatorname{Reshape}\!\left(\mathbf{H}_a,\; \left[B,\; \lceil T'/r \rceil,\; r d_a\right]\right), \qquad
@@ -593,7 +593,7 @@ On our $10\ \mathrm{s}$ anchor, $r = 4$ yields $\lceil 500 / 4 \rceil = \mathbf{
 
 ### 2.4.2 Type 2: Strided Conv1D and Average-Pooling Downsampling (Strided Conv1D / AvgPool)
 
-**Breaking the hard-chunk boundary**. Making kernel width $k$ slightly wider than stride $r$ (e.g., $k = 5, r = 4$) lets adjacent output tokens share boundary frames smoothly. Production systems include Qwen-Audio (`arXiv:2311.07919`), Qwen2-Audio (`arXiv:2407.10759`, stride-2 average pooling to $25\ \mathrm{Hz}$), Qwen3-Omni AuT, and Voxtral Realtime (causal stride-4 pooling to $12.5\ \mathrm{Hz}$).
+**Sharing boundary frames**. A kernel wider than the stride (e.g., $k=5,r=4$) makes adjacent windows overlap, which can reduce boundary artifacts. The downsampling factor alone cannot establish overlap. Qwen-Audio (`arXiv:2311.07919`) and Qwen2-Audio (`arXiv:2407.10759`) use stride-two pooling to reach $25\ \mathrm{Hz}$. Qwen3-Omni AuT and Voxtral Realtime both output $12.5\ \mathrm{Hz}$. Voxtral Realtime uses an MLP adapter for its final fourfold downsampling.
 
 For input $\mathbf{H}_a \in \mathbb{R}^{B \times T' \times d_a}$, kernel width $k$, stride $r$, and weights $\mathbf{W}_{\mathrm{conv}} \in \mathbb{R}^{d_{\mathrm{llm}} \times d_a \times k}$, strided 1D convolution computes:
 
@@ -632,7 +632,7 @@ On our $10\ \mathrm{s}$ ($500$-frame) anchor, $W = 17, N_q = 1$ yields $M_w = \l
 
 ### 2.4.4 Type 4: CIF / C-Former Content-Adaptive Soft Integration (Adaptive Variable Rate)
 
-**A spiking-neuron mechanism so silence stops wasting tokens**. Borrowing **Continuous Integrate-and-Fire (CIF)** from ASR (`arXiv:1905.11235`), X-LLM (`arXiv:2305.04160`) introduces **C-Former**: predict an information-density weight $\alpha_t \in (0, 1)$ per frame—near $0$ during silence, larger on active syllables. Accumulate weights over time like membrane potential, and whenever charge crosses threshold $\beta_{\mathrm{cif}} = 1.0$, fire one word-aligned fused vector!
+**Accumulating frame weights**. The speech interface in X-LLM draws on **Continuous Integrate-and-Fire (CIF)** from ASR (`arXiv:1905.11235`). In X-LLM (`arXiv:2305.04160`), the **C-Former** uses CIF to compress the speech sequence and a Transformer to model context. CIF predicts a weight $\alpha_t\in(0,1)$ for each frame. When silent frames have near-zero weights, the total grows slowly. In this example, reaching the threshold $\beta_{\mathrm{cif}}=1.0$ emits a fused vector. The target length counts transcript tokens, so a firing point need not mark a whole-word boundary.
 
 Given $\mathbf{h}_t \in \mathbb{R}^{d_a}$, compute $\alpha_t = \sigma(\mathbf{w}_\alpha^\top \mathbf{h}_t + b_\alpha) \in (0, 1)$, initialize scalar accumulator $a = 0$ and vector accumulator $\mathbf{c} = \mathbf{0}$, and scan frame by frame:
 
@@ -723,7 +723,7 @@ Under gated cross-attention, backbone self-attention KV cache is **completely in
 2. **Spot the green "$12.5\ \mathrm{Hz}$ streaming omni sweet spot"**: Whether via native $8\times$ front-end convolutions (Qwen3-Omni AuT, Phi-4-Multimodal, FastConformer / Parakeet) or a $50\ \mathrm{Hz}$ causal attention trunk plus $4\times$ frame-stacking MLP (Voxtral Realtime), blue interface bars converge cleanly on **`12.5 Hz` ($80\ \mathrm{ms}$/frame)**.
 3. **Note the extremes**: Staying at $25\text{–}50\ \mathrm{Hz}$ preserves fine acoustic detail at steep KV cost; pushing down to `6.25 Hz` (Ultravox and Qwen3.5-Omni) maximizes context length at the price of a $160\ \mathrm{ms}$ frame-buffering hop.
 
-> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and **SigLIP 2** (`SigLIP2-So400m` ~`543M`, `arXiv:2502.14786`) across **Qwen3-Omni** (`arXiv:2509.17765`; Chapter 4 Figure 102), MiniCPM-o 4.5, and Gemma 4. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
+> **Omni Vision-Audio Bridge: Joining Audio Encoders with Vision Encoders (SigLIP 2 / Qwen-ViT)**. In full omni-modal LLMs, these $12.5\text{–}25\ \mathrm{Hz}$ audio encoders run side by side with dynamic-resolution vision encoders—**Qwen-ViT** in Qwen2.5-Omni (`arXiv:2503.20215`), and the Qwen3-VL vision encoder initialized from **SigLIP 2** (`SigLIP2-So400m`, originally about `400M`, `arXiv:2502.14786`) in **Qwen3-Omni** (`arXiv:2509.17765`, Chapter 4 Figure 102). Qwen3-Omni reports about `543M` parameters for its vision encoder. MiniCPM-o 4.5 uses a SigLIP ViT. Gemma 4 configurations vary, with no separate vision encoder in the 12B model. Token densities differ dramatically: spoken text runs at ~$2.5\text{–}4\ \mathrm{tok/s}$, low-rate audio at $12.5\text{–}25\ \mathrm{tok/s}$, and $2\ \mathrm{fps}$ spatially merged video at $130\text{–}500\ \mathrm{tok/s}$. Chapter 4 §4.3 derives 3D TMRoPE alignment, and Chapter 9 §9.4 covers multimodal gradient balancing.
 
 ---
 
@@ -741,7 +741,7 @@ Before promoting any front-end or adapter from this chapter to production, audit
 2. **Ultra-low Mel channel collapse**: Dropping below $8$ Mel bands raises log-spectral distance by more than $+21\ \mathrm{dB}$ versus $40$ bands, blurring adjacent formants and harmonics beyond what any linear pseudoinverse can recover.
 3. **Pseudo-causal streaming lookahead leak**: Leaving even one centered convolution or intra-block bidirectional attention layer inside a purportedly streaming encoder or adapter creates measurable non-zero drift in current/past outputs when future inputs are perturbed.
 4. **Speech-only encoder out-of-domain limits**: Running speech-only Whisper or HuBERT encoders alone on polyphonic music or complex ambient soundscapes hits a structural ceiling—even though `Whisper-AT` (`arXiv:2307.03183`) showed Whisper's frozen encoder keeps ambient cues, 1D framing and ASR top bottlenecks still require pairing with 2D general-audio or music encoders.
-5. **Extracting the wrong SSL top layer**: Pulling the final SSL layer instead of 60%–80% mid-to-upper layers for clustering or semantic distillation typically lowers phoneme purity due to top-layer reversion toward acoustic reconstruction targets.
+5. **Using only the final SSL layer**. In the simulation in Figure 11, phoneme purity peaks at layer 8 and declines by layer 12. Checking only the last layer can miss better intermediate representations for content clustering or semantic distillation.
 6. **Temporal blurring in high-compression window adapters**: Setting a Window Q-Former span above $0.3\ \mathrm{s}$ with one query per window irreversibly blends onset/offset timestamps of rapid events, ruling out word timestamps or millisecond barge-in.
 7. **CIF inference length-scaling mismatch**: Running unconstrained CIF on noisy audio or long silences lets tiny positive biases in $\alpha_t$ accumulate past $\beta_{\mathrm{cif}}$, firing hallucinated ghost tokens.
 
@@ -757,7 +757,7 @@ Combining the math and cost ledgers from §§2.1–2.4, the matrix below provide
 | **General audio understanding (speech + music + SFX)** | Qwen3-Omni AuT or Whisper + BEATs / EAT dual-path | Lightweight MLP / Strided Conv (or Window Q-Former for long clips) | 3–12.5 Hz | 2D spectrogram patches close polyphonic ambient blind spots; reasoning in Chapter 7 |
 | **Low-latency streaming ASR & full-duplex voice** | Voxtral Realtime causal encoder / causal FastConformer | `4×` Frame-Stack MLP (`1280×4→3072`) / causal Strided Conv | 12.5 Hz (80 ms) | Timestamp a stack at its final frame to avoid lookahead. See Chapters 11–12 for duplex scheduling. |
 | **Ultra-long audio QA (10 min to multi-hour)** | AuT dynamic window / sliding CLAP / chunked Whisper | High-ratio MLP ($r=8$) / Window Q-Former / XATTN-Dense | 2.9–6.25 Hz | Controls KV cache and quadratic attention blow-up; serving optimizations in Chapter 13 |
-| **Semantic teacher for discrete audio codecs** | Frozen WavLM (mid-upper layers) or w2v-BERT 2.0 / SenseVoice | Layer-weighted fusion or direct mid-layer tap | 25–50 Hz | Tap the 60%–80% phoneme-purity peak; codec distillation in Chapter 3 |
+| **Semantic teacher for discrete audio codecs** | Frozen WavLM, w2v-BERT 2.0 or SenseVoice | Layer-weighted fusion or a single layer | 25–50 Hz | Compare layers on held-out data for the target task. See Chapter 3 for distillation |
 
 <a name="sec-2-5-3"></a>
 

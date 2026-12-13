@@ -59,7 +59,7 @@ $$\begin{aligned}
 2. **语音语言模型（SLM / SpeechLM）**：聚焦人类口语分布 $\mathcal{S}$，绕开“先转写再合成”的显式纯文本中转。依 Arora 等人（`arXiv:2504.08528`）与 Cui 等人（`arXiv:2410.03751`）划分，SLM 含无文本纯语音模型 $\mathcal{S} \to \mathcal{S}$（如 GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（如 Spirit-LM、GLM-4-Voice 与 MiMo-Audio）。
 3. **口语对话模型（SDM）**：面向实时多轮人机口语交互的 SLM 或全模态分支，显式建模轮次切换、停顿、回馈词与插话打断。**半双工 SDM** 轮流听说（如 LLaMA-Omni）；**全双工 SDM** 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（如 dGSLM、Moshi、Freeze-Omni 与 PersonaPlex，详见第 11 章）。
 4. **全模态语言模型（OLM / Omni-MLLM）**：单一统一架构原生接收至少三种异构模态，如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$，并原生输出至少两种模态（典型为同步流式文本与语音）。代表体系包括 GPT-4o、Gemini Live、Qwen2.5/3/3.5-Omni 与 MiniCPM-o 4.5，其核心增量在于视觉感知与音画时间同步（详见第 4 章）。
-5. **语音智能体（Voice Agent）**：系统级软件与模型闭环，而非单一权重 checkpoint。按 Negi 等人综述（`arXiv:2609.30798`），无论是外部编排的流式级联框架（LiveKit、Pipecat），还是原生语音接口（OpenAI / Gemini Live API），只有外接实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态后，才构成完整的 Voice Agent（详见第 12 章）。
+5. **语音智能体（Voice Agent）**。本书从系统层面讨论语音智能体。Negi 等人的综述（`arXiv:2609.30798`）关注发言时机、中断后的恢复和可核验的任务结果。外部编排的流式级联框架（LiveKit、Pipecat）和原生语音接口（OpenAI / Gemini Live API）都可用于构建这类系统。部署时按场景配置实时音频传输、回声消除、打断状态机、外部工具执行 $\mathcal{U}_{\mathrm{tool}}$ 与持久化状态（详见第 12 章）。
 
 下表给出五类概念的形式化输入输出契约总览：
 
@@ -70,7 +70,7 @@ $$\begin{aligned}
 | **SDM（半双工）** | $\mathcal{S}$ + $\mathcal{T}$ | $\mathcal{S}$ + $\mathcal{T}$ | 流式轮流听说 | 可选 | LLaMA-Omni、LLaMA-Omni 2、GLM-4-Voice |
 | **SDM（全双工）** | 连续 $\mathcal{S}^{(\mathrm{usr})}(t)$ | 连续 $\mathcal{S}^{(\mathrm{sys})}(t)$ + $\mathcal{T}$ | 同步双工 L0～L3 | 可选 | dGSLM、Moshi、SyncLLM、Freeze-Omni、PersonaPlex |
 | **OLM / Omni** | $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$ | $\mathcal{T} \cup \mathcal{S}$ 或含图像 | 回合制 / 全双工 | 原生或接口 | GPT-4o、Gemini Live、Qwen3/3.5-Omni、MiniCPM-o 4.5 |
-| **Voice Agent** | 实时音视频 + 观测 | 实时语音 + 工具调用 | 含传输与回声消除 | **核心必需** | LiveKit/Pipecat 级联、OpenAI/Gemini Live API |
+| **Voice Agent** | 实时语音，可含其他观测 | 语音，按需调用工具 | 实时交互与状态管理 | **视任务而定** | LiveKit/Pipecat 级联、OpenAI/Gemini Live API |
 
 <a name="sec-1-1-2"></a>
 
@@ -89,7 +89,7 @@ $$\begin{aligned}
 
 读图 93 时，按三步把五大边界刻进脑海：
 
-1. **先看最外层红色虚线大框（⑤ Voice Agent）**：虚线框代表系统级工程边界——无论内核用的是 L0 级联还是原生大模型，必须外接 WebRTC/回声消除、轮次打断、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与安全护栏才叫语音智能体。
+1. **先看最外层红色虚线大框（⑤ Voice Agent）**。虚线框标出示例系统的工程边界。无论内核用 L0 级联还是原生大模型，都要考虑传输、回声与打断处理。对本图的工具型任务，还要接入外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与相应的安全护栏。
 2. **再看左半幅三层嵌套盒**：最内侧 **② SLM**（人类口语）经箭头演化出具备双流并发能力的 **③ SDM**，两者都被囊括在广义声学 **① ALM** 之内；而 **④ OLM** 在 ALM 上叠加图像与视频（$\mathcal{I}/\mathcal{V}$），原生同步输出文本与语音。
 3. **最后顺着右半幅自上而下看 L0 → L3**：控制权一步步从模型外部脚本（L0）、隐态侧车分类头（L1）、固定时钟同步双流或 TDM（L2）下沉至尚在探索的连续共享潜态（L3）。
 
@@ -438,8 +438,8 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 四项一手研究共同勾勒出语音税的实证幅度与内部机理：
 
 1. **实证悬崖（VERA，`arXiv:2509.26542`）**：跨 2,931 条语音原生推理任务，竞赛数学项的文本前沿模型达 **$74.8\%$**，对应语音原生模型骤降至 **$6.1\%$**——绝对跌幅 $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ 个百分点，智力保留率仅 **$8.16\%$**，相对语音税达 **$91.84\%$**；同时快速流式模型普遍卡在约 **$10\%$** 的低延迟平台期。
-2. **跨阶段量化（S2SBench，`arXiv:2505.14438`）**：利用成对困惑度差值 $\Delta\mathrm{PPL}$ 量化语音与等价文本的知识退化，刻画多阶段微调的遗忘代价。
-3. **方向对齐但幅值分叉（`arXiv:2510.12116`）与几何对齐不等价（Hsu 等人，`arXiv:2603.01502`）**：探针证明问题不在前端“没听清”，而在深层表示——语音与文本隐状态虽在余弦方向与几何相似度上高度贴近，但欧氏范数幅值与末层 logits 答案间隔却显著坍缩。用一组**二维 Softmax 玩具数字**秒懂这一机理：设正确项权重为 $[1, 0]$，文本隐向量为 $[10, 0]$，语音隐向量方向完全一致但长度缩为 $[1, 0]$——两者余弦相似度高达 **`1.00`**，看似完美对齐！可送进 Softmax 一算，文本输出 $\frac{e^{10}}{e^{10}+1} = \mathbf{99.995\%}$ 笃定答对，语音却只给 $\frac{e^1}{e^1+1} = \mathbf{73.1\%}$ 摇摆猜测；连续走完 $5$ 步数学推理，连乘正确率 $0.731^5 \approx \mathbf{20.9\%}$ 直接雪崩！
+2. **跨阶段量化（S2SBench，`arXiv:2505.14438`）**：分别以语音和等义文本为输入，比较合理与不合理两种文字续写的困惑度差值 $\Delta\mathrm{PPL}$。合理续写的困惑度更低即判对，再对照各训练阶段的准确率与损失。
+3. **方向与距离（`arXiv:2510.12116`）及几何对齐的局限（Hsu 等人，`arXiv:2603.01502`）**。语音和文本表征的余弦相似度与欧氏距离可随网络加深同时增大。Qwen2.5-Omni 和 MiniCPM-o 的中层表征几何相近，后层的答案间隔仍有差异。**二维 Softmax 算例**只说明一种可能的机制。设两类权重为 $[1,0]$ 和 $[0,0]$，无偏置，第一类为正确项。文本与语音隐向量分别取 $[10,0]$、$[1,0]$，余弦相似度为 **`1.00`**，正确项概率却分别为 $e^{10}/(e^{10}+1)\approx99.995\%$ 和 $e/(e+1)\approx73.1\%$。若每步在前面全对的条件下都以 $0.731$ 的概率答对，五步全对的概率约为 $0.731^5\approx20.9\%$。
 4. **双层落差实证（Big-Bench Audio & `arXiv:2512.23808`）**：语音税不只发生在“听语音输入”（纯文本 → 语音入文字出 S2T），还会继续叠加在“开口说语音输出”（S2T → 语音入语音出 S2S）。例如 2024 基线 GPT-4o 在 Big-Bench Audio 上从纯文本 **$92.0\%$** 跌至语音 **$66.0\%$**（**$-26.0\ \mathrm{pp}$**）；而在同一评测框架下，即便是前沿开源 7B 模型从 S2T 切到 S2S 仍会再掉 $0.6\text{–}12.7\ \mathrm{pp}$。
 
 图 8 左右并排把“纯文本 vs. 原生语音”与“听语音答文字（S2T）vs. 听语音答语音（S2S）”两层语音税完整量化出来：
@@ -508,7 +508,7 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 <details>
 <summary>💡 提示</summary>
 
-依次核对三把尺子：① 声学域是否超越口语 $\mathcal{S}$ 含环境声/音乐 $\mathcal{A}$；② 是否含视觉 $\mathcal{I}/\mathcal{V}$ 或同步双流时钟；③ 是否闭环接入外部工具 $\mathcal{U}_{\mathrm{tool}}$。常见误区是把任何能对话的模型都统称 Voice Agent，忽略了外部工具与传输闭环才是系统级智能体的分水岭。
+依次核对三把尺子：① 声学域是否超越口语 $\mathcal{S}$ 含环境声/音乐 $\mathcal{A}$；② 是否含视觉 $\mathcal{I}/\mathcal{V}$ 或同步双流时钟；③ 是否闭环接入外部工具 $\mathcal{U}_{\mathrm{tool}}$。本题的改签服务由完整系统执行外部操作。其他语音智能体是否需要工具，取决于目标任务。
 
 </details>
 

@@ -154,13 +154,13 @@ N_k^{(t)} &= \gamma N_k^{(t-1)} + (1 - \gamma)\, n_k^{(t)}, \qquad \mathbf{m}_k^
 
 $$\mathbf{C}_{\mathrm{eff}} = \mathbf{C}\mathbf{W}, \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \mathbf{C}^\top \mathbf{G}_{\mathrm{eff}}, \qquad \Delta \mathbf{C}_{\mathrm{eff}} = \mathbf{C}\left(\mathbf{W} - \eta \frac{\partial \mathcal{L}}{\partial \mathbf{W}}\right) - \mathbf{C}\mathbf{W} = -\eta\left(\mathbf{C}\mathbf{C}^\top\right)\mathbf{G}_{\mathrm{eff}} \tag{3-8}$$
 
-只要 $\mathbf{C}$ 各行非两两正交，格拉姆矩阵 $\mathbf{C}\mathbf{C}^\top$ 稠密，哪怕当步仅命中 **1 个码字**，更新 $\mathbf{W}$ 也会同步牵动全部 $V$ 个有效码字协同靠近数据流形。在 `E03-05` 中，直接 VQ 仅动 $1$ 个码字，SimVQ 联动全部 **$16/16$** 个；若 $\mathbf{C} = \mathbf{I}_V$ 则退回标准 VQ。与之互补的 **IBQ**（`arXiv:2412.02692`）则经全体码字软分布实现联合梯度回传。
+若只命中 **1 个码字**且其梯度非零，按上式更新 $\mathbf{W}$ 时，哪些行会移动取决于格拉姆矩阵 $\mathbf{C}\mathbf{C}^\top$ 中对应的一列。只有当该列每项都非零，才会牵动全部 $V$ 个有效码字。在 `E03-05` 中，直接 VQ 仅动 $1$ 个码字，SimVQ 联动全部 **$16/16$** 个；若 $\mathbf{C} = \mathbf{I}_V$ 则退回标准 VQ。与之互补的 **IBQ**（`arXiv:2412.02692`）则经全体码字软分布实现联合梯度回传。
 
 #### 4. 旋转技巧（Rotation Trick）：保角保模梯度传输（`E03-06`）
 
-**先看 2D 几何直觉（对照图 98 底栏卡 2）**：假设编码器输出指向正东 $\mathbf{z}_e = [2.0, 0]$，吸附到指向正北的码字 $\mathbf{z}_q = [0, 1.5]$（逆时针转 $+90^\circ$、缩放 $0.75$ 倍）。此时下游传回向东梯度 $\mathbf{g} = [1.0, 0]$，其几何意图是把 $\mathbf{z}_q$ 顺时针掰回 $\mathbf{z}_e$ 方向。
+**先看 2D 几何直觉（对照图 98 底栏卡 2）**：假设编码器输出指向正东 $\mathbf{z}_e = [2.0, 0]$，吸附到指向正北的码字 $\mathbf{z}_q = [0, 1.5]$（逆时针转 $+90^\circ$、缩放 $0.75$ 倍）。此时下游传回向东梯度 $\mathbf{g} = [1.0, 0]$。若直接对 $\mathbf{z}_q$ 做梯度下降，更新方向便是向西的 $-\mathbf{g}$。
 
-若用标准 STE 把 $[1.0, 0]$ 原样传给 $\mathbf{z}_e$，反而只在正东方向把 $\mathbf{z}_e$ 越拉越长；而 **Rotation Trick**（ICLR 2025，`arXiv:2410.06424`）构造正交旋转 $\mathbf{R}$ 与模长缩放 $\lambda$ 使 $\mathbf{z}_q = \lambda\mathbf{R}\mathbf{z}_e$ 精确成立，再对 $\lambda\mathbf{R}$ 停梯，反传时梯度经 $\lambda\mathbf{R}^\top$ 顺时针转回 $90^\circ$ 变成 $[0, -0.75]$，让 $\mathbf{z}_e$ 朝真正正确的几何角度转动。
+标准 STE 把 $[1.0, 0]$ 原样传给 $\mathbf{z}_e$。若直接对 $\mathbf{z}_e$ 做一小步梯度下降，它会沿负横轴移动，长度减小。 **Rotation Trick**（ICLR 2025，`arXiv:2410.06424`）构造正交旋转 $\mathbf{R}$ 与模长缩放 $\lambda$ 使 $\mathbf{z}_q = \lambda\mathbf{R}\mathbf{z}_e$ 精确成立，再对 $\lambda\mathbf{R}$ 停梯，反传时梯度经 $\lambda\mathbf{R}^\top$ 顺时针转回 $90^\circ$ 变成 $[0, -0.75]$。因此直接对 $\mathbf{z}_e$ 做梯度下降时，更新方向朝北。
 
 记单位向量 $\hat{\mathbf{z}}_e = \mathbf{z}_e / \|\mathbf{z}_e\|_2$、$\hat{\mathbf{z}}_q = \mathbf{z}_q / \|\mathbf{z}_q\|_2$ 与角平分单位向量 $\hat{\mathbf{r}} = \frac{\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q}{\|\hat{\mathbf{z}}_e + \hat{\mathbf{z}}_q\|_2}$。
 
@@ -260,7 +260,7 @@ $$\mathbf{z}_e = \left[\mathbf{z}_e^{(1)},\, \dots,\, \mathbf{z}_e^{(G)}\right],
 为避免多码本展平或延迟模式改写大语言模型（第 4 章），三条路线验证了把深度压成**单层码本（$Q=1$）**在亚千比特上的可行性：
 
 1. **WavTokenizer（`2408.16532`）**：单码本（$Q=1, V=4{,}096$）搭配 Vocos 风格 iSTFT 注意力解码器，在 24 kHz 上以 $40\ \mathrm{Hz}$（$0.48\ \mathrm{kbps}$）或 $75\ \mathrm{Hz}$（$0.90\ \mathrm{kbps}$）于 LibriTTS 达到 `UTMOS` $4.02 / 4.26$。
-2. **BigCodec（`2409.05377`）**：把非因果编解码器扩至 $159\ \mathrm{M}$ 参数 + BiLSTM，$Q=1, V=8{,}192, 80\ \mathrm{Hz}$（$1.04\ \mathrm{kbps}$）在 LibriSpeech 取得 `PESQ-WB` **$2.68$**、`MUSHRA` **$92.33$**（反超 $6\ \mathrm{kbps}$ EnCodec 的 $70.33$）。
+2. **BigCodec（`2409.05377`）**。模型有 $159\ \mathrm{M}$ 参数，编码器含两层单向 LSTM。单码本配置为 $Q=1,V=8{,}192,80\ \mathrm{Hz}$，理论码率 $1.04\ \mathrm{kbps}$。LibriSpeech test-clean 的 2620 句上，`PESQ-WB` 为 **$2.68$**。从中随机抽取 10 句做 `MUSHRA` 听测，29 名有效听者给 BigCodec 和 $6\ \mathrm{kbps}$ EnCodec 的均分及 $95\%$ 置信区间分别为 **$92.33\pm1.29$** 和 $70.11\pm2.32$。
 3. **Single-Codec（`2406.07422`）**：用全局说话人编码器剥离音色，24 kHz 步长 $1{,}024$ 对应 $23.4375\ \mathrm{Hz}$、$V=8{,}192$（$13\ \mathrm{bit}$），精确码率低至 **$304.6875\ \mathrm{bps}$**（`E03-11`）。
 
 <a name="sec-3-2-4"></a>
@@ -357,7 +357,7 @@ $d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上�
 
 ### 3.3.1 串联蒸馏冲突与 Mimi 因果 Split-RVQ 深度剖析
 
-**SpeechTokenizer**（`2308.16692`，$50\ \mathrm{Hz}$ 8 层 RVQ，$4.0\ \mathrm{kbps}$）率先把冻结 HuBERT 特征蒸馏进第 0 层 `CB0`；**FACodec**（`2403.03100`）用因子化 VQ 与梯度反转拆解内容、韵律、音色与声学细节。但 Kyutai 在打造 Moshi 时发现：**串联 RVQ 里硬塞语义蒸馏会酿成剧烈梯度冲突**——语义监督强迫 `CB0` 扔掉音高和音色，导致首级残差 $\mathbf{r}_1 = \mathbf{z}_s - \mathbf{q}_0$ 异常庞大，后级 `CB1..7` 苦苦追赶仍拉低 `PESQ` 与 `UTMOS`。
+**SpeechTokenizer**（`2308.16692`，$50\ \mathrm{Hz}$ 8 层 RVQ，$4.0\ \mathrm{kbps}$）率先把冻结 HuBERT 特征蒸馏进第 0 层 `CB0`；**FACodec**（`2403.03100`）用因子化 VQ 与梯度反转拆解内容、韵律、音色与声学细节。串联 RVQ 将首级残差 $\mathbf{r}_1 = \mathbf{z}_s - \mathbf{q}_0$ 交给后级 `CB1..7`。若首级 `CB0` 侧重音素信息，剩余层还要重构声学细节。Kyutai 在 Moshi 报告表 3 中观察到**音素辨别能力与重构音质之间的权衡**，分别用 ABX 错误率和 MUSHRA 听测分数衡量。
 
 **Mimi**（Kyutai，`arXiv:2410.00037`）用三项协同设计破局，确立了 $12.5\ \mathrm{Hz}$ 因果流式语音编解码标杆：
 
@@ -398,12 +398,12 @@ v_{t,q} = \arg\min_{k \in \{1,\dots,2048\}} \left\|\mathbf{r}_t^{(q-1)} - \mathb
 2. **再看下栏 (b) 的并行分叉**：图中 ② 框简写了因果 SEANet `(4,5,6,8)` + 8 层因果 Transformer + 末端步长 2 因果卷积（总步幅 `1,920×`），输出连续潜态 $\mathbf{z}_s$ `(B, 512, 12.5T)` 并同时分流——上方 ③a 声学分支 `CB1..7` 产出 7 级码本 `ID: (B, 7, 12.5T)` 与声学重构 $\hat{\mathbf{z}}_{\mathrm{ac}}$，下方 ③b 语义分支 `CB0` 产出 1 级码本 `ID: (B, 1, 12.5T)` 与语义重构 $\hat{\mathbf{z}}_{\mathrm{sem}}$（仅在训练期接受冻结 `WavLM-L6` 余弦蒸馏 $\mathcal{L}_{\mathrm{distill}}$），最后经圆圈 `+` 号无冲突相加送入 ④ 镜像因果解码器。
 3. **区分 `+` 号上下的两套张量形状**：上方黄框标注传输/存储侧的 8 码本**离散码流索引矩阵** `ID: (B, 8, 12.5T)`，对应 `12.5 Hz × (1+7) 码本 × 11 bit = 1.1 kbps`（单帧 `1,920` 采样点 = `80 ms`）；下方白框标注码本查表求和后送入解码器的**连续潜特征** $\hat{\mathbf{z}} = \hat{\mathbf{z}}_{\mathrm{sem}} + \hat{\mathbf{z}}_{\mathrm{ac}}$，其通道维保持 `512`，形状严格为 `(B, 512, 12.5T)`。
 
-训练期将 $50\ \mathrm{Hz}$ 的冻结 WavLM-Large 第 6 层隐态经 $4\times$ 平均池化对齐到 $12.5\ \mathrm{Hz}$ 的 $\bar{\mathbf{h}}_t^{(6)}$，经线性投影 $\mathbf{P} \in \mathbb{R}^{512\times 1024}$ 计算余弦距离蒸馏损失：
+图 99 的示例取冻结 WavLM-Large 第 6 层的 $50\ \mathrm{Hz}$ 隐态，将教师目标对齐到 $12.5\ \mathrm{Hz}$，记为 $\bar{\mathbf{h}}_t^{(6)}$。Moshi 报告 §3.3.2 描述的教师路径先做线性投影，再做核宽为 8、步幅为 4 的非因果平均池化。下式把学生端的语义向量用 $\mathbf{P}\in\mathbb{R}^{512\times1024}$ 映射到目标维度，计算余弦距离。
 
 $$\mathcal{L}_{\mathrm{distill}} = \frac{1}{T}\sum_{t=1}^{T}\left(1 - \frac{\left\langle \hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P},\; \bar{\mathbf{h}}_t^{(6)}\right\rangle}{\left\|\hat{\mathbf{z}}_t^{\mathrm{sem}}\mathbf{P}\right\|_2\, \left\|\bar{\mathbf{h}}_t^{(6)}\right\|_2}\right) \tag{3-20}$$
 
-> **跨章释疑：第 2 章刚讲“语义在第 60%–80% 深层达峰”，为何 Mimi 却选 24 层 WavLM-Large 的第 6 层（25% 深度）？**
-> 原因就在“因果性约束”！WavLM 深层（如第 18 层）经过十余层双向自注意力，掺入了大量**未来数百毫秒的语境信息**；而 Mimi 编码器是严格因果的，一眼未来都不能偷看，根本学不动深层双向教师！选择第 6 层恰好落在“已有足够音素分离度、又高度依赖局部因果上下文”的工程甜点。
+> **跨章释疑。第 2 章图 11 的音素纯度在第 8 层达峰，为什么这里可以用另一模型的第 6 层作示例？**
+> 图 11 描述一组模拟数据。教师层要按蒸馏目标实测选择。还要区分训练与推理。双向教师在训练时可以利用未来信息，学生在流式推理时只运行自己的因果网络。可以比较不同教师层对应的音素辨别误差和重构听测结果，检验哪一层更合适。
 
 `E03-10` 在 8 维正交语义/声学潜态上复现了上述参数：进入注意力前 SEANet 步幅 `960`（`25 Hz`）、纯卷积局部感受野 **`4,280` 点（`178.33 ms`）**，注意力后总步幅 `1,920`（`12.5 Hz`）、并行重构 MSE `0.196548`、余弦蒸馏损失 `0.208828`。Mimi 自身算法延迟仅 $80\ \mathrm{ms}$，在 Moshi 中叠加 1 帧声学偏移 $\Delta_{\mathrm{ac}} = 1$ 后理论延迟 $160\ \mathrm{ms}$、实测约 $200\ \mathrm{ms}$（第 4、9 章）。
 
@@ -433,9 +433,9 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 
 1. **流派一：并行多码本因果流式（Mimi $\to$ Qwen-TTS-12Hz $\to$ MOSS-Audio-Tokenizer）**。
     - **Qwen-TTS-Tokenizer-12Hz**（`arXiv:2601.15621`，与 Qwen3-Omni 同源）将 Mimi 的 8 层扩至 $12.5\ \mathrm{Hz} \times 16$ 层 RVQ（$2.20\ \mathrm{kbps}$，1 语义 + 15 声学），在 LibriSpeech 上取得 `PESQ-WB` **$3.21$**、`UTMOS` **$4.16$**、`SIM-o` **$0.95$**。原论文只标 `SIM`、未区分 `SIM-o` / `SIM-r`；此处按重建音对原始参考的评测协议归为 `SIM-o`（§14.3.3）。推理期主干只预测 `CB0`，再由轻量 5 层 **MTP（多 token 预测子网，本质上与第 4 章 Moshi 深度解码器同源）**在单帧内补齐 `CB1..15` 并送入因果 Code2Wav（§3.5.2）。
-    - **MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）进一步抛弃 CNN，采用纯因果同构 Transformer（CAT）缩放到 1.6B 参数（$12.5\ \mathrm{Hz}$），在 $2.00\ \mathrm{kbps}$（16-cb）将 `PESQ-WB` 刷新至 **$3.41$**。同路线还包括 $16.67\ \mathrm{Hz}$ 的 **LongCat-Audio-Codec**（`2510.15227`，MIT）、$25\ \mathrm{Hz}$ 统一语音/音乐/音效的 **Higgs Audio v2 Tokenizer**（社区许可，$2.00\ \mathrm{kbps}$ `PESQ` $3.11$），以及 $12.5\ \mathrm{Hz}$ 8-RVQ（$1.00\ \mathrm{kbps}$）的 **XY-Tokenizer**（`2506.23325`，LibriSpeech `PESQ-WB` $2.41$ / Seed-EN $2.14$）与 **FireRedTTS-2**。
-2. **流派二：有监督 ASR 瓶颈纯语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）**。把离散瓶颈直接插进多语种 ASR 编码器内部：**S3Tokenizer**（CosyVoice 1/2/3，`2412.10117`、`2505.17589`）插在 SenseVoice-Large 内，v2/v3 换用 8 维 FSQ（$3^8 = 6{,}561$）输出 $25\ \mathrm{Hz}$ 单流（**$316.99\ \mathrm{bps}$**）；**GLM-4-Voice**（`2412.02612`）与 **Kimi-Audio**（`2504.18425`）插在 Whisper 内，输出 $12.5\ \mathrm{Hz}, V = 16{,}384$（**$175.0\ \mathrm{bps}$**）。纯语义流极利于大语言模型学习，但剥离了音色，需后接流匹配 Detokenizer 克隆声音（第 6 章）。
-3. **流派三：单码本语义-声学融合（X-Codec 2.0 & DualCodec）**。**X-Codec 2.0**（Llasa，`2502.04128`）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 `xcodec2-25TPS-24k` 25 Hz 变体，`2601.20185`）。**DualCodec**（`2505.13000`）以 $12.5\ \mathrm{Hz}$ 双流 RVQ 在 $0.93\ \mathrm{kbps}$ 取得 `MUSHRA` $88.2$ 与更低的下游 TTS 词错率。
+    - **MOSS-Audio-Tokenizer**（`arXiv:2602.10934`，Apache-2.0）进一步抛弃 CNN，采用纯因果同构 Transformer（CAT）缩放到 1.6B 参数（$12.5\ \mathrm{Hz}$），以 $2.00\ \mathrm{kbps}$（16-cb）在 LibriSpeech test-clean 上测得 `PESQ-WB` **$3.41$**。同路线还包括 $16.67\ \mathrm{Hz}$ 的 **LongCat-Audio-Codec**（`2510.15227`，MIT）、$25\ \mathrm{Hz}$ 统一语音/音乐/音效的 **Higgs Audio v2 Tokenizer**（社区许可，$2.00\ \mathrm{kbps}$ 同表 `PESQ-WB` $3.11$），以及 $12.5\ \mathrm{Hz}$ 8-RVQ（$1.00\ \mathrm{kbps}$）的 **XY-Tokenizer**（`2506.23325`，原文在 LibriSpeech test-clean 上报告 `PESQ-WB` $2.41$）与 **FireRedTTS-2**。
+2. **流派二：有监督语音编码器中的语义单流（S3Tokenizer / GLM-4-Voice / Kimi-Audio）**。**S3Tokenizer** 在 CosyVoice 2（`2412.10117`）中将 FSQ 插入 SenseVoice-Large 编码器，CosyVoice 3（`2505.17589`）则插入 MinMo 语音编码器。以 v2 为例，$25\ \mathrm{Hz}$、$3^8=6{,}561$ 个码字按词表容量计算约为 **$316.99\ \mathrm{bps}$**，按每帧 $13$ 位定长存储则为 $325\ \mathrm{bps}$。**GLM-4-Voice**（`2412.02612`）在 Whisper 编码器中引入离散瓶颈，**Kimi-Audio**（`2504.18425`）沿用其 $12.5\ \mathrm{Hz},V=16{,}384$ 的离散流（**$175.0\ \mathrm{bps}$**），输入端还叠加连续声学特征。流匹配解码见第 6 章。
+3. **流派三：语义与声学特征融合（X-Codec 2.0 & DualCodec）**。**X-Codec 2.0**（Llasa，`2502.04128`）融合 w2v-BERT 2.0 语义与声学特征，采用单层 FSQ（$4^8 = 65{,}536$）在 $50\ \mathrm{Hz}$ 实现 $0.80\ \mathrm{kbps}$ 扁平单流，让纯文本 Llama 无需多码本改造即可发声（社区另提供 `xcodec2-25TPS-24k` 25 Hz 变体，`2601.20185`）。**DualCodec**（`2505.13000`）采用双流编码。表 3 的 G5 配置使用六层 RVQ，在 $12.5\ \mathrm{Hz}$、$0.93\ \mathrm{kbps}$ 下重构 LibriSpeech test-clean，`MUSHRA` 为 $88.2$。表 4 的下游 TTS 比较使用八层 RVQ，在 Seed-TTS-Eval 上的词错率低于同表的 Mimi 与 SpeechTokenizer。
 4. **流派四：全局音色解耦与连续统一表征桥接**。**BiCodec**（`2503.01710`）用 32 个全局音色 token 拼接 50 Hz 语义流；**SemantiCodec**（`2405.00233`）借 Audio-MAE + 扩散覆盖音乐与环境声；**MingTok-Audio**（`2511.05516`）与 **DashengTokenizer**（`2602.23765`）采用连续潜空间，直接衔接第 16 章连续音频主干。
 
 需要警惕的是，过度语义蒸馏可能削平汉语、越南语等声调语言的基频 $f_0$ 轮廓，普通话合成探针见[§3.3.4](#sec-3-3-4)。
@@ -457,7 +457,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 | **Qwen-TTS-12Hz**（16-cb RVQ） | **因果** / 12.5 Hz | $2.20$ | $3.21$ | **$0.96$** / **$4.16$** | 因果流式标杆，TTS 首包 97 ms |
 | **Higgs Audio v2**（8-cb RVQ） | 非流式 / 25.0 Hz | $2.00$ | $3.11$ | $0.85$ / — | 语音+音乐+音效统一（社区许可） |
 | **Mimi 16-cb / 8-cb**（Split-RVQ） | **因果** / 12.5 Hz | $2.20$ / $1.10$ | $2.88$ / $2.26$ | $0.94$ / $3.87$（16-cb） | 80 ms 流式基线，8-cb 为 Moshi 默认 |
-| **DualCodec**（6-cb 双流） | 非流式 / 12.5 Hz | $0.93$ | $2.54$ | $0.92$ / $4.11$ | 亚千比特低帧率高可懂度前沿 |
+| **DualCodec**（G5，6 个码本，首层 16,384、其余每层 4,096 项） | 非流式 / 12.5 Hz | $0.93$ | $2.54$ | $0.92$ / $4.11$ | 亚千比特低帧率高可懂度前沿 |
 | **X-Codec 2.0**（单流 FSQ $4^8$） | 非流式 / 50.0 Hz | $0.80$ | $2.43$ | $0.92$ / $4.13$ | 扁平单码本免改 LLM（WER $2.47\%$） |
 | **BigCodec**（159M 单码本） | 非因果 / 80.0 Hz | $1.04$ | $2.68$ | $0.93$ / — | 离线高保真单码本（MUSHRA $92.3$） |
 | **EnCodec-6k / DAC-4k**（早期声学） | 因果 / 非流式 | $6.00$ / $4.00$ | $2.72$ / $2.59$ | $0.94$ / —（EnCodec） | 历史基线；DAC-1k 骤跌至 $1.25$ |
@@ -476,9 +476,9 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 
 ### 3.3.4 声调语言的低码率基频坍塌与保调分词设计
 
-全球超过六成自然语言（普通话、粤语、越南语、泰语、约鲁巴语等）属于**声调语言**：基频 $f_0$ 的时变轨迹直接决定核心词义，例如同一音节 `/ma/` 配以赵元任五度标调的阴平（`55`）、阳平（`35`）、上声（`214`）与去声（`51`）分别代表“妈、麻、马、骂”（频率每翻倍为 $12$ 个半音，$1\ \mathrm{st} = 100\text{¢}$ 音分）。连续自监督编码器中间层虽保留了声调信息（`arXiv:2403.16865`），但一旦施加面向英语调校的**极低码率单码本语义量化**，有限码字预算会优先分配给高方差共振峰与音色差异，把超音段 $f_0$ 轮廓彻底抹平（`arXiv:2604.07467`）。
+全球超过六成自然语言（普通话、粤语、越南语、泰语、约鲁巴语等）属于**声调语言**：基频 $f_0$ 的时变轨迹直接决定核心词义，例如同一音节 `/ma/` 配以赵元任五度标调的阴平（`55`）、阳平（`35`）、上声（`214`）与去声（`51`）分别代表“妈、麻、马、骂”（频率每翻倍为 $12$ 个半音，$1\ \mathrm{st} = 100\text{¢}$ 音分）。连续自监督编码器中间层虽保留了声调信息（`arXiv:2403.16865`），但量化对声调和音段的影响可能不同。普通话逐帧 K 均值实验（`arXiv:2604.07467`，表 1）中，使用 $500$ 个聚类中心后，声调分类 F1 从 $0.94$ 降至 $0.70$，音段分类 F1 仍为 $0.99$。
 
-给定采样帧 $t \in \{1, \dots, T\}$ 上的有声基频 $f_0(t) > 0$ 与说话人参考基频 $f_{\mathrm{ref}} > 0$，相对半音轨迹 $p_{\mathrm{st}}(t)$ 及中心化时间 $u_t = \frac{t-1}{T-1} - \frac{1}{2}$ 上的离散正交二次基 $\{\phi_0=1,\ \phi_1=u,\ \phi_2=u^2-\overline{u^2}\}$ 投影系数为：
+给定 $T\ge 3$，取采样帧 $t \in \{1, \dots, T\}$ 上的有声基频 $f_0(t) > 0$ 与说话人参考基频 $f_{\mathrm{ref}} > 0$，相对半音轨迹 $p_{\mathrm{st}}(t)$ 及中心化时间 $u_t = \frac{t-1}{T-1} - \frac{1}{2}$ 上的离散正交二次基 $\{\phi_0=1,\ \phi_1=u,\ \phi_2=u^2-\overline{u^2}\}$ 投影系数为：
 
 $$p_{\mathrm{st}}(t) = 12\log_2\!\left(\frac{f_0(t)}{f_{\mathrm{ref}}}\right), \qquad c_0 = \frac{1}{T}\sum_{t=1}^{T} p_{\mathrm{st}}(t), \quad c_1 = \frac{\sum_{t=1}^{T} p_{\mathrm{st}}(t)u_t}{\sum_{t=1}^{T} u_t^2}, \quad c_2 = \frac{\sum_{t=1}^{T} p_{\mathrm{st}}(t)\phi_2(u_t)}{\sum_{t=1}^{T}\phi_2(u_t)^2} \tag{3-22}$$
 
@@ -488,15 +488,15 @@ $$p_{\mathrm{st}}(t) = 12\log_2\!\left(\frac{f_0(t)}{f_{\mathrm{ref}}}\right), \
 
 $$\mathcal{J}_{\mathrm{VQ}} = \frac{1}{N}\sum_{i=1}^{N}\min_{k \in \{1,\dots,K\}}\Bigl(\underbrace{\lVert\mathbf{s}_i - \boldsymbol{\mu}_{k,s}\rVert_2^2}_{D_{\mathrm{seg}}} + w_{f_0}^2\underbrace{\lVert\mathbf{p}_i - \boldsymbol{\mu}_{k,p}\rVert_2^2}_{D_{f_0}}\Bigr) \tag{3-23}$$
 
-在英语中心语义目标下 $w_{f_0}^2 D_{f_0} \ll D_{\mathrm{seg}}$（如 $w_{f_0}=0.05 \Rightarrow w_{f_0}^2=0.0025$），聚类中心完全按音段与说话人切分，四声被混装进同一语义簇，簇内正负斜率相互抵消至全局均值，四声辨识跌至随机水平（$25\%$）。工程上无需盲目推高帧率，两条保调分词架构即可根治声调坍塌：
+若 $w_{f_0}^2 D_{f_0} \ll D_{\mathrm{seg}}$，聚类更受音段影响。例如 $w_{f_0}=0.05$ 时，基频误差项的系数为 $0.0025$。若四声等频且聚类结果与声调独立，仅据簇编号猜测声调的期望准确率为 $25\%$。可通过以下两种设计检验声调信息能否得到更好的保留。
 
-1. **声调 CTC 监督 + 有界有限标量量化（ToneUnit，`arXiv:2406.08989`）**：在瓶颈层注入带调音节 CTC 监督拉高 $w_{f_0}$，并对有界声调通道 $z_d \in [-s_d, s_d]$ 按等级 $L_d \ge 2$、半跨度 $h_d = (L_d-1)/2$ 做预平移无码本标量取整（逐通道误差上界 $s_d/(L_d-1)$）：
+1. **声调 CTC 监督 + 有界有限标量量化（ToneUnit，`arXiv:2406.08989`）**：以带声调标记的音素序列为 CTC 目标，联合微调编码器、量化器和解码器。为说明 FSQ 的误差界，本书取 $s_d>0$，对有界声调通道 $z_d \in [-s_d, s_d]$ 按等级 $L_d \ge 2$、半跨度 $h_d = (L_d-1)/2$ 做预平移无码本标量取整（逐通道误差上界 $s_d/(L_d-1)$）：
    $$\tilde{z}_d = \operatorname{clip}\!\left(\frac{z_d}{s_d},\ -1,\ 1\right), \qquad b_d = \operatorname{round}\!\bigl((\tilde{z}_d + 1)h_d\bigr), \qquad \hat{z}_d = \left(\frac{b_d}{h_d} - 1\right)s_d \tag{3-24}$$
-2. **两阶段音段—残差基频码本（`arXiv:2604.07467`）**：令第 1 级语义码本编码音段，第 2 级以极小独立残差码本（如 $K_2=16$）专门量化基频残差 $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$，或采用保留独立声学流的多码本编解码器（如 Mimi、DualCodec、X-Codec 2.0）。
+2. **两阶段音段与残差量化（`arXiv:2604.07467`）**。论文先用 $50$ 个中心聚类音段表征，再用 $450$ 个中心聚类减去音段中心后的表征残差。下图将这一思路简化为基频算例，令第 2 级码本以 $K_2=16$ 个码字量化基频残差 $\mathbf{r}_i^{(f_0)} = \mathbf{p}_i - \hat{\mathbf{p}}_i^{(1)}$。
 
 ![图80 普通话四声 /ma/ 基频轮廓在粗语义量化下的坍塌与 ToneUnit/残差 VQ 声调恢复对比](../figures/fig80_ch18_tonal_f0_collapse.png)
 
-读图 80 并配合下方共享增益音频（练习 `E03-19`、`E03-20`）核对三项结论：（1）左图 `(a)` 中粗语义 K-means（灰带点线）仅保留 **$2.40\%$** 的 $f_0$ 方差，四声被压成平坦直线；（2）右图 `(b)` 中纯语义单码本四声准确率仅 **$23.33\%$**（RMSE 达 $3.5378\ \mathrm{st} = 353.8\text{¢}$）；（3）切换 `ToneUnit` $5\times 5\times 5$ FSQ 或 $16$ 码字残差基频 VQ 后，准确率均恢复至 **$100.0\%$**，RMSE 逐级骤降至 $147.7\text{¢}$ 与 **$47.7\text{¢}$**。
+读图 80 并配合下方共享增益音频（练习 `E03-19`、`E03-20`）核对三项仿真结果：（1）左图 `(a)` 中粗语义 K-means（灰带点线）仅保留 **$2.40\%$** 的 $f_0$ 方差，四声被压成平坦直线；（2）右图 `(b)` 中纯语义单码本四声准确率仅 **$23.33\%$**（RMSE 达 $3.5378\ \mathrm{st} = 353.8\text{¢}$）；（3）切换到受 `ToneUnit` 启发的 $5\times 5\times 5$ FSQ 或 $16$ 码字残差基频 VQ 后，准确率均恢复至 **$100.0\%$**，RMSE 逐级骤降至 $147.7\text{¢}$ 与 **$47.7\text{¢}$**。
 
 > **普通话四声坍塌盲听对照（共享增益 `0.8028`，请先调低音量）**
 >
@@ -528,7 +528,7 @@ $$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C
 
 聚焦两对最清晰的代表锚点：
 
-- **流式超低率攻坚（FocalCodec-Stream & ZipCodec）**：**FocalCodec**（`2502.04465`、`2509.16195`）用局部注意力焦点调制与 $d = 13$ **BSQ**（$V = 8{,}192$）蒸馏 WavLM，离线 $12.5\ \mathrm{Hz}$ 低至 **$162.5\ \mathrm{bps}$**，因果流式版在 $0.80\ \mathrm{kbps}$ 实现 $80\ \mathrm{ms}$ 延迟与 `SIM-o` **$97.0\%$** 的音色相似度（原论文只标 `Sim`）。**ZipCodec**（`2609.11642`）进一步在 **$6.25\ \mathrm{Hz}$**（$0.80\ \mathrm{kbps}$、$160\ \mathrm{ms}$ 因果延迟）取得 `UTMOS` **$3.89$** 与 `dWER` **$2.83\%$**，并可在消费级 CPU 单路实时流式运行。
+- **流式超低率编码（FocalCodec-Stream & ZipCodec）**。**FocalCodec**（`2502.04465`）的离线版直接使用 WavLM-large 前六层，结合焦点调制和 $d=13$ 的 **BSQ**（$V=8{,}192$），在 $12.5\ \mathrm{Hz}$ 下为 **$162.5\ \mathrm{bps}$**。流式版（`2509.16195`）采用因果蒸馏，理论延迟 $80\ \mathrm{ms}$。在 LibriSpeech test-clean 上，$0.80\ \mathrm{kbps}$ 的流式版 WavLM 说话人表征相似度 `Sim` 为 **$97.0\%$**。**ZipCodec**（`2609.11642`）在同一数据划分、**$6.25\ \mathrm{Hz}$**、$0.80\ \mathrm{kbps}$ 下的代理指标 `UTMOS` 为 **$3.89$**，Whisper-small `dWER` 为 **$2.83\%$**。其理论延迟为 $160\ \mathrm{ms}$，在 Intel i7-10875H 上单路流式推理每步耗时的第 99 百分位为 $124.68\ \mathrm{ms}$，不含采播缓冲和网络传输。
 - **离线极限压缩（TaDiCodec & U-Codec）**：**TaDiCodec**（`2508.16790`）用文本感知扩散解码与 $d = 14$ BSQ 在 $6.25\ \mathrm{Hz}$ 做到 **$87.5\ \mathrm{bps}$**；**U-Codec**（`2510.16718`）以因子化残差量化将定帧率压至 $5.0\ \mathrm{Hz}$。
 
 因极低码率生成式解码器主动放宽逐样本相位对齐以换取自然度，原作者改用 `UTMOS`、`dWER` 与 `WavLM SIM-o` 评估（LibriSpeech `test-clean` 同口径）：
@@ -555,7 +555,7 @@ $$T_{\mathrm{frame}} = \frac{1}{f_r}, \qquad \frac{C_{\mathrm{attn}}(f_{r,1})}{C
 
 - **动态变帧率（VFR）**：**FlexiCodec**（`2510.00981`）按相似度自适应合并帧至 $3\sim 12.5\ \mathrm{Hz}$；**VARSTok**（`2509.04685`）与 **DyCAST**（`2601.23174`）分别借聚类合并与软字符对齐精简序列。
 - **RDPP 四难权衡与文本对齐**：除传统“码率–失真–感知”三轴外，语音大模型 Tokenizer 必须加入第四轴——**语言模型自回归可预测性（困惑度）**。**TASTE / TASTE2**（`2504.07053`、`2609.08956`）将语音聚合到文本位置；**LLM-Codec**（`2604.17852`）在训练期加未来 token 预测目标压低 LM 困惑度。
-- **声学 BPE**（`2310.14580`、`2407.03892`）：对高频声学符号迭代合并，开源 `codec_bpe` 可直接在未改动的 vLLM 上提速 $2\sim 5\times$。
+- **声学 BPE**（`2310.14580`、`2407.03892`）迭代合并常见的声学符号对，缩短序列。评估 `codec_bpe` 在 vLLM 上的收益时，应固定模型、并发与输出时长，分别测量序列缩短比例和推理耗时。
 
 用压缩比统一度量变帧率合并与声学 BPE 的序列缩减倍率：
 
@@ -581,8 +581,8 @@ $$\rho_{\mathrm{VFR}} = \frac{T_{\mathrm{fixed}}}{T_{\mathrm{VFR}}}, \qquad \rho
 
 工业声码器演进出两大阵营：
 
-- **时域转置卷积阵营**：**HiFi-GAN**（`2010.05646`）奠基多感受野空洞残差 + MPD/MSD 判别器；**BigVGAN / v2**（`2206.04658`）以抗混叠周期模块成就 44.1 kHz 零样本标杆。
-- **频域直出阵营**：**Vocos**（`2306.00814`）、**APNet2**（`2311.11545`）与 CosyVoice 骨干 **HiFTNet**（`2309.09493`）直接在帧率上预测幅度与相位再经 iSTFT 还原，免去转置卷积并提速约 $10\times$。
+- **时域转置卷积**。HiFi-GAN（`2010.05646`）结合多感受野残差模块和 MPD、MSD 两类判别器。BigVGAN（`2206.04658`）引入抗混叠表示与周期激活，论文表 1 在 24 kHz 下比较合成速度。
+- **频域合成**。Vocos（`2306.00814`）直接生成傅里叶谱系数。APNet2（`2311.11545`）并行预测幅度与相位。HiFTNet（`2309.09493`）用逆短时傅里叶变换恢复波形，前级仍有转置卷积上采样。三种方法的提速幅度须按各自硬件和基线核对。
 
 三个精炼的物理机制决定了声码器音质成败：
 
@@ -716,7 +716,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 |---|---|---|---|
 | **朴素 VQ + STE** | 低维小词表、平稳分布 | $V \ge 4096$ 且特征漂移时无 EMA/SimVQ/$\ell_2$ 归一，利用率常跌破 $25\%$ 且 STE 忽略角度偏差 | 换用 FSQ/BSQ，或启用 SimVQ + Rotation Trick + EMA 重启 |
 | **偶阶 FSQ 映射** | 任意整数刻度 $L_j \ge 2$ | 对偶数 $L_j$ 若先取整再加半宽 $h_j$，银行家舍入会令每维半数格点永久失活 | 严格按式 (3-15) 先加 $h_j$ 平移再取整 |
-| **串联 RVQ 蒸馏** | 统一语义与音质 | 将 SSL 直接蒸馏进串联 RVQ-1 会迫使首层丢弃音色、撑大残差并拉低 `PESQ/UTMOS` | 改用 Mimi 并行 Split-RVQ 或双流融合（DualCodec / X-Codec 2.0） |
+| **串联 RVQ 蒸馏** | 兼顾语义与音质 | 首级偏重音素时，后级还需补足声学细节。可分别检查 ABX 错误率与同组 MUSHRA 听测分数 | 比较 Mimi 并行 Split-RVQ 与双流特征融合（DualCodec / X-Codec 2.0） |
 | **Mimi 跨表横比** | 同码率、同 token 速率对比 | 忽略 Mimi 截断深度（6/8/16 层对应 $0.83 / 1.10 / 2.20\ \mathrm{kbps}$）混比会制造 $+0.89$ PESQ 假象 | 严格锁定相同码率与码本层数后再横比 |
 | **纯语音码本泛化** | 干净朗读或对话人声 | 纯语音蒸馏码本处理多声部音乐/音效时，因高频子空间未覆盖出现和弦坍塌（`E03-17`） | 通用音频选用 DAC 44.1k、APCodec 48k、SemantiCodec 或 DashengTokenizer |
 | **非因果声码硬切** | 离线全句合成 | 将非因果 HiFi-GAN/BigVGAN 直接硬切流式输出，会在每块边界产生高出内区数十倍的咔哒爆音 | 换用因果环形缓存（Code2Wav / Mimi）或加互补 Hann OLA |

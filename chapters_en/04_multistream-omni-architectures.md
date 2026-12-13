@@ -141,7 +141,7 @@ $$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 
 Next, the 6-layer Depth Transformer executes $8$ rapid micro-steps inside the frame—emitting **frame 3's semantic code $c_{3,1}$ (`CB1`)**, followed by **frame 2's acoustic residuals $c_{2,2..8}$ (`CB2..CB8`)**. First-frame latency drops to $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$ ($480\ \mathrm{ms}$ faster than linear delay). Keep this motif in mind: §4.3.1's **Qwen3-Omni 5-layer MTP head** is a direct descendant of Moshi's Depth Transformer!
 
-The trade-off is weight-streaming bandwidth (`E04-04`): 8 depth-specific weight sets expand a shared 6-layer stack from $75.5\ \mathrm{M}$ to $604.0\ \mathrm{M}$. Extending Moshi to vision, **MoshiVis** (`2503.15633`) attaches a frozen SigLIP encoder through 206M gated cross-attention layers for full-duplex visual chat.
+The trade-off is weight-streaming bandwidth (`E04-04`): 8 depth-specific weight sets expand a shared 6-layer stack from $75.5\ \mathrm{M}$ to $604.0\ \mathrm{M}$. Extending Moshi to vision, **MoshiVis** (`2503.15633`) freezes the PaliGemma image encoder and Moshi speech backbone. Its adaptation modules use about 206M parameters and fuse visual information through gated cross-attention.
 
 The table below compares all five schemes at $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ (`E04-01`, `E04-05`):
 
@@ -204,7 +204,7 @@ Forming $\mathcal{V}_{\mathrm{uni}} = \mathcal{V}_{\mathrm{txt}} \cup \mathcal{V
 
 $$\mathcal{L}_{\mathrm{AR}}(\theta) = -\sum_{m=1}^{N} \log P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right), \qquad P_{\theta}\!\left(u_m \;\middle|\; u_{<m}\right) = \operatorname{softmax}\!\left(\mathbf{W}_{\mathrm{uni}} \mathbf{h}_m\right)_{u_m} \tag{4-11}$$
 
-Early systems—**Unified-IO 2** (`2312.17172`), **SpeechGPT** (`2305.11000`), and **AnyGPT** (`2402.12226`)—switched modalities sentence by sentence, causing multi-second lag. Subsequent designs (alongside **SpeechGPT 2.0** and **MOSS-Speech** `2510.00499`) climbed a clean **bottleneck chain**:
+**Unified-IO 2** (`2312.17172`) encodes modalities in a shared space. **SpeechGPT** (`2305.11000`) and **AnyGPT** (`2402.12226`) use discrete speech representations. If a system completes a text response before generating speech, the first audio packet must wait for that response. **MOSS-Speech** (`2510.00499`) explores direct speech generation. Alongside **SpeechGPT 2.0**, consider the following three designs.
 **GLM-4-Voice (short `13:26` interleave cuts onset lag) $\to$ Step-Audio (`2:3` dual codebooks restore singing prosody) $\to$ Kimi-Audio (continuous+discrete input + split dual heads end softmax competition)**.
 
 <a name="sec-4-2-1"></a>
@@ -232,11 +232,11 @@ Zhipu AI's **GLM-4-Voice** (`arXiv:2412.02612`, `zai-org/GLM-4-Voice`) launched 
 
 ### 4.2.2 Step-Audio: 2:3 Cadence Alignment Across 16.7 Hz and 25 Hz Dual Codebooks
 
-**Single-codebook prosody bottleneck**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). Why lock the ratio to **`2:3`**? Check block durations (`E04-07`):
+**Single-codebook prosody bottleneck**: A $175\ \mathrm{bps}$ single codebook struggles with singing, rap, and rich dialectal prosody. **Step-Audio** (`arXiv:2502.11946`, 130B backbone + 3B TTS) keeps a single stream using **dual-rate `2:3` interleaving**: a $50/3 \approx 16.7\ \mathrm{Hz}$ linguistic codebook ($V = 1{,}024, 10\ \mathrm{bits}$) paired with a $25\ \mathrm{Hz}$ semantic codebook ($V = 4{,}096, 12\ \mathrm{bits}$). In Eq. (4-14) and `E04-07` the subscripts $\mathrm{sem}$ and $\mathrm{ac}$ refer to the first and second streams, respectively. Compare their block durations in that order.
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 
-Every $120\ \mathrm{ms}$ aligns $2$ semantic + $3$ acoustic tokens with zero long-term drift (~$467\ \mathrm{bps}$), though combined rate climbs to $41.7\ \mathrm{tok/s}$ ($14\times$ text). Later generations evolved through **Step-Audio-AQAA** (`2506.08967`) and 8B latent-encoder **Step-Audio 2** (`2507.16632`) up to full-duplex Think-While-Speaking **StepAudio 3 Realtime** (`2609.14005`; reasoning Step-Audio-R1 in Chapters 7 and 11).
+Every $120\ \mathrm{ms}$ aligns $2$ linguistic and $3$ semantic tokens at roughly $467\ \mathrm{bps}$. The combined rate is $41.7\ \mathrm{tok/s}$, about $14\times$ the example text rate. **Step-Audio-AQAA** (`2506.08967`) retains two codebooks. **Step-Audio 2** (`2507.16632`) downsamples the encoder’s 25 Hz features to 12.5 Hz in an adapter before the LLM and supports tool calls. **StepAudio 3 Realtime** (`2609.14005`) supports full-duplex interaction and concurrent reasoning during speech. See Chapters 7 and 11 for Step-Audio-R1.
 
 <a name="sec-4-2-3"></a>
 
@@ -286,7 +286,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 \sum_{u \in \mathcal{V}_{\mathrm{aud}}} \left|\frac{\partial \mathcal{L}_{\mathrm{uni}}}{\partial \ell_u}\right| = P_{\mathrm{leak}}^{\mathrm{aud}}
 \end{aligned} \tag{4-16}$$
 
-**Why did Chameleon (`2405.09818`) add `QK-Norm` and `z-loss`?** Softmax is shift-invariant—adding $+50$ to all logits leaves probabilities unchanged, yet lets $\log Z_{\mathrm{uni}}$ drift until BF16 overflows and modalities destabilize. Adding **$\lambda_z \log^2 Z_{\mathrm{uni}}$ (`z-loss`)** anchors $\log Z_{\mathrm{uni}}$ near $0$. Split parallel heads sever partition competition structurally and allow separate text/audio sampling temperatures.
+**Why did Chameleon (`2405.09818`) add `QK-Norm` and `z-loss`?** The former normalizes queries and keys inside attention. Adding $+50$ to every output logit leaves softmax probabilities unchanged but increases $\log Z_{\mathrm{uni}}$ by $50$. Probabilities alone cannot constrain this common shift. The **`z-loss`** term $\lambda_z \log^2 Z_{\mathrm{uni}}$ penalizes deviations from $0$ without enforcing equality. Separate heads allow text and speech to use independent normalization and sampling temperatures.
 
 <a name="sec-4-2-5"></a>
 
@@ -328,7 +328,7 @@ $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\ri
 
 **Three Steps to Read Figure 102**:
 
-1. **Follow the three left-hand front-ends**: ①a Audio enters **AuT (~0.6B)** ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision upgrades to **SigLIP2-So400m (~543M)** dynamic-resolution patches (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② **interleaved TM-RoPE `[24, 20, 20]` · `80 ms`** (dropping fixed 2 s chunking) into ③ **Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)**, emitting pure text with zero speech tax.
+1. **Follow the three left-hand front-ends**: ①a Audio enters **AuT (~0.6B)** ($8\times$ Conv2D $\to 12.5\ \mathrm{Hz}$), ①b Vision uses the **Qwen3-VL vision encoder (~543M)** initialized from SigLIP2-So400m (replacing Qwen2.5-Omni's Qwen-ViT), and ①c Text uses diagonal BPE coordinates; all three merge through ② **interleaved TM-RoPE `[24, 20, 20]` · `80 ms`** (dropping fixed 2 s chunking) into ③ **Thinker (30.5B-A3.3B Sparse MoE, 128 experts Top-8)**, emitting pure text with zero speech tax.
 2. **Inspect Qwen3-Omni's decoupled bridge**: Upper dashed blue passes **only discrete text tokens $w_i$** from Thinker (severing Qwen2.5-Omni's top text hidden-state link), while lower solid green routes **bottom multimodal audio-visual features $\mathbf{Z}_{\mathrm{mm}}$** directly into Talker for prosody and acoustic grounding.
 3. **Trace the right-hand speech pipeline**: ④ **Talker (3B-A0.3B MoE)** predicts `CB0` at $12.5\ \mathrm{Hz}$ $\to$ ⑤ **5L Light MTP (~80M)** fills `CB1..15` in 15 micro-steps ($2.2\ \mathrm{kbps}$) $\to$ ⑥ **Code2Wav (~200M causal conv)** upsamples $1{,}920\times$ with zero lookahead for `234 ms` TTFA at 24 kHz.
 
@@ -336,8 +336,8 @@ Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.0432
 
 | Open-Source Variant Pattern | Representative Models & Licenses | Key Differentiator |
 |---|---|---|
-| **Frozen brain (zero forgetting)** | **Freeze-Omni** (`2411.00774`), **LLaMA-Omni 2** (`2505.02625`) | Freezes Thinker ($\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$) with plug-in streaming speech heads |
-| **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | Dual-resolution speech eases rate gap; brain–mouth split scales to roughly $1\ \mathrm{h}$ |
+| **Freezing the backbone by stage** | **Freeze-Omni** (`2411.00774`), **LLaMA-Omni 2** (`2505.02625`) | LLaMA-Omni 2 trains the language backbone in I(a) and freezes it ($\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$) in Stage II while fitting streaming speech components |
+| **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | The former uses two speech rates. The latter reports understanding over one hour of input and generating over ten minutes of speech |
 | **Compact on-device duplex** | **MiniCPM-o 4.5** (`2604.27393`, 9B) | SigLIP 2 + Qwen3-8B + CosyVoice2 head for edge full-duplex |
 
 Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).
@@ -492,7 +492,7 @@ Upgrading from **Qwen2.5-Omni** (`2503.20215`, 7B dense Apache-2.0; note 3B is n
 |---|---|---|---|---|
 | **Weights / License** | 7B Apache-2.0 / 3B NC | Open (Apache-2.0) | Closed API (public report) | Closed API (open Harness) |
 | **Parameter Scale** | 7B dense (~11B bundle) | 30.5B-A3.3B (~35.3B full) | Hundreds-of-B MoE (undisclosed) | ~125B / 6B active layout |
-| **AV Front-Ends** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **SigLIP2(543M)** | 4×Conv2D **6.25 Hz(160ms)** | Native multi-ch spatial AV |
+| **AV Front-Ends** | Whisper(25Hz) + Qwen-ViT | AuT(12.5Hz) + **Qwen3-VL vision encoder (~543M)** | 4×Conv2D **6.25 Hz(160ms)** | Native multi-ch spatial AV |
 | **Backbone & Clock** | Full GQA · 40ms `[16,24,24]` | MoE · **80ms interl. `[24,20,20]`** | **3:1 DeltaNet + GQA** | Sparse MoE (native **1M**) |
 | **Bridge & Vocoder** | Hidden+text $\to$ DiT+BigVGAN | **Text+MM only** $\to$ **Code2Wav** | Single-stream **ARIA** | Low-latency + agentic plan |
 | **Post-Training RL** | SFT / RLHF | **GSPO sequence RL** (Ch. 10) | GSPO-family RL | Multimodal agentic RL |
@@ -937,7 +937,7 @@ Evaluating bitrate and schedule positions:
 
 #### E04-07: Step-Audio `2:3` Dual-Codebook Harmonic Alignment and Bitrate Audit
 
-**Problem** `[hand math + check]`: Step-Audio interleaves a semantic codebook ($V_{\mathrm{sem}} = 1{,}024$) and an acoustic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a `2:3` cadence. Using Eq. (4-14):
+**Problem** `[hand math + check]`. Step-Audio interleaves the linguistic codebook ($V_{\mathrm{sem}} = 1{,}024$) and semantic codebook ($25\ \mathrm{Hz}, V_{\mathrm{ac}} = 4{,}096$) in a `2:3` cadence. Use the subscript convention of Eq. (4-14).
 
 1. Verify block duration and temporal skew at the exact harmonic rate $50/3\ \mathrm{Hz}$;
 2. Compute combined token rate at the rounded nominal rate $16.7\ \mathrm{Hz}$;
@@ -946,7 +946,7 @@ Evaluating bitrate and schedule positions:
 <details>
 <summary>💡 Hint</summary>
 
-- **Sync rule**: Set $2 / f_{\mathrm{sem}} = 3 / f_{\mathrm{ac}}$ to solve for $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$.
+- **Synchronization**. Two linguistic tokens take $2 / f_{\mathrm{sem}}$ seconds and three semantic tokens take $3 / f_{\mathrm{ac}}$ seconds. Equating these durations gives $f_{\mathrm{sem}} = 50/3\ \mathrm{Hz}$.
 - **Common pitfall**: Do not swap vocabulary bit widths—$1{,}024 = 2^{10}$ ($10\ \mathrm{bits}$) and $4{,}096 = 2^{12}$ ($12\ \mathrm{bits}$).
 
 </details>
@@ -954,9 +954,9 @@ Evaluating bitrate and schedule positions:
 <details>
 <summary>🔑 Key Step</summary>
 
-With $10\ \mathrm{bits}$ semantic and $12\ \mathrm{bits}$ acoustic per token:
+Each linguistic token uses $10\ \mathrm{bits}$ and each semantic token uses $12\ \mathrm{bits}$.
 
-- **Zero harmonic skew**: $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 120.0\ \mathrm{ms}$ and $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$, yielding $0.0\ \mathrm{ms}$ mismatch.
+- **Zero harmonic skew**. The linguistic block takes $\Delta T_{\mathrm{sem}} = 2 / (50/3) = 120.0\ \mathrm{ms}$ and the semantic block takes $\Delta T_{\mathrm{ac}} = 3 / 25 = 120.0\ \mathrm{ms}$, a difference of $0.0\ \mathrm{ms}$.
 
 </details>
 

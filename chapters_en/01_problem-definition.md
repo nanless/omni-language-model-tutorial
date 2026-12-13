@@ -63,7 +63,7 @@ These six spaces cleanly separate five distinct system families (internal archit
 2. **Speech Language Model (SLM / SpeechLM)**: Focuses on spoken language $\mathcal{S}$ while bypassing an explicit transcribe-then-synthesize text bottleneck. Following Arora et al. (`arXiv:2504.08528`) and Cui et al. (`arXiv:2410.03751`), SLMs include textless speech-only models $\mathcal{S} \to \mathcal{S}$ (GSLM, TWIST) and joint speech–text models $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$ (Spirit-LM, GLM-4-Voice, MiMo-Audio).
 3. **Spoken Dialogue Model (SDM)**: A real-time, multi-turn conversational branch of SLMs or omni models that explicitly handles turn-taking, pauses, backchannels, and interruptions. **Half-duplex SDMs** alternate listening and speaking (e.g., LLaMA-Omni), whereas **full-duplex SDMs** simultaneously process user stream $\mathbf{x}^{(\mathrm{usr})}(t)$ and system stream $\mathbf{y}^{(\mathrm{sys})}(t)$ on a shared clock (dGSLM, Moshi, Freeze-Omni, PersonaPlex; see Chapter 11).
 4. **Omni-Modal Language Model (OLM / Omni-MLLM)**: A single unified architecture natively ingesting at least three heterogeneous modalities—such as $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$—and natively outputting at least two (typically synchronized streaming text and speech). Representatives include GPT-4o, Gemini Live, Qwen2.5/3/3.5-Omni, and MiniCPM-o 4.5, adding visual perception and audiovisual time alignment (see Chapter 4).
-5. **Voice Agent**: A system-level software and model loop rather than a standalone checkpoint. Following Negi et al. (`arXiv:2609.30798`), whether built from streaming cascaded orchestration (LiveKit, Pipecat) or native speech APIs (OpenAI / Gemini Live API), a complete Voice Agent requires real-time transport, acoustic echo cancellation (AEC), interruption state management, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).
+5. **Voice Agent**. We study voice agents as systems. Negi et al. (`arXiv:2609.30798`) focus on when to speak, how to recover from interruption, and how to verify task outcomes. Agents can use streaming cascades (LiveKit, Pipecat) or native speech interfaces (OpenAI / Gemini Live API). Deployment needs determine how to configure real-time transport, acoustic echo cancellation (AEC), interruption handling, external tool execution $\mathcal{U}_{\mathrm{tool}}$, and persistent state (see Chapter 12).
 
 The table below summarizes the formal I/O contracts of all five families:
 
@@ -74,7 +74,7 @@ The table below summarizes the formal I/O contracts of all five families:
 | **SDM (Half-Duplex)** | $\mathcal{S}$ + $\mathcal{T}$ | $\mathcal{S}$ + $\mathcal{T}$ | Streaming alternating turns | Optional | LLaMA-Omni, LLaMA-Omni 2, GLM-4-Voice |
 | **SDM (Full-Duplex)** | Continuous $\mathcal{S}^{(\mathrm{usr})}(t)$ | Continuous $\mathcal{S}^{(\mathrm{sys})}(t)$ + $\mathcal{T}$ | Synchronous duplex L0–L3 | Optional | dGSLM, Moshi, SyncLLM, Freeze-Omni, PersonaPlex |
 | **OLM / Omni** | $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$ | $\mathcal{T} \cup \mathcal{S}$ (or + images) | Turn-based / full-duplex | Native or API | GPT-4o, Gemini Live, Qwen3/3.5-Omni, MiniCPM-o 4.5 |
-| **Voice Agent** | Live AV + observations | Live speech + tool calls | Transport + AEC loop | **Essential** | LiveKit/Pipecat cascades, OpenAI/Gemini Live API |
+| **Voice Agent** | Live speech and optional observations | Speech and optional tool calls | Live interaction and state management | **Task-dependent** | LiveKit/Pipecat cascades, OpenAI/Gemini Live API |
 
 <a name="sec-1-1-2"></a>
 
@@ -93,7 +93,7 @@ Figure 93 maps the set-inclusion relations among the five concepts alongside the
 
 Read Figure 93 in three quick steps to lock in all five boundaries:
 
-1. **Outermost red dashed frame (`⑤ Voice Agent`)**: Marks the system-engineering boundary—whether the inner brain is an L0 cascade or native omni model, it becomes a Voice Agent only after adding WebRTC/AEC, barge-in logic, external tools $\mathcal{U}_{\mathrm{tool}}$, and guardrails.
+1. **Outermost red dashed frame (`⑤ Voice Agent`)**. The frame marks the engineering boundary of this example. Consider transport, echo and interruption handling for both L0 cascades and native omni models. The tool-using task shown here also needs external tools $\mathcal{U}_{\mathrm{tool}}$ and suitable guardrails.
 2. **Left nested boxes (`② SLM → ③ SDM` inside `① ALM` inside `④ OLM`)**: Speech-focused `② SLM` evolves via dual-stream concurrency into `③ SDM`; both sit inside general-audio `① ALM`, which `④ OLM` expands with images and video ($\mathcal{I}/\mathcal{V}$) to stream synchronized text and speech.
 3. **Right vertical ladder (`L0 → L3`)**: Control sinks steadily deeper—from external VAD scripts (L0), hidden-state sidecars (L1), and fixed-clock dual streams or TDM (L2) down to frontier continuous shared latent states (L3).
 
@@ -440,8 +440,8 @@ $$\Delta_{\mathrm{tax}} = A_{\mathrm{text}} - A_{\mathrm{voice}}, \qquad
 Four primary empirical findings establish both the magnitude and mechanistic origin of the Voice Tax:
 
 1. **Empirical cliff (VERA, `arXiv:2509.26542`)**: Across 2,931 voice-native reasoning items, frontier text models hit **$74.8\%$** on competition math while voice-native models plunge to **$6.1\%$**—an absolute drop $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ points, intelligence retention of just **$8.16\%$**, and relative Voice Tax of **$91.84\%$**, with fast streaming models clustering near a **$10\%$** low-latency plateau.
-2. **Stage-wise quantification (S2SBench, `arXiv:2505.14438`)**: Uses paired perplexity shifts $\Delta\mathrm{PPL}$ between speech and matched text to measure knowledge forgetting across training stages.
-3. **Direction alignment vs. norm collapse (`arXiv:2510.12116` & Hsu et al., `arXiv:2603.01502`)**: Probes show the fault is not front-end mishearing; deep speech and text hidden states align closely in cosine direction yet diverge in Euclidean norm, shrinking final-layer logit margins. Test a **2D Softmax toy example**: with target weight $[1, 0]$, text state $[10, 0]$ and shrunken speech state $[1, 0]$ have cosine similarity **`1.00`**, yet Softmax drops from $\frac{e^{10}}{e^{10}+1} = \mathbf{99.995\%}$ to $\frac{e^{1}}{e^{1}+1} = \mathbf{73.1\%}$—over $5$ reasoning steps, $0.731^5 \approx \mathbf{20.9\%}$ collapses!
+2. **Stage-wise quantification (S2SBench, `arXiv:2505.14438`)**. For each speech or matched text prompt, S2SBench compares the perplexities of a plausible and an implausible text continuation ($\Delta\mathrm{PPL}$). A lower perplexity for the plausible continuation counts as correct. The study compares accuracy and losses across training stages.
+3. **Direction and distance (`arXiv:2510.12116`) and the limits of geometric alignment (Hsu et al., `arXiv:2603.01502`)**. Cosine similarity and Euclidean distance between speech and text representations can both increase with depth. Qwen2.5-Omni and MiniCPM-o show geometric alignment in middle layers yet differ in late-layer answer margins. A **2D Softmax example** illustrates one possible mechanism. Let the two class weights be $[1,0]$ and $[0,0]$, with no bias and the first class correct. Text and speech states $[10,0]$ and $[1,0]$ have cosine similarity **`1.00`** but assign the correct class probabilities of $e^{10}/(e^{10}+1)\approx99.995\%$ and $e/(e+1)\approx73.1\%$, respectively. If each step succeeds with probability $0.731$ given that all preceding steps succeeded, the probability of five correct steps is $0.731^5\approx20.9\%$.
 4. **Two-layer empirical gap (Big-Bench Audio & `arXiv:2512.23808`)**: Voice Tax hits twice—first on speech input (text $\to$ S2T), and again on speech output (S2T $\to$ S2S). On Big-Bench Audio, the 2024 GPT-4o baseline drops from **$92.0\%$** text to **$66.0\%$** speech (**$-26.0\ \mathrm{pp}$**), and even strong open 7B models lose an extra $0.6\text{–}12.7\ \mathrm{pp}$ when switching their reply from text (S2T) to speech (S2S).
 
 Figure 8 places both layers of the Voice Tax—"text vs. native speech" and "S2T vs. S2S"—side by side:
@@ -512,7 +512,7 @@ The table below keeps every original `E01-01`–`E01-12` ID and anchor intact wh
 <details>
 <summary>💡 Hint</summary>
 
-Check three boundary tests in order: (1) does audio extend beyond speech $\mathcal{S}$ to general acoustics $\mathcal{A}$? (2) does the model add vision $\mathcal{I}/\mathcal{V}$ or a shared dual-stream clock? (3) does it close the loop with external tools $\mathcal{U}_{\mathrm{tool}}$? Avoid calling every conversational model a Voice Agent without external tools and live transport.
+Check three boundary tests in order: (1) does audio extend beyond speech $\mathcal{S}$ to general acoustics $\mathcal{A}$? (2) does the model add vision $\mathcal{I}/\mathcal{V}$ or a shared dual-stream clock? (3) does it close the loop with external tools $\mathcal{U}_{\mathrm{tool}}$? In this exercise, the rebooking service executes an external action as a system. Whether another voice agent needs tools depends on its task.
 
 </details>
 
