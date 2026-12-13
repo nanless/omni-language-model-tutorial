@@ -61,11 +61,11 @@
 | **D06** | **MLS** | `arXiv:2012.03411`；OpenSLR `SLR94` | **~50,500 h**（44.5k EN + 6k 七欧语）；8 欧洲语种；16 kHz | 多语 ASR、TTS 预训练及 ASVspoof 5 真实语音底座 | **CC-BY-4.0**（可商用） | 英文占比达 88%；朗读风格与自发对话存在域偏移 |
 | **D07** | **LibriHeavy** | `arXiv:2309.08105`；GH `k2-fsa/libriheavy` | **~50,000 h**（500h / 5k h / 50k h 三档）；EN；16 kHz | 保留**大小写、标点与前序语境**的长上下文 ASR 与 TTS 语料 | **CC-BY-4.0**（可商用） | 取代旧版 LibriSpeech 成为现代长上下文预训练主力 |
 | **D08** | **LibriSpeech** | Panayotov et al., ICASSP 2015；`SLR12` | **~960–1,000 h**（`clean` / `other`）；EN；16 kHz | 经典 ASR 与编解码重建评估（`test-clean`） | **CC-BY-4.0**（可商用） | **`test-clean` ASR 已饱和（<1.5% WER）**，仅留作编解码与健全性基线 |
-| **D09** | **LibriSpeech-PC** | `arXiv:2310.02943`；OpenSLR `SLR145` | ~960 h 对应子集；EN；16 kHz | 在 LibriSpeech 上恢复大小写与标点的高质量转录变体 | **CC-BY-4.0**（可商用） | 专用于测试端到端 ASR 标点与大小写恢复能力 |
+| **D09** | **LibriSpeech-PC** | `arXiv:2310.02943`；OpenSLR `SLR145` | 标点与大小写恢复后，训练划分合计 873.84 h；EN；16 kHz | 在 LibriSpeech 上恢复大小写与标点的高质量转录变体 | **CC-BY-4.0**（可商用） | 专用于测试端到端 ASR 标点与大小写恢复能力 |
 | **D10** | **The People's Speech** | `arXiv:2111.09344`（NeurIPS 2021 D&B）；MLCommons | **~30,000+ h** 对齐语音；EN（多域）；16 kHz | 听证会、播客和 archive.org 等来源的多域英语 ASR | **CC-BY-4.0 与 CC-BY-SA-4.0**（**并非 CC0**） | 按子集保留许可与署名记录，发布改编材料前核查相同方式共享条款 |
 | **D11** | **Mozilla Common Voice** | `arXiv:1912.06670`；Mozilla Data Collective（v25.0+） | [朗读版 v25.0](https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/CHANGELOG.md) 共 **41,792 h**，其中 **28,377 h** 已核验，290 语种 | 众包朗读 ASR、语种识别、口音公平性及 `Seed-TTS-Eval` EN 源 | **CC0-1.0（公共领域，可商用）** | 按版本区分总时长与核验时长，众包录音设备差异大 |
 | **D12** | **GigaSpeech (v1)** | `arXiv:2106.06909`；GH `SpeechColab/GigaSpeech` | 共 **40,000 h**，其中 **10,000 h** 为高质量标注（XS～XL），EN，16 kHz | 播客、有声书与视频多域 ASR 语料 | 脚本 **Apache-2.0**；**底层音源为非商用/学术研究条款** | `test` 集位列 HF Open ASR 榜单，商用须排除且复核音源版权 |
-| **D13** | **GigaSpeech 2** | `arXiv:2406.11546`；HF [speechcolab/gigaspeech2](https://huggingface.co/datasets/speechcolab/gigaspeech2) | **~30,000 h** 原始（~28k h 精修伪标）；**泰/印尼/越**；16 kHz | 东南亚低资源多语自动爬取与多阶段伪标签精炼 ASR | 数据卡限定非商业研究和教学，音源版权另核 | 有效补足 Whisper/MLS 东南亚短板；原始分片含伪标噪声 |
+| **D13** | **GigaSpeech 2** | `arXiv:2406.11546`；HF [speechcolab/gigaspeech2](https://huggingface.co/datasets/speechcolab/gigaspeech2) | 原始转写 28,338.7 h，其中精修伪标 **22,015 h**；**泰/印尼/越**；16 kHz | 东南亚低资源多语自动爬取与多阶段伪标签精炼 ASR | 数据卡限定非商业研究和教学，音源版权另核 | 有效补足 Whisper/MLS 东南亚短板；原始分片含伪标噪声 |
 | **D14** | **WenetSpeech** | `arXiv:2110.03370`；GH `wenet-e2e/WenetSpeech` | **10,000+ h** 强标 + 2,400 h 弱标 + 10k h 无标；ZH；16 kHz | 普通话 10 域网络视频、播客与会议 ASR（`Test_Net`/`Test_Meeting`） | [项目许可页](https://wenet-e2e.github.io/WenetSpeech/)链接 **CC-BY-4.0**，另列非商业下载条件 | 音频版权归原权利人，须另核授权范围 |
 | **D15** | **AISHELL-1** | `arXiv:1709.05522`；OpenSLR `SLR33` | **178 h**（400 人）；ZH；16 kHz | 室内安静环境普通话朗读 ASR | **Apache-2.0（可商用）** | 单独拆行区别于 AISHELL-2/4；当前 CER <1% 逼近饱和 |
 | **D16** | **AISHELL-2** | `arXiv:1808.10583`；AISHELL 官方申请 | **1,000 h** 普通话干净朗读，论文发布的 iOS 子集 | 普通话朗读 ASR 与工业识别流程研究 | **仅限非商用学术研究** | 不可与 AISHELL-1 混淆商用许可 |
@@ -79,7 +79,7 @@
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D20** | **Emilia（原版 101k）** | `arXiv:2407.05361`；HF [amphion/Emilia-Dataset](https://huggingface.co/datasets/amphion/Emilia-Dataset)（`Emilia` 分片） | **101,654 h**；6 语种（EN/ZH/DE/FR/JA/KO）；**24 kHz** | 经 6 阶段 `Emilia-Pipe` 清洗的野外自发语音，供零样本 TTS | **CC-BY-NC-4.0**（原版 Emilia 分片） | 记录训练所用分片，另核下游权重条款（见 L05） |
 | **D21** | **Emilia-YODAS** | `arXiv:2501.15907`；HF [amphion/Emilia-Dataset](https://huggingface.co/datasets/amphion/Emilia-Dataset)（`Emilia-YODAS`） | 约 **113.9k h**（Emilia-Large 共 215.6k h），6 语种，**24 kHz** | 经 `Emilia-Pipe` 精洗的 YODAS2 CC 协议网络口语 | **CC-BY-4.0**（仅 Emilia-YODAS 分片） | 整包含原版 Emilia，使用前按分片核查许可与音频权属 |
-| **D22** | **Emilia2** | `arXiv:2611.13614` | **229,000 h**；多语种；24 kHz | 可控**长程语音与多人对话**语料及 `Emilia2-Pipe` 流水线 | 流水线代码 **Apache-2.0**；**数据集 CC-BY-NC-4.0** | 突破 Emilia v1 短句（<30 s）局限，但数据集仍受 NC 约束 |
+| **D22** | **Emilia2** | `arXiv:2611.13614` | **229,000 h**；多语种。筛除低于 24 kHz 的音源，解码为 44.1 kHz 单声道 | 可控**长程语音与多人对话**语料及 `Emilia2-Pipe` 流水线 | 流水线代码 **Apache-2.0**；**数据集 CC-BY-NC-4.0** | 突破 Emilia v1 短句（<30 s）局限，但数据集仍受 NC 约束 |
 | **D23** | **WenetSpeech4TTS** | `arXiv:2406.05763`；HF `Wenetspeech4TTS` | **12,800 h**（Premium 945h / Standard 4k / Basic 7.2k）；ZH；16–24 kHz | 源自 WenetSpeech 的按音质分档普通话 TTS 精修库 | **CC-BY-NC-4.0（非商用）** | 继承 WenetSpeech 非商用限制；适作 DNSMOS 分档滤波教学基线 |
 | **D24** | **LibriTTS / -R / -P** | `1904.02882` / `2305.18802`（-R）/ `2406.07969`（-P）；`SLR60`/`SLR141` | **~585 h**（2,456 人）；EN；**24 kHz** | 分句洁净 TTS；`-R` 经 Miipher 修复；`-P` 含自然语言风格提示 | **CC-BY-4.0（可商用）** | 商业洁净 TTS/编解码黄金底座；缺乏自发情绪与填充词 |
 | **D25** | **AISHELL-3** | `arXiv:2010.11567`；OpenSLR `SLR93` | **~85 h**（88,035 句，218 人）；ZH；**44.1 kHz** | 棚录高保真多说话人普通话 TTS 含拼音与韵律标注 | [OpenSLR 93](https://www.openslr.org/93/) **Apache-2.0** | 棚录朗读风格；说话人数远小于十万小时零样本语料 |
@@ -87,8 +87,8 @@
 | **D27** | **CSTR VCTK (v0.92)** | Yamagishi et al., Univ. Edinburgh (2019) | **~44 h**（~110 人，每人 ~400 句）；EN 多口音；**48 kHz** | 多口音棚录语音，用于变声、声纹及 ASVspoof 2019/2021 真音 | **CC-BY-4.0**（部分镜像标 ODC-BY-1.0） | 过度洁净棚录静音偏置曾导致 ASVspoof 2019 检测器在野外失效 |
 | **D28** | **Expresso**（Meta） | `arXiv:2308.05725`；HF `ylacombe/expresso` | **~47 h**（~40 h 朗读与即兴，4 演员）；EN；**48 kHz** | 26 种高表现力风格（耳语、大笑、悲伤、歌唱等）与双人即兴 | **CC-BY-NC-4.0（非商用）** | 仅 4 位说话人；仅作学术高表现力韵律微调 |
 | **D29** | **EARS**（Meta） | `arXiv:2406.06185`；GH `facebookresearch/ears_dataset` | **100 h** 消声室语音（107 人）；EN；**48 kHz** | 消声室自由表达、22 类情绪、耳语、喊叫与非言语发声 | **CC-BY-NC-4.0（非商用）** | **直接 NC 传染源**（导致 `Voxtral-4B-TTS-2603` 落入非商用协议） |
-| **D30** | **ParaSpeechCaps** | `arXiv:2503.04713`（ACL 2025）；HF | 摘要列 PSC-Base 人工标注 **342 h**，PSC-Scaled 自动标注 **2,427 h**，EN | **59 类风格标签**与自然语言描述，面向指令可控 TTS | 代码 **MIT**；**数据集与模型 CC-BY-NC-SA-4.0** | 非商用+相同方式共享双重约束；Parler-TTS 谱系代表集 |
-| **D31** | **SynParaSpeech** | `arXiv:2509.14946`（ICASSP 2026） | **118.75 h** 毫秒级时间戳对话语音；EN、ZH | 自动化合成叹息、咳嗽、笑声、停顿、吸气等副语言对话库 | 开放研究（核验各发布卡片条款） | **独立建账**：曾被误映射至 `NonSpeech7k`，二者完全独立 |
+| **D30** | **ParaSpeechCaps** | `arXiv:2503.04713`（EMNLP 2025）；HF | 论文第 2 版正文列 PSC-Base 人工标注 **282 h**，PSC-Scaled 自动标注 **2,427 h**，EN | **59 类风格标签**与自然语言描述，面向指令可控 TTS | 代码 **MIT**；**数据集与模型 CC-BY-NC-SA-4.0** | 非商用+相同方式共享双重约束；Parler-TTS 谱系代表集 |
+| **D31** | **SynParaSpeech** | `arXiv:2509.14946`（ICASSP 2026） | **118.75 h** 带时间戳的中文对话语音 | 自动构建含叹息、清嗓、笑声、停顿、倒吸气和咂舌的副语言对话库 | 开放研究（核验各发布卡片条款） | **独立建账**：曾被误映射至 `NonSpeech7k`，二者完全独立 |
 | **D32** | **NonSpeech7k** | Rashid, Li, & Du (2023), *IET Signal Processing* 17(6):e12233；DOI `10.1049/sil2.12233` | **7,014** 条，6,289 条训练和 725 条测试，32 kHz 单声道 | 7 类非言语人声：呼吸、咳嗽、哭泣、笑声、尖叫、喷嚏、哈欠 | [Zenodo 说明](https://zenodo.org/records/6967442)列 **CC-BY-NC-SA-4.0**，限定非商业学术研究，另核音源 | 无 arXiv 编号；与 `SynParaSpeech`（`2509.14946`）严格拆离 |
 | **D33** | **VocalSound** | `arXiv:2205.03433`（ICASSP 2022） | **21,024** 条众包片段（3,365 受试者）；非言语人声；44.1 kHz | 6 类人声发声（笑、叹、咳、清嗓、喷嚏、吸鼻）含年龄/母语元数据 | [VocalSound](https://github.com/YuanGongND/vocalsound) **CC-BY-SA-4.0** | 与 NonSpeech7k 的类别和许可均有差异，合并前核对标签和来源 |
 | **D34** | **IEMOCAP** | Busso et al., *LRE* 2008（USC SAIL） | **~12 h**（10,039 句 / 5,531 四类核心）；EN | 表演式双人音视频+动捕情感分类与连续效价/唤醒度 | **门控学术专属 DTA（非商用）** | 样本量偏小且为表演情感，不可作唯一 SER 商业验收集 |
@@ -108,7 +108,7 @@
 | **D43** | **Fisher English** | Cieri et al., LREC 2004 ([LDC2004S13](https://catalog.ldc.upenn.edu/LDC2004S13) + [LDC2005S13](https://catalog.ldc.upenn.edu/LDC2005S13)) | **~1,960 h**（~11,699 通双轨电话）；EN；**8 kHz** | 自发双轨电话对话；`Moshi` 与 `dGSLM` 奠基预训练语料 | **LDC 付费成员许可（受限）** | 8 kHz 窄带电话音质；衍生权重商用再分发须核查 LDC 条款 |
 | **D44** | **Switchboard-1** | Godfrey et al., ICASSP 1992（`LDC97S62`） | **~260 h**（~2,400 通双轨电话）；EN；**8 kHz** | 自发电话对话，含详尽不流畅、回馈词与轮次边界精标 | **LDC 付费成员许可（受限）** | 经典轮次预测（VAP）基准；1990 年代窄带电话声道 |
 | **D45** | **CANDOR Corpus** | Reece et al., *Science Advances* 2023（BetterUp） | 约 **850 h**（1,656 场视频聊天），EN | 无剧本双人网络摄像头音视频对话及心理情感量表 | **研究申请制（BetterUp，非商用）** | 用作 `Full-Duplex-Bench v1` 停顿误抢话真实测试集（`pause_tor_candor`） |
-| **D46** | **MultiDialog** | `arXiv:2406.07867`；HF `IVLLab/MultiDialog` | **~340 h**（~9,000 组音视频对话）；EN | 棚录面对面多轮口语视听对话，含轮次级情绪标注 | **CC-BY-NC-4.0（非商用）** | 高价值学术视听对话微调集，与 Seamless Interaction 互补 |
+| **D46** | **MultiDialog** | `arXiv:2406.07867`；HF `IVLLab/MultiDialog` | **~340 h**（表 2 合计 8,733 场视听对话）；EN | 棚录面对面多轮口语视听对话，含轮次级情绪标注 | **CC-BY-NC-4.0（非商用）** | 高价值学术视听对话微调集，与 Seamless Interaction 互补 |
 | **D47** | **SpokenWOZ** | `arXiv:2305.13040`（NeurIPS 2023） | **249 h**（5,700 场人人对话）；EN | 覆盖 8 类企业场景的口语任务型对话状态跟踪（DST） | **CC-BY-NC-4.0（非商用）** | 与 `DailyTalk` 严格拆行；企业级口语槽位填充基准 |
 | **D48** | **DailyTalk** | `arXiv:2207.01063` | **~20 h**（2,541 场双人棚录对话）；EN；44.1 kHz | 棚录高保真对话式 TTS 语料 | **CC-BY-SA-4.0（相同方式共享）** | 独立拆行避免与 SpokenWOZ 混淆；商业衍生须守 SA 条款 |
 | **D49** | **VoiceAssistant-400K** | `arXiv:2408.16725`（*Mini-Omni*）；HF [gpt-omni/VoiceAssistant-400K](https://huggingface.co/datasets/gpt-omni/VoiceAssistant-400K) | HF 训练集约 **470k 行**，EN，按记录计数，未按指令去重 | 口语化改写文本经 TTS 渲染的语音助手 SFT 语料 | **Apache-2.0（可商用）** | 纯合成 TTS 音频，须混入真实人声以防合成韵律塌缩 |
@@ -124,7 +124,7 @@
 | 编号 | 数据集名称 | 权威出处（arXiv / DOI / URL） | 规模与模态 | 核心任务与标注特征 | 精确许可与商用边界 | 已知陷阱、污染与漂移警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D56** | **AudioSet** | Gemmeke et al., ICASSP 2017 | **~2.08M** 条 10 s 片段（~5,800 h）；632 类本体 | 弱标注通用音频事件分类与 SSL 预训练（`Audio-MAE`/`BEATs`） | 元数据 **CC-BY-4.0**；**YouTube 音源链接衰减与 ToS 受限** | **严重链接衰减**：至 2026 年逾 15%–25% 片段失效且类别极不均衡 |
-| **D57** | **FSD50K** | `arXiv:2010.00475`（IEEE TASLP 2021）；Zenodo | **51,197** 条（~108.3 h）；200 类；44.1 kHz | 人工强标注通用声音事件（自托管 Freesound，零链接衰减） | **逐条混合**：CC0 / CC-BY / **CC-BY-NC**（商用须按条剔除 NC） | 替代 AudioSet 的无衰减首选，但未做逐条过滤将混入 NC 片段 |
+| **D57** | **FSD50K** | `arXiv:2010.00475`（IEEE TASLP 2021）；Zenodo | **51,197** 条（~108.3 h）；200 类；44.1 kHz | 通用声音事件的片段级人工弱标签，未标事件起止时间，含 Freesound 波形 | **逐条混合**：CC0 / CC-BY / **CC-BY-NC**（商用须按条剔除 NC） | 使用时区分片段分类与事件定位，并逐条核对音频许可 |
 | **D58** | **AudioCaps** | Kim et al., [NAACL 2019](https://aclanthology.org/N19-1011/) | 原论文约 **46k** 段音频，EN 字幕 | 人工撰写通用音频字幕与文本到音效核心评测集 | 元数据 **MIT / CC-BY**；**依赖 YouTube 音源** | 独立于 Clotho 拆行；受 YouTube 下架影响各研究复现分母不一 |
 | **D59** | **Clotho v2.1** | `arXiv:1910.09387`；Zenodo | 公开描述表共 **5,929** 段（开发 3,839、验证 1,045、评测 1,045），每段 5 句，EN | 人工音频字幕与文本到音频评估（Freesound 自托管） | [Zenodo v2.1](https://zenodo.org/records/4783391) 的描述文本限非商业使用并要求署名，音频逐条核查 Freesound 许可 | 报告采用的划分，未公开参考描述的测试集单列 |
 | **D60** | **WavCaps** | `arXiv:2303.17395`（IEEE TASLP 2024） | **~403,050** 音文对（~7,568 h）；EN | 大模型重写 Freesound/BBC SFX/AudioSet 音频字幕 | **混合含非商用传染**：**BBC Sound Effects 严格非商用** | 商用 T2A 与 Audio-LLM 训练前必须剥离 BBC SFX 与 NC Freesound 分片 |
@@ -146,7 +146,7 @@
 | **D76** | **SongDescriber (SDD)** | `arXiv:2311.10057`（NeurIPS 2023 Workshop） | **706** 曲 / **~1,100** 人工描述；44.1 kHz | 版权洁净的音乐字幕与跨模态检索评估集 | 描述 **CC-BY-SA-4.0** + CC 音乐源 | 避免 YouTube 链接衰减，适合稳定复现音乐理解评测 |
 | **D77** | **MUSIC-AVQA** | `arXiv:2203.14072`（CVPR 2022） | **45,867** 音视频问答对（9,288 视频）；EN | 乐器时空定位、计数与音画联合推理问答 | **CC-BY-NC-4.0（非商用）** | 独立于 VALOR 拆行；高占比视觉先验需防单模态捷径 |
 | **D78** | **VALOR** | `arXiv:2304.08345` | VALOR-1M 预训练 **1.18M** 条，VALOR-32K 评测 **32k** 条，均为人工视听描述，EN | 视-听-文三模态联合字幕与检索预训练 | 脚本 **MIT**；**YouTube 音视频源另核** | 与 `MUSIC-AVQA` 协议不同，须分账管理 |
-| **D79** | **Ego4D** | `arXiv:2110.07058`（CVPR 2022） | **3,670 h** 第一视角佩戴式音视频 | 第一视角说话人日志、活跃说话人检测与视听长程记忆 | **门控非商用协议（须签署授权）** | 极佳具身与智能眼镜场景基准，严格不可直接商用 |
+| **D79** | **Ego4D** | `arXiv:2110.07058`（CVPR 2022） | **3,670 h** 第一视角视频，其中部分带音频 | 第一视角说话人日志、活跃说话人检测与视听长程记忆 | **门控非商用协议（须签署授权）** | 极佳具身与智能眼镜场景基准，严格不可直接商用 |
 
 ### 1A.5 临床病理、生物声学、多语语码转换与具身边缘语料（9 项）
 
@@ -193,9 +193,9 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **B01** | **MMAU** | `arXiv:2410.19168`（ICLR 2025）；GH `Sakshi113/MMAU` | **10,000** 条 / 27 技能（`test-mini` **1,000**）；EN 语/音/乐 | 专家级多步声学感知与推理；多选准确率（%） | 代码 **Apache-2.0**；混合音频 | **高危划分漂移**：`v05.15.25` 修订 ~25% 题目，同权重跳变 **+5–6 pp**，制表须标版本 |
-| **B02** | **MMAU-Pro** | `arXiv:2508.13992` | **5,305** 问答对 / **49** 技能；多语/空间/长音频 | 空间、长时、多音频、开放式与多语推理；准确率 / LLM 裁判 | 开放研究 | 消除 MMAU 饱和，前沿模型仅 ~60%–72%，空间子分暴露严重盲区 |
+| **B02** | **MMAU-Pro** | `arXiv:2508.13992` | **5,305** 问答对 / **49** 技能；多语/空间/长音频 | 空间、长时、多音频、开放式与多语推理；准确率 / LLM 裁判 | 开放研究 | 按题型分报选择题和开放题成绩，单列空间推理子集 |
 | **B03** | **MMAR** | `arXiv:2505.13032`；GH `ddlBoJack/MMAR` | **1,000** 精选真实声学问答；EN / 多语声景 | 信号→感知→语义→文化四层深度声学推理；准确率（%） | **Apache-2.0** | 抗饱和度高（Gemini 3.1 Pro 83.7%、Qwen3.5-Omni-Plus 80.0%、开源 66.4%） |
-| **B04** | **MMSU** | `arXiv:2506.04779`；GH `dingdongwang/MMSU_Bench` | **5,000** 三元组 / **47** 任务；EN 自然语音 | 语言学理论驱动：语音学、韵律、修辞、句法、语义与副语言；准确率 | 开放研究 | 专测通用声音基准覆盖不到的语言学与副语言深度 |
+| **B04** | **MMSU** | `arXiv:2506.04779`；GH `dingdongwang/MMSU` | **5,000** 三元组 / **47** 任务；EN 自然语音 | 语言学理论驱动：语音学、韵律、修辞、句法、语义与副语言；准确率 | 开放研究 | 专测通用声音基准覆盖不到的语言学与副语言深度 |
 | **B05** | **SAKURA** | `arXiv:2505.13237`（Interspeech 2025，台大）；GH `ckyang1124/SAKURA` | 4 赛道多跳声学属性问答（性别/语种/情绪/动物）；多语 | 显式剥离**单跳声学感知**与**多跳世界知识推理**；单/多跳准确率 | 开放研究（核验 GH 许可） | 实证 LALM 常在单跳正确感知属性却在多跳推理中丢失传播链 |
 | **B06** | **HalluAudio** | `arXiv:2604.19300`；GH `Feiyuzhao25/halluaudio` | **5,720** 人工核验 QA（2,200 语音 / 1,958 音效 / 1,562 音乐）；EN | 按语音、环境声、音乐分列准确率、肯定回答占比和误拒率 | 开放研究 | 区分答案错误、缺少声学证据和过度拒答 |
 | **B07** | **VoiceGiraffe** | `arXiv:2605.27976`（Alibaba 等，2026-05） | **1,500** QA / **123** 未剪辑长录音（**113.1 h**，均长 **55.2 min**，34% >1 h）；**EN & ZH** | **超长上下文音频-语言理解**（播客/体育/剧集/新闻单多跳检索）；准确率 | 开放研究 | **核心勘误定性**：是小时级未剪辑音频理解，**非多轮口语对话记忆** |
@@ -210,15 +210,15 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B16** | **VoiceBench** | `arXiv:2410.17196`；GH `MatthewCYM/VoiceBench` | 按[仓库清单](https://github.com/MatthewCYM/VoiceBench)选取子集。`mmsu` 含 3,074 条合成问题；EN | 口语助手指令遵循、知识问答、噪声鲁棒与拒答；0–100 综合分 | 代码 **Apache-2.0** | 该子集改编自 MMLU-Pro。另见 B04 的 5,000 条自然语音，二者需分列 |
 | **B17** | **OpenAudioBench** | HF `baichuan-inc/OpenAudioBench` | **2,701** 样本（5 子集：Reasoning/LlamaQ/WebQ/TriviaQA/AlpacaEval）；EN | 语音问答、逻辑推理与开放指令；准确率 / GPT-4 裁判 | **Apache-2.0** | 高度源自 TTS 重录文本基准，须防文本预训练污染 |
 | **B18** | **Big-Bench Audio** | Artificial Analysis (2025)；HF `ArtificialAnalysis/big_bench_audio` | **1,000** 条 TTS 合成逻辑题（4 类 BBH）；EN | S2T 与 S2S 多步逻辑推理，量化相对纯文本 BBH 的“语音税” | 开放评测集（HF） | 源自 BBH 文本易受污染，S2T 迅速趋近饱和（`Step-Audio-R1` 98.7%） |
-| **B19** | **SD-Eval** | `arXiv:2406.13340`（NeurIPS 2024）；GH `amphionspace/SD-Eval` | **7,303** 句 / **8.76 h**（8 上游集）；EN | “言外之意”口语对话响应：情绪、口音、年龄、背景声；声学裁判 / 人工 | 封装 **Apache-2.0**；混合上游音频 | 单轮评估；建议在最小声学对比对上测验以防文本捷径 |
+| **B19** | **SD-Eval** | `arXiv:2406.13340`（NeurIPS 2024）；GH `amphionspace/SD-Eval` | **7,303** 句 / **8.76 h**（8 上游集）；EN | “言外之意”口语对话响应：情绪、口音、年龄、背景声；文本指标、LLM 裁判与人工评分 | 封装 **Apache-2.0**；混合上游音频 | 单轮评估；建议在最小声学对比对上测验以防文本捷径 |
 | **B20** | **URO-Bench** | `arXiv:2502.17810`（ACL 2025）；GH `Ruiqi-Yan/URO-Bench` | `Basic`/`Pro` 双轨 × 20 = **40 套集**（mini 1k）；EN、ZH 多语 | 理解（U）、推理（R）、多轮口语交互（O）全栈评测；多指标 | 框架 **MIT**；混合 40 集协议 | 须分轨报告 Basic 与 Pro 成绩，避免宏平均掩盖短板 |
-| **B21** | **WildSpeech-Bench** | `arXiv:2506.21875`（Tencent） | **1,100** 条多级真实噪声查询；EN、ZH | 5 类意图含**副语言主导型**（停顿/重音/语气/口吃/近音词）；准则裁判 | **CC-BY-4.0** | 精准暴露级联 ASR 在近音词与韵律消歧场景的溃败 |
+| **B21** | **WildSpeech-Bench** | `arXiv:2506.21875`（Tencent） | **1,100** 条英语查询，含合成语音和真人录音，另做噪声增强 | 5 类意图含**副语言主导型**（停顿/重音/语气/口吃/近音词）；准则裁判 | **CC-BY-4.0** | 按查询核对评分准则，单列 100 条副语言查询 |
 | **B22** | **VoxEval** | `arXiv:2501.04962`（ACL 2025） | **13,938** 组语音问答（MMLU + 口语数学公式）；EN 多音色/口音 | 纯音频进/出 S2S 知识、声学鲁棒与口语数学推理；S2S 准确率 | **CC-BY-4.0** | 测验口语数学公式“语音税”；须对照纯文本 MMLU 记忆基线 |
 | **B23** | **S2S-Arena** | `arXiv:2503.05085` | **1,243** 条口语查询，4 级交互 | 比较两段匿名语音回应对语义和副语言指令的遵循，按胜负更新 Elo | 学术研究 | 区分人工偏好与自动裁判评分，另报一致性 |
-| **B24** | **IFEval-Audio** | `arXiv:2505.16774` | **280** 组结构化约束三元组；EN | 可程序化验证的语音指令格式与约束遵循；规则通过率（%） | **Apache-2.0** | 与 `Speech-IFEval` 共同替代不存在的社区拼接基准名 |
-| **B25** | **Speech-IFEval** | `arXiv:2505.19037` | 文本-语音配对指令遵循评测集；EN | 量化语音微调前后文本指令能力衰减的**遗忘差值**；通过率差 | 开放研究 | 第 10 章防灾难性遗忘对齐实验的标准标尺 |
+| **B24** | **IFEval-Audio** | `arXiv:2505.16774` | **280** 组结构化约束三元组；EN | 音频配文字指令，自动核对输出格式和其他约束；规则通过率（%） | **Apache-2.0** | 与 `Speech-IFEval` 共同替代不存在的社区拼接基准名 |
+| **B25** | **Speech-IFEval** | `arXiv:2505.19037` | 语音任务附加文字输出约束；EN | 对照语音模型与原文本模型的级联系统，以指令遵循率的相对差计算**遗忘率** | 开放研究 | 第 10 章防灾难性遗忘对齐实验的标准标尺 |
 | **B26** | **Dynamic-SUPERB v1** | `arXiv:2309.09510`（ICASSP 2024） | 33 项任务和 22 套数据集组成 55 个评测实例；多语 | 早期开放式语音指令微调动态协同基准；分任务准确率 | **无根目录 LICENSE（见 `L14`）** | 权威编号为 `2309.09510`；迭代主力已迁移至 Phase-2 |
-| **B27** | **Dynamic-SUPERB Phase-2** | `arXiv:2411.05361`（ICLR 2025）；GH `dynamic-superb/dynamic-superb` | **180 项**多模态音频与语音开放任务；多语种 | 面向通用音频大模型的广泛开放任务泛化评估；分任务指标 | **无根目录 LICENSE（混合多源，`L14`）** | 仅限内部学术评估，不可直接打包进商业发行物 |
+| **B27** | **Dynamic-SUPERB Phase-2** | `arXiv:2411.05361`（ICLR 2025）；GH `dynamic-superb/dynamic-superb` | **180 项**语音、音乐与环境声任务，含分类、回归及序列生成；多语种 | 面向通用音频大模型的广泛开放任务泛化评估；分任务指标 | **无根目录 LICENSE（混合多源，`L14`）** | 仅限内部学术评估，不可直接打包进商业发行物 |
 
 ### 1B.2 三模态音视频全模态基准（7 项）
 
@@ -229,7 +229,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B30** | **Daily-Omni** | `arXiv:2505.17862` | **1,197** 组日常音视频 QA；EN 视听 | 音画时间对齐与日常事件因果推理（随机基线 25%）；准确率 | 开放研究（YouTube 源） | 2026 进展极快：`WITA-Omni 1.0` 86.22%、`Qwen3.8-Omni-Flash` 85.10%、`MiniCPM-o 4.5` 80.2% |
 | **B31** | **AV-Odyssey Bench** | `arXiv:2412.02611` | **4,555** 条人工标注多选题；EN 视听 | **26 任务 / 10 域**，强绑定音高/响度/音色/旋律/时长与画面；准确率 | 开放研究 | 专程阻断仅靠画面猜答案的视觉单模态捷径 |
 | **B32** | **OmniVideoBench** | `arXiv:2510.10689`；GH `NJU-LINK/OmniVideoBench` | **1,000** QA / **628** 视频（最长 **30 min**）含 CoT 轨迹；EN 视听 | **13 类题型**侧重长视频音画互补与逻辑一致性；准确率 + 轨迹评 | 开放研究 | 最长 30 min 时长直接暴露抽帧降采样与音频分块失步 |
-| **B33** | **Video-MME** | `arXiv:2405.21075` | **2,700** 题（Short / Medium / Long）；EN 视听 | 综合多时长视频与音画理解；准确率（%） | 开放研究（YouTube 源） | **口径红线**：不可混比 **`w/ sub`**（真值字幕）、**`w/ audio`** 与 **`w/o sub`** |
+| **B33** | **Video-MME** | `arXiv:2405.21075` | **2,700** 题（Short / Medium / Long）；EN 视听 | 综合多时长视频与音画理解；准确率（%） | 开放研究（YouTube 源） | **口径红线**：不可混比 **`w/ sub`**（提供可用字幕）、**`w/ audio`** 与 **`w/o sub`** |
 | **B34** | **OVO-Bench** | `arXiv:2501.05510` | 644 段视频，2,814 对问答 | 在线理解视频，区分回溯、当前时刻感知和等待信息后主动响应 | 开放研究（YouTube 源） | 按查询时间点限制可用画面。单列模型是否读取音频 |
 
 ### 1B.3 全双工对话、轮次预测与 Voice Agent 工具调用基准（15 项）
@@ -259,9 +259,9 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **B50** | **HF Open ASR Leaderboard** | `arXiv:2510.06961`；GH `huggingface/open_asr_leaderboard` | **经典 8 英集** + **2026 `URGENT24` 洁净/含噪配对赛道**；EN + 多语 | 短音频 WER（Whisper 规范化）与吞吐 **RTFx** | 框架 **Apache-2.0**；混合 9 集 | 新增 `URGENT24` 遏制刷榜（含噪降 7–25 pp）；2026 前沿为 **Cohere Transcribe 2** 与 **Granite 5.0 TurboCTC**（`2609.20104`） |
 | **B51** | **CHiME-6 / 7 / 8 DASR** | `2004.09249`（6）/ `2306.13734`（7）/ `2407.16447`（8 官方总览） | 40 h 聚餐及 CHiME-6+DiPCo+Mixer6+NOTSOFAR-1 多阵聚合；EN | 未分段远场多麦高重叠转写与说话人日志；**tcpWER** / **cpWER** / DER | CHiME 非商用竞赛协议 | 远场鸡尾酒会黄金基准（配 `MeetEval`）；CHiME-8 总览为 Cornell 等 `2407.16447` |
 | **B52** | **AMI Meeting Corpus** | Carletta et al., MLMI 2005 | **100 h**（IHM 近讲 / SDM 单远麦 / MDM 阵列）；EN | 多人会议转写、说话人日志与重叠检测；WER / cpWER / DER | **CC-BY-4.0（可商用）** | 与 AliMeeting 拆行区分许可；AMI SDM 位列 Open ASR 榜单 |
-| **B53** | **AliMeeting** | `arXiv:2110.07393`（ICASSP 2022） | **120 h**（8 通道麦克风阵列）；ZH | 中文远场多说话人高重叠会议 ASR 与说话人日志；CER / cpWER / DER | **非商用学术研究** | 独立拆行避免与 AMI 商用许可混淆 |
+| **B53** | **AliMeeting** | `arXiv:2110.07393`（ICASSP 2022） | **120 h**（8 通道麦克风阵列）；ZH | 中文远场多说话人高重叠会议 ASR 与说话人日志；语音识别用 CER，日志用 DER | **非商用学术研究** | 独立拆行避免与 AMI 商用许可混淆 |
 | **B54** | **VoxConverse** | `arXiv:2007.01216`（Chung 等，Interspeech 2020）；GH `joonson/voxconverse` | 原论文表 2 共 448 段视频，开发集 216 段、1,218 min，测试集 232 段、2,612 min | 野外音视频说话人日志（含掌声、笑声与串讲）；DER / JER | 标注 **CC-BY-4.0**；YouTube 链接衰减 | `pyannote` 与 `Sortformer` 核心标尺；权威编号为 `2007.01216`（非 UCSD 论文） |
-| **B55** | **DIHARD III** | `arXiv:2012.01477`（`LDC2022S14`） | **~67 h** 覆盖 **11 类高难域**（临床/法庭/儿童/餐厅等）；EN + 中文 | **0.0 s 零宽容边距**多域高难说话人日志；DER（0.0 s）/ JER | **LDC 付费成员许可** | 零宽容边距导致 DER 显著高于 AMI/VoxConverse，横向对比须锁定 collar |
+| **B55** | **DIHARD III** | `arXiv:2012.01477`（`LDC2022S14`） | **~67 h** 覆盖 **11 类高难域**（临床/法庭/儿童/餐厅等）；EN + 中文 | **0.0 s 零宽容边距**多域高难说话人日志；DER（0.0 s）/ JER | **LDC 付费成员许可** | 横向比较 DER 前，须对齐容错边界、重叠计分和语音活动检测条件 |
 | **B56** | **FLEURS** | `arXiv:2205.12446`（SLT 2022） | 论文表 2 约 1,400 h 平行朗读语音，**102 语种** | 大规模多语 ASR、语种识别（LID）与 N 向语音翻译；WER / CER / BLEU | **CC-BY-4.0** | 原始录音跨语种麦克风音质波动较大，不宜直接测高保真 TTS |
 | **B57** | **FLEURS-R** | `arXiv:2408.06227` | 基于 FLEURS 经 Miipher 声学修复的 102 语平行集；**102 语种** | 多语高保真 TTS 与神经编解码器重建评估；UTMOS / PESQ / WER | **CC-BY-4.0** | 独立拆行，消除原 FLEURS 录制底噪并替代不存在的缩略名 |
 | **B58** | **RealSI** | `arXiv:2507.17527`（*Seed-LiveInterpret 2.0*） | 长程多人真实口语中英互译；**ZH ↔ EN** | 真实不流畅语流下的同声语音传译与音色保持；**FLAL**、BLEURT、人工准确度 | 闭源/研究评测集（ByteDance Seed） | 弥补切分洁净 CVSS 与真实长程同传延迟/质量评估的差距 |
@@ -282,9 +282,9 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **B66** | **MuChoMusic** | `arXiv:2408.01337`（ISMIR 2024）；GH `mulab-mir/muchomusic` | **1,187** 人工核验多选题 / **644** 曲；EN 音乐 | 细粒度音乐推理（和声、配器、情绪、文化历史）；多选准确率 | 代码 **MIT**；标注 **CC-BY-SA-4.0** | 阻断纯文本盲猜，取代早期合成 `MusicQA`（`2308.11276`） |
+| **B66** | **MuChoMusic** | `arXiv:2408.01337`（ISMIR 2024）；GH `mulab-mir/muchomusic` | **1,187** 人工核验多选题 / **644** 曲；EN 音乐 | 细粒度音乐推理（和声、配器、情绪、文化历史）；多选准确率 | 代码 **MIT**；标注 **CC-BY-SA-4.0** | 与早期合成题集分别评测，用纯文本对照检查语言依赖。早期题集见 `MusicQA`（`2308.11276`） |
 | **B67** | **URGENT 2024–2026 Challenge** | `2506.01611`（24）/ `2505.23212`（25）/ `2601.13531`（**26**） | 多库聚合，**8–48 kHz** 变采样率，**7+ 类退化**；多语 | 2026 赛道 1 对七类失真先做多指标筛选，再用真人 MOS 和 CMOS 排名 | 开放竞赛（MIT / CC-BY-4.0 资产） | 现代 SE 唯一主力标尺，取代 `VoiceBank+DEMAND`；2026 客观第一 **`UniPASE`**（`2604.14606`） |
-| **B68** | **DNS Challenge (2020–2023)** | `2001.08662` / `2101.01902`；GH `microsoft/DNS-Challenge` | 数百小时洁净语音 + 150+ 噪声 + RIR（16/48 kHz）；多语 | 实时深度降噪、耳机/免提与个性化降噪；**DNSMOS P.835**（`2110.01763`）/ WER | 代码 **MIT**；脚本 **CC-BY-4.0** | `URGENT` 前驱标尺，侧重加性降噪而较少覆盖复合编解码退化 |
+| **B68** | **DNS Challenge (2020–2023)** | `2001.08662` / `2101.01902`；GH `microsoft/DNS-Challenge` | 数百小时洁净语音 + 约 150 类噪声 + RIR（16/48 kHz）；多语 | 实时深度降噪、耳机/免提与个性化降噪；**DNSMOS P.835**（`2110.01763`）/ WER | 代码及脚本 **MIT**，文档等内容 **CC-BY-4.0**，数据逐源核查 | `URGENT` 前驱标尺，侧重加性降噪而较少覆盖复合编解码退化 |
 | **B69** | **WHAM! / WHAMR!** | `1907.01160`（WHAM!）/ `1910.10279`（WHAMR!） | 训练、验证、测试分别含 20,000、5,000、3,000 条混合音频，区分长短两种裁剪规则；EN | 带噪与混响双人语音分离与增强；SI-SDRi（dB）/ PESQ / STOI | **噪声 CC-BY-NC-4.0 + 付费 LDC WSJ0** | 独立拆行自 LibriMix；兼具付费 LDC 与非商用噪声双重门槛 |
 | **B70** | **LibriMix** | `arXiv:2005.11262`；GH `JorisCos/LibriMix` | 训练集时长合计为 Libri2Mix **270 h**、Libri3Mix **186 h**；EN | 开源 2/3 说话人语音分离与带噪分离；SI-SDRi / PESQ / WER | 脚本 **MIT**；洁净集 CC-BY；**带噪版继承 WHAM! NC** | **许可陷阱**：使用带噪 WHAM! 混合变体将直接继承 **CC-BY-NC-4.0** |
 

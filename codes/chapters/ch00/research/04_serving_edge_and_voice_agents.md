@@ -731,7 +731,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 
 **语音与原生音频 RAG 配方（对应第 12 章 `§12.5.1`）**：在同步 V2V 关键路径预算 `< 50–100 ms` 约束下，除配合 `Mem0` / `Zep/Graphiti`（`arXiv:2501.13956`）执行振铃期预热与异步落库外，2025–2026 前沿语音检索沿着两条路线演进：
 
-- **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 持续监听并预测用户后续追问，将知识片段预先写入亚毫秒语义缓存；前台 *Fast Talker* 仅读取该缓存，把检索延迟完全移出实时说话环路。
+- **双智能体投机语音 RAG（`VoiceAgentRAG`，`arXiv:2603.02206`）**：后台 *Slow Thinker* 根据对话预测后续问题，预取相关片段。前台 *Fast Talker* 先查语义缓存。命中时可跳过向量库，未命中时仍需同步检索，并将结果写回缓存。
 - **免 ASR 原生音频检索（`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`）**：`SpeechRAG` 将语音嵌入直接对齐至冻结 LLM 检索器；`WavRAG` 通过 `WavRetriever` 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；`Step-Audio 2`（`arXiv:2507.16632`）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。
 
 **Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 `§12.5.2`）**：将下方脚本保存为 `test_duplex_qa.py` 并运行 `pytest -q test_duplex_qa.py`，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：

@@ -735,7 +735,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 
 **Voice & Native Audio RAG Recipes (Chapter 12 `§12.5.1`)**: Keeping synchronous V2V retrieval under `< 50–100 ms` pairs ring-time `Mem0` / `Zep/Graphiti` (`arXiv:2501.13956`) pre-warming with two 2025–2026 retrieval paradigms:
 
-- **Dual-Agent Speculative Voice RAG (`VoiceAgentRAG`, `arXiv:2603.02206`)**: A background *Slow Thinker* continuously listens and prefetches candidate chunks into a sub-millisecond semantic cache read exclusively by the foreground *Fast Talker*, removing retrieval stalls from the live turn loop.
+- **Dual-Agent Speculative Voice RAG (`VoiceAgentRAG`, `arXiv:2603.02206`)**. The background *Slow Thinker* predicts follow-up topics and prefetches chunks. The foreground *Fast Talker* checks the semantic cache. A hit bypasses the vector store. A miss triggers a synchronous search and a cache update.
 - **ASR-Free Native Audio RAG (`WavRAG` `arXiv:2502.14727` / `SpeechRAG` `arXiv:2412.16500`)**: `SpeechRAG` aligns speech embeddings directly to a frozen LLM retriever, while `WavRAG` introduces `WavRetriever` to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (`Step-Audio 2` `arXiv:2507.16632` likewise integrates native audio RAG and timbre search).
 
 **Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid & Stereo Forensics in Chapter 12 `§12.5.2`)**: Save the script below as `test_duplex_qa.py` and run `pytest -q test_duplex_qa.py` to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:
