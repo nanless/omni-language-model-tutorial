@@ -352,7 +352,7 @@ Experiment `E18-06` evaluates $p_{\mathrm{vis}} = 0.36$, $p_{a0} = 0.03$, $\beta
 
 Human speech pairs articulation with rhythmic **Beat Gestures** and directional or size-depicting **Iconic / Deictic Gestures**. Classical models regressing skeletons solely from low-level Mel spectrograms produce mechanical energy-synced waving, yet fail to point left or indicate size when saying "open the small box on the left."
 
-Modern half-body and full-body avatar systems—notably hand-pose-guided **EMO2** (`2501.10687`), **EchoMimic V2/V3** (`2411.10061` / `2507.03905`), and **OmniHuman-1.5** (`2508.19209`)—adopt hierarchical coupling. Low-level audio prosody drives $25\ \mathrm{Hz}$ wrist accelerations in lockstep with vocal stress, while a higher-level multimodal LLM cognitive planner schedules phrase-scale intent and torso orientation, upgrading beat gestures into semantically grounded body language.
+Half-body and full-body avatar models handle gestures in different ways. **EMO2** (`2501.10687`) predicts hand poses from audio before synthesizing video. **EchoMimic V2/V3** (`2411.10061` / `2507.03905`) explore audio–pose coordination and multitask multimodal generation, respectively. **OmniHuman-1.5** (`2508.19209`) uses a multimodal language model to provide semantic guidance for contextually and emotionally appropriate motion. Evaluate beat alignment and semantic consistency separately.
 
 ---
 
@@ -426,13 +426,13 @@ Experiment `E18-08` simulates a concrete four-step invoice workflow showing how 
 
 With consent already granted, the four steps take 2.60 s. Pixel grounding uses 1.40 s or 53.8% of execution time. Adding a two-second confirmation wait reduces its share of wall time to 30.4%. The simulator logs compensations. A real executor would also need to verify each reversal.
 
-![Figure 137: Screen Voice-to-GUI Digital Confirm Gate & Smart-Glasses Power Comparison vs. Embodied Audio-VLA Local <50 ms Hardware E-Stop Bypass](../figures_en/fig137_concept_voice_gui_audiovla.png)
+![Figure 137: Screen Voice-to-GUI Digital Confirm Gate & Smart-Glasses Power Comparison vs. Embodied Audio-VLA Illustrative Local Detection Budget (<50 ms)](../figures_en/fig137_concept_voice_gui_audiovla.png)
 
 Read **Figure 137** across `(a) → (b)` in three steps to compare identical fast/slow safety architecture in digital and physical worlds:
 
 1. **Top `(a)` command flow ("Pay USD 200" — shown as "Pay 200 CNY for me" in the diagram)**: The edge fast loop wakes the cloud GUI brain at an `8%` duty cycle to plan `click(Pay)`, hitting the red **Digital Confirm Gate**—read/scroll actions pass silently, while pay/delete writes pause for explicit spoken confirmation before OS execution.
 2. **Smart-glasses `770 mWh` power bars in `(a)` (linking §18.5.4)**: Always-on cloud streaming draws `1,655 mW` (breaching the `800 mW Thermal Cap` and draining in `27.9 min`); `8%` edge gating filters `92%` of frames, dropping power to `321 mW` and extending wear time `5.16×` to `143.9 min`.
-3. **Bottom `(b)` embodied `Audio-VLA` red E-stop bypass**: Because slow semantic VLA (`5–10 Hz`) and motor servos (`50–200 Hz`) suffer open-loop chunk lag, **`VoiceGuard` Hardware E-Stop Bypass** runs on-device DSP listening for **`"Stop!" / screams / glass shatter`** (`glass break`), cutting joint torque in a **`< 50 ms` reflex** bypassing cloud and VLA (`65 ms` total budget in `E18-10` once `20 ms` framing and `10 ms` bus actuation are included).
+3. **Lower panel `(b)` shows the embodied `Audio-VLA` path**. The semantic VLA (`5–10 Hz`) and motor servo (`50–200 Hz`) illustrate different clocks. Read **`< 50 ms`** as an illustrative local detection budget. In `E18-10`, assumed detection time of `35 ms` plus `20 ms` framing and `10 ms` bus delay gives `65 ms` reaction time. Stopping also takes deceleration time. The next section reports the separate `VoiceGuard` prototype measurement.
 
 ---
 
@@ -456,12 +456,12 @@ Between October 2025 and November 2026, six primary-source studies then establis
 
 | Model / Framework | Verified arXiv ID & Date | Architecture & Modality Coupling | Embodied Pain Point Solved |
 |---|---|---|---|
-| **`VITA-E`** | `arXiv:2510.21817` (2025-10) | Active/Standby dual-model streaming embodied VLA supporting concurrent seeing, hearing, speaking, and acting | Breaks serial "listen-then-act, deaf-while-moving" blocking; enables mid-motion voice interruption and live replies |
+| **`VITA-E`** | `arXiv:2510.21817` (2025-10) | Active/Standby dual-model streaming embodied VLA supporting concurrent seeing, hearing, speaking, and acting | Breaks serial "listen-then-act, deaf-while-moving" blocking; supports near-real-time interruption during motion and spoken replies |
 | **`Audio-VLA`** | `arXiv:2511.09958` (2025-11) | Fuses DINOv2 + SigLIP vision with **AudioCLIP contact-mic features** via LoRA into Llama 2; introduces **TCR** metric | Captures occluded impact, friction, and material acoustics directly from wrist/gripper contact microphones |
-| **`HEAR`** (VSLA Paradigm) | `arXiv:2603.16086` (2026-03, **IJRR**) | Formalizes the **VSLA (Vision-Sound-Language-Action)** paradigm using continuous audio as closed-loop physical feedback | Elevates sound from one-off ASR text into continuous closed-loop force/phase state estimation |
-| **`SocialVLA`** | `arXiv:2610.02360` (2026-10) | Policy-agnostic **Social Perception Gateway** causally fusing human gasps/hesitations, visual flinching, and spoken stop cues | Halts VLA motion from micro-reactions *before* a full stop word finishes, then routes spoken recovery |
-| **`ListenVLA`** | `arXiv:2610.16313` (2026-10) | Built on **GR00T N1.7**; combines causal semantic audio history with **raw-waveform cues** and audio–action binding; releases 8-task **LIBERO-Audio** | Proves semantic embeddings alone erase fine timing; raw causal waveform history drives continuous trajectory correction |
-| **`VoiceGuard`** | `arXiv:2611.19984` (2026-11) | Audio-native LLM–VLA pipeline for wheelchair-mounted assistive arms decoupling a **deterministic local hardware E-stop bypass** and structured safety checks | Pushes voice emergency-stop latency below `<100 ms`, completely bypassing cloud inference and open-loop action chunks |
+| **`HEAR`** (VSLA Paradigm) | `arXiv:2603.16086` (2026-03, **IJRR**) | Formalizes the **VSLA (Vision-Sound-Language-Action)** paradigm using continuous audio as closed-loop physical feedback | Retains causal audio history across execution gaps and predicts near-future audio codes to learn temporal dynamics |
+| **`SocialVLA`** | `arXiv:2610.02360` (2026-10) | A social perception gateway combines paralinguistic, visual and spoken cues to request a hold and accept verbal corrections | Prospective evaluation found a median 47.9 ms from detector output to fusion request and 1.021 s from reaction onset to physical hold across 14 matched events |
+| **`ListenVLA`** | `arXiv:2610.16313` (2026-10) | Built on **GR00T N1.7**; combines causal semantic audio history with **raw-waveform cues** and audio–action binding; releases 8-task **LIBERO-Audio** | Audio swaps affect action predictions. Ablations support the contributions of audio modulation and binding supervision |
+| **`VoiceGuard`** | `arXiv:2611.19984` (2026-11) | Wheelchair-mounted assistive arm prototype combining an audio-native LLM, structured request validation, a VLA and a local stop mechanism | The arm halted in all 20 stop trials on a fixed tray setup. Median latency from the end of the utterance to the last joint motion was **210 ms** |
 
 `ListenVLA` (`2610.16313`) and `Audio-VLA` (`2511.09958`) reinforce an acoustic principle echoed across Chapters 2 and 18: **ultra-low-frame-rate semantic speech encoders wash out high-frequency micro-transients**. Hearing a snap-fit click or glass slip requires preserving $2\text{–}8\ \mathrm{kHz}$ waveform or short-hop spectral cues and feeding them at $50\text{–}200\ \mathrm{Hz}$ directly into low-level control.
 
@@ -500,13 +500,13 @@ The first 80 frames provide calibration. Filling an isolated gap requires the ne
 > | Audio Clip | RMS / Peak (dBFS) | Timestamps & Acoustic Calibration | Listening Cue & Physical Takeaway |
 > |---|---:|---|---|
 > | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.71$ / $-4.34$ | `0.00–0.80 s` servo hum → **`0.80 s`** snap ($\kappa=11.22$) → **`1.55–2.00 s`** slip ($\kappa=4.34$) | `≥2 kHz` bins give a hum rejection of `38.28 dB`; contrast crisp `0.80 s` click vs. gritty broadband scrape |
-> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.27$ / $-1.41$ | `0.00–1.20 s` fan rumble → **`1.20–1.56 s`** `+3.0 dB` E-stop (`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`) | Urgent high-pitched `"STOP!"` pierces workshop noise at `1.20 s` for `< 65 ms` local bypass |
+> | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.27$ / $-1.41$ | `0.00–1.20 s` fan rumble → **`1.20–1.56 s`** `+3.0 dB` E-stop (`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`) | Listen for the stop word at `1.20 s`. This clip contains only the noisy input and cannot establish device response time |
 
 <a name="sec-18-5-3"></a>
 
 ### 18.5.3 `VoiceGuard` E-Stop Kinematics Budget and `SocialVLA` Early Intervention
 
-On wheelchair-mounted assistive arms (`VoiceGuard`, `2611.19984`) and desktop human–robot collaboration cells, end-to-end latency ceases to be a soft UX metric. Every millisecond translates directly into centimeters of physical collision travel.
+Distinguish **reaction time** from **time to stop**. The wheelchair-mounted `VoiceGuard` prototype (`2611.19984`) measured a median of 210 ms from the end of the stop command to the last joint motion across 20 trials. The teaching model below ends the reaction phase at the start of braking and accounts for deceleration separately. It compares latency assumptions and cannot certify a safe operating speed.
 
 A moving car does not freeze the instant a driver hears a horn; it rolls forward at full speed throughout human reaction time, then decelerates across a braking distance. A robotic arm obeys identical Newtonian kinematics: if a voice E-stop waits for a cloud LLM round-trip plus an unfinished 1-second open-loop action chunk, the end-effector collides with the user or fragile objects long before brakes engage.
 
@@ -514,7 +514,7 @@ Suppose an assistive end-effector approaches a user's face or mug at $v_0 = 0.35
 
 Now compare the two emergency-stop pathways from experiment `E18-10`:
 
-- **`VoiceGuard` Deterministic Local E-Stop Bypass**: Combining a $20\ \mathrm{ms}$ audio frame, $35\ \mathrm{ms}$ lightweight on-device acoustic detector, and $10\ \mathrm{ms}$ bus brake command gives total reaction time $t_{\mathrm{react}} = 65\ \mathrm{ms}$. Reaction travel is $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$, yielding total stopping distance $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$ (conservatively rounded to $4.73\ \mathrm{cm}$)—preserving over $10\ \mathrm{cm}$ of safety margin.
+- **Assumed budget for a local stop request**: Combining a $20\ \mathrm{ms}$ audio frame, $35\ \mathrm{ms}$ lightweight on-device acoustic detector, and $10\ \mathrm{ms}$ bus brake command gives total reaction time $t_{\mathrm{react}} = 65\ \mathrm{ms}$. Reaction travel is $0.35 \times 0.065 = 0.02275\ \mathrm{m} = 2.275\ \mathrm{cm}$, yielding total stopping distance $2.275 + 2.45 = \mathbf{4.725\ \mathrm{cm}} \ll 15\ \mathrm{cm}$ (conservatively rounded to $4.73\ \mathrm{cm}$)—preserving over $10\ \mathrm{cm}$ of safety margin.
 - **Standard Cloud-LLM + 1.0 s Action-Chunk VLA**: Adding $320\ \mathrm{ms}$ cloud inference and a $500\ \mathrm{ms}$ average half-chunk delay on top of the same $65\ \mathrm{ms}$ local overhead inflates total reaction time to $885\ \mathrm{ms}$. Reaction coasting alone burns $30.975\ \mathrm{cm}$, driving total braking distance to **$\mathbf{33.425\ \mathrm{cm}}$** (more than double the clearance), while worst-case full-chunk blocking ($1{,}385\ \mathrm{ms}$) reaches **$50.925\ \mathrm{cm}$**.
 
 Writing this braking law in general closed form, let total reaction latency $t_{\mathrm{react}}$ (in $\mathrm{s}$) sum audio framing, edge detection, control bus, high-level inference, and uninterruptible action-chunk delay. Coasting at constant speed $v_0 \ge 0$ for $t_{\mathrm{react}}$ before applying maximum deceleration $a_{\mathrm{brake}} > 0$ gives total stopping distance:
@@ -529,23 +529,23 @@ $$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{br
 
 In the opposite limit $t_{\mathrm{react}} \gg \sqrt{2 d_{\mathrm{clear}} / a_{\mathrm{brake}}}$, first-order Taylor expansion $\sqrt{1 + u} \approx 1 + u/2$ gives $v_{\max} \approx d_{\mathrm{clear}} / t_{\mathrm{react}}$. Here communication and chunking latency completely dominate, so stronger motor brakes barely improve safety.
 
-Experiment `E18-10` quantifies this productivity gap directly: inside a $15\ \mathrm{cm}$ clearance, `VoiceGuard`'s local bypass permits safe operation up to **`0.719 m/s`**, whereas an un-decoupled $1.0\ \mathrm{s}$ action chunk under worst-case blocking forces speed down to **`0.107 m/s`**—a **$6.7\times$** operating-speed penalty.
+Under the assumptions of `E18-10`, a $15\ \mathrm{cm}$ clearance gives a speed bound in Eq. (18-20) of **`0.719 m/s`** for the local path and **`0.107 m/s`** with a full $1.0\ \mathrm{s}$ chunk of blocking. The ratio of about $6.7$ depends on the assumed latencies and constant deceleration.
 
-Going one step earlier, **`SocialVLA`** (`arXiv:2610.02360`) moves trigger onset ahead of completed stop words to **involuntary human micro-reactions**—people typically gasp and recoil $200\text{–}400\ \mathrm{ms}$ before finishing "Stop!". Why subtract prior log-odds $\ln\frac{\pi_0}{1-\pi_0}$ below? By Bayes' rule, posterior odds divided by prior odds equal modality likelihood ratio $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$; under conditional independence, multiplying likelihood ratios turns into summing log-likelihood ratios across gasp $g$, visual flinch $v$, and verbal stop $s$:
+**`SocialVLA`** (`arXiv:2610.02360`) issues an asynchronous hold request on the first sufficiently confident cue. We use a separate **teaching model** to compare multimodal and single-channel trigger times. By Bayes’ rule the posterior odds divided by prior odds give $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$ for modality $c$. Assuming conditional independence within each class, multiply the three likelihood ratios. In log space each term subtracts the prior log-odds $\ln\frac{\pi_0}{1-\pi_0}$.
 
 $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{18-21}$$
 
-Once the fused log-likelihood ratio crosses threshold $\theta_{\mathrm{hold}}$, the gateway issues an immediate low-level pause-and-hold command. In experiment `E18-11` at `25 FPS`, the multimodal gateway halts motion at **`240.0 ms`** versus **`560.0 ms`** for verbal ASR confirmation—gaining **`320.0 ms`** and avoiding **`11.20 cm`** of extra travel at `0.35 m/s`.
+In the simulation, reaching $\theta_{\mathrm{hold}}$ triggers a request. In the `25 FPS` example in `E18-11`, the multimodal request occurs at **`240.0 ms`** and verbal ASR triggers at **`560.0 ms`**, a **`320.0 ms`** difference. Assuming the same subsequent delay and deceleration, a constant speed of `0.35 m/s` gives **`11.20 cm`** less travel during the reaction phase.
 
-![Figure 79: Embodied Audio-VLA >2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and 65 ms Local VoiceGuard Kinematic Braking Envelope](../figures_en/fig79_ch17_audiovla_multiclock_control.png)
+![Figure 79: Embodied Audio-VLA >2 kHz Contact Transients (Kurtosis κ = 10.37, z ≈ 30) and Local Braking Envelope Assuming a 65 ms Reaction Time](../figures_en/fig79_ch17_audiovla_multiclock_control.png)
 
 Read **Figure 79** from `(a)` to `(b)` in three steps:
 
 1. **Left panel `(a)` (high-pass isolation & distinct units)**: Hardware tactile mics often sample at the top badge's `48 kHz` (`E18-09` runs zero-GPU at `16 kHz` spanning `2–8 kHz`). Unfiltered gray $z$-scores stay crushed near `0` by motor hum; blue `> 2 kHz HPF` (`37.5 dB` rejection) spikes far above red `z = 5.5` at `t = 0.80 s` (**`kurtosis κ = 10.37 (z ≈ 30)`**, snap impact) and `[1.55, 2.00] s` (**`kurtosis κ = 3.71 (z ≈ 29)`**, sustained slip)—keeping energy $z$-score and dimensionless kurtosis $\kappa$ strictly distinct.
-2. **Right panel `(b)` (four braking envelopes; `↓ Shorter stopping = safer`)**: Against arm speed $v_0$ ($a_{\max} = 2.5\ \mathrm{m/s^2}$) and the `15 cm Collision Limit`, four curves descend from `Cloud LLM + Action Chunk Mean (885 ms)` (red) and `Wait for full ASR stop word (560 ms)` (purple) to `SocialVLA Alert Gateway (240 ms)` (brown) and `Local VoiceGuard (65 ms)` (teal; worst-case full chunk `1,385 ms` is covered in `E18-10`).
-3. **Two safety anchors**: At $v_0 = 0.35\ \mathrm{m/s}$, the blue double arrow marks `SocialVLA`'s **`320 ms Earlier, 11.2 cm Less Coast`** advantage over verbal ASR; the teal `VoiceGuard` curve stays inside `15 cm` all the way to **`v_max = 0.719 m/s`**, proving local bypass is mandatory for fast safe manipulation.
+2. **Panel `(b)` compares four simulated braking curves**. The horizontal axis shows initial arm speed $v_0$, with deceleration magnitude $a_{\max} = 2.5\ \mathrm{m/s^2}$. The dashed red line marks `15 cm` of clearance. From top to bottom the curves are `Cloud LLM + Action Chunk Mean (885 ms)` (solid red), `Wait for full ASR stop word (560 ms)` (dotted purple), `SocialVLA Alert Gateway (240 ms)` (dash-dotted brown) and `Assumed local delay (65 ms)` (solid teal). See `E18-10` for the worst case of `1,385 ms` including a full chunk of waiting.
+3. **Read the distance difference and speed bound**. At $v_0 = 0.35\ \mathrm{m/s}$, a request issued `320 ms` earlier saves `11.2 cm` of travel if subsequent delays and deceleration are the same, as the blue double arrow shows. The teal curve reaches the `15 cm` reference line near `0.719 m/s`. These are simulated values. The label `SocialVLA` denotes a simulated multimodal trigger. The plot cannot compare actual stopping times across prototypes.
 
-> **Failure Boundary**: Although `VoiceGuard`'s local bypass and `SocialVLA`'s gateway break through cloud and action-chunk latency walls, both remain bounded by local acoustic recall–false-alarm trade-offs. In extreme factory noise ($\mathrm{SNR} < -5\ \mathrm{dB}$) or high-inertia heavy industrial arms, acoustic E-stops can miss triggers or false-trip on background exclamations, so engineering deployments must wire them in series with physical E-stop buttons, torque limits, and electronic safety light curtains.
+> **Failure boundary**. `VoiceGuard` used a fixed tray setup in preliminary testing. The prospective `SocialVLA` trial involved one previously unseen participant. Noise, payload and motion can affect detection and stopping time. Simulated budgets and voice detection cannot substitute for safety validation of physical equipment.
 
 <a name="sec-18-5-4"></a>
 
@@ -583,7 +583,7 @@ Before running the zero-GPU suite, review this compact ledger capturing the appl
 | **Talking Avatars & PTS Muxing** | Close-up WebRTC avatars with bounded render latency | Unmuxed TTS passthrough creates $>+150\ \mathrm{ms}$ audio lead; unanchored AR diffusion drifts as $\sqrt{t}$ and melts faces past 60 s; LivePortrait/Ditto embed non-commercial InsightFace weights | Hold and phase-lock audio in the Avatar Worker via Eq. `(18-3)`; enable Dual-Anchor Forcing (Eq. `(18-10)`) and $120\ \mathrm{ms}$ raised-cosine barge-in damping; swap in a commercially clean face detector |
 | **ASD & AV-ASR Visual Fusion** | Noisy multi-talker ($-10\text{–}+5\ \mathrm{dB}$) near-frontal dialogue | Under complete acoustic masking, lipreading hits a ~36% homophene ceiling (`/p,b,m/`); masks or steep head yaw collapse visual lip cues | Combine with Chapter 15 array beamforming and DOA azimuth locking; dynamically disable visual lipreading in clean high-SNR rooms to save compute |
 | **Live Screen & Voice-to-GUI** | Long-horizon multi-step web or desktop task automation | Fixed high-FPS uploads trigger token bill blowups; queuing frames under congestion causes cross-timeline hallucination; ungated speech misrecognition fires irreversible writes | Enable `1.0 / 0.3 FPS` adaptive sampling and Drop-Stale-Frame policies; prioritize DOM/a11y trees; enforce voice-confirmation gates and barge-in rollback |
-| **Embodied Audio-VLA & Smart Glasses** | Contact-sensitive manipulation, assistive arms, all-day wearables | Open-loop $0.5\text{–}2.0\ \mathrm{s}$ action chunks plus cloud latency stretch braking past $30\ \mathrm{cm}$ beyond clearance; always-on glass streaming exceeds $1.6\ \mathrm{W}$ and dies under 30 min | Decouple a $<100\ \mathrm{ms}$ local hardware E-stop bypass (`VoiceGuard`) with `SocialVLA` and physical light curtains; gate cloud streaming with low-power on-glass triggers |
+| **Embodied Audio-VLA & Smart Glasses** | Contact-sensitive manipulation, assistive arms, all-day wearables | In this example, cloud inference plus the mean half-chunk wait for 1 s actions gives about 33.4 cm total stopping distance. Continuous streaming lasts about 27.9 minutes on a 770 mWh battery | Distinguish local stop requests (`VoiceGuard`) from reaction detection (`SocialVLA`). Measure time to physical hold separately. Gate cloud streaming with low-power on-device triggers |
 
 <a name="sec-18-6-2"></a>
 
@@ -1079,7 +1079,7 @@ A $445\ \mathrm{ms}$ slip burst occupies over $17\%$ of the $2.56\ \mathrm{s}$ w
 
 #### E18-10: `[Core · Derivation]` `VoiceGuard` Local E-Stop Kinematic Envelope vs. Action-Chunk Latency Wall
 
-An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. `(18-19)`–`(18-20)`, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:
+Use hypothetical timing values for this exercise, independent of the prototype measurements. An assistive arm approaches at $v_0 = 0.35\ \mathrm{m/s}$ with safety clearance $d_{\mathrm{clear}} = 15\ \mathrm{cm}$ and maximum deceleration $a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$. Local framing ($20\ \mathrm{ms}$), keyword detection ($35\ \mathrm{ms}$), and bus actuation ($10\ \mathrm{ms}$) total $65.0\ \mathrm{ms}$. Using Eqs. `(18-19)`–`(18-20)`, compute $t_{\mathrm{react}}$, $d_{\mathrm{stop}}$, clearance margin, and $v_{\max}$ for:
 
 - (a) local hardware E-stop bypass ($t_{\mathrm{react}} = 65\ \mathrm{ms}$);
 - (b) the same $65\ \mathrm{ms}$ local cost + cloud inference ($320\ \mathrm{ms}$) + average half-chunk block ($500\ \mathrm{ms}$);
@@ -1129,7 +1129,7 @@ Reaction coasting therefore determines whether the arm stops inside the $15.0\ \
 
 #### E18-11: `[Challenge ★ · Derivation]` `SocialVLA` Paralinguistic Gasp and Visual Recoil Early Intervention
 
-In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using Eq. `(18-21)`, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.
+Use the teaching model with conditionally independent modalities. In a $25\ \mathrm{FPS}$ ($40\ \mathrm{ms}$/frame, 0-based frame $k$ at $40k\ \mathrm{ms}$) social gateway with failure prior $\pi_0 = 0.05$ and hold threshold $\theta_{\mathrm{hold}} = 3.5$, inactive channels remain at prior $\pi_0 = 0.05$ (zero LLR contribution). The user gasps at frame $5$ ($p_g = 0.42$), rising to $p_g = 0.68$ alongside visual recoil $p_v = 0.35$ at frame $6$; verbal "Stop!" reaches $p_s = 0.48$ at frame $13$ and $p_s = 0.88$ at frame $14$ ($560\ \mathrm{ms}$). Using Eq. `(18-21)`, find fused vs. verbal-only trigger times and avoided arm travel at $v_0 = 0.35\ \mathrm{m/s}$.
 
 <details>
 <summary>💡 Hint</summary>
@@ -1245,7 +1245,7 @@ Average power stays safely below the $800\ \mathrm{mW}$ thermal ceiling (`479 mW
 12. Zheng, L., Zhang, Y., Guo, H., Pan, J., et al. (2024). *MEMO: Memory-Guided Diffusion for Expressive Talking Video Generation*. `arXiv:2412.04448`.
 13. Wang, M., Wang, Q., Jiang, F., et al. (2025). *FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis* & *FantasyTalking2: Timestep-Layer Adaptive Preference Optimization for Audio-Driven Portrait Animation*. `arXiv:2504.04842`; `arXiv:2508.11255`.
 14. Ji, X., Hu, X., Xu, Z., et al. (2024). *Sonic: Shifting Focus to Global Audio Perception in Portrait Animation*. `arXiv:2411.16331`.
-15. Chen, Z., Cao, J., Chen, Z., Li, Y., & Ma, C. (2024). *EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions*. `arXiv:2407.08136`; Meng, R., Zhang, X., Wang, Y., et al. (2024/2025). *EchoMimicV2* & *EchoMimicV3*. `arXiv:2411.10061`; `arXiv:2507.03905`.
+15. Chen, Z., Cao, J., Chen, Z., Li, Y., & Ma, C. (2024). *EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions*. `arXiv:2407.08136`; Meng, R., Zhang, X., Li, Y., & Ma, C. (2024). *EchoMimicV2*. `arXiv:2411.10061`. Meng, R., Wang, Y., Wu, W., et al. (2025). *EchoMimicV3*. `arXiv:2507.03905`.
 16. Zhu, Y., Zhang, L., et al. (2024). *INFP: Audio-Driven Interactive Head Generation in Dyadic Conversations*. `arXiv:2412.04037`.
 17. Lin, G., Jiang, J., Yang, J., et al. (2025). *OmniHuman-1*. `arXiv:2502.01061`; Jiang, J., Zeng, W., et al. (2025). *OmniHuman-1.5: Instilling an Active Mind in Avatars via Cognitive Simulation*. `arXiv:2508.19209`.
 18. Agrawal, V., Akinyemi, A., Alvero, K., et al. (2025). *Seamless Interaction: Dyadic Audiovisual Motion Modeling and Large-Scale Dataset*. `arXiv:2506.22554`.

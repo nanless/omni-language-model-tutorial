@@ -4101,7 +4101,7 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
 
     fig, axes = plt.subplots(1, 2, figsize=(13.6, 5.1))
     fig.subplots_adjust(wspace=0.30, top=0.82)
-    add_takeaway_suptitle(fig, "高通滤波让 >2 kHz 接触微瞬态跃出伺服噪声，65 ms 本地 VoiceGuard 守住 15 cm 安全制动")
+    add_takeaway_suptitle(fig, "接触瞬态检测与制动距离估算（假设延迟 65 ms）")
 
     # (a) Exact E18-09 contact-acoustic >2 kHz high-pass transient z-score over servo hum
     sr09 = 16000
@@ -4195,11 +4195,11 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
     ax.plot(v0, d_chunk, color=PALETTE["rust"], linewidth=2.4, label="云端 LLM + 动作块均值 (885 ms)")
     ax.plot(v0, d_asr, color=PALETTE["plum"], linewidth=2.0, linestyle=":", label="等完整 ASR 停止词 (560 ms)")
     ax.plot(v0, d_social, color="#8A5D10", linewidth=2.2, linestyle="-.", label="SocialVLA 预警网关 (240 ms)")
-    ax.plot(v0, d_vguard, color=PALETTE["teal"], linewidth=2.5, label="本地 VoiceGuard (65 ms)")
+    ax.plot(v0, d_vguard, color=PALETTE["teal"], linewidth=2.5, label="本地假设 (65 ms)")
 
     ax.axvline(v_max_safe, color=PALETTE["teal"], linestyle=":", linewidth=1.4)
     ax.scatter([v_max_safe], [15.0], color=PALETTE["teal"], s=68, edgecolor="#111111", zorder=6)
-    ax.annotate(f"VoiceGuard 安全上限\n$v_{{\\max}}={v_max_safe:.3f}$ m/s",
+    ax.annotate(f"算例速度上限\n$v_{{\\max}}={v_max_safe:.3f}$ m/s",
                 xy=(v_max_safe, 15.0), xytext=(0.45, 2.2), fontsize=8.0, fontweight="bold", color=PALETTE["teal"],
                 arrowprops={"arrowstyle": "->", "color": PALETTE["teal"], "lw": 0.9, "connectionstyle": "arc3,rad=0.15"},
                 bbox={"boxstyle": "round,pad=0.18", "facecolor": "#F2FAF8", "edgecolor": PALETTE["teal"], "lw": 0.65})
@@ -4220,7 +4220,7 @@ def make_fig79_ch17_audiovla_multiclock_control() -> tuple[Path, dict[str, Any]]
     ax.set_ylim(0, 96)
     ax.set_xlabel("机械臂末端初始线速度 $v_0$（m/s，$a_{\\max}=2.5\\ \\mathrm{m/s}^2$，E18-10）")
     ax.set_ylabel("急停总滑行制动距离 $d_{\\mathrm{stop}}$（cm）")
-    ax.set_title("(b) VoiceGuard 急停制动距离运动学包络与 15 cm 安全线", fontsize=10.0, pad=8)
+    ax.set_title("(b) 制动距离算例与 15 cm 参考线", fontsize=10.0, pad=8)
     ax.grid(True, alpha=0.55)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 

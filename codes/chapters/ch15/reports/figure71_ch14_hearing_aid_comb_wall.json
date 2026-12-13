@@ -4,7 +4,7 @@
   "chapter": "ch15",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "e186e95e5f63e652ef4eb757d1ff5ce42d82b6fb774253b68f0f1088a2e23d5f",
+  "source_script_sha256": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch15/core/beamforming_oa.py": "ae75de5bb2ef7857aac60d27dc19bac45a30cb1c7157a8883ec0926253de5ff8",
@@ -12,7 +12,7 @@
     "codes/chapters/ch15/core/hearing_aid_comb.py": "72077e75f11d7c84929cd863be3350c1e9933feed0b897ce59b0d76f55d4306b",
     "codes/chapters/ch15/core/spatial_foa_bridge.py": "e41e795462f43ddbdccda4f8b80f74ca3990e7cb32cec2eeb7e7c26f8b38c66a",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "e186e95e5f63e652ef4eb757d1ff5ce42d82b6fb774253b68f0f1088a2e23d5f",
+    "scripts/make_quant_part2.py": "c729569d2e58605cbf64073c2ef14f0ef5db60c9c9c3d367e0eb44628b26a756",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {

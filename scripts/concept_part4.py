@@ -1192,7 +1192,7 @@ def make_fig136_concept_avatar_multiclock_sync() -> Path:
 def make_fig137_concept_voice_gui_audiovla() -> Path:
     fig, ax = setup_canvas(
         (13.6, 6.6), (0, 13.6), (0, 6.6),
-        "看屏 Voice-to-GUI（数字确认闸门）与具身 Audio-VLA（< 50 ms 物理急停旁路）",
+        "看屏 Voice-to-GUI（操作确认）与具身 Audio-VLA（本地检测预算示例）",
     )
 
     # ---- Top Half (a): Voice-to-GUI & Smart Glasses 8% Duty-Cycle Gating ----
@@ -1248,7 +1248,7 @@ def make_fig137_concept_voice_gui_audiovla() -> Path:
     # ---- Bottom Half (b): Embodied Audio-VLA + VoiceGuard <50ms Hardware E-Stop ----
     draw_box(ax, 0.18, 0.18, 13.24, 3.04, "", fc=PALETTE["bg"], ec=PALETTE["teal"], lw=1.3, rounding=0.10)
     draw_box(ax, 0.34, 2.74, 12.92, 0.36,
-             "(b) 物理世界：具身 Audio-VLA 多环控制与 VoiceGuard 本地硬件急停旁路（< 50 ms）",
+             "(b) 具身 Audio-VLA 多环控制与本地检测旁路（假设检测耗时 < 50 ms）",
              fc=PALETTE["teal"], ec=PALETTE["teal"], lw=0.8, fontsize=8.2, text_color="#FFFFFF", rounding=0.06, fontweight=600)
 
     draw_box(ax, 0.36, 1.48, 2.66, 1.10,
@@ -1272,12 +1272,12 @@ def make_fig137_concept_voice_gui_audiovla() -> Path:
     ax.plot([1.69, 1.69], [1.45, 0.78], color=PALETTE["rust"], lw=2.1, zorder=5)
     draw_arrow(ax, (1.69, 0.78), (2.40, 0.78), color=PALETTE["rust"], lw=2.1)
     draw_box(ax, 2.44, 0.34, 7.72, 0.88,
-             "VoiceGuard 本地硬件急停旁路（< 50 ms 反射弧，完全绕过云端与慢环 VLA！）\n"
-             "端侧轻量 DSP 监听「停下！/ 尖叫 / 玻璃碎裂声」→ 直接硬连线切断关节力矩",
+             "教学示例：本地检测与云端 VLA 分开计时\n"
+             "检测预算 < 50 ms，制动距离还取决于执行延迟和减速度",
              fc=TINTS["rust"], ec=PALETTE["rust"], lw=1.35, fontsize=7.75, fontweight=600)
     ax.plot([10.19, 11.76], [0.78, 0.78], color=PALETTE["rust"], lw=2.1, zorder=5)
     draw_arrow(ax, (11.76, 0.78), (11.76, 1.45), color=PALETTE["rust"], lw=2.1)
-    ax.text(11.76, 0.52, "直断力矩 (<50 ms)", ha="center", va="center", fontsize=7.6, fontweight=600, color=PALETTE["rust"])
+    ax.text(11.76, 0.52, "执行延迟另计", ha="center", va="center", fontsize=7.6, fontweight=600, color=PALETTE["rust"])
     ax.text(1.56, 1.12, "本地直采", ha="right", va="center", fontsize=7.5, fontweight=600, color=PALETTE["rust"])
 
     return save_concept_png(fig, FIG_DIR / "fig137_concept_voice_gui_audiovla.png")
