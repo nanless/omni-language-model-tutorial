@@ -306,16 +306,16 @@ Beyond edit distance and speaker similarity, audio and omni evaluation spans fou
 | **Full-Reference Signal** | **SI-SDR** ($\uparrow$), **PESQ-WB** ($\uparrow$), **STOI** ($\uparrow$), **ViSQOL v3** ($\uparrow$), **MCD** ($\downarrow$) | `PESQ` max 4.64 / `3.2` broadcast / `2.3` phone-degraded; `STOI >0.90` intelligible; `SI-SDR >20 dB` transparent / `<10 dB` harsh | Codec recon, denoising, separation; inapplicable directly to generative TTS (phase resampling); PESQ caps at 16 kHz |
 | **Reference-Free Perceptual** | **UTMOS/v2**, **DNSMOS P.835**, **NISQA**, **SCOREQ**, **Audiobox-Aesthetics** (all $\uparrow$) | `UTMOS >4.1` enters high-score compression zone; `Audiobox` CE/CU/PC/PQ scale `1–10` (`>7.5` strong) | Fast screening for TTS, SFX, music; pair high-fidelity ranges with human blind tests to prevent over-smoothing |
 | **Distributional & Sync** | **`fadtk` $\mathrm{FAD}_\infty$** ($\downarrow$), **KLD** ($\downarrow$), **CLAP** ($\uparrow$), **TTSDS2** ($\uparrow$), **DeSync** ($\downarrow$) | `DeSync <0.4 s` tight AV lock; `TTSDS2` holds $\rho=0.67$ across 5 axes; $\mathrm{FAD}_\infty$ requires checking the extrapolation range | Realism, prompt alignment, AV sync; CLAP lacks event-order sensitivity |
-| **Full-Duplex & Agent** | **TOR / FIR / JSD** ($\downarrow$), **Stop Latency** ($\downarrow$), **TS / PF** ($\uparrow$), **$\mathrm{pass}^k$** ($\uparrow$) | Single-turn `80%` drops to `40%` over 4 turns ($\mathrm{pass}^4$); inspect both p50 and p95/p99 tails | Real-time dialogue & tool-calling voice agents; never mistake single-turn `pass@1` for multi-turn SLA |
+| **Full-Duplex & Agent** | **TOR / FIR / JSD** ($\downarrow$), **Stop Latency** ($\downarrow$), **TS / PF** ($\uparrow$), **$\mathrm{pass}^k$** ($\uparrow$) | At fixed success probability 0.8, all four independent trials succeed with probability 0.4096 ($\mathrm{pass}^4$); inspect both p50 and p95/p99 tails | Real-time dialogue & tool-calling voice agents; distinguish a trial from a dialogue turn |
 
-Notice the compounding effect of $\mathrm{pass}^k$ (from $\tau$-Voice, `arXiv:2603.13686`): if single-trial success probability is $p$, succeeding across $k$ consecutive independent trials occurs with probability:
+[The original $\tau$-bench definition](https://arxiv.org/html/2406.12045v1) repeats a complete task $k$ times. A task succeeds only if every trial succeeds. For one task, let $p$ be the fixed probability of a successful call. Under independent, identically distributed trials, multiplying the $k$ probabilities gives
 
 $$
 \mathrm{pass}^k = p^k
 \tag{14-8}
 $$
 
-In `E14-08`, a text agent at `85.0%` per-trial accuracy yields $\mathrm{pass}^4 = \mathbf{52.20\%}$. A late-2026 frontier native voice model (`gemini-4-live` at `79.6%` on Tau Voice v2) reaches $\mathrm{pass}^4 = \mathbf{40.15\%}$ and $\mathrm{pass}^8 = \mathbf{16.12\%}$. Once accents, noise, and mid-turn revisions drag a mid-tier voice agent down to `38.0%`, $\mathrm{pass}^4$ collapses to **`2.09%`**—showing why enterprise voice acceptance can never rely on `pass@1` alone.
+For $N$ equally weighted tasks with probabilities $p_i$, average the individual results: $\mathrm{pass}^k=N^{-1}\sum_{i=1}^N p_i^k$. For two tasks with $p_1=1$ and $p_2=0$, this gives $\mathrm{pass}^4=1/2$. Raising their mean to the fourth power gives $1/16$. A reported average alone cannot identify repeat reliability. `E14-08` uses hypothetical fixed probabilities.
 
 ---
 
@@ -417,15 +417,17 @@ Focused on **MMAU** (original vs. `v05.15.25` shifts `5–6 pp`), **MMAU-Pro** (
 
 ### 14.4.5 Matrix 5: Full-Duplex Dialogue and Voice Agent Tool-Use Anchors
 
-Full-duplex evaluation progressed across **Full-Duplex-Bench v1 → v2 → v3** (`2604.04847`, testing real disfluencies and mid-turn multi-step tool calls) alongside enterprise policy suite **$\tau^3$-Voice** (`2603.13686`). The 5-column table below condenses headline leaders; full domain splits, `Real-Time Audio Tool Bench`, `Audio2Tool`, and `AudioTrust` live in [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md):
+Keep the [Full-Duplex-Bench v3](https://arxiv.org/html/2604.04847v1) tool-use results and the [$\tau^3$-Voice submissions](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions) on separate rows. The latter average three domains. Compare only runs with the same user simulator version. See [HB-06 §2.3](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for the other protocols.
 
-| Real-Time System / Pipeline | FDB-v3 Pass@1 $\uparrow$ | FDB-v3 Latency / Interruption $\downarrow$ | $\tau^3$-Voice Mean $\uparrow$ | Key Operational Profile |
+| System | FDB-v3 Pass@1 $\uparrow$ | FDB-v3 task time / interruption $\downarrow$ | $\tau^3$-Voice mean $\uparrow$ | Condition |
 |---|---:|---:|---:|---|
-| **Ava Zero (Modular)** | N/A | N/A | **`91.0%`** (6-lang `86%`) | `Qwen-ASR+DeepSeek+Fish` policy leader |
-| **phonic-1.1** | N/A | N/A | `89.9%` (Telecom `97.4%`) | Strongest multi-step telecom rules |
-| **GPT-Realtime / `gpt-live-1`** | **`0.600`** | `6.89 s` / **`13.5%`** | `81.7%` | Arg acc `0.680`; balanced duplex + policy |
-| **Gemini Live 3.1 / `4-live`** | `0.540` | **`4.25 s`** / `19.2%` | `79.6%` (Tau v2) | Fastest task latency; `390 ms` TTFA |
-| **Cascaded (Whisper+GPT-4o+TTS)** | `0.450` | `10.12 s` / `33.0%` | `31.2%` (early) | High serial lag and false-interrupt rate |
+| **GPT-Realtime** | `0.600` | `6.89 s` / `13.5%` | — | Argument accuracy `0.680` |
+| **Gemini Live 3.1** | `0.540` | `4.25 s` / `19.2%` | — | Turn-take rate `78.0%` |
+| **Whisper + GPT-4o + TTS** | `0.450` | `10.12 s` / `33.0%` | — | First word at `8.78 s` |
+| **Ava Zero** | — | — | `91.0%` | Simulator v1.1, English |
+| **phonic-1.1** | — | — | `89.9%` | Simulator v1.1 |
+| **gpt-live-1** | — | — | `81.7%` | Simulator v1.0 |
+| **LiveKit cascade** | — | — | `31.2%` | Simulator v1.0, Nova-3 + GPT-4.1 + Aura |
 
 In the single-tool setting of [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1), Qwen2.5-Omni 7B scores 99.75% on tool selection and 1.25% on parameter filling. The latter evaluates argument content too. The three-task mean for parameter filling is 0.51%. Estimating success conditional on correct selection requires joint outcomes for the same queries.
 
@@ -437,10 +439,10 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 
 | Omni Model (Scale) | WorldSense $\uparrow$ | Daily-Omni $\uparrow$ | Video-MME $\uparrow$ (Mode Tagged) | Positioning & Long-Audio Context |
 |---|---:|---:|---|---|
-| **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | `Qwen3.8-Omni-Flash` hits Daily-Omni `85.10` |
+| **Qwen3.5-Omni-Plus** (Closed) | `62.8` | `84.68` | **`83.7`** (`w/ audio`) | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) uses 1,175 valid answers out of 1,197 items |
 | **Gemini 3.1 / 3 Pro** (Closed) | **`65.5`** | `82.79` | **`88.6`** (3 Pro `w/o sub`) | Native audiovisual closed leader |
 | **MiniCPM-o 4.5** (Open 9B) | `55.7` | **`80.2`** | [84.7](https://arxiv.org/html/2604.27393v1) (Short, simplex `w/ audio`) | Cost-effective 9B on-device duplex anchor |
-| **Qwen3-Omni-30B-A3B** (Open) | `54.1` (Inst `54.0`) | `73.60` (Inst `71.85`) | N/A (Think; Inst `70.5` `w/o sub`) | Apache-2.0 cloud open omni workhorse |
+| **Qwen3-Omni-30B-A3B** (Open) | Think —, Inst `54.0` | `73.60` (Inst `71.85`) | Think 69.7, Inst 70.5 (w/o sub) | The 54.1 in [Table 11](https://arxiv.org/html/2509.17765v1) belongs to Flash-Instruct |
 | **LongCat-Flash-Omni** (560B/27B) | **`60.89`** | N/A | `78.2` (`w/ audio`) | OmniBench `61.38` open frontier |
 
 **Separating hour-scale retrieval from multi-turn spoken memory**: Hour-scale unedited audio uses **`BLAB`**, **`AudioMarathon`**, and **`VoiceGiraffe`** (123 recordings averaging `55.2 min` for single-clip multi-hop QA), whereas genuine multi-turn spoken memory and instruction tracking belong to **`Audio MultiChallenge`** (`2512.14865`, 452 dialogues / 1,712 rubrics).
@@ -986,24 +988,24 @@ Run `chapter14_experiments.py` to reproduce `E14-07` (`seed=2026`, 200 pairs, `d
 
 <a id="e14-08"></a>
 
-#### E14-08 `[Warm-Up · Paper & Pencil]`: Enterprise Multi-Turn $\mathrm{pass}^k$ Decay and Parameter-Filling Denominators
+#### E14-08 `[Warm-Up · Paper & Pencil]` Repeated-task reliability and parameter-filling denominators
 
-Using Eq. `(14-8)` ($\mathrm{pass}^k = p^k$), hand-compute 4-turn reliability $\mathrm{pass}^4$ for a text backbone ($p = 0.85$), frontier real-time voice ($p = 0.796$), and mid-tier full-duplex voice ($p = 0.38$), plus 8-turn $\mathrm{pass}^8$ for frontier voice. Average the single-tool, retrieval and parallel parameter-filling scores of 1.25%, 0% and 0.29%. Why can the single-tool selection score of 99.75% alone not supply a conditional success rate?
+Use Eq. `(14-8)` for three hypothetical tasks with fixed call success probabilities $0.85$, $0.796$ and $0.38$. Compute the probability of all four independent trials succeeding in each case. Repeat with eight trials for the second task. Average the single-tool, retrieval and parallel parameter-filling scores of 1.25%, 0% and 0.29%. Why can the single-tool selection score of 99.75% alone not supply a conditional success rate?
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Raise each single-turn probability to the 4th or 8th power to see why `79.6%` per turn falls sharply over an 8-step enterprise call.
-2. **Common Pitfall**: Promising customers an 80% end-to-end resolution SLA from an 80% single-turn benchmark when real calls require 4–8 error-free tool steps.
+1. Multiply the same probability four times. Square that result to obtain the eight-trial value.
+2. Each trial starts a fresh call. Turns inside one conversation share history and may depend on one another.
 
 </details>
 
 <details>
 <summary>🔑 Key Step</summary>
 
-- Text baseline ($p=0.85$): $\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$.
-- Frontier voice ($p=0.796$): $\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$; $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$.
-- Mid-tier duplex ($p=0.38$): $\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$.
+- Task A ($p=0.85$): $\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$.
+- Task B ($p=0.796$): $\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$; $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$.
+- Task C ($p=0.38$): $\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$.
 
 </details>
 
@@ -1117,7 +1119,9 @@ Using §14.5 rules (verifiable via `chapter14_experiments.py`), test how verdict
 
 Apply Eq. `(14-10)` to six candidates each in S1 and S2 (first apply hard gates, then prune dominated options, then list frontier $\mathcal{P}^*$; check via `chapter14_experiments.py`):
 
-- **Scenario S1**: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates (matched 10-turn basis): ① `gemini-4-live` (com, 390 ms, 0.029, 79.6); ② `gpt-live-1.1` (com, 320 ms, 0.058, 81.7); ③ `gpt-realtime-2.1-uncached` (com, 340 ms, 0.152, 76.0); ④ `SelfHost-vLLM-Omni-FP8` (com, 234 ms, 0.006, 74.0); ⑤ `Cascaded-PSTN` (com, 580 ms, 0.040, 78.0); ⑥ `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
+The options in S1 and S2 use hypothetical values and eligibility flags for practicing selection. The scores do not come from one shared evaluation and cannot rank the named products.
+
+- **Scenario S1**: Hard gates: commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70$; optimize latency $\downarrow$, cost $\downarrow$, task $\uparrow$. Candidates (assumed ten-turn inputs): ① `gemini-4-live` (com, 390 ms, 0.029, 79.6); ② `gpt-live-1.1` (com, 320 ms, 0.058, 81.7); ③ `gpt-realtime-2.1-uncached` (com, 340 ms, 0.152, 76.0); ④ `SelfHost-vLLM-Omni-FP8` (com, 234 ms, 0.006, 74.0); ⑤ `Cascaded-PSTN` (com, 580 ms, 0.040, 78.0); ⑥ `Freeze-Omni-Local` (NC, 280 ms, 0.010, 68.0).
 - **Scenario S2**: Hard gates: commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$; optimize RAM $\downarrow$, chunk $\downarrow$, quality $\uparrow$. Candidates: ① `Gemma-3n-E2B-LiteRT` (com/off, 2.0 GiB, 49 ms, 82); ② `Gemma-4-Edge-INT4` (com/off, 2.6 GiB, 55 ms, 86); ③ `Sherpa-Parakeet+Kokoro82M` (com/off, 0.9 GiB, 28 ms, 78); ④ `MiniCPM-o-4.5-Q4` (com/off, 6.5 GiB, 85 ms, 89); ⑤ `Qwen2.5-Omni-3B-Mobile` (NC/off, 2.4 GiB, 60 ms, 80); ⑥ `Cloud-Gemini-Live` (com/cloud, 0.1 GiB, 390 ms, 92).
 
 <details>
@@ -1131,7 +1135,7 @@ Apply Eq. `(14-10)` to six candidates each in S1 and S2 (first apply hard gates,
 <details>
 <summary>🔑 Key Step</summary>
 
-- **Scenario S1**: Stage 1 prunes **`3` options**—`gpt-realtime-2.1-uncached` (`0.152 > 0.08`), `Cascaded-PSTN` (`580 > 400`), and `Freeze-Omni-Local` (NC & `68 < 70`). The remaining 3 each lead a different pole (`SelfHost` fastest/cheapest, `gpt-live-1.1` highest accuracy, `gemini-4-live` balanced), so all 3 form frontier $\mathcal{P}^*$.
+- **Scenario S1**: Stage 1 prunes **`3` options**—`gpt-realtime-2.1-uncached` (`0.152 > 0.08`), `Cascaded-PSTN` (`580 > 400`), and `Freeze-Omni-Local` (NC & `68 < 70`). SelfHost minimizes latency and cost. GPT has the highest task score. Gemini costs less than GPT and scores higher than SelfHost. It leads no single objective, yet neither rival dominates it. All three form the frontier $\mathcal{P}^*$.
 
 </details>
 

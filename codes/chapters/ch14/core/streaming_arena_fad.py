@@ -2,7 +2,7 @@
 
 Textbook anchors:
     - Chapter 14 §14.2.2: Red Line #3 hop-normalized RTF vs. deceptive window RTF — Eq. (14-1)
-    - Chapter 14 §14.4.5: Multi-turn enterprise reliability pass^k — Eq. (14-8)
+    - Chapter 14 §14.3.4: Independent repeat trials of the same task — Eq. (14-8)
     - Chapter 14 §14.7.1: Bradley-Terry MLE, Elo mapping, Hessian & bootstrap CI — Eq. (14-11)–(14-15)
     - Chapter 14 §14.7.3 & Appendix C §22.3: PSD-safe FAD & bias-reduced FAD_inf — Eq. (14-16)–(14-17)
 
@@ -25,6 +25,7 @@ __all__ = [
     "fad_inf_extrapolation",
     "fit_bradley_terry_mle",
     "pass_power_k",
+    "mean_pass_power_k",
     "streaming_rtf_and_latency_audit",
 ]
 
@@ -35,12 +36,21 @@ __all__ = [
 
 
 def pass_power_k(p_single: float, k: int) -> float:
-    """[Exact Algorithm] Enterprise multi-trial reliability pass^k = p^k (§14.4.5, Eq. 14-8)."""
+    """Probability of k independent successes at fixed p for one task (Eq. 14-8)."""
+    if isinstance(p_single, (bool, np.bool_)) or not isinstance(p_single, (int, float, np.integer, np.floating)):
+        raise ValueError("Expected a scalar success probability")
     if not (0.0 <= p_single <= 1.0):
         raise ValueError("p_single must lie in [0, 1]")
-    if k < 1:
-        raise ValueError("k must be >= 1")
-    return float(p_single**k)
+    if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or k < 1:
+        raise ValueError("k must be a positive integer")
+    return float(p_single) ** int(k)
+
+
+def mean_pass_power_k(probabilities: Sequence[float], k: int) -> float:
+    """Average task-specific probabilities of repeated success with equal task weights."""
+    if len(probabilities) == 0:
+        raise ValueError("Expected at least one task")
+    return math.fsum(pass_power_k(p, k) for p in probabilities) / len(probabilities)
 
 
 def streaming_rtf_and_latency_audit(

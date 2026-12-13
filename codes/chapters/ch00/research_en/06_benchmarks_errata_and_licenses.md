@@ -224,7 +224,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | ID | Benchmark Name | Verified Citation / URL | Scale & Languages | Task Taxonomy & Metrics | License | Contamination, Drift & Misuse Notes |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **B28** | **OmniBench** | `arXiv:2409.15272` | **1,142** tri-modal QA pairs; EN | Strict tri-modal (image + audio + text) joint reasoning; MCQ Accuracy (%) | Open research | Early tri-modal sanity check (`GPT-4o` 57.62%, `LongCat-Flash-Omni` 61.38%) |
+| **B28** | **OmniBench** | `arXiv:2409.15272` | **1,142** tri-modal QA pairs; EN | Strict tri-modal (image + audio + text) joint reasoning; MCQ Accuracy (%) | Open research | GPT-4o 57.62% uses an image and an audio transcript ([Table 4](https://arxiv.org/html/2409.15272v6)). See Table 3 for audio input. |
 | **B29** | **WorldSense** | `arXiv:2502.04326` | **3,172** QAs / **1,662** videos; EN AV | Real-world omni-modal video+audio understanding (8 domains / 26 tasks); MCQ Acc | Open research (YouTube videos) | Strong headroom (`Gemini 3.1 Pro` 65.5%, `Qwen3.5-Omni-Plus` 62.8%); YouTube link rot |
 | **B30** | **Daily-Omni** | `arXiv:2505.17862` | **1,197** daily-life AV QAs; EN AV | Audio-visual temporal alignment & daily event reasoning (25% chance); MCQ Acc | Open research (YouTube) | Rapid 2026 climb: `WITA-Omni 1.0` 86.22%, `Qwen3.8-Omni-Flash` 85.10%, `MiniCPM-o 4.5` 80.2% |
 | **B31** | **AV-Odyssey Bench** | `arXiv:2412.02611` | **4,555** human-annotated MCQs; EN AV | **26 tasks / 10 domains** coupling pitch, loudness, timbre, melody & duration w/ video | Open research | Explicitly engineered to block visual-only answer shortcuts |
@@ -374,7 +374,7 @@ The [26 June 2026 Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-
 | Model (Params) | Architecture | Legacy 8-Set WER (%) $\downarrow$ | 2026 9-Set / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | License & EN/ZH Unified Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77**, Nano 5.77 / 9.82 | H200 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
-| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — | 7.41 / 11.79 (EN-v1 board) | H100 13,715 / H200 21,435 | `arXiv:2609.20104`, Apache-2.0; seven-set means 5.51% ([multilingual card](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)) and 5.72% (robust FT, Table 3) |
+| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — | 7.41 / 11.79 (EN-v1 board) | H100 13,715 / H200 21,435 | `arXiv:2609.20104`, Apache-2.0; October nine-public-set mean 5.51% ([multilingual card](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)) and seven-set mean 5.72% (robust FT, Table 3) |
 | **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | — | 6.15 / 9.93 | H200 836 | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
 | **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | A100 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
 | **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.74 | — | A100 145.42 | Legacy eight-set run |
@@ -418,19 +418,19 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 | **Gemini 3.1 Pro (Preview)** (Closed) | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
 | **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; Big Bench Audio **98.30**; MMSU **79.03** |
 | **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
-| **Qwen3-Omni-30B-A3B-Thinking** (Open) | 75.4 (Inst 77.5) / 66.4 | 88.8 (Inst 85.5) / — | 54.1 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5 (w/o sub); closed Flash 77.6 / 89.5; Apache-2.0 |
+| **Qwen3-Omni-30B-A3B-Thinking** (Open) | 75.4 (Inst 77.5) / 66.4 | 88.8 (Inst 85.5) / — | Think —, Inst 54.0 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5 (w/o sub); closed Flash 77.6 / 89.5; Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1) (Short w/ audio); edge full-duplex anchor |
 | **LongCat-Flash-Omni (560B/27B)** (Open) | — / — | — / — | 60.89 | — | 78.2 (w/ audio); OmniBench **61.38** |
 | **Audio Flamingo Next (AF-Next)** (Open) | 75.76 / 63.0 | — / — | — | — | `2604.10905`; MMAU-Pro **58.7** |
 | **Audio Flamingo 3 (7B +Think)** (Open) | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7; NVIDIA OneWay NC (`L12`) |
-| **MiMo-Audio-7B-Instruct** (Open) | 81.68 (v05.15.25) / — | — / 72.9 | — | — | Orig. split 59.2; highlights MMAU split drift |
+| **MiMo-Audio-7B-Instruct** (Open) | 74.70 (v05.15.25 test-mini) / — | — / 72.9 | — | — | [Sound](https://sakshi113.github.io/mmau_homepage/) alone scores 81.68 |
 | **Qwen2.5-Omni-7B** (Open) | 65.60 (v05: 71.0+) / 56.7 | 74.12 / 54.2 | 45.4 | 62.07 | 64.3 (w/o sub) / 72.4 (w/ sub); Apache-2.0 |
 
 Key Full-Duplex, Voice Agent & Long-Audio anchors:
 
 - **Full-Duplex-Bench v1 / v1.5 / v2 / v3**: In v1, `NVIDIA PersonaPlex` achieves **0.070 s** smooth latency (Smooth TOR `0.992`), while `NemotronLabs VoiceChat (11B)` lowers pause false takeover to **0.153** (synth) / **0.255** (CANDOR) and hits **93.0%** v1.5 backchannel resumption; v2 adds streaming multi-turn automated examination; v3 shows `GPT-Realtime` at **0.600** Pass@1 / **0.876** tool selection vs cascaded **0.450** / 10.12 s / 33.0% interruption.
 - [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1) · Qwen2.5-Omni 7B scores 99.75% TS and 1.25% PF on single-tool calls. Mean PF across three tasks is 0.51%.
-- **$\tau^3$-Voice (late 2026)**: `Ava Zero` **91.0%** (EN) / **86.0%** (6-lang), `phonic-1.1` **89.9%**, `gpt-live-1` **81.7%**, `gemini-4-live` official Tau Voice v2 **79.6%**, `grok-voice-think-fast-1.0` **67.3%**, `Qwen3.5-Omni-Plus-Realtime` **53.7%**, far ahead of early cascaded baselines (**31.2%**).
+- **$\tau^3$-Voice**. Group the [submissions](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions) by user simulator. On v1.1, Ava Zero (English) and phonic-1.1 score 91.0% and 89.9%. On v1.0, gpt-live-1 and the LiveKit cascade score 81.7% and 31.2%. The LiveKit system uses Nova-3, GPT-4.1 and Aura. The FDB-v3 cascade uses different components.
 - **Long-Audio Understanding vs Multi-Turn Dialogue Memory**: Standardize hour-scale unedited audio QA on **`BLAB`** (`2505.03054`), **`AudioMarathon`** (`2510.07293`), and **`VoiceGiraffe`** (`2605.27976`, 113.1 h / avg 55.2 min); route multi-turn spoken dialogue memory strictly to **`Audio MultiChallenge`** (`2512.14865`) and **`Full-Duplex-Bench v2`** (`2510.07838`).
 
 ### 2.4 Commercial Voice API vs. Self-Hosted GPU Unit Economics (`2026-12`)

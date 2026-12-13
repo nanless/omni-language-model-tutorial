@@ -450,10 +450,11 @@ def pareto_frontier_select(
 
 
 def build_selection_scenarios() -> dict[str, dict[str, Any]]:
-    """[Exact Algorithm] Four verified 2026-12 engineering scenarios for Pareto selection (§14.6.2)."""
+    """Four classroom inputs for Pareto selection (§14.6.2), not a product ranking."""
     return {
+        # Preserve the historical key. The exercise explicitly allows 400 ms.
         "S1_sub300ms_support_agent": {
-            "description": "Sub-300 ms / low-latency Customer Support Voice Agent (commercial)",
+            "description": "Customer Support Voice Agent (commercial, TTFA <= 400 ms)",
             "constraints": {
                 "require_commercial_ok": True,
                 "max_ttfa_ms": 400.0,

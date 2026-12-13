@@ -37,6 +37,7 @@ from .streaming_arena_fad import (
     compute_fad_psd_safe,
     fad_inf_extrapolation,
     fit_bradley_terry_mle,
+    mean_pass_power_k,
     pass_power_k,
     streaming_rtf_and_latency_audit,
 )
@@ -97,6 +98,7 @@ __all__ = [
     "kendall_tau_a",
     "levenshtein_align",
     "pareto_frontier_select",
+    "mean_pass_power_k",
     "pass_power_k",
     "proxy_calibration_and_ceiling_audit",
     "simulate_cross_panel_mos_shift",

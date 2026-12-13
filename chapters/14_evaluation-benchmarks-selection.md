@@ -300,16 +300,16 @@ $$
 | **全参考信号级** | **SI-SDR**（$\uparrow$）、**PESQ-WB**（$\uparrow$）、**STOI**（$\uparrow$）、**ViSQOL v3**（$\uparrow$）、**MCD**（$\downarrow$） | `PESQ` 满 4.64 / `3.2` 广播清 / `2.3` 电话损；`STOI` `>0.90` 可懂；`SI-SDR` `>20 dB` 透明 / `<10 dB` 刺耳 | 编解码重构、降噪与分离；不直接适用于生成式 TTS（相位重采样），PESQ 限 16 kHz |
 | **无参考感知打分** | **UTMOS/v2**、**DNSMOS P.835**、**NISQA**、**SCOREQ**、**Audiobox-Aesthetics**（均 $\uparrow$） | `UTMOS` `>4.1` 进入高分警戒压缩区；`Audiobox` CE/CU/PC/PQ 为 `1～10` 分（`>7.5` 偏优） | 合成语音、音效与音乐自动初筛；高保真区须配真人盲听防过平滑刷分 |
 | **分布与同步指标** | **`fadtk` $\mathrm{FAD}_\infty$**（$\downarrow$）、**KLD**（$\downarrow$）、**CLAP**（$\uparrow$）、**TTSDS2**（$\uparrow$）、**DeSync**（$\downarrow$） | `DeSync` `<0.4 s` 音画紧锁；`TTSDS2` 跨五轴均 $\rho=0.67$ 稳健；$\mathrm{FAD}_\infty$ 须检查外推区间 | 音频/音乐生成逼真度、图文匹配与音画同步；CLAP 缺乏事件顺序感知 |
-| **全双工与智能体** | **TOR / FIR / JSD**（$\downarrow$）、**止语延迟**（$\downarrow$）、**TS / PF**（$\uparrow$）、**$\mathrm{pass}^k$**（$\uparrow$） | 单轮 `80%` 经 4 轮 $\mathrm{pass}^4$ 仅剩 `40%`；须同时看 p50 与 p95/p99 尾延迟 | 实时对话与工具调用语音智能体；不可拿单轮 `pass@1` 代替多轮 SLA |
+| **全双工与智能体** | **TOR / FIR / JSD**（$\downarrow$）、**止语延迟**（$\downarrow$）、**TS / PF**（$\uparrow$）、**$\mathrm{pass}^k$**（$\uparrow$） | 固定成功率 0.8 时，四次独立试验均成功的概率为 0.4096；须同时看 p50 与 p95/p99 尾延迟 | 实时对话与工具调用语音智能体；区分完整试验与通话内的轮次 |
 
-特别值得强调 $\mathrm{pass}^k$ 的乘法放大效应（源自 $\tau$-Voice `arXiv:2603.13686`）：假设单次通话任务成功率为 $p$，则连续 $k$ 次独立重复测试全部达标的概率为：
+[原始 $\tau$-bench 定义](https://arxiv.org/html/2406.12045v1)要求同一任务完整执行 $k$ 次，只有全部成功才记为通过。先看一个任务。若每次通话的成功概率固定为 $p$，且各次试验独立同分布，则把 $k$ 个概率相乘可得
 
 $$
 \mathrm{pass}^k = p^k
 \tag{14-8}
 $$
 
-在实验 `E14-08` 中，文本客服模型单次成功率 `85.0%` 对应 $\mathrm{pass}^4 = \mathbf{52.20\%}$；前沿原生语音模型（如 `gemini-4-live` 在 Tau Voice v2 达 `79.6%`）的 $\mathrm{pass}^4 = \mathbf{40.15\%}$、$\mathrm{pass}^8 = \mathbf{16.12\%}$；而一旦在口音、噪声与中途改口下退化到中档语音模型的 `38.0%`，其 $\mathrm{pass}^4$ 直接塌缩至 **`2.09%`**。这解释了为何企业级语音智能体上线验收不能只盯着单次 `pass@1`。
+对 $N$ 个等权任务，记各自成功概率为 $p_i$。先按任务乘方，再取平均，得到 $\mathrm{pass}^k=N^{-1}\sum_{i=1}^N p_i^k$。若两个任务的成功概率分别为 $1$ 和 $0$，则 $\mathrm{pass}^4=1/2$。若先平均再乘方，会得到 $1/16$。仅凭榜单均值无法确定重复通过率。`E14-08` 采用假设的固定概率。
 
 ---
 
@@ -411,15 +411,17 @@ $$
 
 ### 14.4.5 矩阵 5：全双工对话与 Voice Agent 工具调用锚点
 
-全双工评测沿 **Full-Duplex-Bench v1 → v2 → v3**（`2604.04847`，含真实口误与中途打断多步工具调用）与企业策略榜 **$\tau^3$-Voice**（`2603.13686`）演进。下表浓缩 5 列核心对比；完整分域与 `Real-Time Audio Tool Bench`、`Audio2Tool` 及 `AudioTrust` 细表归 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)：
+[Full-Duplex-Bench v3](https://arxiv.org/html/2604.04847v1) 测试多步工具调用。[$\tau^3$-Voice 提交记录](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions)按三个业务域求平均。两套测试的模型版本与级联组件不同，表中分行列出。比较策略得分时还要固定用户模拟器版本。其他协议见 [HB-06 §2.3](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
 
-| 实时系统 / 管线 | FDB-v3 Pass@1 $\uparrow$ | FDB-v3 延迟 / 误打断 $\downarrow$ | $\tau^3$-Voice 均分 $\uparrow$ | 代表场景特点 |
+| 实时系统 | FDB-v3 Pass@1 $\uparrow$ | FDB-v3 任务耗时 / 误打断 $\downarrow$ | $\tau^3$-Voice 均分 $\uparrow$ | 测试条件 |
 |---|---:|---:|---:|---|
-| **Ava Zero（模块化）** | N/A | N/A | **`91.0%`**（6 语 `86%`） | `Qwen-ASR+DeepSeek+Fish` 策略精度王 |
-| **phonic-1.1** | N/A | N/A | `89.9%`（电信 `97.4%`） | 复杂多步电信业务规则领先 |
-| **GPT-Realtime / `gpt-live-1`** | **`0.600`** | `6.89 s` / **`13.5%`** | `81.7%` | 工具参数 `0.680`，双工与策略均衡 |
-| **Gemini Live 3.1 / `4-live`** | `0.540` | **`4.25 s`** / `19.2%` | `79.6%`（Tau v2） | 任务延迟最快，TTFA `390 ms` |
-| **级联基线（Whisper+GPT-4o+TTS）** | `0.450` | `10.12 s` / `33.0%` | `31.2%`（早期） | 串行高延迟且误打断率偏高 |
+| **GPT-Realtime** | `0.600` | `6.89 s` / `13.5%` | — | 工具参数准确率 `0.680` |
+| **Gemini Live 3.1** | `0.540` | `4.25 s` / `19.2%` | — | 接话率 `78.0%` |
+| **Whisper + GPT-4o + TTS** | `0.450` | `10.12 s` / `33.0%` | — | 首词 `8.78 s` |
+| **Ava Zero** | — | — | `91.0%` | 模拟器 v1.1，英语 |
+| **phonic-1.1** | — | — | `89.9%` | 模拟器 v1.1 |
+| **gpt-live-1** | — | — | `81.7%` | 模拟器 v1.0 |
+| **LiveKit 级联** | — | — | `31.2%` | 模拟器 v1.0，Nova-3 + GPT-4.1 + Aura |
 
 在 [VoiceAgentBench 表 3](https://arxiv.org/html/2510.07978v1) 的单工具任务中，Qwen2.5-Omni 7B 选择工具的得分为 99.75%，填写参数的得分为 1.25%。后者还考查参数内容是否符合真值。跨三类任务的填参均值为 0.51%。要判断选对工具后能否填对参数，还需要同一批查询的联合结果。
 
@@ -431,10 +433,10 @@ $$
 
 | 全模态模型（规模） | WorldSense $\uparrow$ | Daily-Omni $\uparrow$ | Video-MME $\uparrow$（标明模式） | 定位与互补长音频基准 |
 |---|---:|---:|---|---|
-| **Qwen3.5-Omni-Plus**（闭源） | `62.8` | `84.68` | **`83.7`**（`w/ audio`） | `Qwen3.8-Omni-Flash` 达 Daily-Omni `85.10` |
+| **Qwen3.5-Omni-Plus**（闭源） | `62.8` | `84.68` | **`83.7`**（`w/ audio`） | [Daily-Omni](https://lliar-liar.github.io/Daily-Omni/) 按 1,197 题中的 1,175 个有效回答计分 |
 | **Gemini 3.1 / 3 Pro**（闭源） | **`65.5`** | `82.79` | **`88.6`**（3 Pro `w/o sub`） | 原生音画理解闭源标杆 |
 | **MiniCPM-o 4.5**（开源 9B） | `55.7` | **`80.2`** | [84.7](https://arxiv.org/html/2604.27393v1)（Short, simplex `w/ audio`） | 端侧 9B 级全双工高性价比标杆 |
-| **Qwen3-Omni-30B-A3B**（开源） | `54.1`（Inst `54.0`） | `73.60`（Inst `71.85`） | N/A（Think；Inst `70.5` `w/o sub`） | Apache-2.0 云端开源全模态主力 |
+| **Qwen3-Omni-30B-A3B**（开源） | Think —，Inst `54.0` | `73.60`（Inst `71.85`） | Think 69.7，Inst 70.5（w/o sub） | [表 11](https://arxiv.org/html/2509.17765v1) 中的 54.1 属于 Flash-Instruct |
 | **LongCat-Flash-Omni**（560B/27B） | **`60.89`** | N/A | `78.2`（`w/ audio`） | OmniBench `61.38` 开源前沿 |
 
 **长音频检索 vs. 多轮对话记忆的职责切分**：小时级未剪辑音频理解采用 **`BLAB`**、**`AudioMarathon`** 与 **`VoiceGiraffe`**（123 段均长 `55.2 min` 单段多跳检索）；而多轮口语记忆与指令保持须采用 **`Audio MultiChallenge`**（`2512.14865`，452 场对话 / 1,712 准则）。
@@ -979,23 +981,23 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 
 <a id="e14-08"></a>
 
-#### E14-08 `[热身 · 纸笔手算]`：企业多轮可靠性 $\mathrm{pass}^k$ 指数衰减与 填参得分的统计范围
+#### E14-08 `[热身 · 纸笔手算]` 重复执行任务的可靠性与填参得分的统计范围
 
-依据式 `(14-8)` 的 $\mathrm{pass}^k = p^k$，纸笔计算单轮成功率 $p = 0.85$（文本主干）、$p = 0.796$（前沿实时语音模型）与 $p = 0.38$（中档全双工语音模型）在连续 $k = 4$ 轮的可靠率，并计算前沿语音模型在 $k = 8$ 轮时的 $\mathrm{pass}^8$。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。
+按式 `(14-8)`，设三个任务的单次通话成功率分别固定为 $0.85$、$0.796$ 和 $0.38$。分别计算独立重复四次都成功的概率。再计算第二个任务独立重复八次都成功的概率。另给单工具、带检索和并行任务的填参得分 1.25%、0%、0.29%。求宏平均，并解释为何无法用单工具选择率 99.75% 推算条件成功率。
 
 <details>
 <summary>💡 提示</summary>
 
-直接把单轮成功率连乘 4 次或 8 次，立刻就能感受到为什么单轮 `79.6%` 听上去不低、放到 8 轮客服里却惨不忍睹！
+先把同一概率连乘四次。将结果平方，就得到独立重复八次都成功的概率。
 
 </details>
 
 <details>
 <summary>🔑 关键一步</summary>
 
-- 文本基线（$p=0.85$）：$\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$。
-- 前沿实时语音（$p=0.796$）：$\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$；8 轮更是跌至 $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$。
-- 中档全双工语音（$p=0.38$）：$\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$。
+- 任务 A（$p=0.85$）：$\mathrm{pass}^4 = 0.85^4 = \mathbf{0.5220\ (52.20\%)}$。
+- 任务 B（$p=0.796$）：$\mathrm{pass}^4 = 0.796^4 = \mathbf{0.4015\ (40.15\%)}$；独立重复八次得 $\mathrm{pass}^8 = 0.796^8 = \mathbf{0.1612\ (16.12\%)}$。
+- 任务 C（$p=0.38$）：$\mathrm{pass}^4 = 0.38^4 = \mathbf{0.0209\ (2.09\%)}$。
 
 </details>
 
@@ -1004,7 +1006,7 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 
 三类任务的填参均值是 $(1.25+0+0.29)/3=0.5133$，单位为百分数。单工具的选择率只覆盖一类任务。用跨任务均值除以它会混淆分母。若要估算条件概率，请在同一批选对工具的查询中，数出参数也填对的查询占比。
 
-**⚠️ 常见错误陷阱**：向客户承诺单轮 `80%` 成功率等于线上 80% 业务闭环率——忽略了真实客服常需连续 4～8 步工具调用零失误。
+每次试验都重新发起一次完整通话。同一通话中的多个话轮共享历史，成功与否可能相互依赖。
 
 </details>
 
@@ -1111,7 +1113,9 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 
 按式 `(14-10)` 对两大场景各 6 个候选执行两步选型：先过硬约束闸门，再划掉被严格支配项，最后列出帕累托前沿 $\mathcal{P}^*$（可用 `chapter14_experiments.py` 核验）：
 
-- **场景 S1**：硬约束为商业合规、TTFA $\le 400\,\mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$。候选（10 轮同口径）：① `gemini-4-live`（商、390 ms、0.029、79.6）；② `gpt-live-1.1`（商、320 ms、0.058、81.7）；③ `gpt-realtime-2.1-uncached`（商、340 ms、0.152、76.0）；④ `SelfHost-vLLM-Omni-FP8`（商、234 ms、0.006、74.0）；⑤ `Cascaded-PSTN`（商、580 ms、0.040、78.0）；⑥ `Freeze-Omni-Local`（非商、280 ms、0.010、68.0）。
+场景 S1 和 S2 的数值与准入标记均为练习假设。只按题设练习筛选。各产品并未在同一批通话中取得这些分数，不能据此给产品排名。
+
+- **场景 S1**：硬约束为商业合规、TTFA $\le 400\,\mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70$；优化延迟 $\downarrow$、成本 $\downarrow$、任务 $\uparrow$。候选（本题假设的 10 轮输入）：① `gemini-4-live`（商、390 ms、0.029、79.6）；② `gpt-live-1.1`（商、320 ms、0.058、81.7）；③ `gpt-realtime-2.1-uncached`（商、340 ms、0.152、76.0）；④ `SelfHost-vLLM-Omni-FP8`（商、234 ms、0.006、74.0）；⑤ `Cascaded-PSTN`（商、580 ms、0.040、78.0）；⑥ `Freeze-Omni-Local`（非商、280 ms、0.010、68.0）。
 - **场景 S2**：硬约束为商业合规、纯离线、内存 $\le 3.0\,\mathrm{GiB}$、单块 $\le 100\,\mathrm{ms}$；优化内存 $\downarrow$、单块 $\downarrow$、质量 $\uparrow$。候选：① `Gemma-3n-E2B-LiteRT`（商/离、2.0 GiB、49 ms、82）；② `Gemma-4-Edge-INT4`（商/离、2.6 GiB、55 ms、86）；③ `Sherpa-Parakeet+Kokoro82M`（商/离、0.9 GiB、28 ms、78）；④ `MiniCPM-o-4.5-Q4`（商/离、6.5 GiB、85 ms、89）；⑤ `Qwen2.5-Omni-3B-Mobile`（非商/离、2.4 GiB、60 ms、80）；⑥ `Cloud-Gemini-Live`（商/云、0.1 GiB、390 ms、92）。
 
 <details>
@@ -1124,7 +1128,7 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 <details>
 <summary>🔑 关键一步</summary>
 
-- **场景 S1**：第一步闸门淘汰 **`3` 项**——`gpt-realtime-2.1-uncached`（成本 `0.152 > 0.08`）、`Cascaded-PSTN`（延迟 `580 > 400`）、`Freeze-Omni-Local`（非商且任务 `68 < 70`）。剩余 3 项各有单项第一（`SelfHost` 最快最省、`gpt-live-1.1` 精度最高、`gemini-4-live` 折中平衡），互不支配，全部进入前沿 $\mathcal{P}^*$。
+- **场景 S1**：第一步闸门淘汰 **`3` 项**——`gpt-realtime-2.1-uncached`（成本 `0.152 > 0.08`）、`Cascaded-PSTN`（延迟 `580 > 400`）、`Freeze-Omni-Local`（非商且任务 `68 < 70`）。SelfHost 最快且成本最低，GPT 任务分最高。Gemini 的成本低于 GPT，任务分高于 SelfHost。它没有单项第一，仍不被另两项支配，三者都进入前沿 $\mathcal{P}^*$。
 - **场景 S2**：第一步闸门淘汰 **`3` 项**——`MiniCPM-o-4.5-Q4`（`6.5 > 3.0 GiB`）、`Qwen2.5-Omni-3B-Mobile`（非商）、`Cloud-Gemini-Live`（非离线且延迟超限）。剩余 3 项构成严格递增的内存-质量阶梯（`Sherpa 0.9G/78` → `Gemma-3n 2.0G/82` → `Gemma-4 2.6G/86`），全部进入前沿 $\mathcal{P}^*$。
 
 </details>

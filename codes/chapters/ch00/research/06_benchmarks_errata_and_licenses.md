@@ -224,7 +224,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 编号 | 基准名称 | 权威出处（arXiv / URL） | 规模与语种 | 核心评测维度与指标 | 许可协议 | 漂移、污染与误用警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **B28** | **OmniBench** | `arXiv:2409.15272` | **1,142** 组三模态问答；EN | 强制联合图-音-文三模态推理；多选准确率（%） | 开放研究 | 早期三模态基准参考（`GPT-4o` 57.62%，`LongCat-Flash-Omni` 61.38%） |
+| **B28** | **OmniBench** | `arXiv:2409.15272` | **1,142** 组三模态问答；EN | 强制联合图-音-文三模态推理；多选准确率（%） | 开放研究 | GPT-4o 的 57.62% 使用图像与音频转写文本（[表 4](https://arxiv.org/html/2409.15272v6)）。原始音频输入见表 3。 |
 | **B29** | **WorldSense** | `arXiv:2502.04326` | **3,172** QA / **1,662** 视频；EN 视听 | 8 大真实领域 / 26 任务全模态音视频理解；多选准确率 | 开放研究（YouTube 视频源） | 仍有较大提升空间（`Gemini 3.1 Pro` 65.5%，`Qwen3.5-Omni-Plus` 62.8%）；受链接衰减影响 |
 | **B30** | **Daily-Omni** | `arXiv:2505.17862` | **1,197** 组日常音视频 QA；EN 视听 | 音画时间对齐与日常事件因果推理（随机基线 25%）；准确率 | 开放研究（YouTube 源） | 2026 进展极快：`WITA-Omni 1.0` 86.22%、`Qwen3.8-Omni-Flash` 85.10%、`MiniCPM-o 4.5` 80.2% |
 | **B31** | **AV-Odyssey Bench** | `arXiv:2412.02611` | **4,555** 条人工标注多选题；EN 视听 | **26 任务 / 10 域**，强绑定音高/响度/音色/旋律/时长与画面；准确率 | 开放研究 | 专程阻断仅靠画面猜答案的视觉单模态捷径 |
@@ -374,7 +374,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | 模型（参数量） | 架构 | 经典 8 集 WER (%) $\downarrow$ | 2026 9 集 / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | 许可与中英同框备注 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**，Nano 5.77 / 9.82 | H200 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
-| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | — | 7.41 / 11.79（EN-v1 上榜版） | H100 13,715 / H200 21,435 | `arXiv:2609.20104`，Apache-2.0；[七语版](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)七集均值 5.51%，论文表 3 稳健微调 5.72% |
+| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | — | 7.41 / 11.79（EN-v1 上榜版） | H100 13,715 / H200 21,435 | `arXiv:2609.20104`，Apache-2.0；[七语版](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)10 月九公开集均值 5.51%，论文表 3 稳健微调 5.72% |
 | **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | — | 6.15 / 9.93 | H200 836 | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
 | **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | A100 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
 | **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.74 | — | A100 145.42 | 经典八集记录 |
@@ -418,19 +418,19 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | **Gemini 3.1 Pro (Preview)**（闭源） | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | —（Gemini 3 Pro: **88.6** w/o sub） |
 | **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / — | — | — | 8 集均 77.97；Audio MC 41.15；Big Bench Audio **98.30**；MMSU **79.03** |
 | **Step-Audio-R1**（开源） | 77.7 / — | — / **98.7** | — | — | 开源音频推理早期标杆 |
-| **Qwen3-Omni-30B-A3B-Thinking**（开源） | 75.4（Inst 77.5）/ 66.4 | 88.8（Inst 85.5）/ — | 54.1 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0 |
+| **Qwen3-Omni-30B-A3B-Thinking**（开源） | 75.4（Inst 77.5）/ 66.4 | 88.8（Inst 85.5）/ — | Think —, Inst 54.0 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1)（Short w/ audio）；端侧全双工主力 |
 | **LongCat-Flash-Omni (560B/27B)**（开源） | — / — | — / — | 60.89 | — | 78.2（w/ audio）；OmniBench **61.38** |
 | **Audio Flamingo Next (AF-Next)**（开源） | 75.76 / 63.0 | — / — | — | — | `2604.10905`；MMAU-Pro **58.7** |
 | **Audio Flamingo 3 (7B +Think)**（开源） | 74.26 / 60.1 | — / — | — | — | MMAU-Pro 51.7；NVIDIA OneWay NC（`L12`） |
-| **MiMo-Audio-7B-Instruct**（开源） | 81.68（v05.15.25）/ — | — / 72.9 | — | — | 原划分 59.2，凸显 MMAU 划分漂移 |
+| **MiMo-Audio-7B-Instruct**（开源） | 74.70（v05.15.25 test-mini）/ — | — / 72.9 | — | — | [声音子集](https://sakshi113.github.io/mmau_homepage/)为 81.68，不能用作总体均值 |
 | **Qwen2.5-Omni-7B**（开源） | 65.60（v05: 71.0+）/ 56.7 | 74.12 / 54.2 | 45.4 | 62.07 | 64.3（w/o sub）/ 72.4（w/ sub）；Apache-2.0 |
 
 全双工、Voice Agent 与长音频核心锚点：
 
 - **Full-Duplex-Bench v1 / v1.5 / v2 / v3**：v1 中 `NVIDIA PersonaPlex` 平滑轮次延迟低至 **0.070 s**（Smooth TOR `0.992`），`NemotronLabs VoiceChat (11B)` 停顿误抢压至 **0.153**（合成）/ **0.255**（CANDOR）并在 v1.5 达 **93.0%** 恢复率；v2 引入流式多轮自动考官；v3 实测 `GPT-Realtime` Pass@1 **0.600** / 工具选择 **0.876**，对比级联基线 **0.450** / 10.12 s / 33.0% 打断率。
 - [VoiceAgentBench Table 3](https://arxiv.org/html/2510.07978v1) · Qwen2.5-Omni 7B 单工具 TS 为 99.75%，PF 为 1.25%。跨三类任务的 PF 均值为 0.51%。
-- **$\tau^3$-Voice（2026 年底）**：`Ava Zero` **91.0%**（EN）/ **86.0%**（6 语）、`phonic-1.1` **89.9%**、`gpt-live-1` **81.7%**、`gemini-4-live` 官方 Tau Voice v2 **79.6%**、`grok-voice-think-fast-1.0` **67.3%**、`Qwen3.5-Omni-Plus-Realtime` **53.7%**，大幅领先早期级联基线（**31.2%**）。
+- **$\tau^3$-Voice**。先按用户模拟器版本拆分[提交记录](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf/web/leaderboard/public/submissions)。v1.1 下，Ava Zero 英语与 phonic-1.1 分别为 91.0% 和 89.9%。v1.0 下，gpt-live-1 与 LiveKit 级联分别为 81.7% 和 31.2%。后者使用 Nova-3、GPT-4.1 与 Aura，不能套用 FDB-v3 的级联配置。
 - **长音频理解 vs 多轮口语记忆分工**：小时级未剪辑音频理解统一采用 **`BLAB`**（`2505.03054`）、**`AudioMarathon`**（`2510.07293`）与 **`VoiceGiraffe`**（`2605.27976`，113.1 h / 均长 55.2 min）；多轮口语对话记忆统一归口 **`Audio MultiChallenge`**（`2512.14865`）与 **`Full-Duplex-Bench v2`**（`2510.07838`）。
 
 ### 2.4 商业 Voice API 与自建 GPU 单位成本经济学快照（`2026-12`）

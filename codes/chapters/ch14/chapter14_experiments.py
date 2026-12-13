@@ -36,6 +36,7 @@ from codes.chapters.ch14.core.streaming_arena_fad import (
     fad_inf_extrapolation,
     fit_bradley_terry_mle,
     pass_power_k,
+    mean_pass_power_k,
     streaming_rtf_and_latency_audit,
 )
 from codes.chapters.ch14.core.text_normalization import (
@@ -317,15 +318,18 @@ def _run_e13_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E14-08: Multi-turn reliability pass^k decay (Tau-Voice) & parameter-filling macro average."""
+    """E14-08: Fixed task probabilities and a parameter-filling macro average."""
+    # Preserve the original output keys for callers. The three inputs are hypothetical.
     p_text = 0.85
-    p_voice_frontier = 0.796  # Gemini 4 Live Tau Voice v2
-    p_voice_mid = 0.38        # Mid-tier full-duplex drop
+    p_voice_frontier = 0.796
+    p_voice_mid = 0.38
     res = {
         "text_pass4": round(pass_power_k(p_text, 4), 4),
         "voice_frontier_pass4": round(pass_power_k(p_voice_frontier, 4), 4),
         "voice_mid_pass4": round(pass_power_k(p_voice_mid, 4), 4),
         "voice_frontier_pass8": round(pass_power_k(p_voice_frontier, 8), 4),
+        "two_tasks_pass4": mean_pass_power_k([1., 0.], 4),
+        "power_of_mean_counterexample": pass_power_k(.5, 4),
         # VoiceAgentBench, Table 3. Joint per-query outcomes are unavailable.
         "qwen25_omni_ts_to_pf_retention": None,  # legacy key, undefined
         "sintc_ts_pct": 99.75,
@@ -334,10 +338,11 @@ def _run_e13_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
     if trace:
-        print(format_trace_step(1, "Text agent (p=0.85) pass^4", res["text_pass4"]))
-        print(format_trace_step(2, "Frontier voice (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
-        print(format_trace_step(3, "Mid-tier voice (p=0.38) pass^4", res["voice_mid_pass4"]))
+        print(format_trace_step(1, "Task A (p=0.85) pass^4", res["text_pass4"]))
+        print(format_trace_step(2, "Task B (p=0.796)", f"pass^4={res['voice_frontier_pass4']}, pass^8={res['voice_frontier_pass8']}"))
+        print(format_trace_step(3, "Task C (p=0.38) pass^4", res["voice_mid_pass4"]))
         print(format_trace_step(4, "VoiceAgentBench macro PF", f"{res['macro_pf_pct']:.4f}%"))
+        print(format_trace_step(5, "p = [1, 0]", f"mean(p^4)={res['two_tasks_pass4']}, mean(p)^4={res['power_of_mean_counterexample']}"))
 
     return res
 
@@ -667,14 +672,14 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E14-08",
         "tier": 1,
-        "title_zh": "企业多轮可靠性 pass^k 指数衰减与 填参得分的统计范围",
-        "title_en": "Enterprise Multi-Turn pass^k Decay and Parameter-Filling Denominators",
+        "title_zh": "重复执行任务的可靠性与填参得分的统计范围",
+        "title_en": "Repeated-task reliability and parameter-filling denominators",
         "equations": ("Eq. 14-8",),
         "epistemic": "exact",
-        "section": "§14.4.5",
+        "section": "§14.3.4",
         "kernel": "ch14/core/streaming_arena_fad.py",
-        "try_it_zh": "比较单次成功率 0.796 与 0.38 在 k=4 连续多轮下的可靠性悬崖。",
-        "try_it_en": "Contrast p=0.796 vs p=0.38 reliability collapse over k=4 consecutive turns.",
+        "try_it_zh": "令两个任务的成功率分别为 1 和 0，比较先乘方与先平均的结果。",
+        "try_it_en": "Compare the two orders of averaging and exponentiation when p is 1 and 0 on two tasks.",
         "fn": _run_e13_08,
     },
     {
