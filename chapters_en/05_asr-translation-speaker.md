@@ -235,21 +235,21 @@ Beyond 30-second windows, however, AED and LLM-ASR still face boundary word slic
 
 ### 5.1.5 2025–2026 Industrial and Open-Source Frontier Landscape (Protocol Split & Anchors)
 
-Start with one core engineering principle: **no single ASR model dominates every operating point**. As of December 2026, the Open ASR Leaderboard spans two non-interchangeable protocols: **Legacy 8-Set** (including LibriSpeech, matching Figure 26 and `E05-05`) and **2026 9-Set (`v1.18.0`)**—which retires LibriSpeech and adds noisy far-field **URGENT24** plus 2 private splits, shifting identical models upward by $+0.5\text{–}1.8$ pp (e.g., `Qwen3-ASR-1.7B` moves from `5.59%` to `6.15%`). Full multi-suite tables live in [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
+Figure 26 and `E05-05` use six models from [Table 3 of the original eight-set study](https://arxiv.org/html/2510.06961v1). The [Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) reports `5.59%` on seven sets in June 2026. Keep this value out of both the eight-set ranking and the December nine-set ranking. See [HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md), [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), and [Chapter 14 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4).
 
-Following a strict one-headline-metric rule (matched-protocol WER + primary $\mathrm{RTFx}$ + commercial license), the table below distills Pareto anchors across all four paradigms:
+Check the suite for each WER and the hardware for each throughput measurement. The December H200 measurements pool the seven public sets of the revised suite.
 
-| Model Anchor (Scale) | Architecture Route | Matched WER (% $\downarrow$) | Throughput $\mathrm{RTFx}$ | License & Positioning |
+| Model Anchor (Scale) | Architecture Route | Suite and WER (% $\downarrow$) | Throughput $\mathrm{RTFx}$ | License & Positioning |
 |---|---|---|---|---|
 | **Cohere Transcribe 2** (2B / 450M) | FastConformer + light AED | 9-Set: **4.97** | $8{,}718\times$ (H200) | Apache-2.0; 14-lang new-protocol leader |
 | **Granite 5.0 TurboCTC** (470M) | Pyramidal Conformer + CTC | 9-Set: 7.41 | **$21{,}435\times$** (H200) | Apache-2.0; ultra-fast non-AR (`2609.20104`) |
-| **Qwen3-ASR-1.7B** (and 0.6B) | AuT Encoder + Qwen3 | 8-Set: **5.59** | 8-set N/A, 9-set $836\times$ (H200) | Apache-2.0; 30 langs + 22 ZH dialects (`2601.21337`) |
-| **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$ (A100) | CC-BY-4.0; legacy 8-Set frontier (`L04`) |
-| **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$ (A100) | Apache-2.0; legacy 8B LLM baseline (`2505.08699`) |
-| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$ (A100) | CC-BY-4.0; hallucination-free skip benchmark (`2304.06795`) |
-| **Whisper-large-v3** (1.55B) | 32-Enc 32-Dec AED | 8-Set: 7.44 | $146\times$ (A100) | MIT; classic 99-language baseline (`2212.04356`) |
+| **Qwen3-ASR-1.7B** | AuT Encoder + Qwen3 | 9-Set: 6.15 | $836\times$ (H200) | Apache-2.0, 30 languages and 22 Chinese dialects (`2601.21337`) |
+| **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418.28\times$ (A100) | CC-BY-4.0; legacy 8-Set frontier (`L04`) |
+| **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.74 | $145.42\times$ (A100) | Apache-2.0; legacy 8B LLM baseline (`2505.08699`) |
+| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386.02\times$ (A100) | CC-BY-4.0; frame-skipping example (`2304.06795`) |
+| **Whisper-large-v3** (1.55B) | 32-Enc 32-Dec AED | 8-Set: 7.44 | $145.51\times$ (A100) | MIT; classic 99-language baseline (`2212.04356`) |
 
-> Note: `Cohere Transcribe 2` Nano (450M) reaches $20{,}472\times$ (9-Set `5.77%`); `Granite 5.0 TurboCTC` also reports `5.72%` on its paper 7-Set (`2609.20104` Table 3); `Parakeet-TDT v3` and `Canary-1B-v2` (`2509.14128`) expand to 25 European languages via the 1M-hour **Granary** corpus (`2505.13404`, H200 throughput `14,320×`). Complete per-dataset splits reside in `HB-06` and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
+> Note: `Cohere Transcribe 2` Nano (450M) reaches $20{,}472\times$ (9-Set `5.77%`); `Granite 5.0 TurboCTC` also reports `5.72%` on its paper 7-Set (`2609.20104` Table 3); `Parakeet-TDT v3` and `Canary-1B-v2` (`2509.14128`) expand to 25 European languages via the 1M-hour **Granary** corpus (`2505.13404`, Parakeet v3 reaches `14,320×` on the seven public sets with one H200). For the split definitions see `HB-06` and [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json).
 
 Rather than memorizing dozens of checkpoints, beginners can organize the broader ecosystem into **four production specialties**:
 
@@ -262,9 +262,9 @@ Rather than memorizing dozens of checkpoints, beginners can organize the broader
 
 **Three-Step Guide to Figure 26** (matched protocol with `E05-05`):
 
-1. **Read panel `(a)` Open ASR Legacy 8-Set accuracy rank**: Shorter bars are better (`← Lower WER is better`). `Qwen3-ASR-1.7B` (`5.59%`) leads, closely followed by `Canary-Qwen-2.5B` (`5.63%`), `Granite-Speech-3.3-8B` (`5.85%`), `Parakeet-TDT-0.6B v2` (`6.05%`), and `Phi-4-Multimodal` (`6.14%`)—all nearly $2$ percentage points ahead of `Whisper-large-v3` (`7.44%`).
-2. **Trace panel `(b)` log-scale Pareto frontier**: Note the inverted y-axis (higher is better) and log-scale $\mathrm{RTFx}$ x-axis (`↗ Upper-right`). `Granite-Speech-3.3-8B` sits far left at `31×` despite strong accuracy (`5.85%`); the green dashed Pareto frontier joins `Canary-Qwen-2.5B` (`418×`) and `Parakeet-TDT v2` (`3,386×`, **$23.27\times$** faster than Whisper-v3), exposing an over $100\times$ throughput gap between lightweight TDT and 8B LLM decoders.
-3. **Check the gray protocol callout at upper-left**: Under the **2026 9-Set protocol (not directly comparable)**, compact AED `Cohere Transcribe 2` (`4.97%`, `8,718×`) and non-AR `Granite 5.0 TurboCTC` (`21,435×`) push both axes further—confirming that pure LLM decoders have not replaced acoustic specialists across speed and accuracy.
+1. **Compare the six bars in panel (a).** Lower WER is better. Canary-Qwen-2.5B leads this subset at `5.63%`, followed by Granite Speech 3.3 8B (`5.74%`) and Phi 4 Multimodal Instruct (`6.02%`). The gap between Canary and Whisper-large-v3 (`7.44%`) is 1.81 percentage points.
+2. **Check the trade-off in panel (b).** The WER axis is inverted. Moving right on the log RTFx axis means faster batch processing. Canary (`418.28×`) and Parakeet v2 (`3,386.02×`) form the frontier for these six models. Parakeet v2 processes about 23.27 times as much audio per second as Whisper-large-v3 (`145.51×`).
+3. **Read the protocol note.** The [Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) table reports nine-set WER of `4.97%` for Cohere Transcribe 2. The speeds for Cohere (`8,718×`) and Granite TurboCTC (`21,435×`) pool only seven public sets on one H200. Keep them separate from the older A100 measurements.
 
 ---
 
@@ -860,13 +860,13 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 **Problem**: Complete two rate and model-selection audits:
 
 - (1) Track a $100.0\ \mathrm{Hz}$ Mel spectrogram through $2\times$ convolutional downsampling and a $4\times$ or $8\times$ adapter, computing the LLM input token budget for $30\ \mathrm{s}$ of audio (Eq. (5-9));
-- (2) Among the six timed Open ASR Legacy 8-Set `(WER%, RTFx)` models—`Canary-Qwen-2.5B (5.63, 418.28)`, `Granite-Speech-3.3-8B (5.85, 31.0)`, `Parakeet-TDT-0.6B-v2 (6.05, 3386.02)`, `Parakeet-TDT-0.6B-v3 (6.32, 3332.74)`, `Whisper-large-v3 (7.44, 145.51)`, and `Whisper-v3-turbo (7.83, 200.0)`—identify the Pareto frontier and compute Parakeet v2's speedup over Whisper-large-v3.
+- (2) Among the six timed Open ASR Legacy 8-Set `(WER%, RTFx)` models—`Canary-Qwen-2.5B (5.63, 418.28)`, `Granite-Speech-3.3-8B (5.74, 145.42)`, `Parakeet-TDT-0.6B-v2 (6.05, 3386.02)`, `Parakeet-TDT-0.6B-v3 (6.32, 3332.74)`, `Whisper-large-v3 (7.44, 145.51)`, and `Phi-4-Multimodal-Instruct (6.02, 151.1)`—identify the Pareto frontier and compute Parakeet v2's speedup over Whisper-large-v3.
 
 <details>
 <summary>💡 Hint</summary>
 
 - **Intuition**: Model A Pareto-dominates model B when A achieves both lower-or-equal WER and higher-or-equal $\mathrm{RTFx}$ with at least one strict advantage—visually, the upper-right boundary of Figure 26(b).
-- **Common Pitfall**: `Granite-Speech-3.3-8B` (`5.85%`, `31×`) is more accurate than Parakeet v2, yet `Canary-Qwen-2.5B` (`5.63%`, `418.28×`) beats it on **both** accuracy and speed, removing Granite from the frontier.
+- **Common pitfall.** Granite Speech 3.3 8B (`5.74%`, `145.42×`) beats Parakeet v2 on WER. But Canary (`5.63%`, `418.28×`) beats Granite on both objectives, so Granite drops out.
 
 </details>
 
@@ -880,7 +880,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Step 2 (Pareto frontier)**: `Canary-Qwen-2.5B` dominates `Granite-3.3-8B`, `Whisper-v3`, and `Whisper-v3-turbo`; `Parakeet-TDT-0.6B-v2` dominates `v3`. Exactly two models sit on the frontier: **`Canary-Qwen-2.5B`** and **`Parakeet-TDT-0.6B-v2`**.
+- **Step 2 (Pareto frontier)**. Canary-Qwen-2.5B dominates Granite Speech 3.3 8B, Phi 4 Multimodal Instruct and Whisper-large-v3. Parakeet v2 dominates v3. The two remaining models are **Canary-Qwen-2.5B** and **Parakeet-TDT-0.6B-v2**.
 - **Step 3 (Throughput ratio)**: $3{,}386.02 / 145.51 = \mathbf{23.27\times}$.
 
 </details>

@@ -353,14 +353,20 @@ def pareto_frontier_select(
     """
     feasible: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
+    pending = {}
+    pending_constraints = {}
 
     for cand in candidates:
         reasons: list[str] = []
+        unknown = []
         for ckey, cval in constraints.items():
             if ckey.startswith(("min_", "max_")):
                 value = cand.get(ckey[4:])
-                if value is None or not math.isfinite(float(value)):
-                    reasons.append(f"Missing or non-finite constraint: {ckey}")
+                if value is None:
+                    unknown.append(ckey[4:])
+                    continue
+                if not math.isfinite(float(value)):
+                    reasons.append(f"Non-finite constraint: {ckey}")
                     continue
             if ckey.startswith("max_"):
                 field = ckey[4:]
@@ -378,12 +384,16 @@ def pareto_frontier_select(
                 raise ValueError(f"Unknown constraint key: {ckey}")
         if reasons:
             rejected.append({"name": cand["name"], "reasons": reasons})
+        elif unknown:
+            # Missing constraint data neither establishes feasibility nor proves a violation.
+            pending_constraints[cand["name"]] = list(dict.fromkeys(unknown))
+            missing = [field for field, _ in objectives if cand.get(field) is None]
+            pending[cand["name"]] = list(dict.fromkeys(unknown + missing))
         else:
             feasible.append(cand)
 
     # A missing objective leaves feasibility intact but cannot establish dominance.
     complete = []
-    pending = {}
     for candidate in feasible:
         missing = [field for field, _ in objectives if candidate.get(field) is None]
         if missing:
@@ -427,6 +437,8 @@ def pareto_frontier_select(
         "n_total": len(candidates),
         "n_feasible": len(feasible),
         "n_rejected": len(rejected),
+        "n_pending_constraints": len(pending_constraints),
+        "pending_constraints": pending_constraints,
         "pending_measurements": pending,
         "n_pareto": len(pareto_optimal),
         "feasible_names": [c["name"] for c in feasible],
@@ -502,7 +514,10 @@ def build_selection_scenarios() -> dict[str, dict[str, Any]]:
             },
             "objectives": [("open_asr_wer", "min"), ("rtfx", "max")],
             "candidates": [
-                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.59, "rtfx": None},
+                # The June card's seven-set WER cannot satisfy the eight-set limit or objective.
+                {"name": "Qwen3-ASR-1.7B+Pyannote-MIT", "commercial_ok": True, "on_prem": True,
+                 "open_asr_wer": None, "rtfx": None, "hf_2026_06_26_avg7_wer_pct": 5.59,
+                 "source": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf"},
                 {"name": "Canary-Qwen-2.5B+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 5.63, "rtfx": 418.28},
                 {"name": "Parakeet-TDT-0.6B-v2+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 6.05, "rtfx": 3386.02},
                 {"name": "Whisper-large-v3+Pyannote-MIT", "commercial_ok": True, "on_prem": True, "open_asr_wer": 7.44, "rtfx": 145.51},

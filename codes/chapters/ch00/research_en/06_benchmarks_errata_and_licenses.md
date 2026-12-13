@@ -2,9 +2,9 @@
 
 🌐 [简体中文](../research/06_benchmarks_errata_and_licenses.md) ｜ **English**
 
-> **Handbook Scope & Information Cutoff (`2026-12-08`)**: Companion to Chapters 13, 16, and the book-wide data and selection architecture, pinned to the **`2026-12-08`** verification cutoff. Consolidates five canonical reference assets: **§0 60-Second Beginner Quick-Card**, strict single-entity catalogs of **§1A 88 Master Datasets** and **§1B 88 Master Benchmarks**, **§2 10 Closed-Source Technical Reports & 2026-12 Quantitative Snapshots**, **§3 Four-Layer License Audit (`L01`–`L25`)** tied to [`SOURCES.lock.json`](../SOURCES.lock.json), and **§4 Forensic Errata & 21-ID Permanent CI Denylist**.
+> **Handbook Scope & Information Cutoff (`2026-12-08`)**: Companion to Chapters 14, 17, and the book-wide data and selection architecture, pinned to the **`2026-12-08`** verification cutoff. Consolidates five canonical reference assets: **§0 60-Second Beginner Quick-Card**, strict single-entity catalogs of **§1A 88 Master Datasets** and **§1B 88 Master Benchmarks**, **§2 10 Closed-Source Families (17 Systems) & 2026-12 Quantitative Snapshots**, **§3 Four-Layer License Audit (`L01`–`L25`)** tied to [`SOURCES.lock.json`](../SOURCES.lock.json), and **§4 Forensic Errata & 21-ID Permanent CI Denylist**.
 >
-> **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`** and **`[B-Official Docs & Paper]`**. Every citation was live-verified against official arXiv, DOI, or model-card records on `2026-12-08`. Undisclosed commercial fields are labeled `Undisclosed`; unmeasured cross-paper intersections remain `—`.
+> **Evidence.** The [index](README.md) distinguishes source code from reports and documentation. A matching identifier locates a publication. Check the cited table, version and protocol for each claim. Unreported results are marked `—`.
 
 ---
 
@@ -16,7 +16,7 @@ Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. U
 
 | Track | Primary Anti-Saturation Benchmarks | Commercially Clean Open Anchors (Apache-2.0 / MIT / CC-BY) | Closed-Source Ceiling | First Pitfall to Avoid |
 | :--- | :--- | :--- | :--- | :--- |
-| **ASR Transcription** | Open ASR (2026 9-set w/ `URGENT24`) + ZH 4-set | `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 8-set vs. 9-set differs by `+0.5–1.8 pp`; never mix editions |
+| **ASR Transcription** | Open ASR (2026 9-set w/ `URGENT24`) + ZH 4-set | `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | Separate the original eight sets, June seven sets and December nine sets |
 | **Zero-Shot TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`, `CosyVoice 3`, `Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | Avoid original Emilia NC weights (`L05`); report `SIM-o` only |
 | **Neural Codecs** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`, `Qwen-TTS-12Hz`, `Mimi`, `NeuCodec` | — | Lock identical bitrate and strict causal latency (e.g., 80 ms) |
 | **Audio Reasoning** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`, `Fun-Audio-Chat-30B-A3B`, `MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | Tag `MMAU v05.15.25` split version and run text-only ablation |
@@ -365,18 +365,22 @@ Commercial model revisions, safety protocols, and leaderboard standings drift ra
 
 #### Matrix A: Open ASR Leaderboard (Legacy 8-Set vs. 2026 9-Set & EN/ZH Unified Frame)
 
-This matrix separates the **Legacy 8-Set** (`arXiv:2510.06961`) from the **2026 Revised 9-Set** (`v1.18.0`, adding noisy `URGENT24`, which raises average WER by `+0.5–1.8 pp` for identical weights). Unmeasured cells stay `—`, synced to [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json):
+The legacy eight-set evaluation ([Table 3](https://arxiv.org/html/2510.06961v1)) includes AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli. In the revised suite, URGENT24 and Voice Arena Monsoon replace some of these splits.
+
+The [26 June 2026 Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) follows the [removal of TED-LIUM v3](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py). Its seven WERs in the column order AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech and VoxPopuli give `(9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7 ≈ 5.59%`. Exclude this mean from both rankings. The revised seven public sets used for throughput are different.
+
+[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) averages WER over nine sets, including two hidden sets. The H200 RTFx column pools only the seven public sets. [IBM Table 6](https://arxiv.org/html/2609.20104v1) reports a separate H100 run with batch size 128, greedy decoding and a first-stage checkpoint. The two Granite speeds do not isolate a hardware effect.
 
 | Model (Params) | Architecture | Legacy 8-Set WER (%) $\downarrow$ | 2026 9-Set / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | License & EN/ZH Unified Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77** (7-set 4.39) | 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
-| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — (7-lang 7-set **5.51**) | 7.41 / 11.79 (EN-v1 board) | 7-set 13,715 / 9-set 21,435 | `arXiv:2609.20104`, Apache-2.0; paper 7-set robust FT 5.72% |
-| **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 9-set H200 836 (0.6B hits 2,000x) | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
-| **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
-| **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.85 | — | 31.0 | Earlier LLM-decoder anchor superseded by Granite 5.0 TurboCTC |
-| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | 8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320 | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
-| **Microsoft Phi-4-Multimodal** (5.6B) | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
-| **OpenAI Whisper-large-v3 / turbo** (1.55B / 809M) | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73 (v3) | 146 / 471 (turbo 200) | **MIT**; v3 unified LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
+| **Cohere Transcribe 2** (2.0B / Nano) | Enc-Dec | — | **4.97** / **6.77**, Nano 5.77 / 9.82 | H200 8,718 / **20,472** | Apache-2.0; 2026 9-set and noise-robust accuracy leader |
+| **IBM Granite Speech 5.0 TurboCTC** (470M) | Conformer / TurboCTC | — | 7.41 / 11.79 (EN-v1 board) | H100 13,715 / H200 21,435 | `arXiv:2609.20104`, Apache-2.0; seven-set means 5.51% ([multilingual card](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)) and 5.72% (robust FT, Table 3) |
+| **Qwen3-ASR-1.7B** (1.7B) | AuT / Qwen3 LLM | — | 6.15 / 9.93 | H200 836 | Apache-2.0; LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%** (`2601.21337`) |
+| **NVIDIA Canary-Qwen-2.5B** (2.5B) | FastConformer / Qwen | 5.63 | — | A100 418.28 | **CC-BY-4.0** (commercial-clean 8-set hybrid LLM-ASR anchor) |
+| **IBM Granite-Speech-3.3-8B** (8B) | Conformer / Granite | 5.74 | — | A100 145.42 | Legacy eight-set run |
+| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | FastConformer / TDT | 6.05 / 6.32 | — / 6.95 (`URGENT24` 11.50) | A100 v2 3,386.02, v3 3,332.74 / H200 v3 14,320 | **CC-BY-4.0**; v3 spans 25 EU langs (H200 measured `14,320x`) |
+| **Microsoft Phi 4 Multimodal Instruct** (5.6B) | Conformer / MoLoRA | 6.02 | — | A100 151.1 | **MIT** |
+| **OpenAI Whisper-large-v3** (1.55B) | Transformer Enc-Dec | 7.44 | 8.24 / 13.73 | A100 145.51 / H200 471 | **MIT**; v3 unified LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
 Mandarin 4-dataset unified average CER (AISHELL-1/2 plus two WenetSpeech splits; `2501.14350` & `2603.10420`): **`FireRedASR2-LLM` 2.89%**, `FireRedASR-LLM (8.3B)` **3.05%**, `FireRedASR-AED (1.1B)` **3.18%**, `Seed-ASR` **3.33%**, `SenseVoice-L` **4.47%**, `Paraformer-Large` **4.56%**, `Whisper-large-v3` **9.86%**.
 

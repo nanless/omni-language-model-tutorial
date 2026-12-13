@@ -329,7 +329,7 @@ Live leaderboards and commercial API prices shift quarterly, so stuffing dozens 
 >
 > | Track | Primary Anti-Saturation Benchmarks | Commercial-Clean Open Anchors (Apache-2.0 / CC-BY) | Closed Upper Bound | #1 Trap to Avoid |
 > |---|---|---|---|---|
-> | **ASR** | Open ASR (9-Set w/ `URGENT24`) | `Qwen3-ASR-1.7B` / `Parakeet-TDT v2/v3` / `Cohere Transcribe 2` | `Voxtral Transcribe 3` | 8-set vs. 9-set shifts `+0.5–1.8 pp`; never mix |
+> | **ASR** | Open ASR (9-Set w/ `URGENT24`) | `Qwen3-ASR-1.7B` / `Parakeet-TDT v2/v3` / `Cohere Transcribe 2` | `Voxtral Transcribe 3` | Keep June and December results separate from the original eight sets |
 > | **Zero-Shot TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B` / `CosyVoice 3` | `MiniMax-Speech` | Avoid Emilia-NC weights; compare only `SIM-o` |
 > | **Neural Codec** | `LibriSpeech` + `MUSHRA` | `MOSS-Audio-Tokenizer` / `Qwen-TTS-12Hz` / `Mimi` | — | Match bitrate and strict causal lookahead |
 > | **Audio Understanding** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B` / `Fun-Audio-Chat` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | Run text-only ablation against TTS contamination |
@@ -339,22 +339,26 @@ Live leaderboards and commercial API prices shift quarterly, so stuffing dozens 
 
 ### 14.4.1 Leaderboard Forensics Demo (Matrix 1): Dissecting Open ASR Legacy 8-Set vs. 2026 `URGENT24`
 
-Let us dissect the **Open ASR Leaderboard** as a complete worked example of the eight-element protocol. Lock the split boundary first: Legacy 8-Set (`arXiv:2510.06961`) covers AMI, Earnings22, GigaSpeech, LibriSpeech `clean/other`, SPGISpeech, TED-LIUM v3, and VoxPopuli; **2026 Revised 9-Set (v1.18.0)** adds noisy `URGENT24` plus 2 private splits. All columns report Whisper English-normalized mean WER ($\downarrow$) and RTFx ($\uparrow$), leaving unmeasured cells strictly `N/A`:
+The legacy eight-set evaluation (`arXiv:2510.06961`) includes AMI, Earnings22, GigaSpeech, LibriSpeech clean and other, SPGISpeech, TED-LIUM v3 and VoxPopuli. In the revised suite, URGENT24 and Voice Arena Monsoon replace some of these splits.
+
+On [20 May 2026](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py), the board removed TED-LIUM v3. The [Qwen3-ASR-1.7B-hf card](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf) reports `5.59%` over seven sets on 26 June. This mean belongs to neither the eight-set nor the nine-set ranking. The seven public sets used for December throughput also differ from the June sets.
+
+[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) averages WER over nine sets, including two hidden sets. The H200 RTFx column pools only the seven public sets. [IBM Table 6](https://arxiv.org/html/2609.20104v1) reports a separate H100 run with batch size 128, greedy decoding and a first-stage checkpoint. The two Granite speeds do not isolate a hardware effect.
 
 | Model (Params) | Legacy 8-Set $\downarrow$ | 2026 9-Set $\downarrow$ | `URGENT24` $\downarrow$ | RTFx $\uparrow$ | License & Frontier Role |
 |---|---:|---:|---:|---:|---|
-| **Cohere Transcribe 2** (2.0B / Nano) | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0; 2026 noisy-speech leader |
-| **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | 7-set 13,715 / 9-set 21,435 | Apache-2.0 (`2609.20104`); ultra-fast NAR |
-| **Qwen3-ASR-1.7B** (AuT+LLM) | **5.59** | 6.15 | 9.93 | 9-set H200 836 (0.6B `2,000×` @ conc 128) | Apache-2.0; 30 langs + 22 ZH dialects |
-| **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**; Legacy 8-set accuracy anchor |
-| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 8-set v2 3,386.02, v3 3,332.74 / 9-set v3 14,320 | **CC-BY-4.0**; high-throughput speed anchor |
-| **OpenAI Whisper-large-v3** (Baseline) | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT; classic 99-lang reference baseline |
+| **Cohere Transcribe 2** (2.0B / Nano) | N/A | **4.97** / 5.77 | **6.77** / 9.82 | H200 8,718 / **20,472** | Apache-2.0; 2026 noisy-speech leader |
+| **IBM Granite 5.0 TurboCTC** (470M) | N/A | 7.41 (EN-v1) | 11.79 | H100 13,715 / H200 21,435 | Apache-2.0 (`2609.20104`); ultra-fast NAR |
+| **Qwen3-ASR-1.7B** (AuT+LLM) | N/A | 6.15 | 9.93 | H200 836 | Apache-2.0; 30 langs + 22 ZH dialects |
+| **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | A100 418.28 | **CC-BY-4.0**; Legacy 8-set accuracy anchor |
+| **NVIDIA Parakeet-TDT-0.6B** (v2 / v3) | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | A100 v2 3,386.02, v3 3,332.74 / H200 v3 14,320 | **CC-BY-4.0**; high-throughput speed anchor |
+| **OpenAI Whisper-large-v3** (Baseline) | 7.44 | 8.24 | 13.73 | A100 145.51 / H200 471 | MIT; classic 99-lang reference baseline |
 
-**Four-Step Leaderboard Audit Method (Reusable on Any New Board)**:
+**Reading the table in four steps**:
 
-1. **Check the baseline's cross-suite shift**: Identical `Whisper-large-v3` rises from `7.44%` (Legacy 8-set) to `8.24%` (2026 9-set, `+0.80 pp`) because `URGENT24` noise scores `13.73%`. Never subtract 8-set `5.63%` from 9-set `4.97%` across columns.
-2. **Respect `N/A` cells**: `N/A` means unmeasured under that split—compare only within matching columns (e.g., 9-set `Cohere 4.97%`, `Qwen3-ASR 6.15%`, and `Whisper-v3 8.24%`).
-3. **Compare paired measurements.** The original [Open ASR experiment](https://arxiv.org/html/2510.06961v1) used an A100 with batch size 64 when memory allowed. Canary and Parakeet v2 trade accuracy for throughput. Qwen3-ASR has an eight-set WER of 5.59% without matched speed. The 836× H200 result belongs to the nine-set record.
+1. **Check the baseline.** Whisper-large-v3 moves from `7.44%` to `8.24%` (+0.80 percentage points). Its `13.73%` on URGENT24 is just one component. The other splits also changed, so this difference alone cannot identify the effect of noise.
+2. **Respect `N/A` cells**: `N/A` indicates that this table lacks a matched result—compare only within matching columns (e.g., 9-set `Cohere 4.97%`, `Qwen3-ASR 6.15%`, and `Whisper-v3 8.24%`).
+3. **Compare paired measurements.** The [original study](https://arxiv.org/html/2510.06961v1) used an A100 and batches of 64 when memory allowed. Among the six systems in Figure 67(a), Canary has the lowest WER and Parakeet v2 the highest throughput. Qwen3-ASR lacks both eight-set values here. The `836×` speed covers only the seven public sets of the December suite.
 4. **Check dedicated Mandarin splits separately**: English Open ASR never substitutes for Mandarin evaluation—in `Qwen3-ASR` Table 3, AISHELL-2 (`2.71%`) and SpeechIO (`2.88%`) decisively beat `Whisper-v3` (`5.06% / 7.56%`), alongside 4-set Mandarin anchor **`FireRedASR2S`** (`2.89%` mean CER, `2603.10420`; full breakdown in [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)).
 
 <a name="sec-14-4-2"></a>
@@ -458,7 +462,7 @@ Four columns condense V2A foley, full-song music, separation/enhancement, and ve
 
 Read **Figure 67** with one unified visual rule—**all four panels place better models toward the upper-right (`↗ Upper-right is better`)**:
 
-1. **Top left (a).** Read the log RTFx axis and the inverted WER axis together. Canary and Parakeet v2 define the frontier for complete eight-set observations. The horizontal Qwen3-ASR line supplies only an error rate.
+1. **Top left (a).** The log RTFx axis runs to the right and the WER axis is inverted. Compare only the six models with matching eight-set results. Canary and Parakeet v2 define their frontier. Qwen3-ASR is outside this comparison.
 2. **Top-right `(b)` Audio understanding & spoken interaction**: `MMAU` (x) vs. `VoiceBench` (y). Closed `Qwen3.5-Omni-Plus` and `Gemini 3.1 Pro` lead top-right; open **`Qwen3-Omni-30B-A3B-Thinking`** reaches `88.8` on `VoiceBench` right beside closed `Gemini 2.5 Pro` (`89.6`), pairing with `Instruct` (`77.5%, 85.5`) across perception vs. reasoning (closed `Flash` reports `77.6% / 89.5`).
 3. **Bottom-left `(c)` `Seed-TTS-Eval` zero-shot cloning**: Both axes invert so lower error sits upper-right. Notice the starred **`Human`** reference and green arrow (`★ Open zero-shot cloning beats human baseline!`), led top-right by Apache-2.0 `Qwen3-TTS-12Hz-1.7B` and `CosyVoice 3`.
 4. **Panel (d)** reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.
@@ -551,14 +555,14 @@ $$
 \tag{14-10}
 $$
 
-**Hand-Worked 4-Candidate Mini-Drill**: Take Scenario D (on-prem meeting ASR; hard gates: on-prem + commercial-clean + WER $\le 7.5\%$; objectives: minimize WER, maximize RTFx):
+**Hand-Worked 4-Candidate Mini-Drill**: Take Scenario D (on-prem meeting ASR; hard gates: on-prem + commercial-clean + eight-set WER $\le 7.5\%$; objectives: minimize WER, maximize RTFx):
 
 | Candidate Stack | Stage 1 Hard-Gate Check | WER ($\downarrow$) | RTFx ($\uparrow$) | Two-Stage Verdict |
 |---|---|---:|---:|---|
 | `GPT-4o-Transcribe` | **Failed gate** (cloud violates on-prem) | 5.80% | 500× | **Pruned in Stage 1 (infeasible)** |
-| `Whisper-large-v3` | Pass (on-prem + MIT) | 7.44% | 146× | **Pruned in Stage 2** (dominated by `Parakeet-v2`) |
-| **Qwen3-ASR-1.7B** | Pass | **5.59%** | Unavailable | Retain WER and defer the two-objective comparison |
-| **`Parakeet-TDT-0.6B v2`** | Pass (on-prem + CC-BY-4.0) | 6.05% | **3,386×** | **Kept on Frontier $\mathcal{P}^*$** (best throughput) |
+| `Whisper-large-v3` | Pass (on-prem + MIT) | 7.44% | 145.51× | **Pruned in Stage 2** (dominated by `Parakeet-v2`) |
+| **Qwen3-ASR-1.7B** | Eight-set WER pending | N/A | N/A | Defer the hard gate and both rankings |
+| **`Parakeet-TDT-0.6B v2`** | Pass (on-prem + CC-BY-4.0) | 6.05% | **3,386.02×** | **Kept on Frontier $\mathcal{P}^*$** (best throughput) |
 
 ![Figure 129: Open-Source Speech & Omni Selection Decision Tree (Hard Filters → Yes/No Decisions)](../figures_en/fig129_concept_selection_decision_tree.png)
 
@@ -588,7 +592,7 @@ Combining Figure 129 with our hard-constraint Pareto solver (`E14-12`, `E14-13`)
 | **A. Low-Latency Support Agent** (`E14-12` S1) | Commercial, TTFA $\le 400\ \mathrm{ms}$, cost $\le \$0.08$/min, task $\ge 70\%$ | Prunes busted `gpt-realtime-2.1`, PSTN cascade, NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **Self-hosted FP8 `vLLM-Omni`** (high vol) | FDB v3 + $\tau^3$-Voice + JSON schema + dual-channel judge |
 | **B. Offline Smartphone Edge** (`E14-12` S2) | Commercial, offline, RAM $\le 3.0\ \mathrm{GiB}$, chunk $\le 100\ \mathrm{ms}$ | Prunes cloud APIs, 6.5 GiB `MiniCPM-o 4.5`, NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | Thermal-throttle soak test + `T-Mimi` tail-FP32 check |
 | **C. Commercial Multilingual Dubbing TTS** (`E14-13` S3) | Commercial-clean (zero Emilia NC), EN $\le 2.20\%$, ZH $\le 1.30\%$ | Prunes NC `F5-TTS`/`Voxtral-4B-TTS`, `CosyVoice 2`; 48 kHz continuous candidate dominated in 3D | **`Qwen3-TTS-12Hz-1.7B`** (`101 ms`) / **`CosyVoice 3`** (ZH `0.71%`, Hard `5.66%`) | Same-panel CMOS + `SIM-o` + exit MIT **`AudioSeal`** watermark |
-| **D. Enterprise meeting ASR** (E14-13 S4) | On-premises, eligible license, eight-set WER ≤ 7.50% | Exclude cloud and ineligible models. Qwen lacks speed data and Whisper is dominated. | **Canary-Qwen-2.5B and Parakeet-TDT v2** | Measure matched throughput, cpWER and MER |
+| **D. Enterprise meeting ASR** (E14-13 S4) | On-premises, eligible license, eight-set WER ≤ 7.50% | Exclude cloud and ineligible models. Qwen lacks matched WER and speed. Whisper is dominated. | **Canary-Qwen-2.5B and Parakeet-TDT v2** | Measure matched throughput, cpWER and MER |
 
 > Scenario C can add native 48 kHz output as a fourth objective. AudioSeal is one possible watermarking experiment. Review applicability, disclosure requirements and verification evidence separately for each release, including any reference to GB 45438-2025. For Scenario D, review access controls and speaker consent before collecting recordings.
 
@@ -1145,7 +1149,7 @@ Apply Eq. `(14-10)` to six candidates each in S1 and S2 (first apply hard gates,
 Apply Eq. `(14-10)` to six candidates each in S3 and S4, distinguishing Stage-1 rejections, Stage-2 dominated candidates, and exact frontier $\mathcal{P}^*$ (check via `chapter14_experiments.py`):
 
 - **Scenario S3**: Hard gates: commercial-clean, EN WER $\le 2.20\%$, ZH CER $\le 1.30\%$; optimize EN $\downarrow$, ZH $\downarrow$, TTFA $\downarrow$. Candidates: ① `Qwen3-TTS-12Hz-1.7B` (com, 1.24%, 0.77%, 101 ms); ② `CosyVoice-3-RL` (com, 1.45%, 0.71%, 150 ms); ③ `48 kHz continuous flow-matching candidate` (com, 1.84%, 0.97%, 180 ms); ④ `F5-TTS-Emilia` (NC, 1.83%, 1.56%, 320 ms); ⑤ `Voxtral-4B-TTS` (NC, 1.60%, 1.10%, 140 ms); ⑥ `CosyVoice-2` (com, 2.57%, 1.45%, 150 ms).
-- **Scenario S4**: Hard gates: commercial-clean, on-prem, Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, 5.59%, RTFx unavailable); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
+- **Scenario S4**: Hard gates: commercial-clean, on-prem, eight-set Open ASR WER $\le 7.50\%$; optimize WER $\downarrow$, RTFx $\uparrow$. Candidates: ① `Qwen3-ASR-1.7B+Pyannote-MIT` (com/loc, eight-set WER and RTFx unavailable); ② `Canary-Qwen-2.5B+Pyannote-MIT` (com/loc, 5.63%, 418.28×); ③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT` (com/loc, 6.05%, 3386.02×); ④ `Whisper-large-v3+Pyannote-MIT` (com/loc, 7.44%, 145.51×); ⑤ `Parakeet-v2+Sortformer-NC` (NC/loc, 6.05%, 2800×); ⑥ `GPT-4o-Transcribe-Cloud` (com/cloud, 5.80%, 500×).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1165,7 +1169,7 @@ Apply Eq. `(14-10)` to six candidates each in S3 and S4, distinguishing Stage-1 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Scenario S4.** Remove the cloud and ineligible candidates. Four remain feasible. Set Qwen3-ASR aside because matched RTFx is missing. Both Canary and Parakeet v2 dominate Whisper and form the complete-case frontier. If WER alone is the objective, Qwen3-ASR leads at 5.59%.
+- **Scenario S4.** Remove the cloud and ineligible candidates. Qwen3-ASR lacks matched WER and RTFx, so its eligibility remains unknown. Three pass. Canary and Parakeet v2 both dominate Whisper and form the frontier. For WER alone, Canary wins with 5.63%.
 
 </details>
 

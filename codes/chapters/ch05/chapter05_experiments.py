@@ -213,16 +213,21 @@ def _run_e05_05(*, trace: bool = False, lang: str = "zh") -> dict:
     cnn_hz = mel_hz / 2.0
     proj4_hz = cnn_hz / 4.0
     proj8_hz = cnn_hz / 8.0
-    models = [
-        {"name": "Qwen3-ASR-1.7B", "wer": 5.59, "rtfx": None},
+    # Six rows from Table 3 of https://arxiv.org/html/2510.06961v1 (legacy eight sets).
+    # The Qwen card excludes TED-LIUM. Keep its mean out of both WER and RTFx comparisons.
+    separate = {
+        "name": "Qwen3-ASR-1.7B-hf",
+        "hf_2026_06_26_avg7_wer_pct": 5.59,
+        "source": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf",
+    }
+    timed = [
         {"name": "Canary-Qwen-2.5B", "wer": 5.63, "rtfx": 418.28},
-        {"name": "Granite-Speech-3.3-8B", "wer": 5.85, "rtfx": 31.0},
+        {"name": "Granite-Speech-3.3-8B", "wer": 5.74, "rtfx": 145.42},
+        {"name": "Phi-4-Multimodal-Instruct", "wer": 6.02, "rtfx": 151.1},
         {"name": "Parakeet-TDT-0.6B-v2", "wer": 6.05, "rtfx": 3386.02},
         {"name": "Parakeet-TDT-0.6B-v3", "wer": 6.32, "rtfx": 3332.74},
         {"name": "Whisper-large-v3", "wer": 7.44, "rtfx": 145.51},
-        {"name": "Whisper-large-v3-turbo", "wer": 7.83, "rtfx": 200.0},
     ]
-    timed = [m for m in models if m["rtfx"] is not None]
     pareto = [
         m["name"] for m in timed
         if not any(
@@ -235,17 +240,21 @@ def _run_e05_05(*, trace: bool = False, lang: str = "zh") -> dict:
         if lang == "en":
             print(format_trace_step(1, "Rate cascade", f"{mel_hz} Hz Mel -> {cnn_hz} Hz CNN -> {proj4_hz} Hz (4x) / {proj8_hz} Hz (8x)"))
             print(format_trace_step(2, "30 s audio token budget", f"{int(30.0 * proj4_hz)} @ 12.5 Hz vs {int(round(30.0 * proj8_hz))} @ 6.25 Hz"))
-            print(format_trace_step(3, "Open ASR Pareto frontier", f"{pareto}; Parakeet/Whisper-v3 = {3386.02 / 145.51:.2f}x"))
+            print(format_trace_step(3, "Open ASR (8 sets)", f"{pareto}; Parakeet v2/Whisper-v3 = {3386.02 / 145.51:.2f}x"))
+            print(format_trace_step(4, "Separate 7-set mean (no TED-LIUM)", separate))
         else:
             print(format_trace_step(1, "速率降采样链", f"{mel_hz} Hz Mel -> {cnn_hz} Hz CNN -> {proj4_hz} Hz (4x) / {proj8_hz} Hz (8x)"))
             print(format_trace_step(2, "30 秒音频 token 预算", f"12.5 Hz -> {int(30.0 * proj4_hz)} tokens；6.25 Hz -> {int(round(30.0 * proj8_hz))} tokens"))
-            print(format_trace_step(3, "Open ASR 帕累托前沿", f"{pareto}；Parakeet/Whisper-v3 提速 {3386.02 / 145.51:.2f}x"))
+            print(format_trace_step(3, "Open ASR 八集帕累托前沿", f"{pareto}；Parakeet v2/Whisper-v3 提速 {3386.02 / 145.51:.2f}x"))
+            print(format_trace_step(4, "七集均值单列（不含 TED-LIUM）", separate))
     return {
         "rates_hz": [mel_hz, cnn_hz, proj4_hz, proj8_hz],
         "tokens_per_30s_at_12p5hz": int(30.0 * proj4_hz),
         "tokens_per_30s_at_6p25hz": int(round(30.0 * proj8_hz)),
         "parakeet_vs_whisper_v3_speedup_x": round(3386.02 / 145.51, 2),
         "pareto_frontier_with_rtfx": pareto,
+        "legacy_8set": timed,
+        "separate_7set": separate,
     }
 
 

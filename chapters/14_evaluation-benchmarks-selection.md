@@ -323,7 +323,7 @@ $$
 >
 > | 赛道 | 首选必跑基准（防饱和） | 开源商用标杆（Apache-2.0 / CC-BY） | 闭源参考上限 | 第一避坑提示 |
 > |---|---|---|---|---|
-> | **ASR 识别** | Open ASR（9 集含 `URGENT24`） | `Qwen3-ASR-1.7B` / `Parakeet-TDT v2/v3` / `Cohere Transcribe 2` | `Voxtral Transcribe 3` | 8 集与 9 集差 `+0.5–1.8 pp`，勿混比 |
+> | **ASR 识别** | Open ASR（9 集含 `URGENT24`） | `Qwen3-ASR-1.7B` / `Parakeet-TDT v2/v3` / `Cohere Transcribe 2` | `Voxtral Transcribe 3` | 经典八集、6 月七集与 12 月九集分开比较 |
 > | **零样本 TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B` / `CosyVoice 3` | `MiniMax-Speech` | 避开 Emilia-NC 权重；只认 `SIM-o` |
 > | **神经 Codec** | `LibriSpeech` + `MUSHRA` | `MOSS-Audio-Tokenizer` / `Qwen-TTS-12Hz` / `Mimi` | — | 锁定同码率与严格因果延迟 |
 > | **音频理解** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B` / `Fun-Audio-Chat` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 必跑纯文本消融防 TTS 污染 |
@@ -333,22 +333,26 @@ $$
 
 ### 14.4.1 榜单取证示范（矩阵 1）：手把手拆解 Open ASR 经典 8 集 vs. 2026 `URGENT24`
 
-下面拿 **Open ASR Leaderboard** 作为完整解剖示范，演示如何用八要素协议读透一张陌生榜单。先锁死口径：经典 8 集（`arXiv:2510.06961`）含 AMI、Earnings22、GigaSpeech、LibriSpeech `clean/other`、SPGISpeech、TED-LIUM v3 与 VoxPopuli；**2026 修订 9 集（v1.18.0）** 新增 `URGENT24` 含噪赛道与 2 项私有集，统一采用 Whisper 英文归一化均 WER（$\downarrow$）与 RTFx（$\uparrow$），跨版未测项一律标 `N/A`：
+经典八集（`arXiv:2510.06961`）包括 AMI、Earnings22、GigaSpeech、LibriSpeech 的 clean 与 other、SPGISpeech、TED-LIUM v3 和 VoxPopuli。新版替换了部分集合，引入 URGENT24 与 Voice Arena Monsoon。
+
+榜单于 [2026 年 5 月 20 日](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py)移除 TED-LIUM v3。[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)中 6 月 26 日的 `5.59%` 是七集均值，不纳入经典八集或新版九集排名。12 月用于测速的七个公开集与 6 月的七集也不同。
+
+[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 的 WER 均值覆盖九个集合，其中两个不公开。单卡 H200 的 RTFx 只合并七个公开集计速。[IBM 表 6](https://arxiv.org/html/2609.20104v1) 另用单卡 H100、批量 128、贪心解码和第一阶段检查点。两条 Granite 速度记录的差异不能单独归因于硬件。
 
 | 模型名称（参数） | 经典 8 集 $\downarrow$ | 2026 9 集 $\downarrow$ | `URGENT24` $\downarrow$ | RTFx $\uparrow$ | 许可与前沿定位 |
 |---|---:|---:|---:|---:|---|
-| **Cohere Transcribe 2**（2.0B / Nano） | N/A | **4.97** / 5.77 | **6.77** / 9.82 | 8,718 / **20,472** | Apache-2.0；2026 抗噪前沿 |
-| **IBM Granite 5.0 TurboCTC**（470M） | N/A | 7.41（EN-v1） | 11.79 | 七集 13,715 / 九集 21,435 | Apache-2.0（`2609.20104`）；超快非自回归 |
-| **Qwen3-ASR-1.7B**（AuT+LLM） | **5.59** | 6.15 | 9.93 | 九集 H200 836（0.6B 128 并发吞吐 `2,000×`） | Apache-2.0；30 语 + 22 方言 |
-| **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | 418 | **CC-BY-4.0**；8 集高精度标杆 |
-| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | 八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320 | **CC-BY-4.0**；高吞吐速度标杆 |
-| **OpenAI Whisper-large-v3**（基线） | 7.44 | 8.24 | 13.73 | 146 / 471 | MIT；99 语种经典参照基线 |
+| **Cohere Transcribe 2**（2.0B / Nano） | N/A | **4.97** / 5.77 | **6.77** / 9.82 | H200 8,718 / **20,472** | Apache-2.0；2026 抗噪前沿 |
+| **IBM Granite 5.0 TurboCTC**（470M） | N/A | 7.41（EN-v1） | 11.79 | H100 13,715 / H200 21,435 | Apache-2.0（`2609.20104`）；超快非自回归 |
+| **Qwen3-ASR-1.7B**（AuT+LLM） | N/A | 6.15 | 9.93 | H200 836 | Apache-2.0；30 语 + 22 方言 |
+| **NVIDIA Canary-Qwen-2.5B** | 5.63 | N/A | N/A | A100 418.28 | **CC-BY-4.0**；8 集高精度标杆 |
+| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | 6.05 / 6.32 | N/A / 6.95 | N/A / 11.50 | A100 v2 3,386.02、v3 3,332.74 / H200 v3 14,320 | **CC-BY-4.0**；高吞吐速度标杆 |
+| **OpenAI Whisper-large-v3**（基线） | 7.44 | 8.24 | 13.73 | A100 145.51 / H200 471 | MIT；99 语种经典参照基线 |
 
-**四步拆榜示范（学会这四步，就能审阅任何一张新榜单）**：
+**分四步核对这张表**：
 
-1. **先看基线跨版位移**：同一款 `Whisper-large-v3` 从经典 8 集换到 2026 9 集，WER 从 `7.44%` 涨到 `8.24%`（`+0.80 pp`），因为新加入的 `URGENT24` 含噪赛道高达 `13.73%`。因此绝不跨列把 8 集的 `5.63%` 和 9 集的 `4.97%` 直接相减。
-2. **盯紧 `N/A` 防臆测**：表中未测交集标 `N/A`，表示论文未公布该口径，必须回看同列可比基线，例如同在 9 集下对比 `Cohere 4.97%`、`Qwen3-ASR 6.15%` 与 `Whisper-v3 8.24%`。
-3. **比较有成对观测的系统**。经典八集的 [Open ASR 实验](https://arxiv.org/html/2510.06961v1) 使用 A100，显存允许时批量为 64。Canary 和 Parakeet v2 分别在错率和吞吐上占优。Qwen3-ASR 的八集错率为 5.59%，缺同条件速度。H200 上的 836× 对应九集记录，不能移到八集。
+1. **先看基线**。Whisper-large-v3 的平均 WER 从 `7.44%` 变到 `8.24%`，相差 0.80 个百分点。URGENT24 上的 `13.73%` 只是其中一项。其他集合也有调整，仅靠均值差无法分离噪声的影响。
+2. **盯紧 `N/A` 防臆测**：表中 `N/A` 表示这里没有同口径测量值，必须回看同列可比基线，例如同在 9 集下对比 `Cohere 4.97%`、`Qwen3-ASR 6.15%` 与 `Whisper-v3 8.24%`。
+3. **比较有成对观测的系统**。[经典八集实验](https://arxiv.org/html/2510.06961v1)使用 A100，显存允许时批量为 64。在图 67(a) 的六款模型中，Canary 的 WER 最低，Parakeet v2 的吞吐最高。这里缺少 Qwen3-ASR 同口径的两项数据。`836×` 只覆盖 12 月版的七个公开集。
 4. **补看中文独立同口径分集**：中文转写不能套英文 Open ASR，须查 `Qwen3-ASR` 表 3——AISHELL-2 `2.71%`、SpeechIO `2.88%` 全面领先 `Whisper-v3`（`5.06% / 7.56%`）——以及中文 4 集标杆 **`FireRedASR2S`**（均 CER `2.89%`，`2603.10420`；详表见 [`HB-06 §2.3`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）。
 
 <a name="sec-14-4-2"></a>
@@ -452,7 +456,7 @@ $$
 
 按**“四图统一 `↗ 右上更优` 肌肉记忆”**四步读 **图 67**：
 
-1. **左上 (a)** 横轴是对数 RTFx，纵轴为反向 WER。Canary 与 Parakeet v2 构成八集有完整记录的前沿。Qwen3-ASR 的水平线只标错率，不能从线上读出速度。
+1. **左上 (a)** 横轴为对数 RTFx，纵轴为反向 WER。只比较有同口径八集记录的六款模型。Canary 与 Parakeet v2 构成这六款的前沿。Qwen3-ASR 不参加这项比较。
 2. **右上 `(b)` 通用音频理解与口语交互**：横轴 `MMAU`、纵轴 `VoiceBench`。闭源 `Qwen3.5-Omni-Plus` 与 `Gemini 3.1 Pro` 占据右上顶峰；开源 **`Qwen3-Omni-30B-A3B-Thinking`** 在 `VoiceBench` 达 `88.8` 紧逼闭源 `Gemini 2.5 Pro`（`89.6`），并与 `Instruct`（`77.5%, 85.5`）构成直觉听觉与多步交互的开源双锚点（闭源 `Flash` 报 `77.6% / 89.5`）。
 3. **左下 `(c)` `Seed-TTS-Eval` 零样本克隆双语前沿**：横纵双轴均反序（越右上错率越低）。留意带星标的 **`Human 真人`** 参考点与绿色箭头标注——**开源零样本克隆已反超人类朗读基线**，由最右上方的 Apache-2.0 双雄 `Qwen3-TTS-12Hz-1.7B` 与 `CosyVoice 3` 领跑前沿。
 4. **右下图 (d)** 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。
@@ -545,14 +549,14 @@ $$
 \tag{14-10}
 $$
 
-**4 候选手算微型演练**：以场景 D 会议转写为例，硬约束为私有化 + 商用合规 + WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx：
+**4 候选手算微型演练**：以场景 D 会议转写为例，硬约束为私有化 + 商用合规 + 八集 WER $\le 7.5\%$，目标为最小 WER + 最大 RTFx：
 
 | 候选方案 | 硬约束门禁检查 | WER ($\downarrow$) | RTFx ($\uparrow$) | 两步淘汰与前沿判定 |
 |---|---|---:|---:|---|
 | `GPT-4o-Transcribe` | **未过门禁**（云端违背私有化） | 5.80% | 500× | **第一步划掉（不可行）** |
-| `Whisper-large-v3` | 通过（本地 + MIT） | 7.44% | 146× | **第二步划掉**（被 `Parakeet-v2` 双指标严格压制） |
-| **Qwen3-ASR-1.7B** | 通过 | **5.59%** | 未测 | 保留错率记录，暂不参加二维排序 |
-| **`Parakeet-TDT-0.6B v2`** | 通过（本地 + CC-BY-4.0） | 6.05% | **3,386×** | **保留入前沿 $\mathcal{P}^*$**（吞吐最优） |
+| `Whisper-large-v3` | 通过（本地 + MIT） | 7.44% | 145.51× | **第二步划掉**（被 `Parakeet-v2` 双指标严格压制） |
+| **Qwen3-ASR-1.7B** | 八集 WER 待测 | N/A | N/A | 暂不判定通过，不参加两种排名 |
+| **`Parakeet-TDT-0.6B v2`** | 通过（本地 + CC-BY-4.0） | 6.05% | **3,386.02×** | **保留入前沿 $\mathcal{P}^*$**（吞吐最优） |
 
 ![图129 语音与全模态开源系统选型决策树（硬约束过滤 → Yes/No 分支拍板）](../figures/fig129_concept_selection_decision_tree.png)
 
@@ -560,7 +564,7 @@ $$
 
 1. **先过顶部深灰硬约束门禁**：四层许可、时延红线、显存上限与预算任意一项不达标即一票否决，不进入后续比较。
 2. **再沿左侧 `Yes` 支路（实时全双工 `TTFA < 350 ms`）下探**：问是否需要`端侧离线内存 < 8 GiB`？选 `Yes` 直接落入 **`Gemma 3n/4 Edge` / `MiniCPM-o + Mimi` 端侧实时方案**；选 `No` 再问`月呼量 > 30 万分是否自建`？选 `Yes` 走 **云端自建全双工（`Qwen2.5/3-Omni` 或 `Moshi + Mimi`，配 `vLLM-Omni` 解耦）**，选 `No` 走 **托管实时 API**（低量免运维起步，严查前缀缓存防 $O(K^2)$ 账单）。
-3. **最后看右侧 `No` 支路（专用离线/单任务）**：问核心任务是否为`流式 TTS 合成`？选 `Yes` 紧接着过`严格商用许可 Apache/MIT` 菱形——通过则落入 **`CosyVoice 3 / Qwen3-TTS` 配 MIT 水印 `AudioSeal`（零 Emilia-NC 污染）**，未通过则直接打入红框警示区（NC / 学术模型不可直接商用）；若非 TTS（转写/日志），直接落入最右叶 **`Qwen3-ASR`（精度王）/ `Parakeet-TDT`（吞吐王）/ `Whisper + pyannote` 私有化企业转写栈**。
+3. **最后看右侧 `No` 支路（专用离线/单任务）**：问核心任务是否为`流式 TTS 合成`？选 `Yes` 紧接着过`严格商用许可 Apache/MIT` 菱形——通过则落入 **`CosyVoice 3 / Qwen3-TTS` 配 MIT 水印 `AudioSeal`（零 Emilia-NC 污染）**，未通过则直接打入红框警示区（NC / 学术模型不可直接商用）；若非 TTS（转写/日志），直接落入最右叶 **`Qwen3-ASR` / `Parakeet-TDT`/ `Whisper + pyannote` 私有化企业转写栈**。
 
 <a name="sec-14-6-2"></a>
 
@@ -582,7 +586,7 @@ $$
 | **A. 低延迟商业客服**（`E14-12` S1） | 商用合规、TTFA $\le 400\ \mathrm{ms}$、成本 $\le \$0.08$/分、任务 $\ge 70\%$ | 淘汰失缓 `gpt-realtime-2.1`、PSTN 级联、NC `Freeze-Omni` | **`gemini-4-live`** / **`gpt-live-1.1`** / **自建 FP8 `vLLM-Omni`**（高呼量） | FDB v3 + $\tau^3$-Voice + JSON 校验 + 双声道裁判 |
 | **B. 离线手机端侧**（`E14-12` S2） | 商用合规、纯离线、内存 $\le 3.0\ \mathrm{GiB}$、单块 $\le 100\ \mathrm{ms}$ | 淘汰云端、6.5 GiB `MiniCPM-o 4.5`、NC `Qwen2.5-3B` | **`Sherpa(Parakeet+Kokoro)`** / **`Gemma 3n E2B`** / **`Gemma 4 Edge INT4`** | 手机热节流压测 + `T-Mimi` 末层 FP32 核查 |
 | **C. 商用多语配音 TTS**（`E14-13` S3） | 商用洁净（零 Emilia NC）、EN $\le 2.20\%$、ZH $\le 1.30\%$ | 淘汰 NC `F5-TTS`/`Voxtral-4B-TTS`、`CosyVoice 2`；48 kHz 连续候选三维被支配 | **`Qwen3-TTS-12Hz-1.7B`**（101 ms）/ **`CosyVoice 3`**（ZH 0.71%, Hard 5.66%） | 同面板 CMOS + `SIM-o` + 末端挂 MIT **`AudioSeal`** 水印 |
-| **D. 企业会议转写**（E14-13 S4） | 本地、满足授权条件、八集 WER ≤ 7.50% | 排除云端和不满足授权条件的方案。Qwen 缺速度，Whisper 被支配 | **Canary-Qwen-2.5B、Parakeet-TDT v2** | 同条件测速度，另测 cpWER 和 MER |
+| **D. 企业会议转写**（E14-13 S4） | 本地、满足授权条件、八集 WER ≤ 7.50% | 排除云端和不满足授权条件的方案。Qwen 缺同口径错率和速度，Whisper 被支配 | **Canary-Qwen-2.5B、Parakeet-TDT v2** | 同条件测速度，另测 cpWER 和 MER |
 
 > 场景 C 可把原生 48 kHz 输出另列为第四目标。AudioSeal 仅作水印实验示例。实际发行前须另行核对适用范围、标识要求和验证材料，包括所引用的 GB 45438-2025。场景 D 采集录音前还要核对访问控制与说话人同意。
 
@@ -1139,7 +1143,7 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 按式 `(14-10)` 审计以下两大场景各 6 个候选系统，区分硬约束淘汰项、被严格支配项与帕累托前沿 $\mathcal{P}^*$（可用 `chapter14_experiments.py` 核验）：
 
 - **场景 S3**：硬约束为商用合规、EN WER $\le 2.20\%$、ZH CER $\le 1.30\%$；优化 EN $\downarrow$、ZH $\downarrow$、TTFA $\downarrow$。候选：① `Qwen3-TTS-12Hz-1.7B`（商、1.24%、0.77%、101 ms）；② `CosyVoice-3-RL`（商、1.45%、0.71%、150 ms）；③ `48 kHz 连续流匹配候选`（商、1.84%、0.97%、180 ms）；④ `F5-TTS-Emilia`（非商、1.83%、1.56%、320 ms）；⑤ `Voxtral-4B-TTS`（非商、1.60%、1.10%、140 ms）；⑥ `CosyVoice-2`（商、2.57%、1.45%、150 ms）。
-- **场景 S4**：硬约束为商用合规、本地私有化、Open ASR WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① `Qwen3-ASR-1.7B+Pyannote-MIT`（商/本地、5.59%、RTFx 未测）；② `Canary-Qwen-2.5B+Pyannote-MIT`（商/本地、5.63%、418.28×）；③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT`（商/本地、6.05%、3386.02×）；④ `Whisper-large-v3+Pyannote-MIT`（商/本地、7.44%、145.51×）；⑤ `Parakeet-v2+Sortformer-NC`（非商/本地、6.05%、2800×）；⑥ `GPT-4o-Transcribe-Cloud`（商/云端、5.80%、500×）。
+- **场景 S4**：硬约束为商用合规、本地私有化、Open ASR 八集 WER $\le 7.50\%$；优化 WER $\downarrow$、RTFx $\uparrow$。候选：① `Qwen3-ASR-1.7B+Pyannote-MIT`（商/本地、八集 WER 与 RTFx 均待测）；② `Canary-Qwen-2.5B+Pyannote-MIT`（商/本地、5.63%、418.28×）；③ `Parakeet-TDT-0.6B-v2+Pyannote-MIT`（商/本地、6.05%、3386.02×）；④ `Whisper-large-v3+Pyannote-MIT`（商/本地、7.44%、145.51×）；⑤ `Parakeet-v2+Sortformer-NC`（非商/本地、6.05%、2800×）；⑥ `GPT-4o-Transcribe-Cloud`（商/云端、5.80%、500×）。
 
 <details>
 <summary>💡 提示</summary>
@@ -1158,7 +1162,7 @@ A 实测 `SIM-o = 0.7867 / SIM-r = 0.7911`；B 实测 `SIM-o = 0.6019 / SIM-r = 
 <details>
 <summary>✅ 最终答案</summary>
 
-- **场景 S4** 先排除云端与不满足题设授权要求的两项。余下四项中，Qwen3-ASR 缺少同条件 RTFx，另列为待测。Whisper 同时被 Canary 和 Parakeet v2 支配，后两者构成完整记录的前沿。若改为只比较 WER，则 Qwen3-ASR 的 5.59% 最低。
+- **场景 S4**。先排除云端与不满足题设授权要求的两项。Qwen3-ASR 缺少同口径的 WER 与 RTFx，无法确认是否满足八集错率约束。其余三项通过。Canary 和 Parakeet v2 都支配 Whisper，构成前沿。只比 WER 时，Canary 的 5.63% 最低。
 
 </details>
 

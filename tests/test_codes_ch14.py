@@ -289,7 +289,10 @@ class TestCh13LicenseAndParetoSelector(unittest.TestCase):
         scenarios = build_selection_scenarios()
         for name, sc in scenarios.items():
             res = pareto_frontier_select(sc["candidates"], sc["constraints"], sc["objectives"])
-            self.assertEqual(res["n_feasible"] + res["n_rejected"], res["n_total"], msg=name)
+            self.assertEqual(res["n_feasible"] + res["n_rejected"] + res["n_pending_constraints"],
+                             res["n_total"], msg=name)
+            self.assertFalse(set(res["pending_constraints"]) & set(res["feasible_names"]), msg=name)
+            self.assertFalse(set(res["pending_measurements"]) & set(res["pareto_names"]), msg=name)
             self.assertGreaterEqual(res["n_pareto"], 1, msg=name)
             # No Pareto candidate may appear in dominated_by
             for p_name in res["pareto_names"]:

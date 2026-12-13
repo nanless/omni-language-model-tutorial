@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../research_en/06_benchmarks_errata_and_licenses.md)
 
-> **手册定位与信息截止日（`2026-12-08`）**：本手册对应正文第 14 章、第 17 章与全书数据/选型体系，采用 **`2026-12-08`** 核验截止口径，集中托管五项全书唯一权威查阅资产：**§0 初学者 60 秒速查入口**、严格单行单实体拆包的 **§1A 88 项权威语料**与 **§1B 88 项评测基准**、**§2 十大闭源技术报告与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
+> **手册定位与信息截止日（`2026-12-08`）**：本手册对应正文第 14 章、第 17 章与全书数据/选型体系，采用 **`2026-12-08`** 核验截止口径，集中托管五项全书唯一权威查阅资产：**§0 初学者 60 秒速查入口**、严格单行单实体拆包的 **§1A 88 项权威语料**与 **§1B 88 项评测基准**、**§2 十个闭源家族（17 套系统）与 2026-12 定量榜单快照**、绑定 [`SOURCES.lock.json`](../SOURCES.lock.json) 的 **§3 四层许可审计与 `L01`–`L25` 高危陷阱**，以及 **§4 全书取证级勘误与 21 项 CI 禁用门禁总账**。
 >
-> **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`** 与 **`[B-官方文档与论文]`**；全部编号经 `2026-12-08` 官方 arXiv/DOI/模型卡一手核验，未公开商业参数标注“未公开”，跨文献未覆盖格统一留 `—`。
+> **证据说明**。按[索引](README.md)区分源码、报告与官方文档。编号用于定位文献。复核具体结论时，还要检查对应表格、版本和评测条件。未报告的结果标为 `—`。
 
 ---
 
@@ -16,7 +16,7 @@
 
 | 赛道 | 首选必跑防饱和基准 | 商用安全开源标杆（Apache-2.0 / MIT / CC-BY） | 闭源参考上限 | 第一避坑提示 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ASR 转写** | Open ASR（2026 9 集含 `URGENT24`）+ 中文 4 集 | `Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 8 集与 9 集差 `+0.5–1.8 pp`，不跨版混比 |
+| **ASR 转写** | Open ASR（2026 9 集含 `URGENT24`）+ 中文 4 集 | `Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3` | `Voxtral Transcribe 3` / `Scribe v3` | 经典八集、6 月七集与 12 月九集分开比较 |
 | **零样本 TTS** | `Seed-TTS-Eval` + `CV3-Eval` + `TTSDS2` | `Qwen3-TTS-12Hz-1.7B`、`CosyVoice 3`、`Kokoro-82M` | `MiniMax Speech 2.6` / `Eleven v4` | 避开原版 Emilia NC 权重（`L05`）；只认 `SIM-o` |
 | **神经编解码** | `LibriSpeech test-clean` + `MUSHRA` | `MOSS-Audio-Tokenizer`、`Qwen-TTS-12Hz`、`Mimi`、`NeuCodec` | — | 锁定同码率与严格因果延迟（如 80 ms） |
 | **音频理解推理** | `MMAU-Pro` + `MMAR` + `HalluAudio` | `Qwen3-Omni-30B-A3B`、`Fun-Audio-Chat-30B-A3B`、`MiniCPM-o 4.5` | `Qwen3.5-Omni-Plus` / `Gemini 3.1 Pro` | 标清 `MMAU v05.15.25` 版本并加纯文本消融 |
@@ -365,18 +365,22 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 #### 矩阵 A：ASR 开源榜单（HF Open ASR 经典 8 集 vs. 2026 9 集与中英同框）
 
-下表严格区分**经典 8 集**（`arXiv:2510.06961`）与 **2026 修订 9 集**（`v1.18.0`，新增 `URGENT24` 含噪赛道，同模型均 WER 普遍上移 `+0.5–1.8 pp`），未公布交集标 `—`，同步 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)：
+经典八集（[表 3](https://arxiv.org/html/2510.06961v1)）包括 AMI、Earnings22、GigaSpeech、LibriSpeech 的 clean 与 other、SPGISpeech、TED-LIUM v3 和 VoxPopuli。新版替换了部分集合，引入 URGENT24 与 Voice Arena Monsoon。
+
+[移除 TED-LIUM v3](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard/blob/main/init.py)后，[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)在 2026 年 6 月 26 日列出七项 WER。按 AMI、Earnings22、GigaSpeech、LibriSpeech clean 与 other、SPGISpeech、VoxPopuli 的顺序，`(9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7 ≈ 5.59%`。这个均值不参加两版排名。新版测速用的七个公开集也不同。
+
+[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 的 WER 均值覆盖九个集合，其中两个不公开。单卡 H200 的 RTFx 只合并七个公开集计速。[IBM 表 6](https://arxiv.org/html/2609.20104v1) 另用单卡 H100、批量 128、贪心解码和第一阶段检查点。两条 Granite 速度记录的差异不能单独归因于硬件。
 
 | 模型（参数量） | 架构 | 经典 8 集 WER (%) $\downarrow$ | 2026 9 集 / `URGENT24` (%) $\downarrow$ | RTFx $\uparrow$ | 许可与中英同框备注 |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**（7 集 4.39） | 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
-| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | —（7 语版 7 集 **5.51**） | 7.41 / 11.79（EN-v1 上榜版） | 七集 13,715 / 九集 21,435 | `arXiv:2609.20104`，Apache-2.0；论文 7 集 robust FT 5.72% |
-| **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | **5.59** | 6.15 / 9.93 | 九集 H200 836（0.6B 达 2,000×） | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
-| **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
-| **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.85 | — | 31.0 | 早期大模型解码器参照，已被 Granite 5.0 TurboCTC 超越 |
-| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | 八集 v2 3,386.02、v3 3,332.74 / 九集 v3 14,320 | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
-| **Microsoft Phi-4-Multimodal**（5.6B） | Conformer / MoLoRA | 6.14 | — | — | **MIT** |
-| **OpenAI Whisper-large-v3 / turbo**（1.55B / 809M） | Transformer Enc-Dec | 7.44 / 7.83 | 8.24 / 13.73（v3） | 146 / 471（turbo 200） | **MIT**；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
+| **Cohere Transcribe 2**（2.0B / Nano） | Enc-Dec | — | **4.97** / **6.77**，Nano 5.77 / 9.82 | H200 8,718 / **20,472** | Apache-2.0；2026 9 集与抗噪前沿领跑 |
+| **IBM Granite Speech 5.0 TurboCTC**（470M） | Conformer / TurboCTC | — | 7.41 / 11.79（EN-v1 上榜版） | H100 13,715 / H200 21,435 | `arXiv:2609.20104`，Apache-2.0；[七语版](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc)七集均值 5.51%，论文表 3 稳健微调 5.72% |
+| **Qwen3-ASR-1.7B**（1.7B） | AuT / Qwen3 LLM | — | 6.15 / 9.93 | H200 836 | Apache-2.0；LS-other **3.38%** / AISHELL-2 **2.71%** / SpeechIO **2.88%**（`2601.21337`） |
+| **NVIDIA Canary-Qwen-2.5B**（2.5B） | FastConformer / Qwen | 5.63 | — | A100 418.28 | **CC-BY-4.0**（商用洁净 8 集 LLM 混合 ASR 标杆） |
+| **IBM Granite-Speech-3.3-8B**（8B） | Conformer / Granite | 5.74 | — | A100 145.42 | 经典八集记录 |
+| **NVIDIA Parakeet-TDT-0.6B**（v2 / v3） | FastConformer / TDT | 6.05 / 6.32 | — / 6.95（`URGENT24` 11.50） | A100 v2 3,386.02、v3 3,332.74 / H200 v3 14,320 | **CC-BY-4.0**；v3 扩至 25 欧语（H200 实测 `14,320×`） |
+| **Microsoft Phi 4 Multimodal Instruct**（5.6B） | Conformer / MoLoRA | 6.02 | — | A100 151.1 | **MIT** |
+| **OpenAI Whisper-large-v3**（1.55B） | Transformer Enc-Dec | 7.44 | 8.24 / 13.73 | A100 145.51 / H200 471 | **MIT**；v3 同框 LS-other 3.97% / AISHELL-2 5.06% / SpeechIO 7.56% |
 
 中文四集同框架按 AISHELL-1/2 与 WenetSpeech 两子集均值 CER 计（源 `2501.14350` 与 `2603.10420`）：**`FireRedASR2-LLM` 2.89%**、`FireRedASR-LLM (8.3B)` **3.05%**、`FireRedASR-AED (1.1B)` **3.18%**、`Seed-ASR` **3.33%**、`SenseVoice-L` **4.47%**、`Paraformer-Large` **4.56%**、`Whisper-large-v3` **9.86%**。
 

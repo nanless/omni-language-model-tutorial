@@ -233,21 +233,21 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 ### 5.1.5 2025～2026 工业与开源前沿谱系（协议分栏与架构锚点）
 
-在选型之前，先确立一条核心认知：**不存在“一个模型通吃所有 ASR 场景”**。2026 年 12 月 Open ASR Leaderboard 存在两套不可跨口径混比的评测协议：传统 **Legacy 8-Set**（含 LibriSpeech，对应图 26 与 `E05-05`）以及 **2026 9-Set（v1.18.0）**——后者退役 LibriSpeech 并引入强噪远场 **URGENT24** 与 2 个私有集，常令同一模型 WER 抬高 $+0.5\sim 1.8$ 个百分点（如 `Qwen3-ASR-1.7B` 由 `5.59%` 升至 `6.15%`）。完整多榜单拆解归口 [手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
+图 26 与 `E05-05` 从[经典八集实验表 3](https://arxiv.org/html/2510.06961v1)选取六款模型。[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)上的 `5.59%` 是 2026 年 6 月七集均值，不能参加经典八集或 12 月九集排名。参见[手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
 
-下表按“每模型只报 1 项同口径主 WER + 主力 RTFx + 简短商用许可”原则，浓缩四大架构路线的帕累托锚点：
+读表时先看 WER 采自哪一版测试集，再看吞吐在哪种硬件上测得。12 月 H200 的吞吐只覆盖新版中的七个公开集。
 
-| 模型锚点（参数） | 架构路线 | 同口径 WER（% $\downarrow$） | 吞吐 $\mathrm{RTFx}$ | 商用许可与定位 |
+| 模型锚点（参数） | 架构路线 | 套件与 WER（% $\downarrow$） | 吞吐 $\mathrm{RTFx}$ | 商用许可与定位 |
 |---|---|---|---|---|
 | **Cohere Transcribe 2**（2B / 450M） | FastConformer + 轻 AED | 9-Set: **4.97** | $8{,}718\times$（H200） | Apache-2.0；14 语新协议榜首 |
 | **Granite 5.0 TurboCTC**（470M） | 金字塔 Conformer + CTC | 9-Set: 7.41 | **$21{,}435\times$**（H200） | Apache-2.0；极速非自回归（`2609.20104`） |
-| **Qwen3-ASR-1.7B**（含 0.6B） | AuT 编码器 + Qwen3 | 8-Set: **5.59** | 八集未测，九集 $836\times$（H200） | Apache-2.0；30 语与 22 中文方言（`2601.21337`） |
-| **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418\times$（A100） | CC-BY-4.0；历史 8-Set 前沿（`L04`） |
-| **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.85 | $31\times$（A100） | Apache-2.0；旧代大模型对照（`2505.08699`） |
-| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386\times$（A100） | CC-BY-4.0；无幻觉跳帧英文标杆（`2304.06795`） |
-| **Whisper-large-v3**（1.55B） | 32 编 32 解 AED | 8-Set: 7.44 | $146\times$（A100） | MIT；99 语经典开源基线（`2212.04356`） |
+| **Qwen3-ASR-1.7B** | AuT 编码器 + Qwen3 | 9-Set: 6.15 | $836\times$（H200） | Apache-2.0，30 语与 22 中文方言（`2601.21337`） |
+| **Canary-Qwen-2.5B** | FastConformer + Qwen3 | 8-Set: **5.63** | $418.28\times$（A100） | CC-BY-4.0；历史 8-Set 前沿（`L04`） |
+| **Granite-Speech-3.3-8B** | Conformer + 8B LLM | 8-Set: 5.74 | $145.42\times$（A100） | Apache-2.0；旧代大模型对照（`2505.08699`） |
+| **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386.02\times$（A100） | CC-BY-4.0；跳帧转写示例（`2304.06795`） |
+| **Whisper-large-v3**（1.55B） | 32 编 32 解 AED | 8-Set: 7.44 | $145.51\times$（A100） | MIT；99 语经典开源基线（`2212.04356`） |
 
-> 注：上表 `Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）依托百万小时 **Granary**（`2505.13404`）扩至 25 门欧洲语言（H200 吞吐达 `14,320×`）。全部逐集分项得分详见 `HB-06`。
+> 注：上表 `Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）依托百万小时 **Granary**（`2505.13404`）扩至 25 门欧洲语言（其中 Parakeet v3 在 H200 七公开集上的吞吐为 `14,320×`）。分集口径详见 `HB-06`。
 
 对于初学者，与其硬背数十个模型名，不如按**四大生产场景**记住生态分工：
 
@@ -260,9 +260,9 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 **三步读懂图 26**（严格同口径对应 `E05-05`）：
 
-1. **先看左栏 `(a)` Open ASR Legacy 8-Set 精度排名**：条越短越准（`← WER 越低越准`）。`Qwen3-ASR-1.7B`（`5.59%`）领跑，`Canary-Qwen-2.5B`（`5.63%`）、`Granite-Speech-3.3-8B`（`5.85%`）、`Parakeet-TDT-0.6B v2`（`6.05%`）与 `Phi-4-Multimodal`（`6.14%`）构成第一梯队，整体领先经典 `Whisper-large-v3`（`7.44%`）近 $2$ 个百分点。
-2. **再看右栏 `(b)` 对数刻度帕累托前沿**：注意纵轴反转向上更准、横轴 $\mathrm{RTFx}$ 取对数向右更快（`↗ 右上更优`）。`Granite-Speech-3.3-8B` 虽然精度不俗（`5.85%`），却落在最左侧 `31×` 位置；绿色虚线前沿由 `Canary-Qwen-2.5B`（`418×`）与 `Parakeet-TDT v2`（`3,386×`，较 Whisper-v3 快 **$23.27\times$**）联手定义，直观呈现轻量 TDT 相对 8B 大模型逾百倍的吞吐代差。
-3. **最后核对右栏左上灰框的协议警示**：`2026 9-Set 新协议（不可跨口径直比）` 中，紧凑 AED `Cohere Transcribe 2`（`4.97%`, `8,718×`）与非自回归 `Granite 5.0 TurboCTC`（`21,435×`）已把边界推向新高度——这印证了同一工程铁律：纯大模型解码并未在所有吞吐与精度维度上取代声学专精架构。
+1. **看左栏 (a) 的六根柱**。WER 越低越好。Canary-Qwen-2.5B 的 `5.63%` 是这六款中的最低值，随后是 Granite Speech 3.3 8B 的 `5.74%` 和 Phi 4 Multimodal Instruct 的 `6.02%`。Canary 与 Whisper-large-v3（`7.44%`）相差 1.81 个百分点。
+2. **看右栏 (b) 的取舍**。纵轴反转，越高越准。横轴 RTFx 取对数，越靠右批量处理越快。Canary（`418.28×`）与 Parakeet v2（`3,386.02×`）构成六款模型的前沿。Parakeet v2 的吞吐约为 Whisper-large-v3（`145.51×`）的 23.27 倍。
+3. **核对灰框中的评测条件**。[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 报告 Cohere Transcribe 2 的九集平均 WER 为 `4.97%`。Cohere 的 `8,718×` 和 Granite TurboCTC 的 `21,435×` 都只在单卡 H200 上合并七个公开集计速。不要与早期 A100 记录混排。
 
 ---
 
@@ -858,13 +858,13 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 **题目**：完成以下两项率域与选型核算：
 
 - （1）跟踪 $100.0\ \mathrm{Hz}$ 梅尔谱经 $2\times$ 卷积下采样、再经 $4\times$ 或 $8\times$ 适配器压缩后的帧率，计算 $30\ \mathrm{s}$ 音频送入 LLM 的 token 数（式 (5-9)）；
-- （2）在 Open ASR Legacy 8-Set 的 6 款带测速模型 `(WER%, RTFx)` 集合——`Canary-Qwen-2.5B (5.63, 418.28)`、`Granite-Speech-3.3-8B (5.85, 31.0)`、`Parakeet-TDT-0.6B-v2 (6.05, 3386.02)`、`Parakeet-TDT-0.6B-v3 (6.32, 3332.74)`、`Whisper-large-v3 (7.44, 145.51)`、`Whisper-v3-turbo (7.83, 200.0)`——中筛选出帕累托前沿，并计算 Parakeet v2 相对 Whisper-large-v3 的速度倍率。
+- （2）在 Open ASR Legacy 8-Set 的 6 款带测速模型 `(WER%, RTFx)` 集合——`Canary-Qwen-2.5B (5.63, 418.28)`、`Granite-Speech-3.3-8B (5.74, 145.42)`、`Parakeet-TDT-0.6B-v2 (6.05, 3386.02)`、`Parakeet-TDT-0.6B-v3 (6.32, 3332.74)`、`Whisper-large-v3 (7.44, 145.51)`、`Phi-4-Multimodal-Instruct (6.02, 151.1)`——中筛选出帕累托前沿，并计算 Parakeet v2 相对 Whisper-large-v3 的速度倍率。
 
 <details>
 <summary>💡 提示</summary>
 
 - **破题直觉**：帕累托支配指“存在另一款模型同时做到 WER 更低（或相等）且 RTFx 更高（或相等），且至少一项严格占优”。画在图 26(b) 里就是右上边界上的点。
-- **常见误区**：`Granite-Speech-3.3-8B`（5.85%, 31×）虽比 Parakeet 更准，但被 `Canary-Qwen-2.5B`（5.63%, 418.28×）在精度和速度两项上**同时支配**，因此不在前沿上！
+- **常见误区**。Granite Speech 3.3 8B（`5.74%`，`145.42×`）虽比 Parakeet v2 更准，但 Canary（`5.63%`，`418.28×`）在两项上都胜过 Granite，所以 Granite 不在前沿。
 
 </details>
 
@@ -878,7 +878,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details>
 <summary>✅ 最终答案</summary>
 
-- **Step 2（帕累托筛选）**：`Canary-Qwen-2.5B` 同时支配 `Granite-3.3-8B`、`Whisper-v3` 与 `Whisper-v3-turbo`；`Parakeet-TDT-0.6B-v2` 同时支配 `v3`。因此帕累托前沿仅含 **`Canary-Qwen-2.5B`** 与 **`Parakeet-TDT-0.6B-v2`** 两款模型。
+- **Step 2（帕累托筛选）**。Canary-Qwen-2.5B 同时支配 Granite Speech 3.3 8B、Phi 4 Multimodal Instruct 和 Whisper-large-v3。Parakeet v2 支配 v3。前沿只含 **Canary-Qwen-2.5B** 与 **Parakeet-TDT-0.6B-v2**。
 - **Step 3（吞吐倍率）**：$3{,}386.02 / 145.51 = \mathbf{23.27\times}$。
 
 </details>
