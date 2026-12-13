@@ -1,0 +1,86 @@
+<section id="source-search" aria-labelledby="search-title">
+  <style>
+    #source-search{margin:1rem auto 2.5rem; color:var(--ink,#173d42); line-height:1.55; max-width:65rem}
+    #source-search nav, #source-search form{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-block:1rem}
+    #source-search nav{justify-content:space-between}
+    #source-search h1{margin:1rem 0 .6rem;font-size:clamp(1.6rem,4vw,2.25rem)}
+    #source-search :is(input,select,button){padding:.65rem .8rem;border-radius:6px;border:1px solid #598185;color:#13393e;background:#fff;font:inherit;max-width:100%}
+    #source-search input{min-width:0;flex:2 1 16rem}
+    #source-search button{cursor:pointer;background:#145960;color:white;border-color:#145960}
+    #source-search button:disabled{cursor:default;background:#e6ebeb;color:#516267;border-color:#b5c6c6}
+    #source-search :focus-visible{outline:3px solid #bf6714;outline-offset:3px}
+    #source-search article{border-top:1px solid #bbcbca;padding-block:1.1rem;overflow-wrap:anywhere}
+    #source-search h3{margin:.2rem 0;font-size:1.06rem;line-height:1.45}
+    #source-search article p{margin:.5rem 0;line-height:1.6}
+    #source-search small{font: .85rem/1.5 ui-monospace,monospace;color:#38626a}
+    #source-search sup{font-family:inherit}
+    #source-search .where{font-size:.9rem;color:#485e65}
+    #source-search a{color:#126270;text-decoration:underline;text-underline-offset:3px}
+  </style>
+  <nav aria-label="课程 / Courses"><a href="../site/index.html">← 中文课程</a><a href="../site_en/index.html">English course →</a></nav>
+  <h1 id="search-title">查找原始依据 · Source finder</h1>
+  <p>查模型、题号、论文版本或指标。核查结论仅适用于所列命题。矩阵里的历史值和补核值可能来自不同条件，空值不代表零。</p>
+  <p lang="en">Search model names, exercise IDs, paper versions or metrics. Each finding has a limited scope. Check the conditions before comparing values. A blank cell has no score.</p>
+  <form role="search">
+    <input id="terms" type="search" aria-label="检索 / Search" placeholder="B46 · WorldSense · 2510.07978" autocomplete="off">
+    <select id="kind" aria-label="类型 / Category">
+      <option value="">全部 / All</option>
+      <option value="claim">命题 / Claims</option>
+      <option value="paper">论文 / Papers</option>
+      <option value="catalog">语料与基准 / Catalog</option>
+      <option value="matrix">评测字段 / Matrix fields</option>
+    </select>
+    <button type="reset">重置 / Reset</button>
+  </form>
+  <nav aria-label="结果分页 / Results">
+    <button id="prev" type="button">← 上页 / Prev</button>
+    <output id="found" role="status" aria-live="polite"></output>
+    <button id="next" type="button">下页 / Next →</button>
+  </nav>
+  <div id="readings"></div>
+  <noscript>可从下方说明打开原始文件。Open the data files in the guide below.</noscript>
+  <script id="source-data" type="application/json">SOURCE_RECORDS</script>
+  <script>
+  (() => {
+    const get = id => document.getElementById(id)
+    const rows = JSON.parse(get('source-data').textContent)
+    const index = rows.map(r => r.join(' ').toLowerCase())
+    const query = get('terms'), kind = get('kind'), list = get('readings')
+    const size = 10
+    let page = 0
+    function render() {
+      const words = query.value.trim().toLowerCase().split(/\s+/)
+      const matches = rows.filter((r, i) => (!kind.value || r[0] === kind.value) && words.every(w => index[i].includes(w)))
+      const start = page * size
+      get('found').textContent = matches.length ? (start+1)+'–'+Math.min(start+size,matches.length)+' / '+matches.length : '无匹配项 / No matches'
+      get('prev').disabled = page === 0
+      get('next').disabled = start+size >= matches.length
+      list.replaceChildren()
+      for (const [category,title,status,description,limit,source,locator,location] of matches.slice(start,start+size)) {
+        const article = document.createElement('article')
+        function add(tag, text) {
+          const child = document.createElement(tag)
+          child.textContent = text
+          article.append(child)
+          return child
+        }
+        add('small', category+' · '+status)
+        add('h3',title)
+        add('p',description)
+        if (limit) add('p',limit)
+        if (location) add('p',location).className='where'
+        if (source.startsWith('https://')) add('a',locator || source).href=source
+        else if (locator) add('p',locator)
+        list.append(article)
+      }
+    }
+    for (const control of [query,kind]) control.addEventListener('input', () => {page=0;render()})
+    query.form.addEventListener('submit', e => {e.preventDefault();page=0;render()})
+    query.form.addEventListener('reset', () => {page=0;setTimeout(render,0)})
+    get('prev').onclick = () => {page--;render()}
+    get('next').onclick = () => {page++;render()}
+    query.value = new URLSearchParams(location.search).get('q') || ''
+    render()
+  })()
+  </script>
+</section>

@@ -17,6 +17,7 @@ GUIDES = {
     "learning-path": ("zh-CN", "四站练习"),
     "learning-path-en": ("en", "Four checkpoints"),
     "audio-listening": ("zh-CN", "试听与配对盲听"),
+    "evidence-review": ("zh-CN", "查找原始依据 · Source finder"),
     "replay-duplex": ("zh-CN", "双工音频回放"),
 }
 
@@ -101,6 +102,10 @@ def stage(directory: Path) -> None:
     patterns = (
         "requirements.txt", "THIRD_PARTY.md", "LICENSE", "LICENSE-DOCS", "docs/source-authority.md",
         *(f"docs/{stem}.md" for stem in GUIDES),
+        "scripts/review_evidence.py", "scripts/paper_readings.py", "scripts/benchmark_evidence.py",
+        "scripts/review_benchmark_cells.py", "reports/catalog_readings.tsv", "reports/benchmark_sources.json",
+        "reports/benchmark_followup.tsv", "reports/reference_titles.json", "reports/paper_readings.tsv",
+        "reports/claim_readings.json", "reports/upstream_readings.json", "docs/benchmark-sources.md",
         "scripts/__init__.py", "scripts/learning_path.py", "scripts/listening_panel.py",
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
@@ -122,6 +127,17 @@ def stage(directory: Path) -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, dest)
 
+    # The offline review commands need the authored Markdown at its original line numbers.
+    manifest = json.loads((directory / "scripts/book_manifest.json").read_text(encoding="utf-8"))
+    for name, root in (("chapters", "chapters"), ("research_handbooks", "codes/chapters/ch00/research")):
+        for doc in manifest[name]:
+            if Path(doc["file"]).name != doc["file"] or not doc["file"].endswith(".md"):
+                raise ValueError(f"Invalid reading path: {doc['file']}")
+            for suffix in ("", "_en"):
+                relative = Path(root + suffix) / doc["file"]
+                (directory / relative).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / relative, directory / relative)
+
     # Ship only declared recordings. Other local audio and panel responses stay private.
     audio = Path("assets/audio/real_voice")
     manifest = json.loads((directory / audio / "MANIFEST.json").read_text(encoding="utf-8"))
@@ -139,8 +155,11 @@ def stage(directory: Path) -> None:
         body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
         body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
                       r'href="../site/research/\1.html', body)
-        if stem == "replay-duplex":
+        if stem in {"replay-duplex", "evidence-review"}:
             body = body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
+        if stem == "evidence-review":
+            from scripts.evidence_search import index_rows, render_search
+            body = render_search(index_rows()) + body
         (directory / "docs" / (stem + ".html")).write_text(
             f'<!doctype html><html lang="{language}"><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
