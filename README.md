@@ -4,7 +4,7 @@
 
 [![Cutoff: 2026-12-08](https://img.shields.io/badge/Cutoff-2026--12--08-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
 
-一套面向初学者、算法研究者与实时语音系统工程师的双语开源系统教材、零 GPU 实验台与交互式课程站，承袭《麦克风阵列信号处理》由浅入深、公式零跳步的写作体例。初学语音与全模态大模型时，你可以先在浏览器里亲耳听一听低码率压缩怎样抹平普通话四声、感受“对讲机式级联”与“电话式全双工”超过一秒的响应差距，再用 **15 分钟入门前哨**在普通笔记本上跑通第一个纯 NumPy 实验。
+一套面向初学者、算法研究者与实时语音系统工程师的双语开源系统教材、零 GPU 实验台与交互式课程站，承袭《麦克风阵列信号处理》由浅入深、公式零跳步的写作体例。初学语音与全模态大模型时，你可以先在浏览器里亲耳听一听低码率压缩怎样抹平普通话四声、比较实验室 4 中级联与全双工的模拟首响时间（1,150 ms 和 320 ms，相差 830 ms），再用 **15 分钟入门前哨**在普通笔记本上跑通第一个纯 NumPy 实验。
 
 全书按四级数学阶梯循序展开：第 0 章线性补齐声学采样、时频分析、Transformer、量化与流匹配底座，附录 C 按需查阅；正文贯通**听觉前端与神经编解码、多流全模态主干、识别合成与音视频生成、全双工 Voice Agent、数据预训练与音频强化学习、流式端侧部署**，并延伸至五大跨学科前沿专题。
 
@@ -27,7 +27,7 @@
 
 不装 Python 也不下载模型权重，直接在浏览器里先用耳朵听懂语音与全模态大模型最常遇到的物理瓶颈：
 
-- **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**：先听出问题，再读原理。展区收录四类高频线上事故的直接对比——① 流式分块硬切“咔哒”爆音 vs. 平滑重叠拼接（[第 3 章](chapters/03_neural-codecs-tokenizers.md#sec-3-5)）；② 双声道全双工中轻声附和“嗯”保流 vs. 真实插话 150 ms 收声（[第 11 章](chapters/11_full-duplex-dialogue.md#sec-11-2)）；③ 声码器全 4 比特量化（INT4）金属电流声 vs. 末层高精度保护（[第 13 章](chapters/13_streaming-serving-edge.md#sec-13-3)）；④ 普通话四声保留 vs. 极低码率拉平坍塌（[第 19 章](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)）。
+- **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**。请先调低音量。依次比较[分块接缝（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-5)、[附和与打断的预设响应（第 11 章）](chapters/11_full-duplex-dialogue.md#sec-11-2)、[声码器内部与尾段位宽从 4/4 变为 8/32 位（第 13 章）](chapters/13_streaming-serving-edge.md#sec-13-3)、[普通话四声与 192 Hz 固定基频（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)。
 - **全书 18 章 112 段确定性试听目录**：除首页 4 组精选外，其余 104 段对照 WAV 按主题内嵌在各章正文中，覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学，按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 - **半双工级联（1150 ms）vs. 原生全双工（320 ms，快 3.59×）时序机制一览**（配套 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 与[第 11～12 章](chapters/11_full-duplex-dialogue.md)）：
 
@@ -79,7 +79,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 | **核心听觉与发声任务** | 如何做好流式转写、同声传译、零样本克隆、情感声学推理与音乐/音视频生成？ | LLM-ASR 与流式换能器、流匹配语音合成（OT-CFM）、声学思维链与音视频联合扩散 | [05](chapters/05_asr-translation-speaker.md) · [06](chapters/06_tts-speech-generation.md) · [07](chapters/07_audio-understanding-reasoning.md) · [08](chapters/08_music-sfx-av-generation.md) |
 | **全双工对话与 Voice Agent** | 如何在边听边说时区分附和“嗯”与真实插话，并把响应压到约 300 ms？ | 五态全双工控制、语义端点预测、WebRTC 传输、打断历史回滚与每分钟成本核算 | [第 11 章](chapters/11_full-duplex-dialogue.md) · [第 12 章](chapters/12_voice-agent-engineering.md) |
 | **数据预训练、RL 与端侧部署** | 怎么清洗语料防“语音税”遗忘、用强化学习提质，并塞进单卡或手机？ | 多模态预训练与防遗忘微调、音频强化学习（GRPO/DiffRO）、阶段解耦推理与异构量化 | [第 9 章](chapters/09_data-engineering-and-multimodal-pretraining.md) · [第 10 章](chapters/10_sft-preference-and-audio-rl.md) · [第 13 章](chapters/13_streaming-serving-edge.md) |
-| **客观评测、安全与跨学科前沿** | 如何避开刷榜陷阱与许可雷区，并延伸到麦克风阵列、水印与垂直声学？ | 四条评测红线与选型决策树、空间阵列衔接、无 Tokenizer 扩散、潜空间水印与声调/临床声学 | [13](chapters/14_evaluation-benchmarks-selection.md) · [14](chapters/15_spatial-array-enhancement-bridge.md) · [15](chapters/16_continuous-and-diffusion-audio-lm.md) · [16](chapters/17_safety-watermarking-privacy.md) · [17](chapters/18_embodied-av-avatars-gui-agents.md) · [18](chapters/19_clinical-neuro-and-scientific-acoustics.md) |
+| **客观评测、安全与跨学科前沿** | 如何避开刷榜陷阱与许可雷区，并延伸到麦克风阵列、水印与垂直声学？ | 四条评测红线与选型决策树、空间阵列衔接、无 Tokenizer 扩散、潜空间水印及临床与科学声学 | [14](chapters/14_evaluation-benchmarks-selection.md) · [15](chapters/15_spatial-array-enhancement-bridge.md) · [16](chapters/16_continuous-and-diffusion-audio-lm.md) · [17](chapters/17_safety-watermarking-privacy.md) · [18](chapters/18_embodied-av-avatars-gui-agents.md) · [19](chapters/19_clinical-neuro-and-scientific-acoustics.md) |
 
 ---
 
@@ -100,13 +100,15 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 | **前端、编解码与多流主干** | 第 2～4 章 | 时频前端与自监督编码、离散神经编解码与因果声码、多流排布与全模态主干 | [02 前端与 SSL](chapters/02_acoustic-frontends-ssl.md) · [03 神经编解码](chapters/03_neural-codecs-tokenizers.md) · [04 全模态主干](chapters/04_multistream-omni-architectures.md) |
 | **核心听觉与发声任务** | 第 5～8 章 | 流式 ASR 与同声传译、零样本语音合成与对话发声、音频推理与可解释性、音乐与音视频生成 | [05 识别与同传](chapters/05_asr-translation-speaker.md) · [06 语音合成](chapters/06_tts-speech-generation.md) · [07 理解与推理](chapters/07_audio-understanding-reasoning.md) · [08 音乐与 AV](chapters/08_music-sfx-av-generation.md) |
 | **全双工、数据、RL 与工程** | 第 9～14 章 | 数据与预训练、微调与强化学习、双工对话、智能体、部署与评测 | [09 数据预训练](chapters/09_data-engineering-and-multimodal-pretraining.md) · [10 微调与 RL](chapters/10_sft-preference-and-audio-rl.md) · [11 全双工](chapters/11_full-duplex-dialogue.md) · [12 Voice Agent](chapters/12_voice-agent-engineering.md) · [13 流式与端侧](chapters/13_streaming-serving-edge.md) · [14 评测选型](chapters/14_evaluation-benchmarks-selection.md) |
-| **五大前沿专题与附录** | 第 15～19 章、附录 A/B/C | 空间阵列衔接、连续与扩散音频 LM、安全水印、数字人与具身 AV、多语声调与临床声学；符号/排障/高阶数学 | [15 空间阵列](chapters/15_spatial-array-enhancement-bridge.md) · [16 连续与扩散](chapters/16_continuous-and-diffusion-audio-lm.md) · [17 安全水印](chapters/17_safety-watermarking-privacy.md) · [18 具身 AV](chapters/18_embodied-av-avatars-gui-agents.md) · [19 垂直声学](chapters/19_clinical-neuro-and-scientific-acoustics.md) · [附录 A](chapters/20_appendix-symbols-math.md) · [附录 B](chapters/21_appendix-guide.md) · [附录 C](chapters/22_appendix-advanced-math.md) |
+| **五大前沿专题与附录** | 第 15～19 章、附录 A/B/C | 空间阵列衔接、连续与扩散音频 LM、安全水印、数字人与具身 AV、临床、神经与工业声学；符号/排障/高阶数学 | [15 空间阵列](chapters/15_spatial-array-enhancement-bridge.md) · [16 连续与扩散](chapters/16_continuous-and-diffusion-audio-lm.md) · [17 安全水印](chapters/17_safety-watermarking-privacy.md) · [18 具身 AV](chapters/18_embodied-av-avatars-gui-agents.md) · [19 垂直声学](chapters/19_clinical-neuro-and-scientific-acoustics.md) · [附录 A](chapters/20_appendix-symbols-math.md) · [附录 B](chapters/21_appendix-guide.md) · [附录 C](chapters/22_appendix-advanced-math.md) |
 | **源码与工程实战手册** | `HB-00`–`HB-07`（8 篇） | 编解码与模型源码剖析、GPU 训练与 RL 配方、流式 Serving 与端侧部署、练习音频总表、榜单许可与端到端毕业实战 | [HB-00 总索引](codes/chapters/ch00/research/README.md) · [HB-01](codes/chapters/ch00/research/01_codecs_and_tokenizers.md) · [HB-02](codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) · [HB-03](codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) · [HB-04](codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) · [HB-05](codes/chapters/ch00/research/05_exercises_audio_and_labs.md) · [HB-06](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) · [HB-07 毕业实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) |
 
 全站统一采用四条阅读轨道（详细分周步骤与双背景自检表见[全书导读第 3 节](chapters/00_overview.md)与[附录 B §21.1](chapters/21_appendix-guide.md#sec-21-1)）：
 
+试做[四站练习](docs/learning-path.md)。从第一组音频帧到迟到的查单结果、反讽请求和鸟鸣，每次只改一个条件，再核对预测。
+
 - **Track A · 周末全景速览**（`6～8 小时`）：面向架构师、技术负责人与想先看全局的读者。跑通[入门前哨](chapters/00a_quickstart.md)与 Lab 1 / Lab 4，读[关卡 1A](chapters/00_math-foundations.md#sec-0-1) → [第 1 章](chapters/01_problem-definition.md) → [第 11～12 章](chapters/11_full-duplex-dialogue.md) → [第 9 章 §9.2](chapters/09_data-engineering-and-multimodal-pretraining.md#sec-9-2) → [第 14 章](chapters/14_evaluation-benchmarks-selection.md)，快速建立范式、延迟、成本与评测红线判断力。
-- **Track B · 核心算法与 Voice Agent 主线**（`约 6 周`）：面向零基础初学者、算法与语音系统工程师。按关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（含[第 9 章](chapters/09_data-engineering-and-multimodal-pretraining.md)），联动研读[第 3 章 §3.3.4（声调）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)与[第 5 章 §5.3](chapters/05_asr-translation-speaker.md#sec-5-3)，最后以 [HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)完成闭环（首遍跳过附录 C）。
+- **Track B · 核心算法与 Voice Agent 主线**（`约 6 周`）：面向零基础初学者、算法与语音系统工程师。按关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（含[第 9 章](chapters/09_data-engineering-and-multimodal-pretraining.md)），联动研读[第 3 章 §3.3.4（声调）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 5 章 §5.2.5（语码转换）](chapters/05_asr-translation-speaker.md#sec-5-2-5)与[第 5 章 §5.3（同传）](chapters/05_asr-translation-speaker.md#sec-5-3)，最后以 [HB-07 端到端实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)完成闭环（首遍跳过附录 C）。
 - **Track C · DSP / LLM 双背景直通**（`2～4 周`）：面向已有传统语音 DSP 背景或纯文本 LLM 背景的工程师。按[导读第 3 节](chapters/00_overview.md)对照表跳过已熟基础，直攻跨界盲区（DSP 背景补多流主干、RL 与量化；LLM 背景补采样、STFT/Mel、3D TMRoPE、编解码与传输延迟）。
 - **Track D · 前沿深研与毕业实战**（`10～14 周`）：面向科研人员与全栈负责人。在 Track B 基础上通读[附录 C 关卡 3](chapters/22_appendix-advanced-math.md)与[第 15～19 章](chapters/15_spatial-array-enhancement-bridge.md)五大前沿专题，结合全套 [8 篇源码手册](codes/chapters/ch00/research/README.md)开展多卡复现与生产级排障。
 
