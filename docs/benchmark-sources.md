@@ -12,7 +12,13 @@
 .venv/bin/python scripts/benchmark_evidence.py --pointer /sota_matrices/matrix_1_open_asr_leaderboard/entries/0/avg_wer_pct
 ```
 
-## 字段的证据范围
+## 合并两轮核查
+
+运行 `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` 将[补核记录](../reports/benchmark_followup.tsv)按快照路径与首轮摘录配对。可用 `evidence_set` 区分两轮。首轮留下的 155 个协议线索与 205 个空值都已逐格记录。补核的 360 格中，123 格数字相同，25 格数字不同，53 格有单独观测，1 格仅确认标称值。数字相同也要对照报告版本、测试划分和推理预算。
+
+其余 158 格保持空值。其中 67 格在所引原表未列出，65 格未能匹配，18 格来源未给出值，5 格不适用，3 格属元数据。例如，不能把其他任务的 54.1% 记到 WorldSense。FocalCodec 的训练说明写标称 50 Hz，表 1 给出的值为 50.5。两者均可由 `note` 和 `locator` 回查。
+
+## 首轮字段的证据范围
 
 2026-12-13 复核覆盖 51 份资料的 160 个表内模型行。分母包含参数、测试条件、空值及部分元数据。共 1,154 个字段，其中 794 个已有原始出处定位。自动检查能发现转录和口径漂移，未复跑上游实验。
 
@@ -52,7 +58,7 @@
 
 ## English
 
-Run the commands above to audit the frozen snapshot, export the queue, or inspect a JSON pointer. The original eight TSV columns preserve the snapshot value and its location. Read `reviewed_metric`, `reviewed_value`, `checked_on` and `note` alongside the source URL and locator. Of 1,154 fields, 794 have source-specific evidence. They include eleven differing values, 40 changes of context, 18 additions to previously empty cells and three explicit dashes. The other 360 fields lack an independent reading. A null reviewed value can mean a dash in the paper or an unresolved field. Check the status before interpreting it.
+Run the commands above to audit the frozen snapshot, export the queue, or inspect a JSON pointer. The original eight TSV columns preserve the snapshot value and its location. Read `reviewed_metric`, `reviewed_value`, `checked_on` and `note` alongside the source URL and locator. Of 1,154 fields, 794 have source-specific evidence. They include eleven differing values, 40 changes of context, 18 additions to previously empty cells and three explicit dashes. The [second reading](../reports/benchmark_followup.tsv) covers the remaining 360 fields. Run `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` for both rounds. Filter by `evidence_set`. The follow-up records 123 numeric matches, 25 differences, 53 separate observations and one nominal rate. The remaining 158 cells stay null. Identical numbers do not establish equivalent protocols. A null reviewed value can mean a dash in the paper or an unresolved field. Check the status before interpreting it.
 
 Use `legacy_asr_points()` for the six paired WER and RTFx results from [Open ASR Table 3](https://arxiv.org/html/2510.06961v1). The list includes the Instruct checkpoint of Phi 4 Multimodal. The Turbo variant of Whisper is absent from that table.
 
