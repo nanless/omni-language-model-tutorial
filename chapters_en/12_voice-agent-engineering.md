@@ -592,8 +592,8 @@ On our standard 5-minute 10-turn call, each turn adds $\delta_{\mathrm{in}} = 12
 
 Add fresh audio input (`$0.0384`), audio output (`$0.1536`), audio history and text. Count a 1,000-token prompt and 40 text output tokens each turn, excluding any later reuse of previous text replies. Charge the first prompt at full price and consider two extremes for the nine repeats.
 
-- **All hits.** Audio history costs `$0.00648`. Text costs `(1000 × 4 + 9000 × 0.40 + 400 × 24) / 1000000 = $0.0172`. The 5-minute call costs **`$0.21568`** or `$0.043136/min`.
-- **All misses.** At the full rate, 16,200 historical audio tokens cost `$0.5184`. Text costs `(10000 × 4 + 400 × 24) / 1000000 = $0.0496`. The 5-minute total is **`$0.7600`** or `$0.1520/min`, **`3.52×`** the cached total. Changing the prompt prefix can reduce reuse. The impact depends on the amount of history.
+- **All hits.** Audio history costs `$0.00648`. Text costs `(1000 × 4 + 9000 × 0.40 + 400 × 24) / 1000000`, or `$0.0172`. The 5-minute call costs **`$0.21568`** or `$0.043136/min`.
+- **All misses.** At the full rate, 16,200 historical audio tokens cost `$0.5184`. Text costs `(10000 × 4 + 400 × 24) / 1000000`, or `$0.0496`. The 5-minute total is **`$0.7600`** or `$0.1520/min`, **`3.52×`** the cached total. Changing the prompt prefix can reduce reuse. The impact depends on the amount of history.
 
 
 Across $K$ turns with fresh audio input $\delta_{\mathrm{in}}$, output $\delta_{\mathrm{out}}$, and per-turn history growth $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$, uncompressed cumulative audio input tokens obey:

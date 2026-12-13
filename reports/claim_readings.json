@@ -969,10 +969,10 @@
       "boundary": "仅核课堂算例，不含工具费用、文本历史重送、重试和其他附加项。",
       "ordered": true,
       "text_sha256": {
-        "zh": "a34f6f70e2ae4f9281a2678abebbc77a5469a8bfc93d6fd52ed90f61ed61feb2",
-        "en": "c9e1d9be5244a0f87c0afddd0989e002e0121981ddc4aa39fd68e0db8bbcad06"
+        "zh": "00b2099631da56e34eccaa644800b7382bc22316f7718d9936ce9cf67fa4048c",
+        "en": "8a984060feadb52e6f3214d3a509a9b8a9f58b5c299a11359eacca1e7440c861"
       },
-      "reading_sha256": "fd2d956fd745b7717ced0aaabe2f6b96346c7b536e775b07d4bc6feae607b860"
+      "reading_sha256": "dc675961934acefc00955ce8d0256a950517e00092d339cc03525185b47f7e14"
     },
     {
       "id": "rt-miss",
