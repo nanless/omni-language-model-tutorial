@@ -68,7 +68,7 @@ The table below compares all three paradigms across six production dimensions. E
 
 Late-2026 voice tool-use benchmarks reinforce this pragmatic split. On the policy-strict enterprise **`τ-Voice` / `τ³-Voice`** suite (`arXiv:2603.13686`), Avartha's modular orchestrator **`Ava Zero`** (`Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS) reaches **`91.0%`** Pass@1 on the English 3-domain split (**`86.0%`** across 6 languages), outscoring monolithic `gpt-live-1` (`81.7%`), `gemini-4-live` (`79.6%` Tau Voice v2), and `grok-voice-think-fast-1.0` (`67.3%`).
 
-Meanwhile, UC Berkeley's **Real-Time Audio Tool Bench** (ICLR 2026, `1,040` live streaming tasks) finds that the best live frontier API reaches only **`38.7%`** overall, while swapping audio input to text boosts reactive pass rates by **`+30–65 pp`**. Paired with **VoiceAgentBench** (`arXiv:2510.07978`, evaluating tool choice, structure and argument content separately) and edge/IoT **Audio2Tool** (`arXiv:2604.22821`, ~30k noisy commands, `CC-BY-4.0`), the evidence confirms that strict tool workflows still rely heavily on modular or dual-brain boundaries.
+**VoiceAgentBench** (`arXiv:2510.07978`) scores tool selection, call structure and argument content separately. **Audio2Tool** (`arXiv:2604.22821`) lets us test spoken device commands under noise. For streaming calls, also check what happens when the user changes a parameter mid-sentence. Does the system cancel the earlier request before execution? The [withdrawn Real-Time Audio Tool Bench submission](https://openreview.net/forum?id=Ik1wWn6iIr) illustrates this test design. We exclude its scores from API comparisons.
 
 <a name="sec-12-1-2"></a>
 
@@ -253,7 +253,7 @@ During capacity reviews, teams often sum vendor-advertised medians, conclude the
 
 Single-hop network transit or GPU inference never follows a symmetric Gaussian bell curve. Every hop has a hard physical floor (speed of light plus minimum matrix-multiply time, strictly positive) paired with a heavy right tail (one packet retry, garbage-collection pause, or GPU batch queue spike multiplies latency severalfold).
 
-When $M$ right-skewed hops sit in series, even if every hop runs fast `95%` of the time, any single hop hitting its tail delays the whole turn. Consequently, the sum of medians systematically underestimates both the median of the sum and its upper quantiles.
+Even for independent hops, adding medians does not in general give the end-to-end median. Suppose each of two independent hops takes 1 ms with probability 95% and 100 ms otherwise. Both are fast with probability 90.25%, so in this case the total median equals the sum of the two medians. Yet the total P95 is 101 ms.
 
 
 Consider a 2-hop independent pipeline where each hop follows a shifted log-normal distribution $L_i = f_i + m_i \exp(Z_i)$ with $Z_i \sim \mathcal{N}(0, \sigma_i^2)$, deterministic floor $f_i$, and excess median $m_i$. Set $f_1=f_2=50\ \mathrm{ms}$, $m_1=m_2=100\ \mathrm{ms}$, and $\sigma_1=\sigma_2=0.5$:
@@ -272,7 +272,7 @@ $$\begin{aligned}
 \operatorname{Var}(L_i) &= m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
 \end{aligned} \tag{12-3}$$
 
-Define end-to-end critical-path latency as $L_{\mathrm{V2V}} = \max\!\left(0,\; \sum_{i=1}^{M} L_i - \Delta_{\mathrm{ovl}}\right)$, where $\Delta_{\mathrm{ovl}} \ge 0$ captures hidden latency via streaming overlap (unified CSR or speculative prefill). Under independence on positive support—plus an optional correlated congestion shock $S_{\mathrm{corr}}$ firing with probability $p_s$ and magnitude $\delta_s$—mean and independent variance obey:
+Let the fixed overlap satisfy $0\le\Delta_{\mathrm{ovl}}\le\sum_i f_i$. Add one shared congestion delay $S_{\mathrm{corr}}$ independent of the hops, equal to $\delta_s\ge0$ with probability $p_s$ and zero otherwise. Then $L_{\mathrm{V2V}}=\sum_i L_i-\Delta_{\mathrm{ovl}}+S_{\mathrm{corr}}$ needs no clipping at zero. For independent hops the second line gives only the variance of their sum. Add $p_s(1-p_s)\delta_s^2$ for the variance of total latency.
 
 $$\begin{aligned}
 \mathbb{E}[L_{\mathrm{V2V}}] &= \sum_{i=1}^{M}\left[f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right)\right] - \Delta_{\mathrm{ovl}} + p_s \delta_s, \\
@@ -283,7 +283,7 @@ Moreover, if each independent hop breaches its own `P95` tail with probability $
 
 $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
-**Degenerate-limit check**: Letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing Eq. `(12-4)` identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in Eq. `(12-5)` exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.
+**Degenerate-limit check**: Without an additional congestion shock, letting $\sigma_i \to 0$ forces $\exp(\sigma_i^2/2)\to 1$ and variance to zero, collapsing Eq. `(12-4)` identically to deterministic $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$. Inspecting hop count in Eq. `(12-5)` exposes why topology matters: an $M=8$ cascade incurs a $1 - 0.95^8 = \mathbf{33.66\%}$ chance of hitting a tail hop on any turn, versus only $1 - 0.95^4 = \mathbf{18.55\%}$ for a 4-hop Native S2S stack.
 
 In experiment `E12-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade's closed-form mean (`810.0 ms`) matches simulation (`809.5 ms`). Even though summed medians sit at `785.0 ms` (seemingly under `800 ms`), actual quantiles expose severe tail risk:
 
@@ -300,7 +300,7 @@ In experiment `E12-02` (6,000 fixed-seed Monte Carlo trials), the 8-hop cascade'
 2. **Next inspect panel `(b)`'s 6,000-trial Monte Carlo distributions and three dashed `p95` verticals**: Although `Legacy Cascade` has a `785 ms` median sum, right skew drives its measured `p50` to `803 ms`, **`p95` to `928 ms`**, and `p99` (`996 ms`) right up against the black **`1000 ms Interaction Lag Line`**. Meanwhile, `Opt. Cascade p95 = 421 ms` and `Native S2S p95 = 344 ms` stay safely in the left half.
 3. **Focus on the highest-leverage lever**: Eliminating serial hop count $M$ (removing inter-module serialization) and tightening per-hop variance $\sigma_i$ delivers far larger user-facing gains than shaving `10 ms` off one hop's median.
 
-> **Section Failure Boundary**: Equation `(12-4)` assumes independent hops. During regional cloud network jitter or co-located GPU memory-bandwidth contention, positive covariance $\operatorname{Cov}(L_i, L_j) > 0$ multiplies total variance far above the independent sum, driving measured `P99` well past independent Monte Carlo estimates.
+> **Failure boundary.** For correlated hops, add $2\sum_{i<j}\operatorname{Cov}(L_i,L_j)$ to the right side of the second line of Eq. (12-4). Positive covariance increases variance. Assess P99 using the joint distribution or end-to-end samples. If subtracting overlap requires clipping at zero, the first line no longer gives the mean directly.
 
 <a name="sec-12-2-3"></a>
 
@@ -703,19 +703,19 @@ The first four sections ensure single calls run fast, handle interruptions clean
 
 ### 12.5.1 `<100 ms` Hybrid Persistent Memory, Speculative Prefetch & Biometric Red Lines
 
-When an entire turn's V2V budget sits at `500–800 ms` and ASR, LLM TTFT, and TTS already consume `450–650 ms`, synchronous critical-path memory lookup has strictly **`<50–100 ms`** left—and ideally **`0 ms` synchronous wait**.
+Subtract the other critical-path costs of the same turn from its end-to-end budget. A 600 ms budget with 520 ms already spent leaves 80 ms. With only the ranges 500–800 ms and 450–650 ms, a turn may be 150 ms over budget or have 350 ms left. Move retrieval off the critical path to target zero synchronous wait.
 
-Open-source memory frameworks diverge sharply under this voice latency ceiling:
+Separate retrieval time, model resumption time and the time to answer a question. The following three memory designs place different operations on the critical path.
 
-| Memory Framework | Core Data Model & Mechanism | Latency Reality vs. `<100 ms` Voice Budget | Production Voice Integration Pattern |
+| Memory framework | Mechanism | What to time | Scheduling for voice agents |
 |---|---|---|---|
-| **Mem0** | Hybrid vector store + lightweight entity graph; single-pass async fact updates (`~7k` stable tokens over huge histories) | In-region self-hosted Redis + Qdrant hot path hits **`30–80 ms`**; public cloud API adds WAN RTT | Strictly async writes; co-located reads or speculative prefetch |
-| **Zep / Graphiti** (`arXiv:2501.13956`) | **Bi-temporal knowledge graph** tracking fact validity intervals to cleanly resolve state changes (e.g., moving cities) | Optimized LoCoMo / LongMemEval benchmarks reach **`p95 = 155–162 ms`**; naive multi-hop traversals exceed `100 ms` | Strong temporal accuracy; never block generation synchronously—warm on call setup and prefetch speculatively |
-| **Letta** (formerly MemGPT, `arXiv:2310.08560`) | OS-style tiered memory: resident **Core Memory** blocks + tool-paged archival search | Tool-paged archival lookup adds a full extra LLM round-trip (**`+500–1,500 ms`**), breaking conversational rhythm | Pre-warm Core Memory at call setup; avoid mid-turn archival paging unless paired with explicit fillers |
+| **Mem0** | Retrieve relevant memories by vector similarity, optionally with an entity graph | Time local lookup, reranking and cross-region round trips separately | Update asynchronously and compare local reads with prefetching |
+| **Zep / Graphiti** (`arXiv:2501.13956`) | The temporal graph tracks validity intervals, such as addresses before and after a move | [Table 2](https://arxiv.org/html/2501.13956v1) reports LongMemEval answer latency. Graph lookup p95 needs a separate measurement | Warm up at call setup and time prefetch hits and misses separately |
+| **Letta** (formerly MemGPT, `arXiv:2310.08560`) | [MemGPT](https://arxiv.org/abs/2310.08560v1) uses OS-style memory tiers to bring archived information into context on demand | Time tool round trips and resumed generation separately. Count calls per turn | Preload frequent facts and wait for archival retrieval only when needed |
 
-To fit a high-accuracy `155 ms` temporal graph lookup comfortably inside a `<100 ms` voice budget, production stacks combine **four latency-hiding patterns**:
+Assume a graph lookup takes `155 ms`. Can the synchronous wait stay below `100 ms`? The following four strategies shift when work happens. The timings are budget assumptions to verify in the target deployment.
 
-1. **Call-Setup Core Pre-Warming (`0 ms` per-turn overhead + prefix-cache protection)**: Use the `500–1,500 ms` SIP ring or WebRTC ICE handshake to preload user profiles, open tickets, and core temporal facts into a read-only **Core Memory prefix block** before the opening greeting—achieving `0 ms` turn delay while keeping OpenAI Realtime prefix cache hits intact.
+1. **Preload core memory at call setup.** Assume SIP ringing or a WebRTC ICE handshake leaves `500–1,500 ms` to load the profile, open tickets and frequent facts into a read-only prefix. If preloading finishes and the facts remain current, the turn can skip that lookup. Check server-reported cached usage separately.
 2. **Edge KV Fast Preference Slots (`<5 ms`)**: Keep speaking-rate preferences (e.g., `0.85×` for older callers, `1.15×` for power users), locale, pronunciation tables, and VIP flags out of semantic graphs inside edge Redis or DynamoDB DAX.
 3. **Async Post-Turn Fact Extraction (`0 ms` blocking)**: LLM fact extraction and deduplication take `1–4 s`; enqueue finalized transcripts onto Kafka or Redis Streams for asynchronous ingestion after each turn or hang-up.
 4. **Speculative Prefetch on Partial Transcripts**: Rather than waiting for EOT, fire async vector/graph lookups as soon as streaming ASR stabilizes the opening clause (e.g., "Can you check my refund from last..."). Given query latency $L_{\mathrm{query}}$, speculative lead time $T_{\mathrm{lead}}$ (`400–800 ms`), partial-to-final intent hit rate $p_{\mathrm{hit}}$, and local RAM read time $L_{\mathrm{ram}} \approx 1\ \mathrm{ms}$, expected critical-path wait is:
@@ -1461,13 +1461,13 @@ Sketch `Ch0` and `Ch1` on a single `0–3 s` axis: Turn 1 V2V is `Ch1 onset - Ch
 8. Cui, J., Xu, B., Wang, C., et al. (OpenBMB) (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
 9. Lin, G.-T., Lian, J., Li, T., et al. (2025–2026). *Full-Duplex-Bench* (`arXiv:2503.04721`); *Full-Duplex-Bench-v2* (ACL 2026, `arXiv:2510.07838`); *Full-Duplex-Bench-v3* (`arXiv:2604.04847`).
 10. Li, M., Held, W. B., Ryan, M. J., et al. (2025). *Mind the Gap! Static and Interactive Evaluations of Large Audio Models*. ACL 2025, `arXiv:2502.15919`.
-11. Ray, S., Dhandhania, K., Barres, V., et al. (2026). *$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains* (`arXiv:2603.13686`); Jain, D., et al. (2025). *VoiceAgentBench* (`arXiv:2510.07978`); Pahwa, R., et al. (2026). *Audio2Tool* (`arXiv:2604.22821`); Mao, Sun, Liu, & Gonzalez (UC Berkeley, ICLR 2026). *Real-Time Audio Tool Bench*.
+11. Ray, S., Dhandhania, K., Barres, V., et al. (2026). *$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains* (`arXiv:2603.13686`); Jain, D., et al. (2025). *VoiceAgentBench* (`arXiv:2510.07978`); Pahwa, R., et al. (2026). *Audio2Tool* (`arXiv:2604.22821`); [*Real-Time Audio Tool Bench: Evaluating Tool Use in Multi-Turn Voice Interaction*](https://openreview.net/forum?id=Ik1wWn6iIr) (withdrawn submission).
 12. Zhou, X., Ao, J., Liu, X., et al. (2026). *What Did I Just Say? Self-Listening for Full-Duplex Speech Models*. `arXiv:2609.05592`.
 13. Westhausen, N. L., & Meyer, B. T. (2020). *Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network* (DTLN-aec). `arXiv:2010.14337`.
 14. Stivers, T., Enfield, N. J., Brown, P., et al. (2009). *Universals and Cultural Variation in Turn-Taking in Conversation*. PNAS, 106(26), 10587–10592.
 15. Levinson, S. C. (2016). *Turn-Taking in Human Communication — Origins and Implications for Language Processing*. Trends in Cognitive Sciences, 20(1), 6–14.
 16. Rasmussen, P., Paliychuk, P., Beauvais, T., et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory* (Graphiti). `arXiv:2501.13956`.
-17. Packer, C., Wooders, S., Lin, K., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
+17. Packer, C., Fang, V., Patil, S. G., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
 18. Qiu, J., Zhang, J., Chen, Z., et al. (2026). *VoiceAgentRAG: Solving the RAG Latency Bottleneck in Real-Time Voice Agents Using Dual-Agent Architectures* (`arXiv:2603.02206`); Chen, Y., et al. (2025). *WavRAG* (`arXiv:2502.14727`); Min, D. J., et al. (2024). *SpeechRAG* (`arXiv:2412.16500`); Wu, B., et al. (2025). *Step-Audio 2 Technical Report* (`arXiv:2507.16632`).
 19. Valin, J.-M., Vos, K., & Terriberry, T. (2012). *Definition of the Opus Audio Codec*. IETF RFC 6716.
 20. Schulzrinne, H., & Taylor, T. (2006). *RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals*. IETF RFC 4733.

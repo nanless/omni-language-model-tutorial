@@ -445,7 +445,7 @@ The 5-column table below anchors tri-modal AV leaders (**Video-MME** always tags
 | **Qwen3-Omni-30B-A3B** (Open) | Think —, Inst `54.0` | `73.60` (Inst `71.85`) | Think 69.7, Inst 70.5 (w/o sub) | The 54.1 in [Table 11](https://arxiv.org/html/2509.17765v1) belongs to Flash-Instruct |
 | **LongCat-Flash-Omni** (560B/27B) | **`60.89`** | N/A | `78.2` (`w/ audio`) | OmniBench `61.38` open frontier |
 
-**Separating hour-scale retrieval from multi-turn spoken memory**: Hour-scale unedited audio uses **`BLAB`**, **`AudioMarathon`**, and **`VoiceGiraffe`** (123 recordings averaging `55.2 min` for single-clip multi-hop QA), whereas genuine multi-turn spoken memory and instruction tracking belong to **`Audio MultiChallenge`** (`2512.14865`, 452 dialogues / 1,712 rubrics).
+**Choosing the duration and task.** [AudioMarathon](https://arxiv.org/abs/2510.07293) uses clips lasting 90–300 s. For material on the scale of an hour, see BLAB (`2505.03054`) and VoiceGiraffe (`2605.27976`, 55.2 min on average). To test whether a system retains instructions over several spoken turns, use Audio MultiChallenge (`2512.14865`).
 
 <a name="sec-14-4-7"></a>
 
@@ -631,7 +631,7 @@ The table below condenses benchmarks, objective metrics, and human/compliance au
 
 Chess-style sequential online Elo suffers from a fatal flaw: shuffling the exact same match history changes the final ratings. Modern blind audio arenas (Talk Arena, Speech Arena) instead fit a **Bradley-Terry pairwise comparison model** via Maximum Likelihood Estimation (MLE) across all votes at once.
 
-This yields order-invariant latent strengths, while non-parametric bootstrap resampling constructs 95% confidence intervals that distinguish statistically separated leaders from overlapping ties.
+This yields order-invariant latent strengths. Nonparametric bootstrap 95% intervals describe uncertainty in each rating. To compare two specific models, also retain their rating difference within each resample.
 
 Consider two models ($M = 2$) competing across $N_{01} = 40$ blind matches: model 0 wins $W_{01} = 30$, model 1 wins $W_{10} = 10$.
 
@@ -682,7 +682,7 @@ $$
 \tag{14-15}
 $$
 
-**Numerical Verification & Connectivity Failure Boundary**: In `E14-14`'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to **`1.18e-14`**, yielding Elo scores `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]` with 200-sample 95% CI widths of `84.8–92.8` points. The #1 model (`1177.3`) separates cleanly from #2 (`1068.0`), whereas closely matched #2 and #3 (`1068.0` vs. `1051.6`, a 16.4-point gap) overlap heavily; if the comparison graph is disconnected or a model is undefeated, ridge regularization $\lambda > 0$ is required to prevent divergence.
+**Numerical Verification & Connectivity Failure Boundary**: In `E14-14`'s 6-model, 600-match simulated arena, damped Newton drives gradient infinity norm to **`1.18e-14`**, yielding Elo scores `[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]` with 200-sample 95% CI widths of `84.8–92.8` points. The intervals for first (`1177.3`) and second (`1068.0`) place are disjoint. Those for second and third (`1051.6`) overlap. If the directed winner-to-loser graph lacks strong connectivity, the unregularized global fit can be nonunique or diverge. Ridge regularization $\lambda > 0$ yields finite estimates but provides no evidence across disconnected groups.
 
 <a name="sec-14-7-2"></a>
 
@@ -967,7 +967,7 @@ Run `chapter14_experiments.py` to reproduce `E14-07` (`seed=2026`, 200 pairs, `d
 <details>
 <summary>💡 Hint</summary>
 
-1. Because $w_{\mathrm{text}} = 0.68 > 0.5$, contradictory text hijacks judge verdicts; under first-slot bias, whoever plays first wins disproportionately unless both orderings agree.
+1. With $w_{\mathrm{text}} = 0.68 > 0.5$, the expected score favors text on conflict probes. Reverse the order of each pair and retain it in the consensus subset only if the judge picks the same candidate twice. Both votes can still be wrong.
 2. **Common Pitfall**: Shipping models chosen by single-pass Audio-LLM judging with neither order-swapping nor audio-text conflict checks.
 
 </details>
@@ -1181,12 +1181,12 @@ Apply Eq. `(14-10)` to six candidates each in S3 and S4, distinguishing Stage-1 
 
 #### E14-14 `[★ Advanced · Zero-GPU Lab]`: Bradley-Terry MLE and 200-Resample Bootstrap 95% Confidence Intervals
 
-Run `chapter14_experiments.py` to reproduce `E14-14` (`seed=2026`): on a 6-model, 600-match blind arena (40 matches/pair) with true strengths $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$ (Models 1 and 2 intentionally close), solve unregularized damped-Newton MLE via Eqs. `(14-11)`–`(14-15)`, run 200 bootstrap resamples, report gradient infinity norm, Elo scores, 95% CI widths, and test significance for #1 vs. #2 and #2 vs. #3.
+Run `chapter14_experiments.py` to reproduce `E14-14` (`seed=2026`): on a 6-model, 600-match blind arena (40 matches/pair) with true strengths $\boldsymbol{\beta} = [1.10, 0.42, 0.35, -0.15, -0.62, -1.10]$ (Models 1 and 2 intentionally close), solve unregularized damped-Newton MLE via Eqs. `(14-11)`–`(14-15)`, run 200 bootstrap resamples, report gradient infinity norm, Elo scores, 95% CI widths, and compare the intervals for ranks 1 and 2, then 2 and 3. Does overlap alone determine whether a difference is significant?
 
 <details>
 <summary>💡 Hint</summary>
 
-1. Mentally estimate true Elo gaps via Eq. `(14-12)` ($400 / \ln 10 \approx 173.72$): #1 vs. #2 differs by $(1.10 - 0.42)\times 173.72 \approx 118$ points (exceeds CI width → separated), while Models 1 & 2 differ by just $0.07 \times 173.72 \approx 12$ points (far smaller than CI → overlapping and prone to sampling swaps).
+1. Mentally estimate true Elo gaps via Eq. `(14-12)` ($400 / \ln 10 \approx 173.72$): #1 vs. #2 differs by $(1.10 - 0.42)\times 173.72 \approx 118$ points, while Models 1 & 2 differ by just $0.07 \times 173.72 \approx 12$ points. Both estimated gaps and interval endpoints vary across samples.
 2. **Common Pitfall**: Declaring SOTA victory from a 10–15 point arena lead while ignoring ~85-point 95% CI widths.
 
 </details>
@@ -1202,7 +1202,7 @@ Run `chapter14_experiments.py` to reproduce `E14-14` (`seed=2026`): on a 6-model
 <summary>✅ Final Answer</summary>
 
 - **Elo & 95% CI widths**: Estimated Elo scores are **`[1177.3, 1051.6, 1068.0, 980.9, 891.8, 830.4]`** (sampling noise edges Model 2 slightly ahead of Model 1), with 200-resample 95% CI widths `[91.0, 84.8, 84.8, 92.8, 88.9, 89.2]`.
-- **Significance**: Rank #1 (`1177.3`) separates cleanly from Rank #2 (`1068.0`, gap `109.3`), whereas Rank #2 and Rank #3 (`1051.6`, gap `16.4`) overlap heavily (statistically tied).
+- **Reading the intervals.** Ranks 1 and 2 (`1177.3` and `1068.0`) differ by `109.3` points and have disjoint intervals. Ranks 2 and 3 (`1068.0` and `1051.6`) differ by `16.4` points and have overlapping intervals. Overlap alone cannot establish a tie. For a prespecified pair, subtract ratings within each resample and check whether the 95% interval for the difference contains zero.
 
 </details>
 

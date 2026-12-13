@@ -68,7 +68,7 @@
 
 2026 年语音工具调用实证基准进一步印证了“单体 vs. 模块化”的务实分工。在企业政策客服基准 **`τ-Voice` / `τ³-Voice`**（`arXiv:2603.13686`）上，Avartha 推出的模块化编排器 **`Ava Zero`**（组合 `Qwen-ASR` + `DeepSeek-V4.1-Flash` + `Fish Audio` TTS）在英文三域取得 **`91.0%`** Pass@1（六语种划分 **`86.0%`**），显著高于单体 `gpt-live-1`（`81.7%`）、`gemini-4-live`（`79.6%` Tau Voice v2）与 `grok-voice-think-fast-1.0`（`67.3%`）。
 
-与此同时，UC Berkeley 的 **Real-Time Audio Tool Bench**（ICLR 2026，`1,040` 项实时流式任务）实测最前沿闭源实时接口总通过率仅 **`38.7%`**，而仅将输入音频替换为文本便令响应通过率跃升 **`+30～65 pp`**，直接暴露了端到端声学感知与参数解析瓶颈。类似地，**VoiceAgentBench**（`arXiv:2510.07978`，分别评估工具选择、调用结构及参数内容）与面向车载/智能家居/穿戴设备的 **Audio2Tool**（`arXiv:2604.22821`，约 3 万条带噪指令，`CC-BY-4.0`）共同说明：强约束业务工具链仍高度依赖模块边界或双脑隔离。
+**VoiceAgentBench**（`arXiv:2510.07978`）分别评估工具选择、调用结构及参数内容。面向设备控制的 **Audio2Tool**（`arXiv:2604.22821`）可用于测试带噪语音指令。对流式调用还要追问，用户说到一半改了参数，系统能否在执行前取消原请求？[Real-Time Audio Tool Bench 撤回稿](https://openreview.net/forum?id=Ik1wWn6iIr) 提供了这类测试的设计示例，本书不据此比较接口得分。
 
 <a name="sec-12-1-2"></a>
 
@@ -251,7 +251,7 @@ $$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{ca
 
 很多团队在做容量评审时，习惯把各厂商文档宣传的“中位延迟”直接相加，据此拍板能满足 800 ms 服务等级协议（SLA），上线后却发现高分位超时率惨不忍睹。以下定量推导 **串联管线的右偏尾部放大（Tail Amplification）机制**（高并发排队与 $p_{99}$ 长尾的数学收敛定理详见附录 C §22.5）。
 
-单跳网络传输或 GPU 推理延迟绝不是左右对称的高斯钟形曲线：它有坚硬的物理下界（光速传播与最小矩阵乘耗时，绝不可能为负），却有长长的右侧长尾（一次丢包、一次垃圾回收停顿或一次推理队列排队就能拉高数倍）。当 $M$ 个这样的右偏环节串联在一起时，即便每个环节有 95% 的把握很快完成，整条链条只要有一跳落入尾部，最终响应就会拖慢，且中位数的和系统性地小于“和的中位数”与高分位。
+单跳延迟有物理下界，但丢包或排队会把右尾拉长。即使各跳独立，逐跳中位数也不能直接相加求端到端中位数。举例说，两跳各以 95% 的概率耗时 1 ms，以 5% 的概率耗时 100 ms。两跳都只用 1 ms 的概率为 90.25%，所以总中位数恰好等于两跳中位数之和，但总 P95 已达 101 ms。
 
 
 设一条仅含 2 个独立环节的极简管线，每跳耗时服从平移对数正态分布 $L_i = f_i + m_i \exp(Z_i)$，其中 $Z_i \sim \mathcal{N}(0, \sigma_i^2)$，$f_i$ 为确定性物理地板，$m_i$ 为超额中位数。取 $f_1=f_2=50\ \mathrm{ms}$、$m_1=m_2=100\ \mathrm{ms}$、$\sigma_1=\sigma_2=0.5$：
@@ -270,7 +270,7 @@ $$\begin{aligned}
 \operatorname{Var}(L_i) &= m_i^2 \left(\exp(\sigma_i^2) - 1\right)\exp(\sigma_i^2).
 \end{aligned} \tag{12-3}$$
 
-令端到端关键路径延迟为 $L_{\mathrm{V2V}} = \max\!\left(0,\; \sum_{i=1}^{M} L_i - \Delta_{\mathrm{ovl}}\right)$，其中 $\Delta_{\mathrm{ovl}} \ge 0$ 表示流式并发重叠（如一体式对话语音识别 CSR 同时输出词与端点、或投机预生成）掩盖掉的时长。在独立跳步与正支撑域下，总均值与总方差严格服从可加守恒律，而当引入相邻跳步的相关拥塞冲击 $S_{\mathrm{corr}}$（例如同一节点 CPU 抖动或跨机房网络闪断，概率 $p_s$ 触发附加毛刺 $\delta_s$）时，总分布呈现显著厚尾：
+设并发掩盖的固定时长为 $\Delta_{\mathrm{ovl}}$，满足 $0\le\Delta_{\mathrm{ovl}}\le\sum_i f_i$。另加一次与各跳独立的共同拥塞延迟 $S_{\mathrm{corr}}$，以概率 $p_s$ 取 $\delta_s\ge0$，否则取零。此时 $L_{\mathrm{V2V}}=\sum_i L_i-\Delta_{\mathrm{ovl}}+S_{\mathrm{corr}}$ 无需截零。各跳独立时，下面第二行只计算原始各跳之和的方差，总延迟方差还须加上 $p_s(1-p_s)\delta_s^2$。
 
 $$\begin{aligned}
 \mathbb{E}[L_{\mathrm{V2V}}] &= \sum_{i=1}^{M}\left[f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right)\right] - \Delta_{\mathrm{ovl}} + p_s \delta_s, \\
@@ -281,7 +281,7 @@ $$\begin{aligned}
 
 $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 
-**退化极限自检**：第一，当所有跳步退化为确定性常数（$\sigma_i \to 0$）时，$\exp(\sigma_i^2/2)\to 1$ 且方差归零，式 `(12-4)` 严格坍缩为 $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$；第二，考察跳数效应——$M=8$ 跳级联中单跳 `5%` 长尾会导致 $1 - 0.95^8 = \mathbf{33.66\%}$ 的对话轮次撞上至少一跳尾部，而 $M=4$ 跳原生 S2S 仅为 $1 - 0.95^4 = \mathbf{18.55\%}$。
+**退化极限自检**：第一，在没有额外拥塞冲击时，当所有跳步退化为确定性常数（$\sigma_i \to 0$）时，$\exp(\sigma_i^2/2)\to 1$ 且方差归零，式 `(12-4)` 严格坍缩为 $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$；第二，考察跳数效应——$M=8$ 跳级联中单跳 `5%` 长尾会导致 $1 - 0.95^8 = \mathbf{33.66\%}$ 的对话轮次撞上至少一跳尾部，而 $M=4$ 跳原生 S2S 仅为 $1 - 0.95^4 = \mathbf{18.55\%}$。
 
 在实验 `E12-02`（6,000 次固定种子蒙特卡洛仿真）中，8 跳典型级联管线的闭式均值 `810.0 ms` 与仿真均值 `809.5 ms` 高度吻合，而各跳中位数之和虽为 `785.0 ms`（看似卡在 800 ms 线内），真实端到端结果却无情揭示了尾部放大：
 
@@ -298,7 +298,7 @@ $$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$
 2. **再看右栏 `(b)` 6,000 次蒙特卡洛实测分布与三条 `p95` 竖虚线**：传统级联虽然中位和看似 `785 ms`，但右偏分布把实测 `p50` 推到 `803 ms`、**`p95` 推至 `928 ms`**、`p99` 紧咬右侧黑色 **`1000 ms 交互卡顿线`**（`996 ms`）；反观 `优化级联 p95 = 421 ms` 与 `原生 S2S p95 = 344 ms` 全程安稳缩在左半区。
 3. **最关键的优化抓手**：砍掉串联跳数 $M$（消除模块间序列化等待）和收紧单跳长尾方差 $\sigma_i$，远比死抠某一跳的 `10 ms` 中位数更有体感收益。
 
-> **本节失效边界**：式 `(12-4)` 假定各跳延迟彼此独立；当云端服务商发生区域级网络抖动或同机 GPU 显存带宽争抢时，正相关性 $\operatorname{Cov}(L_i, L_j) > 0$ 会让总方差成倍高于独立和，实测 `P99` 将远超独立蒙特卡洛预测。
+> **本节失效边界**。若各跳受同一拥塞源影响，式 (12-4) 第二行右侧还须加上 $2\sum_{i<j}\operatorname{Cov}(L_i,L_j)$。正的协方差会增加总方差，P99 的变化仍须结合联合分布或端到端样本判断。若重叠时长会使结果截零，也不能直接使用第一行的均值公式。
 
 <a name="sec-12-2-3"></a>
 
@@ -701,19 +701,19 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 
 ### 12.5.1 `<100 ms` 混合持久化记忆、投机预取与声纹隐私边界
 
-当一轮端到端 V2V 延迟预算总计只有 `500～800 ms`，而转写、大模型首词与语音合成已经吃掉 `450～650 ms` 时，留给跨会话记忆检索的同步关键路径预算严格小于 **`50～100 ms`**——最理想的状态是 **`0 ms` 同步阻塞**。
+每轮可用于同步检索的时间等于端到端预算减去该轮其余关键路径耗时。例如，预算 600 ms、其余环节用去 520 ms，就剩 80 ms。仅知总预算为 500～800 ms、其他耗时为 450～650 ms，可能已超支 150 ms，也可能尚余 350 ms。要让同步等待接近 0 ms，需把检索移出关键路径。
 
-2025～2026 年三大开源记忆框架在语音场景下的延迟实况分化显著：
+比较记忆方案时，先分清检索耗时、模型续写耗时和完整问答耗时。下表列出三种组织记忆的方式，以及部署前需要分开计时的环节。
 
-| 持久化记忆框架 | 核心数据模型与机制 | 相对 `<100 ms` 语音预算的延迟实况 | 生产语音落地策略 |
+| 持久化记忆框架 | 核心机制 | 应测量的等待时间 | 语音场景中的调度 |
 |---|---|---|---|
-| **Mem0** | 混合向量库 + 轻量实体图；单遍异步事实增补（百万历史仍稳在约 7k token） | 区域内自建 Redis + Qdrant 多信号热路径可达 **`30～80 ms`**；跨公网调云接口叠加 RTT | 写入严格异步化，读取走同地域内网或投机预取 |
-| **Zep / Graphiti**（`arXiv:2501.13956`） | **双时态知识图谱**，记录每条事实的有效起止时间，干净处理状态覆盖（如“搬家换城市”） | LoCoMo / LongMemEval 优化实测 **`p95 = 155～162 ms`**；原始多跳图遍历超过 100 ms | 演化状态准确度高，须禁止阻塞同步生成，改在起呼预热与后台投机拉取 |
-| **Letta**（原 MemGPT，`arXiv:2310.08560`） | 类操作系统分层记忆：常驻上下文的 **核心记忆块（Core Memory）** + 工具分页检索的归档库 | 工具驱动归档分页需额外一次大模型往返（**`+500～1,500 ms`**），严重破坏对话节拍 | 仅在起呼预热核心记忆块；非必要不在轮中同步翻阅归档（若触发须配垫话） |
+| **Mem0** | 以向量检索查找相关记忆，可配实体关系图 | 将本地查找、重排和跨区网络往返分开计时 | 异步更新，比较同地域读取与投机预取 |
+| **Zep / Graphiti**（`arXiv:2501.13956`） | 时态图记录事实的有效区间，能区分搬家前后的住址 | [论文表 2](https://arxiv.org/html/2501.13956v1)列出 LongMemEval 的问答耗时，无法由此推出纯图检索的 p95 | 在呼叫建立时预热，轮中另测预取命中与未命中时的等待 |
+| **Letta**（原 MemGPT，`arXiv:2310.08560`） | [原论文](https://arxiv.org/abs/2310.08560v1)借鉴操作系统的分层记忆，按需将归档信息调入上下文 | 分别计时工具往返与模型恢复生成，记录每轮调用次数 | 预热常用信息，在确需归档证据时再等待检索 |
 
-为了让高达 `155 ms` 的高精度图记忆无缝跑进 `<100 ms` 语音预算，生产系统组合使用 **四大延迟隐藏模式**：
+下面以 `155 ms` 为假设的图检索耗时，目标是让语音链路上的同步等待低于 `100 ms`。四种做法分别改变等待发生的位置。以下时长仅供预算推演，实际数值需在目标部署上测量。
 
-1. **呼叫建立期核心预热（`0 ms` 轮内开销 + 保护前缀缓存）**：利用 SIP 振铃或 WebRTC ICE 握手的 `500～1,500 ms` 窗口，在开场白响起之前把用户静态画像、未结工单与核心时态事实一次性预热进系统提示的 **核心记忆块**，且整通电话保持该前缀块只读不变，同时兼顾 `0 ms` 查询与 OpenAI Realtime 前缀缓存命中。
+1. **呼叫建立期核心预热**。假设 SIP 振铃或 WebRTC ICE 握手留出 `500～1,500 ms`，可在开场前加载用户画像、未结工单与常用事实，形成只读前缀。若预热完成且信息仍有效，轮内可省去这次查询。另查服务端返回的缓存用量，确认实际命中情况。
 2. **边缘 KV 极速偏好槽（`<5 ms`）**：将语速偏好（如长辈 `0.85×`、效率型用户 `1.15×`）、语种、专名读音表与 VIP 路由标志剥离出语义图谱，直接放进边缘 Redis / DynamoDB DAX。
 3. **异步事后事实抽提（`0 ms` 同步阻塞）**：大语言模型执行一次事实抽取与去重耗时 `1～4 s`，务必将定稿转写投递到消息队列（Kafka / Redis Streams），在轮后或挂机后异步入库。
 4. **部分 STT 投机预取（Speculative Prefetch on Partial Transcripts）**：不等用户说完触发 EOT，而在流式 ASR 吐出稳定前半句（例如“帮我看看上次那笔退款……”）时立刻并行发起异步向量/图检索。设查询耗时为 $L_{\mathrm{query}}$，投机提前量为 $T_{\mathrm{lead}}$（通常 `400～800 ms`），部分假设到完整轮次的意图检索命中率为 $p_{\mathrm{hit}}$，命中时本地内存读取耗时为 $L_{\mathrm{ram}} \approx 1\ \mathrm{ms}$，则有效关键路径等待期望为：
@@ -1456,13 +1456,13 @@ $$
 8. Cui, J., Xu, B., Wang, C., et al. (OpenBMB) (2026). *MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction*. `arXiv:2604.27393`.
 9. Lin, G.-T., Lian, J., Li, T., et al. (2025–2026). *Full-Duplex-Bench* (`arXiv:2503.04721`); *Full-Duplex-Bench-v2* (ACL 2026, `arXiv:2510.07838`); *Full-Duplex-Bench-v3* (`arXiv:2604.04847`).
 10. Li, M., Held, W. B., Ryan, M. J., et al. (2025). *Mind the Gap! Static and Interactive Evaluations of Large Audio Models*. ACL 2025, `arXiv:2502.15919`.
-11. Ray, S., Dhandhania, K., Barres, V., et al. (2026). *$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains* (`arXiv:2603.13686`); Jain, D., et al. (2025). *VoiceAgentBench* (`arXiv:2510.07978`); Pahwa, R., et al. (2026). *Audio2Tool* (`arXiv:2604.22821`); Mao, Sun, Liu, & Gonzalez (UC Berkeley, ICLR 2026). *Real-Time Audio Tool Bench*.
+11. Ray, S., Dhandhania, K., Barres, V., et al. (2026). *$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains* (`arXiv:2603.13686`); Jain, D., et al. (2025). *VoiceAgentBench* (`arXiv:2510.07978`); Pahwa, R., et al. (2026). *Audio2Tool* (`arXiv:2604.22821`); [*Real-Time Audio Tool Bench: Evaluating Tool Use in Multi-Turn Voice Interaction*](https://openreview.net/forum?id=Ik1wWn6iIr)（撤回稿）。
 12. Zhou, X., Ao, J., Liu, X., et al. (2026). *What Did I Just Say? Self-Listening for Full-Duplex Speech Models*. `arXiv:2609.05592`.
 13. Westhausen, N. L., & Meyer, B. T. (2020). *Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network* (DTLN-aec). `arXiv:2010.14337`.
 14. Stivers, T., Enfield, N. J., Brown, P., et al. (2009). *Universals and Cultural Variation in Turn-Taking in Conversation*. PNAS, 106(26), 10587–10592.
 15. Levinson, S. C. (2016). *Turn-Taking in Human Communication — Origins and Implications for Language Processing*. Trends in Cognitive Sciences, 20(1), 6–14.
 16. Rasmussen, P., Paliychuk, P., Beauvais, T., et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory* (Graphiti). `arXiv:2501.13956`.
-17. Packer, C., Wooders, S., Lin, K., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
+17. Packer, C., Fang, V., Patil, S. G., et al. (2023). *MemGPT: Towards LLMs as Operating Systems* (Letta). `arXiv:2310.08560`.
 18. Qiu, J., Zhang, J., Chen, Z., et al. (2026). *VoiceAgentRAG: Solving the RAG Latency Bottleneck in Real-Time Voice Agents Using Dual-Agent Architectures* (`arXiv:2603.02206`); Chen, Y., et al. (2025). *WavRAG* (`arXiv:2502.14727`); Min, D. J., et al. (2024). *SpeechRAG* (`arXiv:2412.16500`); Wu, B., et al. (2025). *Step-Audio 2 Technical Report* (`arXiv:2507.16632`).
 19. Valin, J.-M., Vos, K., & Terriberry, T. (2012). *Definition of the Opus Audio Codec*. IETF RFC 6716.
 20. Schulzrinne, H., & Taylor, T. (2006). *RTP Payload for DTMF Digits, Telephony Tones, and Telephony Signals*. IETF RFC 4733.

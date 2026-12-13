@@ -223,7 +223,7 @@ $$\begin{aligned}
 
 $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
 
-只要闭环误差特征值严格小于 $1$，任何单步随机误差都会按 $0.8353^k$ 指数衰减，生成 90 分钟长播客也稳态有界。初学者务必要把 $\sigma$-VAE 两侧的两类“坍缩”区分清楚：
+当 $|\lambda_{\mathrm{cl}}|<1$ 时，单次扰动会逐步衰减，本例经过 $k$ 步约余原值的 $0.8353^k$ 倍。若每步都引入独立的零均值、固定有限方差扰动，误差方差仍有界，但单次生成的峰值未必小。还要区分 $\sigma$-VAE 的两类“坍缩”。
 
 > **⚠️ 易混双悬崖对照：方差坍缩（左崖）vs. 后验坍缩（右崖）**
 >
@@ -236,17 +236,17 @@ $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qq
 
 $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{16-5}$$
 
-由此形成一条双向硬约束（详细推导见进阶选读 §16.4.2）：注入尺度 $|\sigma|$ 必须高于临界稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ 以压制暴露偏差，同时低于后验坍缩上界 $\sigma_{\max}$ 以保留必需声学带宽。
+为便于手算，§16.4.2 改用固定注入尺度 $\sigma_{\mathrm{inj}}$。在线性模型中，它必须严格高于稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$，且不超过给定信息率所允许的上界 $\sigma_{\max}$。式 (16-5) 的随机尺度不必逐次落在这个区间内。
 
-实验 `E16-03` 在 8 维 120 步轨迹上测得 $\sigma_{\min} = 0.1414$。无 $\sigma$-VAE 时闭环特征值 $\lambda_{\mathrm{cl}} = 1.04$，末帧 RMS 爆炸至 **`12.6183`**；启用 $\sigma_{\mathrm{inj}} = 0.35$ 后特征值收缩为 $0.8353$，末帧 RMS 稳压在 **`0.0944`**（误差压缩约 **`133.7×`**，图中四舍五入标为 `134×`）；而推高至 $\sigma_{\mathrm{inj}} = 2.0$ 时，单维容量骤降至 **`0.0849 bits/dim`**，引发后验坍缩。
+实验 `E16-03` 在 8 维 120 步轨迹上测得 $\sigma_{\min} = 0.1414$。无 $\sigma$-VAE 时闭环特征值 $\lambda_{\mathrm{cl}} = 1.04$，末帧 RMS 爆炸至 **`12.6183`**；启用 $\sigma_{\mathrm{inj}} = 0.35$ 后特征值收缩为 $0.8353$，末帧 RMS 稳压在 **`0.0944`**（误差压缩约 **`133.7×`**，图中四舍五入标为 `134×`）；而推高至 $\sigma_{\mathrm{inj}} = 2.0$ 时，单维容量骤降至 **`0.0849 bits/dim`**，可传递的信息很少。
 
 ![图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图对比无噪声、噪声不足与 sigma=0.35 稳态收敛（误差压缩 134 倍），右图展示失稳区、VibeVoice 等安全设计走廊与后验坍缩模糊区](../figures/fig72_ch15_sigma_vae_posterior.png)
 
 读**图 72** 请按 `(a) → (b)` 三步把握连续 AR 的稳定护栏：
 
 1. **先看左图 `(a)`（对数纵轴，越低越稳）**：红实线（无 $\sigma$-VAE，$\lambda_{\mathrm{cl}}=1.04$）与黄虚线（噪声不足 $\sigma=0.10 < \sigma_{\min}$，$\lambda=1.02$）在 120 步内持续指数抬头，红线末帧 RMS 飙至 `12.62`；青绿实线（$\sigma=0.35, \lambda=0.84$）始终紧贴底部稳态带，把误差压低 `133.7×`（图注取整 `134×`，末帧 `0.0944`）。
-2. **再看右图 `(b)` 的双色纵轴**：横轴扫过编码器注入噪声 $\sigma_{\mathrm{inj}} \in [0, 1.0]$。蓝色左轴画闭环谱半径 $\lambda_{\mathrm{cl}}(\sigma)$，它在红点线 $\sigma_{\min}=0.1414$ 处跌破 `1.0` 失稳红线；紫色右轴画 VAE 重建失真 MSE，随 $\sigma_{\mathrm{inj}}$ 增大单调攀升。
-3. **锁定中间绿色安全走廊**：左红区（$\sigma < 0.1414$）是暴露偏差失稳区，右米黄区（本玩具标定 $\sigma > 0.55$）是重建模糊的后验坍缩区；唯有中间绿色区间（VibeVoice 等系统的安全设计走廊，深绿圆点标出 $\sigma=0.35$）兼得长程稳定与清晰重构。
+2. **再看右图 `(b)` 的双色纵轴**：横轴扫过编码器注入噪声 $\sigma_{\mathrm{inj}} \in [0, 1.0]$。蓝色左轴画闭环谱半径 $\lambda_{\mathrm{cl}}(\sigma)$，它在红点线 $\sigma_{\min}=0.1414$ 附近穿过 `1.0` 失稳红线；紫色右轴画 VAE 重建失真 MSE，随 $\sigma_{\mathrm{inj}}$ 增大单调攀升。
+3. **读懂绿色区间的标定**。左侧红区（$\sigma < 0.1414$）失稳，右侧米黄区（$\sigma > 0.55$）按本图示例的重建失真划分。绿点 $\sigma=0.35$ 通过稳定性检查。若另设最低信息率，还须按式 (16-27) 检查容量。
 
 > **🎧 即学即听 16-B：听见暴露偏差在 `1.28 s` 后如何爆发，以及 $\sigma$-VAE 如何一键稳场（共享增益 `1.3255`）**
 >
@@ -721,22 +721,22 @@ $$\begin{aligned}
 
 设连续声学潜态遵循各向同性平稳线性高斯过程 $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$，每维方差为 $\sigma_z^2$。在常规无噪自编码器上，预测器对分布外偏移 $\mathbf{e}_t = \hat{\mathbf{z}}_t - \mathbf{z}_t$ 引入未正则化反馈增益 $\eta > 0$，形成不稳定闭环系数 $a + \eta > 1$。
 
-在训练输入端注入方差为 $\sigma_{\mathrm{inj}}^2$ 的独立 $\sigma$-VAE 噪声后，状态回归获得期望岭收缩因子 $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$，假定反馈也同比收缩，闭环误差递推满足 $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$，其中 $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$。
+在训练输入端注入方差为 $\sigma_{\mathrm{inj}}^2$ 的独立 $\sigma$-VAE 噪声后，状态回归获得期望岭收缩因子 $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$，另假定反馈也同比收缩，闭环误差递推满足 $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$，其中 $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$。
 
-1. **李雅普诺夫长期稳定下界（防暴露偏差爆炸）**：要求误差方差在 $T \to \infty$（如 90 分钟 $40{,}500$ 帧播客）下有界，等价于闭环谱半径严格收缩 $|\lambda_{\mathrm{cl}}| < 1$：
+1. **长期稳定下界**。设初始误差方差有限，每步扰动独立于过去、均值为零、方差固定且为有限正数。迭代后各步对方差的贡献构成公比为 $|\lambda_{\mathrm{cl}}|^2$ 的几何级数。因此当 $T \to \infty$ 时方差有界，当且仅当 $|\lambda_{\mathrm{cl}}| < 1$。由此得到
 
 $$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) < 1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$
 
-2. **后验坍缩容量上界（防信息瓶颈塌陷）**：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。为不失真地承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），单帧容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：
+2. **由容量导出的噪声上界**：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。若要求承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），每秒容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：
 
 $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{16-27}$$
 
-合二为一，**$\sigma$-VAE 的可行工程走廊即半开区间 $(\sigma_{\min}, \sigma_{\max}]$**。取 VibeVoice 的真实参数 $f_r = 7.5\ \mathrm{Hz}$、$R_{\min} = 1{,}000\ \mathrm{bps}$、$\sigma_z = \sqrt{0.5} \approx 0.7071$ 与 $\sigma_{\min} = 0.1414$，直接代入式 `(16-27)` 对比潜维宽窄：
+两个必要条件的交集为 **$(\sigma_{\min}, \sigma_{\max}]$**。沿用 VibeVoice 的帧率 $f_r = 7.5\ \mathrm{Hz}$。为比较潜维宽度，本例假设 $R_{\min} = 1{,}000\ \mathrm{bps}$、$\sigma_z = \sqrt{0.5} \approx 0.7071$，并沿用上例的 $\sigma_{\min} \approx 0.1414$。代入式 `(16-27)` 得
 
 - **宽潜维 $D = 64$（VibeVoice 实际配置）**：指数 $\frac{2R_{\min}}{D f_r} = \frac{2{,}000}{480} = 4.167 \implies \sigma_{\max} = \frac{0.7071}{\sqrt{2^{4.167} - 1}} \approx \mathbf{0.172} > \sigma_{\min} = 0.1414$，稳定走廊真实存在。
 - **窄潜维 $D = 16$（反例）**：指数暴涨至 $16.67 \implies \sigma_{\max} \approx \mathbf{0.0022} \ll \sigma_{\min} = 0.1414$，走廊彻底消失！
 
-这组代入直观解释了为什么 VibeVoice 在压低到 $7.5\ \mathrm{Hz}$ 时，既把连续声学潜维设到宽裕的 $D = 64$，又额外并联无 VAE 瓶颈的 $340\mathrm{M}$ 语义编码器分担信息率。
+在本例中，把图 72 的 $\sigma=0.35$ 代入 $D=64$ 的容量式，每秒容量约为 $563\ \mathrm{bps}$，低于设定的最低信息率。即使动力学稳定，容量也可能不足。这里仅计算声学通道，另一路语义编码器传递的信息需单独估计。
 
 ---
 
@@ -753,7 +753,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 | 机制与代表系统 | 最佳适用场景 | 一句话可证伪失效边界 | 工程替代或补救手段 |
 |---|---|---|---|
 | **变分高斯连续 AR（MELLE）** | 轻量单阶段无 VQ 短中句语音合成 | 纯 $L_2$ 回归引发频谱模糊与帧停滞；单峰高斯难以表达复杂多峰韵律与长时稳定 | 加入频谱通量损失 $\mathcal{L}_{\mathrm{flux}}$；长句升级为 $\sigma$-VAE + 逐帧扩散头 |
-| **$\sigma$-VAE + 逐 token 扩散 / LSD（VibeVoice、CALM/Pocket-TTS）** | 90 分钟超长多人播客或端侧高保真连续语音流 | 无 $\sigma$-VAE 噪声注入时 $\lambda_{\mathrm{cl}} > 1$ 在数十秒后漂移崩溃；过度注入（$\sigma_{\mathrm{inj}} > \sigma_{\max}$）触发后验坍缩发闷；未蒸馏多步头令 CPU 实时率超 $1$ | 将 $\sigma_{\mathrm{inj}}$ 锚定在 $(\sigma_{\min}, \sigma_{\max}]$ 稳定窗；端侧部署采用 CALM / LSD 单步流映射头 |
+| **$\sigma$-VAE + 逐 token 扩散 / LSD（VibeVoice、CALM/Pocket-TTS）** | 90 分钟超长多人播客或端侧高保真连续语音流 | 无 $\sigma$-VAE 噪声注入时 $\lambda_{\mathrm{cl}} > 1$ 在数十秒后漂移崩溃；过度注入（$\sigma_{\mathrm{inj}} > \sigma_{\max}$）使本例信道容量低于需求；未蒸馏多步头令 CPU 实时率超 $1$ | 将 $\sigma_{\mathrm{inj}}$ 锚定在 $(\sigma_{\min}, \sigma_{\max}]$ 稳定窗；端侧部署采用 CALM / LSD 单步流映射头 |
 | **非对称 16→48 kHz VAE + 块流匹配（VoxCPM2）** | 录音室级 48 kHz 零样本高相似度语音合成 | 非对称超分本质是先验补全，对分布外高频乐器泛音或特殊声学指纹无法保证物理保真 | 结合半离散 FSQ（$512\times 9$）稳定语义骨架，工业声学检测场景仍保留原始 $48\ \mathrm{kHz}$ 输入 |
 | **吸收掩码离散扩散、块扩散与 VRPO（DIFFA-2、LLaDA-TTS、Omni-Diffusion）** | 原生零样本词级语音编辑、图文音统一生成与并行音频理解 | 全序列扩散无法复用 KV 缓存且 TTFA 等于全句时长；$S \le 2$ 步并行解蔽引发拼缝毛刺；朴素 DPO-ELBO 在低预算下高方差且有琴生偏差 | 流式部署采用块扩散（$B_{\mathrm{blk}} = 16$）；对齐采用 VRPO（$n_{\mathrm{mask}}=1$ + 对偶采样）；长句叠加尾段位置惩罚 $\gamma_p = 0.5$ |
 

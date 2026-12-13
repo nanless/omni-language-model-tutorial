@@ -221,7 +221,7 @@ The innovation variance is constant. For $\sigma_{\mathrm{inj}}=0.35$, the optim
 
 $$\gamma(\sigma_{\mathrm{inj}}) = \frac{0.50}{0.50 + 0.1225} \approx 0.8032, \qquad \lambda_{\mathrm{cl}} = \gamma(\sigma_{\mathrm{inj}})\,(a + \eta) = 0.8032 \times 1.04 \approx 0.8353 < 1$$
 
-Once $|\lambda_{\mathrm{cl}}| < 1$, every single-step perturbation decays geometrically at $0.8353^k$, keeping even 90-minute podcasts strictly bounded. Distinguish carefully between the two opposite cliffs flanking $\sigma$-VAE:
+For $|\lambda_{\mathrm{cl}}|<1$, a single perturbation decays to about $0.8353^k$ of its initial value after $k$ steps in this example. With independent, zero-mean perturbations of fixed finite variance at every step, the error variance stays bounded. Individual trajectories can still have large peaks. Two kinds of collapse matter for $\sigma$-VAE.
 
 > **⚠️ Twin Cliffs to Keep Separate: Variance Collapse (Left) vs. Posterior Collapse (Right)**
 >
@@ -234,17 +234,17 @@ Once $|\lambda_{\mathrm{cl}}| < 1$, every single-step perturbation decays geomet
 
 $$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{16-5}$$
 
-This creates a two-sided hard design window (derived fully in [★★] §16.4.2): $|\sigma|$ must exceed the critical lower stability bound $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ to suppress drift, yet stay low enough to avoid channel-capacity collapse.
+Section 16.4.2 uses a fixed noise scale $\sigma_{\mathrm{inj}}$ for a linear model. It must exceed the stability bound $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$ and stay at or below the upper bound $\sigma_{\max}$ for the required information rate. These conditions do not apply to individual draws in Eq. (16-5).
 
-On an 8-dim, 120-step trajectory in `E16-03` ($\sigma_{\min} = 0.1414$), disabling $\sigma$-VAE leaves $\lambda_{\mathrm{cl}} = 1.04$ and blows terminal RMS up to **`12.6183`**. Enabling $\sigma_{\mathrm{inj}} = 0.35$ contracts $\lambda_{\mathrm{cl}}$ to `0.8353` and locks terminal RMS at **`0.0944`**—cutting drift by **`133.7×`** (`133×`+ exact, rounded to `134×` on the Figure 72 callout)—while over-injecting $\sigma_{\mathrm{inj}} = 2.0$ collapses capacity to **`0.0849 bits/dim`** (posterior collapse).
+On an 8-dim, 120-step trajectory in `E16-03` ($\sigma_{\min} = 0.1414$), disabling $\sigma$-VAE leaves $\lambda_{\mathrm{cl}} = 1.04$ and blows terminal RMS up to **`12.6183`**. Enabling $\sigma_{\mathrm{inj}} = 0.35$ contracts $\lambda_{\mathrm{cl}}$ to `0.8353` and locks terminal RMS at **`0.0944`**—cutting drift by **`133.7×`** (`133×`+ exact, rounded to `134×` on the Figure 72 callout)—while over-injecting $\sigma_{\mathrm{inj}} = 2.0$ collapses capacity to **`0.0849 bits/dim`**, leaving little capacity for the signal.
 
 ![Figure 72: Continuous-Latent AR Exposure-Bias Drift and σ-VAE Stability Window — (a) Step-120 Blow-Up vs. σ=0.35 Convergence (134× Error Cut) and (b) Safe Design Corridor Between Instability and Posterior Collapse](../figures_en/fig72_ch15_sigma_vae_posterior.png)
 
 Read **Figure 72** from `(a)` to `(b)` in three steps:
 
 1. **Left panel `(a)` (log y-axis; lower is stabler)**: Both `No σ-VAE` (red solid, $\lambda_{\mathrm{cl}}=1.04$, step-120 RMS `12.62`) and `Insufficient Noise` (gold dashed, $\sigma=0.10 < \sigma_{\min}$, $\lambda=1.02$) diverge exponentially; `σ-VAE` (teal solid, $\sigma=0.35, \lambda=0.84$) stays flat near `0.0944`, slashing error by `133.7×` (callout rounded `134×`).
-2. **Right panel `(b)` (dual colored axes)**: Sweeping $\sigma_{\mathrm{inj}} \in [0, 1.0]$, the blue left curve ($\lambda_{\mathrm{cl}}(\sigma)$) crosses below the `1.0` red threshold at $\sigma_{\min} = 0.1414$, while the purple right curve (`Acoustic recon MSE`) rises monotonically with noise.
-3. **Middle green safe corridor**: Red left ($\sigma < 0.1414$) is the exposure-bias instability zone; beige right ($\sigma > 0.55$ in this toy calibration) is the blurry posterior-collapse zone; only the green middle corridor (with the teal dot at $\sigma=0.35$, used by VibeVoice-class systems) combines long-horizon stability with sharp reconstruction.
+2. **Right panel `(b)` (dual colored axes)**: Sweeping $\sigma_{\mathrm{inj}} \in [0, 1.0]$, the blue left curve ($\lambda_{\mathrm{cl}}(\sigma)$) crosses the `1.0` red threshold near $\sigma_{\min} = 0.1414$, while the purple right curve (`Acoustic recon MSE`) rises monotonically with noise.
+3. **Read the green region in context.** The red region ($\sigma < 0.1414$) is unstable. The beige region ($\sigma > 0.55$) uses a reconstruction distortion threshold chosen for this illustration. The green point $\sigma=0.35$ passes the stability check. A separate minimum information rate also requires the capacity check in Eq. (16-27).
 
 > **🎧 Listen-as-You-Learn 16-B: Hear Exposure Bias Erupt After `1.28 s` and How $\sigma$-VAE Locks Stability (Shared gain `1.3255`)**
 >
@@ -707,22 +707,22 @@ In `E16-14`, 400-point Gauss-Legendre quadrature on a strongly coupled $4 \times
 
 As seen intuitively in §16.2.2, we now derive the exact closed-form engineering corridor for $\sigma$-VAE from linear-Gaussian dynamics and Shannon's rate–distortion inequality.
 
-Let stationary continuous latents follow $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$ with per-dimension variance $\sigma_z^2$. Without noise regularization, OOD prediction feedback $\eta > 0$ creates an unstable closed-loop gain $a + \eta > 1$. Injecting $\sigma$-VAE noise of variance $\sigma_{\mathrm{inj}}^2$ yields expected ridge shrinkage $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$ and error dynamics $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$ with $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$.
+Let stationary continuous latents follow $\mathbf{z}_{t+1} = a \mathbf{z}_t + \mathbf{u}_t$ with per-dimension variance $\sigma_z^2$. Without noise regularization, OOD prediction feedback $\eta > 0$ creates an unstable closed-loop gain $a + \eta > 1$. Injecting $\sigma$-VAE noise of variance $\sigma_{\mathrm{inj}}^2$ yields expected ridge shrinkage $\gamma = \sigma_z^2 / (\sigma_z^2 + \sigma_{\mathrm{inj}}^2)$ and, assuming the feedback shrinks by the same factor, error dynamics $\mathbf{e}_{t+1} = \lambda_{\mathrm{cl}}\,\mathbf{e}_t + \boldsymbol{\xi}_t$ with $\lambda_{\mathrm{cl}} = \gamma(a + \eta)$.
 
-1. **Lyapunov long-horizon lower bound (preventing exposure-bias blow-up)**: Bounded error variance as $T \to \infty$ (e.g., $40{,}500$-frame 90-minute podcasts) requires strict spectral contraction $|\lambda_{\mathrm{cl}}| < 1$:
+1. **Lower bound for long-run stability.** Assume finite initial error variance. Each innovation is independent of the past with zero mean and fixed, finite, positive variance. Contributions to the variance form a geometric series with ratio $|\lambda_{\mathrm{cl}}|^2$. Hence the variance remains bounded as $T \to \infty$ if and only if $|\lambda_{\mathrm{cl}}| < 1$. This gives
 
 $$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) < 1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$
 
-2. **Posterior-collapse capacity upper bound (preserving acoustic rate)**: Noise injection caps $D$-dim per-frame Gaussian capacity at $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ bits. Sustaining minimum required speech bitrate $R_{\min}$ (in $\mathrm{bps}$) at frame rate $f_r$ demands $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2/\sigma_{\mathrm{inj}}^2) \ge R_{\min}$, yielding:
+2. **Upper bound on noise from channel capacity**: Noise injection caps $D$-dim per-frame Gaussian capacity at $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ bits. Sustaining minimum required speech bitrate $R_{\min}$ (in $\mathrm{bps}$) at frame rate $f_r$ demands $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2/\sigma_{\mathrm{inj}}^2) \ge R_{\min}$, yielding:
 
 $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 R_{\min} / (D f_r)} - 1}} \tag{16-27}$$
 
-Combining both bounds defines **$\sigma$-VAE's feasible engineering corridor $(\sigma_{\min}, \sigma_{\max}]$**. Substitute VibeVoice's real numbers ($f_r = 7.5\ \mathrm{Hz}$, $R_{\min} = 1{,}000\ \mathrm{bps}$, $\sigma_z = \sqrt{0.5} \approx 0.7071$, $\sigma_{\min} = 0.1414$) into Eq. `(16-27)` to compare latent widths:
+The two necessary conditions intersect on **$(\sigma_{\min}, \sigma_{\max}]$**. Use the VibeVoice frame rate $f_r = 7.5\ \mathrm{Hz}$. For this example, assume $R_{\min} = 1{,}000\ \mathrm{bps}$ and $\sigma_z = \sqrt{0.5} \approx 0.7071$, with $\sigma_{\min} \approx 0.1414$ from the preceding model. Substitution into Eq. `(16-27)` gives the following bounds.
 
 - **Wide latent $D = 64$ (VibeVoice actual)**: Exponent $\frac{2R_{\min}}{D f_r} = \frac{2{,}000}{480} = 4.167 \implies \sigma_{\max} = \frac{0.7071}{\sqrt{2^{4.167} - 1}} \approx \mathbf{0.172} > \sigma_{\min} = 0.1414$—a real corridor opens.
 - **Narrow latent $D = 16$ (counterexample)**: Exponent shoots to $16.67 \implies \sigma_{\max} \approx \mathbf{0.0022} \ll \sigma_{\min} = 0.1414$—the corridor vanishes completely!
 
-This concrete check explains mathematically why VibeVoice pairs $7.5\ \mathrm{Hz}$ with a generous $D = 64$ acoustic latent plus an unbottlenecked $340\mathrm{M}$ parallel semantic encoder.
+With $\sigma=0.35$ from Figure 72 and $D=64$, this model gives a capacity of about $563\ \mathrm{bps}$, below the assumed minimum rate despite stable dynamics. This calculation covers the acoustic channel alone. The contribution of a parallel semantic encoder requires a separate estimate.
 
 ---
 
@@ -739,7 +739,7 @@ The table below consolidates operating sweet spots, one-sentence falsifiable fai
 | Mechanism & Flagship Models | Best-Fit Scenario | One-Sentence Falsifiable Failure Boundary | Engineering Remedy / Alternative |
 |---|---|---|---|
 | **Variational Gaussian continuous AR (MELLE)** | Lightweight single-stage VQ-free short/medium TTS | Pure $L_2$ regression causes spectral blur and frame stagnation; unimodal Gaussians struggle with complex prosody and long-horizon stability | Add Spectrogram Flux Loss $\mathcal{L}_{\mathrm{flux}}$; upgrade long-form synthesis to $\sigma$-VAE + per-frame diffusion |
-| **$\sigma$-VAE + Next-Token Diffusion / LSD (VibeVoice, CALM / Pocket-TTS)** | 90-minute multi-speaker podcasts or edge high-fidelity continuous streaming | Zero noise injection leaves $\lambda_{\mathrm{cl}} > 1$ blowing up within tens of seconds; excessive $\sigma_{\mathrm{inj}} > \sigma_{\max}$ triggers muffled collapse; undistilled multi-step heads exceed CPU $\mathrm{RTF} = 1$ | Anchor $\sigma_{\mathrm{inj}} \in (\sigma_{\min}, \sigma_{\max}]$; deploy 1-step LSD flow-map heads (CALM / Pocket-TTS) on edge CPUs |
+| **$\sigma$-VAE + Next-Token Diffusion / LSD (VibeVoice, CALM / Pocket-TTS)** | 90-minute multi-speaker podcasts or edge high-fidelity continuous streaming | Zero noise injection leaves $\lambda_{\mathrm{cl}} > 1$ blowing up within tens of seconds; excessive $\sigma_{\mathrm{inj}} > \sigma_{\max}$ leaves insufficient channel capacity in this example; undistilled multi-step heads exceed CPU $\mathrm{RTF} = 1$ | Anchor $\sigma_{\mathrm{inj}} \in (\sigma_{\min}, \sigma_{\max}]$; deploy 1-step LSD flow-map heads (CALM / Pocket-TTS) on edge CPUs |
 | **Asymmetric 16→48 kHz VAE + patch CFM (VoxCPM2)** | Studio-grade 48 kHz zero-shot high-similarity TTS | Asymmetric super-resolution relies on generative priors and cannot guarantee physical fidelity on OOD instrument overtones or forensic highs | Stabilize semantics via semi-discrete FSQ ($512 \times 9$); keep native $48\ \mathrm{kHz}$ inputs for acoustic forensics |
 | **Absorbing-mask discrete diffusion, Block Diffusion, & VRPO (DIFFA-2, LLaDA-TTS, Omni-Diffusion)** | Native zero-shot word editing, unified text-speech-image generation, & parallel understanding | Full-sequence diffusion breaks KV caching and locks TTFA to full utterance length; $S \le 2$ parallel steps create seams; naive low-budget DPO-ELBO suffers high variance and Jensen bias | Use Block Diffusion ($B_{\mathrm{blk}} = 16$) for streaming; align with VRPO ($n_{\mathrm{mask}}=1$ + antithetic pairing); add tail penalty $\gamma_p = 0.5$ |
 

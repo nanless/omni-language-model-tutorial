@@ -258,7 +258,7 @@ This explains a core rule from far-field meeting benchmarks such as CHiME-8 and 
 | [ch15_03_observation_adding_balanced.wav](../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav) | `-17.29` / `-17.56` | Same gaps with `40%` raw mix-back ($\alpha = 0.60$): gentle background floor immediately fills spectral holes, lifting target $\mathrm{SAR}$ by **`+5.03 dB`** to **`8.33 dB`** |
 | [ch15_04_generative_clean_recon.wav](../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav) | `-17.33` / `-17.33` | Full `0.00–3.20 s`: completely silent background with zero spectral holes, illustrating generative clean-manifold restoration's naturalness ceiling (see `§15.2`) |
 
-> **Section Failure Boundary**: Observation Adding (OA) assumes strict sample alignment and non-inverted target phase ($\gamma_s > 0$) between enhanced and raw streams; uncompensated group delay exceeding half a sample period or bandwise phase inversion turns linear mixing into comb cancellation. Moreover, at extreme negative SNR (`< -5 dB`) or severe overlapping-talker interference, adding back raw interference drowns out target words, requiring spatial separation or conditional generative target extraction instead.
+> **Section Failure Boundary**: Observation Adding (OA) assumes strict sample alignment and non-inverted target phase ($\gamma_s > 0$) between enhanced and raw streams; uncompensated group delay or bandwise phase inversion can cause cancellation at some frequencies during linear mixing. Moreover, at extreme negative SNR (`< -5 dB`) or severe overlapping-talker interference, adding back raw interference drowns out target words, requiring spatial separation or conditional generative target extraction instead.
 
 ---
 
@@ -295,7 +295,7 @@ The table below condenses the eight core generative restoration milestones worth
 | **MaskSR / AnyEnhance** (`2406.02092` / `2501.15417`) | B · Masked LM | Degraded features (+ prompt) $\to$ discrete codec tokens | Parallel iterative unmasking + self-critic refinement | Denoising, dereverb, declip, BWE, singing |
 | **SELM** (`2312.09747`, ICASSP 2024) | C · Discrete LM | WavLM $k$-means tokens $\to$ clean tokens | Pioneering 3-stage discrete speech-LM SE | Pedagogical baseline (timbre drift / hallucination risk) |
 | **LLaSE-G1** (`2503.00493`, ASLP-Lab) | C · Cont.-in, Disc.-out | **Continuous WavLM** $\to$ discrete **X-Codec2** | LLaMA backbone + dual-channel I/O, **zero task IDs** | **SE / TSE / PLC / AEC / SS (5-in-1)** |
-| **Miipher-2** (`2505.04457`, DeepMind) | C · Parallel Adapters | Frozen 300-lang **USM** $\to$ WaveFit vocoder | Lightweight parallel adapters, prompt-free **`RTF ≈ 0.0078`** | Million-hour pre-training corpus cleaning |
+| **Miipher-2** (`2505.04457`, DeepMind) | C · Parallel adapters | Frozen **USM** $\to$ WaveFit vocoder | Offline `RTF = 0.0078` on TPU v4i at batch size 8 | Large-scale corpus cleaning |
 | **UniSE** (`2510.20441`, Alibaba) | C · AR + RL | **Continuous WavLM** $\to$ **BiCodec** tokens | Prompt-free decoder-only AR LM + **Progressive RL** | Universal restoration (SR), TSE, separation (SS) |
 | **UniPASE** (`2604.14606`, Nanjing Univ.) | C · Low-Hallucination | Multi-rate continuous features $\to$ faithful generative recon | Continuous acoustic anchoring (URGENT 2026 #1 objective) | Multi-sample-rate high-fidelity low-hallucination SE |
 
@@ -331,12 +331,12 @@ Its post-training recipe is particularly instructive: pure maximum-likelihood cr
 
 While the three models above target inference-time enhancement, omni-modal pre-training faces an equally massive offline challenge: cleaning millions of hours of noisy web speech across hundreds of languages without blowing up accelerator budgets. Google DeepMind built **Miipher-2** specifically as an industrial pre-training cleaner.
 
-Miipher-2 freezes a **300+ language** Universal Speech Model (USM) backbone, inserts lightweight **Parallel Adapters** between layers to map degraded features straight to clean representations, and reconstructs waveforms with the fast non-autoregressive **WaveFit** vocoder. Requiring zero text transcripts or speaker prompts, it achieves an astonishing real-time factor of **`RTF ≈ 0.0078`** (~`128×` faster than real time).
+Miipher-2 freezes a Universal Speech Model (USM) covering over 300 languages. Parallel adapters predict clean features and WaveFit synthesizes speech without text or speaker prompts. [Table 1](https://arxiv.org/html/2505.04457v1) reports 30-second, 16 kHz segments on one TPU v4i with bfloat16 activations. RTF drops from 0.0555 for one segment to 0.0078 for eight. The latter measures offline throughput over 240 seconds of audio per batch.
 
-Experiment `E15-06` audits the exact compute ledger for cleaning **`1,000,000` hours** of multilingual pre-training audio:
+In `E15-06`, assume 64 accelerators maintain the specified batch throughput and share the work equally, with no I/O or scheduling overhead. Consider a corpus of 1,000,000 hours.
 
-- An autoregressive discrete speech-LM enhancer running at `RTF = 0.15` requires `150,000` accelerator-hours—even across `64` accelerators at full utilization, cleaning takes **`97.66` days** (over three months).
-- Switching to **Miipher-2** at `RTF = 0.0078` cuts total compute to **`7,800` accelerator-hours**, finishing on `64` accelerators in just **`5.08` days**—a **`19.23×`** end-to-end throughput jump.
+- At an assumed `RTF = 0.15`, the autoregressive enhancer needs 150,000 accelerator-hours. Dividing by 64 and by 24 hours per day gives 97.66 days.
+- Using the batch-of-eight Miipher-2 result (`RTF = 0.0078`) gives 7,800 accelerator-hours, or 5.08 days. The two budgets differ by a factor of 19.23. Data transfer and load imbalance affect the actual speedup.
 
 #### 5. UniPASE (`arXiv:2604.14606`, Nanjing University): Multi-Sample-Rate Fidelity and Low Hallucination
 
@@ -474,11 +474,11 @@ Now apply the two standard mono-downmix operations found in audio preprocessing 
 
 This stark arithmetic translates into three exact **Spatial Collapse** laws:
 
-1. **Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)**: Retaining only ACN 0 yields $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:
+1. **Extracting mono $W_{\mathrm{FOA}}$ (Zero Fisher Information)**: Assume a free field with source signal and observation noise jointly independent of direction. Retaining only ACN 0 yields $W_{\mathrm{FOA}}[n] = s[n]$, whose partial derivatives with respect to azimuth $\phi$ and elevation $\theta$ vanish identically:
 
 $$\frac{\partial W_{\mathrm{FOA}}[n]}{\partial \phi} \equiv 0, \qquad \frac{\partial W_{\mathrm{FOA}}[n]}{\partial \theta} \equiv 0 \implies \mathcal{I}_{\mathrm{Fisher}}(\phi, \theta) = \mathbf{0}_{2\times 2}. \tag{15-16}$$
 
-By the data-processing inequality and Cramér–Rao bound, any downstream neural network—even with a trillion parameters—extracts zero mutual information $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$ and collapses to chance guessing (`90°` mean horizontal error). Experiment `E15-08` confirms exact **`0.0`** $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.
+The conditional distribution of this channel is the same for all directions, so $I(W_{\mathrm{FOA}}; \phi, \theta) = 0$. By the data-processing inequality, no network using this channel alone can recover direction. For uniform azimuth on the full circle, the expected absolute error along the shorter arc is `90°`. Experiment `E15-08` confirms exact **`0.0`** $L_2$ waveform difference on $W_{\mathrm{FOA}}$ for two sources separated by over $115^\circ$ with opposite elevations.
 
 2. **Scalar 4-channel average downmix (2D sphere collapses to 1D iso-cones)**: Averaging all four channels gives $\bar{x}[n] = \frac{1}{4}(1 + u_x + u_y + u_z)s[n]$, folding 3D direction into one scalar gain entangled with unknown source loudness and producing infinite indistinguishable cones. In `E15-08`, $(30^\circ, 15^\circ)$ and $(60^\circ, 15^\circ)$—$30^\circ$ apart in azimuth—share identical $u_x + u_y$ and produce exact **`0.0`** waveform difference.
 
@@ -536,7 +536,7 @@ The table below organizes the eight core spatial audio LLM coordinates by sensor
 
 | Representative Model / Paper (Verified Source) | Spatial Sensor Input | Core Architecture & Spatial Encoding | Unlocked Capabilities |
 |---|---|---|---|
-| **Spatial-AST & BAT** (`arXiv:2402.01591`, ICML 2024) | 2-channel binaural audio | Binaural spectra + IPD / ILD $\to$ **Spatial-AST** $\to$ LLaMA-2-7B | First spatial audio LLM: joint class, azimuth, elevation, distance, & spatial QA |
+| **Spatial-AST & BAT** (`arXiv:2402.01591`, ICML 2024) | Binaural audio | [Eq. (5)](https://arxiv.org/html/2402.01591v1) concatenates left and right mel spectra with mel projections of the IPD cosine and sine $\to$ **Spatial-AST** $\to$ LLaMA-2-7B | Sound class, direction, distance and spatial QA |
 | *Can LLMs Understand Spatial Audio?* (`arXiv:2406.07914`) | Multi-channel / FOA | Explicit active-intensity & spatial feature adapters injected into auditory LLMs | Proves zero spatial skill in mono LLMs; unlocks DOA & directional extraction |
 | **ELSA** (`arXiv:2409.11369`) | Binaural / FOA multi-ch | Spatially-Aware CLAP contrastive training + DOA regression | Jointly encodes semantics, 3D direction, distance, & reverb in one audio–text space |
 | **SING** (`arXiv:2504.08907`) | **1 mono mic + microstructure** | Asymmetric cavity directional notches + Whisper + LoRA `LLaMA-3.2-3B` | **Array-free** wearable localization & ASR (*OmniTalk* `25.72°` MAE, `5.3` WER) |
@@ -730,7 +730,7 @@ The math takes just two lines. Define the target's **Interaural Transfer Functio
 
 $$\mathrm{ITF}_{\mathrm{tgt}}[k, \ell] = \frac{S_L[k, \ell]}{S_R[k, \ell]} \implies \mathrm{ILD}_{\mathrm{tgt}}[k, \ell] = 20\log_{10}\left|\frac{S_L[k, \ell]}{S_R[k, \ell]}\right|, \quad \mathrm{IPD}_{\mathrm{tgt}}[k, \ell] = \angle\!\left(\frac{S_L[k, \ell]}{S_R[k, \ell]}\right). \tag{15-28}$$
 
-1. **Shared real binaural mask (Semantic Hearing rule)**: Fuse binaural inputs to predict a **single shared non-negative real mask** $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$ applied identically to both ears ($\hat{S}_L = M_{\mathrm{shared}} X_L$, $\hat{S}_R = M_{\mathrm{shared}} X_R$). The scalar $M_{\mathrm{shared}}[k, \ell]$ cancels identically between numerator and denominator—preserving exact target ILD and IPD at every time-frequency bin:
+1. **Shared real binaural mask (Semantic Hearing rule)**: Fuse binaural inputs to predict a **single shared non-negative real mask** $M_{\mathrm{shared}}[k, \ell] \in [0, 1]$ applied identically to both ears ($\hat{S}_L = M_{\mathrm{shared}} X_L$, $\hat{S}_R = M_{\mathrm{shared}} X_R$). Consider the target component in each output. For $M_{\mathrm{shared}}[k,\ell]>0$ and nonzero target spectra at both ears, the mask cancels in the ratio. A zero mask silences both ears and leaves the ratio undefined. At retained valid bins,
 
 $$\frac{M_{\mathrm{shared}}[k, \ell]\,S_L[k, \ell]}{M_{\mathrm{shared}}[k, \ell]\,S_R[k, \ell]} = \frac{S_L[k, \ell]}{S_R[k, \ell]} = \mathrm{ITF}_{\mathrm{tgt}}[k, \ell] \implies \Delta\mathrm{ILD}[k,\ell] \equiv 0, \quad \Delta\mathrm{IPD}[k,\ell] \equiv 0. \tag{15-29}$$
 
@@ -741,7 +741,7 @@ Experiment `E15-13` verifies this theorem on a harsh `-3.582 dB` binaural cockta
 - **Shared real binaural mask**: Raises output SINR from `-3.582 dB` to `+4.741 dB` (**`+8.32 dB`** gain) while keeping bin-weighted ILD distortion at **`7.46e-8 dB`** (numerical zero) and broadband global ILD drift to `0.365 dB` (purely from broadband spectral reweighting).
 - **Independent per-ear masks**: Trade `1.34 dB` extra local SINR (`+6.082 dB`) for severe **`5.238 dB`** bin-level ILD skew (**`2.095 dB`** global drift), misdirecting wearers about where sirens or companions actually stand.
 
-> **Subsection Failure Boundary**: Although a shared real mask preserves target ITF with zero distortion, it also preserves residual interference phase equally and achieves a lower interference-cancellation ceiling when target and interferer overlap completely in time and frequency compared with spatially constrained Binaural MWF-ITF beamformers (companion book Ch. 15). High-end hearables therefore pair shared masking with binaural multi-mic complex beamforming.
+> **Subsection Failure Boundary**: Although a shared real mask preserves target ITF at retained valid bins, it also preserves residual interference phase equally and achieves a lower interference-cancellation ceiling when target and interferer overlap completely in time and frequency compared with spatially constrained Binaural MWF-ITF beamformers (companion book Ch. 15). High-end hearables therefore pair shared masking with binaural multi-mic complex beamforming.
 
 ---
 
@@ -761,7 +761,7 @@ In production engineering, diverse microphone geometries, latency walls, and LLM
 | **2. Far-field smart speakers / meeting rooms** | 4–8 synced mic array or 4-ch FOA | `20–40 ms` front-end budget | `FOA_OR_ARRAY_SPATIAL_OMNI`: Coherent PCM AEC → WPE → MVDR/FOA intensity into Spatial-Omni / directional LLM | Never encode channels independently before beamforming; never downmix FOA to mono |
 | **3. Ultra-light single-mic wearable glasses / pins** | Exactly `1` monaural mic + microstructure | `30–50 ms` front-end budget | `SING_MONAURAL_MICROSTRUCTURE`: `16 kHz` wideband meta-housing + Whisper + LoRA LLM | Avoid `8 kHz` Bluetooth HFP cutoffs and aggressive high-frequency smoothing |
 | **4. Hands-free smartphone full-duplex voice agent** | `1–2` near/mid-field mics + speakerphone | `<= 32 ms` front-end (for `<300 ms` V2V) | `SINGLE_MIC_CONTINUOUS_GEN_SE_OA`: Linear AEC + continuous-input SE (LLaSE-G1 / UniPASE) + Observation Adding ($\alpha \approx 0.5\text{–}0.7$) | Never cascade aggressive masking ahead of unfine-tuned ASR; never omit reference AEC |
-| **5. Million-hour pre-training corpus cleaning** | Offline multi-GPU / TPU cluster | Offline throughput priority (ultra-low RTF) | `MIIPHER2_CORPUS_CLEANER`: Miipher-2 (frozen 300-lang USM + parallel adapters + WaveFit, `RTF = 0.0078`) | Never run high-RTF AR enhancers at million-hour scale; audit phoneme fidelity to avoid corpus pollution |
+| **5. Million-hour pre-training corpus cleaning** | Offline multi-GPU / TPU cluster | Offline throughput priority (ultra-low RTF) | `MIIPHER2_CORPUS_CLEANER`: Miipher-2 (frozen USM + parallel adapters + WaveFit, TPU v4i batch size 8, `RTF = 0.0078`) | Never run high-RTF AR enhancers at million-hour scale; audit phoneme fidelity to avoid corpus pollution |
 
 The ledger below condenses all six core physical and algorithmic failure boundaries into one-sentence falsifiable audit checks:
 
@@ -980,7 +980,7 @@ Across $\mathrm{SNR} \in \{-10, -5, 0, +5, +10\}\,\mathrm{dB}$, run `chapter15_e
 
 #### E15-06: Miipher-2 Million-Hour Corpus Budget and the URGENT Metric–Perception Rift
 
-**Problem**: (1) On a `64`-accelerator cluster cleaning $1{,}000{,}000$ hours of multilingual pre-training audio offline, compute by hand total accelerator-hours, wall-clock days, and speedup for Miipher-2 ($\mathrm{RTF} = 0.0078$) versus a typical autoregressive discrete SELM ($\mathrm{RTF} = 0.15$). (2) On a 6-system URGENT-style panel pairing intrusive SI-SDR $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$ against human MOS $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$, calculate Spearman's rank correlation $\rho_S$ and explain the sign flip.
+**Problem**: (1) On a `64`-accelerator cluster cleaning $1{,}000{,}000$ hours of multilingual pre-training audio offline, assume full utilization and no overhead. Compute accelerator-hours, days and speedup for Miipher-2 at batch size 8 ($\mathrm{RTF} = 0.0078$) versus a hypothetical autoregressive discrete SELM ($\mathrm{RTF} = 0.15$). (2) For a 6-system URGENT-style example pairing intrusive SI-SDR $[14.8, 13.9, 12.6, 10.2, 8.9, 7.4]\,\mathrm{dB}$ against simulated MOS $[3.55, 3.68, 4.18, 4.35, 4.12, 3.95]$, calculate Spearman's rank correlation $\rho_S$ and explain the sign flip.
 
 <details>
 <summary>💡 Hint</summary>
@@ -1114,11 +1114,11 @@ The companion uses $+30^\circ$, $+150^\circ$ and $-60^\circ$ for ITD and $\pm30^
 <details>
 <summary>✅ Final Answer</summary>
 
-with exact **`0.0 ms`** front-back difference; $-45^\circ$ mirrors cleanly to **`-0.3807 ms`**.
+The front-back difference is **`0.0 ms`**. $-45^\circ$ gives **`-0.3807 ms`**.
 2. **Binaural ILD & Mono Collapse**:
    - FOA binaural decoding yields exact mirror head-shadow ILDs of **`+4.688 dB`** ($+45^\circ$) and **`-4.688 dB`** ($-45^\circ$), collapsing to **`0.000 dB`** under mono input.
-   - *Cross-section consistency note*: Why `+4.688 dB` here versus `+3.169 dB` for `ch15_05` in `§15.3.2`? Flat wideband white noise carries much more high-frequency power (where head shadowing is deepest) than vowel-dominated speech—both numbers come from the exact same physical head-shadow filter!
-3. **4-Channel FOA Resolution**: Using the $X$ dipole sign ($X > 0$ at $+45^\circ$, $X < 0$ at $+135^\circ$), FOA separates **`45.0°`** and **`135.0°`** unambiguously in a single frame.
+   - The same head-shadow filter yields `+4.688 dB` for white noise and `+3.169 dB` for `ch15_05` in §15.3.2 because speech carries less high-frequency energy.
+3. **4-channel FOA localization.** Sum $\operatorname{Re}(W_{\mathrm{FOA}}^*X)$ over this nonsilent frame, giving a positive sum at $+45^\circ$ and a negative sum at $+135^\circ$. Using both horizontal intensity components in Eq. `(15-15)` recovers **`45.0°`** and **`135.0°`**.
 
 </details>
 
@@ -1236,7 +1236,7 @@ Using Eqs. `(15-28)`–`(15-29)`, compare the shared real mask $M_{\mathrm{share
 <details>
 <summary>💡 Hint</summary>
 
-1. By Eq. `(15-29)`, multiplying both numerator and denominator by the same real scalar $M_{\mathrm{shared}}[k, \ell]$ cancels identically at every bin, forcing bin-level ILD distortion to exact **`0.0 dB`** (around $10^{-8}\,\mathrm{dB}$ numerically).
+1. By Eq. `(15-29)`, multiplying both numerator and denominator by the same real scalar $M_{\mathrm{shared}}[k, \ell]$ cancels at bins where the mask is positive and both target spectra are nonzero, forcing bin-level ILD distortion to exact **`0.0 dB`** (around $10^{-8}\,\mathrm{dB}$ numerically).
 2. Independent masks pick $M_R \ll M_L$ wherever right-ear interference dominates, injecting an artificial level skew of $20\log_{10}(M_L / M_R)$ that trades minor local SNR for severe spatial tearing.
 
 </details>
@@ -1286,7 +1286,7 @@ All five scenarios pass hard-constraint feasibility with a unique valid stack:
 2. **Far-field conference room** (`40 ms`, 4 mics, spatial): **`FOA_OR_ARRAY_SPATIAL_OMNI`** (**`20.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—coherent PCM AEC → WPE → MVDR/FOA intensity feeding a spatial omni LLM.
 3. **Single-mic wearable glasses** (`50 ms`, 1 mic, spatial): **`SING_MONAURAL_MICROSTRUCTURE`** (**`30.0 ms`** $\le 50\,\mathrm{ms}$, feasible)—`16 kHz` wideband asymmetric micro-cavity decoding direction via spectral notches.
 4. **Hands-free smartphone agent** (`40 ms`, 1 mic, non-spatial): **`SINGLE_MIC_CONTINUOUS_GEN_SE_OA`** (**`32.0 ms`** $\le 40\,\mathrm{ms}$, feasible)—linear AEC + continuous-input generative SE + Observation Adding.
-5. **Million-hour offline corpus cleaner**: **`MIIPHER2_CORPUS_CLEANER`** (**`0.0 ms`** offline latency constraint, feasible)—frozen 300-language USM + parallel adapters at `RTF = 0.0078` for cluster-scale throughput.
+5. **Million-hour offline corpus cleaner.** Choose `MIIPHER2_CORPUS_CLEANER`. Here `0.0 ms` indicates no online latency requirement. Estimate the offline budget with `RTF = 0.0078` for batches of eight on TPU v4i.
 
 </details>
 

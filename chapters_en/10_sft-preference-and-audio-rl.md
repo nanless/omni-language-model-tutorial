@@ -405,7 +405,7 @@ $$
 Feel loss aversion via a **2-sample KTO hand calculation**: set $\beta_{\mathrm{KTO}} = 0.2$, $z_0 = 0.25$, $\lambda_D = 1.0$, and $\lambda_U = 1.33$ on one thumbs-up clip ($s=+1, r_{\mathrm{KL}}=+1.0$) and one thumbs-down glitchy clip ($s=-1, r_{\mathrm{KL}}=-1.0$):
 
 - **Positive loss**: $1.0 \times \bigl(1 - \sigma(0.2 \times (1.0 - 0.25))\bigr) = 1 - \sigma(0.15) = \mathbf{0.4626}$;
-- **Negative loss**: $1.33 \times \bigl(1 - \sigma(0.2 \times (0.25 - (-1.0)))\bigr) = 1.33 \times (1 - \sigma(0.25)) = 1.33 \times 0.4378 = \mathbf{0.5823}$! Even though the raw symmetric negative loss (`0.4378`) is smaller, the `1.33` factor amplifies penalty pressure by one-third so the policy eliminates audio glitches and mispronunciations first.
+- **Negative loss**: $1.33 \times \bigl(1 - \sigma(0.2 \times (0.25 - (-1.0)))\bigr) = 1.33 \times (1 - \sigma(0.25)) = 1.33 \times 0.4378 = \mathbf{0.5823}$. The coefficient 1.33 increases this term’s gradient magnitude by 33%. The resulting error rate also depends on the other examples and shared parameters.
 
 In speech synthesis, **TKTO** (`arXiv:2510.05799`) refines KTO to token-level updates, slashing Japanese LLM-TTS character error rate by `54%` using unpaired mispronunciation flags alone. Related extensions address rater noise and multi-objective balance: **UNO** (`arXiv:2406.00654`, uncertainty-aware), **RIO** (`arXiv:2407.02243`, inverse Bayesian consistency), and **MPO** (`arXiv:2509.00685`, multi-dimensional preference optimization).
 
@@ -548,7 +548,7 @@ Across a 128-token reply, isolated positive and negative flips largely cancel ou
 
 **Minimal Router-Flip Example**: Take two 5-token replies whose old log-probabilities sit at `0`, with MoE routing-flip log-differences $\Delta\ln\pi_1 = (+1.50, -1.50, +0.0005, 0.0, 0.0)$ and $\Delta\ln\pi_2 = (-1.10, +1.10, -0.0005, 0.0, 0.0)$.
 
-- Under **token-level GRPO**: Reply 1's opening token ratio spikes to $\rho_{1,1} = e^{1.50} \approx 4.4817$, smashing past `1.2` clipping and skewing sequence gradients.
+- **Token-level GRPO.** The first token of reply 1 has ratio $\rho_{1,1}=e^{1.50}\approx4.4817$, above $1+0.2=1.2$. With positive advantage the clipped surrogate has zero derivative with respect to the ratio. With negative advantage the minimum selects the original branch and the derivative equals the advantage.
 - Under **sequence-level GSPO**: Reply 1's average log-difference is just $(1.50 - 1.50 + 0.0005 + 0 + 0)/5 = +0.0001$, keeping its sequence ratio safely at $s_1 = e^{0.0001} \approx 1.0001$ inside the trust region.
 
 **Sequence-Level Clipping & Why $\varepsilon_{\mathrm{GSPO}}$ Tightens by $10^3\times$**: Define the length-normalized sequence importance ratio $s_j(\theta)$ and plug it directly into the sequence-clipped objective:
@@ -862,7 +862,7 @@ Experiment `E10-16` compares both methods across 8 rollouts (3 genuinely grounde
 
 > **Three-Step Figure Guide (Figure 124)**:
 >
-> 1. **Read panel `(a)`'s temporal surgery (DuplexPO)**: Three tracks align `User Ch`, `System Ch`, and `FCDR Mask`. Only inside the dashed barge-in box—where the user interrupts and the system must emit `Yield <sil>`—does the mask flip to `m_t = 1 (update)`; surrounding semantic replies remain locked at `m_t = 0` for zero knowledge regression.
+> 1. **Read panel `(a)`'s temporal surgery (DuplexPO)**: Three tracks align `User Ch`, `System Ch`, and `FCDR Mask`. Only inside the dashed barge-in box—where the user interrupts and the system must emit `Yield <sil>`—does the mask flip to `m_t = 1 (update)`; surrounding semantic replies remain locked at `m_t = 0` with no direct gradient contribution to the windowed surrogate. Shared parameters still change, so semantic performance needs a separate check.
 > 2. **Read panel `(b)`'s trajectory filter (MGRD)**: On the sarcastic `"Great"` clip with siren and prosodic stress, red dashed Path A (text shortcut STT) is discarded outright, while green Path B (acoustic-anchored ATT citing drawl and scoff) passes into self-distillation and RLVR.
 > 3. **Synthesize their shared law**: DuplexPO isolates gradient noise along the **time axis**, while MGRD prunes spurious shortcuts along the **trajectory axis**—audio RL succeeds only when credit assignment locks onto physical acoustic causality.
 

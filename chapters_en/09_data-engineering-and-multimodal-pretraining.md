@@ -15,7 +15,7 @@ The previous ten chapters unpacked representations, architectures, core tasks, a
 >
 > Suppose you want to train a commercial bilingual speech model and download a 30-second podcast clip from the web. Its opening 5 seconds play upbeat background music, two hosts talk over each other in the middle, the ending leaves 3 seconds of silence, and the repo advertises `MIT` code while its audio mixes in `CC-BY-NC-4.0`. What happens if you feed it straight to your GPUs?
 >
-> 1. **Compute tax (§9.1)**: Unrolled through a `50 Hz` 8-codebook codec, it emits `400` tokens per second—scaling two orders of magnitude slower than text.
+> 1. **Compute tax (§9.1)**: Unrolled through a `50 Hz` 8-codebook codec, it emits `400` tokens per second, about 114 times the text sequence length in this example.
 > 2. **License taint (§9.2)**: Mixing even one hour of non-commercial audio taints the commercial legality of the entire trained checkpoint.
 > 3. **Curation & packing waste (§9.3)**: Without vocal separation, diarization, quality gating, and unpadded packing, half your GPU FLOPs burn on `<PAD>` tokens and noise.
 > 4. **Duplicates & collapse (§9.4)**: Cross-platform reposts, shared speakers leaking into test splits, or eight generations of low-temperature TTS self-training flatten speech into monotone cadence.
@@ -44,13 +44,13 @@ In text language modeling, scaling parameters and tokens reliably unlocks emerge
 
 <a name="sec-9-1-1"></a>
 
-### 9.1.1 Why Textless Speech LMs Scale 100–1,000× Slower
+### 9.1.1 How Much More Compute Do Textless Speech Models Need?
 
 Consider a concrete everyday clip to feel the sequence-length gap between text and speech. A 10-second spoken English sentence contains roughly `35` text subwords. Passing that exact same 10-second waveform through a `50 Hz` 8-codebook RVQ codec explodes it into `50 × 8 × 10 = 4,000` acoustic tokens—a **`114×`** expansion over text.
 
-Cuervo & Marxer (`arXiv:2404.00685`) conducted systematic compute-optimal scaling studies for textless speech LMs. Their empirical law reveals that reaching fixed semantic perplexity and syntactic discrimination from pure speech demands **100 to 1,000 times more compute** than training an equivalent text LLM.
+Cuervo and Marxer (`arXiv:2404.00685`) measured syntax with BLiMP and semantics with Topic Cloze and Story Cloze. [Figure 2 and the discussion](https://arxiv.org/html/2404.00685v1) extrapolate from these curves. To match text models on these tasks, textless speech models may require up to roughly 1,000 times as much training compute. The estimate depends on the task, tokenization and target score.
 
-This two-to-three-order-of-magnitude gap stems not from model depth, but from **severe semantic information dilution**. One second of spoken English carries roughly `3.5` text subwords (effective linguistic entropy `25–35 bit/s`, typically `30 bit/s`). Neural acoustic codecs spend nearly all remaining bits encoding speaker timbre, room reverberation, micro-pauses, and pitch contours.
+Acoustic codes also preserve timbre, reverberation, pauses and pitch. How much capacity remains for words? Our toy model assumes 3.5 text subwords per second of English speech and a semantic entropy rate of `30 bit/s`. Dividing this rate by the codec bitrate compares representation costs. Estimating compute takes another assumption.
 
 We formalize the Chinchilla power-law speech loss and effective semantic bit efficiency as:
 
@@ -64,7 +64,7 @@ For readers encountering scaling laws for the first time, the three terms on the
 
 On the right of Eq. `(9-1)`, $H_{\mathrm{text}}$ is the linguistic entropy rate (bit/s), $f_r$ is codec frame rate (Hz), $Q_{\mathrm{eff}}$ is the effective number of predicted codebook streams, and $V$ is per-codebook vocabulary size (carrying $\log_2 V$ bits per token). Substituting three standard codecs with $H_{\mathrm{text}} = 30\ \mathrm{bit/s}$ against `12.60M` text subwords for 1,000 hours of speech (matching `E09-01`) reveals the compute tax immediately:
 
-| Speech Representation (`1,000 h` Baseline) | Bitrate $f_r Q_{\mathrm{eff}} \log_2 V$ | `1,000 h` Token Total | Semantic Efficiency $\eta_{\mathrm{sem}}$ | Equal-Loss Compute Multiplier $1/\eta_{\mathrm{sem}}$ |
+| Speech Representation (`1,000 h` Baseline) | Bitrate $f_r Q_{\mathrm{eff}} \log_2 V$ | `1,000 h` Token Total | Semantic Efficiency $\eta_{\mathrm{sem}}$ | Estimated Equal-Loss Compute Multiplier $1/\eta_{\mathrm{sem}}$ |
 |---|---:|---:|---:|---:|
 | **Pure Text Transcript** (`3.5 tok/s`) | `30.0 bit/s` | `12.60M` tokens | `100.00%` | `1.00×` |
 | **12.5 Hz 1-Codebook Semantic** ($V=2048$) | `137.5 bit/s` | `45.00M` tokens | **`21.82%`** | **`4.58×`** |
@@ -73,17 +73,17 @@ On the right of Eq. `(9-1)`, $H_{\mathrm{text}}$ is the linguistic entropy rate 
 
 Check the Mimi row by hand: $\log_2(2048) = 11\ \mathrm{bit/token}$ at $12.5 \times 8 = 100\ \mathrm{tok/s}$ produces a bitrate of $1{,}100\ \mathrm{bit/s}$, yielding $\eta_{\mathrm{sem}} = 30 / 1100 \approx 0.0273$ (`2.73%`). Earlier `75 Hz` 8-codebook EnCodec ($V=1024$) hits `6,000 bit/s`, collapsing $\eta_{\mathrm{sem}}$ down to **`0.50%`**.
 
-Why does diluting semantic efficiency by $\kappa = 1/\eta_{\mathrm{sem}}$ inflate compute by the exact same factor $\kappa$? Write the Chinchilla compute budget as $C \approx 6 N D_{\mathrm{raw}}$, where effective semantic tokens equal $D_{\mathrm{sem}} = D_{\mathrm{raw}} / \kappa$.
+In this example let $\kappa = 1/\eta_{\mathrm{sem}}$. We use the bitrate ratio $\kappa$ as the number of acoustic tokens per effective semantic unit. For the Chinchilla budget $C \approx 6 N D_{\mathrm{raw}}$, assume $D_{\mathrm{sem}} = D_{\mathrm{raw}} / \kappa$. Bitrate alone cannot predict compute at equal loss.
 
-Matching text loss $L^*$ requires both the same capacity $N^*$ and the same effective semantic experience $D_{\mathrm{sem}}^*$. That forces raw acoustic tokens up to $D_{\mathrm{raw}}^* = \kappa D_{\mathrm{sem}}^*$, multiplying total training compute $6 N^* D_{\mathrm{raw}}^* = \kappa \cdot (6 N^* D_{\mathrm{sem}}^*)$ by $\kappa$.
+To compare compute at a fixed loss $L^*$, hold model size $N^*$, effective semantic data $D_{\mathrm{sem}}^*$ and the loss curve fixed. Then the raw acoustic count is $D_{\mathrm{raw}}^* = \kappa D_{\mathrm{sem}}^*$. Substitution gives $6 N^* D_{\mathrm{raw}}^* = \kappa \cdot (6 N^* D_{\mathrm{sem}}^*)$. Under these assumptions the compute multiplier is $\kappa$.
 
-At fixed compute $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (`E09-01`), pure text reaches optimal scale $N^* = 1.824\ \mathrm{B}$, $D^* = 91.363\ \mathrm{B}$, and loss $L^* = 2.3289$. Under `50 Hz` 8-codebook cold-start speech (`133.33×` dilution), the optimal model shrinks to `0.200 B` parameters over `832.57 B` acoustic tokens (`6.244 B` effective semantic tokens), stalling at loss **`3.0443`**. Because gradients go toward local waveform continuity, pure-speech cold-start curves stay stubbornly flat.
+At fixed compute $C = 6 N D = 10^{21}\ \mathrm{FLOPs}$ (`E09-01`), pure text reaches optimal scale $N^* = 1.824\ \mathrm{B}$, $D^* = 91.363\ \mathrm{B}$, and loss $L^* = 2.3289$. Under `50 Hz` 8-codebook cold-start speech (`133.33×` dilution), the optimal model shrinks to `0.200 B` parameters over `832.57 B` acoustic tokens (`6.244 B` effective semantic tokens), stalling at loss **`3.0443`**. Parallel codebook prediction can change the cost relative to this flattened sequence estimate.
 
 <a name="sec-9-1-2"></a>
 
 ### 9.1.2 Text-LLM Warm-Starting, Interleaving & Active Alignment
 
-Because pure-speech cold starts pay a hundredfold compute penalty, modern pipelines stand on pretrained text backbones instead. Combining **text-LLM geometric priors** with low-frame-rate semantic compression and speech-text interleaving progressively cut data needs by an order of magnitude across five milestones:
+One way to reduce cold-start costs is to start with a **pretrained text model** and combine low-rate semantic compression with speech-text interleaving. The studies below use different training data and compute budgets. Compare the controls within each study first.
 
 - **TWIST (Hassid et al., `arXiv:2305.13009`)**: Proved that initializing speech LMs directly from pretrained text LLM checkpoints consistently beats cold-start speech training at every compute budget, with widening gains at larger scale.
 - **AudioPaLM (Rubenstein et al., `arXiv:2306.12925`)**: Unified text subwords and discrete speech tokens inside one autoregressive backbone, transferring multilingual text priors straight into zero-shot speech translation and voice preservation.
@@ -253,7 +253,7 @@ To watch all six gates act on individual recordings—and see how `S2` source se
 
 | Clip & Acoustic Archetype (Duration) | Clipping / BGM | Pre→Post `S2` SNR (dB) | Pre→Post `S2` DNSMOS | Overlap / WER | Final Funnel Fate ($\tau=3.0$) |
 |---|---|---|---|---|---|
-| `C01` Clipped broken MP3 (`15.0 s`) | `0.45%` / No | `18.0 → 18.0` | `3.40 → 3.40` | `0.04` / `8%` | **`S1` Drop** (clipping `>0.10%`) |
+| `C01` Clipped broken MP3 (`15.0 s`) | `0.45%` / No | `18.0 → 18.0` | `3.40 → 3.40` | `0.04` / `8%` | **`S1` Drop** (clipping `>=0.10%`) |
 | `C02` **Podcast w/ BGM** (`20.0 s`) | `0.02%` / Yes | **`6.5 → 18.0`** | **`2.45 → 3.45`** | `0.05` / `9%` | **`S2` Rescued → KEPT!** |
 | `C03` Loud concert singalong (`16.0 s`) | `0.05%` / Yes | `-4.0 → 1.2` | `1.50 → 1.95` | `0.10` / `62%` | **`S2` Drop** (post-sep `<2 dB`) |
 | `C04` Dual-host crosstalk (`22.0 s`) | `0.01%` / No | `16.5 → 16.5` | `2.90 → 2.90` | **`0.42`** / `34%` | **`S3` Drop** (overlap `>20%`) |
@@ -340,9 +340,9 @@ Figure 54 shares 4,000 simulated clips with Chapter 10 `E10-04` and `E10-05` (se
 
 Curated million-hour corpora span tens to hundreds of terabytes. Feeding millions of loose `.wav` files straight into a PyTorch `DataLoader` immediately triggers two throughput bottlenecks: **filesystem metadata IOPS starvation** from random opens, and **quadratic attention padding waste** from mixing 4-second and 40-second clips inside fixed batches.
 
-First compute the **I/O storage ledger** (matching `E09-08`): consider `100,000` audio clips averaging `256 KiB` each (`25,000 MiB ≈ 24.41 GiB` total). Loose POSIX files need roughly `3` metadata operations (`open`/`stat`/`close`) per clip—`300,000` random IOPS total. On a `3,000 IOPS` storage volume that stalls for `100 s`, capping throughput at **`250.0 MB/s`** while eight GPUs sit idle.
+For the I/O budget in `E09-08`, 100,000 clips averaging 256 KiB each occupy 25,000 MiB, about 24.41 GiB. Three random metadata operations per file give 300,000 operations. A volume sustaining 3,000 operations per second needs 100 s for metadata alone. Even ignoring payload transfer time, the effective rate cannot exceed 25,000 / 100 = 250 MiB/s.
 
-Switching to **sequential sharded streaming (`WebDataset` / `Lhotse` Shar)** (Żelasko et al., `arXiv:2110.12561`) packs `1,000` clips plus JSONL metadata into each linear `.tar` shard. Metadata opens plummet from `300,000` to **`100`** (**`3,000×` reduction**), unleashing **`1,197.13 MB/s`** sequential throughput (**`4.79×` speedup**).
+Sequential sharding with WebDataset or Lhotse Shar (Żelasko et al., `arXiv:2110.12561`) groups 1,000 clips and their metadata per shard. Opening 100 shards at 0.5 ms each takes 0.05 s. At 1,200 MiB/s the total is about 25,000 / 1,200 + 0.05 = 20.8833 s. The effective rate is 1,197.13 MiB/s, about 4.79 times the loose-file estimate.
 
 On disk, a `~256 MiB` `WebDataset` shard lays paired audio payloads and JSON metadata back to back so each worker opens one handle and streams sequentially:
 
@@ -495,7 +495,7 @@ The table below tracks `E09-06` across ten generations with $\sigma_0^2 = 1.0$, 
 Equation `(9-7)` and the trajectory above establish two sharp engineering laws:
 
 - **Closed-loop synthetic collapse ($\rho_{\mathrm{real}} = 0$)**: $\mathbb{E}[\sigma_g^2] = \alpha^g \sigma_0^2 \to 0$. Even a mild `~16%` contraction per round ($\alpha = 0.8415$) leaves only `17.8%` variance by Gen 10, flattening speech into uniform robotic delivery.
-- **Real-human anchor floor ($\rho_{\mathrm{real}} > 0$)**: Mixing a mandatory share of spontaneous human speech (**$\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$**) alongside speaker-diversity and temperature floors stabilizes variance near its positive fixed point by Gen 10 (`0.6810` vs. `0.6777`, gap `0.0032`), preserving expressive prosodic tails.
+- **Variance with human speech in the mixture.** With equal means, $0<\alpha<1$, fixed $\rho_{\mathrm{real}}>0$ and nonzero initial variance, Eq. (9-7) gives a positive fixed point. At $\rho_{\mathrm{real}}=0.25$, relative variance is 0.6810 at generation 10 and approaches 0.6777. Positive variance does not guarantee retention of rare prosodic patterns.
 
 #### 🎧 Comparison Audio Group 2: Gen 0 Natural Human Prosody vs. Gen 8 Monotone Collapse
 
@@ -671,12 +671,12 @@ The three walkthroughs below verify acoustic deduplication, million-hour curatio
 
 | Failure Mode | Falsifiable Trigger Boundary | Production Consequence | Standard Engineering Mitigation |
 |---|---|---|---|
-| **Textless Cold-Start Compute Wall** | Training semantic speech LMs from scratch above `25 Hz` | `100–1,000×` compute tax; flat reasoning curves | Text-LLM warm start + `6.25–12.5 Hz` rate + interleaving |
+| **Textless cold-start cost** | Use training from scratch above $25\ \mathrm{Hz}$ as a high-rate control | In the bitrate example, eight codebooks at $50\ \mathrm{Hz}$ cost about 133 times the text budget | Hold task and target score fixed when comparing text initialization, rate reduction and interleaving |
 | **Silent Mixed-Repo NC / SA Taint** | Loading full `Emilia-Dataset`, `People's Speech`, or `WavCaps` unfiltered | Commercial weights tainted by NC / SA / BBC SFX | Enforce 4-layer CI gate; isolate `Emilia-YODAS` & CC-BY splits |
 | **Over-Aggressive DNSMOS Pruning** | Setting pretraining gate to $\mathrm{DNSMOS} \ge 3.5\text{–}4.0$ | Duration yield collapses to `4%–22%`; expressive voices lost | Hold pretraining at `3.0` elbow; raise to `3.5+` only in late SFT |
 | **Acoustic Duplicates & Speaker Leaks** | Deduplicating only filenames/text without LSH or speaker clustering | Inflated eval scores; poor generalization to unseen voices | Deploy $b=16, r=8$ acoustic MinHash + speaker-disjoint splits |
 | **Desynced A/V & Off-Screen Voiceovers** | Skipping shot cuts or ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ gate | Models ignore A/V alignment or generate lip-sync drift | `PySceneDetect` + `Synchformer` sync-margin routing |
-| **Recursive Synthetic Prosody Collapse** | Multi-generation TTS self-training with $\rho_{\mathrm{real}} < 0.10$ | Prosodic variance decays exponentially into robotic monotony | Enforce $\rho_{\mathrm{real}} \ge 0.25\text{–}0.35$ real human anchors & diversity floor |
+| **Recursive prosody collapse** | Equal means and $0<\alpha<1$ | Variance tends to zero at $\rho_{\mathrm{real}}=0$ and to a positive value at a fixed positive share | Use Eq. (9-7) for the limit and check speaker and prosody diversity separately |
 | **Video Gradient Domination & Forgetting** | Four-modality $\gamma = 0$ loss or Stage 2 text replay $\rho_{\mathrm{txt}} < 0.10$ | `>15 pp` drop on math/code; underfit audio events | Modality-balanced $\gamma \in [0.5, 1.0]$, ARIA interleaving & `~50%` text replay |
 
 > **4-Minute Pre-Launch Cluster Data Checklist**: Before launching a multi-node run, verify four hard gates to block 90% of silent training failures: (1) `license_audit.json` passes all four layers with `0` `NC/SA/ToS` hits; (2) spot-checked packed batches pass `cu_seqlens` and reset RoPE per segment (zero cross-sample bleed); (3) eval decontamination checks both clip-level LSH and speaker cosine clustering; (4) live Stage 2 dataloader telemetry holds pure text replay at `45%–55%` and real human speech anchors at `>= 25%`.
@@ -757,7 +757,7 @@ Compressing from 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts equal-loss compute 
 
 #### E09-02: `[T2 Derivation]` 10-Clip Emilia `S1–S6` Wild-Audio Funnel & DNSMOS Proxy Error
 
-Apply the six Emilia gates to the 10 wild clips `C01`–`C10` in §9.3.1 (`180.0 s` = `0.0500 h` raw, containing 3 truly clean voices `C02/C09/C10`, with `C02` rescued by `S2`): clipping `<= 0.10%`, post-separation `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, acoustic quality `DNSMOS >= tau` and `SNR >= 10 dB`, and transcript `WER <= 0.25`. Complete three checks:
+Apply the six Emilia gates to the 10 wild clips `C01`–`C10` in §9.3.1 (`180.0 s` = `0.0500 h` raw, containing 3 truly clean voices `C02/C09/C10`, with `C02` rescued by `S2`): clipping `< 0.10%`, post-separation `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, acoustic quality `DNSMOS >= tau` and `SNR >= 10 dB`, and transcript `WER <= 0.25`. Complete three checks:
 
 1. At $\tau = 3.0$, trace `S1–S6` surviving duration, conditional pass ratios $r_k$, multiplicative identity Eq. `(9-3)`, and final precision, recall, and F1.
 2. Sweep $\tau \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ across the 10 clips and compute Eq. `(9-4)` false-rejection rate for expressive voice `C09` ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.
@@ -1016,7 +1016,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **WebDataset sequential shard throughput**: Metadata IOPS plunge from `300,000` to `100` (**`3,000×`** reduction), boosting effective read throughput from POSIX **`250.00 MiB/s`** to WebDataset **`1,197.13 MiB/s`** (**`4.7885×`** speedup).
+2. **WebDataset sequential shard throughput**: Metadata operations fall from `300,000` to `100` (**`3,000×`** reduction), boosting effective read throughput from POSIX **`250.00 MiB/s`** to WebDataset **`1,197.13 MiB/s`** (**`4.7885×`** speedup).
 3. **Unpadded sequence packing and zero-leakage check**:
    - 4-clip toy `[4 s, 6 s, 5 s, 40 s]`: Naive padding wastes **`65.60%`**; descending `varlen` packing yields `cu_seqlens = [0, 500, 575, 638, 688]` and **`3.8154×`** self-attention speedup.
    - 512 heavy-tailed clips (`pack=2048`): Padding waste drops from naive **`69.35%`** → 8-bucket **`17.13%`** (**`4.40×`** speedup) → `varlen` packing **`2.15%`** (**`67.21 pp`** net drop, **`6.57×`** speedup) with exact **`0.0`** cross-sample leakage (block-diagonal mechanism shown in §9.3.3 **Figure 148**).

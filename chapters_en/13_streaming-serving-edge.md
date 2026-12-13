@@ -178,7 +178,7 @@ $$\begin{aligned}
 Experiment `E13-04` exposes two pervasive engineering illusions:
 
 1. **The 44-byte WAV header TTFB illusion**: A streaming HTTP endpoint flushes its 44-byte RIFF/WAV header `14.0 ms` after receiving the request, making dashboard $\mathrm{TTFB}$ look blazing fast. Yet the first playable PCM frame does not arrive until `218.0 ms`, hiding a **`204.0 ms`** silent gap inside the real $\mathrm{TTFA}$.
-2. **Why average $\mathrm{RTF} < 1$ still delays 3 consecutive chunks (chunk-by-chunk timeline)**: For 80 ms hop audio, suppose chunk 0 arrives and plays at `218 ms`, the speaker demands each next chunk every 80 ms, and compute times for 8 chunks are `[62, 68, 66, 146, 62, 60, 60, 60] ms`. Although mean time is $73.0\ \mathrm{ms}$ ($\mathrm{RTF} = \mathbf{0.9125} < 1$, $\mathrm{RTFx} = 1.096\times$), watch how one `146 ms` spike on chunk 3 snowballs across the next two chunks:
+2. **Why average $\mathrm{RTF} < 1$ can still leave 3 consecutive chunks late against the original clock**: For 80 ms hop audio, suppose chunk 0 arrives and plays at `218 ms`, the speaker demands each next chunk every 80 ms, and compute times for 8 chunks are `[62, 68, 66, 146, 62, 60, 60, 60] ms`. Although mean time is $73.0\ \mathrm{ms}$ ($\mathrm{RTF} = \mathbf{0.9125} < 1$, $\mathrm{RTFx} = 1.096\times$), watch how one `146 ms` spike on chunk 3 snowballs across the next two chunks:
 
 | Chunk $i$ | Compute Time | Arrival $t_{\mathrm{arr}, i}$ | Zero-Buffer Playback Deadline | Early / Late Delta | Playback Status |
 |---:|---:|---:|---:|---:|---|
