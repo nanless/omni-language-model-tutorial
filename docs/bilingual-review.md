@@ -6,6 +6,16 @@
 
 [逐节记录](../reports/bilingual_readings.json)为 25 篇主文档和 8 篇手册的 209 对二级节逐一列出两语标题、主张和边界。两语各自的行号、首见行内公式、量纲、条件和脚注位置从当前 Markdown 读取。首见位置仅指本节内首次匹配的表达式。围栏代码、标题和表格不参与段落配对，表格另按表头与数据行核对。
 
+## 条件和方向怎样判读
+
+[逐项核读表](../reports/bilingual_conditions.tsv)使用 `061d576` 的对照队列。可在该提交运行下方的 TSV 导出命令复查，`queue_index` 从表头之后的第 1 条开始计数。自动配对的原始行号保存在 `zh` 和 `en`，核读时实际找到的对应位置见 `read_at`。一侧为空时需查看邻段，不能仅凭空值认定漏译。
+
+共读 1,912 条条件与方向提示。1,234 条在原位置相符，600 条重定位后相符，78 条存在差异。表中保留了核读时的判断与原因。`edited_lines` 列出提交 `5ea7cf3` 中相关的修改位置。74 条差异已据此修订。另有 2188 号双语说法相同，但两版均须按 $500\ln(1.2)$ 复算裁剪端点。
+
+四条保留两版的详略差异。1909 号与 2991 号涉及许可说明，实际核对时查阅手册的同一条款。2397 号补充的相关研究不参与六样本计算。2721 号的预算比较仅取两版共同列出的 Nova 2.5。第 6 章英文第 539 行另补明 3.6 为施加 Softmax 前索引 4 的原始分数。
+
+复核记录针对这两类线索，不能外推到每条数值和未配对段落。正文编辑会改变自动队列，后续版本请按段落内容重定位。
+
 ## 重放与读表
 
 在仓库根目录执行。无参数运行只打印统计，加入 `--json` 输出完整记录。`--tsv` 可把逐项线索和建议位置导出到指定文件。
@@ -52,6 +62,10 @@ git archive 8ef26cc -- scripts/book_manifest.json chapters chapters_en codes/cha
 ~~~
 
 ## English
+
+The [reading table](../reports/bilingual_conditions.tsv) records 1,912 condition and direction flags in revision `061d576`. The index starts at 1 after the TSV header. Of these, 1,234 matched at the proposed locations, 600 matched after realignment and 78 differed. The table preserves the earlier findings. The `edited_lines` column points to changes in `5ea7cf3` for 74 differences and one shared mathematical error.
+
+Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 6, line 539, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
 
 Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) pair both headings with a claim and a limiting condition in Chinese. The 27 display notes use fingerprints of both TeX strings to detect stale observations.
 
