@@ -12,6 +12,10 @@
 .venv/bin/python scripts/benchmark_evidence.py --pointer /sota_matrices/matrix_1_open_asr_leaderboard/entries/0/avg_wer_pct
 ```
 
+## 查阅语料和基准登记
+
+用 `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` 查阅语料规模，换成 `B46` 可查投稿状态。[登记表](../reports/catalog_readings.tsv)列出 88 个数据集和 88 项基准的中英文位置、来源以及实际核查的内容。每条记录只支持 `finding` 列所述范围。核对一种语言的时数无法确认整行许可、测试集交叠或实际下载情况。双语行或登记内容变更时，重新阅读所引材料后再更新摘要。
+
 ## 合并两轮核查
 
 运行 `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` 将[补核记录](../reports/benchmark_followup.tsv)按快照路径与首轮摘录配对。可用 `evidence_set` 区分两轮。首轮留下的 155 个协议线索与 205 个空值都已逐格记录。补核的 360 格中，123 格数字相同，25 格数字不同，53 格有单独观测，1 格仅确认标称值。数字相同也要对照报告版本、测试划分和推理预算。
@@ -57,6 +61,8 @@
 新增证据时，按指定报告原表读取数值，记录版本、表号、行列、单位和限制。同名模型在不同报告中的结果可能不同，所以每条记录只管指定字段。对照原值有差异时，在 `historical` 中单独登记冻结值，包括明确的 `null`。原表填横线时在 `values` 里保留 `null`，不以零代替。模型卡可能更新，须结合版本说明和复核日期回查。若协议或快照变化，应重新核对受影响的原表和样例，再更新版本及摘要。摘要只用于发现文件变化。
 
 ## English
+
+Use `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` or replace the identifier with `B46`. The [catalog readings](../reports/catalog_readings.tsv) connect 88 datasets and 88 benchmarks with both handbook locations and a primary source. Each check covers the recorded finding only. Confirm license conditions and evaluation protocols separately.
 
 Run the commands above to audit the frozen snapshot, export the queue, or inspect a JSON pointer. The original eight TSV columns preserve the snapshot value and its location. Read `reviewed_metric`, `reviewed_value`, `checked_on` and `note` alongside the source URL and locator. Of 1,154 fields, 794 have source-specific evidence. They include eleven differing values, 40 changes of context, 18 additions to previously empty cells and three explicit dashes. The [second reading](../reports/benchmark_followup.tsv) covers the remaining 360 fields. Run `.venv/bin/python scripts/review_benchmark_cells.py --tsv reviewed.tsv` for both rounds. Filter by `evidence_set`. The follow-up records 123 numeric matches, 25 differences, 53 separate observations and one nominal rate. The remaining 158 cells stay null. Identical numbers do not establish equivalent protocols. A null reviewed value can mean a dash in the paper or an unresolved field. Check the status before interpreting it.
 

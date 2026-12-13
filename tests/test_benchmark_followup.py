@@ -1,5 +1,8 @@
 """Guard the second reading separately from the published benchmark snapshot."""
+import csv
 import hashlib
+from pathlib import Path
+import tempfile
 import json
 import unittest
 from collections import Counter
@@ -28,6 +31,25 @@ class FollowupTest(unittest.TestCase):
         rate, = [r for r in extra if r["review"] == "nominal"]
         self.assertEqual((rate["reviewed_value"], rate["metric"]), ("50", "frame_rate_hz"))
         self.assertIn("50.5", rate["note"])
+
+    def test_handbook_links(self):
+        catalog = cells.catalog_readings()
+        self.assertEqual(len(catalog), 176)
+        self.assertIn("撤回", catalog["B46"]["finding"])
+        self.assertIn("VALOR", catalog["D78"]["name"])
+        with cells.CATALOG.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "catalog.tsv"
+            for wrong in (rows[:-1], rows + rows[:1],
+                          [dict(rows[0], finding="unsupported"), *rows[1:]],
+                          [dict(rows[0], en=rows[1]["en"]), *rows[1:]]):
+                with path.open("w", encoding="utf-8", newline="") as out:
+                    writer = csv.DictWriter(out, fieldnames=cells.CATALOG_COLUMNS, delimiter="\t")
+                    writer.writeheader()
+                    writer.writerows(wrong)
+                with self.assertRaises(ValueError):
+                    cells.catalog_readings(path)
 
     def test_missing_and_duplicate_records(self):
         for rows in (self.rows[:-1], self.rows + self.rows[:1]):

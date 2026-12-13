@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+import hashlib
+import json
 from pathlib import Path
 import re
 import sys
@@ -25,6 +27,53 @@ HOSTS = {
     "kyutai.org", "video-mme.github.io", "avartha.ai", "storage.googleapis.com",
 }
 OUTPUT = [*FIELDS, "evidence_set"]
+
+
+CATALOG = ROOT / "reports/catalog_readings.tsv"
+HANDBOOK = "codes/chapters/ch00/research{}/06_benchmarks_errata_and_licenses.md"
+CATALOG_COLUMNS = ["id", "zh", "en", "name", "source", "locator", "finding", "scope", "reading_sha256"]
+
+
+def catalog_readings(path=CATALOG):
+    """Verify each scoped reading against both handbook rows, including punctuation."""
+    documents = {}
+    locations = {}
+    for lang, suffix in (("zh", ""), ("en", "_en")):
+        name = HANDBOOK.format(suffix)
+        documents[lang] = lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+        locations[lang] = {}
+        for number, line in enumerate(lines, 1):
+            match = re.match(r"^\| \*\*([BD]\d{2})\*\* \|", line)
+            if match:
+                if match[1] in locations[lang]:
+                    raise ValueError(f"Repeated catalog ID {match[1]} in {name}")
+                locations[lang][match[1]] = f"{name}:{number}"
+    seen = {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t", strict=True)
+        if reader.fieldnames != CATALOG_COLUMNS:
+            raise ValueError("Unexpected catalog reading header")
+        for item in reader:
+            if set(item) != set(CATALOG_COLUMNS) or not all(v and v.strip() for v in item.values()):
+                raise ValueError("Incomplete catalog reading")
+            key = item["id"]
+            url = urlsplit(item["source"])
+            if key in seen or item["scope"] != "source_read" or url.scheme != "https" or not url.hostname:
+                raise ValueError(f"Invalid catalog record: {key}")
+            texts = []
+            for lang in ("zh", "en"):
+                if locations[lang].get(key) != item[lang]:
+                    raise ValueError(f"Incorrect {lang} row for {key}")
+                texts.append(documents[lang][int(item[lang].rsplit(":", 1)[1]) - 1])
+            digest = item.pop("reading_sha256")
+            data = json.dumps([item, texts], ensure_ascii=False, sort_keys=True).encode("utf-8")
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError(f"Review changed reading or handbook row: {key}")
+            seen[key] = item
+    expected = {f"{letter}{n:02d}" for letter in "DB" for n in range(1, 89)}
+    if any(set(rows) != expected for rows in (seen, *locations.values())):
+        raise ValueError("Expected all 88 datasets and 88 benchmarks in both languages")
+    return seen
 
 
 def read_followup(path=FOLLOWUP):
@@ -96,7 +145,15 @@ def review():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tsv", type=Path, help="Write a new review table, with historical values intact")
+    parser.add_argument("--catalog", metavar="ID", help="Read a dataset or benchmark finding, e.g. D11 or B46")
     args = parser.parse_args()
+    catalog = catalog_readings()
+    if args.catalog:
+        if args.tsv or args.catalog not in catalog:
+            parser.error("Use --catalog alone with a valid D01–D88 or B01–B88 identifier")
+        print(json.dumps(catalog[args.catalog], ensure_ascii=False, indent=2))
+        return 0
+    print(len(catalog), "scoped catalog readings in both languages")
     rows = review()
     if args.tsv:
         with args.tsv.open("x", encoding="utf-8", newline="") as output:
