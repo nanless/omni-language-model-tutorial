@@ -351,7 +351,7 @@ PSTN telephony applies two cascading degradations: bandpass filtering to `300–
 
 $$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat{x} = F^{-1}(Q_8[F(x)]) = \operatorname{sgn}(\hat{y})\frac{(1 + \mu)^{|\hat{y}|} - 1}{\mu} \tag{12-9}$$
 
-Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (`-32 dBFS`) into Eq. `(12-9)` by hand: linearly it spans only `2.5%` of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$—devoting `36%` of all quantization levels to quiet speech, or **`14.4×`** the resolution of linear PCM!
+Here $Q_8[\cdot]$ is symmetric mid-tread 8-bit uniform quantization mapping $0 \mapsto 0$ cleanly to prevent DC bias during silence. Plug a quiet consonant amplitude $x = 0.025$ (`-32 dBFS`) into Eq. `(12-9)` by hand: linearly it spans only `2.5%` of full scale, yet $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$. The interval $[0,0.025]$ therefore spans about $0.360/0.025=14.4$ times its linear width. This ratio describes an interval, whereas the derivative gives the local slope.
 
 Across human speech's `40 dB` dynamic range, linear 8-bit PCM collapses to `18.74 dB` SQNR on quiet consonants (`-32 dBFS`), whereas Eq. `(12-9)` lifts `-32 dBFS` SQNR to **`36.23 dB`**—a **`+17.48 dB`** gain (`E12-07`).
 
@@ -1154,7 +1154,7 @@ Trace the scheduler's exact action at each callback, at $t = 2800\ \mathrm{ms}$ 
 <details>
 <summary>💡 Hint</summary>
 
-Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentence), and `INTERRUPT` (preempt speech immediately) onto the timeline, then check each in-flight tool's elapsed wait against `1500 ms` at `t = 2800 ms`.
+Map `SILENT` (write quietly to context), `WHEN_IDLE` (queue until end-of-sentence), and `INTERRUPT` (preempt speech immediately) onto the timeline, then check whether each in-flight tool has waited at least `1500 ms` at `t = 2800 ms`.
 
 </details>
 

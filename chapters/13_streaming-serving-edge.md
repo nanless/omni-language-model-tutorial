@@ -319,7 +319,7 @@ $$R_{\mathrm{cap}}(S_{\mathrm{LM}}, S_{\mathrm{cod}}) = \eta_{\mathrm{host}}\, \
 
 #### 均匀量化误差、退化极限与 `[★★ 进阶选读]` 二阶 Hessian 灵敏度
 
-给定待量化实数张量 $\mathbf{X}$ 与目标位宽 $B \ge 2$，**对称均匀量化**取整数上界 $q_{\max} = 2^{B-1} - 1$，缩放步长 $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$：
+给定待量化实数张量 $\mathbf{X}$ 与目标位宽 $B \ge 2$，**对称均匀量化**取整数上界 $q_{\max} = 2^{B-1} - 1$，缩放步长 $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$。实现中把步长下限设为 $10^{-12}$，避免全零张量导致除零。
 
 $$\mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil,\; -q_{\max},\; q_{\max}\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{sym}}\,\mathbf{Q} \tag{13-9}$$
 
@@ -1007,7 +1007,7 @@ $$\mathrm{BW}_{\mathrm{hid}} = 32 \times 12.5 \times 4096 \times 2 = \mathbf{3.2
 
 #### E13-09 `[零 GPU 实验]`：子系统二——音频编码器 `W4A8` 与 `W4A4` 的高频擦音退化
 
-运行 `chapter13_experiments.py` 复现 `E13-09`（种子 `1209`，`simulate_encoder_w4a8_vs_w4a4`）：在含 $4.5$～$6.5\ \mathrm{kHz}$ 清擦音爆发且叠加 $8.0\ \mathrm{dB}$ SNR 加性噪声的 16 kHz 语音上，运行 32 点正交分析编码器，分别对比每通道 4-bit 权重加 8-bit 激活（`W4A8`）与加 4-bit 激活（`W4A4`）的激活 SQNR、重建 SI-SDR 及 $3.5\ \mathrm{kHz}$ 以上高频擦音相对误差（$\mathrm{dB}$）。
+运行 `chapter13_experiments.py` 复现 `E13-09`（种子 `1209`，`simulate_encoder_w4a8_vs_w4a4`）：在含 $4.5$～$6.5\ \mathrm{kHz}$ 清擦音爆发且叠加 $8.0\ \mathrm{dB}$ SNR 加性噪声的 16 kHz 语音上，运行 32 点正交分析编码器，分别对比每通道 4-bit 权重加 8-bit 激活（`W4A8`）与加 4-bit 激活（`W4A4`）的激活 SQNR、重建 SI-SDR 及 频率 $\ge 3.5\ \mathrm{kHz}$ 的擦音相对误差（$\mathrm{dB}$）。
 
 <details>
 <summary>💡 提示</summary>
@@ -1039,7 +1039,7 @@ $$\mathrm{BW}_{\mathrm{hid}} = 32 \times 12.5 \times 4096 \times 2 = \mathbf{3.2
 
 #### E13-10 `[零 GPU 实验 + 手算]`：子系统三——神经声码器全 INT4 Snake 悬崖与 `T-Mimi` 混合精度
 
-运行 `chapter13_experiments.py` 复现 `E13-10`（`simulate_vocoder_quant_cliff`）：在包含二通道多相上采样与周期 `Snake` 激活（$\alpha = 5.0$，式 `(13-13)`）的玩具声码器上，对比三种位宽策略的 SI-SDR 与 $3.5\ \mathrm{kHz}$ 以上高频杂散比：内层 INT8 + 波形末层 FP32、全层 INT8、全层 INT4。另纸笔核算 Meta `T-Mimi` 在 Galaxy S22 上每 80 ms 帧耗时 $4.4\ \mathrm{ms}$（CNN-Mimi 为 $42.1\ \mathrm{ms}$）的 RTF 与提速倍数。
+运行 `chapter13_experiments.py` 复现 `E13-10`（`simulate_vocoder_quant_cliff`）：在包含二通道多相上采样与周期 `Snake` 激活（$\alpha = 5.0$，式 `(13-13)`）的玩具声码器上，对比三种位宽策略的 SI-SDR 与 频率 $\ge 3.5\ \mathrm{kHz}$ 的杂散比：内层 INT8 + 波形末层 FP32、全层 INT8、全层 INT4。另纸笔核算 Meta `T-Mimi` 在 Galaxy S22 上每 80 ms 帧耗时 $4.4\ \mathrm{ms}$（CNN-Mimi 为 $42.1\ \mathrm{ms}$）的 RTF 与提速倍数。
 
 <details>
 <summary>💡 提示</summary>

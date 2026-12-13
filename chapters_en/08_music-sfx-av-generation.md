@@ -320,7 +320,7 @@ Contrasting **ChatMusician** (`arXiv:2402.16153`, teaching text LLaMA-2 symbolic
 
 Experiment `E08-09` quantifies audio frame collapse by hand: at $160\ \mathrm{BPM}$, sixteenth-note inter-onset intervals (IOI) are $60{,}000/(160\times 4) = 93.75\ \mathrm{ms}$, and thirty-second-note ornaments or fast arpeggios strike every $46.875\ \mathrm{ms}$.
 
-Feeding audio into a $12.5\ \mathrm{Hz}$ ($80.0\ \mathrm{ms}$/frame) encoder maps $8$ consecutive thirty-second notes into just $5$ distinct frame slots—a **$37.5\%$ collision-collapse rate**. Adjacent notes merge inside one vector before the LLM ever sees them, motivating symbolic-plus-audio hybrids (JASCO, ACE-Step 1.5) and fine-timestamp benchmarks like **MusTBench** (`arXiv:2605.29300`).
+In `E08-09`, start on a frame boundary and divide each onset time by the $80$ ms frame step, rounding down. The eight onsets occupy slots `0, 0, 1, 1, 2, 2, 3, 4`. The collision fraction is $1-5/8=37.5\%$. A frame index alone loses the ordering within that slot. A learned vector might still encode finer timing. Compare the symbolic conditioning in JASCO and ACE-Step 1.5 with fine-grained timing tasks in **MusTBench** (`arXiv:2605.29300`).
 
 #### 3. Post-Generation Mixing, Headroom, and Stem Mastering
 
@@ -334,7 +334,7 @@ Raw stereo outputs from generative models rarely match release-ready masters. Pr
 
 ### 8.2.4 Failure Boundary
 
-> **Failure Boundary**: Open-loop autoregressive song LMs without periodic structural anchors accumulate beat drift via Eq. (8-11), suffering audible tempo drift, melodic wander, or buried vocals past 3 minutes. Meanwhile, low-frame-rate music encoders ($\le 12.5\ \mathrm{Hz}$) suffer irreversible frame-collision collapse ($\ge 37\%$) on passages exceeding $12.5$ notes/s such as fast arpeggios, drum rolls, and dense inversions.
+> **Failure boundary.** In Eq. (8-11), persistent timing errors can accumulate without periodic anchors. To test the onset example, lower the tempo to $100$ BPM. Thirty-second notes now arrive every $75$ ms, still faster than $12.5$ notes/s. The eight onsets occupy seven slots, so the collision fraction falls to $12.5\%$. It depends on spacing and alignment with the grid.
 
 ---
 
@@ -664,7 +664,7 @@ Review this quick-reference ledger of falsifiable failure boundaries across Chap
 |---|---|---|---|
 | **OT-CFM + AdaLN-Zero + Dual-CFG** | $10\text{–}25$ step NAR full-band SFX & music generation | Pushing $w_{\mathrm{cfg}} > 7$ drives latents off manifold into VAE clipping; $>3$ precisely timed overlapping events trigger omissions or swaps | Lock $w_{\mathrm{cfg}} \in [2.5, 5.0]$ sweet spot; add ThinkSound CoT scripts or explicit timestamps, and audit `L17/L19` licenses |
 | **Open-Loop AR Full-Song LM** | Short-to-medium clips needing sharp lyric articulation | Without periodic anchors, timing drift diverges via Eq. (8-11), causing tempo wander and tonal drift past 3 minutes | Switch to symbolic-planned MoT or hybrid LM+DiT (YuE2 / ACE-Step 1.5 / DiffRhythm 2 / StepAudio 3 Music); watch `L20` SongBloom relicense |
-| **Low-Rate Music MLLMs & V2A/JAVG** | Moderate-tempo music QA & clean single-shot AV sync | $12.5\ \mathrm{Hz}$ encoders suffer $\ge 37\%$ collision collapse on fast 32nd notes; anti-physics prompts yield to visual priors | Pair symbolic scores or higher-rate front-ends; combine 25 FPS Synchformer + REPA + Scaled RoPE + Audio Sink, and audit `L10/L18` |
+| **Low-Rate Music MLLMs & V2A/JAVG** | Moderate-tempo music QA & clean single-shot AV sync | At $160$ BPM, eight aligned 32nd-note onsets share five slots on the $12.5\ \mathrm{Hz}$ grid; anti-physics prompts yield to visual priors | Pair symbolic scores or higher-rate front-ends; combine 25 FPS Synchformer + REPA + Scaled RoPE + Audio Sink, and audit `L10/L18` |
 | **Generative Dual-Stem Separation (SAM Audio)** | Offline studio multimodal separation & editing | $k=8$ with a CFG-free 16-step Midpoint solver costs 256 NFE (non-streaming); generative phase shifts invalidate raw SI-SDR and uncalibrated judges ($\rho\approx 0$) collapse reranking | Use [Chapter 15 §15.2](15_spatial-array-enhancement-bridge.md#sec-15-2) causal/generative SE for live calls; add Eq. (8-21) hard conservation & SAJ panels |
 
 <a name="sec-8-5-2"></a>

@@ -131,7 +131,7 @@ Plugging into the 4-dim diagonal Gaussian negative log-likelihood yields:
 
 $$-\ln \mathcal{N}(\mathbf{z}_t; \boldsymbol{\mu}_t, 0.25\,\mathbf{I}_4) = \frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 \approx 0.9032 + 0.36 = 1.2632\ \mathrm{nats}$$
 
-Now check stagnation vs. motion: per Eq. (8) of the paper the flux term acts on the **Gaussian mean** $\boldsymbol{\mu}_t$, not on the Mel prediction $\boldsymbol{\gamma}_t$. When adjacent true Mel frames sit at an average $L_1$ distance $\Delta = 3.456$, a stagnant copy $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$ gives per-frame flux $\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$, whereas a dynamic predictor earns about `3.456` per frame; summing with the negative sign then creates an immediate gradient reward for forward motion (verified identically in `E16-02`).
+Now check stagnation vs. motion: per Eq. (8) of the paper the flux term acts on the **Gaussian mean** $\boldsymbol{\mu}_t$, not on the Mel prediction $\boldsymbol{\gamma}_t$. When adjacent true Mel frames sit at an average $L_1$ distance $\Delta = 3.456$, a stagnant copy $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$ gives per-frame flux $\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$, whereas a dynamic predictor earns about `3.456` per frame. The negative sign makes motion less costly for this term in `E16-02`.
 
 #### 3. Zero-Skip Derivation: Diagonal Gaussian Head, KL Regularization, and MELLE Loss
 
@@ -478,7 +478,7 @@ Read **Figure 73** from `(a)` to `(b)` in three steps:
 > | Audition Clip | Key Timestamps & Listening Cue | Token / Transition Acc. | Log-Mel RMSE | Physical Takeaway |
 > |---|---|---:|---:|---|
 > | [`ch16_discrete_diff_2step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_2step.wav) | Focus on **`0.58–2.02 s`** middle syllables `/i/-/e/-/u/` for abrupt cuts and frame pops | `56.25%` / `42.86%` | $1.2671$ | Too many $S=2$ tokens commit blindly in parallel before seeing neighbor anchors |
-> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Same **`0.58–2.02 s`** span flows smoothly; compare against 16-B `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | 8 steps remove seams completely; residual `0.7307` (> continuous `0.6136`) is the discrete vocabulary floor |
+> | [`ch16_discrete_diff_8step.wav`](../codes/chapters/ch16/audio/ch16_discrete_diff_8step.wav) | Same **`0.58–2.02 s`** span. Compare syllable transitions with 16-B `sigma_vae_stable` | **`100%`** / **`100%`** | $0.7307$ | This eight-step run leaves a residual of `0.7307` for this vocabulary, compared with `0.6136` for the continuous example |
 
 <a name="sec-16-3-2"></a>
 
@@ -695,11 +695,11 @@ $$\begin{aligned}
 &\quad = H(X_1, X_2)
 \end{aligned} \tag{16-25}$$
 
-Equation `(16-25)` proves two striking theorems. First, **the continuous-time absorbing ELBO is strictly schedule-invariant**: linear, cosine, and cosine-squared schedules share the exact same tight bound equal to true joint entropy $H(X_1, X_2)$ (zero variational gap).
+Equation `(16-25)` uses the **negative ELBO** as the loss. For a Bayes-optimal denoiser and the stated endpoints, changing variables eliminates the schedule. Linear, cosine and cosine-squared schedules all give $H(X_1, X_2)$ for this continuous-time loss. The corresponding log-likelihood lower bound has the opposite sign.
 
 Second, if a model ignores bidirectional coupling and factorizes independently ($q(x_{0,i} \mid \mathbf{x}_\tau) = p(x_i)$), conditional entropies collapse to marginals and the integral equals $H(X_1) + H(X_2) = H(X_1, X_2) + I(X_1; X_2)$—exceeding the optimum by exact mutual information $I(X_1; X_2)$.
 
-In `E16-14`, 400-point Gauss-Legendre quadrature on a strongly coupled $4 \times 4$ distribution ($H = 2.044659$, $I = 0.521609$ nats) verifies machine-zero gaps (`0.0` linear, `8.88e-16` cosine) and exact `0.0` error on the independent excess (`2.566268 nats`).
+In `E16-14`, 400-point Gauss-Legendre quadrature on a strongly coupled $4 \times 4$ distribution ($H = 2.044659$, $I = 0.521609$ nats) verifies machine-zero gaps (`0.0` linear, `8.88e-16` cosine). The factorized negative ELBO rises to `2.566268 nats`, an increase of `0.521609 nats` equal to the mutual information at the displayed precision.
 
 <a name="sec-16-4-2"></a>
 
@@ -857,7 +857,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Physical takeaway**: Explicit negative flux supplies a gradient push for frame-to-frame change, breaking the lazy copying local minimum in continuous AR.
+- **Physical takeaway.** Departing from a copied frame lowers the negative $L_1$ term. At exact equality the absolute value is not differentiable, and an implementation may return a zero gradient.
 - **Zero-GPU repro**: `.venv/bin/python -m codes.chapters.ch16.chapter16_experiments --lang en` (check key `E16-02`).
 
 </details>
@@ -1283,7 +1283,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
    - Joint entropy $H(X_1, X_2) = \mathbf{2.044659\,\mathrm{nats}}$, mutual information $I(X_1; X_2) = \mathbf{0.521609\,\mathrm{nats}}$.
 2. **Zero-gap & independent-excess audit**:
    - Under the Bayes-optimal denoiser, linear gap is exact **`0.0`** and cosine gap is **`8.88e-16`** (machine zero), proving exact tightness and schedule invariance.
-   - The factorized denoiser's ELBO rises to **`2.566268 nats`**; excess $2.566268 - 2.044659 = \mathbf{0.521609\,\mathrm{nats}}$ matches $I(X_1; X_2)$ with exact **`0.0`** error.
+   - The factorized denoiser's negative ELBO rises to **`2.566268 nats`**; excess $2.566268 - 2.044659 = \mathbf{0.521609\,\mathrm{nats}}$ matches $I(X_1; X_2)$ with exact **`0.0`** error.
 
 </details>
 

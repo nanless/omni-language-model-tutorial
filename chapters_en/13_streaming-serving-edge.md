@@ -333,7 +333,7 @@ Asymmetric distributions show a parallel effect. Post-ReLU activations live stri
 
 #### Uniform Quantization Error, Degenerate Limits, and `[★★ Advanced]` Second-Order Hessian Sensitivity
 
-For a real tensor $\mathbf{X}$ and bit-width $B \ge 2$, **symmetric uniform quantization** sets $q_{\max} = 2^{B-1} - 1$ and step size $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$:
+For a real tensor $\mathbf{X}$ and bit-width $B \ge 2$, **symmetric uniform quantization** sets $q_{\max} = 2^{B-1} - 1$ and step size $\Delta_{\mathrm{sym}} = \max(|\mathbf{X}|) / q_{\max}$. The implementation floors the step size at $10^{-12}$ so an all-zero tensor does not cause division by zero.
 
 $$\mathbf{Q} = \mathrm{clip}\!\left(\left\lfloor \frac{\mathbf{X}}{\Delta_{\mathrm{sym}}} \right\rceil,\; -q_{\max},\; q_{\max}\right), \qquad \widehat{\mathbf{X}} = \Delta_{\mathrm{sym}}\,\mathbf{Q} \tag{13-9}$$
 
@@ -1023,7 +1023,7 @@ Run `chapter13_experiments.py` to reproduce `E13-08` (seed `1208`, `simulate_llm
 
 #### E13-09 `[Zero-GPU Lab]`: Subsystem II — Audio Encoder `W4A8` vs. `W4A4` High-Frequency Fricative Degradation
 
-Run `chapter13_experiments.py` to reproduce `E13-09` (seed `1209`, `simulate_encoder_w4a8_vs_w4a4`): pass 16 kHz speech containing $4.5$–$6.5\ \mathrm{kHz}$ voiceless fricatives mixed at $8.0\ \mathrm{dB}$ SNR through a 32-point orthonormal encoder. Compare per-channel 4-bit weights with 8-bit activations (`W4A8`) vs. 4-bit activations (`W4A4`) on activation SQNR, reconstructed SI-SDR, and $>3.5\ \mathrm{kHz}$ fricative relative error ($\mathrm{dB}$).
+Run `chapter13_experiments.py` to reproduce `E13-09` (seed `1209`, `simulate_encoder_w4a8_vs_w4a4`): pass 16 kHz speech containing $4.5$–$6.5\ \mathrm{kHz}$ voiceless fricatives mixed at $8.0\ \mathrm{dB}$ SNR through a 32-point orthonormal encoder. Compare per-channel 4-bit weights with 8-bit activations (`W4A8`) vs. 4-bit activations (`W4A4`) on activation SQNR, reconstructed SI-SDR, and $\ge 3.5\ \mathrm{kHz}$ fricative relative error ($\mathrm{dB}$).
 
 <details>
 <summary>💡 Hint</summary>
@@ -1054,7 +1054,7 @@ Run `chapter13_experiments.py` to reproduce `E13-09` (seed `1209`, `simulate_enc
 
 #### E13-10 `[Zero-GPU Lab + Hand Check]`: Subsystem III — Neural Vocoder Full-INT4 Snake Cliff and `T-Mimi` Mixed Precision
 
-Run `chapter13_experiments.py` to reproduce `E13-10` (`simulate_vocoder_quant_cliff`): on a two-channel polyphase upsampling + periodic `Snake` ($\alpha = 5.0$, Eq. `(13-13)`) toy vocoder, compare SI-SDR and $>3.5\ \mathrm{kHz}$ high-frequency buzz across inner INT8 + FP32 tail, uniform INT8, and uniform INT4. Also hand-compute Meta `T-Mimi`'s Galaxy S22 RTF and speedup for $4.4\ \mathrm{ms}$ vs. CNN-Mimi's $42.1\ \mathrm{ms}$ per $80\ \mathrm{ms}$ frame.
+Run `chapter13_experiments.py` to reproduce `E13-10` (`simulate_vocoder_quant_cliff`): on a two-channel polyphase upsampling + periodic `Snake` ($\alpha = 5.0$, Eq. `(13-13)`) toy vocoder, compare SI-SDR and $\ge 3.5\ \mathrm{kHz}$ high-frequency buzz across inner INT8 + FP32 tail, uniform INT8, and uniform INT4. Also hand-compute Meta `T-Mimi`'s Galaxy S22 RTF and speedup for $4.4\ \mathrm{ms}$ vs. CNN-Mimi's $42.1\ \mathrm{ms}$ per $80\ \mathrm{ms}$ frame.
 
 <details>
 <summary>💡 Hint</summary>
