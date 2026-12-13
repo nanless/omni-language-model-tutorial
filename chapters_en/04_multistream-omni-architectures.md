@@ -511,11 +511,11 @@ $$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf
 
 Computing $\mathbf{k}^\top \mathbf{q}$ first forces storing all past KV pairs ($O(S)$ memory blow-up); accumulating $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ instead locks memory at constant $O(d^2)$!
 
-Plain additive accumulation $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$, however, behaves like an un-wiped whiteboard and smears overlapping keys. **Gated DeltaNet** (`2412.06464`) adds a decay gate $\alpha_t \in (0,1)$ and erase/write step $\beta_t \in (0,1)$ that erases old value along $\mathbf{k}_t$ before writing—cutting `E04-16`'s unit-key $\mathbf{k}=[0.6,0.8,0,0]^\top$ overwrite error from **`3.7749`** down to **$1.1 \times 10^{-16}$**:
+Plain additive updates $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ accumulate both old and new values when writing repeatedly to the same key. **Gated DeltaNet** (`2412.06464`) applies global decay $\alpha_t$ and controls the update along the current key with $\beta_t$. We include both endpoints of $[0,1]$ in the examples. Inference stores $O(d_k d_v)$ state per head.
 
 $$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$
 
-Expanding shows **global decay $-$ targeted erase $+$ new write**, with zero disturbance to any orthogonal key $\mathbf{k}_\perp$ (chunk-parallel training, constant $O(d_k d_v)$ inference):
+Expanding gives global decay, erasure along the key, and a new write. If $\mathbf{k}_t^\top\mathbf{k}_\perp=0$, multiplying the last two terms on the right by $\mathbf{k}_\perp$ gives zero. Thus $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$ still reflects global decay. Now read along the current key:
 
 $$\begin{aligned}
 \mathbf{S}_t
@@ -524,6 +524,8 @@ $$\begin{aligned}
 &= \alpha_t (\mathbf{S}_{t-1}\mathbf{k}_t)\!\left(1 - \beta_t \|\mathbf{k}_t\|_2^2\right) + \beta_t \|\mathbf{k}_t\|_2^2\,\mathbf{v}_t
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
 \end{aligned} \tag{4-29}$$
+
+For a unit key, the old value has coefficient $\alpha_t(1-\beta_t)$. In part 1 of `E04-16`, $\alpha_t=0.9$ and $\beta_t=0.7$ give weights $0.27$ on the old value and $0.7$ on the new one. In part 2, $\alpha_t=\beta_t=1$ eliminates the old value and reduces the additive readout error of `3.7749` to $1.1\times10^{-16}$.
 
 Arranging every 4 layers as **3 Gated DeltaNet layers + 1 full Softmax GQA layer** combines constant-memory compression with periodic exact cross-span lookup:
 
@@ -1271,7 +1273,7 @@ Verifying algebra and long-context memory:
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Overwrite precision**: Additive linear attention suffers crosstalk $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$, whereas Gated DeltaNet erases $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ first and drops error to $1.11 \times 10^{-16}$.
+- **Overwrite precision**: Additive linear attention suffers crosstalk $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$. At $\alpha_t=\beta_t=1$, Gated DeltaNet erases $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ first and drops error to $1.11 \times 10^{-16}$.
 - **256k VRAM ledger**: Full 48-layer GQA takes $24.0000\ \mathrm{GiB}$; 3:1 hybrid takes $6.0000\ \mathrm{GiB}$ (12 full layers) + $0.0352\ \mathrm{GiB}$ (`36.00 MiB`, 36 FP32 states) $= 6.0352\ \mathrm{GiB}$, saving $74.85\%$.
 
 </details>

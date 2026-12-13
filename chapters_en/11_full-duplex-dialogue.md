@@ -19,7 +19,7 @@ Treating spoken dialogue as turn-based text chat wrapped in an audio shell is th
 > 2. **"I murmured 'mm-hmm'—don't stall" $\to$ Backchannel Metrics**: $\mathrm{BC\ TOR}\ (\downarrow)$ measures false floor seizures on user affirmations, $\mathrm{BC\ Freq}\ (\uparrow)$ tracks proactive system backchannels, $\mathrm{BC\ JSD}\ (\downarrow)$ measures Jensen–Shannon divergence against human timing, and FDB v1.5 $\mathrm{BC\ Resumption}\ (\uparrow)$ tracks smooth continuation across backchannels (`→ Chapter 14`).
 > 3. **"I just finished—pick up crisply" $\to$ Smooth Turn-Taking**: $\mathrm{Smooth\ Turn\ TOR}\ (\uparrow)$ measures clean handoffs after completed user turns, and **turn-switch latency** $\Delta_{\mathrm{turn}}\ (\downarrow)$ measures the gap from the user's final phoneme to the system's first audible phoneme (`→ Chapter 14`).
 > 4. **"I'm cutting in to change plans—yield now" $\to$ Interruption Management**: $\mathrm{Interruption\ TOR}\ (\uparrow)$ measures clean yielding on genuine barge-ins, $\Delta_{\mathrm{int}}\ (\downarrow)$ tracks time to answer the new intent, and **semantic coherence** ($0$–$5$, $\uparrow$) rates post-interruption relevance (`→ Chapter 14`).
-> 5. **Evaluation Red Line**: *Mind the Gap!* (`arXiv:2502.15919`) proves that static offline WER and MOS correlate weakly with live conversational satisfaction. Full-duplex evaluation must lock dual-channel clocks under matched baselines and never substitute offline QA scores for live turn-taking metrics (`→ Chapter 14`).
+> 5. **Evaluation scope.** In *Mind the Gap!* (`arXiv:2502.15919`), users spoke their questions and compared text replies. The 20 static benchmarks had limited predictive power for those preferences. The study did not measure the relationship between synthetic speech MOS and call satisfaction. For full-duplex tests, synchronize both channels and record interruptions and turn transitions (Chapter 14).
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -440,26 +440,26 @@ Adding one GPU step and transport (~$40\ \mathrm{ms}$), Moshi achieves **`~200 m
 Vanilla Moshi locks vocal timbre and persona inside pre-trained weights, blocking runtime customization of enterprise agent roles or target voices. NVIDIA's **PersonaPlex-7B** (`personaplex-7b-v1`, `MIT` code, NVIDIA Open Model License weights) inherits the Moshi-7B + Mimi backbone (`dep_q = 16`, unrolling 8 system and 8 user depth micro-steps while sampling only system codebooks and teacher-forcing user codebooks) and unlocks zero-shot persona and voice control via three mechanisms:
 
 1. **Multi-stream Hybrid System Prompt**: Let total prompt length be $S_p = S_v + S_t$. During one pre-call prefill, $S_v$ frames of Mimi reference-speaker tokens load into the system audio channel (Voice Prompt), followed by $S_t$ frames of `<system> ... </system>` role rules in the system text channel (Text Role Prompt), crossing a delimiter into live dialogue (voice-first and text-first perform equivalently; voice-first enables reusing pre-encoded voice caches).
-2. **`440 Hz` pure-sine sentinel on the user channel**: Across the 0-indexed prefill span $[0, S_p)$ ($S_v + S_t$ frames), the user channel receives Mimi-encoded **`440 Hz` pure sine audio** instead of silence. Long-conversation tuning teaches vanilla Moshi that user silence signals "my turn to speak," so silent prefill triggers premature cut-ins. The out-of-distribution `440 Hz` tone unambiguously tells the temporal backbone: "configuration loading—stay quiet."
-3. **Permanent KV-Cache Pinning (Attention Sink)**: When long calls outgrow sliding-window capacity $W$, standard FIFO eviction flushes the opening $[0, S_p)$ prompt frames, inducing voice drift and persona amnesia. PersonaPlex **permanently pins** $[0, S_p)$ at the head of the KV cache while sliding only dialogue frames, locking identity over arbitrary durations.
+2. **`440 Hz` pure-sine sentinel on the user channel**. During prefill $[0,S_p)$, the user channel carries a Mimi-encoded `440 Hz` sine wave. A silent user channel can resemble a turn boundary. The distinctive tone marks prompt loading, reducing the risk that the system starts speaking before prefill ends.
+3. **Permanent KV-Cache Pinning**. With a sliding window of size $W$, FIFO eviction eventually removes all prompt frames in $[0,S_p)$. PersonaPlex reserves those $S_p$ slots and slides over the remaining $W-S_p$ dialogue frames. The prompt stays visible. The model can still assign it very little attention.
 
 PersonaPlex fine-tunes Moshi-7B on **1,217 hours of real full-duplex calls** (7,303 Fisher English calls augmented with silence and negative-offset perturbations) blended with LLM+TTS role-play dialogues at learning rates `LR = 2e-6 / 4e-6` (`2602.06053` Appendix Table 6). On Full-Duplex-Bench v1, its pure-synthetic variant hits **`70 ms`** smooth turn latency (`Smooth TOR = 0.992`), while the open Fisher-mixed release (`personaplex-7b-v1`) measures **`170 ms`** (`Smooth TOR = 0.908`), **`1.000`** interruption yielding, and **`4.210`** post-barge-in GPT-4o coherence (up from Moshi's `0.765`).
 
-**🎧 Headphone Demo of the PersonaPlex `440 Hz` Sentinel (`Group A` Clip 5, `3.20 s` stereo, shared gain `1.0667`)**: Put on headphones and follow the timestamps below—hear the steady `1.50 s` `440 Hz` tone in your left ear suppress premature speech while the right ear warms up voice and role prompts, then snaps back in `70 ms`:
+**🎧 PersonaPlex `440 Hz` sentinel demo (`Group A` clip 5, `3.20 s` stereo, shared gain `1.0667`)**. Lower the volume before listening. Follow the tone in the left channel for the first `1.50 s`, then measure the gap between the question and reply. The synthesizer sets the timing in advance.
 
 | Stereo Demo Link (`Ch0` Left User / `Ch1` Right System) | Timestamped Listening Cues | `Ch0` / `Ch1` RMS (dBFS) | One-Sentence Auditory Verdict |
 |---|---|---|---|
-| [ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav) | Left `[0.00–1.50 s]` `440 Hz` tone; Right `[0.08–1.04 s]` voice prompt + `[1.10–1.50 s]` silent role read; Left `[1.65–2.45 s]` query $\to$ Right replies **`2.52 s`** | `-12.58` / `-16.40` | `440 Hz` sentinel enforces prefill silence, unlocking `70 ms` live turn-taking |
+| [ch11_10_personaplex_440hz_prefill.wav](../codes/chapters/ch11/audio/ch11_10_personaplex_440hz_prefill.wav) | Left `[0.00–1.50 s]` `440 Hz` tone; Right `[0.08–1.04 s]` voice prompt + `[1.10–1.50 s]` silent role read; Left `[1.65–2.45 s]` query $\to$ Right replies **`2.52 s`** | `-12.58` / `-16.40` | The programmed handoff is `70 ms`. This clip does not measure model latency. |
 
 <a name="sec-11-3-3"></a>
 
 ### 11.3.3 `[★★ Advanced]` Mathematical Anatomy of PersonaPlex KV Pinning & 440 Hz Prefill
 
-To understand why these two deceptively simple mechanisms govern long-horizon full-duplex reliability, we trace their attention-budget mechanics quantitatively below.
+KV pinning determines which positions stay visible. To study the sentinel separately, we measure the spectrum of the input waveform.
 
 Inside a bounded sliding window of size $W$, visible positions compete for a unit Softmax probability budget. Once FIFO pushes prompt prefix $[0, S_p)$ completely outside the window, query $\mathbf{q}_t$ loses every key-value anchor defining "who I am and how I sound," dropping prompt attention mass to zero.
 
-The `440 Hz` sentinel exploits complementary spectral geometry: human speech spreads power across harmonics shaped by broad vocal-tract formants, and room silence looks like flat low-level white/pink noise. Only a pure sinusoid concentrates nearly $100\%$ of power into one narrow bin, creating maximal latent separation from both silence and speech.
+The `440 Hz` tone concentrates most of its power in a narrow band. In the example, background noise and synthetic speech spread their power over many bins. A sustained whistle near `440 Hz` could also concentrate power in that band. Spectral concentration alone cannot establish that an encoded signal is a prefill marker.
 
 
 Consider prompt length $S_p = 16$ frames, KV window $W = 64$ frames, and head dimension $d_h = 32$. Prompt keys cluster around unit persona/timbre anchor $\mathbf{u}_{\mathrm{p}}$, dialogue keys are zero-mean contextual vectors, and queries $\mathbf{q}_t$ retain an alignment component toward $\mathbf{u}_{\mathrm{p}}$.
@@ -489,11 +489,15 @@ Next quantify **`440 Hz` sentinel spectral separation**. Applying a Hann-windowe
 
 $$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln\bigl(P(f) + \epsilon\bigr)\right)}{\frac{1}{F}\sum_{f} P(f) + \epsilon} \tag{11-18}$$
 
-Why does $\mathrm{SF}$ cleanly split a pure tone from quiet room noise? By the **AM–GM inequality**, the geometric mean never exceeds the arithmetic mean and approaches `1` only for flat power spectra (white noise); cramming energy into one `440 Hz` spike while leaving other bins near `0` drives the geometric mean—and hence $\mathrm{SF}$—straight to `0`. Experiment `E11-12` confirms:
+Applying the arithmetic–geometric mean inequality to $P(f)+\epsilon$ gives $0<\mathrm{SF}\le 1$. The ratio equals $1$ if and only if all bin powers are equal. For two bins each with power $4$, both means equal $4+\epsilon$. The powers of a finite white-noise frame generally differ across bins.
 
-- **Low-noise room silence**: $C_{440} = 0.00373$, $\mathrm{SF} = 0.57456$ (nearly white-flat), inducing premature prefill speech with probability **`0.845765`**.
-- **Broadband formant speech**: $C_{440} = 0.000272$, $\mathrm{SF} = 0.033996$ (multi-harmonic broadband).
-- **`440 Hz` pure-sine sentinel**: $C_{440} = \mathbf{0.999999}$, $\mathrm{SF} \approx 0.0$—nearly three orders of magnitude apart from silence and speech—suppressing premature prefill speech down to **`0.000611`**.
+For two bins with powers $1$ and $0$, $\mathrm{SF}=\sqrt{(1+\epsilon)\epsilon}/(0.5+\epsilon)$. The result stays positive for fixed $\epsilon>0$ and tends to zero as $\epsilon\to 0$. In `E11-12` both metrics add $10^{-18}$ to each bin power, keeping the denominator of $C_{440}$ positive for all-zero input.
+
+The following premature-speech probabilities come from a toy gate. It uses RMS amplitude and $C_{440}$. Here $\mathrm{SF}$ only describes the spectrum.
+
+- **Simulated room noise**: $C_{440} = 0.00373$, $\mathrm{SF} = 0.57456$, gate probability **`0.845765`**.
+- **Synthetic broadband harmonic speech**: $C_{440} = 0.000272$, $\mathrm{SF} = 0.033996$.
+- **`440 Hz` pure-sine sentinel**: $C_{440} = \mathbf{0.999999}$, $\mathrm{SF} \approx 0.0$, gate probability **`0.000611`**.
 
 **Degenerate-limit check**: Setting $S_p = 0$ in Eq. (11-15) collapses $\mathcal{I}_t^{\mathrm{pin}} \equiv \mathcal{I}_t^{\mathrm{FIFO}}$ to a standard sliding window, while letting $W \to \infty$ makes both identical at finite $t$. KV pinning trades a fixed slot budget $S_p$ for continued prompt visibility.
 
@@ -1130,12 +1134,12 @@ Identify the overflow boundary $t = W - 1 = 63$: before that tick both caches ho
 
 #### E11-12: `[Challenge ★ · Zero-GPU Simulation]` PersonaPlex 440 Hz Pure-Sine Sentinel Spectral Separation
 
-Run `personaplex_440hz_sentinel_separation` (`16 kHz`, `0.32 s`, seed `912`) comparing three prefill user-channel signals: a `440 Hz` pure sine sentinel, `-50 dBFS` room silence, and `130 Hz` broadband formant speech. Evaluate $\pm 20\ \mathrm{Hz}$ concentration $C_{440}$ and Wiener spectral flatness $\mathrm{SF}$ (Eq. (11-18)), plus calibrated premature-speech probability.
+Run `personaplex_440hz_sentinel_separation` ($16\ \mathrm{kHz}$, $0.32\ \mathrm{s}$, seed `912`). Compare three synthetic inputs, a $440\ \mathrm{Hz}$ pure sine, Gaussian room noise with standard deviation $0.003$, and harmonic speech with fundamental frequency $130\ \mathrm{Hz}$. Compute $C_{440}$ and $\mathrm{SF}$ with Eq. (11-18), then compare simulated premature-speech probabilities for the noise and sine.
 
 <details>
 <summary>💡 Hint</summary>
 
-Recall AM–GM: flat broadband noise has geometric mean close to arithmetic mean (higher $\mathrm{SF}$), whereas a single-bin sine spike collapses the geometric mean to `0` ($\mathrm{SF} \to 0$ and $C_{440} \to 1$).
+Compute flatness from the power spectrum. The sine concentrates power in very few bins, so $\mathrm{SF}$ rounds to zero at six decimal places. Use RMS amplitude $r$ and concentration to obtain the gate score $z=1.8-4\min(r/0.15,1)-5.2C_{440}$. The simulated probability is $1/(1+\exp(-z))$.
 
 </details>
 
@@ -1147,15 +1151,15 @@ Recall AM–GM: flat broadband noise has geometric mean close to arithmetic mean
 | User-Channel Input | $440\ \mathrm{Hz}$ Concentration $C_{440}$ | Spectral Flatness $\mathrm{SF}$ | Prefill Premature-Speak Prob. |
 |---|---|---|---|
 | $440\ \mathrm{Hz}$ pure sine | $0.999999$ | $0.000000$ | $0.000611$ |
-| Quiet room silence | $0.003730$ | $0.574560$ | $0.845765$ |
-| Broadband formant speech | $0.000272$ | $0.033996$ | — |
+| Simulated room noise | $0.003730$ | $0.574560$ | $0.845765$ |
+| Synthetic harmonic speech | $0.000272$ | $0.033996$ | — |
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Common pitfall**: Assuming "zeros/silence is the safest prefill filler"—duplex training teaches the model that user silence invites speaking (`0.845765` cut-in probability), whereas the out-of-distribution `440 Hz` tone slashes premature speech over `1,000×` to `0.000611`.
+2. **Limits of the example**. The sine amplitude is $0.5$, so its RMS exceeds $0.15$. This gives $z\approx1.8-4-5.2=-7.4$ and probability `0.000611`. The noise gives `0.845765`. Amplitude and spectrum both change, so frequency alone cannot explain the difference. Measuring how often an assistant interrupts requires actual conversations.
 
 </details>
 

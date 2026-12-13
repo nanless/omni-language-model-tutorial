@@ -512,11 +512,11 @@ $$\mathbf{o}_t = \sum_{\tau \le t} \mathbf{v}_\tau (\mathbf{k}_\tau^\top \mathbf
 
 先算 $\mathbf{k}^\top \mathbf{q}$ 要存下全部历史 KV（显存 $O(S)$ 爆炸）；改攒累加矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，显存立刻锁死在恒定 $O(d^2)$！
 
-但朴素加性状态 $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ 像永不擦除的白板，写多了必串扰。**Gated DeltaNet**（`2412.06464`）装上全局衰减门 $\alpha_t \in (0,1)$ 与擦写步长 $\beta_t \in (0,1)$，写入新键前先把该键方向残留的旧值精准擦掉——在 `E04-16` 单位键 $\mathbf{k}=[0.6,0.8,0,0]^\top$ 测试中，覆写误差从加性注意力的 **`3.7749`** 归零至 **`1.1×10⁻¹⁶`**：
+朴素加性状态 $\mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t\mathbf{k}_t^\top$ 在同一键上反复写入时会叠加新旧值。**Gated DeltaNet**（`2412.06464`）先用 $\alpha_t$ 衰减整个状态，再用 $\beta_t$ 调节当前键上的擦写量。下面在 $[0,1]$ 上考察两个门，端点也纳入算例。推理时每个头的状态占用 $O(d_k d_v)$ 存储空间。
 
 $$\mathbf{S}_t = \mathbf{S}_{t-1}\!\Big(\alpha_t\big(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top\big)\Big) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top, \qquad \mathbf{o}_t = \mathbf{S}_t \mathbf{q}_t \tag{4-28}$$
 
-展开乘积即可看清“全局衰减 $-$ 精准擦除 $+$ 写入新值”三项，且对任意正交键 $\mathbf{k}_\perp$ 零干扰（训练期借矩阵分块分解保持并行，推理期恒定 $O(d_k d_v)$）：
+展开乘积得到全局衰减、沿键方向擦除和写入新值三项。若 $\mathbf{k}_t^\top\mathbf{k}_\perp=0$，后两项右乘 $\mathbf{k}_\perp$ 均为零。因此 $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$，正交方向的旧值仍受全局衰减影响。再沿当前键回读：
 
 $$\begin{aligned}
 \mathbf{S}_t
@@ -525,6 +525,8 @@ $$\begin{aligned}
 &= \alpha_t (\mathbf{S}_{t-1}\mathbf{k}_t)\!\left(1 - \beta_t \|\mathbf{k}_t\|_2^2\right) + \beta_t \|\mathbf{k}_t\|_2^2\,\mathbf{v}_t
 \;\xrightarrow{\|\mathbf{k}_t\|_2=1,\; \alpha_t=\beta_t=1}\; \mathbf{v}_t
 \end{aligned} \tag{4-29}$$
+
+对单位键，旧值系数为 $\alpha_t(1-\beta_t)$。例如 `E04-16` 第一问取 $\alpha_t=0.9$、$\beta_t=0.7$，旧值系数为 $0.27$，新值系数为 $0.7$。第二问取 $\alpha_t=\beta_t=1$，旧值在这里完全消去，回读误差从加性更新的 `3.7749` 降至 $1.1\times10^{-16}$。
 
 将每 4 层排为 **3 层 Gated DeltaNet + 1 层全 Softmax GQA**（兼顾恒定显存与精确跨段检索），总状态显存写为：
 
@@ -1272,7 +1274,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 <details>
 <summary>✅ 最终答案</summary>
 
-- **精准覆写对比**：加性线性注意力直接叠加旧值与新值，回读误差恰为 $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$；Gated DeltaNet 先减去 $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ 再写入新值，误差压至 $1.11 \times 10^{-16}$。
+- **精准覆写对比**：加性线性注意力直接叠加旧值与新值，回读误差恰为 $\|\mathbf{v}_{\mathrm{old}}\|_2 = \sqrt{14.25} = 3.774917$；本例取 $\alpha_t=\beta_t=1$，Gated DeltaNet 先减去 $\mathbf{v}_{\mathrm{old}}\mathbf{k}^\top$ 再写入新值，误差压至 $1.11 \times 10^{-16}$。
 - **256k 显存账本**：全 $48$ 层 GQA 占用 $24.0000\ \mathrm{GiB}$；3:1 混合含 $12$ 层全 GQA（$6.0000\ \mathrm{GiB}$）与 $36$ 层 FP32 线性状态（$0.0352\ \mathrm{GiB}$），合计 $6.0352\ \mathrm{GiB}$，节省 $74.85\%$。
 
 </details>

@@ -577,7 +577,7 @@ Cascaded pipelines compress speech down to sparse text (`~2.5 tok/s`) before rea
 Autoregressive Transformers possess no free short-term memory. On turn $k$, self-attention must re-read every audio token accumulated across turns $1$ through $k-1$. As calls lengthen, each new turn re-processes an ever-longer audio history, making cumulative input tokens grow as an arithmetic series—scaling quadratically as **$O(K^2)$**.
 
 
-Using `2026-12-08` verified rates, OpenAI `gpt-realtime-2.1` tokenizes audio input at **10 tok/s** (`600 tok/min`) and audio output at **20 tok/s** (`1,200 tok/min`), billed at **`$32.00/M`** uncached audio input, **`$0.40/M` cached audio input** (`98.75%` discount), and **`$64.00/M`** audio output (text: `$4.00 / $0.40 / $24.00` per million).
+This budget example uses [OpenAI `gpt-realtime-2.1` rates](https://developers.openai.com/api/docs/models/gpt-realtime-2.1) from the `2026-12-08` snapshot. Audio input, cached input and output cost `$32.00`, `$0.40` and `$64.00` per million tokens. The corresponding text rates are `$4.00`, `$0.40` and `$24.00`. Assume 10 input and 20 output audio tokens per second. Check actual usage for each turn.
 
 On our standard 5-minute 10-turn call, each turn adds $\delta_{\mathrm{in}} = 120$ user audio tokens and $\delta_{\mathrm{out}} = 240$ agent audio tokens ($\Delta_{\mathrm{hist}} = 360$ history audio tokens/turn). Laying out turns 1–3 and turn 10 as an arithmetic triangle reveals exactly where the **`16,200` re-sent history tokens** come from:
 
@@ -590,10 +590,10 @@ On our standard 5-minute 10-turn call, each turn adds $\delta_{\mathrm{in}} = 12
 | Turn `10` | **`3,240`** | `120` / `240` | Re-sends Turns 1–9 audio |
 | **10-Turn Total** | **`0+360+…+3,240 = 16,200`** | **`1,200` / `2,400`** | Cache hit `$0.0065` vs. miss **`$0.5184` (`80×`!)** |
 
-Summing all four cost terms (fresh audio input `$0.0384`, audio output `$0.1536`, history audio, and text) exposes a stark split:
+Add fresh audio input (`$0.0384`), audio output (`$0.1536`), audio history and text. Count a 1,000-token prompt and 40 text output tokens each turn, excluding any later reuse of previous text replies. Charge the first prompt at full price and consider two extremes for the nine repeats.
 
-- **Healthy prefix cache hits**: Re-sent history costs only `$0.00648`, plus `$0.0172` text, totaling **`$0.21568`** over 5 minutes or **`$0.0431/min`** (live deployments with higher talk ratios and tool retries typically span `$0.043–$0.11/min`).
-- **Prefix mutation cache bust**: Injecting a wall-clock timestamp or live RAG snippet into the system prompt **prefix** breaks prefix hashes every turn. All `16,200` history tokens jump `80×` to **`$0.5184`** (`68.2%` of the bill), text rises to `$0.0496` (`+$0.0324`), and the 5-minute call jumps to **`$0.7600`** (**`$0.1520/min`**)—a **`3.52×`** surge!
+- **All hits.** Audio history costs `$0.00648`. Text costs `(1000 × 4 + 9000 × 0.40 + 400 × 24) / 1000000 = $0.0172`. The 5-minute call costs **`$0.21568`** or `$0.043136/min`.
+- **All misses.** At the full rate, 16,200 historical audio tokens cost `$0.5184`. Text costs `(10000 × 4 + 400 × 24) / 1000000 = $0.0496`. The 5-minute total is **`$0.7600`** or `$0.1520/min`, **`3.52×`** the cached total. Changing the prompt prefix can reduce reuse. The impact depends on the amount of history.
 
 
 Across $K$ turns with fresh audio input $\delta_{\mathrm{in}}$, output $\delta_{\mathrm{out}}$, and per-turn history growth $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$, uncompressed cumulative audio input tokens obey:
@@ -625,7 +625,7 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 |---|---|---|---|---|
 | **Budget WebRTC Cascade** | Nova-3 + 4o-mini + Aura-2 | `$0.080–$0.100` | **`$0.016–$0.020`** | TTS (`~65%`); tighten pre-buffer |
 | **Standard PSTN Cascade** | Flux + GPT-5-mini + Sonic + Twilio | `$0.175–$0.230` | **`$0.035–$0.046`** | TTS (`~45%`) + PSTN (`~30%`) |
-| **Token-Billed S2S (Prefix-Cached)** | `gpt-realtime-2.1` (incl. `mini`) | Hit `$0.067–$0.55` / Miss **`$0.76+`** | Hit `$0.013–$0.11` / Miss **`$0.152–$0.47+`** | Prefix cache hit rate is the financial lifeline |
+| **Token-billed S2S** | `gpt-realtime-2.1` | Hit `$0.21568` / miss `$0.7600` | Hit `$0.043136` / miss `$0.1520` | Ten turns with fixed new usage and two caching assumptions |
 | **Two-Tier / Uncached Native S2S** | `gpt-live-1.1` / `gemini-3.8/4-live` / Nova | Comp. `~$0.145` / Raw `$0.212` / 2-tier `~$0.290` | Gemini comp. **`~$0.029`**, raw **`$0.0423`**; `gpt-live-1.1` **`~$0.058`** | `$0.050` frontend + backend tokens; compress uncached |
 | **Self-Hosted H100 FP8 Decoupled (Compute)** | `vLLM-Omni` (`35%` util, ex-labor) | `$0.017–$0.024` (`$0.030` w/ trans.) | **`$0.0033–$0.0048`** (`$0.006` w/ trans.) | Diurnal headroom & monthly volume (§12.4.3) |
 
@@ -635,7 +635,7 @@ The compact table below condenses the five `2026-12-08` pricing archetypes on ou
 **How to read Figure 52 in three steps** (unpacking why an $O(K^2)$ heading plots as a straight line):
 
 1. **Inspect panel `(a)`'s y-axis (`Unit Call Cost ($ / min)`)**: Because the **total bill** grows quadratically with turns ($\propto K^2$), dividing by call duration ($\propto K$) makes **per-minute unit cost surge linearly ($\propto K$)**! Red solid (`OpenAI Realtime Prefix Miss`) already reaches `$0.1520/min` at `10 Turns (5 min)` (`3.52×` gold-dashed cache hit at `$0.0431/min`) and nears `$0.50/min` by turn `40`. Purple dash-dot (`gpt-live-1.1` two-tier billing) anchors continuous dialogue at **`$0.050/min` frontend floor + cached backend tokens `≈ $0.058/min`**, with a pale-purple slope band showing linear growth if backend text caching misses; blue dotted (`Gemini 3.8 / 4 Live Raw`) climbs from `$0.01392/min` at turn 1 through **`$0.0423/min`** at turn 10 up to `$0.1368/min`, before green solid (`Slide 25k→8k`) bends flatter around turn `23`.
-2. **Scan panel `(b)`'s matched `2026-12` 10-turn unit-price ranges (`← Lower cost`)**: `Budget WebRTC Cascade ($0.016–$0.020)` leads on the left; `Gemini 3.8 / 4 Live` aligned to the same 10-turn workload spans **`$0.029–$0.0423/min`** (tight sliding window to uncompressed, whereas `$0.01392` is a 1-turn floor); two-tier `gpt-live-1.1` sits at **`$0.058–$0.070/min`**; and the bottom red bar `gpt-realtime-2.1 Miss ($0.152–$0.470)` exposes audio cache-busting risk immediately.
+2. **Read the budget ranges in panel `(b)`.** The budget WebRTC cascade spans `$0.016–$0.020/min`, Gemini with two compression settings spans `$0.029–$0.0423/min`, and the two-tier `gpt-live-1.1` budget spans `$0.058–$0.070/min`. Only the left endpoint of the red `gpt-realtime-2.1` miss bar (`$0.152/min`) follows from the 10-turn example. The `$0.470/min` ceiling is a budget assumption. The per-turn usage needed for a matched comparison is unavailable.
 3. **Wire the production billing alarm**: Promote per-turn `cached_input_tokens` hit rate to a Tier-1 financial alert—pin static prompts and call-setup memory permanently at the prefix, and append dynamic timestamps or live RAG solely to the newest user turn.
 
 > **Section Failure Boundary**: Sliding-window compression in Eq. `(12-16)` discards earlier raw audio tokens. Whenever a business workflow depends on vocal tone or untranscribed nuance from 20 minutes earlier, overly tight compression induces amnesia and must be backed by the asynchronous structured summaries of §12.5.1.
@@ -747,9 +747,9 @@ When live voice agents further fuse cameras or screen sharing (`gemini-4-live` a
 
 ### 12.5.2 Four-Tier Voice QA Pyramid, OTel Tracing & Edge Dual-Channel Stereo Forensics
 
-Classical unit tests checking deterministic $f(x) = y$ fail along four coupled axes in live voice loops: **triple non-determinism** (channel noise $\to$ sampling $\to$ TTS pacing shifts), **async tool races**, the **backchannel vs. barge-in paradox**, and **phantom transcript illusions**.
+Deterministic unit tests can check state updates. Live calls also involve random variations in transcription, sampling and speech rate, asynchronous tool results, ambiguity between backchannels and interruptions, and the risk of storing unplayed replies in history.
 
-*Mind the Gap!* (Li, M. et al., 2025, `arXiv:2502.15919`) confirms empirically that static offline WER and MOS correlate weakly with live human interactive preference, motivating interactive multi-turn suites like **Full-Duplex-Bench v1/v2/v3** (`arXiv:2503.04721`, `2510.07838`, `2604.04847`).
+*Mind the Gap!* (Li et al., 2025, `arXiv:2502.15919`) collected 7,500 interactions from 484 participants across 6 speech-in, text-out systems. The 20 static benchmarks predicted preferences for written answers poorly. The study did not measure the relationship between synthesized speech MOS and call satisfaction. Test turn transitions and tool calls under disfluency separately, as in **Full-Duplex-Bench v1/v2/v3** (`arXiv:2503.04721`, `2510.07838`, `2604.04847`).
 
 Production teams organize voice QA into a **4-tier automated testing pyramid** (**Figure 121**):
 
@@ -823,7 +823,7 @@ The table below condenses all eight core mechanisms from this chapter into one-s
 | **WebAudio straight to `audioContext.destination`** | Headphone-only playback with zero speaker leakage | Triggers Chromium Bug 687574 severing browser AEC3 reference; `>50%` of speakerphone frames cause self-interruption loops | Play via native WebRTC tracks or route through `MediaStreamAudioDestinationNode` to an unmuted `<audio>` element |
 | **Streaming voice without playout rollback** | Half-duplex push-to-talk with no barge-in | At `RTF = 0.15`, mid-turn barge-in leaves up to `75%` unheard phantom text, causing false "as I just told you" replies | Enforce `conversation.item.truncate` (`audio_end_ms`) or Twilio `clear` + `mark` truncation |
 | **Async slow tools / dual-brain without fencing** | Strictly blocking serial single-turn QA only | After user redirection or cancellation, stale callbacks speak outdated answers aloud and collide with new tasks | Enforce Gander `TaskLedger` execution-generation fencing (Eq. `(12-2)`) plus write-operation approval gates |
-| **Dynamic prompt prefixes or uncompressed S2S** | Short single-turn voice commands only | Mutating timestamps/RAG in the prefix spikes OpenAI Realtime cost `3.5×–8×`; uncached 40-turn Gemini Live triples per-minute cost | Pin static prompts/profiles at prefix, alarm on cache-hit drops, and enable sliding-window compression |
+| **Dynamic prefixes or uncompressed S2S** | Little history to resend in short calls | In `E12-13` the 10-turn cost with all misses is `3.52×` the cached cost. Recalculate if the turn count changes. | Keep shared prefixes stable, monitor actual hit rates and compress history when needed |
 | **Self-hosting FP16 duplex GPUs below break-even** | Hard non-financial residency/compliance mandates only | Single-H100 FP16 holds only `4–5` continuous duplex streams (`$0.037/min` pre-labor), while 2-GPU HA at `50k min/mo` hits `$0.102/min` | Validate PMF on APIs; migrate to decoupled FP8 `vLLM-Omni` after crossing `347k–1.119M min/mo` |
 
 <a name="sec-12-6-2"></a>

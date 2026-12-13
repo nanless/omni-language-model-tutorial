@@ -156,7 +156,11 @@ Substituting $\mathbf{m}_p = \mathbf{y}_t^{\mathrm{gt}}$ and $\sigma_p = 1$ reco
 
 **Degenerate-Limit Check**: Setting $\sigma_{t,d} \equiv \sigma$ collapses Eq. `(16-3)`'s NLL to $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$—exact weighted MSE regression.
 
-The KL zero point must be re-identified: under MELLE's prior with $\sigma_p = 1$, KL vanishes **iff** $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ and $\boldsymbol{\sigma}_t = \mathbf{1}$. The standard-VAE intuition "$\boldsymbol{\mu}_t = \mathbf{0}$ makes KL zero" no longer holds—there $D_{\mathrm{KL}} = \frac{1}{2}\sum_d\bigl(1 + (y_{t,d}^{\mathrm{gt}})^2 - 1 - 0\bigr) = \frac{1}{2}\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2 > 0$, so pinning the mean at the origin pays a permanent penalty. `E16-02` verifies both facts: the diagonal-versus-isotropic NLL discrepancy is exactly `0.0`, while on the $24\times 16$ toy spectrogram the KL is `0.0` at $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ but `4.4604` at $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ (per-frame means).
+For the MELLE prior with $\sigma_p=1$, KL vanishes if and only if both Gaussians match, so $\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}$ and $\boldsymbol{\sigma}_t=\mathbf{1}$.
+
+Substituting $\boldsymbol{\mu}_t=\mathbf{0}$ and $\boldsymbol{\sigma}_t=\mathbf{1}$ into Eq. `(16-3)` gives $D_{\mathrm{KL}}=\frac12\sum_d(1+(y_{t,d}^{\mathrm{gt}})^2-1-\ln 1)=\frac12\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2$. This is strictly positive for a nonzero target frame. For an all-zero target, the prior is centred at the origin and KL is zero.
+
+In `E16-02` the diagonal and isotropic NLL formulas differ by `0.0`. On the $24\times16$ toy spectrogram, the per-frame mean KL is `0.0` for $\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}$ and `4.4604` for $\boldsymbol{\mu}_t=\mathbf{0}$, both with $\boldsymbol{\sigma}_t=\mathbf{1}$.
 
 Beginners often ask why Eq. `(16-3)` derives Gaussian NLL while MELLE's training loss Eq. `(16-4)` uses $L_1 + L_2$ regression on Mel outputs. Under adaptive-variance NLL directly on spectrograms, models inflate $\sigma_{t,d}^2$ on hard frames to dodge penalties. MELLE therefore keeps stochastic sampling and KL regularization on latent $\mathbf{z}_t$, applies robust $L_1 + L_2$ regression to **both** the pre-refinement prediction $\boldsymbol{\gamma}_t$ and the PostNet output $\hat{\mathbf{y}}_t$ (paper Eq. (6)), and adds **Spectrogram Flux Loss** plus stop-token loss, giving paper Eq. (5):
 
@@ -817,17 +821,19 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
 **Problem**: Complete three verification steps:
 
 - **(1) Paper & pencil**: For 4-dim target $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$, predicted mean $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$, and constant diagonal std $\sigma = 0.5$, compute NLL using both Eq. `(16-3)`'s per-dimension sum and the isotropic closed form and verify their difference.
-- **(2) KL zero point**: Under MELLE's prior $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$, substitute $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ and $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ into the KL branch of Eq. `(16-3)`, state which one vanishes, and confirm it against the measured value on the $24 \times 16$ toy spectrogram.
+- **(2) KL zero point**: Under MELLE's prior $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$, substitute $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ and $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ into the KL branch of Eq. `(16-3)`, identify the zero-KL cases for both nonzero and all-zero target frames, and confirm it against the measured value on the $24 \times 16$ toy spectrogram.
 - **(3) Zero-GPU lab**: On `chapter16_experiments.py`'s $24 \times 16$ sinusoidal evolving Mel spectrogram ($\lambda_{\mathrm{KL}} = 0.01, \lambda_{\mathrm{flux}} = 0.5$), evaluate Eq. `(16-4)` comparing stagnant previous-frame copying ($\mathbf{y}_{t-1}^{\mathrm{gt}}$) against dynamic trajectory tracking (`0.08` noise std).
 
-> **What this toy cannot test**: to keep all three per-frame terms on one $24\times 16$ table, the lab feeds the same tensor as Gaussian mean, pre-refinement prediction, and PostNet output ($\boldsymbol{\mu}_t = \boldsymbol{\gamma}_t = \hat{\mathbf{y}}_t$, i.e. it assumes a zero PostNet residual). It therefore checks the three corrections—flux acting on $\boldsymbol{\mu}_t$ rather than $\boldsymbol{\gamma}_t$, the time-normalization convention, and the KL prior centre—but says nothing about the PostNet's own benefit; separating the $\boldsymbol{\gamma}_t$ and $\hat{\mathbf{y}}_t$ branches of Eq. `(16-4)` requires passing two distinct tensors.
+> **Limits of this example.** The $24\times16$ experiment sets the Gaussian mean, pre-refinement prediction, and PostNet output equal ($\boldsymbol{\mu}_t=\boldsymbol{\gamma}_t=\hat{\mathbf{y}}_t$). This assumes a zero PostNet residual.
+>
+> This setting tests time normalization and the KL prior centre. Replacing $\boldsymbol{\mu}_t$ in the flux term with $\boldsymbol{\gamma}_t$ would leave the result unchanged. Try two frames with one channel. Set the previous target to $0$, the current mean to $2$, and the pre-refinement prediction to $3$. Eq. `(16-4)` gives flux $-|2-0|=-2$. Using the wrong prediction gives $-3$. Testing the PostNet also requires distinct branch predictions.
 
 <details>
 <summary>💡 Hint</summary>
 
 1. Sum squared residuals first: $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$, then divide by $2\sigma^2 = 0.5$.
 2. Copying the previous frame sets $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$, forcing the flux term $-\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ identically to $0$; accidentally writing $\boldsymbol{\gamma}_t$ instead yields the same number here and hides the "flux acts on the mean" design.
-3. The KL zero point is set by the prior centre: the prior is $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ rather than $\mathcal{N}(\mathbf{0}, \mathbf{I})$, so only $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ vanishes.
+3. Zero KL requires matching the mean and variance. Both cases have standard deviation $\mathbf{1}$, so compare each mean with the prior centre $\mathbf{y}_t^{\mathrm{gt}}$.
 4. **Common pitfall**: Calling `mean(axis=-1)` instead of `sum(axis=-1)` over the 16 Mel channels shrinks regression and flux terms by $16\times$ relative to $\mathcal{L}_{\mathrm{KL}}$.
 
 </details>
@@ -841,7 +847,7 @@ To build mastery progressively, follow the four-tier roadmap below (original exe
    - Discrepancy against Eq. `(16-3)` per-dimension sum is exact **`0.0`**. The NLL branch is prior-free, so changing the prior leaves this step untouched.
 2. **KL prior zero point**:
    - $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$: per dimension $\sigma^2 + (\mu - y)^2 - 1 - \ln\sigma^2 = 1 + 0 - 1 - 0 = 0$, so KL is exactly **`0.0`**.
-   - $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$: per dimension $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$, and the $24\times 16$ spectrogram averages to **`4.4604`**, not zero.
+   - $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$: per dimension $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$, and the $24\times 16$ spectrogram averages to **`4.4604`**. For an all-zero target frame the two settings coincide and both give zero KL for that frame.
 3. **MELLE spectrogram flux (zero-GPU measurement, per-frame means)**:
    - Summing across 16 channels and averaging over time: stagnant copying gives $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$ and total loss **`8.2835`** (the two $\mathcal{L}_{\mathrm{reg}}$ branches are identical here, so it is exactly twice a single branch).
    - Dynamic tracking drops $\mathcal{L}_{\mathrm{flux}}$ to **`-3.4561`** (per-frame mean, exact `-3.456075`; times $T-1 = 23$ this is the paper-scale sum `-79.4897`) and total loss to **`0.6200`** (exact `0.620042`).

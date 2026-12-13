@@ -154,9 +154,9 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 
 **退化极限自检**：当对角方差退化为常数 $\sigma_{t,d} \equiv \sigma$ 时，式 `(16-3)` 首项合并为 $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2}{2\sigma^2}$，精确退化为各向同性高斯 NLL，即加权 MSE 回归。
 
-KL 项的归零点必须重新认准：在 $\sigma_p = 1$ 的 MELLE 先验下，只有当 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ 且 $\boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 才严格归零；**“$\boldsymbol{\mu}_t = \mathbf{0}$ 时 KL 归零”这条标准 VAE 直觉在 MELLE 中不再成立**。
+MELLE 先验取 $\sigma_p=1$。KL 为零当且仅当两个高斯分布相同，即 $\boldsymbol{\mu}_t=\mathbf{y}_t^{\mathrm{gt}}$ 且 $\boldsymbol{\sigma}_t=\mathbf{1}$。
 
-若取 $\boldsymbol{\mu}_t = \mathbf{0}$、$\boldsymbol{\sigma}_t = \mathbf{1}$，则 $D_{\mathrm{KL}} = \frac{1}{2}\sum_d\bigl(1 + (y_{t,d}^{\mathrm{gt}})^2 - 1 - 0\bigr) = \frac{1}{2}\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2 > 0$——把均值锁死在原点反而要一直交罚金。
+若取 $\boldsymbol{\mu}_t=\mathbf{0}$、$\boldsymbol{\sigma}_t=\mathbf{1}$，代入式 `(16-3)` 可得 $D_{\mathrm{KL}}=\frac12\sum_d(1+(y_{t,d}^{\mathrm{gt}})^2-1-\ln 1)=\frac12\|\mathbf{y}_t^{\mathrm{gt}}\|_2^2$。目标帧非零时该值严格为正。若目标帧全为零，先验中心恰在原点，此时 KL 也为零。
 
 实验 `E16-02` 同时核验了两件事：对角 NLL 与各向同性闭式解的数值偏差精确为 $0.0$；以及 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 为 `0.0`，而 $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ 时 KL 为 `4.4604`，即 $24\times 16$ 玩具谱场的逐帧平均值。
 
@@ -835,19 +835,19 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
 **题目**：本练习分三步完成。
 
 - **（1）纸笔手算**：取 4 维玩具帧 $\mathbf{z}_t = [1.2, -0.4, 0.8, -0.6]^\top$、预测均值 $\boldsymbol{\mu}_t = [1.0, -0.5, 0.6, -0.3]^\top$，对角标准差均为 $\sigma = 0.5$，分别用式 `(16-3)` 逐维求和与各向同性闭式解计算 NLL 并核验差值。
-- **（2）先验归零点核对**：在 MELLE 先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 下，分别令 $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ 与 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ 代入式 `(16-3)` 的 KL 支，说明哪一组才使 KL 归零，并用 $24 \times 16$ 玩具谱场的实测值核对。
+- **（2）先验归零点核对**：在 MELLE 先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 下，分别令 $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$ 与 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$ 代入式 `(16-3)` 的 KL 支，分别讨论目标帧非零和全零时哪几组能使 KL 归零，并用 $24 \times 16$ 玩具谱场的实测值核对。
 - **（3）零 GPU 实验**：在 `chapter16_experiments.py` 的 $24 \times 16$ 正弦演化梅尔谱上取 $\lambda_{\mathrm{KL}} = 0.01$ 与 $\lambda_{\mathrm{flux}} = 0.5$，按式 `(16-4)` 对比“机械抄写上一真值帧 $\mathbf{y}_{t-1}^{\mathrm{gt}}$”与“跟随真实动态轨迹（含 $0.08$ 标准差微噪）”的通量损失与总损失。
 
 > **本玩具的检验边界**：为把三项逐帧损失摊在同一张 $24\times 16$ 数值表上，实验令高斯均值、预细化预测与后处理输出取同一张张量，即 $\boldsymbol{\mu}_t = \boldsymbol{\gamma}_t = \hat{\mathbf{y}}_t$，等价于假设后处理网残差为零。
 >
-> 因此它只能检验“通量项取均值 $\boldsymbol{\mu}_t$ 而非 $\boldsymbol{\gamma}_t$”“时间归一化口径”与“KL 先验中心”这三条更正是否落地，不能用来评估后处理网本身的收益。要单独检验式 `(16-4)` 中 $\boldsymbol{\gamma}_t$ 与 $\hat{\mathbf{y}}_t$ 两支的差异，需另传两张不同张量。
+> 在这个设置下可以检查时间归一化与 KL 先验中心。若误把通量项中的 $\boldsymbol{\mu}_t$ 换成 $\boldsymbol{\gamma}_t$，数值也完全相同。另取两帧单通道输入，前一真值为 $0$，当前均值为 $2$，预细化预测为 $3$。按式 `(16-4)`，通量项应为 $-|2-0|=-2$，误用预细化预测才会得到 $-3$。检验后处理的影响也要让两支预测不同。
 
 <details>
 <summary>💡 提示</summary>
 
 1. 先逐维求平方差之和 $\|\mathbf{z}_t - \boldsymbol{\mu}_t\|_2^2 = 0.2^2 + 0.1^2 + 0.2^2 + (-0.3)^2 = 0.18$，再除以 $2\sigma^2 = 0.5$。
 2. 抄写上一帧时 $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，因此通量项 $-\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1$ 恒等于 $0$；把对象误写成 $\boldsymbol{\gamma}_t$ 会算出同一数值，从而掩盖“通量作用在均值上”这一设计。
-3. KL 的归零点由先验中心决定：先验是 $\mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$ 而非 $\mathcal{N}(\mathbf{0}, \mathbf{I})$，所以要到 $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}$ 才归零。
+3. KL 归零要求均值和方差都匹配。两组的标准差均为 $\mathbf{1}$，只需比较各自的均值与先验中心 $\mathbf{y}_t^{\mathrm{gt}}$。
 
 </details>
 
@@ -860,7 +860,7 @@ $$\sigma_{\mathrm{inj}} \le \sigma_{\max} \triangleq \frac{\sigma_z}{\sqrt{2^{2 
    - 与式 `(16-3)` 逐维求和结果之差精确为 **`0.0`**。注意 NLL 支与先验无关，改先验不影响这一步。
 2. **KL 先验归零点**：
    - $\boldsymbol{\mu}_t = \mathbf{y}_t^{\mathrm{gt}}, \boldsymbol{\sigma}_t = \mathbf{1}$：每维 $\sigma^2 + (\mu - y)^2 - 1 - \ln\sigma^2 = 1 + 0 - 1 - 0 = 0$，KL 精确为 **`0.0`**。
-   - $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$：每维 $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$，$24\times 16$ 谱场逐帧平均后实测为 **`4.4604`**，并不归零。
+   - $\boldsymbol{\mu}_t = \mathbf{0}, \boldsymbol{\sigma}_t = \mathbf{1}$：每维 $1 + (y^{\mathrm{gt}}_d)^2 - 1 - 0 = (y^{\mathrm{gt}}_d)^2$，$24\times 16$ 谱场逐帧平均后实测为 **`4.4604`**，并不归零。若目标帧全为零，两组重合，该帧 KL 均为零。
 3. **MELLE 频谱通量防停滞（零 GPU 实测，逐帧平均口径）**：
    - 沿 16 个梅尔通道求和再对时间步取均值：停滞抄写策略的 $\mathcal{L}_{\mathrm{flux}} = \mathbf{0.0}$，总损失高达 **`8.2835`**；其中 $\mathcal{L}_{\mathrm{reg}}$ 因两支各算一遍而恰为单支的两倍。
    - 紧跟动态演化预测把 $\mathcal{L}_{\mathrm{flux}}$ 拉低至 **`-3.4561`**（逐帧平均，精确 `-3.456075`；乘 $T-1 = 23$ 即论文原始求和量级 `-79.4897`），总损失降至 **`0.6200`**（精确 `0.620042`）。
