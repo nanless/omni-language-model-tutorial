@@ -389,11 +389,11 @@ s_{t-1}, & \text{otherwise},
 | **SynthID Audio** | Google DeepMind（2024～2026） | 闭源商用服务 | 直接在波形/频谱空间注入不可听见神经水印，部署于 Lyria、NotebookLM 与 Veo | 生产级吞吐与大规模生态落地；检测接口不向第三方开放离线审计 |
 | **C2PA Content Credentials** | 内容来源与真实性联盟（开放标准） | 开放行业规范 | 在音频容器文件头（WAV/MP3/MP4）写入**密码学签名的防篡改清单**，记录模型与编辑链 | **双层协同核心**：提供强密码学归属，但极易被社媒转码剥离，必须与感知水印做“软绑定”互补 |
 
-然而，**AudioMarkBench**（`arXiv:2406.06979`）在无盒、黑盒与白盒威胁模型下对 AudioSeal、WavMark 和 **Timbre Watermarking**（Liu 等，NDSS 2024，`arXiv:2312.03410`）施加十余种失真压测后，揭示了一个令全行业警醒的工程事实：虽然这些后置波形水印能够轻松扛住 MP3 压缩、加性高斯噪声和重采样等经典信号处理失真，**但只要把带水印语音穿过一遍神经音频编解码器（如 EnCodec、DAC、Mimi）或声码器重合成，后置波形水印就会遭到严重破坏甚至彻底洗白**。
+**AudioMarkBench**（`arXiv:2406.06979`）在 AudioMarkData 和 LibriSpeech 上评估了 AudioSeal、WavMark 和 **Timbre Watermarking**（Liu 等，NDSS 2024，`arXiv:2312.03410`）。全套测试包含无盒、黑盒与白盒三种条件下的 15 类扰动。论文 §5.3 图 3 显示，部分 EnCodec 配置下水印漏检率较高。DAC、Mimi 和声码器重合成的效果还需分别实测。
 
-背后的物理机理与第 3 章的编解码器原理一脉相承：经典 MP3 压缩属于线性时频变换加量化，会尽量保留波形相位和带内微弱扰动；而神经音频编解码器是一个**强非线性感知瓶颈**——编码器把波形投影到紧致的低维语声潜空间并经残差矢量量化（RVQ）吸附到离散码本中心，解码器（神经声码器）再依据这些离散 token 重新生成高频谐波纹理与全新相位。所有寄生在高频残差与细微相位里的后置波形水印，在编解码器眼里都属于“流形外无用噪声”，过一遍重编码就被连根丢弃。
+用第 3 章的量化模型可以解释一种失效机制。若带水印和未带水印的波形经编码和残差矢量量化（RVQ）后落在完全相同的码字序列上，且解码器只依赖该序列并采用确定性解码，两者的重建波形就完全相同。此时检测器无法仅凭重建波形区分它们。水印是否改变码字序列取决于编码器、量化精度与嵌入方式。
 
-在零 GPU 实验中，这一反差得到了清晰复现：在 `E17-07` 中，16 比特高频扩频水印以 **`32.40 dB`** 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 **`0.0` 误比特率**（$p = 1.526 \times 10^{-5}$）。
+以下零 GPU 实验单独考察合成样本的误比特率，与论文的漏检率分开解读：在 `E17-07` 中，16 比特高频扩频水印以 **`32.40 dB`** 信噪比嵌入，无失真与经 15 dB 白噪加 6.8 kHz 低通滤波后均实现 **`0.0` 误比特率**（$p = 1.526 \times 10^{-5}$）。
 
 但在 `E17-08` 中，将同一段语音送入纯 NumPy 4 层 RVQ 编解码瓶颈重合成（重建信噪比仍高达 `21.55 dB`，听感依然清晰），波形水印误比特率瞬间飙升至 **`0.625`**（10/16 比特出错，$p = 0.8949$），与随机猜想无异。
 
@@ -401,7 +401,7 @@ s_{t-1}, & \text{otherwise},
 
 ### 17.3.2 2026 范式跃迁：Codec 潜空间水印与图拉普拉斯 token 水印（Redwing）
 
-纵观 2023 至 2026 年，音频水印清晰走过了**三代跃迁**：第一代是波形级后置贴片（`WavMark / AudioSeal / SilentCipher`），在 `AudioMarkBench` 的神经编解码重编码压测下遭遇洗白；第二代将水印前移至编解码不变潜流形（`WMCodec → Latent-Mark / DeltaMark / NeuMark`）；第三代则针对离散语音语言模型引入图拉普拉斯 token 谱水印（`Redwing`），并与 `C2PA` 密码学文件头组成软硬双绑定。下表汇总第二、三代抗重编码代表系统：
+纵观 2023 至 2026 年，音频水印清晰走过了**三代跃迁**：第一代是波形级后置贴片（`WavMark / AudioSeal / SilentCipher`），重编码可能降低检出率；第二代将水印前移至编解码不变潜流形（`WMCodec → Latent-Mark / DeltaMark / NeuMark`）；第三代则针对离散语音语言模型引入图拉普拉斯 token 谱水印（`Redwing`），并与 `C2PA` 密码学文件头组成软硬双绑定。下表汇总第二、三代抗重编码代表系统：
 
 | 系统与论文 | 发布时间与出处 | 嵌入空间 | 核心抗重编码机制 |
 |---|---|---|---|
@@ -475,7 +475,7 @@ $$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\
 
 令零均值噪声的协方差为 $\boldsymbol{\Sigma}$，投影后为 $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$。若噪声为白噪声，代入 $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ 得 $\sigma^2\mathbf{I}_K$。期望总能量由 $L\sigma^2$ 降为 $K\sigma^2$，每个输出坐标的方差仍为 $\sigma^2$。对有色噪声，各投影的方差还取决于方向。给定噪声分布和目标误码率后，才能判断裕度是否足够。
 
-3. **Redwing 图拉普拉斯离散 token 水印与重分词衰减定理**（`arXiv:2609.33774`）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。定义对称归一化图拉普拉斯矩阵：
+3. **Redwing 图拉普拉斯离散 token 水印与重分词衰减定理**（`arXiv:2609.33774`）：设语音语言模型词表大小为 $V$，通过离线统计“离散 token → 声码器波形 → 重编码分词”的替换频率构造对称非负亲和图 $\mathbf{A} \in \mathbb{R}^{V\times V}$ 与度矩阵 $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$（$d_u = \sum_v A_{uv}$）。假设图连通、无自环且各节点度为正，定义对称归一化图拉普拉斯矩阵：
 
 $$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{17-16}$$
 
@@ -485,13 +485,13 @@ $$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{
 
 $$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{17-17}$$
 
-因此，在等度正则图（如 `E17-10` 的对称声学簇图）上，将任意二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$ 中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ 后，其归一化狄利克雷能量决定了抗重分词能力：
+对任意非恒定的二值绿表向量 $\mathbf{g} \in \{0, 1\}^V$，按算术均值中心化为 $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$，可用以下归一化狄利克雷能量衡量图上的平滑性：
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{17-18}$$
 
-若词表重分词图的节点度分布不均匀，对应平稳分布下的精确瑞利商需改写为度加权形式 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。
+在等度图上，式 (17-18) 也是平稳分布下的瑞利商。节点度不等时，要计算后者，须先改用度加权均值中心化，再取度加权商 $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$，其中 $\mathbf{L} = \mathbf{D} - \mathbf{A}$，等价于对 $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$ 评估 $\mathbf{L}_{\mathrm{sym}}$。
 
-按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，可使 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ 逼近理论下界 $\lambda_2 \ll 1$；而随机哈希绿表的能量趋近于平均特征值 $1.0$。
+`E17-10` 的外侧簇和内侧簇度数不同，实验报告式 (17-18) 的平滑性。按最小非平凡特征值 $\lambda_2$ 对应的 Fiedler 向量 $\mathbf{v}_2$ 中位数划分绿表，常能降低 $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$，但不保证达到度加权商的下界 $\lambda_2$。本例随机哈希的能量接近 $1.0$。
 
 **退化极限自检**：在实验 `E17-10`（$V=32$、4 个声学簇、$r=2$ 轮重分词）中，式 `(17-17)` 的数值特征恒等式残差低至 **$8.46 \times 10^{-16}$**，与解析推导达到双精度一致。Redwing 绿表的狄利克雷能量仅 **`0.0947`**，远低于朴素随机哈希的 **`0.9766`**。
 

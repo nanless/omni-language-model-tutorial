@@ -203,7 +203,7 @@ $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 
 
    > **Unified ITU-R BT.1359 vs. EBU R37 Sign Convention**: [Chapter 8 §8.3](08_music-sfx-av-generation.md#sec-8-3) Eq. `(8-12)`, [Chapter 18 §18.2.1](18_embodied-av-avatars-gui-agents.md#sec-18-2-1) Eq. `(18-4)`, and this appendix all adopt the identical **ITU-R BT.1359 / EBU R37 audio-lead convention** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ (negative = audio lags video, positive = audio leads video), yielding detectability $[-125, +45]\ \mathrm{ms}$ and EBU R37 tight avatar window $[-60, +40]\ \mathrm{ms}$. Only the script lag variable $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ takes the opposite sign; both describe the exact same asymmetric psychoacoustic window.
 
-4. **Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution**: For binary pass rate $p$ and group size $G$, and for $N_{\mathrm{aud}}$ audio tokens competing against a verbose text chain of length $L_{\mathrm{cot}}$:
+4. **Layer 4 GRPO zero-variance collapse probability and Audio-CoT attention dilution**: For independent rollouts with binary pass rate $p$ and group size $G$, the first expression gives the probability of zero reward variance. For $N_{\mathrm{aud}}$ audio tokens competing against a text chain of length $L_{\mathrm{cot}}$, the equal-weight audio share provides a baseline. Learned attention can assign a smaller share:
 
 $$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$
 

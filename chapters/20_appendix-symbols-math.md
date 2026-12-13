@@ -377,7 +377,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 混合低秩路由适配器 | Mixture of LoRA Experts | 为不同模态或任务挂上多组轻量低秩旁路并按输入路由激活，冻结文本主干权重防止互相打架 | MoLoRA | Ch 9, Ch 10 §10.1 |
 | 直接偏好优化 / 简单偏好优化 | Direct / Simple Preference Optimization | 不用单独训练奖励模型，直接拿“好回答 vs. 差回答”成对数据拉大概率差；SimPO 还去参考模型并除句长 | DPO / SimPO | Ch 10 §10.3, App C §22.1 |
 | 群体相对策略优化 | Group Relative Policy Optimization | 省去昂贵的价值网络，对同一提示采一组多条语音回答，谁分数高于本组均值就奖励谁 | GRPO | Ch 10 §10.4, App C §22.1 |
-| 群体序列策略优化 | Group Sequence Policy Optimization | 把 GRPO 的逐 token 比率改成整句几何平均比率，在长语音和 MoE 路由抖动下把梯度方差压低百倍 | GSPO | Ch 10 §10.4, App C §22.1 |
+| 群体序列策略优化 | Group Sequence Policy Optimization | 把 GRPO 的逐 token 比率改成整句几何平均比率，在 E22-01 的路由抖动仿真中，线性比率方差降至原来的 1/249.5 | GSPO | Ch 10 §10.4, App C §22.1 |
 | 零方差坍塌 | Zero-Variance Collapse | GRPO 同组采出的回答恰好全对或全错，大家得分一模一样导致优势全为零、整批梯度彻底躺平 | — | Ch 10 §10.4, App C §22.1 |
 | 可微奖励优化（直通 Gumbel-Softmax） | Differentiable Reward Optimization | 用 Gumbel-Softmax 软化离散音频 token 采样，把冻结多任务奖励模型的梯度直接反传回语言模型 | DiffRO | Ch 10 §10.4, App C §22.1 |
 | 模态锚定推理蒸馏 | Modality-Grounded Reasoning Distillation | 要求模型每一步思维链都紧扣真实听到的声学线索来蒸馏，防止光靠文本常识“闭眼瞎猜” | MGRD | Ch 7, Ch 10 §10.5 |
@@ -403,7 +403,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 生成式语音增强与恢复 | Generative Speech Enhancement & Restoration | 不靠简单滤除噪声，而是用流匹配或扩散模型像“声音修复师”一样重新画回残缺、削波或失真的频段 | Gen-SE | Ch 15 §15.2 |
 | 无 Tokenizer 连续潜空间语言模型 | Tokenizer-Free Continuous Latent Audio LM | 绕开离散量化带来的信息损失，直接让自回归模型借助扩散或流匹配头逐帧预测连续声学向量 | CALM / MELLE | Ch 16 §16.2 |
 | 吸收态掩码离散扩散语言模型 | Absorbing-Mask Discrete Diffusion Audio LM | 从一排全 `[M]` 掩码出发，像做完形填空一样多轮并行揭开高置信音频 token，打破逐帧自回归瓶颈 | MDLM / DIFFA | Ch 16 §16.3, App C §22.2 |
-| 方差缩减离散扩散偏好优化 | Variance-Reduced Preference Optimization | 给离散扩散的胜负样本共享相同随机掩码时刻并配对偶对 $(u, 1-u)$，把偏好梯度方差压低上万倍 | VRPO | Ch 16 §16.3, App C §22.2 |
+| 方差缩减离散扩散偏好优化 | Variance-Reduced Preference Optimization | 给离散扩散的胜负样本共享相同随机掩码时刻并配对偶对 $(u, 1-u)$，在 E22-02 的二次曲线算例中，偏好差估计量方差降至原来的 1/12,475 | VRPO | Ch 16 §16.3, App C §22.2 |
 | 音频越狱与声学提示注入 | Audio Jailbreak & Acoustic Prompt Injection | 在正常语音或背景噪音里藏入对抗扰动或隐秘指令，绕过安全护栏诱导语音模型吐出违规回复 | — | Ch 17 §17.1 |
 | 局部篡改时间定位 | Partial-Spoof Temporal Forgery Localization | 不只判整段录音真假，而是精确揪出真录音里被悄悄剪接替换的那零点几秒伪造关键词（如篡改金额） | PartialSpoof | Ch 17 §17.2 |
 | 编解码潜空间内生水印 | Codec-Latent / Token-Intrinsic Watermarking | 在音频生成或编解码采样阶段直接织入人耳听不出的隐秘溯源信号，经剪辑和有损压缩仍可验明真身 | — | Ch 17 §17.3 |
@@ -624,7 +624,7 @@ probs_ok = ex / ex.sum(axis=-1, keepdims=True)
 | 保护写法 | 静音帧对数值 | 帧内动态范围 | $E=0$ 处梯度 | 特征与训练影响 |
 |---|---|---|---|---|
 | 加常数 $\ln(E + 10^{-12})$ | $-27.6310\ \mathrm{nats}$ | $27.6310\ \mathrm{nats}$ | $1.0 \times 10^{12}$ | 极端负值拖偏均值方差，反向传播梯度爆炸 |
-| 钳位 $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | 动态范围收窄逾 $2.4\times$，静音死区零梯度 |
+| 钳位 $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | 两种有限对数跨度之比约为 $2.4\times$，静音死区零梯度 |
 
 </details>
 
@@ -1170,7 +1170,7 @@ $0.00\%$ 只来自为该句对逐条设计的 7 条正则，并不是 Whisper �
 
 | 练习编号 | 陷阱类别 | 错用基线实测结果 | 规范修正实测结果 | 关联章节 |
 |---|---|---|---|---|
-| `E20-01` | Softmax 上溢 | `fp16/fp64` 均 `NaN`（上限 `11.09`） | 误差 `0.0`，概率 `[0.6652, 0.2447, 0.0900]` | Ch 0 §0.1 |
+| `E20-01` | Softmax 上溢 | `fp16/fp64` 均 `NaN`（指数自变量上限约 `11.09/709.78`） | 误差 `0.0`，概率 `[0.6652, 0.2447, 0.0900]` | Ch 0 §0.1 |
 | `E20-02` | Log-Mel 静音下溢 | `log(0)=-inf`；`+1e-12` 导数 `1e12` | `max(E,1e-5)` 静区 `-11.51`，导数 `0.0` | Ch 0 §0.2, Ch 2 |
 | `E20-03` | HTK vs. Slaney | 最大频差 `262.15 Hz`，MAE `3.45 nats` | 统一标度与面积归一化，峰位对齐 | Ch 0 §0.2, Ch 2 |
 | `E20-04` | 偶数 FSQ 取整 | 仅 3 级（4D 死码 `68.36%`）或 5 级越界 | 预平移 / Mentzer 精确 4 级，对称误差 `0.0` | Ch 3 §3.1–3.2 |

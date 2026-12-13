@@ -174,9 +174,9 @@ Crucially, that 3-frame lagged clip still records $\mathrm{LSE\text{-}D} = 0.297
 
 Check the top blue unified sign banner on **Figure 78** first—**`Neg = Audio Lag [-125 ms] | Pos = Audio Lead [+45 ms] (Ch. 8 Fig. 43)`**—then read `(a) → (b)` in three steps:
 
-1. **Left panel `(a)` (per-frame render lag / audio lead; `← Faster real-time render`)**: Green marks EBU R37 strict audio lead (`≤ +40 ms`) and brown dash-dot marks ITU-R BT.1359 (`+45 ms`). `TaoAvatar (11.1 ms)`, `LivePortrait (18.0 ms)`, and **`AvatarForcing (1-step 28 ms)`** sit comfortably inside green, `Ditto (45.0 ms)` touches the limit, while `Non-streaming full DiT (420 ms)` and **`Avatar Forcing (chunk ~500 ms)`** overflow past the `//` break (see §18.2.3 for dual-paper disambiguation).
+1. **Left panel `(a)`**. Read each bar as extra time spent on video relative to audio. The green band and brown dash-dot line mark the `+40 ms` and `+45 ms` limits. `Ditto (45.0 ms)` sits on the latter. The `28 ms` bar for `AvatarForcing` is a classroom assumption for one step. The paper reports `34 ms/frame` at steady state and `0.51 s` from audio embedding to video frame output including lookahead under the settings tabulated below. The assumed value is neither a paper measurement nor end-to-end latency. See §18.2.3 for the separate `Avatar Forcing` model.
 2. **Right panel `(b)` (signed offset curve $\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$; lower is tighter)**: Teal marks `Perfect sync` (rendered with light realistic noise at `LSE-D = 0.22`, versus noiseless `0.0` in `E18-02`); dotted gray marks `Random lips` (flat near `1.37`).
-3. **Brown dash-dot `-120 ms Audio-Lag Trap`**: Even with a sharp dip (`LSE-C = 1.10`), the trough sits `60 ms` outside green EBU `[-60, +40] ms`—auditing `LSE-C` without checking $\hat{\Delta}_{\mathrm{sync}}$ approves severely lagged video.
+3. **Brown dash-dot `-120 ms Audio-Lag Trap`**: Even with a sharp dip (`LSE-C = 1.10`), the trough sits `60 ms` outside green EBU `[-60, +40] ms`—auditing `LSE-C` without checking $\hat{\Delta}_{\mathrm{sync}}$ can pass a clip whose audio lags the picture by 120 ms.
 
 > **🎧 Listening Comparison A: Zero-Offset Sync Anchor vs. `120 ms` Audio-Lag Detachment (Shared gain `0.9731`; lower volume first)**
 >
@@ -233,11 +233,11 @@ To make architecture selection immediate, the 15 landmark 2024–2026 models are
 
 | Model System (Verified arXiv) | Architecture & Core Mechanism | Real-Time Speed & Scope | Four-Layer License Audit Notes |
 |---|---|---|---|
-| **VASA-1** (`2404.10667`) | Holistic facial dynamics & head-pose latent diffusion | Real-time `40–45 FPS`; portrait motion | Closed MSR weights; catalyzed latent-space real-time avatars |
+| **VASA-1** (`2404.10667`) | Separate facial dynamics and head pose in latent space | One RTX 4090, 512×512 video, up to `40 FPS` online and `45 FPS` in offline batches | Microsoft Research has not released the weights |
 | **OmniHuman-1.5** (`2508.19209`) | Full-condition DiT + multimodal LLM cognitive planning | Studio full-body, singing, object use | Closed showcase defining the cognitive-avatar quality ceiling |
 | **Live Avatar** (`2512.04677`) | 14B algorithm–system block-AR streaming diffusion | Real-time infinite length; Qwen-Omni | Open-sourced by Alibaba Quark for long streaming dialogue |
 | **Avatar Forcing** (`2601.00664`) | Causal Diffusion Forcing (`~500 ms`) + label-free DPO | Real-time full-duplex speak/listen head | KAIST / CVPR 2026; targets bidirectional social responsiveness |
-| **AvatarForcing** (`2603.14331`) | One-step local-future window + Dual-Anchor Forcing | Real-time 1-step (`28 ms`); zero drift | ZJU / Kuaishou Kling; targets 1-step speed & minute-scale lock |
+| **AvatarForcing** (`2603.14331`) | 1.3B student with one-step windowed denoising. At 25 FPS, 12 frames of look-ahead take 0.48 s | One GPU, BF16, batch size 1. Steady-state cost is `34 ms/frame`. Including look-ahead, the delay from audio embedding to aligned video frame is `0.51 s` | ZJU / Kuaishou Kling. [Table 2](https://arxiv.org/html/2603.14331v2) defines the streaming simulation |
 
 In commercial WebRTC deployments, teams generally isolate rendering inside a dedicated **Avatar Worker**. For example, LiveKit Agents pipes TTS audio through an internal media bus to a rendering plugin, which phase-locks audio and video via Eq. `(18-3)` before publishing synchronized tracks to the SFU.
 
@@ -499,7 +499,7 @@ The first 80 frames provide calibration. Filling an isolated gap requires the ne
 >
 > | Audio Clip | RMS / Peak (dBFS) | Timestamps & Acoustic Calibration | Listening Cue & Physical Takeaway |
 > |---|---:|---|---|
-> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.71$ / $-4.34$ | `0.00–0.80 s` servo hum → **`0.80 s`** snap ($\kappa=11.22$) → **`1.55–2.00 s`** slip ($\kappa=4.34$) | `>2 kHz` rejects hum by `38.28 dB`; contrast crisp `0.80 s` click vs. gritty broadband scrape |
+> | [`ch18_robot_contact_slip_impact.wav`](../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav) | $-12.71$ / $-4.34$ | `0.00–0.80 s` servo hum → **`0.80 s`** snap ($\kappa=11.22$) → **`1.55–2.00 s`** slip ($\kappa=4.34$) | `≥2 kHz` bins give a hum rejection of `38.28 dB`; contrast crisp `0.80 s` click vs. gritty broadband scrape |
 > | [`ch18_voiceguard_estop_workshop.wav`](../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav) | $-17.27$ / $-1.41$ | `0.00–1.20 s` fan rumble → **`1.20–1.56 s`** `+3.0 dB` E-stop (`/s/` `1.20–1.275 s` + `/o/` `1.285–1.53 s`) | Urgent high-pitched `"STOP!"` pierces workshop noise at `1.20 s` for `< 65 ms` local bypass |
 
 <a name="sec-18-5-3"></a>
@@ -631,7 +631,7 @@ A close-up talking avatar follows Eq. `(18-4)` under the unified ITU-R BT.1359 s
 **(1) Six-Probe Classification (Tightest to Widest Nested Tiers)**:
 
 - **Strict close-up avatar window $[-60, +40]\ \mathrm{ms}$**: $-60\ \mathrm{ms}$, $0\ \mathrm{ms}$, and $+40\ \mathrm{ms}$ (inclusive boundary endpoints).
-- **Detectable on close-up face, passes general BT.1359 $[-125, -60)\ \mathrm{ms}$**: $-120\ \mathrm{ms}$ (noticeable lip lag on portraits, yet tolerable for distant Foley scenes).
+- **Detectable on close-up face, passes general BT.1359 $[-125, -60)\ \mathrm{ms}$**: $-120\ \mathrm{ms}$ (audio arrives 120 ms after the visible mouth movement).
 - **Detectable but acceptable broadcast lag $[-185, -125)\ \mathrm{ms}$**: $-150\ \mathrm{ms}$.
 - **Detectable but acceptable broadcast lead $(+45, +90]\ \mathrm{ms}$**: $+60\ \mathrm{ms}$ (breaches both $+40\ \mathrm{ms}$ strict sync and $+45\ \mathrm{ms}$ general detectability).
 
@@ -741,7 +741,7 @@ A holographic avatar combines a $16\ \mathrm{kHz}$ audio master clock, a $25\ \m
 
 **(1) Clock Ratio, 1-Hour Drift, and Three ZOH Staleness Metrics ($T_k = 40.0\ \mathrm{ms}$)**:
 
-The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$ (a non-integer ratio causing $3\text{–}2$ frame cadence judder under naive frame repetition). Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, Eq. `(18-1)` yields:
+The render-to-motion rate ratio is $90 / 25 = \mathbf{3.6}$. With simple frame repetition, each motion frame lasts $3\text{ or }4$ render periods, so five motion frames span 18 periods. Over $T = 3{,}600\ \mathrm{s}$ at $\Delta\epsilon = +100\ \mathrm{ppm}$, Eq. `(18-1)` yields:
 
 $$\delta_{\mathrm{drift}} = 10^{-3} \times 3600 \times 100 = 360.0\ \mathrm{ms},$$
 
@@ -924,7 +924,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{eff}}(0.20) = \frac{1}{0.30}\ln\left(\frac{1 - 0.
 
 ⚠️ **Common Pitfall**: Computing Shannon bits with natural logarithm $\ln$ instead of $\log_2$, or plugging $e^* > p_{\mathrm{vis}}$ into Eq. `(18-14)` and taking the logarithm of a negative number.
 
-🔧 **Engineering Takeaway**: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance yet saturates at the `36%` `/p,b,m/` homophene floor, making Chapter 15 array beamforming essential in extreme cocktail-party noise.
+🔧 **Engineering Takeaway**: Visual lipreading buys $>5\ \mathrm{dB}$ of noise tolerance. As noise rises, fused WER approaches its `36%` upper limit in this model because sounds such as `/p,b,m/` look alike. In extreme noise, combine visual cues with the array beamforming of Chapter 15.
 
 💻 **Zero-GPU Reproduction**: `.venv/bin/python -m codes.chapters.ch18.chapter18_experiments --lang en` (inspect `E18-06`).
 

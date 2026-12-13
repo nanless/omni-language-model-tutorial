@@ -332,7 +332,7 @@ Extract maximal contiguous runs of `1`s into ground-truth segments $\mathcal{G} 
 
 $$\mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) = \frac{\max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)}{\max(\hat{b}_i, b_j) - \min(\hat{a}_i, a_j)} \tag{17-10}$$
 
-Greedy one-to-one matching in descending IoU order keeps matched pairs $\mathcal{M}$ exceeding $\tau_{\mathrm{IoU}}$ (typically $0.5$ or $0.7$), defining segment F1 and matched boundary MAE (ms):
+Greedy one-to-one matching in descending IoU order keeps matched pairs $\mathcal{M}$ whose IoU is at least $\tau_{\mathrm{IoU}}$ (typically $0.5$ or $0.7$), defining segment F1 and matched boundary MAE (ms):
 
 $$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2} \tag{17-11}$$
 
@@ -383,17 +383,17 @@ Passive deepfake detection is an endless cat-and-mouse race: every new generator
 | **SynthID Audio** | Google DeepMind (2024–2026) | Proprietary commercial | Imperceptible neural waveform/spectral watermark deployed across Lyria, NotebookLM, & Veo | Production-scale throughput and ecosystem integration; detector not open for offline third-party audit |
 | **C2PA Content Credentials** | Coalition for Content Provenance & Authenticity | Open industry standard | **Cryptographically signed tamper-evident manifest** inside WAV/MP3/MP4 headers logging model & edit history | **Dual-layer pillar**: strong cryptographic attribution, easily stripped by social re-encoding; must pair with perceptual watermark ("soft binding") |
 
-Yet **AudioMarkBench** (`arXiv:2406.06979`) stress-tested AudioSeal, WavMark, and **Timbre Watermarking** (Liu et al., NDSS 2024, `arXiv:2312.03410`) across no-box, black-box, and white-box attacks and uncovered a sobering engineering reality. Post-hoc waveform watermarks easily survive MP3 compression, additive Gaussian noise, and resampling—**but passing watermarked speech once through a neural audio codec (EnCodec, DAC, Mimi) or vocoder resynthesis severely degrades or completely washes away the watermark**.
+**AudioMarkBench** (`arXiv:2406.06979`) evaluated AudioSeal, WavMark and **Timbre Watermarking** (Liu et al., NDSS 2024, `arXiv:2312.03410`) on AudioMarkData and LibriSpeech. The benchmark covers 15 perturbation types across no-box, black-box and white-box settings. Figure 3 in §5.3 shows high false-negative rates under some EnCodec settings. DAC, Mimi and vocoder resynthesis require separate tests.
 
-The physics matches Chapter 3 directly. Classical MP3 applies linear time-frequency quantization preserving waveform phase and weak in-band perturbations. A neural audio codec, however, acts as a **strongly nonlinear perceptual bottleneck**: the encoder projects waveforms into a compact speech manifold snapped onto discrete RVQ centroids, and the neural vocoder resynthesizes fresh high-frequency harmonics and phases from scratch—discarding off-manifold waveform watermark residuals as noise.
+The quantization model in Chapter 3 explains one possible failure. Suppose encoding and residual vector quantization (RVQ) map the marked and original waveforms to identical code sequences. A deterministic decoder that uses only these codes then reconstructs the same waveform in both cases. A detector cannot distinguish the two from that output alone. Whether the watermark changes the codes depends on the encoder, quantization precision and embedding method.
 
-Zero-GPU experiments reproduce this split starkly. In `E17-07`, a 16-bit high-frequency spread-spectrum watermark embedded at **`32.40 dB`** SNR achieves **`0.0` BER** ($p = 1.526 \times 10^{-5}$) both clean and after 15 dB white noise plus 6.8 kHz low-pass filtering. Passing that same clip through a 4-layer pure-NumPy RVQ codec in `E17-08` (preserving crisp `21.55 dB` reconstruction SNR) shoots BER up to **`0.625`** (10/16 bit errors, $p = 0.8949$)—statistically indistinguishable from random guessing.
+The zero-GPU examples measure bit error rate (BER) on synthetic audio. This differs from the paper’s false-negative rate. In `E17-07`, a 16-bit high-frequency spread-spectrum watermark embedded at **`32.40 dB`** SNR achieves **`0.0` BER** ($p = 1.526 \times 10^{-5}$) both clean and after 15 dB white noise plus 6.8 kHz low-pass filtering. Passing that same clip through a 4-layer pure-NumPy RVQ codec in `E17-08` (preserving crisp `21.55 dB` reconstruction SNR) shoots BER up to **`0.625`** (10/16 bit errors, $p = 0.8949$)—statistically indistinguishable from random guessing.
 
 <a name="sec-17-3-2"></a>
 
 ### 17.3.2 The 2026 Paradigm Shift: Codec-Latent Watermarks and Graph-Laplacian Token Watermarks (Redwing)
 
-Across 2023–2026, audio watermarking progressed through **three distinct generations**: Generation 1 pasted post-hoc residuals onto waveforms (`WavMark / AudioSeal / SilentCipher`), failing neural codec re-encoding in `AudioMarkBench`; Generation 2 moved watermarks upstream into codec-invariant latent manifolds (`WMCodec → Latent-Mark / DeltaMark / NeuMark`); and Generation 3 introduced graph-Laplacian token watermarks (`Redwing`) for discrete speech LMs, soft-bound with `C2PA` cryptographic headers. The table below summarizes Generations 2 and 3:
+Across 2023–2026, audio watermarking progressed through **three distinct generations**: Generation 1 pasted post-hoc residuals onto waveforms (`WavMark / AudioSeal / SilentCipher`), with detection potentially degraded by re-encoding; Generation 2 moved watermarks upstream into codec-invariant latent manifolds (`WMCodec → Latent-Mark / DeltaMark / NeuMark`); and Generation 3 introduced graph-Laplacian token watermarks (`Redwing`) for discrete speech LMs, soft-bound with `C2PA` cryptographic headers. The table below summarizes Generations 2 and 3:
 
 | System & Paper | Release & Source | Embedding Space | Core Anti-Re-Encoding Mechanism |
 |---|---|---|---|
@@ -465,7 +465,7 @@ Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\m
 
 For zero-mean noise with covariance $\boldsymbol{\Sigma}$, the projected covariance is $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$. White noise with $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ gives $\sigma^2\mathbf{I}_K$. Expected total energy falls from $L\sigma^2$ to $K\sigma^2$, but each projected coordinate still has variance $\sigma^2$. For colored noise, the projection directions also matter. Assess the margin against the noise distribution and a specified bit-error target.
 
-3. **Redwing graph-Laplacian discrete token watermark & spectral decay theorem (`arXiv:2609.33774`)**: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$, defining the symmetric normalized graph Laplacian:
+3. **Redwing graph-Laplacian discrete token watermark & spectral decay theorem (`arXiv:2609.33774`)**: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$. Assume a connected graph with positive degrees and no self-loops. Define the symmetric normalized graph Laplacian:
 
 $$\mathbf{L}_{\mathrm{sym}} = \mathbf{I}_V - \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2} \tag{17-16}$$
 
@@ -473,11 +473,11 @@ Model single-pass retokenization as lazy random walk $\mathbf{P}_{\mathrm{retok}
 
 $$\mathbf{P}_{\mathrm{retok}}^{\,r}\,\mathbf{v}_m = \big(1 - \gamma\lambda_m\big)^r\,\mathbf{v}_m \tag{17-17}$$
 
-On a regular graph (such as `E17-10`'s symmetric acoustic-cluster graph), centering any binary greenlist $\mathbf{g} \in \{0, 1\}^V$ to $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ gives its retokenization survival via the normalized Dirichlet energy:
+Centering a nonconstant binary greenlist $\mathbf{g} \in \{0, 1\}^V$ to $\tilde{\mathbf{g}} = \mathbf{g} - \bar{g}\mathbf{1}$ using its arithmetic mean gives the following normalized Dirichlet energy as a measure of graph smoothness:
 
 $$\mathcal{E}_{\mathrm{Dir}}(\mathbf{g}) = \frac{\tilde{\mathbf{g}}^\top \mathbf{L}_{\mathrm{sym}} \tilde{\mathbf{g}}}{\|\tilde{\mathbf{g}}\|_2^2} \tag{17-18}$$
 
-On general irregular-degree retokenization graphs, the exact stationary-measure Rayleigh quotient takes the degree-weighted form $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$ (with $\mathbf{L} = \mathbf{D} - \mathbf{A}$, equivalently evaluating $\mathbf{L}_{\mathrm{sym}}$ on $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$). Thresholding the Fiedler eigenvector $\mathbf{v}_2$ at its median drives $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ close to $\lambda_2 \ll 1$, whereas a random hash averages around `1.0`.
+On regular graphs this also gives the stationary-measure Rayleigh quotient. For unequal degrees, compute that quotient by centering with the degree-weighted mean and using $\tilde{\mathbf{g}}^\top \mathbf{L}\tilde{\mathbf{g}} / (\tilde{\mathbf{g}}^\top \mathbf{D}\tilde{\mathbf{g}})$ (with $\mathbf{L} = \mathbf{D} - \mathbf{A}$, equivalently evaluating $\mathbf{L}_{\mathrm{sym}}$ on $\mathbf{D}^{1/2}\tilde{\mathbf{g}}$). In `E17-10` the outer and inner clusters have unequal degrees. The experiment reports Eq. (17-18). Median thresholding of the Fiedler eigenvector $\mathbf{v}_2$ can lower $\mathcal{E}_{\mathrm{Dir}}(\mathbf{g})$ without necessarily attaining the degree-weighted lower bound $\lambda_2$. Here the random hash scores close to `1.0`.
 
 **Degenerate-Limit & Numerical Checks**: In `E17-10` ($V = 32$, 4 clusters, $r = 2$ rounds), Eq. `(17-17)` holds to double-precision residual **$8.46 \times 10^{-16}$**, and Redwing's Dirichlet energy (`0.0947`) beats random hashing (`0.9766`) by over `10×`.
 
@@ -956,7 +956,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <details>
 <summary>💡 Hint</summary>
 
-1. Under $H_0$ each bit guesses right with probability $1/2$, so 16/16 exact recovery has probability $2^{-16} = 1/65{,}536$.
+1. Under $H_0$ each bit is guessed correctly and independently with probability $1/2$, so 16/16 exact recovery has probability $2^{-16} = 1/65{,}536$.
 2. Spreading each bit across `16,000` time samples delivers high linear-noise processing gain.
 3. **Common pitfall**: Extrapolating zero BER under MP3/AWGN to assume resilience against nonlinear neural-codec resynthesis.
 
@@ -989,7 +989,7 @@ Follow the four-tier learning path below to progress from hand calculations to f
 <details>
 <summary>💡 Hint</summary>
 
-1. A single 16-bit draw quantizes BER in steps of $1/16 = 6.25\%$: 6 errors = `37.5%`, 10 errors = `62.5%`—both fluctuate around the `50%` coin-flip floor.
+1. A single 16-bit draw quantizes BER in steps of $1/16 = 6.25\%$: 6 errors = `37.5%`, 10 errors = `62.5%`—both fluctuate around the `50%` chance level.
 2. Notice reconstructed speech SNR stays above `20 dB`: voice quality stays intact while the high-band watermark vanishes.
 3. **Common pitfall**: Thinking `BER = 0.625 > 0.5` can be salvaged by inverting all bits—post-washout bits flip randomly around `0.5` with unknown sign per clip.
 

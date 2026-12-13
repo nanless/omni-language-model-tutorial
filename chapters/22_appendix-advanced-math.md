@@ -90,7 +90,7 @@ $$L^{\mathrm{CLIP}}(\theta) = \mathbb{E}_{t}\!\left[\min\!\Big(\rho_t(\theta)\,\
 | **正优势 $\hat{A}_t > 0$（好动作）** | $\rho_t\hat{A}_t$ 更小 $\Rightarrow$ **保留梯度**（纠偏拉回） | 两项相等 $\Rightarrow$ **保留梯度** | $(1+\varepsilon_{\mathrm{clip}})\hat{A}_t$ 封顶 $\Rightarrow$ **锁死为 $\mathbf{0}$** |
 | **负优势 $\hat{A}_t < 0$（差动作）** | $(1-\varepsilon_{\mathrm{clip}})\hat{A}_t$ 封顶 $\Rightarrow$ **锁死为 $\mathbf{0}$** | 两项相等 $\Rightarrow$ **保留梯度** | $\rho_t\hat{A}_t$ 更小（更负）$\Rightarrow$ **保留梯度**（强力压回） |
 
-把上表六个格子收拢为逐段次梯度，可见 PPO 截断并非对称停更，而是精确执行**单侧悲观锁死**：
+在目标函数的折点，左右导数不同。表中和下式均约定在折点取区间内侧的导数，只有越过对应端点才把该项梯度置零：
 
 $$\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) = \begin{cases}
 \mathbf{0}, & \hat{A}_t > 0 \ \text{and}\ \rho_t(\theta) > 1 + \varepsilon_{\mathrm{clip}}, \\
@@ -98,7 +98,7 @@ $$\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) = \begin{cases}
 \rho_t(\theta)\,\hat{A}_t\,\nabla_\theta \ln\pi_\theta(y_t\mid x, y_{<t}), & \text{otherwise}.
 \end{cases} \tag{22-5}$$
 
-物理含义一目了然：当某动作表现好（$\hat{A}_t > 0$）且概率已提至旧策略的 $1 + \varepsilon_{\mathrm{clip}}$ 倍以上时，停止继续拉高；若策略反而背道而驰将其压低至 $1 - \varepsilon_{\mathrm{clip}}$ 以下，则不截断梯度，允许强力纠偏。退化检查：在首个同策略步（$\pi_\theta = \pi_{\mathrm{old}}$）恒有 $\rho_t = 1$，式 `(22-5)` 精确退化为带基线的标准策略梯度。
+物理含义一目了然：当某动作表现好（$\hat{A}_t > 0$）且概率超过旧策略的 $1 + \varepsilon_{\mathrm{clip}}$ 倍时，停止继续拉高；若新旧概率比反而降至 $1 - \varepsilon_{\mathrm{clip}}$ 以下，则不截断梯度，允许强力纠偏。退化检查：在首个同策略步（$\pi_\theta = \pi_{\mathrm{old}}$）恒有 $\rho_t = 1$，式 `(22-5)` 精确退化为带基线的标准策略梯度。
 
 <a name="sec-22-1-4"></a>
 
@@ -174,7 +174,7 @@ $$\begin{aligned}
 
 直观对比几何平均与算术平均：若长序列里某 1 个 MoE 路由毛刺把似然比拉到 $e^5 \approx 148$，直接做线性平均会被单点炸毁；而 GSPO 先退回对数空间做温和算术平均再取指数，把单点毛刺按 $1/L$ 抹平，故在长音频回复上可将线性域方差压低数百倍。
 
-`verify_gate3.py` 在序列长 $L=64$、15% token 含 $\sigma=0.9$ 路由尖峰的非高斯混合仿真中（尾部比等方差高斯更重，token 线性方差约为对应高斯闭式值的 $3\times$），测得对数方差压缩 **`69.05×`**、线性比率方差压缩 **`249.5×`**。由 $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ 可定量说明为何 GSPO 截断边界 $\varepsilon_{\mathrm{GSPO}}$ 须较 PPO 的 `0.2` 收紧三个数量级至 $3\times 10^{-4}\sim 4\times 10^{-4}$。
+`verify_gate3.py` 取 $L=64$、15% token 含 $\sigma=0.9$ 路由尖峰。token 比率方差约为等方差高斯模型的 $3\times$。对数方差压缩 **`69.05×`**、线性比率方差压缩 **`249.5×`**。$\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ 描述波动。第 10 章把 $\varepsilon_{\mathrm{GSPO}}$ 从 PPO 示例的 `0.2` 收紧至 $3\times 10^{-4}\sim 4\times 10^{-4}$，还考虑了整句似然比随长度的累积变化。仅凭方差无法定阈值。
 
 在全双工强化学习 **DuplexPO** 中，系统仅对轮次切换与打断关键窗内的 token 乘以时机优势 $\hat{A}^{\mathrm{time}}$，对其余内容窗乘以语义优势 $\hat{A}^{\mathrm{cont}}$。其实质是在序列梯度求和中引入正交时域掩码，防止打断惩罚冲刷知识问答梯度。
 
@@ -311,7 +311,7 @@ $$\begin{aligned}
 
 ### 22.2.2 连续时间离散扩散变分下界（ELBO）零跳步证明
 
-将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_k = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$。先搭起离散扩散变分下界（ELBO）总框架：对负对数似然应用琴生不等式，并按马尔可夫链拆出先验项、逐拍逆向 KL 之和与第 $1$ 步重构项：
+将 $[0, 1]$ 均分为 $N$ 步（步长 $\delta = 1/N$），记 $\tau_k = k\delta$、存活率 $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$。变分下界（ELBO）约束对数似然，取负后得到负对数似然的上界（NELBO）。应用琴生不等式，并按马尔可夫链拆出先验项、逐拍逆向 KL 之和与第 $1$ 步重构项：
 
 $$\begin{aligned}
 -\ln p_\theta(\mathbf{x}_0)
@@ -337,13 +337,13 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\bigl(-\ln \hat{p}_\theta(x_0\mid \mathbf{x}_k)\bigr).
 \end{aligned} \tag{22-19}$$
 
-对 $L$ 个位置求和，在满足边界条件 $\bar{\alpha}_0 = 1$（零时洁净）与 $\bar{\alpha}_1 = 0$（终时全掩码，先验与重构端项归零）下取连续时间极限 $\delta \to 0^+$，此时 $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$，离散变分下界精确收敛为**加权掩码交叉熵连续积分**（MDLM 核心定理）：
+对 $L$ 个位置求和，在满足边界条件 $\bar{\alpha}_0 = 1$（零时洁净）与 $\bar{\alpha}_1 = 0$（终时全掩码，先验与重构端项归零）下取连续时间极限 $\delta \to 0^+$，此时 $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$，离散负变分下界（NELBO）收敛为**加权掩码交叉熵连续积分**（MDLM 核心定理）：
 
 $$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau,i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{22-20}$$
 
 **奇点抵消与数值收敛自检**：选用线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 时，外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 看似在 $\tau \to 0^+$ 发散；但任意位置被掩盖的边缘概率恰为 $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$，两者在期望意义下精确相消。
 
-设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(22-20)` 解析积分精确等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
+设单掩码 token 交叉熵随掩码率线性增长为 $c(\tau) = 0.40 + 1.20\tau$，则式 `(22-20)` 按位置平均后的积分等于 $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$。`verify_gate3.py` 采用 500 步离散 KL 求和核验收敛误差仅 **`0.0012`**。
 
 <a name="sec-22-2-3"></a>
 
@@ -409,12 +409,12 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 
 #### E22-02：定理证明与退化边界核验（§22.2 · 机器核验 `--exercise E22-02`）
 
-**问题**：为什么线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，式 `(22-20)` 的外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 在 $\tau \to 0^+$ 发散，整个 ELBO 积分却仍然有限？
+**问题**：在线性调度 $\bar{\alpha}_\tau = 1 - \tau$ 下，式 `(22-20)` 的外层权重 $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ 在 $\tau \to 0^+$ 发散。若被掩码位置的条件平均交叉熵一致有界，为什么负 ELBO 积分仍然有限？
 
 <details>
 <summary>💡 提示</summary>
 
-观察式 `(22-20)` 被积函数内部是否含有一个在 $\tau \to 0^+$ 时以相同阶数趋于零的随机掩码指示因子 $\mathbb{I}[x_{\tau,l} = \texttt{[MASK]}]$。
+当 $\tau \to 0^+$ 时，式 `(22-20)` 中的掩码指示变量 $\mathbb{I}[x_{\tau,l} = \texttt{[MASK]}]$ 取 1 的概率如何变化？
 
 </details>
 
@@ -428,7 +428,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <details>
 <summary>✅ 最终答案</summary>
 
-外层发散权重与内层掩码出现概率在期望意义下精确对消：$\frac{1}{\tau} \cdot P(x_{\tau,l} = \texttt{[MASK]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$，被积期望在 $\tau \in (0, 1]$ 上处处有界，故 ELBO 积分严格有限。
+外层发散权重与内层掩码出现概率在期望意义下精确对消：$\frac{1}{\tau} \cdot P(x_{\tau,l} = \texttt{[MASK]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$，剩下的是各位置在被掩码条件下的平均交叉熵之和。由题设，它在 $\tau \in (0, 1]$ 上一致有界，故积分有限。
 
 </details>
 
@@ -458,7 +458,7 @@ $$P(\text{pos}=1 \mid a, t_{1:K}) = \frac{p(t_1\mid a)\prod_{j=2}^K p(t_j)}{\sum
 
 在 $Q$ 下 $t_1,\dots,t_K$ 独立同分布且与 $a$ 独立，利用对称可交换性把 $K$ 倍第 $1$ 项拆成 $K$ 项之和，得 $\mathbb{E}_Q[e^g] = K\,\mathbb{E}_Q\!\left[\frac{e^{f(a, t_1)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \sum_{m=1}^K \mathbb{E}_Q\!\left[\frac{e^{f(a, t_m)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \mathbb{E}_Q[1] = 1$，故 $\ln\mathbb{E}_Q[e^g] = 0$。
 
-先用三行初等推导自证 **Donsker–Varadhan 上界方向**（无需当黑盒引用）：对任意可测函数 $h$，构造归一化指数倾斜分布 $\mathrm{d}\tilde{Q} = \frac{e^h}{\mathbb{E}_Q[e^h]}\,\mathrm{d}Q$，由吉布斯不等式（KL 散度非负）展开：
+先用三行初等推导自证 **Donsker–Varadhan 上界方向**（无需当黑盒引用）：设互信息有限，可测函数 $h$ 在 P 下可积，且其指数在 Q 下的期望有限且严格为正。构造归一化指数倾斜分布 $\mathrm{d}\tilde{Q} = \frac{e^h}{\mathbb{E}_Q[e^h]}\,\mathrm{d}Q$，由吉布斯不等式（KL 散度非负）展开：
 
 $$0 \le D_{\mathrm{KL}}\!\left(P \,\|\, \tilde{Q}\right) = \mathbb{E}_P\!\left[\ln\frac{\mathrm{d}P}{\mathrm{d}Q} - h + \ln\mathbb{E}_Q[e^h]\right] = D_{\mathrm{KL}}(P \,\|\, Q) - \mathbb{E}_P[h] + \ln\mathbb{E}_Q[e^h],$$
 
@@ -562,7 +562,7 @@ $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\bol
 
 #### E22-03：定理证明与退化边界核验（§22.3 · 机器核验 `--exercise E22-03`）
 
-**问题**：若某 CLAP 音频-文本任务的真实互信息为 $I(A;T) = 5.0\ \mathrm{nats}$，而训练 batch size 仅设为 $K = 32$，InfoNCE 下界 $\ln K - \mathcal{L}_{\mathrm{InfoNCE}}$ 最多能达到多少？
+**问题**：若某 CLAP 音频-文本任务的真实互信息为 $I(A;T) = 5.0\ \mathrm{nats}$，而训练 batch size 仅设为 $K = 32$，InfoNCE 下界 $\ln K - \mathcal{L}_{\mathrm{InfoNCE}}$ 受候选数限制，不能超过多少？
 
 <details>
 <summary>💡 提示</summary>
@@ -581,7 +581,7 @@ $$\mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\bol
 <details>
 <summary>✅ 最终答案</summary>
 
-InfoNCE 下界最高仅能达到 $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$（受 $K=32$ 的对数天花板限制）；要触及真实互信息 $5.0\ \mathrm{nats}$，需把候选池扩至 $K \ge \lceil e^5 \rceil = \mathbf{149}$ 以上。
+InfoNCE 下界不超过 $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$（受 $K=32$ 的对数天花板限制）；要触及真实互信息 $5.0\ \mathrm{nats}$，需把候选池扩至 $K \ge \lceil e^5 \rceil = \mathbf{149}$。候选数达到这个门槛只是必要条件，不能保证下界紧致。
 
 </details>
 
@@ -617,7 +617,7 @@ $$\vec{I}_a(k,\ell) = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*(k,\ell)\,\vec
 
 $$\|\vec{I}_a\|_2 = \left\|\operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\vec{V}\right\}\right\|_2 \le \lvert W_{\mathrm{FOA}}\rvert\,\|\vec{V}\|_2 \le \frac{1}{2}\!\left(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2\right) = E \tag{22-37}$$
 
-据此定义有界无量纲**声场扩散度** $\psi$：
+对能量取平均，再用三角不等式约束平均声强的模。当平均能量有限且为正时，定义无量纲**声场扩散度** $\psi$：
 
 $$\psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1] \tag{22-38}$$
 
@@ -736,7 +736,7 @@ $\hat{I}_{a,x} = \mathbf{-\frac{1}{2}|S|^2 < 0}$：有功声强方向符号反�
 
 $$W_{n+1} = \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr) \tag{22-45}$$
 
-令净增量 $U_n = S_n - A_{n+1}$，其均值为 $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) < 0$，方差为 $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$。引入 GPU 服务台算完上一请求后干等下一请求到达的**空闲时长** $I_n = \max(0, -(W_n + U_n))$：若 $W_n + U_n \ge 0$ 则下个请求需排队（$I_n=0$），反之服务台会空闲（$W_{n+1}=0$），故恒满足 $W_{n+1} - I_n = W_n + U_n$ 且互斥积 $W_{n+1}I_n \equiv 0$。
+令净增量 $U_n = S_n - A_{n+1}$，其均值为 $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) < 0$，方差为 $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$。引入 GPU 服务台算完上一请求后干等下一请求到达的**空闲时长** $I_n = \max(0, -(W_n + U_n))$：若 $W_n + U_n \ge 0$ 则服务台没有空闲间隔，等号处下个请求恰好无需等待（$I_n=0$），反之服务台会空闲（$W_{n+1}=0$），故恒满足 $W_{n+1} - I_n = W_n + U_n$ 且互斥积 $W_{n+1}I_n \equiv 0$。
 
 假定稳态等待时间具有有限二阶矩 $\mathbb{E}[W^2] < \infty$（由 $\rho_{\mathrm{util}} < 1$ 及有限到达、服务高阶矩保证），两边平方并在稳态 $W_{n+1} \stackrel{d}{=} W_n$ 下取期望：
 

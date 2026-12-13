@@ -201,7 +201,7 @@ $$\Delta t_{\mathrm{skew}}(k) = \big\lvert k\cdot 500 - k\cdot \lfloor 500 / 40 
 
    > **全书 ITU-R BT.1359 vs. EBU R37 符号统一对照**：[第 8 章 §8.3](08_music-sfx-av-generation.md#sec-8-3)式 `(8-12)` 与[第 18 章 §18.2.1](18_embodied-av-avatars-gui-agents.md#sec-18-2-1)式 `(18-4)` 及本附录均采用完全一致的 **ITU-R BT.1359 / EBU R37 音频提前量口径** $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前），对应可察觉带 $[-125, +45]\ \mathrm{ms}$、EBU R37 数字人严窗 $[-60, +40]\ \mathrm{ms}$；仅脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号，二者描述完全同一的心理声学不对称窗。
 
-4. **Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释**：二元通过率 $p$、组规模 $G$ 时的梯度冻结率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比下界：
+4. **Layer 4 GRPO 零方差坍塌率与声学思维链注意力稀释**：独立采样、二元通过率 $p$、组规模 $G$ 时的组内奖励零方差概率，以及 $N_{\mathrm{aud}}$ 音频 token 面对长度 $L_{\mathrm{cot}}$ 冗长文本思维链时的等权注意力占比。后者是等权假设下的基准值，实际占比可以更低：
 
 $$P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \alpha_{\mathrm{aud}}(L_{\mathrm{cot}}) = \frac{N_{\mathrm{aud}}}{N_{\mathrm{aud}} + L_{\mathrm{cot}}} \tag{21-4}$$
 
@@ -322,7 +322,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 > **值班实录：一场由浏览器 AEC 旁路引发的四重告警风暴**
 >
-> 1. **现象风暴**：网页端客服上线后同时爆出 4 条告警——打断率飙升至 `60%`、ASR 反复识别出助手自己的话、上下文截断回滚频发、端到端响应跌破 `1.5 s`。
+> 1. **现象风暴**：网页端客服上线后同时爆出 4 条告警——打断率飙升至 `60%`、ASR 反复识别出助手自己的话、上下文截断回滚频发、端到端时延超过 `1.5 s`。
 > 2. **按图 141 从 `L1` 首站起测**：值班工程师先按住修改 `L5` 打断阈值的冲动，在网关抓取 30 秒双声道波形，测得单讲 $\mathrm{ERLE} = 3\ \mathrm{dB} < 10\ \mathrm{dB}$——菱形闸门 `探针正常?` 立即判红！
 > 3. **靶向根治与复测**：排查前端代码发现 `WebAudio` 直接输出到 `audioContext.destination` 绕过了 Chromium AEC3 参考支路；改经 `MediaStreamAudioDestinationNode` 绑定至 DOM `<audio>` 元素后，ERLE 恢复至 `24 dB`，四条下游告警同步归零。
 

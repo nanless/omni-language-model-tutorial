@@ -90,7 +90,7 @@ By the chain rule, $\nabla_\theta \rho_t(\theta) = \frac{\nabla_\theta \pi_\thet
 | **Positive $\hat{A}_t > 0$ (good token)** | $\rho_t\hat{A}_t$ is smaller $\Rightarrow$ **Active gradient** (corrective pull) | Both match $\Rightarrow$ **Active gradient** | $(1+\varepsilon_{\mathrm{clip}})\hat{A}_t$ caps it $\Rightarrow$ **Locked to $\mathbf{0}$** |
 | **Negative $\hat{A}_t < 0$ (bad token)** | $(1-\varepsilon_{\mathrm{clip}})\hat{A}_t$ caps it $\Rightarrow$ **Locked to $\mathbf{0}$** | Both match $\Rightarrow$ **Active gradient** | $\rho_t\hat{A}_t$ is more negative $\Rightarrow$ **Active gradient** (push down) |
 
-Collecting all six cells into piecewise subgradients reveals that PPO applies **one-sided pessimistic locking**:
+At a kink the two one-sided derivatives differ. The table and formula use the derivative from inside the interval at equality. Clipping zeros the gradient only beyond the relevant endpoint:
 
 $$\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) = \begin{cases}
 \mathbf{0}, & \hat{A}_t > 0 \ \text{and}\ \rho_t(\theta) > 1 + \varepsilon_{\mathrm{clip}}, \\
@@ -98,7 +98,7 @@ $$\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) = \begin{cases}
 \rho_t(\theta)\,\hat{A}_t\,\nabla_\theta \ln\pi_\theta(y_t\mid x, y_{<t}), & \text{otherwise}.
 \end{cases} \tag{22-5}$$
 
-The intuition is crisp: if a beneficial token ($\hat{A}_t > 0$) has already risen above $(1 + \varepsilon_{\mathrm{clip}})\pi_{\mathrm{old}}$, stop pushing it further; if it mistakenly dropped below $1 - \varepsilon_{\mathrm{clip}}$, keep full gradient flow to pull it back. Degenerate check: on the first on-policy step ($\pi_\theta = \pi_{\mathrm{old}}$), $\rho_t \equiv 1$ and Eq. `(22-5)` reduces identically to standard policy gradient with a baseline.
+The intuition is crisp: if a beneficial token ($\hat{A}_t > 0$) has already risen above $(1 + \varepsilon_{\mathrm{clip}})\pi_{\mathrm{old}}$, stop pushing it further; if its ratio instead dropped below $1 - \varepsilon_{\mathrm{clip}}$, keep full gradient flow to pull it back. Degenerate check: on the first on-policy step ($\pi_\theta = \pi_{\mathrm{old}}$), $\rho_t \equiv 1$ and Eq. `(22-5)` reduces identically to standard policy gradient with a baseline.
 
 <a name="sec-22-1-4"></a>
 
@@ -170,7 +170,7 @@ $$\begin{aligned}
 
 Intuitively, one rogue MoE routing spike of $e^5 \approx 148$ wrecks an arithmetic average in linear ratio space, whereas GSPO averages in log space first and exponentiates last—diluting any single-token glitch by $1/L$ and compressing linear-domain variance by hundreds of times.
 
-On `verify_gate3.py` ($L=64$, non-Gaussian mixture where 15% of tokens incur $\sigma=0.9$ routing spikes—heavier-tailed with roughly $3\times$ larger token linear variance than a matched-variance Gaussian), GSPO compresses log-variance by **`69.05×`** and linear ratio variance by **`249.5×`**. Since $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$, this explains why GSPO tightens its clip bound $\varepsilon_{\mathrm{GSPO}}$ by three orders of magnitude from PPO's `0.2` down to $3\times 10^{-4}\text{–}4\times 10^{-4}$.
+On `verify_gate3.py` ($L=64$, non-Gaussian mixture where 15% of tokens incur $\sigma=0.9$ routing spikes—heavier-tailed with roughly $3\times$ larger token linear variance than a matched-variance Gaussian), GSPO compresses log-variance by **`69.05×`** and linear ratio variance by **`249.5×`**. The scaling $\operatorname{Std}(s_j) = O(\sigma_{\mathrm{jit}}/\sqrt{L})$ describes fluctuations. Chapter 10 also considers how the joint likelihood ratio changes with length when narrowing $\varepsilon_{\mathrm{GSPO}}$ from the PPO example of `0.2` to $3\times 10^{-4}\text{–}4\times 10^{-4}$. Variance alone cannot determine the clip width.
 
 In full-duplex **DuplexPO**, timing advantage $\hat{A}^{\mathrm{time}}$ multiplies only tokens inside turn-transition and barge-in windows, while semantic advantage $\hat{A}^{\mathrm{cont}}$ governs content windows. Orthogonal temporal masking prevents interruption penalties from washing out knowledge-QA gradients.
 
@@ -307,7 +307,7 @@ where $\bar{\alpha}_\tau = e^{-\Lambda(\tau)} \in [0, 1]$ is the exact probabili
 
 ### 22.2.2 Step-by-Step Continuous-Time Discrete Diffusion ELBO Proof
 
-Divide $[0, 1]$ into $N$ steps of size $\delta = 1/N$ with $\tau_k = k\delta$ and $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$. First assemble the discrete-diffusion ELBO decomposition via Jensen's inequality into prior, step-wise reverse KL, and reconstruction terms:
+Divide $[0, 1]$ into $N$ steps of size $\delta = 1/N$ with $\tau_k = k\delta$ and $\bar{\alpha}_k = \bar{\alpha}_{\tau_k}$. The ELBO lower-bounds the log likelihood. Its negative (NELBO) upper-bounds the negative log likelihood. Jensen's inequality and the Markov factorization give prior, reverse KL and reconstruction terms:
 
 $$\begin{aligned}
 -\ln p_\theta(\mathbf{x}_0)
@@ -333,13 +333,13 @@ D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k
 &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\bigl(-\ln \hat{p}_\theta(x_0\mid \mathbf{x}_k)\bigr).
 \end{aligned} \tag{22-19}$$
 
-Summing across all $L$ positions under boundary conditions $\bar{\alpha}_0 = 1$ (clean start) and $\bar{\alpha}_1 = 0$ (fully masked terminal prior, vanishing prior and reconstruction boundary terms), and taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$, yields the **weighted masked cross-entropy continuous-time ELBO** (the core theorem of MDLM and absorbing discrete diffusion):
+Summing across all $L$ positions under boundary conditions $\bar{\alpha}_0 = 1$ (clean start) and $\bar{\alpha}_1 = 0$ (fully masked terminal prior, vanishing prior and reconstruction boundary terms), and taking $\delta \to 0^+$ with $\bar{\alpha}_{k-1} - \bar{\alpha}_k = -\bar{\alpha}'_\tau\,\mathrm{d}\tau + o(\mathrm{d}\tau)$, yields the **continuous-time negative ELBO (NELBO) as a weighted masked cross-entropy** (the core theorem of MDLM and absorbing discrete diffusion):
 
 $$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau,i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{22-20}$$
 
 **Singularity cancellation and convergence check**: Under a linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau} = \frac{1}{\tau}$ looks singular as $\tau \to 0^+$. Yet the marginal mask indicator probability is $\mathbb{E}[\mathbb{I}[x_{\tau,i}=\mathrm{[M]}]] = 1 - \bar{\alpha}_\tau = \tau$, cancelling $1/\tau$ identically in expectation.
 
-For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, Eq. `(22-20)` integrates exactly to $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in `verify_gate3.py` converges within **`0.0012`**.
+For per-mask cross-entropy $c(\tau) = 0.40 + 1.20\tau$, Eq. `(22-20)` averaged over positions integrates exactly to $\int_0^1 (0.40 + 1.20\tau)\,\mathrm{d}\tau = \mathbf{1.0000\ \mathrm{nats}}$. A 500-step discrete KL sum in `verify_gate3.py` converges within **`0.0012`**.
 
 <a name="sec-22-2-3"></a>
 
@@ -405,7 +405,7 @@ Unmasking one position gives zero total correlation. Yet for a true marginal $[0
 
 #### E22-02: Theorem Proof & Degenerate Boundary Check (§22.2 · CLI `--exercise E22-02`)
 
-**Question**: Under linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1-\bar{\alpha}_\tau} = \frac{1}{\tau}$ in Eq. `(22-20)` blows up as $\tau \to 0^+$. Why does the ELBO integral stay finite?
+**Question**: Under linear schedule $\bar{\alpha}_\tau = 1 - \tau$, the prefactor $\frac{-\bar{\alpha}'_\tau}{1-\bar{\alpha}_\tau} = \frac{1}{\tau}$ in Eq. `(22-20)` blows up as $\tau \to 0^+$. Why is the negative ELBO finite if the mean cross-entropy conditional on masking is uniformly bounded?
 
 <details>
 <summary>💡 Hint</summary>
@@ -424,7 +424,7 @@ Under the linear schedule $\bar{\alpha}_\tau = 1 - \tau$, each token is masked a
 <details>
 <summary>✅ Final Answer</summary>
 
-The $1/\tau$ singularity cancels identically in expectation: $\frac{1}{\tau} \cdot P(x_{\tau,l} = \texttt{[MASK]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$, keeping the ELBO integrand bounded over $\tau \in (0, 1]$.
+The $1/\tau$ singularity cancels identically in expectation: $\frac{1}{\tau} \cdot P(x_{\tau,l} = \texttt{[MASK]}) = \frac{1}{\tau} \cdot \tau \equiv \mathbf{1}$. The remaining sum of conditional mean cross-entropies is uniformly bounded by assumption over $\tau \in (0, 1]$.
 
 </details>
 
@@ -454,7 +454,7 @@ Let $P = p(a, t_1)\prod_{j=2}^K p(t_j)$ denote the batch joint law and $Q = p(a)
 
 Under $Q$, $t_1,\dots,t_K$ are i.i.d. (exchangeable) and independent of $a$, so splitting $K$ copies across all $m$ gives $\mathbb{E}_Q[e^g] = K\,\mathbb{E}_Q\!\left[\frac{e^{f(a, t_1)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \sum_{m=1}^K \mathbb{E}_Q\!\left[\frac{e^{f(a, t_m)}}{\sum_{j=1}^K e^{f(a, t_j)}}\right] = \mathbb{E}_Q[1] = 1$, whence $\ln\mathbb{E}_Q[e^g] = 0$.
 
-Now prove the **Donsker–Varadhan upper bound** in three elementary lines (no black box): for any measurable $h$, define the tilted distribution $\mathrm{d}\tilde{Q} = \frac{e^h}{\mathbb{E}_Q[e^h]}\,\mathrm{d}Q$. By Gibbs' inequality ($D_{\mathrm{KL}} \ge 0$):
+Now prove the **Donsker–Varadhan upper bound** in three elementary lines (no black box): assume finite mutual information and a measurable $h$ integrable under P with finite, positive exponential moment under Q. Define the tilted distribution $\mathrm{d}\tilde{Q} = \frac{e^h}{\mathbb{E}_Q[e^h]}\,\mathrm{d}Q$. By Gibbs' inequality ($D_{\mathrm{KL}} \ge 0$):
 
 $$0 \le D_{\mathrm{KL}}\!\left(P \,\|\, \tilde{Q}\right) = \mathbb{E}_P\!\left[\ln\frac{\mathrm{d}P}{\mathrm{d}Q} - h + \ln\mathbb{E}_Q[e^h]\right] = D_{\mathrm{KL}}(P \,\|\, Q) - \mathbb{E}_P[h] + \ln\mathbb{E}_Q[e^h],$$
 
@@ -474,7 +474,7 @@ In symmetric CLAP training, let $\mathbf{u}_a, \mathbf{v}_{t_j} \in \mathbb{S}^{
 
 $$\frac{\partial \mathcal{L}_{\mathrm{InfoNCE}}}{\partial \mathbf{u}_a} = \frac{1}{T_{\mathrm{temp}}}\!\left(\sum_{j=1}^{K} p_{1j}\,\mathbf{v}_{t_j} - \mathbf{v}_{t_1}\right) \tag{22-27}$$
 
-Geometrically, this pulls $\mathbf{u}_a$ toward positive text $\mathbf{v}_{t_1}$ while pushing hardest against whichever false negatives carry the highest confusion probabilities $p_{1j}$.
+Geometrically, this pulls $\mathbf{u}_a$ toward positive text $\mathbf{v}_{t_1}$ while pushing hardest against whichever hard negatives carry the highest confusion probabilities $p_{1j}$.
 
 **Degenerate check and 2D-vector Gaussian verification**: When $A \perp T$, $I(A;T) = 0$ and $f^* \equiv 0$ yields $\mathcal{L}_{\mathrm{InfoNCE}} = \ln K$, giving an exact lower bound of `0.0` (verified to `0.0`).
 
@@ -552,7 +552,7 @@ Joint concavity establishes the direction of bias. It does not specify dimension
 
 #### E22-03: Theorem Proof & Degenerate Boundary Check (§22.3 · CLI `--exercise E22-03`)
 
-**Question**: Suppose a CLAP audio–text dataset has true mutual information $I(A;T) = 5.0\ \mathrm{nats}$, but you train with batch size $K = 32$. What is the highest value the InfoNCE bound $\ln K - \mathcal{L}_{\mathrm{InfoNCE}}$ can ever reach?
+**Question**: Suppose a CLAP audio–text dataset has true mutual information $I(A;T) = 5.0\ \mathrm{nats}$, but you train with batch size $K = 32$. What ceiling does the batch size impose on the InfoNCE bound $\ln K - \mathcal{L}_{\mathrm{InfoNCE}}$?
 
 <details>
 <summary>💡 Hint</summary>
@@ -571,7 +571,7 @@ Because $K$-way Softmax cross-entropy satisfies $\mathcal{L}_{\mathrm{InfoNCE}} 
 <details>
 <summary>✅ Final Answer</summary>
 
-At $K = 32$, the InfoNCE bound cannot exceed $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$ (well below $5.0\ \mathrm{nats}$; reaching $5.0$ requires candidate pool size $K \ge \lceil e^5 \rceil = \mathbf{149}$).
+At $K = 32$, the InfoNCE bound cannot exceed $\ln 32 \approx \mathbf{3.4657\ \mathrm{nats}}$ (well below $5.0\ \mathrm{nats}$; reaching $5.0$ requires candidate pool size $K \ge \lceil e^5 \rceil = \mathbf{149}$). This is a necessary condition, with no guarantee that the bound is tight.
 
 </details>
 
@@ -607,7 +607,7 @@ For any soundfield, chaining the complex Cauchy–Schwarz inequality with AM–G
 
 $$\|\vec{I}_a\|_2 = \left\|\operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\vec{V}\right\}\right\|_2 \le \lvert W_{\mathrm{FOA}}\rvert\,\|\vec{V}\|_2 \le \frac{1}{2}\!\left(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2\right) = E \tag{22-37}$$
 
-This guarantees bounded dimensionless **soundfield diffuseness** $\psi$:
+Take expectations and use the triangle inequality on mean intensity. For finite positive mean energy this gives a bounded dimensionless **soundfield diffuseness** $\psi$:
 
 $$\psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1] \tag{22-38}$$
 
@@ -726,7 +726,7 @@ Queueing waiting times $W_n$ obey **Lindley's recursion**:
 
 $$W_{n+1} = \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr) \tag{22-45}$$
 
-Let net increment $U_n = S_n - A_{n+1}$ with mean $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) < 0$ and variance $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$. Introduce **server idle time** $I_n = \max(0, -(W_n + U_n))$—how long the GPU sits waiting after finishing job $n$ before job $n+1$ arrives. Either job $n+1$ waits ($I_n=0$) or the server idles ($W_{n+1}=0$), giving $W_{n+1} - I_n = W_n + U_n$ and $W_{n+1}I_n \equiv 0$.
+Let net increment $U_n = S_n - A_{n+1}$ with mean $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) < 0$ and variance $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$. Introduce **server idle time** $I_n = \max(0, -(W_n + U_n))$—how long the GPU sits waiting after finishing job $n$ before job $n+1$ arrives. Either job $n+1$ arrives before or exactly at completion ($I_n=0$) or the server idles ($W_{n+1}=0$), giving $W_{n+1} - I_n = W_n + U_n$ and $W_{n+1}I_n \equiv 0$.
 
 Assuming finite stationary second moment $\mathbb{E}[W^2] < \infty$ (ensured under $\rho_{\mathrm{util}} < 1$ with finite arrival and service higher moments), squaring both sides and taking stationary expectations ($W_{n+1} \stackrel{d}{=} W_n$) yields:
 
@@ -926,7 +926,7 @@ $$B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L} \rho_
 
 **Continuous solution and discrete budget.** Equations `(22-57)`–`(22-59)` solve a continuous relaxation. Equal sensitivities per parameter make the log term vanish and give uniform allocation. With box constraints, fix the active bounds and recompute the remaining budget. Rounding individually to hardware tiers can overspend.
 
-The backbone, encoder and vocoder tail have $[7000,300,40]$ million parameters with sensitivities $[1,16,4096]$. An average limit of 6 bits gives $7340\times6=44040$ million bits. Check $\sum_l N_lB_l$ first and compare proxy loss $\sum_l c_l4^{-B_l}$ only among feasible choices.
+The backbone, encoder and vocoder tail have $[7000,300,40]$ million parameters with per-parameter sensitivities $[1,16,4096]$. An average limit of 6 bits gives $7340\times6=44040$ million bits. Check $\sum_l N_lB_l$ first and compare proxy loss $\sum_l c_l4^{-B_l}$ only among feasible choices.
 
 | Allocation | Bits (backbone, encoder, vocoder tail) | Million bits | Proxy loss | Budget check |
 |---|---|---:|---:|---|

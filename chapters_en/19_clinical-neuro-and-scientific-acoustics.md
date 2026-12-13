@@ -6,7 +6,7 @@
 
 ![Figure 138: Overview of Four Orthogonal Domain-Shift Axes Breaking Clean Adult Speech Tokenizer Inductive Biases](../figures_en/fig138_concept_four_domain_shift_axes.png)
 
-Figure 138 anchors the governing physical law of cross-domain transfer: foundation-model generalization is bounded by whether sample rate $f_s$, filterbank resolution, endpointing hangover, and sensor physics match the physical carrier—default `600 ms` VAD truncates stuttered blocks, utterance buffering stalls neural prostheses, and `16 kHz / 80-Mel` speech front-ends alias ultrasonic birdsong and smear bearing fault envelopes. All 11 zero-GPU experiments run via [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py) with deterministic WAVs in [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py).
+Figure 138 anchors the governing physical law of cross-domain transfer: foundation-model generalization is bounded by whether sample rate $f_s$, filterbank resolution, endpointing hangover, and sensor physics match the physical carrier—default `600 ms` VAD truncates stuttered blocks, utterance buffering stalls neural prostheses, `8 kHz` sampling without anti-aliasing folds a `6.2 kHz` bird call, and broad high-frequency bins in a `16 kHz / 80-Mel` front end blur bearing modulation sidebands. All 11 zero-GPU experiments run via [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py) with deterministic WAVs in [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py).
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -335,7 +335,7 @@ The coarse projection has two singular values of $1$ and fourteen of $0.08$, giv
 
 The fine projection has $16$ equal nonzero singular values and effective rank $16$. In this simulation, 5-shot prototype accuracy on unseen marine taxa increases from $55.33\%$ to $98.67\%$, a difference of $43.33$ percentage points before rounding.
 
-Complementing Perch 2.0, Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) pairs a fine-tuned BEATs encoder with Llama-3.1-8B-Instruct across bioacoustics, speech, and music—releasing `BEANS-Zero` and confirming positive cross-domain transfer. In October 2026, **`BEANS-Next`** (`arXiv:2610.10663`, **45 tasks / 37,718 examples**) and the avian benchmark **`BirdSet`** (`arXiv:2403.10380`, >520k focal clips and 8 soundscapes) further unified multimodal bioacoustic evaluation.
+Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) connects a fine-tuned BEATs encoder to Llama-3.1-8B-Instruct. Training uses audio–text pairs from bioacoustics, speech and music. `BEANS-Zero` tests generalization to unseen species. The **`BEANS-Next`** (`arXiv:2610.10663`) [test set](https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next) contains 37,718 examples across 45 tasks. The avian benchmark **`BirdSet`** (`arXiv:2403.10380`) uses over 520,000 focal recordings for training and eight soundscape datasets for evaluation.
 
 #### 3. Bearing BPFO Domain-Shift Counterexample and DCASE Task 2 Anomaly Detection
 
@@ -368,7 +368,7 @@ To overcome this without per-machine manual tuning, the **DCASE 2024–2025 "Fir
 
 $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}),\;\; d_M^2(\mathbf{z};\,\hat{\boldsymbol{\mu}}_{\mathrm{tgt}}, \boldsymbol{\Sigma}_{\mathrm{src}})\Bigr) \tag{19-15}$$
 
-**DCASE 2026's "Noise-Aware" dual-channel track (`arXiv:2606.01578`)** advances further by pairing a **near-field machine mic with a far-field workshop reference mic**. Echoing Chapter 15's microphone-array front-ends directly, subtracting the ambient reference noise subspace eliminates false alarms triggered by neighboring machines.
+**DCASE 2026's noise-aware track** (`arXiv:2606.01578`) allows two synchronized audio channels recorded near and far from the target machine. The distant microphone usually picks up more ambient noise and less direct machine sound, making it a potential noise reference for the front ends in Chapter 15. If the reference also captures an anomalous sound, subtraction can weaken the very cue we need. Compare both false alarms and misses against a single-microphone baseline under the same operating conditions and at the same threshold.
 
 Experiment `E19-11` verifies Eqs. `(19-14)` and `(19-15)` end to end. Source Mahalanobis $\mathrm{pAUC}_{0.1} = 1.0000$ plunges to **$0.6957$** under mixed domain shift (analytic $\Delta_{\mathrm{shift}} = 62.58$, empirical $60.17$; PCA-AE AUC drops to $0.7175$).
 
@@ -378,7 +378,7 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 
 **How to Read Figure 82b in Three Steps**: This split figure isolates two industrial field failures from `E19-11`, both anchored on the dashed `Random 0.50` floor.
 
-1. **Inspect DCASE 2025 regime shift in Panel `(a)`**: In-domain source $\mathrm{pAUC}_{0.1}$ reaches `1.0000`; mixing load/RPM shifts without adaptation drops performance by `-0.3043` down to `0.6957`; building a 16-shot dual-center minimum distance restores `0.9997`.
+1. **Inspect DCASE 2025 regime shift in Panel `(a)`**: In-domain source $\mathrm{pAUC}_{0.1}$ reaches `1.0000`; mixing load/RPM shifts without adaptation lowers this score by `0.3043` to `0.6957`; building a 16-shot dual-center minimum distance restores `0.9997`.
 2. **Inspect DCASE 2026 workshop noise in Panel `(b)`**: Under loud ambient factory noise, a single near-field mic collapses near chance (`0.5432`); adding a far-field reference mic for spatial cancellation rescues `+0.4505` to `0.9937`.
 3. **Combine both halves into the industrial rule**: Few-shot recalibration handles *intrinsic machine regime shift*, whereas dual-mic cancellation handles *extrinsic ambient workshop bursts*.
 
@@ -413,7 +413,7 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 
 ### 19.3.5 Failure Boundaries
 
-> **Failure Boundary**: Reusing $16\ \mathrm{kHz}$ / 80-bin human speech Mel front-ends on birdsong above $4\ \mathrm{kHz}$, ultrasonic echolocation, or high-frequency metallic resonances causes irreversible Nyquist folding or $>6.7\times$ high-frequency bandwidth blur. In industrial UASD, fitting source-only Mahalanobis covariance without few-shot target adaptation or far-field reference mics lets load, RPM, or adjacent-machine noise shifts collapse $\mathrm{pAUC}_{0.1}$ rapidly.
+> **Failure Boundary**: At $16\ \mathrm{kHz}$ sampling, a 6.2 kHz bird call lies within the passband. Downsampling to 8 kHz without anti-aliasing folds energy above $4\ \mathrm{kHz}$. Even before downsampling, an 80-bin Mel front end can blur details because bins at 6 kHz are $6.7\times$ as wide as those at 300 Hz. In industrial UASD, fitting source-only Mahalanobis covariance without few-shot target adaptation or far-field reference mics lets load, RPM, or adjacent-machine noise shifts collapse $\mathrm{pAUC}_{0.1}$ rapidly.
 
 ---
 
@@ -621,7 +621,7 @@ Fixed compute and buffering stages sum to $28 + 22 + 45 + 35 = 130.0\ \mathrm{ms
 <details>
 <summary>✅ Final Answer</summary>
 
-The estimated onset latency ratio is $3630.0 / 210.0 = 17.29\times$. This ratio alone cannot predict the participant’s communication ability. Nevertheless, $210.0\ \mathrm{ms}$ remains $42.0\times$ above the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.
+The estimated onset latency ratio is $3630.0 / 210.0 \approx 17.29\times$. This ratio alone cannot predict the participant’s communication ability. Nevertheless, $210.0\ \mathrm{ms}$ is $42.0\times$ the $5.0\ \mathrm{ms}$ hearing-aid comb-filtering wall, underscoring why neural prostheses and acoustic hearing aids obey distinct physical latency budgets.
 
 </details>
 

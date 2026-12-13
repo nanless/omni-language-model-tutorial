@@ -381,7 +381,7 @@ This section pairs plain-language engineering intuition cards with a direct them
 | Mixture of LoRA Experts | Attaches multiple lightweight low-rank adapters routed by modality or task, keeping frozen base text weights interference-free | MoLoRA | Ch 9, Ch 10 §10.1 |
 | Direct / Simple Preference Optimization | Trains directly on chosen-vs-rejected pairs without a reward model; SimPO also drops $\pi_{\mathrm{ref}}$ and divides by length to prevent short-reply bias | DPO / SimPO | Ch 10 §10.3, App C §22.1 |
 | Group Relative Policy Optimization | Drops the memory-heavy critic network by sampling a group of rollouts per prompt and rewarding those beating the group mean | GRPO | Ch 10 §10.4, App C §22.1 |
-| Group Sequence Policy Optimization | Replaces noisy per-token GRPO ratios with a length-normalized sequence geometric mean, cutting MoE long-audio variance by >100× | GSPO | Ch 10 §10.4, App C §22.1 |
+| Group Sequence Policy Optimization | Replaces noisy per-token GRPO ratios with a length-normalized sequence geometric mean, reducing linear ratio variance by a factor of 249.5 in the E22-01 routing simulation | GSPO | Ch 10 §10.4, App C §22.1 |
 | Zero-Variance Collapse | Degenerate GRPO batch where every rollout in a group ties on reward (all right or all wrong), yielding zero advantage and frozen gradients | — | Ch 10 §10.4, App C §22.1 |
 | Differentiable Reward Optimization | Relaxes discrete audio token sampling with Gumbel-Softmax so frozen multi-task reward gradients flow directly into LM logits | DiffRO | Ch 10 §10.4, App C §22.1 |
 | Modality-Grounded Reasoning Distillation | Distills concise reasoning traces tied explicitly to heard acoustic cues so the model stops guessing from text priors alone | MGRD | Ch 7, Ch 10 §10.5 |
@@ -407,7 +407,7 @@ This section pairs plain-language engineering intuition cards with a direct them
 | Generative Speech Enhancement & Restoration | Uses flow matching or diffusion like an audio restorer to repaint missing bands, clipping, or heavy reverb rather than merely filtering | Gen-SE | Ch 15 §15.2 |
 | Tokenizer-Free Continuous Latent Audio LM | Skips discrete quantization loss by predicting continuous VAE or Mel frame vectors directly through per-step flow or diffusion heads | CALM / MELLE | Ch 16 §16.2 |
 | Absorbing-Mask Discrete Diffusion Audio LM | Starts from all `[M]` masks and unmasks high-confidence audio tokens in parallel rounds—like iterative fill-in-the-blank beyond left-to-right AR | MDLM / DIFFA | Ch 16 §16.3, App C §22.2 |
-| Variance-Reduced Preference Optimization | Shares random mask times across winner/loser pairs plus antithetic $(u, 1-u)$ pairing to cut discrete-diffusion preference variance by >10,000× | VRPO | Ch 16 §16.3, App C §22.2 |
+| Variance-Reduced Preference Optimization | Shares random mask times across winner/loser pairs plus antithetic $(u, 1-u)$ pairing to reduce preference margin estimator variance by a factor of 12,475 in the quadratic example of E22-02 | VRPO | Ch 16 §16.3, App C §22.2 |
 | Audio Jailbreak & Acoustic Prompt Injection | Adversarial waveforms or hidden acoustic cues that slip past safety filters and hijack a speech or omni model's responses | — | Ch 17 §17.1 |
 | Partial-Spoof Temporal Forgery Localization | Pinpoints the exact fractional-second spliced or fake word (e.g., an altered dollar amount) hidden inside an otherwise genuine recording | PartialSpoof | Ch 17 §17.2 |
 | Codec-Latent / Token-Intrinsic Watermarking | Embeds imperceptible provenance marks directly inside codec latents or token sampling so ownership survives compression and cropping | — | Ch 17 §17.3 |
@@ -626,7 +626,7 @@ Bare $\ln 0$ immediately emits $-\infty$ and corrupts downstream tensors. Compar
 | Stabilization Guard | Silence Floor Value | Dynamic Range | Gradient at $E=0$ | Practical Impact |
 |---|---|---|---|---|
 | Additive $\ln(E + 10^{-12})$ | $-27.6310\ \mathrm{nats}$ | $27.6310\ \mathrm{nats}$ | $1.0 \times 10^{12}$ | Skews utterance stats; backprop gradient spikes |
-| Clamp $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | Cuts dynamic range $>2.4\times$; zero dead-zone gradient |
+| Clamp $\ln\max(E, 10^{-5})$ | $-11.5129\ \mathrm{nats}$ | $11.5129\ \mathrm{nats}$ | $0.0$ | Ratio of finite log ranges $\approx 2.4\times$; zero dead-zone gradient |
 
 </details>
 
@@ -1146,7 +1146,7 @@ The summary table below gathers all 15 verification benchmarks; run `.venv/bin/p
 
 | Exercise | Trap Category | Flawed Baseline Measurement | Canonical Fix Measurement | Related Chapters |
 |---|---|---|---|---|
-| `E20-01` | Softmax overflow | `NaN` in `fp16/fp64` (limit `11.09`) | Error `0.0`, probs `[0.6652, 0.2447, 0.0900]` | Ch 0 §0.1 |
+| `E20-01` | Softmax overflow | `NaN` in `fp16/fp64` (exp input limits ≈ `11.09/709.78`) | Error `0.0`, probs `[0.6652, 0.2447, 0.0900]` | Ch 0 §0.1 |
 | `E20-02` | Log-Mel silence underflow | `log(0)=-inf`; `+1e-12` deriv `1e12` | `max(E,1e-5)` floor `-11.51`, deriv `0.0` | Ch 0 §0.2, Ch 2 |
 | `E20-03` | HTK vs. Slaney | Max bin shift `262.15 Hz`, MAE `3.45 nats` | Matched scale & area norm, peaks aligned | Ch 0 §0.2, Ch 2 |
 | `E20-04` | Even-level FSQ rounding | Only 3 levels (4D `68.36%` dead) or 5 OOB | Pre-shift / Mentzer exact 4 levels, err `0.0` | Ch 3 §3.1–3.2 |
