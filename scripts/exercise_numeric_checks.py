@@ -133,9 +133,24 @@ CASES = {
     "E05-03": calc(t3_u2_n_paths=math.comb(4, 2), u_gt_t_n_paths=math.comb(4, 3)),
     "E05-04": calc(worked_example__rnnt_joint_evals=100 + 16, worked_example__tdt_d4_evals=33,
                    worked_example__trailing_silence_frames=100 - 92 - 4, rnnt_joint_evals=150 + 20),
-    "E05-05": calc(tokens_per_30s_at_12p5hz=30 * 12.5, tokens_per_30s_at_6p25hz=ceil(30 * 6.25),
-                   legacy_8set__length=6, separate_7set__hf_2026_06_26_avg7_wer_pct=5.59,
-                   pareto_frontier_with_rtfx=["Canary-Qwen-2.5B", "Parakeet-TDT-0.6B-v2"]),
+    # Table 3 of arXiv:2510.06961v1 and the separate HF seven-set report.
+    "E05-05": calc(
+        tokens_per_30s_at_12p5hz=30 * 12.5, tokens_per_30s_at_6p25hz=ceil(30 * 6.25),
+        legacy_8set=[
+            {"name": "Canary-Qwen-2.5B", "wer": 5.63, "rtfx": 418.28},
+            {"name": "Granite-Speech-3.3-8B", "wer": 5.74, "rtfx": 145.42},
+            {"name": "Phi-4-Multimodal-Instruct", "wer": 6.02, "rtfx": 151.1},
+            {"name": "Parakeet-TDT-0.6B-v2", "wer": 6.05, "rtfx": 3386.02},
+            {"name": "Parakeet-TDT-0.6B-v3", "wer": 6.32, "rtfx": 3332.74},
+            {"name": "Whisper-large-v3", "wer": 7.44, "rtfx": 145.51},
+        ],
+        separate_7set={
+            "name": "Qwen3-ASR-1.7B-hf",
+            "hf_2026_06_26_avg7_wer_pct": round((9.26 + 9.88 + 7.25 + 1.24 + 2.92 + 2.58 + 5.99) / 7, 2),
+            "source": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf",
+        },
+        pareto_frontier_with_rtfx=["Canary-Qwen-2.5B", "Parakeet-TDT-0.6B-v2"],
+    ),
     "E05-06": calc(xasr_ls_other_wer_drop_160_to_960=8.75 - 6.77),
     "E05-07": calc(tcpgen_p_hotword=.6 * .95 + .4 * .15, tcpgen_prob_sum=1),
     "E05-08": calc(speech_audio_ratio=.84, silence_audio_ratio=.12, orth_speech_retained_pct=100),
@@ -261,7 +276,8 @@ CASES = {
     "E11-13": calc(total_llm_kv_tokens_6s=3 * 77 + 3 * 82, total_fsq_speech_tokens_6s=75),
     "E11-14": calc(la1_underrun_at_420ms_rtt=420 / 2 + 45 - 200, la2_underrun_at_420ms_rtt=0),
     "E11-15": calc(voicechat_serial_dead_air_ms=1580, voicechat_parallel_dead_air_ms=480),
-    "E11-16": calc(jsd_identical_check=0, toy_fdb_metrics__bc_tor=1/10, verified_pareto_frontier__length=2),
+    "E11-16": calc(jsd_identical_check=0, toy_fdb_metrics__bc_tor=1/10,
+                   verified_pareto_frontier=["PersonaPlex-7B", "NemotronLabs-VoiceChat-11B"]),
     "E11-17": calc(silence_to_sys_competing_prob=3 / 4.5, overlap_to_usr_bargein_prob=2.8 / 5),
     "E11-18": sample(vap_trp_p_shift=.907412, vap_trp_p_hold=.057039),
 
@@ -317,9 +333,15 @@ CASES = {
     "E14-09": calc(c6_rtf_hop=91/80, c6_rtf_window_deceptive=91/320),
     "E14-10": calc(n_blocked=5, n_shippable=8 - 5),
     "E14-11": boundary(ltx2_enterprise_25m="BLOCK"),
-    "E14-12": sample(s1_pareto_names__length=3, s2_pareto_names__length=3),
-    "E14-13": sample(s3_dominated__length=1, s4_pareto_names__length=2, s4_rejected=2,
-                     **{"s4_pending__Qwen3-ASR-1.7B+Pyannote-MIT": ["open_asr_wer", "rtfx"]}),
+    "E14-12": sample(
+        s1_pareto_names=["gemini-4-live", "gpt-live-1.1", "SelfHost-vLLM-Omni-FP8"],
+        s2_pareto_names=["Gemma-3n-E2B-LiteRT", "Gemma-4-Edge-INT4", "Sherpa-Parakeet+Kokoro82M"],
+    ),
+    "E14-13": sample(
+        s3_dominated=["VoxCPM2-48kHz"],
+        s4_pareto_names=["Canary-Qwen-2.5B+Pyannote-MIT", "Parakeet-TDT-0.6B-v2+Pyannote-MIT"],
+        s4_rejected=2, s4_pending={"Qwen3-ASR-1.7B+Pyannote-MIT": ["open_asr_wer", "rtfx"]},
+    ),
     "E14-14": calc(n_matches=40 * math.comb(6, 2), top_vs_second_separated=True),
     "E14-15": calc(top4_utmos_kendall=-1, top4_ttsds2_kendall=1),
     "E14-16": calc(true_fad=4 * .3125),
@@ -377,7 +399,8 @@ CASES = {
     "E18-05": calc(drain_queue_silent_mouth_ms=8 * 40),
     "E18-06": sample(asd_av_confidence=.8770, asd_info_gain_bits=1.2668),
     "E18-07": calc(effective_fps_25pct_active=.475, tokens_1hr_adaptive=1710 * 258, reduction_vs_1fps_pct=52.5),
-    "E18-08": calc(confirmed_total_s=2.60, confirmed_dom_s=1.2, confirmed_pixel_s=1.4, bargein_cancelled__length=2),
+    "E18-08": calc(confirmed_total_s=2.60, confirmed_dom_s=1.2, confirmed_pixel_s=1.4,
+                   bargein_cancelled=["locate_canvas_export_btn", "submit_wire_transfer"]),
     "E18-09": sample(impact_onset_err_ms=5),
     "E18-10": calc(local_d_stop_cm=4.725, chunk_avg_d_stop_cm=33.425, chunk_worst_d_stop_cm=50.925, atol=.00501),
     "E18-11": calc(latency_saved_ms=8 * 40, extra_arm_travel_prevented_cm_at_0p35mps=.35 * .32 * 100),
@@ -435,10 +458,14 @@ CASES = {
 }
 
 
-def _matches(observed, expected, atol):
+def matches(observed, expected, atol):
+    """Compare nested reference values without treating False/True as the numbers 0/1."""
+    if isinstance(expected, dict):
+        return (isinstance(observed, dict) and observed.keys() == expected.keys()
+                and all(matches(observed[k], v, atol) for k, v in expected.items()))
     if isinstance(expected, list):
         return (isinstance(observed, list) and len(expected) == len(observed)
-                and all(_matches(a, b, atol) for a, b in zip(observed, expected)))
+                and all(matches(a, b, atol) for a, b in zip(observed, expected)))
     if type(expected) in (int, float):
         return (type(observed) in (int, float) and math.isfinite(observed)
                 and math.isclose(observed, expected, abs_tol=atol, rel_tol=0))
@@ -454,14 +481,14 @@ def verify_result(key, result):
         try:
             for part in field.split("__"):
                 if isinstance(observed, list):
-                    observed = len(observed) if part == "length" else observed[int(part)]
+                    observed = observed[int(part)]
                 elif isinstance(observed, dict) and part.isdigit() and part not in observed:
                     observed = observed[int(part)]
                 else:
                     observed = observed[part]
         except (KeyError, TypeError, IndexError, ValueError):
             raise ValueError(f"{key} missing field {field!r}") from None
-        if not _matches(observed, expected, case.atol):
+        if not matches(observed, expected, case.atol):
             raise ValueError(f"{key} {field}: got {observed!r}, expected {expected!r} (atol {case.atol})")
         rows.append({"field": field.replace("__", "/"), "observed": observed, "expected": expected})
     if not rows:

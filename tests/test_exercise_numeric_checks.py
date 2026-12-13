@@ -1,13 +1,16 @@
 """Validate the complete exercise ledger and reject plausible false matches."""
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import math
+from pathlib import Path
 import unittest
 from unittest.mock import patch
-from pathlib import Path
 
 from codes.chapters.ch04 import chapter04_experiments as schedule
-from scripts.exercise_numeric_checks import CASES, verify_result
+from scripts import exercise_transfer_checks as variants, review_exercises
+from scripts.exercise_numeric_checks import CASES, matches, verify_result
 from scripts.review_exercises import transfer_cases, verified_exercises
 
 
@@ -74,10 +77,47 @@ class ExerciseChecks(unittest.TestCase):
         counts = Counter()
         for key, scenario, field, actual, expected in transfer_cases():
             with self.subTest(key=key, scenario=scenario, field=field):
-                self.assertAlmostEqual(actual, expected, places=9)
+                self.assertTrue(matches(actual, expected, 1e-10))
             counts[key] += 1
         self.assertTrue({"E13-01", "E15-09"} <= counts.keys())
         self.assertTrue({r["id"] for r in self.rows if r["mode"] == "transfer"} <= counts.keys())
+
+    def test_lists_preserve_entry_identity_not_only_length(self):
+        def fields(key):
+            row = next(r for r in self.rows if r["id"] == key)
+            return {c["field"]: c["observed"] for c in row["checks"]}
+
+        asr = fields("E05-05")
+        original = asr["legacy_8set"]
+        with self.assertRaisesRegex(ValueError, "legacy_8set"):
+            verify_result("E05-05", dict(asr, legacy_8set=[None] * 6))
+        changed = list(original)
+        changed[1] = dict(changed[1], wer=5.85, rtfx=31.0)
+        with self.assertRaisesRegex(ValueError, "legacy_8set"):
+            verify_result("E05-05", dict(asr, legacy_8set=changed))
+        support = fields("E14-12")
+        with self.assertRaisesRegex(ValueError, "s1_pareto_names"):
+            verify_result("E14-12", {"s1_pareto_names": support["s2_pareto_names"],
+                                     "s2_pareto_names": support["s1_pareto_names"]})
+        with self.assertRaisesRegex(ValueError, "s4_pareto_names"):
+            verify_result("E14-13", dict(fields("E14-13"), s4_pareto_names=["Qwen", "Whisper"]))
+        with self.assertRaisesRegex(ValueError, "verified_pareto_frontier"):
+            verify_result("E11-16", {"jsd_identical_check": 0, "toy_fdb_metrics": {"bc_tor": .1},
+                                     "verified_pareto_frontier": ["Moshi-7B", "Freeze-Omni"]})
+
+    def test_transfer_type_isolation_and_regularization(self):
+        def command(key):
+            with patch("sys.argv", ["review_exercises.py", "--transfer", "--id", key]), redirect_stdout(StringIO()):
+                return review_exercises.main()
+
+        with patch.object(variants, "select_frontend_omni_stack", side_effect=AssertionError("unrelated probe")):
+            self.assertEqual(command("E01-11"), 0)
+            self.assertEqual(command("E15-09"), 0)
+        with patch.object(variants, "select_frontend_omni_stack", side_effect=[{"feasible": 0}, {"feasible": 1}]):
+            self.assertEqual(command("E15-14"), 1)
+        original = variants.articulatory_inverse_mapping
+        with patch.object(variants, "articulatory_inverse_mapping", side_effect=lambda y, a, _: original(y, a, 0)):
+            self.assertEqual(command("E19-06"), 1)
 
     def test_prompt_inputs_are_distinct_from_default_companions(self):
         values = {key: [] for key in ("E13-01", "E15-09")}

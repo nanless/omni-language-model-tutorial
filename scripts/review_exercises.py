@@ -120,30 +120,35 @@ def verified_exercises(selected=None):
         raise ValueError(f"Unverified exercises: {sorted(needed)}")
 
 
-def transfer_cases():
+def transfer_cases(selected=None):
     """Analytic controls. Each row gives inputs, observation and external expectation."""
     from codes.chapters.ch01.core.rate_mismatch import dpi_prosody_bottleneck_loss
     from codes.chapters.ch03.core.vq_rvq_fsq import codec_bitrate_bps
     from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
     from scripts.exercise_transfer_checks import alternate_inputs
 
-    for pool in (1, 3, 8):
-        actual = run_first_omni_lab(pool=pool, quiet=True)
-        yield ("00a", f"pool={pool}", "first_group_ms", actual["first_group_ms"], 25 + 10 * (pool - 1))
-        yield ("00a", f"pool={pool}", "frame_buf_ms", actual["frame_buf_ms"], 10 * pool)
-    for p in (.25, .5, .75):
-        actual = dpi_prosody_bottleneck_loss(p_irony=p, acoustic_error=0, asr_error=0)
-        # The Bayes text-only decoder flips its decision when sarcasm becomes more likely.
-        expected_bits = 1 + p * math.log2(p) + (1 - p) * math.log2(1 - p)
-        yield ("E01-11", f"p={p}", "bayes_acc_text", actual["bayes_acc_text"], max(p, 1 - p))
-        yield ("E01-11", f"p={p}", "I_Y_text_bits", actual["I_Y_text_bits"], expected_bits)
-    for vocabulary, bits in ((4096, 12), (4097, math.log2(4097)), (8192, 13)):
-        actual = codec_bitrate_bps(25, [vocabulary])
-        yield ("E03-11", f"V={vocabulary}", "ideal_bps", actual, 25 * bits)
-        yield ("E03-11", f"V={vocabulary}", "fixed_bps", 25 * math.ceil(actual / 25),
-               25 * (vocabulary - 1).bit_length())
+    if selected in (None, "00a"):
+        for pool in (1, 3, 8):
+            actual = run_first_omni_lab(pool=pool, quiet=True)
+            yield ("00a", f"pool={pool}", "first_group_ms", actual["first_group_ms"], 25 + 10 * (pool - 1))
+            yield ("00a", f"pool={pool}", "frame_buf_ms", actual["frame_buf_ms"], 10 * pool)
 
-    yield from alternate_inputs()
+    if selected in (None, "E01-11"):
+        for p in (.25, .5, .75):
+            actual = dpi_prosody_bottleneck_loss(p_irony=p, acoustic_error=0, asr_error=0)
+            # The Bayes text-only decoder flips its decision when sarcasm becomes more likely.
+            expected_bits = 1 + p * math.log2(p) + (1 - p) * math.log2(1 - p)
+            yield ("E01-11", f"p={p}", "bayes_acc_text", actual["bayes_acc_text"], max(p, 1 - p))
+            yield ("E01-11", f"p={p}", "I_Y_text_bits", actual["I_Y_text_bits"], expected_bits)
+
+    if selected in (None, "E03-11"):
+        for vocabulary, bits in ((4096, 12), (4097, math.log2(4097)), (8192, 13)):
+            actual = codec_bitrate_bps(25, [vocabulary])
+            yield ("E03-11", f"V={vocabulary}", "ideal_bps", actual, 25 * bits)
+            yield ("E03-11", f"V={vocabulary}", "fixed_bps", 25 * math.ceil(actual / 25),
+                   25 * (vocabulary - 1).bit_length())
+
+    yield from alternate_inputs(selected)
 
 
 def main():
@@ -169,10 +174,11 @@ def main():
                 print(json.dumps(rows[0], ensure_ascii=False, indent=2, allow_nan=False))
         return 0
     if args.transfer:
-        cases = [case for case in transfer_cases() if not args.id or case[0] == args.id]
+        from scripts.exercise_numeric_checks import matches
+        cases = list(transfer_cases(args.id))
         if not cases:
             parser.error("No dedicated transfer probe for this ID")
-        failures = [case for case in cases if not math.isclose(case[3], case[4], abs_tol=1e-10)]
+        failures = [case for case in cases if not matches(case[3], case[4], 1e-10)]
         print(json.dumps({"cases": cases, "failures": failures}, ensure_ascii=False, indent=2))
         return int(bool(failures))
     cards = [card for card in exercises() if not args.id or args.id == (card["book"] or card["cli"])]
