@@ -292,7 +292,7 @@ P_{\mathrm{leak}}^{\mathrm{aud}} \triangleq \frac{Z_{\mathrm{aud}}}{Z_{\mathrm{t
 
 ### 4.2.5 Failure Boundary
 
-> **Section Failure Boundary**: When audio rate exceeds text rate by $>4\times$ inside a unified vocabulary without massive text replay (or QK-Norm and z-loss), partition competition causes text degradation ("speech tax"); meanwhile, ultra-low single codebooks (e.g., $175\ \mathrm{bps}$) fail on overlapping speech, music, and rich ambient scenes.
+> **Section Failure Boundary**: In a unified vocabulary, if the audio frame rate exceeds $4$ times the text token rate and text replay is scarce, compare text perplexity before and after training to check whether partition competition coincides with text degradation ("speech tax"). The multiplier describes the example rate gap. Ultra-low single codebooks (e.g., $175\ \mathrm{bps}$) fail on overlapping speech, music, and rich ambient scenes.
 
 ---
 
@@ -337,7 +337,7 @@ Alongside progressively aligned **VITA-1.5** (`2501.01957`), **Ola** (`2502.0432
 | Open-Source Variant Pattern | Representative Models & Licenses | Key Differentiator |
 |---|---|---|
 | **Frozen brain (zero forgetting)** | **Freeze-Omni** (`2411.00774`), **LLaMA-Omni 2** (`2505.02625`) | Freezes Thinker ($\nabla_{\theta_T}\mathcal{L}=\mathbf{0}$) with plug-in streaming speech heads |
-| **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | Dual-resolution speech eases rate gap; brain–mouth split scales $>1\ \mathrm{h}$ |
+| **Dual-res & long-audio split** | **Fun-Audio-Chat** (`2512.20156`, Apache-2.0), **MGM-Omni** (`2509.25131`) | Dual-resolution speech eases rate gap; brain–mouth split scales to roughly $1\ \mathrm{h}$ |
 | **Compact on-device duplex** | **MiniCPM-o 4.5** (`2604.27393`, 9B) | SigLIP 2 + Qwen3-8B + CosyVoice2 head for edge full-duplex |
 
 Note: **MiniCPM-o 2.6** (8B: SigLIP-400M + Qwen2.5-7B + ChatTTS) and **4.5** (9B) are distinct generations; keep them separate when selecting weights (Omni-Flow duplex in Chapter 11).
@@ -384,7 +384,7 @@ $$\begin{aligned}
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
 \end{aligned} \tag{4-22}$$
 
-Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$ with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 17), Qwen2.5-Omni's `40 ms` baseline tick matches the $+40\ \mathrm{ms}$ bound while Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
+Under broadcast standards **ITU-R BT.1359-1** ($[-125, +45]\ \mathrm{ms}$) and **EBU R37** (tight close-up lip-sync window $[-60, +40]\ \mathrm{ms}$ with audio-lead positive $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; Chapters 8 and 18), Qwen2.5-Omni's `40 ms` tick equals the $+40\ \mathrm{ms}$ bound in magnitude. This tick is a unit of positional encoding. The actual AV offset requires separate measurement. Qwen3-Omni's `80 ms` tick locks 1:1 onto $12.5\ \mathrm{Hz}$ AuT frames ($\Delta p_t = 1$). Open **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en)** to toggle live between the `Qwen2.5-Omni (40 ms)` and `Qwen3-Omni (80 ms)` presets!
 
 ![Figure 21: Qwen2.5-Omni baseline four-track 40 ms wall-clock alignment in 3D TMRoPE and mrope_section 16-24-24 rotational wavelength spectrum](../figures_en/fig21_ch04_tmrope_40ms_timeline.png)
 
@@ -539,7 +539,7 @@ At 256k context (`E04-16`), 48-layer full GQA takes `24.00 GiB`, whereas a 3:1 h
 
 1. **Inspect the "3 green + 1 blue" block in panel (a)**: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d\times d}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.
 2. **Read panel (b)'s single-stream 60-minute audio bars (32L, BF16, 12.5 Hz)**: State VRAM drops from **`0.92 GiB → 0.24 GiB`** at 10 min, **`2.75 GiB → 0.70 GiB`** at 30 min, and **`5.49 GiB → 1.38 GiB`** (−75%) at 60 min (45k tokens)!
-3. **Translate to cluster throughput**: Cutting per-session state by three-quarters multiplies **long-call concurrency per GPU by $4\times$**.
+3. **Estimate concurrency from the state budget**. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from `E04-16`, a dedicated `24 GiB` state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.
 
 Zooming out to **$C = 8$ concurrent omni calls**, compare full attention, sliding windows, and 3:1 hybrid attention against a 24 GiB VRAM ceiling:
 
@@ -557,9 +557,9 @@ Fixed `1:2` interleaving overshoots on digit/code bursts and piles up long tails
 
 $$\frac{N_{\mathrm{sp}}(\mathrm{prefix}) + 1}{N_{\mathrm{txt}}(\mathrm{prefix})} \le \frac{N_{\mathrm{sp}}^{\mathrm{total}}}{N_{\mathrm{txt}}^{\mathrm{total}}} = R_{\mathrm{global}} \tag{4-31}$$
 
-**Tiny 7-step hand trace**: Given $3$ text tokens (`T1, T2, T3`) and $4$ audio frames (`A1..A4`), $R_{\mathrm{global}} = 4/3 \approx 1.333$. Emit audio whenever adding one frame stays $\le 1.333$, else emit text:
+**Seven-step hand trace**. With $3$ text tokens (`T1, T2, T3`) and $4$ audio frames (`A1..A4`), the global ratio is $R_{\mathrm{global}}=4/3$. Emit `T1` first. Then test $3(N_{\mathrm{sp}}+1)\le 4N_{\mathrm{txt}}$ with integers. Emit audio if true and text otherwise. Truncating the threshold to $1.333$ would reject the final frame.
 
-- Start **`T1`** (`0/1`) $\to$ test `A1`: `1/1 = 1.0 ≤ 1.333` emit **`A1`** $\to$ test `A2`: `2/1 = 2.0 > 1.333` emit **`T2`** $\to$ test `A2`: `2/2 = 1.0 ≤ 1.333` emit **`A2`** $\to$ test `A3`: `3/2 = 1.5 > 1.333` emit **`T3`** $\to$ finish **`A3, A4`** (`3/3 = 1.0`, `4/3 = 1.333`)! The schedule **`T1 → A1 → T2 → A2 → T3 → A3 → A4`** distributes seamlessly with zero overshoot (`E04-17`: `0.0` digit overshoot; slow tail cut from `47` down to `5` frames).
+- After `T1`, the successive tests give `3 ≤ 4` for `A1`, `6 > 4` for `T2`, `6 ≤ 8` for `A2`, `9 > 8` for `T3` and `9 ≤ 12` for `A3`. The final test `12 ≤ 12` admits `A4` by equality. The sequence is **`T1 → A1 → T2 → A2 → T3 → A3 → A4`**. In the two examples in `E04-17`, digit-stream overshoot peaks at `0.0` and the slow speech tail falls from `47` to `5` frames.
 
 Following Qwen3.5-Omni, **Qwen3.8-Omni-Flash** (`2609.25611`) adopts an ~`125B / 6B active` sparse MoE layout with native **1M multimodal context**, integrating spatial audio localization and video-agent planning alongside open `Qwen-Live-Harness` and `Qwen-MM-Plugins`.
 

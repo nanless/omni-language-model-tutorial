@@ -154,7 +154,7 @@ Figure 6 puts both halves of this trade-off side by side—how steep the compres
 Read Figure 6 in three steps to connect the ladder with the physical latency hyperbola:
 
 1. **Panel (a) 9-tier log-scale rate ladder ($6{,}000\times$ span)**: Each major tick marks a $10\times$ drop from $24\ \mathrm{kHz}$ raw PCM (`24000 /s`) down to spoken BPE text (`4 /s`). Notice the second purple bar: naively flattening 8-RVQ $75\ \mathrm{Hz}$ EnCodec rebounds to `600 /s`—$6\times$ denser than $100\ \mathrm{Hz}$ Mel!
-2. **Panel (b) the latency hyperbola $T_{\mathrm{frame}} = 1 / f_r$**: Why not squeeze audio down to $1\ \mathrm{Hz}$? Every streaming frame must finish recording $1 / f_r$ seconds before departing. Pushing down to `U-Codec (5 Hz)` requires $200\ \mathrm{ms}$ just to fill one frame—colliding head-on with the red dotted **natural human turn pause ($\approx 200\ \mathrm{ms}$)**—and `ZipCodec (6.25 Hz)` still buffers $160\ \mathrm{ms}$.
+2. **Panel (b) shows the frame period $T_{\mathrm{frame}} = 1 / f_r$**. A system that buffers a full hop of new audio before each output waits $1 / f_r$ seconds, a whole second at $1\ \mathrm{Hz}$. At `U-Codec (5 Hz)` this takes $200\ \mathrm{ms}$, matching the red dotted **reference gap between conversational turns ($\approx 200\ \mathrm{ms}$)**. At `ZipCodec (6.25 Hz)` it takes $160\ \mathrm{ms}$.
 3. **Green shaded `10–15 Hz Sweet spot`**: Mainstream **$12.5\ \mathrm{Hz}$** codecs (`Mimi / Qwen3-Omni`) sit right at the hyperbolic knee, pairing an $80\ \mathrm{ms}$ frame buffer with compact $3.125\times$ sequence length.
 
 <a name="sec-1-2-2"></a>

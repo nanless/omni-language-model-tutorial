@@ -4,7 +4,7 @@
 
 Step into a virtual recording studio and you immediately meet three auditory tasks wholly distinct from speech alone. First, synthesizing full-band sound effects from a prompt like *"a glass shattering on tile during a midnight storm."* Second, turning lyrics and style tags into a four-minute stereo song with structured verses, choruses, intelligible vocals, and tight accompaniment. Third, scoring a silent video with millisecond-locked Foley—or isolating a single instrument from a dense mix using text, a visual mask, or timestamp spans.
 
-Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with **music, sound effects (SFX), native joint audio-video generation, and prompted separation**. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by `AdaLN-Zero` and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and energy-conserving dual-stem separation.
+Chapters 5–7 covered speech recognition, speech synthesis, and audio understanding. This chapter closes Part II with **music, sound effects (SFX), native joint audio-video generation, and prompted separation**. One unifying architectural thread ties the entire chapter together: why non-speech generation shifted decisively from 2D U-Net latent diffusion to Diffusion Transformers (DiT) powered by `AdaLN-Zero` and optimal-transport conditional flow matching (OT-CFM), and how that continuous foundation scales to full-length songs, joint audio-video diffusion, and mixture-consistent dual-stem separation.
 
 > **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b** and assumes Chapter 0's STFT/Mel, attention/RoPE, OT-CFM straight flows, Euler/Midpoint ODE solvers, and CFG, plus Chapter 3's continuous VAEs and neural codecs. The **core required track** covers §8.1, §8.2.1–§8.2.2, **§8.3 (V2A Foley & Native Joint Audio-Video Generation)**, §8.4, and §8.5; on a first pass, readers need only skip `[★★ Advanced]` §8.2.3. All 16 pure-NumPy, zero-GPU verification experiments reside in [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py).
 
@@ -513,7 +513,7 @@ In post-production, film mixing, and agent front-ends, users often want **surgic
 
 Early text-queried separation and editing developed along two complementary lines:
 
-1. **Discriminative time-frequency masking (AudioSep & CLAPSep, `arXiv:2308.05037`, `arXiv:2402.17455`)**: **AudioSep** guides a ResUNet with a frozen CLAP text encoder to predict soft STFT masks $M(k,\ell) \in [0, 1]$; **CLAPSep** (Ma et al., `arXiv:2402.17455`) adds positive/negative multimodal text-and-audio queries for sharper target extraction. Discriminative masks conserve energy and run fast, yet hit a physical ceiling on **heavily overlapped mixes** where tangled phases force a trade-off between bleed and spectral hollowing ("underwater metallic noise").
+1. **Discriminative time-frequency masking (AudioSep & CLAPSep, `arXiv:2308.05037`, `arXiv:2402.17455`)**: **AudioSep** guides a ResUNet with a frozen CLAP text encoder to predict soft STFT masks $M(k,\ell) \in [0, 1]$; **CLAPSep** (Ma et al., `arXiv:2402.17455`) adds positive/negative multimodal text-and-audio queries for sharper target extraction. Complementary masks $M$ and $1-M$ on the same complex spectrum yield stems whose spectra sum to the mixture spectrum. Their energies need not add to the mixture energy. For $M=0.5$, each stem has one quarter of the original energy. Masking faces limits on **heavily overlapped mixes** where tangled phases force a trade-off between bleed and spectral hollowing ("underwater metallic noise").
 2. **Generative latent diffusion and flow-matching editing (AUDIT, AudioEditor, FlowSep, InstructAudio, and Audio-Omni)**:
    - **AUDIT** (`arXiv:2304.00830`): feeds input audio latents plus T5 edit instructions (add, drop, replace, inpaint, super-resolve) directly into an LDM without requiring full target captions.
    - **AudioEditor** (`arXiv:2409.12466`): enables training-free zero-shot editing via DDIM null-text inversion and cross-attention map replacement.
@@ -545,7 +545,7 @@ This reflects a universal multimodal DiT design rule: **frame-synchronous signal
 
 $$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$
 
-Predicting both stems jointly forces the model at every step to account for both what stays and what leaves, imposing soft waveform-domain conservation after DAC-VAE decoding ($\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$) that sharply curtails bleed and generative hallucination.
+Joint output lets us check both the target and residual. The decoded waveforms are approximately mixture-consistent if $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$. Joint prediction alone gives no guarantee that the sum exactly recovers the mix. Eq. (8-21) provides an explicit correction.
 
 ![Figure 115: Meta SAM Audio tri-modal separation architecture: left-to-right flow across multimodal encoding, dual-track flow DiT, and dual-stem decode with reranking](../figures_en/fig115_concept_sam_audio_dual_stem.png)
 
@@ -584,17 +584,17 @@ It then applies **test-time compute scaling (Best-of-$k$ reranking)**: frozen **
 
 <a name="sec-8-4-3"></a>
 
-### 8.4.3 Dual-Stem Energy Conservation, SI-SDR Scale Invariance, and Best-of-k Reranking
+### 8.4.3 Dual-Stem Mixture Consistency, SI-SDR Scale Invariance, and Best-of-k Reranking
 
-#### 1. SI-SDR Derivation and Positive Scale-Invariance Proof
+#### 1. SI-SDR Derivation and Nonzero Scale-Invariance Proof
 
 Eq. (8-19) acts on the supplied vectors. `E08-14` centers each signal and normalizes each to unit norm. A centered reference energy below $10^{-12}$ raises an error. Zero estimate or projection gives $-\infty$. A residual power floor of $10^{-12}$ caps the normalized score at $120\ \mathrm{dB}$. For reference $[1,-1]$ and estimate $[2,0]$, the raw score is $0\ \mathrm{dB}$ and centering gives positive infinity. The floor alone after centering gives $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$, or $120\ \mathrm{dB}$ with normalization.
 
-Because mild overall gain differences do not affect perceived separation quality, evaluation uses **Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)**. A 2D right triangle gives immediate geometric intuition: project estimate $\hat{\mathbf{s}}$ orthogonally onto true target $\mathbf{s}$ to get shadow $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ and perpendicular error $\mathbf{e}_{\mathrm{noise}}$, so SI-SDR is $10\log_{10}(\text{shadow}^2 / \text{error}^2)$. Scaling $\hat{\mathbf{s}}$ by any $c > 0$ scales both legs of similar triangles identically, leaving the ratio untouched:
+**Scale-Invariant Signal-to-Distortion Ratio (SI-SDR)** compares energy aligned with a reference to energy in the orthogonal error. Project the estimate $\hat{\mathbf{s}}$ onto a nonzero reference $\mathbf{s}$ to obtain the target component $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ and residual $\mathbf{e}_{\mathrm{noise}}$. Multiply the base-ten logarithm of their energy ratio by $10$ to obtain SI-SDR in decibels.
 
 $$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$
 
-Verify **strict positive scale invariance** step by step for any scalar gain $c > 0$ ($\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$):
+**Any nonzero real gain preserves the score**. Set $\hat{\mathbf{s}}'=c\hat{\mathbf{s}}$ with $c\ne 0$. In Eq. (8-19) the projection coefficient and residual both scale by $c$. Both energies therefore scale by $c^2$, preserving the ratio wherever it was defined.
 
 $$\begin{aligned}
 \alpha' &= \frac{\langle c\hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2} = c\,\alpha^*, \qquad
@@ -602,7 +602,7 @@ $$\begin{aligned}
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) &= 10\log_{10}\frac{\|c\alpha^*\mathbf{s}\|_2^2}{\|c\mathbf{e}_{\mathrm{noise}}\|_2^2} = 10\log_{10}\frac{c^2\|\alpha^*\mathbf{s}\|_2^2}{c^2\|\mathbf{e}_{\mathrm{noise}}\|_2^2} = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})
 \end{aligned} \tag{8-20}$$
 
-**Degenerate limit and check**: By projection orthogonality $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$, orthogonal noise with $1/100$ of target power yields exact $10\log_{10}(100) = 20.00\ \mathrm{dB}$ at any positive gain; in `E08-14`, scaling by $3.7\times$ changes SI-SDR by $< 4\times 10^{-13}\ \mathrm{dB}$.
+**Degenerate limit and check**: By projection orthogonality $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$, orthogonal noise with $1/100$ of target power yields exact $10\log_{10}(100) = 20.00\ \mathrm{dB}$ at any nonzero gain; in `E08-14`, scaling by $3.7\times$ changes SI-SDR by $< 4\times 10^{-13}\ \mathrm{dB}$.
 
 #### 2. Linear Mixture-Conservation Projection and Best-of-$k$ Reranking Bounds
 
@@ -1169,7 +1169,7 @@ Compression ratio equals sample rate divided by latent rate; Midpoint ODE evalua
 
 <a id="e08-14"></a>
 
-#### E08-14 `[Challenge ★ · Lab]`: ★ Dual-Stem Energy Conservation Projection and SI-SDR Scale Invariance
+#### E08-14 `[Challenge ★ · Lab]`: ★ Dual-Stem Mixture Consistency Projection and SI-SDR Nonzero Scale Invariance
 
 In `chapter08_experiments.py`, a $2{,}048$-sample ($16\ \mathrm{kHz}$) synthetic mixture $\mathbf{x}_{\mathrm{mix}} = \mathbf{s}_{\mathrm{tgt}} + \mathbf{s}_{\mathrm{res}}$ (seed `814`) is paired with leaky, gain-biased dual-stem estimates.
 
@@ -1181,7 +1181,7 @@ In `chapter08_experiments.py`, a $2{,}048$-sample ($16\ \mathrm{kHz}$) synthetic
 
 Adding $\frac{1}{2}\mathbf{e}_{\mathrm{cons}}$ to each stem sums to $\mathbf{e}_{\mathrm{cons}}$ and closes the gap exactly; by Cauchy–Schwarz ($a^2 + b^2 \ge \frac{1}{2}(a+b)^2$), splitting the residual 50/50 minimizes total squared modification!
 
-**Common pitfall**: Extending Eq. (8-20)'s *positive* scale invariance carelessly to *negative* scaling $c = -1$ (phase inversion)—unsigned SI-SDR stays unchanged, yet phase-inverted stems cancel out destructively when remixed in a DAW!
+**Polarity check**. With $c=-1$ the projection coefficient becomes $-\alpha^*$. For reference $[1,0]$ and estimate $[2,1]$ in Eq. (8-19), inverting polarity changes the coefficient from $2$ to $-2$ while the energy ratio stays at $4$. SI-SDR misses the inversion, yet correlated components can cancel in a remix. For $c=0$ the raw formula gives $0/0$ and the code returns $-\infty$ by convention.
 
 </details>
 
@@ -1196,6 +1196,8 @@ Summing both halves of Eq. (8-21) adds $\mathbf{e}_{\mathrm{cons}} = \mathbf{x}_
 <summary>✅ Final Answer</summary>
 
 **Step 2 · Zero-GPU Audit** (verified via `E08-14`): Scaling by `3.7×` alters SI-SDR by only **`3.62×10^-13 dB`**. Unconstrained relative mixture error **`0.098479`** (`9.85%`) drops to **`6.71×10^-17`** (machine zero) after Eq. (8-21), while target SI-SDR jumps from mixture `1.007 dB` to **`16.618 dB`** (**`SI-SDRi = +15.611 dB`**).
+
+**Mixture check**. Eq. (8-21) ensures that both stems sum to the original mix. Adding any waveform to one stem and subtracting it from the other preserves the same sum, so each stem still needs a separate distortion check.
 
 </details>
 

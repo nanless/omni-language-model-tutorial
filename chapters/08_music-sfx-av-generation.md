@@ -4,7 +4,7 @@
 
 推开一扇虚拟录音棚的大门，你会立刻遭遇三类与纯语音截然不同的听觉任务：第一类是根据一句“暴雨夜中玻璃杯坠落瓷砖”生成逼真的宽带环境音效；第二类是把一段歌词与风格提示变成四分钟主歌副歌分明、人声与伴奏严丝合缝的完整立体声歌曲；第三类则是看着一段无声视频为其精准配出毫秒级贴合的拟音，或者像图像分割那样，只凭一句描述、一帧视觉掩码或几段时间戳，就把混音里的单一乐器干净地剥离出来。
 
-第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——**音乐、音效、原生音视频生成与指令分离**。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 `AdaLN-Zero` 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨能量守恒分离。
+第 5～7 章聚焦于语音识别、语音合成与音频理解推理。本章进入第二部分的收官篇——**音乐、音效、原生音视频生成与指令分离**。全章围绕一条统一的技术主线展开：为什么 2024～2026 年的非语音生成系统几乎全部从 U-Net 潜扩散转向基于 `AdaLN-Zero` 与最优传输条件流匹配（OT-CFM）的扩散变换器（DiT），以及这一连续生成底座如何进一步扩展到多分钟全曲结构、原生音视频联合扩散与双轨混音一致性分离。
 
 > **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 0 章的 STFT/梅尔谱、注意力/RoPE、OT-CFM 直线流、Euler/中点积分与 CFG 基础，并了解第 3 章的连续 VAE 与神经编解码器。正文采用双轨编排：**核心必修主干**覆盖 §8.1、§8.2.1～§8.2.2、**§8.3（V2A 拟音与原生音视频联合生成）**、§8.4 与 §8.5；首遍阅读仅需跳过标有 `[★★ 进阶选读]` 的 §8.2.3。全部 16 道零 GPU 纯 NumPy 验证实验位于 [`chapter08_experiments.py`](../codes/chapters/ch08/chapter08_experiments.py)。
 
@@ -514,7 +514,7 @@ $$
 
 早期的文本查询源分离与指令编辑沿着两条互补路径演进：
 
-1. **判别式时频掩码（AudioSep 与 CLAPSep，`arXiv:2308.05037`、`arXiv:2402.17455`）**：**AudioSep** 用冻结 CLAP 文本编码器引导 ResUNet 在复数/幅度 STFT 上预测连续软掩码 $M(k,\ell) \in [0, 1]$，再乘以混音谱图得到目标源；**CLAPSep**（Ma 等，`arXiv:2402.17455`）进一步支持文本与音频正负混合查询，增强目标声源抽取精确度。这类判别方法天然满足能量守恒、计算极快，但在**高密度重叠混音**中面临根本局限——当目标与干扰在同一时频格上能量完全重叠且相位搅混时，纯乘法掩码要么残留串音（Bleed），要么挖空频谱造成“水下金属音”音乐噪声。
+1. **判别式时频掩码（AudioSep 与 CLAPSep，`arXiv:2308.05037`、`arXiv:2402.17455`）**：**AudioSep** 用冻结 CLAP 文本编码器引导 ResUNet 在复数/幅度 STFT 上预测连续软掩码 $M(k,\ell) \in [0, 1]$，再乘以混音谱图得到目标源；**CLAPSep**（Ma 等，`arXiv:2402.17455`）进一步支持文本与音频正负混合查询，增强目标声源抽取精确度。在同一复谱上使用互补掩码 $M$ 与 $1-M$，两轨复谱可相加还原混音谱。两轨能量却未必相加等于混音能量，例如 $M=0.5$ 时两轨各有原能量的四分之一。在**高密度重叠混音**中，目标与干扰相位纠缠，纯乘法掩码易残留串音或挖空频谱，产生水下金属音。
 2. **生成式潜扩散与流匹配编辑（AUDIT、AudioEditor、FlowSep、InstructAudio 与 Audio-Omni）**：
    - **AUDIT**（`arXiv:2304.00830`）：将待编辑输入音频潜变量与 T5 指令（增、删、替、补、超分）同时送入潜扩散模型，免去了用户撰写完整目标长字幕的繁琐。
    - **AudioEditor**（`arXiv:2409.12466`）：探索无需重训的零样本编辑，通过 DDIM 零文本反演与交叉注意力图替换实现局部声源修改。
@@ -546,7 +546,7 @@ $$
 
 $$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$
 
-这一双轨联合输出结构迫使模型在每一步去噪中同时对“留下什么”和“剥离什么”负责，在 DAC-VAE 解码后的波形域施加软能量守恒约束，即 $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$，显著抑制跨轨串音泄漏与无中生有的生成幻觉。
+双轨联合输出可同时检查目标与残余。解码后的波形若满足 $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$，就近似满足混音一致性。联合预测本身并不保证相加后严格还原混音，式 (8-21) 将给出显式修正。
 
 ![图115 Meta SAM Audio 三模态统一分离架构：左到右三步走通多模态编码、双轨流匹配与双路解码重排](../figures/fig115_concept_sam_audio_dual_stem.png)
 
@@ -585,17 +585,17 @@ $$\mathcal{L}_{\mathrm{SAM\text{-}Audio}}(\theta) = \mathbb{E}_{\tau,\mathbf{x}_
 
 <a name="sec-8-4-3"></a>
 
-### 8.4.3 双轨能量守恒、SI-SDR 尺度不变性与 Best-of-k 重排推导
+### 8.4.3 双轨混音一致性、SI-SDR 尺度不变性与 Best-of-k 重排推导
 
-#### 1. SI-SDR 精确推导与正尺度不变性证明
+#### 1. SI-SDR 精确推导与非零尺度不变性证明
 
 式 (8-19) 直接作用于给定向量。实验 `E08-14` 先分别去均值，再各自除以其二范数。去均值后参考能量低于 $10^{-12}$ 时报错，估计或投影为零时返回 $-\infty$。残差能量下限为 $10^{-12}$，单位化后最高分为 $120\ \mathrm{dB}$。例如参考 $[1,-1]$、估计 $[2,0]$，原式得 $0\ \mathrm{dB}$，去均值后理论值为正无穷。仅加下限得 $10\log_{10}(2/10^{-12})=123.0103\ \mathrm{dB}$，再按程序单位化得 $120\ \mathrm{dB}$。
 
-源分离中输出音量的轻微缩放不影响听感，因此评测采用**尺度不变信噪失真比（SI-SDR）**：把估计波形 $\hat{\mathbf{s}}$ 向真值 $\mathbf{s}$ 正交投影得影子 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 与垂线误差 $\mathbf{e}_{\mathrm{noise}}$，SI-SDR 即 $10\log_{10}(\|\mathbf{s}_{\mathrm{tgt}}\|_2^2 / \|\mathbf{e}_{\mathrm{noise}}\|_2^2)$；$\hat{\mathbf{s}}$ 乘任意正数 $c$ 时两直角边同比例缩放，比值严格不变：
+**尺度不变信号失真比（SI-SDR）**只衡量与参考信号方向对齐的能量相对于正交误差能量的大小。把估计波形 $\hat{\mathbf{s}}$ 向非零参考 $\mathbf{s}$ 正交投影，得到目标分量 $\mathbf{s}_{\mathrm{tgt}} = \alpha^*\mathbf{s}$ 和残差 $\mathbf{e}_{\mathrm{noise}}$。两者的能量之比取常用对数再乘 $10$，即为以分贝计的 SI-SDR。
 
 $$\alpha^* = \arg\min_{\alpha} \|\hat{\mathbf{s}} - \alpha \mathbf{s}\|_2^2 = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}, \qquad \mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \alpha^* \mathbf{s}, \qquad \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}}) = 10\log_{10}\frac{\|\alpha^*\mathbf{s}\|_2^2}{\|\hat{\mathbf{s}} - \alpha^*\mathbf{s}\|_2^2} \tag{8-19}$$
 
-下面逐步验证其**严格正尺度不变性**：将估计波形整体缩放任意正倍数 $c > 0$ 得到 $\hat{\mathbf{s}}' = c\hat{\mathbf{s}}$，代入式 (8-19) 计算新的投影系数与误差项：
+**任意非零实数增益均保持分数不变**。令 $\hat{\mathbf{s}}'=c\hat{\mathbf{s}}$，其中 $c\ne 0$。代入式 (8-19)，投影系数和残差都乘以 $c$，两项能量都乘以 $c^2$，因此原来有定义的比值不变。
 
 $$\begin{aligned}
 \alpha' &= \frac{\langle c\hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2} = c\,\alpha^*, \qquad
@@ -603,7 +603,7 @@ $$\begin{aligned}
 \mathrm{SI\text{-}SDR}(\mathbf{s}, c\hat{\mathbf{s}}) &= 10\log_{10}\frac{\|c\alpha^*\mathbf{s}\|_2^2}{\|c\mathbf{e}_{\mathrm{noise}}\|_2^2} = 10\log_{10}\frac{c^2\|\alpha^*\mathbf{s}\|_2^2}{c^2\|\mathbf{e}_{\mathrm{noise}}\|_2^2} = \mathrm{SI\text{-}SDR}(\mathbf{s}, \hat{\mathbf{s}})
 \end{aligned} \tag{8-20}$$
 
-**退化极限与数值验证**：由投影正交性 $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$，若 $\hat{\mathbf{s}}$ 含与 $\mathbf{s}$ 正交且功率为目标 $1/100$ 的噪声，无论缩放几倍，式 (8-19) 均严格给出 $10\log_{10}(100) = 20.00\ \mathrm{dB}$；实验 `E08-14` 将估计波形放大 $3.7\times$ 后，SI-SDR 差异小于 $4\times 10^{-13}\ \mathrm{dB}$。
+**退化极限与数值验证**：由投影正交性 $\langle \mathbf{s}_{\mathrm{tgt}}, \mathbf{e}_{\mathrm{noise}} \rangle = 0$，若 $\hat{\mathbf{s}}$ 含与 $\mathbf{s}$ 正交且功率为目标 $1/100$ 的噪声，对任意非零增益，式 (8-19) 均严格给出 $10\log_{10}(100) = 20.00\ \mathrm{dB}$；实验 `E08-14` 将估计波形放大 $3.7\times$ 后，SI-SDR 差异小于 $4\times 10^{-13}\ \mathrm{dB}$。
 
 #### 2. 双轨线性混音守恒投影与 Best-of-$k$ 重排收益边界
 
@@ -1166,7 +1166,7 @@ $12.5\ \mathrm{Hz}$ 单帧步长 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$。将 8 �
 
 <a id="e08-14"></a>
 
-#### E08-14 `[挑战 ★ · 综合实验]`：★ 双轨能量守恒投影审计与 SI-SDR 正尺度不变性
+#### E08-14 `[挑战 ★ · 综合实验]`：★ 双轨混音一致性投影与 SI-SDR 非零尺度不变性
 
 在 `chapter08_experiments.py` 中，脚本在 $16\ \mathrm{kHz}$ 下构造 $2{,}048$ 样点合成混音 $\mathbf{x}_{\mathrm{mix}} = \mathbf{s}_{\mathrm{tgt}} + \mathbf{s}_{\mathrm{res}}$（种子 `814`），并给出带串音和幅度偏差的无约束估计。
 
@@ -1194,8 +1194,8 @@ $12.5\ \mathrm{Hz}$ 单帧步长 $1{,}000 / 12.5 = 80.0\ \mathrm{ms}$。将 8 �
 
 **Step 2 · 零 GPU 守恒与尺度不变性核验**（运行脚本 `E08-14`）：波形放大 `3.7×` 后 SI-SDR 变化量仅 **`3.62×10^-13 dB`**；无约束双轨相对混音误差为 **`0.098479`**（`9.85%`），施加式 (8-21) 后骤降至 **`6.71×10^-17`**（机器零），同时目标轨 SI-SDR 由输入混音的 `1.007 dB` 跃升至 **`16.618 dB`**（净增益 **`SI-SDRi = +15.611 dB`**）。
 
-- **常见错误陷阱**：把式 (8-20) 的正尺度不变性误推广到**负**缩放 $c < 0$（波形反相）——当 $c = -1$ 时，投影系数 $\alpha^* = -1$ 导致 $\|\alpha^*\mathbf{s}\|^2$ 仍不变，工程上反相不会改变标准无符号 SI-SDR，却会在多轨重新混音时触发相位抵消！
-- **工程启示**：零参数线性守恒投影可在影视母带替换中彻底消除音量漂移，且零画质/音质损伤。
+- **极性检查**。取 $c=-1$，投影系数变为 $-\alpha^*$。例如式 (8-19) 中参考为 $[1,0]$、估计为 $[2,1]$，反相使系数从 $2$ 变为 $-2$，能量比仍为 $4$。SI-SDR 检不出这次反相，混音时相关分量却可能抵消。若 $c=0$，原式为 $0/0$，程序约定返回 $-\infty$。
+- **混音检查**。式 (8-21) 保证两轨相加还原原混音。若给一轨加上任意波形、给另一轨减去同一波形，总和仍然正确，因此还需分别检查单轨失真。
 
 </details>
 

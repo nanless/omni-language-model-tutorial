@@ -186,14 +186,16 @@ Conjugate symmetry $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$ for real audio l
 
 In Figure 89, a `5 ms` window pinpoints plosive bursts at poor frequency resolution; the speech-AI default `25 ms / 10 ms` ($N_{\mathrm{win}}=400, H=160$ at $16\ \mathrm{kHz}$, yielding $100\ \mathrm{Hz}$ frames) balances consonant transients with formant envelopes; a `64 ms` window resolves fine harmonics while blurring onset timing—motivating **multi-resolution STFT losses** in Chapters 3 and 6.
 
-Invertibility back to waveform (for enhancement masks or ISTFTNet vocoders) uses the FFT-matched **periodic (DFT-even) Hann window**, applying inverse DFT per frame, re-windowing, and dividing by the squared-window envelope $W_2[n]$ via **Weighted Overlap-Add (WOLA)**:
+Take the **periodic (DFT-even) Hann window** as an example, using the same real window $w$ for analysis and synthesis. Restore conjugate bins of the unmodified spectrum and invert each frame to obtain $\tilde{x}_\ell[m]=x[\ell H+m]w[m]$. Applying the window again and adding overlapping frames weights each sample by the sum of squared windows $W_2[n]$. **Weighted Overlap-Add (WOLA)** normalizes by this sum.
 
 $$\begin{aligned}
 w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\right), \qquad m \in \{0, \dots, N_{\mathrm{win}}-1\},\\
 \hat{x}[n] &= \frac{\sum_{\ell} \tilde{x}_\ell[n - \ell H]\,w[n - \ell H]}{W_2[n]}, \qquad W_2[n] = \sum_{\ell} w^2[n - \ell H] > 0.
 \end{aligned}\tag{0-8}$$
 
-Keep two reconstruction conditions distinct: **Eq. (0-8) WOLA with division requires only Nonzero Overlap-Add (NOLA, $W_2[n] > 0$) for machine-zero interior reconstruction ($< 10^{-13}$)**—satisfied at standard $60\%$ speech overlap ($N_{\mathrm{win}}=400, H=160$, where $W_2[n] \in [0.85, 1.02] > 0$). **Constant Overlap-Add (COLA, $W_2[n] \equiv \text{const}$)** is the stricter special case that makes $W_2[n]$ constant so division can be omitted (periodic squared Hann equals exact $1.5$ at $75\%$ overlap, $H = N_{\mathrm{win}}/4 = 100$). At zero overlap $H = N_{\mathrm{win}} = 400$, $w_{\mathrm{Hann}}[0] = 0$ drives $W_2[n]$ to zero at frame boundaries, violating NOLA and destroying boundary samples.
+**Nonzero Overlap-Add (NOLA)** requires $W_2[n]>0$ on the reconstruction interval. The numerator in Eq. (0-8) is $x[n]W_2[n]$, so exact arithmetic recovers $x[n]$. In `E00-04`, $N_{\mathrm{win}}=400,H=160$ ($60\%$ overlap) gives interior $W_2[n]\in[0.85,1.02]$ and maximum error below $10^{-13}$. The error depends on numerical precision and window coverage.
+
+Here **Constant Overlap-Add (COLA)** applies to the product $w^2$ of the analysis and synthesis windows. At $H=100$ ($75\%$ overlap), $W_2[n]=1.5$ in the fully covered interior. Fold a gain of $2/3$ into the synthesis window or the unnormalized sum will give $1.5x[n]$. At zero overlap ($H=400$), $w[0]=0$ breaks NOLA at frame boundaries and loses those samples.
 
 <a name="sec-0-2-2"></a>
 

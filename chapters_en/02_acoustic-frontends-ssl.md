@@ -202,7 +202,7 @@ Here the parabolic peak offset is $\delta_{\mathrm{parab}} = \frac{r_\ell[m^*-1]
 
 A classic pitfall is **octave halving**: a periodic signal peaks strongly at both its true period $T_0$ and the double period $2T_0$, and noise often nudges $2T_0$ slightly higher, misreporting $f_0 / 2$. In `estimate_f0_autocorr` inside `stft_mel.py`, selecting the **earliest local maximum** with $r_\ell[m] \ge 0.92 \max r_\ell$ eliminates half-frequency jumps, achieving $0.092\ \mathrm{Hz}$ mean absolute error in `E02-04`.
 
-**Probe 3: Mel pseudoinverse and Griffin-Lim phase reconstruction**. Recovering $201$ linear DFT bins from an $80$-band Mel power spectrum $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ is an **underdetermined system**—like inferring $201$ students' individual scores from only $80$ group averages. We solve for the minimum-norm smooth estimate via a **damped right pseudoinverse** (where $\lambda \mathbf{I}$ prevents singularity), then recover self-consistent phase from scratch through the **four-step Griffin-Lim loop**:
+**Probe 3: Mel pseudoinverse and Griffin-Lim phase reconstruction**. Inferring power in $201$ linear bins from $80$ Mel bands $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ is underdetermined. The **damped right pseudoinverse** in Eq. (2-11) solves least squares per frame with a squared norm penalty. For unit weight and unit observation, minimizing $(z-1)^2+\lambda z^2$ gives $z=1/(1+\lambda)$. Positive damping $\lambda>0$ shrinks the solution. The limit $\lambda\to0^+$ recovers the original minimum-norm least-squares solution. The code separately clips negative powers to zero and takes square roots before the **four-step Griffin-Lim loop**.
 
 1. Assign random initial phases to the target magnitude spectrum $|\hat{\mathbf{X}}|$;
 2. Call `istft_1d` to synthesize a temporary time-domain waveform;
@@ -318,16 +318,16 @@ $$
 
 Degenerate-limit check: when $R_{\mathrm{mel}} = 1$ (no temporal convolution, just one Mel frame), $R_{\mathrm{wav}} = N_{\mathrm{win}} = 400$ samples ($25\ \mathrm{ms}$), recovering the single STFT window exactly.
 
-Real-time voice systems must strictly separate chunked streaming (`streaming`), strict causality (`strictly causal`), and measured end-to-end latency. For algorithmic front-end latency alone, emitting one feature frame from the first captured microphone sample incurs three additive waits:
+Chunked streaming, strict causality and measured real-time performance are separate questions. Eq. (2-18) counts only the time spent waiting for audio. Assume the history is available or left-padded. Start the clock at the beginning of the current output hop, collect one full hop, then wait for any extra future audio required by convolution and attention in turn. The three waits do not overlap. Compute and scheduling costs are separate.
 
 $$
 T_{\mathrm{front}} = T_{\mathrm{hop}} + T_{\mathrm{la,conv}} + T_{\mathrm{la,attn}}, \qquad T_{\mathrm{hop}} = \frac{S_{\mathrm{wav}}}{f_s}
 \tag{2-18}
 $$
 
-A **$0 \to 150\ \mathrm{ms}$ microphone wall-clock timeline** exposes what makes Eq. (2-18) counterintuitive. At $12.5\ \mathrm{Hz}$, even a strictly causal network ($T_{\mathrm{la,conv}} = T_{\mathrm{la,attn}} = 0$) must still wait a full $T_{\mathrm{hop}} = 80\ \mathrm{ms}$ to collect one frame before computing begins.
+**Steady state and cold start**. At $12.5\ \mathrm{Hz}$, a strictly causal network has $T_{\mathrm{la,conv}} = T_{\mathrm{la,attn}} = 0$ and waits only $T_{\mathrm{hop}} = 80\ \mathrm{ms}$ under this convention. At startup, check the analysis window as well. For example, an unpadded STFT at $16\ \mathrm{kHz}$ needs $400$ samples ($25\ \mathrm{ms}$) for the first window, then another $160$ samples ($10\ \mathrm{ms}$) for each subsequent window.
 
-With symmetric centered $8\times$ convolution, emission stalls further from $80\ \mathrm{ms}$ to $150\ \mathrm{ms}$ waiting for $70\ \mathrm{ms}$ of future audio. Compressing further to $6.25\ \mathrm{Hz}$ doubles the hop-buffering floor alone to $160\ \mathrm{ms}$.
+Return to steady state at $12.5\ \mathrm{Hz}$. With the symmetric centered $8\times$ convolution above and no attention lookahead, the extra $7$ Mel hops take $70\ \mathrm{ms}$, giving $80+70=150\ \mathrm{ms}$ in all. At an output rate of $6.25\ \mathrm{Hz}$, buffering a single output hop alone takes $160\ \mathrm{ms}$.
 
 <a name="sec-2-2-2"></a>
 
@@ -466,7 +466,7 @@ Anchored on HuBERT, the past five years of production speech encoders are not a 
 - **Wall A (Collapse under overlapping speakers and noise) $\to$ WavLM (`arXiv:2110.13900`)**. HuBERT pretrained only on clean single-speaker speech and stumbled in noisy multi-talker rooms. WavLM mixes interfering speakers and ambient noise into the input while demanding that masked heads **predict only the primary speaker's clean cluster IDs**, aided by gated relative position bias. That joint "masked prediction + denoising" objective made WavLM the preferred semantic teacher for Mimi, FocalCodec, and ZipCodec.
 - **Wall B (Offline multi-round $k$-means is too slow on 10M+ hours) $\to$ Conformer + BEST-RQ / w2v-BERT 2.0**.
   - **Conformer** (`arXiv:2005.08100`) sandwiches self-attention and depthwise-separable convolution between feed-forward blocks to capture both global context and local spectral structure.
-  - **BEST-RQ** (`arXiv:2202.01855`) bypasses offline $k$-means with a counterintuitive trick: initialize a random projection $\mathbf{R}$ and codebook $\mathbf{C}$ and **keep both frozen forever**. Why can random partitions train top-tier encoders? Because masked SSL truly requires **target consistency** (similar acoustic frames always land in the same bucket), not pre-baked phonetic semantics! That simplicity let **Google USM** (`arXiv:2303.01037`, 2B, 12M hours) scale smoothly past $300$ languages.
+  - **BEST-RQ** (`arXiv:2202.01855`) bypasses offline $k$-means with a counterintuitive trick: initialize a random projection $\mathbf{R}$ and codebook $\mathbf{C}$ and **keep both frozen forever**. Why can random partitions train top-tier encoders? Because masked SSL truly requires **target consistency** (similar acoustic frames always land in the same bucket), not pre-baked phonetic semantics! **Google USM** (`arXiv:2303.01037`, 2B) used 12M hours of unlabeled audio in over $300$ languages to pretrain its encoder. After fine-tuning, it performed ASR in over $100$ languages.
   - Two companion scalable lines are **w2v-BERT 2.0** (`arXiv:2312.05187`, 600M, $143+$ languages, semantic trunk of X-Codec 2.0), unifying contrastive and masked objectives, and **Data2Vec 2.0** (`arXiv:2212.07525`), which regresses continuous EMA teacher targets while encoding only visible frames for a $2\text{–}16\times$ speedup.
 - **Wall C (Out-of-domain generalization and the $50\ \mathrm{Hz}$ rate bottleneck) $\to$ Weakly supervised Whisper and native $12.5\ \mathrm{Hz}$ AuT**. **Whisper** (`arXiv:2212.04356`) achieves high noise robustness via massive weak transcription supervision (`v3-turbo` keeps 32 encoder layers with a 4-layer decoder, 809M), and **Whisper-AT** (`arXiv:2307.03183`) showed its frozen encoder still retains ambient cues filtered mostly by the top ASR bottleneck. To eliminate 30 s padding and $50\ \mathrm{Hz}$ bloat altogether, Qwen3-Omni's **AuT** (`arXiv:2509.17765`, ~0.6B) pretrains from scratch on 20M hours of speech and general audio to emit native $12.5\ \mathrm{Hz}$ features with dynamic chunked windows.
 
@@ -477,7 +477,7 @@ For massively multilingual scaling (Meta XLS-R, MMS, Omnilingual ASR 7B, mHuBERT
 | **HuBERT** | Offline iterative $k$-means masked CE | 16 kHz PCM $\to$ 50 Hz | Phoneme separation benchmark; SpeechTokenizer teacher | Non-streaming; clean single-speaker focus |
 | **WavLM** | Masked CE + mixed-speaker denoising | 16 kHz PCM $\to$ 50 Hz | ASR + speaker + overlap robustness; Mimi semantic teacher | Non-streaming; weak on general SFX/music |
 | **w2v-BERT 2.0** | Contrastive + masked Conformer | 16 kHz Fbank $\to$ 50 Hz | Cross-lingual semantics across $143+$ languages; X-Codec 2.0 | Large footprint (~600M); non-streaming |
-| **BEST-RQ / USM / Omnilingual** | Frozen random quantizer or massive SSL | Mel / PCM $\to$ 25–50 Hz | 300–4,000+ language foundations (USM / XEUS / MMS) | Heavy compute; mostly offline encoding |
+| **BEST-RQ / USM / Omnilingual** | Frozen random quantizer or massive SSL | Mel / PCM $\to$ 25–50 Hz | Pretraining across 300–4,000+ languages (USM / XEUS / MMS) | Heavy compute; mostly offline encoding |
 | **SPARC / Sylber** | Vocal-tract kinematics / syllabic SSL | 16 kHz PCM $\to$ 50 / 4–5 Hz | Disentangled articulation; ultra-low-rate syllables | Speech-focused; unsuitable for complex SFX |
 | **Whisper Encoder** | Massive weakly supervised ASR/ST | 16 kHz Mel $\to$ 50 Hz | Strong noise & accent robustness; standard LALM start | 30 s fixed zero-padding; non-causal |
 | **Qwen3-Omni AuT** | 20M hours mixed speech & general audio | 16 kHz 128-Mel $\to$ 12.5 Hz | Native 12.5 Hz, no padding, covers speech & SFX | Full dual-brain design in Chapter 4 |
@@ -614,7 +614,7 @@ On our $10\ \mathrm{s}$ anchor, setting strictly causal left padding $p_L = k - 
 
 **Summarizing locally with a fixed checklist of questions**. Inspired by **BLIP-2** (`arXiv:2301.12597`) and **Flamingo** (`arXiv:2204.14198`), a query resampler trains $N_q$ learnable query vectors $\mathbf{Q}$—like a fixed shortlist of questions ("what was said here? what is the tone?")—that cross-attend over audio frames and return compact summaries. Sharing one global query set over arbitrarily long audio, however, dilutes attention and fails to generalize beyond training durations.
 
-SALMONN (`arXiv:2310.13289`) fixes length generalization with a window-level Q-Former: slice $50\ \mathrm{Hz}$ features into $M_w = \lceil T' / W \rceil$ local windows $\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$ (typically $W = 17$ frames, ~$0.34\ \mathrm{s}$), run $N_q$-query cross-attention independently inside each window, and concatenate the results:
+SALMONN (`arXiv:2310.13289`, §4.1) uses a window-level Q-Former with $W=17$ frames per window, reported as approximately $0.33\ \mathrm{s}$. At $50\ \mathrm{Hz}$ this gives $17/50=0.34\ \mathrm{s}$. In our example we pad the final partial window and split the features into $M_w = \lceil T' / W \rceil$ local windows $\mathbf{H}_a^{(w)} \in \mathbb{R}^{W \times d_a}$, run $N_q$-query cross-attention independently inside each window, and concatenate the results:
 
 $$
 \begin{aligned}

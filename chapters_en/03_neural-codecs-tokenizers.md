@@ -601,7 +601,7 @@ Voice and instruments consist of periodic harmonics that plain ReLU lacks induct
 
 $$f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad f_\alpha'(x) = 1 + \frac{2\alpha\sin(\alpha x)\cos(\alpha x)}{\alpha} = 1 + \sin(2\alpha x) \ge 0 \tag{3-28}$$
 
-Because $f_\alpha(0) = 0$ and $f_\alpha'(x) \ge 0$ everywhere, Snake is monotonically non-decreasing without sign-flipping gradients, smoothly collapsing to identity $x$ as $\alpha \to 0^+$ (verified at $\alpha = 2.0$ in `E03-13`).
+The function satisfies $f_\alpha(0)=0$. Its derivative is nonnegative and vanishes only at isolated points, so the function is strictly increasing. For fixed $x$, the bound $|\sin(\alpha x)|\le |\alpha x|$ gives $0\le f_\alpha(x)-x\le\alpha x^2$. Hence the function approaches the identity as $\alpha\to0^+$. `E03-13` checks that function values increase strictly on a grid at $\alpha=2.0$.
 
 #### 3. Spectral iSTFT Unit-Circle Phase Prediction and Tail Cache (`E03-14`)
 
@@ -874,7 +874,7 @@ The $18$ exercises follow a **4-tier progressive roadmap**. Try deriving each pr
 <summary>💡 Hint</summary>
 
 1. Inspect $\Delta\mathbf{C}_{\mathrm{eff}} = -\eta(\mathbf{C}\mathbf{C}^\top)\mathbf{G}_{\mathrm{eff}}$ in Eq. (3-8): every row of $\mathbf{C}$ with a non-zero dot product against row 0 moves simultaneously!
-2. Degenerate limit check: SimVQ collapses back to isolated single-code updates only when rows of $\mathbf{C}$ are mutually orthogonal (e.g., $\mathbf{C} = \mathbf{I}$).
+2. Assume a nonzero gradient. If only row $0$ is hit, its update stays isolated when that row is orthogonal to every other row. Guaranteeing isolation for every possible single hit requires mutually orthogonal rows of $\mathbf{C}$. An identity matrix would work in a different shape. Here $16$ nonzero rows cannot all be mutually orthogonal in $4$ dimensions.
 
 </details>
 

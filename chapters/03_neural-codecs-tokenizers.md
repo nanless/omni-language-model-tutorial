@@ -605,7 +605,7 @@ $$m[n] = \sum_{t=0}^{N_{\mathrm{in}}-1} \mathbb{I}\!\left(tS \le n < tS + K\righ
 
 $$f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x), \qquad f_\alpha'(x) = 1 + \frac{2\alpha\sin(\alpha x)\cos(\alpha x)}{\alpha} = 1 + \sin(2\alpha x) \ge 0 \tag{3-28}$$
 
-函数满足 $f_\alpha(0) = 0$ 且导数处处非负，严格单调递增不翻转梯度；$\alpha \to 0^+$ 时退化为恒等映射 $x$（`E03-13` 在 $\alpha = 2.0$ 网格上验证通过）。
+函数满足 $f_\alpha(0)=0$。导数非负且只在孤立点为零，所以函数严格递增。对固定的 $x$，由 $|\sin(\alpha x)|\le |\alpha x|$ 得 $0\le f_\alpha(x)-x\le\alpha x^2$，故 $\alpha\to0^+$ 时函数趋于恒等映射。`E03-13` 在 $\alpha=2.0$ 的网格上检查函数值是否严格递增。
 
 #### 3. 频域 iSTFT 单位圆相位预测与尾缓存（`E03-14`）
 
@@ -878,7 +878,7 @@ $$\Delta \mathrm{SNR}_{\mathrm{OOD}} = \mathrm{SNR}_{\mathrm{speech}} - \mathrm{
 <summary>💡 提示</summary>
 
 1. 看清式 (3-8) 的位移式 $\Delta\mathbf{C}_{\mathrm{eff}} = -\eta (\mathbf{C}\mathbf{C}^\top)\mathbf{G}_{\mathrm{eff}}$：只要 $\mathbf{C}$ 其余各行与第 $0$ 行内积非零，就会全部同步移动！
-2. 反过来想退化边界：什么时候 SimVQ 会退化成孤立更新？当 $\mathbf{C}$ 各行两两正交（如 $\mathbf{C} = \mathbf{I}$）时。
+2. 设梯度非零。若只命中第 $0$ 行，只需该行与所有其他行正交，更新就局限于它自身。要对任意单行命中都保证孤立更新，才要求 $\mathbf{C}$ 的各行两两正交。单位阵是另一种尺寸下的示例，本题的 $16$ 个非零行向量在 $4$ 维空间里做不到两两正交。
 
 </details>
 
