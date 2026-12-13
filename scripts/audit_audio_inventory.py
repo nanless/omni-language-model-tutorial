@@ -7,11 +7,87 @@ from io import BytesIO
 import json
 import math
 from pathlib import Path
+import re
+import subprocess
+import sys
 import wave
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from codes.chapters.ch00.io_contracts import strict_json_loads
+
+# Only these three *source* files are used by the nine recorded excerpts.
+# Downloaded from https://archive.org/details/sestinas_1808_librivox and
+# compared with the Archive metadata on 2026-12-13. No network access in CI.
+SOURCE_SHA256 = {
+    "sestinas_001_various_64kb.mp3": "eb5b2fbcbf35f7790f9977f51565d3a016f237073af0f152967f06c8bae2e59c",
+    "sestinas_002_various_64kb.mp3": "78b087ff0d199f34fd2f9ba8752729b3fcddb8cd402c3e836dbed9f8e1071ad5",
+    "sestinas_003_various_64kb.mp3": "b7c2b337c4e977adb6849d22c713f342086448bd3b340345f4400c017e99e062",
+}
+
+
+def source_match(source_dir: Path, row: dict, clip: bytes) -> dict:
+    """Compare the declared excerpt at zero lag. No peak matching or time search."""
+    name = row["source_file"]
+    path = source_dir / name
+    if sha256(path.read_bytes()).hexdigest() != SOURCE_SHA256[name]:
+        raise ValueError(f"Unexpected original MP3: {name}")
+    pcm = subprocess.check_output([
+        "ffmpeg", "-nostdin", "-v", "error", "-ss", str(row["start_s"]), "-i", str(path.resolve()),
+        "-t", str(row["duration_s"]), "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1",
+    ], timeout=30)
+    x = np.frombuffer(pcm, dtype="<i2").astype(float)
+    with wave.open(BytesIO(clip), "rb") as reader:
+        y = np.frombuffer(reader.readframes(reader.getnframes()), dtype="<i2").astype(float)
+    if x.shape != y.shape or not x.std() or not y.std():
+        raise ValueError("Original and excerpt need equal lengths and nonconstant PCM")
+    correlation = float(np.corrcoef(x, y)[0, 1])
+    if not correlation >= 0.999:
+        raise ValueError(f"Check source position or decoder: {name}, r={correlation}")
+    return {"original_sha256": SOURCE_SHA256[name], "zero_lag_r": correlation,
+            "fitted_gain": float((x @ y) / (x @ x))}
+
+
+def tone_probe(x: np.ndarray) -> list[list[float]]:
+    """Local autocorrelation estimates only for the known 16 kHz four-/ma/ fixture."""
+    tracks = []
+    for start in (0.08, 0.72, 1.36, 2.00):
+        track = []
+        for offset in (0.09, 0.15, 0.22, 0.27, 0.33, 0.41):
+            mid = round(16000 * (start + offset))
+            frame = x[mid - 320:mid + 320].astype(float)
+            if len(frame) != 640:
+                raise ValueError("Short tone window")
+            frame -= frame.mean()
+            cov = np.correlate(frame, frame, mode="full")[639:]
+            peaks = [k for k in range(40, 180) if cov[k-1] < cov[k] >= cov[k+1]]
+            best = max((cov[k] for k in peaks), default=0)
+            if best <= 0 or best < 0.5 * cov[0]:
+                raise ValueError("Insufficient periodicity in the synthetic tone window")
+            lag = next(k for k in peaks if cov[k] >= 0.9 * best)
+            track.append(16000 / lag)
+        tracks.append(track)
+    return tracks
+
+
+def artifact_probes(x: np.ndarray, rate: int) -> dict:
+    """Describe high-frequency energy and pauses without assigning perceptual scores."""
+    # A real-valued input has equal positive and negative frequency energy
+    # except for DC and (for even lengths) Nyquist.
+    power = np.abs(np.fft.rfft(x)) ** 2
+    stop = -1 if len(x) % 2 == 0 else None
+    power[1:stop] *= 2
+    bins = np.fft.rfftfreq(len(x), d=1/rate)
+    high = float(power[bins > 4000].sum() / power.sum()) if rate > 8000 and power.sum() else None
+    hop = max(1, round(rate * 0.02))
+    blocks = x[:len(x) // hop * hop].astype(float).reshape(-1, hop)
+    quiet = np.mean(blocks**2, axis=1) <= 32768**2 * 1e-5
+    return {"above_4khz_fraction": high, "quiet_20ms_blocks": int(quiet.sum()),
+            "full_20ms_blocks": len(blocks)}
 
 
 def measure_pcm(raw: bytes) -> dict:
@@ -30,6 +106,7 @@ def measure_pcm(raw: bytes) -> dict:
     for x in samples.T:
         delta = np.abs(np.diff(x))
         probes.append({
+            **artifact_probes(x, rate),
             "rail_samples": int(np.count_nonzero((x == -32768) | (x == 32767))),
             "peak_linear": float(np.max(np.abs(x)) / 32768),
             "rms_linear": float(np.sqrt(np.mean(x.astype(float)**2)) / 32768),
@@ -49,22 +126,31 @@ def verify(raw: bytes, entry: dict, manifest: dict, real: bool) -> dict:
     measured = measure_pcm(raw)
     rate = entry.get("sample_rate_hz", entry.get("sample_rate", manifest.get("sample_rate")))
     channels = entry.get("channels", manifest.get("channels", 1))
-    if (rate != measured["rate"] or channels != measured["channels"]
+    if (type(rate) is not int or type(channels) is not int
+            or rate != measured["rate"] or channels != measured["channels"]
+            or any(entry[k] != rate for k in ("sample_rate", "sample_rate_hz") if k in entry)
+            or manifest.get("sample_rate", rate) != rate or manifest.get("channels", channels) != channels
             or entry.get("sample_width_bytes", 2) != 2):
         raise ValueError("PCM format mismatch")
     duration = entry["duration_seconds" if real else "duration_s"]
-    if abs(duration * rate - measured["frames"]) > .5 or not math.isfinite(duration):
+    if (type(duration) not in (int, float) or not math.isfinite(duration)
+            or abs(duration * rate - measured["frames"]) > 0.5):
         raise ValueError("Duration mismatch")
     result = {"sha256": digest, **measured}
     if real:
         fields = ("source_item", "source_file", "source_url", "license", "attribution")
         if not all(isinstance(entry.get(k), str) and entry[k].strip() for k in fields):
             raise ValueError("Missing source or attribution")
-        if not entry["source_url"].endswith("/" + entry["source_item"] + "/" + entry["source_file"]):
-            raise ValueError("Source URL mismatch")
+        name = re.fullmatch(r"rv_(00[123])_(20|50|80)\.wav", entry["file"])
         start = entry["offset_seconds"]
-        if not math.isfinite(start) or start < 0:
-            raise ValueError("Invalid source offset")
+        if not name or type(start) is not int or start != int(name[2]) or duration != 2.4:
+            raise ValueError("Invalid source offset, duration or excerpt ID")
+        source = f"sestinas_{name[1]}_various_64kb.mp3"
+        if (entry["source_item"] != "sestinas_1808_librivox" or entry["source_file"] != source
+                or entry["source_url"] != "https://archive.org/download/sestinas_1808_librivox/" + source
+                or entry["license"] != "Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/)"
+                or channels != 1 or rate != 16000):
+            raise ValueError("Source URL, license tag or format mismatch")
         result.update({k: entry[k] for k in fields})
         result.update(kind="recorded", start_s=start, end_s=start + duration,
                       description=f"LibriVox, {entry['source_file']}, {start}–{start + duration:g} s")
@@ -78,22 +164,45 @@ def verify(raw: bytes, entry: dict, manifest: dict, real: bool) -> dict:
             gain = manifest["shared_group_gains"][group]
         else:
             gain = manifest["shared_export_gain"]
-        if not math.isfinite(gain) or gain <= 0 or entry.get("export_gain", gain) != gain:
+        declared = entry.get("export_gain", gain if "shared_export_gain" in manifest else None)
+        if (type(gain) not in (int, float) or not math.isfinite(gain) or gain <= 0
+                or type(declared) not in (int, float) or declared != gain):
             raise ValueError("Inconsistent shared gain")
+        prefixes = {"ch11": ("ch0_user_", "ch1_sys_"), "ch15": ("ch0_left_", "ch1_right_")}
+        labels = prefixes.get(manifest["chapter"], ("",))
+        if channels != len(labels) or (channels == 2 and entry.get("channel_layout") != manifest["channel_layout"]):
+            raise ValueError("Channel layout mismatch")
+        for label, probe in zip(labels, measured["channel_probes"]):
+            for key in ("rms", "peak"):
+                level = entry[label + key + "_dbfs"]
+                measured_db = 20 * math.log10(max(probe[key + "_linear"], 1e-12))
+                # Ch00 rounds to 0.01 dB. Allow for rounding and PCM16 conversion.
+                tolerance = 0.006 if manifest["chapter"] == "ch00" else 0.002
+                if type(level) not in (int, float) or not math.isclose(level, measured_db, abs_tol=tolerance):
+                    raise ValueError(f"Incorrect {label}{key} dBFS")
+        if group == "tonal_f0_collapse":
+            with wave.open(BytesIO(raw), "rb") as reader:
+                result["tone_f0_hz"] = tone_probe(np.frombuffer(reader.readframes(reader.getnframes()), dtype="<i2"))
         result.update(kind="synthetic", group=manifest["chapter"] + "/" + group,
                       export_gain=gain, description=entry["description"])
     return result
 
 
-def audit(root: Path = ROOT) -> dict:
+def audit(root: Path = ROOT, *, source_dir: Path | None = None) -> dict:
     synthetic = sorted((root / "codes/chapters").glob("ch*/audio/MANIFEST.json"))
     recorded = root / "assets/audio/real_voice/MANIFEST.json"
     paths = set()
     rows = []
     for path in [*synthetic, recorded]:
-        manifest = json.loads(path.read_text(encoding="utf-8"))
+        manifest = strict_json_loads(path.read_bytes())
         real = path == recorded
+        if not real and manifest["chapter"] != path.parent.parent.name:
+            raise ValueError(f"Chapter mismatch: {path}")
         entries = manifest["clips" if real else "files"]
+        if not real and any(k in manifest for k in ("groups", "shared_group_gains")):
+            groups = manifest.get("groups", manifest.get("shared_group_gains"))
+            if set(groups) != {e.get("group") for e in entries}:
+                raise ValueError(f"Missing or unused gain group: {path}")
         if real and len(entries) != manifest["count"]:
             raise ValueError("Recording count differs from manifest")
         for entry in entries:
@@ -105,7 +214,10 @@ def audit(root: Path = ROOT) -> dict:
                 raise ValueError(f"Duplicate or symlink: {wav}")
             paths.add(wav)
             try:
-                row = verify(wav.read_bytes(), entry, manifest, real)
+                raw = wav.read_bytes()
+                row = verify(raw, entry, manifest, real)
+                if real and source_dir is not None:
+                    row["source_check"] = source_match(source_dir, row, raw)
             except (ValueError, KeyError, TypeError, EOFError, wave.Error) as exc:
                 raise ValueError(f"{wav}: {exc}") from exc
             rows.append({"path": wav.relative_to(root).as_posix(), **row})
@@ -116,14 +228,22 @@ def audit(root: Path = ROOT) -> dict:
     counts = {"synthetic_manifests": len(synthetic), "synthetic": len(rows) - human, "recorded": human}
     if (len(synthetic), len(rows) - human, human) != (18, 112, 9):
         raise ValueError(f"Unexpected edition inventory: {counts}")
-    return {"counts": counts, "listening_panel": "unverified", "files": rows}
+    report = {"counts": counts, "listening_panel": "unverified", "files": rows,
+              "gain_groups": len({r["group"] for r in rows if "group" in r}),
+              "matched_recordings": sum("source_check" in r for r in rows)}
+    if report["gain_groups"] != 36:
+        raise ValueError("Unexpected synthetic gain group count")
+    if source_dir is not None:
+        report["decoder"] = subprocess.check_output(["ffmpeg", "-version"], text=True, timeout=10).splitlines()[0]
+    return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="Include per-clip provenance and channel probes")
+    parser.add_argument("--source-dir", type=Path, help="Also compare the three archived MP3 files with FFmpeg")
     args = parser.parse_args()
-    report = audit()
+    report = audit(source_dir=args.source_dir)
     if not args.json:
         report.pop("files")
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
