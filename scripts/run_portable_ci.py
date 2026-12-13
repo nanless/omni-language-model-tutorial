@@ -121,6 +121,10 @@ def main() -> int:
 
     run_lockfile_verify(py)
     run_step("Benchmark protocol and table checks", [py, "scripts/benchmark_evidence.py"])
+    run_step("Benchmark follow-up readings", [py, "scripts/review_benchmark_cells.py"])
+    run_step("Bilingual section and risk review", [py, "scripts/bilingual_triage.py"])
+    run_step("Figure evidence and source mapping", [py, "scripts/figure_evidence.py"])
+    run_step("Duplex replay records", [py, "scripts/replay_duplex.py", "--check", "reports/replay_duplex.json"])
     run_step("PCM and recorded speech inventory", [py, "scripts/audit_audio_inventory.py"])
     run_step("Source evidence ledger", [py, "scripts/review_evidence.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
