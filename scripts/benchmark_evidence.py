@@ -1,11 +1,19 @@
-"""Index dated numerical observations. An unresolved citation never authorizes a ranking."""
+"""Compare the frozen benchmark cells with a separate, versioned source ledger.
+
+A table match verifies transcription only. Different reports may evaluate a
+single model with different hardware, prompts, panels or test sets.
+"""
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import csv
+from datetime import date
+import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,63 +23,100 @@ if str(ROOT) not in sys.path:
 from codes.chapters.ch00.io_contracts import strict_json_loads
 
 SNAPSHOT = ROOT / "reports/snapshots/2026-12.json"
+SOURCES = ROOT / "reports/benchmark_sources.json"
 PROTOCOL = {"dataset_and_split", "condition", "config", "metric_definition",
             "baseline", "stats_caveat", "hardware_context", "sources"}
-
-# Independent table lookups. A locator applies only to the listed columns.
-# (subtable, row identifier, report version, locator, observed columns)
-CHECKS = (
-    ("matrix_1_open_asr_leaderboard/entries", "NVIDIA Canary-Qwen-2.5B", "2510.06961v1", "legacy A100", {"avg_wer_pct": 5.63, "rtfx": 418.28}),
-    ("matrix_1_open_asr_leaderboard/entries", "NVIDIA Parakeet-TDT-0.6B v2", "2510.06961v1", "legacy A100", {"avg_wer_pct": 6.05, "rtfx": 3386.02}),
-    ("matrix_1_open_asr_leaderboard/entries", "OpenAI Whisper-large-v3", "2510.06961v1", "legacy A100", {"avg_wer_pct": 7.44, "rtfx": 145.51}),
-    ("matrix_1_open_asr_leaderboard/same_harness_multilingual_qwen3_asr_tab3/entries", "Qwen3-ASR-1.7B", "2601.21337v1", "Table 3", {"aishell2_cer": 2.71, "speechio_cer": 2.88}),
-    ("matrix_1_open_asr_leaderboard/same_harness_mandarin_4set_firered/entries", "FireRedASR2-LLM (FireRedASR2S)", "2603.10420v1", "Table 2", {"avg4_cer_pct": 2.89}),
-    ("matrix_2_seed_tts_and_emergent_tts/seed_tts_eval", "Qwen3-TTS-12Hz-1.7B-Base", "2601.15621v1", "Table 5", {"en_wer_pct": 1.24, "zh_cer_pct": .77}),
-    ("matrix_2_seed_tts_and_emergent_tts/seed_tts_eval", "CosyVoice 3 (RL / Qwen3 Tab.5)", "2505.17589v1", "1.5B RL", {"en_wer_pct": 1.45, "zh_cer_pct": .71, "hard_cer_pct": 5.66}),
-    ("matrix_2_seed_tts_and_emergent_tts/seed_tts_eval", "MiniMax-Speech", "2505.07916v1", "zero-shot", {"en_wer_pct": 1.65, "zh_cer_pct": .83}),
-    ("matrix_3_neural_codec_reconstruction/signal_and_perceptual_table", "Qwen-TTS-Tokenizer-12Hz (16-cb)", "2601.15621v1", "Table 4", {"pesq_wb": 3.21}),
-    ("matrix_3_neural_codec_reconstruction/librispeech_2026_transformer_codecs", "MOSS-Audio-Tokenizer (16-cb)", "2602.10934", "Table 2", {"pesq_wb": 3.41}),
-    ("matrix_4_audio_understanding_and_reasoning/entries", "Qwen3.5-Omni-Plus", "2604.15804v1", "Table 5", {"mmau_pct": 82.2, "mmar_pct": 80., "mmsu_pct": 82.8, "voicebench": 93.1}),
-    ("matrix_4_audio_understanding_and_reasoning/entries", "Qwen3-Omni-30B-A3B-Thinking", "2509.17765v1", "Table 7", {"mmau_pct": 75.4, "voicebench": 88.8}),
-    ("matrix_4_audio_understanding_and_reasoning/entries", "Qwen3-Omni-30B-A3B-Instruct", "2509.17765v1", "Table 7", {"mmau_pct": 77.5, "voicebench": 85.5}),
-    ("matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v3", "GPT-Realtime", "2604.04847v1", "Table 2", {"pass1": .6, "task_lat_s": 6.89}),
-    ("matrix_5_full_duplex_and_voice_agent/full_duplex_bench_v3", "Gemini Live 3.1", "2604.04847v1", "Table 2", {"pass1": .54, "task_lat_s": 4.25}),
-    ("matrix_5_full_duplex_and_voice_agent/voice_agent_bench_table3", "Qwen2.5-Omni 7B (Native)", "2510.07978v1", "Table 3", {"sintc_ts_pct": 99.75, "sintc_pf_pct": 1.25, "overall_avg_pf_pct": .51}),
-    ("matrix_6_omni_modal_and_long_audio/entries", "MiniCPM-o 4.5 (9B)", "2604.27393v1", "Table 7 simplex", {"worldsense_pct": 55.7, "daily_omni_pct": 80.2, "video_mme_pct": 84.7}),
-    ("matrix_6_omni_modal_and_long_audio/entries", "LongCat-Flash-Omni (560B/27B act)", "2511.00279v1", "omni-modal", {"omnibench_pct": 61.38, "worldsense_pct": 60.89}),
-    ("matrix_7_audiogen_v2a_music_sep/subtable_a_v2a_foley/vggsound_mmaudio_tab1/entries", "MMAudio-L-44.1kHz", "2412.15322v1", "Table 1", {"desync_s": .442, "gen_time_s": 1.96}),
-    ("matrix_7_audiogen_v2a_music_sep/subtable_b_full_song_music/wildsongbench_yue2_tab1_tab2/entries", "YuE2 (Bo8, Symbolic Plan)", "2609.33757v1", "WildSongBench Bo8", {"songbench_avg": 6.9632}),
-    ("matrix_7_audiogen_v2a_music_sep/subtable_b_full_song_music/wildsongbench_yue2_tab1_tab2/entries", "YuE2 (Single, Symbolic Plan)", "2609.33757v1", "WildSongBench single", {"songbench_avg": 6.7316}),
-)
+FIELDS = ["snapshot", "pointer", "row", "metric", "value", "review", "source", "locator",
+          "reviewed_metric", "reviewed_value", "checked_on", "note"]
+ARXIV = re.compile(r"https://arxiv\.org/(?:html|pdf)/(\d{4}\.\d{4,5})v[1-9]\d*(?:#[\w.]+)?")
+NANO = "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano"
+COHERE = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
+QWEN = "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf"
 
 
-# A score only belongs to the split, mode or codec configuration it was read under.
-# Keep these checks separate from the measured cells to avoid counting metadata as scores.
-ROW_CONDITIONS = {
-    "NVIDIA Canary-Qwen-2.5B": {"suite": "legacy_8set"},
-    "NVIDIA Parakeet-TDT-0.6B v2": {"suite": "legacy_8set"},
-    "OpenAI Whisper-large-v3": {"suite": "legacy_8set"},
-    "Qwen3.5-Omni-Plus": {"mmau_split": "test-mini (Qwen3.5 Tab.5)"},
-    "Qwen3-Omni-30B-A3B-Thinking": {"mmau_split": "v05.15.25"},
-    "Qwen3-Omni-30B-A3B-Instruct": {"mmau_split": "v05.15.25"},
-    "MiniCPM-o 4.5 (9B)": {"video_mme_mode": "Video-MME-Short w/ audio (simplex, arXiv:2604.27393v1 Table 7)"},
-    "LongCat-Flash-Omni (560B/27B act)": {"video_mme_mode": "w/ audio"},
-    "Qwen-TTS-Tokenizer-12Hz (16-cb)": {"causal": True, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 2.2},
-    "MOSS-Audio-Tokenizer (16-cb)": {"causal": True, "sr_khz": 24, "frame_rate_hz": 12.5, "bitrate_kbps": 2.0},
-}
+def _numeric(value):
+    return type(value) in (int, float) and math.isfinite(value)
 
 
-def observations(snapshot):
-    """A cell key is the snapshot date and JSON pointer, including its metric."""
-    refs = {(tuple(table.split("/")), model, key): (paper, place, value)
-            for table, model, paper, place, cells in CHECKS for key, value in cells.items()}
-    if len(refs) != sum(len(cells) for *_, cells in CHECKS):
-        raise ValueError("Duplicate independent evidence cell")
-    checked_rows = {(table, model) for table, model, _ in refs}
-    remaining = set(refs)
-    tables = snapshot["sota_matrices"]
-    if len(tables) != 7:
-        raise ValueError("Expected seven benchmark matrices")
+def _pointer(path):
+    return "/sota_matrices/" + "/".join(k.replace("~", "~0").replace("/", "~1") for k in path)
+
+
+def _reference_cells(snapshot, ledger):
+    """Resolve full table and exact row names, including nested metric keys."""
+    if ledger["snapshot_date"] != snapshot["snapshot_date"]:
+        raise ValueError("Evidence belongs to a different snapshot date")
+    if date.fromisoformat(ledger["recorded_on"]) < date.fromisoformat(snapshot["snapshot_date"]):
+        raise ValueError("Review predates the snapshot")
+    matrices = snapshot["sota_matrices"]
+    if len(matrices) != 7 or matrices.keys() != ledger["protocol_sha256"].keys():
+        raise ValueError("Expected seven named benchmark matrices")
+    for name, matrix in matrices.items():
+        protocol = matrix["protocol_8_elements"]
+        if any(not protocol.get(k) for k in PROTOCOL):
+            raise ValueError(f"Incomplete protocol: {name}")
+        # A changed protocol needs a new reading even if every score is unchanged.
+        data = json.dumps(protocol, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if hashlib.sha256(data.encode()).hexdigest() != ledger["protocol_sha256"][name]:
+            raise ValueError(f"Review changed protocol: {name}")
+
+    banned = set(strict_json_loads((ROOT / "scripts/book_manifest.json").read_bytes())["denylisted_arxiv_ids"])
+    refs = {}
+    covered = set()
+    for table in ledger["tables"]:
+        path = tuple(table["path"].split("/"))
+        source = table["source"]
+        paper = ARXIV.fullmatch(source)
+        if source not in {COHERE, NANO, QWEN} and (not paper or paper[1] in banned):
+            raise ValueError(f"Unknown or unversioned source: {source}")
+        fields, columns = table["metrics"], table["columns"]
+        if (not fields or not table["rows"] or len(fields) != len(columns)
+                or any(not item.strip() for item in [*fields, *columns, table["location"]])):
+            raise ValueError(f"Missing column or table locator: {path}")
+        rows = matrices
+        for part in path:
+            if not isinstance(rows, dict) or part not in rows:
+                raise ValueError(f"Missing evidence rows: {path}")
+            rows = rows[part]
+        if not isinstance(rows, list):
+            raise ValueError(f"Expected a list at {path}")
+        covered.add(path[0])
+        for reading in table["rows"]:
+            model = reading["model"]
+            matches = [(i, row) for i, row in enumerate(rows)
+                       if (row.get("model") or row.get("codec") or row.get("name")) == model]
+            if len(matches) != 1:
+                raise ValueError(f"Missing evidence rows or ambiguous model: {model} at {path}")
+            index, row = matches[0]
+            # Unexpected metadata can silently change the budget or panel while
+            # leaving the score untouched. Check the named assumptions first.
+            for field, expected in reading.get("conditions", {}).items():
+                if field not in row or type(row[field]) is not type(expected) or row[field] != expected:
+                    raise ValueError(f"Review changed condition {field} at {path}: {model}")
+            history = reading.get("historical", {})
+            if (not reading["label"].strip() or len(reading["values"]) != len(fields)
+                    or history.keys() - set(fields)):
+                raise ValueError(f"Invalid evidence row: {model}")
+            for field, column, observed in zip(fields, columns, reading["values"]):
+                key = (*path, str(index), *field.split("/"))
+                frozen = history.get(field, observed)
+                if key in refs or (field in history and frozen == observed):
+                    raise ValueError(f"Duplicate or redundant evidence at {key}")
+                if any(value is not None and not _numeric(value) for value in (frozen, observed)):
+                    raise ValueError(f"Expected a finite number or null at {key}")
+                locator = f"{table['location']} | {reading['label']} | {column}"
+                refs[key] = frozen, observed, source, locator
+    if covered != matrices.keys():
+        raise ValueError("Missing evidence for a matrix")
+    return refs
+
+
+def observations(snapshot, *, ledger=None):
+    """Return the audit only after every expected cell has been consumed once."""
+    if ledger is None:
+        ledger = strict_json_loads(SOURCES.read_bytes())
+    refs = _reference_cells(snapshot, ledger)
+    records = []
 
     def walk(value, path, model="", source=""):
         if isinstance(value, dict):
@@ -79,55 +124,121 @@ def observations(snapshot):
             source = value.get("source") or value.get("arxiv_id") or source
             if path[-1] == "protocol_8_elements":
                 return
-            if (path[:-1], model) in checked_rows:
-                for field, expected in ROW_CONDITIONS.get(model, {}).items():
-                    actual = value.get(field)
-                    if type(actual) is not type(expected) or actual != expected:
-                        raise ValueError(f"Review changed condition {field} at {path}: {actual!r}")
-            if model == "Qwen3-ASR-1.7B" and "matrix_1_open_asr_leaderboard" in path and len(path) == 3:
-                if value["suite"] != "legacy_8set" or value["rtfx"] is not None:
+            if model == "Qwen3-ASR-1.7B" and path[:-1] == ("matrix_1_open_asr_leaderboard", "entries"):
+                if value.get("suite") != "legacy_8set" or "rtfx" not in value or value["rtfx"] is not None:
                     raise ValueError("Legacy throughput unavailable")
             for name, item in value.items():
-                yield from walk(item, (*path, name), model, source)
+                walk(item, (*path, name), model, source)
         elif isinstance(value, list):
             for i, item in enumerate(value):
-                yield from walk(item, (*path, str(i)), model, source)
+                walk(item, (*path, str(i)), model, source)
         elif type(value) in (int, float) or value is None:
-            if value is not None and not math.isfinite(value):
+            if value is not None and not _numeric(value):
                 raise ValueError(path)
-            key = path[-1]
-            match = (path[:-2], model, key)
+            metric = path[-1]
             status = "missing" if value is None else "protocol_only"
-            locator = ""
-            if match in refs:
-                paper, locator, expected = refs[match]
-                if value != expected or match not in remaining:
-                    raise ValueError(f"Source differs or ambiguous at {path}: {value!r} vs {expected!r}")
-                remaining.remove(match)
-                source = "https://arxiv.org/" + ("html/" if "v" in paper else "pdf/") + paper
-                status = "table_checked"
-            pointer = "/sota_matrices/" + "/".join(k.replace("~", "~0").replace("/", "~1") for k in path)
-            yield [snapshot["snapshot_date"], pointer, model, key, json.dumps(value), status,
-                   source or f"/sota_matrices/{path[0]}/protocol_8_elements/sources", locator]
+            locator = reviewed_metric = checked = ""
+            reviewed = None
+            note = "Snapshot omits this field's value" if value is None else "No independent table reading"
+            if path in refs:
+                expected, reviewed, source, locator = refs.pop(path)
+                if value != expected:
+                    raise ValueError(f"Frozen cell changed at {_pointer(path)}: {value!r} vs {expected!r}")
+                checked = ledger["recorded_on"]
+                reviewed_metric = metric
+                status, note = "table_checked", ""
+                if value != reviewed:
+                    status = "supplemented" if value is None else "corrected"
+                    note = "Use only the cited version and stated conditions"
+                    if metric == "pesq_nb":
+                        note = "PESQ-NB under Qwen3-TTS Table 4, matching the PESQ-WB evaluation"
+                    elif metric == "smooth_tor":
+                        note = "81.5% divided by 100 before rounding"
+                elif reviewed is None:
+                    status, note = "source_missing", "Dash in original table, not zero"
+                elif source == QWEN:
+                    status, reviewed_metric = "corrected_context", "hf_2026_06_26_avg7_wer_pct"
+                    note = "June seven (no TED-LIUM). Never use as an eight-set result or December RTFx pair"
+                elif path[1] == "granite_speech_5_0_paper_7set" and metric == "rtfx_h200":
+                    status, reviewed_metric = "corrected_context", "rtfx_h100"
+                    note = "H100, batch 128. Do not use this timing for the multilingual release"
+                elif path[1] == "minimax_multilingual_tts_fish_s2":
+                    status, note = "corrected_context", "CV3-Eval, NOT MiniMax Multilingual"
+                elif metric in {"seed_en_pesq_wb", "seed_zh_pesq_wb"}:
+                    status, reviewed_metric = "corrected_context", metric.removesuffix("_wb")
+                    note = "Source says PESQ without a bandwidth suffix"
+            records.append([snapshot["snapshot_date"], _pointer(path), model, metric,
+                            json.dumps(value), status, source or _pointer((path[0], "protocol_8_elements", "sources")),
+                            locator, reviewed_metric, json.dumps(reviewed), checked, note])
 
-    for table, obj in tables.items():
-        protocol = obj["protocol_8_elements"]
-        if any(not protocol.get(k) for k in PROTOCOL):
-            raise ValueError(f"Incomplete protocol: {table}")
-        yield from walk(obj, (table,))
-    if remaining:
-        raise ValueError(f"Missing evidence rows: {sorted(remaining)}")
+    for name, matrix in snapshot["sota_matrices"].items():
+        walk(matrix, (name,))
+    if refs:
+        raise ValueError(f"Missing evidence rows: {list(refs)[:3]}")
+    # The snapshot is frozen. New fields (e.g. concurrency or a new test split)
+    # must be reviewed before carrying these table locators to another edition.
+    body = json.dumps(snapshot["sota_matrices"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    if hashlib.sha256(body.encode()).hexdigest() != ledger["matrices_sha256"]:
+        raise ValueError("Frozen benchmark configuration or data changed. Review the new edition")
+    yield from records
+
+
+def legacy_asr_points(snapshot=None):
+    """Six WER/RTFx pairs from the same Table 3, in frozen model order.
+
+    Keep model as the historical join key. Use label to display the exact
+    checkpoint, notably Microsoft Phi 4 Multimodal Instruct.
+    """
+    if snapshot is None:
+        snapshot = strict_json_loads(SNAPSHOT.read_bytes())
+    ledger = strict_json_loads(SOURCES.read_bytes())
+    # Validate the archive and every row before exposing any source numbers.
+    list(observations(snapshot, ledger=ledger))
+    matrix = "matrix_1_open_asr_leaderboard"
+    source = "https://arxiv.org/html/2510.06961v1"
+    tables = [t for t in ledger["tables"] if t["path"] == matrix + "/entries" and t["source"] == source]
+    if len(tables) != 1 or not tables[0]["location"].startswith("Table 3,"):
+        raise ValueError("Expected one legacy ASR Table 3")
+    table = tables[0]
+    if table["metrics"] != ["avg_wer_pct", "rtfx"] or table["columns"] != ["Avg.WER(%)", "RTFx"]:
+        raise ValueError("Legacy ASR axes differ from the source")
+    rows = {r["model"]: r for r in table["rows"]}
+    points = []
+    for entry in snapshot["sota_matrices"][matrix]["entries"]:
+        model = entry["model"]
+        if model not in rows:
+            continue
+        row = rows[model]
+        wer, rtfx = row["values"]
+        if not (_numeric(wer) and wer >= 0 and _numeric(rtfx) and rtfx > 0):
+            raise ValueError(f"Expected a measured pair for {model}")
+        points.append(dict(model=model, label=row["label"], avg_wer_pct=wer, rtfx=rtfx,
+                           source=source, locator=table["location"]))
+    if len(points) != 6 or any(p["model"] in {"Qwen3-ASR-1.7B", "OpenAI Whisper-large-v3-turbo"}
+                               for p in points):
+        raise ValueError("Legacy ASR Table 3 membership changed")
+    return points
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tsv", type=Path, help="Export a per-observation review queue")
+    parser.add_argument("--pointer", help="Show a single cell, including its frozen and reviewed values")
     args = parser.parse_args()
     records = list(observations(strict_json_loads(SNAPSHOT.read_bytes())))
     if args.tsv:
         with args.tsv.open("w", encoding="utf-8", newline="") as dest:
             writer = csv.writer(dest, delimiter="\t", lineterminator="\n")
-            writer.writerow(["snapshot", "pointer", "row", "metric", "value", "review", "source", "locator"])
+            writer.writerow(FIELDS)
             writer.writerows(records)
-    for status in ("table_checked", "protocol_only", "missing"):
-        print(status, sum(item[5] == status for item in records))
+    if args.pointer:
+        record = next((row for row in records if row[1] == args.pointer), None)
+        if record is None:
+            parser.error(f"Unknown snapshot pointer: {args.pointer}")
+        result = dict(zip(FIELDS, record))
+        for field in ("value", "reviewed_value"):
+            result[field] = json.loads(result[field])
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        for status, count in sorted(Counter(row[5] for row in records).items()):
+            print(status, count)
