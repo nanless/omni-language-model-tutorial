@@ -92,7 +92,7 @@ def _mask(value):
     return re.sub(r"[^\n]", " ", value)
 
 
-def inventory(source):
+def inventory(source, *, legacy_markers=False):
     pieces = list(source)
     for a, b in code_block_ranges(source):
         pieces[a:b] = _mask(source[a:b])
@@ -120,7 +120,11 @@ def inventory(source):
             continue
         figures.extend((line_no, label, filename) for label, filename in FIGURE.findall(line))
         value = re.sub(r"!?\[(.*?)\]\([^)]*\)", r"\1", line)
-        value = re.sub(r"^\s*(?:>\s*)*(?:[-*]|\d+\.)?\s*", "", value)
+        # A negative literal or decimal at the start of a line is not a list.
+        # The historical pattern is used only to replay the earlier review queue.
+        marker = (r"^\s*(?:>\s*)*(?:[-*]|\d+\.)?\s*" if legacy_markers
+                  else r"^\s*(?:>\s+)*(?:(?:[-*]|\d+\.)\s+)?")
+        value = re.sub(marker, "", value)
         if value and value != "---":
             paragraphs.append((line_no, value))
     return headings, displays, tables, paragraphs, figures
@@ -135,8 +139,12 @@ def _paired(left, right):
 
 
 def review_pair(zh_path, en_path, zh, en):
-    paths = (zh_path, en_path)
-    editions = [inventory(zh), inventory(en)]
+    return review_inventories((zh_path, en_path), (inventory(zh), inventory(en)))
+
+
+def review_inventories(paths, editions):
+    """Reuse the markdown inventories when following a warning back to its source."""
+    zh_path, en_path = paths
     rows, errors = [], []
     for path, inv in zip(paths, editions):
         for line, label, actual in inv[-1]:
