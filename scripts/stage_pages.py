@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import shutil
@@ -11,6 +12,13 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "/omni-language-model-tutorial/"
+GUIDES = {
+    "glossary": ("zh-CN", "术语表 · Glossary"),
+    "learning-path": ("zh-CN", "四站练习"),
+    "learning-path-en": ("en", "Four checkpoints"),
+    "audio-listening": ("zh-CN", "试听与配对盲听"),
+    "replay-duplex": ("zh-CN", "双工音频回放"),
+}
 
 
 class Links(HTMLParser):
@@ -76,6 +84,14 @@ def check_bundle(directory: Path) -> int:
     return count
 
 
+def guide_links(html: str) -> str:
+    """Link rendered guides, including links from a handbook one level deeper."""
+    for stem in GUIDES:
+        html = re.sub(r'(href="(?:(?:\.\./)+docs/)?' + re.escape(stem) + r')\.md(?=["?#])',
+                      r'\1.html', html)
+    return html
+
+
 def stage(directory: Path) -> None:
     if directory.exists() and any(directory.iterdir()):
         raise ValueError(f"Choose an empty staging directory: {directory}")
@@ -83,7 +99,10 @@ def stage(directory: Path) -> None:
     for item in ("site", "site_en", "figures", "figures_en", "scripts/vendor/mathjax-3.2.2"):
         shutil.copytree(ROOT / item, directory / item)
     patterns = (
-        "requirements.txt", "THIRD_PARTY.md", "docs/glossary.md", "docs/source-authority.md", "docs/audio-listening.md",
+        "requirements.txt", "THIRD_PARTY.md", "LICENSE", "LICENSE-DOCS", "docs/source-authority.md",
+        *(f"docs/{stem}.md" for stem in GUIDES),
+        "scripts/__init__.py", "scripts/learning_path.py", "scripts/listening_panel.py",
+        "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/real_voice/MANIFEST.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
         "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/README*.md",
@@ -103,30 +122,43 @@ def stage(directory: Path) -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, dest)
 
-    # Pages serves uploaded Markdown as a file. Render the bilingual glossary
-    # for chapter fragments while preserving its canonical source alongside it.
+    # Ship only declared recordings. Other local audio and panel responses stay private.
+    audio = Path("assets/audio/real_voice")
+    manifest = json.loads((directory / audio / "MANIFEST.json").read_text(encoding="utf-8"))
+    for clip in manifest["clips"]:
+        name = clip["file"]
+        if not re.fullmatch(r"rv_\d{3}_\d+\.wav", name) or (ROOT / audio / name).is_symlink():
+            raise ValueError(f"Invalid recording path: {name}")
+        shutil.copy2(ROOT / audio / name, directory / audio / name)
+
+    # Keep Markdown sources alongside the readable, fully local lesson pages.
     sys.path.insert(0, str(ROOT))
     from scripts.build_site import SITE_CSS, render_markdown
-    glossary = render_markdown((ROOT / "docs/glossary.md").read_text(encoding="utf-8"))
-    glossary = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', glossary)
-    (directory / "docs/glossary.html").write_text(
-        '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>术语表 · Glossary</title><style>' + SITE_CSS + '</style>'
-        '<script>window.MathJax={tex:{inlineMath:[["$","$"]]}}</script>'
-        '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
-        '<main class="main">' + glossary + '</main></html>', encoding="utf-8")
+    for stem, (language, title) in GUIDES.items():
+        body = render_markdown((directory / "docs" / (stem + ".md")).read_text(encoding="utf-8"))
+        body = re.sub(r'href="\.\./chapters/([^"#]+)\.md', r'href="../site/\1.html', body)
+        body = re.sub(r'href="\.\./codes/chapters/ch00/research/([^"#]+)\.md',
+                      r'href="../site/research/\1.html', body)
+        if stem == "replay-duplex":
+            body = body.replace("<h2>English</h2>", '<h2 id="english">English</h2>')
+        (directory / "docs" / (stem + ".html")).write_text(
+            f'<!doctype html><html lang="{language}"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{title}</title><style>' + SITE_CSS + '</style>'
+            '<script>window.MathJax={tex:{inlineMath:[["$","$"]]}}</script>'
+            '<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>'
+            '<main class="main">' + guide_links(body) + '</main></html>', encoding="utf-8")
     for site in ("site", "site_en"):
         for f in (directory / site).rglob("*.html"):
             data = f.read_text(encoding="utf-8")
-            rendered = data.replace('href="../docs/glossary.md', 'href="../docs/glossary.html')
+            rendered = guide_links(data)
             if data != rendered:
                 f.write_text(rendered, encoding="utf-8")
     (directory / "index.html").write_text(
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta http-equiv="refresh" content="0; url=./site/"><title>全模态与语音语言模型教程</title>'
-        '<p><a href="./site/">进入中文课程站</a> · <a href="./site_en/">English Course Site</a></p></html>',
+        '<meta http-equiv="refresh" content="0; url=./site/index.html"><title>全模态与语音语言模型教程</title>'
+        '<p><a href="./site/index.html">进入中文课程站</a> · <a href="./site_en/index.html">English Course Site</a></p></html>',
         encoding="utf-8")
 
 

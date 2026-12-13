@@ -1,0 +1,88 @@
+"""Regression checks for matched inputs, portable exercises and reader navigation."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unittest
+
+from codes.chapters.ch12.core.latency_simulator import s2s_quadratic_billing
+from codes.chapters.ch14.core import pass_power_k, mean_pass_power_k
+from codes.chapters.ch14.core.license_and_selection import build_selection_scenarios
+from scripts import portable_figure_report_checks as figures
+from scripts.stage_pages import guide_links
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MatchedInputs(unittest.TestCase):
+    def test_fixed_duration_and_fixed_per_turn_have_different_scaling(self):
+        for k, history, price in [(10, 16200, .1520), (25, 43200, .3368)]:
+            result = s2s_quadratic_billing(
+                n_turns=k, call_duration_min=5, cache_enabled=False,
+                audio_in_tok_per_turn=1200/k, audio_out_tok_per_turn=2400/k,
+                text_out_tok_per_turn=400/k)
+            self.assertEqual(result["resent_audio_hist_tokens"], history)
+            self.assertAlmostEqual(result["per_min_usd"], price)
+        fixed = s2s_quadratic_billing(n_turns=25, call_duration_min=12.5, cache_enabled=False)
+        self.assertEqual(fixed["resent_audio_hist_tokens"], 360 * sum(range(25)))
+
+    def test_average_task_reliability_after_repetition(self):
+        self.assertEqual(mean_pass_power_k([0., 1.], 4), .5)
+        self.assertEqual(pass_power_k(.5, 4), 1/16)
+        self.assertAlmostEqual(mean_pass_power_k([.25, .5, .75], 2), 14/48)
+        self.assertAlmostEqual(mean_pass_power_k([.25, .5, .75], 1), .5)
+        for probs, k in [([], 1), ([True], 2), ([.8], True), ([1.], .5),
+                         ([-.1], 1), ([float('nan')], 3), ([1.1], 0)]:
+            with self.subTest(probs=probs, k=k), self.assertRaises(ValueError):
+                mean_pass_power_k(probs, k)
+
+    def test_legacy_name_does_not_set_the_latency_limit(self):
+        data = build_selection_scenarios()["S1_sub300ms_support_agent"]
+        self.assertEqual(data["constraints"]["max_ttfa_ms"], 400)
+        self.assertIn("400 ms", data["description"])
+
+    def test_historical_scores_cannot_return_to_either_plot(self):
+        for n, key in [(26, "rtfx_pareto"), (67, "asr_pairs")]:
+            contract = next(c for c in figures.FIGURE_CONTRACTS if c.number == n)
+            self.assertIn("reports/benchmark_sources.json", contract.expected_inputs)
+            data = json.loads((ROOT / contract.report_path).read_text(encoding="utf-8"))["metrics"]
+            check = figures._REPORT_ORACLES[n]
+            check(data, ROOT)
+            data[key][1].update(macro_wer_pct=5.85, rtfx=31.0)
+            with self.assertRaisesRegex(ValueError, f"fig{n}/"):
+                check(data, ROOT)
+
+
+class ReaderRoutes(unittest.TestCase):
+    def test_chapter_labels_and_track_b_destinations(self):
+        for suffix, readme in [("", "README.md"), ("_en", "README_EN.md")]:
+            intro = (ROOT / readme).read_text(encoding="utf-8")
+            template = (ROOT / f"scripts/course_home{suffix}/index.html").read_text(encoding="utf-8")
+            for number, path in re.findall(r"\[(\d+)\]\(chapters(?:_en)?/(\d+)_", intro):
+                self.assertEqual(int(number), int(path))
+            track = next(line for line in intro.splitlines() if line.startswith("- **Track B"))
+            home = template.split(">TRACK B<", 1)[1].split("</li>", 1)[0]
+            for anchor in ("#sec-3-3-4", "#sec-5-2-5", "#sec-5-3"):
+                self.assertIn(anchor + ")", track)
+                self.assertIn(anchor + '"', home)
+            lesson = "learning-path-en.md" if suffix else "learning-path.md"
+            self.assertIn(lesson, intro)
+            self.assertIn(lesson, home)
+            self.assertTrue((ROOT / "docs" / lesson).is_file())
+
+    def test_offline_link_rewrite_preserves_fragments_and_external_urls(self):
+        for stem in ("learning-path-en", "learning-path", "audio-listening", "replay-duplex"):
+            href = f'href="../../docs/{stem}.md#english"'
+            self.assertEqual(guide_links(href), href.replace(".md#", ".html#"))
+            external = f'href="https://example.org/docs/{stem}.md"'
+            self.assertEqual(guide_links(external), external)
+
+    def test_redirected_quiz_is_utf8_even_on_an_old_console(self):
+        output = subprocess.check_output(
+            [sys.executable, "-B", "scripts/learning_path.py", "--lang", "en", "--station", "2"],
+            cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+        self.assertIn("generation 1 → 2", output.decode("utf-8"))

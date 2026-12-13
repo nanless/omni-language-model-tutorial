@@ -27,7 +27,7 @@
         <a class="course-quiet" href="#course-cases">🔊 听 4 组失效反例对照 <span aria-hidden="true">↓</span></a>
       </div>
       <div class="course-stats" aria-label="全书规模概览">
-        <div><strong>25 篇主文档 + 8 篇实战手册</strong><span>导读、前哨、第 0～18 章、附录 A/B/C 与端到端实战</span></div>
+        <div><strong>25 篇主文档 + 8 篇实战手册</strong><span>导读、前哨、第 0～19 章、附录 A/B/C 与端到端实战</span></div>
         <div><strong>339 道零 GPU 练习 · 36 个核</strong><span>纯 NumPy 逐行可复算，普通笔记本即可跑通</span></div>
         <div><strong>112 段试听音频 + 6 个实验室</strong><span>共享增益失效对照 + 免安装离线 WebAudio</span></div>
         <div><strong>158 张双语原理图 · 全离线</strong><span>自带中英静态课程站与标签化 A4 合订本 PDF</span></div>
@@ -350,6 +350,7 @@
     <h2 id="course-cases-title">先用耳朵听清“为什么会出问题”</h2>
     <p class="course-section-intro">四组声音均用 NumPy 合成，组内共用导出增益。先听接缝，再比较两种不同的对话响应，然后听量化伪影。最后一组先听原始声调，后听平调。</p>
     <p class="course-safety-banner" role="note"><strong>安全音量提示：</strong>点击播放前请先调低设备音量；本页禁用任何自动播放，一次仅播放一条音轨。第 2 组为左右耳双声道（左耳 = 你说话，右耳 = 助手播报），推荐佩戴耳机试听。</p>
+    <p class="course-section-intro"><a href="../docs/audio-listening.md">核对试听来源与盲听记录</a> · <a href="../docs/replay-duplex.md">静音验证双声道回放</a></p>
     <div class="course-ab-grid">
       <article class="course-ab-card" data-accent="blue">
         <div class="course-ab-head">
@@ -459,7 +460,7 @@
           <div class="course-ab-track">
             <div class="course-ab-track-head">
               <h4 id="case04-b">B · 固定基频 192 Hz</h4>
-              <span class="course-ab-metric">声调坍塌 · 词义丧失</span>
+              <span class="course-ab-metric">固定基频 · 无音高起伏</span>
             </div>
             <audio controls preload="none" aria-labelledby="case04-b" src="../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav"></audio>
           </div>
@@ -532,7 +533,7 @@
       <article class="course-task-card">
         <div class="course-task-meta"><span>06 · 第 13～18 章</span><strong>红线评测与前沿专题</strong></div>
         <h3>客观评测、安全与跨学科前沿</h3>
-        <p>建立四条评测红线、同口径选型决策树与四层开源许可边界，并延伸至麦克风阵列前端衔接、无 Tokenizer 连续与扩散模型、抗重编码潜空间水印、数字人具身控制与声调/临床声学。</p>
+        <p>建立四条评测红线、同口径选型决策树与四层开源许可边界，并延伸至麦克风阵列前端衔接、无 Tokenizer 连续与扩散模型、抗重编码潜空间水印、数字人具身控制及临床与科学声学。</p>
         <div class="course-task-links">
           <a href="14_evaluation-benchmarks-selection.html">第 14 章 · 评测选型 →</a>
           <a href="15_spatial-array-enhancement-bridge.html">第 15～19 章前沿 →</a>
@@ -545,7 +546,7 @@
       <a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 连续潜空间与扩散 Audio LM</a>
       <a href="17_safety-watermarking-privacy.html">第 17 章 · 音频安全、水印与伪造定位</a>
       <a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 数字人、GUI 与具身 Audio-VLA</a>
-      <a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 声调多语、临床与生物工业声学</a>
+      <a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 临床、神经与生物工业声学</a>
     </div>
   </section>
 
@@ -618,15 +619,17 @@
       <li>
         <div class="course-route-meta"><span class="course-route-id">TRACK B</span><span class="course-route-time">核心主线 · 约 6 周</span></div>
         <h3>核心算法与 Voice Agent 主线</h3>
-        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（首遍跳过附录 C），联动研读第 3 章 §3.3.4 中文声调与第 5 章 §5.3，并用 HB-07 完成上线闭环。</p>
+        <p>适合零基础初学者与算法/语音工程师：顺着关卡 1A → 1B → 2a → 2b 线性通关第 0～14 章（首遍跳过附录 C），把声调轮廓（§3.3.4）、语码转换（§5.2.5）和同声传译（§5.3）联系起来，再做 HB-07 综合实战。</p>
         <div class="course-route-chips">
           <a href="00_math-foundations.html">00 四级数学</a>
           <a href="02_acoustic-frontends-ssl.html">02–03 编解码</a>
           <a href="04_multistream-omni-architectures.html">04 主干</a>
-          <a href="05_asr-translation-speaker.html#sec-5-3">05–08 任务</a>
+          <a href="05_asr-translation-speaker.html#sec-5-3">5.3 同声传译</a>
           <a href="09_data-engineering-and-multimodal-pretraining.html">09 数据/预训练</a>
           <a href="10_sft-preference-and-audio-rl.html">10 SFT / RL</a>
           <a href="03_neural-codecs-tokenizers.html#sec-3-3-4">3.3.4 声调</a>
+          <a href="05_asr-translation-speaker.html#sec-5-2-5">5.2.5 语码转换</a>
+          <a href="../docs/learning-path.md">四站练习</a>
           <a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 实战</a>
         </div>
       </li>
