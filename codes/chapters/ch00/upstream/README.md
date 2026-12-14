@@ -80,8 +80,9 @@
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --ids C1-02
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --ids C1-02
 
-# 6. 全仓离线发布门禁（同步校验锁表、正文、插图、站点与 PDF）
+# 6. 全仓离线发布门禁（同步校验锁表、中英正文、插图、站点与 PDF；run_portable_ci.py 会串联中英双门禁）
 .venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
@@ -89,4 +90,4 @@
 
 - 完整工具链重建与门禁入口见 [`scripts/README.md`](../../../../scripts/README.md)。
 - 算法覆盖状态与明确排除范围见 [`../COVERAGE.md`](../COVERAGE.md)。
-- 随仓打包第三方组件与真实短音频锚点许可见 [`../THIRD_PARTY.md`](../THIRD_PARTY.md)。
+- 随仓打包第三方组件与真实短音频锚点许可见 [`../THIRD_PARTY.md`](../THIRD_PARTY.md)，仓库级第三方声明（含离线 MathJax/SRE 与真实真人语音切片）见根目录 [`THIRD_PARTY.md`](../../../../THIRD_PARTY.md)。

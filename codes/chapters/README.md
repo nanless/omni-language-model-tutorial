@@ -34,7 +34,7 @@
 | [appendix_b](appendix_b/) · [附录 B · 学习路线、领域地图、六级排障树与综合实战](../../chapters/21_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E21-01–E21-08 (8) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
 | [appendix_c](appendix_c/) · [附录 C · 关卡 3 进阶数学工具箱（按需查阅）](../../chapters/22_appendix-advanced-math.md) | — | 22.1–22.6 (6) | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
 
-此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟。
+此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；零基础首个音频实验可运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`。
 
 全部 99 份分图 JSON 报告（支撑 **169 张双语插图**）由两个定量脚本同步写出：[`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) 产出 44 份，涵盖 `figure00`～`figure44` 且不含已退役 `figure05`；[`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) 产出 55 份，涵盖 `figure45`～`figure87`（含 `80b`/`82b`）与 `figure155`～`figure164`，原 `figure57b` 已退役。
 
@@ -44,8 +44,9 @@
 在仓库根目录安装 [`requirements.txt`](../../requirements.txt) 后，除全量运行整章实验外，可使用共享运行器 [`ch00/cli_runner.py`](ch00/cli_runner.py) 的统一参数按题号或难度分级精确定位并打印中间步骤（`--tier 1|2|3|4` 依次对应 `T1 热身`、`T2 推导`、`T3 实验`、`T4 系统`），以及使用音频生成器的 `--guide` 盲听导览模式：
 
 ```bash
-# 1. 入门演示、单章整跑与附录 C 定理核验
+# 1. 入门演示、首个音频实验、单章整跑与附录 C 定理核验
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
 
@@ -56,10 +57,12 @@
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --list --lang en
 
-# 3. 音频盲听导览模式（--guide）与全仓单元测试 / 便携 CI 门禁
+# 3. 音频盲听导览（--guide）、338 题目录复核、600 项单元测试与便携 CI 门禁
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+.venv/bin/python scripts/check_exercise_catalog.py --run
+.venv/bin/python scripts/review_exercises.py
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/run_portable_ci.py
 ```
@@ -93,7 +96,9 @@
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
 
-除上述 112 段确定性合成音频外，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段 CC0 / CC-BY-4.0 真实短语音锚点的六字段溯源准入规范（规范已锁定，待后续按流程入库）；另配 6 个免安装双语浏览器互动实验室，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)（其中 Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页），可在浏览器端直接试听并触发关键失效反例。
+除上述 112 段确定性合成音频外，仓库已在 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) 随仓打包 9 段 LibriVox 真实真人语音切片，合计 `0.66 MiB`，采用 Public Domain Mark 1.0 许可，并由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 离线审计。在此基础上，[`ch00/THIRD_PARTY.md`](ch00/THIRD_PARTY.md) 与 [手册 05](ch00/research/05_exercises_audio_and_labs.md) 还定义了 16 段计划入库的 CC0 / CC-BY-4.0 真实短语音锚点六字段溯源准入规范。
+
+本仓库另配 6 个免安装双语浏览器互动实验室，含 1 个 WebAudio `AudioContext`、4 个 PCM16 WAV-Blob 与 1 个纯 Canvas 可视化，详见 [`assets/readme/lab/README.md`](../../assets/readme/lab/README.md)。其中 Lab 5 分为 4 个聚焦标签页，Lab 6 分为 `6A / 6B` 2 个聚焦标签页，可在浏览器端直接试听并触发关键失效反例。
 
 > **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
 

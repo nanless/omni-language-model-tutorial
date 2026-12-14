@@ -1,0 +1,93 @@
+---
+name: omni-figure-pipeline
+description: >-
+  Guides authoring, modifying, translating, laying out, and verifying the
+  repository's 169 bilingual figures, 99 quantitative JSON reports, and 6
+  README SVGs. Activate when creating, editing, deleting, or debugging figures,
+  PNG provenance digests, English figure translations, or figure layout audits.
+---
+
+# Omni Figure Pipeline Runbook
+
+Ground truth: **169 + 169** bilingual PNGs (**99** quant: 44 Part 1 + 55 Part 2; **70** concept; **12** 24-bit RGB heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`), **99** JSON reports (**729** numeric schema paths, **53** domain oracles, **2,781** SHA-256 digests), **3,336** exact EN translation keys + **2** figure overrides, and **6** README SVGs.
+
+## 1. Styling & Raster Format Contract
+
+- Always save figures via `scripts/quant_style.py:save_figure_png(..., dpi=160, palette_quantize="auto")`.
+  - Preserves PNG `pHYs` at 160 DPI, writes ONLY exact provenance `tEXt` keys (strips matplotlib `Software`), and composites RGBA onto opaque paper background.
+  - Line/bar/scatter quant plots and all 70 concept figures use opaque adaptive 256-color palette mode `P` (`dither=NONE`).
+  - Continuous `imshow`/`pcolormesh`/`contourf` heatmaps (`tests/test_pedagogical_guardrails.py:CONTINUOUS_HEATMAP_QUANT_PREFIXES`: all 12 heatmaps `fig02/16/32/34/35/37/40/42/51/71/84/161`, combining the 5 explicit `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` `fig02/16/32/51/71` with 7 auto-detected heatmaps) MUST remain 24-bit opaque `RGB` to prevent color banding.
+- Never hand-edit `figures/*.png`, `figures_en/*.png`, or JSON reports; never bake internal audit terms, SHAs, or test names into plot text.
+
+## 2. Modifying Existing Figures
+
+1. Edit the authoritative generator (`scripts/make_quant_part1.py`, `scripts/make_quant_part2.py`, or `scripts/concept_part{1..5}.py`).
+2. Regenerate ZH PNGs (and 99 JSON reports for quant scripts):
+   ```bash
+   .venv/bin/python scripts/make_quant_part1.py
+   .venv/bin/python scripts/make_quant_part2.py
+   .venv/bin/python scripts/concept_part1.py  # repeat for part2..part5 as touched
+   ```
+3. Extract any new untranslated CJK strings into a staging JSON and add exact EN entries to `scripts/figure_en_translations.json`:
+   ```bash
+   .venv/bin/python scripts/make_figures_en.py --extract-missing /tmp/missing_en.json
+   ```
+4. Regenerate EN figures with strict overflow/tick-overlap enforcement:
+   ```bash
+   .venv/bin/python scripts/make_figures_en.py --strict-layout
+   ```
+   > Pass specific script names only when `scripts/figure_en_translations.json` did NOT change. Any edit to `figure_en_translations.json` or `make_figures_en.py` invalidates `TranslationTableDigest` / `TranslationScriptDigest` on ALL 169 `figures_en/*.png` and requires a full run with no subset filter.
+
+## 3. Safe Runtime-Instrumented Pruning of `figure_en_translations.json`
+
+NEVER prune `scripts/figure_en_translations.json` with static regex/grep—many labels are dynamically assembled via f-strings or helpers and static scans delete live keys.
+
+1. Run a full pass of `scripts/make_figures_en.py` across all 7 generator scripts while recording every runtime key hit in `exact` (and `figure_overrides`) via a temporary wrapper/instrumentation hook.
+2. Drop ONLY keys with zero runtime lookups across all 169 figures.
+3. Re-run `.venv/bin/python scripts/make_figures_en.py --strict-layout` (full run so all 169 `TranslationTableDigest` chunks update) and verify `portable_figure_report_checks.py` passes.
+
+## 4. Layout Audit & Multimodal PNG QA Checklist
+
+Run automated layout checks (use `--only fig143` during fast iteration, full `--lang both` before commit):
+```bash
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+```
+
+Visually inspect every added/edited pair (`figures/fig*.png` AND `figures_en/fig*.png`):
+- Zero overlapping text/legends/tick labels; zero clipped callout boxes or axis spines.
+- Zero CJK leakage in `figures_en/*.png`; English text fits cleanly without awkward wrapping.
+- Distinct line styles/markers/hatching readable in grayscale (see `docs/figure-grayscale.md`).
+- Crisp 160 DPI rendering, smooth gradients on the 12 RGB heatmaps, zero internal audit jargon.
+
+## 5. 8-Point SSOT Sync (Adding or Deleting a Figure)
+
+When adding, renumbering, or deleting any figure, update ALL 8 locations atomically:
+1. `chapters/*.md` and `chapters_en/*.md` — inline `![...](../figures{,_en}/fig*.png)` links and prose references.
+2. `chapters/00_overview.md` and `chapters_en/00_overview.md` — figure totals and chapter map.
+3. `scripts/book_manifest.json` — `authored` figure entries and quality floors.
+4. `scripts/portable_figure_report_checks.py` — `FIGURE_CONTRACTS`, `expected_inputs`, numeric schema paths, and domain oracles.
+5. `docs/figure-evidence.md` — table row and exact `#L<lineno>` pointers to generator functions and chapters.
+6. `tests/test_revision_a.py` — total figure count assertion (`169`).
+7. `tests/test_quality_gates_adversarial.py` — manifest/contract parity and negative mutation coverage.
+8. `tests/test_pedagogical_guardrails.py` — `CONTINUOUS_HEATMAP_QUANT_PREFIXES` (plus `scripts/quant_style.py:RGB_EXEMPT_QUANT_PREFIXES` if a heatmap needs explicit exemption), DPI/palette, and orphan checks.
+
+## 6. Digest-Invalidation Matrix
+
+| Modified Upstream File | Invalidated Figures / Digests | Required Rebuild |
+|---|---|---|
+| `scripts/book_manifest.json` | `fig26` (Part 1), `fig67` (Part 2) via `ASR_TABLE_INPUTS` | `make_quant_part1.py`, `make_quant_part2.py`, `make_figures_en.py` |
+| `codes/chapters/ch00/SOURCES.lock.json` | `fig68` (Part 2) via `PART2_LOCKFILE_INPUTS` | `make_quant_part2.py`, `make_figures_en.py` |
+| `reports/snapshots/2026-12.json` | `fig26`, `fig49`, `fig52`, `fig53`, `fig67` | `make_quant_part1.py`, `make_quant_part2.py`, `make_figures_en.py` |
+| `codes/chapters/**/core/*.py` (imported by Part 2) | Auto-tracked per chart via `scripts/figure_dependencies.py` | `make_quant_part2.py` + `make_figures_en.py` |
+| `scripts/quant_style.py` | All 99 quant PNGs (`SourceScriptDigest`) + EN twins | `make_quant_part{1,2}.py` + `make_figures_en.py` |
+| `scripts/figure_en_translations.json` / `make_figures_en.py` | All 169 `figures_en/*.png` (`TranslationTableDigest` / `TranslationScriptDigest`) | Full `make_figures_en.py --strict-layout` |
+
+## 7. Validation Gates
+
+```bash
+.venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/figure_evidence.py
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
+.venv/bin/python scripts/generate_readme_svgs.py --check
+.venv/bin/python -m unittest tests/test_revision_a.py tests/test_quality_gates_adversarial.py tests/test_pedagogical_guardrails.py tests/test_quant_style.py
+```

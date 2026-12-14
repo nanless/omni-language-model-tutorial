@@ -2,22 +2,25 @@
 
 本页按图号连接中英正文、图像、绘图函数和数值报告。每行最后一栏是人工整理的读图条件。先看两组数能否比较，再沿连线核对信息或时间方向。插图文件名中的旧章号只用来定位文件，所属章节以正文中的实际插图为准。
 
-打印或缩小后难以分辨线条时，可查[十张图的灰度读法](figure-grayscale.md)。[Reading ten figures in grayscale](figure-grayscale.md#english) gives the same cues in English.
+打印或缩小后难以分辨线条时，可查[十张图的灰度读法](figure-grayscale.md)。[English summary](#english) · [Reading ten figures in grayscale](figure-grayscale.md#english).
 
 ## 怎样复查
 
-在仓库根目录运行以下命令。第一条做全量结构检查，第二条展开图 81 的数据来源，第三条独立核对 PNG 来源摘要与数值报告。
+当前全书包含 **169 对中英双语 PNG**（`99` 张定量图 + `70` 张概念图；单语含 `12` 张 `RGB` 热力图与 `157` 张 `P` 调色板图）、**99 份 JSON 数值报告**（`729` 条数值模式路径与 `53` 项领域真值预言机）以及 **6 张入口 SVG**（3 组中英文）。在仓库根目录运行以下命令：第一条做全量静态结构与链接核验，第二条展开图 81 的数据来源，第三条独立核对 PNG 来源摘要与数值报告，第四条以实时 Agg 渲染器审计全部 169 对图的排版与字号。
 
 ```bash
 .venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/figure_evidence.py --figure 81
 .venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 ```
 
-- 将 `81` 换成其他图号，如 `0` 或 `82b`。用 `--json` 可一次输出所有明细。`zh`、`en` 包含双语标题、章节行号、像素尺寸、调色模式和 DPI。`source_lines` 标出绘图函数的完整行段。
+- 将 `81` 换成其他图号，如 `0` 或 `80b`。用 `--json` 可一次输出所有明细。`zh`、`en` 包含双语标题、章节行号、像素尺寸、调色模式和 DPI。`source_lines` 标出绘图函数的完整行段。
 - 定量图的 `series` 按绘图调用列出表达式、外围循环和局部赋值候选。`direct_definitions` 便于追到常量、公式和采样器。一个循环可绘多条线，静态查找也可能列出同名旧赋值，遇到函数调用要沿 `inputs` 回查。`seed` 取报告声明，具体分组随机种子见源码。`metrics` 收录报告字段，`has_numeric_oracle` 表示是否另有专用数值检查。不能把报告里的每个数都当作独立测量。
 - 概念图的连线可能表示先修、数据传递、计算次序、条件转移或比较关系。`arrows` 标注显式箭头调用，辅助函数内部的路径须连同函数定义阅读。只看箭头不能推出因果效应。
 - 图面检查逐文件验证 160 DPI、不透明和色彩模式。连续色块和显式保留的频谱图采用 RGB，其余使用 P 调色板。`axes` 给出源码中显式的轴名、范围、刻度和图例调用。自动刻度需要看成图。`style_cues` 记录点型、线型或填充纹理，缺失时检查是否另有文字、位置或形状提示。
+- `audit_figure_layout.py --lang both --fail-on-error` 在临时目录内用实时 Agg 渲染器重绘全部 `169` 对双语图（不改仓内文件），执行 5 项核验：(a) 二维容器防溢出（横纵溢出 `> 2 px`）；(b) 去重文本碰撞：合并双轴刻度后检出 `ox/oy > 4 px`、重叠比 `> 15%` 及标题碰撞 `> 2 px`；(c) 图例与徽章遮挡（重叠 `> 2 px`）。
+- 同一脚本同时核查：(d) A4 有效打印字号底线（按 `180 × 220 mm` 折算，`< 4.5 pt` 报错、`< 5.2 pt` 告警）；(e) 双语字体与数学排版告警（`font_manager`、`mathtext` 与缺字告警）。
 - `estimated_literal_font_px_by_width` 以最小显式字号、DPI 和图片宽度估算整图缩至 375 或 960 像素时的字高。它不含最终字体替换、排版调整和浏览器缩放。缩小后先检查两端刻度、重叠标签和虚实线，必要时通过原图链接放大。脚本不判定翻译自然度、灰度可辨性或真实阅读体验。
 
 ## 入口 SVG
@@ -210,3 +213,15 @@
 | 165 | [00a 中](../chapters/00a_quickstart.md) · [英](../chapters_en/00a_quickstart.md) | [中](../figures/fig165_concept_quickstart_lab_pipeline.png) · [英](../figures_en/fig165_concept_quickstart_lab_pipeline.png) | [函数](../scripts/concept_part5.py#L1803) | 五张卡片按实验脚本数据流串联，底部虚线表示以 100 Hz 谱作固定参考核算 RVQ 重建信噪比。 |
 | 166 | [10 中](../chapters/10_sft-preference-and-audio-rl.md) · [英](../chapters_en/10_sft-preference-and-audio-rl.md) | [中](../figures/fig166_concept_multistream_sft_mask_antiforget.png) · [英](../figures_en/fig166_concept_multistream_sft_mask_antiforget.png) | [函数](../scripts/concept_part5.py#L1944) | 矩阵行对应五条声学与文本通道，权重 0 表示屏蔽梯度。下栏五项防遗忘手段为并列工程防线，非串联链路。 |
 | 167 | [16 中](../chapters/16_continuous-and-diffusion-audio-lm.md) · [英](../chapters_en/16_continuous-and-diffusion-audio-lm.md) | [中](../figures/fig167_concept_block_diffusion_kv_masks.png) · [英](../figures_en/fig167_concept_block_diffusion_kv_masks.png) | [函数](../scripts/concept_part5.py#L2041) | 三幅 8×8 网格分别展示自回归、全句扩散与块扩散注意力可见性，底部给出块长退化到两端的极限关系。 |
+
+## English
+
+This index maps all **169 bilingual PNG pairs** (`99` quant + `70` concept; `12` RGB heatmaps + `157` palette-`P` per language), **99 JSON reports** (`729` numeric paths, `53` domain oracles), and **6 entry SVGs** to chapters, source functions, and reading boundaries.
+
+For print or grayscale reading, see [Reading ten figures in grayscale](figure-grayscale.md#english). Run the four verification commands above from the repository root:
+
+- `scripts/figure_evidence.py` checks all 169 index rows, captions, 160 DPI PNG modes, SVG accessibility, and static provenance (use `--figure 80b` or `--json`).
+- `scripts/portable_figure_report_checks.py` verifies embedded PNG SHA-256 digests, all 99 report schemas (`729` paths), and all `53` domain oracles.
+- `scripts/audit_figure_layout.py --lang both --fail-on-error` re-renders all 169 bilingual pairs in a temp dir and checks 2D box overflow, text/legend/badge overlaps, A4 print font floor, and ZH/EN font warnings.
+
+Static and geometric checks verify provenance and legibility, but do not replace human review of translation phrasing, grayscale contrast, or physical print readability.

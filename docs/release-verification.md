@@ -2,6 +2,8 @@
 
 教材构建要保留三种独立证据。教学数值由手算、外部原表或独立算法核对。站点和合订本的输入摘要用来判断材料是否同步。发布目录里的逐文件 SHA-256 用来确认传输后交付的整套文件。即使文件字节相同，也仍须单独检查内容是否正确。
 
+当前全量验收规模：**169 对双语插图**（99 定量 + 70 概念）、**99 份 JSON 数值报告**（729 条数值路径与 53 项领域预言机）、**600 项单元测试**，以及 **1,233 页中文版 / 1,284 页英文版**合订本 PDF（视觉与读屏核对见[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)）。
+
 ## 1　修订前确定来源，分开实测与示例
 
 从仓库根目录运行下列命令。未指定网络来源的校验只读本地文件。用当前虚拟环境执行，Windows 将 Python 路径换为 .venv 下的 Scripts/python.exe。
@@ -10,9 +12,13 @@
 .venv/bin/python scripts/check_exercise_catalog.py --run
 .venv/bin/python scripts/review_exercises.py --transfer
 .venv/bin/python scripts/review_bilingual.py
+.venv/bin/python scripts/bilingual_triage.py
 .venv/bin/python scripts/review_evidence.py --check
 .venv/bin/python scripts/benchmark_evidence.py
+.venv/bin/python scripts/review_benchmark_cells.py
 .venv/bin/python scripts/figure_evidence.py
+.venv/bin/python scripts/portable_figure_report_checks.py
+.venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/audit_audio_inventory.py
 ~~~
 
@@ -26,9 +32,10 @@
 
 在独立工作目录保留旧版的提交、构建日期和验收记录。按[生成脚本索引](../scripts/README.md)重建音频、定量图、概念图和英文图。插图摘要覆盖图源及声明的依赖，第二组定量图额外扫描本地核心实现的传递导入。改总翻译表后须重建英文全套。
 
-生成两站后再导出便携介绍。用同一个发行日调用 build_pdf_both.py 的正式模式。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本。草稿不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
+生成两站后再导出便携介绍。用同一个发行日调用 `build_pdf_both.py` 的正式模式，例如 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14`。正式双册在独立目录校验后才进入带锁的最终替换，第二个文件替换失败时恢复前一版本；生成后按[合订本阅读验收记录](pdf-reading-check.md)与 [Reading checks for the bound editions](pdf-reading-check-en.md)留存抽查记录与版本比对 JSON。草稿（`--fast`）不用于正式验收。构建期间若同一组输入变化，重新构建受影响的版本。
 
 ~~~sh
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
 .venv/bin/python scripts/run_portable_ci.py
 .venv/bin/python scripts/stage_pages.py /path/to/empty-candidate
 .venv/bin/python scripts/release_record.py /path/to/empty-candidate /path/to/candidate.json --create

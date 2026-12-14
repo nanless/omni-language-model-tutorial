@@ -5,12 +5,21 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/pages.yml'
+      - 'scripts/__init__.py'
+      - 'scripts/build_site.py'
+      - 'scripts/run_portable_ci.py'
       - 'scripts/stage_pages.py'
       - 'scripts/release_record.py'
       - 'requirements.txt'
       - 'scripts/README*.md'
       - 'scripts/quality_check.py'
+      - 'scripts/quality_check_en.py'
+      - 'scripts/portable_figure_report_checks.py'
+      - 'scripts/figure_evidence.py'
+      - 'scripts/bilingual_triage.py'
+      - 'scripts/check_exercise_catalog.py'
       - 'scripts/style_lint.py'
+      - 'reports/bilingual_conditions.tsv'
       - 'docs/glossary.md'
       - 'docs/evidence-review.md'
       - 'docs/benchmark-sources.md'
@@ -62,6 +71,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Preserve source bytes during checkout
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -69,7 +80,7 @@ jobs:
           cache: 'pip'
       - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Install locked zero-GPU Python dependencies
         run: pip install -r requirements.txt
       - name: Verify exact workspace before staging

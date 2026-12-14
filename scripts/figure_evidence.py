@@ -201,7 +201,7 @@ def review_line_styles(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--figure", help="Number, e.g. 0, 57b, 81, 143")
+    parser.add_argument("--figure", help="Number, e.g. 0, 80b, 81, 143")
     parser.add_argument("--json", action="store_true", help="Print static series, axis and arrow evidence")
     args = parser.parse_args()
     notes = read_notes()

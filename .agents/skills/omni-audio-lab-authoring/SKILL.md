@@ -1,0 +1,79 @@
+---
+name: omni-audio-lab-authoring
+description: >-
+  Guides authoring, updating, and verifying the 18 pure-NumPy synthetic audio
+  suites (112 WAVs), 9 LibriVox real human voice clips, and 6 offline bilingual
+  browser labs. Activate when modifying audio generators, WAV manifests,
+  real-voice assets, listening walkthroughs, or HTML browser labs.
+---
+
+# Omni Audio & Browser Lab Authoring Runbook
+
+Ground truth: **18** deterministic pure-NumPy audio suites (**112** WAVs, **36** shared-gain groups) + **9** LibriVox real human voice clips (`assets/audio/real_voice/`, `0.66 MiB`) + **16** planned CC0/CC-BY-4.0 real-anchor specs; **6** offline bilingual browser labs (`assets/readme/lab/lab01..lab06_*.html`: 1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 pure Canvas; verified via Node 22+ & Chrome CDP).
+
+## 1. Pure-NumPy Synthetic Audio Suites (18 Generators, 112 WAVs)
+
+Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/`.
+
+Mandatory synthesis & manifest contracts:
+
+- **Zero GPU & deterministic**: pure NumPy only, fixed `SEED`, every generator and `core/*.py` dependency listed in `INPUTS` (hashed into `MANIFEST.json`).
+- **Shared `export_gain` per comparison group (`36` groups total)**: NEVER apply per-file peak normalization—every clip in a comparison group MUST share one explicit `export_gain` so loudness, attenuation, and quantization contrasts remain faithfully audible.
+- **PCM16 bounds & click-free fades**: compute in `float64`, verify finite values and `peak_linear <= 0.999` (zero clipping), apply squared-sine fade-in/out (`sin(0.5 * pi * t)^2`, default `0.02 s`) at clip endpoints, encode 16-bit PCM WAV.
+- **Required CLI modes**:
+  - Default (no flag): regenerate WAVs and `MANIFEST.json`.
+  - `--check`: read-only check of `INPUTS` digests, `MANIFEST.json` metadata, and exact WAV bytes (must never create or modify files).
+  - `--guide`: print structured listening walkthrough (enforced across all 18 generators by `tests/test_pedagogical_guardrails.py`).
+- **Overview table sync**: whenever clip counts, filenames, or suites change, update the 18-row listening map in BOTH `chapters/00_overview.md` and `chapters_en/00_overview.md` (`§7`).
+
+## 2. Real Human Voice Clips & Planned Anchors
+
+- `assets/audio/real_voice/` holds **9** LibriVox Public Domain / CC0 clips (`rv_001..003_{20,50,80}.wav`, `0.66 MiB`) indexed by `assets/audio/real_voice/MANIFEST.json`; **16** additional real-anchor specifications (CC0/CC-BY-4.0) are tracked separately.
+- Never re-license third-party audio or strip provenance fields from `MANIFEST.json`.
+- Audit synthetic PCM + recorded speech inventory (tone/artifact probes; pass `--source-dir` to compare archived MP3s with FFmpeg):
+  ```bash
+  .venv/bin/python scripts/audit_audio_inventory.py
+  .venv/bin/python scripts/audit_audio_inventory.py --json
+  ```
+
+## 3. Offline Bilingual Browser Labs (`assets/readme/lab/lab01..lab06_*.html`)
+
+| Lab File | Audio Mode | Primary Cross-Checked Mechanism |
+|---|---|---|
+| `lab01_mel_rvq_codec.html` | PCM16 WAV-Blob (`blob:`) | Mel filterbank & RVQ codebook quantization |
+| `lab02_delay_pattern_tmrope.html` | Pure Canvas (`hasAudio: false`) | Delay pattern & TMRoPE timeline |
+| `lab03_flow_matching_ode.html` | PCM16 WAV-Blob (`blob:`) | OT-CFM NFE & CFG formant overshoot |
+| `lab04_duplex_latency_bargein.html` | WebAudio `AudioContext` (`BEEP_GAIN <= 0.1`) | Cascaded (1150 ms) vs duplex (320 ms) barge-in |
+| `lab05_grpo_diffro_alignment.html` | PCM16 WAV-Blob (`blob:`) | GRPO collapse, GSPO, DiffRO $T_g$, WER reward hacking |
+| `lab06_quantization_vram_spatial.html` | PCM16 WAV-Blob (`blob:`) | Outlier kurtosis INT4, hetero quantization, FOA stereo |
+
+Hard invariants for every lab edit:
+
+- **Zero CDN / 100% offline**: NO external `<script src>`, `<link href>`, or `@import` (`http://`, `https://`, or `//`).
+- **Zero autoplay**: NO `autoplay` attribute on `<audio>`/`<video>` and NO `AudioContext` oscillator starts during init (`player.paused === true`).
+- **Volume-safety banner**: every audio/WebAudio lab MUST render a visible `.vol-warn` volume-safety notice.
+- **Key counterexample switch + shared-gain synthesis**: expose a counterexample toggle illustrating the failure mode, numerically cross-checked against the corresponding Python `core/*.py` kernel and `assets/readme/lab/export-labs.mjs` math oracles.
+- **Strict `?lang=en` bilingual parity**: when opened with `?lang=en`, assert ZERO stray CJK (`\p{Script=Han}`) in BOTH DOM text AND Canvas draw calls; ensure every EN chapter/site link appends `?lang=en`.
+
+## 4. Validation Gates
+
+```bash
+# 1. Verify all 18 audio suites (--check and --guide)
+for s in codes/chapters/ch*/examples/generate_ch*_audio.py; do
+  mod="${s%.py}"; mod="${mod//\//.}"
+  .venv/bin/python -m "$mod" --check
+  .venv/bin/python -m "$mod" --guide >/dev/null
+done
+
+# 2. Audit synthetic PCM + 9 LibriVox recorded clips
+.venv/bin/python scripts/audit_audio_inventory.py
+
+# 3. Verify all 6 labs in Node 22+ static/VM harness (0 CDN, 0 autoplay, oracles, 0 EN CJK)
+node assets/readme/lab/export-labs.mjs --check --verbose
+
+# 4. Run headless Chrome CDP integration test (24 muted offline runs; set CHROME_BIN if needed)
+node assets/readme/lab/check-labs-browser.mjs
+
+# 5. Run audio, listening-panel & guardrail unit tests
+.venv/bin/python -m unittest tests/test_revision_audio_inventory.py tests/test_listening_panel.py tests/test_pedagogical_guardrails.py
+```

@@ -300,6 +300,6 @@
 | `146` | **皮层脑机语音神经假体** | Intracortical / ECoG Speech Neuroprosthesis | 实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。 | `Ch 19 §19.2` |
 | `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Ch 19 §19.3` |
 | `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §20.1` |
-| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §21.4` |
+| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §21.3` |
 | `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §22.5` |
 | `151` | **海森迹拉格朗日最优位宽分配律** | Hessian-Trace KKT Optimal Bit-Allocation Law | 证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。 | `App C §22.6` |

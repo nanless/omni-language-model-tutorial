@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c73f00f26bf7">
+<meta name="tutorial-source-digest" content="b670ffbb8d3a">
 <title>源码与 GPU 复现研究手册总索引 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -656,8 +656,9 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. 环境隔离约定与常见安装排障</h2>
-<p>仓库根目录的 <code>.venv</code> 仅锁定 6 个零 GPU 轻量包，用于保障纯 NumPy 练习与离线构建的跨平台确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请使用 <code>uv</code> 或 <code>python3 -m venv</code> 在仓库外创建独立环境，不要反向安装进主 <code>.venv</code>。</p>
-<pre><code class="language-bash"># 示例：使用 uv 在仓库外部创建隔离复现环境（推荐使用 Python 3.11）
+<p>仓库根目录的 <code>.venv</code> 面向 <code>Python &gt;= 3.12</code>，仅锁定 6 个零 GPU 轻量包，用于保障纯 NumPy 练习与离线构建的跨平台确定性。复现 PyTorch/CUDA、<code>vLLM-Omni</code>、<code>ms-swift</code>、<code>llama.cpp-omni</code> 或 <code>LiveKit</code>/<code>Pipecat</code> 时，请使用 <code>uv</code> 或 <code>python3 -m venv</code> 在仓库外创建独立环境，不要反向安装进主 <code>.venv</code>。</p>
+<pre><code class="language-bash"># 示例：使用 uv 在仓库外部创建隔离 GPU 复现环境
+# 此处的 --python 3.11 仅针对仓外 GPU 生态，独立于根目录 .venv（要求 Python &gt;= 3.12）
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
 </code></pre>
@@ -702,13 +703,13 @@ source ~/venvs/omni-layer2/bin/activate
 <li><strong><code>[D-仅索引登记]</code></strong>：仅登记于 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>，尚未执行本地编译或权重拉取。</li>
 </ul>
 <blockquote>
-<p><strong>全仓一手溯源与单一权威口径</strong>：全书 25 篇主文档与 8 篇手册的 890 个仓内唯一 arXiv 编号（869 活跃引用与 21 禁用清单编号；另含 2026-12-08 审校并集 901 项）均已完成 <code>arxiv.org</code> 实时核验；<a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 统一托管 21 项黑名单编号与 6 项退役简称硬门禁。日期戳榜单与价格快照归口 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，详尽数据集、基准与四层许可总账归口 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
+<p><strong>全仓一手溯源与单一权威口径</strong>：全书 25 篇主文档与 8 篇手册共登记 890 个仓内唯一 arXiv 编号（869 项活跃索引 + 21 项禁用清单），均已通过 <code>arxiv.org</code> 实时核验，并配 <code>paper_readings.tsv</code> 共 840 条段落级精读记录，可通过 <a href="../../scripts/review_evidence.py"><code>scripts/review_evidence.py</code></a> 离线检索，详见 <a href="../../docs/evidence-review.md">证据登记说明</a>。<a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 统一托管 21 项黑名单编号与 6 项退役简称硬门禁；日期戳榜单与价格快照归口 <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>，详尽数据集、基准与四层许可总账归口 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）。</p>
 </blockquote>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>b670ffbb8d3a</code></div>
     </footer>
   </main>
 </div>

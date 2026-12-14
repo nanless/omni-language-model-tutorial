@@ -55,10 +55,11 @@ After reading the textbook equations and running the pure-NumPy experiments, jum
 
 ## 4. Environment Isolation & Common Setup Troubleshooting
 
-The repository root `.venv` locks only six lightweight zero-GPU packages to keep pure-NumPy exercises and offline builds deterministic across platforms. When reproducing PyTorch/CUDA, `vLLM-Omni`, `ms-swift`, `llama.cpp-omni`, or `LiveKit`/`Pipecat`, create an isolated environment outside the repo with `uv` or `python3 -m venv` rather than modifying the root `.venv`.
+The repository root `.venv` requires `Python >= 3.12` and locks only six lightweight zero-GPU packages to keep pure-NumPy exercises and offline builds deterministic across platforms. When reproducing PyTorch/CUDA, `vLLM-Omni`, `ms-swift`, `llama.cpp-omni`, or `LiveKit`/`Pipecat`, create an isolated environment outside the repo with `uv` or `python3 -m venv` rather than modifying the root `.venv`.
 
 ```bash
-# Example: create an isolated reproduction environment outside the repo (Python 3.11 recommended)
+# Example: create an isolated GPU reproduction environment outside the repo
+# --python 3.11 here applies only to the external GPU env and is independent of the root .venv (Python >= 3.12)
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
 ```
@@ -81,4 +82,4 @@ Every handbook in this directory marks verification depth using four standardize
 - **`[C-Isolated GPU Recipe]`**: Provides runnable minimal CLI, YAML, or Python recipes intended for an isolated GPU or client runtime environment.
 - **`[D-Indexed Only]`**: Registered in [`SOURCES.lock.json`](../SOURCES.lock.json) without local compilation or weight download.
 
-> **Primary-Source Provenance & Single Source of Truth**: Across all 25 core chapters and 8 handbooks, all **890** in-repo unique arXiv identifiers (**869** active citations plus **21** denylisted guard entries, within the 2026-12-08 audit union of 901) are live-verified against `arxiv.org`. [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) jointly enforce the 21-ID denylist and 6 retired-acronym hard gates. Date-stamped benchmarks and pricing anchors live canonically in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json), and full corpora, benchmark, and four-layer license ledgers live in [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).
+> **Primary-Source Provenance & Single Source of Truth**: Across all 25 core chapters and 8 handbooks, all **890** in-repo unique arXiv identifiers (**869** active indexed plus **21** denylisted guard entries) are live-verified against `arxiv.org`, paired with **840** passage-level rows in `paper_readings.tsv`; inspect them offline via [`scripts/review_evidence.py`](../../../../scripts/review_evidence.py) and the [evidence review guide](../../../../docs/evidence-review.md#english). [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`SOURCES.lock.json`](../SOURCES.lock.json) jointly enforce the 21-ID denylist and 6 retired-acronym hard gates. Date-stamped benchmarks live in [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json), and full corpora, benchmark, and four-layer license ledgers live in [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) (`HB-06`).

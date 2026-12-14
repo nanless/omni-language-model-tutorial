@@ -12,7 +12,7 @@
 
 共读 1,912 条条件与方向提示。1,234 条在原位置相符，600 条重定位后相符，78 条存在差异。表中保留了核读时的判断与原因。`edited_lines` 列出提交 `5ea7cf3` 中相关的修改位置。74 条差异已据此修订。另有 2188 号双语说法相同，但两版均须按 $500\ln(1.2)$ 复算裁剪端点。
 
-四条保留两版的详略差异。1909 号与 2991 号涉及许可说明，实际核对时查阅手册的同一条款。2397 号补充的相关研究不参与六样本计算。2721 号的预算比较仅取两版共同列出的 Nova 2.5。第 6 章英文第 539 行另补明 3.6 为施加 Softmax 前索引 4 的原始分数。
+四条保留两版的详略差异。1909 号与 2991 号涉及许可说明，实际核对时查阅手册的同一条款。2397 号补充的相关研究不参与六样本计算。2721 号的预算比较仅取两版共同列出的 Nova 2.5。第 6 章英文第 554 行另补明 3.6 为施加 Softmax 前索引 4 的原始分数。
 
 复核记录针对这两类线索，不能外推到每条数值和未配对段落。正文编辑会改变自动队列，后续版本请按段落内容重定位。
 
@@ -26,7 +26,7 @@
 .venv/bin/python -m unittest tests.test_bilingual_triage tests.test_bilingual_examples
 ~~~
 
-每份文件的第 0 组是第一节前的导言，另有 209 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 544 对编号显示式与 137 对未编号显示式。`tables` 提供 484 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
+每份文件的第 0 组是第一节前的导言，另有 209 个有标题的节。`sections` 包含每节两语的首见信息。`displays` 覆盖 544 对编号显示式与 137 对未编号显示式。`tables` 提供 483 对表的位置和行数，表头计一行，分隔线不计。每条线索都能回到对应的源文件和节。
 
 1. 先读 `original` 队列的 `zh`、`en` 和原始标志。差异可能来自漏译，也可能只是前面多拆了一段。若数字顺序或题号在本节两侧都只出现一次，脚本会按先后顺序尝试重配，并保留原始和建议的两组行号。多条原始提示可以指向同一对重配位置。一个重配建议仍须核对主语及上下文。
 2. 优先查 `direction` 的正负、量纲、比较方向和必要条件，再查 `condition` 的假设与例外、`numbers` 的数值差异、`unpaired` 的单边段落或单边表行。`format` 和 `realigned` 表示规范写法或调整对位后当前规则不再报警，仍要检查两边的结论是否等强。`additional` 队列另列原流程未报出的顺序变化。例如调换两个变量的负号或把两列阈值交换，值的集合可保持不变。
@@ -65,7 +65,7 @@ git archive 8ef26cc -- scripts/book_manifest.json chapters chapters_en codes/cha
 
 The [reading table](../reports/bilingual_conditions.tsv) records 1,912 condition and direction flags in revision `061d576`. The index starts at 1 after the TSV header. Of these, 1,234 matched at the proposed locations, 600 matched after realignment and 78 differed. The table preserves the earlier findings. The `edited_lines` column points to changes in `5ea7cf3` for 74 differences and one shared mathematical error.
 
-Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 6, line 539, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
+Rows 1909 and 2991 retain differences in license detail. Check the same handbook terms. The extra studies in row 2397 do not enter the six-sample calculation. For row 2721 restrict the comparison to Nova 2.5. In Chapter 6, line 554, read 3.6 as the pre-Softmax logit at index 4. Softmax converts the logits to probabilities. Line numbers and queue positions can change when the manuscript changes.
 
 Run `.venv/bin/python scripts/bilingual_triage.py --json --tsv review.tsv > review.json` from the repository root. For each numbered section in the review output, compare the two source locations, first-use evidence, units and conditions. Group zero is the preamble. The [reading notes](../reports/bilingual_readings.json) pair both headings with a claim and a limiting condition in Chinese. The 27 display notes use fingerprints of both TeX strings to detect stale observations.
 

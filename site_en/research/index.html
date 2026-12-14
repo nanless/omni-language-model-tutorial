@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="948c0ef372f1">
+<meta name="tutorial-source-digest" content="d370afbf8247">
 <title>Source &amp; GPU Reproduction Handbooks Index · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -662,8 +662,9 @@ window.MathJax = {
 </table></div>
 <hr />
 <h2 id="sec-4">4. Environment Isolation &amp; Common Setup Troubleshooting</h2>
-<p>The repository root <code>.venv</code> locks only six lightweight zero-GPU packages to keep pure-NumPy exercises and offline builds deterministic across platforms. When reproducing PyTorch/CUDA, <code>vLLM-Omni</code>, <code>ms-swift</code>, <code>llama.cpp-omni</code>, or <code>LiveKit</code>/<code>Pipecat</code>, create an isolated environment outside the repo with <code>uv</code> or <code>python3 -m venv</code> rather than modifying the root <code>.venv</code>.</p>
-<pre><code class="language-bash"># Example: create an isolated reproduction environment outside the repo (Python 3.11 recommended)
+<p>The repository root <code>.venv</code> requires <code>Python &gt;= 3.12</code> and locks only six lightweight zero-GPU packages to keep pure-NumPy exercises and offline builds deterministic across platforms. When reproducing PyTorch/CUDA, <code>vLLM-Omni</code>, <code>ms-swift</code>, <code>llama.cpp-omni</code>, or <code>LiveKit</code>/<code>Pipecat</code>, create an isolated environment outside the repo with <code>uv</code> or <code>python3 -m venv</code> rather than modifying the root <code>.venv</code>.</p>
+<pre><code class="language-bash"># Example: create an isolated GPU reproduction environment outside the repo
+# --python 3.11 here applies only to the external GPU env and is independent of the root .venv (Python &gt;= 3.12)
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
 </code></pre>
@@ -708,13 +709,13 @@ source ~/venvs/omni-layer2/bin/activate
 <li><strong><code>[D-Indexed Only]</code></strong>: Registered in <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> without local compilation or weight download.</li>
 </ul>
 <blockquote>
-<p><strong>Primary-Source Provenance &amp; Single Source of Truth</strong>: Across all 25 core chapters and 8 handbooks, all <strong>890</strong> in-repo unique arXiv identifiers (<strong>869</strong> active citations plus <strong>21</strong> denylisted guard entries, within the 2026-12-08 audit union of 901) are live-verified against <code>arxiv.org</code>. <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> jointly enforce the 21-ID denylist and 6 retired-acronym hard gates. Date-stamped benchmarks and pricing anchors live canonically in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, and full corpora, benchmark, and four-layer license ledgers live in <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
+<p><strong>Primary-Source Provenance &amp; Single Source of Truth</strong>: Across all 25 core chapters and 8 handbooks, all <strong>890</strong> in-repo unique arXiv identifiers (<strong>869</strong> active indexed plus <strong>21</strong> denylisted guard entries) are live-verified against <code>arxiv.org</code>, paired with <strong>840</strong> passage-level rows in <code>paper_readings.tsv</code>; inspect them offline via <a href="../../scripts/review_evidence.py"><code>scripts/review_evidence.py</code></a> and the <a href="../../docs/evidence-review.md#english">evidence review guide</a>. <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> jointly enforce the 21-ID denylist and 6 retired-acronym hard gates. Date-stamped benchmarks live in <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>, and full corpora, benchmark, and four-layer license ledgers live in <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>).</p>
 </blockquote>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>d370afbf8247</code></div>
     </footer>
   </main>
 </div>

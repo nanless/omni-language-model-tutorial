@@ -28,7 +28,7 @@
 不装 Python 也不下载模型权重，直接在浏览器里先用耳朵听懂语音与全模态大模型最常遇到的物理瓶颈：
 
 - **[🔊 首页 4 组精选 A/B 失效对照（8 段共享增益 WAV）](https://nanless.github.io/omni-language-model-tutorial/site/#course-cases)**。请先调低音量。依次比较[分块接缝（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-5)、[附和与打断的预设响应（第 11 章）](chapters/11_full-duplex-dialogue.md#sec-11-2)、[声码器内部与尾段位宽从 4/4 变为 8/32 位（第 13 章）](chapters/13_streaming-serving-edge.md#sec-13-3)、[普通话四声与 192 Hz 固定基频（第 3 章）](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4)。
-- **全书 18 章 112 段确定性试听目录**：除首页 4 组精选外，其余 104 段对照 WAV 按主题内嵌在各章正文中，覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学，按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
+- **全书 18 章 112 段确定性合成试听 + 9 段随仓真人语音切片**：除首页 4 组精选外，其余 104 段对照 WAV 按主题内嵌在各章正文中，覆盖多流错位、数据清洗与塌缩、WER reward hacking、过高引导权重金属削波、咖啡馆回馈词误打断、蓝牙窄带擦音消失、立体声混缩空间坍缩与病理/生物声学；另随仓附带 9 段 LibriVox 公有领域真人朗读切片，位于 [`assets/audio/real_voice/`](assets/audio/real_voice/MANIFEST.json)。按失效现象分类的总索引见[导读音频地图](chapters/00_overview.md#audio-assets)与 [HB-05 音频与练习手册](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)。
 - **半双工级联（1150 ms）vs. 原生全双工（320 ms，快 3.59×）时序机制一览**（配套 [Lab 4](https://nanless.github.io/omni-language-model-tutorial/assets/readme/lab/lab04_duplex_latency_bargein.html) 与[第 11～12 章](chapters/11_full-duplex-dialogue.md)）：
 
 ![半双工级联管线（1150 ms 串行静默墙与重叠截断）与原生全双工双流（用户音频、内心独白与系统音频三轨同步，320 ms 首响、快 3.59 倍，支持回馈词保持与真实打断 KV 回滚）时序对比](assets/readme/duplex-compare.svg)
@@ -122,6 +122,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 - **纯 NumPy 实验代码、338 道练习与 112 段音频索引**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/chapters/ch00/research/05_exercises_audio_and_labs.md`](codes/chapters/ch00/research/05_exercises_audio_and_labs.md)
 - **上游开源仓库索引、算法覆盖与日期戳快照**：[`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
 - **构建、制图、离线站点与 PDF 脚本**：[`scripts/README.md`](scripts/README.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json)
-- **协作者规范、第三方声明与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) · [`README_EN.md`](README_EN.md) · [`site/index.html`](site/index.html)
+- **工程文档、术语表与评审回放指南**：[`docs/README.md`](docs/README.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/evidence-review.md`](docs/evidence-review.md) · [`docs/audio-listening.md`](docs/audio-listening.md) · [`docs/replay-duplex.md`](docs/replay-duplex.md)
+- **协作者规范、第三方声明与完整英文版**：[`AGENTS.md`](AGENTS.md) · [`THIRD_PARTY.md`](THIRD_PARTY.md) · [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md) · [`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) · [`README_EN.md`](README_EN.md) · [`site/index.html`](site/index.html)
 
 本仓库原创软件代码与脚本采用 [MIT 许可证](LICENSE)，原创教材正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)；引用的第三方开源实现、公开音频数据集与商业 API 定价基准均严格保留各自原始许可与日期戳条款。

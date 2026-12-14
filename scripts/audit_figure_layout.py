@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bilingual (ZH + EN) visual layout and typography auditor for all 158 tutorial figures.
+"""Bilingual (ZH + EN) visual layout and typography auditor for all 169 tutorial figures.
 
 Runs the 7 deterministic figure generator scripts in-process while redirecting ALL
 file outputs (PNGs, JSON reports, chmod calls) into an isolated temporary directory

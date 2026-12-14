@@ -34,7 +34,7 @@ The 23 runners expose 338 registered keys. Use `--list --json` to inspect each k
 | [appendix_b](appendix_b/) · [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../../chapters_en/21_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E21-01–E21-08 (8) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` |
 | [appendix_c](appendix_c/) · [Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)](../../chapters_en/22_appendix-advanced-math.md) | — | 22.1–22.6 (6) | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en` |
 
-The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`, chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency.
+The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` (chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency) and `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`.
 
 All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (`figure00`–`figure44`, excl. retired `figure05`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (`figure45`–`figure87` incl. `80b`/`82b`, excl. retired `figure57b`, plus `figure155`–`figure164`).
 
@@ -44,9 +44,10 @@ All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted b
 After installing [`requirements.txt`](../../requirements.txt) in `.venv` from the repository root, run full chapters or use [`ch00/cli_runner.py`](ch00/cli_runner.py) flags across all **23/23** runners to filter by ID or difficulty tier (`--tier 1|2|3|4` for `T1 Warmup`, `T2 Derivation`, `T3 Code Lab`, `T4 System`), print step-by-step traces, or launch `--guide` audio audition cards:
 
 ```bash
-# 1. Starter demo, full chapter suite, and Appendix C theorem checks
+# 1. Starter demos, full chapter suite, and Appendix C theorem checks
 # This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en
 
@@ -56,13 +57,15 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --tier 1 --trace --lang en
 .venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exercise E09-03 --json --lang en
 
-# 3. Blind audio audition guide (--guide), full unit tests, and portable CI gate
+# 3. Blind audio audition guide (--guide), exercise catalog/review, 600 unit tests, and portable CI gate
 # The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch04.examples.generate_ch04_audio --guide
 # The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch09.examples.generate_ch09_audio --guide
 # The generator prints its listening guide in Chinese. Follow the English notes below.
 .venv/bin/python -m codes.chapters.ch10.examples.generate_ch10_audio --guide
+.venv/bin/python scripts/check_exercise_catalog.py --run
+.venv/bin/python scripts/review_exercises.py
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/run_portable_ci.py
 ```
@@ -98,7 +101,9 @@ Every generator enforces five contracts: shared per-group export gain (no per-fi
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | Lip-sync anchor vs. 120 ms lag, robotic contact slip/impact, and VoiceGuard emergency stop in noise |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | Mandarin four-tone collapse, stutter & dysarthria, cough/wheeze, bird chirp aliasing, bearing BPFO |
 
-Alongside these 112 synthetic WAV clips, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md) and [HB-05](ch00/research_en/05_exercises_audio_and_labs.md) define the six-field provenance contract for 16 planned CC0 / CC-BY-4.0 real speech short anchors (governance locked, awaiting staged ingestion). Six zero-install bilingual browser labs (1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 visual-only Canvas; [`assets/readme/lab/README_EN.md`](../../assets/readme/lab/README_EN.md))—with Lab 5 organized into 4 focused tabs and Lab 6 split into `6A / 6B` tabs—also provide client-side failure demonstrations.
+Alongside these 112 synthetic WAV clips, the repository already bundles 9 real human voice clips from LibriVox under [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) (`0.66 MiB`, Public Domain Mark 1.0, audited offline by [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py)). In addition, [`ch00/THIRD_PARTY_EN.md`](ch00/THIRD_PARTY_EN.md) and [HB-05](ch00/research_en/05_exercises_audio_and_labs.md) define the six-field provenance contract for 16 planned CC0 / CC-BY-4.0 real speech short anchors.
+
+Six zero-install bilingual browser labs (1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 Canvas; [`assets/readme/lab/README_EN.md`](../../assets/readme/lab/README_EN.md)) also provide client-side failure demonstrations, with Lab 5 organized into 4 focused tabs and Lab 6 split into `6A / 6B` tabs.
 
 > **Listening Safety Note**: Lower device volume and disable OS loudness normalization before auditioning clips. Use headphones for stereo and binaural suites (`ch11`, `ch15`) so players do not collapse channels to mono.
 

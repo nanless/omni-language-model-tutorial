@@ -55,10 +55,11 @@
 
 ## 4. 环境隔离约定与常见安装排障
 
-仓库根目录的 `.venv` 仅锁定 6 个零 GPU 轻量包，用于保障纯 NumPy 练习与离线构建的跨平台确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请使用 `uv` 或 `python3 -m venv` 在仓库外创建独立环境，不要反向安装进主 `.venv`。
+仓库根目录的 `.venv` 面向 `Python >= 3.12`，仅锁定 6 个零 GPU 轻量包，用于保障纯 NumPy 练习与离线构建的跨平台确定性。复现 PyTorch/CUDA、`vLLM-Omni`、`ms-swift`、`llama.cpp-omni` 或 `LiveKit`/`Pipecat` 时，请使用 `uv` 或 `python3 -m venv` 在仓库外创建独立环境，不要反向安装进主 `.venv`。
 
 ```bash
-# 示例：使用 uv 在仓库外部创建隔离复现环境（推荐使用 Python 3.11）
+# 示例：使用 uv 在仓库外部创建隔离 GPU 复现环境
+# 此处的 --python 3.11 仅针对仓外 GPU 生态，独立于根目录 .venv（要求 Python >= 3.12）
 uv venv ~/venvs/omni-layer2 --python 3.11
 source ~/venvs/omni-layer2/bin/activate
 ```
@@ -81,4 +82,4 @@ source ~/venvs/omni-layer2/bin/activate
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册的 890 个仓内唯一 arXiv 编号（869 活跃引用与 21 禁用清单编号；另含 2026-12-08 审校并集 901 项）均已完成 `arxiv.org` 实时核验；[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁。日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册共登记 890 个仓内唯一 arXiv 编号（869 项活跃索引 + 21 项禁用清单），均已通过 `arxiv.org` 实时核验，并配 `paper_readings.tsv` 共 840 条段落级精读记录，可通过 [`scripts/review_evidence.py`](../../../../scripts/review_evidence.py) 离线检索，详见 [证据登记说明](../../../../docs/evidence-review.md)。[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁；日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。

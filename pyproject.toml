@@ -9,7 +9,13 @@ description = "Speech, Audio & Omni-Modal Language Models: Zero-GPU Pure-NumPy T
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT AND CC-BY-NC-SA-4.0"
-license-files = ["LICENSE", "LICENSE-DOCS", "THIRD_PARTY.md"]
+license-files = [
+  "LICENSE",
+  "LICENSE-DOCS",
+  "THIRD_PARTY.md",
+  "scripts/vendor/mathjax-3.2.2/LICENSE",
+  "scripts/vendor/mathjax-3.2.2/SRE-LICENSE",
+]
 authors = [
   {name = "Omni-LM Tutorial Contributors"}
 ]

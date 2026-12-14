@@ -86,8 +86,9 @@ Former dead or unverified entries are resolved cleanly: `C2-14` migrated to `mis
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --ids C1-02
 .venv/bin/python codes/chapters/ch00/upstream/fetch_upstreams.py --verify --ids C1-02
 
-# 6. Full repository offline release gates (lockfile, chapters, figures, sites, PDFs)
+# 6. Full repository offline release gates (lockfile, ZH/EN chapters, figures, sites, PDFs; run_portable_ci.py runs both)
 .venv/bin/python scripts/quality_check.py
+.venv/bin/python scripts/quality_check_en.py
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
@@ -95,4 +96,4 @@ Pass a file path to `--report` (such as `--verify --report /tmp/upstream-verify.
 
 - Full build toolchain and CI commands: [`scripts/README_EN.md`](../../../../scripts/README_EN.md).
 - Algorithm coverage and explicit exclusions: [`../COVERAGE_EN.md`](../COVERAGE_EN.md).
-- Bundled third-party components and short speech anchor rules: [`../THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
+- Bundled third-party components and short speech anchor rules: [`../THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md); repository-level third-party notice (vendored MathJax/SRE and bundled real-voice clips): root [`THIRD_PARTY.md`](../../../../THIRD_PARTY.md).
