@@ -31,7 +31,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# 1. Multi-Turn Reliability (pass^k) & Red Line #3 Streaming RTF Audit
+# 1. Repeated-Trial Reliability (pass^k) & Red Line #3 Streaming RTF Audit
 # ---------------------------------------------------------------------------
 
 

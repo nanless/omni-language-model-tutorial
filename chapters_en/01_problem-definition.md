@@ -167,14 +167,14 @@ $$R = f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \tag{1-4}$$
 
 $$\rho_{\mathrm{comp}} = \frac{f_s \cdot B_{\mathrm{bit}}}{R}. \tag{1-5}$$
 
-Applying Eqs. (1-4) and (1-5) verifies six representative tokenizers (detailed in Chapter 3; matches `E01-05` to the last digit):
+Applying Eqs. (1-4) and (1-5) verifies six representative tokenizers (detailed in Chapter 3; see `E01-05` for three 2025–2026 transfer cases):
 
 - **GLM-4-Voice** (`arXiv:2412.02612`): $12.5\ \mathrm{Hz}, Q = 1, V_1 = 16{,}384 = 2^{14}$ gives $R = 12.5 \times 14 = \mathbf{175.0\ \mathrm{bps}}$—a **$1{,}462.86\times$** compression against 16 kHz 16-bit PCM ($256{,}000\ \mathrm{bps}$).
 - **Single-Codec** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $24{,}000 / 1{,}024 = 23.4375\ \mathrm{Hz}, Q = 1, V_1 = 8{,}192 = 2^{13}$ gives $R = \mathbf{304.6875\ \mathrm{bps}}$.
 - **NeuCodec** (see [Chapter 3](03_neural-codecs-tokenizers.md)): fixed $16\ \mathrm{kHz}$ input ($24\ \mathrm{kHz}$ decode), $50\ \mathrm{Hz}, Q = 1, V_1 = 65{,}536 = 2^{16}$ (8D FSQ `[4]*8`, little-endian basis) gives $R = \mathbf{800.0\ \mathrm{bps}}$—a **$320.0\times$** compression against 16 kHz 16-bit PCM.
 - **Mimi** (`arXiv:2410.00037`): $12.5\ \mathrm{Hz}, Q = 8, V_q = 2{,}048 = 2^{11}$ gives $R = 12.5 \times 8 \times 11 = \mathbf{1{,}100.0\ \mathrm{bps}}$—a **$349.09\times$** compression against 24 kHz 16-bit PCM ($384{,}000\ \mathrm{bps}$).
 - **EnCodec 24 kHz** (see [Chapter 3](03_neural-codecs-tokenizers.md)): $75\ \mathrm{Hz}, Q = 8, V_q = 1{,}024 = 2^{10}$ gives $R = 75 \times 8 \times 10 = \mathbf{6{,}000.0\ \mathrm{bps}}$—a **$64.0\times$** compression against 24 kHz PCM.
-- **Step-Audio dual stream** (`arXiv:2502.11946`): a 16.7 Hz linguistic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz semantic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.
+- **Step-Audio dual stream** (`arXiv:2502.11946`): a 16.7 Hz ($\approx 50/3\ \mathrm{Hz}$) linguistic stream ($V = 1{,}024$, 10 bits) interleaved 2:3 with a 25 Hz semantic stream ($V = 4{,}096$, 12 bits) yields $41.7\ \mathrm{tok/s}$ and $167 + 300 = \mathbf{467.0\ \mathrm{bps}}$.
 
 Across 1-minute, 10-minute, and 1-hour clips, multi-codebook flattening quickly overflows a standard $128\mathrm{k} = 131{,}072$-token context window (Exercise `E01-03`):
 
@@ -197,18 +197,20 @@ Under this black-box scaling law, per-layer attention floating-point operations 
 
 $$\frac{N_1^2}{N_2^2} = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2 = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2. \tag{1-6}$$
 
-For 10 minutes of audio with $d_{\mathrm{model}} = 4{,}096$ (Exercise `E01-04`), 100 Hz Mel (60,000 frames) generates $3.6 \times 10^9$ pairs and $58{,}982.4\ \mathrm{GFLOPs}$ per layer. Dropping to 50 Hz cuts compute by $4\times$, and dropping to 12.5 Hz (7,500 steps) cuts it by **$64\times$** to $921.6\ \mathrm{GFLOPs}$; compared against 4 tok/s text, 100 Hz Mel remains **$625\times$** costlier.
+For 10 minutes of audio with $d_{\mathrm{model}} = 4{,}096$ (`E01-04`), 100 Hz Mel (60,000 frames) generates $3.6 \times 10^9$ pairs and $4 \times 60{,}000^2 \times 4{,}096 = 5.89824\times 10^{13}\ \mathrm{FLOPs} = \mathbf{58{,}982.4\ \mathrm{GFLOPs}}$ per layer. Dropping to 50 Hz cuts compute by $4\times$, and dropping to 12.5 Hz (7,500 steps) cuts it by **$64\times$** to $921.6\ \mathrm{GFLOPs}$; compared against 4 tok/s text, 100 Hz Mel remains **$625\times$** costlier.
 
-Likewise, for a Grouped-Query Attention (GQA) backbone with $L$ layers, batch size $B$, $H_{\mathrm{kv}}$ KV heads, head dimension $d_h$, and $b_{\mathrm{elem}}$ bytes per element, historical KV-cache memory scales linearly with $N$ (the factor of $2$ accounts for both Key and Value sticky notes):
+Linear projections and FFN layers cost roughly $24 N d_{\mathrm{model}}^2$, crossing $4 N^2 d_{\mathrm{model}}$ near $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$: 10-minute 100 Hz Mel (60,000 steps) is attention-bound while 12.5 Hz (7,500 steps) stays below that wall. Causal half-matrix FlashAttention halves prefill FLOPs to $2 N^2 d_{\mathrm{model}}$ yet leaves Eq. (1-6)'s ratio $(f_{r,1}/f_{r,2})^2$ unchanged.
 
-$$M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$
+Likewise, for a Grouped-Query Attention (GQA) backbone with $L_{\mathrm{lyr}}$ layers, batch size $B$, $H_{\mathrm{kv}}$ KV heads, head dimension $d_h$ (identical to Ch. 0's $d_k$), and $b_{\mathrm{elem}}$ bytes per element, historical KV-cache memory scales linearly with $N$ (the factor of $2$ accounts for both Key and Value sticky notes):
 
-Using strict binary units ($1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$, $1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$, $1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$) on a representative 7B–8B FP16 backbone ($L = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$), each token occupies $131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$.
+$$M_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}} \quad [\mathrm{bytes}]. \tag{1-7}$$
+
+Using strict binary units ($1\ \mathrm{KiB} = 1{,}024\ \mathrm{B}$, $1\ \mathrm{MiB} = 1{,}024^2\ \mathrm{B}$, $1\ \mathrm{GiB} = 1{,}024^3\ \mathrm{B}$) on a representative 7B–8B FP16 backbone ($L_{\mathrm{lyr}} = 32, B = 1, H_{\mathrm{kv}} = 8, d_h = 128, b_{\mathrm{elem}} = 2$), each token occupies $2 \times 32 \times 1 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB}}$.
 
 Evaluating Eq. (1-7) across frame rates (Exercise `E01-06`; see [Ch. 0 Figure 4(b)](00_math-foundations.md#sec-0-2-5) for the KV curves) shows the memory pressure sharply:
 
 - **4 tok/s text**, 10 min (2,400 tokens): $\mathbf{300.0\ \mathrm{MiB}}$.
-- **12.5 Hz temporal steps**, 10 min (7,500 tokens): $\mathbf{937.5\ \mathrm{MiB}}$; 1 hour (45,000 tokens): $\mathbf{5.49\ \mathrm{GiB}}$.
+- **12.5 Hz temporal steps**, 10 min (7,500 tokens): $\mathbf{937.5\ \mathrm{MiB}}$; 1 hour (45,000 tokens): $\mathbf{5.49\ \mathrm{GiB}}$ (scaling to $\mathbf{87.89\ \mathrm{GiB}}$ at $B=16$ concurrent users, exceeding an 80 GiB GPU).
 - **50 Hz SSL**, 10 min (30,000 tokens): $\mathbf{3.66\ \mathrm{GiB}}$.
 - **600 tok/s flattened EnCodec**, 10 min (360,000 tokens): $\mathbf{43.95\ \mathrm{GiB}}$—the KV cache alone breaks a 24 GiB GPU. Within a 24 GiB KV budget, 600 tok/s flattened streams survive just **5.46 minutes**, whereas 12.5 Hz streams reach **262.14 minutes**.
 
@@ -365,7 +367,7 @@ Boundary check: without overlap ($T_{\mathrm{win}} = T_{\mathrm{hop}}$) both def
 
 Let $W_i$ be the wait before frame $i$ starts, $C_i$ its service time and $H$ the time between arrivals, all in ms. Start with $W_1=0$. At the next arrival the remaining work is $W_{i+1}=\max(0,W_i+C_i-H)$. Meeting every one-hop deadline requires $W_i+C_i\le H$ for every frame.
 
-For $H=10$ and alternating service times of 15 and 4 ms, waits repeat 0, 5, 0, 5 ms. The slow frames miss their deadlines, but each pair takes only 19 ms per 20 ms of arrivals. In contrast, constant 12 ms service adds 2 ms of waiting per step.
+For $H=10$ and alternating service times of 15 and 4 ms, $W_2 = \max(0, 0 + 15 - 10) = 5\ \mathrm{ms}$ (frame 1 misses its 10 ms deadline by 5 ms) and $W_3 = \max(0, 5 + 4 - 10) = 0\ \mathrm{ms}$, repeating 0, 5, 0, 5 ms. Because mean $\overline{\mathrm{RTF}} = 9.5 / 10 = 0.95 \le 1$, the queue stays bounded, whereas constant 12 ms service adds 2 ms per step.
 
 Likewise, always distinguish **`streaming` (chunked)** from **`strictly causal`**. If a streaming module requires $N_{\mathrm{look}} \ge 0$ future hops before emitting the current step, its algorithmic latency and Time-to-First-Audio (TTFA) lower bound are:
 
@@ -374,7 +376,7 @@ L_{\mathrm{TTFA}} = L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}. \ta
 
 Only $N_{\mathrm{look}} = 0$ is strictly causal, starting computation as soon as one hop arrives. With $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and $L_{\mathrm{net}} = 60\ \mathrm{ms}$ (Exercise `E01-09`), a strictly causal module achieves TTFA of $80 + 35 + 60 = \mathbf{175\ \mathrm{ms}}$.
 
-By contrast, a "streaming" module using 3 lookahead frames pays an extra $3 \times 80 = 240\ \mathrm{ms}$ waiting on future audio, pushing total TTFA to **$415\ \mathrm{ms}$**.
+By contrast, a "streaming" module using 3 lookahead frames pays an extra $3 \times 80 = 240\ \mathrm{ms}$ waiting on future audio, pushing total TTFA to **$415\ \mathrm{ms}$**. Note that Eq. (1-11) tracks steady-state hop cadence; without boundary zero-padding, cold-start frame 0 adds $T_{\mathrm{win}} - T_{\mathrm{hop}}$ to fill the first window (e.g., [Quickstart](00a_quickstart.md)'s `35 ms` first group vs. `20 ms` hop; see Ch. 2 Eq. 2-18).
 
 > **Failure Boundary**: Any claim of $\mathrm{RTF} < 1$ that omits its hop denominator, lookahead frame count $N_{\mathrm{look}}$, hardware target, and batch concurrency is not engineering-reproducible.
 
@@ -392,13 +394,13 @@ Evaluating the book's unified three-scenario V2V latency baseline (reconciled ac
 
 - **Scenario 1 — Legacy Unoptimized Cascade (`1,150 ms`)**: The didactic 5-stage budget totals $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$, overshooting human pacing by **$950\ \mathrm{ms}$** (rising to **$1{,}500\ \mathrm{ms}$** with $650\ \mathrm{ms}$ noisy-room VAD hangover, where endpointing takes $43.33\%$). A typical 8-hop production cascade sums to `785.0 ms` in stage medians (`P95 = 927.6 ms`, Ch. 12 `E12-01/02`).
 - **Scenario 2 — Optimized Speculative Cascade (`370–410 ms`)**: Merging conversational semantic EOT with preemptive LLM generation and fast clause-streamed TTS drops the 7-hop sum of medians to **`370.0 ms`** in Ch. 12 `E12-01` (typical production window **`370–410 ms`**, `P95 = 421.4 ms` in `E12-02`).
-- **Scenario 3 — Native Full-Duplex S2S (`240–295 ms`)**: The pure causal neural loop runs in `240 ms` ($80 + 100 + 60\ \mathrm{ms}$), giving a 4-hop median sum of **`295.0 ms`** (`P95 = 343.9 ms` in `E12-01/02`) or **`320 ms`** under `E01-10`'s $80\ \mathrm{ms}$ network buffer (**$3.59\times$** faster than the legacy cascade). Hear this gap in [Browser Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
+- **Scenario 3 — Native Full-Duplex Speech-to-Speech (S2S, `240–295 ms`)**: The pure causal neural loop runs in `240 ms` ($80 + 100 + 60\ \mathrm{ms}$), giving a 4-hop median sum of **`295.0 ms`** (`P95 = 343.9 ms` in `E12-01/02`) or **`320 ms`** under `E01-10`'s $80\ \mathrm{ms}$ network buffer (**$3.59\times$** faster than the legacy cascade). Hear this gap in [Browser Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en).
 
 <a name="sec-1-4-3"></a>
 
 ### 1.4.3 Data Processing Inequality Toy Proof: Why 0% WER Still Loses Tone
 
-> **Information loss in a text bottleneck.** Let $Y$ denote intent, $X$ the audio and $\hat W$ the transcript. If the transcript uses only $X$, the data processing inequality gives $I(Y;\hat W)\le I(Y;X)$. The chain rule expands $I(Y;X,\hat W)$ in either order. The term $I(Y;\hat W\mid X)$ vanishes by assumption, so the gap is $I(Y;X\mid\hat W)\ge0$. A separate audio input to the downstream model would change the premise.
+> **Information loss in a text bottleneck.** Let $Y$ denote intent, $X$ the audio, and $\hat W$ the transcript. If $\hat W$ depends only on $X$, the chain rule gives $I(Y;X) + I(Y;\hat W\mid X) = I(Y;X,\hat W) = I(Y;\hat W) + I(Y;X\mid\hat W)$. Since $I(Y;\hat W\mid X)=0$ and $I(Y;X\mid\hat W)\ge 0$, the data processing inequality guarantees $I(Y;\hat W)\le I(Y;X)$. A separate audio input into the downstream model changes this premise.
 
 Construct a minimal binary model (Exercise `E01-11`): true intent $Y \in \{0, 1\}$ is the XOR of literal word polarity $W \in \{0, 1\}$ and independent sarcastic prosody $S \in \{0, 1\}$, i.e., $Y = W \oplus S$, with $P(W = 1) = 0.5$ and sarcasm rate $P(S = 1) = p_{\mathrm{irony}} = 0.25$. Four everyday replies turn that XOR into plain intuition:
 
@@ -409,7 +411,7 @@ Construct a minimal binary model (Exercise `E01-11`): true intent $Y \in \{0, 1\
 | `0` (negative words) | `0` (sincere tone) | **`0` (real complaint)** | "That was awful." (flat frustration) |
 | `0` (negative words) | `1` (playful teasing) | **`1` (playful praise)** | "You're so bad!" (laughing playfully) |
 
-Let full speech observation be $X = (W, A)$, where acoustic channel $A$ reflects $S$ with error rate $\epsilon_a$, while cascaded transcript $\hat{W}$ reflects $W$ with error rate $\epsilon_w$ and drops $A$ entirely. Because $Y \to X \to \hat{W}$ forms a Markov processing chain, discrete mutual information obeys:
+Let full speech observation be $X = (W, A)$, where acoustic channel $A$ reflects $S$ with error rate $\epsilon_a$, while cascaded transcript $\hat{W}$ reflects $W$ with word error rate (WER) $\epsilon_w$ and drops $A$ entirely. Because $Y \to X \to \hat{W}$ forms a Markov processing chain, discrete mutual information obeys:
 
 $$H(Y) = -\sum_{y} P(y)\log_2 P(y), \qquad
 I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$
@@ -423,8 +425,8 @@ I(Y; \hat{W}) = H(Y) - H(Y \mid \hat{W}) \le I(Y; X). \tag{1-13}$$
 
 **Boundary checks & noisy Bayesian hand calculation**: With zero sarcasm ($p_{\mathrm{irony}} = 0$), text retains all $1.0\ \mathrm{bit}$ (lossless literal Q&A); at $p_{\mathrm{irony}} = 0.5$, $I(Y; \hat{W}) = \mathbf{0\ \mathrm{bit}}$ and text collapses completely. Now test realistic channel noise $\epsilon_a = 0.10, \epsilon_w = 0.05$ ($p_{\mathrm{irony}} = 0.25$) line by line:
 
-- **Plain-text branch**: Two independent flip paths combine to $0.25 \times 0.95 + 0.75 \times 0.05 = \mathbf{0.275}$, giving $I(Y; \hat{W}) = 1 - H_2(0.275) \approx \mathbf{0.1515\ \mathrm{bit}}$.
-- **Full-speech branch**: Marginal acoustic cue probabilities are $P(A=1) = 0.25 \times 0.90 + 0.75 \times 0.10 = \mathbf{0.30}$ and $P(A=0) = \mathbf{0.70}$. Bayes' rule yields posteriors $P(S=1 \mid A=1) = \frac{0.25 \times 0.90}{0.30} = \mathbf{0.75}$ and $P(S=1 \mid A=0) = \frac{0.25 \times 0.10}{0.70} = \frac{1}{28} \approx \mathbf{0.0357}$. Weighted conditional entropy is $H(S \mid A) = 0.30\,H_2(0.75) + 0.70\,H_2(1/28) \approx 0.2434 + 0.1556 = \mathbf{0.3990\ \mathrm{bit}}$, leaving $I(Y; X) = 1 - 0.3990 = \mathbf{0.6010\ \mathrm{bit}}$—nearly $4\times$ higher than text, upholding $I(Y; \hat{W}) \le I(Y; X)$ everywhere!
+- **Plain-text branch**: With transcription error indicator $E_w \sim \mathrm{Bernoulli}(\epsilon_w)$, the mismatch $Y \oplus \hat{W} = S \oplus E_w$ XORs two independent flips with probability $0.25 \times 0.95 + 0.75 \times 0.05 = \mathbf{0.275}$, giving $I(Y; \hat{W}) = 1 - H_2(0.275) \approx \mathbf{0.1515\ \mathrm{bit}}$.
+- **Full-speech branch**: Since $X=(W,A)$ reveals $W$ noiselessly and $W \perp (S,A)$, we have $H(Y \mid X) = H(W \oplus S \mid W, A) = H(S \mid W, A) = H(S \mid A)$. Marginals $P(A=1)=0.30$ and $P(A=0)=0.70$ give Bayes posteriors $P(S=1\mid A=1)=0.75$ and $P(S=1\mid A=0)=1/28\approx 0.0357$, yielding $H(S\mid A)=0.30\,H_2(0.75)+0.70\,H_2(1/28)\approx \mathbf{0.3990\ \mathrm{bit}}$ and $I(Y;X)=\mathbf{0.6010\ \mathrm{bit}}$—nearly $4\times$ higher than text, upholding $I(Y;\hat{W})\le I(Y;X)$.
 
 <a name="sec-1-4-4"></a>
 
@@ -441,7 +443,7 @@ Four primary empirical findings establish both the magnitude and mechanistic ori
 
 1. **Empirical cliff (VERA, `arXiv:2509.26542`)**: Across 2,931 voice-native reasoning items, frontier text models hit **$74.8\%$** on competition math while voice-native models plunge to **$6.1\%$**—an absolute drop $\Delta_{\mathrm{tax}} = \mathbf{68.7}$ points, intelligence retention of just **$8.16\%$**, and relative Voice Tax of **$91.84\%$**, with fast streaming models clustering near a **$10\%$** low-latency plateau.
 2. **Stage-wise quantification (S2SBench, `arXiv:2505.14438`)**. For each speech or matched text prompt, S2SBench compares the perplexities of a plausible and an implausible text continuation ($\Delta\mathrm{PPL}$). A lower perplexity for the plausible continuation counts as correct. The study compares accuracy and losses across training stages.
-3. **Direction and distance (`arXiv:2510.12116`) and the limits of geometric alignment (Hsu et al., `arXiv:2603.01502`)**. Cosine similarity and Euclidean distance between speech and text representations can both increase with depth. Qwen2.5-Omni and MiniCPM-o show geometric alignment in middle layers yet differ in late-layer answer margins. A **2D Softmax example** illustrates one possible mechanism. Let the two class weights be $[1,0]$ and $[0,0]$, with no bias and the first class correct. Text and speech states $[10,0]$ and $[1,0]$ have cosine similarity **`1.00`** but assign the correct class probabilities of $e^{10}/(e^{10}+1)\approx99.995\%$ and $e/(e+1)\approx73.1\%$, respectively. If each step succeeds with probability $0.731$ given that all preceding steps succeeded, the probability of five correct steps is $0.731^5\approx20.9\%$.
+3. **Direction and distance (`arXiv:2510.12116`) and limits of geometric alignment (Hsu et al., `arXiv:2603.01502`)**: Cosine similarity and Euclidean distance between speech and text states can rise together with depth, and Qwen2.5-Omni and MiniCPM-o align in middle layers yet differ in late-layer margins. In a **2D Softmax example** with $\mathbf{w}_1=[1,0]^\top, \mathbf{w}_2=[0,0]^\top$ (no bias), the logit margin $\Delta z = (\mathbf{w}_1-\mathbf{w}_2)^\top\mathbf{h} = \lVert\mathbf{h}\rVert_2\cos\theta$ scales with norm while cosine ignores norm: text $[10,0]^\top$ and speech $[1,0]^\top$ share **`1.00`** cosine yet have margins $10$ vs. $1$ (single-step probabilities $99.995\%$ vs. $73.1\%$), separating 5-step accuracy into $0.99995^5 \approx \mathbf{99.98\%}$ vs. $0.731^5 \approx \mathbf{20.9\%}$.
 4. **Two-layer empirical gap (Big-Bench Audio & `arXiv:2512.23808`)**: Voice Tax hits twice—first on speech input (text $\to$ S2T), and again on speech output (S2T $\to$ S2S). On Big-Bench Audio, the 2024 GPT-4o baseline drops from **$92.0\%$** text to **$66.0\%$** speech (**$-26.0\ \mathrm{pp}$**), and even strong open 7B models lose an extra $0.6\text{–}12.7\ \mathrm{pp}$ when switching their reply from text (S2T) to speech (S2S).
 
 Figure 8 places both layers of the Voice Tax—"text vs. native speech" and "S2T vs. S2S"—side by side:
@@ -454,7 +456,7 @@ Read Figure 8 in three steps to see how both layers compound on hard reasoning:
 2. **Panel (b) isolating the second "speaking tax" (S2T → S2S)**: Switching only the output from text (green) to speech (hatched tan) on Big-Bench Audio drops `MiMo-Audio 7B` from `72.9%` to `60.2%` (`-12.7 pp`), `Kimi-Audio 7B` by `-8.4 pp`, `Step-Audio 2-mini-7B` by `-3.4 pp`, and `Gemini 2.5 Flash` by `-3.0 pp`, whereas decoupled Thinker–Talker `Qwen2.5 Omni-7B` (`54.2% → 53.6%`) loses only **`-0.6 pp`**!
 3. **Connect §1.4.3 and Figure 8**: In the XOR example the transcript loses $81.13\%$ of the mutual information about intent. On a separate evaluation, voice models pay a $26\text{–}69\ \mathrm{pp}$ Voice Tax on deep logic—resolving this tension drives Chapters 4, 7, 9, and 10.
 
-Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 11)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).
+Four mitigation strategies have emerged in response: decoupled or frozen Thinker–Talker backbones (Qwen3-Omni, Freeze-Omni), Inner Monologue and text-interleaved scaffolding (Moshi, GLM-4-Voice), representation- and behavior-level audio RL—such as TARS (`arXiv:2601.05543`), R1-AQA, and Audio-Reasoner (Chapters 7 & 10)—and fast/slow dual-speed asynchronous reasoning (fast conversational acknowledgment paired with background slow thinking; Chapter 12).
 
 > **Failure Boundary**: Voice Tax surfaces mainly in multi-step symbolic reasoning and strict-constraint tasks. In empathetic dialogue, ambient sound recognition, and casual spoken chat, native speech models outperform text cascades in naturalness and paralinguistic understanding. Full eight-element benchmark reporting and the four audio evaluation red lines are detailed in Chapter 14.
 
@@ -482,7 +484,7 @@ Before Chapter 14's full selection decision tree, build preliminary intuition wi
 | **On-device real-time audiovisual assistant** | Paradigm E (edge Thinker–Talker TDM) | Audio–video–text sync, decoupled reasoning retention, bounded memory | Hop-normalized $\mathrm{RTF} \le 0.8$; zero dropped AV duplex frames |
 | **Podcast-grade synthesis & seamless local audio editing** | Paradigm F (continuous patches / discrete diffusion) | Avoids low-bitrate codec artifacts; bidirectional context edits cleanly | Click-free boundaries; consistent speaker timbre and prosody |
 
-> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), full-duplex Voice Agents (Chapters 11–12), **[Chapter 9 (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](09_data-engineering-and-multimodal-pretraining.md)**, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md), and serving/evaluation (Chapters 13–14). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
+> **25-Chapter & Capstone Roadmap**: Subsequent chapters unpack all six paradigms layer by layer—front-ends and codecs (Chapters 2–3), omni backbones and core tasks (Chapters 4–8), **[Chapter 9 (Data Engineering, MinHash Dedup & 4-Modality Pretraining)](09_data-engineering-and-multimodal-pretraining.md)**, [Chapter 10 (Multimodal SFT, Preference Optimization & Audio RL)](10_sft-preference-and-audio-rl.md), full-duplex Voice Agents (Chapters 11–12), and serving/evaluation (Chapters 13–14). After Part III, bridge directly to production via [HB-07 Capstone Workshop](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) and the [Upstream Repository Guide](../codes/chapters/ch00/upstream/README_EN.md).
 
 <a name="sec-1-5-2"></a>
 
@@ -498,7 +500,7 @@ The table below keeps every original `E01-01`–`E01-12` ID and anchor intact wh
 
 | Tier | Recommended Exercises | Difficulty & Goal | Core Topics Covered |
 |---|---|---|---|
-| **T1 · Boundaries & Rate-Scale Warm-Up** | [E01-01](#e01-01), [E01-02](#e01-02), [E01-05](#e01-05) | Build intuition for taxonomy and rate/bitrate units | Five-class contracts, $6{,}000\times$ rate ladder, six codec bitrates & compression ratios |
+| **T1 · Boundaries & Rate-Scale Warm-Up** | [E01-01](#e01-01), [E01-02](#e01-02), [E01-05](#e01-05) | Build intuition for taxonomy and rate/bitrate units | Five-class contracts, $6{,}000\times$ rate ladder, three 2025–2026 tokenizer bitrates & compression ratios |
 | **T2 · Context Windows, Compute & VRAM** | [E01-03](#e01-03), [E01-04](#e01-04), [E01-06](#e01-06) | Quantify 128k caps, $O(N^2)$ compute & 24 GiB wall | Flattened vs. delay horizons, squared rate savings, GQA KV-cache endurance |
 | **T3 · Real-Time Traps & Latency Budgets** | [E01-07](#e01-07), [E01-08](#e01-08), [E01-09](#e01-09), [E01-10](#e01-10) | Master streaming RTF and end-to-end latency | Six-paradigm TTFA, hop vs. window RTF trap, causal vs. lookahead, V2V sensitivity |
 | **T4 · Information Bottleneck, Voice Tax & Selection** | [E01-11](#e01-11), [E01-12](#e01-12) | Balance fidelity, latency & reasoning retention | DPI sarcasm bit loss (noiseless & noisy Bayes), VERA Voice Tax & workload selection |
@@ -519,15 +521,14 @@ Check three boundary tests in order: (1) does audio extend beyond speech $\mathc
 <details>
 <summary>🔑 Key Step</summary>
 
-Evaluating each system against Eq. (1-1) and §1.1:
-
-- **(1) Environmental sound + text offline QA**: Accepts general audio $\mathcal{A}$ without vision or bidirectional speech streaming and emits offline text $\mathcal{T}$, placing it in **ALM**.
+Apply Eq. (1-1) and §1.1 across four boundaries: distinguish general audio $\mathcal{A}$ from human speech $\mathcal{S}$, check for vision $\mathcal{I}/\mathcal{V}$, identify L0–L3 duplex clock control, and verify closed-loop external tool execution $\mathcal{U}_{\mathrm{tool}}$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
+- **(1) Environmental sound + text offline QA**: Accepts general audio $\mathcal{A}$ without vision or bidirectional speech streaming and emits offline text $\mathcal{T}$, placing it in **ALM**.
 - **(2) Pure speech continuation**: Confined to human speech $\mathcal{S} \to \mathcal{S}$ with offline generation, placing it in **SLM**.
 - **(3) Synchronous dual-stream speech chat**: Processes continuous bidirectional speech on a shared fixed frame clock inside one backbone, placing it in **SDM (Full-Duplex L2)**.
 - **(4) Four-modality audiovisual model**: Combines vision ($\mathcal{I}, \mathcal{V}$), audio ($\mathcal{A}$), and text ($\mathcal{T}$) with synchronized text-and-speech output, placing it in **OLM**.
@@ -551,17 +552,16 @@ Compute the $60\ \mathrm{s}$ counts first, then multiply every entry by $10$ for
 <details>
 <summary>🔑 Key Step</summary>
 
-Substituting frame rate $f_r$, duration $D$, and codebook count $Q$ into $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ and $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$:
-
-- **Unit counts over $60\ \mathrm{s}$**: $24\ \mathrm{kHz}$ PCM yields $1{,}440{,}000$ samples; $100\ \mathrm{Hz}$ Log-Mel yields $6{,}000$ frames; $50\ \mathrm{Hz}$ SSL yields $3{,}000$ frames; flattened EnCodec yields $75 \times 60 \times 8 = 36{,}000$ tokens; Mimi yields $750$ temporal steps ($6{,}000$ flattened tokens); spoken text yields $4 \times 60 = 240$ tokens.
+Substitute frame rate $f_r$, duration $D$, and codebook count $Q$ into $T_{\mathrm{aud}} = \lfloor f_r D \rfloor$ and $N_{\mathrm{flat}} = T_{\mathrm{aud}} \cdot Q$ at $D = 60\ \mathrm{s}$, scale every entry by $10\times$ for $600\ \mathrm{s}$, and divide per-second rate $f_r Q$ by $4\ \mathrm{tok/s}$ for text multiples.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Unit counts over $600\ \mathrm{s}$**: Every entry scales by exactly $10\times$: $14{,}400{,}000$ PCM samples, $60{,}000$ Mel frames, $30{,}000$ SSL frames, $360{,}000$ flattened EnCodec tokens, $7{,}500$ Mimi temporal steps ($60{,}000$ flattened tokens), and $2{,}400$ text tokens.
-- **Multiples relative to $4\ \mathrm{tok/s}$ text**: $24\ \mathrm{kHz}$ PCM is $6{,}000.0\times$, flattened EnCodec is $150.0\times$, and Mimi temporal steps compress down to $3.125\times$.
+- **Unit counts over $60\ \mathrm{s}$**: $24\ \mathrm{kHz}$ PCM yields $1{,}440{,}000$ samples; $100\ \mathrm{Hz}$ Log-Mel yields $6{,}000$ frames; $50\ \mathrm{Hz}$ SSL yields $3{,}000$ frames; flattened EnCodec yields $36{,}000$ tokens; Mimi yields $750$ temporal steps ($6{,}000$ flattened tokens); spoken text yields $240$ tokens.
+- **Unit counts over $600\ \mathrm{s}$**: Every entry scales by $10\times$: $14{,}400{,}000$ PCM samples, $60{,}000$ Mel frames, $30{,}000$ SSL frames, $360{,}000$ flattened EnCodec tokens, $7{,}500$ Mimi temporal steps ($60{,}000$ flattened tokens), and $2{,}400$ text tokens.
+- **Multiples relative to $4\ \mathrm{tok/s}$ text**: $24\ \mathrm{kHz}$ PCM is **$6{,}000.0\times$**, flattened EnCodec is **$150.0\times$**, and Mimi temporal steps compress down to **$3.125\times$**.
 
 </details>
 
@@ -581,18 +581,16 @@ Keep the three formulas distinct: flattening multiplies by $Q$, delay pattern ad
 <details>
 <summary>🔑 Key Step</summary>
 
-Evaluating $N_{\mathrm{flat}} = f_r D Q$, $N_{\mathrm{delay}} = f_r D + Q - 1$, and $N_{\mathrm{par}} = f_r D$ across $D \in \{60, 600, 3600\}\ \mathrm{s}$:
-
-- **EnCodec ($75\ \mathrm{Hz}, Q = 8$)**: Flattened lengths reach $36{,}000$, $360{,}000$, and $2{,}160{,}000$ tokens; delay-pattern steps ($75D + 7$) reach $4{,}507$, $45{,}007$, and $270{,}007$.
-- **Mimi ($12.5\ \mathrm{Hz}, Q = 8$)**: Flattened lengths reach $6{,}000$, $60{,}000$, and $360{,}000$ tokens; parallel temporal steps reach $750$, $7{,}500$, and $45{,}000$.
-- **Maximum duration in a $128\mathrm{k}$ window**: Flattened EnCodec consumes $600\ \mathrm{tok/s}$ and caps out at $131{,}072 / (600 \times 60) \approx 3.6409\ \mathrm{min}$. Mimi temporal steps consume $12.5\ \mathrm{steps/s}$ and span $131{,}072 / (12.5 \times 60) \approx 174.7627\ \mathrm{min}$ ($\approx 2.91\ \mathrm{h}$).
+Evaluate $N_{\mathrm{flat}} = f_r D Q$, $N_{\mathrm{delay}} = f_r D + Q - 1$ (with $Q - 1 = 7$), and $N_{\mathrm{par}} = f_r D$ at $D \in \{60, 600, 3600\}\ \mathrm{s}$. For the binary $128\mathrm{k} = 131{,}072$ ceiling, divide by per-minute consumption ($600 \times 60$ vs. $12.5 \times 60$).
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-**Failure boundary**: Raster-flattening a high-rate multi-codebook codec exhausts a $128\mathrm{k}$ window in under four minutes, requiring low frame rates paired with parallel or delayed layouts.
+- **EnCodec ($75\ \mathrm{Hz}, Q = 8$)**: Flattened lengths are $36{,}000$, $360{,}000$, and $2{,}160{,}000$ tokens; delay-pattern steps are $4{,}507$, $45{,}007$, and $270{,}007$.
+- **Mimi ($12.5\ \mathrm{Hz}, Q = 8$)**: Flattened lengths are $6{,}000$, $60{,}000$, and $360{,}000$ tokens; parallel temporal steps are $750$, $7{,}500$, and $45{,}000$.
+- **Maximum duration in $128\mathrm{k}$**: Flattened EnCodec caps out at **$3.6409\ \mathrm{min}$**, whereas Mimi temporal steps span **$174.7627\ \mathrm{min}$** ($\approx 2.91\ \mathrm{h}$). Raster-flattening a high-rate codec exhausts $128\mathrm{k}$ in under four minutes.
 
 </details>
 
@@ -612,17 +610,16 @@ Compute $N = 600 f_r$ for each rate and cross-check reduction factors via $(f_{r
 <details>
 <summary>🔑 Key Step</summary>
 
-Computing $N = f_r D$, $N^2$, and $4 N^2 d_{\mathrm{model}} / 10^9$ at each operating point:
-
-- **$100\ \mathrm{Hz}$ Log-Mel**: $N = 60{,}000$ yields $3.6 \times 10^9$ pairs and $4 \times 3.6 \times 10^9 \times 4{,}096 / 10^9 = 58{,}982.4\ \mathrm{GFLOPs}$ per layer.
+Compute $N = 600 f_r$ for each rate, square to get pair counts $N^2$, evaluate single-layer core attention $4 N^2 d_{\mathrm{model}} / 10^9$ ($\mathrm{GFLOPs}$) with $d_{\mathrm{model}} = 4{,}096$, and verify squared savings via $(f_{r,1}/f_{r,2})^2$ in Eq. (1-6).
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **$50\ \mathrm{Hz}$ SSL and $12.5\ \mathrm{Hz}$ Mimi**: $50\ \mathrm{Hz}$ ($N = 30{,}000$) yields $9.0 \times 10^8$ pairs ($14{,}745.6\ \mathrm{GFLOPs}$); $12.5\ \mathrm{Hz}$ ($N = 7{,}500$) drops to $5.625 \times 10^7$ pairs and $921.6\ \mathrm{GFLOPs}$ per layer.
-- **$4\ \mathrm{tok/s}$ text and squared savings**: Text ($N = 2{,}400$) forms $5.76 \times 10^6$ pairs ($94.37\ \mathrm{GFLOPs}$). By Eq. (1-6), reducing from $100\ \mathrm{Hz}$ to $50\ \mathrm{Hz}$, $12.5\ \mathrm{Hz}$, and $4\ \mathrm{tok/s}$ cuts attention compute by $4.0\times$, $64.0\times$, and $625.0\times$.
+- **$100\ \mathrm{Hz}$ Mel & $50\ \mathrm{Hz}$ SSL**: $100\ \mathrm{Hz}$ gives $N = 60{,}000$, $3.6 \times 10^9$ pairs, and **$58{,}982.4\ \mathrm{GFLOPs}$**; $50\ \mathrm{Hz}$ gives $N = 30{,}000$, $9.0 \times 10^8$ pairs, and **$14{,}745.6\ \mathrm{GFLOPs}$**.
+- **$12.5\ \mathrm{Hz}$ Mimi & $4\ \mathrm{tok/s}$ text**: $12.5\ \mathrm{Hz}$ gives $N = 7{,}500$, $5.625 \times 10^7$ pairs, and **$921.6\ \mathrm{GFLOPs}$**; text gives $N = 2{,}400$, $5.76 \times 10^6$ pairs, and **$94.37\ \mathrm{GFLOPs}$**.
+- **Squared savings from $100\ \mathrm{Hz}$**: Reducing to $50\ \mathrm{Hz}$, $12.5\ \mathrm{Hz}$, and $4\ \mathrm{tok/s}$ cuts attention compute by **$4.0\times$**, **$64.0\times$**, and **$625.0\times$**.
 
 </details>
 
@@ -642,18 +639,17 @@ Express each codebook size as a power of $2$: $1{,}024 = 2^{10}$, $4{,}096 = 2^{
 <details>
 <summary>🔑 Key Step</summary>
 
-Multiplying per-frame bit depth $\sum_{q=1}^Q \log_2 V_q$ by frame rate $f_r$ and dividing into $24\ \mathrm{kHz} \times 16\ \mathrm{bit} = 384{,}000\ \mathrm{bps}$:
-
-- **MOSS-Audio-Tokenizer (16-codebook tier)**: $16 \times 10 = 160\ \mathrm{bits/frame} \implies 12.5 \times 160 = \mathbf{2{,}000.0\ \mathrm{bps}}$ ($2.0\ \mathrm{kbps}$), yielding a $384{,}000 / 2{,}000.0 = \mathbf{192.0\times}$ compression ratio vs. $24\ \mathrm{kHz}$ PCM.
+Sum per-frame bit depths $\sum_{q=1}^Q \log_2 V_q$ ($16 \times 10 = 160$, $12$, and $14 + 5 \times 10 = 64\ \mathrm{bits/frame}$), multiply each by $f_r$, divide into $384{,}000\ \mathrm{bps}$ for compression ratios, and compare 60-second step counts via $60 f_r$.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **WavTokenizer (40 Hz single-codebook tier)**: $\log_2(4{,}096) = 12\ \mathrm{bits/frame} \implies 40 \times 12 = \mathbf{480.0\ \mathrm{bps}}$, reaching $384{,}000 / 480.0 = \mathbf{800.0\times}$ compression.
-- **DualCodec (12.5 Hz 6-codebook asymmetric tier)**: $14 + 5 \times 10 = 64\ \mathrm{bits/frame} \implies 12.5 \times 64 = \mathbf{800.0\ \mathrm{bps}}$, reaching $384{,}000 / 800.0 = \mathbf{480.0\times}$ compression.
-- **60-second temporal-step trade-off**: Even though WavTokenizer runs at a lower bitrate ($480\ \mathrm{bps}$ vs. $800\ \mathrm{bps}$), its $40\ \mathrm{Hz}$ single stream requires $2{,}400$ backbone steps per minute, whereas DualCodec on a $12.5\ \mathrm{Hz}$ delay/depth schedule needs only $750$ temporal steps (cutting quadratic backbone self-attention by $(40 / 12.5)^2 = \mathbf{10.24\times}$).
+- **MOSS-Audio-Tokenizer (16-codebook tier)**: **$2{,}000.0\ \mathrm{bps}$** ($2.0\ \mathrm{kbps}$), **$192.0\times$** compression vs. $24\ \mathrm{kHz}$ PCM.
+- **WavTokenizer (40 Hz single-codebook tier)**: **$480.0\ \mathrm{bps}$**, **$800.0\times$** compression.
+- **DualCodec (12.5 Hz 6-codebook asymmetric tier)**: **$800.0\ \mathrm{bps}$**, **$480.0\times$** compression.
+- **60-second temporal-step trade-off**: WavTokenizer at $40\ \mathrm{Hz}$ requires $2{,}400$ backbone steps per minute, whereas DualCodec on a $12.5\ \mathrm{Hz}$ delay/depth schedule needs only $750$ steps, cutting quadratic attention by $(40 / 12.5)^2 = \mathbf{10.24\times}$.
 
 </details>
 
@@ -661,7 +657,7 @@ Multiplying per-frame bit depth $\sum_{q=1}^Q \log_2 V_q$ by frame rate $f_r$ an
 
 #### E01-06: Long-Context GQA KV-Cache Memory Budget in Binary Units
 
-**Problem**: Consider a GQA backbone with $L = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, $d_h = 128$, batch size $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{bytes}$). Using Eq. (1-7) and binary units ($\mathrm{KiB}, \mathrm{MiB}, \mathrm{GiB}$), find: (1) per-token KV footprint; (2) $10\ \mathrm{min}$ KV memory at $4\ \mathrm{tok/s}$, $12.5\ \mathrm{Hz}$, $50\ \mathrm{Hz}$, and $600\ \mathrm{tok/s}$, plus $1\ \mathrm{h}$ at $12.5\ \mathrm{Hz}$; (3) maximum audio minutes fitting inside a $24\ \mathrm{GiB}$ pure KV budget at $12.5\ \mathrm{Hz}$ vs. $600\ \mathrm{tok/s}$.
+**Problem**: Consider a GQA backbone with $L_{\mathrm{lyr}} = 32$ layers, $H_{\mathrm{kv}} = 8$ KV heads, $d_h = 128$, batch size $B = 1$, and FP16 precision ($b_{\mathrm{elem}} = 2\ \mathrm{bytes}$). Using Eq. (1-7) and binary units ($\mathrm{KiB}, \mathrm{MiB}, \mathrm{GiB}$), find: (1) per-token KV footprint; (2) $10\ \mathrm{min}$ KV memory at $4\ \mathrm{tok/s}$, $12.5\ \mathrm{Hz}$, $50\ \mathrm{Hz}$, and $600\ \mathrm{tok/s}$, plus $1\ \mathrm{h}$ at $12.5\ \mathrm{Hz}$; (3) maximum audio minutes fitting inside a $24\ \mathrm{GiB}$ pure KV budget at $12.5\ \mathrm{Hz}$ vs. $600\ \mathrm{tok/s}$.
 
 <details>
 <summary>💡 Hint</summary>
@@ -673,18 +669,16 @@ Once you confirm each token takes exactly $128\ \mathrm{KiB} = \frac{1}{8}\ \mat
 <details>
 <summary>🔑 Key Step</summary>
 
-Evaluating $M_{\mathrm{KV}} = 2 L B H_{\mathrm{kv}} N d_h b_{\mathrm{elem}}$:
-
-- **(1) Per-token footprint**: $2 \times 32 \times 1 \times 8 \times 1 \times 128 \times 2 = 131{,}072\ \mathrm{bytes} = 128.0\ \mathrm{KiB/token}$.
-- **(2) Duration footprints**: Over $10\ \mathrm{min}$, $4\ \mathrm{tok/s}$ ($2{,}400$ tokens) uses $300.0\ \mathrm{MiB}$, $12.5\ \mathrm{Hz}$ ($7{,}500$ tokens) uses $937.5\ \mathrm{MiB}$, $50\ \mathrm{Hz}$ ($30{,}000$ tokens) uses $3.6621\ \mathrm{GiB}$, and $600\ \mathrm{tok/s}$ ($360{,}000$ tokens) demands $43.9453\ \mathrm{GiB}$. One hour at $12.5\ \mathrm{Hz}$ ($45{,}000$ tokens) uses $5.4932\ \mathrm{GiB}$.
-- **(3) $24\ \mathrm{GiB}$ capacity limit**: A $24\ \mathrm{GiB}$ budget stores $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ tokens—sustaining $196{,}608 / (12.5 \times 60) \approx 262.14\ \mathrm{min}$ at $12.5\ \mathrm{Hz}$ versus only $5.46\ \mathrm{min}$ at $600\ \mathrm{tok/s}$.
+Evaluate Eq. (1-7) per token ($2 \times 32 \times 1 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$), multiply by $N = f_r D$ in base $1{,}024$, and divide total capacity $24 \times 1{,}024^3 / 131{,}072 = 196{,}608$ tokens by per-minute token rates.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-**Failure boundary**: On a single $24\ \mathrm{GiB}$ GPU, model weights leave even less room for KV cache; unreduced flattened audio streams trigger out-of-memory failures within minutes.
+- **(1) Per-token footprint**: **$128.0\ \mathrm{KiB/token}$** ($131{,}072\ \mathrm{bytes}$).
+- **(2) Duration footprints**: Over $10\ \mathrm{min}$, $4\ \mathrm{tok/s}$ uses **$300.0\ \mathrm{MiB}$**, $12.5\ \mathrm{Hz}$ uses **$937.5\ \mathrm{MiB}$**, $50\ \mathrm{Hz}$ uses **$3.6621\ \mathrm{GiB}$**, and $600\ \mathrm{tok/s}$ uses **$43.9453\ \mathrm{GiB}$**; one hour at $12.5\ \mathrm{Hz}$ uses **$5.4932\ \mathrm{GiB}$**.
+- **(3) $24\ \mathrm{GiB}$ capacity limit**: Sustains **$262.14\ \mathrm{min}$** at $12.5\ \mathrm{Hz}$ versus only **$5.46\ \mathrm{min}$** at $600\ \mathrm{tok/s}$. Accounting for weights on a single $24\ \mathrm{GiB}$ GPU, unreduced flattened audio triggers OOM within minutes.
 
 </details>
 
@@ -704,17 +698,16 @@ Do not equate "fewest backbone steps" with "lowest first-audio latency." Paradig
 <details>
 <summary>🔑 Key Step</summary>
 
-Summarizing step counts and cold-start TTFA across all six paradigms:
-
-- **Paradigm A (Cascaded)**: Enters the LLM at only $600 \times 4 = 2{,}400$ steps, minimizing backbone load, yet serial VAD, ASR, LLM, and TTS buffering pushes TTFA to $700\text{–}1{,}500\ \mathrm{ms}$.
+Compute 10-minute backbone steps via $N = 600 f_r$ ($2{,}400$ for Paradigm A vs. $7{,}500$ for Paradigms B–F), then separate step count from serial turn-end waiting using §1.3.2 to isolate sub-$250\ \mathrm{ms}$ architectures.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Paradigms B, C, and F**: All consume $600 \times 12.5 = 7{,}500$ temporal steps. Paradigm B outputs text only (no speech TTFA), Paradigm C (single-stream/interleaved AR) spans $300\text{–}800\ \mathrm{ms}$, and Paradigm F (continuous-latent/diffusion) spans $150\text{–}1{,}000\ \mathrm{ms}$ depending on block streaming versus offline decoding.
-- **Two sub-$250\ \mathrm{ms}$ leaders**: **Paradigm D** (Moshi-class time-depth dual-stream, $7{,}500$ steps, $160\text{–}250\ \mathrm{ms}$) eliminates turn-end waiting via continuous dual-track ticking, while **Paradigm E** (Qwen3-Omni-class decoupled Thinker–Talker, $7{,}500$ steps, $210\text{–}250\ \mathrm{ms}$) pipelines small streaming chunks into a lightweight Talker.
+- **Paradigm A (Cascaded)**: Enters the LLM at $2{,}400$ steps, yet serial VAD, ASR, LLM, and TTS buffering pushes TTFA to **$700\text{–}1{,}500\ \mathrm{ms}$**.
+- **Paradigms B, C, and F**: All take $7{,}500$ temporal steps. Paradigm B emits text only (no speech TTFA), Paradigm C spans **$300\text{–}800\ \mathrm{ms}$**, and Paradigm F spans **$150\text{–}1{,}000\ \mathrm{ms}$** depending on chunked vs. offline decoding.
+- **Two sub-$250\ \mathrm{ms}$ leaders**: **Paradigm D** (time-depth dual-stream, $7{,}500$ steps, **$160\text{–}250\ \mathrm{ms}$**) removes turn-end pauses via dual-track ticking, while **Paradigm E** (Thinker–Talker, $7{,}500$ steps, **$210\text{–}250\ \mathrm{ms}$**) pipelines small chunks into a lightweight Talker.
 
 </details>
 
@@ -734,18 +727,16 @@ Picture a conveyor belt dropping a new parcel every $10\ \mathrm{ms}$ while a wo
 <details>
 <summary>🔑 Key Step</summary>
 
-Separating hop arrival period from overlapping window duration:
-
-- **(1) True hop-normalized load**: One new frame arrives every $10\ \mathrm{ms}$, so $\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = 1.20 > 1.0$ and $\mathrm{RTFx} = 1 / 1.20 \approx 0.8333\times$. The system is **not real-time**.
-- **(2) Window-length trap**: Dividing by the $25\ \mathrm{ms}$ analysis window gives a misleading $\mathrm{RTF}_{\mathrm{fake}} = 12 / 25 = 0.48 < 1.0$, understating true compute pressure by $T_{\mathrm{win}} / T_{\mathrm{hop}} = 25 / 10 = 2.5\times$.
-- **(3) Queue backlog over $60\ \mathrm{s}$**: By Eq. (1-10), backlog grows at $\mathrm{RTF}_{\mathrm{true}} - 1 = 0.20\ \mathrm{s}$ per second of audio, reaching $\Delta_{\mathrm{q}}(60) = 60 \times 0.20 = 12.0\ \mathrm{s}$.
+Apply Eq. (1-9) dividing $T_{\mathrm{proc}} = 12\ \mathrm{ms}$ by hop $T_{\mathrm{hop}} = 10\ \mathrm{ms}$ (true) versus window $T_{\mathrm{win}} = 25\ \mathrm{ms}$ (spurious), then compute overlap ratio $T_{\mathrm{win}}/T_{\mathrm{hop}}$ and backlog $\Delta_{\mathrm{q}}(60) = 60 \cdot (\mathrm{RTF}_{\mathrm{true}} - 1)$ via Eq. (1-10).
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-**Failure boundary**: Whenever streaming frames overlap, real-time audits must normalize by hop stride $T_{\mathrm{hop}}$; using window length understates the load and can hide queue growth during sustained overload.
+- **(1) True hop-normalized load**: $\mathrm{RTF}_{\mathrm{true}} = \mathbf{1.20} > 1.0$, $\mathrm{RTFx} \approx \mathbf{0.8333\times}$; the system is **not real-time**.
+- **(2) Window-length trap**: Spurious $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} < 1.0$, understating true compute pressure by **$2.5\times$**.
+- **(3) Queue backlog over $60\ \mathrm{s}$**: $\Delta_{\mathrm{q}}(60) = \mathbf{12.0\ \mathrm{s}}$. Whenever frames overlap, real-time audits must normalize by hop $T_{\mathrm{hop}}$ to prevent hidden queue growth.
 
 </details>
 
@@ -765,17 +756,16 @@ Do not forget the **`1`** inside $(1 + N_{\mathrm{look}})$! Even under strict ca
 <details>
 <summary>🔑 Key Step</summary>
 
-Substituting $N_{\mathrm{look}} = 0$ and $N_{\mathrm{look}} = 3$ into Eq. (1-11):
-
-- **Strictly causal ($N_{\mathrm{look}} = 0$)**: Only the current frame must arrive, giving $L_{\mathrm{alg}} = 1 \times 80 = 80.0\ \mathrm{ms}$ and total TTFA $= 80.0 + 35.0 + 60.0 = 175.0\ \mathrm{ms}$.
+Substitute $T_{\mathrm{hop}} = 80\ \mathrm{ms}$, $T_{\mathrm{proc}} = 35\ \mathrm{ms}$, and $L_{\mathrm{net}} = 60\ \mathrm{ms}$ into Eq. (1-11) for $N_{\mathrm{look}} = 0$ ($1$ hop) versus $N_{\mathrm{look}} = 3$ ($4$ hops); the difference $3 T_{\mathrm{hop}}$ isolates pure lookahead penalty.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Three-frame lookahead ($N_{\mathrm{look}} = 3$)**: Waiting for $3$ future frames raises algorithmic latency to $(1 + 3) \times 80 = 320.0\ \mathrm{ms}$ and total TTFA to $320.0 + 35.0 + 60.0 = 415.0\ \mathrm{ms}$.
-- **Pure lookahead overhead**: Three future frames add $3 \times 80 = 240.0\ \mathrm{ms}$ on their own—exceeding the entire causal end-to-end budget.
+- **Strictly causal ($N_{\mathrm{look}} = 0$)**: Algorithmic latency **$80.0\ \mathrm{ms}$**, total TTFA **$175.0\ \mathrm{ms}$**.
+- **Three-frame lookahead ($N_{\mathrm{look}} = 3$)**: Algorithmic latency **$320.0\ \mathrm{ms}$**, total TTFA **$415.0\ \mathrm{ms}$**.
+- **Pure lookahead overhead**: Three future frames add **$240.0\ \mathrm{ms}$** on their own—exceeding the entire causal end-to-end budget.
 
 </details>
 
@@ -795,16 +785,15 @@ Sum serial stages directly, and subtract $200\ \mathrm{ms}$ for excess over huma
 <details>
 <summary>🔑 Key Step</summary>
 
-Summing serial stage budgets via Eq. (1-12):
-
-- **Baseline comparison and speedup**: Cascaded latency totals $300 + 200 + 350 + 220 + 80 = 1{,}150.0\ \mathrm{ms}$ ($950.0\ \mathrm{ms}$ above human pacing). Native full-duplex totals $80 + 100 + 60 + 80 = 320.0\ \mathrm{ms}$ ($120.0\ \mathrm{ms}$ above human pacing), yielding a $1{,}150.0 / 320.0 \approx 3.5938\times$ speedup.
+Sum the five cascaded stages ($300 + 200 + 350 + 220 + 80$) and four native stages ($80 + 100 + 60 + 80$) via Eq. (1-12), subtract $200\ \mathrm{ms}$ from each, take their ratio, then substitute $650\ \mathrm{ms}$ for VAD/EOT.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Sensitivity to conservative endpointing**: Increasing VAD/EOT hangover to $650\ \mathrm{ms}$ lifts cascaded latency to $1{,}500.0\ \mathrm{ms}$, with endpoint waiting alone claiming $650 / 1{,}500 \approx 43.33\%$ of the entire turn delay.
+- **Baseline comparison and speedup**: Cascaded latency totals **$1{,}150.0\ \mathrm{ms}$** (**$950.0\ \mathrm{ms}$** above human pacing), native full-duplex totals **$320.0\ \mathrm{ms}$** (**$120.0\ \mathrm{ms}$** above), yielding a **$3.5938\times$** speedup.
+- **Sensitivity to conservative endpointing**: Raising VAD/EOT hangover to $650\ \mathrm{ms}$ lifts cascaded latency to **$1{,}500.0\ \mathrm{ms}$**, with endpoint waiting claiming **$43.33\%$** ($650 / 1{,}500$).
 
 </details>
 
@@ -812,7 +801,7 @@ Summing serial stage budgets via Eq. (1-12):
 
 #### E01-11: Data-Processing Inequality and Prosodic Information Loss in Plain Text
 
-**Problem**: In §1.4's binary intent channel, literal polarity $W \sim \mathrm{Bernoulli}(0.5)$ combines with independent irony flag $S \sim \mathrm{Bernoulli}(p_{\mathrm{irony}})$ to produce true intent $Y = W \oplus S$ ($H(Y) = 1.0\ \mathrm{bit}$). Full audio $X = (W, A)$ flips $S$ with rate $\epsilon_a$, while ASR transcript $\hat{W}$ drops $A$ and flips $W$ with rate $\epsilon_w$. Using Eq. (1-13), verify: (1) $I(Y; X)$, $I(Y; \hat{W})$, and loss percentage at $p_{\mathrm{irony}} = 0.25$ with $0\%$ noise/WER; (2) $I(Y; \hat{W})$ at $p_{\mathrm{irony}} = 0.50$; (3) whether $I(Y; \hat{W}) \le I(Y; X)$ holds at $p_{\mathrm{irony}} = 0.25, \epsilon_a = 0.10, \epsilon_w = 0.05$.
+**Problem**: In §1.4.3's binary intent channel, literal polarity $W \sim \mathrm{Bernoulli}(0.5)$ combines with independent irony flag $S \sim \mathrm{Bernoulli}(p_{\mathrm{irony}})$ to produce true intent $Y = W \oplus S$ ($H(Y) = 1.0\ \mathrm{bit}$). Full audio $X = (W, A)$ flips $S$ with rate $\epsilon_a$, while ASR transcript $\hat{W}$ drops $A$ and flips $W$ with rate $\epsilon_w$. Using Eq. (1-13), verify: (1) $I(Y; X)$, $I(Y; \hat{W})$, and loss percentage at $p_{\mathrm{irony}} = 0.25$ with $0\%$ noise/WER; (2) $I(Y; \hat{W})$ at $p_{\mathrm{irony}} = 0.50$; (3) whether $I(Y; \hat{W}) \le I(Y; X)$ holds at $p_{\mathrm{irony}} = 0.25, \epsilon_a = 0.10, \epsilon_w = 0.05$.
 
 <details>
 <summary>💡 Hint</summary>
@@ -824,17 +813,16 @@ The trickiest trap is part (3): do **not** write $H(S \mid A) = H_2(\epsilon_a) 
 <details>
 <summary>🔑 Key Step</summary>
 
-Applying binary entropy $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ along Markov chain $Y \to X \to \hat{W}$:
-
-- **(1) Noiseless $0\%$ WER ($p_{\mathrm{irony}} = 0.25$)**: Full speech recovers $(W, S)$ exactly, giving $I(Y; X) = 1.0\ \mathrm{bit}$. Plain text observes only $\hat{W} = W$ (flip rate $0.25$), yielding $I(Y; \hat{W}) = 1 - H_2(0.25) \approx 0.188722\ \mathrm{bit}$—an irreversible loss of $0.811278\ \mathrm{bit}$ ($81.13\%$).
+Use binary entropy $H_2(q) = -q\log_2 q - (1-q)\log_2(1-q)$ and $I(Y; \cdot) = 1 - H(Y \mid \cdot)$ along $Y \to X \to \hat{W}$. In part (3), combine flips ($0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$) for text, and compute Bayes posteriors from $P(A=1)=0.30, P(A=0)=0.70$ for speech.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **(2) Maximal irony ambiguity ($p_{\mathrm{irony}} = 0.50$)**: Here $\hat{W}$ is independent of $Y$, so $I(Y; \hat{W}) = 1 - H_2(0.5) = 0.0\ \mathrm{bit}$ even at $0\%$ WER.
-- **(3) Noisy channel ($\epsilon_a = 0.10, \epsilon_w = 0.05$)**: Effective text flip rate is $0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$, giving $I(Y; \hat{W}) = 1 - H_2(0.275) \approx 0.151452\ \mathrm{bit}$. Because $S$ has non-uniform prior, $P(A=0) = 0.70$ and $P(A=1) = 0.30$ yield $H(S \mid A) \approx 0.398983\ \mathrm{bit}$ and $I(Y; X) \approx 0.601017\ \mathrm{bit}$. DPI holds strictly across all three regimes.
+- **(1) Noiseless $0\%$ WER ($p_{\mathrm{irony}} = 0.25$)**: $I(Y; X) = \mathbf{1.0\ \mathrm{bit}}$, $I(Y; \hat{W}) = 1 - H_2(0.25) \approx \mathbf{0.188722\ \mathrm{bit}}$—an irreversible loss of **$0.811278\ \mathrm{bit}$** (**$81.13\%$**).
+- **(2) Maximal irony ambiguity ($p_{\mathrm{irony}} = 0.50$)**: $\hat{W}$ is independent of $Y$, giving $I(Y; \hat{W}) = \mathbf{0.0\ \mathrm{bit}}$ even at $0\%$ WER.
+- **(3) Noisy channel ($\epsilon_a = 0.10, \epsilon_w = 0.05$)**: $I(Y; \hat{W}) = 1 - H_2(0.275) \approx \mathbf{0.151452\ \mathrm{bit}}$, while $H(S \mid A) \approx 0.398983\ \mathrm{bit}$ gives $I(Y; X) \approx \mathbf{0.601017\ \mathrm{bit}}$. DPI holds strictly across all three regimes.
 
 </details>
 
@@ -854,16 +842,15 @@ Keep the three denominators crisp: absolute drop is plain subtraction (report in
 <details>
 <summary>🔑 Key Step</summary>
 
-Computing Eq. (1-14) metrics and aligning with §1.5's selection matrix:
-
-- **Voice Tax quantification**: From $74.8\%$ to $6.1\%$, the absolute drop is $68.7$ percentage points, retention is $6.1 / 74.8 \approx 8.16\%$, and relative Voice Tax is $(74.8 - 6.1) / 74.8 \approx 91.84\%$. Against the $10.0\%$ low-latency plateau, the absolute drop remains $64.8$ percentage points.
+Substitute $A_{\mathrm{text}} = 74.8\%$ and $A_{\mathrm{voice}} = 6.1\%$ (plus the $10.0\%$ plateau) into Eq. (1-14) for absolute drop, retention $A_{\mathrm{voice}}/A_{\mathrm{text}}$, and relative tax $\eta_{\mathrm{tax}}$, then match each workload's primary constraint to §1.5.1.
 
 </details>
 
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Workload recommendations**: (a) **Regulated banking Q&A** prioritizes factual reasoning and auditability, favoring **Paradigm A (Cascaded) or frozen/decoupled Paradigm E (Thinker–Talker)**; (b) **Ultra-low-latency empathetic companionship** centers on natural barge-in and $200\ \mathrm{ms}$ pacing, favoring **Paradigm D (Moshi-class full-duplex time-depth)**; (c) **On-device live audiovisual assistant** balances synchronized audio-video perception, intelligence, and edge memory, favoring **Paradigm E (MiniCPM-o 4.5-class edge TDM Thinker–Talker)**.
+- **Voice Tax quantification**: Absolute drop **$68.7\ \mathrm{pp}$**, retention **$8.16\%$** ($6.1 / 74.8$), and relative Voice Tax **$91.84\%$**; against the $10.0\%$ low-latency plateau, the absolute drop remains **$64.8\ \mathrm{pp}$**.
+- **Workload recommendations**: (a) **Regulated banking Q&A** favors **Paradigm A (Cascaded) or frozen/decoupled Paradigm E (Thinker–Talker)** for factual reasoning and auditability; (b) **Ultra-low-latency empathetic companionship** favors **Paradigm D (Moshi-class full-duplex time-depth)** for natural barge-in and $200\ \mathrm{ms}$ pacing; (c) **On-device live audiovisual assistant** favors **Paradigm E (MiniCPM-o 4.5-class edge TDM Thinker–Talker)** for synchronized AV perception, reasoning, and bounded memory.
 
 </details>
 

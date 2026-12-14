@@ -807,7 +807,7 @@ def run_all_experiments() -> dict[str, dict[str, Any]]:
 
 def _fallback_main(argv: Sequence[str] | None = None) -> int:
     """Pure stdlib argparse fallback CLI (zero dependency on ch00.cli_runner)."""
-    parser = argparse.ArgumentParser(prog="ch13", description="Chapter 14 zero-GPU experiments (E14-01..E14-16)")
+    parser = argparse.ArgumentParser(prog="ch14", description="Chapter 14 zero-GPU experiments (E14-01..E14-16)")
     parser.add_argument("--list", action="store_true", help="List E14-01..E14-16 without executing.")
     parser.add_argument("-e", "--exercise", action="append", help="Exercise ID(s), comma-separated or repeatable.")
     parser.add_argument("--tier", action="append", help="Filter by tier 1..4.")

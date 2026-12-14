@@ -27,8 +27,8 @@
 
 | 编号与类别 | Top-10 商用洁净语料（见 §1A） | 编号与类别 | Top-10 防饱和必跑基准（见 §1B） |
 | :--- | :--- | :--- | :--- |
-| `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（1M h 25 欧语 CC-BY-4.0） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
-| `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v25**（300+ 语种 CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
+| `D01` / `D03` | **YODAS v3**（1.1M h 48 kHz CC-BY-3.0）与 **Granary**（ASR ~643k h / AST ~351k h，不可相加，25 欧语 CC-BY-3.0/4.0） | `B50` / `B67` | **Open ASR 9 集（含 `URGENT24`）** 与 **URGENT 2026 SE 挑战赛**（取代 VoiceBank） |
+| `D07` / `D11` | **LibriHeavy**（50k h 含标点 CC-BY-4.0）与 **Common Voice v25**（290 语种 CC0） | `B02` / `B03` | **MMAU-Pro**（49 技能）与 **MMAR**（四层深度声学推理，抗饱和） |
 | `D15` / `D24` | **AISHELL-1**（Apache-2.0 普通话）与 **LibriTTS-R/P**（24 kHz CC-BY-4.0 洁净 TTS） | `B06` / `B07` | **HalluAudio**（三模态幻觉）与 **VoiceGiraffe**（113 h 小时级长音频理解） |
 | `D21` / `D40` | **Emilia-YODAS**（114k h CC-BY-4.0，须隔离原版）与 **DuplexChat**（415k h 清单 MIT，不分发音频） | `B10` / `B38` | **Audio MultiChallenge**（多轮口语记忆）与 **Full-Duplex-Bench v3**（打断+工具调用） |
 | `D51` / `D57` | **UltraVoice**（830 h MIT 风格对话）与 **FSD50K**（自托管事件库，须按条滤除 NC） | `B44` / `B61` | **$\tau^3$-Voice**（企业合规语音智能体）与 **TTSDS2**（五轴分布距 $\rho=0.67$，辅以 `B71` ASVspoof 5） |
@@ -39,7 +39,7 @@
 
 > **立项前 30 秒速判原则**：开源仓库根目录的 `MIT` 或 `Apache-2.0` 仅覆盖代码层，商用必须同时查清四层许可（完整 `L01`–`L25` 详表见 §3.3）。
 >
-> - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2`、`pyannote 3.1`（HF 门控可商用）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`DuplexChat`、`UltraVoice`。
+> - **绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）**：`Qwen3-ASR-1.7B`、`Parakeet-TDT v2/v3`、`Canary-Qwen-2.5B`、`Cohere Transcribe 2`、`Granite 5.0 TurboCTC`、`Qwen3-TTS-12Hz`、`CosyVoice 3`、`NeuCodec`、`Mimi`、`Qwen3-Omni-30B-A3B`、`Streaming Sortformer v2`、`pyannote 3.1`（HF 门控可商用）、`Silero VAD v5`、`Smart-Turn v3`、`AudioSeal`/`WavMark`/`SilentCipher`、`Emilia-YODAS`（隔离原版）、`DuplexChat`（MIT 清单、不分发音频，须另核源播客）、`UltraVoice`。
 > - **黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）**：`Gemma 4`（仅 `E2B`/`E4B`/`12B Unified` 支持音频，见 `L02`）、`LFM2/3`（`≤$10M` 营收，`L15`）、`Stable Codec/Audio`（`<$1M ARR`，`L17`）、`Baichuan-Omni-1.5`（`<1M DAU`，`L10`）、`livekit/turn-detector`（绑定 LiveKit 框架，`L07`）、`HunyuanVideo-Foley`（排除 EU/UK/KR，`L18`）、`sam-audio`（SAM License，`L13`）。
 > - **红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）**：原版 `Emilia` 101k 传染权重（`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`LLaSE-G1`，`L05`）、`Voxtral-4B-TTS`（EARS NC，`L03`）、`Qwen2.5-Omni-3B`（`L01`）、`WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL`（`L24`）、`Seed-VC`（`GPL-3.0` 强传染，`L23`）、`Unsloth Studio UI`（`AGPL-3.0`，`L09`）、`LivePortrait` 默认 `InsightFace`（`L11`）、`asvspoof5`/`dynamic-superb`（无根 LICENSE，`L14`）。
 
@@ -103,7 +103,7 @@
 | 编号 | 数据集名称 | 权威出处（arXiv / DOI / URL） | 规模与语种 / 采样率 | 交互模态与核心标注 | 精确许可与商用边界 | 已知陷阱、污染与漂移警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D40** | **DuplexChat** | `arXiv:2607.04941`（东京大学 / AIST） | **415,357 h**（EN 282,634 h + JA 132,723 h） | 野生播客说话人分离构造的超大规模双轨全双工时间戳清单 | **时间戳清单 MIT（不分发音频；底层播客须逐源核验商用权）** | 规模达 Fisher 200 倍；仅分发元数据指针且分离偶有串音 |
-| **D41** | **Seamless Interaction** | `arXiv:2506.22554`（Meta AI） | **>4,000 h**（4,000+ 参与者）；EN | 面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注 | **Meta 研究许可（非商用 / 门控）** | 多模态社交交互与数字人驱动标杆（见正文第 9、17 章） |
+| **D41** | **Seamless Interaction** | `arXiv:2506.22554`（Meta AI） | **>4,000 h**（4,000+ 参与者）；EN | 面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注 | **Meta 研究许可（非商用 / 门控）** | 多模态社交交互与数字人驱动标杆（见正文第 11、18 章） |
 | **D42** | **WildTurn** | `arXiv:2608.28630` | **~2,981 h** 真实立体声对话；EN | 面对面与电话多轮对话，标注主动/被动轮次与回馈词风格 | 开放研究（核验代码/HF 发布页协议） | 弥合棚录 Fisher/CANDOR 与野外主动轮次交互鸿沟 |
 | **D43** | **Fisher English** | Cieri et al., LREC 2004 ([LDC2004S13](https://catalog.ldc.upenn.edu/LDC2004S13) + [LDC2005S13](https://catalog.ldc.upenn.edu/LDC2005S13)) | **~1,960 h**（~11,699 通双轨电话）；EN；**8 kHz** | 自发双轨电话对话；`Moshi` 与 `dGSLM` 奠基预训练语料 | **LDC 付费成员许可（受限）** | 8 kHz 窄带电话音质；衍生权重商用再分发须核查 LDC 条款 |
 | **D44** | **Switchboard-1** | Godfrey et al., ICASSP 1992（`LDC97S62`） | **~260 h**（~2,400 通双轨电话）；EN；**8 kHz** | 自发电话对话，含详尽不流畅、回馈词与轮次边界精标 | **LDC 付费成员许可（受限）** | 经典轮次预测（VAP）基准；1990 年代窄带电话声道 |
@@ -153,7 +153,7 @@
 | 编号 | 数据集名称 | 权威出处（arXiv / DOI / URL） | 规模与语种 / 领域 | 声学域与核心标注 | 精确许可与商用边界 | 已知陷阱、污染与漂移警示 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D80** | **Speech Accessibility Project (SAP)** | `arXiv:2507.22047`（SAP-240430，UIUC；一作 X. Zheng） | **~415 h**，**524** 位受试者；EN 构音障碍语音 | **5 类病因**：帕金森（~73.4%）、唐氏综合征、渐冻症、脑瘫、脑卒中 | **严格 UIUC / 行业伦理 DUA**（不可再分发与声纹滥用） | 无障碍临床 ASR 黄金语料；须守临床伦理合规 |
-| **D81** | **Bridge2AI-Voice v2.0** | NIH Bridge2AI-Voice；评测见 MARVEL `2508.20717` | [v2.0.0](https://physionet.org/content/b2ai-voice/2.0.0/) 含 442 名参与者、19,271 段录音的衍生特征 | 覆盖神经退行（帕金森）、抑郁、喉部与呼吸病理筛查 | **严格 NIH / PhysioNet 临床伦理 DUA** | 涉及医疗器械法规边界（见正文第 16、18 章），不可越权诊断 |
+| **D81** | **Bridge2AI-Voice v2.0** | NIH Bridge2AI-Voice；评测见 MARVEL `2508.20717` | [v2.0.0](https://physionet.org/content/b2ai-voice/2.0.0/) 含 442 名参与者、19,271 段录音的衍生特征 | 覆盖神经退行（帕金森）、抑郁、喉部与呼吸病理筛查 | **严格 NIH / PhysioNet 临床伦理 DUA** | 涉及医疗器械法规边界（见正文第 17、19 章），不可越权诊断 |
 | **D82** | **BirdSet** | `arXiv:2403.10380`；HF `DBD-research-group/BirdSet` | **>6,800 h** 训练（>520k 聚焦录音）+ **>400 h** 声景评估；**~10,000** 鸟类物种 | 大规模生物声学分类，显式评测聚焦录音→野外声景协变量偏移 | 数据 **CC-BY-NC-4.0**（已滤除 `CC-ND`）；代码 **BSD-3-Clause** | 与 `BEANS-Next` 构成第 19 章生物声学域偏移双柱 |
 | **D83** | **SwitchLingua** | `arXiv:2506.00087` | 大规模多语语码转换语音库；多语种 | 跨语种句内/句间自然语码转换 ASR 与理解 | 开放研究（核验发布页许可） | 评估多语模型避免强语言吞并弱语言的必测语料 |
 | **D84** | **CS-Dialogue** | `arXiv:2502.18913` | **104 h** 中英自发语码转换对话；ZH-EN | 真实中英混说对话转写与声调/语码切换分析 | 开放研究（核验发布页许可） | 聚焦中英混合口语，避免纯朗读式人工拼接失真 |
@@ -400,7 +400,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 | 神经编解码器（因果性） | 帧率 / 码率 | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **MOSS-Audio-Tokenizer**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
+| **MOSS-Audio-Tokenizer (16-cb)**（因果 80 ms） | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | —（Apache-2.0，`2602.10934`） |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)**（因果） | 12.5 Hz / 2.20 kbps | 自报 3.21，[MOSS 表 2 重测 3.19](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | —（Apache-2.0） |
 | **Mimi (16 / 8 / 6-cb 三口径)**（因果） | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / —（CC-BY-4.0） |
 | **X-Codec 2.0 (FSQ 65536)**（非因果） | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | 2.47（HuBERT-L；权重 NC `L05`） |
@@ -416,7 +416,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Qwen3.5-Omni-Plus**（闭源） | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 | 83.7（w/ audio）；MMSU 82.8 |
 | **Gemini 3.1 Pro (Preview)**（闭源） | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | —（Gemini 3 Pro: **88.6** w/o sub） |
-| **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / — | — | — | 8 集均 77.97；Audio MC 41.15；Big Bench Audio **98.30**；MMSU **79.03** |
+| **Step-Audio-R1.5 (32B)**（闭源） | 77.9 / — | — / **98.30** | — | — | 8 集均 77.97；Audio MC 41.15；MMSU **79.03** |
 | **Step-Audio-R1**（开源） | 77.7 / — | — / **98.7** | — | — | 开源音频推理早期标杆 |
 | **Qwen3-Omni-30B-A3B-Thinking**（开源） | 75.4（Inst 77.5）/ 66.4 | 88.8（Inst 85.5）/ — | Think —, Inst 54.0 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5（w/o sub）；闭源 Flash 报 77.6 / 89.5；Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)**（开源） | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1)（Short w/ audio）；端侧全双工主力 |
@@ -459,7 +459,7 @@ def coverage_diagnostic(item_ids, predictions, correct):
 
 ### 3.1 `SOURCES.lock.json` 分类架构与五级许可拉取策略
 
-上游锁表 [`SOURCES.lock.json`](../SOURCES.lock.json) 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 为准。同步实施**五级许可门禁**：`permissive`、`weak_copyleft`、**`strong_copyleft`**（默认拒绝稀疏检出，专防 GPL-3.0 强传染）、`non_commercial_research` 与 `closed_api_metadata_only`。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。
+上游锁表 [`SOURCES.lock.json`](../SOURCES.lock.json) 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 [`THIRD_PARTY.md`](../THIRD_PARTY.md) 为准。同步实施**五级许可门禁**：`permissive`、`weak_copyleft`、**`strong_copyleft`**（默认拒绝稀疏检出，专防 GPL-3.0 / AGPL-3.0 强传染）、`non_commercial_research` 与 `closed_api_metadata_only`。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。
 
 须严格区分“源码只读检出许可”与“商业生产部署许可”：`open-mmlab/Amphion` 与 `KwaiVGI/LivePortrait` 的源码树本身均为 MIT，因此在只读源码检出层归属 `permissive`；但若商用其配套 `Emilia` 权重（见 `L05`）或内嵌 `InsightFace` 检测器（见 `L11`），仍将触发非商用传染陷阱。
 

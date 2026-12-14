@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
-<title>手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<title>手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html" class="active">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -491,7 +491,7 @@ window.MathJax = {
   <main class="main" id="main-content" tabindex="-1">
     
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</span>
       <span class="lang-pill">
         <a href="../../site_en/research/06_benchmarks_errata_and_licenses.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
@@ -575,13 +575,13 @@ window.MathJax = {
 <tbody>
 <tr>
 <td style="text-align: left;"><code>D01</code> / <code>D03</code></td>
-<td style="text-align: left;"><strong>YODAS v3</strong>（1.1M h 48 kHz CC-BY-3.0）与 <strong>Granary</strong>（1M h 25 欧语 CC-BY-4.0）</td>
+<td style="text-align: left;"><strong>YODAS v3</strong>（1.1M h 48 kHz CC-BY-3.0）与 <strong>Granary</strong>（ASR ~643k h / AST ~351k h，不可相加，25 欧语 CC-BY-3.0/4.0）</td>
 <td style="text-align: left;"><code>B50</code> / <code>B67</code></td>
 <td style="text-align: left;"><strong>Open ASR 9 集（含 <code>URGENT24</code>）</strong> 与 <strong>URGENT 2026 SE 挑战赛</strong>（取代 VoiceBank）</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>D07</code> / <code>D11</code></td>
-<td style="text-align: left;"><strong>LibriHeavy</strong>（50k h 含标点 CC-BY-4.0）与 <strong>Common Voice v25</strong>（300+ 语种 CC0）</td>
+<td style="text-align: left;"><strong>LibriHeavy</strong>（50k h 含标点 CC-BY-4.0）与 <strong>Common Voice v25</strong>（290 语种 CC0）</td>
 <td style="text-align: left;"><code>B02</code> / <code>B03</code></td>
 <td style="text-align: left;"><strong>MMAU-Pro</strong>（49 技能）与 <strong>MMAR</strong>（四层深度声学推理，抗饱和）</td>
 </tr>
@@ -610,7 +610,7 @@ window.MathJax = {
 <blockquote>
 <p><strong>立项前 30 秒速判原则</strong>：开源仓库根目录的 <code>MIT</code> 或 <code>Apache-2.0</code> 仅覆盖代码层，商用必须同时查清四层许可（完整 <code>L01</code>–<code>L25</code> 详表见 §3.3）。</p>
 <ul>
-<li><strong>绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）</strong>：<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code>、<code>Canary-Qwen-2.5B</code>、<code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-TTS-12Hz</code>、<code>CosyVoice 3</code>、<code>NeuCodec</code>、<code>Mimi</code>、<code>Qwen3-Omni-30B-A3B</code>、<code>Streaming Sortformer v2</code>、<code>pyannote 3.1</code>（HF 门控可商用）、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、<code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code>、<code>Emilia-YODAS</code>（隔离原版）、<code>DuplexChat</code>、<code>UltraVoice</code>。</li>
+<li><strong>绿灯直用（Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0）</strong>：<code>Qwen3-ASR-1.7B</code>、<code>Parakeet-TDT v2/v3</code>、<code>Canary-Qwen-2.5B</code>、<code>Cohere Transcribe 2</code>、<code>Granite 5.0 TurboCTC</code>、<code>Qwen3-TTS-12Hz</code>、<code>CosyVoice 3</code>、<code>NeuCodec</code>、<code>Mimi</code>、<code>Qwen3-Omni-30B-A3B</code>、<code>Streaming Sortformer v2</code>、<code>pyannote 3.1</code>（HF 门控可商用）、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、<code>AudioSeal</code>/<code>WavMark</code>/<code>SilentCipher</code>、<code>Emilia-YODAS</code>（隔离原版）、<code>DuplexChat</code>（MIT 清单、不分发音频，须另核源播客）、<code>UltraVoice</code>。</li>
 <li><strong>黄灯核门槛（营收 / DAU / 框架 / 地域 / 子集限制）</strong>：<code>Gemma 4</code>（仅 <code>E2B</code>/<code>E4B</code>/<code>12B Unified</code> 支持音频，见 <code>L02</code>）、<code>LFM2/3</code>（<code>≤$10M</code> 营收，<code>L15</code>）、<code>Stable Codec/Audio</code>（<code>&lt;$1M ARR</code>，<code>L17</code>）、<code>Baichuan-Omni-1.5</code>（<code>&lt;1M DAU</code>，<code>L10</code>）、<code>livekit/turn-detector</code>（绑定 LiveKit 框架，<code>L07</code>）、<code>HunyuanVideo-Foley</code>（排除 EU/UK/KR，<code>L18</code>）、<code>sam-audio</code>（SAM License，<code>L13</code>）。</li>
 <li><strong>红灯商用禁入（NC 传染 / GPL 强传染 / 缺 LICENSE）</strong>：原版 <code>Emilia</code> 101k 传染权重（<code>F5-TTS</code>/<code>Spark-TTS</code>/<code>X-Codec 2.0</code>/<code>LLaSE-G1</code>，<code>L05</code>）、<code>Voxtral-4B-TTS</code>（EARS NC，<code>L03</code>）、<code>Qwen2.5-Omni-3B</code>（<code>L01</code>）、<code>WenetSpeech</code>/<code>Expresso</code>/<code>EARS</code>/<code>AudioSkills-XL</code>（<code>L24</code>）、<code>Seed-VC</code>（<code>GPL-3.0</code> 强传染，<code>L23</code>）、<code>Unsloth Studio UI</code>（<code>AGPL-3.0</code>，<code>L09</code>）、<code>LivePortrait</code> 默认 <code>InsightFace</code>（<code>L11</code>）、<code>asvspoof5</code>/<code>dynamic-superb</code>（无根 LICENSE，<code>L14</code>）。</li>
 </ul>
@@ -1031,7 +1031,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>&gt;4,000 h</strong>（4,000+ 参与者）；EN</td>
 <td style="text-align: left;">面对面高清音视频双人对话，含头部/视线/表情/手势与轮次标注</td>
 <td style="text-align: left;"><strong>Meta 研究许可（非商用 / 门控）</strong></td>
-<td style="text-align: left;">多模态社交交互与数字人驱动标杆（见正文第 9、17 章）</td>
+<td style="text-align: left;">多模态社交交互与数字人驱动标杆（见正文第 11、18 章）</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D42</strong></td>
@@ -1423,7 +1423,7 @@ window.MathJax = {
 <td style="text-align: left;"><a href="https://physionet.org/content/b2ai-voice/2.0.0/">v2.0.0</a> 含 442 名参与者、19,271 段录音的衍生特征</td>
 <td style="text-align: left;">覆盖神经退行（帕金森）、抑郁、喉部与呼吸病理筛查</td>
 <td style="text-align: left;"><strong>严格 NIH / PhysioNet 临床伦理 DUA</strong></td>
-<td style="text-align: left;">涉及医疗器械法规边界（见正文第 16、18 章），不可越权诊断</td>
+<td style="text-align: left;">涉及医疗器械法规边界（见正文第 17、19 章），不可越权诊断</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>D82</strong></td>
@@ -2747,7 +2747,7 @@ window.MathJax = {
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer</strong>（因果 80 ms）</td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (16-cb)</strong>（因果 80 ms）</td>
 <td style="text-align: center;">12.5 Hz / 2.00 kbps</td>
 <td style="text-align: center;"><strong>3.41</strong></td>
 <td style="text-align: center;"><strong>0.96</strong></td>
@@ -2837,10 +2837,10 @@ window.MathJax = {
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1.5 (32B)</strong>（闭源）</td>
 <td style="text-align: center;">77.9 / —</td>
-<td style="text-align: center;">— / —</td>
+<td style="text-align: center;">— / <strong>98.30</strong></td>
 <td style="text-align: center;">—</td>
 <td style="text-align: center;">—</td>
-<td style="text-align: left;">8 集均 77.97；Audio MC 41.15；Big Bench Audio <strong>98.30</strong>；MMSU <strong>79.03</strong></td>
+<td style="text-align: left;">8 集均 77.97；Audio MC 41.15；MMSU <strong>79.03</strong></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Step-Audio-R1</strong>（开源）</td>
@@ -2999,7 +2999,7 @@ window.MathJax = {
 <h2 id="sec-3">3. 开源仓库四层许可审计与二十五类高危陷阱（<code>L01</code>–<code>L25</code>，<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>在语音与全模态开源生态中，仅凭 GitHub 根目录的 <code>LICENSE</code> 徽章判断商用合规性极易导致法务风险。本仓库 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>codes/chapters/ch00/SOURCES.lock.json</code></a> 配套离线核验与按需稀疏拉取工具 <a href="../../codes/chapters/ch00/upstream/fetch_upstreams.py"><code>upstream/fetch_upstreams.py</code></a>，对全书登记的上游仓库统一执行<strong>四层边界审计</strong>：<strong>① 代码许可 × ② 权重许可 × ③ 上游训练数据遗传条款 × ④ 内嵌第三方依赖许可</strong>。</p>
 <h3 id="sec-3-1">3.1 <code>SOURCES.lock.json</code> 分类架构与五级许可拉取策略</h3>
-<p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。同步实施<strong>五级许可门禁</strong>：<code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code></strong>（默认拒绝稀疏检出，专防 GPL-3.0 强传染）、<code>non_commercial_research</code> 与 <code>closed_api_metadata_only</code>。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
+<p>上游锁表 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 覆盖从编解码器到临床生物声学的九大分类（Cat 1–Cat 9），实时仓数与 40 位提交 SHA 以锁表及 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a> 为准。同步实施<strong>五级许可门禁</strong>：<code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code></strong>（默认拒绝稀疏检出，专防 GPL-3.0 / AGPL-3.0 强传染）、<code>non_commercial_research</code> 与 <code>closed_api_metadata_only</code>。默认稀疏检出仅拉取源码并屏蔽 42 类权重与数据后缀。</p>
 <p>须严格区分“源码只读检出许可”与“商业生产部署许可”：<code>open-mmlab/Amphion</code> 与 <code>KwaiVGI/LivePortrait</code> 的源码树本身均为 MIT，因此在只读源码检出层归属 <code>permissive</code>；但若商用其配套 <code>Emilia</code> 权重（见 <code>L05</code>）或内嵌 <code>InsightFace</code> 检测器（见 <code>L11</code>），仍将触发非商用传染陷阱。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 24（分类编号 / 领域分类）"><table>
 <thead>
@@ -3598,7 +3598,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

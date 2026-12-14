@@ -7,9 +7,9 @@ Textbook anchors: Chapter 13 (§13.1.2–§13.1.4, §13.2.2–§13.2.3, §13.5.1
 Equations (13-1)–(13-8) and (13-22)–(13-23).
 
 Epistemic scope:
-  - [Exact Algorithm]: Roofline ridge & GEMM arithmetic intensity (Eq. 13-1, 12-2),
+  - [Exact Algorithm]: Roofline ridge & GEMM arithmetic intensity (Eq. 13-1, 13-2),
     HBM concurrency ceiling (Eq. 13-3), dual-stream Thinker–Talker binary VRAM budget
-    (Eq. 13-4), hop-normalized RTF/TTFA & speculative codec speedup (Eq. 13-5, 12-6),
+    (Eq. 13-4), hop-normalized RTF/TTFA & speculative codec speedup (Eq. 13-5, 13-6),
     inter-stage hidden-state IPC bandwidth (Eq. 13-7), sliding-window KV hysteresis
     eviction & exact RoPE suffix position shift invariance (Eq. 13-23).
   - [Stylized Model]: Single-GPU 132-SM spatial partitioning & 3-lane SLO throughput
@@ -63,7 +63,7 @@ def linear_prefill_decode_roofline(
     peak_tflops: float = 989.0,
     hbm_bw_tb_s: float = 3.35,
 ) -> dict[str, float | str]:
-    """[Exact Algorithm] Exact GEMM Roofline arithmetic intensity for Y = X W^T (Ch. 13 §13.1.2, Eq. 13-1–12-2).
+    """[Exact Algorithm] Exact GEMM Roofline arithmetic intensity for Y = X W^T (Ch. 13 §13.1.2, Eq. 13-1–13-2).
 
     Why streaming decode hits the HBM wall: for B=1 decode (`M=1`), intensity I ~ 2/b_w = 1 FLOP/B
     against H100's 295 FLOP/B FP16 ridge, leaving >99.6% of Tensor Cores idle waiting on HBM reads.

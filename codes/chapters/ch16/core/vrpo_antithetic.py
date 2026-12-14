@@ -1,7 +1,7 @@
 """Chapter 16 VRPO (Variance-Reduced Preference Optimization) for discrete diffusion ELBOs.
 
 Textbook anchors:
-    - Chapter 16 §16.4.1: Nonlinear Jensen bias in DPO-ELBO, exact analytical policy gradients,
+    - Chapter 16 §16.3.3: Nonlinear Jensen bias in DPO-ELBO, exact analytical policy gradients,
                           optimal n_mask=1 budget allocation & antithetic (tau, 1-tau) pairing
                           — Eq. (16-18)–(16-23)
 
@@ -54,7 +54,7 @@ def vrpo_elbo_dpo_loss_and_grad(
 ) -> dict[str, float | np.ndarray]:
     """[Exact Algorithm] Discrete-diffusion DPO-ELBO loss & exact analytical policy gradients.
 
-    Anchors: Chapter 16 §16.4.1, Eq. (16-19)–(16-21).
+    Anchors: Chapter 16 §16.3.3, Eq. (16-19)–(16-21).
 
     Parameters
     ----------
@@ -154,7 +154,7 @@ def vrpo_variance_reduction_audit(
 ) -> dict[str, float]:
     """[Mechanistic Toy] Empirically verify VRPO (DIFFA-2, 2601.23161) variance & Jensen-bias cut.
 
-    Anchors: Chapter 16 §16.4.1, Eq. (16-18), Eq. (16-22)–(16-23).
+    Anchors: Chapter 16 §16.3.3, Eq. (16-18), Eq. (16-22)–(16-23).
     Under fixed forward-pass budget N = n_tau * n_mask = budget_n, compares:
       1. Naive allocation: (n_tau = 1, n_mask = budget_n)
       2. Optimal VRPO allocation: (n_tau = budget_n, n_mask = 1)

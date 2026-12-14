@@ -1,7 +1,7 @@
 """Zero-external-dependency CLI runner shared by all 23 zero-GPU chapter suites.
 
 Provides a unified, beginner-friendly command-line interface across every chapter
-and appendix experiment runner (`ch00`..`ch18` incl. `ch10a`, `appendix_a`..`appendix_c`)
+and appendix experiment runner (`ch00`..`ch19`, `appendix_a`..`appendix_c`)
 using only the Python standard library.
 
 Standard CLI flags supported by every chapter using this module:

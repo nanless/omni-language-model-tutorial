@@ -6,7 +6,7 @@
 
 | 主题域 | 核心条目 | 主责章节 | 覆盖状态 | 零 GPU 内核 / 上游参考 |
 |---|---|---|---|---|
-| 数学与深度学习预备 | 采样/SQNR、dB、Softmax/CE/KL、STFT/Mel、Conv1D 感受野、自/交叉注意力与 GQA、RoPE/TMRoPE、VQ/RVQ/FSQ、CTC、Delay Pattern、OT-CFM/CFG | 第 0 章 | `本仓库可运行基线` | `ch00/core/math_foundations.py`（`E00-01`～`E00-16`）+ HB-05 |
+| 数学与深度学习预备 | 采样/SQNR、dB、Softmax/CE/KL、STFT/Mel、Conv1D 感受野、自/交叉注意力与 GQA、1D RoPE（另索引第 3～6 章关卡 2a/2b） | 第 0 章 | `本仓库可运行基线` | `ch00/core/math_foundations.py`（`E00-01`～`E00-08`）+ HB-05 |
 | 问题定义、速率失配与六大范式 | 采样率→token 速率阶梯、$O(T^2)$ 算力膨胀、六范式架构与成本预算、语音税 | 第 1 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch01/core/`（`E01-01`～`E01-12`）+ HB-05 |
 | 听觉前端与 SSL | STFT/Mel、wav2vec 2.0、HuBERT、WavLM、Whisper 编码器、BEATs/EAT/Dasheng/AuT、5 类投影器 | 第 2 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch02/core/` + Lab 1 + `SOURCES.lock.json` Cat 1 |
 | 神经编解码器与声码器 | EnCodec、DAC、Mimi、SpeechTokenizer、X-Codec 2.0、NeuCodec、MOSS-Audio-Tokenizer、FocalCodec/ZipCodec、Qwen-TTS-12Hz、Code2Wav | 第 3 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch03/core/` + Lab 1 + HB-01 |
@@ -15,10 +15,10 @@
 | 语音合成、编辑变声与发声 | VALL-E、CosyVoice 2/3、Qwen3-TTS、Pocket TTS、Higgs Audio、F5-TTS、Step-Audio-EditX、Seed-VC、前 TTS 文本卫生、CAPT 发音评测 | 第 6 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch06/core/` + Lab 3 + HB-02 + Cat 9 |
 | 通用音频理解、SER 与推理 | CLAP、SALMONN、Qwen2-Audio、Audio Flamingo 3/Next、MiDashengLM、Emotion2Vec、Step-Audio-R1/R1.5、音频机理可解释性（AudioSAE） | 第 7 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch07/core/` + HB-02 |
 | 音乐、音效、原生 AV 与分离 | AudioLDM 2、MusicGen、YuE/YuE2、ACE-Step 1.5、DiffRhythm 2、MMAudio、HunyuanVideo-Foley、LTX-2、Meta SAM Audio | 第 8 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch08/core/` + Lab 3 + HB-02 |
+| 音频数据工程与多模态预训练 | Emilia-Pipe/Emilia-YODAS/YODAS v3、去重与基准防污染、四模态联合预训练课程、Lhotse/WebDataset 打包、遗忘抑制 | 第 9 章 | `本仓库可运行基线` + `外部参考实现` | 已实现独立 `ch09/core/data_pretraining.py`（`E09-01`～`E09-08` + CLI `E09-09`～`E09-12`）+ HB-03 + HB-07 + Cat 4 |
+| 多模态微调、偏好与音频 RL | 阶段化多模态 SFT、DPO/SimPO/KTO、GRPO/GSPO/DAPO、DiffRO、MGRD、Audio RLHF（Step-R1.5）、DuplexPO | 第 10 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 5 + HB-03 + HB-07 |
 | 全双工对话与轮次控制 | L0–L3 分级、五态机、Moshi、PersonaPlex、MiniCPM-o 4.5、DuplexSLA/AdaptDuplex/Self-Listening、Smart-Turn v3/Deepgram Flux、回馈词分辨 | 第 11 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch11/core/` + Lab 4 + HB-04 |
 | Voice Agent 系统工程 | WebRTC/SIP、V2V 延迟分解、异步工具与 MCP 协议、打断回滚、Gander 小脑-大脑、亚百毫秒记忆、客户端/蓝牙 HFP 陷阱、`$/min` 经济学 | 第 12 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch12/core/` + Lab 4 + HB-04 + HB-07 |
-| 音频数据工程与多模态预训练 | Emilia-Pipe/Emilia-YODAS/YODAS v3、去重与基准防污染、四模态联合预训练课程、Lhotse/WebDataset 打包、遗忘抑制 | 第 9 章 | `本仓库可运行基线` + `外部参考实现` | 复用 `ch10/core/` 数据管线核 + HB-03 + HB-07 + Cat 4 |
-| 多模态微调、偏好与音频 RL | 阶段化多模态 SFT、DPO/SimPO/KTO、GRPO/GSPO/DAPO、DiffRO、MGRD、Audio RLHF（Step-R1.5）、DuplexPO | 第 10 章 + 附录 C | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch10/core/` + Lab 5 + HB-03 + HB-07 |
 | 流式推理、蒸馏与端侧 | vLLM-Omni/SGLang-Omni/VoxServe、Speculative Listening、少步 MeanFlow/LSD、动态剪枝、异构量化（T-Mimi）、llama.cpp-omni | 第 13 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch13/core/` + Lab 6 + HB-04 + HB-07 |
 | 评测、榜单与选型 | 7 组同口径 SOTA 矩阵、88 语料与 88 基准、四条评测红线、Audio-LLM 裁判陷阱、L01–L25 四层许可与帕累托选型树 | 第 14 章 | `本仓库可运行基线` + `原理与选型` | 已实现 `ch14/core/` + HB-06 + `2026-12.json` |
 | 空间音频与阵列前端衔接 | 麦克风阵列前端-Codec 相位耦合、SE-ASR 失配、MossFormer2/AnyEnhance/LLaSE-G1/UniPASE、FOA 空间 LLM、助听器延迟墙 | 第 15 章 | `本仓库可运行基线` + `外部参考实现` | 已实现 `ch15/core/` + Lab 6 + Cat 9 + 姊妹书联动 |

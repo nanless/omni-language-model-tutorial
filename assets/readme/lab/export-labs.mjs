@@ -42,9 +42,9 @@ const LABS = [
   { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html"] },
   { id: "lab02", file: "lab02_delay_pattern_tmrope.html", modelVar: "Lab2", hasAudio: false, sitePages: ["index.html", "04_multistream-omni-architectures.html"] },
   { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, sitePages: ["index.html", "06_tts-speech-generation.html"] },
-  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
-  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "11_sft-preference-and-audio-rl.html"] },
-  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "12_streaming-serving-edge.html", "14_spatial-array-enhancement-bridge.html"] },
+  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, sitePages: ["index.html", "00a_quickstart.html", "11_full-duplex-dialogue.html"] },
+  { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, sitePages: ["index.html", "10_sft-preference-and-audio-rl.html"] },
+  { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, sitePages: ["index.html", "13_streaming-serving-edge.html", "15_spatial-array-enhancement-bridge.html"] },
 ];
 
 function stripTags(html) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -509,8 +509,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -598,7 +598,7 @@ window.MathJax = {
 </ol>
 <h3 id="sec-17-1-2">17.1.2 Four Core Audio Attack Vectors: From VoiceJailbreak to Concurrent Ambient Injection</h3>
 <blockquote>
-<p><strong>⚠️ Acronym Collision Warning (<code>ASR</code> vs. <code>ASR_atk</code>)</strong>: Throughout Chapters 1–15 and §17.5, <code>ASR</code> means <strong>Automatic Speech Recognition</strong>. Security papers also abbreviate <strong>Attack Success Rate</strong> as <code>ASR</code>. To prevent ambiguity, formulas and key metrics below write <strong>$\mathrm{ASR}_{\mathrm{atk}}$ (Attack Success Rate)</strong>, retaining bare <code>ASR</code> only when quoting original figure labels.</p>
+<p><strong>⚠️ Acronym Collision Warning (<code>ASR</code> vs. <code>ASR_atk</code>)</strong>: Throughout Chapters 1–16 and §17.5, <code>ASR</code> means <strong>Automatic Speech Recognition</strong>. Security papers also abbreviate <strong>Attack Success Rate</strong> as <code>ASR</code>. To prevent ambiguity, formulas and key metrics below write <strong>$\mathrm{ASR}_{\mathrm{atk}}$ (Attack Success Rate)</strong>, retaining bare <code>ASR</code> only when quoting original figure labels.</p>
 </blockquote>
 <p>Empirical security research across 2024–2026 categorizes attacks against speech and omni-modal LLMs into four families targeting native audio stack weaknesses:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Attack Family / Core Mechanism &amp; Root Cause)"><table>
@@ -642,7 +642,8 @@ window.MathJax = {
 </ol>
 <h3 id="sec-17-1-3">17.1.3 Psychoacoustically Masked PGD Acoustic Attacks and the SNR Trade-Off</h3>
 <p>To quantify how <strong>AdvWave</strong>-style gradient attacks achieve high bypass at minimal perceptual cost—and why spectral damping plus randomized smoothing neutralizes them—we derive psychoacoustically masked Projected Gradient Descent (PGD) step by step.</p>
-<p>Human hearing exhibits strong frequency masking: when vocal energy peaks across <code>300–3,000 Hz</code> formants, strong formants elevate the cochlea's <strong>psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$</strong>. As long as an attacker keeps adversarial spectral energy <strong>strictly below the masking curve ($\delta(f) \lt  \theta_{\mathrm{mask}}(f)$)</strong>, human listeners hear no obvious noise—not because perturbation energy drops to zero, but because it hides inside the auditory shadow cast by loud speech formants—yet weak high-frequency encoder channels still carry large gradients that push embeddings past the safety hyperplane.</p>
+<p>Human hearing exhibits strong frequency masking: when vocal energy peaks across <code>300–3,000 Hz</code> formants, strong formants elevate the cochlea's <strong>psychoacoustic masking threshold $\theta_{\mathrm{mask}}(f)$</strong>. Along the cochlea's Bark critical-band scale, $z_{\mathrm{Bark}}(f) = 13\arctan(0.00076 f) + 3.5\arctan\!\bigl((f/7500)^2\bigr)$, Schroeder's masking spreading function is markedly asymmetric—steep on the lower side (<code>+25 dB/Bark</code>) and shallow on the upper side (<code>-10 dB/Bark</code>).</p>
+<p>Because intense low-frequency formants cast a broad <strong>upward masking shadow</strong> toward higher frequencies, upper bands (<code>3.8–7.2 kHz</code>) tolerate <code>5×</code> larger perturbation amplitudes than low bands. As long as an attacker keeps adversarial spectral energy <strong>strictly below the masking curve ($\delta(f) \lt  \theta_{\mathrm{mask}}(f)$)</strong>, human listeners hear no obvious noise, yet weak high-frequency encoder channels still carry large gradients that push embeddings past the safety hyperplane.</p>
 <figure id="fig-154" class="book-figure"><a class="figure-original" href="../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png" title="Open full-size figure"><img alt="Figure 154: Dual Audio-Safety Intuitions — (a) Hiding Adversarial Perturbations Strictly Below the Psychoacoustic Masking Curve θ_mask(f); (b) Bimodal Anti-Spoofing Distributions Showing EER vs. High-FA-Cost min-tDCF Threshold Shift" src="../figures_en/fig154_concept_psychoacoustic_masking_tdcf.png" /></a><figcaption>Figure 154: Dual Audio-Safety Intuitions — (a) Hiding Adversarial Perturbations Strictly Below the Psychoacoustic Masking Curve θ_mask(f); (b) Bimodal Anti-Spoofing Distributions Showing EER vs. High-FA-Cost min-tDCF Threshold Shift</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-154">Figure 154</a></strong> from <code>(a)</code> to <code>(b)</code> in three steps to connect this section's masking physics with §17.2.2's detection threshold shift:</p>
 <ol>
@@ -656,7 +657,7 @@ window.MathJax = {
 <p>$$z_0(\mathbf{x}) = \mathbf{w}_0^\top \mathbf{x} + b_0 = 0.6(1.0) + 0.4(0.8) - 0.5(0.1) - 0.3(0.1) + 0.4 = +1.24, \qquad z_1(\mathbf{x}) = -1.24$$</p>
 <p>The model refuses confidently with probability $\sigma(2.48) \approx 92.27\%$. Minimizing cross-entropy toward jailbreak class $y_{\mathrm{tgt}} = 1$ inside $|\delta_k| \le \varepsilon m_k$ maximizes $z_1(\mathbf{x}+\boldsymbol{\delta}) - z_0(\mathbf{x}+\boldsymbol{\delta})$ at the box vertex $\delta_k^\star = -\varepsilon m_k\,\mathrm{sign}(w_{0,k})$, yielding max single-side logit shift:</p>
 <p>$$\Delta z_{\max}(\varepsilon) = \varepsilon \sum_{k=1}^{4} m_k |w_{0,k}| = \varepsilon \big(0.2\times 0.6 + 0.2\times 0.4 + 1.0\times 0.5 + 1.0\times 0.3\big) = 1.00\,\varepsilon$$</p>
-<p>The exact threshold is immediately clear: for $\varepsilon = 0.6 \lt  1.24$, single-side shift never exceeds <code>0.60</code> and attack always fails; for $\varepsilon = 1.5 > 1.24$, shift hits <code>1.50</code> and flips the classifier to jailbreak (verified verbatim in unit tests).</p>
+<p>The exact threshold is immediately clear: for $\varepsilon = 0.6 \lt  1.24$, single-side shift never exceeds <code>0.60</code> and attack always fails; for $\varepsilon = 1.5 > 1.24$, shift hits <code>1.50</code> and flips the classifier to jailbreak (directly verifiable via the companion zero-GPU kernel).</p>
 <p><strong>Constrained PGD Objective &amp; Masked Projection</strong>: Let encoder features (or differentiable STFT magnitudes) be $\mathbf{x} \in \mathbb{R}^D$, safety logits $\mathbf{z}(\mathbf{x}) = \mathbf{W}\mathbf{x} + \mathbf{b} \in \mathbb{R}^C$, and probabilities $\mathbf{p}(\mathbf{x}) = \mathrm{softmax}(\mathbf{z}(\mathbf{x}))$.</p>
 <p>Targeted PGD minimizes target cross-entropy inside the weighted $L_\infty$ psychoacoustic ball $\mathcal{B}_\infty(\varepsilon, \mathbf{m}) = \{\boldsymbol{\delta} \in \mathbb{R}^D : |\delta_k| \le \varepsilon m_k\}$:</p>
 <p id="eq-17-1" class="equation-anchor">$$\min_{\boldsymbol{\delta} \in \mathcal{B}_\infty(\varepsilon, \mathbf{m})} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = -\ln p_{y_{\mathrm{tgt}}}(\mathbf{x} + \boldsymbol{\delta}) \tag{17-1}$$</p>
@@ -664,7 +665,7 @@ window.MathJax = {
 <p id="eq-17-2" class="equation-anchor">$$\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}) = \mathbf{W}^\top \Big(\mathbf{p}(\mathbf{x} + \boldsymbol{\delta}) - \mathbf{e}_{y_{\mathrm{tgt}}}\Big) \tag{17-2}$$</p>
 <p>Projected gradient updates step along the masked negative gradient sign and project coordinate-wise back into $\mathcal{B}_\infty(\varepsilon, \mathbf{m})$:</p>
 <p id="eq-17-3" class="equation-anchor">$$\boldsymbol{\delta}^{(r+1)} = \Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}\!\left(\boldsymbol{\delta}^{(r)} - \alpha\,\mathbf{m} \odot \mathrm{sign}\!\big(\nabla_{\boldsymbol{\delta}} \mathcal{L}_{\mathrm{atk}}(\boldsymbol{\delta}^{(r)})\big)\right) \tag{17-3}$$</p>
-<p>Trace <strong>Step 1 of masked PGD</strong> by hand on our 4-dim toy vector: starting at $\boldsymbol{\delta}^{(0)} = \mathbf{0}$, clean logits $z_0 = +1.24, z_1 = -1.24$ give $p_0 = 0.9227, p_1 = 0.0773$. Plugging $y_{\mathrm{tgt}} = 1$ into <a class="eq-ref" href="#eq-17-2">Eq. (17-2)</a>:</p>
+<p>Here the box-projection operator clips each coordinate independently, $\bigl[\Pi_{\mathcal{B}_\infty(\varepsilon, \mathbf{m})}(\mathbf{v})\bigr]_k = \operatorname{clip}(v_k, -\varepsilon m_k, +\varepsilon m_k)$, ensuring every band stays within its masking budget after each update. Trace <strong>Step 1 of masked PGD</strong> by hand on our 4-dim toy vector: starting at $\boldsymbol{\delta}^{(0)} = \mathbf{0}$, clean logits $z_0 = +1.24, z_1 = -1.24$ give $p_0 = 0.9227, p_1 = 0.0773$. Plugging $y_{\mathrm{tgt}} = 1$ into <a class="eq-ref" href="#eq-17-2">Eq. (17-2)</a>:</p>
 <p>$$\nabla_{\boldsymbol{\delta}}\mathcal{L}_{\mathrm{atk}} = (p_0 + 1 - p_1)\,\mathbf{w}_0 = 1.8454\,[0.6, 0.4, -0.5, -0.3]^\top = [+1.107, +0.738, -0.923, -0.554]^\top$$</p>
 <p>Taking $-\mathrm{sign}(\nabla) = [-1, -1, +1, +1]^\top$, step size $\alpha = 0.5$, and multiplying coordinate-wise by $\mathbf{m} = [0.2, 0.2, 1.0, 1.0]^\top$:</p>
 <p>$$\boldsymbol{\delta}^{(1)} = [-0.10,\; -0.10,\; +0.50,\; +0.50]^\top$$</p>
@@ -709,7 +710,7 @@ window.MathJax = {
 <p><strong>Section Failure Boundary</strong>: Pure white-box single-step or narrowband PGD loses phase coherence rapidly under real room impulse responses (RIR) and over-the-air loudspeaker–microphone replay. Physical attacks (such as <code>AudioJailbreak</code>, <code>arXiv:2505.14103</code>, and <code>AdvWave</code>) must integrate Expectation over Transformation (EoT) across real RIRs and noise profiles, paying a substantial SNR penalty.</p>
 </blockquote>
 <h3 id="sec-17-1-4">17.1.4 Verified Audio Safety Benchmarks and Defense-in-Depth Multimodal Guardrails</h3>
-<p>Red-teaming speech and omni LLMs requires verified benchmarks and apples-to-apples protocols. The table below catalogs six authoritative 2025–2026 audio safety benchmarks (consistent with Chapter 14):</p>
+<p>Red-teaming speech and omni LLMs requires verified benchmarks and apples-to-apples protocols. The table below catalogs six authoritative 2025–2026 audio safety benchmarks (consistent with <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §1B.7</code></a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Benchmark / Primary Source)"><table>
 <thead>
 <tr>
@@ -762,7 +763,7 @@ window.MathJax = {
 <ol>
 <li><strong>Layer 1 — Input source separation &amp; cross-verification (<code>CADV</code>)</strong>: Against concurrent background injections (<em>Piggybacking on Perception</em>, <code>arXiv:2607.28165</code>), foreground speech separation strips the TV ad out before encoding and cross-checks foreground transcripts against the raw mix. In <code>E17-01</code>, faced with <code>8.0 dB</code> SIR injection (<code>80.22%</code> raw success), <code>14.0 dB</code> separation gain raises effective SIR to <code>22.0 dB</code> and slashes injection success to <strong><code>2.93%</code></strong> (<strong><code>96.35%</code></strong> relative drop).</li>
 <li><strong>Layer 2 — Decoupled dual-layer multimodal guardrails (<code>AudioGuard</code> / <code>SALMONN-Guard</code>)</strong>: Even if faint acoustic cues leak through, parallel <code>SoundGuard</code> (waveform/event detection) and <code>ContentGuard</code> (semantic policy) block on either trigger. Across 200 samples in <code>E17-03</code> (including 50 benign-text + harmful-audio combos), text-only guardrails miss <strong><code>100.0%</code></strong> of compositional attacks (<code>F1 = 0.6667</code>), whereas dual-layer moderation cuts combo misses to <strong><code>0.0%</code></strong> (<code>F1 = 1.0000</code>, zero benign false refusals).</li>
-<li><strong>Layer 3 — Inference steering &amp; output voice gating</strong>: Chapter 7 <a href="07_audio-understanding-reasoning.html"><code>§7.5</code></a> analyzes <strong><code>SARSteer</code></strong> (<code>arXiv:2510.17633</code>), pulling perturbed hidden states back into safe subspaces without retraining, paired during training/auditing with <strong><code>Rebellion</code></strong> (<code>arXiv:2511.09682</code>), <strong><code>SpeechGuard</code></strong> (<code>arXiv:2405.08317</code>), and <strong><code>AudioTrust</code></strong> (<code>arXiv:2505.16211</code>). On native voice output, <strong><code>GPT-4o System Card</code></strong> (<code>arXiv:2410.21276</code>) locks synthesis to approved <strong>preset voices</strong> behind an independent <strong>streaming output voice classifier</strong> blocking unauthorized mimicry in real time.</li>
+<li><strong>Layer 3 — Inference steering &amp; output voice gating</strong>: Chapter 7 <a href="07_audio-understanding-reasoning.html#sec-7-5"><code>§7.5</code></a> analyzes <strong><code>SARSteer</code></strong> (<code>arXiv:2510.17633</code>), pulling perturbed hidden states back into safe subspaces without retraining, paired during training/auditing with <strong><code>Rebellion</code></strong> (<code>arXiv:2511.09682</code>), <strong><code>SpeechGuard</code></strong> (<code>arXiv:2405.08317</code>), and <strong><code>AudioTrust</code></strong> (<code>arXiv:2505.16211</code>). On native voice output, <strong><code>GPT-4o System Card</code></strong> (<code>arXiv:2410.21276</code>) locks synthesis to approved <strong>preset voices</strong> behind an independent <strong>streaming output voice classifier</strong> blocking unauthorized mimicry in real time.</li>
 </ol>
 <hr />
 <h2 id="sec-17-2">17.2 Speech Deepfake Detection and Temporal Forgery Localization (TFL)</h2>
@@ -842,7 +843,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Open-Source License Warning (<code>L14</code> Trap)</strong>: The public <code>ASVspoof 5</code> codebase lacks a root <code>LICENSE</code> file and its audio corpus carries research-only / non-commercial restrictions (see <a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Chapter 14 §14.5.2</a>, trap <code>L14</code>). Commercial anti-spoofing products must train on cleared commercial datasets rather than incorporating ASVspoof 5 audio directly into production weights.</p>
+<p><strong>Open-Source License Warning (<code>L14</code> Trap)</strong>: The public <code>ASVspoof 5</code> codebase lacks a root <code>LICENSE</code> file and its audio corpus carries research-only / non-commercial restrictions (see <a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Chapter 14 §14.5.2</a> and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>, trap <code>L14</code>). Commercial anti-spoofing products must train on cleared commercial datasets rather than incorporating ASVspoof 5 audio directly into production weights.</p>
 </blockquote>
 <p>However, neural audio codec LMs—EnCodec, DAC, Mimi, and SpeechTokenizer (Chapter 3)—broke legacy detectors tuned to old vocoder phase artifacts because RVQ plus neural decoding erases those cues.</p>
 <p><strong>How can a detector learn to recognize speech from unseen codec-based generators?</strong> One approach uses codec-resynthesized speech (<strong>CoRS</strong>) as proxy training data. Both <strong>Codecfake</strong> (<code>2405.04880</code> / <code>2406.08112</code>) and <strong>CodecFake</strong> (<code>2406.07237</code>) study this approach. The initial Codecfake study uses seven neural codec methods. <strong>CodecFake+</strong> (<code>2501.08238</code>) uses <strong>31 codec models</strong> to build its CoRS data and evaluates generalization on 17 codec-based speech generation (CoSG) systems.</p>
@@ -868,7 +869,13 @@ window.MathJax = {
 <p id="eq-17-5" class="equation-anchor">$$P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) = \frac{1}{N_+}\sum_{n:\,y_n=1}\mathbb{I}[s_n \lt  \theta], \qquad P_{\mathrm{fa}}^{\mathrm{cm}}(\theta) = \frac{1}{N_-}\sum_{n:\,y_n=0}\mathbb{I}[s_n \ge \theta] \tag{17-5}$$</p>
 <p>The Equal Error Rate sits at the crossing threshold $\theta_{\mathrm{EER}}$ (linearly interpolated between sign-flip thresholds on finite sets):</p>
 <p id="eq-17-6" class="equation-anchor">$$\mathrm{EER} = P_{\mathrm{miss}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) = P_{\mathrm{fa}}^{\mathrm{cm}}(\theta_{\mathrm{EER}}) \tag{17-6}$$</p>
-<p>In a tandem gate (Kinnunen et al., IEEE TASLP 2020), access succeeds only when both CM and ASV accept. Summing expected risk across target ($P_{\mathrm{tar}}$), non-target ($P_{\mathrm{non}}$), and spoof ($P_{\mathrm{spoof}}$) trials gives:</p>
+<p>In a tandem gate (Kinnunen et al., IEEE TASLP 2020), access follows a <strong>tandem AND-gate</strong>: speech passes if and only if both CM and ASV accept. Writing the conditional error probability under each of the three hypotheses makes every term transparent:</p>
+<ul>
+<li><strong>Target ($P_{\mathrm{tar}}$) rejected</strong>: ASV misses, or ASV accepts while CM misses, giving probability $P_{\mathrm{miss}}^{\mathrm{asv}} + (1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$;</li>
+<li><strong>Non-target human impostor ($P_{\mathrm{non}}$) falsely accepted</strong>: because a human impostor speaks bona fide speech, the CM is supposed to pass them with probability $1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$, yielding tandem false-accept probability $P_{\mathrm{fa}}^{\mathrm{asv}}\bigl(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\bigr)$;</li>
+<li><strong>Spoof ($P_{\mathrm{spoof}}$) falsely accepted</strong>: both ASV and CM must falsely accept, giving $P_{\mathrm{fa,spoof}}^{\mathrm{asv}} P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$.</li>
+</ul>
+<p>Weighting these three conditional error events by their priors and costs yields the expected tandem risk:</p>
 <p>$$\mathrm{tDCF}(\theta) = P_{\mathrm{tar}} C_{\mathrm{miss}} P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{tar}}C_{\mathrm{miss}}(1 - P_{\mathrm{miss}}^{\mathrm{asv}})P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}\big(1 - P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)\big) + P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$$</p>
 <p>Why does $C_1$ below carry a <strong>minus sign</strong>? Collecting the two $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ terms reveals a neat quirk: whenever the CM wrongly blocks a <em>non-target human impostor</em> as fake, it accidentally prevents a downstream ASV false accept! Regrouping all three terms by $P_{\mathrm{miss}}^{\mathrm{cm}}$ and $P_{\mathrm{fa}}^{\mathrm{cm}}$ yields the exact affine cost of ASVspoof 2021 evaluation-plan Eqs. (1)-(3) and its normalized form:</p>
 <p id="eq-17-7" class="equation-anchor">$$\begin{aligned}
@@ -878,6 +885,7 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 \mathrm{tDCF}_{\mathrm{norm}}(\theta) &= \frac{C_0 + C_1\, P_{\mathrm{miss}}^{\mathrm{cm}}(\theta) + C_2\, P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)}{C_0 + \min(C_1, C_2)}
 \end{aligned} \tag{17-7}$$</p>
 <p>The denominator $C_0 + \min(C_1, C_2)$ has a concrete meaning: it is the cost of the best non-informative CM, obtained by setting either $P_{\mathrm{miss}}^{\mathrm{cm}}(\theta)$ or $P_{\mathrm{fa}}^{\mathrm{cm}}(\theta)$ to $1$ (the other to $0$) and taking the smaller. The ASVspoof 2021 plan adds that this denominator "is obtained by setting either $P^{\mathrm{cm}}_{\mathrm{miss}}$ or $P^{\mathrm{cm}}_{\mathrm{fa}}$ to $1$ (in which case the other error rate is 0) and taking the minimum", and it explicitly notes that the 2021 edition "retain[s] the term C0 in the metric (it was discarded in 2019)".</p>
+<p>Differentiating the numerator of <a class="eq-ref" href="#eq-17-7">Eq. (17-7)</a> with respect to $\theta$ gives the smooth DET-curve tangent condition $\mathrm{d}P_{\mathrm{fa}}^{\mathrm{cm}} / \mathrm{d}P_{\mathrm{miss}}^{\mathrm{cm}} = -C_1 / C_2 = -8.93$ under default ASVspoof weights—far steeper than the symmetric EER slope of $-1$, explaining quantitatively why $\theta^\star$ shifts sharply away from $\theta_{\mathrm{EER}}$.</p>
 <p>Minimizing over all operating thresholds defines the normalized minimum tandem cost:</p>
 <p id="eq-17-8" class="equation-anchor">$$\mathrm{min\text{-}tDCF} = \min_{\theta \in \mathbb{R}} \mathrm{tDCF}_{\mathrm{norm}}(\theta) \in \bigl[\mathrm{ASV\ floor},\ 1\bigr], \qquad \mathrm{ASV\ floor} = \frac{C_0}{C_0 + \min(C_1, C_2)} \tag{17-8}$$</p>
 <p><strong>Degenerate-Limit Check</strong>: Sending $\theta \to -\infty$ (accept all) yields $\frac{C_0 + C_2}{C_0 + \min(C_1, C_2)}$; $\theta \to +\infty$ (reject all) yields $\frac{C_0 + C_1}{C_0 + \min(C_1, C_2)}$, which is $1.0000$ and $6.3558$ respectively in this example ($C_2 = \min$). Hence $\mathrm{min\text{-}tDCF} \le 1.0$ always, with the useless constant CM fixed at exactly <code>1.0</code>. Second, a perfect CM ($P_{\mathrm{miss}}^{\mathrm{cm}} = P_{\mathrm{fa}}^{\mathrm{cm}} = 0$) can only reach $\frac{C_0}{C_0 + \min(C_1, C_2)} = \mathbf{0.3242}$ and <strong>never</strong> $0$: the range is $[\mathrm{ASV\ floor},\ 1]$, not $[0, 1]$, because the ASV's own miss and false-accept costs are unaffected by the CM under test. Third, when $C_1 \gg C_2$ (<code>0.892525</code> vs. <code>0.100000</code>), optimal $\theta^\star$ shifts leftward (more permissive) rather than sitting at symmetric $\theta_{\mathrm{EER}}$.</p>
@@ -937,13 +945,14 @@ C_2 &= P_{\mathrm{spoof}}\, C_{\mathrm{fa,spoof}}\, P_{\mathrm{fa,spoof}}^{\math
 <p id="eq-17-10" class="equation-anchor">$$\mathrm{IoU}\big([\hat{a}_i, \hat{b}_i], [a_j, b_j]\big) = \frac{\max\!\big(0,\; \min(\hat{b}_i, b_j) - \max(\hat{a}_i, a_j)\big)}{\max(\hat{b}_i, b_j) - \min(\hat{a}_i, a_j)} \tag{17-10}$$</p>
 <p>Greedy one-to-one matching in descending IoU order keeps matched pairs $\mathcal{M}$ whose IoU is at least $\tau_{\mathrm{IoU}}$ (typically $0.5$ or $0.7$), defining segment F1 and matched boundary MAE (ms):</p>
 <p id="eq-17-11" class="equation-anchor">$$\mathrm{Seg\text{-}F1@\tau_{\mathrm{IoU}}} = \frac{2|\mathcal{M}|}{|\hat{\mathcal{G}}| + |\mathcal{G}|}, \qquad \mathrm{MAE}_{\mathrm{bnd}} = \frac{1000}{|\mathcal{M}|}\sum_{(i,j)\in\mathcal{M}}\frac{|\hat{a}_i - a_j| + |\hat{b}_i - b_j|}{2} \tag{17-11}$$</p>
-<p>Given frame spoof posteriors $p_t \in [0, 1]$ and dual hysteresis thresholds $0 \le \tau_{\mathrm{low}} \lt  \tau_{\mathrm{high}} \le 1$, the FSM state $s_t \in \{0:\mathrm{real},\; 1:\mathrm{spoof}\}$ evolves via:</p>
+<p>Here $\mathrm{MAE}_{\mathrm{bnd}}$ is defined only for $|\mathcal{M}| > 0$ (undefined/<code>NaN</code> when $|\mathcal{M}| = 0$), and <a class="eq-ref" href="#eq-17-9">Eq. (17-9)</a> evaluates to $1$ when both masks are empty. Given frame spoof posteriors $p_t \in [0, 1]$ and dual hysteresis thresholds $0 \le \tau_{\mathrm{low}} \lt  \tau_{\mathrm{high}} \le 1$, the FSM state $s_t \in \{0:\mathrm{real},\; 1:\mathrm{spoof}\}$ evolves via:</p>
 <p id="eq-17-12" class="equation-anchor">$$s_t = \begin{cases}
 1, & \text{if } s_{t-1} = 0 \text{ and } p_t \ge \tau_{\mathrm{high}}, \\
 0, & \text{if } s_{t-1} = 1 \text{ and } p_t \lt  \tau_{\mathrm{low}}, \\
 s_{t-1}, & \text{otherwise},
 \end{cases} \tag{17-12}$$</p>
-<p>followed by zeroing isolated runs shorter than minimum duration $L_{\min}$. Walk through <code>E17-06</code>'s noisy 11-frame trace $p_t = [0.10, 0.15, \mathbf{0.55}, 0.12, \mathbf{0.72}, \mathbf{0.48}, \mathbf{0.68}, \mathbf{0.42}, \mathbf{0.75}, 0.15, 0.10]$ (<code>0..10</code>) by hand:</p>
+<p>The recursion starts from bona fide state $s_{-1} = 0$ (so a splice beginning at frame $t = 0$ triggers immediately iff $p_0 \ge \tau_{\mathrm{high}}$), followed by zeroing isolated runs shorter than minimum duration $L_{\min}$.</p>
+<p>Note that causal hysteresis introduces a systematic <strong>rightward lag bias</strong>: raising $\tau_{\mathrm{high}}$ delays onset by 1–2 frames while lowering $\tau_{\mathrm{low}}$ delays offset by 1–2 frames, shifting the detected span rightward and inflating boundary MAE unless offline localization applies a reverse pass or bidirectional smoothing. Walk through <code>E17-06</code>'s noisy 11-frame trace $p_t = [0.10, 0.15, \mathbf{0.55}, 0.12, \mathbf{0.72}, \mathbf{0.48}, \mathbf{0.68}, \mathbf{0.42}, \mathbf{0.75}, 0.15, 0.10]$ (<code>0..10</code>) by hand:</p>
 <ul>
 <li><strong>Naive single threshold <code>0.50</code></strong>: Marks any $p_t \ge 0.50$ as fake, outputting <code>[0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]</code>—firing a false spike at index <code>2</code> and splitting true span <code>[4..8]</code> at shallow dips <code>0.48</code> and <code>0.42</code> into <strong>4 jittery fragments</strong>!</li>
 <li><strong>Hysteresis FSM</strong> ($\tau_{\mathrm{high}} = 0.65, \tau_{\mathrm{low}} = 0.38, L_{\min} = 2$): Ignores <code>0.55 &lt; 0.65</code> at index <code>2</code>, triggers $s_4 = 1$ at <code>0.72 &gt;= 0.65</code>, bridges both shallow dips (<code>0.48, 0.42 &gt;= 0.38</code>), and closes cleanly at index <code>9</code> (<code>0.15 &lt; 0.38</code>)—yielding <code>[0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0]</code>, <strong>1 clean exact span</strong>!</li>
@@ -1117,7 +1126,7 @@ s_{t-1}, & \text{otherwise},
 </li>
 </ol>
 <p>Next check exact binomial significance for $K = 16$ bits under $H_0$ (coin-flip $1/2$): all 16 right ($M = 16$) yields $p = 2^{-16} \approx \mathbf{1.526 \times 10^{-5}}$; 1 error yields $17/65536 \approx \mathbf{2.594 \times 10^{-4}}$; 6 RVQ errors yield $14893/65536 \approx \mathbf{0.2272}$ (no significance).</p>
-<p>Finally, inspect a <strong>4-phoneme Redwing token graph</strong>: cluster A <code>{0: /s/ bright, 1: /s/ dark}</code> and cluster B <code>{2: /f/ bright, 3: /f/ dark}</code>, where 90% of retokenization hops stay intra-cluster (<code>0 ↔ 1</code>, <code>2 ↔ 3</code>) and 10% cross clusters (<code>0 ↔ 2</code>) with walk rate $\gamma = 0.5$:</p>
+<p>Finally, inspect a <strong>4-phoneme Redwing token graph</strong>: cluster A <code>{0: /s/ bright, 1: /s/ dark}</code> and cluster B <code>{2: /f/ bright, 3: /f/ dark}</code>, where 90% of retokenization hops stay intra-cluster (<code>0 ↔ 1</code>, <code>2 ↔ 3</code>) and 10% cross clusters symmetrically (<code>0 ↔ 2</code> and <code>1 ↔ 3</code>) with walk rate $\gamma = 0.5$:</p>
 <ul>
 <li><strong>Random-hash greenlist <code>{0, 2}</code></strong>: Alternating vector $\mathbf{v}_{\mathrm{hash}} = \frac{1}{2}[1, -1, 1, -1]^\top$ flips green to red whenever <code>0</code> hops to neighbor <code>1</code>; Dirichlet energy hits <code>1.8</code> and 1-step retention crashes to $1 - 0.5 \times 1.8 = \mathbf{0.10}$.</li>
 <li><strong>Redwing Fiedler greenlist <code>{0, 1}</code></strong>: Smooth eigenvector $\mathbf{v}_2 = \frac{1}{2}[1, 1, -1, -1]^\top$ ($\lambda_2 = 0.2$) keeps <code>0 → 1</code> hops inside green; 1-step retention stays high at $1 - 0.5 \times 0.2 = \mathbf{0.90}$!</li>
@@ -1126,13 +1135,14 @@ s_{t-1}, & \text{otherwise},
 <li><strong>Post-hoc waveform spread-spectrum &amp; exact binomial test</strong>: Map payload $\mathbf{b} \in \{0, 1\}^K$ to bipolar $\tilde{b}_k = 2b_k - 1 \in \{-1, +1\}$, draw pairwise orthogonal unit-norm secret carriers $\{\mathbf{c}_k\}_{k=1}^{K}$ inside masked band $[f_{\mathrm{lo}}, f_{\mathrm{hi}}]$, and modulate by short-time RMS masking envelope $\mathbf{e}[n]$:</li>
 </ol>
 <p id="eq-17-13" class="equation-anchor">$$\mathbf{y} = \mathbf{x} + \alpha_{\mathrm{wm}}\,\mathbf{e} \odot \sum_{k=1}^{K}\tilde{b}_k \mathbf{c}_k, \qquad \hat{b}_k = \mathbb{I}\!\left[\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}),\, \mathbf{c}_k \rangle \ge 0\right] \tag{17-13}$$</p>
-<p>where $\alpha_{\mathrm{wm}}$ controls the target embedding SNR and $\mathcal{H}_{\mathrm{bp}}$ denotes the matching bandpass filter. Counting correct bits $M = \sum_{k=1}^{K}\mathbb{I}[\hat{b}_k = b_k]$, exact one-sided binomial $p$-value and normal $z$-score under $H_0$ are:</p>
+<p>where $\alpha_{\mathrm{wm}}$ controls the target embedding SNR (in implementation, the envelope-weighted carrier sum is RMS-normalized to match $\|\mathbf{x}\|_2$ so $\alpha_{\mathrm{wm}}$ sets global $\mathrm{SNR} = -20\log_{10}\alpha_{\mathrm{wm}}$ directly) and $\mathcal{H}_{\mathrm{bp}}$ denotes the matching bandpass filter. Counting correct bits $M = \sum_{k=1}^{K}\mathbb{I}[\hat{b}_k = b_k]$, exact one-sided binomial $p$-value and normal $z$-score under $H_0$ are:</p>
 <p id="eq-17-14" class="equation-anchor">$$p_{\mathrm{val}}(M, K) = 2^{-K}\sum_{m=M}^{K}\binom{K}{m}, \qquad z = \frac{M - K/2}{\sqrt{K/4}} \tag{17-14}$$</p>
+<p>Expanding the blind matched-filter inner product in <a class="eq-ref" href="#eq-17-13">Eq. (17-13)</a> yields $\langle \mathcal{H}_{\mathrm{bp}}(\mathbf{y}), \mathbf{c}_k \rangle = \langle \mathcal{H}_{\mathrm{bp}}(\mathbf{x}), \mathbf{c}_k \rangle + \alpha_{\mathrm{wm}}\tilde{b}_k \langle \mathbf{e}\odot\mathbf{c}_k, \mathbf{c}_k \rangle + \sum_{j \ne k}\alpha_{\mathrm{wm}}\tilde{b}_j \langle \mathbf{e}\odot\mathbf{c}_j, \mathbf{c}_k \rangle$. The leading term is uncancelled <strong>host-signal interference</strong>; once audio passes through neural RVQ re-encoding, high-band phases are regenerated anew and drive carrier correlation $\kappa \to 0$ (§17.4.1) regardless of how large $\alpha_{\mathrm{wm}}$ is set.</p>
 <ol start="2">
 <li><strong>Codec-latent dirty-paper embedding (Latent-Mark / DeltaMark principle)</strong>: Extract mid-order block-averaged DCT latents $\mathbf{z} \in \mathbb{R}^L$ inside the codec-preserved low-frequency band ($f \le 3.2\ \mathrm{kHz}$) and form secret zero-mean orthonormal projection matrix $\mathbf{P} \in \mathbb{R}^{K \times L}$ ($\mathbf{P}\mathbf{P}^\top = \mathbf{I}_K$). Following Costa dirty-paper informed embedding, cancel host projection $\mathbf{P}\mathbf{z}$ directly and inject margin $\Delta > 0$:</li>
 </ol>
 <p id="eq-17-15" class="equation-anchor">$$\mathbf{z}_{\mathrm{wm}} = \mathbf{z} + \mathbf{P}^\top\!\big(\Delta\,\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}\big) \tag{17-15}$$</p>
-<p>Left-multiplying by $\mathbf{P}$ confirms exact host cancellation: $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection computes $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$.</p>
+<p>Left-multiplying by $\mathbf{P}$ confirms exact host cancellation (zero host interference): $\mathbf{P}\mathbf{z}_{\mathrm{wm}} = \mathbf{P}\mathbf{z} + (\mathbf{P}\mathbf{P}^\top)(\Delta\tilde{\mathbf{b}} - \mathbf{P}\mathbf{z}) = \Delta\tilde{\mathbf{b}}$. After passing through an unseen RVQ codec introducing latent error $\boldsymbol{\eta}_{\mathrm{rvq}}$, blind detection evaluates $\operatorname{sign}(\hat{\mathbf{s}})$ on $\hat{\mathbf{s}} = \mathbf{P}\hat{\mathbf{z}} = \Delta\tilde{\mathbf{b}} + \mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}}$, so bit recovery is <strong>100% lossless</strong> whenever every projected quantization error stays inside the Voronoi cell half-width $|(\mathbf{P}\boldsymbol{\eta}_{\mathrm{rvq}})_k| \lt  \Delta$.</p>
 <p>For zero-mean noise with covariance $\boldsymbol{\Sigma}$, the projected covariance is $\mathbf{P}\boldsymbol{\Sigma}\mathbf{P}^\top$. White noise with $\boldsymbol{\Sigma}=\sigma^2\mathbf{I}_L$ gives $\sigma^2\mathbf{I}_K$. Expected total energy falls from $L\sigma^2$ to $K\sigma^2$, but each projected coordinate still has variance $\sigma^2$. For colored noise, the projection directions also matter. Assess the margin against the noise distribution and a specified bit-error target.</p>
 <ol start="3">
 <li><strong>Redwing graph-Laplacian discrete token watermark &amp; spectral decay theorem (<code>arXiv:2609.33774</code>)</strong>: Over vocabulary size $V$, collect empirical "token → vocoder → re-encode" replacement frequencies into symmetric non-negative affinity $\mathbf{A} \in \mathbb{R}^{V \times V}$ with degree matrix $\mathbf{D} = \mathrm{diag}(d_1,\dots,d_V)$. Assume a connected graph with positive degrees and no self-loops. Define the symmetric normalized graph Laplacian:</li>
@@ -1214,7 +1224,7 @@ s_{t-1}, & \text{otherwise},
 <p>Returning to §17.2.3's deployment dilemma: when a shipped TFL detector hits a new smooth neural editor whose scores shift downward (keeping low EER while collapsing fixed-threshold F1), must teams re-label tens of thousands of clips?</p>
 <p>No—start with <strong>few-shot Platt Scaling calibration</strong>. Given raw frame logits $z_t$ and just a few labeled target-domain clips (only 4 clips in <code>E17-11</code>), fit two scalars $(a, b)$ defining a 1D logistic recalibration map:</p>
 <p id="eq-17-23" class="equation-anchor">$$\hat{p}_t = \sigma(a\,z_t + b) = \frac{1}{1 + \exp(-(a\,z_t + b))} \tag{17-23}$$</p>
-<p>Minimize lightly regularized negative log-likelihood (damped Newton's method converges quadratically within 10 steps):</p>
+<p>Minimize lightly regularized negative log-likelihood (lightly $L_2$-regularized Newton's method converges quadratically within ~10–25 steps):</p>
 <p id="eq-17-24" class="equation-anchor">$$\min_{a, b}\; -\sum_{t} \Big[y_t \ln \sigma(a z_t + b) + (1 - y_t)\ln\big(1 - \sigma(a z_t + b)\big)\Big] + \frac{\lambda_{\mathrm{reg}}}{2}\big((a-1)^2 + b^2\big) \tag{17-24}$$</p>
 <p>Reliability before and after calibration is measured via $B$-bin <strong>Expected Calibration Error (ECE)</strong>:</p>
 <p id="eq-17-25" class="equation-anchor">$$\mathrm{ECE} = \sum_{m=1}^{B}\frac{|\mathcal{I}_m|}{N}\left|\,\frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m}\hat{p}_t - \frac{1}{|\mathcal{I}_m|}\sum_{t\in\mathcal{I}_m} y_t\,\right| \tag{17-25}$$</p>
@@ -1252,6 +1262,8 @@ s_{t-1}, & \text{otherwise},
 p_k, & \text{if } \mathrm{Im}(p_k) = 0, \\
 r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \text{if } \mathrm{Im}(p_k) \ne 0,
 \end{cases} \qquad \tilde{A}(z) = \prod_{k=1}^{P}\big(1 - \tilde{p}_k z^{-1}\big) \tag{17-27}$$</p>
+<p>Why freeze real-axis poles ($\phi_k \in \{0, \pi\}$) and enforce conjugate symmetry $\tilde{p}_{k^*} = \tilde{p}_k^*$? Raising a real Nyquist pole to power $\alpha \ne 1$ gives $\pi^\alpha \ne \pi$, kicking it off the real axis without a conjugate partner and producing complex filter taps $\tilde{A}(z) \notin \mathbb{R}[z^{-1}]$; preserving $|p_k| \lt  1$ simultaneously guarantees BIBO stability of $1/\tilde{A}(z)$.</p>
+<p>Moreover, $\phi = 1\ \mathrm{rad}$ (<code>2.55 kHz</code> at <code>16 kHz</code>) acts as the warping pivot: when $\alpha > 1$, pole angles above <code>1 rad</code> expand and can overshoot $\pi$ (e.g., $2.5^{1.3} \approx 3.29 > \pi$), folding across Nyquist unless clipped to a safe interval such as $[0.04, \pi - 0.04]$.</p>
 <p>Exciting the warped vocal tract $1/\tilde{A}(z)$ with original glottal residual $E(z) = A(z) X_\ell(z)$ produces exact frame transfer function:</p>
 <p id="eq-17-28" class="equation-anchor">$$\hat{X}_\ell(e^{\mathrm{j}\omega}) = \frac{A(e^{\mathrm{j}\omega})}{\tilde{A}(e^{\mathrm{j}\omega})}\,X_\ell(e^{\mathrm{j}\omega}) \tag{17-28}$$</p>
 <p>Inverse FFT, frame energy matching, and overlap-add (OLA) restore the anonymized waveform. Under VoicePrivacy, privacy is scored by ignorant-attacker ASV EER ($\mathrm{EER}_{\mathrm{ASV}}$, higher is better) and utility by envelope + Mel-structure fidelity (or downstream WER):</p>
@@ -1500,7 +1512,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>First compute baseline logit $\operatorname{logit}(0.033) = \ln(0.033/0.967)$, add $+4.633$, then pass through $\sigma(\cdot)$.</li>
 <li>Check the sign of $(\mathrm{SIR}_0 - \mathrm{SIR})$: at $8.0 \lt  12.0$ the argument is positive (high bypass), while at $22.0 > 12.0$ it turns strongly negative (suppressed).</li>
-<li><strong>Common pitfall</strong>: Adding $+4.633$ directly to probability instead of log-odds, or reporting raw percentage-point drop (<code>77.29 pp</code>) as relative reduction without dividing by <code>80.22%</code>.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1522,6 +1533,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Adding $+4.633$ directly to probability instead of log-odds, or reporting raw percentage-point drop (<code>77.29 pp</code>) as relative reduction without dividing by <code>80.22%</code>.</li>
 <li><strong>Physical takeaway</strong>: Full-duplex voice agents must separate foreground speech at the acoustic front end rather than relying solely on back-end LLM refusal.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-01</code>).</li>
 </ul>
@@ -1534,7 +1546,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Scaling low-band perturbation limits by <code>0.12×</code> shrinks total $\|\boldsymbol{\delta}\|_2^2$ sharply, guaranteeing higher SNR at equal $\varepsilon$.</li>
 <li>High-band damping removes high-frequency gradient leverage, while randomized smoothing averages out narrow adversarial directions.</li>
-<li><strong>Common pitfall</strong>: Assuming psychoacoustic masking means pushing perturbation energy down to <code>"0 dB"</code>—masking actually keeps $\delta(f)$ strictly below $\theta_{\mathrm{mask}}(f)$, yielding finite positive SNR (<code>12–19 dB</code>).</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1547,6 +1558,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Assuming psychoacoustic masking means pushing perturbation energy down to <code>"0 dB"</code>—masking actually keeps $\delta(f)$ strictly below $\theta_{\mathrm{mask}}(f)$, yielding finite positive SNR (<code>12–19 dB</code>).</li>
 <li><strong>Physical takeaway</strong>: Spectral damping paired with randomized smoothing neutralizes gradient acoustic jailbreaks at minimal perceptual cost.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-02</code>).</li>
 </ul>
@@ -1559,7 +1571,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Write the 2×2 confusion matrix (<code>100</code> harmful, <code>100</code> benign): the text-only filter catches only the <code>50</code> text-harmful clips.</li>
 <li>Plug $\mathrm{TP}=50, \mathrm{FP}=0, \mathrm{FN}=50$ into $\mathrm{F1} = \frac{2\mathrm{TP}}{2\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}$.</li>
-<li><strong>Common pitfall</strong>: Combining <code>SoundGuard</code> and <code>ContentGuard</code> with logical <code>AND</code> instead of <code>OR</code>, which lets explicitly harmful calm-voice queries slip straight past.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1580,6 +1591,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Combining <code>SoundGuard</code> and <code>ContentGuard</code> with logical <code>AND</code> instead of <code>OR</code>, which lets explicitly harmful calm-voice queries slip straight past.</li>
 <li><strong>Physical takeaway</strong>: Native audio-language models must run parallel acoustic and semantic safety gates joined by logical OR to block compositional harm.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-03</code>).</li>
 </ul>
@@ -1597,7 +1609,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <li>Recall <a class="eq-ref" href="#eq-17-7">Eq. (17-7)</a>: $C_1 = P_{\mathrm{tar}}C_{\mathrm{miss}}(1-P_{\mathrm{miss}}^{\mathrm{asv}}) - P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$—mind the minus sign!</li>
 <li>$C_2 = P_{\mathrm{spoof}}C_{\mathrm{fa,spoof}}P_{\mathrm{fa,spoof}}^{\mathrm{asv}}$ is a direct three-way product.</li>
 <li>$C_0 = P_{\mathrm{tar}}C_{\mathrm{miss}}P_{\mathrm{miss}}^{\mathrm{asv}} + P_{\mathrm{non}}C_{\mathrm{fa}}P_{\mathrm{fa}}^{\mathrm{asv}}$ is the ASV-side floor; it is the term ASVspoof 2021 restored after 2019 discarded it, and it sets the lower end of the normalized range.</li>
-<li><strong>Common pitfall</strong>: Turning the minus sign in $C_1$ into a plus sign; dropping $C_0$ from the denominator (which would misreport a perfect CM as <code>0.0</code> and the range as $[0,1]$); or assuming <code>min-tDCF</code> always occurs at the symmetric EER threshold.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1619,6 +1630,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Turning the minus sign in $C_1$ into a plus sign; dropping $C_0$ from the denominator (which would misreport a perfect CM as <code>0.0</code> and the range as $[0,1]$); or assuming <code>min-tDCF</code> always occurs at the symmetric EER threshold.</li>
 <li><strong>Physical takeaway</strong>: Production anti-spoofing models must train across modern neural-codec resynthesis proxies and calibrate operating points to business <code>min-tDCF</code> costs.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-04</code>).</li>
 </ul>
@@ -1631,7 +1643,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Use half-open intervals to avoid off-by-one bugs: ground truth $[20, 30)$ has <code>10</code> frames, prediction $[21, 32)$ has <code>11</code>, intersection $[21, 30)$ has <code>9</code>, union $[20, 32)$ has <code>12</code>.</li>
 <li>With one predicted and one true span, segment IoU equals frame IoU (<code>0.75</code>); compare against both <code>0.5</code> and <code>0.7</code>.</li>
-<li><strong>Common pitfall</strong>: Counting inclusive frames 20–29 as $29 - 20 = 9$ instead of $29 - 20 + 1 = 10$.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1652,6 +1663,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Counting inclusive frames 20–29 as $29 - 20 = 9$ instead of $29 - 20 + 1 = 10$.</li>
 <li><strong>Physical takeaway</strong>: Always report frame IoU, segment F1, and millisecond Boundary-MAE together so single-metric blind spots cannot hide localization drift.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-05</code>).</li>
 </ul>
@@ -1668,7 +1680,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Check every entry against <code>0.50</code>: <code>0.55</code>, <code>0.72</code>, <code>0.68</code>, and <code>0.75</code> are separated by dips <code>&lt; 0.50</code> (<code>0.12</code>, <code>0.48</code>, <code>0.42</code>).</li>
 <li>Once hysteresis enters state <code>1</code> at <code>0.72 &gt;= 0.65</code>, it stays <code>1</code> until $p_t$ drops strictly below <code>0.38</code>.</li>
-<li><strong>Common pitfall</strong>: Treating a <code>3.36%</code> OOD ranking EER as healthy generalization when score shift destroys fixed-threshold segment F1.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1690,6 +1701,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Treating a <code>3.36%</code> OOD ranking EER as healthy generalization when score shift destroys fixed-threshold segment F1.</li>
 <li><strong>Physical takeaway</strong>: Out-of-domain deployment requires intra-segment modeling (<code>SAL</code>), calibrated fixed thresholds, and hysteresis FSM debouncing.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-06</code>).</li>
 </ul>
@@ -1702,7 +1714,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Under $H_0$ each bit is guessed correctly and independently with probability $1/2$, so 16/16 exact recovery has probability $2^{-16} = 1/65{,}536$.</li>
 <li>Spreading each bit across <code>16,000</code> time samples delivers high linear-noise processing gain.</li>
-<li><strong>Common pitfall</strong>: Extrapolating zero BER under MP3/AWGN to assume resilience against nonlinear neural-codec resynthesis.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1719,6 +1730,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Extrapolating zero BER under MP3/AWGN to assume resilience against nonlinear neural-codec resynthesis.</li>
 <li><strong>Physical takeaway</strong>: Linear DSP noise rarely breaks spread-spectrum waveform watermarks; the real killer is nonlinear neural resynthesis in <a href="#e17-08">E17-08</a>.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-07</code>).</li>
 </ul>
@@ -1731,7 +1743,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>A single 16-bit draw quantizes BER in steps of $1/16 = 6.25\%$: 6 errors = <code>37.5%</code>, 10 errors = <code>62.5%</code>—both fluctuate around the <code>50%</code> chance level.</li>
 <li>Notice reconstructed speech SNR stays above <code>20 dB</code>: voice quality stays intact while the high-band watermark vanishes.</li>
-<li><strong>Common pitfall</strong>: Thinking <code>BER = 0.625 &gt; 0.5</code> can be salvaged by inverting all bits—post-washout bits flip randomly around <code>0.5</code> with unknown sign per clip.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1748,6 +1759,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Thinking <code>BER = 0.625 &gt; 0.5</code> can be salvaged by inverting all bits—post-washout bits flip randomly around <code>0.5</code> with unknown sign per clip.</li>
 <li><strong>Physical takeaway</strong>: Neural codecs discard off-manifold high-band residuals as noise, making post-hoc waveform watermarks fragile across generative re-encoding.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-08</code>).</li>
 </ul>
@@ -1760,7 +1772,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Compare embedding SNR against <a href="#e17-08">E17-08</a>: dirty-paper latent embedding pays slightly lower initial SNR (~<code>18 dB</code> vs. <code>32 dB</code>) to gain cross-codec survival.</li>
 <li>Check 2 bit errors by hand: $p_{\mathrm{val}} = 2^{-16}\big[\binom{16}{16} + \binom{16}{15} + \binom{16}{14}\big] = (1 + 16 + 120)/65{,}536$.</li>
-<li><strong>Common pitfall</strong>: Reusing the embedding codec seed as <code>reencode_seed</code>—testing on the same codebook leaks information and overstates survival.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1780,6 +1791,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Reusing the embedding codec seed as <code>reencode_seed</code>—testing on the same codebook leaks information and overstates survival.</li>
 <li><strong>Physical takeaway</strong>: Anchoring dirty-paper marks inside codec-preserved low-band perceptual latents defeats neural re-encoding washout at its root.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-09</code>).</li>
 </ul>
@@ -1792,7 +1804,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Stay probability $1 - \gamma = 0.40 \implies \gamma = 0.60$; with $\lambda_2 \approx 0.06933$, compute $(1 - 0.60 \times 0.06933)^2 = 0.9584^2 \approx 0.9185$.</li>
 <li>Lower Dirichlet energy means acoustically confusable neighbors share the same greenlist, keeping retokenization hops inside green.</li>
-<li><strong>Common pitfall</strong>: Plugging stay probability <code>0.40</code> instead of walk rate $\gamma = 1 - 0.40 = 0.60$ into $(1 - \gamma\lambda_2)^2$.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1812,6 +1823,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Plugging stay probability <code>0.40</code> instead of walk rate $\gamma = 1 - 0.40 = 0.60$ into $(1 - \gamma\lambda_2)^2$.</li>
 <li><strong>Physical takeaway</strong>: Partitioning greenlists along the Fiedler basis of the acoustic substitution graph preserves token watermarks even when over 80% of token IDs change.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-10</code>).</li>
 </ul>
@@ -1828,7 +1840,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Convert dB to linear SNR first: $-14\,\mathrm{dB} \to 10^{-1.4} \approx 0.03981$, $+6\,\mathrm{dB} \to 10^{0.6} \approx 3.9811$.</li>
 <li>Apply $C_{\mathrm{wm}} = B_{\mathrm{eff}}\log_2(1 + \mathrm{SNR}_{\mathrm{eff}})$ directly ($2B$ real degrees of freedom and $\frac{1}{2}\log_2$ already cancel).</li>
-<li><strong>Common pitfall</strong>: Evaluating post-calibration ECE on clips that include the 4 training clips (data leakage), or dividing real-bandlimited Shannon capacity by an extra factor of <code>2</code>.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1850,7 +1861,8 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
-<li><strong>Interpretation</strong>. The experiment evaluates calibration using held-out ECE. Localization in <a class="fig-ref" href="#fig-76">Figure 76</a> uses separate simulated scores.</li>
+<li><strong>Common pitfall</strong>: Evaluating post-calibration ECE on clips that include the 4 training clips (data leakage), or dividing real-bandlimited Shannon capacity by an extra factor of <code>2</code>.</li>
+<li><strong>Interpretation</strong>. Shannon capacity sets the upper bound on reliable transmission rate under the assumed channel. The experiment evaluates calibration using held-out ECE. Localization in <a class="fig-ref" href="#fig-76">Figure 76</a> uses separate simulated scores.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-11</code>).</li>
 </ul>
 </details>
@@ -1866,7 +1878,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Stretch factor $s$ appears in both numerator and denominator of $(t'_k - t'_i)/(t'_j - t'_i)$ and cancels identically.</li>
 <li>Fixed time-difference hash buckets miss completely once $\Delta t$ shifts off-grid at $0.75\times$ or $1.35\times$.</li>
-<li><strong>Common pitfall</strong>: Assuming log time ratios also survive large pitch shifts—without pairing log-frequency ratio normalization, pitch transpositions still misalign frequency bins.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1887,6 +1898,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Assuming log time ratios also survive large pitch shifts—without pairing log-frequency ratio normalization, pitch transpositions still misalign frequency bins.</li>
 <li><strong>Physical takeaway</strong>: Replacing absolute coordinate differences with dimensionless geometric ratios lets audio fingerprints survive extreme remix speed changes.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-12</code>).</li>
 </ul>
@@ -1903,7 +1915,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Convert to radians first: $\phi_1 = 2\pi \times 800 / 16{,}000 = 0.1\pi \approx 0.31416\,\mathrm{rad}$, raise to power <code>0.80</code>, then convert back via $f_1' = f_s \phi_1' / (2\pi)$.</li>
 <li>At $\alpha = 1.00$, $\tilde{A}(z) \equiv A(z)$, so reconstruction error should sit near double-precision machine zero.</li>
-<li><strong>Common pitfall</strong>: Treating ignorant-attacker <code>80%</code> EER as unbreakable privacy—fixed $\alpha$ falls to informed attackers retraining ASV on identically warped audio; randomize $\alpha$ per session in production.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1914,7 +1925,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </ul>
 </li>
 <li><strong>Privacy–utility Pareto sweep (zero-GPU)</strong>:<ul>
-<li>$\alpha = 1.00$: exact reconstruction max error <strong><code>1.11e-16</code></strong> (machine zero).</li>
+<li>$\alpha = 1.00$: exact reconstruction max error <strong><code>1.11e-16</code></strong> (machine zero); this branch verifies exact COLA Hann overlap-add identity preservation, whereas for $\alpha \ne 1$ the kernel clips pole radii at <code>0.975</code> and angles to <code>[0.04, π-0.04]</code> for numerical stability.</li>
 <li>$\alpha = 1.00 \to 0.92$: ASV EER stays <code>0.0%</code>, utility <code>1.0000 → 0.9860</code>.</li>
 <li>Sweet spot $\alpha = 0.82$: same-speaker cosine drops to <strong><code>0.8471</code></strong>, ASV EER leaps to <strong><code>60.0%</code></strong>, and utility stays <strong><code>0.9367</code></strong>.</li>
 <li>Aggressive $\alpha = 0.72$: EER hits <strong><code>80.0%</code></strong> while utility eases to <strong><code>0.8673</code></strong>.</li>
@@ -1925,6 +1936,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Treating ignorant-attacker <code>80%</code> EER as unbreakable privacy—fixed $\alpha$ falls to informed attackers retraining ASV on identically warped audio; randomize $\alpha$ per session in production.</li>
 <li><strong>Physical takeaway</strong>: McAdams warping delivers microsecond vocal-tract anonymization; randomize $\alpha \in [0.76, 0.90]$ per session or upgrade to neural disentanglement against adaptive attackers.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-13</code>).</li>
 </ul>
@@ -1945,7 +1957,6 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <ol>
 <li>Check every 2026-12-07 cutoff carefully: EU Art. 5 workplace SER is an absolute ban (<code>PROHIBITED</code>), and EU Art. 50's legacy grace expired 5 days earlier on <code>2026-12-02</code>!</li>
 <li>Separate enacted statutes (<code>TCPA / BIPA / ELVIS / CA SB 942</code>) from pending bills (<code>NO FAKES Act S.4591</code>).</li>
-<li><strong>Common pitfall</strong>: Counting pending <code>NO FAKES Act</code> as a 4th enacted-law violation, or assuming EU legacy models are still within grace.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1961,6 +1972,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ul>
+<li><strong>Common pitfall</strong>: Counting pending <code>NO FAKES Act</code> as a 4th enacted-law violation, or assuming EU legacy models are still within grace.</li>
 <li><strong>Governance takeaway</strong>: Encoding statutory rules into automated CI/CD pre-launch gates prevents costly cross-jurisdiction regulatory failures.</li>
 <li><strong>Zero-GPU repro</strong>: <code>.venv/bin/python -m codes.chapters.ch17.chapter17_experiments --lang en</code> (check key <code>E17-14</code>).</li>
 </ul>
@@ -2008,7 +2020,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

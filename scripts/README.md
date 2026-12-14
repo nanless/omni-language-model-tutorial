@@ -16,7 +16,7 @@
 
 本地克隆仓库后，直接打开 [`site/index.html`](../site/index.html) 或 [`site_en/index.html`](../site_en/index.html) 即可完全离线阅读。中英文静态站点与双语合订本 PDF 均直接引用本地固化的 [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) 离线 SVG 资源，零外部 CDN 依赖，无需联网即可渲染全部数学公式并试听 112 段确定性 WAV。
 
-推送更新至 `main` 分支后，[CI 质量门禁工作流](../.github/workflows/ci.yml)会在 `ubuntu-latest`、`macos-15` 与 `windows-latest` 三平台运行 [`run_portable_ci.py`](run_portable_ci.py)；[GitHub Pages 工作流](../.github/workflows/pages.yml)先在 `ubuntu-latest` 上复跑全套门禁，通过后再打包发布 `site/`、`site_en/`、双语插图、112 段音频、6 个浏览器实验室与两份合订本 PDF。
+推送更新至 `main` 分支后，[CI 质量门禁工作流](../.github/workflows/ci.yml)会在 `ubuntu-latest`、`macos-15` 与 `windows-latest` 三平台运行 [`run_portable_ci.py`](run_portable_ci.py)；[GitHub Pages 工作流](../.github/workflows/pages.yml)复跑门禁后经 [`stage_pages.py`](stage_pages.py) 与 [`release_record.py`](release_record.py) 打包发布；[候选重印工作流](../.github/workflows/candidate.yml)支持按需在 `macos-15` 重编译双语 PDF。
 
 中英文课程首页源文件位于 [`course_home/`](course_home/) 与 [`course_home_en/`](course_home_en/)，各含 `index.html`、`home.css`、`home.js` 与 `export_portable.py`。修改首页模板、样式、交互或 README 主图后，从仓库根目录运行：
 
@@ -41,24 +41,24 @@
 |---|---|---|
 | [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 25 篇主文档、8 篇研究手册（含 `HB-07`）、6 个浏览器实验室、158 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
 | [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器，通过 `strict_json_loads` 拒绝重复键与非有限浮点，提供 `authored_*` 过滤函数 | 供脚本导入，无独立输出 |
-| [`language_bars.py`](language_bars.py) | 同步全仓 **82 份双语配对文档**（41 对：8 对根/导航文档 + 25 篇正文 + 8 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
+| [`language_bars.py`](language_bars.py) | 同步全仓 **84 份双语配对文档**（42 对：9 对根/导航文档 + 25 篇正文 + 8 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
 | [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
 | [`style_lint.py`](style_lint.py) | 只读教学文风、反幻觉与防膨胀审计：硬阻断 >250 KB 章节、TeX 中文标点、禁用 arXiv ID、废弃简称、40 位 SHA、占位符与测试泄漏，软提醒长段落与嵌套括号 | `--strict`、`--en`、`--verbose`；可传入指定文件或目录 |
 | [`build_markdown_helpers.py`](build_markdown_helpers.py) | 共享 Markdown 数学与代码块边界保护器、锚点清理及 TeX 中文标点检查，防止表格解析误切公式内竖线 | 供构建器与文风器导入 |
 
 ### 2. 编号插图、架构 SVG 与英文重绘流水线
 
-全书 **158 张编号插图**由以下 7 个自包含制图脚本确定性生成。所有脚本共享统一六色学术色盘、固定随机种子与 [`quant_style.py`](quant_style.py) 排版助手，并向 PNG 内嵌 `SourceScript` 与 `SourceScriptDigest` 溯源块；前 2 个定量脚本同步写出 91 份分图 JSON 核验报告（输出 160 DPI 不透明 RGB PNG），后 5 个概念脚本采用 256 色自适应调色板压缩：
+全书 **158 张编号插图**由以下 7 个自包含制图脚本确定性生成。所有脚本共享统一六色学术色盘、固定随机种子与 [`quant_style.py`](quant_style.py) 排版助手，并向 PNG 内嵌 `SourceScript` 与 `SourceScriptDigest` 溯源块；前 2 个定量脚本同步写出 91 份分图 JSON 核验报告（输出 160 DPI 不透明 RGB 或 256 色调色板 PNG），后 5 个概念脚本采用 256 色自适应调色板压缩：
 
 | 脚本 | 负责图号（张数） | 对应章节范围 | 同步输出产物 |
 |---|---|---|---|
 | [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（45 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 45 份 `codes/chapters/ch00`～`ch08/reports/*.json` |
-| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87` 与 `fig57b`/`fig80b`/`fig82b`（46 张定量图） | 第 9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`（含 3 张拆分图）+ 46 份 `codes/chapters/ch11`～`appendix_c/reports/*.json` |
-| [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87` 与 `fig57b`/`fig80b`/`fig82b`（46 张定量图） | 第 3/5/9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`（含 3 张拆分图）+ 46 份 `codes/chapters/ch{03,05,09..19,appendix_a..c}/reports/*.json` |
+| [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4、6 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
 | [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 5～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
-| [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～13 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
-| [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 14～18 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
-| [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154`（12 张入门概念引导图） | 入门前哨、第 0～18 章重点直觉桥接 | `figures/fig143`～`fig154_*.png`（256 色量化） |
+| [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～14 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
+| [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 15～19 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
+| [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154`（12 张入门概念引导图） | 导读与第 0～17 章重点直觉桥接 | `figures/fig143`～`fig154_*.png`（256 色量化） |
 
 除上述 7 个中文制图脚本外，本类还包含 4 个配套资产：
 
@@ -74,12 +74,11 @@
 | 文件 | 作用 | 输出产物 |
 |---|---|---|
 | [`course_home/export_portable.py`](course_home/export_portable.py)、[`course_home_en/export_portable.py`](course_home_en/export_portable.py) | 将 `course_home{,_en}/` 下的 `index.html`、`home.css`、`home.js` 导出为独立单文件简介并校验链接与零自动播放 | [`assets/readme/course-intro.html`](../assets/readme/course-intro.html)、[`assets/readme/course-intro-en.html`](../assets/readme/course-intro-en.html) |
-| [`build_site.py`](build_site.py) | 构建中文离线静态课程站：25 篇主文档 + 8 篇研究手册（共 33 个 HTML），内联课程首页、绑定本地 MathJax SVG 并写入源摘要 | [`site/`](../site/index.html)（33 个 HTML） |
-| [`build_site_en.py`](build_site_en.py) | 构建英文离线静态课程站：25 篇英文文档 + 8 篇英文研究手册（共 33 个 HTML），引用 `../figures_en/` 与本地 MathJax SVG | [`site_en/`](../site_en/index.html)（33 个 HTML） |
-| [`build_pdf.py`](build_pdf.py) | 构建中文标签化 A4 合订本：合并 25 篇正文、离线 MathJax SVG + SRE 4.0.6 + 无头 Chrome `--export-tagged-pdf` + 多级书签 | `dist/combined.html`（临时）、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) |
-| [`build_pdf_en.py`](build_pdf_en.py) | 构建英文标签化 A4 合订本：合并 `chapters_en/` 25 篇与 `figures_en/` 158 张图，写入 `en-US` 元数据与多级书签 | `dist/combined_en.html`（临时）、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
+| [`build_site.py`](build_site.py) | 构建中文离线静态课程站：25 篇主文档 + 8 篇研究手册（共 33 个活页 HTML + 14 份旧章号重定向页），内联课程首页、绑定本地 MathJax SVG 并写入源摘要 | [`site/`](../site/index.html)（33 活页 + 14 份旧章号重定向页） |
+| [`build_site_en.py`](build_site_en.py) | 构建英文离线静态课程站：25 篇英文文档 + 8 篇英文研究手册（共 33 个活页 HTML + 14 份旧章号重定向页），引用 `../figures_en/` 与本地 MathJax SVG | [`site_en/`](../site_en/index.html)（33 活页 + 14 份旧章号重定向页） |
+| [`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py) | 构建中英标签化 A4 合订本（含并行构建与原子锁替换）：合并 25 篇正文、离线 MathJax SVG + SRE 4.0.6 + 无头 Chrome `--export-tagged-pdf` + 多级书签 | `dist/combined*.html`（临时）、[`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf)、[`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) |
 | [`pdf_input_identity.py`](pdf_input_identity.py) | 在打印前后核对规范 HTML 与源摘要，写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate` 防止源产物漂移 | 供 PDF 构建器与门禁导入 |
-| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 ~49.4 MiB（1,205 页，无损 -59.9%）/ 英文 ~45.5 MiB（1,245 页，无损 -61.6%） |
+| [`pdf_optimize.py`](pdf_optimize.py) | 无损 PDF 体积优化：`/Indexed` 8-bit 调色板重压、PNG Up 预测器压缩、MathJax SVG 重复字形 Form XObject 去重与 ISO 32000-1 `/ObjStm` 对象流压缩，保留 `/Formula`、`/ActualText`、`/LBody` 与 XMP PDF/UA-1 标签结构 | 中文 ~35.7 MiB（~1,185 页）/ 英文 ~33.9 MiB（~1,237 页），均远低于 50 MiB 上限 |
 | [`inline_layout.js`](inline_layout.js)、[`pdf_math.js`](pdf_math.js) | 行内公式与练习编号防断行脚本；合订本公式 TeX 摘要绑定、MathML→SRE 英文语义校验与中文标注词表翻译 | 嵌入静态页与合订 HTML 并计入源摘要 |
 | [`vendor/mathjax-3.2.2/`](vendor/mathjax-3.2.2/README.md) | 固化的 Apache-2.0 MathJax 3.2.2 SVG、WOFF 度量字体与 SRE 4.0.6 英文规则，提供离线公式排版与无障碍文本 | 由站点与 PDF 构建器直接加载并核对 SHA-256 |
 
@@ -91,8 +90,8 @@
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`） | 零依赖 Node 契约核验全部 6 个双语浏览器实验室：离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配或英文界面/Canvas 残留 CJK |
 | [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、158 张中文图与 91 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
-| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：82 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、158 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、82 份顶栏、双语文风（含 4 对顶层 README 与 `COVERAGE`/`THIRD_PARTY`）、首页/SVG、浏览器实验室、251 仓锁表、158 图/91 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、158 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、158 图/91 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
 
 <a id="rebuild-and-check"></a>
 
@@ -138,17 +137,17 @@ done
 .venv/bin/python scripts/concept_part5.py
 .venv/bin/python scripts/make_figures_en.py --strict-layout
 
-# 3. 同步 README SVG、显式章节锚点与 82 份双语顶栏
+# 3. 同步 README SVG、显式章节锚点与 84 份双语顶栏
 .venv/bin/python scripts/generate_readme_svgs.py
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py
 
-# 4. 构建中英静态课程站（各 33 HTML）与标签化 A4 合订本 PDF
+# 4. 构建中英静态课程站（各 33 活页 + 14 重定向 HTML）与标签化 A4 合订本 PDF
 .venv/bin/python scripts/build_site.py
 .venv/bin/python scripts/build_site_en.py
 .venv/bin/python scripts/course_home/export_portable.py
 .venv/bin/python scripts/course_home_en/export_portable.py
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-13
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
 
 # 5. 运行全仓跨平台便携 CI 终验
 .venv/bin/python scripts/run_portable_ci.py

@@ -13,7 +13,7 @@ This bilingual open-source textbook—*Omni & Speech Language Model Tutorial: Fr
 
 Guarded by `scripts/run_portable_ci.py`, the bilingual release delivers **25 ZH + 25 EN chapters** (Overview, Quickstart, Ch. 0, 14 spine chapters (Ch. 1–14), 5 frontier topics, 3 appendices), **8 + 8 Layer-2 handbooks** (`HB-00`–`HB-07`), and **251 pinned repos** (9 categories, 5 tiers incl. `strong_copyleft`; 188 default + 63 opt-in).
 
-The catalog spans **88 datasets + 88 benchmarks**, **17 closed-source systems**, **7 SOTA matrices**, `L01–L25` gotchas, **338 worked exercises**, **158 + 158 bilingual figures** (91 quant + 67 concept), **91 JSON reports**, **112 shipped WAVs** (18 audio suites + 9 separate real clips and 16 real-anchor specs), **6 browser labs**, **33 HTML pages/site**, **82 language-bar docs**, and tagged PDF/UA monographs.
+The catalog spans **88 datasets + 88 benchmarks**, **17 closed-source systems**, **7 SOTA matrices**, `L01–L25` gotchas, **338 worked exercises**, **158 + 158 bilingual figures** (91 quant + 67 concept), **91 JSON reports**, **112 shipped WAVs** (18 audio suites + 9 separate real clips and 16 real-anchor specs), **6 browser labs**, **33 live HTML pages/site** (+14 legacy redirects), **84 language-bar docs**, and tagged PDF/UA monographs.
 
 Every core chapter simultaneously delivers four elements:
 
@@ -30,12 +30,12 @@ Before editing any file, determine whether it is an **authoritative source** or 
 |---|---|---|---|
 | **Book Manifest (SSOT)** | `scripts/book_manifest.json` | Single authoritative config for 25 chapters (Ch. 0–19 with overview, quickstart and appendices), 8 handbooks (`+HB-07`), 6 labs, 158 figures, 21 denylisted arXiv IDs, 6 retired acronyms, and size caps | Update `authored` flags whenever adding or completing chapters/figures; read jointly by builders and gates |
 | **Core Chapter Sources** | `chapters/*.md` and `chapters_en/*.md` | 25 + 25 core bilingual documents (Ch. 9 covers audio data engineering & pretraining; refocusing Ch. 10 on SFT & RL) | Soft cap `<= 235 KB` per chapter, **CI hard cap `250 KB`**; verify cross-links, heading levels, and monotonic ZH/EN `\tag{c-k}` parity |
-| **Zero-GPU Instructional Kernels** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 logical pure-NumPy kernels (58 `core/*.py` modules), 23 unified `cli_runner.py` suites, 338 stably numbered exercises (incl. standalone `ch09/core/data_pretraining.py` & `E09-01`–`E09-12`), and `io_contracts.py` | Edit only the single canonical implementation; per-chapter run `<= 0.6 s` (full CPU CI `< 20 s`); never write circular self-comparing tests |
+| **Zero-GPU Instructional Kernels** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 logical pure-NumPy kernels (58 `core/*.py` modules), 23 unified `cli_runner.py` suites, 338 stably numbered textbook exercises (incl. standalone `ch09/core/data_pretraining.py`, plus 4 CLI-only extensions `E09-09`–`E09-12`), and `io_contracts.py` | Edit only the single canonical implementation; per-chapter run `<= 0.6 s` (full CPU CI `< 20 s`); never write circular self-comparing tests |
 | **Audition Audio Assets** | `codes/chapters/ch00/audio/MANIFEST.json` and per-chapter `audio/` | 112 deterministic pure-NumPy synthetic WAV clips (18 suites, all supporting `--guide`) + specs for 16 CC0/CC-BY real short anchors | Share an explicit export gain within each comparison group; never per-file peak-normalize; disable HTML `<audio>` autoplay and include volume warnings |
 | **Layer-2 Handbooks & Lockfiles** | `codes/chapters/ch00/research/*.md`, `research_en/*.md`, `SOURCES.lock.json`, `COVERAGE{,_EN}.md`, `THIRD_PARTY{,_EN}.md`, `reports/snapshots/*.json` | 8 + 8 handbooks (incl. `HB-07`), 251-repo 100%-pinned 5-tier 4-layer lockfile (9 categories incl. `strong_copyleft`, `L01–L25`), 88 datasets + 88 benchmarks + 17 closed-source systems + 7 SOTA matrices | Record only first-party official sources and four-layer licenses (code/weights/data/dependencies); isolate volatile prices and leaderboards in date-stamped snapshots |
 | **Figure Scripts & Numbered Figures** | `scripts/make_quant_part{1,2}.py`, `scripts/quant_style.py`, `scripts/concept_part{1..5}.py`, `scripts/make_figures_en.py` → `figures/` & `figures_en/` | 158 + 158 bilingual deterministic numbered PNGs (91 strictly opaque 160-DPI quant PNGs: adaptive 256-color palette `P` with `dither=NONE` for line/bar/scatter plots, 24-bit `RGB` preserved for `imshow`/`pcolormesh`/`contourf` continuous heatmaps incl. `fig02/05/16/32/34/35/37/40/42/51/71/84`; + 67 opaque 256-color `P` concept PNGs) + 91 JSON reports | Route quant saves through `quant_style.save_figure_png(..., palette_quantize="auto")` preserving 160 DPI (`pHYs`), `SourceScript`/`SourceScriptDigest`, `NumericalReportDigest`, and `TranslationTableDigest`; `pdf_optimize.py` losslessly converts `<= 256`-color rasters to PDF `/Indexed` 8-bit; never hand-edit PNGs or bake audit labels into graphics |
-| **Interactive Browser Labs** | `assets/readme/lab/lab01..lab06_*.html` | 6 zero-install offline bilingual WebAudio interactive labs | Every lab must include a "critical counterexample" toggle and shared-gain synthesis, cross-validated against its Python kernel |
-| **Build & Release Gates** | `scripts/build_{site,pdf}{,_en}.py`, `quality_check.py`, `quality_check_en.py`, `portable_figure_report_checks.py`, `style_lint.py`, `chapter_anchors.py`, `language_bars.py`, `run_portable_ci.py`, `vendor/mathjax-3.2.2/` | 33-page/site bilingual static sites, 82 language-bar docs, offline MathJax SVG tagged PDF/UA monographs, and automated gates | Preserve `mathjax-3.2.2/` byte-for-byte under Apache-2.0; enforce PDF `< 50 MiB` and body CTM `>= 0.74` |
+| **Interactive Browser Labs** | `assets/readme/lab/lab01..lab06_*.html` | 6 zero-install offline bilingual interactive browser labs (1 WebAudio `AudioContext` + 4 PCM16 WAV-Blob + 1 visual-only Canvas) | Every lab must include a "critical counterexample" toggle and shared-gain synthesis, cross-validated against its Python kernel |
+| **Build & Release Gates** | `scripts/build_{site,pdf}{,_en}.py`, `quality_check.py`, `quality_check_en.py`, `portable_figure_report_checks.py`, `style_lint.py`, `chapter_anchors.py`, `language_bars.py`, `run_portable_ci.py`, `vendor/mathjax-3.2.2/` | 33 live pages/site (+14 legacy redirects) bilingual static sites, 84 language-bar docs, offline MathJax SVG tagged PDF/UA monographs, and automated gates | Preserve `mathjax-3.2.2/` byte-for-byte under Apache-2.0; enforce PDF `< 50 MiB` and body CTM `>= 0.74` |
 | **Compiled Outputs** | `site/**`, `site_en/**`, `dist/combined*.html`, `dist/omni-lm-tutorial.pdf`, `dist/omni-lm-tutorial-en.pdf` | Derived build outputs | Never hand-edit; keep `combined*.html` untracked; commit release PDFs with `/SourceDigest`, `/HTMLInputSHA256`, and `/BuildDate` |
 
 ### 1.3 Frequent Build & Verification Commands
@@ -48,14 +48,16 @@ Run all commands from the repository root using `.venv` (which locks only six ze
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Generate figures, sync chapter anchors, and verify all 82 language bars
+# 2. Generate figures, sync chapter anchors, and verify all 84 language bars
 .venv/bin/python scripts/make_quant_part1.py
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py --check
 
-# 3. Build static course site (33 HTML pages) and offline MathJax tagged A4 PDF
+# 3. Build static course site (33 live HTML pages + 14 redirects) and offline MathJax tagged A4 PDF
 .venv/bin/python scripts/build_site.py
-.venv/bin/python scripts/build_pdf.py --build-date 2026-12-08
+# Parallel ZH+EN build (recommended); --fast is draft mode skipping UA tagging/deep checks/optimization
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
+.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-14
 
 # 4. Run style linter, figure/report verifier, bilingual publication gates, and full portable CI
 .venv/bin/python scripts/style_lint.py --strict

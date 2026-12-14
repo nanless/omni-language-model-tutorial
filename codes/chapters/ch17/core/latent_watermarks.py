@@ -1,13 +1,13 @@
 """Chapter 17 core sub-module 3: Waveform, codec-latent & Redwing graph watermarks.
 
-Textbook anchor: Chapter 17 §17.3.1–16.3.3 (Eq. 17-13..16-18) & §17.4.1 (Eq. 17-20..16-22)
+Textbook anchor: Chapter 17 §17.3.1–17.3.3 (Eq. 17-13..17-18) & §17.4.1 (Eq. 17-20..17-22)
   - §17.3.1 & §17.3.3: Psychoacoustically masked spread-spectrum waveform watermark,
-    binomial p-value, and AudioMarkBench RVQ neural-codec re-encoding washout (Eq. 17-13..16-14)
+    binomial p-value, and AudioMarkBench RVQ neural-codec re-encoding washout (Eq. 17-13..17-14)
   - §17.3.2 & §17.3.3: Informed dirty-paper (STDM) codec-latent watermarking surviving
     unseen RVQ re-encoding (Eq. 17-15)
   - §17.3.2 & §17.3.3: Redwing graph-Laplacian Fiedler spectral token watermark and exact
-    Markov retokenization eigen-decay theorem (Eq. 17-16..16-18)
-  - §17.4.1: Re-encoding AWGN Shannon-Hartley watermark capacity bound (Eq. 17-20..16-22)
+    Markov retokenization eigen-decay theorem (Eq. 17-16..17-18)
+  - §17.4.1: Re-encoding AWGN Shannon-Hartley watermark capacity bound (Eq. 17-20..17-22)
 
 Epistemic classification:
   - [Exact Algorithm]: watermark_capacity_and_pvalue, spread_spectrum_embed,
@@ -325,7 +325,7 @@ def codec_latent_watermark_embed_and_detect(
 ) -> dict[str, Any]:
     """[Mechanistic Toy] Codec-latent dirty-paper watermark surviving unseen RVQ re-encoding.
 
-    Textbook anchor: Ch 17 §17.3.2–16.3.3, Eq. (17-15), Experiment E17-09 & Fig. 77.
+    Textbook anchor: Ch 17 §17.3.2–17.3.3, Eq. (17-15), Experiment E17-09 & Fig. 77.
     Uses informed STDM embedding inside the low-band perceptual DCT latent subspace BEFORE
     waveform synthesis: cancels host interference along K secret orthonormal directions and
     sets signed margins +/- margin_delta, surviving unseen RVQ re-encoding + additive noise.
@@ -442,7 +442,7 @@ def redwing_graph_laplacian_watermark(
 ) -> dict[str, Any]:
     """[Mechanistic Toy] Redwing graph-Laplacian spectral token watermark (arXiv:2609.33774).
 
-    Textbook anchor: Ch 17 §17.3.2–16.3.3, Eq. (17-16)–(17-18), Experiment E17-10.
+    Textbook anchor: Ch 17 §17.3.2–17.3.3, Eq. (17-16)–(17-18), Experiment E17-10.
     Models discrete speech token streams under lazy Markov retokenization
     P = (1 - gamma) * I + gamma * D^{-1} A. Verifies exact spectral decay
     P^r v_2 = (1 - gamma * lambda_2)^r v_2 and proves low-Dirichlet-energy Fiedler

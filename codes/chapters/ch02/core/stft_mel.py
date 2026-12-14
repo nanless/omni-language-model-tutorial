@@ -1,7 +1,7 @@
 """Chapter 2 pure-NumPy acoustic front-end core (zero GPU).
 
 Pedagogical Map (Ch 02 §2.1, ``chapters/02_acoustic-frontends-ssl.md``):
-- §2.1.1 (Eq. 2-1): Reuses Hann STFT/iSTFT COLA from ``ch00/core/math_foundations.py``.
+- §2.1.1 (Eq. 2-1): Reuses Hann STFT/iSTFT WOLA / NOLA from ``ch00/core/math_foundations.py``.
 - §2.1.2 (Eq. 2-2..2-5): Slaney (auditory-toolbox / librosa) Mel warp & area-normalized
   filterbank vs HTK unit-peak filterbank white-noise spectral tilt comparison.
 - §2.1.3 (Eq. 2-6..2-8): Orthonormal Type-II DCT, 39D MFCC (+ delta, + delta-delta),
@@ -366,7 +366,7 @@ def griffin_lim(
     """[Exact Algorithm] Deterministic Griffin-Lim phase reconstruction (Ch 02 §2.1.4, Eq. 2-11).
 
     Pads ``target_mag`` ``(F, T_frames)`` with silent boundary frames so every active sample
-    lies strictly inside the Hann COLA interior where ``wsum`` is bounded away from zero.
+    lies strictly inside the Hann WOLA / NOLA interior where ``wsum`` is bounded away from zero.
     """
     mag = np.maximum(np.asarray(target_mag, dtype=np.float64), 0.0)
     if mag.ndim != 2:

@@ -2,12 +2,12 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/10_sft-preference-and-audio-rl.md)
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，承接 [第 9 章（音频数据工程与多模态预训练）](09_data-engineering-and-multimodal-pretraining.md)，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 9 章的语音缩放律、语料治理与阶段 1～3 预训练架构。正文采用双轨编排：**§10.1～§10.4** 为工程必修主干（多模态 SFT 与防遗忘、微调质量门禁与打包、离线偏好优化、在线可验证/流匹配/可微强化学习），首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§10.5**。本章配套 **[浏览器互动 Lab 5（GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室）](../assets/readme/lab/lab05_grpo_diffro_alignment.html)**、**4 段确定性对比试听音频**（[`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)）与 **18 道纯 NumPy 零 GPU 验证练习**（[`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）。策略梯度证明归口附录 C §22.1，离散扩散 VRPO 归口第 16 章 §16.3，真实多卡配方与双语 LoRA 实战归口 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b + 3（Gate 2b+3）**，承接 [第 9 章（音频数据工程与多模态预训练）](09_data-engineering-and-multimodal-pretraining.md)，默认读者已掌握第 0 章的对数似然、KL 散度与交叉熵基础，以及第 9 章的语音缩放律、语料治理与阶段 1～3 预训练架构。正文采用双轨编排：**§10.1～§10.4** 为工程必修主干（多模态 SFT 与防遗忘、微调质量门禁与打包、离线偏好优化、在线可验证/流匹配/可微强化学习），首遍阅读可跳过标有 `[★★ 进阶选读]` 的 **§10.5**。本章配套 **[浏览器互动 Lab 5（GRPO/GSPO、DiffRO 与 DuplexPO 对齐实验室）](../assets/readme/lab/lab05_grpo_diffro_alignment.html)**、**4 段确定性对比试听音频**（[`MANIFEST.json`](../codes/chapters/ch10/audio/MANIFEST.json)）与 **18 道纯 NumPy 零 GPU 验证练习**（[`chapter10_experiments.py`](../codes/chapters/ch10/chapter10_experiments.py)）。策略梯度证明归口 [附录 C §22.1](22_appendix-advanced-math.md#sec-22-1)，离散扩散 VRPO 归口 [第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)，真实多卡配方与双语 LoRA 实战归口 [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)。
 
 | 阅读轨道 | 建议覆盖范围 | 配套互动、试听与跳过指引 |
 |---|---|---|
 | **工程必修主干（首遍通读）** | §10.1 SFT 指令遵循与防遗忘 → §10.2 合成对话与打包 → §10.3 一条主方程与离线偏好 → §10.4 在线与可微音频 RL → §10.6 | 边读边操作 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 4 段音频；首遍可跳过 §10.5 `[★★]` |
-| **算法研究与系统深读** | 全章含 §10.5（DuplexPO、MGRD、2026 后 RLVR 音频 RLHF 与 MoE ZeRO-2/3 显存） | 配合附录 C §22.1 推导、`HB-03` 与 `HB-07` 工作坊 2 复现 |
+| **算法研究与系统深读** | 全章含 §10.5（DuplexPO、MGRD、2026 后 RLVR 音频 RLHF 与 MoE ZeRO-2/3 显存） | 配合 [附录 C §22.1](22_appendix-advanced-math.md#sec-22-1) 推导、[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) 与 [HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 复现 |
 
 [第 9 章](09_data-engineering-and-multimodal-pretraining.md) 已经解决了百万小时音频的数据治理、四层许可防线、去重防污与阶段 1～3 四模态预训练课程。然而，刚走下预训练流水线的基座模型离真正可用之间，依然横亘着两道后训练深渊：其一是**指令微调期的遗忘与钝化**——窄任务 SFT 会迅速放大“语音税”、侵蚀纯文本推理并破坏格式遵循；其二是**似然与人类感知的错位**——教师强制交叉熵压不住暴露偏差、声学推理倒置扩展、韵律扁平与全双工抢话。
 
@@ -20,7 +20,7 @@
 | 本章要点 | 对应公式 | 对应配图 | 对应实验 / 练习 |
 |---|---|---|---|
 | 多模态指令微调、MoLoRA 模态隔离、文本回放与无填充打包（[§10.1–§10.2](#sec-10-1)） | 式 (10-1) ～ 式 (10-8) | — | [`E10-01`](#e10-01) ～ [`E10-07`](#e10-07) |
-| 音频强化学习统一主方程与离线偏好对齐 DPO/SimPO/ORPO（[§10.3](#sec-10-3)） | 式 (10-9) ～ 式 (10-12) | 图 123 | [`E10-08`](#e10-08) ～ [`E10-10`](#e10-10) |
+| 音频强化学习统一主方程与离线偏好对齐 DPO/SimPO/KTO（[§10.3](#sec-10-3)） | 式 (10-9) ～ 式 (10-12) | 图 123 | [`E10-08`](#e10-08) ～ [`E10-10`](#e10-10) |
 | 在线可验证强化学习：GRPO、零方差坍塌、MoE 序列级 GSPO 与 DiffRO（[§10.4](#sec-10-4)） | 式 (10-13) ～ 式 (10-20) | 图 56、图 151、图 57、图 57b | [`E10-11`](#e10-11) ～ [`E10-14`](#e10-14) |
 | 关键窗口全双工强化学习 DuplexPO、声学锚定 MGRD 与防刷分（[§10.5](#sec-10-5)） | 式 (10-21) ～ 式 (10-24) | 图 58、图 124 | [`E10-15`](#e10-15) ～ [`E10-18`](#e10-18) |
 
@@ -73,7 +73,7 @@ $$
 
 ### 10.1.3 温度缩放多域混合与文本回放遗忘动力学
 
-在阶段 2 联合预训练中，工程师每天都要拍板两个关键超参：其一，当纯文本、通用语音、环境音频与稀缺方言语料的原始体量相差两三个数量级时，如何分配采样权重；其二，纯文本回放比例 $\rho_{\mathrm{txt}}$ 究竟该定在 10%、50% 还是 80%。下面按本书五步展开协议给出闭式数学模型与数值验证。
+承接 [第 9 章 §9.5.3](09_data-engineering-and-multimodal-pretraining.md#sec-9-5-3) 的预训练配比与图 55 膝点，进入阶段 4 多模态 SFT 多任务混合与文本回放后，工程师仍须拍板两项核心超参：高/低资源任务域的采样权重，以及纯文本回放比例 $\rho_{\mathrm{txt}}$ 应定在 10%、50% 还是 80%。下面按本书五步展开协议给出闭式数学模型与数值验证。
 
 想象在四个水池里舀水配制训练批次：若严格按水池容积比例舀水，占 1% 的稀缺方言在每个 epoch 里几乎见不到面；若强行四个水池均分，小水池很快被反复舀干导致严重过拟合。**温度缩放采样**就是调节容积指数的平滑旋钮。与此同时，持续预训练中的遗忘与回放就像一场拉锯战：音频批次不断把权重拉离纯文本最优点，纯文本回放批次不断把它拉回原点，二者在某个平衡点达成动态稳态。
 
@@ -86,7 +86,7 @@ $$
 
 只把温度从 1 抬到 2，低资源域的可见度便放大超过 9 倍，而高资源域仍保留 $90.9\%$ 的绝对主导权。
 
-**一般混合分布与遗忘动力学方程**：设有 $D$ 个语料域，原始规模为 $\{N_d\}_{d=1}^{D}$（均大于零），引入混合温度 $T_{\mathrm{mix}} > 0$，定义温度缩放多域混合分布及其对数稳定计算式：
+**一般混合分布与遗忘动力学方程**：设有 $D$ 个语料域（此处 $D$ 指语料域个数，区别于第 9 章缩放律中的总 token 预算 $D$），原始规模为 $\{N_d\}_{d=1}^{D}$ 且均大于零，引入混合温度 $T_{\mathrm{mix}} > 0$，定义温度缩放多域混合分布及其对数稳定计算式：
 
 $$
 p_d(T_{\mathrm{mix}})
@@ -136,8 +136,8 @@ $$
 
 **退化极限与实验自检**：
 
-1. **温度极限（`E10-01`）**：当 $T_{\mathrm{mix}} = 1$ 时，$p_d(1) = N_d / \sum N_{d'}$ 精确退化为自然比例，$\kappa_d \equiv 1$；当 $T_{\mathrm{mix}} \to +\infty$ 时，所有指数趋零，$p_d \to 1/D$ 精确退化为均匀分布且熵逼近 $\ln D$。在 `E10-01` 的四域预算（文本 2600B、语音 1800B、通用音频 400B、稀缺方言 50B）中，将 $T_{\mathrm{mix}}$ 从 1 增至 2 再增至 5，方言采样份额由 `1.031%` 升至 `5.869%`（过采样 `5.69×`）与 `14.777%`（过采样 `14.33×`）；当 $T_{\mathrm{mix}} = 1000$ 时，与均匀分布的 $L_1$ 距离缩至 `0.001364`。
-2. **回放边界极限（`E10-02`）**：当 $\rho = 1$（纯文本回放）时，$\lambda_{\mathrm{tot}} = \gamma_r$ 且 $r_{\mathrm{txt}}^{\infty}(1) = 1$，故文本保留率恒为 `1.0`（$\mathrm{Acc}_{\mathrm{txt}} = 0.7800$，语音税零降幅），但音频习得严格为 `0.0`；当 $\rho = 0$（零文本回放）时，音频准确率升至 `0.8529`，而文本准确率暴跌至 `0.3435`（语音税掉分 `0.4365`）。当 $\rho = 0.50$ 时，文本保住 `0.6449` 且音频达到 `0.7820`；精细扫描显示调和均值在 $\rho^* = 0.55$ 处达峰 `0.7086`，与 Moshi（50%）及 MiMo-Audio（52%）的工业实测区间高度一致。
+1. **温度极限与稀缺域 epoch 核算（`E10-01`）**：当 $T_{\mathrm{mix}} = 1$ 时，$p_d(1) = N_d / \sum N_{d'}$ 精确退化为自然比例，$\kappa_d \equiv 1$；当 $T_{\mathrm{mix}} \to +\infty$ 时，所有指数趋零，$p_d \to 1/D$ 精确退化为均匀分布且熵逼近 $\ln D$；反之当 $T_{\mathrm{mix}} \to 0^+$ 时，对任意 $N_d < N_{\max}$ 均有 $\frac{1}{T_{\mathrm{mix}}}(\ln N_d - \ln N_{\max}) \to -\infty$，分布坍缩到最大域 $p_d \to \mathbb{I}[N_d = N_{\max}]$ 且熵 $H(p) \to 0$。设总训练预算为 $B$、全池总量为 $N_{\mathrm{tot}} = \sum_{d'=1}^{D} N_{d'}$，则第 $d$ 域等效遍历轮数为 $E_d = \frac{B\,p_d(T_{\mathrm{mix}})}{N_d} = \frac{B}{N_{\mathrm{tot}}}\kappa_d(T_{\mathrm{mix}})$。在 `E10-01` 的四域单遍预算下，$B = N_{\mathrm{tot}} = 4850\ \mathrm{B}$（文本 2600B、语音 1800B、音频 400B、方言 50B），此时 $E_d = \kappa_d$：将 $T_{\mathrm{mix}}$ 从 1 增至 2 再增至 5，方言采样份额由 `1.031%` 升至 `5.869%`（`5.69` 轮）与 `14.777%`（**`14.33` 轮**，已击穿 10 轮记忆红线）；当 $T_{\mathrm{mix}} = 1000$ 时，与均匀分布的 $L_1$ 距离缩至 `0.001364`。
+2. **回放边界与凹性机理（`E10-02`）**：令恢复与遗忘速率之比为 $\eta_r = \gamma_r / \gamma_f$，将式 `(10-5)` 中 $r_{\mathrm{txt}}^{\infty}(\rho)$ 分子分母同除 $\gamma_f$，可改写为 $r_{\mathrm{txt}}^{\infty}(\rho) = r_{\min} + (1 - r_{\min})\frac{\eta_r \rho}{(1 - \rho) + \eta_r \rho}$。对其关于 $\rho$ 求二阶导得 $\frac{d^2 r_{\mathrm{txt}}^{\infty}}{d\rho^2} = (1 - r_{\min})\frac{-2\eta_r(\eta_r - 1)}{[1 + (\eta_r - 1)\rho]^3}$。只要恢复快于遗忘（$\eta_r > 1$，`E10-02` 中 $\eta_r = 0.0060 / 0.0024 = 2.5$），二阶导严格为负，故 $r_{\mathrm{txt}}^{\infty}(\rho)$ 呈严格凹曲线——文本保留率在低 $\rho$ 段陡升、过 $\rho \approx 0.50$ 后迅速趋缓，自然托出帕累托膝点。当 $\rho = 1$ 时文本恒保 `0.7800` 而音频为 `0.0`；当 $\rho = 0$ 时音频达 `0.8529` 而文本跌至 `0.3435`（掉分 `0.4365`）；$\rho = 0.50$ 时文本保住 `0.6449` 且音频达 `0.7820`，调和均值在 $\rho^* = 0.55$ 达峰 `0.7086`，契合 Moshi（50%）与 MiMo-Audio（52%）实测区间。
 3. **五大防线同场数值检验（`E10-03`）**：在 8 维双模态干扰线性探针上（纯文本基线 `1.0000`），朴素全参微调虽拿到 `0.7937` 音频准确率，却让文本跌至 `0.6750`；50% 文本回放把文本拉回 `0.8438`；SALMONN 折减加 12 步激活微调将文本恢复至 `0.7688`；MoLoRA 冻结主干实现精确 `0.0` 文本 KL 漂移（文本 `1.0000`、音频 `0.7375`）；自生成 KL 上下文蒸馏在保持文本 `1.0000` 的同时拿下最高音频准确率 `0.8438`（跨模态 KL 压低至 `0.0774`）。
 
 **图示衔接（第 9 章图 55）**：上述温度混合与文本回放帕累托曲线已统一收编至 **[第 9 章 §9.5.3 图 55](09_data-engineering-and-multimodal-pretraining.md#sec-9-5-3)**：左图展示混合温度 $T_{\mathrm{mix}}$ 如何把稀缺方言条带平滑拉宽并警示过度重复记忆；右图在同一横轴 $\rho_{\mathrm{txt}}$ 上叠绘双模态曲线，直观标定 `0.45～0.55` 帕累托膝点。
@@ -216,13 +216,7 @@ $$
 
 ### 10.2.3 分布式流式加载、动态分桶与 FlashAttention `varlen` 序列打包
 
-百万小时原始音频折合数十至数百 TiB 磁盘体积，若沿用小数据集时代的随机 POSIX 散文件读取与固定批次填充，会立即触发两类系统级吞吐瓶颈：文件系统 inode 枯竭与随机寻道卡顿，以及音频时长重尾分布（1 秒短命令与 45 秒长段落混在同一批次）造成的算力灾难。
-
-现代大规模音频训练栈由三层协同化解上述瓶颈：
-
-1. **顺序分片流式存储（WebDataset / Lhotse Shar）**：借助 **Lhotse**（Żelasko et al., `arXiv:2110.12561`）将数千条音频切片连同 JSONL 标注打包为连续的 `.tar` 顺序分片，直接从 NVMe 或对象存储按流式顺序预取，消除百万级小文件随机寻道开销。
-2. **时长感知动态分桶（Lhotse `DynamicCutSampler`）**：不再固定每批样本条数 $B$，而是先按音频时长分位数划分桶，再在同桶内动态凑足固定总时长上限 `max_duration`（例如 120～300 秒/卡），并支持分布式多卡切分与抢占式集群的**有状态采样器断点续训**。
-3. **块对角无泄漏序列打包（FlashAttention `varlen`）**：将多条变长（音频 token 加文本 token）对话头尾相接塞进固定长窗（如 8,192 或 32,768 token），记录累积边界数组 `cu_seqlens = [0, L_1, L_1+L_2, ...]`，在算子内部严格执行块对角因果注意力，使不同样本之间注意力权重精确为零且无需物理填充空白 token。
+顺序 `.tar` 流式分片（WebDataset 与 Lhotse Shar，Żelasko et al., `arXiv:2110.12561`）、时长分桶采样（`DynamicCutSampler`）以及块对角无泄漏序列打包（FlashAttention `varlen` + `cu_seqlens`）的系统架构与防串味掩码，已在 **[第 9 章 §9.3.3（含图 148）](09_data-engineering-and-multimodal-pretraining.md#sec-9-3-3)** 完整展开。本节不再重复存储与 I/O 机制，直接量化阶段 4 SFT 变长对话批处理的填充浪费与自注意力算力冗余。
 
 记批次中第 $i$ 条样本经帧率 $f_r$ 转换后的 token 长度为 $L_i = \lceil d_i f_r \rceil$。常规固定 batch size $B$ 填充至批内最长 $L_{\max} = \max_i L_i$ 时的**填充浪费率**与**二次自注意力算力冗余比**由下式精确刻画：
 
@@ -271,7 +265,7 @@ $$
 - \underbrace{\beta_{\mathrm{KL}}\, \nabla_\theta D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)}_{\mathrm{Knob\ 5:\ KL\ Anchor}}
 $$
 
-全章十几套令人眼花缭乱的音频对齐算法，本质上只是**转动下面六枚架构旋钮中的一两枚**，去精准治好某一类具体的音频病灶：
+式中索引 $j$ 标记同一提示下的采样轨迹：离线单条或成对设定取 $j=1$，在线组采样 RL 则对外层组 $\{y_j\}_{j=1}^{G}$ 隐含组内均值 $\frac{1}{G}\sum_{j=1}^{G}$，并记 $y_{j,t}$ 为轨迹 $y_j$ 的第 $t$ 步。全章十几套音频对齐算法，本质上只是**转动下面六枚架构旋钮中的一两枚**，去精准治好某一类具体的音频病灶：
 
 | 架构旋钮 | 解决什么音频痛点？ | 旋钮拨法 → 对应的具体算法家族 |
 |---|---|---|
@@ -307,7 +301,11 @@ $$
 - **Qwen2.5-Omni / Qwen3-Omni Talker 与 ARDM-DPO（`arXiv:2509.18928`）**：前者将 DPO 作为 Talker 稳态与韵律后训练的核心环节；后者把 DPO 推广至自回归扩散混合语音轨迹。
 - **端到端表达力与风格可控偏好对齐**：**OpenOmni**（Luo et al., `arXiv:2501.04561`）在渐进跨模态对齐后叠加情感语音偏好微调；**Step-Audio-AQAA**（Huang et al., `arXiv:2506.08967`）与 **UltraVoice**（Tu et al., `arXiv:2510.22588`，MIT 商业洁净）则面向多风格口语回复构建偏好与风格对齐数据，覆盖情绪、语速、音量与口音维度。
 
-**三行反解 Gibbs 最优策略**：带 KL 约束的强化学习最大化 $\mathbb{E}[r(x, y)] - \beta_{\mathrm{DPO}} D_{\mathrm{KL}}(\pi \| \pi_{\mathrm{ref}})$，其理论最优解是统计物理中经典的吉布斯（Gibbs）倾斜分布：
+**两行 KL 改写导出 Gibbs 最优策略**：令配分函数 $Z(x) = \sum_y \pi_{\mathrm{ref}}(y\mid x)\exp\!\left(r(x,y)/\beta_{\mathrm{DPO}}\right)$，并定义吉布斯倾斜分布 $\pi^*(y\mid x) = \frac{1}{Z(x)}\pi_{\mathrm{ref}}(y\mid x)\exp\!\left(r(x,y)/\beta_{\mathrm{DPO}}\right)$。
+
+将 $-\beta_{\mathrm{DPO}}$ 提到括号外，KL 正则奖励目标可精确改写为 $\mathbb{E}_{y\sim\pi}[r(x,y)] - \beta_{\mathrm{DPO}} D_{\mathrm{KL}}(\pi \| \pi_{\mathrm{ref}}) = -\beta_{\mathrm{DPO}} D_{\mathrm{KL}}(\pi \| \pi^*) + \beta_{\mathrm{DPO}}\ln Z(x)$。
+
+由于 $Z(x)$ 与 $\pi$ 无关且 $D_{\mathrm{KL}}(\pi \| \pi^*) \ge 0$ 在且仅在 $\pi = \pi^*$ 时取零，唯一的全局最优策略必为下式：
 
 $$
 \pi^*(y \mid x) = \frac{1}{Z(x)}\,\pi_{\mathrm{ref}}(y \mid x)\exp\!\left(\frac{r(x, y)}{\beta_{\mathrm{DPO}}}\right)
@@ -343,7 +341,7 @@ $$
 \tag{10-9}
 $$
 
-利用恒等式 $\frac{d}{du}\big(-\ln\sigma(u)\big) = -(1 - \sigma(u)) = -\sigma(-u)$，逐项对当前策略的对数似然求偏导，得到清晰的自适应加权梯度：
+因 $-\ln\sigma(u) = \ln(1 + e^{-u})$，按链式法则求导得到 $\frac{d}{du}\big(-\ln\sigma(u)\big) = \frac{-e^{-u}}{1 + e^{-u}} = -\frac{1}{1 + e^u} = -\sigma(-u) = -(1 - \sigma(u))$。由此对当前策略的对数似然逐项求偏导，得到自适应加权梯度：
 
 $$
 \frac{\partial \mathcal{L}_{\mathrm{DPO}}}{\partial \ln\pi_\theta(y_w \mid x)} = -\beta_{\mathrm{DPO}}\,\sigma(-\Delta_{\mathrm{DPO}}), \qquad
@@ -352,6 +350,8 @@ $$
 $$
 
 式 `(10-10)` 的物理含义一目了然：当模型已经把胜负排反（$\Delta_{\mathrm{DPO}} < 0$）时，权重 $\sigma(-\Delta_{\mathrm{DPO}}) \to 1$，梯度全力拉升胜出音频概率并压低落败音频概率；当排序已经拉开较大正边距时，权重指数衰减至零。在实验 `E10-08` 中，该解析梯度与中心有限差分的绝对误差仅为 `7.18e-11`。
+
+还需防范**似然位移（Likelihood Displacement）**：式 `(10-9)` 只约束胜负对数似然之差 $\ln\pi_\theta(y_w\mid x) - \ln\pi_\theta(y_l\mid x)$，梯度更新可能同时拉低胜者与败者的绝对概率，只要败者跌得更快损失照样下降，从而在 TTS 中诱发发声劣化或错读。工程上通常在 $\mathcal{L}_{\mathrm{DPO}}$ 中并入一项轻量胜者负对数似然锚定 $-\lambda_{\mathrm{NLL}}\frac{1}{|y_w|}\ln\pi_\theta(y_w\mid x)$，锁住胜出语音的绝对似然地板。
 
 **退化极限与音频特有陷阱自检**：
 
@@ -363,7 +363,9 @@ $$
 | **胜出长句 $y_w$（自然停顿）** | **`160` token** | **`-1.10`**（更高 `+0.25`） | **`-176.0`**（反而低 `68`！） | `-1.02` | `(-0.08) × 160 = -12.8` |
 | **落败短句 $y_l$（急促抢读）** | `80` token | `-1.35` | `-108.0` | `-1.42` | `(+0.07) × 80 = +5.6` |
 
-长句逐 token 平均对数概率高 0.25，总和却低 68 nats。相对参考策略，胜者变化 $-12.8$，败者变化 $+5.6$，当前边距为 $0.1(-12.8-5.6)=-1.84$。最小化损失时会提高长句相对短句的对数概率。训练后是否更爱抢读，还要在匹配内容的对照组上测量停顿与时长。
+音频时长缩放偏差通过**两条独立路径**起作用。路径一是**未归一化总和倒挂**：因单 token 对数概率恒负，长句即使每 token 高出 `0.25`，乘以 160 步后总对数似然仍比 80 步短句低 `68 nats`。
+
+路径二是**参考偏移按长度线性放大**：即便除以 $\pi_{\mathrm{ref}}$，胜者每 token `-0.08` 乘 160 放大成 `-12.8`，败者 `+0.07` 乘 80 放大成 `+5.6`，使当前边距落到 $\Delta_{\mathrm{DPO}} = 0.1(-12.8 - 5.6) = -1.84$。就该单对而言，最小化损失仍相对推高长胜句；但若标注噪声或语速偏置让短句标作胜者，未归一化长度因子会放大短句推力，训练后是否抢读须在同内容对照组实测停顿与时长。
 
 <a name="sec-10-3-2"></a>
 
@@ -383,6 +385,12 @@ $$
 \tag{10-11}
 $$
 
+记边距 $\Delta_{\mathrm{SimPO}} = \frac{\beta_{\mathrm{SimPO}}}{|y_w|}\ln\pi_\theta(y_w\mid x) - \frac{\beta_{\mathrm{SimPO}}}{|y_l|}\ln\pi_\theta(y_l\mid x) - \gamma$。
+
+由 $\frac{d}{du}(-\ln\sigma(u)) = -\sigma(-u)$ 求偏导，胜出侧为 $-\frac{\beta_{\mathrm{SimPO}}}{|y_w|}\sigma(-\Delta_{\mathrm{SimPO}})$，落败侧对称取 $+\frac{\beta_{\mathrm{SimPO}}}{|y_l|}\sigma(-\Delta_{\mathrm{SimPO}})$，各自除以长度使长短句单 token 梯度尺度对齐。
+
+为何必须设 $\gamma > 0$？去掉 $\pi_{\mathrm{ref}}$ 后若取 $\gamma = 0$，只要胜者均对数似然仅微弱高出 `0.01`，边距即转正而衰减梯度，难以抵御解码噪声；$\gamma > 0$ 强制拉出至少 $\gamma / \beta_{\mathrm{SimPO}}$ 的逐 token 安全间隔。
+
 在实验 `E10-09` 中，对同一组时长相差两倍的音色对（160 token 胜出 vs 80 token 落败），取 $\beta_{\mathrm{SimPO}}=2.0, \gamma=0.3$ 时，SimPO 归一化奖励分别为 `-2.20` 与 `-2.70`，准确给出正向边距 `+0.20`（损失 `0.598139`）；将两段长度与对数似然同步放大两倍时，SimPO 损失变化误差为精确 **`0.0`**，严格满足长度缩放不变性。
 
 > **关键术语辨析（SimPO vs. `SimPOTrans`）**：请将偏好优化算法 **SimPO**（`arXiv:2405.14734`）与 2026 年的语音同声传译论文 **`SimPOTrans`**（Tan et al., `arXiv:2610.35042`）严格区分。后者针对离线到流式同声传译自适应提出两阶段强化学习策略优化，名称里的 `Sim` 源自同声传译（Simultaneous Translation），**并非**基于无参考长度归一化偏好损失 SimPO。
@@ -401,6 +409,10 @@ $$
 \right]
 \tag{10-12}
 $$
+
+令 $u_i = \beta_{\mathrm{KTO}} s_i (r_{\mathrm{KL}} - z_0)$、$\lambda_i \in \{\lambda_D, \lambda_U\}$，固定 $z_0$ 停止梯度后对 $\ln\pi_\theta$ 求偏导，得到 $\frac{\partial\mathcal{L}_{\mathrm{KTO}}}{\partial\ln\pi_\theta(y_i\mid x_i)} = -\lambda_i \beta_{\mathrm{KTO}} s_i\,\sigma(u_i)\bigl(1 - \sigma(u_i)\bigr)$。
+
+与 DPO 在误标离群样本上保持满额梯度权重不同，KTO 的有界 Sigmoid 导数满足 $\sigma(u_i)(1-\sigma(u_i)) \le 0.25$ 并在 $|u_i|\to\infty$ 时指数衰减，天然抗噪；同时 $z_0$ 必须停止梯度，否则优化器可凭空抬高 $z_0$ 压低负例损失而作弊。此外，KTO 存在类失衡边界：有效权重比须守在 $\frac{\lambda_D n_D}{\lambda_U n_U} \in [1,\, 4/3]$，否则偏斜日志将导致多数类淹没更新并诱发塌缩。
 
 做一个**极小 2 样本 KTO 手算例**体会损失厌恶：设 $\beta_{\mathrm{KTO}} = 0.2$、$z_0 = 0.25$、$\lambda_D = 1.0$、$\lambda_U = 1.33$。拿到 1 条获赞音频（$s=+1, r_{\mathrm{KL}}=+1.0$）和 1 条遭点踩破音音频（$s=-1, r_{\mathrm{KL}}=-1.0$）：
 
@@ -459,7 +471,9 @@ $$
 
 固定同一前缀，令 $p$ 为当前分布、$q$ 为参考分布，两者支撑集相同。记 $r=q/p$，由 $\ln r\le r-1$ 得 $k_3=r-\ln r-1\ge0$。因 $\mathbb E_p[r]=\sum_y q(y)=1$，故 $\mathbb E_p[k_3]=D_{\mathrm{KL}}(p\|q)$。直接按旧策略平均通常不满足这一等式。
 
-当 $r$ 接近 1 时，线性项抵消可降低方差。令 $q$ 为二点均匀分布，按 $p_1p_2(x_1-x_2)^2$ 计算方差。$p_1=0.6$ 时，$k_3$ 方差约 0.00003，普通对数比约 0.03946。$p_1=0.99$ 时分别为 19.95835、0.20904。后一例若用均匀旧策略平均，得到 22.63806，而当前 KL 仅为 0.63715。参见附录 C §22.1。
+令 $r = 1 + \delta$，由泰勒展开 $\ln(1+\delta) = \delta - \frac{1}{2}\delta^2 + \frac{1}{3}\delta^3 - \cdots$ 可见 $k_3 = r - \ln r - 1 = \frac{1}{2}\delta^2 + O(\delta^3)$，线性项 $\delta$ 精确抵消；普通对数比 $-\ln r = -\delta + O(\delta^2)$ 则保留一阶涨落。
+
+取二点均匀参考 $q=(0.5, 0.5)$ 并按 $p_1 p_2 (x_1 - x_2)^2$ 算方差：$p_1 = 0.6$ 时，$k_3$ 方差仅 `0.00003`，远低于普通对数比的 `0.03946`。但当 $p_1 = 0.99$ 时，$p_2 = 0.01$ 触发 $r_2 = 0.5 / 0.01 = 50$（$k_3(50) \approx 45.09$），$k_3$ 方差暴涨至 `19.95835`（普通对数比仅 `0.20904`）；若按均匀旧策略平均，$k_3$ 均值为 `22.63806`，而当前 KL 仅 `0.63715`（见附录 C §22.1）。
 
 $$
 \begin{aligned}
@@ -497,7 +511,11 @@ $$
 
 将典型值代入式 `(10-15)` 可见显著落差（实验 `E10-11` 经 2000 次蒙特卡洛核验，最大误差 `0.0256`）：在 $G = 8$ 时，题目难度居中（$p = 0.50$）的坍塌率仅 $2 \times 0.5^8 = 1/128 \approx 0.78\%$；一旦课程失配导致题目过易（$p = 0.95$）或过难（$p = 0.05$），坍塌率便飙升至 **`66.34%`**，约三分之二的组没有奖励差异。
 
-应对零方差坍塌的工程解药有三：实施由易到难动态课程过滤（如 SARI 与 DAPO 动态重采样丢弃全平局组）、将硬阈值二元奖改写为连续平滑奖励（如连续 `1 - WER` 或 `tIoU`），以及采用不除标准差或放大组规模 $G$ 的变体以防极小方差把噪声放大成剧烈梯度。
+除以标准差 $\sigma_R$ 还会诱发另一重对称病理——**近乎平局方差放大**。在 $G = 8$ 二元任务中，7 条答对、1 条偶发答错（$\mu_R = 0.875, \sigma_R = \sqrt{7}/8$）会给唯一错例赋出 $\hat{A} = -\sqrt{7} \approx \mathbf{-2.646}$ 的超额负优势。
+
+更极端地，4 条候选的 WER `[0.040, 0.041, 0.040, 0.040]` 仅含 `0.1%` 识别抖动，换算为连续奖励 $1 - \mathrm{WER} = [0.960, 0.959, 0.960, 0.960]$ 后，除以微小标准差 $\sigma_R \approx 4.33\times 10^{-4}$ 竟把优势猛放至 **`-1.732`** 与 `+0.577`（峰值量级 **`1.73`**），把声学测量噪声放大为全强度梯度。
+
+应对零方差坍塌与近乎平局放大的工程解药有三：实施由易到难动态课程过滤（如 SARI 与 DAPO 丢弃全平局组）、改用平滑连续奖励（`1 - WER` 或 `tIoU`），以及采用不除 $\sigma_R$ 的 `Dr. GRPO`（§10.4.4）或放大组规模 $G$。
 
 2. **单指标奖励的风险**。假如拖长音节能改善识别得分，模型可能牺牲韵律来提高奖励。下例用人为设计的函数演示这种可能，真实听感须另做盲听。
 
@@ -575,6 +593,10 @@ $$
 \tag{10-18}
 $$
 
+将式 `(10-18)` 与未裁剪 GRPO 的逐 token 梯度 $\nabla_\theta\mathcal{J}_{\mathrm{GRPO}}^{(j)}(\theta) = \hat{A}_j \cdot \frac{1}{|y_j|}\sum_{t=1}^{|y_j|} \rho_{j,t}(\theta)\nabla_\theta\ln\pi_\theta(y_{j,t}\mid x, y_{j,<t})$ 并排对照，区别立现：GSPO 把单一序列标量 $s_j(\theta)$ 提到求和号之外，全句 token 共享一致权重；GRPO 则把高抖动 $\rho_{j,t}(\theta)$ 留在求和号内部。
+
+更危险的是**负优势非对称无裁剪爆炸**：当路由跳变令 $\rho_{j,t} \gg 1+\varepsilon$ 且优势为负（$\hat{A}_j < 0$）时，$\rho_{j,t}\hat{A}_j < (1+\varepsilon)\hat{A}_j$，使 $\min$ 恰好选中**未裁剪分支**。于是单 token 负优势梯度按 **`4.48×`**（上文 5 token 例）乃至 **`63.69×`**（下述 `E10-13`）原样放大——取 $\hat{A}_j = -1$ 时 $\rho_{j,t}\hat{A}_j$ 达 **`-4.48`** 与 **`-63.69`**——而 GSPO 在序列层将其抹平。
+
 **为什么本例给序列比率的裁剪区间比单个 token 的窄？** 一条音频回复含 $L=500$ 个 token。如果每个 token 的对数概率都增加 $0.001$，整句的联合似然比就达到 $e^{500\times 0.001}=e^{0.5}\approx 1.65$，相当于增加约 $65\%$。
 
 取 500 次方根后，$s_j=e^{0.001}\approx 1.001$。若沿用 $\varepsilon=0.2$，则裁剪区间的上端点 $s_j=1.2$ 对应整句联合似然比 $1.2^{500}=e^{500\ln 1.2}\approx e^{91.16}$。裁剪代理项并不能硬性限制实际比率。若要让这个端点对应的对数比率保持常数量级，可令 $\varepsilon_{\mathrm{GSPO}}=O(1/L)$。下文的 $10^{-4}$ 量级只是一种选择，另见附录 C §22.1。
@@ -615,7 +637,7 @@ $$
 
 要让梯度穿过离散采样直达 $\mathbf{z}_t$，DiffRO 用了两个对初学者非常友好的经典数学技巧：
 
-1. **Gumbel-Max 戏法（为何出现双负对数 $g = -\ln(-\ln u)$？）**：如果把标准均匀随机数 $u \sim \mathcal{U}(0,1)$ 变成 Gumbel 噪声 $g_v = -\ln(-\ln u_v)$ 加到对数几率 $z_v$ 上再取 $\arg\max_v(z_v + g_v)$，可以严格证明选中第 $v$ 类的概率精确等于 $\operatorname{softmax}(\mathbf{z})_v$——这把不可微的“轮盘赌抽签”改写成了确定性加噪取最大；再把硬 $\arg\max$ 替换成带温度 $T_g$ 的平滑 $\operatorname{softmax}$，路径就彻底可微了！
+1. **Gumbel-Max 戏法与 CDF 证明（为何出现 $g = -\ln(-\ln u)$？）**：对均匀随机数 $u \sim \mathcal{U}(0,1)$，变换 $g = -\ln(-\ln u)$ 的累积分布函数为 $F(g) = \Pr(u \le e^{-e^{-g}}) = \exp(-e^{-g})$。对独立噪声 $g_v$ 计算事件 $z_k + g_k > \max_{v\ne k}(z_v + g_v)$ 的积分 $\int_{-\infty}^{\infty} e^{-(x-z_k)}\exp\!\bigl(-\sum_{v} e^{-(x-z_v)}\bigr)\,dx$，令 $s = e^{-x}\sum_v e^{z_v}$ 算出精确概率 $\frac{e^{z_k}}{\sum_v e^{z_v}} = \operatorname{softmax}(\mathbf{z})_k$；再把硬 $\arg\max$ 替换为带温度 $T_g$ 的 $\operatorname{softmax}$，采样便彻底可微。
 2. **直通估计器（Straight-Through，ST）前向/反向分身术**：写成 $\hat{\mathbf{y}}^{\mathrm{ST}} = \mathbf{y}_{\mathrm{hard}} + \tilde{\mathbf{y}} - \operatorname{sg}(\tilde{\mathbf{y}})$ 后，**前向传播时** $\tilde{\mathbf{y}} - \tilde{\mathbf{y}} = \mathbf{0}$，输出精确是纯粹的硬独热向量 $\mathbf{y}_{\mathrm{hard}}$（严格匹配冻结 MTR 的离散输入分布）；**反向传播时** $\nabla \mathbf{y}_{\mathrm{hard}} = \mathbf{0}$ 且 $\nabla \operatorname{sg}(\tilde{\mathbf{y}}) = \mathbf{0}$，梯度完全沿着可微的软概率 $\nabla \tilde{\mathbf{y}}$ 丝滑回传！
 
 **极小 2-Token 前反向手算例**：设词表仅含 $V = 2$ 个语音 token，对数几率 $\mathbf{z} = (0.8, 0.2)$，抽得 Gumbel 噪声 $\mathbf{g} = (0.4, 0.0)$，温度 $T_g = 1.0$。加噪得 $(1.2, 0.2)$，软概率 $\tilde{\mathbf{y}} = \operatorname{softmax}(1.2, 0.2) \approx (0.7311, 0.2689)$，前向硬独热 $\hat{\mathbf{y}}^{\mathrm{ST}} = (1, 0)$。
@@ -654,12 +676,18 @@ $$
 \tag{10-20}
 $$
 
-式 `(10-20)` 清楚揭示了 **Gumbel 温度 $T_g$ 掌控的经典偏差-方差权衡**（完整重参数化与得分函数方差对比推导见附录 C §22.1）：
+由带温度 Softmax 雅可比 $\frac{\partial \tilde{y}_{t,v}}{\partial z_{t,k}} = \frac{1}{T_g}\tilde{y}_{t,k}(\delta_{vk} - \tilde{y}_{t,v})$（$\delta_{vk}$ 为克罗内克符号）代入链式法则，导出式 `(10-20)` 第二行并满足 $\sum_{k=1}^{V}\frac{\partial\mathcal{L}_{\mathrm{MTR}}}{\partial z_{t,k}} = 0$（对数几率平移不变性）。
+
+式 `(10-20)` 清楚揭示了 **Gumbel 温度 $T_g$ 掌控的经典偏差-方差权衡**（重参数化与得分函数方差推导见附录 C §22.1）：
 
 - **低温极限（$T_g \to 0^+$）**：软分布 $\tilde{\mathbf{y}}_t$ 趋于独热向量，直通梯度仍可能有偏；但分母中的 $1 / T_g$ 令反向雅可比梯度方差按 $O(1 / T_g^2)$ 急剧膨胀，训练极易梯度爆炸。
 - **高温极限（$T_g \gg 1$）**：软分布趋向均匀，梯度方差大幅下降且高度平滑；但反向软雅可比与前向硬离散采样之间的偏置（Bias）持续拉大，梯度方向逐渐偏离真实离散期望梯度。
 
 实验 `E10-14` 在 6 token 离散词表上（可枚举出精确的离散期望梯度作真值）完整验证了式 `(10-20)`：软分支解析梯度（含 MTR 与 KL 项）与中心有限差分的逐元素最大误差仅 `1.03e-10`。对比同分布无偏 REINFORCE 基线（梯度方差 `0.51733`），必须严格区分**纯软松弛分支（Soft）**与**直通估计器（ST）**各自的方差缩减，扫描 $T_g \in \{0.1, 0.3, 0.5, 1.0, 2.0, 4.0\}$ 得出如下谱线：
+
+为何在 $T_g = 1.0$ 处直通 ST 方差（`0.396`）比纯软分支（`0.101`）高近 4 倍，且 ST 的 $L_2$ 偏差呈**先降后升的非单调走势**（`0.1786 → 0.1033 → 0.2403`）？因为纯软分支在概率单纯形内部 $\tilde{\mathbf{y}}_t$ 上平滑求导，而 ST 前向强制跳到离散独热**单纯形顶点** $\mathbf{y}_{\mathrm{hard}}$，跨抽样的顶点阶跃直接叠加出额外切换方差。
+
+在 350 次有限蒙特卡洛抽样中，极冷区 $T_g = 0.1$ 受 $O(1/T_g^2)$ 重尾雅可比噪声拖累，样本均值偏离真梯度拉高了表观 $L_2$ 偏差；高温区 $T_g \ge 1.0$ 则由软雅可比与硬顶点错配的系统偏置主导，两者在 $T_g = 0.3$ 附近交汇出最低谷 `0.1033`。
 
 | Gumbel 温度 $T_g$（`E10-14`） | 软分支方差（较 REINFORCE） | 直通方差（较 REINFORCE） | 直通梯度 $L_2$ 偏差 | 与真梯度余弦相似度 |
 |---:|---:|---:|---:|---:|
@@ -714,17 +742,29 @@ $$
 
 第 6 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：**“为什么不能直接把 GRPO 套在流匹配 TTS 上？”**
 
-原因非常物理：标准流匹配推理走的是**确定性常微分方程（ODE）**——给定初始噪声 $\mathbf{x}_1$，每一步去噪后的下一个状态 $\mathbf{x}_{t-\Delta t}$ 唯一确定，条件分布退化成一个没有宽度的狄拉克 $\delta$ 尖峰！既没有随机探索多样性，也算不出有限的步级对数似然 $\ln \pi_\theta(\mathbf{x}_{t-\Delta t} \mid \mathbf{x}_t)$，策略梯度根本无从下手。2025 年的三项代表工作漂亮地打通了这条通道：
+原因非常物理：标准流匹配推理走的是**确定性常微分方程（ODE）**——给定初始噪声 $\mathbf{x}_1$，每一步去噪后的下一个状态 $\mathbf{x}_{\tau-\Delta\tau}$ 唯一确定，条件分布退化成一个没有宽度的狄拉克 $\delta$ 尖峰！既没有随机探索多样性，也算不出有限的步级对数似然 $\ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)$，策略梯度根本无从下手。2025 年的三项代表工作漂亮地打通了这条通道：
 
-- **Flow-GRPO（Liu et al., `arXiv:2505.05470`）与 DanceGRPO（Xue et al., `arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为边际分布严格等价的反向随机微分方程（SDE），在每一步主动注入微量高斯探索噪声 $\sigma_t d\bar{\mathbf{w}}_t$：
+- **Flow-GRPO（Liu et al., `arXiv:2505.05470`）与 DanceGRPO（Xue et al., `arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为边际分布严格等价的反向随机微分方程（SDE），沿连续流时间 $\tau \in [0, 1]$ 每步注入微量高斯探索噪声 $\sigma_\tau d\bar{\mathbf{w}}_\tau$：
 
 $$
-d\mathbf{x}_t = \left[\mathbf{v}_\theta(\mathbf{x}_t, t) - \frac{\sigma_t^2}{2}\,\nabla_{\mathbf{x}_t}\ln p_t(\mathbf{x}_t)\right]dt + \sigma_t\, d\bar{\mathbf{w}}_t
+d\mathbf{x}_\tau = \left[\mathbf{v}_\theta(\mathbf{x}_\tau, \tau) - \frac{\sigma_\tau^2}{2}\,\nabla_{\mathbf{x}_\tau}\ln p_\tau(\mathbf{x}_\tau)\right]d\tau + \sigma_\tau\, d\bar{\mathbf{w}}_\tau
 $$
 
-按 Flow-GRPO 的整流流约定，$0 < t < 1$ 时可从速度场估计得分函数， $\nabla_{\mathbf{x}_t}\ln p_t=-[\mathbf{x}_t+(1-t)\mathbf{v}_\theta(\mathbf{x}_t,t)]/t$。用 Euler–Maruyama 法沿反向时间走一步，步长为 $\Delta t>0$，从 $\mathbf{x}_t$ 到 $\mathbf{x}_{t-\Delta t}$ 的近似条件分布为 $\mathcal{N}(\boldsymbol{\mu}_\theta(\mathbf{x}_t,t),\,\sigma_t^2\Delta t\,\mathbf{I})$。
+按 Flow-GRPO 逆向约定（$\tau = 1 - \tau_{\mathrm{OT}}$，$\tau=1$ 噪声至 $\tau=0$ 数据），插值满足 $\mathbf{x}_\tau = (1-\tau)\mathbf{x}_0 + \tau\boldsymbol{\epsilon}$。
 
-固定 $\sigma_t>0$ 时，上述离散转移的对数似然为 $-\frac{\|\mathbf{x}_{t-\Delta t} - \boldsymbol{\mu}_\theta\|^2}{2\sigma_t^2 \Delta t} + \text{const}$。`F5R-TTS`（`arXiv:2504.02407`）采用另一种高斯建模方法，由网络预测流目标的分布参数，再以 `1 - WER` 和说话人相似度的加权和作为 GRPO 奖励。
+由 $\mathbf{v}_\theta \approx \mathbb{E}[\boldsymbol{\epsilon} - \mathbf{x}_0 \mid \mathbf{x}_\tau]$ 消去 $\mathbf{x}_0$，得到 $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}_\tau] = \mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta$。
+
+对条件高斯 $\mathbf{x}_\tau \mid \mathbf{x}_0 \sim \mathcal{N}((1-\tau)\mathbf{x}_0, \tau^2 \mathbf{I})$ 应用 Tweedie 恒等式，在 $0 < \tau < 1$ 导出得分 $\nabla_{\mathbf{x}_\tau}\ln p_\tau = -\mathbb{E}[\boldsymbol{\epsilon}\mid \mathbf{x}_\tau]/\tau = -[\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta]/\tau$。
+
+代入逆向 SDE 并沿 $d\tau = -\Delta\tau$ 做一步 Euler–Maruyama 离散，得到转移分布 $\mathcal{N}(\boldsymbol{\mu}_\theta,\, \sigma_\tau^2\Delta\tau\,\mathbf{I})$，其显式均值为 $\boldsymbol{\mu}_\theta(\mathbf{x}_\tau, \tau) = \mathbf{x}_\tau - \bigl[\mathbf{v}_\theta + \frac{\sigma_\tau^2}{2\tau}(\mathbf{x}_\tau + (1-\tau)\mathbf{v}_\theta)\bigr]\Delta\tau$。
+
+固定 $\sigma_\tau > 0$ 时，该单步转移的对数似然为 $-\frac{\|\mathbf{x}_{\tau-\Delta\tau} - \boldsymbol{\mu}_\theta\|^2}{2\sigma_\tau^2 \Delta\tau} + \text{const}$。
+
+**一维单步手算例**：取 $\tau = 0.5, \Delta\tau = 0.1, \sigma_\tau = 0.2, x_\tau = 1.0$、旧/新速度 $v_{\mathrm{old}} = 0.8, v_\theta = 0.9$ 与采样状态 $x_{\tau-\Delta\tau} = 0.88$。此时 $\sigma_\tau^2 / (2\tau) = 0.04$、转移方差 $\sigma_\tau^2\Delta\tau = 0.0040$，算得 $\mu_{\mathrm{old}} = 0.9144$、$\mu_\theta = 0.9042$。
+
+由此得对数似然比 $\ln\rho = -\frac{(0.88 - 0.9042)^2 - (0.88 - 0.9144)^2}{2\times 0.0040} = +0.0747$，对应 GRPO 比率 $\rho = e^{0.0747} = \mathbf{1.0776}$。
+
+**双端奇异边界**：$\tau \to 0^+$ 时得分因子 $1/\tau$ 发散，$\sigma_\tau \to 0^+$ 时对数似然分母 $2\sigma_\tau^2\Delta\tau \to 0$ 引爆比率，工程上常取 $\sigma_\tau = a\sqrt{\tau / (1-\tau)}$ 并跳过终端 $\tau \to 0$ 步。`F5R-TTS`（`arXiv:2504.02407`）则由网络直接预测流目标的高斯参数，再以 `1 - WER` 与说话人相似度加权作 GRPO 奖励。
 
 - **DMOSpeech（Li et al., `arXiv:2410.11097`）与 DMOSpeech 2（Li et al., `arXiv:2507.14988`）**：前者把分布匹配蒸馏（DMD2）与 CTC、说话人验证损失结合，训练四步合成模型。后者还用 GRPO 优化时长预测器。其常规学生模型采样四步，若采用教师引导采样，则先由教师运行约 6～14 步，再由学生运行 2～3 步。
 
@@ -747,7 +787,7 @@ $$
 | **DuplexPO / MGRD / Rubric RLHF**（见 §10.5 `[★★]`） | 关键窗口掩码 / 声学锚定 / 生成式 RM | 解耦交互时机；破除倒置扩展与“答题机”陷阱 | 依赖精准窗口切分与经校准的生成式裁判 | 全双工打断、复杂声学推理与自然口语对话 |
 | **VRPO**（首创 **LLaDA 1.5** `2505.19223`；音频落地 **DIFFA-2** `2601.23161`） | 吸收态离散扩散蒙特卡洛对偶 ELBO | 降低离散扩散非精确似然估计方差 | 仅适用于掩码离散扩散语言模型 | **完整推导唯一归口第 16 章 §16.3** |
 
-> **章节边界声明**：离散扩散音频大模型不具备自回归精确逐 token 似然——例如 **DIFFA-2**（`arXiv:2601.23161`）所采用的 **VRPO**（首创于 **LLaDA 1.5**，`arXiv:2505.19223`）依赖吸收态连续时间 ELBO 与对偶采样推导。本章不展开 VRPO 推导，详见 **第 16 章 §16.3** 与 **附录 C §22.2**。
+> **章节边界声明**：离散扩散音频大模型不具备自回归精确逐 token 似然——例如 **DIFFA-2**（`arXiv:2601.23161`）所采用的 **VRPO**（首创于 **LLaDA 1.5**，`arXiv:2505.19223`）依赖吸收态连续时间 ELBO 与对偶采样推导。本章不展开 VRPO 推导，详见 **[第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)** 与 **[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)**。
 
 ---
 
@@ -763,7 +803,7 @@ $$
 
 ### 10.5.1 DuplexPO 与动态关键窗口上的 FCDR 解耦
 
-第 11 章已从状态机角度剖析全双工对话五态与打断退让难题。全双工强化学习探索包括评估语义智商与交互情商的 **WavReward**（`2505.09558`）、在线自动标注框架 **ORISE**（COLM 2025）、将内容与时机拆成双轴的 **Dual-Axis GRM**（`2604.14920`），以及在响应延迟、非打扰退让与主动互动多维上联合优化的 **Multi-Faceted Interactivity Alignment**（Ohashi et al., `arXiv:2606.11167`）。
+[第 11 章](11_full-duplex-dialogue.md) 将从状态机角度系统剖析全双工对话五态与打断退让难题。全双工强化学习探索包括评估语义智商与交互情商的 **WavReward**（`2505.09558`）、在线自动标注框架 **ORISE**（COLM 2025）、将内容与时机拆成双轴的 **Dual-Axis GRM**（`2604.14920`），以及在响应延迟、非打扰退让与主动互动多维上联合优化的 **Multi-Faceted Interactivity Alignment**（Ohashi et al., `arXiv:2606.11167`）。
 
 交互更流畅时，问答表现是否也能保持？这就是**智力与交互动力学权衡（Intelligence–Dynamics Trade-Off）**问题。应同时比较轮次行为和 OpenBookQA、MMSU 等问答指标。仅凭不同系统的分差，无法断定对全部 token 施加打断奖励会损害推理能力。
 
@@ -792,9 +832,9 @@ R_{\mathrm{FCD}}^{(i,k)}
 \tag{10-21}
 $$
 
-式 `(10-21)` 四项各司其职：$m_{\mathrm{on}}^{(i)}, m_{\mathrm{bc}}^{(i)}, m_{\mathrm{off}}^{(i)} \in \{0, 1\}$ 为事件激活开关；$R_{\mathrm{on}}^{(i,k)}$ 依据预测开口 $\hat{g}_{i,k}$ 与人类参考开口 $g_i$ 的时间差 $e_{i,k} = \Delta(\hat{g}_{i,k} - g_i)$ 施加指数衰减奖励。
+式 `(10-21)` 借三个开关 $(m_{\mathrm{on}}^{(i)}, m_{\mathrm{bc}}^{(i)}, m_{\mathrm{off}}^{(i)}) \in \{0, 1\}^3$ 将对话动力学映射到三类事件，并叠加常开抢话罚项 $R_{\mathrm{reg}}^{(i,k)}$：常规轮次接话取 **`(1, 0, 0)`**，激活按 $e_{i,k} = \Delta(\hat{g}_{i,k} - g_i)$ 指数衰减的起音核 $R_{\mathrm{on}}^{(i,k)}$；听者非打扰回馈取 **`(0, 1, 0)`** 激活 $R_{\mathrm{bc}}^{(i,k)}$。
 
-同时，$R_{\mathrm{bc}}^{(i,k)}$ 奖励在回馈窗口输出简短肯定而不抢话；$R_{\mathrm{off}}^{(i,k)}$ 惩罚打断后未及时输出 `<EOS>` 或静音的拖尾帧数；$R_{\mathrm{reg}}^{(i,k)}$ 抑制碎片抢话。需要说明一手边界：原论文中权重四元组 $(\lambda_{\mathrm{on}}, \lambda_{\mathrm{bc}}, \lambda_{\mathrm{off}}, \lambda_{\mathrm{reg}})$ 与指数核带宽具体数值 `[论文未公开]`，实验 `E10-15` 采用公开结构下的示范权重验证解耦性质。
+用户抢话打断则取 **`(0, 0, 1)`**（纯退让，激活拖尾罚项 $R_{\mathrm{off}}^{(i,k)}$）或 **`(1, 0, 1)`**（退让后恢复起音，即 `E10-15` 设定）。一手边界说明：原论文未公开权重四元组 $(\lambda_{\mathrm{on}}, \lambda_{\mathrm{bc}}, \lambda_{\mathrm{off}}, \lambda_{\mathrm{reg}})$ 与指数核带宽具体数值 `[论文未公开]`，实验 `E10-15` 采用公开结构下的示范权重验证解耦性质。
 
 式 (10-22) 是教学展开，其中参考策略取采样时的行为策略。在窗口 $W_i$ 内计算组归一化并将优势截断至 $[-5, 5]$ 以抑制异常长拖尾引发的梯度爆炸，最后仅对 $t \in W_i$ 累积策略更新目标：
 
@@ -811,7 +851,9 @@ $$
 \tag{10-22}
 $$
 
-式 `(10-22)` 保证了一条硬代数不变性：对任意窗口外语义 token $t \notin W_i$，策略替代目标对其对数概率的偏导恒为零。实验 `E10-15` 实测窗口外语义梯度泄漏为精确 `0.0`，而窗口内梯度范数保持 `0.08571`。 这里固定其他对数概率。若另加全局 KL，窗外二分类 $p=0.8,q=0.5$ 时，单位权重 KL 对当前 logit 的导数为 $p(1-p)\ln 4=0.16\ln4$。共享参数更新也可能影响窗外输出。
+式 `(10-22)` 保证了一条硬代数不变性：对任意窗口外语义 token $t \notin W_i$，策略替代目标对其对数概率的偏导恒为零。实验 `E10-15` 实测窗口外语义梯度泄漏为精确 `0.0`，而窗口内梯度范数保持 `0.08571`。
+
+注意两点细微机制：第一，外层除以全句长度 $|y_{i,k}|$ 而非窗长 $|W_i|$，使单窗时序梯度按窗口占比 $|W_i|/|y_{i,k}|$ 缩放（长回答时机步更温和，改除 $|W_i|$ 则与句长无关）；第二，全局 KL 覆盖窗外充当**防漂移锚点**，抑制共享参数退化——在窗外二分类 $p=0.8, q=0.5$ 处，单位权重 KL 对当前 logit 施加 $p(1-p)\ln 4 = 0.16\ln 4$ 的回拉梯度。
 
 `arXiv:2607.07148` 表 2 中，DuplexPO 在 Fisher 的完整轮次与回馈事件上的退让率分别为 98.7% 和 100%。表 3 的 Full-Duplex-Bench v3 按用户恢复说话前是否交回发言权计，退让率为 100%。在 `E10-15` 仿真中，朴素全局 RL 把退让率从 `76.0%` 推至 `97.09%` 却将推理拉低至 `69.08%`；DuplexPO 则达成 **`99.38%`** 退让率与 **`78.12%`** 推理保留（净挽回 **`+9.04`** 个百分点）。
 
@@ -860,7 +902,11 @@ Step-Audio-R1 消融同时表明，严格检查 `<think>...</think>` 结构的�
 实验 `E10-16` 在一组 8 条音频推理采样轨迹（含 3 条真正依托声学证据答对、2 条高分撞运气的低锚定文本替身、3 条答错轨迹）上定量对比了两种范式：
 
 - **朴素纯正确性 GRPO**：把全部 5 条答对轨迹一视同仁保留下来，平均声学锚定度仅 `0.5900`，更糟糕的是，2 条文本替身捷径拿到了高达 **`+0.7746`** 的正相对优势，与真正听懂声音的轨迹毫无区分。
-- **MGRD 过滤加复合奖励**：拒绝滤波器精准踢出全部 2 条低锚定捷径，将自蒸馏语料平均声学锚定度拉升至 **`0.8500`**；同时在 GRPO 优势分配中，真正声学锚定轨迹获得高达 **`+0.9884`** 的主导正优势，而文本替身优势被腰斩至 **`+0.3565`**，梯度流清晰地把策略推向基于物理声学证据的深度思考。
+- **MGRD 过滤加复合奖励**：拒绝滤波器精准踢出全部 2 条低锚定捷径，将自蒸馏语料平均声学锚定度拉升至 **`0.8500`**；在 $\lambda_g = 0.60$ 的 GRPO 优势分配中，真正声学锚定轨迹获得 **`+0.9884`** 主导正优势，文本替身优势被腰斩至 **`+0.3565`**。
+
+进一步可求出 `E10-16` 这一 8 轨迹组的**精确权重工作窗**：全组均值奖励为 $\mu_R = 0.80 + 0.50\lambda_g$，两条文本捷径均分为 $1.20 + 0.20\lambda_g$，高锚定答错轨迹（$r_{\mathrm{acc}}=0, r_{\mathrm{ground}}=0.60$）得分为 $0.20 + 0.60\lambda_g$。
+
+要令捷径均优势翻负，须满足 $1.20 + 0.20\lambda_g < 0.80 + 0.50\lambda_g \iff \lambda_g > 4/3 \approx \mathbf{1.33}$；取 $\lambda_g = 1.50$ 时捷径均优势精确翻负至 **`-0.0611`**，真声学轨迹升至 `+1.1297`。而要防止高锚定错题反超低锚定蒙对题，须满足 $0.20 + 0.60\lambda_g < 1.20 + 0.20\lambda_g \iff \lambda_g < \mathbf{2.50}$。因此 MGRD 的精确有效窗口为 **`1.33 < λ_g < 2.50`**。
 
 ![图124 DuplexPO 动态关键窗口掩码解耦与 MGRD 声学锚定拒绝筛选机理概念图](../figures/fig124_concept_duplexpo_mgrd_windows.png)
 
@@ -930,7 +976,9 @@ M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_
 \tag{10-24}
 $$
 
-实验 `E10-17` 精确复算了 8192 长上下文下 7B 稠密模型与 30B-A3B 稀疏 MoE 的单卡显存账（严格区分十进制 GB 与二进制 GiB，符合 `N7` 规范）：
+对于冻结 BF16 主干（`2 B`/参数）并仅训练占比 $f_{\mathrm{lora}}$ 适配器的 LoRA，可训练部分携带 `2 B` 梯度加 `12 B` FP32 优化器状态（共 `14 B`），静态显存化简为 $M_{\mathrm{static}}^{\mathrm{LoRA}} = \frac{(2 + 14 f_{\mathrm{lora}}) N_{\mathrm{loc}}}{2^{30}}\ (\mathrm{GiB})$。
+
+代入 7B 与 $f_{\mathrm{lora}} = 0.015$ 得静态显存 $(2 + 14\times 0.015)\times 7\times 10^9 / 2^{30} = \mathbf{14.41\ \mathrm{GiB}}$，叠加 `3.06 GiB` 8K 激活重计算恰为 **`17.47 GiB`**。实验 `E10-17` 精确复算了 8192 长上下文下 7B 稠密模型与 30B-A3B 稀疏 MoE 的单卡显存账（严格区分十进制 GB 与二进制 GiB，符合 `N7` 规范）：
 
 | 模型与并行配置（`E10-17`，`S=8192` + 激活重计算） | 单卡静态加激活总显存（GiB） | 硬件门槛与关键工程要点 |
 |---|---:|---|
@@ -986,10 +1034,10 @@ $$
 | **零文本掉分语音理解与 SFT（小中算力）** | 冻结 LLM + MoLoRA（Phi-4-Multimodal）或自蒸馏（DiVA / DeSTA2.5 / SALAD） | 文本通路严格绕过音频适配器；用 `IFEval-Audio`/`Speech-IFEval` 审计遗忘 | 第 9 章 §9.1；`HB-03`；`HB-07` 工作坊 2 |
 | **原生全模态预训练与野生数据治理** | 五阶段课程 + 四层许可 CI 门禁 + 声学 MinHash + ~50% 纯文本回放 | 完整缩放律、清洗漏斗、音画同步与防合成塌缩规则统一归口第 9 章 | **第 9 章（全章）**；`HB-06 §1A` |
 | **离线 TTS 与风格对话偏好对齐** | SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 `UltraVoice` 风格对齐 | 核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 `SimPOTrans` | 第 6 章四维奖励接口 |
-| **离散/连续流匹配 TTS 在线强化对齐** | 离散 token 选 **DiffRO**；连续流匹配选 **Flow-GRPO / DanceGRPO / DMOSpeech 2** | DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗 | 第 3 章 FSQ/RVQ；第 6 章 CFM；附录 C §22.1 |
-| **稠密/MoE 声学推理与全双工交互 RL** | 稠密用 **GRPO / DAPO / Dr. GRPO**；MoE 用 **GSPO / SAPO / CISPO**；长思考配 **MGRD**；全双工配 **DuplexPO** | GSPO 裁剪 $\varepsilon \approx 4\times 10^{-4}$；DAPO 开动态过滤与 Clip-Higher；DuplexPO 锁 $W_i$ | 第 7 章倒置扩展；第 11 章全双工；`HB-03` |
-| **开放式多轮自然语音对话后训练** | **三元混合后训练**：RLVR 守客观精度 + **Rubric 生成式 RM 音频 RLHF**（`Step-Audio-R1.5` / `StepAudio 2.5`） | 避开纯客观题“答题机”退化；以 `Audio MultiChallenge` 验收多轮对话连贯度 | `HB-03 §2.6/§3.2`；`TRL`/`OpenRLHF` |
-| **掩码离散扩散音频模型偏好对齐** | **VRPO**（首创 `LLaDA 1.5`，音频落地 `DIFFA-2`） | 归口第 16 章 §16.3 与附录 C §22.2，不套用自回归精确似然假设 | 第 16 章 §16.3；附录 C §22.2 |
+| **离散/连续流匹配 TTS 在线强化对齐** | 离散 token 选 **DiffRO**；连续流匹配选 **Flow-GRPO / DanceGRPO / DMOSpeech 2** | DiffRO 守 $T_g \in [0.5, 1.0]$；Flow-GRPO 控 SDE 噪声；抽检真实声码器防对抗 | 第 3 章 FSQ/RVQ；第 6 章 CFM；[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1) |
+| **稠密/MoE 声学推理与全双工交互 RL** | 稠密用 **GRPO / DAPO / Dr. GRPO**；MoE 用 **GSPO / SAPO / CISPO**；长思考配 **MGRD**；全双工配 **DuplexPO** | GSPO 裁剪 $\varepsilon \approx 4\times 10^{-4}$；DAPO 开动态过滤与 Clip-Higher；DuplexPO 锁 $W_i$ | 第 7 章倒置扩展；[第 11 章](11_full-duplex-dialogue.md) 全双工；[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) |
+| **开放式多轮自然语音对话后训练** | **三元混合后训练**：RLVR 守客观精度 + **Rubric 生成式 RM 音频 RLHF**（`Step-Audio-R1.5` / `StepAudio 2.5`） | 避开纯客观题“答题机”退化；以 `Audio MultiChallenge` 验收多轮对话连贯度 | [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) §2.6/§3.2；`TRL`/`OpenRLHF` |
+| **掩码离散扩散音频模型偏好对齐** | **VRPO**（首创 `LLaDA 1.5`，音频落地 `DIFFA-2`） | 归口 [第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3) 与 [附录 C §22.2](22_appendix-advanced-math.md#sec-22-2)，不套用自回归精确似然假设 | [第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)；[附录 C §22.2](22_appendix-advanced-math.md#sec-22-2) |
 
 <a name="sec-10-6-3"></a>
 
@@ -1010,7 +1058,7 @@ $$
 | **T3 机理实验** | `E10-11`～`E10-14` | §10.4（联动 Lab 5） | 诊断 GRPO 零方差坍塌、WER reward hacking、GSPO 抗 MoE 路由抖动与 DiffRO 温度权衡 |
 | **T4 前沿与系统** | `E10-15`～`E10-18` | §10.5 `[★★ 进阶选读]` | 精通 DuplexPO 关键窗手术、MGRD 声学锚定、MoE ZeRO-2/3 显存总账与差异化学习率 |
 
-> **学习建议**：先不展开答案，动手估算核心数字或改动参数预测结果，再依次展开 `💡 思路提示与常见误区` 与 `✅ 参考答案`，最后运行 `chapter10_experiments.py` 与 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 交叉核验。
+> **学习建议**：先不展开答案，动手估算核心数字或改动参数预测结果，再依次展开 `💡 提示`、`🔑 关键一步` 与 `✅ 最终答案`，最后运行 `chapter10_experiments.py` 与 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 交叉核验。
 
 <a id="e10-01"></a>
 
@@ -1026,8 +1074,8 @@ $$
 <details>
 <summary>💡 提示</summary>
 
-1. **取对数防溢出**：计算 $2600^{1/T}$ 时推荐先减去 $\ln N_{\max}$ 再做 Softmax，数值完全等价且不会浮点上溢。
-2. **倍率定义**：过采样倍数 $\kappa_d$ 是温度后占比 $p_d(T)$ 除以自然占比 $p_d(1)$，而非除以均匀占比 $1/D$。
+1. **取对数防溢出**：计算 $2600^{1/T_{\mathrm{mix}}}$ 时推荐先减去 $\ln N_{\max}$ 再做 Softmax，数值完全等价且不会浮点上溢。
+2. **倍率定义**：过采样倍数 $\kappa_d$ 是温度后占比 $p_d(T_{\mathrm{mix}})$ 除以自然占比 $p_d(1)$，而非除以均匀占比 $1/D$。
 
 </details>
 
@@ -1321,7 +1369,7 @@ $$
 <details>
 <summary>💡 提示</summary>
 
-1. **先除长度再乘 $\beta$**：注意式 `(10-11)` 是对每条回复除以**各自**长度 $|y_w|$ 和 $|y_l|$，然后统一减去目标边距 $\gamma$。
+1. **先除长度再乘 $\beta_{\mathrm{SimPO}}$**：注意式 `(10-11)` 是对每条回复除以**各自**长度 $|y_w|$ 和 $|y_l|$，然后统一减去目标边距 $\gamma$。
 2. **术语防混**：本算法是无参考偏好优化 `SimPO`，区别于同声传译强化学习 `SimPOTrans`。
 
 </details>
@@ -1358,7 +1406,7 @@ $$
 <details>
 <summary>💡 提示</summary>
 
-1. **正负例符号相反**：正例在 Sigmoid 内填 $\beta(r_i - z_0)$，负例填 $\beta(z_0 - r_i)$，切忌两者写反。
+1. **正负例符号相反**：正例在 Sigmoid 内填 $\beta_{\mathrm{KTO}}(r_i - z_0)$，负例填 $\beta_{\mathrm{KTO}}(z_0 - r_i)$，切忌两者写反。
 2. **基线 $z_0$ 停止梯度**：对 $\ln \pi_\theta$ 求解析导数时，把 $z_0$ 当作常数处理。
 
 </details>
@@ -1437,7 +1485,7 @@ WER 代理与弱 KL 组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\math
 
 由于识别器代理奖励对放慢语速和夸张停顿存在微弱偏好，单指标优化一旦榨干清晰度红利，便会沿着机械拖腔方向肆意漂移：
 
-| 优化配置 | 最终 WER ($\downarrow$) | 最终拖腔强度 | 峰值 模拟分 | 最终 模拟分 ($\uparrow$) | 模拟分 较峰值回撤 |
+| 优化配置 | 最终 WER ($\downarrow$) | 最终拖腔强度 | 峰值模拟分 | 最终模拟分 ($\uparrow$) | 模拟分较峰值回撤 |
 |---|---:|---:|---:|---:|---:|
 | **WER 代理与弱 KL** | $2.87\%$ | $1.848$ | $4.1488$ | $3.2672$ | $-0.8816$ |
 | **复合韵律 + KL 护栏** | $4.36\%$ | $0.178$ | — | **$4.4080$** | 稳步抬升 |
@@ -1457,9 +1505,9 @@ WER 代理与弱 KL 组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\math
 
 在稀疏 MoE 语音模型中，微小权重更新即可引起个别 token 的路由翻转。先对 2 条 4 token 手算例比较式 `(10-17)`～`(10-18)` 的 token 级与序列级比率：对数概率偏移为 $[+1.20, -1.20, 0.0002, 0.0002]$ 与 $[-0.90, +0.90, -0.0002, -0.0002]$。
 
-再在 40 批蒙特卡洛上对比两者方差与误裁剪率：每批 $G = 8, T = 128$、10% token 路由翻转，GRPO 裁剪 $\varepsilon = 0.2$、GSPO 裁剪 $\varepsilon = 4 \times 10^{-4}$。
+再在 40 批蒙特卡洛上对比两者方差与误裁剪率：每批 $G = 8, L = 128$、10% token 路由翻转，GRPO 裁剪 $\varepsilon = 0.2$、GSPO 裁剪 $\varepsilon = 4 \times 10^{-4}$。
 
-**动手改参数预测**：在 `simulate_moe_routing_jitter_compare()` 或 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 中将序列长 $T$ 从 `128` 增至四倍，即 `512`，按中心极限定理预测 GSPO 序列比率标准差将额外再压低多少倍（提示：$\sqrt{4} = 2\times$）。 Python 取 `seq_len=512`、种子 2026，标准差由 0.029723 降至 0.014817。独立抖动下近似减半。
+**动手改参数预测**：在 `simulate_moe_routing_jitter_compare()` 或 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 中将序列长 $L$ 从 `128` 增至四倍，即 `512`，按中心极限定理预测 GSPO 序列比率标准差将额外再压低多少倍（提示：$\sqrt{4} = 2\times$）。 Python 取 `seq_len=512`、种子 2026，标准差由 0.029723 降至 0.014817。独立抖动下近似减半。
 
 <details>
 <summary>💡 提示</summary>
@@ -1505,16 +1553,7 @@ WER 代理与弱 KL 组取 $w_{\mathrm{wer}}=1.0,w_{\mathrm{pro}}=0,\beta_{\math
 <details>
 <summary>🔑 关键一步</summary>
 
-在 $T_g = 0.8$ 下，软分支解析雅可比梯度与中心有限差分的最大绝对误差为 $1.03 \times 10^{-10}$，证实反传链路严格正确。六档温度扫描清晰分列出软松弛分支与直通估计器各自的方差表现：
-
-| Gumbel 温度 $T_g$ | 软分支方差（较 RF） | 直通方差（较 RF） | 直通梯度偏差 ($L_2$) | 与真梯度余弦 |
-|---:|---:|---:|---:|---:|
-| $0.1$（过冷） | $5.70041$（$0.09\times$） | $12.08028$（$0.04\times$） | $0.17856$ | $0.9805$ |
-| $0.3$ | $1.20492$（$0.43\times$） | $2.95751$（$0.17\times$） | $0.10326$ | $0.9821$ |
-| $0.5$ | $0.49626$（$1.04\times$） | $1.36836$（$0.38\times$） | $0.12416$ | $0.9794$ |
-| **$1.0$（甜蜜点）** | **$0.10128$（$5.11\times$）** | **$0.39613$（$1.31\times$）** | **$0.24030$** | **$0.9707$** |
-| $2.0$ | $0.01171$（$44.20\times$） | $0.08699$（$5.95\times$） | $0.37528$ | $0.9558$ |
-| $4.0$（过热） | $0.00089$（$583.95\times$） | $0.01654$（$31.28\times$） | $0.46020$ | $0.9422$ |
+在 $T_g = 0.8$ 下，软分支解析雅可比梯度与中心有限差分的最大绝对误差为 $1.03 \times 10^{-10}$，证实反传链路严格正确。六档完整扫描表见正文 §10.4.3（对应图 57），三大关键温区锚点为：$T_g = 0.1$ 过冷爆发（软 `5.70` / ST `12.08`，相对 REINFORCE 跌至 `0.04×`）；$T_g = 0.3$ 有限样本偏差最低谷（`0.10326`，余弦 `0.9821`）；$T_g = 1.0$ 甜蜜点处软分支 `0.10128` 降噪 `5.11×`，ST `0.39613` 降噪 `1.31×`，偏差 `0.24030`、余弦 `0.9707`。
 
 </details>
 
@@ -1617,15 +1656,9 @@ MGRD 精准拦截全部 $2$ 条低锚定文本替身，把自蒸馏语料平均�
 <details>
 <summary>🔑 关键一步</summary>
 
-7B 全参静态存储总量为 $7 \times 10^9 \times 16 = 112.0\ \mathrm{GB}$（十进制，折合 $104.31\ \mathrm{GiB}$），单卡 8K 激活重计算另占约 $3.06\ \mathrm{GiB}$。逐项核算单卡总显存如下：
+按式 `(10-24)`（五档对照见正文 §10.5.4 总表），7B 全参静态存储为 $7 \times 10^9 \times 16 = 112.0\ \mathrm{GB}$（折合 $104.31\ \mathrm{GiB}$），加 8K 激活 $3.06\ \mathrm{GiB}$ 得 1 卡 ZeRO-0 总计 $107.37\ \mathrm{GiB}$；4 卡 ZeRO-2 与 ZeRO-3 分别降至 $35.86 + 3.06 = 38.92\ \mathrm{GiB}$ 与 $26.08 + 3.06 = 29.14\ \mathrm{GiB}$。
 
-| 模型与并行拓扑 | 静态切分逻辑 | 单卡总显存 (`GiB`) |
-|---|---|---:|
-| **7B 稠密 · 1 卡 ZeRO-0** | 权重、梯度、优化器全驻单卡 | $107.37\ \mathrm{GiB}$ |
-| **7B 稠密 · 4 卡 ZeRO-2** | 梯度与优化器 4 路切分，权重整存 | $38.92\ \mathrm{GiB}$ |
-| **7B 稠密 · 4 卡 ZeRO-3** | 权重、梯度、优化器全量 4 路切分 | $29.14\ \mathrm{GiB}$ |
-| **7B 稠密 · 1 卡 LoRA（1.5%）** | 冻结主干仅存 2 B，优化器缩近百倍 | $17.47\ \mathrm{GiB}$ |
-| **30B-A3B MoE · 8 卡 `EP=4` + ZeRO-2** | 专家按 $\mathrm{EP}=4$ 切分，简化模型统一按 $P_{\mathrm{DP}}=2$ 切分 | $87.53\ \mathrm{GiB}$ |
+1.5% LoRA 按 $(2 + 14\times 0.015)N_{\mathrm{loc}}$ 算得 $14.41 + 3.06 = 17.47\ \mathrm{GiB}$；30B-A3B MoE 单卡 $N_{\mathrm{loc}} = 10.2\mathrm{B}$，在 $P_{\mathrm{DP}}=2$ 下取 `9 B`/参得 $85.50 + 2.03 = 87.53\ \mathrm{GiB}$。
 
 </details>
 
@@ -1672,6 +1705,13 @@ $$
 - **差异化学习率 + 全局裁剪**：LLM 分支满足 $0.004 \times 180 = 0.72 < 2$，且前 7 步触发全局范数裁剪锁死初期大梯度，LLM 最大单步位移稳控在 $0.0367$，总损失平滑收敛至 $0.0003$。
 
 </details>
+
+---
+
+**实战手册衔接与下一章导航**：
+
+- **多卡微调与强化学习实战**：完整 `ms-swift` / `verl-omni` / `TRL` 配置与脚本见 Layer-2 手册 **[HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)**，端到端双语 LoRA 实战见 **[HB-07 工作坊 2](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)**；策略梯度与离散扩散 VRPO 证明归口 **[附录 C §22.1～§22.2](22_appendix-advanced-math.md#sec-22-1)** 与 **[第 16 章 §16.3](16_continuous-and-diffusion-audio-lm.md#sec-16-3)**。
+- **下一章预告**：完成多模态 SFT、偏好对齐与音频强化学习后，[第 11 章（全双工实时语音对话系统）](11_full-duplex-dialogue.md) 将系统剖析全双工五态状态机、打断退让与双流声学交互，把对齐后的模型推向低延迟实时对话。
 
 ---
 

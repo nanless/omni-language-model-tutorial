@@ -2716,7 +2716,7 @@ def make_fig66_ch13_proxy_vs_human_mos() -> tuple[Path, dict[str, Any]]:
     ax.set_ylim(0.45, 1.30)
     ax.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylabel("WavLM 说话人余弦相似度")
-    ax.set_title("(c) 红线三：SIM-o vs. SIM-r 染色排名反转", fontsize=9.8, pad=8)
+    ax.set_title("(c) 红线二：SIM-o vs. SIM-r 染色排名反转", fontsize=9.8, pad=8)
     ax.grid(True, axis="y", alpha=0.55)
     ax.legend(loc="upper center", fontsize=8.0, frameon=True)
 

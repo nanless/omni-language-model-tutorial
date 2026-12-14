@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -500,8 +500,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -528,7 +528,7 @@ window.MathJax = {
       <h1>Appendix A: Global Notation Standard, Tensor Axis Bridge, Glossary, and Numerical Traps</h1>
 <p>When reading a monograph that spans digital signal processing, neural network architectures, neural audio codecs, optimal-transport flow matching, reinforcement learning alignment, and spatial acoustics, the hardest barrier is rarely any single theorem. More often, momentum breaks because the same letter changes meaning from one paper to the next.</p>
 <p>For example, $t$ denotes continuous noise time in diffusion papers, acoustic frame index in speech recognition, and physical seconds in signal processing. Likewise, $Q$ stands for the query matrix in attention, the number of quantizer codebooks in RVQ, and the absorbing-state Markov transition matrix in discrete diffusion.</p>
-<p>This appendix serves as the <strong>authoritative global notation reference</strong> and cross-repository engineering handbook across all 25 core documents (including Chapter 9 on data engineering and multimodal pre-training). Section 19.1 establishes nine conflict-free global notation rules (<code>N1</code>–<code>N9</code>) and complete domain-stratified symbol tables; §20.2 bridges tensor axis layouts and mathematical conventions across open-source codebases; §20.3 provides a unified English technical glossary spanning Documents 0–21; §20.4 distills four printable formula quick-reference cards; and §20.5 verifies 15 recurring numerical and convention traps (<code>E20-01</code>–<code>E20-15</code>) in pure NumPy without a GPU.</p>
+<p>This appendix serves as the <strong>authoritative global notation reference</strong> and cross-repository engineering handbook across all 25 core documents (including Chapter 9 on data engineering and multimodal pre-training). §20.1 establishes nine conflict-free global notation rules (<code>N1</code>–<code>N9</code>) and complete domain-stratified symbol tables; §20.2 bridges tensor axis layouts and mathematical conventions across open-source codebases; §20.3 provides a unified English technical glossary spanning Documents 0–22; §20.4 distills four printable formula quick-reference cards; and §20.5 verifies 15 recurring numerical and convention traps (<code>E20-01</code>–<code>E20-15</code>) in pure NumPy without a GPU.</p>
 <blockquote>
 <p><strong>Zero-GPU Verification Entry &amp; Usage Guide</strong>: All 15 numerical and engineering-convention traps in this appendix are deterministically implemented by the pure-NumPy kernel <a href="../codes/chapters/appendix_a/core/numerical_traps.py"><code>numerical_traps.py</code></a> and verified under 40 ms by the standalone check script <a href="../codes/chapters/appendix_a/verify_appendix_a.py"><code>verify_appendix_a.py</code></a>. Before integrating a new codec, porting a flow-matching inference loop, or comparing external benchmarks, consult §20.2 and §20.5 to verify axis orders, flow-time directions, and normalization rules.</p>
 </blockquote>
@@ -778,7 +778,7 @@ window.MathJax = {
 <tr>
 <td>$B_{\mathrm{bit}},\ \mathrm{SQNR}_{\mathrm{dB}}$</td>
 <td>Uniform PCM bit depth and full-scale sine quantization SNR</td>
-<td><code>16 bit</code> $\approx 98.09\ \mathrm{dB}$; <code>24 bit</code> $\approx 146.25\ \mathrm{dB}$</td>
+<td><code>16 bit</code> $\approx 98.09\ \mathrm{dB}$; <code>24 bit</code> $\approx 146.26\ \mathrm{dB}$</td>
 <td>Ch 0 §0.1</td>
 </tr>
 <tr>
@@ -901,7 +901,7 @@ window.MathJax = {
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
 <td>3D TMRoPE shared physical clock coordinate and spatial coordinates</td>
 <td>Non-negative integer triple (Qwen2.5-Omni: $40\ \mathrm{ms}$/tick)</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 4 §4.3</td>
 </tr>
 <tr>
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
@@ -1065,7 +1065,7 @@ window.MathJax = {
 <tr>
 <td>$\rho_{\mathrm{txt}},\ J(A,B),\ P_{\mathrm{cand}}$</td>
 <td>Text replay ratio, acoustic shingle Jaccard similarity, and LSH collision prob $1-(1-s^r)^b$</td>
-<td>$[0, 1]$ (anti-forgetting typically $\rho_{\mathrm{txt}}\in[0.15, 0.30]$)</td>
+<td>$[0, 1]$ (<code>15–30%</code> for balanced SFT vs. <code>~50%</code> for continual pretraining / heavy-audio LoRA; see <a href="21_appendix-guide.html">Appendix B</a>)</td>
 <td>Ch 9, Ch 10</td>
 </tr>
 <tr>
@@ -1182,7 +1182,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>T – Z</strong></td>
-<td>$\mathrm{TCR}, \mathrm{tIoU}$ (T6), $\mathrm{TTFA}$ (T5), $T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$ (§20.1.2), $\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$ (T4), $\mathbf{V}$, $V_{\mathrm{FSQ}}$ (T2/T3), $\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$ (T6), $x[n], X[k,l]$ (T1), $\mathbf{z}_t, \hat{\mathbf{z}}_t$ (T2)</td>
+<td>$\mathrm{TCR}, \mathrm{tIoU}$ (T6), $\mathrm{TTFA}$ (T5), $T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$ (§20.1.2), $\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$ (T4), $\mathbf{V}$, $V_{\mathrm{FSQ}}$ (T2/T3), $\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$ (T6), $x[n], X[k,\ell]$ (T1), $\mathbf{z}_t, \hat{\mathbf{z}}_t$ (T2)</td>
 </tr>
 <tr>
 <td><strong>Greek $\alpha$ – $\kappa$</strong></td>
@@ -1266,6 +1266,20 @@ window.MathJax = {
 <td>Reorder channels <code>[0, 2, 3, 1]</code> and multiply FuMa $W$ by $\sqrt{2}$</td>
 <td>Unconverted channels rotate azimuth by $90^\circ$ and invert elevation</td>
 </tr>
+<tr>
+<td>3D TMRoPE &amp; video frame tensors</td>
+<td>IDs <code>(3, B, T)</code>; video <code>(B, T_vid, C, H, W)</code></td>
+<td><code>Qwen2.5/3-Omni</code>: IDs <code>(3, B, T)</code>; <code>LTX-2</code> / video VAEs: <code>(B, C, T_vid, H, W)</code></td>
+<td>Swap <code>T_vid</code> and <code>C</code> via <code>np.moveaxis(vid, 1, 2)</code>; verify wall-clock <code>t_clk</code></td>
+<td>Swapping <code>T_vid</code> and <code>C</code> treats color channels as time, or floored TMRoPE drifts AV sync</td>
+</tr>
+<tr>
+<td>Dual-stream full-duplex tokens $a_{t,q}^{(\mathrm{usr/sys})}$</td>
+<td><code>(B, 2, T, Q)</code> (explicit stream axis)</td>
+<td><code>Moshi</code> / <code>PersonaPlex</code>: concatenated <code>(B, T, Q_usr + Q_sys)</code> or <code>(B, Q_tot, T)</code></td>
+<td>Apply <code>swapaxes</code> then assert <code>Q_usr</code> and <code>Q_sys</code> offsets before splitting streams</td>
+<td>Misaligned slices decode user tokens as system audio, causing echo loops or broken barge-in</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Intuition for variable-length packing and <code>cu_seqlens</code></strong>: To avoid wasting GPU compute on <code>&lt;pad&gt;</code> tokens, training and serving engines pack utterances of unequal length end-to-end into a single flat sequence <code>(T_total, D)</code>. The prefix-sum array <code>cu_seqlens = [0, L1, L1 + L2, ...]</code> marks exact utterance boundaries so FlashAttention cuts attention masks cleanly between speakers without crosstalk.</p>
@@ -1294,7 +1308,7 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{20-1}$$</p>
 <ol start="2">
-<li><strong>Even-level FSQ pre-shift rounding (Mentzer convention vs. Chapter 0 convention)</strong>: When a dimension has an even level count $L_j$ (e.g., $L_j = 4$, half-width $h_j = (L_j - 1)/2 = 1.5$), rounding $h_j\tanh(z)$ directly reaches only $\{-1, 0, +1\}$, killing all boundary codes. One must either shift before rounding or apply the Mentzer offset $\delta_j = 0.5$ with $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$ (where $1 - \varepsilon$ keeps saturated $\tanh$ values strictly inside rounding bounds and off half-integer cliffs):</li>
+<li><strong>Even-level FSQ pre-shift rounding (Mentzer convention vs. Chapter 3 §3.2.4 convention)</strong>: When a dimension has an even level count $L_j$ (e.g., $L_j = 4$, half-width $h_j = (L_j - 1)/2 = 1.5$), rounding $h_j\tanh(z)$ directly reaches only $\{-1, 0, +1\}$, killing all boundary codes. One must either shift before rounding or apply the Mentzer offset $\delta_j = 0.5$ with $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$ (where $1 - \varepsilon$ keeps saturated $\tanh$ values strictly inside rounding bounds and off half-integer cliffs):</li>
 </ol>
 <p id="eq-20-2" class="equation-anchor">$$\begin{aligned}
 d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
@@ -1591,7 +1605,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Time-Aligned Multimodal RoPE</td>
 <td>Anchors text, audio, and video tokens onto one shared physical wall-clock grid (e.g., <code>40 ms</code>/tick) so cross-modal events stay synchronized</td>
 <td>TMRoPE</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 4 §4.3</td>
 </tr>
 <tr>
 <td>Multi-Stream Delay Pattern</td>
@@ -2133,6 +2147,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <li><strong>CTC path-collapsing likelihood and exact logit gradient</strong>: Over expanded target sequence $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$, forward–backward summation yields total likelihood and exact gradients:</li>
 </ol>
 <p id="eq-20-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$</p>
+<p>Here $\beta_t(s)$ follows Chapter 5's <strong>exclusive</strong> backward convention, excluding the step-$t$ emission $p_{t,y'_s}$ (Graves' inclusive convention divides the sum term by $p_{t,k}$).</p>
 <ol start="2">
 <li><strong>OT-CFM straight-line flow matching and Dual-CFG</strong>: Under Rule <code>N2</code>'s default direction, flow time $\tau \in [0, 1]$ transports Gaussian noise $\mathbf{x}_0$ linearly to target data $\mathbf{x}_1$:</li>
 </ol>
@@ -2241,6 +2256,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 \mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{[e^0, e^{-1}, e^{-2}]_i}{1 + e^{-1} + e^{-2}} \approx [0.665241,\; 0.244728,\; 0.090031].
 $$</p>
 <p>Both <code>float16</code> and <code>float64</code> shifted inputs recover the reference probabilities with $0.0$ maximum error. Production Softmax and cross-entropy kernels must always embed max-subtraction with high-precision accumulation.</p>
+<p>Likewise, two-step FP32 $\ln(\mathrm{softmax}(z)_i)$ underflows $e^{z_i - m}$ to zero once $z_i - m \lt  -87.34$ ($\ln 2^{-126}$ normal floor / FTZ flush) or $-103.97$ (rounds to exact <code>0</code> at $\ln 2^{-150}$, past the smallest subnormal $\ln 2^{-149} \approx -103.28$), yielding $\ln 0 = -\infty$. Cross-entropy must therefore use the fused identity $\operatorname{log\_softmax}(z)_i = (z_i - m) - \ln\sum_j e^{z_j - m}$ to remain exact in FP32.</p>
 <pre><code class="language-python"># ❌ Bug: naive exp() overflows above 11.09 in float16 -&gt; inf / inf = NaN
 probs_bad = np.exp(z_fp16) / np.sum(np.exp(z_fp16))
 # ✅ Fix: upcast and subtract row max; shift-invariant with 0.0 error
@@ -2636,7 +2652,8 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>(2) When query and key share $\theta_{\mathrm{base}} = 10^6$, zero-lag dot products are identical at positions $100$ and $500$ (shift error $0.0$). Mixing bases leaves an uncanceled phase drift $(\omega_i^{(q)} - \omega_i^{(k)})m$, breaking translation invariance with error $0.039195$. Inference engines must pin <code>rope_theta</code> identically to the checkpoint config.</p>
+<p>(2) Expanding by 2D rotary pairs with $\mathbf{q} = \mathbf{k}$, matched bases satisfy $\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$, depending solely on relative lag $m - n$ (zero shift error between positions $100$ and $500$), with high-frequency phase-flip decoherence setting in around $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$.</p>
+<p>Under mismatched bases, even at $m = n$ each pair evaluates to $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$, leaving an uncanceled absolute-position drift of $0.039195$ between positions $100$ and $500$. Inference engines must pin <code>rope_theta</code> identically to the checkpoint config.</p>
 </details>
 <p><a id="e20-14"></a></p>
 <h4 id="e20-14-heading">E20-14: <code>[T3 Lab]</code> ★ Half-Head Corruption from Expanding GQA KV Heads with <code>tile</code> Instead of <code>repeat</code></h4>
@@ -2883,7 +2900,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_clinical-neuro-and-scientific-acoustics.html">← Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

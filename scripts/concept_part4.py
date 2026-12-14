@@ -1799,7 +1799,7 @@ def make_fig142_concept_gate3_math_unification() -> Path:
         (2.40, 2.04, "Ch 16 · 扩散音频 LM", "DIFFA-2 / LLaDA-TTS\n块扩散流式 KV", PALETTE["plum"], TINTS["plum"]),
         (4.62, 1.98, "Ch 14 · 评测红线", "对比表征与分布距离\n(+Ch 7 CLAP · Ch 8)", PALETTE["blue"], TINTS["blue"]),
         (6.84, 2.04, "Ch 15 · 空间与阵列", "FOA / SO(3) 空间音频\n直连姊妹书前端", PALETTE["teal"], TINTS["teal"]),
-        (9.08, 2.08, "Ch 11 & 10 · 双工智能体", "四态轮次 CTMC / 停顿风险\n并发排队尾延迟 SLO", PALETTE["ochre"], TINTS["ochre"]),
+        (9.08, 2.08, "Ch 11 & 12 · 双工智能体", "四态轮次 CTMC / 停顿风险\n并发排队尾延迟 SLO", PALETTE["ochre"], TINTS["ochre"]),
         (11.34, 2.08, "Ch 13 · Serving 量化", "三子系统 KKT 异构位宽\n(+Ch 17 对抗曲率界)", PALETTE["slate"], TINTS["slate"]),
     ]
     ch_centers = []
@@ -1871,9 +1871,9 @@ def make_fig142_concept_gate3_math_unification() -> Path:
     # ---- BOTTOM FOUNDATION TIER (y = 0.88 .. 1.82): 4 Gate 1/2 Engines (matches Ch 21 L826!) ----
     foundations = [
         (0.28, 3.04, "关卡 1A（第 0 章上）", "采样定理 · STFT · 能量守恒", PALETTE["teal"], TINTS["teal"]),
-        (3.60, 3.04, "关卡 1B（第 0 章中）", "Transformer · RoPE · 概率链", PALETTE["rust"], TINTS["rust"]),
-        (6.92, 3.04, "关卡 2a（第 0 章下）", "VQ 信息瓶颈 · CTC · 互信息", PALETTE["blue"], TINTS["blue"]),
-        (10.24, 3.04, "关卡 2b（第 0 章下）", "OT-CFM 流匹配 · 马尔可夫传输", PALETTE["plum"], TINTS["plum"]),
+        (3.60, 3.04, "关卡 1B（第 0 章下）", "Transformer · RoPE · 概率链", PALETTE["rust"], TINTS["rust"]),
+        (6.92, 3.04, "关卡 2a（第 3～5 章）", "VQ 信息瓶颈 · CTC · 互信息", PALETTE["blue"], TINTS["blue"]),
+        (10.24, 3.04, "关卡 2b（第 4～6 章）", "OT-CFM 流匹配 · 马尔可夫传输", PALETTE["plum"], TINTS["plum"]),
     ]
     f_centers = []
     for fx0, fw, fhead, fbody, fec, ffc in foundations:

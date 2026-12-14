@@ -5,8 +5,8 @@ Textbook anchors: Chapter 13 (§13.4.1–§13.4.2), Equations (13-14)–(13-21).
 Epistemic scope:
   - [Exact Algorithm]: Analytically solvable 2D curved spiral ODE flow map, explicit Euler &
     Midpoint (RK2) solvers, forward lower-endpoint MeanFlow average velocity & PDE identity
-    (Eq. 13-17, 12-18), Shortcut binary self-consistency (Eq. 13-16), few-step NFE/RTFx table
-    (Eq. 13-14..12-18), Triage closed-form pre-prefill ridge attention pruner (Eq. 13-19),
+    (Eq. 13-17, 13-18), Shortcut binary self-consistency (Eq. 13-16), few-step NFE/RTFx table
+    (Eq. 13-14..13-18), Triage closed-form pre-prefill ridge attention pruner (Eq. 13-19),
     AudioTETRIS geometric transition pruner (Eq. 13-20), and a two-group layer budget
     memory ratio (Eq. 13-21).
   - [Mechanistic Toy]: SPAR-K periodic alternating early-exit vs. naive early-exit KV drift
@@ -39,7 +39,7 @@ def curved_flow_exact_map(
     omega: float = 2.4,
     decay: float = 1.6,
 ) -> np.ndarray:
-    """[Exact Algorithm] Exact two-time flow map X_{tau_src, tau_dst}(z_src) for a 2D spiral ODE (Ch. 13 §13.4.1, Eq. 13-14–12-18).
+    """[Exact Algorithm] Exact two-time flow map X_{tau_src, tau_dst}(z_src) for a 2D spiral ODE (Ch. 13 §13.4.1, Eq. 13-14–13-18).
 
     Underlying linear time-invariant ODE toward target z_target:
         d(z - z_target) / dtau = (-decay * I + omega * J) (z - z_target),
@@ -114,7 +114,7 @@ def verify_meanflow_identity(
     decay: float = 1.6,
     eps: float = 1e-6,
 ) -> dict[str, float]:
-    """[Exact Algorithm] Numerically verify forward lower-endpoint MeanFlow PDE Identity (Ch. 13 §13.4.1, Eq. 13-17–12-18).
+    """[Exact Algorithm] Numerically verify forward lower-endpoint MeanFlow PDE Identity (Ch. 13 §13.4.1, Eq. 13-17–13-18).
 
         u(z, tau_src, tau_dst) = v(z, tau_src) + (tau_dst - tau_src) * (d/dtau_src) u(z, tau_src, tau_dst),
     where the total derivative along the forward flow at the lower endpoint is:

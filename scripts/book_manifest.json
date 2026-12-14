@@ -65,6 +65,7 @@
       "title_zh": "导读与导航",
       "title_en": "Overview & Navigation",
       "part_zh": "导读与预备",
+      "part_en": "Overview & Foundations",
       "difficulty": "入门",
       "gate": "None",
       "authored": true
@@ -77,6 +78,7 @@
       "title_zh": "入门前哨 · 15 分钟零 GPU 上手",
       "title_en": "Quickstart: 15-Minute Zero-GPU Lab",
       "part_zh": "导读与预备",
+      "part_en": "Overview & Foundations",
       "difficulty": "入门",
       "gate": "None",
       "authored": true
@@ -89,6 +91,7 @@
       "title_zh": "第 0 章 · 全书数学、信号与深度学习预备",
       "title_en": "Chapter 0: Math, Signal & Deep Learning Foundations",
       "part_zh": "导读与预备",
+      "part_en": "Overview & Foundations",
       "difficulty": "入门→进阶",
       "gate": "Gate 1A→1B",
       "authored": true
@@ -101,6 +104,7 @@
       "title_zh": "第 1 章 · 从波形到全模态智能：问题定义与六大范式",
       "title_en": "Chapter 1: Problem Definition, Rate Mismatch & Six Paradigms",
       "part_zh": "第一部分 · 底层原理与核心架构",
+      "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "入门",
       "gate": "Gate 1A",
       "authored": true
@@ -113,6 +117,7 @@
       "title_zh": "第 2 章 · 听觉前端、自监督编码器与跨模态投影",
       "title_en": "Chapter 2: Acoustic Front-Ends, SSL Encoders & Projectors",
       "part_zh": "第一部分 · 底层原理与核心架构",
+      "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "入门→进阶",
       "gate": "Gate 1B",
       "authored": true
@@ -125,6 +130,7 @@
       "title_zh": "第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器",
       "title_en": "Chapter 3: Neural Audio Codecs, Tokenizers & Streaming Vocoders",
       "part_zh": "第一部分 · 底层原理与核心架构",
+      "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "进阶",
       "gate": "Gate 2a",
       "authored": true
@@ -137,6 +143,7 @@
       "title_zh": "第 4 章 · 多流自回归与全模态主干架构",
       "title_en": "Chapter 4: Multi-Stream Autoregressive & Omni Architectures",
       "part_zh": "第一部分 · 底层原理与核心架构",
+      "part_en": "Part I · Core Principles & Architectures",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
       "authored": true
@@ -149,6 +156,7 @@
       "title_zh": "第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能",
       "title_en": "Chapter 5: ASR, Post-ASR Text, Simultaneous Translation & Speaker Intelligence",
       "part_zh": "第二部分 · 核心任务体系",
+      "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶",
       "gate": "Gate 2b",
       "authored": true
@@ -161,6 +169,7 @@
       "title_zh": "第 6 章 · 语音合成、零样本克隆与对话式发声",
       "title_en": "Chapter 6: Text-to-Speech, Voice Cloning & Conversational Generation",
       "part_zh": "第二部分 · 核心任务体系",
+      "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶",
       "gate": "Gate 2b",
       "authored": true
@@ -173,6 +182,7 @@
       "title_zh": "第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性",
       "title_en": "Chapter 7: General Audio Understanding, SER, Reasoning & Interpretability",
       "part_zh": "第二部分 · 核心任务体系",
+      "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
       "authored": true
@@ -185,6 +195,7 @@
       "title_zh": "第 8 章 · 音乐、音效、原生音视频生成与指令分离",
       "title_en": "Chapter 8: Music, SFX, Native Audio-Video Generation & Prompted Separation",
       "part_zh": "第二部分 · 核心任务体系",
+      "part_en": "Part II · Core Speech & Audio Tasks",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b",
       "authored": true
@@ -275,6 +286,7 @@
       "title_zh": "第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强",
       "title_en": "Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge & Generative SE",
       "part_zh": "第四部分 · 前沿扩展专题",
+      "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "较难",
       "gate": "Gate 3",
       "authored": true
@@ -287,6 +299,7 @@
       "title_zh": "第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型",
       "title_en": "Chapter 16: Extension II — Tokenizer-Free Continuous & Discrete Diffusion LMs",
       "part_zh": "第四部分 · 前沿扩展专题",
+      "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "较难",
       "gate": "Gate 3",
       "authored": true
@@ -299,6 +312,7 @@
       "title_zh": "第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理",
       "title_en": "Chapter 17: Extension III — Safety, Forgery Localization, Watermarking & Privacy",
       "part_zh": "第四部分 · 前沿扩展专题",
+      "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b+3",
       "authored": true
@@ -311,6 +325,7 @@
       "title_zh": "第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA",
       "title_en": "Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI & Embodied Audio-VLA",
       "part_zh": "第四部分 · 前沿扩展专题",
+      "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难",
       "gate": "Gate 2b+3",
       "authored": true
@@ -323,6 +338,7 @@
       "title_zh": "第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学",
       "title_en": "Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech & Scientific Acoustics",
       "part_zh": "第四部分 · 前沿扩展专题",
+      "part_en": "Part IV · Frontier Extension Topics",
       "difficulty": "进阶→较难（选修）",
       "gate": "Gate 2b+3",
       "authored": true
@@ -335,6 +351,7 @@
       "title_zh": "附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱",
       "title_en": "Appendix A: Global Notation, Tensor Axis Bridge, Glossary & Traps",
       "part_zh": "第五部分 · 附录工具箱",
+      "part_en": "Part V · Appendix Toolbox",
       "difficulty": "查阅",
       "gate": "Reference",
       "authored": true,
@@ -349,6 +366,7 @@
       "title_zh": "附录 B · 学习路线、领域地图、六级排障树与综合实战",
       "title_en": "Appendix B: Study Paths, Field Map, Fault Triage & Projects",
       "part_zh": "第五部分 · 附录工具箱",
+      "part_en": "Part V · Appendix Toolbox",
       "difficulty": "查阅",
       "gate": "Reference",
       "authored": true,
@@ -363,6 +381,7 @@
       "title_zh": "附录 C · 关卡 3 进阶数学工具箱（按需查阅）",
       "title_en": "Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)",
       "part_zh": "第五部分 · 附录工具箱",
+      "part_en": "Part V · Appendix Toolbox",
       "difficulty": "进阶证明",
       "gate": "Gate 3",
       "authored": true,
@@ -415,16 +434,16 @@
       "id": "hb05",
       "file": "05_exercises_audio_and_labs.md",
       "html": "05_exercises_audio_and_labs.html",
-      "title_zh": "手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南",
-      "title_en": "HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
+      "title_zh": "手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南",
+      "title_en": "HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
       "authored": true
     },
     {
       "id": "hb06",
       "file": "06_benchmarks_errata_and_licenses.md",
       "html": "06_benchmarks_errata_and_licenses.html",
-      "title_zh": "手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账",
-      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 247-Repo Licenses",
+      "title_zh": "手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账",
+      "title_en": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 251-Repo Licenses",
       "authored": true
     },
     {
@@ -762,15 +781,15 @@
       "authored": true
     },
     {
-      "id": "fig41",
-      "file": "figures/fig41_ch08_otcfm_vs_curved_dit.png",
+      "id": "fig40",
+      "file": "figures/fig40_ch08_dual_cfg_pareto.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "08_music-sfx-av-generation.md",
       "authored": true
     },
     {
-      "id": "fig40",
-      "file": "figures/fig40_ch08_dual_cfg_pareto.png",
+      "id": "fig41",
+      "file": "figures/fig41_ch08_otcfm_vs_curved_dit.png",
       "script": "scripts/make_quant_part1.py",
       "chapter": "08_music-sfx-av-generation.md",
       "authored": true
@@ -860,15 +879,15 @@
       "authored": true
     },
     {
-      "id": "fig55",
-      "file": "figures/fig55_ch11_multistage_curriculum_mix.png",
+      "id": "fig54",
+      "file": "figures/fig54_ch11_emilia_data_funnel.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "09_data-engineering-and-multimodal-pretraining.md",
       "authored": true
     },
     {
-      "id": "fig54",
-      "file": "figures/fig54_ch11_emilia_data_funnel.png",
+      "id": "fig55",
+      "file": "figures/fig55_ch11_multistage_curriculum_mix.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "09_data-engineering-and-multimodal-pretraining.md",
       "authored": true
@@ -916,6 +935,13 @@
       "authored": true
     },
     {
+      "id": "fig61",
+      "file": "figures/fig61_ch12_hetero_quant_tmimi.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "13_streaming-serving-edge.md",
+      "authored": true
+    },
+    {
       "id": "fig62",
       "file": "figures/fig62_ch12_fewstep_distill_nfe.png",
       "script": "scripts/make_quant_part2.py",
@@ -925,13 +951,6 @@
     {
       "id": "fig63",
       "file": "figures/fig63_ch12_dynamic_token_pruning.png",
-      "script": "scripts/make_quant_part2.py",
-      "chapter": "13_streaming-serving-edge.md",
-      "authored": true
-    },
-    {
-      "id": "fig61",
-      "file": "figures/fig61_ch12_hetero_quant_tmimi.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "13_streaming-serving-edge.md",
       "authored": true

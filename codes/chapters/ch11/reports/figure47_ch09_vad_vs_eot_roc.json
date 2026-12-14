@@ -4,12 +4,12 @@
   "chapter": "ch11",
   "seed": 903,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
+  "source_script_sha256": "59c4fbd4c14ecd8db15f929f204d31e5b4e1b57932bc69cedb6dd540428e1a62",
   "generator_inputs": {
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch11/core/vad_eot_hangover.py": "183d7f6f6dcf8ca049c5f3b3b9089b2a4ca272d41cd73272dddd6234341ac77e",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "5a4b1865aeab61bae8a603412d70719c0b0c1ee80ca873a08983fc962e8f3254",
+    "scripts/make_quant_part2.py": "59c4fbd4c14ecd8db15f929f204d31e5b4e1b57932bc69cedb6dd540428e1a62",
     "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
   },
   "metrics": {

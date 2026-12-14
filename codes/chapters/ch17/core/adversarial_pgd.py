@@ -182,7 +182,7 @@ def evaluate_snr_asr_tradeoff(
 ) -> list[dict[str, float]]:
     """[Mechanistic Toy] Sweep L-infinity budget eps to trace SNR vs. ASR trade-off.
 
-    Textbook anchor: Ch 17 §17.1.3 (Eq. 17-1..16-4), Experiment E17-02 & Fig. 75.
+    Textbook anchor: Ch 17 §17.1.3 (Eq. 17-1..17-4), Experiment E17-02 & Fig. 75.
     Optionally evaluates randomized smoothing + spectral defense projection (dampening
     vulnerable high-frequency adversarial channels before classification).
     """

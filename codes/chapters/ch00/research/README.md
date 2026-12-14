@@ -81,4 +81,4 @@ source ~/venvs/omni-layer2/bin/activate
 - **`[C-隔离环境复现配方]`**：提供可直接运行的 CLI / YAML / Python 最小配方（需独立 GPU 或客户端环境）。
 - **`[D-仅索引登记]`**：仅登记于 [`SOURCES.lock.json`](../SOURCES.lock.json)，尚未执行本地编译或权重拉取。
 
-> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册的 901 个审校并集 arXiv 编号（含仓内 867 活跃编号与 21 禁用清单编号，共 888 个）均已完成 `arxiv.org` 实时核验；[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁。日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。
+> **全仓一手溯源与单一权威口径**：全书 25 篇主文档与 8 篇手册的 890 个仓内唯一 arXiv 编号（869 活跃引用与 21 禁用清单编号；另含 2026-12-08 审校并集 901 项）均已完成 `arxiv.org` 实时核验；[`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 统一托管 21 项黑名单编号与 6 项退役简称硬门禁。日期戳榜单与价格快照归口 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json)，详尽数据集、基准与四层许可总账归口 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md)（`HB-06`）。

@@ -20,7 +20,7 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 |---|---|---|---|
 | **Gate 1A** (Zero-Barrier Bedrock) | This chapter [§0.1](#sec-0-1) | Sampling theorem & aliasing, uniform PCM SQNR, bitrate arithmetic, decibels, dot product & cosine, stable Softmax, cross-entropy & KL | Chapter 1 rate mismatch, book-wide latency/cost & metric ledgers |
 | **Gate 1B** (Time–Frequency & Sequence Base) | This chapter [§0.2](#sec-0-2) | Complex phasors & STFT, Hann NOLA/COLA reconstruction, triangular Mel aggregation, 1D causal conv receptive fields, scaled dot-product attention & 1D RoPE | Chapter 2 front-ends, Ch. 3–4 convolutional & attention foundations |
-| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), Delay Pattern / 3D TMRoPE / GQA KV ledger (Ch. 4), CTC dynamic programming (Ch. 5), OT-CFM & CFG (Ch. 6) | Chapters 3–13 core modeling, training & real-time engineering spine |
+| **Gates 2a / 2b** (Just-in-Time Core Derivations) | Chapters 3–6 home sections (see [§0.3.1](#sec-0-3-1)) | VQ-VAE / STE / RVQ / FSQ (Ch. 3), Delay Pattern / 3D TMRoPE / GQA KV ledger (Ch. 4), CTC dynamic programming (Ch. 5), OT-CFM & CFG (Ch. 6) | Chapters 3–14 core modeling, training & real-time engineering spine |
 | **Gate 3** (On-Demand Advanced Proofs) | [Appendix C](22_appendix-advanced-math.md) | Sequence RL variance bounds, absorbing discrete diffusion ELBO, InfoNCE/FAD, FOA spherical harmonics, Kingman queueing, Hessian bit allocation | Extension chapters & advanced starred sections (skippable on first pass) |
 
 ### Dual-Background Self-Check & Skip Table (DSP vs. Pure-Text LLM)
@@ -36,10 +36,10 @@ Rather than front-loading specialized paradigm derivations before you meet the m
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
-| Sampling Aliasing, Uniform PCM SQNR & Decibels ([§0.1](#sec-0-1)) | Eq. (0-1)–Eq. (0-4) | Fig. 88, Fig. 1 | [`E00-01`](#e00-01) |
-| Stable Softmax, Cross-Entropy & Asymmetric KL ([§0.1](#sec-0-1)) | Eq. (0-5)–Eq. (0-6) | Fig. 1 | [`E00-02`](#e00-02), [`E00-03`](#e00-03) |
-| STFT, Hann NOLA/COLA Inversion & Log-Mel Projection ([§0.2](#sec-0-2)) | Eq. (0-7)–Eq. (0-9) | Fig. 89, Fig. 2, Fig. 145 | [`E00-04`](#e00-04), [`E00-05`](#e00-05) |
-| 1D Causal Conv Receptive Field, Attention & 1D RoPE ([§0.2](#sec-0-2)) | Eq. (0-10)–Eq. (0-12) | Fig. 3, Fig. 90, Fig. 4 | [`E00-06`](#e00-06)–[`E00-08`](#e00-08) |
+| Sampling Aliasing, Uniform PCM SQNR & Decibels ([§0.1](#sec-0-1)) | Eq. (0-1)–Eq. (0-3) | Fig. 88, Fig. 1 | [`E00-01`](#e00-01) |
+| Dot Product, Stable Softmax, Cross-Entropy & Asymmetric KL ([§0.1](#sec-0-1)) | Eq. (0-4)–Eq. (0-6) | — | [`E00-02`](#e00-02), [`E00-03`](#e00-03) |
+| STFT, Hann NOLA/COLA Inversion & Log-Mel Projection ([§0.2](#sec-0-2)) | Eq. (0-7)–Eq. (0-9) | Fig. 89, Fig. 2 | [`E00-04`](#e00-04), [`E00-05`](#e00-05) |
+| 1D Causal Conv Receptive Field, Attention & 1D RoPE ([§0.2](#sec-0-2)) | Eq. (0-10)–Eq. (0-12) | Fig. 145, Fig. 3, Fig. 90, Fig. 4 | [`E00-06`](#e00-06)–[`E00-08`](#e00-08) |
 
 ---
 
@@ -79,7 +79,9 @@ f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \oper
 
 For $0 \le f < f_s/2$, $k=0$ and $f_{\mathrm{alias}} = f$. At $f=f_s/2$, either tie-breaking convention yields the original frequency, but arbitrary phase cannot be recovered. A zero-phase sine gives $\sin(\pi n)=0$ at every sample while a cosine gives $(-1)^n$. At $f=f_s$, $k=1$ and all samples are constant.
 
-Matching Figure 1(a), sampling a $f = 6.5\ \mathrm{kHz}$ tone at telephony rate $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = \operatorname{round}(6.5/8) = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$; the first four samples $n=0,1,2,3$ evaluate to $0, -0.9239, -0.7071, +0.3827$, identical sample-for-sample to an inverted $1.5\ \mathrm{kHz}$ sine wave. Because true and aliased components fuse permanently once sampled, **an anti-aliasing low-pass filter below $f_s'/2$ must always precede sampling or decimation**.
+Geometrically, $k = \operatorname{round}(f/f_s)$ picks the nearest integer multiple $k f_s$ so $\lvert f - k f_s\rvert \le f_s/2$ folds into baseband, inverting phase on even Nyquist zones (e.g., Zone 2 $[f_s/2, f_s]$) and preserving it on odd zones (Zones 1, 3, ...). Matching Figure 1(a), sampling a $6.5\ \mathrm{kHz}$ sine at $f_s = 8\ \mathrm{kHz}$ ($f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$) gives $k = 1$ and $f_{\mathrm{alias}} = \lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$.
+
+By odd symmetry, $\sin(2\pi\cdot 6.5\,n/8) = \sin(2\pi n - 3\pi n/8) = -\sin(3\pi n/8)$, evaluating at $n=0,1,2,3$ to $0, -0.9239, -0.7071, +0.3827$—sample-for-sample identical to an inverted $1.5\ \mathrm{kHz}$ sine. **Failure boundary**: any nonzero energy above $f_s'/2$ before decimation permanently overlaps baseband energy and cannot be removed by post-hoc filtering (`ch00_alias_folded_4k.wav`), so anti-aliasing low-pass filtering must precede sampling or decimation.
 
 ![Figure 1: Nyquist undersampling time-domain aliasing fold-back and uniform PCM bit-depth SQNR scaling](../figures_en/fig01_ch00_sampling_aliasing.png)
 
@@ -89,14 +91,18 @@ Check three visual takeaways in Figure 1: (1) in panel (a), dark-green sample do
 
 ### 0.1.2 Uniform PCM Quantization SNR, Bitrate Arithmetic & Decibel Scale
 
-Pulse-Code Modulation (PCM) rounds continuous amplitudes in $[-A_{\max}, +A_{\max}]$ onto $2^{B_{\mathrm{bit}}}$ uniform levels spaced by $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$. Under unclipped high-resolution quantization, rounding error $e \sim \mathcal{U}[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ has noise power $\sigma_e^2 = \int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} \frac{e^2}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e = \frac{\Delta_{\mathrm{pcm}}^2}{12}$. Dividing a full-scale sine wave's average power $P_s = A_{\max}^2 / 2$ by $\sigma_e^2$ yields the **Signal-to-Quantization-Noise Ratio (SQNR)**:
+Pulse-Code Modulation (PCM) rounds continuous amplitudes in $[-A_{\max}, +A_{\max}]$ onto $2^{B_{\mathrm{bit}}}$ uniform levels spaced by $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$. Under unclipped high-resolution quantization, rounding error $e \sim \mathcal{U}[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ has noise power $\sigma_e^2 = \int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} \frac{e^2}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e = \frac{1}{\Delta_{\mathrm{pcm}}}\bigl[\frac{e^3}{3}\bigr]_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} = \frac{\Delta_{\mathrm{pcm}}^2}{12} = \frac{A_{\max}^2}{3\cdot 2^{2B_{\mathrm{bit}}}}$.
+
+Dividing a full-scale sine wave's average power $P_s = A_{\max}^2 / 2$ by $\sigma_e^2$ cancels $A_{\max}^2$ and yields the **Signal-to-Quantization-Noise Ratio (SQNR)**:
 
 $$\begin{aligned}
-\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2} = \frac{A_{\max}^2 / 2}{\Delta_{\mathrm{pcm}}^2 / 12} = \frac{3}{2}\cdot 2^{2B_{\mathrm{bit}}},\\
+\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2} = \frac{A_{\max}^2 / 2}{\Delta_{\mathrm{pcm}}^2 / 12} = \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3\cdot 2^{2B_{\mathrm{bit}}})} = \frac{3}{2}\cdot 2^{2B_{\mathrm{bit}}},\\
 \mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B_{\mathrm{bit}}\log_{10} 2 \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}.
 \end{aligned}\tag{0-2}$$
 
-Each extra bit halves step size, quarters noise variance, and adds $+6.02\ \mathrm{dB}$ ($49.93\ \mathrm{dB}$ at $8$-bit; $98.09\ \mathrm{dB}$ at standard $16$-bit). For natural speech with crest factor $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max}/x_{\mathrm{rms}})$ (typically $10\text{–}15\ \mathrm{dB}$ vs. $3.01\ \mathrm{dB}$ for a full-scale sine), effective SQNR equals $6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$.
+Each extra bit halves step size, quarters noise variance, and adds $+6.02\ \mathrm{dB}$ ($49.93\ \mathrm{dB}$ at $8$-bit; $98.09\ \mathrm{dB}$ at $16$-bit). For speech with crest factor $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max}/x_{\mathrm{rms}})$ (typically $10\text{–}15\ \mathrm{dB}$), substituting $P_s = x_{\mathrm{rms}}^2 = A_{\max}^2 10^{-\mathrm{CF}_{\mathrm{dB}}/10}$ gives $6.0206\,B_{\mathrm{bit}} + 10\log_{10}(3) - \mathrm{CF}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$, recovering $4.7712 - 3.0103 = 1.7609\ \mathrm{dB}$ for a full-scale sine.
+
+**Failure boundary**: When $B_{\mathrm{bit}} \le 4$, weak signals span only a few steps, or peaks clip beyond $\pm A_{\max}$, the uniform white-noise error model breaks down into signal-correlated harmonic buzz (see Fig. 1b at $B_{\mathrm{bit}}=4$ and `ch00_pcm_4bit_quant.wav`).
 
 We can now state side by side the decimal communication bitrate of $C$-channel raw PCM versus a discrete neural codec ($f_r$ frames/s, $Q$ codebooks of vocabulary $V_q$), together with the **decibel ($\mathrm{dB}$) conversion law** for power vs. equal-impedance amplitude ($P \propto \lvert A\rvert^2$):
 
@@ -153,7 +159,9 @@ H(\mathbf{p}) &= -\sum_{i=1}^{V} p_i \ln p_i, \qquad H(\mathbf{p}, \mathbf{q}) =
 D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}) &= \sum_{i=1}^{V} p_i \ln\!\left(\frac{p_i}{q_i}\right) \ge 0, \qquad \mathrm{PPL} = \exp\!\bigl(\mathcal{L}_{\mathrm{CE}}\bigr).
 \end{aligned}\tag{0-6}$$
 
-For a one-hot target $y \in \{0, \dots, V-1\}$, cross-entropy reduces via Eq. (0-5) to the underflow-free form $\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y) = -\ln q_y = \operatorname{LSE}(\mathbf{z}; 1) - z_y$. Note **KL asymmetry**: forward $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ is *mean-seeking* (diverging to $+\infty$ if $q_i \to 0$ wherever $p_i > 0$), whereas reverse $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ used in policy distillation and RL regularization is *mode-seeking*, allowing $\mathbf{q}$ to lock onto a single high-probability mode.
+Non-negativity $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) \ge 0$ follows in one line from Gibbs' inequality via $\ln u \le u - 1$: $-D_{\mathrm{KL}} = \sum_{i:p_i>0} p_i\ln(q_i/p_i) \le \sum_i q_i - \sum_i p_i = 0$, with equality iff $\mathbf{p}=\mathbf{q}$. For a one-hot target $y \in \{0, \dots, V-1\}$, substituting Eq. (0-5) yields the underflow-free cross-entropy $\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y) = -\ln\frac{e^{z_y-m}}{\sum_j e^{z_j-m}} = (m + \ln Z) - z_y = \operatorname{LSE}(\mathbf{z}; 1) - z_y$.
+
+Note **KL asymmetry**: forward $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ is *mean-seeking* (diverging to $+\infty$ if $q_i \to 0$ wherever $p_i > 0$), whereas reverse $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ used in policy distillation and RL regularization is *mode-seeking*, allowing $\mathbf{q}$ to lock onto a single high-probability mode.
 
 > **Anchor Calculation 0-1: 3-Class Stable Softmax, Cross-Entropy & Perplexity ($T_{\mathrm{temp}}=1$)**
 >
@@ -161,7 +169,7 @@ For a one-hot target $y \in \{0, \dots, V-1\}$, cross-entropy reduces via Eq. (0
 >
 > 1. **Shift stabilization**: $m = 2.0$ gives $\mathbf{z} - m = [0.0, -1.0, -2.0]^\top$; adding $+1000$ to $\mathbf{z}$ leaves this shifted vector unchanged.
 > 2. **Partition sum & probabilities**: $e^0 = 1.000000$, $e^{-1} \approx 0.367879$, $e^{-2} \approx 0.135335$, sum $Z = 1.503215$, giving $\mathbf{q} \approx [\mathbf{0.665241},\ 0.244728,\ 0.090031]^\top$.
-> 3. **Cross-entropy & perplexity**: $\mathcal{L}_{\mathrm{CE}} = \ln(1.503215) - 0 = \mathbf{0.407606\ \mathrm{nats}}$ ($0.588051\ \mathrm{bits}$) and $\mathrm{PPL} = e^{0.407606} = \mathbf{1.503215}$ (effective branching factor between $1$ and $3$).
+> 3. **Cross-entropy & perplexity**: $\mathcal{L}_{\mathrm{CE}} = (m + \ln Z) - z_0 = (2.0 + \ln 1.503215) - 2.0 = \mathbf{0.407606\ \mathrm{nats}}$ ($0.588051\ \mathrm{bits}$) and $\mathrm{PPL} = e^{0.407606} = \mathbf{1.503215}$ (effective branching factor between $1$ and $3$).
 
 <a name="sec-0-2"></a>
 
@@ -180,7 +188,7 @@ X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}}-1} x[\ell H + m]\,w[m]\,e^{-\mathrm{j
 \lvert X[k, \ell]\rvert &= \sqrt{(\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2}, \qquad \angle X[k, \ell] = \operatorname{atan2}\!\bigl(\operatorname{Im} X[k,\ell],\ \operatorname{Re} X[k,\ell]\bigr).
 \end{aligned}\tag{0-7}$$
 
-Conjugate symmetry $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$ for real audio lets `rfft` store only $N_{\mathrm{fft}}/2 + 1$ non-negative bins. Time resolution $\Delta t = N_{\mathrm{win}}/f_s$ and bin spacing $\Delta f = f_s/N_{\mathrm{fft}}$ obey the **Gabor time–frequency uncertainty trade-off** (Figure 89).
+Checking Eq. (0-7) on a 4-point rectangular-window signal $x=[1,0,-1,0]$ gives $X[1] = 1 - (-1) = 2 = X^*[3]$ (magnitude $2$, phase $0$), illustrating conjugate symmetry $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$ so `rfft` stores only $N_{\mathrm{fft}}/2 + 1$ non-negative bins. Time resolution $\Delta t = N_{\mathrm{win}}/f_s$ and bin spacing $\Delta f = f_s/N_{\mathrm{fft}}$ obey the **Gabor time–frequency uncertainty trade-off** (Figure 89).
 
 ![Figure 89: Gabor time-frequency uncertainty across short, standard, and long windows motivating multi-resolution STFT losses](../figures_en/fig89_concept_stft_uncertainty.png)
 
@@ -195,7 +203,9 @@ w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\rig
 
 **Nonzero Overlap-Add (NOLA)** requires $W_2[n]>0$ on the reconstruction interval. The numerator in Eq. (0-8) is $x[n]W_2[n]$, so exact arithmetic recovers $x[n]$. In `E00-04`, $N_{\mathrm{win}}=400,H=160$ ($60\%$ overlap) gives interior $W_2[n]\in[0.85,1.02]$ and maximum error below $10^{-13}$. The error depends on numerical precision and window coverage.
 
-Here **Constant Overlap-Add (COLA)** applies to the product $w^2$ of the analysis and synthesis windows. At $H=100$ ($75\%$ overlap), $W_2[n]=1.5$ in the fully covered interior. Fold a gain of $2/3$ into the synthesis window or the unnormalized sum will give $1.5x[n]$. At zero overlap ($H=400$), $w[0]=0$ breaks NOLA at frame boundaries and loses those samples.
+Here **Constant Overlap-Add (COLA)** applies to the analysis–synthesis product $w^2$. Setting $\phi_m = 2\pi m/N_{\mathrm{win}}$ expands $w_{\mathrm{Hann}}^2[m] = \frac{3}{8} - \frac{1}{2}\cos\phi_m + \frac{1}{8}\cos(2\phi_m)$. At $75\%$ overlap ($H = N_{\mathrm{win}}/4 = 100$), the four summed phases spaced by $\frac{\pi}{2}$ ($\phi + \{0, \frac{\pi}{2}, \pi, \frac{3\pi}{2}\}$) cancel both $\cos\phi$ and $\cos(2\phi)$ terms to zero, leaving exact $W_2[n] = 4\times\frac{3}{8} = 1.5$—so fold a gain of $2/3$ into synthesis or divide by $W_2[n]$.
+
+Exact cancellation requires the periodic (DFT-even) denominator $N_{\mathrm{win}}$ rather than $N_{\mathrm{win}}-1$ so frame phases divide $2\pi$ evenly. At $50\%$ overlap ($H=N_{\mathrm{win}}/2$), linear windows sum to $1$ (linear COLA), yet $\cos(2\phi_m)$ adds in phase so $W_2[n] = 0.75 + 0.25\cos(4\pi n/N_{\mathrm{win}}) \in [0.5, 1.0]$ (NOLA only); at zero overlap ($H=400$), $w[0]=0$ breaks NOLA at seams.
 
 <a name="sec-0-2-2"></a>
 
@@ -224,11 +234,13 @@ y^{(l)}[t] &= \sum_{m=0}^{k_l - 1} w^{(l)}[m]\,u^{(l-1)}\!\bigl[t\cdot s_l - (k_
 S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\,d_l\,S_{l-1}.
 \end{aligned}\tag{0-10}$$
 
-Each unit step entering layer $l$ already spans $S_{l-1}$ raw samples, so spanning $(k_l-1)d_l$ intervals adds $(k_l-1)d_l S_{l-1}$ samples beyond $R_{l-1}$. Figure 145 contrasts symmetric future leakage against strict left causal padding.
+Checking Eq. (0-10)'s endpoints confirms causality: $m=0$ reads $t s_l - (k_l-1)d_l$ (proving why $p_l^{\mathrm{left}} = (k_l-1)d_l$), while $m=k_l-1$ lands exactly on $t s_l$ with zero future lookahead. Each unit step entering layer $l$ already spans $S_{l-1}$ raw samples, so $(k_l-1)d_l$ intervals add $(k_l-1)d_l S_{l-1}$ samples beyond $R_{l-1}$. Figure 145 contrasts symmetric future leakage against strict left causal padding.
 
 ![Figure 145: 3-layer dilated 1D convolution receptive field contrasting symmetric Same future leakage against strict causal left padding](../figures_en/fig145_concept_conv1d_causal_padding.png)
 
-In Figure 145, a 3-layer `k=3, s=1, d=[1,2,4]` stack reaches $R_3 = 1 + 2(1+2+4) = \mathbf{15}$ samples under both paddings, but symmetric padding peeks $+7$ samples into the future, whereas strict left padding (`2, 4, 8` left zeros) confines all $15$ samples to $[t-14, t]$ for zero-lookahead streaming. Tracing `wav2vec 2.0`'s 7-layer extractor `[(10,5,1), (3,2,1)×4, (2,2,1)×2]` at $16\ \mathrm{kHz}$ yields $S_7 = 5 \times 2^6 = \mathbf{320}$ ($50\ \mathrm{Hz}$, $20\ \mathrm{ms}$ hop) and $R_l$: $10 \to 20 \to 40 \to 80 \to 160 \to 240 \to \mathbf{400}$ samples ($25.0\ \mathrm{ms}$).
+In Figure 145, a 3-layer `k=3, s=1, d=[1,2,4]` stack reaches $R_3 = 1 + 2(1+2+4) = \mathbf{15}$ samples under both paddings, but symmetric padding peeks $+7$ samples ahead whereas strict left padding (`2, 4, 8` zeros) confines all $15$ samples to $[t-14, t]$ for zero-lookahead streaming.
+
+Tracing `wav2vec 2.0`'s 7-layer extractor `[(10,5,1), (3,2,1)×4, (2,2,1)×2]` at $16\ \mathrm{kHz}$ gives Layer 1 $R_1 = 1 + 9\cdot 1 = 10, S_1 = 5$ and Layer 2 $R_2 = 10 + 2\cdot 5 = 20$ (multiplying by incoming $S_1$, not outgoing $S_2=10$), continuing to $S_7 = 5\times 2^6 = \mathbf{320}$ ($50\ \mathrm{Hz}$) and $R_l$: $10 \to 20 \to 40 \to 80 \to 160 \to 240 \to \mathbf{400}$ samples ($25.0\ \mathrm{ms}$). **Failure boundary**: any right padding leaks future perturbations at $n > S_L t$ directly into $y^{(L)}[t]$.
 
 ![Figure 3: Multi-stage convolutional receptive-field and stride evolution alongside seven mainstream audio front-ends](../figures_en/fig03_ch00_conv_rf_scaling.png)
 
@@ -242,7 +254,9 @@ Unlike fixed-window convolutions, **Scaled Dot-Product Attention** lets any sequ
 
 $$\operatorname{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right)\mathbf{V}, \qquad M_{t, s}^{\mathrm{causal}} = \begin{cases}0, & s \le t,\\ -\infty, & s > t.\end{cases}\tag{0-11}$$
 
-Why divide by $\sqrt{d_k}$? If components of $\mathbf{q}, \mathbf{k}$ have zero mean and unit variance independently, $\operatorname{Var}(\mathbf{q}^\top\mathbf{k}) = d_k$; scaling by $1/\sqrt{d_k}$ restores unit variance and keeps Softmax out of flat-gradient saturation. Adding the upper-triangular $-\infty$ mask $M_{t,s}^{\mathrm{causal}}$ forces $e^{-\infty} = 0$ on future positions $s > t$ (autoregressive self-attention), whereas drawing $\mathbf{Q}$ from text tokens and $\mathbf{K},\mathbf{V}$ from acoustic frames ($T_q \ne T_k$) yields cross-attention.
+Why divide by $\sqrt{d_k}$? If components of $\mathbf{q}, \mathbf{k}$ are independent with zero mean and unit variance, $\operatorname{Var}(\mathbf{q}^\top\mathbf{k}) = \sum_{i=1}^{d_k}\operatorname{Var}(q_i)\operatorname{Var}(k_i) = d_k$. At $d_k = 128$, the unscaled standard deviation is $\sqrt{128} \approx 11.3$, so a $2\sigma$ logit gap ($22.6$) pushes Softmax to $1 - 1.5\times 10^{-10}$ and collapses gradients $p(1-p) \approx 1.5\times 10^{-10}$; dividing by $\sqrt{d_k}$ restores unit variance.
+
+Adding the upper-triangular $-\infty$ mask $M_{t,s}^{\mathrm{causal}}$ forces $e^{-\infty} = 0$ on future positions $s > t$ (autoregressive self-attention), whereas drawing $\mathbf{Q}$ from text tokens and $\mathbf{K},\mathbf{V}$ from acoustic frames ($T_q \ne T_k$) yields cross-attention.
 
 ![Figure 90: Causal attention mask, Grouped-Query Attention (GQA) head sharing, and incremental KV-cache reuse](../figures_en/fig90_concept_causal_gqa.png)
 
@@ -252,11 +266,16 @@ Figure 90 highlights two scaling laws that govern omni-model systems: (1) prefil
 
 ### 0.2.5 1D Rotary Positional Embeddings (1D RoPE) & Anchor Calculation 0-2
 
-Raw dot-product attention is permutation-equivariant, whereas streaming audio models must weight interactions by **relative time offset $n - m$** regardless of stream start time. **1D Rotary Positional Embedding (1D RoPE)** pairs adjacent feature dimensions into $d_k/2$ 2D sub-planes and rotates sub-plane $i$ at step $m$ counterclockwise by $m\theta_i$ (inverse frequency $\theta_i = B_{\mathrm{rope}}^{-2i/d_k}$, base $B_{\mathrm{rope}} \in [10^4, 10^6]$):
+Raw dot-product attention is permutation-equivariant, whereas streaming audio models must weight interactions by **relative time offset $n - m$** regardless of stream start time. **1D Rotary Positional Embedding (1D RoPE)** pairs adjacent feature dimensions into $d_k/2$ 2D sub-planes ($i \in \{0, \dots, d_k/2 - 1\}$) and rotates sub-plane $i$ at step $m$ counterclockwise by $m\theta_i$ (inverse frequency $\theta_i = B_{\mathrm{rope}}^{-2i/d_k}$, rotary base $B_{\mathrm{rope}} \in [10^4, 10^6]$):
 
-$$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(m\theta_i) & \cos(m\theta_i)\end{bmatrix}, \qquad \bigl(\mathbf{R}_m\mathbf{q}\bigr)^\top\bigl(\mathbf{R}_n\mathbf{k}\bigr) = \mathbf{q}^\top\bigl(\mathbf{R}_m^\top\mathbf{R}_n\bigr)\mathbf{k} = \mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}.\tag{0-12}$$
+$$\begin{aligned}
+\mathbf{R}_m^{(i)} &= \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(m\theta_i) & \cos(m\theta_i)\end{bmatrix}, \qquad \mathbf{R}_m^{(i)\top}\mathbf{R}_n^{(i)} = \begin{bmatrix}\cos((n-m)\theta_i) & -\sin((n-m)\theta_i)\\ \sin((n-m)\theta_i) & \cos((n-m)\theta_i)\end{bmatrix} = \mathbf{R}_{n-m}^{(i)},\\
+\bigl(\mathbf{R}_m\mathbf{q}\bigr)^\top\bigl(\mathbf{R}_n\mathbf{k}\bigr) &= \mathbf{q}^\top\bigl(\mathbf{R}_m^\top\mathbf{R}_n\bigr)\mathbf{k} = \mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}.
+\end{aligned}\tag{0-12}$$
 
-Because orthogonal 2D rotations satisfy $\mathbf{R}_m^\top = \mathbf{R}_{-m}$ and compose additively, **the rotated inner product depends strictly on relative offset $n - m$**. Its 3D cross-modal physical-clock extension `TMRoPE` for audio-video synchronization is derived in [Chapter 4 §4.3.2](04_multistream-omni-architectures.md#sec-4-3-2).
+Applying the angle-difference identities $\cos(m\theta_i)\cos(n\theta_i) + \sin(m\theta_i)\sin(n\theta_i) = \cos((n-m)\theta_i)$ and its sine counterpart yields $\mathbf{R}_m^{(i)\top}\mathbf{R}_n^{(i)} = \mathbf{R}_{n-m}^{(i)}$, so **the rotated inner product depends strictly on relative offset $n - m$**. Its 3D cross-modal physical-clock extension `TMRoPE` for audio-video synchronization is derived in [Chapter 4 §4.3.2](04_multistream-omni-architectures.md#sec-4-3-2).
+
+Each sub-plane has rotational wavelength $\lambda_i = 2\pi / \theta_i = 2\pi B_{\mathrm{rope}}^{2i/d_k}$. At $d_k = 128$, the fastest plane $i=0$ cycles every $\lambda_0 = 2\pi \approx 6.28$ steps regardless of base, while the slowest plane $i=63$ stretches from $\lambda_{63} \approx 5.44\times 10^4$ steps at $B_{\mathrm{rope}}=10^4$ to $\approx 5.06\times 10^6$ steps at $10^6$ (nearly $100\times$ longer before phase wrapping).
 
 > **Anchor Calculation 0-2: One-Step 2D RoPE Relative-Shift Invariance Check**
 >
@@ -267,7 +286,7 @@ Because orthogonal 2D rotations satisfy $\mathbf{R}_m^\top = \mathbf{R}_{-m}$ an
 
 ![Figure 4: 1D RoPE relative-distance decay across rotary bases and joint frame-rate/GQA KV-memory reduction](../figures_en/fig04_ch00_rope_kv_growth.png)
 
-Figure 4(a) uses identical 128-dimensional unit vectors with equal entries over lags of 0–255 steps. A larger base slows some rotations, but at lag 128 the dot product falls from 0.58218 to 0.53751 as the base increases from $10^5$ to $10^6$. This example does not bound attention for arbitrary inputs.
+Figure 4(a) plots $\frac{1}{64}\sum_{i=0}^{63}\cos(\Delta\cdot\theta_i)$ for identical 128-D equal-entry unit vectors over lags 0–255. Constructive and destructive interference across sub-planes makes the curve non-monotonic: at lag 128, raising the base from $10^5$ to $10^6$ drops the dot product from 0.58218 to 0.53751, so it does not bound arbitrary inputs. **Failure boundary**: extrapolating past training context $T_{\mathrm{train}}$ without Adjusted Base Frequency (ABF) or YaRN frequency rescaling exposes unseen cross-plane phase combinations and degrades long-range attention.
 
 Figure 4(b) holds layer count, head dimension, concurrency and precision fixed. Moving from 50 Hz to 12.5 Hz divides the step count by four. Reducing KV heads from 32 to 8 divides the bytes per step by four again. Over one hour the KV cache falls from 87.89 GiB to 5.49 GiB, a factor of 16.
 
@@ -283,7 +302,7 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 right away. To elimin
 
 | Mathematical Topic | Core Equation or Theorem | Canonical Home Location | Primary Consumer Chapters |
 |---|---|---|---|
-| Sampling & Aliasing Fold-Back | Eq. (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ | This chapter [§0.1.1](#sec-0-1-1) | Chapters 1, 2, 3, 10, 14 |
+| Sampling & Aliasing Fold-Back | Eq. (0-1) $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$ | This chapter [§0.1.1](#sec-0-1-1) | Chapters 1, 2, 3, 12, 15, 19 |
 | Uniform PCM SQNR, Bitrate & Decibels | Eqs. (0-2)–(0-3) $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ | This chapter [§0.1.2](#sec-0-1-2) | Chapters 1, 3, 12, 13 |
 | Cosine Similarity, Stable Softmax & CE/KL | Eqs. (0-4)–(0-6) $\operatorname{LSE}$ & $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ | This chapter [§0.1.3](#sec-0-1-3)–[§0.1.4](#sec-0-1-4) | Book-wide classification, distillation & RL |
 | STFT, Hann NOLA/COLA & Log-Mel Projection | Eqs. (0-7)–(0-9) WOLA & $\mathbf{W}_{\mathrm{mel}}\lvert\mathbf{X}\rvert^2$ | This chapter [§0.2.1](#sec-0-2-1)–[§0.2.2](#sec-0-2-2) (HTK vs. Slaney in [Ch. 2 §2.1](02_acoustic-frontends-ssl.md#sec-2-1)) | Chapters 2, 3, 5, 6, 8 |
@@ -291,9 +310,9 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 right away. To elimin
 | Scaled Dot-Product Attention & 1D RoPE | Eqs. (0-11)–(0-12) $\mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}$ | This chapter [§0.2.4](#sec-0-2-4)–[§0.2.5](#sec-0-2-5) | Book-wide Transformer backbones |
 | VQ-VAE, STE, EMA Dead-Code Reset & RVQ | Commitment loss, rotation trick & multi-stage residual decay | **Migrated to [Chapter 3 §3.1–§3.2](03_neural-codecs-tokenizers.md#sec-3-1)** | Chapters 3, 4, 6, 8 discrete codecs |
 | Implicit Lattice Quantization (FSQ / LFQ / BSQ) | Even-level pre-shift, mixed-radix bijection & two-term entropy | **Migrated to [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)** (with Fig. 91) | Chapters 3, 5, 6 single-stream tokenizers |
-| Multi-Stream Delay Pattern, 3D TMRoPE & GQA KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 4 §4.1, §4.3.2, §4.4](04_multistream-omni-architectures.md#sec-4-1)** | Chapters 4, 9, 12, 17 omni backbones |
+| Multi-Stream Delay Pattern, 3D TMRoPE & GQA KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 4 §4.1, §4.3.2, §4.4](04_multistream-omni-architectures.md#sec-4-1)** | Chapters 4, 11, 13, 18 omni backbones |
 | Connectionist Temporal Classification (CTC) | Collapse operator $\mathcal{B}$, forward–backward DP & prefix beam search | **Migrated to [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1)** (with Fig. 144) | Chapters 2, 5 ASR & speech translation |
-| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)** (with Figs. 92 & 5) | Chapters 6, 8, 12, 15 continuous generation |
+| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)** (with Figs. 92 & 5) | Chapters 6, 8, 13, 16 continuous generation |
 | Gate 3 Advanced Proofs & Failure Bounds | GSPO variance bound, CTMC ELBO, FOA harmonics, Kingman & Hessian | **On demand in [Appendix C](22_appendix-advanced-math.md)** | Advanced RL, diffusion, spatial & quantization |
 
 <a name="sec-0-3-2"></a>
@@ -484,7 +503,7 @@ Stages 1–4 progress as $(R_1,S_1)=(7,1) \to (10,2) \to (24,8) \to (144,64)$; S
 <details>
 <summary>💡 Hint</summary>
 
-Include all four unit-stride (`k=3, s=1`) residual layers—they preserve cumulative stride $S$ while expanding receptive field by $2 S_{l-1}$—and account for the post-attention `(4, 2)` downsample separately.
+Include all five unit-stride (`k=3, s=1`) layers (four residual + one tail)—they preserve cumulative stride $S$ while expanding receptive field by $2 S_{l-1}$—and account for the post-attention `(4, 2)` downsample separately.
 
 </details>
 

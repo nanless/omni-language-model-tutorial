@@ -12,7 +12,7 @@ Every kernel maps directly to numbered equations in Chapter 9
   - Eq. (9-9) & §9.3.3: ARIA rate interleaving, WebDataset shard IOPS & varlen packing
 
 All simulations are deterministic, pure NumPy + Python stdlib, and stay numerically
-consistent with shared Chapter 10 `fig54` / `fig55` physics.
+consistent with shared Chapter 9 `fig54` / `fig55` physics.
 """
 from __future__ import annotations
 
@@ -1260,12 +1260,12 @@ def text_replay_pareto_and_bound(
     beta_anchor: float = 0.10,
     kl_anchor_nats: float = 0.05,
 ) -> dict:
-    """Verify text-replay Voice-Tax Pareto knee (shared fig54 ODE) & Eq. (9-10) bound.
+    """Verify text-replay Voice-Tax Pareto knee (shared fig55(b) ODE) & Eq. (9-10) bound.
 
     Implements Ch 9 Eq. (9-10) analytical forgetting upper bound:
         Delta L_txt <= ((1 - rho_txt) / (rho_txt * kappa_rep + mu_iso)) * g_bar^2
                        + beta_anchor * D_KL(pi_theta || pi_0)
-    alongside the exact linear-relaxation replay ODE shared with Ch 10 `fig54(b)` / `E10-02`.
+    alongside the exact linear-relaxation replay ODE shared with Ch 9 `fig55(b)` / `E10-02`.
 
     Epistemic badge: [Exact Algorithm] (closed-form ODE & algebraic bound) on
     [Mechanistic Toy] continual-pretraining forgetting parameters.
@@ -1274,7 +1274,7 @@ def text_replay_pareto_and_bound(
     if np.any((rhos < 0.0) | (rhos > 1.0)):
         raise ValueError("replay_ratios must lie in [0, 1].")
 
-    # Shared fig54(b) / E10-02 exact closed-form relaxation ODE guarantees 100% consistency.
+    # Shared fig55(b) / E10-02 exact closed-form relaxation ODE guarantees 100% consistency.
     r_min = float(text_floor_acc) / float(text_base_acc)
     lam_f = float(gamma_forget) * (1.0 - rhos)  # (R,)
     lam_r = float(gamma_restore) * rhos  # (R,)
@@ -1290,7 +1290,7 @@ def text_replay_pareto_and_bound(
     denom_h = text_acc + audio_acc  # (R,)
     joint_harmonic = np.where(denom_h > 0.0, 2.0 * text_acc * audio_acc / np.maximum(denom_h, 1e-30), 0.0)  # (R,)
 
-    # Fine 101-point sweep matches fig54(b) and E10-02 exact knee (rho* = 0.55, H* = 70.86%).
+    # Fine 101-point sweep matches fig55(b) and E10-02 exact knee (rho* = 0.55, H* = 70.86%).
     fine_rhos = np.linspace(0.0, 1.0, 101)  # (101,)
     lf_f = float(gamma_forget) * (1.0 - fine_rhos)  # (101,)
     lr_f = float(gamma_restore) * fine_rhos  # (101,)
@@ -1366,7 +1366,7 @@ def five_domain_temperature_mix(
     domain_shares: Sequence[float] = (50.0, 25.0, 15.0, 8.0, 2.0),
     t_mix: float = 2.0,
 ) -> dict:
-    """Compute temperature-scaled 5-domain corpus mix matching Ch 9 fig54(a).
+    """Compute temperature-scaled 5-domain corpus mix matching Ch 9 fig55(a).
 
     Epistemic badge: [Exact Algorithm].
     """

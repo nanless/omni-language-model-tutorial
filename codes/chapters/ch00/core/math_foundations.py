@@ -1,12 +1,13 @@
 """Chapter 0 pure-NumPy numerical core for Gates 1A, 1B, and 2 (zero GPU).
 
 Pedagogical Map (Ch 00, ``chapters/00_math-foundations.md``):
-- Gate 1A (§0.1, Eq. 0-1..0-7): PCM SQNR, decibels, stable Softmax, CE, KL, PPL.
-- Gate 1B (§0.2, Eq. 0-8..0-15): Hann STFT/iSTFT COLA, HTK Mel filterbank,
-  Conv1D receptive field, scaled dot-product / GQA attention, KV cache bytes,
-  1D RoPE, and 3D TMRoPE wall-clock alignment.
-- Gate 2 (§0.3–§0.5, Eq. 0-16..0-26): VQ/RVQ/FSQ quantization, exact CTC
-  forward DP, MusicGen delay-pattern schedule, OT-CFM Euler ODE, and CFG.
+- Gate 1A (§0.1, Eq. 0-1..0-6): PCM SQNR, decibels, stable Softmax, CE, KL, PPL.
+- Gate 1B (§0.2, Eq. 0-7..0-12): Hann STFT/iSTFT WOLA/NOLA/COLA, HTK Mel filterbank,
+  Conv1D receptive field, scaled dot-product attention, and 1D RoPE.
+- Downstream Gate 2 migrated helpers (indexed in Ch 00 §0.3.1): GQA attention,
+  KV cache bytes, Delay Pattern, and 3D TMRoPE (Ch 04 §4.1, §4.3–§4.4);
+  VQ/RVQ/FSQ quantization (Ch 03 §3.1–§3.2); exact CTC forward DP (Ch 05 §5.1);
+  OT-CFM Euler ODE and CFG (Ch 06 §6.2).
 
 Epistemic Layer:
 - ``[Exact Algorithm]`` across all functions in this module: every routine
@@ -36,14 +37,14 @@ def pcm_sqnr_db(bits: int) -> float:
 
 
 def power_db(power_ratio: float) -> float:
-    """[Exact Algorithm] Convert a strictly positive power ratio to dB (Ch 00 §0.1.2, Eq. 0-4)."""
+    """[Exact Algorithm] Convert a strictly positive power ratio to dB (Ch 00 §0.1.2, Eq. 0-3)."""
     if power_ratio <= 0.0 or not math.isfinite(power_ratio):
         raise ValueError("power_ratio must be finite and strictly positive")
     return 10.0 * math.log10(power_ratio)
 
 
 def amp_db(amp_ratio: float) -> float:
-    """[Exact Algorithm] Convert a positive amplitude ratio to dB (Ch 00 §0.1.2, Eq. 0-4).
+    """[Exact Algorithm] Convert a positive amplitude ratio to dB (Ch 00 §0.1.2, Eq. 0-3).
 
     Factor 20 arises because acoustic power scales with amplitude squared: ``10*log10(A^2)``.
     """
@@ -53,7 +54,7 @@ def amp_db(amp_ratio: float) -> float:
 
 
 def stable_softmax(logits: np.ndarray, axis: int = -1, temperature: float = 1.0) -> np.ndarray:
-    """[Exact Algorithm] Numerically stable softmax with temperature (Ch 00 §0.1.3, Eq. 0-6)."""
+    """[Exact Algorithm] Numerically stable softmax with temperature (Ch 00 §0.1.3, Eq. 0-5)."""
     if temperature <= 0.0 or not math.isfinite(temperature):
         raise ValueError("temperature must be finite and strictly positive")
     raw = np.asarray(logits)
@@ -72,7 +73,7 @@ def stable_softmax(logits: np.ndarray, axis: int = -1, temperature: float = 1.0)
 
 
 def cross_entropy(logits: np.ndarray, target_index: int) -> float:
-    """[Exact Algorithm] Cross-entropy loss ``LSE(z) - z[y*]`` in nats (Ch 00 §0.1.4, Eq. 0-6 & 0-7)."""
+    """[Exact Algorithm] Cross-entropy loss ``LSE(z) - z[y*]`` in nats (Ch 00 §0.1.4, Eq. 0-5 & 0-6)."""
     x = np.asarray(logits, dtype=np.float64)  # (V,)
     if x.ndim != 1:
         raise ValueError("logits must be 1D")
@@ -85,7 +86,7 @@ def cross_entropy(logits: np.ndarray, target_index: int) -> float:
 
 
 def kl_divergence(p: np.ndarray, q: np.ndarray) -> float:
-    """[Exact Algorithm] Discrete KL divergence ``D_KL(p || q)`` in nats (Ch 00 §0.1.4, Eq. 0-7)."""
+    """[Exact Algorithm] Discrete KL divergence ``D_KL(p || q)`` in nats (Ch 00 §0.1.4, Eq. 0-6)."""
     p_arr = np.asarray(p, dtype=np.float64)  # (V,)
     q_arr = np.asarray(q, dtype=np.float64)  # (V,)
     if p_arr.shape != q_arr.shape or p_arr.ndim != 1:
@@ -104,7 +105,7 @@ def kl_divergence(p: np.ndarray, q: np.ndarray) -> float:
 
 
 def perplexity(mean_nll_nats: float) -> float:
-    """[Exact Algorithm] Perplexity ``exp(mean_nll_nats)`` (Ch 00 §0.1.4, Eq. 0-7)."""
+    """[Exact Algorithm] Perplexity ``exp(mean_nll_nats)`` (Ch 00 §0.1.4, Eq. 0-6)."""
     if not math.isfinite(mean_nll_nats):
         raise ValueError("mean_nll_nats must be finite")
     return math.exp(mean_nll_nats)
@@ -116,7 +117,7 @@ def perplexity(mean_nll_nats: float) -> float:
 # ---------------------------------------------------------------------------
 
 def hann_window(win_length: int, *, periodic: bool = True) -> np.ndarray:
-    """[Exact Algorithm] Periodic (DFT-even) or symmetric Hann window (Ch 00 §0.2.1, Eq. 0-9).
+    """[Exact Algorithm] Periodic (DFT-even) or symmetric Hann window (Ch 00 §0.2.1, Eq. 0-8).
 
     Why ``periodic=True`` is default for STFT: dividing by ``win_length`` (instead of
     ``win_length - 1``) makes overlapping shifted windows sum to an exact constant (COLA).
@@ -130,7 +131,7 @@ def hann_window(win_length: int, *, periodic: bool = True) -> np.ndarray:
 
 def stft_1d(signal: np.ndarray, n_fft: int = 400, hop_length: int = 160,
             win_length: int | None = None) -> np.ndarray:
-    """[Exact Algorithm] Single-channel real STFT returning ``(F, T_frames)`` (Ch 00 §0.2.1, Eq. 0-8 & 0-9)."""
+    """[Exact Algorithm] Single-channel real STFT returning ``(F, T_frames)`` (Ch 00 §0.2.1, Eq. 0-7 & 0-8)."""
     raw = np.asarray(signal)
     if raw.ndim != 1 or np.iscomplexobj(raw):
         raise ValueError("signal must be a 1D real array")
@@ -146,13 +147,13 @@ def stft_1d(signal: np.ndarray, n_fft: int = 400, hop_length: int = 160,
     for ell in range(n_frames):
         start = ell * hop_length
         frames[ell, :wl] = x[start : start + wl] * win
-    # Real FFT exploits conjugate symmetry X[N-k] = X*[k] (Eq. 0-8) -> F = n_fft // 2 + 1 bins.
+    # Real FFT exploits conjugate symmetry X[N-k] = X*[k] (Eq. 0-7) -> F = n_fft // 2 + 1 bins.
     return np.fft.rfft(frames, n=n_fft, axis=1).T  # (F, T_frames)
 
 
 def istft_1d(spec: np.ndarray, hop_length: int = 160, win_length: int | None = None,
              length: int | None = None) -> np.ndarray:
-    """[Exact Algorithm] Overlap-add inverse STFT with WOLA normalization (Ch 00 §0.2.1, Eq. 0-9)."""
+    """[Exact Algorithm] Overlap-add inverse STFT with WOLA normalization (Ch 00 §0.2.1, Eq. 0-8)."""
     s = np.asarray(spec, dtype=np.complex128)  # (F, T_frames)
     if s.ndim != 2:
         raise ValueError("spec must have shape (n_bins, n_frames)")
@@ -187,18 +188,18 @@ def istft_1d(spec: np.ndarray, hop_length: int = 160, win_length: int | None = N
 
 
 def hz_to_mel_htk(freq_hz: np.ndarray | float) -> np.ndarray | float:
-    """[Exact Algorithm] HTK Hz-to-Mel frequency warp (Ch 00 §0.2.2, Eq. 0-10)."""
+    """[Exact Algorithm] HTK Hz-to-Mel frequency warp (Ch 00 §0.2.2, Eq. 0-9)."""
     return 2595.0 * np.log10(1.0 + np.asarray(freq_hz, dtype=np.float64) / 700.0)
 
 
 def mel_to_hz_htk(mel: np.ndarray | float) -> np.ndarray | float:
-    """[Exact Algorithm] Inverse HTK Mel-to-Hz frequency warp (Ch 00 §0.2.2, Eq. 0-10)."""
+    """[Exact Algorithm] Inverse HTK Mel-to-Hz frequency warp (Ch 00 §0.2.2, Eq. 0-9)."""
     return 700.0 * (10.0 ** (np.asarray(mel, dtype=np.float64) / 2595.0) - 1.0)
 
 
 def mel_filterbank(sample_rate: int, n_fft: int, n_mels: int = 40,
                    f_min: float = 0.0, f_max: float | None = None) -> np.ndarray:
-    """[Exact Algorithm] HTK triangular Mel filterbank ``(B_mel, F)`` (Ch 00 §0.2.2, Eq. 0-10)."""
+    """[Exact Algorithm] HTK triangular Mel filterbank ``(B_mel, F)`` (Ch 00 §0.2.2, Eq. 0-9)."""
     fmax = (sample_rate / 2.0) if f_max is None else f_max
     if not (0.0 <= f_min < fmax <= sample_rate / 2.0):
         raise ValueError("require 0 <= f_min < f_max <= fs / 2")
@@ -218,7 +219,7 @@ def mel_filterbank(sample_rate: int, n_fft: int, n_mels: int = 40,
 
 def log_mel_spectrogram(signal: np.ndarray, sample_rate: int = 16000, n_fft: int = 400,
                         hop_length: int = 160, n_mels: int = 40, eps: float = 1e-10) -> np.ndarray:
-    """[Exact Algorithm] Log-Mel power spectrogram ``(B_mel, T_frames)`` (Ch 00 §0.2.2, Eq. 0-10)."""
+    """[Exact Algorithm] Log-Mel power spectrogram ``(B_mel, T_frames)`` (Ch 00 §0.2.2, Eq. 0-9)."""
     spec = stft_1d(signal, n_fft=n_fft, hop_length=hop_length, win_length=n_fft)  # (F, T_frames)
     power = np.abs(spec) ** 2  # (F, T_frames); phase is intentionally discarded here.
     fb = mel_filterbank(sample_rate, n_fft, n_mels=n_mels)  # (B_mel, F)
@@ -226,7 +227,7 @@ def log_mel_spectrogram(signal: np.ndarray, sample_rate: int = 16000, n_fft: int
 
 
 def conv1d_receptive_field(layers: list[tuple[int, int, int]]) -> tuple[int, int]:
-    """[Exact Algorithm] Exact 1D CNN stride & receptive-field recursion (Ch 00 §0.2.3, Eq. 0-11).
+    """[Exact Algorithm] Exact 1D CNN stride & receptive-field recursion (Ch 00 §0.2.3, Eq. 0-10).
 
     Args:
         layers: Sequence of ``(kernel_size, stride, dilation)`` tuples.
@@ -238,7 +239,7 @@ def conv1d_receptive_field(layers: list[tuple[int, int, int]]) -> tuple[int, int
     for k, s, d in layers:
         if k < 1 or s < 1 or d < 1:
             raise ValueError("kernel, stride, dilation must be >= 1")
-        # Eq. (0-11): each layer adds (k - 1) * d gaps scaled by the input stride S_{l-1}.
+        # Eq. (0-10): each layer adds (k - 1) * d gaps scaled by the input stride S_{l-1}.
         rf = rf + (k - 1) * d * cum_stride
         cum_stride *= s
     return cum_stride, rf
@@ -247,7 +248,7 @@ def conv1d_receptive_field(layers: list[tuple[int, int, int]]) -> tuple[int, int
 def scaled_dot_product_attention(
     q: np.ndarray, k: np.ndarray, v: np.ndarray, *, causal: bool = False
 ) -> tuple[np.ndarray, np.ndarray]:
-    """[Exact Algorithm] Single-head scaled dot-product attention (Ch 00 §0.2.4, Eq. 0-12).
+    """[Exact Algorithm] Single-head scaled dot-product attention (Ch 00 §0.2.4, Eq. 0-11).
 
     Shapes: ``q (T_q, d_k)``, ``k (T_k, d_k)``, ``v (T_k, d_v)``.
     Returns: ``(output (T_q, d_v), weights (T_q, T_k))``.
@@ -271,7 +272,7 @@ def scaled_dot_product_attention(
 def gqa_attention(
     q: np.ndarray, k: np.ndarray, v: np.ndarray, *, causal: bool = False
 ) -> np.ndarray:
-    """[Exact Algorithm] Grouped-Query Attention (Ch 00 §0.2.4, Eq. 0-12 & 0-13).
+    """[Exact Algorithm] Grouped-Query Attention (Ch 00 §0.2.4 Eq. 0-11 & Ch 04 §4.4).
 
     Shapes: ``q (H_q, T_q, d_k)``, ``k (H_kv, T_k, d_k)``, ``v (H_kv, T_k, d_v)``.
     Returns: ``out (H_q, T_q, d_v)``.
@@ -292,7 +293,7 @@ def kv_cache_bytes(
     n_layers: int, n_kv_heads: int, head_dim: int, seq_len: int,
     batch_size: int = 1, bytes_per_elem: int = 2
 ) -> int:
-    """[Exact Algorithm] Exact KV cache footprint in bytes (Ch 00 §0.2.4, Eq. 0-13).
+    """[Exact Algorithm] Exact KV cache footprint in bytes (Ch 00 §0.2.4 & Ch 04 §4.4).
 
     Factor ``2`` accounts for both K and V tensors stored across ``L`` layers.
     """
@@ -300,7 +301,7 @@ def kv_cache_bytes(
 
 
 def rope_1d(x: np.ndarray, pos: int, base: float = 10000.0) -> np.ndarray:
-    """[Exact Algorithm] 1D Rotary Position Embedding (Ch 00 §0.2.5, Eq. 0-14).
+    """[Exact Algorithm] 1D Rotary Position Embedding (Ch 00 §0.2.5, Eq. 0-12).
 
     Rotates consecutive 2D planes ``(x_{2j}, x_{2j+1})`` by ``pos * base^(-2j/d)`` so that
     ``<R(m)q, R(n)k>`` depends solely on relative offset ``(n - m)``.
@@ -320,10 +321,10 @@ def rope_1d(x: np.ndarray, pos: int, base: float = 10000.0) -> np.ndarray:
 
 def tmrope_3d_position_ids(audio_seconds: float, audio_hz: float = 25.0,
                            video_fps: float = 2.0, tick_ms: float = 40.0) -> tuple[np.ndarray, np.ndarray]:
-    """[Exact Algorithm] Wall-clock temporal IDs for audio & video under TMRoPE (Ch 00 §0.2.5, Eq. 0-15).
+    """[Exact Algorithm] Wall-clock temporal IDs for audio & video under TMRoPE (Ch 4 §4.3).
 
-    Uses nearest-tick IEEE rounding (``np.round``) as introduced in Ch 0 E00-10;
-    for causal floor-bin scheduling ``floor(tau / tick_ms)``, see Ch 4
+    Uses nearest-tick IEEE rounding (``np.round``); for causal floor-bin
+    scheduling ``floor(tau / tick_ms)``, see Ch 4
     ``codes.chapters.ch04.core.rope_tmrope.wallclock_tick_id``.
     """
     n_aud = int(round(audio_seconds * audio_hz))
@@ -338,7 +339,7 @@ def tmrope_3d_position_ids(audio_seconds: float, audio_hz: float = 25.0,
 # ---------------------------------------------------------------------------
 
 def vq_quantize(z: np.ndarray, codebook: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """[Exact Algorithm] Nearest-neighbor vector quantization (Ch 00 §0.3.1, Eq. 0-16).
+    """[Exact Algorithm] Nearest-neighbor vector quantization (Ch 03 §3.1; indexed in Ch 00 §0.3.1).
 
     Shapes: ``z (T, D)``, ``codebook (K, D)`` -> ``(indices (T,), quantized (T, D))``.
     """
@@ -351,7 +352,7 @@ def vq_quantize(z: np.ndarray, codebook: np.ndarray) -> tuple[np.ndarray, np.nda
 
 
 def rvq_encode_decode(z: np.ndarray, codebooks: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
-    """[Exact Algorithm] Multi-stage Residual Vector Quantization (Ch 00 §0.3.2, Eq. 0-18).
+    """[Exact Algorithm] Multi-stage Residual Vector Quantization (Ch 03 §3.2; indexed in Ch 00 §0.3.1).
 
     Returns ``(indices (T, Q), recon (T, D))`` where each stage quantizes the
     remaining residual ``r_q = r_{q-1} - e_{q, k_q}``.
@@ -368,7 +369,7 @@ def rvq_encode_decode(z: np.ndarray, codebooks: list[np.ndarray]) -> tuple[np.nd
 
 
 def fsq_quantize(z: np.ndarray, levels: list[int]) -> tuple[np.ndarray, np.ndarray]:
-    """[Exact Algorithm] Finite Scalar Quantization (Ch 00 §0.3.3, Eq. 0-19).
+    """[Exact Algorithm] Finite Scalar Quantization (Ch 03 §3.2.4; indexed in Ch 00 §0.3.1).
 
     Maps continuous coordinates ``z (..., d_fsq)`` through ``tanh`` into an implicit
     Cartesian lattice of size ``prod(levels)`` with zero lookup table or dead codes.
@@ -401,7 +402,7 @@ def fsq_quantize(z: np.ndarray, levels: list[int]) -> tuple[np.ndarray, np.ndarr
 
 
 def ctc_forward_logprob(log_probs: np.ndarray, targets: list[int], blank: int = 0) -> float:
-    """[Exact Algorithm] Exact CTC forward log-probability DP (Ch 00 §0.4.1, Eq. 0-20 & 0-21).
+    """[Exact Algorithm] Exact CTC forward log-probability DP (Ch 05 §5.1; indexed in Ch 00 §0.3.1).
 
     ``log_probs`` has shape ``(T, V)`` and must already be log-softmaxed along ``axis=-1``.
     """
@@ -441,7 +442,7 @@ def ctc_forward_logprob(log_probs: np.ndarray, targets: list[int], blank: int = 
 
 
 def delay_pattern_schedule(n_steps: int, n_codebooks: int) -> np.ndarray:
-    """[Exact Algorithm] MusicGen delay-pattern schedule grid (Ch 00 §0.4.2, Eq. 0-22).
+    """[Exact Algorithm] MusicGen delay-pattern schedule grid (Ch 04 §4.1; indexed in Ch 00 §0.3.1).
 
     Returns integer grid of shape ``(n_steps + n_codebooks - 1, n_codebooks)`` where
     entry ``(step, q)`` stores source audio frame index ``t >= 0`` or ``-1`` (padding).
@@ -456,7 +457,7 @@ def delay_pattern_schedule(n_steps: int, n_codebooks: int) -> np.ndarray:
 
 
 def cfg_velocity(v_cond: np.ndarray, v_uncond: np.ndarray, w_cfg: float) -> np.ndarray:
-    """[Exact Algorithm] Classifier-Free Guidance velocity blend (Ch 00 §0.5.2, Eq. 0-26).
+    """[Exact Algorithm] Classifier-Free Guidance velocity blend (Ch 06 §6.2; indexed in Ch 00 §0.3.1).
 
     Computes ``v_uncond + w_cfg * (v_cond - v_uncond)``; ``w_cfg=0`` recovers unconditional
     flow and ``w_cfg=1`` recovers unguided conditional flow.
@@ -467,7 +468,7 @@ def cfg_velocity(v_cond: np.ndarray, v_uncond: np.ndarray, w_cfg: float) -> np.n
 
 
 def ot_cfm_euler_1d(x0: float, x1: float, n_steps: int = 4) -> np.ndarray:
-    """[Exact Algorithm] 1D OT-CFM constant-velocity Euler ODE integrator (Ch 00 §0.5.1–0.5.2, Eq. 0-23 & 0-25).
+    """[Exact Algorithm] 1D OT-CFM constant-velocity Euler ODE integrator (Ch 06 §6.2; indexed in Ch 00 §0.3.1).
 
     Because the optimal-transport conditional path ``x_tau = (1 - tau)*x0 + tau*x1`` has
     constant velocity ``u_t = x1 - x0``, even a 1-step Euler update lands exactly on ``x1``.

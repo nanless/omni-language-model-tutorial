@@ -1,11 +1,11 @@
 """Chapter 19 backward-compatible facade re-exporting all 3 thematic core sub-modules.
 
-Textbook anchor: Chapter 19 (§19.1–§19.4, Eq. 19-1 through Eq. 19-20).
+Textbook anchor: Chapter 19 (§19.1–§19.3, Eq. 19-1 through Eq. 19-15; tonal/code-switching helpers migrated to Ch 3 §3.3.4 / Ch 5 §5.2.5).
 
 The original 1,184-line monolith has been cleanly decomposed into three cohesive modules:
-  1. ``tonal_codeswitch.py``             — §19.1 Mandarin f_0 contours, ToneUnit FSQ, K-means collapse & code-switching
-  2. ``clinical_stutter_respiratory.py`` — §19.2 ROC-AUC/pAUC, stuttering VAD, VSA/FCR, cough/wheeze & Coppock confounding
-  3. ``neuro_bio_industrial.py``         — §19.3–§19.4 ECoG BCI, SPARC AAI, Mel/aliasing, Perch 2.0, bearing BPFO & DCASE
+  1. ``tonal_codeswitch.py``             — Ch 3 §3.3.4 / Ch 5 §5.2.5 Mandarin f_0 contours, ToneUnit FSQ, K-means collapse & code-switching (migrated from legacy §19.1)
+  2. ``clinical_stutter_respiratory.py`` — §19.1 ROC-AUC/pAUC, stuttering VAD, VSA/FCR, cough/wheeze & device confounding
+  3. ``neuro_bio_industrial.py``         — §19.2–§19.3 ECoG BCI, SPARC AAI, Mel/aliasing, Perch 2.0, bearing BPFO & DCASE
 
 Importing any public or helper symbol from ``tonal_clinical_bio_toy`` remains 100% compatible.
 """

@@ -5,7 +5,7 @@ and the Three-Subsystem Heterogeneous Quantization Law simulators.
 Textbook anchors: Chapter 13 (§13.3.1–§13.3.4), Equations (13-9)–(13-13).
 
 Epistemic scope:
-  - [Exact Algorithm]: Symmetric & asymmetric uniform quantization (Eq. 13-9, 12-10),
+  - [Exact Algorithm]: Symmetric & asymmetric uniform quantization (Eq. 13-9, 13-10),
     per-tensor vs. per-channel SQNR & SI-SDR (Eq. 13-11), diagonal second-order Hessian
     sensitivity & exact DP mixed-precision knapsack allocator (Eq. 13-12), and BigVGAN
     periodic Snake activation (Eq. 13-13).
@@ -89,7 +89,7 @@ def uniform_quantize_symmetric(
     *,
     axis: int | None = None,
 ) -> dict[str, np.ndarray | float]:
-    """[Exact Algorithm] Symmetric signed uniform quantization onto [-q_max, +q_max] (Ch. 13 §13.3.1, Eq. 13-9 & 12-11).
+    """[Exact Algorithm] Symmetric signed uniform quantization onto [-q_max, +q_max] (Ch. 13 §13.3.1, Eq. 13-9 & 13-11).
 
     When `axis` is None, uses per-tensor scaling; when `axis` is set (e.g., axis=0 for
     output channels of shape (C_out, C_in)), computes one scale per slice along `axis`.
@@ -165,7 +165,7 @@ def per_tensor_vs_per_channel_sqnr(
     weights: np.ndarray,
     bits: int = 4,
 ) -> dict[str, float]:
-    """[Exact Algorithm] Compare per-tensor vs. per-channel symmetric SQNR on (C_out, C_in) (Ch. 13 §13.3.1, Eq. 13-9 & 12-11)."""
+    """[Exact Algorithm] Compare per-tensor vs. per-channel symmetric SQNR on (C_out, C_in) (Ch. 13 §13.3.1, Eq. 13-9 & 13-11)."""
     w = np.asarray(weights, dtype=np.float64)
     if w.ndim != 2:
         raise ValueError("weights must be a 2D matrix (C_out, C_in)")

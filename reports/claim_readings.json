@@ -450,10 +450,10 @@
       "statement": "该版本提供 442 名参与者的 19,271 段录音的衍生数据。访问文件须通过 PhysioNet 资质审核并签署数据使用协议。",
       "boundary": "本版不含原始录音。仅核公开说明，未访问受限数据，未评估诊断效力或监管适用性。",
       "text_sha256": {
-        "zh": "a933a9b3d3f938f7cbf8699f317003685c03b9ff220f983bbba961d9b8357141",
-        "en": "9ebe2fe6fa7953fba9065e74f7d98280d6534c67d0cc8b0989e4d671925edc53"
+        "zh": "d123fc64ecf53b3532caf0bc9a51b2ae55dd7cd4c1196c585aabafdab39edfd3",
+        "en": "f056f1ab943f2bf12b8b015c7ebbc9f10898c4322309061c8abc4e5a958c5d53"
       },
-      "reading_sha256": "c7bde3b9374a4c1747b2e8c25894aba9c9d8ac9f0fccda2e112967cc9b94aefc"
+      "reading_sha256": "eb01942ba697a5a144e25612c2fd983be10f5858176b614a14f4ac9d464707bd"
     },
     {
       "id": "cache-price",
@@ -815,10 +815,10 @@
       "statement": "每人 4 个未来活动位，双人共 8 位，对应 256 个联合状态。",
       "boundary": "状态个数与本书的整数位序分开验证。",
       "text_sha256": {
-        "zh": "9ea065f7f89f6823e13dfe1609873d2a6998d55aaefd6c1b867481268520424d",
-        "en": "d8c739de000a9bcf644001806dcc9104604aee45de694957c5da8e617a869198"
+        "zh": "f53e8e5360a0ae2c5fff3ae17fb04be33ecb074150a18831217ebf1a6a3dcade",
+        "en": "d3a2a8857672bf8ebacef9b9c84d07b1d8ec6b35e091a99962d4e6298fbad92b"
       },
-      "reading_sha256": "d279b1bcdfb06475d79bd80df6e2ab300baef49ff2536b5f37c1f04f6851a5b2"
+      "reading_sha256": "6470cc217a53ae4dcfa436def47f8ed6fbbc43c6d41a3b75242724c7a98db3a5"
     },
     {
       "id": "vap-shift",
@@ -835,10 +835,10 @@
       "statement": "静默后的交接判断比较两组单方活动状态。末两窗要求活跃，前两窗任意，每组 4 种。",
       "boundary": "全状态按总时长划分是教学规则，不能由这项二选一判据推出。",
       "text_sha256": {
-        "zh": "ba50b31748f0aedd34a967b638e3502c8973e994af05071cb69eb74cff108ad1",
-        "en": "5cda959394f61fa1d6e9c962f016f1aa592cddaad2b0b8c6b5308f047453585b"
+        "zh": "242a8dd18cc02d55db72cefe054e0e72e122d5cd1b026c8c164a4ac2d313eddf",
+        "en": "c81248020ed3c6a377ce8bb16c150b9297810a96bab7919028a2e8d5546f3e8f"
       },
-      "reading_sha256": "335b668784d37a624c57350a9c2b5c73bb26eb2502e46f47d8fc654798356f7f"
+      "reading_sha256": "d7d03cc83bc8e6caf6cb733e2bbcf3debbf47e8133c5fd7e5364fdf4f5db8a1e"
     },
     {
       "id": "cpwer-assignment",
@@ -1531,10 +1531,10 @@
       "statement": "在解码输出处考察不同损失的梯度，利用梯度范数的指数滑动平均调节相对贡献。",
       "boundary": "此处核对尺度归一化机制，绝对更新幅度还受总缩放与优化器影响。",
       "text_sha256": {
-        "zh": "7c87ac1a80c7385a799854d168428a7163825f64b706690c9812badd6f3b6ea4",
-        "en": "ed2facd75b95599fbd67efccdf633805096ec17a1ab17badd9302d8dc943efb2"
+        "zh": "a2edbc5eff1e8264864ac5659213b3dff6e9601961e7b7aa59d3e1c9f070bc6a",
+        "en": "cb011d0c2bfaafe929fd033b8823e938918fc28f08dd61f9634a6ad5198f06fe"
       },
-      "reading_sha256": "689811b1b52bd2da80e308b76e93145a4db04acdbd221f60182f8a2c58632fb5"
+      "reading_sha256": "01a55eb2974f3a8740166df112f5e9587bf308e8fb3a422752341bb515f147f7"
     },
     {
       "id": "dpo-objective",
@@ -1902,10 +1902,10 @@
       "statement": "MMAU-v05.15.25 上 Thinking 为 75.4、Instruct 为 77.5。30B-A3B-Thinking 的 VoiceBench Overall 为 88.8。",
       "boundary": "Flash-Thinking 列的 89.5 与这里的 88.8 分开。",
       "text_sha256": {
-        "zh": "9121ed6c9e6fd60a30e01f195306dbc6915e89f4416e2870139cf3321530bb22",
-        "en": "e4595de07bf9620653847a76c83aee77e261d7bd36f5a02d4f33890feea07cdc"
+        "zh": "3e31a68ae079902700477f4efdc7bdf76bf22a105c9aa51d2ab4bed675000b96",
+        "en": "465df99e16eb44120ad7bc671bbb55e30f30dadf433951b5179757242b5a4cab"
       },
-      "reading_sha256": "e6e8add8c7d30efdd35080a3c0add66c0e7cb4f5632f62dfc3c98fa69c164524"
+      "reading_sha256": "bfb34e6099150a9d706b6cc2c58953d5fb6b798c528c86704d5452a36b7e1874"
     },
     {
       "id": "tau-exercise",

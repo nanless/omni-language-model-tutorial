@@ -2,8 +2,8 @@
 
 Monolith decomposition (zero numerical changes):
     - ``continuous_ar_vae.py``   : §16.1–§16.2 Gaussian AR NLL, MELLE, sigma-VAE, VibeVoice, CALM/LSD, VoxCPM2
-    - ``absorbing_mdlm_block.py``: §16.3 & §16.4.2 Absorbing schedules, 2-token ELBO, unmasking, LLaDA-TTS, Block Diff
-    - ``vrpo_antithetic.py``     : §16.4.1 VRPO discrete-diffusion DPO-ELBO loss, gradients & antithetic audit
+    - ``absorbing_mdlm_block.py``: §16.3.1–§16.3.2 & §16.4.1 Absorbing schedules, 2-token ELBO, unmasking, LLaDA-TTS, Block Diff
+    - ``vrpo_antithetic.py``     : §16.3.3 VRPO discrete-diffusion DPO-ELBO loss, gradients & antithetic audit
 
 All previously exported symbols and internal helpers remain directly importable from this module.
 """

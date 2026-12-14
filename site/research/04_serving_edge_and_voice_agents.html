@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html" class="active">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -500,7 +500,7 @@ window.MathJax = {
     <div class="content">
       <h1>手册 04 · 流式 Serving、端侧引擎与 Voice Agent 源码剖析（HB-04）</h1>
 <blockquote>
-<p><strong>手册定位</strong>：本手册对应正文第 9、10、12 章，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”</strong>四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。</p>
+<p><strong>手册定位</strong>：本手册对应正文第 11～13 章，按<strong>“20 行 Hello-World + 参数红线 → 核心源码解剖（<code>MiniCPM-o 4.5</code>、<code>llama.cpp-omni</code>、<code>Gander</code>）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”</strong>四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。</p>
 <p><strong>证据徽章</strong>：本页按 <a href="index.html"><code>README.md</code></a> 约定标注 <strong><code>[A-一手源码核验]</code></strong>、<strong><code>[B-官方文档与论文]</code></strong> 与 <strong><code>[C-隔离环境复现配方]</code></strong>；全部上游仓库与许可边界与 <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</p>
 </blockquote>
 <hr />
@@ -786,6 +786,9 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &amp;n_pa
     n_past -= n_discard;
 }
 </code></pre>
+<blockquote>
+<p><strong>架构与单元边界限制</strong>：<code>llama_memory_seq_rm</code> 配合 <code>llama_memory_seq_add(-n_discard)</code> 仅适用于纯 RoPE 注意力主干（如 Qwen3-8B），在包含线性注意力或 SSM 递推状态的混合架构（如 Qwen3.5-Omni 的 3:1 Gated DeltaNet）上无法直接局部平移。此外，驱逐区间必须严格对齐完整的 <code>&lt;unit&gt;...&lt;/unit&gt;</code> 边界，以免截断跨模态起止符导致状态机错位。</p>
+</blockquote>
 <h3 id="sec-3-3">3.3 CoreML / ANE 视觉卸载与本地编译配方（<code>[A-一手源码核验]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>核验 <code>tools/omni/CMakeLists.txt</code> 与 <code>tools/omni/coreml/omni_coreml.mm</code>，在 macOS 编译时传入 <code>-DENABLE_COREML=ON</code> 会自动链接 <code>Foundation</code>、<code>CoreML</code> 与 <code>Accelerate</code>（启用 <code>-fobjc-arc</code>），将 FP16 视觉模型 <code>.mlmodelc</code>（<code>coreml_minicpmo45_vit_all_f16</code>）直接卸载至 Apple Neural Engine 执行。</p>
 <p>该 CoreML 模块接收 <code>pixel_values [1, 3, 14, 14336]</code>、<code>position_ids [1, 1024]</code> 与 <code>pos_embed_2d [1024, 1, 4096]</code>，输出 <code>[1, 64, 4096]</code> 视觉特征；启动期由 <code>omni_warmup_ane</code> 预热 NPU，避免与运行在 Metal GPU 上的 LLM/TTS 争抢计算管线。</p>
@@ -846,6 +849,7 @@ class TaskLedgerAnatomy:
             return None  # STALE_EVENT_DROPPED
         return spoken_text
 </code></pre>
+<p>生产环境中的 <code>TaskLedger</code> 在投递前不仅核对 <code>generation</code> 相等，还会同步检查任务键是否存在以及终态墓碑标记 <code>status != "running"</code>，防止已取消或已结案任务的延迟回调越权触发播报。</p>
 <p>26 个 Python 模块的职责分工汇总如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（源码模块 / 核验规模与核心类/函数）"><table>
 <thead>
@@ -946,7 +950,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 </blockquote>
 <hr />
 <h2 id="sec-5">5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
-<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 <code>§13.1–12.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
+<p>云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 <code>§13.1–13.4</code> 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。</p>
 <h3 id="sec-5-1">5.1 五大云端 Serving 引擎架构对照与启动配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（引擎与官方仓库 / 核心架构与多模态机制）"><table>
 <thead>
@@ -1003,6 +1007,9 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --stage-id 1 --headless \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 </code></pre>
+<blockquote>
+<p><strong>显存配额与跨阶段互联提醒</strong>：<code>Qwen3-Omni-30B-A3B</code> 的 Stage 0 Thinker 仅 BF16 权重即约 <code>61 GiB</code>，单卡需至少 <code>80 GiB</code> 显存，否则须追加 <code>--quantization fp8</code> 或扩至多卡 TP。正式上线时还应通过 <code>--stage-configs-path</code> 显式选定 <code>OmniConnector</code> 通道（同机选 SHM、跨机选 NCCL），并在切入线上流量前完成 Talker CUDA Graph 预热。</p>
+</blockquote>
 <h3 id="sec-5-2">5.2 异构量化守则、命令清单与少步流蒸馏锚点（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>三子系统异构量化（完整消融数据见正文第 13 章 <code>§13.3</code>）须守住三条底线：</p>
 <ol>
@@ -1236,6 +1243,9 @@ async def entrypoint(ctx: agents.JobContext):
 if __name__ == &quot;__main__&quot;:
     agents.cli.run_app(server)
 </code></pre>
+<blockquote>
+<p><strong>轮次检测冲突警告</strong>：<code>openai.realtime.RealtimeModel()</code> 默认启用云端服务端 VAD，而 <code>MultilingualModel()</code> 是依赖实时转写文本的端到端轮次检测器。二者直接叠放而不配置 <code>RealtimeModel(turn_detection=...)</code> 或未开启 <code>input_audio_transcription</code> 实时转写时，双检测器会互相抢占或静默退化为纯 VAD；生产部署应二选一——级联 <code>STT + LLM + TTS</code> 路线配 <code>MultilingualModel()</code>，或原生 Realtime 路线显式协调服务端 <code>turn_detection</code> 参数。</p>
+</blockquote>
 <h4 id="h4-蓝图-b-100-宽松许可-bsd-2-clause-mit-pipec">蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3</h4>
 <p>下方蓝图的帧流向非常清晰：<code>WebRTC 输入 -&gt; Silero 快速静音初筛 (0.2 s) -&gt; Deepgram STT -&gt; user_agg + Smart-Turn v3 语义判停 -&gt; LLM -&gt; Cartesia TTS -&gt; WebRTC 输出 -&gt; assistant_agg</code>：</p>
 <pre><code class="language-python">import asyncio
@@ -1289,7 +1299,7 @@ async def main(room_url: str, token: str):
         OpenAILLMService(api_key=os.getenv(&quot;OPENAI_API_KEY&quot;), model=&quot;gpt-4o-mini&quot;),
         CartesiaTTSService(api_key=os.getenv(&quot;CARTESIA_API_KEY&quot;), voice_id=&quot;79a125e8-cd45-4c13-8a67-188112f4dd22&quot;),
         transport.output(),    # 20 ms 音频帧回传 WebRTC 播放（支持打断即时清空）
-        agg.assistant(),       # 仅在输出播放侧记录助手历史，配合打断截断防幻影上下文
+        agg.assistant(),       # 挂在输出节点后记录助手历史，须配合客户端已播时间戳截断防幻影上下文
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -1298,6 +1308,9 @@ async def main(room_url: str, token: str):
 if __name__ == &quot;__main__&quot;:
     asyncio.run(main(os.environ[&quot;DAILY_ROOM_URL&quot;], os.environ[&quot;DAILY_TOKEN&quot;]))
 </code></pre>
+<blockquote>
+<p><strong>防幻影上下文边界</strong>：在 TTS 合成速率远快于实时（<code>RTF ~ 0.1</code>）时，仅靠把 <code>agg.assistant()</code> 放在 <code>transport.output()</code> 之后仍不足以根除幻影上下文，因为出站 WebRTC 抖动与播放缓冲队列里往往还积压着 1～3 秒尚未真正播出的音频帧。完整的客户端 <code>played_ms</code> 精确截断与代际围栏实现见 <a href="07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a> §2.2–§2.3。</p>
+</blockquote>
 <h4 id="h4-蓝图-c-kyutai-unmute-为任意文本-llm-赋予低延迟语音">蓝图 C：<code>Kyutai Unmute</code>（为任意文本 LLM 赋予低延迟语音外壳）</h4>
 <p><a href="https://github.com/kyutai-labs/unmute"><code>kyutai-labs/unmute</code></a> 代码为 <strong>MIT</strong>，配套 Kyutai 流式 STT 与 1.6B Delayed-Streams TTS 权重遵循 <strong>CC-BY-4.0</strong>。它在“高智商文本 LLM 级联”与“Moshi 端到端低延迟”之间建立了极具工程价值的开源中间层：直接包装任意 OpenAI 兼容文本 LLM，并借助 Kyutai STT 内置语义 VAD 与流式 TTS 将首包响应压至亚秒级：</p>
 <pre><code class="language-bash"># 隔离环境配方：启动 Kyutai Unmute 包装本地 vLLM 或任意 OpenAI 兼容文本 LLM
@@ -1436,13 +1449,13 @@ async def test_barge_in_backchannel_and_generation_fence():
 <li>Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（<code>12_voice-agent-engineering.md</code>）与 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 基准、勘误与许可审计</a>。</li>
 <li>流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（<code>13_streaming-serving-edge.md</code>）。</li>
 <li>从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 工作坊 1</a>。</li>
-<li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E09</code>、<code>E10</code>、<code>E12</code> 练习组。</li>
+<li>零 GPU 交互体验打断与异构量化：详见 <a href="05_exercises_audio_and_labs.html">手册 05 · 练习、音频与实验室指南</a> 中的 Lab 4、Lab 6 及 <code>E11</code>、<code>E12</code>、<code>E13</code> 练习组。</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

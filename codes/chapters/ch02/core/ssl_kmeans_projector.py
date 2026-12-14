@@ -4,8 +4,8 @@ Pedagogical Map (Ch 02 §2.3–§2.4, ``chapters/02_acoustic-frontends-ssl.md``)
 - §2.3.1 (Eq. 2-19..2-20): Deterministic Lloyd's k-means++ with monotonic inertia & cluster purity.
 - §2.3.2 (Eq. 2-21..2-23): wav2vec 2.0 masked contrastive InfoNCE & HuBERT masked cluster CE.
 - §2.4.1–§2.4.5 (Eq. 2-26..2-34): Five cross-modal projector / adapter architectures:
-    1. Frame-Stack MLP (Eq. 2-27: SLAM-ASR, Ultravox, Qwen2-Audio, AF3)
-    2. Strided Conv1D causal / centered downsampler (Eq. 2-28)
+    1. Frame-Stack MLP (Eq. 2-27: SLAM-ASR, Ultravox, AF3)
+    2. Strided Conv1D / AvgPool causal / centered downsampler (Eq. 2-28: Qwen2-Audio)
     3. Window-Level Q-Former cross-attention resampler (Eq. 2-29: SALMONN)
     4. CIF / C-Former adaptive soft-integration with exact mass conservation (Eq. 2-30..2-31)
     5. Gated Cross-Attention XATTN-Dense with zero-init identity (Eq. 2-32)
@@ -129,7 +129,7 @@ def wav2vec2_infonce_loss(
     Shapes:
         context:   ``(M, D)`` contextualized Transformer outputs at masked frames
         positives: ``(M, D)`` true quantized targets at masked frames
-        negatives: ``(M, K_neg, D)`` distractor quantized targets per masked frame
+        negatives: ``(M, N_neg, D)`` distractor quantized targets per masked frame
     Returns:
         ``(mean_loss_nats, per_frame_losses (M,))``
     """
@@ -142,7 +142,7 @@ def wav2vec2_infonce_loss(
         raise ValueError("shape mismatch among context, positives, and negatives")
 
     sim_pos = _cosine_sim(c, pos)[:, None]  # (M, 1)
-    sim_neg = _cosine_sim(c[:, None, :], neg)  # (M, K_neg)
+    sim_neg = _cosine_sim(c[:, None, :], neg)  # (M, N_neg)
     logits = np.concatenate([sim_pos, sim_neg], axis=1) / temperature  # positive is index 0
     losses = np.array([cross_entropy(logits[i], target_index=0) for i in range(c.shape[0])], dtype=np.float64)
     return float(np.mean(losses)), losses

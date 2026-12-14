@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -494,8 +494,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -521,7 +521,7 @@ window.MathJax = {
     <div class="content">
       <h1>附录 A 全局符号基准、张量轴序桥接、术语词典与数值陷阱</h1>
 <p>阅读跨越数字信号处理、神经网络架构、神经音频编解码器、最优传输流匹配、强化学习对齐与空间声学六大领域的系统教材时，最大的认知阻力往往不是单个定理本身的难度，而是同一字母在不同论文里反复变换含义。例如字母 $t$ 在扩散论文里指连续噪声时刻，在语音识别里指声学帧号，在信号处理里又指物理秒数；字母 $Q$ 在注意力公式里是查询矩阵，在残差向量量化里是码本层数，在离散扩散里又代表吸收态马尔可夫转移矩阵。</p>
-<p>本附录是全书 25 篇主文档（含数据工程专题第 9 章）的<strong>权威全局符号基准</strong>与跨仓库工程查阅手册。全篇由五部分构成：§20.1 给出消除六大领域撞车的全局符号铁律 <code>N1</code>～<code>N9</code> 与完整分类符号表；§20.2 构建跨仓库张量轴序与实现约定桥接表；§20.3 提供贯通第 0～21 篇的中英双语核心术语词典；§20.4 凝练四张单页可打印的核心公式速查卡；§20.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（<code>E20-01</code>～<code>E20-15</code>），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。</p>
+<p>本附录是全书 25 篇主文档（含数据工程专题第 9 章）的<strong>权威全局符号基准</strong>与跨仓库工程查阅手册。全篇由五部分构成：§20.1 给出消除六大领域撞车的全局符号铁律 <code>N1</code>～<code>N9</code> 与完整分类符号表；§20.2 构建跨仓库张量轴序与实现约定桥接表；§20.3 提供贯通第 0～22 篇的中英双语核心术语词典；§20.4 凝练四张单页可打印的核心公式速查卡；§20.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（<code>E20-01</code>～<code>E20-15</code>），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。</p>
 <blockquote>
 <p><strong>零 GPU 核验入口与使用指引</strong>：本附录所有 15 道数值与工程约定陷阱均由纯 NumPy 核 <a href="../codes/chapters/appendix_a/core/numerical_traps.py"><code>numerical_traps.py</code></a> 确定性实现，并由独立校验入口 <a href="../codes/chapters/appendix_a/verify_appendix_a.py"><code>verify_appendix_a.py</code></a> 在 40 毫秒内完成全部断言验证。工程团队在接入新编解码器、移植流匹配推理循环或对比外部评测榜单前，建议优先检索 §20.2 与 §20.5 核对轴序、流时间方向与归一化口径。</p>
 </blockquote>
@@ -771,7 +771,7 @@ window.MathJax = {
 <tr>
 <td>$B_{\mathrm{bit}},\ \mathrm{SQNR}_{\mathrm{dB}}$</td>
 <td>均匀 PCM 位深与满幅正弦波量化信噪比</td>
-<td><code>16 bit</code> $\approx 98.09\ \mathrm{dB}$；<code>24 bit</code> $\approx 146.25\ \mathrm{dB}$</td>
+<td><code>16 bit</code> $\approx 98.09\ \mathrm{dB}$；<code>24 bit</code> $\approx 146.26\ \mathrm{dB}$</td>
 <td>Ch 0 §0.1</td>
 </tr>
 <tr>
@@ -894,7 +894,7 @@ window.MathJax = {
 <td>$(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$</td>
 <td>3D TMRoPE 共享物理时钟坐标与空间坐标</td>
 <td>非负整数三元组（Qwen2.5-Omni 取 $40\ \mathrm{ms}$/格）</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 4 §4.3</td>
 </tr>
 <tr>
 <td>$\Delta_q,\ \Delta_{\mathrm{ac}}$</td>
@@ -1058,7 +1058,7 @@ window.MathJax = {
 <tr>
 <td>$\rho_{\mathrm{txt}},\ J(A,B),\ P_{\mathrm{cand}}$</td>
 <td>文本回放占比、声学 shingle Jaccard 相似度与 LSH 碰撞概率 $1-(1-s^r)^b$</td>
-<td>$[0, 1]$（防遗忘常见 $\rho_{\mathrm{txt}}\in[0.15, 0.30]$）</td>
+<td>$[0, 1]$（均衡 SFT 取 $15\%\sim 30\%$，持续预训练/重音频 LoRA 约 $50\%$，见<a href="21_appendix-guide.html">附录 B</a>）</td>
 <td>Ch 9, Ch 10</td>
 </tr>
 <tr>
@@ -1175,7 +1175,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><strong>T – Z</strong></td>
-<td>$\mathrm{TCR}, \mathrm{tIoU}$（表 6）、$\mathrm{TTFA}$（表 5）、$T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$（§20.1.2）、$\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$（表 4）、$\mathbf{V}$、$V_{\mathrm{FSQ}}$（表 2/3）、$\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$（表 6）、$x[n], X[k,l]$（表 1）、$\mathbf{z}_t, \hat{\mathbf{z}}_t$（表 2）</td>
+<td>$\mathrm{TCR}, \mathrm{tIoU}$（表 6）、$\mathrm{TTFA}$（表 5）、$T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$（§20.1.2）、$\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$（表 4）、$\mathbf{V}$、$V_{\mathrm{FSQ}}$（表 2/3）、$\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$（表 6）、$x[n], X[k,\ell]$（表 1）、$\mathbf{z}_t, \hat{\mathbf{z}}_t$（表 2）</td>
 </tr>
 <tr>
 <td><strong>希腊 $\alpha$ – $\kappa$</strong></td>
@@ -1258,6 +1258,20 @@ window.MathJax = {
 <td>通道重排 <code>[0, 2, 3, 1]</code> 并对 FuMa $W$ 乘以 $\sqrt{2}$</td>
 <td>通道未换算导致声源方位角偏转 $90^\circ$ 且俯仰角反转</td>
 </tr>
+<tr>
+<td>3D TMRoPE 与视频帧张量</td>
+<td>位置 <code>(3, B, T)</code>；视频 <code>(B, T_vid, C, H, W)</code></td>
+<td><code>Qwen2.5/3-Omni</code>：位置 <code>(3, B, T)</code>；<code>LTX-2</code> / 视频 VAE：<code>(B, C, T_vid, H, W)</code></td>
+<td>显式 <code>np.moveaxis(vid, 1, 2)</code> 转换 <code>T_vid</code> 与 <code>C</code>，按共享墙钟校验 <code>t_clk</code></td>
+<td><code>T_vid</code> 与 <code>C</code> 错位把颜色通道当时间步，或 TMRoPE 截断致音画脱节</td>
+</tr>
+<tr>
+<td>全双工双流音频 token $a_{t,q}^{(\mathrm{usr/sys})}$</td>
+<td><code>(B, 2, T, Q)</code>（双流显式分轴）</td>
+<td><code>Moshi</code> / <code>PersonaPlex</code>：拼接 <code>(B, T, Q_usr + Q_sys)</code> 或 <code>(B, Q_tot, T)</code></td>
+<td>先 <code>swapaxes</code> 再按 <code>Q_usr</code> 与 <code>Q_sys</code> 显式切片拆流</td>
+<td>切片错位把用户流当系统流解码，触发回声复读或打断错乱</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>变长打包与 <code>cu_seqlens</code> 直观说明</strong>：训练或推理时把多条长短不一的音频首尾拼成一条一维长序列 <code>(T_total, D)</code>（省去大量无效 <code>&lt;pad&gt;</code> 算力），<code>cu_seqlens = [0, L1, L1 + L2, ...]</code> 记录每条样本的累积起止边界，告诉 FlashAttention 算子在何处切断注意力掩码、防止不同说话人互相串音。</p>
@@ -1286,7 +1300,7 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{20-1}$$</p>
 <ol start="2">
-<li><strong>偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 0 章规范）</strong>：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$（其中缩放因子 $1-\varepsilon$ 防止 $\tanh$ 饱和区踩在半整数跳变悬崖或越界）：</li>
+<li><strong>偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 3 章 §3.2.4 规范）</strong>：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$（其中缩放因子 $1-\varepsilon$ 防止 $\tanh$ 饱和区踩在半整数跳变悬崖或越界）：</li>
 </ol>
 <p id="eq-20-2" class="equation-anchor">$$\begin{aligned}
 d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
@@ -1418,7 +1432,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <tr>
 <td>因果空洞一维卷积</td>
 <td>Causal Dilated 1D Convolution</td>
-<td>卷积核只看当前与过去（右侧零填充防偷看未来），并隔点采样拉长视野，是流式音频编码器的标配积木</td>
+<td>卷积核只看当前与过去（左侧零填充防偷看未来），并隔点采样拉长视野，是流式音频编码器的标配积木</td>
 <td>Causal Conv1d</td>
 <td>Ch 0 §0.2, Ch 2</td>
 </tr>
@@ -1616,7 +1630,7 @@ d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j
 <td>Time-Aligned Multimodal RoPE</td>
 <td>给文本、音频和视频帧挂上同一张物理挂钟网格（如 <code>40 ms</code> 一格），让跨模态事件按真实时间轴对齐</td>
 <td>TMRoPE</td>
-<td>Ch 0 §0.2, Ch 4</td>
+<td>Ch 4 §4.3</td>
 </tr>
 <tr>
 <td>延迟模式多流自回归</td>
@@ -2236,6 +2250,7 @@ X[k,\ell] &= \sum_{n=0}^{N_{\mathrm{win}}-1} x[\ell H + n]\, w_{\mathrm{win}}[n]
 <li><strong>CTC 路径折叠概率与精确对数几率梯度</strong>：扩展标签序列 $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$，前向后向求和得总似然：</li>
 </ol>
 <p id="eq-20-13" class="equation-anchor">$$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$</p>
+<p>此处与第 5 章统一采用<strong>排他型（exclusive）</strong>后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。</p>
 <ol start="2">
 <li><strong>OT-CFM 直线流匹配与 Dual-CFG</strong>：遵循铁律 <code>N2</code> 默认方向，流时间 $\tau \in [0, 1]$ 从高斯噪声 $\mathbf{x}_0$ 匀速直达目标数据 $\mathbf{x}_1$：</li>
 </ol>
@@ -2344,6 +2359,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 \mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{[e^0, e^{-1}, e^{-2}]_i}{1 + e^{-1} + e^{-2}} \approx [0.665241,\; 0.244728,\; 0.090031].
 $$</p>
 <p>稳定实现在 <code>float16</code> 与 <code>float64</code> 平移输入上的最大误差均为 $0.0$。凡在混合精度下计算概率归一化或交叉熵，必须始终内置最大值平移与 <code>float32/float64</code> 归约。</p>
+<p>同理，单精度 <code>float32</code> 两步式 $\ln(\mathrm{softmax}(z)_i)$ 在 $z_i - m \lt  -87.34$（$\ln 2^{-126}$ 正规数下界 / FTZ 清零）处触及正规数下界，越过最小次正规数 $\ln 2^{-149}\approx -103.28$ 并在 $-103.97$（$\ln 2^{-150}$）处将 $e^{z_i - m}$ 舍入为精确 <code>0</code>，产出 $\ln 0 = -\infty$。交叉熵须用融合式 $\operatorname{log\_softmax}(z)_i = (z_i - m) - \ln\sum_j e^{z_j - m}$ 保真。</p>
 <pre><code class="language-python"># ❌ 错误：直接求指数，float16 下超过 11.09 即溢出为 NaN
 probs_bad = np.exp(z_fp16) / np.sum(np.exp(z_fp16))
 # ✅ 正确：先升精度并减去每行最大值，平移不变且零误差
@@ -2751,7 +2767,8 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
-<p>（2）同基数下，零滞后内积仅取决于相对位移 $m - n = 0$，位置 $100$ 与 $500$ 的点积差值严格为 $0.0$。一旦增量解码期查询与缓存键混用两套基数，旋转角差 $(\omega_i^{(q)} - \omega_i^{(k)})m$ 不再随绝对位置抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 <code>rope_theta</code>。</p>
+<p>（2）按旋转分块展开内积：当 $\mathbf{q} = \mathbf{k}$ 且查询与键共享同一基数时，$\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$ 仅依赖相对滞后 $m - n$，位置 $100$ 与 $500$ 的零滞后点积差严格为 $0.0$；高频分量在 $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$ 处率先出现反相退相干。</p>
+<p>一旦增量解码期混用两套基数，即使零滞后 $m = n$，各项也退化为 $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$，绝对位置 $m$ 无法抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 <code>rope_theta</code>。</p>
 </details>
 <p><a id="e20-14"></a></p>
 <h4 id="e20-14-heading">E20-14：<code>[T3 实验]</code> ★ GQA 键值头展开误用 <code>tile</code> 替代 <code>repeat</code> 导致半数头错配</h4>
@@ -3000,7 +3017,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="19_clinical-neuro-and-scientific-acoustics.html">← 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

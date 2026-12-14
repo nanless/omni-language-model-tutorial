@@ -56,7 +56,7 @@ from codes.chapters.ch04.core.rope_tmrope import (
 
 
 def _run_e04_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E04-01: 12 s @ 25 Hz (T_a=300), Q=16 AR schedule step counts, stride-2 delay & 1+15 RQ/MTP lag."""
+    """E04-01: 12.5 Hz Q=8 (T_a=100) primary AR step counts plus 25 Hz Q=16 (T_a=300) stride-2 delay & 1+15 RQ/MTP extension."""
     example = compare_ar_patterns(n_frames=100, n_codebooks=8, frame_rate_hz=12.5)
     paper = {
         name: {k: row[k] for k in ("global_steps", "causal_attn_pairs", "first_complete_frame_lag_ms")}
@@ -232,7 +232,7 @@ def _run_e04_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e04_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E04-08: Hand-calculable unified-vocabulary softmax partition competition z_T=[3,1.5,0], z_A=[3,2.5,2,1.5]."""
+    """E04-08: Unified-vocabulary softmax partition competition (primary z_T=[2.5,1.0,0.2,-0.5], extension z_T=[3,1.5,0])."""
     text = np.array([2.5, 1.0, 0.2, -0.5])
     audio = np.array([1.2, 0.8, 0.5, 0.1, -0.2, -0.6])
     base, drift = (unified_vs_parallel_softmax_competition(text, audio, target_text_idx=0, audio_shift=s)
@@ -534,8 +534,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E04-01",
         tier=1,
-        title_zh="25 Hz Q=16 多流自回归步数、跨步延迟（Delta=2q）与 1+15 RQ 首帧延迟",
-        title_en="25 Hz Q=16 Multi-Stream AR Steps, Stride-2 Delay & 1+15 RQ First-Frame Lag",
+        title_zh="12.5 Hz Q=8 多流自回归步数及 25 Hz Q=16 跨步延迟与 1+15 RQ 扩展",
+        title_en="12.5 Hz Q=8 Multi-Stream AR Steps & 25 Hz Q=16 Stride-2 Delay / 1+15 RQ Extension",
         equations=("Eq. 4-1", "Eq. 4-2", "Eq. 4-3", "Eq. 4-5"),
         epistemic="exact",
         fn=_run_e04_01,
@@ -722,7 +722,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         fn=_run_e04_15,
         section="§4.4.2",
-        kernel="ch04/core/attention_kv_cache.py",
+        kernel="ch03/core/vocoder_gan_flow.py",
         try_it_zh="对比 1 帧 (80 ms) 即起播的 Code2Wav 与需攒 48 token (960 ms) 的滑窗 DiT 首包落差。",
         try_it_en="Compare 1-frame (80 ms) causal Code2Wav start against 48-token (960 ms) DiT buffering.",
     ),

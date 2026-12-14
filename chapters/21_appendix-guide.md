@@ -27,9 +27,9 @@
 
 | 学习者画像与目标 | 建议主轨（详表见 `00_overview.md` §3） | 优先直奔核心章节 | 预计上手周期 |
 |---|---|---|---|
-| **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 1 → Ch 11–12 → Ch 14 选型红线 | `6～8 小时` |
+| **产品架构师 / 跨界速览全景** | **Track A（周末全景速览轨）** | `00a` → Ch 0（1A）→ Ch 1 → Ch 9 §9.2、Ch 11–12、Ch 14 选型红线 | `6～8 小时` |
 | **零基础初学者 / 语音系统工程师** | **Track B（核心主干贯通轨）** | Ch 0–14 核心主干 → `HB-07` | `约 6 周` |
-| **传统语音 DSP 或纯文本 LLM 背景** | **Track C（双背景跨界速通轨）** | 跳过已熟基础，直攻 Ch 2–4 / 7–12 盲区 | `2～4 周` |
+| **传统语音 DSP 或纯文本 LLM 背景** | **Track C（双背景跨界速通轨）** | 跳过已熟基础，直攻 Ch 1–6 / 9–13 / 15 盲区 | `2～4 周` |
 | **算法研究员 / 全栈技术主力** | **Track D（前沿科研深潜轨）** | 完整主干 + Ch 15–19 + 附录 C + `HB-06` | `10～14 周` |
 
 <a name="sec-21-1-1"></a>
@@ -40,11 +40,11 @@
 
 为避免超宽表格折行，下按六大教学模块列出全部 25 篇主文档、前置关卡与配套实验入口：
 
-- **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
+- **模块 1 · 入门与数学基石**（零门槛 → 关卡 1A）：[导读](00_overview.md)、[入门前哨](00a_quickstart.md)、[第 0 章](00_math-foundations.md)（关卡 1A–1B，索引 2a–2b）、[第 1 章](01_problem-definition.md)；配套 `quickstart_demo.py` 与 `E00`–`E01`。
 - **模块 2 · 前端、编解码与全模态主干**（关卡 1B → 2b）：[第 2 章](02_acoustic-frontends-ssl.md)（前端/SSL）、[第 3 章](03_neural-codecs-tokenizers.md)（Codec）、[第 4 章](04_multistream-omni-architectures.md)（多流主干）；配套 [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html)、[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html) 与 `E02`–`E04`。
 - **模块 3 · 核心语音与音视频任务**（关卡 2b）：[第 5 章](05_asr-translation-speaker.md)（ASR/同传）、[第 6 章](06_tts-speech-generation.md)（TTS/克隆）、[第 7 章](07_audio-understanding-reasoning.md)（理解/推理）、[第 8 章](08_music-sfx-av-generation.md)（音乐/音效/AV）；配套 [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html) 与 `E05`–`E08`。
-- **模块 4 · 全双工、智能体与数据工程**（关卡 2b）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html) 与 `E11`、`E12` 两章练习，数据工程另做 `E09-01`～`E09-08`。
-- **模块 5 · 后训练、Serving 与评测选型**（关卡 2b + 3）：[第 10 章](10_sft-preference-and-audio-rl.md)（音频 RL）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E10`、`E13`、`E14`。
+- **模块 4 · 数据工程与多模态后训练**（关卡 2b + 3）：[第 9 章](09_data-engineering-and-multimodal-pretraining.md)（数据工程/预训练）、[第 10 章](10_sft-preference-and-audio-rl.md)（SFT 与音频 RL）；配套 [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html) 与 `E09`–`E10`。
+- **模块 5 · 全双工、智能体、Serving 与评测选型**（关卡 2b + 3）：[第 11 章](11_full-duplex-dialogue.md)（全双工）、[第 12 章](12_voice-agent-engineering.md)（Voice Agent 与经济学）、[第 13 章](13_streaming-serving-edge.md)（Serving/量化）、[第 14 章](14_evaluation-benchmarks-selection.md)（四红线/选型）；配套 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html) 与 `E11`–`E14`。
 - **模块 6 · 五大扩展专题与三篇附录**（关卡 3 按需）：[第 15 章](15_spatial-array-enhancement-bridge.md)（空间阵列）、[第 16 章](16_continuous-and-diffusion-audio-lm.md)（连续/扩散）、[第 17 章](17_safety-watermarking-privacy.md)（安全水印）、[第 18 章](18_embodied-av-avatars-gui-agents.md)（具身 AV）、[第 19 章](19_clinical-neuro-and-scientific-acoustics.md)（临床、神经与科学声学）、[附录 A](20_appendix-symbols-math.md) / 本附录 / [附录 C](22_appendix-advanced-math.md)；配套 `E15`–`E19`、`verify_appendix_a.py`、`verify_appendix_b.py` 与 `verify_gate3.py`。
 
 下表将全部 **8 篇 Layer-2 源码与实战手册（`HB-00`～`HB-07`）**绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：
@@ -151,7 +151,7 @@
 
 ### 21.2.5 精读必选一手文献清单（按七大主题模块分轨）
 
-对于进入 Track C 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。初学者建议先从 **`[入门 Top-5]`**（`HuBERT`、`FSQ`、`Mimi/Moshi`、`Qwen2.5-Omni`、`Gander`）起步，再按七大主题板块延伸：
+对于进入 Track D 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。初学者建议先从 **`[入门 Top-5]`**（`HuBERT`、`FSQ`、`Mimi/Moshi`、`Qwen2.5-Omni`、`Gander`）起步，再按七大主题板块延伸：
 
 | 主题板块 | 必读一手代表作与核验 arXiv 编号 | 对应章节 | 精读核心关注点 |
 |---|---|---|---|
@@ -263,7 +263,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 | 线上可观测现象 | 真实根因 | 最小成本定位探针 | 工程修复动作 |
 |---|---|---|---|
 | 换用外部预训练编码器后，干净语音转写与音频分类准确率集体暴跌 | HTK 与 Slaney 梅尔标度混用，或对数梅尔静音下限 $\varepsilon$ 过小触发 CMVN 偏移 | 跑 `E20-02`/`E20-03` 逐帧比对特征 MAE 与低频 $F_1$ 峰位频带索引 | 严格按上游权重锁死梅尔标度、面积归一化开关与 `max(E, 1e-5)` 对数下限钳位 |
-| 合成或重构中文/粤语普通话声音清晰，但声调平直、四声串义 | 超低码率单码本语义 Tokenizer 抹平基频 $f_0$ 轨迹（如语义瓶颈过窄） | 用普通话四声合成探针测 $\mathrm{RMSE}_{\mathrm{cents}}$（坍塌时 $>200\ \mathrm{cents}$） | 增加声学 RVQ 深度、改用 Split-RVQ（如 Mimi）或引入显式声调/基频条件 token（第 19 章） |
+| 合成或重构中文/粤语普通话声音清晰，但声调平直、四声串义 | 超低码率单码本语义 Tokenizer 抹平基频 $f_0$ 轨迹（如语义瓶颈过窄） | 用普通话四声合成探针测 $\mathrm{RMSE}_{\mathrm{cents}}$（坍塌时 $>200\ \mathrm{cents}$） | 增加声学 RVQ 深度、改用 Split-RVQ（如 Mimi）或引入显式声调/基频条件 token（第 3 章 §3.3.4） |
 | 流式语音播放每 80 ms 伴随规律的“咔哒”周期性爆音 | 流式声码器按无状态分块推理后直接拼接波形，块边界相位不连续 | 检测块边界一阶差分 $\mathrm{Click}_{\mathrm{dB}}$（无缓存拼接可达 $>0\ \mathrm{dB}$） | 在因果卷积层维护跨块环形状态缓冲，并施加 $10\sim 20\ \mathrm{ms}$ 互补 Hann 窗重叠相加（OLA） |
 | 神经编解码器训练数万步后音质停滞，重建出现高频金属杂音 | VQ 码本坍塌（死码率 $>60\%$）、偶数级 FSQ 漏预平移，或转置卷积核宽非步幅整数倍引起棋盘格 | 统计活跃码本利用率（`E20-04`）与高频频谱周期性尖峰 | 启用 EMA 死码重置 / Rotation Trick / 预平移 FSQ；声码器上采样核宽设为步幅整数倍 |
 
@@ -271,7 +271,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 | 线上可观测现象 | 真实根因 | 最小成本定位探针 | 工程修复动作 |
 |---|---|---|---|
-| 音视频实时对话超过 3 秒后口型与画面描述越走越偏，脱离当前场景 | 3D TMRoPE 时钟坐标向下取整累积漂移（如 2 fps 截断为 12 格而非四舍五入 12.5 格） | 对 5 秒以上视频流校验音画时钟最大偏移 $\Delta t_{\mathrm{skew}}$ 是否越出 `[-60, +40] ms` | 按共享挂钟毫秒精确四舍五入映射坐标 `round(t_ms / 40)`，并以端到端时间戳校验 |
+| 音视频实时对话超过 3 秒后口型与画面描述越走越偏，脱离当前场景 | 3D TMRoPE 时钟坐标向下取整累积漂移（如 2 fps 截断为 12 格而非四舍五入 12.5 格） | 对 5 秒以上视频流校验音画时钟最大偏移 $\Delta t_{\mathrm{skew}}$ 是否越出 EBU R37 `[-60, +40] ms` 窗口 | 按共享挂钟毫秒精确四舍五入映射坐标 `round(t_ms / 40)`，并以端到端时间戳校验 |
 | 长通话运行至 10～15 分钟突然响应骤慢、语义错乱或显存 OOM | 50 Hz 高帧率双流 KV 缓存膨胀（15 分钟超 5 GiB），或滑窗淘汰后未对后缀执行 RoPE 位置平移 | 核算多流 KV 缓存字节占用与淘汰前后相对滞后点积不变性（`E21-06`） | 选用 12.5 Hz 低帧率编解码 + FP8 KV；滑窗淘汰后同步执行后缀 RoPE 位移补偿（`seq_add`） |
 | 拼接 Mimi 编解码与自定义多流 LM 后，生成语音瞬间变成无意义白噪 | `(B, Q, T)` 与 `(B, T, Q)` 轴序错用 `reshape` 静默绞碎，或延迟模式偏移未对齐 | 用已知单帧正弦码本做端到端环回测试（`E20-05`），核查解码 SNR | 全局强制 `np.swapaxes(codes, 1, 2)` 并在张量接口处断言码本维与步长维 |
 | 端侧或自研推理引擎加载 32k 长上下文音频权重后，长程回忆彻底失灵 | RoPE 频率基数沿用旧默认值 $\theta_{\mathrm{base}}=10^4$ 而非模型训练值 $10^6$，或 GQA 错用 `tile` | 跑 `E20-13` 长滞后点积测试与 `E20-14` GQA 分组头一致性单测 | 从模型配置文件严格读取 `rope_theta` 锁死推理引擎，改用 `repeat` 展开键值头 |
@@ -316,7 +316,16 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 3. **第三步：全链路 OTel 时间跨度与任务账本审计（锁定 Layer 4～5）**。调取单通异常会话的开放遥测（OTel）瀑布图，核对 `VAD → ASR → LLM → TTS → Net` 五阶段方差贡献份额，比对客户端播放结束时间戳与服务端历史截断位置（核查 $\rho_{\mathrm{phantom}}$），并检查异步工具返回代际 $r$ 是否与任务账本 $g_j$ 一致。
 4. **第四步：算力 Roofline、副语言探针与账单 token 核账（锁定 Layer 6）**。用新增帧移时长重算实测 $\mathrm{RTF}_{\mathrm{hop}}$，核查 GPU HBM 带宽并发天花板 $C_{\max}$；上线任何量化权重前强制跑完情感识别与 4～7 kHz 擦音探针；每月按 `cached_tokens` 命中率复核多轮会话成本曲线，拦截前缀突变诱发的二次方账单雪崩。
 
-在 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 中，上述四步被形式化为确定性的分层裁决逻辑：Layer 1 物理层异常严格优先于下游 Layer 2～6 告警（无论下游严重度打分高低），同时口型失步监测严格执行非对称 ITU-R BT.1359 / EBU R37 窗口（音频超前 $>+40\ \mathrm{ms}$ 或滞后 $<-60\ \mathrm{ms}$）。
+在 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 中，上述四步被形式化为两级确定性裁决：**硬抢占规则**令 `L1` 物理层异常严格优先于下游 `L2–L6`；若 `L1` 正常而 `L2–L6` 同时触发多条告警，引擎按归一化严重度分值降序裁决，而非机械按层号先后排序。线上告警阈值与 [§21.4.3](#sec-21-4-3) 严苛上线验收门禁的区别汇总如下：
+
+| 层级 | `cascade_triage.py` 线上告警触发阈值 | §21.4.3 上线放行门禁 | 冲突裁决与探针口径 |
+|---|---|---|---|
+| **L1** | $\mathrm{ERLE} < 10\ \mathrm{dB}$ 或有效带宽 $\le 4.0\ \mathrm{kHz}$ | $\mathrm{ERLE} \ge 20\ \mathrm{dB}$ 且擦音完整 | 严格硬抢占 `L2–L6` |
+| **L2** | $\mathrm{Click}_{\mathrm{dB}} > -30\ \mathrm{dB}$ 或 $f_0$ 误差 $> 80\ \mathrm{cents}$ | 无周期爆音且 $f_0 < 50\ \mathrm{cents}$ | 按严重度参与 `L2–L6` 排序；$>200$ 属重度坍塌 |
+| **L3** | 音画偏移越出 $[-60, +40]\ \mathrm{ms}$；KV 占比 $>0.85$ 或 RoPE 错位 | EBU R37 窗内且长程滞后误差近零 | 按严重度参与 `L2–L6` 排序 |
+| **L4** | GRPO 零方差 $>0.35$；$\Delta\mathrm{WER} < -3\ \mathrm{pp}$ 且 MOS 跌 $>0.35$ | 文本掉分 $\le 1.5\ \mathrm{pp}$ 且盲听达标 | 音频 CoT $\alpha_{\mathrm{aud}} < 0.05$ 作离线 `L4` 审计探针 |
+| **L5** | 幻影比 $>0.15$ 或旧工具 $>0$；误打断 $>25\%$；$p95 > 800\ \mathrm{ms}$ | 泄漏 $=0$；误打断 $<5\%$；$p95 \le 400\ \mathrm{ms}$ | 按严重度参与 `L2–L6` 排序 |
+| **L6** | $\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$；SER 跌 $>3\ \mathrm{pp}$ 且 $\lvert\Delta\mathrm{WER}\rvert<1.5$；缓存 $<40\%$ 且 $>\$0.12/\mathrm{min}$ | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$；SER 跌 $\le 1.5\ \mathrm{pp}$；缓存 $\ge 80\%$ | 按严重度参与 `L2–L6` 排序 |
 
 12 个标准故障快照每层各两个。`accuracy` 只核对层级，`joint_accuracy` 同时核对层级与具体故障码，本组两项均命中 `12/12`。若只互换第一层两个故障码，层级仍全对，联合命中降为 `10/12`。正常遥测另外检查，应返回健康状态。
 
@@ -332,9 +341,11 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 
 ## 21.4 十二道跨章综合工程诊断题与毕业实战蓝图（E21-01～E21-12）
 
-本节提供 12 道横跨全书第 0～18 章的综合工程诊断题（每级 2 题，覆盖全部六级排障层）。每道题都将线上真实故障抽象为可纸笔估算、且由 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 确定性核验的纯 NumPy 计算实验；末尾附三套端到端毕业实战项目规格书，用于把零 GPU 原理闭环延伸至 Layer-2 真实 GPU 生产系统。
+本节提供 12 道横跨全书第 0～19 章的综合工程诊断题（每级 2 题，覆盖全部六级排障层）。每道题都将线上真实故障抽象为可纸笔估算、且由 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) 确定性核验的纯 NumPy 计算实验；末尾附两套端到端毕业实战项目规格书，用于把零 GPU 原理闭环延伸至 Layer-2 真实 GPU 生产系统。
 
 作为**查阅型排障附录**，以下 12 张故障演练卡（稳定锚点 `E21-01`～`E21-12`，配“提示 / 关键一步 / 最终答案”三级折叠）按故障层 `L1`–`L6` 与排查深度双向编目，供线上值班排障或联调复盘**按需检索**，无需按题号顺序硬刷（高阶数学定理证明核验另见[附录 C](22_appendix-advanced-math.md)）；运行 `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` 可在 0.03 秒内完整复现：
+
+正文 12 道题与 `verify_appendix_b.py` 的 8 张 CLI 排障卡对应关系为：`01/02→01`、`03/04→02`、`05/06→03`、`07/08→04`、`09→05`、`10→06`、`11→07`、`12→08`。
 
 | 练习阶梯 | 题号范围 | 核心排查主题与跨章串联 |
 |---|---|---|
@@ -389,7 +400,7 @@ $$M^* = \frac{F_{\mathrm{mo}}}{c_{\mathrm{api}} - c_{\mathrm{self}}}\quad (\math
 <details>
 <summary>💡 提示</summary>
 
-- **解题抓手**：将擦音频带 $[4.0, 7.5]\ \mathrm{kHz}$ 依次与三条链路的有效截止频率（$12$ / $7.5$ / $3.4\ \mathrm{kHz}$）比大小即可判断能量去留。
+- **解题抓手**：将擦音频带 $[4.0, 7.5]\ \mathrm{kHz}$ 依次与三条链路的有效截止频率（$12$ / $7.0$ / $3.4\ \mathrm{kHz}$）比大小即可判断能量去留。
 - **常见误区**：把采样率 $8\ \mathrm{kHz}$ 当成“有效带宽 $8\ \mathrm{kHz}$”——奈奎斯特上限仅 $4\ \mathrm{kHz}$，而电话标准 G.711 的抗混叠带通进一步收窄至 $3.4\ \mathrm{kHz}$，把擦音频带连根切除。
 
 </details>
@@ -491,7 +502,7 @@ $$
 
 **题目**：（1）在 $f_r = 12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/步）、$Q = 8$ 码本与 $4.0\ \mathrm{s}$ 语音（$50$ 帧）下，对比 MusicGen 阶梯延迟（$\Delta_q = q - 1$）与 Moshi 单步声学延迟的附加首音延迟与总步数。
 
-（2）在 $40\ \mathrm{ms}$ 墙钟网格与 $2\ \mathrm{FPS}$ 视频流（每帧 $500\ \mathrm{ms} = 12.5$ 格，共 $10$ 帧覆盖 $5\ \mathrm{s}$）上，按式 `(21-3)` 对比错误向下取整（每帧 $12$ 格）与精确四舍五入的最大时钟偏移，并对照 ITU-R BT.1359 口型窗（$60\ \mathrm{ms}$）归因。
+（2）在 $40\ \mathrm{ms}$ 墙钟网格与 $2\ \mathrm{FPS}$ 视频流（每帧 $500\ \mathrm{ms} = 12.5$ 格，共 $10$ 帧覆盖 $5\ \mathrm{s}$）上，按式 `(21-3)` 对比错误向下取整（每帧 $12$ 格）与精确四舍五入的最大时钟偏移，并对照 EBU R37 口型窗（$60\ \mathrm{ms}$）归因。
 
 <details>
 <summary>💡 提示</summary>
@@ -787,13 +798,13 @@ $$
 | 题号 | 归属层级 | 跨章范围 | 核心定量核验结果 | 归因故障码 |
 |---|---|---|---|---|
 | `E21-01` | Layer 1 | Ch 12 + Ch 15 | 残余回声 `0.0040` vs. `0.5012`（越门限自打断） | `AEC_REFERENCE_BYPASS` |
-| `E21-02` | Layer 1 | Ch 5/7/10 | 擦音保留比：WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
+| `E21-02` | Layer 1 | Ch 5/7/12 | 擦音保留比：WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
 | `E21-03` | Layer 2 | Ch 3 §3.3.4 | 四声 $f_0$ 误差：`357.96` vs. `21.31 cents`（`16.8×`） | `CODEC_TONAL_F0_COLLAPSE` |
 | `E21-04` | Layer 2 | Ch 3 + Ch 13 | 边界跳变 `1.70` → OLA `0.047`（降幅 `36.19×`） | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E21-05` | Layer 3 | Ch 4 + Ch 18 | TMRoPE 截断 5 s 漂移 `180 ms` vs. 四舍五入 `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
 | `E21-06` | Layer 3 | Ch 4 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`；RoPE 平移误差 `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
 | `E21-07` | Layer 4 | Ch 7 + Ch 10 | GRPO $p=0.95$ 坍塌 `66.34%`；长 CoT 音频注意力跌至 `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
-| `E21-08` | Layer 4 | Ch 6/11/13 | WER 降 `14.86 pp` 但 MOS 崩 `-0.88`（红线 2 告警） | `REWARD_HACKING_PROSODY_COLLAPSE` |
+| `E21-08` | Layer 4 | Ch 6/10/14 | WER 降 `14.86 pp` 但 MOS 崩 `-0.88`（红线 2 告警） | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E21-09` | Layer 5 | Ch 11 + Ch 12 | 幻影 token 占比 `85.0%`；代际围栏拦截 `1` 条过时回调 | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |
 | `E21-10` | Layer 5 | Ch 11 + Ch 12 | 级联 `p95=1297 ms`（LLM `46.9%` + VAD `35.6%`）vs. 全双工 `363 ms` | `V2V_TAIL_LATENCY_AMPLIFICATION` |
 | `E21-11` | Layer 6 | Ch 3 + Ch 13 | H100 并发 `174` → `368 路`；异构量化失真降 `1874.3×` | `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF` |

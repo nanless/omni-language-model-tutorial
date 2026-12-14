@@ -1,4 +1,4 @@
-"""Chapter 5 runnable zero-GPU experiments E05-01 through E05-18.
+"""Chapter 5 runnable zero-GPU experiments E05-01 through E05-20.
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch05.chapter05_experiments
@@ -773,8 +773,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e05_09,
         section="§5.2.4",
         kernel="ch05/core/ctc_rnnt_beam.py",
-        try_it_zh="对比原始流式部分假设与 LCP+投票提交前缀，确认回滚次数由 2 次降至 0 次。",
-        try_it_en="Compare raw streaming partials vs LCP+vote committed prefixes (rollbacks drop from 2 to 0).",
+        try_it_zh="对比原始流式部分假设与 LCP+投票提交前缀，确认回滚次数由 4 次降至 0 次。",
+        try_it_en="Compare raw streaming partials vs LCP+vote committed prefixes (rollbacks drop from 4 to 0).",
     ),
     ExerciseSpec(
         id="E05-10",
@@ -872,10 +872,10 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         tier=4,
         title_zh="DER 三项拆解与单人聚类不可突破的重叠地板",
         title_en="Three-Term DER Decomposition and Single-Speaker Overlap Floor",
-        equations=(),
+        equations=("Eq. 5-25",),
         epistemic="exact",
         fn=_run_e05_17,
-        section="§5.4.2",
+        section="§5.4.3",
         kernel="ch05/core/s2st_waitk_diarize.py",
         try_it_zh="聆听 ch05_overlap_two_talkers.wav (0.92-1.62 s 重叠)，理解单人聚类 16.67% 漏检地板。",
         try_it_en="Listen to ch05_overlap_two_talkers.wav (0.92-1.62 s overlap) to hear the 16.67% clustering miss floor.",
@@ -895,7 +895,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E05-19",
-        tier=2,
+        tier=3,
         title_zh="语码转换 BPE 生育率膨胀、CMI 与帧级 LAL 边际翻转",
         title_en="Code-Switching BPE Fertility, CMI, and Frame-Level LAL Margin Flip",
         equations=("Eq. 5-16", "Eq. 5-17"),
@@ -908,7 +908,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E05-20",
-        tier=2,
+        tier=3,
         title_zh="中英混说混合错误率（MER）对比粗糙空格 WER 失真审计",
         title_en="Auditing Character+Word MER vs. Whitespace WER on ZH-EN Code-Switching",
         equations=("Eq. 5-17",),
@@ -933,7 +933,7 @@ def build_cli() -> ChapterCLI:
 
 
 def run_all_experiments() -> dict[str, dict]:
-    """Run E05-01..E05-18 deterministically on CPU (< 0.5 s) and return verified summaries."""
+    """Run E05-01..E05-20 deterministically on CPU (< 0.5 s) and return verified summaries."""
     return {spec.id: spec.fn(trace=False, lang="zh") for spec in EXERCISE_SPECS}
 
 

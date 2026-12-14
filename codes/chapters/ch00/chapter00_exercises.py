@@ -361,8 +361,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e00_07,
         section="§0.2.3",
         kernel="ch00/core/math_foundations.py",
-        try_it_zh="对比计入与漏掉 4 个 k=3 残差层时纯卷积感受野的显著差异。",
-        try_it_en="Compare pre-attention RF with vs. without the four k=3 residual conv layers.",
+        try_it_zh="对比计入与漏掉 5 个步长为 1 的 k=3 卷积层（4 个残差层 + 1 个尾层）时纯卷积感受野的显著差异。",
+        try_it_en="Compare pre-attention RF with vs. without the five unit-stride k=3 conv layers (four residual + one tail).",
     ),
     ExerciseSpec(
         id="E00-08",

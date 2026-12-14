@@ -1,10 +1,10 @@
 """Chapter 18 core sub-module 1: Multi-clock sync, EBU R37 / ITU-R BT.1359-1, SyncNet & PTS muxing.
 
-Textbook anchor: Chapter 18 §18.1.1 (Eq. 18-1..17-3) & §18.2.1 (Eq. 18-4..17-7)
+Textbook anchor: Chapter 18 §18.1.1 (Eq. 18-1..18-3) & §18.2.1 (Eq. 18-4..18-7)
   - §18.1.1: Heterogeneous clock ppm drift, ZOH/FOH/lookahead-linear resampling,
-    and Avatar Worker shared-PTS audio hold re-muxing (Eq. 18-1..17-3)
+    and Avatar Worker shared-PTS audio hold re-muxing (Eq. 18-1..18-3)
   - §18.2.1: EBU R37 [-60, +40] ms & ITU-R BT.1359-1 [-125, +45] ms asymmetric lip-sync
-    windows (positive = audio leads video) and SyncNet LSE-D / LSE-C estimation (Eq. 18-4..17-7)
+    windows (positive = audio leads video) and SyncNet LSE-D / LSE-C estimation (Eq. 18-4..18-7)
 
 Epistemic classification:
   - [Exact Algorithm]: evaluate_lipsync_window, syncnet_lse_metrics,

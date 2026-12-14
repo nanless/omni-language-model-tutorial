@@ -137,6 +137,8 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
 
 这段源码直接解释了 FSQ 的两大工程优势：第一，因为不存在距离最近邻检索与可学习码表，**永远不会发生 VQ 码本坍缩**；第二，NeuCodec 中 8 个坐标轴各自独立量化，即使传输链路发生局部比特翻转，也只扰动 8 个坐标中的少数维度，因此天然具备抗误码鲁棒性。
 
+实际跨库复现时还须盯住两处易踩细节：一是字节序方向——上文 `strides = ...flip(0)` 一行采用大端步长，而 `neucodec` 与 `vector-quantize-pytorch` 均采用小端打包 `cumprod([1, *levels[:-1]])`，混用大小端解包会把 8 个坐标静默反转；二是偶数级取整偏移——当 `L=4` 时，`torch.round(0 + 1.5)` 按“四舍六入五留双”落到 `2`，会在零点引入半格不对称，复现权重时须沿用 Mentzer 等人的偶数级偏置与收缩约定。
+
 ### 2.3 张量轴序桥接与静默转置故障演示（`N9`）
 
 不同开源仓库对离散码本的轴序约定严重分裂。在阅读完整适配器之前，先看一个 10 行故障反例：假设 2.0 s 音频经 Mimi 编码得到 `(1, 8, 25)`，而下游模块按时间主轴 `(B, T, Q)` 排布成了 `(1, 25, 8)`——若不检查就送入期望 `(B, Q, T)` 的解码器，会发生什么？
@@ -231,6 +233,10 @@ def to_canonical_bqt(
         codes = codes.unsqueeze(0).unsqueeze(0)
     elif codes.ndim == 2:
         if expected_q == 1:
+            if codes.shape[0] != 1 and codes.shape[1] == 1:
+                raise ValueError(
+                    f"二维单码本形状 {tuple(codes.shape)} 存在 (B, T)/(T, Q) 歧义，请显式传入 src_layout='BT' 或 'TQ'"
+                )
             codes = codes.unsqueeze(1)
         elif codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
@@ -243,15 +249,27 @@ def to_canonical_bqt(
         else:
             raise ValueError(f"无法消歧二维形状 {tuple(codes.shape)} (expected_q={expected_q})")
     elif codes.ndim == 3:
-        if codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
+        if expected_q > 1 and codes.shape[0] == expected_q and codes.shape[1] == expected_q:
+            raise ValueError(
+                f"三维形状 {tuple(codes.shape)} 存在 (B, Q, T)/(Q, B, T) 歧义，请显式传入 src_layout='BQT' 或 'QBT'"
+            )
+        elif expected_q > 1 and codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
                 f"方形 3D 形状 {tuple(codes.shape)} 存在 (B, Q, T)/(B, T, Q) 歧义，请显式传入 src_layout"
+            )
+        elif expected_q > 1 and codes.shape[0] == expected_q and codes.shape[2] == expected_q:
+            raise ValueError(
+                f"三维形状 {tuple(codes.shape)} 存在 (Q, B, T)/(B, T, Q) 歧义，请显式传入 src_layout='QBT' 或 'BTQ'"
             )
         elif codes.shape[1] == expected_q:
             pass
         elif codes.shape[2] == expected_q:
             codes = codes.transpose(1, 2).contiguous()
         else:
+            if codes.shape[0] == expected_q:
+                raise ValueError(
+                    f"三维形状 {tuple(codes.shape)} 首轴匹配 expected_q={expected_q}，若为 (Q, B, T) 请显式传入 src_layout='QBT'"
+                )
             raise ValueError(f"三维形状 {tuple(codes.shape)} 不含码本轴 expected_q={expected_q}")
     else:
         raise ValueError(f"仅支持 1D-3D 离散码本张量，收到 {codes.ndim}D")
@@ -329,6 +347,8 @@ with torch.no_grad():
         print(f"[Mimi n_q={n_q}] codes={tuple(codes.shape)}, bitrate={bitrate_kbps:.2f} kbps")
         sf.write(f"out_mimi_q{n_q}.wav", recon, 24000)
 ```
+
+> **流式分块状态与环形缓存要点**：即便每个分块严格按 `1920` 采样点的整数倍切分，在循环里反复调用无状态 `model.encode(chunk)` 仍会在块边界产生爆音与潜态漂移——因为 SEANet 因果卷积缓存与 8 层 Transformer 的 250 帧 KV 环形缓存每次都会归零重启。实时流式推理必须开启跨块状态保持：官方 `moshi` 包在 `with mimi.streaming(batch_size=1):` 上下文中逐帧步进；Hugging Face 路径需在每次调用间显式透传 `padding_cache` 与 `encoder_past_key_values`，并在解码端首包按因果 `ConvTranspose1d` 群延迟裁剪前导样本，才能对齐逐块波形相位。
 
 ### 4.2 S3 Tokenizer / CosyVoice 3（25 Hz 有监督 8 维 FSQ）
 

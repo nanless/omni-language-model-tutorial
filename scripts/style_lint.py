@@ -55,7 +55,6 @@ N6_FOA_BARE_W_RE = re.compile(
     r"|对\s*\$W\$\s*额外"
     r"|factor\s+on\s+\$W\$"
 )
-N6_MATH_UPPER_F0_RE = re.compile(r"(?<![A-Za-z\\])F_0\b")
 _MEM_CTX = r"(?:显存|内存|缓存|KV\s*(?:Cache|cache)|VRAM|\bRAM\b|HBM|\bmemory\b|footprint)"
 _DEC_UNIT = r"(?:(?:\d+(?:\.\d+)?|[~<>≈]\s*\d+(?:\.\d+)?|十\s*|百\s*)\s*`?(?:KB|MB|GB|TB)\b(?!\s*/\s*s))"
 N7_DECIMAL_BYTE_RE = re.compile(

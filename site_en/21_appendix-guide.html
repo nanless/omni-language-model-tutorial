@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -499,8 +499,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -527,7 +527,7 @@ window.MathJax = {
       <h1>Appendix B: Study Paths, Field Map, Six-Layer Fault Triage, and Capstone Projects</h1>
 <p>Mastering omni-modal, speech, and audio language models alongside real-time voice agents rarely works by reading linearly from page one to the final page. Speech DSP and microphone-array engineers already know Fourier transforms and acoustic echo cancellation, yet often stall on grouped-query attention, RL policy ratios, and multi-stream delay patterns.</p>
 <p>Conversely, text-only LLM engineers know scaled dot-product attention and memory rooflines well, yet routinely stumble over Bluetooth HFP narrowband cutoff, Log-Mel phase erasure, vocoder checkerboard aliasing, and full-duplex barge-in rollback.</p>
-<p>This appendix is an <strong>asset quick-jump, on-call troubleshooting, and capstone specification handbook</strong> for learners, researchers, and production engineers. Section 20.1 links back to the book's canonical reading-route hub (<code>00_overview.md</code>) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our <strong>Six-Layer End-to-End Voice &amp; Omni Fault Triage Tree</strong> and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (<code>E21-01</code>–<code>E21-12</code>) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to <code>HB-07</code>.</p>
+<p>This appendix is an <strong>asset quick-jump, on-call troubleshooting, and capstone specification handbook</strong> for learners, researchers, and production engineers. §21.1 links back to the book's canonical reading-route hub (<code>00_overview.md</code>) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our <strong>Six-Layer End-to-End Voice &amp; Omni Fault Triage Tree</strong> and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (<code>E21-01</code>–<code>E21-12</code>) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to <code>HB-07</code>.</p>
 <blockquote>
 <p><strong>Zero-GPU Triage Engine &amp; Verification Entry</strong>: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> and verified by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> with separate layer and joint layer/code checks for 12 snapshots. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.</p>
 </blockquote>
@@ -584,7 +584,7 @@ window.MathJax = {
 <tr>
 <td><strong>Product Architect / Big-Picture Sprint</strong></td>
 <td><strong>Track A (Weekend Architecture Sprint)</strong></td>
-<td><code>00a</code> → Ch 1 → Ch 11–12 → Ch 14 Red Lines</td>
+<td><code>00a</code> → Ch 0 (1A) → Ch 1 → Ch 9 §9.2, Ch 11–12, Ch 14 Red Lines</td>
 <td><code>6–8 hours</code></td>
 </tr>
 <tr>
@@ -596,7 +596,7 @@ window.MathJax = {
 <tr>
 <td><strong>Speech DSP or Text-LLM Engineer</strong></td>
 <td><strong>Track C (Dual-Background Fast Track)</strong></td>
-<td>Skip familiar basics; target Ch 2–4 / 7–12 gaps</td>
+<td>Skip familiar basics; target Ch 1–6 / 9–13 / 15 gaps</td>
 <td><code>2–4 weeks</code></td>
 </tr>
 <tr>
@@ -613,11 +613,11 @@ window.MathJax = {
 </blockquote>
 <p>To keep navigation scannable without wide multi-link table wrapping, all 25 core chapters, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:</p>
 <ul>
-<li><strong>Module 1 · Onboarding &amp; Math Bedrock</strong> (Zero-Barrier → Gate 1A): <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–2b), <a href="01_problem-definition.html">Ch 1</a>; paired with <code>quickstart_demo.py</code> and <code>E00</code>–<code>E01</code>.</li>
+<li><strong>Module 1 · Onboarding &amp; Math Bedrock</strong> (Zero-Barrier → Gate 1A): <a href="index.html">Overview</a>, <a href="00a_quickstart.html">Quickstart</a>, <a href="00_math-foundations.html">Ch 0</a> (Gates 1A–1B; indexes 2a–2b), <a href="01_problem-definition.html">Ch 1</a>; paired with <code>quickstart_demo.py</code> and <code>E00</code>–<code>E01</code>.</li>
 <li><strong>Module 2 · Front-Ends, Codecs &amp; Omni Backbones</strong> (Gate 1B → 2b): <a href="02_acoustic-frontends-ssl.html">Ch 2</a> (Front-Ends/SSL), <a href="03_neural-codecs-tokenizers.html">Ch 3</a> (Codecs), <a href="04_multistream-omni-architectures.html">Ch 4</a> (Multi-Stream Backbones); paired with <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, <a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en">Lab 2</a>, and <code>E02</code>–<code>E04</code>.</li>
 <li><strong>Module 3 · Core Speech &amp; Audio-Visual Tasks</strong> (Gate 2b): <a href="05_asr-translation-speaker.html">Ch 5</a> (ASR/S2ST), <a href="06_tts-speech-generation.html">Ch 6</a> (TTS/Cloning), <a href="07_audio-understanding-reasoning.html">Ch 7</a> (Understanding/Reasoning), <a href="08_music-sfx-av-generation.html">Ch 8</a> (Music/SFX/AV); paired with <a href="../assets/readme/lab/lab03_flow_matching_ode.html?lang=en">Lab 3</a> and <code>E05</code>–<code>E08</code>.</li>
-<li><strong>Module 4 · Full-Duplex, Agents &amp; Data Engineering</strong> (Gate 2b): <a href="11_full-duplex-dialogue.html">Ch 11</a> (Full-Duplex), <a href="12_voice-agent-engineering.html">Ch 12</a> (Voice Agents &amp; Unit Economics), <a href="09_data-engineering-and-multimodal-pretraining.html">Ch 9</a> (Data &amp; Pretraining); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, the <code>E11</code> and <code>E12</code> exercises, plus <code>E09-01</code>–<code>E09-08</code> for data engineering.</li>
-<li><strong>Module 5 · Post-Training, Serving &amp; Evaluation</strong> (Gate 2b + Gate 3): <a href="10_sft-preference-and-audio-rl.html">Ch 10</a> (Audio RL), <a href="13_streaming-serving-edge.html">Ch 13</a> (Serving/Quantization), <a href="14_evaluation-benchmarks-selection.html">Ch 14</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and <code>E10</code>, <code>E13</code> and <code>E14</code>.</li>
+<li><strong>Module 4 · Data Engineering &amp; Multimodal Post-Training</strong> (Gate 2b + Gate 3): <a href="09_data-engineering-and-multimodal-pretraining.html">Ch 9</a> (Data &amp; Pretraining), <a href="10_sft-preference-and-audio-rl.html">Ch 10</a> (SFT &amp; Audio RL); paired with <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5</a> and <code>E09</code>–<code>E10</code>.</li>
+<li><strong>Module 5 · Full-Duplex, Agents, Serving &amp; Evaluation</strong> (Gate 2b + Gate 3): <a href="11_full-duplex-dialogue.html">Ch 11</a> (Full-Duplex), <a href="12_voice-agent-engineering.html">Ch 12</a> (Voice Agents &amp; Unit Economics), <a href="13_streaming-serving-edge.html">Ch 13</a> (Serving/Quantization), <a href="14_evaluation-benchmarks-selection.html">Ch 14</a> (Four Red Lines/Selection); paired with <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en">Lab 6</a>, and <code>E11</code>–<code>E14</code>.</li>
 <li><strong>Module 6 · Five Frontier Extensions &amp; Three Appendices</strong> (Gate 3 on-demand): <a href="15_spatial-array-enhancement-bridge.html">Ch 15</a> (Spatial Arrays), <a href="16_continuous-and-diffusion-audio-lm.html">Ch 16</a> (Continuous/Diffusion LM), <a href="17_safety-watermarking-privacy.html">Ch 17</a> (Safety/Watermarking), <a href="18_embodied-av-avatars-gui-agents.html">Ch 18</a> (Embodied AV), <a href="19_clinical-neuro-and-scientific-acoustics.html">Ch 19</a> (Clinical, Neural and Scientific Acoustics), <a href="20_appendix-symbols-math.html">App A</a> / App B / <a href="22_appendix-advanced-math.html">App C</a>; paired with <code>E15</code>–<code>E19</code>, <code>verify_appendix_a.py</code>, <code>verify_appendix_b.py</code>, and <code>verify_gate3.py</code>.</li>
 </ul>
 <p>The table below pairs all <strong>8 Layer-2 source and capstone handbooks (<code>HB-00</code>–<code>HB-07</code>)</strong> with study milestones to bridge pure-NumPy educational kernels straight into live GPU production stacks:</p>
@@ -683,7 +683,7 @@ window.MathJax = {
 <li><strong>Part III → Gate 3 &amp; Capstone check</strong>: Explain why single-stream H100 decoding uses under 0.5% of compute FLOPs, and why 6-bit quantization can raise translation chrF while severely hurting emotion accuracy.</li>
 </ol>
 <details class="tutorial-disclosure tutorial-solution">
-<summary>✅ Six Oral Self-Check three-tier Hint / Key Step / Final Answers & Key Formulas (Click to Expand)</summary>
+<summary>✅ Six Oral Self-Check Reference Answers & Key Formulas (Click to Expand)</summary>
 <ol>
 <li><strong>Gate 1A → 1B</strong>: At $16\ \mathrm{kHz}$, the Nyquist limit is $8\ \mathrm{kHz}$; a $10\ \mathrm{kHz}$ tone overshoots by $2\ \mathrm{kHz}$ and mirrors back to $|10 - 16| = 6\ \mathrm{kHz}$. Because <code>float16</code> tops out at $65{,}504$ ($\ln 65504 \approx 11.09$), raw $\exp(z)$ overflows to <code>inf/inf = NaN</code>; subtracting $\max z$ exploits shift invariance to prevent overflow (<code>E20-01</code>).</li>
 <li><strong>Gate 1B → 2a</strong>: Each layer stores both K and V tensors at $2\ \mathrm{B}$ per FP16 element, giving $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ per token (never drop the leading factor of <code>2</code>). For text-only tokens, 3D coordinates $(t, h, w)$ increment identically, collapsing the rotation angle into a single scalar equivalent to 1D RoPE.</li>
@@ -857,7 +857,7 @@ window.MathJax = {
 <h3 id="sec-21-2-4">21.2.4 Five-Tier Open-Source License Policy and Commercial API Compliance Pointer</h3>
 <p>Checking only a GitHub root <code>LICENSE</code> badge risks severe commercial launch blockers. Instead of duplicating a second license matrix here, this monograph maintains one authoritative <strong>five-tier open-source policy</strong> (<code>permissive</code>, <code>weak_copyleft</code>, <strong><code>strong_copyleft</code> such as <code>GPL-3.0</code></strong>, <code>non_commercial</code>, and <code>custom_commercial_terms</code>) paired with four-layer code/weight/data/dependency auditing and commercial API sunset/watermarking compliance (EU AI Act Art. 50, China GB 45438-2025) across <strong>251 pinned repositories in 9 categories</strong> (<code>SOURCES.lock.json</code>) and <strong>25 license traps (<code>L01–L25</code>)</strong>. Consult <strong><a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">Chapter 14 §14.5.2</a></strong> and <strong><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a></strong> directly for every pre-launch clearance review.</p>
 <h3 id="sec-21-2-5">21.2.5 Curated Primary Reading List (Stratified Across Seven Pillars)</h3>
-<p>For Track C researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the <strong><code>[Starter Top-5]</code></strong> (<code>HuBERT</code>, <code>FSQ</code>, <code>Mimi/Moshi</code>, <code>Qwen2.5-Omni</code>, <code>Gander</code>) before expanding across all seven pillars:</p>
+<p>For Track D researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the <strong><code>[Starter Top-5]</code></strong> (<code>HuBERT</code>, <code>FSQ</code>, <code>Mimi/Moshi</code>, <code>Qwen2.5-Omni</code>, <code>Gander</code>) before expanding across all seven pillars:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Topic Pillar / Essential Primary Papers &amp; Verified arXiv IDs)"><table>
 <thead>
 <tr>
@@ -1065,7 +1065,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>Synthesized or reconstructed Mandarin/Cantonese sounds clear yet monotonic, confusing lexical tones</td>
 <td>Ultra-low-rate single-codebook semantic bottleneck flattens pitch $f_0$ contours</td>
 <td>Run four-tone Mandarin probe and measure $\mathrm{RMSE}_{\mathrm{cents}}$ ($>200\ \mathrm{cents}$ signals collapse)</td>
-<td>Add acoustic RVQ depth, adopt Split-RVQ (e.g., Mimi), or inject explicit tone/$f_0$ conditioning tokens (Ch 19)</td>
+<td>Add acoustic RVQ depth, adopt Split-RVQ (e.g., Mimi), or inject explicit tone/$f_0$ conditioning tokens (Ch 3 §3.3.4)</td>
 </tr>
 <tr>
 <td>Streaming playback emits rhythmic "clicks" every 80 ms</td>
@@ -1095,7 +1095,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <tr>
 <td>After 3 seconds of live AV dialogue, lip sync and visual commentary drift away from current frames</td>
 <td>3D TMRoPE floor truncation drift (e.g., 2 fps floored to 12 ticks instead of rounding 12.5 ticks)</td>
-<td>Measure AV clock skew $\Delta t_{\mathrm{skew}}$ over 5+ s against the <code>[-60, +40] ms</code> ITU-R BT.1359 window</td>
+<td>Measure AV clock skew $\Delta t_{\mathrm{skew}}$ over 5+ s against the <code>[-60, +40] ms</code> EBU R37 window</td>
 <td>Map coordinates via exact rounding <code>round(t_ms / 40)</code> on a shared wall clock and assert timestamp monotonicity</td>
 </tr>
 <tr>
@@ -1210,7 +1210,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>Deploy disaggregated Thinker–Talker serving, SM partitioning, CUDA Graphs, FP8 weights, and 12.5 Hz low-rate codecs</td>
 </tr>
 <tr>
-<td>Uniform 6-bit/4-bit quantization leaves translation chrF flat (CI includes zero) yet drops support emotion accuracy and adds buzz</td>
+<td>Uniform 6-bit/4-bit quantization leaves translation chrF flat (CI includes zero) yet drops speech emotion accuracy and adds buzz</td>
 <td>Violates heterogeneous quantization law: LLM enters Lexical Blindspot (<code>2609.26823v2</code> 6-bit <code>-3.71 pp</code>) while final vocoder layers hit INT4 harmonic cliff</td>
 <td>Run mandatory SER and 4–7 kHz fricative probes (Red Line 4) and inspect per-layer Hessian traces</td>
 <td>Apply heterogeneous precision: FP8/INT8 for LLM (probe SER before W4), FP16/W4A8 for audio encoder, and strict FP16/FP32 on final vocoder layers &amp; head</td>
@@ -1238,7 +1238,55 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <li><strong>Step 3: End-to-End OTel Span &amp; TaskLedger Audit (Isolate Layers 4–5)</strong>. Pull the OpenTelemetry waterfall for a failing session, decompose variance across <code>VAD → ASR → LLM → TTS → Net</code>, compare client playback stop timestamps against server truncation offsets ($\rho_{\mathrm{phantom}}$), and verify whether async callback generations $r$ match active <code>TaskLedger</code> $g_j$.</li>
 <li><strong>Step 4: Roofline, Paralinguistic Probes &amp; Billing Audit (Isolate Layer 6)</strong>. Recompute measured $\mathrm{RTF}_{\mathrm{hop}}$ using new hop duration and verify HBM concurrency ceiling $C_{\max}$. Gate every quantized checkpoint with SER and 4–7 kHz fricative probes, and audit monthly <code>cached_tokens</code> hit rates to stop quadratic billing drift early.</li>
 </ol>
-<p>Inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (<code>&gt; +40 ms</code> audio lead or <code>&lt; -60 ms</code> audio lag).</p>
+<p>Inside <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a>, these four steps use a two-level arbitration rule: <strong>hard preemption</strong> makes any <code>L1</code> physical break override <code>L2–L6</code>; when <code>L1</code> is healthy and multiple <code>L2–L6</code> rules fire together, the engine ranks candidates by normalized severity score rather than strict layer index. The table below reconciles live incident alarm thresholds with the stricter pre-launch rubric in <a href="#sec-21-4-3">§21.4.3</a>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Layer / cascade_triage.py Incident Alarm Threshold)"><table>
+<thead>
+<tr>
+<th scope="col">Layer</th>
+<th scope="col"><code>cascade_triage.py</code> Incident Alarm Threshold</th>
+<th scope="col">§21.4.3 Launch Pass Gate</th>
+<th scope="col">Precedence &amp; Probe Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1</strong></td>
+<td>$\mathrm{ERLE} \lt  10\ \mathrm{dB}$ or effective BW $\le 4.0\ \mathrm{kHz}$</td>
+<td>$\mathrm{ERLE} \ge 20\ \mathrm{dB}$, fullband fricatives</td>
+<td>Hard-preempts all <code>L2–L6</code> alarms</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>$\mathrm{Click}_{\mathrm{dB}} > -30\ \mathrm{dB}$ or $f_0$ RMSE $> 80\ \mathrm{cents}$</td>
+<td>Zero boundary clicks, $f_0 \lt  50\ \mathrm{cents}$</td>
+<td>Ranked by severity in <code>L2–L6</code>; $>200$ marks severe collapse</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>AV skew outside $[-60, +40]\ \mathrm{ms}$; KV $>0.85$ or RoPE bug</td>
+<td>Inside EBU R37 window, near-zero lag error</td>
+<td>Ranked by severity in <code>L2–L6</code></td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>GRPO zero-var $>0.35$; $\Delta\mathrm{WER} \lt  -3\ \mathrm{pp}$ &amp; MOS drop $>0.35$</td>
+<td>Text drop $\le 1.5\ \mathrm{pp}$, blind CMOS pass</td>
+<td>Audio-CoT $\alpha_{\mathrm{aud}} \lt  0.05$ is an offline <code>L4</code> audit probe</td>
+</tr>
+<tr>
+<td><strong>L5</strong></td>
+<td>Phantom $>0.15$ or stale tool $>0$; BC stop $>25\%$; $p95 > 800\ \mathrm{ms}$</td>
+<td>Zero leaks; BC stop $\lt 5\%$; $p95 \le 400\ \mathrm{ms}$</td>
+<td>Ranked by severity in <code>L2–L6</code></td>
+</tr>
+<tr>
+<td><strong>L6</strong></td>
+<td>$\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$; SER drop $>3\ \mathrm{pp}$ &amp; $\lvert\Delta\mathrm{WER}\rvert\lt 1.5$; cache $\lt 40\%$ &amp; $>\$0.12/\mathrm{min}$</td>
+<td>$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$; SER drop $\le 1.5\ \mathrm{pp}$; cache $\ge 80\%$</td>
+<td>Ranked by severity in <code>L2–L6</code></td>
+</tr>
+</tbody>
+</table></div>
 <p>The 12 snapshots cover two faults per layer. Both layer-only <code>accuracy</code> and <code>joint_accuracy</code> for layer and fault code are <code>12/12</code> here. Swapping just the two Layer 1 codes leaves the layer score unchanged and reduces joint hits to <code>10/12</code>. Nominal telemetry is a separate healthy control.</p>
 <blockquote>
 <p><strong>On-Call Case Study: A Four-Alert Storm Triggered by Browser AEC Bypass</strong></p>
@@ -1250,9 +1298,10 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </blockquote>
 <hr />
 <h2 id="sec-21-4">21.4 Twelve Cross-Chapter Diagnostic Exercises and Capstone Blueprints (E21-01–E21-12)</h2>
-<p>This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a>, followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.</p>
+<p>This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–19 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a>, followed by two end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.</p>
 <p>Because Appendix B serves as an <strong>on-call triage reference</strong>, these 12 incident-diagnostic cards (stable anchors <code>E21-01</code>–<code>E21-12</code> with collapsible hints and answers) are cross-indexed by fault layer (<code>L1</code>–<code>L6</code>) and analytical depth for <strong>targeted lookup</strong> during live debugging rather than sequential drilling (for theorem-proof exercises, see <a href="22_appendix-advanced-math.html">Appendix C</a>); run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en</code> to reproduce every number in 0.03 seconds:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Tier / Exercise IDs)"><table>
+<p>The 12 textbook exercises map to the 8 CLI triage cards in <code>verify_appendix_b.py</code> as <code>01/02→01</code>, <code>03/04→02</code>, <code>05/06→03</code>, <code>07/08→04</code>, <code>09→05</code>, <code>10→06</code>, <code>11→07</code>, <code>12→08</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Tier / Exercise IDs)"><table>
 <thead>
 <tr>
 <th scope="col">Tier</th>
@@ -1312,14 +1361,14 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
-<li><strong>Key Hook</strong>: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ directly against each transport's effective passband limit ($12$ / $7.5$ / $3.4\ \mathrm{kHz}$) to see which energy survives.</li>
+<li><strong>Key Hook</strong>: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ directly against each transport's effective passband limit ($12$ / $7.0$ / $3.4\ \mathrm{kHz}$) to see which energy survives.</li>
 <li><strong>Common Pitfall</strong>: Mistaking an $8\ \mathrm{kHz}$ sample rate for $8\ \mathrm{kHz}$ of audio bandwidth—Nyquist caps it at $4\ \mathrm{kHz}$, and G.711 anti-aliasing filters clamp it further to $3.4\ \mathrm{kHz}$, slicing the fricative band completely off.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Evaluating the $4.0\text{–}7.5\ \mathrm{kHz}$ fricative band across each link's passband reveals an abrupt physical cliff:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Client Audio Transport / Effective Bandwidth)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Client Audio Transport / Effective Bandwidth)"><table>
 <thead>
 <tr>
 <th scope="col">Client Audio Transport</th>
@@ -1368,7 +1417,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Auditing pitch reconstruction in logarithmic cents ($1{,}200$ cents per octave, <a class="eq-ref" href="#eq-21-2">Eq. (21-2)</a>) exposes severe tonal loss under single-codebook compression:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Codec Architecture / Pitch)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Codec Architecture / Pitch)"><table>
 <thead>
 <tr>
 <th scope="col">Codec Architecture</th>
@@ -1420,7 +1469,7 @@ $$</p>
 </details>
 <p><a id="e21-05"></a></p>
 <h4 id="e21-05-heading">E21-05: <code>[T2 Derive]</code> Layer 3 · Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift Budget</h4>
-<p><strong>Problem</strong>: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use <a class="eq-ref" href="#eq-21-3">Eq. (21-3)</a> to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ ITU-R BT.1359 lip-sync bound.</p>
+<p><strong>Problem</strong>: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use <a class="eq-ref" href="#eq-21-3">Eq. (21-3)</a> to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ EBU R37 lip-sync bound.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
@@ -1538,7 +1587,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
 <p>Summing independent right-skewed log-normal stages amplifies tail latency well beyond the naive sum of stage medians:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Voice Pipeline / Sum of Stage)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Voice Pipeline / Sum of Stage)"><table>
 <thead>
 <tr>
 <th scope="col">Voice Pipeline</th>
@@ -1627,7 +1676,7 @@ $$</p>
 <p>Pin static system prefixes to protect cache hit rates, and defer dedicated self-hosted GPU clusters until sustained monthly traffic crosses the $450\text{k}\ \mathrm{min}$ breakeven floor.</p>
 </details>
 <p>The table summarizes 12 diagnostic problems. Run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en</code> to also check the predicted layer and fault code on a separate set of 12 incident snapshots.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (ID / Layer)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (ID / Layer)"><table>
 <thead>
 <tr>
 <th scope="col">ID</th>
@@ -1648,7 +1697,7 @@ $$</p>
 <tr>
 <td><code>E21-02</code></td>
 <td>Layer 1</td>
-<td>Ch 5/7/10</td>
+<td>Ch 5/7/12</td>
 <td>Fricative share: WebRTC <code>100%</code> / mSBC <code>99.94%</code> / HFP <code>0%</code></td>
 <td><code>HFP_OR_PSTN_NARROWBAND</code></td>
 </tr>
@@ -1690,7 +1739,7 @@ $$</p>
 <tr>
 <td><code>E21-08</code></td>
 <td>Layer 4</td>
-<td>Ch 6/11/13</td>
+<td>Ch 6/10/14</td>
 <td>WER drops <code>14.86 pp</code> while MOS falls <code>-0.88</code> (Red Line 2)</td>
 <td><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
 </tr>
@@ -1726,7 +1775,7 @@ $$</p>
 </table></div>
 <h3 id="sec-21-4-3">21.4.3 Layer-1 End-to-End Capstone Specification and Four-Red-Lines Grading Rubric (Linked to <code>HB-07</code>)</h3>
 <p>After mastering the core spine and pure-NumPy experiments, practitioners face one decisive leap: assembling single-chapter kernels into an <strong>auditable, stress-tested production system</strong>. This section defines the book's <strong>hardware &amp; budget tiers, dual Layer-1 capstone specifications, 30-minute cold-start checklist</strong>, and unified <strong>Four-Red-Lines Pass/Fail Grading Rubric</strong>, linking directly to Layer-2 Handbook <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 Capstone Workshop</a></strong> for full GPU launch scripts and configs.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Hardware Tier / Applicable Track)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Hardware Tier / Applicable Track)"><table>
 <thead>
 <tr>
 <th scope="col">Hardware Tier</th>
@@ -1769,7 +1818,7 @@ $$</p>
 <ul>
 <li><strong>End-to-End Reference Dataflow</strong>: Capture browser PCM via off-thread <code>AudioWorklet</code> while routing downlink playback through <code>MediaStreamAudioDestinationNode</code> attached to a DOM <code>&lt;audio&gt;</code> element to preserve Chrome AEC3 reference. Stream over WebRTC SFU into <code>Pipecat</code> (BSD-2) or <code>LiveKit</code>; run <code>Silero VAD v5</code> (MIT) plus 7.6 MiB ONNX <code>Smart-Turn v3</code> (BSD-2) semantic EOT in parallel; serve dialogue from a prefix-pinned Thinker–Talker or Realtime API; offload slow lookups to an async <strong>Remote MCP</strong> worker ($350\ \mathrm{ms}$ filler, $3.0\ \mathrm{s}$ heartbeat, and <code>Gander</code>-style <code>GenerationFence</code> from <code>2609.08977</code>); on verified barge-in, send client played-ms immediately to trigger <code>conversation.item.truncate</code> rollback and flush queued audio.</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Stage &amp; Stereo Forensics Axis / Baseline Stack &amp; Anti-Failure Guard)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Stage &amp; Stereo Forensics Axis / Baseline Stack &amp; Anti-Failure Guard)"><table>
 <thead>
 <tr>
 <th scope="col">Stage &amp; Stereo Forensics Axis</th>
@@ -1818,7 +1867,7 @@ $$</p>
 </blockquote>
 <h4 id="h4-unified-four-red-lines-pass-fail-cap">Unified Four-Red-Lines Pass/Fail Capstone Grading Rubric</h4>
 <p>Both academic courses and production launch reviews must enforce every gate below as a hard release blocker—any single Hard Fail disqualifies deployment:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Evaluation Gate (Red Line) / Required Quantitative Metric)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Evaluation Gate (Red Line) / Required Quantitative Metric)"><table>
 <thead>
 <tr>
 <th scope="col">Evaluation Gate (Red Line)</th>
@@ -1880,7 +1929,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="20_appendix-symbols-math.html">← Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps</a><a href="22_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

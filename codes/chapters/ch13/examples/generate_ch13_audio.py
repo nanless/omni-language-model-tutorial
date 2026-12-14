@@ -466,7 +466,7 @@ def format_listening_guide() -> str:
             "  Files: ch13_ode_16step_reference.wav -> ch13_ode_2step_naive_euler_collapse.wav -> ch13_ode_2step_meanflow_clean.wav",
             "  1. Five vowel syllables rendered directly from 2D curved spiral ODE endpoints sit at 0.08-0.49 s, 0.56-0.97 s, 1.04-1.45 s, 1.52-1.93 s, and 2.00-2.41 s (152 Hz pitch).",
             "  2. Compare ch13_ode_16step_reference.wav to ch13_ode_2step_naive_euler_collapse.wav: naive 2-step Euler overshoots the curved trajectory, distorting F1/F2 vowel identity into muffled, hollow timbre.",
-            "  3. Switch to ch13_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation restores exact 16-step formant clarity at 8x fewer ODE steps (Ch. 13 §13.4.1, Eq. 13-16–12-18, E13-12/E13-13).",
+            "  3. Switch to ch13_ode_2step_meanflow_clean.wav: MeanFlow/Shortcut average-velocity distillation restores exact 16-step formant clarity at 8x fewer ODE steps (Ch. 13 §13.4.1, Eq. 13-16–13-18, E13-12/E13-13).",
             "",
             "Self-check: Can you hear metallic buzz during the pure /o/ tail (2.12-2.48 s) in Group A, and verify that 2-step MeanFlow matches the 16-step vowel timbre in Group C?",
         ]
@@ -488,7 +488,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch12 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch13 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -499,8 +499,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -526,7 +526,7 @@ window.MathJax = {
     <div class="content">
       <h1>第 18 章 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</h1>
 <p>把目光从纯声音通话移向真实世界，你会发现人类交流从来不是闭着眼进行的。面对面交谈时，听者同时注视说话人的唇形起伏、微表情与手势节拍；远程协助同事排查故障时，语音指令紧密绑定在不断变化的屏幕画面与鼠标点击上；而在工厂车间或居家助老场景里，机械臂要一边听清“快停下”的急呼，一边借由指尖接触声辨别卡扣是否扣紧、杯子是否打滑。</p>
-<p>前十六章依次打通了从波形编解码、全模态主干、全双工对话、生产 Voice Agent 到安全合规的完整链条。本章进入第四部分第四篇扩展专题——<strong>实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</strong>。全章由一条贯穿物理层与模型层的统一主线收束：<strong>多时钟音频驱动同步接口（Multi-Clock Audio-Driven Synchronization Interfaces）</strong>。</p>
+<p>前十七章依次打通了从波形编解码、全模态主干、全双工对话、生产 Voice Agent 到安全合规的完整链条。本章进入第四部分第四篇扩展专题——<strong>实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA</strong>。全章由一条贯穿物理层与模型层的统一主线收束：<strong>多时钟音频驱动同步接口（Multi-Clock Audio-Driven Synchronization Interfaces）</strong>。</p>
 <p>无论是把 $16\sim 24\ \mathrm{kHz}$ 连续音频送往 $25\sim 90\ \mathrm{FPS}$ 渲染管线的数字人，还是衔接 $0.3\sim 10\ \mathrm{FPS}$ 屏幕流与异步界面点击的桌面代理，抑或把声学反馈耦合进 $50\sim 1{,}000\ \mathrm{Hz}$ 机械臂伺服环的具身策略，背后都在求解同一类核心矛盾：如何让速率相差四个数量级以上的异构时钟在严格因果延迟、可证伪感知门槛与物理安全边界内协同运转。</p>
 <blockquote>
 <p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 2b + 3（Gate 2b+3）</strong>，假定读者已熟悉第 0 章的 STFT、采样定理与基础概率推导，了解第 4 章全模态时空对齐、第 8 章音画同步基础、第 11 章全双工打断与第 12 章双脑 Voice Agent 编排。正文采用双轨编排：<strong>核心主干</strong>覆盖 §18.1、§18.2、§18.4 与 §18.5；首遍阅读可跳过标有 <code>[★★ 进阶选读]</code> 的 §18.3。本章纯 NumPy 算法核位于 <a href="../codes/chapters/ch18/core/multiclock_avatar_vla.py"><code>multiclock_avatar_vla.py</code></a>，12 道零 GPU 练习入口为 <a href="../codes/chapters/ch18/chapter18_experiments.py"><code>chapter18_experiments.py</code></a>，4 段确定性试听音频由 <a href="../codes/chapters/ch18/examples/generate_ch18_audio.py"><code>generate_ch18_audio.py</code></a> 生成。</p>
@@ -660,6 +660,8 @@ window.MathJax = {
 </ol>
 <p>把上述物理直觉写为一般定量关系：记参考主时钟的真实物理时刻为 $t$，第 $k$ 个子系统时钟标称频率为 $f_k$、相对主时钟的晶振频率偏差为 $\epsilon_k$（单位 $\mathrm{ppm}$）。在持续运行时长 $T$ 后，两时钟间的累积同步偏移为：</p>
 <p id="eq-18-1" class="equation-anchor">$$\delta_{\mathrm{drift},k}(T) = T \cdot (\epsilon_k - \epsilon_{\mathrm{ref}}) \times 10^{-6}\ \mathrm{s} = 10^{-3}\,T\,(\epsilon_k - \epsilon_{\mathrm{ref}})\ \mathrm{ms} \tag{18-1}$$</p>
+<p>为什么标称采样率 $f_{\mathrm{aud}} = 24\ \mathrm{kHz}$、$f_v = 25\ \mathrm{Hz}$、$f_c = 10\ \mathrm{Hz}$ 在<a class="eq-ref" href="#eq-18-1">式 (18-1)</a> 中完全消去？因第 $k$ 路晶振实际频率为 $f_k^{\mathrm{act}} = f_k(1 + \epsilon_k\cdot 10^{-6})$，经真实时长 $T$ 后按标称频率换算的读数 $t_k(T) = N_k(T)/f_k = T(1 + \epsilon_k\cdot 10^{-6})$ 使 $f_k$ 精确抵消。</p>
+<p>从物理缓冲看，正漂移会让生产端快于消费端，导致 FIFO 溢出丢帧与爆音；负漂移则会引发消费端欠载断流。因此长通话必须依靠锁相环（PLL）或异步采样率转换（ASRC）做小数延迟重采样，而非粗暴增删样本。</p>
 <p>当系统将低速流 $\mathbf{x}[m]$（采样率 $f_{\mathrm{src}}$、周期 $T_{\mathrm{src}}$）重采样至高速目标时刻 $t_j$ 时，记帧索引 $m_j = \lfloor t_j f_{\mathrm{src}} \rfloor$ 与归一化小数相位 $\eta_j = t_j f_{\mathrm{src}} - m_j \in [0, 1)$。三类工程常用重采样算子分别写为：</p>
 <p id="eq-18-2" class="equation-anchor">$$\begin{aligned}
 \hat{\mathbf{x}}_{\mathrm{ZOH}}(t_j) &= \mathbf{x}[m_j], & \text{lookahead} &= 0,\quad \bar{\tau}_{\mathrm{grp}} = \frac{1}{2 f_{\mathrm{src}}} \\
@@ -697,7 +699,8 @@ window.MathJax = {
 </tbody>
 </table></div>
 <p>这里顺便厘清初学者最常混淆的<strong>“群延迟 $\bar{\tau}_{\mathrm{grp}}$ vs. 算法前瞻 lookahead”</strong>：<a class="eq-ref" href="#eq-18-2">式 (18-2)</a> 第三行线性插值虽然物理挂钟要多等 1 帧（<code>lookahead = 40 ms</code>）才算得出当前输出，但它算出的波形数值与原信号时间戳严格对齐，没有像 ZOH 那样整体右移半帧，因此相对输入时间戳的波形相位滞后 $\bar{\tau}_{\mathrm{grp}} = 0$。</p>
-<p><strong>退化极限自检</strong>：当信号为恒定斜率 $\mathbf{x}(t) = \mathbf{a}t + \mathbf{b}$ 时，<a class="eq-ref" href="#eq-18-2">式 (18-2)</a> 的一阶因果外推（FOH）与前瞻线性插值在内点误差精确归零。一旦信号遭遇高频拐点（如爆破音闭唇瞬间），FOH 虽保住了零前瞻，却会沿旧斜率冲过头产生过冲，因此高精度 3DGS 驱动往往付出半帧至一帧前瞻换取线性或样条平滑。</p>
+<p><strong>退化极限自检</strong>：当信号为恒定斜率 $\mathbf{x}(t) = \mathbf{a}t + \mathbf{b}$ 时，<a class="eq-ref" href="#eq-18-2">式 (18-2)</a> 的一阶因果外推（FOH）与前瞻线性插值在内点误差精确归零，且线性插值平均群延迟严格满足 $\bar{\tau}_{\mathrm{grp}} = 0$。</p>
+<p>一旦遭遇高频拐点（如爆破音闭唇尖峰 $[0.2, 0.8, 0.2]$），在 $\eta = 0.5$ 处因果 FOH 会沿旧斜率外推出 $0.8 + 0.5(0.8 - 0.2) = 1.1 > 1.0$ 的越界过冲，而 $1$ 帧前瞻线性插值稳健给出 $0.5$，因此高精度 3DGS 驱动常付出半帧至一帧前瞻换取平滑。</p>
 <p>再推导端到端多分支流的<strong>共享呈现时间戳（PTS）复用律</strong>。用白话理解两个核心网络词：<strong>PTS（Presentation Timestamp）</strong>是贴在每帧上的“播放器亮屏毫秒标签”，<strong>SFU（选择性转发单元）</strong>是 WebRTC 音视频转发服务器。</p>
 <p>由于音频近乎连续而视频只能停在离散 $k/f_v$ 帧格上，把音频四舍五入对齐最近视频帧时，最坏半帧量化误差恰为 $\frac{1}{2 f_v}$（$25\ \mathrm{FPS}$ 即 $20\ \mathrm{ms}$）。设音频首包在 $t_{\mathrm{aud}}^{(0)}$ 抵达，视觉支路需 $L_{\mathrm{la}}$ 帧前瞻加 $\tau_{\mathrm{ren}}$ 渲染，则未复用时 $t_{\mathrm{vid}} = t_{\mathrm{aud}}^{(0)} + L_{\mathrm{la}}/f_v + \tau_{\mathrm{ren}}$。</p>
 <p>为消除音画提前量 $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$，复用器必须在音频侧注入可控缓冲延时 $\tau_{\mathrm{hold}}$，使双轨按同一呈现时钟出队：</p>
@@ -722,13 +725,14 @@ window.MathJax = {
 <p>现实世界里光速约 $3\times 10^8\ \mathrm{m/s}$，声速在常温空气中仅约 $343\ \mathrm{m/s}$。站在 $20\ \mathrm{m}$ 外听人拍手，声音天然比画面晚到约 $58.3\ \mathrm{ms}$；但自然界几乎从不发生“尚未张嘴就先听见爆破音”的因果倒置。人类大脑因此对<strong>声音早于画面（audio leading）</strong>极为敏感，而对<strong>声音略晚于画面（audio lagging）</strong>宽容得多。</p>
 <p>为避免文献中的正负号混淆，全书统一采用国际广播标准 <strong>ITU-R BT.1359 / EBU R37</strong> 的<strong>音频提前量口径</strong>：<a href="08_music-sfx-av-generation.html#sec-8-3">第 8 章 §8.3</a>式 <code>(8-12)</code> 的 $\Delta_{\mathrm{AV}}$ 与本章<a class="eq-ref" href="#eq-18-4">式 (18-4)</a> 的 $\Delta_{\mathrm{sync}}$ 共享<strong>完全一致</strong>的符号定义 $\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（负值 = 声滞后、正值 = 声超前）。</p>
 <p>该口径下可察觉带为 $[-125, +45]\ \mathrm{ms}$，EBU R37 严格窗为 $[-60, +40]\ \mathrm{ms}$；仅代码与日志中记录的脚本滞后量 $\tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}} = -\Delta_{\mathrm{sync}} \in [-45, +125]\ \mathrm{ms}$ 取相反号：</p>
-<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 17-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
+<p>$$\Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = -\tau_{\mathrm{lag}} \;\Longleftrightarrow\; \begin{cases} \text{ITU-R BT.1359 (Eqs. 8-12, 18-4):} & -125 \le \Delta_{\mathrm{AV}} = \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms},\; \text{EBU R37 } [-60, +40]\ \mathrm{ms} \\ \text{Script lag } \tau_{\mathrm{lag}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}: & -45 \le \tau_{\mathrm{lag}} \le +125\ \mathrm{ms},\; \text{EBU R37 } [-40, +60]\ \mathrm{ms} \end{cases}$$</p>
 <p>二者描述的物理不对称窗完全同一（声音早到最严、晚到略宽），详见<a href="21_appendix-guide.html#sec-21-3-1">附录 B §21.3.1</a>全书统一口径对照。本章三级容忍边界写作：</p>
 <p id="eq-18-4" class="equation-anchor">$$\begin{aligned}
 \text{Tight Avatar Window (EBU R37 / BT.1359 prod):} &\quad -60\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +40\ \mathrm{ms} \\
 \text{Detectability Threshold (ITU-R BT.1359-1):} &\quad -125\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +45\ \mathrm{ms} \\
 \text{Acceptability Limit (ITU-R BT.1359-1):} &\quad -185\ \mathrm{ms} \le \Delta_{\mathrm{sync}} \le +90\ \mathrm{ms}
 \end{aligned} \tag{18-4}$$</p>
+<p>为什么 EBU R37 将声音滞后容忍度从 $-125\ \mathrm{ms}$ 收紧了整整 $65\ \mathrm{ms}$ 至 $-60\ \mathrm{ms}$？因为 EBU R37 约束的是<strong>制作与源端出流偏斜</strong>，必须为下游编解码、网络抖动缓冲与显示刷新预留余量，才能确保终端观众仍落在 ITU-R BT.1359-1 的 $-125\ \mathrm{ms}$ 可察觉带内。</p>
 <p>对照实验 <code>E18-01</code> 的手算探针最能看清不对称性：同样是 $60\ \mathrm{ms}$ 的绝对偏移，当声音晚到 $60\ \mathrm{ms}$（$\Delta_{\mathrm{sync}} = -60\ \mathrm{ms}$）时，刚好压在特写严格口型窗边界内，观众几乎毫无察觉；而当声音早到 $60\ \mathrm{ms}$（$\Delta_{\mathrm{sync}} = +60\ \mathrm{ms}$）时，不仅击穿 $+40\ \mathrm{ms}$ 严格窗，还越过了 $+45\ \mathrm{ms}$ 的通用可察觉红线，立刻触发因果倒置的违和感。</p>
 <p>再看声音晚到 $120\ \mathrm{ms}$ 的工况，此时 $\Delta_{\mathrm{sync}} = \Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$，而脚本滞后量 $\tau_{\mathrm{lag}} = +120\ \mathrm{ms}$。这一偏斜虽然勉强停留在远景拟音的 $-125\ \mathrm{ms}$ 通用可察觉带内，但在特写数字人嘴唇上已超出 $[-60, +40]\ \mathrm{ms}$ 严格窗整整 $60\ \mathrm{ms}$，呈现出肉眼可辨的口型滞后脱节。</p>
 <p>在客观评测层面，数字人研究广泛采用源自 <strong>SyncNet</strong> 与 <strong>Wav2Lip</strong>（<code>arXiv:2008.10010</code>）的两项同步指标：<strong>口型同步误差距离（LSE-D）</strong>与<strong>口型同步置信度（LSE-C）</strong>。它的底层结构很直白：一条 5 帧嘴部裁剪 CNN 提取视觉嵌入 $\mathbf{v}_t \in \mathbb{R}^{D}$，一条 <code>200 ms</code> MFCC CNN 提取音频嵌入 $\mathbf{a}_t \in \mathbb{R}^{D}$，通过对比学习把同步音画拉近、错位音画推远（典型帧率 $f_v = 25\ \mathrm{FPS}$）。</p>
@@ -739,7 +743,7 @@ window.MathJax = {
 <p>怎样把整数帧移 $s^*$ 细化到亚毫秒级？设局部抛物线 $f(\delta) = a\delta^2 + b\delta + c$ 过谷底相邻三点 $(-1, d_{-1})$、$(0, d_0)$ 与 $(+1, d_{+1})$（简记 $d_k = d(s^*+k)$）。代入三点得 $c = d_0$、$b = (d_{+1} - d_{-1})/2$、$a = (d_{-1} - 2d_0 + d_{+1})/2$；令导数 $f'(\delta^*) = 2a\delta^* + b = 0$，解出 $\delta^* = -b/(2a)$ 便导出亚帧细化<a class="eq-ref" href="#eq-18-7">式 (18-7)</a>：</p>
 <p id="eq-18-7" class="equation-anchor">$$\delta^* = \frac{d(s^*-1) - d(s^*+1)}{2\bigl(d(s^*-1) - 2d(s^*) + d(s^*+1)\bigr)}, \qquad \hat{\Delta}_{\mathrm{sync}} = -\frac{s^* + \delta^*}{f_v}\times 1000\ \mathrm{ms} \tag{18-7}$$</p>
 <p><strong>负号验算与退化自检</strong>：为什么<a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 带着负号？取第 <code>10</code> 帧张嘴（$t_{\mathrm{vid}} = 400\ \mathrm{ms}$）、第 <code>13</code> 帧才出声（$t_{\mathrm{aud}} = 520\ \mathrm{ms}$），于是 $\mathbf{v}_{10} \approx \mathbf{a}_{10+3}$ 锁定 $s^* = +3$。</p>
-<p>而物理提前量 $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = 400 - 520 = -120\ \mathrm{ms} = -3 \times 40\ \mathrm{ms}$，负号精确把正偏移折算为声音滞后！无噪完全对齐时 $s^*=0, \mathrm{LSE\text{-}D}=0$；静态或无关嘴型曲线拉平、$\mathrm{LSE\text{-}C} \to 0$。</p>
+<p>而物理提前量 $\Delta_{\mathrm{sync}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} = 400 - 520 = -120\ \mathrm{ms} = -3 \times 40\ \mathrm{ms}$，负号精确把正偏移折算为声音滞后！<a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 仅在内点局部严格凸条件 $d(s^*-1) + d(s^*+1) > 2 d(s^*)$ 下成立；遇平坦或边界曲线时，代码将 $\delta^*$ 回退至 $0$ 并钳位在 $[-0.5, 0.5]$。无噪对齐时 $s^*=0, \mathrm{LSE\text{-}D}=0$；静态或无关嘴型曲线拉平、$\mathrm{LSE\text{-}C} \to 0$。</p>
 <p>实验 <code>E18-02</code> 在 $4.8\ \mathrm{s}$、$25\ \mathrm{FPS}$ 的单位球面唇音嵌入上验证了三类工况：零偏移对齐时 $\mathrm{LSE\text{-}D} = 0.0$、$\mathrm{LSE\text{-}C} = 1.4062$；音频滞后 $3$ 帧加噪后，搜索锁定 $s^* = 3$ 并给出 $\hat{\Delta}_{\mathrm{sync}} = -119.83\ \mathrm{ms}$，误差仅 $0.17\ \mathrm{ms}$。</p>
 <p>此时滞后加噪组的距离为 $\mathrm{LSE\text{-}D} = 0.2977$、置信度仍达 $\mathrm{LSE\text{-}C} = 1.1015$；而在完全无关的随机嘴型下，$\mathrm{LSE\text{-}D}$ 飙升至 $1.3664$，$\mathrm{LSE\text{-}C}$ 塌陷至 $0.0313$。</p>
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures/fig78_ch17_lipsync_itu_bt1359.png" title="点击查看原尺寸图"><img alt="图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示" src="../figures/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示</figcaption></figure>
@@ -786,6 +790,7 @@ window.MathJax = {
 <li><strong>隐式关键点翘曲与 VAE 局部修补</strong>：把静态参考照片当成一块橡皮泥，由音频预测稀疏关键点位移来拉扯嘴唇与眼神（<code>LivePortrait / Ditto</code>），或只遮住下半张脸做单步隐空间补画（<code>MuseTalk</code>）——<strong>单卡 <code>30+ FPS</code> 实时</strong>，代价是大幅转头或换背景受限。</li>
 <li><strong>2D 视频像素 DiT 与混合流式扩散</strong>：直接用视频扩散变换器从噪声生成整帧像素（<code>EMO / Hallo3 / Live Avatar</code>），连发丝、肩膀、衣褶和背景光影一并画活——<strong>上限最逼真</strong>，但需要块自回归蒸馏与双锚点强制才能压进实时与长程不崩脸。</li>
 </ul>
+<p>按阶段拆解延迟与保真权衡：3DGS 管线典型消耗约 <code>40 ms</code> 音频窗、<code>5～10 ms</code> MLP 混合形状预测与约 <code>11 ms</code> 的 <code>90 FPS</code> 高斯光栅化，虽极快但发丝与衣物动力学偏弱；而单步 DiT 如 <code>AvatarForcing</code> 付出 <code>480 ms</code>（12 帧）前瞻加 <code>34 ms</code> 去噪与 VAE 解码，以约 <code>514 ms</code>（<code>0.51 s</code>）启动延迟换取完整光影与发丝保真。</p>
 <p>为了方便读者按场景直接拍板选型，我们将 2024～2026 年的 15 个代表系统按上述三条技术路线拆成三张 5 行精简对照子表（每表附一句选型决策口诀）：</p>
 <p><strong>子表 1：3D 网格 / 3DGS 与隐式关键点实时路线（5 模型）</strong></p>
 <blockquote>
@@ -939,7 +944,7 @@ window.MathJax = {
 <p id="eq-18-9" class="equation-anchor">$$\mathbf{e}_t = (1 - \alpha)\,\mathbf{e}_{t-1} + \boldsymbol{\varepsilon}_t = \sum_{j=1}^{t} (1 - \alpha)^{t-j}\,\boldsymbol{\varepsilon}_j \tag{18-9}$$</p>
 <p>由于各步噪声独立零均值（交叉项期望为零），对<a class="eq-ref" href="#eq-18-9">式 (18-9)</a> 求二阶矩并展开分母 $1 - (1-\alpha)^2 = 2\alpha - \alpha^2$，套用公比 $r = (1-\alpha)^2 \lt  1$ 的等比级数求和公式：</p>
 <p id="eq-18-10" class="equation-anchor">$$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{18-10}$$</p>
-<p><strong>退化极限自检</strong>：令 $\alpha \to 0^+$，等比级数各项均趋于 $1$，<a class="eq-ref" href="#eq-18-10">式 (18-10)</a> 精确退化回<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 的无界线性方差 $t\sigma^2$。只要存在温和的锚点拉回 $\alpha > 0$，误差均方根便在无限时长下锁定于有界常数 $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$。</p>
+<p><strong>退化极限自检</strong>：令 $\alpha \to 0^+$，等比级数各项均趋于 $1$，<a class="eq-ref" href="#eq-18-10">式 (18-10)</a> 精确退化回<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 的无界线性方差 $t\sigma^2$。反之令 $\alpha \to 1^-$，虽可将稳态误差压至最小 $\sigma_\infty \to \sigma$ 彻底消除漂移，但会把头姿与微表情死死锁死在第 0 帧而丧失表现力。只要取温和拉回 $\alpha > 0$，误差均方根便锁定于有界常数 $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$。</p>
 <p>在实验 <code>E18-04</code> 中，我们执行 $60\ \mathrm{s}$（$1{,}500$ 帧、$\sigma = 0.025$、$\alpha = 0.18$、64 次蒙特卡洛试验）的长程仿真：开环自回归末帧 RMS 漂移至 <strong><code>1.0049</code></strong>（贴合解析值 <code>0.9682</code>），而双锚点方案在 1,500 帧处稳稳锁死在 <strong><code>0.0446</code></strong>（解析平稳极限 <code>0.0437</code>），长程漂移幅度压低 <strong><code>22.51×</code></strong>。</p>
 <h3 id="sec-18-2-3">18.2.3 同名双论文严格消歧：<code>Avatar Forcing</code> (<code>2601.00664</code>) vs. <code>AvatarForcing</code> (<code>2603.14331</code>)</h3>
 <p>2026 年初社区在短短两个月内出现了两篇几乎完全同名、但研究机构、核心痛点与技术路线截然不同的重要工作。为防止科研引用、架构选型与复现实验发生混同，此处设立专表严格消歧：</p>
@@ -1262,7 +1267,8 @@ window.MathJax = {
 <p>从信号处理视角看，接触检测的核心挑战是强低频干扰下的微弱高频瞬态检出：谐波减速器与伺服电机按机械转速持续辐射低频嗡鸣（典型集中于 $60\sim 800\ \mathrm{Hz}$），能量常比接触声高出 $30\ \mathrm{dB}$ 以上；而固体硬碰撞持续仅 $\Delta t \approx 1\ \mathrm{ms}$，由时频测不准原理必然铺展成 $2\sim 8\ \mathrm{kHz}$ 宽带弹性应力波。同理，向水杯倒水时剩余空气柱 $L_{\mathrm{air}}$ 缩短，四分之一波长共振音高 $f \approx c/(4 L_{\mathrm{air}})$ 随之持续爬升。</p>
 <p>构建一套仅需 $10\ \mathrm{ms}$ 因果短帧（帧移 $5\ \mathrm{ms}$、采样率 $16\ \mathrm{kHz}$）的纯 NumPy 接触瞬态检测器只需三步。首先，对第 $\ell$ 帧加汉宁窗做实数 FFT，仅在高频接触带 $\mathcal{K}_{\mathrm{hf}} = \{k \mid f_k \ge f_c\}$（取 $f_c = 2{,}000\ \mathrm{Hz}$）内统计对数平均功率，物理隔绝低频电机噪声：</p>
 <p id="eq-18-16" class="equation-anchor">$$E_{\mathrm{hf}}[\ell] = 10\log_{10}\!\left(\frac{1}{|\mathcal{K}_{\mathrm{hf}}|}\sum_{k \in \mathcal{K}_{\mathrm{hf}}} \bigl|X[k, \ell]\bigr|^2 + \varepsilon\right) \tag{18-16}$$</p>
-<p>为减弱尖峰对基线的影响，先在开头的校准帧上计算中位数与中位绝对偏差（MAD）。正态总体的 MAD 约为标准差的 0.6745 倍，因此乘 1.4826 得到一致尺度估计，有限样本仍有偏差。代码对分母设置 0.25 dB 下限，以处理基线几乎不变的情况。</p>
+<p>$10\ \mathrm{ms}$ 汉宁窗对应的频率间隔为 $\Delta f = 1/0.01\ \mathrm{s} = 100\ \mathrm{Hz}$，将截止频率 $f_c = 2\ \mathrm{kHz}$ 置于第 $k = 20$ 号频点——高出 $255\ \mathrm{Hz}$ 伺服三次谐波逾 $17$ 个频点，配合汉宁窗 $-18\ \mathrm{dB/oct}$ 的旁瓣滚降，可从频谱根部截断低频泄漏。</p>
+<p>为减弱尖峰对基线的影响，<a class="eq-ref" href="#eq-18-17">式 (18-17)</a> 的中位数与中位绝对偏差（MAD）均在开头静音校准前缀 $\mathcal{B}$ 上求取。正态总体的 MAD 约为标准差的 $0.6745$ 倍，故乘 $1.4826$ 得到一致尺度估计；代码并以 $\tilde{\sigma}_{\mathrm{rob}} = \max(1.4826\,\mathrm{MAD}_{\mathcal{B}},\,0.25\ \mathrm{dB})$ 设置下限，防止近乎静止的基线触发除零放大。</p>
 <p id="eq-18-17" class="equation-anchor">$$\tilde{\sigma}_{\mathrm{rob}} = 1.4826 \cdot \mathrm{median}\!\left(\bigl|E_{\mathrm{hf}} - \mathrm{median}(E_{\mathrm{hf}})\bigr|\right), \qquad z[\ell] = \frac{E_{\mathrm{hf}}[\ell] - \mathrm{median}(E_{\mathrm{hf}})}{\tilde{\sigma}_{\mathrm{rob}}} \tag{18-17}$$</p>
 <p>最后，对越过门限 $z[\ell] \ge z_{\mathrm{th}}$ 的连通活跃段，高通滤出高频波形 $x_{\mathrm{hf}}[n]$ 并计算四阶峰度（Kurtosis）与持续时间 $D_{\mathrm{ev}}$：</p>
 <p id="eq-18-18" class="equation-anchor">$$\kappa_{\mathrm{hf}} = \frac{\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^4}{\left(\frac{1}{N}\sum_{n=0}^{N-1} x_{\mathrm{hf}}[n]^2\right)^2} \tag{18-18}$$</p>
@@ -1308,6 +1314,8 @@ window.MathJax = {
 </ul>
 <p>把这一制动过程写成一般运动学闭式解：记声学采帧、端侧检测、控制总线、高层推理与未中断动作块残余延迟之和为总反应时间 $t_{\mathrm{react}}$（单位 $\mathrm{s}$）。以恒定初速度 $v_0 \ge 0$ 匀速前冲 $t_{\mathrm{react}}$ 后施加最大制动减速度 $a_{\mathrm{brake}} > 0$，总停车距离为：</p>
 <p id="eq-18-19" class="equation-anchor">$$t_{\mathrm{react}} = t_{\mathrm{frame}} + t_{\mathrm{det}} + t_{\mathrm{bus}} + t_{\mathrm{llm}} + t_{\mathrm{chunk}}, \qquad d_{\mathrm{stop}}(v_0) = \underbrace{v_0\,t_{\mathrm{react}}}_{d_{\mathrm{react}}} + \underbrace{\frac{v_0^2}{2\,a_{\mathrm{brake}}}}_{d_{\mathrm{decel}}} \tag{18-19}$$</p>
+<p>将<a class="eq-ref" href="#eq-18-19">式 (18-19)</a> 按 $t_{\mathrm{react}}$ 反解，得到最大允许反应时间 $t_{\mathrm{react}}^{\max} = d_{\mathrm{clear}}/v_0 - v_0/(2 a_{\mathrm{brake}})$。在接近上限速 $v_0 = 0.65\ \mathrm{m/s}$、$d_{\mathrm{clear}} = 0.15\ \mathrm{m}$、$a_{\mathrm{brake}} = 2.5\ \mathrm{m/s^2}$ 下，$t_{\mathrm{react}}^{\max} \approx 100.8\ \mathrm{ms}$。</p>
+<p>这一数值揭示了安全急停追求 <code>&lt;100 ms</code> 反应红线的物理由来；若计入制动扭矩线性建压时间 $t_{\mathrm{ramp}}$，还须追加 $\frac{1}{2}v_0 t_{\mathrm{ramp}}$ 滑行距。</p>
 <p>反过来，若安全规范要求 $d_{\mathrm{stop}}(v) \le d_{\mathrm{clear}}$，则最大安全接近速度 $v_{\max}$ 满足一元二次方程 $\frac{1}{2 a_{\mathrm{brake}}}v^2 + t_{\mathrm{react}}\,v - d_{\mathrm{clear}} = 0$。两边同乘 $2 a_{\mathrm{brake}}$ 得 $v^2 + 2 a_{\mathrm{brake}} t_{\mathrm{react}}\,v - 2 a_{\mathrm{brake}} d_{\mathrm{clear}} = 0$，取唯一非负求根解：</p>
 <p id="eq-18-20" class="equation-anchor">$$v_{\max} = -a_{\mathrm{brake}}\,t_{\mathrm{react}} + \sqrt{\bigl(a_{\mathrm{brake}}\,t_{\mathrm{react}}\bigr)^2 + 2\,a_{\mathrm{brake}}\,d_{\mathrm{clear}}} = a_{\mathrm{brake}}\left(\sqrt{t_{\mathrm{react}}^2 + \frac{2\,d_{\mathrm{clear}}}{a_{\mathrm{brake}}}} - t_{\mathrm{react}}\right) \tag{18-20}$$</p>
 <p><strong>退化极限自检</strong>：当 $t_{\mathrm{react}} \to 0$ 时，<a class="eq-ref" href="#eq-18-20">式 (18-20)</a> 精确退化为经典匀减速公式 $v_{\max} = \sqrt{2 a_{\mathrm{brake}} d_{\mathrm{clear}}}$。</p>
@@ -1316,6 +1324,7 @@ window.MathJax = {
 <p><strong><code>SocialVLA</code></strong>（<code>arXiv:2610.02360</code>）根据最早达到置信条件的反应异步发出暂停请求。下面用另一种<strong>教学模型</strong>比较多模态和单通道触发。按贝叶斯公式，模态 $c$ 的后验几率除以先验几率得到似然比 $\mathrm{LR}_c = \frac{p_c/(1-p_c)}{\pi_0/(1-\pi_0)}$。若两种类别下各模态分别条件独立，总似然比是三者乘积，取对数后每项要减去先验对数几率 $\ln\frac{\pi_0}{1-\pi_0}$。</p>
 <p id="eq-18-21" class="equation-anchor">$$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c(t)}{1 - p_c(t)} - \ln\frac{\pi_0}{1 - \pi_0}\right) \ge \theta_{\mathrm{hold}} \tag{18-21}$$</p>
 <p>模拟中对数似然比达到门限 $\theta_{\mathrm{hold}}$ 时发出请求。<code>E18-11</code> 在 <code>25 FPS</code> 的示例序列中，多模态请求在 <strong><code>240.0 ms</code></strong> 触发，纯口头 ASR 在 <strong><code>560.0 ms</code></strong> 触发，相差 <strong><code>320.0 ms</code></strong>。若两条路径的后续延迟和减速过程相同，按 <code>0.35 m/s</code> 匀速估算，反应阶段的位移相差 <strong><code>11.20 cm</code></strong>。</p>
+<p><a class="eq-ref" href="#eq-18-21">式 (18-21)</a> 的可证伪失效边界在于条件独立假设：若车间突响巨声或相机受撞，会在安全无险的零假设 $H_0$ 下同时诱发用户的声学惊呼 $g$ 与视觉退缩 $v$，使可加对数似然比重复计分并推高误停率，除非对跨模态相关性引入折减系数。</p>
 <figure id="fig-79" class="book-figure"><a class="figure-original" href="../figures/fig79_ch17_audiovla_multiclock_control.png" title="点击查看原尺寸图"><img alt="图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络" src="../figures/fig79_ch17_audiovla_multiclock_control.png" /></a><figcaption>图79 具身 Audio-VLA &gt;2 kHz 接触微瞬态检测（峰度 κ=10.37 与 z≈30 清晰标定）及 假设反应时间 65 ms 的本地制动运动学包络</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-79">图 79</a></strong> 请按 <code>(a) → (b)</code> 三步把握接触触觉检测与急停制动安全线：</p>
 <ol>
@@ -1415,7 +1424,7 @@ window.MathJax = {
 </tbody>
 </table></div>
 <blockquote>
-<p>💡 <strong>做题建议</strong>：每道题下方均配有折叠版<strong>思考提示</strong>与<strong>“提示 / 关键一步 / 最终答案”三级折叠</strong>。建议先遮住解答，用纸笔算出关键量级，再展开核对，并用终端一键复现验证。</p>
+<p>💡 <strong>做题建议</strong>：每道题下方均配有<strong>“提示 / 关键一步 / 最终答案”三级折叠</strong>。建议先遮住解答，用纸笔算出关键量级，再展开核对，并用终端一键复现验证。</p>
 </blockquote>
 <p><a id="e18-01"></a></p>
 <h4 id="e18-01-heading">E18-01：[热身 · 纸笔] ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用</h4>
@@ -1466,12 +1475,12 @@ $$</p>
 <li>工况 C：完全无关的随机嘴型。</li>
 </ul>
 <p>（1）对照仿真输出，汇总三者的最佳整数偏移 $s^*$、抛物线亚帧恢复提前量 $\hat{\Delta}_{\mathrm{sync}}$、最小距离 $\mathrm{LSE\text{-}D}$ 与置信裕度 $\mathrm{LSE\text{-}C}$。</p>
-<p>（2）假设某次检测在谷底测得三点距离为 $D(+2) = 0.72$、$D(+3) = 0.30$、$D(+4) = 0.70$，请手算<a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 的亚帧偏移校正量 $\delta$ 与恢复毫秒值 $\hat{\Delta}_{\mathrm{sync}}$，并阐明为何单独依赖高 $\mathrm{LSE\text{-}C}$ 存在线上盲点。</p>
+<p>（2）假设某次检测在谷底测得三点距离为 $d(+2) = 0.72$、$d(+3) = 0.30$、$d(+4) = 0.70$，请手算<a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 的亚帧偏移校正量 $\delta$ 与恢复毫秒值 $\hat{\Delta}_{\mathrm{sync}}$，并阐明为何单独依赖高 $\mathrm{LSE\text{-}C}$ 存在线上盲点。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
 <li>先核对正负号约定：当音频滞后 $3$ 帧时，要把音频向左拉回 $3$ 帧（索引 $t + s$ 中 $s^* = +3$）才能对齐画面，换算为 BT.1359 音频提前量则带负号：$\hat{\Delta}_{\mathrm{sync}} = -(s^* + \delta) \cdot T_v$。</li>
-<li><a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 的分子是左右两邻点之差 $D(s^*-1) - D(s^*+1)$，分母是二阶曲率 $2[D(s^*-1) - 2D(s^*) + D(s^*+1)]$；右侧更低意味着真正谷底偏向右侧一点点。</li>
+<li><a class="eq-ref" href="#eq-18-7">式 (18-7)</a> 的分子是左右两邻点之差 $d(s^*-1) - d(s^*+1)$，分母是二阶曲率 $2[d(s^*-1) - 2d(s^*) + d(s^*+1)]$；右侧更低意味着真正谷底偏向右侧一点点。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -1515,7 +1524,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>零偏移时音画嵌入完全重合，最小距离归零而中位距离达 $1.4062$，置信裕度最高。滞后 $3$ 帧工况的谷底锁定在 $s^* = +3$，经亚帧抛物线插值恢复为 $-119.83\ \mathrm{ms}$，与真实滞后 $-120\ \mathrm{ms}$ 仅差 $0.17\ \mathrm{ms}$；随机嘴型的距离曲线几乎平坦，$\mathrm{LSE\text{-}C}$ 跌至 $0.0313$。</p>
-<p>（2）将 $D(2) = 0.72$、$D(3) = 0.30$、$D(4) = 0.70$ 代入<a class="eq-ref" href="#eq-18-7">式 (18-7)</a>：</p>
+<p>（2）将 $d(2) = 0.72$、$d(3) = 0.30$、$d(4) = 0.70$ 代入<a class="eq-ref" href="#eq-18-7">式 (18-7)</a>：</p>
 <p>$$
 \delta = \frac{0.72 - 0.70}{2(0.72 - 2 \times 0.30 + 0.70)} = \frac{0.02}{2 \times 0.82} = \frac{0.02}{1.64} \approx +0.0122\ \mathrm{frames}.
 $$</p>
@@ -1553,8 +1562,8 @@ $$</p>
 <p><strong>ZOH 陈旧度三指标</strong>：$25\ \mathrm{Hz}$ 对应帧周期 $T_k = 40.0\ \mathrm{ms}$，令均匀陈旧时间 $\tau_{\mathrm{stale}} = \eta T_k$（$\eta \sim \mathcal{U}(0, 1)$），依次算出：</p>
 <ul>
 <li>平均群延迟：$\mathbb{E}[\tau_{\mathrm{stale}}] = T_k / 2 = 20.0\ \mathrm{ms}$；</li>
-<li>未补偿真实均方根陈旧度：$\sqrt{\mathbb{E}[\tau_{\mathrm{stale}}^2]} = T_k / \sqrt{3} \approx 23.094\ \mathrm{ms}$；</li>
-<li>去均值抖动标准差（对应脚本 <code>E18-03</code> 输出）：$\sigma_{\mathrm{ZOH}} = \sqrt{\mathrm{Var}(\tau_{\mathrm{stale}})} = T_k / \sqrt{12} \approx 11.547\ \mathrm{ms}$。</li>
+<li>未补偿真实均方根陈旧度（对应 <code>lip_zoh_rms_stale_ms</code>）：$\sqrt{\mathbb{E}[\tau_{\mathrm{stale}}^2]} = T_k / \sqrt{3} \approx 23.094\ \mathrm{ms}$；</li>
+<li>去均值抖动标准差（对应 <code>lip_zoh_std_stale_ms</code>）：$\sigma_{\mathrm{ZOH}} = \sqrt{\mathrm{Var}(\tau_{\mathrm{stale}})} = T_k / \sqrt{12} \approx 11.547\ \mathrm{ms}$。</li>
 </ul>
 <p>（2）在 $2.0\ \mathrm{s}$ 测试段上重采样至 $90\ \mathrm{Hz}$ 网格的实测对比如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（重采样策略 / 前瞻延迟）"><table>
@@ -1911,7 +1920,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>卡扣真值起点为 0.800 s，首个完整分析窗的右端为 0.805 s。表中的 0.795 s 仅用于离线对齐。<a class="fig-ref" href="#fig-79">图 79</a>(a) 标注的 48 kHz 是硬件示意，本实验用 16 kHz 采样。</p>
-<p>（2）<strong>为何改用中位数与 MAD</strong>：若接触事件占据相当一段帧数（如长达 $445\ \mathrm{ms}$ 的持续打滑），常规样本均值与标准差会被异常高能帧大幅拉高，导致“事件自己抬高阈值把自己漏报”。中位数与 $1.4826 \times \mathrm{MAD}$ 具备高达 $50\%$ 的崩溃点，其中常数 $1.4826 \approx 1 / \Phi^{-1}(0.75)$ 使其在正态分布下随样本量增大而趋近 $\sigma$。此外，本文<a class="eq-ref" href="#eq-18-18">式 (18-18)</a> 与<a class="fig-ref" href="#fig-79">图 79</a>(a) 统一采用<strong>原始峰度</strong>（高斯值为 $3.0$），与第 19 章常见工具库输出的超额峰度相差常数 $3$。</p>
+<p>（2）<strong>为何改用中位数与 MAD</strong>：若在整段信号上做全局统计，长达 $445\ \mathrm{ms}$ 的持续打滑占去 $2.56\ \mathrm{s}$ 总长的 $17.4\%$，会大幅拉高全局均值与标准差导致“事件抬高阈值掩盖自身”。即便代码仅在因果静音前缀（<code>0–0.405 s</code>）上校准，中位数与 $1.4826 \times \mathrm{MAD}$ 仍保有高达 $50\%$ 的崩溃点，可抵御开机咔嗒声与伺服瞬态尖峰。</p>
+<p>其中常数 $1.4826 \approx 1 / \Phi^{-1}(0.75)$ 使估计量在正态总体下随样本量增大趋近 $\sigma$。此外，本文<a class="eq-ref" href="#eq-18-18">式 (18-18)</a> 与<a class="fig-ref" href="#fig-79">图 79</a>(a) 统一采用<strong>原始峰度</strong>（高斯值为 $3.0$），与第 19 章常见工具库输出的超额峰度相差常数 $3$。</p>
 <p>⚠️ <strong>常见错误陷阱</strong>：看到事件 2 的 $z \approx 29$ 与事件 1 的 $z \approx 30$ 几乎一样大，就误以为单靠能量门限 $z$ 能区分撞击和打滑——实际上必须联合“持续时长 + 高频峰度 $\kappa_{\mathrm{hf}}$”才能分清二者。</p>
 <p>🔧 <strong>工程启示</strong>：本例验证离线片段分类。评估实时性还需按采样时钟记录校准、补洞和整段分类所需的等待时间。</p>
 <p>💻 <strong>零 GPU 复现</strong>：<code>.venv/bin/python -m codes.chapters.ch18.chapter18_experiments</code>（查看 <code>E18-09</code> 输出）。</p>
@@ -2134,7 +2144,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_safety-watermarking-privacy.html">← 第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

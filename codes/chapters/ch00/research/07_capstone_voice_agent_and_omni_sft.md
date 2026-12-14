@@ -71,6 +71,8 @@ EOF
 
 ### 2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（`[C-隔离环境复现配方]`）
 
+外部 API 调用通常耗时 1～4 秒。下方 `voice_agent_mcp.py` 串联 WebRTC、`Silero VAD v5`、`Smart-Turn v3`、§2.3 的 `PhantomRollbackController` 与异步 Remote MCP。
+
 先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。
 
 接线示例需要适配器。生成回复时分配唯一 `item_id`，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 `played_ms`。播放端也要拦截过期的 `filler_generation`。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。
@@ -314,6 +316,8 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
+> **Pipecat 帧流适配与时间戳截断说明**：在上方 `main()` 拓扑中，`BargeInFenceProcessor` 位于 `llm` 上游，因此可第一时间拦截 `StartInterruptionFrame` 与入队垫话，但看不到 `llm` 下游流式吐出的 `LLMTextFrame` 回复分片，且 `agg.assistant()` 位于 `transport.output()` 之后。生产落地须在 `llm` 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 `item_id` 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。
+
 ### 2.3 幻影上下文回滚与客户端 AEC / 打断闭环（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
 流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、`E21-09` / CLI `E21-05`）。将下方模块保存为 `phantom_rollback.py`（供 §2.2 导入），也可直接在根 `.venv` 零依赖执行 `python phantom_rollback.py` 验收回滚载荷：
@@ -427,6 +431,8 @@ if __name__ == "__main__":
 客户端封堵三类回声陷阱（JS 源码见 [HB-04](04_serving_edge_and_voice_agents.md) §7.3）：**Chromium Bug 687574** 经 `MediaStreamAudioDestinationNode` 接隐藏且 `muted=false` 的 `<audio>` 恢复 AEC3 参考；**iOS** 设 `.playAndRecord` + `.voiceChat` + `.defaultToSpeaker` 并前 1.5 s 渐强；**蓝牙 HFP** 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。
 
 ### 2.4 双声道取证、四层 QA 与前缀缓存核账（`[C-隔离环境复现配方]`）
+
+服务端日志看不到下行传输与客户端播放缓冲。需在端侧录制双声道音频（`Ch0=用户上行`，`Ch1=助手下行`），并运行下方 Tier-0 CPU 审计脚本（已装 `soundfile` 时优先调用，否则回退标准库 `wave`）。
 
 用 20 ms 帧对齐上行消回声后麦克风和下行播放两路。每个非回馈语段需要一次独立响应。教学例按先后顺序消耗回复起点，超过 2500 ms 的间隔仍计入样本并阻止放行，缺失回复同样阻止放行。先按线性插值对未舍入间隔求分位，再逐项判定。空值表示未测。时长启发式无法识别意图或并发任务归属，实机需用标注事件复核。
 
@@ -722,6 +728,8 @@ if __name__ == "__main__":
     print(json.dumps(report, indent=2))
 ```
 
+> **重叠语音 `300～400 ms` 盲区提醒**：在 `audit_samples` 中，时长落在 `300～400 ms` 开区间内的重叠用户语音既不触发 `is_backchannel`（`150～300 ms`），也不触发 `is_true_barge_in`（`>= 400 ms`），因此不会计入回馈词误停或真打断停播统计，但仍会写入 `user_ends` 并要求 `handoff_gate` 匹配一次新回复。生产 QA 应对该灰区单独落盘并结合意图标签复核，避免仅靠时长阈值造成假阴性。
+
 将脚本接入四层 QA：Tier 1 每次 PR（`< 30 s`）单测回滚与围栏；Tier 2 每夜用 WAV + 本地 Kokoro/Moonshine 跑 `pytest-timeout`；Tier 3 发版前注 `tc netem` 2%～5% 丢包分测回馈词与真打断；Tier 4 线上对齐双声道、OTel 与 `cached_tokens`。
 
 ### 2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）
@@ -868,7 +876,7 @@ if __name__ == "__main__":
 > | MCP 报连接拒绝或返回 `"timeout"` | 确认终端 1 已启动本地 MCP Server 且 `.env` 中 `MCP_SERVER_URL` 包含完整 `/mcp` 路径后缀，放宽 `timeout` 前先用 `curl` 探活 |
 > | 助手播音 200 ms 即自打断，且 `erle_db < 20 dB` | 浏览器直接输出 WebAudio 绕过了 AEC3（Chromium Bug 687574）；按 [HB-04](04_serving_edge_and_voice_agents.md) §7.3 补隐藏 `<audio>` 路由，或先戴耳机隔离验证 |
 > | `backchannel_fir >= 0.05`（说“嗯/对”即误停播） | 检查 `SileroVADAnalyzer` 是否把 `stop_secs` 调过大或遗漏挂载 `LocalSmartTurnAnalyzerV3` 语义轮次停止策略 |
-> | 打断后下一轮助手坚称念完或旧 MCP 结果插播 | 核对 `BargeInFenceProcessor` 是否位于 `agg.user()` 之后、是否把客户端 `played_ms` 传入 `on_user_barge_in` 并同步递增 `fence.gen` |
+> | 打断后下一轮助手坚称念完或旧 MCP 结果插播 | 核对 `BargeInFenceProcessor` 拦截与 `llm` 下游回复组装器是否正确绑定 `item_id`、是否把客户端 `played_ms` 或 TTS 词级时间戳传入 `on_user_barge_in` 并同步递增 `fence.gen` |
 > | 多轮账单飙升且 `cache_hit_ratio < 0.80` | 检查 `STATIC_PROMPT` 是否在每轮动态拼入当前时间或临时状态，导致前缀缓存连续击穿并诱发 $O(K^2)$ 全价重算 |
 
 ---
@@ -1150,6 +1158,8 @@ swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
   --merge_lora true --output_dir output/qwen25_omni_merged
 ```
 
+> **版本子目录解析与 Talker 权重回拼桥接**：第一，`ms-swift` 默认把检查点写入带版本前缀的子目录（如 `output/stage1_aligner/v0-*/checkpoint-N`），不会自动生成 `checkpoint-best`，进入 Stage 2 YAML 或执行 `swift export --adapters` 前须先解析实际最优目录或建立软链。第二，因 Stage 1/2 均导出 `ENABLE_AUDIO_OUTPUT=0`，导出的 `output/qwen25_omni_merged` 仅含 Thinker 权重、未含 Talker 与 Token2Wav 分片（见 [HB-03](03_training_sft_and_rl_recipes.md) §2.4）；若要在 §3.4 以 `vllm serve --omni` 启用全双工语音输出，须先把原基座 `Qwen/Qwen2.5-Omni-7B` 的 Talker 与 Token2Wav 权重回拼进合并目录，否则仅能以纯 Thinker 文本理解模式部署。
+
 用下方验证脚本核对双语 MER 提升与纯文本留存（要求文本退化 `<= 1.5 pp`）：
 
 ```python
@@ -1378,7 +1388,7 @@ if __name__ == "__main__":
 
 ### 3.4 生产量化部署：云端 FP8 服务与端侧回退（`[C-隔离环境复现配方]`）
 
-通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动：
+通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动；若启用下方 `--omni` 语音输出，确认 `output/qwen25_omni_merged` 已按 §3.2 桥接说明回拼基座 Talker 与 Token2Wav 分片（仅需文本理解时移除 `--omni` 即可）：
 
 ```bash
 # 云端 A：vLLM-Omni FP8 服务 + Prometheus SLO 探测（TTFA p95 > 400 ms 告警）
@@ -1406,6 +1416,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 > | Stage 2 训练完成后音频投影器对齐收益归零 | 核对 YAML 中 `model:` 是否指向 `output/stage1_aligner`，避免错指回原始基座导致 Stage 1 权重被静默覆盖 |
 > | 微调后双语 MER 改善但纯文本逻辑退化超 `1.5 pp` | 检查 `dataset` 是否漏配 `commercial_text_replay_500.jsonl`，确保文本回放比例稳定在 $\rho_{\mathrm{txt}} \approx 0.50$ 帕累托膝点 |
 > | 红线 4 亮红灯（`ser_drop_pp > 2.0` 或声码器蜂鸣） | 核对量化范围是否误将声码器末层压至 `INT4`（须保 `FP16`/`FP32`）或对连续音频编码器启了 `W4A4`（可用 Lab 6 面板 `6A` 对照） |
+> | `swift export` 找不到 `checkpoint-best` 或 `vllm serve --omni` 缺 Talker 报错 | 先解析 `ms-swift` 版本子目录 `v0-*/checkpoint-N` 并建软链；因训练期设 `ENABLE_AUDIO_OUTPUT=0` 仅导出了 Thinker，须回拼原基座 Talker/Token2Wav 分片或切回纯 Thinker 文本模式 |
 > | 云端 `vllm serve` OOM 或 `TTFA p95 > 400 ms` | 检查是否漏传 `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching`，或并发路数超出单卡 HBM 容量墙 |
 
 ---

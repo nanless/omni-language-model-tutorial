@@ -1,9 +1,9 @@
 """Backward-compatible facade for Chapter 15 spatial-array & generative-SE bridge kernels.
 
 Monolith decomposition (zero numerical changes):
-    - ``beamforming_oa.py``   : §15.1–§15.3 ULA DSB/MVDR vs. codec phase, Iwamoto OPD, OA, Gen-SE & Miipher-2
-    - ``foa_ambix_so3.py``    : §15.4 & §15.6.1 AmbiX FOA, active intensity DOA, SO(3) Wigner-D & binaural
-    - ``hearing_aid_comb.py`` : §15.5.3, §15.6.2–§15.6.3, §15.7 SING, <5 ms comb wall, Semantic Hearing & selector
+    - ``beamforming_oa.py``   : §15.1–§15.2 ULA DSB/MVDR vs. codec phase, Iwamoto OPD, OA, Gen-SE & Miipher-2
+    - ``foa_ambix_so3.py``    : §15.3.1–§15.3.2 & §15.4.1 AmbiX FOA, active intensity DOA, SO(3) Wigner-D & binaural
+    - ``hearing_aid_comb.py`` : §15.3.3, §15.4.2–§15.4.3, §15.5.1 SING, <5 ms comb wall, Semantic Hearing & selector
 
 All previously exported symbols and internal helpers remain directly importable from this module.
 """

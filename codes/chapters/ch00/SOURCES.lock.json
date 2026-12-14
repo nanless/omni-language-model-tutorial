@@ -853,7 +853,7 @@
     },
     {
       "id": "C2-01",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "QwenLM/Qwen2.5-Omni",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen2.5-Omni",
@@ -879,7 +879,7 @@
     },
     {
       "id": "C2-02",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "QwenLM/Qwen3-Omni",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen3-Omni",
@@ -905,7 +905,7 @@
     },
     {
       "id": "C2-03",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "OpenBMB/MiniCPM-V",
       "org": "OpenBMB / ModelBest",
       "url": "https://github.com/OpenBMB/MiniCPM-V",
@@ -932,7 +932,7 @@
     },
     {
       "id": "C2-04",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "zai-org/GLM-4-Voice",
       "org": "Zhipu AI (Z.ai)",
       "url": "https://github.com/zai-org/GLM-4-Voice",
@@ -959,7 +959,7 @@
     },
     {
       "id": "C2-05",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "MoonshotAI/Kimi-Audio",
       "org": "Moonshot AI",
       "url": "https://github.com/MoonshotAI/Kimi-Audio",
@@ -986,7 +986,7 @@
     },
     {
       "id": "C2-06",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio",
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "C2-07",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio2",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio2",
@@ -1038,7 +1038,7 @@
     },
     {
       "id": "C2-08",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "stepfun-ai/Step-Audio-R1",
       "org": "StepFun",
       "url": "https://github.com/stepfun-ai/Step-Audio-R1",
@@ -1064,7 +1064,7 @@
     },
     {
       "id": "C2-09",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "XiaomiMiMo/MiMo-Audio",
       "org": "Xiaomi MiMo",
       "url": "https://github.com/XiaomiMiMo/MiMo-Audio",
@@ -1089,7 +1089,7 @@
     },
     {
       "id": "C2-10",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "NVIDIA/audio-flamingo",
       "org": "NVIDIA Research",
       "url": "https://github.com/NVIDIA/audio-flamingo",
@@ -1112,7 +1112,7 @@
     },
     {
       "id": "C2-11",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "NVIDIA/personaplex",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA/personaplex",
@@ -1137,7 +1137,7 @@
     },
     {
       "id": "C2-13",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "ictnlp/LLaMA-Omni2",
       "org": "ICT CAS",
       "url": "https://github.com/ictnlp/LLaMA-Omni2",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "C2-14",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "mistralai/mistral-common",
       "org": "Mistral AI",
       "url": "https://github.com/mistralai/mistral-common",
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "C2-15",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "inclusionAI/Ming",
       "org": "Ant Group / Inclusion AI",
       "url": "https://github.com/inclusionAI/Ming",
@@ -1216,7 +1216,7 @@
     },
     {
       "id": "C2-16",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "meituan-longcat/LongCat-Flash-Omni",
       "org": "Meituan LongCat",
       "url": "https://github.com/meituan-longcat/LongCat-Flash-Omni",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "C2-17",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "fixie-ai/ultravox",
       "org": "Fixie.ai",
       "url": "https://github.com/fixie-ai/ultravox",
@@ -1269,7 +1269,7 @@
     },
     {
       "id": "C2-18",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "bytedance/SALMONN",
       "org": "ByteDance / Tsinghua",
       "url": "https://github.com/bytedance/SALMONN",
@@ -1294,7 +1294,7 @@
     },
     {
       "id": "C2-19",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "VITA-MLLM/Freeze-Omni",
       "org": "Tencent / VITA-MLLM",
       "url": "https://github.com/VITA-MLLM/Freeze-Omni",
@@ -1321,7 +1321,7 @@
     },
     {
       "id": "C2-20",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "gpt-omni/mini-omni2",
       "org": "gpt-omni",
       "url": "https://github.com/gpt-omni/mini-omni2",
@@ -1348,7 +1348,7 @@
     },
     {
       "id": "C2-21",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "huggingface.co/microsoft/Phi-4-multimodal-instruct",
       "org": "Microsoft",
       "url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "C2-22",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "google-deepmind/gemma",
       "org": "Google DeepMind",
       "url": "https://github.com/google-deepmind/gemma",
@@ -1400,7 +1400,7 @@
     },
     {
       "id": "C2-23",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "baichuan-inc/Baichuan-Omni-1.5",
       "org": "Baichuan Inc.",
       "url": "https://github.com/baichuan-inc/Baichuan-Omni-1.5",
@@ -1425,7 +1425,7 @@
     },
     {
       "id": "C2-24",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "OpenMOSS/MOSS-Speech",
       "org": "Fudan OpenMOSS",
       "url": "https://github.com/OpenMOSS/MOSS-Speech",
@@ -1452,7 +1452,7 @@
     },
     {
       "id": "C2-25",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "facebookresearch/seamless_communication",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/seamless_communication",
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "C2-26",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "QwenAudio/Fun-Audio-Chat",
       "org": "Alibaba FunAudioLLM / QwenAudio",
       "url": "https://github.com/QwenAudio/Fun-Audio-Chat",
@@ -1505,7 +1505,7 @@
     },
     {
       "id": "C2-27",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "xiaomi-research/dasheng-lm",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/dasheng-lm",
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "C2-28",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "xiaomi-research/midashenglm-gen",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/midashenglm-gen",
@@ -1559,7 +1559,7 @@
     },
     {
       "id": "C2-29",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "xiaomi-research/midashenglm-spatial",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/midashenglm-spatial",
@@ -1586,7 +1586,7 @@
     },
     {
       "id": "C2-30",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "Liquid4All/liquid-audio",
       "org": "Liquid AI",
       "url": "https://github.com/Liquid4All/liquid-audio",
@@ -1613,7 +1613,7 @@
     },
     {
       "id": "C2-31",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "NVIDIA-NeMo/Speech",
       "org": "NVIDIA",
       "url": "https://github.com/NVIDIA-NeMo/Speech",
@@ -1640,7 +1640,7 @@
     },
     {
       "id": "C2-32",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
       "org": "NVIDIA",
       "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
@@ -1666,7 +1666,7 @@
     },
     {
       "id": "C2-33",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "kyutai-labs/moshivis",
       "org": "Kyutai Labs",
       "url": "https://github.com/kyutai-labs/moshivis",
@@ -1693,7 +1693,7 @@
     },
     {
       "id": "C2-34",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "inclusionAI/Ming-UniAudio",
       "org": "Ant Group / Inclusion AI",
       "url": "https://github.com/inclusionAI/Ming-UniAudio",
@@ -1720,7 +1720,7 @@
     },
     {
       "id": "C2-35",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "OpenMOSS/SpeechGPT-2.0-preview",
       "org": "OpenMOSS (Fudan Univ.)",
       "url": "https://github.com/OpenMOSS/SpeechGPT-2.0-preview",
@@ -1747,7 +1747,7 @@
     },
     {
       "id": "C2-36",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "VITA-MLLM/VITA",
       "org": "VITA MLLM / Tencent",
       "url": "https://github.com/VITA-MLLM/VITA",
@@ -1774,7 +1774,7 @@
     },
     {
       "id": "C2-37",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "Ola-Omni/Ola",
       "org": "Tsinghua Univ. / Tencent Hunyuan / NTU",
       "url": "https://github.com/Ola-Omni/Ola",
@@ -1801,7 +1801,7 @@
     },
     {
       "id": "C2-38",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "infinigence/Infini-Megrez-Omni",
       "org": "Infinigence AI",
       "url": "https://github.com/infinigence/Infini-Megrez-Omni",
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "C2-39",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "kehanlu/DeSTA2.5-Audio",
       "org": "NTU Speech Lab",
       "url": "https://github.com/kehanlu/DeSTA2.5-Audio",
@@ -1855,7 +1855,7 @@
     },
     {
       "id": "C2-40",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "facebookresearch/spiritlm",
       "org": "Meta AI",
       "url": "https://github.com/facebookresearch/spiritlm",
@@ -1882,7 +1882,7 @@
     },
     {
       "id": "C2-41",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "QwenLM/Qwen2-Audio",
       "org": "Alibaba Qwen",
       "url": "https://github.com/QwenLM/Qwen2-Audio",
@@ -1908,7 +1908,7 @@
     },
     {
       "id": "C2-42",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "xzf-thu/Audio-Reasoner",
       "org": "Tsinghua Univ.",
       "url": "https://github.com/xzf-thu/Audio-Reasoner",
@@ -1934,7 +1934,7 @@
     },
     {
       "id": "C2-43",
-      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (42 Canonical Entries)",
+      "category": "Cat 2: Open-Source Omni & Speech-to-Speech Models (46 Canonical Entries)",
       "name": "xiaomi-research/r1-aqa",
       "org": "Xiaomi Research",
       "url": "https://github.com/xiaomi-research/r1-aqa",

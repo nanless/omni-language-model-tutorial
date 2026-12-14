@@ -88,14 +88,14 @@
 | 第 7 章 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md)（关卡 2b） | 8 张 | CLAP、音频问答、情感副语言、声学思维链与可解释性 |
 | 第 8 章 | [`08_music-sfx-av-generation.md`](08_music-sfx-av-generation.md)（关卡 2b） | 8 张 | 音乐与音效生成、原生音视频同步扩散与指令分离 |
 
-### 阶段 3：全双工对话、训练对齐与生产工程（6 篇 · 配图 43 张）
+### 阶段 3：训练对齐、全双工对话与生产工程（6 篇 · 配图 43 张）
 
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
-| 第 11 章 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md)（关卡 2b） | 9 张 | L0～L3 全双工、五态机、语义端点预测与回馈词分辨 |
-| 第 12 章 | [`12_voice-agent-engineering.md`](12_voice-agent-engineering.md)（关卡 1A+2b） | 8 张 | WebRTC/SIP、打断历史回滚、蓝牙窄带与每分钟成本 |
 | 第 9 章 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 4 张 | 音频缩放律、野生语料清洗去重与四模态预训练课程 |
 | 第 10 章 | [`10_sft-preference-and-audio-rl.md`](10_sft-preference-and-audio-rl.md)（关卡 2b+3） | 7 张 | 多模态防遗忘 SFT、DPO/GRPO/GSPO/DiffRO 与 DuplexPO |
+| 第 11 章 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md)（关卡 2b） | 9 张 | L0～L3 全双工、五态机、语义端点预测与回馈词分辨 |
+| 第 12 章 | [`12_voice-agent-engineering.md`](12_voice-agent-engineering.md)（关卡 1A+2b） | 8 张 | WebRTC/SIP、打断历史回滚、蓝牙窄带与每分钟成本 |
 | 第 13 章 | [`13_streaming-serving-edge.md`](13_streaming-serving-edge.md)（关卡 1B+2b+3） | 9 张 | 阶段解耦 Serving、少步蒸馏、三子系统异构量化与端侧 |
 | 第 14 章 | [`14_evaluation-benchmarks-selection.md`](14_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 6 张 | 四条评测红线、同口径 SOTA 矩阵、许可风险与选型树 |
 
@@ -122,7 +122,7 @@
 
 1. **关卡 1A（[第 0 章 §0.1](00_math-foundations.md#sec-0-1)）→ 解锁第 1 章**：仅用实数采样、分贝、点积与香农熵，零复数、零反向传播。
 2. **关卡 1B（[第 0 章 §0.2](00_math-foundations.md#sec-0-2)）→ 解锁第 2 章**：补齐复相量、STFT/梅尔谱、1D 卷积感受野、注意力与一维 RoPE。
-3. **关卡 2a / 2b（第 3～6 章主讲节就地推导，索引见[第 0 章 §0.3.1](00_math-foundations.md#sec-0-3-1)）→ 解锁第 3～13 章**：在第 3 章学 VQ/RVQ/FSQ，在第 4～6 章学延迟模式、3D TMRoPE、CTC 与 OT-CFM，用时即推、零抢跑负担。
+3. **关卡 2a / 2b（第 3～6 章主讲节就地推导，索引见[第 0 章 §0.3.1](00_math-foundations.md#sec-0-3-1)）→ 解锁第 3～14 章**：在第 3 章学 VQ/RVQ/FSQ，在第 4～6 章学延迟模式、3D TMRoPE、CTC 与 OT-CFM，用时即推、零抢跑负担。
 4. **关卡 3（[附录 C](22_appendix-advanced-math.md)）→ 按需查阅**：强化学习方差证明、离散扩散 ELBO、FOA 球谐与海森量化独立收在附录 C，首遍直接跳过即可。
 
 先用下方四行速查表一眼锁定最适合你的轨道，再阅读对应卡片的具体步骤：
@@ -135,6 +135,8 @@
 | 做完 Lab 4，沿[第 11 章](11_full-duplex-dialogue.md)和[§12.1](12_voice-agent-engineering.md#sec-12-1)复盘查单通话 | 用户打断并把订单 A 改成 B，停播并更新主任务代际。 | 还在播 A？同时查播放队列和回调携带的代际。 | A 比 B 晚返回，能念吗？即使 A 查单成功，也应丢弃过期结果。 |
 | 学完关卡 1A，用[§1.4.3](01_problem-definition.md#sec-1-4-3)的反讽语音检验[音频推理](07_audio-understanding-reasoning.md) | 独立异或例中，反讽概率为 25%，只看文字的最优准确率为 75%。 | 超过上限？查说话人泄漏和独立性假设。 | 若反讽概率升到 50% 呢？只看文字准确率降至 50%，与意图的互信息为零。 |
 | 学完[采样](00_math-foundations.md#sec-0-1-1)，检查[§19.3](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3)的鸟鸣 | 将单音改为 6412 Hz，以 8 kHz 直接采样，未滤波的信号折回 1588 Hz。 | 找不到峰？先查抗混叠滤波器。 | 改为 16 kHz 呢？原频率落在通带内。比较识别率前还要固定地点和录音设备，排除混杂。 |
+
+配套四站互动自测与详解见[四站练习指南](../docs/learning-path.md)，命令行可运行 `.venv/bin/python scripts/learning_path.py --quiz`。
 
 | 轨道编号 | 适合人群 | 预计投入 | 核心收获 |
 |---|---|---|---|
@@ -164,13 +166,13 @@
 
 - **第 1 周（打底）**：完成[入门前哨](00a_quickstart.md) → 关卡 1A → [第 1 章](01_problem-definition.md) → 关卡 1B → [第 2 章](02_acoustic-frontends-ssl.md)。
 - **第 2～3 周（编解码与任务）**：通关关卡 2a → [第 3 章](03_neural-codecs-tokenizers.md) → 关卡 2b → [第 4～8 章](04_multistream-omni-architectures.md)（首遍跳过 `[★★]` 小节）。
-- **第 4～5 周（对话、训练与部署）**：依次精读[第 11～12 章](11_full-duplex-dialogue.md) → [第 9 章](09_data-engineering-and-multimodal-pretraining.md) → [第 10～13 章](10_sft-preference-and-audio-rl.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)与[第 5 章 §5.2.5（语码转换）](05_asr-translation-speaker.md#sec-5-2-5)。
+- **第 4～5 周（训练、对话、部署与评测）**：依次精读[第 9～10 章](09_data-engineering-and-multimodal-pretraining.md) → [第 11～12 章](11_full-duplex-dialogue.md) → [第 13～14 章](13_streaming-serving-edge.md)，并联动研读[第 3 章 §3.3.4（中文声调）](03_neural-codecs-tokenizers.md#sec-3-3-4)、[第 5 章 §5.2.5（语码转换）](05_asr-translation-speaker.md#sec-5-2-5)与[§5.3（同声传译）](05_asr-translation-speaker.md#sec-5-3)。
 - **第 6 周（实战闭环）**：配合[附录 A/B](20_appendix-symbols-math.md) 巩固排障，按 [HB-07 毕业实战](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)上线实时 WebRTC Voice Agent 与全模态 LoRA（首遍跳过附录 C）。
 
 ### Track C · DSP / LLM 双背景直通（2～4 周）
 
-- **如果你来自语音 DSP / 麦克风阵列背景**：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～13 章，再读[第 15 章](15_spatial-array-enhancement-bridge.md)无缝衔接《麦克风阵列信号处理》，最后用 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)落地。
-- **如果你来自纯文本 LLM 背景**：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～13 章，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。
+- **如果你来自语音 DSP / 麦克风阵列背景**：扫读第 0 章采样与 STFT/Mel（§0.1.1–0.1.2、§0.2.1–0.2.2），精读卷积、注意力与 RoPE（§0.2.3～0.2.5）；主干直攻第 3～4、6、9～14 章，再读[第 15 章](15_spatial-array-enhancement-bridge.md)无缝衔接《麦克风阵列信号处理》，最后用 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)落地。
+- **如果你来自纯文本 LLM 背景**：扫读第 0 章概率、交叉熵与标准注意力（§0.1.3–0.1.4、§0.2.4），精读采样混叠、STFT/Mel、一维 RoPE（§0.1.1–0.1.2、§0.2.1–0.2.2、§0.2.5）；主干直攻第 1～5、9～14 章与 [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)，重点填补音频带宽截断、KV 带宽墙、声码器 INT4 蜂鸣与声调坍塌等跨界盲区。
 
 ### Track D · 前沿深研与毕业实战（10～14 周）
 
@@ -204,12 +206,12 @@
 - **[第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性](07_audio-understanding-reasoning.md)**：解决“模型听见了却没听懂潜台词”的难题。读完后，你能理解跨模态对齐、反讽语气识别，明白音频思维链为何会越想越错（倒置扩展），并用探针与稀疏自编码器定位幻觉。
 - **[第 8 章 · 音乐、音效、原生音视频生成与指令分离](08_music-sfx-av-generation.md)**：把视角从人声扩展到完整听觉世界。读完后，你能读懂音频 DiT 调制机理、长曲节拍防漂移、原生音视频同步生成，以及按文字或画面提示分离任意音轨的思路。
 
-### 全双工、训练与生产工程篇（第 9 ～ 14 章）
+### 训练、全双工与生产工程篇（第 9 ～ 14 章）
 
-- **[第 11 章 · 全双工对话、轮次预测与自然打断](11_full-duplex-dialogue.md)**：揭秘语音助手如何做到“边听边说、礼貌不抢话、一喊就停”。读完后，你能设计五态全双工对话机，用语义端点替代呆板静音计时，并区分附和词与真实插话。
-- **[第 12 章 · 端到端 Voice Agent 系统工程与成本经济学](12_voice-agent-engineering.md)**：把模型真正搬上电话网和浏览器。读完后，你能对比 WebRTC 与 WebSocket 抗丢包表现、实现按已播毫秒回滚历史、排查蓝牙窄带音质暴跌，并算清每分钟 API 与自建显卡盈亏线。
 - **[第 9 章 · 音频数据工程、数据集治理与多模态预训练](09_data-engineering-and-multimodal-pretraining.md)**：回答“高质量音频语料从哪来、怎么混配才不遗忘文本能力”。读完后，你能搭建多阶段音频清洗去重漏斗，设计文本回放比例与多模态预训练课程。
 - **[第 10 章 · 多模态微调、偏好优化与音频强化学习](10_sft-preference-and-audio-rl.md)**：讲透音频后训练的独特陷阱。读完后，你能处理无填充打包防串音、化解 GRPO 组内全同导致的零方差坍塌、平衡 DiffRO 温度，并用韵律护栏堵住单盯字错率的 reward hacking。
+- **[第 11 章 · 全双工对话、轮次预测与自然打断](11_full-duplex-dialogue.md)**：揭秘语音助手如何做到“边听边说、礼貌不抢话、一喊就停”。读完后，你能设计五态全双工对话机，用语义端点替代呆板静音计时，并区分附和词与真实插话。
+- **[第 12 章 · 端到端 Voice Agent 系统工程与成本经济学](12_voice-agent-engineering.md)**：把模型真正搬上电话网和浏览器。读完后，你能对比 WebRTC 与 WebSocket 抗丢包表现、实现按已播毫秒回滚历史、排查蓝牙窄带音质暴跌，并算清每分钟 API 与自建显卡盈亏线。
 - **[第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署](13_streaming-serving-edge.md)**：把几十亿参数塞进有限显存并跑出高并发。读完后，你能画清 Prefill 与 Decode 阶段的 Roofline 瓶颈，应用阶段解耦与 2 步流匹配蒸馏，并按三子系统异构量化守住声码器音质。
 - **[第 14 章 · 数据集、定量榜单、评测红线与系统选型验收](14_evaluation-benchmarks-selection.md)**：帮你练就识别水分榜单与法律雷区的火眼金睛。读完后，你能执行四条评测红线，在同口径前沿矩阵上做多目标权衡，并按四层许可审计做出稳妥的商业选型。
 
@@ -257,14 +259,14 @@
 | 第 7 章 `07_audio-understanding-reasoning.md` | 图 35～39、图 110～112（8 张） | CLAP 相似度矩阵、音频问答流、情感混淆矩阵、思维链倒置扩展、探针与 AudioSAE 干预 |
 | 第 8 章 `08_music-sfx-av-generation.md` | 图 40～44、图 113～115（8 张） | AdaLN-Zero DiT、直线流 vs 弯曲扩散、双 CFG 前沿、长曲漂移、音画同步与双轨提示分离 |
 
-### 第 9～14 章：全双工、数据、RL 与生产工程（43 张）
+### 第 9～14 章：数据、RL、全双工与生产工程（43 张）
 
 | 所在文档 | 图号范围（数量） | 视觉主题与读图抓手 |
 |---|---|---|
-| 第 11 章 `11_full-duplex-dialogue.md` | 图 45～49、图 116～118、图 150（9 张） | 人类 200 ms 间隔、L0～L3、五态状态机、回声消除环与 VAP 热力图、回馈词与 TDM |
-| 第 12 章 `12_voice-agent-engineering.md` | 图 50～53、图 119～121、图 149（8 张） | 双脑代际围栏、V2V 延迟瀑布、WebRTC UDP vs TCP 队头阻塞、丢包 PLC、回滚与成本曲线 |
 | 第 9 章 `09_data-engineering-and-multimodal-pretraining.md` | 图 54～55、图 122、图 148（4 张） | 野生音频清洗漏斗、五阶段课程、防串音块对角打包掩码与防遗忘文本回放动力学 |
 | 第 10 章 `10_sft-preference-and-audio-rl.md` | 图 56～58、图 57b、图 123～124、图 151（7 张） | 音频 RL 谱系、GRPO vs GSPO 路由稳态、DiffRO 跳过声码器直传与 DuplexPO 关键窗口 |
+| 第 11 章 `11_full-duplex-dialogue.md` | 图 45～49、图 116～118、图 150（9 张） | 人类 200 ms 间隔、L0～L3、五态状态机、回声消除环与 VAP 热力图、回馈词与 TDM |
+| 第 12 章 `12_voice-agent-engineering.md` | 图 50～53、图 119～121、图 149（8 张） | 双脑代际围栏、V2V 延迟瀑布、WebRTC UDP vs TCP 队头阻塞、丢包 PLC、回滚与成本曲线 |
 | 第 13 章 `13_streaming-serving-edge.md` | 图 59～64、图 125～127（9 张） | Roofline 瓶颈、解耦 Serving 与 SM 切分、三子系统异构量化、少步蒸馏、剪枝与端侧滑动 KV |
 | 第 14 章 `14_evaluation-benchmarks-selection.md` | 图 65～68、图 128～129（6 张） | 四条评测红线、文本归一化偏差、代理指标反转、跨任务前沿、四层许可风险与选型决策树 |
 
@@ -336,14 +338,14 @@
 | 第 7 章 | 6 | 警报/雨声混合场景、前后时序翻转与犹豫/兴奋情绪线索 | [第 7 章](07_audio-understanding-reasoning.md) · [`ch07 清单`](../codes/chapters/ch07/audio/MANIFEST.json) |
 | 第 8 章 | 6 | 和弦与打击乐混合音轨盲分离，以及音画同步对比 | [第 8 章](08_music-sfx-av-generation.md) · [`ch08 清单`](../codes/chapters/ch08/audio/MANIFEST.json) |
 
-#### 3. 全双工对话、弱网通话、数据清洗、RL 与端侧量化（5 章 · 32 段）
+#### 3. 数据清洗、RL、全双工对话、弱网通话与端侧量化（5 章 · 32 段）
 
 | 章节 | 段数 | 你能听见的典型现象 | 对应正文与清单 |
 |---|---:|---|---|
-| 第 11 章 | 10 | 立体声全双工：1.2 s 冷场、犹豫误切、回馈词保流/误停与回声自打断 | [第 11 章](11_full-duplex-dialogue.md) · [`ch11 清单`](../codes/chapters/ch11/audio/MANIFEST.json) |
-| 第 12 章 | 6 | 蓝牙 HFP / 电话窄带擦音消失、5% 丢包爆音修复与回声泄漏 | [第 12 章](12_voice-agent-engineering.md) · [`ch12 清单`](../codes/chapters/ch12/audio/MANIFEST.json) |
 | 第 9 章 | 4 | 野生杂音削波 vs. Emilia 清洗对比；8 代合成数据递归塌缩成单调平声 | [第 9 章](09_data-engineering-and-multimodal-pretraining.md) · [`ch09 清单`](../codes/chapters/ch09/audio/MANIFEST.json) |
 | 第 10 章 | 4 | 单 WER reward hacking 机械腔 vs. 韵律守卫；GRPO 路由抖动 vs. GSPO 平稳 | [第 10 章](10_sft-preference-and-audio-rl.md) · [`ch10 清单`](../codes/chapters/ch10/audio/MANIFEST.json) |
+| 第 11 章 | 10 | 立体声全双工：1.2 s 冷场、犹豫误切、回馈词保流/误停与回声自打断 | [第 11 章](11_full-duplex-dialogue.md) · [`ch11 清单`](../codes/chapters/ch11/audio/MANIFEST.json) |
+| 第 12 章 | 6 | 蓝牙 HFP / 电话窄带擦音消失、5% 丢包爆音修复与回声泄漏 | [第 12 章](12_voice-agent-engineering.md) · [`ch12 清单`](../codes/chapters/ch12/audio/MANIFEST.json) |
 | 第 13 章 | 8 | 声码器 INT4 金属电流蜂鸣、W4A4 擦音发糊与 2 步扩散坍缩 | [第 13 章](13_streaming-serving-edge.md) · [`ch13 清单`](../codes/chapters/ch13/audio/MANIFEST.json) |
 
 #### 4. 前沿专题：空间声场、扩散、安全、具身与垂直声学（5 章 · 36 段）
@@ -355,6 +357,8 @@
 | 第 17 章 | 8 | 局部拼接伪造、高频对抗扰动、环境提示注入与不可察觉水印 | [第 17 章](17_safety-watermarking-privacy.md) · [`ch17 清单`](../codes/chapters/ch17/audio/MANIFEST.json) |
 | 第 18 章 | 4 | 视觉节拍驱动的唇形滞后 120 ms、机械臂接触滑移与车间语音急停 | [第 18 章](18_embodied-av-avatars-gui-agents.md) · [`ch18 清单`](../codes/chapters/ch18/audio/MANIFEST.json) |
 | 第 19 章 | 10 | 普通话四声拉平坍塌、口吃阻塞、呼吸音、高频鸟鸣混叠与轴承故障异响 | [第 19 章](19_clinical-neuro-and-scientific-acoustics.md) · [`ch19 清单`](../codes/chapters/ch19/audio/MANIFEST.json) |
+
+除上述 112 段合成对照外，仓库另收录 9 段独立真人朗读切片（见[真人语音清单](../assets/audio/real_voice/MANIFEST.json)），完整信号核验脚本与离线配对盲听协议见[试听资产核对指南](../docs/audio-listening.md)。
 
 ---
 
@@ -374,7 +378,7 @@
 
 **中文版和英文版怎么配合使用最高效？**
 
-每篇文档顶部都有一键中英切换栏，全书 25 篇主文档、8 篇手册、158 张图与 6 个实验室保持逐节、逐公式、逐题编号同步。日常精读概念和推导建议看中文版，遇到需要写论文、读上游英文源码或查专业缩写时，切到英文版或查阅[附录 A 双语词典](20_appendix-symbols-math.md)即可精准对应。
+每篇文档顶部都有一键中英切换栏，全书 25 篇主文档、8 篇手册、158 张图与 6 个实验室保持逐节、逐公式、逐题编号同步。日常精读概念和推导建议看中文版，遇到需要写论文、读上游英文源码或查专业缩写时，切到英文版，或查阅[附录 A 双语词典](20_appendix-symbols-math.md)与[151 词双语术语表](../docs/glossary.md)即可精准对应。
 
 **不同论文里的 WER、MOS、UTMOS 分数能直接比高低吗？**
 

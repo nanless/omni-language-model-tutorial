@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -500,8 +500,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -544,12 +544,12 @@ window.MathJax = {
 <tr>
 <td><strong>算法与架构工程师主干</strong></td>
 <td>§16.1 → §16.2（连续潜空间与 $\sigma$-VAE/LSD/非对称 VAE）→ §16.3（离散扩散、块扩散与 VRPO）→ §16.5</td>
-<td>首遍可跳过 §16.4 [★★] 与附录 C §22.2</td>
+<td>首遍可跳过 §16.4 [★★] 与<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a></td>
 </tr>
 <tr>
 <td><strong>前沿研究者全章深读</strong></td>
 <td>全章通读，结合 <code>E16-01</code>～<code>E16-14</code> 与 6 段试听音频复核所有闭式界</td>
-<td>按需联动第 10 章 §10.3、第 13 章 §13.4 与附录 C §22.2</td>
+<td>按需联动<a href="10_sft-preference-and-audio-rl.html#sec-10-3">第 10 章 §10.3</a>、<a href="13_streaming-serving-edge.html#sec-13-4">第 13 章 §13.4</a>与<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -726,15 +726,15 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p>$$-\ln \mathcal{N}(\mathbf{z}_t; \boldsymbol{\mu}_t, 0.25\,\mathbf{I}_4) = \frac{4}{2}\ln(2\pi \times 0.25) + \frac{0.18}{2 \times 0.25} = 2\ln(1.5708) + 0.36 \approx 0.9032 + 0.36 = 1.2632\ \mathrm{nats}$$</p>
 <p>再看停滞抄写与动态推进的通量差：按论文式 (8)，通量项的作用对象是<strong>高斯均值</strong> $\boldsymbol{\mu}_t$ 而非梅尔帧预测 $\boldsymbol{\gamma}_t$。若相邻两帧真实梅尔谱的 $L_1$ 距离平均为 $\Delta = 3.456$，偷懒模型直接令 $\boldsymbol{\mu}_t = \mathbf{y}_{t-1}^{\mathrm{gt}}$，则逐帧通量 $\|\boldsymbol{\mu}_t - \mathbf{y}_{t-1}^{\mathrm{gt}}\|_1 = 0.0$；而忠实跟踪动态演化的模型逐帧通量约 $3.456$，求和后取负号使动态预测的这一项损失更小（实验 <code>E16-02</code> 精确核验了这两项数值）。</p>
 <h4 id="sec-3">3. 零跳步数学推导：对角高斯变分头、KL 正则与 MELLE 复合损失</h4>
-<p>在离散帧步 $t \in \{0, \dots, T-1\}$，因果 Transformer 输出隐状态 $\mathbf{e}_t \in \mathbb{R}^{d}$，线性头映射出对角高斯的均值与对数方差，随后借助重参数化技巧完成可微随机采样：</p>
-<p id="eq-16-2" class="equation-anchor">$$\bigl[\boldsymbol{\mu}_t,\; \ln\boldsymbol{\sigma}_t^2\bigr] = \mathbf{W}_G \mathbf{e}_t + \mathbf{b}_G, \qquad \mathbf{z}_t = \boldsymbol{\mu}_t + \boldsymbol{\sigma}_t \odot \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \tag{16-2}$$</p>
+<p>在离散帧步 $t \in \{0, \dots, T-1\}$，因果 Transformer 输出隐状态 $\mathbf{h}_t \in \mathbb{R}^{d}$，线性头映射出对角高斯的均值与对数方差，随后借助重参数化技巧完成可微随机采样：</p>
+<p id="eq-16-2" class="equation-anchor">$$\bigl[\boldsymbol{\mu}_t,\; \ln\boldsymbol{\sigma}_t^2\bigr] = \mathbf{W}_G \mathbf{h}_t + \mathbf{b}_G, \qquad \mathbf{z}_t = \boldsymbol{\mu}_t + \boldsymbol{\sigma}_t \odot \boldsymbol{\epsilon}, \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}) \tag{16-2}$$</p>
 <p>采样后的潜向量 $\mathbf{z}_t$ 经轻量线性映射得到预细化梅尔帧 $\boldsymbol{\gamma}_t$，再经残差后处理网络（PostNet）输出最终预测 $\hat{\mathbf{y}}_t$。</p>
 <p>MELLE 与标准 VAE（Kingma 与 Welling，2014）最关键的一处分歧就在<strong>先验的选法</strong>：标准 VAE 令 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{0}, \mathbf{I})$，把潜变量拉向原点；MELLE 则把先验中心直接架在当前帧真实梅尔谱 $\mathbf{y}_t^{\mathrm{gt}}$ 上。MELLE 论文 §3.3 的原话是：</p>
 <blockquote>
 <p>Unlike Kingma and Welling (2014), which selects $p(\mathbf{z}_t)$ as a standard normal distribution, we define $p(\mathbf{z}_t)$ as $\mathcal{N}(\mathbf{y}_t, \mathbf{I})$.</p>
 </blockquote>
 <p>也就是说 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{y}_t^{\mathrm{gt}}, \mathbf{I})$，且潜维度取成与梅尔谱相同的 $D$。KL 项的语义因此从“把潜变量拉向原点”变成“把潜变量拉向目标帧本身”，这正是论文称之为 optimization shortcut 的那层含义。</p>
-<p>对任意对角高斯预测分布 $q_\theta(\mathbf{z}_t \mid \mathbf{e}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ 与先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{m}_p, \sigma_p^2\mathbf{I})$，逐帧负对数似然与解析 KL 散度展开如下：</p>
+<p>对任意对角高斯预测分布 $q_\theta(\mathbf{z}_t \mid \mathbf{h}_t) = \mathcal{N}(\boldsymbol{\mu}_t, \operatorname{diag}(\boldsymbol{\sigma}_t^2))$ 与先验 $p(\mathbf{z}_t) = \mathcal{N}(\mathbf{m}_p, \sigma_p^2\mathbf{I})$，逐帧负对数似然与解析 KL 散度展开如下：</p>
 <p id="eq-16-3" class="equation-anchor">$$\begin{aligned}
 \mathcal{L}_{\mathrm{NLL}}(\mathbf{z}_t) &= -\ln \prod_{d=1}^{D} \frac{1}{\sqrt{2\pi\sigma_{t,d}^2}}\exp\!\left(-\frac{(z_{t,d} - \mu_{t,d})^2}{2\sigma_{t,d}^2}\right) = \frac{1}{2}\sum_{d=1}^{D}\left(\ln(2\pi) + \ln\sigma_{t,d}^2 + \frac{(z_{t,d} - \mu_{t,d})^2}{\sigma_{t,d}^2}\right), \\
 D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left(\ln\frac{\sigma_p^2}{\sigma_{t,d}^2} + \frac{\sigma_{t,d}^2 + (\mu_{t,d} - m_{p,d})^2}{\sigma_p^2} - 1\right)
@@ -798,7 +798,9 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <h4 id="sec-3-2">3. 零跳步数学推导：$\sigma$-VAE、VibeVoice 3200 倍步长链与逐 token 扩散头</h4>
 <p><strong>$\sigma$-VAE 编码与噪声管半径</strong>。记连续编码器输出均值为 $\boldsymbol{\mu}_\phi(\mathbf{x})_t \in \mathbb{R}^{64}$。与常规 VAE 学习每个样本专属的 $\boldsymbol{\sigma}_\phi(\mathbf{x})_t$ 不同，$\sigma$-VAE 从预设零均值高斯分布抽取全局或帧级噪声尺度 $\sigma \sim \mathcal{N}(0, C_\sigma^2)$（取幅值 $|\sigma|$），构造带噪潜表示：</p>
 <p id="eq-16-5" class="equation-anchor">$$\mathbf{z}_t = \boldsymbol{\mu}_\phi(\mathbf{x})_t + |\sigma| \odot \boldsymbol{\epsilon}_t, \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{64}) \tag{16-5}$$</p>
-<p>为便于手算，§16.4.2 改用固定注入尺度 $\sigma_{\mathrm{inj}}$。在线性模型中，它必须严格高于稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$，且不超过给定信息率所允许的上界 $\sigma_{\max}$。<a class="eq-ref" href="#eq-16-5">式 (16-5)</a> 的随机尺度不必逐次落在这个区间内。</p>
+<p>为何常规 VAE 容易方差坍缩？当 KL 权重 $\beta_{\mathrm{KL}}$ 较小时，重建均方误差随 $\mathcal{O}(\sigma_\phi^2)$ 下降，而 KL 势垒 $\beta_{\mathrm{KL}}\ln(1/\sigma_\phi)$ 仅呈对数增长。优化器因而把 $\sigma_\phi$ 压近于零，抹去了保护自回归展开的噪声管。</p>
+<p>按全期望公式，<a class="eq-ref" href="#eq-16-5">式 (16-5)</a> 的随机尺度满足 $\mathbb{E}[\sigma^2] = C_\sigma^2$ 与 $\mathbb{E}[|\sigma|] = C_\sigma\sqrt{2/\pi}$。将 §16.4.2 中的固定方差 $\sigma_{\mathrm{inj}}^2$ 换为 $\mathbb{E}[\sigma^2] = C_\sigma^2$，岭收缩因子保持同形 $\gamma = \sigma_z^2 / (\sigma_z^2 + C_\sigma^2)$，同时让骨干见识从近干净到约 $2C_\sigma$ 的连续噪声谱。</p>
+<p>为便于手算，§16.4.2 改用固定注入尺度 $\sigma_{\mathrm{inj}}$。在线性模型中，它须严格高于稳定下界 $\sigma_{\min} = \sigma_z\sqrt{\max(a + \eta - 1, 0)}$，且不超给定信息率上界 $\sigma_{\max}$；<a class="eq-ref" href="#eq-16-5">式 (16-5)</a> 的单次随机抽样不必逐次落在该区间内。</p>
 <p>实验 <code>E16-03</code> 在 8 维 120 步轨迹上测得 $\sigma_{\min} = 0.1414$。无 $\sigma$-VAE 时闭环特征值 $\lambda_{\mathrm{cl}} = 1.04$，末帧 RMS 爆炸至 <strong><code>12.6183</code></strong>；启用 $\sigma_{\mathrm{inj}} = 0.35$ 后特征值收缩为 $0.8353$，末帧 RMS 稳压在 <strong><code>0.0944</code></strong>（误差压缩约 <strong><code>133.7×</code></strong>，图中四舍五入标为 <code>134×</code>）；而推高至 $\sigma_{\mathrm{inj}} = 2.0$ 时，单维容量骤降至 <strong><code>0.0849 bits/dim</code></strong>，可传递的信息很少。</p>
 <figure id="fig-72" class="book-figure"><a class="figure-original" href="../figures/fig72_ch15_sigma_vae_posterior.png" title="点击查看原尺寸图"><img alt="图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图对比无噪声、噪声不足与 sigma=0.35 稳态收敛（误差压缩 134 倍），右图展示失稳区、VibeVoice 等安全设计走廊与后验坍缩模糊区" src="../figures/fig72_ch15_sigma_vae_posterior.png" /></a><figcaption>图72 连续潜空间自回归暴露偏差漂移与 sigma-VAE 噪声注入稳定窗口：左图对比无噪声、噪声不足与 sigma=0.35 稳态收敛（误差压缩 134 倍），右图展示失稳区、VibeVoice 等安全设计走廊与后验坍缩模糊区</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-72">图 72</a></strong> 请按 <code>(a) → (b)</code> 三步把握连续 AR 的稳定护栏：</p>
@@ -859,9 +861,9 @@ D_{\mathrm{KL}}\!\bigl(q_\theta \,\|\, p\bigr) &= \frac{1}{2}\sum_{d=1}^{D}\left
 <h4 id="sec-3-3">3. 零跳步数学推导：连续 Mimi-VAE、LSD 流映射方程与高温采样</h4>
 <p><strong>第一，连续 Mimi-VAE 训练目标</strong>。沿用 Mimi 的因果 SEANet 与嵌入式因果 Transformer 骨干，仅将量化瓶颈替换为对角高斯潜变量（零离散码本），综合时域、多分辨率频谱、对抗 Hinge、特征匹配与轻量 KL 正则五项损失训练：</p>
 <p id="eq-16-9" class="equation-anchor">$$\mathcal{L}_{\mathrm{VAE}} = \lambda_t \mathcal{L}_t(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_f \mathcal{L}_f(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_{\mathrm{adv}}\mathcal{L}_{\mathrm{adv}}(\hat{\mathbf{x}}) + \lambda_{\mathrm{feat}}\mathcal{L}_{\mathrm{feat}}(\mathbf{x}, \hat{\mathbf{x}}) + \lambda_{\mathrm{KL}}\mathcal{L}_{\mathrm{KL}} \tag{16-9}$$</p>
-<p><strong>第二，线性流匹配与 LSD 双时间流映射（衔接第 13 章 §13.4）</strong>。在噪声 $\mathbf{x}_0 = \boldsymbol{\epsilon}$ 与目标帧 $\mathbf{x}_1 = \mathbf{z}_t$ 之间建立条件流 $\mathbf{x}_\tau = (1-\tau)\boldsymbol{\epsilon} + \tau \mathbf{z}_t$，瞬时条件速度为 $\mathbf{z}_t - \boldsymbol{\epsilon}$。</p>
+<p><strong>第二，线性流匹配与 LSD 双时间流映射（衔接<a href="13_streaming-serving-edge.html#sec-13-4">第 13 章 §13.4</a>）</strong>。在噪声 $\mathbf{x}_0 = \boldsymbol{\epsilon}$ 与目标帧 $\mathbf{x}_1 = \mathbf{z}_t$ 之间建立条件流 $\mathbf{x}_\tau = (1-\tau)\boldsymbol{\epsilon} + \tau \mathbf{z}_t$，瞬时条件速度为 $\mathbf{z}_t - \boldsymbol{\epsilon}$。</p>
 <p>初学者可以把下面两行方程想成<strong>直飞航班与中转联程</strong>：第一条“半群自洽律”要求“从北京飞上海、再从上海飞东京”的落地位置，必须等于“北京直飞东京”；第二条“拉格朗日时间导数方程”要求航班在任意终点时刻的瞬时航向，必须贴合当地风速场 $\mathbf{b}_{\tau_{\mathrm{dst}}}$。</p>
-<p>与第 13 章 §13.4 的 MeanFlow 需计算雅可比向量积（JVP）不同，<strong>LSD</strong> 直接参数化任意两时刻 $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}})$ 间的流映射 $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$，使其同时满足这两条物理约束：</p>
+<p>与<a href="13_streaming-serving-edge.html#sec-13-4">第 13 章 §13.4</a>的 MeanFlow 需计算雅可比向量积（JVP）不同，<strong>LSD</strong> 直接参数化任意两时刻 $(\tau_{\mathrm{src}}, \tau_{\mathrm{dst}})$ 间的流映射 $f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t)$，使其同时满足这两条物理约束：</p>
 <p id="eq-16-10" class="equation-anchor">$$\begin{aligned}
 f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{mid}}, \mathbf{h}_t),\; \tau_{\mathrm{mid}}, \tau_{\mathrm{dst}}, \mathbf{h}_t\Big) &= f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t), \\
 \frac{\partial}{\partial \tau_{\mathrm{dst}}}\, f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t) &= \mathbf{b}_{\tau_{\mathrm{dst}}}\!\bigl(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}, \mathbf{h}_t),\; \mathbf{h}_t\bigr)
@@ -949,7 +951,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <h4 id="sec-3-4">3. Seed-TTS-Eval 同口径定量对照（遵循八要素与评测红线）</h4>
-<p>按照全书评测八要素口径，下表汇总 <strong>Seed-TTS-Eval</strong> 上连续潜空间旗舰与离散/非自回归基线的已核验公开数据（完整协议见第 14 章 §14.4）。英文 WER 由 <code>Whisper-large-v3</code> 评估，中文 CER 由 <code>Paraformer-zh</code> 评估，<code>SIM-o</code> 为微调 <code>WavLM-large</code> 相对原始提示的余弦相似度：</p>
+<p>按照全书评测八要素口径，下表汇总 <strong>Seed-TTS-Eval</strong> 上连续潜空间旗舰与离散/非自回归基线的已核验公开数据（完整协议见<a href="14_evaluation-benchmarks-selection.html#sec-14-4">第 14 章 §14.4</a>与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §2.3</code></a>）。英文 WER 由 <code>Whisper-large-v3</code> 评估，中文 CER 由 <code>Paraformer-zh</code> 评估，<code>SIM-o</code> 为微调 <code>WavLM-large</code> 相对原始提示的余弦相似度：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（模型（参数与架构范式） / test-en WER (%) / SIM-o）"><table>
 <thead>
 <tr>
@@ -1006,7 +1008,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>跨报告归一化口径说明</strong>：表中带 <code>*</code> 项为不同开源仓库在略有差异的 ASR 文本归一化脚本下的同测口径（详见第 14 章 §14.3 文本归一化陷阱）；此外，表内客观 <code>WER/SIM-o</code> 属于代理指标，不能直接等同于真人盲听自然度，且 VibeVoice 的核心优势在于长达 <strong>90 分钟多人对话连贯性</strong>而非单短句打榜。从中仍可清晰看出：无 Tokenizer 连续方案 <strong>VoxCPM2</strong> 在中英 <code>SIM-o</code>（$0.795 / 0.753$）上全面追平乃至反超真人参考基准，同时原生输出 $48\ \mathrm{kHz}$ 音频，验证了取消离散 VQ 后音色保真度的结构红利。</p>
+<p><strong>跨报告归一化口径说明</strong>：表中跨报告数据来自不同开源仓库在略有差异的 ASR 文本归一化脚本下的评测口径（详见<a href="14_evaluation-benchmarks-selection.html#sec-14-3">第 14 章 §14.3</a>文本归一化陷阱）；此外，表内客观 <code>WER/SIM-o</code> 属于代理指标，不能直接等同于真人盲听自然度，且 VibeVoice 的核心优势在于长达 <strong>90 分钟多人对话连贯性</strong>而非单短句打榜。从中仍可清晰看出：无 Tokenizer 连续方案 <strong>VoxCPM2</strong> 在中英 <code>SIM-o</code>（$0.795 / 0.753$）上全面追平乃至反超真人参考基准，同时原生输出 $48\ \mathrm{kHz}$ 音频，验证了取消离散 VQ 后音色保真度的结构红利。</p>
 </blockquote>
 <h3 id="sec-16-2-5">16.2.5 连续潜空间路线的失效边界</h3>
 <blockquote>
@@ -1030,7 +1032,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <blockquote>
 <p><strong>⚠️ 扩散时间轴方向提醒（避免与 §16.2.3 混淆）</strong></p>
 <ul>
-<li><strong>§16.2.3 连续流匹配（OT-CFM / LSD）</strong>：$\tau = 0$ 是纯噪声，$\tau = 1$ 是干净数据，推理沿 $\tau: 0 \to 1$ 前进。</li>
+<li><strong>§16.2.3 连续流匹配（OT-CFM / LSD）</strong>：$\tau = 0$ 是纯噪声，$\tau = 1$ 是干净数据，推理沿 $\tau: 0 \to 1$ 前进；而前文 §16.2.2 <a class="eq-ref" href="#eq-16-7">式 (16-7)</a> 的 DDPM 扩散头已沿用 $\tau: 0 \to 1$ 加噪惯例。</li>
 <li><strong>本节吸收态离散扩散（MDLM / LLaDA）</strong>：遵循前向加噪惯例，$\tau = 0$ 是洁净 token，$\tau = 1$ 是全掩码态 $[\mathrm{M}]$，留存概率 $\bar{\alpha}_\tau$ 从 $1$ 单调降至 $0$；<strong>反向生成推理沿 $\tau: 1.0 \to 0.0$ 推进</strong>，与<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>及<a class="fig-ref" href="#fig-133">图 133</a> 完全一致。</li>
 </ul>
 </blockquote>
@@ -1041,7 +1043,9 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </ol>
 <h4 id="sec-3-5">3. 零跳步数学推导：吸收态前向核、连续时间 ELBO 与并行置信度重掩码</h4>
 <p>设干净离散 token 序列为 $\mathbf{x}_0 = (x_{0,1}, \dots, x_{0,L}) \in \mathcal{V}^L$，扩充吸收掩码态 $[\mathrm{M}]$ 得到词表 $\mathcal{V}_{\mathrm{M}} = \mathcal{V} \cup \{[\mathrm{M}]\}$。</p>
-<p><strong>独立坐标吸收态马尔可夫前向核</strong>。在扩散时间 $\tau \in (0, 1]$，每个 token 以留存概率 $\bar{\alpha}_\tau$ 保持原值，以掩码概率 $1 - \bar{\alpha}_\tau$ 落入吸收态 $[\mathrm{M}]$：</p>
+<p><strong>独立坐标吸收态马尔可夫前向核</strong>。从连续时间马尔可夫链出发，定义单坐标吸收速率生成元 $\mathbf{Q}_\tau = \sigma(\tau)\mathbf{Q}_{\mathrm{abs}}$，其中 $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top - \mathbf{I}$ 满足负幂等关系 $\mathbf{Q}_{\mathrm{abs}}^2 = -\mathbf{Q}_{\mathrm{abs}}$，故 $k \ge 1$ 时有 $\mathbf{Q}_{\mathrm{abs}}^k = (-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$。</p>
+<p>令累积噪声积分 $\bar{\sigma}(\tau) = \int_0^\tau \sigma(s)\,\mathrm{d}s$ 且 $\bar{\alpha}_\tau = e^{-\bar{\sigma}(\tau)}$，矩阵指数闭合为 $\mathbf{P}_{0\to\tau} = \exp(\bar{\sigma}(\tau)\mathbf{Q}_{\mathrm{abs}}) = \bar{\alpha}_\tau\mathbf{I} + (1-\bar{\alpha}_\tau)\mathbf{1}\mathbf{e}_{[\mathrm{M}]}^\top$。</p>
+<p>代入吸收态单位向量可见 $\mathbf{e}_{[\mathrm{M}]}^\top\mathbf{P}_{0\to\tau} = \mathbf{e}_{[\mathrm{M}]}^\top$，这确认 $[\mathrm{M}]$ 是吸收不动点，并零近似导出前向边缘分布：</p>
 <p id="eq-16-13" class="equation-anchor">$$q(\mathbf{x}_\tau \mid \mathbf{x}_0) = \prod_{i=1}^{L} q(x_{\tau,i} \mid x_{0,i}), \qquad q(x_{\tau,i} \mid x_{0,i}) = \bar{\alpha}_\tau\,\delta_{x_{\tau,i},\, x_{0,i}} + (1 - \bar{\alpha}_\tau)\,\delta_{x_{\tau,i},\, [\mathrm{M}]} \tag{16-13}$$</p>
 <p><strong>条件连续时间负 ELBO 目标（完整证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>）</strong>。给定不加掩码的多模态提示 $\mathbf{p}_0$（如音频特征或文本指令）与目标响应 $\mathbf{r}_0 \in \mathcal{V}^{L'}$，仅对 $\mathbf{r}_0$ 按<a class="eq-ref" href="#eq-16-13">式 (16-13)</a> 加噪得 $\mathbf{r}_\tau$。由 <strong>MDLM</strong>（Sahoo 等，NeurIPS 2024，<code>arXiv:2406.07524</code>，Apache-2.0）系统化简的 Rao-Blackwellized 连续时间吸收态变分下界收敛为简洁的<strong>加权掩码交叉熵</strong>：</p>
 <p id="eq-16-14" class="equation-anchor">$$\mathcal{L}_{\mathrm{MDM}}(\theta) = -\mathbb{E}_{\tau \sim \mathcal{U}(0,1],\, (\mathbf{p}_0, \mathbf{r}_0),\, \mathbf{r}_\tau \sim q(\cdot \mid \mathbf{r}_0)}\!\left[\frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\sum_{i=1}^{L'} \mathbb{I}\!\bigl[r_{\tau,i} = [\mathrm{M}]\bigr]\,\ln p_\theta\!\bigl(r_{0,i} \mid \mathbf{p}_0, \mathbf{r}_\tau\bigr)\right] \tag{16-14}$$</p>
@@ -1095,6 +1099,9 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <p>对照上表一眼就能明白症结所在：同一轮中并行解蔽的所有 token 彼此<strong>条件独立采样</strong>。若强行压缩到 $S = 1$ 步，位置 1、3、4、6 只能在看不见 $y_2, y_5$ 的情况下凭 $38\%\text{–}55\%$ 的低置信盲猜，极易拼出不合法的共振峰跳变与音节断裂。</p>
+<p>从信息论看，同时解蔽位置子集 $\mathcal{U}$ 相当于用边缘积 $\prod_{i\in \mathcal{U}} p(x_i \mid \mathbf{x}_{\bar{\mathcal{U}}})$ 近似真实联合分布 $p(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$。</p>
+<p>这一近似产生的精确 KL 误差恰为条件总相关 $D_{\mathrm{KL}}\bigl(p(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}}) \,\|\, \prod_{i\in \mathcal{U}} p(x_i \mid \mathbf{x}_{\bar{\mathcal{U}}})\bigr) = \sum_{i\in \mathcal{U}} H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}) - H(\mathbf{x}_{\mathcal{U}} \mid \mathbf{x}_{\bar{\mathcal{U}}})$。</p>
+<p>对任意成对位置 $i, j \in \mathcal{U}$，条件互信息满足上界 $I(X_i; X_j \mid \mathbf{x}_{\bar{\mathcal{U}}}) \le \min\bigl(H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}), H(X_j \mid \mathbf{x}_{\bar{\mathcal{U}}})\bigr)$。优先锁定低熵高置信位（$H(X_i \mid \mathbf{x}_{\bar{\mathcal{U}}}) \approx 0$）能直接压制并行耦合失配，把强耦合的高熵韵律位留给后续轮次。</p>
 <p>实验 <code>E16-09</code> 在 64 帧局部耦合序列上给出清晰的步数相变：置信度解蔽准确率随 $S$ 从 <code>47.79%</code>（$S=1$）、<code>72.40%</code>（$S=2$）跃升至 <code>99.09%</code>（$S=4$）、<code>99.61%</code>（$S=8$）与 <code>100.00%</code>（$S=16$）。同等 8 步下，置信度（<code>99.61%</code>）与负熵（<code>85.03%</code>）均大幅领先随机解蔽（<code>69.01%</code>）。</p>
 <figure id="fig-73" class="book-figure"><a class="figure-original" href="../figures/fig73_ch15_masked_diffusion_steps.png" title="点击查看原尺寸图"><img alt="图73 吸收掩码离散扩散步数相变与调度剖面：左图对比 1～16 步置信度、负熵与随机解蔽准确率（置信度 4 步即达 99.1%），右图对比线性与余弦留存概率及 ELBO 权重剖面" src="../figures/fig73_ch15_masked_diffusion_steps.png" /></a><figcaption>图73 吸收掩码离散扩散步数相变与调度剖面：左图对比 1～16 步置信度、负熵与随机解蔽准确率（置信度 4 步即达 99.1%），右图对比线性与余弦留存概率及 ELBO 权重剖面</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-73">图 73</a></strong> 请按 <code>(a) → (b)</code> 三步把握并行解蔽的步数门槛与调度设计：</p>
@@ -1164,7 +1171,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>LLaDA-TTS（<code>arXiv:2603.26364</code>，BRVoice）——固定步数并行合成与零样本词级语音编辑</strong>：<ul>
 <li><strong>AR 到 dLLM 无缝迁移</strong>：直接以自回归 <strong>CosyVoice 3（<code>Qwen2-0.5B</code>）</strong> 权重初始化，工作于 $25\ \mathrm{Hz}$ 单码本 FSQ 语音 token（$3^8 = 6{,}561$ 词表），把下三角因果掩码替换为全双向自注意力（仅掩蔽填充位），大幅降低从零预训练成本。</li>
 <li><strong>固定 $S = 64$ 步解耦时长与延迟</strong>：无论合成 3 秒短句还是 15 秒长句，均在固定 $64$ 步并行解蔽内经线性调度、温度核采样与 top-$K$ 置信度选择收束，再送入 CosyVoice 声码器还原 $24\ \mathrm{kHz}$ 波形。</li>
-<li><strong>原生零样本词级语音编辑（插、删、替零重训）</strong>：研究发现特定内部注意力头（如 <code>L16-H2</code> 与 <code>L11-H5</code>）精确承载了文本词与语音 token 的跨模态对齐。执行编辑时，系统先借这些对齐头定位目标词的语音 token 跨度，再向外各扩展一段<strong>协同发音边界裕量</strong>——替换任务两侧各扩 <strong>$C = 5$ 个 token</strong>，插入与删除任务各扩 <strong>$S = 3$ 个 token</strong>——随后冻结区间外全部声学 token，仅对带裕量的掩码区间跑常规双向解蔽，实现零接缝原位换词。实验 <code>E16-10</code> 复现了 $[40, 52)$ 词跨度配 $C=5$ 裕量（共 $22$ 个掩码 token）的编辑流程，外部改动数严格为 <strong><code>0</code></strong>，区间填充准确率达 <strong><code>100%</code></strong>。</li>
+<li><strong>原生零样本词级语音编辑（插、删、替零重训）</strong>：研究发现特定内部注意力头（如 <code>L16-H2</code> 与 <code>L11-H5</code>）精确承载了文本词与语音 token 的跨模态对齐。执行编辑时，系统先借这些对齐头定位目标词的语音 token 跨度，再向外各扩展一段<strong>协同发音边界裕量</strong>——替换任务两侧各扩 <strong>$C = 5$ 个 token</strong>，插入与删除任务各扩 <strong>$\Delta L_{\mathrm{edit}} = 3$ 个 token</strong>——随后冻结区间外全部声学 token，仅对带裕量的掩码区间跑常规双向解蔽，实现零接缝原位换词。实验 <code>E16-10</code> 复现了 $[40, 52)$ 词跨度配 $C=5$ 裕量（共 $22$ 个掩码 token）的编辑流程，外部改动数严格为 <strong><code>0</code></strong>，区间填充准确率达 <strong><code>100%</code></strong>。</li>
 </ul>
 </li>
 <li><strong>Omni-Diffusion（<code>arXiv:2603.06577</code>）——首个统一图文音多模态离散扩散全模态模型</strong>：<ul>
@@ -1250,7 +1257,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </table></div>
 <h3 id="sec-16-3-3">16.3.3 VRPO：离散扩散对偶 ELBO 方差缩减偏好优化</h3>
 <blockquote>
-<p><strong>跨章分工声明</strong>：<a href="10_sft-preference-and-audio-rl.html">第 10 章 §10.3～§10.4</a> 已系统建立自回归与流匹配音频模型的强化学习与偏好优化体系（DPO、SimPO、KTO、GRPO、GSPO、DiffRO、MGRD 与 DuplexPO）。离散扩散模型缺乏精确的逐 token 自回归对数似然，无法直接套用标准 DPO；由 <strong>LLaDA 1.5</strong>（Zhu 等，<code>arXiv:2505.19223</code>）率先提出并被 <strong>DIFFA-2</strong>（<code>arXiv:2601.23161</code>）引入音频对齐的<strong>方差缩减偏好优化（VRPO）</strong>集中在本节剖析，底层连续时间 ELBO 证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。</p>
+<p><strong>跨章分工声明</strong>：<a href="10_sft-preference-and-audio-rl.html#sec-10-3">第 10 章 §10.3～§10.5</a> 已系统建立自回归与流匹配音频模型的强化学习与偏好优化体系（DPO、SimPO、KTO、GRPO、GSPO、DiffRO、MGRD 与 DuplexPO）。离散扩散模型缺乏精确的逐 token 自回归对数似然，无法直接套用标准 DPO；由 <strong>LLaDA 1.5</strong>（Zhu 等，<code>arXiv:2505.19223</code>）率先提出并被 <strong>DIFFA-2</strong>（<code>arXiv:2601.23161</code>）引入音频对齐的<strong>方差缩减偏好优化（VRPO）</strong>集中在本节剖析，底层连续时间 ELBO 证明见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>。</p>
 </blockquote>
 <h4 id="sec-1-7">1. 物理与统计直觉：为何把含噪 ELBO 塞进 DPO 会既“抖动”又“跑偏”</h4>
 <p>回忆第 10 章 §10.3 的 DPO 目标：给定音频提示 $\mathbf{x}$ 与偏好对 $(\mathbf{y}_w, \mathbf{y}_l)$（$\mathbf{y}_w$ 胜出、$\mathbf{y}_l$ 落败），DPO 依赖策略相对参考模型的精确对数似然比 $\ln[\pi_\theta(\mathbf{y}\mid\mathbf{x}) / \pi_{\mathrm{ref}}(\mathbf{y}\mid\mathbf{x})]$ 之差。</p>
@@ -1259,7 +1266,9 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p id="eq-16-18" class="equation-anchor">$$\mathbb{E}\!\bigl[-\ln\sigma(\beta_{\mathrm{DPO}}\,\hat{\Delta})\bigr] > -\ln\sigma\!\bigl(\beta_{\mathrm{DPO}}\,\mathbb{E}[\hat{\Delta}]\bigr) \tag{16-18}$$</p>
 <p>先用两个极简数字验算为何“无偏估计塞进凸损失反而跑偏”：设真实偏好边际 $\Delta = 0$，真损失为 $-\ln\sigma(0) = \ln 2 \approx \mathbf{0.6931}$。若无偏蒙特卡洛估计量以各 $50\%$ 概率抖动到 $+2$ 或 $-2$（均值仍严格为 $0$），实际期望损失却暴涨至：</p>
 <p>$$\mathbb{E}[f(\hat{\Delta})] = \frac{1}{2}\bigl[-\ln\sigma(+2) - \ln\sigma(-2)\bigr] = \frac{1}{2}(0.1269 + 2.1269) = \mathbf{1.1269}\quad (+62.6\%\ \mathrm{Jensen\ inflation})$$</p>
-<p>二阶泰勒展开表明，这种非线性偏差与梯度抖动都正比于方差 $\mathrm{Var}(\hat{\Delta})$。在固定前向预算（如 $N_{\mathrm{mc}} = 8$）下，<strong>VRPO（Variance-Reduced Preference Optimization）</strong>靠两根支柱斩断方差。</p>
+<p>对 $f(z) = -\ln\sigma(z)$ 求二阶导有 $f''(z) = \sigma(z)(1 - \sigma(z)) \in (0, \tfrac{1}{4}]$。</p>
+<p>对其做二阶泰勒展开，得 $\mathbb{E}[f(\beta_{\mathrm{DPO}}\hat{\Delta})] - f(\beta_{\mathrm{DPO}}\Delta) \approx \frac{1}{2}\beta_{\mathrm{DPO}}^2\sigma(\beta_{\mathrm{DPO}}\Delta)(1-\sigma(\beta_{\mathrm{DPO}}\Delta))\,\mathrm{Var}(\hat{\Delta}) \le \frac{\beta_{\mathrm{DPO}}^2}{8}\mathrm{Var}(\hat{\Delta})$。</p>
+<p>因此将方差 $\mathrm{Var}(\hat{\Delta})$ 压低 <code>5.94×</code> 时，琴生偏差同步缩减约 <code>6×</code>（下文 <code>E16-13</code> 中由 <code>0.02284</code> 降至 <code>0.00356</code>）。在固定前向预算（如 $N_{\mathrm{mc}} = 8$）下，<strong>VRPO</strong> 靠两根支柱斩断方差。</p>
 <h4 id="sec-2-7">2. 极小手算玩具例：像“跷跷板”一样的对偶采样如何零算力消方差</h4>
 <p>把 <strong>VRPO 对偶采样（Antithetic Sampling）</strong>想成游乐场里的<strong>跷跷板</strong>：如果每次随机抽样都把木板一端抬高或压低，单点读数就会剧烈晃动；可只要每次同时在对称位置 $(u, 1-u)$（以及互补时间 $(\tau, 1-\tau)$）各坐一个人，一端偏高 $+0.3$ 时另一端正好偏低 $-0.3$，两端一平均就把线性斜率带来的抖动完全抵消！</p>
 <p>用一行代数验证这个跷跷板效应。设单次估计量随扩散时间线性递减 $X(\tau) = 1 - \tau$（$\tau \sim \mathcal{U}(0, 1]$），单次抽样方差为 $\mathrm{Var}(X) = \frac{1}{12} \approx 0.0833$：</p>
@@ -1291,6 +1300,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \tilde{\mathcal{B}}_{\pi_\theta}(\mathbf{y}) &= \frac{1}{N_{\mathrm{mc}}}\sum_{k=1}^{N_{\mathrm{mc}}/2}\Bigl[\hat{\mathcal{B}}_1(\mathbf{y};\, \tau_k, \mathbf{u}_k) + \hat{\mathcal{B}}_1(\mathbf{y};\, \tau'_k, \mathbf{1}-\mathbf{u}_k)\Bigr], \\
 \mathrm{Var}\!\bigl(\tilde{\mathcal{B}}\bigr) &= \frac{1 + \rho}{N_{\mathrm{mc}}}\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_1\bigr) = (1 + \rho)\,\mathrm{Var}\!\bigl(\hat{\mathcal{B}}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\bigr)
 \end{aligned} \tag{16-23}$$</p>
+<p>为何同时耦合 $(\tau'_k, \mathbf{u}'_k)$ 能稳定拉出强负相关？当 $\tau_k$ 较小时掩码少而权重 $w(\tau_k)$ 高，$\tau'_k = 1 + \epsilon_\tau - \tau_k$ 恰好掩码多而权重 $w(\tau'_k)$ 低，平衡了调度波动；同时 $\mathbf{u}'_k = \mathbf{1} - \mathbf{u}_k$ 让 $\tau_k$ 处被遮住的位置在 $\tau'_k$ 处优先保留，实现互补覆盖并驱动 $\rho \lt  0$。</p>
 <p>只有 $\rho\lt 0$ 时，对偶配对才比同预算独立采样更省方差。线性函数的配对方差为零，但 $X(\tau)=(\tau-0.5)^2$ 在互补时间完全相同，配对方差反而加倍。实验用 240 次试验估计方差，另抽 400 对估计相关系数，二者存在各自的抽样误差。</p>
 <p>实验 <code>E16-13</code> 在固定预算 $N_{\mathrm{mc}} = 8$ 上完成三组同预算实测：朴素分配 $1\times 8$ 的 ELBO 优势方差高达 <strong><code>3.4186</code></strong>、琴生偏差 <code>22.84×10^-3</code>；切换至 VRPO 最优分配 $8\times 1$ 后方差骤降至 <strong><code>0.9498</code></strong>（缩小 <code>3.60×</code>）、琴生偏差同步降至 <strong><code>8.20×10^-3</code></strong>。</p>
 <p>叠加 <strong>VRPO 对偶配对</strong>后，实测相关性达 <strong>$\rho = -0.4769$</strong>，总方差进一步压至 <strong><code>0.5753</code></strong>（累计降噪 <strong><code>5.94×</code></strong>），琴生偏差骤降至 <strong><code>3.56×10^-3</code></strong>（误差缩小 <strong><code>6.4×</code></strong>）。</p>
@@ -1334,7 +1344,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tr>
 <tr>
 <td><strong>Seed-VC</strong>（<code>arXiv:2411.09943</code>）</td>
-<td><code>Plachtaa/seed-vc</code>（<strong><code>GPL-3.0</code> 强传染许可警告</strong>）</td>
+<td><code>Plachtaa/seed-vc</code>（<strong><code>GPL-3.0</code> 强传染许可警告</strong>，<code>L23</code>）</td>
 <td>Whisper 内容特征 + 说话人嵌入 + Diffusion Transformer 条件流匹配</td>
 <td>兼顾低延迟语音与歌声零样本转换；<strong><code>GPL-3.0</code> 强传染条款不兼容闭源商用分发</strong></td>
 </tr>
@@ -1365,7 +1375,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </tbody>
 </table></div>
 <p>将此表与 §16.3.2 的 <strong>LLaDA-TTS</strong>（<code>arXiv:2603.26364</code>，借助内部对齐头加双向边界裕量实现免重训零样本词级填空）及<a href="06_tts-speech-generation.html#sec-6-4-3">第 6 章 §6.4.3</a> 的因果重排方案合并对照，工程选型脉络清晰可循。</p>
-<p>需直接开箱的宽松许可商用声音转换优先 <strong>kNN-VC（MIT）</strong>；若选用 <strong>Vevo</strong>（Amphion <strong>MIT</strong> 代码），则须避开其继承 Emilia <strong><code>CC-BY-NC-4.0</code></strong>（<code>L05</code>）的公开预训练权重，并在洁净合规语料上重新训练（同时严守 <strong>Seed-VC</strong> 的 <strong><code>GPL-3.0</code> <code>strong_copyleft</code></strong> 合规边界）；需多轮情感与副语言精修优先 <strong>Step-Audio-EditX（Apache-2.0）</strong>；需双侧无缝字词替换则启用 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>。</p>
+<p>需直接开箱的宽松许可商用声音转换优先 <strong>kNN-VC（MIT）</strong>；若选用 <strong>Vevo</strong>（Amphion <strong>MIT</strong> 代码），则须避开其继承 Emilia <strong><code>CC-BY-NC-4.0</code></strong>（<code>L05</code>）的公开预训练权重，并在洁净合规语料上重新训练，同时严守 <strong>Seed-VC</strong> 的 <strong><code>GPL-3.0</code> <code>strong_copyleft</code></strong>（<code>L23</code>）合规边界；需多轮情感与副语言精修优先 <strong>Step-Audio-EditX（Apache-2.0）</strong>；需双侧无缝字词替换则启用 <strong>LLaDA-TTS</strong> 或 <strong>FluentEditor2</strong>；完整许可审计见<a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">第 14 章 §14.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06 §3.3</code></a>。</p>
 <h3 id="sec-16-3-5">16.3.5 离散扩散与块扩散路线的失效边界</h3>
 <blockquote>
 <p><strong>本节失效边界</strong>：吸收掩码离散扩散仍有三处显著工程短板：第一，全序列双向模型要求生成前预估目标总长度 $L$，过短会截断话语，过长则浪费大量尾部填充算力，且不兼容实时流式播放（必须切换为块扩散）；第二，当并行解蔽步数被压得过低（$S \le 2$）时，跨 token 条件独立采样会引发明显的音素拼缝与局部跳变；第三，在块扩散中若单块过小（$B_{\mathrm{blk}} \le 2$），多步迭代开销反而超过纯自回归单步前向，丧失并行吞吐优势。</p>
@@ -1377,7 +1387,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <p>在离散时间 $N$ 步吸收态马尔可夫链中（遵循 <strong>MDLM</strong>，<code>arXiv:2406.07524</code>），令步长 $\Delta\tau = 1 / N$、网格点 $\tau_k = k / N$。由贝叶斯规则，在 $\mathbf{x}_0$ 已知时，从 $\tau$ 退至 $\tau_{\mathrm{dst}} = \tau - \Delta\tau$ 的真实单坐标后验转移只有两种情形：若当前位未掩码（$x_{\tau,i} \neq [\mathrm{M}]$），由于吸收态不可逆，上一时刻必为 $x_{0,i}$，后验概率为 $1$（KL 为 $0$）；若处于吸收态（$x_{\tau,i} = [\mathrm{M}]$），则以概率</p>
 <p>$$p_{\mathrm{unmask}}(\tau, \Delta\tau) = \frac{\bar{\alpha}_{\tau - \Delta\tau} - \bar{\alpha}_\tau}{1 - \bar{\alpha}_\tau} \approx \frac{-\bar{\alpha}'_\tau\,\Delta\tau}{1 - \bar{\alpha}_\tau}$$</p>
 <p>有限步用左侧的精确概率。若 $\tau=\Delta\tau=0.1$，末步必须解开所有剩余位置，精确值为 1。线性调度的导数式也给 1，但余弦调度的一阶近似给出 1.99589，已经越出概率范围。右侧仅在固定正时间、步长趋零时用于推导。</p>
-<p>按精确概率脱掩回到真实 token $x_{0,i}$，并以互补概率 $1 - p_{\mathrm{unmask}}$ 继续留在 $[\mathrm{M}]$。将参数化反向转移 $p_\theta(x_{\tau-\Delta\tau, i} \mid \mathbf{x}_\tau)$ 设为：以同样速率 $p_{\mathrm{unmask}}$ 按去噪器预测 $p_\theta(x_{0,i} \mid \mathbf{x}_\tau)$ 脱掩。此时单步 KL 散度在所有已掩码位置上展开，保留至 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分形式：</p>
+<p>在已掩码位 $x_{\tau,i} = [\mathrm{M}]$ 上，真实反向后验 $q$ 以概率 $1 - p_{\mathrm{unmask}}$ 留在 $[\mathrm{M}]$，以概率 $p_{\mathrm{unmask}}$ 跳回 $x_{0,i}$。SUBS 参数化让模型 $p_\theta$ 精确匹配停留概率 $1 - p_{\mathrm{unmask}}$，并将脱掩质量 $p_{\mathrm{unmask}}\,p_\theta(v \mid \mathbf{x}_\tau)$ 分配给非掩码词 $v$（对 $[\mathrm{M}]$ 置零）。</p>
+<p>代入二元 KL 散度，停留项恒等抵消：$(1 - p_{\mathrm{unmask}})\ln\frac{1 - p_{\mathrm{unmask}}}{1 - p_{\mathrm{unmask}}} = 0$，仅余 $p_{\mathrm{unmask}}\ln\frac{p_{\mathrm{unmask}}}{p_{\mathrm{unmask}}p_\theta(x_{0,i} \mid \mathbf{x}_\tau)} = p_{\mathrm{unmask}}\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)$。保留 $O(\Delta\tau)$ 一阶项并令 $N \to \infty$，黎曼和收敛为积分：</p>
 <p id="eq-16-24" class="equation-anchor">$$\mathcal{L}_{\mathrm{ELBO}}^{\infty}(\theta) = \int_{0}^{1} \frac{-\bar{\alpha}'_\tau}{1 - \bar{\alpha}_\tau}\,\mathbb{E}_{q(\mathbf{x}_\tau \mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\bigl[x_{\tau,i} = [\mathrm{M}]\bigr]\,\bigl(-\ln p_\theta(x_{0,i} \mid \mathbf{x}_\tau)\bigr)\right]\mathrm{d}\tau \tag{16-24}$$</p>
 <p>下面在一个可完全手算的 <strong>2 token 耦合联合分布 $p(x_1, x_2)$</strong> 上检验<a class="eq-ref" href="#eq-16-24">式 (16-24)</a> 的两项深刻性质（对应实验 <code>E16-14</code>，一般 $L$ 维连续时间生成器推广见<a href="22_appendix-advanced-math.html#sec-22-2">附录 C §22.2</a>）。先看一个极简 $2\times 2$ 直觉检验：设两枚硬币永远同步正反（$p(0,0)=p(1,1)=0.5$），则联合熵 $H(X_1, X_2)=\ln 2$、条件熵 $H(X_1\mid X_2)=0$、边缘熵 $H(X_1)=H(X_2)=\ln 2$；只要一个位置已经揭开，另一个位置毫无悬念。下面的积分正是把这个直觉推广到任意相关性：</p>
 <p>对任意严格单调的调度函数 $\bar{\alpha}_\tau$（$\bar{\alpha}_0 = 1, \bar{\alpha}_1 = 0$），设贝叶斯最优去噪器精确输出条件后验 $p^*(x_{0,i} \mid \mathbf{x}_\tau)$。在时间 $\tau$，四个掩码事件对应的条件交叉熵期望分别为：</p>
@@ -1409,6 +1420,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 <li><strong>长期稳定下界</strong>。设初始误差方差有限，每步扰动独立于过去、均值为零、方差固定且为有限正数。迭代后各步对方差的贡献构成公比为 $|\lambda_{\mathrm{cl}}|^2$ 的几何级数。因此当 $T \to \infty$ 时方差有界，当且仅当 $|\lambda_{\mathrm{cl}}| \lt  1$。由此得到</li>
 </ol>
 <p id="eq-16-26" class="equation-anchor">$$\frac{\sigma_z^2}{\sigma_z^2 + \sigma_{\mathrm{inj}}^2}(a + \eta) \lt  1 \iff \sigma_{\mathrm{inj}} > \sigma_{\min} \triangleq \sigma_z\sqrt{\max(a + \eta - 1,\; 0)} \tag{16-26}$$</p>
+<p>当 $|\lambda_{\mathrm{cl}}| \lt  1$ 时，纯线性递推收敛至稳态李雅普诺夫 RMS $\sqrt{\sigma_\xi^2 / (1 - \lambda_{\mathrm{cl}}^2)}$；若 $|\lambda_{\mathrm{cl}}| > 1$ 则按 $\lambda_{\mathrm{cl}}^{2t}$ 指数发散。代入 $\lambda_{\mathrm{cl}} = 0.8353$、$\sigma_\xi = 0.035$，纯噪声底为 <code>0.0637</code>。</p>
+<p>此外，岭收缩 $\gamma \lt  1$ 会引入有界收缩偏置项 $-(1 - \gamma)a\mathbf{z}_t$；配套代码 <code>continuous_ar_vae.py</code> 在玩具递推中以 <code>0.15</code> 系数计入该强迫偏置，因此 <code>E16-03</code> 实测末帧 RMS 为 <code>0.0944</code>（略高于 <code>0.0637</code> 噪声底），直观体现过大 $\sigma_{\mathrm{inj}}$ 的偏置—稳定权衡。</p>
 <ol start="2">
 <li><strong>由容量导出的噪声上界</strong>：与此同时，噪声注入把每个 $D$ 维潜帧的高斯信道容量限制在 $\frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2)$ 比特。若要求承载帧率 $f_r$ 下最低必需的语音声学信息率 $R_{\min}$（单位 $\mathrm{bps}$），每秒容量必须满足 $f_r \cdot \frac{D}{2}\log_2(1 + \sigma_z^2 / \sigma_{\mathrm{inj}}^2) \ge R_{\min}$，反解出噪声尺度的信息论上限：</li>
 </ol>
@@ -1656,7 +1669,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 </li>
 <li><strong>40 次蒙特卡洛零 GPU 实测</strong>：<ul>
 <li>$\sigma_{\mathrm{inj}} = 0.0$：120 步末帧 RMS 飙升至 <strong><code>12.6183</code></strong>。</li>
-<li>$\sigma_{\mathrm{inj}} = 0.35$：末帧 RMS 稳稳收束在 <strong><code>0.0944</code></strong>（缩小 <code>133.7×</code>，样本潜信噪比 <code>5.932 dB</code>）。</li>
+<li>$\sigma_{\mathrm{inj}} = 0.35$：末帧 RMS 稳稳收束在 <strong><code>0.0944</code></strong>（缩小 <code>133.7×</code>，样本潜信噪比 <code>5.932 dB</code>）；因代码含岭收缩偏置项 $-(1-\gamma)a\mathbf{z}_t$，该值略高于纯噪声底 $\sqrt{0.035^2/(1-0.8353^2)} = 0.0637$。</li>
 <li>$\sigma_{\mathrm{inj}} = 2.0$：单维容量塌陷至 $\frac{1}{2}\log_2(1 + 0.125) = \mathbf{0.0849\,\mathrm{bits/dim}}$，触发后验坍缩与重构发闷。</li>
 </ul>
 </li>
@@ -2084,7 +2097,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

@@ -1,4 +1,4 @@
-"""Chapter 9 runnable zero-GPU experiments E09-01 through E09-08.
+"""Chapter 9 runnable zero-GPU experiments E09-01 through E09-12 (8 textbook + 4 CLI extensions).
 
 Run from repository root:
     .venv/bin/python -m codes.chapters.ch09.chapter09_experiments
@@ -61,7 +61,7 @@ except ImportError:  # pragma: no cover - clean stdlib fallback when ch00.cli_ru
 
 
 # ---------------------------------------------------------------------------
-# Individual exercise runners (E09-01 .. E09-08)
+# Individual exercise runners (E09-01 .. E09-12)
 # ---------------------------------------------------------------------------
 
 
@@ -544,11 +544,11 @@ def _run_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ex3a_txt_aud_g0 = ex3a_g0["grad_shares"]["txt"] + ex3a_g0["grad_shares"]["aud"]
     ex3a_txt_aud_g05 = ex3a_g05["grad_shares"]["txt"] + ex3a_g05["grad_shares"]["aud"]
 
-    # (b) Shared fig54(b) / E10-02 text-replay ODE + Eq. (9-10) forgetting upper bound
+    # (b) Shared fig55(b) / E10-02 text-replay ODE + Eq. (9-10) forgetting upper bound
     replay = text_replay_pareto_and_bound(replay_ratios=(0.0, 0.10, 0.25, 0.50, 0.75, 1.0), mu_iso=0.0)
     replay_molora = text_replay_pareto_and_bound(replay_ratios=(0.0, 0.50), mu_iso=float("inf"))
 
-    # (c) Shared fig54(a) 5-domain temperature mixing ([50, 25, 15, 8, 2]%)
+    # (c) Shared fig55(a) 5-domain temperature mixing ([50, 25, 15, 8, 2]%)
     mix_t2 = five_domain_temperature_mix(t_mix=2.0)
     mix_t3 = five_domain_temperature_mix(t_mix=3.0)
 
@@ -589,14 +589,14 @@ def _run_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(
             format_trace_step(
                 3,
-                "Pareto knee (fig54b / E10-02 consistent)" if lang == "en" else "帕累托膝点 (与图54b / E10-02 严格一致)",
+                "Pareto knee (fig55(b) / E10-02 consistent)" if lang == "en" else "帕累托膝点 (与图55(b) / E10-02 严格一致)",
                 f"rho*={replay['optimal_replay_ratio']:.2f}, peak_harmonic={replay['optimal_joint_harmonic']*100:.2f}%, MoLoRA drift_bound={replay_molora['drift_bound_eq09_10'][0]:.1f}",
             )
         )
         print(
             format_trace_step(
                 4,
-                "5-domain temp mix (fig54a)" if lang == "en" else "五域温度混合 (图54a)",
+                "5-domain temp mix (fig55(a))" if lang == "en" else "五域温度混合 (图55(a))",
                 f"rare 2% -> T=2: {mix_t2['low_resource_share']*100:.2f}% ({mix_t2['low_resource_boost']:.2f}x), T=3: {mix_t3['low_resource_share']*100:.2f}% ({mix_t3['low_resource_boost']:.2f}x)",
             )
         )
@@ -618,8 +618,8 @@ def _run_e09_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "drift_bound_rho10": round(float(replay["drift_bound_eq09_10"][1]), 4),
         "drift_bound_rho50": round(float(replay["drift_bound_eq09_10"][3]), 4),
         "molora_drift_bound": round(float(replay_molora["drift_bound_eq09_10"][0]), 4),
-        "fig54a_rare_boost_t2": round(mix_t2["low_resource_boost"], 2),
-        "fig54a_rare_boost_t3": round(mix_t3["low_resource_boost"], 2),
+        "fig55a_rare_boost_t2": round(mix_t2["low_resource_boost"], 2),
+        "fig55a_rare_boost_t3": round(mix_t3["low_resource_boost"], 2),
     }
 
 
@@ -678,8 +678,8 @@ def _run_e09_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         print(
             format_trace_step(
                 5,
-                "WebDataset 100k clips (25 GB) vs POSIX" if lang == "en" else "WebDataset 10万片段 (25 GB) 对比 POSIX",
-                f"metadata IOPS {wds['posix_total_iops']:.0f} -> {wds['wds_metadata_ops']:.0f} ({wds['metadata_iops_reduction']:.0f}x fewer), throughput {wds['posix_eff_mb_s']:.1f} -> {wds['wds_eff_mb_s']:.1f} MB/s ({wds['io_throughput_speedup']:.2f}x faster)",
+                "WebDataset 100k clips (25,000 MiB / 24.41 GiB) vs POSIX" if lang == "en" else "WebDataset 10万片段 (25,000 MiB / 24.41 GiB) 对比 POSIX",
+                f"metadata IOPS {wds['posix_total_iops']:.0f} -> {wds['wds_metadata_ops']:.0f} ({wds['metadata_iops_reduction']:.0f}x fewer), throughput {wds['posix_eff_mb_s']:.1f} -> {wds['wds_eff_mb_s']:.1f} MiB/s ({wds['io_throughput_speedup']:.2f}x faster)",
             )
         )
         print(
@@ -924,8 +924,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "epistemic": "exact",
         "section": "§9.2.3",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "观察 DuplexChat/Emilia2 整库硬阻断后仅剩 96,034.0 h（12.96%）洁净商用语料。",
-        "try_it_en": "Inspect why hard-blocking DuplexChat/Emilia2 leaves 96,034.0 h (12.96%) clean commercial audio.",
+        "try_it_zh": "核对六源主练习洁净商用余量（1,044.474 h，0.81%）与五源扩展场景（96,034.0 h，12.96%）。",
+        "try_it_en": "Compare clean commercial yield in exercise_six_sources (1,044.474 h, 0.81%) vs extension_five_sources (96,034.0 h, 12.96%).",
         "fn": _run_e09_04,
     },
     {
@@ -987,7 +987,7 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "title_en": "SALAD Active Uncertainty Curation: Per-Clip KL Ranking & Redundancy Pruning",
         "equations": ("Eq. 9-2",),
         "epistemic": "exact",
-        "section": "§9.1.3",
+        "section": "§9.1.2",
         "kernel": "ch09/core/data_pretraining.py",
         "try_it_zh": "仅保留 Top-25% 高 KL 信息增益语音，观察捕获 >65% 蒸馏信号同时省下 75% 算力。",
         "try_it_en": "Keep only the top-25% high-KL speech clips to capture >65% distillation signal at 25% compute.",
@@ -998,9 +998,9 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "tier": 2,
         "title_zh": "五域多语种温度采样熵增与低资源过拟合轮次硬上限核算",
         "title_en": "5-Domain Temperature Mixing Entropy & Rare-Domain Epoch-Cap Audit",
-        "equations": ("§9.5.1",),
+        "equations": ("§9.5.3",),
         "epistemic": "exact",
-        "section": "§9.5.1",
+        "section": "§9.5.3",
         "kernel": "ch09/core/data_pretraining.py",
         "try_it_zh": "核算 T_mix 从 1 升至 5 时 2% 稀缺语种有效复读轮次如何突破 4-epoch 记忆红线。",
         "try_it_en": "Audit how raising T_mix from 1 to 5 pushes the 2% rare domain past a 4-epoch memorization cap.",
@@ -1013,7 +1013,7 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "title_en": "Pseudo-Label Silence-Hallucination Filter: CPS & 4-Gram Entropy Gate",
         "equations": ("Eq. 9-3",),
         "epistemic": "exact",
-        "section": "§9.3.2",
+        "section": "§9.3.1",
         "kernel": "ch09/core/data_pretraining.py",
         "try_it_zh": "对比单靠 DNSMOS 漏放的静音字幕幻觉，验证字速+重复率联合门禁实现 100% 拦截。",
         "try_it_en": "Verify joint speech-rate (CPS) + n-gram diversity filtering catches 100% of Whisper silence hallucinations.",
@@ -1024,9 +1024,9 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "tier": 4,
         "title_zh": "万卡流式长尾序列打包：动态分桶 vs. cu_seqlens 零泄漏注意力账本",
         "title_en": "Cluster-Scale Long-Tail Sequence Packing: Dynamic Buckets vs. cu_seqlens",
-        "equations": ("§9.5.2",),
+        "equations": ("§9.3.3",),
         "epistemic": "exact",
-        "section": "§9.5.2",
+        "section": "§9.3.3",
         "kernel": "ch09/core/data_pretraining.py",
         "try_it_zh": "扫描分桶数 B=1..16 与 varlen 打包上限，量化有效 token 利用率与二次方注意力提速。",
         "try_it_en": "Sweep bucket count B=1..16 against varlen cu_seqlens packing to quantify utilization and FLOP speedup.",
@@ -1047,7 +1047,7 @@ def _build_cli() -> Any:
 
 
 def run_all_experiments() -> dict[str, dict[str, Any]]:
-    """Execute E09-01..E09-08 deterministically on CPU and return summary dicts."""
+    """Execute E09-01..E09-12 (8 textbook + 4 CLI extensions) deterministically on CPU."""
     return {entry["id"]: entry["fn"](trace=False, lang="zh") for entry in _EXERCISE_DEFS}
 
 
@@ -1057,7 +1057,7 @@ def _fallback_main(argv: Sequence[str] | None = None) -> dict[str, Any]:
         prog="ch09",
         description="Chapter 9 zero-GPU data engineering & multimodal pretraining experiments",
     )
-    parser.add_argument("--list", action="store_true", help="List E09-01..E09-08 without executing.")
+    parser.add_argument("--list", action="store_true", help="List E09-01..E09-12 without executing.")
     parser.add_argument("-e", "--exercise", action="append", help="Exercise ID(s), comma-separated or repeatable.")
     parser.add_argument("--tier", action="append", help="Filter by tier 1..4.")
     parser.add_argument("--trace", action="store_true", help="Print step-by-step pedagogical trace.")

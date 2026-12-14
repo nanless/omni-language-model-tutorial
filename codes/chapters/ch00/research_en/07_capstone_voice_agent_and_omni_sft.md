@@ -316,6 +316,8 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
+> **Pipecat Frame-Flow & Timestamp Truncation Adaptation**: In `main()` above, `BargeInFenceProcessor` sits upstream of `llm` so it intercepts `StartInterruptionFrame` and queued heartbeat fillers immediately, but it never observes downstream token-level `LLMTextFrame` chunks emitted by `llm` (and `agg.assistant()` sits after `transport.output()`). Production pipelines attach a downstream response assembler between `llm` and TTS to bind each turn's `item_id` before synthesis, and prefer word-level TTS alignment timestamps over character-proportional scaling (`len(text) * played_ms / total_ms`) so uneven prosody and CJK–English mixes do not drift.
+
 ### 2.3 Phantom Context Rollback & Client AEC / Barge-In (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
 At streaming TTS $\mathrm{RTF}_{\mathrm{tts}} = 0.15$, interrupting at 0.90 s leaves $\rho_{\mathrm{phantom}} = 85\%$ unspoken text (Ch 12 §12.3.2, `E21-09` / CLI `E21-05`). Save the module below as `phantom_rollback.py` (imported by §2.2), or run `python phantom_rollback.py` directly on CPU to inspect the truncation event:
@@ -730,6 +732,8 @@ if __name__ == "__main__":
     print(json.dumps(report, indent=2))
 ```
 
+> **Overlap `300–400 ms` Dead Zone**: Inside `audit_samples`, overlapping user speech strictly between `300 ms` and `400 ms` triggers neither `is_backchannel` (`150–300 ms`) nor `is_true_barge_in` (`>= 400 ms`), so it is omitted from backchannel FIR and barge-in stop-delay aggregates, yet still appends to `user_ends` and demands a fresh reply in `handoff_gate`. Production QA harnesses should log this grey zone separately with explicit intent labels rather than relying on duration thresholds alone.
+
 Wire this auditor into a 4-tier QA pyramid:
 
 - **Tier 1 (PR, `< 30 s`)**: Unit-test rollback and `GenerationFence`; **Tier 2 (nightly)**: run fixed bilingual WAV fixtures with local Kokoro/Moonshine and `pytest-timeout`.
@@ -881,7 +885,7 @@ if __name__ == "__main__":
 > | MCP connection refused or returns `"timeout"` | Verify Terminal 1 is running the local MCP server and `MCP_SERVER_URL` in `.env` includes the `/mcp` suffix; probe with `curl` before raising `timeout` |
 > | Assistant self-interrupts at 200 ms with `erle_db < 20 dB` | Browser WebAudio bypassed AEC3 (Chromium Bug 687574); add the hidden `<audio>` sink per [HB-04](04_serving_edge_and_voice_agents.md) §7.3, or test on headphones first |
 > | `backchannel_fir >= 0.05` ("uh-huh" stops playback) | Check whether `SileroVADAnalyzer` `stop_secs` was tuned too high or `LocalSmartTurnAnalyzerV3` semantic turn-stop strategy was omitted |
-> | Next turn claims unspoken text or plays stale MCP output | Confirm `BargeInFenceProcessor` sits right after `agg.user()`, passes client `played_ms` to `on_user_barge_in`, and increments `fence.gen` |
+> | Next turn claims unspoken text or plays stale MCP output | Confirm `BargeInFenceProcessor` and a downstream `LLMTextFrame` response assembler bind matching `item_id`s, pass client `played_ms` (or word-level TTS timestamps) to `on_user_barge_in`, and increment `fence.gen` |
 > | Multi-turn bill spikes with `cache_hit_ratio < 0.80` | Check whether `STATIC_PROMPT` interpolates timestamps or dynamic state per turn, busting prefix caching into $O(K^2)$ full-price re-billing |
 
 ---
@@ -1165,6 +1169,8 @@ swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
   --merge_lora true --output_dir output/qwen25_omni_merged
 ```
 
+> **Checkpoint Path Resolution & Talker Re-Assembly Bridge**: First, `ms-swift` writes checkpoints under versioned subdirectories (`output/stage1_aligner/v0-*/checkpoint-N`) and does not auto-create `checkpoint-best`, so resolve or symlink the selected checkpoint explicitly before feeding Stage 2 YAML or `swift export --adapters`. Second, because Stages 1 and 2 set `ENABLE_AUDIO_OUTPUT=0`, `output/qwen25_omni_merged` contains **Thinker weights only** with Talker and Token2Wav shards stripped (see [HB-03](03_training_sft_and_rl_recipes.md) §2.4); before serving full speech output via `vllm serve --omni` in §3.4, re-assemble the untouched Talker and Token2Wav shards from `Qwen/Qwen2.5-Omni-7B` onto the merged Thinker directory, or launch Thinker-only text serving without `--omni`.
+
 Verify bilingual MER improvement and text-replay retention (`<= 1.5 pp` text drop) before auditing:
 
 ```python
@@ -1393,7 +1399,7 @@ if __name__ == "__main__":
 
 ### 3.4 Production Quantized Deployment: Cloud FP8 & Edge Fallback (`[C-Isolated GPU Recipe]`)
 
-After the audit passes, use FP8 only for the Thinker’s linear layers in the cloud. Keep the audio encoder and final vocoder layers in BF16/FP16 and provide local fallback for network jitter.
+After the audit passes, use FP8 only for the Thinker’s linear layers in the cloud. Keep the audio encoder and final vocoder layers in BF16/FP16 and provide local fallback for network jitter. Before running `--omni` with audio output below, ensure `output/qwen25_omni_merged` has its base Talker and Token2Wav shards re-assembled per §3.2 (or drop `--omni` for Thinker-only text serving):
 
 ```bash
 # Cloud A: vLLM-Omni FP8 server + Prometheus SLO check (alert if TTFA p95 > 400 ms)
@@ -1421,6 +1427,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 > | Stage 2 finishes yet audio aligner warmup gains vanish | Check that `model:` in YAML points to `output/stage1_aligner`, not the raw base model (which silently discards Stage 1 weights) |
 > | Bilingual MER improves but pure-text logic drops `> 1.5 pp` | Confirm `commercial_text_replay_500.jsonl` is included in `dataset` so text replay holds the $\rho_{\mathrm{txt}} \approx 0.50$ Pareto knee |
 > | Red Line 4 fails (`ser_drop_pp > 2.0` or metallic vocoder buzz) | Check whether quantization accidentally pushed vocoder tail layers to `INT4` (keep `FP16`/`FP32`) or ran `W4A4` on the continuous audio encoder (verify in Lab 6 Tab `6A`) |
+> | `swift export` misses `checkpoint-best` or `vllm serve --omni` errors on missing Talker | Resolve `ms-swift` versioned `v0-*/checkpoint-N` subdirs via symlink; because `ENABLE_AUDIO_OUTPUT=0` exports Thinker weights only, re-assemble base Talker/Token2Wav shards or serve Thinker-only mode |
 > | Cloud `vllm serve` hits OOM or `TTFA p95 > 400 ms` | Verify `--quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching` flags are set and concurrency fits within single-GPU HBM bandwidth |
 
 ---

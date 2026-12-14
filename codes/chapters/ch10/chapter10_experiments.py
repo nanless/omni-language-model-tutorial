@@ -280,7 +280,7 @@ def _run_e11_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 (
                     f"Stage1(audio off): txt={res['stage1_txt_loss']:.4f}, aud={res['stage1_audio_loss']:.4f} | "
                     f"Stage2: sem={res['stage2_sem_loss_raw']:.4f}, aco={res['stage2_aco_loss_raw']:.4f}, "
-                    f"sem_share={res['stage2_sem_weight_share']*100:.2f}%, total_Eq11_7={res['stage2_total_loss_eq11_7']:.5f}"
+                    f"sem_share={res['stage2_sem_weight_share']*100:.2f}%, total_Eq10_7={res['stage2_total_loss_eq11_7']:.5f}"
                 ),
             )
         )
@@ -488,8 +488,8 @@ def _run_e11_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 1,
                 "单指标 WER reward hacking 曲线 vs 韵律护栏 [风格化曲线]" if lang == "zh" else "WER-only reward hacking vs. prosody guardrail [Stylized]",
                 (
-                    f"Simulated scores, weak KL: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, MOS peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
-                    f"(drawl={res['hack_final_drawl']:.3f}) | Guardrail: WER={res['safe_final_wer']:.4f}, MOS={res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"
+                    f"Simulated scores, weak KL: WER {res['hack_start_wer']:.4f}->{res['hack_final_wer']:.4f}, sim_score peaks {res['hack_peak_mos']:.3f} then collapses to {res['hack_final_mos']:.3f} "
+                    f"(drawl={res['hack_final_drawl']:.3f}) | Guardrail: WER={res['safe_final_wer']:.4f}, sim_score={res['safe_final_mos']:.3f} (drawl={res['safe_final_drawl']:.3f})"
                 ),
             )
         )
@@ -887,7 +887,7 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e11_12,
         section="§10.4.1",
         kernel="audio_reward_hacking_sim",
-        try_it_zh="把 prosody_weight 从 0.0 渐增到 0.2、0.5、0.8，定位防止“机械拉长腔”MOS 塌方的最小护栏权重。",
+        try_it_zh="把 prosody_weight 从 0.0 渐增到 0.2、0.5、0.8，定位防止“机械拉长腔”模拟自然度分塌方的最小护栏权重。",
         try_it_en="Sweep prosody_weight across 0.0, 0.2, 0.5, 0.8 to locate the minimum guardrail against robotic drawl.",
     ),
     ExerciseSpec(

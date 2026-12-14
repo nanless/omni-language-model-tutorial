@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
-<title>手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
   color-scheme: light;
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -491,7 +491,7 @@ window.MathJax = {
   <main class="main" id="main-content" tabindex="-1">
     
     <nav class="breadcrumb" aria-label="当前位置">
-      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span>
+      <span><a href="../index.html">首页</a> / 源码手册 / 手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</span>
       <span class="lang-pill">
         <a href="../../site_en/research/05_exercises_audio_and_labs.html" lang="en" hreflang="en">English</a>
         <a href="../../dist/omni-lm-tutorial.pdf">下载合订本 PDF</a>
@@ -593,7 +593,7 @@ pip install -r requirements.txt
 <h2 id="sec-2">2. 全书 25 章 338 道零 GPU 练习与 36 个纯 NumPy 内核映射表（<code>[A-一手源码核验]</code>）</h2>
 <p>下表按正文题号计数。正文题号与 CLI 主键各有 338 个，映射并非逐个同名。第 9 章有 8 道正文题，另有 4 个仅供命令行运行的扩展 <code>E09-09</code>～<code>E09-12</code>。附录 B 的 CLI 主键 <code>E21-01</code>～<code>E21-04</code> 依次对应正文 01～02、03～04、05～06、07～08 四组题，主键 05～08 依次对应正文 09～12。</p>
 <p>复现正文回滚题 <code>E21-09</code> 时，运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05</code>。附录 C 的 <code>E22-01</code>～<code>E22-06</code> 对应主键 <code>22.1</code>～<code>22.6</code>。在仓库根目录运行 <code>.venv/bin/python scripts/check_exercise_catalog.py</code> 核对双语映射。</p>
-<p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch13</code>–<code>ch18</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
+<p>全套套件共包含 <strong>1 个基础练习脚本 + 19 个章级实验脚本 + 3 个附录验证器</strong>（合计 <strong>23 套</strong>），底层共享 <strong>36 个唯一实现的纯 NumPy 算法核</strong>（跨章仅引用不重复复制，其中 <code>ch14</code>–<code>ch19</code> 6 个门面模块拆分为 20 个 <code>&lt;= 550</code> 行聚焦子模块）。</p>
 <h3 id="sec-2-1">2.1 导读、数学预备与底层核心架构（第 0～4 章，共 74 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
@@ -692,7 +692,7 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-3">2.3 实时对话、数据预训练、训练对齐、部署与评测（第 9～14 章，共 96 题）</h3>
+<h3 id="sec-2-3">2.3 数据预训练、训练对齐、全双工对话、部署与评测（第 9～14 章，共 96 题）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（章节文件与主题 / 练习编号与题数）"><table>
 <thead>
 <tr>
@@ -881,18 +881,6 @@ pip install -r requirements.txt
 <td style="text-align: left;">和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch11/audio/</code></td>
-<td style="text-align: center;"><strong>10</strong></td>
-<td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>ch12/audio/</code></td>
-<td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏</td>
-</tr>
-<tr>
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
@@ -903,6 +891,18 @@ pip install -r requirements.txt
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
 <td style="text-align: left;"><strong>新增音频 RL 对齐对照</strong>：<code>ch10_wer_reward_hacking_robotic.wav</code>（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs <code>ch10_prosody_kl_guarded_natural.wav</code>（2.20 s 自然韵律）；<code>ch10_grpo_collapse_high_temp_jitter.wav</code>（帧间跳变 63.31 Hz + 卡顿毛刺）vs <code>ch10_gspo_aligned_smooth_speech.wav</code>（3.50 Hz 顺滑基频）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch11/audio/</code></td>
+<td style="text-align: center;"><strong>10</strong></td>
+<td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;">200 ms 平滑接话 vs 1200 ms 迟钝 VAD、迟疑误切 vs EOT 保持、回馈词续说 vs 误停、真打断退让、回声自打断循环 vs AEC 干净打断、440 Hz Prefill</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch12/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
+<td style="text-align: left;">16 kHz 宽带原声、5% 丢包零填充 vs 线性 PLC 补包、蓝牙 HFP CVSD 8 kHz、PSTN G.711 3.4 kHz 截断与 AEC 回声泄漏</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch13/audio/</code></td>
@@ -988,7 +988,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 2</strong><br><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html"><code>lab02_delay_pattern_tmrope.html</code></a></td>
 <td style="text-align: center;"><code>★★ 架构进阶</code><br>单页可视化</td>
 <td style="text-align: center;">第 4 章</td>
-<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen3 3D TMRoPE</code> 五模式 + 时长预设（<code>30 s / 120 s / 600 s</code>）+ 单步/自动步进；$T \times Q$ 因果锥网格与 40 ms 时钟画布（纯视觉无音频）</td>
+<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 TMRoPE (40ms) / Qwen3 TM-RoPE (80ms)</code> 六模式 + 时长预设（<code>30 s / 120 s / 600 s</code>）+ 单步/自动步进；$T \times Q$ 因果锥网格与 <code>40 ms / 80 ms</code> 时钟画布（纯视觉无音频）</td>
 <td style="text-align: left;"><strong>10 min Flatten 爆炸反例</strong>：75 Hz × 8 码本展平至 600 s，序列暴涨至 360,000 步（175.8 GiB MHA KV Cache，相对 30 s 膨胀 20×，注意力 FLOPs 增 400×）</td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code></td>
 </tr>
@@ -1020,7 +1020,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 6</strong><br><a href="../../assets/readme/lab/lab06_quantization_vram_spatial.html"><code>lab06_quantization_vram_spatial.html</code></a></td>
 <td style="text-align: center;"><code>★★★ 部署深潜</code><br><strong>2 个聚焦标签页（<code>6A / 6B</code>）</strong></td>
 <td style="text-align: center;">第 13、15 章、附录 C</td>
-<td style="text-align: left;">拆分为 <strong><code>6A / 6B</code> 双聚焦标签页</strong>：<strong><code>6A</code>（第 13 章）</strong> 7B / 30B-A3B 三子系统独立精度与 H100 显存并发计算器；<strong><code>6B</code>（第 15 章）</strong> 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听</td>
+<td style="text-align: left;">拆分为 <strong><code>6A / 6B</code> 双聚焦标签页</strong>：<strong><code>6A</code>（第 13 章）</strong> 7B / 30B-A3B 三子系统独立精度、H100 显存并发计算器与激活峰度 $\kappa$ 滑块；<strong><code>6B</code>（第 15 章）</strong> 可拖拽 2D 方位角罗盘、AmbiX FOA 有功声强与双耳试听</td>
 <td style="text-align: left;"><strong>双反例</strong>：A（<code>6A</code>）. <strong>声码器全 INT4 量化</strong>（PESQ 跌至 2.32 并实听金属电流底噪）；B（<code>6B</code>）. <strong>FOA 单声道混缩</strong>（有功声强归零、声像坍缩正中）</td>
 <td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch15/core/spatial_foa_bridge.py</code></td>
 </tr>
@@ -1106,7 +1106,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

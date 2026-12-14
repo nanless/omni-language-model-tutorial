@@ -13,7 +13,7 @@
 
 全书完整双语版本已全部交付并由 `scripts/run_portable_ci.py` 持续守卫：涵盖 **25 篇中文 + 25 篇英文主文档**（导读、入门前哨、第 0 章数学、第 1～14 章核心主线、5 篇前沿与 3 篇附录）、**8 + 8 篇 Layer-2 源码与实战研究手册**（`HB-00`～`HB-07`，含新增 `HB-07` 综合实战）、**251 个全量锁定上游开源仓库**（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、**88 项数据集 + 88 项基准**、**17 个闭源系统技术报告**、**7 组同口径 SOTA 矩阵**与 `L01–L25` 四层许可陷阱。
 
-全仓配套交付 **338 道可运行练习**、**158 + 158 张双语编号图**（91 定量 + 67 概念）、**91 份分图 JSON 数值核验报告**、**112 段确定性 WAV**（18 套音频 + 9 段独立真人切片与 16 段真实锚点规范）、**6 个双语浏览器实验室**、**33 页/站**离线课程站（`site/` + `site_en/`）、**82 份双语语言栏文档**以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
+全仓配套交付 **338 道可运行练习**、**158 + 158 张双语编号图**（91 定量 + 67 概念）、**91 份分图 JSON 数值核验报告**、**112 段确定性 WAV**（18 套音频 + 9 段独立真人切片与 16 段真实锚点规范）、**6 个双语浏览器实验室**、**33 活页/站**（另含 14 份旧章号重定向页）离线课程站（`site/` + `site_en/`）、**84 份双语语言栏文档**以及 PDF/UA 合订本（`dist/omni-lm-tutorial*.pdf`）。
 
 每章正文均同时交付四项内容：
 
@@ -30,12 +30,12 @@
 |---|---|---|---|
 | **全书清单 SSOT** | `scripts/book_manifest.json` | 唯一权威章节（25 篇）、手册（8 篇含 `HB-07`）、实验室、158 图、21 禁用 arXiv ID、6 退役简称与容量上限配置 | 新增/完工章节或图表时同步更新 `authored` 标记，由构建器与门禁共同读取 |
 | **正文源** | `chapters/*.md` 与 `chapters_en/*.md` | 25 + 25 篇双语主文档（含第 9 章音频数据工程与多模态预训练、重聚焦后训练 RL 的第 10 章） | 单章软目标 `<= 235 KB`，**CI 硬上限 `250 KB`**；核对跨章链接、标题层级与中英 `\tag{c-k}` 一致性 |
-| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道稳定编号练习（含独立 `ch09/core/data_pretraining.py` 与 `E09-01`–`E09-12`）与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
+| **零 GPU 教学代码核** | `codes/chapters/{ch00..ch19,appendix_a..c}/` | 36 个逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道正文稳定编号练习（含 `ch09/core/data_pretraining.py`）另附 4 道仅 CLI 扩展 `E09-09`–`E09-12` 与 `io_contracts.py` | 只改唯一真实实现，单章练习执行 `<= 0.6 s`（全量 CPU CI `< 20 s`），测试期望不得循环自产自验 |
 | **试听音频资产** | `codes/chapters/ch00/audio/MANIFEST.json` 与各章 `audio/` | 112 段确定性纯 NumPy 合成 WAV（18 套，均支持 `--guide`）+ 16 段 CC0/CC-BY 真实短锚点规范 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量 |
 | **Layer-2 源码手册与锁表** | `codes/chapters/ch00/research/*.md`、`research_en/*.md`、`SOURCES.lock.json`、`COVERAGE{,_EN}.md`、`THIRD_PARTY{,_EN}.md`、`reports/snapshots/*.json` | 8 + 8 篇源码与实战手册（含 `HB-07`）、251 仓 100% 锁定五级四层许可锁表（9 领域含 `strong_copyleft`、`L01–L25`）、88 语料/88 基准/17 闭源系统/7 组 SOTA 矩阵 | 仅记录一手官方源与四层许可（代码/权重/数据/依赖）；商业价格与榜单以日期戳隔离，不直接混作恒久正文 |
 | **绘图脚本与编号插图** | `scripts/make_quant_part{1,2}.py`、`scripts/quant_style.py`、`scripts/concept_part{1..5}.py`、`scripts/make_figures_en.py` → `figures/` 与 `figures_en/` | 158 + 158 张双语确定性编号 PNG（各 91 张 160 DPI 严格不透明定量图：折线/柱状/散点图采用无抖动 256 色调色板 `P` 模式，含 `imshow`/`pcolormesh`/`contourf` 的连续频谱热力图如 `fig02/05/16/32/34/35/37/40/42/51/71/84` 保持 24-bit `RGB` 防色带；+ 67 张不透明 256 色 `P` 模式概念图）与 91 份 JSON 报告 | 统一经 `quant_style.save_figure_png(..., palette_quantize="auto")` 保留 160 DPI（`pHYs`）并嵌入 `SourceScript`/`SourceScriptDigest`、`NumericalReportDigest` 与 `TranslationTableDigest`；`pdf_optimize.py` 将 `<= 256` 色光栅图无损转为 PDF `/Indexed` 8-bit；不得手改 PNG 或烘焙审计术语 |
-| **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html` | 6 个零安装离线双语 WebAudio 互动实验室 | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证 |
-| **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`run_portable_ci.py`、`vendor/mathjax-3.2.2/` | 33 页/站中英静态课程站、82 份语言切换顶栏同步、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
+| **交互式浏览器实验室** | `assets/readme/lab/lab01..lab06_*.html` | 6 个零安装离线双语浏览器互动实验室（1 个 WebAudio `AudioContext` + 4 个 PCM16 WAV-Blob + 1 个纯 Canvas 可视化） | 每实验室必配“关键反例”开关与共享增益合成；与对应 Python 核交叉验证 |
+| **构建与发布门禁** | `scripts/build_{site,pdf}{,_en}.py`、`quality_check.py`、`quality_check_en.py`、`portable_figure_report_checks.py`、`style_lint.py`、`chapter_anchors.py`、`language_bars.py`、`run_portable_ci.py`、`vendor/mathjax-3.2.2/` | 33 活页/站（+14 重定向页）中英静态课程站、84 份语言切换顶栏同步、离线 MathJax SVG 标签化 PDF/UA 合订本与自动化门禁 | `mathjax-3.2.2/` 保持原字节与 Apache-2.0；PDF 强制 `< 50 MiB`、CTM `>= 0.74` |
 | **编译产物** | `site/**`、`site_en/**`、`dist/combined*.html`、`dist/omni-lm-tutorial.pdf`、`dist/omni-lm-tutorial-en.pdf` | 衍生生成物 | 禁止手改；`combined*.html` 不入 Git，中英正式 PDF 入库并写 `/SourceDigest`、`/HTMLInputSHA256`、`/BuildDate` |
 
 ### 1.3 高频构建与核验命令
@@ -48,16 +48,16 @@
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 生成插图并同步章节锚点与 82 份双语顶栏
+# 2. 生成插图并同步章节锚点与 84 份双语顶栏
 .venv/bin/python scripts/make_quant_part1.py
 .venv/bin/python scripts/chapter_anchors.py --write
 .venv/bin/python scripts/language_bars.py --check
 
-# 3. 构建静态课程站（33 页/站）与离线 MathJax 标签化 A4 PDF
+# 3. 构建静态课程站（33 活页/站 + 14 重定向）与离线 MathJax 标签化 A4 PDF
 .venv/bin/python scripts/build_site.py
 # 中英并行（推荐，墙钟约省一半）；--fast 为草稿模式：跳过 UA 标记/深度校验/无损压缩
-.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-08
-.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-08
+.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14
+.venv/bin/python scripts/build_pdf_both.py --fast --skip-if-unchanged --build-date 2026-12-14
 
 # 4. 执行文风审计、图/报告核验、双语发布质量门禁与全量便携 CI
 .venv/bin/python scripts/style_lint.py --strict

@@ -1,11 +1,11 @@
 """Chapter 18 core sub-module 3: Adaptive vision, Voice-to-GUI & embodied Audio-VLA.
 
-Textbook anchor: Chapter 18 §18.4 (Eq. 18-15) & §18.5 (Eq. 18-16..17-22)
-  - §18.4.1–17.4.2: LiveKit-style adaptive 1.0/0.3 FPS screen-token throttling (Eq. 18-15)
+Textbook anchor: Chapter 18 §18.4 (Eq. 18-15) & §18.5 (Eq. 18-16..18-22)
+  - §18.4.1–18.4.2: LiveKit-style adaptive 1.0/0.3 FPS screen-token throttling (Eq. 18-15)
     and Voice-to-GUI hybrid DOM/pixel dispatch, barge-in rollback & confirmation gate
   - §18.5.2: Causal contact-microphone high-frequency impact/slip transient detector
-    (Eq. 18-16..17-18) rejecting low-frequency robot servo hum
-  - §18.5.3: VoiceGuard safety-critical stopping-distance kinematics (Eq. 18-19..17-20)
+    (Eq. 18-16..18-18) rejecting low-frequency robot servo hum
+  - §18.5.3: VoiceGuard safety-critical stopping-distance kinematics (Eq. 18-19..18-20)
     and SocialVLA paralinguistic + visual + verbal log-odds failure gateway (Eq. 18-21)
   - §18.5.4: Smart-glasses hybrid edge-cloud power, thermal & battery budget (Eq. 18-22)
 

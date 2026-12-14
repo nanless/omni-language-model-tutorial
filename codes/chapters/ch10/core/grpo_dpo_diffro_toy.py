@@ -4,11 +4,11 @@ Textbook anchors: Chapter 10 (§10.3.1–§10.3.2, §10.4.1–§10.4.3, §10.5.1
 Equations (10-9)–(10-23).
 
 Epistemic scope:
-  - [Exact Algorithm]: DPO loss/gradient & duration bias (Eq. 10-9, 11-10), SimPO length-normalized
+  - [Exact Algorithm]: DPO loss/gradient & duration bias (Eq. 10-9, 10-10), SimPO length-normalized
     margin (Eq. 10-11), KTO prospect-theory unpaired optimization (Eq. 10-12), GRPO group advantage
-    & Schulman k3 KL & zero-variance tie collapse (Eq. 10-13..11-15), GSPO length-normalized sequence
-    importance ratio (Eq. 10-17, 11-18), DiffRO Straight-Through Gumbel-Softmax Jacobian (Eq. 10-19,
-    11-20), DuplexPO FCDR critical-window masked gradient (Eq. 10-21, 11-22), and MGRD acoustic-grounded
+    & Schulman k3 KL & zero-variance tie collapse (Eq. 10-13..10-15), GSPO length-normalized sequence
+    importance ratio (Eq. 10-17, 10-18), DiffRO Straight-Through Gumbel-Softmax Jacobian (Eq. 10-19,
+    10-20), DuplexPO FCDR critical-window masked gradient (Eq. 10-21, 10-22), and MGRD acoustic-grounded
     rejection filter & composite RLVR separation (Eq. 10-23).
   - [Mechanistic Toy]: Monte Carlo sparse MoE expert-routing jitter comparison (`simulate_moe_routing_jitter_compare`).
   - [Stylized Model]: Phenomenological 2D clarity/drawl Goodhart reward-hacking curve (`audio_reward_hacking_sim`,
@@ -53,7 +53,7 @@ def dpo_loss_and_grad(
     ref_logp_l: np.ndarray | float,
     beta: float = 0.1,
 ) -> dict:
-    """[Exact Algorithm] Direct Preference Optimization (DPO) loss, implicit rewards & gradients (Ch. 10 §10.3.1, Eq. 10-9–11-10)."""
+    """[Exact Algorithm] Direct Preference Optimization (DPO) loss, implicit rewards & gradients (Ch. 10 §10.3.1, Eq. 10-9–10-10)."""
     lw = np.asarray(logp_w, dtype=np.float64)
     ll = np.asarray(logp_l, dtype=np.float64)
     rw = np.asarray(ref_logp_w, dtype=np.float64)
@@ -94,7 +94,7 @@ def dpo_duration_bias_demo(
     beta_simpo: float = 2.0,
     gamma_simpo: float = 0.3,
 ) -> dict:
-    """[Exact Algorithm] Unnormalized sequence-sum log-prob vs. length-normalized SimPO on mismatched durations (Ch. 10 §10.3.1, Eq. 10-9–11-11).
+    """[Exact Algorithm] Unnormalized sequence-sum log-prob vs. length-normalized SimPO on mismatched durations (Ch. 10 §10.3.1, Eq. 10-9–10-11).
 
     When an expressive winning utterance y_w is 2x longer than a rushed losing utterance y_l,
     raw log-likelihood sum_t log pi(y_t) favors the shorter sequence even though y_w has higher
@@ -230,7 +230,7 @@ def grpo_group_advantage_and_objective(
     beta_kl: float = 0.04,
     delta_std: float = 1e-8,
 ) -> dict:
-    """[Exact Algorithm] GRPO group-relative advantages, clipped token objective & Schulman k3 KL (Ch. 10 §10.4.1, Eq. 10-13–11-14).
+    """[Exact Algorithm] GRPO group-relative advantages, clipped token objective & Schulman k3 KL (Ch. 10 §10.4.1, Eq. 10-13–10-14).
 
     At a fixed prefix with common support, r = reference / current gives
     k3 = r - log(r) - 1 >= 0. Its expectation under current is KL(current || ref).
@@ -452,7 +452,7 @@ def gspo_vs_grpo_moe_stability(
     eps_gspo: float = 4e-4,
     delta_std: float = 1e-8,
 ) -> dict:
-    """[Exact Algorithm] GSPO (arXiv:2507.18071) sequence-level ratio vs. token-level GRPO (Ch. 10 §10.4.2, Eq. 10-17–11-18).
+    """[Exact Algorithm] GSPO (arXiv:2507.18071) sequence-level ratio vs. token-level GRPO (Ch. 10 §10.4.2, Eq. 10-17–10-18).
 
     Why geometric-mean sequence ratios stabilize sparse MoE RL: expert-routing flips create huge
     zero-mean per-token log-prob spikes that blow up token-level `exp(d_t)` ratios in GRPO, whereas
@@ -519,7 +519,7 @@ def simulate_moe_routing_jitter_compare(
     n_batches: int = 40,
     seed: int = 2026,
 ) -> dict:
-    """[Mechanistic Toy] Monte Carlo comparison of GRPO vs. GSPO under sparse MoE routing flip spikes (Ch. 10 §10.4.2, Eq. 10-17–11-18)."""
+    """[Mechanistic Toy] Monte Carlo comparison of GRPO vs. GSPO under sparse MoE routing flip spikes (Ch. 10 §10.4.2, Eq. 10-17–10-18)."""
     rng = np.random.default_rng(seed)
     tok_stds, seq_stds = [], []
     tok_maxs, seq_maxs = [], []
@@ -576,7 +576,7 @@ def diffro_gumbel_softmax_step(
     straight_through: bool = True,
     seed: int = 2026,
 ) -> dict:
-    """[Exact Algorithm] DiffRO (arXiv:2507.05911) Straight-Through Gumbel-Softmax forward & Jacobian (Ch. 10 §10.4.3, Eq. 10-19–11-20).
+    """[Exact Algorithm] DiffRO (arXiv:2507.05911) Straight-Through Gumbel-Softmax forward & Jacobian (Ch. 10 §10.4.3, Eq. 10-19–10-20).
 
     Parameters
     ----------
@@ -664,7 +664,7 @@ def diffro_temperature_bias_variance(
     n_mc: int = 350,
     seed: int = 2026,
 ) -> dict:
-    """[Exact Algorithm] Exact discrete gradient bias & variance sweep across T_g vs. REINFORCE (Ch. 10 §10.4.3, Eq. 10-19–11-20).
+    """[Exact Algorithm] Exact discrete gradient bias & variance sweep across T_g vs. REINFORCE (Ch. 10 §10.4.3, Eq. 10-19–10-20).
 
     For single-step discrete vocabulary V, enumerates the exact discrete expected loss gradient:
         grad_true = grad_z E_{v ~ pi(z)}[L(v)] = sum_v p_v * (L(v) - E[L]) * e_v
@@ -779,7 +779,7 @@ def duplexpo_fcdr_windowed_update(
     delta_std: float = 1e-8,
     semantic_eval_mask: np.ndarray | None = None,
 ) -> dict:
-    """[Exact Algorithm] DuplexPO (arXiv:2607.07148) FCDR reward & critical-window masked gradient (Ch. 10 §10.5.1, Eq. 10-21–11-22).
+    """[Exact Algorithm] DuplexPO (arXiv:2607.07148) FCDR reward & critical-window masked gradient (Ch. 10 §10.5.1, Eq. 10-21–10-22).
 
     This computes only the local surrogate derivative w.r.t. token log-probabilities.
     Global KL and shared-weight effects are separate. Supply a fixed semantic_eval_mask

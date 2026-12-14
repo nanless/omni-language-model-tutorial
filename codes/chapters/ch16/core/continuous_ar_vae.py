@@ -2,10 +2,10 @@
 
 Textbook anchors:
     - Chapter 16 §16.1.1: Discrete RVQ vs. continuous Gaussian latent capacity — Eq. (16-1)
-    - Chapter 16 §16.1.2: Diagonal/isotropic Gaussian AR NLL, KL & MELLE flux — Eq. (16-2)–(16-4)
-    - Chapter 16 §16.2.1 & §16.4.3: sigma-VAE, Lyapunov stability & VibeVoice — Eq. (16-5)–(16-6), (15-26)–(16-27)
-    - Chapter 16 §16.2.2: Kyutai CALM / Pocket-TTS LSD 1-step flow map vs. CFM — Eq. (16-8)–(16-11)
-    - Chapter 16 §16.2.3: OpenBMB VoxCPM2 asymmetric 16->48 kHz AudioVAE V2 & FSQ — Eq. (16-12)
+    - Chapter 16 §16.2.1: Diagonal/isotropic Gaussian AR NLL, KL & MELLE flux — Eq. (16-2)–(16-4)
+    - Chapter 16 §16.2.2 & §16.4.2: sigma-VAE, Lyapunov stability & VibeVoice — Eq. (16-5)–(16-6), (16-26)–(16-27)
+    - Chapter 16 §16.2.3: Kyutai CALM / Pocket-TTS LSD 1-step flow map vs. CFM — Eq. (16-8)–(16-11)
+    - Chapter 16 §16.2.4: OpenBMB VoxCPM2 asymmetric 16->48 kHz AudioVAE V2 & FSQ — Eq. (16-12)
 
 Epistemic classification:
     - [Exact Algorithm] Capacity budget, Gaussian NLL/KL, MELLE loss, sigma-VAE encode,
@@ -83,7 +83,7 @@ def gaussian_ar_nll_and_kl(
     prior_std: float = 1.0,
     prior_mean: float | np.ndarray = 0.0,
 ) -> dict[str, float | np.ndarray]:
-    """[Exact Algorithm] Diagonal Gaussian AR NLL & prior KL on (..., D) tensors (§16.1.2, Eq. 16-2–3).
+    """[Exact Algorithm] Diagonal Gaussian AR NLL & prior KL on (..., D) tensors (§16.2.1, Eq. 16-2–3).
 
     Why: MELLE (arXiv:2407.08551, §3.3) does *not* use the Kingma-Welling standard-normal prior;
     it sets p(z_t) = N(y_t, I), i.e. a per-frame prior mean equal to the current ground-truth Mel
@@ -133,7 +133,7 @@ def melle_composite_loss(
     lam_kl: float = 0.01,
     lam_flux: float = 0.5,
 ) -> dict[str, float]:
-    """[Exact Algorithm] MELLE (2407.08551) composite loss with Spectrogram Flux (§16.1.2, Eq. 16-4).
+    """[Exact Algorithm] MELLE (2407.08551) composite loss with Spectrogram Flux (§16.2.1, Eq. 16-4).
 
     All Mel/latent tensors have shape (T, D). `y_pre` is the pre-refinement prediction y' (gamma),
     `y_post` the post-net output y'', `mu`/`log_var` the diagonal Gaussian head on the latent side.
@@ -199,7 +199,7 @@ def melle_composite_loss(
 
 
 # ---------------------------------------------------------------------------
-# 2. sigma-VAE Noise Injection, Exposure-Bias Stability & VibeVoice (§16.2.1)
+# 2. sigma-VAE Noise Injection, Exposure-Bias Stability & VibeVoice (§16.2.2)
 # ---------------------------------------------------------------------------
 
 
@@ -210,7 +210,7 @@ def sigma_vae_encode(
     *,
     per_frame_random_scale: bool = True,
 ) -> dict[str, np.ndarray | float]:
-    """[Exact Algorithm] sigma-VAE encoding z_t = mu_t + |sigma| * eps (§16.2.1, Eq. 16-5).
+    """[Exact Algorithm] sigma-VAE encoding z_t = mu_t + |sigma| * eps (§16.2.2, Eq. 16-5).
 
     Why: fixing or sampling noise scale externally prevents encoder variance collapse (sigma -> 0).
     """
@@ -249,7 +249,7 @@ def continuous_ar_exposure_bias_rollout(
     n_trials: int = 32,
     seed: int = 1503,
 ) -> dict[str, np.ndarray | float | bool]:
-    """[Mechanistic Toy] Open-loop continuous AR rollout with vs. without sigma-VAE (§16.2.1, Eq. 16-26–27).
+    """[Mechanistic Toy] Open-loop continuous AR rollout with vs. without sigma-VAE (§16.2.2 & §16.4.2, Eq. 16-26–27).
 
     Wiener shrinkage gamma = sigma_z^2 / (sigma_z^2 + sigma_inj^2) contracts the closed-loop
     error eigenvalue lambda_cl = gamma * (a + eta) below 1 once sigma_inj > critical_sigma_min.
@@ -311,7 +311,7 @@ def vibevoice_stride_and_horizon(
     context_tokens: int = 65536,
     text_overhead_fraction: float = 0.20,
 ) -> dict[str, float | int]:
-    """[Exact Algorithm] VibeVoice (2508.19205) stride chain & 64k duration horizon (§16.2.1, Eq. 16-6)."""
+    """[Exact Algorithm] VibeVoice (2508.19205) stride chain & 64k duration horizon (§16.2.2, Eq. 16-6)."""
     comp = 1
     for s in strides:
         if s < 1:
@@ -337,7 +337,7 @@ def vibevoice_stride_and_horizon(
 
 
 # ---------------------------------------------------------------------------
-# 3. Kyutai CALM & Pocket-TTS: LSD 1-Step Flow Map vs. Multi-Step CFM (§16.2.2)
+# 3. Kyutai CALM & Pocket-TTS: LSD 1-Step Flow Map vs. Multi-Step CFM (§16.2.3)
 # ---------------------------------------------------------------------------
 
 
@@ -348,7 +348,7 @@ def _lsd_rotational_flow_map(
     z_target: np.ndarray,
     omega: float,
 ) -> np.ndarray:
-    """Exact two-time spiral flow map X_{tau_src, tau_dst}(x_src) on (D,) even vectors (Eq. 16-8, 15-10).
+    """Exact two-time spiral flow map X_{tau_src, tau_dst}(x_src) on (D,) even vectors (Eq. 16-8, 16-10).
 
     Satisfies exact semigroup X_{mid,dst}(X_{src,mid}(x)) == X_{src,dst}(x) and X_{0,1}(e0) == z_target.
     """
@@ -393,9 +393,9 @@ def lsd_flow_map_vs_cfm(
     temp_scale: float = 0.7,
     cfg_weight: float = 2.0,
 ) -> dict:
-    """[Exact Algorithm / Mechanistic Toy] Kyutai CALM LSD 1-step map vs. CFM Euler/Midpoint (§16.2.2).
+    """[Exact Algorithm / Mechanistic Toy] Kyutai CALM LSD 1-step map vs. CFM Euler/Midpoint (§16.2.3).
 
-    Anchors: Chapter 16 §16.2.2, Eq. (16-8)–(16-11).
+    Anchors: Chapter 16 §16.2.3, Eq. (16-8)–(16-11).
     """
     z = np.asarray(z_target, dtype=np.float64)  # (D,)
     e0 = np.asarray(eps0, dtype=np.float64)     # (D,)
@@ -475,7 +475,7 @@ def lsd_flow_map_vs_cfm(
 
 
 # ---------------------------------------------------------------------------
-# 4. OpenBMB VoxCPM2: Asymmetric 16->48 kHz AudioVAE V2 & FSQ (§16.2.3)
+# 4. OpenBMB VoxCPM2: Asymmetric 16->48 kHz AudioVAE V2 & FSQ (§16.2.4)
 # ---------------------------------------------------------------------------
 
 
@@ -489,7 +489,7 @@ def asymmetric_vae_bandwidth_calculator(
     fsq_dim: int = 512,
     fsq_levels: int = 9,
 ) -> dict[str, float | int]:
-    """[Exact Algorithm] VoxCPM2 (2606.06928) asymmetric AudioVAE V2 & 512-d FSQ (§16.2.3, Eq. 16-12)."""
+    """[Exact Algorithm] VoxCPM2 (2606.06928) asymmetric AudioVAE V2 & 512-d FSQ (§16.2.4, Eq. 16-12)."""
     r_enc = 1
     for s in enc_strides:
         r_enc *= s
@@ -527,7 +527,7 @@ def asymmetric_vae_bandwidth_calculator(
 
 
 def voxcpm_fsq_quantize_ste(h: np.ndarray, levels: int = 9) -> dict[str, np.ndarray | float]:
-    """[Exact Algorithm] Semi-discrete FSQ bottleneck q = round(floor(L/2) * tanh(h)) with STE (§16.2.3)."""
+    """[Exact Algorithm] Semi-discrete FSQ bottleneck q = round(floor(L/2) * tanh(h)) with STE (§16.2.4)."""
     x = np.asarray(h, dtype=np.float64)  # (..., D)
     if levels < 3 or levels % 2 == 0:
         raise ValueError("VoxCPM2 FSQ uses an odd integer number of levels >= 3 (e.g., L=9)")

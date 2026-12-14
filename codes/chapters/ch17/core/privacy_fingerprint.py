@@ -1,10 +1,10 @@
 """Chapter 17 core sub-module 4: PeakNetFP fingerprinting, McAdams privacy & compliance.
 
-Textbook anchor: Chapter 17 §17.3.4 (Eq. 17-19) & §17.5 (Eq. 17-26..16-29)
+Textbook anchor: Chapter 17 §17.3.4 (Eq. 17-19) & §17.5 (Eq. 17-26..17-29)
   - §17.3.4: PeakNetFP sparse spectral peak constellation, time-scale-invariant triad
     hashes (Eq. 17-19), phase-vocoder time-stretch, and retrieval benchmark
-  - §17.5.1–16.5.2: McAdams coefficient LPC pole-warping speaker anonymization
-    (Eq. 17-26..16-28) and VoicePrivacy privacy-utility curve (Eq. 17-29)
+  - §17.5.1–17.5.2: McAdams coefficient LPC pole-warping speaker anonymization
+    (Eq. 17-26..17-28) and VoicePrivacy privacy-utility curve (Eq. 17-29)
   - §17.5.3: 2026-12-07 global audio AI statutory compliance matrix auditor
 
 Epistemic classification:

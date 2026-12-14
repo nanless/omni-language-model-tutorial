@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>第 0 章 · 全书数学、信号与深度学习预备 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -492,8 +492,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -556,7 +556,7 @@ window.MathJax = {
 <td><strong>关卡 2a / 2b</strong>（专用主干即时推导）</td>
 <td>第 3～6 章主讲节（索引见 <a href="#sec-0-3-1">§0.3.1</a>）</td>
 <td>VQ-VAE / STE / RVQ / FSQ（第 3 章）、Delay Pattern / 3D TMRoPE / GQA 显存（第 4 章）、CTC 动态规划（第 5 章）、OT-CFM 流匹配与 CFG（第 6 章）</td>
-<td>第 3～13 章核心架构、训练与实时工程主线</td>
+<td>第 3～14 章核心架构、训练与实时工程主线</td>
 </tr>
 <tr>
 <td><strong>关卡 3</strong>（按需高阶证明）</td>
@@ -616,26 +616,26 @@ window.MathJax = {
 <tbody>
 <tr>
 <td>采样混叠、均匀 PCM 信噪比与分贝标度（<a href="#sec-0-1">§0.1</a>）</td>
-<td><a class="eq-ref" href="#eq-0-1">式 (0-1)</a> ～ <a class="eq-ref" href="#eq-0-4">式 (0-4)</a></td>
+<td><a class="eq-ref" href="#eq-0-1">式 (0-1)</a> ～ <a class="eq-ref" href="#eq-0-3">式 (0-3)</a></td>
 <td><a class="fig-ref" href="#fig-88">图 88</a>、<a class="fig-ref" href="#fig-1">图 1</a></td>
 <td><a href="#e00-01"><code>E00-01</code></a></td>
 </tr>
 <tr>
-<td>数值稳定 Softmax、交叉熵与非对称 KL 散度（<a href="#sec-0-1">§0.1</a>）</td>
-<td><a class="eq-ref" href="#eq-0-5">式 (0-5)</a> ～ <a class="eq-ref" href="#eq-0-6">式 (0-6)</a></td>
-<td><a class="fig-ref" href="#fig-1">图 1</a></td>
+<td>向量点积、数值稳定 Softmax、交叉熵与非对称 KL 散度（<a href="#sec-0-1">§0.1</a>）</td>
+<td><a class="eq-ref" href="#eq-0-4">式 (0-4)</a> ～ <a class="eq-ref" href="#eq-0-6">式 (0-6)</a></td>
+<td>—</td>
 <td><a href="#e00-02"><code>E00-02</code></a>、<a href="#e00-03"><code>E00-03</code></a></td>
 </tr>
 <tr>
 <td>STFT、Hann 窗 NOLA/COLA 重建与对数梅尔投影（<a href="#sec-0-2">§0.2</a>）</td>
 <td><a class="eq-ref" href="#eq-0-7">式 (0-7)</a> ～ <a class="eq-ref" href="#eq-0-9">式 (0-9)</a></td>
-<td><a class="fig-ref" href="#fig-89">图 89</a>、<a class="fig-ref" href="#fig-2">图 2</a>、<a class="fig-ref" href="#fig-145">图 145</a></td>
+<td><a class="fig-ref" href="#fig-89">图 89</a>、<a class="fig-ref" href="#fig-2">图 2</a></td>
 <td><a href="#e00-04"><code>E00-04</code></a>、<a href="#e00-05"><code>E00-05</code></a></td>
 </tr>
 <tr>
 <td>1D 因果卷积感受野递推、因果注意力与 1D RoPE（<a href="#sec-0-2">§0.2</a>）</td>
 <td><a class="eq-ref" href="#eq-0-10">式 (0-10)</a> ～ <a class="eq-ref" href="#eq-0-12">式 (0-12)</a></td>
-<td><a class="fig-ref" href="#fig-3">图 3</a>、<a class="fig-ref" href="#fig-90">图 90</a>、<a class="fig-ref" href="#fig-4">图 4</a></td>
+<td><a class="fig-ref" href="#fig-145">图 145</a>、<a class="fig-ref" href="#fig-3">图 3</a>、<a class="fig-ref" href="#fig-90">图 90</a>、<a class="fig-ref" href="#fig-4">图 4</a></td>
 <td><a href="#e00-06"><code>E00-06</code></a> ～ <a href="#e00-08"><code>E00-08</code></a></td>
 </tr>
 </tbody>
@@ -691,18 +691,24 @@ f_{\max} &\lt  \frac{f_s}{2} \quad \text{(Nyquist sampling condition)},\\
 f_{\mathrm{alias}}(f, f_s) &= \bigl\lvert f - k f_s \bigr\rvert,\qquad k = \operatorname{round}\!\left(\frac{f}{f_s}\right) \in \mathbb{Z}.
 \end{aligned}\tag{0-1}$$</p>
 <p>当 $0 \le f \lt  f_s/2$ 时，$k=0$，$f_{\mathrm{alias}}=f$。在临界点 $f=f_s/2$，无论半整数舍向哪边，折回频率都等于原频率，但无法恢复任意相位。零初相正弦的采样值为 $\sin(\pi n)=0$，换成余弦则为 $(-1)^n$。当 $f=f_s$ 时，$k=1$，所有采样值恒定。</p>
+<p>几何上，$k = \operatorname{round}(f/f_s)$ 选取最接近 $f$ 的整数倍频 $k f_s$，令余频 $\lvert f - k f_s\rvert \le f_s/2$ 落回主带；偶数奈奎斯特区（如第 2 区 $[f_s/2, f_s]$）折叠伴随反相，奇数区（第 1、3、…区）保持同相。</p>
 <p>对照<a class="fig-ref" href="#fig-1">图 1</a>(a) 电话窄带 $f_s = 8\ \mathrm{kHz}$（$f_{\mathrm{Nyq}} = 4\ \mathrm{kHz}$）采集 $f = 6.5\ \mathrm{kHz}$ 正弦波：$k = \operatorname{round}(6.5/8) = 1$，视在频率折返至 $\lvert 6.5 - 8.0\rvert = \mathbf{1.5\ \mathrm{kHz}}$。</p>
-<p>前 4 个采样点 $n=0,1,2,3$ 取值 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波逐点重合。一旦欠采样完成，真假频率在数组内无法区分，故<strong>抗混叠低通滤波必须在采样或降采样之前施加</strong>。</p>
+<p>由正弦奇对称性 $\sin(2\pi\cdot 6.5\,n/8) = \sin(2\pi n - 3\pi n/8) = -\sin(3\pi n/8)$，代入 $n=0,1,2,3$ 得 $0, -0.9239, -0.7071, +0.3827$，与反相 $1.5\ \mathrm{kHz}$ 正弦波逐点重合。<strong>失效边界</strong>：降采样前只要 $f_s'/2$ 以上仍有非零能量，混叠分量便与基带永久叠加，事后数字低通滤波无法分离（试听 <code>ch00_alias_folded_4k.wav</code>），故抗混叠滤波必须在采样或抽样前施加。</p>
 <figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures/fig01_ch00_sampling_aliasing.png" title="点击查看原尺寸图"><img alt="图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比" src="../figures/fig01_ch00_sampling_aliasing.png" /></a><figcaption>图1 奈奎斯特欠采样时域混叠折返与均匀 PCM 位深信噪比对比</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-1">图 1</a> 时重点核对三处细节：（1）左图（a）深绿色采样点同时落在 $6.5\ \mathrm{kHz}$ 蓝实线与 $1.5\ \mathrm{kHz}$ 红虚线上，直观展示欠采样不可逆混叠；（2）右图（b）均匀 PCM 实测信噪比沿 $6.02 B_{\mathrm{bit}} + 1.76\ \mathrm{dB}$ 理论蓝线每比特抬升 $+6.02\ \mathrm{dB}$；（3）最左端 $B_{\mathrm{bit}}=4$ 红方块略低于理论直线，预示低位深下均匀白噪声假设开始失效。</p>
 <h3 id="sec-0-1-2">0.1.2 均匀 PCM 量化信噪比、码率算术与分贝标度</h3>
-<p>脉冲编码调制（PCM）将连续幅值 $[-A_{\max}, +A_{\max}]$ 均匀划分为 $2^{B_{\mathrm{bit}}}$ 个离散台阶，步长 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$。在不削波的高分辨率假设下，舍入误差 $e \sim \mathcal{U}[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ 的量化噪声功率为 $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$。</p>
-<p>满量程正弦波 $A_{\max}\sin(2\pi f t_{\mathrm{c}})$ 的周期平均功率为 $P_s = A_{\max}^2 / 2$，两者相除并取对数便得到<strong>满量程正弦波量化信噪比（SQNR）</strong>：</p>
+<p>脉冲编码调制（PCM）将连续幅值 $[-A_{\max}, +A_{\max}]$ 均匀划分为 $2^{B_{\mathrm{bit}}}$ 个台阶，步长 $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$。</p>
+<p>在高分辨率无削波假设下，舍入误差服从均匀分布 $e \sim \mathcal{U}[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$。</p>
+<p>由定积分算得噪声功率 $\sigma_e^2 = \int_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2}\frac{e^2}{\Delta_{\mathrm{pcm}}}\,\mathrm{d}e = \frac{1}{\Delta_{\mathrm{pcm}}}\bigl[\frac{e^3}{3}\bigr]_{-\Delta_{\mathrm{pcm}}/2}^{+\Delta_{\mathrm{pcm}}/2} = \frac{\Delta_{\mathrm{pcm}}^2}{12} = \frac{A_{\max}^2}{3\cdot 2^{2B_{\mathrm{bit}}}}$。</p>
+<p>满量程正弦波 $A_{\max}\sin(2\pi f t_{\mathrm{c}})$ 的周期平均功率为 $P_s = A_{\max}^2 / 2$，代入 $\sigma_e^2$ 并消去 $A_{\max}^2$，可导出<strong>满量程正弦波量化信噪比（SQNR）</strong>：</p>
 <p id="eq-0-2" class="equation-anchor">$$\begin{aligned}
-\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2} = \frac{A_{\max}^2 / 2}{\Delta_{\mathrm{pcm}}^2 / 12} = \frac{3}{2}\cdot 2^{2B_{\mathrm{bit}}},\\
+\mathrm{SQNR}_{\mathrm{lin}} &= \frac{P_s}{\sigma_e^2} = \frac{A_{\max}^2 / 2}{\Delta_{\mathrm{pcm}}^2 / 12} = \frac{A_{\max}^2 / 2}{A_{\max}^2 / (3\cdot 2^{2B_{\mathrm{bit}}})} = \frac{3}{2}\cdot 2^{2B_{\mathrm{bit}}},\\
 \mathrm{SQNR}_{\mathrm{dB}} &= 10\log_{10}\!\left(\frac{3}{2}\right) + 20 B_{\mathrm{bit}}\log_{10} 2 \approx 6.0206\,B_{\mathrm{bit}} + 1.7609\ \mathrm{dB}.
 \end{aligned}\tag{0-2}$$</p>
-<p>每增加 $1$ 比特，台阶减半、噪声方差降至 $1/4$，SQNR 提升 $+6.02\ \mathrm{dB}$：$8$-bit 为 $49.93\ \mathrm{dB}$，标准 $16$-bit 为 $98.09\ \mathrm{dB}$。若一般语音的峰均比为 $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max}/x_{\mathrm{rms}})$（真实语音常达 $10\text{–}15\ \mathrm{dB}$，满幅正弦为 $3.01\ \mathrm{dB}$），则实测信噪比修正为 $6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$。</p>
+<p>每增加 $1$ 比特，台阶减半、噪声方差降至 $1/4$，SQNR 提升 $+6.02\ \mathrm{dB}$：$8$-bit 为 $49.93\ \mathrm{dB}$，$16$-bit 为 $98.09\ \mathrm{dB}$。</p>
+<p>一般语音峰均比 $\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\max}/x_{\mathrm{rms}})$ 常达 $10\text{–}15\ \mathrm{dB}$，信号功率为 $P_s = x_{\mathrm{rms}}^2 = A_{\max}^2\cdot 10^{-\mathrm{CF}_{\mathrm{dB}}/10}$。</p>
+<p>代入 $\sigma_e^2$ 得 $\mathrm{SQNR}_{\mathrm{dB}} = 6.0206\,B_{\mathrm{bit}} + 10\log_{10}(3) - \mathrm{CF}_{\mathrm{dB}} \approx 6.0206\,B_{\mathrm{bit}} + 4.7712 - \mathrm{CF}_{\mathrm{dB}}$，满幅正弦 $\mathrm{CF}_{\mathrm{dB}} = 3.0103$ 恰好还原 $+1.7609\ \mathrm{dB}$。</p>
+<p><strong>失效边界</strong>：当位深 $B_{\mathrm{bit}} \le 4$、弱信号仅占极少台阶或幅值超出 $\pm A_{\max}$ 发生削波时，均匀白噪声误差假设失效，量化误差退化为与信号强相关的谐波毛刺（见图 1b $B_{\mathrm{bit}}=4$ 及 <code>ch00_pcm_4bit_quant.wav</code>）。</p>
 <p>由此可并排对比 $C$ 声道原始 PCM、离散神经编解码器（帧率 $f_r$、$Q$ 层码本词表 $V_q$）的十进制通信码率，以及功率比与等阻抗幅值比（$P \propto \lvert A\rvert^2$）的<strong>分贝（$\mathrm{dB}$）换算律</strong>：</p>
 <p id="eq-0-3" class="equation-anchor">$$\begin{aligned}
 R_{\mathrm{PCM}} &= f_s \cdot B_{\mathrm{bit}} \cdot C\ \mathrm{bps}, \qquad R_{\mathrm{tok}} = f_r \sum_{q=1}^{Q}\log_2 V_q\ \mathrm{bps},\\
@@ -794,7 +800,8 @@ p_i &= \operatorname{softmax}_i(\mathbf{z}; T_{\mathrm{temp}}) = \frac{\exp\!\bi
 H(\mathbf{p}) &= -\sum_{i=1}^{V} p_i \ln p_i, \qquad H(\mathbf{p}, \mathbf{q}) = -\sum_{i=1}^{V} p_i \ln q_i = H(\mathbf{p}) + D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}),\\
 D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}) &= \sum_{i=1}^{V} p_i \ln\!\left(\frac{p_i}{q_i}\right) \ge 0, \qquad \mathrm{PPL} = \exp\!\bigl(\mathcal{L}_{\mathrm{CE}}\bigr).
 \end{aligned}\tag{0-6}$$</p>
-<p>当真实标签为独热类别 $y \in \{0, \dots, V-1\}$ 时，交叉熵配合<a class="eq-ref" href="#eq-0-5">式 (0-5)</a>化简为无下溢闭式 $\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y) = -\ln q_y = \operatorname{LSE}(\mathbf{z}; 1) - z_y$。</p>
+<p>非负性 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q}) \ge 0$ 由吉布斯不等式与 $\ln u \le u - 1$ 证得：$-D_{\mathrm{KL}} = \sum_{i:p_i>0} p_i \ln(q_i/p_i) \le \sum_i q_i - \sum_i p_i = 0$，仅当 $\mathbf{p}=\mathbf{q}$ 时取等。</p>
+<p>当真实标签为独热类别 $y \in \{0, \dots, V-1\}$ 时，将<a class="eq-ref" href="#eq-0-5">式 (0-5)</a> 代入交叉熵得 $\mathcal{L}_{\mathrm{CE}}(\mathbf{z}, y) = -\ln\frac{e^{z_y-m}}{\sum_j e^{z_j-m}} = (m + \ln Z) - z_y = \operatorname{LSE}(\mathbf{z}; 1) - z_y$。</p>
 <p>同时注意 <strong>KL 散度的方向不对称性</strong>：前向 $D_{\mathrm{KL}}(\mathbf{p}\parallel\mathbf{q})$ 呈均值覆盖特性，凡 $p_i > 0$ 处若 $q_i \to 0$ 则代价发散；蒸馏与强化学习常用的反向 $D_{\mathrm{KL}}(\mathbf{q}\parallel\mathbf{p})$ 呈模态锁定特性，允许 $\mathbf{q}$ 聚焦主峰。</p>
 <blockquote>
 <p><strong>锚点手算 0-1：三分类稳定 Softmax、交叉熵与困惑度（$T_{\mathrm{temp}}=1$）</strong></p>
@@ -802,7 +809,7 @@ D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}) &= \sum_{i=1}^{V} p_i \ln\!\left
 <ol>
 <li><strong>平移稳定化</strong>：$m = 2.0$，平移向量 $\mathbf{z} - m = [0.0, -1.0, -2.0]^\top$；若给 $\mathbf{z}$ 整体加 $+1000$，平移结果分毫不差。</li>
 <li><strong>配分函数与概率</strong>：$e^0 = 1.000000$，$e^{-1} \approx 0.367879$，$e^{-2} \approx 0.135335$，和 $Z = 1.503215$；归一化得 $\mathbf{q} \approx [\mathbf{0.665241},\ 0.244728,\ 0.090031]^\top$。</li>
-<li><strong>交叉熵与困惑度</strong>：$\mathcal{L}_{\mathrm{CE}} = \ln(1.503215) - 0 = \mathbf{0.407606\ \mathrm{nats}}$（折合 $0.588051\ \mathrm{bits}$），困惑度 $\mathrm{PPL} = e^{0.407606} = \mathbf{1.503215}$（介于确定无疑的 $1$ 与三选一纯盲猜的 $3$ 之间）。</li>
+<li><strong>交叉熵与困惑度</strong>：$\mathcal{L}_{\mathrm{CE}} = (m + \ln Z) - z_0 = (2.0 + \ln 1.503215) - 2.0 = \mathbf{0.407606\ \mathrm{nats}}$（折合 $0.588051\ \mathrm{bits}$），困惑度 $\mathrm{PPL} = e^{0.407606} = \mathbf{1.503215}$（介于确定无疑的 $1$ 与三选一盲猜的 $3$ 之间）。</li>
 </ol>
 </blockquote>
 <h2 id="sec-0-2">0.2 关卡 1B：时频分析、因果卷积感受野、注意力与 1D 旋转位置编码</h2>
@@ -813,7 +820,7 @@ D_{\mathrm{KL}}(\mathbf{p}\parallel \mathbf{q}) &= \sum_{i=1}^{V} p_i \ln\!\left
 X[k, \ell] &= \sum_{m=0}^{N_{\mathrm{win}}-1} x[\ell H + m]\,w[m]\,e^{-\mathrm{j}2\pi k m / N_{\mathrm{fft}}}, \qquad k \in \left\{0, \dots, \frac{N_{\mathrm{fft}}}{2}\right\},\\
 \lvert X[k, \ell]\rvert &= \sqrt{(\operatorname{Re} X[k,\ell])^2 + (\operatorname{Im} X[k,\ell])^2}, \qquad \angle X[k, \ell] = \operatorname{atan2}\!\bigl(\operatorname{Im} X[k,\ell],\ \operatorname{Re} X[k,\ell]\bigr).
 \end{aligned}\tag{0-7}$$</p>
-<p>由于实信号的傅里叶谱满足共轭对称 $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$，工程上只需保留前 $N_{\mathrm{fft}}/2 + 1$ 个非负频点（<code>rfft</code>）。时间分辨率 $\Delta t = N_{\mathrm{win}}/f_s$ 与频率间隔 $\Delta f = f_s/N_{\mathrm{fft}}$ 受 <strong>Gabor 时频不确定性原理</strong>制约，无法同时无限加细（<a class="fig-ref" href="#fig-89">图 89</a>）。</p>
+<p>以 $4$ 点矩形窗信号 $x=[1,0,-1,0]$ 手算<a class="eq-ref" href="#eq-0-7">式 (0-7)</a>：$X[1] = 1 - (-1) = 2 = X^*[3]$，幅值为 $2$、相位为 $0$。由于实信号的傅里叶谱满足共轭对称 $X[N_{\mathrm{fft}}-k, \ell] = X^*[k, \ell]$，工程上只需保留前 $N_{\mathrm{fft}}/2 + 1$ 个非负频点（<code>rfft</code>）。时间分辨率 $\Delta t = N_{\mathrm{win}}/f_s$ 与频率间隔 $\Delta f = f_s/N_{\mathrm{fft}}$ 受 <strong>Gabor 时频不确定性原理</strong>制约，无法同时无限加细（<a class="fig-ref" href="#fig-89">图 89</a>）。</p>
 <figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures/fig89_concept_stft_uncertainty.png" title="点击查看原尺寸图"><img alt="图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机" src="../figures/fig89_concept_stft_uncertainty.png" /></a><figcaption>图89 Gabor 时频不确定性原理：短窗、标准窗与长窗的三栏铺砌与多分辨率 STFT 动机</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-89">图 89</a> 可见：左栏 <code>5 ms</code> 极短窗精确定位爆破音瞬态却在频域糊成宽带；中栏 <code>25 ms / 10 ms</code> 在 $16\ \mathrm{kHz}$ 下取 $N_{\mathrm{win}}=400, H=160$（$100\ \mathrm{Hz}$ 帧流），兼顾清辅音瞬态与共振峰包络，成为语音识别与大模型前端的黄金默认配置；右栏 <code>64 ms</code> 长窗看清密集谐波却模糊了时间边界——这正是第 3、6 章声码器采用<strong>多分辨率 STFT 损失</strong>同时架设三把标尺的原因。</p>
 <p>以<strong>周期型（DFT-even）Hann 窗</strong>为例，分析和合成都用同一实窗 $w$。对未经修改的复数谱补齐共轭频点，逐帧逆变换得到 $\tilde{x}_\ell[m]=x[\ell H+m]w[m]$。再乘一次窗并将重叠帧相加，每个采样点就带上了平方窗之和 $W_2[n]$。<strong>加权重叠相加（WOLA）</strong>用这个和做归一化。</p>
@@ -822,37 +829,45 @@ w_{\mathrm{Hann}}[m] &= 0.5 - 0.5\cos\!\left(\frac{2\pi m}{N_{\mathrm{win}}}\rig
 \hat{x}[n] &= \frac{\sum_{\ell} \tilde{x}_\ell[n - \ell H]\,w[n - \ell H]}{W_2[n]}, \qquad W_2[n] = \sum_{\ell} w^2[n - \ell H] > 0.
 \end{aligned}\tag{0-8}$$</p>
 <p>在要重建的区间内，<strong>非零重叠相加（NOLA）</strong>要求 $W_2[n]>0$。此时<a class="eq-ref" href="#eq-0-8">式 (0-8)</a> 的分子为 $x[n]W_2[n]$，精确运算可还原 $x[n]$。<code>E00-04</code> 取 $N_{\mathrm{win}}=400,H=160$（重叠 $60\%$），内部区间 $W_2[n]\in[0.85,1.02]$，最大重建误差小于 $10^{-13}$。该误差取决于数值精度和窗的覆盖情况。</p>
-<p>这里把<strong>恒定重叠相加（COLA）</strong>条件施加在分析窗与合成窗的乘积 $w^2$ 上。取 $H=100$（重叠 $75\%$）时，完整覆盖的内部区间有 $W_2[n]=1.5$。可将常数增益 $2/3$ 预乘到合成窗中，否则直接叠加会得到 $1.5x[n]$。零重叠 $H=400$ 时，接缝处 $w[0]=0$，NOLA 失效，采样值丢失。</p>
+<p>这里把<strong>恒定重叠相加（COLA）</strong>条件施加在分析窗与合成窗的乘积 $w^2$ 上。令 $\phi_m = 2\pi m/N_{\mathrm{win}}$，展开得 $w_{\mathrm{Hann}}^2[m] = \frac{3}{8} - \frac{1}{2}\cos\phi_m + \frac{1}{8}\cos(2\phi_m)$。取 $75\%$ 重叠（$H=N_{\mathrm{win}}/4=100$）时，叠加的 $4$ 个相位相差 $\frac{\pi}{2}$，余弦与倍频余弦项分别抵消为零，仅余常数 $W_2[n] = 4\times\frac{3}{8} = 1.5$，故须将 $2/3$ 预乘进合成窗或做 WOLA 除法。</p>
+<p>严格抵消依赖周期型窗除以 $N_{\mathrm{win}}$（DFT-even）而非 $N_{\mathrm{win}}-1$，使相邻帧相位等分 $2\pi$。若改用 $50\%$ 重叠（$H=N_{\mathrm{win}}/2$），线性窗和恒为 $1$（线性 COLA），但平方窗中的 $\cos(2\phi_m)$ 同相叠加，使 $W_2[n] = 0.75 + 0.25\cos(4\pi n/N_{\mathrm{win}}) \in [0.5, 1.0]$，仅满足 NOLA；零重叠 $H=400$ 在接缝处 $w[0]=0$，NOLA 失效且采样值丢失。</p>
 <h3 id="sec-0-2-2">0.2.2 梅尔三角滤波器组聚合与不可逆相位抹除</h3>
 <p>人耳耳蜗对低频音高极其敏锐、对高频则呈对数钝化。通过非线性<strong>梅尔频率映射</strong> $m(f) = 2595\log_{10}(1 + f/700)$（<code>HTK</code> 与 <code>Slaney</code> 跨库差异见<a href="02_acoustic-frontends-ssl.html#sec-2-1">第 2 章 §2.1</a>），在梅尔轴等距布设 $B_{\mathrm{mel}}$ 个三角形构成矩阵 $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times (N_{\mathrm{fft}}/2+1)}$，左乘功率谱并取对数便得到<strong>对数梅尔谱</strong>：</p>
 <p id="eq-0-9" class="equation-anchor">$$\mathbf{M}_{\mathrm{mel}} = \ln\!\Bigl(\max\!\bigl(\mathbf{W}_{\mathrm{mel}}\,\lvert \mathbf{X}\rvert^2,\ \varepsilon\bigr)\Bigr) \in \mathbb{R}^{B_{\mathrm{mel}} \times L_{\mathrm{frm}}}, \qquad \varepsilon > 0.\tag{0-9}$$</p>
 <p>用 <code>5</code> 个线性频点 $[0,1,2,3,4]\ \mathrm{kHz}$（功率 $\mathbf{p}=[0,4,10,6,2]^\top$）压成 <code>2</code> 个梅尔带即可看透<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>：第 1 行权重 $[0,1,0,0,0]$ 提取 $e_1 = 4$，第 2 行权重 $[0,0,1,0.5,0]$ 聚合 $e_2 = 10 + 3 = 13$，取对数得 $[\ln 4, \ln 13]^\top \approx [1.386, 2.565]^\top$。取对数既契合人耳对数响度律，又把发声源—声道频域乘积 $E(f)H(f)$ 拆成线性可加的 $\ln\lvert E\rvert + \ln\lvert H\rvert$。</p>
 <p>但<a class="eq-ref" href="#eq-0-9">式 (0-9)</a>发生了<strong>两次不可逆信息丢失</strong>：一是 $\lvert X[k,\ell]\rvert^2$ 彻底抹除了复相位 $\angle X[k,\ell]$；二是 $\mathbf{W}_{\mathrm{mel}}$ 将 $201$ 个频点（$N_{\mathrm{fft}}=400$）欠定压缩为 $80$ 或 $128$ 维（仅压缩频率维，<strong>时间帧率 $f_s/H$ 毫厘不变</strong>）。因此对数梅尔谱无法通过线性逆变换还原波形，这正是合成端必须引入神经声码器的物理根源。</p>
 <figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures/fig02_ch00_stft_cola_mel.png" title="点击查看原尺寸图"><img alt="图2 周期 Hann 平方窗 NOLA 与 75% 常数 COLA 对照、40 通道 HTK 梅尔滤波器组与对数梅尔谱" src="../figures/fig02_ch00_stft_cola_mel.png" /></a><figcaption>图2 周期 Hann 平方窗 NOLA 与 75% 常数 COLA 对照、40 通道 HTK 梅尔滤波器组与对数梅尔谱</figcaption></figure>
-<p>读<a class="fig-ref" href="#fig-2">图 2</a> 三栏对照：（a）$75\%$ 重叠绿实线恒为 $1.50$（常数 COLA），$60\%$ 重叠蓝虚线虽微幅起伏但严格大于零（满足 NOLA，WOLA 归一化误差 <code>5.3e-17</code>）；（b）梅尔三角滤波器低频窄密、高频宽疏；（c）四元音 <code>/a/ → /i/ → /u/ → /e/</code> 的 $100\ \mathrm{Hz}$ 对数梅尔谱清晰呈现水平蜿蜒的共振峰能量轨迹。</p>
+<p>读<a class="fig-ref" href="#fig-2">图 2</a> 三栏对照：（a）$75\%$ 重叠绿实线恒为 $1.50$（常数 COLA），$60\%$ 重叠蓝虚线虽微幅起伏但严格大于零（满足 NOLA，WOLA 均方根误差 <code>5.3e-17</code>）；（b）梅尔三角滤波器低频窄密、高频宽疏；（c）四元音 <code>/a/ → /i/ → /u/ → /e/</code> 的 $100\ \mathrm{Hz}$ 对数梅尔谱清晰呈现水平蜿蜒的共振峰能量轨迹。</p>
 <h3 id="sec-0-2-3">0.2.3 一维步长卷积、空洞扩张、因果填充与感受野递推</h3>
 <p>自监督编码器（wav2vec 2.0）与神经音频编解码器（DAC、Mimi）常直接用 $L_{\mathrm{lyr}}$ 层<strong>一维步长/空洞卷积</strong>把高频波形下采样为低帧率潜序列。设第 $l$ 层核宽 $k_l$、步长 $s_l$、扩张率 $d_l$。在实时流式推理中，当前步不能读取未来采样点，须采用<strong>纯左侧因果填充</strong> $p_l^{\mathrm{left}} = (k_l - 1)d_l$（右侧补零为 $0$）。记初始 $S_0 = 1, R_0 = 1$，则第 $l$ 层输出帧之间的原始采样点间隔（<strong>累积步长</strong> $S_l$）与单个输出帧覆盖的原始波形跨度（<strong>感受野</strong> $R_l$）满足通用闭式递推：</p>
 <p id="eq-0-10" class="equation-anchor">$$\begin{aligned}
 y^{(l)}[t] &= \sum_{m=0}^{k_l - 1} w^{(l)}[m]\,u^{(l-1)}\!\bigl[t\cdot s_l - (k_l - 1)d_l + m\cdot d_l\bigr],\\
 S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\,d_l\,S_{l-1}.
 \end{aligned}\tag{0-10}$$</p>
-<p>为何第 $l$ 层新增跨度要乘以前置累积步长 $S_{l-1}$？因为第 $l$ 层看到的每 $1$ 格输入，在原始波形上已经相距 $S_{l-1}$ 个采样点，其核首尾跨越 $(k_l-1)d_l$ 格，折算回底层自然伸展 $(k_l-1)d_l S_{l-1}$ 点（两端闭区间端点已含在 $R_{l-1}$ 内，故不重复加 $1$）。<a class="fig-ref" href="#fig-145">图 145</a> 直观对比了对称填充的未来泄漏与纯左因果填充的严格边界。</p>
+<p>核对<a class="eq-ref" href="#eq-0-10">式 (0-10)</a> 的两端点：$m=0$ 读取最早历史位置 $t s_l - (k_l-1)d_l$（说明左填充须为 $p_l^{\mathrm{left}} = (k_l-1)d_l$），$m=k_l-1$ 恰好落在当前位置 $t s_l$，严格杜绝未来泄漏。第 $l$ 层每跨越 $1$ 格输入对应原始波形 $S_{l-1}$ 个采样点，故 $(k_l-1)d_l$ 个间隔在底层伸展 $(k_l-1)d_l S_{l-1}$ 点（两端闭区间已含在 $R_{l-1}$ 内）。<a class="fig-ref" href="#fig-145">图 145</a> 对比了对称填充的未来泄漏与纯左因果填充。</p>
 <figure id="fig-145" class="book-figure"><a class="figure-original" href="../figures/fig145_concept_conv1d_causal_padding.png" title="点击查看原尺寸图"><img alt="图145 3 层空洞 1D 卷积感受野对比：对称 Same 填充未来泄漏与严格因果左填充" src="../figures/fig145_concept_conv1d_causal_padding.png" /></a><figcaption>图145 3 层空洞 1D 卷积感受野对比：对称 Same 填充未来泄漏与严格因果左填充</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-145">图 145</a> 可见：3 层 <code>k=3, s=1, d=[1,2,4]</code> 空洞链总感受野同为 $R_3 = \mathbf{15}$ 点，但左栏对称填充跨越未来 $+7$ 点，右栏严格左补 $2, 4, 8$ 个零，将全部 $15$ 点限制在历史与当下 $[t-14, t]$。</p>
-<p>代入 <code>wav2vec 2.0</code> 七层前端 <code>[(10,5,1), (3,2,1)×4, (2,2,1)×2]</code>（$16\ \mathrm{kHz}$）：总步长 $S_7 = 5 \times 2^6 = \mathbf{320}$（$50\ \mathrm{Hz}$、帧移 $20\ \mathrm{ms}$），感受野依次递推为 $10 \to 20 \to 40 \to 80 \to 160 \to 240 \to \mathbf{400}$ 点（$25.0\ \mathrm{ms}$）。</p>
+<p>代入 <code>wav2vec 2.0</code> 七层前端 <code>[(10,5,1), (3,2,1)×4, (2,2,1)×2]</code>（$16\ \mathrm{kHz}$）：第 1 层 $R_1 = 1 + 9\cdot 1 = 10$、$S_1 = 5$；第 2 层须乘前置步长 $S_1$ 而非本层 $S_2=10$，得 $R_2 = 10 + 2\cdot 5 = 20$。</p>
+<p>继续递推，七层总步长为 $S_7 = 5 \times 2^6 = \mathbf{320}$（$50\ \mathrm{Hz}$、帧移 $20\ \mathrm{ms}$），感受野沿 $10 \to 20 \to 40 \to 80 \to 160 \to 240 \to \mathbf{400}$ 点（$25.0\ \mathrm{ms}$）逐级扩张。</p>
+<p><strong>失效边界</strong>：若任意一层引入右侧填充，扰动 $n > S_L t$ 处的未来样本就会直接改变输出 $y^{(L)}[t]$，破坏严格因果流式推理。</p>
 <figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures/fig03_ch00_conv_rf_scaling.png" title="点击查看原尺寸图"><img alt="图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比" src="../figures/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-3">图 3</a> 左右对照：（a）步长下采样链与指数空洞链均能令感受野快速扩张，而步长链同时把序列帧率压低 $S_L$ 倍；（b）对比主流音频前端可见，纯卷积局部感受野通常不足两百毫秒。例如 Mimi 前置 10 层 <code>25 Hz</code> SEANet 的卷积感受野为 $4{,}280$ 点（$178.33\ \mathrm{ms}$），经 8 层因果注意力与末端 <code>s=2</code> 卷积后达 $12.5\ \mathrm{Hz}$（总步长 $1{,}920$）；跨秒级依赖均交由注意力层建模。</p>
 <h3 id="sec-0-2-4">0.2.4 最小缩放点积注意力、因果掩码与增量 KV 复用直觉</h3>
 <p>一维卷积只看固定局部窗口，而<strong>缩放点积注意力（Scaled Dot-Product Attention）</strong>允许序列任意位置直接检索历史上下文。给定查询 $\mathbf{Q} \in \mathbb{R}^{T_q \times d_k}$、键 $\mathbf{K} \in \mathbb{R}^{T_k \times d_k}$、值 $\mathbf{V} \in \mathbb{R}^{T_k \times d_v}$ 与掩码矩阵 $\mathbf{M} \in \mathbb{R}^{T_q \times T_k}$：</p>
 <p id="eq-0-11" class="equation-anchor">$$\operatorname{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right)\mathbf{V}, \qquad M_{t, s}^{\mathrm{causal}} = \begin{cases}0, & s \le t,\\ -\infty, & s > t.\end{cases}\tag{0-11}$$</p>
-<p>除以 $\sqrt{d_k}$ 的统计原因在于：若 $\mathbf{q}, \mathbf{k}$ 分量独立且均值 $0$、方差 $1$，点积方差为 $d_k$；乘以 $1/\sqrt{d_k}$ 可把方差拉回 $1$，避免 Softmax 饱和。</p>
+<p>除以 $\sqrt{d_k}$ 的统计原因在于：若 $\mathbf{q}, \mathbf{k}$ 各分量独立且零均值单位方差，则点积方差为 $\operatorname{Var}(\mathbf{q}^\top\mathbf{k}) = \sum_{i=1}^{d_k}\operatorname{Var}(q_i)\operatorname{Var}(k_i) = d_k$。</p>
+<p>当 $d_k=128$ 时，未缩放标准差达 $\sqrt{128} \approx 11.3$，$2\sigma$ 打分差（$22.6$）即可令 Softmax 逼近 $1 - 1.5\times 10^{-10}$、梯度 $p(1-p) \approx 1.5\times 10^{-10}$ 消失；除以 $\sqrt{d_k}$ 可把方差拉回 $1$。</p>
 <p>当 $\mathbf{Q},\mathbf{K},\mathbf{V}$ 同源并叠加上三角 $-\infty$ 掩码 $M_{t,s}^{\mathrm{causal}}$ 时，未来权重归零（因果自注意力）；当 $\mathbf{Q}$ 来自文本而 $\mathbf{K},\mathbf{V}$ 来自声学帧（$T_q \ne T_k$）时即为交叉注意力。</p>
 <figure id="fig-90" class="book-figure"><a class="figure-original" href="../figures/fig90_concept_causal_gqa.png" title="点击查看原尺寸图"><img alt="图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理" src="../figures/fig90_concept_causal_gqa.png" /></a><figcaption>图90 因果掩码注意力矩阵、分组查询注意力（GQA）与增量 KV Cache 复用机理</figcaption></figure>
 <p>读<a class="fig-ref" href="#fig-90">图 90</a> 把握两条关乎全书推理成本的工程铁律：（1）训练或首包并行阶段（Prefill）需计算 $T \times T$ 下三角矩阵，算力随序列长度呈 <strong>$O(T^2)$ 二次方暴涨</strong>——把 $100\ \mathrm{Hz}$ 梅尔帧压到 $12.5\ \mathrm{Hz}$ token（长度缩 $8\times$），注意力开销立降 $64\times$；（2）逐帧自回归解码时将历史键值存入 <strong>KV 缓存</strong>，单步计算降至 $O(T)$，而<strong>分组查询注意力（GQA）</strong>让每组查询头共享同一套 KV 头以成倍削减显存带宽（双流 GQA 精确字节账本在<a href="04_multistream-omni-architectures.html#sec-4-4">第 4 章 §4.4</a> 展开）。</p>
 <h3 id="sec-0-2-5">0.2.5 一维旋转位置编码（1D RoPE）与锚点手算 0-2</h3>
-<p>不带位置信息的注意力对词序置换不敏感，而音频与对话流式推理要求模型只关心两帧之间的<strong>相对时间间隔 $n - m$</strong>，不依赖绝对起点。<strong>一维旋转位置编码（1D RoPE）</strong>把偶数维特征两两配对为 $d_k/2$ 个二维子平面（等价于复平面），按逆频率 $\theta_i = B_{\mathrm{rope}}^{-2i/d_k}$（基频 $10^4\text{–}10^6$）在第 $i$ 个子平面将位置 $m$ 逆时针旋转 $m\theta_i$：</p>
-<p id="eq-0-12" class="equation-anchor">$$\mathbf{R}_m^{(i)} = \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(m\theta_i) & \cos(m\theta_i)\end{bmatrix}, \qquad \bigl(\mathbf{R}_m\mathbf{q}\bigr)^\top\bigl(\mathbf{R}_n\mathbf{k}\bigr) = \mathbf{q}^\top\bigl(\mathbf{R}_m^\top\mathbf{R}_n\bigr)\mathbf{k} = \mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}.\tag{0-12}$$</p>
-<p>由于正交旋转矩阵满足转置即逆 $\mathbf{R}_m^\top = \mathbf{R}_{-m}$，且先转 $n$ 角再倒转 $m$ 角等于净转 $(n-m)$ 角，<strong>旋转后的点积严格只依赖相对位移 $n - m$</strong>！面向音视频多模态共享物理毫秒轴的三维扩展 <code>TMRoPE</code> 将在<a href="04_multistream-omni-architectures.html#sec-4-3-2">第 4 章 §4.3.2</a> 就地推导。</p>
+<p>不带位置信息的注意力对词序置换不敏感，而音频与对话流式推理要求模型只关心两帧之间的<strong>相对时间间隔 $n - m$</strong>，不依赖绝对起点。<strong>一维旋转位置编码（1D RoPE）</strong>把偶数维特征两两配对为 $d_k/2$ 个二维子平面（$i \in \{0, \dots, d_k/2 - 1\}$），按逆频率 $\theta_i = B_{\mathrm{rope}}^{-2i/d_k}$（旋转基数 $B_{\mathrm{rope}} \in [10^4, 10^6]$）将位置 $m$ 逆时针旋转 $m\theta_i$：</p>
+<p id="eq-0-12" class="equation-anchor">$$\begin{aligned}
+\mathbf{R}_m^{(i)} &= \begin{bmatrix}\cos(m\theta_i) & -\sin(m\theta_i)\\ \sin(m\theta_i) & \cos(m\theta_i)\end{bmatrix}, \qquad \mathbf{R}_m^{(i)\top}\mathbf{R}_n^{(i)} = \begin{bmatrix}\cos((n-m)\theta_i) & -\sin((n-m)\theta_i)\\ \sin((n-m)\theta_i) & \cos((n-m)\theta_i)\end{bmatrix} = \mathbf{R}_{n-m}^{(i)},\\
+\bigl(\mathbf{R}_m\mathbf{q}\bigr)^\top\bigl(\mathbf{R}_n\mathbf{k}\bigr) &= \mathbf{q}^\top\bigl(\mathbf{R}_m^\top\mathbf{R}_n\bigr)\mathbf{k} = \mathbf{q}^\top\mathbf{R}_{n-m}\mathbf{k}.
+\end{aligned}\tag{0-12}$$</p>
+<p>由三角和差公式 $\cos(m\theta_i)\cos(n\theta_i) + \sin(m\theta_i)\sin(n\theta_i) = \cos((n-m)\theta_i)$ 与对应正弦差项，正交旋转满足 $\mathbf{R}_m^{(i)\top}\mathbf{R}_n^{(i)} = \mathbf{R}_{n-m}^{(i)}$，<strong>旋转后的点积严格只依赖相对位移 $n - m$</strong>。三维跨模态物理时钟扩展 <code>TMRoPE</code> 将在<a href="04_multistream-omni-architectures.html#sec-4-3-2">第 4 章 §4.3.2</a> 推导。</p>
+<p>各子平面的旋转波长为 $\lambda_i = 2\pi / \theta_i = 2\pi B_{\mathrm{rope}}^{2i/d_k}$。当 $d_k = 128$ 时，最快平面 $\lambda_0 = 2\pi \approx 6.28$ 步（与旋转基数无关），而最慢平面 $i=63$ 在 $B_{\mathrm{rope}} = 10^4 \to 10^6$ 时从约 $5.44\times 10^4$ 步拉长至 $5.06\times 10^6$ 步，将无相位折返的长上下文视界扩展近 $100\times$。</p>
 <blockquote>
 <p><strong>锚点手算 0-2：二维平面 RoPE 相对位移不变性一步验证</strong></p>
 <p>取单平面 $d_k = 2$、角速度 $\theta_0 = \frac{\pi}{2}$（每步旋转 $90^\circ$），设 $\mathbf{q} = [2, 0]^\top$、$\mathbf{k} = [0, 3]^\top$：</p>
@@ -862,7 +877,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 </ul>
 </blockquote>
 <figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures/fig04_ch00_rope_kv_growth.png" title="点击查看原尺寸图"><img alt="图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存" src="../figures/fig04_ch00_rope_kv_growth.png" /></a><figcaption>图4 1D RoPE 相对距离衰减与帧率/GQA 联合降低长音频 KV 显存</figcaption></figure>
-<p><a class="fig-ref" href="#fig-4">图 4</a>(a) 用相同的 128 维等分量单位向量，观察相隔 0～255 步时的旋转点积。较大的基数能让部分分量转得更慢，但在 128 步处，基数从 $10^5$ 升到 $10^6$，点积却从 0.58218 降到 0.53751。这条曲线不能当作所有输入的注意力上界。</p>
+<p><a class="fig-ref" href="#fig-4">图 4</a>(a) 用相同的 128 维等分量单位向量，观察相隔 0～255 步时的旋转点积 $\frac{1}{64}\sum_{i=0}^{63}\cos(\Delta\cdot\theta_i)$。各子平面余弦波存在相长与相消干涉，曲线并非单调：在 128 步处，基数从 $10^5$ 升到 $10^6$ 时点积反从 0.58218 降至 0.53751，该曲线不能当作任意输入的注意力上界。<strong>失效边界</strong>：推理长度超出训练上限 $T_{\mathrm{train}}$ 而未采用调大旋转基数（ABF）或 YaRN 频域重标定时，未见跨平面相位组合会引发长程注意力崩溃。</p>
 <p><a class="fig-ref" href="#fig-4">图 4</a>(b) 固定层数、头维、并发与精度。帧率从 50 Hz 降到 12.5 Hz，每小时缓存的时间步数减至四分之一。键值头数再从 32 降到 8，每步字节数也减至四分之一。两者合计使一小时 KV 缓存从 87.89 GiB 降到 5.49 GiB，缩小 16 倍。</p>
 <h2 id="sec-0-3">0.3 全书按需数学工具即时索引与 8 道零 GPU 基础练习（E00-01 ～ E00-08）</h2>
 <p>恭喜读完第 0 章！你已经掌握了进入第 1～2 章所需的全部数学与信号底座。为了彻底消除跨章重复推导，下表列出本章 12 条核心公式及迁入下游主讲章节的专用数学工具位置，遇到时再按需翻阅即可。</p>
@@ -881,7 +896,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <td>采样与混叠折叠</td>
 <td><a class="eq-ref" href="#eq-0-1">式 (0-1)</a> $f_{\mathrm{alias}} = \lvert f - k f_s\rvert$</td>
 <td>本章 <a href="#sec-0-1-1">§0.1.1</a></td>
-<td>第 1、2、3、10、14 章</td>
+<td>第 1、2、3、12、15、19 章</td>
 </tr>
 <tr>
 <td>均匀 PCM 信噪比、码率与分贝</td>
@@ -929,7 +944,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <td>多码本 Delay Pattern、3D TMRoPE 与 GQA 显存账本</td>
 <td>阶梯延迟步数 $T_a + Q - 1$、音画毫秒时钟、双流 KV</td>
 <td><strong>迁入<a href="04_multistream-omni-architectures.html#sec-4-1">第 4 章 §4.1、§4.3.2、§4.4</a></strong></td>
-<td>第 4、9、12、17 章全模态主干</td>
+<td>第 4、11、13、18 章全模态主干</td>
 </tr>
 <tr>
 <td>连接主义时序分类（CTC）空白折叠与前后向梯度</td>
@@ -941,7 +956,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <td>最优传输条件流匹配（OT-CFM）、ODE 积分与 CFG</td>
 <td>直线条件速度场、Euler/Midpoint 阶数、Sway 与 $w_{\mathrm{cfg}}$</td>
 <td><strong>迁入<a href="06_tts-speech-generation.html#sec-6-2">第 6 章 §6.2</a></strong>（含图 92、图 5）</td>
-<td>第 6、8、12、15 章连续生成</td>
+<td>第 6、8、13、16 章连续生成</td>
 </tr>
 <tr>
 <td>关卡 3 高阶定理与边界证明</td>
@@ -1069,7 +1084,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
 <p><strong>题目</strong>：Mimi（$f_s = 24\ \mathrm{kHz}$）在进入 8 层因果 Transformer 前包含完整的 <strong>10 层因果 SEANet 卷积链</strong> <code>[(7,1), (3,1), (8,4), (3,1), (10,5), (3,1), (12,6), (3,1), (16,8), (3,1)]</code>（$d_l=1$），经注意力后再过一层 <code>(4, 2)</code> 因果下采样至 $12.5\ \mathrm{Hz}$。求进入注意力前的累积步长 $S_{\mathrm{pre}}$、纯卷积感受野 $R_{\mathrm{pre}}$（点数与毫秒）及全链路总步长 $S_{\mathrm{tot}}$。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>不可漏算中间 4 个步长为 <code>1</code>、核宽为 <code>3</code> 的残差卷积层——它们虽不改变累积步长 $S$，却会按当时的 $2 S_{l-1}$ 大幅扩张感受野；注意力之后的 <code>(4, 2)</code> 层需单独计入总步长。</p>
+<p>不可漏算 <code>4</code> 个残差层 + <code>1</code> 个尾层共 <code>5</code> 个步长为 <code>1</code>、核宽为 <code>3</code> 的卷积层——它们虽不改变累积步长 $S$，却会按当时的 $2 S_{l-1}$ 大幅扩张感受野；注意力之后的 <code>(4, 2)</code> 层需单独计入总步长。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
@@ -1105,7 +1120,7 @@ S_l &= S_{l-1}\cdot s_l = \prod_{i=1}^{l} s_i, \qquad R_l = R_{l-1} + (k_l - 1)\
     <nav class="pager" aria-label="章节翻页"><a href="00a_quickstart.html">← 入门前哨 · 15 分钟零 GPU 上手</a><a href="01_problem-definition.html">第 1 章 · 从波形到全模态智能：问题定义与六大范式 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

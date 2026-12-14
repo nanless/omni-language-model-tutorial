@@ -1,10 +1,9 @@
 """Chapter 16 absorbing-mask discrete diffusion (MDLM), iterative unmasking, editing & Block Diffusion.
 
 Textbook anchors:
-    - Chapter 16 §16.3.1: Absorbing-mask forward kernel & schedules — Eq. (16-13)–(16-14)
-    - Chapter 16 §16.3.2: Parallel unmasking (confidence / neg-entropy) & Block Diffusion — Eq. (16-15)–(16-16)
-    - Chapter 16 §16.3.3: Omni-Diffusion tail position penalty & LLaDA-TTS word editing — Eq. (16-17)
-    - Chapter 16 §16.4.2 & Appendix C §22.2: Continuous-time ELBO 2-token zero-gap theorem — Eq. (16-24)–(16-25)
+    - Chapter 16 §16.3.1: Absorbing-mask forward kernel, schedules & parallel unmasking — Eq. (16-13)–(16-15)
+    - Chapter 16 §16.3.2: Block Diffusion, Omni-Diffusion tail position penalty & LLaDA-TTS editing — Eq. (16-16)–(16-17)
+    - Chapter 16 §16.4.1 & Appendix C §22.2: Continuous-time ELBO 2-token zero-gap theorem — Eq. (16-24)–(16-25)
 
 Epistemic classification:
     - [Exact Algorithm] `absorbing_mask_schedule`, `absorbing_forward_corrupt`, `exact_vs_elbo_toy_mdm`,
@@ -102,7 +101,7 @@ def exact_vs_elbo_toy_mdm(
 ) -> dict[str, float]:
     """[Exact Algorithm] Continuous-time absorbing-mask ELBO zero-gap theorem on 2-token p(x_1, x_2).
 
-    Anchors: Chapter 16 §16.4.2 & Appendix C §22.2, Eq. (16-24)–(16-25).
+    Anchors: Chapter 16 §16.4.1 & Appendix C §22.2, Eq. (16-24)–(16-25).
     Proves numerically to ~1e-15:
       1. Bayes-optimal denoiser ELBO == exact H(X_1, X_2) for ANY valid monotone schedule alpha_tau.
       2. Factorized model q(x_1, x_2) = p(x_1)p(x_2) exceeds H(X_1, X_2) by exact MI I(X_1; X_2).
@@ -214,9 +213,9 @@ def discrete_diffusion_iterative_unmask(
     edit_mask: np.ndarray | None = None,
     seed: int = 1509,
 ) -> dict:
-    """[Mechanistic Toy] Parallel absorbing-mask discrete diffusion reverse unmasking (§16.3.2–3).
+    """[Mechanistic Toy] Parallel absorbing-mask discrete diffusion reverse unmasking (§16.3.1–2).
 
-    Anchors: Chapter 16 §16.3.2–§16.3.3, Eq. (16-15), Eq. (16-17).
+    Anchors: Chapter 16 §16.3.1–§16.3.2, Eq. (16-15), Eq. (16-17).
     Supports confidence / neg-entropy / random strategies, Omni-Diffusion tail position penalty,
     and LLaDA-TTS frozen-context span infilling via ``edit_mask``.
     """
@@ -333,7 +332,7 @@ def llada_tts_edit_span_mask(
     margin_sub: int = 5,
     margin_ins_del: int = 3,
 ) -> np.ndarray:
-    """[Exact Algorithm] LLaDA-TTS (2603.26364) zero-shot edit mask with C=5 / S=3 margins (§16.3.3)."""
+    """[Exact Algorithm] LLaDA-TTS (2603.26364) zero-shot edit mask with C=5 / delta_L=3 margins (§16.3.2)."""
     if not (0 <= word_start < word_end <= seq_len):
         raise ValueError("require 0 <= word_start < word_end <= seq_len")
     margin = margin_sub if mode == "substitution" else margin_ins_del

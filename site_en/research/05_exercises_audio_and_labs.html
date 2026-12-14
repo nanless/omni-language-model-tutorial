@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
-<title>HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
+<meta name="tutorial-source-digest" content="176aef32191b">
+<title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
   color-scheme: light;
@@ -479,8 +479,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -497,7 +497,7 @@ window.MathJax = {
   <main class="main" id="main-content" tabindex="-1">
     
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span>
+      <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</span>
       <span class="lang-pill">
         <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
         <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
@@ -598,7 +598,7 @@ pip install -r requirements.txt
 <h2 id="sec-2">2. Canonical Map of 25 Chapters, 338 Exercises &amp; 36 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
 <p>The table counts textbook IDs. There are 338 IDs and 338 CLI keys, with different mappings. Chapter 9 has eight numbered exercises and four CLI-only extensions <code>E09-09</code> through <code>E09-12</code>. In Appendix B, CLI keys <code>E21-01</code> through <code>E21-04</code> cover consecutive textbook pairs 01–02, 03–04, 05–06 and 07–08 respectively. Keys 05–08 cover textbook 09–12 in order.</p>
 <p>For the rollback exercise <code>E21-09</code>, run <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E21-05</code>. Appendix C maps <code>E22-01</code> through <code>E22-06</code> to <code>22.1</code> through <code>22.6</code>. Verify both editions with <code>.venv/bin/python scripts/check_exercise_catalog.py</code>.</p>
-<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> (imported across chapters without duplication; the 6 facade modules in <code>ch13</code>–<code>ch18</code> are factored into 20 focused <code>&lt;= 550</code>-line sub-modules).</p>
+<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> (imported across chapters without duplication; the 6 facade modules in <code>ch14</code>–<code>ch19</code> are factored into 20 focused <code>&lt;= 550</code>-line sub-modules).</p>
 <h3 id="sec-2-1">2.1 Overview, Math Foundations &amp; Core Architectures (Chapters 0–4: 74 Exercises)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
 <thead>
@@ -697,7 +697,7 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-3">2.3 Real-Time Dialogue, Data Pretraining, Alignment, Serving &amp; Eval (Chapters 9–14: 96 Exercises)</h3>
+<h3 id="sec-2-3">2.3 Data Pretraining, Alignment, Full-Duplex Dialogue, Serving &amp; Eval (Chapters 9–14: 96 Exercises)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
 <thead>
 <tr>
@@ -825,8 +825,8 @@ pip install -r requirements.txt
 </table></div>
 <hr />
 <h2 id="sec-3">3. All 18 Deterministic Synthetic Audio Suites (112 WAVs) &amp; <code>--guide</code> Audition (<code>[A-Source Verified]</code>)</h2>
-<p>The 18 sets contain 112 synthetic WAVs. Chapters 1 and 14 have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.</p>
-<p>Only Chapters 1 and 13, Overview/Quickstart, and Appendices A–C focus on theory or metrics and omit standalone clips. Every single one of the <strong>18/18</strong> audio generators supports both zero-write read-only <strong><code>--check</code></strong> verification and 3-step <strong><code>--guide</code></strong> blind-audition cards:</p>
+<p>The 18 sets contain 112 synthetic WAVs; Chapters 1 and 14, Overview/Quickstart, and Appendices A–C have no separate synthesis suite. Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.</p>
+<p>Every single one of the <strong>18/18</strong> audio generators supports both zero-write read-only <strong><code>--check</code></strong> verification and 3-step <strong><code>--guide</code></strong> blind-audition cards:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Chapter Dir / Clips)"><table>
 <thead>
 <tr>
@@ -886,18 +886,6 @@ pip install -r requirements.txt
 <td style="text-align: left;">Chord target + percussion residual → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ch11/audio/</code></td>
-<td style="text-align: center;"><strong>10</strong></td>
-<td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">200 ms smooth turn vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>ch12/audio/</code></td>
-<td style="text-align: center;"><strong>6</strong></td>
-<td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
-<td style="text-align: left;">16 kHz wideband, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, AEC echo leak</td>
-</tr>
-<tr>
 <td style="text-align: left;"><strong><code>ch09/audio/</code></strong></td>
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch09/examples/generate_ch09_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
@@ -908,6 +896,18 @@ pip install -r requirements.txt
 <td style="text-align: center;"><strong>4</strong></td>
 <td style="text-align: left;"><code>ch10/examples/generate_ch10_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
 <td style="text-align: left;"><strong>New audio-RL alignment contrasts</strong>: <code>ch10_wer_reward_hacking_robotic.wav</code> (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. <code>ch10_prosody_kl_guarded_natural.wav</code> (2.20 s natural prosody); <code>ch10_grpo_collapse_high_temp_jitter.wav</code> (63.31 Hz frame jump + stutter) vs. <code>ch10_gspo_aligned_smooth_speech.wav</code> (3.50 Hz smooth pitch)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch11/audio/</code></td>
+<td style="text-align: center;"><strong>10</strong></td>
+<td style="text-align: left;"><code>ch11/examples/generate_ch11_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
+<td style="text-align: left;">200 ms smooth turn vs. 1200 ms sluggish VAD, hesitation cut vs. EOT hold, backchannel continue vs. false stop, barge-in yield, echo loop vs. AEC, 440 Hz prefill</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ch12/audio/</code></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>ch12/examples/generate_ch12_audio.py</code> (<code>--check</code> / <code>--guide</code>)</td>
+<td style="text-align: left;">16 kHz wideband, 5% packet-loss zero-fill vs. linear PLC, Bluetooth HFP CVSD 8 kHz, PSTN G.711 3.4 kHz cutoff, AEC echo leak</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch13/audio/</code></td>
@@ -993,7 +993,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><strong>Lab 2</strong><br><a href="../../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en"><code>lab02_delay_pattern_tmrope.html</code></a></td>
 <td style="text-align: center;"><code>★★ Architecture</code><br>Single page (visual)</td>
 <td style="text-align: center;">Ch. 4</td>
-<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen3 3D TMRoPE</code> modes + duration presets (<code>30 s / 120 s / 600 s</code>) + Step/Play; $T \times Q$ causal-cone grid &amp; 40 ms clock canvas (visual-only, no audio)</td>
+<td style="text-align: left;"><code>Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5 TMRoPE (40ms) / Qwen3 TM-RoPE (80ms)</code> 6 modes + duration presets (<code>30 s / 120 s / 600 s</code>) + Step/Play; $T \times Q$ causal-cone grid &amp; <code>40 ms / 80 ms</code> clock canvas (visual-only, no audio)</td>
 <td style="text-align: left;"><strong>10-min Flatten blowup</strong>: flattening 75 Hz x 8 codebooks over 600 s explodes to 360,000 steps (175.8 GiB MHA KV cache; 20x length, 400x attention FLOPs vs. 30 s)</td>
 <td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code></td>
 </tr>
@@ -1111,7 +1111,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

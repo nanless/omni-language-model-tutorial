@@ -705,8 +705,8 @@ _EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         epistemic="exact",
         section="§11.3.3",
         kernel="ch11/core/duplex_state_machine.py",
-        try_it_zh="运行 generate_ch11_audio.py --guide 盲听 ch09_10 左声道 0.0-1.5 s 440 Hz 哨兵。",
-        try_it_en="Listen to ch09_10 left channel (0.0-1.5 s) via generate_ch11_audio.py --guide.",
+        try_it_zh="运行 generate_ch11_audio.py --guide 盲听 ch11_10 左声道 0.0-1.5 s 440 Hz 哨兵。",
+        try_it_en="Listen to ch11_10 left channel (0.0-1.5 s) via generate_ch11_audio.py --guide.",
         fn=_run_e09_12,
     ),
     ExerciseSpec(

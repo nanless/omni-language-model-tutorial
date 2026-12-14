@@ -197,11 +197,11 @@ def _run_e01_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     kv_mimi_1h = context_kv_scaling_mib(3600.0, 12.5)
     if trace:
         if lang == "en":
-            print(format_trace_step(1, "Per-token KV cost (32L/8KV/128d/BF16)", kv_text_10m["kib_per_token"], unit="KiB/tok"))
+            print(format_trace_step(1, "Per-token KV cost (32L/8KV/128d/FP16)", kv_text_10m["kib_per_token"], unit="KiB/tok"))
             print(format_trace_step(2, "10-min KV cache: Text vs Mimi vs SSL vs EnCodec-flat", f"{kv_text_10m['total_mib']:.1f} MiB | {kv_mimi_10m['total_mib']:.1f} MiB | {kv_ssl_10m['total_gib']:.2f} GiB | {kv_enc_10m['total_gib']:.2f} GiB"))
             print(format_trace_step(3, "24 GiB VRAM ceiling", f"12.5 Hz={kv_mimi_10m['max_minutes_for_budget']:.1f} min vs 600 Hz={kv_enc_10m['max_minutes_for_budget']:.2f} min"))
         else:
-            print(format_trace_step(1, "单步 KV 显存成本 (32L/8KV/128d/BF16)", kv_text_10m["kib_per_token"], unit="KiB/tok"))
+            print(format_trace_step(1, "单步 KV 显存成本 (32L/8KV/128d/FP16)", kv_text_10m["kib_per_token"], unit="KiB/tok"))
             print(format_trace_step(2, "10 分钟 KV 显存: 文本 | Mimi | SSL | EnCodec展平", f"{kv_text_10m['total_mib']:.1f} MiB | {kv_mimi_10m['total_mib']:.1f} MiB | {kv_ssl_10m['total_gib']:.2f} GiB | {kv_enc_10m['total_gib']:.2f} GiB"))
             print(format_trace_step(3, "24 GiB 显存墙上限时长", f"12.5 Hz={kv_mimi_10m['max_minutes_for_budget']:.1f} min vs 600 Hz={kv_enc_10m['max_minutes_for_budget']:.2f} min"))
     return {

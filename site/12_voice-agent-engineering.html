@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -500,8 +500,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -593,7 +593,7 @@ window.MathJax = {
 <p>回到那通“改签明天上午十点航班”的客服来电——站在架构师位置，第一道决策就是选哪种拓扑来接这通电话。三种范式分别对应第 11 章 Lu 等人（2026，<code>arXiv:2606.19453</code>）全双工分级中的 L0 外置控制、L2/L3 原生双流与混合双脑，在<strong>自然度、合规确定性、可观测性与单价</strong>四维各自占优；详细商业 SKU 发布日程归档于 <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>，此处聚焦三大恒久原型：</p>
 <ol>
 <li><strong>级联管线（<code>VAD/EOT → ASR → LLM → Chunker → TTS</code>）</strong>：用显式文本边界把听、想、说完全解耦。比如旅客报出身份证号或机票订单号，文本边界天然适合做正则脱敏（<strong>PII 个人敏感信息掩码</strong>）和精确 JSON 函数调用，且每分钟文本推理极便宜。代价则是信息加工瓶颈导致笑声、焦急语调在转写后流失，且多跳串联带来较高延迟（典型 <code>510～850 ms</code>，投机优化后 <code>270～480 ms</code>；首音延迟简称 <strong>TTFA</strong>）。</li>
-<li><strong>原生语音到语音（Native S2S）</strong>：以单一端到端模型直接吞吐音频流，省掉中间文本转写。<strong>GPT-4o</strong>（<code>arXiv:2410.21276</code>）率先以此替代 <code>2.8～5.4 s</code> 三段级联；当前闭源接口收敛出两类路线：一是<strong>按 token 计费的单体实时线</strong>，代表如 <code>gpt-realtime-2.1</code>、<code>gemini-3.8/4-live</code> 与 <code>Nova 2.5 Sonic</code>，支持非阻塞工具与远程标准协议 <strong>Remote MCP</strong>；二是<strong>按分钟与双层分计的解耦全双工线</strong>，代表如双层账单的 <code>gpt-live-1.1</code>（前端语音 <code>$0.05/min</code> + 后端推理模型 token 另计）与单一定额的 <code>Grok Voice 3.0</code>（<code>$0.08/min</code>），常内置电话按键 <strong>DTMF</strong> 与零留存 <strong>ZDR</strong> 合规选项。开源阵营则以 <strong>Moshi</strong>、<strong>PersonaPlex-7B</strong> 与 <strong>Qwen3-Omni</strong> 为锚点（详见第 4、9 章）。</li>
+<li><strong>原生语音到语音（Native S2S）</strong>：以单一端到端模型直接吞吐音频流，省掉中间文本转写。<strong>GPT-4o</strong>（<code>arXiv:2410.21276</code>）率先以此替代 <code>2.8～5.4 s</code> 三段级联；当前闭源接口收敛出两类路线：一是<strong>按 token 计费的单体实时线</strong>，代表如 <code>gpt-realtime-2.1</code>、<code>gemini-3.8/4-live</code> 与 <code>Nova 2.5 Sonic</code>，支持非阻塞工具与远程标准协议 <strong>Remote MCP</strong>；二是<strong>按分钟与双层分计的解耦全双工线</strong>，代表如双层账单的 <code>gpt-live-1.1</code>（前端语音 <code>$0.05/min</code> + 后端推理模型 token 另计）与单一定额的 <code>Grok Voice 3.0</code>（<code>$0.08/min</code>），常内置电话按键 <strong>DTMF</strong> 与零留存 <strong>ZDR</strong> 合规选项。开源阵营则以 <strong>Moshi</strong>、<strong>PersonaPlex-7B</strong> 与 <strong>Qwen3-Omni</strong> 为锚点（详见第 4、11 章）。</li>
 <li><strong>混合双脑架构（Hybrid Dual-Brain）</strong>：面对“既要像真人般 <code>200 ms</code> 自然打断，又要稳准调用航空改签 API”的复杂业务，这是当前最实用的折中路线——把实时听觉、打断与安抚垫话交给轻量<strong>语音前脑</strong>，把多步查库、合规校验与长程规划异步外派给强推理<strong>文本后脑</strong>。常见三种落地形态：前脑-主管委托（Chat-Supervisor）、原生听觉 + 文本护栏 + 流式 TTS，以及像 NVIDIA <code>NemotronLabs VoiceChat</code> 或下文深剖的 <strong><code>Gander</code></strong>（<code>arXiv:2609.08977</code>）那样原生分离快慢通道。</li>
 </ol>
 <p>下表从六个生产维度汇总三大范式的核心工程权衡。实验 <code>E12-01</code> 给出了三类典型拓扑的逐跳中位延迟基准：<code>785.0 ms</code> vs. <code>370.0 ms</code> vs. <code>295.0 ms</code>，原生 S2S 较常规级联削减 <code>62.42%</code>：</p>
@@ -770,7 +770,7 @@ window.MathJax = {
 <p>把这一状态转换与围栏规则写成形式化定义：记任务 $j$ 的账本状态为元组 $\mathcal{S}_j = (\sigma_j,\, g_j,\, \mathcal{F}_j)$，其中 $\sigma_j \in \{\mathrm{running},\,\mathrm{awaiting\_permission},\,\mathrm{completed},\,\mathrm{cancelled}\}$ 表示生命周期状态，$g_j \in \mathbb{Z}_{+}$ 为单调递增的主执行代际，$\mathcal{F}_j$ 为只读旁路集合。</p>
 <p>对任意来自后台大脑、携带运行代际 $r$ 与分支标记 $b_{\mathrm{fork}} \in \{0, 1\}$ 的异步事件 $e = (j, r, b_{\mathrm{fork}}, \mathrm{payload})$，投递准入函数 $\mathcal{A}(e; \mathcal{S}_j)$ 定义为：</p>
 <p id="eq-12-2" class="equation-anchor">$$\mathcal{A}(e; \mathcal{S}_j) = \mathbb{I}\!\left[\sigma_j \notin \{\mathrm{cancelled}\}\right] \cdot \Big(\, b_{\mathrm{fork}} + (1 - b_{\mathrm{fork}})\,\mathbb{I}\!\left[r = g_j\right] \Big) \in \{0, 1\} \tag{12-2}$$</p>
-<p><a class="eq-ref" href="#eq-12-2">式 (12-2)</a> 是代际初筛。账本还需按任务号、运行号和分支核实登记，按运行号与事件号去重。同代可以连续接收不同进度，主路只提交首次终态，已登记的只读旁路单独记账。未携带事件号的进度消息无法可靠去重。</p>
+<p><a class="eq-ref" href="#eq-12-2">式 (12-2)</a> 只排除 <code>cancelled</code> 而非限定 <code>running</code>，是因为在主路刚 <code>completed</code> 前发出的只读旁路（$b_{\mathrm{fork}}=1$，如查行李额）只要未被显式取消仍应放行，而重复的主路终态则由已完成运行记录拦截。账本同步按任务号、运行号与事件号去重；同代可连续上报进度，未带事件号的进度无法可靠去重。</p>
 <p>为了把<a class="eq-ref" href="#eq-12-2">式 (12-2)</a> 的布尔逻辑一眼看透，直接核对下表四种典型异步回包真值（对应旅客连续两次改口至“周四早班直飞”并顺带查行李额的场景，$g_j = 3$）：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（任务状态 / 分支标记）"><table>
 <thead>
@@ -906,7 +906,8 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>为什么在咖啡馆弱网用 WebSocket（TCP）传语音会瞬间酿成卡顿灾变？核心在于 <strong>低码率流的 RTO 放大效应</strong>：语音每 <code>20 ms</code> 才发一个小包，丢掉 <code>#3</code> 号包后发送端往往凑不够 3 个重复 ACK 触发快速重传，被迫干等保守的 TCP 重传超时（RTO，通常 $\ge 200\ \mathrm{ms}$）。在这 <code>200+ ms</code> 里，已经安全抵达的 <code>#4、#5、#6</code> 号鲜活语音包全被操作系统内核扣押在接收队列里！</p>
+<p>为什么在咖啡馆弱网用 WebSocket（TCP）传语音会瞬间酿成卡顿灾变？核心在于 <strong>低码率流的 RTO 放大效应</strong>：语音每 <code>20 ms</code> 才发一个小包，丢掉 <code>#3</code> 号包后发送端往往凑不够 3 个重复 ACK 触发快速重传，被迫干等保守的 TCP 重传超时（RTO，通常 $\ge 200\ \mathrm{ms}$）。</p>
+<p>手算一条单程 <code>40 ms</code>、<code>20 ms</code> 帧、<code>200 ms</code> RTO 的时间轴：<code>#3</code>（<code>t = 60 ms</code>）丢失后拖到 <code>t = 300 ms</code> 才补达（延迟 <code>240 ms</code>），内核被迫扣押其后先到的 <strong><code>9</code> 帧鲜活语音（<code>#4..#12</code>，整整 <code>180 ms</code>）</strong>，二次退避（<code>+400 ms</code>）更把 <code>P99</code> 推上 <code>353.6 ms</code>；反观 WebRTC UDP 本地补帧，延迟稳锁 <code>40 + 40 = 80 ms</code>。</p>
 <figure id="fig-149" class="book-figure"><a class="figure-original" href="../figures/fig149_concept_webrtc_udp_vs_tcp_hol.png" title="点击查看原尺寸图"><img alt="图149 单包丢失（#3 丢包，120 ms RTT）语音流对比：TCP 队头阻塞 vs WebRTC UDP + Opus PLC" src="../figures/fig149_concept_webrtc_udp_vs_tcp_hol.png" /></a><figcaption>图149 单包丢失（#3 丢包，120 ms RTT）语音流对比：TCP 队头阻塞 vs WebRTC UDP + Opus PLC</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-149">图 149</a></strong>（直接追踪咖啡馆里丢失的 <code>#3</code> 号语音包）：</p>
 <ol>
@@ -1006,7 +1007,8 @@ window.MathJax = {
 <p>注：表中总计栏较第 1～8 行直接相加收窄的差额，对应下文<a class="eq-ref" href="#eq-12-4">式 (12-4)</a> 中的跨阶段流式并发重叠掩盖时长 $\Delta_{\mathrm{ovl}}$。全书三处 V2V 基准口径严格对应不同工况：<a href="00a_quickstart.html">入门前哨</a>的 <code>1,150 ms</code> 为五段教学粗算值；本章 <code>E12-01</code>/<code>E12-02</code> 的 <code>785.0 ms</code>（<code>P95 = 927.6 ms</code>）为八跳生产中位基准；<a href="21_appendix-guide.html">附录 B</a> <code>E21-10</code> 的 <code>1,001.8 ms</code>（<code>P95 = 1,297 ms</code>）则模拟叠加网络与队列抖动后的重尾排障工况。</p>
 </blockquote>
 <p>很多团队在做容量评审时，习惯把各厂商文档宣传的“中位延迟”直接相加，据此拍板能满足 800 ms 服务等级协议（SLA），上线后却发现高分位超时率惨不忍睹。以下定量推导 <strong>串联管线的右偏尾部放大（Tail Amplification）机制</strong>（高并发排队与 $p_{99}$ 长尾的数学收敛定理详见附录 C §22.5）。</p>
-<p>单跳延迟有物理下界，但丢包或排队会把右尾拉长。即使各跳独立，逐跳中位数也不能直接相加求端到端中位数。举例说，两跳各以 95% 的概率耗时 1 ms，以 5% 的概率耗时 100 ms。两跳都只用 1 ms 的概率为 90.25%，所以总中位数恰好等于两跳中位数之和，但总 P95 已达 101 ms。</p>
+<p>单跳网络传输或 GPU 推理从不服从对称高斯钟形曲线：每跳既有硬性物理地板（光速传播与最小矩阵乘耗时，严格为正），又有漫长的右偏重尾（一次重传、垃圾回收停顿或 GPU 批处理排队即可把耗时拉长数倍）。独立串联时均值线性相加、方差相加，但总延迟密度是 <strong>$M$ 重卷积</strong> $f_{L_1} * \cdots * f_{L_M}$，分位数并不可加。</p>
+<p>用两跳离散例即可看穿中位数与 <code>P95</code> 的双失灵：设两跳各以概率 $p$ 用 <code>1 ms</code>、以 $1-p$ 用 <code>100 ms</code>。当 $p=0.95$ 时单跳下分位 $\mathrm{P95}_i=1\ \mathrm{ms}$（和为 <code>2 ms</code>），但总 <code>P95</code> 已飙至 <strong><code>101 ms</code></strong>；若改取 $p=0.60$，两跳同快的概率仅 $0.36 \lt  0.50$，总中位数也跃升至 <strong><code>101 ms</code></strong>（远超中位和 <code>2 ms</code>）。</p>
 <p>设一条仅含 2 个独立环节的极简管线，每跳耗时服从平移对数正态分布 $L_i = f_i + m_i \exp(Z_i)$，其中 $Z_i \sim \mathcal{N}(0, \sigma_i^2)$，$f_i$ 为确定性物理地板，$m_i$ 为超额中位数。取 $f_1=f_2=50\ \mathrm{ms}$、$m_1=m_2=100\ \mathrm{ms}$、$\sigma_1=\sigma_2=0.5$：</p>
 <ul>
 <li><strong>朴素中位数之和</strong>：$\mathrm{P50}(L_1) + \mathrm{P50}(L_2) = 150 + 150 = \mathbf{300.0\ \mathrm{ms}}$。</li>
@@ -1027,16 +1029,17 @@ window.MathJax = {
 <p>若要求单跳在临界阈值下同时过关的联合事件，独立串联下的“全跳无长尾”概率呈指数衰减：设每跳落入自身 <code>P95</code> 尾部之外的概率为 $\alpha = 0.05$，则 $M$ 跳串联时至少有一跳遭遇长尾的概率为：</p>
 <p id="eq-12-5" class="equation-anchor">$$P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{12-5}$$</p>
 <p><strong>退化极限自检</strong>：第一，在没有额外拥塞冲击时，当所有跳步退化为确定性常数（$\sigma_i \to 0$）时，$\exp(\sigma_i^2/2)\to 1$ 且方差归零，<a class="eq-ref" href="#eq-12-4">式 (12-4)</a> 严格坍缩为 $\mathrm{P50} = \mathrm{P95} = \mathrm{P99} = \sum_i(f_i+m_i)-\Delta_{\mathrm{ovl}}$；第二，考察跳数效应——$M=8$ 跳级联中单跳 <code>5%</code> 长尾会导致 $1 - 0.95^8 = \mathbf{33.66\%}$ 的对话轮次撞上至少一跳尾部，而 $M=4$ 跳原生 S2S 仅为 $1 - 0.95^4 = \mathbf{18.55\%}$。</p>
-<p>在实验 <code>E12-02</code>（6,000 次固定种子蒙特卡洛仿真）中，8 跳典型级联管线的闭式均值 <code>810.0 ms</code> 与仿真均值 <code>809.5 ms</code> 高度吻合，而各跳中位数之和虽为 <code>785.0 ms</code>（看似卡在 800 ms 线内），真实端到端结果却无情揭示了尾部放大：</p>
+<p>在实验 <code>E12-02</code>（6,000 次固定种子蒙特卡洛仿真）中，8 跳典型级联的闭式均值 <code>810.0 ms</code> 与仿真均值 <code>809.5 ms</code> 吻合。</p>
+<p>更关键的是，$\sum\mathrm{P50}_i$ 与 $\sum\mathrm{P95}_i$ <strong>两端都会失真</strong>：实测排序满足 $\sum\mathrm{P50}_i(785.0) \lt  \mathrm{P50}(802.8) \lt  \mathbb{E}(810.0) \lt  \mathrm{P95}(927.6) \lt  \sum\mathrm{P95}_i(\mathbf{1{,}090.6\ \mathrm{ms}})$——各跳独立同撞 <code>P95</code> 的概率仅 $0.05^8 \approx 3.9\times 10^{-11}$，唯有完全同向拥塞时 <code>P95</code> 才直接相加。</p>
 <ul>
-<li><strong>典型 8 跳级联</strong>：<code>P50 = 802.8 ms</code>、<code>P95 = 927.6 ms</code>（达中位和的 <strong><code>1.182×</code></strong>）、<code>P99 = 995.8 ms</code>，800 ms SLA 通过率骤降至 <strong><code>48.25%</code></strong>。</li>
+<li><strong>典型 8 跳级联</strong>：<code>P50 = 802.8 ms</code>、<code>P95 = 927.6 ms</code>（中位和的 <strong><code>1.182×</code></strong>）、<code>P99 = 995.8 ms</code>，800 ms SLA 通过率骤降至 <strong><code>48.25%</code></strong>；按方差贡献占比 $s_m^{\mathrm{var}} = \operatorname{Var}(L_m)/\operatorname{Var}(L_{\mathrm{V2V}})$ 归因，<code>llm_ttft</code> 独占 <strong><code>47.1%</code></strong>，其次为 <code>asr_finalize</code> <code>19.2%</code>、<code>vad_semantic_eot</code> <code>16.7%</code> 与 <code>tts_ttfb</code> <code>12.3%</code>。</li>
 <li><strong>深度优化 7 跳级联</strong>：合并对话语音识别（CSR）端点并引入投机预生成后，<code>P95</code> 压至 <strong><code>421.4 ms</code></strong>。</li>
 <li><strong>4 跳原生 S2S</strong>：<code>P50 = 297.8 ms</code>、<code>P95 = 343.9 ms</code>，500 ms 黄金流畅线通过率达 <strong><code>100.0%</code></strong>。</li>
 </ul>
 <figure id="fig-50" class="book-figure"><a class="figure-original" href="../figures/fig50_ch10_v2v_latency_waterfall.png" title="点击查看原尺寸图"><img alt="图50 级联管线、优化投机管线与原生 S2S 端到端 V2V 延迟瀑布与分位尾部放大" src="../figures/fig50_ch10_v2v_latency_waterfall.png" /></a><figcaption>图50 级联管线、优化投机管线与原生 S2S 端到端 V2V 延迟瀑布与分位尾部放大</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-50">图 50</a></strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 三类实测架构的水平延迟瀑布条（<code>← 越左延迟越低</code>，每段标值严格相加等于右端总计）</strong>：<code>传统级联管线</code> 五大阶段累加高达 <strong><code>785 ms</code></strong>（<code>70+160+135+245+175</code>），远超绿色 <code>人类 200 ms</code> 竖虚线；<code>优化投机级联</code> 消除独立 ASR 串行并压缩端点至 <strong><code>370 ms</code></strong>（<code>45+90+125+110</code>）；<code>原生 S2S 全双工</code> 仅剩四段共 <strong><code>295 ms</code></strong>（<code>45+60+150+40</code>）。注：<code>§12.1</code> 的 <code>Gander</code> 采 <code>1 s</code> 因果单元且原论文未报五段毫秒拆解，故不混入同轴瀑布。</li>
+<li><strong>先看左栏 <code>(a)</code> 三类实测架构的水平延迟瀑布条（<code>← 越左延迟越低</code>，每段严格相加等于总计）</strong>：<code>传统级联</code> 把前表 8 跳（<code>30+40+160+135+190+55+120+55</code>）按 <code>1+2、3、4、5+6、7+8</code> 归并为五段共 <strong><code>785 ms</code></strong>（<code>70+160+135+245+175</code>），远超 <code>200 ms</code> 人类线；<code>优化级联</code> 降至 <strong><code>370 ms</code></strong>（<code>45+90+125+110</code>）；<code>原生 S2S</code> 仅剩 <strong><code>295 ms</code></strong>（<code>45+60+150+40</code>，<code>Gander</code> 采 <code>1 s</code> 因果单元故不混轴）。</li>
 <li><strong>再看右栏 <code>(b)</code> 6,000 次蒙特卡洛实测分布与三条 <code>p95</code> 竖虚线</strong>：传统级联虽然中位和看似 <code>785 ms</code>，但右偏分布把实测 <code>p50</code> 推到 <code>803 ms</code>、<strong><code>p95</code> 推至 <code>928 ms</code></strong>、<code>p99</code> 紧咬右侧黑色 <strong><code>1000 ms 交互卡顿线</code></strong>（<code>996 ms</code>）；反观 <code>优化级联 p95 = 421 ms</code> 与 <code>原生 S2S p95 = 344 ms</code> 全程安稳缩在左半区。</li>
 <li><strong>最关键的优化抓手</strong>：砍掉串联跳数 $M$（消除模块间序列化等待）和收紧单跳长尾方差 $\sigma_i$，远比死抠某一跳的 <code>10 ms</code> 中位数更有体感收益。</li>
 </ol>
@@ -1055,7 +1058,8 @@ window.MathJax = {
 <li><strong>自适应首分句切分与有状态 TTS 延续</strong>：流式 LLM 逐词吐出，流式 TTS 若按 1～2 词碎块立即合成会丢失句法韵律（语调僵硬断续），若死等整句（如 14 词）又平白多等数百毫秒。生产标准解法分三步：首先做上游文本卫生清洗（剥离 Markdown 并保护 <code>$4.50</code> 与 <code>Dr. Smith</code>，详见第 6 章）；其次执行 <strong>首短分句 + 后续整句</strong> 调度——首块仅攒 $N_1$ 词（如 4 词或首个逗号）立即触发 TTS，趁首块音频在扬声器播放的窗口 $T_{\mathrm{play},1} = N_1 / r_{\mathrm{spk}}$ 内并行生成并合成后续整句（只要第二块就绪时刻不晚于首块播完即可无缝衔接）：</li>
 </ol>
 <p id="eq-12-7" class="equation-anchor">$$\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}}, \qquad T_{\mathrm{ready},2} \le \frac{N_1}{r_{\mathrm{spk}}} \tag{12-7}$$</p>
-<p>实验 <code>E12-03</code> 核验了典型速率配置：$r_{\mathrm{LLM}} = 35\ \mathrm{words/s}$、TTS TTFB <code>100 ms</code>、语速 $r_{\mathrm{spk}} = 2.6\ \mathrm{words/s}$。套用到我们的改签来电：只要首分句攒够 4 词（“好的，我帮您查”）立刻发声，首音时刻就从等整句的 <strong><code>500.0 ms</code></strong> 压至 <strong><code>214.3 ms</code></strong>（净省 <strong><code>285.7 ms</code></strong>），且首块长达 <code>1.54 s</code> 的播音窗口充裕掩盖了后半句 <code>862.6 ms</code> 的生成与合成，实现零停顿无缝衔接。</p>
+<p>相对首块起播时刻，第二块就绪耗时定义为 $T_{\mathrm{ready},2} = (N_{\mathrm{sent}} - N_1)(1/r_{\mathrm{LLM}} + \mathrm{RTF}/r_{\mathrm{spk}})$；由于首尾两块同享近似相同的 TTS <code>TTFB</code>，两者在相对时间里相互抵消。</p>
+<p>实验 <code>E12-03</code> 按 $r_{\mathrm{LLM}} = 35\ \mathrm{words/s}$、TTS <code>TTFB = 100 ms</code>、语速 $r_{\mathrm{spk}} = 2.6\ \mathrm{words/s}$ 核验：首分句攒满 4 词立刻发声，首音时刻由 <strong><code>500.0 ms</code></strong> 压至 <strong><code>214.3 ms</code></strong>（省 <code>285.7 ms</code>），首块 <code>1.54 s</code> 播音窗稳稳掩盖后半句 <code>862.6 ms</code> 的生成与合成。</p>
 <p>最后，配合有状态 TTS 接口即可在不牺牲语调连贯性的前提下拿满延迟红利——例如 Cartesia 通过持久 <code>context_id</code> 与 <code>continue: true</code> 延续状态空间模型的韵律隐状态，而 ElevenLabs 则用 <code>chunk_length_schedule</code> 动态权衡词速与韵律前瞻。</p>
 <h3 id="sec-12-2-4">12.2.4 Opus 丢包隐藏（PLC）与 PSTN/HFP 窄带频谱毁灭机制</h3>
 <p>当音频包真正进入无线网或电话网后，两类底层的信号失真会直接击穿下游 ASR 与声学情感模型的精度——<strong>突发丢包造成的帧缺口</strong> 与 <strong>窄带 3.4 kHz 截断加 8-bit 压扩</strong>。</p>
@@ -1065,15 +1069,16 @@ window.MathJax = {
 \gamma^{c-1}\left(1 - \beta_{\mathrm{plc}} \frac{n}{L_f}\right) x_{\mathrm{hist}}[n \bmod \hat{T}_0], & \rho_{\max} \ge \rho_{\mathrm{th}}, \\
 \gamma_{\mathrm{uv}}^{c-1}\, x_{\mathrm{hist}}[-1]\, e^{-\alpha_{\mathrm{uv}} n / L_f}, & \rho_{\max} \lt  \rho_{\mathrm{th}}.
 \end{cases} \tag{12-8}$$</p>
-<p>其中 $l$ 为候选整采样点滞后，$c \ge 1$ 为连续丢包计数；浊音分支采用连丢衰减因子 $\gamma = 0.80$ 与帧内线性衰减斜率 $\beta_{\mathrm{plc}} = 0.20$ 防止机械嗡鸣，清音分支采用连丢衰减 $\gamma_{\mathrm{uv}} = 0.50$ 与指数衰减率 $\alpha_{\mathrm{uv}} = 8.0$，并在丢失帧左右边界施加短窗重叠相加以抹平阶跃跳变。</p>
+<p>其中 $l$ 为候选整采样点滞后：<code>16 kHz</code> 下在 <code>20 ms</code>（320 点）窗口内搜索 $l \in [50, 160]$，覆盖 $f_0 \ge 100\ \mathrm{Hz}$。$x_{\mathrm{hist}}[n \bmod \hat{T}_0]$ 索引丢包前<strong>最后完整 $\hat{T}_0$ 点基音周期</strong>而非帧首，$c \ge 1$ 为连丢计数。</p>
+<p>浊音支路取 $\gamma = 0.80,\ \beta_{\mathrm{plc}} = 0.20$，清音支路取 $\gamma_{\mathrm{uv}} = 0.50,\ \alpha_{\mathrm{uv}} = 8.0$，边界做重叠相加；退化极限 $c \to \infty$ 时 $0.80^{c-1} \to 0$，保证连丢平稳静音。</p>
 <p>注意分段门控的物理意义：浊音段（$\rho_{\max} \ge \rho_{\mathrm{th}} = 0.45$）周期性强，按基音重复能保住相位与共振峰；清音擦音段（$\rho_{\max} \lt  0.45$）接近随机噪声，硬套周期重复会因相位失配倍增均方误差，改用阻尼平滑衰减更为稳健。</p>
 <p>在实验 <code>E12-05</code>（2.56 s / 128 帧、6 帧突发丢失 $\approx 5\%$）中，因果线性 PLC 相对零填充将重建信噪比由 <code>13.50 dB</code> 抬升至 <code>14.50 dB</code>（<code>+1.00 dB</code>），对数谱距离（LSD，采用 <code>-60 dB</code> 动态底噪地板）从 <code>0.79 dB</code> 压至 <strong><code>0.46 dB</code></strong>，边界喀哒均方误差剧减 <strong><code>75.46%</code></strong>（在配套 6 段试听 WAV 上增益更达 <strong><code>+3.816 dB</code></strong>、喀哒降 <strong><code>92.70%</code></strong>）。</p>
 <p>现代 WebRTC 进一步集成 <strong>Opus DRED（深度冗余神经丢包隐藏）</strong>，在后续包中捎带极低码率神经声学特征，在 <code>10%</code> 弱网突发丢包下依然稳住清晰人声。 配套 WAV 的掩码选中 6 帧，其中 3 帧原本静音。零填充改变了 3 帧 PCM，按掩码统计有 10 个相邻边界，只看改变帧有 5 个，两种口径下喀哒均方误差都降低约 92.7%。练习另用独立信号。</p>
 <h4 id="sec-2-2">2. PSTN G.711 $\mu$-law 对数压扩与 3.4 kHz 擦音砖墙</h4>
 <p>PSTN 电话网同时施加两道物理改造：先用 <code>300～3400 Hz</code> 带通滤波器下采样至 <code>8 kHz</code>，再经 <strong>ITU-T G.711 $\mu$-law</strong>（$\mu = 255$）对数压扩映射为 8-bit 码字（共 64 kbps）：</p>
 <p id="eq-12-9" class="equation-anchor">$$F(x) = \operatorname{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad \hat{x} = F^{-1}(Q_8[F(x)]) = \operatorname{sgn}(\hat{y})\frac{(1 + \mu)^{|\hat{y}|} - 1}{\mu} \tag{12-9}$$</p>
-<p>其中 $Q_8[\cdot]$ 为对称中平（Mid-Tread）8-bit 均匀量化，精确映射 $0 \mapsto 0$ 避免静音直流偏置。拿纸笔代入一个轻声辅音幅值 $x = 0.025$（<code>-32 dBFS</code>）就能立刻看懂对数压扩的巧思：线性映射里它只占满量程的 <code>2.5%</code>，经过<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 后变成 $F(0.025) = \frac{\ln(1 + 255 \times 0.025)}{\ln 256} = \frac{\ln 7.375}{5.545} \approx \mathbf{0.360}$。区间 $[0,0.025]$ 映射后的宽度约为线性映射的 $0.360/0.025=14.4$ 倍。这个比值描述整段区间，若要计算端点处的局部斜率，则需对压扩函数求导。</p>
-<p>因此，面对跨越 <code>40 dB</code> 动态范围的人声，均匀 8-bit 量化在轻声辅音（<code>-32 dBFS</code>）处 SQNR 坍塌至 <code>18.74 dB</code>，而<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 把它稳稳拉回 <strong><code>36.23 dB</code></strong>（净优势 <strong><code>+17.48 dB</code></strong>，见实验 <code>E12-07</code>）。</p>
+<p>其中 $Q_8[\cdot]$ 为对称中平（Mid-Tread）8-bit 均匀量化，精确映射 $0 \mapsto 0$ 避免静音直流偏置。代入轻声辅音 $x = 0.025$（<code>-32 dBFS</code>）：线性只占 <code>2.5%</code>，经<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 展宽至 $F(0.025) \approx \mathbf{0.360}$（区间展宽 <code>14.4×</code>）。对压扩函数求导得局部斜率 $F'(x) = \mu / \big((1+\mu|x|)\ln(1+\mu)\big)$，零点处 $F'(0) \approx 45.99$（步长细 <code>46×</code>，约增 <code>5.5</code> 有效位），满量程处 $F'(1) \approx 0.180$（粗 <code>5.6×</code>）。</p>
+<p>这直接解释了 <code>E12-07</code> 的非对称增益：面对 <code>40 dB</code> 动态范围人声，<code>-6 dBFS</code> 大声处略降 <code>-4.64 dB</code>，但轻声辅音（<code>-32 dBFS</code>）SQNR 由均匀 8-bit 的 <code>18.74 dB</code> 跃升至 <strong><code>36.23 dB</code></strong>（净赚 <strong><code>+17.48 dB</code></strong>）。令 $\mu \to 0^+$ 并用洛必达法则求极限，<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 精确退回恒等线性 PCM $F(x) = x$。</p>
 <p>然而，$\mu$-law 救得了动态范围，却救不了 <strong><code>3400 Hz</code> 奈奎斯特砖墙截断</strong>。英语与汉语中区分清擦音 <code>/s/</code>、<code>/f/</code>、<code>/θ/</code>、<code>/ʃ/</code> 的核心声学能量集中在 <strong><code>4.0～8.0 kHz</code></strong> 频带，同时承载着说话人嗓音明亮度与紧张度等副语言线索。</p>
 <p>实验 <code>E12-06</code> 在含 <code>4.5～6.6 kHz</code> 擦音（占总能量 <code>18.86%</code>）的 16 kHz 宽带语音上实测：16 kHz HFP mSBC（<code>7 kHz</code> 截止）保住了 <strong><code>100.0%</code></strong> 擦音能量，而 PSTN G.711 与蓝牙 HFP 1.5 CVSD（<code>3.4 kHz</code> 截止）的擦音频带能量留存率直接归零（<strong><code>0.0%</code></strong>，衰减 <code>-112.76 dB</code>）。</p>
 <p>这正是电话客服中 <code>"F"</code> 与 <code>"S"</code>、<code>"fifteen"</code> 与 <code>"sixteen"</code>、<code>"fifty"</code> 与 <code>"sixty"</code> 反复混淆的物理元凶。工程上必须选用经 8 kHz 电话语料强化的 ASR 模型、对拼读编号强制语音复核，并在运营商支持高清语音时优先协商宽带 <strong>G.722 / AMR-WB / Opus</strong>。</p>
@@ -1144,7 +1149,8 @@ window.MathJax = {
 \mathcal{H}_{\mathrm{ms}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \frac{\max\!\left(0,\,\min(t_{\mathrm{play}}, t_m^{\mathrm{end}}) - t_m^{\mathrm{start}}\right)}{t_m^{\mathrm{end}} - t_m^{\mathrm{start}}} \ge \theta_{\mathrm{cov}} \,\right\}, \\
 \mathcal{H}_{\mathrm{mark}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \max_{k:\,\mathrm{mark}(k)=\mathrm{mark}(m)} t_k^{\mathrm{end}} \le t_{\mathrm{play}} \,\right\}.
 \end{aligned} \tag{12-10}$$</p>
-<p>其中 $\theta_{\mathrm{cov}} \approx 0.5$ 为词级可听覆盖门槛。把实验 <code>E12-09</code> 的第 6、第 7 词直接代入<a class="eq-ref" href="#eq-12-10">式 (12-10)</a> 核验：每词匀速 <code>333.3 ms</code>，旅客于 $t_{\mathrm{play}} = 2{,}150.0\ \mathrm{ms}$ 插话。第 6 词 <code>[1666.5, 1999.8] ms</code> 播放度 <code>100% ≥ 50%</code> 保留；第 7 词 <code>[1999.8, 2333.1] ms</code> 仅播了 $(2150.0 - 1999.8) / 333.3 = \mathbf{45.1\%} \lt  50\%$，被精确裁除，连同后方 17 词一并清出历史！</p>
+<p>其中 $\theta_{\mathrm{cov}} \approx 0.5$ 为词级可听覆盖门槛，且 $t_{\mathrm{play}} = t_{\mathrm{barge}} + t_{\mathrm{flush}}$。当 $\theta_{\mathrm{cov}} = 0.5$ 时，<a class="eq-ref" href="#eq-12-10">式 (12-10)</a> 首行在代数上完全等价于第 11 章 <code>E11-08</code> 的词中点判据 $\frac{1}{2}(t_m^{\mathrm{start}} + t_m^{\mathrm{end}}) \le t_{\mathrm{play}}$。</p>
+<p>代入 <code>E12-09</code> 核验（每词 <code>333.3 ms</code>、$t_{\mathrm{play}} = 2{,}150.0\ \mathrm{ms}$）：第 6 词 <code>[1666.5, 1999.8]</code> 保留；第 7 词仅播 <code>45.1% &lt; 50%</code>，连同后方 17 词一并裁除。</p>
 <p>两种回滚粒度精准对应工业界两大协议实践：</p>
 <ul>
 <li><strong>词/毫秒级精确截断（<code>conversation.item.truncate</code> 与播放对齐）</strong>：OpenAI Realtime 的 WebRTC/SIP 模式以及 LiveKit/Pipecat 均由媒体端自动跟踪播放时钟；裸 WebSocket 模式下客户端须在打断瞬间上报精确 <code>audio_end_ms</code>，调用 <code>conversation.item.truncate</code> 同步裁剪服务端存储的音频张量与对应文本历史。</li>
@@ -1152,8 +1158,12 @@ window.MathJax = {
 </ul>
 <p>同步地，快于实时合成还埋下了一笔容易被财务忽略的隐性支出——<strong>打断 TTS 浪费比（Barge-In TTS Waste）</strong>：</p>
 <p id="eq-12-11" class="equation-anchor">$$\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{12-11}$$</p>
-<p>其中 $C_{\mathrm{synth}}$ 为 TTS 厂商已计费合成字符数，$C_{\mathrm{heard}}$ 为用户实际听到的字符数。在实验 <code>E12-09</code> 的 24 词（<code>7999.2 ms</code>、<code>1199.9 ms</code> 算完）算例中，用户在 <code>2150.0 ms</code> 打断时仍有 <code>5849.2 ms</code> 音频滞留缓冲。</p>
-<p>在此情形下，朴素不回滚会遗留 <strong><code>75.0%</code></strong> 的幻影 token；OpenAI <code>audio_end_ms</code> 精确保留前 <strong><code>6</code> 词</strong>、Twilio 块级 <code>mark</code> 保守保留前 <strong><code>4</code> 词</strong>，本地模拟按保留索引写回后与丢弃集的交集为零。未观测真实写回时，泄漏数仍未知。该单次打断句的 TTS 浪费比高达 <code>223.53%</code>，折算到高频打断的整通客服电话中，通常使总 TTS 账单隐性膨胀 <strong><code>15%～35%</code></strong>。上述客户端协议截断的神经侧对偶方案——<strong>Self-Listening</strong>（<code>arXiv:2609.05592</code>，AnchorSpeech 准确度由 <code>7.8%</code> 跃至 <code>73.0%</code>）——详见<a href="11_full-duplex-dialogue.html#sec-11-2-3">第 11 章 §11.2.3</a>（式 <code>(11-8)</code>）。</p>
+<p>其中 $C_{\mathrm{synth}}$ 为已计费合成字符数，$C_{\mathrm{heard}}$ 为实听字符数。若不限速预合成，打断时刻 $t_{\mathrm{play}}$ 已产出时长 $T_{\mathrm{synth}} = \min(T_{\mathrm{gen}}, t_{\mathrm{play}}/\mathrm{RTF})$，滞留缓冲 $T_{\mathrm{buf}} = T_{\mathrm{synth}} - t_{\mathrm{play}}$，近似浪费上界为 $\eta_{\mathrm{waste}} \approx T_{\mathrm{buf}}/t_{\mathrm{play}} \le 1/\mathrm{RTF} - 1$。</p>
+<p>退化极限下，当 $\mathrm{RTF}\to 1$ 或设预取上限 $T_{\mathrm{prefetch}}$ 时，浪费被压至 $\le T_{\mathrm{prefetch}}/t_{\mathrm{play}}$；而当 $\theta_{\mathrm{cov}}\to 1$ 时仅保留完整播完之词。</p>
+<p>在实验 <code>E12-09</code>（24 词、<code>7999.2 ms</code>、<code>1199.9 ms</code> 算完）中，<code>2150.0 ms</code> 打断时仍有 <code>5849.2 ms</code> 滞留缓冲。朴素不回滚遗留 <strong><code>75.0%</code></strong> 幻影 token；OpenAI <code>audio_end_ms</code> 留 <strong><code>6</code> 词</strong>、Twilio <code>mark</code> 留 <strong><code>4</code> 词</strong>（未观测真实写回时泄漏数未知）。该轮浪费比达 <code>223.53%</code>，折算整通客服常拉高 TTS 账单 <strong><code>15%～35%</code></strong>；神经侧对偶 <strong>Self-Listening</strong>（<code>arXiv:2609.05592</code>）见<a href="11_full-duplex-dialogue.html#sec-11-2-3">第 11 章 §11.2.3</a>。</p>
+<blockquote>
+<p><strong>本节失效边界</strong>：若所用 TTS 接口不返回精确词级时间戳，只能按字符比例粗略插值反推播放边界，语速起伏与句末停顿会把确认码时间戳拉偏 <code>150～300 ms</code>，导致关键数字被误删或漏删。</p>
+</blockquote>
 <figure id="fig-120" class="book-figure"><a class="figure-original" href="../figures/fig120_concept_bargein_rollback_state.png" title="点击查看原尺寸图"><img alt="图120 打断后按已播毫秒回滚上下文的状态机与幻影 token 清除流程" src="../figures/fig120_concept_bargein_rollback_state.png" /></a><figcaption>图120 打断后按已播毫秒回滚上下文的状态机与幻影 token 清除流程</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-120">图 120</a></strong>（承上启下串联 <code>§12.3.2</code> 回滚与 <code>§12.3.3</code> 浏览器 AEC 陷阱）：</p>
 <ol>
@@ -1176,11 +1186,14 @@ window.MathJax = {
 <p>只要用户打开手机免提或笔记本外放，哪怕仅有 5% 的智能体播音漏回麦克风，前端 VAD 就会误判为人声插话，触发荒诞的 <strong>“自我打断死循环”</strong>。</p>
 <ul>
 <li><strong>Chromium Bug 687574（WebAudio 绕过浏览器 AEC 参考通路）</strong>：在 Chromium 内核浏览器中，开发者即使开启了 <code>getUserMedia({ audio: { echoCancellation: true } })</code>，若通过 <code>AudioWorklet</code> 直接把 TTS 波形输出到 <code>audioContext.destination</code>，该播放流对浏览器内置的 <code>libwebrtc</code> AEC3 <strong>完全不可见</strong>——回声消除器拿不到参考信号，直接失效。经验证的生产修复方案有两种：首选直接通过原生 <strong>WebRTC <code>RTCPeerConnection</code></strong> 音轨播放下行语音；若必须留在 WebAudio 图中，则将输出接入 <strong><code>MediaStreamAudioDestinationNode</code></strong> 并把其 <code>stream</code> 绑定至一个隐藏但 <strong>未静音（<code>muted = false</code>）</strong> 的 <code>&lt;audio&gt;</code> 元素（设置 <code>muted = true</code> 会导致浏览器优化掉该渲染汇，再次切断 AEC 参考）。</li>
-<li><strong>2～5 秒初始 AEC 收敛漏音与双讲冻结（客户端 AEC 唯一归口推导）</strong>：回声消除器核心是自适应滤波器（如归一化最小均方算法 <strong>NLMS</strong>），通过实时迭代估计房间脉冲响应 $\hat{\mathbf{h}}[n]$ 并从麦采信号 $d[n]$ 中减去回声估计：</li>
+<li><strong>2～5 秒初始 AEC 收敛漏音与双讲冻结（客户端 AEC 唯一归口推导）</strong>：回声消除器核心是自适应滤波器（如归一化最小均方算法 <strong>NLMS</strong>），以权向量 $\mathbf{w}[n] = \hat{\mathbf{h}}[n]$ 实时迭代估计房间脉冲响应，并从麦采信号 $d[n]$ 中减去回声估计：</li>
 </ul>
 <p id="eq-12-12" class="equation-anchor">$$e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad \mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{12-12}$$</p>
-<p>为什么更新步长要除以参考信号能量 $\|\mathbf{x}[n]\|_2^2 + \varepsilon$？因为说话时响度忽大忽小，除以能量归一化后步长不再随音量暴冲发散（加 $\varepsilon$ 防止静音期除零）。同时为防用户插话时大能量近端人声把权向量 $\mathbf{w}[n]$ 带偏，工程上叠加 <strong>Geigel 双讲检测（DTD）冻结门控</strong>：只要麦克风信号大幅强于远端回声包络，即 $|d[n]| > \gamma_{\mathrm{dtd}} \max_{0 \le k \lt  L}|x[n-k]|$（典型 $\gamma_{\mathrm{dtd}} \approx 0.5$），立刻冻结权重停止更新！</p>
-<p>用单抽头回声通道手算 4 步（增益 $h = 0.5$、步长 $\mu = 0.5$、远端恒取 $x = 1$），就能亲眼看见收敛与防爆：</p>
+<p>为什么步长须归一化且严格满足 <strong>$0 \lt  \mu_{\mathrm{step}} \lt  2$</strong>？记权误差 $\tilde{\mathbf{w}}[n] = \mathbf{h} - \mathbf{w}[n]$，在无噪纯回声下有 $e[n] = \tilde{\mathbf{w}}^\top[n]\mathbf{x}[n]$。</p>
+<p>令 $\varepsilon \to 0$ 并从 $\mathbf{h}$ 减去<a class="eq-ref" href="#eq-12-12">式 (12-12)</a>，得 $\|\tilde{\mathbf{w}}[n+1]\|_2^2 - \|\tilde{\mathbf{w}}[n]\|_2^2 = -\mu_{\mathrm{step}}(2-\mu_{\mathrm{step}})e^2[n]/\|\mathbf{x}[n]\|_2^2$。误差范数严格缩减当且仅当 $0 \lt  \mu_{\mathrm{step}} \lt  2$：$\mu_{\mathrm{step}}=1$ 单步投影最快，生产常取 <code>0.15～0.60</code> 以抑制噪声失调。</p>
+<p>衡量抵消深度的指标为 $\mathrm{ERLE} = 10\log_{10}(\mathbb{E}[d^2[n]] / \mathbb{E}[e^2[n]])$，且<strong>必须仅在纯远端回声窗口测算</strong>（近端人声会抬高 $e[n]$ 造成虚假 ERLE 塌陷）。</p>
+<p>双讲时 $e[n] = s[n] + \tilde{\mathbf{w}}^\top[n]\mathbf{x}[n]$ 会注入步长噪声 $\mu_{\mathrm{step}} s[n]\mathbf{x}[n]/(\|\mathbf{x}[n]\|_2^2+\varepsilon)$，遇近强远弱会瞬间发散；故须配 <strong>Geigel DTD</strong>（$|d[n]| > \gamma_{\mathrm{dtd}}\max|x[n-k]|$）、能量比判据及 <code>30 ms</code>（<code>480</code> 点）冻结尾挂。</p>
+<p>用单抽头回声通道手算 4 步（增益 $h = 0.5$、步长 $\mu_{\mathrm{step}} = 0.5$、远端恒取 $x = 1$），就能亲眼看见收敛与防爆：</p>
 <ul>
 <li><strong>第 1～3 步纯回声（$d = 0.5$）</strong>：从 $w[0] = 0$ 起步，误差减半递推得 $w[1] = 0.25 \to w[2] = 0.375 \to w[3] = \mathbf{0.4375}$，三步就快速逼近真实房间增益 <code>0.5</code>；</li>
 <li><strong>第 4 步近端插话（用户大喊 $s = 2.0 \implies d = 2.5$）</strong>：不加 DTD 时误差 $e = 2.5 - 0.4375 = 2.0625$，权值一步冲爆到 $w[4] = 0.4375 + 0.5 \times 2.0625 = \mathbf{1.4688}$（毁掉已学好的滤波器）；开启 Geigel DTD 检测到 $|2.5| > 0.5 \times 1$，立刻冻结权重稳保 <code>0.4375</code>！</li>
@@ -1224,12 +1237,12 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
-<p>根源在于经典蓝牙把单向高保真立体声播放（<strong>A2DP</strong>，44.1/48 kHz）与双向通话（<strong>HFP</strong>，同步 <strong>SCO/eSCO</strong> 链路）严格割裂。App 一旦打开蓝牙麦克风，操作系统便拆除 A2DP，把耳机听筒与麦克风双双拽入单声道 HFP 悬崖，不仅叠加 <code>100～200 ms</code> 延迟，还让外放 TTS 瞬间失真。</p>
+<p>根源在于经典蓝牙把单向高保真立体声播放（<strong>A2DP</strong>，44.1/48 kHz）与双向通话（<strong>HFP</strong>，同步 <strong>SCO/eSCO</strong> 链路）严格割裂。App 一旦打开蓝牙麦克风，系统便拆除 A2DP 并落入单声道 HFP——最古老的 <strong>CVSD（连续可变斜率增量调制，Continuously Variable Slope Delta Modulation）</strong>以 <code>64 kbps</code> 做 1-bit 自适应斜率跟踪，在清擦音陡峭波形处必然产生斜率过载底噪，同时叠加 <code>100～200 ms</code> 延迟。</p>
 <p>在 iOS 上，<code>.allowBluetooth</code> 开启 HFP 双工（触发音质断崖），而 <code>.allowBluetoothA2DP</code> 允许耳机保持高清 A2DP 播放、录音改走手机自带 48 kHz 麦克风——手持通话时效果拔群，但手机放入口袋便失效；客户端务必监听路由切换事件动态重校 VAD 噪声底噪。</p>
 <p>移动端系统级音频同样暗礁密布。iOS 启用硬件 AEC 必须把 <code>AVAudioSession</code> 设为 <code>.playAndRecord</code> 加 <code>.voiceChat</code>（加载 <code>VoiceProcessingIO</code>），代价是系统会压低音量并可能默认切回听筒，需显式叠加 <code>.defaultToSpeaker</code>；若改回 <code>.default</code> 模式，音量虽恢复却会静默关闭硬件 AEC。</p>
 <p>此外，在 iOS WKWebView 中反复切换 <code>MediaStreamTrack.enabled</code> 常破坏底层音频图，应完整销毁并重建 <code>MediaStream</code>。在 Android 端，不同厂商 ROM 在 <code>MODE_IN_COMMUNICATION</code> 下对硬件 DSP AEC 与软件 AEC3 的衔接差异极大，常出现 <strong>双讲剪切（Double-Talk Clipping）</strong>——非线性残余抑制器把近端大声插话误判为回声予以静音，跨平台原生套壳应用常需手写原生音频会话桥接绕过 WebView 缺陷。</p>
 <h4 id="sec-4">4. 六段传输与客户端失真确定性试听对照</h4>
-<p>下表提供由 <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a> 确定性合成的 6 段 <code>2.56 s</code>、<code>16 kHz</code> 单声道试听（前 5 段由 <code>[0.08–2.48 s]</code> 五枚带 <code>4.4–6.8 kHz</code> 清擦音起音的音节组成）。全组严格共用唯一显式导出增益 <strong><code>1.003824</code></strong>（不做逐文件峰值归一），建议佩戴耳机先调低音量，对照秒级听点直击失真现场：</p>
+<p>下表提供由 <a href="../codes/chapters/ch12/examples/generate_ch12_audio.py"><code>generate_ch12_audio.py</code></a> 确定性合成的 6 段 <code>2.56 s</code>、<code>16 kHz</code> 单声道试听（校验和与诊断指标归档于 <a href="../codes/chapters/ch12/audio/MANIFEST.json"><code>MANIFEST.json</code></a>），前 5 段由 <code>[0.08–2.48 s]</code> 五枚带 <code>4.4–6.8 kHz</code> 清擦音起音的音节组成。全组严格共用唯一显式导出增益 <strong><code>1.003824</code></strong>（不做逐文件峰值归一），建议佩戴耳机先调低音量，对照秒级听点直击失真现场：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（试听音频链接（2.56 s，16 kHz，共享增益 1.003824） / 关键秒级听点（盯住时间戳！））"><table>
 <thead>
 <tr>
@@ -1256,7 +1269,7 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav">ch12_loss5_linear_plc.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_loss5_linear_plc.wav" src="../codes/chapters/ch12/audio/ch12_loss5_linear_plc.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>与上段同 6 帧丢包位置，喀哒跳变显著抹平</td>
 <td><code>-17.71</code> / <code>-2.82</code></td>
-<td>因果线性 PLC：SNR 升 <strong><code>+3.82 dB</code></strong>，边界喀哒骤降 <strong><code>92.70%</code></strong></td>
+<td>因果线性 PLC：SNR 升 <strong><code>+3.82 dB</code></strong>（<code>16.46 dB</code>），边界喀哒骤降 <strong><code>92.70%</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav">ch12_bluetooth_hfp_cvsd_8k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_bluetooth_hfp_cvsd_8k.wav" src="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav">请使用上方 WAV 链接下载。</audio></td>
@@ -1268,7 +1281,7 @@ window.MathJax = {
 <td><a href="../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav">ch12_pstn_g711_mulaw_3k4.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_pstn_g711_mulaw_3k4.wav" src="../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav">请使用上方 WAV 链接下载。</audio></td>
 <td>同五处起音：<code>3.4 kHz</code> 砖墙切光高频，音色发暗</td>
 <td><code>-19.56</code> / <code>-6.04</code></td>
-<td>PSTN G.711 $\mu$-law：保留响度动态，但高频擦音留存 <strong><code>0.0%</code></strong></td>
+<td>PSTN G.711 $\mu$-law：保留响度动态，但高频擦音留存 <strong><code>0.0%</code></strong>（SNR <code>5.33 dB</code>）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">ch12_aec_echo_bleed.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_aec_echo_bleed.wav" src="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">请使用上方 WAV 链接下载。</audio></td>
@@ -1408,7 +1421,7 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <p id="eq-12-14" class="equation-anchor">$$I_{\mathrm{audio}}(K) = \underbrace{K\,\delta_{\mathrm{in}}}_{\text{fresh audio in}} + \underbrace{\sum_{k=1}^{K}(k-1)\,\Delta_{\mathrm{hist}}}_{\text{re-sent audio history}} = K\,\delta_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}} \tag{12-14}$$</p>
 <p>记未缓存与缓存输入单价分别为 $p_{\mathrm{in}}$ 与 $p_{\mathrm{cac}}$，输出单价为 $p_{\mathrm{out}}$，且设前缀缓存失效系数 $\xi \in \{0, 1\}$（$\xi=0$ 为全程命中，$\xi=1$ 为全程失效），则总音频费用为：</p>
 <p id="eq-12-15" class="equation-anchor">$$C_{\mathrm{audio}}(K;\,\xi) = \frac{1}{10^6}\!\left[ K\left(\delta_{\mathrm{in}} p_{\mathrm{in}} + \delta_{\mathrm{out}} p_{\mathrm{out}}\right) + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}}\,\Big((1-\xi)p_{\mathrm{cac}} + \xi\, p_{\mathrm{in}}\Big) \right] \tag{12-15}$$</p>
-<p>当平台 <strong>不支持显式上下文缓存</strong> 时（即 $p_{\mathrm{cac}} = p_{\mathrm{in}}$，如 Gemini Live），若放任对话进行到 $K = 30\sim 40$ 轮，<a class="eq-ref" href="#eq-12-15">式 (12-15)</a> 的二次项会彻底主导账单。</p>
+<p>先做两条退化极限自检：单轮评测取 $K=1$ 时，二次项 $\frac{K(K-1)}{2}\Delta_{\mathrm{hist}}$ 恒为零（这正是单轮基准掩盖缓存失配账单的根源）；而当平台不支持显式上下文缓存（$p_{\mathrm{cac}} \to p_{\mathrm{in}}$，如 Gemini Live），$\xi$ 完全消去，对话拉长到 $K = 30\sim 40$ 轮时二次项将彻底主导账单。</p>
 <p>工程上必须配置 <strong>滑窗上下文压缩（<code>contextWindowCompression</code>）</strong>：每当上下文长度突破触发阈值 $W_{\mathrm{trig}}$ 时，历史媒体截缩回下界 $(W_{\mathrm{win}} - P_0)$，随后再随对话逐轮爬升至下一次触发上界 $(W_{\mathrm{trig}} - P_0)$，形成周期锯齿。</p>
 <p>记首次触达压缩前的轮数为 $K_c = \lfloor (W_{\mathrm{trig}} - P_0)/\Delta_{\mathrm{hist}}\rfloor + 1$，则 $K > K_c$ 之后每轮重算的历史媒体以 $(W_{\mathrm{trig}} - P_0)$ 为上界，稳态锯齿均值约为 $\bar{W}_{\mathrm{saw}} \approx \frac{1}{2}(W_{\mathrm{win}} + W_{\mathrm{trig}}) - P_0$，使总历史重算量从 <strong>$O(K^2)$</strong> 降阶为有界线性 <strong>$O(K)$</strong>：</p>
 <p id="eq-12-16" class="equation-anchor">$$I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c-1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{12-16}$$</p>
@@ -1493,9 +1506,11 @@ c_{\mathrm{casc}} &= c_{\mathrm{STT}} + \frac{I_{\mathrm{unc}}\, p_{\mathrm{in}}
 <p>真实电话与消费语音流量存在剧烈的 <strong>昼夜峰谷比（3:1 至 5:1）</strong>，白班高峰满载、深夜空转，全机群全天候有效利用率通常仅落在 $U_{\mathrm{eff}} \in [0.25, 0.45]$（取典型值 <code>0.35</code>）。同时，生产级高可用至少需部署 $N_{\mathrm{HA}} \ge 2$ 张跨区冗余卡（730 小时/月），外加全职 ML 基础设施/可靠性工程师与监控压测固定支出 $F_{\mathrm{ops}}$（典型 <code>$15,000/mo</code>）。于是月调用量 $M$ 分钟下的真实自建单分钟总成本与盈亏平衡点为：</p>
 <p id="eq-12-18" class="equation-anchor">$$\begin{aligned}
 c_{\mathrm{self}}(M) &= \max\!\left(\frac{C_{\mathrm{GPU}}}{60\, K_{\max}(\mathrm{SLA})\, U_{\mathrm{eff}}},\; \frac{730\, N_{\mathrm{HA}}\, C_{\mathrm{GPU}}}{M}\right) + c_{\mathrm{trans}} + \frac{F_{\mathrm{ops}}}{M}, \\
-M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
+M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}}-c_{\mathrm{comp}}-c_{\mathrm{trans}}},\; \frac{F_{\mathrm{ops}}+H_{\mathrm{HA}}}{c_{\mathrm{API}}-c_{\mathrm{trans}}}\right),\qquad c_{\mathrm{API}}>c_{\mathrm{comp}}+c_{\mathrm{trans}}.
 \end{aligned} \tag{12-18}$$</p>
-<p>记按量算力单价为 $a$，传输单价为 $t$，常驻底价为 $H=730 N_{\mathrm{HA}}C_{\mathrm{GPU}}$，月运维为 $F$，外部单价为 $p$。月账单 $\max(aM,H)+tM+F\le pM$ 要同时满足 $(p-a-t)M\ge F$ 和 $(p-t)M\ge F+H$。这里 $F>0$，若 $p\le a+t$ 则无有限打平量。$H=0$ 表示已有资源承担常驻费用。</p>
+<p>上式中 $c_{\mathrm{comp}}$、$c_{\mathrm{trans}}$、$c_{\mathrm{API}}$ 依次为按量算力、传输与外部单价，$H_{\mathrm{HA}}=730 N_{\mathrm{HA}}C_{\mathrm{GPU}}$ 为月度双卡保底，$F_{\mathrm{ops}}>0$ 为月运维。</p>
+<p>月账单 $\max(c_{\mathrm{comp}}M,H_{\mathrm{HA}})+c_{\mathrm{trans}}M+F_{\mathrm{ops}}\le c_{\mathrm{API}}M$ 拆出两条不等式：$(c_{\mathrm{API}}-c_{\mathrm{comp}}-c_{\mathrm{trans}})M\ge F_{\mathrm{ops}}$ 与 $(c_{\mathrm{API}}-c_{\mathrm{trans}})M\ge F_{\mathrm{ops}}+H_{\mathrm{HA}}$；无差价则无有限解，$H_{\mathrm{HA}}=0$ 仅指常驻另摊。</p>
+<p>计算双卡保底交越量 $M_{\mathrm{HA}} = H_{\mathrm{HA}}/c_{\mathrm{comp}} = 5{,}110 / 0.003968 \approx \mathbf{1{,}287{,}720\ \mathrm{min/mo}}$（约 <code>128.8 万分钟/月</code>），即可明白为何三档 API 盈亏平衡量（<code>34.7 万</code>、<code>61.0 万</code>、<code>111.9 万</code> 均低于 <code>128.8 万</code>）<strong>全部受第二支双卡保底主导</strong>！按每月 <code>43,800</code> 分钟折算，三档分别对应 <strong><code>7.9 / 13.9 / 25.6</code> 路全天均值并发</strong>（按 <code>3.5×</code> 昼夜峰谷比即 <strong><code>~28 / 49 / 89</code> 路高峰并发</strong>）。</p>
 <ul>
 <li><strong>FP16 PersonaPlex 无价差陷阱</strong>：单卡 4.5 路在 <code>35%</code> 利用率下纯算力已达 <strong><code>$0.0370/min</code></strong>（4～5 路区间 <strong><code>$0.033～$0.042/min</code></strong>），甚至尚未计入运维人力就已和 <code>gemini-3.8-live</code> / Nova 2 Sonic 持平。不经过 FP8/INT4 量化或解耦批处理就盲目自建，反而比调商业接口更贵。</li>
 <li><strong>解耦 FP8 <code>vLLM-Omni</code> 算力底价</strong>：单卡 42 路（35～50 路区间）在 <code>35%</code> 利用率下纯算力压低至 <strong><code>$0.0040/min</code></strong>（区间 <strong><code>$0.0033～$0.0048/min</code></strong>），含传输变动成本取 $c_{\mathrm{self,var}} = \$0.006/\mathrm{min}$。</li>
@@ -1512,7 +1527,7 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 <ol>
 <li><strong>左图的三次交点</strong>。计入每月 5,110 美元双卡底价和 15,000 美元运维后，FP8 分别在约 34.7、61.0、111.9 万分钟打平三档 API。FP16 算力单价已高于标准档，增加月量也无法打平。</li>
 <li><strong>再看右栏 <code>(b)</code> 双纵轴柱图（蓝左轴 = 单卡 H100 并发流数↑，红斜纹右轴 = 纯算力边际单价↓）</strong>：从左向右，单卡并发由 <code>PersonaPlex 7B FP16</code>（<code>4.5 路 / $0.0375</code>）$\to$ <code>INT8 KV</code>（<code>12.0 路 / $0.0140</code>）$\to$ <code>vLLM-Omni 解耦 FP8 35% 利用率</code>（<code>42.0 路 / $0.0041</code>）$\to$ 单卡并发上限（<code>50.0 路</code>，仍按 <code>35%</code> 昼夜利用率折算为 <code>$0.0033</code>），并发抬高约 <code>10×</code> 直接把纯算力单价打成一折。注：图标签“峰值”指 <code>50</code> 路并发上限，若全天 <code>100%</code> 满载则为 <code>$0.0012</code>（其余绘图单价含微额冗余，与 <code>E12-15</code> 精确核 <code>$0.0370 / $0.0040</code> 一致）。</li>
-<li><strong>判断打平量</strong>。表内取向上整分钟。若常驻费用由其他业务承担，标准档连续解才降至约 517,241 分钟。</li>
+<li><strong>判断打平量</strong>。表内取向上整分钟。若常驻费用由其他业务承担（$H_{\mathrm{HA}}=0$，按量无常驻保底口径），三档连续解分别降至约 <code>278k</code>（<code>277,778</code>）、<code>517k</code>（<code>517,241</code>）与 <code>1.071M</code>（<code>1,071,429</code>）分钟。</li>
 </ol>
 <blockquote>
 <p><strong>非经济自建前提提醒</strong>：不少金融、医疗或政务机构在月量远低于 <strong>34.7 万分钟</strong> 时仍选择自建，驱动力并非省钱，而是硬性合规数据不出境、零留存（HIPAA / PCI-DSS）、垂直声学微调，或规避上游云端 API 静默模型回退与限流风险。</p>
@@ -1601,7 +1616,7 @@ M^* &= \max\!\left(\frac{F}{p-a-t},\frac{F+H}{p-t}\right),\qquad p>a+t.
 <td><strong>Tier 2：本地音频管线 CI</strong></td>
 <td>合并主干 / 每日构建</td>
 <td>真实音频帧贯穿管线，以零 API 费用的本地 <strong>Kokoro TTS + Moonshine/Whisper STT</strong> 跑通 VAD 与打断链路</td>
-<td>Pipecat Evals（Audio Mode）、确定性 <code>.wav</code> 夹具回放</td>
+<td>Pipecat Evals（Audio Mode）、确定性 <code>.wav</code> 夹具回放与 <a href="../docs/replay-duplex.md"><code>replay-duplex.md</code></a></td>
 </tr>
 <tr>
 <td><strong>Tier 3：多轮声学来电仿真与红队</strong></td>
@@ -1794,7 +1809,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
 <summary>🔑 关键一步</summary>
 <ol>
 <li><strong>解析期望求和（代入式 <a class="eq-ref" href="#eq-12-3">(12-3)</a>～<a class="eq-ref" href="#eq-12-4">(12-4)</a>）</strong>：逐跳算 $m_i \exp(\sigma_i^2/2)$ 并加 $f_i$，8 跳总期望 $\mathbb{E}[L_{\mathrm{V2V}}] = \mathbf{810.0\ \mathrm{ms}}$，已高于中位和 <code>785.0 ms</code> 达 <code>25.0 ms</code>，与 6,000 次蒙特卡洛均值 <code>809.5 ms</code> 高度吻合。</li>
-<li><strong>三类管线分位对比</strong>：</li>
+<li><strong>三类管线分位对比</strong>：对三类管线分别采样 6,000 次移位对数正态总延迟，汇总 <code>P50 / P95 / P99</code> 与 SLA 达标率见下节终表。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -1972,7 +1987,7 @@ $$</p>
 <summary>🔑 关键一步</summary>
 <ol>
 <li><strong>手算映射直觉</strong>：轻声幅值 $x = 0.025$ 经<a class="eq-ref" href="#eq-12-9">式 (12-9)</a> 映射至 $F(0.025) = \ln(1 + 255 \times 0.025) / \ln 256 \approx 0.360$，获得了线性 PCM <code>14.4×</code> 的有效量化级数。</li>
-<li><strong>四组 SQNR 实测对照</strong>：</li>
+<li><strong>四组 SQNR 实测对照</strong>：分别在 $-6.0$ 与 $-32.0\ \mathrm{dBFS}$ 电平下对比 8-bit 线性 PCM 与 $\mu$-law 的量化信噪比，完整结果见下节终表。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2007,7 +2022,7 @@ $$</p>
 </details>
 <p><a id="e12-08"></a></p>
 <h4 id="e12-08-heading">E12-08：<code>[核心 · 零 GPU 仿真]</code> Chromium Bug 687574 回声自打断与 NLMS 收敛瞬态</h4>
-<p>在一秒钟远端播音、近端静默的免提场景中，设直达回声延迟 $24.0\ \mathrm{ms}$、主径增益 $0.40$，VAD 阈值 $0.045$ RMS。对比无参考（<code>ERLE = 0 dB</code>，复现 Chromium Bug 687574）与正常 AEC3（<code>ERLE = 22.0 dB</code>）的误打断帧率。另在 4 kHz、48 抽头三径回声信道上运行步长 <code>0.18</code> 的 NLMS（<a class="eq-ref" href="#eq-12-12">式 (12-12)</a>），对比前 <code>250 ms</code> 与末 <code>250 ms</code> 的 ERLE。</p>
+<p>在一秒钟远端播音、近端静默的免提场景中，设直达回声延迟 $24.0\ \mathrm{ms}$、主径增益 $0.40$，VAD 阈值 $0.045$ RMS。对比无参考（<code>ERLE = 0 dB</code>，复现 Chromium Bug 687574）与正常 AEC3（<code>ERLE = 22.0 dB</code>）的误打断帧率。另在 4 kHz、48 抽头三径回声信道上运行 2 秒、步长 <code>0.18</code> 的 NLMS（<a class="eq-ref" href="#eq-12-12">式 (12-12)</a>），对比前 <code>250 ms</code> 与末 <code>250 ms</code> 的 ERLE。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <p><code>22 dB</code> 回声衰减对应幅值缩放因子 $10^{-22/20} \approx 0.0794$；冷启动时 $\mathbf{w}[0] = \mathbf{0}$，前几百毫秒还没学完房间脉冲响应，因此 ERLE 必然显著低于稳态末段！</p>
@@ -2030,11 +2045,10 @@ $$</p>
 </details>
 <p><a id="e12-09"></a></p>
 <h4 id="e12-09-heading">E12-09：<code>[核心 · 纸笔手算]</code> 快于实时合成引发的幻影上下文与毫秒级打断回滚</h4>
-<p>打断时冻结这一回复的实播时间与确认标记，两个策略读取同一快照。新回复另建播放对象。保留只是覆盖规则的判断，核查泄漏要把实际写回的词索引与应丢弃的索引求交集。没有写回记录时标为未测。</p>
-<p>智能体待播报一句 24 词的预订确认语，总计 $110$ 个非空合成字符、前 6 词合计 $34$ 个字符，每词匀速 $333.3\ \mathrm{ms}$，每 4 词打一枚 Twilio <code>mark</code> 标记，流式 TTS 实时率 $\mathrm{RTF} = 0.15$。用户在客户端实际听到 $2{,}150.0\ \mathrm{ms}$ 时插话打断。请按式 <a class="eq-ref" href="#eq-12-10">(12-10)</a> 与 <a class="eq-ref" href="#eq-12-11">(12-11)</a> 核算总音频时长、合成挂钟耗时、未播缓冲时长、朴素历史幻影词比例、OpenAI <code>audio_end_ms</code> 与 Twilio <code>mark</code> 两种回滚留存词数，以及该轮 TTS 浪费比。</p>
+<p>智能体待播报一句 24 词的预订确认语，总计 $110$ 个非空合成字符、前 6 词合计 $34$ 个字符，每词匀速 $333.3\ \mathrm{ms}$，每 4 词打一枚 Twilio <code>mark</code> 标记，流式 TTS 实时率 $\mathrm{RTF} = 0.15$。用户在客户端实际听到 $2{,}150.0\ \mathrm{ms}$ 时插话打断，系统冻结该轮的实播游标与确认标记供两种策略读取同一快照（新回复另建播放跟踪器）。请按式 <a class="eq-ref" href="#eq-12-10">(12-10)</a> 与 <a class="eq-ref" href="#eq-12-11">(12-11)</a> 核算总音频时长、合成挂钟耗时、未播缓冲时长、朴素历史幻影词比例、OpenAI <code>audio_end_ms</code> 与 Twilio <code>mark</code> 两种回滚留存词数，以及该轮 TTS 浪费比。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>算第 7 词覆盖度：前 6 词在 $6 \times 333.3 = 1999.8\ \mathrm{ms}$ 播完，看看剩余的 $2150.0 - 1999.8 = 150.2\ \mathrm{ms}$ 占不占满半个词（<code>50%</code>）！</p>
+<p>算第 7 词覆盖度：前 6 词在 $6 \times 333.3 = 1999.8\ \mathrm{ms}$ 播完，看看剩余的 $2150.0 - 1999.8 = 150.2\ \mathrm{ms}$ 占不占满半个词（<code>50%</code>）。核查幻影泄漏时，需将实际写回历史的词索引与应丢弃索引求交集，无写回记录则记为未测。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
@@ -2122,7 +2136,7 @@ $$</p>
 <summary>🔑 关键一步</summary>
 <ol>
 <li><strong>文本与字符总量</strong>：10 轮累计输入 $10 \times 1000 + 45 \times 100 = 14{,}500$ token（未缓存 <code>1,900</code>、缓存 <code>12,600</code>），输出 <code>500</code> token；每分钟实听 <code>340</code> 字符，<code>20%</code> 浪费对应 <code>408 chars/min</code>，<code>35%</code> 对应 <code>459 chars/min</code>。</li>
-<li><strong>三档核算结果（代入<a class="eq-ref" href="#eq-12-13">式 (12-13)</a>）</strong>：</li>
+<li><strong>三档核算结果（代入<a class="eq-ref" href="#eq-12-13">式 (12-13)</a>）</strong>：将 STT、LLM、TTS 与传输四项按单分钟费率逐项相加，三档配置小票明细见下节终表。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2195,12 +2209,11 @@ $$</p>
 <summary>✅ 最终答案</summary>
 <ol start="2">
 <li><strong>25 轮快节奏缓存失效</strong>：$\Delta_{\mathrm{hist}} = 48 + 96 = 144$，重送历史 $300 \times 144 = 43{,}200$ token（$\$1.3824$）+ 新增音频 $\$0.1920$ + 文本 $\$0.1096$ = $\$1.6840$ $\implies$ <strong><code>$0.3368/min</code></strong>（达 10 轮缓存基准 <strong><code>7.81×</code></strong>！）。</li>
-<li><strong>经济档与双层分计线</strong>：<code>mini</code> 缓存命中 <strong><code>$0.0134/min</code></strong>；<code>gpt-live-1.1</code> 在连续 10 轮对话下全程处于活跃推理态（前端固定 <code>$0.0500/min</code>），叠加后端委派推理模型缓存命中文本 token 约 <code>+$0.0080/min</code>，全栈单价 $0.0500 + 0.0080 = \mathbf{\$0.0580/\mathrm{min}}$——免除音频重送复利，但若后端文本前缀失配仍随轮数线性上升。</li>
+<li><strong>经济档与双层分计线</strong>：<code>mini</code> 缓存命中 <strong><code>$0.0134/min</code></strong>；<code>gpt-live-1.1</code> 在连续 10 轮下全程活跃（前端 <code>$0.0500/min</code>）叠加缓存命中后端文本 <code>+$0.0080/min</code> 得 <strong><code>$0.0580/min</code></strong>。配套脚本另在 10 分钟 20 轮口径下做了横向复核：Gemini 4 Live 为 <code>$0.0540/min</code>，对比 <code>gpt-live-1.1</code> 缓存命中 <code>$0.0563/min</code> 与未缓存 <code>$0.0755/min</code>。</li>
 </ol>
 </details>
 <p><a id="e12-14"></a></p>
 <h4 id="e12-14-heading">E12-14：<code>[核心 · 纸笔+零 GPU 仿真]</code> 无缓存 S2S 复利膨胀、滑窗压缩节流与视频附加税</h4>
-<p>本例每轮 30 秒。每轮新费用为 <code>(750×3+300×12+1000×0.75+80×4.5)/10⁶ = 0.00696</code> 美元，历史媒体另按每轮 1050 个重送。无压缩每分钟为 <code>0.01392+0.00315×(K−1)</code> 美元。十轮时 25,000→8,000 窗尚未触发，仍为 0.04227，5,200→3,100 紧窗为 0.02904。</p>
 <p>考虑无前缀缓存的原生 S2S（<code>gemini-3.8-live</code> / <code>gemini-4-live</code> 同费率口径）：音频输入 <code>$3</code>、输出 <code>$12</code> 每百万 token，文本输入 <code>$0.75</code>、输出 <code>$4.50</code> 每百万 token，系统提示 1,000 token。每轮输入 30 秒音频（750 token）、输出 12 秒音频（300 token）及 80 文本 token，每 2 轮合 1 分钟。按<a class="eq-ref" href="#eq-12-16">式 (12-16)</a> 核算：</p>
 <ol>
 <li>5 分钟 10 轮未压缩与 20 分钟 40 轮未压缩的单分钟成本；</li>
@@ -2214,8 +2227,8 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <ol>
-<li><strong>未压缩复利膨胀</strong>：<ul>
-<li><strong>5 分钟（10 轮）</strong>：重送历史 $45 \times 1{,}050 = 47{,}250$ token，单分钟 <strong><code>$0.0423/min</code></strong>；</li>
+<li><strong>未压缩复利膨胀</strong>：每轮新增费用为 <code>(750×3 + 300×12 + 1000×0.75 + 80×4.5)/10⁶ = $0.00696</code>，叠加每轮 <code>1,050</code> 历史重送后未压缩单分钟闭式为 <code>0.01392 + 0.00315 × (K − 1)</code> 美元。<ul>
+<li><strong>5 分钟（10 轮）</strong>：重送历史 $45 \times 1{,}050 = 47{,}250$ token，单分钟 <strong><code>$0.0423/min</code></strong>（精确 <code>0.04227</code>）；此时 <code>25,000→8,000</code> 窗尚未触发，若改用紧窗 <code>5,200→3,100</code> 则压至 <code>0.02904</code>；</li>
 <li><strong>20 分钟（40 轮）</strong>：重送历史飙至 $780 \times 1{,}050 = 819{,}000$ token（历史费 <code>$2.457</code> 占 <code>89.8%</code>），单分钟跃至 <strong><code>$0.1368/min</code></strong>。</li>
 </ul>
 </li>
@@ -2251,11 +2264,11 @@ $$</p>
 <ol start="2">
 <li><strong>纯算力单价与低量 HA 地板</strong>：<ul>
 <li>连续全双工 FP16：$3.50 / (60 \times 4.5 \times 0.35) = \mathbf{\$0.0370/\mathrm{min}}$；</li>
-<li>解耦 FP8 <code>vLLM-Omni</code> $3.50/(60\times42\times0.35)\approx0.0040$ USD/min</li>
+<li>解耦 FP8 <code>vLLM-Omni</code>：$3.50 / (60 \times 42 \times 0.35) \approx \mathbf{\$0.0040/\mathrm{min}}$；</li>
 <li>月量 5 万分钟双卡 HA 底价：$(2 \times 3.50 \times 730) / 50{,}000 = 5{,}110 / 50{,}000 = \mathbf{\$0.1022/\mathrm{min}}$。</li>
 </ul>
 </li>
-<li><strong>双卡常驻</strong>。由 <code>a=3.50/(60×42×0.35)</code> 反推 <code>t=0.006−a</code>，取 <code>H=5110</code>。三档都由第二项限制，分别将 20,110 除以 <code>p−t</code>。标准档连续解 609,980.74，向上取整。<ul>
+<li><strong>双卡常驻</strong>。由 $c_{\mathrm{comp}}=3.50/(60\times 42\times 0.35)$ 反推 $c_{\mathrm{trans}}=0.006-c_{\mathrm{comp}}$，取 $H_{\mathrm{HA}}=5{,}110$。三档都由第二项限制，分别将 20,110 除以 $c_{\mathrm{API}}-c_{\mathrm{trans}}$。标准档连续解 609,980.74，向上取整。<ul>
 <li><code>$0.060/min</code> → <code>346,915 min/mo</code></li>
 <li><code>$0.035/min</code> → <code>609,981 min/mo</code></li>
 <li><code>$0.020/min</code> → <code>1,119,197 min/mo</code></li>
@@ -2297,7 +2310,7 @@ $$</p>
 <summary>🔑 关键一步</summary>
 <ol>
 <li><strong>四层覆盖率阶梯</strong>：Tier 1 文本单测仅 <code>25.0%</code> $\to$ Tier 2 本地音频 CI <code>50.0%</code> $\to$ Tier 3 对抗电话仿真 <code>75.0%</code> $\to$ Tier 4 边缘双声道回放 <strong><code>100.0%</code></strong>。</li>
-<li><strong>阈值扫描结果（<a class="eq-ref" href="#eq-12-20">式 (12-20)</a>）</strong>：</li>
+<li><strong>阈值扫描结果（<a class="eq-ref" href="#eq-12-20">式 (12-20)</a>）</strong>：在 200 条回馈词与 200 条真打断样本上扫描 <code>0.35 / 0.55 / 0.80</code> 三档阈值，误停与召回对照见下节终表。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2399,7 +2412,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="11_full-duplex-dialogue.html">← 第 11 章 · 全双工对话、轮次预测与自然打断</a><a href="13_streaming-serving-edge.html">第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

@@ -36,7 +36,7 @@ Modern speech and omni language models bridge acoustic waveforms and semantic re
 | **Core Audio Tasks** | Cover streaming ASR, translation, zero-shot TTS, reasoning & AV | LLM-ASR/RNN-T, flow-matching TTS, Audio CoT | Ch. 5–8 |
 | **Full-Duplex Agents** | Separate "uh-huh" backchannels from barge-in while controlling cost | 5-state FSM, semantic EOT, WebRTC, KV rollback | Ch. 11–12 |
 | **Data, RL & Serving** | Curate audio corpora, align with RL, and deploy on tight VRAM | Pretraining, audio RL, disaggregated serving, quant | Ch. 9–10, 13 |
-| **Eval & Frontiers** | Catch benchmark/license traps and extend to arrays, safety & health | Four red lines, mic arrays, diffusion LM, tonal | Ch. 14–19 |
+| **Eval & Frontiers** | Catch benchmark/license traps and extend to arrays, safety & health | Four red lines, mic arrays, diffusion LM, watermarks & tones | Ch. 14–19 |
 
 Before turning to formal equations, examine Figure 0 below. Generated directly on CPU by the repository's quickstart script with a fixed seed, it places the three central tensions of this field side by side:
 
@@ -92,14 +92,14 @@ For easy scanning, all 25 chapters are grouped into five progressive stages belo
 | Ch. 7 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md) (Gate 2b) | 8 | CLAP, Audio QA, emotion/SER, Audio CoT & interpretability |
 | Ch. 8 | [`08_music-sfx-av-generation.md`](08_music-sfx-av-generation.md) (Gate 2b) | 8 | Music & SFX, native joint audio-video diffusion & separation |
 
-### Stage 3: Full-Duplex, Data, RL & Production Systems (6 Docs · 43 Figures)
+### Stage 3: Data, RL, Full-Duplex & Production Systems (6 Docs · 43 Figures)
 
 | Doc | File & Prerequisite | Figs | One-Line Core Focus |
 |---|---|---|---|
-| Ch. 11 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md) (Gate 2b) | 9 | L0–L3 full-duplex, 5-state FSM, semantic EOT & backchannels |
-| Ch. 12 | [`12_voice-agent-engineering.md`](12_voice-agent-engineering.md) (Gate 1A+2b) | 8 | WebRTC/SIP, barge-in rollback, Bluetooth traps & unit economics |
 | Ch. 9 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md) (Gate 2b) | 4 | Audio scaling laws, corpus curation, dedup & 4-modality pretraining |
 | Ch. 10 | [`10_sft-preference-and-audio-rl.md`](10_sft-preference-and-audio-rl.md) (Gate 2b+3) | 7 | Anti-forgetting SFT, DPO/GRPO/GSPO/DiffRO & DuplexPO |
+| Ch. 11 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md) (Gate 2b) | 9 | L0–L3 full-duplex, 5-state FSM, semantic EOT & backchannels |
+| Ch. 12 | [`12_voice-agent-engineering.md`](12_voice-agent-engineering.md) (Gate 1A+2b) | 8 | WebRTC/SIP, barge-in rollback, Bluetooth traps & unit economics |
 | Ch. 13 | [`13_streaming-serving-edge.md`](13_streaming-serving-edge.md) (Gate 1B+2b+3) | 9 | Disaggregated serving, few-step distillation, mixed quant & edge |
 | Ch. 14 | [`14_evaluation-benchmarks-selection.md`](14_evaluation-benchmarks-selection.md) (Gate 1A+2b) | 6 | Four evaluation red lines, SOTA matrices, licenses & selection |
 
@@ -126,7 +126,7 @@ This section is the book's **single canonical reading-route reference**, linked 
 
 1. **Gate 1A ([Ch. 0 §0.1](00_math-foundations.md#sec-0-1)) → Unlocks Ch. 1**: Real sampling, decibels, dot products, and entropy—no complex numbers and no backpropagation.
 2. **Gate 1B ([Ch. 0 §0.2](00_math-foundations.md#sec-0-2)) → Unlocks Ch. 2**: Complex phasors, STFT/Mel, 1D convolution receptive fields, attention and 1D RoPE.
-3. **Gates 2a & 2b (derived just in time across Ch. 3–6; indexed in [Ch. 0 §0.3.1](00_math-foundations.md#sec-0-3-1)) → Unlocks Ch. 3–13**: VQ/RVQ/FSQ in Chapter 3, followed by delay patterns, 3D TMRoPE, CTC, and OT-CFM in Chapters 4–6 with zero front-loaded bloat.
+3. **Gates 2a & 2b (derived just in time across Ch. 3–6; indexed in [Ch. 0 §0.3.1](00_math-foundations.md#sec-0-3-1)) → Unlocks Ch. 3–14**: VQ/RVQ/FSQ in Chapter 3, followed by delay patterns, 3D TMRoPE, CTC, and OT-CFM in Chapters 4–6 with zero front-loaded bloat.
 4. **Gate 3 ([Appendix C](22_appendix-advanced-math.md)) → On Demand**: Graduate derivations (RL variance, discrete diffusion ELBO, FOA harmonics, Hessian quantization) live separately—skip on your first pass.
 
 Use the compact table below to pick your track, then follow the matching steps underneath:
@@ -139,6 +139,8 @@ Use the compact table below to pick your track, then follow the matching steps u
 | [Interrupt an order lookup](11_full-duplex-dialogue.md) after Lab 4, then read [§12.1](12_voice-agent-engineering.md#sec-12-1) | Replace order A with B. Stop playback and advance the main task generation. | If A still plays, check both the playback queue and the generation on the callback. | A returns after B. Should the agent read it? Discard A even if the lookup succeeded. |
 | [Test sarcasm](01_problem-definition.md#sec-1-4-3) after Gate 1A, then revisit [audio reasoning](07_audio-understanding-reasoning.md) | In the independent XOR example, a 25% chance of sarcasm gives 75% best text-only accuracy. | Above 75%? Check speaker leakage and the assumed independence. | Raise sarcasm to 50%. Text alone now gives 50% accuracy and zero bits about intent. |
 | [Check birdsong](19_clinical-neuro-and-scientific-acoustics.md#sec-19-3) after [sampling](00_math-foundations.md#sec-0-1-1) | Change the tone to 6412 Hz and sample it at 8 kHz without filtering. It folds to 1588 Hz. | If the peak vanishes, inspect the anti-alias filter. | Switch to 16 kHz. The tone is in band. Hold site and recorder fixed before attributing an accuracy change to bandwidth. |
+
+See the companion [Four-Station Learning Path](../docs/learning-path-en.md) for walkthroughs, or run `.venv/bin/python scripts/learning_path.py --quiz` from the repository root.
 
 | Track | Best For | Budget | Core Outcome |
 |---|---|---|---|
@@ -168,13 +170,13 @@ Read Figure 143 in three quick steps to lock in your route:
 
 - **Week 1 (Foundations)**: Complete [Quickstart](00a_quickstart.md) → Gate 1A → [Ch. 1](01_problem-definition.md) → Gate 1B → [Ch. 2](02_acoustic-frontends-ssl.md).
 - **Weeks 2–3 (Codecs & Core Tasks)**: Clear Gate 2a → [Ch. 3](03_neural-codecs-tokenizers.md) → Gate 2b → [Chapters 4–8](04_multistream-omni-architectures.md) (skip `[★★]` subsections on pass one).
-- **Weeks 4–5 (Duplex, Training & Serving)**: Study [Ch. 11–12](11_full-duplex-dialogue.md) → [Ch. 9](09_data-engineering-and-multimodal-pretraining.md) → [Ch. 10–13](10_sft-preference-and-audio-rl.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4) with [Ch. 5 §5.2.5 (Code-switching)](05_asr-translation-speaker.md#sec-5-2-5).
+- **Weeks 4–5 (Training, Duplex, Serving & Evaluation)**: Study [Ch. 9–10](09_data-engineering-and-multimodal-pretraining.md) → [Ch. 11–12](11_full-duplex-dialogue.md) → [Ch. 13–14](13_streaming-serving-edge.md), pairing [Ch. 3 §3.3.4 (Mandarin tones)](03_neural-codecs-tokenizers.md#sec-3-3-4), [Ch. 5 §5.2.5 (Code-switching)](05_asr-translation-speaker.md#sec-5-2-5), and [§5.3 (Simultaneous translation)](05_asr-translation-speaker.md#sec-5-3).
 - **Week 6 (Capstone)**: Practice troubleshooting with [Appendices A & B](20_appendix-symbols-math.md) and build the live WebRTC Voice Agent and Omni LoRA in [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) (skip Appendix C on pass one).
 
 ### Track C · DSP & LLM Background Fast-Track (2–4 weeks)
 
-- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3–4, 6, 9–13, [Ch. 15](15_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
-- **Text-only LLM background**: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–5, 9–13, and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to eliminate acoustic blind spots.
+- **Speech DSP / Mic-Array background**: Skim sampling and STFT/Mel in Ch. 0 (§0.1.1–0.1.2, §0.2.1–0.2.2) and focus on convolutions, attention, and RoPE (§0.2.3–0.2.5). Advance through Ch. 3–4, 6, 9–14, [Ch. 15](15_spatial-array-enhancement-bridge.md) (bridging from *Microphone Array Signal Processing*), and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md).
+- **Text-only LLM background**: Skim probability and standard attention in Ch. 0 (§0.1.3–0.1.4, §0.2.4) and study sampling aliasing, STFT/Mel, and 1D RoPE (§0.1.1–0.1.2, §0.2.1–0.2.2, §0.2.5). Advance through Ch. 1–5, 9–14, and [HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to close acoustic blind spots including bandwidth cutoffs, KV memory walls, INT4 vocoder buzz, and tone collapse.
 
 ### Track D · Frontier Research & Capstone Deployment (10–14 weeks)
 
@@ -191,7 +193,7 @@ Not sure whether a chapter matches your goal? Below is a plain-language summary 
 ### Onboarding & Foundations (`00_overview` – Ch. 1)
 
 - **[Overview (`00_overview.md`)](00_overview.md)** (this page): Gives you the global map—what to hear first, what to run first, and which sections you can safely skip.
-- **[Quickstart (`00a_quickstart.md`)](00a_quickstart.md)**: Sets up a zero-GPU Python workbench in 5 minutes, walks through a clean standalone waveform-to-RVQ script, and exports a playable vowel WAV.
+- **[Quickstart (`00a_quickstart.md`)](00a_quickstart.md)**: Sets up a zero-GPU Python workbench in 5 minutes, walks through a clean standalone waveform → Mel → RVQ → latency-budget script, and exports a playable vowel WAV.
 - **[Ch. 0 · Math, Signal & Deep Learning Foundations](00_math-foundations.md)**. Compute sampling rates, entropy, STFT frames, convolutional spans and RoPE dot products. The index points ahead to quantization, CTC and flow matching.
 - **[Ch. 1 · Problem Definition & Six Paradigms](01_problem-definition.md)**: Explains why native omni models replace cascades. You will classify five model types, calculate 6,000× rate-gap context growth, and explain the "voice tax" drop in reasoning.
 
@@ -208,12 +210,12 @@ Not sure whether a chapter matches your goal? Below is a plain-language summary 
 - **[Ch. 7 · General Audio Understanding, SER, Reasoning & Interpretability](07_audio-understanding-reasoning.md)**: Tackles why models hear words yet miss sarcasm or audio events. You will align audio and text, diagnose inverted scaling in long audio chain-of-thought, and inspect hallucinations with probes and AudioSAE.
 - **[Ch. 8 · Music, SFX, Native AV Generation & Prompted Separation](08_music-sfx-av-generation.md)**: Expands beyond speech to the full acoustic scene. You will understand DiT conditioning, long-form music stability, joint audio-video sync, and text/visual-prompted stem separation.
 
-### Full-Duplex, Data, RL & Production Engineering (Ch. 9–14)
+### Data, RL, Full-Duplex & Production Engineering (Ch. 9–14)
 
-- **[Ch. 11 · Full-Duplex Dialogue, Turn-Taking & Interruption](11_full-duplex-dialogue.md)**: Unpacks how an assistant listens while speaking, keeps talking through "uh-huh", and halts within 150 ms on real barge-in using a five-state FSM and semantic endpointing.
-- **[Ch. 12 · End-to-End Voice Agent Engineering & Economics](12_voice-agent-engineering.md)**: Brings models onto real phones and browsers. You will compare WebRTC vs. WebSocket packet loss, roll back unplayed history cleanly, avoid Bluetooth 3.4 kHz muffling, and budget API vs. GPU break-even.
 - **[Ch. 9 · Audio Data Engineering & Multimodal Pretraining](09_data-engineering-and-multimodal-pretraining.md)**: Answers where clean speech corpora come from and how to add audio without erasing text skills via multi-stage filtering, deduplication, and text-replay schedules.
 - **[Ch. 10 · Multimodal SFT, Preference Optimization & Audio RL](10_sft-preference-and-audio-rl.md)**: Addresses audio-specific post-training pitfalls: leak-free packing, GRPO zero-variance collapse, DiffRO temperature trade-offs, and prosody guardrails against WER reward hacking.
+- **[Ch. 11 · Full-Duplex Dialogue, Turn-Taking & Interruption](11_full-duplex-dialogue.md)**: Unpacks how an assistant listens while speaking, keeps talking through "uh-huh", and halts within 150 ms on real barge-in using a five-state FSM and semantic endpointing.
+- **[Ch. 12 · End-to-End Voice Agent Engineering & Economics](12_voice-agent-engineering.md)**: Brings models onto real phones and browsers. You will compare WebRTC vs. WebSocket packet loss, roll back unplayed history cleanly, avoid Bluetooth 3.4 kHz muffling, and budget API vs. GPU break-even.
 - **[Ch. 13 · Streaming Serving, Distillation, Quantization & Edge](13_streaming-serving-edge.md)**: Fits large omni models onto tight VRAM at high concurrency using Roofline profiling, stage-disaggregated serving, 2-step flow distillation, and mixed-precision vocoder tails.
 - **[Ch. 14 · Datasets, Benchmarks, Red Lines & System Selection](14_evaluation-benchmarks-selection.md)**: Equips you to spot flawed leaderboards and hidden license traps using four evaluation red lines, like-for-like SOTA matrices, and four-layer open-weight license checks.
 
@@ -261,14 +263,14 @@ The textbook includes **158 numbered bilingual figures**: 91 deterministic pure-
 | Ch. 7 `07_audio-understanding-reasoning.md` | Figs. 35–39, 110–112 (8) | CLAP matrix, AQA flow, SER confusion, CoT scaling, probes & AudioSAE |
 | Ch. 8 `08_music-sfx-av-generation.md` | Figs. 40–44, 113–115 (8) | AdaLN-Zero DiT, straight/curved flows, Dual-CFG, music drift, AV & stems |
 
-### Ch. 9–14: Full-Duplex, Data, RL & Production (43 Figures)
+### Ch. 9–14: Data, RL, Full-Duplex & Production (43 Figures)
 
 | Document | Figure IDs (Count) | Visual Focus & What to Look For |
 |---|---|---|
-| Ch. 11 `11_full-duplex-dialogue.md` | Figs. 45–49, 116–118, 150 (9) | 200 ms human gap, L0–L3, 5-state FSM, AEC loop & VAP heatmap, backchannels & TDM |
-| Ch. 12 `12_voice-agent-engineering.md` | Figs. 50–53, 119–121, 149 (8) | Dual-brain fence, V2V waterfall, WebRTC UDP vs. TCP HoL blocking, PLC, rollback & cost curves |
 | Ch. 9 `09_data-engineering-and-multimodal-pretraining.md` | Figs. 54–55, 122, 148 (4) | Wild audio funnel, 5-stage curriculum, leak-free block-diagonal packing mask & anti-forgetting replay |
 | Ch. 10 `10_sft-preference-and-audio-rl.md` | Figs. 56–58, 57b, 123–124, 151 (7) | Audio RL map, GRPO vs. GSPO MoE routing stability, DiffRO skip-vocoder path & DuplexPO critical windows |
+| Ch. 11 `11_full-duplex-dialogue.md` | Figs. 45–49, 116–118, 150 (9) | 200 ms human gap, L0–L3, 5-state FSM, AEC loop & VAP heatmap, backchannels & TDM |
+| Ch. 12 `12_voice-agent-engineering.md` | Figs. 50–53, 119–121, 149 (8) | Dual-brain fence, V2V waterfall, WebRTC UDP vs. TCP HoL blocking, PLC, rollback & cost curves |
 | Ch. 13 `13_streaming-serving-edge.md` | Figs. 59–64, 125–127 (9) | Roofline, disaggregated SM split, mixed quant, distillation & edge KV |
 | Ch. 14 `14_evaluation-benchmarks-selection.md` | Figs. 65–68, 128–129 (6) | Four red lines, normalizer bias, proxy flips, SOTA, licenses & selection |
 
@@ -340,14 +342,14 @@ The [Course Homepage Contrast Showcase](https://nanless.github.io/omni-language-
 | Ch. 7 | 6 | Alarm/rain mixtures, reversed A-B temporal order & hesitant/excited cues | [Ch. 7](07_audio-understanding-reasoning.md) · [`ch07 Manifest`](../codes/chapters/ch07/audio/MANIFEST.json) |
 | Ch. 8 | 6 | Blind chord vs. percussion stem separation & audiovisual timing examples | [Ch. 8](08_music-sfx-av-generation.md) · [`ch08 Manifest`](../codes/chapters/ch08/audio/MANIFEST.json) |
 
-#### 3. Full-Duplex Dialogue, Telephony, Data, RL & Quantization (5 Chapters · 32 WAVs)
+#### 3. Data, RL, Full-Duplex Dialogue, Telephony & Quantization (5 Chapters · 32 WAVs)
 
 | Chapter | WAVs | What You Can Hear | Chapter & Manifest |
 |---|---:|---|---|
-| Ch. 11 | 10 | Stereo full-duplex: 1.2 s pause, hesitation cutoffs, backchannel hold/halt & echo loop | [Ch. 11](11_full-duplex-dialogue.md) · [`ch11 Manifest`](../codes/chapters/ch11/audio/MANIFEST.json) |
-| Ch. 12 | 6 | Bluetooth HFP / PSTN muffled fricatives, 5% packet loss PLC & echo bleed | [Ch. 12](12_voice-agent-engineering.md) · [`ch12 Manifest`](../codes/chapters/ch12/audio/MANIFEST.json) |
 | Ch. 9 | 4 | Wild noisy BGM clipping vs. Emilia cleaning; Gen 0 natural vs. Gen 8 monotone collapse | [Ch. 9](09_data-engineering-and-multimodal-pretraining.md) · [`ch09 Manifest`](../codes/chapters/ch09/audio/MANIFEST.json) |
 | Ch. 10 | 4 | Robotic WER reward hacking vs. prosody guard; GRPO jitter vs. smooth GSPO | [Ch. 10](10_sft-preference-and-audio-rl.md) · [`ch10 Manifest`](../codes/chapters/ch10/audio/MANIFEST.json) |
+| Ch. 11 | 10 | Stereo full-duplex: 1.2 s pause, hesitation cutoffs, backchannel hold/halt & echo loop | [Ch. 11](11_full-duplex-dialogue.md) · [`ch11 Manifest`](../codes/chapters/ch11/audio/MANIFEST.json) |
+| Ch. 12 | 6 | Bluetooth HFP / PSTN muffled fricatives, 5% packet loss PLC & echo bleed | [Ch. 12](12_voice-agent-engineering.md) · [`ch12 Manifest`](../codes/chapters/ch12/audio/MANIFEST.json) |
 | Ch. 13 | 8 | Full-INT4 vocoder metallic buzz, W4A4 fricative crunch & 2-step ODE collapse | [Ch. 13](13_streaming-serving-edge.md) · [`ch13 Manifest`](../codes/chapters/ch13/audio/MANIFEST.json) |
 
 #### 4. Frontiers: Spatial, Diffusion, Safety, Embodied & Vertical (5 Chapters · 36 WAVs)
@@ -359,6 +361,8 @@ The [Course Homepage Contrast Showcase](https://nanless.github.io/omni-language-
 | Ch. 17 | 8 | Spliced partial spoofs, HF perturbations, ambient injection & stealth watermarks | [Ch. 17](17_safety-watermarking-privacy.md) · [`ch17 Manifest`](../codes/chapters/ch17/audio/MANIFEST.json) |
 | Ch. 18 | 4 | Visual-click 120 ms lip-sync lag, robot contact slip & workshop e-stop | [Ch. 18](18_embodied-av-avatars-gui-agents.md) · [`ch18 Manifest`](../codes/chapters/ch18/audio/MANIFEST.json) |
 | Ch. 19 | 10 | Flattened Mandarin tones, stutter blocks, cough/wheeze, birdsong & bearing fault | [Ch. 19](19_clinical-neuro-and-scientific-acoustics.md) · [`ch19 Manifest`](../codes/chapters/ch19/audio/MANIFEST.json) |
+
+Beyond the 112 synthetic WAVs above, the repository includes 9 standalone real-voice excerpts ([Real-Voice Manifest](../assets/audio/real_voice/MANIFEST.json)); see the [Audio Listening & Verification Guide](../docs/audio-listening.md) for signal checks and blind-comparison protocols.
 
 ---
 
@@ -378,7 +382,7 @@ Follow **Track A (Weekend Architecture Sprint)**: start with the [Quickstart](00
 
 **How should bilingual readers pair the Chinese and English editions?**
 
-Every one of the 25 chapters, 8 handbooks, 158 figures, and 6 browser labs shares identical section, equation, and exercise numbering with a one-click language switch at the top. Read concepts in whichever language feels smoother, and flip editions—or consult the [Appendix A Bilingual Glossary](20_appendix-symbols-math.md)—whenever matching paper terminology or upstream code.
+Every one of the 25 chapters, 8 handbooks, 158 figures, and 6 browser labs shares identical section, equation, and exercise numbering with a one-click language switch at the top. Read concepts in whichever language feels smoother, and flip editions—or consult the [Appendix A Bilingual Glossary](20_appendix-symbols-math.md) and the [151-Term Bilingual Glossary](../docs/glossary.md)—whenever matching paper terminology or upstream code.
 
 **Can I compare WER, MOS, or UTMOS numbers directly across different papers?**
 

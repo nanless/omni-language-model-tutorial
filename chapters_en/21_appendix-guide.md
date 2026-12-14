@@ -6,7 +6,7 @@ Mastering omni-modal, speech, and audio language models alongside real-time voic
 
 Conversely, text-only LLM engineers know scaled dot-product attention and memory rooflines well, yet routinely stumble over Bluetooth HFP narrowband cutoff, Log-Mel phase erasure, vocoder checkerboard aliasing, and full-duplex barge-in rollback.
 
-This appendix is an **asset quick-jump, on-call troubleshooting, and capstone specification handbook** for learners, researchers, and production engineers. Section 20.1 links back to the book's canonical reading-route hub (`00_overview.md`) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our **Six-Layer End-to-End Voice & Omni Fault Triage Tree** and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (`E21-01`–`E21-12`) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to `HB-07`.
+This appendix is an **asset quick-jump, on-call troubleshooting, and capstone specification handbook** for learners, researchers, and production engineers. §21.1 links back to the book's canonical reading-route hub (`00_overview.md`) while indexing all 25 chapters, 8 handbooks, and oral gate checks; §21.2 maps conferences, benchmarks, seven-year milestones, and the five-tier licensing policy; §21.3 builds our **Six-Layer End-to-End Voice & Omni Fault Triage Tree** and harmonizes three-scenario V2V latency and ITU-R BT.1359 conventions; and §21.4 provides 12 cross-chapter diagnostic exercises (`E21-01`–`E21-12`) plus our Layer-1 capstone specification and Four-Red-Lines grading rubric linked directly to `HB-07`.
 
 > **Zero-GPU Triage Engine & Verification Entry**: The six-layer fault attribution engine and all 12 cross-chapter diagnostics are implemented by the pure-NumPy kernel [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) and verified by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py) with separate layer and joint layer/code checks for 12 snapshots. When production latency spikes, self-interruption loops erupt, or quantization degrades audio quality, drill down layer by layer through §21.3.
 
@@ -29,9 +29,9 @@ The book's **canonical home** for weekly reading routes—covering Tracks A–D,
 
 | Learner Profile & Goal | Recommended Track (Full Schedule in `00_overview.md` §3) | Priority Starting Chapters | Typical Ramp-Up |
 |---|---|---|---|
-| **Product Architect / Big-Picture Sprint** | **Track A (Weekend Architecture Sprint)** | `00a` → Ch 1 → Ch 11–12 → Ch 14 Red Lines | `6–8 hours` |
+| **Product Architect / Big-Picture Sprint** | **Track A (Weekend Architecture Sprint)** | `00a` → Ch 0 (1A) → Ch 1 → Ch 9 §9.2, Ch 11–12, Ch 14 Red Lines | `6–8 hours` |
 | **Beginner / Speech & Voice Engineer** | **Track B (Full Core Spine Track)** | Ch 0–14 core spine → `HB-07` | `~6 weeks` |
-| **Speech DSP or Text-LLM Engineer** | **Track C (Dual-Background Fast Track)** | Skip familiar basics; target Ch 2–4 / 7–12 gaps | `2–4 weeks` |
+| **Speech DSP or Text-LLM Engineer** | **Track C (Dual-Background Fast Track)** | Skip familiar basics; target Ch 1–6 / 9–13 / 15 gaps | `2–4 weeks` |
 | **Researcher / Full-Stack Technical Lead** | **Track D (Frontier Research Track)** | Full spine + Ch 15–19 + App C + `HB-06` | `10–14 weeks` |
 
 <a name="sec-21-1-1"></a>
@@ -42,11 +42,11 @@ The book's **canonical home** for weekly reading routes—covering Tracks A–D,
 
 To keep navigation scannable without wide multi-link table wrapping, all 25 core chapters, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:
 
-- **Module 1 · Onboarding & Math Bedrock** (Zero-Barrier → Gate 1A): [Overview](00_overview.md), [Quickstart](00a_quickstart.md), [Ch 0](00_math-foundations.md) (Gates 1A–2b), [Ch 1](01_problem-definition.md); paired with `quickstart_demo.py` and `E00`–`E01`.
+- **Module 1 · Onboarding & Math Bedrock** (Zero-Barrier → Gate 1A): [Overview](00_overview.md), [Quickstart](00a_quickstart.md), [Ch 0](00_math-foundations.md) (Gates 1A–1B; indexes 2a–2b), [Ch 1](01_problem-definition.md); paired with `quickstart_demo.py` and `E00`–`E01`.
 - **Module 2 · Front-Ends, Codecs & Omni Backbones** (Gate 1B → 2b): [Ch 2](02_acoustic-frontends-ssl.md) (Front-Ends/SSL), [Ch 3](03_neural-codecs-tokenizers.md) (Codecs), [Ch 4](04_multistream-omni-architectures.md) (Multi-Stream Backbones); paired with [Lab 1](../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en), [Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html?lang=en), and `E02`–`E04`.
 - **Module 3 · Core Speech & Audio-Visual Tasks** (Gate 2b): [Ch 5](05_asr-translation-speaker.md) (ASR/S2ST), [Ch 6](06_tts-speech-generation.md) (TTS/Cloning), [Ch 7](07_audio-understanding-reasoning.md) (Understanding/Reasoning), [Ch 8](08_music-sfx-av-generation.md) (Music/SFX/AV); paired with [Lab 3](../assets/readme/lab/lab03_flow_matching_ode.html?lang=en) and `E05`–`E08`.
-- **Module 4 · Full-Duplex, Agents & Data Engineering** (Gate 2b): [Ch 11](11_full-duplex-dialogue.md) (Full-Duplex), [Ch 12](12_voice-agent-engineering.md) (Voice Agents & Unit Economics), [Ch 9](09_data-engineering-and-multimodal-pretraining.md) (Data & Pretraining); paired with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), the `E11` and `E12` exercises, plus `E09-01`–`E09-08` for data engineering.
-- **Module 5 · Post-Training, Serving & Evaluation** (Gate 2b + Gate 3): [Ch 10](10_sft-preference-and-audio-rl.md) (Audio RL), [Ch 13](13_streaming-serving-edge.md) (Serving/Quantization), [Ch 14](14_evaluation-benchmarks-selection.md) (Four Red Lines/Selection); paired with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en), [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), and `E10`, `E13` and `E14`.
+- **Module 4 · Data Engineering & Multimodal Post-Training** (Gate 2b + Gate 3): [Ch 9](09_data-engineering-and-multimodal-pretraining.md) (Data & Pretraining), [Ch 10](10_sft-preference-and-audio-rl.md) (SFT & Audio RL); paired with [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en) and `E09`–`E10`.
+- **Module 5 · Full-Duplex, Agents, Serving & Evaluation** (Gate 2b + Gate 3): [Ch 11](11_full-duplex-dialogue.md) (Full-Duplex), [Ch 12](12_voice-agent-engineering.md) (Voice Agents & Unit Economics), [Ch 13](13_streaming-serving-edge.md) (Serving/Quantization), [Ch 14](14_evaluation-benchmarks-selection.md) (Four Red Lines/Selection); paired with [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en), [Lab 6](../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en), and `E11`–`E14`.
 - **Module 6 · Five Frontier Extensions & Three Appendices** (Gate 3 on-demand): [Ch 15](15_spatial-array-enhancement-bridge.md) (Spatial Arrays), [Ch 16](16_continuous-and-diffusion-audio-lm.md) (Continuous/Diffusion LM), [Ch 17](17_safety-watermarking-privacy.md) (Safety/Watermarking), [Ch 18](18_embodied-av-avatars-gui-agents.md) (Embodied AV), [Ch 19](19_clinical-neuro-and-scientific-acoustics.md) (Clinical, Neural and Scientific Acoustics), [App A](20_appendix-symbols-math.md) / App B / [App C](22_appendix-advanced-math.md); paired with `E15`–`E19`, `verify_appendix_a.py`, `verify_appendix_b.py`, and `verify_gate3.py`.
 
 The table below pairs all **8 Layer-2 source and capstone handbooks (`HB-00`–`HB-07`)** with study milestones to bridge pure-NumPy educational kernels straight into live GPU production stacks:
@@ -76,7 +76,7 @@ Before moving to the next phase, close the book and answer these six **oral gate
 6. **Part III → Gate 3 & Capstone check**: Explain why single-stream H100 decoding uses under 0.5% of compute FLOPs, and why 6-bit quantization can raise translation chrF while severely hurting emotion accuracy.
 
 <details>
-<summary>✅ Six Oral Self-Check three-tier Hint / Key Step / Final Answers & Key Formulas (Click to Expand)</summary>
+<summary>✅ Six Oral Self-Check Reference Answers & Key Formulas (Click to Expand)</summary>
 
 1. **Gate 1A → 1B**: At $16\ \mathrm{kHz}$, the Nyquist limit is $8\ \mathrm{kHz}$; a $10\ \mathrm{kHz}$ tone overshoots by $2\ \mathrm{kHz}$ and mirrors back to $|10 - 16| = 6\ \mathrm{kHz}$. Because `float16` tops out at $65{,}504$ ($\ln 65504 \approx 11.09$), raw $\exp(z)$ overflows to `inf/inf = NaN`; subtracting $\max z$ exploits shift invariance to prevent overflow (`E20-01`).
 2. **Gate 1B → 2a**: Each layer stores both K and V tensors at $2\ \mathrm{B}$ per FP16 element, giving $2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = 128\ \mathrm{KiB}$ per token (never drop the leading factor of `2`). For text-only tokens, 3D coordinates $(t, h, w)$ increment identically, collapsing the rotation angle into a single scalar equivalent to 1D RoPE.
@@ -151,7 +151,7 @@ Checking only a GitHub root `LICENSE` badge risks severe commercial launch block
 
 ### 21.2.5 Curated Primary Reading List (Stratified Across Seven Pillars)
 
-For Track C researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the **`[Starter Top-5]`** (`HuBERT`, `FSQ`, `Mimi/Moshi`, `Qwen2.5-Omni`, `Gander`) before expanding across all seven pillars:
+For Track D researchers and graduate students, reading every daily preprint indiscriminately yields diminishing returns. Master these 36 verified landmark papers across seven pillars alongside the matching book chapters and pure-NumPy kernels—beginners should start with the **`[Starter Top-5]`** (`HuBERT`, `FSQ`, `Mimi/Moshi`, `Qwen2.5-Omni`, `Gander`) before expanding across all seven pillars:
 
 | Topic Pillar | Essential Primary Papers & Verified arXiv IDs | Chapters | Core Technical Focus |
 |---|---|---|---|
@@ -265,7 +265,7 @@ The matrix below spans all six layers from client microphone to cloud billing, m
 | Observable Production Symptom | True Root Cause | Lowest-Cost Probe | Engineering Fix |
 |---|---|---|---|
 | Swapping in an external pretrained audio encoder collapses both clean ASR and event classification | Mixing HTK vs. Slaney Mel scales, or using an overly tiny log floor $\varepsilon$ that skews CMVN | Run `E20-02`/`E20-03` frame-level MAE checks and verify low-frequency $F_1$ peak bin index | Lock Mel scale, area normalization flag, and `max(E, 1e-5)` floor strictly to upstream checkpoint configs |
-| Synthesized or reconstructed Mandarin/Cantonese sounds clear yet monotonic, confusing lexical tones | Ultra-low-rate single-codebook semantic bottleneck flattens pitch $f_0$ contours | Run four-tone Mandarin probe and measure $\mathrm{RMSE}_{\mathrm{cents}}$ ($>200\ \mathrm{cents}$ signals collapse) | Add acoustic RVQ depth, adopt Split-RVQ (e.g., Mimi), or inject explicit tone/$f_0$ conditioning tokens (Ch 19) |
+| Synthesized or reconstructed Mandarin/Cantonese sounds clear yet monotonic, confusing lexical tones | Ultra-low-rate single-codebook semantic bottleneck flattens pitch $f_0$ contours | Run four-tone Mandarin probe and measure $\mathrm{RMSE}_{\mathrm{cents}}$ ($>200\ \mathrm{cents}$ signals collapse) | Add acoustic RVQ depth, adopt Split-RVQ (e.g., Mimi), or inject explicit tone/$f_0$ conditioning tokens (Ch 3 §3.3.4) |
 | Streaming playback emits rhythmic "clicks" every 80 ms | Stateless chunk-by-chunk vocoder synthesis stitched raw with phase discontinuities at edges | Measure boundary first-difference $\mathrm{Click}_{\mathrm{dB}}$ (raw stitching can exceed $0\ \mathrm{dB}$) | Maintain causal convolution ring-buffer states across chunks and apply $10\text{–}20\ \mathrm{ms}$ complementary Hann OLA cross-fades |
 | Neural codec quality stalls mid-training with metallic high-frequency ringing | VQ codebook collapse ($>60\%$ dead codes), unshifted even FSQ, or transposed-conv kernel/stride mismatch | Track active codebook utilization (`E20-04`) and periodic high-frequency spectral spikes | Enable EMA dead-code resets, Rotation Trick, or pre-shifted FSQ; set upsampling kernel widths to integer multiples of stride |
 
@@ -273,7 +273,7 @@ The matrix below spans all six layers from client microphone to cloud billing, m
 
 | Observable Production Symptom | True Root Cause | Lowest-Cost Probe | Engineering Fix |
 |---|---|---|---|
-| After 3 seconds of live AV dialogue, lip sync and visual commentary drift away from current frames | 3D TMRoPE floor truncation drift (e.g., 2 fps floored to 12 ticks instead of rounding 12.5 ticks) | Measure AV clock skew $\Delta t_{\mathrm{skew}}$ over 5+ s against the `[-60, +40] ms` ITU-R BT.1359 window | Map coordinates via exact rounding `round(t_ms / 40)` on a shared wall clock and assert timestamp monotonicity |
+| After 3 seconds of live AV dialogue, lip sync and visual commentary drift away from current frames | 3D TMRoPE floor truncation drift (e.g., 2 fps floored to 12 ticks instead of rounding 12.5 ticks) | Measure AV clock skew $\Delta t_{\mathrm{skew}}$ over 5+ s against the `[-60, +40] ms` EBU R37 window | Map coordinates via exact rounding `round(t_ms / 40)` on a shared wall clock and assert timestamp monotonicity |
 | Calls running 10–15 minutes suddenly slow down, lose coherence, or hit GPU OOM | 50 Hz dual-stream KV cache explosion ($>5\ \mathrm{GiB}$ at 15 min) or sliding-window eviction missing RoPE suffix shift | Audit multi-stream KV-cache bytes and relative-lag dot-product invariance across eviction (`E21-06`) | Adopt 12.5 Hz low-rate codecs + FP8 KV; apply RoPE suffix position shift (`seq_add`) immediately after eviction |
 | Connecting Mimi codec to a custom multi-stream LM outputs pure unintelligible noise | Silent `(B, Q, T)` vs. `(B, T, Q)` scrambling via `reshape`, or misaligned delay-pattern offsets | Run deterministic single-frame sinusoidal codebook loopback (`E20-05`) and verify SNR | Enforce `np.swapaxes(codes, 1, 2)` everywhere and assert codebook vs. time axes at module boundaries |
 | Edge or custom serving engine loads 32k long-context audio weights yet fails long-range recall | Inference engine defaults to legacy $\theta_{\mathrm{base}}=10^4$ instead of trained $10^6$, or uses `tile` in GQA | Run `E20-13` long-lag RoPE check and `E20-14` GQA head-grouping unit test | Parse `rope_theta` directly from model config and replace `tile` with `repeat` for KV head expansion |
@@ -301,7 +301,7 @@ The matrix below spans all six layers from client microphone to cloud billing, m
 | Observable Production Symptom | True Root Cause | Lowest-Cost Probe | Engineering Fix |
 |---|---|---|---|
 | Offline benchmark claims `RTF = 0.31`, yet live continuous streams build unstoppable lag until timeout | Offline RTF divided by overlapping window rather than hop (`E20-08`), or decode hits HBM bandwidth wall | Recompute hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$ and inspect GPU HBM utilization plus CUDA Graph status | Deploy disaggregated Thinker–Talker serving, SM partitioning, CUDA Graphs, FP8 weights, and 12.5 Hz low-rate codecs |
-| Uniform 6-bit/4-bit quantization leaves translation chrF flat (CI includes zero) yet drops support emotion accuracy and adds buzz | Violates heterogeneous quantization law: LLM enters Lexical Blindspot (`2609.26823v2` 6-bit `-3.71 pp`) while final vocoder layers hit INT4 harmonic cliff | Run mandatory SER and 4–7 kHz fricative probes (Red Line 4) and inspect per-layer Hessian traces | Apply heterogeneous precision: FP8/INT8 for LLM (probe SER before W4), FP16/W4A8 for audio encoder, and strict FP16/FP32 on final vocoder layers & head |
+| Uniform 6-bit/4-bit quantization leaves translation chrF flat (CI includes zero) yet drops speech emotion accuracy and adds buzz | Violates heterogeneous quantization law: LLM enters Lexical Blindspot (`2609.26823v2` 6-bit `-3.71 pp`) while final vocoder layers hit INT4 harmonic cliff | Run mandatory SER and 4–7 kHz fricative probes (Red Line 4) and inspect per-layer Hessian traces | Apply heterogeneous precision: FP8/INT8 for LLM (probe SER before W4), FP16/W4A8 for audio encoder, and strict FP16/FP32 on final vocoder layers & head |
 | Commercial Realtime API bills for long calls run 5–6× higher than single-turn estimates | Injecting live timestamps or mutating tool schemas every turn breaks prefix caching, causing $O(K^2)$ billing | Audit `cached_tokens` hit rates and per-turn billed input growth curves in API responses | Freeze static system prefixes, push dynamic state to the tail, compact history, or evaluate self-hosting breakeven |
 | Buying multi-H100 clusters based on API list prices ends up costing more after six months | Ignoring fixed GPU depreciation and dedicated MLOps staffing when monthly traffic sits below breakeven $M^*$ | Plug fully loaded fixed costs into Eq. `(21-8)` to compute true $M^*$ (typically 280k–1.07M min/mo) | Use cascaded or cache-friendly APIs at low/mid volume; migrate to FP8 disaggregated `vLLM-Omni / VoxServe` past $M^*$ |
 
@@ -318,7 +318,16 @@ Follow this **four-step isolation protocol**, which mirrors the fault-attributio
 3. **Step 3: End-to-End OTel Span & TaskLedger Audit (Isolate Layers 4–5)**. Pull the OpenTelemetry waterfall for a failing session, decompose variance across `VAD → ASR → LLM → TTS → Net`, compare client playback stop timestamps against server truncation offsets ($\rho_{\mathrm{phantom}}$), and verify whether async callback generations $r$ match active `TaskLedger` $g_j$.
 4. **Step 4: Roofline, Paralinguistic Probes & Billing Audit (Isolate Layer 6)**. Recompute measured $\mathrm{RTF}_{\mathrm{hop}}$ using new hop duration and verify HBM concurrency ceiling $C_{\max}$. Gate every quantized checkpoint with SER and 4–7 kHz fricative probes, and audit monthly `cached_tokens` hit rates to stop quadratic billing drift early.
 
-Inside [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py), these four steps are encoded as strict hierarchical priority rules: Layer 1 physical breaks strictly dominate downstream Layers 2–6 regardless of downstream severity scores, and lip-sync checks enforce the exact asymmetric ITU-R BT.1359 / EBU R37 bounds (`> +40 ms` audio lead or `< -60 ms` audio lag).
+Inside [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py), these four steps use a two-level arbitration rule: **hard preemption** makes any `L1` physical break override `L2–L6`; when `L1` is healthy and multiple `L2–L6` rules fire together, the engine ranks candidates by normalized severity score rather than strict layer index. The table below reconciles live incident alarm thresholds with the stricter pre-launch rubric in [§21.4.3](#sec-21-4-3):
+
+| Layer | `cascade_triage.py` Incident Alarm Threshold | §21.4.3 Launch Pass Gate | Precedence & Probe Scope |
+|---|---|---|---|
+| **L1** | $\mathrm{ERLE} < 10\ \mathrm{dB}$ or effective BW $\le 4.0\ \mathrm{kHz}$ | $\mathrm{ERLE} \ge 20\ \mathrm{dB}$, fullband fricatives | Hard-preempts all `L2–L6` alarms |
+| **L2** | $\mathrm{Click}_{\mathrm{dB}} > -30\ \mathrm{dB}$ or $f_0$ RMSE $> 80\ \mathrm{cents}$ | Zero boundary clicks, $f_0 < 50\ \mathrm{cents}$ | Ranked by severity in `L2–L6`; $>200$ marks severe collapse |
+| **L3** | AV skew outside $[-60, +40]\ \mathrm{ms}$; KV $>0.85$ or RoPE bug | Inside EBU R37 window, near-zero lag error | Ranked by severity in `L2–L6` |
+| **L4** | GRPO zero-var $>0.35$; $\Delta\mathrm{WER} < -3\ \mathrm{pp}$ & MOS drop $>0.35$ | Text drop $\le 1.5\ \mathrm{pp}$, blind CMOS pass | Audio-CoT $\alpha_{\mathrm{aud}} < 0.05$ is an offline `L4` audit probe |
+| **L5** | Phantom $>0.15$ or stale tool $>0$; BC stop $>25\%$; $p95 > 800\ \mathrm{ms}$ | Zero leaks; BC stop $<5\%$; $p95 \le 400\ \mathrm{ms}$ | Ranked by severity in `L2–L6` |
+| **L6** | $\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$; SER drop $>3\ \mathrm{pp}$ & $\lvert\Delta\mathrm{WER}\rvert<1.5$; cache $<40\%$ & $>\$0.12/\mathrm{min}$ | $\mathrm{RTF}_{\mathrm{hop}} < 0.70$; SER drop $\le 1.5\ \mathrm{pp}$; cache $\ge 80\%$ | Ranked by severity in `L2–L6` |
 
 The 12 snapshots cover two faults per layer. Both layer-only `accuracy` and `joint_accuracy` for layer and fault code are `12/12` here. Swapping just the two Layer 1 codes leaves the layer score unchanged and reduces joint hits to `10/12`. Nominal telemetry is a separate healthy control.
 
@@ -334,9 +343,11 @@ The 12 snapshots cover two faults per layer. Both layer-only `accuracy` and `joi
 
 ## 21.4 Twelve Cross-Chapter Diagnostic Exercises and Capstone Blueprints (E21-01–E21-12)
 
-This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–18 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py), followed by three end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.
+This section presents 12 cross-chapter engineering diagnostics spanning Chapters 0–19 (two per triage layer). Each distills a real production incident into an analytical back-of-the-envelope calculation verified deterministically by [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py), followed by two end-to-end capstone specifications linking Layer-1 zero-GPU kernels to Layer-2 GPU stacks.
 
 Because Appendix B serves as an **on-call triage reference**, these 12 incident-diagnostic cards (stable anchors `E21-01`–`E21-12` with collapsible hints and answers) are cross-indexed by fault layer (`L1`–`L6`) and analytical depth for **targeted lookup** during live debugging rather than sequential drilling (for theorem-proof exercises, see [Appendix C](22_appendix-advanced-math.md)); run `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` to reproduce every number in 0.03 seconds:
+
+The 12 textbook exercises map to the 8 CLI triage cards in `verify_appendix_b.py` as `01/02→01`, `03/04→02`, `05/06→03`, `07/08→04`, `09→05`, `10→06`, `11→07`, `12→08`.
 
 | Tier | Exercise IDs | Core Triage Topics & Cross-Chapter Links |
 |---|---|---|
@@ -389,7 +400,7 @@ Even when Layer 5 flashes a simultaneous $60\%$ backchannel false-interruption a
 <details>
 <summary>💡 Hint</summary>
 
-- **Key Hook**: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ directly against each transport's effective passband limit ($12$ / $7.5$ / $3.4\ \mathrm{kHz}$) to see which energy survives.
+- **Key Hook**: Compare the fricative band $[4.0, 7.5]\ \mathrm{kHz}$ directly against each transport's effective passband limit ($12$ / $7.0$ / $3.4\ \mathrm{kHz}$) to see which energy survives.
 - **Common Pitfall**: Mistaking an $8\ \mathrm{kHz}$ sample rate for $8\ \mathrm{kHz}$ of audio bandwidth—Nyquist caps it at $4\ \mathrm{kHz}$, and G.711 anti-aliasing filters clamp it further to $3.4\ \mathrm{kHz}$, slicing the fricative band completely off.
 
 </details>
@@ -485,7 +496,7 @@ Applying a $10\ \mathrm{ms}$ complementary Hann overlap-add cross-fade ($w_{\mat
 
 #### E21-05: `[T2 Derive]` Layer 3 · Multi-Stream Delay Pattern and 3D TMRoPE Clock Drift Budget
 
-**Problem**: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use Eq. `(21-3)` to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ ITU-R BT.1359 lip-sync bound.
+**Problem**: (1) At $f_r = 12.5\ \mathrm{Hz}$ ($80\ \mathrm{ms}$/step), $Q = 8$ codebooks, and $4.0\ \mathrm{s}$ of speech ($50$ frames), compare MusicGen stair-step delay ($\Delta_q = q - 1$) against Moshi's single acoustic delay step on first-frame latency and total steps. (2) On a $40\ \mathrm{ms}$ clock grid with $2\ \mathrm{FPS}$ video ($500\ \mathrm{ms} = 12.5$ ticks/frame across $10$ frames), use Eq. `(21-3)` to compare floor truncation ($12$ ticks/frame) against exact rounding relative to the $60\ \mathrm{ms}$ EBU R37 lip-sync bound.
 
 <details>
 <summary>💡 Hint</summary>
@@ -767,13 +778,13 @@ The table summarizes 12 diagnostic problems. Run `.venv/bin/python -m codes.chap
 | ID | Layer | Chapter Span | Core Quantitative Verification | Attributed Fault Code |
 |---|---|---|---|---|
 | `E21-01` | Layer 1 | Ch 12 + Ch 15 | Residual echo `0.0040` vs. `0.5012` (crosses VAD) | `AEC_REFERENCE_BYPASS` |
-| `E21-02` | Layer 1 | Ch 5/7/10 | Fricative share: WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
+| `E21-02` | Layer 1 | Ch 5/7/12 | Fricative share: WebRTC `100%` / mSBC `99.94%` / HFP `0%` | `HFP_OR_PSTN_NARROWBAND` |
 | `E21-03` | Layer 2 | Ch 3 §3.3.4 | Four-tone $f_0$ RMSE: `357.96` vs. `21.31 cents` (`16.8×`) | `CODEC_TONAL_F0_COLLAPSE` |
 | `E21-04` | Layer 2 | Ch 3 + Ch 13 | Edge click `1.70` → OLA `0.047` (`36.19×` cut) | `VOCODER_CHUNK_BOUNDARY_CLICK` |
 | `E21-05` | Layer 3 | Ch 4 + Ch 18 | TMRoPE floor 5 s skew `180 ms` vs. round `20 ms` | `TMROPE_MULTICLOCK_DRIFT` |
 | `E21-06` | Layer 3 | Ch 4 + Ch 13 | 15 min KV `5.49` vs. `1.37 GiB`; RoPE shift err `7.15e-14` | `KV_PRESSURE_OR_ROPE_SHIFT_BUG` |
 | `E21-07` | Layer 4 | Ch 7 + Ch 10 | GRPO $p=0.95$ collapse `66.34%`; long CoT audio attn `10%` | `GRPO_ZERO_VARIANCE_COLLAPSE` |
-| `E21-08` | Layer 4 | Ch 6/11/13 | WER drops `14.86 pp` while MOS falls `-0.88` (Red Line 2) | `REWARD_HACKING_PROSODY_COLLAPSE` |
+| `E21-08` | Layer 4 | Ch 6/10/14 | WER drops `14.86 pp` while MOS falls `-0.88` (Red Line 2) | `REWARD_HACKING_PROSODY_COLLAPSE` |
 | `E21-09` | Layer 5 | Ch 11 + Ch 12 | Phantom ratio `85.0%`; fence blocks `1` stale callback | `BARGEIN_ROLLBACK_OR_STALE_TOOL_RACE` |
 | `E21-10` | Layer 5 | Ch 11 + Ch 12 | Cascaded `p95=1297 ms` (LLM `46.9%` + VAD `35.6%`) vs. S2S `363 ms` | `V2V_TAIL_LATENCY_AMPLIFICATION` |
 | `E21-11` | Layer 6 | Ch 3 + Ch 13 | H100 `174` → `368 streams`; hetero quant cuts error `1874.3×` | `QUANT_LEXICAL_BLINDSPOT_OR_VOCODER_CLIFF` |

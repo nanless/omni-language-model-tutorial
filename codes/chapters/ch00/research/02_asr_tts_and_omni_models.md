@@ -20,11 +20,13 @@ uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
 uv pip install "pocket_tts" "soundfile" "sherpa-onnx" "sounddevice" "fastapi" "uvicorn" "websockets"
 
-# 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio）
+# 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 等 transformers>=5.16.0 新栈）
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=5.16.0" "soundfile" "accelerate"
 ```
+
+> **虚拟环境隔离提醒**：按 [`HB-00`](README.md) 与 [`HB-03`](03_training_sft_and_rl_recipes.md) §1.2 原则，上述环境 A 仅用于 `Granite 5.0` 等 `transformers>=5.16.0` 新栈；`CosyVoice 3`、`F5-TTS` 与 `SAM Audio` 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。
 
 激活环境 B 后，将下方 20 行脚本保存为 `hello_pocket_tts.py` 并执行（可替换为本地 16 kHz WAV 路径体验零样本克隆）：
 
@@ -119,6 +121,8 @@ class StreamingCaptionStabilizer:
         return prefix
 ```
 
+> **前缀粘滞死锁边界**：上述教学版稳定器只接受严格以 `self.raw_prefix` 开头的增量假设；一旦滑窗 Encoder-LLM 在后续分块中回改了已提交前缀内的任意字符，`if not partial.startswith(self.raw_prefix):` 分支就会清空 `history` 并在该句余下时间内持续返回空临时串，形成粘滞死锁。生产流式字幕通常改用模糊后缀重锚定，或采用有界延迟提交来打破死锁。
+
 ### 2.2 三类音频-LLM 跨模态投影器维度对比（`funasr/models/llm_asr/adaptor.py`）
 
 核验 `funasr-repo/funasr/models/llm_asr/adaptor.py`（154 行）可见，短短百余行代码通过 `@tables.register` 实现了三套主流音频到 LLM 空间的降帧投影器（对应正文第 2 章与 [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)）：
@@ -177,6 +181,8 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 3. model.generate(..., use_audio_in_video=True)    ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
    └─ 返回 (text_ids, audio_wav) ─► 须切片 text_ids[:, inputs["input_ids"].shape[1]:] 去掉提示词
 ```
+
+加载无 Talker 的 `Qwen3-Omni-30B-A3B-Thinking` 权重，或调用 `generate(..., return_audio=False)` 时，返回的 `audio_wav` 为 `None`，落盘前必须先判空；若仅对 `Instruct` 权重执行纯文本推理，可在加载后调用 `model.disable_talker()` 卸载发声支路，节省约 `10 GiB` 显存。
 
 在 [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice)（`CosyVoice 3`）中，文本侧先用 `<|endofprompt|>` 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 `[háng][zhǎng]`）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。
 
@@ -245,6 +251,8 @@ with torch.no_grad():
     pred_ids = model.generate(**inputs)
 print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 ```
+
+> **接口差异说明**：上例中的 `AutoModelForCTC.generate()` 是 `Granite 5.0 TurboCTC` 在 `transformers>=5.16.0` 下的专属封装；若替换为 `Wav2Vec2ForCTC` 等标准 Hugging Face CTC 模型，仍须手动取 `model(**inputs).logits.argmax(-1)` 并执行 CTC 空白符与重复帧折叠。
 
 ### 4.3 `[Tier 1 单卡 GPU]` `CosyVoice 3` 与 `F5-TTS`（零样本克隆与流匹配发声）
 
@@ -360,17 +368,24 @@ import torch
 from sam_audio import SAMAudio, SAMAudioProcessor
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-model = SAMAudio.from_pretrained("facebook/sam-audio-large").to(device).eval()
+dtype = torch.bfloat16 if device == "cuda" else torch.float32
+model = SAMAudio.from_pretrained("facebook/sam-audio-large").to(device=device, dtype=dtype).eval()
 processor = SAMAudioProcessor.from_pretrained("facebook/sam-audio-large")
 
 batch = processor(audios=["mixture_48k.wav"], descriptions=["a dog barking in the background"]).to(device)
-with torch.inference_mode():
+with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(device == "cuda")):
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
 
 sr = processor.audio_sampling_rate  # 48000 Hz
-sf.write("sam_target_48k.wav", result.target[0].cpu().numpy(), sr)
-sf.write("sam_residual_48k.wav", result.residual[0].cpu().numpy(), sr)
+def to_sf_layout(x: torch.Tensor):
+    arr = x.detach().float().cpu().numpy()
+    return arr.T if arr.ndim == 2 else arr  # 若返回 (C, T) 须转置为 (T, C) 再传给 sf.write
+
+sf.write("sam_target_48k.wav", to_sf_layout(result.target[0]), sr)
+sf.write("sam_residual_48k.wav", to_sf_layout(result.residual[0]), sr)
 ```
+
+> **显存与跨度门控说明**：3B 版 `sam-audio-large` 若按默认 FP32 加载，仅权重即占约 `12 GiB` 显存，叠加激活与 8 路候选重排极易 OOM，因此 CUDA 路径须转为 `bfloat16` 并配合 `autocast`。此外，对稀疏事件设置 `predict_spans=False` 且未传入显式 `anchors=[["+", t0, t1]]` 时，模型容易在目标静默段泄漏背景残差，此时应开启跨度预测或显式提供时间锚点。
 
 - **`MMAudio`（多模态流匹配视频配音，MIT 代码 / CC-BY-NC-4.0 权重）**：[`hkchengrex/MMAudio`](https://github.com/hkchengrex/MMAudio)（`arXiv:2412.15322`，依赖系统 `ffmpeg`）：
 
@@ -428,11 +443,13 @@ with torch.no_grad():
         **inputs, return_audio=True, speaker="Chelsie", use_audio_in_video=use_audio_in_video,
     )
 
+# 若仅做纯文本推理，可调用 model.disable_talker() 节省约 10 GiB 显存
 # 切掉输入提示 token（若开启 thinker_return_dict_in_generate=True 则取 text_ids.sequences）
 seq = text_ids.sequences if hasattr(text_ids, "sequences") else text_ids
 gen_ids = seq[:, inputs["input_ids"].shape[1]:]
 print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
-sf.write("qwen3_omni_reply.wav", audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
+if audio_wav is not None:  # Thinking 权重或 return_audio=False 时为 None
+    sf.write("qwen3_omni_reply.wav", audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 ```
 
 > 仅需单卡多语 ASR 时，可直接调用 `qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")` 并执行 `model.transcribe(audio=wav_16k, language=None)`。
@@ -478,7 +495,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 | **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446`（基于 Granary `2505.13404` 生态） | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **重要纠偏**：v2 与 v2.1 均**允许商用**（仅离线 v1 `2409.06656` 为 CC-BY-NC-4.0）；流式分离 >200× RTFx |
 | **pyannote.audio & DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio)（`1911.01255`）<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen)（`2409.09408`） | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0** | **重要纠偏**：`pyannote 3.1` 与 `community-1` 仅 HF 门控而非 NC，均**可商用**；`DiariZen` 融合 WavLM 与 EEND（`1909.05952`） |
 
-### 5.2 全模态与音频理解/推理 LM 谱系（第 4、7、9 章，`[B-官方文档与论文]`）
+### 5.2 全模态与音频理解/推理 LM 谱系（第 4、7、10、11 章，`[B-官方文档与论文]`）
 
 | 模型 / 仓库 | 官方源码与核验论文 | 代码许可 | 权重许可 | 关键架构、指标与商用准入提示 |
 | :--- | :--- | :--- | :--- | :--- |

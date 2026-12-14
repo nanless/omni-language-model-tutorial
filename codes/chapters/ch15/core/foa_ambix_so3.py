@@ -1,10 +1,10 @@
 """Chapter 15 AmbiX First-Order Ambisonics (FOA), SO(3) Wigner-D equivariance & binaural decoding.
 
 Textbook anchors:
-    - Chapter 15 §15.4.1: Woodworth spherical-head ITD cone of confusion — Eq. (15-11)
-    - Chapter 15 §15.4.2: AmbiX (ACN/SN3D) FOA encoding, active intensity 3D DOA & diffuseness — Eq. (15-12)–(15-15)
-    - Chapter 15 §15.4.3: Mono-downmix zero Fisher information & independent-codec phase collapse — Eq. (15-16)–(15-18)
-    - Chapter 15 §15.6.1: SO(3) Wigner-D 4x4 rotation equivariance & energy invariance — Eq. (15-20)–(15-24)
+    - Chapter 15 §15.3.1: Woodworth spherical-head ITD cone of confusion — Eq. (15-11)
+    - Chapter 15 §15.3.1: AmbiX (ACN/SN3D) FOA encoding, active intensity 3D DOA & diffuseness — Eq. (15-12)–(15-15)
+    - Chapter 15 §15.3.2: Mono-downmix zero Fisher information & independent-codec phase collapse — Eq. (15-16)–(15-18)
+    - Chapter 15 §15.4.1: SO(3) Wigner-D 4x4 rotation equivariance & energy invariance — Eq. (15-20)–(15-24)
 
 Epistemic classification:
     - [Exact Algorithm] `unit_direction_vector`, `encode_foa_ambix`, `foa_active_intensity_doa`,
@@ -42,7 +42,7 @@ __all__ = [
 def unit_direction_vector(azimuth_deg: float, elevation_deg: float = 0.0) -> np.ndarray:
     """[Exact Algorithm] 3D arrival unit vector u = [cos(el)cos(az), cos(el)sin(az), sin(el)]^T (3,).
 
-    Convention (§15.4.2): az=0 deg front (+x), az=+90 deg left (+y), el=+90 deg up (+z).
+    Convention (§15.3.1): az=0 deg front (+x), az=+90 deg left (+y), el=+90 deg up (+z).
     """
     az = math.radians(azimuth_deg)
     el = math.radians(elevation_deg)
@@ -96,7 +96,7 @@ def foa_active_intensity_doa(
     n_fft: int = 512,
     hop: int = 256,
 ) -> dict:
-    """[Exact Algorithm] Estimate 3D DOA and diffuseness from AmbiX FOA (4, N) (§15.4.2, Eq. 15-13–15).
+    """[Exact Algorithm] Estimate 3D DOA and diffuseness from AmbiX FOA (4, N) (§15.3.1, Eq. 15-13–15).
 
     Active intensity vector: I_a[k, l] = Re(W_FOA^*[k, l] * [X[k, l], Y[k, l], Z[k, l]]^T).
     """
@@ -157,7 +157,7 @@ def evaluate_foa_mono_and_phase_collapse(
 ) -> dict:
     """[Mechanistic Toy] Quantify mono W_FOA collapse, scalar-average ambiguity & codec phase jitter.
 
-    Anchors: Chapter 15 §15.4.3, Eq. (15-16)–(15-18).
+    Anchors: Chapter 15 §15.3.2, Eq. (15-16)–(15-18).
     Verifies Fisher info == 0 under W_FOA-only downmix, exact 30 deg vs 60 deg scalar-average
     degeneracy, and analytical artificial diffuseness psi_art(sigma) = 1 - (sin(sigma)/sigma)^2.
     """
@@ -234,7 +234,7 @@ def evaluate_foa_mono_and_phase_collapse(
 
 
 # ---------------------------------------------------------------------------
-# 2. SO(3) Wigner-D 3D Rotation Equivariance & Binaural Rendering (§15.6.1)
+# 2. SO(3) Wigner-D 3D Rotation Equivariance & Binaural Rendering (§15.4.1)
 # ---------------------------------------------------------------------------
 
 
@@ -287,7 +287,7 @@ def check_so3_foa_equivariance(
 ) -> dict:
     """[Exact Algorithm] Verify SO(3) orthogonality, homomorphism, intensity equivariance & invariants.
 
-    Anchors: Chapter 15 §15.6.1, Eq. (15-20)–(15-24).
+    Anchors: Chapter 15 §15.4.1, Eq. (15-20)–(15-24).
     """
     rng = np.random.default_rng(seed)
     sig = rng.standard_normal(2048)
@@ -332,7 +332,7 @@ def woodworth_itd_seconds(
     head_radius_m: float = 0.0875,
     sound_speed: float = 343.0,
 ) -> float:
-    """[Exact Algorithm] Woodworth spherical-head ITD (positive = Left ear leads) (§15.4.1, Eq. 15-11).
+    """[Exact Algorithm] Woodworth spherical-head ITD (positive = Left ear leads) (§15.3.1, Eq. 15-11).
 
     Why: lateral angle alpha = arcsin(sin(az)) in [-pi/2, +pi/2] explicitly exposes the
     front-back cone of confusion where az and (180 - az) yield identical ITD.
@@ -368,7 +368,7 @@ def decode_foa_to_binaural(
     """[Exact Algorithm] Decode 4-ch AmbiX FOA (4, N) to stereo binaural ears ((N,), (N,)).
 
     Uses 4 symmetric virtual horizontal loudspeakers (+/-45 deg, +/-135 deg) with Woodworth
-    ITD + contralateral spherical-head shadowing (§15.4.1 & §15.4.2).
+    ITD + contralateral spherical-head shadowing (§15.3.1 & §15.3.2).
     Key invariant: mono [W_FOA, 0, 0, 0] decodes identically to Left == Right (ITD=0, ILD=0).
     """
     arr = np.asarray(foa_acn, dtype=np.float64)  # (4, N)

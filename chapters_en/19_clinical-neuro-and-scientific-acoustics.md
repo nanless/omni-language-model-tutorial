@@ -64,7 +64,7 @@ Three crisp calculations expose the mathematical mechanics behind accessibility 
 
 Model silent block duration $T_{\mathrm{block}} > 0$ as log-normal, $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$—physical pauses are strictly positive with a right-skewed tail where most blocks last $0.5\text{–}1.2\ \mathrm{s}$ while a minority exceed $2\ \mathrm{s}$.
 
-Setting $z = (\ln T_{\mathrm{hang}} - \mu_{\ln}) / \sigma_{\ln}$ and using $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z / \sqrt{2})$ with $\operatorname{erfc}(u) = \frac{2}{\sqrt{\pi}}\int_u^\infty e^{-v^2}\,\mathrm{d}v$, any fixed threshold $T_{\mathrm{hang}} > 0$ incurs exact premature interruption probability:
+Setting $z = (\ln T_{\mathrm{hang}} - \mu_{\ln}) / \sigma_{\ln}$ and substituting $v = u/\sqrt{2}$ into the standard normal tail gives $\int_z^\infty \frac{1}{\sqrt{2\pi}}e^{-u^2/2}\,\mathrm{d}u = \frac{1}{\sqrt{\pi}}\int_{z/\sqrt{2}}^\infty e^{-v^2}\,\mathrm{d}v = \frac{1}{2}\operatorname{erfc}(z / \sqrt{2})$. Any fixed threshold $T_{\mathrm{hang}} > 0$ therefore incurs exact premature interruption probability:
 
 $$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{19-1}$$
 
@@ -74,7 +74,9 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 
 **Degenerate Limit Check**: When a fluent speaker reaches a syntactic turn boundary, $p_{\mathrm{cont}} \to 0$ and Eq. `(19-2)` relaxes automatically to $T_{\mathrm{base}}$ (holding fluent turn-end latency at just $670.0\ \mathrm{ms}$ in `E19-01`).
 
-During mid-clause disfluency, the gate opens smoothly to $T_{\mathrm{base}} + \Delta T_{\mathrm{max}} = 2{,}000\ \mathrm{ms}$. Across 200 simulated blocks in `E19-01`, adaptive gating cuts empirical interruptions from **$75.0\%$** down to **$4.5\%$**, rescuing **$94.0\%$** of premature barge-ins.
+During mid-clause disfluency, the gate saturates at the knee $p_{\mathrm{cont}}^* = (1 + \alpha_{\mathrm{sed}} s_{\mathrm{disf}})^{-1}$ (for $\alpha_{\mathrm{sed}} = 0.5, s_{\mathrm{disf}} = 0.8$, any $p_{\mathrm{cont}} \ge 0.714$ hits the $2{,}000\ \mathrm{ms}$ cap, explaining Figure 81(a)'s $1{,}989.18\ \mathrm{ms}$ mean).
+
+Across 200 simulated blocks in `E19-01`, adaptive gating cuts empirical interruptions from **$75.0\%$** down to **$4.5\%$**, rescuing **$94.0\%$** of premature barge-ins. Its falsifiable failure boundary is turn-taking lag: a false trigger of $p_{\mathrm{cont}}$ on a fluent pause (alone or jointly with SED) adds up to $\Delta T_{\max} = 1.4\ \mathrm{s}$ of extra delay, whereas for fixed $p_{\mathrm{cont}}$ an SED false positive alone adds at most $\frac{\alpha_{\mathrm{sed}}}{1+\alpha_{\mathrm{sed}}}\Delta T_{\max} \approx 0.47\ \mathrm{s}$ (at $\alpha_{\mathrm{sed}} = 0.5$).
 
 #### 2. Dysarthric Vowel Space Area and Formant Centralization Ratio (VSA / FCR)
 
@@ -96,9 +98,11 @@ Denote disease label $y \in \{0, 1\}$ and device/site label $d \in \{0, 1\}$, wi
 
 $$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{19-4}$$
 
+Why does cross-hospital AUC invert below chance? For a pure device shortcut $s = d$, Eq. `(19-4)` evaluates in expectation to $\rho_{\mathrm{conf}}^2\cdot 1 + 2\rho_{\mathrm{conf}}(1-\rho_{\mathrm{conf}})\cdot\frac{1}{2} = \rho_{\mathrm{conf}}$ (`0.90` on confounded random splits), drops to `0.50` on balanced sites, and flips to $1 - \rho_{\mathrm{conf}}$ (`0.10` on reversed hospitals, matching `E19-03`'s `0.1067`).
+
 Fitting regularized least squares $\mathbf{w}_{\mathrm{naive}} = (\mathbf{X}_c^\top \mathbf{X}_c + \lambda \mathbf{I})^{-1}\mathbf{X}_c^\top (2\mathbf{y} - \mathbf{1})$ on confounded training data concentrates almost all weight norm onto $\mathbf{z}_{\mathrm{dev}}$ because $\delta_{\mathrm{dev}} \gg \delta_{\mathrm{bio}}$.
 
-To strip the device shortcut, estimate the device-shift vector **within each disease class** and average them to form $\hat{\mathbf{u}}_{\mathrm{dev}}$, then project onto its orthogonal complement $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$. Subtracting overall device means across classes when $d$ correlates tightly with $y$ would inadvertently project away the true biological direction $\mathbf{z}_{\mathrm{bio}}$ as well:
+To strip the device shortcut, estimate the device-shift vector **within each disease class** and average them to form $\hat{\mathbf{u}}_{\mathrm{dev}}$, then project via $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$. A pooled difference expands to $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0} = \boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$ (leaking $80\%$ of $\boldsymbol{\delta}_{\mathrm{bio}}$ at $\rho_{\mathrm{conf}} = 0.90$), whereas within-class subtraction in Eq. `(19-5)` cancels $\boldsymbol{\delta}_{\mathrm{bio}}$ identically:
 
 $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{19-5}$$
 
@@ -210,7 +214,9 @@ $$L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} +
 
 $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{19-7}$$
 
-When $\mathrm{RTF}_{\mathrm{causal}} > 1$—as in `E19-05`, where serial stage compute sums to $95\ \mathrm{ms} > 80\ \mathrm{ms}$—the runtime must pipeline encoder, transducer, and vocoder across overlapping hops. As long as the slowest single stage ($45\ \mathrm{ms}$) stays below $80\ \mathrm{ms}$, throughput never backs up, while first-audio onset stays fixed precisely by Eq. `(19-6)`.
+When $\mathrm{RTF}_{\mathrm{causal}} > 1$ (as in `E19-05`, where serial compute is $95\ \mathrm{ms} > 80\ \mathrm{ms}$), the runtime must pipeline stages across overlapping hops. Throughput remains backlog-free whenever $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) < T_{\mathrm{inc}}$ ($45\ \mathrm{ms} < 80\ \mathrm{ms}$), while first-audio onset stays fixed by Eq. `(19-6)`.
+
+Why pick $T_{\mathrm{inc}} = 80\ \mathrm{ms}$ instead of shrinking the hop arbitrarily? Shorter increments reduce high-gamma averaging SNR ($\propto \sqrt{T_{\mathrm{win}}}$) and sacrifice right-context coarticulation, trading intelligibility and WER directly for milliseconds of latency.
 
 #### 2. Closed-Form Variational Solution for SPARC Smooth Acoustic-to-Articulatory Inversion (AAI)
 
@@ -236,7 +242,9 @@ Eq. `(19-9)` is a continuous Sylvester equation. Eigendecompose $\mathbf{L} = \m
 
 $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{19-10}$$
 
-**Physical Soul & Degenerate Verification**: Eigenvectors of $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2$ approximate a discrete cosine basis whose eigenvalues grow quartically ($\mu_k \propto \omega_k^4$). Eq. `(19-10)` therefore acts as a **fourth-order Tikhonov low-pass filter**: DC and constant-velocity modes ($\mu_k = 0$) pass with zero bias, while high-frequency jitter modes receive strong $\lambda_{\mathrm{kin}}\mu_k \mathbf{I}_M$ damping that suppresses noise amplification along tiny singular values of $\mathbf{A}^\top\mathbf{A}$.
+**Physical Soul & Degenerate Verification**: Applying second-order differencing to $e^{\mathrm{j}\omega_k t}$ yields eigenvalues $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$. The operator $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2$ has a 2D null space ($\mu_1 = \mu_2 = 0$: constant and linear ramp), so DC and velocity modes pass with zero shrinkage.
+
+High-frequency jitter modes receive fourth-order Tikhonov damping $\lambda_{\mathrm{kin}}\mu_k \mathbf{I}_M$ that suppresses noise blowup along small singular values of $\mathbf{A}^\top\mathbf{A}$. Conversely, the over-smoothing limit $\lambda_{\mathrm{kin}} \to \infty$ flattens $2\text{–}5\ \mathrm{Hz}$ syllabic articulation into a straight line.
 
 Solving Eq. `(19-10)` in experiment `E19-06` ($\kappa(\mathbf{A}) = 25.0$, noise $\sigma = 0.08$, four articulators) cuts inversion RMSE from unregularized $0.7590$ down to **$0.2640$** at $\lambda_{\mathrm{kin}} = 0.35$ (a $2.88\times$ reduction), with KKT gradient residual $8.56\times 10^{-12}$.
 
@@ -313,6 +321,8 @@ $$\begin{aligned}
 f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right]
 \end{aligned} \tag{19-11}$$
 
+Why does an ascending chirp flip downward under aliasing? Differentiating Eq. `(19-11)` on any odd Nyquist zone $((2m-1)\frac{f_s}{2}, m f_s)$ gives $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$, directly inverting rising $4.2 \to 6.2\ \mathrm{kHz}$ birdsong into falling $3.8 \to 1.8\ \mathrm{kHz}$ ghost sweeps at $f_s = 8\ \mathrm{kHz}$.
+
 Modern bioacoustic models (**BirdNET**, **Perch 2.0**) therefore upgrade front-ends to $32\ \mathrm{kHz}$ or higher with finer spectral resolution, frequently paired with **Per-Channel Energy Normalization (PCEN)** to suppress steady field wind and rain noise dynamically (matching **Figure 139(b)**) so narrowband avian and marine modulations survive layer one. Experiment `E19-08` confirms that upgrading to $32\ \mathrm{kHz}$ / 256 bins sharpens $6\ \mathrm{kHz}$ resolution from $208.44\ \mathrm{Hz}$ down to $82.70\ \mathrm{Hz}$.
 
 ![Figure 82: 80 ms Causal Streaming ECoG Onset Latency Comparison and 8 kHz High-Frequency Birdsong Nyquist Aliasing Fold-Back](../figures_en/fig82_ch18_neuro_bio_domain_shift.png)
@@ -335,7 +345,9 @@ The coarse projection has two singular values of $1$ and fourteen of $0.08$, giv
 
 The fine projection has $16$ equal nonzero singular values and effective rank $16$. In this simulation, 5-shot prototype accuracy on unseen marine taxa increases from $55.33\%$ to $98.67\%$, a difference of $43.33$ percentage points before rounding.
 
-Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) connects a fine-tuned BEATs encoder to Llama-3.1-8B-Instruct. Training uses audio–text pairs from bioacoustics, speech and music. `BEANS-Zero` tests generalization to unseen species. The **`BEANS-Next`** (`arXiv:2610.10663`) [test set](https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next) contains 37,718 examples across 45 tasks. The avian benchmark **`BirdSet`** (`arXiv:2403.10380`) uses over 520,000 focal recordings for training and eight soundscape datasets for evaluation.
+Earth Species Project's **NatureLM-audio** (`arXiv:2411.07186`) connects a fine-tuned BEATs encoder to Llama-3.1-8B-Instruct. Training uses audio–text pairs from bioacoustics, speech and music. `BEANS-Zero` tests generalization to unseen species. The **`BEANS-Next`** (`arXiv:2610.10663`) [test set](https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next) contains 37,718 examples across 45 tasks.
+
+The avian benchmark **`BirdSet`** (`arXiv:2403.10380`) trains on over 520,000 focal recordings and evaluates on eight field soundscapes. That focal-to-soundscape shift combines four factors: far-field $1/r^2$ spreading plus atmospheric high-frequency absorption, wind/rain/insect SNR loss, multi-species polyphony, and a $>90\%$ negative-frame class-prior shift.
 
 #### 3. Bearing BPFO Domain-Shift Counterexample and DCASE Task 2 Anomaly Detection
 
@@ -350,6 +362,10 @@ Outer-race impact kinematics are anchored by Eq. `(19-12)` (verified in `E19-10`
 
 $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\phi\right) \tag{19-12}$$
 
+Eq. `(19-12)` follows from pure-rolling cage kinematics: with stationary outer race ($v_{\mathrm{out}} = 0$) and inner-race contact speed $v_{\mathrm{in}} = \pi f_{\mathrm{shaft}}(D_p - d_b\cos\phi)$, the cage orbits at $v_{\mathrm{cage}} = \frac{1}{2}v_{\mathrm{in}}$, giving $f_{\mathrm{cage}} = \frac{f_{\mathrm{shaft}}}{2}(1 - \frac{d_b}{D_p}\cos\phi)$ times $N_b$ balls.
+
+This formula breaks by $1\text{–}3\%$ under light-load ball skidding or non-stationary RPM. To demodulate the fault line, form the Hilbert analytic signal $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$ from bandpass audio and take the zero-mean envelope $e[n] = |z_a[n]| - \bar{e}$ before FFT to avoid DC bin leakage.
+
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{19-13}$$
 
 To see why domain shift breaks an unadapted Mahalanobis detector, note its geometry: Mahalanobis scales the quietest, lowest-variance source directions by $1/\sigma_j$, so even a tiny load or RPM shift along a quiet axis squares into a huge false-anomaly score. Write the regularized covariance as $\tilde{\boldsymbol{\Sigma}}_{\mathrm{src}} = \boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}$.
@@ -362,7 +378,7 @@ $$\begin{aligned}
 &= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{19-14}$$
 
-Alongside baseline source score $d_{\mathrm{base}}^2$, the third term $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ explodes whenever regime shift projects onto low-variance source directions. Target-domain normal clips then score higher than source faults, degrading shared-threshold $\mathrm{pAUC}_{0.1}$.
+Alongside baseline source score $d_{\mathrm{base}}^2$, expanding the third term in the eigenbasis $\{\mathbf{u}_j, \lambda_j\}$ of $\boldsymbol{\Sigma}_{\mathrm{src}}$ gives $\Delta_{\mathrm{shift}} = \sum_{j=1}^D (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2 / (\lambda_j + \varepsilon)$. Even a modest Euclidean shift along low-variance eigenvectors explodes $\Delta_{\mathrm{shift}}$ to `62.58`, pushing normal target clips above source faults and degrading $\mathrm{pAUC}_{0.1}$.
 
 The **DCASE 2024–2025 First-Shot track (`2406.07250`, `2506.10097`)** targets deployment on new machine types without machine-specific hyperparameter tuning. As an example, use a few normal target-domain samples to estimate a second center. Share the source covariance and take the smaller of the two squared Mahalanobis distances.
 
@@ -423,9 +439,9 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 
 <a name="sec-19-4-1"></a>
 
-### 19.4.1 Chapter-Wide Four-Axis Selection and Failure-Boundary Table
+### 19.4.1 Chapter-Wide Domain-Shift Selection and Failure-Boundary Table (Axes 2–4)
 
-Before executing the 11 zero-GPU experiments, review this concise ledger mapping all four orthogonal domain-shift axes to the clean-speech assumption each breaks, its one-sentence falsifiable failure boundary, and verified engineering remedies:
+Before executing the 11 zero-GPU experiments, review this concise ledger mapping Axes 2–4 (Axis 1 on tonal pitch and code-switching moved to Chapter 3 §3.3.4 and Chapter 5 §5.2.5) to the clean-speech assumption each breaks, its one-sentence falsifiable failure boundary, and verified engineering remedies:
 
 | Domain-Shift Axis | Clean-Speech Assumption Broken | One-Sentence Falsifiable Failure Boundary | Verified Engineering Remedies |
 |---|---|---|---|
@@ -437,7 +453,7 @@ Before executing the 11 zero-GPU experiments, review this concise ledger mapping
 
 ### 19.4.2 Eleven Zero-GPU Exercises (`E19-01` – `E19-11`)
 
-All 11 exercises run deterministically in pure NumPy without a GPU via [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) and [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py), paired with 10 shared-gain deterministic WAVs from [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py). Run both commands from the repository root to verify every figure and audio checksum in under $0.1\ \mathrm{s}$:
+All 11 exercises run deterministically in pure NumPy without a GPU via [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) and [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py), paired with 10 shared-gain deterministic WAVs (8 audited here in Groups B–E plus 2 Mandarin tone clips linked from Chapter 3 §3.3.4) from [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py). Run the three commands from the repository root to verify every figure and audio checksum in under $0.1\ \mathrm{s}$:
 
 ```bash
 .venv/bin/python -m codes.chapters.ch19.chapter19_experiments --lang en
@@ -450,7 +466,7 @@ All 11 exercises are organized into a four-tier progression roadmap (IDs `E19-01
 
 | Tier | Exercise IDs | Core Training Focus & Prerequisite Topics |
 |---|---|---|
-| **`[T1 Warmup]` Warmup Intuition** | [E19-02](#e19-02), [E19-05](#e19-05) | Cross-speaker semitone invariance, dysarthric VSA/30 s truncation, ECoG streaming latency ledger |
+| **`[T1 Warmup]` Warmup Intuition** | [E19-02](#e19-02), [E19-05](#e19-05) | Dysarthric VSA/30 s truncation, ECoG streaming latency ledger |
 | **`[T2 Derive]` Hand Derivation** | [E19-01](#e19-01), [E19-07](#e19-07), [E19-08](#e19-08) | Stuttering `erfc` cutoffs, Sylber 2.0 rate ledger, Mel broadening & folding |
 | **`[T3 Lab]` Coding Experiment** | [E19-03](#e19-03), [E19-04](#e19-04), [E19-09](#e19-09), [E19-10](#e19-10) | Simulated device confounding, respiratory probes, Perch 2.0 transfer, BPFO envelope |
 | **`[T4 System]` System Design** | [E19-06](#e19-06), [E19-11](#e19-11) | SPARC ill-posed Sylvester smooth inversion, DCASE dual-center adaptation & dual-mic noise cancellation |
@@ -492,7 +508,7 @@ $$
 
 #### E19-02: `[T1 Warmup]` Dysarthric Vowel Space Area Collapse, FCR Elevation, and 30 s Truncation
 
-**Problem**: Canonical healthy adult corner vowels $(F_1, F_2)$ sit at `/a/(730, 1090)`, `/i/(270, 2290)`, and `/u/(300, 870)` $\mathrm{Hz}$; moderate–severe dysarthria centralizes them to `/a/(580, 1260)`, `/i/(380, 1790)`, and `/u/(400, 1140)` $\mathrm{Hz}$. (1) Compute Vowel Space Area (VSA), collapse percentage, and Formant Centralization Ratio (FCR) via Eq. `(19-3)`. (2) Compare durations of a $35$-word sentence at $140\ \mathrm{WPM}$ vs. $48\ \mathrm{WPM}$ and the tail lost to a rigid $30\ \mathrm{s}$ chunk.
+**Problem**: Canonical healthy adult corner vowels $(F_1, F_2)$ sit at `/a/(730, 1090)`, `/i/(270, 2290)`, and `/u/(300, 870)` $\mathrm{Hz}$; here a moderate dysarthria triangle—slightly wider than §19.1.2's severe example—centralizes them to `/a/(580, 1260)`, `/i/(380, 1790)`, and `/u/(400, 1140)` $\mathrm{Hz}$. (1) Compute Vowel Space Area (VSA), collapse percentage, and Formant Centralization Ratio (FCR) via Eq. `(19-3)`. (2) Compare durations of a $35$-word sentence at $140\ \mathrm{WPM}$ vs. $48\ \mathrm{WPM}$ and the tail lost to a rigid $30\ \mathrm{s}$ chunk.
 
 <details>
 <summary>💡 Hint</summary>
@@ -849,6 +865,8 @@ The envelope peak locks onto $107.422\ \mathrm{Hz}$ (within $0.1\ \mathrm{Hz}$ o
 
 ## Further Reading and Primary References
 
+*Note: Entries `#1–#17` document Axis-1 tonal and code-switching background migrated to Chapter 3 §3.3.4 and Chapter 5 §5.2.5; entries `#18+` cover Axes 2–4 in this chapter.*
+
 1. Shen, G., Watkins, M., Alishahi, A., Bisazza, A., & Chrupała, G. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
 2. Tao, D., Tan, D., Yeung, Y. T., Chen, X., & Lee, T. (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.
 3. Mentzer, F., Minnen, D., Agustsson, E., & Tschannen, M. (2023). *Finite Scalar Quantization: VQ-VAE Made Simple*. `arXiv:2309.15505`.
@@ -891,3 +909,5 @@ The envelope peak locks onto $107.422\ \mathrm{Hz}$ (within $0.1\ \mathrm{Hz}$ o
 40. Nishida, T., Harada, N., Niizumi, D., Ohishi, Y., Takeuchi, D., & Yasuda, M. (2024/2025/2026). *DCASE Challenge Task 2: First-Shot and Noise-Aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring*. `arXiv:2406.07250`; `arXiv:2506.10097`; `arXiv:2606.01578`.
 41. Chen, S., Wu, Y., Wang, C., et al. (2022) & Chen, W., et al. (2024). *BEATs* & *EAT: Self-Supervised Pre-Training with Efficient Audio Transformer*. `arXiv:2212.09058`; `arXiv:2401.03497`.
 42. Qaid, H. A. A. M., Zhang, B., Li, D., Ng, S.-K., & Li, W. (2024). *FD-LLM: Large Language Model for Fault Diagnosis of Machines*. `arXiv:2412.01218`; Liu, J., Peng, D., Wang, H., et al. (2025). *AeroGPT: Leveraging Large-Scale Audio Model for Aero-Engine Bearing Fault Diagnosis*. `arXiv:2506.16225`.
+43. Willett, F. R., Kunz, E. M., Fan, C., et al. (2023). *A high-performance speech neuroprosthesis*. *Nature*, 620, 1031–1036, `doi:10.1038/s41586-023-06377-x`.
+44. Metzger, S. L., Littlejohn, K. T., Silva, A. B., et al. (2023). *A high-performance neuroprosthesis for speech decoding and avatar control*. *Nature*, 620, 1037–1046, `doi:10.1038/s41586-023-06443-4`.

@@ -4,7 +4,7 @@
 
 阅读跨越数字信号处理、神经网络架构、神经音频编解码器、最优传输流匹配、强化学习对齐与空间声学六大领域的系统教材时，最大的认知阻力往往不是单个定理本身的难度，而是同一字母在不同论文里反复变换含义。例如字母 $t$ 在扩散论文里指连续噪声时刻，在语音识别里指声学帧号，在信号处理里又指物理秒数；字母 $Q$ 在注意力公式里是查询矩阵，在残差向量量化里是码本层数，在离散扩散里又代表吸收态马尔可夫转移矩阵。
 
-本附录是全书 25 篇主文档（含数据工程专题第 9 章）的**权威全局符号基准**与跨仓库工程查阅手册。全篇由五部分构成：§20.1 给出消除六大领域撞车的全局符号铁律 `N1`～`N9` 与完整分类符号表；§20.2 构建跨仓库张量轴序与实现约定桥接表；§20.3 提供贯通第 0～21 篇的中英双语核心术语词典；§20.4 凝练四张单页可打印的核心公式速查卡；§20.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（`E20-01`～`E20-15`），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。
+本附录是全书 25 篇主文档（含数据工程专题第 9 章）的**权威全局符号基准**与跨仓库工程查阅手册。全篇由五部分构成：§20.1 给出消除六大领域撞车的全局符号铁律 `N1`～`N9` 与完整分类符号表；§20.2 构建跨仓库张量轴序与实现约定桥接表；§20.3 提供贯通第 0～22 篇的中英双语核心术语词典；§20.4 凝练四张单页可打印的核心公式速查卡；§20.5 则通过 15 道纯 NumPy 零 GPU 数值陷阱复算题（`E20-01`～`E20-15`），把论文与开源实现中最容易静默出错的约定偏差逐一拆解并量化验证。
 
 > **零 GPU 核验入口与使用指引**：本附录所有 15 道数值与工程约定陷阱均由纯 NumPy 核 [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) 确定性实现，并由独立校验入口 [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py) 在 40 毫秒内完成全部断言验证。工程团队在接入新编解码器、移植流匹配推理循环或对比外部评测榜单前，建议优先检索 §20.2 与 §20.5 核对轴序、流时间方向与归一化口径。
 
@@ -80,7 +80,7 @@
 |---|---|---|---|
 | $x[n]$ | 离散时域音频波形采样序列，$x[n]=x_{\mathrm{c}}(n/f_s)$ | 无量纲，$[-1, 1]$（归一化 PCM 振幅） | Ch 0 §0.1 |
 | $f_s,\ f_{\mathrm{Nyq}}$ | 采样率与奈奎斯特频率，$f_{\mathrm{Nyq}}=f_s/2$ | $16\ \mathrm{kHz}$（ASR，$f_{\mathrm{Nyq}}=8\ \mathrm{kHz}$）；$24\ \mathrm{kHz}$（Mimi）；$48\ \mathrm{kHz}$（音乐） | Ch 0 §0.1 |
-| $B_{\mathrm{bit}},\ \mathrm{SQNR}_{\mathrm{dB}}$ | 均匀 PCM 位深与满幅正弦波量化信噪比 | `16 bit` $\approx 98.09\ \mathrm{dB}$；`24 bit` $\approx 146.25\ \mathrm{dB}$ | Ch 0 §0.1 |
+| $B_{\mathrm{bit}},\ \mathrm{SQNR}_{\mathrm{dB}}$ | 均匀 PCM 位深与满幅正弦波量化信噪比 | `16 bit` $\approx 98.09\ \mathrm{dB}$；`24 bit` $\approx 146.26\ \mathrm{dB}$ | Ch 0 §0.1 |
 | $X[k,\ell]$ | 短时傅里叶变换（STFT）复频谱，频点 $k$、帧号 $\ell$ | 复数 $\mathbb{C}$（含幅度谱与相位谱） | Ch 0 §0.2, Ch 2 |
 | $w_{\mathrm{win}}[n],\ N_{\mathrm{win}},\ H,\ N_{\mathrm{fft}}$ | 分析窗、窗长、帧移步长与 FFT 长度 | Whisper `16 kHz`：$N_{\mathrm{win}}=400$（$25\ \mathrm{ms}$）、$H=160$（$10\ \mathrm{ms}$）、$N_{\mathrm{fft}}=512$ | Ch 0 §0.2, Ch 2 |
 | $\mathbf{W}_{\mathrm{mel}},\ \mathbf{M}_{\mathrm{mel}},\ B_{\mathrm{mel}}$ | 三角梅尔滤波器组矩阵、对数梅尔谱与梅尔频带数 | $\mathbb{R}^{B_{\mathrm{mel}}\times (N_{\mathrm{fft}}/2+1)}$；传统 ASR $B_{\mathrm{mel}}=80$，Whisper v3 为 $128$ | Ch 0 §0.2, Ch 2 |
@@ -106,7 +106,7 @@
 | $\mathbf{Q},\mathbf{K},\mathbf{V},\ d_k$ | 注意力查询、键、值矩阵与单头维度 $d_{\mathrm{model}}/n_h$ | $\mathbb{R}^{T\times d_k}$（7B 模型常用 $d_k=128$） | Ch 0 §0.2, Ch 4 |
 | $n_h,\ n_{\mathrm{kv}},\ g_{\mathrm{gqa}}$ | 查询头数、键值头数与 GQA 分组复用倍率 $n_h/n_{\mathrm{kv}}$ | 例：Qwen 7B $n_h=28,\ n_{\mathrm{kv}}=4,\ g_{\mathrm{gqa}}=7$ | Ch 0 §0.2, Ch 4, 13 |
 | $\mathbf{R}(\theta_j m),\ \theta_{\mathrm{base}}$ | RoPE 二维旋转矩阵与旋转频率基数 | $\mathrm{SO}(2)$ 矩阵；短窗 $10^4$，长音频上下文 $10^6$ | Ch 0 §0.2, Ch 4, 13 |
-| $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$ | 3D TMRoPE 共享物理时钟坐标与空间坐标 | 非负整数三元组（Qwen2.5-Omni 取 $40\ \mathrm{ms}$/格） | Ch 0 §0.2, Ch 4 |
+| $(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}})$ | 3D TMRoPE 共享物理时钟坐标与空间坐标 | 非负整数三元组（Qwen2.5-Omni 取 $40\ \mathrm{ms}$/格） | Ch 4 §4.3 |
 | $\Delta_q,\ \Delta_{\mathrm{ac}}$ | 多流延迟模式中第 $q$ 层码本延迟偏移步数 | Moshi 声学流滞后 $\Delta_{\mathrm{ac}}=1$ 帧（$80\ \mathrm{ms}$） | Ch 4 §4.1, Ch 11 |
 | $\mathbf{h}^{\mathrm{think}},\ \mathbf{h}^{\mathrm{talk}}$ | Thinker 语义推理隐状态与 Talker 声学生成隐状态 | $\mathbb{R}^{d_{\mathrm{model}}}$（双系统解耦传递语义条件） | Ch 4, Ch 12, Ch 13 |
 | $\mathcal{B}(\boldsymbol{\pi}),\ \varnothing$ | CTC 多对一路径折叠映射与空白符 | 字符序列（先合并相邻重复，再移除空白符 $\varnothing$） | Ch 5 §5.1 |
@@ -142,7 +142,7 @@
 
 | 符号 | 含义与数学定义 | 单位 / 真实数值锚点 | 归属章节 |
 |---|---|---|---|
-| $\rho_{\mathrm{txt}},\ J(A,B),\ P_{\mathrm{cand}}$ | 文本回放占比、声学 shingle Jaccard 相似度与 LSH 碰撞概率 $1-(1-s^r)^b$ | $[0, 1]$（防遗忘常见 $\rho_{\mathrm{txt}}\in[0.15, 0.30]$） | Ch 9, Ch 10 |
+| $\rho_{\mathrm{txt}},\ J(A,B),\ P_{\mathrm{cand}}$ | 文本回放占比、声学 shingle Jaccard 相似度与 LSH 碰撞概率 $1-(1-s^r)^b$ | $[0, 1]$（均衡 SFT 取 $15\%\sim 30\%$，持续预训练/重音频 LoRA 约 $50\%$，见[附录 B](21_appendix-guide.md)） | Ch 9, Ch 10 |
 | $\pi_\theta,\ \pi_{\mathrm{ref}},\ \pi_{\mathrm{old}}$ | 当前优化策略、冻结参考策略与采样旧策略 | 条件概率分布（在线与离线 RL 锚点） | Ch 10 §10.3–10.4, App C §22.1 |
 | $\hat{A}_j,\ \rho_{j,t},\ s_j(\theta)$ | GRPO 组相对优势、token 重要性比率与 GSPO 序列几何均值比率 | GSPO 截断边界 $\varepsilon_{\mathrm{GSPO}}\approx 3\times 10^{-4}\sim 4\times 10^{-4}$ | Ch 10 §10.4, App C §22.1 |
 | $\widehat{D}_{\mathrm{KL}}^{(k_3)}$ | 按策略采样、同支撑且对数比可积时无偏的非负 KL 估计量 $\rho_{\mathrm{ref}}-\ln\rho_{\mathrm{ref}}-1$（$\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$） | $\ge 0\ \mathrm{nats}$（$\rho_{\mathrm{ref}}=1$ 处精确归零） | Ch 10 §10.4, App C §22.1 |
@@ -168,7 +168,7 @@
 | **E – H** | $\mathbf{e}_{q,k}$（表 2）、$\mathrm{EER}$（表 6）、$\mathrm{ERLE}$（表 5）、$f_s, f_{\mathrm{Nyq}}, f_r$（表 1）、$f_0, F_1/F_2, \mathrm{FAD}, \mathrm{FCR}$（表 6）、$g_{\mathrm{gqa}}$（表 3）、$g_j$（表 5）、$H$（表 1）、$\mathbf{H}_l$（表 5）、$\mathbf{h}^{\mathrm{think}/\mathrm{talk}}$（表 3） |
 | **I – N** | $I, I^*$（表 5）、$I(A;T)$（表 4）、$\vec{I}_a$（表 6）、$\mathrm{ITL}$（表 5）、$J(A,B)$（表 6）、$k_l$（表 1）、$\mathbf{K}$、$n_h, n_{\mathrm{kv}}$（表 3）、$L_j$（表 2）、$L_{\mathrm{V2V}}$（表 5）、$\mathrm{LSE\text{-}D/C}$（表 6）、$\mathbf{M}_{\mathrm{mel}}, N_{\mathrm{win}}, N_{\mathrm{fft}}$（表 1） |
 | **P – S** | $\mathrm{pAUC}_{0.1}, P_{\mathrm{cand}}$（表 6）、$\mathbf{Q}$（表 3）、$\mathbf{Q}_{\mathrm{abs}}$（表 4）、$\mathbf{r}_{t,q}, R_{\mathrm{aud}}$（表 2）、$\mathbf{R}(\theta_j m)$（表 3）、$\mathrm{RTF/RTFx}$（表 5）、$s_j(\theta), \mathrm{SIM\text{-}o/r}, \mathrm{SO}(3)$（表 6）、$S_{\mathrm{curv}}$（表 4）、$\mathrm{SQNR}_{\mathrm{dB}}$（表 1） |
-| **T – Z** | $\mathrm{TCR}, \mathrm{tIoU}$（表 6）、$\mathrm{TTFA}$（表 5）、$T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$（§20.1.2）、$\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$（表 4）、$\mathbf{V}$、$V_{\mathrm{FSQ}}$（表 2/3）、$\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$（表 6）、$x[n], X[k,l]$（表 1）、$\mathbf{z}_t, \hat{\mathbf{z}}_t$（表 2） |
+| **T – Z** | $\mathrm{TCR}, \mathrm{tIoU}$（表 6）、$\mathrm{TTFA}$（表 5）、$T_{\mathrm{temp}}, T_g, T_{\mathrm{mix}}$（§20.1.2）、$\mathbf{u}_\tau, \mathbf{v}_\theta, w_{\mathrm{cfg}}$（表 4）、$\mathbf{V}$、$V_{\mathrm{FSQ}}$（表 2/3）、$\mathrm{VSA}, \mathrm{WER}, W_{\mathrm{FOA}}$（表 6）、$x[n], X[k,\ell]$（表 1）、$\mathbf{z}_t, \hat{\mathbf{z}}_t$（表 2） |
 | **希腊 $\alpha$ – $\kappa$** | $\alpha_t(s), \beta_t(s)$（表 3）、$\bar{\alpha}_\tau$（表 4）、$\beta_{\mathrm{cmt}}$（表 2）、$\beta_{\mathrm{KL}}, \beta_{\mathrm{DPO}}$（§20.1.2）、$\Delta_q$（表 3）、$\Delta_{\mathrm{TRP}}$（表 5）、$\Delta_{\mathrm{sync}}$（表 6）、$\theta_{\mathrm{base}}$（表 3）、$\kappa$（表 5） |
 | **希腊 $\pi$ – $\psi$** | $\pi_\theta, \pi_{\mathrm{ref}}, \pi_{\mathrm{old}}$（表 6）、$\rho_{\mathrm{len}}$（表 4）、$\rho_{\mathrm{phantom}}$（表 5）、$\rho_{\mathrm{txt}}, \rho_{j,t}$（表 6）、$\tau, \tau_{\mathrm{src}}, \tau_{\mathrm{dst}}$（表 4）、$\psi$（表 6）、$\varnothing$（表 3） |
 
@@ -201,6 +201,8 @@
 | Transformer 隐状态 $\mathbf{h}_t$ | `(B, T, d_model)` | `HF Transformers`：`(B, T, D)`；`FlashAttention varlen`：`(T_total, D)` + `cu_seqlens` | 拆包时按 `cu_seqlens` 逐样本还原，核对 `max_seqlen` | 跨样本注意力未传 `cu_seqlens` 引发不同说话人串音泄漏 |
 | GQA 键值缓存 | `(L_lyr, 2, B, n_kv, T, d_k)` | `vLLM-Omni` PagedAttention：`(num_blocks, block_size, n_kv, d_k)`；HF：`(B, n_kv, T, d_k)` | 组展开用 `np.repeat(K, n_h // n_kv, axis=head_axis)` | 错用 `np.tile` 令一半查询头配对到错误键值头 |
 | 一阶全景声 FOA | `(4, N_sig)` ACN $[W_{\mathrm{FOA}}, Y, Z, X]$ | AmbiX（ACN/SN3D）：$[W_{\mathrm{FOA}}, Y, Z, X]$；FuMa：$[W_{\mathrm{FOA}}/\sqrt{2}, X, Y, Z]$ | 通道重排 `[0, 2, 3, 1]` 并对 FuMa $W$ 乘以 $\sqrt{2}$ | 通道未换算导致声源方位角偏转 $90^\circ$ 且俯仰角反转 |
+| 3D TMRoPE 与视频帧张量 | 位置 `(3, B, T)`；视频 `(B, T_vid, C, H, W)` | `Qwen2.5/3-Omni`：位置 `(3, B, T)`；`LTX-2` / 视频 VAE：`(B, C, T_vid, H, W)` | 显式 `np.moveaxis(vid, 1, 2)` 转换 `T_vid` 与 `C`，按共享墙钟校验 `t_clk` | `T_vid` 与 `C` 错位把颜色通道当时间步，或 TMRoPE 截断致音画脱节 |
+| 全双工双流音频 token $a_{t,q}^{(\mathrm{usr/sys})}$ | `(B, 2, T, Q)`（双流显式分轴） | `Moshi` / `PersonaPlex`：拼接 `(B, T, Q_usr + Q_sys)` 或 `(B, Q_tot, T)` | 先 `swapaxes` 再按 `Q_usr` 与 `Q_sys` 显式切片拆流 | 切片错位把用户流当系统流解码，触发回声复读或打断错乱 |
 
 **变长打包与 `cu_seqlens` 直观说明**：训练或推理时把多条长短不一的音频首尾拼成一条一维长序列 `(T_total, D)`（省去大量无效 `<pad>` 算力），`cu_seqlens = [0, L1, L1 + L2, ...]` 记录每条样本的累积起止边界，告诉 FlashAttention 算子在何处切断注意力掩码、防止不同说话人互相串音。
 
@@ -235,7 +237,7 @@ m_{\mathrm{Slaney}}(f) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{20-1}$$
 
-2. **偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 0 章规范）**：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$（其中缩放因子 $1-\varepsilon$ 防止 $\tanh$ 饱和区踩在半整数跳变悬崖或越界）：
+2. **偶数级 FSQ 预平移取整（Mentzer 规范 vs. 第 3 章 §3.2.4 规范）**：当某维级数 $L_j$ 为偶数（例如 $L_j = 4$，半宽 $h_j = (L_j - 1)/2 = 1.5$）时，直接对 $h_j\tanh(z)$ 四舍五入只能覆盖 $\{-1, 0, +1\}$ 三个整数，丢失全部边界码点。必须采用先平移再取整，或引入 Mentzer 偏移 $\delta_j = 0.5$ 与 $\psi_j = \operatorname{atanh}(\delta_j / \tilde{h}_j)$（其中缩放因子 $1-\varepsilon$ 防止 $\tanh$ 饱和区踩在半整数跳变悬崖或越界）：
 
 $$\begin{aligned}
 d_j^{\mathrm{pre}} &= \operatorname{clip}\!\left(\operatorname{round}\!\bigl(h_j\tanh(z) + h_j\bigr),\; 0,\; L_j - 1\right) \in \{0, 1, \dots, L_j - 1\}, \\
@@ -287,7 +289,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 | 短时傅里叶变换 / 恒定重叠相加 | Short-Time Fourier Transform / Constant Overlap-Add | 把长音频切成重叠短窗逐帧看频率成分；还原波形时相邻窗权重叠加必须恒为常数，否则音量周期性起伏 | STFT / COLA | Ch 0 §0.2, Ch 2 |
 | 对数梅尔频谱图 | Log-Mel Spectrogram | 模拟人耳“低频分辨细、高频分辨粗”的听觉特性，把能量压成对数热力图（Whisper 常用 80 或 128 频带） | Log-Mel | Ch 0 §0.2, Ch 2 |
 | 倒谱均值方差归一化 | Cepstral Mean and Variance Normalization | 把每条录音的频谱特征减均值、除标准差，消除麦克风音量和录制信道差异，相当于给音频做标准化 | CMVN | Ch 2 §2.1 |
-| 因果空洞一维卷积 | Causal Dilated 1D Convolution | 卷积核只看当前与过去（右侧零填充防偷看未来），并隔点采样拉长视野，是流式音频编码器的标配积木 | Causal Conv1d | Ch 0 §0.2, Ch 2 |
+| 因果空洞一维卷积 | Causal Dilated 1D Convolution | 卷积核只看当前与过去（左侧零填充防偷看未来），并隔点采样拉长视野，是流式音频编码器的标配积木 | Causal Conv1d | Ch 0 §0.2, Ch 2 |
 | 模态速率鸿沟 | Modality Rate Mismatch | 原始波形每秒上万采样点、语音帧每秒几十帧、文本每秒仅几个字，三者步频相差数个数量级的对齐难题 | — | Ch 1 §1.2 |
 | 语音税（口语推理退化） | Voice Tax | 同一个大模型看文字能轻松做对数学或指令题，换成语音输入却明显变笨的推理与遵循精度落差 | — | Ch 1 §1.4, Ch 10 |
 | 听觉语言模型 / 语音语言模型 | Audio Language Model / Speech Language Model | 把通用声音（含音乐、环境音）或纯人声直接当作序列输入输出的生成式基础模型 | ALM / SLM | Ch 1 §1.1 |
@@ -321,7 +323,7 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 |---|---|---|---|---|
 | 分组查询注意力 | Grouped-Query Attention | 让每组多个查询头共享同一份键值（KV）头，在几乎不掉精度的前提下把流式 KV 缓存显存与带宽砍掉数倍 | GQA | Ch 0 §0.2, Ch 4 |
 | 旋转位置编码 | Rotary Position Embedding | 把向量两两成对在复平面上按位置角度旋转，使点积天然只取决于两个 token 的相对距离 | RoPE | Ch 0 §0.2, Ch 4 |
-| 三维时间对齐多模态旋转位置编码 | Time-Aligned Multimodal RoPE | 给文本、音频和视频帧挂上同一张物理挂钟网格（如 `40 ms` 一格），让跨模态事件按真实时间轴对齐 | TMRoPE | Ch 0 §0.2, Ch 4 |
+| 三维时间对齐多模态旋转位置编码 | Time-Aligned Multimodal RoPE | 给文本、音频和视频帧挂上同一张物理挂钟网格（如 `40 ms` 一格），让跨模态事件按真实时间轴对齐 | TMRoPE | Ch 4 §4.3 |
 | 延迟模式多流自回归 | Multi-Stream Delay Pattern | 故意把精细声学码本比粗粒度语义码本晚排几步，让模型每步并行吐全层时细层能因果看见粗层 | — | Ch 4 §4.1 |
 | 层次时间-深度变换器 | Residual Quantization Transformer (Temporal + Depth) | 大脑管时间步推进、小脑专管单帧内多层码本展开的双层主干，大幅缩短长音频序列展开长度 | RQ-Transformer | Ch 4 §4.1 |
 | 内部独白文本前缀 | Inner Monologue Text Prefix | 让模型开口吐出音频 token 前先默念对齐的文本 token，显著减少胡言乱语、漏字和事实幻觉 | — | Ch 4 §4.2, Ch 11 §11.3 |
@@ -477,6 +479,8 @@ $$\begin{aligned}
 
 $$P(\mathbf{y}\mid \mathbf{X}) = \sum_{\boldsymbol{\pi}\in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} p_{t,\pi_t}, \qquad \frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} = p_{t,k} - \frac{1}{P(\mathbf{y}\mid \mathbf{X})}\sum_{s:\, y'_s = k} \alpha_t(s)\,\beta_t(s) \tag{20-13}$$
 
+   此处与第 5 章统一采用**排他型（exclusive）**后向变量 $\beta_t(s)$，不含第 $t$ 步发射概率 $p_{t,y'_s}$；若改用 Graves 包含型定义，上式求和项须再除以 $p_{t,k}$。
+
 2. **OT-CFM 直线流匹配与 Dual-CFG**：遵循铁律 `N2` 默认方向，流时间 $\tau \in [0, 1]$ 从高斯噪声 $\mathbf{x}_0$ 匀速直达目标数据 $\mathbf{x}_1$：
 
 $$\begin{aligned}
@@ -589,6 +593,8 @@ $$
 $$
 
 稳定实现在 `float16` 与 `float64` 平移输入上的最大误差均为 $0.0$。凡在混合精度下计算概率归一化或交叉熵，必须始终内置最大值平移与 `float32/float64` 归约。
+
+同理，单精度 `float32` 两步式 $\ln(\mathrm{softmax}(z)_i)$ 在 $z_i - m < -87.34$（$\ln 2^{-126}$ 正规数下界 / FTZ 清零）处触及正规数下界，越过最小次正规数 $\ln 2^{-149}\approx -103.28$ 并在 $-103.97$（$\ln 2^{-150}$）处将 $e^{z_i - m}$ 舍入为精确 `0`，产出 $\ln 0 = -\infty$。交叉熵须用融合式 $\operatorname{log\_softmax}(z)_i = (z_i - m) - \ln\sum_j e^{z_j - m}$ 保真。
 
 ```python
 # ❌ 错误：直接求指数，float16 下超过 11.09 即溢出为 NaN
@@ -1085,7 +1091,9 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details>
 <summary>✅ 最终答案</summary>
 
-（2）同基数下，零滞后内积仅取决于相对位移 $m - n = 0$，位置 $100$ 与 $500$ 的点积差值严格为 $0.0$。一旦增量解码期查询与缓存键混用两套基数，旋转角差 $(\omega_i^{(q)} - \omega_i^{(k)})m$ 不再随绝对位置抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 `rope_theta`。
+（2）按旋转分块展开内积：当 $\mathbf{q} = \mathbf{k}$ 且查询与键共享同一基数时，$\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$ 仅依赖相对滞后 $m - n$，位置 $100$ 与 $500$ 的零滞后点积差严格为 $0.0$；高频分量在 $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$ 处率先出现反相退相干。
+
+一旦增量解码期混用两套基数，即使零滞后 $m = n$，各项也退化为 $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$，绝对位置 $m$ 无法抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 `rope_theta`。
 
 </details>
 

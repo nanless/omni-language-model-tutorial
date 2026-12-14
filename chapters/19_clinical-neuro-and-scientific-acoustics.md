@@ -63,7 +63,7 @@
 
 记静音阻塞时长 $T_{\mathrm{block}} > 0$ 服从对数正态分布 $\ln T_{\mathrm{block}} \sim \mathcal{N}(\mu_{\ln}, \sigma_{\ln}^2)$——物理停顿必然为正且具有显著右偏长尾，多数卡顿落在 $0.5\sim 1.2\ \mathrm{s}$，少数可延伸至 $2\ \mathrm{s}$ 以上。
 
-令标准化分位数 $z = (\ln T_{\mathrm{hang}} - \mu_{\ln}) / \sigma_{\ln}$，由互补误差函数 $\operatorname{erfc}(u) = \frac{2}{\sqrt{\pi}}\int_u^\infty e^{-v^2}\,\mathrm{d}v$ 与标准正态尾概率的关系 $1 - \Phi(z) = \frac{1}{2}\operatorname{erfc}(z / \sqrt{2})$，对任意固定阈值 $T_{\mathrm{hang}} > 0$，过早打断的解析概率为：
+令标准化分位数 $z = (\ln T_{\mathrm{hang}} - \mu_{\ln}) / \sigma_{\ln}$。对标准正态尾积分作代换 $v = u/\sqrt{2}$，得 $\int_z^\infty \frac{1}{\sqrt{2\pi}}e^{-u^2/2}\,\mathrm{d}u = \frac{1}{\sqrt{\pi}}\int_{z/\sqrt{2}}^\infty e^{-v^2}\,\mathrm{d}v = \frac{1}{2}\operatorname{erfc}(z / \sqrt{2})$。对任意固定阈值 $T_{\mathrm{hang}} > 0$，过早打断的解析概率为：
 
 $$P\bigl(T_{\mathrm{block}} > T_{\mathrm{hang}}\bigr) = \frac{1}{2}\operatorname{erfc}\!\left(\frac{\ln T_{\mathrm{hang}} - \mu_{\ln}}{\sqrt{2}\,\sigma_{\ln}}\right) \tag{19-1}$$
 
@@ -73,7 +73,11 @@ $$T_{\mathrm{hang}}^{\mathrm{adapt}} = T_{\mathrm{base}} + \Delta T_{\mathrm{max
 
 **退化极限自检**：当用户流利说完完整句子到达自然轮次边界时，$p_{\mathrm{cont}} \to 0$，式 `(19-2)` 自动收缩回基础响应阈值 $T_{\mathrm{base}}$（实验 `E19-01` 中流利句尾仅 $670.0\ \mathrm{ms}$）。
 
-当用户在句中出现高未完结度并伴随阻塞征兆时，门控平滑打开至 $T_{\mathrm{base}} + \Delta T_{\mathrm{max}} = 2{,}000\ \mathrm{ms}$。实验 `E19-01` 显示，该机制将 200 次口吃阻塞的实测误截率从 **$75.0\%$** 压低至 **$4.5\%$**，成功挽救了 **$94.0\%$** 的过早打断。
+当用户在句中出现高未完结度并伴随阻塞征兆时，门控在饱和拐点 $p_{\mathrm{cont}}^* = (1 + \alpha_{\mathrm{sed}} s_{\mathrm{disf}})^{-1}$ 处封顶。例如在 $\alpha_{\mathrm{sed}} = 0.5, s_{\mathrm{disf}} = 0.8$ 下，仅需 $p_{\mathrm{cont}} \ge 0.714$ 即可触达上限 $2{,}000\ \mathrm{ms}$，这也解释了图 81(a) 中 $1{,}989.18\ \mathrm{ms}$ 的高均值。
+
+实验 `E19-01` 显示，该机制将 200 次口吃阻塞的实测误截率从 **$75.0\%$** 压低至 **$4.5\%$**，成功挽救了 **$94.0\%$** 的过早打断。
+
+其可证伪失效边界在于：$p_{\mathrm{cont}}$ 在流利停顿上单独或与 SED 联合误触发时，会将单轮响应额外拖慢至多 $\Delta T_{\max} = 1.4\ \mathrm{s}$；而在固定 $p_{\mathrm{cont}}$ 下，仅 SED 误报至多额外增加 $\frac{\alpha_{\mathrm{sed}}}{1+\alpha_{\mathrm{sed}}}\Delta T_{\max} \approx 0.47\ \mathrm{s}$（取 $\alpha_{\mathrm{sed}} = 0.5$）。
 
 #### 2. 构音障碍元音空间面积与中心化比率（VSA / FCR）
 
@@ -95,9 +99,13 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 
 $$\mathrm{AUC}(s;\, y) = \frac{1}{N_+ N_-}\sum_{i:\,y_i=1}\sum_{j:\,y_j=0}\Bigl(\mathbb{I}\bigl[s(\mathbf{x}_i) > s(\mathbf{x}_j)\bigr] + \frac{1}{2}\mathbb{I}\bigl[s(\mathbf{x}_i) = s(\mathbf{x}_j)\bigr]\Bigr) \tag{19-4}$$
 
+为何跨院测试的 AUC 会跌破随机水平 $0.50$？考察纯设备捷径打分 $s = d$：按式 `(19-4)` 计算随机成对期望，在混杂集上得 $\rho_{\mathrm{conf}}^2 \cdot 1 + 2\rho_{\mathrm{conf}}(1 - \rho_{\mathrm{conf}})\cdot\frac{1}{2} = \rho_{\mathrm{conf}}$（取 $0.90$），设备均衡集降至 $0.50$，而在设备反转医院直接翻转成 $1 - \rho_{\mathrm{conf}} = 0.10$（呼应 `E19-03` 的 $0.1067$）。
+
 记列去均值后的训练特征矩阵为 $\mathbf{X}_c$。在混杂训练集上以正则最小二乘拟合 $\mathbf{w}_{\mathrm{naive}} = (\mathbf{X}_c^\top \mathbf{X}_c + \lambda \mathbf{I})^{-1}\mathbf{X}_c^\top (2\mathbf{y} - \mathbf{1})$ 时，因 $\delta_{\mathrm{dev}} \gg \delta_{\mathrm{bio}}$，权重能量几乎全部倾斜至 $\mathbf{z}_{\mathrm{dev}}$ 子空间。
 
-为消除设备捷径，必须在**同病种内部**分别求设备均值差再平均，得到类内设备偏移方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$，再构造正交投影矩阵 $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ 剔除设备方向。如果跨病种直接拿全部设备 A 均值减设备 B 均值，由于 $d$ 与 $y$ 高度绑定，会把真实的病理方向 $\mathbf{z}_{\mathrm{bio}}$ 也一并投影擦除：
+为消除设备捷径，必须在**同病种内部**分别求设备均值差再平均，得到类内设备方向 $\hat{\mathbf{u}}_{\mathrm{dev}}$，再以 $\mathbf{P}_\perp = \mathbf{I} - \hat{\mathbf{u}}_{\mathrm{dev}}\hat{\mathbf{u}}_{\mathrm{dev}}^\top$ 正交消除。
+
+若跨病种直接做混合均值差，代数展开得 $\boldsymbol{\mu}_{d=1} - \boldsymbol{\mu}_{d=0} = \boldsymbol{\delta}_{\mathrm{dev}} + (2\rho_{\mathrm{conf}} - 1)\boldsymbol{\delta}_{\mathrm{bio}}$。在 $\rho_{\mathrm{conf}} = 0.90$ 时这会泄漏 $80\%$ 的真实病理信号，而式 `(19-5)` 类内相减则可将其精确抵消：
 
 $$\mathbf{v}_{\mathrm{within}} = \frac{1}{2}\sum_{c \in \{0, 1\}}\bigl(\boldsymbol{\mu}_{d=1,y=c} - \boldsymbol{\mu}_{d=0,y=c}\bigr), \qquad \hat{\mathbf{u}}_{\mathrm{dev}} = \frac{\mathbf{v}_{\mathrm{within}}}{\|\mathbf{v}_{\mathrm{within}}\|_2}, \qquad \tilde{\mathbf{x}} = \mathbf{P}_\perp \mathbf{x} \tag{19-5}$$
 
@@ -209,7 +217,9 @@ $$L_{\mathrm{stream}} = T_{\mathrm{inc}} + T_{\mathrm{enc}} + T_{\mathrm{dec}} +
 
 $$\mathrm{RTF}_{\mathrm{causal}} = \frac{T_{\mathrm{enc}} + T_{\mathrm{dec}} + T_{\mathrm{voc}}}{T_{\mathrm{inc}}} \tag{19-7}$$
 
-当 $\mathrm{RTF}_{\mathrm{causal}} > 1$ 时，例如实验 `E19-05` 中三模块串行总耗时 $95\ \mathrm{ms} > 80\ \mathrm{ms}$，系统须采用流水线并行策略，使编码器、换能器与声码器跨时间步重叠执行。只要最慢单级耗时 $45\ \mathrm{ms} < 80\ \mathrm{ms}$ 即可维持吞吐不积压，而首包起音延迟依然精确由式 `(19-6)` 决定。
+当 $\mathrm{RTF}_{\mathrm{causal}} > 1$ 时（如 `E19-05` 串行耗时 $95\ \mathrm{ms} > 80\ \mathrm{ms}$），系统须改用跨步流水线并行：只要满足瓶颈稳定条件 $\max(T_{\mathrm{enc}}, T_{\mathrm{dec}}, T_{\mathrm{voc}}) < T_{\mathrm{inc}}$（最慢级 $45\ \mathrm{ms} < 80\ \mathrm{ms}$）即可维持吞吐不积压，首包延迟仍由式 `(19-6)` 决定。
+
+为什么前沿流式 ECoG 常取 $T_{\mathrm{inc}} = 80\ \mathrm{ms}$ 而非无限压缩？缩短步长会压低高伽马包络的时窗平均信噪比（$\propto \sqrt{T_{\mathrm{win}}}$），并裁掉协同发音右侧语境，从而直接以可懂度与词错率换取毫秒级延迟。
 
 #### 2. SPARC 声学—构音平滑反演（AAI）的变分闭式解
 
@@ -239,7 +249,9 @@ $$\begin{aligned}
 
 $$\bigl(\mathbf{A}^\top\mathbf{A} + \lambda_{\mathrm{kin}}\,\mu_k\,\mathbf{I}_M\bigr)\,\tilde{\mathbf{u}}_k = \tilde{\mathbf{b}}_k, \qquad k = 1, \dots, T, \qquad \hat{\mathbf{U}} = \mathbf{Q}\tilde{\mathbf{U}} \tag{19-10}$$
 
-**物理灵魂与退化验证**：矩阵 $\mathbf{L} = \mathbf{D}_2^\top \mathbf{D}_2$ 的特征向量近似离散余弦基，对应角频率 $\omega_k$ 的特征值按四次方增长（$\mu_k \propto \omega_k^4$）。因此式 `(19-10)` 在频域扮演**四阶蒂霍诺夫低通滤波器**：在 $\mu_k = 0$ 的直流与匀速斜坡模态上零失真放行；在高频抖动模态上，$\lambda_{\mathrm{kin}}\mu_k \mathbf{I}_M$ 强力托底，彻底压住 $\mathbf{A}^\top \mathbf{A}$ 最小奇异值引发的噪声爆炸。
+**物理灵魂与退化验证**：对复指数 $e^{\mathrm{j}\omega_k t}$ 施加二阶差分，得 $\mu_k = |1 - 2e^{-\mathrm{j}\omega_k} + e^{-2\mathrm{j}\omega_k}|^2 = 16\sin^4(\omega_k/2) \approx \omega_k^4$。矩阵 $\mathbf{L} = \mathbf{D}_2^\top\mathbf{D}_2$ 存在二维零空间（$\mu_1 = \mu_2 = 0$，对应常数与线性斜坡），故直流与匀速运动零收缩放行。
+
+高频抖动模态则受四阶蒂霍诺夫项 $\lambda_{\mathrm{kin}}\mu_k \mathbf{I}_M$ 强力托底，压住 $\mathbf{A}^\top\mathbf{A}$ 最小奇异值引发的噪声爆炸。反之，过平滑极限 $\lambda_{\mathrm{kin}} \to \infty$ 会把 $2\text{–}5\ \mathrm{Hz}$ 的正常音节构音轨迹拉平为直线。
 
 实验 `E19-06` 在条件数 $\kappa(\mathbf{A}) = 25.0$、观测噪声 $\sigma = 0.08$ 的四路构音轨迹上求解式 `(19-10)`：无正则反演（$\lambda_{\mathrm{kin}} = 0$）的 RMSE 高达 $0.7590$，引入 $\lambda_{\mathrm{kin}} = 0.35$ 后 RMSE 骤降至 **$0.2640$**（削减 $2.88\times$），KKT 梯度残差仅 $8.56\times 10^{-12}$。
 
@@ -316,6 +328,8 @@ $$\begin{aligned}
 f_{\mathrm{alias}}(f;\,f_s) &= \left|f - f_s\,\operatorname{round}\!\left(\frac{f}{f_s}\right)\right| \in \left[0,\; \frac{f_s}{2}\right]
 \end{aligned} \tag{19-11}$$
 
+为什么高频升调鸟鸣在混叠后会变成“幽灵降调”？对式 `(19-11)` 在奇数奈奎斯特区 $((2m-1)f_s/2,\, m f_s)$ 求导，有 $\mathrm{d}f_{\mathrm{alias}}/\mathrm{d}f = -1$，因此 $8\ \mathrm{kHz}$ 采样会直接把上升的 $4.2 \to 6.2\ \mathrm{kHz}$ 鸟鸣倒翻成下降的 $3.8 \to 1.8\ \mathrm{kHz}$ 假扫频。
+
 因此，现代生物声学基础模型（如 **BirdNET**、**Perch 2.0**）将前端提升至 $32\ \mathrm{kHz}$ 甚至更高采样率、加密频谱分辨率，并常配合**逐通道能量归一化（PCEN）**在每个频带上动态压制野外稳态风噪与雨噪（呼应**图 139(b)**），避免在第一层就永久丢失窄带鸟鸣与海洋动物调制结构。实验 `E19-08` 显示，升级为 $32\ \mathrm{kHz}$ / 256 维前端可将 $6\ \mathrm{kHz}$ 处局部带宽从 $208.44\ \mathrm{Hz}$ 细化至 $82.70\ \mathrm{Hz}$。
 
 ![图82 80 ms 因果流式 ECoG 脑机起音延迟对比及 8 kHz 高频鸟鸣奈奎斯特混叠折叠](../figures/fig82_ch18_neuro_bio_domain_shift.png)
@@ -338,7 +352,9 @@ Perch 2.0 在 **14,597 个物种**上做有监督预训练，并结合自蒸馏�
 
 细粒度模型设定 $16$ 个相等的非零奇异值，有效秩为 $16$。在本次仿真中，未见海洋类群的 5-shot 原型分类准确率由粗粒度的 $55.33\%$ 升至 $98.67\%$，按未舍入结果相差 $43.33$ 个百分点。
 
-地球物种计划的 **NatureLM-audio**（`arXiv:2411.07186`）将微调的 BEATs 编码器接入 Llama-3.1-8B-Instruct，用生物声学、语音与音乐的音频和文本配对训练，再用 `BEANS-Zero` 检验对未见物种的泛化能力。**`BEANS-Next`**（`arXiv:2610.10663`）的[测试集](https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next)包含 45 项任务、37,718 条样本。鸟声基准 **`BirdSet`**（`arXiv:2403.10380`）则用超过 52 万段聚焦录音训练，在 8 个声景数据集上评测。
+地球物种计划的 **NatureLM-audio**（`arXiv:2411.07186`）将微调的 BEATs 编码器接入 Llama-3.1-8B-Instruct，用生物声学、语音与音乐的音频和文本配对训练，再用 `BEANS-Zero` 检验对未见物种的泛化能力。**`BEANS-Next`**（`arXiv:2610.10663`）的[测试集](https://huggingface.co/datasets/EarthSpeciesProject/BEANS-Next)包含 45 项任务、37,718 条样本。
+
+鸟声基准 **`BirdSet`**（`arXiv:2403.10380`）则用超过 52 万段聚焦录音训练，在 8 个野外声景集上评测。聚焦到声景的剧烈域偏移源于四重机制：远场 $1/r^2$ 衰减与大气高频吸收、风雨虫鸣拉低信噪比、多物种同时鸣叫重叠，以及超过 $90\%$ 负帧带来的类别先验漂移。
 
 #### 3. 轴承 BPFO 域偏移反例与 DCASE Task 2 异常检测
 
@@ -352,6 +368,10 @@ Perch 2.0 在 **14,597 个物种**上做有监督预训练，并结合自蒸馏�
 滚动轴承外圈故障频率与高频结构共振包络分析由式 `(19-12)` 锚定（对应实验 `E19-10`）。现代 DCASE 系统则先借 **PANNs**（`1912.10211`）、**Audio-MAE**（`2207.06405`）、**BEATs**（`2212.09058`）与 **EAT**（`2401.03497`）等通用音频编码器抽取帧聚合嵌入 $\mathbf{z} \in \mathbb{R}^{D}$，再在其上构建正则化**马氏距离**或 **PCA-AE** 重构误差分（对应 `E19-11`）：
 
 $$\mathrm{BPFO} = \frac{N_b}{2}\,f_{\mathrm{shaft}}\left(1 - \frac{d_b}{D_p}\cos\phi\right) \tag{19-12}$$
+
+式 `(19-12)` 来自纯滚动运动学：静止外圈线速度 $v_{\mathrm{out}} = 0$，内圈接触点线速度为 $v_{\mathrm{in}} = \pi f_{\mathrm{shaft}}(D_p - d_b\cos\phi)$，保持架公转速度为其均值 $v_{\mathrm{cage}} = \frac{1}{2}v_{\mathrm{in}}$，换算为公转频率 $f_{\mathrm{cage}} = \frac{f_{\mathrm{shaft}}}{2}(1 - \frac{d_b}{D_p}\cos\phi)$ 后再乘 $N_b$ 颗滚珠便得到 BPFO。
+
+该式的物理失效边界在于轻载打滑与非平稳转速，实测频率常产生 $1\%\sim 3\%$ 偏移。解调时对带通信号 $x_{\mathrm{bp}}[n]$ 构造希尔伯特解析信号 $z_a[n] = x_{\mathrm{bp}}[n] + \mathrm{j}\mathcal{H}\{x_{\mathrm{bp}}\}[n]$，取去均值包络 $e[n] = |z_a[n]| - \bar{e}$ 以消除零频直流泄漏，再作 FFT 提取故障谱线。
 
 $$d_M^2(\mathbf{z};\,\boldsymbol{\mu}_{\mathrm{src}}, \boldsymbol{\Sigma}_{\mathrm{src}}) = (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})^\top \bigl(\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I}\bigr)^{-1} (\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}}), \qquad e_{\mathrm{AE}}(\mathbf{z}) = \big\|(\mathbf{I} - \mathbf{V}_r\mathbf{V}_r^\top)(\mathbf{z} - \boldsymbol{\mu}_{\mathrm{src}})\big\|_2^2 \tag{19-13}$$
 
@@ -367,7 +387,7 @@ $$\begin{aligned}
 &= \underbrace{\mathbb{E}\!\left[\boldsymbol{\eta}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\eta}\right]}_{d_{\mathrm{base}}^2} + 2\,\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\underbrace{\mathbb{E}[\boldsymbol{\eta}]}_{\mathbf{0}} + \underbrace{\boldsymbol{\delta}_{\mathrm{dom}}^\top \tilde{\boldsymbol{\Sigma}}_{\mathrm{src}}^{-1}\boldsymbol{\delta}_{\mathrm{dom}}}_{\Delta_{\mathrm{shift}}}
 \end{aligned} \tag{19-14}$$
 
-上式第一项 $d_{\mathrm{base}}^2$ 为源域正常基准分，第三项 $\Delta_{\mathrm{shift}} = \boldsymbol{\delta}_{\mathrm{dom}}^\top (\boldsymbol{\Sigma}_{\mathrm{src}} + \varepsilon \mathbf{I})^{-1}\boldsymbol{\delta}_{\mathrm{dom}}$ 则是域偏移膨胀惩罚项。只要工况偏移在正常方差较小的特征轴上具有非零分量，$\Delta_{\mathrm{shift}}$ 就会急剧放大，把大批目标域正常样本的异常分推高至源域故障样本之上，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。
+上式第一项 $d_{\mathrm{base}}^2$ 为源域基准分，第三项展开至 $\boldsymbol{\Sigma}_{\mathrm{src}}$ 特征基 $\{\mathbf{u}_j, \lambda_j\}$ 上写作 $\Delta_{\mathrm{shift}} = \sum_{j=1}^D (\mathbf{u}_j^\top\boldsymbol{\delta}_{\mathrm{dom}})^2 / (\lambda_j + \varepsilon)$。只要偏移在极小方差特征轴上有分量，分母 $\lambda_j + \varepsilon$ 就会把中等欧氏偏移炸高至 `62.58`，致使共享阈值下的 $\mathrm{pAUC}_{0.1}$ 严重崩盘。
 
 **DCASE 2024–2025（`2406.07250`、`2506.10097`）“First-Shot”赛道**要求模型面对新机器类型时无需逐类调节超参数。下面用一种双中心方法说明怎样利用少量目标域正常样本。源域与目标域各估计一个中心，共用源域协方差，取两个平方马氏距离的较小值。
 
@@ -428,9 +448,9 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 <a name="sec-19-4-1"></a>
 
-### 19.4.1 全章四轴域偏移工程选型与失效边界总表
+### 19.4.1 全章域偏移工程选型与失效边界总表（轴二～轴四）
 
-在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束四条正交域偏移轴打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策：
+在动手运行本章全部 11 道零 GPU 实验之前，先用一张速查表收束轴二～轴四打破的洁净语音假设、一句话可证伪失效边界与经实证验证的工程对策（轴一声调基频与语码转换已移入第 3 章 §3.3.4 与第 5 章 §5.2.5）：
 
 | 域偏移轴 | 打破的洁净成人语音假设 | 一句话可证伪失效边界 | 工程对策与关键技术路线 |
 |---|---|---|---|
@@ -442,7 +462,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 ### 19.4.2 11 道零 GPU 练习（E19-01 ～ E19-11）
 
-本章全部 11 道练习由纯 NumPy 零 GPU 算法核 [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) 驱动，统一实验入口为 [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py)，配套 10 段确定性合成 WAV 由 [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py) 导出并经共享增益清单校验。在仓库根目录运行以下命令即可在 $0.1\ \mathrm{s}$ 内完整复现所有数值结果并核验音频字节摘要：
+本章全部 11 道练习由纯 NumPy 零 GPU 算法核 [`tonal_clinical_bio_toy.py`](../codes/chapters/ch19/core/tonal_clinical_bio_toy.py) 驱动，统一实验入口为 [`chapter19_experiments.py`](../codes/chapters/ch19/chapter19_experiments.py)，配套 10 段确定性合成 WAV（含本章 Groups B–E 试听的 8 段与链接至第 3 章 §3.3.4 的 2 段普通话四声切片）由 [`generate_ch19_audio.py`](../codes/chapters/ch19/examples/generate_ch19_audio.py) 导出并经共享增益清单校验。在仓库根目录运行以下命令即可在 $0.1\ \mathrm{s}$ 内完整复现所有数值结果并核验音频字节摘要：
 
 ```bash
 .venv/bin/python -m codes.chapters.ch19.chapter19_experiments
@@ -454,7 +474,7 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 
 | 练习阶梯 | 题号范围 | 核心训练目标与先修主题 |
 |---|---|---|
-| **[T1 热身] 热身直觉** | [E19-02](#e19-02)、[E19-05](#e19-05) | 跨说话人半音不变性、构音元音三角形与 30 s 截断、ECoG 流式延迟账本 |
+| **[T1 热身] 热身直觉** | [E19-02](#e19-02)、[E19-05](#e19-05) | 构音元音三角形与 30 s 截断、ECoG 流式延迟账本 |
 | **[T2 推导] 手算推导** | [E19-01](#e19-01)、[E19-07](#e19-07)、[E19-08](#e19-08) | 口吃 `erfc` 截断概率、Sylber 2.0 码率账本、梅尔展宽与折叠 |
 | **[T3 实验] 代码实验** | [E19-03](#e19-03)、[E19-04](#e19-04)、[E19-09](#e19-09)、[E19-10](#e19-10) | 设备混杂模拟、呼吸特征探针、Perch 2.0 迁移、BPFO 包络谱 |
 | **[T4 系统] 系统设计** | [E19-06](#e19-06)、[E19-11](#e19-11) | SPARC 病态 Sylvester 平滑反演、DCASE 工况双中心适配与双麦噪声抵消 |
@@ -498,7 +518,7 @@ $$
 
 #### E19-02：`[T1 热身]` 构音障碍元音空间面积塌缩、FCR 抬升与 30 秒截断审计
 
-**题目**：健康成人三角元音 $(F_1, F_2)$ 共振峰取 `/a/(730, 1090)`、`/i/(270, 2290)` 与 `/u/(300, 870)`（单位 $\mathrm{Hz}$）；中重度构音障碍患者集中化为 `/a/(580, 1260)`、`/i/(380, 1790)` 与 `/u/(400, 1140)`（单位 $\mathrm{Hz}$）。
+**题目**：健康成人三角元音 $(F_1, F_2)$ 共振峰取 `/a/(730, 1090)`、`/i/(270, 2290)` 与 `/u/(300, 870)`（单位 $\mathrm{Hz}$）；本题采用略宽于 §19.1.2 重度样例的中度构音障碍三角，集中化为 `/a/(580, 1260)`、`/i/(380, 1790)` 与 `/u/(400, 1140)`（单位 $\mathrm{Hz}$）。
 
 （1）按式 `(19-3)` 计算两者的元音空间面积（VSA）、塌缩百分比与共振峰集中化比率（FCR）。（2）对比 $35$ 词句子在健康语速 $140\ \mathrm{WPM}$ 与构音障碍语速 $48\ \mathrm{WPM}$ 下的耗时，以及落入 $30\ \mathrm{s}$ 固定编码窗时的截断比例。
 
@@ -647,7 +667,7 @@ $$
 <summary>💡 提示</summary>
 
 - **解题抓手**：条件数 $\kappa(\mathbf{A}) = \sigma_{\max} / \sigma_{\min}$；谱解耦式 `(19-10)` 把大规模耦合方程拆成 $T = 50$ 个极小的 $4\times 4$ 对称正定系统，求完再乘回 $\mathbf{Q}$。
-- **常见误区**：推导 `(18-9)→(18-10)` 时忘记对行方程两边转置，或误把 $\mathbf{D}_2^\top \mathbf{D}_2$ 当成一阶差分。
+- **常见误区**：推导 `(19-9)→(19-10)` 时忘记对行方程两边转置，或误把 $\mathbf{D}_2^\top \mathbf{D}_2$ 当成一阶差分。
 - **动手探究**：思考为何增大 $\lambda_{\mathrm{kin}}$ 过头（如 $\lambda_{\mathrm{kin}} = 100$）反而会让 RMSE 回升——过度四阶低通会把真实的 $4.5\ \mathrm{Hz}$ 构音动作也一并抹平。
 
 </details>
@@ -869,6 +889,8 @@ $$
 
 ## 延伸阅读与核心文献
 
+*注：条目 `#1–#17` 保留为已迁至第 3 章 §3.3.4 与第 5 章 §5.2.5 的轴一声调及语码转换背景文献，条目 `#18` 起对应本章轴二至轴四。*
+
 1. Shen, G., Watkins, M., Alishahi, A., Bisazza, A., & Chrupała, G. (2024). *Encoding of Lexical Tone in Self-Supervised Models of Spoken Language*. `arXiv:2403.16865`.
 2. Tao, D., Tan, D., Yeung, Y. T., Chen, X., & Lee, T. (2024). *ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis*. `arXiv:2406.08989`.
 3. Mentzer, F., Minnen, D., Agustsson, E., & Tschannen, M. (2023). *Finite Scalar Quantization: VQ-VAE Made Simple*. `arXiv:2309.15505`.
@@ -911,3 +933,5 @@ $$
 40. Nishida, T., Harada, N., Niizumi, D., Ohishi, Y., Takeuchi, D., & Yasuda, M. (2024/2025/2026). *DCASE Challenge Task 2: First-Shot and Noise-Aware Unsupervised Anomalous Sound Detection for Machine Condition Monitoring*. `arXiv:2406.07250`; `arXiv:2506.10097`; `arXiv:2606.01578`.
 41. Chen, S., Wu, Y., Wang, C., et al. (2022) & Chen, W., et al. (2024). *BEATs* & *EAT: Self-Supervised Pre-Training with Efficient Audio Transformer*. `arXiv:2212.09058`; `arXiv:2401.03497`.
 42. Qaid, H. A. A. M., Zhang, B., Li, D., Ng, S.-K., & Li, W. (2024). *FD-LLM: Large Language Model for Fault Diagnosis of Machines*. `arXiv:2412.01218`; Liu, J., Peng, D., Wang, H., et al. (2025). *AeroGPT: Leveraging Large-Scale Audio Model for Aero-Engine Bearing Fault Diagnosis*. `arXiv:2506.16225`.
+43. Willett, F. R., Kunz, E. M., Fan, C., et al. (2023). *A high-performance speech neuroprosthesis*. *Nature*, 620, 1031–1036, `doi:10.1038/s41586-023-06377-x`.
+44. Metzger, S. L., Littlejohn, K. T., Silva, A. B., et al. (2023). *A high-performance neuroprosthesis for speech decoding and avatar control*. *Nature*, 620, 1037–1046, `doi:10.1038/s41586-023-06443-4`.

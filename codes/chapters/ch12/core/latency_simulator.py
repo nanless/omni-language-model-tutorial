@@ -4,11 +4,11 @@ Textbook anchors: Chapter 12 (§12.1.1, §12.2.1–§12.2.4, §12.3.3, §12.4.1�
 Equations (12-3)–(12-9) and (12-12)–(12-18).
 
 Epistemic scope:
-  - [Exact Algorithm]: Closed-form shifted log-normal moments (Eq. 12-3, 10-4),
-    preemptive EagerEndOfTurn & clause chunker budgets (Eq. 12-6, 10-7),
+  - [Exact Algorithm]: Closed-form shifted log-normal moments (Eq. 12-3, 12-4),
+    preemptive EagerEndOfTurn & clause chunker budgets (Eq. 12-6, 12-7),
     causal autocorrelation-gated PLC (Eq. 12-8), ITU-T G.711 mu-law companding (Eq. 12-9),
-    NLMS adaptive AEC filter (Eq. 12-12), cascaded & quadratic S2S billing (Eq. 12-13..10-16),
-    and H100 HBM concurrency / self-host breakeven accounting (Eq. 12-17, 10-18).
+    NLMS adaptive AEC filter (Eq. 12-12), cascaded & quadratic S2S billing (Eq. 12-13..12-16),
+    and H100 HBM concurrency / self-host breakeven accounting (Eq. 12-17, 12-18).
   - [Mechanistic Toy]: Monte Carlo V2V tail-amplification simulator (Eq. 12-5),
     WebRTC UDP vs. WebSocket TCP HoL discrete-event transport model (§12.2.1),
     and 3-tap RIR echo-bleed VAD audit proxy for Chromium Bug 687574 (§12.3.3).
@@ -66,7 +66,7 @@ class StageSpec:
 
 
 def analytic_stage_sum_moments(stages: Sequence[StageSpec]) -> dict[str, float]:
-    """[Exact Algorithm] Closed-form mean, variance, std, and sum-of-medians for independent hops (Ch. 12 §12.2.2, Eq. 12-3–10-4)."""
+    """[Exact Algorithm] Closed-form mean, variance, std, and sum-of-medians for independent hops (Ch. 12 §12.2.2, Eq. 12-3–12-4)."""
     if not stages:
         raise ValueError("stages must be non-empty")
     sum_medians = sum(s.median_ms for s in stages)
@@ -90,7 +90,7 @@ def simulate_v2v_latency(
     correlated_jitter_prob: float = 0.0,
     correlated_spike_ms: float = 0.0,
 ) -> dict[str, object]:
-    """[Mechanistic Toy] Simulate end-to-end V2V critical-path latency percentiles across serial hops (Ch. 12 §12.2.2, Eq. 12-3–10-5).
+    """[Mechanistic Toy] Simulate end-to-end V2V critical-path latency percentiles across serial hops (Ch. 12 §12.2.2, Eq. 12-3–12-5).
 
     Why percentiles diverge from sum-of-medians: even independent right-skewed hops push the
     sum's P95/P99 well above sum(P50_i) because P(at least one tail hop) = 1 - (1 - alpha)^M.
@@ -786,7 +786,7 @@ def s2s_quadratic_billing(
     video_tok_per_turn: float = 0.0,
     video_in_price_per_m: float = 1.0,
 ) -> dict[str, float]:
-    """[Exact Algorithm] Multi-turn O(K^2) S2S billing with prompt caching & sliding compression (Ch. 12 §12.4.2, Eq. 12-14–10-16).
+    """[Exact Algorithm] Multi-turn O(K^2) S2S billing with prompt caching & sliding compression (Ch. 12 §12.4.2, Eq. 12-14–12-16).
 
     Why O(K^2) explodes on cache busting: mutating the system prefix or injecting dynamic RAG text
     invalidates KV prefix caching, re-billing the triangular sum K(K-1)/2 of audio history at full rate.

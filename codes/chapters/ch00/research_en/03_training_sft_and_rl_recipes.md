@@ -310,6 +310,8 @@ megatron sft \
 
 Four switches govern MoE stability and speed: `--moe_permute_fusion true` and `--moe_grouped_gemm true` fuse routing with grouped GEMMs, while `--moe_shared_expert_overlap true` hides cross-GPU traffic behind compute. Add `--moe_aux_loss_coeff 1e-3` to prevent audio-token expert collapse, and enable `--cross_entropy_loss_fusion true` to avoid large-vocabulary logit memory spikes.
 
+When scaling this recipe across nodes, satisfy Megatron-Core's `WORLD_SIZE == DP * PP * TP` and `EP` divisibility constraints strictly. Note also that `--sequence_parallel true` requires `TP > 1` (it is a no-op or rejected at `TP=1`), and audio or AV sequences longer than 8k tokens require `--context_parallel_size` to stay within activation VRAM limits.
+
 ### 2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO & 2026 Post-RLVR Recipes (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
 Auditing `swift/rl_core/grpo_algorithm.py`, `swift/rlhf_trainers/grpo_trainer.py`, `swift/megatron/trainers/grpo_trainer.py`, and `swift/ray/megatron/grpo_trainer.py` confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering **GRPO**, **GSPO**, **DAPO**, **Dr. GRPO**, **SAPO**, **CISPO**, **RLOO**, and **REINFORCE++**.
@@ -337,6 +339,8 @@ swift rlhf \
     --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
 ```
 
+> **Batch Divisibility & Talker VRAM Traps**: In GRPO, `NPROC_PER_NODE * per_device_train_batch_size` must be divisible by `--num_generations 8`—here `4 * 2 = 8` processes just one unique prompt per step, so lowering `NPROC_PER_NODE` to `1` or `2` without raising per-device batch size or gradient accumulation crashes training. Also, leaving `ENABLE_AUDIO_OUTPUT=1` during text-output GRPO wastes ~4–6 GiB of Talker VRAM per GPU under ZeRO-2; set it to `0` unless scoring spoken Talker waveforms.
+
 #### Recipe B: GRPO Family Evolution & Policy Switch Map (`[A-Source Verified]` / `[B-Official Docs & Paper]`)
 
 Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches **one specific piece** of standard GRPO in response to **three concrete audio/MoE failure symptoms**:
@@ -360,6 +364,8 @@ The table below maps each variant to its exact flags across `ms-swift`, `verl`, 
 | **Dr. GRPO**<br>`arXiv:2503.20783` | Removes length-normalization and group-std division biases from R1-Zero GRPO | `TRL` `GRPOConfig(loss_type="dr_grpo", scale_rewards=False)` | Mixed short perception and long reasoning audio batches |
 | **SAPO**<br>`arXiv:2511.20347` | Replaces hard clipping with temperature-controlled smooth soft gating | `ms-swift` `--loss_type sapo` (paired with colocated vLLM `sleep_level=1`) | Smooth, low-variance policy updates on sparse MoE backbones |
 | **CISPO**<br>`arXiv:2506.13585` | Clips IS weights directly instead of objective ratios so rare reflection tokens keep gradients | Custom or `verl` IS-weight clip hook preserving low-probability tokens | Multi-step acoustic reasoning and complex tool-call recovery |
+
+> **Why Is GSPO's Clip 500× Tighter Than PPO/DAPO?** GSPO clips the length-normalized sequence geometric mean $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$, so a `3e-4` per-token mean log-ratio shift already equals an $\approx 1.35\times$ sequence-level probability shift across a 1,000-token CoT. Reusing PPO's `0.2` threshold effectively disables clipping and collapses sparse MoE updates.
 
 #### Recipe C: Continuous Flow-Matching RL, Few-Step Distillation & 2026 Post-RLVR Shift (`[B-Official Docs & Paper]`)
 
@@ -423,8 +429,10 @@ import re
 
 
 def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -> float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
+    ps, pe = pred_span
+    gs, ge = gold_span
+    if pe <= ps or ge <= gs:
+        return 0.0  # Reject inverted spans like [2.8, 1.2] instead of silently flipping them to score 1.0
     inter = max(0.0, min(pe, ge) - max(ps, gs))
     union = max(pe, ge) - min(ps, gs)
     return inter / union if union > 1e-6 else 0.0
@@ -434,7 +442,7 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
     fmt_ok = bool(re.fullmatch(r"\s*<think>.*?</think>\s*<answer>.*?</answer>\s*", completion, re.S))
     ans_match = re.search(r"<answer>\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*</answer>", completion)
     tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # Penalize overly long text-proxy traces that dilute acoustic attention
+    # Demo gates on character length; production multilingual plugins should gate on tokenizer token count (chars penalize English ~3x earlier per token than Chinese)
     think_match = re.search(r"<think>(.*?)</think>", completion, re.S)
     len_pen = 0.1 if (think_match and len(think_match.group(1)) > 1600) else 0.0
     return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
@@ -520,6 +528,8 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
     return len(first_batch), cu_seqlens, max_seqlen
 ```
 
+> **Mandatory Per-Segment Position Reset**: Alongside `cu_seqlens`, packed FlashAttention-2 batches must reset `position_ids` (and 3D TMRoPE timestamps) back to `0` at every `cu_seqlens[k]` boundary; otherwise RoPE phases leak across unrelated packed audio clips.
+
 ---
 
 ## 5. Postponed Reference Catalog: `ms-swift` Registry, Nine Training Frameworks & Troubleshooting Matrix
@@ -590,7 +600,7 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ### 5.3 Anti-Forgetting Config Diffs & Multi-GPU Troubleshooting Matrix (`[C-Isolated GPU Recipe]`)
 
-Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) and Chapter 10 `§10.1–11.2`. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
+Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in [Chapter 9](../../../../chapters_en/09_data-engineering-and-multimodal-pretraining.md) `§9.5` and Chapter 10 `§10.1–10.2`. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:
 
 | Engineering Goal | Mechanism & Reference | Direct Config Diff (`ms-swift` / `TRL` / `OpenRLHF`) |
 | :--- | :--- | :--- |

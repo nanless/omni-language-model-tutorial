@@ -4,7 +4,7 @@ Textbook anchors: Chapter 10 (§10.1.2–§10.1.3, §10.2.1–§10.2.3, §10.5.4
 Equations (10-1)–(10-8) and (10-24).
 
 Epistemic scope:
-  - [Exact Algorithm]: Temperature-scaled multi-domain mixing (Eq. 10-2, 11-3),
+  - [Exact Algorithm]: Temperature-scaled multi-domain mixing (Eq. 10-2, 10-3),
     multi-stream masked cross-entropy (Eq. 10-7), Lhotse bucketing vs. FlashAttention
     `varlen` packing & zero cross-example attention leakage (Eq. 10-8), and BF16/AdamW
     distributed VRAM accounting across ZeRO-0/2/3, LoRA & MoE EP (Eq. 10-24).
@@ -12,7 +12,7 @@ Epistemic scope:
     (Eq. 10-1), Emilia-Pipe 6-stage Monte Carlo wild-audio curation funnel (Eq. 10-6),
     and 3-block quadratic cross-modal gradient-norm clipping simulator (§10.5.4).
   - [Stylized Model]: Phenomenological two-state linear-relaxation ODE for Voice Tax
-    text-replay retention dynamics (Eq. 10-4, 11-5).
+    text-replay retention dynamics (Eq. 10-4, 10-5).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _softmax(logits: np.ndarray, axis: int = -1) -> np.ndarray:
 
 
 def temperature_scaled_mix(domain_sizes: np.ndarray, t_mix: float) -> dict:
-    """[Exact Algorithm] Compute temperature-scaled domain sampling probabilities p_d ~ N_d^(1 / T_mix) (Ch. 10 §10.1.3, Eq. 10-2–11-3).
+    """[Exact Algorithm] Compute temperature-scaled domain sampling probabilities p_d ~ N_d^(1 / T_mix) (Ch. 10 §10.1.3, Eq. 10-2–10-3).
 
     Why log-space stabilization: raising billion-token corpus counts directly to (1 / T_mix)
     risks float overflow/underflow at extreme temperatures; subtracting max(ln N_d / T_mix) is exact.
@@ -87,7 +87,7 @@ def voice_tax_replay_retention(
     gamma_restore: float = 0.0060,
     gamma_audio: float = 0.0048,
 ) -> dict:
-    """[Stylized Model] Closed-form two-state continual-pretraining forgetting vs. text-replay ODE (Ch. 10 §10.1.3, Eq. 10-4–11-5).
+    """[Stylized Model] Closed-form two-state continual-pretraining forgetting vs. text-replay ODE (Ch. 10 §10.1.3, Eq. 10-4–10-5).
 
     Phenomenological relaxation model capturing the empirical Pareto knee around rho_txt ~ 0.3–0.5:
         dr_txt/ds = -gamma_forget * (1 - rho) * (r_txt - r_min)

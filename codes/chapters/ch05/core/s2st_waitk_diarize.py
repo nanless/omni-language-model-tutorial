@@ -1,11 +1,11 @@
 """Chapter 5 pure-NumPy core for simultaneous speech translation & speaker intelligence.
 
 Textbook Anchors:
-- Ch 05 §5.3.2, Eq. (5-16)–(5-17): Wait-k policy schedule and AL_hyp / AL_ref / LAAL [Exact Algorithm]
-- Ch 05 §5.3.3, Eq. (5-18): Singularity-free EMMA monotonic expected attention [Exact Algorithm]
-- Ch 05 §5.4.1, Eq. (5-19)–(5-20): Cosine SV, AAM-Softmax (ArcFace) & EER/minDCF [Exact Algorithm]
-- Ch 05 §5.4.2, Eq. (5-21): Exact factorial PIT BCE loss & 3-term diarization DER [Exact Algorithm]
-- Ch 05 §5.4.3, Eq. (5-22)–(5-23): SOT chronological serialization, cpWER & tcpWER [Exact Algorithm]
+- Ch 05 §5.3.2, Eq. (5-18)–(5-19): Wait-k policy schedule and AL_hyp / AL_ref / LAAL [Exact Algorithm]
+- Ch 05 §5.3.3, Eq. (5-20): Singularity-free EMMA monotonic expected attention [Exact Algorithm]
+- Ch 05 §5.4.1, Eq. (5-21)–(5-22): Cosine SV, AAM-Softmax (ArcFace) & EER/minDCF [Exact Algorithm]
+- Ch 05 §5.4.2, Eq. (5-23): Exact factorial PIT BCE loss [Exact Algorithm]
+- Ch 05 §5.4.3, Eq. (5-24)–(5-25): SOT chronological serialization, 3-term diarization DER, cpWER & tcpWER [Exact Algorithm]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def wait_k_read_write_schedule(
 ) -> dict:
     """[Exact Algorithm] Deterministic Wait-k READ/WRITE policy schedule (Ma et al., STACL).
 
-    Textbook anchor: Ch 05 §5.3.2, Eq. (5-16) (E05-12).
+    Textbook anchor: Ch 05 §5.3.2, Eq. (5-18) (E05-12).
     Target token t in {1, ..., tgt_len} attends to source prefix g(t) = min(t + k - 1, src_len).
     """
     if src_len < 1 or tgt_len < 1 or k < 1:
@@ -64,7 +64,7 @@ def compute_al_laal(
 ) -> dict[str, float | int]:
     """[Exact Algorithm] Compute exact AL_hyp, AL_ref, and Length-Adaptive Average Lagging (LAAL).
 
-    Textbook anchor: Ch 05 §5.3.2, Eq. (5-17) (E05-13).
+    Textbook anchor: Ch 05 §5.3.2, Eq. (5-19) (E05-13).
     References:
     - Ma et al. (2019, STACL): gamma_hyp = |y| / |X| (vulnerable to under-generation -> AL_hyp < 0).
     - SimulEval (2020): gamma_ref = |y*| / |X| (vulnerable to over-generation -> AL_ref < 0).
@@ -111,7 +111,7 @@ def compute_al_laal(
 def emma_monotonic_expected_alpha(p_stop: np.ndarray) -> dict[str, np.ndarray | float]:
     """[Exact Algorithm] Singularity-free MMA / EMMA expected monotonic attention distribution.
 
-    Textbook anchor: Ch 05 §5.3.3, Eq. (5-18) (E05-14).
+    Textbook anchor: Ch 05 §5.3.3, Eq. (5-20) (E05-14).
     Given Bernoulli write probabilities p_{i,j} in [0, 1] of shape (I, J),
     defines q_{i,j} = alpha_{i,j} / p_{i,j} to avoid 0/0 division when p_{i,j} == 0:
         q_{i,0} = alpha_{i-1,0}  (with alpha_{0,0} = 1 for i=0 init),
@@ -171,7 +171,7 @@ def aam_softmax_loss(
 ) -> dict[str, float | np.ndarray]:
     """[Exact Algorithm] Additive Angular Margin Softmax (ArcFace / AAM-Softmax, Deng et al. 1801.07698).
 
-    Textbook anchor: Ch 05 §5.4.1, Eq. (5-19) (E05-15).
+    Textbook anchor: Ch 05 §5.4.1, Eq. (5-21) (E05-15).
     embeddings: (N, D), weights: (C, D), labels: (N,) in [0, C-1].
     Replaces target logit s * cos(theta_y) with s * cos(theta_y + m).
     At margin=0.0, degenerates identically to scaled cosine Softmax.
@@ -225,7 +225,7 @@ def compute_eer_and_mindcf(
 ) -> dict[str, float]:
     """[Exact Algorithm] Equal Error Rate (EER) and Minimum Detection Cost Function (minDCF).
 
-    Textbook anchor: Ch 05 §5.4.1, Eq. (5-20) (E05-15).
+    Textbook anchor: Ch 05 §5.4.1, Eq. (5-22) (E05-15).
     Decision rule: accept iff score >= threshold.
     - P_fa(theta) = fraction of non-target scores >= theta.
     - P_fr(theta) = fraction of target scores < theta.
@@ -282,7 +282,7 @@ def pit_binary_cross_entropy(
 ) -> dict:
     """[Exact Algorithm] Permutation Invariant Training (PIT) BCE loss over all S! permutations.
 
-    Textbook anchor: Ch 05 §5.4.2, Eq. (5-21) (E05-16).
+    Textbook anchor: Ch 05 §5.4.2, Eq. (5-23) (E05-16).
     preds, targets: shape (T, S), with preds in (0, 1) and targets in {0, 1}.
     Also returns naive fixed-order BCE loss to contrast permutation collapse.
     """
@@ -322,7 +322,7 @@ def compute_der(
 ) -> dict[str, float | list[int]]:
     """[Exact Algorithm] Diarization Error Rate (DER) with optimal 1-to-1 speaker mapping.
 
-    Textbook anchor: Ch 05 §5.4.2 (E05-17).
+    Textbook anchor: Ch 05 §5.4.3, Eq. (5-25) (E05-17).
     ref_active: (T, S_ref) binary activity matrix.
     hyp_active: (T, S_hyp) binary activity matrix.
     DER = (Missed + FalseAlarm + SpeakerConfusion) / TotalRefSpeech.
@@ -385,7 +385,7 @@ def format_sot_sequence(
 ) -> list[str]:
     """[Exact Algorithm] Serialized Output Training (SOT, Kanda et al. arXiv:2003.12687) chronological serialization.
 
-    Textbook anchor: Ch 05 §5.4.3, Eq. (5-22) (E05-18).
+    Textbook anchor: Ch 05 §5.4.3, Eq. (5-24) (E05-18).
     utterances: list of (start_time_s, speaker_id, word_list).
     Orders utterances by start_time_s and joins with <sc> delimiter + <eos>.
     """
@@ -444,7 +444,7 @@ def _time_constrained_edit_distance(
     hyp_timed: list[tuple[str, float]],
     collar_s: float,
 ) -> int:
-    """[Exact Algorithm] Levenshtein DP with infinite match/sub cost when |t_ref - t_hyp| > collar_s (Eq. 5-23)."""
+    """[Exact Algorithm] Levenshtein DP with infinite match/sub cost when |t_ref - t_hyp| > collar_s (Eq. 5-25)."""
     n = len(ref_timed)
     m = len(hyp_timed)
     inf = 10**9
@@ -477,7 +477,7 @@ def compute_tcpwer(
 ) -> dict[str, float | int]:
     """[Exact Algorithm] Time-constrained minimum-permutation WER (tcpWER, MeetEval arXiv:2307.11394).
 
-    Textbook anchor: Ch 05 §5.4.3, Eq. (5-23) (E05-18).
+    Textbook anchor: Ch 05 §5.4.3, Eq. (5-25) (E05-18).
     Eliminates cpWER's loophole of matching identical words uttered far apart in time.
     """
     ref_keys = sorted(ref_timed_by_spk.keys())

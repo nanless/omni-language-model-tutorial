@@ -32,8 +32,8 @@ Before opening a terminal, try two zero-install single-file browser labs and the
 3. **4 Featured A/B Failure Contrasts**: Open the [online showcase](https://nanless.github.io/omni-language-model-tutorial/site_en/#course-cases) or local [`site_en/index.html#course-cases`](../site_en/index.html#course-cases). Export gain is locked equally inside every pair so four production failures stand out immediately:
    - **Case 01 (Ch. 3)**: Gluing 0.16 s streaming chunks end-to-end produces sharp seam pops (click ratio measures boundary spikes: `57.38`); blending seams with a complementary crossfade (Hann OLA, where adjacent window weights sum to 1) lowers clicks to `3.06` (`18.7×` smoother).
    - **Case 02 (Ch. 11, headphones recommended)**: Left ear = you, right ear = assistant. Hear a polite 320 ms "uh-huh" stay smoothly in `DUAL` mode without stopping, versus a real barge-in where the assistant yields within `150 ms`.
-   - **Case 03 (Ch. 13)** This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. With 4-bit internals, compare 4/4 to 4/32 (14.62 dB). With 8-bit internals, compare 8/4 (12.33 dB) to 8/32. The tail includes several operations.
-   - **Case 04 (§3.3.4)** Listen for the missing pitch cue. The simulation keeps the vowel formants of Mandarin `/ma/` while setting the fundamental frequency of all four tones to `192 Hz`.
+   - **Case 03 (Ch. 13)**: This vocoder simulation changes both internal and tail precision. On the same five syllables (Snake coefficient 5), SI-SDR rises from 10.10 dB at 4/4 bits to 38.63 dB at 8/32 bits. Higher is closer to the reference after gain alignment. With 4-bit internals, compare 4/4 to 4/32 (14.62 dB). With 8-bit internals, compare 8/4 (12.33 dB) to 8/32. The tail includes several operations, so the two audition clips alone cannot isolate the final layer.
+   - **Case 04 (Ch. 3 §3.3.4)**: Listen for the missing pitch cue. The simulation keeps the vowel formants of Mandarin `/ma/` while setting the fundamental frequency of all four tones to `192 Hz`.
 
 ### Step 2: Know the 5 Top Folders & Install Zero-GPU Python in 5 Minutes
 
@@ -120,7 +120,7 @@ $$
 
 For $Q \in \{1, 2, 4, 8\}$, bitrates should equal **$0.15$, $0.30$, $0.60$, and $1.20\ \mathrm{kbps}$**, while the nominal token hop at $50\ \mathrm{Hz}$ stays a constant **$20.0\ \mathrm{ms}$** regardless of $Q$. Compared to raw $16$-bit PCM at $16\ \mathrm{kHz}$ ($256\ \mathrm{kbps}$, theoretical full-scale SQNR $\approx 98.09\ \mathrm{dB}$), $1.20\ \mathrm{kbps}$ represents over $200\times$ compression.
 
-With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms). Subsequent groups advance by 20 or 80 ms (`frame_buf_ms`). The script centers the entire retained sequence and fits its codebooks offline. Neither interval measures time to the first audible reply.
+With no padding, the first group of $P$ frames spans $400+(P-1)\times160$ samples. At 16 kHz, groups of two and eight require 560 and 1520 samples (35 and 95 ms), while later groups advance by 20 or 80 ms (`frame_buf_ms`). Across all $40{,}960$ samples, unpadded valid STFT yields $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ frames (2 fewer than nominal 256), giving $254 / 2 = 127$ pooled tokens. Because centering and codebook fitting run offline, neither interval measures time to the first audible reply.
 
 3. **Cascaded vs. native full-duplex TTFA budget**: A classic cascade waits serially across silence endpointing ($300\ \mathrm{ms}$), ASR finalization ($200\ \mathrm{ms}$), LLM first token ($350\ \mathrm{ms}$), TTS first packet ($220\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$), totaling $1150\ \mathrm{ms}$. For the first packet, add causal codec frames ($80\ \mathrm{ms}$), dual-stream stepping ($100\ \mathrm{ms}$), causal vocoding ($60\ \mathrm{ms}$), and network buffering ($80\ \mathrm{ms}$) for $320\ \mathrm{ms}$:
 
@@ -322,7 +322,7 @@ Starting from your original `first_omni_lab.py` each time, edit **one parameter 
 #### Experiment C: Drop One Bit Per Stage (`bits = 3` → `bits = 2`)
 
 - **What you see**: Codebook size halves from $K=8$ to $K=4$; at $Q=8$, bitrate drops one-third (`1.20` → `0.80 kbps`) and SNR falls `-2.98 dB` (`15.19` → `12.21 dB`); at $Q=1$, SNR drops from `6.86` to `3.71 dB`.
-- **Why it matters**: Removing a single bit halves available centroids $V_q = 2^b$, sharply coarsening stage-1 semantic clustering (see [Ch. 0 §0.3](00_math-foundations.md#sec-0-3) and [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)).
+- **Why it matters**: Removing a single bit halves available centroids $V_q = 2^b$, sharply coarsening stage-1 semantic clustering (see [Ch. 3 §3.1](03_neural-codecs-tokenizers.md#sec-3-1)).
 
 #### Experiment D: Lengthen Silence Hangover (`vad_eot = 300.0` → `vad_eot = 700.0`)
 
@@ -333,14 +333,14 @@ Starting from your original `first_omni_lab.py` each time, edit **one parameter 
 
 ## 3. Pick Your Study Track & Verify Your Workbench
 
-Core prerequisites progress strictly linearly inside [Chapter 0](00_math-foundations.md) (**Gate 1A → 1B → 2a → 2b**, zero forward jumps). Specialized **Gate 3** proofs live in [Appendix C](22_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
+Core prerequisites follow three tiers: **Gate 1A → 1B** progress strictly linearly inside [Chapter 0](00_math-foundations.md) with zero forward jumps, while **Gate 2a → 2b** are derived just in time in Chapters 3–6 (indexed in [Ch. 0 §0.3.1](00_math-foundations.md#sec-0-3-1)). Specialized **Gate 3** proofs live in [Appendix C](22_appendix-advanced-math.md)—skip them on your first pass and consult on demand.
 
-Pick one of the four canonical site-wide tracks (**Tracks A–D**) below; detailed week-by-week sequences and dual-background fast-tracks live in [Section 3 of Overview & Navigation](00_overview.md):
+Pick one of the four canonical site-wide tracks (**Tracks A–D**) below; detailed week-by-week sequences and dual-background fast-tracks live in [Section 3 of Overview & Navigation](00_overview.md#sec-3):
 
 | Study Track | Time Budget | Recommended Starting Spine | What You Will Build |
 |---|---|---|---|
 | **Track A · Weekend Architecture Sprint** | `6–8 hours` | Gate 1A → Ch. 1, 11–12, §9.2, Ch. 14 | Six paradigms, latency/cost math & red lines |
-| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A–2b → Ch. 0–13 + §3.3.4 + §5.2.5 + HB-07 | Full core mastery & a live Voice Agent |
+| **Track B · Core Algorithms & Voice Agent Spine** | `~6 weeks` | Gates 1A–2b → Ch. 0–14 + §3.3.4 + §5.2.5 + §5.3 + HB-07 | Full core mastery & a live Voice Agent |
 | **Track C · DSP & LLM Background Fast-Track** | `2–4 weeks` | Skip familiar basics via [Overview §3](00_overview.md#sec-3) | Close acoustic or LLM blind spots fast |
 | **Track D · Frontier Research & Capstone Deployment** | `10–14 weeks` | Track B + App. C Gate 3 + Ch. 15–19 + 8 HBs | Gate 3 proofs, frontiers & GPU runs |
 
@@ -364,7 +364,7 @@ Check four quick landmarks on your first run:
 
 - **`first_omni_lab`** prints 127 frames at 50 Hz and a 35 ms first group. Add `--pool 8` for 31 frames at 12.5 Hz and a 95 ms first group.
 - **`quickstart_demo` (Figure 0 source)**: Prints `40960` waveform samples, 25 Hz frames `shape=(63, 40)`, $Q=1\text{–}4$ Mel SNR rising `3.35` → `9.43 dB`, and cascaded `1150 ms` vs. full-duplex `320 ms` (`3.59×`).
-- **`chapter00_exercises` (8 Chapter 0 problems)**: Exits with code `0`, prints `65.0184 / 137.2656 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors near $10^{-16}$.
+- **`chapter00_exercises` (8 Chapter 0 problems)**: Exits with code `0`, prints `65.0184 / 137.2656 dB` for `E00-01`, and confirms double-precision STFT and RoPE reconstruction errors below $10^{-13}$.
 - **`unittest` (cross-chapter test suite)**: Ends with `OK`, confirming all 36 pure-NumPy teaching kernels and cross-chapter checks pass. For full site/PDF rebuilds or repository automation commands, see [`scripts/README_EN.md`](../scripts/README_EN.md).
 
 Indexes for all 338 exercises, 112 WAV clips, and 6 browser labs live in [HB-05 Exercises & Audio Manual](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md), and all 8 source handbooks are indexed in [HB-00](../codes/chapters/ch00/research_en/README.md).

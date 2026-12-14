@@ -669,7 +669,6 @@ def toc_label(title: str) -> str:
     return re.sub(r"E[0-9]{2}-[0-9]{2}", protect, title)
 
 
-HTML_CODE_RE = re.compile(r"<(pre|code|script|style)\b[^>]*>.*?</\1>", re.S | re.I)
 A_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=)(["\'])([^"\']+)\2', re.S | re.I)
 PER_CHAPTER_NAV_BQ_RE = re.compile(
     r"<blockquote>\s*<p>(?:(?!</p>).)*(?:前篇：.*?后篇：|Previous:.*?Next:).*?</p>\s*</blockquote>",

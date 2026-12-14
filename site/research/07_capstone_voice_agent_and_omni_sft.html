@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html" class="active">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -610,6 +610,7 @@ MCP_SERVER_URL=http://127.0.0.1:8765/mcp
 EOF
 </code></pre>
 <h3 id="sec-2-2">2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>外部 API 调用通常耗时 1～4 秒。下方 <code>voice_agent_mcp.py</code> 串联 WebRTC、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、§2.3 的 <code>PhantomRollbackController</code> 与异步 Remote MCP。</p>
 <p>先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。</p>
 <p>接线示例需要适配器。生成回复时分配唯一 <code>item_id</code>，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 <code>played_ms</code>。播放端也要拦截过期的 <code>filler_generation</code>。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
@@ -849,6 +850,9 @@ async def main() -&gt; None:
 if __name__ == &quot;__main__&quot;:
     asyncio.run(main())
 </code></pre>
+<blockquote>
+<p><strong>Pipecat 帧流适配与时间戳截断说明</strong>：在上方 <code>main()</code> 拓扑中，<code>BargeInFenceProcessor</code> 位于 <code>llm</code> 上游，因此可第一时间拦截 <code>StartInterruptionFrame</code> 与入队垫话，但看不到 <code>llm</code> 下游流式吐出的 <code>LLMTextFrame</code> 回复分片，且 <code>agg.assistant()</code> 位于 <code>transport.output()</code> 之后。生产落地须在 <code>llm</code> 与 TTS 之间挂载下游回复组装拦截器，把分片聚合为带唯一 <code>item_id</code> 的整轮记录后再登记回滚；同时优先采用 TTS 返回的词级时间戳，而非简单按字符数比例估算，避免中英混说或语速波动导致截断漂移。</p>
+</blockquote>
 <h3 id="sec-2-3">2.3 幻影上下文回滚与客户端 AEC / 打断闭环（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h3>
 <p>流式 TTS 以 $\mathrm{RTF}_{\mathrm{tts}} = 0.15$ 超前合成时，0.90 s 处打断会留下 $\rho_{\mathrm{phantom}} = 85\%$ 未播幻影文本（第 12 章 §12.3.2、<code>E21-09</code> / CLI <code>E21-05</code>）。将下方模块保存为 <code>phantom_rollback.py</code>（供 §2.2 导入），也可直接在根 <code>.venv</code> 零依赖执行 <code>python phantom_rollback.py</code> 验收回滚载荷：</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Client-playback-synced Phantom Context Rollback (`phantom_rollback.py`).&quot;&quot;&quot;
@@ -957,6 +961,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
 <p>客户端封堵三类回声陷阱（JS 源码见 <a href="04_serving_edge_and_voice_agents.html">HB-04</a> §7.3）：<strong>Chromium Bug 687574</strong> 经 <code>MediaStreamAudioDestinationNode</code> 接隐藏且 <code>muted=false</code> 的 <code>&lt;audio&gt;</code> 恢复 AEC3 参考；<strong>iOS</strong> 设 <code>.playAndRecord</code> + <code>.voiceChat</code> + <code>.defaultToSpeaker</code> 并前 1.5 s 渐强；<strong>蓝牙 HFP</strong> 切 8 kHz CVSD 时重标定 VAD 底噪并切窄带 ASR。</p>
 <h3 id="sec-2-4">2.4 双声道取证、四层 QA 与前缀缓存核账（<code>[C-隔离环境复现配方]</code>）</h3>
+<p>服务端日志看不到下行传输与客户端播放缓冲。需在端侧录制双声道音频（<code>Ch0=用户上行</code>，<code>Ch1=助手下行</code>），并运行下方 Tier-0 CPU 审计脚本（已装 <code>soundfile</code> 时优先调用，否则回退标准库 <code>wave</code>）。</p>
 <p>用 20 ms 帧对齐上行消回声后麦克风和下行播放两路。每个非回馈语段需要一次独立响应。教学例按先后顺序消耗回复起点，超过 2500 ms 的间隔仍计入样本并阻止放行，缺失回复同样阻止放行。先按线性插值对未舍入间隔求分位，再逐项判定。空值表示未测。时长启发式无法识别意图或并发任务归属，实机需用标注事件复核。</p>
 <p>在已知用户静默且远端单讲的窗口内，另录同步、同增益的消除前麦克风回声。播放功率与残余功率比还含声路衰减。示例的消除前后幅度为 0.096 和 0.008，ERLE 为 20 log10(12)，约 21.58 dB。缺参照、残余静音或无有效窗时保留未验证状态。</p>
 <p>分别记录合成检查、实机回放、真人会话和辅助技术。每次登记输入、设备与声路、采样率、时钟、预热、网络、事件数、故障数与未测项。真人测试先获同意，仅留必要记录，指定删除责任人和期限。下例仅报告合成数据，两个交接点不足以推断线上尾延迟。</p>
@@ -1246,6 +1251,9 @@ if __name__ == &quot;__main__&quot;:
     assert not audit_samples(stereo, 16000, demo_usage, 1.0, windows)[&quot;passed&quot;]
     print(json.dumps(report, indent=2))
 </code></pre>
+<blockquote>
+<p><strong>重叠语音 <code>300～400 ms</code> 盲区提醒</strong>：在 <code>audit_samples</code> 中，时长落在 <code>300～400 ms</code> 开区间内的重叠用户语音既不触发 <code>is_backchannel</code>（<code>150～300 ms</code>），也不触发 <code>is_true_barge_in</code>（<code>&gt;= 400 ms</code>），因此不会计入回馈词误停或真打断停播统计，但仍会写入 <code>user_ends</code> 并要求 <code>handoff_gate</code> 匹配一次新回复。生产 QA 应对该灰区单独落盘并结合意图标签复核，避免仅靠时长阈值造成假阴性。</p>
+</blockquote>
 <p>将脚本接入四层 QA：Tier 1 每次 PR（<code>&lt; 30 s</code>）单测回滚与围栏；Tier 2 每夜用 WAV + 本地 Kokoro/Moonshine 跑 <code>pytest-timeout</code>；Tier 3 发版前注 <code>tc netem</code> 2%～5% 丢包分测回馈词与真打断；Tier 4 线上对齐双声道、OTel 与 <code>cached_tokens</code>。</p>
 <h3 id="sec-2-5">2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）</h3>
 <p>将下方代码保存为 <code>tier0_ws1_dry_run.py</code>，在根 <code>.venv</code> 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。</p>
@@ -1404,7 +1412,7 @@ if __name__ == &quot;__main__&quot;:
 </tr>
 <tr>
 <td style="text-align: left;">打断后下一轮助手坚称念完或旧 MCP 结果插播</td>
-<td style="text-align: left;">核对 <code>BargeInFenceProcessor</code> 是否位于 <code>agg.user()</code> 之后、是否把客户端 <code>played_ms</code> 传入 <code>on_user_barge_in</code> 并同步递增 <code>fence.gen</code></td>
+<td style="text-align: left;">核对 <code>BargeInFenceProcessor</code> 拦截与 <code>llm</code> 下游回复组装器是否正确绑定 <code>item_id</code>、是否把客户端 <code>played_ms</code> 或 TTS 词级时间戳传入 <code>on_user_barge_in</code> 并同步递增 <code>fence.gen</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">多轮账单飙升且 <code>cache_hit_ratio &lt; 0.80</code></td>
@@ -1681,6 +1689,9 @@ ENABLE_AUDIO_OUTPUT=0 CUDA_VISIBLE_DEVICES=0 swift sft --config qwen25_omni_bili
 swift export --adapters output/qwen25_omni_bilingual_lora/checkpoint-best \
   --merge_lora true --output_dir output/qwen25_omni_merged
 </code></pre>
+<blockquote>
+<p><strong>版本子目录解析与 Talker 权重回拼桥接</strong>：第一，<code>ms-swift</code> 默认把检查点写入带版本前缀的子目录（如 <code>output/stage1_aligner/v0-*/checkpoint-N</code>），不会自动生成 <code>checkpoint-best</code>，进入 Stage 2 YAML 或执行 <code>swift export --adapters</code> 前须先解析实际最优目录或建立软链。第二，因 Stage 1/2 均导出 <code>ENABLE_AUDIO_OUTPUT=0</code>，导出的 <code>output/qwen25_omni_merged</code> 仅含 Thinker 权重、未含 Talker 与 Token2Wav 分片（见 <a href="03_training_sft_and_rl_recipes.html">HB-03</a> §2.4）；若要在 §3.4 以 <code>vllm serve --omni</code> 启用全双工语音输出，须先把原基座 <code>Qwen/Qwen2.5-Omni-7B</code> 的 Talker 与 Token2Wav 权重回拼进合并目录，否则仅能以纯 Thinker 文本理解模式部署。</p>
+</blockquote>
 <p>用下方验证脚本核对双语 MER 提升与纯文本留存（要求文本退化 <code>&lt;= 1.5 pp</code>）：</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 2: Post-SFT bilingual MER &amp; text-replay retention validator.&quot;&quot;&quot;
 from __future__ import annotations
@@ -1928,7 +1939,7 @@ if __name__ == &quot;__main__&quot;:
     print(json.dumps({&quot;passing_candidate&quot;: verdict_ok, &quot;blocked_candidate&quot;: verdict_bad}, indent=2))
 </code></pre>
 <h3 id="sec-3-4">3.4 生产量化部署：云端 FP8 服务与端侧回退（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动：</p>
+<p>通过审计后，云端仅对 Thinker 线性层启用 FP8（音频塔与声码器末层保 BF16/FP16），并配端侧回退应对公网抖动；若启用下方 <code>--omni</code> 语音输出，确认 <code>output/qwen25_omni_merged</code> 已按 §3.2 桥接说明回拼基座 Talker 与 Token2Wav 分片（仅需文本理解时移除 <code>--omni</code> 即可）：</p>
 <pre><code class="language-bash"># 云端 A：vLLM-Omni FP8 服务 + Prometheus SLO 探测（TTFA p95 &gt; 400 ms 告警）
 CUDA_VISIBLE_DEVICES=0 vllm serve output/qwen25_omni_merged \
   --omni --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --port 8091
@@ -1973,6 +1984,10 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
 <tr>
 <td style="text-align: left;">红线 4 亮红灯（<code>ser_drop_pp &gt; 2.0</code> 或声码器蜂鸣）</td>
 <td style="text-align: left;">核对量化范围是否误将声码器末层压至 <code>INT4</code>（须保 <code>FP16</code>/<code>FP32</code>）或对连续音频编码器启了 <code>W4A4</code>（可用 Lab 6 面板 <code>6A</code> 对照）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>swift export</code> 找不到 <code>checkpoint-best</code> 或 <code>vllm serve --omni</code> 缺 Talker 报错</td>
+<td style="text-align: left;">先解析 <code>ms-swift</code> 版本子目录 <code>v0-*/checkpoint-N</code> 并建软链；因训练期设 <code>ENABLE_AUDIO_OUTPUT=0</code> 仅导出了 Thinker，须回拼原基座 Talker/Token2Wav 分片或切回纯 Thinker 文本模式</td>
 </tr>
 <tr>
 <td style="text-align: left;">云端 <code>vllm serve</code> OOM 或 <code>TTFA p95 &gt; 400 ms</code></td>
@@ -2050,7 +2065,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

@@ -1,10 +1,10 @@
 """Chapter 15 SING monaural microstructure, open-fit hearing-aid comb wall, Semantic Hearing & stack selector.
 
 Textbook anchors:
-    - Chapter 15 §15.5.3: SING single-microphone physical microstructure DOA — Eq. (15-19)
-    - Chapter 15 §15.6.2: Open-fit hearing-aid <5 ms comb-filtering wall — Eq. (15-25)–(15-27)
-    - Chapter 15 §15.6.3: Semantic Hearing shared real binaural mask preserving ITF/ILD — Eq. (15-28)–(15-29)
-    - Chapter 15 §15.7:   Hard-constraint front-end x Omni LM architecture selector
+    - Chapter 15 §15.3.3: SING single-microphone physical microstructure DOA — Eq. (15-19)
+    - Chapter 15 §15.4.2: Open-fit hearing-aid <5 ms comb-filtering wall — Eq. (15-25)–(15-27)
+    - Chapter 15 §15.4.3: Semantic Hearing shared real binaural mask preserving ITF/ILD — Eq. (15-28)–(15-29)
+    - Chapter 15 §15.5.1: Hard-constraint front-end x Omni LM architecture selector
 
 Epistemic classification:
     - [Exact Algorithm] `comb_filter_response`, `comb_filter_metrics`, `select_frontend_omni_stack`
@@ -30,7 +30,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# 1. SING (arXiv:2504.08907) Single-Microphone Physical Microstructure (§15.5.3)
+# 1. SING (arXiv:2504.08907) Single-Microphone Physical Microstructure (§15.3.3)
 # ---------------------------------------------------------------------------
 
 
@@ -38,7 +38,7 @@ def sing_microstructure_magnitude(
     freqs_hz: np.ndarray,
     azimuth_deg: float,
 ) -> np.ndarray:
-    """[Mechanistic Toy] Angle-dependent spectral-notch |H_SING(f, phi)| (F,) (§15.5.3, Eq. 15-19).
+    """[Mechanistic Toy] Angle-dependent spectral-notch |H_SING(f, phi)| (F,) (§15.3.3, Eq. 15-19).
 
     Three asymmetric cavity resonances sweep uniquely across [0, 360) deg, breaking both
     left-right and front-back ambiguity with a single monaural microphone.
@@ -66,7 +66,7 @@ def evaluate_sing_monaural_microstructure(
     snr_db: float = 15.0,
     seed: int = 1410,
 ) -> dict:
-    """[Mechanistic Toy] Single-mic microstructure DOA on broadband vs. 8 kHz phone & 1 kHz tone (§15.5.3)."""
+    """[Mechanistic Toy] Single-mic microstructure DOA on broadband vs. 8 kHz phone & 1 kHz tone (§15.3.3)."""
     rng = np.random.default_rng(seed)
     freqs = np.linspace(100.0, 7800.0, 193, dtype=np.float64)     # (F=193,)
     sectors_deg = np.linspace(0.0, 360.0, n_sectors, endpoint=False)  # (S,)
@@ -135,7 +135,7 @@ def evaluate_sing_monaural_microstructure(
 
 
 # ---------------------------------------------------------------------------
-# 2. Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall & Semantic Hearing (§15.6)
+# 2. Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall & Semantic Hearing (§15.4.2–§15.4.3)
 # ---------------------------------------------------------------------------
 
 
@@ -204,7 +204,7 @@ def evaluate_semantic_hearing_binaural_cues(
 ) -> dict:
     """[Mechanistic Toy] Semantic Hearing shared real mask vs. independent per-ear Wiener masks.
 
-    Anchors: Chapter 15 §15.6.3, Eq. (15-28)–(15-29).
+    Anchors: Chapter 15 §15.4.3, Eq. (15-28)–(15-29).
     Proves that applying a shared real mask M_shared[k, l] preserves exact target ITF = S_L / S_R
     (0.0 dB TF-bin ILD error), whereas independent per-ear masks warp interaural level cues.
     """
@@ -295,7 +295,7 @@ def evaluate_semantic_hearing_binaural_cues(
 
 
 # ---------------------------------------------------------------------------
-# 3. End-to-End Front-End x Omni LM Hard-Constraint Stack Selector (§15.7)
+# 3. End-to-End Front-End x Omni LM Hard-Constraint Stack Selector (§15.5.1)
 # ---------------------------------------------------------------------------
 
 
@@ -306,7 +306,7 @@ def select_frontend_omni_stack(
     open_fit_ear: bool,
     offline_corpus_scale: bool = False,
 ) -> dict:
-    """[Exact Algorithm] Deterministic selector pairing acoustic front-ends with Omni LMs (§15.7)."""
+    """[Exact Algorithm] Deterministic selector pairing acoustic front-ends with Omni LMs (§15.5.1)."""
     if open_fit_ear or latency_budget_ms <= 5.0:
         return {
             "stack_id": "ULTRA_LOW_LATENCY_HEARABLE",

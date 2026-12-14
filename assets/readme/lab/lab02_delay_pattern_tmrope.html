@@ -91,7 +91,7 @@
   <header>
     <p class="kicker" data-i18n="kicker">全模态与语音语言模型 · 零安装互动实验室 02</p>
     <h1 data-i18n="title">多码本怎样排布才不会撑爆上下文？</h1>
-    <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算五种多流自回归与音视频同步排布（Flatten 展平 / Parallel 并行 / MusicGen Delay / Moshi RQ-Depth / Qwen3-Omni 3D TMRoPE）。单步推进观察虚线因果箭头、主干步数、首包延迟与 BF16 KV Cache 显存，并开启“关键反例”直击长音频展平灾难。</p>
+    <p class="sub" data-i18n="intro">本实验在浏览器本地实时演算多流自回归与两代 3D TMRoPE 音视频时钟（Flatten / Parallel / MusicGen Delay / Moshi RQ-Depth / Qwen2.5-Omni 40 ms 基准 / Qwen3-Omni 80 ms 交错预设）。单步推进观察因果箭头、主干步数、首包延迟与 BF16 KV 显存，并开启“关键反例”直击展平灾难。</p>
   </header>
 
   <div class="guide-card" aria-label="3 步引导探索" id="guideCard">
@@ -448,7 +448,7 @@ const Lab2 = (function () {
       gKv: "Plain meaning: GPU scratchpad memory for history (smaller = more concurrent users; 0.125 MiB/step GQA-8).",
       mFlops: "Attn FLOPs O(S²)",
       gFlops: "Plain meaning: quadratic self-attention cost (8x length = 64x compute; closer to 1x is cheaper).",
-      step3: "03 / Interactive Multi-Stream Grid & 3D TMRoPE 40 ms Timeline",
+      step3: "03 / Interactive Multi-Stream Grid & 3D TMRoPE Timeline",
       vizDesc: "Interactive 8-frame x 4-codebook schedule window (or 4-second 12.5 Hz audio + 2 fps video 3D TMRoPE clock): filled cells are emitted tokens, terracotta marks the active step, and dashed arrows show exact causal dependencies (red X in Parallel marks broken intra-frame links).",
       c30Title: "30 s Baseline (Active Mode)",
       c600Title: "10 min Scaling (Active Mode)",

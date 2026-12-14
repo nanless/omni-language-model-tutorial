@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html" class="active">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -868,6 +868,7 @@ megatron sft \
     --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct
 </code></pre>
 <p>该配方有四个面向 MoE 全模态的精细开关：<code>--moe_permute_fusion true</code> 与 <code>--moe_grouped_gemm true</code> 融合 token 重排和分组专家乘加；<code>--moe_shared_expert_overlap true</code> 把共享专家计算与跨卡专家通信重叠掩盖；<code>--moe_aux_loss_coeff 1e-3</code> 防止音频 token 全部塌缩进少数专家导致负载失衡；<code>--cross_entropy_loss_fusion true</code> 消除大词表 <code>logits</code> 显存尖峰。</p>
+<p>扩卡改参时还须遵守 Megatron-Core 并行约束：总进程数必须满足 <code>WORLD_SIZE == DP * PP * TP</code> 且与专家并行度 <code>EP</code> 整除对齐；<code>--sequence_parallel true</code> 仅在 <code>TP &gt; 1</code> 时生效，在单路 <code>TP=1</code> 下会被忽略或直接报错；当音频或音视频序列超过 8k token 时，须显式开启 <code>--context_parallel_size</code> 分摊长上下文激活显存。</p>
 <h3 id="sec-2-6">2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h3>
 <p>核验 <code>swift/rl_core/grpo_algorithm.py</code>、<code>swift/rlhf_trainers/grpo_trainer.py</code>、<code>swift/megatron/trainers/grpo_trainer.py</code> 与 <code>swift/ray/megatron/grpo_trainer.py</code>，<code>ms-swift</code> 已将在线强化学习从单机扩展到 Megatron 与 Ray 架构，原生覆盖 <strong>GRPO</strong>、<strong>GSPO</strong>、<strong>DAPO</strong>、<strong>Dr. GRPO</strong>、<strong>SAPO</strong>、<strong>CISPO</strong>、<strong>RLOO</strong> 与 <strong>REINFORCE++</strong> 等策略族。</p>
 <h4 id="h4-配方-a-qwen2-5-omni-7b-多模态-grpo-4-50-g">配方 A：Qwen2.5-Omni-7B 多模态 GRPO（4×50 GiB，ZeRO-2）</h4>
@@ -890,6 +891,9 @@ swift rlhf \
     --system 'examples/train/grpo/prompt.txt' \
     --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
 </code></pre>
+<blockquote>
+<p><strong>组采样整除与显存陷阱</strong>：启动 GRPO 时，全局微批总量 <code>NPROC_PER_NODE * per_device_train_batch_size</code> 必须能被 <code>--num_generations 8</code> 整除——上例 <code>4 * 2 = 8</code> 每步仅对应 1 条独立提示，若缩减至 1 卡或 2 卡而未同步调高单卡样本数或梯度累积步数会直接报错。此外，纯文本输出的推理类 GRPO 若仍保留 <code>ENABLE_AUDIO_OUTPUT=1</code>，ZeRO-2 下每卡会白白多占约 <code>4～6 GiB</code> Talker 显存。</p>
+</blockquote>
 <h4 id="h4-配方-b-一句话看懂-grpo-家族演进与策略开关对照-a-一手源码核验">配方 B：一句话看懂 GRPO 家族演进与策略开关对照（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h4>
 <p>初学者看到 6 个缩写连珠炮般出现容易发怵。其实它们全部源自标准 GRPO 在语音与 MoE 上暴露出的<strong>三个具体现象</strong>，每个改进算法只改了目标函数里的<strong>一小块</strong>：</p>
 <pre><code class="language-text">标准 GRPO 在语音 MoE 上常见的三大故障:
@@ -940,12 +944,15 @@ swift rlhf \
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>为什么 GSPO 的裁剪阈值比 PPO/DAPO 窄 500 倍？</strong> GSPO 裁剪的对象是按序列长度归一化的几何平均比率 $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$：在 1,000 token 的长思维链上，单步平均对数比率偏移 <code>3e-4</code> 就等价于整条序列概率偏移约 <code>1.35×</code>；若沿用 PPO 的 <code>0.2</code>，裁剪门槛将完全失灵并迅速拖垮 MoE 路由训练。</p>
+</blockquote>
 <h4 id="h4-配方-c-连续流匹配-rl-少步蒸馏协同与-2026-后-rlvr-范式">配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（<code>[B-官方文档与论文]</code>）</h4>
 <p>除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 10 章 <code>§10.4～10.5</code>）：</p>
 <ul>
 <li><strong>连续流匹配在线 RL——<code>Flow-GRPO</code>（<code>arXiv:2505.05470</code>）与 <code>DanceGRPO</code>（<code>arXiv:2505.07818</code>）</strong>：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 <code>F5R-TTS</code> <code>arXiv:2504.02407</code> 底层机理）。</li>
 <li><strong>少步分布匹配蒸馏 + 直接指标 RL——<code>DMOSpeech</code>（<code>arXiv:2410.11097</code>）与 <code>DMOSpeech 2</code>（<code>arXiv:2507.14988</code>）</strong>：先以 <code>DMD2</code> 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。</li>
-<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>（8 项均分 <code>77.97</code>；<code>MMSU 79.03</code>、<code>MMAU 77.90</code>）。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
+<li><strong>后 RLVR 反思与 Rubric 生成式奖励音频 RLHF</strong>：<code>Omni-R1</code>（<code>arXiv:2505.09439</code>）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；<strong><code>Step-Audio-R1.5</code></strong>（<code>arXiv:2604.25719</code>，32B 权重闭源，区别于双脑流式的 <code>Step-Audio-R1.1</code>）进一步揭示<strong>“可验证奖励陷阱”</strong>——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 <strong>Rubric 生成式奖励模型</strong>执行音频 <strong>RLHF</strong>，8 项均分 <code>77.97</code>，含 <code>Big Bench Audio 98.30</code>、<code>MMSU 79.03</code>、<code>MMAU 77.90</code> 与 <code>Audio MC 41.15</code>。配套的 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；<strong><code>Qwen3.5-Omni</code></strong>（<code>arXiv:2604.15804</code>）则以 <strong>ARIA</strong> 自适应速率交错对齐稳定流式语音生成。</li>
 </ul>
 <hr />
 <h2 id="sec-3">3. 分布式多模态 RL：<code>verl</code> 与 <code>verl-omni</code> 配方（<code>[B-官方文档与论文]</code> / <code>[C-隔离环境复现配方]</code>）</h2>
@@ -1024,8 +1031,10 @@ import re
 
 
 def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
+    ps, pe = pred_span
+    gs, ge = gold_span
+    if pe &lt;= ps or ge &lt;= gs:
+        return 0.0  # 拒绝倒序区间 [2.8, 1.2] 被静默翻转后拿到满分
     inter = max(0.0, min(pe, ge) - max(ps, gs))
     union = max(pe, ge) - min(ps, gs)
     return inter / union if union &gt; 1e-6 else 0.0
@@ -1035,7 +1044,7 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
     fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
     ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
     tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # 防止过长无效文本代理思维链稀释声学注意力
+    # 教学骨架按字符数限长；生产多语插件应按实际 tokenizer 的 token 数限长，避免英文早于中文约 3 倍触罚
     think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
     len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
     return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
@@ -1129,6 +1138,9 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
     max_seqlen = int(max(seq_lens))
     return len(first_batch), cu_seqlens, max_seqlen
 </code></pre>
+<blockquote>
+<p><strong>变长打包位置编码重置红线</strong>：除 <code>cu_seqlens</code> 外，送入 FlashAttention-2 变长核的每个分段都必须在 <code>cu_seqlens[k]</code> 边界把 <code>position_ids</code> 与 3D TMRoPE 时间戳显式归零重计；若直接沿整条拼接流递增位置索引，后段样本会继承前段位置偏移并污染跨片段注意力。</p>
+</blockquote>
 <hr />
 <h2 id="sec-5">5. 后置参考字典：<code>ms-swift</code> 注册表、九大训练框架与排障矩阵</h2>
 <p>以下三张字典表汇总上游模型家族注册标识、9 套主流开源训练框架许可边界，以及抗遗忘与多卡训练排障对照，便于选型与排错时随时翻查。</p>
@@ -1325,7 +1337,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
 <h3 id="sec-5-3">5.3 抗遗忘配置增量与多卡排障矩阵（<code>[C-隔离环境复现配方]</code>）</h3>
-<p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> 与第 10 章 <code>§10.1–11.2</code>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
+<p>五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 <a href="../09_data-engineering-and-multimodal-pretraining.html">第 9 章</a> <code>§9.5</code> 与第 10 章 <code>§10.1–10.2</code>。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（工程目标 / 对应机制与论文）"><table>
 <thead>
 <tr>
@@ -1435,7 +1447,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

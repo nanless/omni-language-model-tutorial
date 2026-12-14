@@ -2,12 +2,12 @@
 sub-100 ms speculative memory prefetch, and dual-channel stereo forensics for Ch. 12.
 
 Textbook anchors: Chapter 12 (§12.1.3, §12.3.1–§12.3.2, §12.5.1–§12.5.2),
-Equations (12-1)–(12-2), (10-10)–(12-11), and (12-19)–(12-21).
+Equations (12-1)–(12-2), (12-10)–(12-11), and (12-19)–(12-21).
 
 Epistemic scope:
-  - [Exact Algorithm]: Played-millisecond / Twilio-mark context rollback (Eq. 12-10, 10-11),
+  - [Exact Algorithm]: Played-millisecond / Twilio-mark context rollback (Eq. 12-10, 12-11),
     non-blocking tool scheduling (`INTERRUPT`/`WHEN_IDLE`/`SILENT`, §12.3.1),
-    Gander Cerebellum-Brain 3-primitive TaskLedger & generation fence (Eq. 12-1, 10-2),
+    Gander Cerebellum-Brain 3-primitive TaskLedger & generation fence (Eq. 12-1, 12-2),
     analytical speculative memory prefetch expectation (Eq. 12-19),
     backchannel/barge-in confusion matrix (Eq. 12-20), and edge dual-channel stereo
     referee clock forensics (Eq. 12-21).
@@ -50,7 +50,7 @@ def truncate_context_on_barge_in(
     min_word_coverage: float = 0.5,
     written_indices: Sequence[int] | None = None,
 ) -> dict[str, object]:
-    """[Exact Algorithm] Roll back assistant transcript to what the user acoustically heard (Ch. 12 §12.3.2, Eq. 12-10–10-11).
+    """[Exact Algorithm] Roll back assistant transcript to what the user acoustically heard (Ch. 12 §12.3.2, Eq. 12-10–12-11).
 
     Why needed: TTS runs faster than real time (RTF ~ 0.15), so several seconds of unplayed text
     already sit in the LLM history at barge-in; failing to truncate causes "phantom context" hallucinations.
@@ -113,7 +113,7 @@ def truncate_context_on_barge_in(
 
 
 class PlaybackSyncTracker:
-    """[Exact Algorithm] Tracks faster-than-real-time TTS buffer generation vs. client playout (Ch. 12 §12.3.2, Eq. 12-10–10-11)."""
+    """[Exact Algorithm] Tracks faster-than-real-time TTS buffer generation vs. client playout (Ch. 12 §12.3.2, Eq. 12-10–12-11)."""
 
     def __init__(self, tts_rtf: float = 0.15) -> None:
         if tts_rtf <= 0.0:
@@ -285,7 +285,7 @@ class NonBlockingToolScheduler:
 
 TaskReferenceAction = Literal["change", "stop", "reply"]
 ResolveKind = Literal["target", "ambiguous", "no_such_task", "all"]
-CerebellumControl = Literal["listen", "speak", "interrupt", "tool"]
+CerebellumControl = Literal["listen", "speak", "interrupt"]
 
 
 @dataclass(frozen=True)

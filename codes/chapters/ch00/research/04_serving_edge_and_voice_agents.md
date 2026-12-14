@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/04_serving_edge_and_voice_agents.md)
 
-> **手册定位**：本手册对应正文第 9、10、12 章，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
+> **手册定位**：本手册对应正文第 11～13 章，按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 Serving 与异构量化工程配方 → 后置参考字典与 Voice Agent 生产蓝图”**四步展开，帮助读者打通从本地流式服务到亚 400 ms WebRTC 智能体的完整链路。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部上游仓库与许可边界与 [`SOURCES.lock.json`](../SOURCES.lock.json) 同步。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
 
@@ -226,6 +226,8 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 }
 ```
 
+> **架构与单元边界限制**：`llama_memory_seq_rm` 配合 `llama_memory_seq_add(-n_discard)` 仅适用于纯 RoPE 注意力主干（如 Qwen3-8B），在包含线性注意力或 SSM 递推状态的混合架构（如 Qwen3.5-Omni 的 3:1 Gated DeltaNet）上无法直接局部平移。此外，驱逐区间必须严格对齐完整的 `<unit>...</unit>` 边界，以免截断跨模态起止符导致状态机错位。
+
 ### 3.3 CoreML / ANE 视觉卸载与本地编译配方（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）
 
 核验 `tools/omni/CMakeLists.txt` 与 `tools/omni/coreml/omni_coreml.mm`，在 macOS 编译时传入 `-DENABLE_COREML=ON` 会自动链接 `Foundation`、`CoreML` 与 `Accelerate`（启用 `-fobjc-arc`），将 FP16 视觉模型 `.mlmodelc`（`coreml_minicpmo45_vit_all_f16`）直接卸载至 Apple Neural Engine 执行。
@@ -301,6 +303,8 @@ class TaskLedgerAnatomy:
         return spoken_text
 ```
 
+生产环境中的 `TaskLedger` 在投递前不仅核对 `generation` 相等，还会同步检查任务键是否存在以及终态墓碑标记 `status != "running"`，防止已取消或已结案任务的延迟回调越权触发播报。
+
 26 个 Python 模块的职责分工汇总如下：
 
 | 源码模块 | 核验规模与核心类/函数 | 解决的 Voice Agent 核心痛点 |
@@ -341,7 +345,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ## 5. 云端高并发 Serving、少步流蒸馏与异构量化 CLI（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–12.4` 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
+云端 Serving 与量化异构性的 Roofline 与 SQNR 原理推导由正文第 13 章 `§13.1–13.4` 托管，本节聚焦五大引擎的工程定位对照、直接可执行的启动/量化命令与少步流蒸馏索引。
 
 ### 5.1 五大云端 Serving 引擎架构对照与启动配方（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -367,6 +371,8 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --stage-id 1 --headless \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 ```
+
+> **显存配额与跨阶段互联提醒**：`Qwen3-Omni-30B-A3B` 的 Stage 0 Thinker 仅 BF16 权重即约 `61 GiB`，单卡需至少 `80 GiB` 显存，否则须追加 `--quantization fp8` 或扩至多卡 TP。正式上线时还应通过 `--stage-configs-path` 显式选定 `OmniConnector` 通道（同机选 SHM、跨机选 NCCL），并在切入线上流量前完成 Talker CUDA Graph 预热。
 
 ### 5.2 异构量化守则、命令清单与少步流蒸馏锚点（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
@@ -565,6 +571,8 @@ if __name__ == "__main__":
     agents.cli.run_app(server)
 ```
 
+> **轮次检测冲突警告**：`openai.realtime.RealtimeModel()` 默认启用云端服务端 VAD，而 `MultilingualModel()` 是依赖实时转写文本的端到端轮次检测器。二者直接叠放而不配置 `RealtimeModel(turn_detection=...)` 或未开启 `input_audio_transcription` 实时转写时，双检测器会互相抢占或静默退化为纯 VAD；生产部署应二选一——级联 `STT + LLM + TTS` 路线配 `MultilingualModel()`，或原生 Realtime 路线显式协调服务端 `turn_detection` 参数。
+
 #### 蓝图 B：100% 宽松许可（BSD-2-Clause + MIT）Pipecat + Smart-Turn v3
 
 下方蓝图的帧流向非常清晰：`WebRTC 输入 -> Silero 快速静音初筛 (0.2 s) -> Deepgram STT -> user_agg + Smart-Turn v3 语义判停 -> LLM -> Cartesia TTS -> WebRTC 输出 -> assistant_agg`：
@@ -621,7 +629,7 @@ async def main(room_url: str, token: str):
         OpenAILLMService(api_key=os.getenv("OPENAI_API_KEY"), model="gpt-4o-mini"),
         CartesiaTTSService(api_key=os.getenv("CARTESIA_API_KEY"), voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22"),
         transport.output(),    # 20 ms 音频帧回传 WebRTC 播放（支持打断即时清空）
-        agg.assistant(),       # 仅在输出播放侧记录助手历史，配合打断截断防幻影上下文
+        agg.assistant(),       # 挂在输出节点后记录助手历史，须配合客户端已播时间戳截断防幻影上下文
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -630,6 +638,8 @@ async def main(room_url: str, token: str):
 if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
+
+> **防幻影上下文边界**：在 TTS 合成速率远快于实时（`RTF ~ 0.1`）时，仅靠把 `agg.assistant()` 放在 `transport.output()` 之后仍不足以根除幻影上下文，因为出站 WebRTC 抖动与播放缓冲队列里往往还积压着 1～3 秒尚未真正播出的音频帧。完整的客户端 `played_ms` 精确截断与代际围栏实现见 [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) §2.2–§2.3。
 
 #### 蓝图 C：`Kyutai Unmute`（为任意文本 LLM 赋予低延迟语音外壳）
 
@@ -785,4 +795,4 @@ async def test_barge_in_backchannel_and_generation_fence():
 - Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 12 章（`12_voice-agent-engineering.md`）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md)。
 - 流式 Serving Roofline、少步流蒸馏与异构量化推导：详见正文第 13 章（`13_streaming-serving-edge.md`）。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md)。
-- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E09`、`E10`、`E12` 练习组。
+- 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md) 中的 Lab 4、Lab 6 及 `E11`、`E12`、`E13` 练习组。

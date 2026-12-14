@@ -1,9 +1,9 @@
 """Chapter 15 front-end beamforming, OPD / Observation Adding & Generative SE kernels.
 
 Textbook anchors:
-    - Chapter 15 §15.1: 4-mic ULA DSB/MVDR beamforming vs. codec phase jitter — Eq. (15-1)–(15-3)
-    - Chapter 15 §15.2: Iwamoto OPD decomposition, Ochiai AB-SDR & Observation Adding — Eq. (15-4)–(15-10)
-    - Chapter 15 §15.3: Generative SE low-SNR hallucination cliff (SELM vs LLaSE-G1/UniPASE) &
+    - Chapter 15 §15.1.2: 4-mic ULA DSB/MVDR beamforming vs. codec phase jitter — Eq. (15-1)–(15-3)
+    - Chapter 15 §15.1.3: Iwamoto OPD decomposition, Ochiai AB-SDR & Observation Adding — Eq. (15-4)–(15-10)
+    - Chapter 15 §15.2: Generative SE low-SNR hallucination cliff (SELM vs LLaSE-G1/UniPASE) &
                         Miipher-2 million-hour corpus restoration budget
 
 Epistemic classification:
@@ -33,7 +33,7 @@ __all__ = [
 ]
 
 # ---------------------------------------------------------------------------
-# 1. Sister-Book ULA Beamforming vs. Neural-Codec Phase Distortion (§15.1)
+# 1. Sister-Book ULA Beamforming vs. Neural-Codec Phase Distortion (§15.1.2)
 # ---------------------------------------------------------------------------
 
 
@@ -44,7 +44,7 @@ def ula_steering_vector(
     spacing_m: float = 0.04,
     sound_speed: float = 343.0,
 ) -> np.ndarray:
-    """[Exact Algorithm] Far-field ULA steering vector a(f, theta) of shape (M,) (§15.1, Eq. 15-1).
+    """[Exact Algorithm] Far-field ULA steering vector a(f, theta) of shape (M,) (§15.1.2, Eq. 15-1).
 
     Convention: azimuth_deg = 0 deg is broadside (+y normal); positive azimuth lies to the
     right (+x), producing propagation lag tau_m = m * d * sin(theta) / c.
@@ -58,7 +58,7 @@ def ula_steering_vector(
 
 
 def ula_delay_and_sum_weights(a_target: np.ndarray) -> np.ndarray:
-    """[Exact Algorithm] Delay-and-sum (DSB) weights w_DSB = a_s / M satisfying w^H a_s = 1 (§15.1)."""
+    """[Exact Algorithm] Delay-and-sum (DSB) weights w_DSB = a_s / M satisfying w^H a_s = 1 (§15.1.2)."""
     a = np.asarray(a_target, dtype=np.complex128)  # (M,)
     denom = float(np.real(np.vdot(a, a)))
     if denom <= 0.0:
@@ -188,7 +188,7 @@ def simulate_ula_beamforming_vs_codec_phase(
 
 
 # ---------------------------------------------------------------------------
-# 2. Iwamoto et al. (2022) OPD, Ochiai AB-SDR & Observation Adding (§15.2)
+# 2. Iwamoto et al. (2022) OPD, Ochiai AB-SDR & Observation Adding (§15.1.3)
 # ---------------------------------------------------------------------------
 
 
@@ -199,7 +199,7 @@ def iwamoto_opd_decompose(
 ) -> dict:
     """[Exact Algorithm] Orthogonal Projection-Based Decomposition (Iwamoto et al., 2201.06685).
 
-    Anchors: Chapter 15 §15.2.1, Eq. (15-4)–(15-6).
+    Anchors: Chapter 15 §15.1.3, Eq. (15-4)–(15-6).
     Decomposes enhanced estimate s_hat (N,) into three strictly pairwise-orthogonal vectors:
         s_hat = s_target + e_noise + e_art
     where s_target in span{s_clean}, e_noise in span{s_clean, noise} perp s_clean,
@@ -263,7 +263,7 @@ def iwamoto_opd_decompose(
 
 
 def ab_sdr_db(opd: dict, lambda_art: float = 8.0) -> float:
-    """[Exact Algorithm] Ochiai et al. (2404.14860) Artifact-Boosted SDR (§15.2.1, Eq. 15-6)."""
+    """[Exact Algorithm] Ochiai et al. (2404.14860) Artifact-Boosted SDR (§15.1.3, Eq. 15-6)."""
     if lambda_art <= 0.0:
         raise ValueError("lambda_art must be positive")
     eps = 1e-18
@@ -278,7 +278,7 @@ def observation_adding_mix(
     y_obs: np.ndarray,
     alpha: float,
 ) -> np.ndarray:
-    """[Exact Algorithm] Observation Adding blend y_hat = alpha*s_hat + (1-alpha)*y_obs (§15.2.2, Eq. 15-7)."""
+    """[Exact Algorithm] Observation Adding blend y_hat = alpha*s_hat + (1-alpha)*y_obs (§15.1.3, Eq. 15-7)."""
     if not (0.0 <= alpha <= 1.0):
         raise ValueError("alpha must lie in [0, 1]")
     return alpha * np.asarray(s_hat, dtype=np.float64) + (1.0 - alpha) * np.asarray(y_obs, dtype=np.float64)
@@ -296,7 +296,7 @@ def evaluate_oa_sweep(
 ) -> dict:
     """[Exact Algorithm / Stylized Curve] Sweep OA alpha in [0, 1] for exact SAR & U-shaped WER proxy.
 
-    Anchors: Chapter 15 §15.2.2, Eq. (15-7)–(15-10).
+    Anchors: Chapter 15 §15.1.3, Eq. (15-7)–(15-10).
     OPD power decomposition and artifact scaling P_art(alpha) = alpha^2 * P_art(1) are exact;
     wer_proxy_pct is a stylized linear artifact-weighted ASR proxy capturing the U-shaped trough.
     """
@@ -343,7 +343,7 @@ def evaluate_oa_sweep(
 
 
 # ---------------------------------------------------------------------------
-# 3. Generative SE Toy Discrete-Token Denoiser & Miipher-2 Budget (§15.3)
+# 3. Generative SE Toy Discrete-Token Denoiser & Miipher-2 Budget (§15.2)
 # ---------------------------------------------------------------------------
 
 
@@ -374,7 +374,7 @@ def compare_generative_se_hallucination(
 ) -> dict:
     """[Mechanistic Toy] Discriminative Masking vs. Discrete SELM vs. Continuous LLaSE-G1/UniPASE.
 
-    Anchors: Chapter 15 §15.3.1–§15.3.2 (low-SNR phonetic hallucination cliff below -5 dB).
+    Anchors: Chapter 15 §15.2.3 (low-SNR phonetic hallucination cliff below -5 dB).
     Exposes why hard discrete noisy tokenization + strong LM prior produces crisp on-manifold
     audio yet hallucinates rare tokens, whereas continuous Gaussian evidence suppresses errors.
     """
@@ -500,7 +500,7 @@ def compute_miipher2_corpus_budget(
     ar_selm_rtf: float = 0.15,
     n_accelerators: int = 64,
 ) -> dict:
-    """[Exact Algorithm] Million-hour corpus restoration budget (Miipher-2, 2505.04457, §15.3.3)."""
+    """[Exact Algorithm] Million-hour corpus restoration budget (Miipher-2, 2505.04457, §15.2.2)."""
     if corpus_hours <= 0.0 or miipher2_rtf <= 0.0 or ar_selm_rtf <= 0.0 or n_accelerators < 1:
         raise ValueError("all budget parameters must be positive")
     m2_accel_hrs = corpus_hours * miipher2_rtf

@@ -27,7 +27,7 @@
 
 $$\mathbf{C} \in \prod_{q=1}^{Q}\{1,\dots,V_q\}^{T_a}, \qquad T_a = \lfloor f_r D \rfloor \tag{4-1}$$
 
-本节全程采用与图 101 严格一致的 **1-based 码本与帧号**：$t \in \{1,\dots,T_a\}$ 表示离散帧步，$q \in \{1,\dots,Q\}$ 即 `CB1..CBQ` 表示从粗到细的码本层（`CB1` 为语义或粗轮廓，$V_q$ 为词表大小）。
+本节全程采用与图 101 严格一致的 **1-based 码本与帧号**：$t \in \{1,\dots,T_a\}$ 表示离散帧步，$q \in \{1,\dots,Q\}$ 即 `CB1..CBQ` 表示从粗到细的码本层（`CB1` 为语义或粗轮廓，$V_q$ 为词表大小）。按附录 A 跨仓轴序规范（`N9`），推导将批次张量逻辑排布为 `(B, T_a, Q)`，而 EnCodec、Mimi 与 MusicGen 等 PyTorch 源码多以通道前置 `(B, Q, T_a)` 存储，代码对接时须转置末两维。
 
 为统一刻画所有单阶段多码本自回归方案，Copet 等人在 MusicGen（`arXiv:2306.05284`）中引入**模式映射（Pattern Map）** $\mathcal{P}:\{1,\dots,S\} \to 2^{\{1,\dots,T_a\}\times\{1,\dots,Q\}}$，指定第 $s$ 步并行预测哪些 $(t,q)$ 坐标，将联合概率写为：
 
@@ -107,13 +107,15 @@ $$\begin{aligned}
 
 #### 2. 广义延迟模式 $\Delta_q$ 的因果条件与步数算术
 
-为每层码本 $q \in \{1,\dots,Q\}$ 分配偏移 $\Delta_q \in \mathbb{Z}_{\ge 0}$，规定 $(t, q)$ 在全局步 $s = t + \Delta_q$ 生成。总步数与首帧完整就绪算法延迟为：
+为每层码本 $q \in \{1,\dots,Q\}$ 分配偏移 $\Delta_q \in \mathbb{Z}_{\ge 0}$，规定 $(t, q)$ 在全局步 $s = t + \Delta_q$ 生成。因帧号最大为 $T_a$，最末码元必然落在 $S_{\mathrm{delay}} = \max_{t,q}(t + \Delta_q) = T_a + \max_q \Delta_q$；同理，首帧 $t = 1$ 的最慢码本在步 $s = 1 + \max_q \Delta_q$ 完成，故总步数与首帧完整就绪延迟精确为：
 
 $$S_{\mathrm{delay}} = T_a + \max_{1 \le q \le Q}\Delta_q, \qquad L_{\mathrm{delay}} = \frac{1 + \max_{1 \le q \le Q}\Delta_q}{f_r} \tag{4-5}$$
 
 预测 $c_{t,q}$ 时能看见同帧更粗层 $c_{t,q'}$（$q' < q$）的充要条件是严格单调递增：
 
 $$\Delta_{q'} < \Delta_q \quad \forall\, 1 \le q' < q \le Q \tag{4-6}$$
+
+进一步查看因果锥可发现一项免费红利：在全局步 $s = t + \Delta_q$ 处，历史集合 $\{s' < s\}$ 包含全部满足 $t' + \Delta_{q'} < t + \Delta_q$ 的码元，即 $t' \le t + (\Delta_q - \Delta_{q'}) - 1$。只要 $\Delta_q - \Delta_{q'} \ge 2$，精细层在预测帧 $t$ 时不仅可见同帧粗码 $c_{t,q'}$，还能**无额外步数地前瞻未来帧的粗码本**（如线性延迟下 `CB4` 预测帧 $t$ 时已可见直至 $t + 2$ 帧的 `CB1`），顺带平滑谐波过渡。
 
 最小整数解即 MusicGen 线性延迟 $\Delta_q = q - 1$，总步数 $S_{\mathrm{delay}} = T_a + Q - 1$，联合概率与每步输入嵌入聚合为：
 
@@ -141,9 +143,13 @@ $$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 
 紧接着，6 层深度主干在帧内串行跑 $8$ 微步——先预测**第 3 帧的语义码 `c_{3,1}`（`CB1`）**，再预测**第 2 帧的声学残差 `c_{2,2..8}`（`CB2..CB8`）**，首帧完整等待仅 $L_{\mathrm{RQ}} = (1 + 1) \times 80 = \mathbf{160\ \mathrm{ms}}$（比线性延迟直省 $480\ \mathrm{ms}$）。记下这个结构：§4.3.1 中 **Qwen3-Omni 的 5 层 MTP 子网**本质上就是 Moshi Depth Transformer 的直系近亲！
 
-独立权重的代价是带宽压力（`E04-04`）：6 层网络从共享的 $75.5\ \mathrm{M}$ 膨胀为 8 路独立的 $604.0\ \mathrm{M}$。此外，**MoshiVis**（`2503.15633`）冻结取自 PaliGemma 的视觉编码器和 Moshi 语音主干，用约 206M 参数的适配模块经门控交叉注意力融合图像信息。
+Depth 子网在单帧内跑完 $Q$ 微步因果注意力后即刻释放极小的帧内状态，**跨帧 KV 缓存严格为零**（显存不随对话时长增长）。
 
-下表汇总五种方案在 $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ 下的精确对比（`E04-01`、`E04-05`）：
+真正制约其扩展的是**独立权重的带宽物理**（`E04-04`）：6 层网络从共享的 $75.50\ \mathrm{M}$ 膨胀为 8 路独立的 $603.98\ \mathrm{M}$。按 BF16 核算，每 $80\ \mathrm{ms}$ 帧须搬运 $1.208\ \mathrm{GB}$（$1.125\ \mathrm{GiB}$），单路便占 $\mathbf{15.1\ \mathrm{GB/s}}$（$14.06\ \mathrm{GiB/s}$），尚未计入 7B 主干。
+
+此外，**MoshiVis**（`2503.15633`）冻结 PaliGemma 视觉编码器与 Moshi 主干，以约 206M 适配模块经门控交叉注意力融合图像信息。
+
+下表汇总五种多码本调度方案在 $T_a = 100,\ Q = 8,\ f_r = 12.5\ \mathrm{Hz}$ 下的精确对比（`E04-01`、`E04-05`）：
 
 | 因子分解方案 | 全局主干步数 $S$ | 注意力对数占比 | 帧内因果 | 理论首帧延迟 | 核心工程瓶颈 |
 |---|---|---|---|---|---|
@@ -152,6 +158,8 @@ $$L_{\mathrm{RQ}} = \frac{1 + \Delta_{\mathrm{ac}}}{f_r} \tag{4-10}$$
 | **线性延迟（MusicGen）** | $107$ | $1.80\%$ | 是 | $640\ \mathrm{ms}$ | $Q$ 增大时首帧延迟线性累加 |
 | **RQ-Transformer（Moshi）** | $100$（+ 深度微步） | $1.58\%$ | 是 | $160\ \mathrm{ms}$（$\Delta_{\mathrm{ac}}=1$） | 8 路独立权重解码带宽热点 |
 | **块编码（MiMo $P=4$）** | $25$ | $0.10\%$ | 是（块内） | $320\ \mathrm{ms}$（25 Hz 为 $160\ \mathrm{ms}$） | 须攒满 $P$ 帧才产出首块 |
+
+对照 §4.1.1 的“步数–耦合–延迟”不可能三角可见，上述五类方案均在多码本二维网格内做结构权衡（其中块编码详见 §4.4.4）。若换个思路，把多码本直接压至 1～2 层并串入文本流，便得到下一节的**单流语音–文本交错排程**（第 5 类工程路线）：它以串行序列长度换取极简主干，从而绕开深层多码本调度。
 
 <a name="sec-4-1-4"></a>
 
@@ -236,7 +244,7 @@ $175\ \mathrm{bps}$ 单码本难以表现唱歌、说唱与复杂方言的韵律
 
 $$\Delta T_{\mathrm{sem}} = \frac{2}{50/3\ \mathrm{Hz}} = 0.12\ \mathrm{s}, \qquad \Delta T_{\mathrm{ac}} = \frac{3}{25\ \mathrm{Hz}} = 0.12\ \mathrm{s} \tag{4-14}$$
 
-每 $120\ \mathrm{ms}$ 对齐 2 个语言学符号与 3 个语义符号，总码率约 $467\ \mathrm{bps}$。合并速率为 $41.7\ \mathrm{tok/s}$，约是示例文本速率的 $14\times$。**Step-Audio-AQAA**（`2506.08967`）沿用双码本。**Step-Audio 2**（`2507.16632`）用适配器把编码器的 25 Hz 特征降至 12.5 Hz，再输入语言模型，另支持工具调用。**StepAudio 3 Realtime**（`2609.14005`）支持全双工交互和边说边想。声学推理 Step-Audio-R1 见第 7、11 章。
+每 $120\ \mathrm{ms}$ 对齐 2 个语言学符号与 3 个语义符号，总码率约 $467\ \mathrm{bps}$。合并速率为 $41.7\ \mathrm{tok/s}$，约是示例文本速率的 $14\times$。**Step-Audio-AQAA**（`2506.08967`）沿用双码本。**Step-Audio 2**（`2507.16632`）用适配器把编码器的 25 Hz 特征降至 12.5 Hz，再输入语言模型，另支持工具调用。**StepAudio 3 Realtime**（`2609.14005`）支持全双工交互和边说边想。声学推理 Step-Audio-R1 见第 7、10 章。
 
 <a name="sec-4-2-3"></a>
 
@@ -318,9 +326,15 @@ Thinker–Talker 与传统级联的分水岭在于**跨文字瓶颈的声学条�
 
 $$\mathbf{c}_i = \phi_{\mathrm{bridge}}\!\left(\mathbf{h}_i^{\mathrm{think}}\ \text{or}\ \mathbf{Z}_{\mathrm{mm}},\, \mathbf{E}_{\mathrm{txt}}(w_i)\right) \in \mathbb{R}^{d_S} \tag{4-18}$$
 
-在 `E04-09` 的玩具例中，两句回复吐出完全相同的字面“干得真棒”（共享嵌入 $\mathbf{e}_{\mathrm{same}}$），但 Thinker 在真诚与讽刺语境下输出 $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ 与 $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$（间距 $2.0$）。若取 $\alpha = 0$（退化为纯文本级联），Talker 输入间距瞬间塌缩为 **`0.0`**，语气彻底消失；开启连续桥接（$\alpha = 0.5$）后，Talker 立刻保留 **`1.0`** 的清晰情绪间距！
+将式 (4-18) 具化为带混合权重 $\alpha \in [0, 1]$ 的线性桥接 $\mathbf{c}_i = \alpha \mathbf{W}_h \mathbf{h}_i^{\mathrm{think}} + (1 - \alpha)\mathbf{W}_e \mathbf{E}_{\mathrm{txt}}(w_i)$，其中 $\mathbf{W}_h, \mathbf{W}_e$ 将两路投影至维度 $d_S$（维数对齐时取单位阵）。
 
-**拆开流式映射 $\pi(t)$ 的实时节拍黑箱**：Thinker 每秒吐出约 $3\text{–}4$ 个文本条件 $\mathbf{c}_i$，Talker 每收到 $1$ 步条件就顺着 $12.5\ \mathrm{Hz}$ 时钟推进约 $3\text{–}4$ 帧主码本 `CB0`（此处沿用 Qwen3-Omni 源码 0-based 记法 $a_{t,0}$），再由轻量 5 层 **MTP 子网**在同一帧内串行补齐剩余 15 层残差 `CB1..15`——注意看，**Qwen3-Omni 的 5 层 MTP 在数学结构上正是 §4.1.3 Moshi Depth Transformer 的直系近亲**！
+在 `E04-09` 的玩具例中，两句回复吐出相同字面“干得真棒”（共享嵌入 $\mathbf{e}_{\mathrm{same}}$），但 Thinker 在真诚与讽刺语境下输出 $\mathbf{h}_1 = [0.8, 0.6, 0.4, 0.2]^\top$ 与 $\mathbf{h}_2 = [-0.8, -0.6, 0.4, 0.2]^\top$（间距 $2.0$）。取 $\alpha = 0$（纯文本级联）时，Talker 输入间距塌缩为 **`0.0`**；取 $\alpha = 0.5$ 时，输入间距保留为 **`1.0`**。
+
+读者可能追问：既然 Qwen3-Omni 切断了 Talker 对 Thinker 顶层隐态 $\mathbf{h}_i^{\mathrm{think}}$ 的连接，为何它不会退回上述“失真级联”？关键在于两点协同：其一，Talker 仍绕过文本瓶颈，直接读取前端原始多模态音视特征 $\mathbf{Z}_{\mathrm{mm}}$ 来恢复用户语气、笑声与环境线索，同时避开了 Thinker 推理链波动对发音的干扰；其二，切断顶层隐态天然构筑了严格停梯度边界 $\nabla_{\theta_T}\mathcal{L}_{\mathrm{talk}} = \mathbf{0}$，保证语音发声训练不会回传扰动大脑参数，实现严格零语音税。
+
+**形式化定义流式游标 $\pi(t)$**：记 $\pi:\{1,\dots,T_a\} \to \{1,\dots,L_y\}$ 为单调非降的流式对齐映射，表示推进至第 $t$ 帧声学码时 Thinker 已吐出的最新文本条件编号，满足 $1 \le \pi(1) \le \dots \le \pi(T_a) \le L_y$。
+
+Thinker 每秒吐出约 $3\text{–}4$ 个文本条件，故 $\pi(t)$ 约每 $3\text{–}4$ 个 $12.5\ \mathrm{Hz}$ 声学帧加 $1$。Talker 每帧严格因果地只看已到达条件 $\mathbf{c}_{\le \pi(t)}$ 并预测主码本 `CB0`（0-based 记为 $a_{t,0}$），再由轻量 5 层 **MTP 子网**同帧补齐残差 `CB1..15`——其结构正是 §4.1.3 Moshi Depth Transformer 的直系近亲：
 
 $$P_{\mathrm{talk}}\!\left(\mathbf{a}_{1:T_a} \;\middle|\; \mathbf{c}_{1:L_y}\right) = \prod_{t=1}^{T_a} \underbrace{P_{\theta_S}\!\left(a_{t,0} \;\middle|\; \mathbf{a}_{<t},\, \mathbf{c}_{\le \pi(t)}\right)}_{\mathrm{Talker\ AR:\ CB\ 0}} \cdot \underbrace{\prod_{q=1}^{Q-1} P_{\theta_{\mathrm{MTP}}}\!\left(a_{t,q} \;\middle|\; \mathbf{h}_t^{\mathrm{talk}},\, a_{t,<q}\right)}_{\mathrm{MTP:\ residual\ CBs\ }1\dots Q-1} \tag{4-19}$$
 
@@ -383,15 +397,21 @@ $$\begin{aligned}
 &= \sum_{a \in \{t,h,w\}} \left(\mathbf{q}^{(a)}\right)^\top \mathbf{R}_{\Theta^{(a)}}\!\left(p_{k,a} - p_{q,a}\right) \mathbf{k}^{(a)}
 \end{aligned} \tag{4-22}$$
 
-同时，参照国际广播标准 **ITU-R BT.1359-1**（广播窗 $[-125, +45]\ \mathrm{ms}$）与 **EBU R37**（特写窗 $[-60, +40]\ \mathrm{ms}$），以音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（详见第 8、18 章）。
+从波长谱可直接看懂 Qwen2.5 到 Qwen3 的跃迁：在 $B_{\mathrm{rope}} = 10{,}000, d_h = 128$（图 21(b)）下，连续 `[16, 24, 24]` 把时间轴限在 $j = 0\dots 15$ 对，最慢对 $\theta_{15} = 10{,}000^{-30/128} \approx 0.1155$，波长仅 $\lambda_{15} = 2\pi/\theta_{15} \approx \mathbf{54.4\ \mathrm{ticks}}$（`40 ms` 下仅 **$2.18\ \mathrm{s}$**），长对话迅速卷绕。
 
-Qwen2.5-Omni 的 `40 ms` 刻度与 $+40\ \mathrm{ms}$ 的边界数值相同。刻度是位置编码的时间单位，实际音画偏差还要单独测量。 Qwen3-Omni 的 `80 ms` 刻度与 $12.5\ \mathrm{Hz}$ AuT 帧移严格 1:1 锁相（$\Delta p_t = 1$）。打开 **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html)** 可在 `Qwen2.5-Omni (40 ms)` 与 `Qwen3-Omni (80 ms)` 两组预设间一键切换对比！
+改用全频段交错 `[24, 20, 20]` 后，24 对时间轴直抵低频尾部 $j \approx 60\text{–}63$。即便按 $B_{\mathrm{rope}}=10^4$ 核算，尾部波长亦超 $3.5 \times 10^4\ \mathrm{ticks}$，对应 `80 ms` 刻度跨逾 $47\ \mathrm{min}$，从而兼顾毫秒唇动与小时级长程外推。
+
+同时，式 (4-21) 的因果向下取整带来单侧离散量化误差 $t_{\mathrm{c}} - \lfloor t_{\mathrm{c}} / \Delta t_{\mathrm{tick}} \rfloor \Delta t_{\mathrm{tick}} \in [0, \Delta t_{\mathrm{tick}})$，即在 `40 ms` 钟下严格落入 **$[0, 40)\ \mathrm{ms}$**。
+
+参照国际广播标准 **ITU-R BT.1359-1**（$[-125, +45]\ \mathrm{ms}$）与 **EBU R37**（特写窗 $[-60, +40]\ \mathrm{ms}$），以音频超前为正 $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$（第 8、18 章）。该量化上界恰与 $+40\ \mathrm{ms}$ 同量级，但端到端音画偏差仍须实测。
+
+Qwen3-Omni 的 `80 ms` 刻度与 $12.5\ \mathrm{Hz}$ AuT 帧移严格 1:1 锁相（$\Delta p_t = 1$）。打开 **[Lab 2](../assets/readme/lab/lab02_delay_pattern_tmrope.html)** 可在 `Qwen2.5-Omni (40 ms)` 与 `Qwen3-Omni (80 ms)` 预设间一键对比！
 
 ![图21 Qwen2.5-Omni 基准：3D TMRoPE 40 ms 物理时钟四轨对齐与 mrope_section 16-24-24 波长谱分配](../figures/fig21_ch04_tmrope_40ms_timeline.png)
 
 **三步读懂图 21（Qwen2.5-Omni `40 ms` 基准与 Qwen3 `80 ms` 对照）**：
 
-1. **看左图 (a) 四条轨道如何共用 `40 ms` 基准挂钟**：横轴 $p_t \in [0, 100)$ 对应 $0\sim 4.0\ \mathrm{s}$（绿/米底色标出 Qwen2.5-Omni 的两个 $2\ \mathrm{s}$ 交错块），$25\ \mathrm{Hz}$ 音频每步 $\Delta p_t = 1$、$12.5\ \mathrm{Hz}$ 对照流每步 $\Delta p_t = 2$；在 Qwen3-Omni 自有 `80 ms` 时钟下则直接简化为 $\Delta p_t = 1$ 且无需固定 $2\ \mathrm{s}$ 分块。
+1. **看左图 (a) 四条轨道如何共用 `40 ms` 基准挂钟**：横轴 $p_t \in [0, 100)$ 对应 $0\sim 4.0\ \mathrm{s}$（绿/米底色标出 Qwen2.5-Omni 的两个 $2\ \mathrm{s}$ 交错块），$25\ \mathrm{Hz}$ 音频每步 $\Delta p_t = 1$、$12.5\ \mathrm{Hz}$ 对照流每步 $\Delta p_t = 2$；在 Qwen3-Omni 自有 `80 ms` 时钟下则直接简化为 $\Delta p_t = 1$ 且无需固定 $2\ \mathrm{s}$ 分块。细节对照：$2\ \mathrm{fps}$ 视频落在半刻度的 $1.5\ \mathrm{s}$（$37.5$）与 $3.5\ \mathrm{s}$（$87.5$）处，式 (4-21) 因果 `floor` 记为 `37/87`，而图 21(a) 绘图采用 IEEE 最近偶数刻度舍入，故标点位于 `38/88`。
 2. **看右图 (b) 的对数波长曲线**：在 Qwen2.5-Omni 的连续分块 `[16, 24, 24]` 中，前 16 对（红线，时间轴 $T$）独占最高频，中后 48 对分配给空间 $H, W$；Qwen3-Omni 进一步升级为全频段交错 `[24, 20, 20]`，使时间轴同时拥有高频定位与低频超长上下文外推能力。
 3. **对照下图 103(b) 底部对照条看 1D 错位对比**：图 21(a) 展示 40 ms 对齐后的多轨节拍，图 103(b) 底部用 $t = 1.0\ \mathrm{s}$ 直接对照了 1D 序号撕裂（视 `#512` vs 音 `#1049`，错位 `537` 格）与物理时钟归零（$\Delta p_t = 0$）。
 
@@ -411,7 +431,11 @@ Qwen2.5-Omni 的 `40 ms` 刻度与 $+40\ \mathrm{ms}$ 的边界数值相同。�
 
 $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_{\mathrm{think}} d_h^{(T)} b}_{\mathrm{Thinker\ KV}} + \underbrace{2 L_S B H_{\mathrm{kv}}^{(S)} S_{\mathrm{talk}} d_h^{(S)} b}_{\mathrm{Talker\ KV}} + \underbrace{2 L_E B H_{\mathrm{kv}}^{(E)} S_{\mathrm{win}} d_h^{(E)} b}_{\mathrm{Encoder\ window\ KV,\ }O(1)} \tag{4-23}$$
 
-代入单路 $B = 1$、BF16 的 Qwen3-Omni 级别几何——Thinker $48\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$（$16\ \mathrm{tok/s}$），Talker $24\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$（$8\ \mathrm{tok/s}$），编码器 $32\mathrm{L}, H_{\mathrm{kv}}=16, d_h=80$（固定 $8\ \mathrm{s}$ 滑窗 $100$ 帧）——`E04-12` 精确显存账本如下：
+代入单路 $B = 1$、BF16 逐因子核算：Thinker（$48\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$）单 token 占 $2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = \mathbf{96\ \mathrm{KiB/tok}}$；按 $12.5\ \mathrm{Hz}$ 音频加 $3.5\ \mathrm{Hz}$ 文本合计 $16\ \mathrm{tok/s}$，每分钟 $960$ token 耗 $\mathbf{90.00\ \mathrm{MiB/min}}$。
+
+Talker（$24\mathrm{L}, H_{\mathrm{kv}}=4, d_h=128$）层数减半，单 token 占 $48\ \mathrm{KiB/tok}$；双向对话中系统约占 **$50\%$ 发声占空比**，折合平均速率 $0.5 \times 16 = \mathbf{8\ \mathrm{tok/s}}$，每分钟 $480$ token 耗费 $\mathbf{22.50\ \mathrm{MiB/min}}$。
+
+AuT 编码器（$32\mathrm{L}, H_{\mathrm{kv}}=16, d_h=80$）单帧占 $160\ \mathrm{KiB}$，但受 $8\ \mathrm{s}$ 滑窗锁死在 $100$ 帧，常驻 $16{,}000\ \mathrm{KiB} = 15.625\ \mathrm{MiB}$（下表四舍五入记 `15.62 MiB`）。`E04-12` 精确显存账本如下：
 
 | 单路会话时长（$B = 1$） | Thinker 序列 / 显存 | Talker 序列 / 显存 | 编码器滑窗 / 显存 | 三子系统合计 | Thinker 占比 |
 |---|---|---|---|---|---|
@@ -419,7 +443,9 @@ $$M_{\mathrm{KV}}^{\mathrm{omni}} = \underbrace{2 L_T B H_{\mathrm{kv}}^{(T)} S_
 | **10 分钟（600 s）** | 9,600 / 900.00 MiB | 4,800 / 225.00 MiB | 100 / 15.62 MiB | **1,140.62 MiB（1.11 GiB）** | 78.90% |
 | **60 分钟（3600 s）** | 57,600 / 5.2734 GiB | 28,800 / 1.3184 GiB | 100 / 15.62 MiB | **6.6071 GiB** | 79.82% |
 
-**视频流爆发警示**：上表仅算纯语音！一旦叠加 $2\ \mathrm{fps}$ 视频（每帧 64 视觉 token $\Rightarrow +128\ \mathrm{tok/s}$），Thinker 增速瞬间膨胀 **$9\times$**，单路 10 分钟音视频缓存即飙至 **`8.15 GiB`**（8 路并发更是直接冲穿 24 GiB 单卡红线）。这正是 §4.4.3 引入 **3:1 Gated DeltaNet 混合线性注意力**的根本工程动因（并发多架构显存对比见 §4.4.3 图 152 与图 22）。
+**视频流爆发警示**：上表仅算纯语音！叠加 $2\ \mathrm{fps}$ 视频（每帧 64 视觉 token $\Rightarrow +128\ \mathrm{tok/s}$）后，Thinker 速率从 $16$ 跃升至 $144\ \mathrm{tok/s}$（精确 **$9\times$**），10 分钟 Thinker 缓存膨胀至 $9 \times 900 = 8{,}100\ \mathrm{MiB}$。
+
+再加 Talker $225\ \mathrm{MiB}$ 与编码器 $15.625\ \mathrm{MiB}$，单路 10 分钟音视频合计 $8{,}340.625\ \mathrm{MiB} \approx \mathbf{8.15\ \mathrm{GiB}}$（8 路并发即冲穿 24 GiB 单卡红线）。这正是 §4.4.3 引入 **3:1 Gated DeltaNet 混合线性注意力**的工程动因（并发对比见 §4.4.3 图 152 与图 22）。
 
 <a name="sec-4-3-4"></a>
 
@@ -478,6 +504,8 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 
 代入 **Qwen3-Omni Thinker** 结构（48 层、$d=2048$、$E=128$、Top-8、$d_{\mathrm{ff}}=768$，`E04-14`）：算得总参 **$30.53\ \mathrm{B}$**、活跃参 **$3.35\ \mathrm{B}$**（FFN 稀疏比 $1/16$），与官方公布值高度吻合。
 
+自回归解码单 token 线性投影算力约为 **$2 N_{\mathrm{active}}$ FLOPs**，故延迟锚定活跃参数而非总参数。同时按 **Amdahl 定律**，注意力、路由器与非绑定词表约 $1.54\ \mathrm{B}$ 参数保持稠密，整机活跃占比为 $3.35 / 30.53 \approx \mathbf{10.97\%}$（总算力缩减约 $9.1\times$），明显低于纯 FFN 的 $16\times$ 上限。
+
 <a name="sec-4-4-2"></a>
 
 ### 4.4.2 Qwen2.5-Omni 与 Qwen3-Omni：解开三大工程死结的两代跃迁
@@ -486,7 +514,7 @@ $$\rho_{\mathrm{FFN}} = \frac{k}{E}, \qquad \mathrm{Speedup}_{\mathrm{FFN}} = \f
 
 1. **死结 1（Whisper 30 s 补零与 ASR 偏科）$\to$ AuT 原生 12.5 Hz（~0.6B）**：放弃 Whisper，从零在 2,000 万小时混合音频上训出 AuT，以 $8\times$ Conv2D 直接输出 $12.5\ \mathrm{Hz}$ 并用 $1\text{–}8\ \mathrm{s}$ 动态滑窗支持最长 40 分钟流式缓存。
 2. **死结 2（稠密大参带宽瓶颈）$\to$ 全 MoE Thinker（30.5B-A3.3B）+ Talker（3B-A0.3B）+ 5L MTP**：总参拆解需留意——`30.5B` 仅指 Thinker，完整 `Instruct` 整包（含 Talker、AuT、ViT、MTP 与 Code2Wav）合计约 **`35.3B`**（BF16 权重占 `65.75 GiB`）。
-3. **死结 3（滑窗 DiT 48 token 缓冲与 10 步 ODE）$\to$ Code2Wav 因果卷积（~200M）**：彻底砍掉 Qwen2.5-Omni 须攒满当前块加前瞻块的 22 层滑窗 DiT，改用两级零前瞻因果卷积一步直出 24 kHz 波形：
+3. **死结 3（滑窗 DiT 48 token 缓冲与 10 步 ODE）$\to$ Code2Wav 因果卷积（~200M）**：彻底砍掉 Qwen2.5-Omni 须攒满当前块加前瞻块的 22 层滑窗 DiT，改用两级零前瞻因果卷积一步直出 24 kHz 波形（因果声码器上采样链与流式延迟拆解的唯一权威推导见[第 3 章 §3.5.4](03_neural-codecs-tokenizers.md#sec-3-5-4)）：
    $$U_{\mathrm{total}} = (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 480 \times 4 = 1{,}920 \implies 12.5\ \mathrm{Hz} \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{4-27}$$
 
 | 维度 | Qwen2.5-Omni (`2503.20215`) | Qwen3-Omni (`2509.17765`) | Qwen3.5-Omni (`2604.15804`) | Qwen3.8-Omni-Flash (`2609.25611`) |
@@ -533,6 +561,8 @@ $$\begin{aligned}
 $$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$
 
 在 `E04-16` 的 256k 上下文测试中，48 层全 GQA 占 `24.00 GiB`，3:1 混合连同 36 层固定 FP32 状态（仅约 `36 MiB`）总共仅占 **`6.0352 GiB`**，直省 **`74.85%`**！
+
+单层显存**盈亏平衡点**：每层 BF16 GQA 耗 $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$，而每层 FP32 DeltaNet 固定占 $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$。令两者相等得 $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$（约 $32\ \mathrm{s}$）：短句略逊 GQA，超过后优势逼近 $75\%$。
 
 ![图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及 60 分钟长音频显存预算对比](../figures/fig152_concept_hybrid_deltanet_kv_budget.png)
 
@@ -603,7 +633,9 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 1. **先看左图 (a) 对数总参 vs 激活参**：下部四款稠密模型（Moshi 7.7B 到 Qwen2.5-Omni 11B）灰蓝条等长（100% 激活）；上部四款稀疏 MoE 仅激活 **`5%～15%`**（如 `LongCat` 560B 激活 27B，`Qwen3` Thinker 30.5B 激活 3.3B）。
 2. **再看右图 (b) 的横纵轴与右下甜点**：**横轴是 BF16 权重静态显存（正比于总参数量）**，**纵轴是单步解码激活参数量（决定推理延迟）**！稠密红圆全被锁死在红虚线斜对角上；稀疏 MoE 绿菱形则集体跃入 **`↘ 右下角（大容量 + 低解码延迟）`**！
-3. **核对完整权重的占用**。图 23(b) 只计 Thinker 的 305 亿参数，BF16 约占 57 GiB。完整模型约 353 亿参数，裸权重为 $35.3\times10^9\times2=70.6\times10^9$ 字节，即 70.6 GB，约 65.75 GiB。80 GiB 卡给 KV 缓存、激活和运行时留下约 14.25 GiB。假设额外峰值合计 10 GiB 则能容纳，16 GiB 就会超限，实际开销须按目标并发实测。
+3. **核对完整权重的占用与批次饱和效应**。图 23(b) 只计 Thinker 的 305 亿参数，BF16 约占 57 GiB。完整模型约 353 亿参数，裸权重为 $35.3\times10^9\times2=70.6\times10^9$ 字节，约 65.75 GiB。80 GiB 卡给 KV 缓存、激活和运行时留下约 14.25 GiB。假设额外峰值合计 10 GiB 则能容纳，16 GiB 就会超限，实际开销须按目标并发实测。
+
+此外，图 23(b) 的“低解码带宽”甜点集中于**低并发交互场景**。按均匀路由估算，批量 $B$ 内至少被唤醒一次的专家期望占比服从并集概率 $1 - (1 - k/E)^B$：在 $E = 128, k = 8$ 下，该比例从 $B = 1$ 时的 **`6.25%`**（$8$ 名专家）迅速攀升至 $B = 16$ 时的 **`64.4%`**（约 $82$ 名），再到 $B = 64$ 时的 **`98.4%`**（约 $126$ 名）——高并发大批次推理几乎仍须流式读取全部专家权重，收益主要体现为单 token 计算量下降。
 
 至于 **Meta Llama 4** 与 **Chameleon / Emu3** 等视觉统一模型为何未含原生音频，是因为把静态 2D 视觉架构直接迁入实时语音受制于三项结构差异：① **严格 1D 因果时钟**（语音按 40–80 ms 滴答推进而非全图双向可读）；② **语义与连续韵律缠绕**；③ **边听边说全双工博弈**（第 11 章）。
 
@@ -611,7 +643,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 ### 4.4.6 失效边界
 
-> **本节失效边界**：即使每步只激活少量专家，单卡全量驻留仍须计入全部权重。路由抖动还可能放大 token 级训练方差，详见第 10 章。另一个延迟约束来自 MiMo-Audio 的块编码，25 Hz 下收集 4 帧就需 160 ms，无法满足低于 100 ms 的交互预算。
+> **本节失效边界**：即使每步只激活少量专家，单卡全量 BF16 驻留仍须容纳完整模型权重，且须按目标并发实测 KV 与运行时峰值显存。路由抖动还可能放大 token 级训练方差，详见第 10 章。此外，MiMo-Audio 的块编码在 $25\ \mathrm{Hz}$ 下收集 $4$ 帧即产生 $160\ \mathrm{ms}$ 缓冲，无法满足低于 $100\ \mathrm{ms}$ 的交互预算。
 
 ---
 
@@ -619,7 +651,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
 
 ## 4.5 闭源商业全模态前沿（2026-12 快照）与架构选型边界
 
-> **时效性隔离声明（2026-12 快照）**：商业 API 代号与定价每季度演进，本节先提炼超越厂商生命周期的**两条恒久架构规律**，再用精简快照归类代表体系（详细榜单与成本账本见第 10、13 章）。
+> **时效性隔离声明（2026-12 快照）**：商业 API 代号与定价每季度演进，本节先提炼超越厂商生命周期的**两条恒久架构规律**，再用精简快照归类代表体系（详细榜单与成本账本见第 12、14 章）。
 
 <a name="sec-4-5-1"></a>
 
@@ -699,7 +731,7 @@ $$\mathcal{F}(\mathrm{req}) = \Big\{ m \in \mathcal{M} \;\Big|\; V(m) \le V_{\ma
 | **线性延迟模式 $\Delta_q=q-1$** | 离线或中等延迟多码本生成（$Q \le 4$） | 当 $Q \ge 16$ 且 $f_r=12.5\ \mathrm{Hz}$ 时首帧延迟 $\ge 1.28\ \mathrm{s}$，超过实时对话 $300\ \mathrm{ms}$ 阈值 | 改用深度子网络（RQ-Transformer / 5 层 MTP） |
 | **统一词表单流交错** | 具备大规模文本回放与稳定归一化 | 音频帧率远超文本且无 QK-Norm/z-loss 时，配分函数竞争引发文本损失漂移与“语音税” | 分离并行输出头（Kimi-Audio）或 Thinker–Talker 解耦 |
 | **Thinker–Talker 与 40 ms TMRoPE** | 半双工或配状态同步的实时音视频交互 | Thinker 不感知 Talker 实际打断截断位置会导致声学反馈盲区；$40\ \mathrm{ms}$ 刻度无法分辨亚帧瞬态 | 增加打断截断回写机制（第 11～12 章）或提高时钟精度 |
-| **稀疏 Top-$k$ MoE 与 3:1 DeltaNet** | 高并发云端 Serving 或 256k+ 超长上下文 | 单路部署仍须全量总权重驻留显存；线性状态在超容量键值碰撞时回忆精度弱于全 Softmax | 保留 1/4 全注意力层周期刷新 + 异构量化（第 13 章） |
+| **稀疏 Top-$k$ MoE 与 3:1 DeltaNet** | 高并发云端 Serving 或 256k+ 超长上下文 | 单卡部署仍须全量 BF16 权重驻留；$B \ge 64$ 批次专家读取趋近饱和；线性态在超容量碰撞时弱于全注意力；MiMo 块编码存在 $160\ \mathrm{ms}$ 缓冲底限 | 保留 1/4 全注意力层周期刷新 + 异构量化（第 13 章） |
 | **固定比例交错（如 1:2）** | 语种与 token 密度高度均匀的朗读语料 | 遇数字/代码密集段产生语音抢跑超调，遇慢语速产生长尾堆积 | 切换为 ARIA 自适应单调前缀速率交错 |
 
 <a name="sec-4-6-2"></a>
@@ -930,7 +962,7 @@ $8.0\ \mathrm{s}$ 在 $25\ \mathrm{Hz}$ 下共 $T = 200$ 帧，代入块分组�
 <summary>✅ 最终答案</summary>
 
 - **交错位置**：$26$ 文本与 $52$ 语音恰好组成两轮完整 `13:26` 块，总长 $26 + 52 = 78$ 步；首轮先产出 $13$ 个文本 token 再吐语音，故第 $10$ 个语音 token 落在全局第 $13 + 10 = 23$ 步。
-- **起播缓冲**：$10$ 个语音 token 对应 $10 / 12.5 = 0.8\ \mathrm{s} = 800.0\ \mathrm{ms}$ 的有声内容，远大于单轮语音块末尾等待。
+- **起播缓冲**：$10$ 个语音 token 对应 $10 / 12.5 = 0.8\ \mathrm{s} = 800.0\ \mathrm{ms}$ 的有声内容，远小于等待单轮 26 个语音 token 块末尾的时长（$2{,}080.0\ \mathrm{ms}$）。
 
 </details>
 
@@ -1207,7 +1239,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 <details>
 <summary>✅ 最终答案</summary>
 
-- **旗舰活跃占比横向对比**：Qwen3-Omni Thinker 为 $10.82\%$、Talker 为 $10.00\%$、Ming-Flash-Omni-2.0 为 $6.10\%$、Qwen3.8-Omni-Flash 为 $4.80\%$、LongCat-Flash-Omni 为 $4.82\%$。
+- **旗舰活跃占比横向对比**：按官方圆整口径（如 Thinker $3.3\ \mathrm{B} / 30.5\ \mathrm{B}$），五款占比依次为 Qwen3-Omni Thinker $10.82\%$、Talker $10.00\%$、Ming-Flash-Omni-2.0 $6.10\%$、Qwen3.8-Omni-Flash $4.80\%$、LongCat-Flash-Omni $4.82\%$；若按上步结构公式 $3.35\ \mathrm{B} / 30.53\ \mathrm{B}$ 核算，Thinker 占比则为 $10.97\%$。
 
 </details>
 
@@ -1223,7 +1255,7 @@ $16 + 24 + 24 = 64$ 个二维旋转子空间恰好覆满 $128$ 维：
 <details>
 <summary>💡 提示</summary>
 
-- **跨章螺旋回链**：本题将[第 3 章 `E03-14`](03_neural-codecs-tokenizers.md#e03-14)的因果反卷积起播核算与全双工架构的 DiT 前瞻等待直接同台对比。
+- **跨章螺旋回链**：本题承接[第 3 章 §3.5.4](03_neural-codecs-tokenizers.md#sec-3-5-4)的流式声码器延迟分解与[`E03-16`](03_neural-codecs-tokenizers.md#e03-16)因果反卷积起播核算，将其与全双工 DiT 前瞻等待同台对比；其中 Qwen2.5-Omni DiT 经 `repeats=2` 将 $25\ \mathrm{Hz}$ 展开为 $50\ \mathrm{Hz}$ 梅尔帧。
 - **易错点**：计算滑窗 DiT 感受野是“后看 + 当前 + 前看 $= 2 + 1 + 1 = 4$ 块”，但**起播延迟**只需要等“当前块 + 前看块 $= 1 + 1 = 2$ 块”（后看的历史块已生成完毕，无需等待！）。
 
 </details>

@@ -245,7 +245,7 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
-def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
+def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 4 deterministic Chapter 18 WAVs + MANIFEST dict in memory."""
     rng = np.random.default_rng(SEED)
 
@@ -370,6 +370,10 @@ def synthesize_all_ch17_assets() -> tuple[dict[str, bytes], dict]:
     return wav_bytes_map, manifest
 
 
+# Backward-compatible alias for any external caller
+synthesize_all_ch17_assets = synthesize_all_ch18_assets
+
+
 def _atomic_write_bytes(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".wav-", dir=path.parent)
@@ -385,7 +389,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=False)
     output_dir.mkdir(parents=True, exist_ok=True)
-    wav_bytes_map, manifest = synthesize_all_ch17_assets()
+    wav_bytes_map, manifest = synthesize_all_ch18_assets()
     for fname, raw_bytes in wav_bytes_map.items():
         _atomic_write_bytes(output_dir / fname, raw_bytes)
     write_json_report(output_dir / MANIFEST_NAME, manifest)
@@ -394,7 +398,7 @@ def generate_audio(output_dir: Path = AUDIO_DIR) -> dict:
 
 def check_audio(output_dir: Path = AUDIO_DIR) -> None:
     validate_asset_directory(output_dir, EXPECTED_MEMBERS, check=True)
-    wav_bytes_map, expected_manifest = synthesize_all_ch17_assets()
+    wav_bytes_map, expected_manifest = synthesize_all_ch18_assets()
     actual_manifest = strict_json_loads((output_dir / MANIFEST_NAME).read_bytes())
     if not same_metadata(actual_manifest, expected_manifest):
         raise ValueError("MANIFEST.json metadata differs from deterministic generator output")
@@ -417,7 +421,7 @@ def format_listening_guide() -> str:
             "  2. In the anchor clip each click locks tightly onto the bilabial /p, b/ plosive onset (Delta_sync = 0 ms), whereas the desync clip creates an unmistakable double-hit feel as speech trails 120 ms behind (Delta_sync = -120 ms).",
             "  3. Even though -120 ms barely sits inside general broadcast detectability (-125 ms), it breaches the [-60, +40] ms close-up avatar window by 60 ms, demonstrating why Avatar Workers must re-mux audio to shared video PTS.",
             "",
-            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§18.5.2-17.5.3)]",
+            "[Group B: Embodied Audio-VLA Contact Acoustics & VoiceGuard Workshop E-Stop (§18.5.2-18.5.3)]",
             "  Files: ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
             "  1. Play ch18_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch18_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
             "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",
@@ -441,7 +445,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch17 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch18 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0

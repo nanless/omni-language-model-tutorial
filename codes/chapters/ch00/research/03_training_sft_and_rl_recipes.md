@@ -310,6 +310,8 @@ megatron sft \
 
 该配方有四个面向 MoE 全模态的精细开关：`--moe_permute_fusion true` 与 `--moe_grouped_gemm true` 融合 token 重排和分组专家乘加；`--moe_shared_expert_overlap true` 把共享专家计算与跨卡专家通信重叠掩盖；`--moe_aux_loss_coeff 1e-3` 防止音频 token 全部塌缩进少数专家导致负载失衡；`--cross_entropy_loss_fusion true` 消除大词表 `logits` 显存尖峰。
 
+扩卡改参时还须遵守 Megatron-Core 并行约束：总进程数必须满足 `WORLD_SIZE == DP * PP * TP` 且与专家并行度 `EP` 整除对齐；`--sequence_parallel true` 仅在 `TP > 1` 时生效，在单路 `TP=1` 下会被忽略或直接报错；当音频或音视频序列超过 8k token 时，须显式开启 `--context_parallel_size` 分摊长上下文激活显存。
+
 ### 2.6 Omni GRPO、GSPO、DAPO/SAPO/CISPO 与 2026 后 RLVR 配方（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
 核验 `swift/rl_core/grpo_algorithm.py`、`swift/rlhf_trainers/grpo_trainer.py`、`swift/megatron/trainers/grpo_trainer.py` 与 `swift/ray/megatron/grpo_trainer.py`，`ms-swift` 已将在线强化学习从单机扩展到 Megatron 与 Ray 架构，原生覆盖 **GRPO**、**GSPO**、**DAPO**、**Dr. GRPO**、**SAPO**、**CISPO**、**RLOO** 与 **REINFORCE++** 等策略族。
@@ -337,6 +339,8 @@ swift rlhf \
     --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
 ```
 
+> **组采样整除与显存陷阱**：启动 GRPO 时，全局微批总量 `NPROC_PER_NODE * per_device_train_batch_size` 必须能被 `--num_generations 8` 整除——上例 `4 * 2 = 8` 每步仅对应 1 条独立提示，若缩减至 1 卡或 2 卡而未同步调高单卡样本数或梯度累积步数会直接报错。此外，纯文本输出的推理类 GRPO 若仍保留 `ENABLE_AUDIO_OUTPUT=1`，ZeRO-2 下每卡会白白多占约 `4～6 GiB` Talker 显存。
+
 #### 配方 B：一句话看懂 GRPO 家族演进与策略开关对照（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
 初学者看到 6 个缩写连珠炮般出现容易发怵。其实它们全部源自标准 GRPO 在语音与 MoE 上暴露出的**三个具体现象**，每个改进算法只改了目标函数里的**一小块**：
@@ -358,13 +362,15 @@ swift rlhf \
 | **SAPO**<br>`arXiv:2511.20347` | 以温度可控软门控取代硬裁剪，平滑压制离群比率 | `ms-swift` `--loss_type sapo`（配合 colocate vLLM `sleep_level=1`） | MoE 稀疏专家策略更新的平滑稳定替代 |
 | **CISPO**<br>`arXiv:2506.13585` | 直接裁剪重要性采样权重而非目标比率，保护罕见反思 token 梯度 | 自定义或 `verl` IS-weight clip 钩子（保留低频推理 token 梯度） | 多步声学推理与复杂跨模态工具调用纠错 |
 
+> **为什么 GSPO 的裁剪阈值比 PPO/DAPO 窄 500 倍？** GSPO 裁剪的对象是按序列长度归一化的几何平均比率 $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$：在 1,000 token 的长思维链上，单步平均对数比率偏移 `3e-4` 就等价于整条序列概率偏移约 `1.35×`；若沿用 PPO 的 `0.2`，裁剪门槛将完全失灵并迅速拖垮 MoE 路由训练。
+
 #### 配方 C：连续流匹配 RL、少步蒸馏协同与 2026 后 RLVR 范式转向（`[B-官方文档与论文]`）
 
 除离散 token 自回归外，2025–2026 音频后训练还形成了三条关键技术路线（完整原理见正文第 10 章 `§10.4～10.5`）：
 
 - **连续流匹配在线 RL——`Flow-GRPO`（`arXiv:2505.05470`）与 `DanceGRPO`（`arXiv:2505.07818`）**：将确定性流匹配 ODE 改写为等价随机 SDE，使每步对数似然可解析计算，从而把在线 GRPO 策略梯度接入 Rectified Flow / CFM 语音生成器（对应 `F5R-TTS` `arXiv:2504.02407` 底层机理）。
 - **少步分布匹配蒸馏 + 直接指标 RL——`DMOSpeech`（`arXiv:2410.11097`）与 `DMOSpeech 2`（`arXiv:2507.14988`）**：先以 `DMD2` 分布匹配将多步扩散 TTS 压至 2～4 步，再叠加直接指标优化与 GRPO 时长策略，兼顾低步数延迟与超越教师的自然度。
-- **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**（8 项均分 `77.97`；`MMSU 79.03`、`MMAU 77.90`）。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
+- **后 RLVR 反思与 Rubric 生成式奖励音频 RLHF**：`Omni-R1`（`arXiv:2505.09439`）的消融显示纯文本 GRPO 即可撬动可观音频刷分，警示纯规则指标存在文本捷径；**`Step-Audio-R1.5`**（`arXiv:2604.25719`，32B 权重闭源，区别于双脑流式的 `Step-Audio-R1.1`）进一步揭示**“可验证奖励陷阱”**——纯 RLVR 易把对话模型压扁为丧失韵律与共情的“答题机”，转而以 **Rubric 生成式奖励模型**执行音频 **RLHF**，8 项均分 `77.97`，含 `Big Bench Audio 98.30`、`MMSU 79.03`、`MMAU 77.90` 与 `Audio MC 41.15`。配套的 **`StepAudio 2.5`**（`arXiv:2605.23463`）在统一 ASR/TTS/实时对话中结合任务定制 RLHF 与可验证多 token 预测；**`Qwen3.5-Omni`**（`arXiv:2604.15804`）则以 **ARIA** 自适应速率交错对齐稳定流式语音生成。
 
 ---
 
@@ -420,8 +426,10 @@ import re
 
 
 def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -> float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
+    ps, pe = pred_span
+    gs, ge = gold_span
+    if pe <= ps or ge <= gs:
+        return 0.0  # 拒绝倒序区间 [2.8, 1.2] 被静默翻转后拿到满分
     inter = max(0.0, min(pe, ge) - max(ps, gs))
     union = max(pe, ge) - min(ps, gs)
     return inter / union if union > 1e-6 else 0.0
@@ -431,7 +439,7 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
     fmt_ok = bool(re.fullmatch(r"\s*<think>.*?</think>\s*<answer>.*?</answer>\s*", completion, re.S))
     ans_match = re.search(r"<answer>\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*</answer>", completion)
     tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # 防止过长无效文本代理思维链稀释声学注意力
+    # 教学骨架按字符数限长；生产多语插件应按实际 tokenizer 的 token 数限长，避免英文早于中文约 3 倍触罚
     think_match = re.search(r"<think>(.*?)</think>", completion, re.S)
     len_pen = 0.1 if (think_match and len(think_match.group(1)) > 1600) else 0.0
     return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
@@ -519,6 +527,8 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
     return len(first_batch), cu_seqlens, max_seqlen
 ```
 
+> **变长打包位置编码重置红线**：除 `cu_seqlens` 外，送入 FlashAttention-2 变长核的每个分段都必须在 `cu_seqlens[k]` 边界把 `position_ids` 与 3D TMRoPE 时间戳显式归零重计；若直接沿整条拼接流递增位置索引，后段样本会继承前段位置偏移并污染跨片段注意力。
+
 ---
 
 ## 5. 后置参考字典：`ms-swift` 注册表、九大训练框架与排障矩阵
@@ -589,7 +599,7 @@ ray job submit --address="http://127.0.0.1:8265" -- \
 
 ### 5.3 抗遗忘配置增量与多卡排障矩阵（`[C-隔离环境复现配方]`）
 
-五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) 与第 10 章 `§10.1–11.2`。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
+五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 9 章](../../../../chapters/09_data-engineering-and-multimodal-pretraining.md) `§9.5` 与第 10 章 `§10.1–10.2`。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
 
 | 工程目标 | 对应机制与论文 | `ms-swift` / `TRL` / `OpenRLHF` 直接落地配置差分 |
 | :--- | :--- | :--- |

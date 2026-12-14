@@ -1,15 +1,15 @@
 # 核心模型 × 指标 × 一手来源权威基准表（Source Authority Ledger）
 
-> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-01`～`HB-08`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-08`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，严禁跨协议混排或跨模型嫁接。
+> **权威契约与用途**：本文件确立全书 25 篇主文档、8 篇实战手册（`HB-00`～`HB-07`）、静态评测快照 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)、定量/概念制图脚本（`fig17`、`fig61`、`fig67`、`fig125`、`fig126`）与浏览器交互实验室（`Lab 6`）共同遵守的**单一事实源（Single Source of Truth，截止 `2026-12-08`）**。凡同一模型在不同论文或评测子集下存在多套数字，必须按本表区分**主表统一横评口径**与**原论文单独特例口径**，严禁跨协议混排或跨模型嫁接。
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
-全书跨模型横评表（第 3 章 §3.3、图 17、第 14 章图 67d、`HB-01` §6.1、`HB-06` §4.3 与 `2026-12.json` Matrix 3）统一采用 **LibriSpeech `test-clean` 同口径重建基准**（`Qwen3-TTS` 技术报告 `arXiv:2601.15621` Table 4 与 `MOSS-Audio-Tokenizer` `arXiv:2602.10934` Table 2）；原论文在自有子集或跨语种集合上的自报分值仅作括号备注，不混入同一坐标轴。
+全书跨模型横评表（第 3 章 §3.3、图 17、第 14 章图 67d、`HB-01` §6.1、`HB-06` §2.3 与 `2026-12.json` Matrix 3）统一采用 **LibriSpeech `test-clean` 同口径重建基准**（`Qwen3-TTS` 技术报告 `arXiv:2601.15621` Table 4 与 `MOSS-Audio-Tokenizer` `arXiv:2602.10934` Table 2）；原论文在自有子集或跨语种集合上的自报分值仅作括号备注，不混入同一坐标轴。
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|
-| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.05` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`（HuBERT-L `dWER = 2.47%`；权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`；旧快照 `2.44` 为四舍五入残留，已废止） |
-| **XY-Tokenizer**（8-RVQ，$V=1{,}024$） | 非流式 · `12.5 Hz` · `1.00 kbps`（16 kHz） | **`2.41`** / `3.10`$^*$ | `0.91` | `3.98` | `0.83` | 主表统一取 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` 横评值；$^*$原论文 `arXiv:2506.23325` Tab. 1 自测子集报 `PESQ-WB 2.49 / PESQ-NB 3.10 / STOI 0.92 / SIM 0.85`（旧快照 `2.5` 源于此四舍五入），`MiMo-Audio`（`arXiv:2512.23808`）Seed-TTS EN/ZH 报 `PESQ-WB 2.14 / 2.24` |
+| **X-Codec 2.0**（8D FSQ $4^8=65{,}536$） | 非流式 · `50.0 Hz` · `0.80 kbps`（16 kHz） | **`2.43`** / `3.04` | `0.92` | `4.13` | `0.82` | `Llasa`（`arXiv:2502.04128`）与 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean`（HuBERT-L `dWER = 2.47%`；权重受原版 Emilia `CC-BY-NC-4.0` 约束 `L05`；旧快照 `2.44` 为四舍五入残留，已废止） |
+| **XY-Tokenizer**（8-RVQ，$V=1{,}024$） | 非流式 · `12.5 Hz` · `1.00 kbps`（16 kHz） | **`2.41`** / `3.00` | `0.91` | `3.98` | `0.83` | 主表统一取 `Qwen3-TTS`（`arXiv:2601.15621` Tab. 4）LibriSpeech `test-clean` 横评值；原论文 `arXiv:2506.23325` Tab. 1 自测子集报 `PESQ-WB 2.49 / PESQ-NB 3.10 / STOI 0.92 / SIM 0.85`（旧快照 `2.5` 源于此四舍五入），`MiMo-Audio`（`arXiv:2512.23808`）Seed-TTS EN/ZH 报 `PESQ-WB 2.14 / 2.24` |
 | **MOSS-Audio-Tokenizer**（32-cb CAT） | 因果流式 · `12.5 Hz` · `4.00 kbps`（24 kHz） | **`3.69`** / `3.95` | `0.97` | — | `0.97` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean`（1.6B 纯因果 Transformer，Apache-2.0；早期手册草稿 `~3.75` 已统一校准为精确值 `3.69`） |
 | **MOSS-Audio-Tokenizer**（16-cb CAT） | 因果流式 · `12.5 Hz` · `2.00 kbps`（24 kHz） | **`3.41`** / `3.78` | `0.96` | — | `0.95` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean` |
 | **MOSS-Audio-Tokenizer**（8-cb CAT） | 因果流式 · `12.5 Hz` · `1.00 kbps`（24 kHz） | **`2.87`** / `3.38` | `0.94` | — | `0.88` | `arXiv:2602.10934` Tab. 2 LibriSpeech `test-clean` |

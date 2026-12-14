@@ -300,6 +300,18 @@ class TestCapstone(unittest.TestCase):
             for status in ("ok", "timeout", "superseded", "error"):
                 asyncio.run(exercise(status))
 
+    def test_workshop1_dry_run(self):
+        for guide in GUIDES:
+            _, report = run_example(guide, "async def run_workshop1_dry_run")
+            self.assertTrue(report["dry_run_passed"])
+            self.assertIn("Checking now.", report["fillers_emitted"])
+            self.assertEqual(report["barge_in_generation"], 1)
+            self.assertEqual(report["truncate_event"]["audio_end_ms"], 900)
+            self.assertIn("[interrupted at 900 ms]", report["trimmed_history"])
+            self.assertEqual(report["stale_mcp_result"], {"status": "superseded", "data": ""})
+            self.assertEqual(report["fresh_mcp_result"]["status"], "ok")
+            self.assertIn("order=99", report["fresh_mcp_result"]["data"])
+
 
 class TestOtherHandbooks(unittest.TestCase):
     def test_wave_input_resolves_before_optional_dependencies(self):
@@ -437,3 +449,80 @@ megatron() { echo "megatron $*" ; }
                 bad = code.replace("delayGrid(2, 3)", "delayGrid(2, 3).map(x => [x[0],x[2],x[1]])")
                 self.assertNotEqual(subprocess.run([host_bash(), "-c", bad], cwd=ROOT,
                                                    capture_output=True).returncode, 0)
+
+    def test_hb04_fencing_and_duplex_controller(self):
+        dummy_pytest = SimpleNamespace(mark=SimpleNamespace(asyncio=lambda fn: fn))
+        for guide in GUIDES:
+            ns_ledger = {}
+            exec(snippet(guide, 4, "class TaskLedgerAnatomy"), ns_ledger)
+            ledger = ns_ledger["TaskLedgerAnatomy"]()
+            gen1 = ledger.task_start("t1")
+            self.assertEqual(gen1, 1)
+            self.assertEqual(ledger.try_deliver_worker_event("t1", gen1, "ok"), "ok")
+            gen2 = ledger.task_send_main_redirect("t1")
+            self.assertEqual(gen2, 2)
+            self.assertIsNone(ledger.try_deliver_worker_event("t1", gen1, "stale"))
+            self.assertEqual(ledger.try_deliver_worker_event("t1", gen2, "fresh"), "fresh")
+
+            tree = ast.parse(snippet(guide, 4, "class DuplexTurnController"))
+            body = [n for n in tree.body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+            ns_ctrl = {"pytest": dummy_pytest}
+            exec(compile(ast.Module(body, []), "<hb04-duplex>", "exec"), ns_ctrl)
+            asyncio.run(ns_ctrl["test_barge_in_backchannel_and_generation_fence"]())
+            ctrl = ns_ctrl["DuplexTurnController"]()
+            ctrl.on_user_audio_event("backchannel", dur_ms=300, played_ms=500)
+            self.assertTrue(ctrl.speaking)
+            self.assertEqual(ctrl.generation, 1)
+            ctrl.on_user_audio_event("barge_in", dur_ms=350, played_ms=600)
+            self.assertTrue(ctrl.speaking)
+            ctrl.on_user_audio_event("barge_in", dur_ms=400, played_ms=650)
+            self.assertFalse(ctrl.speaking)
+            self.assertEqual(ctrl.truncated_ms, 650)
+            self.assertEqual(ctrl.generation, 2)
+
+    def test_qwen_rows_to_bqt(self):
+        from codes.chapters.ch00.handbook_inputs import qwen_rows_to_bqt
+
+        class MockTensor:
+            def __init__(self, arr):
+                self._arr = np.asarray(arr, dtype=np.int64)
+                self.ndim = self._arr.ndim
+                self.shape = self._arr.shape
+
+            def min(self):
+                return int(self._arr.min())
+
+            def max(self):
+                return int(self._arr.max())
+
+            def transpose(self, d0, d1):
+                axes = list(range(self.ndim))
+                axes[d0], axes[d1] = axes[d1], axes[d0]
+                return MockTensor(np.transpose(self._arr, axes))
+
+            def unsqueeze(self, dim):
+                return MockTensor(np.expand_dims(self._arr, axis=dim))
+
+            def contiguous(self):
+                return MockTensor(np.ascontiguousarray(self._arr))
+
+        row_a = np.arange(5 * 16, dtype=np.int64).reshape(5, 16)
+        row_b = np.full((3, 16), 2047, dtype=np.int64)
+        row_b[0, 0] = 0
+        out = qwen_rows_to_bqt([MockTensor(row_a), MockTensor(row_b)])
+        self.assertEqual([t.shape for t in out], [(1, 16, 5), (1, 16, 3)])
+        self.assertEqual(out[0]._arr[0, 7, 4], int(row_a[4, 7]))
+        self.assertEqual(out[1]._arr[0, 0, 0], 0)
+        self.assertEqual(out[1]._arr[0, 15, 2], 2047)
+
+        for bad in (
+            None,
+            [],
+            [MockTensor(np.zeros((16,), dtype=np.int64))],
+            [MockTensor(np.zeros((5, 8), dtype=np.int64))],
+            [MockTensor(np.zeros((0, 16), dtype=np.int64))],
+            [MockTensor(np.full((2, 16), -1, dtype=np.int64))],
+            [MockTensor(np.full((2, 16), 2048, dtype=np.int64))],
+        ):
+            with self.assertRaises(ValueError):
+                qwen_rows_to_bqt(bad)

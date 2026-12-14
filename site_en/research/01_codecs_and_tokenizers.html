@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -479,8 +479,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -615,6 +615,7 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
     return z_q_ste / half_width, token_ids               # normalized back to [-1, 1] for vocoder
 </code></pre>
 <p>This 15-line kernel explains two major engineering advantages of FSQ: first, with no nearest-neighbor lookup or learned embeddings, <strong>VQ codebook collapse is impossible</strong>; second, because NeuCodec's eight axes quantize independently, single-bit channel errors perturb only a subset of coordinates, conferring natural transmission robustness.</p>
+<p>Watch two subtle implementation details when bridging across repos: first, the <code>strides = ...flip(0)</code> line packs digits big-endian, whereas <code>neucodec</code> and <code>vector-quantize-pytorch</code> pack <strong>little-endian</strong> via <code>cumprod([1, *levels[:-1]])</code>—unpacking NeuCodec IDs with a big-endian stride silently reverses all eight coordinates. Second, for even <code>L=4</code>, <code>torch.round(0 + 1.5)</code> applies round-half-to-even (<code>-&gt; 2</code>), creating a zero-point asymmetry unless you match the Mentzer et al. even-level offset and contraction convention.</p>
 <h3 id="sec-2-3">2.3 Cross-Repo Tensor Axis Bridging &amp; Silent Transposition Failure Demo (<code>N9</code>)</h3>
 <p>Open-source repositories split sharply on discrete codebook axis order. Before looking at the full adapter, examine a 10-line failure demo: a 2.0 s clip encoded by Mimi produces <code>(1, 8, 25)</code>, whereas a downstream consumer expects time-major <code>(B, T, Q)</code> and transposes it to <code>(1, 25, 8)</code>—passing it back unchecked into a <code>(B, Q, T)</code> decoder silently corrupts the audio:</p>
 <pre><code class="language-python"># Silent axis-transposition failure demo (Appendix A Rule N9)
@@ -798,6 +799,10 @@ def to_canonical_bqt(
         codes = codes.unsqueeze(0).unsqueeze(0)
     elif codes.ndim == 2:
         if expected_q == 1:
+            if codes.shape[0] != 1 and codes.shape[1] == 1:
+                raise ValueError(
+                    f&quot;Ambiguous 2D single-codebook shape {tuple(codes.shape)} for (B, T)/(T, Q); pass explicit src_layout='BT' or 'TQ'&quot;
+                )
             codes = codes.unsqueeze(1)
         elif codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
@@ -810,15 +815,27 @@ def to_canonical_bqt(
         else:
             raise ValueError(f&quot;Cannot disambiguate 2D shape {tuple(codes.shape)} (expected_q={expected_q})&quot;)
     elif codes.ndim == 3:
-        if codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
+        if expected_q &gt; 1 and codes.shape[0] == expected_q and codes.shape[1] == expected_q:
+            raise ValueError(
+                f&quot;Ambiguous 3D shape {tuple(codes.shape)} for (B, Q, T)/(Q, B, T); pass explicit src_layout='BQT' or 'QBT'&quot;
+            )
+        elif expected_q &gt; 1 and codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
                 f&quot;Ambiguous square 3D shape {tuple(codes.shape)} for (B, Q, T)/(B, T, Q); pass explicit src_layout&quot;
+            )
+        elif expected_q &gt; 1 and codes.shape[0] == expected_q and codes.shape[2] == expected_q:
+            raise ValueError(
+                f&quot;Ambiguous 3D shape {tuple(codes.shape)} for (Q, B, T)/(B, T, Q); pass explicit src_layout='QBT' or 'BTQ'&quot;
             )
         elif codes.shape[1] == expected_q:
             pass
         elif codes.shape[2] == expected_q:
             codes = codes.transpose(1, 2).contiguous()
         else:
+            if codes.shape[0] == expected_q:
+                raise ValueError(
+                    f&quot;3D shape {tuple(codes.shape)} matches expected_q={expected_q} on axis 0; pass explicit src_layout='QBT' for (Q, B, T)&quot;
+                )
             raise ValueError(f&quot;3D shape {tuple(codes.shape)} lacks codebook axis expected_q={expected_q}&quot;)
     else:
         raise ValueError(f&quot;Only 1D-3D discrete code tensors are supported, got {codes.ndim}D&quot;)
@@ -927,6 +944,9 @@ with torch.no_grad():
         print(f&quot;[Mimi n_q={n_q}] codes={tuple(codes.shape)}, bitrate={bitrate_kbps:.2f} kbps&quot;)
         sf.write(f&quot;out_mimi_q{n_q}.wav&quot;, recon, 24000)
 </code></pre>
+<blockquote>
+<p><strong>Causal Streaming Ring-Buffer &amp; Chunk Alignment Mechanics</strong>: Even when every chunk is an exact integer multiple of <code>1,920</code> samples, looping stateless <code>model.encode(chunk)</code> still introduces boundary clicks and corrupted latents because the SEANet causal convolution caches and the 8-layer Transformer's 250-frame KV ring buffer reset to zero on each call. Production streaming must persist state across chunks: use <code>with mimi.streaming(batch_size=1):</code> in the official <code>moshi</code> package, or thread <code>padding_cache</code> and <code>encoder_past_key_values</code> across Hugging Face calls while trimming the causal <code>ConvTranspose1d</code> group-delay lead samples on decoder startup.</p>
+</blockquote>
 <h3 id="sec-4-2">4.2 S3 Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)</h3>
 <ul>
 <li><strong>Official Repo</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> · Standalone lightweight wrapper: <a href="https://github.com/xingchensong/S3Tokenizer"><code>xingchensong/S3Tokenizer</code></a> (Apache-2.0)</li>
@@ -1334,7 +1354,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">1.00</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer v2 (32-cb)</strong><br><code>arXiv:2602.10934</code></td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (32-cb)</strong><br><code>arXiv:2602.10934</code> Tab. 2</td>
 <td style="text-align: left;">Causal 12.5 Hz · $32 \times 1024$ RVQ · <strong>4.00 kbps</strong></td>
 <td style="text-align: center;"><strong>3.69</strong></td>
 <td style="text-align: center;"><strong>0.97</strong></td>
@@ -1358,7 +1378,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">0.87</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong><br><code>arXiv:2602.10934</code></td>
+<td style="text-align: left;"><strong>MOSS-Audio-Tokenizer (8-cb)</strong><br><code>arXiv:2602.10934</code> Tab. 2</td>
 <td style="text-align: left;">Causal 12.5 Hz · $8 \times 1024$ RVQ · <strong>1.00 kbps</strong></td>
 <td style="text-align: center;">2.87</td>
 <td style="text-align: center;">0.94</td>
@@ -1461,7 +1481,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>手册 02 · ASR、TTS 与全模态开源模型推理源码剖析 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -473,8 +473,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html" class="active">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -512,11 +512,14 @@ uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
 uv pip install &quot;pocket_tts&quot; &quot;soundfile&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&quot; &quot;fastapi&quot; &quot;uvicorn&quot; &quot;websockets&quot;
 
-# 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio）
+# 环境 A（Tier 1/2 NVIDIA GPU：Granite 5.0 等 transformers&gt;=5.16.0 新栈）
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=5.16.0&quot; &quot;soundfile&quot; &quot;accelerate&quot;
 </code></pre>
+<blockquote>
+<p><strong>虚拟环境隔离提醒</strong>：按 <a href="index.html"><code>HB-00</code></a> 与 <a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> §1.2 原则，上述环境 A 仅用于 <code>Granite 5.0</code> 等 <code>transformers&gt;=5.16.0</code> 新栈；<code>CosyVoice 3</code>、<code>F5-TTS</code> 与 <code>SAM Audio</code> 各自锁定较旧或独立依赖版本，须分别建立隔离 venv，避免混装在同一环境。</p>
+</blockquote>
 <p>激活环境 B 后，将下方 20 行脚本保存为 <code>hello_pocket_tts.py</code> 并执行（可替换为本地 16 kHz WAV 路径体验零样本克隆）：</p>
 <pre><code class="language-python">import time
 import soundfile as sf
@@ -648,6 +651,9 @@ class StreamingCaptionStabilizer:
                 prefix = prefix[:-1]
         return prefix
 </code></pre>
+<blockquote>
+<p><strong>前缀粘滞死锁边界</strong>：上述教学版稳定器只接受严格以 <code>self.raw_prefix</code> 开头的增量假设；一旦滑窗 Encoder-LLM 在后续分块中回改了已提交前缀内的任意字符，<code>if not partial.startswith(self.raw_prefix):</code> 分支就会清空 <code>history</code> 并在该句余下时间内持续返回空临时串，形成粘滞死锁。生产流式字幕通常改用模糊后缀重锚定，或采用有界延迟提交来打破死锁。</p>
+</blockquote>
 <h3 id="sec-2-2">2.2 三类音频-LLM 跨模态投影器维度对比（<code>funasr/models/llm_asr/adaptor.py</code>）</h3>
 <p>核验 <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code>（154 行）可见，短短百余行代码通过 <code>@tables.register</code> 实现了三套主流音频到 LLM 空间的降帧投影器（对应正文第 2 章与 <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>）：</p>
 <pre><code class="language-python"># 源码解剖：funasr/models/llm_asr/adaptor.py (154 行核心张量形状流转)
@@ -727,6 +733,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 3. model.generate(..., use_audio_in_video=True)    ─► 控制内部 3D TMRoPE 音视频时间轴交错对齐
    └─ 返回 (text_ids, audio_wav) ─► 须切片 text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] 去掉提示词
 </code></pre>
+<p>加载无 Talker 的 <code>Qwen3-Omni-30B-A3B-Thinking</code> 权重，或调用 <code>generate(..., return_audio=False)</code> 时，返回的 <code>audio_wav</code> 为 <code>None</code>，落盘前必须先判空；若仅对 <code>Instruct</code> 权重执行纯文本推理，可在加载后调用 <code>model.disable_talker()</code> 卸载发声支路，节省约 <code>10 GiB</code> 显存。</p>
 <p>在 <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>CosyVoice 3</code>）中，文本侧先用 <code>&lt;|endofprompt|&gt;</code> 将系统风格提示与参考音转写切开，再允许在目标文本中直接插入行内拼音标签（如 <code>[háng][zhǎng]</code>）绕过常规多音字预测，随后由 LLM 生成 25 Hz 8D FSQ 语义 token，交由块感知因果 OT-CFM + HiFTNet 渲染为 24 kHz 波形。</p>
 <hr />
 <h2 id="sec-3">3. 关键参数红线表与高频排障清单</h2>
@@ -826,6 +833,9 @@ with torch.no_grad():
     pred_ids = model.generate(**inputs)
 print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 </code></pre>
+<blockquote>
+<p><strong>接口差异说明</strong>：上例中的 <code>AutoModelForCTC.generate()</code> 是 <code>Granite 5.0 TurboCTC</code> 在 <code>transformers&gt;=5.16.0</code> 下的专属封装；若替换为 <code>Wav2Vec2ForCTC</code> 等标准 Hugging Face CTC 模型，仍须手动取 <code>model(**inputs).logits.argmax(-1)</code> 并执行 CTC 空白符与重复帧折叠。</p>
+</blockquote>
 <h3 id="sec-4-3">4.3 <code>[Tier 1 单卡 GPU]</code> <code>CosyVoice 3</code> 与 <code>F5-TTS</code>（零样本克隆与流匹配发声）</h3>
 <ul>
 <li><strong><code>CosyVoice 3</code>（Apache-2.0，25 Hz FSQ + 块感知因果流匹配）</strong>：<a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a>（<code>arXiv:2505.17589</code>）。开源 checkpoint 为 <code>Fun-CosyVoice3-0.5B</code>，另有 <code>1.5B</code> 评测表口径，对比指标时注意将两套评测口径分开（详见 §6）。</li>
@@ -930,17 +940,25 @@ import torch
 from sam_audio import SAMAudio, SAMAudioProcessor
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
-model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
+dtype = torch.bfloat16 if device == &quot;cuda&quot; else torch.float32
+model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device=device, dtype=dtype).eval()
 processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
 
 batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
-with torch.inference_mode():
+with torch.inference_mode(), torch.autocast(&quot;cuda&quot;, dtype=torch.bfloat16, enabled=(device == &quot;cuda&quot;)):
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
 
 sr = processor.audio_sampling_rate  # 48000 Hz
-sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
-sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
+def to_sf_layout(x: torch.Tensor):
+    arr = x.detach().float().cpu().numpy()
+    return arr.T if arr.ndim == 2 else arr  # 若返回 (C, T) 须转置为 (T, C) 再传给 sf.write
+
+sf.write(&quot;sam_target_48k.wav&quot;, to_sf_layout(result.target[0]), sr)
+sf.write(&quot;sam_residual_48k.wav&quot;, to_sf_layout(result.residual[0]), sr)
 </code></pre>
+<blockquote>
+<p><strong>显存与跨度门控说明</strong>：3B 版 <code>sam-audio-large</code> 若按默认 FP32 加载，仅权重即占约 <code>12 GiB</code> 显存，叠加激活与 8 路候选重排极易 OOM，因此 CUDA 路径须转为 <code>bfloat16</code> 并配合 <code>autocast</code>。此外，对稀疏事件设置 <code>predict_spans=False</code> 且未传入显式 <code>anchors=[["+", t0, t1]]</code> 时，模型容易在目标静默段泄漏背景残差，此时应开启跨度预测或显式提供时间锚点。</p>
+</blockquote>
 <ul>
 <li><strong><code>MMAudio</code>（多模态流匹配视频配音，MIT 代码 / CC-BY-NC-4.0 权重）</strong>：<a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a>（<code>arXiv:2412.15322</code>，依赖系统 <code>ffmpeg</code>）：</li>
 </ul>
@@ -992,11 +1010,13 @@ with torch.no_grad():
         **inputs, return_audio=True, speaker=&quot;Chelsie&quot;, use_audio_in_video=use_audio_in_video,
     )
 
+# 若仅做纯文本推理，可调用 model.disable_talker() 节省约 10 GiB 显存
 # 切掉输入提示 token（若开启 thinker_return_dict_in_generate=True 则取 text_ids.sequences）
 seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
 gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
 print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
-sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
+if audio_wav is not None:  # Thinking 权重或 return_audio=False 时为 None
+    sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 </code></pre>
 <blockquote>
 <p>仅需单卡多语 ASR 时，可直接调用 <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> 并执行 <code>model.transcribe(audio=wav_16k, language=None)</code>。</p>
@@ -1102,7 +1122,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-2">5.2 全模态与音频理解/推理 LM 谱系（第 4、7、9 章，<code>[B-官方文档与论文]</code>）</h3>
+<h3 id="sec-5-2">5.2 全模态与音频理解/推理 LM 谱系（第 4、7、10、11 章，<code>[B-官方文档与论文]</code>）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（模型 / 仓库 / 官方源码与核验论文）"><table>
 <thead>
 <tr>
@@ -1274,7 +1294,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

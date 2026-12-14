@@ -176,7 +176,7 @@ def _run_e02_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
 
 def _run_e02_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
-    """E02-02: STFT COLA exact reconstruction & time-frequency resolution grid."""
+    """E02-02: STFT WOLA / NOLA exact reconstruction & time-frequency resolution grid."""
     sig, _ = _toy_voiced_signal(fs=16000, n_frames=80)
     spec = stft_1d(sig, n_fft=400, hop_length=160)
     rec = istft_1d(spec, hop_length=160, length=sig.size)
@@ -184,12 +184,12 @@ def _run_e02_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     if trace:
         if lang == "en":
             print(format_trace_step(1, "STFT complex spectrogram (n_fft=400, hop=160)", f"shape={spec.shape}", shape=spec.shape))
-            print(format_trace_step(2, "Interior WOLA COLA max reconstruction error", cola_err))
-            print(format_trace_step(3, "Frequency bin spacing df=16000/N_fft", "256->62.5 Hz, 512->31.25 Hz, 1024->15.62 Hz"))
+            print(format_trace_step(2, "Interior WOLA / NOLA max reconstruction error", cola_err))
+            print(format_trace_step(3, "Frequency bin spacing df=16000/N_fft", "256->62.5 Hz, 512->31.25 Hz, 1024->15.625 Hz"))
         else:
             print(format_trace_step(1, "Hann STFT 复谱 (n_fft=400, hop=160)", f"shape={spec.shape}", shape=spec.shape))
-            print(format_trace_step(2, "内部区 WOLA COLA 最大重建误差", cola_err))
-            print(format_trace_step(3, "频率分辨率 df=16000/N_fft", "256->62.5 Hz, 512->31.25 Hz, 1024->15.62 Hz"))
+            print(format_trace_step(2, "内部区 WOLA / NOLA 最大重建误差", cola_err))
+            print(format_trace_step(3, "频率分辨率 df=16000/N_fft", "256->62.5 Hz, 512->31.25 Hz, 1024->15.625 Hz"))
     return {
         "spec_shape": list(spec.shape),
         "interior_cola_err": cola_err,
@@ -618,8 +618,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E02-02",
         tier=1,
-        title_zh="STFT 汉宁窗 COLA 完美重建与频率分辨率网格",
-        title_en="STFT Hann COLA Perfect Reconstruction & Frequency Grid",
+        title_zh="STFT 汉宁窗 WOLA 完美重建与频率分辨率网格",
+        title_en="STFT Hann WOLA Perfect Reconstruction & Frequency Grid",
         equations=("Eq. 2-1",),
         epistemic="exact",
         fn=_run_e02_02,
@@ -729,8 +729,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e02_10,
         section="§2.3.2",
         kernel="ch02/core/ssl_kmeans_projector.py",
-        try_it_zh="将负样本数 K_neg 从 3 扩到 100，验证正交极限精确等于 ln(1 + K_neg)。",
-        try_it_en="Increase K_neg from 3 to 100 and confirm orthogonal loss hits ln(1 + K_neg).",
+        try_it_zh="将负样本数 N_neg 从 3 扩到 100，验证正交极限精确等于 ln(1 + N_neg)。",
+        try_it_en="Increase N_neg from 3 to 100 and confirm orthogonal loss hits ln(1 + N_neg).",
     ),
     ExerciseSpec(
         id="E02-11",

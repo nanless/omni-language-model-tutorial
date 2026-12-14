@@ -1,10 +1,10 @@
 """Chapter 17 core sub-module 2: Anti-spoofing EER/min-tDCF, TFL & hysteresis FSM.
 
-Textbook anchor: Chapter 17 §17.2 (Eq. 17-5..16-12) & §17.4.2 (Eq. 17-23..16-25)
-  - §17.2.2: Exact ROC/EER and ASVspoof normalized min-tDCF (Eq. 17-5..16-8)
-  - §17.2.3–16.2.4: PartialSpoof Temporal Forgery Localization (TFL) frame/segment
-    metrics, boundary MAE, hysteresis FSM decoding, and cross-domain collapse (Eq. 17-9..16-12)
-  - §17.4.2: Out-of-domain Platt calibration & Expected Calibration Error (Eq. 17-23..16-25)
+Textbook anchor: Chapter 17 §17.2 (Eq. 17-5..17-12) & §17.4.2 (Eq. 17-23..17-25)
+  - §17.2.2: Exact ROC/EER and ASVspoof normalized min-tDCF (Eq. 17-5..17-8)
+  - §17.2.3–17.2.4: PartialSpoof Temporal Forgery Localization (TFL) frame/segment
+    metrics, boundary MAE, hysteresis FSM decoding, and cross-domain collapse (Eq. 17-9..17-12)
+  - §17.4.2: Out-of-domain Platt calibration & Expected Calibration Error (Eq. 17-23..17-25)
 
 Epistemic classification:
   - [Exact Algorithm]: compute_roc_eer, compute_min_tdcf, extract_segments_from_mask,

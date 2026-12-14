@@ -1039,7 +1039,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E03-19",
-        tier=1,
+        tier=3,
         title_zh="普通话四声正交多项式刻画与跨说话人半音不变性",
         title_en="Mandarin Four-Tone Orthogonal Moments & Speaker Semitone Invariance",
         equations=("Eq. 3-22",),

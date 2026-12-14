@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -486,8 +486,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -565,8 +565,8 @@ window.MathJax = {
 <li><strong>首页 4 组精选 A/B 失效对照</strong>：打开<a href="https://nanless.github.io/omni-language-model-tutorial/site/#course-cases">在线反例展区</a>或本地 <a href="../site/index.html#course-cases"><code>site/index.html#course-cases</code></a>。每组 A/B 锁定完全相同的音量增益，方便直接听出四类真实线上毛病：<ul>
 <li><strong>Case 01（第 3 章）</strong>：把流式音频切成 0.16 秒小块直接硬拼，接头处会发出刺耳的“咔哒”声（咔哒比衡量接缝突跳强度，高达 <code>57.38</code>）；改用淡入淡出重叠拼接（Hann OLA，让相邻块权重之和恒为 1）后，突跳降至 <code>3.06</code>（降 <code>18.7×</code>）。</li>
 <li><strong>Case 02（第 11 章，建议戴耳机）</strong>：左耳是你，右耳是助手。听辨轻声附和“嗯”（320 ms）时系统保持 <code>DUAL</code> 态流畅讲完，对比真正抢话时系统在 <code>150 ms</code> 内干脆收声让出话筒。</li>
-<li><strong>Case 03（第 13 章）</strong>　这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。</li>
-<li><strong>Case 04（第 3 章 §3.3.4）</strong>　这组模拟保留普通话 <code>/ma/</code> 的元音共振峰，把四声的基频都设为 <code>192 Hz</code>，听听“妈、麻、马、骂”少了哪条线索。</li>
+<li><strong>Case 03（第 13 章）</strong>：这组声码器教学模拟同时改变内部和尾段位宽。固定同一段五音节参考和 Snake 系数 5，内部/尾段从 4/4 位改为 8/32 位，SI-SDR 从 10.10 dB 升到 38.63 dB。指标越高，增益对齐后越接近参考。另两组对照为 4/32 位 14.62 dB、8/4 位 12.33 dB。尾段含多道运算，两段试听无法单独归因于末层。</li>
+<li><strong>Case 04（第 3 章 §3.3.4）</strong>：这组模拟保留普通话 <code>/ma/</code> 的元音共振峰，把四声的基频都设为 <code>192 Hz</code>，听听“妈、麻、马、骂”少了哪条线索。</li>
 </ul>
 </li>
 </ol>
@@ -688,7 +688,7 @@ R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, 
 L_{\mathrm{buf}} = \frac{1}{f_r}.
 $$</p>
 <p>代入 $Q \in \{1, 2, 4, 8\}$，码率应依次等于 <strong>$0.15$、$0.30$、$0.60$、$1.20\ \mathrm{kbps}$</strong>，而 $50\ \mathrm{Hz}$ 下的名义帧间隔恒为 <strong>$20.0\ \mathrm{ms}$</strong>（与级数 $Q$ 无关）。对比 $16\ \mathrm{kHz}$、$16$-bit 原始 PCM 波形（$256\ \mathrm{kbps}$，理论满幅信噪比约 $98.09\ \mathrm{dB}$），$1.20\ \mathrm{kbps}$ 已经实现了超过 $200\times$ 压缩。</p>
-<p>无填充时，首组 $P$ 帧共需 $400+(P-1)\times160$ 个采样点。在 16 kHz 下，池化 2 帧、8 帧各需 560、1520 点，即 35、95 ms。以后各组才按 20、80 ms 步进（<code>frame_buf_ms</code>）。脚本用整句保留下来的帧做中心化并离线拟合码本，这两个时间量都不能用作实测首响。</p>
+<p>无填充时，首组 $P$ 帧共需 $400+(P-1)\times160$ 个采样点。在 16 kHz 下，池化 2 帧、8 帧各需 560、1520 点，即 35、95 ms。以后各组才按 20、80 ms 步进（<code>frame_buf_ms</code>）。整段 40,960 点波形做无填充有效 STFT 共得 $1 + \lfloor (40{,}960 - 400)/160 \rfloor = 254$ 帧（因边界帧移比名义 256 帧少 2 帧），$2\times$ 池化后正好得到 $254 / 2 = 127$ 个 token。脚本用整句保留下来的帧做中心化并离线拟合码本，这两个时间量都不能用作实测首响。</p>
 <ol start="3">
 <li><strong>半双工级联与原生全双工 TTFA 预算</strong>：传统级联必须串行等待静音端点（$300\ \mathrm{ms}$）、转写收尾（$200\ \mathrm{ms}$）、大模型首词（$350\ \mathrm{ms}$）、合成首包（$220\ \mathrm{ms}$）与网络抖动缓冲（$80\ \mathrm{ms}$），总计 $1150\ \mathrm{ms}$；原生全双工由因果编解码（$80\ \mathrm{ms}$）、双流主干（$100\ \mathrm{ms}$）、因果声码（$60\ \mathrm{ms}$）与网络缓冲（$80\ \mathrm{ms}$）按首包路径依次相加，总计 $320\ \mathrm{ms}$，理论提速比为：</li>
 </ol>
@@ -911,7 +911,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 </ul>
 <hr />
 <h2 id="sec-3">3. 选定学习轨道与本地实验台自检</h2>
-<p>本书把前置数学分成两层：主线必需的<strong>关卡 1A → 1B → 2a → 2b</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>，零前向跳读；前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="22_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
+<p>本书把前置数学分成三层：入门必需的<strong>关卡 1A → 1B</strong> 严格按顺序排在<a href="00_math-foundations.html">第 0 章</a>（零前向跳读），专用主干的<strong>关卡 2a → 2b</strong> 在第 3～6 章用时即推（映射索引见<a href="00_math-foundations.html#sec-0-3-1">第 0 章 §0.3.1</a>），前沿专题所需的<strong>关卡 3</strong> 高阶证明独立收在<a href="22_appendix-advanced-math.html">附录 C</a>，首遍放心跳过即可。</p>
 <p>根据你的背景与时间预算，直接从下方全站统一的四条轨道（<strong>Track A–D</strong>）中选一条起步，详细分周计划与双背景跳读表见<a href="index.html#sec-3">全书导读第 3 节</a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（学习轨道 / 预计投入）"><table>
 <thead>
@@ -932,7 +932,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <tr>
 <td><strong>Track B · 核心算法与 Voice Agent 主线</strong></td>
 <td><code>约 6 周</code></td>
-<td>关卡 1A→2b 线性通关第 0～13 章 + §3.3.4 + §5.2.5 + HB-07</td>
+<td>关卡 1A→2b 线性通关第 0～14 章 + §3.3.4 + §5.2.5 + §5.3 + HB-07</td>
 <td>复现核心算法并上线实时 Voice Agent</td>
 </tr>
 <tr>
@@ -964,7 +964,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
 <ul>
 <li><strong><code>first_omni_lab</code></strong> 默认输出 50 Hz、127 帧，首组需 35 ms。加 <code>--pool 8</code> 后变为 12.5 Hz、31 帧，首组需 95 ms。</li>
 <li><strong><code>quickstart_demo</code>（图 0 数据源）</strong>：输出 <code>40960</code> 点波形、25 Hz 帧 <code>shape=(63, 40)</code>、$Q=1\text{–}4$ 梅尔 SNR 从 <code>3.35 dB</code> 升至 <code>9.43 dB</code>，以及级联 <code>1150 ms</code> 对比全双工 <code>320 ms</code>（<code>3.59×</code>）。</li>
-<li><strong><code>chapter00_exercises</code>（第 0 章 8 题）</strong>：全部以退出码 <code>0</code> 结束，首题宽动态有效量化信噪比输出 <code>65.0184 / 137.2656 dB</code>，STFT 与 RoPE 误差均小于 <code>1e-13</code>。</li>
+<li><strong><code>chapter00_exercises</code>（第 0 章 8 题）</strong>：全部以退出码 <code>0</code> 结束，首题宽动态有效量化信噪比输出 <code>65.0184 / 137.2656 dB</code>，STFT 与 RoPE 误差均小于 $10^{-13}$。</li>
 <li><strong><code>unittest</code>（跨章单元测试）</strong>：结尾打印 <code>OK</code>，说明全部 36 个零 GPU 教学内核与跨章自检均运行正常。如需重建站点、插图或运行完整仓库检查脚本，详见<a href="../scripts/README.md"><code>scripts/README.md</code></a>。</li>
 </ul>
 <p>全书 338 道练习、112 段音频与 6 个实验室的速查索引见 <a href="research/05_exercises_audio_and_labs.html">HB-05 练习与音频手册</a>，全部 8 篇源码手册见 <a href="research/index.html">HB-00 总索引</a>。</p>
@@ -984,7 +984,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

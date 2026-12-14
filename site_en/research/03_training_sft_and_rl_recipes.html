@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -479,8 +479,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html" class="active">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -874,6 +874,7 @@ megatron sft \
     --output_dir megatron_output/Qwen3-Omni-30B-A3B-Instruct
 </code></pre>
 <p>Four switches govern MoE stability and speed: <code>--moe_permute_fusion true</code> and <code>--moe_grouped_gemm true</code> fuse routing with grouped GEMMs, while <code>--moe_shared_expert_overlap true</code> hides cross-GPU traffic behind compute. Add <code>--moe_aux_loss_coeff 1e-3</code> to prevent audio-token expert collapse, and enable <code>--cross_entropy_loss_fusion true</code> to avoid large-vocabulary logit memory spikes.</p>
+<p>When scaling this recipe across nodes, satisfy Megatron-Core's <code>WORLD_SIZE == DP * PP * TP</code> and <code>EP</code> divisibility constraints strictly. Note also that <code>--sequence_parallel true</code> requires <code>TP &gt; 1</code> (it is a no-op or rejected at <code>TP=1</code>), and audio or AV sequences longer than 8k tokens require <code>--context_parallel_size</code> to stay within activation VRAM limits.</p>
 <h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO &amp; 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
 <p>Auditing <code>swift/rl_core/grpo_algorithm.py</code>, <code>swift/rlhf_trainers/grpo_trainer.py</code>, <code>swift/megatron/trainers/grpo_trainer.py</code>, and <code>swift/ray/megatron/grpo_trainer.py</code> confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering <strong>GRPO</strong>, <strong>GSPO</strong>, <strong>DAPO</strong>, <strong>Dr. GRPO</strong>, <strong>SAPO</strong>, <strong>CISPO</strong>, <strong>RLOO</strong>, and <strong>REINFORCE++</strong>.</p>
 <h4 id="h4-recipe-a-qwen2-5-omni-7b-multimodal-">Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4×50 GiB, ZeRO-2)</h4>
@@ -896,6 +897,9 @@ swift rlhf \
     --system 'examples/train/grpo/prompt.txt' \
     --deepspeed zero2 --log_completions true --output_dir output/qwen25_omni_grpo
 </code></pre>
+<blockquote>
+<p><strong>Batch Divisibility &amp; Talker VRAM Traps</strong>: In GRPO, <code>NPROC_PER_NODE * per_device_train_batch_size</code> must be divisible by <code>--num_generations 8</code>—here <code>4 * 2 = 8</code> processes just one unique prompt per step, so lowering <code>NPROC_PER_NODE</code> to <code>1</code> or <code>2</code> without raising per-device batch size or gradient accumulation crashes training. Also, leaving <code>ENABLE_AUDIO_OUTPUT=1</code> during text-output GRPO wastes ~4–6 GiB of Talker VRAM per GPU under ZeRO-2; set it to <code>0</code> unless scoring spoken Talker waveforms.</p>
+</blockquote>
 <h4 id="h4-recipe-b-grpo-family-evolution-polic">Recipe B: GRPO Family Evolution &amp; Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
 <p>Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches <strong>one specific piece</strong> of standard GRPO in response to <strong>three concrete audio/MoE failure symptoms</strong>:</p>
 <pre><code class="language-text">Three Failure Modes of Standard GRPO on Speech MoE Models:
@@ -949,6 +953,9 @@ swift rlhf \
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p><strong>Why Is GSPO's Clip 500× Tighter Than PPO/DAPO?</strong> GSPO clips the length-normalized sequence geometric mean $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$, so a <code>3e-4</code> per-token mean log-ratio shift already equals an $\approx 1.35\times$ sequence-level probability shift across a 1,000-token CoT. Reusing PPO's <code>0.2</code> threshold effectively disables clipping and collapses sparse MoE updates.</p>
+</blockquote>
 <h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
 <p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapter 10 <code>§10.4–10.5</code>):</p>
 <ul>
@@ -1033,8 +1040,10 @@ import re
 
 
 def compute_tiou(pred_span: tuple[float, float], gold_span: tuple[float, float]) -&gt; float:
-    ps, pe = min(pred_span), max(pred_span)
-    gs, ge = min(gold_span), max(gold_span)
+    ps, pe = pred_span
+    gs, ge = gold_span
+    if pe &lt;= ps or ge &lt;= gs:
+        return 0.0  # Reject inverted spans like [2.8, 1.2] instead of silently flipping them to score 1.0
     inter = max(0.0, min(pe, ge) - max(ps, gs))
     union = max(pe, ge) - min(ps, gs)
     return inter / union if union &gt; 1e-6 else 0.0
@@ -1044,7 +1053,7 @@ def audio_temporal_rlvr_reward(completion: str, gold_span: tuple[float, float]) 
     fmt_ok = bool(re.fullmatch(r&quot;\s*&lt;think&gt;.*?&lt;/think&gt;\s*&lt;answer&gt;.*?&lt;/answer&gt;\s*&quot;, completion, re.S))
     ans_match = re.search(r&quot;&lt;answer&gt;\s*\[(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\]\s*&lt;/answer&gt;&quot;, completion)
     tiou = compute_tiou((float(ans_match.group(1)), float(ans_match.group(2))), gold_span) if ans_match else 0.0
-    # Penalize overly long text-proxy traces that dilute acoustic attention
+    # Demo gates on character length; production multilingual plugins should gate on tokenizer token count (chars penalize English ~3x earlier per token than Chinese)
     think_match = re.search(r&quot;&lt;think&gt;(.*?)&lt;/think&gt;&quot;, completion, re.S)
     len_pen = 0.1 if (think_match and len(think_match.group(1)) &gt; 1600) else 0.0
     return 1.0 * tiou + 0.2 * float(fmt_ok) - len_pen
@@ -1137,6 +1146,9 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
     max_seqlen = int(max(seq_lens))
     return len(first_batch), cu_seqlens, max_seqlen
 </code></pre>
+<blockquote>
+<p><strong>Mandatory Per-Segment Position Reset</strong>: Alongside <code>cu_seqlens</code>, packed FlashAttention-2 batches must reset <code>position_ids</code> (and 3D TMRoPE timestamps) back to <code>0</code> at every <code>cu_seqlens[k]</code> boundary; otherwise RoPE phases leak across unrelated packed audio clips.</p>
+</blockquote>
 <hr />
 <h2 id="sec-5">5. Postponed Reference Catalog: <code>ms-swift</code> Registry, Nine Training Frameworks &amp; Troubleshooting Matrix</h2>
 <p>Use these three lookup tables on demand to verify model type keys, compare license boundaries across nine training frameworks, and diagnose multi-GPU training failures.</p>
@@ -1333,7 +1345,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
   --zero_stage 2 --bf16 --save_path ./checkpoints/openrlhf_audio_grpo
 </code></pre>
 <h3 id="sec-5-3">5.3 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> and Chapter 10 <code>§10.1–11.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
+<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../09_data-engineering-and-multimodal-pretraining.html">Chapter 9</a> <code>§9.5</code> and Chapter 10 <code>§10.1–10.2</code>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Engineering Goal / Mechanism &amp; Reference)"><table>
 <thead>
 <tr>
@@ -1443,7 +1455,7 @@ ray job submit --address=&quot;http://127.0.0.1:8265&quot; -- \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

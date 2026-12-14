@@ -360,8 +360,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ),
     ExerciseSpec(
         id="E19-03", tier=3,
-        title_zh="Coppock（2024）临床设备混杂捷径复现与正交去混杂",
-        title_en="Coppock (2024) Clinical Device Confounding Shortcut and Orthogonal Deconfounding",
+        title_zh="临床设备混杂模拟与正交去混杂",
+        title_en="Simulated Device Confounding and Orthogonal Deconfounding",
         equations=("Eq. 19-4", "Eq. 19-5"), epistemic="mechanistic_toy",
         section="§19.1.3", kernel="ch19/core/clinical_stutter_respiratory.py", fn=_run_e18_06,
         try_it_zh="将 confound_prob 降到 0.50（无混杂），观察随机集与均衡集 AUC 的有限样本差异。",
@@ -382,8 +382,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_en="80 ms Causal Streaming ECoG vs. Utterance-Buffered Latency Budget",
         equations=("Eq. 19-6", "Eq. 19-7"), epistemic="exact",
         section="§19.2.3", kernel="ch19/core/neuro_bio_industrial.py", fn=_run_e18_08,
-        try_it_zh="将 increment_ms 缩至 40 ms，核验 causal_step_rtf 何时跨过实时红线 1.0。",
-        try_it_en="Shrink increment_ms to 40 ms to see when causal_step_rtf crosses the 1.0 wall.",
+        try_it_zh="默认 80 ms 下串行 causal_step_rtf=1.1875 已超 1.0；将 increment_ms 缩至 40 ms，验证 45 ms 流水线瓶颈跨过实时红线 1.0。",
+        try_it_en="Serial causal_step_rtf=1.1875 already exceeds 1.0 at 80 ms; shrink increment_ms below 45 ms (e.g. 40 ms) to see the pipelined bottleneck cross 1.0.",
     ),
     ExerciseSpec(
         id="E19-06", tier=4,
@@ -445,8 +445,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
 def _build_cli() -> ChapterCLI:
     return ChapterCLI(
         chapter_id="ch19",
-        title_zh="第 19 章 · 声调与语码转换、无障碍临床、脑机语音与非人声声学",
-        title_en="Chapter 19: Tonal, Clinical, Neural BCI, Bioacoustics & Industrial Audio",
+        title_zh="第 19 章 · 无障碍临床、脑机语音与非人声声学",
+        title_en="Chapter 19: Clinical, Neural BCI, Bioacoustics & Industrial Audio",
         specs=EXERCISE_SPECS,
     )
 

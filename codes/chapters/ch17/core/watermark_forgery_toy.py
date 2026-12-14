@@ -5,7 +5,7 @@ Textbook anchor: Chapter 17 (§17.1–§17.5, Eq. 17-1 through Eq. 17-29).
 The original 1,658-line monolith has been cleanly decomposed into four cohesive modules:
   1. ``adversarial_pgd.py``       — §17.1 PGD attacks, SNR/ASR trade-off, VoiceJailbreak & AudioGuard
   2. ``spoof_tdcf_hysteresis.py`` — §17.2 & §17.4.2 EER, min-tDCF, TFL IoU/F1, hysteresis FSM & Platt/ECE
-  3. ``latent_watermarks.py``     — §17.3.1–16.3.3 & §17.4.1 spread-spectrum, RVQ washout, latent & Redwing WM
+  3. ``latent_watermarks.py``     — §17.3.1–17.3.3 & §17.4.1 spread-spectrum, RVQ washout, latent & Redwing WM
   4. ``privacy_fingerprint.py``   — §17.3.4 & §17.5 PeakNetFP triads, McAdams anonymization & 2026-12 compliance
 
 Importing any public or helper symbol from ``watermark_forgery_toy`` remains 100% compatible.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="db76f07c46ca">
+<meta name="tutorial-source-digest" content="bc7e89ad75dc">
 <title>附录 B · 学习路线、领域地图、六级排障树与综合实战 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -493,8 +493,8 @@ window.MathJax = {
 <li><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a></li>
 <li><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a></li>
 <li><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a></li>
-<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 339 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
-<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、247 仓库四层许可与勘误总账</a></li>
+<li><a href="research/05_exercises_audio_and_labs.html">手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南</a></li>
+<li><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账</a></li>
 <li><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a></li>
 </ul>
 <div class="nav-part">免安装浏览器实验室</div><ul class="nav-list">
@@ -577,7 +577,7 @@ window.MathJax = {
 <tr>
 <td><strong>产品架构师 / 跨界速览全景</strong></td>
 <td><strong>Track A（周末全景速览轨）</strong></td>
-<td><code>00a</code> → Ch 1 → Ch 11–12 → Ch 14 选型红线</td>
+<td><code>00a</code> → Ch 0（1A）→ Ch 1 → Ch 9 §9.2、Ch 11–12、Ch 14 选型红线</td>
 <td><code>6～8 小时</code></td>
 </tr>
 <tr>
@@ -589,7 +589,7 @@ window.MathJax = {
 <tr>
 <td><strong>传统语音 DSP 或纯文本 LLM 背景</strong></td>
 <td><strong>Track C（双背景跨界速通轨）</strong></td>
-<td>跳过已熟基础，直攻 Ch 2–4 / 7–12 盲区</td>
+<td>跳过已熟基础，直攻 Ch 1–6 / 9–13 / 15 盲区</td>
 <td><code>2～4 周</code></td>
 </tr>
 <tr>
@@ -606,11 +606,11 @@ window.MathJax = {
 </blockquote>
 <p>为避免超宽表格折行，下按六大教学模块列出全部 25 篇主文档、前置关卡与配套实验入口：</p>
 <ul>
-<li><strong>模块 1 · 入门与数学基石</strong>（零门槛 → 关卡 1A）：<a href="index.html">导读</a>、<a href="00a_quickstart.html">入门前哨</a>、<a href="00_math-foundations.html">第 0 章</a>（关卡 1A–2b）、<a href="01_problem-definition.html">第 1 章</a>；配套 <code>quickstart_demo.py</code> 与 <code>E00</code>–<code>E01</code>。</li>
+<li><strong>模块 1 · 入门与数学基石</strong>（零门槛 → 关卡 1A）：<a href="index.html">导读</a>、<a href="00a_quickstart.html">入门前哨</a>、<a href="00_math-foundations.html">第 0 章</a>（关卡 1A–1B，索引 2a–2b）、<a href="01_problem-definition.html">第 1 章</a>；配套 <code>quickstart_demo.py</code> 与 <code>E00</code>–<code>E01</code>。</li>
 <li><strong>模块 2 · 前端、编解码与全模态主干</strong>（关卡 1B → 2b）：<a href="02_acoustic-frontends-ssl.html">第 2 章</a>（前端/SSL）、<a href="03_neural-codecs-tokenizers.html">第 3 章</a>（Codec）、<a href="04_multistream-omni-architectures.html">第 4 章</a>（多流主干）；配套 <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">Lab 1</a>、<a href="../assets/readme/lab/lab02_delay_pattern_tmrope.html">Lab 2</a> 与 <code>E02</code>–<code>E04</code>。</li>
 <li><strong>模块 3 · 核心语音与音视频任务</strong>（关卡 2b）：<a href="05_asr-translation-speaker.html">第 5 章</a>（ASR/同传）、<a href="06_tts-speech-generation.html">第 6 章</a>（TTS/克隆）、<a href="07_audio-understanding-reasoning.html">第 7 章</a>（理解/推理）、<a href="08_music-sfx-av-generation.html">第 8 章</a>（音乐/音效/AV）；配套 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a> 与 <code>E05</code>–<code>E08</code>。</li>
-<li><strong>模块 4 · 全双工、智能体与数据工程</strong>（关卡 2b）：<a href="11_full-duplex-dialogue.html">第 11 章</a>（全双工）、<a href="12_voice-agent-engineering.html">第 12 章</a>（Voice Agent 与经济学）、<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（数据工程/预训练）；配套 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a> 与 <code>E11</code>、<code>E12</code> 两章练习，数据工程另做 <code>E09-01</code>～<code>E09-08</code>。</li>
-<li><strong>模块 5 · 后训练、Serving 与评测选型</strong>（关卡 2b + 3）：<a href="10_sft-preference-and-audio-rl.html">第 10 章</a>（音频 RL）、<a href="13_streaming-serving-edge.html">第 13 章</a>（Serving/量化）、<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>（四红线/选型）；配套 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a>、<a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 与 <code>E10</code>、<code>E13</code>、<code>E14</code>。</li>
+<li><strong>模块 4 · 数据工程与多模态后训练</strong>（关卡 2b + 3）：<a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章</a>（数据工程/预训练）、<a href="10_sft-preference-and-audio-rl.html">第 10 章</a>（SFT 与音频 RL）；配套 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 与 <code>E09</code>–<code>E10</code>。</li>
+<li><strong>模块 5 · 全双工、智能体、Serving 与评测选型</strong>（关卡 2b + 3）：<a href="11_full-duplex-dialogue.html">第 11 章</a>（全双工）、<a href="12_voice-agent-engineering.html">第 12 章</a>（Voice Agent 与经济学）、<a href="13_streaming-serving-edge.html">第 13 章</a>（Serving/量化）、<a href="14_evaluation-benchmarks-selection.html">第 14 章</a>（四红线/选型）；配套 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4</a>、<a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a> 与 <code>E11</code>–<code>E14</code>。</li>
 <li><strong>模块 6 · 五大扩展专题与三篇附录</strong>（关卡 3 按需）：<a href="15_spatial-array-enhancement-bridge.html">第 15 章</a>（空间阵列）、<a href="16_continuous-and-diffusion-audio-lm.html">第 16 章</a>（连续/扩散）、<a href="17_safety-watermarking-privacy.html">第 17 章</a>（安全水印）、<a href="18_embodied-av-avatars-gui-agents.html">第 18 章</a>（具身 AV）、<a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章</a>（临床、神经与科学声学）、<a href="20_appendix-symbols-math.html">附录 A</a> / 本附录 / <a href="22_appendix-advanced-math.html">附录 C</a>；配套 <code>E15</code>–<code>E19</code>、<code>verify_appendix_a.py</code>、<code>verify_appendix_b.py</code> 与 <code>verify_gate3.py</code>。</li>
 </ul>
 <p>下表将全部 <strong>8 篇 Layer-2 源码与实战手册（<code>HB-00</code>～<code>HB-07</code>）</strong>绑定到对应学习节点，帮助读者从纯 NumPy 原理核平滑过渡到真实 GPU 生产仓库：</p>
@@ -851,7 +851,7 @@ window.MathJax = {
 <p>商业上线前切忌仅凭 GitHub 根目录徽章放行依赖。本书在<a href="14_evaluation-benchmarks-selection.html#sec-14-5-2">第 14 章 §14.5.2</a>与 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §3</a> 中统一维护<strong>五级开源许可政策</strong>，依次涵盖 <code>permissive</code>、<code>weak_copyleft</code>、<strong><code>strong_copyleft</code>（<code>GPL-3.0</code>）</strong>、<code>non_commercial</code> 与 <code>custom_commercial_terms</code>，并叠加代码/模型权重/语料/内嵌依赖四层正交审计及商业 API 停服与合成水印合规（EU AI Act 第 50 条与国标 GB 45438-2025）。</p>
 <p>完整台账精确锁定 <strong>9 大类别、251 个上游仓库</strong>（<code>SOURCES.lock.json</code>）及 <strong>25 条许可暗礁（<code>L01–L25</code>）</strong>；日常技术选型与发布评审请直接查阅上述两处唯一权威源，避免重复维护导致条款滞后。</p>
 <h3 id="sec-21-2-5">21.2.5 精读必选一手文献清单（按七大主题模块分轨）</h3>
-<p>对于进入 Track C 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。初学者建议先从 <strong><code>[入门 Top-5]</code></strong>（<code>HuBERT</code>、<code>FSQ</code>、<code>Mimi/Moshi</code>、<code>Qwen2.5-Omni</code>、<code>Gander</code>）起步，再按七大主题板块延伸：</p>
+<p>对于进入 Track D 的研究者与高年级学生，与其漫无目的地追读每日新增预印本，不如先把奠定全书七大技术支柱的 36 篇经核验一手代表作逐篇精读并对照对应章节的代码核。初学者建议先从 <strong><code>[入门 Top-5]</code></strong>（<code>HuBERT</code>、<code>FSQ</code>、<code>Mimi/Moshi</code>、<code>Qwen2.5-Omni</code>、<code>Gander</code>）起步，再按七大主题板块延伸：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（主题板块 / 必读一手代表作与核验 arXiv 编号）"><table>
 <thead>
 <tr>
@@ -1058,7 +1058,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <td>合成或重构中文/粤语普通话声音清晰，但声调平直、四声串义</td>
 <td>超低码率单码本语义 Tokenizer 抹平基频 $f_0$ 轨迹（如语义瓶颈过窄）</td>
 <td>用普通话四声合成探针测 $\mathrm{RMSE}_{\mathrm{cents}}$（坍塌时 $>200\ \mathrm{cents}$）</td>
-<td>增加声学 RVQ 深度、改用 Split-RVQ（如 Mimi）或引入显式声调/基频条件 token（第 19 章）</td>
+<td>增加声学 RVQ 深度、改用 Split-RVQ（如 Mimi）或引入显式声调/基频条件 token（第 3 章 §3.3.4）</td>
 </tr>
 <tr>
 <td>流式语音播放每 80 ms 伴随规律的“咔哒”周期性爆音</td>
@@ -1088,7 +1088,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <tr>
 <td>音视频实时对话超过 3 秒后口型与画面描述越走越偏，脱离当前场景</td>
 <td>3D TMRoPE 时钟坐标向下取整累积漂移（如 2 fps 截断为 12 格而非四舍五入 12.5 格）</td>
-<td>对 5 秒以上视频流校验音画时钟最大偏移 $\Delta t_{\mathrm{skew}}$ 是否越出 <code>[-60, +40] ms</code></td>
+<td>对 5 秒以上视频流校验音画时钟最大偏移 $\Delta t_{\mathrm{skew}}$ 是否越出 EBU R37 <code>[-60, +40] ms</code> 窗口</td>
 <td>按共享挂钟毫秒精确四舍五入映射坐标 <code>round(t_ms / 40)</code>，并以端到端时间戳校验</td>
 </tr>
 <tr>
@@ -1231,7 +1231,55 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <li><strong>第三步：全链路 OTel 时间跨度与任务账本审计（锁定 Layer 4～5）</strong>。调取单通异常会话的开放遥测（OTel）瀑布图，核对 <code>VAD → ASR → LLM → TTS → Net</code> 五阶段方差贡献份额，比对客户端播放结束时间戳与服务端历史截断位置（核查 $\rho_{\mathrm{phantom}}$），并检查异步工具返回代际 $r$ 是否与任务账本 $g_j$ 一致。</li>
 <li><strong>第四步：算力 Roofline、副语言探针与账单 token 核账（锁定 Layer 6）</strong>。用新增帧移时长重算实测 $\mathrm{RTF}_{\mathrm{hop}}$，核查 GPU HBM 带宽并发天花板 $C_{\max}$；上线任何量化权重前强制跑完情感识别与 4～7 kHz 擦音探针；每月按 <code>cached_tokens</code> 命中率复核多轮会话成本曲线，拦截前缀突变诱发的二次方账单雪崩。</li>
 </ol>
-<p>在 <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> 中，上述四步被形式化为确定性的分层裁决逻辑：Layer 1 物理层异常严格优先于下游 Layer 2～6 告警（无论下游严重度打分高低），同时口型失步监测严格执行非对称 ITU-R BT.1359 / EBU R37 窗口（音频超前 $>+40\ \mathrm{ms}$ 或滞后 $\lt -60\ \mathrm{ms}$）。</p>
+<p>在 <a href="../codes/chapters/appendix_b/core/cascade_triage.py"><code>cascade_triage.py</code></a> 中，上述四步被形式化为两级确定性裁决：<strong>硬抢占规则</strong>令 <code>L1</code> 物理层异常严格优先于下游 <code>L2–L6</code>；若 <code>L1</code> 正常而 <code>L2–L6</code> 同时触发多条告警，引擎按归一化严重度分值降序裁决，而非机械按层号先后排序。线上告警阈值与 <a href="#sec-21-4-3">§21.4.3</a> 严苛上线验收门禁的区别汇总如下：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（层级 / cascade_triage.py 线上告警触发阈值）"><table>
+<thead>
+<tr>
+<th scope="col">层级</th>
+<th scope="col"><code>cascade_triage.py</code> 线上告警触发阈值</th>
+<th scope="col">§21.4.3 上线放行门禁</th>
+<th scope="col">冲突裁决与探针口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1</strong></td>
+<td>$\mathrm{ERLE} \lt  10\ \mathrm{dB}$ 或有效带宽 $\le 4.0\ \mathrm{kHz}$</td>
+<td>$\mathrm{ERLE} \ge 20\ \mathrm{dB}$ 且擦音完整</td>
+<td>严格硬抢占 <code>L2–L6</code></td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>$\mathrm{Click}_{\mathrm{dB}} > -30\ \mathrm{dB}$ 或 $f_0$ 误差 $> 80\ \mathrm{cents}$</td>
+<td>无周期爆音且 $f_0 \lt  50\ \mathrm{cents}$</td>
+<td>按严重度参与 <code>L2–L6</code> 排序；$>200$ 属重度坍塌</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>音画偏移越出 $[-60, +40]\ \mathrm{ms}$；KV 占比 $>0.85$ 或 RoPE 错位</td>
+<td>EBU R37 窗内且长程滞后误差近零</td>
+<td>按严重度参与 <code>L2–L6</code> 排序</td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>GRPO 零方差 $>0.35$；$\Delta\mathrm{WER} \lt  -3\ \mathrm{pp}$ 且 MOS 跌 $>0.35$</td>
+<td>文本掉分 $\le 1.5\ \mathrm{pp}$ 且盲听达标</td>
+<td>音频 CoT $\alpha_{\mathrm{aud}} \lt  0.05$ 作离线 <code>L4</code> 审计探针</td>
+</tr>
+<tr>
+<td><strong>L5</strong></td>
+<td>幻影比 $>0.15$ 或旧工具 $>0$；误打断 $>25\%$；$p95 > 800\ \mathrm{ms}$</td>
+<td>泄漏 $=0$；误打断 $\lt 5\%$；$p95 \le 400\ \mathrm{ms}$</td>
+<td>按严重度参与 <code>L2–L6</code> 排序</td>
+</tr>
+<tr>
+<td><strong>L6</strong></td>
+<td>$\mathrm{RTF}_{\mathrm{hop}} \ge 1.0$；SER 跌 $>3\ \mathrm{pp}$ 且 $\lvert\Delta\mathrm{WER}\rvert\lt 1.5$；缓存 $\lt 40\%$ 且 $>\$0.12/\mathrm{min}$</td>
+<td>$\mathrm{RTF}_{\mathrm{hop}} \lt  0.70$；SER 跌 $\le 1.5\ \mathrm{pp}$；缓存 $\ge 80\%$</td>
+<td>按严重度参与 <code>L2–L6</code> 排序</td>
+</tr>
+</tbody>
+</table></div>
 <p>12 个标准故障快照每层各两个。<code>accuracy</code> 只核对层级，<code>joint_accuracy</code> 同时核对层级与具体故障码，本组两项均命中 <code>12/12</code>。若只互换第一层两个故障码，层级仍全对，联合命中降为 <code>10/12</code>。正常遥测另外检查，应返回健康状态。</p>
 <blockquote>
 <p><strong>值班实录：一场由浏览器 AEC 旁路引发的四重告警风暴</strong></p>
@@ -1243,9 +1291,10 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 </blockquote>
 <hr />
 <h2 id="sec-21-4">21.4 十二道跨章综合工程诊断题与毕业实战蓝图（E21-01～E21-12）</h2>
-<p>本节提供 12 道横跨全书第 0～18 章的综合工程诊断题（每级 2 题，覆盖全部六级排障层）。每道题都将线上真实故障抽象为可纸笔估算、且由 <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> 确定性核验的纯 NumPy 计算实验；末尾附三套端到端毕业实战项目规格书，用于把零 GPU 原理闭环延伸至 Layer-2 真实 GPU 生产系统。</p>
+<p>本节提供 12 道横跨全书第 0～19 章的综合工程诊断题（每级 2 题，覆盖全部六级排障层）。每道题都将线上真实故障抽象为可纸笔估算、且由 <a href="../codes/chapters/appendix_b/verify_appendix_b.py"><code>verify_appendix_b.py</code></a> 确定性核验的纯 NumPy 计算实验；末尾附两套端到端毕业实战项目规格书，用于把零 GPU 原理闭环延伸至 Layer-2 真实 GPU 生产系统。</p>
 <p>作为<strong>查阅型排障附录</strong>，以下 12 张故障演练卡（稳定锚点 <code>E21-01</code>～<code>E21-12</code>，配“提示 / 关键一步 / 最终答案”三级折叠）按故障层 <code>L1</code>–<code>L6</code> 与排查深度双向编目，供线上值班排障或联调复盘<strong>按需检索</strong>，无需按题号顺序硬刷（高阶数学定理证明核验另见<a href="22_appendix-advanced-math.html">附录 C</a>）；运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> 可在 0.03 秒内完整复现：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（练习阶梯 / 题号范围）"><table>
+<p>正文 12 道题与 <code>verify_appendix_b.py</code> 的 8 张 CLI 排障卡对应关系为：<code>01/02→01</code>、<code>03/04→02</code>、<code>05/06→03</code>、<code>07/08→04</code>、<code>09→05</code>、<code>10→06</code>、<code>11→07</code>、<code>12→08</code>。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（练习阶梯 / 题号范围）"><table>
 <thead>
 <tr>
 <th scope="col">练习阶梯</th>
@@ -1306,14 +1355,14 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
-<li><strong>解题抓手</strong>：将擦音频带 $[4.0, 7.5]\ \mathrm{kHz}$ 依次与三条链路的有效截止频率（$12$ / $7.5$ / $3.4\ \mathrm{kHz}$）比大小即可判断能量去留。</li>
+<li><strong>解题抓手</strong>：将擦音频带 $[4.0, 7.5]\ \mathrm{kHz}$ 依次与三条链路的有效截止频率（$12$ / $7.0$ / $3.4\ \mathrm{kHz}$）比大小即可判断能量去留。</li>
 <li><strong>常见误区</strong>：把采样率 $8\ \mathrm{kHz}$ 当成“有效带宽 $8\ \mathrm{kHz}$”——奈奎斯特上限仅 $4\ \mathrm{kHz}$，而电话标准 G.711 的抗混叠带通进一步收窄至 $3.4\ \mathrm{kHz}$，把擦音频带连根切除。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>依据各传输链路的奈奎斯特与低通截止频率核对 $4.0\sim 7.5\ \mathrm{kHz}$ 擦音带保留比：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 16（音频传输链路 / 有效带宽上限）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（音频传输链路 / 有效带宽上限）"><table>
 <thead>
 <tr>
 <th scope="col">音频传输链路</th>
@@ -1363,7 +1412,7 @@ C_{\mathrm{hit}} &= K\,\Delta N\, p_{\mathrm{in}} + \frac{K(K-1)}{2}\,\Delta N\,
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>按每八度 $1{,}200$ 音分的对数尺度（<a class="eq-ref" href="#eq-21-2">式 (21-2)</a>）对四声轨迹做重构审计，结果对比如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 17（编解码架构 / 基频音分误差）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（编解码架构 / 基频音分误差）"><table>
 <thead>
 <tr>
 <th scope="col">编解码架构</th>
@@ -1417,7 +1466,7 @@ $$</p>
 <p><a id="e21-05"></a></p>
 <h4 id="e21-05-heading">E21-05：<code>[T2 推导]</code> Layer 3 · 多流延迟模式与 3D TMRoPE 音画时钟漂移预算</h4>
 <p><strong>题目</strong>：（1）在 $f_r = 12.5\ \mathrm{Hz}$（$80\ \mathrm{ms}$/步）、$Q = 8$ 码本与 $4.0\ \mathrm{s}$ 语音（$50$ 帧）下，对比 MusicGen 阶梯延迟（$\Delta_q = q - 1$）与 Moshi 单步声学延迟的附加首音延迟与总步数。</p>
-<p>（2）在 $40\ \mathrm{ms}$ 墙钟网格与 $2\ \mathrm{FPS}$ 视频流（每帧 $500\ \mathrm{ms} = 12.5$ 格，共 $10$ 帧覆盖 $5\ \mathrm{s}$）上，按<a class="eq-ref" href="#eq-21-3">式 (21-3)</a> 对比错误向下取整（每帧 $12$ 格）与精确四舍五入的最大时钟偏移，并对照 ITU-R BT.1359 口型窗（$60\ \mathrm{ms}$）归因。</p>
+<p>（2）在 $40\ \mathrm{ms}$ 墙钟网格与 $2\ \mathrm{FPS}$ 视频流（每帧 $500\ \mathrm{ms} = 12.5$ 格，共 $10$ 帧覆盖 $5\ \mathrm{s}$）上，按<a class="eq-ref" href="#eq-21-3">式 (21-3)</a> 对比错误向下取整（每帧 $12$ 格）与精确四舍五入的最大时钟偏移，并对照 EBU R37 口型窗（$60\ \mathrm{ms}$）归因。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
@@ -1540,7 +1589,7 @@ $$</p>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
 <p>五阶段独立对数正态变量相加呈现出明显的右尾放大效应，仿真分位数对比如下：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 18（语音交互架构 / 阶段 之和）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（语音交互架构 / 阶段 之和）"><table>
 <thead>
 <tr>
 <th scope="col">语音交互架构</th>
@@ -1631,7 +1680,7 @@ $$</p>
 <p>固定静态系统提示以保住前缀缓存命中率，并在月通话量跨越 $45$ 万分钟后再启动自建 GPU 集群，是语音智能体商业化的核心经济学纪律。</p>
 </details>
 <p>下表列出 12 道综合诊断题的结果。运行 <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b</code> 还会检查另一组 12 个故障快照的层级与故障码。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 19（题号 / 归属层级）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（题号 / 归属层级）"><table>
 <thead>
 <tr>
 <th scope="col">题号</th>
@@ -1652,7 +1701,7 @@ $$</p>
 <tr>
 <td><code>E21-02</code></td>
 <td>Layer 1</td>
-<td>Ch 5/7/10</td>
+<td>Ch 5/7/12</td>
 <td>擦音保留比：WebRTC <code>100%</code> / mSBC <code>99.94%</code> / HFP <code>0%</code></td>
 <td><code>HFP_OR_PSTN_NARROWBAND</code></td>
 </tr>
@@ -1694,7 +1743,7 @@ $$</p>
 <tr>
 <td><code>E21-08</code></td>
 <td>Layer 4</td>
-<td>Ch 6/11/13</td>
+<td>Ch 6/10/14</td>
 <td>WER 降 <code>14.86 pp</code> 但 MOS 崩 <code>-0.88</code>（红线 2 告警）</td>
 <td><code>REWARD_HACKING_PROSODY_COLLAPSE</code></td>
 </tr>
@@ -1730,7 +1779,7 @@ $$</p>
 </table></div>
 <h3 id="sec-21-4-3">21.4.3 Layer-1 端到端综合实战架构蓝图与四红线验收量表（直连 <code>HB-07</code>）</h3>
 <p>完成全书核心主干与纯 NumPy 零 GPU 实验后，学习者常面临最后一道门槛：如何把单章算法核拼装成一套<strong>可演示、可压测、可合规审计的端到端生产系统</strong>。本节给出全书<strong>硬件与预算门槛、双主线 Layer-1 工程规格书、30 分钟冷启动清单</strong>与统一<strong>四红线 Pass/Fail 验收量表</strong>，完整 GPU 启动命令与运行脚本直连至 Layer-2 手册 <strong><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 端到端综合实战</a></strong>。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 20（实战硬件档位 / 适用主线）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（实战硬件档位 / 适用主线）"><table>
 <thead>
 <tr>
 <th scope="col">实战硬件档位</th>
@@ -1774,7 +1823,7 @@ $$</p>
 <li><strong>端到端参考数据流</strong>：浏览器端通过 <code>AudioWorklet</code> 采集 PCM，并将下行合成音频经 <code>MediaStreamAudioDestinationNode</code> 绑定至 DOM <code>&lt;audio&gt;</code> 元素激活浏览器 AEC3 回声参考；经 WebRTC SFU 接入 <code>Pipecat</code>（BSD-2）或 <code>LiveKit</code> 编排器；音频流并行送入 <code>Silero VAD v5</code>（MIT）与 7.6 MiB ONNX 语义轮次检测 <code>Smart-Turn v3</code>（BSD-2）；主对话由冻结静态前缀的 Thinker–Talker 或 Realtime API 驱动。</li>
 <li><strong>异步工具与幻影回滚</strong>：慢速业务查询下沉至异步 <strong>Remote MCP</strong> 工作线程，配置 $350\ \mathrm{ms}$ 过渡填充音、$3.0\ \mathrm{s}$ 心跳与 <code>Gander</code>（<code>2609.08977</code>）风格的 <code>GenerationFence</code> 执行代际围栏；一旦用户真实打断，客户端立即回报已播毫秒戳，触发 <code>conversation.item.truncate</code> 精确截断服务端幻影未播上下文并清空播放队列。</li>
 </ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 21（分段链路与立体声取证项 / 工程基线组件与核心防雷机制）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（分段链路与立体声取证项 / 工程基线组件与核心防雷机制）"><table>
 <thead>
 <tr>
 <th scope="col">分段链路与立体声取证项</th>
@@ -1823,7 +1872,7 @@ $$</p>
 </blockquote>
 <h4 id="h4-统一四红线-pass-fail-综合实战验收量表">统一四红线 Pass/Fail 综合实战验收量表</h4>
 <p>高校课程评阅与团队上线评审应严格执行下表的一票否决红线，任一项触发 Hard Fail 即不得放行上线：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 22（评审维度（锚定红线） / 必测定量指标）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 23（评审维度（锚定红线） / 必测定量指标）"><table>
 <thead>
 <tr>
 <th scope="col">评审维度（锚定红线）</th>
@@ -1885,7 +1934,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="20_appendix-symbols-math.html">← 附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱</a><a href="22_appendix-advanced-math.html">附录 C · 关卡 3 进阶数学工具箱（按需查阅） →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>db76f07c46ca</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
     </footer>
   </main>
 </div>

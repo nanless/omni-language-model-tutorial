@@ -27,8 +27,8 @@ Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. U
 
 | IDs | Top-10 Commercially Clean Corpora (See §1A) | IDs | Top-10 Anti-Saturation Benchmarks (See §1B) |
 | :--- | :--- | :--- | :--- |
-| `D01` / `D03` | **YODAS v3** (1.1M h 48 kHz CC-BY-3.0) & **Granary** (1M h 25 EU langs CC-BY-4.0) | `B50` / `B67` | **Open ASR 9-Set (w/ `URGENT24`)** & **URGENT 2026 SE Challenge** (replaces VoiceBank) |
-| `D07` / `D11` | **LibriHeavy** (50k h punctuated CC-BY-4.0) & **Common Voice v25** (300+ langs CC0) | `B02` / `B03` | **MMAU-Pro** (49 skills) & **MMAR** (4-layer deep acoustic reasoning, ceiling-resistant) |
+| `D01` / `D03` | **YODAS v3** (1.1M h 48 kHz CC-BY-3.0) & **Granary** (ASR ~643k h / AST ~351k h, non-additive, 25 EU langs, CC-BY-3.0/4.0) | `B50` / `B67` | **Open ASR 9-Set (w/ `URGENT24`)** & **URGENT 2026 SE Challenge** (replaces VoiceBank) |
+| `D07` / `D11` | **LibriHeavy** (50k h punctuated CC-BY-4.0) & **Common Voice v25** (290 langs CC0) | `B02` / `B03` | **MMAU-Pro** (49 skills) & **MMAR** (4-layer deep acoustic reasoning, ceiling-resistant) |
 | `D15` / `D24` | **AISHELL-1** (Apache-2.0 Mandarin) & **LibriTTS-R/P** (24 kHz CC-BY-4.0 clean TTS) | `B06` / `B07` | **HalluAudio** (tri-modal hallucinations) & **VoiceGiraffe** (113 h hour-scale long audio) |
 | `D21` / `D40` | **Emilia-YODAS** (114k h CC-BY-4.0, isolate original) & **DuplexChat** (415k h MIT manifest, no audio redistributed) | `B10` / `B38` | **Audio MultiChallenge** (multi-turn spoken memory) & **Full-Duplex-Bench v3** (barge-in + tools) |
 | `D51` / `D57` | **UltraVoice** (830 h MIT style dialogue) & **FSD50K** (self-hosted events, filter NC clips) | `B44` / `B61` | **$\tau^3$-Voice** (policy-strict voice agents) & **TTSDS2** (5-axis distance $\rho=0.67$, plus `B71` ASVspoof 5) |
@@ -39,7 +39,7 @@ Readers jumping in from Chapter 14 do not need to scan 176 catalog rows first. U
 
 > **30-Second Pre-Launch Rule**: A root `MIT` or `Apache-2.0` badge covers code only; commercial launches must clear all four layers (full `L01`–`L25` ledger in §3.3).
 >
-> - **Green Light (Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0)**: `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3`, `Canary-Qwen-2.5B`, `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-TTS-12Hz`, `CosyVoice 3`, `NeuCodec`, `Mimi`, `Qwen3-Omni-30B-A3B`, `Streaming Sortformer v2`, `pyannote 3.1` (HF-gated commercial OK), `Silero VAD v5`, `Smart-Turn v3`, `AudioSeal`/`WavMark`/`SilentCipher`, `Emilia-YODAS` (isolated from original), `DuplexChat`, `UltraVoice`.
+> - **Green Light (Apache-2.0 / MIT / BSD / CC-BY-4.0 / CC0)**: `Qwen3-ASR-1.7B`, `Parakeet-TDT v2/v3`, `Canary-Qwen-2.5B`, `Cohere Transcribe 2`, `Granite 5.0 TurboCTC`, `Qwen3-TTS-12Hz`, `CosyVoice 3`, `NeuCodec`, `Mimi`, `Qwen3-Omni-30B-A3B`, `Streaming Sortformer v2`, `pyannote 3.1` (HF-gated commercial OK), `Silero VAD v5`, `Smart-Turn v3`, `AudioSeal`/`WavMark`/`SilentCipher`, `Emilia-YODAS` (isolated from original), `DuplexChat` (MIT manifest only; clear source audio), `UltraVoice`.
 > - **Yellow Light (Check ARR / DAU / Framework / Geo / Subset Caps)**: `Gemma 4` (only `E2B`/`E4B`/`12B Unified` support native audio, `L02`), `LFM2/3` (`<=$10M` revenue, `L15`), `Stable Codec/Audio` (`<$1M ARR`, `L17`), `Baichuan-Omni-1.5` (`<1M DAU`, `L10`), `livekit/turn-detector` (LiveKit-bound, `L07`), `HunyuanVideo-Foley` (excludes EU/UK/KR, `L18`), `sam-audio` (SAM License, `L13`).
 > - **Red Light (Blocked for Commercial Use — NC / Strong Copyleft / No LICENSE)**: Original `Emilia` 101k tainted weights (`F5-TTS`/`Spark-TTS`/`X-Codec 2.0`/`LLaSE-G1`, `L05`), `Voxtral-4B-TTS` (EARS NC, `L03`), `Qwen2.5-Omni-3B` (`L01`), `WenetSpeech`/`Expresso`/`EARS`/`AudioSkills-XL` (`L24`), `Seed-VC` (`GPL-3.0` strong copyleft, `L23`), `Unsloth Studio UI` (`AGPL-3.0`, `L09`), `LivePortrait` default `InsightFace` (`L11`), `asvspoof5`/`dynamic-superb` (no root LICENSE, `L14`).
 
@@ -103,7 +103,7 @@ To eliminate license bleed and citation mis-mapping caused by bundled rows, ever
 | ID | Corpus Name | Verified Citation / URL | Scale (Hours / Clips / Langs & SR) | Domain & Annotations | Exact License & Commercial Boundary | Pitfalls, Contamination & Drift Notes |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D40** | **DuplexChat** | `arXiv:2607.04941` (Univ. Tokyo / AIST) | **415,357 h** (282,634 h EN + 132,723 h JA) | Speaker-separated dual-track podcast timestamp manifests for full-duplex pre-training | **Timestamp manifest MIT (no audio redistributed; verify per-podcast rights)** | 200x Fisher scale; metadata pointers only + minor residual bleed |
-| **D41** | **Seamless Interaction** | `arXiv:2506.22554` (Meta AI) | **>4,000 h** (4,000+ participants); EN | Studio face-to-face HD AV dyadic dialogue w/ head/gaze/facial/gesture & turns | **Meta Research License (non-commercial / gated)** | Gold-standard multimodal social interaction & avatar corpus (Chapters 9, 17) |
+| **D41** | **Seamless Interaction** | `arXiv:2506.22554` (Meta AI) | **>4,000 h** (4,000+ participants); EN | Studio face-to-face HD AV dyadic dialogue w/ head/gaze/facial/gesture & turns | **Meta Research License (non-commercial / gated)** | Gold-standard multimodal social interaction & avatar corpus (Chapters 11, 18) |
 | **D42** | **WildTurn** | `arXiv:2608.28630` | **~2,981 h** real-world stereo dialogues; EN | Multi-turn face-to-face & phone conversations w/ reactive/proactive turns & BCs | Open research (verify HF/code release license) | Bridges studio Fisher/CANDOR to in-the-wild proactive turn-taking |
 | **D43** | **Fisher English** | Cieri et al., LREC 2004 ([LDC2004S13](https://catalog.ldc.upenn.edu/LDC2004S13) + [LDC2005S13](https://catalog.ldc.upenn.edu/LDC2005S13)) | **~1,960 h** (~11,699 dual-ch calls); EN; **8 kHz** | Spontaneous dual-track telephone calls; core pre-training corpus for Moshi & dGSLM | **Paid LDC Member License (restricted)** | 8 kHz narrowband telephony; check LDC terms before redistributing derived weights |
 | **D44** | **Switchboard-1** | Godfrey et al., ICASSP 1992 (`LDC97S62`) | **~260 h** (~2,400 dual-ch calls); EN; **8 kHz** | Spontaneous phone calls w/ rich disfluency, backchannel & turn-boundary markup | **Paid LDC Member License (restricted)** | Classic turn-taking/VAP benchmark; 1990s narrowband telephone channel |
@@ -153,7 +153,7 @@ To eliminate license bleed and citation mis-mapping caused by bundled rows, ever
 | ID | Corpus Name | Verified Citation / URL | Scale & Domain | Domain & Annotations | Exact License & Commercial Boundary | Pitfalls, Contamination & Drift Notes |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **D80** | **Speech Accessibility Project (SAP)** | `arXiv:2507.22047` (SAP-240430, UIUC; 1st author X. Zheng) | **~415 h**, **524** participants; EN dysarthric speech | **5 etiologies**: Parkinson's (~73.4%), Down Syndrome, ALS, Cerebral Palsy, Stroke | **Strict UIUC / industry ethics DUA** (no redistribution or biometric misuse) | Gold-standard clinical/accessibility ASR corpus; enforce ethics governance |
-| **D81** | **Bridge2AI-Voice v2.0** | NIH Bridge2AI-Voice; MARVEL eval in `2508.20717` | Derived features from 19,271 recordings of 442 participants in [v2.0.0](https://physionet.org/content/b2ai-voice/2.0.0/) | Neurological (Parkinson's), mood (depression), laryngeal & respiratory screening | **Strict NIH / PhysioNet clinical ethics DUA** | Check which FDA or EU AI Act requirements apply to the intended use (Chapters 16, 18). Do not use these features for diagnosis without authorization. |
+| **D81** | **Bridge2AI-Voice v2.0** | NIH Bridge2AI-Voice; MARVEL eval in `2508.20717` | Derived features from 19,271 recordings of 442 participants in [v2.0.0](https://physionet.org/content/b2ai-voice/2.0.0/) | Neurological (Parkinson's), mood (depression), laryngeal & respiratory screening | **Strict NIH / PhysioNet clinical ethics DUA** | Check which FDA or EU AI Act requirements apply to the intended use (Chapters 17, 19). Do not use these features for diagnosis without authorization. |
 | **D82** | **BirdSet** | `arXiv:2403.10380`; HF `DBD-research-group/BirdSet` | **>6,800 h** train (>520k focal) + **>400 h** eval (8 soundscapes); **~10,000** species | Large-scale bioacoustic classification testing focal → soundscape shift | Data **CC-BY-NC-4.0** (filters out `CC-ND`); code **BSD-3-Clause** | Companion to `BEANS-Next` for Chapter 19 bioacoustic domain-shift evaluation |
 | **D83** | **SwitchLingua** | `arXiv:2506.00087` | Large-scale multilingual code-switching speech; multilingual | Intra- and inter-sentential natural code-switching ASR & understanding | Open research (verify release license) | Essential test for dominant-language overwrite during code-switching |
 | **D84** | **CS-Dialogue** | `arXiv:2502.18913` | **104 h** spontaneous ZH-EN code-switching dialogues; ZH-EN | Real Mandarin-English conversational transcription & tonal CS analysis | Open research (verify release license) | Captures real conversational CS rather than artificial stitched speech |
@@ -400,7 +400,7 @@ Both tables below consolidate former 8-column layouts into compact 5- to 6-colum
 
 | Neural Codec (Causality) | Frame Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | dWER / Recon WER (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **MOSS-Audio-Tokenizer** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
+| **MOSS-Audio-Tokenizer (16-cb)** (Causal 80 ms) | 12.5 Hz / 2.00 kbps | **3.41** | **0.96** | — / **0.95** | — (Apache-2.0, `2602.10934`) |
 | **Qwen-TTS-Tokenizer-12Hz (16-cb)** (Causal) | 12.5 Hz / 2.20 kbps | 3.21 self-report, [3.19 in MOSS Table 2](https://arxiv.org/pdf/2602.10934#page=8) | **0.96** | **4.16** / **0.95** | — (Apache-2.0) |
 | **Mimi (16 / 8 / 6-cb)** (Causal) | 12.5 Hz / 2.20 · 1.10 · 0.83 kbps | 2.88 / 2.26 / 1.99 | 0.94 / 0.90 / 0.89 | 3.87·3.50·3.43 / 0.87·0.70·— | — / 6.91 / — (CC-BY-4.0) |
 | **X-Codec 2.0 (FSQ 65536)** (Non-causal) | 50.0 Hz / 0.80 kbps | 2.43 | 0.92 | 4.13 / 0.82 | 2.47 (HuBERT-L; NC weights `L05`) |
@@ -416,7 +416,7 @@ The table below slims the former 9-column grid to 6 readable columns while retai
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Qwen3.5-Omni-Plus** (Closed) | **82.2** / 80.0 | **93.1** / — | 62.8 | 84.68 | 83.7 (w/ audio); MMSU 82.8 |
 | **Gemini 3.1 Pro (Preview)** (Closed) | 81.1 / **83.7** | 88.9 / — | **65.5** | 82.79 | — (Gemini 3 Pro: **88.6** w/o sub) |
-| **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / — | — | — | 8-bench avg 77.97; Audio MC 41.15; Big Bench Audio **98.30**; MMSU **79.03** |
+| **Step-Audio-R1.5 (32B)** (Closed) | 77.9 / — | — / **98.30** | — | — | 8-bench avg 77.97; Audio MC 41.15; MMSU **79.03** |
 | **Step-Audio-R1** (Open) | 77.7 / — | — / **98.7** | — | — | Early open audio-reasoning anchor |
 | **Qwen3-Omni-30B-A3B-Thinking** (Open) | 75.4 (Inst 77.5) / 66.4 | 88.8 (Inst 85.5) / — | Think —, Inst 54.0 | 73.60 | Inst: MMAU-Pro 62.9, Video-MME 70.5 (w/o sub); closed Flash 77.6 / 89.5; Apache-2.0 |
 | **MiniCPM-o 4.5 (9B)** (Open) | — / — | — / — | 55.7 | **80.2** | [84.7](https://arxiv.org/html/2604.27393v1) (Short w/ audio); edge full-duplex anchor |
@@ -461,7 +461,7 @@ Relying solely on a GitHub root `LICENSE` badge exposes commercial deployments t
 
 The lockfile [`SOURCES.lock.json`](../SOURCES.lock.json) spans nine domains (Cat 1–Cat 9), with live counts and 40-hex SHAs authoritative in [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
 
-Its fetcher enforces a **five-tier gate**: `permissive`, `weak_copyleft`, **`strong_copyleft`** (refused by default to block GPL-3.0 contagion), `non_commercial_research`, and `closed_api_metadata_only`, checking out source code only while excluding 42 binary suffixes.
+Its fetcher enforces a **five-tier gate**: `permissive`, `weak_copyleft`, **`strong_copyleft`** (refused by default to block GPL-3.0 / AGPL-3.0 contagion), `non_commercial_research`, and `closed_api_metadata_only`, checking out source code only while excluding 42 binary suffixes.
 
 Distinguish read-only source checkout clearance from production deployment rights. Repositories such as `open-mmlab/Amphion` and `KwaiVGI/LivePortrait` hold MIT source trees (`permissive` for source inspection), yet shipping companion `Emilia` weights (`L05`) or bundled `InsightFace` detectors (`L11`) still triggers non-commercial traps.
 

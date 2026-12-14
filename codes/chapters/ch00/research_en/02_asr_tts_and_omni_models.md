@@ -20,11 +20,13 @@ uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
 uv pip install "pocket_tts" "soundfile" "sherpa-onnx" "sounddevice" "fastapi" "uvicorn" "websockets"
 
-# Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio)
+# Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 and transformers>=5.16.0 stack)
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install "torch>=2.5" "torchaudio>=2.5" "transformers>=5.16.0" "soundfile" "accelerate"
 ```
+
+> **Environment Isolation Note**: Following [`HB-00`](README.md) and [`HB-03`](03_training_sft_and_rl_recipes.md) §1.2, keep Env A strictly for `Granite 5.0` and newer `transformers>=5.16.0` workloads; install `CosyVoice 3`, `F5-TTS`, and `SAM Audio` in separate virtual environments so their older pinned dependencies never collide.
 
 Activate Env B, save the 20-line script below as `hello_pocket_tts.py`, and run it (you can replace `"alba"` with any local 16 kHz reference WAV path for zero-shot voice cloning):
 
@@ -119,6 +121,8 @@ class StreamingCaptionStabilizer:
         return prefix
 ```
 
+> **Sticky-Prefix Deadlock Failure Mode**: Because this teaching stabilizer accepts only hypotheses starting strictly with `self.raw_prefix`, any later window revision inside `self.raw_prefix` triggers the `if not partial.startswith(self.raw_prefix):` branch to clear `history` and emit nothing for the rest of the utterance. Production streaming captioners avoid this deadlock via fuzzy suffix re-anchoring or lag-bounded commits.
+
 ### 2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (`funasr/models/llm_asr/adaptor.py`)
 
 Auditing `funasr-repo/funasr/models/llm_asr/adaptor.py` (154 lines) shows how `@tables.register` implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)):
@@ -177,6 +181,8 @@ In [`QwenLM/Qwen3-Omni`](https://github.com/QwenLM/Qwen3-Omni), the full Instruc
 3. model.generate(..., use_audio_in_video=True)    ─► Aligns internal 3D TMRoPE interleaved AV timestamps
    └─ Returns (text_ids, audio_wav) ─► Slice text_ids[:, inputs["input_ids"].shape[1]:] to drop prompt tokens
 ```
+
+Loading `Qwen3-Omni-30B-A3B-Thinking` (which ships without a Talker) or passing `return_audio=False` yields `audio_wav=None`, so always guard waveform export before reshaping. When running text-only inference on the `Instruct` checkpoint, call `model.disable_talker()` right after loading to reclaim ~10 GiB of VRAM.
 
 In [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (`CosyVoice 3`), `<|endofprompt|>` separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as `[háng][zhǎng]`) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.
 
@@ -246,6 +252,8 @@ with torch.no_grad():
 print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 ```
 
+> **CTC API Distinction**: `AutoModelForCTC.generate()` above is specific to Granite 5.0 TurboCTC's `transformers>=5.16.0` wrapper; standard Hugging Face CTC classes such as `Wav2Vec2ForCTC` do not implement `.generate()` and instead require `model(**inputs).logits.argmax(-1)` followed by CTC blank/repeat collapse.
+
 ### 4.3 `[Tier 1 Single GPU]` `CosyVoice 3` & `F5-TTS` (Zero-Shot Cloning & Flow-Matching TTS)
 
 - **`CosyVoice 3` (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)**: [`FunAudioLLM/CosyVoice`](https://github.com/FunAudioLLM/CosyVoice) (`arXiv:2505.17589`). The open checkpoint below is `Fun-CosyVoice3-0.5B`; keep its scores separate from the `1.5B` benchmark harness (see §6).
@@ -264,7 +272,7 @@ from cosyvoice.cli.cosyvoice import AutoModel
 
 cosy = AutoModel(model_dir="pretrained_models/Fun-CosyVoice3-0.5B")
 prompt = "You are a helpful assistant.<|endofprompt|>I hope your future work turns out even better."
-target = "After reviewing the financial report, ask [háng][zhǎng] to confirm the budget before three."
+target = "After reviewing the financial report, ask [háng][zhǎng] to confirm the budget before three."  # [háng][zhǎng] overrides the Mandarin polyphone hangzhang ("bank president", vs. xingzhang) in ZH/code-switched text
 
 for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, "prompt_16k.wav", stream=False)):
     torchaudio.save(f"cosyvoice3_out_{idx}.wav", out["tts_speech"], cosy.sample_rate)
@@ -360,17 +368,24 @@ import torch
 from sam_audio import SAMAudio, SAMAudioProcessor
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-model = SAMAudio.from_pretrained("facebook/sam-audio-large").to(device).eval()
+dtype = torch.bfloat16 if device == "cuda" else torch.float32
+model = SAMAudio.from_pretrained("facebook/sam-audio-large").to(device=device, dtype=dtype).eval()
 processor = SAMAudioProcessor.from_pretrained("facebook/sam-audio-large")
 
 batch = processor(audios=["mixture_48k.wav"], descriptions=["a dog barking in the background"]).to(device)
-with torch.inference_mode():
+with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(device == "cuda")):
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
 
 sr = processor.audio_sampling_rate  # 48000 Hz
-sf.write("sam_target_48k.wav", result.target[0].cpu().numpy(), sr)
-sf.write("sam_residual_48k.wav", result.residual[0].cpu().numpy(), sr)
+def to_sf_layout(x: torch.Tensor):
+    arr = x.detach().float().cpu().numpy()
+    return arr.T if arr.ndim == 2 else arr  # transpose 2D (C, T) to (T, C) for soundfile.write
+
+sf.write("sam_target_48k.wav", to_sf_layout(result.target[0]), sr)
+sf.write("sam_residual_48k.wav", to_sf_layout(result.residual[0]), sr)
 ```
+
+> **BF16 Budget & Span-Gating Note**: Loading the 3B `sam-audio-large` checkpoint in default FP32 consumes ~12 GiB for weights alone and risks OOM once activations and 8-candidate reranking run, so cast and autocast to `torch.bfloat16` on CUDA. In addition, setting `predict_spans=False` without explicit `anchors=[["+", t0, t1]]` leaks background audio during silent intervals of sparse target events; enable span prediction or pass explicit anchors on sparse clips.
 
 - **`MMAudio` (Multimodal V2A Flow Matching, MIT code / CC-BY-NC-4.0 weights)**: [`hkchengrex/MMAudio`](https://github.com/hkchengrex/MMAudio) (`arXiv:2412.15322`, requires system `ffmpeg`):
 
@@ -428,11 +443,13 @@ with torch.no_grad():
         **inputs, return_audio=True, speaker="Chelsie", use_audio_in_video=use_audio_in_video,
     )
 
+# Call model.disable_talker() after loading for text-only inference (~10 GiB VRAM saved)
 # Slice off input prompt tokens (use text_ids.sequences if thinker_return_dict_in_generate=True)
 seq = text_ids.sequences if hasattr(text_ids, "sequences") else text_ids
 gen_ids = seq[:, inputs["input_ids"].shape[1]:]
 print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
-sf.write("qwen3_omni_reply.wav", audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
+if audio_wav is not None:  # None on Thinking checkpoints or when return_audio=False
+    sf.write("qwen3_omni_reply.wav", audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 ```
 
 > For single-GPU multilingual ASR alone, load `qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")` and call `model.transcribe(audio=wav_16k, language=None)`.
@@ -478,7 +495,7 @@ Before deploying any speech or omni model, verify all four license boundaries to
 | **Streaming Sortformer v2 / v2.1** | [NVIDIA/NeMo](https://github.com/NVIDIA/NeMo)<br>`arXiv:2507.18446` (Granary `2505.13404` ecosystem) | Apache-2.0 | **v2: CC-BY-4.0**<br>**v2.1: NVIDIA Open Model Lic** | **License correction**: Both v2 and v2.1 allow **commercial use** (only offline v1 `2409.06656` was CC-BY-NC-4.0); >200× RTFx streaming |
 | **pyannote.audio, DiariZen & EEND** | [pyannote/pyannote-audio](https://github.com/pyannote/pyannote-audio) (`1911.01255`)<br>[BUTSpeechFIT/DiariZen](https://github.com/BUTSpeechFIT/DiariZen) (`2409.09408`) | MIT / Apache-2.0 | **pyannote 3.1: MIT**<br>**community-1: CC-BY-4.0** | **License correction**: Both `3.1` and `community-1` are HF-gated yet **commercially permissible** (not NC); `DiariZen` fuses WavLM + EEND (`1909.05952`) |
 
-### 5.2 Omni-Modal & Audio Understanding / Reasoning LMs (Ch. 4, 7, 9, `[B-Official Docs & Paper]`)
+### 5.2 Omni-Modal & Audio Understanding / Reasoning LMs (Ch. 4, 7, 10, 11, `[B-Official Docs & Paper]`)
 
 | Model / Repository | Official Source & Verified Paper | Code License | Weight License | Architecture, Metrics & Commercial Notes |
 | :--- | :--- | :--- | :--- | :--- |

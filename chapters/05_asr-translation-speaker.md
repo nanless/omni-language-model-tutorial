@@ -48,7 +48,21 @@
 
 给定长度为 $T$ 的编码器隐状态 $\mathbf{H} = \mathrm{Enc}(\mathbf{X})$，CTC 在帧间条件独立假设下，借助扩展穿插空白序列 $\mathbf{y}' = (\varnothing, y_1, \varnothing, \dots, y_U, \varnothing)$（长度 $2U+1$）的前向—后向动态规划，在 $O(T\cdot U)$ 时间内将所有折叠为 $\mathbf{y}$ 的合法路径概率精确求和：
 
-$$P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{h}_t) \tag{5-1}$$
+$$\begin{aligned}
+P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) &= \sum_{\boldsymbol{\pi} \in \mathcal{B}^{-1}(\mathbf{y})} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{h}_t) = \exp\!\bigl(\alpha_T(2U)\bigr) + \exp\!\bigl(\alpha_T(2U+1)\bigr), \\
+\alpha_t(s) &= \ln P(y'_s \mid \mathbf{h}_t) + \ln \sum_{r \in \mathcal{N}(s)} \exp\!\bigl(\alpha_{t-1}(r)\bigr), \qquad \mathcal{N}(s) = \begin{cases} \{s, s-1, s-2\}, & s \ge 3 \wedge y'_s \ne \varnothing \wedge y'_s \ne y'_{s-2}, \\ \{s, s-1\}, & \text{otherwise}, \end{cases} \\
+\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t,k}} &= P(k \mid \mathbf{h}_t) - \sum_{s:\, y'_s = k} \gamma_t(s), \qquad \gamma_t(s) = \exp\!\bigl(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})\bigr).
+\end{aligned} \tag{5-1}$$
+
+其中 $\mathcal{L}_{\mathrm{CTC}} = -\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})$，前向初值为 $\alpha_1(1)=\ln P(\varnothing\mid\mathbf{h}_1)$、$\alpha_1(2)=\ln P(y_1\mid\mathbf{h}_1)$，其余及越界项均为 $-\infty$；对称后向变量 $\beta_t(s)$ 的完整对数递推见[第 6 章式 (6-23)](06_tts-speech-generation.md#sec-6-4-4)（采用 0 起始下标且不含当前帧发射概率，故此处直接将 $\alpha_t$ 与 $\beta_t$ 相加）。
+
+隔两步跳格 $s-2\to s$ 必须满足 $s\ge 3 \wedge y'_s\ne\varnothing \wedge y'_s\ne y'_{s-2}$，否则会跨过空白把 `"book"` 中的两个 `"o"` 非法合并。
+
+对任意时刻 $t$，全部合法路径按扩展状态 $s\in\{1,\dots,2U+1\}$ 互不相交地划分。因此，把所有满足 $y'_s=k$ 的状态占据概率 $\gamma_t(s)$ 相加（如出现 $U+1$ 次的 $\varnothing$ 或重复字母 `"o"`），恰好等于帧 $t$ 发射符号 $k$ 的精确后验概率 $Q_t(k)$。
+
+在下方 2 帧反例 `[0.55, 0.45]` 与 $\mathbf{y}=(\mathrm{a})$ 上，$t=1$ 发射 `'a'` 的两条路径和为 $0.2475+0.2025=0.4500$，得 $Q_1(\mathrm{a})=0.4500/0.6975\approx 0.6452$，于是 $\partial\mathcal{L}_{\mathrm{CTC}}/\partial z_{1,\mathrm{a}} = -0.1952$、$\partial\mathcal{L}_{\mathrm{CTC}}/\partial z_{1,\varnothing}=+0.1952$。
+
+退化检验同样直观：未出现字符 $k\notin\mathbf{y}'$ 恒满足 $Q_t(k)=0$；当 $T=U=1$ 时仅存唯一路径 $(y_1)$，式 (5-1) 严格退化为标准交叉熵梯度 $P(k\mid\mathbf{h}_1)-\mathbb{I}[k=y_1]$。
 
 推理阶段若采用**贪心解码**，每帧直接取最大概率符号再经 $\mathcal{B}$ 折叠，找到的是单条最优路径 $\arg\max_{\boldsymbol{\pi}} P(\boldsymbol{\pi} \mid \mathbf{X})$，而非边缘概率最大的文本 $\arg\max_{\mathbf{y}} P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})$。在实验 `E05-02` 的 2 帧反例中，设词表为 $\{\varnothing, \mathrm{a}\}$，两帧输出均为 $[0.55, 0.45]$：
 
@@ -78,7 +92,9 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}.
 
 表末一行最能点破式 (5-2) 的精妙：在 $t=2$ 时之所以无法生成 `"aa"`，正是因为 $t=1$ 的 `"a"` 尚未经过空白分隔（$P_{\mathrm{b}}(\text{"a"}, 1)=0$），新吐出的 `"a"` 只能通过第二行并回 `"a"` 自身，将 `"a"` 的总概率推高至 `0.6975`。
 
-在 `E05-02` 中，用充分大束宽运行式 (5-2) 计算第 0 章 3 帧锚点例，结果与第 0 章 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 的 `ctc_forward_logprob` 精确一致（误差 $5.55 \times 10^{-17}$）。但无论束宽多大，CTC 的两大固有局限无法靠搜索根治：其一是帧间条件独立使其缺乏内置语言模型，其二是每帧至多吐出一个字符，硬性要求 $U \le T$。
+每步计算前各桶须先清零初始化 $P_{\mathrm{b}}(\cdot,t)=P_{\mathrm{nb}}(\cdot,t)=0$，随后用 $+=$ 将不同前驱合并入同一槽位，例如空串延伸 `"a"` 与 `"a"` 重复 `"a"` 共同累加进 $P_{\mathrm{nb}}(\text{"a"}, 2)$。工程实现一律在对数域借助 `logaddexp` 累加，避免 $T>500$ 时浮点下溢；若束宽过小，质量分散在多条未重组路径上的真文本会在合并前被过早剪枝。
+
+在 `E05-02` 中，用充分大束宽运行式 (5-2) 计算 3 帧 CTC 锚点矩阵，结果与 [`math_foundations.py`](../codes/chapters/ch00/core/math_foundations.py) 中的 `ctc_forward_logprob` 参考实现精确一致（误差 $5.55 \times 10^{-17}$）。但无论束宽多大，CTC 的两大固有局限无法靠搜索根治：其一是帧间条件独立使其缺乏内置语言模型，其二是每帧至多吐出一个字符，硬性要求 $U \le T$。
 
 <a name="sec-5-1-2"></a>
 
@@ -111,7 +127,7 @@ P(\ell, t-1)\, P(k \mid \mathbf{h}_t), & \text{if } k \ne \ell_{\mathrm{end}}.
 RNN-T 由三个协同网络构成，按照全书符号规范 `N1`，以 $t \in \{1,\dots,T\}$ 索引声学帧、以 $u \in \{0,\dots,U\}$ 索引已生成的文本前缀长度：
 
 1. **转录网络（声学编码器）**：将声学特征映射为隐向量 $\mathbf{h}_t = \mathrm{Enc}(\mathbf{X})_t \in \mathbb{R}^d$。
-2. **预测网络（自回归内部语言模型）**：仅依据历史非空白 token 输出语言状态 $\mathbf{g}_u = \mathrm{Pred}(\langle\mathrm{bos}\rangle, y_1, \dots, y_u) \in \mathbb{R}^d$。
+2. **预测网络（自回归内部语言模型）**：仅依据历史非空白 token 输出语言状态 $\mathbf{g}_u = \mathrm{Pred}(\langle\mathrm{bos}\rangle, y_1, \dots, y_u) \in \mathbb{R}^d$。跳过空白把时间轴 $T$ 与文本轴 $U+1$ 彻底解耦，使编码器仅需 $O(T)$ 步、预测网络仅需 $O(U)$ 步即可广播组合成 $(T, U+1)$ 格点，避免了 $O(TU)$ 次串行递推。
 3. **联合网络（Joint Network）**：在每个二维格点 $(t,u)$ 上融合声学与语言状态，经非线性激活 $\phi$（常用 $\tanh$ 或 $\mathrm{ReLU}$）投射至扩充词表 $\mathcal{V}' = \mathcal{V} \cup \{\varnothing\}$：
 
 $$\mathbf{z}_{t,u} = \mathbf{W}_{\mathrm{out}}\,\phi\!\left(\mathbf{W}_{\mathrm{enc}}\mathbf{h}_t + \mathbf{W}_{\mathrm{pred}}\mathbf{g}_u + \mathbf{b}\right), \qquad P(k \mid t, u) = \mathrm{softmax}(\mathbf{z}_{t,u})_k \tag{5-3}$$
@@ -137,7 +153,11 @@ $$\begin{aligned}
 \end{cases}
 \end{aligned} \tag{5-5}$$
 
-**后向梯度的概率直觉**：把式 (5-5) 两侧同时乘以 $P(k \mid t, u)$，右边分子 $\alpha(t,u)\,P(k\mid t,u)\,\beta(\text{next})$ 正是“全部穿过格点边 $(t,u)\xrightarrow{k}\text{next}$ 的合法路径概率之和”。除以总似然 $P_{\mathrm{RNN\text{-}T}}(\mathbf{y}\mid\mathbf{X})$ 后，它恰好等于这条边在后验分布下的期望经过次数——走得越频繁的关键边，梯度推送越强。
+**后向边界与 logits 梯度直觉**：式 (5-5) 须显式配齐终态边界 $\beta(T+1, U)=1$、$\beta(T+1, u<U)=0$ 与 $\beta(t, U+1)=0$，否则末格终止空白梯度会误算为零而非 $-\alpha(T,U)/P_{\mathrm{RNN\text{-}T}}$。
+
+经 Softmax 雅可比矩阵传导回 logits，可得 $\partial\mathcal{L}_{\mathrm{RNN\text{-}T}}/\partial z_{t,u,k} = P(k\mid t,u)\bigl[\gamma(t,u)-\xi_k(t,u)\bigr]$。
+
+这里 $\gamma(t,u)=\alpha(t,u)\beta(t,u)/P$ 为格点占据度（$P=P_{\mathrm{RNN\text{-}T}}$），$\xi_k(t,u)=\alpha(t,u)\beta(\text{next})/P$ 仅在合法出边 $k\in\{\varnothing, y_{u+1}\}$ 上非零，且 $P(k\mid t,u)\xi_k(t,u)$ 即该边后验期望次数。训练时均在对数域以 `logaddexp` 递推 $\alpha,\beta$ 防下溢。
 
 **索引与符号对照提示**：正文公式遵从全书符号规范 `N1`，采用 1-based 时间索引 $t\in\{1,\dots,T\}$ 与空白符 $\varnothing$；而在后文 **图 105(a)** 及 NumPy 源码 `E05-03` 中，为贴合数组下标改用 0-based 的 $t\in\{0,\dots,T-1\}$（终点 $(T-1,U)$）与空白记号 $\varepsilon$，二者仅相差坐标平移 $1$，数学结构完全等价。
 
@@ -169,9 +189,11 @@ $$\begin{aligned}
 &\quad + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\, P_{\mathrm{tok}}(y_u \mid t-d, u-1)\, P_{\mathrm{dur}}(d \mid t-d, u-1)
 \end{aligned} \tag{5-7}$$
 
+式 (5-7) 以 $\alpha_{\mathrm{TDT}}(1,0)=1$ 初始化、所有越界项置零，并在吸收终帧 $T+1$（0-based 实现 `tdt_forward_logprob` 中为帧 $T$）终止，即 $P_{\mathrm{TDT}}(\mathbf{y}\mid\mathbf{X})=\alpha_{\mathrm{TDT}}(T+1, U)$。到达吸收帧既可由 $(t,U)$ 经空白跳步 $d\ge 1$ 完成，也可由 $(t, U-1)$ 经末词非空白跳步 $d=T+1-t\ge 1$ 直达，因此图 105(a) 中停在 `(5,3)` 的 3 条斜弧仍需 1 步退出（或末词取 `d=3`）方能落入吸收帧 $t=6$。
+
 **退化极限自检**。空白符必须单独指定时长分布。如果非空白时长的概率全在零步，直接剔除零步再归一会除以零。当令 $D_{\max}=1$，并强制非空白转移取 $P_{\mathrm{dur}}(d=0)=1$、空白转移取 $P_{\mathrm{dur}}^{(\varnothing)}(d=1)=1$ 时，式 (5-7) 第一项仅留 $d=1$、第二项仅留 $d=0$，与标准 RNN-T 的式 (5-4) 逐项重合。
 
-在 `E05-04` 中，该退化误差精确为 `0.0`。对一段 $T=100$ 帧、含 $16$ token 的话语，标准 RNN-T 需 $116$ 次联合网络求值，而 $D_{\max}=4$ 的 TDT 仅需 **$33$ 次**（减少 $71.55\%$、加速 **$3.515\times$**），且天然产出词级时间戳。这正是 NVIDIA **Parakeet-TDT** 吞吐领先的底层数学原因。
+在 `E05-04` 中，该退化误差精确为 `0.0`。对一段 $T=100$ 帧、含 $16$ token 的话语，标准 RNN-T 需 $116$ 次联合网络求值，而 $D_{\max}=4$ 的 TDT 仅需 **$33$ 次**（减少 $71.55\%$、加速 **$3.515\times$**），且天然产出词级时间戳。这正是 NVIDIA **Parakeet-TDT** 吞吐领先的底层数学原因。不过，若时长头高估跳步 $d$ 越过短虚词起音，便会引发漏字删除，因此工业 TDT 通常限制 $D_{\max}=4$ 并施加快速发射正则。
 
 <a name="sec-5-1-4"></a>
 
@@ -217,7 +239,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 **三步读懂图 104**：
 
-1. **沿顶栏 `① → ③` 追踪张量降采样**：5 秒 16 kHz 语音先过 `FireRedVAD` 静音门控与 80-Mel 提取 `[B, 500, 80]`，经 50 Hz 连续编码器（Whisper / SenseVoice / FastConformer）压至 `[B, 250, 1280]`（注：`Qwen3-ASR` 的 `180M/300M` AuT 内部 `8×` 直出 `12.5 Hz`），再由第 ③ 栏适配器缩到 `[B, 63, d]`。第 ③ 栏对比三类适配器：A 线性帧拼接 + MLP（相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（`0.33 s` 窗 $\times 1$ 查询压至 `~3 Hz`，`2310.13289`）、C 两层 Transformer 适配器。
+1. **沿顶栏 `① → ③` 追踪张量降采样**：5 秒 16 kHz 语音先过 `FireRedVAD` 静音门控与 80-Mel 提取 `[B, 500, 80]`，经 50 Hz 连续编码器（Whisper / SenseVoice / FastConformer）压至 `[B, 250, 1280]`；`Qwen3-ASR` 的 `180M/300M` **Audio Transformer（AuT）**则内部 `8×` 直出 `12.5 Hz`。随后第 ③ 栏适配器缩到 `[B, 63, d]`，对比三类结构：A 线性帧拼接 + MLP（相邻 4 帧首尾拼宽再线性投影）、B 滑窗 Q-Former（`0.33 s` 窗 $\times 1$ 查询压至 `~3 Hz`，`2310.13289`）、C 两层 Transformer 适配器。
 2. **看第 ④ 栏与第 ⑤ 栏的上下文输出闭环**：第 ④ 栏将 `[指令 | 热词 | 音频]` 三段嵌入拼成一条序列送入冻结或 LoRA 微调的 LLM，流利解码 `"二零二六发布 Qwen3"`；第 ⑤ 栏经 `REQUIRE-ITN`（`二零二六 → 2026`）、`FORBID-ITN`（`一二三木头人` 保留不改）与标点/幻觉投影收尾。
 3. **扫一眼底栏两条工程辅线**：左下角直挂编码器的**辅助 CTC 支路** $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ 用于加速对齐收敛并产出词级时间戳；右下角总结了 **native 流式 / windowed 固定窗 / accumulated 全量** 三种流式会话折中。
 
@@ -235,7 +257,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 图 26 与 `E05-05` 从[经典八集实验表 3](https://arxiv.org/html/2510.06961v1)选取六款模型。[Qwen3-ASR-1.7B-hf 模型卡](https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf)上的 `5.59%` 是 2026 年 6 月七集均值，不能参加经典八集或 12 月九集排名。参见[手册 02 HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md)、[手册 06 HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 及[第 14 章 §14.4](14_evaluation-benchmarks-selection.md#sec-14-4)。
 
-读表时先看 WER 采自哪一版测试集，再看吞吐在哪种硬件上测得。12 月 H200 的吞吐只覆盖新版中的七个公开集。
+读表时先核对 WER 采自哪一版测试集，再核对吞吐对应的硬件与评测集口径。
 
 | 模型锚点（参数） | 架构路线 | 套件与 WER（% $\downarrow$） | 吞吐 $\mathrm{RTFx}$ | 商用许可与定位 |
 |---|---|---|---|---|
@@ -247,7 +269,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 | **Parakeet-TDT-0.6B v2** | FastConformer + TDT | 8-Set: **6.05** | $3{,}386.02\times$（A100） | CC-BY-4.0；跳帧转写示例（`2304.06795`） |
 | **Whisper-large-v3**（1.55B） | 32 编 32 解 AED | 8-Set: 7.44 | $145.51\times$（A100） | MIT；99 语经典开源基线（`2212.04356`） |
 
-> 注：上表 `Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）支持 25 种语言。**Granary**（`2505.13404`）处理了约百万小时原始数据，筛出约 63.8 万小时识别伪标注。另据榜单快照，Parakeet v3 在 H200 七公开集上的吞吐为 `14,320×`。分集口径详见 `HB-06`。
+> 注：表中 12 月单卡 H200 吞吐均仅合并新版中的七个公开集计速。`Cohere Transcribe 2` 的 450M Nano 版达 $20{,}472\times$（9-Set 5.77%）；`Granite 5.0 TurboCTC` 另在论文 7-Set 报 `5.72%`（`2609.20104` 表 3）；`Parakeet-TDT v3` 与 `Canary-1B-v2`（`2509.14128`）支持 25 种语言。**Granary**（`2505.13404`）处理了约百万小时原始数据，筛出约 63.8 万小时识别伪标注。同 H200 七公开集快照下，Parakeet v3 吞吐为 `14,320×`。分集口径详见 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 与 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)。
 
 对于初学者，与其硬背数十个模型名，不如按**四大生产场景**记住生态分工：
 
@@ -262,7 +284,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 1. **看左栏 (a) 的六根柱**。WER 越低越好。Canary-Qwen-2.5B 的 `5.63%` 是这六款中的最低值，随后是 Granite Speech 3.3 8B 的 `5.74%` 和 Phi 4 Multimodal Instruct 的 `6.02%`。Canary 与 Whisper-large-v3（`7.44%`）相差 1.81 个百分点。
 2. **看右栏 (b) 的取舍**。纵轴反转，越高越准。横轴 RTFx 取对数，越靠右批量处理越快。Canary（`418.28×`）与 Parakeet v2（`3,386.02×`）构成六款模型的前沿。Parakeet v2 的吞吐约为 Whisper-large-v3（`145.51×`）的 23.27 倍。
-3. **核对灰框中的评测条件**。[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 报告 Cohere Transcribe 2 的九集平均 WER 为 `4.97%`。Cohere 的 `8,718×` 和 Granite TurboCTC 的 `21,435×` 都只在单卡 H200 上合并七个公开集计速。不要与早期 A100 记录混排。
+3. **核对灰框中的评测条件**。[Open ASR v1.18.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) 报告 Cohere Transcribe 2 的九集平均 WER 为 `4.97%`。Cohere（`8,718×`）与 Granite TurboCTC（`21,435×`）采用表注所述的单卡 H200 计速口径，不要与早期 A100 记录混排。
 
 ---
 
@@ -287,7 +309,7 @@ $$\mathcal{L}_{\mathrm{LLM\text{-}ASR}} = -\sum_{u=1}^{U} \ln P_{\theta}\!\left(
 
 $$\mathbf{c}_i = \sum_{t} \tilde{\alpha}_{t,i}\,\mathbf{h}_t, \qquad \sum_{t} \tilde{\alpha}_{t,i} = 1, \qquad \mathcal{L}_{\mathrm{qua}} = \left|\sum_{t=1}^{T} \alpha_t - U\right| \tag{5-10}$$
 
-3. **发射策略与流式会话模式**。过早吐字可能造成字幕抖动，过晚吐字会拉高延迟。有的读写策略用 **MoChA**（`arXiv:2601.22779`）动态分块。**F-DSM**（`arXiv:2610.04333`）把等待概率与文本分布分开，**X2Streaming-ASR**（`arXiv:2609.08672`）按位置学习何时提交，提交后不再回改。部署时可分别测试原生逐符号输出、固定无重叠窗口、保留已确认前缀的累积重译。比较首字延迟和最终错误率时，应注明是否允许句末精修。
+3. **发射策略与流式会话模式**。过早吐字可能造成字幕抖动，过晚吐字会拉高延迟。有的读写策略用**单调分块注意力（MoChA，`arXiv:2601.22779`）**动态分块。**F-DSM**（`arXiv:2610.04333`）把等待概率与文本分布分开，**X2Streaming-ASR**（`arXiv:2609.08672`）按位置学习何时提交，提交后不再回改。部署时可分别测试原生逐符号输出、固定无重叠窗口、保留已确认前缀的累积重译。比较首字延迟和最终错误率时，应注明是否允许句末精修。
 
 流式识别还需要明确“何时判定一句话已经说完”，避免无限等待或误切停顿。纯 CPU 端侧换能器（如 `sherpa-onnx` Zipformer）广泛采用**三规则端点检测（3-Rule Endpointing）**，其判定逻辑可写成显式分段谓词（对应 `E05-06`）：
 
@@ -317,7 +339,7 @@ $$\mathrm{End}(s_{\mathrm{trail}}, h_{\mathrm{sp}}, d_{\mathrm{utt}}) =
 
 ### 5.2.2 上下文热词偏置：提示词稀释、前缀树浅融合与 TCPGen
 
-通用 ASR 在长尾专有名词（联系人姓名、新药通用名、代码标识符、企业产品线）上错误率极高。工业界按词表规模与模型底座分化出四条上下文偏置路线：
+通用 ASR 在长尾专有名词（联系人姓名、新药通用名、代码标识符、企业产品线）上错误率极高。工业界按词表规模与模型底座分化出三条主要上下文偏置路线（另有流式 CTC 检词补充）：
 
 1. **大语言模型上下文提示**：把热词列表直接写入系统提示词（如 Seed-ASR、Fun-ASR）。它零架构改动且能利用语境区分同音词，但一旦热词超过 $100\sim 500$ 条，注意力被严重稀释，不仅拖慢首字延迟，还容易诱发**无中生有的热词误触发**。
 2. **前缀树约束指针与浅融合**。**CLAS**（`arXiv:1808.02480`）对偏置短语单独计算注意力。**TCPGen**（Sun et al., `arXiv:2109.00627`；图神经扩展 `arXiv:2207.00857`）把热词组织成子词前缀树。原论文式（8）的指针还含表外选项，扣除表外概率质量后才得到有效指针权重。本书用其补值 $p_{\mathrm{gen}} \in [0,1]$ 表示基座分布 $P_{\mathrm{base}}$ 的权重。指针有有效概率质量时，将合法后续符号上的概率归一化为 $P_{\mathrm{ptr}}$，否则只用基座。两路分布按下式混合。
@@ -399,7 +421,9 @@ $$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \pre
 | 4 | `今天天气` | `[今天甜气, 今天天气]` | `今天` | **`今天`** | `天气` |
 | 5 | `今天天气不` | `[今天天气, 今天天气不]` | `今天天气` | **`今天天气`** | `不` |
 
-实验 `E05-09` 在 11 步抖动轨迹上运行 $W=4, m_{\mathrm{vote}}=2$ 稳定器：原始流发生 $4$ 次回退、共擦除 $7$ 个汉字，而稳定器提交流回退次数与擦除字数双双归零。
+记单步擦除字符数 $e_t = |\mathbf{h}_{t-1}| - |\mathrm{LCP}(\mathbf{h}_{t-1}, \mathbf{h}_t)|$、闪烁率 $\frac{1}{T-1}\sum_{t=2}^{T}\mathbb{I}[e_t>0]$。实验 `E05-09` 在 11 步轨迹上运行 $W=4, m_{\mathrm{vote}}=2$ 稳定器，将原始流的 $4$ 次回退、$7$ 字擦除全部清零。
+
+确认滞后上界为 $(W-1)\Delta t_{\mathrm{hop}}$，多数票 $m_{\mathrm{vote}}$ 提前命中时可进一步缩短；对英文等空格分词文字，纯字符 LCP 易截断出半个残词（如 `"today t"`），工程管线须回退对齐到前一个空格（词级 LocalAgreement-$n$）。
 
 3. **标点恢复、逐字口语保真与中文字块叠字清洗**：自发口语中的停顿与疑问语调需轻量标点模型补全句界。临床听写与口语评测常需完整保留填充词与口吃，**CrisperWhisper**（`arXiv:2408.16589`；v2.0 `arXiv:2607.18934`）支持可控逐字时间戳（核查 `L21`：代码 **MIT**，标准权重为非商用研究许可）。此外，流式分块接缝处易产生无意义单字口吃（如 `"我我我想想查查电电脑"`），维护 `SAFE_REDUPLICATION_CHARS` 白名单放行 `"爸爸"`、`"妈妈"`、`"慢慢"`、`"看看"`、`"谢谢"` 等合法叠词并折叠非法连字，`E05-10` 精准还原干净文本。
 
@@ -431,15 +455,19 @@ $$\mathbf{c}_t = \arg\max_{\mathbf{p} \in \mathcal{C}_t,\, \mathbf{c}_{t-1} \pre
 
 $$\rho_{\mathrm{a/t}}(L) = \frac{f_r}{r_w\,\Phi_L}, \qquad \mathrm{CMI} = 100 \times \left(1 - \frac{\max_{l} w_l}{N_{\mathrm{tot}} - u_{\mathrm{ind}}}\right) \tag{5-16}$$
 
-以 $f_r = 12.5\ \mathrm{Hz}$、$r_w = 3.0$ 词/秒核算（练习 `E05-19`）：英语（$\Phi = 1.25$）声文比为 $3.3333$；8 词中英混说句“我们 明天 sync 一下 这个 PR 的 timeline”（5 中 3 英，$\mathrm{CMI} = 37.5\%$，$\Phi = 1.95$）降至 $2.1368$；而带变音符号的低资源约鲁巴语（$\Phi = 3.80$，膨胀 $3.04\times$）骤降至 $1.0965$，直接击穿按英语比例硬编码的跨模态交错步调。
+以 $f_r = 12.5\ \mathrm{Hz}$、$r_w = 3.0$ 词/秒核算（练习 `E05-19`）：英语（$\Phi = 1.25$）声文比为 $3.3333$；8 词中英混说句“我们 明天 sync 一下 这个 PR 的 timeline”（5 中 3 英，$\mathrm{CMI} = 37.5\%$，$\Phi = 1.95$）降至 $2.1368$；低资源约鲁巴语（$\Phi = 3.80$，$3.04\times$）骤降至 $1.0965$，击穿按英语硬编码的交错步调。
 
-更隐蔽的故障发生在自回归融合解码阶段：当句内突然嵌入英文词 `sync`（声学对数似然 $-1.20$ 高于中文近音词“星克”的 $-2.60$），若系统锁死整句单语中文 LID 先验（给英文词施加 $-5.40$ 惩罚、中文词 $-1.40$，融合权重 $\gamma=0.65$），英文总分 $-4.71$ 反被中文谐音 $-3.51$ 逆转误改。引入轻量级帧级语种预测头的**语言对齐损失（LAL）**在切换帧动态松绑单语先验，并配合对中文按字、英文按词计数的**混合错误率（MER）**与**语义感知错误率（SAER，`arXiv:2506.00087`）**构成完整闭环：
+式 (5-16) 的退化极限也很清晰：纯单语句 $\mathrm{CMI}=0\%$，双语等比混说达 $50\%$，均匀 $K$ 语混说上限为 $100(1-1/K)\%$。
 
-$$s_{\mathrm{LAL}}(y_u) = \ln P_{\mathrm{ac}}(y_u \mid \mathbf{X}) + \gamma \ln P_{\mathrm{LM}}\!\bigl(y_u \mid \mathbf{y}_{<u},\ \hat{l}_{t(u)}\bigr), \qquad \mathrm{MER} = \frac{S_{\mathrm{zh+en}} + D_{\mathrm{zh+en}} + I_{\mathrm{zh+en}}}{N_{\mathrm{char,zh}} + N_{\mathrm{word,en}}} \tag{5-17}$$
+更隐蔽的故障发生在自回归融合解码阶段：句内嵌入英文词 `sync` 时，其声学对数似然 $-1.20$ 高于中文近音词“星克”的 $-2.60$，声学差 $\Delta_{\mathrm{ac}}=+1.40$。若锁死单语中文语种识别（LID）先验（英文 $-5.40$、中文 $-1.40$，$\Delta_{\mathrm{LM}}=-4.00$），融合边际 $\Delta s(\gamma) = 1.40 - 4.00\gamma$ 在 $\gamma_{\mathrm{crit}} = 0.35$ 处翻转，故 $\gamma=0.65$ 时英文总分 $-4.71$ 反被中文谐音 $-3.51$ 逆转。
+
+引入轻量帧级语种预测头的**语言对齐损失（LAL）**在切换帧松绑单语先验，使 $\Delta_{\mathrm{LM}}=+0.30>0$ 从而对所有 $\gamma\ge 0$ 保持正边际；但面对 `"PR"`、`"bug"` 等单音节借词时，1～2 帧的语种检测滞后仍可能错失切点。评测时配合中文字＋英文词**混合错误率（MER）**与**语义感知错误率（SAER，`arXiv:2506.00087`）**构成闭环：
+
+$$s_{\mathrm{LAL}}(y_u) = \ln P_{\mathrm{ac}}(y_u \mid \mathbf{X}) + \gamma \ln P_{\mathrm{LM}}\!\bigl(y_u \mid \mathbf{y}_{<u},\ \hat{l}_{t(u)}\bigr), \qquad \mathrm{MER} = \frac{N_{S,\mathrm{zh+en}} + N_{D,\mathrm{zh+en}} + N_{I,\mathrm{zh+en}}}{N_{\mathrm{char,zh}} + N_{\mathrm{word,en}}} \tag{5-17}$$
 
 ![图80b 三语种 12.5 Hz 音频与 BPE 文本 token 长度比及 LAL 声学语种对齐边际翻转](../figures/fig80b_ch18_codeswitch_bpe_lal.png)
 
-读图 80b 左右单轴对照：（a）约鲁巴语 $3.04\times$ BPE 碎片化将声文长度比压低三倍，令解码步数同幅膨胀；（b）无 LAL 时英文词相对中文谐音边际为 $-1.20$（落入浅红误改区），接入帧级 LAL 后翻正至 **$+1.595$**（净增 $+2.795$），无需重训静态 BPE 词表即可守住句内语码切换。下表汇总 2023～2026 多语种、方言与语码转换核心基座与评测基准：
+读图 80b 左右单轴对照：（a）约鲁巴语 $3.04\times$ BPE 碎片化将声文长度比压低三倍，令解码步数同幅膨胀；（b）无 LAL 时英文词相对中文谐音边际为 $-1.20$（落入浅红误改区），接入帧级 LAL 后翻正至 **$+1.595$**（净增 $+2.795$），无需重训静态 BPE 词表即可守住句内语码切换。练习 `E05-20` 进一步对比了式 (5-17) 的 MER 与纯空格切词 WER 的失真幅度；低码率声调 $f_0$ 保真与跨语种同传配音主线分别衔接[第 3 章 §3.3.4](03_neural-codecs-tokenizers.md#sec-3-3-4) 与[§5.3](#sec-5-3)。下表汇总 2023～2026 多语种、方言与语码转换核心基座与评测基准：
 
 | 代表模型或语料基准 | 出处与年份 | 语种与混语覆盖 | 核心机制与工程定位 |
 |---|---|---|---|
@@ -498,18 +526,20 @@ Hibiki  : 源音频流  [a1][a2][a3][a4][a5]... (80 ms/步)
 3. **LAAL 双向封堵**：改取 $\gamma^* = \max(|\mathbf{y}|, |\mathbf{y}^*|) / |\mathbf{X}|$。在过生成案中 $\gamma^* = 20/10 = 2.0$，代入得 $\mathrm{LAAL} = \frac{1}{20}\sum_{t=1}^{20}(0.5t - 0.5(t-1)) = \mathbf{+0.50\ \mathrm{s}}$；在欠生成案中 $\gamma^* = 10/10 = 1.0$，代入得 $\mathrm{LAAL} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$——两个漏洞被同时彻底封死。
 
 
-**Wait-$k$ / STACL**（Ma et al., `arXiv:1810.08398`）用源前缀限制每步预测可见的信息。后续研究在多个 $k$ 值下训练同一模型（`arXiv:2005.08595`）。另一种方法 DaP（`arXiv:2310.14853`）冻结翻译模型，依据未来信息可能引起的译文分布变化决定读写。下面写出固定等待策略的条件概率。
+**Wait-$k$ / STACL**（Ma et al., `arXiv:1810.08398`）用源前缀限制每步预测可见的信息。后续研究在多个 $k$ 值下训练同一模型（`arXiv:2005.08595`）。另一种方法 DaP（`arXiv:2310.14853`）冻结翻译模型，依据未来信息可能引起的译文分布变化决定读写。记号上本节遵从 STACL / SimulEval 惯例，以 $t$ 索引目标词序，下节 `§5.3.3` 再用 $(i,j)$ 区分目标词与源帧；下面写出固定等待策略的条件概率。
 
 $$g_{\mathrm{wait}\text{-}k}(t) = \min\!\left(t + k - 1,\; |\mathbf{X}|\right), \qquad P(\mathbf{y} \mid \mathbf{X}) = \prod_{t=1}^{|\mathbf{y}|} P\!\left(y_t \;\middle|\; \mathbf{y}_{<t},\, \mathbf{x}_{\le g(t)}\right) \tag{5-18}$$
 
-对于任意同传策略，记 $d(t)$ 为输出第 $t$ 个目标词时已读入的源语音累计时长（或块数），定义截断步 $t_{\mathrm{cut}}(|\mathbf{X}|) = \min\{t \in \{1,\dots,|\mathbf{y}|\} : d(t) \ge |\mathbf{X}|\}$（若始终未读完则取 $|\mathbf{y}|$）。以词序号为横轴，理想累计时长 $(t-1)/\gamma$ 的斜率是目标速率 $\gamma$ 的倒数。**长度自适应平均滞后（LAAL）**（Papi et al., `arXiv:2206.05807`）用译文和参考长度中的较大值计算目标速率，再对实际与理想时长逐词作差求平均。
+对于任意同传策略，记 $d(t)$ 为输出第 $t$ 个目标词时已读入的源语音累计时长，截断步 $t_{\mathrm{cut}}(|\mathbf{X}|) = \min\{t \in \{1,\dots,|\mathbf{y}|\} : d(t) \ge |\mathbf{X}|\}$（未读完则取 $|\mathbf{y}|$）。首次读完源句后必须截断求和：超过 $t_{\mathrm{cut}}$ 时 $d(t)$ 锁死在 $|\mathbf{X}|$ 而 $(t-1)/\gamma^*$ 仍线性增长，继续累减会错误奖励句末倾倒译文。**长度自适应平均滞后（LAAL）**（`arXiv:2206.05807`）定义如下：
 
 $$\begin{aligned}
 \gamma^* &= \frac{\max\!\left(|\mathbf{y}|,\, |\mathbf{y}^*|\right)}{|\mathbf{X}|}, \\
 \mathrm{LAAL}(\mathbf{X}, \mathbf{y}, \mathbf{y}^*) &= \frac{1}{t_{\mathrm{cut}}(|\mathbf{X}|)} \sum_{t=1}^{t_{\mathrm{cut}}(|\mathbf{X}|)} \left( d(t) - \frac{t - 1}{\gamma^*} \right).
 \end{aligned} \tag{5-19}$$
 
-**退化极限自检**：当模型译文长度与参考译文恰好相等（$|\mathbf{y}| = |\mathbf{y}^*|$）时，$\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$，三者完全重合。
+**代数漏洞证明与退化极限自检**：设模型以均匀速率 $r$ 吐出 $m=|\mathbf{y}|$ 个词，满足 $d(t)=t/r$（$1\le t\le m$ 且 $m/r\le |\mathbf{X}|$），其中全跨度过生成取 $r=\gamma_{\mathrm{hyp}}$，提前截断欠生成取 $r=\gamma_{\mathrm{ref}}$。代入求和可得闭式 $\mathrm{AL}(\gamma)=\frac{m+1}{2r}-\frac{m-1}{2\gamma}$。
+
+只要计分速率满足 $\gamma < \frac{m-1}{m+1}r$ 就会算得负滞后——这同时刻画了过生成下的 $\mathrm{AL}_{\mathrm{ref}}<0$ 与欠生成下的 $\mathrm{AL}_{\mathrm{hyp}}<0$；而 $\gamma^*=\max(\gamma_{\mathrm{hyp}},\gamma_{\mathrm{ref}})\ge r$ 保证两种情形均满足 $\mathrm{LAAL} \ge 1/r > 0$，一举封死双向漏洞。当 $|\mathbf{y}| = |\mathbf{y}^*|$ 时，$\gamma^* = \gamma_{\mathrm{hyp}} = \gamma_{\mathrm{ref}}$，三者完全重合。
 
 例如在等长 Wait-$k$（$|\mathbf{X}|=|\mathbf{y}|=|\mathbf{y}^*|=10, k=3$）中，前 $t_{\mathrm{cut}} = 8$ 步满足 $d(t) = t + 2$，于是每项 $d(t) - (t-1) \equiv 3$，直接得到 $\mathrm{AL}_{\mathrm{hyp}} = \mathrm{AL}_{\mathrm{ref}} = \mathrm{LAAL} = 3.0$（`E05-13` 精确验证），直观还原滞后常量 $k$。
 
@@ -543,7 +573,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 
 **同传标准评测工具链与基准数据集**。跨论文对齐延迟与质量须依托统一评测框架与标准语料，避免混用归一化脚本或非标准缩写：
 
-- **SimulEval（`arXiv:2007.16193`，MIT）**。这是同声翻译评测工具。客户端运行读写策略，服务端发送源输入、接收译文，统计 `BLEU` 及 `AL`、`DAL` 等指标。比较 StreamSpeech、SeamlessStreaming 与 Hibiki 时，另核对是否对译语做识别后计算 `ASR-BLEU`，以及 `LAAL` 使用的时间戳和评测版本。
+- **SimulEval（`arXiv:2007.16193`，MIT）**。这是同声翻译评测工具。客户端运行读写策略，服务端发送源输入、接收译文，统计 `BLEU` 及 `AL`、**可微平均滞后（DAL）**等指标。比较 StreamSpeech、SeamlessStreaming 与 Hibiki 时，另核对是否对译语做识别后计算 `ASR-BLEU`，以及 `LAAL` 使用的时间戳和评测版本。
 - **CoVoST 2（`arXiv:2007.10310`）与 CVSS（`arXiv:2201.03713`）**。`CoVoST 2` 基于 Common Voice 构建 21 语译英与英译 15 语的 S2TT 基准。`CVSS` 取其中 21 语译英的 1,153 小时源语音，合成两版英语目标。`CVSS-C` 用统一音色，共 719 小时。`CVSS-T` 迁移源说话人音色，共 784 小时。
 - **FLEURS（`arXiv:2205.12446`）与 FLEURS-R（`arXiv:2408.06227`）**。`FLEURS-R` 用 Miipher 修复原录音，保留 102 种语言的平行语料结构，可用于低资源语音合成等生成任务。
 - **BLASER 2.0（Dale & Costa-jussà，ACL Anthology `2024.findings-emnlp.943`）**：早期 S2ST 依赖 **ASR-BLEU**（先转写目标语音再算 BLEU），既受参考 ASR 归一化噪声污染，又对音色韵律全盲。Meta 提出的 **BLASER 2.0** 建立在覆盖约 200 种文本语言与数十种语音的 **SONAR** 统一多语语义嵌入空间上，直接在连续向量空间预测源语音与目标语音的语义等价分，同时支持有参考与**无参考质量估计（QE）**，彻底摆脱中转 ASR 依赖。
@@ -571,7 +601,7 @@ q_{i,1} &= \alpha_{i-1, 1}, \qquad q_{i,j} = \left(1 - p_{i, j-1}\right) q_{i, j
 | **StreamSpeech** | 中科院计算所, `arXiv:2406.03049` | 流式 ASR + 同传 S2TT + 同传 S2ST | 多任务两阶段同步联合学习翻译内容与读写策略，单模型同步输出源字幕、目标译文与目标语音单元 |
 | **Kyutai Hibiki** | Kyutai, `arXiv:2502.03382` | 实时保声纹同传 S2ST | 基于 **延迟流建模（DSM）**，在单一 Transformer 中以 $80\ \mathrm{ms}$ Mimi 帧步并行推进源音频流、目标文本思维链与目标音频流，支持端侧实时运行 |
 | **Hibiki-Zero** | Kyutai, `arXiv:2602.11072` | 无词级对齐实时同传 S2ST | **彻底摆脱脆弱的词级强制对齐标注**：先在句级离线 S2ST 数据上训练，再经 GRPO 强化学习自动涌现最优“翻译质量-滞后-音色”策略（RL 见第 10 章） |
-| **Seed-LiveInterpret 2.0** | ByteDance, `arXiv:2507.17527` | 中英双工保声纹同传 | 结合大规模预训练与强化学习。摘要报告克隆语音平均延迟从近 10 s 降至约 3 s，降幅约 $70\%$，复杂场景人工评估正确率超过 $70\%$。表 1 的 RealSI 语音到语音 FLAL 为中译英 2.71 s、英译中 2.34 s |
+| **Seed-LiveInterpret 2.0** | ByteDance, `arXiv:2507.17527` | 中英双工保声纹同传 | 结合大规模预训练与强化学习。摘要报告克隆语音平均延迟从近 10 s 降至约 3 s，降幅约 $70\%$，复杂场景人工评估正确率超过 $70\%$。表 1 的 RealSI 端到端语音到语音长度自适应平均滞后（FLAL）为中译英 2.71 s、英译中 2.34 s |
 
 Tan 等的 `arXiv:2610.35042` 在第一版称为 **SimPOTrans**，第二版更名为 **SimEvolve**。它通过两阶段强化学习将离线语音翻译模型适配到同传任务。阅读第一版时，注意将其与文本偏好优化方法 SimPO 区分开。
 
@@ -581,13 +611,13 @@ Tan 等的 `arXiv:2610.35042` 在第一版称为 **SimPOTrans**，第二版更�
 
 同声传译走向影视本地化、跨国会议与多语数字人时，除语义正确与低滞后外，还必须正面攻克**音画时长匹配（等时配音）**与**跨语种声音保真（口音泄漏）**两项棘手工程约束。
 
-**1. 等时配音（Isochronic Dubbing）与时长比控制**。在影视与短视频自动配音中，译文发音时长 $D_{\mathrm{tgt}}$ 若与画面中说话人的原始开口窗口 $D_{\mathrm{src}}$ 偏差过大，即便语义满分也会产生“嘴闭上了声音还在响”的严重违和。学术与工业界代表工作包括 `Isochrony-Aware NMT`（`arXiv:2112.08548`）、`Isometric MT`（`arXiv:2112.08682`）及译文-时长联合优化（`arXiv:2302.12979`），其中 Isometric MT 以字符数衡量文本长度，等时感知翻译还关注停顿与对应语段时长。本节用下面两个条件刻画配音时序：
+**1. 等时配音（Isochronic Dubbing）与时长比控制**。在影视与短视频自动配音中，译文发音时长 $D_{\mathrm{tgt}}$ 若与画面中说话人的原始开口窗口 $D_{\mathrm{src}}$ 偏差过大，即便语义满分也会产生“嘴闭上了声音还在响”的严重违和。学术与工业界代表工作包括 `Isochrony-Aware NMT`（`arXiv:2112.08548`）、`Isometric MT`（`arXiv:2112.08682`）及译文-时长联合优化（`arXiv:2302.12979`），其中 Isometric MT 以字符数衡量文本长度，等时感知翻译还关注停顿与对应语段时长。本节用下面的时长比容差区间刻画配音时序：
 
 $$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delta_{\mathrm{iso}},\; 1 + \delta_{\mathrm{iso}}], \qquad \delta_{\mathrm{iso}} \approx 0.10$$
 
 以英→德配音为例，英文 `"No smoking"` 仅 3 音节（$D_{\mathrm{src}}\approx 0.7\ \mathrm{s}$），直译德语 `"Rauchen verboten"` 膨胀至 5 音节（$D_{\mathrm{tgt}}\approx 1.2\ \mathrm{s}$），时长比 $\rho_{\mathrm{iso}}=1.71$ 严重超时。
 
-要将时长拉回 $\pm 10\%$ 容差内，需要三层协同：首先在翻译端注入**长度比率 token（Verbosity Token）**改选更凝练表达；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 6 章的 IndexTTS 2 或第 18 章数字人口型同步），避免机械快放变调。
+要将时长拉回 $\pm 10\%$ 容差内，需要三层协同：首先在翻译端注入**长度比率 token（Verbosity Token）**改选更凝练表达；其次对齐源句内部超过 $300\ \mathrm{ms}$ 的镜头换气停顿槽位；最后在合成端调用支持显式时长控制的声学模型（如第 6 章 `§6.1.2` 的 IndexTTS 2 或第 18 章数字人口型同步），避免机械快放变调。
 
 **2. 跨语种零样本克隆与口音泄漏（Accent Leakage）**。当用说话人 A 的中文参考音频直接驱动英文 S2ST 或零样本合成时，往往出现一对彼此拉扯的退化现象：若声学提示编码过强，会把汉语**音节等时（syllable-timed）**的均匀节奏与声调起伏硬带进英语**重音等时（stress-timed）**的轻重交替中，听起来就是浓重中式口音（**源语口音泄漏**）；若强行压制源语韵律提示，又容易丢失说话人 A 的声道共振峰特征导致“像换了一个人”（**跨语种音色漂移**）。
 
@@ -619,7 +649,7 @@ $$\rho_{\mathrm{iso}} = \frac{D_{\mathrm{tgt}}}{D_{\mathrm{src}}} \in [1 - \delt
 
 $$\mathcal{L}_{\mathrm{AAM}} = -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right)}{\exp\!\left(s\cos(\theta_{i, y_i} + m)\right) + \sum_{j \ne y_i} \exp\!\left(s\cos\theta_{i, j}\right)} \tag{5-21}$$
 
-**几何直觉与退化极限自检**：由于 $\cos(\cdot)$ 在 $[0, \pi]$ 上严格递减，只要 $\theta_{i,y_i} + m \le \pi$，就有 $\cos(\theta_{i,y_i} + m) < \cos\theta_{i,y_i}$。这相当于在单位超球面上强行要求真实类向量比最近的冒认类更近至少 $m$ 弧度，把同类样本挤成紧致簇；当 $m = 0$ 时，式 (5-21) 严格退化为缩放余弦 Softmax。
+**几何直觉与退化极限自检**：由于 $\cos(\cdot)$ 在 $[0, \pi]$ 上严格递减，只要 $\theta_{i,y_i} + m \le \pi$，就有 $\cos(\theta_{i,y_i} + m) < \cos\theta_{i,y_i}$，迫使同类向量在超球面上挤成紧致簇。若 $\theta_{i,y_i}+m > \pi$，直接取 $\cos(\theta+m)$ 会反向递增，工程实现（见 `s2st_waitk_diarize.py`）改用分段线性单调尾 $\cos\theta_{i,y_i} - m\sin(\pi-m)$ 维持全域递减；当 $m = 0$ 时，式 (5-21) 严格退化为缩放余弦 Softmax。
 
 在实验 `E05-15` 中，设真实原型位于 $0^\circ$、样本位于 $35^\circ$、邻近冒认原型位于 $75^\circ$（间隔 $40^\circ$，$s=16$）：$m=0$ 时损失为 $0.355948$（与解析余弦交叉熵误差 `0.0`），施加 $m=0.2\ \mathrm{rad}$（约 $11.46^\circ$）后损失跃升至 **$1.490109$**，迫使网络持续拉近同类夹角。
 
@@ -627,7 +657,7 @@ $$\mathcal{L}_{\mathrm{AAM}} = -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\left(
 
 $$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}(\theta^*), \qquad \mathrm{minDCF} = \min_{\theta}\Big[ C_{\mathrm{miss}}\, P_{\mathrm{tgt}}\, \mathcal{P}_{\mathrm{fr}}(\theta) + C_{\mathrm{fa}}\,(1 - P_{\mathrm{tgt}})\,\mathcal{P}_{\mathrm{fa}}(\theta) \Big] \tag{5-22}$$
 
-在银行声纹核身等高安全场景中，真实目标先验 $P_{\mathrm{tgt}}$ 常取 $0.01$，漏放冒认者（$C_{\mathrm{fa}}$）的风险远高于一次重试（$C_{\mathrm{miss}}$），因此 `minDCF` 比 `EER` 更能反映低虚警工作点的真实防线。
+在银行声纹核身等高安全场景中，真实目标先验 $P_{\mathrm{tgt}}$ 常取 $0.01$，漏放冒认者（$C_{\mathrm{fa}}$）的风险远高于一次重试（$C_{\mathrm{miss}}$），因此 `minDCF` 比 `EER` 更能反映低虚警工作点的防线。跨系统对比通常报告归一化值 $\mathrm{minDCF}_{\mathrm{norm}} = \mathrm{minDCF}/\min(C_{\mathrm{miss}}P_{\mathrm{tgt}}, C_{\mathrm{fa}}(1-P_{\mathrm{tgt}}))$（见 `E05-15`），令恒判全拒或全收的平凡基线恰好对应 $1.0$。
 
 <a name="sec-5-4-2"></a>
 
@@ -635,13 +665,13 @@ $$\mathrm{EER} = \mathcal{P}_{\mathrm{fa}}(\theta^*) = \mathcal{P}_{\mathrm{fr}}
 
 说话人日志（Speaker Diarization）回答“谁在何时说话”。在展开四代架构前，先用一段 **4 秒双人插话会议音频**（精确对应下方 **图 106** 顶部）把所有方法的思路串成一条线：`0.0 s` 说话人 A 开口说“明天上午十点开会讨论……”，`1.2 s` 说话人 B 插话“对，把预算表带上”，两人于 **`[1.2, 2.5] s` 形成清晰重叠区**，`3.0 s` 说话人 A 接续回应“好的，没问题”。四代日志与多说话人转写正是围绕“怎么给这段重叠双轨编号”展开演进：
 
-1. **第一代：端到端神经日志与置换不变训练（EEND / PIT，`1909.05952`、`1909.06247`）**：把日志建模为 $T \times S$ 逐帧二分类，天然支持重叠人声，并通过吸引子（EDA）适配可变人数。但两条输出轨天生无固定编号——模型把轨 A 与轨 B 互换同样完全正确！若按固定顺序算交叉熵，正确网络反而会收到巨额错误梯度。**置换不变训练（PIT）**在全部 $S!$ 个置换 $\pi \in \mathfrak{S}_S$ 中取最小损失（上例 $S=2$ 只需比较 2 种配对）：
+1. **第一代：端到端神经日志与置换不变训练（EEND / PIT，`1909.05952`、`1909.06247`）**：把日志建模为 $T \times S$ 逐帧二分类，天然支持重叠人声，并通过编码器-解码器吸引子（EDA）适配可变人数。但两条输出轨天生无固定编号——模型把轨 A 与轨 B 互换同样完全正确！若按固定顺序算交叉熵，正确网络反而会收到巨额错误梯度。**置换不变训练（PIT）**在全部 $S!$ 个置换 $\pi \in \mathfrak{S}_S$ 中取最小损失（上例 $S=2$ 只需比较 2 种配对）：
 
 $$\mathcal{L}_{\mathrm{PIT}}(\hat{\mathbf{Y}}, \mathbf{Y}) = \min_{\pi \in \mathfrak{S}_S} \frac{1}{TS} \sum_{t=1}^{T}\sum_{s=1}^{S} \mathrm{BCE}\!\left(\hat{y}_{t, \pi(s)},\; y_{t, s}\right) \tag{5-23}$$
 
-在 `E05-16` 的 2 人重叠算例中，两轨互换时固定顺序 BCE 高达 **$1.915142$**，而 PIT 自动锁定置换 $[1, 0]$ 将损失降至 **$0.083382$**。纯 EEND 的局限在于 $O(S!)$ 枚举开销与长会议跨窗身份互换。
+在 `E05-16` 的 2 人重叠算例中，两轨互换时固定顺序 BCE 高达 **$1.915142$**，而 PIT 自动锁定置换 $[1, 0]$ 将损失降至 **$0.083382$**。由于式 (5-23) 损失按说话人配对可加，借助匈牙利算法可将最优置换求解从 $O(S!)$ 压至 $O(S^3)$，但纯 EEND 在长会议上仍受跨窗身份缝合歧义制约。
 
-2. **第二代：局部幂集 EEND 与跨窗聚类（pyannote & DiariZen）**：**幂集分割（Powerset Segmentation）**把“多标签组合”变成“互斥单标签分类”——对 2 人会议直接编成 4 类 `{0:静音, 1:{A}, 2:{B}, 3:{A,B}}`，让上述 4 秒音频在帧级清晰划出 `{A} → {A,B} → {B} → {A}`（图 106 右下）。**pyannote.audio 3.1 / `community-1`**（`1911.01255`；权重分别 MIT / CC-BY-4.0，HF 门禁仅协议确认，均可商用 `L13`）采用分段处理。**DiariZen**（`2409.09408`）论文实验用 WavLM Base+ 与四层 Conformer 做局部幂集分类，再以受约束的凝聚层次聚类（AHC）关联跨窗说话人。
+2. **第二代：局部幂集 EEND 与跨窗聚类（pyannote & DiariZen）**：**幂集分割（Powerset Segmentation）**把“多标签组合”变成“互斥单标签分类”，局部最多 $S$ 人且至多 $K_{\max}$ 人同时发言时的总类数为 $\sum_{k=0}^{K_{\max}}\binom{S}{k}$——例如 2 人会议编成 4 类 `{0:静音, 1:{A}, 2:{B}, 3:{A,B}}`，而 pyannote 3.1 取 $S=3, K_{\max}=2$ 对应 `7` 类。**pyannote.audio 3.1 / `community-1`**（`1911.01255`；权重分别 MIT / CC-BY-4.0，均可商用 `L13`）结合局部幂集分割与**变分贝叶斯隐马尔可夫聚类（VBx）**实现跨窗归并；**DiariZen**（`2409.09408`）则用 WavLM Base+ 与四层 Conformer 做局部幂集分类，再以受约束的凝聚层次聚类（AHC）关联跨窗说话人。
 3. **第三代：到达时间确定性排序（NVIDIA Sortformer）**：与其费力枚举 $S!$ 置换，**Sortformer v1**（`2409.06656`）直接立下确定性规矩——**按首次开口时间编号**！在上述 4 秒音频里，A 在 `0.0 s` 先开口就永久固定为 `轨 1`，B 在 `1.2 s` 后开口固定为 `轨 2`，直接把 $S!$ 消歧归为唯一序并用 Sort Loss 端到端监督。其流式版 **`Streaming Sortformer v2 / v2.1`**（`2507.18446`）借到达序缓存（AOSC + FIFO）达 `>200× RTFx` 且可直连 Parakeet。许可核查（`L04`）：仅旧版离线 v1 为非商用，`v2`（CC-BY-4.0）与 `v2.1`（NVIDIA Open Model License）均支持商用。
 4. **第四代：大语言模型协同与长会议联合识别**：**DiarizationLM**（`2401.03506`）借文本大模型执行保文说话人迁移（TPST）修正切分错位；**SpeakerLM**（`2508.06372`）与 **VibeVoice-ASR**（`2601.18184`，MIT，7.5 Hz 连续编码器）联合完成长会议日志与转写；**目标说话人识别（TS-ASR）**则注入注册声纹，在多人混讲中只转写目标人物。
 
@@ -677,6 +707,10 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 \infty, & |t_i - \hat{t}_j| > \Delta.
 \end{cases}
 \end{aligned} \tag{5-25}$$
+
+在最优一对一映射下，设帧 $t$ 参考、预测与正确匹配活跃人数为 $n_{\mathrm{ref},t}, n_{\mathrm{hyp},t}, n_{\mathrm{corr},t}$（帧移 $\Delta t$），则 $D_{\mathrm{miss}}=\sum_t\max(n_{\mathrm{ref},t}-n_{\mathrm{hyp},t},0)\Delta t$、$D_{\mathrm{fa}}=\sum_t\max(n_{\mathrm{hyp},t}-n_{\mathrm{ref},t},0)\Delta t$。
+
+同理 $D_{\mathrm{conf}}=\sum_t(\min(n_{\mathrm{ref},t},n_{\mathrm{hyp},t})-n_{\mathrm{corr},t})\Delta t$ 且 $D_{\mathrm{ref}}=\sum_t n_{\mathrm{ref},t}\Delta t$，故虚警严重时 DER 可超 $100\%$。计算 `cpWER` 时若 $S_{\mathrm{hyp}}\ne S_{\mathrm{ref}}$，须先补空转写至 $S_{\max}=\max(S_{\mathrm{ref}}, S_{\mathrm{hyp}})$ 再取 $\min_\pi$。
 
 1. **单人聚类不可突破的重叠 DER 地板（`E05-17`）**：在一段 $100$ 帧会议中，说话人 A 讲前 $60$ 帧、说话人 B 讲后 $60$ 帧，中央重叠 $20$ 帧（总参考发言时长 $120$ 帧）。哪怕单人聚类系统在非重叠区全对且零身份混淆，它在每帧至多指派一人，必然漏掉全部 $20$ 帧重叠人声，导致不可消除的 $\mathrm{DER} = 20 / 120 = \mathbf{16.67\%}$ 地板；而支持重叠的 Powerset EEND 即使轨道置换也能实现 `0.0%` DER。
 2. **cpWER 的跨时空偶合漏洞与 tcpWER 修复（`E05-18`）**：由于 `cpWER` 把同一说话人整场会议的全部 token 首尾拼成一条无时间戳长串，若说话人 A 在第 $1.0\ \mathrm{s}$ 说出 `"yes"` 而系统漏识，却在 $24.5\ \mathrm{s}$ 凭空幻觉出一个 `"yes"`，`cpWER` 会把两者错误配对给出极具欺骗性的 **`0.0%`** 错误率。**时间约束 `tcpWER`** 在编辑距离中强制施加时间容差 $\Delta$（常取 $5.0\ \mathrm{s}$），超出容差禁止匹配或替换，在同一案例上立即暴露出 **`50.0%`** 的真实错位。
@@ -724,13 +758,13 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 .venv/bin/python -m codes.chapters.ch05.examples.generate_ch05_audio --check
 ```
 
-下表按学习梯度将全部 $18$ 道练习划分为 **4 层进阶路线图**，建议初学者由热身题起步、逐层通关：
+下表按学习梯度将全部 $20$ 道练习划分为 **4 层进阶路线图**，建议初学者由热身题起步、逐层通关：
 
 | 学习梯度 | 涵盖题号 | 核心能力与题型标签 | 对应正文 |
 |---|---|---|---|
 | **第一层：热身直觉与指标** | [E05-01](#e05-01)、[E05-05](#e05-05)、[E05-06](#e05-06)、[E05-10](#e05-10) | `[纸笔热身]` WER/CER 归一化、速率账本、三规则端点与中文叠字白名单 | §5.1–§5.2 |
 | **第二层：核心算法手算** | [E05-02](#e05-02)、[E05-04](#e05-04)、[E05-07](#e05-07)、[E05-11](#e05-11) | `[核心手算]` CTC 贪心失配、TDT 跳帧加速、TCPGen 热词与 DF-ASR 禁转保护 | §5.1–§5.2 |
-| **第三层：流式工程与零 GPU 实操** | [E05-03](#e05-03)、[E05-08](#e05-08)、[E05-09](#e05-09) | `[零 GPU 实验]` RNN-T 格点核验、静音幻觉 SVD 投影与 11 步 LCP 防闪回 | §5.1–§5.2 |
+| **第三层：流式工程与零 GPU 实操** | [E05-03](#e05-03)、[E05-08](#e05-08)、[E05-09](#e05-09)、[E05-19](#e05-19)、[E05-20](#e05-20) | `[零 GPU 实验]` RNN-T 格点核验、静音幻觉 SVD 投影、LCP 防闪回与语码转换 BPE/LAL/MER | §5.1–§5.2 |
 | **第四层：★ 进阶推导与系统综合** | [E05-12](#e05-12)～[E05-18](#e05-18) | `[进阶综合]` Wait-$k$/LAAL/EMMA 同传、声纹 AAM-Softmax、PIT/DER 与 SOT/tcpWER | §5.3–§5.4 |
 
 <a id="e05-01"></a>
@@ -765,9 +799,9 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 <a id="e05-02"></a>
 
-#### E05-02：`[核心手算]` CTC 贪心失配反例与第 0 章前向 DP 交叉核验
+#### E05-02：`[核心手算]` CTC 贪心失配反例与前向 DP 交叉核验
 
-**题目**：设词表为 $\{\varnothing, \mathrm{a}\}$。（1）在两帧发射概率均为 $[0.55, 0.45]$ 的反例上，分别计算 CTC 贪心解码结果与式 (5-2) 前缀束搜索的最优输出及边缘概率；（2）在第 0 章 3 帧锚点矩阵（三帧分别为 $[0.5, 0.5]$、$[0.4, 0.6]$、$[0.7, 0.3]$）上，手算折叠为 `"a"` 的边缘概率，并核对与大束宽前缀束搜索的误差。
+**题目**：设词表为 $\{\varnothing, \mathrm{a}\}$。（1）在两帧发射概率均为 $[0.55, 0.45]$ 的反例上，分别计算 CTC 贪心解码结果与式 (5-2) 前缀束搜索的最优输出及边缘概率；（2）在 3 帧 CTC 锚点矩阵（三帧分别为 $[0.5, 0.5]$、$[0.4, 0.6]$、$[0.7, 0.3]$）上，手算折叠为 `"a"` 的边缘概率，并核对与大束宽前缀束搜索的误差。
 
 <details>
 <summary>💡 提示</summary>
@@ -788,7 +822,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <summary>✅ 最终答案</summary>
 
 - **Step 2（3 帧锚点精确求解）**：全部 $8$ 条路径概率和为 $1$，其中不折叠为 `"a"` 的仅两条：全空 $(\varnothing,\varnothing,\varnothing)$ 概率 $0.5\times 0.4\times 0.7 = 0.14$，以及双字 $(\mathrm{a},\varnothing,\mathrm{a})$ 概率 $0.5\times 0.4\times 0.3 = 0.06$。因此 $P_{\mathrm{CTC}}(\text{"a"}) = 1 - 0.14 - 0.06 = \mathbf{0.80}$。
-- **Step 3（数值交叉核验）**：大束宽前缀束搜索与第 0 章 `ctc_forward_logprob` 的绝对偏差仅 $5.55 \times 10^{-17}$（机器浮点舍入量级）。
+- **Step 3（数值交叉核验）**：大束宽前缀束搜索与 `ch00/core/math_foundations.py` 中 `ctc_forward_logprob` 的绝对偏差仅 $5.55 \times 10^{-17}$（机器浮点舍入量级）。
 
 </details>
 
@@ -1200,7 +1234,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details>
 <summary>✅ 最终答案</summary>
 
-- **Step 2（施加 $m=0.2\ \mathrm{rad}$）**：目标夹角增至 $35^\circ + 11.459^\circ = 46.459^\circ$，新目标 logit 跌至 $16\cos 46.459^\circ = 11.0217$，低于冒认类的 $12.2567$！损失骤增至 $\ln(1 + e^{12.2567 - 11.0217}) = \ln(1 + e^{1.2350}) = \mathbf{1.490109}$（净增 **`+1.134161`**），强力拉近同类夹角。
+- **Step 2（施加 $m=0.2\ \mathrm{rad}$）**：目标夹角增至 $35^\circ + 11.459^\circ = 46.459^\circ$，新目标 logit 跌至 $16\cos 46.459^\circ = 11.0217$，低于冒认类的 $12.2567$！损失骤增至 $\ln(1 + e^{12.2567 - 11.0217}) = \ln(1 + e^{1.2350}) = \mathbf{1.490109}$（未舍入净增 **`+1.134160`**，按六位舍入相减为 `1.134161`），强力拉近同类夹角。
 - **Step 3（EER 与归一化 minDCF）**：在种子 `515` 得分分布上全阈值扫描，得精确 **`EER = 2.5%`**（阈值 `0.5069`）；按式 (5-22) 除以默认代价 $\min(P_{\mathrm{tgt}}, 1-P_{\mathrm{tgt}})=0.01$ 得归一化 **`minDCF = 0.29`**。
 
 </details>
@@ -1297,15 +1331,15 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 <a id="e05-19"></a>
 
-#### E05-19：语码转换（ZH–EN）BPE 生育率膨胀、CMI 与帧级语言对齐（LAL）边际翻转
+#### E05-19：`[零 GPU 实验]` 语码转换（ZH–EN）BPE 生育率膨胀、CMI 与帧级语言对齐（LAL）边际翻转
 
 **题目**（零 GPU 手算与代码实验）：一段 $4.0\ \mathrm{s}$ 口语含 $12$ 个实义词，采用 $12.5\ \mathrm{Hz}$ 语音编码（$50$ 帧），单语英语、中英混说与约鲁巴语的 BPE 生育率分别为 $\Phi = 1.25, 1.95, 3.80$。（1）按式 (5-16) 求约鲁巴语相对英语的膨胀倍数、三者声文 token 比及 8 词混说句（5 中 3 英）的 $\mathrm{CMI}$；（2）嵌入英文词 `sync` 声学对数似然为 $-1.2$、中文谐音词为 $-2.6$（$\gamma = 0.65$），对比单语中文先验（英文 $-5.4$、中文 $-1.4$）与帧级 LAL（英文 $-2.1$、中文 $-2.4$）的得分边际。
 
 <details>
 <summary>💡 提示</summary>
 
-1. 声文比等于 $50 / (12\Phi_L)$；融合打分边际为 $s(\text{EN}) - s(\text{ZH})$。
-2. **易错点**：LAL 在切换帧松绑解码语言先验，不改变静态 BPE 词表切分长度。
+- **破题直觉**：声文比等于 $50 / (12\Phi_L)$；融合打分边际为 $s(\text{EN}) - s(\text{ZH})$。
+- **常见误区**：不要误以为帧级 LAL 会缩短 BPE 序列长度——LAL 仅在切换帧松绑解码语言先验，不改变静态 BPE 词表切分。
 
 </details>
 
@@ -1325,7 +1359,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 
 <a id="e05-20"></a>
 
-#### E05-20：中英句内混说混合错误率（MER）对比空格切词 WER 的失真审计
+#### E05-20：`[零 GPU 实验]` 中英句内混说混合错误率（MER）对比空格切词 WER 的失真审计
 
 **题目**（零 GPU 手算与代码实验）：给定中英混说参考句 `"请帮我 review 这份 latency 报告"`（$7$ 个汉字 $+$ $2$ 个英文词 $= 9$ 个计分单元），某未对齐 ASR 把第一个英文词误写为中文谐音字，无空格粘连输出 `"请帮我瑞维这份 latency 报告"`（以 `瑞`、`维` 两字替换 `review`，其余全对）。
 
@@ -1334,8 +1368,8 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <details>
 <summary>💡 提示</summary>
 
-1. 标准 MER 先把连续汉字拆成单字序列 `["请","帮","我","review","这","份","latency","报","告"]`（长度 $9$），假设拆为 `["请","帮","我","瑞","维","这","份","latency","报","告"]`（长度 $10$）：`review` 被替换为 `瑞`（$S=1$）并多插入 `维`（$I=1$）。
-2. 纯空格 WER 把整串无空格中文粘成单个“巨词”，一处谐音就会连坐整段前后的正确汉字。
+- **破题直觉**：标准 MER 先把连续汉字拆成单字序列 `["请","帮","我","review","这","份","latency","报","告"]`（长度 $9$），假设拆为 `["请","帮","我","瑞","维","这","份","latency","报","告"]`（长度 $10$）：`review` 被替换为 `瑞`（$N_{S,\mathrm{zh+en}}=1$）并多插入 `维`（$N_{I,\mathrm{zh+en}}=1$，$N_{D,\mathrm{zh+en}}=0$）。
+- **常见误区**：不要用纯空格切词 WER 评测中英混说——无空格汉字会被粘成单个“巨词”，使一处谐音误写连坐前后原本正确的汉字，严重夸大错误率。
 
 </details>
 
@@ -1417,4 +1451,4 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 58. Xu, A., Feng, T., & Narayanan, S. (2025). *Joint ASR and Speaker Role Tagging with Serialized Output Training*. `arXiv:2506.10349`.
 59. Shi, H., Fujita, Y., Mizumoto, T., et al. (2025). *Serialized Output Prompting for Large Language Model-based Multi-Talker Speech Recognition*. `arXiv:2509.04488`.
 60. von Neumann, T., Boeddeker, C., Delcroix, M., & Haeb-Umbach, R. (2025). *Word Error Rate Definitions and Algorithms for Long-Form Multi-talker Speech Recognition*. `arXiv:2508.02112`.
-- **语码转换与超多语种扩展**：Lovenia, H. et al. (2021), *ASCEND* (`arXiv:2112.06223`); Pratap, V. et al. (2023), *Meta MMS* (`arXiv:2305.13516`); Zhou, J. et al. (2025), *CS-Dialogue* (`arXiv:2502.18913`); Xie, P. et al. (2025), *SwitchLingua* (`arXiv:2506.00087`); Meta Omnilingual ASR Team (2025), *Omnilingual ASR for 1,600+ Languages* (`arXiv:2511.09690`).
+61. **语码转换与超多语种扩展**：Lovenia, H. et al. (2021), *ASCEND* (`arXiv:2112.06223`); Pratap, V. et al. (2023), *Meta MMS* (`arXiv:2305.13516`); Zhou, J. et al. (2025), *CS-Dialogue* (`arXiv:2502.18913`); Xie, P. et al. (2025), *SwitchLingua* (`arXiv:2506.00087`).

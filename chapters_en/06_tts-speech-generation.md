@@ -8,7 +8,7 @@ Classical cascaded TTS fragmented synthesis into five isolated stages: text norm
 
 Organized around five production criteria—intelligibility, speaker similarity, naturalness, low latency, and zero failure—this chapter examines autoregressive and hybrid streaming TTS (§6.1), non-autoregressive flow matching and masked generation (§6.2), the often-neglected pre-TTS text hygiene layer and polyphone G2P (§6.3), paralinguistic control, multi-speaker dialogue, speech editing, and pronunciation assessment (§6.4), before closing with failure modes and reward interfaces for Chapter 10 (§6.5).
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b**. Readers should have completed the CTC forward dynamic program, OT-CFM flow matching, and classifier-free guidance (CFG) foundations in [Chapter 0](00_math-foundations.md), plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures. On a first pass, readers may skip `[★★ Advanced]` §6.4.4 (segmentation-free CTC-GOP and singing assessment). All pure-NumPy, zero-GPU experiments live in [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py), with two shared-gain audition sets registered in [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 2b**. Readers should have completed the signal and attention foundations in [Chapter 0](00_math-foundations.md) and CTC forward dynamic programming in [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1) (OT-CFM and CFG are derived in §6.2 below), plus Chapter 3's RVQ/FSQ codecs and Chapter 4's multi-stream autoregressive architectures. On a first pass, readers may skip `[★★ Advanced]` §6.4.4 (segmentation-free CTC-GOP and singing assessment). All pure-NumPy, zero-GPU experiments live in [`chapter06_experiments.py`](../codes/chapters/ch06/chapter06_experiments.py), with two shared-gain audition sets registered in [`codes/chapters/ch06/audio/`](../codes/chapters/ch06/audio/MANIFEST.json).
 
 ### Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)
 
@@ -68,8 +68,8 @@ The information-theoretic price of this freedom is **exposure bias**. During tra
 
 Since Microsoft introduced **VALL-E** (`arXiv:2301.02111`) and cross-lingual pioneer **VALL-E X** (`arXiv:2303.03926`)—alongside early open cloning milestone **XTTS-v2** (Casanova et al., `arXiv:2406.04904`, ancestor of IndexTTS; MPL-2.0 code but **CPML non-commercial weights `L24`**)—modern autoregressive TTS has branched into two clear routes:
 
-- **Pure Discrete-Codec Autoregressive (Pure Codec AR)**: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include **Llasa** (`2502.04128`), **Orpheus-TTS**, **Fish Audio S1 / S2 / Drama 3** (`2411.01156`, `2603.08823`, `2610.18010`, Apache-2.0 code with `<$500k` revenue-capped weights `L10`), **Kyutai DSM-TTS** (`arXiv:2509.08753`, delayed streams over Mimi, MIT code and **CC-BY-4.0 commercial-OK weights**), **StepAudio 3 Gen** (`arXiv:2609.12945`, discrete AR over RVQ tokens, highest at `1755.3 Elo` in the paper’s six-system Chinese human-likeness evaluation), and **Higgs Audio v2 / v3** (Boson AI 5.8B DualFFN and ~4B 25 Hz 8-RVQ across 100+ languages; watch **`L16` NC/AAU limits**). Edge options include **Zyphra Zonos-v0.1** (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 `espeak-ng`) and **NeuTTS** (0.5B Qwen2 + 50 Hz FSQ `NeuCodec`; `Air` Apache-2.0 vs. `Nano/2E` `<$5M` revenue cap `L22`).
-- **Hybrid Two-Stage (Hybrid AR + Causal Flow Matching / Acoustic Decoder)**: Stage 1 uses an AR LLM to predict compact discrete semantic tokens; Stage 2 uses OT-CFM or a causal acoustic decoder conditioned on reference prompts to render Mel spectrograms or waveforms. Alongside CosyVoice, IndexTTS, and MiniMax, Mistral's open **Voxtral-4B-TTS** (`arXiv:2603.25551`) pairs AR semantic tokens with flow-matching acoustics—note that its weights carry **CC-BY-NC-4.0 (`L03`)** due to EARS/IndicVoices-R data provenance (commercial deployments use `Voxtral Mini TTS 3` API).
+- **Pure Discrete-Codec Autoregressive (Pure Codec AR)**: An LLM predicts discrete audio tokens directly from text and a causal decoder reconstructs waveforms without iterative flow matching, fitting standard LLM serving stacks. Flagships include **Llasa** (`2502.04128`), **Orpheus-TTS**, **Fish Audio S1 / S2 / Drama 3** (`2411.01156`, `2603.08823`, `2610.18010`, dual-AR discrete codes), **Kyutai DSM-TTS** (`arXiv:2509.08753`, delayed streams over Mimi), **StepAudio 3 Gen** (`arXiv:2609.12945`, discrete AR over RVQ tokens), and **Higgs Audio v2 / v3** (Boson AI 5.8B DualFFN and ~4B 8-RVQ backbones); per-model rates, scores, and licenses are summarized in Route A below. Edge options include **Zyphra Zonos-v0.1** (1.6B Transformer/Mamba, Apache-2.0; isolate GPLv3 `espeak-ng`) and **NeuTTS** (0.5B Qwen2 + 50 Hz FSQ `NeuCodec`; `Air` Apache-2.0 vs. `Nano/2E` `<$5M` revenue cap `L22`).
+- **Hybrid Two-Stage (Hybrid AR + Causal Flow Matching / Acoustic Decoder)**: Stage 1 uses an AR LLM to predict compact discrete semantic tokens; Stage 2 uses OT-CFM or a causal acoustic decoder conditioned on reference prompts to render Mel spectrograms or waveforms. Alongside CosyVoice, IndexTTS, and MiniMax, Mistral's open **Voxtral-4B-TTS** (`arXiv:2603.25551`) pairs AR semantic tokens with flow-matching acoustics, though EARS/IndicVoices-R data provenance restricts its open weights to non-commercial use (see Route B below; commercial deployments use `Voxtral Mini TTS 3` API).
 
 The two compact tables below split representative systems by route—Pure Discrete Codec AR (no iterative flow matching) versus Hybrid Streaming AR + Causal Flow Matching—for fast selection (exhaustive catalogs live in `HB-02` and `HB-06`):
 
@@ -82,16 +82,16 @@ The two compact tables below split representative systems by route—Pure Discre
 | **Spark-TTS** (NC-SA `L05`) | BiCodec sem + 32 global spk tokens | Single-stream Qwen2.5-0.5B direct decode, ref-transcript-free | Streaming-friendly backbone |
 | **Kyutai DSM / Pocket** (**CC-BY-4.0**) | Mimi $12.5\ \mathrm{Hz}$ / continuous CALM | DSM EN `1.72%` long-form; Pocket 100M runs `6×` RT on CPU | Pocket CPU TTFA **$200\ \mathrm{ms}$** |
 | **Fish Audio S2 / Drama 3** (`L10`) | GFSQ / multi-level discrete codes | Pure LLM Dual-AR; multilingual robustness & multi-character acting | Standard LLM engines |
-| **StepAudio 3 Gen** / **Higgs v2–v3** | Discrete RVQ (Higgs 25 Hz, `L16`) | StepAudio ZH Arena `1755.3 Elo`; Higgs 100+ langs & SFX | SGLang-Omni `< 268 ms` |
+| **StepAudio 3 Gen** / **Higgs v2–v3** | Discrete RVQ (Higgs 25 Hz, `L16`) | StepAudio ZH human-likeness `1755.3 Elo`; Higgs 100+ langs & SFX | SGLang-Omni `< 268 ms` |
 
 **Route B: Hybrid Streaming (AR Semantic Backbone + Causal Flow Matching / Acoustic Decoder)**
 
 | Flagship Model (License) | Semantic Rate & Acoustic Path | Cloning & Controllability Highlights | TTFA / Speed |
 |---|---|---|---|
-| **CosyVoice 1 / 2 / 3** (**Apache-2.0**) | $25\ \mathrm{Hz}$ sem + chunk-causal OT-CFM + HiFTNet | In-context cloning, inline phoneme inpainting & RL (§10.4) | Bidirectional TTFA **$150\ \mathrm{ms}$** |
+| **CosyVoice 1 / 2 / 3** (**Apache-2.0**) | $25\ \mathrm{Hz}$ sem + chunk-causal OT-CFM + HiFTNet (causal harmonic-plus-iSTFT vocoder) | In-context cloning, inline phoneme inpainting & RL (§10.4) | Bidirectional TTFA **$150\ \mathrm{ms}$** |
 | **FireRedTTS-2** (**Apache-2.0**) | $12.5\ \mathrm{Hz}$ text–speech Dual-Transformer | Long-form podcast dialogue context & speaker stability | Streaming TTFA **~$140\ \mathrm{ms}$** |
-| **IndexTTS / 2 / 2.5** (`L10`) | $25\ \mathrm{Hz}$ AR T2S + Zipformer S2M (v2.5) | Explicit dubbing duration + timbre/emotion dual-ref decoupling | v2.5 is $2.28\times$ faster than v2 |
-| **Voxtral-4B-TTS** (**CC-BY-NC `L03`**) | AR semantic stream + flow acoustics | EN WER `1.23%`, UTMOS `4.11` (commercial via API) | Commercial API 35 langs ~90 ms |
+| **IndexTTS / 2 / 2.5** (`L10`) | $25\ \mathrm{Hz}$ AR T2S (text-to-semantic) + Zipformer S2M (semantic-to-Mel, v2.5) | Explicit dubbing duration + timbre/emotion dual-ref decoupling | v2.5 is $2.28\times$ faster than v2 |
+| **Voxtral-4B-TTS** (**CC-BY-NC `L03`**) | AR semantic stream + flow acoustics | UTMOS `4.11`, expressive cloning (WER in Table 6A; commercial via API) | Commercial API 35 langs ~90 ms |
 | **MiniMax Speech 2.5 / 2.6** (API) | Learnable speaker encoder + Flow-VAE | Reference-transcript-free cloning, 40+ langs Fluent LoRA | Streaming API **$< 250\ \mathrm{ms}$** |
 
 > **December 2026 Commercial Cloud TTS Anchors (full pricing in `2026-12.json`)**: **MiniMax Speech 2.5 / 2.6** (`$60/$100` per 1M chars; note that "transcript-free" in `2505.07916` refers strictly to the reference audio prompt, not target input text) runs alongside **Google Gemini 3.8 Flash / Flash-Lite TTS** (130 / 101 langs, `$9` / `$6` per 1M audio output tokens through 2026, superseding Gemini 2.5 Flash Preview TTS) and **ElevenLabs Eleven v4 / v4 Turbo** (90+ langs, 10,000-char context, ~100 ms `v4 Turbo` TTFA; API pricing `v4` `$0.08` / `v4 Turbo` `$0.04` per 1k chars, ElevenLabs API Pricing, checked 2026-12).
@@ -139,9 +139,13 @@ Let $\mathbf{p}_t \in \Delta^{V-1}$ be the decoder's discrete token distribution
 
 $$H_t = -\sum_{k=1}^{V} p_{t,k}\ln p_{t,k} \in [0, \ln V], \qquad \tilde{H}_t = \frac{H_t}{\ln V} \in [0, 1] \tag{6-4}$$
 
+At the degenerate limits, a one-hot collapse yields $H_t = \tilde{H}_t = 0$ (locked confidence or looping), whereas a uniform distribution $p_{t,k} = 1/V$ hits $H_t = \ln V$ and $\tilde{H}_t = 1$ (total loss of focus).
+
 Given emitted tokens $a_{1:T_y}$ and row-normalized cross-attention $\mathbf{A} \in \mathbb{R}^{T_y \times L_{\mathrm{txt}}}$, define the expected text cursor position $\mu_t$ and cursor velocity $\Delta\mu_t$:
 
 $$\mu_t = \sum_{i=0}^{L_{\mathrm{txt}}-1} i \cdot A_{t,i}, \qquad \Delta\mu_t = \mu_t - \mu_{t-1} \quad (t \ge 1) \tag{6-5}$$
+
+To quantify how tightly alignment hugs the main diagonal, define normalized indices $\hat{t} = t / (T_y - 1)$ and $\hat{i} = i / (L_{\mathrm{txt}} - 1)$ with Gaussian bandwidth $\sigma_{\mathrm{diag}} = 0.18$, giving the **diagonal focus score** $F_{\mathrm{diag}} = \frac{1}{T_y}\sum_{t=0}^{T_y-1}\sum_{i=0}^{L_{\mathrm{txt}}-1} A_{t,i}\exp\!\bigl(-(\hat{t}-\hat{i})^2 / (2\sigma_{\mathrm{diag}}^2)\bigr) \in (0, 1]$, where values near $1$ indicate clean monotonic tracking.
 
 These two quantities turn classic audible AR TTS bugs into real-time production telemetry:
 
@@ -152,11 +156,11 @@ To suppress loops, **Repetition-Aware Sampling** (following VALL-E 2) penalizes 
 
 $$\tilde{z}_{t,k} = \begin{cases} -\infty, & \text{if } a_{t-M_{\max}:t-1} = (k,\dots,k), \\ z_{t,k} - \lambda_{\mathrm{rep}}\,\mathrm{count}_{\mathcal{W}_t}(k), & \text{otherwise}, \end{cases} \qquad \tilde{p}_{t,k} = \frac{\exp(\tilde{z}_{t,k}/T_{\mathrm{temp}})}{\sum_{j} \exp(\tilde{z}_{t,j}/T_{\mathrm{temp}})} \tag{6-6}$$
 
-In `E06-01` ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{–}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying Eq. (6-6) zeroes the twice-repeated token 1's probability from $0.7305$ to `0.0`.
+**Failure boundary**: setting $\lambda_{\mathrm{rep}}$ too aggressively or clamping $M_{\max}=1$ on high-rate codecs (such as $75\ \mathrm{Hz}$) shatters legitimate sustained vowels, sung notes, and natural laughter that genuinely repeat acoustic tokens across consecutive frames.
 
-The 16-token case is `worked_example`. The 32-token extension uses peaks 0.55, 1/32 and 0.97.
+In `E06-01` ($V=16,\ \ln 16 = 2.7726\ \mathrm{nats}$; CLI also checks a $V=32$ extension), healthy steps sit at $1.3512\ \mathrm{nats}$; step 4 alignment drift spikes entropy to $\mathbf{2.7339\ \mathrm{nats}}$; steps $8\text{–}11$ lock into a 2-cycle loop at $\mathbf{0.2763\ \mathrm{nats}}$. Applying Eq. (6-6) zeroes the twice-repeated token 1's probability from $0.7305$ to `0.0`.
 
-In `E06-02`, cross-attention probing confirms healthy speech maintains $0.9026$ diagonal focus with zero skips, while the skip failure cleanly flags omitted tokens `[2, 3]` at step 5 and the stutter failure flags stalled steps `[5, 6, 7, 8]`. Three miniature attention rows visualize these cursor signatures (`*` denotes peak weight):
+In `E06-02`, cross-attention probing confirms healthy speech maintains $F_{\mathrm{diag}} = 0.9026$ with zero skips, while the skip failure cleanly flags omitted tokens `[2, 3]` at step 5 and the stutter failure flags stalled steps `[5, 6, 7, 8]`. Three miniature attention rows visualize these cursor signatures (`*` denotes peak weight):
 
 ```text
 Healthy diagonal: t0[* . . .] t1[. * . .] t2[. . * .] t3[. . . *]  → steady rightward cursor
@@ -248,7 +252,7 @@ Non-autoregressive TTS evolved around three practical goals—removing forced al
 | Family | Representative Model & Source | Core Mechanism & Architecture | Alignment, Steps & Four-Layer Licensing |
 |---|---|---|---|
 | **Latent / Style Diffusion Precursors** | **NaturalSpeech 2** (`2304.09116`) & **StyleTTS 2** (`2306.07691`) | NaturalSpeech 2 paired RVQ codecs with latent diffusion for zero-shot speech/singing; StyleTTS 2 paired style diffusion with adversarial WavLM discriminators | **StyleTTS 2** (MIT) is the direct architectural ancestor of `Kokoro-82M` |
-| **Alignment-Guided OT-CFM** | **Voicebox** (`2306.15687`) & **Matcha-TTS** (`2309.03199`) | Voicebox unifies cloning, denoising & editing via binary mask $\mathbf{m}_{\mathrm{bin}}$; Matcha uses RoPE + MAS + 1D U-Net in $2\text{–}10$ steps | Matcha-TTS (MIT) is the CosyVoice CFM blueprint |
+| **Alignment-Guided OT-CFM** | **Voicebox** (`2306.15687`) & **Matcha-TTS** (`2309.03199`) | Voicebox unifies cloning, denoising & editing via binary mask $\mathbf{m}_{\mathrm{bin}}$; Matcha uses RoPE + Monotonic Alignment Search (MAS) + 1D U-Net in $2\text{–}10$ steps | Matcha-TTS (MIT) is the CosyVoice CFM blueprint |
 | **Flow matching and latent diffusion without phoneme alignments** | **E2-TTS** (`2406.18009`) & **DiTTo-TTS** (`2406.11427`) | E2-TTS adds filler tokens to characters and generates Mel spectra by flow matching. DiTTo-TTS uses a latent diffusion Transformer with an utterance-length predictor | Both dispense with explicit phoneme duration alignments |
 | **Padding and Sparse Alignment** | **F5-TTS** (`2410.06885`) & **MegaTTS 3** (`2502.18924`) | F5-TTS pairs ConvNeXt V2 + DiT + zero-training **Sway Sampling**; MegaTTS 3 guides a latent DiT with sparse alignment boundaries and controls accent intensity via **multi-condition CFG** | Note F5-TTS weights inherit Emilia **CC-BY-NC-4.0** (`L05`) |
 | **Ultra-Fast Edge Flow Matching** | **ZipVoice** (`2506.13053`) & **SupertonicTTS** (`2503.23108`) | On H20 with a 3 s prompt and 10 s output, 123M ZipVoice-Distill (4 NFE) gives a $23.7\times$ speedup over F5-TTS (32 NFE). SupertonicTTS (44M) reads characters and predicts utterance duration | ZipVoice weights `L05`; Supertonic is MIT code vs. **BigScience Open RAIL-M** weights (`L22`) |
@@ -275,6 +279,10 @@ Following global conventions `N2` and `N5`, continuous flow time is $\tau \in [0
 
 #### 1. Masked OT-CFM Speech Infilling Objective and Gradient Verification
 
+Unlike alignment-free F5-TTS padding, alignment-guided models such as Matcha-TTS and Glow-TTS find optimal monotonic alignments during training via **Monotonic Alignment Search (MAS)**. Given frame-phoneme log-likelihoods $\ell_{t,i}$, MAS runs Viterbi dynamic programming $Q_{t,i} = \ell_{t,i} + \max(Q_{t-1,i},\, Q_{t-1,i-1})$ (with $Q_{1,1}=\ell_{1,1}$ and $Q_{t,i}=-\infty$ for $i>t$ or $i<1$), backtracks $A^*(t)$ from $(T, L_{\mathrm{txt}})$, and extracts integer durations $d_i = \sum_{t=1}^{T}\mathbb{I}[A^*(t)=i] \ge 1$. On a 3-phoneme (`/k/, /ae/, /t/`) $\times$ 5-frame toy trace, backtracking $(5,3)\to(4,2)\to(3,2)\to(2,1)\to(1,1)$ yields $A^*=(1,1,2,2,3)$ and durations $\mathbf{d}=[2,2,1]$.
+
+At inference, independent per-phoneme rounding $\tilde{d}_i = \max(1,\mathrm{round}(\hat{d}_i))$ accumulates systematic tempo bias across long sentences (e.g., 20 phonemes at $\hat{d}_i=2.4$ round down by 8 frames, or $160\ \mathrm{ms}$ at $50\ \mathrm{Hz}$ / $20\ \mathrm{ms}$ per frame); **cumulative-sum rounding** $\tilde{d}_i = \mathrm{round}(\sum_{j\le i}\hat{d}_j) - \mathrm{round}(\sum_{j<i}\hat{d}_j)$ bounds total drift to half a frame. At degenerate limits, $T = L_{\mathrm{txt}}$ forces $d_i \equiv 1$, while $T < L_{\mathrm{txt}}$ is strictly infeasible because MAS advances at most one phoneme per frame (unlike RNN-T in Chapter 5).
+
 Given Gaussian noise $\mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, target Mel/latent $\mathbf{x}_1 \in \mathbb{R}^{L \times D}$, and minimum noise floor $\sigma_{\min} \ll 1$ (typically $10^{-4}$), the OT linear path and constant conditional velocity are:
 
 $$\psi_\tau(\mathbf{x}_0 \mid \mathbf{x}_1) = \bigl(1 - (1 - \sigma_{\min})\tau\bigr)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{u}_\tau(\mathbf{x}_0 \mid \mathbf{x}_1) = \frac{\mathrm{d}\psi_\tau}{\mathrm{d}\tau} = \mathbf{x}_1 - (1 - \sigma_{\min})\mathbf{x}_0 \tag{6-9}$$
@@ -285,9 +293,11 @@ $$\mathcal{L}_{\mathrm{OT\text{-}CFM}}(\theta) = \mathbb{E}_{\tau \sim \mathcal{
 
 Differentiating with respect to $\mathbf{v}_\theta$ confirms zero gradient on every prompt frame ($m_\ell = 0$), preventing wasted capacity. In `E06-05`, arbitrarily perturbing predicted velocities on prompt frames changes loss by exactly `0.0`, while analytic target-frame gradients match central finite differences to $3.24 \times 10^{-12}$.
 
+Why does regressing against noisy per-pair velocities $\mathbf{u}_\tau$ learn the curved marginal field of Eq. (6-11)? By $L^2$ conditional-expectation orthogonality (Lipman et al., Theorem 2), the gradients match identically: $\nabla_\theta \mathbb{E}[\|\mathbf{v}_\theta(\mathbf{X}_\tau,\tau)-\mathbf{u}_\tau\|^2] = \nabla_\theta \mathbb{E}[\|\mathbf{v}_\theta(\mathbf{X}_\tau,\tau)-\mathbb{E}[\mathbf{u}_\tau\mid\mathbf{X}_\tau]\|^2]$. Meanwhile, keeping $\sigma_{\min} > 0$ instead of $0$ preserves a non-degenerate Gaussian ball of variance $\sigma_{\min}^2$ at $\tau=1$, ensuring $s_\tau^2 > 0$ everywhere and avoiding a Dirac delta singularity.
+
 #### 2. True Curvature of Multimodal Marginal Flows: Euler (1st-Order) vs. Explicit Midpoint (2nd-Order)
 
-Chapter 0 confirmed that 1-step Euler is exact on a single constant-velocity path, yet real speech follows a **multimodal mixture** across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.
+As our §6.1 warm-up (and Figure 5 below) shows, 1-step Euler is exact on a single constant-velocity path, yet real speech follows a **multimodal mixture** across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.
 
 Under OT linear interpolation $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1$ ($a_\tau = 1 - (1-\sigma_{\min})\tau$), $\mathbf{X}_0$ and $\mathbf{X}_1$ are conditionally independent given component $m$, so $\mathbf{X}_\tau \mid m \sim \mathcal{N}(\tau \boldsymbol{\mu}_m,\, s_\tau^2 \mathbf{I})$ with variance $s_\tau^2 = a_\tau^2 + \tau^2 \sigma_1^2$. Computing the conditional covariance between $\mathbf{U} = \mathbf{X}_1 - (1-\sigma_{\min})\mathbf{X}_0$ and $\mathbf{X}_\tau$:
 
@@ -316,11 +326,13 @@ $$\begin{aligned}
 
 With standard two-pass CFG, total function evaluations (NFE) double: $N$-step Euler takes $\mathrm{NFE} = 2N$, while $N$-step Midpoint takes $\mathrm{NFE} = 4N$.
 
+To stream multi-step CFM without waiting for the full utterance (as in CosyVoice 2/3), **Chunk-Aware Causal Flow Matching** randomly mixes non-causal, full-causal, and block-causal attention masks in one backbone: frame $t$ in chunk $c = \lfloor t / N_{\mathrm{chunk}}\rfloor$ attends only to the reference prompt and keys $j < (c+1)N_{\mathrm{chunk}} + N_{\mathrm{la}}$. At inference, each arriving $(N_{\mathrm{chunk}} + N_{\mathrm{la}})$ window runs a local $N$-step ODE solve over cached past Mel/KV context, committing $N_{\mathrm{chunk}}$ frames via overlap-add ($t_{\mathrm{ola}}$) while refreshing lookahead frames on the next chunk—tying directly to Eq. (6-7). At the limits, $N_{\mathrm{chunk}}=1,\ N_{\mathrm{la}}=0$ is strictly frame-causal, whereas $N_{\mathrm{chunk}} \to L$ recovers offline bidirectional CFM.
+
 On the 4-vowel 2D formant field of `E06-06`, both solvers reveal textbook scaling:
 
 - **Euler**: endpoint errors at $N = 8, 16, 32$ drop from $0.135961 \to 0.070153 \to 0.035787$, an empirical order of $\mathbf{0.971}$ (matching $\mathcal{O}(\Delta\tau)$).
 - **Midpoint**: errors at $N = 8, 16, 32$ plummet from $\mathbf{0.005540} \to 0.001456 \to 0.000373$, an empirical order of $\mathbf{1.965}$ (matching $\mathcal{O}(\Delta\tau^2)$).
-- **Iso-compute comparison**: $N=8$ Midpoint and $N=16$ Euler both cost $\mathrm{NFE}=32$ (with CFG), yet Midpoint cuts error by **$12.7\times$** ($0.005540$ vs. $0.070153$), explaining why F5-TTS and Matcha-TTS favor Midpoint.
+- **Iso-compute comparison**: $N=8$ Midpoint and $N=16$ Euler both cost $\mathrm{NFE}=32$ (with CFG), yet Midpoint cuts error by **$12.66\times$** ($0.005540$ vs. $0.070153$), explaining why F5-TTS and Matcha-TTS favor Midpoint.
 
 #### 3. F5-TTS Sway Sampling Time Warping and Monotonicity Domain
 
@@ -354,6 +366,8 @@ Under global notation `N5`, classifier-free guidance (Ho & Salimans, `arXiv:2207
 
 $$\tilde{\mathbf{v}}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = (1 - w_{\mathrm{cfg}})\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\,\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) = \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing) + w_{\mathrm{cfg}}\bigl(\mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \mathbf{c}) - \mathbf{v}_\theta(\mathbf{x}_\tau, \tau, \varnothing)\bigr) \tag{6-15}$$
 
+From a Bayes-score perspective, on Gaussian paths the velocity difference scales with the conditional likelihood score, $\mathbf{v}_\tau(\mathbf{x}\mid\mathbf{c}) - \mathbf{v}_\tau(\mathbf{x}\mid\varnothing) \propto \nabla_{\mathbf{x}}\ln p_\tau(\mathbf{c}\mid\mathbf{x})$. Eq. (6-15) thus targets the sharpened tempered posterior $\tilde{p}(\mathbf{x}\mid\mathbf{c}) \propto p(\mathbf{x})\,p(\mathbf{c}\mid\mathbf{x})^{w_{\mathrm{cfg}}}$, pushing trajectories away from the spectrally flat unconditional mean toward exaggerated $F_1/F_2/F_3$ ridges that exceed vocal-tract dynamic range and $0\ \mathrm{dBFS}$ vocoder bounds while collapsing intra-phoneme variance.
+
 > **Cross-Repository Parameter Conversion**: Several open codebases (including F5-TTS and Matcha-TTS CLI flag `cfg_strength`) write $\tilde{\mathbf{v}}_\theta = \mathbf{v}_c + \alpha_{\mathrm{cfg}}(\mathbf{v}_c - \mathbf{v}_u)$, where $\alpha_{\mathrm{cfg}} = w_{\mathrm{cfg}} - 1$. Our sweet spot $w_{\mathrm{cfg}} \in [2.0, 3.0]$ maps directly to `cfg_strength` $\in [1.0, 2.0]$, and extreme $w_{\mathrm{cfg}} = 8.0$ maps to `cfg_strength` $= 7.0$.
 
 MegaTTS 3 (`arXiv:2502.18924`) splits $\mathbf{c}$ into text $\mathbf{c}_{\mathrm{txt}}$ and speaker prompt $\mathbf{c}_{\mathrm{spk}}$ for independent **multi-condition CFG**:
@@ -365,7 +379,7 @@ Setting $w_{\mathrm{txt}} = w_{\mathrm{spk}} = 1$ cancels intermediate terms ide
 Why does speech need $w_{\mathrm{cfg}}>1$ yet break when $w_{\mathrm{cfg}}$ is too large? Three lines of 1D mental math expose the entire U-curve. Let a crisp target vowel sit at `1.0`, unconditional velocity at $v_u = 0.2$, and blurry conditional velocity at $v_c = 0.8$ (falling short by `0.2`, difference $v_c - v_u = 0.6$):
 
 - $w_{\mathrm{cfg}} = 1.0 \Rightarrow \tilde{v} = 0.8$ (undershoots target—muffled speech);
-- $w_{\mathrm{cfg}} = 1.33 \Rightarrow \tilde{v} = 0.2 + 1.33\times 0.6 = \mathbf{1.0}$ (extrapolation cancels blur—sweet spot!);
+- $w_{\mathrm{cfg}} = 4/3 \approx 1.33 \Rightarrow \tilde{v} = 0.2 + \frac{4}{3}\times 0.6 = \mathbf{1.0}$ (extrapolation cancels blur—sweet spot!);
 - $w_{\mathrm{cfg}} = 8.0 \Rightarrow \tilde{v} = 0.2 + 8.0\times 0.6 = \mathbf{5.0}$ (shoots $5\times$ past target—hard clipping glare!).
 
 Sweeping $w_{\mathrm{cfg}} \in \{0, 1, 2, 3, 5, 8\}$ on a 2D formant field with $40\%$ conditioning ambiguity in `E06-08` reproduces this exact **U-shaped error-overshoot curve**:
@@ -464,9 +478,9 @@ Read-speech benchmarks like `Seed-TTS-Eval` hide weaknesses on dramatic emotion,
 1. **EmergentTTS-Eval** (`arXiv:2505.23009`): LALM-as-a-judge win rates ($\uparrow$) against `gpt-4o-mini-tts` baseline (Alloy $= 50.00\%$):
    - **GPT-4o-audio-preview** (strong-prompt Ballad): emotions **$88.84\%$**, foreign words $60.17\%$, paralinguistics **$82.14\%$**, complex pronunciation $40.40\%$, questions **$56.96\%$**, syntax $59.53\%$, overall **$65.17\%$**.
    - **Qwen2.5-Omni** (strong-prompt Chelsie): emotions $41.60\%$, questions **$51.78\%$**.
-   - **MiniMax `speech-02-hd`**: emotions $40.86\%$, questions $47.32\%$.
-   - **ElevenLabs Multilingual v2**: emotions $30.35\%$, foreign words $35.53\%$, paralinguistics $45.53\%$, complex pronunciation $14.48\%$, questions $39.46\%$, syntax $35.53\%$, overall $33.89\%$.
-   - **Sesame CSM-1B**: emotions $15.96\%$, questions $31.78\%$, confirming that compact conversational models without explicit emotion conditioning still trail large omni models on extreme affect.
+   - **MiniMax `speech-02-hd`** (repo leaderboard, Gemini 2.5 Pro 05-06 judge, `English_expressive_narrator` voice): emotions $40.86\%$, questions $47.32\%$.
+   - **ElevenLabs Multilingual v2** (Brian voice): emotions $30.35\%$, foreign words $35.53\%$, paralinguistics $45.53\%$, complex pronunciation $14.48\%$, questions $39.46\%$, syntax $35.53\%$, overall $33.89\%$.
+   - **Sesame CSM-1B**: emotions $7.32\%$, questions $31.78\%$, overall $15.96\%$, confirming that compact conversational models without explicit emotion conditioning still trail large omni models on extreme affect.
 2. **TTSDS2 Cross-Domain Listening Benchmark** (`arXiv:2506.19441`): Aggregates over $11{,}000$ ratings from 200 listeners across clean, noisy, in-the-wild, and child speech. Out of 16 objective metrics, only **TTSDS2** achieves Spearman $\rho > 0.50$ across all four domains on MOS, CMOS, and SMOS (mean $\rho = \mathbf{0.67}$). On the same human panel with $95\%$ CIs, **F5-TTS** scores $\mathrm{MOS} = 3.33 \pm 0.14$ ($\mathrm{CMOS} = -0.34 \pm 0.18$), **MaskGCT** scores $\mathrm{MOS} = 3.28 \pm 0.14$ ($\mathrm{CMOS} = -0.17 \pm 0.17$), and **Fish Speech** scores $\mathrm{MOS} = 3.24 \pm 0.15$ ($\mathrm{CMOS} = -0.43 \pm 0.21$)—heavily overlapping CIs that confirm cross-panel absolute MOS comparisons are statistically meaningless (Audio Evaluation Red Line 1).
 
 <a name="sec-6-2-5"></a>
@@ -498,8 +512,9 @@ Production Voice Agents replace brittle ad-hoc regexes with a three-layer defens
 1. **Upstream native spoken alignment — `Ready to Speak` (Thonet et al., EMNLP 2026, `arXiv:2609.01246`)**: Rather than letting an LLM generate Markdown-heavy prose and stripping symbols afterward (often breaking fluency), align the LLM upfront to speak naturally. NAVER LABS Europe built the **CORA** (ordering) and **Recipe** spoken preference datasets and evaluated how the existing **Feature-Aware Sampling and Tuning (FaST)** method balances helpfulness and interpretable spoken metrics (abbreviation density, spoken numbers, syntactic smoothness), curbing unpronounceable markup at the source.
 2. **Midstream hard decoding gate — `forbidden_tokens` logits masking**: Even after spoken fine-tuning, tail sampling occasionally emits `*`, `#`, `` ` ``, `|`, `[`, or `]`. Self-hosted voice stacks (such as **MiniCPM-o 4.5** `arXiv:2604.27393`, vLLM, and custom logits processors) maintain a forbidden set $\mathcal{F}$ and force logits of all unpronounceable layout tokens to $-\infty$ before every Softmax, delivering a **mathematical zero-leakage guarantee**.
 3. **Downstream Non-Standard Word (NSW) normalization and streaming sentence splitting**: Valid entities—dates `2026-12-07`, currencies `$1.5k` / `$1,250.50`, percentages `15.5%`, versions `v2.5`, and ambiguous abbreviations like `"Dr. St. Claire drove 10 mi on St. Patrick's St."`—follow two normalization tracks by latency budget:
-   - **Deterministic WFSTs**: Compile expansion rules like `"$1.5k" → "fifteen hundred dollars"` and `"10 mi" → "ten miles"` into finite-state transducers (e.g., **WeTextProcessing**, toolkit on GitHub; see CPPF `arXiv:2309.07413` for a neural post-processing route), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.
+   - **Deterministic WFSTs**: Compile expansion rules like `"$1.5k" → "fifteen hundred dollars"` and `"10 mi" → "ten miles"` into finite-state transducers (e.g., **WeTextProcessing**, toolkit on GitHub; for an ASR-side post-processing-free counterpart, see CPPF `arXiv:2309.07413`), achieving microsecond latency and full auditability at the cost of manual edge-case maintenance.
    - **Few-shot neural / LLM text normalization**: Extending NVIDIA GPT-TN (`arXiv:2309.13426`), **`PolyNorm`** (EMNLP Industry 2025, `arXiv:2511.03080`) uses few-shot LLMs for unified multilingual NSW verbalization, cleanly disambiguating `"1/2"` ("one half" vs. "January second") and `"Dr. St. Claire ... St. Patrick's St."` (*Doctor Saint Claire ... Saint Patrick's Street*).
+   - **Streaming sentence-splitting trade-off**: To minimize TTFA, streaming pipelines often flush chunk 1 after just $4\text{–}8$ words before the clause ends. Flushing early blinds the model to right-hand context—such as a sentence-final question mark or following collocates—degrading interrogative pitch rise and homograph/polyphone disambiguation.
 
 <a name="sec-6-3-3"></a>
 
@@ -522,7 +537,7 @@ Eq. (6-17) yields an ideal engineering property: **`forbidden_tokens` masking gu
 
 **Minimal hand calculation (`E06-11`)**: Take a 6-token toy vocabulary with two spoken words (`"hello"`, $z=2.4$; `"world"`, $z=1.8$) and four forbidden Markdown symbols `**` ($z=3.1$), `#` ($z=1.5$), ```` ``` ```` ($z=0.9$), and `|` ($z=1.2$) at $T_{\mathrm{temp}}=1.0$.
 
-Unmasked, bold marker `**` wins the top logit and the four forbidden tokens claim $P_{\mathcal{F}} = \mathbf{65.532\%}$, leaving `"hello"` at just $22.255\%$. Applying Eq. (6-17) zeroes all forbidden probabilities and lifts `"hello"` to $0.22255 / (1 - 0.65532) = \mathbf{64.566\%}$ (discrepancy $2.22 \times 10^{-16}$).
+Unmasked, bold marker `**` wins the top logit and the four forbidden tokens claim $P_{\mathcal{F}} = \mathbf{65.532\%}$, leaving `"hello"` at just $22.255\%$. Applying Eq. (6-17) zeroes all forbidden probabilities and lifts `"hello"` to $0.22255 / (1 - 0.65532) = \mathbf{64.566\%}$ (discrepancy $5.55 \times 10^{-17}$).
 
 **Degenerate-limit check**: If $\mathcal{F} = \varnothing$, then $P_{\mathcal{F}}=0$ and the raw distribution is unchanged. If every vocabulary token is mistakenly masked, the denominator vanishes and inference engines must raise an explicit error instead of emitting silent `NaN`s.
 
@@ -533,6 +548,8 @@ Context-dependent pronunciation errors plague both English and Mandarin TTS. In 
 **`g2pW`** (Chen et al., `arXiv:2203.10430`) equips pretrained BERT contextual states $\mathbf{h}_i$ with a word- or character-specific **valid-candidate mask** $\mathcal{C}(c_i) \subseteq \mathcal{P}_{\mathrm{all}}$ and conditional prior weights $w_{c_i, p} \ge 0$, confining the posterior strictly to legal dictionary readings:
 
 $$P_{\mathrm{g2pW}}\!\left(p \;\middle|\; \mathbf{h}_i, c_i\right) = \frac{\mathbb{I}[p \in \mathcal{C}(c_i)]\, w_{c_i, p}\exp\!\left(\mathbf{u}_p^\top \mathbf{h}_i\right)}{\sum_{q \in \mathcal{C}(c_i)} w_{c_i, q}\exp\!\left(\mathbf{u}_q^\top \mathbf{h}_i\right)} \tag{6-18}$$
+
+Rewriting the numerator as $\exp(\mathbf{u}_p^\top \mathbf{h}_i + \ln w_{c_i, p})$ shows that $\ln w_{c_i, p}$ acts as a learned per-character log-prior added to the contextual BERT logit: rare or archaic readings stay suppressed by default unless contextual evidence $\mathbf{u}_p^\top \mathbf{h}_i$ is strong enough to override them (`E06-12` sets uniform $w_{c_i,p}=1$ to isolate the mask).
 
 In `E06-12`, contextual disambiguation resolves all 10 polyphone occurrences cleanly—just as a context-aware English G2P distinguishes *read* (`/riːd/` vs. `/rɛd/`) and *lead* (`/liːd/` vs. `/lɛd/`) across clauses.
 
@@ -664,7 +681,7 @@ $$\mathrm{GOP}_{\mathrm{FA}}(p;\, t_1, t_2) = \frac{1}{t_2 - t_1}\sum_{t=t_1}^{t
 
 Eq. (6-22) has a fatal flaw: **forced-alignment boundaries $[t_1, t_2)$ drift most severely precisely when a learner mispronounces or varies tempo**. Shifting a window by just one or two frames contaminates a correctly spoken phoneme with neighbor frames, crashing $\mathrm{GOP}_{\mathrm{FA}}$ into a false failure. Moreover, modern CTC encoders emit spiky posteriors dominated by blanks $\varnothing$, rendering classical frame averaging unreliable.
 
-Cao et al. (IEEE TASLP 2025, `arXiv:2507.16838`) proposed **Segmentation-Free GOP (`GOP-SF`)**, eliminating hard boundaries altogether. Using Chapter 0's blank-interleaved sequence $\mathbf{y}' = (\varnothing, y_0, \varnothing, \dots, y_{U-1}, \varnothing)$ (length $S = 2U+1$) and log-emissions $\ell_{t, k} = \ln P(k \mid \mathbf{x}_t)$, define log-space forward variables $\alpha_t(s)$ and emission-excluding backward variables $\beta_t(s)$ (out-of-bounds states evaluate to $-\infty$, never log-space $0 = \ln 1$):
+Cao et al. (IEEE TASLP 2025, `arXiv:2507.16838`) proposed **Segmentation-Free GOP (`GOP-SF`)**, eliminating hard boundaries altogether. Using [Chapter 5 §5.1.1](05_asr-translation-speaker.md#sec-5-1-1)'s blank-interleaved sequence $\mathbf{y}' = (\varnothing, y_0, \varnothing, \dots, y_{U-1}, \varnothing)$ (length $S = 2U+1$) and log-emissions $\ell_{t, k} = \ln P(k \mid \mathbf{x}_t)$, define log-space forward variables $\alpha_t(s)$ and emission-excluding backward variables $\beta_t(s)$ (out-of-bounds states evaluate to $-\infty$, never log-space $0 = \ln 1$):
 
 $$\begin{aligned}
 \alpha_t(s) &= \ell_{t, y'_s} + \mathrm{logsumexp}\!\Bigl(\alpha_{t-1}(s),\; \alpha_{t-1}(s-1),\; a_{t-1}^{\mathrm{skip}}(s)\Bigr), \\
@@ -679,7 +696,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{6-23}$$
 
-At every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over **all valid alignments** without locking any frame boundary.
+The recursion initializes with $\alpha_0(0)=\ell_{0,\varnothing}$, $\alpha_0(1)=\ell_{0,y_0}$, and $\alpha_0(s\ge 2)=-\infty$ at $t=0$, and with $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ and $\beta_{T-1}(s<S-2)=-\infty$ at $t=T-1$. At every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over **all valid alignments** without locking any frame boundary.
 
 To score slot $u$ in canonical sequence $\mathbf{y} = (y_0, \dots, y_{U-1})$, substitute slot $u$ with every competing non-blank phoneme $q \in \mathcal{V}$ to form $\mathbf{y}_{u \leftarrow q}$, evaluate each exact CTC marginal $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$, and define **segmentation-free `GOP-SF`** (and its max-competitor variant `GOP-SF-max`):
 
@@ -688,6 +705,8 @@ $$\begin{aligned}
 &\qquad = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \mathrm{logsumexp}_{q \in \mathcal{V}}\!\left(\ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})\right) \le 0, \\
 &\mathrm{GOP}_{\mathrm{SF\text{-}max}}(u;\, \mathbf{y}, \mathbf{X}) = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) - \max_{q \in \mathcal{V}} \ln P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X}) \le 0
 \end{aligned} \tag{6-24}$$
+
+Under a uniform phoneme prior, exponentiating Eq. (6-24) yields the exact Bayes posterior $\exp(\mathrm{GOP}_{\mathrm{SF}}(u)) = P(y_u \mid \mathbf{y}_{-u}, \mathbf{X})$ given frames $\mathbf{X}$ and surrounding canonical context $\mathbf{y}_{-u}$; appending the deleted sequence $\mathbf{y}_{-u}$ to the denominator sum (`include_deletion=True` in code) simultaneously detects omitted phonemes.
 
 **Degenerate-limit and falsifiable checks**:
 
@@ -714,7 +733,7 @@ $$\begin{aligned}
 Scalar GOP scores tell students a phoneme lost points, not whether tongue height or breath support caused the error. Recent CAPT and automatic singing quality assessment (SQA) systems therefore target **interpretable multi-dimensional feedback**:
 
 - **Zero-shot diagnostic pronunciation `TextPA`** (Chen et al., `arXiv:2509.14187`): translates acoustic and phonetic statistics into structured textual evidence for an LLM, outputting accuracy/fluency scores plus natural-language corrective coaching with zero fine-tuning.
-- **Multidimensional singing assessment**. A survey spanning three decades (`arXiv:2601.12153`) identifies artistic expressivity as a continuing challenge for automatic assessment. **`VocalCritic`** (`arXiv:2512.02523`) fine-tunes an audio language model to critique melody, content and auditory quality. In reference-free assessment (`arXiv:2512.06999`), **`Sing-MD`** supplies expert annotations across several dimensions, **`VocalVerse`** uses a lightweight acoustic encoder to reduce memory demands for whole songs, and H-TPR involves human listeners in assessing the model’s quality rankings.
+- **Multidimensional singing assessment**. A survey spanning three decades (`arXiv:2601.12153`) identifies artistic expressivity as a continuing challenge for automatic assessment. **`VocalCritic`** (`arXiv:2512.02523`) fine-tunes an audio language model to critique melody, content and auditory quality. In reference-free assessment (`arXiv:2512.06999`), **`Sing-MD`** supplies expert annotations across several dimensions, **`VocalVerse`** uses a lightweight acoustic encoder to reduce memory demands for whole songs, and **Human-in-the-loop Tiered Perceptual Ranking (H-TPR)** involves human listeners in assessing the model’s quality rankings.
 - **Perceptual gap warning**: Frontier multimodal LLMs score near-perfectly on symbolic MIDI/scores yet still degrade noticeably when judging fine pitch intervals and vocal technique directly from raw singing waveforms. Educational products should couple LLM judges with DSP pitch trackers or `GOP-SF` acoustic evidence rather than relying on black-box scoring alone.
 
 <a name="sec-6-4-5"></a>
@@ -747,9 +766,7 @@ To keep chapter responsibilities cleanly separated, this chapter **omits RL obje
 Aggregating the four normalized rewards via convex weights $\mathbf{w} = (w_1, w_2, w_3, w_4)$ ($\sum w_j = 1$) into $R_{\mathrm{TTS}} = \sum_{j=1}^{4} w_j r_j$, experiment `E06-18` reproduces a textbook reward-hacking failure:
 
 - **Balanced healthy candidate** (`WER=1.5%`, `SIM-o=0.78`, duration ratio `1.03`, zero loops): scores $\mathbf{0.9186}$ under balanced weights $(0.45, 0.30, 0.15, 0.10)$.
-- **Robotic-spelling hacker candidate**: stretches duration $1.65\times$ and collapses timbre to `SIM-o=0.35` to shave `WER=0.5%`. Balanced weights correctly penalize it to $0.7078$, yet WER-heavy weights $(0.90, 0.04, 0.03, 0.03)$ award it a deceptive **$\mathbf{0.9505}$**—opening a **$\mathbf{0.6005}$ hacking gap** above its worst component ($0.35$).
-
-With WER-heavy weights the healthy sample still leads at 0.9760. Only the WER-only comparison below reverses this ranking.
+- **Robotic-spelling hacker candidate**: stretches duration $1.65\times$ and collapses timbre to `SIM-o=0.35` to shave `WER=0.5%`. Balanced weights correctly penalize it to $0.7078$. Under WER-heavy weights $(0.90, 0.04, 0.03, 0.03)$, the healthy sample still edges ahead at $0.9760$, yet the degraded sample receives a deceptive **$\mathbf{0.9505}$**—opening a **$\mathbf{0.6005}$ hacking gap** above its worst component ($0.35$)—and pure WER-only weights $(1, 0, 0, 0)$ trigger an outright rank reversal ($0.9950$ over $0.9850$).
 
 Reward interfaces handed to Chapter 10 §10.4 policy optimizers must therefore report **minimum-component guards and anti-hacking constraints** alongside scalar totals so reducing `test-hard` CER never sacrifices natural voice quality.
 
@@ -817,7 +834,7 @@ The table below organizes all $18$ exercises into a **4-tier progressive roadmap
 <details>
 <summary>✅ Final Answer</summary>
 
-- **Step 2 (Repetition-aware masking)**: Raw partition sum is $\sum e^{z_k} = 3.320 + 90.017 + 16.445 + 1.649 + 1.105 + 0.670 + 9.025 + 1.000 = 123.231$, so $P_{\mathrm{before}}(1) = 90.017 / 123.231 = \mathbf{0.7305}$. Because tail `[3, 1, 1]` hits $M_{\max}=2$, Eq. (6-6) forces $\tilde{z}_1 = -\infty$ and $P_{\mathrm{after}}(1) = \mathbf{0.0}$.
+- **Step 2 (Repetition-aware masking)**: Raw partition sum is $\sum e^{z_k} = 3.320 + 90.017 + 16.445 + 1.649 + 1.105 + 0.670 + 9.025 + 1.000 = 123.231$, so $P_{\mathrm{before}}(1) = 90.017 / 123.231 = \mathbf{0.7305}$. Because tail `[3, 1, 1]` hits $M_{\max}=2$, Eq. (6-6) forces $\tilde{z}_1 = -\infty$ and $P_{\mathrm{after}}(1) = \mathbf{0.0}$. (Note: CLI JSON `worked_example` matches this $V=16$ problem, while top-level fields also verify a $V=32$ extension with peaks $0.55$, $1/32$, and $0.97$; check vocabulary size and `nats`/`bits` units when comparing.)
 
 </details>
 
@@ -1145,7 +1162,7 @@ Count raw versus residual non-speakable visual symbols (`#`, `*`, `` ` ``, `|`),
 <summary>✅ Final Answer</summary>
 
 - **Step 2 (Masked renormalization)**: Forbidden mass drops to exact **`0.0`**, and `'hello'` jumps to $11.0232/(11.0232+6.0496) = \mathbf{0.64566}$ (`64.566%`).
-- **Step 3 (Identity check)**: $0.22255 / (1 - 0.65532) = 0.64566$, matching to $2.22 \times 10^{-16}$.
+- **Step 3 (Identity check)**: $0.22255 / (1 - 0.65532) = 0.64566$, matching to $5.55 \times 10^{-17}$.
 
 </details>
 
@@ -1219,7 +1236,7 @@ Count raw versus residual non-speakable visual symbols (`#`, `*`, `` ` ``, `|`),
 <summary>💡 Hint</summary>
 
 - **Intuition**: Even truly independent Gaussian vectors have a finite-sample cross-correlation noise floor near $1/\sqrt{N} \approx 0.088$ at $N=128$—nearly $5\times$ below the coupled baseline (`0.37+`).
-- **Common Pitfall**: Eq. (6-19) averages ridge $R^2$ across all $3\times 2 = 6$ directed cross-attribute pairs (content↔prosody, content↔timbre, prosody↔timbre), not just one direction.
+- **Common Pitfall**: The kernel evaluates Eq. (6-19) over the **3 upper-triangular unidirectional pairs** (`content→prosody`, `content→timbre`, `prosody→timbre`), not all 6 directed pairs. Because latent dimensions differ ($6$D vs. $4$D), ridge $R^2(a\to b)$ is asymmetric, so production audits may also check the reverse directions.
 
 </details>
 
@@ -1359,7 +1376,7 @@ where $\rho = D_{\mathrm{gen}}/D_{\mathrm{ref}}$. Compare all three candidates u
 <details>
 <summary>💡 Hint</summary>
 
-- **Intuition**: Evaluate each candidate's 4D vector $(r_{\mathrm{intel}}, r_{\mathrm{sim}}, r_{\mathrm{dur}}, r_{\mathrm{stab}})$ first, then take dot products against both weight vectors.
+- **Intuition**: Evaluate each candidate's 4D vector $(r_{\mathrm{intel}}, r_{\mathrm{sim}}, r_{\mathrm{dur}}, r_{\mathrm{stab}})$ first, then take dot products against all three weight vectors.
 - **Common Pitfall**: Since $\ln(1.65) \approx 0.5008$, include the `-2` exponent factor ($e^{-1.0016} = 0.3673$); the **hacking gap** equals `composite - min(r_j)`.
 
 </details>

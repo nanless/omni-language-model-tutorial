@@ -20,8 +20,6 @@ codes/vendor/
 
 # PDF draft / incremental-build artifacts (not release outputs)
 dist/draft-*.pdf
-dist/printed-*.pdf
-dist/validated-*.pdf
 dist/.build-cache-*.json
 dist/.publication.lock
 dist/.pair-*/

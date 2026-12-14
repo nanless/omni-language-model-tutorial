@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../chapters_en/11_full-duplex-dialogue.md)
 
-前两大部分已经打通了语音与音频的基础表征（第 1～4 章）以及识别、合成、理解推理与生成分离等单轮任务（第 5～8 章）。从本章起进入第三部分——**实时对话、训练与生产工程**，直面人机口语交互里最棘手的一道门槛：**如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断**。
+前两大部分已经打通了基础表征（第 1～4 章）与单轮任务（第 5～8 章），第 9～10 章进一步完成了第三部分的数据治理、多模态预训练与音频强化学习。本章继续第三部分——**训练、实时对话与生产工程**，直面人机口语交互里最棘手的一道门槛：**如何让模型像真人通话一样一边听、一边说，在 200 毫秒级节拍内完成轮次交替、回馈附和与自然打断**。
 
 先从一个所有人都亲历过的日常反差切入：**对讲机（半双工）vs. 电话通话（全双工）**。
 
@@ -11,9 +11,9 @@
 
 把口语对话错当成“套上语音外壳的回合制文本聊天”，正是对讲机僵硬感的总根源。建议读本章前，先打开零安装交互沙盒 **[Lab 4 · 全双工打断与 V2V 延迟瀑布实验室](../assets/readme/lab/lab04_duplex_latency_bargein.html)**，亲自切换 `1,150 ms` 级联与 `320 ms` 双工预设，并点一次“播报期插话”按钮，用耳朵建立第一手体感。
 
-> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 3 章的神经编解码器（如 Mimi `12.5 Hz` 码本）与第 4 章的多流自回归主干。首遍通读聚焦人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5；可暂跳过 `[★★ 进阶选读]` 的 `§11.3.3` 与 **关卡 3** 的 `§11.4`。全章纯 NumPy 算法核见 [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) 与 [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py)，18 题入口为 [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)，配套 10 段立体声试听（[`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py)）与 [Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)。
+> **前置门槛与双轨阅读指引**：本章属于 **关卡 2b（Gate 2b）**，默认读者已掌握第 3 章的神经编解码器（如 Mimi `12.5 Hz` 码本）与第 4 章的多流自回归主干。首遍通读聚焦人类轮次动力学、L0～L3 分层、五态机、声学 VAD 与语义 EOT，以及 Moshi、PersonaPlex-7B、MiniCPM-o 4.5；可暂跳过 `[★★ 进阶选读]` 的 `§11.3.3` 与 **关卡 3** 的 `§11.4`。全章纯 NumPy 算法核见 [`duplex_state_machine.py`](../codes/chapters/ch11/core/duplex_state_machine.py) 与 [`vad_eot_hangover.py`](../codes/chapters/ch11/core/vad_eot_hangover.py)，18 题入口为 [`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)，配套 10 段立体声试听 [`generate_ch11_audio.py`](../codes/chapters/ch11/examples/generate_ch11_audio.py)、[Lab 4](../assets/readme/lab/lab04_duplex_latency_bargein.html)、[`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)、[`HB-07`](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 与离线立体声验证 [`replay-duplex.md`](../docs/replay-duplex.md)。
 
-> **最小操作指标盒 #4（先懂四条真人礼仪，再对号入座评测缩写；完整协议见第 14 章）**
+> **最小操作指标盒 #4（先懂四条真人礼仪，再对号入座评测缩写；完整协议见[第 14 章](14_evaluation-benchmarks-selection.md)）**
 >
 > 1. **“我停顿想词，你别抢话” $\to$ 停顿接管率 $\mathrm{Pause\ TOR}\ (\downarrow)$**：用户在句中犹豫停顿时，系统误以为说完并抢占话语权的比例（越低越克制，典型划分含合成停顿与 CANDOR 真人对话，`→ 第 14 章`）。
 > 2. **“我轻声应‘嗯’，你别卡壳” $\to$ 回馈词指标组**：$\mathrm{BC\ TOR}\ (\downarrow)$ 测把用户“嗯/对”误作抢话的比例，$\mathrm{BC\ Freq}\ (\uparrow)$ 测系统主动附和频率，$\mathrm{BC\ JSD}\ (\downarrow)$ 测相对真人附和节律的 Jensen–Shannon 散度，FDB v1.5 的 $\mathrm{BC\ Resumption}\ (\uparrow)$ 测跨过回馈流畅续说的比例（`→ 第 14 章`）。
@@ -64,9 +64,9 @@ $$\Delta_{\mathrm{reactive}} \ge T_{\mathrm{plan}} + T_{\mathrm{init}} \approx 6
 
 $$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TRP}} \tag{11-2}$$
 
-代入典型值 $T_{\mathrm{plan}} = 600\ \mathrm{ms}$、简化取起动余量 $T_{\mathrm{init}} = 0\ \mathrm{ms}$ 与 $\Delta_{\mathrm{TRP}} = 200\ \mathrm{ms}$，立即算出人类至少提前 $T_{\mathrm{lead}} = 400\ \mathrm{ms}$（占规划总耗时的 $66.67\%$）启动并发准备。
+代入典型值 $T_{\mathrm{plan}} = 600\ \mathrm{ms}$、简化取起动余量 $T_{\mathrm{init}} = 0\ \mathrm{ms}$ 与 $\Delta_{\mathrm{TRP}} = 200\ \mathrm{ms}$，立即算出人类至少提前 $T_{\mathrm{lead}} = 400\ \mathrm{ms}$（占规划总耗时的 $66.67\%$）启动并发准备。若计入更贴近生理实测的起动余量 $T_{\mathrm{init}} = 50\ \mathrm{ms}$，则需提前 $T_{\mathrm{lead}} = 450\ \mathrm{ms}$，占比升至 $75\%$。
 
-在零 GPU 实验 `E11-01` 中，我们以 $N = 2{,}000$ 轮跨语言混合分布复现了 Stivers 型间隔直方图：众数位于 `212.5 ms`、中位数为 `190.5 ms`、`0～400 ms` 区间占比达 `77.0%`，而负值重叠（`< 0 ms`）占 `12.95%`。
+在零 GPU 实验 `E11-01` 中，我们以 $N = 2{,}000$ 轮跨语言混合分布复现了 Stivers 型间隔直方图：众数位于 `212.5 ms`、中位数为 `190.5 ms`、`0～400 ms` 区间占比达 `77.0%`，而负值重叠（`< 0 ms`）占 `12.95%`。若系统改用被动固定尾挂计时，整条由快衔接、主峰与慢尾构成的三分量分布会被强制右移 $+\Delta_{\mathrm{hang}} + T_{\mathrm{pipe}}$，直接截断左端 `12.95%` 的负偏移无缝衔接尾。
 
 ![图45 人类跨语言轮次转换间隔（TRP）分布与 600 ms 预规划认知悖论](../figures/fig45_ch09_trp_human_gap_hist.png)
 
@@ -96,7 +96,7 @@ $$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TR
 1. **L0～L3 架构层级（Architectural Hierarchy）**：定位“何时说、何时停”的双工决策到底落在软件栈的哪一层。
    - **L0（外置工程控制层）**：语言模型本身保持纯半双工，全双工体验完全由外挂 VAD、EOT 分类器、回声消除与流式管道清队列拼接而成（如经典 LiveKit / Pipecat 级联智能体）。优点是可观测性强、合规护栏确定，缺点是声学副语言丢失且跨模块跳数多。
    - **L1（专用状态预测层）**：**Freeze-Omni**（`2411.00774`）在模型隐状态上接入分类头。可插拔模块 **FlexDuo**（`2502.13472`）则在外部根据历史上下文、当前状态和音频滑窗预测动作，再把控制信号和过滤后的音频交给半双工系统。
-   - **L2（token/块级同步双流层）**：系统在同一时钟步 $t$ 上把用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统输出流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 同步并排建模，无需外置 VAD。代表架构有高频锁步的 **Moshi**、**PersonaPlex-7B**、`1 Hz` 时分复用的 **MiniCPM-o 4.5**，以及免码本连续块流 **SALMONN-omni**（`2505.17060`，按 Lu et al. `2606.19453` 归属 `L2`）。
+   - **L2（token/块级同步双流层）**：系统在同一时钟步 $t$ 上把用户音频流 $\mathbf{c}^{(\mathrm{usr})}_t$ 与系统输出流 $(\mathbf{c}^{(\mathrm{sys})}_t, W_t)$ 同步并排建模，无需外置 VAD。代表架构有 `12.5 Hz` 高频锁步的 **Moshi**、**PersonaPlex-7B**、`1 Hz` 时分复用的 **MiniCPM-o 4.5**，以及免码本连续块流 **SALMONN-omni**（`2505.17060`，按 Lu et al. `2606.19453` 归属 `L2`）。
    - **L3（连续共享对话潜状态层）**：绕开显式状态标签与分流切块，在单一共享双人连续潜空间中以耦合动力学同步演化双方声学与意图轨迹；据 Lu et al. 综述（`2606.19453`），截至 2026 年底尚无已发表系统落入 `L3`。
 2. **$T \times I \times R$ 交互本体论（Interaction Ontology）**：把每次人机互动编码为“时序 $T \times$ 意图 $I \times$ 响应 $R$”三元组。例如：系统播报时用户轻声应“嗯”，对应 `(overlap, backchannel, keep_speaking)`；用户急促插话“等等，改成周三”，对应 `(overlap, barge_in, yield_and_rollback)`；用户句中犹豫停顿，对应 `(gap, hesitation, hold_wait)`。
 3. **五态决策状态机（5-State Decision FSM）**：取代粗糙的 `LISTEN / SPEAK` 二态切换，显式引入 **`IDLE`（静默待机）**、**`LISTEN`（专注倾听）**、**`WAIT`（犹豫缓冲）**、**`SPEAK`（系统发声）** 与 **`DUAL`（双讲仲裁）** 五个状态。
@@ -105,7 +105,7 @@ $$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TR
 
 **三步读懂图 116**：
 
-1. **先看上栏 `(a)` 的控制面下沉方向**：从左到右依次为 `L0 外置级联`（`550–1200 ms`）、`L1 隐态边车`（`300–500 ms`，读冻结 LLM 隐态 $h_t$）、`L2 双流同步`（`80 ms` 锁步或 `1 Hz` TDM）到 `L3 连续潜态`；底部红色双向箭头提示核心工程权衡——越往左工程透明、护栏易接，越往右延迟越低、原声韵律保留越完整。
+1. **先看上栏 `(a)` 的控制面下沉方向**：从左到右依次为 `L0 外置级联`（`550–1200 ms`）、`L1 隐态边车`（`300–500 ms`，读冻结 LLM 隐态 $\mathbf{h}_t$）、`L2 双流同步`（`80 ms` 锁步或 `1 Hz` TDM）到 `L3 连续潜态`；底部红色双向箭头提示核心工程权衡——越往左工程透明、护栏易接，越往右延迟越低、原声韵律保留越完整。
 2. **再看下栏 `(b)` 的五态流转主线**：沿编号 **`①→②→③→④`** 追踪一次真实对话——`① VAD 起音` 从 `IDLE` 进入 `LISTEN`；`② 短停顿` 进入 `WAIT` 犹豫缓冲，若用户接着说完，立刻走蓝色虚线 **`WAIT → LISTEN（用户续说）`** 零抢话返回；若确认 `③ EOT 闭合`，进入 `SPEAK` 发声（播完经顶部灰虚线自然回到 `IDLE`）。
 3. **最关键的仲裁分岔在底部 `④ 用户插话` 后的 `DUAL` 态**：结合右侧“关键门控”卡片，若只是短促回馈“嗯”，走绿色回弧返回 `SPEAK` 不断流；若是持续 $\ge 2$ 帧的强插话，走红色箭头直切 `LISTEN` 并清缓冲回滚。
 
@@ -122,23 +122,23 @@ $$T_{\mathrm{lead}} = T_{\mathrm{plan}} + T_{\mathrm{init}} - \Delta_{\mathrm{TR
 
 为兼顾敏捷性与防误伤，要求连续 $K_{\mathrm{int}} = 2$ 帧（$160\ \mathrm{ms}$）高意图重叠才确认打断，最长允许回馈重叠为 $K_{\mathrm{bc}} = 6$ 帧（$480\ \mathrm{ms}$），等待兜限 $K_{\mathrm{wait}} = 8$ 帧（$640\ \mathrm{ms}$）。下面完整追踪 `t = 0..21` 共 22 帧（`1.76 s`，对应 `E11-05`），直接观察四个内部计数器 $(c^{\mathrm{wait}}_t, c^{\mathrm{ov}}_t, c^{\mathrm{int}}_t, r^{(\mathrm{sys})}_t)$ 如何逐拍跳变：
 
-| 帧段（$80\ \mathrm{ms}$/帧） | 对话事件与观测 $(p^{(\mathrm{usr})}_t, p_{\mathrm{eot},t}, p^{\mathrm{int}}_t)$ | 计数器 $(c^{\mathrm{wait}}, c^{\mathrm{ov}}, c^{\mathrm{int}}, r^{\mathrm{sys}})$ | 朴素二态 VAD 反应 | 五态全双工 FSM 轨迹 |
+| 帧段（$80\ \mathrm{ms}$/帧） | 对话事件与观测 $(p^{(\mathrm{usr})}_t, p_{\mathrm{eot},t}, p^{\mathrm{int}}_t)$ | 计数器 $(c^{\mathrm{wait}}, c^{\mathrm{ov}}, c^{\mathrm{int}}, r^{(\mathrm{sys})})$ | 朴素二态 VAD 反应 | 五态全双工 FSM 轨迹 |
 |---|---|---|---|---|
 | $t \in [0, 1]$ | 双方静默 $(0.05, 0.00, 0.00)$ | $(0, 0, 0, 0)$ | `IDLE` | `IDLE` |
 | $t \in [2, 4]$ | 用户开口 $(0.90, 0.10, 0.00)$ | $(0, 0, 0, 0)$ | `LISTEN` | `LISTEN` |
 | $t \in [5, 8]$ | $320\ \mathrm{ms}$ 犹豫停顿 $(0.10, 0.20, 0.00)$ | $c^{\mathrm{wait}}: 1\to 2\to 3\to 4$ | $t=7$ **误抢话 `SPEAK`**（2 帧碰撞） | 守在 **`WAIT`**（$4 < 8$），**0 误抢** |
 | $t \in [9, 10]$ | 用户续说完句尾 $(0.88, 0.25, 0.00)$ | $c^{\mathrm{wait}}\to 0$ | 碰撞后被动中止 | **`WAIT→LISTEN`** 丝滑回切 |
-| $t = 11$ | 句末 TRP 闭合 $(0.08, 0.88, 0.00)$ | 装填 $r^{\mathrm{sys}}=14$ | 再傻等 3 帧才开口 | $p_{\mathrm{eot}}=0.88\ge 0.65$，立刻 **`SPEAK`** |
-| $t \in [12, 13]$ | 系统独白播报 $(0.05, 0.00, 0.00)$ | $r^{\mathrm{sys}}: 13\to 12$ | 刚起步播报 | **`SPEAK`** 流畅播报 |
-| $t \in [14, 16]$ | 用户轻声“嗯” $240\ \mathrm{ms}$ $(0.82, 0.00, 0.18)$ | $c^{\mathrm{ov}}: 1\to 2\to 3$，$c^{\mathrm{int}}=0$，$r^{\mathrm{sys}}: 11\to 9$ | $t=14$ **立刻误中止** | 进 **`DUAL`** 边听边说，**零中断** |
-| $t \in [17, 18]$ | 回馈结束 $(0.06, 0.00, 0.00)$ | $c^{\mathrm{ov}}\to 0$，$r^{\mathrm{sys}}: 8\to 7$ | 陷入冷场死寂 | **`DUAL→SPEAK`** 回馈穿越成功 |
-| $t = 19$ | 用户强插“等等！”第 1 帧 $(0.92, 0.00, 0.85)$ | $c^{\mathrm{ov}}=1, c^{\mathrm{int}}=1, r^{\mathrm{sys}}=6$ | 立刻中止 | 进 **`DUAL`** 观察第 1 帧 |
-| $t \in [20, 21]$ | 强插第 2 帧确认 $(0.92, 0.00, 0.85)$ | $c^{\mathrm{int}}=2 \ge K_{\mathrm{int}}$，$r^{\mathrm{sys}}\to 0$ | 维持 `LISTEN` | 确认真打断，**退回 `LISTEN` + 回滚** |
+| $t = 11$ | 句末 TRP 闭合 $(0.08, 0.88, 0.00)$ | 装填 $r^{(\mathrm{sys})}=14$ | 仍在 `LISTEN`（$c^{\mathrm{wait}}=1$） | $p_{\mathrm{eot}}=0.88\ge 0.65$，立刻 **`SPEAK`** |
+| $t \in [12, 13]$ | 系统独白播报 $(0.05, 0.00, 0.00)$ | $r^{(\mathrm{sys})}: 13\to 12$ | $t=12$ 仍等，$t=13$ 才入 `SPEAK` | **`SPEAK`** 流畅播报 |
+| $t \in [14, 16]$ | 用户轻声“嗯” $240\ \mathrm{ms}$ $(0.82, 0.00, 0.18)$ | $c^{\mathrm{ov}}: 1\to 2\to 3$，$c^{\mathrm{int}}=0$，$r^{(\mathrm{sys})}: 11\to 9$ | $t=14$ **立刻误中止** | 进 **`DUAL`** 边听边说，**零中断** |
+| $t \in [17, 18]$ | 回馈结束 $(0.06, 0.00, 0.00)$ | $c^{\mathrm{ov}}\to 0$，$r^{(\mathrm{sys})}: 8\to 7$ | 陷入冷场死寂 | **`DUAL→SPEAK`** 回馈穿越成功 |
+| $t = 19$ | 用户强插“等等！”第 1 帧 $(0.92, 0.00, 0.85)$ | $c^{\mathrm{ov}}=1, c^{\mathrm{int}}=1, r^{(\mathrm{sys})}=6$ | 仍滞留 `LISTEN`（$t=14$ 误停后未重启） | 进 **`DUAL`** 观察第 1 帧 |
+| $t \in [20, 21]$ | 强插第 2 帧确认 $(0.92, 0.00, 0.85)$ | $c^{\mathrm{int}}=2 \ge K_{\mathrm{int}}$，$r^{(\mathrm{sys})}\to 0$ | 维持 `LISTEN` | 确认真打断，**退回 `LISTEN` + 回滚** |
 
 
 令离散时间步 $t$ 的状态为 $s_t \in \{\mathrm{IDLE}, \mathrm{LISTEN}, \mathrm{WAIT}, \mathrm{SPEAK}, \mathrm{DUAL}\}$，用户声学活跃二值指示为 $v^{(\mathrm{usr})}_t = \mathbb{I}[p^{(\mathrm{usr})}_t \ge \theta_{\mathrm{vad}}]$，系统待播余量为 $r^{(\mathrm{sys})}_t \in \mathbb{N}$。维护三个整数计数器：犹豫等待步数 $c^{\mathrm{wait}}_t$、当前重叠持续步数 $c^{\mathrm{ov}}_t$ 与连续高打断意图步数 $c^{\mathrm{int}}_t$。
 
-从空闲态出发时，若 $s_{t-1} = \mathrm{IDLE}$，检测到 $v^{(\mathrm{usr})}_t = 1$ 即迁入 $\mathrm{LISTEN}$，否则保持 $\mathrm{IDLE}$。从倾听态与等待态出发的状态转移遵循语义门控与超时兜限规则：
+从空闲态出发时，若 $s_{t-1} = \mathrm{IDLE}$，检测到 $v^{(\mathrm{usr})}_t = 1$ 即迁入 $\mathrm{LISTEN}$，否则保持 $\mathrm{IDLE}$。处于 `LISTEN` 或 `WAIT` 时，等待计数器按 $c^{\mathrm{wait}}_t = c^{\mathrm{wait}}_{t-1} + 1$（当 $v^{(\mathrm{usr})}_t = 0$）递增，若 $v^{(\mathrm{usr})}_t = 1$ 或迁入 `SPEAK` 则立刻清零；状态转移遵循语义门控与超时兜限规则：
 
 $$s_{t} = \begin{cases}
 \mathrm{LISTEN}, & s_{t-1}\in\{\mathrm{LISTEN},\mathrm{WAIT}\},\ v^{(\mathrm{usr})}_t = 1, \\
@@ -146,7 +146,7 @@ $$s_{t} = \begin{cases}
 \mathrm{WAIT}, & s_{t-1}\in\{\mathrm{LISTEN},\mathrm{WAIT}\},\ v^{(\mathrm{usr})}_t = 0,\ p_{\mathrm{eot},t} < \theta_{\mathrm{eot}},\ c^{\mathrm{wait}}_t < K_{\mathrm{wait}}.
 \end{cases} \tag{11-3}$$
 
-从系统发言态与双讲态出发的转移负责在不误伤回馈词的前提下快速交权：当 $s_{t-1}\in\{\mathrm{SPEAK}, \mathrm{DUAL}\}$ 且 $v^{(\mathrm{usr})}_t = 1$ 时，更新 $c^{\mathrm{ov}}_t = c^{\mathrm{ov}}_{t-1} + 1$，并在 $p^{\mathrm{int}}_t \ge \theta_{\mathrm{int}}$ 时递增 $c^{\mathrm{int}}_t = c^{\mathrm{int}}_{t-1} + 1$（否则清零）。
+从系统发言态与双讲态出发的转移需在不误伤回馈词的前提下快速交权。当 $s_{t-1}\in\{\mathrm{SPEAK}, \mathrm{DUAL}\}$ 且 $v^{(\mathrm{usr})}_t = 1$ 时，更新 $c^{\mathrm{ov}}_t = c^{\mathrm{ov}}_{t-1} + 1$；若 $p^{\mathrm{int}}_t \ge \theta_{\mathrm{int}}$ 则 $c^{\mathrm{int}}_t = c^{\mathrm{int}}_{t-1} + 1$，否则清零。若 $v^{(\mathrm{usr})}_t = 0$，则重置 $c^{\mathrm{ov}}_t = c^{\mathrm{int}}_t = 0$。
 
 若未触发打断中止，系统输出本帧后待播余量递减为 $r^{(\mathrm{sys})}_t = \max(0, r^{(\mathrm{sys})}_{t-1} - 1)$，随后按完整穷尽分支判定转移：
 
@@ -177,7 +177,9 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 - **强力真打断“等等”**：取 $D_{\mathrm{ov}} = 520\ \mathrm{ms}$、$g_{\mathrm{onset}} = 18.0$、$p_{\mathrm{lex\text{-}bc}} = 0.05$，算出 $f_{\mathrm{dur}} = 270/350 = 0.7714$、$f_{\mathrm{slope}} = 12/14 = 0.8571$，代入得 $S_{\mathrm{barge}} = 0.40(0.7714) + 0.25(0.8571) + 0.35(0.95) = \mathbf{0.8554} \ge 0.55$，果断触发 `YIELD_AND_ROLLBACK`；
 - 至于远场旁白（`1.2 dB` SNR）与咳嗽瞬态（谐波度 `0.18`），在前置门控已被拦截，分别直接返回保守分 `0.15` 与 `0.05` 并忽略。
 
-**退化极限自检**：在式 (11-3) 与式 (11-4) 中，若令 $K_{\mathrm{wait}} = 0$（取消等待态）并令 $K_{\mathrm{int}} = 1,\ \theta_{\mathrm{int}} = 0$（任意用户人声单帧即中止），则 `WAIT` 与 `DUAL` 两个状态彻底消失，五态机精确退化为传统半双工/朴素 VAD 打断二态机，立即重现 `E11-05` 中 `2` 次犹豫期误抢话与 `1` 次回馈词误中止的典型故障。
+注意未消除的扬声器回声**无法**被式 (11-5) 的两道廉价前置门控拦截：回声本身就是高质量人声，谐波度常超 `0.7` 且在近场麦克风上信噪比很高，会毫无阻碍地穿门而过并被误判为持续真打断。这正是 `§11.2.3` 必须前置声学回声消除（AEC）的根本物理动因。
+
+**退化极限自检**：在式 (11-3) 与式 (11-4) 中，若令 $K_{\mathrm{wait}} = 0$ 并设 $K_{\mathrm{int}} = 1,\ \theta_{\mathrm{int}} = 0$，则 `WAIT` 与 `DUAL` 彻底消失，单帧静默即切入发声，在 `E11-05` 的 4 帧犹豫期（`t=5..8`）触发全部 `4` 帧误抢话。若改为固定 3 帧静音定时器（等价于 $K_{\mathrm{wait}} = 3,\ \theta_{\mathrm{eot}} > 1$），则精确复现 `E11-05` 朴素基线的 `2` 帧犹豫误抢与 `1` 次回馈误中止。
 
 
 ![图46 全双工五态机（IDLE/LISTEN/WAIT/SPEAK/DUAL）时间轴与状态转移轨迹](../figures/fig46_ch09_duplex_fsm_timeline.png)
@@ -196,7 +198,7 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 2. **再看中下栏现代联合判别器**：并行融合“声学韵律线索（时长、$f_0$ 与能量）”与“语义语用线索（附和 vs. 新意图）”，实时输出打断置信度 $P_{\mathrm{barge}}$ 并送入 `DUAL` 窗口仲裁。
 3. **最关键的后果看右侧两条平行时间轴**：**分支 A（回馈词保流）**在用户“嗯”的虚线框内保持系统绿波连续不中断（恢复率可达 `93%`）；**分支 B（真实抢话退让）**则在 `<100 ms` 内立断播音队列并转入 `LISTEN`，顺接第 12 章的已播毫秒回滚（图 120）与任务升代（图 119）。
 
-**🎧 耳机试听提示（必戴立体声耳机！）**：下表 `4` 段为 `Group A` 轮次与 EOT 对比试听（`3.20 s`、`16 kHz`，共享导出增益 `1.0667`，未做逐文件峰值归一，请先调低音量）。**左耳 `Ch0` 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 `Ch1` 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）**；PersonaPlex `440 Hz` 哨兵试听 `ch11_10` 安排在 `§11.3.2` 随原理解剖一并试听：
+**🎧 耳机试听提示（必戴立体声耳机！）**：下表 `4` 段为 `Group A` 轮次与 EOT 对比试听（`3.20 s`、`16 kHz`，共享导出增益 `1.0667`，未做逐文件峰值归一，请先调低音量），校验和见 [`MANIFEST.json`](../codes/chapters/ch11/audio/MANIFEST.json)。**左耳 `Ch0` 为低音男声用户（$f_0 \approx 125\ \mathrm{Hz}$），右耳 `Ch1` 为明亮女声系统（$f_0 \approx 225\ \mathrm{Hz}$）**；PersonaPlex `440 Hz` 哨兵试听 `ch11_10` 安排在 `§11.3.2` 随原理解剖一并试听：
 
 | 立体声试听链接（`Ch0` 左耳用户 / `Ch1` 右耳系统） | 关键秒级听点（盯住时间戳！） | `Ch0` / `Ch1` 电平（dBFS） | 一句话听觉结论 |
 |---|---|---|---|
@@ -252,6 +254,10 @@ $$S_{\mathrm{barge}} = 0.40\,f_{\mathrm{dur}}(D_{\mathrm{ov}}) + 0.25\,f_{\mathr
 
 $$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{11-6}$$
 
+要完整桥接时长 $D_{\mathrm{gap}}$ 的塞音或停顿而不触发关闭，须满足严格不等式 $N_{\mathrm{hang}} H_{\mathrm{ms}} > D_{\mathrm{gap}}$，即 $N_{\mathrm{hang}} \ge \lfloor D_{\mathrm{gap}}/H_{\mathrm{ms}} \rfloor + 1$。
+
+由此暴露出空可行域：保护 `400 ms` 思考停顿须 $\Delta_{\mathrm{hang}} > 400\ \mathrm{ms}$，而在 `350 ms` 管线耗时下守住 `500 ms` 目标须 $\Delta_{\mathrm{hang}} \le 150\ \mathrm{ms}$，区间 $(400, 150] = \varnothing$。当退化至 $N_{\mathrm{hang}} = 0$ 且 $\theta_{\mathrm{hi}} = \theta_{\mathrm{lo}}$ 时，迟滞机制完全退回单阈值抖动 VAD。
+
 在实验 `E11-02` 中，我们对一段含 $80\ \mathrm{ms}$ 塞音微间隙与 $240\ \mathrm{ms}$ 句中停顿的测试语音（$H_{\mathrm{ms}}=20\ \mathrm{ms}$）扫描三档尾挂窗：
 
 - $N_{\mathrm{hang}} = 1$（税负 `20.0 ms`）：语音被误切出 `3` 个碎片端点，塞音与短顿全盘碎裂；
@@ -276,7 +282,9 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 此处局部符号 $\tau_{\mathrm{end}}$ 沿用图 47 表示毫秒级静音等待窗，区别于全书流匹配时间参数 $\tau \in [0, 1]$（`N2`）。其中 $\tau_{\min}$（典型 `180 ms`）是确信说完时的极速接话底线，$\tau_{\max}$（典型 `1200 ms`）是明显未讲完时的宽容上限。
 
-为什么曲率指数常取 $\gamma = 1.5$ 而非直线 $\gamma = 1.0$？在中等置信点 $p_{\mathrm{eot}} = 0.5$ 代入一目了然：直线给出 $180 + 1020 \times 0.5 = 690\ \mathrm{ms}$，而 $\gamma = 1.5$ 压低至 $180 + 1020 \times 0.5^{1.5} \approx \mathbf{541\ \mathrm{ms}}$。它在保住句中宽容度的同时，让中高置信区间的接话更爽脆；当累计静音 $d_{\mathrm{sil}} \ge \tau_{\mathrm{end}}(p_{\mathrm{eot}})$ 时立即提交发言结束。
+为什么曲率指数常取 $\gamma = 1.5$ 而非直线 $\gamma = 1.0$？对式 (11-7) 求导得 $\mathrm{d}\tau_{\mathrm{end}}/\mathrm{d}p_{\mathrm{eot}} = -\gamma(\tau_{\max}-\tau_{\min})(1-p_{\mathrm{eot}})^{\gamma-1}$：当 $\gamma = 1.5 > 1$ 时，曲线在 $p_{\mathrm{eot}} \to 1$ 附近趋平，能免疫轻微概率抖动，而在 $p_{\mathrm{eot}} \to 0$ 附近保持陡峭。
+
+代入 $p_{\mathrm{eot}} = 0.5$ 验证：直线给出 $690\ \mathrm{ms}$，$\gamma = 1.5$ 压低至 $\mathbf{541\ \mathrm{ms}}$；累计静音满足 $d_{\mathrm{sil}} \ge \tau_{\mathrm{end}}(p_{\mathrm{eot}})$ 时立刻提交端点。
 
 **退化极限与手算验证（`E11-03`）**：取 $\tau_{\min}=180\ \mathrm{ms},\ \tau_{\max}=1200\ \mathrm{ms},\ \gamma=1.5$。
 
@@ -284,7 +292,7 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 - 极限二（刚说一半，$p_{\mathrm{eot}} = 0$）：$(1 - 0)^{1.5} = 1 \implies \tau_{\mathrm{end}} = 1200\ \mathrm{ms}$，充裕保护思考停顿。
 - 具体算例：完整问句取 $p_{\mathrm{sem}}=0.90,\ p_{\mathrm{pros}}=0.85 \implies p_{\mathrm{eot}}=0.8825$，算出 $\tau_{\mathrm{end}} = 180 + 1020 \times 0.1175^{1.5} = \mathbf{221.08\ \mathrm{ms}}$，在 `320 ms` 静音处早已果断接话；句中犹豫取 $p_{\mathrm{sem}}=0.15,\ p_{\mathrm{pros}}=0.20 \implies p_{\mathrm{eot}}=0.1675$，算出 $\tau_{\mathrm{end}} = 180 + 1020 \times 0.8325^{1.5} = \mathbf{954.78\ \mathrm{ms}}$，在 `420 ms` 停顿处稳稳静候。
 
-实验 `E11-03` 模拟 400 条停顿，完整句与句中犹豫的生成均值为 460、410 ms。固定 400 ms 与自适应 EOT 的 AUC 分别为 0.5895 和 0.9918，误截断率分别为 59.5% 和 3.0%。200 个真实正类的平均自适应配置门限为 269.69 ms，其中实际触发的 182 个真阳性平均为 261.19 ms。这里未计端到端响应延迟。
+实验 `E11-03` 在 `400` 条重叠停顿上对比两种策略（完整句与句中犹豫的生成静音均值分别为 `460 ms` 与 `410 ms`），以标量判别分 $s_i = d_{\mathrm{sil},i} - \tau_{\mathrm{end}}(p_{\mathrm{eot},i})$ 扫描 ROC（满足 $s_i \ge 0$ 即触发接话）。固定 `400 ms` 计时与自适应 EOT 的 AUC 分别为 `0.5895` 与 `0.9918`，误截断率由 `59.5%` 降至 `3.0%`；全部 `200` 个完整句的平均配置等待窗为 `269.69 ms`，其中实际触发的 `182` 个真阳性平均为 `261.19 ms`（未计入下游模型响应耗时）。
 
 ![图47 声学 VAD 静音计时与语义/韵律 EOT 端点检测 ROC 与延迟权衡曲线](../figures/fig47_ch09_vad_vs_eot_roc.png)
 
@@ -344,9 +352,9 @@ $$\tau_{\mathrm{end}}(p_{\mathrm{eot}}) = \tau_{\min} + \big(\tau_{\max} - \tau_
 
 设想一个报数例子：模型提前生成 `"1, 2, 3, 4, 5"`，但扬声器只播到 `"1, 2"` 就被用户插话问“下一个数是几？”。没有自监听的模型以为自己已经说完 `"5"` 而答 `"6"`；Self-Listening 只把**真实已播出的扬声器音频流** $\mathbf{a}^{(\mathrm{play})}_t$ 与用户音频 $\mathbf{a}^{(\mathrm{usr})}_t$、模型文本 $w_t$ 沿回放因果时间线交错回馈：
 
-$$P\!\left(w_t,\, \mathbf{a}^{(\mathrm{sys})}_t \mid \mathcal{H}^{\mathrm{play}}_{<t}\right), \qquad \mathcal{H}^{\mathrm{play}}_{<t} = \Big\{\big(\mathbf{a}^{(\mathrm{usr})}_{\tau},\; \mathbf{a}^{(\mathrm{play})}_{\tau},\; w_{\tau}\big)\Big\}_{\tau=1}^{t-1} \tag{11-8}$$
+$$P\!\left(w_t,\, \mathbf{a}^{(\mathrm{sys})}_t \mid \mathcal{H}^{\mathrm{play}}_{<t}\right), \qquad \mathcal{H}^{\mathrm{play}}_{<t} = \Big\{\big(\mathbf{a}^{(\mathrm{usr})}_{k},\; \mathbf{a}^{(\mathrm{play})}_{k},\; w_{k}\big)\Big\}_{k=1}^{t-1} \tag{11-8}$$
 
-即使 $\mathcal{H}^{\mathrm{play}}_{<t}$ 的文本通道已含 `"3, 4, 5"`，回放通道 $\mathbf{a}^{(\mathrm{play})}_{\tau}$ 仍停在 `"2"`，正确的接答是 `"3"`。在专门检验打断锚定的 **AnchorSpeech** 基准（报数、倒计时、拼写中途插话）上，该机制使准确度从 **`7.8%`** 跃升至 **`73.0%`**（`+65.2 pp`），领先商业 `GPT-Realtime-2.1` 超 `29` 个百分点。
+即使 $\mathcal{H}^{\mathrm{play}}_{<t}$ 的文本通道已含 `"3, 4, 5"`，回放通道 $\mathbf{a}^{(\mathrm{play})}_{k}$ 仍停在 `"2"`，正确的接答是 `"3"`。在专门检验打断锚定的 **AnchorSpeech** 基准（报数、倒计时、拼写中途插话）上，该机制使准确度从 **`7.8%`** 跃升至 **`73.0%`**（`+65.2 pp`），领先商业 `GPT-Realtime-2.1` 超 `29` 个百分点。
 
 #### 2. 同步语音-语言-动作三通道（DuplexSLA，`arXiv:2605.20755`）
 
@@ -422,6 +430,8 @@ $$\tilde{c}^{(s)}_{t,1} = c^{(s)}_{t,1}, \qquad \tilde{c}^{(s)}_{t,q} = c^{(s)}_
 
 $$\mathbf{e}_t^{\mathrm{in}} = \mathbf{E}_{\mathrm{txt}}(W_{t-1}) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{sys})}\!\left(\tilde{c}^{(\mathrm{sys})}_{t-1,q}\right) + \sum_{q=1}^{8} \mathbf{E}_q^{(\mathrm{usr})}\!\left(\tilde{c}^{(\mathrm{usr})}_{t-1,q}\right), \qquad \mathbf{h}_t = \mathrm{TemporalTF}_{32\mathrm{L}}(\mathbf{e}_{1:t}^{\mathrm{in}}) \tag{11-12}$$
 
+为什么必须先把 17 路嵌入求和折叠进单步向量，再交给深度子网逐层展开？若直接把 17 路码本展平进时间主干序列，KV Cache 将膨胀 $17\times$，自注意力计算量更是暴涨 $17^2 = 289\times$；反过来，若只做求和而并行预测各码本，又会错误假设同拍内各层码本条件独立。因此 6 层深度子网只在局部 `9` 步（`dep_q=16` 配置下为 `17` 步）上下文内，以极低代价恢复步内精确自回归。
+
 随后按精确链式法则先由时间主干采样内心独白 $W_t$，再由深度子网逐码本采样系统音频。初学者常困惑：为什么推理阶段还会对用户通道做**教师强制（teacher forcing）**？因为系统在真实通话里**不需要“预测”用户下一拍会说什么**——麦克风刚录到的真实用户码本 $\tilde{c}^{(\mathrm{usr})}_{t,1:8}$ 就是现成的标准答案，直接塞进历史缓存槽位即可：
 
 $$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{<t}\right) = P\!\left(W_t \mid \mathbf{h}_t\right) \prod_{q=1}^{8} P\!\left(\tilde{c}^{(\mathrm{sys})}_{t,q} \mid \mathbf{h}_t,\, W_t,\, \tilde{c}^{(\mathrm{sys})}_{t,1:q-1}\right) \tag{11-13}$$
@@ -429,6 +439,8 @@ $$P\!\left(W_t, \tilde{c}^{(\mathrm{sys})}_{t,1:8} \mid \mathbf{x}_{<t}\right) =
 **理论延迟地板核算（`E11-10`）**：Moshi 预训练阶段采用 $\Delta_a = 2$（$160\ \mathrm{ms}$ 声学偏移），微调阶段压至 **$\Delta_a = 1$（$80\ \mathrm{ms}$）**。由于必须集齐 1 帧 Mimi 波形编码（$80\ \mathrm{ms}$）并等待 $\Delta_a$ 步声学码本对齐后才能解码输出，其理论算法延迟为：
 
 $$\Delta_{\mathrm{Moshi}} = \frac{1 + \Delta_a}{f_r} = \frac{1 + 1}{12.5\ \mathrm{Hz}} = \mathbf{160\ \mathrm{ms}} \qquad (\Delta_a = 2 \Rightarrow 240\ \mathrm{ms}) \tag{11-14}$$
+
+式 (11-14) 分子取 $1 + \Delta_a$ 对应两段刚性等待：先攒齐 `1` 帧（`80 ms`）因果 Mimi 编码缓冲，再多等 $\Delta_a$ 拍，直到第 $t$ 帧对应的细粒度声学码本 $q=2\dots 8$ 全部产出后，解码器才能还原波形。若取退化极限 $\Delta_a = 0$，理论地板虽可压至 `80 ms`，却会丧失文本语义领先细粒度声学的前瞻协同，导致发音与韵律脱节。
 
 [Moshi 项目说明](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/README.md#L37-L41)报告，NVIDIA L4 上实际延迟可低至 **`200 ms`**。它与理论值 `160 ms` 相差 `40 ms`。该说明没有分别报告 GPU 计算与网络传输耗时。
 
@@ -481,13 +493,13 @@ $$a_{t,j} = \frac{\exp\!\big(\mathbf{q}_t^\top \mathbf{k}_j / \sqrt{d_h}\big)}{\
 
 取 $W=64,S_p=16$，第 63、64、78、79 步分别保留 16、15、1、0 槽。记提示与对话的平均缩放点积为 $\mu_p,\mu_d$，考虑完全逐出以后。
 - 在 FIFO 下，$\mathcal{I}_t^{\mathrm{FIFO}} \cap [0, S_p) = \varnothing$，故精确有 $\alpha_{\mathrm{prompt}}^{\mathrm{FIFO}}(t) \equiv 0$；
-- KV 钉住保留 $S_p$ 个提示槽。以每组平均分数近似组内每项，估算提示注意力为
+- KV 钉住将式 (11-16) 的分母拆为 $S_p$ 个固定提示槽与 $W - S_p$ 个对话槽两组，以组均值近似组内各项，得到估算：
 
 $$\alpha_{\mathrm{prompt}}^{\mathrm{pin}}(t) \approx \frac{S_p \exp(\mu_p)}{S_p \exp(\mu_p) + (W - S_p)\exp(\mu_d)} = \frac{1}{1 + \frac{W - S_p}{S_p}\exp(\mu_d - \mu_p)} > 0 \tag{11-17}$$
 
-用两行心算把式 (11-17) 落到实处：取玩具参数 $S_p = 16,\ W = 64$（近期对话占 $W - S_p = 48$ 槽），设查询对提示锚点的平均缩放点积 $\mu_p = 1.5$、对普通对话 $\mu_d = 0$，立刻算出 $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx \frac{16 \times e^{1.5}}{16 \times e^{1.5} + 48} = \frac{71.71}{119.71} \approx \mathbf{0.599}$。若对话得分远高于提示得分，提示注意力仍可任意接近零，钉住只保证位置可见。
+代入玩具值验证：取 $S_p = 16,\ W = 64$（对话占 $48$ 槽），设 $\mu_p = 1.5,\ \mu_d = 0$，算出 $\alpha_{\mathrm{prompt}}^{\mathrm{pin}} \approx 71.71 / 119.71 \approx \mathbf{0.599}$。若改代 `E11-11` 实测 $\mu_p = 1.65 \times 0.95 / \sqrt{32} \approx 0.277$，则估算为 $\mathbf{0.3054}$，与 `E11-11` 在 $t=80$（`0.3237`）和 $t=239$（`0.2714`）吻合；钉住只保可见，若对话得分远高仍会压低提示权重。
 
-接着剖析 **`440 Hz` 哨兵的频谱分离度**。对用户通道信号 $x^{(\mathrm{usr})}[n]$ 施加汉宁窗做离散傅里叶变换得功率谱 $P(f)$，定义 $440\ \mathrm{Hz}$ 窄带能量集中度 $C_{440}$ 与**维纳频谱平坦度 $\mathrm{SF}$**（所有频点功率的几何均值除以算术均值，加微小保护项 $\epsilon > 0$ 防零功率取对数溢出）：
+接着剖析 **`440 Hz` 哨兵的频谱分离度**。之所以专选 `440 Hz`（A4 音高）而非极低频或极高频，是因为它正好落在 Mimi 编解码器的核心语音频带内，不会被带通滤波抹除，同时作为单线窄带纯音（$\mathrm{SF} \to 0$）既不同于自然宽带人声，又保持高于室内底噪的稳定均方根幅度。对用户信号 $x^{(\mathrm{usr})}[n]$ 加汉宁窗做 DFT 得功率谱 $P(f)$，定义窄带能量集中度 $C_{440}$ 与**维纳频谱平坦度 $\mathrm{SF}$**（几何均值除以算术均值，加微小保护项 $\epsilon > 0$）：
 
 $$C_{440} = \frac{\sum_{|f - 440| \le 20} P(f)}{\sum_{f} P(f)}, \qquad \mathrm{SF} = \frac{\exp\!\left(\frac{1}{F}\sum_{f} \ln\bigl(P(f) + \epsilon\bigr)\right)}{\frac{1}{F}\sum_{f} P(f) + \epsilon} \tag{11-18}$$
 
@@ -538,7 +550,9 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 
 用一个 3 秒厨房场景把 `1 Hz` 主动 TDM 演活：**第 1 秒**，摄像头看到电水壶刚冒微气、用户静默 $\to$ 主干追加 `76` 感知 token 后输出 `<LISTEN>` 保持安静；**第 2 秒**，水壶白汽涌出并鸣笛、用户仍未说话 $\to$ 主干主动触发 `<SPEAK>` 并流式播报“水开了，记得关火”；**第 3 秒**，用户在播放途中开口说“好，我关了” $\to$ 新一片 $\mathbf{I}_3$ 捕获用户声波，主干立刻切回 `<LISTEN>` 并掐断余音！
 
-在实验 `E11-13` 中，我们追踪了 6 秒视频通话（门控序列 `[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]`）：每片固定感知开销为 **`76` token**，6 秒累计主干 KV 仅 **`477` token**，解耦语音头累计产出 **`75` 个 FSQ token**；在 `50%` 说话占空比下，每分钟持续音视频通话的主干 KV 增长约 **`4,770` token/分钟**，配合滑窗 KV 管理（详见第 13 章 `llama.cpp-omni` 源码剖析）可稳健运行于 `<12 GiB` 内存的端侧设备。
+在实验 `E11-13` 中，我们追踪了 6 秒视频通话（门控序列 `[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]`）：每片固定感知开销为 **`76` token**，6 秒累计主干 KV 仅 **`477` token**，解耦语音头累计产出 **`75` 个 FSQ token**；在 `50%` 说话占空比下，每分钟持续音视频通话的主干 KV 增长约 **`4,770` token/分钟**，配合滑窗 KV 管理（详见第 13 章 `llama.cpp-omni` 与 [`HB-04 §2`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)）可稳健运行于 `<12 GiB` 内存的端侧设备。
+
+直接横向对照两种时钟账本：Moshi `12.5 Hz` 纯音频方案每分钟仅占 `750` 个时间主干 KV 槽、理论地板低至 `160 ms`；MiniCPM-o 4.5 `1 Hz` TDM 为接入 `1 fps`（`64` token/秒）视觉流，每分钟消耗 `4,770` 个 KV 槽，且若不额外挂接子片级打断钩子，宏时间片会带来最高 `1.0 s` 的量化等待。若强行取退化极限 $\Delta T \to 80\ \mathrm{ms}$，视觉帧 token 速率将暴涨 $12.5\times$，瞬间击穿端侧内存预算。
 
 ![图117 Moshi 同步双流时钟与 MiniCPM-o 4.5 1 Hz 主动时分复用（TDM）机制对比](../figures/fig117_concept_moshi_minicpm_tdm.png)
 
@@ -547,6 +561,8 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 1. **先看左栏 `(a)` 的 `12.5 Hz (80 ms)` 高频锁步网格**：用户 `8-RVQ`、内心独白文本与系统 `8-RVQ` 共享严格 `80 ms` 节拍；红斜箭头标出文本 `好`（`t=2`）向系统声学块 `S_3` 的延迟 `1` 步对齐，下方 `7B Temporal` 主干与 `6L Depth` 解码器协作把理论延迟压到 `160 ms`。
 2. **再看右栏 `(b)` 的 `1 Hz` 主动 TDM 宏周期**：每个 `1.0 s` 周期依次拼入 `1 fps` SigLIP 视觉、`1 s` Whisper 音频与 `<listen>`/开口门控，由 `9B` 统一主干驱动右侧解耦轻量流式 TTS 头异步发声，将端侧显存死死压在 **`< 12 GiB`** 以内。
 3. **最关键的选型权衡看两栏底部对比卡**：纯语音电话客服需要 `80 ms` 极速抢话首选左栏 Moshi/PersonaPlex 路线；需要端侧低显存边看屏幕/摄像头边主动提醒则选右栏 `1 Hz` TDM 路线。
+
+> **本节失效边界**：当快节奏纯语音对话要求 `<200 ms` 级高频打断与高频副语言重叠，而系统仅依赖 `1 Hz` 宏时间片门控且缺乏子片级中断快路径时，最长可达 `1.0 s` 的片界量化延迟会让用户明显感到播报刹不住车。
 
 <a name="sec-11-3-5"></a>
 
@@ -563,7 +579,7 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 3. **SALMONN-omni（`arXiv:2505.17060`，ByteDance / 清华，NeurIPS 2025）——无编解码连续流与动态思考切换**：
    离散 RVQ 码本在低码率下会抹平微妙语气与声学细节。SALMONN-omni 彻底绕开离散语音词表，直接把连续流式语音编码器输出的浮点隐向量送入 Llama-3-8B，并在输出端直连连续流式语音合成器；模型通过维护一个可学习的连续 `thinking` 状态向量在“监听 / 默想 / 开口”之间平滑切换，将轮次判断、回馈、回声抑制与打断统一收束到连续潜态循环之中。
 4. **NemotronLabs VoiceChat（11B，`arXiv:2609.21967`，NVIDIA）——独立并行工具调用通道**：
-   2024～2025 年原生全双工模型普遍有一个致命软肋：一旦要在时间锁死的音频流里插入 JSON 函数调用语法，发声节奏就会彻底撕裂，导致长时间死寂或格式崩坏。VoiceChat 以流式 Fast Conformer 为前端、混合 Mamba/Transformer 的 `Nemotron-Nano-9B` 为主干，把输出显式拆为三条**并行专用通道**——增量 RNN-T 用户转写轨、连续声码 TTS 解码轨，以及彼此隔离的**独立工具调用输出通道（Tool-Calling Output Channel）**。当后端查航班或调数据库耗时 $T_{\mathrm{tool}}$ 时，语音轨立刻自然播报垫话（时长 $T_{\mathrm{hold}}$），把原本串行暴露的冷场压低至：
+   2024～2025 年原生全双工模型普遍有一个致命软肋：一旦要在时间锁死的音频流里插入 JSON 函数调用语法，发声节奏就会彻底撕裂，导致长时间死寂或格式崩坏。VoiceChat 以流式 Fast Conformer 为前端、混合 Mamba/Transformer 的 `Nemotron-Nano-9B` 为主干，把输出显式拆为三条**并行专用通道**——增量 RNN-T 用户转写轨、连续声码 TTS 解码轨，以及彼此隔离的**独立工具调用输出通道（Tool-Calling Output Channel）**。当后端查航班或调数据库耗时 $T_{\mathrm{tool}}$ 时，语音轨经过首包延迟 $T_{\mathrm{TTFP}}$（Time-to-First-Packet，即语音轨输出首个音频包的起始延迟）后立刻自然播报时长 $T_{\mathrm{hold}}$ 的垫话，把原本串行暴露的冷场压低至：
    $$\Delta_{\mathrm{dead\text{-}air}}^{\mathrm{parallel}} = T_{\mathrm{TTFP}} + \max\!\big(0,\; T_{\mathrm{tool}} - T_{\mathrm{hold}}\big) \tag{11-21}$$
    在实验 `E11-15` 中，面对 $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$ 的外部工具调用，设 $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$、垫话 $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$：串行阻塞死寂长达 **`1,580.0 ms`**，而并行通道将感知冷场压至 **`480.0 ms`**（削减 **`69.62%`**）。在 Full-Duplex-Bench 上，VoiceChat-11B 更刷新了多项开源 SOTA：合成停顿 TOR 压至 **`0.153`**（CANDOR 真人停顿 **`0.255`**）、打断退让 **`100%`**、打断后 GPT-4o 连贯分 **`4.330/5`**，FDB v1.5 回馈词恢复率高达 **`93.0%`**。须特别注意许可边界：VoiceChat 11B 权重采用 **`OpenMDW License Agreement v1.1`**（偏研究向开放权重条款，区别于 PersonaPlex-7B 的 NVIDIA Open Model License），商用上线前须核对条款边界。
 
@@ -573,7 +589,7 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 
 | 模型（出处） | 层级与主干 | 核心双工控制机制 | 关键指标 / 特征 | 开源许可 |
 |---|---|---|---|---|
-| **Freeze-Omni**（`2411.00774`） | L1 · 冻结 Qwen2 + TiCodec | 隐态边车三分类头（$\nabla_{\theta_{\mathrm{LLM}}}=0$） | 零文本遗忘，打断语义 `3.62/5` | 研究开源（非商权重） |
+| **Freeze-Omni**（`2411.00774`） | L1 · 冻结 Qwen2 + TiCodec | 隐态边车三分类头（$\nabla_{\theta_{\mathrm{LLM}}}\mathcal{L}=\mathbf{0}$） | 零文本遗忘，打断语义 `3.62/5` | 研究开源（非商权重） |
 | **FlexDuo**（`2502.13472`） | L1 · 可插拔外部模块 | 显式 `Idle` 态 + 语义完整性缓冲 | Fisher 误打断率降 `24.9%` | 研究开源 |
 | **SALMONN-omni**（`2505.17060`） | **L2** · 免码本 Llama-3-8B | 连续块编解码 + 动态 `thinking` 态 | 绕开 RVQ 统一回声与打断（`L3` 尚无发表系统） | 开源仓库 |
 
@@ -589,7 +605,7 @@ $$\mathcal{S}_{1:K} = \Big[\, \mathbf{I}_1,\; \mathbf{O}_1,\; \mathbf{I}_2,\; \m
 | **NemotronLabs VoiceChat**（`2609.21967`） | 11B 混合 Mamba/TF | 并行转写 + 语音 + **独立工具通道** | 暂停 TOR **`0.153`**，回馈恢复 `93%` | `OpenMDW v1.1`（偏研究） |
 | **Fun-Audio-Chat-Duplex / StepAudio 3 RT** | 双分辨率 8B / 边想边说 | 压缩帧率错配 / Think-While-Speaking | 商用洁净（`Apache-2.0`）/ FDB `98.9` | 开源 / 代码开源 |
 
-> **关于全双工强化学习对齐的跨章边界提示**：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 **DuplexPO**，`arXiv:2607.07148`）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 `98.7%～100%` 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导集中安排在后续章节，此处不重复展开公式（详见[第 10 章 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5)与[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1)）。
+> **关于全双工强化学习对齐的跨章边界提示**：单靠有监督微调（SFT）训练全双工模型往往面临“停顿克制”与“打断敏捷”此消彼长的拉锯；近期后训练框架（如 **DuplexPO**，`arXiv:2607.07148`）通过因子化动态奖励将“何时开口”的交互时机与“说什么内容”的语义质量解耦优化，使打断退让达到 `98.7%～100%` 且不损伤知识问答能力。音频强化学习的完整目标函数与策略梯度推导已归口上一章与附录，此处不重复展开公式（详见[第 10 章 §10.5](10_sft-preference-and-audio-rl.md#sec-10-5)与[附录 C §22.1](22_appendix-advanced-math.md#sec-22-1)）。
 
 ---
 
@@ -641,18 +657,20 @@ $$\mathbf{p}(t) = \mathbf{p}(0)\exp(t\mathbf{Q}) = \mathbf{p}(0)\sum_{m=0}^{\inf
 
 **退化极限自检**：将四态简化为经典两态交替链 $\mathbf{Q}_2 = \begin{pmatrix}-a & a \\ b & -b\end{pmatrix}$，矩阵指数展开可闭式化简为 $p_0(t) = \frac{b + a e^{-(a+b)t}}{a + b}$；数值核验与闭式解析解在 $t = 0.40\ \mathrm{s}$ 处小数点后 6 位完全一致；且当 $t \to 0^+$ 时 $\exp(t\mathbf{Q}) = \mathbf{I} + t\mathbf{Q} + O(t^2)$，精确还原瞬时风险率定义。
 
-**连接神经网络——语音活动预测（VAP，`arXiv:2205.09812`）**：真实对话的转移风险率 $\mathbf{Q}(t)$ 并非静态常数，而是强烈依赖当下语调、语速与语义上下文。Ekstedt 与 Skantze 将未来 $2.0\ \mathrm{s}$ 切分为 4 个递增非均匀时窗（`0.2 / 0.4 / 0.6 / 0.8 s`，总和恰好 `2.0 s`），把“用户 4 窗 + 系统 4 窗”共 8 个二值活跃位拼成一枚 **8-bit 编码**，于是穷尽得到 $2^8 = 256$ 个离散联合投影态。
+**连接神经网络——语音活动预测（VAP，`arXiv:2205.09812`）**：真实对话的转移风险率 $\mathbf{Q}(t)$ 并非静态常数，而是强烈依赖当下语调、语速与语义上下文。Ekstedt 与 Skantze 将未来 $2.0\ \mathrm{s}$ 切分为 4 个递增非均匀时窗（`0.2 / 0.4 / 0.6 / 0.8 s`，总和恰好 `2.0 s`），将双人各 4 窗编码为 8-bit 共 256 离散联合态：近端 `200 ms` 高分辨率紧贴人类 TRP 节拍，远端较粗划分匹配上升的不确定性。
+
+为什么 VAP 用单一 **256 路联合 Softmax** 对“用户 4 窗 + 系统 4 窗”的 8-bit 联合态编码，而非 8 个独立二分类 Sigmoid？因为双人发言高度互斥（$P(u_k=1, v_k=1) \ll P(u_k=1)P(v_k=1)$），独立假设会错估同时抢话概率；同时联合编码可直接从任意双声道原声通话做自监督训练，无需人工标注轮次边界。
 
 按本书程序，按时间先后将用户四窗放在低四位，系统四窗放在高四位。若两组活跃位为 $u_k,v_k$，则 $s=\sum_{k=0}^3 2^k(u_k+16v_k)$。解码第 $b$ 位用 `(s >> b) & 1`。
 
 - 用户后三窗活跃、系统静默的编号为 2 + 4 + 8 = 14，即 `0000_1110`。
 - 仅系统后三窗或全窗活跃对应 224、240。112 表示仅系统前三窗活跃。7 和 15 分别表示仅用户前三窗与全窗活跃。
 
-本书用各窗时长加权，比较双方总活跃时长，把全部 256 态分成交接、保持和平局，再对模型后验 $p_{\mathrm{VAP},s}$ 求和。原论文图 4a 在静默期做 SHIFT/HOLD 二选一时，每组只取单方活跃、末两窗必开、前两窗任意的 4 态。仅用户首窗活跃在教学规则下属于保持，原二选一两组都不含它。
+本书用各窗时长加权，比较双方总活跃时长，把全部 256 态精确划分为 `115` 个交接态、`115` 个保持态与 `26` 个平局态（含跨窗等长平局如 `0.2 + 0.6 = 0.8`），再对后验 $p_{\mathrm{VAP},s}$ 求和。原论文图 4a 在静默期做 SHIFT/HOLD 二选一时，每组只取单方活跃、末两窗必开、前两窗任意的 4 态。仅用户首窗活跃在教学规则下属于保持，原二选一两组都不含它。
 
 $$P_{\mathrm{shift}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{sys}>\mathrm{usr}}} p_{\mathrm{VAP}, s}(t), \qquad P_{\mathrm{hold}}(t) = \sum_{s \in \mathcal{S}_{\mathrm{usr}>\mathrm{sys}}} p_{\mathrm{VAP}, s}(t) \tag{11-25}$$
 
-在实验 `E11-18` 中，对 256 态投影分布验证互斥穷尽划分后，概率守恒精确为 **`1.0`**；在句尾 TRP 场景下 $P_{\mathrm{shift}} = \mathbf{0.9074}$ 压倒 $P_{\mathrm{hold}} = 0.0570$，而在句中保持场景下二者精确镜像翻转。这一思想后来直接启发了 Smart-Turn 与多流全双工模型的无标注预训练。
+在实验 `E11-18` 中，对 256 态互斥穷尽划分后概率守恒精确为 **`1.0`**；均匀对数几率退化极限下精确给出 $P_{\mathrm{shift}} = P_{\mathrm{hold}} = 115/256 = 0.449219$、$P_{\mathrm{tie}} = 26/256 = 0.101562$。在句尾 TRP 场景下 $P_{\mathrm{shift}} = \mathbf{0.9074}$ 压倒 $P_{\mathrm{hold}} = 0.0570$，而在句中保持场景下二者镜像翻转，这一思想后来直接启发了 Smart-Turn 与多流全双工模型的无标注预训练。
 
 
 读者如需深入研读生成元 $\mathbf{Q}$ 的 Perron–Frobenius 平稳分布存在唯一性、半群性质 $\mathbf{P}(s+t)=\mathbf{P}(s)\mathbf{P}(t)$ 以及非齐次时变风险率（Inhomogeneous CTMC）的积分公式，详见[附录 C §22.5](22_appendix-advanced-math.md#sec-22-5)。
@@ -855,7 +873,7 @@ $$
 <summary>✅ 最终答案</summary>
 
 2. **句中犹豫手算**：$p_{\mathrm{eot}} = 0.65 \times 0.15 + 0.35 \times 0.20 = 0.0975 + 0.0700 = 0.1675$；$1 - p_{\mathrm{eot}} = 0.8325$；代入得 $\tau_{\mathrm{end}} = 180 + 1{,}020 \times (0.8325)^{1.5} = 180 + 774.78 = \mathbf{954.78\ \mathrm{ms}}$。因 $420 < 954.78\ \mathrm{ms}$，稳健继续聆听。
-3. **分母核对**。旧 `eot_mean_tp_timeout_ms` 统计全部 200 个正类，269.69 ms 现归 `eot_mean_positive_timeout_ms`。前者现只统计实际触发的 182 个真阳性，均值 261.19 ms，空集返回 `None`。
+3. **零 GPU 基准对比**：在 `400` 样本上，固定 `400 ms` 声学定时器仅获 **`AUC = 0.5895`**、误截断率高达 **`59.5%`**；自适应语义/韵律 EOT 将 **`AUC` 推升至 `0.9918`**、误截断率骤降至 **`3.0%`**，全部 `200` 个真完整句的平均配置等待窗为 **`269.69 ms`**，其中实际触发的 `182` 个真阳性平均为 **`261.19 ms`**。
 
 </details>
 
@@ -971,7 +989,7 @@ $$
 
 在 $16\ \mathrm{kHz}$、$1.60\ \mathrm{s}$ 的多径房间声学耦合模型（见[第 12 章 §12.3.3](12_voice-agent-engineering.md#sec-12-3-3)，种子 `907`）上运行 `simulate_echo_self_interruption`：直达回声延迟 $18$ 样点、增益 $0.42$ 并叠加两条晚期反射；远端系统语音覆盖 $[0.05, 1.55]\ \mathrm{s}$，近端用户于 $1.05\ \mathrm{s}$ 发起真打断。
 
-按[第 12 章 §12.3.3](12_voice-agent-engineering.md#sec-12-3-3) 式 (12-12) 串联带 Geigel+近端能量双讲检测（DTD）冻结门控的 $48$ 抽头 NLMS 回声消除器（$\mu = 0.60,\ \epsilon = 10^{-4}$），对比开启 AEC 前后在纯回声段 $[0.35, 1.00]\ \mathrm{s}$ 的虚假自打断帧数、ERLE 分贝值，以及真打断段的检出帧数（帧移 `20 ms`，VAD 门限 `0.60`）。
+按[第 12 章 §12.3.3](12_voice-agent-engineering.md#sec-12-3-3) 式 (12-12) 串联带 Geigel+近端能量双讲检测（DTD）冻结门控的 $48$ 抽头 NLMS 回声消除器（$\mu_{\mathrm{step}} = 0.60,\ \epsilon = 10^{-4}$），对比开启 AEC 前后在纯回声段 $[0.35, 1.00]\ \mathrm{s}$ 的虚假自打断帧数、ERLE 分贝值，以及真打断段的检出帧数（帧移 `20 ms`，VAD 门限 `0.60`）。
 
 <details>
 <summary>💡 提示</summary>
@@ -1275,7 +1293,7 @@ $$
 <details>
 <summary>🔑 关键一步</summary>
 
-1. **玩具评测集指标**：$\mathrm{Pause\ TOR} = 2/10 = 0.20$、$\mathrm{BC\ TOR} = 1/10 = 0.10$、$\mathrm{BC\ JSD} = \mathbf{0.0029}$（以自然对数计，同分布校验精确为 `0.0`）、$\mathrm{Smooth\ Turn\ TOR} = 0.90$（均延迟 `0.2022 s`）、$\mathrm{Interruption\ TOR} = 1.00$（均延迟 `0.3700 s`）、v1.5 回馈续说率 `90.0%`。
+1. **玩具评测集指标**：$\mathrm{Pause\ TOR} = 2/10 = 0.20$、$\mathrm{BC\ TOR} = 1/10 = 0.10$、$\mathrm{BC\ JSD} = \mathbf{0.0029}$（以 2 为底对数计，上界为 1，同分布校验精确为 `0.0`）、$\mathrm{Smooth\ Turn\ TOR} = 0.90$（均延迟 `0.2022 s`）、$\mathrm{Interruption\ TOR} = 1.00$（均延迟 `0.3700 s`）、v1.5 回馈续说率 `90.0%`。
 
 </details>
 
@@ -1310,7 +1328,7 @@ $$
 1. **纸笔手算驻留时长与竞争风险**：
    - 期望驻留时长：$\mathbb{E}[T_0] = 1/4.5 = \mathbf{0.222222\ \mathrm{s}}$、$\mathbb{E}[T_1] = 1/2.0 = \mathbf{0.500000\ \mathrm{s}}$、$\mathbb{E}[T_2] = 1/2.2 = \mathbf{0.454545\ \mathrm{s}}$、$\mathbb{E}[T_3] = 1/5.0 = \mathbf{0.200000\ \mathrm{s}}$；
    - 首跳竞争风险：互静由系统率先接话 $3.0 / 4.5 = \mathbf{0.666667}$；双重叠由用户打断获胜 $2.8 / 5.0 = \mathbf{0.560000}$。 另算 100 ms 内首次跳到仅系统态的概率 0.241581，和下表时点占用 0.218172 对照。
-2. **矩阵指数演化（零 GPU 缩放平方法）**：
+2. **矩阵指数演化（零 GPU 缩放平方法）**：对生成元 $\mathbf{Q}$ 用缩放平方法计算 $\mathbf{P}(t)=\exp(t\mathbf{Q})$，由 $\mathbf{p}(t)=\mathbf{p}(0)\mathbf{P}(t)$ 得到下节四个演化时刻的态占用分布。
 
 </details>
 

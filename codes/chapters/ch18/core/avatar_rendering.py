@@ -1,12 +1,12 @@
 """Chapter 18 core sub-module 2: Avatar rendering stability, barge-in & AV perception.
 
-Textbook anchor: Chapter 18 §18.2.2–17.2.4 (Eq. 18-8..17-11) & §18.3 (Eq. 18-12..17-14)
+Textbook anchor: Chapter 18 §18.2.2–18.2.4 (Eq. 18-8..18-11) & §18.3 (Eq. 18-12..18-14)
   - §18.2.2: Long-horizon AR error random-walk drift vs. Dual-Anchor Temporal Forcing
-    stationary variance bound (Eq. 18-8..17-10)
+    stationary variance bound (Eq. 18-8..18-10)
   - §18.2.4: Full-duplex barge-in speaking-to-listening motion cross-fade (Eq. 18-11) and
     causal prosody-driven dyadic backchannel listener head-nodding
   - §18.3.1: Multi-face Active Speaker Detection (ASD) Bayesian log-odds fusion (Eq. 18-12)
-  - §18.3.2: Audio-Visual ASR noise resilience and homophene viseme ambiguity floor (Eq. 18-13..17-14)
+  - §18.3.2: Audio-Visual ASR noise resilience and homophene viseme ambiguity floor (Eq. 18-13..18-14)
 
 Epistemic classification:
   - [Exact Algorithm]: barge_in_motion_crossfade, av_asd_fusion_score

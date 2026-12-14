@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../research/04_serving_edge_and_voice_agents.md) ｜ **English**
 
-> **Handbook Scope**: Companion to Chapters 9, 10, and 12, organized in four progressive steps—**20-line Hello-World & flag red lines → core upstream source anatomies (`MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`) → cloud serving & heterogeneous quantization recipes → postponed edge-runtime catalog & Voice Agent blueprints**—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.
+> **Handbook Scope**: Companion to Chapters 11–13, organized in four progressive steps—**20-line Hello-World & flag red lines → core upstream source anatomies (`MiniCPM-o 4.5`, `llama.cpp-omni`, `Gander`) → cloud serving & heterogeneous quantization recipes → postponed edge-runtime catalog & Voice Agent blueprints**—guiding you from a local streaming endpoint to a sub-400 ms WebRTC + MCP voice agent.
 >
 > **Evidence Badges**: Tagged per [`README.md`](README.md) with **`[A-Source Verified]`**, **`[B-Official Docs & Paper]`**, and **`[C-Isolated GPU Recipe]`**; all upstream repositories and licenses match [`SOURCES.lock.json`](../SOURCES.lock.json). For an end-to-end sub-400 ms WebRTC + MCP production build, see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
 
@@ -226,6 +226,8 @@ void kv_cache_slide_window_anatomy(llama_memory_t mem, int n_keep, int &n_past, 
 }
 ```
 
+> **Architecture & Unit-Boundary Limits**: `llama_memory_seq_rm` plus `llama_memory_seq_add(-n_discard)` applies only to pure RoPE attention backbones (such as Qwen3-8B) and breaks on hybrid linear-attention/SSM layers (such as Qwen3.5-Omni's 3:1 Gated DeltaNet). Eviction spans must also align strictly to whole `<unit>...</unit>` boundaries so modal delimiters are never orphaned.
+
 ### 3.3 CoreML / ANE Vision Offload & Local Build Recipe (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)
 
 Verified in `tools/omni/CMakeLists.txt` and `tools/omni/coreml/omni_coreml.mm`, building on macOS with `-DENABLE_COREML=ON` links `Foundation`, `CoreML`, and `Accelerate` (`-fobjc-arc`) to offload FP16 vision `.mlmodelc` (`coreml_minicpmo45_vit_all_f16`) onto the Apple Neural Engine.
@@ -301,6 +303,8 @@ class TaskLedgerAnatomy:
         return spoken_text
 ```
 
+In production, `TaskLedger` guards delivery not only with `generation` equality, but also with missing-key and terminal tombstone checks (`status != "running"`) so late callbacks from cancelled or resolved tasks can never leak into live speech.
+
 Responsibilities across the 26 Python runtime modules split cleanly as follows:
 
 | Source Module | Verified Scale & Key Classes | Core Voice Agent Failure Solved |
@@ -324,7 +328,7 @@ python -m gander_runtime.gateway --thinker 127.0.0.1:9001 --talker 127.0.0.1:900
 
 ### 4.3 2026 Neural Full-Duplex, Speculative Listening & Acoustic Front-End Recipes (`[B-Official Docs & Paper]`)
 
-Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and zero-retraining acceleration (formal equations in Chapters 9 and 12):
+Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic front-ends achieved major gains in visual coupling, non-blocking tool streams, playback anchoring, and zero-retraining acceleration (formal equations in Chapters 11 and 13):
 
 | System / Mechanism & Paper | Repo / License Boundary | Core Architecture & Measured Metrics | Engineering Takeaways |
 | :--- | :--- | :--- | :--- |
@@ -341,7 +345,7 @@ Beyond 1 Hz unit-slicing, 2025–2026 neural full-duplex models and acoustic fro
 
 ## 5. Cloud Serving Engines, Flow Distillation & Heterogeneous Quantization CLI (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
-Roofline bandwidth modeling and SQNR theory live in Chapter 13 `§13.1–12.4` and [Handbook 06](06_benchmarks_errata_and_licenses.md). This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.
+Roofline bandwidth modeling and SQNR theory live in Chapter 13 `§13.1–13.4` and [Handbook 06](06_benchmarks_errata_and_licenses.md). This section concentrates on five cloud serving engines, runnable launch and quantization commands, and few-step flow distillation pointers.
 
 ### 5.1 Five Production Cloud Serving Engines & Launch Recipes (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -367,6 +371,8 @@ CUDA_VISIBLE_DEVICES=1 vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
   --omni --stage-id 1 --headless \
   --omni-master-address 127.0.0.1 --omni-master-port 26000
 ```
+
+> **VRAM Sizing & `OmniConnector` Note**: `Qwen3-Omni-30B-A3B` Stage 0 BF16 weights alone occupy ~61 GiB, requiring `>= 80 GiB` VRAM per GPU unless you add `--quantization fp8` or shard with tensor parallelism. Production disaggregated deployments should also pin `OmniConnector` transport explicitly via `--stage-configs-path` (SHM intra-node vs. NCCL inter-node) and warm up Talker CUDA Graphs before admitting live sessions.
 
 ### 5.2 Heterogeneous Quantization Rules, CLI Recipes & Few-Step Flow Distillation Anchors (`[B-Official Docs & Paper]` / `[C-Isolated GPU Recipe]`)
 
@@ -569,6 +575,8 @@ if __name__ == "__main__":
     agents.cli.run_app(server)
 ```
 
+> **Competing Turn-Detector Warning**: `openai.realtime.RealtimeModel()` enables server-side audio VAD by default, whereas `MultilingualModel()` is a **text-based** EOT detector that requires live STT transcripts. Combining both without coordinating `RealtimeModel(turn_detection=...)` or enabling `input_audio_transcription` causes competing triggers or silent fallback to raw VAD; pair `MultilingualModel()` with a cascaded STT+LLM+TTS pipeline, or explicitly configure server-side `turn_detection` on `RealtimeModel`.
+
 #### Blueprint B: 100% Permissive (BSD-2-Clause + MIT) Pipecat + Smart-Turn v3
 
 The frame flow below follows seven clear stages: `WebRTC input -> fast Silero silence candidate (0.2 s) -> Deepgram STT -> user_agg + Smart-Turn v3 semantic stop -> LLM -> Cartesia TTS -> WebRTC output -> assistant_agg`:
@@ -625,7 +633,7 @@ async def main(room_url: str, token: str):
         OpenAILLMService(api_key=os.getenv("OPENAI_API_KEY"), model="gpt-4o-mini"),
         CartesiaTTSService(api_key=os.getenv("CARTESIA_API_KEY"), voice_id="79a125e8-cd45-4c13-8a67-188112f4dd22"),
         transport.output(),    # Stream 20 ms audio frames over WebRTC (flushes instantly on barge-in)
-        agg.assistant(),       # Record assistant turns only after playback to prevent phantom context
+        agg.assistant(),       # Log assistant turns downstream; pair with client played_ms rollback to avoid phantom context
     ])
     task = PipelineTask(pipeline, PipelineParams(allow_interruptions=True, enable_metrics=True))
     await PipelineRunner().run(task)
@@ -634,6 +642,8 @@ async def main(room_url: str, token: str):
 if __name__ == "__main__":
     asyncio.run(main(os.environ["DAILY_ROOM_URL"], os.environ["DAILY_TOKEN"]))
 ```
+
+> **Phantom-Context Boundary**: At fast TTS synthesis speeds (`RTF ~ 0.1`), placing `agg.assistant()` after `transport.output()` alone does not eliminate phantom context because outbound WebRTC playout queues still buffer 1–3 s of unplayed audio frames. Pair it with client-reported `played_ms` truncation and generation fencing as detailed in [`HB-07`](07_capstone_voice_agent_and_omni_sft.md) §2.2–§2.3.
 
 #### Blueprint C: `Kyutai Unmute` (Low-Latency Voice Shell for Any Text LLM)
 
@@ -789,4 +799,4 @@ async def test_barge_in_backchannel_and_generation_fence():
 - Voice Agent latency waterfalls, client acoustic traps, cost economics, and 4-tier QA specs: see Chapter 12 (`12_voice-agent-engineering.md`) and [Handbook 06: Benchmarks, Errata & Licenses](06_benchmarks_errata_and_licenses.md).
 - Streaming Serving Roofline, few-step flow distillation, and heterogeneous quantization proofs: see Chapter 13 (`13_streaming-serving-edge.md`).
 - End-to-end sub-400 ms WebRTC + MCP + dual-channel forensics build: see [Handbook 07: Workshop 1](07_capstone_voice_agent_and_omni_sft.md).
-- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E09`, `E10`, `E12`).
+- Zero-GPU interactive barge-in and heterogeneous quantization labs: see [Handbook 05: Exercises, Audio & Labs](05_exercises_audio_and_labs.md) (Labs 4 and 6; exercise sets `E11`, `E12`, `E13`).

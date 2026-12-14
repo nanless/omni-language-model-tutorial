@@ -8,7 +8,7 @@ Textbook Anchors:
 - Ch 06 §6.2.3, Eq. (6-11)–(6-12): Closed-form curved GMM marginal velocity & Euler/Midpoint ODE [Exact Algorithm]
 - Ch 06 §6.2.3, Eq. (6-13)–(6-14): F5-TTS Sway Sampling grid & strict monotonicity bound [Exact Algorithm]
 - Ch 06 §6.2.3, Eq. (6-15)–(6-16): CFG & MegaTTS 3 multi-condition CFG [Exact Algorithm] & overshoot probe [Mechanistic Toy]
-- Ch 06 §6.2.4 (E06-09): MaskGCT iterative cosine vs. linear unmasking schedule [Exact Algorithm]
+- Ch 06 §6.2.3 (E06-09): MaskGCT iterative cosine vs. linear unmasking schedule [Exact Algorithm]
 - Ch 06 §6.3.2 (E06-10): Pre-TTS Markdown/URL/NSW hygiene sanitizer [Mechanistic Toy]
 - Ch 06 §6.3.3, Eq. (6-17): Decoding-time forbidden_tokens masking & exact renormalization [Exact Algorithm]
 - Ch 06 §6.3.3, Eq. (6-18): Mandarin polyphone rules [Mechanistic Toy] & g2pW candidate softmax [Exact Algorithm]
@@ -394,7 +394,7 @@ def maskgct_iterative_unmask_schedule(
 ) -> dict:
     """[Exact Algorithm] Conceptual MaskGCT (arXiv:2409.00750) parallel mask-and-predict unmasking schedule.
 
-    Textbook anchor: Ch 06 §6.2.4 (E06-09).
+    Textbook anchor: Ch 06 §6.2.3 (E06-09).
     At round r = 1..R, remaining masked fraction follows:
       cosine:  gamma(r/R) = cos(pi * r / (2 * R))
       linear:  gamma(r/R) = 1 - r / R

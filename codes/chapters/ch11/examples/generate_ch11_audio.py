@@ -499,14 +499,14 @@ def main(argv: list[str] | None = None) -> int:
         try:
             check_audio(args.output_dir)
         except ValueError as exc:
-            print(f"[FAIL] ch09 audio check failed: {exc}", file=sys.stderr)
+            print(f"[FAIL] ch11 audio check failed: {exc}", file=sys.stderr)
             return 1
         print(f"[OK] Verified {len(EXPECTED_WAVS)} stereo WAV files and {MANIFEST_NAME} in {args.output_dir}")
         return 0
 
     manifest = generate_audio(args.output_dir)
     print(f"[OK] Generated {len(manifest['files'])} stereo WAV files + {MANIFEST_NAME} in {args.output_dir}")
-    print(f"  NLMS AEC ERLE (ch09_09): {manifest['aec_diagnostics']['nlms_erle_db']:.2f} dB")
+    print(f"  NLMS AEC ERLE (ch11_09): {manifest['aec_diagnostics']['nlms_erle_db']:.2f} dB")
     for item in manifest["files"]:
         print(
             f"  {item['filename']:<40} gain={item['export_gain']:.4f} "

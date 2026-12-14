@@ -137,6 +137,8 @@ def fsq_forward_anatomy(z_e: torch.Tensor, levels: tuple[int, ...] = (4,) * 8):
 
 This 15-line kernel explains two major engineering advantages of FSQ: first, with no nearest-neighbor lookup or learned embeddings, **VQ codebook collapse is impossible**; second, because NeuCodec's eight axes quantize independently, single-bit channel errors perturb only a subset of coordinates, conferring natural transmission robustness.
 
+Watch two subtle implementation details when bridging across repos: first, the `strides = ...flip(0)` line packs digits big-endian, whereas `neucodec` and `vector-quantize-pytorch` pack **little-endian** via `cumprod([1, *levels[:-1]])`—unpacking NeuCodec IDs with a big-endian stride silently reverses all eight coordinates. Second, for even `L=4`, `torch.round(0 + 1.5)` applies round-half-to-even (`-> 2`), creating a zero-point asymmetry unless you match the Mentzer et al. even-level offset and contraction convention.
+
 ### 2.3 Cross-Repo Tensor Axis Bridging & Silent Transposition Failure Demo (`N9`)
 
 Open-source repositories split sharply on discrete codebook axis order. Before looking at the full adapter, examine a 10-line failure demo: a 2.0 s clip encoded by Mimi produces `(1, 8, 25)`, whereas a downstream consumer expects time-major `(B, T, Q)` and transposes it to `(1, 25, 8)`—passing it back unchecked into a `(B, Q, T)` decoder silently corrupts the audio:
@@ -232,6 +234,10 @@ def to_canonical_bqt(
         codes = codes.unsqueeze(0).unsqueeze(0)
     elif codes.ndim == 2:
         if expected_q == 1:
+            if codes.shape[0] != 1 and codes.shape[1] == 1:
+                raise ValueError(
+                    f"Ambiguous 2D single-codebook shape {tuple(codes.shape)} for (B, T)/(T, Q); pass explicit src_layout='BT' or 'TQ'"
+                )
             codes = codes.unsqueeze(1)
         elif codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
@@ -244,15 +250,27 @@ def to_canonical_bqt(
         else:
             raise ValueError(f"Cannot disambiguate 2D shape {tuple(codes.shape)} (expected_q={expected_q})")
     elif codes.ndim == 3:
-        if codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
+        if expected_q > 1 and codes.shape[0] == expected_q and codes.shape[1] == expected_q:
+            raise ValueError(
+                f"Ambiguous 3D shape {tuple(codes.shape)} for (B, Q, T)/(Q, B, T); pass explicit src_layout='BQT' or 'QBT'"
+            )
+        elif expected_q > 1 and codes.shape[-2] == expected_q and codes.shape[-1] == expected_q:
             raise ValueError(
                 f"Ambiguous square 3D shape {tuple(codes.shape)} for (B, Q, T)/(B, T, Q); pass explicit src_layout"
+            )
+        elif expected_q > 1 and codes.shape[0] == expected_q and codes.shape[2] == expected_q:
+            raise ValueError(
+                f"Ambiguous 3D shape {tuple(codes.shape)} for (Q, B, T)/(B, T, Q); pass explicit src_layout='QBT' or 'BTQ'"
             )
         elif codes.shape[1] == expected_q:
             pass
         elif codes.shape[2] == expected_q:
             codes = codes.transpose(1, 2).contiguous()
         else:
+            if codes.shape[0] == expected_q:
+                raise ValueError(
+                    f"3D shape {tuple(codes.shape)} matches expected_q={expected_q} on axis 0; pass explicit src_layout='QBT' for (Q, B, T)"
+                )
             raise ValueError(f"3D shape {tuple(codes.shape)} lacks codebook axis expected_q={expected_q}")
     else:
         raise ValueError(f"Only 1D-3D discrete code tensors are supported, got {codes.ndim}D")
@@ -330,6 +348,8 @@ with torch.no_grad():
         print(f"[Mimi n_q={n_q}] codes={tuple(codes.shape)}, bitrate={bitrate_kbps:.2f} kbps")
         sf.write(f"out_mimi_q{n_q}.wav", recon, 24000)
 ```
+
+> **Causal Streaming Ring-Buffer & Chunk Alignment Mechanics**: Even when every chunk is an exact integer multiple of `1,920` samples, looping stateless `model.encode(chunk)` still introduces boundary clicks and corrupted latents because the SEANet causal convolution caches and the 8-layer Transformer's 250-frame KV ring buffer reset to zero on each call. Production streaming must persist state across chunks: use `with mimi.streaming(batch_size=1):` in the official `moshi` package, or thread `padding_cache` and `encoder_past_key_values` across Hugging Face calls while trimming the causal `ConvTranspose1d` group-delay lead samples on decoder startup.
 
 ### 4.2 S3 Tokenizer / CosyVoice 3 (25 Hz Supervised 8D FSQ)
 
@@ -583,10 +603,10 @@ Exhaustive codec comparisons live canonically in [`docs/source-authority.md`](..
 | Codec & Primary Source Table | Streaming Rate / Codebook Config & Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS $\uparrow$ | SIM $\uparrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Ground Truth (Reference)**<br>X-Codec2 / BigCodec | 16 kHz original reference | 4.64 | 1.00 | 4.09 | 1.00 |
-| **MOSS-Audio-Tokenizer v2 (32-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
+| **MOSS-Audio-Tokenizer (32-cb)**<br>`arXiv:2602.10934` Tab. 2 | Causal 12.5 Hz · $32 \times 1024$ RVQ · **4.00 kbps** | **3.69** | **0.97** | N/A | **0.97** |
 | **Qwen-TTS-Tokenizer-12Hz**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | **3.21** | **0.96** | **4.16** | **0.95** |
 | **Mimi (16-cb)**<br>Qwen3-TTS Tab. 4 (`2601.15621`) | Causal 12.5 Hz · $16 \times 2048$ RVQ · **2.20 kbps** | 2.88 | 0.94 | 3.87 | 0.87 |
-| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
+| **MOSS-Audio-Tokenizer (8-cb)**<br>`arXiv:2602.10934` Tab. 2 | Causal 12.5 Hz · $8 \times 1024$ RVQ · **1.00 kbps** | 2.87 | 0.94 | N/A | 0.88 |
 | **X-Codec 2.0** *(NC weights)*<br>`2502.04128` / Qwen3-TTS Tab. 4 | Non-streaming 50.0 Hz · 8D FSQ `[4]*8` · **0.80 kbps** | 2.43 | 0.92 | 4.13 | 0.82 |
 | **XY-Tokenizer**<br>`2506.23325` / Qwen3-TTS Tab. 4 | Non-streaming 12.5 Hz · 8-RVQ ($V=1024$) · **1.00 kbps** | 2.41 | 0.91 | 3.98 | 0.83 |
 | **Mimi (8-cb Default)**<br>Moshi (`2410.00037`) | Causal 12.5 Hz · $8 \times 2048$ RVQ · **1.10 kbps** | 2.26 | 0.90 | 3.50 | 0.70 |

@@ -1,10 +1,10 @@
 """Permanent regression locks for EVERY real bug caught across Rounds 1, 2, 3, 4, and 5.
 
-- Round 1: fig56 4.46% (not stale 4.36%), fig138 5 greenhouse assumptions, EN figure translation hygiene.
+- Round 1: fig56 4.36% (not stale 4.46%), fig138 5 greenhouse assumptions, EN figure translation hygiene.
 - Round 2: README offline MathJax accuracy, Course Home SVG U+2225 removal & concise Panel 2 formula,
   and Lab 04 `#latencyLegend` + initial ready-state log text.
 - Round 3: `00a_quickstart.md` byte-identical executable `first_omni_lab.py` (exact Q=1..8 SNR & TTFA),
-  25 ZH / 25 EN chapter structural parity (339 anchors, exact equation tags, 0 collapsed blockquote lists,
+  25 ZH / 25 EN chapter structural parity (338 anchors, exact equation tags, 0 collapsed blockquote lists,
   0 unescaped `|` in table math, 0 raw `snake_case = value` prose dumps, 0 of 21 denylisted arXiv IDs,
   0 of 6 retired acronyms), `E21-10` fault attribution + L1 precedence, Ch. 13 `arXiv:2609.26823` Geng et al.,
   Ch. 11 ZH `E11-11` threshold `0.86`, and Ch. 18 EN `E18-10/11` explicit meter-to-cm conversions.

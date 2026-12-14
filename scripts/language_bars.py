@@ -31,6 +31,7 @@ _SUFFIXED = (
     "codes/chapters/ch00/THIRD_PARTY.md",
     "codes/chapters/ch00/upstream/README.md",
     "assets/readme/lab/README.md",
+    "scripts/vendor/mathjax-3.2.2/README.md",
 )
 
 

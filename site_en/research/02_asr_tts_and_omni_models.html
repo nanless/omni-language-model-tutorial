@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="37d6cbe93c17">
+<meta name="tutorial-source-digest" content="176aef32191b">
 <title>HB-02 · ASR, TTS &amp; Open-Weight Omni Inference · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -479,8 +479,8 @@ window.MathJax = {
 <li><a href="02_asr_tts_and_omni_models.html" class="active">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
 <li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
 <li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 247-Repo Licenses</a></li>
+<li><a href="05_exercises_audio_and_labs.html">HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs</a></li>
+<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses</a></li>
 <li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
 </ul>
 <div class="nav-part">Zero-Install Browser Labs</div><ul class="nav-list">
@@ -518,11 +518,14 @@ uv venv ~/venvs/omni-asr-edge --python 3.11
 source ~/venvs/omni-asr-edge/bin/activate
 uv pip install &quot;pocket_tts&quot; &quot;soundfile&quot; &quot;sherpa-onnx&quot; &quot;sounddevice&quot; &quot;fastapi&quot; &quot;uvicorn&quot; &quot;websockets&quot;
 
-# Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 / Qwen3 / CosyVoice 3 / F5-TTS / SAM Audio)
+# Env A (Tier 1/2 NVIDIA GPU: Granite 5.0 and transformers&gt;=5.16.0 stack)
 uv venv ~/venvs/omni-infer-cuda --python 3.11
 source ~/venvs/omni-infer-cuda/bin/activate
 uv pip install &quot;torch&gt;=2.5&quot; &quot;torchaudio&gt;=2.5&quot; &quot;transformers&gt;=5.16.0&quot; &quot;soundfile&quot; &quot;accelerate&quot;
 </code></pre>
+<blockquote>
+<p><strong>Environment Isolation Note</strong>: Following <a href="index.html"><code>HB-00</code></a> and <a href="03_training_sft_and_rl_recipes.html"><code>HB-03</code></a> §1.2, keep Env A strictly for <code>Granite 5.0</code> and newer <code>transformers&gt;=5.16.0</code> workloads; install <code>CosyVoice 3</code>, <code>F5-TTS</code>, and <code>SAM Audio</code> in separate virtual environments so their older pinned dependencies never collide.</p>
+</blockquote>
 <p>Activate Env B, save the 20-line script below as <code>hello_pocket_tts.py</code>, and run it (you can replace <code>"alba"</code> with any local 16 kHz reference WAV path for zero-shot voice cloning):</p>
 <pre><code class="language-python">import time
 import soundfile as sf
@@ -654,6 +657,9 @@ class StreamingCaptionStabilizer:
                 prefix = prefix[:-1]
         return prefix
 </code></pre>
+<blockquote>
+<p><strong>Sticky-Prefix Deadlock Failure Mode</strong>: Because this teaching stabilizer accepts only hypotheses starting strictly with <code>self.raw_prefix</code>, any later window revision inside <code>self.raw_prefix</code> triggers the <code>if not partial.startswith(self.raw_prefix):</code> branch to clear <code>history</code> and emit nothing for the rest of the utterance. Production streaming captioners avoid this deadlock via fuzzy suffix re-anchoring or lag-bounded commits.</p>
+</blockquote>
 <h3 id="sec-2-2">2.2 Cross-Modal Audio-to-LLM Projectors Dimension Anatomy (<code>funasr/models/llm_asr/adaptor.py</code>)</h3>
 <p>Auditing <code>funasr-repo/funasr/models/llm_asr/adaptor.py</code> (154 lines) shows how <code>@tables.register</code> implements all three dominant audio-to-LLM frame-reduction projectors in concise PyTorch (companion to Chapter 2 and <a href="../../codes/chapters/ch02/core/ssl_kmeans_projector.py"><code>ch02/core/ssl_kmeans_projector.py</code></a>):</p>
 <pre><code class="language-python"># Source anatomy: funasr/models/llm_asr/adaptor.py (154-line core tensor shape flow)
@@ -733,6 +739,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
 3. model.generate(..., use_audio_in_video=True)    ─► Aligns internal 3D TMRoPE interleaved AV timestamps
    └─ Returns (text_ids, audio_wav) ─► Slice text_ids[:, inputs[&quot;input_ids&quot;].shape[1]:] to drop prompt tokens
 </code></pre>
+<p>Loading <code>Qwen3-Omni-30B-A3B-Thinking</code> (which ships without a Talker) or passing <code>return_audio=False</code> yields <code>audio_wav=None</code>, so always guard waveform export before reshaping. When running text-only inference on the <code>Instruct</code> checkpoint, call <code>model.disable_talker()</code> right after loading to reclaim ~10 GiB of VRAM.</p>
 <p>In <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>CosyVoice 3</code>), <code>&lt;|endofprompt|&gt;</code> separates the system style instruction from the reference audio transcript, while inline pinyin annotations (such as <code>[háng][zhǎng]</code>) override ambiguous polyphones before the LLM generates 25 Hz 8D FSQ semantic tokens rendered by chunk-aware causal OT-CFM + HiFTNet at 24 kHz.</p>
 <hr />
 <h2 id="sec-3">3. Critical Flag Red-Line Table &amp; High-Frequency Troubleshooting</h2>
@@ -832,6 +839,9 @@ with torch.no_grad():
     pred_ids = model.generate(**inputs)
 print(processor.batch_decode(pred_ids, skip_special_tokens=True)[0])
 </code></pre>
+<blockquote>
+<p><strong>CTC API Distinction</strong>: <code>AutoModelForCTC.generate()</code> above is specific to Granite 5.0 TurboCTC's <code>transformers&gt;=5.16.0</code> wrapper; standard Hugging Face CTC classes such as <code>Wav2Vec2ForCTC</code> do not implement <code>.generate()</code> and instead require <code>model(**inputs).logits.argmax(-1)</code> followed by CTC blank/repeat collapse.</p>
+</blockquote>
 <h3 id="sec-4-3">4.3 <code>[Tier 1 Single GPU]</code> <code>CosyVoice 3</code> &amp; <code>F5-TTS</code> (Zero-Shot Cloning &amp; Flow-Matching TTS)</h3>
 <ul>
 <li><strong><code>CosyVoice 3</code> (Apache-2.0, 25 Hz FSQ + chunk-aware causal flow matching)</strong>: <a href="https://github.com/FunAudioLLM/CosyVoice"><code>FunAudioLLM/CosyVoice</code></a> (<code>arXiv:2505.17589</code>). The open checkpoint below is <code>Fun-CosyVoice3-0.5B</code>; keep its scores separate from the <code>1.5B</code> benchmark harness (see §6).</li>
@@ -847,7 +857,7 @@ from cosyvoice.cli.cosyvoice import AutoModel
 
 cosy = AutoModel(model_dir=&quot;pretrained_models/Fun-CosyVoice3-0.5B&quot;)
 prompt = &quot;You are a helpful assistant.&lt;|endofprompt|&gt;I hope your future work turns out even better.&quot;
-target = &quot;After reviewing the financial report, ask [háng][zhǎng] to confirm the budget before three.&quot;
+target = &quot;After reviewing the financial report, ask [háng][zhǎng] to confirm the budget before three.&quot;  # [háng][zhǎng] overrides the Mandarin polyphone hangzhang (&quot;bank president&quot;, vs. xingzhang) in ZH/code-switched text
 
 for idx, out in enumerate(cosy.inference_zero_shot(target, prompt, &quot;prompt_16k.wav&quot;, stream=False)):
     torchaudio.save(f&quot;cosyvoice3_out_{idx}.wav&quot;, out[&quot;tts_speech&quot;], cosy.sample_rate)
@@ -936,17 +946,25 @@ import torch
 from sam_audio import SAMAudio, SAMAudioProcessor
 
 device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
-model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device).eval()
+dtype = torch.bfloat16 if device == &quot;cuda&quot; else torch.float32
+model = SAMAudio.from_pretrained(&quot;facebook/sam-audio-large&quot;).to(device=device, dtype=dtype).eval()
 processor = SAMAudioProcessor.from_pretrained(&quot;facebook/sam-audio-large&quot;)
 
 batch = processor(audios=[&quot;mixture_48k.wav&quot;], descriptions=[&quot;a dog barking in the background&quot;]).to(device)
-with torch.inference_mode():
+with torch.inference_mode(), torch.autocast(&quot;cuda&quot;, dtype=torch.bfloat16, enabled=(device == &quot;cuda&quot;)):
     result = model.separate(batch, predict_spans=False, reranking_candidates=8)
 
 sr = processor.audio_sampling_rate  # 48000 Hz
-sf.write(&quot;sam_target_48k.wav&quot;, result.target[0].cpu().numpy(), sr)
-sf.write(&quot;sam_residual_48k.wav&quot;, result.residual[0].cpu().numpy(), sr)
+def to_sf_layout(x: torch.Tensor):
+    arr = x.detach().float().cpu().numpy()
+    return arr.T if arr.ndim == 2 else arr  # transpose 2D (C, T) to (T, C) for soundfile.write
+
+sf.write(&quot;sam_target_48k.wav&quot;, to_sf_layout(result.target[0]), sr)
+sf.write(&quot;sam_residual_48k.wav&quot;, to_sf_layout(result.residual[0]), sr)
 </code></pre>
+<blockquote>
+<p><strong>BF16 Budget &amp; Span-Gating Note</strong>: Loading the 3B <code>sam-audio-large</code> checkpoint in default FP32 consumes ~12 GiB for weights alone and risks OOM once activations and 8-candidate reranking run, so cast and autocast to <code>torch.bfloat16</code> on CUDA. In addition, setting <code>predict_spans=False</code> without explicit <code>anchors=[["+", t0, t1]]</code> leaks background audio during silent intervals of sparse target events; enable span prediction or pass explicit anchors on sparse clips.</p>
+</blockquote>
 <ul>
 <li><strong><code>MMAudio</code> (Multimodal V2A Flow Matching, MIT code / CC-BY-NC-4.0 weights)</strong>: <a href="https://github.com/hkchengrex/MMAudio"><code>hkchengrex/MMAudio</code></a> (<code>arXiv:2412.15322</code>, requires system <code>ffmpeg</code>):</li>
 </ul>
@@ -998,11 +1016,13 @@ with torch.no_grad():
         **inputs, return_audio=True, speaker=&quot;Chelsie&quot;, use_audio_in_video=use_audio_in_video,
     )
 
+# Call model.disable_talker() after loading for text-only inference (~10 GiB VRAM saved)
 # Slice off input prompt tokens (use text_ids.sequences if thinker_return_dict_in_generate=True)
 seq = text_ids.sequences if hasattr(text_ids, &quot;sequences&quot;) else text_ids
 gen_ids = seq[:, inputs[&quot;input_ids&quot;].shape[1]:]
 print(processor.batch_decode(gen_ids, skip_special_tokens=True)[0])
-sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
+if audio_wav is not None:  # None on Thinking checkpoints or when return_audio=False
+    sf.write(&quot;qwen3_omni_reply.wav&quot;, audio_wav.reshape(-1).detach().float().cpu().numpy(), 24000)
 </code></pre>
 <blockquote>
 <p>For single-GPU multilingual ASR alone, load <code>qwen_asr.Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", dtype=torch.bfloat16, device_map="auto")</code> and call <code>model.transcribe(audio=wav_16k, language=None)</code>.</p>
@@ -1108,7 +1128,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-2">5.2 Omni-Modal &amp; Audio Understanding / Reasoning LMs (Ch. 4, 7, 9, <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<h3 id="sec-5-2">5.2 Omni-Modal &amp; Audio Understanding / Reasoning LMs (Ch. 4, 7, 10, 11, <code>[B-Official Docs &amp; Paper]</code>)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Model / Repository / Official Source &amp; Verified Paper)"><table>
 <thead>
 <tr>
@@ -1280,7 +1300,7 @@ print(requests.post(&quot;http://localhost:8000/v1/chat/completions&quot;, json=
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>37d6cbe93c17</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
     </footer>
   </main>
 </div>

@@ -13,7 +13,7 @@ Design philosophy (modeled on the sister microphone-array-signal-processing tuto
   live SHA-256 digests of every source script, dependency input, numerical report,
   translation script, and translation table (catching stale PNGs immediately).
 - Independent physics and regression oracles: enforces strict duplicate-key/finite
-  JSON parsing across all 91 reports plus 41 independent domain-invariant math
+  JSON parsing across all 91 reports plus 45 independent domain-invariant math
   and regression assertions spanning every chapter and appendix.
 
 Usage (from repository root):
@@ -506,7 +506,7 @@ def _check_ordinary_png_directory(
 
 
 # ---------------------------------------------------------------------------
-# Independent Domain-Invariant Physics & Regression Oracles (41 Key Figures)
+# Independent Domain-Invariant Physics & Regression Oracles (45 Key Figures)
 # ---------------------------------------------------------------------------
 
 
@@ -1940,7 +1940,7 @@ def check_portable_figure_reports(
 
 
 # ---------------------------------------------------------------------------
-# Hardcoded Per-Report Numeric Field/Type Schema Catalog (91 Reports, 600 Paths)
+# Hardcoded Per-Report Numeric Field/Type Schema Catalog (91 Reports, 642 Paths)
 # ---------------------------------------------------------------------------
 # Rejects unreviewed new numeric fields, removed fields, and bool/int/float
 # substitutions across every quantitative figure report (fig00..fig87 + 57b/80b/82b).

@@ -6,7 +6,7 @@ Textbook anchor: Chapter 19 §19.1 (Eq. 19-1 through Eq. 19-5), Experiments E19-
   - §19.1.3 Eq. (19-3): Dysarthric triangular Vowel Space Area (VSA), Formant
     Centralization Ratio (FCR), and Whisper 30 s fixed-chunk truncation audit
   - §19.1.2–19.1.3 Eq. (19-4)–(19-5): Exact ROC-AUC / McClish pAUC, respiratory
-    cough vs. wheeze biomarkers, and Coppock (2024) device-confounding shortcut sim
+    cough vs. wheeze biomarkers, and simulated clinical device-confounding shortcut
 
 Epistemic classification:
   - [Exact Algorithm]: roc_auc_exact, analytical_vad_cutoff_prob,
@@ -265,7 +265,7 @@ def clinical_confounding_shortcut_sim(
     ridge_lambda: float = 1.0,
     seed: int = 1806,
 ) -> dict[str, float]:
-    """[Mechanistic Toy] Coppock et al. (2024) clinical audio device-confounding shortcut trap.
+    """[Mechanistic Toy] Simulated clinical audio device-confounding shortcut and orthogonal deconfounding.
 
     Textbook anchor: Ch 19 §19.1.3, Eq. (19-4)–(19-5), Experiment E19-03 & Fig. 81.
     When disease correlates with recording hardware in train/val splits, a naive classifier

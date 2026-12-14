@@ -45,7 +45,7 @@ from codes.chapters.ch18.core.multiclock_sync import (
 # Individual exercise runners (E18-01 .. E18-12)
 # ---------------------------------------------------------------------------
 
-def _run_e17_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     probes_ms = [-150.0, -120.0, -60.0, 0.0, +40.0, +60.0]
     probe_eval = {f"{int(d):+d}ms": evaluate_lipsync_window(d)["status"] for d in probes_ms}
     mux_plan = audio_visual_mux_pts_plan(
@@ -69,7 +69,7 @@ def _run_e17_01(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     rng02 = np.random.default_rng(1702)
     t_frames, dim = 120, 16
     raw = rng02.standard_normal((t_frames + 10, dim))
@@ -103,7 +103,7 @@ def _run_e17_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     mc = multiclock_schedule_timeline(
         duration_s=3600.0,
         clock_rates_hz={
@@ -147,7 +147,7 @@ def _run_e17_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     drift = dual_anchor_drift_simulation(
         n_frames=1500, step_sigma=0.025, anchor_alpha=0.18, dim=8, n_trials=64, seed=1704
     )
@@ -164,7 +164,7 @@ def _run_e17_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     t_barge = 80
     t_sec = np.arange(t_barge, dtype=np.float64) / 25.0
     spk_traj = np.column_stack([
@@ -207,7 +207,7 @@ def _run_e17_05(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     asd = av_asd_fusion_score(audio_vad_prob=0.92, face_lip_corrs=np.array([0.08, 0.78, 0.14]), temperature=0.18)
     av_asr = av_asr_noise_resilience([-15.0, -5.0, 0.0, +5.0, +20.0], viseme_homophene_floor=0.36)
     if trace:
@@ -225,7 +225,7 @@ def _run_e17_06(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     b_vs_1fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
     b_idle_only = adaptive_vision_token_budget(3600.0, active_ratio=0.0, active_fps=1.0, idle_fps=0.3, naive_fps=1.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
     b_vs_5fps = adaptive_vision_token_budget(3600.0, active_ratio=0.25, active_fps=1.0, idle_fps=0.3, naive_fps=5.0, tokens_per_frame=258, price_per_1m_vision_tokens_usd=1.0)
@@ -245,7 +245,7 @@ def _run_e17_07(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     gui_steps = [
         {"name": "open_invoice_dashboard", "grounding": "dom", "latency_s": 0.45, "irreversible": False},
         {"name": "filter_q3_invoices", "grounding": "dom", "latency_s": 0.35, "irreversible": False},
@@ -273,7 +273,7 @@ def _run_e17_08(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sr09 = 16000
     n09 = int(2.56 * sr09)
     t09 = np.arange(n09, dtype=np.float64) / sr09
@@ -321,7 +321,7 @@ def _run_e17_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     vg_local = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=0.0, t_action_chunk_residual_ms=0.0, safety_clearance_m=0.15)
     vla_chunk_avg = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=500.0, safety_clearance_m=0.15)
     vla_chunk_worst = voiceguard_brake_distance_budget(v0_mps=0.35, a_brake_mps2=2.5, t_audio_frame_ms=20.0, t_detect_ms=35.0, t_bus_ms=10.0, t_llm_ms=320.0, t_action_chunk_residual_ms=1000.0, safety_clearance_m=0.15)
@@ -341,7 +341,7 @@ def _run_e17_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     n_sv = 30
     p_gasp = np.full(n_sv, 0.05)
     p_recoil = np.full(n_sv, 0.05)
@@ -360,7 +360,7 @@ def _run_e17_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
-def _run_e17_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
+def _run_e18_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     sg = smart_glasses_edge_cloud_energy_budget(
         battery_mah=200.0, voltage_v=3.85, base_system_mw=160.0,
         edge_front_end_mw=45.0, cloud_av_radio_mw=1450.0, cloud_duty_cycle=0.08, thermal_cap_mw=800.0,
@@ -389,7 +389,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="ITU-R BT.1359 不对称窗口与 Avatar Worker PTS 复用",
         title_en="ITU-R BT.1359 Asymmetric Windows and Avatar Worker PTS Muxing",
         equations=("Eq. 18-3", "Eq. 18-4"), epistemic="exact",
-        section="§18.1.1 & §18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_01,
+        section="§18.1.1 & §18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e18_01,
         try_it_zh="将 lookahead_frames 减为 1 帧，观察 muxed_av_ttfa_ms 缩短多少毫秒。",
         try_it_en="Reduce lookahead_frames to 1 to see how many ms muxed_av_ttfa_ms drops.",
     ),
@@ -398,7 +398,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="SyncNet 口型误差指标、偏移恢复与评测盲点",
         title_en="SyncNet Lip-Sync Error Metrics, Offset Recovery, and Blind Spots",
         equations=("Eq. 18-5", "Eq. 18-6", "Eq. 18-7"), epistemic="exact",
-        section="§18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_02,
+        section="§18.2.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e18_02,
         try_it_zh="把 shift 改为 -2 帧（音频提前 80 ms），确认 estimated_sync_lead_ms 翻正。",
         try_it_en="Change shift to -2 frames (audio leads 80 ms) and confirm positive sync_lead.",
     ),
@@ -407,7 +407,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="异构多时钟漂移与 25 Hz 至 90 Hz 重采样权衡",
         title_en="Heterogeneous Clock Drift and 25 Hz to 90 Hz Resampling Trade-Offs",
         equations=("Eq. 18-1", "Eq. 18-2"), epistemic="exact",
-        section="§18.1.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e17_03,
+        section="§18.1.1", kernel="ch18/core/multiclock_sync.py", fn=_run_e18_03,
         try_it_zh="把晶振频偏调到 20 ppm，计算需要多长时间漂移才会触碰 40 ms 边界。",
         try_it_en="Set clock drift to 20 ppm and compute how long before skew hits 40 ms.",
     ),
@@ -416,7 +416,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="长时自回归随机游走漂移 vs. 双锚点平稳收敛",
         title_en="Minute-Scale Open-Loop AR Drift vs. Dual-Anchor Stationary Convergence",
         equations=("Eq. 18-8", "Eq. 18-9", "Eq. 18-10"), epistemic="mechanistic_toy",
-        section="§18.2.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_04,
+        section="§18.2.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e18_04,
         try_it_zh="将 anchor_alpha 降至 0.05，验证平稳渐近底噪随 1/sqrt(2*alpha) 抬升。",
         try_it_en="Lower anchor_alpha to 0.05 to observe the 1/sqrt(2*alpha) stationary floor rise.",
     ),
@@ -425,7 +425,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="全双工打断三策略运动学对比与双轨倾听相关性",
         title_en="Three-Policy Full-Duplex Barge-In and Dyadic Listener Correlation",
         equations=("Eq. 18-11",), epistemic="mechanistic_toy",
-        section="§18.2.4", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_05,
+        section="§18.2.4", kernel="ch18/core/avatar_rendering.py", fn=_run_e18_05,
         try_it_zh="把 fade_ms 从 120 ms 延长到 240 ms，比较峰值加速度下降与口型尾影时长。",
         try_it_en="Extend fade_ms from 120 ms to 240 ms to compare peak jerk drop vs. fade tail.",
     ),
@@ -434,7 +434,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="三人脸主动说话人检测（ASD）与 AV-ASR 同口型天花板",
         title_en="Three-Face Active Speaker Detection (ASD) and AV-ASR Homophene Ceiling",
         equations=("Eq. 18-12", "Eq. 18-13", "Eq. 18-14"), epistemic="stylized_model",
-        section="§18.3.1–17.3.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e17_06,
+        section="§18.3.1–18.3.2", kernel="ch18/core/avatar_rendering.py", fn=_run_e18_06,
         try_it_zh="将 viseme_homophene_floor 设为 0.25，观察 20% WER 下的有效 SNR 增益变化。",
         try_it_en="Lower viseme_homophene_floor to 0.25 and check effective SNR gain at 20% WER.",
     ),
@@ -443,7 +443,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="实时看屏自适应抽帧 token 与费用账本",
         title_en="Live Screen Adaptive Frame-Throttling Token and Cost Ledger",
         equations=("Eq. 18-15",), epistemic="exact",
-        section="§18.4.1", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_07,
+        section="§18.4.1", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_07,
         try_it_zh="将 active_ratio 改为 0.50，核算 1 小时视频 token 压缩比与费用。",
         try_it_en="Raise active_ratio to 0.50 to recompute 1-hour vision token savings and cost.",
     ),
@@ -452,7 +452,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="Voice-to-GUI 混合定位、打断回滚与不可逆确认门控",
         title_en="Voice-to-GUI Hybrid Grounding, Barge-In Rollback, and Confirmation Gate",
         equations=("§18.4.2",), epistemic="mechanistic_toy",
-        section="§18.4.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_08,
+        section="§18.4.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_08,
         try_it_zh="把 barge_in_time_s 移至 0.60 s，观察仅第 1 步被回滚而第 2–4 步被取消。",
         try_it_en="Move barge_in_time_s to 0.60 s to see step 1 rolled back and steps 2-4 cancelled.",
     ),
@@ -461,7 +461,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="Audio-VLA 接触声学高频隔离与撞击/打滑峰度鉴别",
         title_en="Audio-VLA Contact-Acoustic High-Pass Isolation and Impact vs. Slip Kurtosis",
         equations=("Eq. 18-16", "Eq. 18-17", "Eq. 18-18"), epistemic="exact",
-        section="§18.5.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_09,
+        section="§18.5.2", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_09,
         try_it_zh="将 hf_cutoff_hz 降到 200 Hz，验证伺服电机低频嗡鸣如何淹没接触瞬态。",
         try_it_en="Drop hf_cutoff_hz to 200 Hz to see servo hum swamp high-frequency contact cues.",
     ),
@@ -470,7 +470,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="VoiceGuard 本地急停运动学包络 vs. 动作块延迟墙",
         title_en="VoiceGuard Local E-Stop Kinematics vs. Action-Chunk Latency Wall",
         equations=("Eq. 18-19", "Eq. 18-20"), epistemic="exact",
-        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_10,
+        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_10,
         try_it_zh="把机械臂速度 v0_mps 升至 0.80 m/s，检验本地 65 ms 急停的安全上限。",
         try_it_en="Raise arm speed v0_mps to 0.80 m/s to test the 65 ms local E-stop safety limit.",
     ),
@@ -479,7 +479,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="SocialVLA 副语言惊呼与视觉退缩多模态提前干预",
         title_en="SocialVLA Paralinguistic Gasp and Visual Recoil Early Intervention",
         equations=("Eq. 18-21",), epistemic="exact",
-        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_11,
+        section="§18.5.3", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_11,
         try_it_zh="调高 llr_threshold 至 4.5，权衡提前触发毫秒数与误停概率。",
         try_it_en="Raise llr_threshold to 4.5 to trade off saved latency against false holds.",
     ),
@@ -488,7 +488,7 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         title_zh="智能眼镜 770 mWh 端云协同功耗与温控续航核算",
         title_en="Smart-Glasses 770 mWh Edge-Cloud Power, Thermal, and Runtime Ledger",
         equations=("Eq. 18-22",), epistemic="exact",
-        section="§18.5.4", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e17_12,
+        section="§18.5.4", kernel="ch18/core/gui_and_audiovla.py", fn=_run_e18_12,
         try_it_zh="把 cloud_duty_cycle 推高到 0.50，定位何时突破 800 mW 镜腿温控红线。",
         try_it_en="Raise cloud_duty_cycle to 0.50 to locate where temple power breaches 800 mW.",
     ),

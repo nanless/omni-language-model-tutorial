@@ -59,7 +59,6 @@ PART_EN_MAP = {
     "第一部分 · 底层原理与核心架构": "Part I · Core Principles & Architectures",
     "第二部分 · 核心任务体系": "Part II · Core Speech & Audio Tasks",
     "第三部分 · 训练、实时对话与生产工程": "Part III · Training, Full-Duplex Dialogue & Production",
-    "第三部分 · 训练、实时对话与生产工程": "Part III · Full-Duplex Dialogue, Training & Production",
     "第四部分 · 前沿扩展专题": "Part IV · Frontier Extension Topics",
     "第五部分 · 附录工具箱": "Part V · Appendix Toolbox",
 }
@@ -70,8 +69,8 @@ HB_TITLE_EN = {
     "hb02": "HB-02 · ASR, TTS & Open-Weight Omni Inference",
     "hb03": "HB-03 · Pre-Training, SFT & Audio RL (ms-swift / verl-omni)",
     "hb04": "HB-04 · Streaming Serving, llama.cpp-omni & Gander / LiveKit",
-    "hb05": "HB-05 · 339 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
-    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 247-Repo Licenses",
+    "hb05": "HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips & 6 Browser Labs",
+    "hb06": "HB-06 · Corpora Catalog, 2026-12 Snapshots & 251-Repo Licenses",
     "hb07": "HB-07 · End-to-End Capstone: WebRTC Voice Agent & Omni LoRA",
 }
 
