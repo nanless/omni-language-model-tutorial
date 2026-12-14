@@ -230,7 +230,7 @@ In `E05-05`, a rate-budget audit on 30-second audio illustrates the compression:
 **Three-Step Guide to Figure 104**:
 
 1. **Trace top stages `① → ③` for tensor subsampling**: A 5-second 16 kHz waveform passes `FireRedVAD` gating and 80-Mel extraction (`[B, 500, 80]`), drops via a 50 Hz encoder (`Whisper / SenseVoice / FastConformer`) to `[B, 250, 1280]` (`Qwen3-ASR`'s `180M/300M` Audio Transformer, AuT, instead subsamples `8×` directly to `12.5 Hz`), and shrinks in stage `③` to `[B, 63, d]`. Stage `③` compares three adapters: **A** Linear Stack + MLP (concatenating 4 adjacent frames), **B** Window Q-Former (`0.33 s` window $\times 1$ query $\to \sim 3\ \mathrm{Hz}$, `2310.13289`), and **C** 2-layer Transformer adapter.
-2. **Follow stages `④ → ⑤` for contextual decoding and ITN**: Stage `④` concatenates `[Prompt | Hotword | Audio]` into a frozen or LoRA-tuned LLM, emitting `"two zero two six releases Qwen3"`. Stage `⑤` applies `REQUIRE-ITN` (`twenty twenty-six → 2026`), protects `FORBID-ITN` spans (keeping `"One Two Three"` intact), and runs punctuation plus hallucination projection.
+2. **Follow stages `④ → ⑤` for contextual decoding and ITN**: Stage `④` concatenates `[Prompt | Hotword | Audio]` into a frozen or LoRA-tuned LLM, emitting `"two zero two six releases Qwen3"`. Stage `⑤` applies `REQUIRE-ITN` (`twenty twenty-six → 2026`), protects `FORBID-ITN` spans (keeping `"One Two Three"` intact), and runs punctuation plus hallucination suppression.
 3. **Check both bottom engineering sidecars**: On the bottom left, an encoder-attached **auxiliary CTC branch** $\mathcal{L}=(1-\lambda)\mathcal{L}_{\mathrm{CE}}+\lambda\mathcal{L}_{\mathrm{CTC}}$ accelerates alignment and yields frame timestamps; on the bottom right, three streaming session modes trade off **native streaming** (`≈ 100 ms`), **windowed (fixed)**, and **accumulated (full)** accuracy.
 
 Beyond 30-second windows, however, AED and LLM-ASR still face boundary word slicing and timestamp drift, addressed by three major production aligners:
@@ -431,7 +431,7 @@ Defining step erasure $e_t = |\mathbf{h}_{t-1}| - |\mathrm{LCP}(\mathbf{h}_{t-1}
 
 1. **Read panel `(a)` 0-based 2D lattice (`t=0..5, u=0..3`)**: The rust staircase shows standard RNN-T stepping one blank $\varepsilon$ at a time (`8` steps total) to emit `"How / are / you"`. The teal curves show TDT jointly predicting token and duration—`(How, d=1) → (are, d=2) → (you, d=2)`—reaching `(5, 3)` in **`3` arcs** for a $2\text{–}5\times$ speedup.
 2. **Follow stages `① → ②` in panel `(b)`**: Stage `①` passes `100 ms` Zipformer beam outputs (`paths=8`) through a 4-frame queue `[todayy, today, today, today]` to suppress single-frame flicker via Vote/LCP. Stage `②` runs the stutter cleaner (`To-to-day-day → Today`) while guarding valid reduplications on the `SAFE_REDUPLICATION` allowlist (`bye-bye / ha-ha / no-no`).
-3. **Check stage `③` 3-rule endpoint trigger at bottom right**: Mirroring Eq. (5-11), Rule 1 (no-word silence $\ge 1.8\ \mathrm{s}$), Rule 2 (post-word silence $\ge 0.45\ \mathrm{s}$), and Rule 3 (max duration $\ge 12.0\ \mathrm{s}$) commit `[final]` and reset buffers cleanly (VAD, hallucination projection, and ITN appear in **Figure 104**).
+3. **Check stage `③` 3-rule endpoint trigger at bottom right**: Mirroring Eq. (5-11), Rule 1 (no-word silence $\ge 1.8\ \mathrm{s}$), Rule 2 (post-word silence $\ge 0.45\ \mathrm{s}$), and Rule 3 (max duration $\ge 12.0\ \mathrm{s}$) commit `[final]` and reset buffers cleanly (VAD, hallucination suppression, and ITN appear in **Figure 104**).
 
 ---
 

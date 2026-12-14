@@ -26,7 +26,7 @@ Whether driving a $25\text{–}90\ \mathrm{FPS}$ avatar renderer from $16\text{�
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Multi-Clock Drift Resampling & Cross-Rate AV Sync ([§18.1](#sec-18-1)) | Eq. (18-1)–Eq. (18-3) | Fig. 136 | [`E18-01`](#e18-01), [`E18-03`](#e18-03) |
-| Streaming Talking Avatars, ITU Lip-Sync Window & Gestures ([§18.2–§18.3](#sec-18-2)) | Eq. (18-4)–Eq. (18-14) | Fig. 78 | [`E18-02`](#e18-02), [`E18-04`](#e18-04)–[`E18-06`](#e18-06) |
+| Streaming Talking Avatars, ITU Lip-Sync Window & Gestures ([§18.2–§18.3](#sec-18-2)) | Eq. (18-4)–Eq. (18-14) | Fig. 78, Fig. 164 | [`E18-02`](#e18-02), [`E18-04`](#e18-04)–[`E18-06`](#e18-06) |
 | Live Screen/Camera Streams & Gated Voice-to-GUI Agents ([§18.4](#sec-18-4)) | Eq. (18-15) | Fig. 137 | [`E18-07`](#e18-07), [`E18-08`](#e18-08) |
 | Embodied Contact-Acoustic Audio-VLA & Smart-Glasses Routing ([§18.5](#sec-18-5)) | Eq. (18-16)–Eq. (18-22) | Fig. 79 | [`E18-09`](#e18-09)–[`E18-12`](#e18-12) |
 
@@ -184,7 +184,7 @@ Crucially, that 3-frame lagged clip still records $\mathrm{LSE\text{-}D} = 0.297
 
 Check the top blue unified sign banner on **Figure 78** first—**`Neg = Audio Lag [-125 ms] | Pos = Audio Lead [+45 ms] (Ch. 8 Fig. 43)`**—then read `(a) → (b)` in three steps:
 
-1. **Left panel `(a)`**. Read each bar as extra time spent on video relative to audio. The green band and brown dash-dot line mark the `+40 ms` and `+45 ms` limits. `Ditto (45.0 ms)` sits on the latter. The `28 ms` bar for `AvatarForcing` is a classroom assumption for one step. The paper reports `34 ms/frame` at steady state and `0.51 s` from audio embedding to video frame output including lookahead under the settings tabulated below. The assumed value is neither a paper measurement nor end-to-end latency. See §18.2.3 for the separate `Avatar Forcing` model.
+1. **Left panel `(a)`**. Read each bar as extra video rendering time relative to audio. The teal band and amber zone mark the `+40 ms` (EBU R37) and `+45 ms` (ITU-R BT.1359) ceilings: `TaoAvatar (11.1 ms)`, `LivePortrait (18.0 ms)`, and `MuseTalk 1.5 (32.0 ms)` stay inside EBU R37, while `Ditto (45.0 ms)` sits on the ITU limit. The two truncated bottom bars show `Avatar Forcing` (`~500 ms` causal chunks) and `AvatarForcing` (`480 ms` lookahead + `34 ms` denoise = `514 ms`, see §18.2.2–§18.2.3), both requiring PTS audio-delay muxing rather than unbuffered passthrough.
 2. **Right panel `(b)` (signed offset curve $\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$; lower is tighter)**: Teal marks `Perfect sync` (rendered with light realistic noise at `LSE-D = 0.22`, versus noiseless `0.0` in `E18-02`); dotted gray marks `Random lips` (flat near `1.37`).
 3. **Brown dash-dot `-120 ms Audio-Lag Trap`**: Even with a sharp dip (`LSE-C = 1.10`), the trough sits `60 ms` outside green EBU `[-60, +40] ms`—auditing `LSE-C` without checking $\hat{\Delta}_{\mathrm{sync}}$ can pass a clip whose audio lags the picture by 120 ms.
 
@@ -278,6 +278,10 @@ $$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}
 **Degenerate Limit Check**: Sending $\alpha \to 0^+$ makes every geometric term approach $1$, recovering Eq. `(18-8)`'s unbounded linear variance $t\sigma^2$ exactly. Conversely, sending $\alpha \to 1^-$ drives $\sigma_\infty \to \sigma$ and eliminates drift entirely, but freezes head pose onto frame 0. Any modest restoring pull $\alpha > 0$ locks infinite-horizon RMS error at the bounded constant $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$.
 
 Experiment `E18-04` simulates $60\ \mathrm{s}$ ($1{,}500$ frames, $\sigma = 0.025$, $\alpha = 0.18$, 64 Monte Carlo trials). Open-loop autoregression drifts to a final RMS error of **`1.0049`** (matching the analytic `0.9682`), whereas dual-anchor forcing stays locked at **`0.0446`** (analytic limit `0.0437`)—cutting long-horizon drift by **`22.51×`**.
+
+![Figure 164: 60-second open-loop avatar drift divergence vs. Dual-Anchor Temporal Forcing steady-state convergence and three-paradigm latency-fidelity comparison](../figures_en/fig164_ch18_avatar_drift_and_paradigms.png)
+
+Figure 164 pairs anti-drift dynamics with the three talking-head tracks. Panel `(a)` shows 60-second (`1,500`-frame) open-loop variance diverging linearly to `0.9375` (`0.9682` RMSE), whereas Dual-Anchor Forcing at $\alpha \in \{0.05, 0.15, 0.35\}$ converges to bounded variance (**`416.25×`** lower at $\alpha = 0.15$); panel `(b)` compares 3DGS, warping/VAE, and streaming DiT routes against the `40 ms` EBU R37 limit and `AvatarForcing`'s `514 ms` total latency.
 
 <a name="sec-18-2-3"></a>
 

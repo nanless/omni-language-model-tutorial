@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -566,7 +566,7 @@ window.MathJax = {
 <tr>
 <td>Streaming Talking Avatars, ITU Lip-Sync Window &amp; Gestures (<a href="#sec-18-2">§18.2–§18.3</a>)</td>
 <td><a class="eq-ref" href="#eq-18-4">Eq. (18-4)</a>–<a class="eq-ref" href="#eq-18-14">Eq. (18-14)</a></td>
-<td><a class="fig-ref" href="#fig-78">Fig. 78</a></td>
+<td><a class="fig-ref" href="#fig-78">Fig. 78</a>, <a class="fig-ref" href="#fig-164">Fig. 164</a></td>
 <td><a href="#e18-02"><code>E18-02</code></a>, <a href="#e18-04"><code>E18-04</code></a>–<a href="#e18-06"><code>E18-06</code></a></td>
 </tr>
 <tr>
@@ -755,7 +755,7 @@ window.MathJax = {
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" title="Open full-size figure"><img alt="Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet −120 ms Audio-Lag Blind-Spot Warning" src="../figures_en/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>Figure 78: Unified ITU-R BT.1359 Audio-Lead Limits vs. Avatar Render Latency and SyncNet −120 ms Audio-Lag Blind-Spot Warning</figcaption></figure>
 <p>Check the top blue unified sign banner on <strong><a class="fig-ref" href="#fig-78">Figure 78</a></strong> first—<strong><code>Neg = Audio Lag [-125 ms] | Pos = Audio Lead [+45 ms] (Ch. 8 Fig. 43)</code></strong>—then read <code>(a) → (b)</code> in three steps:</p>
 <ol>
-<li><strong>Left panel <code>(a)</code></strong>. Read each bar as extra time spent on video relative to audio. The green band and brown dash-dot line mark the <code>+40 ms</code> and <code>+45 ms</code> limits. <code>Ditto (45.0 ms)</code> sits on the latter. The <code>28 ms</code> bar for <code>AvatarForcing</code> is a classroom assumption for one step. The paper reports <code>34 ms/frame</code> at steady state and <code>0.51 s</code> from audio embedding to video frame output including lookahead under the settings tabulated below. The assumed value is neither a paper measurement nor end-to-end latency. See §18.2.3 for the separate <code>Avatar Forcing</code> model.</li>
+<li><strong>Left panel <code>(a)</code></strong>. Read each bar as extra video rendering time relative to audio. The teal band and amber zone mark the <code>+40 ms</code> (EBU R37) and <code>+45 ms</code> (ITU-R BT.1359) ceilings: <code>TaoAvatar (11.1 ms)</code>, <code>LivePortrait (18.0 ms)</code>, and <code>MuseTalk 1.5 (32.0 ms)</code> stay inside EBU R37, while <code>Ditto (45.0 ms)</code> sits on the ITU limit. The two truncated bottom bars show <code>Avatar Forcing</code> (<code>~500 ms</code> causal chunks) and <code>AvatarForcing</code> (<code>480 ms</code> lookahead + <code>34 ms</code> denoise = <code>514 ms</code>, see §18.2.2–§18.2.3), both requiring PTS audio-delay muxing rather than unbuffered passthrough.</li>
 <li><strong>Right panel <code>(b)</code> (signed offset curve $\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$; lower is tighter)</strong>: Teal marks <code>Perfect sync</code> (rendered with light realistic noise at <code>LSE-D = 0.22</code>, versus noiseless <code>0.0</code> in <code>E18-02</code>); dotted gray marks <code>Random lips</code> (flat near <code>1.37</code>).</li>
 <li><strong>Brown dash-dot <code>-120 ms Audio-Lag Trap</code></strong>: Even with a sharp dip (<code>LSE-C = 1.10</code>), the trough sits <code>60 ms</code> outside green EBU <code>[-60, +40] ms</code>—auditing <code>LSE-C</code> without checking $\hat{\Delta}_{\mathrm{sync}}$ can pass a clip whose audio lags the picture by 120 ms.</li>
 </ol>
@@ -952,6 +952,8 @@ window.MathJax = {
 <p id="eq-18-10" class="equation-anchor">$$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{18-10}$$</p>
 <p><strong>Degenerate Limit Check</strong>: Sending $\alpha \to 0^+$ makes every geometric term approach $1$, recovering <a class="eq-ref" href="#eq-18-8">Eq. (18-8)</a>'s unbounded linear variance $t\sigma^2$ exactly. Conversely, sending $\alpha \to 1^-$ drives $\sigma_\infty \to \sigma$ and eliminates drift entirely, but freezes head pose onto frame 0. Any modest restoring pull $\alpha > 0$ locks infinite-horizon RMS error at the bounded constant $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$.</p>
 <p>Experiment <code>E18-04</code> simulates $60\ \mathrm{s}$ ($1{,}500$ frames, $\sigma = 0.025$, $\alpha = 0.18$, 64 Monte Carlo trials). Open-loop autoregression drifts to a final RMS error of <strong><code>1.0049</code></strong> (matching the analytic <code>0.9682</code>), whereas dual-anchor forcing stays locked at <strong><code>0.0446</code></strong> (analytic limit <code>0.0437</code>)—cutting long-horizon drift by <strong><code>22.51×</code></strong>.</p>
+<figure id="fig-164" class="book-figure"><a class="figure-original" href="../figures_en/fig164_ch18_avatar_drift_and_paradigms.png" title="Open full-size figure"><img alt="Figure 164: 60-second open-loop avatar drift divergence vs. Dual-Anchor Temporal Forcing steady-state convergence and three-paradigm latency-fidelity comparison" src="../figures_en/fig164_ch18_avatar_drift_and_paradigms.png" /></a><figcaption>Figure 164: 60-second open-loop avatar drift divergence vs. Dual-Anchor Temporal Forcing steady-state convergence and three-paradigm latency-fidelity comparison</figcaption></figure>
+<p><a class="fig-ref" href="#fig-164">Figure 164</a> pairs anti-drift dynamics with the three talking-head tracks. Panel <code>(a)</code> shows 60-second (<code>1,500</code>-frame) open-loop variance diverging linearly to <code>0.9375</code> (<code>0.9682</code> RMSE), whereas Dual-Anchor Forcing at $\alpha \in \{0.05, 0.15, 0.35\}$ converges to bounded variance (<strong><code>416.25×</code></strong> lower at $\alpha = 0.15$); panel <code>(b)</code> compares 3DGS, warping/VAE, and streaming DiT routes against the <code>40 ms</code> EBU R37 limit and <code>AvatarForcing</code>'s <code>514 ms</code> total latency.</p>
 <h3 id="sec-18-2-3">18.2.3 Strict Disambiguation of Near-Identical Titles: <code>Avatar Forcing</code> (<code>2601.00664</code>) vs. <code>AvatarForcing</code> (<code>2603.14331</code>)</h3>
 <p>Within two months in early 2026, two prominent papers appeared with nearly identical titles yet distinct institutions, goals, and mechanisms. To prevent citation mix-ups, architecture confusion, or misaligned reproductions, the table below disambiguates them side by side:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Comparison Axis / Avatar Forcing (with space))"><table>
@@ -2073,7 +2075,7 @@ window.MathJax = {
     <nav class="pager" aria-label="Chapter Pagination"><a href="17_safety-watermarking-privacy.html">← Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy</a><a href="19_clinical-neuro-and-scientific-acoustics.html">Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

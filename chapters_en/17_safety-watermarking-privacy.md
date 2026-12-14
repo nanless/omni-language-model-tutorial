@@ -23,7 +23,7 @@ This chapter advances through five stages: **attack surfaces & guardrails → ut
 | Audio Jailbreaks, Adversarial Perturbations & Guardrails ([§17.1](#sec-17-1)) | Eq. (17-1)–Eq. (17-4) | Fig. 134, Fig. 75, Fig. 154 | [`E17-01`](#e17-01)–[`E17-03`](#e17-03) |
 | Deepfake Calibration (`minDCF`/$C_{\mathrm{llr}}$) & Partial-Spoof TFL ([§17.2](#sec-17-2)) | Eq. (17-5)–Eq. (17-12) | Fig. 76 | [`E17-04`](#e17-04)–[`E17-06`](#e17-06) |
 | Neural Audio Watermarking, Codec Laundering & Capacity ([§17.3–§17.4](#sec-17-3)) | Eq. (17-13)–Eq. (17-25) | Fig. 135, Fig. 77 | [`E17-07`](#e17-07)–[`E17-12`](#e17-12) |
-| Speaker Anonymization Privacy-Utility & Global Compliance ([§17.5](#sec-17-5)) | Eq. (17-26)–Eq. (17-29) | — | [`E17-13`](#e17-13), [`E17-14`](#e17-14) |
+| Speaker Anonymization Privacy-Utility & Global Compliance ([§17.5](#sec-17-5)) | Eq. (17-26)–Eq. (17-29) | Fig. 163 | [`E17-13`](#e17-13), [`E17-14`](#e17-14) |
 
 ---
 
@@ -659,6 +659,10 @@ $$\mathrm{Utility}(\alpha) = \lambda_{\mathrm{env}}\,\rho_{\mathrm{env}}\big(\ma
 > |---|---|---|
 > | [`ch17_authentic_ref.wav`](../codes/chapters/ch17/audio/ch17_authentic_ref.wav) | Original 5-syllable speech across `0.10–2.46 s` | Preserves original vocal-tract formants and speaker voiceprint |
 > | [`ch17_mcadams_anonymized.wav`](../codes/chapters/ch17/audio/ch17_mcadams_anonymized.wav) | Compare rhythm vs. timbre across all 5 vowels (`0.10–2.46 s`) | Glottal timing stays intact while nonuniform pole warping clearly shifts identity |
+
+![Figure 163: McAdams nonuniform LPC pole warping on the z-plane and privacy-utility Pareto frontier under ignorant vs. informed attackers](../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png)
+
+Figure 163 captures both the $z$-plane geometry and threat-model fragility of McAdams anonymization. Panel `(a)` shows $\alpha = 0.82$ bending poles around the `2,546.5 Hz` fixed point ($F_1: 800 \to 985.4\ \mathrm{Hz}$, $F_3: 3200 \to 3071.1\ \mathrm{Hz}$) while leaving glottal timing intact; panel `(b)` contrasts `60.56%` ignorant-attacker ASV EER (`93.5%` utility) against the sharp drop to `6.84%` EER under an informed adaptive attacker.
 
 > **Section Failure Boundary**: Against a "semi-informed or informed adaptive attacker" who knows the platform applies a fixed $\alpha = 0.80$, fine-tuning an ASV encoder on identically warped speech largely defeats McAdams anonymization. Production systems must randomize $\alpha \sim \mathcal{U}[0.76, 0.90]$ per session or deploy irreversible neural disentanglement anonymizers.
 

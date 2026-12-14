@@ -188,7 +188,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_vid_lbl = "视V"
         p2_tok_lbls = ("词1", "词2", "词3")
         p2_thinker_sub1 = "理解音视频 · 专注文本推理"
-        p2_thinker_sub2 = "传隐状态 hₜ 给嘴巴"
+        p2_thinker_sub2_svg = '传隐状态 h<tspan dy="2" font-size="7">t</tspan><tspan dy="-2"> 给嘴巴</tspan>'
         p2_talker_hdr = "Talker (多码本并行头)"
         p2_frame_t = "帧 t (同帧)"
         p2_mtp_cb0 = "语义 809"
@@ -250,7 +250,7 @@ def build_course_cover(lang: str, animated: bool) -> str:
         p2_vid_lbl = "Vid"
         p2_tok_lbls = ("T1", "T2", "T3")
         p2_thinker_sub1 = "Multimodal LLM reasoning"
-        p2_thinker_sub2 = "Passes hidden hₜ to Talker"
+        p2_thinker_sub2_svg = 'Passes hidden h<tspan dy="2" font-size="7">t</tspan><tspan dy="-2"> to Talker</tspan>'
         p2_talker_hdr = "Talker (8-CB Parallel)"
         p2_frame_t = "Frame t"
         p2_mtp_cb0 = "Sem 809"
@@ -649,12 +649,12 @@ def build_course_cover(lang: str, animated: bool) -> str:
     <text x="168" y="353.5" fill="#FFFFFF">{_xml_escape(p2_tok_lbls[2])}</text>
   </g>
   <text x="107" y="377" text-anchor="middle" fill="{INK_SUB}" font-family="{font}" font-size="8.4">{_xml_escape(p2_thinker_sub1)}</text>
-  <text x="107" y="391.5" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="8.3" font-weight="700">{_xml_escape(p2_thinker_sub2)}</text>
+  <text x="107" y="391.5" text-anchor="middle" fill="{PLUM}" font-family="{font}" font-size="8.3" font-weight="700">{p2_thinker_sub2_svg}</text>
 
   <!-- Hidden-state bridge Thinker -> Talker -->
   <path d="M186 345H208" fill="none" stroke="{PLUM}" stroke-width="1.8" marker-end="url(#arr-plum)"/>
   <circle class="bridge-dot" cx="187" cy="345" r="3.4" fill="{PLUM}"/>
-  <text x="197" y="336" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">hₜ</text>
+  <text x="197" y="336" text-anchor="middle" fill="{PLUM}" font-family="{FONT_MONO}" font-size="9.0" font-weight="700">h<tspan dy="2" font-size="7">t</tspan></text>
 
   <!-- Talker Card (Unified 8-Codebook Same-Frame Residual Head: CB0 + CB1 + CB2-7, all fonts >= 8.2px) -->
   <rect x="212" y="289" width="182" height="112" rx="7" fill="#F1F8F6" stroke="{TEAL}" stroke-width="1.35"/>
@@ -1179,11 +1179,18 @@ def validate_svg(path: Path, content: str) -> list[str]:
                 errors.append(f"{name}: non-numeric font-size={raw_fs!r}")
         tag = elem.tag.split("}")[-1]
         if tag in ("text", "tspan"):
+            is_sub = False
+            if tag == "tspan":
+                try:
+                    is_sub = float(elem.attrib.get("dy", "0")) > 0
+                except ValueError:
+                    is_sub = False
+            min_fs = 6.5 if is_sub else 8.0
             if cur_fs is None:
                 errors.append(f"{name}: <{tag}> missing font-size ({(elem.text or '').strip()!r})")
-            elif cur_fs < 8.0:
+            elif cur_fs < min_fs:
                 errors.append(
-                    f"{name}: <{tag}> font-size {cur_fs} < 8.0 ({(elem.text or '').strip()!r})"
+                    f"{name}: <{tag}> font-size {cur_fs} < {min_fs} ({(elem.text or '').strip()!r})"
                 )
         for child in elem:
             _check_fonts(child, cur_fs)

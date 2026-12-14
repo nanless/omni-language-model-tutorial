@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -586,7 +586,7 @@ window.MathJax = {
 <tr>
 <td>Absorbing-Mask Discrete Diffusion &amp; Antithetic VRPO (<a href="#sec-16-3">§16.3</a>)</td>
 <td><a class="eq-ref" href="#eq-16-13">Eq. (16-13)</a>–<a class="eq-ref" href="#eq-16-23">Eq. (16-23)</a></td>
-<td><a class="fig-ref" href="#fig-133">Fig. 133</a>, <a class="fig-ref" href="#fig-73">Fig. 73</a>, <a class="fig-ref" href="#fig-74">Fig. 74</a></td>
+<td><a class="fig-ref" href="#fig-133">Fig. 133</a>, <a class="fig-ref" href="#fig-167">Fig. 167</a>, <a class="fig-ref" href="#fig-73">Fig. 73</a>, <a class="fig-ref" href="#fig-74">Fig. 74</a></td>
 <td><a href="#e16-08"><code>E16-08</code></a>–<a href="#e16-13"><code>E16-13</code></a></td>
 </tr>
 <tr>
@@ -1160,6 +1160,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \mathcal{C}_{\mathrm{block}} &= 64 \times \sum_{b=0}^{7}(48 + 16b) = 64 \times 832 = \mathbf{53{,}248} \implies \frac{819{,}200}{53{,}248} = \mathbf{15.38\times}
 \end{aligned}$$</p>
 <p>Full-sequence diffusion must finish all $819{,}200$ attention pairs before emitting frame 1, whereas Block Diffusion streams audio after just $3{,}072$ pairs (<code>266×</code> less pre-playback work). That slashes TTFA from <strong><code>455.68 ms</code></strong> down to <strong><code>17.23 ms</code></strong> (<strong><code>26.45×</code></strong> faster at <code>10.24 s</code>, <strong><code>130×</code></strong> faster at <code>30 s</code>) while cutting total attention pairs <strong><code>15.38×</code></strong>.</p>
+<figure id="fig-167" class="book-figure"><a class="figure-original" href="../figures_en/fig167_concept_block_diffusion_kv_masks.png" title="Open full-size figure"><img alt="Figure 167: 8x8 attention masks, KV-cache reuse, and streaming latency across autoregressive, full-sequence discrete diffusion (DIFFA-2), and Block Diffusion (Eq. 16-16)" src="../figures_en/fig167_concept_block_diffusion_kv_masks.png" /></a><figcaption>Figure 167: 8x8 attention masks, KV-cache reuse, and streaming latency across autoregressive, full-sequence discrete diffusion (DIFFA-2), and Block Diffusion (Eq. 16-16)</figcaption></figure>
+<p><a class="fig-ref" href="#fig-167">Figure 167</a> contrasts all three attention topologies on an $8\times 8$ grid. Panel <code>(a)</code> shows strictly lower-triangular causal AR (full KV reuse, serial decoding), panel <code>(b)</code> shows full-sequence bidirectional diffusion (zero KV reuse, high TTFA), and panel <code>(c)</code> shows Block Diffusion's staircase mask—reusing committed historical KV caches across blocks while denoising in parallel inside each active block.</p>
 <h4 id="sec-2-6">2. Architectural Anatomy of Three Discrete Diffusion Flagships</h4>
 <ol>
 <li><strong>DIFFA (<code>arXiv:2507.18452</code>) &amp; DIFFA-2 (<code>arXiv:2601.23161</code>) — Discrete Diffusion General Audio Understanding</strong>:<ul>
@@ -2090,7 +2092,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_spatial-array-enhancement-bridge.html">← Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

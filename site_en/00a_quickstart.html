@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Quickstart: 15-Minute Zero-GPU Lab · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -604,7 +604,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><code>figures/</code> &amp; <code>figures_en/</code></td>
-<td>2 × 158 high-resolution bilingual numbered PNG figures</td>
+<td>2 × 169 high-resolution bilingual numbered PNG figures</td>
 <td>Inspecting curves, knees &amp; architectures up close</td>
 </tr>
 <tr>
@@ -670,20 +670,7 @@ window.MathJax = {
 <li><strong>Time-to-First-Audio (TTFA)</strong>: The milliseconds between the moment you finish speaking and the moment the assistant's first sound reaches your ear—deciding whether the call feels like a walkie-talkie or a live chat.</li>
 </ul>
 <p>Trace the signal flow and rate-reduction stages first so every printed number makes immediate sense:</p>
-<pre><code class="language-text">  16 kHz Synthetic Vowel Waveform (40,960 samples, 2.56 s; f0 + /a/ -&gt; /i/ -&gt; /u/ -&gt; /e/)
-        |
-        v  25 ms Hann window (n_fft=400), 10 ms hop (hop=160), 40-band HTK Mel filterbank
-  100 Hz Log-Mel Spectrogram (40 x 254 frames) -----&gt; Fixed 100 Hz fidelity reference ref
-        |
-        v  2x temporal average pooling (pool=2 -&gt; 20 ms token hop)
-   50 Hz Acoustic Frames (127 frames x 40 dims, zero-mean centered)
-        |
-        v  Q = 1..8 Residual Vector Quantization stages (codebook size K = 2^3 = 8)
-  Multi-Stage Token Stream ----&gt; Bitrate (kbps), 100 Hz Mel SNR (dB), nominal token hop (ms)
-        |
-        v  End-to-End Time-to-First-Audio (TTFA) Turn-Taking Budget
-  Cascaded Pipeline (1150 ms)  vs.  Native Full-Duplex Dual-Stream (320 ms, 3.59x faster)
-</code></pre>
+<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures_en/fig165_concept_quickstart_lab_pipeline.png" title="Open full-size figure"><img alt="Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison" src="../figures_en/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison</figcaption></figure>
 <h3 id="h3-predict-the-numbers-by-hand-before-r">Predict the Numbers by Hand Before Running</h3>
 <ol>
 <li><strong>Nyquist frequency and frame rate</strong>: At sampling rate $f_s = 16000\ \mathrm{Hz}$, to preserve arbitrary phase keep the highest frequency strictly below the Nyquist limit $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$. An STFT hop of $H = 160$ samples equals $160 / 16000 = 10\ \mathrm{ms}$ ($100\ \mathrm{Hz}$); pooling by $2\times$ yields a token frame rate of $f_r = 50\ \mathrm{Hz}$ ($20\ \mathrm{ms}$ per token).</li>
@@ -991,7 +978,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="Chapter Pagination"><a href="index.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Math, Signal &amp; Deep Learning Foundations →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

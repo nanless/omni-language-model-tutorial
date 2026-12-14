@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 4 章 · 多流自回归与全模态主干架构 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1199,11 +1199,11 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <p id="eq-4-30" class="equation-anchor">$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$</p>
 <p>在 <code>E04-16</code> 的 256k 上下文测试中，48 层全 GQA 占 <code>24.00 GiB</code>，3:1 混合连同 36 层固定 FP32 状态（仅约 <code>36 MiB</code>）总共仅占 <strong><code>6.0352 GiB</code></strong>，直省 <strong><code>74.85%</code></strong>！</p>
 <p>单层显存<strong>盈亏平衡点</strong>：每层 BF16 GQA 耗 $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$，而每层 FP32 DeltaNet 固定占 $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$。令两者相等得 $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$（约 $32\ \mathrm{s}$）：短句略逊 GQA，超过后优势逼近 $75\%$。</p>
-<figure id="fig-152" class="book-figure"><a class="figure-original" href="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" title="点击查看原尺寸图"><img alt="图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及 60 分钟长音频显存预算对比" src="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" /></a><figcaption>图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及 60 分钟长音频显存预算对比</figcaption></figure>
+<figure id="fig-152" class="book-figure"><a class="figure-original" href="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" title="点击查看原尺寸图"><img alt="图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及定长状态覆写递推机理" src="../figures/fig152_concept_hybrid_deltanet_kv_budget.png" /></a><figcaption>图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及定长状态覆写递推机理</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-152">图 152</a></strong>：</p>
 <ol>
-<li><strong>先看左图 (a) 的“3 绿 + 1 蓝”重复块</strong>：第 1～3 层 Gated DeltaNet 用固定矩阵 $\mathbf{S}_t \in \mathbb{R}^{d\times d}$ 把历史压成恒定 $O(1)$ 状态；第 4 层保留标准全注意力 GQA，定期做全局精确跨段回忆，弥补纯线性注意力的键值碰撞短板。</li>
-<li><strong>再看右图 (b) 的 60 分钟单路语音显存柱（32 层、BF16、12.5 Hz）</strong>：10 分钟从 <code>0.92 GiB</code> 降至 <code>0.24 GiB</code>、30 分钟从 <code>2.75 GiB</code> 降至 <code>0.70 GiB</code>，<strong>60 分钟（45k token）从 <code>5.49 GiB</code> 直砍至 <code>1.38 GiB</code>（−75%）</strong>！</li>
+<li><strong>先看左图 (a) 的“3 绿 + 1 蓝”重复块</strong>：第 1～3 层 Gated DeltaNet 用固定矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ 把历史压成恒定 $O(1)$ 状态；第 4 层保留标准全注意力 GQA，定期做全局精确跨段回忆，弥补纯线性注意力的键值碰撞短板。</li>
+<li><strong>再看右图 (b) 的定长状态原地覆写递推（式 <code>4-28</code>～<code>4-29</code>）</strong>：上半卡展示 $\mathbf{S}_{t-1} \in \mathbb{R}^{d_v \times d_k}$ 先经 $\alpha_t$ 遗忘衰减，再按 $\beta_t(\mathbf{v}_t - \alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$ 仅纠偏旧记忆残差并原地覆写为同尺寸 $\mathbf{S}_t$；下半卡对照全注意力每步追加 $(k_t, v_t)$ 列的 $O(T)$ 线性膨胀，60 分钟长音频的定量显存对比详见下文<a class="fig-ref" href="#fig-22">图 22</a>。</li>
 <li><strong>由状态预算估算并发</strong>。单路状态开销接近原来的四分之一，可容纳的路数还须向下取整。回到 <code>E04-16</code> 的 48 层算例，若有 <code>24 GiB</code> 专供状态，全 GQA 能容纳 $1$ 路，混合方案能容纳 $\lfloor24/6.0352\rfloor=3$ 路。实际并发还受模型权重、激活、算力和调度限制。</li>
 </ol>
 <p>再将视野拉升到真实生产集群的 <strong>$C = 8$ 路并发全模态长对话</strong>，对照全注意力、滑动窗口与 3:1 混合方案的显存生死线：</p>
@@ -2129,7 +2129,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="章节翻页"><a href="03_neural-codecs-tokenizers.html">← 第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器</a><a href="05_asr-translation-speaker.html">第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

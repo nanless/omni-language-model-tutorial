@@ -476,7 +476,7 @@ Cascading silent video generation followed by V2A dubbing hits a structural ceil
 
 Read **Figure 114** left to right across `① → ② → ③` by tracing a 2-second clip generated jointly from noise:
 
-1. **Stage ① — extreme token-count asymmetry**: For the same 2 seconds, a 24 fps 3D causal video VAE emits `[48×16×28] ≈ 21k` spacetime patches, while a 25 Hz 1D stereo audio VAE emits just `[50, 128] = 50` frames—a **420× visual-to-audio ratio** that would drown audio gradients if weights were shared naively.
+1. **Stage ① — extreme token-count asymmetry**: For the same 2 seconds, a 24 fps 3D causal video VAE with $8\times$ temporal stride (48 frames $\to$ 6 steps) emits `[6×16×28] ≈ 2.7k` spacetime patches, while a 25 Hz 1D stereo audio VAE emits just `[50, 128] = 50` frames—still a **~54× visual-to-audio ratio** that would drown audio gradients if weights were shared naively.
 2. **Stage ② — joint phase-locked DiT trunk**: Video and audio branches maintain isolated QKV projections and AdaLN-Zero blocks; bidirectional cross-attention in the center uses physical-clock **Scaled-RoPE** to keep sync inside the unified **ITU-R BT.1359 window (Neg = audio lags `[-125 ms]`, Pos = audio leads `[+45 ms]`)**.
 3. **Stage ③. Offline generation and streaming distillation**. In the top-right blue box, **LTX-2 / Ovi** use bidirectional attention over the entire sequence. In the bottom-right red box, **OmniForcing** uses block-causal attention. The gold **Audio Sink Token** column on the left gives early audio blocks additional keys. The paper reports sustained throughput of about `25 FPS` on one GPU and first-chunk latency of about `0.7 s`.
 
@@ -484,7 +484,7 @@ Read **Figure 114** left to right across `① → ② → ③` by tracing a 2-se
 
 Linking 3D video latents ($T_v \times H_v \times W_v$) with 1D audio latents ($T_a$) inside one DiT (**Figure 114**) relies on three essential designs:
 
-1. **Modality-isolated QKV / AdaLN-Zero and dual topologies**: Facing that 420× token disparity, open JAVG splits into two families: **unified multimodal DiTs (`LTX-2`, `JavisDiT++`)** assign modality-specific `AdaLN-Zero` and `Q/K/V` projections inside shared joint self-attention, while **symmetric twin-tower stitching (`Ovi`, `UniVerse-1`)** mirrors a pretrained video DiT (Wan 2.1/2.2) with a matching audio DiT linked by blockwise bidirectional cross-attention to slash pretraining cost.
+1. **Modality-isolated QKV / AdaLN-Zero and dual topologies**: Facing that ~54× token disparity, open JAVG splits into two families: **unified multimodal DiTs (`LTX-2`, `JavisDiT++`)** assign modality-specific `AdaLN-Zero` and `Q/K/V` projections inside shared joint self-attention, while **symmetric twin-tower stitching (`Ovi`, `UniVerse-1`)** mirrors a pretrained video DiT (Wan 2.1/2.2) with a matching audio DiT linked by blockwise bidirectional cross-attention to slash pretraining cost.
 2. **Unified 3D-video / 1D-audio temporal RoPE phase lock**: Beginners often wonder how hundreds of spatial video patches align with one audio frame. The answer is clean: all $16\times 28 = 448$ spatial patches in frame $t_v$ **share the exact same temporal coordinate $p_v = r_v t_v$** while carrying $(h, w)$ in separate spatial channels; cross-modal attention matches audio solely on the temporal RoPE channel, naturally locking onto moving lips or an impacting hammer. Scaling audio rotary frequencies via Eq. `(8-16)` makes the temporal inner product depend strictly on physical time lag $\Delta t = t_v - t_a$ by rotation-matrix orthogonality $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$:
 
 $$
@@ -552,12 +552,7 @@ Start with a 3-second tensor puzzle (matching Figure 115 and `E08-15`). Suppose 
 
 Rather than predicting only the target source, SAM Audio stacks **target latent** $\mathbf{z}_{\mathrm{tgt}}$ (keyboard, `128d`) and **residual background latent** $\mathbf{z}_{\mathrm{res}}$ (clean speech, `128d`) along channels into a `256d` joint target, concatenating every **frame-aligned 25 Hz stream** along channels while routing **variable-length text** through Cross-Attention:
 
-```text
-Frame-aligned modalities -> concatenate along channels (width 464 per frame, T=75 frames @ 25 Hz):
-  [ noisy dual-track x_tau (256d) | mix z_mix (128d) | visual mask c_vis (64d) | time span c_span (16d) ] -> DiT
-Variable-length unaligned modality -> route via Cross-Attention:
-  "Extract typing sound" -> frozen T5-base -> per-layer DiT Cross-Attention K/V
-```
+See **Figure 115** below for the complete 464-dim per-frame channel concatenation ($\mathbf{x}_\tau$ `256d` + $\mathbf{z}_{\mathrm{mix}}$ `128d` + $\mathbf{c}_{\mathrm{vis}}$ `64d` + $\mathbf{c}_{\mathrm{span}}$ `16d`) alongside frozen T5-base text cross-attention.
 
 This reflects a universal multimodal DiT design rule: **frame-synchronous signals concatenate along channels; variable-length global semantics inject via cross-attention**. Written as dual-stem OT-CFM:
 

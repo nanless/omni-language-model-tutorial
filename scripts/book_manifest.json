@@ -16,8 +16,8 @@
     "min_chapters": 25,
     "min_research_handbooks": 8,
     "min_browser_labs": 6,
-    "min_figures": 156,
-    "min_quant_reports": 90,
+    "min_figures": 168,
+    "min_quant_reports": 98,
     "min_exercises": 330,
     "min_equations": 520,
     "min_audio_wavs": 112,
@@ -536,13 +536,6 @@
       "authored": true
     },
     {
-      "id": "fig05",
-      "file": "figures/fig05_ch00_ctc_otcfm_toy.png",
-      "script": "scripts/make_quant_part1.py",
-      "chapter": "06_tts-speech-generation.md",
-      "authored": true
-    },
-    {
       "id": "fig06",
       "file": "figures/fig06_ch01_rate_mismatch_ladder.png",
       "script": "scripts/make_quant_part1.py",
@@ -902,13 +895,6 @@
     {
       "id": "fig57",
       "file": "figures/fig57_ch11_diffro_gumbel_temp.png",
-      "script": "scripts/make_quant_part2.py",
-      "chapter": "10_sft-preference-and-audio-rl.md",
-      "authored": true
-    },
-    {
-      "id": "fig57b",
-      "file": "figures/fig57b_ch11_diffro_skip_vocoder.png",
       "script": "scripts/make_quant_part2.py",
       "chapter": "10_sft-preference-and-audio-rl.md",
       "authored": true
@@ -1604,6 +1590,97 @@
       "file": "figures/fig154_concept_psychoacoustic_masking_tdcf.png",
       "script": "scripts/concept_part5.py",
       "chapter": "17_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig155",
+      "file": "figures/fig155_ch09_scaling_laws_bit_penalty.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_data-engineering-and-multimodal-pretraining.md",
+      "authored": true
+    },
+    {
+      "id": "fig156",
+      "file": "figures/fig156_ch09_lsh_scurve_synthetic_collapse.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "09_data-engineering-and-multimodal-pretraining.md",
+      "authored": true
+    },
+    {
+      "id": "fig157",
+      "file": "figures/fig157_ch10_dpo_duration_bias_simpo_kto.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_sft-preference-and-audio-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig158",
+      "file": "figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "10_sft-preference-and-audio-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig159",
+      "file": "figures/fig159_ch11_vad_schmitt_empty_feasible.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "11_full-duplex-dialogue.md",
+      "authored": true
+    },
+    {
+      "id": "fig160",
+      "file": "figures/fig160_ch14_bt_elo_ci_fad_inf.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "14_evaluation-benchmarks-selection.md",
+      "authored": true
+    },
+    {
+      "id": "fig161",
+      "file": "figures/fig161_ch07_event_counting_polyphonic_blindspot.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "07_audio-understanding-reasoning.md",
+      "authored": true
+    },
+    {
+      "id": "fig162",
+      "file": "figures/fig162_ch15_gen_se_hallucination_urgent.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "15_spatial-array-enhancement-bridge.md",
+      "authored": true
+    },
+    {
+      "id": "fig163",
+      "file": "figures/fig163_ch17_mcadams_zplane_privacy_pareto.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "17_safety-watermarking-privacy.md",
+      "authored": true
+    },
+    {
+      "id": "fig164",
+      "file": "figures/fig164_ch18_avatar_drift_and_paradigms.png",
+      "script": "scripts/make_quant_part2.py",
+      "chapter": "18_embodied-av-avatars-gui-agents.md",
+      "authored": true
+    },
+    {
+      "id": "fig165",
+      "file": "figures/fig165_concept_quickstart_lab_pipeline.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "00a_quickstart.md",
+      "authored": true
+    },
+    {
+      "id": "fig166",
+      "file": "figures/fig166_concept_multistream_sft_mask_antiforget.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "10_sft-preference-and-audio-rl.md",
+      "authored": true
+    },
+    {
+      "id": "fig167",
+      "file": "figures/fig167_concept_block_diffusion_kv_masks.png",
+      "script": "scripts/concept_part5.py",
+      "chapter": "16_continuous-and-diffusion-audio-lm.md",
       "authored": true
     }
   ]

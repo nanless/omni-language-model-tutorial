@@ -54,7 +54,7 @@ class OpeningChapters(unittest.TestCase):
                 images = re.findall(r"!\[.*?\]\(\.\./figures(?:_en)?/fig(\d+b?)_", source)
                 self.assertEqual(int(count), len(images), file)
                 total += len(images)
-            self.assertEqual(total, 158)
+            self.assertEqual(total, 169)
             self.assertNotIn("E00-16", (book / "00a_quickstart.md").read_text())
         proc = subprocess.run([sys.executable, "-m", "codes.chapters.ch00.chapter00_exercises", "--list"],
                               cwd=ROOT, capture_output=True, text=True, check=True)

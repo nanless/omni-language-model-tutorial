@@ -13,7 +13,7 @@ This chapter builds general audio intelligence across four progressive layers. W
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Symmetric CLAP InfoNCE, Temperature & Zero-Shot Retrieval ([§7.1](#sec-7-1)) | Eq. (7-1)–Eq. (7-6) | Fig. 35 | [`E07-01`](#e07-01)–[`E07-04`](#e07-04) |
-| Audio Captioning/QA & Emotion Valence-Arousal Geometry ([§7.2–§7.3](#sec-7-2)) | Eq. (7-7)–Eq. (7-10) | Fig. 110, Fig. 36, Fig. 37 | [`E07-05`](#e07-05)–[`E07-09`](#e07-09) |
+| Audio Captioning/QA & Emotion Valence-Arousal Geometry ([§7.2–§7.3](#sec-7-2)) | Eq. (7-7)–Eq. (7-10) | Fig. 110, Fig. 161, Fig. 36, Fig. 37 | [`E07-05`](#e07-05)–[`E07-09`](#e07-09) |
 | Acoustic Reasoning, CoT Inverted Scaling & Test-Time Compute ([§7.4](#sec-7-4)) | Eq. (7-11)–Eq. (7-12) | Fig. 38, Fig. 111 | [`E07-10`](#e07-10)–[`E07-12`](#e07-12) |
 | Mechanistic Probing, Patching, AudioSAE & SARSteer ([§7.5](#sec-7-5)) | Eq. (7-13)–Eq. (7-19) | Fig. 39, Fig. 112 | [`E07-13`](#e07-13)–[`E07-16`](#e07-16) |
 
@@ -234,14 +234,11 @@ $$
 
 In `E07-05`, splitting `ch07_temporal_order_ab_vs_ba.wav` at 1.2 s into $A\to B$ and $B\to A$ yields a globally pooled cosine similarity of **`1.000000`** (total order blindness), whereas preserving frame order yields cosine similarity `0.0001` and cleanly flips the low-vs-high centroid time delta (`+0.4112 s` vs. `-0.6488 s`).
 
-2. **Rapid Transient Counting Collapse**. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, what happens when a $100\ \mathrm{Hz}$ spectrogram is pooled down to lower frame rates? The energy-envelope sketch below shows how pooling windows fill in the silent valleys between pulses:
+2. **Rapid Transient Counting Collapse**. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, pooling a $100\ \mathrm{Hz}$ spectrogram to lower token rates fills in the silent valleys and triggers severe undercounting, as quantified in Figure 161:
 
-```text
-100 Hz (10 ms hop):    _|^|____|^|____|^|____|^|____|^|_   -> 5 sharp peaks & silent valleys (counted: 5)
- 50 Hz (20 ms hop):    _|^|___|^|___|^|___|^|___|^|_       -> valleys stay distinct (counted: 5)
-12.5 Hz (80 ms hop):   _/==\__/===\_                       -> 80 ms window spans pulses, blurs into 2 blobs (counted: 2!)
-  3 Hz (330 ms hop):   _/=========\_                       -> whole burst merges into 1 energy blob (failure: 1!)
-```
+![Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap](../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png)
+
+In Figure 161(a), $100\ \mathrm{Hz}$ and $50\ \mathrm{Hz}$ (both above the $18.18\ \mathrm{Hz}$ Nyquist floor) preserve all five valleys and count `5` pulses, whereas pooling to $12.5\ \mathrm{Hz}$ and $3\ \mathrm{Hz}$ blurs adjacent impulses into `2` and `1` blobs. Panel `(b)` extends this blind spot to 2D polyphonic mixtures: monophonic ($K=1$) accuracy falls from `100.0%` at $N=2$ to `60.0%` at $N=8$, and adding $K=4$ concurrent sources collapses accuracy to `17.22%` ($N=2$) and `27.78%` ($N=8$).
 
 This is Nyquist intuition on the time axis: resolving alternating peaks and valleys spaced $\Delta t = 110\ \mathrm{ms}$ apart requires $f_r \ge 2 / \Delta t \approx 18.2\ \mathrm{Hz}$. Experiment `E07-06` reproduces this exact breakdown: true count 5 reads **5** at 100 Hz and 50 Hz, drops to **2** at 12.5 Hz, and collapses to **1** at 3 Hz.
 
@@ -398,14 +395,7 @@ Why did early models like R1-AQA grow less accurate as thoughts grew longer? **S
 
 Start with the exact sarcastic clip shown in Figure 111: a speaker saying **`"Great, overtime again!"`** in a low, drawling tone with a heavy sigh (acoustic prosody flatly contradicts the positive word *"Great"*). Picture the audio prefix as $T_a$ slightly blurry spectrogram evidence cards on a desk; every generated `<think>` token adds a crisp, high-affinity handwritten text note card:
 
-```text
-[Pathology STT/TSR · Verbose self-talk] (audio attention collapses: 42% at L=20 -> 18% at L=150 -> 7% at L=400)
-  <think> "Great" is a positive word -> overtime might mean an extra bonus or project milestone
-  -> overall positive tone -> speaker sounds pleased -> pick [Happy] </think>   (Wrong! Fooled by own text)
-
-[Fix ATT/MGRD · Short audio-anchored CoT] (audio attention floor >= 44%: 48% -> 46% -> 44%)
-  <think> "Great" has a falling drawling tail + heavy sigh -> prosody clashes with text -> [Sarcastic] </think> (OK!)
-```
+See **Figure 111** below for the full side-by-side trace: verbose Surrogate Textual Thinking lets audio attention collapse into single digits until the model talks itself into picking "Happy," whereas modality-grounded short CoT preserves an acoustic attention floor and catches the sarcastic sigh.
 
 As the stack of self-generated notes grows taller, an unanchored model attends ever less to the original audio cards until it stops listening altogether and rationalizes inside its own fabricated text script.
 

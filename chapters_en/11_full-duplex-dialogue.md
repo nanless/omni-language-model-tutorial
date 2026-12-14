@@ -26,7 +26,7 @@ Treating spoken dialogue as turn-based text chat wrapped in an audio shell is th
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Turn-Taking Dynamics (TCU/TRP), 5-State FSM & Backchannels ([§11.1](#sec-11-1)) | Eq. (11-1)–Eq. (11-5) | Fig. 45, Fig. 116, Fig. 46, Fig. 118 | [`E11-01`](#e11-01), [`E11-05`](#e11-05), [`E11-06`](#e11-06) |
-| VAD Hysteresis, Semantic-Prosodic EOT & Barge-In Rollback ([§11.2](#sec-11-2)) | Eq. (11-6)–Eq. (11-10) | Fig. 47, Fig. 150 | [`E11-02`](#e11-02)–[`E11-04`](#e11-04), [`E11-07`](#e11-07), [`E11-08`](#e11-08) |
+| VAD Hysteresis, Semantic-Prosodic EOT & Barge-In Rollback ([§11.2](#sec-11-2)) | Eq. (11-6)–Eq. (11-10) | Fig. 159, Fig. 47, Fig. 150 | [`E11-02`](#e11-02)–[`E11-04`](#e11-04), [`E11-07`](#e11-07), [`E11-08`](#e11-08) |
 | Dual-Stream Parallel (Moshi) vs. TDM Full-Duplex Backbones ([§11.3](#sec-11-3)) | Eq. (11-11)–Eq. (11-21) | Fig. 48, Fig. 117 | [`E11-09`](#e11-09)–[`E11-16`](#e11-16) |
 | CTMC Turn Hazard, 256-State VAP & Commercial Licensing ([§11.4–§11.5](#sec-11-4)) | Eq. (11-22)–Eq. (11-25) | Fig. 49 | [`E11-17`](#e11-17), [`E11-18`](#e11-18) |
 
@@ -257,6 +257,10 @@ Frames `5–6` vs. `8–10` expose the rigid bill of this design—the **Hangove
 $$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{11-6}$$
 
 Bridging a gap of length $D_{\mathrm{gap}}$ without closing the turn requires the strict bound $N_{\mathrm{hang}} H_{\mathrm{ms}} > D_{\mathrm{gap}}$, i.e., $N_{\mathrm{hang}} \ge \lfloor D_{\mathrm{gap}}/H_{\mathrm{ms}} \rfloor + 1$. This exposes an empty feasible set: surviving a `400 ms` hesitation demands $\Delta_{\mathrm{hang}} > 400\ \mathrm{ms}$, whereas hitting a `500 ms` V2V budget atop `350 ms` pipeline compute demands $\Delta_{\mathrm{hang}} \le 150\ \mathrm{ms}$, leaving $(400, 150] = \varnothing$. In the degenerate limit $N_{\mathrm{hang}} = 0$ and $\theta_{\mathrm{hi}} = \theta_{\mathrm{lo}}$, Schmitt hysteresis collapses back into flickering single-threshold VAD.
+
+![Figure 159: Single-threshold VAD fragmentation vs. Schmitt hysteresis hangover and the empty feasible region between 400 ms pause protection and 500 ms SLA](../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png)
+
+Figure 159 visualizes both the 10-frame trace and the latency deadlock. Panel `(a)` shows single-threshold VAD shattering the `/t/` closure into `2` fragments while Schmitt hysteresis with a `3`-frame hangover preserves `1` intact turn at the cost of trailing dead air; panel `(b)` exposes the `250 ms` infeasibility gap between the `400 ms` pause floor and the `150 ms` remaining SLA ceiling (`350 ms` pipeline), motivating semantic EOT in §11.2.2.
 
 In experiment `E11-02`, sweeping three hangover settings over a test utterance ($H_{\mathrm{ms}}=20\ \mathrm{ms}$) containing an $80\ \mathrm{ms}$ plosive gap and a $240\ \mathrm{ms}$ hesitation reveals the exact cliff:
 

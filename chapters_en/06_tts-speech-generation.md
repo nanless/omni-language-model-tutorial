@@ -15,7 +15,7 @@ Organized around five production criteria—intelligibility, speaker similarity,
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Autoregressive TTS, RAS Anti-Looping & Dual-Stream TTFA ([§6.1](#sec-6-1)) | Eq. (6-1)–Eq. (6-8) | Fig. 30, Fig. 107 | [`E06-01`](#e06-01)–[`E06-04`](#e06-04) |
-| Non-AR OT-CFM Flow Matching, Sway Schedule, CFG & MaskGCT ([§6.2](#sec-6-2)) | Eq. (6-9)–Eq. (6-16) | Fig. 92, Fig. 147, Fig. 5, Fig. 31–Fig. 33 | [`E06-05`](#e06-05)–[`E06-09`](#e06-09) |
+| Non-AR OT-CFM Flow Matching, Sway Schedule, CFG & MaskGCT ([§6.2](#sec-6-2)) | Eq. (6-9)–Eq. (6-16) | Fig. 92, Fig. 147, Fig. 31–Fig. 33 | [`E06-05`](#e06-05)–[`E06-09`](#e06-09) |
 | Pre-TTS Text Hygiene, Polyphone G2P & Token Masking ([§6.3](#sec-6-3)) | Eq. (6-17)–Eq. (6-18) | Fig. 108 | [`E06-10`](#e06-10)–[`E06-13`](#e06-13) |
 | Paralinguistic Control, Multi-Speaker & GOP-SF CAPT ([§6.4](#sec-6-4)) | Eq. (6-19)–Eq. (6-24) | Fig. 109, Fig. 34 | [`E06-14`](#e06-14)–[`E06-18`](#e06-18) |
 
@@ -297,7 +297,7 @@ Why does regressing against noisy per-pair velocities $\mathbf{u}_\tau$ learn th
 
 #### 2. True Curvature of Multimodal Marginal Flows: Euler (1st-Order) vs. Explicit Midpoint (2nd-Order)
 
-As our §6.1 warm-up (and Figure 5 below) shows, 1-step Euler is exact on a single constant-velocity path, yet real speech follows a **multimodal mixture** across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.
+As our §6.1 warm-up shows, 1-step Euler is exact on a single constant-velocity path, yet real speech follows a **multimodal mixture** across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.
 
 Under OT linear interpolation $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1$ ($a_\tau = 1 - (1-\sigma_{\min})\tau$), $\mathbf{X}_0$ and $\mathbf{X}_1$ are conditionally independent given component $m$, so $\mathbf{X}_\tau \mid m \sim \mathcal{N}(\tau \boldsymbol{\mu}_m,\, s_\tau^2 \mathbf{I})$ with variance $s_\tau^2 = a_\tau^2 + \tau^2 \sigma_1^2$. Computing the conditional covariance between $\mathbf{U} = \mathbf{X}_1 - (1-\sigma_{\min})\mathbf{X}_0$ and $\mathbf{X}_\tau$:
 
@@ -408,9 +408,7 @@ In `E06-09` ($L=100,\ R=8$), the first two rounds commit just $2 + 6 = \mathbf{8
 
 Connect the numerical curves, listening clips, and public leaderboards through the three figures and audition table below:
 
-![Figure 5: 6-frame peaked-posterior path summation alongside 1D OT-CFM straight-flow vs. curved-trajectory Euler step error](../figures_en/fig05_ch00_ctc_otcfm_toy.png)
-
-Figure 5 first grounds two non-autoregressive fundamentals on minimal toy setups: panel (a) shows how alignment-free peaked frame posteriors marginalize cleanly over valid paths, while panel (b) confirms zero Euler truncation error on a 1D constant-velocity OT-CFM straight line in $1\text{–}4$ steps versus substantial drift on a curved trajectory. Building on that toy baseline, Figure 31 measures step–error convergence across full Mel flow-matching TTS models:
+Across full Mel flow-matching TTS models, Figure 31 contrasts step–error convergence and single-chunk latency across vector fields, ODE solvers, and few-step distillation:
 
 ![Figure 31: Endpoint ODE integration error across vector fields and few-step distillation, plus CFG-free distillation chunk-latency reduction](../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png)
 

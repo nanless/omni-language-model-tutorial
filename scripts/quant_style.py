@@ -32,6 +32,7 @@ import unicodedata
 
 import matplotlib.axes as maxes
 import matplotlib.colors as mcolors
+import matplotlib.font_manager as fm
 from matplotlib.font_manager import FontProperties
 import matplotlib.legend as mlegend
 import matplotlib.pyplot as plt
@@ -510,6 +511,33 @@ def _active_y_tick_colors(ax: maxes.Axes, *, side: str) -> tuple[Any | None, Any
     return label_rgba, tick_rgba
 
 
+_PINGFANG_PREFERS_600: bool | None = None
+
+
+def _pingfang_prefers_600() -> bool:
+    """Return True when PingFang SC is installed with weight 600 and without 700/bold."""
+    global _PINGFANG_PREFERS_600
+    if _PINGFANG_PREFERS_600 is None:
+        weights = {
+            f.weight
+            for f in fm.fontManager.ttflist
+            if f.name == "PingFang SC" and f.style == "normal"
+        }
+        has_bold = (700 in weights) or ("bold" in weights)
+        has_600 = (600 in weights) or ("semibold" in weights)
+        _PINGFANG_PREFERS_600 = bool(weights) and (not has_bold) and has_600
+    return _PINGFANG_PREFERS_600
+
+
+def _resolve_bold_weight() -> str | int:
+    """Return 600 when PingFang SC is active primary font (lacking 700), else 'bold'."""
+    sans = plt.rcParams.get("font.sans-serif", [])
+    primary = sans if isinstance(sans, str) else (str(sans[0]) if sans else "")
+    if primary == "PingFang SC" and _pingfang_prefers_600():
+        return 600
+    return "bold"
+
+
 def _rgba_hex(rgba: Any) -> str:
     return mcolors.to_hex(mcolors.to_rgba(rgba), keep_alpha=False)
 
@@ -701,9 +729,12 @@ def finalize_figure(
             seen_ids.add(id(sup))
             text_artists.append(sup)
 
+    bold_weight = _resolve_bold_weight()
     for txt in text_artists:
         if float(txt.get_fontsize()) < min_font_pt - 1e-6:
             txt.set_fontsize(min_font_pt)
+        if bold_weight != "bold" and txt.get_fontweight() in ("bold", 700, "700"):
+            txt.set_fontweight(bold_weight)
 
     return fig
 
@@ -752,7 +783,7 @@ def add_takeaway_suptitle(
     return fig.suptitle(
         wrapped,
         fontsize=effective_fs,
-        fontweight="bold",
+        fontweight=_resolve_bold_weight(),
         color=INK_DARK,
         y=y,
         va="top",
@@ -817,7 +848,7 @@ def add_better_corner(
         ha=ha,
         va=va,
         fontsize=effective_fs,
-        fontweight="bold",
+        fontweight=_resolve_bold_weight(),
         color=color,
         zorder=10,
         bbox={

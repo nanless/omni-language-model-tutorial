@@ -1,0 +1,1302 @@
+#!/usr/bin/env python3
+"""Bilingual (ZH + EN) visual layout and typography auditor for all 158 tutorial figures.
+
+Runs the 7 deterministic figure generator scripts in-process while redirecting ALL
+file outputs (PNGs, JSON reports, chmod calls) into an isolated temporary directory
+so `figures/`, `figures_en/`, and `reports/` are NEVER modified.
+
+For every rendered Matplotlib ``Figure`` (after ``fig.canvas.draw()`` using the live
+Agg renderer), runs 5 geometric and typography checks:
+  (a) 2D Box Containment Check: both horizontal (left/right > 2px) AND vertical
+      (top/bottom > 2px) overflow for Text artists inside enclosing
+      FancyBboxPatch / Rectangle / Ellipse containers.
+  (b) Deduplicated Text-vs-Text Overlap Check: collects display bboxes for all
+      visible non-empty Text artists, deduplicates shared twinx/twiny ticks at
+      identical coordinates, and flags pairs with ox > 4px, oy > 4px, and
+      overlap_area / min(area1, area2) > 0.15 (plus any overlap > 2px involving
+      suptitle or subplot titles).
+  (c) Legend / Badge vs. Text Overlap Check: flags any visible Legend bbox
+      overlapping any non-legend Text artist (including boxed badges/callouts,
+      titles, ticks, or another Legend) by > 2px in both axes, plus badge-frame
+      vs. text collisions.
+  (d) Effective A4 PDF Print Font Size Floor: computes
+      ``eff_pt = fontsize * min(7.087 / fig_w_in, 8.661 / fig_h_in)``
+      and flags ``eff_pt < 4.5 pt`` (ERROR) or ``< 5.2 pt`` (WARN).
+  (e) Font-Manager & Mathtext Warning Capture: captures all warnings emitted by
+      ``matplotlib.font_manager``, ``matplotlib.mathtext``, and missing-glyph
+      UserWarnings during rendering on BOTH ZH and EN.
+
+Usage (from repository root):
+    .venv/bin/python scripts/audit_figure_layout.py --lang both
+    .venv/bin/python scripts/audit_figure_layout.py --lang zh --only fig143
+    .venv/bin/python scripts/audit_figure_layout.py --lang en --only fig59,fig36 --fail-on-error
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, dataclass
+import json
+import logging
+import math
+import os
+from pathlib import Path
+import re
+import runpy
+import sys
+import tempfile
+from typing import Any
+import warnings
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.category as mcat
+import matplotlib.container as mcontainer
+import matplotlib.legend as mlegend
+from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Rectangle
+import matplotlib.pyplot as plt
+import matplotlib.text as mtext
+import matplotlib.ticker as mticker
+from matplotlib.transforms import Bbox
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import make_figures_en as mfe
+
+FIGURE_SCRIPTS: tuple[str, ...] = mfe.FIGURE_SCRIPTS
+FIGURES_ZH_DIR: Path = (ROOT / "figures").resolve()
+FIGURES_EN_DIR: Path = (ROOT / "figures_en").resolve()
+REPORTS_DIR: Path = (ROOT / "reports").resolve()
+
+# Effective A4 PDF printable box (in inches): 180 mm x 220 mm
+A4_MAX_W_IN: float = 7.087
+A4_MAX_H_IN: float = 8.661
+EFF_PT_ERROR_FLOOR: float = 4.5
+EFF_PT_WARN_FLOOR: float = 5.2
+
+# Geometric overlap / overflow thresholds (display pixels)
+BOX_OVERFLOW_PX: float = 2.0
+TEXT_OVERLAP_MIN_PX: float = 4.0
+TEXT_OVERLAP_MIN_RATIO: float = 0.15
+PRIORITY_OVERLAP_MIN_PX: float = 2.0
+
+_FIG_ID_TOKEN_RE = re.compile(r"^fig\d+[a-z]?$", re.IGNORECASE)
+_FIG_PNG_RE = re.compile(r"fig\d+[a-z]?_[A-Za-z0-9_]+\.png")
+_FONT_WARN_MSG_RE = re.compile(
+    r"(?:Glyph\s+\d+.*missing|missing from font|findfont:|mathtext|"
+    r"Font family|Substituting with a symbol|Font\s+['\"].*does not have a glyph)",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class LayoutFinding:
+    figure: str
+    lang: str
+    category: str
+    severity: str  # "ERROR" | "WARN"
+    detail: str
+
+
+@dataclass
+class _TextItem:
+    artist: mtext.Text
+    artist_id: int
+    role: str
+    text: str
+    snippet: str
+    bbox: Bbox
+    visual_bbox: Bbox
+    fontsize: float
+    rotation: float
+    legend_id: int | None
+    has_badge: bool
+
+
+def _snippet(text: str, limit: int = 44) -> str:
+    clean = " / ".join(part.strip() for part in text.splitlines() if part.strip())
+    if len(clean) > limit:
+        return clean[: limit - 3] + "..."
+    return clean
+
+
+def _union_bbox(b1: Bbox, b2: Bbox) -> Bbox:
+    return Bbox.from_extents(
+        min(float(b1.x0), float(b2.x0)),
+        min(float(b1.y0), float(b2.y0)),
+        max(float(b1.x1), float(b2.x1)),
+        max(float(b1.y1), float(b2.y1)),
+    )
+
+
+def _overlap_xy(b1: Bbox, b2: Bbox) -> tuple[float, float]:
+    ox = min(float(b1.x1), float(b2.x1)) - max(float(b1.x0), float(b2.x0))
+    oy = min(float(b1.y1), float(b2.y1)) - max(float(b1.y0), float(b2.y0))
+    return ox, oy
+
+
+def _bbox_area(b: Bbox) -> float:
+    return max(0.0, float(b.width)) * max(0.0, float(b.height))
+
+
+def _bbox_nearly_equal(b1: Bbox, b2: Bbox, tol: float = 1.5) -> bool:
+    return (
+        abs(float(b1.x0) - float(b2.x0)) <= tol
+        and abs(float(b1.y0) - float(b2.y0)) <= tol
+        and abs(float(b1.x1) - float(b2.x1)) <= tol
+        and abs(float(b1.y1) - float(b2.y1)) <= tol
+    )
+
+
+def _iter_all_axes(fig: plt.Figure) -> list[plt.Axes]:
+    out: list[plt.Axes] = []
+    seen: set[int] = set()
+    stack = list(fig.get_axes())
+    while stack:
+        ax = stack.pop(0)
+        if id(ax) in seen:
+            continue
+        seen.add(id(ax))
+        out.append(ax)
+        for child in getattr(ax, "child_axes", ()):
+            if id(child) not in seen:
+                stack.append(child)
+    return out
+
+
+def _collect_visible_texts(fig: plt.Figure, renderer: Any) -> list[_TextItem]:
+    """Collect all visible, non-empty, on-canvas Text artists with roles and deduplicated ticks."""
+    hidden_ids: set[int] = set()
+    out_of_bounds_tick_ids: set[int] = set()
+    role_map: dict[int, str] = {}
+    legend_owner_map: dict[int, int] = {}
+
+    for attr in ("_suptitle", "_supxlabel", "_supylabel"):
+        art = getattr(fig, attr, None)
+        if art is not None:
+            role_map[id(art)] = "suptitle" if attr == "_suptitle" else attr.lstrip("_")
+
+    all_axes = _iter_all_axes(fig)
+    for ax in all_axes:
+        if not ax.get_visible():
+            for t in ax.findobj(mtext.Text):
+                hidden_ids.add(id(t))
+            continue
+
+        for attr in ("title", "_left_title", "_right_title"):
+            art = getattr(ax, attr, None)
+            if art is not None:
+                role_map[id(art)] = "title"
+
+        role_map[id(ax.xaxis.label)] = "xlabel"
+        role_map[id(ax.yaxis.label)] = "ylabel"
+        role_map[id(ax.xaxis.offsetText)] = "offset"
+        role_map[id(ax.yaxis.offsetText)] = "offset"
+
+        if not ax.axison:
+            for axis in (ax.xaxis, ax.yaxis):
+                for t in axis.findobj(mtext.Text):
+                    hidden_ids.add(id(t))
+            continue
+
+        for axis_name, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
+            if not axis.get_visible():
+                for t in axis.findobj(mtext.Text):
+                    hidden_ids.add(id(t))
+                continue
+
+            lo, hi = sorted(ax.get_xlim() if axis_name == "x" else ax.get_ylim())
+            eps = 1e-6 * max(abs(hi - lo), 1.0)
+            tick_role = "xtick" if axis_name == "x" else "ytick"
+            ticks = list(axis.get_major_ticks()) + list(axis.get_minor_ticks())
+            for tk in ticks:
+                loc = float(tk.get_loc())
+                in_bounds = (lo - eps) <= loc <= (hi + eps)
+                for lbl in (tk.label1, tk.label2):
+                    role_map[id(lbl)] = tick_role
+                    if not in_bounds:
+                        out_of_bounds_tick_ids.add(id(lbl))
+
+    for leg in fig.findobj(mlegend.Legend):
+        leg_id = id(leg)
+        if not leg.get_visible():
+            for t in leg.findobj(mtext.Text):
+                hidden_ids.add(id(t))
+            continue
+        for t in leg.get_texts():
+            role_map[id(t)] = "legend"
+            legend_owner_map[id(t)] = leg_id
+        lt = leg.get_title()
+        if lt is not None:
+            role_map[id(lt)] = "legend_title"
+            legend_owner_map[id(lt)] = leg_id
+
+    raw_items: list[_TextItem] = []
+    seen_ids: set[int] = set()
+    for obj in fig.findobj(mtext.Text):
+        oid = id(obj)
+        if oid in seen_ids or oid in hidden_ids or oid in out_of_bounds_tick_ids:
+            continue
+        seen_ids.add(oid)
+        if not obj.get_visible():
+            continue
+        alpha = obj.get_alpha()
+        if alpha is not None and float(alpha) <= 0.0:
+            continue
+        raw = obj.get_text()
+        if not raw or not raw.strip():
+            continue
+
+        try:
+            tb = obj.get_window_extent(renderer)
+        except Exception:
+            continue
+        if float(tb.width) <= 0.5 or float(tb.height) <= 0.5:
+            continue
+
+        # Skip axes-clipped in-axes texts that fall completely outside their axes frame
+        role = role_map.get(oid, "text")
+        if role == "text" and obj.axes is not None and obj.get_clip_on():
+            try:
+                ax_bb = obj.axes.get_window_extent(renderer)
+                ox, oy = _overlap_xy(tb, ax_bb)
+                if ox <= 0.0 or oy <= 0.0:
+                    continue
+            except Exception:
+                pass
+
+        bp = obj.get_bbox_patch()
+        has_badge = False
+        visual_bb = tb
+        if bp is not None and bp.get_visible():
+            try:
+                pb = bp.get_window_extent(renderer)
+                if float(pb.width) > 0.5 and float(pb.height) > 0.5:
+                    visual_bb = _union_bbox(tb, pb)
+                    has_badge = True
+            except Exception:
+                pass
+        if has_badge and role == "text":
+            role = "badge"
+
+        raw_items.append(
+            _TextItem(
+                artist=obj,
+                artist_id=oid,
+                role=role,
+                text=raw.strip(),
+                snippet=_snippet(raw),
+                bbox=tb,
+                visual_bbox=visual_bb,
+                fontsize=float(obj.get_fontsize()),
+                rotation=float(obj.get_rotation()) % 180.0,
+                legend_id=legend_owner_map.get(oid),
+                has_badge=has_badge,
+            )
+        )
+
+    # Deduplicate shared twinx / twiny ticks occupying identical coordinates with identical text
+    deduped: list[_TextItem] = []
+    kept_ticks: list[_TextItem] = []
+    for item in raw_items:
+        if item.role in ("xtick", "ytick"):
+            is_dup = False
+            for prev in kept_ticks:
+                if (
+                    prev.role == item.role
+                    and prev.text == item.text
+                    and _bbox_nearly_equal(prev.bbox, item.bbox, tol=1.5)
+                ):
+                    is_dup = True
+                    break
+            if is_dup:
+                continue
+            kept_ticks.append(item)
+        deduped.append(item)
+    return deduped
+
+
+def _collect_container_patches(
+    fig: plt.Figure,
+    renderer: Any,
+    is_concept: bool,
+) -> list[tuple[Any, Bbox]]:
+    """Collect candidate enclosing patches (FancyBboxPatch / Rectangle / Ellipse)."""
+    excluded_ids: set[int] = {id(fig.patch)}
+    for ax in _iter_all_axes(fig):
+        excluded_ids.add(id(ax.patch))
+        if not is_concept:
+            for cont in ax.containers:
+                if isinstance(cont, mcontainer.BarContainer):
+                    for bar in cont.patches:
+                        excluded_ids.add(id(bar))
+    for leg in fig.findobj(mlegend.Legend):
+        frame = leg.get_frame()
+        if frame is not None:
+            excluded_ids.add(id(frame))
+    for txt in fig.findobj(mtext.Text):
+        bp = txt.get_bbox_patch()
+        if bp is not None:
+            excluded_ids.add(id(bp))
+
+    containers: list[tuple[Any, Bbox]] = []
+    for patch in fig.findobj(lambda a: isinstance(a, (FancyBboxPatch, Rectangle, Ellipse))):
+        if id(patch) in excluded_ids or not patch.get_visible():
+            continue
+        if not is_concept and not isinstance(patch, FancyBboxPatch):
+            # Quantitative charts use Rectangles/Ellipses for bars, spans, and markers, not text boxes
+            continue
+        if is_concept and isinstance(patch, Circle):
+            # Circles in concept diagrams represent geometric spheres/polar lobes/operator circles
+            continue
+        if is_concept and isinstance(patch, Ellipse):
+            fc = patch.get_facecolor()
+            if isinstance(fc, tuple) and len(fc) == 4 and fc[3] < 0.08:
+                continue
+        ec = patch.get_edgecolor()
+        if isinstance(ec, tuple) and len(ec) == 4 and ec[3] == 0.0:
+            continue
+        try:
+            p_bbox = patch.get_window_extent(renderer)
+        except Exception:
+            continue
+        if float(p_bbox.width) <= 1.0 or float(p_bbox.height) <= 1.0:
+            continue
+        containers.append((patch, p_bbox))
+    return containers
+
+
+def _find_enclosing_patch_2d(
+    obj: mtext.Text,
+    t_bbox: Bbox,
+    containers: list[tuple[Any, Bbox]],
+    fig_width_px: float,
+) -> Bbox | None:
+    cx = 0.5 * (float(t_bbox.x0) + float(t_bbox.x1))
+    cy = 0.5 * (float(t_bbox.y0) + float(t_bbox.y1))
+    obj_ax = obj.axes
+    obj_z = obj.get_zorder()
+
+    inner: list[tuple[float, Bbox]] = []
+    outer: list[tuple[float, Bbox]] = []
+    for patch, p_bbox in containers:
+        if obj_ax is not None and patch.axes is not None and patch.axes is not obj_ax:
+            continue
+        if patch.get_zorder() > obj_z:
+            continue
+        if not (float(p_bbox.x0) <= cx <= float(p_bbox.x1) and float(p_bbox.y0) <= cy <= float(p_bbox.y1)):
+            continue
+        # Skip thin decorative divider/accent bars shorter than half the text height
+        if float(p_bbox.height) < max(10.0, float(t_bbox.height) * 0.55):
+            continue
+        area = _bbox_area(p_bbox)
+        if float(p_bbox.width) < 0.92 * fig_width_px:
+            inner.append((area, p_bbox))
+        else:
+            outer.append((area, p_bbox))
+
+    pool = inner if inner else outer
+    if not pool:
+        return None
+    pool.sort(key=lambda item: item[0])
+    return pool[0][1]
+
+
+def _check_2d_box_containment(
+    fig: plt.Figure,
+    renderer: Any,
+    fig_name: str,
+    lang: str,
+    is_concept: bool,
+    items: list[_TextItem],
+) -> list[LayoutFinding]:
+    """Check (a): 2D Box Containment (both horizontal > 2px AND vertical > 2px)."""
+    findings: list[LayoutFinding] = []
+    containers = _collect_container_patches(fig, renderer, is_concept)
+    if not containers:
+        return findings
+
+    excluded_roles = {
+        "suptitle",
+        "supxlabel",
+        "supylabel",
+        "title",
+        "xlabel",
+        "ylabel",
+        "offset",
+        "xtick",
+        "ytick",
+        "legend",
+        "legend_title",
+    }
+    fig_width_px = float(fig.bbox.width)
+
+    for item in items:
+        if item.role in excluded_roles or item.has_badge:
+            continue
+        if is_concept and mfe._is_short_math_axis_label(item.text):
+            continue
+        if 15.0 < item.rotation < 165.0:
+            continue
+        p_bbox = _find_enclosing_patch_2d(item.artist, item.bbox, containers, fig_width_px)
+        if p_bbox is None:
+            continue
+
+        ov_l = max(0.0, float(p_bbox.x0) - float(item.bbox.x0))
+        ov_r = max(0.0, float(item.bbox.x1) - float(p_bbox.x1))
+        ov_b = max(0.0, float(p_bbox.y0) - float(item.bbox.y0))
+        ov_t = max(0.0, float(item.bbox.y1) - float(p_bbox.y1))
+
+        horiz = max(ov_l, ov_r) > BOX_OVERFLOW_PX
+        vert = max(ov_b, ov_t) > BOX_OVERFLOW_PX
+        if not (horiz or vert):
+            continue
+
+        axis_tag = "H+V" if (horiz and vert) else ("H" if horiz else "V")
+        detail = (
+            f"[{axis_tag}] {item.snippet!r} "
+            f"(ov_l={ov_l:.1f}px, ov_r={ov_r:.1f}px, ov_t={ov_t:.1f}px, ov_b={ov_b:.1f}px; "
+            f"text={float(item.bbox.width):.0f}x{float(item.bbox.height):.0f}px "
+            f"vs box={float(p_bbox.width):.0f}x{float(p_bbox.height):.0f}px, fs={item.fontsize:.1f}pt)"
+        )
+        findings.append(LayoutFinding(fig_name, lang, "BOX-OVERFLOW", "ERROR", detail))
+    return findings
+
+
+def _oblique_pair_really_collides(fig: plt.Figure, a: _TextItem, b: _TextItem) -> bool:
+    """Distinguish true collisions from corner-bbox overlap on similarly rotated labels."""
+    ang_deg = 0.5 * (a.rotation + b.rotation)
+    sin_a = abs(math.sin(math.radians(ang_deg)))
+    cos_a = abs(math.cos(math.radians(ang_deg)))
+    c1x = 0.5 * (float(a.bbox.x0) + float(a.bbox.x1))
+    c1y = 0.5 * (float(a.bbox.y0) + float(a.bbox.y1))
+    c2x = 0.5 * (float(b.bbox.x0) + float(b.bbox.x1))
+    c2y = 0.5 * (float(b.bbox.y0) + float(b.bbox.y1))
+    # Normal vector to text baseline direction (cos_a, sin_a) is (-sin_a, cos_a)
+    perp_dist = abs(-(c2x - c1x) * sin_a + (c2y - c1y) * cos_a)
+    n_lines = max(len(a.text.splitlines()), len(b.text.splitlines()), 1)
+    fs = max(a.fontsize, b.fontsize)
+    line_h_px = fs * (float(fig.dpi) / 72.0) * n_lines * 1.1
+    return perp_dist < line_h_px * 0.85
+
+
+def _check_text_overlaps(
+    fig: plt.Figure,
+    fig_name: str,
+    lang: str,
+    items: list[_TextItem],
+) -> tuple[list[LayoutFinding], set[tuple[int, int]]]:
+    """Check (b): Deduplicated Text-vs-Text & suptitle/title overlap check."""
+    findings: list[LayoutFinding] = []
+    reported_pairs: set[tuple[int, int]] = set()
+    n = len(items)
+
+    for i in range(n):
+        a = items[i]
+        for j in range(i + 1, n):
+            b = items[j]
+
+            # Legend-vs-non-legend collisions are handled comprehensively by Check (c)
+            # using the full Legend frame bbox so each legend collision reports cleanly once.
+            if (a.legend_id is None) != (b.legend_id is None):
+                continue
+
+            ox, oy = _overlap_xy(a.bbox, b.bbox)
+            if ox <= 0.0 or oy <= 0.0:
+                continue
+
+            # Filter clean oblique rotated label pairs (e.g., 35-45 deg x-ticks)
+            a_oblique = 10.0 < a.rotation < 80.0 or 100.0 < a.rotation < 170.0
+            b_oblique = 10.0 < b.rotation < 80.0 or 100.0 < b.rotation < 170.0
+            if a_oblique and b_oblique and abs(a.rotation - b.rotation) < 15.0:
+                if not _oblique_pair_really_collides(fig, a, b):
+                    continue
+
+            min_area = min(_bbox_area(a.bbox), _bbox_area(b.bbox))
+            ratio = (ox * oy) / max(min_area, 1e-6)
+
+            is_title_pair = a.role in ("suptitle", "title") or b.role in ("suptitle", "title")
+            if is_title_pair:
+                if ox > PRIORITY_OVERLAP_MIN_PX and oy > PRIORITY_OVERLAP_MIN_PX:
+                    pair_key = (min(a.artist_id, b.artist_id), max(a.artist_id, b.artist_id))
+                    reported_pairs.add(pair_key)
+                    detail = (
+                        f"{a.role}:{a.snippet!r} <-> {b.role}:{b.snippet!r} "
+                        f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                    )
+                    findings.append(LayoutFinding(fig_name, lang, "TITLE-OVERLAP", "ERROR", detail))
+            else:
+                if ox > TEXT_OVERLAP_MIN_PX and oy > TEXT_OVERLAP_MIN_PX and ratio > TEXT_OVERLAP_MIN_RATIO:
+                    pair_key = (min(a.artist_id, b.artist_id), max(a.artist_id, b.artist_id))
+                    reported_pairs.add(pair_key)
+                    detail = (
+                        f"{a.role}:{a.snippet!r} <-> {b.role}:{b.snippet!r} "
+                        f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                    )
+                    findings.append(LayoutFinding(fig_name, lang, "TEXT-OVERLAP", "ERROR", detail))
+
+    return findings, reported_pairs
+
+
+def _legend_label(leg: mlegend.Legend) -> str:
+    title = leg.get_title()
+    if title is not None and title.get_text().strip():
+        return _snippet(title.get_text(), 28)
+    labels = [t.get_text().strip() for t in leg.get_texts() if t.get_text().strip()]
+    if not labels:
+        return "<legend>"
+    joined = ", ".join(labels[:2])
+    if len(labels) > 2:
+        joined += f", +{len(labels) - 2}"
+    return _snippet(joined, 34)
+
+
+def _check_legend_and_badge_overlaps(
+    fig: plt.Figure,
+    renderer: Any,
+    fig_name: str,
+    lang: str,
+    items: list[_TextItem],
+    reported_text_pairs: set[tuple[int, int]],
+) -> list[LayoutFinding]:
+    """Check (c): Legend bbox vs. any non-legend Text (and Legend vs. Legend + Badge vs. Text)."""
+    findings: list[LayoutFinding] = []
+    visible_legends: list[tuple[mlegend.Legend, Bbox, str]] = []
+
+    for leg in fig.findobj(mlegend.Legend):
+        if not leg.get_visible():
+            continue
+        try:
+            lb = leg.get_window_extent(renderer)
+        except Exception:
+            continue
+        if float(lb.width) <= 1.0 or float(lb.height) <= 1.0:
+            continue
+        visible_legends.append((leg, lb, _legend_label(leg)))
+
+    # 1. Legend bbox vs. every visible Text artist NOT belonging to that Legend
+    for leg, lb, llabel in visible_legends:
+        leg_id = id(leg)
+        for item in items:
+            if item.legend_id == leg_id:
+                continue
+            ox, oy = _overlap_xy(lb, item.visual_bbox)
+            if ox > PRIORITY_OVERLAP_MIN_PX and oy > PRIORITY_OVERLAP_MIN_PX:
+                detail = (
+                    f"legend[{llabel}] <-> {item.role}:{item.snippet!r} "
+                    f"(ox={ox:.1f}px, oy={oy:.1f}px)"
+                )
+                findings.append(LayoutFinding(fig_name, lang, "LEGEND-OVERLAP", "ERROR", detail))
+
+    # 2. Legend bbox vs. another Legend bbox
+    for i in range(len(visible_legends)):
+        _, lb1, lbl1 = visible_legends[i]
+        for j in range(i + 1, len(visible_legends)):
+            _, lb2, lbl2 = visible_legends[j]
+            ox, oy = _overlap_xy(lb1, lb2)
+            if ox > PRIORITY_OVERLAP_MIN_PX and oy > PRIORITY_OVERLAP_MIN_PX:
+                detail = f"legend[{lbl1}] <-> legend[{lbl2}] (ox={ox:.1f}px, oy={oy:.1f}px)"
+                findings.append(LayoutFinding(fig_name, lang, "LEGEND-OVERLAP", "ERROR", detail))
+
+    # 3. Badge frame (Text with bbox_patch) vs. other non-legend Text (not already flagged in Check b)
+    seen_badge_pairs: set[tuple[int, int]] = set()
+    for b in items:
+        if not b.has_badge or b.legend_id is not None:
+            continue
+        for other in items:
+            if other.artist_id == b.artist_id or other.legend_id is not None:
+                continue
+            pair_key = (min(b.artist_id, other.artist_id), max(b.artist_id, other.artist_id))
+            if pair_key in reported_text_pairs or pair_key in seen_badge_pairs:
+                continue
+            ox, oy = _overlap_xy(b.visual_bbox, other.visual_bbox)
+            if ox <= PRIORITY_OVERLAP_MIN_PX or oy <= PRIORITY_OVERLAP_MIN_PX:
+                continue
+            min_area = min(_bbox_area(b.visual_bbox), _bbox_area(other.visual_bbox))
+            ratio = (ox * oy) / max(min_area, 1e-6)
+            is_title = other.role in ("suptitle", "title")
+            if is_title or (ox > TEXT_OVERLAP_MIN_PX and oy > TEXT_OVERLAP_MIN_PX and ratio > TEXT_OVERLAP_MIN_RATIO):
+                seen_badge_pairs.add(pair_key)
+                detail = (
+                    f"badge:{b.snippet!r} <-> {other.role}:{other.snippet!r} "
+                    f"(ox={ox:.1f}px, oy={oy:.1f}px, ratio={ratio:.2f})"
+                )
+                findings.append(LayoutFinding(fig_name, lang, "BADGE-OVERLAP", "ERROR", detail))
+
+    return findings
+
+
+def _check_effective_font_floor(
+    fig: plt.Figure,
+    fig_name: str,
+    lang: str,
+    items: list[_TextItem],
+    verbose: bool = False,
+) -> list[LayoutFinding]:
+    """Check (d): Effective A4 PDF Print Font Size Floor (< 4.5pt ERROR, < 5.2pt WARN)."""
+    findings: list[LayoutFinding] = []
+    fig_w_in, fig_h_in = fig.get_size_inches()
+    scale = min(A4_MAX_W_IN / float(fig_w_in), A4_MAX_H_IN / float(fig_h_in))
+
+    err_items: list[tuple[float, _TextItem]] = []
+    warn_items: list[tuple[float, _TextItem]] = []
+    for item in items:
+        eff_pt = item.fontsize * scale
+        if eff_pt < EFF_PT_ERROR_FLOOR - 1e-6:
+            err_items.append((eff_pt, item))
+        elif eff_pt < EFF_PT_WARN_FLOOR - 1e-6:
+            warn_items.append((eff_pt, item))
+
+    def _emit_group(sev: str, group: list[tuple[float, _TextItem]]) -> None:
+        if not group:
+            return
+        group.sort(key=lambda pair: (pair[0], pair[1].snippet))
+        if verbose:
+            for eff_pt, it in group:
+                detail = (
+                    f"{it.role}:{it.snippet!r} "
+                    f"(eff={eff_pt:.2f}pt, raw={it.fontsize:.1f}pt, "
+                    f"fig={fig_w_in:.2f}x{fig_h_in:.2f}in, scale={scale:.3f})"
+                )
+                findings.append(LayoutFinding(fig_name, lang, "FONT-FLOOR", sev, detail))
+            return
+        worst_eff, worst_it = group[0]
+        samples = ", ".join(f"{it.snippet!r}({eff:.2f}pt)" for eff, it in group[:3])
+        extra = f" (+{len(group) - 3} more)" if len(group) > 3 else ""
+        detail = (
+            f"min_eff={worst_eff:.2f}pt (raw={worst_it.fontsize:.1f}pt, "
+            f"fig={fig_w_in:.2f}x{fig_h_in:.2f}in, count={len(group)}): {samples}{extra}"
+        )
+        findings.append(LayoutFinding(fig_name, lang, "FONT-FLOOR", sev, detail))
+
+    _emit_group("ERROR", err_items)
+    _emit_group("WARN", warn_items)
+    return findings
+
+
+class _WarningRecorder(logging.Handler):
+    """Capture matplotlib.font_manager, matplotlib.mathtext, and missing-glyph UserWarnings."""
+
+    def __init__(self, lang: str) -> None:
+        super().__init__(level=logging.WARNING)
+        self.lang = lang
+        self.current_fig = "<init>"
+        self.paused = False
+        self.records: list[tuple[str, str, str]] = []  # (fig_name, source, msg)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if self.paused:
+            return
+        self.records.append((self.current_fig, record.name, record.getMessage()))
+
+    def record_warning(
+        self,
+        message: Warning | str,
+        category: type[Warning],
+        filename: str,
+        lineno: int,
+    ) -> None:
+        if self.paused:
+            return
+        msg_str = str(message)
+        fname_l = (filename or "").lower()
+        if (
+            "font_manager" in fname_l
+            or "mathtext" in fname_l
+            or _FONT_WARN_MSG_RE.search(msg_str)
+        ):
+            src = f"warnings.{category.__name__}"
+            self.records.append((self.current_fig, src, msg_str))
+
+
+class _TranslatingFormatter(mticker.Formatter):
+    _omni_en_wrapped = True
+
+    def __init__(
+        self,
+        orig: mticker.Formatter,
+        translator: mfe.Translator,
+        fig_name: str,
+        trans_map: dict[str, str],
+    ) -> None:
+        self._orig = orig
+        self._translator = translator
+        self._fig_name = fig_name
+        self._trans_map = trans_map
+
+    def set_axis(self, axis: Any) -> None:
+        super().set_axis(axis)
+        self._orig.set_axis(axis)
+
+    def set_locs(self, locs: Any = None) -> None:
+        super().set_locs(locs)
+        self._orig.set_locs(locs)
+
+    def _tr(self, raw: object) -> str:
+        s = str(raw)
+        if not s:
+            return s
+        out = self._translator.translate(s, self._fig_name)
+        if out != s:
+            self._trans_map[out] = s
+        return out
+
+    def __call__(self, x: Any, pos: Any = None) -> str:
+        raw = self._orig(x, pos)
+        return self._tr(raw) if raw else raw
+
+    def format_ticks(self, values: Any) -> list[str]:
+        raws = self._orig.format_ticks(values)
+        return [self._tr(r) if r else r for r in raws]
+
+
+def _wrap_axis_formatter(
+    axis: Any,
+    translator: mfe.Translator,
+    fig_name: str,
+    axis_trans_map: dict[int, dict[str, str]],
+    fmt_orig_pattern: dict[int, tuple[str, str]],
+) -> None:
+    tmap = axis_trans_map.setdefault(id(axis), {})
+    for getter, setter in (
+        (axis.get_major_formatter, axis.set_major_formatter),
+        (axis.get_minor_formatter, axis.set_minor_formatter),
+    ):
+        fmt = getter()
+        if fmt is None or getattr(fmt, "_omni_en_wrapped", False):
+            continue
+        if isinstance(fmt, mticker.FixedFormatter):
+            new_seq: list[str] = []
+            for s in fmt.seq:
+                old_s = str(s)
+                new_s = translator.translate(old_s, fig_name)
+                if new_s != old_s:
+                    tmap[new_s] = old_s
+                new_seq.append(new_s)
+            fmt.seq = new_seq
+            fmt._omni_en_wrapped = True
+        elif isinstance(fmt, (mticker.StrMethodFormatter, mticker.FormatStrFormatter)):
+            if mfe.CJK_RE.search(fmt.fmt):
+                old_fmt = fmt.fmt
+                new_fmt = translator.translate(old_fmt, fig_name)
+                fmt.fmt = new_fmt
+                if new_fmt != old_fmt:
+                    fmt_orig_pattern[id(axis)] = (old_fmt, new_fmt)
+            fmt._omni_en_wrapped = True
+        elif isinstance(fmt, (mticker.FuncFormatter, mcat.StrCategoryFormatter)):
+            setter(_TranslatingFormatter(fmt, translator, fig_name, tmap))
+
+
+def _translate_and_layout_en(
+    fig: plt.Figure,
+    fig_name: str,
+    translator: mfe.Translator,
+    recorder: _WarningRecorder,
+) -> None:
+    """Apply the exact EN translation, typography, group sync, and auto-shrink pipeline of make_figures_en.py."""
+    is_concept = "concept_" in fig_name
+
+    orig_text_state: dict[int, tuple[str, float]] = {}
+    for obj in fig.findobj(mtext.Text):
+        orig_text_state[id(obj)] = (obj.get_text(), float(obj.get_fontsize()))
+
+    axis_trans_map: dict[int, dict[str, str]] = {}
+    fmt_orig_pattern: dict[int, tuple[str, str]] = {}
+    for ax in fig.get_axes():
+        _wrap_axis_formatter(ax.xaxis, translator, fig_name, axis_trans_map, fmt_orig_pattern)
+        _wrap_axis_formatter(ax.yaxis, translator, fig_name, axis_trans_map, fmt_orig_pattern)
+
+    legend_text_ids = {
+        id(t) for leg in fig.findobj(mlegend.Legend) for t in leg.get_texts()
+    }
+    tick_text_ids = {
+        id(t)
+        for ax in fig.get_axes()
+        for t in (*ax.get_xticklabels(), *ax.get_yticklabels())
+    }
+    title_group_ids = (
+        set()
+        if is_concept
+        else {id(t) for t in mfe._main_subplot_title_artists(fig, orig_text_state)}
+    )
+    grouped_ids = legend_text_ids | tick_text_ids | title_group_ids
+
+    for obj in fig.findobj(mtext.Text):
+        old = obj.get_text()
+        new = translator.translate(old, fig_name) if old else old
+        if new != old:
+            obj.set_text(new)
+            if id(obj) not in grouped_ids:
+                orig_old, orig_sz = orig_text_state.get(id(obj), (old, float(obj.get_fontsize())))
+                fitted = mfe._compute_fitted_fontsize(orig_sz, orig_old, new, is_concept, min_size=6.2)
+                if fitted < orig_sz - 1e-6:
+                    obj.set_fontsize(fitted)
+        mfe._apply_text_typography(obj, new)
+
+    mfe._sync_semantic_groups(fig, is_concept, orig_text_state, axis_trans_map, fmt_orig_pattern)
+
+    plt.rcParams["font.sans-serif"] = list(mfe.ENGLISH_SANS_FONTS)
+    for wk in mfe.WEIGHT_RC_KEYS:
+        if mfe._is_snappable_weight(plt.rcParams.get(wk)):
+            plt.rcParams[wk] = "bold"
+
+    # Enable strict EN font/mathtext warning capture now that translation is applied
+    recorder.paused = False
+    fig.canvas.draw()
+
+    tick_text_ids = {
+        id(t)
+        for ax in fig.get_axes()
+        for t in (*ax.get_xticklabels(), *ax.get_yticklabels())
+    }
+    grouped_ids = legend_text_ids | tick_text_ids | title_group_ids
+
+    needs_redraw = False
+    for obj in fig.findobj(mtext.Text):
+        old = obj.get_text()
+        if id(obj) not in orig_text_state:
+            orig_text_state[id(obj)] = (old, float(obj.get_fontsize()))
+        new = translator.translate(old, fig_name) if old else old
+        if new != old:
+            obj.set_text(new)
+            needs_redraw = True
+            if id(obj) not in grouped_ids:
+                orig_old, orig_sz = orig_text_state.get(id(obj), (old, float(obj.get_fontsize())))
+                if not orig_old:
+                    orig_old = old
+                fitted = mfe._compute_fitted_fontsize(orig_sz, orig_old, new, is_concept, min_size=6.2)
+                if fitted < float(obj.get_fontsize()) - 1e-6:
+                    obj.set_fontsize(fitted)
+        prev_fam = obj.get_fontfamily()
+        prev_wt = obj.get_fontweight()
+        mfe._apply_text_typography(obj, new)
+        if obj.get_fontfamily() != prev_fam or obj.get_fontweight() != prev_wt:
+            needs_redraw = True
+
+    if mfe._sync_semantic_groups(fig, is_concept, orig_text_state, axis_trans_map, fmt_orig_pattern):
+        needs_redraw = True
+
+    if needs_redraw:
+        fig.canvas.draw()
+
+    # Run make_figures_en's auto-shrink pass so we audit the exact final EN rendered figure
+    discard_en_violations: list[tuple[str, str, str]] = []
+    mfe._check_and_fix_layout(fig, fig_name, is_concept, discard_en_violations)
+
+
+def _audit_rendered_figure(
+    fig: plt.Figure,
+    fig_name: str,
+    lang: str,
+    *,
+    verbose: bool = False,
+) -> list[LayoutFinding]:
+    """Run Checks (a), (b), (c), (d) on a drawn Matplotlib Figure."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    is_concept = "concept_" in fig_name
+    items = _collect_visible_texts(fig, renderer)
+
+    findings: list[LayoutFinding] = []
+    findings.extend(_check_2d_box_containment(fig, renderer, fig_name, lang, is_concept, items))
+    overlap_findings, reported_pairs = _check_text_overlaps(fig, fig_name, lang, items)
+    findings.extend(overlap_findings)
+    findings.extend(
+        _check_legend_and_badge_overlaps(fig, renderer, fig_name, lang, items, reported_pairs)
+    )
+    findings.extend(_check_effective_font_floor(fig, fig_name, lang, items, verbose=verbose))
+    return findings
+
+
+def _parse_only_tokens(raw_filters: list[str] | None) -> list[str]:
+    if not raw_filters:
+        return []
+    tokens: list[str] = []
+    for entry in raw_filters:
+        for tok in entry.split(","):
+            t = tok.strip()
+            if t:
+                tokens.append(t)
+    return tokens
+
+
+def _matches_token(candidate: str, token: str) -> bool:
+    cand_l = candidate.lower()
+    tok_l = token.lower()
+    if _FIG_ID_TOKEN_RE.match(tok_l):
+        # Exact figure prefix match so "fig5" does not match "fig50"
+        return (
+            cand_l == tok_l
+            or cand_l == f"{tok_l}.png"
+            or cand_l.startswith(f"{tok_l}_")
+            or f"_{tok_l}_" in cand_l
+        )
+    return tok_l in cand_l
+
+
+def _generator_matches_tokens(gen_name: str, script_rel: str, tokens: list[str]) -> bool:
+    if not tokens:
+        return True
+    stem = gen_name[5:] if gen_name.startswith("make_") else gen_name
+    for tok in tokens:
+        if _matches_token(stem, tok) or _matches_token(script_rel, tok):
+            return True
+        # Special case: make_fig00_overview -> fig00_omni_overview.png
+        if stem.startswith("fig00_") and _matches_token("fig00_omni_overview.png", tok):
+            return True
+    return False
+
+
+def _script_might_match_tokens(script_rel: str, tokens: list[str]) -> bool:
+    if not tokens:
+        return True
+    src = (ROOT / script_rel).read_text(encoding="utf-8")
+    pngs = set(_FIG_PNG_RE.findall(src))
+    for tok in tokens:
+        if tok.lower() in script_rel.lower():
+            return True
+        if any(_matches_token(p, tok) for p in pngs):
+            return True
+    return False
+
+
+def _audit_language(
+    lang: str,
+    only_tokens: list[str],
+    *,
+    verbose: bool = False,
+) -> tuple[list[str], list[LayoutFinding]]:
+    """Run figure scripts in-process for `lang` ('zh' or 'en') with all writes jailed to a temp dir."""
+    from codes.chapters.ch00 import io_contracts
+    from scripts import quant_style
+
+    translator: mfe.Translator | None = None
+    if lang == "en":
+        if not mfe.TRANSLATIONS_PATH.is_file():
+            raise SystemExit(f"Missing translation table: {mfe.TRANSLATIONS_PATH}")
+        translator = mfe.Translator(mfe.TRANSLATIONS_PATH)
+
+    rc_snapshot = plt.rcParams.copy()
+    orig_savefig = plt.Figure.savefig
+    orig_rc_update = plt.rcParams.update
+    orig_open = Image.open
+    orig_pil_save = Image.Image.save
+    orig_write_text = Path.write_text
+    orig_read_bytes = Path.read_bytes
+    orig_write_json_report = io_contracts.write_json_report
+    orig_audit_typography = quant_style.audit_figure_typography
+    orig_chmod = os.chmod
+    orig_showwarning = warnings.showwarning
+
+    audited_figures: list[str] = []
+    findings: list[LayoutFinding] = []
+    recorder = _WarningRecorder(lang)
+    mt_logger = logging.getLogger("matplotlib.mathtext")
+    fm_logger = logging.getLogger("matplotlib.font_manager")
+    mt_logger.addHandler(recorder)
+    fm_logger.addHandler(recorder)
+
+    def _custom_showwarning(message, category, filename, lineno, file=None, line=None):
+        recorder.record_warning(message, category, filename, lineno)
+
+    with tempfile.TemporaryDirectory(prefix=f"omni_fig_audit_{lang}_") as tmpd:
+        tmp_path = Path(tmpd)
+        tmp_figs = tmp_path / "figures"
+        tmp_reports = tmp_path / "reports"
+        tmp_figs.mkdir(parents=True, exist_ok=True)
+        tmp_reports.mkdir(parents=True, exist_ok=True)
+
+        def _is_figure_path(p: Path) -> bool:
+            try:
+                rp = p.resolve()
+                if rp.parent in (FIGURES_ZH_DIR, FIGURES_EN_DIR):
+                    return True
+            except Exception:
+                pass
+            return len(p.parts) >= 2 and p.parts[-2] in ("figures", "figures_en")
+
+        def _is_report_path(p: Path) -> bool:
+            try:
+                rp = p.resolve()
+                if rp == REPORTS_DIR or REPORTS_DIR in rp.parents:
+                    return True
+            except Exception:
+                pass
+            return "reports" in p.parts
+
+        def _remap_write_path(fp: Any) -> Path:
+            p = Path(str(fp))
+            if _is_figure_path(p):
+                return tmp_figs / p.name
+            if _is_report_path(p):
+                return tmp_reports / p.name
+            return p
+
+        def hook_rc_update(mapping: Any, *args: Any, **kwargs: Any) -> Any:
+            if lang == "en" and isinstance(mapping, dict):
+                mapping = dict(mapping)
+                if "font.sans-serif" in mapping:
+                    mapping["font.sans-serif"] = list(mfe.ENGLISH_SANS_FONTS)
+                for wk in mfe.WEIGHT_RC_KEYS:
+                    if wk in mapping and mfe._is_snappable_weight(mapping[wk]):
+                        mapping[wk] = "bold"
+            return orig_rc_update(mapping, *args, **kwargs)
+
+        def hook_savefig(self: plt.Figure, fname: Any, *args: Any, **kwargs: Any) -> Any:
+            out_path = _remap_write_path(fname)
+            fig_name = Path(str(fname)).name
+            recorder.current_fig = fig_name
+
+            if lang == "en":
+                assert translator is not None
+                _translate_and_layout_en(self, fig_name, translator, recorder)
+            else:
+                recorder.paused = False
+
+            fig_findings = _audit_rendered_figure(self, fig_name, lang, verbose=verbose)
+            findings.extend(fig_findings)
+            audited_figures.append(fig_name)
+
+            # Still invoke real Agg savefig into tmp_path so full rendering warnings fire
+            res = orig_savefig(self, out_path, *args, **kwargs)
+            if lang == "en":
+                # Pause again before next figure's pre-translation construction
+                recorder.paused = True
+            return res
+
+        def hook_open(fp: Any, *args: Any, **kwargs: Any) -> Any:
+            p = Path(str(fp))
+            if _is_figure_path(p):
+                cand = tmp_figs / p.name
+                if cand.exists():
+                    return orig_open(cand, *args, **kwargs)
+            return orig_open(fp, *args, **kwargs)
+
+        def hook_pil_save(self: Image.Image, fp: Any, *args: Any, **kwargs: Any) -> Any:
+            return orig_pil_save(self, _remap_write_path(fp), *args, **kwargs)
+
+        def hook_write_text(self: Path, *args: Any, **kwargs: Any) -> Any:
+            if _is_report_path(self) or _is_figure_path(self):
+                return orig_write_text(_remap_write_path(self), *args, **kwargs)
+            return orig_write_text(self, *args, **kwargs)
+
+        def hook_read_bytes(self: Path) -> bytes:
+            if _is_report_path(self):
+                cand = tmp_reports / self.name
+                if cand.exists():
+                    return orig_read_bytes(cand)
+            return orig_read_bytes(self)
+
+        def hook_write_json_report(path: Any, payload: Any) -> Path:
+            p = Path(str(path))
+            if _is_report_path(p):
+                dst = tmp_reports / p.name
+                orig_write_text(
+                    dst,
+                    json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                    encoding="utf-8",
+                )
+                return dst
+            return orig_write_json_report(path, payload)
+
+        def hook_chmod(path: Any, mode: int, *args: Any, **kwargs: Any) -> None:
+            p = Path(str(path))
+            if _is_figure_path(p) or _is_report_path(p):
+                target = _remap_write_path(p)
+                if target.exists():
+                    orig_chmod(target, mode, *args, **kwargs)
+                return
+            orig_chmod(path, mode, *args, **kwargs)
+
+        def hook_audit_typography(*args: Any, **kwargs: Any) -> Any:
+            if lang == "en":
+                prev_paused = recorder.paused
+                recorder.paused = True
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore", UserWarning)
+                        return orig_audit_typography(*args, **kwargs)
+                finally:
+                    recorder.paused = prev_paused
+            return orig_audit_typography(*args, **kwargs)
+
+        plt.rcParams.update = hook_rc_update
+        plt.Figure.savefig = hook_savefig
+        Image.open = hook_open
+        Image.Image.save = hook_pil_save
+        Path.write_text = hook_write_text
+        Path.read_bytes = hook_read_bytes
+        io_contracts.write_json_report = hook_write_json_report
+        quant_style.audit_figure_typography = hook_audit_typography
+        os.chmod = hook_chmod
+        warnings.showwarning = _custom_showwarning
+
+        try:
+            for sc in FIGURE_SCRIPTS:
+                if not _script_might_match_tokens(sc, only_tokens):
+                    continue
+                # Reset rcParams cleanly before each script so script styles never bleed across
+                plt.rcParams.clear()
+                plt.rcParams.update(rc_snapshot)
+                recorder.paused = (lang == "en")
+                recorder.current_fig = f"<{Path(sc).name}>"
+
+                ns = runpy.run_path(str(ROOT / sc), run_name="_omni_layout_audit_mod")
+                configure_fonts = ns.get("configure_fonts")
+                if callable(configure_fonts):
+                    configure_fonts()
+
+                generators = ns.get("GENERATORS")
+                if not isinstance(generators, (list, tuple)):
+                    raise RuntimeError(f"{sc} does not expose a GENERATORS sequence")
+
+                selected = [
+                    fn for fn in generators if _generator_matches_tokens(fn.__name__, sc, only_tokens)
+                ]
+                if not selected:
+                    continue
+
+                for fn in selected:
+                    recorder.current_fig = fn.__name__.removeprefix("make_") + ".png"
+                    recorder.paused = (lang == "en")
+                    fn()
+                    plt.close("all")
+        finally:
+            mt_logger.removeHandler(recorder)
+            fm_logger.removeHandler(recorder)
+            warnings.showwarning = orig_showwarning
+            plt.rcParams.update = orig_rc_update
+            plt.Figure.savefig = orig_savefig
+            Image.open = orig_open
+            Image.Image.save = orig_pil_save
+            Path.write_text = orig_write_text
+            Path.read_bytes = orig_read_bytes
+            io_contracts.write_json_report = orig_write_json_report
+            quant_style.audit_figure_typography = orig_audit_typography
+            os.chmod = orig_chmod
+            plt.rcParams.clear()
+            plt.rcParams.update(rc_snapshot)
+            plt.close("all")
+
+    # Convert captured font/mathtext warnings into deduplicated FONT-WARN findings
+    seen_warn: set[tuple[str, str, str]] = set()
+    for fig_name, src, msg in recorder.records:
+        key = (fig_name, src, msg)
+        if key in seen_warn:
+            continue
+        seen_warn.add(key)
+        findings.append(LayoutFinding(fig_name, lang, "FONT-WARN", "ERROR", f"[{src}] {msg}"))
+
+    return sorted(set(audited_figures)), findings
+
+
+def _print_report(
+    audited_counts: dict[str, int],
+    findings: list[LayoutFinding],
+    *,
+    errors_only: bool = False,
+) -> None:
+    shown = [f for f in findings if (f.severity == "ERROR" or not errors_only)]
+    shown.sort(key=lambda f: (0 if f.severity == "ERROR" else 1, f.figure, f.lang, f.category, f.detail))
+
+    header = "FIGURE\tLANG\tCATEGORY\tSEVERITY\tDETAIL"
+    print(header)
+    for f in shown:
+        detail_one_line = f.detail.replace("\t", " ").replace("\n", " ")
+        print(f"{f.figure}\t{f.lang}\t{f.category}\t{f.severity}\t{detail_one_line}")
+
+    err_count = sum(1 for f in findings if f.severity == "ERROR")
+    warn_count = sum(1 for f in findings if f.severity == "WARN")
+    by_cat: dict[str, int] = {}
+    for f in findings:
+        key = f"{f.category}:{f.severity}"
+        by_cat[key] = by_cat.get(key, 0) + 1
+
+    counts_str = ", ".join(f"{lg}={cnt}" for lg, cnt in audited_counts.items())
+    cat_str = ", ".join(f"{k}={v}" for k, v in sorted(by_cat.items())) or "none"
+    print(
+        f"\nSUMMARY: audited=[{counts_str}] errors={err_count} warnings={warn_count} "
+        f"breakdown=[{cat_str}]"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en", "both"),
+        default="both",
+        help="Language variant(s) to audit (default: both)",
+    )
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        help="Optional figure filter (e.g. fig143 or fig59,fig36; repeatable)",
+    )
+    parser.add_argument(
+        "--fail-on-error",
+        action="store_true",
+        default=False,
+        help="Return non-zero exit code (1) if any ERROR-severity findings exist",
+    )
+    parser.add_argument(
+        "--errors-only",
+        action="store_true",
+        default=False,
+        help="Only print ERROR rows in the summary table (still counts WARN in summary)",
+    )
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        default=False,
+        help="List individual offending Text artists for FONT-FLOOR instead of per-figure summary",
+    )
+    parser.add_argument(
+        "--json",
+        dest="json_out",
+        type=Path,
+        default=None,
+        help="Optional path to write full machine-readable JSON findings",
+    )
+    args = parser.parse_args(argv)
+
+    only_tokens = _parse_only_tokens(args.only)
+    langs = ["zh", "en"] if args.lang == "both" else [args.lang]
+
+    audited_counts: dict[str, int] = {}
+    all_findings: list[LayoutFinding] = []
+    for lg in langs:
+        figs, lg_findings = _audit_language(lg, only_tokens, verbose=args.verbose)
+        audited_counts[lg] = len(figs)
+        all_findings.extend(lg_findings)
+
+    if only_tokens and sum(audited_counts.values()) == 0:
+        print(f"ERROR: --only filter {only_tokens!r} matched 0 figures.", file=sys.stderr)
+        return 2
+
+    _print_report(audited_counts, all_findings, errors_only=args.errors_only)
+
+    if args.json_out is not None:
+        payload = {
+            "audited": audited_counts,
+            "errors": sum(1 for f in all_findings if f.severity == "ERROR"),
+            "warnings": sum(1 for f in all_findings if f.severity == "WARN"),
+            "findings": [asdict(f) for f in all_findings],
+        }
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    err_count = sum(1 for f in all_findings if f.severity == "ERROR")
+    if args.fail_on_error and err_count > 0:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

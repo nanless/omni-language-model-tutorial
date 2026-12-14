@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "figure": "fig164_ch18_avatar_drift_and_paradigms.png",
+  "chapter": "ch18",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+  },
+  "metrics": {
+    "frames_60s": 1500,
+    "sigma": 0.025,
+    "open_loop_60s_var": 0.9375,
+    "open_loop_60s_rmse": 0.9682,
+    "dual_anchor_alpha005_asymp_var": 0.00641,
+    "dual_anchor_alpha015_asymp_var": 0.002252,
+    "dual_anchor_alpha035_asymp_var": 0.001082,
+    "var_reduction_alpha015_at_60s_x": 416.25,
+    "ebu_r37_limit_ms": 40.0,
+    "avatarforcing_total_ms": 514.0
+  }
+}

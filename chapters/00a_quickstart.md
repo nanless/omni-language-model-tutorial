@@ -44,7 +44,7 @@
 | `chapters/` 与 `chapters_en/` | 25 篇中英双语主文档、导读与附录 A/B/C | 日常阅读学习与随时查公式 |
 | `codes/chapters/` | 36 个纯 NumPy 内核、338 道练习、112 段 WAV 与 8 篇实战手册 | 复算算例、跑练习、试听与查 GPU 配方 |
 | `assets/readme/lab/` | 6 个免安装单文件双语浏览器实验室 | 零基础直觉试听或课堂演示 |
-| `figures/` 与 `figures_en/` | 2 × 158 张中英文高清编号原理图 | 放大查看曲线、拐点与架构细节 |
+| `figures/` 与 `figures_en/` | 2 × 169 张中英文高清编号原理图 | 放大查看曲线、拐点与架构细节 |
 | `scripts/` 与 `tests/` | 构建脚本、文风检查与自动化单元测试 | 核验本地环境健康或检查改动 |
 
 接下来配置本地 Python 环境。根目录 `pyproject.toml` 与 `requirements.txt` 仅固定 `numpy`、`matplotlib`、`Markdown`、`pypdf`、`pillow` 与 `fonttools` 六个轻量依赖，无需安装 PyTorch 或 CUDA，通常半分钟就能装完。
@@ -92,21 +92,7 @@ py -3.13 -m venv .venv
 
 先看清信号流向与速率收敛图，让后面打印出来的每一个数字都能心算对上：
 
-```text
-  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/ -> /i/ -> /u/ -> /e/)
-        |
-        v  25 ms Hann 窗 (n_fft=400), 10 ms 帧移 (hop=160), 40 带 HTK 梅尔滤波
-  100 Hz 对数梅尔谱 (40 x 254 帧) -----> 保留为 100 Hz 固定保真参考 ref
-        |
-        v  2x 时域均值池化 (pool=2 -> 每帧 20 ms)
-   50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
-        |
-        v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
-  多级离散 token 流 ----> 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与名义帧间隔 (ms)
-        |
-        v  端到端首响时间 (TTFA) 预算对比
-  半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
-```
+![图165 15 分钟入门实验信号流：元音波形、Log-Mel、降采样、RVQ 压缩与全双工首响对比](../figures/fig165_concept_quickstart_lab_pipeline.png)
 
 ### 运行前先用三步纸笔心算预测结果
 

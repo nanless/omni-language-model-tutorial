@@ -17,7 +17,7 @@
 | 六大核心环节与全书架构全景（[§1](#sec-1)） | —（导读零公式） | 图 0 | `Lab 1`、`Lab 4` |
 | 25 篇主文档与 8 篇实战手册导航（[§2](#sec-2)） | — | — | `HB-00` ～ `HB-07` |
 | 四条读者轨道与四关卡数学阶梯（[§3](#sec-3)） | — | 图 143 | `first_omni_lab.py` |
-| 158 张插图与 112 段试听音频起手清单（[§5–§9](#sec-5)） | — | 图 0、图 143 | `chapter00_exercises.py` |
+| 169 张插图与 112 段试听音频起手清单（[§5–§9](#sec-5)） | — | 图 0、图 143 | `chapter00_exercises.py` |
 
 ---
 
@@ -58,16 +58,16 @@
 
 ## 2. 全书 25 篇主文档与 8 篇实战手册一览
 
-全书采用清晰的分层组织：**25 篇主文档**专注恒久原理、零跳步推导、极小手算例与失效边界；**8 篇源码与实战手册（`HB-00`–`HB-07`）**承载多卡 GPU 训练配方、上游开源代码剖析与端到端工程部署；配套 **36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、338 道可运行练习、158 张双语原理图、112 段确定性试听 WAV 与 6 个离线浏览器实验室**。
+全书采用清晰的分层组织：**25 篇主文档**专注恒久原理、零跳步推导、极小手算例与失效边界；**8 篇源码与实战手册（`HB-00`–`HB-07`）**承载多卡 GPU 训练配方、上游开源代码剖析与端到端工程部署；配套 **36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、338 道可运行练习、169 张双语原理图、112 段确定性试听 WAV 与 6 个离线浏览器实验室**。
 
 为方便按阶段推进，下表将全部 25 篇主文档分为五个阶段列出：
 
-### 阶段 0：导读与数学热身（4 篇 · 配图 15 张）
+### 阶段 0：导读与数学热身（4 篇 · 配图 16 张）
 
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
 | 导读 | [`00_overview.md`](00_overview.md)（无前置） | 2 张 | 场景入口、图 0 核心矛盾、图 143 轨道地铁图与全书地图 |
-| 前哨 | [`00a_quickstart.md`](00a_quickstart.md)（无前置） | 0 张 | 免安装试听、5 分钟配环境与纯 NumPy 起手实验 |
+| 前哨 | [`00a_quickstart.md`](00a_quickstart.md)（无前置） | 1 张 | 免安装试听、5 分钟配环境与纯 NumPy 起手实验 |
 | 第 0 章 | [`00_math-foundations.md`](00_math-foundations.md)（线性通关） | 8 张 | 关卡 1A～1B 数学、信号与深度学习预备 + 8 题 |
 | 第 1 章 | [`01_problem-definition.md`](01_problem-definition.md)（关卡 1A） | 5 张 | 五类模型边界、速率鸿沟、六大范式与语音税 |
 
@@ -84,29 +84,29 @@
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
 | 第 5 章 | [`05_asr-translation-speaker.md`](05_asr-translation-speaker.md)（关卡 2b） | 10 张 | LLM-ASR、流式换能器、后处理稳态、同传与说话人日志 |
-| 第 6 章 | [`06_tts-speech-generation.md`](06_tts-speech-generation.md)（关卡 2b） | 11 张 | 四象限 TTS、OT-CFM 流匹配、零样本克隆与对话合成 |
-| 第 7 章 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md)（关卡 2b） | 8 张 | CLAP、音频问答、情感副语言、声学思维链与可解释性 |
+| 第 6 章 | [`06_tts-speech-generation.md`](06_tts-speech-generation.md)（关卡 2b） | 10 张 | 四象限 TTS、OT-CFM 流匹配、零样本克隆与对话合成 |
+| 第 7 章 | [`07_audio-understanding-reasoning.md`](07_audio-understanding-reasoning.md)（关卡 2b） | 9 张 | CLAP、音频问答、情感副语言、声学思维链与可解释性 |
 | 第 8 章 | [`08_music-sfx-av-generation.md`](08_music-sfx-av-generation.md)（关卡 2b） | 8 张 | 音乐与音效生成、原生音视频同步扩散与指令分离 |
 
-### 阶段 3：训练对齐、全双工对话与生产工程（6 篇 · 配图 43 张）
+### 阶段 3：训练对齐、全双工对话与生产工程（6 篇 · 配图 49 张）
 
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
-| 第 9 章 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 4 张 | 音频缩放律、野生语料清洗去重与四模态预训练课程 |
-| 第 10 章 | [`10_sft-preference-and-audio-rl.md`](10_sft-preference-and-audio-rl.md)（关卡 2b+3） | 7 张 | 多模态防遗忘 SFT、DPO/GRPO/GSPO/DiffRO 与 DuplexPO |
-| 第 11 章 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md)（关卡 2b） | 9 张 | L0～L3 全双工、五态机、语义端点预测与回馈词分辨 |
+| 第 9 章 | [`09_data-engineering-and-multimodal-pretraining.md`](09_data-engineering-and-multimodal-pretraining.md)（关卡 2b） | 6 张 | 音频缩放律、野生语料清洗去重与四模态预训练课程 |
+| 第 10 章 | [`10_sft-preference-and-audio-rl.md`](10_sft-preference-and-audio-rl.md)（关卡 2b+3） | 9 张 | 多模态防遗忘 SFT、DPO/GRPO/GSPO/DiffRO 与 DuplexPO |
+| 第 11 章 | [`11_full-duplex-dialogue.md`](11_full-duplex-dialogue.md)（关卡 2b） | 10 张 | L0～L3 全双工、五态机、语义端点预测与回馈词分辨 |
 | 第 12 章 | [`12_voice-agent-engineering.md`](12_voice-agent-engineering.md)（关卡 1A+2b） | 8 张 | WebRTC/SIP、打断历史回滚、蓝牙窄带与每分钟成本 |
 | 第 13 章 | [`13_streaming-serving-edge.md`](13_streaming-serving-edge.md)（关卡 1B+2b+3） | 9 张 | 阶段解耦 Serving、少步蒸馏、三子系统异构量化与端侧 |
-| 第 14 章 | [`14_evaluation-benchmarks-selection.md`](14_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 6 张 | 四条评测红线、同口径 SOTA 矩阵、许可风险与选型树 |
+| 第 14 章 | [`14_evaluation-benchmarks-selection.md`](14_evaluation-benchmarks-selection.md)（关卡 1A+2b） | 7 张 | 四条评测红线、同口径 SOTA 矩阵、许可风险与选型树 |
 
-### 阶段 4：五大前沿扩展专题与三大附录（8 篇 · 配图 34 张）
+### 阶段 4：五大前沿扩展专题与三大附录（8 篇 · 配图 38 张）
 
 | 篇号 | 文档与前置要求 | 配图 | 一句话核心内容 |
 |---|---|---|---|
-| 第 15 章 | [`15_spatial-array-enhancement-bridge.md`](15_spatial-array-enhancement-bridge.md)（关卡 3） | 6 张 | 空间音频 FOA、麦克风阵列前端衔接与生成式语音增强 |
-| 第 16 章 | [`16_continuous-and-diffusion-audio-lm.md`](16_continuous-and-diffusion-audio-lm.md)（关卡 3） | 5 张 | 无 Tokenizer 连续潜空间自回归与离散扩散音频 LM |
-| 第 17 章 | [`17_safety-watermarking-privacy.md`](17_safety-watermarking-privacy.md)（关卡 2b+3） | 6 张 | 语音越狱、局部伪造定位、潜空间水印与隐私合规 |
-| 第 18 章 | [`18_embodied-av-avatars-gui-agents.md`](18_embodied-av-avatars-gui-agents.md)（关卡 2b+3） | 4 张 | 音视频锁相、实时驱动数字人、Voice-to-GUI 与 Audio-VLA |
+| 第 15 章 | [`15_spatial-array-enhancement-bridge.md`](15_spatial-array-enhancement-bridge.md)（关卡 3） | 7 张 | 空间音频 FOA、麦克风阵列前端衔接与生成式语音增强 |
+| 第 16 章 | [`16_continuous-and-diffusion-audio-lm.md`](16_continuous-and-diffusion-audio-lm.md)（关卡 3） | 6 张 | 无 Tokenizer 连续潜空间自回归与离散扩散音频 LM |
+| 第 17 章 | [`17_safety-watermarking-privacy.md`](17_safety-watermarking-privacy.md)（关卡 2b+3） | 7 张 | 语音越狱、局部伪造定位、潜空间水印与隐私合规 |
+| 第 18 章 | [`18_embodied-av-avatars-gui-agents.md`](18_embodied-av-avatars-gui-agents.md)（关卡 2b+3） | 5 张 | 音视频锁相、实时驱动数字人、Voice-to-GUI 与 Audio-VLA |
 | 第 19 章 | [`19_clinical-neuro-and-scientific-acoustics.md`](19_clinical-neuro-and-scientific-acoustics.md)（关卡 2b+3） | 5 张 | 临床、神经与生物声学 |
 | 附录 A | [`20_appendix-symbols-math.md`](20_appendix-symbols-math.md)（查阅型） | 2 张 | 全局符号表、跨仓轴序桥接、双语词典与 15 张约定核对卡 |
 | 附录 B | [`21_appendix-guide.md`](21_appendix-guide.md)（查阅型） | 2 张 | 领域地图、六级故障排障树、12 张值班诊断卡与实战规格 |
@@ -228,17 +228,18 @@
 
 ---
 
-## 5. 全书 158 张插图视觉导航地图
+## 5. 全书 169 张插图视觉导航地图
 
-全书共配有 **158 张中英双语编号图**，其中 `图 0`～`图 87`（含 `57b / 80b / 82b`）共 91 张纯 NumPy 定量仿真与实测曲线图，`图 88`～`图 154` 共 67 张架构与机理概念图。
+全书共配有 **169 张中英双语编号图**，其中 `图 0`～`图 4`、`图 6`～`图 87`（含 `80b / 82b`）加 `图 155`～`图 164` 共 99 张纯 NumPy 定量仿真与实测曲线图，`图 88`～`图 154` 与 `图 165`～`图 167` 共 70 张架构与机理概念图。
 
 **初学者三句读图心法**：① 读**架构与机理图**时，先找输入和输出，顺着箭头看数据尺寸怎样一步步缩小；② 读**定量曲线图**时，先扫横纵轴单位、是否采用对数刻度以及红色红线/阈值位置；③ 读**对比图**时，先找拐点、交叉点和失效边界，再回正文看公式推导。
 
-### 导读、第 0 章与第 1 章（15 张）
+### 导读、前哨、第 0 章与第 1 章（16 张）
 
 | 所在文档 | 图号范围（数量） | 视觉主题与读图抓手 |
 |---|---|---|
 | 导读 `00_overview.md` | 图 0、图 143（2 张） | 速率鸿沟（对数轴）、RVQ 码率曲线、全双工延迟对比与四轨地铁图 |
+| 前哨 `00a_quickstart.md` | 图 165（1 张） | 15 分钟入门实验信号流：元音波形、Log-Mel、降采样、RVQ 与全双工首响对比 |
 | 第 0 章 `00_math-foundations.md` | 图 1～4、图 88～90、图 145（8 张） | 关卡路线、混叠与 PCM、STFT、COLA/梅尔、因果左填充、感受野、GQA 与 RoPE |
 | 第 1 章 `01_problem-definition.md` | 图 6～8、图 93～94（5 张） | 五类模型边界、速率阶梯与双曲线延迟、上下文与二次算力爆炸、六大范式真实拓扑与两类语音税 |
 
@@ -255,29 +256,29 @@
 | 所在文档 | 图号范围（数量） | 视觉主题与读图抓手 |
 |---|---|---|
 | 第 5 章 `05_asr-translation-speaker.md` | 图 25～29、图 80b、图 104～106、图 144（10 张） | CTC 折叠、LLM-ASR、流式转写、语码转换、同传与说话人日志 |
-| 第 6 章 `06_tts-speech-generation.md` | 图 5、图 30～34、图 92、图 107～109、图 147（11 张） | AR 熵坍缩、OT-CFM、Sway 采样、CFG、Seed-TTS、前处理与对话韵律 |
-| 第 7 章 `07_audio-understanding-reasoning.md` | 图 35～39、图 110～112（8 张） | CLAP 相似度矩阵、音频问答流、情感混淆矩阵、思维链倒置扩展、探针与 AudioSAE 干预 |
+| 第 6 章 `06_tts-speech-generation.md` | 图 30～34、图 92、图 107～109、图 147（10 张） | AR 熵坍缩、OT-CFM、Sway 采样、CFG、Seed-TTS、前处理与对话韵律 |
+| 第 7 章 `07_audio-understanding-reasoning.md` | 图 35～39、图 110～112、图 161（9 张） | CLAP 矩阵、脉冲计数与复调盲区、情感混淆矩阵、思维链倒置扩展、探针与 AudioSAE |
 | 第 8 章 `08_music-sfx-av-generation.md` | 图 40～44、图 113～115（8 张） | AdaLN-Zero DiT、直线流 vs 弯曲扩散、双 CFG 前沿、长曲漂移、音画同步与双轨提示分离 |
 
-### 第 9～14 章：数据、RL、全双工与生产工程（43 张）
+### 第 9～14 章：数据、RL、全双工与生产工程（49 张）
 
 | 所在文档 | 图号范围（数量） | 视觉主题与读图抓手 |
 |---|---|---|
-| 第 9 章 `09_data-engineering-and-multimodal-pretraining.md` | 图 54～55、图 122、图 148（4 张） | 野生音频清洗漏斗、五阶段课程、防串音块对角打包掩码与防遗忘文本回放动力学 |
-| 第 10 章 `10_sft-preference-and-audio-rl.md` | 图 56～58、图 57b、图 123～124、图 151（7 张） | 音频 RL 谱系、GRPO vs GSPO 路由稳态、DiffRO 跳过声码器直传与 DuplexPO 关键窗口 |
-| 第 11 章 `11_full-duplex-dialogue.md` | 图 45～49、图 116～118、图 150（9 张） | 人类 200 ms 间隔、L0～L3、五态状态机、回声消除环与 VAP 热力图、回馈词与 TDM |
+| 第 9 章 `09_data-engineering-and-multimodal-pretraining.md` | 图 54～55、图 122、图 148、图 155～156（6 张） | 音频缩放税、清洗漏斗、LSH 去重与合成塌缩、五阶段矩阵、无填充打包与文本回放 |
+| 第 10 章 `10_sft-preference-and-audio-rl.md` | 图 56～58、图 123～124、图 151、图 157～158、图 166（9 张） | 多流 SFT 掩码与反遗忘、DPO/SimPO/KTO、GRPO/GSPO/DAPO/SAPO、DiffRO 与双轴门控 |
+| 第 11 章 `11_full-duplex-dialogue.md` | 图 45～49、图 116～118、图 150、图 159（10 张） | 人类 200 ms 间隔、VAD 施密特空可行域、五态机、回声消除环与 VAP 热力图、回馈词与 TDM |
 | 第 12 章 `12_voice-agent-engineering.md` | 图 50～53、图 119～121、图 149（8 张） | 双脑代际围栏、V2V 延迟瀑布、WebRTC UDP vs TCP 队头阻塞、丢包 PLC、回滚与成本曲线 |
 | 第 13 章 `13_streaming-serving-edge.md` | 图 59～64、图 125～127（9 张） | Roofline 瓶颈、解耦 Serving 与 SM 切分、三子系统异构量化、少步蒸馏、剪枝与端侧滑动 KV |
-| 第 14 章 `14_evaluation-benchmarks-selection.md` | 图 65～68、图 128～129（6 张） | 四条评测红线、文本归一化偏差、代理指标反转、跨任务前沿、四层许可风险与选型决策树 |
+| 第 14 章 `14_evaluation-benchmarks-selection.md` | 图 65～68、图 128～129、图 160（7 张） | 四条评测红线、归一化偏差、代理反转、跨任务前沿、BT-Elo 置信区间与 FAD_∞ 外推 |
 
-### 第 15～19 章与附录 A/B/C（34 张）
+### 第 15～19 章与附录 A/B/C（38 张）
 
 | 所在文档 | 图号范围（数量） | 视觉主题与读图抓手 |
 |---|---|---|
-| 第 15 章 `15_spatial-array-enhancement-bridge.md` | 图 69～71、图 130～131、图 153（6 张） | 阵列到 Omni 衔接、双耳 ITD/ILD 与前后混淆锥、降噪回混、FOA 空间坍缩与 5 ms 助听器墙 |
-| 第 16 章 `16_continuous-and-diffusion-audio-lm.md` | 图 72～74、图 132～133（5 张） | 连续潜空间架构、噪声注入稳态窗、掩码离散扩散步数曲线、VRPO 方差缩减与块扩散延迟 |
-| 第 17 章 `17_safety-watermarking-privacy.md` | 图 75～77、图 134～135、图 154（6 张） | 四类声学攻防栈、心理声学掩蔽与 min-tDCF、语音越狱、局部伪造定位与潜空间水印存活率 |
-| 第 18 章 `18_embodied-av-avatars-gui-agents.md` | 图 78～79、图 136～137（4 张） | 多时钟音画锁相、口型同步不对称容差窗、Voice-to-GUI 双通道与具身接触声学急停环 |
+| 第 15 章 `15_spatial-array-enhancement-bridge.md` | 图 69～71、图 130～131、图 153、图 162（7 张） | 阵列衔接、生成式 SE 幻觉悬崖与 URGENT 剖面、双耳混淆锥、FOA 坍缩与 5 ms 助听器墙 |
+| 第 16 章 `16_continuous-and-diffusion-audio-lm.md` | 图 72～74、图 132～133、图 167（6 张） | 连续潜空间架构、噪声注入稳态窗、块扩散 KV 掩码、掩码扩散步数曲线与 VRPO |
+| 第 17 章 `17_safety-watermarking-privacy.md` | 图 75～77、图 134～135、图 154、图 163（7 张） | 四类声学攻防栈、心理声学掩蔽、局部伪造定位、潜空间水印存活率与 McAdams 匿名化前沿 |
+| 第 18 章 `18_embodied-av-avatars-gui-agents.md` | 图 78～79、图 136～137、图 164（5 张） | 多时钟音画锁相、口型容差窗、数字人双锚点防漂移、Voice-to-GUI 与具身接触急停环 |
 | 第 19 章 `19_clinical-neuro-and-scientific-acoustics.md` | 图 81～82、图 82b、图 138～139（5 张） | 口吃与呼吸音、神经语音、鸟鸣与工业轴承域偏移 |
 | 附录 A / B / C（3 篇） | 图 83～87、图 140～142（8 张） | 张量轴序桥接与 15 陷阱（A）、六级排障拓扑与延迟预算（B）、RL/排队论/海森与关卡 3 总图（C） |
 
@@ -378,7 +379,7 @@
 
 **中文版和英文版怎么配合使用最高效？**
 
-每篇文档顶部都有一键中英切换栏，全书 25 篇主文档、8 篇手册、158 张图与 6 个实验室保持逐节、逐公式、逐题编号同步。日常精读概念和推导建议看中文版，遇到需要写论文、读上游英文源码或查专业缩写时，切到英文版，或查阅[附录 A 双语词典](20_appendix-symbols-math.md)与[151 词双语术语表](../docs/glossary.md)即可精准对应。
+每篇文档顶部都有一键中英切换栏，全书 25 篇主文档、8 篇手册、169 张图与 6 个实验室保持逐节、逐公式、逐题编号同步。日常精读概念和推导建议看中文版，遇到需要写论文、读上游英文源码或查专业缩写时，切到英文版，或查阅[附录 A 双语词典](20_appendix-symbols-math.md)与[151 词双语术语表](../docs/glossary.md)即可精准对应。
 
 **不同论文里的 WER、MOS、UTMOS 分数能直接比高低吗？**
 

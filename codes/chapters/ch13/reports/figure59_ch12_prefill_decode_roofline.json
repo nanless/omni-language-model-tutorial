@@ -4,14 +4,14 @@
   "chapter": "ch13",
   "seed": null,
   "source_script": "scripts/make_quant_part2.py",
-  "source_script_sha256": "59c4fbd4c14ecd8db15f929f204d31e5b4e1b57932bc69cedb6dd540428e1a62",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
   "generator_inputs": {
     "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
     "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
     "codes/chapters/ch13/core/kv_cache_vram.py": "666b6d3856b04f27752b773da0fd63f0ba70f07a9e15a7b689fbe87b0d04dccb",
     "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
-    "scripts/make_quant_part2.py": "59c4fbd4c14ecd8db15f929f204d31e5b4e1b57932bc69cedb6dd540428e1a62",
-    "scripts/quant_style.py": "33339d519a0ca3214f19eef887bd55644f98fe4ce7de884c349dc766f2c58f94"
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
   },
   "metrics": {
     "h100_fp16_ridge_ai": 295.2,

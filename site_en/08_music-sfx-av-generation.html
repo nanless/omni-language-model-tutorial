@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1145,14 +1145,14 @@ window.MathJax = {
 <figure id="fig-114" class="book-figure"><a class="figure-original" href="../figures_en/fig114_concept_joint_av_ltx2.png" title="Open full-size figure"><img alt="Figure 114: Native joint audio-video generation (JAVG): heterogeneous latents, dual-tower phase-locked DiT (ITU-R BT.1359 sign), and offline vs. streaming decode" src="../figures_en/fig114_concept_joint_av_ltx2.png" /></a><figcaption>Figure 114: Native joint audio-video generation (JAVG): heterogeneous latents, dual-tower phase-locked DiT (ITU-R BT.1359 sign), and offline vs. streaming decode</figcaption></figure>
 <p>Read <strong><a class="fig-ref" href="#fig-114">Figure 114</a></strong> left to right across <code>① → ② → ③</code> by tracing a 2-second clip generated jointly from noise:</p>
 <ol>
-<li><strong>Stage ① — extreme token-count asymmetry</strong>: For the same 2 seconds, a 24 fps 3D causal video VAE emits <code>[48×16×28] ≈ 21k</code> spacetime patches, while a 25 Hz 1D stereo audio VAE emits just <code>[50, 128] = 50</code> frames—a <strong>420× visual-to-audio ratio</strong> that would drown audio gradients if weights were shared naively.</li>
+<li><strong>Stage ① — extreme token-count asymmetry</strong>: For the same 2 seconds, a 24 fps 3D causal video VAE with $8\times$ temporal stride (48 frames $\to$ 6 steps) emits <code>[6×16×28] ≈ 2.7k</code> spacetime patches, while a 25 Hz 1D stereo audio VAE emits just <code>[50, 128] = 50</code> frames—still a <strong>~54× visual-to-audio ratio</strong> that would drown audio gradients if weights were shared naively.</li>
 <li><strong>Stage ② — joint phase-locked DiT trunk</strong>: Video and audio branches maintain isolated QKV projections and AdaLN-Zero blocks; bidirectional cross-attention in the center uses physical-clock <strong>Scaled-RoPE</strong> to keep sync inside the unified <strong>ITU-R BT.1359 window (Neg = audio lags <code>[-125 ms]</code>, Pos = audio leads <code>[+45 ms]</code>)</strong>.</li>
 <li><strong>Stage ③. Offline generation and streaming distillation</strong>. In the top-right blue box, <strong>LTX-2 / Ovi</strong> use bidirectional attention over the entire sequence. In the bottom-right red box, <strong>OmniForcing</strong> uses block-causal attention. The gold <strong>Audio Sink Token</strong> column on the left gives early audio blocks additional keys. The paper reports sustained throughput of about <code>25 FPS</code> on one GPU and first-chunk latency of about <code>0.7 s</code>.</li>
 </ol>
 <h4 id="sec-1-5">1. Three Core Architectural Mechanics of Unified Audio-Video DiTs</h4>
 <p>Linking 3D video latents ($T_v \times H_v \times W_v$) with 1D audio latents ($T_a$) inside one DiT (<strong><a class="fig-ref" href="#fig-114">Figure 114</a></strong>) relies on three essential designs:</p>
 <ol>
-<li><strong>Modality-isolated QKV / AdaLN-Zero and dual topologies</strong>: Facing that 420× token disparity, open JAVG splits into two families: <strong>unified multimodal DiTs (<code>LTX-2</code>, <code>JavisDiT++</code>)</strong> assign modality-specific <code>AdaLN-Zero</code> and <code>Q/K/V</code> projections inside shared joint self-attention, while <strong>symmetric twin-tower stitching (<code>Ovi</code>, <code>UniVerse-1</code>)</strong> mirrors a pretrained video DiT (Wan 2.1/2.2) with a matching audio DiT linked by blockwise bidirectional cross-attention to slash pretraining cost.</li>
+<li><strong>Modality-isolated QKV / AdaLN-Zero and dual topologies</strong>: Facing that ~54× token disparity, open JAVG splits into two families: <strong>unified multimodal DiTs (<code>LTX-2</code>, <code>JavisDiT++</code>)</strong> assign modality-specific <code>AdaLN-Zero</code> and <code>Q/K/V</code> projections inside shared joint self-attention, while <strong>symmetric twin-tower stitching (<code>Ovi</code>, <code>UniVerse-1</code>)</strong> mirrors a pretrained video DiT (Wan 2.1/2.2) with a matching audio DiT linked by blockwise bidirectional cross-attention to slash pretraining cost.</li>
 <li><strong>Unified 3D-video / 1D-audio temporal RoPE phase lock</strong>: Beginners often wonder how hundreds of spatial video patches align with one audio frame. The answer is clean: all $16\times 28 = 448$ spatial patches in frame $t_v$ <strong>share the exact same temporal coordinate $p_v = r_v t_v$</strong> while carrying $(h, w)$ in separate spatial channels; cross-modal attention matches audio solely on the temporal RoPE channel, naturally locking onto moving lips or an impacting hammer. Scaling audio rotary frequencies via <a class="eq-ref" href="#eq-8-16">Eq. (8-16)</a> makes the temporal inner product depend strictly on physical time lag $\Delta t = t_v - t_a$ by rotation-matrix orthogonality $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$:</li>
 </ol>
 <p>$$
@@ -1250,11 +1250,7 @@ $$</p>
 <h4 id="sec-1-6">1. 48 kHz DAC-VAE Continuous Latents and Dual-Stem Tensor Puzzle</h4>
 <p>Start with a 3-second tensor puzzle (matching <a class="fig-ref" href="#fig-115">Figure 115</a> and <code>E08-15</code>). Suppose a 3-second mix layers human speech with keyboard typing and you prompt <strong>"Extract typing sound."</strong> SAM Audio replaces Descript Audio Codec's discrete RVQ bottleneck with a continuous Gaussian VAE (<strong>DAC-VAE</strong>), compressing $48\ \mathrm{kHz}$ waveforms to <strong>$25\ \mathrm{Hz}$</strong> ($1{,}920\times$ ratio, $40\ \mathrm{ms}$/frame, so 3 s equals $T = 75$ frames) into <code>[75, 128]</code> matrices.</p>
 <p>Rather than predicting only the target source, SAM Audio stacks <strong>target latent</strong> $\mathbf{z}_{\mathrm{tgt}}$ (keyboard, <code>128d</code>) and <strong>residual background latent</strong> $\mathbf{z}_{\mathrm{res}}$ (clean speech, <code>128d</code>) along channels into a <code>256d</code> joint target, concatenating every <strong>frame-aligned 25 Hz stream</strong> along channels while routing <strong>variable-length text</strong> through Cross-Attention:</p>
-<pre><code class="language-text">Frame-aligned modalities -&gt; concatenate along channels (width 464 per frame, T=75 frames @ 25 Hz):
-  [ noisy dual-track x_tau (256d) | mix z_mix (128d) | visual mask c_vis (64d) | time span c_span (16d) ] -&gt; DiT
-Variable-length unaligned modality -&gt; route via Cross-Attention:
-  &quot;Extract typing sound&quot; -&gt; frozen T5-base -&gt; per-layer DiT Cross-Attention K/V
-</code></pre>
+<p>See <strong><a class="fig-ref" href="#fig-115">Figure 115</a></strong> below for the complete 464-dim per-frame channel concatenation ($\mathbf{x}_\tau$ <code>256d</code> + $\mathbf{z}_{\mathrm{mix}}$ <code>128d</code> + $\mathbf{c}_{\mathrm{vis}}$ <code>64d</code> + $\mathbf{c}_{\mathrm{span}}$ <code>16d</code>) alongside frozen T5-base text cross-attention.</p>
 <p>This reflects a universal multimodal DiT design rule: <strong>frame-synchronous signals concatenate along channels; variable-length global semantics inject via cross-attention</strong>. Written as dual-stem OT-CFM:</p>
 <p id="eq-8-17" class="equation-anchor">$$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$</p>
 <p>Why does joint dual-stem training lift single-stem FlowSep from <code>SAJ 2.27</code> to <code>4.52</code>? Forcing every acoustic component of $\mathbf{z}_{\mathrm{mix}}$ to be accounted for in either target or residual imposes an implicit energy-partition constraint that curbs dropped tails and hallucinated notes, while text, visual masks, and time spans orthogonally disambiguate <strong>class, spatial instance, and time interval</strong>. The decoded waveforms are approximately mixture-consistent when $\mathrm{Dec}(\mathbf{z}_{\mathrm{tgt}}) + \mathrm{Dec}(\mathbf{z}_{\mathrm{res}}) \approx \mathbf{x}_{\mathrm{mix}}$, though joint prediction alone does not enforce exact zero-sum error; <a class="eq-ref" href="#eq-8-21">Eq. (8-21)</a> provides the explicit projection.</p>
@@ -2047,7 +2043,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="07_audio-understanding-reasoning.html">← Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a><a href="09_data-engineering-and-multimodal-pretraining.html">Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

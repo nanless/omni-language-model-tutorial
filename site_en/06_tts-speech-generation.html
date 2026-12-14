@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -563,7 +563,7 @@ window.MathJax = {
 <tr>
 <td>Non-AR OT-CFM Flow Matching, Sway Schedule, CFG &amp; MaskGCT (<a href="#sec-6-2">§6.2</a>)</td>
 <td><a class="eq-ref" href="#eq-6-9">Eq. (6-9)</a>–<a class="eq-ref" href="#eq-6-16">Eq. (6-16)</a></td>
-<td><a class="fig-ref" href="#fig-92">Fig. 92</a>, <a class="fig-ref" href="#fig-147">Fig. 147</a>, <a class="fig-ref" href="#fig-5">Fig. 5</a>, <a class="fig-ref" href="#fig-31">Fig. 31</a>–<a class="fig-ref" href="#fig-33">Fig. 33</a></td>
+<td><a class="fig-ref" href="#fig-92">Fig. 92</a>, <a class="fig-ref" href="#fig-147">Fig. 147</a>, <a class="fig-ref" href="#fig-31">Fig. 31</a>–<a class="fig-ref" href="#fig-33">Fig. 33</a></td>
 <td><a href="#e06-05"><code>E06-05</code></a>–<a href="#e06-09"><code>E06-09</code></a></td>
 </tr>
 <tr>
@@ -914,7 +914,7 @@ Offline NAR (1060ms): [================ Wait full text 800 ms ================][
 <p>Differentiating with respect to $\mathbf{v}_\theta$ confirms zero gradient on every prompt frame ($m_\ell = 0$), preventing wasted capacity. In <code>E06-05</code>, arbitrarily perturbing predicted velocities on prompt frames changes loss by exactly <code>0.0</code>, while analytic target-frame gradients match central finite differences to $3.24 \times 10^{-12}$.</p>
 <p>Why does regressing against noisy per-pair velocities $\mathbf{u}_\tau$ learn the curved marginal field of <a class="eq-ref" href="#eq-6-11">Eq. (6-11)</a>? By $L^2$ conditional-expectation orthogonality (Lipman et al., Theorem 2), the gradients match identically: $\nabla_\theta \mathbb{E}[\|\mathbf{v}_\theta(\mathbf{X}_\tau,\tau)-\mathbf{u}_\tau\|^2] = \nabla_\theta \mathbb{E}[\|\mathbf{v}_\theta(\mathbf{X}_\tau,\tau)-\mathbb{E}[\mathbf{u}_\tau\mid\mathbf{X}_\tau]\|^2]$. Meanwhile, keeping $\sigma_{\min} > 0$ instead of $0$ preserves a non-degenerate Gaussian ball of variance $\sigma_{\min}^2$ at $\tau=1$, ensuring $s_\tau^2 > 0$ everywhere and avoiding a Dirac delta singularity.</p>
 <h4 id="sec-2-2">2. True Curvature of Multimodal Marginal Flows: Euler (1st-Order) vs. Explicit Midpoint (2nd-Order)</h4>
-<p>As our §6.1 warm-up (and <a class="fig-ref" href="#fig-5">Figure 5</a> below) shows, 1-step Euler is exact on a single constant-velocity path, yet real speech follows a <strong>multimodal mixture</strong> across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.</p>
+<p>As our §6.1 warm-up shows, 1-step Euler is exact on a single constant-velocity path, yet real speech follows a <strong>multimodal mixture</strong> across phonemes and speakers. Consider an analytically tractable 2D formant mixture $p_1(\mathbf{x}_1) = \sum_{m=1}^{M} \pi_m \mathcal{N}(\boldsymbol{\mu}_m, \sigma_1^2 \mathbf{I})$ centered on four normalized vowel $(F_1, F_2)$ targets.</p>
 <p>Under OT linear interpolation $\mathbf{X}_\tau = a_\tau \mathbf{X}_0 + \tau \mathbf{X}_1$ ($a_\tau = 1 - (1-\sigma_{\min})\tau$), $\mathbf{X}_0$ and $\mathbf{X}_1$ are conditionally independent given component $m$, so $\mathbf{X}_\tau \mid m \sim \mathcal{N}(\tau \boldsymbol{\mu}_m,\, s_\tau^2 \mathbf{I})$ with variance $s_\tau^2 = a_\tau^2 + \tau^2 \sigma_1^2$. Computing the conditional covariance between $\mathbf{U} = \mathbf{X}_1 - (1-\sigma_{\min})\mathbf{X}_0$ and $\mathbf{X}_\tau$:</p>
 <p>$$\mathrm{Cov}(\mathbf{U}, \mathbf{X}_\tau \mid m) = \mathrm{Cov}(\mathbf{X}_1, \mathbf{X}_\tau \mid m) - (1-\sigma_{\min})\,\mathrm{Cov}(\mathbf{X}_0, \mathbf{X}_\tau \mid m) = \bigl[\tau\sigma_1^2 - (1-\sigma_{\min})a_\tau\bigr]\mathbf{I}$$</p>
 <p>Substituting into the joint-Gaussian conditional expectation $\mathbb{E}[\mathbf{U}\mid\mathbf{X}_\tau=\mathbf{x},m] = \boldsymbol{\mu}_m + \frac{\mathrm{Cov}(\mathbf{U},\mathbf{X}_\tau)}{s_\tau^2}(\mathbf{x}-\tau\boldsymbol{\mu}_m)$ and weighting by Bayes' posterior yields the exact closed-form marginal velocity field:</p>
@@ -993,8 +993,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <p>In <code>E06-09</code> ($L=100,\ R=8$), the first two rounds commit just $2 + 6 = \mathbf{8}$ highest-confidence skeleton tokens, whereas the final two rounds fill $18 + 20 = \mathbf{38}$ acoustic detail tokens in parallel—slowly locking global prosody before accelerating local detail to prevent early errors from snowballing.</p>
 <h3 id="sec-6-2-4">6.2.4 Visual Guide, Shared-Gain CFG Audition, and Quantitative Leaderboards (Seed-TTS-Eval / EmergentTTS-Eval / TTSDS2)</h3>
 <p>Connect the numerical curves, listening clips, and public leaderboards through the three figures and audition table below:</p>
-<figure id="fig-5" class="book-figure"><a class="figure-original" href="../figures_en/fig05_ch00_ctc_otcfm_toy.png" title="Open full-size figure"><img alt="Figure 5: 6-frame peaked-posterior path summation alongside 1D OT-CFM straight-flow vs. curved-trajectory Euler step error" src="../figures_en/fig05_ch00_ctc_otcfm_toy.png" /></a><figcaption>Figure 5: 6-frame peaked-posterior path summation alongside 1D OT-CFM straight-flow vs. curved-trajectory Euler step error</figcaption></figure>
-<p><a class="fig-ref" href="#fig-5">Figure 5</a> first grounds two non-autoregressive fundamentals on minimal toy setups: panel (a) shows how alignment-free peaked frame posteriors marginalize cleanly over valid paths, while panel (b) confirms zero Euler truncation error on a 1D constant-velocity OT-CFM straight line in $1\text{–}4$ steps versus substantial drift on a curved trajectory. Building on that toy baseline, <a class="fig-ref" href="#fig-31">Figure 31</a> measures step–error convergence across full Mel flow-matching TTS models:</p>
+<p>Across full Mel flow-matching TTS models, <a class="fig-ref" href="#fig-31">Figure 31</a> contrasts step–error convergence and single-chunk latency across vector fields, ODE solvers, and few-step distillation:</p>
 <figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" title="Open full-size figure"><img alt="Figure 31: Endpoint ODE integration error across vector fields and few-step distillation, plus CFG-free distillation chunk-latency reduction" src="../figures_en/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>Figure 31: Endpoint ODE integration error across vector fields and few-step distillation, plus CFG-free distillation chunk-latency reduction</figcaption></figure>
 <p><strong>Three-Step Guide to <a class="fig-ref" href="#fig-31">Figure 31</a></strong>:</p>
 <ol>
@@ -2070,7 +2069,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

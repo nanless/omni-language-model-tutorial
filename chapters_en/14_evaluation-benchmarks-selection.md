@@ -21,7 +21,7 @@ We then dissect one complete leaderboard and anchor seven SOTA tracks (§14.4), 
 | Decontamination Audit, Four Red Lines & 8-Element Reporting ([§14.1–§14.2](#sec-14-1)) | Eq. (14-1) | Fig. 128 | [`E14-05`](#e14-05), [`E14-07`](#e14-07), [`E14-09`](#e14-09) |
 | WER/MER/cpWER Normalization Traps & `SIM-o`/`SIM-r` Inversion ([§14.3](#sec-14-3)) | Eq. (14-2)–Eq. (14-8) | Fig. 65, Fig. 66 | [`E14-01`](#e14-01)–[`E14-06`](#e14-06) |
 | 7-Track Snapshot, 4-Layer Licensing & Pareto Selection Tree ([§14.4–§14.6](#sec-14-4)) | Eq. (14-9)–Eq. (14-10) | Fig. 67, Fig. 68, Fig. 129 | [`E14-08`](#e14-08)–[`E14-13`](#e14-13) |
-| Bradley–Terry CIs, Judge Calibration & Bias-Reduced $\mathrm{FAD}_\infty$ ([§14.7](#sec-14-7)) | Eq. (14-11)–Eq. (14-17) | — | [`E14-14`](#e14-14)–[`E14-16`](#e14-16) |
+| Bradley–Terry CIs, Judge Calibration & Bias-Reduced $\mathrm{FAD}_\infty$ ([§14.7](#sec-14-7)) | Eq. (14-11)–Eq. (14-17) | Fig. 160 | [`E14-14`](#e14-14)–[`E14-16`](#e14-16) |
 
 ---
 
@@ -756,6 +756,10 @@ In `E14-16` (12-dim Gaussian ground truth $\mathrm{FAD} = \mathbf{1.2500}$), a t
 Each pool has 1,600 samples. Average eight disjoint blocks of 40 for the raw estimate. At each extrapolation size, sample independently from each pool without replacement and average ten repetitions. Clip a negative fitted intercept to zero. Here the raw and clipped intercepts both equal 1.3058. Report absolute error for a zero population distance.
 
 Linear extrapolation across $n \in \{100, 160, 250, 400, 800\}$ via Eq. `(14-17)` ($R^2 = \mathbf{0.9975}$) yields $\mathrm{FAD}_\infty = \mathbf{1.3058}$, slashing absolute error by 98% to **`0.0558`**. Under severe rank deficiency ($n = 8 < d = 12$), symmetric PSD clipping cleanly absorbs `-8.08e-16` floating-point negative eigenvalues and returns finite real `12.1162`.
+
+![Figure 160: Bradley-Terry Elo 95% bootstrap confidence-interval overlap test and finite-sample FAD(n) 1/n linear extrapolation to FAD_inf](../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png)
+
+Figure 160 unifies the statistical safeguards of §14.7.1 and §14.7.3. Panel `(a)` plots 95% bootstrap Elo intervals across six arena systems, separating #1 from #2 while flagging the overlapping tie between #2 (`1068.0`) and #3 (`1051.6`, as resolving 20 / 10 Elo points needs `1,160` / `4,640` votes); panel `(b)` fits $\mathrm{FAD}(n)$ linearly against $1/n$ ($R^2 = 0.9975$), pulling the inflated $n=40$ estimate (`3.9252`) back to $\mathrm{FAD}_\infty = 1.3058$ near ground truth `1.25`.
 
 > **Failure boundary.** In unregularized Bradley–Terry fits, disconnected groups have unidentified relative strengths. Check the fitting range for the linear FAD approximation. Finite samples can move the intercept in either direction.
 

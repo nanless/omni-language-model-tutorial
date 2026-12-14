@@ -564,12 +564,12 @@ $$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S 
 
 单层显存**盈亏平衡点**：每层 BF16 GQA 耗 $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$，而每层 FP32 DeltaNet 固定占 $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$。令两者相等得 $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$（约 $32\ \mathrm{s}$）：短句略逊 GQA，超过后优势逼近 $75\%$。
 
-![图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及 60 分钟长音频显存预算对比](../figures/fig152_concept_hybrid_deltanet_kv_budget.png)
+![图152 3:1 Gated DeltaNet 与全注意力混合骨干拓扑及定长状态覆写递推机理](../figures/fig152_concept_hybrid_deltanet_kv_budget.png)
 
 **三步读懂图 152**：
 
-1. **先看左图 (a) 的“3 绿 + 1 蓝”重复块**：第 1～3 层 Gated DeltaNet 用固定矩阵 $\mathbf{S}_t \in \mathbb{R}^{d\times d}$ 把历史压成恒定 $O(1)$ 状态；第 4 层保留标准全注意力 GQA，定期做全局精确跨段回忆，弥补纯线性注意力的键值碰撞短板。
-2. **再看右图 (b) 的 60 分钟单路语音显存柱（32 层、BF16、12.5 Hz）**：10 分钟从 `0.92 GiB` 降至 `0.24 GiB`、30 分钟从 `2.75 GiB` 降至 `0.70 GiB`，**60 分钟（45k token）从 `5.49 GiB` 直砍至 `1.38 GiB`（−75%）**！
+1. **先看左图 (a) 的“3 绿 + 1 蓝”重复块**：第 1～3 层 Gated DeltaNet 用固定矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ 把历史压成恒定 $O(1)$ 状态；第 4 层保留标准全注意力 GQA，定期做全局精确跨段回忆，弥补纯线性注意力的键值碰撞短板。
+2. **再看右图 (b) 的定长状态原地覆写递推（式 `4-28`～`4-29`）**：上半卡展示 $\mathbf{S}_{t-1} \in \mathbb{R}^{d_v \times d_k}$ 先经 $\alpha_t$ 遗忘衰减，再按 $\beta_t(\mathbf{v}_t - \alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$ 仅纠偏旧记忆残差并原地覆写为同尺寸 $\mathbf{S}_t$；下半卡对照全注意力每步追加 $(k_t, v_t)$ 列的 $O(T)$ 线性膨胀，60 分钟长音频的定量显存对比详见下文图 22。
 3. **由状态预算估算并发**。单路状态开销接近原来的四分之一，可容纳的路数还须向下取整。回到 `E04-16` 的 48 层算例，若有 `24 GiB` 专供状态，全 GQA 能容纳 $1$ 路，混合方案能容纳 $\lfloor24/6.0352\rfloor=3$ 路。实际并发还受模型权重、激活、算力和调度限制。
 
 再将视野拉升到真实生产集群的 **$C = 8$ 路并发全模态长对话**，对照全注意力、滑动窗口与 3:1 混合方案的显存生死线：

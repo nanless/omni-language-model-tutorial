@@ -38,7 +38,7 @@ The book's **canonical home** for weekly reading routes—covering Tracks A–D,
 
 ### 21.1.1 Quick-Jump Index: All 25 Chapters, 8 Handbooks, and Repository Assets
 
-> **Canonical Repository Truth Counts (2026-12 Freeze)**: **25** main documents (including Chapter 9), **8** Layer-2 source & capstone handbooks (`HB-00`–`HB-07`), **251** pinned upstream repositories across **9** categories (`SOURCES.lock.json`), **112** deterministic mechanism-verification WAVs, **158** static/conceptual figures, **91** machine-verified JSON reports, **36** zero-GPU pure-NumPy core algorithm kernels, **338** runnable exercises, **6** zero-install browser labs, **7** apples-to-apples SOTA matrices (`HB-06` & `2026-12.json`), and **25** documented license traps (`L01–L25`).
+> **Canonical Repository Truth Counts (2026-12 Freeze)**: **25** main documents (including Chapter 9), **8** Layer-2 source & capstone handbooks (`HB-00`–`HB-07`), **251** pinned upstream repositories across **9** categories (`SOURCES.lock.json`), **112** deterministic mechanism-verification WAVs, **169** static/conceptual figures (99 quant + 70 concept), **99** machine-verified JSON reports, **36** zero-GPU pure-NumPy core algorithm kernels, **338** runnable exercises, **6** zero-install browser labs, **7** apples-to-apples SOTA matrices (`HB-06` & `2026-12.json`), and **25** documented license traps (`L01–L25`).
 
 To keep navigation scannable without wide multi-link table wrapping, all 25 core chapters, prerequisite gates, and paired lab entries are grouped below into six curriculum modules:
 
@@ -58,7 +58,7 @@ The table below pairs all **8 Layer-2 source and capstone handbooks (`HB-00`–`
 | **[HB-02](../codes/chapters/ch00/research_en/02_asr_tts_and_omni_models.md)** (Understanding & Generation) | After Chapters 4–8 | Qwen3-ASR/Omni, FunASR, CosyVoice 3, F5-TTS, SAM Audio & LTX-2 |
 | **[HB-03](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md)** (Data, Training & RL) | After Chapters 9–10 | Emilia/YODAS curation, MinHash dedup, `ms-swift` ZeRO-2/3, MoE EP & GRPO/GSPO |
 | **[HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md)** (Serving & Agents) | After Chapters 11–14 | `vLLM-Omni`, `SGLang-Omni`, `llama.cpp-omni`, Pipecat/LiveKit & `Gander` |
-| **[HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)** (Asset & Exercise Map) | Full repo reproduction | Cross-index of 338 exercises, 112 deterministic WAVs, 158 figures & 36 pure-NumPy kernels |
+| **[HB-05](../codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md)** (Asset & Exercise Map) | Full repo reproduction | Cross-index of 338 exercises, 112 deterministic WAVs, 169 figures & 36 pure-NumPy kernels |
 | **[HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)** (SOTA & License Ledger) | After Chapter 14 & pre-launch | 2026-12 snapshot with 7 SOTA matrices, `L01–L25` traps & 251-repo license audit |
 | **[HB-07](../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md)** (End-to-End Capstone) | Post-spine production sprint | **Workshop 1** (Sub-400 ms WebRTC Voice Agent + MCP) & **Workshop 2** (Bilingual Omni LoRA SFT + Serving) |
 

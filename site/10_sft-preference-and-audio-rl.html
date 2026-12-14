@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -570,19 +570,19 @@ window.MathJax = {
 <tr>
 <td>多模态指令微调、MoLoRA 模态隔离、文本回放与无填充打包（<a href="#sec-10-1">§10.1–§10.2</a>）</td>
 <td><a class="eq-ref" href="#eq-10-1">式 (10-1)</a> ～ <a class="eq-ref" href="#eq-10-8">式 (10-8)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-166">图 166</a></td>
 <td><a href="#e10-01"><code>E10-01</code></a> ～ <a href="#e10-07"><code>E10-07</code></a></td>
 </tr>
 <tr>
 <td>音频强化学习统一主方程与离线偏好对齐 DPO/SimPO/KTO（<a href="#sec-10-3">§10.3</a>）</td>
 <td><a class="eq-ref" href="#eq-10-9">式 (10-9)</a> ～ <a class="eq-ref" href="#eq-10-12">式 (10-12)</a></td>
-<td><a class="fig-ref" href="#fig-123">图 123</a></td>
+<td><a class="fig-ref" href="#fig-123">图 123</a>、<a class="fig-ref" href="#fig-157">图 157</a></td>
 <td><a href="#e10-08"><code>E10-08</code></a> ～ <a href="#e10-10"><code>E10-10</code></a></td>
 </tr>
 <tr>
 <td>在线可验证强化学习：GRPO、零方差坍塌、MoE 序列级 GSPO 与 DiffRO（<a href="#sec-10-4">§10.4</a>）</td>
 <td><a class="eq-ref" href="#eq-10-13">式 (10-13)</a> ～ <a class="eq-ref" href="#eq-10-20">式 (10-20)</a></td>
-<td><a class="fig-ref" href="#fig-56">图 56</a>、<a class="fig-ref" href="#fig-151">图 151</a>、<a class="fig-ref" href="#fig-57">图 57</a>、<a class="fig-ref" href="#fig-57b">图 57b</a></td>
+<td><a class="fig-ref" href="#fig-56">图 56</a>、<a class="fig-ref" href="#fig-151">图 151</a>、<a class="fig-ref" href="#fig-57">图 57</a>、<a class="fig-ref" href="#fig-158">图 158</a></td>
 <td><a href="#e10-11"><code>E10-11</code></a> ～ <a href="#e10-14"><code>E10-14</code></a></td>
 </tr>
 <tr>
@@ -760,6 +760,8 @@ $$</p>
 <p><a class="eq-ref" href="#eq-10-7">式 (10-7)</a> 浓缩了三项经过大规模验证的工业配方，其中联合归一化分母 $Z_w$ 汇总了文本与激活音频流的全部有效权重，而单分支诊断指标则分别按 $\sum_t m_t^{\mathrm{txt}}$ 与 $T(\alpha_{\mathrm{sem}} + (Q-1)\alpha_{\mathrm{aco}})$ 独立归一化。第一，对话时间轴里静音与词间填充（<code>PAD</code>）占比极高，Moshi 将文本填充步掩码 $m_t^{\mathrm{txt}}$ 折半为 <code>0.5</code>（正文 token 为 <code>1.0</code>），防止梯度被空白帧稀释。</p>
 <p>第二，第一层语义码本（$q=1$）决定词义连贯度，其权重 $\alpha_{\mathrm{sem}}$ 远高于残差声学码本 $\alpha_{\mathrm{aco}}$（Moshi 早期配方甚至高出两个数量级）。第三，MiMo-Audio 在阶段 1（理解预训练）将开关 $\mathbb{I}_{\mathrm{aud}} = 0$，只算文本损失并施加差异化学习率，待跨模态理解稳固后于阶段 2 再切换为 <code>1</code>。</p>
 <p>实验 <code>E10-06</code> 复算了 8 码本多流损失：阶段 1 音频损失严格为 <code>0.0</code>（文本加权损失 <code>3.7085</code>）；阶段 2 开启音频头并设 $\alpha_{\mathrm{txt}}=1, \alpha_{\mathrm{sem}}=10, \alpha_{\mathrm{aco}}=1$ 时，单层语义码本独占 <code>58.82%</code>（精确 $10/17$）的音频梯度权重，将加权音频损失由等权时的 <code>4.50774</code> 拉低至 <code>3.72934</code>，按<a class="eq-ref" href="#eq-10-7">式 (10-7)</a> 联合分母 $Z_w$ 核算的阶段 2 总损失精确为 <strong><code>3.72846</code></strong>。</p>
+<figure id="fig-166" class="book-figure"><a class="figure-original" href="../figures/fig166_concept_multistream_sft_mask_antiforget.png" title="点击查看原尺寸图"><img alt="图166 多流 SFT 损失权重矩阵（式 10-7）与抑制语音税的五大反遗忘防线全局示意" src="../figures/fig166_concept_multistream_sft_mask_antiforget.png" /></a><figcaption>图166 多流 SFT 损失权重矩阵（式 10-7）与抑制语音税的五大反遗忘防线全局示意</figcaption></figure>
+<p><a class="fig-ref" href="#fig-166">图 166</a> 将本节与 §10.1.2 汇合为一张工程速查图：上半区 <code>(a)</code> 直观展开<a class="eq-ref" href="#eq-10-7">式 (10-7)</a> 的 5 通道损失掩码，包括用户话筒恒为 <code>0.0</code> 屏蔽、助手 <code>&lt;PAD&gt;</code> 折半降权、语义层独享高权重与阶段 1/2 音频总开关 $\mathbb{I}_{\mathrm{aud}}$；下半区 <code>(b)</code> 并列对照 §10.1.2 的五大反遗忘防线——<code>MoLoRA</code>、<code>50%</code> 文本回放、<code>Thinker–Talker</code> 隔离、<code>DeSTA</code> 自蒸馏与 <code>SALMONN</code> 激活调优，便于在阶段 4 排错时逐项核查。</p>
 <h3 id="sec-10-2-3">10.2.3 分布式流式加载、动态分桶与 FlashAttention <code>varlen</code> 序列打包</h3>
 <p>顺序 <code>.tar</code> 流式分片（WebDataset 与 Lhotse Shar，Żelasko et al., <code>arXiv:2110.12561</code>）、时长分桶采样（<code>DynamicCutSampler</code>）以及块对角无泄漏序列打包（FlashAttention <code>varlen</code> + <code>cu_seqlens</code>）的系统架构与防串味掩码，已在 <strong><a href="09_data-engineering-and-multimodal-pretraining.html#sec-9-3-3">第 9 章 §9.3.3（含图 148）</a></strong> 完整展开。本节不再重复存储与 I/O 机制，直接量化阶段 4 SFT 变长对话批处理的填充浪费与自注意力算力冗余。</p>
 <p>记批次中第 $i$ 条样本经帧率 $f_r$ 转换后的 token 长度为 $L_i = \lceil d_i f_r \rceil$。常规固定 batch size $B$ 填充至批内最长 $L_{\max} = \max_i L_i$ 时的<strong>填充浪费率</strong>与<strong>二次自注意力算力冗余比</strong>由下式精确刻画：</p>
@@ -973,6 +975,8 @@ $$</p>
 </ul>
 <p>在音频生成领域，<strong>TKTO</strong>（<code>arXiv:2510.05799</code>）从非配对偏好数据自动估计 token 权重，再用 KTO 做定向更新。作者报告，在日语歧义发音实验中，字符错误率相对下降 54%。针对主观评分方差与多目标平衡，领域还衍生出 <strong>UNO</strong>（<code>arXiv:2406.00654</code>）、<strong>RIO</strong>（<code>arXiv:2407.02243</code>）与 <strong>MPO</strong>（<code>arXiv:2509.00685</code>）。</p>
 <p>更早期的 <strong>MusicRL</strong>（<code>arXiv:2402.04229</code>）与 <strong>Seed-TTS</strong>（<code>arXiv:2406.02430</code>）同样验证了感知对齐的威力。实验 <code>E10-10</code> 核验了 6 条不平衡非成对语音样本上的 KTO 损失（<code>0.583765</code>）与解析梯度，有限差分最大误差仅为 <code>3.70e-11</code>。</p>
+<figure id="fig-157" class="book-figure"><a class="figure-original" href="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" title="点击查看原尺寸图"><img alt="图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线" src="../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png" /></a><figcaption>图157 DPO 音频时长缩放导致隐式奖励边界翻号陷阱对比 SimPO 长度不变边界与 KTO 损失厌恶曲线</figcaption></figure>
+<p><a class="fig-ref" href="#fig-157">图 157</a> 将 §10.3 的离线偏好机理同屏对照：左栏 <code>(a)</code> 显示原始 DPO 在胜出句相对败出句时长比超过 <code>1.227×</code> 后即跌入负边界危险区（时长比 <code>2.0×</code> 时 <code>E10-08</code> 边界跌至 <code>-1.84</code>），而长度归一化的 SimPO 始终稳守 <code>+0.20</code> 的时长不变边界；右栏 <code>(b)</code> 绘制了 KTO 在 $\lambda_U = 1.33$ 下的有界非对称损失曲线，直观复现正例 <code>0.4626</code> 与负例 <code>0.5823</code> 的损失厌恶放大效应。</p>
 <p>离线偏好优化虽然简明稳健，却受限于静态离线数据集的天花板——模型无法通过自己探索发现更好的推理链或发声节奏。下面我们向右半象限与上半象限跨出关键一步，进入在线可验证强化学习与可微 token 优化阵地 §10.4。</p>
 <hr />
 <h2 id="sec-10-4">10.4 在线可验证强化学习与可微 token 优化：GRPO、GSPO 与 DiffRO</h2>
@@ -1319,15 +1323,8 @@ $$</p>
 <li><strong>最后锁定 <code>T_g = 1.0</code> 折衷点</strong>：纯软分支实现 <strong><code>5.11×</code></strong> 降噪，直通 ST 实现 <strong><code>1.31×</code></strong> 降噪并守住 <strong><code>cos = 0.971</code></strong> 的高方向一致性（切忌把纯软的 <code>5.11×</code> 误算到 ST 头上，在 <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 中可直接验证）。</li>
 </ol>
 </blockquote>
-<p>紧接着，<strong><a class="fig-ref" href="#fig-57b">图 57b</a></strong> 以受控教学基准示意对比了传统波形级强化学习与 DiffRO 直接在 25 Hz 离散 token 空间穿过可微奖励器更新的效率与质量差异；原论文 <code>arXiv:2507.05911</code> Table 2 实测在 <code>CosyVoice 2.0-SFT</code> 上英文 <code>seed-tts-eval</code> WER 由 <code>4.26%</code> 经 <code>+DPO 3.28%</code> 降至 <code>+DiffRO-ASR 2.57%</code>，基座模型上更降至 <code>zh 0.78% / en 1.89%</code>：</p>
-<figure id="fig-57b" class="book-figure"><a class="figure-original" href="../figures/fig57b_ch11_diffro_skip_vocoder.png" title="点击查看原尺寸图"><img alt="图57b DiffRO 免去声码器前向合成与外部 ASR 在 25 Hz token 空间直传的质量与耗时对比（教学示意）" src="../figures/fig57b_ch11_diffro_skip_vocoder.png" /></a><figcaption>图57b DiffRO 免去声码器前向合成与外部 ASR 在 25 Hz token 空间直传的质量与耗时对比（教学示意）</figcaption></figure>
+<p>在跳过流匹配声码器与外部 ASR 的实测收益上，原论文 <code>arXiv:2507.05911</code> Table 2 报告 DiffRO 在 <code>CosyVoice 2.0-SFT</code> 上将英文 <code>seed-tts-eval</code> WER 由 <code>4.26%</code> 经 <code>+DPO</code> 的 <code>3.28%</code> 进一步降至 <code>+DiffRO-ASR</code> 的 <code>2.57%</code>，在基座模型上则降至 <code>zh 0.78% / en 1.89%</code>，同时避免了传统波形级 RL 昂贵的前向声码与转写打分瓶颈。</p>
 <blockquote>
-<p><strong>三步读图指南（<a class="fig-ref" href="#fig-57b">图 57b</a>，受控教学示意）</strong>：</p>
-<ol>
-<li><strong>先看左栏 <code>(a)</code> 质量双指标教学对照</strong>：红柱（左轴，合成 WER ↓）从 SFT 基线的 <strong><code>2.42%</code></strong> 经离线 DPO（<code>1.88%</code>）、波形级 RL（<code>1.62%</code>）降至 DiffRO 的 <strong><code>1.38%</code></strong>；同时绿斜纹柱（右轴，情感/韵律达标率 ↑）从 <strong><code>68.5%</code></strong> 升至 <strong><code>84.6%</code></strong>。</li>
-<li><strong>再辨析右栏 <code>(b)</code> 的关键机制边界</strong>：传统策略梯度波形级 RL 恰因流匹配声码器与外部 ASR 不可微而<strong>从不对声码器做梯度反向传播</strong>——其单步 <strong><code>420 ms / step</code></strong>（教学示意基准）全部慢在<strong>前向声码器波形合成 + 外部 ASR 推理打分</strong>；而 DiffRO 免去波形合成、直接在 25 Hz token 空间穿过冻结 MTR 反传，单步总耗时降至 <strong><code>24 ms / step</code></strong>（<strong><code>17.5×</code> 教学示意加速</strong>）。</li>
-<li><strong>最后对比最底条 SFT 基线（<code>18 ms</code>）</strong>：省去在线波形合成后，DiffRO 的单步评估+更新总开销逼近普通监督微调（快于双前向离线 DPO 的 <code>36 ms</code>），从工程链路上解开了语音 RL 的吞吐枷锁。</li>
-</ol>
 <p><strong>本节失效边界</strong>：若在 DiffRO 中直接采用极低 Gumbel 温度（$T_g \le 0.1$）而不配退火或梯度裁剪，反向梯度方差将反超传统 REINFORCE 导致发散；此外，若冻结 MTR token 奖励模型未覆盖下游新说话人或新语种分布，TTS 策略会学会输出“骗过 MTR 分类器却在真实声码器里产生金属畸变”的对抗性 token 序列。</p>
 </blockquote>
 <h3 id="sec-10-4-4">10.4.4 2025～2026 策略优化演进（DAPO / Dr. GRPO / SAPO / CISPO）与连续流匹配强化学习</h3>
@@ -1371,6 +1368,8 @@ $$</p>
 </tbody>
 </table></div>
 <p>对<a class="eq-ref" href="#eq-10-14">式 (10-14)</a> 中不含 KL 的 $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ 求比率偏导。取 $\rho=1.3$，正优势 $A=1$ 选常数分支，导数为 0，负优势 $A=-1$ 选原分支，导数为 $-1$。取 $\rho=0.7$，对应导数为 $+1$ 和 0。只有正优势上越界或负优势下越界才出现平台。CISPO 将裁剪后的比率作为停止梯度的权重，仍可通过对数概率求导。</p>
+<figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="点击查看原尺寸图"><img alt="图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比" src="../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>图158 GRPO、DAPO、SAPO 与 CISPO 梯度门控曲线及 Dr. GRPO 消除长错句惩罚稀释对比</figcaption></figure>
+<p><a class="fig-ref" href="#fig-158">图 158</a> 直观刻画了上述四项修正的代数差异：左栏 <code>(a)</code> 显示原版 GRPO 在 $\rho = 1.3$ 处梯度骤降归零，DAPO 将上界放宽至 <code>1.28</code>，SAPO 以连续软门控在 $\rho = 1.5$ 保留 <code>0.422</code> 衰减权重，而 CISPO 将比率权重封顶于 <code>1.28</code> 并始终保留 $\nabla\ln\pi_\theta$ 通道。右栏 <code>(b)</code> 对比了长度归一化效应：当错误回答由 40 增至 400 token 时，GRPO 逐句除以长度使单步负罚稀释 <code>10×</code>，而 Dr. GRPO 改用固定 $1/L_{\max}$（$L_{\max}=200$）彻底消除了这一刷长度漏洞。</p>
 <p><strong>二、连续流匹配与少步蒸馏 TTS 的在线强化学习</strong></p>
 <p>第 6 章的现代 TTS 与第 8 章的音效模型普遍采用连续时间最优传输流匹配（OT-CFM / Rectified Flow）。初学者常问：<strong>“为什么不能直接把 GRPO 套在流匹配 TTS 上？”</strong></p>
 <p>原因非常物理：标准流匹配推理走的是<strong>确定性常微分方程（ODE）</strong>——给定初始噪声 $\mathbf{x}_1$，每一步去噪后的下一个状态 $\mathbf{x}_{\tau-\Delta\tau}$ 唯一确定，条件分布退化成一个没有宽度的狄拉克 $\delta$ 尖峰！既没有随机探索多样性，也算不出有限的步级对数似然 $\ln \pi_\theta(\mathbf{x}_{\tau-\Delta\tau} \mid \mathbf{x}_\tau)$，策略梯度根本无从下手。2025 年的三项代表工作漂亮地打通了这条通道：</p>
@@ -1562,13 +1561,13 @@ $$</p>
 </ul>
 <p>进一步可求出 <code>E10-16</code> 这一 8 轨迹组的<strong>精确权重工作窗</strong>：全组均值奖励为 $\mu_R = 0.80 + 0.50\lambda_g$，两条文本捷径均分为 $1.20 + 0.20\lambda_g$，高锚定答错轨迹（$r_{\mathrm{acc}}=0, r_{\mathrm{ground}}=0.60$）得分为 $0.20 + 0.60\lambda_g$。</p>
 <p>要令捷径均优势翻负，须满足 $1.20 + 0.20\lambda_g \lt  0.80 + 0.50\lambda_g \iff \lambda_g > 4/3 \approx \mathbf{1.33}$；取 $\lambda_g = 1.50$ 时捷径均优势精确翻负至 <strong><code>-0.0611</code></strong>，真声学轨迹升至 <code>+1.1297</code>。而要防止高锚定错题反超低锚定蒙对题，须满足 $0.20 + 0.60\lambda_g \lt  1.20 + 0.20\lambda_g \iff \lambda_g \lt  \mathbf{2.50}$。因此 MGRD 的精确有效窗口为 <strong><code>1.33 &lt; λ_g &lt; 2.50</code></strong>。</p>
-<figure id="fig-124" class="book-figure"><a class="figure-original" href="../figures/fig124_concept_duplexpo_mgrd_windows.png" title="点击查看原尺寸图"><img alt="图124 DuplexPO 动态关键窗口掩码解耦与 MGRD 声学锚定拒绝筛选机理概念图" src="../figures/fig124_concept_duplexpo_mgrd_windows.png" /></a><figcaption>图124 DuplexPO 动态关键窗口掩码解耦与 MGRD 声学锚定拒绝筛选机理概念图</figcaption></figure>
+<figure id="fig-124" class="book-figure"><a class="figure-original" href="../figures/fig124_concept_duplexpo_mgrd_windows.png" title="点击查看原尺寸图"><img alt="图124 双轴梯度门控概念图：DuplexPO 帧级关键窗掩码（m_t）与轨迹级声学裁判门控（w_i）RLVR 闭环" src="../figures/fig124_concept_duplexpo_mgrd_windows.png" /></a><figcaption>图124 双轴梯度门控概念图：DuplexPO 帧级关键窗掩码（m_t）与轨迹级声学裁判门控（w_i）RLVR 闭环</figcaption></figure>
 <blockquote>
 <p><strong>三步读图指南（<a class="fig-ref" href="#fig-124">图 124</a>）</strong>：</p>
 <ol>
-<li><strong>先看左栏 <code>(a)</code> 时间轴外科手术（DuplexPO）</strong>：三行轨道分别对应用户通道、系统通道与 FCDR 掩码。仅当用户“抢话打断”、系统需要输出 <code>&lt;sil&gt;</code> 退让的虚线框内，掩码置 <code>m_t = 1</code> 更新时机策略；前后两段语义回答均锁死 <code>m_t = 0</code>，这些位置对窗口代理项没有直接梯度贡献。共享参数仍会更新，语义能力须另行复测。</li>
-<li><strong>再看右栏 <code>(b)</code> 轨迹轴声学过滤（MGRD）</strong>：面对同一段含反讽语调、警笛声与重音的 <code>"真棒"</code> 录音，上方虚线红框的纯文本捷径轨迹（STT）被直接拦截丢弃，下方绿框引用尾音拉长与冷笑的声学锚定轨迹（ATT）才获准放行进入 RL 与自蒸馏。</li>
-<li><strong>最后提炼两者的共性铁律</strong>：DuplexPO 在<strong>时间轴</strong>隔离噪声梯度，MGRD 在<strong>轨迹轴</strong>踢出伪因果捷径——音频强化学习的成败，取决于信用分配是否精准钉在物理声学因果上。</li>
+<li><strong>先看左栏 <code>(a)</code> 帧级时间窗掩码（DuplexPO）</strong>：三行轨道分别对应用户通道、系统通道与 FCDR 掩码。仅当用户抢话打断、系统需要输出 <code>&lt;sil&gt;</code> 退让的虚线框内，掩码置 <code>m_t = 1</code> 更新时机策略；前后语义回答均锁死 <code>m_t = 0</code>，避免毫秒节拍梯度污染长程推理。</li>
+<li><strong>再看右栏 <code>(b)</code> 轨迹级声学裁判门控（$w_i \in \{0,1\}$）与 RLVR 闭环</strong>：策略 $\pi_\theta$ 采样的同组轨迹 $y_1\dots y_4$ 并行送入客观 RLVR 验证器（输出 $r_i \in \{0,1\}$）与反事实剥离音频的声学裁判（输出 $w_i \in \{0,1\}$），剔除纯文本捷径 $y_1$（$w_1=0$）与零方差空转组 $y_4$，仅放行具声学证据的 $y_2, y_3$ 进入更新（反讽实例详看 <a href="07_audio-understanding-reasoning.html#sec-7-4-2">第 7 章图 111</a>）。</li>
+<li><strong>最后核对右下角联合门控更新式</strong>：帧级掩码 $m_t$ 与轨迹级门控 $w_i$ 相乘驱动 $\nabla_\theta J \propto \frac{1}{G}\sum_i w_i \hat{A}_i \sum_t m_t \nabla_\theta \ln \pi_\theta(y_{i,t})$，把策略梯度精准钉在物理声学因果上。</li>
 </ol>
 </blockquote>
 <h3 id="sec-10-5-3">10.5.3 2026 后 RLVR 范式转向：“可验证奖励陷阱”与 Rubric 生成式音频 RLHF</h3>
@@ -2554,7 +2553,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

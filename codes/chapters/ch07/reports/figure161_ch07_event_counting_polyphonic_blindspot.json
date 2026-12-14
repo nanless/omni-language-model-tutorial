@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "figure": "fig161_ch07_event_counting_polyphonic_blindspot.png",
+  "chapter": "ch07",
+  "seed": 2026,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "generator_inputs": {
+    "codes/chapters/ch00/core/math_foundations.py": "07e9be324442f51d9a759ce168288ca998c44d294af31beb9d01e55decb7e700",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch02/core/stft_mel.py": "66dd1d08ae355b1cf0571e8bff1c1f2c00d13c38d1044fd90bca2eaa86d18f6e",
+    "codes/chapters/ch07/core/clap_infonce_ser.py": "1ee404ecef0286e2615f156cb536e7271dddb0f42270829cf7db978e9141ded3",
+    "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+  },
+  "metrics": {
+    "nyquist_min_rate_hz": 18.18,
+    "counted_100hz": 5,
+    "counted_50hz": 5,
+    "counted_12p5hz": 2,
+    "counted_3hz": 1,
+    "acc_n2_k1_pct": 100.0,
+    "acc_n8_k1_pct": 60.0,
+    "acc_n2_k4_pct": 17.22,
+    "acc_n8_k4_pct": 27.78
+  }
+}

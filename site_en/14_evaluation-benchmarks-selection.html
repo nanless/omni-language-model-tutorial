@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -582,7 +582,7 @@ window.MathJax = {
 <tr>
 <td>Bradley–Terry CIs, Judge Calibration &amp; Bias-Reduced $\mathrm{FAD}_\infty$ (<a href="#sec-14-7">§14.7</a>)</td>
 <td><a class="eq-ref" href="#eq-14-11">Eq. (14-11)</a>–<a class="eq-ref" href="#eq-14-17">Eq. (14-17)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-160">Fig. 160</a></td>
 <td><a href="#e14-14"><code>E14-14</code></a>–<a href="#e14-16"><code>E14-16</code></a></td>
 </tr>
 </tbody>
@@ -1843,6 +1843,8 @@ $$</p>
 <p>In <code>E14-16</code> (12-dim Gaussian ground truth $\mathrm{FAD} = \mathbf{1.2500}$), a tiny 40-sample estimate inflates to <strong><code>3.9252</code></strong> (<code>+2.6752</code> positive bias, &gt;200% error), falling to <code>1.4647</code> at $n = 800$.</p>
 <p>Each pool has 1,600 samples. Average eight disjoint blocks of 40 for the raw estimate. At each extrapolation size, sample independently from each pool without replacement and average ten repetitions. Clip a negative fitted intercept to zero. Here the raw and clipped intercepts both equal 1.3058. Report absolute error for a zero population distance.</p>
 <p>Linear extrapolation across $n \in \{100, 160, 250, 400, 800\}$ via <a class="eq-ref" href="#eq-14-17">Eq. (14-17)</a> ($R^2 = \mathbf{0.9975}$) yields $\mathrm{FAD}_\infty = \mathbf{1.3058}$, slashing absolute error by 98% to <strong><code>0.0558</code></strong>. Under severe rank deficiency ($n = 8 \lt  d = 12$), symmetric PSD clipping cleanly absorbs <code>-8.08e-16</code> floating-point negative eigenvalues and returns finite real <code>12.1162</code>.</p>
+<figure id="fig-160" class="book-figure"><a class="figure-original" href="../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png" title="Open full-size figure"><img alt="Figure 160: Bradley-Terry Elo 95% bootstrap confidence-interval overlap test and finite-sample FAD(n) 1/n linear extrapolation to FAD_inf" src="../figures_en/fig160_ch14_bt_elo_ci_fad_inf.png" /></a><figcaption>Figure 160: Bradley-Terry Elo 95% bootstrap confidence-interval overlap test and finite-sample FAD(n) 1/n linear extrapolation to FAD_inf</figcaption></figure>
+<p><a class="fig-ref" href="#fig-160">Figure 160</a> unifies the statistical safeguards of §14.7.1 and §14.7.3. Panel <code>(a)</code> plots 95% bootstrap Elo intervals across six arena systems, separating #1 from #2 while flagging the overlapping tie between #2 (<code>1068.0</code>) and #3 (<code>1051.6</code>, as resolving 20 / 10 Elo points needs <code>1,160</code> / <code>4,640</code> votes); panel <code>(b)</code> fits $\mathrm{FAD}(n)$ linearly against $1/n$ ($R^2 = 0.9975$), pulling the inflated $n=40$ estimate (<code>3.9252</code>) back to $\mathrm{FAD}_\infty = 1.3058$ near ground truth <code>1.25</code>.</p>
 <blockquote>
 <p><strong>Failure boundary.</strong> In unregularized Bradley–Terry fits, disconnected groups have unidentified relative strengths. Check the fitting range for the linear FAD approximation. Finite samples can move the intercept in either direction.</p>
 </blockquote>
@@ -2269,7 +2271,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

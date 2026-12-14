@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -576,7 +576,7 @@ window.MathJax = {
 <tr>
 <td>Speaker Anonymization Privacy-Utility &amp; Global Compliance (<a href="#sec-17-5">§17.5</a>)</td>
 <td><a class="eq-ref" href="#eq-17-26">Eq. (17-26)</a>–<a class="eq-ref" href="#eq-17-29">Eq. (17-29)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-163">Fig. 163</a></td>
 <td><a href="#e17-13"><code>E17-13</code></a>, <a href="#e17-14"><code>E17-14</code></a></td>
 </tr>
 </tbody>
@@ -1293,6 +1293,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </tr>
 </tbody>
 </table></div>
+</blockquote>
+<figure id="fig-163" class="book-figure"><a class="figure-original" href="../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png" title="Open full-size figure"><img alt="Figure 163: McAdams nonuniform LPC pole warping on the z-plane and privacy-utility Pareto frontier under ignorant vs. informed attackers" src="../figures_en/fig163_ch17_mcadams_zplane_privacy_pareto.png" /></a><figcaption>Figure 163: McAdams nonuniform LPC pole warping on the z-plane and privacy-utility Pareto frontier under ignorant vs. informed attackers</figcaption></figure>
+<p><a class="fig-ref" href="#fig-163">Figure 163</a> captures both the $z$-plane geometry and threat-model fragility of McAdams anonymization. Panel <code>(a)</code> shows $\alpha = 0.82$ bending poles around the <code>2,546.5 Hz</code> fixed point ($F_1: 800 \to 985.4\ \mathrm{Hz}$, $F_3: 3200 \to 3071.1\ \mathrm{Hz}$) while leaving glottal timing intact; panel <code>(b)</code> contrasts <code>60.56%</code> ignorant-attacker ASV EER (<code>93.5%</code> utility) against the sharp drop to <code>6.84%</code> EER under an informed adaptive attacker.</p>
+<blockquote>
 <p><strong>Section Failure Boundary</strong>: Against a "semi-informed or informed adaptive attacker" who knows the platform applies a fixed $\alpha = 0.80$, fine-tuning an ASV encoder on identically warped speech largely defeats McAdams anonymization. Production systems must randomize $\alpha \sim \mathcal{U}[0.76, 0.90]$ per session or deploy irreversible neural disentanglement anonymizers.</p>
 </blockquote>
 <h3 id="sec-17-5-3">17.5.3 Global Audio AI Compliance Matrix as of December 7, 2026 and Launch Checklist</h3>
@@ -2020,7 +2024,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="Chapter Pagination"><a href="16_continuous-and-diffusion-audio-lm.html">← Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a><a href="18_embodied-av-avatars-gui-agents.html">Chapter 18: Extension IV — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

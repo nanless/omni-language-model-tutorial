@@ -44,7 +44,7 @@ After cloning the repository, five top-level folders tell you where everything l
 | `chapters/` & `chapters_en/` | 25 bilingual chapters, overview, and Appendices A–C | Primary reading and formula lookup |
 | `codes/chapters/` | 36 pure-NumPy kernels, 338 exercises, 112 WAVs & 8 handbooks | Running labs, auditioning, checking GPU recipes |
 | `assets/readme/lab/` | Six zero-install standalone bilingual browser labs | Instant visual/audio walkthroughs or demos |
-| `figures/` & `figures_en/` | 2 × 158 high-resolution bilingual numbered PNG figures | Inspecting curves, knees & architectures up close |
+| `figures/` & `figures_en/` | 2 × 169 high-resolution bilingual numbered PNG figures | Inspecting curves, knees & architectures up close |
 | `scripts/` & `tests/` | Build scripts, style linter & automated unit tests | Verifying local setup health or edits |
 
 Next, set up the lightweight Python environment. Root `pyproject.toml` and `requirements.txt` pin only six small packages (`numpy`, `matplotlib`, `Markdown`, `pypdf`, `pillow`, and `fonttools`)—no PyTorch and no CUDA—and usually install in under thirty seconds.
@@ -92,21 +92,7 @@ Before reading the code, ground three key terms in plain English:
 
 Trace the signal flow and rate-reduction stages first so every printed number makes immediate sense:
 
-```text
-  16 kHz Synthetic Vowel Waveform (40,960 samples, 2.56 s; f0 + /a/ -> /i/ -> /u/ -> /e/)
-        |
-        v  25 ms Hann window (n_fft=400), 10 ms hop (hop=160), 40-band HTK Mel filterbank
-  100 Hz Log-Mel Spectrogram (40 x 254 frames) -----> Fixed 100 Hz fidelity reference ref
-        |
-        v  2x temporal average pooling (pool=2 -> 20 ms token hop)
-   50 Hz Acoustic Frames (127 frames x 40 dims, zero-mean centered)
-        |
-        v  Q = 1..8 Residual Vector Quantization stages (codebook size K = 2^3 = 8)
-  Multi-Stage Token Stream ----> Bitrate (kbps), 100 Hz Mel SNR (dB), nominal token hop (ms)
-        |
-        v  End-to-End Time-to-First-Audio (TTFA) Turn-Taking Budget
-  Cascaded Pipeline (1150 ms)  vs.  Native Full-Duplex Dual-Stream (320 ms, 3.59x faster)
-```
+![Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison](../figures_en/fig165_concept_quickstart_lab_pipeline.png)
 
 ### Predict the Numbers by Hand Before Running
 

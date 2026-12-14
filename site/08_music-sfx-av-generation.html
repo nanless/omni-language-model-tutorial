@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 8 章 · 音乐、音效、原生音视频生成与指令分离 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1145,14 +1145,14 @@ window.MathJax = {
 <figure id="fig-114" class="book-figure"><a class="figure-original" href="../figures/fig114_concept_joint_av_ltx2.png" title="点击查看原尺寸图"><img alt="图114 原生联合音视频生成 JAVG：异构潜态、双塔锁相 DiT（ITU-R BT.1359 统一符号）与离线/流式解码" src="../figures/fig114_concept_joint_av_ltx2.png" /></a><figcaption>图114 原生联合音视频生成 JAVG：异构潜态、双塔锁相 DiT（ITU-R BT.1359 统一符号）与离线/流式解码</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-114">图 114</a></strong> 时，请按 <code>① → ② → ③</code> 自左向右追踪一段 2 秒音视频如何联合诞生：</p>
 <ol>
-<li><strong>阶段 ① 异构潜态体量悬殊</strong>：同样 2 秒素材，24 fps 3D 因果视频 VAE 产生 <code>[48×16×28] ≈ 21k</code> 个时空视觉块，而 25 Hz 1D 立体声音频 VAE 仅有 <code>[50, 128] = 50</code> 帧——视觉 token 数是音频的 <strong>420 倍</strong>！若不隔离权重，视频梯度会瞬间吞没音频。</li>
+<li><strong>阶段 ① 异构潜态体量悬殊</strong>：同样 2 秒素材，24 fps 3D 因果视频 VAE 经 $8\times$ 时域压缩（48 帧 $\to$ 6 步）产生 <code>[6×16×28] ≈ 2.7k</code> 个时空视觉块，而 25 Hz 1D 立体声音频 VAE 仅有 <code>[50, 128] = 50</code> 帧——视觉 token 数仍是音频的 <strong>约 54 倍</strong>！若不隔离权重，视频梯度会瞬间吞没音频。</li>
 <li><strong>阶段 ② 同步联合 DiT 主干</strong>：视频支路与音频支路各自持有独立的 QKV 与 AdaLN-Zero；中间的双向交叉注意力借助物理时钟 <strong>Scaled-RoPE</strong>，把跨模态同步牢牢收束在 <strong>ITU-R BT.1359 统一符号窗口（负值 = 声滞后 <code>[-125 ms]</code>，正值 = 声超前 <code>[+45 ms]</code>）</strong> 内。</li>
 <li><strong>阶段 ③ 离线生成与流式蒸馏</strong>。右上蓝框中，<strong>LTX-2 / Ovi</strong> 的双向注意力可以访问整段序列。右下红框中，<strong>OmniForcing</strong> 使用块因果注意力，左侧金色的 <strong>Audio Sink Token</strong> 扩充早期音频块可见的键。论文报告单卡持续吞吐约 <code>25 FPS</code>，首块延迟约 <code>0.7 s</code>。</li>
 </ol>
 <h4 id="sec-1-5">1. 统一音视频 DiT 的三项核心工程机制</h4>
 <p>结合<a class="fig-ref" href="#fig-114">图 114</a>，要把三维视频潜张量（$T_v \times H_v \times W_v$）与一维音频潜序列（$T_a$）放进同一 DiT 共同去噪，必须同时攻克三项底层机制：</p>
 <ol>
-<li><strong>模态隔离的 QKV / AdaLN-Zero 与双路拓扑分工</strong>：面对上述 420 倍 token 悬殊，主流开源方案分化为两条路线——<strong>统一多模态 DiT（如 <code>LTX-2</code>、<code>JavisDiT++</code>）</strong>在同一联合自注意力层内为视频流与音频流分配独立的 <code>AdaLN-Zero</code> 与 <code>Q/K/V</code> 投影；<strong>对称双塔深缝合（如 <code>Ovi</code>、<code>UniVerse-1</code>）</strong>则复用成熟视频 DiT（如 Wan 2.1/2.2），镜像架设同规格音频 DiT 并在每个块内插入双向交叉注意力，大幅压低从零联合预训练门槛。</li>
+<li><strong>模态隔离的 QKV / AdaLN-Zero 与双路拓扑分工</strong>：面对上述约 54 倍的 token 体量悬殊，主流开源方案分化为两条路线——<strong>统一多模态 DiT（如 <code>LTX-2</code>、<code>JavisDiT++</code>）</strong>在同一联合自注意力层内为视频流与音频流分配独立的 <code>AdaLN-Zero</code> 与 <code>Q/K/V</code> 投影；<strong>对称双塔深缝合（如 <code>Ovi</code>、<code>UniVerse-1</code>）</strong>则复用成熟视频 DiT（如 Wan 2.1/2.2），镜像架设同规格音频 DiT 并在每个块内插入双向交叉注意力，大幅压低从零联合预训练门槛。</li>
 <li><strong>三维视频与一维音频的共享物理时间 RoPE 锁相</strong>：初学者常疑惑“视频每帧有几百个空间 patch、音频每帧只有 1 个向量，二者怎么对齐？”答案很简洁：视频第 $t_v$ 帧里的全部空间块（例如 $16\times 28 = 448$ 个块）<strong>共享同一个时间坐标 $p_v = r_v t_v$</strong>，只在空间通道各自携带 $(h, w)$ 位置；跨模态交互时，音频帧只与视频的时间 RoPE 通道对齐，自然锁定同一秒里正在张合的嘴唇块或碰撞的锤子块。按<a class="eq-ref" href="#eq-8-16">式 (8-16)</a> 缩放音频角频率后，由旋转矩阵正交性 $\mathbf{R}(\phi_v)^\top\mathbf{R}(\phi_a)=\mathbf{R}(\phi_a-\phi_v)$ 可知，时间维旋转内积只取决于真实物理时间差 $\Delta t = t_v - t_a$：</li>
 </ol>
 <p>$$
@@ -1250,11 +1250,7 @@ $$</p>
 <h4 id="sec-1-6">1. 48 kHz DAC-VAE 连续潜空间与双轨通道拼接玩具例</h4>
 <p>先用一个 3 秒音频张量拼图（对应<a class="fig-ref" href="#fig-115">图 115</a> 与实验 <code>E08-15</code>）看懂 SAM Audio 的设计铁律。假设你录了一段 3 秒包含人声与敲键盘声的混音，要求系统按文本提示 <strong>“扣出敲键盘声”</strong> 把两路分开。SAM Audio 改造了 Descript Audio Codec（DAC），移除离散 RVQ 量化瓶颈并替换为连续高斯变分自编码器（<strong>DAC-VAE</strong>），把 $48\ \mathrm{kHz}$ 波形压到 <strong>$25\ \mathrm{Hz}$</strong>（压缩比 $1{,}920\times$，每帧 $40\ \mathrm{ms}$，3 秒正好 $T = 75$ 帧），每条音频流是 <code>[75, 128]</code> 的连续矩阵。</p>
 <p>与以往只预测单一目标音轨的分离器不同，SAM Audio 将<strong>目标声源潜变量</strong> $\mathbf{z}_{\mathrm{tgt}}$（键盘声，<code>128d</code>）与<strong>残余背景潜变量</strong> $\mathbf{z}_{\mathrm{res}}$（干净人声，<code>128d</code>）沿通道维直接拼接为 <code>256d</code> 联合目标；再把所有<strong>逐帧对齐的 25 Hz 模态</strong>全部沿通道维拼在一起送进 DiT，而把<strong>变长文本提示</strong>送进每层 Cross-Attention：</p>
-<pre><code class="language-text">逐帧对齐模态 -&gt; 直接沿通道维拼接 (每帧宽度 464, 共 T=75 帧 @ 25 Hz):
-  [ 噪声双轨 x_τ (256d) | 原混音 z_mix (128d) | 视觉掩码 c_vis (64d) | 时间跨度 c_span (16d) ] -&gt; DiT 入口
-变长非对齐模态 -&gt; 走 Cross-Attention:
-  &quot;扣出敲键盘声&quot; -&gt; 冻结 T5-base -&gt; 每层 DiT 交叉注意力 K/V
-</code></pre>
+<p>完整的 464 维逐帧通道拼接——即 $\mathbf{x}_\tau$ <code>256d</code>、$\mathbf{z}_{\mathrm{mix}}$ <code>128d</code>、$\mathbf{c}_{\mathrm{vis}}$ <code>64d</code> 与 $\mathbf{c}_{\mathrm{span}}$ <code>16d</code>——以及冻结 T5-base 文本交叉注意力拓扑见下方 <strong><a class="fig-ref" href="#fig-115">图 115</a></strong>。</p>
 <p>这背后是一条极通用的多模态架构法则：<strong>与音频帧逐点同步的信号走通道拼接，变长全局语义走交叉注意力</strong>。写为标准 OT-CFM 双轨流匹配方程：</p>
 <p id="eq-8-17" class="equation-anchor">$$\mathbf{x}_1 = \bigl[\mathbf{z}_{\mathrm{tgt}} \;\|\; \mathbf{z}_{\mathrm{res}}\bigr] \in \mathbb{R}^{T \times 256}, \qquad \mathbf{x}_\tau = (1 - \tau)\mathbf{x}_0 + \tau \mathbf{x}_1, \qquad \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{T\times 256}) \tag{8-17}$$</p>
 <p>双轨联合输出为何能在多域评测中把单轨流匹配基线 FlowSep 从 <code>SAJ 2.27</code> 拉升至 <code>4.52</code>？因为强迫模型把 $\mathbf{z}_{\mathrm{mix}}$ 中的每一份声学能量都归入目标或残余两轨之一，构成隐式能量划分约束，显著抑制尾音丢失与凭空幻觉。</p>
@@ -2052,7 +2048,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="07_audio-understanding-reasoning.html">← 第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性</a><a href="09_data-engineering-and-multimodal-pretraining.html">第 9 章 · 音频数据工程、数据集治理与多模态预训练 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

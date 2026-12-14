@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -560,7 +560,7 @@ window.MathJax = {
 <tr>
 <td>Audio Captioning/QA &amp; Emotion Valence-Arousal Geometry (<a href="#sec-7-2">§7.2–§7.3</a>)</td>
 <td><a class="eq-ref" href="#eq-7-7">Eq. (7-7)</a>–<a class="eq-ref" href="#eq-7-10">Eq. (7-10)</a></td>
-<td><a class="fig-ref" href="#fig-110">Fig. 110</a>, <a class="fig-ref" href="#fig-36">Fig. 36</a>, <a class="fig-ref" href="#fig-37">Fig. 37</a></td>
+<td><a class="fig-ref" href="#fig-110">Fig. 110</a>, <a class="fig-ref" href="#fig-161">Fig. 161</a>, <a class="fig-ref" href="#fig-36">Fig. 36</a>, <a class="fig-ref" href="#fig-37">Fig. 37</a></td>
 <td><a href="#e07-05"><code>E07-05</code></a>–<a href="#e07-09"><code>E07-09</code></a></td>
 </tr>
 <tr>
@@ -883,13 +883,10 @@ $$</p>
 $$</p>
 <p>In <code>E07-05</code>, splitting <code>ch07_temporal_order_ab_vs_ba.wav</code> at 1.2 s into $A\to B$ and $B\to A$ yields a globally pooled cosine similarity of <strong><code>1.000000</code></strong> (total order blindness), whereas preserving frame order yields cosine similarity <code>0.0001</code> and cleanly flips the low-vs-high centroid time delta (<code>+0.4112 s</code> vs. <code>-0.6488 s</code>).</p>
 <ol start="2">
-<li><strong>Rapid Transient Counting Collapse</strong>. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, what happens when a $100\ \mathrm{Hz}$ spectrogram is pooled down to lower frame rates? The energy-envelope sketch below shows how pooling windows fill in the silent valleys between pulses:</li>
+<li><strong>Rapid Transient Counting Collapse</strong>. When 5 knocks, gunshots, or alarm pulses ($35\ \mathrm{ms}$ wide) strike every $110\ \mathrm{ms}$, pooling a $100\ \mathrm{Hz}$ spectrogram to lower token rates fills in the silent valleys and triggers severe undercounting, as quantified in <a class="fig-ref" href="#fig-161">Figure 161</a>:</li>
 </ol>
-<pre><code class="language-text">100 Hz (10 ms hop):    _|^|____|^|____|^|____|^|____|^|_   -&gt; 5 sharp peaks &amp; silent valleys (counted: 5)
- 50 Hz (20 ms hop):    _|^|___|^|___|^|___|^|___|^|_       -&gt; valleys stay distinct (counted: 5)
-12.5 Hz (80 ms hop):   _/==\__/===\_                       -&gt; 80 ms window spans pulses, blurs into 2 blobs (counted: 2!)
-  3 Hz (330 ms hop):   _/=========\_                       -&gt; whole burst merges into 1 energy blob (failure: 1!)
-</code></pre>
+<figure id="fig-161" class="book-figure"><a class="figure-original" href="../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png" title="Open full-size figure"><img alt="Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap" src="../figures_en/fig161_ch07_event_counting_polyphonic_blindspot.png" /></a><figcaption>Figure 161: Multi-rate temporal pooling pulse merging (100/50/12.5/3 Hz) and 2D polyphonic event-counting accuracy collapse heatmap</figcaption></figure>
+<p>In <a class="fig-ref" href="#fig-161">Figure 161</a>(a), $100\ \mathrm{Hz}$ and $50\ \mathrm{Hz}$ (both above the $18.18\ \mathrm{Hz}$ Nyquist floor) preserve all five valleys and count <code>5</code> pulses, whereas pooling to $12.5\ \mathrm{Hz}$ and $3\ \mathrm{Hz}$ blurs adjacent impulses into <code>2</code> and <code>1</code> blobs. Panel <code>(b)</code> extends this blind spot to 2D polyphonic mixtures: monophonic ($K=1$) accuracy falls from <code>100.0%</code> at $N=2$ to <code>60.0%</code> at $N=8$, and adding $K=4$ concurrent sources collapses accuracy to <code>17.22%</code> ($N=2$) and <code>27.78%</code> ($N=8$).</p>
 <p>This is Nyquist intuition on the time axis: resolving alternating peaks and valleys spaced $\Delta t = 110\ \mathrm{ms}$ apart requires $f_r \ge 2 / \Delta t \approx 18.2\ \mathrm{Hz}$. Experiment <code>E07-06</code> reproduces this exact breakdown: true count 5 reads <strong>5</strong> at 100 Hz and 50 Hz, drops to <strong>2</strong> at 12.5 Hz, and collapses to <strong>1</strong> at 3 Hz.</p>
 <ol start="3">
 <li><strong>Polyphonic Superposition and Hallucination</strong>. Unlike visual scenes where foreground objects occlude background pixels, sound waves <strong>superpose linearly</strong> on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.</li>
@@ -1059,13 +1056,7 @@ $$</p>
 <p><strong>Acronym Disambiguation</strong>: Here, the original paper's <strong>STT</strong> stands for <em>Surrogate Textual Thinking</em>, not Speech-to-Text ASR. To avoid confusing beginners, <a class="fig-ref" href="#fig-38">Figure 38</a> labels the same long-chain drift pathology <strong>TSR</strong> (<em>Text-Surrogate Reasoning</em>) while <a class="fig-ref" href="#fig-111">Figure 111</a> preserves the paper's <strong>STT</strong> notation; both refer to the exact same failure mechanism.</p>
 </blockquote>
 <p>Start with the exact sarcastic clip shown in <a class="fig-ref" href="#fig-111">Figure 111</a>: a speaker saying <strong><code>"Great, overtime again!"</code></strong> in a low, drawling tone with a heavy sigh (acoustic prosody flatly contradicts the positive word <em>"Great"</em>). Picture the audio prefix as $T_a$ slightly blurry spectrogram evidence cards on a desk; every generated <code>&lt;think&gt;</code> token adds a crisp, high-affinity handwritten text note card:</p>
-<pre><code class="language-text">[Pathology STT/TSR · Verbose self-talk] (audio attention collapses: 42% at L=20 -&gt; 18% at L=150 -&gt; 7% at L=400)
-  &lt;think&gt; &quot;Great&quot; is a positive word -&gt; overtime might mean an extra bonus or project milestone
-  -&gt; overall positive tone -&gt; speaker sounds pleased -&gt; pick [Happy] &lt;/think&gt;   (Wrong! Fooled by own text)
-
-[Fix ATT/MGRD · Short audio-anchored CoT] (audio attention floor &gt;= 44%: 48% -&gt; 46% -&gt; 44%)
-  &lt;think&gt; &quot;Great&quot; has a falling drawling tail + heavy sigh -&gt; prosody clashes with text -&gt; [Sarcastic] &lt;/think&gt; (OK!)
-</code></pre>
+<p>See <strong><a class="fig-ref" href="#fig-111">Figure 111</a></strong> below for the full side-by-side trace: verbose Surrogate Textual Thinking lets audio attention collapse into single digits until the model talks itself into picking "Happy," whereas modality-grounded short CoT preserves an acoustic attention floor and catches the sarcastic sigh.</p>
 <p>As the stack of self-generated notes grows taller, an unanchored model attends ever less to the original audio cards until it stops listening altogether and rationalizes inside its own fabricated text script.</p>
 <p>A 16-second input at 12.5 Hz yields $T_a=200$ audio keys. In this teaching model all audio logits are zero, and all $s$ text logits equal $\Delta_{\mathrm{mod}}+\lambda_{\mathrm{echo}}s$, with $\Delta_{\mathrm{mod}}=1.6$ and $\lambda_{\mathrm{echo}}=0.004$.</p>
 <p>In real Transformer decoders, $\Delta_{\mathrm{mod}}$ captures the cross-modal representation and norm gap plus RoPE recency attenuation pushing the audio prefix farther away, while $\lambda_{\mathrm{echo}}$ models autoregressive self-echo among generated text tokens in the same lexical cone. As a counterfactual at $s = 500$, setting $\lambda_{\mathrm{echo}} = 0$ leaves pure $O(1/s)$ dilution at $200 / (200 + 500 e^{1.6}) \approx 7.5\%$, whereas $\lambda_{\mathrm{echo}} = 0.004$ triggers exponential collapse to <code>1.08%</code>.</p>
@@ -2161,7 +2152,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

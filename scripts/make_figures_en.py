@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all 158 English figures into figures_en/ non-destructively.
+"""Generate all 169 English figures into figures_en/ non-destructively.
 
 Runs all 7 deterministic Chinese figure scripts in-process while:
 1. Redirecting all figure output paths from figures/ -> figures_en/ and all

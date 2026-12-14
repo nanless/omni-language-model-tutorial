@@ -207,13 +207,13 @@ Consider binary logit difference $a$ and the standard logistic difference $G$ of
 
 Substitute $u=s$, so $G=T_g\ln\frac{u}{1-u}-a$ and $\frac{\partial s}{\partial a}\frac{\mathrm{d}G}{\mathrm{d}u}=\frac{u(1-u)}{T_g}\cdot\frac{T_g}{u(1-u)}=1$. At $a=0$, $f_G(T_g\ln\frac{u}{1-u})\le 1/4$ tends pointwise to $f_G(0)=1/4$ as $T_g\to 0^+$. Contrasting $\mathcal{L}'(s)=3u^2$ with $\mathcal{L}'(h)=3\mathbf{1}_{u>1/2}$, bounded convergence gives limiting expectations $\int_0^1 \frac{3u^2}{4}\,\mathrm{d}u=1/4$ for the soft loss and $\int_{1/2}^1 \frac{3}{4}\,\mathrm{d}u=3/8$ for straight-through.
 
-![Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and DiffRO temperature trade-off](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
+![Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and Schulman k_3 vs. k_1 KL estimator positivity and variance reduction](../figures_en/fig85_appc_grpo_gspo_ratio_variance.png)
 
 **How to Read Figure 85 in Three Steps**:
 
 1. **Inspect the log-density y-axis and the `3.2+` outlier spike in Panel `(a)`**: Using a logarithmic probability-density scale exposes heavy-tail outliers invisible on linear axes—the red arrow points to the clipped `3.2+` pileup where roughly `15%` of MoE-jittered tokens inflate token-level GRPO ratio variance to `0.444` (a **`249.5×`** variance spike).
 2. **Contrast with the tight teal GSPO distribution in Panel `(a)`**: Sequence-level GSPO takes the length-normalized geometric mean $s_j$ across the sequence, diluting single-token glitches by $1/L$ so variance collapses to `0.0018` and stays tightly locked inside the gray `[0.8, 1.2]` clip window.
-3. **Check both axes in panel (b).** Blue shows soft-gradient variance and dashed rust shows the continuous relaxation’s $L_2$ bias. Their intersection depends on axis scaling. The green band suggests temperatures to try for this example.
+3. **Verify the §22.1.5 Schulman $k_3$ KL gain in Panel `(b)`**: Around exact KL `0.1236`, naive $k_1 = -\ln\rho_{\mathrm{ref}}$ swings negative with high variance (`0.2510`), whereas $k_3 = \rho_{\mathrm{ref}} - 1 - \ln\rho_{\mathrm{ref}}$ stays strictly non-negative everywhere (minimum `8e-6`) and cuts variance by **`62.5×`** to `0.0040`.
 
 > **Failure boundary.** A frozen token reward can diverge from perceived waveform quality even when the soft gradient checks out. Check KL to the reference policy and conduct blind tests on the rendered waveform.
 

@@ -106,7 +106,7 @@ def main() -> int:
     run_step("Style Lint ZH (Strict)", [py, "scripts/style_lint.py", "--strict", *STYLE_LINT_ZH_TARGETS])
     run_step("Style Lint EN (Strict)", [py, "scripts/style_lint.py", "--strict", "--en", *STYLE_LINT_EN_TARGETS])
 
-    # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 158-Figure/91-Report Gates
+    # 2. Course Home, README SVGs, Browser Labs, Upstream Lockfile & 169-Figure/99-Report Gates
     run_step("Course Home Portable ZH", [py, "scripts/course_home/export_portable.py", "--check"])
     run_step("Course Home Portable EN", [py, "scripts/course_home_en/export_portable.py", "--check"])
     run_step("README SVGs Check", [py, "scripts/generate_readme_svgs.py", "--check"])
@@ -128,7 +128,7 @@ def main() -> int:
     run_step("PCM and recorded speech inventory", [py, "scripts/audit_audio_inventory.py"])
     run_step("Source evidence ledger", [py, "scripts/review_evidence.py", "--check"])
     run_step("Exercise references and bilingual trace", [py, "scripts/check_exercise_catalog.py", "--run"])
-    run_step("Portable Figure & 91-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
+    run_step("Portable Figure & 99-Report Checks", [py, "scripts/portable_figure_report_checks.py"])
 
     # 3. Executable Zero-GPU Labs, Experiments & Audio Manifests
     run_step("Quickstart Demo", [py, "-m", "codes.chapters.ch00.quickstart_demo"])

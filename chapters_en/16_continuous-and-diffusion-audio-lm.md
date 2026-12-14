@@ -23,7 +23,7 @@ The second replaces the causal autoregressive backbone with bidirectional **abso
 |---|---|---|---|
 | Discrete Quantization Ceiling & Paradigm F Landscape ([§16.1](#sec-16-1)) | Eq. (16-1) | — | [`E16-01`](#e16-01) |
 | Tokenizer-Free Continuous Latent AR (MELLE/CALM, [§16.2](#sec-16-2)) | Eq. (16-2)–Eq. (16-12) | Fig. 132, Fig. 72 | [`E16-02`](#e16-02)–[`E16-07`](#e16-07) |
-| Absorbing-Mask Discrete Diffusion & Antithetic VRPO ([§16.3](#sec-16-3)) | Eq. (16-13)–Eq. (16-23) | Fig. 133, Fig. 73, Fig. 74 | [`E16-08`](#e16-08)–[`E16-13`](#e16-13) |
+| Absorbing-Mask Discrete Diffusion & Antithetic VRPO ([§16.3](#sec-16-3)) | Eq. (16-13)–Eq. (16-23) | Fig. 133, Fig. 167, Fig. 73, Fig. 74 | [`E16-08`](#e16-08)–[`E16-13`](#e16-13) |
 | Continuous-Time Absorbing ELBO & $\sigma$-VAE Anti-Collapse ([§16.4](#sec-16-4)) | Eq. (16-24)–Eq. (16-27) | — | [`E16-14`](#e16-14) |
 
 ---
@@ -521,6 +521,10 @@ $$\begin{aligned}
 \end{aligned}$$
 
 Full-sequence diffusion must finish all $819{,}200$ attention pairs before emitting frame 1, whereas Block Diffusion streams audio after just $3{,}072$ pairs (`266×` less pre-playback work). That slashes TTFA from **`455.68 ms`** down to **`17.23 ms`** (**`26.45×`** faster at `10.24 s`, **`130×`** faster at `30 s`) while cutting total attention pairs **`15.38×`**.
+
+![Figure 167: 8x8 attention masks, KV-cache reuse, and streaming latency across autoregressive, full-sequence discrete diffusion (DIFFA-2), and Block Diffusion (Eq. 16-16)](../figures_en/fig167_concept_block_diffusion_kv_masks.png)
+
+Figure 167 contrasts all three attention topologies on an $8\times 8$ grid. Panel `(a)` shows strictly lower-triangular causal AR (full KV reuse, serial decoding), panel `(b)` shows full-sequence bidirectional diffusion (zero KV reuse, high TTFA), and panel `(c)` shows Block Diffusion's staircase mask—reusing committed historical KV caches across blocks while denoising in parallel inside each active block.
 
 #### 2. Architectural Anatomy of Three Discrete Diffusion Flagships
 

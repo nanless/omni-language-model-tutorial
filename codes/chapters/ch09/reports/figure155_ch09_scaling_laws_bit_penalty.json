@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "figure": "fig155_ch09_scaling_laws_bit_penalty.png",
+  "chapter": "ch09",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch09/core/data_pretraining.py": "e2d439079e53edd23f097bbc5498ba04544d1475ee26996bbed84a4bf60263d5",
+    "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+  },
+  "metrics": {
+    "alpha": 0.34,
+    "beta": 0.28,
+    "kappa_values": {
+      "text": 1.0,
+      "semantic_12p5hz": 4.5833,
+      "mimi_8cb_12p5hz": 36.6667,
+      "rvq_8cb_50hz": 133.3333
+    },
+    "loss_at_1e21_flops": {
+      "kappa_1p00": 2.3289,
+      "kappa_4p58": 2.4971,
+      "kappa_36p67": 2.8007,
+      "kappa_133p33": 3.0443
+    },
+    "n_opt_b_at_1e21_flops": {
+      "kappa_1p00": 1.8242,
+      "kappa_4p58": 0.9172,
+      "kappa_36p67": 0.3586,
+      "kappa_133p33": 0.2002
+    },
+    "d_opt_b_at_1e21_flops": {
+      "kappa_1p00": 91.363,
+      "kappa_4p58": 181.706,
+      "kappa_36p67": 464.748,
+      "kappa_133p33": 832.572
+    },
+    "rvq50_n_shrink_factor": 0.1097,
+    "rvq50_dn_ratio_mult": 83.04
+  }
+}

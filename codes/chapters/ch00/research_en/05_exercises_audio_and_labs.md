@@ -228,7 +228,7 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 ## 6. Maintainer Reference: `io_contracts.py` Safety Contracts & Repo-Wide CI (`[A-Source Verified]`)
 
-> **For Contributors & Reviewers**: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 158 figures, or adding WAV assets.
+> **For Contributors & Reviewers**: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.
 
 ### 6.1 Shared Export Gain & Five Iron Laws of `io_contracts.py`
 
@@ -248,7 +248,7 @@ Unit tests enforce **non-circular verification**: every numerical assertion come
 # 1. Run all 330+ unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 91-report (158 figures), 6-lab, language-bar, style, and bilingual CI gates
+# 2. Run audio, 99-report (169 figures), 6-lab, language-bar, style, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -264,6 +264,6 @@ node assets/readme/lab/export-labs.mjs --check
 ## Further Navigation
 
 - Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see [Handbook 07: End-to-End Voice Agent & Omni SFT Capstone](07_capstone_voice_agent_and_omni_sft.md).
-- Single-source manifest for all 25 chapters, 8 handbooks, 158 bilingual figures, and 91 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md).
+- Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see [`scripts/book_manifest.json`](../../../../scripts/book_manifest.json) and [`COVERAGE_EN.md`](../COVERAGE_EN.md).
 - Third-party components and real short speech anchor licenses: see [`THIRD_PARTY_EN.md`](../THIRD_PARTY_EN.md).
 - Evaluation red lines, 60-second beginner quick-card, quantitative snapshots, and four-layer license audit: see [Handbook 06: Corpora, Benchmarks, Licenses & Errata](06_benchmarks_errata_and_licenses.md).

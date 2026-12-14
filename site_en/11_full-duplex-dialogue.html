@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -566,7 +566,7 @@ window.MathJax = {
 <tr>
 <td>VAD Hysteresis, Semantic-Prosodic EOT &amp; Barge-In Rollback (<a href="#sec-11-2">§11.2</a>)</td>
 <td><a class="eq-ref" href="#eq-11-6">Eq. (11-6)</a>–<a class="eq-ref" href="#eq-11-10">Eq. (11-10)</a></td>
-<td><a class="fig-ref" href="#fig-47">Fig. 47</a>, <a class="fig-ref" href="#fig-150">Fig. 150</a></td>
+<td><a class="fig-ref" href="#fig-159">Fig. 159</a>, <a class="fig-ref" href="#fig-47">Fig. 47</a>, <a class="fig-ref" href="#fig-150">Fig. 150</a></td>
 <td><a href="#e11-02"><code>E11-02</code></a>–<a href="#e11-04"><code>E11-04</code></a>, <a href="#e11-07"><code>E11-07</code></a>, <a href="#e11-08"><code>E11-08</code></a></td>
 </tr>
 <tr>
@@ -985,6 +985,8 @@ window.MathJax = {
 <p>Frames <code>5–6</code> vs. <code>8–10</code> expose the rigid bill of this design—the <strong>Hangover Latency Tax</strong>. Saving 2 frames of plosive closure forces us to wait 3 extra silent frames after frame <code>8</code> finishes. At hop size $H_{\mathrm{ms}}$, every normal turn unconditionally pays:</p>
 <p id="eq-11-6" class="equation-anchor">$$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{11-6}$$</p>
 <p>Bridging a gap of length $D_{\mathrm{gap}}$ without closing the turn requires the strict bound $N_{\mathrm{hang}} H_{\mathrm{ms}} > D_{\mathrm{gap}}$, i.e., $N_{\mathrm{hang}} \ge \lfloor D_{\mathrm{gap}}/H_{\mathrm{ms}} \rfloor + 1$. This exposes an empty feasible set: surviving a <code>400 ms</code> hesitation demands $\Delta_{\mathrm{hang}} > 400\ \mathrm{ms}$, whereas hitting a <code>500 ms</code> V2V budget atop <code>350 ms</code> pipeline compute demands $\Delta_{\mathrm{hang}} \le 150\ \mathrm{ms}$, leaving $(400, 150] = \varnothing$. In the degenerate limit $N_{\mathrm{hang}} = 0$ and $\theta_{\mathrm{hi}} = \theta_{\mathrm{lo}}$, Schmitt hysteresis collapses back into flickering single-threshold VAD.</p>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" title="Open full-size figure"><img alt="Figure 159: Single-threshold VAD fragmentation vs. Schmitt hysteresis hangover and the empty feasible region between 400 ms pause protection and 500 ms SLA" src="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>Figure 159: Single-threshold VAD fragmentation vs. Schmitt hysteresis hangover and the empty feasible region between 400 ms pause protection and 500 ms SLA</figcaption></figure>
+<p><a class="fig-ref" href="#fig-159">Figure 159</a> visualizes both the 10-frame trace and the latency deadlock. Panel <code>(a)</code> shows single-threshold VAD shattering the <code>/t/</code> closure into <code>2</code> fragments while Schmitt hysteresis with a <code>3</code>-frame hangover preserves <code>1</code> intact turn at the cost of trailing dead air; panel <code>(b)</code> exposes the <code>250 ms</code> infeasibility gap between the <code>400 ms</code> pause floor and the <code>150 ms</code> remaining SLA ceiling (<code>350 ms</code> pipeline), motivating semantic EOT in §11.2.2.</p>
 <p>In experiment <code>E11-02</code>, sweeping three hangover settings over a test utterance ($H_{\mathrm{ms}}=20\ \mathrm{ms}$) containing an $80\ \mathrm{ms}$ plosive gap and a $240\ \mathrm{ms}$ hesitation reveals the exact cliff:</p>
 <ul>
 <li>$N_{\mathrm{hang}} = 1$ (<code>20.0 ms</code> tax): Shatters the utterance into <code>3</code> spurious endpoints across both gaps.</li>
@@ -2512,7 +2514,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

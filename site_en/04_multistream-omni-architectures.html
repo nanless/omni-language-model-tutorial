@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1194,11 +1194,11 @@ P_e = \frac{1}{N}\sum_{i=1}^{N} p_{i,e}, \qquad
 <p>Arranging every 4 layers as <strong>3 Gated DeltaNet layers + 1 full Softmax GQA layer</strong> combines constant-memory compression with periodic exact cross-span lookup:</p>
 <p id="eq-4-30" class="equation-anchor">$$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S d_h b + \frac{3}{4} \cdot L B H_{\mathrm{lin}} d_v d_k b_{\mathrm{state}} \tag{4-30}$$</p>
 <p>At 256k context (<code>E04-16</code>), 48-layer full GQA takes <code>24.00 GiB</code>, whereas a 3:1 hybrid—including all 36 fixed FP32 states (<code>36.00 MiB</code> $\approx 0.0352\ \mathrm{GiB}$)—needs only <strong><code>6.0352 GiB</code></strong>, saving <strong><code>74.85%</code></strong>! Checking the single-layer <strong>break-even length</strong> sharpens the trade-off: one BF16 GQA layer costs $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$, whereas one FP32 DeltaNet layer holds a fixed $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$, crossing over at $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$ (~$32\ \mathrm{s}$ at $16\ \mathrm{tok/s}$)—short turns slightly favor GQA, while longer streams converge monotonically toward $75\%$ savings.</p>
-<figure id="fig-152" class="book-figure"><a class="figure-original" href="../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png" title="Open full-size figure"><img alt="Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology alongside 60-minute audio VRAM budgets" src="../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png" /></a><figcaption>Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology alongside 60-minute audio VRAM budgets</figcaption></figure>
+<figure id="fig-152" class="book-figure"><a class="figure-original" href="../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png" title="Open full-size figure"><img alt="Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology with constant-memory state-update recurrence" src="../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png" /></a><figcaption>Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology with constant-memory state-update recurrence</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-152">Figure 152</a></strong>:</p>
 <ol>
-<li><strong>Inspect the "3 green + 1 blue" block in panel (a)</strong>: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d\times d}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.</li>
-<li><strong>Read panel (b)'s single-stream 60-minute audio bars (32L, BF16, 12.5 Hz)</strong>: State VRAM drops from <strong><code>0.92 GiB → 0.24 GiB</code></strong> at 10 min, <strong><code>2.75 GiB → 0.70 GiB</code></strong> at 30 min, and <strong><code>5.49 GiB → 1.38 GiB</code></strong> (−75%) at 60 min (45k tokens)!</li>
+<li><strong>Inspect the "3 green + 1 blue" block in panel (a)</strong>: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.</li>
+<li><strong>Trace panel (b)'s constant-memory state-update recurrence (Eq. <code>4-28</code>–<code>4-29</code>)</strong>: The upper card decays $\mathbf{S}_{t-1} \in \mathbb{R}^{d_v \times d_k}$ by $\alpha_t$ and adds the residual delta correction $\beta_t(\mathbf{v}_t - \alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$ in place to produce same-size $\mathbf{S}_t$; the lower card contrasts this against full attention appending a new $(k_t, v_t)$ column every step ($O(T)$ growth)—see <a class="fig-ref" href="#fig-22">Figure 22</a> below for quantitative 60-minute VRAM curves and breakdowns.</li>
 <li><strong>Estimate concurrency from the state budget</strong>. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from <code>E04-16</code>, a dedicated <code>24 GiB</code> state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.</li>
 </ol>
 <p>Zooming out to <strong>$C = 8$ concurrent omni calls</strong>, compare full attention, sliding windows, and 3:1 hybrid attention against a 24 GiB VRAM ceiling:</p>
@@ -2124,7 +2124,7 @@ P\!\left(\mathbf{C}_m \;\middle|\; \mathbf{h}_m\right) &= \prod_{p=0}^{3}\prod_{
     <nav class="pager" aria-label="Chapter Pagination"><a href="03_neural-codecs-tokenizers.html">← Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a><a href="05_asr-translation-speaker.html">Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

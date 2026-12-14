@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Independent, hardcoded-baseline verifier for all 158 figures and 91 JSON reports.
+"""Independent, hardcoded-baseline verifier for all 169 figures and 99 JSON reports.
 
 Design philosophy (modeled on the sister microphone-array-signal-processing tutorial):
-- Zero self-referential inventory discovery: expected counts (158 ZH PNGs = 91
-  quantitative fig00-fig87 + fig57b/fig80b/fig82b + 67 palette-quantized concept
-  fig88-fig154; 158 EN PNGs; 91 strict per-figure JSON numerical reports), exact
-  filenames, exact source scripts, exact dependency input sets, exact deterministic
-  seeds, and all 642 per-report numeric field/type schema paths are hardcoded
-  publication baselines rather than inferred from directory globs.
+- Zero self-referential inventory discovery: expected counts (169 ZH PNGs = 99
+  quantitative fig00-fig87 (excl. retired fig05/fig57b) + fig80b/fig82b + fig155-fig164
+  + 70 palette-quantized concept fig88-fig154 + fig165-fig167; 169 EN PNGs; 99 strict
+  per-figure JSON numerical reports), exact filenames, exact source scripts, exact
+  dependency input sets, exact deterministic seeds, and all 729 per-report numeric
+  field/type schema paths are hardcoded publication baselines rather than inferred
+  from directory globs.
 - End-to-end cryptographic provenance verification: verifies PNG headers, Pillow
   integrity, dimensions, palette quantization, exact tEXt provenance keys, and
   live SHA-256 digests of every source script, dependency input, numerical report,
   translation script, and translation table (catching stale PNGs immediately).
 - Independent physics and regression oracles: enforces strict duplicate-key/finite
-  JSON parsing across all 91 reports plus 45 independent domain-invariant math
+  JSON parsing across all 99 reports plus 53 independent domain-invariant math
   and regression assertions spanning every chapter and appendix.
 
 Usage (from repository root):
@@ -145,7 +146,7 @@ class FigureContract:
 
     number: FigureNumber
     filename: str
-    kind: str  # "quant" (0..87 + 57b/80b/82b) or "concept" (88..154)
+    kind: str  # "quant" (99 quant figures) or "concept" (70 concept figures)
     source_script: str
     chapter: str | None
     report_path: str | None
@@ -167,7 +168,6 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(2, 'fig02_ch00_stft_cola_mel.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure02_ch00_stft_cola_mel.json', 2026, PART1_INPUTS),
     FigureContract(3, 'fig03_ch00_conv_rf_scaling.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure03_ch00_conv_rf_scaling.json', None, PART1_INPUTS),
     FigureContract(4, 'fig04_ch00_rope_kv_growth.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure04_ch00_rope_kv_growth.json', None, PART1_INPUTS),
-    FigureContract(5, 'fig05_ch00_ctc_otcfm_toy.png', 'quant', 'scripts/make_quant_part1.py', 'ch00', 'codes/chapters/ch00/reports/figure05_ch00_ctc_otcfm_toy.json', None, PART1_INPUTS),
     FigureContract(6, 'fig06_ch01_rate_mismatch_ladder.png', 'quant', 'scripts/make_quant_part1.py', 'ch01', 'codes/chapters/ch01/reports/figure06_ch01_rate_mismatch_ladder.json', None, PART1_INPUTS),
     FigureContract(7, 'fig07_ch01_context_token_explosion.png', 'quant', 'scripts/make_quant_part1.py', 'ch01', 'codes/chapters/ch01/reports/figure07_ch01_context_token_explosion.json', None, PART1_INPUTS),
     FigureContract(8, 'fig08_ch01_voice_tax_gap.png', 'quant', 'scripts/make_quant_part1.py', 'ch01', 'codes/chapters/ch01/reports/figure08_ch01_voice_tax_gap.json', None, PART1_INPUTS),
@@ -220,7 +220,6 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(54, 'fig54_ch11_emilia_data_funnel.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure54_ch11_emilia_data_funnel.json', 2026, tuple(sorted((*PART2_INPUTS, 'codes/chapters/ch10/core/data_curriculum_mixer.py')))),
     FigureContract(56, 'fig56_ch11_grpo_zero_variance_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure56_ch11_grpo_zero_variance_collapse.json', None, PART2_INPUTS),
     FigureContract(57, 'fig57_ch11_diffro_gumbel_temp.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57_ch11_diffro_gumbel_temp.json', 2026, PART2_INPUTS),
-    FigureContract('57b', 'fig57b_ch11_diffro_skip_vocoder.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure57b_ch11_diffro_skip_vocoder.json', None, PART2_INPUTS),
     FigureContract(58, 'fig58_ch11_duplexpo_fcdr_pareto.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure58_ch11_duplexpo_fcdr_pareto.json', None, PART2_INPUTS),
     FigureContract(59, 'fig59_ch12_prefill_decode_roofline.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure59_ch12_prefill_decode_roofline.json', None, PART2_INPUTS),
     FigureContract(60, 'fig60_ch12_voxserve_sm_partition.png', 'quant', 'scripts/make_quant_part2.py', 'ch13', 'codes/chapters/ch13/reports/figure60_ch12_voxserve_sm_partition.json', None, PART2_INPUTS),
@@ -320,6 +319,19 @@ FIGURE_CONTRACTS: tuple[FigureContract, ...] = (
     FigureContract(152, 'fig152_concept_hybrid_deltanet_kv_budget.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
     FigureContract(153, 'fig153_concept_binaural_itd_ild_cone.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
     FigureContract(154, 'fig154_concept_psychoacoustic_masking_tdcf.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(155, 'fig155_ch09_scaling_laws_bit_penalty.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure155_ch09_scaling_laws_bit_penalty.json', None, PART2_INPUTS),
+    FigureContract(156, 'fig156_ch09_lsh_scurve_synthetic_collapse.png', 'quant', 'scripts/make_quant_part2.py', 'ch09', 'codes/chapters/ch09/reports/figure156_ch09_lsh_scurve_synthetic_collapse.json', None, PART2_INPUTS),
+    FigureContract(157, 'fig157_ch10_dpo_duration_bias_simpo_kto.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure157_ch10_dpo_duration_bias_simpo_kto.json', None, PART2_INPUTS),
+    FigureContract(158, 'fig158_ch10_rl_gate_dapo_sapo_cispo.png', 'quant', 'scripts/make_quant_part2.py', 'ch10', 'codes/chapters/ch10/reports/figure158_ch10_rl_gate_dapo_sapo_cispo.json', None, PART2_INPUTS),
+    FigureContract(159, 'fig159_ch11_vad_schmitt_empty_feasible.png', 'quant', 'scripts/make_quant_part2.py', 'ch11', 'codes/chapters/ch11/reports/figure159_ch11_vad_schmitt_empty_feasible.json', None, PART2_INPUTS),
+    FigureContract(160, 'fig160_ch14_bt_elo_ci_fad_inf.png', 'quant', 'scripts/make_quant_part2.py', 'ch14', 'codes/chapters/ch14/reports/figure160_ch14_bt_elo_ci_fad_inf.json', 2026, PART2_INPUTS),
+    FigureContract(161, 'fig161_ch07_event_counting_polyphonic_blindspot.png', 'quant', 'scripts/make_quant_part2.py', 'ch07', 'codes/chapters/ch07/reports/figure161_ch07_event_counting_polyphonic_blindspot.json', 2026, PART2_INPUTS),
+    FigureContract(162, 'fig162_ch15_gen_se_hallucination_urgent.png', 'quant', 'scripts/make_quant_part2.py', 'ch15', 'codes/chapters/ch15/reports/figure162_ch15_gen_se_hallucination_urgent.json', 1405, PART2_INPUTS),
+    FigureContract(163, 'fig163_ch17_mcadams_zplane_privacy_pareto.png', 'quant', 'scripts/make_quant_part2.py', 'ch17', 'codes/chapters/ch17/reports/figure163_ch17_mcadams_zplane_privacy_pareto.json', None, PART2_INPUTS),
+    FigureContract(164, 'fig164_ch18_avatar_drift_and_paradigms.png', 'quant', 'scripts/make_quant_part2.py', 'ch18', 'codes/chapters/ch18/reports/figure164_ch18_avatar_drift_and_paradigms.json', None, PART2_INPUTS),
+    FigureContract(165, 'fig165_concept_quickstart_lab_pipeline.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(166, 'fig166_concept_multistream_sft_mask_antiforget.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
+    FigureContract(167, 'fig167_concept_block_diffusion_kv_masks.png', 'concept', 'scripts/concept_part5.py', None, None, None, ('scripts/concept_part5.py',)),
 )
 
 from scripts.figure_dependencies import chart_inputs
@@ -506,7 +518,7 @@ def _check_ordinary_png_directory(
 
 
 # ---------------------------------------------------------------------------
-# Independent Domain-Invariant Physics & Regression Oracles (45 Key Figures)
+# Independent Domain-Invariant Physics & Regression Oracles (53 Key Figures)
 # ---------------------------------------------------------------------------
 
 
@@ -580,15 +592,6 @@ def _oracle_fig04(m: dict[str, Any], _root: Path) -> None:
         _close(cfg["60m_gib"], 6.0 * cfg["10m_gib"], "fig04/kv_60_vs_10", rtol=1e-6, atol=1e-6)
     _close(kv["50hz_mha32"]["60m_gib"], 4.0 * kv["50hz_gqa8"]["60m_gib"], "fig04/mha_vs_gqa", rtol=1e-6)
     _close(kv["50hz_mha32"]["60m_gib"], 16.0 * kv["12p5hz_gqa8"]["60m_gib"], "fig04/50_vs_12p5_gqa", rtol=1e-6)
-
-
-def _oracle_fig05(m: dict[str, Any], _root: Path) -> None:
-    _close(math.exp(m["ctc_exact_logprob"]), m["ctc_exact_prob"], "fig05/ctc_prob_exp", rtol=1e-6)
-    _require(m["ctc_exact_prob"] > m["ctc_greedy_prob"] > 0.0, "fig05: CTC exact must exceed greedy")
-    _close(m["ot_cfm_x1"], 2.0, "fig05/ot_cfm_x1")
-    for step_key in ("n_1", "n_2", "n_4"):
-        _close(m["ot_cfm_endpoints"][step_key], m["ot_cfm_x1"], f"fig05/ot_cfm/{step_key}")
-    _close(m["cfg_w2_velocity"], 5.6, "fig05/cfg_w2_velocity")
 
 
 def _oracle_fig10(m: dict[str, Any], _root: Path) -> None:
@@ -922,39 +925,6 @@ def _oracle_fig56(m: dict[str, Any], _root: Path) -> None:
     )
 
 
-def _oracle_fig57b(m: dict[str, Any], _root: Path) -> None:
-    _close(
-        m["methods"],
-        ["sft", "dpo", "waveform_reinforce", "diffro"],
-        "fig57b/methods",
-    )
-    if "data_provenance" in m:
-        _close(m["data_provenance"], "mechanistic_simulation", "fig57b/data_provenance")
-    wer = m["wer_pct"]
-    prosody = m["prosody_match_pct"]
-    step_ms = m["backward_step_ms"]
-    _require(
-        len(wer) == 4 and all(a > b > 0.0 for a, b in zip(wer, wer[1:])),
-        "fig57b: WER must strictly decrease across SFT -> DPO -> Waveform RL -> DiffRO",
-    )
-    _require(
-        len(prosody) == 4 and all(a < b <= 100.0 for a, b in zip(prosody, prosody[1:])),
-        "fig57b: prosody match must strictly increase across SFT -> DPO -> Waveform RL -> DiffRO",
-    )
-    _close(step_ms, [18.0, 36.0, 420.0, 24.0], "fig57b/backward_step_ms")
-    _close(
-        m["diffro_speedup_vs_waveform_rl_x"],
-        step_ms[2] / step_ms[3],
-        "fig57b/diffro_speedup_vs_waveform_rl_x",
-        rtol=1e-6,
-        atol=1e-6,
-    )
-    _require(
-        m["diffro_speedup_vs_waveform_rl_x"] > 10.0,
-        "fig57b: DiffRO token-direct speedup vs forward-vocoder + external-ASR RL must exceed 10x",
-    )
-
-
 def _oracle_fig58(m: dict[str, Any], _root: Path) -> None:
     _require(
         m["duplexpo_tor_pct"] > m["global_rl_tor_pct"] > m["base_tor_pct"],
@@ -1274,6 +1244,26 @@ def _oracle_fig85(m: dict[str, Any], _root: Path) -> None:
         rtol=1e-2,
         atol=0.5,
     )
+    _require(m["kl_exact"] > 0.0, "fig85: exact KL divergence must be strictly positive")
+    _require(
+        m["kl_k3_var"] < m["kl_k1_var"],
+        "fig85: Schulman k3 variance must be strictly below k1 variance",
+    )
+    _require(
+        m["kl_k3_min_val"] >= 0.0,
+        "fig85: Schulman k3 estimator must remain pointwise non-negative",
+    )
+    _close(
+        m["kl_k1_var"] / m["kl_k3_var"],
+        m["kl_k3_var_reduction_x"],
+        "fig85/kl_k3_var_reduction_x",
+        rtol=1e-2,
+        atol=0.1,
+    )
+    _require(
+        m["kl_k3_var_reduction_x"] > 50.0,
+        "fig85: Schulman k3 variance reduction must exceed 50x",
+    )
 
 
 def _oracle_fig86(m: dict[str, Any], _root: Path) -> None:
@@ -1331,12 +1321,255 @@ def _oracle_fig87(m: dict[str, Any], _root: Path) -> None:
     )
 
 
+def _oracle_fig155(m: dict[str, Any], _root: Path) -> None:
+    _close(m["alpha"], 0.34, "fig155/alpha")
+    _close(m["beta"], 0.28, "fig155/beta")
+    kv = m["kappa_values"]
+    _close(kv["text"], 1.0, "fig155/kappa_text")
+    _close(kv["semantic_12p5hz"], 12.5 * 11.0 / 30.0, "fig155/kappa_sem", rtol=1e-3, atol=1e-3)
+    _close(kv["mimi_8cb_12p5hz"], 8.0 * kv["semantic_12p5hz"], "fig155/kappa_mimi", rtol=1e-3, atol=1e-3)
+    _close(kv["rvq_8cb_50hz"], 50.0 * 8.0 * 10.0 / 30.0, "fig155/kappa_rvq50", rtol=1e-3, atol=1e-3)
+    keys = ("kappa_1p00", "kappa_4p58", "kappa_36p67", "kappa_133p33")
+    losses = [m["loss_at_1e21_flops"][k] for k in keys]
+    n_opts = [m["n_opt_b_at_1e21_flops"][k] for k in keys]
+    d_opts = [m["d_opt_b_at_1e21_flops"][k] for k in keys]
+    _require(all(a < b for a, b in zip(losses, losses[1:])), "fig155: optimal loss must increase monotonically with kappa")
+    _require(all(a > b > 0.0 for a, b in zip(n_opts, n_opts[1:])), "fig155: optimal N* must shrink monotonically with kappa")
+    _require(all(a < b for a, b in zip(d_opts, d_opts[1:])), "fig155: optimal D* must expand monotonically with kappa")
+    exp_shift = m["beta"] / (m["alpha"] + m["beta"])
+    _close(
+        m["rvq50_n_shrink_factor"],
+        kv["rvq_8cb_50hz"] ** (-exp_shift),
+        "fig155/rvq50_n_shrink_factor",
+        rtol=1e-3,
+        atol=1e-3,
+    )
+    _close(
+        m["rvq50_dn_ratio_mult"],
+        kv["rvq_8cb_50hz"] ** (2.0 * exp_shift),
+        "fig155/rvq50_dn_ratio_mult",
+        rtol=1e-3,
+        atol=0.05,
+    )
+
+
+def _oracle_fig156(m: dict[str, Any], _root: Path) -> None:
+    _close(m["lsh_b16_r8_s_star"], (1.0 / 16.0) ** (1.0 / 8.0), "fig156/lsh_b16_r8_s_star", rtol=1e-3, atol=1e-3)
+    _close(m["lsh_b32_r4_s_star"], (1.0 / 32.0) ** (1.0 / 4.0), "fig156/lsh_b32_r4_s_star", rtol=1e-3, atol=1e-3)
+    _close(m["lsh_b8_r16_s_star"], (1.0 / 8.0) ** (1.0 / 16.0), "fig156/lsh_b8_r16_s_star", rtol=1e-3, atol=1e-3)
+    _close(
+        m["lsh_b16_r8_p_hit_at_s_star_pct"],
+        100.0 * (1.0 - (15.0 / 16.0) ** 16),
+        "fig156/lsh_b16_r8_p_hit_at_s_star_pct",
+        rtol=1e-3,
+        atol=0.05,
+    )
+    _require(m["lsh_b16_r8_p_hit_at_s_star_pct"] > 60.0, "fig156: LSH P_hit(s*) must exceed 60%")
+    alpha_dec = 0.85 * (1.0 - 1.0 / 100.0)
+    _close(
+        m["collapse_gen8_var_pct_pure_synth"],
+        100.0 * (alpha_dec ** 8),
+        "fig156/collapse_gen8_var_pct_pure_synth",
+        rtol=1e-3,
+        atol=0.05,
+    )
+    _close(
+        m["collapse_gen8_std_pct_pure_synth"],
+        10.0 * math.sqrt(m["collapse_gen8_var_pct_pure_synth"]),
+        "fig156/collapse_gen8_std_pct_pure_synth",
+        rtol=1e-3,
+        atol=0.05,
+    )
+    _require(
+        m["collapse_gen8_var_pct_pure_synth"]
+        < m["collapse_gen8_var_pct_anchor20"]
+        < m["collapse_fixed_point_anchor50_pct"],
+        "fig156: real-data anchor variance retention ordering violated",
+    )
+    _require(
+        m["tail_2sigma_retention_gen8_pure_synth_pct"] < 1.0,
+        "fig156: pure-synthetic >2sigma prosody tail retention at gen 8 must collapse below 1%",
+    )
+
+
+def _oracle_fig157(m: dict[str, Any], _root: Path) -> None:
+    _close(m["sign_flip_length_ratio"], 1.35 / 1.10, "fig157/sign_flip_length_ratio", rtol=1e-3, atol=1e-3)
+    _close(m["raw_margin_ratio2_scaled"], -6.8, "fig157/raw_margin_ratio2_scaled")
+    _close(m["dpo_margin_ratio2_e10_08"], -1.84, "fig157/dpo_margin_ratio2_e10_08")
+    _close(m["simpo_margin_invariant"], 0.2, "fig157/simpo_margin_invariant")
+    _require(
+        m["raw_margin_ratio2_scaled"] < m["dpo_margin_ratio2_e10_08"] < 0.0 < m["simpo_margin_invariant"],
+        "fig157: DPO negative duration-bias flip vs SimPO positive invariant violated",
+    )
+    _close(
+        m["kto_hand_pos_loss"],
+        1.0 - 1.0 / (1.0 + math.exp(-0.20 * (1.0 - 0.25))),
+        "fig157/kto_hand_pos_loss",
+        rtol=1e-3,
+        atol=1e-3,
+    )
+    _close(
+        m["kto_hand_neg_loss"],
+        1.33 * (1.0 - 1.0 / (1.0 + math.exp(-0.20 * (0.25 - (-1.0))))),
+        "fig157/kto_hand_neg_loss",
+        rtol=1e-3,
+        atol=1e-3,
+    )
+    _require(
+        m["kto_hand_neg_loss"] > m["kto_hand_pos_loss"] > 0.0,
+        "fig157: KTO loss-aversion must make negative loss strictly exceed positive loss",
+    )
+
+
+def _oracle_fig158(m: dict[str, Any], _root: Path) -> None:
+    _close(m["grpo_weight_at_rho1p3"], 0.0, "fig158/grpo_weight_at_rho1p3", atol=1e-12)
+    _close(m["dapo_upper_clip"], 1.28, "fig158/dapo_upper_clip")
+    _require(m["dapo_upper_clip"] > 1.20, "fig158: DAPO clip-higher must exceed vanilla GRPO 1.20")
+    _close(m["sapo_weight_at_rho1p0"], 1.0, "fig158/sapo_weight_at_rho1p0", rtol=1e-3, atol=1e-3)
+    _require(
+        0.0 < m["sapo_weight_at_rho1p5"] < m["sapo_weight_at_rho1p0"],
+        "fig158: SAPO gate must decay smoothly while remaining strictly positive at rho=1.5",
+    )
+    _close(m["cispo_weight_at_rho1p5"], m["dapo_upper_clip"], "fig158/cispo_weight_at_rho1p5")
+    _close(m["grpo_penalty_dilution_40_to_400_x"], 400.0 / 40.0, "fig158/grpo_penalty_dilution_40_to_400_x")
+    _close(m["dr_grpo_fixed_lmax"], 200, "fig158/dr_grpo_fixed_lmax")
+
+
+def _oracle_fig159(m: dict[str, Any], _root: Path) -> None:
+    _require(
+        m["single_threshold_fragments"] > m["schmitt_fragments"] == 1,
+        "fig159: Schmitt+hangover must keep 1 contiguous segment vs single-threshold fragmentation",
+    )
+    _close(m["hangover_tail_frames"], 3, "fig159/hangover_tail_frames")
+    _close(m["sla_max_hang_at_350ms"], m["sla_budget_ms"] - m["t_pipe_ref_ms"], "fig159/sla_max_hang_at_350ms")
+    _require(
+        m["pause_protect_min_ms"] > m["sla_max_hang_at_350ms"],
+        "fig159: empty feasible region requires pause_protect_min_ms (400) > sla_max_hang (150)",
+    )
+    _close(
+        m["infeasibility_gap_ms"],
+        m["pause_protect_min_ms"] - m["sla_max_hang_at_350ms"],
+        "fig159/infeasibility_gap_ms",
+    )
+
+
+def _oracle_fig160(m: dict[str, Any], _root: Path) -> None:
+    elos = m["bt_elo_sorted"]
+    _require(
+        len(elos) == 6 and all(a > b for a, b in zip(elos, elos[1:])),
+        "fig160: BT-Elo rankings must be strictly descending",
+    )
+    _require(
+        len(m["bt_ci_widths_sorted"]) == 6 and all(w > 0.0 for w in m["bt_ci_widths_sorted"]),
+        "fig160: BT CI widths must be positive",
+    )
+    _require(
+        m["bt_top_vs_second_separated"] is True and m["bt_second_vs_third_separated"] is False,
+        "fig160: #1 vs #2 must be CI-separated while #2 vs #3 overlap",
+    )
+    _close(m["votes_for_10_elo"], 4 * m["votes_for_20_elo"], "fig160/fisher_4x_vote_scaling")
+    _close(m["true_fad"], 1.25, "fig160/true_fad")
+    _require(
+        m["fad_rank_def_n8"] > m["fad_at_n40"] > m["fad_inf_extrap"] > 0.0,
+        "fig160: finite-sample FAD positive bias must decay with n and 1/n extrapolation",
+    )
+    _require(
+        abs(m["fad_inf_extrap"] - m["true_fad"]) < 0.1 * abs(m["fad_at_n40"] - m["true_fad"]),
+        "fig160: 1/n FAD_inf extrapolation must eliminate >90% of n=40 finite-sample bias",
+    )
+    _require(m["fad_r2_fit"] > 0.99, "fig160: 1/n FAD linear fit R^2 must exceed 0.99")
+
+
+def _oracle_fig161(m: dict[str, Any], _root: Path) -> None:
+    _close(m["nyquist_min_rate_hz"], 2000.0 / 110.0, "fig161/nyquist_min_rate_hz", rtol=1e-3, atol=0.05)
+    _close(m["counted_100hz"], 5, "fig161/counted_100hz")
+    _close(m["counted_50hz"], 5, "fig161/counted_50hz")
+    _require(
+        m["counted_100hz"] == 5 and m["counted_12p5hz"] < 5 and m["counted_3hz"] <= 2,
+        "fig161: sub-Nyquist pooling must under-count 5 rapid transients (3 Hz <= 2)",
+    )
+    _require(
+        m["acc_n2_k1_pct"] > m["acc_n8_k1_pct"] > m["acc_n8_k4_pct"]
+        and m["acc_n2_k1_pct"] > m["acc_n2_k4_pct"],
+        "fig161: high event density (N=8) and polyphony (K=4) must both degrade counting accuracy",
+    )
+
+
+def _oracle_fig162(m: dict[str, Any], _root: Path) -> None:
+    _close(m["snr_db_grid"], [-10.0, -5.0, 0.0, 5.0, 10.0], "fig162/snr_db_grid")
+    _close(m["disc_halluc_pct"], [0.0, 0.0, 0.0, 0.0, 0.0], "fig162/disc_halluc_pct")
+    selm, hyb = m["selm_halluc_pct"], m["hybrid_halluc_pct"]
+    _require(
+        len(selm) == 5 and all(a > b > 0.0 for a, b in zip(selm, selm[1:])),
+        "fig162: discrete SELM hallucination must stay >0% and drop monotonically with SNR",
+    )
+    _require(
+        all(s > h >= 0.0 for s, h in zip(selm, hyb)),
+        "fig162: hybrid continuous input must strictly beat discrete SELM hallucination at every SNR",
+    )
+    _close(m["m5db_halluc_suppression_x"], selm[1] / hyb[1], "fig162/m5db_halluc_suppression_x", rtol=1e-2, atol=0.05)
+    _require(
+        m["m5db_selm_profile"][0] > m["m5db_disc_profile"][0]
+        and m["m5db_selm_profile"][1] < m["m5db_disc_profile"][1],
+        "fig162: URGENT rift requires SELM higher manifold naturalness yet worse signal recon than MMSE",
+    )
+
+
+def _oracle_fig163(m: dict[str, Any], _root: Path) -> None:
+    _close(m["fixed_point_hz"], 16000.0 / (2.0 * math.pi), "fig163/fixed_point_hz", rtol=1e-4, atol=0.05)
+    f1_exp = (16000.0 / (2.0 * math.pi)) * ((2.0 * math.pi * m["f1_orig_hz"] / 16000.0) ** 0.82)
+    f3_exp = (16000.0 / (2.0 * math.pi)) * ((2.0 * math.pi * m["f3_orig_hz"] / 16000.0) ** 0.82)
+    _close(m["f1_warped_alpha082_hz"], f1_exp, "fig163/f1_warped_alpha082_hz", rtol=1e-4, atol=0.05)
+    _close(m["f3_warped_alpha082_hz"], f3_exp, "fig163/f3_warped_alpha082_hz", rtol=1e-4, atol=0.05)
+    _require(
+        m["f1_orig_hz"] < m["f1_warped_alpha082_hz"] < m["fixed_point_hz"] < m["f3_warped_alpha082_hz"] < m["f3_orig_hz"],
+        "fig163: McAdams alpha=0.82 must warp both F1 and F3 toward the 1-rad fixed point",
+    )
+    _require(
+        m["alpha082_ignorant_eer_pct"] > 50.0 and m["alpha082_informed_eer_pct"] < 15.0,
+        "fig163: fixed alpha=0.82 must raise ignorant EER >50% yet collapse <15% under informed attacker",
+    )
+    _require(m["alpha082_utility_pct"] > 90.0, "fig163: alpha=0.82 acoustic utility must stay >90%")
+
+
+def _oracle_fig164(m: dict[str, Any], _root: Path) -> None:
+    _close(m["frames_60s"], 1500, "fig164/frames_60s")
+    sig2 = m["sigma"] ** 2
+    _close(m["open_loop_60s_var"], m["frames_60s"] * sig2, "fig164/open_loop_60s_var", rtol=1e-5, atol=1e-6)
+    _close(m["open_loop_60s_rmse"], math.sqrt(m["open_loop_60s_var"]), "fig164/open_loop_60s_rmse", rtol=1e-4, atol=1e-4)
+    for alpha, key in (
+        (0.05, "dual_anchor_alpha005_asymp_var"),
+        (0.15, "dual_anchor_alpha015_asymp_var"),
+        (0.35, "dual_anchor_alpha035_asymp_var"),
+    ):
+        _close(m[key], sig2 / (2.0 * alpha - alpha * alpha), f"fig164/{key}", rtol=1e-4, atol=1e-6)
+    _require(
+        m["open_loop_60s_var"] > 100.0 * m["dual_anchor_alpha015_asymp_var"],
+        "fig164: open-loop drift variance at 60 s must exceed dual-anchor steady bound by >100x",
+    )
+    _require(
+        m["dual_anchor_alpha005_asymp_var"] > m["dual_anchor_alpha015_asymp_var"] > m["dual_anchor_alpha035_asymp_var"] > 0.0,
+        "fig164: stronger anchor contraction alpha must strictly tighten steady-state drift variance",
+    )
+    _close(
+        m["var_reduction_alpha015_at_60s_x"],
+        m["open_loop_60s_var"] / m["dual_anchor_alpha015_asymp_var"],
+        "fig164/var_reduction_alpha015_at_60s_x",
+        rtol=1e-3,
+        atol=0.1,
+    )
+    _close(m["ebu_r37_limit_ms"], 40.0, "fig164/ebu_r37_limit_ms")
+    _require(
+        m["avatarforcing_total_ms"] > m["ebu_r37_limit_ms"],
+        "fig164: AvatarForcing streaming DiT total latency must exceed 40 ms EBU R37 lip-sync window",
+    )
+
+
 _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     0: _oracle_fig00,
     1: _oracle_fig01,
     2: _oracle_fig02,
     4: _oracle_fig04,
-    5: _oracle_fig05,
     10: _oracle_fig10,
     14: _oracle_fig14,
     15: _oracle_fig15,
@@ -1355,7 +1588,6 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     50: _oracle_fig50,
     52: _oracle_fig52,
     56: _oracle_fig56,
-    "57b": _oracle_fig57b,
     58: _oracle_fig58,
     60: _oracle_fig60,
     62: _oracle_fig62,
@@ -1377,6 +1609,16 @@ _REPORT_ORACLES: dict[FigureNumber, Callable[[dict[str, Any], Path], None]] = {
     85: _oracle_fig85,
     86: _oracle_fig86,
     87: _oracle_fig87,
+    155: _oracle_fig155,
+    156: _oracle_fig156,
+    157: _oracle_fig157,
+    158: _oracle_fig158,
+    159: _oracle_fig159,
+    160: _oracle_fig160,
+    161: _oracle_fig161,
+    162: _oracle_fig162,
+    163: _oracle_fig163,
+    164: _oracle_fig164,
 }
 
 
@@ -1940,10 +2182,10 @@ def check_portable_figure_reports(
 
 
 # ---------------------------------------------------------------------------
-# Hardcoded Per-Report Numeric Field/Type Schema Catalog (91 Reports, 642 Paths)
+# Hardcoded Per-Report Numeric Field/Type Schema Catalog (99 Reports, 729 Paths)
 # ---------------------------------------------------------------------------
 # Rejects unreviewed new numeric fields, removed fields, and bool/int/float
-# substitutions across every quantitative figure report (fig00..fig87 + 57b/80b/82b).
+# substitutions across every quantitative figure report (fig00..fig87 excl. 05/57b + 80b/82b + 155..164).
 
 _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
     0: """
@@ -2024,18 +2266,6 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/rope_inner_products/base_1000000/lag_255
         f:/rope_inner_products/base_1000000/lag_32
         f:/rope_inner_products/base_1000000/lag_64
-    """,
-    5: """
-        f:/cfg_w2_velocity
-        f:/ctc_exact_logprob
-        f:/ctc_exact_prob
-        f:/ctc_greedy_prob
-        f:/curved_2step_euler_traj/*
-        f:/ot_cfm_endpoints/n_1
-        f:/ot_cfm_endpoints/n_2
-        f:/ot_cfm_endpoints/n_4
-        f:/ot_cfm_x0
-        f:/ot_cfm_x1
     """,
     6: """
         f:/max_to_min_ratio
@@ -2494,12 +2724,6 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/soft_var_red_T1p0_x
         f:/st_var_red_T1p0_x
     """,
-    "57b": """
-        f:/backward_step_ms/*
-        f:/diffro_speedup_vs_waveform_rl_x
-        f:/prosody_match_pct/*
-        f:/wer_pct/*
-    """,
     58: """
         f:/base_tor_pct
         f:/duplexpo_reasoning_pct
@@ -2745,10 +2969,13 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/duplex_vad_var_share_pct
     """,
     85: """
-        f:/diffro_var_T0p25
-        f:/diffro_var_T1p0
         f:/gspo_seq_ratio_var
         f:/gspo_var_reduction_x
+        f:/kl_exact
+        f:/kl_k1_var
+        f:/kl_k3_min_val
+        f:/kl_k3_var
+        f:/kl_k3_var_reduction_x
         f:/token_ratio_var
     """,
     86: """
@@ -2769,6 +2996,124 @@ _REPORT_NUMERIC_SCHEMA_TEXT: dict[FigureNumber, str] = {
         f:/sqnr_4bit_drop_db
         f:/sqnr_4bit_gauss_db
         f:/sqnr_4bit_heavy_db
+    """,
+    155: """
+        f:/alpha
+        f:/beta
+        f:/d_opt_b_at_1e21_flops/kappa_133p33
+        f:/d_opt_b_at_1e21_flops/kappa_1p00
+        f:/d_opt_b_at_1e21_flops/kappa_36p67
+        f:/d_opt_b_at_1e21_flops/kappa_4p58
+        f:/kappa_values/mimi_8cb_12p5hz
+        f:/kappa_values/rvq_8cb_50hz
+        f:/kappa_values/semantic_12p5hz
+        f:/kappa_values/text
+        f:/loss_at_1e21_flops/kappa_133p33
+        f:/loss_at_1e21_flops/kappa_1p00
+        f:/loss_at_1e21_flops/kappa_36p67
+        f:/loss_at_1e21_flops/kappa_4p58
+        f:/n_opt_b_at_1e21_flops/kappa_133p33
+        f:/n_opt_b_at_1e21_flops/kappa_1p00
+        f:/n_opt_b_at_1e21_flops/kappa_36p67
+        f:/n_opt_b_at_1e21_flops/kappa_4p58
+        f:/rvq50_dn_ratio_mult
+        f:/rvq50_n_shrink_factor
+    """,
+    156: """
+        f:/collapse_fixed_point_anchor20_pct
+        f:/collapse_fixed_point_anchor50_pct
+        f:/collapse_gen8_std_pct_pure_synth
+        f:/collapse_gen8_var_pct_anchor20
+        f:/collapse_gen8_var_pct_pure_synth
+        f:/lsh_b16_r8_p_hit_at_s_star_pct
+        f:/lsh_b16_r8_s_star
+        f:/lsh_b32_r4_s_star
+        f:/lsh_b8_r16_s_star
+        f:/tail_2sigma_retention_gen8_pure_synth_pct
+    """,
+    157: """
+        f:/dpo_margin_ratio2_e10_08
+        f:/kto_e10_10_batch_loss
+        f:/kto_hand_neg_loss
+        f:/kto_hand_pos_loss
+        f:/raw_margin_ratio2_scaled
+        f:/sign_flip_length_ratio
+        f:/simpo_margin_invariant
+    """,
+    158: """
+        f:/cispo_weight_at_rho1p5
+        f:/dapo_upper_clip
+        i:/dr_grpo_fixed_lmax
+        f:/grpo_penalty_dilution_40_to_400_x
+        f:/grpo_weight_at_rho1p3
+        f:/sapo_weight_at_rho1p0
+        f:/sapo_weight_at_rho1p5
+    """,
+    159: """
+        i:/hangover_tail_frames
+        f:/infeasibility_gap_ms
+        f:/pause_protect_min_ms
+        i:/schmitt_fragments
+        i:/single_threshold_fragments
+        f:/sla_budget_ms
+        f:/sla_max_hang_at_350ms
+        f:/t_pipe_ref_ms
+    """,
+    160: """
+        f:/bt_ci_widths_sorted/*
+        f:/bt_elo_sorted/*
+        b:/bt_second_vs_third_separated
+        b:/bt_top_vs_second_separated
+        f:/fad_at_n40
+        f:/fad_inf_extrap
+        f:/fad_r2_fit
+        f:/fad_rank_def_n8
+        f:/true_fad
+        i:/votes_for_10_elo
+        i:/votes_for_20_elo
+    """,
+    161: """
+        f:/acc_n2_k1_pct
+        f:/acc_n2_k4_pct
+        f:/acc_n8_k1_pct
+        f:/acc_n8_k4_pct
+        i:/counted_100hz
+        i:/counted_12p5hz
+        i:/counted_3hz
+        i:/counted_50hz
+        f:/nyquist_min_rate_hz
+    """,
+    162: """
+        f:/disc_halluc_pct/*
+        f:/hybrid_halluc_pct/*
+        f:/m5db_disc_profile/*
+        f:/m5db_halluc_suppression_x
+        f:/m5db_hybrid_profile/*
+        f:/m5db_selm_profile/*
+        f:/selm_halluc_pct/*
+        f:/snr_db_grid/*
+    """,
+    163: """
+        f:/alpha082_ignorant_eer_pct
+        f:/alpha082_informed_eer_pct
+        f:/alpha082_utility_pct
+        f:/f1_orig_hz
+        f:/f1_warped_alpha082_hz
+        f:/f3_orig_hz
+        f:/f3_warped_alpha082_hz
+        f:/fixed_point_hz
+    """,
+    164: """
+        f:/avatarforcing_total_ms
+        f:/dual_anchor_alpha005_asymp_var
+        f:/dual_anchor_alpha015_asymp_var
+        f:/dual_anchor_alpha035_asymp_var
+        f:/ebu_r37_limit_ms
+        i:/frames_60s
+        f:/open_loop_60s_rmse
+        f:/open_loop_60s_var
+        f:/sigma
+        f:/var_reduction_alpha015_at_60s_x
     """,
 }
 

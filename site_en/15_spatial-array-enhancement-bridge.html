@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -558,7 +558,7 @@ window.MathJax = {
 <tr>
 <td>Generative Speech Enhancement &amp; Hallucination Boundaries (<a href="#sec-15-2">§15.2</a>)</td>
 <td>— (Builds on CFM field)</td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-162">Fig. 162</a></td>
 <td><a href="#e15-05"><code>E15-05</code></a>, <a href="#e15-06"><code>E15-06</code></a></td>
 </tr>
 <tr>
@@ -1048,6 +1048,8 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" title="Open full-size figure"><img alt="Figure 162: Phoneme hallucination cliff across -10 to +10 dB SNR and -5 dB multi-axis URGENT evaluation profiles" src="../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>Figure 162: Phoneme hallucination cliff across -10 to +10 dB SNR and -5 dB multi-axis URGENT evaluation profiles</figcaption></figure>
+<p><a class="fig-ref" href="#fig-162">Figure 162</a> plots the SNR sweep and multi-axis trade-off directly. In panel <code>(a)</code>, hard-discrete SELM reaches <code>58.78%</code> (<code>-10 dB</code>) and <code>48.22%</code> (<code>-5 dB</code>) hallucination rates, whereas continuous-feature hybrids deliver <strong><code>3.19×</code></strong> suppression at <code>-5 dB</code> (<code>15.11%</code>) and hit <code>0.00%</code> by <code>+5 dB</code>; panel <code>(b)</code> contrasts all three routes at <code>-5 dB</code>, showing why discrete generative models can score perfectly on manifold naturalness while failing lexical fidelity.</p>
 <p>Reading this table clarifies both the danger and the engineering cure:</p>
 <ul>
 <li><strong>Manifold Fidelity vs. Hallucination Cliff</strong>: Both generative routes maintain exact <code>0.0000</code> nearest-prototype off-manifold MSE (vs. <strong><code>0.1271</code></strong> for discriminative MMSE at <code>-5 dB</code>)—every output sounds clean and studio-grade. Yet clean-target reconstruction MSE at <code>-5 dB</code> is <code>0.1851</code> (discriminative) vs. <code>0.3917</code> (discrete SELM) and <code>0.2495</code> (continuous hybrid), and hard-quantized discrete SELM lets the language prior fabricate fluent yet wrong phonemes on <strong><code>48.22%</code></strong> of positions.</li>
@@ -2164,7 +2166,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

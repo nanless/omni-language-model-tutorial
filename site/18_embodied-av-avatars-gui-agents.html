@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -559,7 +559,7 @@ window.MathJax = {
 <tr>
 <td>流式音频驱动数字人、ITU 唇音感知窗口与双人倾听表情（<a href="#sec-18-2">§18.2–§18.3</a>）</td>
 <td><a class="eq-ref" href="#eq-18-4">式 (18-4)</a> ～ <a class="eq-ref" href="#eq-18-14">式 (18-14)</a></td>
-<td><a class="fig-ref" href="#fig-78">图 78</a></td>
+<td><a class="fig-ref" href="#fig-78">图 78</a>、<a class="fig-ref" href="#fig-164">图 164</a></td>
 <td><a href="#e18-02"><code>E18-02</code></a>、<a href="#e18-04"><code>E18-04</code></a> ～ <a href="#e18-06"><code>E18-06</code></a></td>
 </tr>
 <tr>
@@ -749,7 +749,7 @@ window.MathJax = {
 <figure id="fig-78" class="book-figure"><a class="figure-original" href="../figures/fig78_ch17_lipsync_itu_bt1359.png" title="点击查看原尺寸图"><img alt="图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示" src="../figures/fig78_ch17_lipsync_itu_bt1359.png" /></a><figcaption>图78 ITU-R BT.1359 统一符号约定下的数字人单帧音超前红线与 SyncNet −120 ms 滞后盲点警示</figcaption></figure>
 <p>读<strong><a class="fig-ref" href="#fig-78">图 78</a></strong> 请先看顶部蓝色统一符号声明条：<strong><code>负值 = 声滞后 [-125 ms] | 正值 = 声超前 [+45 ms]</code></strong>（与第 8 章图 43 及图 114 严格统一），再按 <code>(a) → (b)</code> 三步拆解：</p>
 <ol>
-<li><strong>先看左图 <code>(a)</code></strong>。把各柱当作画面比声音多用的时间，绿带和棕色点划线分别标出 <code>+40 ms</code> 和 <code>+45 ms</code> 上限。<code>Ditto (45.0 ms)</code> 恰在后者边界。图中 <code>AvatarForcing</code> 的 <code>28 ms</code> 是课堂假设的单步耗时。论文在下文表格所列配置下报告稳态 <code>34 ms/帧</code>，含前瞻的音频嵌入至视频帧输出延迟为 <code>0.51 s</code>。图中假设值不能当作论文实测或端到端延迟。另一个 <code>Avatar Forcing</code> 见 §18.2.3。</li>
+<li><strong>先看左图 <code>(a)</code></strong>。把各柱当作画面比声音多用的时间，绿带和棕色区域分别标出 <code>+40 ms</code>（EBU R37）与 <code>+45 ms</code>（ITU-R BT.1359）上限。<code>TaoAvatar (11.1 ms)</code>、<code>LivePortrait (18.0 ms)</code> 与 <code>MuseTalk 1.5 (32.0 ms)</code> 稳落绿带内，<code>Ditto (45.0 ms)</code> 恰在 ITU 上界；底部截断长柱标出 <code>Avatar Forcing</code>（因果块级 <code>~500 ms</code>）与 <code>AvatarForcing</code>（<code>480 ms</code> 前瞻 + <code>34 ms</code> 单步去噪 = <code>514 ms</code>，详参 §18.2.2 与 §18.2.3），二者均须经 PTS 音画复用补偿，不得未经缓冲直发音频。</li>
 <li><strong>再看右图 <code>(b)</code> 的双向有符号曲线（$\Delta_{\mathrm{sync}} \in [-200, +200]\ \mathrm{ms}$）</strong>：纵轴越低越对齐。青绿实线代表 <code>0 ms</code> 完美同步（图中含轻度写实噪声，谷底 <code>LSE-D = 0.22</code>，理论无噪极限如 <code>E18-02</code> 为 <code>0.0</code>），灰点线代表随机嘴型（平坦在 <code>LSE-D = 1.37</code>）。</li>
 <li><strong>盯紧棕色点划线（<code>-120 ms</code> 声滞后陷阱）</strong>：尽管谷底依然尖锐（<code>LSE-C = 1.10</code>），红框直指致命评测盲点——谷底早已滑出绿色 EBU <code>[-60, +40] ms</code> 严格窗整整 <code>60 ms</code>！单独报 <code>LSE-C</code> 而不核查最优偏移 $\hat{\Delta}_{\mathrm{sync}}$ 会把严重失步误判为合格。</li>
 </ol>
@@ -946,6 +946,8 @@ window.MathJax = {
 <p id="eq-18-10" class="equation-anchor">$$\mathbb{E}\!\left[\frac{1}{D}\|\mathbf{e}_t\|_2^2\right] = \sigma^2 \sum_{k=0}^{t-1} (1 - \alpha)^{2k} = \sigma^2\,\frac{1 - (1 - \alpha)^{2t}}{1 - (1 - \alpha)^2} \;\xrightarrow{t \to \infty}\; \frac{\sigma^2}{2\alpha - \alpha^2} \tag{18-10}$$</p>
 <p><strong>退化极限自检</strong>：令 $\alpha \to 0^+$，等比级数各项均趋于 $1$，<a class="eq-ref" href="#eq-18-10">式 (18-10)</a> 精确退化回<a class="eq-ref" href="#eq-18-8">式 (18-8)</a> 的无界线性方差 $t\sigma^2$。反之令 $\alpha \to 1^-$，虽可将稳态误差压至最小 $\sigma_\infty \to \sigma$ 彻底消除漂移，但会把头姿与微表情死死锁死在第 0 帧而丧失表现力。只要取温和拉回 $\alpha > 0$，误差均方根便锁定于有界常数 $\sigma_\infty = \sigma / \sqrt{2\alpha - \alpha^2}$。</p>
 <p>在实验 <code>E18-04</code> 中，我们执行 $60\ \mathrm{s}$（$1{,}500$ 帧、$\sigma = 0.025$、$\alpha = 0.18$、64 次蒙特卡洛试验）的长程仿真：开环自回归末帧 RMS 漂移至 <strong><code>1.0049</code></strong>（贴合解析值 <code>0.9682</code>），而双锚点方案在 1,500 帧处稳稳锁死在 <strong><code>0.0446</code></strong>（解析平稳极限 <code>0.0437</code>），长程漂移幅度压低 <strong><code>22.51×</code></strong>。</p>
+<figure id="fig-164" class="book-figure"><a class="figure-original" href="../figures/fig164_ch18_avatar_drift_and_paradigms.png" title="点击查看原尺寸图"><img alt="图164 60 秒自回归数字人开环漂移方差发散对比双锚点时间强制稳态收敛及三大架构路线延迟-表现力对照" src="../figures/fig164_ch18_avatar_drift_and_paradigms.png" /></a><figcaption>图164 60 秒自回归数字人开环漂移方差发散对比双锚点时间强制稳态收敛及三大架构路线延迟-表现力对照</figcaption></figure>
+<p><a class="fig-ref" href="#fig-164">图 164</a> 将防漂移数学与三条工程路线并列对照：左栏 <code>(a)</code> 展示 60 秒（<code>1,500</code> 帧）下开环误差方差线性发散至 <code>0.9375</code>（RMSE <code>0.9682</code>），而双锚点时间强制按 $\alpha \in \{0.05, 0.15, 0.35\}$ 迅速锁死于有界稳态（$\alpha = 0.15$ 处方差压低 <strong><code>416.25×</code></strong>）；右栏 <code>(b)</code> 汇总三维高斯、关键点翘曲/局部修补与流式扩散 DiT 三大路线在首帧延迟（对比 <code>40 ms</code> EBU 红线与 <code>AvatarForcing</code> <code>514 ms</code>）与全身动态表现力之间的工程折中。</p>
 <h3 id="sec-18-2-3">18.2.3 同名双论文严格消歧：<code>Avatar Forcing</code> (<code>2601.00664</code>) vs. <code>AvatarForcing</code> (<code>2603.14331</code>)</h3>
 <p>2026 年初社区在短短两个月内出现了两篇几乎完全同名、但研究机构、核心痛点与技术路线截然不同的重要工作。为防止科研引用、架构选型与复现实验发生混同，此处设立专表严格消歧：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（对比维度 / Avatar Forcing（空格分隔））"><table>
@@ -2144,7 +2146,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_safety-watermarking-privacy.html">← 第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

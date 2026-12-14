@@ -29,9 +29,9 @@ Feeding millions to hundreds of millions of hours of wild audio and video into a
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
-| Speech & Multimodal Scaling Laws and Token Allocation ([§9.1](#sec-9-1)) | Eq. (9-1)–Eq. (9-2) | — | [`E09-01`](#e09-01) |
+| Speech & Multimodal Scaling Laws and Token Allocation ([§9.1](#sec-9-1)) | Eq. (9-1)–Eq. (9-2) | Fig. 155 | [`E09-01`](#e09-01) |
 | 4-Layer License Gate, Wild-Audio Funnel & Varlen Packing ([§9.2–§9.3](#sec-9-2)) | Eq. (9-3)–Eq. (9-4) | Fig. 54, Fig. 148 | [`E09-02`](#e09-02), [`E09-04`](#e09-04), [`E09-08`](#e09-08) |
-| Acoustic MinHash+LSH Dedup, Decontamination & AV Sync ([§9.4](#sec-9-4)) | Eq. (9-5)–Eq. (9-7) | — | [`E09-03`](#e09-03)–[`E09-06`](#e09-06) |
+| Acoustic MinHash+LSH Dedup, Decontamination & AV Sync ([§9.4](#sec-9-4)) | Eq. (9-5)–Eq. (9-7) | Fig. 156 | [`E09-03`](#e09-03)–[`E09-06`](#e09-06) |
 | 4-Modality Pretraining, Temperature Mixing & Anti-Forgetting ([§9.5](#sec-9-5)) | Eq. (9-8)–Eq. (9-10) | Fig. 122, Fig. 55 | [`E09-07`](#e09-07), [`E09-08`](#e09-08) |
 
 ---
@@ -122,6 +122,10 @@ On the 4-token toy above, the CE gradient `[-0.40, +0.25, +0.10, +0.05]` pushes 
 In the deterministic 6-vocab micro-batch verification of `E09-01` (batch size $B = 4$, $\lambda_{\mathrm{ce}} = 0.25$, one-hot target $\mathbf{e}_y$), the teacher carries `2.1541 bit` entropy, student forward KL is `0.17932`, supervised cross-entropy is `1.17729`, and combined loss equals `0.47364`. The analytic logit gradient $(\mathbf{p}_\theta - \mathbf{p}_{\mathrm{LLM}})/B + \lambda_{\mathrm{ce}}(\mathbf{p}_\theta - \mathbf{e}_y)/B$ matches central finite differences within `1.556e-12`.
 
 Instead of re-learning world knowledge from speech alone, the audio projector maps acoustic embeddings onto the text backbone's probability manifold. **Failure boundary**: if $\lambda_{\mathrm{ce}} = 0$ and transcript $x_t$ drops sarcasm, prosody, or noise cues, forward KL faithfully copies the audio-blind text teacher and erases acoustic nuance. Equations `(9-1)` and `(9-2)` establish the twin engine of modern speech pretraining: **compress front-end audio to `6.25–12.5 Hz` while anchoring semantics to a pretrained text backbone via interleaving and distillation**.
+
+![Figure 155: Speech vs. text pretraining compute-dilution scaling tax (kappa=1x to 133.33x), optimal parameter shrinkage, and text-initialized interleaving gains](../figures_en/fig155_ch09_scaling_laws_bit_penalty.png)
+
+In Figure 155(a), raising representation dilution $\kappa$ from pure text (`1.00×`) to 50 Hz 8-codebook RVQ (`133.33×`) at $C = 10^{21}\ \mathrm{FLOPs}$ shrinks optimal model size $N^*$ to **`0.11×`** (`1.824 B → 0.200 B`) and stalls loss at `3.0443` versus `2.3289`. Panel `(b)` shows how low-rate semantic codebooks, pretrained text initialization, and interleaved distillation bypass this cold-start tax to restore text-scale sample efficiency.
 
 ---
 
@@ -526,6 +530,10 @@ These two `16 kHz` mono clips share explicit export gain **`0.959805`** (metadat
 | [ch09_collapse_gen0_natural_prosody.wav](../codes/chapters/ch09/audio/ch09_collapse_gen0_natural_prosody.wav) | `2.56 s` | `-14.112` / `-1.412` | **`0.00–2.56 s`**: Expressive intonation sweep ($f_0$ std **`33.57 Hz`**), natural mid-clause breath pause at **`1.08–1.34 s`**, and **`6.13%`** energy above `3 kHz` giving crisp consonant articulation |
 | [ch09_collapse_gen8_monotone.wav](../codes/chapters/ch09/audio/ch09_collapse_gen8_monotone.wav) | `2.56 s` | `-14.466` / `-4.133` | **`0.00–2.56 s`**: Flattened robotic pitch ($f_0$ std collapses to **`1.44 Hz`**—**`99.82%` variance collapse**!), uniform cadence erasing the breath pause, and **`>3 kHz`** consonant energy plunging to **`0.0%`** (**`99.99%` drop**), sounding dull and muffled |
 
+![Figure 156: Acoustic MinHash LSH S-curve threshold pitfall and 8-generation recursive synthetic f0 variance collapse vs. human-anchor fixed points](../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png)
+
+Figure 156 quantifies both data-hygiene defenses side by side. In panel `(a)`, at $b=16, r=8$ the nominal LSH threshold $s^* = 0.7071$ achieves only **`64.39%`** collision recall—leaking over one-third of near-duplicates unless tuned leftward. In panel `(b)`, closed-loop synthetic retraining ($g=0\dots 8$) collapses $f_0$ variance to **`25.14%`** (`0.15%` $2\sigma$ tail retention), whereas anchoring `20%` or `50%` human speech holds steady-state variance at **`61.2%`** and **`86.32%`**.
+
 ---
 
 <a name="sec-9-5"></a>
@@ -538,15 +546,15 @@ Once corpora pass curation, deduplication, and licensing gates, the decisive des
 
 ### 9.5.1 Five-Stage Progressive Curriculum & Flagship Omni Blueprints
 
-Modern omni foundation models abandoned single-stage encoder grafting in favor of a disciplined **five-stage progressive curriculum** following three rules: gradual unfreezing, comprehension before generation, and likelihood before alignment. **Figure 122** connects the upstream curation funnel, five freeze/train handoffs, and five anti-forgetting defenses:
+Modern omni foundation models abandoned single-stage encoder grafting in favor of a disciplined **five-stage progressive curriculum** following three rules: gradual unfreezing, comprehension before generation, and likelihood before alignment. **Figure 122** connects the upstream curation ribbon to the five-stage freeze/train matrix and modality mix bars (the detailed multi-stream SFT loss mask and five anti-forgetting defenses live in [Chapter 10 Figure 166](10_sft-preference-and-audio-rl.md#sec-10-2-2)):
 
-![Figure 122 Global architecture of the six-stage Emilia curation funnel, five-stage omni pretraining curriculum, and five anti-forgetting defenses](../figures_en/fig122_concept_five_stage_training.png)
+![Figure 122: Emilia-Pipe curation ribbon feeding the five-stage omni freeze/unfreeze training matrix and multimodal data-mix bars](../figures_en/fig122_concept_five_stage_training.png)
 
 > **Three-Step Figure Reading Guide (Figure 122)**:
 >
-> 1. **Read top strip `(a)` upstream ingestion**: Wild audio passes strictly through `S1 Format/Loudness → S2 Separation → S3 Diarization → S4 VAD → S5 DNSMOS/SNR → S6 Multi-ASR`, yielding `~35–40%` multiplicative survival before feeding millions to hundreds of millions of clean hours into training (unpadded packing and `cu_seqlens` masks are detailed separately in **Figure 148**).
-> 2. **Follow middle strip `(b)` freeze/train handoffs left to right**: **Stage 1 (Alignment)** freezes the LLM and trains adapters; **Stage 2 (Interleaved CPT)** unfreezes with `50%` text replay; **Stage 3 (Talker Pretraining)** freezes Thinker to train Talker (Stages 1–3 live in this chapter), followed by [Chapter 10](10_sft-preference-and-audio-rl.md)'s **Stage 4 (Multimodal SFT)** and **Stage 5 (Preference & RL)**.
-> 3. **Scan bottom strip `(c)` five anti-forgetting defenses**: `MoLoRA frozen text`, `50% text replay`, `Thinker–Talker gradient isolation`, `self-generated distillation (DeSTA)`, and `SALMONN activation tuning`—unified algebraically in §9.5.3 Eq. `(9-10)` and benchmarked head-to-head in Chapter 10 `E10-03`.
+> 1. **Read top ribbon `(a)` upstream ingestion**: Wild audio passes through `S1 Loudness → S2 Separation → S3 Diarization → S4 VAD → S5 Quality ≥ 3 → S6 Multi-ASR`, retaining `~36%` clean speech (full funnel in **Figure 54**; unpadded packing and `cu_seqlens` masks in **Figure 148**).
+> 2. **Follow main matrix `(b)` freeze/train handoffs left to right**: **Stage 1 (Alignment)** freezes the LLM and trains projectors; **Stage 2 (Interleaved CPT)** unfreezes with `~50%` text replay; **Stage 3 (Talker Pretraining)** freezes Thinker to train Talker (Stages 1–3 live in this chapter), handing off to [Chapter 10](10_sft-preference-and-audio-rl.md)'s **Stage 4 (Multimodal SFT)** and **Stage 5 (Preference & RL)**.
+> 3. **Check the text/audio mix bars along the bottom**: Schedules shift from pure alignment in Stage 1 to half-text replay in Stage 2 and balanced SFT in Stage 4; the unified forgetting bound appears in §9.5.3 Eq. `(9-10)`, and detailed multi-stream masks plus the five anti-forgetting defenses live in Chapter 10 **Figure 166** and `E10-03`.
 
 Breaking down each stage's freeze/unfreeze boundary clarifies how the curriculum stabilizes cross-modal gradients:
 

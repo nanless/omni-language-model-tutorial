@@ -23,7 +23,7 @@ This chapter progresses along five lines—**array bridging & SE-ASR mismatch $\
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
 | Microphone Array Beamforming, SE–ASR Mismatch & OA Bridge ([§15.1](#sec-15-1)) | Eq. (15-1)–Eq. (15-10) | Fig. 130, Fig. 69 | [`E15-01`](#e15-01)–[`E15-04`](#e15-04) |
-| Generative Speech Enhancement & Hallucination Boundaries ([§15.2](#sec-15-2)) | — (Builds on CFM field) | — | [`E15-05`](#e15-05), [`E15-06`](#e15-06) |
+| Generative Speech Enhancement & Hallucination Boundaries ([§15.2](#sec-15-2)) | — (Builds on CFM field) | Fig. 162 | [`E15-05`](#e15-05), [`E15-06`](#e15-06) |
 | Binaural Cone of Confusion, FOA/AmbiX Intensity & SELD ([§15.3](#sec-15-3)) | Eq. (15-11)–Eq. (15-19) | Fig. 153, Fig. 70, Fig. 131 | [`E15-07`](#e15-07)–[`E15-10`](#e15-10) |
 | FOA $\mathrm{SO}(3)$ Equivariance, `<5 ms` Hearing-Aid Comb-Filtering Wall & Semantic Hearing ([§15.4](#sec-15-4)) | Eq. (15-20)–Eq. (15-29) | Fig. 71 | [`E15-11`](#e15-11)–[`E15-14`](#e15-14) |
 
@@ -369,6 +369,10 @@ Experiment `E15-05` condenses the quantitative sweep into five core columns belo
 | `0 dB` | `0.0981` / `29.27%` | `48.96%` / `31.44%` | `25.42%` / `4.00%` | `0.0000` |
 | `+5 dB` | `0.0563` / `2.92%` | `26.77%` / `19.11%` | **`2.60%`** / **`0.00%`** | `0.0000` |
 | `+10 dB` | `0.0230` / `0.00%` | `19.38%` / `14.89%` | **`0.00%`** / **`0.00%`** | `0.0000` |
+
+![Figure 162: Phoneme hallucination cliff across -10 to +10 dB SNR and -5 dB multi-axis URGENT evaluation profiles](../figures_en/fig162_ch15_gen_se_hallucination_urgent.png)
+
+Figure 162 plots the SNR sweep and multi-axis trade-off directly. In panel `(a)`, hard-discrete SELM reaches `58.78%` (`-10 dB`) and `48.22%` (`-5 dB`) hallucination rates, whereas continuous-feature hybrids deliver **`3.19×`** suppression at `-5 dB` (`15.11%`) and hit `0.00%` by `+5 dB`; panel `(b)` contrasts all three routes at `-5 dB`, showing why discrete generative models can score perfectly on manifold naturalness while failing lexical fidelity.
 
 Reading this table clarifies both the danger and the engineering cure:
 

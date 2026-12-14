@@ -19,9 +19,9 @@ Section §10.4 dissects online verifiable RL (GRPO, GSPO, and the four upgrades 
 
 | Chapter Highlight | Equations | Figures | Experiments / Exercises |
 |---|---|---|---|
-| Multimodal SFT, MoLoRA Isolation, Replay & Zero-Pad Packing ([§10.1–§10.2](#sec-10-1)) | Eq. (10-1)–Eq. (10-8) | — | [`E10-01`](#e10-01)–[`E10-07`](#e10-07) |
-| Master Audio-RL Equation & Offline DPO/SimPO/KTO ([§10.3](#sec-10-3)) | Eq. (10-9)–Eq. (10-12) | Fig. 123 | [`E10-08`](#e10-08)–[`E10-10`](#e10-10) |
-| Online Audio RL: GRPO, Zero-Variance, MoE GSPO & DiffRO ([§10.4](#sec-10-4)) | Eq. (10-13)–Eq. (10-20) | Fig. 56, Fig. 151, Fig. 57, Fig. 57b | [`E10-11`](#e10-11)–[`E10-14`](#e10-14) |
+| Multimodal SFT, MoLoRA Isolation, Replay & Zero-Pad Packing ([§10.1–§10.2](#sec-10-1)) | Eq. (10-1)–Eq. (10-8) | Fig. 166 | [`E10-01`](#e10-01)–[`E10-07`](#e10-07) |
+| Master Audio-RL Equation & Offline DPO/SimPO/KTO ([§10.3](#sec-10-3)) | Eq. (10-9)–Eq. (10-12) | Fig. 123, Fig. 157 | [`E10-08`](#e10-08)–[`E10-10`](#e10-10) |
+| Online Audio RL: GRPO, Zero-Variance, MoE GSPO & DiffRO ([§10.4](#sec-10-4)) | Eq. (10-13)–Eq. (10-20) | Fig. 56, Fig. 151, Fig. 57, Fig. 158 | [`E10-11`](#e10-11)–[`E10-14`](#e10-14) |
 | Critical-Window DuplexPO, Grounded MGRD & Anti-Hacking ([§10.5](#sec-10-5)) | Eq. (10-21)–Eq. (10-24) | Fig. 58, Fig. 124 | [`E10-15`](#e10-15)–[`E10-18`](#e10-18) |
 
 ---
@@ -211,6 +211,10 @@ Equation `(10-7)` encodes three battle-tested recipes, with joint normalizer $Z_
 Second, the first semantic codebook ($q=1$) governs lexical coherence and receives a much larger weight $\alpha_{\mathrm{sem}}$ than residual acoustic layers $\alpha_{\mathrm{aco}}$ (up to $100\times$ higher in early Moshi recipes). Third, MiMo-Audio sets $\mathbb{I}_{\mathrm{aud}} = 0$ during Stage 1 comprehension warmup with differential learning rates before flipping to `1` in Stage 2.
 
 Experiment `E10-06` verifies 8-codebook multi-stream loss: Stage 1 audio loss equals exact `0.0` (weighted text loss `3.7085`). Enabling Stage 2 with $\alpha_{\mathrm{txt}}=1,\ \alpha_{\mathrm{sem}}=10,\ \alpha_{\mathrm{aco}}=1$ directs `58.82%` ($10/17$) of audio gradient weight onto the semantic codebook, pulling weighted audio loss from `4.50774` (uniform) down to `3.72934` and yielding a joint Eq. `(10-7)` total loss of **`3.72846`**.
+
+![Figure 166: Multi-stream SFT loss-weight matrix (Eq. 10-7) and five anti-forgetting defenses against the voice tax](../figures_en/fig166_concept_multistream_sft_mask_antiforget.png)
+
+Figure 166 brings this section together with §10.1.2 on one reference canvas. Panel `(a)` maps Eq. `(10-7)`'s 5-stream loss mask—zeroing user mic steps, halving assistant `<PAD>` weight, elevating semantic codebooks, and toggling the Stage 1/2 audio gate $\mathbb{I}_{\mathrm{aud}}$—while panel `(b)` summarizes the five §10.1.2 anti-forgetting defenses (`MoLoRA`, `50%` text replay, `Thinker–Talker` isolation, `DeSTA` self-distillation, and `SALMONN` activation tuning).
 
 <a name="sec-10-2-3"></a>
 
@@ -414,6 +418,10 @@ Feel loss aversion via a **2-sample KTO hand calculation**: set $\beta_{\mathrm{
 In speech synthesis, **TKTO** (`arXiv:2510.05799`) estimates token weights from unpaired preference data for targeted KTO updates. The authors report a `54%` relative reduction in character error rate in their Japanese pronunciation experiment. Related extensions address rater noise and multi-objective balance: **UNO** (`arXiv:2406.00654`, uncertainty-aware), **RIO** (`arXiv:2407.02243`, inverse Bayesian consistency), and **MPO** (`arXiv:2509.00685`, multi-dimensional preference optimization).
 
 Earlier milestones—**MusicRL** (`arXiv:2402.04229`, `300k` music preference RLHF) and **Seed-TTS** (`arXiv:2406.02430`, RL plus self-distillation)—likewise proved perceptual alignment's leverage. Experiment `E10-10` verifies KTO loss (`0.583765`) and analytical gradients across 6 imbalanced unpaired clips to `3.70e-11` finite-difference accuracy.
+
+![Figure 157: DPO duration-scale sign-flip trap vs. length-invariant SimPO margin and unpaired KTO loss-aversion curves](../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png)
+
+Figure 157 contrasts both offline preference families directly. In panel `(a)`, raw DPO enters the sign-flip danger zone past length ratio `1.227×` (dropping to `-1.84` in `E10-08` at `2.0×`), whereas length-normalized SimPO holds an invariant `+0.20` margin; in panel `(b)`, unpaired KTO with $\lambda_U = 1.33$ exhibits bounded loss-aversion weighting (`0.4626` positive vs. `0.5823` negative).
 
 Offline preference optimization is clean and stable, yet capped by static datasets—the policy cannot explore better reasoning chains or prosodic pacing online. Next, we cross into the right and upper quadrants of Figure 123: online verifiable RL and differentiable token optimization (§10.4).
 
@@ -687,15 +695,7 @@ Why is ST variance nearly `4×` higher than Soft at $T_g = 1.0$ (`0.396` vs. `0.
 > 2. **Check the variance-reduction ratio in panel `(b)`**: Red dashed `1.0×` marks equal variance to REINFORCE, and the pale red region below is worse than black-box policy gradients. Both curves cross safely above `1.0×` only past the `T_g ∈ [0.5, 1.0]` operating band.
 > 3. **Lock onto the `T_g = 1.0` sweet spot**: Pure Soft achieves **`5.11×`** variance reduction, whereas hard-forward ST achieves **`1.31×`** reduction while holding **`cos = 0.971`** directional alignment (never misattribute Soft's `5.11×` to ST; verify live in [Lab 5](../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en)).
 
-Next, **Figure 57b** presents a controlled pedagogical schematic contrasting waveform-level RL against DiffRO's direct `25 Hz` discrete-token optimization (in `arXiv:2507.05911` Table 2, `seed-tts-eval` English WER on `CosyVoice 2.0-SFT` drops from `4.26%` via `+DPO 3.28%` to `+DiffRO-ASR 2.57%`, and reaches `zh 0.78% / en 1.89%` on the base model):
-
-![Figure 57b Controlled pedagogical schematic of DiffRO bypassing forward vocoder synthesis and external ASR in 25 Hz token space](../figures_en/fig57b_ch11_diffro_skip_vocoder.png)
-
-> **Three-Step Figure Guide (Figure 57b, Controlled Pedagogical Schematic)**:
->
-> 1. **Compare dual quality bars in panel `(a)`**: Red bars (left axis, synthesized WER ↓) drop from SFT Baseline **`2.42%`** through Offline DPO (`1.88%`) and Waveform RL (`1.62%`) to DiffRO **`1.38%`**, while hatched green bars (right axis, emotion/prosody match ↑) rise from **`68.5%`** to **`84.6%`**.
-> 2. **Clarify the exact mechanism in panel `(b)`**: Policy-gradient waveform RL **never backpropagates through the vocoder** (precisely because the flow-matching vocoder and external ASR are non-differentiable)—its **`420 ms / step`** pedagogical benchmark is dominated by **forward vocoder synthesis plus external ASR scoring**. DiffRO bypasses waveform synthesis altogether and backpropagates directly through frozen MTR at `25 Hz`, cutting total step time to **`24 ms / step`** (**`17.5×` schematic speedup**).
-> 3. **Benchmark against the bottom SFT bar (`18 ms`)**: Eliminating online waveform synthesis brings DiffRO's per-step evaluation-plus-update cost close to standard supervised fine-tuning (beating dual-forward Offline DPO at `36 ms`).
+Empirically, bypassing flow-matching vocoder synthesis and external ASR delivers clear gains: in `arXiv:2507.05911` Table 2, `seed-tts-eval` English WER on `CosyVoice 2.0-SFT` drops from `4.26%` via `+DPO` (`3.28%`) to `+DiffRO-ASR` (`2.57%`), and reaches `zh 0.78% / en 1.89%` on the base model without incurring waveform-level RL's costly forward synthesis bottleneck.
 
 > **Failure Boundary**: Initializing DiffRO at ultra-low temperature ($T_g \le 0.1$) without annealing or gradient clipping sends backward variance past REINFORCE into divergence; furthermore, if frozen MTR lacks coverage of new speakers or languages, TTS policies learn adversarial token patterns that fool MTR while creating metallic vocoder artifacts.
 
@@ -717,6 +717,10 @@ Rather than memorizing four acronyms, read the **equation-diff table** below sho
 | **CISPO** (`2506.13585`) | Use $\operatorname{sg}(\operatorname{clip}(\rho_{j,t}, 1-\varepsilon_l, 1+\varepsilon_h)) \cdot \hat{A}_j \ln \pi_\theta$ | The constant branch of PPO/GRPO can suppress gradients on corrective tokens | Caps the ratio weight while retaining the gradient path through $\nabla \ln\pi_\theta$ |
 
 Differentiate $\min(\rho A,\operatorname{clip}(\rho,0.8,1.2)A)$ in Eq. (10-14) with respect to the ratio, excluding KL. At $\rho=1.3$, $A=1$ selects a constant with derivative 0 and $A=-1$ keeps the original derivative $-1$. At $\rho=0.7$ the derivatives are $+1$ and 0 respectively. Plateaus require positive advantage above the interval or negative advantage below it. CISPO treats the clipped ratio as a stopped weight and still differentiates the log probability.
+
+![Figure 158: GRPO, DAPO, SAPO, and CISPO importance-ratio gradient gates plus Dr. GRPO length-bias normalization fix](../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png)
+
+Figure 158 visualizes these four surgical upgrades side by side. In panel `(a)`, GRPO's gradient drops to zero at $\rho = 1.3$, DAPO widens the upper clip to `1.28`, SAPO decays smoothly (`0.422` at $\rho = 1.5$), and CISPO caps the weight at `1.28` while keeping $\nabla\ln\pi_\theta$ active; in panel `(b)`, Dr. GRPO's fixed $1/L_{\max}$ ($L_{\max}=200$) removes GRPO's `10×` penalty dilution across `40 → 400` tokens.
 
 **2. Online RL for Continuous Flow-Matching & Few-Step Distilled TTS**
 
@@ -872,13 +876,13 @@ Experiment `E10-16` compares both methods across 8 rollouts (3 genuinely grounde
 
 One can solve for `E10-16`'s **exact operating window** in closed form: group mean reward is $\mu_R = 0.80 + 0.50\lambda_g$, the two shortcuts average $1.20 + 0.20\lambda_g$, and the high-grounding wrong trace ($r_{\mathrm{acc}}=0, r_{\mathrm{ground}}=0.60$) scores $0.20 + 0.60\lambda_g$. Pushing shortcut advantage strictly negative demands $1.20 + 0.20\lambda_g < 0.80 + 0.50\lambda_g \iff \lambda_g > 4/3 \approx \mathbf{1.33}$ (at $\lambda_g = 1.50$, shortcut mean advantage flips to **`-0.0611`** while grounded traces climb to `+1.1297`); keeping the high-grounding wrong trace below lucky correct shortcuts demands $0.20 + 0.60\lambda_g < 1.20 + 0.20\lambda_g \iff \lambda_g < \mathbf{2.50}$. MGRD therefore operates cleanly inside **`1.33 < λ_g < 2.50`**.
 
-![Figure 124 Conceptual comparison of DuplexPO critical-window masking and MGRD acoustic-grounding rejection filtering](../figures_en/fig124_concept_duplexpo_mgrd_windows.png)
+![Figure 124: Dual-axis gradient gating comparing DuplexPO frame-level window masking (m_t) against trajectory-level acoustic-judge gating (w_i) in an RLVR loop](../figures_en/fig124_concept_duplexpo_mgrd_windows.png)
 
 > **Three-Step Figure Guide (Figure 124)**:
 >
-> 1. **Read panel `(a)`'s temporal surgery (DuplexPO)**: Three tracks align `User Ch`, `System Ch`, and `FCDR Mask`. Only inside the dashed barge-in box—where the user interrupts and the system must emit `Yield <sil>`—does the mask flip to `m_t = 1 (update)`; surrounding semantic replies remain locked at `m_t = 0` with no direct gradient contribution to the windowed surrogate. Shared parameters still change, so semantic performance needs a separate check.
-> 2. **Read panel `(b)`'s trajectory filter (MGRD)**: On the sarcastic `"Great"` clip with siren and prosodic stress, red dashed Path A (text shortcut STT) is discarded outright, while green Path B (acoustic-anchored ATT citing drawl and scoff) passes into self-distillation and RLVR.
-> 3. **Synthesize their shared law**: DuplexPO isolates gradient noise along the **time axis**, while MGRD prunes spurious shortcuts along the **trajectory axis**—audio RL succeeds only when credit assignment locks onto physical acoustic causality.
+> 1. **Read panel `(a)`'s frame-level window mask (DuplexPO)**: Three tracks align `User Ch`, `System Ch`, and `FCDR Mask`. Only inside the dashed barge-in window—where the user interrupts and the system emits `Yield <sil>`—does `m_t = 1` update timing; surrounding semantic turns stay locked at `m_t = 0`.
+> 2. **Follow panel `(b)`'s trajectory-level acoustic-judge gate ($w_i \in \{0,1\}$) and RLVR loop**: Group rollouts $y_1\dots y_4$ pass in parallel through the objective RLVR verifier ($r_i \in \{0,1\}$) and counterfactual audio-stripping judge ($w_i \in \{0,1\}$), discarding text shortcut $y_1$ ($w_1=0$) and zero-variance group $y_4$ while updating on grounded $y_2, y_3$ (for the sarcasm trace see [Chapter 7 Figure 111](07_audio-understanding-reasoning.md#sec-7-4-2)).
+> 3. **Verify the unified double-gated update at bottom right**: Multiplying $w_i$ and $m_t$ yields $\nabla_\theta J \propto \frac{1}{G}\sum_i w_i \hat{A}_i \sum_t m_t \nabla_\theta \ln \pi_\theta(y_{i,t})$, pinning credit assignment tightly to acoustic causality.
 
 <a name="sec-10-5-3"></a>
 

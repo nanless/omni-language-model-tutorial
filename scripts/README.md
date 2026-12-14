@@ -4,9 +4,9 @@
 
 **[← 返回项目主页](../README.md)** · **[全书导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[中文合订本 PDF](../dist/omni-lm-tutorial.pdf)**
 
-本目录集中存放全书 **2 × 158 张编号插图绘图流水线**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**6 张主页架构 SVG 生成器**（[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**中英文离线静态课程站点构建器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)）以及**中英文标签化 A4 合订本 PDF 构建器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)）。同时，全仓单源清单与自动化质量门禁也统一维护在本目录。
+本目录集中存放全书 **2 × 169 张编号插图绘图流水线**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**6 张主页架构 SVG 生成器**（[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**中英文离线静态课程站点构建器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)）以及**中英文标签化 A4 合订本 PDF 构建器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)）。同时，全仓单源清单与自动化质量门禁也统一维护在本目录。
 
-算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 91 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
+算法与工程教学内核位于 [`codes/chapters/`](../codes/chapters/README.md)，包含 36 个纯 NumPy 逻辑核（58 个 `core/*.py` 模块）、23 套统一 `cli_runner.py` 入口、338 道零 GPU 练习、18 套共 112 段确定性音频（均支持 `--guide` 导听）与 99 份分图数值报告。两类脚本均须从**仓库根目录**使用主 `.venv` 虚拟环境执行，仅依赖 [`requirements.txt`](../requirements.txt) 锁定的 6 个零 GPU 轻量包。
 
 <a id="course-entrypoints"></a>
 
@@ -39,7 +39,7 @@
 
 | 文件 | 职责与核心规则 | 常用参数 / 产出 |
 |---|---|---|
-| [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 25 篇主文档、8 篇研究手册（含 `HB-07`）、6 个浏览器实验室、158 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
+| [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 25 篇主文档、8 篇研究手册（含 `HB-07`）、6 个浏览器实验室、169 张图、21 个禁用 arXiv ID、6 个退役简称、250 KB 单章上限与 50 MiB PDF 上限 | 由构建器、文风器与门禁共同读取 |
 | [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器，通过 `strict_json_loads` 拒绝重复键与非有限浮点，提供 `authored_*` 过滤函数 | 供脚本导入，无独立输出 |
 | [`language_bars.py`](language_bars.py) | 同步全仓 **84 份双语配对文档**（42 对：9 对根/导航文档 + 25 篇正文 + 8 篇研究手册）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
 | [`chapter_anchors.py`](chapter_anchors.py) | 在 `chapters/` 与 `chapters_en/` 编号标题前自动维护 GitHub 可见的 `<a name="sec-..."></a>` 显式锚点 | `--write` 同步；`--check` 只读核验 |
@@ -48,25 +48,26 @@
 
 ### 2. 编号插图、架构 SVG 与英文重绘流水线
 
-全书 **158 张编号插图**由以下 7 个自包含制图脚本确定性生成。所有脚本共享统一六色学术色盘、固定随机种子与 [`quant_style.py`](quant_style.py) 排版助手，并向 PNG 内嵌 `SourceScript` 与 `SourceScriptDigest` 溯源块；前 2 个定量脚本同步写出 91 份分图 JSON 核验报告（输出 160 DPI 不透明 RGB 或 256 色调色板 PNG），后 5 个概念脚本采用 256 色自适应调色板压缩：
+全书 **169 张编号插图**由以下 7 个自包含制图脚本确定性生成。所有脚本共享统一六色学术色盘、固定随机种子与 [`quant_style.py`](quant_style.py) 排版助手，并向 PNG 内嵌 `SourceScript` 与 `SourceScriptDigest` 溯源块；前 2 个定量脚本同步写出 99 份分图 JSON 核验报告（输出 160 DPI 不透明 RGB 或 256 色调色板 PNG），后 5 个概念脚本采用 256 色自适应调色板压缩：
 
 | 脚本 | 负责图号（张数） | 对应章节范围 | 同步输出产物 |
 |---|---|---|---|
-| [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（45 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 45 份 `codes/chapters/ch00`～`ch08/reports/*.json` |
-| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87` 与 `fig57b`/`fig80b`/`fig82b`（46 张定量图） | 第 3/5/9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`（含 3 张拆分图）+ 46 份 `codes/chapters/ch{03,05,09..19,appendix_a..c}/reports/*.json` |
+| [`make_quant_part1.py`](make_quant_part1.py) | `fig00`～`fig44`（不含已退役 `fig05`，44 张定量图） | 导读、第 0～8 章 | `figures/fig00`～`fig44_*.png` + 44 份 `codes/chapters/ch00`～`ch08/reports/*.json` |
+| [`make_quant_part2.py`](make_quant_part2.py) | `fig45`～`fig87`（含 `fig80b`/`fig82b`，不含已退役 `fig57b`）与 `fig155`～`fig164`（55 张定量图） | 第 3/5/7/9～19 章、附录 A～C | `figures/fig45`～`fig87_*.png`、`fig155`～`fig164_*.png` + 55 份 `codes/chapters/ch{03,05,07,09..19,appendix_a..c}/reports/*.json` |
 | [`concept_part1.py`](concept_part1.py) | `fig88`～`fig103`（16 张概念/视觉证明图） | 第 0～4、6 章 | `figures/fig88`～`fig103_*.png`（256 色量化） |
 | [`concept_part2.py`](concept_part2.py) | `fig104`～`fig115`（12 张概念/视觉证明图） | 第 5～8 章 | `figures/fig104`～`fig115_*.png`（256 色量化） |
 | [`concept_part3.py`](concept_part3.py) | `fig116`～`fig129`（14 张概念/视觉证明图） | 第 9～14 章 | `figures/fig116`～`fig129_*.png`（256 色量化） |
 | [`concept_part4.py`](concept_part4.py) | `fig130`～`fig142`（13 张概念/视觉证明图） | 第 15～19 章、附录 A～C | `figures/fig130`～`fig142_*.png`（256 色量化） |
-| [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154`（12 张入门概念引导图） | 导读与第 0～17 章重点直觉桥接 | `figures/fig143`～`fig154_*.png`（256 色量化） |
+| [`concept_part5.py`](concept_part5.py) | `fig143`～`fig154` 与 `fig165`～`fig167`（15 张入门概念引导图） | 导读、入门前哨与第 0～17 章重点直觉桥接 | `figures/fig143`～`fig154_*.png` 与 `fig165`～`fig167_*.png`（256 色量化） |
 
-除上述 7 个中文制图脚本外，本类还包含 4 个配套资产：
+除上述 7 个中文制图脚本外，本类还包含 5 个配套资产：
 
 | 文件 | 作用 | 参数 / 产出 |
 |---|---|---|
 | [`quant_style.py`](quant_style.py) | 定量图共享排版与保存引擎：提供结论型总标题、双轴配色、`better_corner` 方向角标、最小字号自检与 160 DPI 不透明 RGB 或调色板写出 | 供 `make_quant_part1.py`、`make_quant_part2.py` 导入 |
 | [`make_figures_en.py`](make_figures_en.py) | 无损英文插图流水线：在进程内运行全部 7 个绘图脚本并将输出重定向至 `figures_en/`，将报告隔离至临时目录，校验零残留中文/全角字符并执行版面溢出检测 | 可指定子脚本；支持 `--check-layout`、`--strict-layout`、`--extract-missing` |
-| [`figure_en_translations.json`](figure_en_translations.json) | 全部 158 张英文图的图题、图例、轴标与注释词表；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
+| [`figure_en_translations.json`](figure_en_translations.json) | 全部 169 张英文图的图题、图例、轴标与注释词表；其摘要作为 `TranslationTableDigest` 写入每张英文 PNG | 修改后须全量重跑 `make_figures_en.py` |
+| [`audit_figure_layout.py`](audit_figure_layout.py) | 只读中英双语插图版面与排版审计器：在临时目录复跑 7 个制图脚本，核查二维框溢出、文字与图例重叠、A4 有效打印字号下限及缺字告警 | `--lang both|zh|en`、`--only`、`--fail-on-error` |
 | [`generate_readme_svgs.py`](generate_readme_svgs.py) | 确定性生成并校验 6 张主页架构 SVG（中英动静封面图 4 张 + 双工时序对比图 2 张），支持 `prefers-reduced-motion` | 无参重建；`--check` 只读逐字节比对 |
 
 ### 3. 课程首页、静态站点与标签化 PDF 构建器
@@ -86,12 +87,12 @@
 
 | 脚本 | 核验范围 | 失败阻断条件 |
 |---|---|---|
-| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 158 张中文图、158 张英文图与 91 份分图 JSON 报告（642 项数值模式与 45 条物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
+| [`portable_figure_report_checks.py`](portable_figure_report_checks.py) | 独立硬编码基线核验全部 169 张中文图、169 张英文图与 99 份分图 JSON 报告（全量数值模式与独立物理回归断言） | PNG 溯源摘要或翻译表摘要陈旧、英文图残留 CJK、概念图超 256 色、JSON 重复键/非有限浮点或断言漂移 |
 | [`fetch_upstreams.py`](../codes/chapters/ch00/upstream/fetch_upstreams.py)（`--verify --report`） | 离线核验 `SOURCES.lock.json` 的 251 个上游项目（9 大领域、5 级许可含 `strong_copyleft`，188 默认可拉取 + 63 显式授权）、100% 锁定 40 位提交 SHA、四层许可字段与本地 `_downloads/` 检出状态 | 锁表 JSON 损坏、仓库总数/锁定数低于基线、缺失必需许可字段或本地检出提交漂移 |
 | [`export-labs.mjs`](../assets/readme/lab/export-labs.mjs)（`node ... --check`） | 零依赖 Node 契约核验全部 6 个双语浏览器实验室：离线策略、零自动播放、VM 数值/WAV 不变量及 `?lang=en` DOM/Canvas 文本 | 外部 CDN 链接、自动播放属性、缺失音量提示、数值/音频不变量失配或英文界面/Canvas 残留 CJK |
-| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、158 张中文图与 91 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
-| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、158 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
-| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、158 图/91 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
+| [`quality_check.py`](quality_check.py) | 中文主发布门禁：25 篇正文 + 8 篇研究手册、`\tag{c-k}` 单调性、相对链接、169 张中文图与 99 份报告、6 个实验室、251 仓 `SOURCES.lock.json`、33 个 `site/` 页面与中文 PDF/UA-1 | 断链、非单调公式号、陈旧图/站摘要、自动播放、缺失 `/StructTreeRoot` / `/Formula` / `/ActualText` / `/LBody` / XMP、CTM `< 0.74`、PDF 超 50 MiB |
+| [`quality_check_en.py`](quality_check_en.py) | 英文与双语发布门禁：84 份双语顶栏、25 篇英文正文 + 8 篇英文手册、中英 `\tag` 与练习锚点一致、169 张英文图、33 个 `site_en/` 页面与英文 PDF/UA-1 | 顶栏漂移、残留 CJK、误引 `../figures/`、断链、陈旧翻译表摘要、缺失 `/Formula` / `/ActualText` / `/LBody` / XMP 或 CTM `< 0.74` |
+| [`run_portable_ci.py`](run_portable_ci.py) | 全仓跨平台便携 CI 单入口：串联锚点、84 份顶栏、双语文风、首页/SVG、浏览器实验室、251 仓锁表、证据/榜单/双语分诊/音频/双工回放/习题核验、169 图/99 份报告、全部零 GPU 实验、18 套音频 `--check`、全套单测与中英发布门禁 | 任一子步骤返回非零退出码即中止，并报告精确耗时与失败步骤名 |
 
 <a id="rebuild-and-check"></a>
 
@@ -127,7 +128,7 @@ for m in ch00 ch02 ch03 ch04 ch05 ch06 ch07 ch08 ch09 ch10 ch11 ch12 ch13 ch15 c
   .venv/bin/python -m "codes.chapters.${m}.examples.generate_${m}_audio"
 done
 
-# 2. 重绘 158 张中文插图（同步写出 91 份 JSON 数值报告）与 158 张英文插图
+# 2. 重绘 169 张中文插图（同步写出 99 份 JSON 数值报告）与 169 张英文插图
 .venv/bin/python scripts/make_quant_part1.py
 .venv/bin/python scripts/make_quant_part2.py
 .venv/bin/python scripts/concept_part1.py
@@ -160,4 +161,4 @@ done
 - **PDF 构建参数与临时产物边界**：`build_pdf.py` 与 `build_pdf_en.py` 均支持 `--build-date YYYY-MM-DD` 固定封面日期，以及 `--html-only` 仅生成中间合订 HTML 供调试。`dist/combined.html` 与 `dist/combined_en.html` 已由 [`.gitignore`](../.gitignore) 忽略，不提交入库；正式入库的两份 PDF 均写入 `/SourceDigest`、`/HTMLInputSHA256` 与 `/BuildDate`，跨日 CI 按 PDF 自身日期复算核对。
 - **防整书缩页与字号门禁**：中文合订本正文为 `16 px`，英文合订本正文为 `15.5 px`，均加载本地 `MathJax_Math-Regular.woff` 标定 TeX `ex` 高度。门禁通过 `pypdf` 抽检页面文字变换矩阵（CSS 像素到 PDF 点正常比例 `0.75`），只要检测到缩放比低于 `0.74` 立即失败，阻断宽表或长公式引发的 Chrome 整书缩小。
 - **离线公式与无障碍说明**：所有 PDF 公式均由离线 MathJax 3.2.2 生成 SVG 路径，并经 SRE 4.0.6 英文规则写出非空 `ActualText` 与 `/StructTreeRoot` 结构树。中文公式内的自然语言标注须登记在 [`pdf_math.js`](pdf_math.js) 的 `englishLabels` 词表中，未登记汉字会阻断打印；详细资源校验与辅助技术边界见 [`vendor/mathjax-3.2.2/README.md`](vendor/mathjax-3.2.2/README.md)。
-- **高频修改联动提示**：改动 [`figure_en_translations.json`](figure_en_translations.json) 后须全量重跑 `make_figures_en.py` 刷新全部 158 张英文图的 `TranslationTableDigest`；改动任一正文或研究手册后须同步重建对应静态站；改动正文后还须重打对应语种 PDF，使门禁校验的源摘要保持一致。
+- **高频修改联动提示**：改动 [`figure_en_translations.json`](figure_en_translations.json) 后须全量重跑 `make_figures_en.py` 刷新全部 169 张英文图的 `TranslationTableDigest`；改动任一正文或研究手册后须同步重建对应静态站；改动正文后还须重打对应语种 PDF，使门禁校验的源摘要保持一致。

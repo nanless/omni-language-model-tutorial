@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -579,7 +579,7 @@ window.MathJax = {
 <tr>
 <td>吸收态掩码离散扩散音频模型（DIFFA-2/LLaDA）与 VRPO 对齐（<a href="#sec-16-3">§16.3</a>）</td>
 <td><a class="eq-ref" href="#eq-16-13">式 (16-13)</a> ～ <a class="eq-ref" href="#eq-16-23">式 (16-23)</a></td>
-<td><a class="fig-ref" href="#fig-133">图 133</a>、<a class="fig-ref" href="#fig-73">图 73</a>、<a class="fig-ref" href="#fig-74">图 74</a></td>
+<td><a class="fig-ref" href="#fig-133">图 133</a>、<a class="fig-ref" href="#fig-167">图 167</a>、<a class="fig-ref" href="#fig-73">图 73</a>、<a class="fig-ref" href="#fig-74">图 74</a></td>
 <td><a href="#e16-08"><code>E16-08</code></a> ～ <a href="#e16-13"><code>E16-13</code></a></td>
 </tr>
 <tr>
@@ -1160,6 +1160,8 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
 \mathcal{C}_{\mathrm{block}} &= 64 \times \sum_{b=0}^{7}(48 + 16b) = 64 \times 832 = \mathbf{53{,}248} \implies \frac{819{,}200}{53{,}248} = \mathbf{15.38\times}
 \end{aligned}$$</p>
 <p>全序列扩散必须跑完全部 $819{,}200$ 次注意力配对才吐第 1 帧，而块扩散仅算完首块 $3{,}072$ 对便立刻流式发声！正是凭借这 $266\times$ 的首块算力缩减，块扩散在该 $10.24\ \mathrm{s}$ 任务上把 TTFA 从 <strong><code>455.68 ms</code></strong> 压至 <strong><code>17.23 ms</code></strong>（加速 <strong><code>26.45×</code></strong>，30 s 长句加速 <strong><code>130×</code></strong>），总注意力计算量同步削减 <strong><code>15.38×</code></strong>。</p>
+<figure id="fig-167" class="book-figure"><a class="figure-original" href="../figures/fig167_concept_block_diffusion_kv_masks.png" title="点击查看原尺寸图"><img alt="图167 自回归 AR、全序列离散扩散（DIFFA-2）与块扩散（式 16-16）的 8x8 注意力掩码、KV 缓存复用与首响延迟对比" src="../figures/fig167_concept_block_diffusion_kv_masks.png" /></a><figcaption>图167 自回归 AR、全序列离散扩散（DIFFA-2）与块扩散（式 16-16）的 8x8 注意力掩码、KV 缓存复用与首响延迟对比</figcaption></figure>
+<p><a class="fig-ref" href="#fig-167">图 167</a> 从 $8\times 8$ 注意力掩码几何直观对照三条路线：左栏 <code>(a)</code> 传统自回归受严格下三角因果掩码约束、支持全量 KV 复用但逐点串行；中栏 <code>(b)</code> 全序列离散扩散采用全双向掩码，每步重算所有键值对、无法缓存并拖慢首响；右栏 <code>(c)</code> 块扩散采用分块阶梯掩码——块间单向因果复用已固化历史 KV、块内并行双向去噪，兼顾低首响与多步并行加速。</p>
 <h4 id="sec-2-6">2. 三大离散扩散旗舰架构剖析</h4>
 <ol>
 <li><strong>DIFFA（<code>arXiv:2507.18452</code>）与 DIFFA-2（<code>arXiv:2601.23161</code>）——离散扩散通用音频理解</strong>：<ul>
@@ -2097,7 +2099,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

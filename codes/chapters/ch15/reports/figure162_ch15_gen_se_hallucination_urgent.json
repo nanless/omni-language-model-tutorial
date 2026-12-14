@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "figure": "fig162_ch15_gen_se_hallucination_urgent.png",
+  "chapter": "ch15",
+  "seed": 1405,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch15/core/beamforming_oa.py": "7aaf03c543231802d6739f96c8903bcb3370274f7305213598ece26c7d3fba31",
+    "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+  },
+  "metrics": {
+    "snr_db_grid": [
+      -10.0,
+      -5.0,
+      0.0,
+      5.0,
+      10.0
+    ],
+    "selm_halluc_pct": [
+      58.78,
+      48.22,
+      31.44,
+      19.11,
+      14.89
+    ],
+    "hybrid_halluc_pct": [
+      28.56,
+      15.11,
+      4.0,
+      0.0,
+      0.0
+    ],
+    "disc_halluc_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "m5db_disc_profile": [
+      87.29,
+      81.49,
+      46.04,
+      100.0
+    ],
+    "m5db_selm_profile": [
+      100.0,
+      60.83,
+      28.85,
+      51.78
+    ],
+    "m5db_hybrid_profile": [
+      100.0,
+      75.05,
+      49.58,
+      84.89
+    ],
+    "m5db_halluc_suppression_x": 3.19
+  }
+}

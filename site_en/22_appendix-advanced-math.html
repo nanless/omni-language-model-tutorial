@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -713,12 +713,12 @@ P\!\left(c = \arg\max_{v}(z_v + g_v)\right)
 <p><a class="eq-ref" href="#eq-22-14">Equation (22-14)</a> evaluates the loss derivative at the <strong>soft output</strong>. Centered differences in <code>verify_gate3.py</code> perturb the same soft objective, with error near <code>4.84e-11</code>. Total gradient variances here are <code>0.101715</code>, <code>0.007995</code> and <code>0.001335</code> for $T_g=0.2,1,2$. A straight-through estimator evaluates the derivative at the <strong>hard one-hot output</strong>, then uses the soft Jacobian. The soft forward pass converges to one-hot in the absence of ties, yet the gradient estimate can stay biased.</p>
 <p>Consider binary logit difference $a$ and the standard logistic difference $G$ of two i.i.d. standard Gumbels, with PDF $f_G(g)=\sigma(g)(1-\sigma(g))\le 1/4$ and $f_G(0)=1/4$. Let $s=\operatorname{sigmoid}((a+G)/T_g)$, $h=\mathbf{1}_{s>1/2}$, and $\mathcal{L}(y)=y^3$. The hard expected loss $\mathbb{E}[h^3]=\operatorname{sigmoid}(a)$ has derivative $1/4$ at $a=0$.</p>
 <p>Substitute $u=s$, so $G=T_g\ln\frac{u}{1-u}-a$ and $\frac{\partial s}{\partial a}\frac{\mathrm{d}G}{\mathrm{d}u}=\frac{u(1-u)}{T_g}\cdot\frac{T_g}{u(1-u)}=1$. At $a=0$, $f_G(T_g\ln\frac{u}{1-u})\le 1/4$ tends pointwise to $f_G(0)=1/4$ as $T_g\to 0^+$. Contrasting $\mathcal{L}'(s)=3u^2$ with $\mathcal{L}'(h)=3\mathbf{1}_{u>1/2}$, bounded convergence gives limiting expectations $\int_0^1 \frac{3u^2}{4}\,\mathrm{d}u=1/4$ for the soft loss and $\int_{1/2}^1 \frac{3}{4}\,\mathrm{d}u=3/8$ for straight-through.</p>
-<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img alt="Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and DiffRO temperature trade-off" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and DiffRO temperature trade-off</figcaption></figure>
+<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img alt="Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and Schulman k_3 vs. k_1 KL estimator positivity and variance reduction" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Figure 85: Token-level GRPO vs. sequence-level GSPO importance ratio variance compression and Schulman k_3 vs. k_1 KL estimator positivity and variance reduction</figcaption></figure>
 <p><strong>How to Read <a class="fig-ref" href="#fig-85">Figure 85</a> in Three Steps</strong>:</p>
 <ol>
 <li><strong>Inspect the log-density y-axis and the <code>3.2+</code> outlier spike in Panel <code>(a)</code></strong>: Using a logarithmic probability-density scale exposes heavy-tail outliers invisible on linear axes—the red arrow points to the clipped <code>3.2+</code> pileup where roughly <code>15%</code> of MoE-jittered tokens inflate token-level GRPO ratio variance to <code>0.444</code> (a <strong><code>249.5×</code></strong> variance spike).</li>
 <li><strong>Contrast with the tight teal GSPO distribution in Panel <code>(a)</code></strong>: Sequence-level GSPO takes the length-normalized geometric mean $s_j$ across the sequence, diluting single-token glitches by $1/L$ so variance collapses to <code>0.0018</code> and stays tightly locked inside the gray <code>[0.8, 1.2]</code> clip window.</li>
-<li><strong>Check both axes in panel (b).</strong> Blue shows soft-gradient variance and dashed rust shows the continuous relaxation’s $L_2$ bias. Their intersection depends on axis scaling. The green band suggests temperatures to try for this example.</li>
+<li><strong>Verify the §22.1.5 Schulman $k_3$ KL gain in Panel <code>(b)</code></strong>: Around exact KL <code>0.1236</code>, naive $k_1 = -\ln\rho_{\mathrm{ref}}$ swings negative with high variance (<code>0.2510</code>), whereas $k_3 = \rho_{\mathrm{ref}} - 1 - \ln\rho_{\mathrm{ref}}$ stays strictly non-negative everywhere (minimum <code>8e-6</code>) and cuts variance by <strong><code>62.5×</code></strong> to <code>0.0040</code>.</li>
 </ol>
 <blockquote>
 <p><strong>Failure boundary.</strong> A frozen token reward can diverge from perceived waveform quality even when the soft gradient checks out. Check KL to the reference policy and conduct blind tests on the rendered waveform.</p>
@@ -1405,7 +1405,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

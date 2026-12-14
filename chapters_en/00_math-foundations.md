@@ -312,7 +312,7 @@ Completing `§0.1–§0.2` equips you for Chapters 1 and 2 right away. To elimin
 | Implicit Lattice Quantization (FSQ / LFQ / BSQ) | Even-level pre-shift, mixed-radix bijection & two-term entropy | **Migrated to [Chapter 3 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)** (with Fig. 91) | Chapters 3, 5, 6 single-stream tokenizers |
 | Multi-Stream Delay Pattern, 3D TMRoPE & GQA KV Ledger | Diagonal step count $T_a + Q - 1$, millisecond AV clock, dual KV | **Migrated to [Chapter 4 §4.1, §4.3.2, §4.4](04_multistream-omni-architectures.md#sec-4-1)** | Chapters 4, 11, 13, 18 omni backbones |
 | Connectionist Temporal Classification (CTC) | Collapse operator $\mathcal{B}$, forward–backward DP & prefix beam search | **Migrated to [Chapter 5 §5.1](05_asr-translation-speaker.md#sec-5-1)** (with Fig. 144) | Chapters 2, 5 ASR & speech translation |
-| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)** (with Figs. 92 & 5) | Chapters 6, 8, 13, 16 continuous generation |
+| Optimal-Transport Flow Matching (OT-CFM) & CFG | Straight velocity fields, Euler/Midpoint order, Sway & $w_{\mathrm{cfg}}$ | **Migrated to [Chapter 6 §6.2](06_tts-speech-generation.md#sec-6-2)** (with Fig. 92) | Chapters 6, 8, 13, 16 continuous generation |
 | Gate 3 Advanced Proofs & Failure Bounds | GSPO variance bound, CTMC ELBO, FOA harmonics, Kingman & Hessian | **On demand in [Appendix C](22_appendix-advanced-math.md)** | Advanced RL, diffusion, spatial & quantization |
 
 <a name="sec-0-3-2"></a>

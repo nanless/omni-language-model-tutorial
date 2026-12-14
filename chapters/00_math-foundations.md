@@ -332,7 +332,7 @@ $$\begin{aligned}
 | 有限标量量化 FSQ / LFQ / BSQ 隐式格点 | 偶数级预平移、混合进制双射与双项熵 | **迁入[第 3 章 §3.2.4](03_neural-codecs-tokenizers.md#sec-3-2-4)**（含图 91） | 第 3、5、6 章单流 Tokenizer |
 | 多码本 Delay Pattern、3D TMRoPE 与 GQA 显存账本 | 阶梯延迟步数 $T_a + Q - 1$、音画毫秒时钟、双流 KV | **迁入[第 4 章 §4.1、§4.3.2、§4.4](04_multistream-omni-architectures.md#sec-4-1)** | 第 4、11、13、18 章全模态主干 |
 | 连接主义时序分类（CTC）空白折叠与前后向梯度 | $\mathcal{B}$ 折叠算子、前向—后向动态规划与前缀束搜索 | **迁入[第 5 章 §5.1](05_asr-translation-speaker.md#sec-5-1)**（含图 144） | 第 2、5 章语音识别与翻译 |
-| 最优传输条件流匹配（OT-CFM）、ODE 积分与 CFG | 直线条件速度场、Euler/Midpoint 阶数、Sway 与 $w_{\mathrm{cfg}}$ | **迁入[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2)**（含图 92、图 5） | 第 6、8、13、16 章连续生成 |
+| 最优传输条件流匹配（OT-CFM）、ODE 积分与 CFG | 直线条件速度场、Euler/Midpoint 阶数、Sway 与 $w_{\mathrm{cfg}}$ | **迁入[第 6 章 §6.2](06_tts-speech-generation.md#sec-6-2)**（含图 92） | 第 6、8、13、16 章连续生成 |
 | 关卡 3 高阶定理与边界证明 | GSPO 方差界、CTMC ELBO、FOA 球谐、Kingman 排队与海森量化 | **按需查阅[附录 C](22_appendix-advanced-math.md)** | 高阶对齐、扩散、阵列与量化 |
 
 <a name="sec-0-3-2"></a>

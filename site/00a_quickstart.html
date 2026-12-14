@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>入门前哨 · 15 分钟零 GPU 上手 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -598,7 +598,7 @@ window.MathJax = {
 </tr>
 <tr>
 <td><code>figures/</code> 与 <code>figures_en/</code></td>
-<td>2 × 158 张中英文高清编号原理图</td>
+<td>2 × 169 张中英文高清编号原理图</td>
 <td>放大查看曲线、拐点与架构细节</td>
 </tr>
 <tr>
@@ -664,20 +664,7 @@ window.MathJax = {
 <li><strong>首响延迟（TTFA，Time-to-First-Audio）</strong>：从你话音落下到耳机里响起助手第一个音节之间经过的毫秒数，直接决定对话像对讲机还是像打电话。</li>
 </ul>
 <p>先看清信号流向与速率收敛图，让后面打印出来的每一个数字都能心算对上：</p>
-<pre><code class="language-text">  16 kHz 合成元音波形 (40,960 点, 2.56 s; f0 平滑起伏, /a/ -&gt; /i/ -&gt; /u/ -&gt; /e/)
-        |
-        v  25 ms Hann 窗 (n_fft=400), 10 ms 帧移 (hop=160), 40 带 HTK 梅尔滤波
-  100 Hz 对数梅尔谱 (40 x 254 帧) -----&gt; 保留为 100 Hz 固定保真参考 ref
-        |
-        v  2x 时域均值池化 (pool=2 -&gt; 每帧 20 ms)
-   50 Hz 声学帧特征 (127 帧 x 40 维, 零均值中心化)
-        |
-        v  Q = 1..8 级残差向量量化 (每级码本容量 K = 2^3 = 8)
-  多级离散 token 流 ----&gt; 码率 (kbps)、100 Hz 梅尔重建 SNR (dB) 与名义帧间隔 (ms)
-        |
-        v  端到端首响时间 (TTFA) 预算对比
-  半双工级联 (1150 ms)  vs.  原生全双工双流 (320 ms, 快 3.59x)
-</code></pre>
+<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures/fig165_concept_quickstart_lab_pipeline.png" title="点击查看原尺寸图"><img alt="图165 15 分钟入门实验信号流：元音波形、Log-Mel、降采样、RVQ 压缩与全双工首响对比" src="../figures/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>图165 15 分钟入门实验信号流：元音波形、Log-Mel、降采样、RVQ 压缩与全双工首响对比</figcaption></figure>
 <h3 id="h3-运行前先用三步纸笔心算预测结果">运行前先用三步纸笔心算预测结果</h3>
 <ol>
 <li><strong>奈奎斯特频率与帧率算术</strong>：采样率 $f_s = 16000\ \mathrm{Hz}$ 时，要保留任意相位，信号最高频率应严格低于奈奎斯特频率 $f_{\mathrm{Nyq}} = f_s / 2 = 8000\ \mathrm{Hz}$。STFT 帧移 $H = 160$ 个采样点对应时间间隔 $160 / 16000 = 10\ \mathrm{ms}$，即每秒 $100$ 帧（$100\ \mathrm{Hz}$）；再经 $2\times$ 时域平均池化，token 帧率变为 $f_r = 50\ \mathrm{Hz}$（每帧 $20\ \mathrm{ms}$）。</li>
@@ -984,7 +971,7 @@ TTFA | Cascaded=1150 ms | Full-Duplex=320 ms | Speedup=3.59x
     <nav class="pager" aria-label="章节翻页"><a href="index.html">← 导读与导航</a><a href="00_math-foundations.html">第 0 章 · 全书数学、信号与深度学习预备 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

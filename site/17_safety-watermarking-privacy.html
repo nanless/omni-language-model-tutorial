@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -568,7 +568,7 @@ window.MathJax = {
 <tr>
 <td>说话人声纹匿名化效用-隐私权衡与全球人工智能合规矩阵（<a href="#sec-17-5">§17.5</a>）</td>
 <td><a class="eq-ref" href="#eq-17-26">式 (17-26)</a> ～ <a class="eq-ref" href="#eq-17-29">式 (17-29)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-163">图 163</a></td>
 <td><a href="#e17-13"><code>E17-13</code></a>、<a href="#e17-14"><code>E17-14</code></a></td>
 </tr>
 </tbody>
@@ -1296,6 +1296,10 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
 </tr>
 </tbody>
 </table></div>
+</blockquote>
+<figure id="fig-163" class="book-figure"><a class="figure-original" href="../figures/fig163_ch17_mcadams_zplane_privacy_pareto.png" title="点击查看原尺寸图"><img alt="图163 McAdams 极点弯曲在 z 平面的非均匀共振峰移位与无知对比知情攻击者隐私-效用帕累托前沿" src="../figures/fig163_ch17_mcadams_zplane_privacy_pareto.png" /></a><figcaption>图163 McAdams 极点弯曲在 z 平面的非均匀共振峰移位与无知对比知情攻击者隐私-效用帕累托前沿</figcaption></figure>
+<p><a class="fig-ref" href="#fig-163">图 163</a> 从复平面几何与安全博弈双视角量化了 McAdams 匿名化：左栏 <code>(a)</code> 展示 $\alpha = 0.82$ 以不动点 <code>2,546.5 Hz</code> 为界对 LPC 复极点施加反向角偏移——低频 $F_1$ 由 <code>800 Hz</code> 上移至 <code>985.4 Hz</code>，高频 $F_3$ 由 <code>3,200 Hz</code> 下压至 <code>3,071.1 Hz</code>，在保留音节激励的同时改写声道指纹；右栏 <code>(b)</code> 警示固定参数面对无知攻击者虽可达 <code>60.56%</code> ASV EER（效用 <code>93.5%</code>），但遭遇知情自适应重训攻击者时 EER 会暴跌至 <code>6.84%</code>。</p>
+<blockquote>
 <p><strong>本节失效边界</strong>：如果外部攻击者属于“知情自适应攻击者”（即已经知道平台固定采用确定性参数 $\alpha = 0.80$ 的 McAdams 匿名化），只需将训练语料做相同的 $\alpha = 0.80$ 变换来微调 ASV 编码器，即可大幅击穿匿名防线；因此生产级部署必须为每次会话随机抽样 $\alpha \sim \mathcal{U}[0.76, 0.90]$，或升级为不可逆的神经语音解耦重合成匿名器。</p>
 </blockquote>
 <h3 id="sec-17-5-3">17.5.3 截至 2026 年 12 月 7 日的全球音频 AI 法规矩阵与上线合规清单</h3>
@@ -2024,7 +2028,7 @@ r_k \exp\!\big(\mathrm{j}\,\mathrm{sign}(\phi_k)\,|\phi_k|^{\alpha}\big), & \tex
     <nav class="pager" aria-label="章节翻页"><a href="16_continuous-and-diffusion-audio-lm.html">← 第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型</a><a href="18_embodied-av-avatars-gui-agents.html">第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

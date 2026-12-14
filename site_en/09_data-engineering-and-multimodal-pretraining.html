@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -584,7 +584,7 @@ window.MathJax = {
 <tr>
 <td>Speech &amp; Multimodal Scaling Laws and Token Allocation (<a href="#sec-9-1">§9.1</a>)</td>
 <td><a class="eq-ref" href="#eq-9-1">Eq. (9-1)</a>–<a class="eq-ref" href="#eq-9-2">Eq. (9-2)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-155">Fig. 155</a></td>
 <td><a href="#e09-01"><code>E09-01</code></a></td>
 </tr>
 <tr>
@@ -596,7 +596,7 @@ window.MathJax = {
 <tr>
 <td>Acoustic MinHash+LSH Dedup, Decontamination &amp; AV Sync (<a href="#sec-9-4">§9.4</a>)</td>
 <td><a class="eq-ref" href="#eq-9-5">Eq. (9-5)</a>–<a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-156">Fig. 156</a></td>
 <td><a href="#e09-03"><code>E09-03</code></a>–<a href="#e09-06"><code>E09-06</code></a></td>
 </tr>
 <tr>
@@ -697,6 +697,8 @@ $$</p>
 <p>On the 4-token toy above, the CE gradient <code>[-0.40, +0.25, +0.10, +0.05]</code> pushes all non-targets blindly to zero, whereas the forward-KL gradient <code>[-0.32, +0.21, +0.08, +0.03]</code> stops pushing <code>Lyon</code> once $p_\theta(\text{Lyon}) = 0.04$. Forward KL is chosen over reverse KL $D_{\mathrm{KL}}(p_\theta\|p_{\mathrm{LLM}})$ because it is mode-covering and preserves teacher support across valid continuations, whereas reverse KL is mode-seeking and can collapse valid modes.</p>
 <p>In the deterministic 6-vocab micro-batch verification of <code>E09-01</code> (batch size $B = 4$, $\lambda_{\mathrm{ce}} = 0.25$, one-hot target $\mathbf{e}_y$), the teacher carries <code>2.1541 bit</code> entropy, student forward KL is <code>0.17932</code>, supervised cross-entropy is <code>1.17729</code>, and combined loss equals <code>0.47364</code>. The analytic logit gradient $(\mathbf{p}_\theta - \mathbf{p}_{\mathrm{LLM}})/B + \lambda_{\mathrm{ce}}(\mathbf{p}_\theta - \mathbf{e}_y)/B$ matches central finite differences within <code>1.556e-12</code>.</p>
 <p>Instead of re-learning world knowledge from speech alone, the audio projector maps acoustic embeddings onto the text backbone's probability manifold. <strong>Failure boundary</strong>: if $\lambda_{\mathrm{ce}} = 0$ and transcript $x_t$ drops sarcasm, prosody, or noise cues, forward KL faithfully copies the audio-blind text teacher and erases acoustic nuance. Equations <a class="eq-ref" href="#eq-9-1">(9-1)</a> and <a class="eq-ref" href="#eq-9-2">(9-2)</a> establish the twin engine of modern speech pretraining: <strong>compress front-end audio to <code>6.25–12.5 Hz</code> while anchoring semantics to a pretrained text backbone via interleaving and distillation</strong>.</p>
+<figure id="fig-155" class="book-figure"><a class="figure-original" href="../figures_en/fig155_ch09_scaling_laws_bit_penalty.png" title="Open full-size figure"><img alt="Figure 155: Speech vs. text pretraining compute-dilution scaling tax (kappa=1x to 133.33x), optimal parameter shrinkage, and text-initialized interleaving gains" src="../figures_en/fig155_ch09_scaling_laws_bit_penalty.png" /></a><figcaption>Figure 155: Speech vs. text pretraining compute-dilution scaling tax (kappa=1x to 133.33x), optimal parameter shrinkage, and text-initialized interleaving gains</figcaption></figure>
+<p>In <a class="fig-ref" href="#fig-155">Figure 155</a>(a), raising representation dilution $\kappa$ from pure text (<code>1.00×</code>) to 50 Hz 8-codebook RVQ (<code>133.33×</code>) at $C = 10^{21}\ \mathrm{FLOPs}$ shrinks optimal model size $N^*$ to <strong><code>0.11×</code></strong> (<code>1.824 B → 0.200 B</code>) and stalls loss at <code>3.0443</code> versus <code>2.3289</code>. Panel <code>(b)</code> shows how low-rate semantic codebooks, pretrained text initialization, and interleaved distillation bypass this cold-start tax to restore text-scale sample efficiency.</p>
 <hr />
 <h2 id="sec-9-2">9.2 Flagship Open Corpora Landscape &amp; Four-Layer Data Licensing</h2>
 <p>As backbone architectures converge, two data factors dominate real-world deployment: corpus breadth/cleanliness and commercial legal clarity. This section synthesizes flagship corpora by engineering role; the exhaustive 88-corpus single-entity catalog resides in Layer-2 Handbook <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a>.</p>
@@ -1473,18 +1475,20 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="Open full-size figure"><img alt="Figure 156: Acoustic MinHash LSH S-curve threshold pitfall and 8-generation recursive synthetic f0 variance collapse vs. human-anchor fixed points" src="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>Figure 156: Acoustic MinHash LSH S-curve threshold pitfall and 8-generation recursive synthetic f0 variance collapse vs. human-anchor fixed points</figcaption></figure>
+<p><a class="fig-ref" href="#fig-156">Figure 156</a> quantifies both data-hygiene defenses side by side. In panel <code>(a)</code>, at $b=16, r=8$ the nominal LSH threshold $s^* = 0.7071$ achieves only <strong><code>64.39%</code></strong> collision recall—leaking over one-third of near-duplicates unless tuned leftward. In panel <code>(b)</code>, closed-loop synthetic retraining ($g=0\dots 8$) collapses $f_0$ variance to <strong><code>25.14%</code></strong> (<code>0.15%</code> $2\sigma$ tail retention), whereas anchoring <code>20%</code> or <code>50%</code> human speech holds steady-state variance at <strong><code>61.2%</code></strong> and <strong><code>86.32%</code></strong>.</p>
 <hr />
 <h2 id="sec-9-5">9.5 Four-Modality Omni Pretraining &amp; Anti-Forgetting Curricula</h2>
 <p>Once corpora pass curation, deduplication, and licensing gates, the decisive design problem shifts to <strong>curriculum design and cross-modal gradient orchestration</strong>: integrating text, image, audio, and video streams whose token rates differ by two orders of magnitude without erasing core math and coding reasoning.</p>
 <h3 id="sec-9-5-1">9.5.1 Five-Stage Progressive Curriculum &amp; Flagship Omni Blueprints</h3>
-<p>Modern omni foundation models abandoned single-stage encoder grafting in favor of a disciplined <strong>five-stage progressive curriculum</strong> following three rules: gradual unfreezing, comprehension before generation, and likelihood before alignment. <strong><a class="fig-ref" href="#fig-122">Figure 122</a></strong> connects the upstream curation funnel, five freeze/train handoffs, and five anti-forgetting defenses:</p>
-<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures_en/fig122_concept_five_stage_training.png" title="Open full-size figure"><img alt="Figure 122 Global architecture of the six-stage Emilia curation funnel, five-stage omni pretraining curriculum, and five anti-forgetting defenses" src="../figures_en/fig122_concept_five_stage_training.png" /></a><figcaption>Figure 122 Global architecture of the six-stage Emilia curation funnel, five-stage omni pretraining curriculum, and five anti-forgetting defenses</figcaption></figure>
+<p>Modern omni foundation models abandoned single-stage encoder grafting in favor of a disciplined <strong>five-stage progressive curriculum</strong> following three rules: gradual unfreezing, comprehension before generation, and likelihood before alignment. <strong><a class="fig-ref" href="#fig-122">Figure 122</a></strong> connects the upstream curation ribbon to the five-stage freeze/train matrix and modality mix bars (the detailed multi-stream SFT loss mask and five anti-forgetting defenses live in <a href="10_sft-preference-and-audio-rl.html#sec-10-2-2">Chapter 10 Figure 166</a>):</p>
+<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures_en/fig122_concept_five_stage_training.png" title="Open full-size figure"><img alt="Figure 122: Emilia-Pipe curation ribbon feeding the five-stage omni freeze/unfreeze training matrix and multimodal data-mix bars" src="../figures_en/fig122_concept_five_stage_training.png" /></a><figcaption>Figure 122: Emilia-Pipe curation ribbon feeding the five-stage omni freeze/unfreeze training matrix and multimodal data-mix bars</figcaption></figure>
 <blockquote>
 <p><strong>Three-Step Figure Reading Guide (<a class="fig-ref" href="#fig-122">Figure 122</a>)</strong>:</p>
 <ol>
-<li><strong>Read top strip <code>(a)</code> upstream ingestion</strong>: Wild audio passes strictly through <code>S1 Format/Loudness → S2 Separation → S3 Diarization → S4 VAD → S5 DNSMOS/SNR → S6 Multi-ASR</code>, yielding <code>~35–40%</code> multiplicative survival before feeding millions to hundreds of millions of clean hours into training (unpadded packing and <code>cu_seqlens</code> masks are detailed separately in <strong><a class="fig-ref" href="#fig-148">Figure 148</a></strong>).</li>
-<li><strong>Follow middle strip <code>(b)</code> freeze/train handoffs left to right</strong>: <strong>Stage 1 (Alignment)</strong> freezes the LLM and trains adapters; <strong>Stage 2 (Interleaved CPT)</strong> unfreezes with <code>50%</code> text replay; <strong>Stage 3 (Talker Pretraining)</strong> freezes Thinker to train Talker (Stages 1–3 live in this chapter), followed by <a href="10_sft-preference-and-audio-rl.html">Chapter 10</a>'s <strong>Stage 4 (Multimodal SFT)</strong> and <strong>Stage 5 (Preference &amp; RL)</strong>.</li>
-<li><strong>Scan bottom strip <code>(c)</code> five anti-forgetting defenses</strong>: <code>MoLoRA frozen text</code>, <code>50% text replay</code>, <code>Thinker–Talker gradient isolation</code>, <code>self-generated distillation (DeSTA)</code>, and <code>SALMONN activation tuning</code>—unified algebraically in §9.5.3 <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a> and benchmarked head-to-head in Chapter 10 <code>E10-03</code>.</li>
+<li><strong>Read top ribbon <code>(a)</code> upstream ingestion</strong>: Wild audio passes through <code>S1 Loudness → S2 Separation → S3 Diarization → S4 VAD → S5 Quality ≥ 3 → S6 Multi-ASR</code>, retaining <code>~36%</code> clean speech (full funnel in <strong><a class="fig-ref" href="#fig-54">Figure 54</a></strong>; unpadded packing and <code>cu_seqlens</code> masks in <strong><a class="fig-ref" href="#fig-148">Figure 148</a></strong>).</li>
+<li><strong>Follow main matrix <code>(b)</code> freeze/train handoffs left to right</strong>: <strong>Stage 1 (Alignment)</strong> freezes the LLM and trains projectors; <strong>Stage 2 (Interleaved CPT)</strong> unfreezes with <code>~50%</code> text replay; <strong>Stage 3 (Talker Pretraining)</strong> freezes Thinker to train Talker (Stages 1–3 live in this chapter), handing off to <a href="10_sft-preference-and-audio-rl.html">Chapter 10</a>'s <strong>Stage 4 (Multimodal SFT)</strong> and <strong>Stage 5 (Preference &amp; RL)</strong>.</li>
+<li><strong>Check the text/audio mix bars along the bottom</strong>: Schedules shift from pure alignment in Stage 1 to half-text replay in Stage 2 and balanced SFT in Stage 4; the unified forgetting bound appears in §9.5.3 <a class="eq-ref" href="#eq-9-10">Eq. (9-10)</a>, and detailed multi-stream masks plus the five anti-forgetting defenses live in Chapter 10 <strong>Figure 166</strong> and <code>E10-03</code>.</li>
 </ol>
 </blockquote>
 <p>Breaking down each stage's freeze/unfreeze boundary clarifies how the curriculum stabilizes cross-modal gradients:</p>
@@ -2221,7 +2225,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 11 章 · 全双工对话、轮次预测与自然打断 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -560,7 +560,7 @@ window.MathJax = {
 <tr>
 <td>声学 VAD 滞回滤波、语义韵律端点 EOT 与打断回滚预算（<a href="#sec-11-2">§11.2</a>）</td>
 <td><a class="eq-ref" href="#eq-11-6">式 (11-6)</a> ～ <a class="eq-ref" href="#eq-11-10">式 (11-10)</a></td>
-<td><a class="fig-ref" href="#fig-47">图 47</a>、<a class="fig-ref" href="#fig-150">图 150</a></td>
+<td><a class="fig-ref" href="#fig-159">图 159</a>、<a class="fig-ref" href="#fig-47">图 47</a>、<a class="fig-ref" href="#fig-150">图 150</a></td>
 <td><a href="#e11-02"><code>E11-02</code></a> ～ <a href="#e11-04"><code>E11-04</code></a>、<a href="#e11-07"><code>E11-07</code></a>、<a href="#e11-08"><code>E11-08</code></a></td>
 </tr>
 <tr>
@@ -979,6 +979,8 @@ window.MathJax = {
 <p id="eq-11-6" class="equation-anchor">$$\Delta_{\mathrm{hang}} = N_{\mathrm{hang}} \cdot H_{\mathrm{ms}} \tag{11-6}$$</p>
 <p>要完整桥接时长 $D_{\mathrm{gap}}$ 的塞音或停顿而不触发关闭，须满足严格不等式 $N_{\mathrm{hang}} H_{\mathrm{ms}} > D_{\mathrm{gap}}$，即 $N_{\mathrm{hang}} \ge \lfloor D_{\mathrm{gap}}/H_{\mathrm{ms}} \rfloor + 1$。</p>
 <p>由此暴露出空可行域：保护 <code>400 ms</code> 思考停顿须 $\Delta_{\mathrm{hang}} > 400\ \mathrm{ms}$，而在 <code>350 ms</code> 管线耗时下守住 <code>500 ms</code> 目标须 $\Delta_{\mathrm{hang}} \le 150\ \mathrm{ms}$，区间 $(400, 150] = \varnothing$。当退化至 $N_{\mathrm{hang}} = 0$ 且 $\theta_{\mathrm{hi}} = \theta_{\mathrm{lo}}$ 时，迟滞机制完全退回单阈值抖动 VAD。</p>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../figures/fig159_ch11_vad_schmitt_empty_feasible.png" title="点击查看原尺寸图"><img alt="图159 声学 VAD 单阈值抖动与施密特滞回尾挂对比及 400 ms 停顿保护与 500 ms 延迟预算空可行域" src="../figures/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>图159 声学 VAD 单阈值抖动与施密特滞回尾挂对比及 400 ms 停顿保护与 500 ms 延迟预算空可行域</figcaption></figure>
+<p><a class="fig-ref" href="#fig-159">图 159</a> 将上述 10 帧算例与延迟可行域同屏量化：左栏 <code>(a)</code> 对比单阈值被塞音 <code>/t/</code> 切成 <code>2</code> 段碎片与施密特双门限加 <code>3</code> 帧尾挂守住 <code>1</code> 个完整话语（但句尾必交 <code>3</code> 帧冷场税）；右栏 <code>(b)</code> 绘制了停顿保护下界（<code>400 ms</code>）与 <code>500 ms</code> 预算上限（<code>350 ms</code> 管线下仅剩 <code>150 ms</code>）之间的 <code>250 ms</code> 不可行裂谷，直观说明为何必须引入 §11.2.2 语义端点检测。</p>
 <p>在实验 <code>E11-02</code> 中，我们对一段含 $80\ \mathrm{ms}$ 塞音微间隙与 $240\ \mathrm{ms}$ 句中停顿的测试语音（$H_{\mathrm{ms}}=20\ \mathrm{ms}$）扫描三档尾挂窗：</p>
 <ul>
 <li>$N_{\mathrm{hang}} = 1$（税负 <code>20.0 ms</code>）：语音被误切出 <code>3</code> 个碎片端点，塞音与短顿全盘碎裂；</li>
@@ -2506,7 +2508,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="10_sft-preference-and-audio-rl.html">← 第 10 章 · 多模态微调、偏好优化与音频强化学习</a><a href="12_voice-agent-engineering.html">第 12 章 · 端到端 Voice Agent 系统工程与成本经济学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

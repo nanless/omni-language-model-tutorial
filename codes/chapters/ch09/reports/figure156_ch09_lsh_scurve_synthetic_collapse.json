@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "figure": "fig156_ch09_lsh_scurve_synthetic_collapse.png",
+  "chapter": "ch09",
+  "seed": null,
+  "source_script": "scripts/make_quant_part2.py",
+  "source_script_sha256": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+  "generator_inputs": {
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch09/core/data_pretraining.py": "e2d439079e53edd23f097bbc5498ba04544d1475ee26996bbed84a4bf60263d5",
+    "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
+    "scripts/make_quant_part2.py": "8b34db5bdd8642b2ba0141327c0f75706d24ec8a4218cbf316e50722bb852d62",
+    "scripts/quant_style.py": "b7e1e36b67044f968d90d4a54f93c9ffc072eb30df92e5259cfd13ae73534310"
+  },
+  "metrics": {
+    "lsh_b16_r8_s_star": 0.7071,
+    "lsh_b16_r8_p_hit_at_s_star_pct": 64.39,
+    "lsh_b32_r4_s_star": 0.4204,
+    "lsh_b8_r16_s_star": 0.8781,
+    "collapse_gen8_var_pct_pure_synth": 25.14,
+    "collapse_gen8_std_pct_pure_synth": 50.14,
+    "collapse_gen8_var_pct_anchor20": 62.84,
+    "collapse_fixed_point_anchor20_pct": 61.2,
+    "collapse_fixed_point_anchor50_pct": 86.32,
+    "tail_2sigma_retention_gen8_pure_synth_pct": 0.1461
+  }
+}

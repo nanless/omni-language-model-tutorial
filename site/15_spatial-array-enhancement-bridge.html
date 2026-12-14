@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -550,7 +550,7 @@ window.MathJax = {
 <tr>
 <td>生成式语音增强与带宽扩展修复的幻觉边界（<a href="#sec-15-2">§15.2</a>）</td>
 <td>—（承接流匹配速度场）</td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-162">图 162</a></td>
 <td><a href="#e15-05"><code>E15-05</code></a>、<a href="#e15-06"><code>E15-06</code></a></td>
 </tr>
 <tr>
@@ -1038,6 +1038,8 @@ window.MathJax = {
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures/fig162_ch15_gen_se_hallucination_urgent.png" title="点击查看原尺寸图"><img alt="图162 生成式语音增强在 -10 至 +10 dB 信噪比下的音素幻觉悬崖与 -5 dB 多维 URGENT 评测剖面" src="../figures/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>图162 生成式语音增强在 -10 至 +10 dB 信噪比下的音素幻觉悬崖与 -5 dB 多维 URGENT 评测剖面</figcaption></figure>
+<p><a class="fig-ref" href="#fig-162">图 162</a> 直观展开了上表的数据结构：左栏 <code>(a)</code> 显示离散输入 SELM 在 <code>-10 dB</code> 与 <code>-5 dB</code> 的音素幻觉率飙升至 <code>58.78%</code> 与 <code>48.22%</code>，而保留连续声学似然的混合架构在 <code>-5 dB</code> 实现 <strong><code>3.19×</code></strong> 幻觉压降（<code>15.11%</code>）并于 <code>+5 dB</code> 起清零；右栏 <code>(b)</code> 呈现 <code>-5 dB</code> 下的四维剖面，直观揭示为何纯离散生成式模型能在流形自然度拿满分却在内容真实性上严重失守。</p>
 <p>读懂这张表就读懂了生成式语音增强的全部危险与解法：</p>
 <ul>
 <li><strong>流形保真 vs. 幻觉悬崖</strong>：两类生成式模型到最近干净原型的离流形 MSE 恒为 <code>0.0000</code>（对比 <code>-5 dB</code> 下判别式 <code>0.1271</code>）——无论多吵，输出的都是饱满干净的人声；但 <code>-5 dB</code> 下判别式干净目标重建 MSE 仅 <code>0.1851</code>，离散 SELM 与连续混合分别为 <code>0.3917</code> 与 <code>0.2495</code>。更致命的是，硬离散输入 SELM 在 <code>-5 dB</code> 下有 <strong><code>48.22%</code></strong> 的转移被语言先验接管，编造流利但错误的替代音素。</li>
@@ -2154,7 +2156,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>第 9 章 · 音频数据工程、数据集治理与多模态预训练 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -570,7 +570,7 @@ window.MathJax = {
 <tr>
 <td>语音与多模态预训练缩放律及有效算力-数据配比（<a href="#sec-9-1">§9.1</a>）</td>
 <td><a class="eq-ref" href="#eq-9-1">式 (9-1)</a> ～ <a class="eq-ref" href="#eq-9-2">式 (9-2)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-155">图 155</a></td>
 <td><a href="#e09-01"><code>E09-01</code></a></td>
 </tr>
 <tr>
@@ -582,7 +582,7 @@ window.MathJax = {
 <tr>
 <td>声学 MinHash+LSH 去重、评测防污染与音画同步门禁（<a href="#sec-9-4">§9.4</a>）</td>
 <td><a class="eq-ref" href="#eq-9-5">式 (9-5)</a> ～ <a class="eq-ref" href="#eq-9-7">式 (9-7)</a></td>
-<td>—</td>
+<td><a class="fig-ref" href="#fig-156">图 156</a></td>
 <td><a href="#e09-03"><code>E09-03</code></a> ～ <a href="#e09-06"><code>E09-06</code></a></td>
 </tr>
 <tr>
@@ -686,6 +686,8 @@ $$</p>
 <p>代回上面的 4 词玩具例：监督交叉熵梯度 <code>[-0.40, +0.25, +0.10, +0.05]</code> 把所有非目标词一刀切压向零；前向 KL 梯度 <code>[-0.32, +0.21, +0.08, +0.03]</code> 在 $p_\theta(\text{Lyon})$ 落回 <code>0.04</code> 时即停止施压。工程上选用前向 KL 而非反向 KL $D_{\mathrm{KL}}(p_\theta\|p_{\mathrm{LLM}})$，原因在于前者覆盖教师全部高概率模式，而后者倾向寻峰坍缩并丢失合法续写。</p>
 <p>在练习 <code>E09-01</code> 的确定性 6 词表微批次核验中，取批量 $B = 4$、$\lambda_{\mathrm{ce}} = 0.25$，并记目标独热向量为 $\mathbf{e}_y$。教师软分布携带 <code>2.1541 bit</code> 信息熵；学生前向 KL 为 <code>0.17932</code>、监督交叉熵为 <code>1.17729</code>，联合损失精确为 <code>0.47364</code>，且解析对数几率梯度 $(\mathbf{p}_\theta - \mathbf{p}_{\mathrm{LLM}})/B + \lambda_{\mathrm{ce}}(\mathbf{p}_\theta - \mathbf{e}_y)/B$ 与中心有限差分误差仅 <code>1.556e-12</code>。</p>
 <p>借此，音频投影器无需靠海量音频从头重学世界知识，只需把声学特征对齐到文本基座早已学成的概率流形上。<strong>失效边界</strong>：若设 $\lambda_{\mathrm{ce}} = 0$ 且转写 $x_t$ 丢失反讽、重音或环境线索，纯前向 KL 会忠实复制“听不见声音”的文本教师，抹平副语言细微语义。式 <a class="eq-ref" href="#eq-9-1">(9-1)</a> 与 <a class="eq-ref" href="#eq-9-2">(9-2)</a> 共同确立了现代语音预训练的双引擎原则：<strong>前端把音频帧率压至 6.25～12.5 Hz 以逼近文本密度，后端借文本初始化与音文交错蒸馏避免从零重学逻辑</strong>。</p>
+<figure id="fig-155" class="book-figure"><a class="figure-original" href="../figures/fig155_ch09_scaling_laws_bit_penalty.png" title="点击查看原尺寸图"><img alt="图155 纯音频与文本预训练算力缩放税（κ=1× 至 133.33×）、固定预算下最优参数量缩水与文本初始化交错收益" src="../figures/fig155_ch09_scaling_laws_bit_penalty.png" /></a><figcaption>图155 纯音频与文本预训练算力缩放税（κ=1× 至 133.33×）、固定预算下最优参数量缩水与文本初始化交错收益</figcaption></figure>
+<p>读<a class="fig-ref" href="#fig-155">图 155</a> 时先看左栏 <code>(a)</code>：随着表示稀释倍率 $\kappa$ 由纯文本 <code>1.00×</code> 升至 50 Hz 8 码本 RVQ 的 <code>133.33×</code>，在固定 $C = 10^{21}\ \mathrm{FLOPs}$ 下最优参数规模 $N^*$ 缩水至纯文本的 <strong><code>0.11×</code></strong>（$1.824\ \mathrm{B} \to 0.200\ \mathrm{B}$），收敛损失由 <code>2.3289</code> 抬升至 <code>3.0443</code>。再看右栏 <code>(b)</code>：借助低帧率语义码本压缩、文本主干热启动与音文交错蒸馏，可绕过纯声学冷启动缩放税，以远低于百倍的算力把有效语义学习效率拉回文本量级。</p>
 <hr />
 <h2 id="sec-9-2">9.2 旗舰开源语料架构与四层数据许可治理</h2>
 <p>在算法趋同的 2026 年，真正拉开产品差距的首先是语料谱系的广度与干净度，其次是商用落地的法律确定性。本节按工程角色提炼核心旗舰语料架构；全书 88 项语料完整明细统一托管于 Layer-2 手册 <a href="research/06_benchmarks_errata_and_licenses.html">HB-06 §1A</a>，此处避免重复罗列。</p>
@@ -1467,18 +1469,20 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
+<figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="点击查看原尺寸图"><img alt="图156 声学 MinHash LSH 碰撞 S 曲线阈值拐点与纯合成迭代 8 代基频方差塌缩及真人锚点稳态曲线" src="../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>图156 声学 MinHash LSH 碰撞 S 曲线阈值拐点与纯合成迭代 8 代基频方差塌缩及真人锚点稳态曲线</figcaption></figure>
+<p><a class="fig-ref" href="#fig-156">图 156</a> 将本节两道数据防线同屏量化：左栏 <code>(a)</code> 表明在 $b=16, r=8$ 配置下，近似阈值 $s^* = 0.7071$ 处的碰撞召回率仅为 <strong><code>64.39%</code></strong>（仍漏放超三分之一近重复片段），须按目标召回率前移阈值而非盲信近似公式。右栏 <code>(b)</code> 追踪 $g=0\dots 8$ 代递归合成退化：纯合成闭环下第 8 代方差跌至 <strong><code>25.14%</code></strong>（$2\sigma$ 尾部表现力留存仅 <code>0.15%</code>），而混入 <code>20%</code> 或 <code>50%</code> 真人语音锚点即可分别锁定 <strong><code>61.2%</code></strong> 与 <strong><code>86.32%</code></strong> 的稳态方差下界。</p>
 <hr />
 <h2 id="sec-9-5">9.5 四模态（图文音视）全模态联合预训练与防遗忘调度</h2>
 <p>完成数据清洗、去重防污与许可门禁后，下一个决定性问题是<strong>训练课程与多模态梯度编排</strong>：如何在同一主干中同时接入文本、图像、音频与视频四类速率相差两个数量级的流，使模型既涌现跨模态理解与发声，又守住原生文本数学与代码能力。</p>
 <h3 id="sec-9-5-1">9.5.1 五阶段渐进预训练课程与旗舰全模态蓝图</h3>
-<p>2024～2026 年的工业实践早已告别“冻结编码器 + 简单投影微调”的单阶段硬拼接，收敛为<strong>逐级解冻、先理解后发声、先似然后对齐</strong>的五阶段标准课程。下图完整串联了上游野生清洗漏斗、五阶段冻/训边界切换与五大反遗忘防线：</p>
-<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures/fig122_concept_five_stage_training.png" title="点击查看原尺寸图"><img alt="图122 Emilia-Pipe 六阶段清洗漏斗、五阶段全模态预训练课程与五大反遗忘防线全局架构概念图" src="../figures/fig122_concept_five_stage_training.png" /></a><figcaption>图122 Emilia-Pipe 六阶段清洗漏斗、五阶段全模态预训练课程与五大反遗忘防线全局架构概念图</figcaption></figure>
+<p>2024～2026 年的工业实践早已告别“冻结编码器 + 简单投影微调”的单阶段硬拼接，收敛为<strong>逐级解冻、先理解后发声、先似然后对齐</strong>的五阶段标准课程。下图串联了上游野生清洗入口与五阶段模块冻/训矩阵及数据配比（多流 SFT 损失掩码与五大反遗忘防线的展开示意专讲于 <a href="10_sft-preference-and-audio-rl.html#sec-10-2-2">第 10 章图 166</a>）：</p>
+<figure id="fig-122" class="book-figure"><a class="figure-original" href="../figures/fig122_concept_five_stage_training.png" title="点击查看原尺寸图"><img alt="图122 Emilia-Pipe 清洗输入到五阶段全模态训练冻/训状态矩阵与多模态数据配比概念图" src="../figures/fig122_concept_five_stage_training.png" /></a><figcaption>图122 Emilia-Pipe 清洗输入到五阶段全模态训练冻/训状态矩阵与多模态数据配比概念图</figcaption></figure>
 <blockquote>
 <p><strong>三步读图指南（<a class="fig-ref" href="#fig-122">图 122</a>）</strong>：</p>
 <ol>
-<li><strong>先读顶栏 <code>(a)</code> 上游数据入口</strong>：按严格顺序 <code>S1 格式响度 → S2 源分离 → S3 说话人日志 → S4 VAD 切片 → S5 DNSMOS/SNR → S6 多 ASR 校验</code> 将野生音轨提纯至 <code>~35–40%</code> 乘性留存率；下方绿色箭头将百万至亿小时洁净多语语料送入训练课程（无填充打包与 <code>cu_seqlens</code> 块对角掩码细节已拆出专讲于 <strong><a class="fig-ref" href="#fig-148">图 148</a></strong>）。</li>
-<li><strong>再沿中栏 <code>(b)</code> 自左向右看五阶段“冻/训”接力</strong>：<strong>阶段 1（编码对齐）</strong>冻 LLM 只训 Adapter；<strong>阶段 2（交错续训）</strong>全解冻并强制混入 <code>50%</code> 文本；<strong>阶段 3（发声预训）</strong>冻 Thinker 专训 Talker（本章主讲阶段 1～3）；随后进入 <a href="10_sft-preference-and-audio-rl.html">第 10 章</a> 的<strong>阶段 4（多模态 SFT）</strong>与<strong>阶段 5（偏好与 RL）</strong>。</li>
-<li><strong>最后扫底栏 <code>(c)</code> 五大工程防线</strong>：<code>MoLoRA 冻文本</code>、<code>50% 文本回放</code>、<code>Thinker–Talker 梯度隔离</code>、<code>自生成蒸馏 DeSTA</code> 与 <code>SALMONN 激活调优</code>，五条防线在数学上的统一上界见 §9.5.3 <a class="eq-ref" href="#eq-9-10">式 (9-10)</a>，同场定量对照见第 10 章 <code>E10-03</code>。</li>
+<li><strong>先读顶栏 <code>(a)</code> 上游数据入口</strong>：按严格顺序 <code>S1 响度 → S2 源分离 → S3 日志 → S4 VAD 切 → S5 质量≥3 → S6 多 ASR</code> 将野生音轨提纯至约 <code>36%</code> 乘性留存率（完整漏斗见 <strong><a class="fig-ref" href="#fig-54">图 54</a></strong>，无填充打包与 <code>cu_seqlens</code> 块对角掩码见 <strong><a class="fig-ref" href="#fig-148">图 148</a></strong>）。</li>
+<li><strong>再沿主区 <code>(b)</code> 自左向右看五阶段“冻/训”接力矩阵</strong>：<strong>阶段 1（编码对齐）</strong>冻 LLM 只训投影器；<strong>阶段 2（交错续训）</strong>全解冻并配 <code>~50%</code> 文本回放；<strong>阶段 3（发声预训）</strong>冻 Thinker 专训 Talker（本章主讲阶段 1～3），随后交棒 <a href="10_sft-preference-and-audio-rl.html">第 10 章</a> 的<strong>阶段 4（多模态 SFT）</strong>与<strong>阶段 5（偏好与 RL）</strong>。</li>
+<li><strong>最后核对矩阵底部的文本/音频数据配比条</strong>：从阶段 1 的纯跨模态对齐过渡到阶段 2 的半数纯文本护栏与阶段 4 的指令平衡，五大反遗忘防线的数学上界见 §9.5.3 <a class="eq-ref" href="#eq-9-10">式 (9-10)</a>，详细机制与多流掩码见第 10 章 <strong>图 166</strong> 与 <code>E10-03</code>。</li>
 </ol>
 </blockquote>
 <p>把五阶段课程逐一拆解，其核心冻/训切换逻辑如下：</p>
@@ -2216,7 +2220,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="08_music-sfx-av-generation.html">← 第 8 章 · 音乐、音效、原生音视频生成与指令分离</a><a href="10_sft-preference-and-audio-rl.html">第 10 章 · 多模态微调、偏好优化与音频强化学习 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>

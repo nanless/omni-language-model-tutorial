@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="176aef32191b">
+<meta name="tutorial-source-digest" content="948c0ef372f1">
 <title>HB-05 · 338 Zero-GPU Exercises, 112 Audio Clips &amp; 6 Browser Labs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1073,7 +1073,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <hr />
 <h2 id="sec-6">6. Maintainer Reference: <code>io_contracts.py</code> Safety Contracts &amp; Repo-Wide CI (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
-<p><strong>For Contributors &amp; Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 158 figures, or adding WAV assets.</p>
+<p><strong>For Contributors &amp; Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.</p>
 </blockquote>
 <h3 id="sec-6-1">6.1 Shared Export Gain &amp; Five Iron Laws of <code>io_contracts.py</code></h3>
 <p>Auditing <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> and <a href="../../codes/chapters/ch00/io_contracts.py"><code>codes/chapters/ch00/io_contracts.py</code></a> confirms five invariant rules across all repository audio and report assets:</p>
@@ -1089,7 +1089,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <pre><code class="language-bash"># 1. Run all 330+ unit tests (ch00-ch19, 3 appendices, and adversarial gates)
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. Run audio, 91-report (158 figures), 6-lab, language-bar, style, and bilingual CI gates
+# 2. Run audio, 99-report (169 figures), 6-lab, language-bar, style, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -1103,7 +1103,7 @@ node assets/readme/lab/export-labs.mjs --check
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>Advance from zero-GPU exercises to end-to-end production capstones (Workshop 1: sub-400 ms WebRTC + MCP Voice Agent; Workshop 2: bilingual Omni LoRA fine-tuning and quantized serving): see <a href="07_capstone_voice_agent_and_omni_sft.html">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
-<li>Single-source manifest for all 25 chapters, 8 handbooks, 158 bilingual figures, and 91 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>.</li>
+<li>Single-source manifest for all 25 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>.</li>
 <li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
 <li>Evaluation red lines, 60-second beginner quick-card, quantitative snapshots, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html">Handbook 06: Corpora, Benchmarks, Licenses &amp; Errata</a>.</li>
 </ul>
@@ -1111,7 +1111,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>176aef32191b</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>948c0ef372f1</code></div>
     </footer>
   </main>
 </div>

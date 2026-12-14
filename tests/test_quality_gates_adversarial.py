@@ -2,7 +2,7 @@
 
 Covers:
 1. `scripts/portable_figure_report_checks.py` positive baseline (manifest-driven ZH/EN figures,
-   strict reports, 45 oracles, 642 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
+   strict reports, 53 oracles, 729 numeric schema paths) AND negative mutation tests inside `TemporaryDirectory`
    / in-memory copies (NEVER modifying real repository files).
 2. `codes/chapters/ch00/upstream/fetch_upstreams.py` lockfile integrity, tier refusal policy,
    unverified upstream refusal, and sparse binary exclusions + `GIT_LFS_SKIP_SMUDGE=1`.
@@ -86,8 +86,8 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
         self.assertEqual(verified["en_quant_figures"], expected_quant_figs)
         self.assertEqual(verified["en_concept_figures"], expected_concept_figs)
         self.assertEqual(verified["reports"], expected_quant_figs)
-        self.assertEqual(verified["report_oracles"], 45)
-        self.assertEqual(verified["numeric_schema_paths"], 642)
+        self.assertEqual(verified["report_oracles"], 53)
+        self.assertEqual(verified["numeric_schema_paths"], 729)
         self.assertGreaterEqual(verified["live_digests_checked"], 2000)
 
     def test_negative_rejects_corrupted_split_fig_and_fig43_oracles(self) -> None:
@@ -96,7 +96,7 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
             (74, "block_vs_full_ttfa_10s_x", 22.97, r"fig74/block_vs_full_ttfa_10s_x"),
             (43, "xcorr_peak_drift_ms", -10.0, r"fig43/xcorr_peak_drift_ms"),
             (43, "itu_bt1359_window_ms", [-100.0, 45.0], r"fig43/itu_bt1359_window_ms"),
-            ("57b", "diffro_speedup_vs_waveform_rl_x", 2.0, r"fig57b/diffro_speedup_vs_waveform_rl_x"),
+            (157, "dpo_margin_ratio2_e10_08", 1.84, r"fig157/dpo_margin_ratio2_e10_08"),
             ("80b", "lal_margin_gain", 0.5, r"fig80b/lal_margin_gain"),
             ("82b", "dcase_shift_drop", 0.05, r"fig82b/dcase_shift_drop"),
         )
@@ -112,13 +112,14 @@ class TestPortableFigureReportChecksAdversarial(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, err_pattern):
                     pfrc.validate_single_report(fig_id, mutated, root=ROOT)
 
-        # Also verify string-ID top-level error formatting does not crash on non-int number
-        contract_57b = pfrc.CONTRACTS_BY_NUMBER["57b"]
-        assert contract_57b.report_path is not None
-        bad_schema_57b = strict_json_loads((ROOT / contract_57b.report_path).read_bytes())
-        bad_schema_57b["metrics"]["unexpected_extra_metric"] = 1.0
-        with self.assertRaisesRegex(ValueError, r"fig57b numeric schema differs"):
-            pfrc.validate_single_report("57b", bad_schema_57b, root=ROOT)
+        # Also verify schema-diff error formatting for both new int ID (157) and string ID ("80b")
+        for fig_id, tag in ((157, "fig157"), ("80b", "fig80b")):
+            contract = pfrc.CONTRACTS_BY_NUMBER[fig_id]
+            assert contract.report_path is not None
+            bad_schema = strict_json_loads((ROOT / contract.report_path).read_bytes())
+            bad_schema["metrics"]["unexpected_extra_metric"] = 1.0
+            with self.assertRaisesRegex(ValueError, rf"{tag} numeric schema differs"):
+                pfrc.validate_single_report(fig_id, bad_schema, root=ROOT)
 
     def test_negative_rejects_stale_fig56_4p46_value(self) -> None:
         contract = pfrc.CONTRACTS_BY_NUMBER[56]

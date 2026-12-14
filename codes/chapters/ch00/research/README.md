@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../research_en/README.md)
 
-本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、158 张双语原理图、338 道可运行练习、112 段试听音频（覆盖 18 章）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接真实上游开源仓库源码剖析、单卡/多卡 GPU 训练与推理配方、四层开源许可审计以及端到端工程交付。
+本目录存放全书 **8 篇 Layer-2 源码与工程复现手册**，与全书 **25 篇主文档、169 张双语原理图、338 道可运行练习、112 段试听音频（覆盖 18 章）及 36 个纯 NumPy 内核**配套。Layer-1 主文档聚焦恒久原理与零 GPU 确定性实验，Layer-2 手册则承接真实上游开源仓库源码剖析、单卡/多卡 GPU 训练与推理配方、四层开源许可审计以及端到端工程交付。
 
 > **信息截止日期：2026-12-08**。本书仅采用 2026-12-08 及之前公开发布的论文、模型、基准、代码快照与商业价格信息；该日期之后的模型发布、接口变更或价格调整不在覆盖范围内。
 
@@ -47,7 +47,7 @@
 | **HB-02** | [`02_asr_tts_and_omni_models.md`](02_asr_tts_and_omni_models.md) | 第 5～8 章 | 流式 ASR 源码解剖、`Pocket TTS`、`Granite 5.0 TurboCTC`、`CosyVoice 3`、`Qwen3/3.5/3.8-Omni`、`AF-Next`、`MiDashengLM`、`SAM Audio` | 已发布 |
 | **HB-03** | [`03_training_sft_and_rl_recipes.md`](03_training_sft_and_rl_recipes.md) | 第 9～10 章 | 10 分钟过拟合预检、`ms-swift`（LoRA / ZeRO-3 死锁剖析 / Megatron MoE / GRPO / GSPO）、`verl-omni`、`Emilia-Pipe`/`Lhotse`、`TRL`、`OpenRLHF` | 已发布 |
 | **HB-04** | [`04_serving_edge_and_voice_agents.md`](04_serving_edge_and_voice_agents.md) | 第 11～13 章 | `MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`、`vLLM-Omni`、`SGLang-Omni`、`VoxServe`、异构量化、端侧运行时与 `LiveKit`/`Pipecat`/MCP | 已发布 |
-| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～22 章 | 338 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、158 张双语图与 6 个浏览器实验室指南 | 已发布 |
+| **HB-05** | [`05_exercises_audio_and_labs.md`](05_exercises_audio_and_labs.md) | 第 0～22 章 | 338 道零 GPU 练习、36 个纯 NumPy 内核、18 章 112 段确定性试听音频、169 张双语图与 6 个浏览器实验室指南 | 已发布 |
 | **HB-06** | [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md) | 第 14 章及全书 | 单行化旗舰语料与基准全表、`2026-12` 七大定量矩阵与价格快照、全量锁定仓库四层许可审计与勘误总账 | 已发布 |
 | **HB-07** | [`07_capstone_voice_agent_and_omni_sft.md`](07_capstone_voice_agent_and_omni_sft.md) | 第 9～14、21 章 | 端到端 WebRTC Voice Agent（Pipecat/LiveKit + MCP + 幻影回滚）与全模态 LoRA 微调部署综合实战 | 已发布 |
 

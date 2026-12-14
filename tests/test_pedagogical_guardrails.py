@@ -6,7 +6,7 @@ Locks in the book-wide quality invariants established across Waves A-E:
    opacity (no alpha channel or `tRNS` transparency): line/bar/scatter plots allow
    adaptive 256-color palette mode `P` (`dither=NONE`) or `RGB`, while continuous
    spectrogram/heatmap plots (`imshow`/`pcolormesh`/`contourf`, including
-   `fig02/05/16/32/34/35/37/40/42/51/71/84`) MUST remain 24-bit opaque `RGB`;
+   `fig02/16/32/34/35/37/40/42/51/71/84/161`) MUST remain 24-bit opaque `RGB`;
    all ZH + EN concept PNGs MUST use 256-color palette mode `P`.
 3. Zero >7-column Markdown tables across all authored ZH and EN chapters.
 4. Zero broken spaces inside Markdown HTTP(S) URLs across all chapters & handbooks.
@@ -101,13 +101,13 @@ class TestPedagogicalGuardrails(unittest.TestCase):
     # prefixes in quant_style.RGB_EXEMPT_QUANT_PREFIXES unioned with all imshow /
     # pcolormesh / contourf quantitative figures) that MUST stay 24-bit opaque RGB.
     CONTINUOUS_HEATMAP_QUANT_PREFIXES: frozenset[str] = RGB_EXEMPT_QUANT_PREFIXES | frozenset({
-        "fig05_",
         "fig34_",
         "fig35_",
         "fig37_",
         "fig40_",
         "fig42_",
         "fig84_",
+        "fig161_",
     })
 
     def _validate_png_color_and_dpi_contract(
@@ -170,7 +170,7 @@ class TestPedagogicalGuardrails(unittest.TestCase):
         - Line/bar/scatter quantitative figures: opaque `P` (adaptive 256-color, `dither=NONE`)
           or `RGB`, preserving ~160 DPI (`150 <= dpi <= 170`) and zero alpha/`tRNS` transparency.
         - Continuous spectrogram/heatmap quantitative figures (`imshow`/`pcolormesh`/`contourf`,
-          including `fig02/05/16/32/34/35/37/40/42/51/71/84`): MUST stay 24-bit opaque `RGB`
+          including `fig02/16/32/34/35/37/40/42/51/71/84/161`): MUST stay 24-bit opaque `RGB`
           at ~160 DPI so colormaps never band.
         - Concept diagrams: MUST use opaque 256-color palette mode `P`.
         """

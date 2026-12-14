@@ -543,12 +543,12 @@ $$M_{\mathrm{KV}}^{\mathrm{hyb}}(S) = \frac{1}{4} \cdot 2 L B H_{\mathrm{kv}} S 
 
 At 256k context (`E04-16`), 48-layer full GQA takes `24.00 GiB`, whereas a 3:1 hybrid—including all 36 fixed FP32 states (`36.00 MiB` $\approx 0.0352\ \mathrm{GiB}$)—needs only **`6.0352 GiB`**, saving **`74.85%`**! Checking the single-layer **break-even length** sharpens the trade-off: one BF16 GQA layer costs $2 \times 4 \times 128 \times 2\ \mathrm{B} = \mathbf{2\ \mathrm{KiB/tok}}$, whereas one FP32 DeltaNet layer holds a fixed $16 \times 128^2 \times 4\ \mathrm{B} = \mathbf{1.00\ \mathrm{MiB}}$, crossing over at $S^* = 1.00\ \mathrm{MiB} / (2\ \mathrm{KiB/tok}) = \mathbf{512\ \mathrm{tokens}}$ (~$32\ \mathrm{s}$ at $16\ \mathrm{tok/s}$)—short turns slightly favor GQA, while longer streams converge monotonically toward $75\%$ savings.
 
-![Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology alongside 60-minute audio VRAM budgets](../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png)
+![Figure 152: 3:1 Gated DeltaNet and full-attention hybrid backbone topology with constant-memory state-update recurrence](../figures_en/fig152_concept_hybrid_deltanet_kv_budget.png)
 
 **Three Steps to Read Figure 152**:
 
-1. **Inspect the "3 green + 1 blue" block in panel (a)**: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d\times d}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.
-2. **Read panel (b)'s single-stream 60-minute audio bars (32L, BF16, 12.5 Hz)**: State VRAM drops from **`0.92 GiB → 0.24 GiB`** at 10 min, **`2.75 GiB → 0.70 GiB`** at 30 min, and **`5.49 GiB → 1.38 GiB`** (−75%) at 60 min (45k tokens)!
+1. **Inspect the "3 green + 1 blue" block in panel (a)**: Layers 1–3 run Gated DeltaNet with constant $O(1)$ matrix state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$, while Layer 4 keeps full Softmax GQA for periodic global exact retrieval, offsetting linear-state key collisions.
+2. **Trace panel (b)'s constant-memory state-update recurrence (Eq. `4-28`–`4-29`)**: The upper card decays $\mathbf{S}_{t-1} \in \mathbb{R}^{d_v \times d_k}$ by $\alpha_t$ and adds the residual delta correction $\beta_t(\mathbf{v}_t - \alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$ in place to produce same-size $\mathbf{S}_t$; the lower card contrasts this against full attention appending a new $(k_t, v_t)$ column every step ($O(T)$ growth)—see Figure 22 below for quantitative 60-minute VRAM curves and breakdowns.
 3. **Estimate concurrency from the state budget**. Per-session state falls to nearly one quarter, but the session count rounds down. In the 48-layer example from `E04-16`, a dedicated `24 GiB` state budget fits $1$ full GQA session or $\lfloor24/6.0352\rfloor=3$ hybrid sessions. Model weights, activations, compute and scheduling also constrain concurrency in deployment.
 
 Zooming out to **$C = 8$ concurrent omni calls**, compare full attention, sliding windows, and 3:1 hybrid attention against a 24 GiB VRAM ceiling:

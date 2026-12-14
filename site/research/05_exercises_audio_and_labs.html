@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="bc7e89ad75dc">
+<meta name="tutorial-source-digest" content="c73f00f26bf7">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1068,7 +1068,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <hr />
 <h2 id="sec-6">6. 维护者参考：<code>io_contracts.py</code> 安全契约与全仓 CI 校验（<code>[A-一手源码核验]</code>）</h2>
 <blockquote>
-<p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 158 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
+<p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
 </blockquote>
 <h3 id="sec-6-1">6.1 同组共享导出增益与 <code>io_contracts.py</code> 五项铁律</h3>
 <p>直接核验 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <a href="../../codes/chapters/ch00/io_contracts.py"><code>codes/chapters/ch00/io_contracts.py</code></a>，全仓音频与报告资产严格执行五项铁律：</p>
@@ -1084,7 +1084,7 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <pre><code class="language-bash"># 1. 运行全书 330+ 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
-# 2. 执行音频、91 份分图报告（158 张插图）、6 个实验室、语言栏、文风与双语质量门禁
+# 2. 执行音频、99 份分图报告（169 张插图）、6 个实验室、语言栏、文风与双语质量门禁
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
@@ -1098,7 +1098,7 @@ node assets/readme/lab/export-labs.mjs --check
 <h2 id="h2-延伸与关联导航">延伸与关联导航</h2>
 <ul>
 <li>从零 GPU 练习进阶到端到端生产实战（工作坊 1：亚 400 ms WebRTC + MCP 语音智能体；工作坊 2：双语 Omni LoRA 微调与量化部署）：详见 <a href="07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端 Voice Agent 与 Omni 微调综合实战</a>。</li>
-<li>全书 25 章、8 篇手册、158 张双语插图与 91 份量化报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
+<li>全书 25 章、8 篇手册、169 张双语插图与 99 份量化报告权威总清单：详见 <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> 与 <a href="../../codes/chapters/ch00/COVERAGE.md"><code>COVERAGE.md</code></a>。</li>
 <li>第三方组件与真实短语音锚点许可登记：详见 <a href="../../codes/chapters/ch00/THIRD_PARTY.md"><code>THIRD_PARTY.md</code></a>。</li>
 <li>评测红线、初学者 Top-10 速查卡、定量榜单快照与四层许可审计：详见 <a href="06_benchmarks_errata_and_licenses.html">手册 06 · 语料、榜单、许可与勘误总账</a>。</li>
 </ul>
@@ -1106,7 +1106,7 @@ node assets/readme/lab/export-labs.mjs --check
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-08（仅收录该日期及之前公开信息）</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>bc7e89ad75dc</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>c73f00f26bf7</code></div>
     </footer>
   </main>
 </div>
