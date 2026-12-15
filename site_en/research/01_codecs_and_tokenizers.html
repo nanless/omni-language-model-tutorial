@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>HB-01 · Neural Audio Codecs &amp; Speech Tokenizers · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1331,8 +1331,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. Reproduction Pareto Anchors &amp; Canonical Benchmark Pointer (<code>[B-Official Docs &amp; Paper]</code>)</h2>
-<p>Exhaustive codec comparisons live canonically in <a href="../../docs/source-authority.md#english"><code>docs/source-authority.md</code></a>, <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> (<strong>Matrix 3</strong>) and <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a> (<code>HB-06</code>). This section retains only the core Pareto anchors matching §4 recipes, separated by evaluation protocol and condensing <code>FocalCodec</code> to two Pareto points.</p>
-<h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Synced to <code>2026-12.json</code> Matrix 3)</h3>
+<p>Check the paper and configuration in the <a href="../../docs/source-authority.md#english">metric ledger</a> and <a href="06_benchmarks_errata_and_licenses.html">HB-06</a>. The <a href="../../reports/snapshots/2026-12.json">Matrix 3 snapshot</a> preserves historical values. The source of the Mimi 8-codebook score of 2.26 in Figures 16 and 17 remains unverified. <a href="https://arxiv.org/html/2410.00037v1">Moshi</a> reports ViSQOL, MOSNet and MUSHRA. The 8-codebook row below uses the Llasa retest throughout.</p>
+<h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> Signal &amp; Perceptual Anchors (Compare with <code>2026-12.json</code> Matrix 3)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Codec &amp; Primary Source Table / Streaming Rate / Codebook Config &amp; Bitrate)"><table>
 <thead>
 <tr>
@@ -1402,12 +1402,12 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">0.83</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mimi (8-cb Default)</strong><br>Moshi (<code>2410.00037</code>)</td>
+<td style="text-align: left;"><strong>Mimi (8 codebooks)</strong><br><a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a> labels it Mini and cites Défossez et al. (<code>2410.00037</code>) in §3.1.2</td>
 <td style="text-align: left;">Causal 12.5 Hz · $8 \times 2048$ RVQ · <strong>1.10 kbps</strong></td>
-<td style="text-align: center;">2.26</td>
-<td style="text-align: center;">0.90</td>
-<td style="text-align: center;">3.50</td>
-<td style="text-align: center;">0.70</td>
+<td style="text-align: center;">2.25</td>
+<td style="text-align: center;">0.91</td>
+<td style="text-align: center;">3.56</td>
+<td style="text-align: center;">0.73</td>
 </tr>
 </tbody>
 </table></div>
@@ -1486,7 +1486,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

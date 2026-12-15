@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -798,15 +798,15 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <h2 id="sec-4">4. <code>Gander</code> 源码与 2026 神经全双工 / 投机聆听配方（<code>[A-一手源码核验]</code> / <code>[B-官方文档与论文]</code>）</h2>
 <p>常规端到端语音模型若直接承担复杂代码检索、网页操作或多步外部 API 编排，长耗时工具调用会卡死实时听觉循环；反之，纯级联架构又缺乏原生看听打断直觉。公开仓库 <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a>（Apache-2.0，<code>arXiv:2609.08977</code>）给出了开源社区最清晰的 <strong>Cerebellum–Cerebrum（小脑-大脑）双系统分离式</strong>参考实现，由 <code>minicpm_ft/mcpmft/</code>（流式小脑）与 <code>gander_runtime/gander_runtime/</code>（26 模块编排运行时）组成。</p>
 <h3 id="sec-4-1">4.1 1 秒因果小脑与解耦 Thinker–Talker（<code>[A-一手源码核验]</code>）</h3>
-<p><code>minicpm_ft/mcpmft/</code> 基于 <code>MiniCPM-o 4.5</code> 构建，把实时音视频感知与对话控制展平为严格 1 秒因果单元：</p>
+<p>以下按<a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">发布版 README</a> 说明基于 <code>MiniCPM-o 4.5</code> 的 <code>minicpm_ft/mcpmft/</code> 如何处理每秒输入。<a href="https://arxiv.org/html/2609.08977v3">论文 §3.2.1 和 §3.3.2</a> 与第 12 章教学核只用三种控制值，工具调用由专用标记包裹，每段文本长度 $N_t$ 可变且可为零。发布版按以下约定处理。</p>
 <ol>
 <li><strong>每 1 秒因果输入</strong>：拼入 1 秒视频帧、1 秒音频块与可选活跃任务上下文。</li>
 <li><strong>控制原语先行</strong>：先输出控制 token（<code>listen</code>、<code>speak</code>、<code>interrupt</code> 或 <code>tool</code>）。</li>
-<li><strong>条件载荷生成</strong>：按决策生成口语文本（8 tok/s）或结构化三原语工具调用。</li>
+<li><strong>条件载荷生成</strong>。<code>speak</code> 单元将 8 个文本 token 与 50 个 S3 语音 token 对齐。<code>tool</code> 单元传递结构化任务操作。</li>
 </ol>
 <ul>
-<li><strong>控制优先解码（Control-First Decoding）</strong>：先在 <code>listen</code>、<code>speak</code>、<code>interrupt</code>、<code>tool</code> 四类原语上做出“是否行动”的决策，再生成具体文本或工具指令，显著降低边听边说时的状态混淆。</li>
-<li><strong>两阶段解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code> 与 <code>s3_target.py</code>）</strong>：Stage 1 仅训练 LLM 与音频投影器（冻结视觉、Resampler 与 TTS），对交互控制 token 施加 <strong>1.5× 交叉熵加权</strong>，每秒输出 <strong>8 个文本 token</strong>；Stage 2 冻结 Thinker，单独训练 TTS 投影器与解码器输出 <strong>50 个 S3 语音 token/秒</strong>（严格 <strong>8:50 对齐</strong>），再由因果流匹配 Token2Wav 合成。生产推荐 <strong>3 卡隔离部署</strong>——GPU 0 跑 Thinker、GPU 1 跑解耦 Talker、GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR——确保视觉听觉感知永不被语音合成阻塞。</li>
+<li><strong>控制先行解码</strong>。核对发布版轨迹时，把 <code>tool</code> 计入控制值。复算第 12 章练习时，只统计 <code>listen</code>、<code>speak</code>、<code>interrupt</code>，另记工具调用。</li>
+<li><strong>两阶段训练与解耦部署（<code>detached_talker.py</code>、<code>freeze.py</code>、<code>s3_target.py</code>）</strong>。第一阶段仅训练 LLM 与音频投影器，交互控制损失的权重为 <strong>1.5</strong>。第二阶段冻结 Thinker，用对齐的 S3 目标训练 TTS 投影器与解码器。发布版部署模板用 GPU 0 跑 Thinker，GPU 1 跑解耦的 Talker，GPU 2 跑受管 <code>faster-whisper-large-v3</code> ASR。</li>
 <li><strong>无外置记忆模型的任务板上下文（<code>context_slate</code>）</strong>：小脑保留最多 <strong>128 个历史单元</strong>与 <strong>1,500 个前序上下文 token</strong>（训练过滤上限 16,384 token 且不截断），默认运行在 <code>context_slate</code> 模式，将当前活跃后台任务摘要直接维护在实时上下文板中，无需额外调用外部记忆 LM。</li>
 </ul>
 <h3 id="sec-4-2">4.2 三原语前脑契约、<code>TaskLedger</code> 代际围栏源码解剖与 Stdio MCP（<code>[A-一手源码核验]</code>）</h3>
@@ -841,7 +841,7 @@ class TaskLedgerAnatomy:
             return None  # STALE_EVENT_DROPPED
         return spoken_text
 </code></pre>
-<p>生产环境中的 <code>TaskLedger</code> 在投递前不仅核对 <code>generation</code> 相等，还会同步检查任务键是否存在以及终态墓碑标记 <code>status != "running"</code>，防止已取消或已结案任务的延迟回调越权触发播报。</p>
+<p>上例只检查主路代际。投递前还须核对任务键和终态。以第 12 章教学账本 <code>GanderTaskLedger</code> 为例，派发任务时记下代际 <code>event_gen</code>。改向后用 <code>request_permission(tid, prompt, run_generation=event_gen)</code> 申请审批，缺少代际或沿用旧代际都会被拒绝。回复时把返回的请求标识传给 <code>task_resolve</code> 的 <code>request_id</code> 参数。</p>
 <p>26 个 Python 模块的职责分工汇总如下：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（源码模块 / 核验规模与核心类/函数）"><table>
 <thead>
@@ -1394,7 +1394,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 <li><strong>双智能体投机语音 RAG（<code>VoiceAgentRAG</code>，<code>arXiv:2603.02206</code>）</strong>：后台 <em>Slow Thinker</em> 根据对话预测后续问题，预取相关片段。前台 <em>Fast Talker</em> 先查语义缓存。命中时可跳过向量库，未命中时仍需同步检索，并将结果写回缓存。</li>
 <li><strong>免 ASR 原生音频检索（<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>）</strong>：<code>SpeechRAG</code> 将语音嵌入直接对齐至冻结 LLM 检索器；<code>WavRAG</code> 通过 <code>WavRetriever</code> 将原始音频流直接投影进共享语义检索空间，绕开 ASR 延迟与专有名词转写错误传播；<code>Step-Audio 2</code>（<code>arXiv:2507.16632</code>）亦在端到端 S2S 中原生集成音频 RAG 与音色检索。</li>
 </ul>
-<p><strong>Tier 1/2 状态机回归 QA 夹具（完整四层 QA 金字塔与双声道取证规范见第 12 章 <code>§12.5.2</code>）</strong>：将下方脚本保存为 <code>test_duplex_qa.py</code> 并运行 <code>pytest -q test_duplex_qa.py</code>，可一次性回归“短回馈词保流 + 真打断毫秒截断 + 代际围栏拦脏回调”三条生产红线：</p>
+<p><strong>Tier 1/2 状态机回归夹具</strong>（四层 QA 与双声道取证见第 12 章 <code>§12.5.2</code>）。将下方脚本保存为 <code>test_duplex_qa.py</code>，运行 <code>pytest -q test_duplex_qa.py</code>，检查短回馈词保流、打断截断和过期回包拦截。每次打断只传入一次。若上游重试，须在调用前按事件号去重，否则一次打断会让代际递增两次。</p>
 <pre><code class="language-python"># 隔离环境 QA 夹具：用显式状态机回归回馈词保流、打断毫秒截断与代际围栏拦截
 import pytest
 
@@ -1449,7 +1449,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

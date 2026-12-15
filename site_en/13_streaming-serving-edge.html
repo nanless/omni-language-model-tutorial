@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -885,8 +885,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <p><strong>Why is $\beta_{\mathrm{LM}} \approx 0.55$ noticeably smaller than $\beta_{\mathrm{cod}} \approx 0.82$?</strong> This connects directly back to §13.1.2's Roofline physics: LM decode is HBM-bandwidth-bound, so taking away a quarter of its SMs barely slows weight streaming ($\beta_{\mathrm{LM}} = 0.55$). Neural vocoder rendering is compute-bound, so halving its SMs nearly halves throughput ($\beta_{\mathrm{cod}} = 0.82$).</p>
 <p><strong>Hand-worked check of the sweet spot</strong>: Substituting <code>E13-06</code> parameters $R_{\mathrm{LM}}^0 = 58.8$, $R_{\mathrm{cod}}^0 = 160.0$, $\eta_{\mathrm{host}} = 1.0$, and $\eta_{\mathrm{urg}} = 0.97$ compares two splits directly:</p>
 <ul>
-<li><strong>Imbalanced <code>116/16 SM</code> split</strong>: LM capacity hits $58.8 \times (116/132)^{0.55} = 54.78\ \mathrm{req/s}$, but the 16-SM vocoder plunges to $160.0 \times (16/132)^{0.82} = 28.35\ \mathrm{req/s}$; multiplying the bottleneck by $0.97$ caps the whole GPU at <strong><code>27.50 req/s</code></strong> (codec starvation).</li>
-<li><strong>Balanced <code>100/32 SM</code> split</strong>: LM capacity eases to $58.8 \times (100/132)^{0.55} = 50.45\ \mathrm{req/s}$ while vocoder capacity climbs to $160.0 \times (32/132)^{0.82} = 50.06\ \mathrm{req/s}$. Both lanes meet at <code>~50 req/s</code>, giving <strong><code>48.56 req/s</code></strong> at 90% SLO and $48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$ at 99% SLO.</li>
+<li><strong>Imbalanced <code>116/16 SM</code> split</strong>: LM capacity hits $58.8 \times (116/132)^{0.55} = 54.77\ \mathrm{req/s}$, but the 16-SM vocoder plunges to $160.0 \times (16/132)^{0.82} = 28.35\ \mathrm{req/s}$; multiplying the bottleneck by $0.97$ caps the whole GPU at <strong><code>27.50 req/s</code></strong> (codec starvation).</li>
+<li><strong>Balanced <code>100/32 SM</code> split</strong>: LM capacity eases to $58.8 \times (100/132)^{0.55} = 50.47\ \mathrm{req/s}$ while vocoder capacity climbs to $160.0 \times (32/132)^{0.82} = 50.06\ \mathrm{req/s}$. Both lanes meet at <code>~50 req/s</code>, giving <strong><code>48.56 req/s</code></strong> at 90% SLO and $48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$ at 99% SLO.</li>
 </ul>
 <p>The scissor-crossing optimum occurs where the two partition curves intersect: $R_{\mathrm{LM}}^0(S_{\mathrm{LM}}/S_{\mathrm{tot}})^{\beta_{\mathrm{LM}}} = R_{\mathrm{cod}}^0\bigl((S_{\mathrm{tot}}-S_{\mathrm{LM}})/S_{\mathrm{tot}}\bigr)^{\beta_{\mathrm{cod}}}$. In the degenerate limits $S_{\mathrm{cod}} \to 0$ or $S_{\mathrm{LM}} \to 0$, the starved partition drives $R_{\mathrm{cap}} \to 0$.</p>
 <blockquote>
@@ -1049,11 +1049,11 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <li><strong>Whisper-small PTQ ablation (Söhler et al., <code>arXiv:2511.08093</code>, Table 2)</strong>: Against the FP32 baseline (<code>3.48% test-clean / 11.88% test-other</code>), GPU <strong>dynamic INT8</strong> (Optimum-Quanto) cuts model size by <code>-57%</code> while keeping <code>test-other</code> at <strong><code>10.65%</code></strong> (avoiding static PTQ drift at LayerNorm/Softmax). Coarse 4-bit schemes (GPU bitsandbytes NF4 and CPU HQQ INT4) trim ~70% size but raise noisy <code>test-other</code> WER by <strong><code>+1.61</code> to <code>+2.21 pp</code></strong> (to <code>13.49% / 14.09%</code>).</li>
 </ol>
 <p>Experiment <code>E13-09</code> replicates this boundary on $8\ \mathrm{dB}$-SNR synthetic speech containing 4.5–6.5 kHz fricatives. Under <code>W4A8</code>, encoder activation SQNR stays at <strong><code>26.71 dB</code></strong>, reconstructed SI-SDR reaches <strong><code>26.57 dB</code></strong>, and fricative-band error remains low at <strong><code>-18.84 dB</code></strong>.</p>
-<p>Switching to <code>W4A4</code> collapses faint fricatives inside 16 coarse activation levels: activation SQNR plunges to <strong><code>8.59 dB</code></strong>, reconstructed SI-SDR drops to <strong><code>9.89 dB</code></strong>, and fricative distortion surges <code>+16.78 dB</code> to <strong><code>-2.06 dB</code></strong>.</p>
+<p>Switching to <code>W4A4</code> collapses faint fricatives inside 15 symmetric activation levels from −7 to +7: activation SQNR plunges to <strong><code>8.59 dB</code></strong>, reconstructed SI-SDR drops to <strong><code>9.89 dB</code></strong>, and fricative distortion surges <code>+16.78 dB</code> to <strong><code>-2.06 dB</code></strong>.</p>
 <blockquote>
 <p><strong>🎧 In-Place Listening Comparison (Group B · Encoder <code>W4A8</code> vs. <code>W4A4</code> Fricatives, 16 kHz, Shared Gain <code>0.9892</code>)</strong></p>
 <ul>
-<li><strong>Safe <code>W4A8</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> (WAV SI-SDR <strong><code>24.03 dB</code></strong>, kernel <code>26.57 dB</code>; fricative error <code>-15.94 dB</code>)</li>
+<li><strong>Safe <code>W4A8</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio> (SI-SDR before the playback taper <strong><code>24.03 dB</code></strong>, kernel <code>26.57 dB</code>; fricative error <code>-15.94 dB</code>)</li>
 <li><strong>Collapsed <code>W4A4</code></strong>: <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">ch13_encoder_w4a4_fricative_degraded.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a4_fricative_degraded.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio> (SI-SDR plunges to <strong><code>8.86 dB</code></strong>, fricative error worsens to <strong><code>-1.01 dB</code></strong>)</li>
 <li><strong>Exact Listening Anchors</strong>: Across five noisy (<code>8 dB</code> SNR) syllables, focus on the three 95 ms high-frequency fricative onsets at <strong><code>0.08–0.18 s</code></strong> (5.8 kHz <code>/s/</code>), <strong><code>1.08–1.18 s</code></strong> (5.9 kHz), and <strong><code>2.10–2.20 s</code></strong> (5.6 kHz)—crisp sibilants under <code>W4A8</code> smear into gritty grain noise under <code>W4A4</code>.</li>
 </ul>
@@ -1199,7 +1199,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
    In practice, boundary identity is enforced via $f_\theta(\mathbf{z}_\tau,\tau) = c_{\mathrm{skip}}(\tau)\mathbf{z}_\tau + c_{\mathrm{out}}(\tau)F_\theta(\mathbf{z}_\tau,\tau)$ with $c_{\mathrm{skip}}(1)=1, c_{\mathrm{out}}(1)=0$, trained against an exponential moving average (EMA) target $\theta^-$. FlashSpeech pairs latent consistency training with adversarial losses to compress zero-shot TTS to <strong>1–2 steps</strong> (~$20\times$ faster than diffusion baselines).</li>
 <li><strong>Rectified Flow Straightening &amp; CFG-Elimination Distillation (e.g., VoiceFlow <code>2309.05027</code>, ZipVoice <code>2506.13053</code>)</strong>: First reflow pairs $(\mathbf{z}_0, \mathbf{z}_1)$ straighten curved paths; then a single-pass student $\mathbf{v}_\phi(\mathbf{z}_\tau, \tau, \mathbf{c}, w_{\mathrm{cfg}})$ distills the teacher's two-pass classifier-free-guided velocity using Rule N5 Form A ($w_{\mathrm{cfg}} \ge 1$, with $w_{\mathrm{cfg}} = 1$ giving unguided conditional flow):
    <span id="eq-13-15" class="equation-anchor">$$\mathbf{v}_{\mathrm{cfg}}(\mathbf{z}_\tau, \tau, \mathbf{c}) = w_{\mathrm{cfg}}\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \mathbf{c}) - (w_{\mathrm{cfg}} - 1)\,\mathbf{v}_{\mathrm{teach}}(\mathbf{z}_\tau, \tau, \varnothing) \tag{13-15}$$</span>
-   Paired with a compact Zipformer backbone, <strong>ZipVoice-Distill</strong> eliminates the $2\times$ CFG tax and reaches up to <strong>$30\times$ speedup</strong> over DiT flow-matching baselines.</li>
+   <a href="https://arxiv.org/html/2506.13053v3">ZipVoice Table II</a> uses a 3 s prompt to synthesize 10 s of speech. Divide the RTF of F5-TTS (32 NFE) by that of 123M ZipVoice-Distill (4 NFE). On an NVIDIA H20 this gives $0.2958/0.0125\approx23.7$ times. On one Xeon Platinum 8457C thread, the table gives $37.284/1.2202\approx30.56$ times. The accompanying prose reports 32.6 times. We use the tabulated values.</li>
 <li><strong>Shortcut Models (Frans et al., <code>arXiv:2410.12557</code>)</strong>: Condition the velocity field on both current flow time $\tau$ and step size $\delta$, written $\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta)$. As $\delta \to 0$, it reduces to instantaneous flow matching $\mathbf{v}_\theta$; for finite $\delta > 0$, it enforces a clean <strong>binary step-doubling self-consistency</strong>—the average velocity over $2\delta$ must equal the mean of the velocities on two consecutive $\delta$ steps:
    <span id="eq-13-16" class="equation-anchor">$$\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, 2\delta) = \frac{1}{2}\Bigl[\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta) + \mathbf{s}_\theta\!\bigl(\mathbf{z}_\tau + \delta\,\mathbf{s}_\theta(\mathbf{z}_\tau, \tau, \delta),\; \tau + \delta,\; \delta\bigr)\Bigr] \tag{13-16}$$</span>
    Experiment <code>E13-13</code> verifies an exact residual of <strong><code>0.0</code></strong> on the analytic flow.</li>
@@ -1247,16 +1247,16 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <tr>
 <td><strong>ZipVoice-Distill</strong></td>
 <td><code>arXiv:2506.13053</code></td>
-<td>Zipformer velocity field + CFG-elimination distillation</td>
-<td>4–8 steps (single-pass)</td>
-<td>Eliminates $2\times$ CFG tax; up to <strong><code>30×</code></strong> faster than DiT CFM</td>
+<td>Zipformer velocity field and CFG distillation</td>
+<td>4 NFE</td>
+<td>Against F5-TTS at 32 NFE, about 23.7× on H20 or 30.56× on one Xeon thread (Table II)</td>
 </tr>
 <tr>
 <td><strong>DMD2 → DMOSpeech 1 / 2</strong></td>
 <td><code>2405.14867</code> / <code>2507.14988</code></td>
-<td>Distribution matching distillation + metric opt / GRPO duration</td>
-<td>2–4 steps</td>
-<td>Few-step zero-shot TTS surpassing multi-step diffusion teachers</td>
+<td>Distribution matching distillation, with GRPO for duration in the second model</td>
+<td>4 student steps normally</td>
+<td><a href="https://arxiv.org/html/2507.14988v1">Teacher-guided DMOSpeech 2</a> uses about 6–14 teacher steps followed by 2–3 student steps. Time both stages.</td>
 </tr>
 <tr>
 <td><strong>IntMeanFlow / Latent MeanFlow</strong></td>
@@ -1553,13 +1553,13 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <tr>
 <td><strong>Group B · §13.3.3</strong> (gain <code>0.9892</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">ch13_encoder_w4a8_fricative_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a8_fricative_clean.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio></td>
-<td>$-15.580$ / $-1.625$</td>
+<td>$-15.586$ / $-1.625$</td>
 <td>Encoder <code>W4A8</code> (8 dB SNR): SI-SDR <code>24.03 dB</code>, clear fricatives</td>
 </tr>
 <tr>
 <td><strong>Group B · §13.3.3</strong> (gain <code>0.9892</code>)</td>
 <td><a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">ch13_encoder_w4a4_fricative_degraded.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch13_encoder_w4a4_fricative_degraded.wav" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio></td>
-<td>$-15.807$ / $-1.412$</td>
+<td>$-15.809$ / $-1.412$</td>
 <td>Encoder <code>W4A4</code>: SI-SDR <code>8.86 dB</code>, smeared grainy sibilants</td>
 </tr>
 <tr>
@@ -1771,8 +1771,8 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
 <summary>🔑 Key Step</summary>
 <ul>
 <li><strong>Unpartitioned serial (<code>132/0</code>)</strong>: $90\% = 50.0 \times 0.84 = \mathbf{42.00\ \mathrm{req/s}}$; $99\% = 42.00 \times 0.72 = \mathbf{30.24\ \mathrm{req/s}}$ (HoL blocking hits p99 hard).</li>
-<li><strong>Imbalanced split (<code>116/16</code>)</strong>: $R_{\mathrm{LM}} = 58.8(116/132)^{0.55} = 54.78$, $R_{\mathrm{cod}} = 160.0(16/132)^{0.82} = 28.35$ (bottleneck); $90\% = 28.35 \times 0.97 = \mathbf{27.50\ \mathrm{req/s}}$ (vocoder starvation).</li>
-<li><strong>Balanced + async host (<code>100/32</code>)</strong>: $R_{\mathrm{LM}} = 50.45$, $R_{\mathrm{cod}} = 50.06$; $90\% = 50.06 \times 0.97 = \mathbf{48.56\ \mathrm{req/s}}$; $99\% = 48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$.</li>
+<li><strong>Imbalanced split (<code>116/16</code>)</strong>: $R_{\mathrm{LM}} = 58.8(116/132)^{0.55} = 54.77$, $R_{\mathrm{cod}} = 160.0(16/132)^{0.82} = 28.35$ (bottleneck); $90\% = 28.35 \times 0.97 = \mathbf{27.50\ \mathrm{req/s}}$ (vocoder starvation).</li>
+<li><strong>Balanced + async host (<code>100/32</code>)</strong>: $R_{\mathrm{LM}} = 50.47$, $R_{\mathrm{cod}} = 50.06$; $90\% = 50.06 \times 0.97 = \mathbf{48.56\ \mathrm{req/s}}$; $99\% = 48.56 \times 0.917 = \mathbf{44.53\ \mathrm{req/s}}$.</li>
 <li><strong>Balanced + sync host (<code>100/32</code>)</strong>: Scaling by $\eta_{\mathrm{host}} = 0.78$ drops goodput to $90\% = \mathbf{37.87\ \mathrm{req/s}}$ and $99\% = \mathbf{34.73\ \mathrm{req/s}}$ (<code>22%</code> host-sync loss).</li>
 </ul>
 </details>
@@ -2244,7 +2244,7 @@ M_{\mathrm{KV}}^{(\cdot)} &= 2\, L_{\mathrm{lyr}}^{(\cdot)}\, B\, n_{\mathrm{kv}
     <nav class="pager" aria-label="Chapter Pagination"><a href="12_voice-agent-engineering.html">← Chapter 12: End-to-End Voice Agent Engineering &amp; Economics</a><a href="14_evaluation-benchmarks-selection.html">Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

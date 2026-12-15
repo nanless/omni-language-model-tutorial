@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -471,7 +471,7 @@ window.MathJax = {
 <li><a href="#sec-15-3-3">15.3.3 Spatial Audio LLM Taxonomy and Anatomy of SING Monaural Microstructure Sensing</a></li>
 <li><a href="#sec-15-4">15.4 [★★ Advanced] FOA Spherical-Harmonic $\mathrm{SO}(3)$ Rotation Equivariance and the Hearing-Aid &lt;5 ms Acoustic Latency Wall</a></li>
 <li><a href="#sec-15-4-1">15.4.1 [★★ Advanced] $\mathrm{SO}(3)$ Wigner-D First-Order Rotation Equivariance and Head-Motion Stabilization</a></li>
-<li><a href="#sec-15-4-2">15.4.2 [★★ Advanced] The Open-Fit Hearing-Aid &lt;5 ms Acoustic Comb-Filtering Wall and Ultra-Low-Latency Neural SE</a></li>
+<li><a href="#sec-15-4-2">15.4.2 [★★ Advanced] Comb Filtering and Low-Latency Enhancement in Open-Fit Hearing Aids</a></li>
 <li><a href="#sec-15-4-3">15.4.3 [★★ Advanced] Semantic Hearing and Binaural Target Sound Extraction for Hearables</a></li>
 <li><a href="#sec-15-5">15.5 Hard-Constraint Selection Matrix, Failure-Boundary Ledger, and 14 Zero-GPU Exercises</a></li>
 <li><a href="#sec-15-5-1">15.5.1 Five Real-World Acoustic Scenarios: Hard-Constraint Architecture Selection &amp; Failure Ledger</a></li>
@@ -532,11 +532,11 @@ window.MathJax = {
 <p>What happens when speech no longer comes from a close-talk microphone in a quiet studio, but instead from reverberant conference rooms, noisy streets, multi-talker cocktail parties, smart glasses, or open-fit hearing aids? This chapter answers how classical microphone array signal-processing front-ends must interface cleanly with neural audio codecs and omni-modal large language models.</p>
 <p>Together with our companion textbook <em>Microphone Array Signal Processing</em>, this volume forms a complete dual-book curriculum spanning <strong>physical acoustic front-ends $\to$ omni-modal intelligent backbones</strong>. In real deployments, teams often drop an off-the-shelf single-channel neural denoiser ahead of Whisper or a speech LLM, only to find that objective perceptual scores (PESQ, SI-SDR) climb while downstream word error rate (WER) gets worse than raw noisy audio.</p>
 <p>In another common failure, teams downmix four-channel Ambisonics recordings to mono before feeding them into a multimodal LLM. Regardless of model scale, three-dimensional azimuth and elevation perception immediately collapses to random guessing.</p>
-<p>This chapter progresses along five lines—<strong>array bridging &amp; SE-ASR mismatch $\to$ generative speech enhancement &amp; restoration $\to$ spatial audio LLMs, FOA, &amp; monaural microstructure sensing $\to$ spherical-harmonic rotation equivariance &amp; the hearing-aid latency wall $\to$ hard-constraint selection &amp; 14 zero-GPU exercises</strong>—anchoring physical intuition with tiny hand-worked examples before proving exact equations and failure boundaries.</p>
+<p>This chapter progresses along five lines—<strong>array bridging &amp; SE-ASR mismatch $\to$ generative speech enhancement &amp; restoration $\to$ spatial audio LLMs, FOA, &amp; monaural microstructure sensing $\to$ spherical-harmonic rotation equivariance &amp; the hearing-aid latency budget $\to$ hard-constraint selection &amp; 14 zero-GPU exercises</strong>—anchoring physical intuition with tiny hand-worked examples before proving exact equations and failure boundaries.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 2 STFT and Mel spectrograms, Chapter 3 neural audio codecs, Chapter 11 full-duplex echo and barge-in dynamics, and Chapter 12 real-time voice-agent latency budgets. The text follows a dual-track layout: <strong>§15.1–§15.3 and §15.5</strong> form the required core; on a first read you may skip [★★ Advanced] <strong>§15.4</strong>, which examines $\mathrm{SO}(3)$ rotation equivariance, the hearing-aid low-latency wall, and binaural masking.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter belongs to <strong>Gate 3</strong> and assumes familiarity with Chapter 2 STFT and Mel spectrograms, Chapter 3 neural audio codecs, Chapter 11 full-duplex echo and barge-in dynamics, and Chapter 12 real-time voice-agent latency budgets. The text follows a dual-track layout: <strong>§15.1–§15.3 and §15.5</strong> form the required core; on a first read you may skip [★★ Advanced] <strong>§15.4</strong>, which examines $\mathrm{SO}(3)$ rotation equivariance, the hearing-aid latency budget, and binaural masking.</p>
 <p><strong>Companion Code, Audio, &amp; Interactive Lab</strong>: All pure-NumPy, zero-GPU kernels reside in <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>, the 14 exercises run via <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>, eight stereo/binaural audition WAVs are generated by <a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a> (headphones strongly recommended), and zero-install browser exploration is paired with <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 (Panel B: FOA Azimuth Compass &amp; Mono-Collapse Live Audition)</strong></a>.</p>
-<p><strong>Chapter Scope &amp; Companion-Book Boundary</strong>: This chapter is the book's authoritative reference for <strong>generative speech enhancement and restoration</strong> (SELM, LLaSE-G1, UniSE, Miipher-2, UniPASE), <strong>spatial audio LLMs and FOA/AmbiX interfaces</strong> (Spatial-AST/BAT, Spatial-Omni, SING), and the <strong>hearing-aid <code>&lt;5 ms</code> acoustic latency wall and Semantic Hearing</strong>. Full derivations of classical microphone array algorithms belong to our companion textbook <em>Microphone Array Signal Processing</em>; higher-order $\mathrm{SO}(3)$ Wigner-D spherical-harmonic theory is placed in <a href="22_appendix-advanced-math.html#sec-22-4">Appendix C §22.4</a>.</p>
+<p><strong>Chapter Scope &amp; Companion-Book Boundary</strong>: This chapter is the book's authoritative reference for <strong>generative speech enhancement and restoration</strong> (SELM, LLaSE-G1, UniSE, Miipher-2, UniPASE), <strong>spatial audio LLMs and FOA/AmbiX interfaces</strong> (Spatial-AST/BAT, Spatial-Omni, SING), and <strong>hearing-aid latency budgets and Semantic Hearing</strong>. The illustrative inline budget is <code>≤5 ms</code>. Exactly 5 ms meets it. Shorter delays leave headroom. Full derivations of classical microphone array algorithms belong to our companion textbook <em>Microphone Array Signal Processing</em>; higher-order $\mathrm{SO}(3)$ Wigner-D spherical-harmonic theory is placed in <a href="22_appendix-advanced-math.html#sec-22-4">Appendix C §22.4</a>.</p>
 </blockquote>
 <h3 id="h3-chapter-highlights-quick-index-highl">Chapter Highlights Quick Index (Highlights → Equations / Figures / Experiments)</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Chapter Highlight / Equations)"><table>
@@ -568,7 +568,7 @@ window.MathJax = {
 <td><a href="#e15-07"><code>E15-07</code></a>–<a href="#e15-10"><code>E15-10</code></a></td>
 </tr>
 <tr>
-<td>FOA $\mathrm{SO}(3)$ Equivariance, <code>&lt;5 ms</code> Hearing-Aid Comb-Filtering Wall &amp; Semantic Hearing (<a href="#sec-15-4">§15.4</a>)</td>
+<td>FOA $\mathrm{SO}(3)$ Equivariance, Comb Filtering and the <code>≤5 ms</code> Example Budget &amp; Semantic Hearing (<a href="#sec-15-4">§15.4</a>)</td>
 <td><a class="eq-ref" href="#eq-15-20">Eq. (15-20)</a>–<a class="eq-ref" href="#eq-15-29">Eq. (15-29)</a></td>
 <td><a class="fig-ref" href="#fig-71">Fig. 71</a></td>
 <td><a href="#e15-11"><code>E15-11</code></a>–<a href="#e15-14"><code>E15-14</code></a></td>
@@ -708,7 +708,7 @@ window.MathJax = {
 <ol>
 <li><strong>Start with the top end-to-end tensor flow</strong>: <code>M=4</code> synchronized raw waveforms <code>(4, 16000)</code> must pass through linear MVDR beamforming into a phase-intact single channel <code>(1, 16000)</code> first, cross the artifact-control bridge (OA or generative SE), and only then enter the <code>12.5 Hz</code> neural encoder (<code>125</code> frames per <code>10 s</code>)—strictly enforcing "array before codec."</li>
 <li><strong>Follow the three vertical domains</strong>: ① <strong>Physics (blue left)</strong> runs AEC, WPE, and distortionless MVDR under a shared clock (the figure's steering vector <code>d(θ_0)</code> denotes our text's $\mathbf{a}_s$); ② <strong>Bridge (green center)</strong> resolves single-mic nonlinear SE artifacts via Path A (<a class="eq-ref" href="#eq-15-7">Eq. (15-7)</a> Observation Adding $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$ with mix-back $\omega = 1 - \alpha$) or Path B (generative SELM / UniSE / Miipher-2 restoration); ③ <strong>Omni-LLM Domain (purple right)</strong> feeds Whisper/AuT or Mimi/Qwen into Thinker-Talker and can send semantic feedback upstream.</li>
-<li><strong>Watch the bottom red-line alert</strong>: Inside open-fit hearing aids, even <code>10 ms</code> of delay slices dense comb-filter notches at the eardrum—the inline ear-canal path must stay strictly <code>&lt; 5 ms</code> (see <code>§15.4.2</code>).</li>
+<li><strong>Read the latency note at the bottom.</strong> With coherent direct and processed signals, a relative delay of <code>10 ms</code> produces spectral notches spaced <code>100 Hz</code> apart. Section 15.4.2 uses a <code>5 ms</code> budget to illustrate how to leave headroom in the inline path.</li>
 </ol>
 <p><strong>Section Failure Boundary</strong>: When microphones run on independent low-cost crystals with uncompensated sampling-rate offset (<code>&gt;50 ppm</code> SRO), or when array spacing exceeds half-wavelength at high frequencies ($d > \lambda/2$) creating spatial grating lobes, cross-channel phase coherence drifts apart within hundreds of milliseconds even before any neural codec runs. Always apply online SRO resampling (companion book Ch. 12) and bound high-frequency aperture accordingly.</p>
 </blockquote>
@@ -856,23 +856,23 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">ch15_01_noisy_reverb_input.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_01_noisy_reverb_input.wav" src="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;"><code>-15.31</code> / <code>-15.51</code></td>
+<td style="text-align: right;"><code>-15.32</code> / <code>-15.53</code></td>
 <td>Listen at <code>0.00–0.18 s</code> &amp; <code>3.04–3.20 s</code>: steady <code>+2 dB</code> café noise floor and $0.35\ \mathrm{s}$ reverb tail, while <code>0.18–3.04 s</code> vowel formants stay intact</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">ch15_02_aggressive_se_musical_noise.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_02_aggressive_se_musical_noise.wav" src="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">Use the WAV link above to download.</audio></td>
-<td style="text-align: right;"><code>-18.21</code> / <code>-18.52</code></td>
-<td>Listen at <code>0.58–0.64 s</code>, <code>1.56–1.68 s</code>, &amp; <code>3.04–3.20 s</code>: quieter floor, but harsh metallic "water-bubble" musical noise and consonant holes (target $\mathrm{SAR} = 3.31\ \mathrm{dB}$)</td>
+<td style="text-align: right;"><code>-18.205</code> / <code>-18.52</code></td>
+<td>Listen at <code>0.58–0.64 s</code>, <code>1.56–1.68 s</code>, &amp; <code>3.04–3.20 s</code>: quieter floor, but harsh metallic "water-bubble" musical noise and consonant holes (target $\mathrm{SAR} = 3.33\ \mathrm{dB}$)</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">ch15_03_observation_adding_balanced.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_03_observation_adding_balanced.wav" src="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;"><code>-17.29</code> / <code>-17.56</code></td>
-<td>Same gaps with <code>40%</code> raw mix-back ($\alpha = 0.60$): gentle background floor immediately fills spectral holes, lifting target $\mathrm{SAR}$ by <strong><code>+5.03 dB</code></strong> to <strong><code>8.33 dB</code></strong></td>
+<td>Same gaps with <code>40%</code> raw mix-back ($\alpha = 0.60$): gentle background floor immediately fills spectral holes, lifting target $\mathrm{SAR}$ by <strong><code>+5.03 dB</code></strong> to <strong><code>8.35 dB</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">ch15_04_generative_clean_recon.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_04_generative_clean_recon.wav" src="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">Use the WAV link above to download.</audio></td>
 <td style="text-align: right;"><code>-17.33</code> / <code>-17.33</code></td>
-<td>Full <code>0.00–3.20 s</code>: completely silent background with zero spectral holes, illustrating generative clean-manifold restoration's naturalness ceiling (see <code>§15.2</code>)</td>
+<td>The generator copies the dry synthetic reference before adding noise and reverb. This is the ideal target for §15.2. No enhancement model was run.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1355,7 +1355,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <hr />
 <h2 id="sec-15-4">15.4 [★★ Advanced] FOA Spherical-Harmonic $\mathrm{SO}(3)$ Rotation Equivariance and the Hearing-Aid <code>&lt;5 ms</code> Acoustic Latency Wall</h2>
 <p>This advanced section targets readers designing wearable spatial perception, AR/VR head-mounted omni systems, and clinical hearing-aid algorithms (first-time readers may skip ahead to §15.5).</p>
-<p>We examine two unforgiving physical laws: how Ambisonics spherical harmonics remain strictly equivariant under 3D head rotations in $\mathrm{SO}(3)$, and how direct ear-canal acoustic leakage erects audio engineering's strictest latency barrier—the <strong><code>&lt;5 ms</code> acoustic comb-filtering wall</strong>.</p>
+<p>How can $\mathrm{SO}(3)$ rotations keep the sound field aligned when the listener turns? How does processing delay change the spectrum when sound also reaches the ear directly? The <code>&lt;5 ms</code> target in the heading leaves headroom. The exercise accepts <code>≤5 ms</code>, including exactly 5 ms. This budget belongs to the engineering example.</p>
 <h3 id="sec-15-4-1">15.4.1 [★★ Advanced] $\mathrm{SO}(3)$ Wigner-D First-Order Rotation Equivariance and Head-Motion Stabilization</h3>
 <p>Wearers of smart glasses or headsets constantly nod, tilt, and turn their heads while speaking. If a spatial LLM remembers "the speaker on my left" directly in raw head-mounted microphone coordinates, a $45^\circ$ head turn to the left instantly moves that speaker to straight ahead, scrambling multi-turn speaker identity and spatial memory.</p>
 <p>Fortunately, AmbiX FOA forms an exact linear representation of the 3D rotation group $\mathrm{SO}(3)$. For any head rotation, left-multiplying the four audio channels by a $4 \times 4$ real orthogonal matrix derived from IMU orientation losslessly stabilizes the sound field back into world-locked coordinates—leaving total acoustic energy and diffuseness completely unchanged.</p>
@@ -1395,15 +1395,15 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong>Subsection Failure Boundary</strong>: <a class="eq-ref" href="#eq-15-21">Eq. (15-21)</a> assumes physically coincident FOA channels below the tetrahedral capsule's <strong>spatial aliasing frequency</strong>; a capsule of radius $r \approx 1.5\ \mathrm{cm}$ develops finite-difference errors above <code>4–5 kHz</code>. Furthermore, IMU-to-audio timestamp skew above <code>30–50 ms</code> creates lagging inverse rotations and directional smearing during rapid head turns.</p>
 </blockquote>
-<h3 id="sec-15-4-2">15.4.2 [★★ Advanced] The Open-Fit Hearing-Aid <code>&lt;5 ms</code> Acoustic Comb-Filtering Wall and Ultra-Low-Latency Neural SE</h3>
-<p>Chapters 11–12 consider the wait between turns. The <code>80 ms</code> Mimi hop in Chapter 3 measures the time between frames. <strong>Open-fit hearing aids</strong> and <strong>transparency-mode headphones</strong> also require attention to the relative delay between direct and processed sound at the eardrum. The following comb-filtering model motivates a processing budget of <code>&lt;5 ms</code> for this example.</p>
-<p>To eliminate the booming "occlusion effect" of one's own voice, most mild-to-moderate hearing aids use open domes or acoustic vents. Ambient sound therefore leaks directly through the vent to the eardrum with near-zero delay (<code>&lt; 0.1 ms</code>), while processed audio passing through mic, ADC, STFT framing, neural enhancement, DAC, and receiver arrives $\tau_p$ milliseconds later.</p>
-<p>These two coherent acoustic paths sum linearly at the eardrum. Every odd half-wavelength frequency cancels destructively, slicing dense, sharp spectral troughs across speech formants like the teeth of a steel comb—producing an unmistakable hollow "tin-can echo" and rapid listening fatigue.</p>
+<h3 id="sec-15-4-2">15.4.2 [★★ Advanced] Comb Filtering and Low-Latency Enhancement in Open-Fit Hearing Aids</h3>
+<p>Chapters 11–12 consider the wait between turns. The <code>80 ms</code> Mimi hop in Chapter 3 measures the time between frames. <strong>Open-fit hearing aids</strong> and <strong>transparency-mode headphones</strong> also require attention to the relative delay between direct and processed sound at the eardrum. A two-path model relates this delay to notch spacing.</p>
+<p>An open fitting lets ambient sound reach the eardrum directly through a vent. A second path passes through the microphone, converter, enhancement algorithm and receiver. Taking the direct path as our time reference, suppose the processed signal arrives $\tau_p$ seconds later.</p>
+<p>If the processed signal is a scaled, delayed copy, the paths interfere destructively at frequencies where the delay spans an odd number of half cycles. The cancellation can be partial or complete. The regularly spaced notches in the spectrum give comb filtering its name.</p>
 <p>Set direct leakage gain $g_d = 1.0$ and hearing-aid processed gain $g_p = 0.85$, and count interference notches inside the core speech band <code>[300, 4000] Hz</code>:</p>
 <ul>
-<li><strong>Typical short-frame neural SE ($\tau_p = 12.0\ \mathrm{ms}$)</strong>: First destructive notch falls at $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.012} = \mathbf{41.67\ \mathrm{Hz}}$ with spacing $\Delta f = \frac{1}{0.012} = \mathbf{83.33\ \mathrm{Hz}}$, slicing <strong><code>44</code> deep <code>21.82 dB</code> notches</strong> across <code>[300, 4000] Hz</code> and severing every vowel formant.</li>
-<li><strong>Psychoacoustic ceiling ($\tau_p = 5.0\ \mathrm{ms}$)</strong>: First notch sits at $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.005} = \mathbf{100.0\ \mathrm{Hz}}$ with spacing $\Delta f = \frac{1}{0.005} = \mathbf{200.0\ \mathrm{Hz}}$, pinning notches at <strong><code>100, 300, 500, 700, 900, …, 3900 Hz</code></strong>. That puts <strong><code>19</code> deep troughs</strong> in closed <code>[300, 4000] Hz</code> (<code>300 Hz</code> hits the left edge; <code>18</code> sit strictly inside <code>(300, 4000) Hz</code>), cutting across $F_1 / F_2 / F_3$ formants at the absolute limit of comfort.</li>
-<li><strong>Ultra-low-latency hearing-aid target ($\tau_p = 2.0\ \mathrm{ms}$)</strong>: First notch moves out to <strong><code>250.0 Hz</code></strong> with spacing <strong><code>500.0 Hz</code></strong>, leaving only <strong><code>7</code> broad ripples</strong> (<code>6</code> at typical <code>1.5 ms</code> hearing-aid DSP and <code>4</code> at <code>1.0 ms</code>), keeping coloration barely perceptible.</li>
+<li><strong>Typical short-frame neural SE ($\tau_p = 12.0\ \mathrm{ms}$)</strong>: First destructive notch falls at $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.012} = \mathbf{41.67\ \mathrm{Hz}}$ with spacing $\Delta f = \frac{1}{0.012} = \mathbf{83.33\ \mathrm{Hz}}$, slicing <strong><code>44</code> deep <code>21.82 dB</code> notches</strong> across <code>[300, 4000] Hz</code>.</li>
+<li><strong>Budget boundary ($\tau_p = 5.0\ \mathrm{ms}$)</strong>: First notch sits at $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.005} = \mathbf{100.0\ \mathrm{Hz}}$ with spacing $\Delta f = \frac{1}{0.005} = \mathbf{200.0\ \mathrm{Hz}}$, pinning notches at <strong><code>100, 300, 500, 700, 900, …, 3900 Hz</code></strong>. That puts <strong><code>19</code> deep troughs</strong> in closed <code>[300, 4000] Hz</code> (<code>300 Hz</code> hits the left edge; <code>18</code> sit strictly inside <code>(300, 4000) Hz</code>).</li>
+<li><strong>A design with headroom ($\tau_p = 2.0\ \mathrm{ms}$).</strong> The first notch lies at <code>250.0 Hz</code> and the spacing is <code>500.0 Hz</code>. The first in-band notch is at <code>750 Hz</code> and the last at <code>3750 Hz</code>, giving <code>7</code> notches.</li>
 </ul>
 <p>Superposing direct sound with a processed path delayed by $\tau_p$ seconds and scaled by $g_p$ forms a feedforward comb filter:</p>
 <p id="eq-15-25" class="equation-anchor">$$H_{\mathrm{comb}}(f; \tau_p) = g_d + g_p\,e^{-\mathrm{j} 2\pi f \tau_p}. \tag{15-25}$$</p>
@@ -1418,66 +1418,66 @@ f_{\mathrm{notch}, m} &= \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qqua
 D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}.
 \end{aligned} \tag{15-27}$$</p>
 <p>For $g_d=1.0$ and $g_p=0.85$, the ideal peak-to-valley depth is $20\log_{10}(1.85/0.15)=21.82\,\mathrm{dB}$. As the gains approach equality, the amplitude at a cancellation frequency approaches zero. The valley level tends to negative infinity while peak minus valley tends to positive infinity. Delay determines the frequency spacing between notches.</p>
-<p><strong>Why is <code>5 ms</code> ($\Delta f_{\mathrm{comb}} = 200\ \mathrm{Hz}$) the perceptual cliff?</strong> Across core speech frequencies <code>1–2 kHz</code>, the human auditory critical bandwidth (ERB) is roughly <code>130–240 Hz</code>. Once $\tau_p \gtrsim 5\text{–}10\ \mathrm{ms}$ shrinks notch spacing to $\Delta f_{\mathrm{comb}} \le \mathrm{ERB}$, multiple peaks and troughs fall inside single or adjacent critical bands, triggering harsh metallic coloration and a repetition pitch at $1/\tau_p$. At <code>1.5 ms</code> ($\Delta f = 667\ \mathrm{Hz}$), ripples remain far wider than an ERB and blend with natural room acoustics. Experiment <code>E15-12</code> audits six latency tiers:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Processing Delay / Representative Architecture)"><table>
+<p><strong>What happens at the budget boundary?</strong> As the delay increases from <code>5.000 ms</code> to <code>5.001 ms</code>, the notch at <code>300 Hz</code> moves to about <code>299.94 Hz</code>. The count falls from 19 to 18 even as the delay exceeds budget. The count alone cannot predict audibility. <a href="https://pubmed.ncbi.nlm.nih.gov/39668739/">Súsonnudóttir et al.</a> compared five delays in paired listening tests with a hearing-aid simulator. Delay preference varied with listeners’ spectral discrimination ability. We add <code>1.5 ms</code> to the five <code>E15-12</code> cases below.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Relative delay / Example)"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: right;">Processing Delay $\tau_p$</th>
-<th scope="col">Representative Architecture</th>
-<th scope="col" style="text-align: right;">First Notch $f_{\mathrm{notch},0}$ (Hz)</th>
-<th scope="col" style="text-align: right;">Notch Spacing $\Delta f$ (Hz)</th>
+<th scope="col" style="text-align: right;">Relative delay $\tau_p$</th>
+<th scope="col">Example</th>
+<th scope="col" style="text-align: right;">First notch (Hz)</th>
+<th scope="col" style="text-align: right;">Notch spacing (Hz)</th>
 <th scope="col" style="text-align: right;">Notches in <code>[300, 4000] Hz</code></th>
-<th scope="col">Passes <code>&lt;5 ms</code> Open-Fit Wall?</th>
+<th scope="col">Meets the <code>≤5 ms</code> example budget?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>1.0 ms</code></strong></td>
-<td>Ultra-low-latency minimum-phase hearing-aid DSP / RNN</td>
+<td>Short-delay DSP</td>
 <td style="text-align: right;"><code>500.00</code></td>
 <td style="text-align: right;"><code>1,000.00</code></td>
 <td style="text-align: right;"><strong><code>4</code></strong></td>
-<td>Yes (clinical ideal zone)</td>
+<td>Yes, 4 ms left</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>1.5 ms</code></strong></td>
-<td>Typical clinical digital hearing-aid path</td>
+<td>Additional plot example</td>
 <td style="text-align: right;"><code>333.33</code></td>
 <td style="text-align: right;"><code>666.67</code></td>
 <td style="text-align: right;"><strong><code>6</code></strong></td>
-<td>Yes (clinical ideal zone)</td>
+<td>Yes, 3.5 ms left</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>2.0 ms</code></strong></td>
-<td>Wearable low-latency neural hearing-aid front-end</td>
+<td>Low-latency wearable front end</td>
 <td style="text-align: right;"><code>250.00</code></td>
 <td style="text-align: right;"><code>500.00</code></td>
 <td style="text-align: right;"><strong><code>7</code></strong></td>
-<td>Yes (clinically acceptable)</td>
+<td>Yes, 3 ms left</td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>5.0 ms</code></td>
-<td>Psychoacoustic open-fit hearing-aid ceiling</td>
+<td>Exactly at budget</td>
 <td style="text-align: right;"><code>100.00</code></td>
 <td style="text-align: right;"><code>200.00</code></td>
 <td style="text-align: right;"><code>19</code> (<code>18</code> strictly interior)</td>
-<td>Borderline ceiling</td>
+<td>Yes, 0 ms left</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>12.0 ms</code></strong></td>
-<td>Standard short-frame STFT denoiser / 10 ms hop</td>
+<td>Short-frame STFT denoiser</td>
 <td style="text-align: right;"><code>41.67</code></td>
 <td style="text-align: right;"><code>83.33</code></td>
 <td style="text-align: right;"><strong><code>44</code></strong></td>
-<td><strong>No (severe hollow metallic coloration)</strong></td>
+<td>No, 7 ms over</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>80.0 ms</code></strong></td>
-<td>Mimi <code>12.5 Hz</code> streaming neural codec frame</td>
+<td>Wait for one Mimi hop</td>
 <td style="text-align: right;"><code>6.25</code></td>
 <td style="text-align: right;"><code>12.50</code></td>
 <td style="text-align: right;"><strong><code>296</code></strong></td>
-<td><strong>No (far beyond <code>20 ms</code> Haas echo limit)</strong></td>
+<td>No, 75 ms over</td>
 </tr>
 </tbody>
 </table></div>
@@ -1488,20 +1488,20 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li><strong>Low-latency networks.</strong> Mamba performed well at 20 ms in the study and lost accuracy as latency fell. Compare models at a fixed delay and measure processing time separately on the target device.</li>
 <li><strong>Design example.</strong> Keep low-latency beamforming and masking on the inline path. Run scene recognition and speaker selection separately. The slower model updates control parameters while the audio front-end continues processing.</li>
 </ol>
-<figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" title="Open full-size figure"><img alt="Figure 71: The Open-Fit Hearing-Aid &lt;5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies" src="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>Figure 71: The Open-Fit Hearing-Aid &lt;5 ms Acoustic Comb-Filtering Wall — Spectral Notch Density at 1/2/5/12 ms vs. Neural Codec Latencies</figcaption></figure>
+<figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" title="Open full-size figure"><img alt="Figure 71. Comb filtering in an open fitting. Notch density at 1, 2, 5 and 12 ms and example path delays" src="../figures_en/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>Figure 71. Comb filtering in an open fitting. Notch density at 1, 2, 5 and 12 ms and example path delays</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-71">Figure 71</a> Two-Step Walkthrough (<code>(a) → (b)</code> Comparing Single Comb Spectra Against the Full Audio Latency Ladder)</strong>:</p>
 <ol>
 <li><strong>Start with <code>(a)</code> on the left (Four Delay Tiers, Offset by <code>26 dB</code> Vertically for Clarity)</strong>: Every curve shares the exact same <strong><code>21.8 dB</code></strong> notch depth, yet as delay relaxes from top to bottom (<code>1 ms → 2 ms → 5 ms → 12 ms</code>), notches inside <code>[300, 4000] Hz</code> surge from <code>4 → 7 → 19</code> (<code>5 ms</code> lands right on the <code>300 Hz</code> edge, <code>18</code> strictly interior) up to <code>44</code>, turning gentle ripples into a dense sawtooth comb.</li>
-<li><strong>Move to <code>(b)</code> on the right (Log-Scale <code>&lt;5 ms</code> Physics Wall)</strong>: Only clinical <code>1.5 ms</code> hearing-aid DSP (<code>6</code> notches) sits inside the green <code>&lt;5 ms</code> safe zone. Beyond the dashed red wall, <code>12 ms</code> ultra-low-latency audio (<code>44</code> notches), <code>80 ms</code> Mimi / Qwen-12Hz, and <code>160 ms</code> <strong>ZipCodec</strong> (the ultra-low <code>6.25 Hz</code> frame-rate codec from Chapter 3) climb steeply into hundreds of notches—ruling out inline open-fit ear-canal use.</li>
+<li><strong>Read the logarithmic axis in panel (b).</strong> The green <code>&lt;5 ms</code> region leaves headroom. At the dashed red line, <code>5 ms</code> meets the example budget exactly. The <code>12 ms</code> processing delay and the <code>80 ms</code> and <code>160 ms</code> codec hops illustrate different time scales. Charge a full hop to the inline path only when that path actually waits for a complete frame.</li>
 </ol>
-<p><strong>🎧 Headphone A/B Audition (Group C — Lower Volume &amp; Wear Headphones)</strong>: <a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>, <code>16 kHz</code> stereo, fixed gain <code>0.6381</code>, L/R RMS <code>-16.68 dBFS</code>).</p>
+<p><strong>🎧 Headphone A/B Audition (Group C — Lower Volume &amp; Wear Headphones)</strong>: <a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">Use the WAV link above to download.</audio> (<code>3.20 s</code>, <code>16 kHz</code> stereo, fixed gain <code>0.6381</code>, L/R RMS <code>-16.79 dBFS</code>).</p>
 <ul>
-<li><strong>First half <code>[0.10, 1.42] s</code> (<code>12 ms</code> delay, <code>44</code> notches)</strong>: Three vowel syllables carry an unmistakable hollow "speaking inside a tin can" metallic coloration.</li>
-<li><strong>Gap <code>[1.42, 1.78] s</code></strong>. The preceding delayed signal extends into the start of the gap.</li>
-<li><strong>Second half <code>[1.78, 3.10] s</code></strong>. The <code>2 ms</code> delay gives 7 notches. Both clips synthesize the same vowel sequence, but pitch and phase differ. To isolate delay, process two copies of the same dry waveform.</li>
+<li><strong>First half <code>[0.10, 1.432] s</code> (<code>12 ms</code> delay, <code>44</code> notches)</strong>: Three vowel syllables carry an unmistakable hollow "speaking inside a tin can" metallic coloration.</li>
+<li><strong>Silence [1.432, 1.78) s</strong>. The first dry phrase ends at 1.42 s. Its 12 ms tail precedes 348 ms of silence.</li>
+<li><strong>Second half [1.78, 3.102) s</strong>. The same dry waveform repeats with the delayed copy still at gain 0.85. Only the delay changes from 12 ms to 2 ms, leaving seven notches in the speech band.</li>
 </ul>
-<p><strong>Subsection Failure Boundary</strong>: Sealed occluding ear tips attenuate external leakage ($g_d \ll g_p$, <code>&gt; 20 dB</code> isolation), weakening external comb filtering. However, bone-conducted self-voice still interferes with delayed processed speech at low frequencies ("own-voice comb coloration"), so even closed-fit hearing aids must generally cap end-to-end latency at <code>&lt;= 6–8 ms</code>.</p>
+<p><strong>Model boundary.</strong> <a class="eq-ref" href="#eq-15-27">Equation (15-27)</a> predicts regular notches for coherent paths with constant gains and a pure relative delay. If $g_d \ll g_p$, the peak-to-valley contrast approaches zero. Frequency-dependent gains or multiple reflections call for measuring the actual transfer function. Perceived coloration and distinct echoes require separate listening tests.</p>
 </blockquote>
 <h3 id="sec-15-4-3">15.4.3 [★★ Advanced] Semantic Hearing and Binaural Target Sound Extraction for Hearables</h3>
 <p>Beyond generic noise suppression, smart earbuds and hearing aids invite a uniquely multimodal interaction: <strong>programming the real-world acoustic scene with natural language or semantic categories</strong>—for instance, "keep only ambulance sirens and my companion's voice while muting traffic," while preserving each siren's natural 3D direction.</p>
@@ -1527,13 +1527,13 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <hr />
 <h2 id="sec-15-5">15.5 Hard-Constraint Selection Matrix, Failure-Boundary Ledger, and 14 Zero-GPU Exercises</h2>
 <h3 id="sec-15-5-1">15.5.1 Five Real-World Acoustic Scenarios: Hard-Constraint Architecture Selection &amp; Failure Ledger</h3>
-<p>In production engineering, diverse microphone geometries, latency walls, and LLM workloads prohibit ad-hoc stacking. Matching the deterministic hard-constraint router in experiment <code>E15-14</code>, the table below specifies the unique feasible front-end-to-omni architecture for five canonical deployments:</p>
+<p>Experiment <code>E15-14</code> applies a fixed priority order to select one front end per scenario. Start with the microphone layout, task and delay budget, then check whether the selected algorithm fits. Deployment also requires accounting for buffering, conversion and device processing time.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Deployment Scenario / Hardware &amp; Microphone Constraints)"><table>
 <thead>
 <tr>
 <th scope="col">Deployment Scenario</th>
 <th scope="col">Hardware &amp; Microphone Constraints</th>
-<th scope="col">Hard Latency Wall</th>
+<th scope="col">Scenario Budget</th>
 <th scope="col">Recommended Front-End + Omni Stack (<code>E15-14</code> ID)</th>
 <th scope="col">Non-Negotiable Red Line</th>
 </tr>
@@ -1541,10 +1541,10 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <tbody>
 <tr>
 <td><strong>1. Open-fit hearing aids / transparency earbuds</strong></td>
-<td>Binaural 2–4 mics, open/vented ear canal</td>
-<td><strong><code>&lt;= 2.0 ms</code></strong> (<code>&lt;5 ms</code> comb wall)</td>
-<td><code>ULTRA_LOW_LATENCY_HEARABLE</code>: Asymmetric STFT / min-phase causal net (<code>1.3 ms</code>) + shared binaural mask; LLM on slow side-channel only</td>
-<td>Never insert <code>20–80 ms</code> neural codecs inline into the direct ear-canal audio path</td>
+<td>Binaural, 2–4 mics, vented ear canal</td>
+<td>This scenario sets <code>2.0 ms</code>, tighter than §15.4.2</td>
+<td><code>ULTRA_LOW_LATENCY_HEARABLE</code> uses asymmetric STFT or a minimum-phase causal network and a shared binaural mask. Example algorithmic latency is <code>1.3 ms</code></td>
+<td>Account for the remaining <code>0.7 ms</code>. Avoid waiting for an entire codec frame inline</td>
 </tr>
 <tr>
 <td><strong>2. Far-field smart speakers / meeting rooms</strong></td>
@@ -1618,10 +1618,10 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <td>Check excitation in the notch bands and compare arrays under narrowband conditions</td>
 </tr>
 <tr>
-<td><strong>Open-fit hearing-aid neural SE</strong></td>
-<td>Total path group delay strictly <code>&lt;5 ms</code> (ideal <code>1–2 ms</code>)</td>
-<td>Allowing <code>12 ms</code> delay or <code>80 ms</code> codecs triggers vent-leakage comb interference carving <code>44–296</code> <code>21.8 dB</code> notches across <code>[300, 4000] Hz</code></td>
-<td>Use asymmetric STFT / minimum-phase causal nets (<code>0.3–1.3 ms</code>) + shared real binaural masks (Semantic Hearing)</td>
+<td><strong>Open-fit hearing-aid enhancement</strong></td>
+<td>§15.4.2 uses a <code>≤5 ms</code> relative-delay budget</td>
+<td>With path gains of 1 and 0.85, <code>12 ms</code> and <code>80 ms</code> produce 44 and 296 notches in <code>[300, 4000] Hz</code>, respectively. Both have 21.82 dB peak-to-valley contrast</td>
+<td>Test inline delay, frequency response and perception separately. Scene recognition can run off the inline path</td>
 </tr>
 </tbody>
 </table></div>
@@ -1631,7 +1631,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
 <ul>
-<li><strong>🎧 Quick Recap of All 8 Stereo Audition Clips (Headphones Recommended)</strong>: ① Enhancement &amp; OA 4-clip set (<code>§15.1.3</code>): <code>ch15_01</code> raw noisy $\to$ <code>ch15_02</code> watery artifacts $\to$ <code>ch15_03</code> OA remix recovery $\to$ <code>ch15_04</code> generative clean manifold; ② FOA binaural &amp; mono collapse 3-clip set (<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Panel B</strong></a>): <code>ch15_05</code> front-left <code>+45°</code> $\to$ <code>ch15_06</code> front-right <code>-45°</code> $\to$ <code>ch15_07</code> mono in-head collapse; ③ Hearing-aid comb-filter A/B (<code>§15.4.2</code>): <code>ch15_08</code> opening <code>12 ms</code> tin-can sound vs. closing <code>2 ms</code> transparent speech.</li>
+<li><strong>🎧 Quick Recap of All 8 Stereo Audition Clips (Headphones Recommended)</strong>: ① Enhancement &amp; OA 4-clip set (<code>§15.1.3</code>): <code>ch15_01</code> raw noisy $\to$ <code>ch15_02</code> watery artifacts $\to$ <code>ch15_03</code> OA remix recovery $\to$ <code>ch15_04</code> dry reference; ② FOA binaural &amp; mono collapse 3-clip set (<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html?lang=en"><strong>Lab 6 Panel B</strong></a>): <code>ch15_05</code> front-left <code>+45°</code> $\to$ <code>ch15_06</code> front-right <code>-45°</code> $\to$ <code>ch15_07</code> mono in-head collapse; ③ Comb-filter A/B (<code>§15.4.2</code>): <code>ch15_08</code> compares vowel timbre at <code>12 ms</code> and <code>2 ms</code> delay.</li>
 </ul>
 <h4 id="h4-four-tier-exercise-roadmap-recommend">Four-Tier Exercise Roadmap (Recommended Progression from Intuition to Frontier)</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Tier / Recommended Order &amp; IDs)"><table>
@@ -2025,8 +2025,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ol>
 </details>
 <p><a id="e15-12"></a></p>
-<h4 id="e15-12-heading">E15-12: ★ Open-Fit Hearing-Aid <code>&lt;5 ms</code> Acoustic Comb-Filtering Wall</h4>
-<p><strong>Problem</strong>: Under the open-fit feedforward superposition model Eqs. <a class="eq-ref" href="#eq-15-25">(15-25)</a>–<a class="eq-ref" href="#eq-15-27">(15-27)</a> with direct leakage gain $g_d = 1.0$ and processed gain $g_p = 0.85$, compute by hand across $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ the first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, exact count of notches in closed $[300, 4000]\,\mathrm{Hz}$, and peak-to-valley depth $D_{\mathrm{p2v}}$, and classify which delays breach the <code>5 ms</code> wall.</p>
+<h4 id="e15-12-heading">E15-12: ★ Open-Fit Comb Filtering and a 5 ms Example Budget</h4>
+<p><strong>Problem</strong>: Under the open-fit feedforward superposition model Eqs. <a class="eq-ref" href="#eq-15-25">(15-25)</a>–<a class="eq-ref" href="#eq-15-27">(15-27)</a> with direct leakage gain $g_d = 1.0$ and processed gain $g_p = 0.85$, for relative delays $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$, calculate the first notch $f_{\mathrm{notch},0}$, notch spacing $\Delta f$, exact count of notches in closed $[300, 4000]\,\mathrm{Hz}$, and peak-to-valley depth $D_{\mathrm{p2v}}$, and identify which delays meet the <code>≤5 ms</code> example budget.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
@@ -2043,15 +2043,15 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ol start="2">
-<li><strong>Safe Zone Inside the Wall ($\tau_p \le 5\,\mathrm{ms}$)</strong>:<ul>
-<li><strong><code>1 ms</code></strong>: $f_0 = 500\,\mathrm{Hz}$, $\Delta f = 1000\,\mathrm{Hz}$, notches at <code>500, 1500, 2500, 3500 Hz</code> → <strong><code>4</code></strong> notches (crisp);</li>
-<li><strong><code>2 ms</code></strong>: $f_0 = 250\,\mathrm{Hz}$, $\Delta f = 500\,\mathrm{Hz}$, notches at <code>750, 1250, …, 3750 Hz</code> → <strong><code>7</code></strong> notches (safe);</li>
-<li><strong><code>5 ms</code> (Ceiling)</strong>: $f_0 = 100\,\mathrm{Hz}$, $\Delta f = 200\,\mathrm{Hz}$, notches at <code>300, 500, …, 3900 Hz</code> → <strong><code>19</code></strong> notches in closed <code>[300, 4000] Hz</code> (<code>300 Hz</code> sits on the boundary, leaving <code>18</code> strictly interior to <code>(300, 4000) Hz</code>).</li>
+<li><strong>Within budget ($\tau_p \le 5\,\mathrm{ms}$)</strong>:<ul>
+<li><strong><code>1 ms</code></strong>: $f_0 = 500\,\mathrm{Hz}$, $\Delta f = 1000\,\mathrm{Hz}$, notches at <code>500, 1500, 2500, 3500 Hz</code> → <strong><code>4</code></strong> notches, with 4 ms left;</li>
+<li><strong><code>2 ms</code></strong>: $f_0 = 250\,\mathrm{Hz}$, $\Delta f = 500\,\mathrm{Hz}$, notches at <code>750, 1250, …, 3750 Hz</code> → <strong><code>7</code></strong> notches, with 3 ms left;</li>
+<li><strong><code>5 ms</code> (exactly at budget, no headroom)</strong>: $f_0 = 100\,\mathrm{Hz}$, $\Delta f = 200\,\mathrm{Hz}$, notches at <code>300, 500, …, 3900 Hz</code> → <strong><code>19</code></strong> notches in closed <code>[300, 4000] Hz</code> (<code>300 Hz</code> sits on the boundary, leaving <code>18</code> strictly interior to <code>(300, 4000) Hz</code>).</li>
 </ul>
 </li>
-<li><strong>Beyond the Wall ($\tau_p > 5\,\mathrm{ms}$)</strong>:<ul>
-<li><strong><code>12 ms</code></strong>: $f_0 = 41.67\,\mathrm{Hz}$, $\Delta f = 83.33\,\mathrm{Hz}$ → <strong><code>44</code></strong> dense trenches (hollow metallic coloration, hear <code>ch15_08</code>);</li>
-<li><strong><code>80 ms</code> (Mimi single frame)</strong>: $f_0 = 6.25\,\mathrm{Hz}$, $\Delta f = 12.50\,\mathrm{Hz}$ → <strong><code>296</code></strong> notches while also breaching the <code>20 ms</code> Haas echo limit. Open-fit hearing aids must keep inline audio in <code>1–2 ms</code> causal front-ends and relegate LLMs to a slow side-channel.</li>
+<li><strong>Over budget ($\tau_p > 5\,\mathrm{ms}$)</strong>:<ul>
+<li><strong><code>12 ms</code></strong>: $f_0 = 41.67\,\mathrm{Hz}$, $\Delta f = 83.33\,\mathrm{Hz}$ → <strong><code>44</code></strong> notches. Compare the first half of <code>ch15_08</code>;</li>
+<li><strong><code>80 ms</code></strong>. $f_0 = 6.25\,\mathrm{Hz}$ and $\Delta f = 12.50\,\mathrm{Hz}$ give <strong><code>296</code></strong> notches. The program also flags relative delays of <code>20 ms</code> or more. That time check cannot determine whether a listener hears a separate echo.</li>
 </ul>
 </li>
 </ol>
@@ -2082,21 +2082,21 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <p><a id="e15-14"></a></p>
 <h4 id="e15-14-heading">E15-14: Hard-Constraint Front-End-to-Omni Routing Across Five Real Scenarios</h4>
-<p><strong>Problem</strong>: Following §15.5.1's hard constraints and <code>select_frontend_omni_stack</code>'s 6-level routing priority—① open-fit ear canal or $\le 5\,\mathrm{ms}$ $\to$ <code>1.3 ms</code> hearable stack; ② offline cleaning $\to$ <code>0.0 ms</code> Miipher-2; ③ $\ge 4$ mics + spatial $\to$ <code>20 ms</code> spatial stack; ④ 1 mic + spatial $\to$ <code>30 ms</code> SING; ⑤ $\ge 2$ mics fallback $\to$ <code>24.0 ms</code> <code>LINEAR_ARRAY_PLUS_OA_OMNI</code>; ⑥ 1 mic real-time non-spatial fallback $\to$ <code>32 ms</code> continuous SE+OA—assign the unique feasible stack ID and algorithmic latency for each scenario:</p>
+<p><strong>Problem</strong>: Following §15.5.1's hard constraints and <code>select_frontend_omni_stack</code>'s 6-level routing priority—① open-fit ear canal or $\le 5\,\mathrm{ms}$ $\to$ <code>1.3 ms</code> hearable stack; ② offline cleaning $\to$ <code>0.0 ms</code> Miipher-2; ③ $\ge 4$ mics + spatial $\to$ <code>20 ms</code> spatial stack; ④ 1 mic + spatial $\to$ <code>30 ms</code> SING; ⑤ $\ge 2$ mics fallback $\to$ <code>24.0 ms</code> <code>LINEAR_ARRAY_PLUS_OA_OMNI</code>; ⑥ 1 mic real-time non-spatial fallback $\to$ <code>32 ms</code> continuous SE+OA—report the selected stack ID and algorithmic latency for each scenario:</p>
 <ul>
 <li>(1) Open-fit hearing aid (<code>2.0 ms</code> budget, 2 mics, spatial); (2) far-field conference room (<code>40 ms</code>, 4 mics, spatial); (3) single-mic wearable glasses (<code>50 ms</code>, 1 mic, spatial); (4) hands-free smartphone full-duplex agent (<code>40 ms</code>, 1 mic, non-spatial); (5) million-hour offline corpus cleaning.</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Match each scenario's three hard inputs (latency budget, microphone count, and open-fit / spatial / offline flags), and verify not only the stack ID but also feasibility ($\text{algorithmic latency} \le \text{budget}$, with open-fit hearing aids requiring <code>budget &gt;= 1.5 ms</code>).</li>
+<li>Select a branch using microphone count, task flags and budget. For the low-latency branch, the selector requires a budget of at least <code>1.5 ms</code> for the <code>1.3 ms</code> algorithm, leaving at least <code>0.2 ms</code>. This rule applies to the exercise.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
-<p>All five scenarios pass hard-constraint feasibility with a unique valid stack:</p>
+<p>For these five inputs, each selected stack passes its scenario’s budget check.</p>
 <ol>
-<li><strong>Open-fit hearing aid</strong> (<code>2.0 ms</code>, 2 mics, open-fit): <strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong> (<strong><code>1.3 ms</code></strong> $\le 2.0\,\mathrm{ms}$, feasible)—asymmetric STFT causal network + shared binaural mask staying under the <code>5 ms</code> comb wall.</li>
+<li><strong>Open-fit hearing aid</strong> (<code>2.0 ms</code>, 2 mics, open-fit): <strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong> (<strong><code>1.3 ms</code></strong> $\le 2.0\,\mathrm{ms}$, feasible)—asymmetric STFT causal network + shared binaural mask with <code>0.7 ms</code> left in this <code>2.0 ms</code> budget.</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2166,7 +2166,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="Chapter Pagination"><a href="14_evaluation-benchmarks-selection.html">← Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a><a href="16_continuous-and-diffusion-audio-lm.html">Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

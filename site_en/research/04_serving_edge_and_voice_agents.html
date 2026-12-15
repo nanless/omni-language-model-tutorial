@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -804,15 +804,15 @@ cmake --build build --target llama-omni-cli --target llama-omni-server --target 
 <h2 id="sec-4">4. <code>Gander</code> Source &amp; 2026 Neural Full-Duplex / Speculative Listening Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>Running multi-step coding or external API calls inside an end-to-end speech model stalls its listening loop, while pure cascades lack native barge-in reflexes. <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent"><code>Omni-Interaction-Gander/Omni-Interaction-Agent</code></a> (Apache-2.0, <code>arXiv:2609.08977</code>) implements the clearest open <strong>Cerebellum–Cerebrum split</strong> across <code>minicpm_ft/mcpmft/</code> (streaming cerebellum) and <code>gander_runtime/gander_runtime/</code> (26-module orchestration runtime).</p>
 <h3 id="sec-4-1">4.1 1-Second Causal Cerebellum &amp; Detached Thinker–Talker (<code>[A-Source Verified]</code>)</h3>
-<p>Built atop <code>MiniCPM-o 4.5</code>, <code>minicpm_ft/mcpmft/</code> flattens real-time AV perception and dialogue control into strict 1-second causal units:</p>
+<p>The <a href="https://github.com/Omni-Interaction-Gander/Omni-Interaction-Agent/blob/847ad12f7c6d4d0f1768fcd5b89a9628576d5f24/README.md#L88-L106">release README</a> describes the one-second units used by <code>minicpm_ft/mcpmft/</code>, built on <code>MiniCPM-o 4.5</code>. The <a href="https://arxiv.org/html/2609.08977v3">paper’s §§3.2.1 and 3.3.2</a> and the Chapter 12 teaching kernel use three control values, wrap tool calls in special tokens and let text length $N_t$ vary by chunk, including zero. The release uses the following conventions.</p>
 <ol>
 <li><strong>1-second causal input</strong>: Concatenate 1 s video frame, 1 s audio chunk, and optional active task context.</li>
 <li><strong>Control-first token</strong>: Emit the gating primitive first (<code>listen</code>, <code>speak</code>, <code>interrupt</code>, or <code>tool</code>).</li>
-<li><strong>Conditional payload</strong>: Follow with spoken text (8 tok/s) or a structured three-primitive tool call.</li>
+<li><strong>Conditional payload.</strong> A <code>speak</code> unit aligns eight text tokens with 50 S3 speech tokens. A <code>tool</code> unit carries a structured task operation.</li>
 </ol>
 <ul>
-<li><strong>Control-first decoding</strong>: Predicts one of four action primitives (<code>listen</code>, <code>speak</code>, <code>interrupt</code>, <code>tool</code>) before generating spoken words or tool calls, sharply cutting state confusion during overlap.</li>
-<li><strong>Two-stage decoupled deployment (<code>detached_talker.py</code>, <code>freeze.py</code>, <code>s3_target.py</code>)</strong>: Stage 1 trains only the LLM and audio projector (freezing vision, Resampler, and TTS) with <strong>1.5× cross-entropy weighting</strong> on control tokens, emitting <strong>8 text tokens/s</strong>. Stage 2 freezes Thinker and trains the TTS projector/decoder to emit <strong>50 S3 speech tokens/s</strong> (strict <strong>8:50 alignment</strong>) into causal Token2Wav. Production runs on <strong>3 isolated GPUs</strong>—GPU 0 Thinker, GPU 1 detached Talker, GPU 2 managed <code>faster-whisper-large-v3</code>—so perception never blocks on synthesis.</li>
+<li><strong>Control-first decoding.</strong> Count <code>tool</code> as a control value when inspecting a release trace. For the Chapter 12 exercise, count only <code>listen</code>, <code>speak</code> and <code>interrupt</code>, and record tool calls separately.</li>
+<li><strong>Two-stage training and deployment (<code>detached_talker.py</code>, <code>freeze.py</code>, <code>s3_target.py</code>).</strong> Train the LLM and audio projector first, weighting the interaction-control loss by <strong>1.5</strong>. Then freeze the Thinker and train the TTS projector and decoder on aligned S3 targets. The release template assigns GPU 0 to the Thinker, GPU 1 to the detached Talker and GPU 2 to managed <code>faster-whisper-large-v3</code> ASR.</li>
 <li><strong>Zero-external-memory task slate (<code>context_slate</code>)</strong>: Retains up to <strong>128 history units</strong> and <strong>1,500 prior context tokens</strong> (16,384-token training filter without truncation), maintaining active background task summaries directly on the live context slate without calling an external memory LM.</li>
 </ul>
 <h3 id="sec-4-2">4.2 Three-Primitive Forebrain Contract, <code>TaskLedger</code> Fencing Anatomy &amp; Stdio MCP (<code>[A-Source Verified]</code>)</h3>
@@ -847,7 +847,7 @@ class TaskLedgerAnatomy:
             return None  # STALE_EVENT_DROPPED
         return spoken_text
 </code></pre>
-<p>In production, <code>TaskLedger</code> guards delivery not only with <code>generation</code> equality, but also with missing-key and terminal tombstone checks (<code>status != "running"</code>) so late callbacks from cancelled or resolved tasks can never leak into live speech.</p>
+<p>This sketch checks the main generation only. Also check the task key and terminal state before delivery. In Chapter 12’s teaching <code>GanderTaskLedger</code>, save the generation at dispatch. After a redirect, call <code>request_permission(tid, prompt, run_generation=event_gen)</code> with that saved value. Missing and stale generations both fail. Pass the returned ID to <code>task_resolve</code> as <code>request_id</code>.</p>
 <p>Responsibilities across the 26 Python runtime modules split cleanly as follows:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Source Module / Verified Scale &amp; Key Classes)"><table>
 <thead>
@@ -1405,7 +1405,7 @@ async function bindAecSafePlayback(audioCtx, workletOutNode) {
 <li><strong>Dual-Agent Speculative Voice RAG (<code>VoiceAgentRAG</code>, <code>arXiv:2603.02206</code>)</strong>. The background <em>Slow Thinker</em> predicts follow-up topics and prefetches chunks. The foreground <em>Fast Talker</em> checks the semantic cache. A hit bypasses the vector store. A miss triggers a synchronous search and a cache update.</li>
 <li><strong>ASR-Free Native Audio RAG (<code>WavRAG</code> <code>arXiv:2502.14727</code> / <code>SpeechRAG</code> <code>arXiv:2412.16500</code>)</strong>: <code>SpeechRAG</code> aligns speech embeddings directly to a frozen LLM retriever, while <code>WavRAG</code> introduces <code>WavRetriever</code> to embed raw audio into shared retrieval space without ASR latency or transcription-error cascades (<code>Step-Audio 2</code> <code>arXiv:2507.16632</code> likewise integrates native audio RAG and timbre search).</li>
 </ul>
-<p><strong>Tier 1/2 State-Machine Regression QA Fixture (Full 4-Tier QA Pyramid &amp; Stereo Forensics in Chapter 12 <code>§12.5.2</code>)</strong>: Save the script below as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to regress three production invariants at once—backchannel continuity, millisecond barge-in truncation, and generation fencing against stale MCP tool callbacks:</p>
+<p><strong>Tier 1/2 state-machine regression fixture</strong> (see Chapter 12 <code>§12.5.2</code> for all four tiers and stereo checks). Save the script as <code>test_duplex_qa.py</code> and run <code>pytest -q test_duplex_qa.py</code> to check backchannel continuity, playback truncation and stale callbacks. Deliver each barge-in once. Deduplicate retries by event ID before calling the controller or one interruption will advance the generation twice.</p>
 <pre><code class="language-python"># Isolated QA fixture: explicit state-machine check for backchannel, barge-in truncation &amp; generation fencing
 import pytest
 
@@ -1460,7 +1460,7 @@ async def test_barge_in_backchannel_and_generation_fence():
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 251-Repo Licenses · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1952,7 +1952,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>8</strong> chunk-interleaved duplex tasks; EN</td>
 <td style="text-align: left;">Chunk-level speedup, decoding delay (ms), and max real-time lag under silence pre-drafting</td>
 <td style="text-align: left;">Open research</td>
-<td style="text-align: left;">Validates <code>Speculative Listening</code> (2.6–2.8x speak speedup, 23.4x tool speedup, -73% delay)</td>
+<td style="text-align: left;">Four models averaged 2.6–2.8× speedups for speech chunks. Tool-call chunks reached up to 23.4×. Decoding delay before response onset fell by 73% on average.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B43</strong></td>
@@ -2589,7 +2589,7 @@ window.MathJax = {
 <li><strong><code>DuplexSLA</code> (<code>arXiv:2605.20755</code>)</strong>: Single ~7B LLM backbone running a <strong>160 ms shared-clock 3-channel formulation</strong> (continuous user audio, discrete assistant audio, and a $\le 10$ tokens/chunk text action channel with zero external VAD). On 2,100-case <code>DuplexSLA-Bench</code>, achieves <strong><code>85.56%</code></strong> live tool accuracy at <strong><code>0.64 s</code></strong> latency (<strong>4.3x faster</strong> than cascaded <code>2.77 s</code>) and <strong><code>98.33%</code></strong> backchannel accuracy.</li>
 <li><strong><code>AdaptDuplex</code> (<code>arXiv:2609.29217</code>)</strong>: Adds explicit duplex protocol tokens to open-weight <code>Qwen3-Omni</code>, enabling <strong>training-free runtime logit-bias control</strong> along the latency-interruption frontier. Reaches <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong> on FDB v1 interruption and <strong><code>69.6–72.9</code></strong> Final score on bilingual human <code>HumDial-FDBench</code>.</li>
 <li><strong><code>Self-Listening</code> (<code>arXiv:2609.05592</code>)</strong>: Feeds <strong>only the actually played output waveform</strong> back into the speech input stream on a playback-causal timeline, closing the neural asynchronous-playback anchoring gap. Lifts <code>AnchorSpeech</code> post-barge-in accuracy from <strong><code>7.8%</code> to <code>73.0%</code></strong> (+65.2 pp), beating <code>GPT-Realtime-2.1</code> by &gt;29 pp.</li>
-<li><strong><code>Speculative Listening</code> (<code>arXiv:2611.06982</code>)</strong>: Audits the "Silence Hypothesis" in chunk-interleaved duplex SLMs: <strong><code>95.3%</code></strong> of incoming chunks leave target outputs unchanged, and <strong><code>88%</code></strong> of divergences appear on the very first token. Training-free lossless silence pre-drafting plus a cross-chunk hypothesis pool delivers <strong><code>2.6x–2.8x</code></strong> speak speedup, up to <strong><code>23.4x</code></strong> tool-call speedup, and <strong><code>-73%</code></strong> decoding delay (74–241 ms) on <code>TickTock-Bench</code>.</li>
+<li><strong><code>Speculative Listening</code> (<code>arXiv:2611.06982</code>)</strong>. Pooled across four models, <strong><code>95.3%</code></strong> of chunks gave identical token sequences when silence replaced the incoming audio. Of the divergences, <strong><code>88%</code></strong> began at the first token. The system drafts chunks during idle time under a silence hypothesis and verifies them when audio arrives. <a href="https://arxiv.org/html/2611.06982v1">Table 5</a> reports a 73% average reduction in decoding delay before response onset, to 74–241 ms. See B42 for chunk speedups.</li>
 <li><strong><code>Ava Zero</code> ($\tau^3$-Voice Split Reconciliation &amp; Modular Evidence)</strong>: Built by Avartha as a specialized modular voice agent (<strong><code>Qwen-ASR</code> + <code>DeepSeek-V4.1-Flash</code> + <code>Fish Audio</code> TTS</strong>), showing that tightly orchestrated modular stacks can surpass monolithic S2S APIs on policy-strict enterprise tool chains. Official splits reconcile cleanly: <strong><code>91.0%</code></strong> on the <strong>English 3-domain standard split</strong> (Retail 83.3 / Airline 94.0 / Telecom 95.6) vs <strong><code>86.0%</code></strong> on the <strong>6-language multilingual split</strong>.</li>
 </ol>
 <h3 id="sec-2-3">2.3 Core Like-for-Like SOTA Matrices (<code>reports/snapshots/2026-12.json</code>)</h3>
@@ -2769,12 +2769,12 @@ window.MathJax = {
 <td style="text-align: center;">— (Apache-2.0)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mimi (16 / 8 / 6-cb)</strong> (Causal)</td>
+<td style="text-align: left;"><strong>Mimi (16 / 8 / 6 codebooks)</strong> (causal)</td>
 <td style="text-align: center;">12.5 Hz / 2.20 · 1.10 · 0.83 kbps</td>
-<td style="text-align: center;">2.88 / 2.26 / 1.99</td>
-<td style="text-align: center;">0.94 / 0.90 / 0.89</td>
-<td style="text-align: center;">3.87·3.50·3.43 / 0.87·0.70·—</td>
-<td style="text-align: center;">— / 6.91 / — (CC-BY-4.0)</td>
+<td style="text-align: center;">2.88 / 2.25 / 1.99</td>
+<td style="text-align: center;">0.94 / 0.91 / 0.89</td>
+<td style="text-align: center;">3.87·3.56·3.43 / 0.87·0.73·—</td>
+<td style="text-align: center;">8-codebook retest in <a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a>, HuBERT-Large WER 2.96%. The historical 6.91% remains unverified. CC-BY-4.0</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0 (FSQ 65536)</strong> (Non-causal)</td>
@@ -2829,7 +2829,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>82.2</strong> / 80.0</td>
 <td style="text-align: center;"><strong>93.1</strong> / —</td>
 <td style="text-align: center;">62.8</td>
-<td style="text-align: center;">84.68 (1,175 valid responses to 1,197 items)</td>
+<td style="text-align: center;">84.68 (<a href="https://lliar-liar.github.io/Daily-Omni/">1,175 valid responses to 1,197 items</a>, with 13 excluded by request-size limits and 9 by filtering)</td>
 <td style="text-align: left;">83.7 (w/ audio); MMSU 82.8</td>
 </tr>
 <tr>
@@ -3367,7 +3367,7 @@ window.MathJax = {
 <hr />
 <h2 id="sec-4">4. Forensic Citation Errata &amp; Permanent CI Denylist Ledger (<code>[B-Official Docs &amp; Paper]</code>)</h2>
 <p>This edition indexes 892 active arXiv IDs. The <a href="../../scripts/book_manifest.json">manifest</a> separately tracks 21 excluded IDs and six retired names, discussed in §4.3. Match the revision before checking whether a passage supports a particular claim.</p>
-<p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <a href="../../scripts/quality_check.py"><code>scripts/quality_check.py</code></a> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
+<p>All 21 denylisted IDs and 6 retired/phantom acronyms are quarantined inside the fenced JSON block in §4.3 so <code>scripts/quality_check.py</code> and <a href="../../scripts/style_lint.py"><code>scripts/style_lint.py</code></a> enforce zero prose leakage.</p>
 <h3 id="sec-4-1">4.1 High-Confusion arXiv IDs, Mis-Mapped Papers &amp; Canonical Benchmark Names</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Target / Verified Canonical Citation / Name)"><table>
 <thead>
@@ -3608,7 +3608,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

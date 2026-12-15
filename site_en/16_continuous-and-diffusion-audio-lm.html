@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 16: Extension II — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -617,7 +617,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p>Without adding a single LLM step or multi-codebook delay, one 32-dim continuous latent vector already carries $1.211\times$ the capacity of 8-codebook RVQ while keeping end-to-end differentiable manifold geometry intact.</p>
 <blockquote>
 <p><strong>🎧 Listening exercise 16-A. Continuous trajectory and coarse quantization with added buzz (shared gain <code>1.3255</code>, lower the volume first)</strong></p>
-<p>Both $2.56\ \mathrm{s}$ clips start from the same five-vowel trajectory. The second selects a coarse code every <code>80 ms</code>. Consecutive selections can repeat. To make the buzz audible, the synthesizer also rounds waveform amplitudes and mixes in the 26th and 31st harmonics. The audible difference includes these effects, so the pair cannot isolate bitrate alone.</p>
+<p>Both 2.56 s clips use the same five-vowel trajectory. The second selects a coarse code every 80 ms, then adds waveform rounding and harmonics 26 and 31. The generator’s <code>quantization_controls()</code> isolates both factors at the same export gain. Log-Mel RMSE relative to the reference is 1.7423 for coarse quantization alone, 5.2901 for added distortion alone and 5.4270 for both.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Audition Clip / Key Timestamps &amp; Listening Cue)"><table>
 <thead>
 <tr>
@@ -2092,7 +2092,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="Chapter Pagination"><a href="15_spatial-array-enhancement-bridge.html">← Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a><a href="17_safety-watermarking-privacy.html">Chapter 17: Extension III — Safety, Forgery Localization, Watermarking &amp; Privacy →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

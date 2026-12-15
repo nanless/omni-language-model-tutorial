@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -997,12 +997,18 @@ $$</p>
 </table></div>
 <p><strong>Worked calculation</strong>. The exercise requires all six sources to pass before mixing them directly. The assumed filters retain <code>360 + 108.3 × 0.78 = 444.474 h</code> of <code>127,922.3 h</code>, or <code>0.35%</code>, leaving <code>127,477.826 h</code> isolated. With <code>960 h</code> of LibriSpeech in <code>E09-04</code>, the corresponding figures are <code>1,044.474 h</code> of <code>128,522.3 h</code>, or <code>0.81%</code>.</p>
 <blockquote>
-<p><strong>Start with candidate splits for each intended use</strong></p>
 <p>Check authorization for each candidate split before ingestion. Three starting points follow. (1) <strong>English &amp; long context</strong>: <code>LibriHeavy</code> (CC-BY-4.0) or <code>LibriSpeech train-960</code> (CC-BY-4.0); (2) <strong>Multilingual spontaneous speech</strong>: path-filtered <code>Emilia-YODAS/</code> (CC-BY-4.0) + <code>Mozilla Common Voice</code> (CC0-1.0) + <code>Granary</code> (CC-BY-4.0); (3) <strong>Spoken SFT &amp; style</strong>: <code>UltraVoice</code> (MIT) + <code>VoiceAssistant-400K</code> (Apache-2.0). Note that <code>DuplexChat</code> distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like <code>AudioSet</code>); reserve <code>Emilia2</code>, <code>WenetSpeech</code>, <code>AudioSkills-XL</code>, and <code>Seamless Interaction</code> strictly for non-commercial academic experiments.</p>
 </blockquote>
-<hr />
 <h2 id="sec-9-3">9.3 End-to-End Wild Audio Curation Funnel &amp; Streaming Packing</h2>
-<p>Studio read-speech corpora cannot generalize across wild podcasts, noisy vehicles, or overlapping interruptions. Modern speech foundation models rely equally on <strong>automated wild-audio curation funnels</strong> and <strong>zero-waste streaming data loaders</strong>.</p>
+<blockquote>
+<ul>
+<li><strong>Clipping rate</strong>. Divide the number of samples at either amplitude limit by the sample count. Lower is better. Hold evaluation settings fixed as in <a href="14_evaluation-benchmarks-selection.html#sec-14-2">Chapter 14 §14.2</a>.</li>
+<li><strong>Overlap rate</strong>. Divide simultaneous speech duration by clip duration. Prefer lower values when collecting single-speaker speech.</li>
+<li><strong>Signal-to-noise ratio (SNR)</strong>. Divide signal power by noise power and multiply its base-10 logarithm by 10. Higher is better in the same measurement window, in dB.</li>
+<li><strong>DNSMOS and UTMOS</strong>. Higher scores predict better quality within the same model and version. DNSMOS OVRL predicts overall quality. Verify these proxies with human blind listening.</li>
+<li><strong>Word error rate (WER)</strong>. Normalize both transcripts consistently, then divide substitutions plus deletions plus insertions by the reference word count. Lower is better. Disagreement between recognizers alone cannot establish WER.</li>
+</ul>
+</blockquote>
 <h3 id="sec-9-3-1">9.3.1 Six-Stage Wild-Audio Curation Architecture</h3>
 <p>Raw web podcasts, interviews, and videos mix background music, multi-speaker crosstalk, street noise, corrupted containers, and transcription hallucination loops. Open-sourced in Amphion, <strong>Emilia-Pipe</strong> (<code>arXiv:2407.05361</code>) and its long-form successor <strong>Emilia2</strong> (<code>arXiv:2611.13614</code>) established the canonical six-stage industrial funnel:</p>
 <ol>
@@ -1013,7 +1019,7 @@ $$</p>
 <li><strong>Reference-Free Acoustic Quality Gates (<code>S5</code>)</strong>: Score perceptual clarity using <strong>DNSMOS</strong> (Reddy et al., <code>arXiv:2010.15258</code>; P.835 <code>arXiv:2110.01763</code>) and <strong>UTMOS</strong> (Saeki et al., <code>arXiv:2204.02152</code>) paired with SNR thresholds, typically cutting pretraining at <strong><code>DNSMOS OVRL &gt;= 3.0</code></strong> and <strong><code>SNR &gt;= 10–15 dB</code></strong>.</li>
 <li><strong>Multi-ASR Verification &amp; Hallucination Rejection (<code>S6</code>)</strong>: Run batched multilingual transcription and word alignment with <strong>WhisperX</strong> (Bain et al., <code>arXiv:2303.00747</code>); high-value commercial pipelines cross-check Whisper against a second CTC/TDT engine to reject silence repetition loops and abnormal character-rate outliers.</li>
 </ol>
-<p>To watch all six gates act on individual recordings—and see how <code>S2</code> source separation rescues speech—trace a concrete micro-batch of <strong>10 wild clips totaling <code>180.0 s</code> (<code>0.0500 h</code>)</strong>, matching <code>E09-02</code> clip for clip:</p>
+<p>The ten simulated clip records in <code>E09-02</code> span <code>180.0 s</code> (<code>0.0500 h</code>). Their scores are given inputs. Follow <code>C02</code> through the stages to see how separation at <code>S2</code> affects retention.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Clip &amp; Acoustic Archetype (Duration) / Clipping / BGM)"><table>
 <thead>
 <tr>
@@ -1785,15 +1791,15 @@ $$</p>
 <td>Use <a class="eq-ref" href="#eq-9-7">Eq. (9-7)</a> for the limit and check speaker and prosody diversity separately</td>
 </tr>
 <tr>
-<td><strong>Video Gradient Domination &amp; Forgetting</strong></td>
-<td>Four-modality $\gamma = 0$ loss or Stage 2 text replay $\rho_{\mathrm{txt}} \lt  0.10$</td>
-<td><code>&gt;15 pp</code> drop on math/code; underfit audio events</td>
-<td>Modality-balanced $\gamma \in [0.5, 1.0]$, ARIA interleaving &amp; <code>~50%</code> text replay</td>
+<td><strong>Text forgetting and replay</strong></td>
+<td>Hold text replay at 5% in the <code>E09-07</code> model</td>
+<td>Text accuracy drops by 9.646 percentage points after 100 steps and 39.204 after 1,000</td>
+<td>Compare replay ratios at a fixed training budget and check both text and audio</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>4-Minute Pre-Launch Cluster Data Checklist</strong>: Before launching a multi-node run, verify four hard gates to block 90% of silent training failures: (1) <code>license_audit.json</code> passes all four layers with <code>0</code> <code>NC/SA/ToS</code> hits; (2) spot-checked packed batches pass <code>cu_seqlens</code> and reset RoPE per segment (zero cross-sample bleed); (3) eval decontamination checks both clip-level LSH and speaker cosine clustering; (4) live Stage 2 dataloader telemetry holds pure text replay at <code>45%–55%</code> and real human speech anchors at <code>&gt;= 25%</code>.</p>
+<p><strong>Before training</strong>, check each split against its reviewed permission record, pass <code>cu_seqlens</code> with packed batches and reset RoPE within each segment. Test both exact copies and new utterances from held-out speakers. Measure the actual text replay and human speech shares. Tune them to the training budget and validation results.</p>
 </blockquote>
 <h3 id="sec-9-6-3">9.6.3 Eight Zero-GPU Hands-On Exercises (<code>E09-01</code>–<code>E09-08</code>) &amp; Chapter 10 Handoff</h3>
 <p>This chapter ships with a standalone pure-NumPy zero-GPU lab suite whose core algorithms live in <a href="../codes/chapters/ch09/core/data_pretraining.py"><code>data_pretraining.py</code></a> and CLI entry point in <a href="../codes/chapters/ch09/chapter09_experiments.py"><code>chapter09_experiments.py</code></a>. The textbook works through 8 core exercises (<code>E09-01</code>–<code>E09-08</code>), while the CLI ships 4 extra extension labs (<code>E09-09</code>–<code>E09-12</code>, 12 total; run <code>--list</code> to inspect) reproducible on any laptop CPU in under a second:</p>
@@ -1913,7 +1919,7 @@ $$</p>
 </details>
 <p><a id="e09-02"></a></p>
 <h4 id="e09-02-heading">E09-02: <code>[T2 Derivation]</code> 10-Clip Emilia <code>S1–S6</code> Wild-Audio Funnel &amp; DNSMOS Proxy Error</h4>
-<p>Apply the six Emilia gates to the 10 wild clips <code>C01</code>–<code>C10</code> in §9.3.1 (<code>180.0 s</code> = <code>0.0500 h</code> raw, containing 3 truly clean voices <code>C02/C09/C10</code>, with <code>C02</code> rescued by <code>S2</code>): clipping <code>&lt; 0.10%</code>, post-separation <code>SNR &gt;= 2 dB</code>, overlap <code>&lt;= 0.20</code>, duration <code>3–30 s</code>, acoustic quality <code>DNSMOS &gt;= tau</code> and <code>SNR &gt;= 10 dB</code>, and transcript <code>WER &lt;= 0.25</code>. Complete three checks:</p>
+<p>Apply the six Emilia gates to the 10 simulated clips <code>C01</code>–<code>C10</code> in §9.3.1 (<code>180.0 s</code> = <code>0.0500 h</code> raw, containing 3 truly clean voices <code>C02/C09/C10</code>, with <code>C02</code> rescued by <code>S2</code>): clipping <code>&lt; 0.10%</code>, post-separation <code>SNR &gt;= 2 dB</code>, overlap <code>&lt;= 0.20</code>, duration <code>3–30 s</code>, acoustic quality <code>DNSMOS &gt;= tau</code> and <code>SNR &gt;= 10 dB</code>, and transcript <code>WER &lt;= 0.25</code>. Complete three checks:</p>
 <ol>
 <li>At $\tau = 3.0$, trace <code>S1–S6</code> surviving duration, conditional pass ratios $r_k$, multiplicative identity <a class="eq-ref" href="#eq-9-3">Eq. (9-3)</a>, and final precision, recall, and F1.</li>
 <li>Sweep $\tau \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ across the 10 clips and compute <a class="eq-ref" href="#eq-9-4">Eq. (9-4)</a> false-rejection rate for expressive voice <code>C09</code> ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.</li>
@@ -2044,7 +2050,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <ol start="2">
-<li><strong>Two-stage contamination defense</strong>: Raw leakage <strong><code>33.33%</code></strong> (<code>2/6</code>) → clip-level LSH alone still leaves <strong><code>20.00%</code></strong> (<code>1/5</code>, missing same-speaker different-text leakage) → adding speaker-embedding cosine $\ge 0.75$ exclusion drops residual leakage to exact <strong><code>0.00%</code></strong>.</li>
+<li><strong>Two-stage contamination check</strong>. Two of six clips are known leaks. LSH removes the exact copy, leaving one in five (20%). At cosine threshold 0.75, the speaker filter removes that second leak, leaving zero in four. Raising the threshold to 1 misses it. Leakage then stays at 20%. Keep the labels fixed when changing the threshold. With no survivors the fraction is undefined.</li>
 </ol>
 </details>
 <p><a id="e09-05"></a></p>
@@ -2225,7 +2231,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="08_music-sfx-av-generation.html">← Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a><a href="10_sft-preference-and-audio-rl.html">Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

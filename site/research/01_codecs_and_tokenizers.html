@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1323,8 +1323,8 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 </table></div>
 <hr />
 <h2 id="sec-6">6. 复现对象 Pareto 锚点速览与权威榜单指针（<code>[B-官方文档与论文]</code>）</h2>
-<p>完整的多模型编解码器评测矩阵以 <a href="../../docs/source-authority.md"><code>docs/source-authority.md</code></a>、<a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>（<strong>Matrix 3</strong>）及 <a href="06_benchmarks_errata_and_licenses.html"><code>06_benchmarks_errata_and_licenses.md</code></a>（<code>HB-06</code>）为唯一权威来源。本节仅保留与 §4 复现配方一一对应的核心 Pareto 锚点，按评测协议拆分且将 <code>FocalCodec</code> 精简为 2 个 Pareto 锚点。</p>
-<h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> 信号级与感知锚点（对应 <code>2026-12.json</code> Matrix 3）</h3>
+<p>评测前先在<a href="../../docs/source-authority.md">指标来源表</a>与 <a href="06_benchmarks_errata_and_licenses.html">HB-06</a> 中核对论文和配置。<a href="../../reports/snapshots/2026-12.json">历史快照 Matrix 3</a> 保留早期摘录。本节按原表选读。图 16、17 中 Mimi 8 层的 2.26 来源未核实，<a href="https://arxiv.org/html/2410.00037v1">Moshi</a> 的重建对照列为 ViSQOL、MOSNet 与 MUSHRA。下表 8 层一行全部使用 Llasa 复测结果。</p>
+<h3 id="sec-6-1">6.1 LibriSpeech <code>test-clean</code> 信号级与感知锚点（对照 <code>2026-12.json</code> Matrix 3）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（Codec 与来源主表 / 流式帧率 / 码本配置与码率）"><table>
 <thead>
 <tr>
@@ -1394,12 +1394,12 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
 <td style="text-align: center;">0.83</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mimi (8-cb 默认)</strong><br>Moshi (<code>2410.00037</code>)</td>
+<td style="text-align: left;"><strong>Mimi（8 层）</strong><br><a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a> 的 Mini 行，§3.1.2 引 Défossez 等（<code>2410.00037</code>）</td>
 <td style="text-align: left;">因果 12.5 Hz · $8 \times 2048$ RVQ · <strong>1.10 kbps</strong></td>
-<td style="text-align: center;">2.26</td>
-<td style="text-align: center;">0.90</td>
-<td style="text-align: center;">3.50</td>
-<td style="text-align: center;">0.70</td>
+<td style="text-align: center;">2.25</td>
+<td style="text-align: center;">0.91</td>
+<td style="text-align: center;">3.56</td>
+<td style="text-align: center;">0.73</td>
 </tr>
 </tbody>
 </table></div>
@@ -1478,7 +1478,7 @@ sf.write(&quot;out_neucodec_24k.wav&quot;, recon_24k, 24000)
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>手册 05 · 338 道零 GPU 练习、112 段音频与 6 个浏览器实验室指南 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -872,7 +872,7 @@ pip install -r requirements.txt
 <td style="text-align: left;"><code>ch07/audio/</code></td>
 <td style="text-align: center;"><strong>6</strong></td>
 <td style="text-align: left;"><code>ch07/examples/generate_ch07_audio.py</code>（<code>--check</code> / <code>--guide</code>）</td>
-<td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段分别设定峰值，不能直接比响度）、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
+<td style="text-align: left;">兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 <code>A→B</code> vs <code>B→A</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ch08/audio/</code></td>
@@ -1074,17 +1074,17 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <p><strong>面向贡献者与审校人员</strong>：普通学习者完成 §1～§5 即可覆盖全部学习与实验内容；仅在修改核心算法、重绘 169 张插图或新增 WAV 资产时，须按本节契约执行全量门禁。</p>
 </blockquote>
 <h3 id="sec-6-1">6.1 同组共享导出增益与 <code>io_contracts.py</code> 五项铁律</h3>
-<p>检查各章的音频生成器时，可从 <code>codes/chapters/ch00/examples/generate_ch00_audio.py</code> 与 <a href="../../codes/chapters/ch00/io_contracts.py"><code>io_contracts.py</code></a> 入手。第 0 章记录了输入文件摘要。其余章节的复现范围见下文。</p>
+<p>第 0 章的音频生成器显式列出输入。其余 17 套用 <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> 追踪生成器显式导入的本地模块及其依赖。文件核验由 <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> 提供。</p>
 <ol>
-<li><strong>同组导出增益</strong>。同组 WAV 共用导出倍数。另查生成阶段有无单独调平，例如第 7 章两条场景音在导出前各设峰值。第 0 章采用 20 ms 平方正弦淡入淡出，其余各章需单独检查端点。</li>
+<li><strong>同组导出增益</strong>。同组 WAV 共用导出倍数。第 7 章两条场景混音均按 0.55 导出。对有明显端点跳变的信号，生成器使用 20 ms 平方正弦淡入淡出。</li>
 <li><strong>PCM16 编码</strong>。第 0 章用 <code>np.rint(scaled * 32768.0)</code> 向偶舍入并限制到 <code>[-32768, 32767]</code>，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。</li>
 <li><strong>安全听觉前端规范</strong>：所有 HTML <code>&lt;audio&gt;</code> 标签禁用自动播放并默认附音量安全提示。</li>
 <li><strong><code>io_contracts.py</code> 六大文件与 JSON 前置契约</strong>：<code>validate_parent_chain</code> 阻断父路径穿越与符号链接异常；<code>validate_asset_directory</code> 校验目录成员完整集合；<code>strict_json_loads</code> 拒绝重复键及 <code>NaN</code>/<code>Infinity</code>；<code>same_metadata</code> 递归校验类型与值；<code>validate_report_destination</code> 与 <code>write_json_report</code> 经同目录临时文件 <code>os.replace</code> 原子落盘。</li>
-<li><strong>只读核验</strong>。18 套生成器的 <code>--check</code> 都在内存中重算 WAV，再核对清单与磁盘字节。只有第 0 章清单的 <code>generator_inputs</code> 另存生成器、数学核与 I/O 模块的 SHA-256。其余 17 套验证产物一致性，不能据此断定源码未变。</li>
+<li><strong>只读核验</strong>。18 套生成器的 <code>--check</code> 都在内存中重算 WAV，核对清单和磁盘字节。各清单的 <code>generator_inputs</code> 记录输入文件 SHA-256。即使某处源码变动没有改变 WAV 字节，也需核查变更并更新对应清单。</li>
 </ol>
 <h3 id="sec-6-2">6.2 全仓非循环单元测试与便携 CI 门禁命令</h3>
 <p>单元测试遵循<strong>非循环验证原则</strong>：所有数值断言均来自纸笔闭式解析解（Nyquist 混叠频率、SQNR 理论值、CTC 6 路径穷举和）、中心有限差分梯度核对（STE、CTC、DPO、SimPO、GRPO、DiffRO 相对误差 <code>&lt; 1e-6</code>）或物理守恒律（Parseval 能量守恒、CTMC 概率守恒与 $\mathrm{SO}(3)$ 等变性），不以被测函数自身的输出作为期望值。</p>
-<pre><code class="language-bash"># 1. 运行全书 610 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
+<pre><code class="language-bash"># 1. 运行全书 634 项单元测试（覆盖 ch00-ch19、三篇附录与对抗门禁）
 .venv/bin/python -m unittest discover -s tests -v
 
 # 2. 执行音频、99 份分图 JSON 报告（729 条数值路径 + 53 项领域预言机，覆盖 169 张双语插图）、6 个实验室、版面/证据审计与双语 CI 门禁
@@ -1115,7 +1115,7 @@ node assets/readme/lab/check-labs-browser.mjs
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

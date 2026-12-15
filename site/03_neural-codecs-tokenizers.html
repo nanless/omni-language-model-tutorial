@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 3 章 · 神经音频编解码器、离散 Tokenizer 与流式声码器 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -802,8 +802,8 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p>当每维取 $L_j = 2$ 时退化为二值 <strong>LFQ</strong>：$\hat{\mathbf{z}} = \operatorname{sign}(\mathbf{z}) \in \{-1, +1\}^d$（$V = 2^d$），软概率 $P(b_j=1\mid z_j) = \sigma(2z_j / T_{\mathrm{temp}})$。LFQ 用两项反向博弈的熵正则保持码本健康：第一项压低单帧不确定度（逼每帧<strong>果断站队</strong>），第二项拉高整批边际熵（逼全批<strong>雨露均沾</strong>、别全挤去同一格）：</p>
 <p id="eq-3-16" class="equation-anchor">$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
 <h4 id="sec-3-3">3. 二值球面量化（BSQ，<code>arXiv:2406.07548</code>）与单位圆最坏角直觉</h4>
-<p>LFQ 连续输入模长无界可能令量化误差失控。<strong>BSQ</strong> 先把特征拉到单位球面 $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$，再取符号缩放至内接超立方顶点 $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$。</p>
-<p>用二维单位圆看最坏情形：当 $\mathbf{u} = (1, 0)$ 落在正东坐标轴上，距最近四角顶点 $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$ 夹角恰为 $45^\circ$，此时 $\|\mathbf{u}\|_1 = 1$ 取最小。由范数不等式 $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$ 推出严格误差上界：</p>
+<p>LFQ 连续输入模长无界可能令量化误差失控。<strong>BSQ</strong> 先把特征拉到单位球面 $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$，再取符号缩放至内接超立方顶点 $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$。 零向量没有方向。教学代码默认拒绝范数小于 $10^{-8}$ 的输入。若直接用这个阈值代替分母，投影结果可能不再是单位向量，下面的误差界就不适用。单个坐标恰为零时，本例取正号。</p>
+<p>用二维单位圆看最坏情形：当 $\mathbf{u} = (1, 0)$ 落在正东坐标轴上，距最近四角顶点 $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$ 夹角恰为 $45^\circ$，此时 $\|\mathbf{u}\|_1 = 1$ 取最小。由范数不等式 $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$ 推出可取等的误差上界：</p>
 <p id="eq-3-17" class="equation-anchor">$$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$</p>
 <p>$d = 1$ 时上界归零；$d = 13$（FocalCodec，$V = 8{,}192$）时理论上界为 <strong>$1.445300$</strong>，<code>E03-09</code> 实测最大平方误差仅 <strong>$0.665195$</strong>。因工作在单位球面，BSQ 与 WavLM 余弦蒸馏天然契合。</p>
 <p>先通过<a class="fig-ref" href="#fig-91">图 91</a> 从几何空间直观看清多级残差向量量化（RVQ）与隐式标量整数格点（FSQ）的哲学分野，再看三代防坍缩机制的定量演化对比：</p>
@@ -877,7 +877,7 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>由点及面听觉启示</strong>：按顺序试听 <code>q1 → q2 → q4</code>，能亲耳验证<a class="fig-ref" href="#fig-14">图 14</a> 的边际递减——从 $Q=1$ 升到 $Q=2$ 改善最剧烈，往后精修高频细节；对比 <code>fsq_3level</code> 与 <code>fsq_8level</code>，则直观说明单码本无查表方案靠加密每维刻度即可消除台阶、免去多层残差堆叠。</p>
+<p><strong>如何归因</strong>。RVQ 的 50、100 和 200 bps 只计索引。生成器用这条语音拟合码本和 FSQ 投影，重建时借用参考相位。RVQ 三档相位扰动上限分别为 0.65、0.35、0.12 rad，FSQ 两档为 0.42、0.06 rad。听到的改善同时包含量化与相位变化。</p>
 </blockquote>
 <hr />
 <h2 id="sec-3-3-2">3.3 语义-声学解耦与统一语音 Tokenizer：Mimi、Qwen-TTS-12Hz、S3Tokenizer 与 X-Codec 2.0</h2>
@@ -930,11 +930,11 @@ R_{\mathrm{Mimi}}(Q=6) &= 12.5 \times 6 \times 11 = \mathbf{825\ \mathrm{bps}}\ 
 R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}}\ (1.10\ \mathrm{kbps},\ 100\ \mathrm{tok/s},\ \text{Moshi default}), \\
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$</p>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img alt="图16 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比" src="../figures/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>图16 Mimi 三档截断码率与 Qwen-TTS-12Hz 在同口径下的质量、可懂度与 token 速率对比</figcaption></figure>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures/fig16_ch03_mimi_three_bitrates.png" title="点击查看原尺寸图"><img alt="图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标，Mimi 8 层为来源未核实的历史快照" src="../figures/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>图16 Mimi 三种码本深度与 Qwen-TTS-12Hz 的码率和重建指标，Mimi 8 层为来源未核实的历史快照</figcaption></figure>
 <p><strong>三步读懂<a class="fig-ref" href="#fig-16">图 16</a></strong>：</p>
 <ol>
-<li><strong>先看左图 (a) 同模型的巨大跨度</strong>：同一份 Mimi 权重，仅因截断深度从 6-cb 放开到 16-cb，<code>PESQ-WB</code>（蓝柱，上限 $4.64$）就从 <code>1.99</code> 飙升至 <code>2.88</code>，<code>UTMOS</code>（斜纹绿柱，上限 $5.0$）从 <code>3.43</code> 升至 <code>3.87</code>；最右列 <code>Qwen-TTS-12Hz</code> 的 <code>UTMOS</code> 达 <code>4.16</code>，甚至略高于参考真值虚线 <code>4.09</code>。</li>
-<li><strong>再用双色纵轴读右图 (b)</strong>：统一蓝灰柱看左蓝轴——截断码本会同步改变离散总速率（<code>75 → 100 → 200 tok/s</code>）；砖红菱形折线看右红轴——短时客观可懂度 <code>STOI</code> 从 <code>0.89</code> 稳步爬升至 <code>0.96</code>。</li>
+<li><strong>先查左图 (a) 各列的出处。</strong> Mimi 6 层的 PESQ-WB 1.99 和 UTMOS 3.43 见 <a href="https://arxiv.org/html/2505.13000v1">DualCodec 表 3 的 E5 行</a>，16 层的 2.88 和 3.87 见 <a href="https://arxiv.org/html/2601.15621v1">Qwen3-TTS 表 4</a>。图中的 8 层分数来自来源未核实的历史快照。三列并非同一次截断实验。</li>
+<li><strong>再读右图 (b) 的两条纵轴。</strong> 帧率固定为 12.5 Hz，分别乘以 6、8、16 个码本，得到每秒 75、100、200 个 token。STOI 则要用重建语音测量，无法从 token 数推算。</li>
 <li><strong>盯紧右上角同口径标注框</strong>：唯有在最右两列同为 <code>2.20 kbps / 200 tok/s</code> 的公平起跑线上比较，才能确认 <code>Qwen-TTS-12Hz</code> 真实领先 Mimi 16-cb <strong><code>+0.33 PESQ</code></strong>。</li>
 </ol>
 <h3 id="sec-3-3-2-2">3.3.2 四大解耦流派：从并行多码本到单流 FSQ 融合</h3>
@@ -999,12 +999,12 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td>语音+音乐+音效统一（社区许可）</td>
 </tr>
 <tr>
-<td><strong>Mimi 16-cb / 8-cb</strong>（Split-RVQ）</td>
+<td><strong>Mimi 16 层 / 8 层</strong>（Split-RVQ）</td>
 <td><strong>因果</strong> / 12.5 Hz</td>
 <td style="text-align: right;">$2.20$ / $1.10$</td>
-<td style="text-align: right;">$2.88$ / $2.26$</td>
-<td>$0.94$ / $3.87$（16-cb）</td>
-<td>80 ms 流式基线，8-cb 为 Moshi 默认</td>
+<td style="text-align: right;">$2.88$ / $2.25$</td>
+<td>$0.94$ / $3.87$（16 层）</td>
+<td>8 层取 <a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a> 的 Mini 行，见下方说明</td>
 </tr>
 <tr>
 <td><strong>DualCodec</strong>（G5，6 个码本，首层 16,384、其余每层 4,096 项）</td>
@@ -1044,7 +1044,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p><strong>三步读懂<a class="fig-ref" href="#fig-17">图 17</a></strong>（记住左上角角标 <code>↖ 左上更优：低码率 + 高音质</code>）：</p>
 <ol>
 <li><strong>沿青绿色虚线检查前沿</strong>。将全<a class="fig-ref" href="#fig-17">图 17</a> 个配置按码率从低到高排列，同码率先排 PESQ-WB 更高者，只保留分数严格创新高的点。依次为 <code>X-Codec 2.0 (0.80, 2.43)</code>、<code>DualCodec (0.93, 2.54)</code>、<code>X-Codec (1.00, 2.68)</code>、<code>MOSS-Audio-Tokenizer (2.00, 3.41)</code>。精简表省略了 X-Codec，它与 BigCodec 同为 2.68 分，码率却低 0.04 kbps。此处仅按展示精度的两列数据筛选，未计流式约束和真人听评。</li>
-<li><strong>顺着蓝色点线看清 Mimi 截断漂移</strong>：三枚蓝方从左下方 <code>6-cb (0.83, 1.99)</code> 爬向 <code>8-cb (1.10, 2.26)</code> 再到 <code>16-cb (2.20, 2.88)</code>，生动揭示为何不可跨截断深度硬比；底部孤立的 <code>DAC-1k (1.00, 1.25)</code> 则警示纯声学编解码器在极低码率下会剧烈退化。</li>
+<li><strong>区分图中的历史点与复测值。</strong> Mimi 的 8 层蓝方块 <code>(1.10, 2.26)</code> 保留历史快照，PESQ-WB 2.26 的来源尚未核实。<a href="https://arxiv.org/html/2410.00037v1">Moshi 表 3、4</a> 报告的是 ViSQOL、MOSNet 和 MUSHRA。表 3-1 采用 Llasa 复测的 2.25，该文 §3.1.2 将 Mini 对应到 Défossez 等人的工作。</li>
 <li><strong>区分重建与生成。</strong> 空心环标出位置相近的 SpeechTokenizer 和 DAC-4k。图中只测重建。若要判断语言模型是否容易生成某种表示，可按 Jin 等人（<code>arXiv:2612.14317v1</code>，§3）的方法，固定训练数据、架构和步数，按语种计算文本生成语音的字错率减去录音重建的字错率。若两者分别为 5% 和 2%，差距为 3 个百分点。重建错率并非硬下界，音色和韵律另测。</li>
 </ol>
 <hr />
@@ -1898,7 +1898,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="章节翻页"><a href="02_acoustic-frontends-ssl.html">← 第 2 章 · 听觉前端、自监督编码器与跨模态投影</a><a href="04_multistream-omni-architectures.html">第 4 章 · 多流自回归与全模态主干架构 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

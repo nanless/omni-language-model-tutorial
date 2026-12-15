@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 6 章 · 语音合成、零样本克隆与对话式发声 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1095,7 +1095,7 @@ p(m \mid \mathbf{x}, \tau) &= \frac{\pi_m \exp\!\left(-\|\mathbf{x} - \tau \bold
 <td><code>1.65%</code> / <code>0.692</code></td>
 <td><code>0.83%</code> / <code>0.783</code></td>
 <td><code>N/A</code></td>
-<td><code>2505.07916</code></td>
+<td><code>2505.07916</code> <a href="https://arxiv.org/html/2505.07916v1">表 1</a> 将中文列称为 WER，<a class="fig-ref" href="#fig-33">图 33</a> 和本表沿用 <a href="https://arxiv.org/html/2606.06928v1">VoxCPM2 表 3</a> 的 CER 列名，两表同报 0.83%</td>
 </tr>
 <tr>
 <td><strong>Voxtral-4B-TTS</strong>（4.0B）</td>
@@ -1355,7 +1355,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 \end{cases}
 \end{aligned} \tag{6-23}$$</p>
 <p>递推初值为前向 $\alpha_0(0)=\ell_{0,\varnothing},\ \alpha_0(1)=\ell_{0,y_0}$ 且 $\alpha_0(s\ge 2)=-\infty$，后向 $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ 且 $\beta_{T-1}(s\lt S-2)=-\infty$。</p>
-<p>在任意时间帧 $t \in \{0, \dots, T-1\}$，全部状态占据概率满足严格归一化恒等式 $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$，其中 $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ 对<strong>所有合法对齐路径求和</strong>，完全不锁定任何单一帧边界。</p>
+<p>只有对齐概率为正才有状态后验。连续两个相同标签须用空白隔开，至少需要三帧。对任意帧 $t \in \{0, \dots, T-1\}$，状态占据概率满足 $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$，其中 $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ 对<strong>所有合法对齐路径求和</strong>。</p>
 <p>现在评估标准音素序列 $\mathbf{y} = (y_0, \dots, y_{U-1})$ 中第 $u$ 个槽位的发音质量：将槽位 $u$ 依次替换为非空白词表中的任意竞争音素 $q \in \mathcal{V}$，得到替换序列 $\mathbf{y}_{u \leftarrow q}$。分别用精确 CTC 前向动态规划算出边缘似然 $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$，定义<strong>无切分对数后验比 <code>GOP-SF</code></strong>（以及最大竞争变体 <code>GOP-SF-max</code>）：</p>
 <p id="eq-6-24" class="equation-anchor">$$\begin{aligned}
 &\mathrm{GOP}_{\mathrm{SF}}(u;\, \mathbf{y}, \mathbf{X}) = \ln \frac{P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})}{\sum_{q \in \mathcal{V}} P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})} \\
@@ -2080,7 +2080,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
     <nav class="pager" aria-label="章节翻页"><a href="05_asr-translation-speaker.html">← 第 5 章 · 语音识别、后处理文本层、同声传译与说话人智能</a><a href="07_audio-understanding-reasoning.html">第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 7 章 · 通用音频理解、情感副语言、声学推理与机理可解释性 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -799,7 +799,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-7-2-2">7.2.2 通用音频理解与推理定量榜单（2025～2026 锚点快照）</h3>
-<p>读 MMAU（<code>arXiv:2410.19168</code>）榜单时，先检查版本、列名与解码方式。<a href="https://sakshi113.github.io/mmau_homepage/">官方榜单</a>中，标为 MiMo-Audio（7B）的模型在 <code>v05.15.25</code> 的 test-mini 声音子集上为 81.68%，总体为 74.70%。用子集分数和另一版的总分相减，无法推断模型进步了多少。直接解码与 <code>+Think</code> 的结果也要分开。</p>
+<p>读 MMAU（<code>arXiv:2410.19168</code>）分数时要对齐检查点、划分和解码方式。<a href="https://sakshi113.github.io/mmau_homepage/">榜单</a>的 MiMo-Audio（7B）在 <code>v05.15.25</code> 的 test-mini 声音子集上为 81.68%，总体为 74.70%。<a href="https://arxiv.org/html/2512.23808v1">论文表 8</a> 单列 MiMo-Audio-7B-Instruct，声音子集为 82.58%，总体为 74.90%。榜单未注明 Instruct，无法仅凭名称认定两行来自同一检查点。直接解码与 <code>+Think</code> 也需分开。</p>
 <p>下表浓缩 2026 年 12 月快照中的 7 个代表帕累托锚点；完整 20 模型明细、AudioBench/AIR-Bench 子项及许可证核查详见机器真源 <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>matrix_4</code>、第 14 章 §14.4～§14.5 与 <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>：</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（代表模型（开放度） / MMAU (%)）"><table>
 <thead>
@@ -889,7 +889,7 @@ $$</p>
 <ol start="3">
 <li><strong>复调场景线性叠加与幻觉（Polyphonic Superposition &amp; Hallucination）</strong>。不同于视觉场景里前景物体会遮挡背景像素，真实声波在麦克风振膜上服从<strong>线性叠加</strong> $x(t) = \sum_m s_m(t)$。当人声叠加警报或宽带雨声叠加风铃时，低分辨率适配器与语言强先验很容易“只听见前景而漏报背景”，或在雨声宽带噪声里凭语言常识脑补出根本不存在的雷声与汽车鸣笛。</li>
 </ol>
-<p>请先调低音量，再按时间戳试听。下表三段音频共用导出增益 0.55。合成时，警报与人声的混音先把峰值设为 0.92，雨声与风铃的混音先设为 0.88。可以在各自场景内辨认重叠事件，在第三段比较 $A\to B$ 和 $B\to A$。两个场景的相对响度经过调整，不能用来估计真实环境的声级差。</p>
+<p>请先调低音量。下表三段音频共用导出增益 0.55，混音后不再按文件峰值调平。先在各场景内辨认重叠事件，再比较第三段两半的事件顺序。两种场景均为合成，不能据此估计真实环境的声级差。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听音频（2.400 s，16 kHz） / 有效 / 峰值电平（dBFS））"><table>
 <thead>
 <tr>
@@ -902,13 +902,13 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">ch07_scene_alarm_plus_voice.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-20.43$ / $-5.92$</td>
+<td>$-20.84$ / $-6.33$</td>
 <td><code>0.20 / 0.62 / 1.04 / 1.46 / 1.88 s</code> 响起 5 次尖锐双音警报，贯穿 <code>0.25–2.20 s</code> 人声流</td>
 <td>声波线性叠加无遮挡；低帧率前端易漏报高频脉冲</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">ch07_scene_rain_plus_chime.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_rain_plus_chime.wav" src="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">请使用上方 WAV 链接下载。</audio></td>
-<td>$-20.12$ / $-6.30$</td>
+<td>$-23.32$ / $-9.51$</td>
 <td>持续宽带雨声中，在 <code>0.22 / 0.78 / 1.34 / 1.86 s</code> 听清 4 声逐级上扬风铃</td>
 <td>宽带底噪易诱发语言先验脑补不存在的雷声</td>
 </tr>
@@ -1654,7 +1654,7 @@ $$</p>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
-<p>把全局最大池化分数广播回 40 帧后，只要该段音频任意 1 帧有事件，整段全部 40 帧都会被判为正例（<code>FP</code> 瞬间暴增），但片段级排序却丝毫不受影响！</p>
+<p>按不同得分从高到低设置阈值，同分样本一起计入。每一步把当前精确率乘以本步新增的召回率，把这些乘积相加得到平均精度 AP。例如正负样本各一个且同分，唯一一步的精确率为 $1/2$，召回率从 0 升至 1，故 AP 为 $0.5$。广播片段最大分数不改变片段排序，却可能把无事件的帧也判成正例。</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
@@ -2154,7 +2154,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="06_tts-speech-generation.html">← 第 6 章 · 语音合成、零样本克隆与对话式发声</a><a href="08_music-sfx-av-generation.html">第 8 章 · 音乐、音效、原生音视频生成与指令分离 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

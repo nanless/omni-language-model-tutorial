@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -611,7 +611,7 @@ EOF
 </code></pre>
 <h3 id="sec-2-2">2.2 全双工管线、幻影回滚接线与非阻塞 Remote MCP（<code>[C-隔离环境复现配方]</code>）</h3>
 <p>外部 API 调用通常耗时 1～4 秒。下方 <code>voice_agent_mcp.py</code> 串联 WebRTC、<code>Silero VAD v5</code>、<code>Smart-Turn v3</code>、§2.3 的 <code>PhantomRollbackController</code> 与异步 Remote MCP。</p>
-<p>先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。</p>
+<p>先按 HB-04 §7.2 启动本地查单夹具，确认模拟结果为 18 分钟再打开音频。350 ms 时开始垫话，此后每隔 3 秒一次，直到完成、超时或被打断。过期结果只回传状态供记账，播放端仍需在播报前再次检查代际。若把只读查单扩展为需审批的操作，按 HB-04 §4.2 在改向后传入派发时保存的任务代际。播放端的打断计数不能替代任务代际。</p>
 <p>接线示例需要适配器。生成回复时分配唯一 <code>item_id</code>，同时写入上下文的助手消息和对应整条回复的 TTS 帧。打断帧须带同一标识和客户端 <code>played_ms</code>。播放端也要拦截过期的 <code>filler_generation</code>。可信打断即使早于首个播放帧，也使待处理的工具调用失效。标识缺失或不唯一时不改写上下文。经过时长只能估计已播进度。远端截断还需显式发送事件并确认，帧路由、SDK 兼容性与设备行为须在目标环境另验。</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
 from __future__ import annotations
@@ -1256,7 +1256,7 @@ if __name__ == &quot;__main__&quot;:
 </blockquote>
 <p>将脚本接入四层 QA：Tier 1 每次 PR（<code>&lt; 30 s</code>）单测回滚与围栏；Tier 2 每夜用 WAV + 本地 Kokoro/Moonshine 跑 <code>pytest-timeout</code>；Tier 3 发版前注 <code>tc netem</code> 2%～5% 丢包分测回馈词与真打断；Tier 4 线上对齐双声道、OTel 与 <code>cached_tokens</code>。</p>
 <h3 id="sec-2-5">2.5 Tier-0 零 API Key 本地干跑闭环（Workshop 1 Local Dry-Run Harness）</h3>
-<p>将下方代码保存为 <code>tier0_ws1_dry_run.py</code>，在根 <code>.venv</code> 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。</p>
+<p>将下方代码保存为 <code>tier0_ws1_dry_run.py</code>，在根 <code>.venv</code> 中用 CPU 运行。此例只检查模拟心跳、900 ms 已播回滚和过期回复隔离。双声道验收须另跑 §2.4。 此例要求每次打断只传入一次。若上游重试，须在调用前按事件号去重。即使历史已截断，重复调用仍会递增代际。</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -2070,7 +2070,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 18 章 · 扩展专题 Ⅳ：实时音视频交互、驱动数字人、Voice-to-GUI 与具身 Audio-VLA · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1292,13 +1292,13 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav"><code>ch18_robot_contact_slip_impact.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_robot_contact_slip_impact.wav" src="../codes/chapters/ch18/audio/ch18_robot_contact_slip_impact.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;">$-12.71$ / $-4.34$</td>
+<td style="text-align: right;">$-12.75$ / $-4.34$</td>
 <td><code>0.00–0.80 s</code> 电机嗡鸣 → <strong><code>0.80 s</code></strong> 卡扣冲击（$\kappa=11.22$）→ <strong><code>1.55–2.00 s</code></strong> 打滑（$\kappa=4.34$）</td>
-<td>保留不低于 <code>2 kHz</code> 的频点，抑嗡 <code>38.28 dB</code>；亲耳对比 <code>0.80 s</code> 清脆高频“咔哒”与后段持续沙沙擦刮</td>
+<td>保留不低于 <code>2 kHz</code> 的频点，抑嗡 <code>38.29 dB</code>；亲耳对比 <code>0.80 s</code> 清脆高频“咔哒”与后段持续沙沙擦刮</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav"><code>ch18_voiceguard_estop_workshop.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch18_voiceguard_estop_workshop.wav" src="../codes/chapters/ch18/audio/ch18_voiceguard_estop_workshop.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;">$-17.27$ / $-1.41$</td>
+<td style="text-align: right;">$-17.30$ / $-1.41$</td>
 <td><code>0.00–1.20 s</code> 车间风扇底噪 → <strong><code>1.20–1.56 s</code></strong> 突发 <code>+3.0 dB</code> 急停词（<code>/s/</code> <code>1.20–1.275 s</code> + <code>/o/</code> <code>1.285–1.53 s</code>）</td>
 <td>注意 <code>1.20 s</code> 出现的急停词。录音只呈现含噪输入，不能据此测定设备响应时间</td>
 </tr>
@@ -1603,7 +1603,7 @@ $$</p>
 </tbody>
 </table></div>
 <p>前瞻线性插值将 RMSE 相对 ZOH 压低近 $10$ 倍（$0.12470 \to 0.01253$）、最大帧间跳变从 $0.3090$ 降至 $0.0858$，代价是额外引入 $40.0\ \mathrm{ms}$ 缓冲。</p>
-<p>⚠️ <strong>常见错误陷阱</strong>：把方差公式 $T_k / \sqrt{12}$ 直接当成包含半帧系统延迟的“总陈旧度”，从而低估了一倍的口型滞后感。</p>
+<p>⚠️ <strong>常见错误陷阱</strong>：把去均值后的抖动标准差 $T_k/\sqrt{12}\approx11.55\ \mathrm{ms}$ 当作总陈旧度。在 25 Hz 下，半帧平均延迟为 20 ms，未补偿的均方根陈旧度为 $T_k/\sqrt{3}\approx23.09\ \mathrm{ms}$。</p>
 <p>🔧 <strong>工程启示</strong>：高刷头显渲染必须依据总延迟预算二选一：预算充裕时优先采用 $1$ 帧前瞻平滑，预算逼近红线时退回因果 FOH 并做波峰限幅。</p>
 <p>💻 <strong>零 GPU 复现</strong>：<code>.venv/bin/python -m codes.chapters.ch18.chapter18_experiments</code>（查看 <code>E18-03</code> 输出）。</p>
 </details>
@@ -2146,7 +2146,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="17_safety-watermarking-privacy.html">← 第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理</a><a href="19_clinical-neuro-and-scientific-acoustics.html">第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

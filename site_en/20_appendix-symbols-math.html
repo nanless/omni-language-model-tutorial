@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Traps · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -2614,12 +2614,12 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 <p><a id="e20-13"></a></p>
 <h4 id="e20-13-heading">E20-13: <code>[T4 System]</code> ★ Long-Context RoPE Base Mismatch and High-Frequency Phase Decoherence</h4>
-<p><strong>Problem</strong>: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare relative-shift invariance errors between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).</p>
+<p><strong>Problem</strong>: In a 64-D attention head over $5\ \mathrm{min}$ of $25\ \mathrm{Hz}$ audio (query position $m = 4{,}000$), evaluate identical semantic vectors $\mathbf{q} = \mathbf{k}$. Use <code>q = np.random.default_rng(2026).normal(size=64) / 8</code> and <code>k = q.copy()</code>. Rotate adjacent coordinate pairs and take the unscaled dot product. (1) Compare long-context $\theta_{\mathrm{base}} = 10^6$ versus legacy $\theta_{\mathrm{base}} = 10^4$ at lags $1{,}024$ and $3{,}000$. (2) Compare the absolute differences in zero-lag dot products between positions $100$ and $500$ under matched vs. mixed bases ($\mathbf{q}$ at $10^6$, cached $\mathbf{k}$ at $10^4$).</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ul>
 <li><strong>Key Hook</strong>: RoPE angular frequencies follow $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$; matching bases cancel absolute position $m$ leaving only relative lag $m - n$, whereas mismatched bases leave an uncanceled phase drift proportional to $m$.</li>
-<li><strong>Common Pitfall</strong>: Importing long-context Qwen/Llama weights into a custom serving engine without copying <code>rope_theta = 1000000</code>—silently falling back to <code>10000</code> passes short prompts yet derails calls after two minutes.</li>
+<li><strong>Common pitfall.</strong> Equality of the vectors alone does not determine the scores. Take the first coordinate vector. Its only active pair has angular frequency 1 for both bases, giving $\cos(3000)\approx-0.975682$ at lag 3,000. This input cannot detect a base mismatch.</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -2653,7 +2653,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
 <p>(2) Expanding by 2D rotary pairs with $\mathbf{q} = \mathbf{k}$, matched bases satisfy $\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$, depending solely on relative lag $m - n$ (zero shift error between positions $100$ and $500$), with high-frequency phase-flip decoherence setting in around $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$.</p>
-<p>Under mismatched bases, even at $m = n$ each pair evaluates to $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$, leaving an uncanceled absolute-position drift of $0.039195$ between positions $100$ and $500$. Inference engines must pin <code>rope_theta</code> identically to the checkpoint config.</p>
+<p>Under mismatched bases, even at $m = n$ each pair evaluates to $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$, so the dot product generally changes with absolute position. At positions $100$ and $500$, the dot products are approximately $0.568470$ and $0.607666$. Taking the absolute difference before rounding gives $0.039195$ to six decimal places. Inference engines must pin <code>rope_theta</code> identically to the checkpoint config.</p>
 </details>
 <p><a id="e20-14"></a></p>
 <h4 id="e20-14-heading">E20-14: <code>[T3 Lab]</code> ★ Half-Head Corruption from Expanding GQA KV Heads with <code>tile</code> Instead of <code>repeat</code></h4>
@@ -2900,7 +2900,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="Chapter Pagination"><a href="19_clinical-neuro-and-scientific-acoustics.html">← Chapter 19: Extension V (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a><a href="21_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

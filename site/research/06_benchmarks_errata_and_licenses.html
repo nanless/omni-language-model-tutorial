@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>手册 06 · 语料全表、定量榜单快照、251 仓库四层许可与勘误总账 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -1946,7 +1946,7 @@ window.MathJax = {
 <td style="text-align: left;"><strong>8 项</strong>分块交错全双工任务；EN</td>
 <td style="text-align: left;">静音预起草与分块级端到端加速比、解码延迟（ms）与最大实时滞后</td>
 <td style="text-align: left;">开放研究</td>
-<td style="text-align: left;">验证 <code>Speculative Listening</code> 实现 2.6–2.8× 发言与 23.4× 工具加速</td>
+<td style="text-align: left;">四模型的发言块平均加速 2.6～2.8 倍，工具调用块最高 23.4 倍，响应开始前的解码延迟平均降低 73%</td>
 </tr>
 <tr>
 <td style="text-align: center;"><strong>B43</strong></td>
@@ -2583,7 +2583,7 @@ window.MathJax = {
 <li><strong><code>DuplexSLA</code>（<code>arXiv:2605.20755</code>）</strong>：基于约 7B 主干运行 <strong>160 ms 共享时钟三通道架构</strong>（连续用户音频 + 离散助手音频 + 每块 $\le 10$ token 文本动作通道，无外部 VAD）；在 2,100 例 <code>DuplexSLA-Bench</code> 中，对话中工具调用准确率 <strong><code>85.56%</code></strong> 且延迟仅 <strong><code>0.64 s</code></strong>（较级联 <code>2.77 s</code> 快 <strong>4.3×</strong>），回馈词准确率达 <strong><code>98.33%</code></strong>。</li>
 <li><strong><code>AdaptDuplex</code>（<code>arXiv:2609.29217</code>）</strong>：为开源 <code>Qwen3-Omni</code> 显式引入双工协议 token，通过<strong>免重训的运行时 logit 偏置</strong>动态调节打断与延迟工作点；在 FDB v1 打断达 <strong><code>0.985</code> TOR @ <code>0.131 s</code></strong>，在双语真人 <code>HumDial-FDBench</code> 取得 <strong><code>69.6–72.9</code></strong> 综合分。</li>
 <li><strong><code>Self-Listening</code>（<code>arXiv:2609.05592</code>）</strong>：仿人类骨传导听觉反馈，将<strong>实际播放出口波形</strong>按播放因果时间轴回注音频输入通路，从模型侧弥合异步播放“锚定鸿沟”；在 <code>AnchorSpeech</code> 打断续说准确率由 <strong><code>7.8%</code> 跃升至 <code>73.0%</code></strong>（+65.2 pp），超出 <code>GPT-Realtime-2.1</code> 逾 29 个百分点。</li>
-<li><strong><code>Speculative Listening</code>（<code>arXiv:2611.06982</code>）</strong>：验证分块交错全双工中的“静音假设”——<strong><code>95.3%</code></strong> 分块中入站音频不改变目标输出，且发生分歧时 <strong><code>88%</code></strong> 出现于首个输出 token；利用空闲监听窗口做无损静音预起草与跨块假设池校验，在 <code>TickTock-Bench</code> 实现发言块 <strong><code>2.6×–2.8×</code></strong>、工具块最高 <strong><code>23.4×</code></strong> 加速，解码延迟降 <strong><code>-73%</code></strong>（74–241 ms）。</li>
+<li><strong><code>Speculative Listening</code>（<code>arXiv:2611.06982</code>）</strong>。在四个模型合并统计的分块中，用静音代替输入音频时有 <strong><code>95.3%</code></strong> 的块逐个 token 输出相同。发生分歧时，<strong><code>88%</code></strong> 从首个 token 开始。系统利用空闲时段按静音假设预先生成候选块，收到音频再校验。<a href="https://arxiv.org/html/2611.06982v1">表 5</a> 显示，响应开始前的解码延迟平均缩短 73%，降至 74～241 ms。分块加速另见 B42。</li>
 <li><strong><code>Ava Zero</code>（$\tau^3$-Voice 双口径调和与模块化实证）</strong>：由 Avartha 打造的专精模块化编排栈，组合 <strong><code>Qwen-ASR</code> + <code>DeepSeek-V4.1-Flash</code> + <code>Fish Audio</code> TTS</strong>，证明精密编排的模块化语音智能体在强政策合规任务上可胜过单体闭源 S2S；官方分片口径区分清晰——<strong>英文三域标准集 <code>91.0%</code></strong>（Retail 83.3 / Airline 94.0 / Telecom 95.6），<strong>6 语多语集 <code>86.0%</code></strong>。</li>
 </ol>
 <h3 id="sec-2-3">2.3 核心同口径 SOTA 榜单精华矩阵（<code>reports/snapshots/2026-12.json</code>）</h3>
@@ -2763,12 +2763,12 @@ window.MathJax = {
 <td style="text-align: center;">—（Apache-2.0）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Mimi (16 / 8 / 6-cb 三口径)</strong>（因果）</td>
+<td style="text-align: left;"><strong>Mimi（16 / 8 / 6 层）</strong>（因果）</td>
 <td style="text-align: center;">12.5 Hz / 2.20 · 1.10 · 0.83 kbps</td>
-<td style="text-align: center;">2.88 / 2.26 / 1.99</td>
-<td style="text-align: center;">0.94 / 0.90 / 0.89</td>
-<td style="text-align: center;">3.87·3.50·3.43 / 0.87·0.70·—</td>
-<td style="text-align: center;">— / 6.91 / —（CC-BY-4.0）</td>
+<td style="text-align: center;">2.88 / 2.25 / 1.99</td>
+<td style="text-align: center;">0.94 / 0.91 / 0.89</td>
+<td style="text-align: center;">3.87·3.56·3.43 / 0.87·0.73·—</td>
+<td style="text-align: center;">8 层按 <a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a> 复测，WER 2.96%（HuBERT-Large）。旧快照 6.91% 来源未核实。CC-BY-4.0</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>X-Codec 2.0 (FSQ 65536)</strong>（非因果）</td>
@@ -2823,7 +2823,7 @@ window.MathJax = {
 <td style="text-align: center;"><strong>82.2</strong> / 80.0</td>
 <td style="text-align: center;"><strong>93.1</strong> / —</td>
 <td style="text-align: center;">62.8</td>
-<td style="text-align: center;">84.68（1,197 题中 1,175 个有效回答）</td>
+<td style="text-align: center;">84.68（<a href="https://lliar-liar.github.io/Daily-Omni/">1,197 题中 1,175 个有效回答</a>，请求大小限制排除 13 题，过滤排除 9 题）</td>
 <td style="text-align: left;">83.7（w/ audio）；MMSU 82.8</td>
 </tr>
 <tr>
@@ -3599,7 +3599,7 @@ window.MathJax = {
     
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

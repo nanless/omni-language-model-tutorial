@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>附录 A · 全局符号基准、张量轴序桥接、术语词典与数值陷阱 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -2300,7 +2300,7 @@ W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{ut
 <figure id="fig-83" class="book-figure"><a class="figure-original" href="../figures/fig83_appa_numerical_traps_error.png" title="点击查看原尺寸图"><img alt="图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比" src="../figures/fig83_appa_numerical_traps_error.png" /></a><figcaption>图83 十五类高频音频与全模态数值/约定陷阱的误差量级对比</figcaption></figure>
 <p><strong>三步读<a class="fig-ref" href="#fig-83">图 83</a></strong>：</p>
 <ol>
-<li><strong>先看左图 <code>(a)</code> 三色分层全景</strong>：横轴标示相对危害指数，每条右侧明示真实物理/数值量级。锈红组（<code>E20-01–05</code>）覆盖前端、量化与张量内存（如 <code>NaN</code> 崩溃、梯度 $10^{12}$、<code>68.4%</code> 死码与 <code>-2.2 dB</code>）；土金组（<code>E20-06–10</code>）覆盖流匹配、RTF、单位与 <code>SIM</code>（如 <code>2×</code> 弦长反冲、<code>10 s</code> 积压 <code>2500 ms</code>）；深蓝组（<code>E20-11–15</code>）覆盖 CTC、因果卷积、RoPE、GQA 与 WER（高达 <code>100 pp</code> 幽灵波动）。</li>
+<li><strong>先看左图 <code>(a)</code> 三色分层全景</strong>：横轴标示相对危害指数，每条右侧明示真实物理/数值量级。锈红组（<code>E20-01–05</code>）覆盖前端、量化与张量内存（如 <code>NaN</code> 崩溃、梯度 $10^{12}$、<code>68.4%</code> 死码与 <code>-2.2 dB</code>）；土金组（<code>E20-06–10</code>）覆盖流匹配、RTF、单位与 <code>SIM</code>（如 <code>2×</code> 弦长反冲 <code>7.21</code>、<code>10 s</code> 积压 <code>2500 ms</code>）；深蓝组（<code>E20-11–15</code>）覆盖 CTC、因果卷积、RoPE、GQA 与 WER（高达 <code>100 pp</code> 幽灵波动）。</li>
 <li><strong>右图 <code>(b)</code> 的排队曲线</strong>。<code>E20-08</code> 的新增帧移为 <code>80 ms</code>。单步耗时 <code>100 ms</code> 若误除以 <code>320 ms</code> 窗长，只得 <code>0.31</code>。实际 RTF 为 <code>1.25</code>，红线在 <code>10 s</code> 内积压 $125\times(100-80)=2500\ \mathrm{ms}$。设初始队列为空且单步固定耗时 <code>64.8 ms</code>，则 RTF 为 <code>0.81</code>，绿虚线积压始终为零，每步空余 <code>15.2 ms</code>。</li>
 <li><strong>最后放大右图 <code>(b)</code> 左上角嵌入式柱图（<code>E20-04</code> 偶数 FSQ 死码）</strong>：当偶数级 FSQ 漏掉预平移时，单维仅损失 $1/4$ 码点，但随维度从 <code>1D</code> 增至 <code>6D</code>，死码率按 $1 - (3/4)^D$ 迅速膨胀，在 <code>4D</code> 处即飙升至标红的 <code>68.4%</code>。</li>
 </ol>
@@ -2728,13 +2728,13 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 </details>
 <p><a id="e20-13"></a></p>
 <h4 id="e20-13-heading">E20-13：<code>[T4 系统]</code> ★ 长上下文 RoPE 基数混用与高频退相干错相</h4>
-<p><strong>题目</strong>：在 $d = 64$ 维注意力头与 $5\ \mathrm{min}$ 长度的 $25\ \mathrm{Hz}$ 音频上下文中（查询位置 $m = 4{,}000$），取相同语义向量 $\mathbf{q} = \mathbf{k}$。</p>
-<p>（1）比较长窗基数 $\theta_{\mathrm{base}} = 10^6$ 与旧默认值 $\theta_{\mathrm{base}} = 10^4$ 在滞后 $1{,}024$ 与 $3{,}000$ 步处的自点积得分。（2）比较同基数与混基数（查询用 $10^6$、缓存键用 $10^4$）在位置 $100$ 与 $500$ 处的相对平移不变性误差。</p>
+<p><strong>题目</strong>：在 $d = 64$ 维注意力头与 $5\ \mathrm{min}$ 长度的 $25\ \mathrm{Hz}$ 音频上下文中（查询位置 $m = 4{,}000$），取相同语义向量 $\mathbf{q} = \mathbf{k}$。用 NumPy 生成 <code>q = np.random.default_rng(2026).normal(size=64) / 8</code>，再令 <code>k = q.copy()</code>。按相邻坐标两两旋转，计算未经缩放的点积。</p>
+<p>（1）比较长窗基数 $\theta_{\mathrm{base}} = 10^6$ 与旧默认值 $\theta_{\mathrm{base}} = 10^4$ 在滞后 $1{,}024$ 与 $3{,}000$ 步处的自点积得分。（2）比较同基数与混基数（查询用 $10^6$、缓存键用 $10^4$）在位置 $100$ 与 $500$ 处的零滞后点积的绝对差。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ul>
 <li><strong>解题抓手</strong>：RoPE 各维角频率为 $\omega_i = \theta_{\mathrm{base}}^{-2i/d}$；当 $\mathbf{q}$ 与 $\mathbf{k}$ 使用同一基数时，旋转内积只依赖相对距离 $m - n$，而混用两套基数后绝对位置 $m$ 无法抵消。</li>
-<li><strong>常见误区</strong>：把训练好的长窗 Qwen/Llama 权重导入自定义推理引擎时漏抄 <code>rope_theta = 1000000</code>，框架默默回退到默认 <code>10000</code>，短对话毫无察觉、聊满两分钟即开始胡言乱语。</li>
+<li><strong>常见误区</strong>。仅给出 $\mathbf{q}=\mathbf{k}$ 无法确定数值。例如只保留第一个坐标并取值 1，首对坐标的角频率恒为 1，两种基数在滞后 3,000 步处都得 $\cos(3000)\approx-0.975682$，此时检不出混基数错误。</li>
 </ul>
 </details>
 <details class="tutorial-disclosure">
@@ -2768,7 +2768,7 @@ x_ok = np.pad(x, ((k - 1) * d, 0))
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <p>（2）按旋转分块展开内积：当 $\mathbf{q} = \mathbf{k}$ 且查询与键共享同一基数时，$\langle \mathbf{R}_m\mathbf{q}, \mathbf{R}_n\mathbf{k}\rangle = \sum_{i=0}^{d/2-1}\|\mathbf{q}^{(i)}\|^2\cos(\omega_i(m - n))$ 仅依赖相对滞后 $m - n$，位置 $100$ 与 $500$ 的零滞后点积差严格为 $0.0$；高频分量在 $\Delta m \gtrsim \frac{\pi}{2}\theta_{\mathrm{base}}^{2i/d}$ 处率先出现反相退相干。</p>
-<p>一旦增量解码期混用两套基数，即使零滞后 $m = n$，各项也退化为 $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$，绝对位置 $m$ 无法抵消，位置 $100$ 与 $500$ 间浮现 $0.039195$ 的相位漂移。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 <code>rope_theta</code>。</p>
+<p>一旦增量解码期混用两套基数，即使零滞后 $m = n$，各项也退化为 $\|\mathbf{q}^{(i)}\|^2\cos((\omega_i^{(q)} - \omega_i^{(k)})m)$，此时点积通常随绝对位置 $m$ 改变。位置 $100$ 与 $500$ 的点积分别约为 $0.568470$ 和 $0.607666$。先用未舍入的点积计算绝对差，再保留六位小数，得到 $0.039195$。部署长上下文模型时，推理引擎必须与训练权重逐字对齐 <code>rope_theta</code>。</p>
 </details>
 <p><a id="e20-14"></a></p>
 <h4 id="e20-14-heading">E20-14：<code>[T3 实验]</code> ★ GQA 键值头展开误用 <code>tile</code> 替代 <code>repeat</code> 导致半数头错配</h4>
@@ -3017,7 +3017,7 @@ kv_ok = np.repeat(kv_heads, n_h // n_kv, axis=1)
     <nav class="pager" aria-label="章节翻页"><a href="19_clinical-neuro-and-scientific-acoustics.html">← 第 19 章 · 扩展专题 Ⅴ（跨学科选修）：无障碍临床病理、神经脑机语音与生物工业声学</a><a href="21_appendix-guide.html">附录 B · 学习路线、领域地图、六级排障树与综合实战 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

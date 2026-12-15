@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 14: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -725,7 +725,7 @@ $$</p>
 <p>Dividing instead by window duration $D_{\mathrm{win}}$ fabricates a deflated $\mathrm{RTF}_{\mathrm{win}} = T_{\mathrm{compute}} / D_{\mathrm{win}}$ that understates load by a factor of $D_{\mathrm{win}} / D_{\mathrm{hop}}$. In experiment <code>E14-09</code>, a non-causal model with $D_{\mathrm{hop}} = 80\ \mathrm{ms}$, $D_{\mathrm{win}} = 320\ \mathrm{ms}$, and 2-frame lookahead ($240\ \mathrm{ms}$ algorithmic latency) slows to $91.0\ \mathrm{ms}$ effective compute at 6 concurrent streams.</p>
 <p>Its true $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$ guarantees playback stalls, yet window-normalized $\mathrm{RTF}_{\mathrm{win}} = 0.2844$ displays a deceptive false pass. By contrast, Meta <strong>T-Mimi</strong> (<code>arXiv:2601.20094</code>) decodes a strictly causal 80 ms block on a mobile CPU in 4.4 ms, delivering a genuine $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$.</p>
 <p>Formally, the algorithmic framing latency of a chunked model with $L_{\mathrm{la}}$ lookahead frames is $L_{\mathrm{algo}} = D_{\mathrm{hop}}(1 + L_{\mathrm{la}})$—one hop to acquire the current chunk plus $L_{\mathrm{la}}$ future hops (giving <code>240 ms</code> at $D_{\mathrm{hop}} = 80\ \mathrm{ms}, L_{\mathrm{la}} = 2$). Whenever $T_{\mathrm{compute}} > D_{\mathrm{hop}}$, each hop incurs net compute debt $T_{\mathrm{compute}} - D_{\mathrm{hop}}$, so queue backlog grows at rate $(\mathrm{RTF}_{\mathrm{hop}} - 1)$ per real-time second: at $91.0\ \mathrm{ms}$ over an $80\ \mathrm{ms}$ hop, lag accumulates at $(91.0 - 80.0)/0.080 = \mathbf{+137.5\ \mathrm{ms/s}}$ (<code>8.25 s</code> per minute) until playback underruns.</p>
-<p><strong>Red Line 4: Mandatory artifact-probe release gate</strong>. For speech enhancement, quantization, or ultra-low-bitrate codecs, watching WER or translation scores alone misses severe perceptual damage (see Chapter 13 §13.3.2 &amp; §13.3.4). Geng et al. (<code>arXiv:2609.26823v2</code>) showed 6-bit mixed-precision PTQ on Qwen2-Audio leaves FLEURS translation virtually unchanged (<code>-0.13 chrF</code>, 95% CI <code>[-0.41, 0.10]</code> including zero) while significantly degrading RAVDESS speaker-independent emotion accuracy from <code>70.12%</code> to <code>66.41%</code> (<strong><code>-3.71 pp</code></strong>, <code>[-6.05, -1.37]</code>, $p = 0.0148$; 7-bit gives <code>-0.05 chrF</code> and <code>-1.17 pp</code>).</p>
+<p><strong>Red Line 4. Probe for artifacts.</strong> Check emotional cues after enhancement, quantization or low-bitrate coding. Geng et al. (<code>arXiv:2609.26823v2</code>) compared Qwen2-Audio with FP16. The selected 6-bit allocation changed FLEURS by <code>-0.13 chrF</code> (95% interval <code>[-0.41, 0.10]</code>). RAVDESS accuracy fell from <code>70.12%</code> to <code>66.41%</code>, a <strong><code>-3.71 pp</code></strong> difference (95% speaker interval <code>[-6.05, -1.37]</code> pp, two-sided sign-flip $p=0.0148$). At 7 bits the differences were <code>-0.05 chrF</code> and <code>-1.17 pp</code>. The latter interval <code>[-2.73, 0.20]</code> pp includes zero.</p>
 <blockquote>
 <p><strong>🎧 Hear Red Line 4 Yourself (Direct Cross-Link to Chapter 13 Probe Audios)</strong>: Why does "unchanged WER" not prove "unharmed audio"? Listen to Chapter 13's two counterexamples—<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Full-INT4 Vocoder Metallic Buzz</a><audio class="audio-sample" controls preload="none" aria-label="Full-INT4 Vocoder Metallic Buzz" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">Use the WAV link above to download.</audio> (vs. <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">FP32 Clean Reference</a><audio class="audio-sample" controls preload="none" aria-label="FP32 Clean Reference" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">Use the WAV link above to download.</audio>) and <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Encoder W4A4 Smeared Fricatives</a><audio class="audio-sample" controls preload="none" aria-label="Encoder W4A4 Smeared Fricatives" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">Use the WAV link above to download.</audio> (vs. <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Safe W4A8</a><audio class="audio-sample" controls preload="none" aria-label="Safe W4A8" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">Use the WAV link above to download.</audio>)—to lock in instant auditory intuition.</p>
 </blockquote>
@@ -1105,7 +1105,7 @@ $$</p>
 <td>Closed ref</td>
 <td style="text-align: right;"><code>2.25/0.762</code> · <code>1.65/0.692</code></td>
 <td style="text-align: right;"><code>1.12/0.796</code> · <code>0.83/0.783</code></td>
-<td><code>7.59</code> / N/A; closed commercial baselines</td>
+<td><code>7.59</code> / N/A. Chinese CER follows <a href="https://arxiv.org/html/2606.06928v1">VoxCPM2 Table 3</a>. MiniMax originally labeled the column WER</td>
 </tr>
 <tr>
 <td><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
@@ -1151,7 +1151,7 @@ $$</p>
 <td style="text-align: right;"><code>4.64</code></td>
 <td style="text-align: right;"><code>1.00</code></td>
 <td style="text-align: right;"><code>4.09</code> / <code>1.00</code></td>
-<td>MUSHRA <code>91.84</code> ceiling</td>
+<td>Mean MUSHRA for the original audio in <a href="https://arxiv.org/html/2409.05377v1">BigCodec Table I</a> <code>91.84 ± 1.31</code></td>
 </tr>
 <tr>
 <td><strong>MOSS-Audio-Tokenizer</strong> (Causal 80 ms)</td>
@@ -1170,12 +1170,12 @@ $$</p>
 <td><strong>Apache-2.0</strong> causal anchor</td>
 </tr>
 <tr>
-<td><strong>Mimi (16 / 8 / 6 cb)</strong> (Causal 80 ms)</td>
-<td><code>12.5 Hz</code> / <code>2.20→0.83</code></td>
-<td style="text-align: right;"><code>2.88 / 2.26 / 1.99</code></td>
-<td style="text-align: right;"><code>0.94→0.89</code></td>
-<td style="text-align: right;"><code>3.87→3.43</code> / <code>0.87</code></td>
-<td><strong>CC-BY-4.0</strong>; 8-cb Moshi default</td>
+<td><strong>Mimi (16 / 8 / 6 codebooks)</strong> (causal 80 ms)</td>
+<td><code>12.5 Hz</code> / <code>2.20 · 1.10 · 0.83 kbps</code></td>
+<td style="text-align: right;"><code>2.88 / 2.25 / 1.99</code></td>
+<td style="text-align: right;"><code>0.94 / 0.91 / 0.89</code></td>
+<td style="text-align: right;"><code>3.87 · 3.56 · 3.43</code> / <code>0.87 · 0.73 · —</code></td>
+<td><strong>CC-BY-4.0</strong>. Eight codebooks use <a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a>. Figure 17 retains the unverified historical 2.26.</td>
 </tr>
 <tr>
 <td><strong>DualCodec / X-Codec2</strong> (Non-causal)</td>
@@ -1345,7 +1345,7 @@ $$</p>
 <td style="text-align: right;"><code>62.8</code></td>
 <td style="text-align: right;"><code>84.68</code></td>
 <td><strong><code>83.7</code></strong> (<code>w/ audio</code>)</td>
-<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> uses 1,175 valid answers out of 1,197 items</td>
+<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> uses 1,175 valid answers out of 1,197 items. Request-size limits excluded 13 and content filtering excluded 9</td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 / 3 Pro</strong> (Closed)</td>
@@ -1421,7 +1421,7 @@ $$</p>
 <ol>
 <li><strong>Top left (a).</strong> The log RTFx axis runs to the right and the WER axis is inverted. Compare only the six models with matching eight-set results. Canary and Parakeet v2 define their frontier. Qwen3-ASR is outside this comparison.</li>
 <li><strong>Top-right <code>(b)</code> Audio understanding &amp; spoken interaction</strong>: <code>MMAU</code> (x) vs. <code>VoiceBench</code> (y). Closed <code>Qwen3.5-Omni-Plus</code> and <code>Gemini 3.1 Pro</code> lead top-right; open <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> reaches <code>88.8</code> on <code>VoiceBench</code> right beside closed <code>Gemini 2.5 Pro</code> (<code>89.6</code>), pairing with <code>Instruct</code> (<code>77.5%, 85.5</code>) across perception vs. reasoning (closed <code>Flash</code> reports <code>77.6% / 89.5</code>).</li>
-<li><strong>Bottom-left <code>(c)</code> <code>Seed-TTS-Eval</code> zero-shot cloning</strong>: Both axes invert so lower error sits upper-right. Notice the starred <strong><code>Human</code></strong> reference and green arrow (<code>★ Open zero-shot cloning beats human baseline!</code>), led top-right by Apache-2.0 <code>Qwen3-TTS-12Hz-1.7B</code> and <code>CosyVoice 3</code>.</li>
+<li><strong>Panel (c) compares Chinese and English recognition errors on Seed-TTS-Eval.</strong> Both axes run in reverse. Qwen3-TTS-12Hz-1.7B and CosyVoice 3 have lower error rates in both languages than the starred human reference. The scores describe how easily the recognizer transcribes the audio. Naturalness and speaker similarity require separate evaluation.</li>
 <li><strong>Panel (d)</strong> reverses the bitrate axis. Follow the three Mimi settings, then compare the bandwidth at a given reconstruction score. Matrix 3 also lists MOSS-Audio-Tokenizer as a separate reference outside this panel.</li>
 </ol>
 <blockquote>
@@ -2271,7 +2271,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="13_streaming-serving-edge.html">← Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge</a><a href="15_spatial-array-enhancement-bridge.html">Chapter 15: Extension I — Spatial Audio, Mic-Array Bridge &amp; Generative SE →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Appendix C: Gate 3 Advanced Math Toolbox (On-Demand) · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -608,7 +608,7 @@ window.MathJax = {
 <p id="eq-22-2" class="equation-anchor">$$\mathbb{E}_{y\sim\pi_\theta}\!\left[b(x)\,\nabla_\theta \ln\pi_\theta(y\mid x)\right] = b(x)\sum_{y} \nabla_\theta \pi_\theta(y\mid x) = b(x)\,\nabla_\theta \!\left(\sum_{y}\pi_\theta(y\mid x)\right) = b(x)\,\nabla_\theta(1) = \mathbf{0} \tag{22-2}$$</p>
 <p>Writing the trajectory score vector $\mathbf{s}_\theta(y) = \nabla_\theta \ln\pi_\theta(y\mid x)$, <a class="eq-ref" href="#eq-22-2">Eq. (22-2)</a> guarantees that $\hat{\mathbf{g}}_b = (r(x,y) - b(x))\,\mathbf{s}_\theta(y)$ is unbiased for all $b(x)$. Since mean $\nabla_\theta J$ does not depend on $b$, expanding the trace variance gives:</p>
 <p>$$\operatorname{Tr}(\operatorname{Cov}(\hat{\mathbf{g}}_b)) = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b - \nabla_\theta J\|_2^2\right] = \mathbb{E}\!\left[\|\hat{\mathbf{g}}_b\|_2^2\right] - \|\nabla_\theta J\|_2^2,$$</p>
-<p>so minimizing variance reduces to differentiating $\mathbb{E}[(r - b)^2 \|\mathbf{s}_\theta\|_2^2]$ with respect to scalar $b$:</p>
+<p>Assume the first term is finite and $0\lt \mathbb{E}[\|\mathbf{s}_\theta\|_2^2]\lt \infty$. If the score vanishes almost surely, all constant baselines give the same variance. Outside this degenerate case, differentiate the first term with respect to $b$.</p>
 <p id="eq-22-3" class="equation-anchor">$$\begin{aligned}
 \frac{\partial}{\partial b}\mathbb{E}\!\left[(r - b)^2 \|\mathbf{s}_\theta\|_2^2\right]
 &= -2\,\mathbb{E}\!\left[(r - b)\|\mathbf{s}_\theta\|_2^2\right] = 0 \\
@@ -1088,7 +1088,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <h2 id="sec-22-5">22.5 G/G/1 Kingman Queueing Tail Latency and Continuous-Time Markov Turn Hazards</h2>
 <p>This section derives the continuous-time full-duplex turn dynamics of <a href="11_full-duplex-dialogue.html">Chapter 11</a> and concurrent queueing tail latency of <a href="12_voice-agent-engineering.html">Chapter 12</a>, explaining heavy-traffic latency cliffs and probability conservation across bidirectional dialogue states.</p>
 <h3 id="sec-22-5-1">22.5.1 Lindley Recursion, Exact M/G/1 Limit, and Kingman Heavy-Traffic Law</h3>
-<p>Model a single real-time speech inference node (streaming ASR, Thinker, or vocoder server). Inter-arrival times $A_n$ have mean $1/\lambda$ and squared coefficient of variation $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$; service times $S_n$ have mean $\mathbb{E}[S] = 1/\mu$ and squared CV $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$; server utilization is $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] \lt  1$.</p>
+<p>Model a single real-time speech inference node (streaming ASR, Thinker, or vocoder server). Assume first-come, first-served operation. Inter-arrival times and service times each form an independent, identically distributed sequence. The two sequences are independent of one another. Inter-arrival times $A_n$ have mean $1/\lambda$ and squared coefficient of variation $c_a^2 = \operatorname{Var}(A)/\mathbb{E}[A]^2$; service times $S_n$ have mean $\mathbb{E}[S] = 1/\mu$ and squared CV $c_s^2 = \operatorname{Var}(S)/\mathbb{E}[S]^2$; server utilization is $\rho_{\mathrm{util}} = \lambda\mathbb{E}[S] \lt  1$.</p>
 <p>Queueing waiting times $W_n$ obey <strong>Lindley's recursion</strong>:</p>
 <p id="eq-22-45" class="equation-anchor">$$W_{n+1} = \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr) \tag{22-45}$$</p>
 <p>Let net increment $U_n = S_n - A_{n+1}$ with mean $\mathbb{E}[U] = \mathbb{E}[S](1 - 1/\rho_{\mathrm{util}}) \lt  0$ and variance $\sigma_U^2 = \operatorname{Var}(S) + \operatorname{Var}(A)$. Introduce <strong>server idle time</strong> $I_n = \max(0, -(W_n + U_n))$—how long the GPU sits waiting after finishing job $n$ before job $n+1$ arrives. Either job $n+1$ arrives before or exactly at completion ($I_n=0$) or the server idles ($W_{n+1}=0$), giving $W_{n+1} - I_n = W_n + U_n$ and $W_{n+1}I_n \equiv 0$.</p>
@@ -1106,8 +1106,8 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p><a class="eq-ref" href="#eq-22-47">Eq. (22-47)</a> makes three sharp, testable engineering predictions:</p>
 <ol>
 <li><strong>Exact M/M/1 limit</strong> ($c_a^2 = 1, c_s^2 = 1$): Exact with zero approximation error: $W_q = \frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}}\mathbb{E}[S]$. At $\mathbb{E}[S] = 20\ \mathrm{ms}$ and $\rho_{\mathrm{util}} = 0.8$, waiting time is exactly <strong><code>80.0 ms</code></strong>.</li>
-<li><strong>Deterministic M/D/1 limit</strong> (fixed-chunk vocoder, $c_s^2 = 0$): The variability factor drops in half, cutting waiting time to <strong><code>40.0 ms</code></strong>. This proves mathematically why CUDA Graphs and static chunk batching halve queueing delay by suppressing service-time jitter.</li>
-<li><strong>Heavy-traffic latency cliff</strong>: Raising utilization from <code>0.50</code> to <code>0.95</code> (under $2\times$ traffic) drives $\frac{\rho}{1-\rho}$ from $1$ to $19$—a <strong><code>19.0×</code></strong> waiting-time surge. A 15,000-step Lindley simulation in <code>verify_gate3.py</code> confirms <code>20.0 ms</code> theory vs. <code>18.93 ms</code> simulated mean at $\rho=0.5$ ($p95 = 88.30\ \mathrm{ms}$), jumping to <strong><code>p95 = 237.98 ms</code></strong> at $\rho=0.8$.</li>
+<li><strong>How much does service variability matter?</strong> Keep Poisson arrivals, mean service time and utilization fixed. The M/G/1 mean wait is $40(1+c_s^2)$ ms. Reducing $c_s^2$ from 1 to 0.25 lowers it from 80 to 50 ms. Only deterministic service (M/D/1, $c_s^2=0$) reaches <strong><code>40.0 ms</code></strong>. Remeasure the service mean and variance after enabling CUDA Graphs or fixed batching.</li>
+<li><strong>Distinguish arrivals from occupancy.</strong> In the M/M/1 example, raising utilization from 0.50 to 0.95 changes the arrival rate from 25 to 47.5 requests per second. Mean waiting time rises from 20 to 380 ms, a <strong><code>19.0×</code></strong> increase. Including the request in service, mean occupancy $\lambda(W_q+\mathbb{E}[S])$ rises from $25\times0.04=1$ to $47.5\times0.40=19$.</li>
 </ol>
 <h3 id="sec-22-5-2">22.5.2 Turn-Taking CTMC Kolmogorov Forward Equation, Semigroup, and Competing Risks</h3>
 <p>At any instant $t \ge 0$, a full-duplex conversation occupies one of four states $\mathcal{S} = \{\mathrm{SILENCE},\, \mathrm{USER},\, \mathrm{SYSTEM},\, \mathrm{OVERLAP}\}$. In rate generator $\mathbf{Q}_{\mathrm{ctmc}} \in \mathbb{R}^{4\times 4}$, off-diagonal hazards satisfy $Q_{ij} \ge 0$ and diagonal exit rates satisfy $Q_{ii} = -\sum_{j\ne i} Q_{ij} \le 0$, so $\mathbf{Q}_{\mathrm{ctmc}}\mathbf{1} = \mathbf{0}$.</p>
@@ -1134,7 +1134,7 @@ D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_\tau) \,\Big\
 <p><strong>How to Read <a class="fig-ref" href="#fig-86">Figure 86</a> in Three Steps</strong>:</p>
 <ol>
 <li><strong>Locate the $\rho > 0.80$ overload cliff and the <code>19.0×</code> jump in Panel <code>(a)</code></strong>: The pink shaded band marks the tail-latency cliff; on the blue M/M/1 mean-wait curve, raising GPU queue utilization from <code>0.50</code> to <code>0.95</code> multiplies mean waiting time <strong><code>19.0×</code></strong> (<code>20 → 380 ms</code>), while the red Lindley-simulated M/M/1 $p_{99}$ tail rockets toward the vertical asymptote past <code>0.80</code>.</li>
-<li><strong>Compare service-jitter coefficients $c_s^2$ in Panel <code>(a)</code></strong>: At $\rho = 0.8$, deterministic M/D/1 service (dashed green $c_s^2 = 0$, achieved via CUDA Graphs) cuts waiting time exactly in half from M/M/1's <code>80 ms</code> to <code>40 ms</code>, whereas bursty G/G/1 traffic (gold dash-dot $c_a^2 = c_s^2 = 2$) doubles it again.</li>
+<li><strong>Compare mean waits in panel (a).</strong> At utilization 0.8, M/M/1 gives 80 ms and deterministic M/D/1 gives 40 ms. For $c_a^2=c_s^2=2$, <a class="eq-ref" href="#eq-22-47">Eq. (22-47)</a> estimates 160 ms for G/G/1, about twice the M/M/1 value.</li>
 <li><strong>Panel (b) overlays two models.</strong> The four solid curves in <a class="eq-ref" href="#eq-22-49">Eq. (22-49)</a> allow returns to silence. The dashed rust curve uses separate rates in <a class="eq-ref" href="#eq-22-50">Eq. (22-50)</a> and counts survival until first exit. The red point has height <code>0.368</code>. The separate probability that the system speaks first within this window is about <code>44.25%</code>.</li>
 </ol>
 <blockquote>
@@ -1154,7 +1154,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 <p>Here $\mu_{\mathrm{eff}} = \ln M_1 - \sigma_{\mathrm{eff}}^2/2$ matches the log-location parameter and $z_{0.95} = \Phi^{-1}(0.95) \approx 1.6449$ is the standard normal 95th percentile. This closed form lets architects estimate $p95$ budgets for arbitrary cascaded stacks on a whiteboard and instantly identify which stage's $\sigma_m$ dominates $V_{\mathrm{tot}}$.</p>
 <p><a id="e22-05"></a></p>
 <h4 id="e22-05-heading">E22-05: Theorem Proof &amp; Degenerate Boundary Check (§22.5 · CLI <code>--exercise E22-05</code>)</h4>
-<p><strong>Question</strong>: A streaming vocoder has mean service time $\mathbb{E}[S] = 20\ \mathrm{ms}$ under Poisson arrivals ($c_a^2 = 1$) at utilization $\rho_{\mathrm{util}} = 0.75$. Enabling CUDA Graphs turns exponential service jitter ($c_s^2 = 1$) into fixed deterministic runtime ($c_s^2 = 0$). What is the new mean queueing wait $W_q$?</p>
+<p><strong>Question</strong>: A streaming vocoder has mean service time $\mathbb{E}[S] = 20\ \mathrm{ms}$ under Poisson arrivals ($c_a^2 = 1$) at utilization $\rho_{\mathrm{util}} = 0.75$. Suppose the mean stays fixed and enabling CUDA Graphs turns exponential service jitter ($c_s^2 = 1$) into fixed deterministic runtime ($c_s^2 = 0$). What is the new mean queueing wait $W_q$?</p>
 <p>The section verifier uses $\rho_{\mathrm{util}}=0.8$ as a separate control. With the same service time it gives 80 and 40 ms. For the paper calculation below, keep $\rho_{\mathrm{util}}=0.75$ throughout.</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -1166,7 +1166,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
 </details>
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ Final Answer</summary>
-<p>Baseline M/M/1 mean queue wait is <strong>$60.0\ \mathrm{ms}$</strong> ($c_s^2 = 1$); deterministic CUDA Graph execution ($c_s^2 = 0$, M/D/1) cuts $W_q$ in half to <strong>$30.0\ \mathrm{ms}$</strong>.</p>
+<p>Baseline M/M/1 mean queue wait is <strong>$60.0\ \mathrm{ms}$</strong> ($c_s^2 = 1$); the assumed deterministic service ($c_s^2 = 0$, M/D/1) cuts $W_q$ in half to <strong>$30.0\ \mathrm{ms}$</strong>.</p>
 </details>
 <hr />
 <h2 id="sec-22-6">22.6 Second-Order Taylor Hessian Trace $\operatorname{Tr}(\mathbf{H}_l)$ Quantization Perturbation and KKT Bit Allocation</h2>
@@ -1405,7 +1405,7 @@ L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,
     <nav class="pager" aria-label="Chapter Pagination"><a href="21_appendix-guide.html">← Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a><span></span></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

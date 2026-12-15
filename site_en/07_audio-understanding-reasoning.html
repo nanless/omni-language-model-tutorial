@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -801,7 +801,7 @@ $$</p>
 </tbody>
 </table></div>
 <h3 id="sec-7-2-2">7.2.2 General Audio Understanding and Reasoning Leaderboards (2025–2026 Snapshot)</h3>
-<p>Check the version, column and decoding mode of each MMAU score (<code>arXiv:2410.19168</code>). The <a href="https://sakshi113.github.io/mmau_homepage/">MMAU leaderboard</a> lists MiMo-Audio (7B) at 81.68% on Sound and 74.70% overall for <code>v05.15.25</code> test-mini. A subscore cannot establish overall improvement. Keep direct decoding and <code>+Think</code> results separate.</p>
+<p>Check the checkpoint, split and decoding mode for MMAU (<code>arXiv:2410.19168</code>). The <a href="https://sakshi113.github.io/mmau_homepage/">leaderboard</a> lists MiMo-Audio (7B) at 81.68% on Sound and 74.70% overall for <code>v05.15.25</code> test-mini. <a href="https://arxiv.org/html/2512.23808v1">Table 8 of the report</a> gives 82.58% on Sound and 74.90% overall for MiMo-Audio-7B-Instruct. The board omits the Instruct suffix. The names alone cannot establish checkpoint identity. Keep direct decoding and <code>+Think</code> separate too.</p>
 <p>The table below distills 7 Pareto anchors from our December 2026 snapshot. Full 20-model breakdowns, AudioBench/AIR-Bench sub-scores, and license checks reside in <a href="../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a> <code>matrix_4</code>, Chapter 14 §14.4–§14.5, and <a href="research/06_benchmarks_errata_and_licenses.html"><code>HB-06</code></a>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Representative Model (Access) / MMAU (%))"><table>
 <thead>
@@ -891,7 +891,7 @@ $$</p>
 <ol start="3">
 <li><strong>Polyphonic Superposition and Hallucination</strong>. Unlike visual scenes where foreground objects occlude background pixels, sound waves <strong>superpose linearly</strong> on the microphone diaphragm: $x(t) = \sum_m s_m(t)$. When speech overlaps an alarm or rain overlaps wind chimes, coarse adapters and strong text priors either drop the background source or hallucinate thunder and car horns out of broadband rain noise.</li>
 </ol>
-<p>Lower the volume before listening. All three clips share an export gain of 0.55. Synthesis first sets the alarm and voice mix to a peak of 0.92 and the rain and chime mix to 0.88. Identify overlapping events within each scene, then compare $A\to B$ with $B\to A$ in the third clip. The separate peak settings preclude inferring real-world level differences between scenes.</p>
+<p>Lower the volume before playback. The three clips share an export gain of 0.55 without per-file peak scaling of the mixes. Identify overlapping events in each scene, then compare the two event orders in the third clip. These synthetic scenes cannot establish real-world sound levels.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Listening Clip (2.400 s, 16 kHz) / RMS / Peak Level (dBFS))"><table>
 <thead>
 <tr>
@@ -904,13 +904,13 @@ $$</p>
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">ch07_scene_alarm_plus_voice.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">Use the WAV link above to download.</audio></td>
-<td>$-20.43$ / $-5.92$</td>
+<td>$-20.84$ / $-6.33$</td>
 <td>5 sharp dual-tone alarms at <code>0.20 / 0.62 / 1.04 / 1.46 / 1.88 s</code> over <code>0.25–2.20 s</code> speech</td>
 <td>Linear superposition without occlusion; low-rate front-ends miss high-frequency pulses</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">ch07_scene_rain_plus_chime.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_rain_plus_chime.wav" src="../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav">Use the WAV link above to download.</audio></td>
-<td>$-20.12$ / $-6.30$</td>
+<td>$-23.32$ / $-9.51$</td>
 <td>4 ascending wind chimes at <code>0.22 / 0.78 / 1.34 / 1.86 s</code> inside steady broadband rain</td>
 <td>Broadband noise floor invites language priors to hallucinate non-existent thunder</td>
 </tr>
@@ -1652,7 +1652,7 @@ $$</p>
 </ol>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
-<p>Broadcasting the clip-level max score back across all 40 frames marks every single frame in a positive clip as active—exploding false positives (<code>FP</code>) without changing clip-level ranking at all.</p>
+<p>Lower the threshold through distinct scores, admitting ties together. Average precision (AP) sums the precision at each step times the increase in recall. For one positive and one negative with equal scores, the only step has precision $1/2$ and recall rises from 0 to 1, so AP is $0.5$. Broadcasting the maximum leaves clip ranking unchanged but can label inactive frames as positive.</p>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 Key Step</summary>
@@ -2152,7 +2152,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="06_tts-speech-generation.html">← Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation</a><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

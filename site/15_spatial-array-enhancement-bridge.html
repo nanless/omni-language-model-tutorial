@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -465,7 +465,7 @@ window.MathJax = {
 <li><a href="#sec-15-3-3">15.3.3 空间音频大模型谱系与 SING 单麦物理微结构剖析</a></li>
 <li><a href="#sec-15-4">15.4 [★★ 进阶选读] FOA 球谐 $\mathrm{SO}(3)$ 旋转等变与助听器 &lt;5 ms 声学延迟墙</a></li>
 <li><a href="#sec-15-4-1">15.4.1 [★★ 进阶选读] $\mathrm{SO}(3)$ Wigner-D 一阶旋转等变与头动稳定化</a></li>
-<li><a href="#sec-15-4-2">15.4.2 [★★ 进阶选读] 开放式助听器 &lt;5 ms 声学梳状滤波墙与超低延迟神经增强</a></li>
+<li><a href="#sec-15-4-2">15.4.2 [★★ 进阶选读] 开放式助听器的梳状滤波与低延迟神经增强</a></li>
 <li><a href="#sec-15-4-3">15.4.3 [★★ 进阶选读] Semantic Hearing 与可穿戴双耳目标声提取</a></li>
 <li><a href="#sec-15-5">15.5 系统选型验收矩阵、全章失效边界与 14 道零 GPU 练习</a></li>
 <li><a href="#sec-15-5-1">15.5.1 五大真实声学场景的硬约束选型与失效边界总表</a></li>
@@ -524,11 +524,11 @@ window.MathJax = {
       <h1>第 15 章 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</h1>
 <p>前十四章已经建立起全模态与语音语言模型的底层表征、核心任务、实时对话工程、训练对齐与评测验收体系。从本章起进入第四部分——<strong>前沿扩展专题</strong>，首先正面回答真实物理世界落地的第一道大门：<strong>当语音来自混响会议室、街头噪声、多人交叠的鸡尾酒会、智能眼镜或开放式助听器时，经典麦克风阵列前端应当如何与神经音频编解码器及全模态大模型精密衔接</strong>。</p>
 <p>本教程与姊妹书《麦克风阵列信号处理》构成完整的“物理声学前端 $\to$ 全模态智能主干”双书体系。在真实部署现场，工程师常遭遇两类看似反直觉的挫折：把现成的单通道神经降噪模块直接串在 Whisper 或语音大模型之前，客观感知分（PESQ、SI-SDR）涨了一大截，下游词错率（WER）却反比原始带噪音频更差；把四通道全景声录音混缩为单声道送入多模态大模型，模型无论参数多大，对声源方位与仰角的判断都会瞬间退化为随机猜测。</p>
-<p>本章沿着“阵列衔接与 SE-ASR 失配机制 $\to$ 生成式语音增强与修复 $\to$ 空间音频大模型、FOA 与单麦微结构 $\to$ 球谐旋转等变与助听器低延迟墙 $\to$ 选型验收与 14 道零 GPU 练习”五条主线层层推进，先用极小手算直觉立住物理画面，再展开严谨方程与工程边界。</p>
+<p>本章沿着“阵列衔接与 SE-ASR 失配机制 $\to$ 生成式语音增强与修复 $\to$ 空间音频大模型、FOA 与单麦微结构 $\to$ 球谐旋转等变与助听器延迟预算 $\to$ 选型验收与 14 道零 GPU 练习”五条主线层层推进，先用极小手算直觉立住物理画面，再展开严谨方程与工程边界。</p>
 <blockquote>
-<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 2 章的 STFT 与梅尔频谱、第 3 章的神经音频编解码器、第 11 章的全双工回声与打断机制，以及第 12 章的实时语音智能体延迟预算。正文采用双轨编排：<strong>§15.1～§15.3 与 §15.5</strong> 为核心主干；首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§15.4</strong>（旋转等变、助听器低延迟墙与双耳掩码）。</p>
+<p><strong>前置门槛与双轨阅读指引</strong>：本章属于 <strong>关卡 3（Gate 3）</strong>，默认读者已掌握第 2 章的 STFT 与梅尔频谱、第 3 章的神经音频编解码器、第 11 章的全双工回声与打断机制，以及第 12 章的实时语音智能体延迟预算。正文采用双轨编排：<strong>§15.1～§15.3 与 §15.5</strong> 为核心主干；首遍阅读可跳过标有 [★★ 进阶选读] 的 <strong>§15.4</strong>（旋转等变、助听器延迟预算与双耳掩码）。</p>
 <p><strong>配套代码、音频与交互实验</strong>：纯 NumPy 零 GPU 算法核位于 <a href="../codes/chapters/ch15/core/spatial_foa_bridge.py"><code>spatial_foa_bridge.py</code></a>，14 道练习入口为 <a href="../codes/chapters/ch15/chapter15_experiments.py"><code>chapter15_experiments.py</code></a>，配套 8 段双耳与增强对比立体声 WAV（<a href="../codes/chapters/ch15/examples/generate_ch15_audio.py"><code>generate_ch15_audio.py</code></a>，建议佩戴耳机试听），以及零安装的浏览器交互实验 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6（面板 B：FOA 方位罗盘与单声道坍缩实时试听）</strong></a>。</p>
-<p><strong>本章核心归属与姊妹书防重复边界</strong>：本章集中剖析<strong>生成式语音增强与修复</strong>（SELM、LLaSE-G1、UniSE、Miipher-2、UniPASE）、<strong>空间音频大模型与 FOA/AmbiX 接口</strong>（Spatial-AST/BAT、Spatial-Omni、SING）及<strong>助听器 <code>&lt;5 ms</code> 声学延迟墙与 Semantic Hearing</strong>。传统麦克风阵列算法的完整推导归口姊妹书《麦克风阵列信号处理》，高阶 $\mathrm{SO}(3)$ Wigner-D 球谐理论详见<a href="22_appendix-advanced-math.html#sec-22-4">附录 C §22.4</a>。</p>
+<p><strong>本章核心归属与姊妹书防重复边界</strong>：本章集中剖析<strong>生成式语音增强与修复</strong>（SELM、LLaSE-G1、UniSE、Miipher-2、UniPASE）、<strong>空间音频大模型与 FOA/AmbiX 接口</strong>（Spatial-AST/BAT、Spatial-Omni、SING）及<strong>助听器延迟预算与 Semantic Hearing</strong>。本章以 <code>≤5 ms</code> 为直通路径的工程预算，恰好 5 ms 也合格，低于 5 ms 才有余量。传统麦克风阵列算法的完整推导归口姊妹书《麦克风阵列信号处理》，高阶 $\mathrm{SO}(3)$ Wigner-D 球谐理论详见<a href="22_appendix-advanced-math.html#sec-22-4">附录 C §22.4</a>。</p>
 </blockquote>
 <h3 id="h3-本章要点快速索引-要点-公式-配图-实验">本章要点快速索引（要点 → 公式 / 配图 / 实验）</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（本章要点 / 对应公式）"><table>
@@ -560,7 +560,7 @@ window.MathJax = {
 <td><a href="#e15-07"><code>E15-07</code></a> ～ <a href="#e15-10"><code>E15-10</code></a></td>
 </tr>
 <tr>
-<td>FOA 球谐 $\mathrm{SO}(3)$ 旋转等变、助听器 <code>&lt;5 ms</code> 梳状滤波墙与语义听觉（<a href="#sec-15-4">§15.4</a>）</td>
+<td>FOA 球谐 $\mathrm{SO}(3)$ 旋转等变、助听器梳状滤波与 <code>≤5 ms</code> 示例预算与语义听觉（<a href="#sec-15-4">§15.4</a>）</td>
 <td><a class="eq-ref" href="#eq-15-20">式 (15-20)</a> ～ <a class="eq-ref" href="#eq-15-29">式 (15-29)</a></td>
 <td><a class="fig-ref" href="#fig-71">图 71</a></td>
 <td><a href="#e15-11"><code>E15-11</code></a> ～ <a href="#e15-14"><code>E15-14</code></a></td>
@@ -700,7 +700,7 @@ window.MathJax = {
 <ol>
 <li><strong>先看顶部端到端张量流</strong>：<code>M=4</code> 同步麦原始波形 <code>(4, 16000)</code> 必须先经线性 MVDR 波束收敛为相位无损单通道 <code>(1, 16000)</code>，再过衔接层（OA 回混或生成式增强），最后才压成 <code>12.5 Hz</code> 神经编解码序列（10 秒音频仅 125 帧）——严守“先阵列、后编码”。</li>
 <li><strong>再看三栏模块分工</strong>：① <strong>物理域</strong>（左蓝框）在同源时钟下执行 AEC、WPE 与无失真 MVDR（图内方向图 <code>d(θ_0)</code> 对应正文导向矢量 $\mathbf{a}_s$）；② <strong>衔接层</strong>（中绿框）专门化解单麦非线性 SE 的 Iwamoto OPD 伪影——路径 A 用<a class="eq-ref" href="#eq-15-7">式 (15-7)</a> 观测回混 $\hat{\mathbf{y}} = \alpha\hat{\mathbf{s}} + (1-\alpha)\mathbf{y}$（回混率 $\omega = 1-\alpha$）救回 ASR，路径 B 转向 SELM / UniSE / Miipher-2 生成式流形重建；③ <strong>全模态域</strong>（右紫框）交给 Whisper/AuT 或 Mimi/Qwen 驱动 Thinker-Talker，并可把语义先验反哺前端。</li>
-<li><strong>最后盯住底部红条警示</strong>：只要进入开放式助听器耳道场景，<code>10 ms</code> 级延迟就会在耳膜前切出密集梳状滤波凹口，直通通路必须压在 <code>&lt; 5 ms</code> 以内（详见 <code>§15.4.2</code>）。</li>
+<li><strong>看底部的延迟提示</strong>。当直达声与处理声相干叠加时，<code>10 ms</code> 的相对延迟会产生间距为 <code>100 Hz</code> 的梳状凹口。§15.4.2 用 <code>5 ms</code> 作为示例预算，说明如何给直通路径留出余量。</li>
 </ol>
 <p><strong>本节失效边界</strong>：当多支麦克风采用独立廉价晶振且存在 <code>&gt;50 ppm</code> 未补偿采样率频偏（SRO），或高频超越半波长间距（$d > \lambda/2$）引发空间栅瓣混叠时，即使尚未经过编解码器，跨通道相干性也会在数百毫秒内失效，须先执行姊妹书第 12 章的在线 SRO 重采样补偿并约束高频孔径。</p>
 </blockquote>
@@ -848,23 +848,23 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">ch15_01_noisy_reverb_input.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_01_noisy_reverb_input.wav" src="../codes/chapters/ch15/audio/ch15_01_noisy_reverb_input.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-15.31</code> / <code>-15.51</code></td>
+<td style="text-align: right;"><code>-15.32</code> / <code>-15.53</code></td>
 <td>听 <code>0.00–0.18 s</code> 与 <code>3.04–3.20 s</code>：<code>+2 dB SNR</code> 咖啡馆平稳底噪与 $0.35\ \mathrm{s}$ 混响尾，但 <code>0.18–3.04 s</code> 共振峰连贯完整</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">ch15_02_aggressive_se_musical_noise.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_02_aggressive_se_musical_noise.wav" src="../codes/chapters/ch15/audio/ch15_02_aggressive_se_musical_noise.wav">请使用上方 WAV 链接下载。</audio></td>
-<td style="text-align: right;"><code>-18.21</code> / <code>-18.52</code></td>
-<td>听 <code>0.58–0.64 s</code>、<code>1.56–1.68 s</code> 与 <code>3.04–3.20 s</code>：底噪压低却爆出刺耳“金属水泡”音乐噪声与辅音孔洞（目标 $\mathrm{SAR} = 3.31\ \mathrm{dB}$）</td>
+<td style="text-align: right;"><code>-18.205</code> / <code>-18.52</code></td>
+<td>听 <code>0.58–0.64 s</code>、<code>1.56–1.68 s</code> 与 <code>3.04–3.20 s</code>：底噪压低却爆出刺耳“金属水泡”音乐噪声与辅音孔洞（目标 $\mathrm{SAR} = 3.33\ \mathrm{dB}$）</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">ch15_03_observation_adding_balanced.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_03_observation_adding_balanced.wav" src="../codes/chapters/ch15/audio/ch15_03_observation_adding_balanced.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>-17.29</code> / <code>-17.56</code></td>
-<td>同一间隙处回混 <code>40%</code> 原声（$\alpha = 0.60$）：温和底噪立刻填平刺耳孔洞，目标 $\mathrm{SAR}$ 跃升 <strong><code>+5.03 dB</code></strong> 至 <strong><code>8.33 dB</code></strong></td>
+<td>同一间隙处回混 <code>40%</code> 原声（$\alpha = 0.60$）：温和底噪立刻填平刺耳孔洞，目标 $\mathrm{SAR}$ 跃升 <strong><code>+5.03 dB</code></strong> 至 <strong><code>8.35 dB</code></strong></td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">ch15_04_generative_clean_recon.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch15_04_generative_clean_recon.wav" src="../codes/chapters/ch15/audio/ch15_04_generative_clean_recon.wav">请使用上方 WAV 链接下载。</audio></td>
 <td style="text-align: right;"><code>-17.33</code> / <code>-17.33</code></td>
-<td>听全段 <code>0.00–3.20 s</code>：背景彻底安静、零频谱孔洞，呈现生成式干净语音流形重建的听感上限（详见 <code>§15.2</code>）</td>
+<td>这段是添加噪声与混响前的合成干声副本，给出 §15.2 的理想重建目标。生成器没有运行增强模型。</td>
 </tr>
 </tbody>
 </table></div>
@@ -1345,7 +1345,7 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 </blockquote>
 <hr />
 <h2 id="sec-15-4">15.4 [★★ 进阶选读] FOA 球谐 $\mathrm{SO}(3)$ 旋转等变与助听器 <code>&lt;5 ms</code> 声学延迟墙</h2>
-<p>本节面向深入研究可穿戴空间感知、头戴式 AR/VR 全模态交互与临床助听算法的读者（首遍通读可跳至 §15.5）。我们将从两个截然不同却同样冷峻的物理定律切入：一是当智能眼镜佩戴者转头时，全景声球谐场如何在三维旋转群 $\mathrm{SO}(3)$ 下保持精确等变而不失锁；二是当语音增强进入开放式助听器耳道时，空气直达漏声如何筑起全音频工程界最苛刻的 <strong><code>&lt;5 ms</code> 声学梳状滤波墙</strong>。</p>
+<p>本节讨论两个可穿戴设备问题。佩戴者转头时，如何用 $\mathrm{SO}(3)$ 旋转保持全景声方向与头部姿态一致？当耳道中有直达声时，处理通路的延迟怎样改变两路声叠加后的频谱？标题中的 <code>&lt;5 ms</code> 表示给直通路径留有余量，练习按 <code>≤5 ms</code> 验收。这个预算只用于本书的工程示例。</p>
 <h3 id="sec-15-4-1">15.4.1 [★★ 进阶选读] $\mathrm{SO}(3)$ Wigner-D 一阶旋转等变与头动稳定化</h3>
 <p>智能眼镜或头戴耳机佩戴者每说一句话都可能伴随着抬头、摇头与侧耳倾听。如果在空间大模型中直接用机载坐标系下的声强矢量去记忆“左边那位发言人”，用户只要向左转头 $45^\circ$，同一个发言人就会跑进正前方，导致多轮对话的身份绑定全盘错乱。</p>
 <p>幸运的是，一阶全景声（AmbiX FOA）天然构成三维旋转群 $\mathrm{SO}(3)$ 的线性表示：无论头部怎么转动，只需要对 4 通道音频左乘一个由 IMU 姿态角决定的 $4 \times 4$ 实正交矩阵，就能把机载声场无损旋转回世界坐标系（或反之），且总能量与混响扩散度丝毫不变。</p>
@@ -1384,14 +1384,14 @@ E[k, \ell] &= \frac{1}{2}\bigl(|S[k, \ell]|^2 + \|\mathbf{u}\|_2^2 |S[k, \ell]|^
 <blockquote>
 <p><strong>本小节失效边界</strong>：<a class="eq-ref" href="#eq-15-21">式 (15-21)</a> 要求 4 通道 FOA 物理共点且频率低于四面体胶囊的<strong>空间混叠截止频率</strong>；半径 $r \approx 1.5\ \mathrm{cm}$ 的小型胶囊在 <code>&gt; 4～5 kHz</code> 会出现有限差分偏差。若 IMU 与音频帧时间戳失步超过 <code>30～50 ms</code>，快速甩头期间的滞后逆旋会反向引入方向拖影。</p>
 </blockquote>
-<h3 id="sec-15-4-2">15.4.2 [★★ 进阶选读] 开放式助听器 <code>&lt;5 ms</code> 声学梳状滤波墙与超低延迟神经增强</h3>
-<p>第 11～12 章关注话轮交接的等待时间，第 3 章 Mimi 的 <code>80 ms</code> 是相邻帧之间的时间。<strong>开放式助听器（Open-Fit Hearing Aid）</strong>与<strong>通透模式耳机</strong>还要考虑耳膜处直达声与处理声的相对延迟。以下用梳状滤波模型解释为什么这里要考察 <code>&lt;5 ms</code> 的处理预算。</p>
-<p>为消除堵塞耳道引发的“自身说话轰鸣感（堵耳效应）”，轻中度听损助听器多采用开放式耳塞或留通气孔。这样外界环境声以 <code>&lt; 0.1 ms</code> 延迟直接漏进耳膜；经麦克风、ADC、神经网络增强再由受话器播出的处理声则晚到 $\tau_p$ 毫秒。两路同源却错开 $\tau_p$ 毫秒的声波在鼓膜前发生线性干涉：凡是半波长奇数倍的频率两两反相抵消，在语音频带挖出一排密密麻麻的深沟——形似钢梳，人耳立刻听到刺耳空洞的“铁罐回音”。</p>
+<h3 id="sec-15-4-2">15.4.2 [★★ 进阶选读] 开放式助听器的梳状滤波与低延迟神经增强</h3>
+<p>第 11～12 章关注话轮交接的等待时间，第 3 章 Mimi 的 <code>80 ms</code> 是相邻帧之间的时间。<strong>开放式助听器（Open-Fit Hearing Aid）</strong>与<strong>通透模式耳机</strong>还要考虑耳膜处直达声与处理声的相对延迟。以下用两路信号的叠加模型考察相对延迟与凹口间距的关系。</p>
+<p>开放式耳塞让一部分环境声经通气孔直接到达鼓膜。另一路经过麦克风、模数转换、增强算法和受话器。以直达声为时间参考，设处理声比它晚到 $\tau_p$ 秒。若处理声只是原声的缩放和延迟副本，在相差奇数个半周期的频率上，两路声反相，幅度部分或完全抵消。频谱上等间距排列的凹口构成梳状滤波。</p>
 <p>设直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$。手算三档延迟在人类语音核心频带 <code>[300, 4000] Hz</code> 内刻出的干涉凹口：</p>
 <ul>
-<li><strong>常规短帧降噪 $\tau_p = 12.0\ \mathrm{ms}$</strong>：首凹口在 $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.012} = \mathbf{41.67\ \mathrm{Hz}}$，凹口间距仅 $\Delta f = \frac{1}{0.012} = \mathbf{83.33\ \mathrm{Hz}}$，整个语音频带被切出 <strong><code>44</code> 道深度 <code>21.82 dB</code> 的深沟</strong>，每个元音共振峰都被割裂。</li>
-<li><strong>临界红线 $\tau_p = 5.0\ \mathrm{ms}$</strong>：首凹口 $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.005} = \mathbf{100.0\ \mathrm{Hz}}$，间距 $\Delta f = \frac{1}{0.005} = \mathbf{200.0\ \mathrm{Hz}}$。于是凹口正好钉在 <strong><code>100, 300, 500, 700, 900, …, 3900 Hz</code></strong>——闭区间 <code>[300, 4000] Hz</code> 内整整切出 <strong><code>19</code> 道深沟</strong>（其中 <code>300 Hz</code> 恰落端点，严格内部 <code>(300, 4000) Hz</code> 为 <code>18</code> 道），密集横穿 $F_1 / F_2 / F_3$ 共振峰，成为心理声学耐受的最后边界。</li>
-<li><strong>超低延迟目标 $\tau_p = 2.0\ \mathrm{ms}$</strong>：首凹口推远至 <strong><code>250.0 Hz</code></strong>，间距扩至 <strong><code>500.0 Hz</code></strong>，整个语音频带仅剩 <strong><code>7</code> 道宽缓起伏</strong>（典型 DSP <code>1.5 ms</code> 为 <code>6</code> 道，<code>1.0 ms</code> 仅 <code>4</code> 道），听感染色微弱得多。</li>
+<li><strong>常规短帧降噪 $\tau_p = 12.0\ \mathrm{ms}$</strong>：首凹口在 $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.012} = \mathbf{41.67\ \mathrm{Hz}}$，凹口间距仅 $\Delta f = \frac{1}{0.012} = \mathbf{83.33\ \mathrm{Hz}}$，整个语音频带被切出 <strong><code>44</code> 道深度 <code>21.82 dB</code> 的深沟</strong>。</li>
+<li><strong>预算边界 $\tau_p = 5.0\ \mathrm{ms}$</strong>：首凹口 $f_{\mathrm{notch},0} = \frac{1}{2 \times 0.005} = \mathbf{100.0\ \mathrm{Hz}}$，间距 $\Delta f = \frac{1}{0.005} = \mathbf{200.0\ \mathrm{Hz}}$。于是凹口正好钉在 <strong><code>100, 300, 500, 700, 900, …, 3900 Hz</code></strong>——闭区间 <code>[300, 4000] Hz</code> 内整整切出 <strong><code>19</code> 道深沟</strong>（其中 <code>300 Hz</code> 恰落端点，严格内部 <code>(300, 4000) Hz</code> 为 <code>18</code> 道）。</li>
+<li><strong>留有余量的例子 $\tau_p = 2.0\ \mathrm{ms}$</strong>。首凹口为 <code>250.0 Hz</code>，间距为 <code>500.0 Hz</code>。计数从频带内第一个凹口 <code>750 Hz</code> 开始，到 <code>3750 Hz</code> 为止，共 <code>7</code> 道。</li>
 </ul>
 <p>将直达漏声与延迟 $\tau_p$ 秒、增益 $g_p$ 的处理声在鼓膜处叠加，系统的连续频率传递函数为前馈梳状滤波器：</p>
 <p id="eq-15-25" class="equation-anchor">$$H_{\mathrm{comb}}(f; \tau_p) = g_d + g_p\,e^{-\mathrm{j} 2\pi f \tau_p}. \tag{15-25}$$</p>
@@ -1406,67 +1406,67 @@ f_{\mathrm{notch}, m} &= \frac{2m + 1}{2\tau_p}, \quad m = 0, 1, 2, \dots, \qqua
 D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathrm{dB}.
 \end{aligned} \tag{15-27}$$</p>
 <p>当 $g_d=1.0$、$g_p=0.85$ 时，理想峰谷深度为 $20\log_{10}(1.85/0.15)=21.82\,\mathrm{dB}$。两路增益趋于相等时，理想反相点的幅度趋于零，谷底电平趋于负无穷，而峰值减谷底所得的深度趋于正无穷。延迟决定相邻凹口的频率间隔。</p>
-<p><strong>为何 <code>5 ms</code>（$\Delta f_{\mathrm{comb}} = 200\ \mathrm{Hz}$）会成为心理声学悬崖？</strong> 在人声核心频段 <code>1～2 kHz</code>，人耳听觉等效矩形带宽（ERB 临界频带）约为 <code>130～240 Hz</code>。</p>
-<p>一旦 $\tau_p \gtrsim 5\text{–}10\ \mathrm{ms}$ 使 $\Delta f_{\mathrm{comb}} \le \mathrm{ERB}$，多道峰谷挤进单个或相邻临界频带，立刻诱发金属染色与频率为 $1/\tau_p$ 的重复音高感；反观 <code>1.5 ms</code>（$\Delta f = 667\ \mathrm{Hz}$），凹口远宽于 ERB，自然融入房间声学。实验 <code>E15-12</code> 核对了各档延迟：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（系统延迟档位 / 对应代表架构）"><table>
+<p><strong>预算边界与听感有什么关系？</strong> 把相对延迟从 <code>5.000 ms</code> 增至 <code>5.001 ms</code>，原来恰在 <code>300 Hz</code> 的凹口移到约 <code>299.94 Hz</code>，越出计数区间。凹口数从 19 减到 18，尽管延迟已超预算。仅凭一道凹口进出统计频带，不能断定听感发生突变。</p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/39668739/">Súsonnudóttir 等人的配对听评</a>在助听器模拟器上比较了五档延迟，发现听者的频谱分辨能力与延迟偏好有关。下表列出 <code>E15-12</code> 的五档设置，另加 <code>1.5 ms</code> 供读图。末列只判断相对延迟是否满足工程预算。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（相对延迟 / 示例条件）"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: right;">系统延迟档位 $\tau_p$</th>
-<th scope="col">对应代表架构</th>
+<th scope="col" style="text-align: right;">相对延迟 $\tau_p$</th>
+<th scope="col">示例条件</th>
 <th scope="col" style="text-align: right;">首凹口（Hz）</th>
 <th scope="col" style="text-align: right;">凹口间距（Hz）</th>
 <th scope="col" style="text-align: right;"><code>[300, 4000] Hz</code> 凹口数</th>
-<th scope="col">是否满足 <code>&lt;5 ms</code> 墙</th>
+<th scope="col">满足 <code>≤5 ms</code> 示例预算？</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: right;"><strong><code>1.0 ms</code></strong></td>
-<td>超低延迟最小相位 DSP / RNN</td>
+<td>短延迟 DSP</td>
 <td style="text-align: right;"><code>500.00</code></td>
 <td style="text-align: right;"><code>1,000.00</code></td>
 <td style="text-align: right;"><strong><code>4</code></strong></td>
-<td>是（临床理想区）</td>
+<td>是，余 4 ms</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>1.5 ms</code></strong></td>
-<td>临床数字助听器典型通路</td>
+<td>补充读图示例</td>
 <td style="text-align: right;"><code>333.33</code></td>
 <td style="text-align: right;"><code>666.67</code></td>
 <td style="text-align: right;"><strong><code>6</code></strong></td>
-<td>是（临床理想区）</td>
+<td>是，余 3.5 ms</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>2.0 ms</code></strong></td>
-<td>可穿戴低延迟神经前端</td>
+<td>可穿戴低延迟前端</td>
 <td style="text-align: right;"><code>250.00</code></td>
 <td style="text-align: right;"><code>500.00</code></td>
 <td style="text-align: right;"><strong><code>7</code></strong></td>
-<td>是（临床可接受区）</td>
+<td>是，余 3 ms</td>
 </tr>
 <tr>
 <td style="text-align: right;"><code>5.0 ms</code></td>
-<td>开放式助听心理声学耐受上限</td>
+<td>恰好用完预算</td>
 <td style="text-align: right;"><code>100.00</code></td>
 <td style="text-align: right;"><code>200.00</code></td>
 <td style="text-align: right;"><code>19</code>（内部为 <code>18</code>）</td>
-<td>临界上限</td>
+<td>是，余 0 ms</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>12.0 ms</code></strong></td>
-<td>常规短帧 STFT 降噪</td>
+<td>短帧 STFT 降噪</td>
 <td style="text-align: right;"><code>41.67</code></td>
 <td style="text-align: right;"><code>83.33</code></td>
 <td style="text-align: right;"><strong><code>44</code></strong></td>
-<td><strong>否（金属空洞染色）</strong></td>
+<td>否，超出 7 ms</td>
 </tr>
 <tr>
 <td style="text-align: right;"><strong><code>80.0 ms</code></strong></td>
-<td>Mimi <code>12.5 Hz</code> 流式编解码单帧</td>
+<td>假设等待一个 Mimi 帧移</td>
 <td style="text-align: right;"><code>6.25</code></td>
 <td style="text-align: right;"><code>12.50</code></td>
 <td style="text-align: right;"><strong><code>296</code></strong></td>
-<td><strong>否（且超 <code>20 ms</code> 回声阈）</strong></td>
+<td>否，超出 75 ms</td>
 </tr>
 </tbody>
 </table></div>
@@ -1477,20 +1477,20 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <li><strong>低延迟网络</strong>。Wu 与 Braun 的 Mamba 模型在 20 ms 时表现较好，缩短延迟后性能下降。比较不同网络时要固定延迟，并在目标设备上另测处理时间。</li>
 <li><strong>工程示例</strong>。在耳道直通路径上只运行低延迟波束形成与掩码处理。把场景识别和说话人选择放在旁路，较慢的模型只更新控制参数，前端不等待它返回。</li>
 </ol>
-<figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures/fig71_ch14_hearing_aid_comb_wall.png" title="点击查看原尺寸图"><img alt="图71 开放式助听器 &lt;5 ms 声学梳状滤波墙：1/2/5/12 ms 幅频凹口密度与神经编解码延迟对比" src="../figures/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>图71 开放式助听器 &lt;5 ms 声学梳状滤波墙：1/2/5/12 ms 幅频凹口密度与神经编解码延迟对比</figcaption></figure>
+<figure id="fig-71" class="book-figure"><a class="figure-original" href="../figures/fig71_ch14_hearing_aid_comb_wall.png" title="点击查看原尺寸图"><img alt="图71 开放式助听器的梳状滤波与示例预算。比较 1、2、5、12 ms 的凹口密度及不同路径的时延" src="../figures/fig71_ch14_hearing_aid_comb_wall.png" /></a><figcaption>图71 开放式助听器的梳状滤波与示例预算。比较 1、2、5、12 ms 的凹口密度及不同路径的时延</figcaption></figure>
 <blockquote>
 <p><strong><a class="fig-ref" href="#fig-71">图 71</a> 两步导读（<code>(a) → (b)</code> 对比单条梳齿谱与全音频生态延迟天梯）</strong>：</p>
 <ol>
 <li><strong>先看 <code>(a)</code> 左图（四档延迟梳状滤波曲线，纵轴各错开 <code>26 dB</code> 方便对比）</strong>：每条曲线峰谷深均为 <strong><code>21.8 dB</code></strong>，从上到下随着延迟由 <code>1 ms → 2 ms → 5 ms → 12 ms</code> 放宽，语音频带 <code>[300, 4000] Hz</code> 的凹口数从 <code>4 → 7 → 19</code>（<code>5 ms</code> 恰在左端点 <code>300 Hz</code> 落 1 凹口，严格内部 <code>18</code> 道）暴增至 <code>44</code> 道，曲线迅速密集成锯齿状钢梳。</li>
-<li><strong>再看 <code>(b)</code> 右图（对数横轴下的 <code>&lt;5 ms</code> 物理壁垒）</strong>：绿色阴影为 <code>&lt;5 ms</code> 安全区，仅 <code>1.5 ms</code> 临床助听器 DSP（<code>6</code> 凹口）安全过关；越过红虚线后，<code>12 ms</code> 超低延迟流（<code>44</code> 凹口）、<code>80 ms</code> 的 Mimi / Qwen-12Hz 与 <code>160 ms</code> 的 <strong>ZipCodec</strong>（第 3 章介绍的 <code>6.25 Hz</code> 极低帧率编解码器）凹口数一路飙升，彻底无法直连开放式耳道。</li>
+<li><strong>看右图 (b) 的对数横轴</strong>。绿色 <code>&lt;5 ms</code> 区域表示有余量。红虚线上的 <code>5 ms</code> 仍满足示例预算，余量为零。把 <code>12 ms</code> 的处理延迟与 <code>80 ms</code>、<code>160 ms</code> 的编解码帧移放在同一轴上是为了比较时间尺度。只有在直通路径确实等待整帧时，才应把这段等待计入延迟。</li>
 </ol>
-<p><strong>🎧 耳机 A/B 对比试听（Group C：请先调低音量并戴耳机）</strong>：<a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">请使用上方 WAV 链接下载。</audio>（<code>3.20 s</code>、<code>16 kHz</code> 双声道，增益 <code>0.6381</code>），左/右耳有效电平均为 <code>-16.68 dBFS</code>。</p>
+<p><strong>🎧 耳机 A/B 对比试听（Group C：请先调低音量并戴耳机）</strong>：<a href="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav"><strong>ch15_08_hearing_aid_comb_12ms_vs_2ms.wav</strong></a><audio class="audio-sample" controls preload="none" aria-label="ch15_08_hearing_aid_comb_12ms_vs_2ms.wav" src="../codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav">请使用上方 WAV 链接下载。</audio>（<code>3.20 s</code>、<code>16 kHz</code> 双声道，增益 <code>0.6381</code>），左/右耳有效电平均为 <code>-16.79 dBFS</code>。</p>
 <ul>
-<li><strong>前半段 <code>[0.10, 1.42] s</code>（<code>12 ms</code> 延迟，<code>44</code> 道凹口）</strong>：三个元音音节带着明显“扣在铁皮罐里说话”的空洞金属染色；</li>
-<li><strong>过渡段 <code>[1.42, 1.78] s</code></strong>。开头还有前一段的延迟尾音。</li>
-<li><strong>后半段 <code>[1.78, 3.10] s</code></strong>。延迟为 <code>2 ms</code>，有 7 道凹口。两段合成的元音顺序相同，但基频和相位不同。要单独比较延迟，须把同一条干声复制两次再施加处理。</li>
+<li><strong>前半段 <code>[0.10, 1.432] s</code>（<code>12 ms</code> 延迟，<code>44</code> 道凹口）</strong>：三个元音音节带着明显“扣在铁皮罐里说话”的空洞金属染色；</li>
+<li><strong>静默段 [1.432, 1.78) s</strong>。第一段干声在 1.42 s 结束，延迟尾音持续 12 ms，此后静默 348 ms。</li>
+<li><strong>后半段 [1.78, 3.102) s</strong>。同一条三音节干声复制后重放，仍叠加增益为 0.85 的延迟副本，只把延迟从 12 ms 改成 2 ms。此时语音频带内有 7 道凹口。</li>
 </ul>
-<p><strong>本小节失效边界</strong>：使用高隔音封闭式耳塞（直达漏声衰减 <code>&gt; 20 dB</code>）时，外部漏声梳状滤波减弱，但佩戴者自身骨传导语音仍会在低频与处理声干涉产生“自身声音梳状染色”，因此封闭式助听器通常仍须将端到端延迟压在 <code>&lt;= 6～8 ms</code>。</p>
+<p><strong>模型边界</strong>。两路声必须相干，且处理通路可以近似为固定增益和纯延迟，才能按<a class="eq-ref" href="#eq-15-27">式 (15-27)</a> 预测等间距凹口。若直达声很弱，即 $g_d \ll g_p$，峰谷差趋近于零。若通路增益随频率变化或存在多条反射，应测量实际传递函数。是否听到染色或独立回声还需另做听评。</p>
 </blockquote>
 <h3 id="sec-15-4-3">15.4.3 [★★ 进阶选读] Semantic Hearing 与可穿戴双耳目标声提取</h3>
 <p>除了“降噪提清晰度”，可穿戴耳机与助听器还面临一个更具全模态特色的命题：<strong>用自然语言动态编程自己听到的真实世界</strong>——例如在繁忙街头“只保留救护车警笛与同伴说话声，静音其余车流”，同时保住警笛原本的三维来向。</p>
@@ -1514,13 +1514,13 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <hr />
 <h2 id="sec-15-5">15.5 系统选型验收矩阵、全章失效边界与 14 道零 GPU 练习</h2>
 <h3 id="sec-15-5-1">15.5.1 五大真实声学场景的硬约束选型与失效边界总表</h3>
-<p>回到工程落地：面对五花八门的麦克风形态、延迟预算与大模型任务，研发团队不应凭直觉盲目堆叠模型。对照实验 <code>E15-14</code> 的确定性硬约束选型器，下表给出五大典型场景的唯一可行前端—全模态架构组合：</p>
+<p>实验 <code>E15-14</code> 用固定优先级为五种场景各选出一套前端。先列出每个场景的麦克风、任务和延迟预算，再检查所选算法能否在预算内运行。这种路由规则便于复算，实际部署还要计入缓冲、转换与硬件处理时间。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（部署场景 / 麦克风与硬件约束）"><table>
 <thead>
 <tr>
 <th scope="col">部署场景</th>
 <th scope="col">麦克风与硬件约束</th>
-<th scope="col">核心延迟红线</th>
+<th scope="col">场景预算</th>
 <th scope="col">推荐前端—全模态衔接栈（<code>E15-14</code> ID）</th>
 <th scope="col">关键防错红线</th>
 </tr>
@@ -1529,9 +1529,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <tr>
 <td><strong>1. 开放式助听器 / 通透耳机</strong></td>
 <td>双耳 2～4 麦，开放式通气耳道</td>
-<td><strong><code>&lt;= 2.0 ms</code></strong>（<code>&lt;5 ms</code> 梳状墙）</td>
-<td><code>ULTRA_LOW_LATENCY_HEARABLE</code>：非对称 STFT / 最小相位因果网络（<code>1.3 ms</code>）+ 共享双耳掩码；大模型走慢速旁路</td>
-<td>不可把 <code>20～80 ms</code> 神经编解码器直接串进耳道直通路径</td>
+<td>本场景设 <code>2.0 ms</code>，比 §15.4.2 的预算更紧</td>
+<td><code>ULTRA_LOW_LATENCY_HEARABLE</code> 采用非对称 STFT 或最小相位因果网络，示例算法耗时 <code>1.3 ms</code>，配合共享双耳掩码</td>
+<td>逐项核算剩余 <code>0.7 ms</code>，避免在直通路径等待完整的编解码帧</td>
 </tr>
 <tr>
 <td><strong>2. 远场智能音箱 / 会议室</strong></td>
@@ -1606,9 +1606,9 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </tr>
 <tr>
 <td><strong>开放式助听器神经增强</strong></td>
-<td>总通路群延迟严格压制在 <code>&lt;5 ms</code>（理想 <code>1～2 ms</code>）</td>
-<td>延迟一旦放宽至 <code>12 ms</code> 或接入 <code>80 ms</code> 神经编解码，漏声干涉在 <code>[300, 4000] Hz</code> 切出 <code>44～296</code> 道 <code>21.8 dB</code> 深沟，引发强烈金属染色</td>
-<td>采用非对称 STFT / 最小相位因果网络（<code>0.3～1.3 ms</code>）+ 共享双耳实数掩码（Semantic Hearing）</td>
+<td>§15.4.2 采用 <code>≤5 ms</code> 的相对延迟预算</td>
+<td>在两路增益为 1 和 0.85 的模型中，<code>12 ms</code> 和 <code>80 ms</code> 分别在 <code>[300, 4000] Hz</code> 产生 44 和 296 道凹口，峰谷差均为 21.82 dB</td>
+<td>分开验证直通延迟、传递函数与听感。可将场景识别放在旁路</td>
 </tr>
 </tbody>
 </table></div>
@@ -1618,7 +1618,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 .venv/bin/python -m codes.chapters.ch15.examples.generate_ch15_audio --check
 </code></pre>
 <ul>
-<li><strong>🎧 全章 8 段立体声试听快速回溯（请佩戴耳机）</strong>：① 增强与 OA 回混四连听（<code>§15.1.3</code>）：<code>ch15_01</code> 带噪 $\to$ <code>ch15_02</code> 水泡伪影 $\to$ <code>ch15_03</code> OA 回混救场 $\to$ <code>ch15_04</code> 生成式流形重建；② FOA 双耳与单声道坍缩三连听（<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 B</strong></a>）：<code>ch15_05</code> 左前 <code>+45°</code> $\to$ <code>ch15_06</code> 右前 <code>-45°</code> $\to$ <code>ch15_07</code> 单声道坍缩正中；③ 助听器梳状滤波墙 A/B（<code>§15.4.2</code>）：<code>ch15_08</code> 前半 <code>12 ms</code> 铁罐声 vs. 后半 <code>2 ms</code> 清澈声。</li>
+<li><strong>🎧 全章 8 段立体声试听快速回溯（请佩戴耳机）</strong>：① 增强与 OA 回混四连听（<code>§15.1.3</code>）：<code>ch15_01</code> 带噪 $\to$ <code>ch15_02</code> 水泡伪影 $\to$ <code>ch15_03</code> OA 回混救场 $\to$ <code>ch15_04</code> 干声参考；② FOA 双耳与单声道坍缩三连听（<code>§15.3.2</code> + <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html"><strong>Lab 6 面板 B</strong></a>）：<code>ch15_05</code> 左前 <code>+45°</code> $\to$ <code>ch15_06</code> 右前 <code>-45°</code> $\to$ <code>ch15_07</code> 单声道坍缩正中；③ 梳状滤波 A/B（<code>§15.4.2</code>）：<code>ch15_08</code> 前半延迟 <code>12 ms</code>，后半延迟 <code>2 ms</code>，比较元音音色。</li>
 </ul>
 <h4 id="h4-本章-4-阶练习导览表-初学者推荐按阶梯由浅入深刷题">本章 4 阶练习导览表（初学者推荐按阶梯由浅入深刷题）</h4>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 15（阶梯层级 / 建议顺序与题号）"><table>
@@ -2015,8 +2015,8 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </ol>
 </details>
 <p><a id="e15-12"></a></p>
-<h4 id="e15-12-heading">E15-12：★ 开放式助听器 5 ms 声学梳状滤波墙定量扫描</h4>
-<p><strong>题目</strong>：在开放式助听器直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$ 的前馈叠加模型式 <a class="eq-ref" href="#eq-15-25">(15-25)</a>～<a class="eq-ref" href="#eq-15-27">(15-27)</a> 下，针对通路总延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 五档设置，逐档手算首个频谱凹口 $f_{\mathrm{notch},0}$、相邻凹口间距 $\Delta f$、闭区间语音频带 $[300, 4000]\,\mathrm{Hz}$ 内的凹口总数及峰谷深度 $D_{\mathrm{p2v}}$，并判断各档是否突破 <code>5 ms</code> 物理延迟墙。</p>
+<h4 id="e15-12-heading">E15-12：★ 开放式助听器的梳状滤波与 5 ms 示例预算</h4>
+<p><strong>题目</strong>：在开放式助听器直达漏声增益 $g_d = 1.0$、处理通路增益 $g_p = 0.85$ 的前馈叠加模型式 <a class="eq-ref" href="#eq-15-25">(15-25)</a>～<a class="eq-ref" href="#eq-15-27">(15-27)</a> 下，针对两路相对延迟 $\tau_p \in \{1, 2, 5, 12, 80\}\,\mathrm{ms}$ 五档设置，逐档手算首个频谱凹口 $f_{\mathrm{notch},0}$、相邻凹口间距 $\Delta f$、闭区间语音频带 $[300, 4000]\,\mathrm{Hz}$ 内的凹口总数及峰谷深度 $D_{\mathrm{p2v}}$，并判断各档是否满足 <code>≤5 ms</code> 的示例预算。</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
@@ -2033,15 +2033,15 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 <details class="tutorial-disclosure tutorial-solution">
 <summary>✅ 最终答案</summary>
 <ol start="2">
-<li><strong>墙内安全区（$\tau_p \le 5\,\mathrm{ms}$）</strong>：<ul>
-<li><strong><code>1 ms</code></strong>：$f_0 = 500\,\mathrm{Hz}$，$\Delta f = 1000\,\mathrm{Hz}$，凹口落在 <code>500, 1500, 2500, 3500 Hz</code>，共 <strong><code>4</code></strong> 道（清澈）；</li>
-<li><strong><code>2 ms</code></strong>：$f_0 = 250\,\mathrm{Hz}$，$\Delta f = 500\,\mathrm{Hz}$，凹口落在 <code>750, 1250, …, 3750 Hz</code>，共 <strong><code>7</code></strong> 道（安全）；</li>
-<li><strong><code>5 ms</code>（临界墙）</strong>：$f_0 = 100\,\mathrm{Hz}$，$\Delta f = 200\,\mathrm{Hz}$，凹口落在 <code>300, 500, …, 3900 Hz</code>，闭区间共 <strong><code>19</code></strong> 道（<code>300 Hz</code> 恰在端点，严格内部 <code>(300, 4000) Hz</code> 为 <code>18</code> 道）。</li>
+<li><strong>满足预算（$\tau_p \le 5\,\mathrm{ms}$）</strong>：<ul>
+<li><strong><code>1 ms</code></strong>：$f_0 = 500\,\mathrm{Hz}$，$\Delta f = 1000\,\mathrm{Hz}$，凹口落在 <code>500, 1500, 2500, 3500 Hz</code>，共 <strong><code>4</code></strong> 道，余量 4 ms；</li>
+<li><strong><code>2 ms</code></strong>：$f_0 = 250\,\mathrm{Hz}$，$\Delta f = 500\,\mathrm{Hz}$，凹口落在 <code>750, 1250, …, 3750 Hz</code>，共 <strong><code>7</code></strong> 道，余量 3 ms；</li>
+<li><strong><code>5 ms</code>（恰好达标，余量为零）</strong>：$f_0 = 100\,\mathrm{Hz}$，$\Delta f = 200\,\mathrm{Hz}$，凹口落在 <code>300, 500, …, 3900 Hz</code>，闭区间共 <strong><code>19</code></strong> 道（<code>300 Hz</code> 恰在端点，严格内部 <code>(300, 4000) Hz</code> 为 <code>18</code> 道）。</li>
 </ul>
 </li>
-<li><strong>破墙失真区（$\tau_p > 5\,\mathrm{ms}$）</strong>：<ul>
-<li><strong><code>12 ms</code></strong>：$f_0 = 41.67\,\mathrm{Hz}$，$\Delta f = 83.33\,\mathrm{Hz}$，共 <strong><code>44</code></strong> 道密集深沟（强烈金属罐染色，见试听 <code>ch15_08</code>）；</li>
-<li><strong><code>80 ms</code>（Mimi 单帧）</strong>：$f_0 = 6.25\,\mathrm{Hz}$，$\Delta f = 12.50\,\mathrm{Hz}$，共 <strong><code>296</code></strong> 道深沟，同时跨越 <code>20 ms</code> Haas 回声阈。开放式耳道直通必须采用 <code>1–2 ms</code> 非对称因果网络，大模型仅走慢速旁路。</li>
+<li><strong>超出预算（$\tau_p > 5\,\mathrm{ms}$）</strong>：<ul>
+<li><strong><code>12 ms</code></strong>：$f_0 = 41.67\,\mathrm{Hz}$，$\Delta f = 83.33\,\mathrm{Hz}$，共 <strong><code>44</code></strong> 道凹口，可对照试听 <code>ch15_08</code> 的前半段；</li>
+<li><strong><code>80 ms</code></strong>。$f_0 = 6.25\,\mathrm{Hz}$，$\Delta f = 12.50\,\mathrm{Hz}$，共 <strong><code>296</code></strong> 道凹口。程序还标记相对延迟达到或超过 <code>20 ms</code> 的情况。这个标记只比较时间，无法判定听者是否听到独立回声。</li>
 </ul>
 </li>
 </ol>
@@ -2072,21 +2072,21 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
 </details>
 <p><a id="e15-14"></a></p>
 <h4 id="e15-14-heading">E15-14：五大真实声学场景的前端—全模态硬约束架构选型</h4>
-<p><strong>题目</strong>：依据 §15.5.1 的硬约束与 <code>select_frontend_omni_stack</code> 的 6 级路由优先级——① 开放式耳道或 $\le 5\,\mathrm{ms}$ 走 <code>1.3 ms</code> 助听栈；② 离线清洗走 <code>0.0 ms</code> Miipher-2；③ $\ge 4$ 麦且定位走 <code>20 ms</code> 空间栈；④ 单麦定位走 <code>30 ms</code> SING；⑤ $\ge 2$ 麦走 <code>24.0 ms</code> 线性阵列栈（<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>）；⑥ 单麦实时非空间默认回退 <code>32 ms</code> 连续 SE+OA——为五大真实场景给出唯一可行栈 ID 与算法延迟：</p>
+<p><strong>题目</strong>：依据 §15.5.1 的硬约束与 <code>select_frontend_omni_stack</code> 的 6 级路由优先级——① 开放式耳道或 $\le 5\,\mathrm{ms}$ 走 <code>1.3 ms</code> 助听栈；② 离线清洗走 <code>0.0 ms</code> Miipher-2；③ $\ge 4$ 麦且定位走 <code>20 ms</code> 空间栈；④ 单麦定位走 <code>30 ms</code> SING；⑤ $\ge 2$ 麦走 <code>24.0 ms</code> 线性阵列栈（<code>LINEAR_ARRAY_PLUS_OA_OMNI</code>）；⑥ 单麦实时非空间默认回退 <code>32 ms</code> 连续 SE+OA——为五大真实场景给出按此规则选中的栈 ID 与算法延迟：</p>
 <ul>
 <li>（1）开放式助听器（预算 <code>2.0 ms</code>、2 麦、需定位）；（2）远场会议室（<code>40 ms</code>、4 麦、需定位）；（3）单麦可穿戴眼镜（<code>50 ms</code>、1 麦、需定位）；（4）免提手机全双工智能体（<code>40 ms</code>、1 麦、非空间）；（5）百万小时离线语料清洗。</li>
 </ul>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 提示</summary>
 <ol>
-<li>逐条对照每场景的三项硬输入（延迟预算、麦克风数、是否开放式耳道/需空间定位/离线规模），不仅要选对栈 ID，还要核验“算法延迟 $\le$ 场景预算”（其中助听器需满足 <code>预算 &gt;= 1.5 ms</code>）。</li>
+<li>先按题设的麦克风数、任务标记和预算选择分支。低延迟分支中的算法延迟为 <code>1.3 ms</code>，选型器另要求该分支的场景预算至少为 <code>1.5 ms</code>，预留 <code>0.2 ms</code>。该规则只用于本题。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
 <summary>🔑 关键一步</summary>
-<p>五大场景全部通过可行性校验，唯一可行架构栈如下：</p>
+<p>在本题给定的五组输入下，选型器返回的方案都通过了各自的预算检查。</p>
 <ol>
-<li><strong>开放式助听器</strong>（<code>2.0 ms</code>, 2 麦, 开放式）：路由至 <strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong>（算法延迟 <strong><code>1.3 ms</code></strong> $\le 2.0\,\mathrm{ms}$，可行），采用非对称 STFT 因果网络 + 共享双耳掩码，避开 <code>5 ms</code> 梳状滤波墙。</li>
+<li><strong>开放式助听器</strong>（<code>2.0 ms</code>, 2 麦, 开放式）：路由至 <strong><code>ULTRA_LOW_LATENCY_HEARABLE</code></strong>（算法延迟 <strong><code>1.3 ms</code></strong> $\le 2.0\,\mathrm{ms}$，可行），采用非对称 STFT 因果网络 + 共享双耳掩码，在本题 <code>2.0 ms</code> 预算内还剩 <code>0.7 ms</code>。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure tutorial-solution">
@@ -2156,7 +2156,7 @@ D_{\mathrm{p2v}} &= 20\log_{10}\frac{g_d + g_p}{\lvert g_d - g_p \rvert}\ \mathr
     <nav class="pager" aria-label="章节翻页"><a href="14_evaluation-benchmarks-selection.html">← 第 14 章 · 数据集、定量榜单、评测红线与系统选型验收</a><a href="16_continuous-and-diffusion-audio-lm.html">第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

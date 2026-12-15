@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -731,14 +731,14 @@ E_{\mathrm{rms}}[\ell] = \sqrt{\frac{1}{N_{\mathrm{win}}}\sum_{n=0}^{N_{\mathrm{
 E_{\mathrm{dB}}[\ell] = 20 \log_{10}\!\left(\max\!\left(E_{\mathrm{rms}}[\ell],\; 10^{-12}\right)\right)
 \tag{2-9}
 $$</p>
-<p><strong>Probe 2: Normalized autocorrelation $f_0$ estimation</strong>. Voiced vowels are driven by periodic vocal-fold vibration, whose fundamental frequency $f_0$ governs intonation, emotion, and lexical tones (~$80\text{–}180\ \mathrm{Hz}$ for adult males; ~$165\text{–}255\ \mathrm{Hz}$ for adult females). On zero-mean frame $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$, we compute normalized autocorrelation across lags $m \in [\lfloor f_s / f_{0,\max} \rfloor,\; \lceil f_s / f_{0,\min} \rceil]$ and apply three-point parabolic interpolation around peak $m^*$ for sub-sample precision:</p>
+<p><strong>Probe 2: Normalized autocorrelation $f_0$ estimation</strong>. Voiced vowels are driven by periodic vocal-fold vibration, whose fundamental frequency $f_0$ governs intonation, emotion, and lexical tones (~$80\text{–}180\ \mathrm{Hz}$ for adult males; ~$165\text{–}255\ \mathrm{Hz}$ for adult females). On zero-mean frame $\tilde{x}_\ell[n] = x[\ell H + n] - \bar{x}_\ell$, we compute normalized autocorrelation across lags $m \in [\lceil f_s / f_{0,\max}-0.5 \rceil,\; \lfloor f_s / f_{0,\min}+0.5 \rfloor]$ and apply three-point parabolic interpolation around peak $m^*$ for sub-sample precision:</p>
 <p id="eq-2-10" class="equation-anchor">$$
 r_\ell[m] = \frac{\sum_{n=0}^{N_{\mathrm{win}}-1-m} \tilde{x}_\ell[n]\,\tilde{x}_\ell[n+m]}{\sqrt{\sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n]^2 \cdot \sum_{n=0}^{N_{\mathrm{win}}-1-m}\tilde{x}_\ell[n+m]^2} + \epsilon}, \qquad
 \hat{f}_0[\ell] = \frac{f_s}{m^* + \delta_{\mathrm{parab}}}
 \tag{2-10}
 $$</p>
 <p>Here the parabolic peak offset $\delta_{\mathrm{parab}} = \frac{r_\ell[m^*-1] - r_\ell[m^*+1]}{2(r_\ell[m^*-1] - 2r_\ell[m^*] + r_\ell[m^*+1])}$ is the vertex $\delta_{\mathrm{parab}} = -b/(2a)$ of the quadratic $a\delta^2 + b\delta + c$ fitted through $(-1, y_-)$, $(0, y_0)$, and $(+1, y_+)$.</p>
-<p>A classic pitfall is <strong>octave halving</strong>: a periodic signal peaks strongly at both its true period $T_0$ and the double period $2T_0$, and noise often nudges $2T_0$ slightly higher, misreporting $f_0 / 2$. In <code>estimate_f0_autocorr</code> inside <code>stft_mel.py</code>, selecting the <strong>earliest local maximum</strong> with $r_\ell[m] \ge 0.92 \max r_\ell$ eliminates half-frequency jumps, achieving $0.092\ \mathrm{Hz}$ mean absolute error in <code>E02-04</code>.</p>
+<p>A periodic signal can peak at both $T_0$ and $2T_0$. When the second peak is higher, taking the maximum can halve the pitch estimate. <code>estimate_f0_autocorr</code> prefers the earliest local peak with $r_\ell[m]\ge0.92\max r_\ell$. One extra neighbor at each end serves only for peak detection and interpolation. At 16 kHz, a 399 Hz period spans 40.10 samples. Skipping lag 40 at the 400 Hz limit can select lag 80 instead. Mean absolute error on the synthetic <code>E02-04</code> signal is about $0.092\ \mathrm{Hz}$.</p>
 <p><strong>Probe 3: Mel pseudoinverse and Griffin-Lim phase reconstruction</strong>. Inferring power in $201$ linear bins from $80$ Mel bands $\mathbf{P}_{\mathrm{mel}} = \mathbf{W}_{\mathrm{mel}} |\mathbf{X}|^2$ is underdetermined. The <strong>damped right pseudoinverse</strong> in <a class="eq-ref" href="#eq-2-11">Eq. (2-11)</a> solves least squares per frame with a squared norm penalty. For unit weight and unit observation, minimizing $(z-1)^2+\lambda z^2$ gives $z=1/(1+\lambda)$. Positive damping $\lambda>0$ shrinks the solution. The limit $\lambda\to0^+$ recovers the original minimum-norm least-squares solution. The code separately clips negative powers to zero and takes square roots before the <strong>four-step Griffin-Lim loop</strong>.</p>
 <ol>
 <li>Assign random initial phases to the target magnitude spectrum $|\hat{\mathbf{X}}|$;</li>
@@ -1538,7 +1538,7 @@ $$</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
 <ol>
-<li>Pitch sweeps $125\text{–}175\ \mathrm{Hz}$, corresponding to lags $m \in [91, 128]$ samples at $16\ \mathrm{kHz}$; pick the <strong>earliest local peak</strong> satisfying $r_\ell[m] \ge 0.92\max r_\ell$ to prevent octave halving.</li>
+<li>Pitch sweeps $125\text{–}175\ \mathrm{Hz}$, corresponding to lags $m \in [91, 128]$ samples at $16\ \mathrm{kHz}$; pick the <strong>earliest local peak</strong> satisfying $r_\ell[m] \ge 0.92\max r_\ell$ to reduce the risk of octave halving.</li>
 <li><strong>Common pitfall</strong>: Pad silent frames on both sides of the magnitude spectrogram before Griffin-Lim and crop back afterward, preventing near-zero Hann boundary weights from blowing up.</li>
 </ol>
 </details>
@@ -1834,7 +1834,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

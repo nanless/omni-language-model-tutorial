@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -956,7 +956,7 @@ $$</p>
 <p>Writing $\Delta_{\mathrm{SimPO}} = \frac{\beta_{\mathrm{SimPO}}}{|y_w|}\ln\pi_\theta(y_w\mid x) - \frac{\beta_{\mathrm{SimPO}}}{|y_l|}\ln\pi_\theta(y_l\mid x) - \gamma$ and applying $\frac{d}{du}(-\ln\sigma(u)) = -\sigma(-u)$ gives analytical gradients $\frac{\partial\mathcal{L}_{\mathrm{SimPO}}}{\partial\ln\pi_\theta(y_w\mid x)} = -\frac{\beta_{\mathrm{SimPO}}}{|y_w|}\sigma(-\Delta_{\mathrm{SimPO}})$ and $\frac{\partial\mathcal{L}_{\mathrm{SimPO}}}{\partial\ln\pi_\theta(y_l\mid x)} = +\frac{\beta_{\mathrm{SimPO}}}{|y_l|}\sigma(-\Delta_{\mathrm{SimPO}})$, balancing per-token gradient scale across unequal durations. Why is $\gamma > 0$ mandatory? Without $\pi_{\mathrm{ref}}$ to anchor the margin, setting $\gamma = 0$ already produces $\Delta_{\mathrm{SimPO}} > 0$ whenever the winner edges ahead by a razor-thin <code>0.01/tok</code>, prematurely decaying gradients; $\gamma > 0$ enforces a minimum per-token separation $\gamma / \beta_{\mathrm{SimPO}}$ robust to sampling noise.</p>
 <p>In experiment <code>E10-09</code>, on the same 2:1 duration pair (<code>160</code> vs. <code>80</code> tokens, $\beta_{\mathrm{SimPO}}=2.0,\ \gamma=0.3$), SimPO yields normalized rewards <code>-2.20</code> vs. <code>-2.70</code> and a clean positive margin <code>+0.20</code> (loss <code>0.598139</code>). Doubling both durations and total log-likelihoods produces exact <strong><code>0.0</code></strong> loss change, proving strict scale invariance.</p>
 <blockquote>
-<p><strong>Critical Disambiguation (<code>SimPO</code> vs. <code>SimPOTrans</code>)</strong>: Strictly distinguish the preference-optimization algorithm <strong>SimPO</strong> (<code>arXiv:2405.14734</code>) from the 2026 simultaneous speech translation paper <strong><code>SimPOTrans</code></strong> (Tan et al., <code>arXiv:2610.35042</code>). <code>SimPOTrans</code> introduces a two-stage RL policy-optimization recipe adapting offline models to streaming simultaneous translation; the prefix <code>Sim</code> stands for <em>Simultaneous Translation</em>, <strong>not</strong> the reference-free SimPO loss.</p>
+<p><strong>SimPO and the translation paper.</strong> SimPO (<code>arXiv:2405.14734</code>) optimizes preferences without a reference model. Tan et al. called their simultaneous translation method <a href="https://arxiv.org/abs/2610.35042v1">SimPOTrans</a> in version 1 and <strong>SimEvolve</strong> in <a href="https://arxiv.org/abs/2610.35042v2">version 2</a>. It adapts an offline translation model in two reinforcement learning stages (§5.3.4).</p>
 </blockquote>
 <p>A second industrial hurdle is <strong>missing preference pairs</strong>. Live voice-support and TTS telemetry provide abundant unary thumbs-up/down labels (mispronounced clips or high-satisfaction recordings) without matched winner-loser pairs for the identical utterance.</p>
 <p><strong>Kahneman–Tversky Optimization (KTO, Ethayarajh et al., <code>arXiv:2402.01306</code>)</strong> applies prospect-theoretic <strong>loss aversion</strong>—humans resent one harsh audio glitch far more than they celebrate one routine good utterance—directly to unpaired binary labels $(x, y, s \in \{+1, -1\})$.</p>
@@ -1799,7 +1799,7 @@ $$</p>
 <tr>
 <td><strong>Offline TTS &amp; expressive dialogue alignment</strong></td>
 <td>SimPO (wide duration spread / VRAM saving), KTO/TKTO (unpaired logs), or <code>UltraVoice</code></td>
-<td>Audit length ratios against rushed speech; distinguish SimPO vs. <code>SimPOTrans</code></td>
+<td>Audit length ratios against rushed speech; distinguish SimPO vs. <code>SimEvolve</code> (originally <code>SimPOTrans</code>)</td>
 <td>Ch. 6 4D reward interface</td>
 </tr>
 <tr>
@@ -2244,7 +2244,7 @@ $$</p>
 <summary>💡 Hint</summary>
 <ol>
 <li><strong>Divide by individual lengths first</strong>: <a class="eq-ref" href="#eq-10-11">Eq. (10-11)</a> normalizes each utterance by its own token length $|y_w|$ or $|y_l|$ before multiplying by $\beta_{\mathrm{SimPO}}$ and subtracting $\gamma$.</li>
-<li><strong>Terminology check</strong>: Reference-free preference loss <code>SimPO</code> is completely distinct from simultaneous speech translation RL <code>SimPOTrans</code>.</li>
+<li><strong>Terminology check</strong>: Reference-free preference loss <code>SimPO</code> is completely distinct from simultaneous speech translation RL <code>SimEvolve</code> (originally <code>SimPOTrans</code>).</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -2538,7 +2538,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="09_data-engineering-and-multimodal-pretraining.html">← Chapter 9: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a><a href="11_full-duplex-dialogue.html">Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

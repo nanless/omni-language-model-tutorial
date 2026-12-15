@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -617,7 +617,7 @@ EOF
 </code></pre>
 <h3 id="sec-2-2">2.2 Full-Duplex Pipeline, Wired Rollback &amp; Non-Blocking MCP (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>External APIs often take 1–4 s. Below, <code>voice_agent_mcp.py</code> wires WebRTC, <code>Silero VAD v5</code>, <code>Smart-Turn v3</code>, §2.3's <code>PhantomRollbackController</code>, and async Remote MCP.</p>
-<p>Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback.</p>
+<p>Use HB-04 §7.2's local order fixture. Check the 18-minute mock reply before opening audio. The first filler is due at 350 ms, then every 3 s until completion, timeout or interruption. Never speak a superseded result. Pass it to the accounting callback only. The sink must check the generation again before playback. If you extend this read-only lookup to request approval, follow HB-04 §4.2. After a redirect, supply the task generation saved at dispatch. The playback counter tracks a different event.</p>
 <p>The integration sketch requires an adapter. Assign one unique <code>item_id</code> when generating each reply. Store it on the assistant context message and the matching whole-reply TTS frame. Supply that same ID and client <code>played_ms</code> on the interruption frame. Reject stale <code>filler_generation</code> values at playback too. A trusted interruption always invalidates pending tools, even before playback. Missing or ambiguous IDs prevent context edits. Elapsed time is only an estimate. Remote truncation still requires explicit event delivery and acknowledgment. Verify frame routing, SDK compatibility and device behavior on the target system.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1: Sub-400 ms WebRTC Voice Agent with wired rollback &amp; non-blocking MCP.&quot;&quot;&quot;
 from __future__ import annotations
@@ -1272,7 +1272,7 @@ if __name__ == &quot;__main__&quot;:
 </ul>
 <h3 id="sec-2-5">2.5 Tier-0 Zero-API-Key Local Dry-Run Harness (Workshop 1 CPU Verification)</h3>
 <p>Without paid cloud keys (Daily, Deepgram, OpenAI, or Cartesia), save <code>tier0_ws1_dry_run.py</code> below and run <code>.venv/bin/python tier0_ws1_dry_run.py</code> on CPU.</p>
-<p>This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA.</p>
+<p>This CPU fixture covers mock heartbeats, rollback at 900 ms and generation fencing. Run §2.4 separately for stereo QA. The fixture expects one event per interruption. Deduplicate retries by event ID before calling the handler. A second call advances the generation even when the history has already been truncated.</p>
 <pre><code class="language-python">&quot;&quot;&quot;Workshop 1 Tier-0 Zero-API-Key Local Dry-Run Harness (CPU-only, stdlib + NumPy).&quot;&quot;&quot;
 from __future__ import annotations
 
@@ -2087,7 +2087,7 @@ sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder-epoch.int8.onnx \
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

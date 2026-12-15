@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -803,8 +803,8 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 <p>Setting $L_j = 2$ yields binary <strong>LFQ</strong>: $\hat{\mathbf{z}} = \operatorname{sign}(\mathbf{z}) \in \{-1, +1\}^d$ ($V = 2^d$), with bit probability $P(b_j=1\mid z_j) = \sigma(2z_j / T_{\mathrm{temp}})$. Two opposing entropy terms keep codes healthy—the first lowers per-frame uncertainty (forcing <strong>decisive assignment</strong>), while the second raises batch marginal entropy (forcing <strong>balanced usage across all codes</strong>):</p>
 <p id="eq-3-16" class="equation-anchor">$$\mathcal{L}_{\mathrm{ent}} = \underbrace{\mathbb{E}_{\mathbf{z}}\!\left[H\!\left(q(c \mid \mathbf{z})\right)\right]}_{\text{sample certainty}} - \gamma\, \underbrace{H\!\left(\mathbb{E}_{\mathbf{z}}\!\left[q(c \mid \mathbf{z})\right]\right)}_{\text{batch diversity}} \tag{3-16}$$</p>
 <h4 id="sec-3-3">3. Binary Spherical Quantization (BSQ, <code>arXiv:2406.07548</code>) and Unit-Circle Worst-Angle Intuition</h4>
-<p>Unbounded LFQ norms can let quantization error blow up. <strong>BSQ</strong> first projects onto the unit sphere $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$, then signs onto inscribed hypercube corners $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$.</p>
-<p>Picture the 2D unit circle's worst case: when $\mathbf{u} = (1, 0)$ points along an axis, it sits $45^\circ$ from the nearest corner $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$, minimizing $\|\mathbf{u}\|_1 = 1$. Since $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$, squared error obeys a strict upper bound:</p>
+<p>Unbounded LFQ norms can let quantization error blow up. <strong>BSQ</strong> first projects onto the unit sphere $\mathbf{u} = \mathbf{z}/\|\mathbf{z}\|_2$, then signs onto inscribed hypercube corners $\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}(\mathbf{u})$. A zero vector has no direction. The teaching code rejects norms below $10^{-8}$ by default. Clamping the denominator instead could leave the projection inside the sphere and invalidate the bound. For an individual zero coordinate, this example takes the positive sign.</p>
+<p>Picture the 2D unit circle's worst case: when $\mathbf{u} = (1, 0)$ points along an axis, it sits $45^\circ$ from the nearest corner $(\pm\frac{1}{\sqrt{2}}, \pm\frac{1}{\sqrt{2}})$, minimizing $\|\mathbf{u}\|_1 = 1$. Since $\|\mathbf{u}\|_1 \ge \|\mathbf{u}\|_2 = 1$, squared error obeys a tight upper bound:</p>
 <p id="eq-3-17" class="equation-anchor">$$\hat{\mathbf{u}} = \frac{1}{\sqrt{d}}\operatorname{sign}\!\left(\frac{\mathbf{z}}{\|\mathbf{z}\|_2}\right), \qquad \|\mathbf{u} - \hat{\mathbf{u}}\|_2^2 = 2 - 2\langle \mathbf{u}, \hat{\mathbf{u}} \rangle = 2 - \frac{2}{\sqrt{d}}\|\mathbf{u}\|_1 \le 2\left(1 - \frac{1}{\sqrt{d}}\right) \tag{3-17}$$</p>
 <p>At $d = 1$ the bound is $0$; at $d = 13$ (FocalCodec, $V = 8{,}192$), the bound is <strong>$1.445300$</strong> while <code>E03-09</code> measures max error <strong>$0.665195$</strong>. Living on the unit sphere pairs BSQ cleanly with WavLM cosine distillation.</p>
 <p>First contrast the geometric philosophies of multi-stage RVQ residual refinement and implicit FSQ integer lattices in <a class="fig-ref" href="#fig-91">Figure 91</a>, then inspect the quantitative anti-collapse curves in <a class="fig-ref" href="#fig-15">Figure 15</a>:</p>
@@ -878,7 +878,7 @@ I &= \sum_{j=1}^{d_{\mathrm{fsq}}} d_j \prod_{r = j+1}^{d_{\mathrm{fsq}}} L_r, \
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Auditory Takeaway</strong>: Stepping through <code>q1 → q2 → q4</code> lets you hear <a class="fig-ref" href="#fig-14">Figure 14</a>'s diminishing returns—the biggest leap occurs from $Q=1$ to $Q=2$, with later stages polishing high-frequency detail. Contrasting <code>fsq_3level</code> against <code>fsq_8level</code> confirms that tightening per-axis grid density eliminates stepping inside a single lookup-free codebook.</p>
+<p><strong>Interpreting the comparison.</strong> The RVQ rates of 50, 100 and 200 bps count indices only. The generator fits codebooks and the FSQ projection on this clip and reuses its phase. Phase jitter bounds also vary, from 0.65 to 0.35 to 0.12 rad for RVQ and from 0.42 to 0.06 rad for FSQ. Both quantization and phase affect the sound.</p>
 </blockquote>
 <hr />
 <h2 id="sec-3-3-2">3.3 Semantic-Acoustic Disentanglement and Unified Speech Tokenizers: Mimi, Qwen-TTS-12Hz, S3Tokenizer, and X-Codec 2.0</h2>
@@ -930,11 +930,11 @@ R_{\mathrm{Mimi}}(Q=6) &= 12.5 \times 6 \times 11 = \mathbf{825\ \mathrm{bps}}\ 
 R_{\mathrm{Mimi}}(Q=8) &= 12.5 \times 8 \times 11 = \mathbf{1{,}100\ \mathrm{bps}}\ (1.10\ \mathrm{kbps},\ 100\ \mathrm{tok/s},\ \text{Moshi default}), \\
 R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{bps}}\ (2.20\ \mathrm{kbps},\ 200\ \mathrm{tok/s},\ \text{Qwen-TTS matched})
 \end{aligned} \tag{3-21}$$</p>
-<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img alt="Figure 16: Quality, intelligibility, and token-rate comparison across Mimi's three truncated bitrates and matched-bitrate Qwen-TTS-12Hz" src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16: Quality, intelligibility, and token-rate comparison across Mimi&#x27;s three truncated bitrates and matched-bitrate Qwen-TTS-12Hz</figcaption></figure>
+<figure id="fig-16" class="book-figure"><a class="figure-original" href="../figures_en/fig16_ch03_mimi_three_bitrates.png" title="Open full-size figure"><img alt="Figure 16. Mimi at three codebook depths and Qwen-TTS-12Hz. The Mimi 8-codebook scores are unverified historical values." src="../figures_en/fig16_ch03_mimi_three_bitrates.png" /></a><figcaption>Figure 16. Mimi at three codebook depths and Qwen-TTS-12Hz. The Mimi 8-codebook scores are unverified historical values.</figcaption></figure>
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-16">Figure 16</a></strong>:</p>
 <ol>
-<li><strong>See the swing inside one model in panel (a)</strong>: Using the exact same Mimi weights, opening truncation from 6-cb to 16-cb lifts <code>PESQ-WB</code> (blue bars, cap $4.64$) from <code>1.99</code> to <code>2.88</code> and <code>UTMOS</code> (hatched green, cap $5.0$) from <code>3.43</code> to <code>3.87</code>; rightmost <code>Qwen-TTS-12Hz</code> hits <code>4.16</code> <code>UTMOS</code>, edging above the <code>4.09</code> reference line.</li>
-<li><strong>Use dual y-axes in panel (b)</strong>: Blue-gray bars (left axis) track total discrete token rate jumping <code>75 → 100 → 200 tok/s</code>, while brick-red diamonds (right axis) track <code>STOI</code> rising steadily from <code>0.89</code> to <code>0.96</code>.</li>
+<li><strong>Check the sources in panel (a).</strong> The six-codebook Mimi scores of 1.99 PESQ-WB and 3.43 UTMOS come from <a href="https://arxiv.org/html/2505.13000v1">DualCodec Table 3, E5</a>. The 16-codebook scores of 2.88 and 3.87 come from <a href="https://arxiv.org/html/2601.15621v1">Qwen3-TTS Table 4</a>. The eight-codebook scores are unverified historical values. These three columns come from different evaluations.</li>
+<li><strong>Read both axes in panel (b).</strong> Multiply 12.5 frames per second by 6, 8 or 16 codebooks to get 75, 100 or 200 tokens per second. STOI requires reconstructed speech and cannot be inferred from token counts.</li>
 <li><strong>Check the matched-rate callout</strong>: Only across the rightmost two columns at matched <code>2.20 kbps / 200 tok/s</code> can we confirm that <code>Qwen-TTS-12Hz</code> genuinely leads Mimi 16-cb by <strong><code>+0.33 PESQ</code></strong>.</li>
 </ol>
 <h3 id="sec-3-3-2-2">3.3.2 Four Disentanglement Schools: From Parallel Multi-Codebook to Single-Stream FSQ Fusion</h3>
@@ -999,12 +999,12 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <td>Unified speech + music + SFX (comm. lic.)</td>
 </tr>
 <tr>
-<td><strong>Mimi 16-cb / 8-cb</strong> (Split-RVQ)</td>
+<td><strong>Mimi 16 / 8 codebooks</strong> (Split-RVQ)</td>
 <td><strong>Causal</strong> / 12.5 Hz</td>
 <td style="text-align: right;">$2.20$ / $1.10$</td>
-<td style="text-align: right;">$2.88$ / $2.26$</td>
-<td>$0.94$ / $3.87$ (16-cb)</td>
-<td>80 ms streaming baseline; 8-cb Moshi default</td>
+<td style="text-align: right;">$2.88$ / $2.25$</td>
+<td>$0.94$ / $3.87$ (16 codebooks)</td>
+<td>The 8-codebook result uses the Mini row in <a href="https://arxiv.org/html/2502.04128v1">Llasa Table 1</a>. See below.</td>
 </tr>
 <tr>
 <td><strong>DualCodec</strong> (G5, six codebooks, 16,384 entries in the first and 4,096 in each remaining layer)</td>
@@ -1044,7 +1044,7 @@ R_{\mathrm{Mimi}}(Q=16) &= 12.5 \times 16 \times 11 = \mathbf{2{,}200\ \mathrm{b
 <p><strong>Three Steps to Read <a class="fig-ref" href="#fig-17">Figure 17</a></strong> (follow the top-left badge <code>↖ Upper-left (low bitrate + high quality)</code>):</p>
 <ol>
 <li><strong>Trace the dashed teal line.</strong> Sort all 17 points by increasing kbps, breaking ties by decreasing PESQ-WB. Keep only strict score improvements. The survivors are <code>X-Codec 2.0 (0.80, 2.43)</code>, <code>DualCodec (0.93, 2.54)</code>, <code>X-Codec (1.00, 2.68)</code> and <code>MOSS-Audio-Tokenizer (2.00, 3.41)</code>. The short table omits X-Codec, which matches BigCodec at 2.68 using 0.04 kbps less. This comparison uses the displayed scores and ignores streaming constraints and listener ratings.</li>
-<li><strong>Trace Mimi's dotted blue truncation trajectory</strong>: Three blue squares step from <code>6-cb (0.83, 1.99)</code> to <code>8-cb (1.10, 2.26)</code> to <code>16-cb (2.20, 2.88)</code>, illustrating why mismatched truncation depths invalidate comparisons; isolated <code>DAC-1k (1.00, 1.25)</code> at the bottom highlights pure-acoustic collapse at low bitrate.</li>
+<li><strong>Distinguish the historical point from the retest.</strong> The blue square for Mimi with eight codebooks, <code>(1.10, 2.26)</code>, preserves an unverified historical PESQ-WB score. <a href="https://arxiv.org/html/2410.00037v1">Moshi Tables 3 and 4</a> report ViSQOL, MOSNet and MUSHRA. Table 3-1 uses 2.25 from the Llasa retest. Section 3.1.2 of that paper attributes the Mini entry to Défossez et al.</li>
 <li><strong>Separate reconstruction from generation.</strong> The open ring marks nearby SpeechTokenizer and DAC-4k points. To test how easily a generator predicts a representation, Jin et al. (<code>arXiv:2612.14317v1</code>, §3) fix the training data, architecture and steps. For each language, subtract the character error rate of reconstructed recordings from that of speech generated from text. For example, 5% minus 2% gives 3 percentage points. Reconstruction error need not be a lower bound. Evaluate timbre and prosody separately.</li>
 </ol>
 <hr />
@@ -1897,7 +1897,7 @@ y_{\mathrm{seam}}[n] &= w_{\mathrm{out}}[n]\, y_{\mathrm{prev}}[n] + w_{\mathrm{
     <nav class="pager" aria-label="Chapter Pagination"><a href="02_acoustic-frontends-ssl.html">← Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a><a href="04_multistream-omni-architectures.html">Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

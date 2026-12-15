@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1094,7 +1094,7 @@ Final   : [c3 c1 c4 c7 c5 c2 c8 c6] (complete sequence, zero AR repetition loops
 <td><code>1.65%</code> / <code>0.692</code></td>
 <td><code>0.83%</code> / <code>0.783</code></td>
 <td><code>N/A</code></td>
-<td><code>2505.07916</code></td>
+<td><code>2505.07916</code> <a href="https://arxiv.org/html/2505.07916v1">Table 1</a> labels Chinese error WER. <a class="fig-ref" href="#fig-33">Figure 33</a> and this table follow the CER label in <a href="https://arxiv.org/html/2606.06928v1">VoxCPM2 Table 3</a>. Both report 0.83%.</td>
 </tr>
 <tr>
 <td><strong>Voxtral-4B-TTS</strong> (4.0B)</td>
@@ -1352,7 +1352,7 @@ b_{t+1}^{\mathrm{skip}}(s) &= \begin{cases}
 -\infty, & \text{otherwise}.
 \end{cases}
 \end{aligned} \tag{6-23}$$</p>
-<p>The recursion initializes with $\alpha_0(0)=\ell_{0,\varnothing}$, $\alpha_0(1)=\ell_{0,y_0}$, and $\alpha_0(s\ge 2)=-\infty$ at $t=0$, and with $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ and $\beta_{T-1}(s\lt S-2)=-\infty$ at $t=T-1$. At every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over <strong>all valid alignments</strong> without locking any frame boundary.</p>
+<p>The recursion initializes with $\alpha_0(0)=\ell_{0,\varnothing}$, $\alpha_0(1)=\ell_{0,y_0}$, and $\alpha_0(s\ge 2)=-\infty$ at $t=0$, and with $\beta_{T-1}(S-1)=\beta_{T-1}(S-2)=0$ and $\beta_{T-1}(s\lt S-2)=-\infty$ at $t=T-1$. A posterior requires a positive-probability alignment. Two identical labels need a separating blank, so two frames cannot suffice. With a valid path, at every frame $t \in \{0, \dots, T-1\}$, state occupancies satisfy exact normalization $\sum_{s=0}^{S-1}\exp(\alpha_t(s) + \beta_t(s) - \ln P_{\mathrm{CTC}}(\mathbf{y}\mid \mathbf{X})) = 1$, where $\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}(\alpha_{T-1}(S-1), \alpha_{T-1}(S-2))$ marginalizes over <strong>all valid alignments</strong> without locking any frame boundary.</p>
 <p>To score slot $u$ in canonical sequence $\mathbf{y} = (y_0, \dots, y_{U-1})$, substitute slot $u$ with every competing non-blank phoneme $q \in \mathcal{V}$ to form $\mathbf{y}_{u \leftarrow q}$, evaluate each exact CTC marginal $P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})$, and define <strong>segmentation-free <code>GOP-SF</code></strong> (and its max-competitor variant <code>GOP-SF-max</code>):</p>
 <p id="eq-6-24" class="equation-anchor">$$\begin{aligned}
 &\mathrm{GOP}_{\mathrm{SF}}(u;\, \mathbf{y}, \mathbf{X}) = \ln \frac{P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X})}{\sum_{q \in \mathcal{V}} P_{\mathrm{CTC}}(\mathbf{y}_{u \leftarrow q} \mid \mathbf{X})} \\
@@ -2069,7 +2069,7 @@ Details at https://example.com/docs/tts.
     <nav class="pager" aria-label="Chapter Pagination"><a href="05_asr-translation-speaker.html">← Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

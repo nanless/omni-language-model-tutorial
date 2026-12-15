@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 10 章 · 多模态微调、偏好优化与音频强化学习 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -953,7 +953,7 @@ $$</p>
 <p>为何必须设 $\gamma > 0$？去掉 $\pi_{\mathrm{ref}}$ 后若取 $\gamma = 0$，只要胜者均对数似然仅微弱高出 <code>0.01</code>，边距即转正而衰减梯度，难以抵御解码噪声；$\gamma > 0$ 强制拉出至少 $\gamma / \beta_{\mathrm{SimPO}}$ 的逐 token 安全间隔。</p>
 <p>在实验 <code>E10-09</code> 中，对同一组时长相差两倍的音色对（160 token 胜出 vs 80 token 落败），取 $\beta_{\mathrm{SimPO}}=2.0, \gamma=0.3$ 时，SimPO 归一化奖励分别为 <code>-2.20</code> 与 <code>-2.70</code>，准确给出正向边距 <code>+0.20</code>（损失 <code>0.598139</code>）；将两段长度与对数似然同步放大两倍时，SimPO 损失变化误差为精确 <strong><code>0.0</code></strong>，严格满足长度缩放不变性。</p>
 <blockquote>
-<p><strong>关键术语辨析（SimPO vs. <code>SimPOTrans</code>）</strong>：请将偏好优化算法 <strong>SimPO</strong>（<code>arXiv:2405.14734</code>）与 2026 年的语音同声传译论文 <strong><code>SimPOTrans</code></strong>（Tan et al., <code>arXiv:2610.35042</code>）严格区分。后者针对离线到流式同声传译自适应提出两阶段强化学习策略优化，名称里的 <code>Sim</code> 源自同声传译（Simultaneous Translation），<strong>并非</strong>基于无参考长度归一化偏好损失 SimPO。</p>
+<p><strong>SimPO 与同传论文的名称。</strong> SimPO（<code>arXiv:2405.14734</code>）是一种无参考模型的偏好优化方法。Tan 等人的同声传译论文第一版称为 <a href="https://arxiv.org/abs/2610.35042v1">SimPOTrans</a>，<a href="https://arxiv.org/abs/2610.35042v2">第二版</a>改名为 <strong>SimEvolve</strong>。该文通过两阶段强化学习将离线翻译模型适配到同传，详见第 5 章 §5.3.4。</p>
 </blockquote>
 <p>另一类音频工业痛点在于<strong>成对偏好难以齐备</strong>。线上语音客服或 TTS 生产日志里，工程师拥有海量单条二元反馈（例如用户点踩的错读音频或高分留存录音），却很难针对同一句话凑齐胜负两版音频。</p>
 <p><strong>卡尼曼-特沃斯基优化（KTO，Ethayarajh et al., <code>arXiv:2402.01306</code>）</strong> 借鉴行为经济学前景理论的<strong>损失厌恶（Loss Aversion）</strong>原理——人类对“听到一次刺耳破音”的厌恶远强于对“听到一次正常好声音”的喜悦——仅凭非成对二元标签 $(x, y, s \in \{+1, -1\})$ 即可对齐策略。</p>
@@ -1812,7 +1812,7 @@ $$</p>
 <tr>
 <td><strong>离线 TTS 与风格对话偏好对齐</strong></td>
 <td>SimPO（长短差异大/省显存）、KTO/TKTO（非成对日志）或 <code>UltraVoice</code> 风格对齐</td>
-<td>核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 <code>SimPOTrans</code></td>
+<td>核对时长分布避免加速抢读；注意区分 SimPO 与同传强化学习 <code>SimEvolve</code>（初版名 <code>SimPOTrans</code>）</td>
 <td>第 6 章四维奖励接口</td>
 </tr>
 <tr>
@@ -2257,7 +2257,7 @@ $$</p>
 <summary>💡 提示</summary>
 <ol>
 <li><strong>先除长度再乘 $\beta_{\mathrm{SimPO}}$</strong>：注意<a class="eq-ref" href="#eq-10-11">式 (10-11)</a> 是对每条回复除以<strong>各自</strong>长度 $|y_w|$ 和 $|y_l|$，然后统一减去目标边距 $\gamma$。</li>
-<li><strong>术语防混</strong>：本算法是无参考偏好优化 <code>SimPO</code>，区别于同声传译强化学习 <code>SimPOTrans</code>。</li>
+<li><strong>术语防混</strong>：本算法是无参考偏好优化 <code>SimPO</code>，区别于同声传译强化学习 <code>SimEvolve</code>（初版名 <code>SimPOTrans</code>）。</li>
 </ol>
 </details>
 <details class="tutorial-disclosure">
@@ -2553,7 +2553,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="09_data-engineering-and-multimodal-pretraining.html">← 第 9 章 · 音频数据工程、数据集治理与多模态预训练</a><a href="11_full-duplex-dialogue.html">第 11 章 · 全双工对话、轮次预测与自然打断 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

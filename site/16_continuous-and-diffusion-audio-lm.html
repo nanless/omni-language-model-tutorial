@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 16 章 · 扩展专题 Ⅱ：无 Tokenizer 连续潜空间与离散扩散音频语言模型 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -609,7 +609,7 @@ R_{\mathrm{cont}} &= f_r\,C_{\mathrm{frame}} \approx 1{,}331.6\ \mathrm{bps}
 <p>在不增加语言模型步数、也不引入多码本延迟的前提下，单个 $32$ 维连续潜向量已拥有 $1.211\times$ 于 8 码本 RVQ 的信息容量，并且保留了端到端可微的平滑流形几何。</p>
 <blockquote>
 <p><strong>🎧 即学即听 16-A　连续轨迹与叠加蜂鸣的粗量化轨迹（共享导出增益 <code>1.3255</code>，请先调低音量）</strong></p>
-<p>两段 $2.56\ \mathrm{s}$ 音频都从同一条五元音轨迹合成。第二段每 <code>80 ms</code> 选一次粗码，连续几次可能选中同一码字。为了让蜂鸣更容易辨认，合成器另对波形幅度取整并混入第 26 和第 31 次谐波。试听差异包含这些人为处理，不能单独归因于码率。</p>
+<p>两段 2.56 s 音频来自同一条五元音轨迹。第二段每 80 ms 选一次粗码，另对波形幅度取整并混入第 26、31 次谐波。生成器的 <code>quantization_controls()</code> 在相同导出增益下分别关闭两个因素。相对参考音，仅粗量化、仅附加扰动、两者叠加的对数梅尔 RMSE 依次为 1.7423、5.2901、5.4270。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（试听音频 / 关键时间戳与听觉定位）"><table>
 <thead>
 <tr>
@@ -2099,7 +2099,7 @@ f_\phi\!\Big(f_\phi(\mathbf{x}_{\tau_{\mathrm{src}}}, \tau_{\mathrm{src}}, \tau_
     <nav class="pager" aria-label="章节翻页"><a href="15_spatial-array-enhancement-bridge.html">← 第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强</a><a href="17_safety-watermarking-privacy.html">第 17 章 · 扩展专题 Ⅲ：安全越狱、局部伪造定位、神经水印与合规治理 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>

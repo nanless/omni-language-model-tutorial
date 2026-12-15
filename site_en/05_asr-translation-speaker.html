@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="1e98c989992c">
+<meta name="tutorial-source-digest" content="f7a4a9181b3c">
 <title>Chapter 5: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1017,11 +1017,11 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 <p id="eq-5-14" class="equation-anchor">$$\mathbf{P}_{\perp} = \mathbf{I}_d - \mathbf{U}\mathbf{U}^\top, \qquad \mathbf{h}' = \mathbf{P}_{\perp}\mathbf{h} = \mathbf{h} - \mathbf{U}\!\left(\mathbf{U}^\top\mathbf{h}\right) \tag{5-14}$$</p>
 <p><strong>Orthogonal-projection self-check</strong>: Using $\mathbf{U}^\top\mathbf{U}=\mathbf{I}_r$, direct expansion verifies idempotence $\mathbf{P}_\perp^2 = \mathbf{I}_d - 2\mathbf{U}\mathbf{U}^\top + \mathbf{U}(\mathbf{U}^\top\mathbf{U})\mathbf{U}^\top = \mathbf{P}_\perp$ and exact nulling $\mathbf{U}^\top\mathbf{h}' = \mathbf{U}^\top\mathbf{h} - (\mathbf{U}^\top\mathbf{U})\mathbf{U}^\top\mathbf{h} = \mathbf{0}$.</p>
 <p>On the paper’s non-speech benchmarks, always-on and gated projection reduced the mean hallucination rate by <strong>$92.21\%$</strong> and <strong>$88.05\%$</strong> relative, respectively. Gating still raised LibriSpeech WER by 0.33–4.39 percentage points. A separate study steers audio encoder representations with sparse autoencoders (<code>arXiv:2606.07473</code>, see Chapter 7). In <code>E05-08</code> the two components are orthogonal by construction, so projection reduces hallucination-subspace energy from $2.4620$ to <code>0.0</code> and preserves <strong>$100.0\%$</strong> of speech energy.</p>
-<p>Three deterministic listening clips synthesized by <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> accompany this section, sharing a single export gain of <code>0.9316</code> without per-file peak normalization (lower playback volume before listening):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9316) / RMS / Peak (dBFS))"><table>
+<p>Three deterministic listening clips synthesized by <a href="../codes/chapters/ch05/examples/generate_ch05_audio.py"><code>generate_ch05_audio.py</code></a> accompany this section, sharing a single export gain of <code>0.9308</code> without per-file peak normalization (lower playback volume before listening):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9308) / RMS / Peak (dBFS))"><table>
 <thead>
 <tr>
-<th scope="col">Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9316)</th>
+<th scope="col">Listening Clip (2.56 s, 16 kHz mono, shared gain 0.9308)</th>
 <th scope="col">RMS / Peak (dBFS)</th>
 <th scope="col">Exact Timestamp Listening Cues (Headphones Recommended)</th>
 </tr>
@@ -1029,23 +1029,23 @@ Rollback case: root ──p(+0.5)──▶ pa(+0.5) ──n(exits!)─▶ refund
 <tbody>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav">ch05_clean_speech_sim.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_clean_speech_sim.wav" src="../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav">Use the WAV link above to download.</audio></td>
-<td>$-16.07$ / $-3.11$</td>
+<td>$-16.08$ / $-3.12$</td>
 <td><code>0.10–2.46 s</code>: hear 5 clean low-pitch syllables ($f_0\approx 122\ \mathrm{Hz}$); notice crisp <code>25 ms</code> unvoiced plosive onsets and clean inter-syllable silences</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav">ch05_noisy_snr5_sim.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_noisy_snr5_sim.wav" src="../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav">Use the WAV link above to download.</audio></td>
-<td>$-14.85$ / $-1.41$</td>
-<td>Exact $+5.0\ \mathrm{dB}$ SNR band-limited noise floor; focus on <code>0.52–0.58 s</code> and <code>0.98–1.12 s</code> where noise fills gaps and masks soft consonant bursts</td>
+<td>$-14.86$ / $-1.41$</td>
+<td>Whole-clip $+5.0\ \mathrm{dB}$ SNR band-limited noise floor; focus on <code>0.52–0.58 s</code> and <code>0.98–1.12 s</code> where noise fills gaps and masks soft consonant bursts</td>
 </tr>
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav">ch05_silence_halluc_trigger.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_silence_halluc_trigger.wav" src="../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav">Use the WAV link above to download.</audio></td>
-<td>$-22.88$ / $-3.05$</td>
-<td>Short phrase at <code>0.08–0.56 s</code>, followed by <strong><code>0.56–2.56 s</code> (2.0 s)</strong> of faint 60/120 Hz mains hum (tail <code>-49.27 dBFS</code>), reproducing the un-gated AED hallucination zone</td>
+<td>$-22.89$ / $-3.05$</td>
+<td>Short phrase at <code>0.08–0.56 s</code>, followed by <strong><code>0.56–2.56 s</code> (2.0 s)</strong> of faint 60/120 Hz mains hum (0.70–2.56 s RMS <code>-49.31 dBFS</code>), reproducing the un-gated AED hallucination zone</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listening Takeaway</strong>: Human ears perceive the <code>0.56–2.56 s</code> tail of <code>ch05_silence_halluc_trigger.wav</code> as "dead quiet," yet non-zero hum suffices to push un-gated autoregressive decoders into hallucination loops. Under <code>+5 dB</code> noise, masked consonant onsets still trigger overconfident ASR probabilities, requiring front-end VAD paired with confidence temperature calibration.</p>
+<p><strong>Recompute SNR.</strong> Subtract the clean waveform from the noisy one to recover the noise. The full 2.56 s gives 5.00 dB. Pooling only the syllable windows at 0.10–0.52, 0.58–0.98, 1.12–1.56, 1.64–2.04 and 2.12–2.46 s gives about 6.00 dB. The faint hum in the third clip tests a possible failure condition. Verify any transcription errors with an actual recognizer.</p>
 </blockquote>
 <h3 id="sec-5-2-4">5.2.4 The Post-ASR Text Layer: DF-ASR Semantics-Aware ITN, Punctuation Restoration, and LCP Stabilizers</h3>
 <p>Many production Voice Agent failures arise not inside the acoustic model, but across the <strong>post-ASR text interface</strong> linking ASR to downstream LLMs. This thin layer shoulders three critical duties:</p>
@@ -1404,12 +1404,12 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <tr>
 <td><a href="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">ch05_overlap_two_talkers.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch05_overlap_two_talkers.wav" src="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">Use the WAV link above to download.</audio></td>
 <td>$-16.24$ / $-2.69$</td>
-<td><code>0.08–0.92 s</code> Speaker A solo; <strong><code>0.92–1.62 s</code> (0.70 s overlap zone)</strong> Speaker B barges in, creating a dual-formant mix; <code>1.62–2.46 s</code> Speaker B solo</td>
+<td><code>0.08–0.92 s</code> Speaker A solo; <strong><code>0.92–1.62 s</code> (0.70 s span)</strong> Speaker B barges in, creating a dual-formant mix; <code>1.62–2.46 s</code> Speaker B solo</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Listening Takeaway</strong>: Inside the <strong><code>0.92–1.62 s</code></strong> middle window of <code>ch05_overlap_two_talkers.wav</code>, both fundamental frequencies and formant envelopes collide in a single mono waveform. Single-speaker clustering—which permits at most one label per frame—must drop one talker there, physically motivating Powerset EEND, Sortformer, and SOT in real meetings.</p>
+<p><strong>Listening cue.</strong> The overlap spans 0.92–1.62 s. A pauses at 1.10–1.14 s and B at 1.40–1.44 s, leaving about 0.62 s of simultaneous speech. A single-label system must miss one speaker on those double-talk frames.</p>
 </blockquote>
 <hr />
 <h2 id="sec-5-5">5.5 Failure Boundaries and 20 Exercises (E05-01 to E05-20)</h2>
@@ -1826,7 +1826,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 </ul>
 </details>
 <p><a id="e05-13"></a></p>
-<h4 id="e05-13-heading">E05-13: <code>[Advanced Synthesis]</code> ★ <code>AL_hyp</code> and <code>AL_ref</code> Negative-Lagging Loopholes Versus <code>LAAL</code></h4>
+<h4 id="e05-13-heading">E05-13: <code>[Advanced Synthesis]</code> ★ <code>AL_hyp</code>, <code>AL_ref</code>, <code>LAAL</code> and an Early-Burst Counterexample</h4>
 <p><strong>Problem</strong>: Let source duration be $|\mathbf{X}| = 10.0\ \mathrm{s}$ and reference translation length $|\mathbf{y}^*| = 10$. Evaluate $\mathrm{AL}_{\mathrm{hyp}}$, $\mathrm{AL}_{\mathrm{ref}}$, and $\mathrm{LAAL}$ (<a class="eq-ref" href="#eq-5-19">Eq. (5-19)</a>) by hand for: (1) over-generation ($|\mathbf{y}| = 20$, $d(t) = 0.5 t$); (2) under-generation ($|\mathbf{y}| = 5$, $d(t) = t$); (3) matched-length Wait-3 ($|\mathbf{y}| = 10$, $d(t) = \min(t + 2, 10)$).</p>
 <details class="tutorial-disclosure tutorial-hint">
 <summary>💡 Hint</summary>
@@ -1853,7 +1853,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
 <li>$\mathrm{LAAL} = \mathrm{AL}_{\mathrm{ref}} = \frac{1}{5}\sum_{t=1}^{5}(t - (t-1)) = \mathbf{+1.00\ \mathrm{s}}$.</li>
 </ul>
 </li>
-<li><strong>Step 3 (Matched Wait-3, $t_{\mathrm{cut}}=8$)</strong>: All three slopes equal $1.0$, and $d(t)-(t-1) \equiv 3$ for $t=1\dots 8$, so all three metrics coincide at <strong><code>3.0 s</code></strong>.</li>
+<li><strong>Step 3 (Matched Wait-3, $t_{\mathrm{cut}}=8$)</strong>: All three slopes equal $1.0$, and $d(t)-(t-1) \equiv 3$ for $t=1\dots 8$, so all three metrics coincide at <strong><code>3.0 s</code></strong>. Use <code>--trace</code> for the five-second example in §5.3.2. Emitting four words at second 1 and the last at second 5 gives <code>−0.2 s</code> for all three metrics. Length correction preserves the lead over the uniform schedule.</li>
 </ul>
 </details>
 <p><a id="e05-14"></a></p>
@@ -2096,7 +2096,7 @@ c_{\mathrm{tcp}}(i,j) = \begin{cases}
     <nav class="pager" aria-label="Chapter Pagination"><a href="04_multistream-omni-architectures.html">← Chapter 4: Multi-Stream Autoregressive &amp; Omni Architectures</a><a href="06_tts-speech-generation.html">Chapter 6: Text-to-Speech, Voice Cloning &amp; Conversational Generation →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-15</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>1e98c989992c</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>f7a4a9181b3c</code></div>
     </footer>
   </main>
 </div>

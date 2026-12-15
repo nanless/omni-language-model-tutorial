@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="d86a6c98e5e8">
+<meta name="tutorial-source-digest" content="78d4780d5498">
 <title>第 14 章 · 数据集、定量榜单、评测红线与系统选型验收 · 全模态与语音语言模型教程</title>
 <style>
 :root {
@@ -719,7 +719,7 @@ $$</p>
 <p>此时该模型真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{1.1375} > 1$（必然发生播放卡顿），但按窗长误算的 $\mathrm{RTF}_{\mathrm{win}}$ 仅为 <code>0.2844</code>，造成极具欺骗性的“虚假达标”。相比之下，Meta <strong>T-Mimi</strong>（<code>arXiv:2601.20094</code>）在手机端解码 80 ms 严格因果块仅耗 4.4 ms，真实 $\mathrm{RTF}_{\mathrm{hop}} = \mathbf{0.055}$，这才是站得住脚的实测实时。</p>
 <p>从排队论看，分块流式模型的算法成帧延迟由当前块采集加前瞻构成：$L_{\mathrm{algo}} = D_{\mathrm{hop}}(1 + L_{\mathrm{la}})$，例如 $D_{\mathrm{hop}} = 80\ \mathrm{ms}$、$L_{\mathrm{la}} = 2$ 时即达 <code>240 ms</code>。</p>
 <p>当 $T_{\mathrm{compute}} > D_{\mathrm{hop}}$ 时，每步净欠算力 $T_{\mathrm{compute}} - D_{\mathrm{hop}}$，单位实时时间内的队列积压增速为 $(\mathrm{RTF}_{\mathrm{hop}} - 1)$。代入 $91.0\ \mathrm{ms}$ 与 $80\ \mathrm{ms}$，每秒净增积压 $(91.0 - 80.0)/0.080 = \mathbf{+137.5\ \mathrm{ms/s}}$（每分钟滞后达 <code>8.25 s</code>），必然播放断流。</p>
-<p><strong>红线四：伪影探针强制放行</strong>。面向语音增强、模型量化或超低码率编解码的评测，只看词错率或翻译分极易漏掉严重听觉退化（见第 13 章 §13.3.2 与 §13.3.4）。Geng 等人（<code>arXiv:2609.26823v2</code>）对 Qwen2-Audio 实施混合精度量化时发现，6-bit 精选配置下 FLEURS 翻译仅变 <code>-0.13 chrF</code>（95% CI <code>[-0.41, 0.10]</code> 含零），而 RAVDESS 情感识别已从 <code>70.12%</code> 显著跌至 <code>66.41%</code>，即 <strong><code>-3.71 pp</code></strong>（$p = 0.0148$；7-bit 为 <code>-0.05 chrF</code> 与 <code>-1.17 pp</code>）。</p>
+<p><strong>红线四：伪影探针强制放行</strong>。语音增强、量化和低码率编解码还要检查情感等副语言线索。Geng 等人（<code>arXiv:2609.26823v2</code>）以 FP16 为基线，Qwen2-Audio 精选 6 位配置的 FLEURS 翻译分差为 <code>-0.13 chrF</code>，95% 区间 <code>[-0.41, 0.10]</code> 包含零。RAVDESS 情感识别从 <code>70.12%</code> 降至 <code>66.41%</code>，相差 <strong><code>-3.71 pp</code></strong>，按说话人计算的 95% 区间为 <code>[-6.05, -1.37]</code> 个百分点，双侧符号翻转检验 $p=0.0148$。7 位配置的两项差值分别为 <code>-0.05 chrF</code> 和 <code>-1.17 pp</code>，后者的 95% 区间 <code>[-2.73, 0.20]</code> 包含零。</p>
 <blockquote>
 <p><strong>🎧 用耳朵验证红线四（跨章直连第 13 章探针音频）</strong>：为何“转写 WER 没变”不等于“声音没坏”？直接点听第 13 章的两组反例——<a href="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">声码器全 INT4 金属蜂鸣</a><audio class="audio-sample" controls preload="none" aria-label="声码器全 INT4 金属蜂鸣" src="../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav">请使用上方 WAV 链接下载。</audio>（对照 <a href="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">FP32 参考</a><audio class="audio-sample" controls preload="none" aria-label="FP32 参考" src="../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav">请使用上方 WAV 链接下载。</audio>）与 <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">编码器 W4A4 高频擦音糊化</a><audio class="audio-sample" controls preload="none" aria-label="编码器 W4A4 高频擦音糊化" src="../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav">请使用上方 WAV 链接下载。</audio>（对照 <a href="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">W4A8 安全档</a><audio class="audio-sample" controls preload="none" aria-label="W4A8 安全档" src="../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav">请使用上方 WAV 链接下载。</audio>），几秒钟就能建立不可替代的听觉直觉。</p>
 </blockquote>
@@ -1101,7 +1101,7 @@ $$</p>
 <td>闭源参照</td>
 <td style="text-align: right;"><code>2.25/0.762</code> · <code>1.65/0.692</code></td>
 <td style="text-align: right;"><code>1.12/0.796</code> · <code>0.83/0.783</code></td>
-<td><code>7.59</code> / N/A；闭源商用基线</td>
+<td><code>7.59</code> / N/A。中文列沿用 <a href="https://arxiv.org/html/2606.06928v1">VoxCPM2 表 3</a> 的 CER 标法，MiniMax 原表记作 WER</td>
 </tr>
 <tr>
 <td><strong>Qwen3-TTS-12Hz-1.7B</strong></td>
@@ -1147,7 +1147,7 @@ $$</p>
 <td style="text-align: right;"><code>4.64</code></td>
 <td style="text-align: right;"><code>1.00</code></td>
 <td style="text-align: right;"><code>4.09</code> / <code>1.00</code></td>
-<td>MUSHRA <code>91.84</code> 上限</td>
+<td><a href="https://arxiv.org/html/2409.05377v1">BigCodec 表 I</a> 同组原音 MUSHRA 均值 <code>91.84 ± 1.31</code></td>
 </tr>
 <tr>
 <td><strong>MOSS-Audio-Tokenizer</strong>（因果 80 ms）</td>
@@ -1166,12 +1166,12 @@ $$</p>
 <td><strong>Apache-2.0</strong> 因果标杆</td>
 </tr>
 <tr>
-<td><strong>Mimi（16 / 8 / 6 码本）</strong>（因果 80 ms）</td>
-<td><code>12.5 Hz</code> / <code>2.20→0.83</code></td>
-<td style="text-align: right;"><code>2.88 / 2.26 / 1.99</code></td>
-<td style="text-align: right;"><code>0.94→0.89</code></td>
-<td style="text-align: right;"><code>3.87→3.43</code> / <code>0.87</code></td>
-<td><strong>CC-BY-4.0</strong>；8-cb 为 Moshi 默认</td>
+<td><strong>Mimi（16 / 8 / 6 层）</strong>（因果 80 ms）</td>
+<td><code>12.5 Hz</code> / <code>2.20 · 1.10 · 0.83 kbps</code></td>
+<td style="text-align: right;"><code>2.88 / 2.25 / 1.99</code></td>
+<td style="text-align: right;"><code>0.94 / 0.91 / 0.89</code></td>
+<td style="text-align: right;"><code>3.87 · 3.56 · 3.43</code> / <code>0.87 · 0.73 · —</code></td>
+<td><strong>CC-BY-4.0</strong>。8 层取 <a href="https://arxiv.org/html/2502.04128v1">Llasa 表 1</a>。图 17 的 2.26 为来源未核实的历史值</td>
 </tr>
 <tr>
 <td><strong>DualCodec / X-Codec2</strong>（非因果）</td>
@@ -1341,7 +1341,7 @@ $$</p>
 <td style="text-align: right;"><code>62.8</code></td>
 <td style="text-align: right;"><code>84.68</code></td>
 <td><strong><code>83.7</code></strong>（<code>w/ audio</code>）</td>
-<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> 按 1,197 题中的 1,175 个有效回答计分</td>
+<td><a href="https://lliar-liar.github.io/Daily-Omni/">Daily-Omni</a> 按 1,197 题中的 1,175 个有效回答计分，13 题受请求大小限制，9 题被内容过滤</td>
 </tr>
 <tr>
 <td><strong>Gemini 3.1 / 3 Pro</strong>（闭源）</td>
@@ -1417,7 +1417,7 @@ $$</p>
 <ol>
 <li><strong>左上 (a)</strong> 横轴为对数 RTFx，纵轴为反向 WER。只比较有同口径八集记录的六款模型。Canary 与 Parakeet v2 构成这六款的前沿。Qwen3-ASR 不参加这项比较。</li>
 <li><strong>右上 <code>(b)</code> 通用音频理解与口语交互</strong>：横轴 <code>MMAU</code>、纵轴 <code>VoiceBench</code>。闭源 <code>Qwen3.5-Omni-Plus</code> 与 <code>Gemini 3.1 Pro</code> 占据右上顶峰；开源 <strong><code>Qwen3-Omni-30B-A3B-Thinking</code></strong> 在 <code>VoiceBench</code> 达 <code>88.8</code> 紧逼闭源 <code>Gemini 2.5 Pro</code>（<code>89.6</code>），并与 <code>Instruct</code>（<code>77.5%, 85.5</code>）构成直觉听觉与多步交互的开源双锚点（闭源 <code>Flash</code> 报 <code>77.6% / 89.5</code>）。</li>
-<li><strong>左下 <code>(c)</code> <code>Seed-TTS-Eval</code> 零样本克隆双语前沿</strong>：横纵双轴均反序（越右上错率越低）。留意带星标的 <strong><code>Human 真人</code></strong> 参考点与绿色箭头标注——<strong>开源零样本克隆已反超人类朗读基线</strong>，由最右上方的 Apache-2.0 双雄 <code>Qwen3-TTS-12Hz-1.7B</code> 与 <code>CosyVoice 3</code> 领跑前沿。</li>
+<li><strong>左下 (c) 对照 Seed-TTS-Eval 上的中英文识别错率。</strong> 两轴均反向，越靠右上错率越低。Qwen3-TTS-12Hz-1.7B 和 CosyVoice 3 的两项错率都低于星标真人参考。这个结果只描述识别器转写的难度。自然度与说话人相似度需要另行评估。</li>
 <li><strong>右下图 (d)</strong> 的码率轴向右递减。先跟踪 Mimi 的三档设置，再比较给定重建分数下需要的带宽。矩阵 3 另列 MOSS-Audio-Tokenizer 供查阅，图中没有该点。</li>
 </ol>
 <blockquote>
@@ -2266,7 +2266,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="13_streaming-serving-edge.html">← 第 13 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署</a><a href="15_spatial-array-enhancement-bridge.html">第 15 章 · 扩展专题 Ⅰ：空间音频、麦克风阵列前端衔接与生成式语音增强 →</a></nav>
     <footer class="footer-meta">
       <div>信息截止：2026-12-15</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>d86a6c98e5e8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · 构建指纹 <code>78d4780d5498</code></div>
     </footer>
   </main>
 </div>
