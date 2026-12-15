@@ -21,10 +21,10 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 Both volumes were built on `2026-12-15`. The source digest identifies the inputs. Use the file SHA-256 to check downloaded bytes.
 
-- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,231 pages** · `37.34 MiB` · `/SourceDigest: f787b98e3eae` · SHA-256 `acc434cb1028a1395ad70a91afffe2e40dea57bf39e27295866d74e304e6f254`
-- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,282 pages** · `35.43 MiB` · `/SourceDigest: f901a2f8bc82` · SHA-256 `bbccc141ea03ea3e156e62c9377d8bbccf2b7f43e7ee5fc9f1d72f134acb36aa`
+- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf) · **1,244 pages** · `39.55 MiB` · `/SourceDigest: 0b15ab63b588` · SHA-256 `8633f79290f1bb02ecf25fcb611ed77d030e8e756b49134dee3a032420af12fc`
+- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf) · **1,294 pages** · `37.67 MiB` · `/SourceDigest: 1eff6eb10497` · SHA-256 `e06081735d64f4a9d4972e1a664ac66f0a44c432569e9f5e0ba2d5dda743787f`
 
-In this edition we sampled both covers, Figure 34 on Chinese page 361 and Figure 58 on English page 599. The six-frame comparison and simulation labels were visible. The table below records earlier visual samples from `8ef26cc`. Its page numbers apply only to that revision.
+We sampled both covers, Figure 113 on Chinese page 450 and Figure 99 on English page 182. The table below records earlier visual samples from `8ef26cc`. Its page numbers apply only to that revision.
 
 | Sample | Chinese | English |
 |---|---|---|
@@ -40,10 +40,10 @@ Record the commit, build date, file hashes, page counts, sizes, operating system
 
 | Sample | Action and expected result | Chinese | English |
 |---|---|---|---|
-| Figure 125 and adjacent text, Chinese p. 745 and English p. 771 | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
-| Chapter 14, matrices 3 and 5, Chinese pp. 812–813 and English pp. 842–844 | Read across a page boundary. Check header associations, spoken formulas in repeated headers, and the first body row. | Unverified | Unverified |
-| Section 13.2.3 and equations, Chinese p. 747 and English p. 773 | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
-| Exercise `E09-08`, starting on Chinese p. 543 and English p. 559 | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
-| Contents and last page, Chinese pp. 17 and 1,231 and English pp. 17 and 1,282 | Check adjoining pages for continuity, missing content, and orphaned closing markers. | Unverified | Unverified |
+| Figure 125 and adjacent text, Chinese p. 752 and English p. 781 | Read the whole page. Inspect Figure 125 labels, subscripts, superscripts, punctuation, and column edges for clipping, missing glyphs, and collisions. | Unverified | Unverified |
+| Chapter 14, matrices 3 and 5, Chinese pp. 820–822 and English pp. 852–854 | Read across a page boundary. Check header associations, spoken formulas in repeated headers, and the first body row. | Unverified | Unverified |
+| Section 13.2.3 and equations, Chinese p. 754 and English p. 783 | Compare signs, indices, numerators, and denominators. Advance in reading order with a screen reader and record how the English descriptions sound in context. | Unverified | Unverified |
+| Exercise `E09-08`, starting on Chinese p. 547 and English p. 568 | Check question, hints, and answers in order. Verify figure descriptions, expanded disclosures, and section destinations. | Unverified | Unverified |
+| Contents and last page, Chinese pp. 17 and 1,244 and English pp. 17 and 1,294 | Check adjoining pages for continuity, missing content, and orphaned closing markers. | Unverified | Unverified |
 
 For failures, record the page, visible or spoken symptom, reproduction steps, and retest. In a disposable copy, remove one figure description or swap two formula descriptions. Confirm that the difference is detectable even when appearance is unchanged. File comparisons alone cannot certify screen-reader usability.
