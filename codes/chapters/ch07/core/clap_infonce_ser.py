@@ -210,20 +210,23 @@ def average_precision_binary(scores: np.ndarray, labels: np.ndarray) -> float:
     Implements Ch 7 §7.1.2 clip-level tagging mAP primitive.
     Epistemic badge: [Exact Algorithm].
     """
-    s = np.asarray(scores, dtype=np.float64).ravel()  # (N,)
-    y = np.asarray(labels, dtype=np.int64).ravel()  # (N,)
-    if s.shape != y.shape or s.size == 0:
+    s = np.asarray(scores, dtype=np.float64)
+    y = np.asarray(labels)
+    if s.ndim != 1 or s.shape != y.shape or s.size == 0:
         raise ValueError("scores and labels must be non-empty 1D arrays of equal length")
+    if not np.all(np.isfinite(s)) or not np.all((y == 0) | (y == 1)):
+        raise ValueError("scores must be finite and labels binary")
     n_pos = int(np.sum(y > 0))
     if n_pos == 0:
         return 0.0
-    # Use stable mergesort so tied scores preserve deterministic ordering across platforms.
-    order = np.argsort(-s, kind="mergesort")  # (N,)
-    y_sorted = (y[order] > 0).astype(np.float64)  # (N,)
-    cum_tp = np.cumsum(y_sorted)  # (N,)
-    ranks = np.arange(1, s.size + 1, dtype=np.float64)  # (N,)
-    precisions = cum_tp / ranks  # (N,)
-    return float(np.sum(precisions * y_sorted) / n_pos)
+    # One threshold includes the whole tied group. Weight its precision by
+    # the recall increment, so shuffling examples with equal scores is harmless.
+    order = np.argsort(-s)
+    ranked = s[order]
+    ends = np.flatnonzero(np.r_[ranked[1:] != ranked[:-1], True])
+    true_pos = np.cumsum(y[order], dtype=np.int64)[ends]
+    precision = true_pos / (ends + 1)
+    return float(np.sum(precision * np.diff(true_pos, prepend=0)) / n_pos)
 
 
 def sed_vs_tagging_probe(

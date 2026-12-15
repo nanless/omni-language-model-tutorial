@@ -36,6 +36,8 @@ from codes.chapters.ch03.core.vq_rvq_fsq import (
     fsq_indices_to_codes,
     l2_normalized_vq,
     lfq_encode_decode,
+    merge_acoustic_bigram,
+    merge_frame_runs,
     rotation_trick_forward_backward,
     rvq_encode_decode,
     simvq_forward_backward,
@@ -54,6 +56,33 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 
 
 class TestChapter03QuantizationCore(unittest.TestCase):
+    def test_bsq_requires_a_unit_direction(self):
+        for row in ([0., 0.], [1e-10, 0.]):
+            with self.assertRaises(ValueError):
+                bsq_encode_decode([row])
+        for size in (1e-8, 1., 1e300):
+            r = bsq_encode_decode([[size, 0.]])
+            np.testing.assert_array_equal(r["u_unit"], [[1., 0.]])
+            self.assertAlmostEqual(r["max_sq_error"], 2 - math.sqrt(2))
+        small = bsq_encode_decode([[1e-10, 0.]], eps=1e-12)
+        self.assertAlmostEqual(small["max_sq_error"], 2 - math.sqrt(2))
+
+    def test_fsq_distinguishes_available_and_active_codes(self):
+        for limit, count in ((.05, 8), (2., 64)):
+            axis = np.linspace(-limit, limit, 8)
+            grid = np.stack(np.meshgrid(axis, axis, axis), axis=-1).reshape(-1, 3)
+            result = fsq_encode_decode(grid, [4, 4, 4])
+            self.assertEqual(result["vocab_size"], 64)
+            self.assertEqual(len(set(result["token_ids"])), count)
+
+    def test_vfr_and_bpe_do_not_merge_across_run_limits_or_overlap(self):
+        self.assertEqual(merge_frame_runs([4, 4, 4, 5, 4], 2), [(4, 2), (4, 1), (5, 1), (4, 1)])
+        self.assertEqual(merge_acoustic_bigram([2, 2, 2, 3], (2, 2), 9), [9, 2, 3])
+        with self.assertRaises(ValueError):
+            merge_frame_runs([1], 0)
+        with self.assertRaises(ValueError):
+            merge_acoustic_bigram([1, 2, 3], (1, 2), 3)
+
     def test_codec_bitrates_against_closed_form(self):
         # Mimi 3-bitrate trap: 6 / 8 / 16 codebooks @ 12.5 Hz, V=2048 (11 bits)
         self.assertAlmostEqual(codec_bitrate_bps(12.5, [2048] * 6), 825.0, places=9)

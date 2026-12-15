@@ -69,13 +69,17 @@ def compute_al_laal(
     - Ma et al. (2019, STACL): gamma_hyp = |y| / |X| (vulnerable to under-generation -> AL_hyp < 0).
     - SimulEval (2020): gamma_ref = |y*| / |X| (vulnerable to over-generation -> AL_ref < 0).
     - Papi et al. (2022, arXiv:2206.05807): LAAL uses gamma* = max(|y|, |y*|) / |X|,
-      eliminating negative-lag loopholes under both under- and over-generation.
+      correcting the length bias. Early bursts can still yield a negative LAAL.
     """
     d = np.asarray(delays, dtype=np.float64)  # (|y|,) per-token emission delays d(t)
     if d.ndim != 1 or d.size < 1:
         raise ValueError("delays must be a non-empty 1D sequence")
-    if src_len <= 0.0:
-        raise ValueError("src_len must be > 0")
+    if not np.all(np.isfinite(d)) or np.any(d < 0) or np.any(np.diff(d) < 0):
+        raise ValueError("emission delays must be finite, nonnegative and nondecreasing")
+    if not math.isfinite(src_len) or src_len <= 0.0:
+        raise ValueError("src_len must be finite and > 0")
+    if ref_len is not None and (isinstance(ref_len, bool) or not isinstance(ref_len, (int, np.integer))):
+        raise ValueError("ref_len must be an integer")
     tgt_len = int(d.size)
     y_star = tgt_len if ref_len is None else int(ref_len)
     if y_star < 1:

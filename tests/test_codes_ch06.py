@@ -64,6 +64,16 @@ def _ctc_collapse(path: tuple[int, ...], blank: int = 0) -> tuple[int, ...]:
 
 
 class TestChapter06AlignProsodyCore(unittest.TestCase):
+    def test_repeated_label_needs_a_separating_ctc_blank(self):
+        lp = np.full((3, 2), math.log(.5))
+        with self.assertRaisesRegex(ValueError, "no legal CTC alignment"):
+            ctc_forward_backward_log(lp[:2], [1, 1])
+        # Only [1, blank, 1] has the target after collapse.
+        valid = ctc_forward_backward_log(lp, [1, 1])
+        self.assertAlmostEqual(valid["log_prob"], math.log(1 / 8))
+        np.testing.assert_allclose(valid["gamma"], np.eye(5)[[1, 2, 3]])
+        self.assertLess(valid["max_frame_posterior_err"], 1e-14)
+
     def test_step_shannon_entropy_bounds_and_detector(self):
         # Uniform over V=8 -> exact ln(8); one-hot -> exact 0.0
         v = 8

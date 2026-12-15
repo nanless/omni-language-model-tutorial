@@ -392,10 +392,11 @@ def path_straightness_curvature(
     Returns:
         - path_length: Sum of step Euclidean lengths.
         - chord_length: Direct Euclidean distance ||z_N - z_0||_2.
-        - tortuosity: path_length / chord_length (>= 1.0; == 1.0 iff straight).
-        - rf_curvature: Mean squared velocity deviation E[||v_k - (z_N - z_0)||_2^2],
+        - tortuosity: path length divided by nonzero chord length. A path
+          returning to its start raises ValueError because this ratio is undefined.
+        - rf_curvature: Mean squared deviation from the time-averaged velocity,
           strictly 0.0 for constant-velocity OT-CFM straight lines.
-        - normalized_curvature: rf_curvature / max(chord_length^2, 1e-12).
+        - normalized_curvature: rf_curvature / max(||avg_vel||^2, 1e-12).
     """
     traj = _as_finite_float_array(trajectory, "trajectory")
     if traj.ndim < 2 or traj.shape[0] < 2:
@@ -411,7 +412,9 @@ def path_straightness_curvature(
     path_length = float(np.sum(step_norms))
     chord_vec = flat[-1] - flat[0]
     chord_length = float(np.linalg.norm(chord_vec))
-    tortuosity = 1.0 if chord_length < 1e-15 else path_length / chord_length
+    if chord_length == 0.0:
+        raise ValueError("tortuosity requires distinct endpoints (nonzero chord)")
+    tortuosity = path_length / chord_length
 
     total_time = n_steps * step_dt
     vels = diffs / step_dt
@@ -488,7 +491,7 @@ def compare_otcfm_vs_curved_vp_ode(
     def v_ot(_z: np.ndarray, _tau: float) -> np.ndarray:
         return z1 - z0
 
-    # Curved trigonometric VP velocity field with mild state-dependent contraction
+    # Curved trigonometric VP velocity field with mild off-arc error amplification
     # along the exact arc z_star(tau) = cos(pi/2*tau) z0 + sin(pi/2*tau) z1
     def z_curved_exact(tau: float) -> np.ndarray:
         a = 0.5 * math.pi * tau

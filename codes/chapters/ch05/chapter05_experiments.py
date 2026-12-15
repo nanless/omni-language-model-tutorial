@@ -478,6 +478,7 @@ def _run_e05_13(*, trace: bool = False, lang: str = "zh") -> dict:
     d_wait3 = [float(min(t + 2, 10)) for t in range(1, 11)]
     res_exact = compute_al_laal(d_wait3, src_len=10.0, ref_len=10)
     if trace:
+        burst = compute_al_laal([1, 1, 1, 1, 5], src_len=5.0, ref_len=5)
         if lang == "en":
             print(format_trace_step(1, "Over-gen (|y|=20, |y*|=10)", f"AL_ref={res_over['al_ref']:.2f} s (<0 loophole) vs LAAL={res_over['laal']:+.2f} s"))
             print(format_trace_step(2, "Under-gen (|y|=5, |y*|=10)", f"AL_hyp={res_under['al_hyp']:.2f} s (<0 loophole) vs LAAL={res_under['laal']:+.2f} s"))
@@ -486,6 +487,8 @@ def _run_e05_13(*, trace: bool = False, lang: str = "zh") -> dict:
             print(format_trace_step(1, "过生成 (|y|=20, |y*|=10)", f"AL_ref={res_over['al_ref']:.2f} s（负延迟漏洞）-> LAAL={res_over['laal']:+.2f} s"))
             print(format_trace_step(2, "欠生成 (|y|=5, |y*|=10)", f"AL_hyp={res_under['al_hyp']:.2f} s（负延迟漏洞）-> LAAL={res_under['laal']:+.2f} s"))
             print(format_trace_step(3, "等长 Wait-3 (|y|=|y*|=10)", f"三指标严格重合于 {res_exact['laal']:.2f} s"))
+        label = "Equal lengths, early burst" if lang == "en" else "等长，提前成批发射"
+        print(format_trace_step(4, label, f"LAAL={burst['laal']:+.2f} s"))
     return {
         "overgen_al_ref": round(float(res_over["al_ref"]), 4),
         "overgen_laal": round(float(res_over["laal"]), 4),
@@ -818,15 +821,15 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
     ExerciseSpec(
         id="E05-13",
         tier=4,
-        title_zh="AL_hyp、AL_ref 负延迟漏洞与 LAAL 双向修复实证",
-        title_en="AL_hyp and AL_ref Negative-Lagging Loopholes Versus LAAL",
+        title_zh="AL_hyp、AL_ref 与 LAAL 的长度修正及成批发射反例",
+        title_en="AL_hyp, AL_ref, LAAL and an Early-Burst Counterexample",
         equations=("Eq. 5-19",),
         epistemic="exact",
         fn=_run_e05_13,
         section="§5.3.2",
         kernel="ch05/core/s2st_waitk_diarize.py",
-        try_it_zh="同时复现过生成打穿 AL_ref (-4.25 s) 与欠生成打穿 AL_hyp (-1.00 s)，并验证 LAAL 双向保持正值。",
-        try_it_en="Reproduce negative AL_ref (-4.25 s) under over-gen and AL_hyp (-1.00 s) under under-gen vs positive LAAL.",
+        try_it_zh="用 --trace 比较匀速发射与成批发射。长度相同时，LAAL 也可能为负。",
+        try_it_en="Use --trace to compare uniform and burst emissions. LAAL can be negative even with equal lengths.",
     ),
     ExerciseSpec(
         id="E05-14",

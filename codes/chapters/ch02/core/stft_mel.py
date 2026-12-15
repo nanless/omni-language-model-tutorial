@@ -298,14 +298,16 @@ def estimate_f0_autocorr(
         peak_r: normalized autocorrelation peak in ``[-1, 1]``, shape ``(n_frames,)``
     """
     x = np.asarray(signal, dtype=np.float64)
-    if x.ndim != 1 or x.size < win_length:
-        raise ValueError("signal must be 1D and at least win_length samples")
+    if x.ndim != 1 or x.size < win_length or hop_length < 1 or not np.all(np.isfinite(x)):
+        raise ValueError("require finite 1D signal, at least one full frame and a positive hop")
     if not (0.0 < f0_min < f0_max < sample_rate / 2.0):
         raise ValueError("require 0 < f0_min < f0_max < fs / 2")
 
-    lag_min = max(1, int(math.floor(sample_rate / f0_max)))
-    lag_max = min(win_length - 2, int(math.ceil(sample_rate / f0_min)))
-    if lag_min >= lag_max:
+    # Include the nearest integer to a fractional period at either boundary.
+    # The outer samples below support interpolation only, never peak selection.
+    lag_min = int(math.ceil(sample_rate / f0_max - 0.5))
+    lag_max = min(win_length - 2, int(math.floor(sample_rate / f0_min + 0.5)))
+    if lag_min > lag_max:
         raise ValueError("f0 range incompatible with win_length and sample_rate")
 
     n_frames = 1 + (x.size - win_length) // hop_length
@@ -313,7 +315,7 @@ def estimate_f0_autocorr(
     voiced = np.zeros(n_frames, dtype=bool)
     peak_r = np.zeros(n_frames, dtype=np.float64)
 
-    lags = np.arange(lag_min, lag_max + 1, dtype=int)
+    lags = np.arange(lag_min - 1, lag_max + 2, dtype=int)
     for ell in range(n_frames):
         seg = x[ell * hop_length : ell * hop_length + win_length]
         rms = math.sqrt(float(np.mean(seg * seg)))
@@ -327,9 +329,9 @@ def estimate_f0_autocorr(
             denom = math.sqrt(float(np.dot(a, a) * np.dot(b, b))) + 1e-12
             r_vals[idx] = float(np.dot(a, b)) / denom
 
-        max_r = float(np.max(r_vals))
+        max_r = float(np.max(r_vals[1:-1]))
         # Guard against octave halving: pick the earliest strong local peak >= 0.92 * max_r
-        best_idx = int(np.argmax(r_vals))
+        best_idx = 1 + int(np.argmax(r_vals[1:-1]))
         for idx in range(1, r_vals.size - 1):
             if r_vals[idx] >= r_vals[idx - 1] and r_vals[idx] >= r_vals[idx + 1] and r_vals[idx] >= 0.92 * max_r:
                 best_idx = idx
@@ -339,13 +341,12 @@ def estimate_f0_autocorr(
         peak_r[ell] = peak
         if peak >= voiced_thresh:
             tau_star = float(lags[best_idx])
-            if 0 < best_idx < r_vals.size - 1:
-                y_l, y_c, y_r = r_vals[best_idx - 1], r_vals[best_idx], r_vals[best_idx + 1]
-                denom_p = y_l - 2.0 * y_c + y_r
-                if abs(denom_p) > 1e-12:
-                    delta = 0.5 * (y_l - y_r) / denom_p
-                    tau_star += float(np.clip(delta, -0.5, 0.5))
-            f0_hz[ell] = sample_rate / tau_star
+            y_l, y_c, y_r = r_vals[best_idx - 1 : best_idx + 2]
+            denom_p = y_l - 2.0 * y_c + y_r
+            if denom_p < -1e-12:
+                delta = 0.5 * (y_l - y_r) / denom_p
+                tau_star += float(np.clip(delta, -0.5, 0.5))
+            f0_hz[ell] = np.clip(sample_rate / tau_star, f0_min, f0_max)
             voiced[ell] = True
 
     return f0_hz, voiced, peak_r

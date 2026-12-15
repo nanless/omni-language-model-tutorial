@@ -48,6 +48,8 @@ from codes.chapters.ch03.core.vq_rvq_fsq import (
     fsq_indices_to_codes,
     l2_normalized_vq,
     lfq_encode_decode,
+    merge_acoustic_bigram,
+    merge_frame_runs,
     rotation_trick_forward_backward,
     rvq_encode_decode,
     simvq_forward_backward,
@@ -620,28 +622,13 @@ def _run_e03_12(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     frame_rates = [50.0, 25.0, 12.5, 6.25, 5.0]
     floor_ms = {f"{fr:g}Hz": round(1000.0 / fr, 2) for fr in frame_rates}
     seq_fixed = [0, 0, 0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 5, 0, 0, 0, 6, 7]
-    vfr_units = []
-    i = 0
-    while i < len(seq_fixed):
-        j = i + 1
-        while j < len(seq_fixed) and seq_fixed[j] == seq_fixed[i] and (j - i) < 4:
-            j += 1
-        vfr_units.append((seq_fixed[i], j - i))
-        i = j
+    vfr_units = merge_frame_runs(seq_fixed, max_run=4)
     tok_seq = [1, 2, 3, 1, 2, 3, 4, 1, 2, 3, 5, 1, 2, 3]
-    merged_seq = []
-    idx_p = 0
-    while idx_p < len(tok_seq):
-        if idx_p + 1 < len(tok_seq) and tok_seq[idx_p] == 1 and tok_seq[idx_p + 1] == 2:
-            merged_seq.append(100)
-            idx_p += 2
-        else:
-            merged_seq.append(tok_seq[idx_p])
-            idx_p += 1
+    merged_seq = merge_acoustic_bigram(tok_seq, pair=(1, 2), new_id=100)
     if trace:
         print(format_trace_step(1, "Fixed-rate algorithmic floor 1000/f_r", floor_ms))
-        print(format_trace_step(2, "VFR run-length merge (20 -> 9 units)", f"ratio={len(seq_fixed)/len(vfr_units):.4f}x"))
-        print(format_trace_step(3, "Acoustic BPE bigram (1,2)->100 (14 -> 10 tokens)", f"ratio={len(tok_seq)/len(merged_seq):.4f}x"))
+        print(format_trace_step(2, f"VFR run-length merge ({len(seq_fixed)} -> {len(vfr_units)} units)", f"ratio={len(seq_fixed)/len(vfr_units):.4f}x"))
+        print(format_trace_step(3, f"Acoustic BPE bigram (1,2)->100 ({len(tok_seq)} -> {len(merged_seq)} tokens)", f"ratio={len(tok_seq)/len(merged_seq):.4f}x"))
     return {
         "frame_floor_ms": floor_ms,
         "vfr_compression_ratio": round(len(seq_fixed) / len(vfr_units), 4),

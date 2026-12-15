@@ -11,6 +11,7 @@ from codes.chapters.ch04.core.attention_kv_cache import (
     GIB,
     MIB,
     TransformerKVSpec,
+    feasible_omni_models,
     compare_deltanet_vs_additive_overwrite,
     dual_system_kv_budget,
     gated_deltanet_sequence,
@@ -315,6 +316,24 @@ class TestKVMoEAndDeltaNetCore(unittest.TestCase):
 
 
 class TestChapter04Experiments(unittest.TestCase):
+    def test_upsampling_exercise_calls_vocoder_kernel(self):
+        from unittest.mock import patch
+        from codes.chapters.ch04 import chapter04_experiments as ex
+        with patch.object(ex, "upsampling_chain_product", wraps=ex.upsampling_chain_product) as product:
+            result = ex._run_e04_15()
+        product.assert_called_once_with([8, 5, 4, 3, 2, 2])
+        self.assertEqual(result["code2wav_output_sr_hz"], 24000)
+
+    def test_architecture_selection_intersects_all_constraints(self):
+        model = dict(model="exact", vram_gib=8., ttfa_ms=300., max_audio_hours=1.,
+                     commercial_open=True, audio_out=True)
+        catalog = [model] + [dict(model, model=k, **{k: v}) for k, v in (
+            ("vram_gib", 8.1), ("ttfa_ms", 301.), ("max_audio_hours", .99),
+            ("commercial_open", False), ("audio_out", False))]
+        limits = dict(vram_gib=8., ttfa_ms=300., audio_hours=1., require_open=True)
+        self.assertEqual(feasible_omni_models(catalog, require_speech=True, **limits), ["exact"])
+        self.assertEqual(feasible_omni_models(catalog, require_speech=False, **limits), ["exact", "audio_out"])
+
     def test_all_18_experiments_and_runtime_budget(self):
         t0 = time.perf_counter()
         res = run_all_experiments()

@@ -64,6 +64,35 @@ def codec_bitrate_bps(frame_rate_hz: float, codebook_sizes: list[int] | tuple[in
     return float(frame_rate_hz * bits_per_frame)
 
 
+def merge_frame_runs(tokens: list[int], max_run: int) -> list[tuple[int, int]]:
+    """Represent each run as (token, duration in frames), splitting long runs (§3.4)."""
+    if type(max_run) is not int or max_run < 1:
+        raise ValueError("max_run must be a positive integer")
+    units: list[tuple[int, int]] = []
+    for token in tokens:
+        if units and units[-1][0] == token and units[-1][1] < max_run:
+            units[-1] = (token, units[-1][1] + 1)
+        else:
+            units.append((token, 1))
+    return units
+
+
+def merge_acoustic_bigram(tokens: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
+    """One left-to-right, nonoverlapping BPE merge pass for E03-12."""
+    if new_id in tokens or new_id in pair:
+        raise ValueError("new_id must be a fresh token")
+    merged: list[int] = []
+    i = 0
+    while i < len(tokens):
+        if i + 1 < len(tokens) and (tokens[i], tokens[i + 1]) == pair:
+            merged.append(new_id)
+            i += 2
+        else:
+            merged.append(tokens[i])
+            i += 1
+    return merged
+
+
 def codebook_utilization_and_perplexity(indices: np.ndarray, vocab_size: int) -> dict[str, float]:
     """[Exact Algorithm] Codebook active ratio, entropy (nats), and perplexity ``exp(H)`` (Ch 03 §3.1.3, Eq. 3-6)."""
     if not isinstance(vocab_size, (int, np.integer)) or int(vocab_size) < 2:
@@ -613,11 +642,24 @@ def bsq_encode_decode(z_e: np.ndarray, eps: float = 1e-8) -> dict[str, np.ndarra
 
     Projects ``z (T, d)`` onto the unit sphere ``u = z / ||z||_2``, quantizes to
     ``u_hat = sign(u) / sqrt(d)``, and enforces the worst-case squared error bound
-    ``||u - u_hat||_2^2 <= 2 * (1 - 1 / sqrt(d))``.
+    ``||u - u_hat||_2^2 <= 2 * (1 - 1 / sqrt(d))``. Reject rows with
+    norm below eps: a clipped denominator would violate the unit-norm premise.
     """
     z = _as_2d_float(z_e, "z_e")
     dim = z.shape[1]
-    u = z / np.maximum(np.linalg.norm(z, axis=-1, keepdims=True), eps)
+    if not math.isfinite(eps) or eps <= 0:
+        raise ValueError("eps must be finite and positive")
+    if dim > 63:
+        raise ValueError("BSQ token IDs require at most 63 bits in signed int64")
+    # Rescale first so even a finite feature near the float64 limit is safe.
+    scale = np.max(np.abs(z), axis=1, keepdims=True)
+    if np.any(scale == 0):
+        raise ValueError("BSQ needs a nonzero direction in every row")
+    scaled = z / scale
+    norm = np.linalg.norm(scaled, axis=1, keepdims=True)
+    if np.any(scale < eps / norm):
+        raise ValueError("BSQ requires row norms >= eps")
+    u = scaled / norm
     bits = (u >= 0.0).astype(np.int64)
     u_hat = np.where(bits == 1, 1.0, -1.0) / math.sqrt(dim)
     powers = (1 << np.arange(dim - 1, -1, -1, dtype=np.int64))

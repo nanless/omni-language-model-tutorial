@@ -47,6 +47,19 @@ from codes.chapters.ch02.examples.generate_ch02_audio import (
 
 
 class TestCh02StftMel(unittest.TestCase):
+    def test_pitch_search_refines_both_endpoints_without_octave_halving(self):
+        t = np.arange(1600) / 16000
+        for hz in (70., 395., 399., 400.):
+            with self.subTest(hz=hz):
+                f0, voiced, peak = estimate_f0_autocorr(np.sin(2 * np.pi * hz * t))
+                self.assertTrue(voiced.all())
+                self.assertTrue(np.all((70 <= f0) & (f0 <= 400)))
+                self.assertGreater(peak.min(), .99)
+                np.testing.assert_allclose(f0, hz, atol=.02, rtol=0)
+        # Only lag 40 is a candidate. Neighbors are for interpolation only.
+        f0, _, _ = estimate_f0_autocorr(np.sin(2 * np.pi * 399 * t), f0_min=398)
+        np.testing.assert_allclose(f0, 399, atol=.02, rtol=0)
+
     def test_slaney_roundtrip_and_continuity_at_1khz(self):
         freqs = np.array([0.0, 200.0, 500.0, 999.999, 1000.0, 2000.0, 4000.0, 8000.0])
         mels = hz_to_mel_slaney(freqs)

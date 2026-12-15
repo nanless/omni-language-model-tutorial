@@ -271,6 +271,15 @@ class TestChapter05CtcRnntTdtCore(unittest.TestCase):
 
 
 class TestChapter05S2stAndSpeakerCore(unittest.TestCase):
+    def test_length_correction_does_not_prevent_early_bursts(self):
+        # Both schedules have equal lengths. The reference times are 0, 2.5, 5 and 7.5.
+        self.assertEqual(compute_al_laal([.5, 1., 1.5, 10.], 10., 4)["laal"], -.5)
+        self.assertEqual(compute_al_laal([2.5, 5., 7.5, 10.], 10., 4)["laal"], 2.5)
+        self.assertEqual(compute_al_laal([1, 1, 1, 1, 5], 5, 5)["laal"], -.2)
+        for times in ([-1., 0.], [1., .5], [1., np.nan]):
+            with self.assertRaises(ValueError):
+                compute_al_laal(times, 10., 2)
+
     def test_waitk_al_laal_exact_closed_form_loopholes(self):
         sched = wait_k_read_write_schedule(src_len=5, tgt_len=5, k=3, chunk_ms=320.0)
         self.assertEqual(sched["g_steps"], [3, 4, 5, 5, 5])

@@ -49,6 +49,17 @@ from codes.chapters.ch07.examples.generate_ch07_audio import (
 
 
 class TestCh07ClapAndPerception(unittest.TestCase):
+    def test_ap_groups_equal_scores_at_a_single_threshold(self):
+        for pair in ([1, 0], [0, 1]):
+            self.assertEqual(average_precision_binary([.5, .5], pair), .5)
+            # Precision 1 at half recall, then 2/3 at full recall.
+            ap = average_precision_binary([.9, .5, .5, .1], [1, *pair, 0])
+            self.assertAlmostEqual(ap, .5 + 1 / 3)
+        self.assertEqual(average_precision_binary([1, 2], [0, 0]), 0)
+        for scores, labels in (([np.nan], [1]), ([1], [.5]), ([[1]], [[1]])):
+            with self.assertRaises(ValueError):
+                average_precision_binary(scores, labels)
+
     def test_softmax_mass_uses_all_logits(self):
         for shift in (0, -10000, 10000):
             audio = np.full(2, shift)

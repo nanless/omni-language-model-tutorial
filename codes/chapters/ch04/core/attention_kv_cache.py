@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Sequence
+from typing import Sequence, TypedDict
 
 import numpy as np
 
@@ -413,3 +413,30 @@ def compare_deltanet_vs_additive_overwrite(
         "additive_l2_error": err_add,
         "deltanet_l2_error": err_delta,
     }
+
+
+class OmniCandidate(TypedDict):
+    """Hypothetical model profile for the five constraints in Eq. (4-33)."""
+    model: str
+    vram_gib: float
+    ttfa_ms: float
+    max_audio_hours: float
+    commercial_open: bool
+    audio_out: bool
+
+
+def feasible_omni_models(
+    catalog: Sequence[OmniCandidate], *, vram_gib: float, ttfa_ms: float,
+    audio_hours: float, require_open: bool, require_speech: bool,
+) -> list[str]:
+    """E04-18. Return the intersection of all requirements in catalog order."""
+    if not all(math.isfinite(v) and v >= 0 for v in (vram_gib, ttfa_ms, audio_hours)):
+        raise ValueError("resource constraints must be finite and nonnegative")
+    return [
+        m["model"] for m in catalog
+        if 0 <= m["vram_gib"] <= vram_gib
+        and 0 <= m["ttfa_ms"] <= ttfa_ms
+        and m["max_audio_hours"] >= audio_hours
+        and (not require_open or m["commercial_open"])
+        and (not require_speech or m["audio_out"])
+    ]

@@ -20,7 +20,10 @@ from codes.chapters.ch00.cli_runner import (
     ExerciseSpec,
     format_trace_step,
 )
+from codes.chapters.ch03.core.vocoder_gan_flow import upsampling_chain_product
 from codes.chapters.ch04.core.attention_kv_cache import (
+    OmniCandidate,
+    feasible_omni_models,
     TransformerKVSpec,
     compare_deltanet_vs_additive_overwrite,
     dual_system_kv_budget,
@@ -427,7 +430,7 @@ def _run_e04_15(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E04-15: Qwen3-Omni Code2Wav causal ConvNet upsampling vs Qwen2.5-Omni Sliding-Window DiT lag."""
     upsample_rates = [8, 5, 4, 3]
     upsample_ratios = [2, 2]
-    total_up = math.prod(upsample_rates) * math.prod(upsample_ratios)
+    total_up = upsampling_chain_product(upsample_rates + upsample_ratios)
     code2wav_sr = 12.5 * total_up
     dit_block_tokens = 24
     dit_rf_blocks = 2 + 1 + 1
@@ -503,7 +506,7 @@ def _run_e04_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         ("long_audio_10h_api", 999.0, 1000.0, 10.0, False, True),
         ("edge_audio_to_text", 8.0, 400.0, 0.005, True, False),
     ]
-    catalog = [
+    catalog: list[OmniCandidate] = [
         {"model": "MiniCPM-o-4.5", "vram_gib": 10.5, "ttfa_ms": 320.0, "max_audio_hours": 0.5, "commercial_open": True, "audio_out": True},
         {"model": "Qwen3-Omni-30B-A3B", "vram_gib": 64.0, "ttfa_ms": 234.0, "max_audio_hours": 0.67, "commercial_open": True, "audio_out": True},
         {"model": "Qwen3.5-Omni-Flash-API", "vram_gib": 0.0, "ttfa_ms": 235.0, "max_audio_hours": 10.0, "commercial_open": False, "audio_out": True},
@@ -512,17 +515,13 @@ def _run_e04_18(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     ]
     matched: dict[str, list[str]] = {}
     for idx, (pname, v_lim, l_lim, h_req, open_req, aud_req) in enumerate(profiles, start=1):
-        cands = [
-            m["model"] for m in catalog
-            if m["vram_gib"] <= v_lim
-            and m["ttfa_ms"] <= l_lim
-            and m["max_audio_hours"] >= h_req
-            and (not open_req or m["commercial_open"])
-            and (not aud_req or m["audio_out"])
-        ]
+        cands = feasible_omni_models(
+            catalog, vram_gib=v_lim, ttfa_ms=l_lim, audio_hours=h_req,
+            require_open=open_req, require_speech=aud_req,
+        )
         matched[pname] = cands
         if trace:
-            print(format_trace_step(idx, f"{pname} (VRAM<={v_lim}G, TTFA<={l_lim}ms)", cands))
+            print(format_trace_step(idx, f"{pname} (VRAM<={v_lim}GiB, TTFA<={l_lim}ms)", cands))
     return matched
 
 
@@ -762,8 +761,8 @@ EXERCISE_SPECS: tuple[ExerciseSpec, ...] = (
         fn=_run_e04_18,
         section="§4.5.2",
         kernel="ch04/core/attention_kv_cache.py",
-        try_it_zh="将 12 GB 端侧约束放宽至 80 GB，观察可行集如何从 MiniCPM-o-4.5 扩展至 Qwen3-Omni。",
-        try_it_en="Relax edge VRAM from 12 GB to 80 GB and inspect how the feasible model set expands.",
+        try_it_zh="将 12 GiB 端侧约束放宽至 80 GiB，观察可行集如何从 MiniCPM-o-4.5 扩展至 Qwen3-Omni。",
+        try_it_en="Relax edge VRAM from 12 GiB to 80 GiB and inspect how the feasible model set expands.",
     ),
 )
 

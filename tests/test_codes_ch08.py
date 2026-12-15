@@ -61,6 +61,16 @@ def _read_wav_float(path) -> np.ndarray:
 
 
 class TestChapter08FlowMatchingDiTCore(unittest.TestCase):
+    def test_zero_chord_is_undefined_and_straight_need_not_mean_constant_speed(self):
+        for path in ([[0.], [1.], [0.]], [[2.], [2.]]):
+            with self.assertRaisesRegex(ValueError, "nonzero chord"):
+                path_straightness_curvature(path)
+        uneven = path_straightness_curvature([[0.], [.25], [1.]])
+        self.assertEqual(uneven["tortuosity"], 1.)
+        self.assertEqual(uneven["rf_curvature"], .25)
+        tiny = path_straightness_curvature([[0.], [2e-17], [1e-17]])
+        self.assertAlmostEqual(tiny["tortuosity"], 3.)
+
     def test_adaln_zero_identity_init_and_modulation(self):
         rng = np.random.default_rng(101)
         x = rng.standard_normal((5, 6))

@@ -617,6 +617,7 @@ def ctc_forward_backward_log(
 
     Textbook anchor: Ch 06 §6.4.4, Eq. (6-23) (E06-17).
     Verifies sum_s gamma_t(s) == 1 at every frame t = 0..T-1.
+    Raises ValueError if no legal path exists, since posteriors are then undefined.
     """
     lp = np.asarray(log_probs, dtype=np.float64)  # (T, V) framewise phoneme log-probs
     if lp.ndim != 2 or lp.shape[0] < 1 or lp.shape[1] < 2:
@@ -656,6 +657,8 @@ def ctc_forward_backward_log(
     if s_len >= 2:
         end_vals.append(alpha[t_len - 1, s_len - 2])
     total_log_prob = _logsumexp_list(end_vals, neg_inf)
+    if total_log_prob <= neg_inf / 2.0:
+        raise ValueError("target has no legal CTC alignment with representable log probability")
 
     # Backward beta_t(s): (T, 2U+1) log prob of remaining frames t+1..T-1 starting from state s at t
     beta = np.full((t_len, s_len), neg_inf, dtype=np.float64)  # (T, 2U+1)
@@ -681,12 +684,12 @@ def ctc_forward_backward_log(
                 beta[t, s] = _logsumexp_list(cands, neg_inf)
 
     log_gamma = np.where(
-        (alpha > neg_inf / 2.0) & (beta > neg_inf / 2.0) & (total_log_prob > neg_inf / 2.0),
+        (alpha > neg_inf / 2.0) & (beta > neg_inf / 2.0),
         alpha + beta - total_log_prob,
         neg_inf,
     )
     gamma = np.where(log_gamma > neg_inf / 2.0, np.exp(np.clip(log_gamma, -700.0, 0.0)), 0.0)
-    frame_sum_err = float(np.max(np.abs(np.sum(gamma, axis=1) - 1.0))) if total_log_prob > neg_inf / 2.0 else 0.0
+    frame_sum_err = float(np.max(np.abs(np.sum(gamma, axis=1) - 1.0)))
 
     return {
         "ext_labels": ext,
@@ -775,9 +778,6 @@ def ctc_gop_segmentation_free(
     # Finite log emissions: each adjacent repeated label needs a separating blank.
     def reachable(labels: list[int]) -> bool:
         return len(labels) + sum(a == b for a, b in zip(labels, labels[1:])) <= lp.shape[0]
-
-    if not reachable(seq):
-        raise ValueError("canonical sequence has no legal CTC alignment")
 
     per_phoneme: list[dict] = []
     for u, p_canon in enumerate(seq):
