@@ -270,9 +270,9 @@ $$\frac{1\ \mathrm{MiB}}{1\ \mathrm{MB}} = \frac{2^{20}}{10^6} \approx 1.048576,
 
 ## 20.3 Core Technical Glossary & `docs/glossary.md` Master Index (Covering Documents 0–22)
 
-This section pairs plain-language engineering intuition cards with a direct thematic index into the standalone **151-term** bilingual reference glossary [`docs/glossary.md`](../docs/glossary.md).
+This section pairs plain-language engineering intuition cards with a direct thematic index into the standalone **151-term** bilingual reference glossary [`docs/glossary.md`](../docs/glossary.md#english).
 
-> **Master Bilingual Glossary Index ([`docs/glossary.md`](../docs/glossary.md), 151 Terms + A–Z Acronym Lookup)**: Alongside the intuition cards below, the complete **151-entry** bilingual glossary (canonical Chinese/English terms, one-sentence definitions, first-appearance chapters, and [A–Z acronym index](../docs/glossary.md#az-index)) lives in [`docs/glossary.md`](../docs/glossary.md):
+> **Master Bilingual Glossary Index ([`docs/glossary.md`](../docs/glossary.md#english), 151 Terms + A–Z Acronym Lookup)**: Alongside the intuition cards below, the complete **151-entry** bilingual glossary (canonical Chinese/English terms, one-sentence definitions, first-appearance chapters, and [A–Z acronym index](../docs/glossary.md#az-index)) lives in [`docs/glossary.md`](../docs/glossary.md#english):
 
 | Entry Span | Glossary Section Link | Chapter Coverage | Count |
 |---|---|---|---:|

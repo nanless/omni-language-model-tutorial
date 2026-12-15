@@ -363,7 +363,7 @@ The [Course Homepage Contrast Showcase](https://nanless.github.io/omni-language-
 | Ch. 18 | 4 | Visual-click 120 ms lip-sync lag, robot contact slip & workshop e-stop | [Ch. 18](18_embodied-av-avatars-gui-agents.md) · [`ch18 Manifest`](../codes/chapters/ch18/audio/MANIFEST.json) |
 | Ch. 19 | 10 | Flattened Mandarin tones, stutter blocks, cough/wheeze, birdsong & bearing fault | [Ch. 19](19_clinical-neuro-and-scientific-acoustics.md) · [`ch19 Manifest`](../codes/chapters/ch19/audio/MANIFEST.json) |
 
-Beyond the 112 synthetic WAVs above, the repository includes 9 standalone real-voice excerpts ([Real-Voice Manifest](../assets/audio/real_voice/MANIFEST.json)); see the [Audio Listening & Verification Guide](../docs/audio-listening.md) for signal checks and blind-comparison protocols.
+Beyond the 112 synthetic WAVs above, the repository includes 9 standalone real-voice excerpts ([Real-Voice Manifest](../assets/audio/real_voice/MANIFEST.json)); see the [Audio Listening & Verification Guide](../docs/audio-listening.md#english) for signal checks and blind-comparison protocols.
 
 ---
 
@@ -383,7 +383,7 @@ Follow **Track A (Weekend Architecture Sprint)**: start with the [Quickstart](00
 
 **How should bilingual readers pair the Chinese and English editions?**
 
-Every one of the 25 chapters, 8 handbooks, 169 figures, and 6 browser labs shares identical section, equation, and exercise numbering with a one-click language switch at the top. Read concepts in whichever language feels smoother, and flip editions—or consult the [Appendix A Bilingual Glossary](20_appendix-symbols-math.md) and the [151-Term Bilingual Glossary](../docs/glossary.md)—whenever matching paper terminology or upstream code.
+Every one of the 25 chapters, 8 handbooks, 169 figures, and 6 browser labs shares identical section, equation, and exercise numbering with a one-click language switch at the top. Read concepts in whichever language feels smoother, and flip editions—or consult the [Appendix A Bilingual Glossary](20_appendix-symbols-math.md) and the [151-Term Bilingual Glossary](../docs/glossary.md#english)—whenever matching paper terminology or upstream code.
 
 **Can I compare WER, MOS, or UTMOS numbers directly across different papers?**
 

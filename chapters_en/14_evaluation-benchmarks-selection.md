@@ -2,7 +2,7 @@
 
 🌐 [简体中文](../chapters/14_evaluation-benchmarks-selection.md) ｜ **English**
 
-> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 1A + 2b**. Readers should know Chapter 0's basic probability, linear algebra, and information theory, plus Chapters 3–13's core pipelines (including [Chapter 9](09_data-engineering-and-multimodal-pretraining.md) on data engineering). Designed as a practical **evaluation and selection methodology course** for engineers and beginners, it focuses on spotting distorted leaderboards, hand-computing core metrics, auditing four-layer licenses, and running hard-constraint Pareto selection. The full 88-corpus/benchmark catalog, complete SOTA tables, and 251-repo license ledger live in Layer-2 Reference Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), snapshot [`2026-12.json`](../reports/snapshots/2026-12.json), and claim audit [`evidence-review.md`](../docs/evidence-review.md). Under our dual-track layout, **§14.1–§14.6** form the required engineering core; on a first read you may skip `[★★ Advanced]` **§14.7**. All 16 zero-GPU verification experiments reside in [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py).
+> **Prerequisites & Dual-Track Reading Guide**: This chapter belongs to **Gate 1A + 2b**. Readers should know Chapter 0's basic probability, linear algebra, and information theory, plus Chapters 3–13's core pipelines (including [Chapter 9](09_data-engineering-and-multimodal-pretraining.md) on data engineering). Designed as a practical **evaluation and selection methodology course** for engineers and beginners, it focuses on spotting distorted leaderboards, hand-computing core metrics, auditing four-layer licenses, and running hard-constraint Pareto selection. The full 88-corpus/benchmark catalog, complete SOTA tables, and 251-repo license ledger live in Layer-2 Reference Handbook [**`HB-06`**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), snapshot [`2026-12.json`](../reports/snapshots/2026-12.json), and claim audit [`evidence-review.md`](../docs/evidence-review.md#english). Under our dual-track layout, **§14.1–§14.6** form the required engineering core; on a first read you may skip `[★★ Advanced]` **§14.7**. All 16 zero-GPU verification experiments reside in [`chapter14_experiments.py`](../codes/chapters/ch14/chapter14_experiments.py).
 
 Across the previous thirteen chapters (including Chapter 9 on data engineering), we unpacked acoustic front-ends, neural codecs, omni backbones, speech recognition and synthesis, general audio reasoning, full-duplex dialogue, reinforcement learning, and streaming deployment. When an engineering team prepares to ship a speech or omni system to production, the hardest question is rarely "can we run a demo?"
 
@@ -146,7 +146,7 @@ Formally, the algorithmic framing latency of a chunked model with $L_{\mathrm{la
 
 > **🎧 Hear Red Line 4 Yourself (Direct Cross-Link to Chapter 13 Probe Audios)**: Why does "unchanged WER" not prove "unharmed audio"? Listen to Chapter 13's two counterexamples—[Full-INT4 Vocoder Metallic Buzz](../codes/chapters/ch13/audio/ch13_vocoder_full_int4_buzz.wav) (vs. [FP32 Clean Reference](../codes/chapters/ch13/audio/ch13_ref_fp32_speech.wav)) and [Encoder W4A4 Smeared Fricatives](../codes/chapters/ch13/audio/ch13_encoder_w4a4_fricative_degraded.wav) (vs. [Safe W4A8](../codes/chapters/ch13/audio/ch13_encoder_w4a8_fricative_clean.wav))—to lock in instant auditory intuition.
 
-The T-Mimi report (`arXiv:2601.20094`; provenance in [`source-authority.md`](../docs/source-authority.md)) gives PESQ of 3.21 and 3.16 for converged full and mixed precision. At 50k steps the 8-bit and 4-bit scores are 2.74 and 2.32. Compare within each stage. For tonal languages also inspect pitch contours (`arXiv:2604.07467`), fricatives and paralinguistic cues.
+The T-Mimi report (`arXiv:2601.20094`; provenance in [`source-authority.md`](../docs/source-authority.md#english)) gives PESQ of 3.21 and 3.16 for converged full and mixed precision. At 50k steps the 8-bit and 4-bit scores are 2.74 and 2.32. Compare within each stage. For tonal languages also inspect pitch contours (`arXiv:2604.07467`), fricatives and paralinguistic cues.
 
 ---
 
@@ -335,7 +335,7 @@ For $N$ equally weighted tasks with probabilities $p_i$, average the individual 
 
 ## 14.4 From Dissecting One Leaderboard to Seven Frontier Anchors (2026-12 Snapshot)
 
-Live leaderboards and commercial API prices shift quarterly, so stuffing dozens of rapidly expiring mega-tables into a textbook exhausts readers without building intuition. This section takes the opposite path: **memorize 1 compact Top-10 quick-card → dissect 1 Open ASR board step by step → survey the remaining six tracks through lean Pareto tables**. All 88 benchmarks, complete seven-matrix tables, and quarterly logs reside in Layer-2 Reference Handbook [**`HB-06` (Benchmarks, Errata, and Licenses)**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), snapshot [`2026-12.json`](../reports/snapshots/2026-12.json), and source guide [`benchmark-sources.md`](../docs/benchmark-sources.md).
+Live leaderboards and commercial API prices shift quarterly, so stuffing dozens of rapidly expiring mega-tables into a textbook exhausts readers without building intuition. This section takes the opposite path: **memorize 1 compact Top-10 quick-card → dissect 1 Open ASR board step by step → survey the remaining six tracks through lean Pareto tables**. All 88 benchmarks, complete seven-matrix tables, and quarterly logs reside in Layer-2 Reference Handbook [**`HB-06` (Benchmarks, Errata, and Licenses)**](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), snapshot [`2026-12.json`](../reports/snapshots/2026-12.json), and source guide [`benchmark-sources.md`](../docs/benchmark-sources.md#english).
 
 > **Beginner Top-10 Core Benchmarks & 2026-12 Commercial Anchors Quick-Card (Lock These 10 Anchors First)**
 >
@@ -393,7 +393,7 @@ Because clean read TTS now beats human WER and nears saturation, pair sign-off w
 
 ### 14.4.3 Matrix 3: Apples-to-Apples Neural Audio Codec Reconstruction Anchors
 
-Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causality and bitrate; see [`source-authority.md`](../docs/source-authority.md) for primary-source rules, and Chapter 3 plus [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for all 17 codecs:
+Locked to **LibriSpeech `test-clean`** (2,620 utterances) with explicit causality and bitrate; see [`source-authority.md`](../docs/source-authority.md#english) for primary-source rules, and Chapter 3 plus [`HB-06 §2.3`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) for all 17 codecs:
 
 | Codec (Causal Frame) | Rate / Bitrate | PESQ-WB $\uparrow$ | STOI $\uparrow$ | UTMOS / SIM $\uparrow$ | License & Role |
 |---|---|---:|---:|---:|---|

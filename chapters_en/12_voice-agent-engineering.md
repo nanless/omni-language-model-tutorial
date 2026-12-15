@@ -762,7 +762,7 @@ Production teams organize voice QA into a **4-tier automated testing pyramid** (
 | QA Tier | Cadence & Speed | Fidelity & Faults Caught | Representative 2025–2026 Tooling |
 |---|---|---|---|
 | **Tier 1: Deterministic Turn & Tool Unit Tests** | Every commit (`<30 s`) | Headless text `AgentSession`; validates tool schemas, transitions, guardrails, and LLM judges; **blind to VAD/barge-in/network** | LiveKit Agents `pytest`/`Vitest`, Pipecat frame unit tests, Vapi Evals |
-| **Tier 2: Local Audio Pipeline CI** | Main merge / nightly | Real audio frames traversing the stack using zero-API-cost local **Kokoro TTS + Moonshine/Whisper STT** to verify VAD and barge-in | Pipecat Evals (Audio Mode), deterministic `.wav` fixture replay and [`replay-duplex.md`](../docs/replay-duplex.md) |
+| **Tier 2: Local Audio Pipeline CI** | Main merge / nightly | Real audio frames traversing the stack using zero-API-cost local **Kokoro TTS + Moonshine/Whisper STT** to verify VAD and barge-in | Pipecat Evals (Audio Mode), deterministic `.wav` fixture replay and [`replay-duplex.md`](../docs/replay-duplex.md#english) |
 | **Tier 3: Multi-Turn Acoustic Call Simulation & Red-Teaming** | Pre-release / nightly stress | Full WebRTC/SIP loop with persona callers injecting `5–15 dB` noise, accents, slow hesitations, `1%–5%` packet loss, and G.711 transcoding | **Hamming AI**, **Cekura** (formerly Vocera), **Coval**, Vapi / Synthflow sims |
 | **Tier 4: Production Failure Replay & Continuous QA** | Post-release continuous | Freezes real dual-channel incident audio + mocked tool replies into permanent regression suites with online evaluators | **Roark**, Cekura, Hamming AI, Langfuse, Arize Phoenix |
 

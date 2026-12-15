@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="629429cfc8c2">
+<meta name="tutorial-source-digest" content="7f712310fb59">
 <title>Chapter 12: End-to-End Voice Agent Engineering &amp; Economics · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -1613,7 +1613,7 @@ M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}}-c_{\mathrm{comp}}-c_
 <td><strong>Tier 2: Local Audio Pipeline CI</strong></td>
 <td>Main merge / nightly</td>
 <td>Real audio frames traversing the stack using zero-API-cost local <strong>Kokoro TTS + Moonshine/Whisper STT</strong> to verify VAD and barge-in</td>
-<td>Pipecat Evals (Audio Mode), deterministic <code>.wav</code> fixture replay and <a href="../docs/replay-duplex.md"><code>replay-duplex.md</code></a></td>
+<td>Pipecat Evals (Audio Mode), deterministic <code>.wav</code> fixture replay and <a href="../docs/replay-duplex.md#english"><code>replay-duplex.md</code></a></td>
 </tr>
 <tr>
 <td><strong>Tier 3: Multi-Turn Acoustic Call Simulation &amp; Red-Teaming</strong></td>
@@ -2415,7 +2415,7 @@ T_{\mathrm{ovl}} = \Delta t_{\mathrm{hop}} \sum_{m} \mathbb{I}\!\left[E_m^{(\mat
     <nav class="pager" aria-label="Chapter Pagination"><a href="11_full-duplex-dialogue.html">← Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a><a href="13_streaming-serving-edge.html">Chapter 13: Streaming Serving, Distillation, Quantization &amp; Edge →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>629429cfc8c2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
     </footer>
   </main>
 </div>

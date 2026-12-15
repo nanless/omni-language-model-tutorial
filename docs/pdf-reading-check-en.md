@@ -19,10 +19,10 @@ This diagnostic targets the book's generated PDFs. Matching records cannot estab
 
 ## Current bound baseline and historical visual sample
 
-The current bound release baseline is commit `1978276` with build date `2026-12-14`:
+The current bound release baseline uses build date `2026-12-14` (pagination matches the `1978276` baseline identically):
 
-- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf): **1,233 pages**, `37.52 MiB` (`/SourceDigest: fd8309310838`)
-- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf): **1,284 pages**, `35.59 MiB` (`/SourceDigest: f3ea79c45195`)
+- **Chinese edition** [`dist/omni-lm-tutorial.pdf`](../dist/omni-lm-tutorial.pdf): **1,233 pages**, `37.52 MiB` (`/SourceDigest: eb09ceafdf29`)
+- **English edition** [`dist/omni-lm-tutorial-en.pdf`](../dist/omni-lm-tutorial-en.pdf): **1,284 pages**, `35.59 MiB` (`/SourceDigest: 46cda3529147`)
 
 The table below preserves the earlier Poppler 26.11.0 visual sampling example from commit `8ef26cc` (rendered at 96 dpi for whole pages and 192 dpi for selected details). Updated physical page anchors for the `1978276` (`2026-12-14`) bound editions are listed in the per-release checklist below.
 
@@ -36,7 +36,7 @@ No overlapping lines or clipping were observed in these samples. Two raster reso
 
 ## Template for each release
 
-Save a fresh record for each release. Record the commit (current baseline `1978276`), build date (`2026-12-14`), file checksums, page counts and sizes (`1,233` pages / `37.52 MiB` ZH; `1,284` pages / `35.59 MiB` EN), operating system, browser, fonts, PDF viewer, and screen reader versions. Find the same content after repagination. The physical page numbers below were verified against the `1978276` (`2026-12-14`) bound editions with the cover as page 1 and serve only as starting points. Check at 100% and again at 200% zoom. Use Pass, Fail, or Unverified. Leave unperformed checks unverified.
+Save a fresh record for each release. Record the current commit, build date (`2026-12-14`), source digests (`eb09ceafdf29` / `46cda3529147`), page counts and sizes (`1,233` pages / `37.52 MiB` ZH; `1,284` pages / `35.59 MiB` EN), operating system, browser, fonts, PDF viewer, and screen reader versions. Find the same content after repagination. The physical page numbers below were verified against the `2026-12-14` bound editions with the cover as page 1 and serve only as starting points. Check at 100% and again at 200% zoom. Use Pass, Fail, or Unverified. Leave unperformed checks unverified.
 
 | Sample | Action and expected result | Chinese | English |
 |---|---|---|---|

@@ -25,7 +25,7 @@ MathJax来自[官方npm归档](https://registry.npmjs.org/mathjax/-/mathjax-3.2.
 
 构建命令为仓库根目录的 `.venv/bin/python scripts/build_pdf_both.py --build-date 2026-12-14`（或单版 `scripts/build_pdf.py` / `scripts/build_pdf_en.py`）；详细流程见[构建手册](../../README.md)。`check_mathjax_assets` 核验 SVG 主脚本、粗体扩展、SRE 接口/规则/许可和单位度量字体的完整摘要；MathJax 许可另核存在。缺文件或摘要不符会拒绝构建。浏览器实际读取度量字体及 base/en 规则时再次核验完整字节摘要，并用固定分数样例校核规则初始化；只等 ready 或只查非空不能发现缺基础规则后的退化。
 
-SVG路径的尺寸以TeX的`ex`为单位，其固定x-height为`0.442em`。直接继承中文字体会把公式额外放大并使整书打印缩小，因此仅对公式的预度量和SVG容器使用原`MathJax_Math-Regular.woff`；浏览器先实际加载字体再排版，禁用合成粗斜体。正文仍为16px，公式保留所在段落或表格的字号；中文SVG文字使用正文中文字体。该WOFF用于单位和宽度换算，数学可见字形仍由SVG路径绘制，不能把外框强缩到页面宽度当作正确排版。
+SVG路径的尺寸以TeX的`ex`为单位，其固定x-height为`0.442em`。直接继承中文字体会把公式额外放大并使整书打印缩小，因此仅对公式的预度量和SVG容器使用原`MathJax_Math-Regular.woff`；浏览器先实际加载字体再排版，禁用合成粗斜体。中文正文为 16px、英文正文为 15.5px，公式保留所在段落或表格的字号；中文SVG文字使用正文中文字体。该WOFF用于单位和宽度换算，数学可见字形仍由SVG路径绘制，不能把外框强缩到页面宽度当作正确排版。
 
 每个公式出现绑定精确TeX摘要；浏览器从实际MathJax数学树导出完整MathML，再生成非空英文说明，只给真实SVG元素赋辅助标签。打印后必须核对每个源身份与唯一真实MCID、可见绘制内容，再保留父树和字形，把对应结构改为Formula，并在结构元素及同一内容标记写入ActualText。缺式、重复、未知宏、空说明或没有绘制均不能验收；不会把公式当装饰以绕过检查。
 

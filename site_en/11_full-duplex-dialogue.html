@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="629429cfc8c2">
+<meta name="tutorial-source-digest" content="7f712310fb59">
 <title>Chapter 11: Full-Duplex Dialogue, Turn-Taking &amp; Interruption · Omni &amp; Speech LM Tutorial</title>
 <style>
 :root {
@@ -536,7 +536,7 @@ window.MathJax = {
 </ul>
 <p>Treating spoken dialogue as turn-based text chat wrapped in an audio shell is the root cause of walkie-talkie stiffness. Before reading further, open the zero-install browser sandbox <strong><a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 · Full-Duplex Barge-In &amp; V2V Latency Waterfall Lab</a></strong>, toggle between the <code>1,150 ms</code> cascade and <code>320 ms</code> full-duplex presets, and click <strong>"Barge In Now"</strong> mid-reply to feel the difference firsthand.</p>
 <blockquote>
-<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes familiarity with Chapter 3 neural codecs (such as Mimi <code>12.5 Hz</code> codebooks) and Chapter 4 multi-stream autoregressive backbones. First-time readers should follow the core track covering turn-taking dynamics, L0–L3 levels, the five-state FSM, acoustic VAD vs. semantic EOT, and Moshi, PersonaPlex-7B, and MiniCPM-o 4.5—skipping <code>[★★ Advanced]</code> <code>§11.3.3</code> and <strong>Gate 3</strong> <code>§11.4</code> on a first pass. Pure-NumPy kernels live in <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> and <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, 18 exercises in <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>, 10 stereo demos in <a href="../codes/chapters/ch11/examples/generate_ch11_audio.py"><code>generate_ch11_audio.py</code></a>, the browser sandbox in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, source deep dives in <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a>, and offline stereo verification in <a href="../docs/replay-duplex.md"><code>replay-duplex.md</code></a>.</p>
+<p><strong>Prerequisites &amp; Dual-Track Reading Guide</strong>: This chapter sits at <strong>Gate 2b</strong> and assumes familiarity with Chapter 3 neural codecs (such as Mimi <code>12.5 Hz</code> codebooks) and Chapter 4 multi-stream autoregressive backbones. First-time readers should follow the core track covering turn-taking dynamics, L0–L3 levels, the five-state FSM, acoustic VAD vs. semantic EOT, and Moshi, PersonaPlex-7B, and MiniCPM-o 4.5—skipping <code>[★★ Advanced]</code> <code>§11.3.3</code> and <strong>Gate 3</strong> <code>§11.4</code> on a first pass. Pure-NumPy kernels live in <a href="../codes/chapters/ch11/core/duplex_state_machine.py"><code>duplex_state_machine.py</code></a> and <a href="../codes/chapters/ch11/core/vad_eot_hangover.py"><code>vad_eot_hangover.py</code></a>, 18 exercises in <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>, 10 stereo demos in <a href="../codes/chapters/ch11/examples/generate_ch11_audio.py"><code>generate_ch11_audio.py</code></a>, the browser sandbox in <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a>, source deep dives in <a href="research/04_serving_edge_and_voice_agents.html"><code>HB-04</code></a> and <a href="research/07_capstone_voice_agent_and_omni_sft.html"><code>HB-07</code></a>, and offline stereo verification in <a href="../docs/replay-duplex.md#english"><code>replay-duplex.md</code></a>.</p>
 <p><strong>Minimal Operational Metric Box #4 (Learn four rules of human etiquette first, then map them to benchmark metrics; full protocols in <a href="14_evaluation-benchmarks-selection.html">Chapter 14</a>)</strong></p>
 <ol>
 <li><strong>"I'm pausing to think—don't cut in" $\to$ Pause Takeover Rate $\mathrm{Pause\ TOR}\ (\downarrow)$</strong>: Share of mid-utterance hesitations where the system falsely assumes turn completion and seizes the floor (lower means better restraint; standard splits include synthetic pauses and CANDOR human calls, <code>→ Chapter 14</code>).</li>
@@ -2514,7 +2514,7 @@ $$</p>
     <nav class="pager" aria-label="Chapter Pagination"><a href="10_sft-preference-and-audio-rl.html">← Chapter 10: Multimodal SFT, Preference Optimization &amp; Audio RL</a><a href="12_voice-agent-engineering.html">Chapter 12: End-to-End Voice Agent Engineering &amp; Economics →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-08 (covers only information published on or before this date)</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>629429cfc8c2</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · Build digest <code>7f712310fb59</code></div>
     </footer>
   </main>
 </div>
