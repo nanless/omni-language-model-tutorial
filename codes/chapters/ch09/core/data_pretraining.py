@@ -516,6 +516,14 @@ def dnsmos_bayesian_proxy_curve(
 # ---------------------------------------------------------------------------
 
 
+def distinct_4gram_ratio(text: str) -> float | None:
+    """Fraction of unique four-character windows in E09-11, undefined below four characters."""
+    windows = len(text) - 3
+    if windows <= 0:
+        return None
+    return len({text[i:i + 4] for i in range(windows)}) / windows
+
+
 def extract_ngrams(tokens: Sequence[int], n: int = 4) -> set[tuple[int, ...]]:
     """Convert a discrete audio-token stream into its set of overlapping n-gram shingles.
 
@@ -553,10 +561,10 @@ def minhash_lsh_curve(
 
     Epistemic badge: [Exact Algorithm].
     """
-    if bands < 1 or rows < 1:
+    if any(isinstance(v, bool) or not isinstance(v, (int, np.integer)) or v < 1 for v in (bands, rows)):
         raise ValueError("bands and rows must be positive integers.")
     s_arr = np.asarray(similarities, dtype=np.float64)  # (M,)
-    if np.any((s_arr < 0.0) | (s_arr > 1.0)):
+    if not np.all(np.isfinite(s_arr)) or np.any((s_arr < 0.0) | (s_arr > 1.0)):
         raise ValueError("All Jaccard similarities must lie in [0, 1].")
 
     # All r rows in one band must match (prob s^r); hit occurs if >= 1 of b bands matches.
@@ -598,6 +606,10 @@ def audio_shingle_minhash_demo(
 
     jaccard_ab = exact_jaccard(shingles_a, shingles_b)
     jaccard_ac = exact_jaccard(shingles_a, shingles_c)
+    # Keep the fixed four sweep points separate from a caller's actual pair.
+    points = [0.30, 0.75, 0.80, 0.85, jaccard_ab]
+    curve_a = minhash_lsh_curve(points, bands=bands, rows=rows)
+    curve_b = minhash_lsh_curve(points, bands=32, rows=4)
 
     # Encode each 4-gram tuple into a 31-bit integer mod (2^31 - 1) so a*x + b never overflows int64.
     prime = (1 << 31) - 1  # Mersenne prime 2^31 - 1 keeps products safely inside int64.
@@ -635,8 +647,16 @@ def audio_shingle_minhash_demo(
     matched_bands_ab = int(np.sum(np.all(bands_a == bands_b, axis=1)))
     matched_bands_ac = int(np.sum(np.all(bands_a == bands_c, axis=1)))
 
-    curve_a = minhash_lsh_curve([0.30, jaccard_ab, 0.80, 0.85], bands=bands, rows=rows)
-    curve_b = minhash_lsh_curve([0.30, jaccard_ab, 0.80, 0.85], bands=32, rows=4)
+    def summarize(curve: dict) -> dict:
+        return {
+            "s_star": curve["s_star"],
+            "p_hit_at_s_star": curve["p_hit_at_s_star"],
+            "p_hit_s030": float(curve["p_hit"][0]),
+            "p_hit_s075": float(curve["p_hit"][1]),
+            "p_hit_s080": float(curve["p_hit"][2]),
+            "p_hit_s085": float(curve["p_hit"][3]),
+            "p_hit_ab": float(curve["p_hit"][4]),
+        }
 
     return {
         "ngram_n": int(ngram_n),
@@ -653,22 +673,8 @@ def audio_shingle_minhash_demo(
         "matched_bands_ac": matched_bands_ac,
         "lsh_collide_ab": bool(matched_bands_ab > 0),
         "lsh_collide_ac": bool(matched_bands_ac > 0),
-        "config_a_b16_r8": {
-            "s_star": curve_a["s_star"],
-            "p_hit_at_s_star": curve_a["p_hit_at_s_star"],
-            "p_hit_s030": float(curve_a["p_hit"][0]),
-            "p_hit_ab": float(curve_a["p_hit"][1]),
-            "p_hit_s080": float(curve_a["p_hit"][2]),
-            "p_hit_s085": float(curve_a["p_hit"][3]),
-        },
-        "config_b_b32_r4": {
-            "s_star": curve_b["s_star"],
-            "p_hit_at_s_star": curve_b["p_hit_at_s_star"],
-            "p_hit_s030": float(curve_b["p_hit"][0]),
-            "p_hit_ab": float(curve_b["p_hit"][1]),
-            "p_hit_s080": float(curve_b["p_hit"][2]),
-            "p_hit_s085": float(curve_b["p_hit"][3]),
-        },
+        f"config_a_b{bands}_r{rows}": summarize(curve_a),
+        "config_b_b32_r4": summarize(curve_b),
         "shingles_a_sorted": sorted(shingles_a),
         "shingles_b_sorted": sorted(shingles_b),
     }
@@ -696,7 +702,7 @@ class CorpusSourceRecord:
     remediation: str
 
 
-# Canonical 6-source mix matching HB-06 §1A exact dataset hours and licensing boundaries.
+# Six-source exercise assumptions only. No live authorization or corpus access.
 DEFAULT_SIX_SOURCE_MIX: tuple[CorpusSourceRecord, ...] = (
     CorpusSourceRecord(
         name="LibriSpeech",
@@ -779,21 +785,53 @@ DEFAULT_SIX_SOURCE_MIX: tuple[CorpusSourceRecord, ...] = (
 )
 
 
+def _source_decision(src: CorpusSourceRecord) -> str:
+    """Check the exercise's reviewed labels before applying its retained shares."""
+    if src.l4_consent_ok is not True:
+        return "BLOCK"
+    if not all(isinstance(tag, str) for tag in (
+        src.l1_code_license, src.l2_teacher_license, src.l3_audio_license, src.contagion_flag
+    )):
+        return "BLOCK"
+    if src.l1_code_license not in ("MIT", "Apache-2.0", "MPL-2.0"):
+        return "BLOCK"
+    if src.l2_teacher_license not in (
+        "MIT", "Apache-2.0", "MIT/CC-BY-4.0", "CC-BY-4.0", "Human-LibriVox",
+        "Human-Verified", "Whisper-Pseudo", "Community-Verified",
+    ):
+        return "BLOCK"
+    share = src.commercial_clean_fraction
+    if type(share) not in (int, float) or not 0 < share <= 1:
+        return "BLOCK"
+    if src.contagion_flag == "CLEAN" and share == 1 and src.eval_overlap_clips == 0:
+        if src.l3_audio_license in ("CC0-1.0", "CC-BY-4.0"):
+            return "PASS"
+    # Only the reviewed mixed example has a known fraction after per-clip filtering.
+    if (src.contagion_flag == "CONDITIONAL_STRIP_NC" and src.name == "FSD50K"
+            and src.l3_audio_license == "Mixed CC0/CC-BY/CC-BY-NC" and share == 0.78):
+        return "CONDITIONAL_FILTER"
+    if src.contagion_flag == "CONDITIONAL_DECONTAM" and 0 < src.eval_overlap_clips < src.audited_clips:
+        overlap = src.eval_overlap_clips / src.audited_clips
+        allowed = tuple(f"{tag} ({overlap:.1%} eval overlap)" for tag in ("CC0-1.0", "CC-BY-4.0"))
+        if src.l3_audio_license in allowed and math.isclose(share, 1 - overlap, rel_tol=1e-12):
+            return "CONDITIONAL_FILTER"
+    return "BLOCK"
+
+
 def multimodal_license_and_contamination_audit(
     sources: Sequence[CorpusSourceRecord] = DEFAULT_SIX_SOURCE_MIX,
     speaker_cos_threshold: float = 0.75,
 ) -> dict:
     """Audit a 6-source multimodal mix for 4-layer license contagion & test-set leakage.
 
-    Implements Ch 9 §9.2.3 (4-layer CI hard gate: code, teacher_weights,
-    raw_audio_split, consent_proof) and §9.4.1 (clip-level LSH + speaker-disjoint
-    cosine graph decontamination).
-
-    Epistemic badge: [Exact Algorithm] for policy gate and cosine leakage detector;
-    [Mechanistic Toy] for representative clip-level overlap counts and 6x3 speaker embeddings.
+    In §9.2.3 the fourth field represents a prior consent review. This toy
+    computes hours under the supplied assumptions, without verifying documents.
+    In §9.4.1 held-out labels identify true leaks independently of the threshold.
     """
     if len(sources) == 0:
         raise ValueError("sources must be non-empty.")
+    if not -1.0 <= speaker_cos_threshold <= 1.0:
+        raise ValueError("speaker_cos_threshold must be in [-1, 1].")
 
     total_raw_hours = 0.0
     commercial_clean_hours = 0.0
@@ -807,22 +845,23 @@ def multimodal_license_and_contamination_audit(
     source_reports: list[dict] = []
 
     for src in sources:
+        if not math.isfinite(src.raw_hours) or src.raw_hours <= 0:
+            raise ValueError("raw_hours must be positive and finite.")
+        if not 0 <= src.eval_overlap_clips <= src.audited_clips:
+            raise ValueError("eval overlap must be within the audited clip count.")
         total_raw_hours += src.raw_hours
-        kept_hours = src.raw_hours * src.commercial_clean_fraction if src.l4_consent_ok else 0.0
+        decision = _source_decision(src)
+        kept_hours = 0.0 if decision == "BLOCK" else src.raw_hours * src.commercial_clean_fraction
         commercial_clean_hours += kept_hours
         total_audited_clips += src.audited_clips
         total_eval_overlap_clips += src.eval_overlap_clips
 
-        # Four-layer gate fails closed: a single NC/ToS/unconsented layer blocks naive ingestion.
-        if src.l4_consent_ok and src.commercial_clean_fraction >= 1.0 and src.contagion_flag == "CLEAN":
-            decision = "PASS"
+        if decision == "PASS":
             clean_sources.append(src.name)
             strictly_clean_hours += src.raw_hours
-        elif src.l4_consent_ok and 0.0 < src.commercial_clean_fraction < 1.0:
-            decision = "CONDITIONAL_FILTER"
+        elif decision == "CONDITIONAL_FILTER":
             conditional_sources.append(src.name)
         else:
-            decision = "BLOCK"
             blocked_sources.append(src.name)
 
         source_reports.append(
@@ -877,15 +916,13 @@ def multimodal_license_and_contamination_audit(
 
     # Residual speaker leakage if a team runs clip-level LSH only vs full LSH + speaker disjointness.
     n_train_toy = train_emb.shape[0]
-    raw_toy_leak_rate = float(np.mean(combined_decontam_drop))
+    known_leaks = np.array([True, False, True, False, False, False])
+    raw_toy_leak_rate = float(np.mean(known_leaks))
     lsh_only_survivors = ~lsh_clip_hit
-    lsh_only_residual_leak = float(np.sum(speaker_leak_hit & lsh_only_survivors)) / float(
-        max(int(np.sum(lsh_only_survivors)), 1)
-    )
+    lsh_only_residual_leak = float(np.mean(known_leaks[lsh_only_survivors]))
     full_gate_survivors = ~combined_decontam_drop
-    post_full_gate_leak = float(np.sum(combined_decontam_drop & full_gate_survivors)) / float(
-        max(int(np.sum(full_gate_survivors)), 1)
-    )
+    retained_labels = known_leaks[full_gate_survivors]
+    post_full_gate_leak = float(np.mean(retained_labels)) if retained_labels.size else None
 
     return {
         "n_sources": len(sources),
@@ -909,7 +946,9 @@ def multimodal_license_and_contamination_audit(
         "toy_raw_leak_rate": raw_toy_leak_rate,
         "toy_lsh_only_residual_leak_rate": lsh_only_residual_leak,
         "toy_post_full_gate_leak_rate": post_full_gate_leak,
-        "toy_clean_kept_count": int(np.sum(full_gate_survivors)),
+        "toy_clean_kept_count": int(np.count_nonzero(~retained_labels)),
+        "toy_total_kept_count": int(retained_labels.size),
+        "toy_leaks_kept_count": int(np.count_nonzero(retained_labels)),
         "toy_total_train": n_train_toy,
         "source_reports": source_reports,
     }
@@ -1302,29 +1341,17 @@ def text_replay_pareto_and_bound(
     opt_idx = int(np.argmax(harm_f))
 
     # Eq. (9-10) analytical forgetting upper bound; infinity when rho=0 and mu_iso=0 (unbounded drift).
-    bound_denom = rhos * float(kappa_rep) + float(mu_iso)  # (R,)
-    kl_term = float(beta_anchor) * float(kl_anchor_nats) * (1.0 - rhos)  # (R,)
-    drift_bound = np.where(
-        np.isinf(float(mu_iso)),
-        0.0,
-        np.where(
-            bound_denom > 0.0,
-            ((1.0 - rhos) / np.maximum(bound_denom, 1e-30)) * float(g_interf_sq) + kl_term,
-            np.inf,
-        ),
-    )  # (R,)
+    def bound_at(ratios: np.ndarray) -> np.ndarray:
+        if math.isinf(float(mu_iso)):
+            return np.zeros_like(ratios)
+        denom = ratios * float(kappa_rep) + float(mu_iso)
+        numerator = (1.0 - ratios) * float(g_interf_sq)
+        term = np.divide(numerator, denom, out=np.full_like(ratios, np.inf), where=denom > 0)
+        return term + float(beta_anchor) * float(kl_anchor_nats) * (1.0 - ratios)
 
-    # Stages 1-3 summary linking freeze isolation (mu_iso = inf) to continual pretraining.
+    drift_bound = bound_at(rhos)
     stage2_opt_rho = float(fine_rhos[opt_idx])
-    # Frozen-backbone isolation (mu_iso = inf) guarantees zero parameter drift and zero text KL.
-    stage2_bound = (
-        0.0
-        if math.isinf(float(mu_iso))
-        else float(
-            ((1.0 - stage2_opt_rho) / (stage2_opt_rho * kappa_rep + max(mu_iso, 0.0))) * g_interf_sq
-            + beta_anchor * kl_anchor_nats * (1.0 - stage2_opt_rho)
-        )
-    )
+    stage2_bound = float(bound_at(fine_rhos[opt_idx:opt_idx + 1])[0])
     stages_1_to_3 = [
         {
             "stage": "Stage 1: Encoder-Projector Alignment",

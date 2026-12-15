@@ -20,6 +20,7 @@ from codes.chapters.ch09.core.data_pretraining import (
     aria_interleave_schedule,
     audio_shingle_minhash_demo,
     chinchilla_compute_optimal,
+    distinct_4gram_ratio,
     dnsmos_bayesian_proxy_curve,
     emilia_ten_clip_funnel,
     emilia_ten_clip_threshold_sweep,
@@ -226,6 +227,11 @@ def _run_e09_02(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     }
 
 
+def _lsh_summary(result: dict[str, Any]) -> str:
+    """Keep the near-one probabilities distinguishable in the human-readable card."""
+    return "\n".join(f"{key}: {value}" for key, value in result.items())
+
+
 def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """E09-03 [Tier 2 Hand Derivation]: 4-Gram Audio Shingles & MinHash LSH Band Curve."""
     res = audio_shingle_minhash_demo(bands=16, rows=8, seed=2026)
@@ -237,16 +243,20 @@ def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
             print(format_trace_step(3, "Exact Jaccard s(A, B)", f"|A cap B|/|A cup B| = {res['intersection_ab']}/{res['union_ab']} = {res['exact_jaccard_ab']:.4f}"))
             print(format_trace_step(4, "Exact Jaccard s(A, C) (unrelated)", f"{res['exact_jaccard_ac']:.6f}"))
             print(format_trace_step(5, "K=128 MinHash LSH (b=16, r=8) empirical", f"est_J(A,B)={res['minhash_est_jaccard_ab']:.4f} ({res['matched_bands_ab']}/16 bands hit), est_J(A,C)={res['minhash_est_jaccard_ac']:.4f} ({res['matched_bands_ac']}/16 hit)"))
-            print(format_trace_step(6, "Eq. (9-5) Config A (b=16, r=8)", f"s*={res['config_a_b16_r8']['s_star']:.4f}, P(0.85)={res['config_a_b16_r8']['p_hit_s085']*100:.2f}%, P(0.80)={res['config_a_b16_r8']['p_hit_s080']*100:.2f}%, P(0.75)={res['config_a_b16_r8']['p_hit_ab']*100:.2f}%, P(0.30)={res['config_a_b16_r8']['p_hit_s030']*100:.3f}%"))
-            print(format_trace_step(7, "Eq. (9-5) Config B (b=32, r=4)", f"s*={res['config_b_b32_r4']['s_star']:.4f}, P(0.80)={res['config_b_b32_r4']['p_hit_s080']*100:.4f}%, P(0.30)={res['config_b_b32_r4']['p_hit_s030']*100:.2f}% (false-positive blowup!)"))
         else:
             print(format_trace_step(1, "音频序列 A 的 4-gram 切片集", f"共 {res['shingles_a_count']} 个唯一 4-gram"))
             print(format_trace_step(2, "重编码序列 B 的 4-gram 切片集", f"共 {res['shingles_b_count']} 个唯一 4-gram"))
             print(format_trace_step(3, "精确 Jaccard 相似度 s(A, B)", f"|A∩B|/|A∪B| = {res['intersection_ab']}/{res['union_ab']} = {res['exact_jaccard_ab']:.4f}"))
             print(format_trace_step(4, "无关序列 C 的精确 Jaccard s(A, C)", f"{res['exact_jaccard_ac']:.6f}"))
             print(format_trace_step(5, "K=128 MinHash LSH (b=16, r=8) 实测", f"估J(A,B)={res['minhash_est_jaccard_ab']:.4f} ({res['matched_bands_ab']}/16带碰撞), 估J(A,C)={res['minhash_est_jaccard_ac']:.4f} ({res['matched_bands_ac']}/16带碰撞)"))
-            print(format_trace_step(6, "式(9-5) 配置 A (b=16, r=8)", f"s*={res['config_a_b16_r8']['s_star']:.4f}, P(0.85)={res['config_a_b16_r8']['p_hit_s085']*100:.2f}%, P(0.80)={res['config_a_b16_r8']['p_hit_s080']*100:.2f}%, P(0.75)={res['config_a_b16_r8']['p_hit_ab']*100:.2f}%, P(0.30)={res['config_a_b16_r8']['p_hit_s030']*100:.3f}%"))
-            print(format_trace_step(7, "式(9-5) 配置 B (b=32, r=4)", f"s*={res['config_b_b32_r4']['s_star']:.4f}, P(0.80)={res['config_b_b32_r4']['p_hit_s080']*100:.4f}%, P(0.30)={res['config_b_b32_r4']['p_hit_s030']*100:.2f}%（误杀率飙升！）"))
+
+        label = "Eq. (9-5) Config" if lang == "en" else "式 (9-5) 配置"
+        for step, name, b, r in ((6, "A", 16, 8), (7, "B", 32, 4)):
+            curve = res[f"config_{name.lower()}_b{b}_r{r}"]
+            values = ", ".join(f"P({n/100:.2f})={curve[f'p_hit_s{n:03}']:.12f}"
+                               for n in (85, 80, 75, 30))
+            print(format_trace_step(step, f"{label} {name} (b={b}, r={r})",
+                                    f"s*={curve['s_star']:.4f}, {values}"))
 
     return {
         "exact_jaccard_ab": round(res["exact_jaccard_ab"], 6),
@@ -259,9 +269,12 @@ def _run_e09_03(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "cfg_a_s_star": round(res["config_a_b16_r8"]["s_star"], 6),
         "cfg_a_p_hit_s085": round(res["config_a_b16_r8"]["p_hit_s085"], 6),
         "cfg_a_p_hit_s080": round(res["config_a_b16_r8"]["p_hit_s080"], 6),
-        "cfg_a_p_hit_s075": round(res["config_a_b16_r8"]["p_hit_ab"], 6),
+        "cfg_a_p_hit_s075": round(res["config_a_b16_r8"]["p_hit_s075"], 6),
         "cfg_a_p_hit_s030": round(res["config_a_b16_r8"]["p_hit_s030"], 6),
         "cfg_b_s_star": round(res["config_b_b32_r4"]["s_star"], 6),
+        "cfg_b_p_hit_s085": round(res["config_b_b32_r4"]["p_hit_s085"], 12),
+        "cfg_b_p_hit_s080": round(res["config_b_b32_r4"]["p_hit_s080"], 12),
+        "cfg_b_p_hit_s075": round(res["config_b_b32_r4"]["p_hit_s075"], 12),
         "cfg_b_p_hit_s030": round(res["config_b_b32_r4"]["p_hit_s030"], 6),
     }
 
@@ -338,25 +351,15 @@ def _run_e09_04(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     )
     audit = multimodal_license_and_contamination_audit(sources=sources_2026, speaker_cos_threshold=0.75)
 
-    # Fractions are the exercise assumptions for these shards alone.
-    six = [
-        ("LibriSpeech", 960., 1.), ("Emilia", 101654., 0.),
-        ("WenetSpeech", 10000., 0.), ("AudioSet", 5800., 0.),
-        ("GigaSpeech", 10000., 0.), ("FSD50K", 108.3, .78),
-    ]
-    raw = sum(h for _, h, _ in six)
-    clean = sum(h * share for _, h, share in six)
-    exercise = {
-        "source_hours": {name: hours for name, hours, _ in six},
-        "retained_hours": {name: h * share for name, h, share in six},
-        "total_raw_hours": raw, "commercial_clean_hours_after_filter": clean,
-        "clean_hour_fraction": clean / raw,
-    }
-    extension = {
-        "source_hours": {r["name"]: r["raw_hours"] for r in audit["source_reports"]},
-        "retained_hours": {r["name"]: r["commercial_clean_hours"] for r in audit["source_reports"]},
-        **{k: audit[k] for k in ("total_raw_hours", "commercial_clean_hours_after_filter", "clean_hour_fraction")},
-    }
+    def summarize_hours(report: dict) -> dict:
+        return {
+            "source_hours": {r["name"]: r["raw_hours"] for r in report["source_reports"]},
+            "retained_hours": {r["name"]: r["commercial_clean_hours"] for r in report["source_reports"]},
+            **{k: report[k] for k in ("total_raw_hours", "commercial_clean_hours_after_filter", "clean_hour_fraction")},
+        }
+
+    exercise = summarize_hours(multimodal_license_and_contamination_audit())
+    extension = summarize_hours(audit)
     if trace:
         print("Six-source exercise" if lang == "en" else "六源题面", exercise)
         print("Five-source extension" if lang == "en" else "五源扩展", extension)
@@ -820,10 +823,9 @@ def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 
     for idx, (cid, dur_s, mos, text, is_clean) in enumerate(candidates, start=1):
         cps = len(text) / dur_s
-        grams = [text[i : i + 4] for i in range(max(len(text) - 3, 1))]
-        unique_4gram_ratio = len(set(grams)) / float(len(grams))
+        unique_4gram_ratio = distinct_4gram_ratio(text)
         mos_ok = mos >= 3.0
-        joint_ok = mos_ok and (1.2 <= cps <= 9.0) and (unique_4gram_ratio >= 0.65)
+        joint_ok = mos_ok and (1.2 <= cps <= 9.0) and unique_4gram_ratio is not None and unique_4gram_ratio >= 0.65
         if mos_ok:
             dnsmos_only_kept += 1
             if not is_clean:
@@ -834,7 +836,8 @@ def _run_e09_11(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
                 joint_true_clean += 1
         if trace:
             verdict = "KEEP" if joint_ok else "REJECT_HALLUC"
-            print(format_trace_step(idx, cid, f"MOS={mos:.2f}, CPS={cps:.2f} ch/s, uniq4g={unique_4gram_ratio:.2f} -> {verdict}"))
+            ratio = "N/A" if unique_4gram_ratio is None else f"{unique_4gram_ratio:.2f}"
+            print(format_trace_step(idx, cid, f"DNSMOS={mos:.2f}, CPS={cps:.2f} ch/s, uniq4g={ratio} -> {verdict}"))
 
     return {
         "total_candidates": len(candidates),
@@ -907,6 +910,8 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
         "tier": 2,
         "title_zh": "音频 Token 4-Gram 切片 Jaccard 与 MinHash LSH 分带召回曲线",
         "title_en": "Audio-Token 4-Gram Shingle Jaccard & MinHash LSH Band S-Curve",
+        "summary_zh": _lsh_summary,
+        "summary_en": _lsh_summary,
         "equations": ("Eq. 9-5",),
         "epistemic": "exact",
         "section": "§9.4.1",
@@ -1009,14 +1014,14 @@ _EXERCISE_DEFS: tuple[dict[str, Any], ...] = (
     {
         "id": "E09-11",
         "tier": 3,
-        "title_zh": "野生语料伪标签静音幻觉猎手：字速异常与 4-Gram 复读熵联合门禁",
-        "title_en": "Pseudo-Label Silence-Hallucination Filter: CPS & 4-Gram Entropy Gate",
+        "title_zh": "伪标签筛查中的字速与不同 4-gram 占比",
+        "title_en": "Screening Pseudo-Labels with Character Rate and Distinct 4-Gram Ratio",
         "equations": ("Eq. 9-3",),
         "epistemic": "exact",
         "section": "§9.3.1",
         "kernel": "ch09/core/data_pretraining.py",
-        "try_it_zh": "对比单靠 DNSMOS 漏放的静音字幕幻觉，验证字速+重复率联合门禁实现 100% 拦截。",
-        "try_it_en": "Verify joint speech-rate (CPS) + n-gram diversity filtering catches 100% of Whisper silence hallucinations.",
+        "try_it_zh": "本例筛掉了四个负例。若正常台词也重复，是否会误删？不足四个字时没有可评分的窗口。",
+        "try_it_en": "The filter rejects four negative examples here. Could it reject valid repetition? Fewer than four characters give no window to score.",
         "fn": _run_e09_11,
     },
     {

@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
@@ -18,6 +19,7 @@ from codes.chapters.ch09.core.data_pretraining import (
     aria_interleave_schedule,
     audio_shingle_minhash_demo,
     chinchilla_compute_optimal,
+    distinct_4gram_ratio,
     dnsmos_bayesian_proxy_curve,
     emilia_ten_clip_funnel,
     emilia_ten_clip_threshold_sweep,
@@ -171,6 +173,17 @@ class TestCh09ShinglesAndMinHashLSH(unittest.TestCase):
         self.assertAlmostEqual(demo["exact_jaccard_ac"], 1.0 / 13.0, places=12)
         self.assertTrue(demo["lsh_collide_ab"])
         self.assertFalse(demo["lsh_collide_ac"])
+        self.assertIn((42, 7, 55, 11), demo["shingles_a_sorted"])
+        self.assertIn((42, 7, 55, 88), demo["shingles_b_sorted"])
+        switched = audio_shingle_minhash_demo(bands=8, rows=16, seq_b=[1, 2, 3, 4])
+        self.assertNotIn("config_a_b16_r8", switched)
+        selected = switched["config_a_b8_r16"]
+        self.assertEqual(selected["p_hit_ab"], 0.0)
+        self.assertAlmostEqual(selected["p_hit_s075"], 1 - (1 - .75**16)**8, places=12)
+        self.assertAlmostEqual(selected["s_star"], 8**(-1/16), places=12)
+        for invalid in (0, 2.5, True):
+            with self.assertRaises(ValueError):
+                audio_shingle_minhash_demo(bands=invalid)
 
         # Boundary and inflection identities of Eq. (9-5)
         s_star = (1.0 / 16.0) ** (1.0 / 8.0)
@@ -205,11 +218,41 @@ class TestCh09LicensingAndContamination(unittest.TestCase):
         clean_only = multimodal_license_and_contamination_audit(sources=(DEFAULT_SIX_SOURCE_MIX[0],))
         self.assertTrue(clean_only["naive_mix_commercial_safe"])
         self.assertAlmostEqual(clean_only["clean_hour_fraction"], 1.0, places=12)
+        clean = DEFAULT_SIX_SOURCE_MIX[0]
+        changes = [
+            {"l4_consent_ok": False}, {"l4_consent_ok": "false"}, {"commercial_clean_fraction": 1.2},
+            {"commercial_clean_fraction": .75}, {"contagion_flag": "NC_WEIGHT_CONTAGION"},
+            {"l3_audio_license": "CC-BY-NC-4.0", "contagion_flag": "NC_WEIGHT_CONTAGION"},
+            {"l3_audio_license": "CC-BY-NC-4.0", "commercial_clean_fraction": .78,
+             "contagion_flag": "CONDITIONAL_STRIP_NC"},
+        ]
+        for field in ("l1_code_license", "l2_teacher_license", "l3_audio_license"):
+            for value in ("", None, "UNKNOWN", "NC", "ND", "GPL-3.0", "AGPL-3.0",
+                          "CC-BY-NC-4.0", "CC-BY-ND-4.0", "LDC-Academic"):
+                changes.append({field: value})
+        for change in changes:
+            with self.subTest(change=change):
+                rejected = multimodal_license_and_contamination_audit([replace(clean, **change)])
+                self.assertFalse(rejected["naive_mix_commercial_safe"])
+                self.assertEqual(rejected["source_reports"][0]["gate_decision"], "BLOCK")
+                self.assertEqual(rejected["source_reports"][0]["commercial_clean_hours"], 0)
+                self.assertEqual(rejected["commercial_clean_hours_after_filter"], 0)
+                self.assertEqual(rejected["blocked_hours"], 960)
 
         # Speaker-disjoint decontamination strictly reduces residual leak from LSH-only (20%) to 0%
         self.assertGreater(audit["toy_raw_leak_rate"], audit["toy_lsh_only_residual_leak_rate"])
         self.assertGreater(audit["toy_lsh_only_residual_leak_rate"], 0.0)
         self.assertEqual(audit["toy_post_full_gate_leak_rate"], 0.0)
+        missed = multimodal_license_and_contamination_audit(speaker_cos_threshold=1)
+        self.assertEqual(missed["toy_raw_leak_rate"], 2 / 6)
+        self.assertEqual(missed["toy_lsh_only_residual_leak_rate"], 1 / 5)
+        self.assertEqual(missed["toy_post_full_gate_leak_rate"], 1 / 5)
+        self.assertEqual(missed["toy_clean_kept_count"], 4)
+        self.assertEqual(missed["toy_total_kept_count"], 5)
+        self.assertEqual(missed["toy_leaks_kept_count"], 1)
+        empty = multimodal_license_and_contamination_audit(speaker_cos_threshold=0)
+        self.assertEqual(empty["toy_total_kept_count"], 0)
+        self.assertIsNone(empty["toy_post_full_gate_leak_rate"])
 
 
 class TestCh09SynchformerFilter(unittest.TestCase):
@@ -319,6 +362,16 @@ class TestCh09MultimodalPretrainingAndReplay(unittest.TestCase):
         self.assertTrue(np.allclose(ch09_rep["joint_harmonic"], ch10_rep["joint_harmonic"], atol=1e-12))
         self.assertAlmostEqual(ch09_rep["optimal_replay_ratio"], 0.55, places=12)
         self.assertAlmostEqual(ch09_rep["optimal_joint_harmonic"], 0.7086, places=4)
+        # At 100 steps the best grid point uses no replay. The upper bound then diverges,
+        # but the retention curve itself is finite. Solve the scalar decay equation.
+        for steps in (100, 1000):
+            result = text_replay_pareto_and_bound([.05], n_steps=steps)
+            decay = .0024 * .95 + .006 * .05
+            drop = (.78 - .30) * (.0024 * .95 / decay) * (1 - math.exp(-decay * steps))
+            self.assertAlmostEqual(result["voice_tax_drop"][0], drop, places=12)
+            if steps == 100:
+                self.assertEqual(result["optimal_replay_ratio"], 0.0)
+                self.assertEqual(result["stages_1_to_3"][1]["text_drift_bound"], math.inf)
 
         # Eq. (9-10) forgetting bound decreases strictly with rho_txt and vanishes for MoLoRA (mu_iso=inf)
         finite_bounds = ch09_rep["drift_bound_eq09_10"][1:]
@@ -393,8 +446,19 @@ class TestCh09ExperimentsAndCLI(unittest.TestCase):
         payload = json.dumps(res1, allow_nan=False)
         self.assertGreater(len(payload), 200)
 
-        # Independent non-tautological physical & conservation checks on E09-04 & E09-09..12
+        # Count all non-colliding band outcomes for rational s = n / 100.
+        for label, b, r in (("a", 16, 8), ("b", 32, 4)):
+            for n in (85, 80, 75, 30):
+                miss = (100**r - n**r)**b / 100**(b*r)
+                got = res1["E09-03"][f"cfg_{label}_p_hit_s{n:03}"]
+                self.assertLess(got, 1.0)
+                self.assertAlmostEqual(got, 1 - miss, places=6)
+
         e04 = res1["E09-04"]
+        self.assertAlmostEqual(e04["exercise_six_sources"]["commercial_clean_hours_after_filter"],
+                               960 + .78 * 108.3)
+        self.assertEqual(e04["extension_five_sources"]["commercial_clean_hours_after_filter"],
+                         49400 + 44144 + 2490)
         self.assertFalse(e04["naive_mix_commercial_safe"])
         self.assertAlmostEqual(
             e04["commercial_clean_hours_after_filter"] + e04["blocked_hours"],
@@ -421,6 +485,9 @@ class TestCh09ExperimentsAndCLI(unittest.TestCase):
 
         # E09-11: Joint CPS + n-gram diversity filter eliminates all hallucinations leaked by DNSMOS
         e11 = res1["E09-11"]
+        self.assertIsNone(distinct_4gram_ratio("abc"))
+        self.assertEqual(distinct_4gram_ratio("abcd" * 2), 4 / 5)
+        self.assertEqual(distinct_4gram_ratio("abcd" * 6), 4 / 21)
         self.assertGreater(e11["dnsmos_hallucination_leaks"], 0)
         self.assertEqual(e11["joint_gate_hallucination_leaks"], 0)
         self.assertEqual(e11["joint_gate_precision"], 1.0)

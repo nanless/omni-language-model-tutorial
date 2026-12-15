@@ -234,17 +234,17 @@ The six-source example and `E09-04` use hypothetical screening decisions. The ta
 
 **Worked calculation**. The exercise requires all six sources to pass before mixing them directly. The assumed filters retain `360 + 108.3 × 0.78 = 444.474 h` of `127,922.3 h`, or `0.35%`, leaving `127,477.826 h` isolated. With `960 h` of LibriSpeech in `E09-04`, the corresponding figures are `1,044.474 h` of `128,522.3 h`, or `0.81%`.
 
-> **Start with candidate splits for each intended use**
->
 > Check authorization for each candidate split before ingestion. Three starting points follow. (1) **English & long context**: `LibriHeavy` (CC-BY-4.0) or `LibriSpeech train-960` (CC-BY-4.0); (2) **Multilingual spontaneous speech**: path-filtered `Emilia-YODAS/` (CC-BY-4.0) + `Mozilla Common Voice` (CC0-1.0) + `Granary` (CC-BY-4.0); (3) **Spoken SFT & style**: `UltraVoice` (MIT) + `VoiceAssistant-400K` (Apache-2.0). Note that `DuplexChat` distributes MIT metadata timestamps only without redistributing podcast audio (requiring per-feed copyright clearance like `AudioSet`); reserve `Emilia2`, `WenetSpeech`, `AudioSkills-XL`, and `Seamless Interaction` strictly for non-commercial academic experiments.
-
----
 
 <a name="sec-9-3"></a>
 
 ## 9.3 End-to-End Wild Audio Curation Funnel & Streaming Packing
 
-Studio read-speech corpora cannot generalize across wild podcasts, noisy vehicles, or overlapping interruptions. Modern speech foundation models rely equally on **automated wild-audio curation funnels** and **zero-waste streaming data loaders**.
+> - **Clipping rate**. Divide the number of samples at either amplitude limit by the sample count. Lower is better. Hold evaluation settings fixed as in [Chapter 14 §14.2](14_evaluation-benchmarks-selection.md#sec-14-2).
+> - **Overlap rate**. Divide simultaneous speech duration by clip duration. Prefer lower values when collecting single-speaker speech.
+> - **Signal-to-noise ratio (SNR)**. Divide signal power by noise power and multiply its base-10 logarithm by 10. Higher is better in the same measurement window, in dB.
+> - **DNSMOS and UTMOS**. Higher scores predict better quality within the same model and version. DNSMOS OVRL predicts overall quality. Verify these proxies with human blind listening.
+> - **Word error rate (WER)**. Normalize both transcripts consistently, then divide substitutions plus deletions plus insertions by the reference word count. Lower is better. Disagreement between recognizers alone cannot establish WER.
 
 <a name="sec-9-3-1"></a>
 
@@ -259,7 +259,7 @@ Raw web podcasts, interviews, and videos mix background music, multi-speaker cro
 5. **Reference-Free Acoustic Quality Gates (`S5`)**: Score perceptual clarity using **DNSMOS** (Reddy et al., `arXiv:2010.15258`; P.835 `arXiv:2110.01763`) and **UTMOS** (Saeki et al., `arXiv:2204.02152`) paired with SNR thresholds, typically cutting pretraining at **`DNSMOS OVRL >= 3.0`** and **`SNR >= 10–15 dB`**.
 6. **Multi-ASR Verification & Hallucination Rejection (`S6`)**: Run batched multilingual transcription and word alignment with **WhisperX** (Bain et al., `arXiv:2303.00747`); high-value commercial pipelines cross-check Whisper against a second CTC/TDT engine to reject silence repetition loops and abnormal character-rate outliers.
 
-To watch all six gates act on individual recordings—and see how `S2` source separation rescues speech—trace a concrete micro-batch of **10 wild clips totaling `180.0 s` (`0.0500 h`)**, matching `E09-02` clip for clip:
+The ten simulated clip records in `E09-02` span `180.0 s` (`0.0500 h`). Their scores are given inputs. Follow `C02` through the stages to see how separation at `S2` affects retention.
 
 | Clip & Acoustic Archetype (Duration) | Clipping / BGM | Pre→Post `S2` SNR (dB) | Pre→Post `S2` DNSMOS | Overlap / WER | Final Funnel Fate ($\tau=3.0$) |
 |---|---|---|---|---|---|
@@ -707,9 +707,9 @@ The three walkthroughs below verify acoustic deduplication, million-hour curatio
 | **Acoustic Duplicates & Speaker Leaks** | Deduplicating only filenames/text without LSH or speaker clustering | Inflated eval scores; poor generalization to unseen voices | Deploy $b=16, r=8$ acoustic MinHash + speaker-disjoint splits |
 | **Desynced A/V & Off-Screen Voiceovers** | Skipping shot cuts or ITU-R BT.1359 $[-45, +125]\ \mathrm{ms}$ gate | Models ignore A/V alignment or generate lip-sync drift | `PySceneDetect` + `Synchformer` sync-margin routing |
 | **Recursive prosody collapse** | Equal means and $0<\alpha<1$ | Variance tends to zero at $\rho_{\mathrm{real}}=0$ and to a positive value at a fixed positive share | Use Eq. (9-7) for the limit and check speaker and prosody diversity separately |
-| **Video Gradient Domination & Forgetting** | Four-modality $\gamma = 0$ loss or Stage 2 text replay $\rho_{\mathrm{txt}} < 0.10$ | `>15 pp` drop on math/code; underfit audio events | Modality-balanced $\gamma \in [0.5, 1.0]$, ARIA interleaving & `~50%` text replay |
+| **Text forgetting and replay** | Hold text replay at 5% in the `E09-07` model | Text accuracy drops by 9.646 percentage points after 100 steps and 39.204 after 1,000 | Compare replay ratios at a fixed training budget and check both text and audio |
 
-> **4-Minute Pre-Launch Cluster Data Checklist**: Before launching a multi-node run, verify four hard gates to block 90% of silent training failures: (1) `license_audit.json` passes all four layers with `0` `NC/SA/ToS` hits; (2) spot-checked packed batches pass `cu_seqlens` and reset RoPE per segment (zero cross-sample bleed); (3) eval decontamination checks both clip-level LSH and speaker cosine clustering; (4) live Stage 2 dataloader telemetry holds pure text replay at `45%–55%` and real human speech anchors at `>= 25%`.
+> **Before training**, check each split against its reviewed permission record, pass `cu_seqlens` with packed batches and reset RoPE within each segment. Test both exact copies and new utterances from held-out speakers. Measure the actual text replay and human speech shares. Tune them to the training budget and validation results.
 
 <a name="sec-9-6-3"></a>
 
@@ -787,7 +787,7 @@ Compressing from 50 Hz 8-codebook to 12.5 Hz 1-codebook cuts equal-loss compute 
 
 #### E09-02: `[T2 Derivation]` 10-Clip Emilia `S1–S6` Wild-Audio Funnel & DNSMOS Proxy Error
 
-Apply the six Emilia gates to the 10 wild clips `C01`–`C10` in §9.3.1 (`180.0 s` = `0.0500 h` raw, containing 3 truly clean voices `C02/C09/C10`, with `C02` rescued by `S2`): clipping `< 0.10%`, post-separation `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, acoustic quality `DNSMOS >= tau` and `SNR >= 10 dB`, and transcript `WER <= 0.25`. Complete three checks:
+Apply the six Emilia gates to the 10 simulated clips `C01`–`C10` in §9.3.1 (`180.0 s` = `0.0500 h` raw, containing 3 truly clean voices `C02/C09/C10`, with `C02` rescued by `S2`): clipping `< 0.10%`, post-separation `SNR >= 2 dB`, overlap `<= 0.20`, duration `3–30 s`, acoustic quality `DNSMOS >= tau` and `SNR >= 10 dB`, and transcript `WER <= 0.25`. Complete three checks:
 
 1. At $\tau = 3.0$, trace `S1–S6` surviving duration, conditional pass ratios $r_k$, multiplicative identity Eq. `(9-3)`, and final precision, recall, and F1.
 2. Sweep $\tau \in \{2.0, 2.5, 3.0, 3.5, 4.0\}$ across the 10 clips and compute Eq. `(9-4)` false-rejection rate for expressive voice `C09` ($q = 3.20, \sigma_q = 0.18$) at $\tau = 3.0$ vs. $\tau = 3.5$.
@@ -895,7 +895,7 @@ Reproduce: `.venv/bin/python -m codes.chapters.ch09.chapter09_experiments --exer
 <details>
 <summary>✅ Final Answer</summary>
 
-2. **Two-stage contamination defense**: Raw leakage **`33.33%`** (`2/6`) → clip-level LSH alone still leaves **`20.00%`** (`1/5`, missing same-speaker different-text leakage) → adding speaker-embedding cosine $\ge 0.75$ exclusion drops residual leakage to exact **`0.00%`**.
+2. **Two-stage contamination check**. Two of six clips are known leaks. LSH removes the exact copy, leaving one in five (20%). At cosine threshold 0.75, the speaker filter removes that second leak, leaving zero in four. Raising the threshold to 1 misses it. Leakage then stays at 20%. Keep the labels fixed when changing the threshold. With no survivors the fraction is undefined.
 
 </details>
 
