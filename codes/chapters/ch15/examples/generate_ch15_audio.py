@@ -20,6 +20,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -40,6 +42,7 @@ DURATION_S = 3.20
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 51200 samples per channel
 SEED = 202614
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -221,7 +224,7 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
         N_SAMPLES, SAMPLE_RATE, f0_base=145.0, syllables=phrase_syls, seed_offset=10
     )
 
-    # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Generative Clean Recon (4 files) ---
+    # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference (4 files) ---
     reverb_l = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
     reverb_r = _apply_simple_room_reverb(clean_speech, SAMPLE_RATE, rng)
 
@@ -244,11 +247,14 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
     # Aggressive nonlinear spectral subtraction -> strong musical-noise artifact
     y02_l = _aggressive_spectral_subtraction(y01_l, n_l)
     y02_r = _aggressive_spectral_subtraction(y01_r, n_r)
+    # Apply identical tapers before mixing and measuring both channels.
+    y01_l, y01_r = fade_edges(y01_l, SAMPLE_RATE), fade_edges(y01_r, SAMPLE_RATE)
+    y02_l, y02_r = fade_edges(y02_l, SAMPLE_RATE), fade_edges(y02_r, SAMPLE_RATE)
     # Observation Adding balanced mix (alpha = 0.60 enhanced + 0.40 noisy observation)
     oa_alpha = 0.60
     y03_l = observation_adding_mix(y02_l, y01_l, alpha=oa_alpha)
     y03_r = observation_adding_mix(y02_r, y01_r, alpha=oa_alpha)
-    # Generative on-manifold clean reconstruction (dry clean formant synthesis)
+    # Ideal dry reference copied before reverb and noise. No enhancement model was run.
     y04_l = clean_speech.copy()
     y04_r = clean_speech.copy()
 
@@ -320,13 +326,11 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
         (0.54, 0.94, v_e, 0.84),
         (1.00, 1.42, v_i, 0.82),
     ]
-    half_syls_b = [
-        (1.78, 2.16, v_a, 0.84),
-        (2.22, 2.62, v_e, 0.84),
-        (2.68, 3.10, v_i, 0.82),
-    ]
+    # Copy the exact dry waveform, including its pitch, phase and consonant bursts.
     seg_a = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls_a, seed_offset=30)
-    seg_b = _synth_formant_phrase(N_SAMPLES, SAMPLE_RATE, f0_base=155.0, syllables=half_syls_b, seed_offset=30)
+    offset = round(1.68 * SAMPLE_RATE)
+    seg_b = np.zeros_like(seg_a)
+    seg_b[offset:] = seg_a[:-offset]
 
     d12_samp = int(round(0.012 * SAMPLE_RATE))  # 12 ms -> 192 samples (44 speech-band comb notches!)
     d02_samp = int(round(0.002 * SAMPLE_RATE))  # 2 ms  -> 32 samples  (7 broad ripples, <5 ms wall!)
@@ -366,7 +370,7 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
         "ch15_04_generative_clean_recon.wav": (
             "se_opd_oa_gen",
             gain_a,
-            "On-manifold generative clean reconstruction (dry formant synthesis, zero residual noise & zero spectral holes)",
+            "Ideal dry reference copied from the clean input before adding reverb and noise",
         ),
         "ch15_05_binaural_left_45deg_foa.wav": (
             "foa_binaural_spatial",
@@ -386,7 +390,7 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
         "ch15_08_hearing_aid_comb_12ms_vs_2ms.wav": (
             "hearing_aid_comb",
             gain_c,
-            f"Open-fit hearing-aid comb A/B: [0.10-1.42s] 12 ms delay ({comb_12_m['speech_band_notches']} speech notches, metallic) vs [1.78-3.10s] 2 ms delay ({comb_02_m['speech_band_notches']} notches, crisp)",
+            f"Open-fit hearing-aid comb A/B: [0.10-1.432s] 12 ms delay ({comb_12_m['speech_band_notches']} speech notches, metallic) vs [1.78-3.102s] 2 ms delay ({comb_02_m['speech_band_notches']} notches, crisp)",
         ),
     }
 
@@ -422,6 +426,7 @@ def synthesize_all_ch14_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch15",
         "generator": "codes/chapters/ch15/examples/generate_ch15_audio.py",
@@ -486,11 +491,11 @@ def format_listening_guide() -> str:
         [
             "=== Chapter 15 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural) ===",
             "",
-            "[Group A: SE-ASR OPD Mismatch, Observation Adding & Generative Clean Reconstruction]",
+            "[Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference]",
             f"  Files: {clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}",
             f"  1. Play {clips[0]} through {clips[3]} in order on headphones without changing volume, comparing both the background room ambience and the crispness of the six vowel syllables across 0.18-3.04 s.",
             f"  2. Notice how {clips[1]} strips steady noise yet introduces warbling 'musical-noise' chirps and punched spectral holes, whereas {clips[2]} (Observation Adding, alpha=0.60) smoothly masks those nonlinear artifacts and lifts SAR by >4 dB.",
-            f"  3. Compare {clips[2]} against {clips[3]} (dry on-manifold generative reconstruction) to hear why generative SE delivers zero spectral holes even though intrusive metrics alone cannot distinguish on-manifold clarity from hallucination risk.",
+            f"  3. Compare {clips[2]} with {clips[3]}, the original dry reference. It illustrates an ideal upper bound, not the output of a generative model.",
             "",
             "[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (HEADPHONES REQUIRED)]",
             f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]}",
@@ -500,9 +505,9 @@ def format_listening_guide() -> str:
             "",
             "[Group C: Open-Fit Hearing-Aid <5 ms Comb-Filtering Wall (12 ms vs. 2 ms A/B in One Clip)]",
             f"  Files: {clips[7]}",
-            f"  1. Listen continuously to {clips[7]} from start to finish, contrasting the first three syllables [0.10-1.42 s] (12 ms processed delay) directly against the identical repeat [1.78-3.10 s] (2 ms processed delay).",
+            f"  1. Listen continuously to {clips[7]} from start to finish, contrasting the first three syllables [0.10-1.432 s] (12 ms processed delay) directly against the identical repeat [1.78-3.102 s] (2 ms processed delay).",
             "  2. The first half sounds unmistakably hollow, metallic, and 'inside a tin pipe' due to 44 dense destructive comb notches across 300-4000 Hz, whereas the second half snaps open into crisp, natural timbre with only 7 broad ripples.",
-            "  3. This audible threshold demonstrates why open-fit hearables enforce a hard <5 ms acoustic latency wall and cannot insert standard 20-80 ms neural audio codecs directly into the ear-canal forward path.",
+            "  3. The two examples isolate the delay of a single copy at gain 0.85. They cannot establish an individual perceptual threshold.",
         ]
     )
 

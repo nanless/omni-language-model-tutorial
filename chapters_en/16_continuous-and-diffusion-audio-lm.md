@@ -60,7 +60,7 @@ Without adding a single LLM step or multi-codebook delay, one 32-dim continuous 
 
 > **🎧 Listening exercise 16-A. Continuous trajectory and coarse quantization with added buzz (shared gain `1.3255`, lower the volume first)**
 >
-> Both $2.56\ \mathrm{s}$ clips start from the same five-vowel trajectory. The second selects a coarse code every `80 ms`. Consecutive selections can repeat. To make the buzz audible, the synthesizer also rounds waveform amplitudes and mixes in the 26th and 31st harmonics. The audible difference includes these effects, so the pair cannot isolate bitrate alone.
+> Both 2.56 s clips use the same five-vowel trajectory. The second selects a coarse code every 80 ms, then adds waveform rounding and harmonics 26 and 31. The generator’s `quantization_controls()` isolates both factors at the same export gain. Log-Mel RMSE relative to the reference is 1.7423 for coarse quantization alone, 5.2901 for added distortion alone and 5.4270 for both.
 >
 > | Audition Clip | Key Timestamps & Listening Cue | Log-Mel RMSE | Physical Takeaway |
 > |---|---|---:|---|

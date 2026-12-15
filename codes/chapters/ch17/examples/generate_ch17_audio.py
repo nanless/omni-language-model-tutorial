@@ -32,6 +32,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -54,6 +56,7 @@ N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202616
 PAYLOAD_16 = np.array([1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1], dtype=int)
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -369,6 +372,7 @@ def synthesize_all_ch16_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch17",
         "generator": "codes/chapters/ch17/examples/generate_ch17_audio.py",

@@ -19,6 +19,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
+
 from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
@@ -33,6 +35,7 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202605
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -103,14 +106,14 @@ def _synthesize_speaker_utterance(
 
 
 def _calibrated_snr_noise(clean: np.ndarray, snr_db: float, rng: np.random.Generator) -> np.ndarray:
-    """Add deterministic band-shaped babble-like noise calibrated to exact active-speech SNR (dB)."""
+    """Add deterministic band-shaped babble-like noise calibrated to exact whole-clip SNR (dB)."""
     raw = rng.standard_normal(clean.size)
     # 1-pole low-pass + speech-band emphasis (simple deterministic pink-ish shaping)
     spec = np.fft.rfft(raw)
     freqs = np.fft.rfftfreq(clean.size, d=1.0 / SAMPLE_RATE)
     shape = 1.0 / np.sqrt(1.0 + (freqs / 900.0) ** 2)
     shape[0] = 0.0
-    noise = np.fft.irfft(spec * shape, n=clean.size)
+    noise = fade_edges(np.fft.irfft(spec * shape, n=clean.size), SAMPLE_RATE)
 
     p_sig = float(np.mean(clean ** 2)) + 1e-12
     p_noise_raw = float(np.mean(noise ** 2)) + 1e-12
@@ -177,7 +180,7 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
         (float(np.mean(clean_a ** 2)) + 1e-12) / (float(np.mean(noise_5db ** 2)) + 1e-12)
     )
 
-    # Silence hallucination trigger: brief 0.55 s speech burst + 1.95 s low-level room hum (-46 dBFS)
+    # Silence hallucination trigger: brief 0.48 s speech burst + 2.00 s low-level room hum (-46 dBFS)
     t_all = np.arange(N_SAMPLES, dtype=np.float64) / SAMPLE_RATE
     brief_speech = _synthesize_speaker_utterance(
         N_SAMPLES,
@@ -192,7 +195,7 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
         + 0.0022 * np.sin(2.0 * np.pi * 120.0 * t_all + 0.4)
         + 0.0018 * rng.standard_normal(N_SAMPLES)
     )
-    halluc_trigger = brief_speech + room_hum
+    halluc_trigger = brief_speech + fade_edges(room_hum, SAMPLE_RATE)
 
     group_a_raw = {
         "ch05_clean_speech_sim.wav": clean_a,
@@ -232,7 +235,7 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
     )
 
     # Overlap mixture: Speaker A talks [0.08, 1.62] s; Speaker B talks [0.92, 2.46] s
-    # Central overlap region [0.92, 1.62] s = 0.70 s (~27.3% of total duration, ~30% of active speech)
+    # Two 40 ms syllable gaps reduce the nominal 0.70 s span to 0.62 s of simultaneous speech.
     mix_a = _synthesize_speaker_utterance(
         N_SAMPLES,
         SAMPLE_RATE,
@@ -271,11 +274,11 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
     all_signals = {**group_a, **group_b}
     meta_desc = {
         "ch05_clean_speech_sim.wav": ("asr_snr_halluc", gain_a, "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"),
-        "ch05_noisy_snr5_sim.wav": ("asr_snr_halluc", gain_a, "Speaker A speech corrupted with band-shaped babble noise at exact 5.0 dB SNR"),
-        "ch05_silence_halluc_trigger.wav": ("asr_snr_halluc", gain_a, "0.55 s speech onset followed by ~1.95 s low-level room hum (AED silence-hallucination trigger)"),
+        "ch05_noisy_snr5_sim.wav": ("asr_snr_halluc", gain_a, "Speaker A speech corrupted with band-shaped babble noise at 5.0 dB whole-clip SNR"),
+        "ch05_silence_halluc_trigger.wav": ("asr_snr_halluc", gain_a, "0.48 s speech at 0.08-0.56 s followed by 2.00 s of low-level room hum (AED silence-hallucination trigger)"),
         "ch05_speaker_a_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker A enrollment reference (f0~122 Hz, formant scale 0.95x)"),
         "ch05_speaker_b_ref.wav": ("speaker_overlap_diarize", gain_b, "Speaker B enrollment reference (f0~232 Hz, formant scale 1.24x)"),
-        "ch05_overlap_two_talkers.wav": ("speaker_overlap_diarize", gain_b, "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s central overlap)"),
+        "ch05_overlap_two_talkers.wav": ("speaker_overlap_diarize", gain_b, "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)"),
     }
 
     wav_bytes_map: dict[str, bytes] = {}
@@ -311,10 +314,12 @@ def synthesize_all_ch05_assets() -> tuple[dict[str, bytes], dict]:
             entry["silence_tail_rms_dbfs"] = tail_rms
         elif fname == "ch05_overlap_two_talkers.wav":
             entry["overlap_window_s"] = [0.92, 1.62]
-            entry["overlap_duration_s"] = 0.7
+            entry["overlap_window_duration_s"] = 0.70
+            entry["overlap_duration_s"] = 0.62
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch05",
         "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
@@ -393,24 +398,24 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             "[Group A: ASR Noise & Silence Hallucination — Shared Gain"
             f" = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}]",
             "  1. ch05_clean_speech_sim.wav        — Clean Speaker A (f0~122 Hz, 5 syllables across 0.10–2.46 s)",
-            f"  2. ch05_noisy_snr5_sim.wav          — Same speech + band-shaped babble at exact {noisy['measured_snr_db']:.1f} dB SNR",
-            f"  3. ch05_silence_halluc_trigger.wav  — Brief speech onset [0.08–0.56 s] + ~1.95 s room hum ({halluc['silence_tail_rms_dbfs']:.2f} dBFS)",
+            f"  2. ch05_noisy_snr5_sim.wav          — Same speech + shaped noise, whole-clip {noisy['measured_snr_db']:.1f} dB SNR",
+            f"  3. ch05_silence_halluc_trigger.wav  — Brief speech onset [0.08–0.56 s] + 2.00 s room hum ({halluc['silence_tail_rms_dbfs']:.2f} dBFS)",
             "  Listening Cues:",
             "    - Compare #1 vs #2 at fixed volume: speech-band babble masks consonant onsets & high formants.",
             "    - In #3, listen past 0.60 s: steady 60/120 Hz hum keeps low-energy frames non-zero,",
-            "      which triggers AED silence hallucinations (see E05-08 AUDIORATIO collapse & subspace projection).",
+            "      a test condition for possible AED silence hallucinations (see E05-08 AUDIORATIO collapse & subspace projection).",
             "",
             "[Group B: Speaker Verification & Two-Talker Overlap — Shared Gain"
             f" = {manifest['shared_group_gains']['speaker_overlap_diarize']:.4f}]",
             "  4. ch05_speaker_a_ref.wav           — Speaker A enrollment (f0~122 Hz, formant scale 0.95x)",
             "  5. ch05_speaker_b_ref.wav           — Speaker B enrollment (f0~232 Hz, formant scale 1.24x)",
             f"  6. ch05_overlap_two_talkers.wav     — Cocktail-party mix: Spk A [0.08–1.62 s] + Spk B [0.92–2.46 s]",
-            f"                                        Central overlap window [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] ({ovl['overlap_duration_s']:.2f} s)",
+            f"                                        Central overlap window [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] (span 0.70 s, simultaneous speech {ovl['overlap_duration_s']:.2f} s)",
             "  Listening Cues & Objective Diagnostics:",
             f"    - Proxy spectral cosine: cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
             f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f} (gap={sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}).",
-            f"    - Focus on [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] in #6: two distinct pitches (122 Hz vs 232 Hz) collide simultaneously;",
-            "      single-speaker clustering can pick at most 1 speaker here, creating the irreducible DER miss floor (E05-17).",
+            f"    - Focus on [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s] in #6: A pauses at 1.10–1.14 s and B at 1.40–1.44 s.",
+            "      During simultaneous speech, a single-label system necessarily misses one speaker (E05-17).",
             "========================================================================",
         ]
     else:
@@ -422,8 +427,8 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             "",
             f"【A 组：ASR 信噪比退化与静音幻觉诱发 —— 共享增益 = {manifest['shared_group_gains']['asr_snr_halluc']:.4f}】",
             "  1. ch05_clean_speech_sim.wav        — 干净说话人 A 模拟语音（f0≈122 Hz，0.10–2.46 s 五音节）",
-            f"  2. ch05_noisy_snr5_sim.wav          — 叠加语音带巴布噪声，精确校准 SNR = {noisy['measured_snr_db']:.1f} dB",
-            f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + ~1.95 s 低电平房间工频嗡声（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
+            f"  2. ch05_noisy_snr5_sim.wav          — 叠加频谱整形噪声，全段 SNR = {noisy['measured_snr_db']:.1f} dB",
+            f"  3. ch05_silence_halluc_trigger.wav  — 0.08–0.56 s 短语音 + 2.00 s 低电平房间工频嗡声（尾段 {halluc['silence_tail_rms_dbfs']:.2f} dBFS）",
             "  听辨要点：",
             "    - 固定音量对比 #1 与 #2：关注语音带噪声如何掩蔽辅音起音爆发与高共振峰。",
             "    - 细听 #3 的 0.60 s 之后：持续 60/120 Hz 微弱嗡声容易诱发 AED 静音幻觉（对应 E05-08 注意力探针与正交投影）。",
@@ -432,11 +437,11 @@ def format_listening_guide(output_dir: Path = AUDIO_DIR, *, lang: str = "zh") ->
             "  4. ch05_speaker_a_ref.wav           — 说话人 A 注册参考（低基频 f0≈122 Hz，共振峰缩放 0.95x）",
             "  5. ch05_speaker_b_ref.wav           — 说话人 B 注册参考（高基频 f0≈232 Hz，共振峰缩放 1.24x）",
             f"  6. ch05_overlap_two_talkers.wav     — 双人重叠混合：A [0.08–1.62 s] + B [0.92–2.46 s]",
-            f"                                        中段重叠窗口 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]（持续 {ovl['overlap_duration_s']:.2f} s）",
+            f"                                        中段重叠窗口 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]（跨度 0.70 s，同时发声 {ovl['overlap_duration_s']:.2f} s）",
             "  听辨要点与客观诊断：",
             f"    - 谱包络声纹余弦：cos(A_clean, A_ref)={sv['cos_clean_a_vs_ref_a']:.4f} vs"
             f" cos(A_clean, B_ref)={sv['cos_clean_a_vs_ref_b']:.4f}（分离间隔 {sv['cos_clean_a_vs_ref_a'] - sv['cos_clean_a_vs_ref_b']:.4f}）。",
-            f"    - 重点听 #6 的 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]：122 Hz 与 232 Hz 双声部同时发声，",
+            f"    - 重点听 #6 的 [{ovl_w[0]:.2f}–{ovl_w[1]:.2f} s]：A 在 1.10～1.14 s 停顿，B 在 1.40～1.44 s 停顿。",
             "      传统单人聚类每帧只能指派 1 人，必然产生不可突破的 DER 漏检地板（对应 E05-16 / E05-17）。",
             "========================================================================",
         ]

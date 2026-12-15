@@ -27,6 +27,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.core.math_foundations import istft_1d, stft_1d
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
@@ -37,6 +39,7 @@ from codes.chapters.ch00.io_contracts import (
 )
 from codes.chapters.ch02.core.stft_mel import griffin_lim, mel_inversion_probe
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 SAMPLE_RATE = 16000
 N_FFT = 400
@@ -189,6 +192,7 @@ def build_expected_assets() -> tuple[dict[str, bytes], dict]:
             "description": desc,
         })
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch02",
         "sample_rate": SAMPLE_RATE,

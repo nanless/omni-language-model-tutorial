@@ -1,4 +1,13 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch19/core/clinical_stutter_respiratory.py": "ecc7407e800a02f8264d9b259f07901311cbb98b1af1203bef7cd90e2871b0c7",
+    "codes/chapters/ch19/core/neuro_bio_industrial.py": "de689e8fc57257f35d95e3ed40180bfb8671f079d091e718c33d0fa069075834",
+    "codes/chapters/ch19/core/tonal_clinical_bio_toy.py": "2b4158ed10ec33fedd00cf0e3a72497c31255cffe95b869fbc898a9bc2a8f016",
+    "codes/chapters/ch19/core/tonal_codeswitch.py": "e368c433d8a2a4c6b3df5bd93ea8c4c671a26d59c7f1baf7c8674d15f0292f41",
+    "codes/chapters/ch19/examples/generate_ch19_audio.py": "796aaed5908f86875ddac1c44208337fa56f78eaf70f94029e670f66be8944c0"
+  },
   "schema_version": "1.0",
   "chapter": "ch19",
   "generator": "codes/chapters/ch19/examples/generate_ch19_audio.py",
@@ -19,8 +28,8 @@
     "birdsong_clean_gt4khz_ratio": 0.9585,
     "birdsong_aliased_gt4khz_ratio": 0.0,
     "bearing_bpfo_hz": 107.325,
-    "bearing_healthy_bpfo_snr_db": 7.053,
-    "bearing_fault_bpfo_snr_db": 37.989
+    "bearing_healthy_bpfo_snr_db": 7.057,
+    "bearing_fault_bpfo_snr_db": 37.99
   },
   "files": [
     {
@@ -124,7 +133,7 @@
       "peak_dbfs": -11.911,
       "bytes": 81964,
       "sha256": "667a4742e88001444b440e019cd6042817679555686018583d710b66f413a9a9",
-      "description": "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, ear-safe RMS balance; non-clinical)",
+      "description": "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, whole-clip RMS gap; non-clinical)",
       "wheeze_fundamental_hz": 450.0,
       "excess_kurtosis": -0.452,
       "tonal_peak_to_median_db": 75.659
@@ -141,7 +150,7 @@
       "rms_dbfs": -9.288,
       "peak_dbfs": -2.147,
       "bytes": 81964,
-      "sha256": "3437f64c0f2bc464789b90aab167cb70f01b2655aa7442535cf3dd6ec1958dd5",
+      "sha256": "33adcedc008b1569bee4893e513c6c4023d5d0cef37c4e79ee95cc94ce40177f",
       "description": "16 kHz high-frequency birdsong FM chirp sequence sweeping 3.0-7.5 kHz with vibrato",
       "energy_above_4khz_ratio": 0.9585
     },
@@ -157,7 +166,7 @@
       "rms_dbfs": -9.343,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "68b175ae9f561c2c08eee784a43993787a66da494f365fdcbcce1af18318e79b",
+      "sha256": "7a22b34bd89a886cfc8aefbf6aea59b8a98c8559f299364db56b70ae0550bb13",
       "description": "Same birdsong chirps decimated to 8 kHz without anti-aliasing filter (4.0-7.5 kHz folded below 4 kHz)",
       "energy_above_4khz_ratio": 0.0
     },
@@ -170,13 +179,13 @@
       "n_samples": 40960,
       "duration_s": 2.56,
       "export_gain": 0.584741,
-      "rms_dbfs": -17.858,
+      "rms_dbfs": -17.891,
       "peak_dbfs": -7.883,
       "bytes": 81964,
-      "sha256": "0441363538360999404f606e72d2bb412df78f8d58b547cb8aa513d9215e6ce5",
+      "sha256": "ebef204103d88cd907164ffcb11d5bd86d58ba6f1a260b01dd33eb683b14a07f",
       "description": "Healthy rotating industrial bearing acoustic signature (30 Hz shaft harmonics + stationary floor)",
-      "bpfo_1x_snr_db": 7.053,
-      "excess_kurtosis": -0.471
+      "bpfo_1x_snr_db": 7.057,
+      "excess_kurtosis": -0.451
     },
     {
       "filename": "ch19_bearing_fault_bpfo.wav",
@@ -187,14 +196,14 @@
       "n_samples": 40960,
       "duration_s": 2.56,
       "export_gain": 0.584741,
-      "rms_dbfs": -16.158,
+      "rms_dbfs": -16.196,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "82b8f58f2ea007e2bcd83acceee7b391a63e496705235ee0873670d51ef6f1ca",
+      "sha256": "cf8fc181701f6d1f614c6c3b1e670b73240838fdd65ae30036afe4cd6a8c1357",
       "description": "Outer-race faulty rotating bearing (107.325 Hz BPFO periodic strikes exciting 3.4 kHz housing resonance)",
       "bpfo_hz": 107.325,
-      "bpfo_1x_snr_db": 37.989,
-      "excess_kurtosis": 1.14
+      "bpfo_1x_snr_db": 37.99,
+      "excess_kurtosis": 1.172
     }
   ]
 }

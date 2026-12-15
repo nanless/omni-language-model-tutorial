@@ -1,11 +1,19 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch05/core/ctc_rnnt_beam.py": "72dd813d31cc51368fa8b2e8152cb3ed8a7235cff3c2bbedf63873b73496dc91",
+    "codes/chapters/ch05/core/s2st_waitk_diarize.py": "6534a391c0c1a8407bed3105206fdf97ee6bc227955c20647a8fd17b5733828d",
+    "codes/chapters/ch05/examples/generate_ch05_audio.py": "b4327925db09b005f7885b864c78d81afc223e4e5247e6feaef771ec0a5b03c6"
+  },
   "schema_version": "1.0",
   "chapter": "ch05",
   "generator": "codes/chapters/ch05/examples/generate_ch05_audio.py",
   "seed": 202605,
   "sample_rate": 16000,
   "shared_group_gains": {
-    "asr_snr_halluc": 0.931578,
+    "asr_snr_halluc": 0.930794,
     "speaker_overlap_diarize": 1.133333
   },
   "speaker_verification_diagnostics": {
@@ -22,11 +30,11 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.931578,
-      "rms_dbfs": -16.068,
-      "peak_dbfs": -3.114,
+      "export_gain": 0.930794,
+      "rms_dbfs": -16.076,
+      "peak_dbfs": -3.122,
       "bytes": 81964,
-      "sha256": "254153bb8f6bedf3c24282f28670052a95d727f5fcc203418fbc12411800c393",
+      "sha256": "42d7eeaf2949ee237dcbdc738234c19440cafe3010d3cf73702efa5b2d3164b2",
       "description": "16 kHz clean syllabic formant speech simulation (Speaker A, f0~122 Hz)"
     },
     {
@@ -37,12 +45,12 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.931578,
-      "rms_dbfs": -14.854,
+      "export_gain": 0.930794,
+      "rms_dbfs": -14.861,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "7baa4fa448ef89552a9352e7482e783d2bbec8b6255e018078f734e7ea6e60aa",
-      "description": "Speaker A speech corrupted with band-shaped babble noise at exact 5.0 dB SNR",
+      "sha256": "9de6c43be54e43e7203e1e70a3390960927e0e3ba1e79b82c2cfcba97210a025",
+      "description": "Speaker A speech corrupted with band-shaped babble noise at 5.0 dB whole-clip SNR",
       "target_snr_db": 5.0,
       "measured_snr_db": 5.0
     },
@@ -54,13 +62,13 @@
       "sample_width_bytes": 2,
       "n_samples": 40960,
       "duration_s": 2.56,
-      "export_gain": 0.931578,
-      "rms_dbfs": -22.884,
-      "peak_dbfs": -3.046,
+      "export_gain": 0.930794,
+      "rms_dbfs": -22.892,
+      "peak_dbfs": -3.053,
       "bytes": 81964,
-      "sha256": "863c85ae383727fbd7431963a7ce451cede79a5ca6bc97d9eea615ecf3031aaf",
-      "description": "0.55 s speech onset followed by ~1.95 s low-level room hum (AED silence-hallucination trigger)",
-      "silence_tail_rms_dbfs": -49.27
+      "sha256": "3db0b8375b2b3e0a919490983e6a93540442be3a316f0cc25178b0661ac9ab1d",
+      "description": "0.48 s speech at 0.08-0.56 s followed by 2.00 s of low-level room hum (AED silence-hallucination trigger)",
+      "silence_tail_rms_dbfs": -49.306
     },
     {
       "filename": "ch05_speaker_a_ref.wav",
@@ -105,12 +113,13 @@
       "peak_dbfs": -2.687,
       "bytes": 81964,
       "sha256": "ca897c349643c538f483fc1e5d5db2492cf58f064c28ce25ba154666bfca9751",
-      "description": "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s central overlap)",
+      "description": "Two-talker cocktail-party mixture (Speaker A [0.08-1.62s] + Speaker B [0.92-2.46s], 0.70 s span, 0.62 s simultaneous speech)",
       "overlap_window_s": [
         0.92,
         1.62
       ],
-      "overlap_duration_s": 0.7
+      "overlap_window_duration_s": 0.7,
+      "overlap_duration_s": 0.62
     }
   ]
 }

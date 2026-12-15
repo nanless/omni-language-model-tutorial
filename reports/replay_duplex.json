@@ -1,11 +1,11 @@
 {
   "browser": {
     "status": "matched",
-    "recorded_utc": "2026-12-13T03:27:46+00:00",
+    "recorded_utc": "2026-12-15T17:05:17+00:00",
     "host": "Darwin",
     "device": "none",
     "route": "OfflineAudioContext",
-    "version": "Chrome/158.0.8127.108",
+    "version": "Chrome/159.0.8154.59",
     "driver_sha256": "bcdafb5f4ac0e52783b05cd5fc565ae0b95651d4ef3f8bff216c90b91ec0dfde",
     "clock": "rendered PCM frames",
     "sample_rate_hz": 16000,

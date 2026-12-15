@@ -27,6 +27,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -35,6 +37,7 @@ from codes.chapters.ch00.io_contracts import (
     write_json_report,
 )
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 SAMPLE_RATE = 16000
 DURATION_S = 2.4
@@ -170,7 +173,7 @@ def synthesize_all_tracks() -> dict[str, np.ndarray]:
         t_loc = np.arange(e_idx - s_idx, dtype=np.float64) / SAMPLE_RATE
         sc_alarm[s_idx:e_idx] += 0.44 * _synth_alarm_burst(t_loc)
     sig_alarm_voice = _fade_edges(sc_voice + sc_alarm)
-    sig_alarm_voice *= 0.92 / max(float(np.max(np.abs(sig_alarm_voice))), 1e-12)
+    # Keep scene amplitudes in the original synthesis scale before the common export gain.
 
     # 5. Scene: Rain ambience + Resonant Chimes
     white = rng.standard_normal(N_SAMPLES)
@@ -188,7 +191,7 @@ def synthesize_all_tracks() -> dict[str, np.ndarray]:
         t_loc = np.arange(e_idx - s_idx, dtype=np.float64) / SAMPLE_RATE
         chimes[s_idx:e_idx] += 0.64 * _synth_chime_strike(t_loc, base_hz=f_note)
     sig_rain_chime = _fade_edges(rain + chimes)
-    sig_rain_chime *= 0.88 / max(float(np.max(np.abs(sig_rain_chime))), 1e-12)
+
 
     # 6. Temporal Order Diagnostic: Half 1 = A (Alarm) -> B (Chime); Half 2 = B (Chime) -> A (Alarm)
     half = N_SAMPLES // 2  # 19200 samples = 1.2 s each
@@ -264,6 +267,7 @@ def build_expected_assets() -> tuple[dict[str, bytes], dict]:
             "description": desc,
         })
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch07",
         "sample_rate": SAMPLE_RATE,

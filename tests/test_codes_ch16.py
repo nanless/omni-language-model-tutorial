@@ -38,6 +38,7 @@ from codes.chapters.ch16.examples.generate_ch16_audio import (
     MANIFEST_NAME,
     SAMPLE_RATE,
     check_audio,
+    quantization_controls,
 )
 
 
@@ -273,7 +274,21 @@ class TestChapter15ExperimentsAndAudio(unittest.TestCase):
         # Exposure-bias drift compounds from early half to late half; sigma-VAE prevents late collapse
         self.assertGreater(mel_rmse(wav_ref[half:], wav_drift[half:]), mel_rmse(wav_ref[:half], wav_drift[:half]) * 1.5)
         self.assertGreater(mel_rmse(wav_ref[half:], wav_drift[half:]), mel_rmse(wav_ref[half:], wav_sigma[half:]) * 5.0)
-        # Coarse low-bitrate discrete VQ buzz is far worse than stabilized continuous latent trajectory
+        # The published contrast combines coarse codes with explicit high harmonics.
+        # Measure their separate effects independently in the Fourier domain.
+        controls = quantization_controls()
+        def upper_band_share(x):
+            power = np.abs(np.fft.rfft(x)) ** 2
+            power[1:-1] *= 2
+            return power[np.fft.rfftfreq(len(x), 1 / SAMPLE_RATE) > 4000].sum() / power.sum()
+
+        self.assertLess(upper_band_share(controls["coarse_only"]), 0.001)
+        self.assertGreater(upper_band_share(controls["buzz_only"]), 0.03)
+        self.assertGreater(upper_band_share(wav_buzz), 0.03)
+        gain, = gains
+        for name, raw in controls.items():
+            recorded = manifest["diagnostics"]["quantization_controls_log_mel_rmse"][name]
+            self.assertAlmostEqual(mel_rmse(controls["reference"] * gain, raw * gain), recorded, places=4)
         self.assertGreater(mel_rmse(wav_ref, wav_buzz), mel_rmse(wav_ref, wav_sigma) * 4.0)
         # 8-step discrete diffusion refinement strictly beats 2-step unmasking
         self.assertLess(mel_rmse(wav_ref, wav_d8), mel_rmse(wav_ref, wav_d2) * 0.75)

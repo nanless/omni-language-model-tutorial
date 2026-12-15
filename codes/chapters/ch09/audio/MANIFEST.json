@@ -1,4 +1,9 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch09/examples/generate_ch09_audio.py": "9eafade0a3764a676a8c11766817eb5a8dcecb411dfb4de78cdff1ff0004c9af"
+  },
   "schema_version": "1.0",
   "chapter": "ch09",
   "generator": "codes/chapters/ch09/examples/generate_ch09_audio.py",

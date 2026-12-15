@@ -23,6 +23,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -38,6 +40,7 @@ SEED = 202604
 SYLLABLE_ONSETS_S = (0.16, 0.76, 1.36, 1.96)
 FRAME_MISALIGNMENT_MS = 80.0  # Exact 1-frame shift at 12.5 Hz Mimi codec rate
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -293,6 +296,7 @@ def synthesize_all_ch04_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch04",
         "generator": "codes/chapters/ch04/examples/generate_ch04_audio.py",

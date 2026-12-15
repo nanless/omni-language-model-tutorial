@@ -1,4 +1,12 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch13/core/consistency_pruning_toy.py": "14ea5630b33782fb56d2b4fb51f58808bd41977154a371c9798287a6dfa8fe4c",
+    "codes/chapters/ch13/core/hetero_quantization.py": "d0d3a5845735070d9975e6754463cd4db1e00c5993a5bac97ad593ca5a5a94d5",
+    "codes/chapters/ch13/examples/generate_ch13_audio.py": "94b573de99e8b6e06a1eeed449fe43ff44f4673475b4bc351d7ce7ada8fb1206"
+  },
   "schema_version": "1.0",
   "chapter": "ch13",
   "generator": "codes/chapters/ch13/examples/generate_ch13_audio.py",
@@ -78,10 +86,10 @@
       "n_samples": 40960,
       "duration_s": 2.56,
       "export_gain": 0.989205,
-      "rms_dbfs": -15.58,
+      "rms_dbfs": -15.586,
       "peak_dbfs": -1.625,
       "bytes": 81964,
-      "sha256": "dcd446bf513e2ae0dbf88e087b0825e909ef0edefba083a1d5b5dae599a5dc06",
+      "sha256": "1a49241ae685cb86d42783704150c89972be463fb6c2a51ea81521b77fc99189",
       "description": "Audio encoder W4A8 on 8 dB SNR fricative-rich speech preserving 4.6-5.9 kHz sibilant envelope",
       "si_sdr_db": 24.03,
       "fricative_err_db": -15.94
@@ -95,10 +103,10 @@
       "n_samples": 40960,
       "duration_s": 2.56,
       "export_gain": 0.989205,
-      "rms_dbfs": -15.807,
+      "rms_dbfs": -15.809,
       "peak_dbfs": -1.412,
       "bytes": 81964,
-      "sha256": "4d79e2c04cb86079429768a4df423ffb325292b109dab0dac5025b17d34dfc9e",
+      "sha256": "9fb24c8d5d7aab18ab220e64b03a1b84e3cf70fd9b7fec47c3644142befff151",
       "description": "Audio encoder W4A4 (4-bit activations) on same clip exhibiting sibilant smearing & quantization hiss",
       "si_sdr_db": 8.86,
       "fricative_err_db": -1.01

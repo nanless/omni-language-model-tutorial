@@ -130,7 +130,7 @@ Every single one of the **18/18** audio generators supports both zero-write read
 | **`ch04/audio/`** | **2** | `ch04/examples/generate_ch04_audio.py` (`--check` / `--guide`) | **New multi-stream alignment contrast**: `ch04_multistream_aligned.wav` (`q=1` & `q=2..8` 0 ms fused) vs. `ch04_multistream_misaligned.wav` (`+80 ms` 1-Mimi-frame shift causing ghost double-echo metallic smearing) |
 | `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py` (`--check` / `--guide`) | Clean speech, 5 dB SNR over the whole clip, silence hallucination trigger, speakers A/B, double-talk overlap mix |
 | `ch06/audio/` | **6** | `ch06/examples/generate_ch06_audio.py` (`--check` / `--guide`) | Neutral, bright high-$f_0$, and slow low prosody; CFG `w=1` under-guided, `w=3` balanced, `w=8` formant overshoot |
-| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py` (`--check` / `--guide`) | Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes (separately set peaks preclude loudness comparisons), temporal order `A->B` vs. `B->A` |
+| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py` (`--check` / `--guide`) | Excited/calm/hesitant paralinguistics, alarm+voice and rain+chimes scenes (same export gain, no peak matching), temporal order `A->B` vs. `B->A` |
 | `ch08/audio/` | **6** | `ch08/examples/generate_ch08_audio.py` (`--check` / `--guide`) | Chord target + percussion residual → mixture → SAM Audio separated target; AV in-sync vs. 120 ms lag |
 | **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py` (`--check` / `--guide`) | **Synthetic examples.** The generator adds interference to a clean reference and sets two pitch contours independently, without recursive training.  `ch09_wild_noisy_bgm_clipped.wav` (2.88 dB SNR + 60 Hz hum + 2.71% clipping) vs. `ch09_emilia_cleaned_speech.wav` (clean reference); `ch09_collapse_gen0_natural_prosody.wav` (standard deviation of $f_0$ at 33.57 Hz) vs. `ch09_collapse_gen8_monotone.wav` (simulated monotone standard deviation of 1.44 Hz, variance down 99.82%) |
 | **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py` (`--check` / `--guide`) | **Synthetic contrasts.** The generator sets the pitch trajectories and inserts stutters. The values describe the control trajectories and cannot establish a difference between training algorithms.  `ch10_wer_reward_hacking_robotic.wav` (3.20 s flat 142 Hz + 240 ms robotic pauses) vs. `ch10_prosody_kl_guarded_natural.wav` (2.20 s natural prosody); `ch10_grpo_collapse_high_temp_jitter.wav` (63.31 Hz frame jump + stutter) vs. `ch10_gspo_aligned_smooth_speech.wav` (3.50 Hz smooth pitch) |
@@ -236,13 +236,13 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 ### 6.1 Shared Export Gain & Five Iron Laws of `io_contracts.py`
 
-Start with `codes/chapters/ch00/examples/generate_ch00_audio.py` and [`io_contracts.py`](../io_contracts.py). Chapter 0 records input file digests. The checks below distinguish its format from those used by the other chapters.
+Chapter 0 lists inputs explicitly. The other 17 suites use [audio_inputs.py](../../audio_inputs.py) to follow explicit local module imports and their dependencies. [io_contracts.py](../io_contracts.py) provides file checks.
 
-1. **Group gain.** WAVs in a group share an export multiplier. Check for earlier level adjustments, such as the two independently scaled Chapter 7 scenes. Chapter 0 applies 20 ms squared-sine fades. Inspect other chapters’ endpoints separately.
+1. **Group gain.** WAVs in a group share an export multiplier. Both Chapter 7 scene mixes use 0.55. Generators apply 20 ms squared-sine fades where needed to limit endpoint jumps.
 2. **PCM16 encoding.** Chapter 0 uses `np.rint(scaled * 32768.0)` and clips to `[-32768, 32767]`. The other 17 suites round after scaling by 32767. All write signed little-endian PCM16. Use the appropriate multiplier for byte comparisons.
 3. **Safe playback markup**: All HTML `<audio>` players disable autoplay and display a volume safety notice by default.
 4. **Six filesystem & JSON contracts in `io_contracts.py`**: `validate_parent_chain` blocks path traversal and symlinks; `validate_asset_directory` enforces exact directory membership; `strict_json_loads` rejects duplicate keys and `NaN`/`Infinity`; `same_metadata` verifies recursive type/value equality; `validate_report_destination` and `write_json_report` publish atomically via same-directory temp files plus `os.replace`.
-5. **Read-only checks.** All 18 generators support `--check` to reproduce WAVs in memory and compare manifests and on-disk bytes. Only Chapter 0 includes `generator_inputs` with SHA-256 digests for the generator, math kernel and I/O module. Matching output in the other 17 suites cannot prove source identity.
+5. **Read-only checks.** All 18 generators support `--check` to reproduce WAVs in memory and compare manifests and on-disk bytes. Each manifest records SHA-256 digests in `generator_inputs`. Review input changes and update the affected manifest even when the WAV bytes remain identical.
 
 ### 6.2 Non-Circular Unit Tests & Portable CI Gate Commands
 

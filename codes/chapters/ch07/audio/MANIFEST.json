@@ -1,4 +1,9 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch07/examples/generate_ch07_audio.py": "196264a8387c7b15dac2ecac00104820c064a753337fd1b171bdc7e51b69a638"
+  },
   "schema_version": "1.0",
   "chapter": "ch07",
   "sample_rate": 16000,
@@ -35,20 +40,20 @@
     },
     {
       "filename": "ch07_scene_alarm_plus_voice.wav",
-      "sha256": "7bbc05dc8660558ea3140e7d0cd1112c2b7dcf852f346d3a2581acd113ff2b8f",
+      "sha256": "78ddf43dd049987f8ecfdd3de4237f25c6b27cb72f6b08669e8be4370b0301d1",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -20.427,
-      "peak_dbfs": -5.917,
+      "rms_dbfs": -20.843,
+      "peak_dbfs": -6.333,
       "description": "复调声学场景一：人声元音流叠加高频脉冲警报声"
     },
     {
       "filename": "ch07_scene_rain_plus_chime.wav",
-      "sha256": "9dc8a7d45d29f3c18c3f6cb49fe93ba0f4e7c25021d8fd18384e0faaea2c28bd",
+      "sha256": "855d7ba7b97c49652df5a654fd452101bd1fbc635728f98ab785018fa5b9ea26",
       "n_samples": 38400,
       "duration_s": 2.4,
-      "rms_dbfs": -20.119,
-      "peak_dbfs": -6.303,
+      "rms_dbfs": -23.324,
+      "peak_dbfs": -9.508,
       "description": "复调声学场景二：宽带雨声背景叠加谐波衰减风铃声"
     },
     {

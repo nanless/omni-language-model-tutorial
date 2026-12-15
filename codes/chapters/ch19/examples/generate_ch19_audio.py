@@ -19,6 +19,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -38,6 +40,7 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202618
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -368,8 +371,8 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
     # Group D: Bioacoustic birdsong 3.0-7.5 kHz FM chirp vs 8 kHz Nyquist-aliased foldover
     bird_clean, bird_aliased = synthesize_birdsong_and_aliased_pair(N_SAMPLES, SAMPLE_RATE)
     group_d_raw = {
-        "ch19_birdsong_fm_chirp.wav": bird_clean,
-        "ch19_birdsong_aliased_8k.wav": bird_aliased,
+        "ch19_birdsong_fm_chirp.wav": fade_edges(bird_clean, SAMPLE_RATE),
+        "ch19_birdsong_aliased_8k.wav": fade_edges(bird_aliased, SAMPLE_RATE),
     }
     gain_d = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_d_raw.values()), 1e-12), 6)
     group_d = {k: v * gain_d for k, v in group_d_raw.items()}
@@ -383,8 +386,8 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         N_SAMPLES, SAMPLE_RATE, shaft_hz=30.0, bpfo_hz=bpfo, resonance_hz=3400.0, fault_severity=0.72, seed=SEED + 5
     )
     group_e_raw = {
-        "ch19_bearing_healthy.wav": bear_healthy,
-        "ch19_bearing_fault_bpfo.wav": bear_fault,
+        "ch19_bearing_healthy.wav": fade_edges(bear_healthy, SAMPLE_RATE),
+        "ch19_bearing_fault_bpfo.wav": fade_edges(bear_fault, SAMPLE_RATE),
     }
     gain_e = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_e_raw.values()), 1e-12), 6)
     group_e = {k: v * gain_e for k, v in group_e_raw.items()}
@@ -427,7 +430,7 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         "ch19_respiratory_wheeze.wav": (
             "clinical_respiratory",
             gain_c,
-            "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, ear-safe RMS balance; non-clinical)",
+            "Synthetic expiratory wheeze acoustic mechanism demo (continuous ~450 Hz monophonic airway oscillation, whole-clip RMS gap; non-clinical)",
         ),
         "ch19_birdsong_fm_chirp.wav": (
             "bioacoustic_highfreq",
@@ -503,6 +506,7 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch19",
         "generator": "codes/chapters/ch19/examples/generate_ch19_audio.py",
@@ -586,13 +590,14 @@ def format_listening_guide() -> str:
             "[Group C: Clinical Respiratory Dry Cough vs. Expiratory Wheeze (Non-Clinical Mechanism Demo)]",
             "  Files: ch19_respiratory_dry_cough.wav -> ch19_respiratory_wheeze.wav",
             "  1. Play ch19_respiratory_dry_cough.wav (three crisp explosive bursts at 0.14, 0.90, and 1.66 s) then ch19_respiratory_wheeze.wav (continuous breath across 0.16-2.40 s) at identical gain.",
-            "  2. Contrast the sharp broadband air blasts of the dry cough against the smooth, continuous ~450 Hz musical whistling tone of the expiratory wheeze (ear-safe RMS balance <= 7 dB).",
+            "  2. Contrast the sharp broadband air blasts of the dry cough against the smooth, continuous ~450 Hz musical whistling tone of the expiratory wheeze (whole-clip RMS gap <= 7 dB).",
             "  3. Time-domain impulsiveness (kurtosis) and narrowband spectral tonality separate respiratory events cleanly, yet real clinical deployment must de-confound microphone/device shortcuts.",
             "",
             "[Group D: High-Frequency Birdsong FM Chirp vs. 8 kHz Aliasing]",
             "  Files: ch19_birdsong_fm_chirp.wav -> ch19_birdsong_aliased_8k.wav",
             "  1. Play ch19_birdsong_fm_chirp.wav then ch19_birdsong_aliased_8k.wav across the four chirps at 0.12, 0.76, 1.40, and 2.04 s.",
-            "  2. Listen for the sparkling 3.0-7.5 kHz whistles collapsing into lower, inverted phantom sweeps below 4 kHz when naively sampled at 8 kHz.",
+            "  2. The first chirp rises through 4 kHz, then folds downward at 8 kHz sampling. The second chirp starts high and sweeps downward.",
+            "     The reported high-band share uses one Hann window over the entire clip and bins at or above 4 kHz.",
             "  3. Speech-centric 8-16 kHz front-ends and coarse high-frequency Mel bins alias or smear bioacoustic calls, motivating wideband high-resolution spectral encoders (Perch 2.0).",
             "",
             "[Group E: Industrial Bearing Healthy vs. Outer-Race BPFO Fault]",

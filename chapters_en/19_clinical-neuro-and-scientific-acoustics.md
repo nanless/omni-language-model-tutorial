@@ -402,10 +402,10 @@ Adapting with 16 target-normal clips restores Mahalanobis $\mathrm{pAUC}_{0.1}$ 
 >
 > | Audio File | Group & Shared Gain | RMS / Peak (dBFS) | Key Timestamps, Quantitative Cues & Auditory Notes |
 > |---|---|---|---|
-> | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) | Axis 4 Bio (`0.9122`) | $-9.29$ / $-2.15$ | Four crisp avian FM chirps (`3.0–7.5 kHz`) at `0.12 / 0.76 / 1.40 / 2.04 s`, with **$95.85\%$** energy above $4\ \mathrm{kHz}$ |
+> | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) | Axis 4 Bio (`0.9122`) | $-9.29$ / $-2.15$ | Four crisp avian FM chirps (`3.0–7.5 kHz`) at `0.12 / 0.76 / 1.40 / 2.04 s`, with a full-clip Hann window giving **$95.85\%$** energy at or above $4\ \mathrm{kHz}$ |
 > | [`ch19_birdsong_aliased_8k.wav`](../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav) | Axis 4 Bio (`0.9122`) | $-9.34$ / $-1.41$ | Downsampled to $8\ \mathrm{kHz}$ without anti-aliasing at identical timestamps: energy above $4\ \mathrm{kHz}$ hits $0.0\%$, folding bright upward chirps into low downward ghosts |
-> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) | Axis 4 Bearing (`0.5847`) | $-17.86$ / $-7.88$ | Across `0.00–2.56 s`: smooth $30\ \mathrm{Hz}$ shaft harmonics and steady floor; envelope BPFO SNR $7.05\ \mathrm{dB}$, excess kurtosis $-0.47$ |
-> | [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | Axis 4 Bearing (`0.5847`) | $-16.16$ / $-1.41$ | Across `0.00–2.56 s`: metallic periodic ticking ($107.325\ \mathrm{Hz}$ ringing $3.4\ \mathrm{kHz}$ resonance); envelope BPFO SNR jumps to **$37.99\ \mathrm{dB}$** |
+> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) | Axis 4 Bearing (`0.5847`) | $-17.89$ / $-7.88$ | Across `0.00–2.56 s`: smooth $30\ \mathrm{Hz}$ shaft harmonics and steady floor; envelope BPFO SNR $7.06\ \mathrm{dB}$, excess kurtosis $-0.45$ |
+> | [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | Axis 4 Bearing (`0.5847`) | $-16.20$ / $-1.41$ | Across `0.00–2.56 s`: metallic periodic ticking ($107.325\ \mathrm{Hz}$ ringing $3.4\ \mathrm{kHz}$ resonance); envelope BPFO SNR jumps to **$37.99\ \mathrm{dB}$** |
 >
 > **Listening check.** Compare the original with the 8 kHz aliased version. The first chirp starts at `0.12 s` and sweeps upward. Its aliased peak rises and then falls after crossing 4 kHz. The second chirp starts at `0.76 s` and originally sweeps downward. In the bearing pair, listen for short impulses over the low hum.
 

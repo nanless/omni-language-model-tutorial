@@ -1,4 +1,10 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch06/core/tts_flow_g2p.py": "7dd56ea733261a8d6c688483e2297fc4440fc1ed3ff052ffdcc6df88ad2d8c1c",
+    "codes/chapters/ch06/examples/generate_ch06_audio.py": "fd8115ef0155282d325675805e0aedc5a6f5e54db3256b1e3af558b47e7ef75f"
+  },
   "schema_version": "1.0",
   "chapter": "ch06",
   "generator": "codes/chapters/ch06/examples/generate_ch06_audio.py",

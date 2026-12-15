@@ -28,6 +28,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.core.math_foundations import log_mel_spectrogram
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
@@ -47,6 +49,7 @@ LATENT_FPS = 25  # 40 ms frame rate (64 frames across 2.56 s)
 N_FRAMES = int(round(DURATION_S * LATENT_FPS))  # 64
 SEED = 202615
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -163,7 +166,7 @@ def _render_waveform_from_latent(
     return np.tanh(sig * 0.38)
 
 
-def _log_mel_rmse_db(ref: np.ndarray, test: np.ndarray) -> float:
+def _log_mel_rmse(ref: np.ndarray, test: np.ndarray) -> float:
     lm_ref = log_mel_spectrogram(ref, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
     lm_tst = log_mel_spectrogram(test, sample_rate=SAMPLE_RATE, n_fft=400, hop_length=160, n_mels=40)
     return float(np.sqrt(np.mean((lm_tst - lm_ref) ** 2)))
@@ -187,17 +190,26 @@ def _signal_stats(sig: np.ndarray) -> tuple[float, float]:
     return round(20.0 * math.log10(rms), 3), round(20.0 * math.log10(peak), 3)
 
 
+def quantization_controls() -> dict[str, np.ndarray]:
+    """Render a two-factor comparison from one latent trajectory and envelope."""
+    z_ref, token_path, env = _build_reference_latent_and_tokens()
+    coarse_ids = (token_path[::2] // 3) * 3
+    coarse = np.repeat(CLUSTER_CENTERS[coarse_ids], 2, axis=0)[:N_FRAMES]
+    return {
+        "reference": _render_waveform_from_latent(z_ref, env),
+        "coarse_only": _render_waveform_from_latent(coarse, env),
+        "buzz_only": _render_waveform_from_latent(z_ref, env, buzz_amount=0.65),
+        "coarse_plus_buzz": _render_waveform_from_latent(coarse, env, buzz_amount=0.65),
+    }
+
+
 def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 6 deterministic Chapter 16 WAVs + MANIFEST dict in memory."""
     z_ref, token_path, env = _build_reference_latent_and_tokens()
 
-    # 1. Clean reference vowel-formant phrase
-    wav_ref = _render_waveform_from_latent(z_ref, env, seed_offset=1)
-
-    # 2. Discrete low-bitrate quantization buzz: 12.5 Hz coarse 4-centroid single VQ
-    coarse_ids = (token_path[::2] // 3) * 3  # 4 coarse centroids held for 80 ms each
-    z_coarse = np.repeat(CLUSTER_CENTERS[coarse_ids], 2, axis=0)[:N_FRAMES]
-    wav_disc_buzz = _render_waveform_from_latent(z_coarse, env, buzz_amount=0.65, seed_offset=2)
+    controls = quantization_controls()
+    wav_ref = controls["reference"]
+    wav_disc_buzz = controls["coarse_plus_buzz"]
 
     # Standardize latent sequence for continuous AR rollout (sigma-VAE vs no sigma-VAE)
     z_mean = np.mean(z_ref, axis=0, keepdims=True)
@@ -287,18 +299,18 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
 
     ref_scaled = scaled_signals["ch16_ref_clean_phrase.wav"]
     mel_rmse = {
-        fname: round(_log_mel_rmse_db(ref_scaled, sig), 4)
+        fname: round(_log_mel_rmse(ref_scaled, sig), 4)
         for fname, sig in scaled_signals.items()
     }
     # Late-half (1.28..2.56 s) vs early-half (0..1.28 s) log-Mel RMSE for exposure-bias audit
     half = N_SAMPLES // 2
-    drift_early_rmse = round(_log_mel_rmse_db(ref_scaled[:half], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][:half]), 4)
-    drift_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][half:]), 4)
-    stab_late_rmse = round(_log_mel_rmse_db(ref_scaled[half:], scaled_signals["ch16_cont_ar_sigma_vae_stable.wav"][half:]), 4)
+    drift_early_rmse = round(_log_mel_rmse(ref_scaled[:half], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][:half]), 4)
+    drift_late_rmse = round(_log_mel_rmse(ref_scaled[half:], scaled_signals["ch16_cont_ar_drift_no_sigma.wav"][half:]), 4)
+    stab_late_rmse = round(_log_mel_rmse(ref_scaled[half:], scaled_signals["ch16_cont_ar_sigma_vae_stable.wav"][half:]), 4)
 
     descriptions = {
         "ch16_ref_clean_phrase.wav": "Clean 16 kHz 5-vowel formant reference phrase rendered from 25 Hz continuous latent trajectory",
-        "ch16_discrete_low_bitrate_buzz.wav": "Coarse 12.5 Hz single-codebook VQ (4 centroids) quantization buzz and staircase formant artifacts",
+        "ch16_discrete_low_bitrate_buzz.wav": "Four-centroid 12.5 Hz trajectory with added waveform rounding and harmonics 26 and 31",
         "ch16_cont_ar_drift_no_sigma.wav": "Open-loop continuous AR rollout without sigma-VAE (lambda_cl=1.07): compounding exposure-bias pitch/formant drift",
         "ch16_cont_ar_sigma_vae_stable.wav": "Open-loop continuous AR rollout stabilized by sigma-VAE noise injection (sigma=0.40, lambda_cl<1): locked formants",
         "ch16_discrete_diff_2step.wav": "2-step parallel absorbing-mask discrete diffusion decoding: premature simultaneous unmasking glitches",
@@ -347,6 +359,7 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch16",
         "generator": "codes/chapters/ch16/examples/generate_ch16_audio.py",
@@ -356,6 +369,10 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
             "paradigm_f_comparison": shared_gain,
         },
         "diagnostics": {
+            "quantization_controls_log_mel_rmse": {
+                key: round(_log_mel_rmse(ref_scaled, raw * shared_gain), 4)
+                for key, raw in controls.items()
+            },
             "no_sigma_lambda_cl": round(float(roll_no_sig["lambda_closed_loop"]), 4),
             "sigma_vae_lambda_cl": round(float(roll_sigma["lambda_closed_loop"]), 4),
             "drift_early_half_mel_rmse": drift_early_rmse,
@@ -412,14 +429,14 @@ def format_listening_guide() -> str:
             "[Pair A: Clean Continuous Reference vs. Low-Bitrate Discrete Single-VQ Buzz]",
             "  Files: ch16_ref_clean_phrase.wav -> ch16_discrete_low_bitrate_buzz.wav",
             "  1. Play ch16_ref_clean_phrase.wav first and then ch16_discrete_low_bitrate_buzz.wav at fixed volume, tracking the smooth 5-syllable vowel glide (/a/ -> /i/ -> /e/ -> /u/ -> /o/) across 0.08-2.48 s.",
-            "  2. Notice how the coarse 12.5 Hz 4-centroid VQ clip flattens smooth pitch/formant transitions into robotic staircases while adding harsh high-frequency metallic buzzing.",
-            "  3. This contrast illustrates why ultra-low-bitrate single-codebook discrete tokenizers hit a severe acoustic fidelity ceiling that continuous latent LMs (MELLE, VibeVoice, CALM) eliminate.",
+            "  2. The code changes only at slots 8, 16 and 25 of 32 (zero-based). The generator separately rounds amplitudes and adds harmonics 26 and 31.",
+            "  3. Compare quantization_controls() or the manifest. Coarse-only and buzz-only runs isolate each factor at the same export gain.",
             "",
             "[Pair B: Continuous AR Exposure-Bias Drift (No sigma-VAE) vs. sigma-VAE Stabilization]",
             "  Files: ch16_cont_ar_drift_no_sigma.wav -> ch16_cont_ar_sigma_vae_stable.wav (ref: ch16_ref_clean_phrase.wav)",
             "  1. Play ch16_cont_ar_drift_no_sigma.wav and focus specifically on how syllables 1-2 [0.08-1.02 s] compare against syllables 4-5 [1.58-2.48 s], then immediately play ch16_cont_ar_sigma_vae_stable.wav.",
             "  2. Without sigma-VAE noise injection (lambda_cl > 1), the early syllables start reasonable but the late half snowballs into severe pitch warp and metallic off-manifold roughness, whereas ch16_cont_ar_sigma_vae_stable.wav stays cleanly locked to the reference through the final syllable.",
-            "  3. Injecting fixed-variance training noise contracts the closed-loop error eigenvalue below 1 (Lyapunov stability), making 90-minute continuous latent rollouts possible without compounding drift.",
+            "  3. This simulation changes both feedback and added roughness. It does not measure the duration a trained model can generate.",
             "",
             "[Pair C: Absorbing-Mask Discrete Diffusion — 2-Step Coarse vs. 8-Step Iterative Refinement]",
             "  Files: ch16_discrete_diff_2step.wav -> ch16_discrete_diff_8step.wav (ref: ch16_ref_clean_phrase.wav)",

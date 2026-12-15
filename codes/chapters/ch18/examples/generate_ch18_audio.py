@@ -19,6 +19,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -32,6 +34,7 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202617
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -272,8 +275,8 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
     estop_raw, estop_snr_db = _synthesize_voiceguard_estop(N_SAMPLES, SAMPLE_RATE, rng, target_active_snr_db=3.0)
 
     group_b_raw = {
-        "ch18_robot_contact_slip_impact.wav": contact_raw,
-        "ch18_voiceguard_estop_workshop.wav": estop_raw,
+        "ch18_robot_contact_slip_impact.wav": fade_edges(contact_raw, SAMPLE_RATE),
+        "ch18_voiceguard_estop_workshop.wav": fade_edges(estop_raw, SAMPLE_RATE),
     }
     gain_b = round(0.85 / max(max(float(np.max(np.abs(s))) for s in group_b_raw.values()), 1e-12), 6)
     group_b = {k: v * gain_b for k, v in group_b_raw.items()}
@@ -356,6 +359,7 @@ def synthesize_all_ch18_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch18",
         "generator": "codes/chapters/ch18/examples/generate_ch18_audio.py",
@@ -425,7 +429,7 @@ def format_listening_guide() -> str:
             "  Files: ch18_robot_contact_slip_impact.wav -> ch18_voiceguard_estop_workshop.wav",
             "  1. Play ch18_robot_contact_slip_impact.wav listening through the steady 85/170/255 Hz servo hum for the crisp high-frequency snap-fit click at 0.80 s and the textured frictional slip across 1.55-2.00 s, then play ch18_voiceguard_estop_workshop.wav focusing on 1.20-1.56 s.",
             "  2. Contrast the momentary high-kurtosis metallic click (kurtosis ~ 11.2) against the sustained sandy scrape (kurtosis ~ 4.3), and notice how the urgent spoken 'STOP!' cuts through heavy workshop fan noise at +3.0 dB active SNR.",
-            "  3. High-pass contact isolation (>2 kHz) rejects 38 dB of motor hum to distinguish slip from click in <10 ms, while decoupled local VoiceGuard E-stop avoids 800-1300 ms cloud-LLM and action-chunk delays.",
+            "  3. The high-pass probe attenuates motor hum by about 38 dB. These synthetic input clips do not measure detection or stop latency.",
         ]
     )
 

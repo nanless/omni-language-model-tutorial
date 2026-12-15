@@ -1,12 +1,70 @@
 """Test the independent listening-set reader without calling a generator."""
+from hashlib import sha256
 import json
 import struct
 import unittest
+import wave
+
+import numpy as np
 
 from scripts.audit_audio_inventory import ROOT, audit, measure_pcm, verify
 
 
 class TestInventory(unittest.TestCase):
+    @staticmethod
+    def _pcm(path):
+        with wave.open(str(path), "rb") as stream:
+            raw = stream.readframes(stream.getnframes())
+            return np.frombuffer(raw, dtype="<i2").reshape(-1, stream.getnchannels()).astype(float)
+
+    def test_audio_inputs_and_pcm_endpoints(self):
+        manifests = sorted(ROOT.glob("codes/chapters/ch*/audio/MANIFEST.json"))
+        self.assertEqual(len(manifests), 18)
+        for path in manifests:
+            manifest = json.loads(path.read_text(encoding="utf8"))
+            ch = path.parent.parent.name
+            hashes = manifest["generator_inputs"]
+            self.assertIn(f"codes/chapters/{ch}/examples/generate_{ch}_audio.py", hashes)
+            self.assertIn("codes/chapters/ch00/io_contracts.py", hashes)
+            if ch == "ch15":
+                # Relative re-export, not directly imported by the generator.
+                self.assertIn("codes/chapters/ch15/core/hearing_aid_comb.py", hashes)
+            for source, digest in hashes.items():
+                self.assertEqual(sha256((ROOT / source).read_bytes()).hexdigest(), digest, source)
+            for wav in path.parent.glob("*.wav"):
+                pcm = self._pcm(wav)
+                self.assertLessEqual(np.max(np.abs(pcm[[0, -1]])), 0.01 * 32768, str(wav))
+
+    def test_noise_windows_and_scene_levels(self):
+        folder = ROOT / "codes/chapters/ch05/audio"
+        speech = self._pcm(folder / "ch05_clean_speech_sim.wav")[:, 0]
+        noise = self._pcm(folder / "ch05_noisy_snr5_sim.wav")[:, 0] - speech
+        active = np.zeros(speech.size, dtype=bool)
+        for start, stop in [(100, 520), (580, 980), (1120, 1560), (1640, 2040), (2120, 2460)]:
+            active[start * 16:stop * 16] = True
+        for region, expected in [(slice(None), 5), (active, 6)]:
+            ratio = np.sum(speech[region] ** 2) / np.sum(noise[region] ** 2)
+            self.assertAlmostEqual(10 * np.log10(ratio), expected, delta=0.01)
+        # The independent 0.92 and 0.88 peak targets would make the ratio nearly 1.
+        scenes = ROOT / "codes/chapters/ch07/audio"
+        alarm = self._pcm(scenes / "ch07_scene_alarm_plus_voice.wav")
+        rain = self._pcm(scenes / "ch07_scene_rain_plus_chime.wav")
+        self.assertGreater(np.max(np.abs(alarm)) / np.max(np.abs(rain)), 1.3)
+
+    def test_comb_demo_uses_the_same_dry_phrase(self):
+        y = self._pcm(ROOT / "codes/chapters/ch15/audio/ch15_08_hearing_aid_comb_12ms_vs_2ms.wav")[:, 0]
+        dry = []
+        for start_ms, delay_ms in [(100, 12), (1780, 2)]:
+            start, delay = 16 * start_ms, 16 * delay_ms
+            x = y[start:start + 1320 * 16].copy()
+            for i in range(delay, len(x)):
+                x[i] -= 0.85 * x[i - delay]
+            dry.append(x)
+        # Inverting the two stable combs amplifies each 0.5 LSB rounding error by at most 1/(1-0.85).
+        self.assertLessEqual(np.max(np.abs(dry[0] - dry[1])), 1 / (1 - 0.85))
+        self.assertTrue(np.any(y[1420 * 16:1432 * 16]))
+        self.assertFalse(np.any(y[1432 * 16:1780 * 16]))
+
     def test_edition(self):
         report = audit()
         self.assertEqual(len(report["files"]), 121)

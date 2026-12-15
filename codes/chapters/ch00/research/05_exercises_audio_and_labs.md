@@ -131,7 +131,7 @@ pip install -r requirements.txt
 | **`ch04/audio/`** | **2** | `ch04/examples/generate_ch04_audio.py`（`--check` / `--guide`） | **新增多流对齐对照**：`ch04_multistream_aligned.wav`（`q=1` 与 `q=2..8` 0 ms 融合）vs `ch04_multistream_misaligned.wav`（`+80 ms` 即 1 Mimi 帧错位诱发幽灵双回声金属涂抹） |
 | `ch05/audio/` | **6** | `ch05/examples/generate_ch05_audio.py`（`--check` / `--guide`） | 干净语音、全段信噪比 5 dB、静音幻觉诱发段、说话人 A/B 参考与双讲重叠混音 |
 | `ch06/audio/` | **6** | `ch06/examples/generate_ch06_audio.py`（`--check` / `--guide`） | 中性/高兴高基频/低沉慢速韵律对照；CFG `w=1` 欠引导、`w=3` 均衡与 `w=8` 共振峰过冲失真 |
-| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段分别设定峰值，不能直接比响度）、事件先后时序 `A→B` vs `B→A` |
+| `ch07/audio/` | **6** | `ch07/examples/generate_ch07_audio.py`（`--check` / `--guide`） | 兴奋/平静/迟疑副语言情绪、警报+人声与雨声+风铃声学场景（两段混音共用导出增益，不单独调平）、事件先后时序 `A→B` vs `B→A` |
 | `ch08/audio/` | **6** | `ch08/examples/generate_ch08_audio.py`（`--check` / `--guide`） | 和弦目标轨 + 打击乐残差轨 → 混合轨 → SAM Audio 分离目标轨；音画同步 vs 120 ms 音画失步 |
 | **`ch09/audio/`** | **4** | `ch09/examples/generate_ch09_audio.py`（`--check` / `--guide`） | **合成示例**。由干净参考添加干扰，两条音高轨迹独立设定，未做递归训练。`ch09_wild_noisy_bgm_clipped.wav`（2.88 dB SNR + 60 Hz 嗡声 + 2.71% 削波）vs `ch09_emilia_cleaned_speech.wav`（干净参考）；`ch09_collapse_gen0_natural_prosody.wav`（$f_0$ 标准差为 33.57 Hz）vs `ch09_collapse_gen8_monotone.wav`（模拟平调标准差为 1.44 Hz，方差降 99.82%） |
 | **`ch10/audio/`** | **4** | `ch10/examples/generate_ch10_audio.py`（`--check` / `--guide`） | **合成音频对照**。脚本设定基频并插入卡顿。数值取自合成器轨迹，不能用于比较训练算法。`ch10_wer_reward_hacking_robotic.wav`（3.20 s 机械平调 142 Hz + 240 ms 顿读）vs `ch10_prosody_kl_guarded_natural.wav`（2.20 s 自然韵律）；`ch10_grpo_collapse_high_temp_jitter.wav`（帧间跳变 63.31 Hz + 卡顿毛刺）vs `ch10_gspo_aligned_smooth_speech.wav`（3.50 Hz 顺滑基频） |
@@ -237,13 +237,13 @@ print("Node Lab2 <-> Python generalized_delay_schedule parity OK:", grid.shape)
 
 ### 6.1 同组共享导出增益与 `io_contracts.py` 五项铁律
 
-检查各章的音频生成器时，可从 `codes/chapters/ch00/examples/generate_ch00_audio.py` 与 [`io_contracts.py`](../io_contracts.py) 入手。第 0 章记录了输入文件摘要。其余章节的复现范围见下文。
+第 0 章的音频生成器显式列出输入。其余 17 套用 [audio_inputs.py](../../audio_inputs.py) 追踪生成器显式导入的本地模块及其依赖。文件核验由 [io_contracts.py](../io_contracts.py) 提供。
 
-1. **同组导出增益**。同组 WAV 共用导出倍数。另查生成阶段有无单独调平，例如第 7 章两条场景音在导出前各设峰值。第 0 章采用 20 ms 平方正弦淡入淡出，其余各章需单独检查端点。
+1. **同组导出增益**。同组 WAV 共用导出倍数。第 7 章两条场景混音均按 0.55 导出。对有明显端点跳变的信号，生成器使用 20 ms 平方正弦淡入淡出。
 2. **PCM16 编码**。第 0 章用 `np.rint(scaled * 32768.0)` 向偶舍入并限制到 `[-32768, 32767]`，其余 17 套以 32767 为倍数取整。各章均写入小端有符号 16 位 PCM，逐字节核对时要使用对应的倍数。
 3. **安全听觉前端规范**：所有 HTML `<audio>` 标签禁用自动播放并默认附音量安全提示。
 4. **`io_contracts.py` 六大文件与 JSON 前置契约**：`validate_parent_chain` 阻断父路径穿越与符号链接异常；`validate_asset_directory` 校验目录成员完整集合；`strict_json_loads` 拒绝重复键及 `NaN`/`Infinity`；`same_metadata` 递归校验类型与值；`validate_report_destination` 与 `write_json_report` 经同目录临时文件 `os.replace` 原子落盘。
-5. **只读核验**。18 套生成器的 `--check` 都在内存中重算 WAV，再核对清单与磁盘字节。只有第 0 章清单的 `generator_inputs` 另存生成器、数学核与 I/O 模块的 SHA-256。其余 17 套验证产物一致性，不能据此断定源码未变。
+5. **只读核验**。18 套生成器的 `--check` 都在内存中重算 WAV，核对清单和磁盘字节。各清单的 `generator_inputs` 记录输入文件 SHA-256。即使某处源码变动没有改变 WAV 字节，也需核查变更并更新对应清单。
 
 ### 6.2 全仓非循环单元测试与便携 CI 门禁命令
 

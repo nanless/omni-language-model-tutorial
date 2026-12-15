@@ -15,7 +15,7 @@ Ground truth: **18** deterministic pure-NumPy audio suites (**112** WAVs, **36**
 
 Generators live at `codes/chapters/ch*/examples/generate_ch*_audio.py` and write WAVs + `MANIFEST.json` under `codes/chapters/ch*/audio/`.
 
-Only ch00 currently records generator input digests. For the other 17 suites, run each generator’s `--check` and inspect its imports. Lab 5 displays simulated scores. Lab 6 separates 50k-step ablations from final models and capacity estimates.
+All 18 suites record generator input digests. Chapter 0 lists explicit inputs. The other 17 use `codes/chapters/audio_inputs.py` to follow local imports. Run each generator’s `--check` after changing shared code. Lab 5 displays simulated scores. Lab 6 separates 50k-step ablations from final models and capacity estimates.
 
 Mandatory contracts when authoring audio:
 

@@ -29,6 +29,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.core.math_foundations import istft_1d, stft_1d
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
@@ -51,6 +53,7 @@ VISUAL_IMPACT_TIMES_S = (0.40, 1.00, 1.60, 2.20)
 VISUAL_CLICK_FREQ_HZ = 2600.0
 DESYNC_SHIFT_MS = 120.0
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -397,6 +400,7 @@ def synthesize_all_ch08_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch08",
         "generator": "codes/chapters/ch08/examples/generate_ch08_audio.py",

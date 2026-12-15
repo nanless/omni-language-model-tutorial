@@ -19,6 +19,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -30,6 +32,7 @@ from codes.chapters.ch06.core.tts_flow_g2p import cfg_overshoot_probe
 SAMPLE_RATE = 16000
 SEED = 202606
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -353,6 +356,7 @@ def synthesize_all_ch06_assets(*, cfg_diagnostics: dict | None = None) -> tuple[
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch06",
         "generator": "codes/chapters/ch06/examples/generate_ch06_audio.py",

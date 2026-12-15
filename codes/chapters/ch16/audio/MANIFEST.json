@@ -1,4 +1,14 @@
 {
+  "generator_inputs": {
+    "codes/chapters/audio_inputs.py": "c9c1d9df16c665800cea39597b9723c63d8d5bfa23ceb26d7ff73f7eee7a26ea",
+    "codes/chapters/ch00/core/math_foundations.py": "4f002fc35de87d7baac062c18e91ccd3384472d37fd4b5cb964f97c8ae048ba0",
+    "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
+    "codes/chapters/ch16/core/absorbing_mdlm_block.py": "650496f9acf415dfd1ae40d36e8b392098be05724125d59a850794d836bf0c3c",
+    "codes/chapters/ch16/core/continuous_ar_vae.py": "bfc4d348abbe4cda53c84bcee476d5ef2c68bfcfd3c2689ce072bed132ff75e5",
+    "codes/chapters/ch16/core/discrete_diffusion_toy.py": "376361b496de3e695e5c58f034828bb8821732865234ea110dab7c3a2446cbe6",
+    "codes/chapters/ch16/core/vrpo_antithetic.py": "c34481202cb5aa39b1f7ea56b8d17fe18ad9be6276f2fecec052d72f83b01850",
+    "codes/chapters/ch16/examples/generate_ch16_audio.py": "e5fe8885c905215000fc6ebc6eb04764434cee5f1d704962705c71b9ac5b1b3c"
+  },
   "schema_version": "1.0",
   "chapter": "ch16",
   "generator": "codes/chapters/ch16/examples/generate_ch16_audio.py",
@@ -8,6 +18,12 @@
     "paradigm_f_comparison": 1.325488
   },
   "diagnostics": {
+    "quantization_controls_log_mel_rmse": {
+      "reference": 0.0,
+      "coarse_only": 1.7423,
+      "buzz_only": 5.2901,
+      "coarse_plus_buzz": 5.427
+    },
     "no_sigma_lambda_cl": 1.07,
     "sigma_vae_lambda_cl": 0.9224,
     "drift_early_half_mel_rmse": 3.3408,
@@ -47,7 +63,7 @@
       "log_mel_rmse_vs_ref": 5.427,
       "bytes": 81964,
       "sha256": "ee85b463610c45804f2a850d1c41471ea22f7b02d9cd1c9472f8eaa84887f290",
-      "description": "Coarse 12.5 Hz single-codebook VQ (4 centroids) quantization buzz and staircase formant artifacts"
+      "description": "Four-centroid 12.5 Hz trajectory with added waveform rounding and harmonics 26 and 31"
     },
     {
       "filename": "ch16_cont_ar_drift_no_sigma.wav",

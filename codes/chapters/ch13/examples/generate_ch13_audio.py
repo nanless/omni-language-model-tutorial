@@ -32,6 +32,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import fade_edges, generator_inputs, input_digests
+
 from codes.chapters.ch00.io_contracts import (
     same_metadata,
     strict_json_loads,
@@ -57,6 +59,7 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202612
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -251,9 +254,10 @@ def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
         seed_offset=2,
     )
     enc_res = simulate_encoder_w4a8_vs_w4a4(fric_utterance, sample_rate=SAMPLE_RATE, snr_db=8.0, seed=1209)
+    # Encoder diagnostics are measured before the identical 20 ms playback tapers.
     group_b_raw = {
-        "ch13_encoder_w4a8_fricative_clean.wav": enc_res["y_w4a8"],
-        "ch13_encoder_w4a4_fricative_degraded.wav": enc_res["y_w4a4"],
+        "ch13_encoder_w4a8_fricative_clean.wav": fade_edges(enc_res["y_w4a8"], SAMPLE_RATE),
+        "ch13_encoder_w4a4_fricative_degraded.wav": fade_edges(enc_res["y_w4a4"], SAMPLE_RATE),
     }
     peak_b = max(float(np.max(np.abs(s))) for s in group_b_raw.values())
     gain_b = round(0.85 / max(peak_b, 1e-12), 6)
@@ -384,6 +388,7 @@ def synthesize_all_ch12_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch13",
         "generator": "codes/chapters/ch13/examples/generate_ch13_audio.py",
@@ -460,7 +465,7 @@ def format_listening_guide() -> str:
             "  Files: ch13_encoder_w4a8_fricative_clean.wav -> ch13_encoder_w4a4_fricative_degraded.wav",
             "  1. Five sibilant-led syllables (188 Hz pitch) appear at 0.08-0.50 s, 0.56-1.00 s, 1.08-1.52 s, 1.60-2.02 s, and 2.10-2.48 s under 8 dB background noise.",
             "  2. Focus on the first 95 ms burst of each syllable (0.08, 0.56, 1.08, 1.60, 2.10 s): W4A8 keeps the crisp 4.6-5.9 kHz consonant edges intact.",
-            "  3. Switch to W4A4: 4-bit per-tensor activation quantization (16 discrete levels) smears weak fricatives into granular hiss and raises high-frequency spectral error (Ch. 13 §13.3.3, E13-09).",
+            "  3. Switch to W4A4: 4-bit per-tensor activation quantization (15 symmetric levels including zero) smears weak fricatives into granular hiss and raises high-frequency spectral error (Ch. 13 §13.3.3, E13-09).",
             "",
             "[Group C: Few-Step Curved Flow ODE — 16-Step Reference vs. 2-Step Naive Euler Collapse vs. 2-Step MeanFlow]",
             "  Files: ch13_ode_16step_reference.wav -> ch13_ode_2step_naive_euler_collapse.wav -> ch13_ode_2step_meanflow_clean.wav",

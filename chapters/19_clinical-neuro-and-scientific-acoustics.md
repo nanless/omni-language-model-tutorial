@@ -411,10 +411,10 @@ $$d_{\mathrm{adapt}}^2(\mathbf{z}) = \min\!\Bigl(d_M^2(\mathbf{z};\,\boldsymbol{
 >
 > | 音频文件 | 组别与共享增益 | RMS / Peak (dBFS) | 关键时间戳、量化特征与听觉观察要点 |
 > |---|---|---|---|
-> | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) | 轴四生物声学 (`0.9122`) | $-9.29$ / $-2.15$ | `0.12 / 0.76 / 1.40 / 2.04 s` 四声清脆高频鸟鸣扫频（$3.0\sim 7.5\ \mathrm{kHz}$），$4\ \mathrm{kHz}$ 以上能量占比 **$95.85\%$** |
+> | [`ch19_birdsong_fm_chirp.wav`](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) | 轴四生物声学 (`0.9122`) | $-9.29$ / $-2.15$ | `0.12 / 0.76 / 1.40 / 2.04 s` 四声清脆高频鸟鸣扫频（$3.0\sim 7.5\ \mathrm{kHz}$），$4\ \mathrm{kHz}$ 及以上频点能量占比（整段加 Hann 窗）为 **$95.85\%$** |
 > | [`ch19_birdsong_aliased_8k.wav`](../codes/chapters/ch19/audio/ch19_birdsong_aliased_8k.wav) | 轴四生物声学 (`0.9122`) | $-9.34$ / $-1.41$ | 相同四个时刻未经抗混叠降至 $8\ \mathrm{kHz}$：$4\ \mathrm{kHz}$ 以上能量归零（$0.0\%$），原本清亮上扫折叠为低沉下折幽灵音 |
-> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) | 轴四工业轴承 (`0.5847`) | $-17.86$ / $-7.88$ | 全程 `0.00–2.56 s` 平稳旋转轴基频（$30\ \mathrm{Hz}$）谐波与底噪，包络谱 BPFO 信噪比仅 $7.05\ \mathrm{dB}$、超额峰度 $-0.47$ |
-> | [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | 轴四工业轴承 (`0.5847`) | $-16.16$ / $-1.41$ | 全程 `0.00–2.56 s` 叠加清晰金属哒哒冲击感（$107.325\ \mathrm{Hz}$ 激振 $3.4\ \mathrm{kHz}$ 共振），BPFO 信噪比飙升至 **$37.99\ \mathrm{dB}$** |
+> | [`ch19_bearing_healthy.wav`](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) | 轴四工业轴承 (`0.5847`) | $-17.89$ / $-7.88$ | 全程 `0.00–2.56 s` 平稳旋转轴基频（$30\ \mathrm{Hz}$）谐波与底噪，包络谱 BPFO 信噪比仅 $7.06\ \mathrm{dB}$、超额峰度 $-0.45$ |
+> | [`ch19_bearing_fault_bpfo.wav`](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) | 轴四工业轴承 (`0.5847`) | $-16.20$ / $-1.41$ | 全程 `0.00–2.56 s` 叠加清晰金属哒哒冲击感（$107.325\ \mathrm{Hz}$ 激振 $3.4\ \mathrm{kHz}$ 共振），BPFO 信噪比飙升至 **$37.99\ \mathrm{dB}$** |
 >
 > **盲听自测**。比较原始与 8 kHz 混叠版本。第一声从 `0.12 s` 起上扫，越过 4 kHz 后折返，主峰总体先升后降。第二声从 `0.76 s` 起是下扫。再听轴承对照，注意低频轴鸣上的短促脉冲。
 

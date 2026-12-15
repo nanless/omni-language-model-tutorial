@@ -19,6 +19,8 @@ import wave
 
 import numpy as np
 
+from codes.chapters.audio_inputs import generator_inputs, input_digests
+
 from codes.chapters.ch00.core.math_foundations import (
     istft_1d,
     mel_filterbank,
@@ -47,6 +49,7 @@ DURATION_S = 2.56
 N_SAMPLES = int(round(SAMPLE_RATE * DURATION_S))  # 40960
 SEED = 202603
 
+INPUTS = generator_inputs(__file__)
 AUDIO_DIR = Path(__file__).resolve().parent.parent / "audio"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_WAVS = (
@@ -375,6 +378,7 @@ def synthesize_all_ch03_assets() -> tuple[dict[str, bytes], dict]:
         files_meta.append(entry)
 
     manifest = {
+        "generator_inputs": input_digests(INPUTS),
         "schema_version": "1.0",
         "chapter": "ch03",
         "generator": "codes/chapters/ch03/examples/generate_ch03_audio.py",
@@ -432,9 +436,10 @@ def format_listening_guide() -> str:
             "[Group A: RVQ Bitrate Ladder & FSQ Lattice Resolution (Shared Gain = 0.585951)]",
             "  Files: ch03_ref_clean.wav -> ch03_rvq_q1_50bps.wav -> ch03_rvq_q2_100bps.wav -> ch03_rvq_q4_200bps.wav",
             "         ch03_fsq_3level.wav ([3]^6, V=729) -> ch03_fsq_8level.wav ([8]^6, V=262,144)",
-            "  1. Play ch03_ref_clean.wav first, noting the crisp high-frequency fricative breath burst right at t = 1.25 s and smooth vowel transitions around t = 0.64, 1.28, and 1.92 s.",
+            "  1. Play ch03_ref_clean.wav first, noting the crisp high-frequency fricative breath burst right at t = 1.25 s and smooth vowel transitions throughout the phrase.",
             "  2. Step through RVQ Q=1 (MR-STFT 1.025) -> Q=2 (0.914) -> Q=4 (0.827): Q=1 sounds heavily muffled and buzzy with the t = 1.25 s sibilant nearly gone, Q=2 restores clear vowel formants, and Q=4 sharpens upper-band breath detail with diminishing marginal gain.",
-            "  3. Compare ch03_fsq_3level.wav (MR-STFT 1.067) vs ch03_fsq_8level.wav (0.787): 3-level FSQ exhibits audibly stepped timbre jumps across vowel glides, whereas 8-level FSQ removes lattice stepping smoothly without any lookup table or dead codes.",
+            "  3. Compare FSQ 3 vs 8 levels. RVQ codebooks and the FSQ projection are fitted on this clip. The bitrates count only RVQ indices.",
+            "     Both use reference phase. Phase jitter bounds also change (RVQ 0.65/0.35/0.12 rad, FSQ 0.42/0.06 rad) so these are joint contrasts.",
             "",
             "[Group B: Streaming Chunk Hard Cut vs. Complementary Hann OLA Crossfade (Shared Gain = 0.861948)]",
             "  Files: ch03_chunk_hard_click.wav (click_ratio = 57.38x) -> ch03_chunk_ola_smooth.wav (click_ratio = 3.06x)",
