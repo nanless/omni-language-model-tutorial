@@ -255,8 +255,8 @@ A 64-trial Monte Carlo check confirms the same divergence: open-loop AR reaches 
 Read **Figure 42** (mechanistic simulation, not an empirical curve of any single commercial or open-source model) across its two panels to capture both requirements of full-length songs—holding tempo steady and recalling the chorus:
 
 1. **Panel (a) plots three prescribed curves.** Sample every two seconds from 0 to 240 s for 121 points. The dashed blue eight-bar timing curve spans 0.687–0.910. The solid green global planner with chunk flow matching spans 0.864–0.943. The dotted red local autoregressive curve ends at 0.084. Higher scores indicate more consistent key and tempo in this simulation. See E08-08 for the separate drift calculation in milliseconds from Eq. 8-11.
-2. **Right panel (b) — reading the full-song Self-Similarity Matrix (SSM)**: Both axes list the six macro sections, with darker blue indicating higher bar-to-bar cosine similarity. Beyond the main diagonal, focus on the bright off-diagonal dark-blue squares **`(C1, C2)` and `(C2, C1)`** (plus `(V1, V2)` and `(Intro, Outro)`)—confirming Chorus 2 faithfully recalls Chorus 1's melodic and harmonic hook across minutes instead of wandering into an unrelated song.
-3. **Architectural takeaway**: Local AR windows struggle to reproduce these off-diagonal chorus blocks reliably; inserting a global structural planner before audio rendering directly motivates the hybrid convergence below.
+2. **Panel (b) shows a self-similarity matrix.** Both axes follow six sections of four bars each. Choruses C1 and C2 share a feature prototype. Add independent noise to each bar, normalize the vectors and compute pairwise cosine similarities. The repeated prototype produces matching dark blocks at (C1, C2) and (C2, C1) away from the main diagonal.
+3. **How could we test a planner?** This example builds repetition into the inputs. To assess a generator, keep prompts, duration and sampling conditions fixed and compare outputs with the planner enabled and disabled. Compute the same matrix for both groups and compare the melodies and harmonies in a blind listening test.
 
 <a name="sec-8-2-2"></a>
 
