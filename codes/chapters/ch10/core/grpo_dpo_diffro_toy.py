@@ -258,6 +258,9 @@ def grpo_group_advantage_and_objective(
 
     g_size, t_len = lp_new.shape
     m = np.ones((g_size, t_len), dtype=np.float64) if mask is None else np.asarray(mask, dtype=np.float64)
+    if m.shape != lp_new.shape or not np.all((m == 0.) | (m == 1.)):
+        raise ValueError("mask must be binary and match the (G, T) log-probabilities")
+    active = m.astype(bool)
     seq_lens = np.maximum(np.sum(m, axis=1), 1.0)
 
     mu_r = float(np.mean(r))
@@ -268,7 +271,10 @@ def grpo_group_advantage_and_objective(
     else:
         adv = (r - mu_r) / (sigma_r + float(delta_std))
 
-    rho = np.exp(lp_new - lp_old)
+    # A padded log probability may be -inf. Skip subtraction there so each
+    # ignored ratio is neutral before exponentiation and masked reduction.
+    log_ratio = np.subtract(lp_new, lp_old, out=np.zeros_like(lp_new), where=active)
+    rho = np.exp(log_ratio)
     rho_clipped = np.clip(rho, 1.0 - eps_clip, 1.0 + eps_clip)
     adv_2d = adv[:, None]
     surr1 = rho * adv_2d
@@ -289,7 +295,9 @@ def grpo_group_advantage_and_objective(
     # Schulman k3 sample penalty: exp(log_ref - log_new) - (log_ref - log_new) - 1
     if token_logp_ref is not None and beta_kl > 0.0:
         lp_ref = np.asarray(token_logp_ref, dtype=np.float64)
-        diff_ref = lp_ref - lp_new
+        if lp_ref.shape != lp_new.shape:
+            raise ValueError("reference log-probabilities must match shape (G, T)")
+        diff_ref = np.subtract(lp_ref, lp_new, out=np.zeros_like(lp_new), where=active)
         ratio_ref = np.exp(diff_ref)
         kl_tok = ratio_ref - diff_ref - 1.0
         # d(kl_tok)/d(lp_new) = -ratio_ref + 1

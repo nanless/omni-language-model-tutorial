@@ -350,7 +350,7 @@ def simulate_encoder_w4a8_vs_w4a4(
     Models an orthogonal filterbank/encoder block where activations carry high-crest-factor
     acoustic frames (vowels + high-frequency fricatives + noise):
     - W4A8: 4-bit per-channel weights + 8-bit activations -> near-lossless fricative fidelity.
-    - W4A4: 4-bit per-channel weights + 4-bit activations -> coarse 16-level activation floor
+    - W4A4: 4-bit per-channel weights + 4-bit activations -> coarse 15-level activation floor
       wipes out weak high-frequency fricatives (4-7 kHz) and elevates spectral distortion.
     """
     sig = np.asarray(signal, dtype=np.float64).ravel()  # (N,)

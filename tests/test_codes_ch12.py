@@ -11,6 +11,7 @@ import unittest
 import numpy as np
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
+from codes.chapters.ch11.core.vad_eot_hangover import compute_bargein_rollback
 from codes.chapters.ch12.chapter12_experiments import run_all_experiments
 from codes.chapters.ch12.core.latency_simulator import (
     StageSpec,
@@ -229,6 +230,86 @@ class TestChapter10LatencyTransportAndEconomics(unittest.TestCase):
 
 
 class TestChapter10RollbackGanderMemoryAndQA(unittest.TestCase):
+    def test_rollback_at_fractional_word_midpoint(self):
+        span = ("confirmed", 1999.8, 2333.1)
+        words = [WordTimestamp(*span)]
+        for played, expected in ((2166.44, 0), (2166.45, 1), (2166.46, 1)):
+            with self.subTest(played=played):
+                ch11 = compute_bargein_rollback([span], bargein_ms=played, flush_delay_ms=0)
+                ch12 = truncate_context_on_barge_in(words, played)
+                self.assertEqual(ch11["heard_word_count"], expected)
+                self.assertEqual(ch12["heard_word_count"], expected)
+        for played, expected in ((2333.09, 0), (2333.1, 1)):
+            full = truncate_context_on_barge_in(words, played, min_word_coverage=1.0)
+            self.assertEqual(full["heard_word_count"], expected)
+        for coverage in (0.0, 1.01, math.nan):
+            with self.assertRaises(ValueError):
+                truncate_context_on_barge_in(words, 2200, min_word_coverage=coverage)
+
+    def test_waste_ratio_requires_an_audible_character(self):
+        words = [WordTimestamp("hello", 0, 1000, "m1")]
+        for mode in ("audio_end_ms", "twilio_mark"):
+            unheard = truncate_context_on_barge_in(words, 0, mode=mode)
+            self.assertEqual((unheard["chars_generated"], unheard["chars_heard"]), (5, 0))
+            self.assertIsNone(unheard["tts_barge_in_waste_ratio"])
+            heard = truncate_context_on_barge_in(words, 1000, mode=mode, acked_marks={"m1"})
+            self.assertEqual(heard["tts_barge_in_waste_ratio"], 0.0)
+
+    def test_callback_replay_cannot_revive_a_cleared_announcement(self):
+        for policy, first in (("WHEN_IDLE", "queued_until_idle"), ("INTERRUPT", "announced_immediately"),
+                              ("SILENT", "absorbed_silently")):
+            with self.subTest(policy=policy):
+                scheduler = NonBlockingToolScheduler()
+                scheduler.agent_speaking = True
+                scheduler.start_tool("t", "lookup", 0, scheduling=policy)
+                self.assertEqual(scheduler.resolve_tool("t", 1, "ok"), first)
+                self.assertEqual(scheduler.resolve_tool("t", 2, "retry"), "ignored_completed")
+                self.assertEqual(len(scheduler.deferred_announcements), int(policy == "WHEN_IDLE"))
+                scheduler.cancel_all_on_barge_in(3)
+                self.assertEqual(scheduler.resolve_tool("t", 4, "retry"), "ignored_completed")
+                self.assertFalse(scheduler.agent_speaking)
+                self.assertFalse(scheduler.deferred_announcements)
+                self.assertEqual(len(scheduler.silent_context_updates), int(policy == "SILENT"))
+                with self.assertRaises(ValueError):
+                    scheduler.start_tool("t", "lookup", 5)
+
+    def test_permission_redirect_and_replay(self):
+        ledger = GanderTaskLedger()
+        tid = ledger.task_start("flight", "Tuesday")["task_id"]
+        rec = ledger.tasks[tid]
+        old = ledger.request_permission(tid, "Book Tuesday?", run_generation=1)
+        ledger.task_send("flight", "Wednesday")
+        self.assertEqual((rec.status, rec.pending_permission, rec.pending_permission_id), ("running", None, None))
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve")["status"], "no_pending_permission")
+        with self.assertRaises(RuntimeError):
+            ledger.request_permission(tid, "Book Tuesday?", run_generation=1)
+        new = ledger.request_permission(tid, "Book Wednesday?", run_generation=2)
+        self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=old)["status"], "stale_permission")
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve")["status"], "request_id_required")
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=new)["status"], "approved")
+        self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=new)["status"], "no_pending_permission")
+        later = ledger.request_permission(tid, "Add bags?")
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=new)["status"], "stale_permission")
+        self.assertEqual(ledger.task_resolve("flight", resolution="deny", request_id=later)["status"], "denied_and_cancelled")
+
+    def test_only_read_only_forks_deliver_while_permission_is_pending(self):
+        ledger = GanderTaskLedger()
+        tid = ledger.task_start("flight", "Tuesday")["task_id"]
+        request = ledger.request_permission(tid, "Book?")
+        fork = ledger.task_send("flight", "baggage", mode="fork")
+        self.assertTrue(ledger.deliver_worker_result(tid, 1, "20 kg", is_fork=True, run_id=fork["run_id"])["accepted"])
+        blocked = ledger.deliver_worker_result(tid, 1, "booked", event_id="done")
+        self.assertEqual(blocked, {"accepted": False, "reason": "awaiting_permission"})
+        self.assertEqual(ledger.tasks[tid].pending_permission_id, request)
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=request)["status"], "approved")
+        self.assertTrue(ledger.deliver_worker_result(tid, 1, "booked", event_id="done")["accepted"])
+        second = ledger.task_start("flight", "Thursday")["task_id"]
+        ledger.request_permission(second, "Book?")
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve", request_id=request)["status"], "stale_permission")
+        self.assertEqual(ledger.task_resolve("flight", resolution="approve")["status"], "request_id_required")
+        self.assertEqual(ledger.task_resolve("flight", resolution="cancel")["status"], "cancelled")
+        self.assertIsNone(ledger.tasks[second].pending_permission_id)
+
     def test_barge_in_played_ms_and_twilio_mark_rollback(self):
         words = [
             WordTimestamp("one", 0.0, 400.0, mark_id="m0"),

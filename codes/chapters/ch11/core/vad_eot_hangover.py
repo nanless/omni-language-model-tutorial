@@ -505,6 +505,19 @@ def simulate_echo_self_interruption(
     }
 
 
+def word_is_heard(
+    start_ms: float, end_ms: float, played_ms: float, min_word_coverage: float = 0.5
+) -> bool:
+    """Compare playback to an inclusive time threshold shared by Chapters 11 and 12."""
+    if not 0.0 <= start_ms < end_ms or not math.isfinite(end_ms):
+        raise ValueError("word timestamps must satisfy 0 <= start_ms < end_ms < infinity")
+    if not 0.0 < min_word_coverage <= 1.0:
+        raise ValueError("min_word_coverage must be in (0, 1]")
+    # Dividing two differences can round an exact midpoint down below 0.5.
+    threshold_ms = (1.0 - min_word_coverage) * start_ms + min_word_coverage * end_ms
+    return played_ms >= threshold_ms
+
+
 def compute_bargein_rollback(
     words_with_ms: Sequence[tuple[str, float, float]],
     *,
@@ -529,9 +542,7 @@ def compute_bargein_rollback(
     heard_words: list[str] = []
     unplayed_words: list[str] = []
     for word, start_ms, end_ms in words_with_ms:
-        # Word is considered heard if at least its midpoint played before flush
-        mid_ms = 0.5 * (start_ms + end_ms)
-        if mid_ms <= audio_end_ms:
+        if word_is_heard(start_ms, end_ms, audio_end_ms):
             heard_words.append(word)
         else:
             unplayed_words.append(word)

@@ -22,6 +22,8 @@ from typing import Literal, Sequence
 
 import numpy as np
 
+from codes.chapters.ch11.core.vad_eot_hangover import word_is_heard
+
 
 # ---------------------------------------------------------------------------
 # 1. Barge-In Played-Millisecond Context Rollback (OpenAI truncate / Twilio mark)
@@ -58,6 +60,7 @@ def truncate_context_on_barge_in(
       audible played fraction meets `min_word_coverage` (default 50% of word duration heard).
     - mode="twilio_mark" (Twilio Media Streams `clear` + `mark`): keeps only segments whose
       `mark_id` was explicitly acknowledged as played before the `clear` command.
+    The waste ratio is undefined (None) when no characters were heard.
     """
     if not words:
         raise ValueError("words must be non-empty")
@@ -74,9 +77,7 @@ def truncate_context_on_barge_in(
         if mode == "twilio_mark":
             is_heard = bool(acked_marks and w.mark_id and w.mark_id in acked_marks)
         else:
-            dur = max(w.end_ms - w.start_ms, 1e-6)
-            overlap = max(0.0, min(played_ms, w.end_ms) - w.start_ms)
-            is_heard = (overlap / dur) >= min_word_coverage
+            is_heard = word_is_heard(w.start_ms, w.end_ms, played_ms, min_word_coverage)
 
         if is_heard:
             heard_indices.append(idx)
@@ -89,7 +90,7 @@ def truncate_context_on_barge_in(
     naive_phantom_words = len(unheard_words)
     naive_phantom_ratio = naive_phantom_words / len(words)
     # TTS billing waste = (synthesized - heard) / heard
-    tts_waste_ratio = (total_chars_gen - heard_chars) / max(heard_chars, 1)
+    tts_waste_ratio = (total_chars_gen - heard_chars) / heard_chars if heard_chars else None
 
     return {
         "mode": mode,
@@ -211,6 +212,8 @@ class NonBlockingToolScheduler:
         scheduling: SchedulingPolicy = "WHEN_IDLE",
         filler_threshold_ms: float = 1500.0,
     ) -> None:
+        if call_id in self.active_calls:
+            raise ValueError("call_id must be unique within the scheduler")
         self.active_calls[call_id] = PendingToolCall(
             call_id=call_id,
             name=name,
@@ -234,6 +237,8 @@ class NonBlockingToolScheduler:
     def resolve_tool(self, call_id: str, now_ms: float, payload: str) -> str:
         """Apply INTERRUPT / WHEN_IDLE / SILENT scheduling upon async tool return."""
         call = self.active_calls[call_id]
+        if call.completed:
+            return "ignored_completed"
         if call.cancelled:
             self.event_log.append({"t_ms": now_ms, "event": "tool_ignored_cancelled", "call_id": call_id})
             return "ignored_cancelled"
@@ -352,6 +357,13 @@ class TaskRecord:
     fork_deliveries: list[dict[str, object]] = field(default_factory=list)
     deliveries: list[dict[str, object]] = field(default_factory=list)
     fenced_stale_results: list[dict[str, object]] = field(default_factory=list)
+    permission_count: int = 0
+
+    @property
+    def pending_permission_id(self) -> str | None:
+        if self.pending_permission is None:
+            return None
+        return f"{self.task_id}:{self.current_generation}:{self.permission_count}"
 
 
 class GanderTaskLedger:
@@ -432,6 +444,8 @@ class GanderTaskLedger:
         rec.runs[rid] = (rec.current_generation + 1, False)
         rec.objective = f"{rec.objective} | {payload}"
         rec.current_generation += 1
+        rec.status = "running"
+        rec.pending_permission = None
         return {
             "op": "task_send",
             "mode": "main",
@@ -441,18 +455,26 @@ class GanderTaskLedger:
             "generation": rec.current_generation,
         }
 
-    def request_permission(self, task_id: str, prompt: str) -> None:
+    def request_permission(self, task_id: str, prompt: str, *, run_generation: int | None = None) -> str:
+        """Issue a new permission ID. Async callers should supply the originating generation."""
         rec = self.tasks[task_id]
         if rec.status in {"cancelled", "completed"}:
             raise RuntimeError("cannot request permission for a terminal task")
+        if run_generation is not None and run_generation != rec.current_generation:
+            raise RuntimeError("cannot request permission for a stale generation")
+        rec.permission_count += 1
         rec.status = "awaiting_permission"
         rec.pending_permission = prompt
+        request_id = rec.pending_permission_id
+        assert request_id is not None
+        return request_id
 
     def task_resolve(
         self,
         ref: str | None,
         *,
         resolution: Literal["cancel", "approve", "deny"],
+        request_id: str | None = None,
     ) -> dict[str, object]:
         """Cancel an active task (advancing fence) or resolve a pending permission gate."""
         action: TaskReferenceAction = "stop" if resolution == "cancel" else "reply"
@@ -486,6 +508,17 @@ class GanderTaskLedger:
             rec.current_generation += 1
             self._record_terminal(ActiveTask(rec.task_id, rec.name))
             return {"op": "task_resolve", "status": "cancelled", "task_id": rec.task_id, "generation": rec.current_generation}
+        if rec.status != "awaiting_permission" or rec.pending_permission_id is None:
+            return {"op": "task_resolve", "status": "no_pending_permission", "task_id": rec.task_id}
+        if request_id is None:
+            # A legacy reply is unambiguous only for the first request in its
+            # reference scope, including past tasks that reused the same name.
+            named = (ref or "").strip()
+            issued = sum(t.permission_count for t in self.tasks.values() if not named or t.name == named)
+            if issued != 1:
+                return {"op": "task_resolve", "status": "request_id_required", "task_id": rec.task_id}
+        elif request_id != rec.pending_permission_id:
+            return {"op": "task_resolve", "status": "stale_permission", "task_id": rec.task_id}
         if resolution == "approve":
             rec.status = "running"
             rec.pending_permission = None
@@ -537,6 +570,8 @@ class GanderTaskLedger:
             return {"accepted": False, "reason": "run_mismatch"}
         if run_id in rec.finished_runs or (not is_fork and rec.status == "completed"):
             return {"accepted": False, "reason": "run_finished"}
+        if not is_fork and rec.status == "awaiting_permission":
+            return {"accepted": False, "reason": "awaiting_permission"}
         if event_id is not None:
             key = (run_id, event_id)
             if key in rec.seen_events:

@@ -47,15 +47,16 @@ def temperature_scaled_mix(domain_sizes: np.ndarray, t_mix: float) -> dict:
         T_mix -> inf approaches uniform 1/D; T_mix -> 0+ concentrates on argmax(N_d).
     """
     sizes = np.asarray(domain_sizes, dtype=np.float64)  # (D,)
-    if sizes.ndim != 1 or sizes.size == 0 or np.any(sizes <= 0.0):
+    if sizes.ndim != 1 or sizes.size == 0 or not np.isfinite(sizes).all() or np.any(sizes <= 0.0):
         raise ValueError("domain_sizes must be a 1D array of strictly positive numbers.")
-    if t_mix <= 0.0:
+    if not t_mix > 0.0:
         raise ValueError("t_mix must be strictly positive.")
 
     natural_probs = sizes / np.sum(sizes)
-    log_weights = np.log(sizes) / float(t_mix)
-    log_weights = log_weights - np.max(log_weights)
-    weights = np.exp(log_weights)
+    # Subtract before division so every maximum keeps weight one even at tiny T.
+    logs = np.log(sizes)
+    with np.errstate(over="ignore", under="ignore"):
+        weights = np.exp((logs - np.max(logs)) / float(t_mix))
     probs = weights / np.sum(weights)
 
     rel_oversample = probs / natural_probs
@@ -519,10 +520,18 @@ def lhotse_dynamic_bucket_and_varlen(
     whereas `cu_seqlens` block-diagonal packing eliminates both pad waste and cross-example leakage.
     """
     durs = np.asarray(durations_s, dtype=np.float64)  # (N_clips,)
-    if durs.ndim != 1 or durs.size == 0 or np.any(durs <= 0.0):
+    if durs.ndim != 1 or durs.size == 0 or not np.isfinite(durs).all() or np.any(durs <= 0.0):
         raise ValueError("durations_s must be a 1D array of positive durations.")
-
-    seq_lens = np.maximum(1, np.ceil(durs * float(token_rate_hz)).astype(np.int64))
+    for count in (pack_context_tokens, fixed_batch_size, n_buckets):
+        if isinstance(count, bool) or not isinstance(count, (int, np.integer)) or count < 1:
+            raise ValueError("packing capacity, batch size and bucket count must be positive integers")
+    if not math.isfinite(token_rate_hz) or token_rate_hz <= 0.0 or not max_duration_s > 0.0:
+        raise ValueError("token rate and duration budget must be positive")
+    # All three strategies must process the same complete sequences.
+    lengths = np.ceil(durs * float(token_rate_hz))
+    if np.any(lengths > pack_context_tokens) or np.any(durs > max_duration_s):
+        raise ValueError("split overlong clips before comparing packing strategies")
+    seq_lens = np.maximum(1, lengths.astype(np.int64))
     total_real_tokens = int(np.sum(seq_lens))
 
     # 1. Naive fixed-size random batches padded to batch max
@@ -575,7 +584,7 @@ def lhotse_dynamic_bucket_and_varlen(
     bins_rem: list[int] = []
     bins_seqs: list[list[int]] = []
     for li in sorted_lens:
-        length = int(min(int(li), pack_context_tokens))
+        length = int(li)
         placed = False
         for b_idx, rem in enumerate(bins_rem):
             if rem >= length:

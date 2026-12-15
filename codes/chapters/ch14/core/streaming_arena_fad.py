@@ -148,9 +148,24 @@ def fit_bradley_terry_mle(
 ) -> dict[str, Any]:
     """[Exact Algorithm] Exact Bradley-Terry MLE with sum(beta) = 0 via damped Newton (§14.7.1, Eq. 14-13–14)."""
     w = np.asarray(win_matrix, dtype=np.float64)  # (M, M)
-    if w.ndim != 2 or w.shape[0] != w.shape[1]:
-        raise ValueError("win_matrix must be square (M, M)")
+    if w.ndim != 2 or w.shape[0] != w.shape[1] or w.shape[0] < 2:
+        raise ValueError("win_matrix must be square with at least two models")
+    if not np.isfinite(w).all() or np.any(w < 0) or np.any(np.diag(w)) or not w.any():
+        raise ValueError("expected finite nonnegative wins, a zero diagonal and at least one match")
+    if not math.isfinite(l2_reg) or l2_reg < 0 or not math.isfinite(tol) or tol <= 0 or max_iter < 1:
+        raise ValueError("require nonnegative regularization and positive tolerance and iteration limit")
     m = w.shape[0]
+    if l2_reg == 0:
+        # A finite, identifiable centered MLE requires directed paths from
+        # model zero to every other model and back. A tiny gradient is insufficient.
+        for graph in (w, w.T):
+            seen = np.zeros(m, dtype=bool)
+            seen[0] = True
+            while not seen.all():
+                more = np.any(graph[seen] > 0, axis=0) & ~seen
+                if not more.any():
+                    raise ValueError("unregularized Bradley-Terry wins must be strongly connected")
+                seen |= more
     beta = np.zeros(m, dtype=np.float64)                   # (M,)
     ones_proj = np.ones((m, m), dtype=np.float64) / float(m)  # (M, M) rank-1 gauge fixer
 
@@ -208,9 +223,16 @@ def bradley_terry_bootstrap_ci(
     Args:
         comparisons: integer array of shape (N_matches, 2) where each row is (winner_id, loser_id).
     """
-    comp = np.asarray(comparisons, dtype=np.int64)  # (N_matches, 2)
-    if comp.ndim != 2 or comp.shape[1] != 2:
-        raise ValueError("comparisons must have shape (N_matches, 2)")
+    for count in (n_models, n_boot):
+        if isinstance(count, bool) or not isinstance(count, (int, np.integer)) or count < 1:
+            raise ValueError("model and bootstrap counts must be positive integers")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha must be between zero and one")
+    comp = np.asarray(comparisons)  # (N_matches, 2)
+    if comp.ndim != 2 or comp.shape[1] != 2 or not comp.size or comp.dtype.kind not in "iu":
+        raise ValueError("comparisons must contain integer (winner, loser) pairs")
+    if np.any(comp < 0) or np.any(comp >= n_models) or np.any(comp[:, 0] == comp[:, 1]):
+        raise ValueError("each match must compare two distinct models in range")
     n_matches = comp.shape[0]
 
     def _to_win_matrix(rows: np.ndarray) -> np.ndarray:
@@ -218,15 +240,22 @@ def bradley_terry_bootstrap_ci(
         np.add.at(mat, (rows[:, 0], rows[:, 1]), 1.0)
         return mat
 
-    base_mat = _to_win_matrix(comp)
-    point = fit_bradley_terry_mle(base_mat, l2_reg=l2_reg)
+    def _fit(rows: np.ndarray, label: str) -> dict[str, Any]:
+        try:
+            fit = fit_bradley_terry_mle(_to_win_matrix(rows), l2_reg=l2_reg)
+        except ValueError as exc:
+            raise ValueError(f"{label}: {exc}") from exc
+        if not fit["converged"]:
+            raise RuntimeError(f"{label}: Bradley-Terry solver did not converge")
+        return fit
+
+    point = _fit(comp, "original data")
 
     rng = np.random.default_rng(seed)
     boot_elos = np.zeros((n_boot, n_models), dtype=np.float64)  # (B, M)
     for b in range(n_boot):
         idx = rng.integers(0, n_matches, size=n_matches)  # (N_matches,)
-        w_b = _to_win_matrix(comp[idx])
-        boot_elos[b] = fit_bradley_terry_mle(w_b, l2_reg=l2_reg)["elo"]
+        boot_elos[b] = _fit(comp[idx], f"bootstrap resample {b + 1}")["elo"]
 
     q_lo = 100.0 * (alpha / 2.0)
     q_hi = 100.0 * (1.0 - alpha / 2.0)
@@ -352,12 +381,17 @@ def fad_inf_extrapolation(
     xr = np.asarray(emb_ref, dtype=np.float64)  # (N_r, D)
     xg = np.asarray(emb_gen, dtype=np.float64)  # (N_g, D)
     n_avail = min(xr.shape[0], xg.shape[0])
+    if isinstance(n_repeats, bool) or not isinstance(n_repeats, (int, np.integer)) or n_repeats <= 0:
+        raise ValueError("n_repeats must be a positive integer")
+    if any(isinstance(n, bool) or not isinstance(n, (int, np.integer))
+           or not 1 <= n <= n_avail for n in sample_sizes):
+        raise ValueError(f"subsample sizes must be integers between 1 and {n_avail}")
+    if len(set(sample_sizes)) < 2:
+        raise ValueError("FAD extrapolation needs at least two distinct subsample sizes")
 
     means_by_n: list[float] = []
     valid_ns: list[int] = []
     for n in sample_sizes:
-        if n > n_avail:
-            raise ValueError(f"Requested subsample n={n} exceeds available embeddings {n_avail}")
         vals = []
         for _ in range(n_repeats):
             ir = rng.choice(xr.shape[0], size=n, replace=False)  # (n,)
@@ -372,7 +406,8 @@ def fad_inf_extrapolation(
     y_hat = slope * inv_n + intercept                     # (S,)
     ss_res = float(np.sum((y - y_hat) ** 2))
     ss_tot = float(np.sum((y - np.mean(y)) ** 2))
-    r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
+    # With constant responses there is no variation to explain.
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0.0 else None
 
     return {
         "sample_sizes": valid_ns,
@@ -380,5 +415,5 @@ def fad_inf_extrapolation(
         "raw_intercept": float(intercept),
         "fad_inf": float(max(intercept, 0.0)),
         "bias_slope_c": float(slope),
-        "r2_linear_fit": float(r2),
+        "r2_linear_fit": r2,
     }

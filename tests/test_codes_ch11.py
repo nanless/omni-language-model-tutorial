@@ -55,6 +55,14 @@ from codes.chapters.ch11.examples.generate_ch11_audio import (
 
 
 class TestChapter09DuplexStateMachineCore(unittest.TestCase):
+    def test_wait_budget_includes_first_silent_frame(self):
+        for budget, commit_frame in ((0, 1), (1, 1), (2, 2), (3, 3), (8, 8)):
+            with self.subTest(budget=budget):
+                fsm = DuplexFSM(DuplexFSMConfig(max_wait_frames=budget))
+                fsm.step(p_usr_vad=1.0)
+                states = [fsm.step(p_usr_vad=0.0, p_eot=0.1)["state"] for _ in range(commit_frame)]
+                self.assertEqual(states, ["WAIT"] * (commit_frame - 1) + ["SPEAK"])
+
     def test_anticipatory_planning_margin_and_human_trp_distribution(self):
         # Closed-form identity: required_lead = T_plan + T_init - Delta_TRP
         m = anticipatory_planning_margin(planning_ms=600.0, modal_trp_gap_ms=200.0, articulatory_init_ms=50.0)

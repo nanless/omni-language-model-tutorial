@@ -62,6 +62,11 @@ class TestCh11CurriculumAndData(unittest.TestCase):
         p_t5 = float(temperature_scaled_mix(sizes, t_mix=5.0)["probs"][3])
         self.assertLess(p_t1, p_t2)
         self.assertLess(p_t2, p_t5)
+        for temperature in (1e-3, 1e-310):
+            with self.subTest(temperature=temperature), np.errstate(invalid="raise", over="raise"):
+                tied = temperature_scaled_mix(np.array([20., 20., 2.]), temperature)
+                np.testing.assert_allclose(tied["probs"], [.5, .5, 0.], atol=1e-12)
+                self.assertAlmostEqual(tied["entropy_nats"], math.log(2.))
 
     def test_voice_tax_replay_boundaries_and_antiforgetting(self):
         # Exact ODE boundary conditions: rho=1 => zero text forgetting, zero audio learned
@@ -74,6 +79,11 @@ class TestCh11CurriculumAndData(unittest.TestCase):
         # 50% replay beats both extremes on joint harmonic score
         self.assertGreater(float(vt["joint_harmonic"][1]), float(vt["joint_harmonic"][0]))
         self.assertGreater(float(vt["joint_harmonic"][1]), float(vt["joint_harmonic"][2]))
+        # The same 5% replay share can be on either side of a 15-point loss.
+        for steps, expected in ((100, .09646193), (1000, .39204377)):
+            with self.subTest(steps=steps):
+                actual = voice_tax_replay_retention(np.array([.05]), n_steps=steps)
+                self.assertAlmostEqual(actual["voice_tax_drop"][0], expected, places=7)
 
         # Five anti-forgetting mechanisms: MoLoRA has strictly zero text-route KL drift
         af = molora_activation_distill_compare(seed=2026)
@@ -150,6 +160,12 @@ class TestCh11CurriculumAndData(unittest.TestCase):
         self.assertLess(pk["varlen_pad_waste"], pk["lhotse_pad_waste"])
         self.assertGreater(pk["attn_flop_speedup_varlen_vs_naive"], 2.0)
         self.assertEqual(pk["cross_example_leakage"], 0.0)
+        # A truncated sequence would falsely turn 8^2 / 4^2 into a 4x speedup.
+        with self.assertRaises(ValueError):
+            lhotse_dynamic_bucket_and_varlen([8.], token_rate_hz=1, pack_context_tokens=4)
+        exact = lhotse_dynamic_bucket_and_varlen([8.], token_rate_hz=1, pack_context_tokens=8)
+        self.assertEqual(exact["sample_cu_seqlens"], [0, 8])
+        self.assertEqual(exact["attn_flop_speedup_varlen_vs_naive"], 1.)
 
         # Distributed memory exact 16 B/param static floor for 7B = 112.0 decimal GB
         m7_0 = distributed_memory_budget(7.0, n_gpus=1, zero_stage=0)
@@ -242,6 +258,18 @@ class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
         lp_ref = lp_old - 0.10
         res = grpo_group_advantage_and_objective(r, lp_new, lp_old, token_logp_ref=lp_ref, eps_clip=0.2, beta_kl=0.05, delta_std=0.0)
         self.assertTrue(np.allclose(res["advantages"], [1.0, 1.0, -1.0, -1.0], atol=1e-12))
+        # Both likelihood ratios must ignore padding before any exponentiation.
+        for pad in (-1000., 1000., -np.inf):
+            with self.subTest(pad=pad), np.errstate(invalid="raise", over="raise"):
+                padded = grpo_group_advantage_and_objective(
+                    r, np.pad(lp_new, ((0, 0), (0, 1)), constant_values=pad),
+                    np.pad(lp_old, ((0, 0), (0, 1))), np.pad(lp_ref, ((0, 0), (0, 1))),
+                    mask=np.tile([1, 1, 1, 0], (4, 1)), beta_kl=.05, delta_std=0.,
+                )
+                for field in ("loss", "grad_l2_norm", "mean_kl", "clipped_frac"):
+                    self.assertAlmostEqual(padded[field], res[field], places=12)
+                np.testing.assert_allclose(padded["grad_loss_logp_new"][:, :3], res["grad_loss_logp_new"])
+                self.assertTrue(np.all(padded["grad_loss_logp_new"][:, 3] == 0))
         # Schulman k3 KL is strictly non-negative everywhere
         self.assertGreaterEqual(res["mean_kl"], 0.0)
 
@@ -276,6 +304,16 @@ class TestCh11OnlineRLDiffRODuplexMGRD(unittest.TestCase):
         self.assertGreater(safe["final_mos"], hack["final_mos"] + 0.35)
 
     def test_gspo_moe_stability_and_diffro_gradients(self):
+        old = np.full((2, 1), -2.)
+        for width, expected in ((.2, .05), (.0004, .0002)):
+            with self.subTest(width=width):
+                step = gspo_vs_grpo_moe_stability(
+                    old + np.log([[1.1], [1.]]), old, [1., 0.], eps_gspo=width, delta_std=0.,
+                )
+                np.testing.assert_allclose(step["seq_ratios"], step["token_ratios"][:, 0])
+                self.assertAlmostEqual(step["j_grpo"], .05)
+                self.assertAlmostEqual(step["j_gspo"], expected)
+
         # GSPO exact sequence ratio: log-diffs [1.0, -1.0] have mean 0 -> s_seq == 1.0 despite token spike e^1
         lp_old = np.zeros((2, 2))
         lp_new = np.array([[1.0, -1.0], [-0.8, 0.8]])

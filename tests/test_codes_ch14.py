@@ -170,6 +170,19 @@ class TestCh13RedLinesAndStatisticalModels(unittest.TestCase):
         self.assertAlmostEqual(pass_power_k(0.8, 3), 0.512, places=12)
 
     def test_bradley_terry_closed_form_finite_diff_and_bootstrap(self):
+        # A small gradient cannot establish existence of an unpenalized finite MLE.
+        sweep = np.array([[0., 10.], [0., 0.]])
+        for graph in (sweep, np.zeros((2, 2)), [[0,1,0],[1,0,0],[0,0,0]], sweep.T):
+            with self.subTest(graph=graph), self.assertRaises(ValueError):
+                fit_bradley_terry_mle(graph)
+        self.assertTrue(fit_bradley_terry_mle(sweep, l2_reg=1e-4)["converged"])
+        self.assertFalse(fit_bradley_terry_mle([[0,10],[1,0]], max_iter=1)["converged"])
+        for comp in (np.empty((0,2), int), [[-1,0]], [[0,2]], [[1,1]], [[.5,1]]):
+            with self.subTest(comp=comp), self.assertRaises(ValueError):
+                bradley_terry_bootstrap_ci(comp, 2, n_boot=2)
+        # Seed 0 first draws the second row twice, leaving only a one-way edge.
+        with self.assertRaisesRegex(ValueError, "resample"):
+            bradley_terry_bootstrap_ci([[0,1],[1,0]], 2, n_boot=2, seed=0, l2_reg=0.)
         # 1. Exact 2-model closed form: W_01 = 30, W_10 = 10 -> beta_0 - beta_1 = ln(3)
         w2 = np.array([[0.0, 30.0], [10.0, 0.0]], dtype=np.float64)
         fit2 = fit_bradley_terry_mle(w2, l2_reg=0.0)
@@ -252,6 +265,16 @@ class TestCh13RedLinesAndStatisticalModels(unittest.TestCase):
         xg12 = rng.standard_normal((1000, 8)) + np.array([0.5, 0.5, 0, 0, 0, 0, 0, 0])  # true FAD = 0.5
         ex = fad_inf_extrapolation(xr12, xg12, [60, 120, 240, 480], rng, n_repeats=6)
         self.assertLess(abs(ex["fad_inf"] - 0.5), abs(ex["fad_by_n"][0] - 0.5))
+        # Point clouds one unit apart have population distance 1 at all sizes.
+        x0, x1 = np.zeros((4,1)), np.ones((4,1))
+        for sizes in ([], [4], [4,4], [0,2], [1.5,2], [1,5]):
+            with self.subTest(sizes=sizes), self.assertRaises(ValueError):
+                fad_inf_extrapolation(x0, x1, sizes, rng)
+        with self.assertRaises(ValueError):
+            fad_inf_extrapolation(x0, x1, [2,4], rng, n_repeats=0)
+        const = fad_inf_extrapolation(x0, x1, [2,4], rng)
+        self.assertAlmostEqual(const["raw_intercept"], 1.)
+        self.assertIsNone(const["r2_linear_fit"])
 
 
 class TestCh13LicenseAndParetoSelector(unittest.TestCase):

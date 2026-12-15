@@ -214,7 +214,8 @@ class DuplexFSM:
             if usr_active:
                 self.wait_frames = 0
             else:
-                if p_eot >= self.cfg.eot_commit_thresh or self.cfg.max_wait_frames <= 0:
+                # The first silent frame already counts toward the WAIT budget.
+                if p_eot >= self.cfg.eot_commit_thresh or self.cfg.max_wait_frames <= 1:
                     self.state = DuplexState.SPEAK
                     self.system_remaining_frames = sys_turn_frames
                     self.wait_frames = 0

@@ -354,10 +354,20 @@ class SlidingKVState:
     high_water: int = 4000
     low_water: int = 3500
     units: list[int] = field(default_factory=list)
-    n_past: int = 256
+    n_past: int | None = None
     position_offset: int = 0
     total_evictions: int = 0
     total_discarded_tokens: int = 0
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.system_preserve <= self.low_water < self.high_water:
+            raise ValueError("require 0 <= system_preserve <= low_water < high_water")
+        expected = self.system_preserve + sum(self.units)
+        if any(unit < 1 for unit in self.units) or expected > self.high_water:
+            raise ValueError("invalid initial KV units")
+        if self.n_past is not None and self.n_past != expected:
+            raise ValueError("n_past must equal the preserved prefix plus all active units")
+        self.n_past = expected
 
 
 def sliding_window_kv_append(state: SlidingKVState, unit_tokens: int) -> dict[str, int]:
@@ -367,11 +377,14 @@ def sliding_window_kv_append(state: SlidingKVState, unit_tokens: int) -> dict[st
     (always preserving `system_preserve` prefix tokens), and shift surviving suffix RoPE
     positions left by `-n_discard`. Hysteresis (4000/3500) amortizes eviction cost across turns.
     """
-    if unit_tokens < 1:
+    if isinstance(unit_tokens, bool) or not isinstance(unit_tokens, (int, np.integer)) or unit_tokens < 1:
         raise ValueError("unit_tokens must be >= 1")
     if state.low_water < state.system_preserve or state.high_water <= state.low_water:
         raise ValueError("require system_preserve <= low_water < high_water")
 
+    # Keep the latest unit intact. Reject impossible evictions before modifying the cache.
+    if state.n_past + unit_tokens > state.high_water and state.system_preserve + unit_tokens > state.low_water:
+        raise ValueError("split the incoming unit so it fits beside the preserved prefix after eviction")
     state.units.append(unit_tokens)
     state.n_past += unit_tokens
     discarded_now = 0
@@ -454,7 +467,7 @@ def voxserve_sm_partition_eval(
     codec_chunk_ms_full_gpu: float = 5.2,
     chunk_audio_ms: float = 80.0,
     avg_utterance_chunks: int = 24,
-) -> dict[str, float]:
+) -> dict[str, float | str | bool | None]:
     """[Stylized Model] Analytical throughput & SLO-capacity model for single-GPU SM partitioning (Ch. 13 §13.2.3, Eq. 13-8).
 
     Epistemic note: sub-linear SM scaling exponents (0.55 memory-bound LM, 0.82 compute-bound codec)
@@ -473,8 +486,9 @@ def voxserve_sm_partition_eval(
     """
     if lm_sms < 1 or codec_sms < 0 or (lm_sms + codec_sms) > total_sms:
         raise ValueError("require lm_sms >= 1, codec_sms >= 0, lm_sms + codec_sms <= total_sms")
-    if slo_ttfa_ms <= 0.0 or chunk_audio_ms <= 0.0:
-        raise ValueError("SLO and chunk durations must be positive")
+    durations = (slo_ttfa_ms, chunk_audio_ms, lm_step_ms_full_gpu, codec_chunk_ms_full_gpu)
+    if not all(math.isfinite(x) and x > 0 for x in durations) or avg_utterance_chunks < 1:
+        raise ValueError("SLO, timing inputs and chunk count must be positive")
 
     # Sub-linear SM scaling exponent (memory-bound LM scales gently ~0.55; compute-bound codec ~0.82)
     lm_speed_frac = (lm_sms / total_sms) ** 0.55
@@ -504,18 +518,21 @@ def voxserve_sm_partition_eval(
         p99_cap = p90_cap * (0.917 if urgent_preemption else 0.76)
         bottleneck = "codec_sm_starved" if codec_cap_rps < lm_cap_rps else "lm_sm_bound"
 
-    # Estimate p95 TTFA at 80% of p90 capacity
+    # The throughput coefficients describe only the original workload and SLO.
+    # A different latency target cannot change the predicted first-chunk time.
+    calibrated = (total_sms == 132 and durations == (200., 80., 13., 5.2) and avg_utterance_chunks == 24)
     base_first_chunk_ms = (lm_step_ms_full_gpu + codec_chunk_ms_full_gpu) if urgent_preemption else (lm_eff_ms + codec_eff_ms)
-    est_p95_ttfa_ms = min(slo_ttfa_ms, base_first_chunk_ms * (2.6 if codec_sms > 0 else 4.2))
+    est_p95_ttfa_ms = base_first_chunk_ms * (2.6 if codec_sms > 0 else 4.2)
     return {
         "lm_sms": float(lm_sms),
         "codec_sms": float(codec_sms),
-        "lm_partition_cap_rps": lm_cap_rps,
-        "codec_partition_cap_rps": codec_cap_rps,
-        "slo_90_rps": p90_cap,
-        "slo_99_rps": p99_cap,
+        "lm_partition_cap_rps": lm_cap_rps if calibrated else None,
+        "codec_partition_cap_rps": codec_cap_rps if calibrated else None,
+        "slo_90_rps": p90_cap if calibrated else None,
+        "slo_99_rps": p99_cap if calibrated else None,
         "est_p95_ttfa_ms": est_p95_ttfa_ms,
-        "bottleneck": bottleneck,
+        "p95_meets_target": est_p95_ttfa_ms <= slo_ttfa_ms,
+        "bottleneck": bottleneck if calibrated else None,
     }
 
 

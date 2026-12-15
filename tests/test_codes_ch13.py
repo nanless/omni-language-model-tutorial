@@ -157,6 +157,13 @@ class TestChapter12RooflineKvServingCore(unittest.TestCase):
         self.assertAlmostEqual(ipc["bandwidth_inflation_x"], 2048.0, places=12)
 
     def test_sliding_kv_hysteresis_rope_shift_and_voxserve_sm_partition(self):
+        custom = SlidingKVState(system_preserve=100)
+        self.assertEqual(sliding_window_kv_append(custom, 100)["n_past"], 200)
+        with self.assertRaises(ValueError):
+            SlidingKVState(system_preserve=100, n_past=256)
+        with self.assertRaises(ValueError):
+            sliding_window_kv_append(custom, 4000)
+        self.assertEqual((custom.n_past, custom.units, custom.total_evictions), (200, [100], 0))
         st = SlidingKVState(system_preserve=200, high_water=1000, low_water=700, n_past=200)
         for _ in range(12):
             sliding_window_kv_append(st, unit_tokens=100)
@@ -182,6 +189,15 @@ class TestChapter12RooflineKvServingCore(unittest.TestCase):
         self.assertGreater(v_opt["slo_90_rps"], v_starve["slo_90_rps"])
         self.assertEqual(v_starve["bottleneck"], "codec_sm_starved")
         self.assertGreater(v_opt["slo_90_rps"], v_sync["slo_90_rps"])
+        self.assertAlmostEqual(v_opt["est_p95_ttfa_ms"], 47.32)
+        for kwargs in (dict(slo_ttfa_ms=5), dict(lm_step_ms_full_gpu=400), dict(chunk_audio_ms=20)):
+            with self.subTest(kwargs=kwargs):
+                custom_slo = voxserve_sm_partition_eval(100, 32, **kwargs)
+                self.assertIsNone(custom_slo["slo_90_rps"])
+                self.assertIsNone(custom_slo["slo_99_rps"])
+                expected = 2.6 * (kwargs.get("lm_step_ms_full_gpu", 13.) + 5.2)
+                self.assertAlmostEqual(custom_slo["est_p95_ttfa_ms"], expected)
+                self.assertEqual(custom_slo["p95_meets_target"], expected <= kwargs.get("slo_ttfa_ms", 200))
 
 
 class TestChapter12HeteroQuantizationCore(unittest.TestCase):
@@ -326,6 +342,12 @@ class TestChapter12DistillationAndPruningCore(unittest.TestCase):
         at = audiotetris_transition_pruner(h_seq, cmask, keep_ratio=0.25)
         self.assertEqual(at["tetris_consonant_recall_pct"], 100.0)
         self.assertGreater(at["tetris_consonant_recall_pct"], at["uniform_consonant_recall_pct"] + 40.0)
+        # Mark every frame to expose the actual number selected by both policies.
+        for k in (1, 5, 12, 17, 20):
+            with self.subTest(k=k):
+                paired = audiotetris_transition_pruner(np.arange(20)[:, None], np.ones(20, bool), keep_ratio=k/20)
+                for method in ("tetris", "uniform"):
+                    self.assertAlmostEqual(paired[method + "_consonant_recall_pct"], 5 * k)
 
         # SPAR-K cuts peak drift dramatically vs naive early exit while saving >30% compute
         sp = spark_periodic_early_exit_sim(n_frames=100, n_layers=32, exit_layer=16, refresh_period=4)

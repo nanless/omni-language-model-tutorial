@@ -354,8 +354,9 @@ def audiotetris_transition_pruner(
 
     k_keep = max(1, int(round(t_len * keep_ratio)))
     tetris_idx = np.sort(np.argsort(g_score)[-k_keep:])
-    stride = max(1, int(round(1.0 / keep_ratio)))
-    uniform_idx = np.arange(0, t_len, stride)[:k_keep]
+    # Sample one position from each of k equal intervals. Rounding a single
+    # stride can otherwise underspend the baseline's frame budget.
+    uniform_idx = np.arange(k_keep) * t_len // k_keep
 
     n_cons = max(1, int(np.sum(cmask)))
     tetris_cons_recall = float(np.sum(cmask[tetris_idx])) / float(n_cons)
