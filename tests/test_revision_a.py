@@ -1,17 +1,21 @@
 """Independent numerical and editorial cross-checks for the opening chapters."""
 
+from contextlib import chdir, redirect_stdout
+import io
 import json
 import math
 from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+import wave
 
 import numpy as np
 
-from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
+from codes.chapters.ch00.first_omni_lab import main as first_lab_main, run_first_omni_lab
 from codes.chapters.ch00.quickstart_demo import run_quickstart
 from codes.chapters.ch02 import chapter02_experiments as front
 from codes.chapters.ch02.core.stft_mel import dct_ii_matrix
@@ -40,6 +44,17 @@ def check_audio_rows(text):
 
 
 class OpeningChapters(unittest.TestCase):
+    def test_first_lab_only_overwrites_wav_with_explicit_save_flag(self):
+        with TemporaryDirectory() as tmp, chdir(tmp), redirect_stdout(io.StringIO()):
+            output = Path("first_vowel.wav")
+            output.write_bytes(b"existing recording")
+            self.assertEqual(first_lab_main([]), 0)
+            self.assertEqual(output.read_bytes(), b"existing recording")
+            self.assertEqual(first_lab_main(["--save-wav"]), 0)
+            with wave.open(str(output), "rb") as audio:
+                self.assertEqual((audio.getnchannels(), audio.getsampwidth()), (1, 2))
+                self.assertEqual((audio.getframerate(), audio.getnframes()), (16000, 40960))
+
     def test_maps_follow_actual_embeds_and_audio(self):
         for book in BOOKS:
             overview = (book / "00_overview.md").read_text()

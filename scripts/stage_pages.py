@@ -11,6 +11,9 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 PREFIX = "/omni-language-model-tutorial/"
 GUIDES = {
     "glossary": ("zh-CN", "术语表 · Glossary"),
@@ -45,6 +48,18 @@ class Links(HTMLParser):
 
 
 def check_bundle(directory: Path) -> int:
+    from scripts.quality_check import check_legacy_redirects
+
+    errors: list[str] = []
+    for site in ("site", "site_en"):
+        check_legacy_redirects(directory / site, errors, english=site == "site_en")
+    if errors:
+        raise ValueError("\n".join(errors))
+    return check_links(directory)
+
+
+def check_links(directory: Path) -> int:
+    """Verify all HTML references, including fragments and fallback redirects."""
     root = directory.resolve(strict=True)
     pages = {f: Links(f.read_text(encoding="utf-8")) for f in root.rglob("*.html")}
     if root / "index.html" not in pages:
@@ -122,7 +137,10 @@ def stage(directory: Path) -> None:
         "assets/audio/real_voice/MANIFEST.json", "assets/readme/*.svg", "assets/readme/course-intro*.html",
         "assets/readme/lab/*.html", "assets/readme/lab/*.mjs", "assets/readme/lab/README*.md",
         "dist/omni-lm-tutorial*.pdf", "scripts/book_manifest.json", "scripts/README*.md",
-        "scripts/quality_check.py", "scripts/style_lint.py", "reports/snapshots/2026-12.json",
+        # The publication gate needs a source checkout. Keep the reader's lint
+        # command self-contained, including both helpers and the package marker.
+        "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/manifest_utils.py",
+        "codes/__init__.py", "reports/snapshots/2026-12.json",
         "codes/chapters/README*.md", "codes/chapters/ch00/SOURCES.lock.json",
         "codes/chapters/ch00/COVERAGE*.md", "codes/chapters/ch00/THIRD_PARTY*.md",
         "codes/chapters/ch00/upstream/README*.md", "codes/chapters/**/*.py",
@@ -159,7 +177,6 @@ def stage(directory: Path) -> None:
         shutil.copy2(ROOT / audio / name, directory / audio / name)
 
     # Keep Markdown sources alongside the readable, fully local lesson pages.
-    sys.path.insert(0, str(ROOT))
     from scripts.build_site import SITE_CSS, render_markdown
     for stem, (language, title) in GUIDES.items():
         body = render_markdown((directory / "docs" / (stem + ".md")).read_text(encoding="utf-8"))

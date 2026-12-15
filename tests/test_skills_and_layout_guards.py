@@ -4,6 +4,10 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
@@ -324,6 +328,28 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
             if not matches:
                 unmatched.append(pattern)
         self.assertEqual(unmatched, [], f"Stage patterns matching zero files: {unmatched}")
+
+    def test_staged_lint_runs_in_isolation(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Reuse the publication inventory without copying media or rendering pages.
+            for pattern in _extract_stage_patterns():
+                if not pattern.endswith(".py") and pattern != "scripts/book_manifest.json":
+                    continue
+                for path in ROOT.glob(pattern):
+                    rel = path.relative_to(ROOT)
+                    if "_downloads" in rel.parts or "__pycache__" in rel.parts:
+                        continue
+                    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, root / rel)
+            self.assertFalse((root / "scripts/quality_check.py").exists())
+            (root / "lesson.md").write_text("# Lesson\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", "-I", "scripts/style_lint.py", "--strict", "--en", "lesson.md"],
+                cwd=root, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"lesson.md", result.stdout)
 
     def test_glossary_has_151_unique_numbered_terms_and_valid_az_index(self) -> None:
         text = (ROOT / "docs/glossary.md").read_text(encoding="utf-8")

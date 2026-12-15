@@ -388,6 +388,22 @@ def _count_site_audio_tags(site_dir: Path) -> tuple[int, int]:
     return total, inline_samples
 
 
+def check_legacy_redirects(site_dir: Path, errors: list[str], *, english: bool) -> None:
+    """Old bookmarks have no inbound links, so validate every redirect independently."""
+    for old, new in build_site.LEGACY_HTML_REDIRECTS.items():
+        path = site_dir / old
+        if not path.is_file():
+            errors.append(f"Missing legacy redirect: {site_dir.name}/{old}")
+            continue
+        # The canonical link, JS fragment mapping, noscript fallback and language
+        # must agree. A working link to a different chapter is still a broken redirect.
+        expected = build_site.render_legacy_redirect_html(new, english=english)
+        if path.read_text(encoding="utf-8") != expected:
+            errors.append(f"Incorrect legacy redirect: {site_dir.name}/{old} (expected {new})")
+        if not (site_dir / new).is_file():
+            errors.append(f"Missing redirect target: {site_dir.name}/{new} (from {old})")
+
+
 def verify_site_contract(
     site_dir: Path,
     manifest: dict,
@@ -469,7 +485,8 @@ def verify_site_contract(
         expected_pages.append(site_dir / "research" / hb["html"])
 
     if site_dir.is_dir():
-        legacy_redirects = set(getattr(build_site, "LEGACY_HTML_REDIRECTS", {}).keys())
+        check_legacy_redirects(site_dir, errors, english=is_en_site)
+        legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
         actual_ch_names = {p.name for p in site_dir.glob("*.html")} - legacy_redirects
         if actual_ch_names != expected_ch_names:
             missing = sorted(expected_ch_names - actual_ch_names)

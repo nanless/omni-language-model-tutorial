@@ -36,7 +36,7 @@
 | [appendix_b](appendix_b/) · [附录 B · 学习路线、领域地图、六级排障树与综合实战](../../chapters/21_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E21-01–E21-08 (8) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b` |
 | [appendix_c](appendix_c/) · [附录 C · 关卡 3 进阶数学工具箱（按需查阅）](../../chapters/22_appendix-advanced-math.md) | — | 22.1–22.6 (6) | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3` |
 
-此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；零基础首个音频实验可运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`。
+此外，[15 分钟入门前哨](../../chapters/00a_quickstart.md) 对应独立入口 `.venv/bin/python -m codes.chapters.ch00.quickstart_demo`，用 4 步串联 16 kHz 元音共振峰合成、100 Hz 对数梅尔谱、25 Hz RVQ 与 1150 ms 级联对比 320 ms 原生全双工延迟；零基础首个音频实验可运行 `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`。
 
 全部 99 份分图 JSON 报告（支撑 **169 张双语插图**）由两个定量脚本同步写出：[`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) 产出 44 份，涵盖 `figure00`～`figure44` 且不含已退役 `figure05`；[`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) 产出 55 份，涵盖 `figure45`～`figure87`（含 `80b`/`82b`）与 `figure155`～`figure164`，原 `figure57b` 已退役。
 
@@ -48,7 +48,7 @@
 ```bash
 # 1. 入门演示、首个音频实验、单章整跑与附录 C 定理核验
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises
 .venv/bin/python -m codes.chapters.appendix_c.verify_gate3
 
@@ -69,7 +69,9 @@
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
-上述命令全部在 CPU 上离线运行，不会改写磁盘上的音频、插图或报告文件。Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。
+上述命令在 CPU 上离线运行，只读随书音频、插图和报告。首个音频实验默认在内存中合成元音。若在 `first_omni_lab` 命令末尾加上 `--save-wav`，程序会在当前工作目录写入 `first_vowel.wav`，**覆盖已有的同名文件**。需要保留旧录音时，请先将它另存。
+
+Windows PowerShell 用户先设置 `$env:PYTHONUTF8 = "1"`，再将 `.venv/bin/python` 替换为 `.\.venv\Scripts\python.exe`。
 
 <a id="audio-inventory"></a>
 

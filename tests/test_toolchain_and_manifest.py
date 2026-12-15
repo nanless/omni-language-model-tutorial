@@ -1,6 +1,9 @@
 """Toolchain contract tests: style_lint denylist, bloat cap, manifest, and lockfile."""
 from __future__ import annotations
 
+from fnmatch import fnmatchcase
+from pathlib import Path
+import tomllib
 import unittest
 
 from scripts.manifest_utils import load_manifest
@@ -8,6 +11,21 @@ from scripts.style_lint import lint_text
 
 
 class TestPhase0Toolchain(unittest.TestCase):
+    def test_package_discovery_excludes_local_checkouts(self):
+        config = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+        find = config["tool"]["setuptools"]["packages"]["find"]
+
+        def selected(package):
+            return any(fnmatchcase(package, p) for p in find["include"]) and not any(
+                fnmatchcase(package, p) for p in find.get("exclude", ())
+            )
+
+        for base in ("codes.chapters.ch00.upstream._downloads", "codes.vendor"):
+            self.assertFalse(selected(base))
+            self.assertFalse(selected(base + ".c1-01-moshi.synthetic_only"))
+        self.assertTrue(selected("codes.chapters.ch00.upstream"))
+        self.assertTrue(selected("codes.chapters.ch00.core"))
+
     def test_denylisted_arxiv_blocked_even_in_references(self):
         sample = "# Test\n\n## 参考文献\n\n- SyncLLM arXiv:2409.15258\n"
         rep = lint_text(sample, "test.md")

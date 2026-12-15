@@ -54,6 +54,13 @@ ch00-exercises = "codes.chapters.ch00.chapter00_exercises:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["codes*", "scripts*"]
+# Local research checkouts can contain Python packages even without __init__.py.
+exclude = [
+  "codes.chapters.ch00.upstream._downloads",
+  "codes.chapters.ch00.upstream._downloads.*",
+  "codes.vendor",
+  "codes.vendor.*",
+]
 namespaces = true
 
 [tool.setuptools.package-data]

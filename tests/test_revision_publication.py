@@ -20,12 +20,12 @@ class SitePublication(unittest.TestCase):
             (root / "site/index.html").write_text('<h1 id="lesson">Lesson</h1>')
             page = root / "index.html"
             page.write_text(f'<a href="{stage_pages.PREFIX}site/#lesson">Lesson</a>')
-            self.assertEqual(stage_pages.check_bundle(root), 1)
+            self.assertEqual(stage_pages.check_links(root), 1)
             for href in ("/site/index.html", "/site/#lesson", "/site/?lang=en"):
                 with self.subTest(href=href):
                     page.write_text(f'<a href="{href}">Lesson</a>')
                     with self.assertRaisesRegex(ValueError, "outside Pages project prefix"):
-                        stage_pages.check_bundle(root)
+                        stage_pages.check_links(root)
 
     def test_home_fragment(self):
         for module in (home, home_en):
@@ -46,13 +46,39 @@ class SitePublication(unittest.TestCase):
             (root / "a").mkdir()
             target = root / "a/index.html"
             target.write_text('<h1 id="yes">Real heading</h1>')
-            self.assertEqual(stage_pages.check_bundle(root), 2)
+            self.assertEqual(stage_pages.check_links(root), 2)
             target.write_text('<h1 id="no"></h1>')
             with self.assertRaisesRegex(ValueError, "missing anchor"):
-                stage_pages.check_bundle(root)
+                stage_pages.check_links(root)
             target.rename(Path(tmp) / "index.html")
             with self.assertRaisesRegex(ValueError, "missing or outside"):
-                stage_pages.check_bundle(root)
+                stage_pages.check_links(root)
+
+    def test_bundle_requires_all_legacy_redirects_and_exact_destinations(self):
+        self.assertEqual(len(build_site.LEGACY_HTML_REDIRECTS), 14)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "index.html").write_text("<p>Course</p>", encoding="utf-8")
+            for site in ("site", "site_en"):
+                (root / site).mkdir()
+                for old, new in build_site.LEGACY_HTML_REDIRECTS.items():
+                    source = build_site.ROOT / site / old
+                    (root / site / old).write_bytes(source.read_bytes())
+                    (root / site / new).write_text("<h1>Lesson</h1>", encoding="utf-8")
+            self.assertGreater(stage_pages.check_bundle(root), 0)
+            for site in ("site", "site_en"):
+                with self.subTest(site=site):
+                    old = root / site / "09_full-duplex-dialogue.html"
+                    original = old.read_bytes()
+                    old.unlink()
+                    with self.assertRaisesRegex(ValueError, f"Missing legacy redirect: {site}/09_"):
+                        stage_pages.check_bundle(root)
+                    # The wrong chapter exists, so simple href checks still succeed.
+                    old.write_bytes((root / site / "10_voice-agent-engineering.html").read_bytes())
+                    self.assertGreater(stage_pages.check_links(root), 0)
+                    with self.assertRaisesRegex(ValueError, f"Incorrect legacy redirect: {site}/09_"):
+                        stage_pages.check_bundle(root)
+                    old.write_bytes(original)
 
     def test_caption_quotes(self):
         for n, alt, expected in [

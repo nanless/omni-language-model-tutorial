@@ -36,7 +36,7 @@ The table below indexes all **58 `core/*.py` modules**: 36 pre-Track-B logical m
 | [appendix_b](appendix_b/) · [Appendix B: Study Paths, Field Map, Fault Triage & Projects](../../chapters_en/21_appendix-guide.md) | [cascade_triage](appendix_b/core/cascade_triage.py) | E21-01–E21-08 (8) | — | 1 | `.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --lang en` |
 | [appendix_c](appendix_c/) · [Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)](../../chapters_en/22_appendix-advanced-math.md) | — | 22.1–22.6 (6) | — | 3 | `.venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en` |
 
-The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` (chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency) and `.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav`.
+The [15-Minute Quickstart](../../chapters_en/00a_quickstart.md) pairs with `.venv/bin/python -m codes.chapters.ch00.quickstart_demo` (chaining 16 kHz formant synthesis, 100 Hz Log-Mel, 25 Hz RVQ, and 1150 ms cascaded vs. 320 ms full-duplex latency) and `.venv/bin/python -m codes.chapters.ch00.first_omni_lab`.
 
 All 99 per-figure JSON reports (backing **169 bilingual figures**) are emitted by [`scripts/make_quant_part1.py`](../../scripts/make_quant_part1.py) (44 reports: `figure00`–`figure44`, excl. retired `figure05`) and [`scripts/make_quant_part2.py`](../../scripts/make_quant_part2.py) (55 reports: `figure45`–`figure87` incl. `80b`/`82b`, excl. retired `figure57b`, plus `figure155`–`figure164`).
 
@@ -49,7 +49,7 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 # 1. Starter demos, full chapter suite, and Appendix C theorem checks
 # This supplementary demo uses Chinese labels. Read the shapes, bps and SNR columns.
 .venv/bin/python -m codes.chapters.ch00.quickstart_demo
-.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+.venv/bin/python -m codes.chapters.ch00.first_omni_lab
 .venv/bin/python -m codes.chapters.ch00.chapter00_exercises --lang en
 .venv/bin/python -m codes.chapters.appendix_c.verify_gate3 --lang en
 
@@ -69,7 +69,9 @@ After installing [`requirements.txt`](../../requirements.txt) in `.venv` from th
 .venv/bin/python scripts/run_portable_ci.py
 ```
 
-All commands execute offline on CPU without modifying committed audio, figures, or JSON reports. On Windows PowerShell, set `$env:PYTHONUTF8 = "1"` first and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
+These commands run offline on CPU and leave the supplied audio, figures and reports unchanged. The first audio lab synthesizes a vowel in memory by default. Adding `--save-wav` to the `first_omni_lab` command writes `first_vowel.wav` in the current working directory and **overwrites any existing file with that name**. Save a copy first if you need the old recording.
+
+On Windows PowerShell, set `$env:PYTHONUTF8 = "1"` first and replace `.venv/bin/python` with `.\.venv\Scripts\python.exe`.
 
 <a id="audio-inventory"></a>
 
